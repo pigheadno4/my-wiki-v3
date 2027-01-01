@@ -1,0 +1,44 @@
+--- /dev/null
++++ wiki/sources/source-stripe-connect-api-onboarding.md
+@@ -0,0 +1,41 @@
++---
++title: "November 2026 Connect API onboarding"
++type: source
++date_ingested: 2026-12-03
++original_format: webpage
++canonical_url: "https://docs.stripe.com/connect/api-onboarding"
++raw_files:
++  - "stripe-connect-api-onboarding-2026-11-07.md"
++tags: [stripe, connect, accounts-v1, onboarding, verification]
++---
++
++## November 2026 Connect API onboarding
++
++The November 7, 2026 guide describes a platform-built Accounts v1 onboarding flow. The platform owns account interactions, required information collection and updates at least every six months, and must track changing requirements. Stripe recommends embedded onboarding for a customized experience. Country, service agreement, requested capabilities, business type and company structure affect required information. The guide calls country, service agreement and Dashboard type immutable and directs platforms to create a replacement account to change one of those fields (raw lines 5–54).
++
++### Create and collect requirements
++
++The server-side Create example makes the application responsible for losses and requirements collection, has Stripe collect fees from the platform, and sets the connected Dashboard to `none`. Its alternate example uses `type=custom`. Country defaults to the platform country and the service agreement to `full` when omitted in the described flow. Connected accounts must accept Stripe's terms before activation. The dated guide says French platforms must use Account Tokens and recommends them elsewhere (lines 56–98).
++
++Use the Account `requirements` hash. For incremental collection inspect `currently_due`; for up-front collection inspect both `currently_due` and `eventually_due`. The guide separately documents Dashboard-selected public details (lines 100–170).
++
++### Person liveness
++
++`proof_of_liveness` can require electronic ID or document/selfie verification. Hosted onboarding using an Account Link and embedded onboarding using an Account Session with `account_onboarding` handle all variants described. The Stripe Identity example is scoped to document and selfie: create a `VerificationSession` linking `related_person[account]` and `related_person[person]`, and use its `client_secret` for the modal or its URL for redirect. The guide describes an account update upon completion (lines 172–257).
++
++### Reverification, readiness and remediation
++
++After Stripe confirms terms acceptance, Account changes trigger reverification. Check requested capability status through the Account, Capability Retrieve or `account.updated`. The guide describes `pending` during review, `active` after successful verification, and possible later loss of active status. For overall readiness check both `charges_enabled` and `payouts_enabled`; the guide allows some platforms to start transacting before payouts are enabled, according to their risk policies. Its sample display labels are illustrative (lines 259–337).
++
++At `current_deadline`, unresolved `currently_due` fields move to `past_due` and the associated functionality is disabled. Submit ordinary field corrections through the Accounts API. Stripe risk reviews require a separate path through embedded components, hosted onboarding, remediation links or a platform Dashboard response. This dated guide leaves verification timing and live account outcomes open (lines 339–367).
++
++## Related Pages
++
++- [[stripe]] and [[source-stripe-api-accounts#Related Pages]] — provider and Accounts v1 operations.
++- [[source-stripe-api-accounts-object#Requirements and field visibility]] — field visibility and requirements reference.
++- [[source-stripe-connect-account-tokens]] and [[source-stripe-api-identity-verification-sessions-create#Check configuration and user association]] — token and liveness operation routes.
++- [[source-stripe-api-v2-core-accounts#Accounts and product configurations]] — separate Accounts v2 model.
++
++## Raw Sources
++
++- [[raw/stripe-connect-api-onboarding-2026-11-07|Connect API onboarding, 2026-11-07]]

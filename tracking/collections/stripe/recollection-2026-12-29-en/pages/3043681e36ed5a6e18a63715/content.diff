@@ -1,0 +1,24 @@
+--- raw/stripe-api-invoices-retrieve-2026-11-07.md
++++ raw/stripe-api-invoices-retrieve-2026-12-29.md
+@@ -15,8 +15,8 @@
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.endive"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.endive"
+ ```
+ 
+ ### Response
+@@ -125,8 +125,8 @@
+ 
+ Returns an invoice object if a valid invoice ID was provided. Raises [an error](https://docs.stripe.com/api/errors.md) otherwise.
+ 
+-The invoice object contains a `lines` hash that contains information about the subscriptions and invoice items that have been applied to the invoice, as well as any prorations that Stripe has automatically calculated. Each line on the invoice has an `amount` attribute that represents the amount actually contributed to the invoice’s total. For invoice items and prorations, the amount attribute is the same as for the invoice item or proration respectively. For subscriptions, the amount may be different from the plan’s regular price depending on whether the invoice covers a trial period or the invoice period differs from the plan’s usual interval.
++The invoice object contains a `lines` hash that contains information about the subscriptions and invoice items that have been applied to the invoice, as well as any prorations that Stripe has automatically calculated. Each line on the invoice has an `amount` attribute that represents the line’s amount before exclusive taxes and before the discounts listed in its `discount_amounts`. For invoice items and prorations, the amount attribute is the same as for the invoice item or proration respectively. For subscriptions, the amount may be different from the plan’s regular price depending on whether the invoice covers a trial period or the invoice period differs from the plan’s usual interval.
+ 
+-The invoice object has both a `subtotal` and a `total`. The subtotal represents the total before any discounts, while the total is the final amount to be charged to the customer after all coupons have been applied.
++The invoice object has both a `subtotal` and a `total`. The subtotal is the total after line item discounts but before invoice-level discounts and exclusive tax, while the total is the final amount after all discounts and taxes.
+ 
+ The invoice also has a `next_payment_attempt` attribute that tells you the next time (as a Unix timestamp) payment for the invoice will be automatically attempted. For invoices with manual payment collection, that have been closed, or that have reached the maximum number of retries (specified in your [subscriptions settings](https://dashboard.stripe.com/account/billing/automatic)), the `next_payment_attempt` will be null.

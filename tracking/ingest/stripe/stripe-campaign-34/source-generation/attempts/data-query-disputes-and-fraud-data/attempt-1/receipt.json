@@ -1,0 +1,50 @@
+{
+  "job_id": "data-query-disputes-and-fraud-data",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Query disputes and fraud data\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/query-disputes-and-fraud-data\"\nraw_files:\n  - \"stripe-data-query-disputes-and-fraud-data-2026-11-07.md\"\ntags: [stripe, sigma, radar, disputes, fraud]\n---\n\n## November 2026 Stripe dispute and fraud data queries\n\nThe November 7 [[stripe]] guide covers querying disputes and fraud through Sigma or Data Pipeline. The `disputes` table has one row per Dispute and includes submitted evidence where available. The sample joins `disputes.charge_id` to `charges.id` to retrieve ZIP and CVC checks for lost, fraudulent disputes. Its formatted-day ordering lacks a within-day tie-breaker, and the displayed fixture repeats IDs with different check values. See raw lines 5–39.\n\n### Radar and dispute joins\n\n- With a supporting Radar plan, `radar_rules` provides custom rule IDs, actions and predicates. Use IDs with `rule_decisions` for affected activity, including 3DS rules triggered for PaymentIntents and SetupIntents. Built-in rule IDs are fixed. The 3DS example joins decisions to `authentication_report_attempts`; the rule-attribute example joins `radar_rule_attributes.transaction_id` to `disputes.charge_id`. See raw lines 41–61 and 92–141.\n- The platform example concerns destination charges. Its nonzero-disputes branch divides the paid count by itself, so the expression cannot be used as a dispute-rate calculation. See raw lines 63–90.\n\n### Network monitoring estimates\n\nThe Sigma example assumes a US business counting domestic and cross-border payments. It distinguishes volume and count, uses the latest FX rates in its sample, groups payments by capture date, and groups early fraud warnings and disputes by their own creation dates. It includes separate 3DS and prevented-dispute metrics and flags the lag in recent dispute data. See raw lines 145–335.\n\nIts previous-row `lag` has no network partition and can cross networks. A missing sales month can also make the previous row differ from the previous calendar month. The sample starts with payment rows, and its Mastercard fraud calculation omits Australia and 3DS regulatory differences. Treat the SQL as a dated estimate example. See raw lines 336–394.\n\n## Related Pages\n\n- [[stripe-dispute-monitoring-programs#Overview|Dispute and fraud monitoring programs]] for program definitions and reporting scope.\n- [[source-stripe-3ds-sigma-query#Key Table: `authentication_report_attempts`|3DS authentication-attempt data]] for attempt grain and the final-attempt query route.\n\n## Raw Sources\n\n- [[raw/stripe-data-query-disputes-and-fraud-data-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Each row represents a [Dispute](https://docs.stripe.com/api.md#dispute_object) object",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:9"
+    },
+    {
+      "text": "If [your plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports this feature",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:43"
+    },
+    {
+      "text": "count_if(c.paid) * 1.0 / count_if(c.paid),",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:77"
+    },
+    {
+      "text": "we assume this is a US business where domestic and cross-border payments are counted",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:149"
+    },
+    {
+      "text": "-- Note different limits for Australia and 3DS regulations are not reflected here",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:380"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "data-query-disputes-and-fraud-data-sigma-route",
+        "target_path": "wiki/concepts/stripe-dispute-monitoring-programs.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-data-query-disputes-and-fraud-data#November 2026 Stripe dispute and fraud data queries]] — November 2026 Sigma and Data Pipeline joins for disputes and Radar, with limitations of the sample monitoring estimates.",
+        "quote_indexes": [
+          0,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md",
+  "raw_sha256": "1aa669f4ec2cf6e3a92ef69ffedc4d5fa5181844094310ac544d1aeb656ed38e",
+  "status": "candidate_ready"
+}

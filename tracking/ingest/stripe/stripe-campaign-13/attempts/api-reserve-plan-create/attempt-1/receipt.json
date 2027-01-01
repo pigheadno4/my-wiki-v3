@@ -1,0 +1,86 @@
+{
+  "job_id": "api-reserve-plan-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/plan/create",
+  "raw_path": "raw/stripe-api-reserve-plan-create-2026-11-07.md",
+  "raw_sha256": "00db067047fccfb2e45eb6f665976ba64f52b4452b052b65234c63a255c898aa",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 37
+    },
+    {
+      "start": 38,
+      "end": 73
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Create a ReservePlan for a given account of a given type.",
+      "location": "raw/stripe-api-reserve-plan-create-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}",
+      "location": "raw/stripe-api-reserve-plan-create-2026-11-07.md:15"
+    },
+    {
+      "text": "The percentage of each Charge to reserve.",
+      "location": "raw/stripe-api-reserve-plan-create-2026-11-07.md:48"
+    },
+    {
+      "text": "Leave unset to create a ReservePlan for all currencies.",
+      "location": "raw/stripe-api-reserve-plan-create-2026-11-07.md:60"
+    },
+    {
+      "text": "Returns a ReservePlan object.",
+      "location": "raw/stripe-api-reserve-plan-create-2026-11-07.md:73"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Provider index route to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 537-541 and 553-558",
+      "finding": "Routes platform reserve action and a separate payout minimum balance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "lines 44-53",
+      "finding": "Names setting reserves but does not cover ReservePlan creation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-minimum-balance.md",
+      "scope": "lines 14-30",
+      "finding": "Separately covers payout minimums via Balance Settings."
+    },
+    {
+      "path": "raw/stripe-api-reserve-plan-2026-11-07.md",
+      "scope": "full capture, lines 1-43",
+      "finding": "Indexes create and separate review/maintenance endpoints and describes per-charge holds."
+    },
+    {
+      "path": "raw/stripe-api-reserve-plan-object-2026-11-07.md",
+      "scope": "full capture, lines 1-113",
+      "finding": "The returned object type enum includes manual_release and other in addition to the two types documented on this Create input."
+    }
+  ],
+  "findings": [
+    "POST /v1/reserve/plans creates an account's plan and returns ReservePlan. Required percent is the integer share of a Charge to hold, and required type is fixed_release or rolling_release in the listed creation enum.",
+    "Optional supported lowercase currency scopes the plan; omitting it means all currencies. fixed_release and rolling_release config objects are marked optional at top level, with separate links for nested fields. Metadata can be unset with empty values.",
+    "The Endive example scopes with Stripe-Account for a connected account and requests rolling 15%, USD, 30 days and expires_on. Its test fixture shows created_by=application and active. This does not establish all eligible actors and does not imply create support for other object-side types."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Creation fixes per-charge reserve scope and mode across account and currency. The existing risk and payout surfaces do not contain the create requirements nor distinguish its selectable types from object values.",
+  "proposed_routing": "Add a Create subsection or source in a grouped Reserve Plans API entry linked from Radar for Platforms and the Stripe API index. Cross-link the object and disable routes for status and funds release.",
+  "uncertainties": [
+    "Eligibility, percentage bounds, nested requiredness, exact errors and actual charge impact are not demonstrated. The Stripe-Account sample documents one integration without establishing every allowed role."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/plan/create documents POST /v1/reserve/plans for a given account, returning the new ReservePlan (raw lines 5-21 and 71-73). Required percent is an integer per-Charge share, and required type is fixed_release or rolling_release. Optional supported currency limits scope and defaults to all currencies when omitted. Type-specific config and metadata are marked optional, with nested config behind links (raw lines 45-69). The Endive connected-account sample shows an active, application-created USD test plan with 15%, days_after_charge 30 and expires_on (raw lines 12-43). It does not establish eligibility, numeric bounds, nested-field requirements, errors or real holds.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/reserve/plan/create. Existing Radar and payout minimum routes cannot answer how the Reserve Plan creation call selects account, percent, type and currency. Add the factual input contract and connected-account test example under a Reserve Plans API route (raw lines 12-43 and 45-73). Link the type-detail pages as navigation. Preserve the example-only role and version, the effect of omitted currency, and the difference between the narrower creation enum and the returned object's broader type enum."
+  }
+}

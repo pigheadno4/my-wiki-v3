@@ -1,0 +1,104 @@
+--- raw/stripe-payments-checkout-migration-2026-11-07.md
++++ raw/stripe-payments-checkout-migration-2026-12-29.md
+@@ -3,7 +3,7 @@
+ Learn how to migrate to Stripe's latest integrations.
+ ![](https://b.stripecdn.com/docs-statics-srv/assets/migration.4db0b4061fb36d6a43762c3f23ef9c00.png)
+ 
+-The legacy version of Checkout presented customers with a modal dialog that collected card information, and returned a token or a source to your website. In contrast, [Payment Links](https://docs.stripe.com/payment-links.md) and the current version of [Checkout](https://docs.stripe.com/payments/checkout.md) are smart payment pages hosted by Stripe that create payments or *subscriptions* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis). Both integrations support Apple Pay, Google Pay, Dynamic *3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments), *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients), re-using existing customers, and many other features. You can also [compare other payment integrations](https://docs.stripe.com/payments/online-payments.md#compare-features-and-availability) if Payment Links or Checkout doesn’t fit your use case.
++The legacy version of Checkout presented customers with a modal dialog that collected card information, and returned a token or a source to your website. In contrast, [Payment Links](https://docs.stripe.com/payment-links.md) and the current version of [Checkout](https://docs.stripe.com/payments/checkout.md) are smart payment pages hosted by Stripe that create payments or *subscriptions* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis). Both integrations support Apple Pay, Google Pay, Dynamic *3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments), *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients), re-using existing customers, and many other features. If you want to own every part of your checkout, you can [build an advanced integration with elements and the Payment Intents API](https://docs.stripe.com/payments/advanced.md).
+ 
+ ## Before you begin
+ 
+@@ -71,7 +71,7 @@
+ curl https://api.stripe.com/v1/customers \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "email"="customer@example.com" \
+-  -d "source"="{{STRIPE_TOKEN}}"
++  -d "source"="{{TOKEN_ID}}"
+ curl https://api.stripe.com/v1/charges \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "customer"="{{CUSTOMER_ID}}" \
+@@ -150,11 +150,11 @@
+ curl https://api.stripe.com/v1/customers \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "email"="customer@example.com" \
+-  -d "source"="{{STRIPE_TOKEN}}"
++  -d "source"="{{TOKEN_ID}}"
+ curl https://api.stripe.com/v1/subscriptions \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "customer"="{{CUSTOMER_ID}}" \
+-  -d "items[0][price]"="{PRICE_ID}" \
++  -d "items[0][price]"="{{PRICE_ID}}" \
+   -d "trial_period_days"=30
+ ```
+ 
+@@ -230,7 +230,7 @@
+   -d "amount"=2000 \
+   -d "currency"="usd" \
+   -d "application_fee_amount"=200 \
+-  -H "Stripe-Account: {{CONNECTED_STRIPE_ACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### After 
+@@ -261,7 +261,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "line_items[0][price_data][currency]=usd" \
+   --data-urlencode "line_items[0][price_data][product_data][name]=Cucumbers from Roger's Farm" \
+   -d "line_items[0][price_data][unit_amount]=200" \
+@@ -275,7 +275,7 @@
+ 
+ ## Saving payment methods for future use 
+ 
+-If you’re providing services that don’t charge your customers immediately, see [setting up future payments](https://docs.stripe.com/payments/save-and-reuse.md?platform=checkout).
++If you’re providing services that don’t charge your customers immediately, see [setting up future payments](https://docs.stripe.com/payments/checkout/save-and-reuse.md).
+ 
+ You might have used the legacy version of Checkout to create a token or source on the client, and passed it to your server to save for later use. The current version of Checkout reverses this flow—you first create a Session on your server, redirect your customer to Checkout, who then gets redirected back to your application upon success.
+ 
+@@ -304,7 +304,7 @@
+ curl https://api.stripe.com/v1/customers \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "email"="customer@example.com" \
+-  -d "source"="{{STRIPE_TOKEN}}"
++  -d "source"="{{TOKEN_ID}}"
+ curl https://api.stripe.com/v1/charges \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "customer"="{{CUSTOMER_ID}}" \
+@@ -378,7 +378,7 @@
+ curl https://api.stripe.com/v1/customers \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "email"="{{STRIPE_EMAIL}}" \
+-  -d "source"="{{STRIPE_TOKEN}}"
++  -d "source"="{{TOKEN_ID}}"
+ curl https://api.stripe.com/v1/charges \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "customer"="{{CUSTOMER_ID}}" \
+@@ -450,11 +450,11 @@
+ curl https://api.stripe.com/v1/customers \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "email"="{{STRIPE_EMAIL}}" \
+-  -d "source"="{{STRIPE_TOKEN}}"
++  -d "source"="{{TOKEN_ID}}"
+ curl https://api.stripe.com/v1/subscriptions \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "customer"="{{CUSTOMER_ID}}" \
+-  -d "items[][price]"="{PRICE_ID}" \
++  -d "items[][price]"="{{PRICE_ID}}" \
+   -d "items[][quantity]"=1
+ ```
+ 
+@@ -504,9 +504,7 @@
+ | `currency` | `Session.currency` |  |
+ | `description` | `Session.line_items.description` or `product.description` | If you specify a price, Checkout displays an automatically computed description of how often payments occur. If you specify `Session.line_items`, Checkout displays the `name` for each line item. |
+ | `email` | `Session.customer_email` | If you already know your customer’s email, you can prefill it with [customer_email](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-customer_email) when you create the Checkout Session. |
+-| `image` | **Business branding**: Upload your business logo or icon in the Dashboard.
+-
+-**Product images**: Specify images for each line item with `product.images`. | Checkout uses specific images for your business’s [branding](https://docs.stripe.com/payments/checkout/customization/appearance.md#branding) and for the products you’re selling. Checkout displays your business logo by default and falls back to your business icon alongside your business name. |
++| `image` | **Business branding**: Upload your business logo or icon in the Dashboard.  **Product images**: Specify images for each line item with `product.images`. | Checkout uses specific images for your business’s [branding](https://docs.stripe.com/payments/checkout/customization/appearance.md#branding) and for the products you’re selling. Checkout displays your business logo by default and falls back to your business icon alongside your business name. |
+ | `key` | No longer a parameter passed to Checkout |  |
+ | `locale` | `Session.locale` | You can specify a supported [locale](https://docs.stripe.com/payments/checkout/custom-components.md#localization) when creating a Checkout Session. |
+ | `name` | `product.name` for prices specified in `Session.line_items` | If you specify a price, Checkout displays the name of the product that belongs to the price. If you specify `Session.line_items`, Checkout displays the `name` for each line item. |

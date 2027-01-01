@@ -1,0 +1,89 @@
+--- raw/stripe-billing-customer-2026-11-07.md
++++ raw/stripe-billing-customer-2026-12-29.md
+@@ -2,13 +2,13 @@
+ 
+ Learn how to use the Customer object with Stripe Billing.
+ 
+-The *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) object is a core entity within Stripe. Use it to store all of the profile, billing, and tax information required to bill a customer for *subscriptions* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) and *invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice).
++The *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) object is a core entity within Stripe. Use it to store all of the profile, billing, and tax information required to bill a customer for *subscriptions* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) and *invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice).
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+ > You can instead use customer-configured `Account` objects to represent your customers. Using `Accounts` gives you a unified way to represent your users across Stripe products.
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. Learn more about [modeling your customers as customer-configured Account objects](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) instead of using `Customer` objects.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. Learn more about [modeling your customers as customer-configured Account objects](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) instead of using `Customer` objects.
+ 
+ ## Manage customers 
+ 
+@@ -20,7 +20,7 @@
+ 
+ ### Create a customer 
+ 
+-When you create a new customer, you can set their account and billing information, such as **Email**, **Name**, and **Country**. You can also set a customer’s preferred language, currency, and other important details.
++When you create a new customer, you can set their account and billing information, such as **Email**, **Name**, and **Country**. You can also set a customer’s preferred language, currency, and other important details. If your customer has a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md), you can attach it to autofill their business information.
+ 
+ To create a customer, complete these steps:
+ 
+@@ -28,7 +28,7 @@
+ 
+ 2. Click **Add customer**, or press **N**, on the **Customers** page.
+ 
+-3. As you start typing your customer’s name or email, you might see it match to a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md). You can choose to attach the customer’s Stripe profile to autofill in their business information. At a minimum, enter your customer’s **Name** and **Account email**.
++3. Start typing your customer’s name or email. If it matches a Stripe profile, you can attach the profile. At a minimum, enter your customer’s **Name** and **Account email**.
+ 
+ 4. Click **Add customer** in the dialog.
+ 
+@@ -102,14 +102,11 @@
+ 
+ ### Payment 
+ 
+-All payments are collected from [payment](https://docs.stripe.com/payments.md) details associated with a customer, and a customer can have multiple ways to make a payment, including:
++Stripe collects payments using [payment methods](https://docs.stripe.com/payments/payment-methods.md) associated with a customer. Separately, [customer invoice balance credits](https://docs.stripe.com/billing/customer.md#customer-balance) reduce the amount to collect. Invoice balance credits are also called customer credit balances. They aren’t billing credit grants or cash balances.
+ 
+-- [Payment Methods](https://docs.stripe.com/payments/payment-methods.md)
+-- [Customer Credit Balance](https://docs.stripe.com/billing/customer.md#customer-balance)
++Each customer has a [default currency](https://docs.stripe.com/billing/customer.md#currency). After you’ve assigned a currency, invoiced the customer, or [set a customer credit balance](https://docs.stripe.com/billing/customer.md#customer-balance), you can’t change the default currency. This locked status is visible in the Dashboard in a disabled **Currency** dropdown.
+ 
+-Customers are [single-currency](https://docs.stripe.com/billing/customer.md#currency), meaning after you’ve assigned a currency, invoiced the customer, or [set a customer credit balance](https://docs.stripe.com/billing/customer.md#customer-balance), you can’t change the currency. This locked status is visible in the Dashboard in a disabled **Currency** dropdown.
+-
+-If you need to bill a single entity with multiple currencies, create a new customer for each currency.
++To bill the same customer in other currencies, use [multi-currency customers](https://docs.stripe.com/invoicing/multi-currency-customers.md). A customer can’t have two active subscriptions in different currencies.
+ 
+ ### Invoicing 
+ 
+@@ -125,7 +122,21 @@
+ 
+ To meet tax jurisdiction requirements, you might need to include customer tax ID numbers and other information on invoices. It’s ultimately your responsibility to make sure your customer’s invoices contain the correct information. This includes [tax IDs](https://docs.stripe.com/billing/customer/tax-ids.md), [tax exemption status](https://docs.stripe.com/api/customers/create.md#create_customer-tax_exempt), and [addresses](https://docs.stripe.com/billing/customer.md#addresses).
+ 
+-Tax IDs provide a way to store and render one or more tax ID numbers on invoices. Tax exemption status indicates whether the entity is taxable. By default, a customer’s `tax_exempt` status is set to `none`, meaning it’s a taxable billing entity. However, you can flag a customer as being responsible for paying the tax on an invoice by setting the `tax_exempt` property to `reverse`, or flag them as being tax exempt by setting the status to `exempt`. You can read more about using `tax_exempt` and `reverse` on the [Tax Rates](https://docs.stripe.com/tax/tax-rates.md#tax-exempt-and-reverse-charge) page.
++Tax IDs provide a way to store and render one or more tax ID numbers on invoices.
++
++#### Choose a customer’s tax status 
++
++Use **Tax status** to choose whether to apply normal tax rules, treat a customer as exempt, or apply reverse charge.
++
++| Dashboard selection | Customer API value (`tax_exempt`) | Meaning and when to select it |
++| --- | --- | --- |
++| **Taxable** | `none` | Apply normal tax rules. Use this default unless an exemption or explicit reverse-charge treatment applies. |
++| **Exempt** | `exempt` | Don’t collect tax because the customer qualifies for an exemption under the applicable rules. |
++| **Reverse charge** | `reverse` | Don’t collect tax because the customer is responsible for accounting for it. Select this when reverse-charge treatment applies. Invoice and receipt PDFs include the text **“Reverse charge”**. |
++
++When you use Stripe Tax, a customer can remain **Taxable** and still receive [reverse-charge treatment](https://docs.stripe.com/tax/zero-tax.md#reverse-charges) automatically. Stripe Tax determines this treatment based on their tax ID and the jurisdictions involved.
++
++To set the customer’s tax status through the API, use the `tax_exempt` parameter when you [update a customer](https://docs.stripe.com/api/customers/update.md#update_customer-tax_exempt).
+ 
+ ## Common tasks 
+ 
+@@ -152,9 +163,9 @@
+ 
+ See the [one-off invoices documentation](https://docs.stripe.com/invoicing/dashboard.md#create-invoice) for full details on how to create and collect payment for one-off invoices.
+ 
+-### Store a customer credit balance 
++### Store invoice balance adjustments 
+ 
+-The [customer credit balance](https://docs.stripe.com/billing/customer/balance.md) feature allows you to assign credit and debit adjustments to a specific customer. The resulting balance is applied to future invoices for that customer.
++The [customer invoice balance](https://docs.stripe.com/billing/customer/balance.md), also called the customer credit balance, records credit and debit adjustments that apply to future invoices.
+ 
+ ### Add and validate tax ID numbers
+ 

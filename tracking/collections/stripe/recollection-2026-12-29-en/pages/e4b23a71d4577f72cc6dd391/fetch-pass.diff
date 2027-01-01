@@ -1,0 +1,473 @@
+--- raw/stripe-radar-customer-account-evaluations-2026-11-07.md
++++ raw/stripe-radar-customer-account-evaluations-2026-12-29.md
+@@ -6,29 +6,31 @@
+ > 
+ > You can use the Account Evaluations API in a sandbox with any Radar plan. To use the API in live mode, you must have Radar Pro or a Radar Pro trial.
+ 
+-The [Account Evaluations API](https://docs.stripe.com/api/v2/signals/account-evaluations.md?api-version=preview) provides risk intelligence for your registration and login flows to detect multi-accounting patterns and suspicious account sharing:
+-
+-You can retrieve account evaluations for up to 90 days after creation.
++The [Account Evaluations API](https://docs.stripe.com/api/v2/signals/account-evaluations.md?api-version=preview) provides risk intelligence for your registration and login flows to detect multi-accounting patterns and suspicious account sharing.
++
++Stripe returns the `user_multi_accounting` and `user_account_sharing` signals synchronously in the evaluation response. Use the results directly in your registration or login flow without waiting for a webhook or polling for completion.
++
++Use these risk estimates alongside your own business rules to decide whether to allow, restrict, or block an attempt. Stripe evaluates customer information and activity, including email addresses and the device, browser, and IP information captured by Radar Sessions. [Report your decision](https://docs.stripe.com/radar/customer-account-evaluations.md#report-outcome) after acting on the result to provide feedback for future evaluations.
+ 
+ - **No payment collection required**: Evaluate risk during registration and at login, before collecting any payment information.
+ - **Get risk scores earlier**: Apply decision signals earlier in your workflow to get risk scores sooner (login or registration) than you can from a payment. This can help you make informed decisions about allowing or blocking account access where service abuse is suspected.
+ 
+ ### Multi-account abuse 
+ 
+-The `user_multi_accounting` signal identifies whether a single fraudulent actor is registering multiple accounts to abuse your service.
++The `user_multi_accounting` signal estimates the likelihood that an end customer is creating multiple accounts to abuse your service.
+ 
+ ### Account sharing abuse 
+ 
+-The `user_account_sharing` signal identifies whether a single user account is being used simultaneously in multiple locations.
++The `user_account_sharing` signal estimates the likelihood that multiple people are sharing a single customer account.
+ 
+ ## Account evaluation lifecycle
+ 
+-To request an account evaluation to detect abuse:
+-
+-1. On the client side, use [Stripe.js](https://docs.stripe.com/sdks/stripejs-react.md) to create a [Radar Session](https://docs.stripe.com/radar/radar-session.md) that captures device metadata, then send the session token to your server.
+-2. [Create a customer](https://docs.stripe.com/api/customers/create.md) (or use an existing `Customer` object). Reference this customer as `account_details.customer` in the evaluation request. If you can’t create one at registration time, see [Entityless evaluations](https://docs.stripe.com/radar/customer-account-evaluations.md#entityless-evaluations).
+-3. Request an `AccountEvaluation` when customers register or log in.
+-4. After the customer registers or logs in, report the outcome to Stripe to improve future evaluations.
++Represent your customer with either a v1 `Customer` or a v2 `Account` configured as a customer. Both use the Account Evaluations API described in this guide.
++
++1. A customer attempts to register or log in to your application.
++2. Capture device information for the attempt and identify the customer account, or use their email address for a registration before creating an account.
++3. Request an account evaluation and use the returned risk signals with your business rules to decide whether to allow, restrict, or block the attempt.
++4. Report the decision to Stripe to provide feedback on the evaluation.
+ 
+ The following diagram shows the high-level interactions between you (the business), Stripe, and your end customer at registration time.
+ 
+@@ -37,34 +39,194 @@
+ ```text
+ [Customer] -- Initiates registration --> [Client app]
+ [Client app] -- Create Radar Session --> [Stripe API]
+-[Stripe API] -- radar_session token --> [Client app]
+-[Client app] -- Registration data + radar_session --> [Business backend]
+-[Business backend] -- Create Customer --> [Stripe API]
+-[Stripe API] -- Customer object --> [Business backend]
+-[Business backend] -- Request account evaluation --> [Stripe API]
+-[Stripe API] -- Evaluated signals (score + risk_level) --> [Business backend]
+-[Business backend] -- Use scores to decide --> [Business backend]
+-[Business backend] -- Allow/block registration --> [Client app]
+-[Business backend] -- Report decision --> [Stripe API]
++[Stripe API] -- Radar Session ID --> [Client app]
++[Client app] -- Registration data + radar_session --> [Business back end]
++[Business back end] -- Create or retrieve customer account --> [Stripe API]
++[Stripe API] -- Customer account --> [Business back end]
++[Business back end] -- Request account evaluation --> [Stripe API]
++[Stripe API] -- Evaluated signals (score + risk_level) --> [Business back end]
++[Business back end] -- Use scores to decide --> [Business back end]
++[Business back end] -- Allow/block registration --> [Client app]
++[Business back end] -- Report decision --> [Stripe API]
+ ```
+ 
+ ## Create a Radar Session
+ 
+-Before requesting an account evaluation, you must capture device metadata from the client using Stripe.js. Pass the [Radar Session](https://docs.stripe.com/radar/radar-session.md) token from the response to your server to use it in the account evaluation request.
++Create a Radar Session on your registration or login page with [Radar.js](https://docs.stripe.com/radar/radar-session.md#radar-js). For native apps, use the [Stripe iOS or Android SDK](https://docs.stripe.com/radar/radar-session.md#create-radar-session).
+ 
+ > Radar Sessions expire shortly after creation. Create the session as close to submitting the evaluation as possible to avoid a timeout.
+ 
+-### If session creation fails or times out 
+-
+-If `stripe.createRadarSession()` fails or times out (for example, due to an ad blocker or network error), you can still request an evaluation by passing the user’s IP address using `client_details.data` instead of `client_details.radar_session`. You can also include `user_agent` and `referrer` to improve signal quality. For `referrer`, use `document.referrer` from the client if available.
+-
+-```curl
+-curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "account_details": {
+-        "customer": "cus_****"
++## Create an AccountEvaluation
++
++From your server, request an [AccountEvaluation](https://docs.stripe.com/api/v2/signals/account-evaluations/create.md?api-version=preview) to get risk signals from Stripe. Store your API key in an environment variable or secrets manager, and use a restricted key with the required permissions when possible. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
++
++Send the Radar Session ID to your server with the customer’s registration or login information. Pass that ID in the attempt’s `client_details.radar_session` within `account_activity_details.data`. Stripe uses it to associate the captured device information with this attempt, and records the activity in the same call.
++
++[Create a Customer](https://docs.stripe.com/api/customers/create.md) or use an existing one, or [configure a v2 Account as a customer](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer). Use `account_details.customer` for the v1 Customer ID or `account_details.account` for the customer-configured v2 Account ID. Use the same ID for subsequent activity and payments.
++
++To send registration and login events without requesting a risk score, see [Customer account activity](https://docs.stripe.com/radar/customer-account-activity.md).
++
++### Registration flow
++
++Request the `user_multi_accounting` signal to evaluate customer registrations. Reference the customer account you created or retrieved for this attempt.
++
++#### Customers v1
++
++```curl
++curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account_details": {
++        "customer": "{{CUSTOMER_ID}}"
++    },
++    "requested_signals": [
++        "user_multi_accounting"
++    ],
++    "account_activity_details": {
++        "data": {
++            "type": "registration_attempt",
++            "registration_attempt": {
++                "client_details": {
++                    "radar_session": "rse_****"
++                }
++            }
++        }
++    }
++  }'
++```
++
++#### Accounts v2
++
++```curl
++curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account_details": {
++        "account": "{{CUSTOMER_ACCOUNT_ID}}"
++    },
++    "requested_signals": [
++        "user_multi_accounting"
++    ],
++    "account_activity_details": {
++        "data": {
++            "type": "registration_attempt",
++            "registration_attempt": {
++                "client_details": {
++                    "radar_session": "rse_****"
++                }
++            }
++        }
++    }
++  }'
++```
++
++The response includes the evaluated signal and an evaluation ID. This registration response excerpt uses an illustrative score.
++
++```json
++{
++  "id": "acctevl_123",
++  "object": "v2.signals.account_evaluation",
++  "requested_signals": ["user_multi_accounting"],
++  "pending_signals": [],
++  "evaluated_signals": {
++    "user_multi_accounting": {
++      "score": "80.0",
++      "risk_level": "highest"
++    }
++  }
++}
++```
++
++Save `acctevl_123` from the response’s `id` to [report the decision](https://docs.stripe.com/radar/customer-account-evaluations.md#report-outcome) for this attempt.
++
++### Login flow
++
++Request the `user_account_sharing` signal to evaluate login attempts and detect account sharing patterns. Use the same customer account ID that you used during registration.
++
++#### Customers v1
++
++```curl
++curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account_details": {
++        "customer": "{{CUSTOMER_ID}}"
++    },
++    "requested_signals": [
++        "user_account_sharing"
++    ],
++    "account_activity_details": {
++        "data": {
++            "type": "login_attempt",
++            "login_attempt": {
++                "client_details": {
++                    "radar_session": "{{RADAR_SESSION_ID}}"
++                }
++            }
++        }
++    }
++  }'
++```
++
++#### Accounts v2
++
++```curl
++curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account_details": {
++        "account": "{{CUSTOMER_ACCOUNT_ID}}"
++    },
++    "requested_signals": [
++        "user_account_sharing"
++    ],
++    "account_activity_details": {
++        "data": {
++            "type": "login_attempt",
++            "login_attempt": {
++                "client_details": {
++                    "radar_session": "{{RADAR_SESSION_ID}}"
++                }
++            }
++        }
++    }
++  }'
++```
++
++The response includes the evaluated signal and an evaluation ID. This login response excerpt uses an illustrative score.
++
++```json
++{
++  "id": "acctevl_456",
++  "object": "v2.signals.account_evaluation",
++  "requested_signals": ["user_account_sharing"],
++  "pending_signals": [],
++  "evaluated_signals": {
++    "user_account_sharing": {
++      "score": "65.0",
++      "risk_level": "elevated"
++    }
++  }
++}
++```
++
++Save `acctevl_456` from the response’s `id` to [report the decision](https://docs.stripe.com/radar/customer-account-evaluations.md#report-outcome) for this attempt.
++
++### Handle session creation failures (optional) 
++
++Radar Session creation can fail or time out because of an ad blocker or network error. If this happens, you can still request an evaluation by passing the user’s IP address using `client_details.data` instead of `client_details.radar_session`. You can also include `user_agent` and `referrer` to improve signal quality. For `referrer`, use `document.referrer` from the client if available.
++
++```curl
++curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account_details": {
++        "customer": "{{CUSTOMER_ID}}"
+     },
+     "requested_signals": [
+         "user_multi_accounting"
+@@ -86,71 +248,7 @@
+   }'
+ ```
+ 
+-An IP-only evaluation produces less accurate scores than a full Radar Session because it lacks device-level signals. When possible, resolve the root cause of session creation failures rather than relying on this fallback long-term. See [Radar Session troubleshooting](https://docs.stripe.com/radar/radar-session.md) for more information.
+-
+-## Create an AccountEvaluation
+-
+-After you create a [Radar Session](https://docs.stripe.com/radar/radar-session.md) to capture device metadata, request an [AccountEvaluation](https://docs.stripe.com/api/v2/signals/account-evaluations/create.md) to get risk signals from Stripe. Include the registration or login activity in the same request through `account_activity_details`, so Stripe can evaluate the signal and record the activity in a single call.
+-
+-To send registration and login events without requesting a risk score, see [Customer account activity](https://docs.stripe.com/radar/customer-account-activity.md).
+-
+-### Registration flow
+-
+-Request the `user_multi_accounting` signal to evaluate new user registrations. Reference an existing `Customer` in `account_details.customer`. To ensure accurate fraud detection, preserve the customer ID to use in future payment requests.
+-
+-```curl
+-curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "account_details": {
+-        "customer": "cus_****"
+-    },
+-    "requested_signals": [
+-        "user_multi_accounting"
+-    ],
+-    "account_activity_details": {
+-        "data": {
+-            "type": "registration_attempt",
+-            "registration_attempt": {
+-                "client_details": {
+-                    "radar_session": "rse_****"
+-                }
+-            }
+-        }
+-    }
+-  }'
+-```
+-
+-### Login flow
+-
+-Request the `user_account_sharing` signal to evaluate user login attempts and detect account sharing patterns. Use the same customer ID that you created during registration.
+-
+-```curl
+-curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "account_details": {
+-        "customer": "cus_****"
+-    },
+-    "requested_signals": [
+-        "user_account_sharing"
+-    ],
+-    "account_activity_details": {
+-        "data": {
+-            "type": "login_attempt",
+-            "login_attempt": {
+-                "client_details": {
+-                    "radar_session": "rse_****"
+-                }
+-            }
+-        }
+-    }
+-  }'
+-```
+-
+-> `user_multi_accounting` and `user_account_sharing` evaluate synchronously. The score is returned inline in `evaluated_signals` on the create response, with an empty `pending_signals` array. You don’t need to wait for a webhook event or poll the [AccountEvaluation](https://docs.stripe.com/api/v2/signals/account-evaluations/retrieve.md) before acting.
++This fallback provides less device information than a Radar Session. Check the client library error and whether your browser or network blocks requests to Stripe, then retry session creation after correcting the issue. See [Radar Session setup and client examples](https://docs.stripe.com/radar/radar-session.md#setup) to check your integration.
+ 
+ ### Risk signals
+ 
+@@ -173,18 +271,18 @@
+ 
+ ### Entityless evaluations 
+ 
+-If you can’t create a `Customer` or `Account` object for your architecture at registration time, pass `account_details.data.contact_email` instead of `account_details.customer` or `account_details.account`.
++If you can’t create a `Customer` or customer-configured v2 `Account` at registration time, pass `account_details.data.contact_email` instead of `account_details.customer` or `account_details.account` to request `user_multi_accounting`. For `user_account_sharing`, reference a `Customer` or customer-configured v2 `Account`.
+ 
+ > Use a `Customer` or `Account` object whenever possible. It helps Stripe make more accurate risk assessments over time.
+ 
+-Because Stripe has no ID to look up prior activity for an entityless request, you must include the current registration or login attempt (with its `client_details`) in the same request through `account_activity_details`. Stripe can’t fall back to a previously reported activity like it can for a `Customer` or `Account`.
++Because Stripe has no ID to look up prior activity for an entityless request, you must include the current registration attempt (with its `client_details`) in the same request through `account_activity_details`. Stripe can’t fall back to a previously reported activity as it can for a `Customer` or `Account`.
+ 
+ #### Example of an entityless registration flow
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/signals/account_evaluations \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "account_details": {
+         "data": {
+@@ -199,7 +297,7 @@
+             "type": "registration_attempt",
+             "registration_attempt": {
+                 "client_details": {
+-                    "radar_session": "rse_****"
++                    "radar_session": "{{RADAR_SESSION_ID}}"
+                 }
+             }
+         }
+@@ -209,19 +307,43 @@
+ 
+ ## Report outcome
+ 
+-After you act on an account evaluation, report the outcome back to Stripe so Stripe can improve future evaluations for your account.
+-
+-Create an `AccountActivity` with a `*_decision` type, referencing the `AccountEvaluation` you’re reporting on:
++After you act on an account evaluation, report the decision you made. Your feedback can help Stripe improve future risk assessments, especially when you know something about the customer that the score doesn’t reflect.
++
++For example, if you allow a login from a customer you know is legitimate despite a high risk score, reporting `allowed` helps Stripe identify a potential false positive. If you block a registration because you recognize abuse despite a low score, reporting `blocked` helps Stripe identify abuse the evaluation might have missed.
++
++Create an `AccountActivity` with the matching `registration_decision` or `login_decision` type. Set `account_evaluation` to the `acctevl_` ID returned in the corresponding evaluation response. The registration example uses `acctevl_123` from the registration response. For the login example, use `acctevl_456`, set `type` to `login_decision`, and send the status in `login_decision.status`.
++
++You can omit `account_evaluation` when providing `account_details`, but Stripe then records the decision without associating it with a specific evaluation. Include the ID when reporting feedback on an evaluation.
++
++#### Customers v1
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/signals/account_activities \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "account_details": {
+-        "customer": "cus_****"
+-    },
+-    "account_evaluation": "acctevl_****",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account_details": {
++        "customer": "{{CUSTOMER_ID}}"
++    },
++    "account_evaluation": "acctevl_123",
++    "type": "registration_decision",
++    "registration_decision": {
++        "status": "blocked"
++    }
++  }'
++```
++
++#### Accounts v2
++
++```curl
++curl -X POST https://api.stripe.com/v2/signals/account_activities \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account_details": {
++        "account": "{{CUSTOMER_ACCOUNT_ID}}"
++    },
++    "account_evaluation": "acctevl_123",
+     "type": "registration_decision",
+     "registration_decision": {
+         "status": "blocked"
+@@ -237,7 +359,9 @@
+ | `restricted` | You allowed the registration or login to proceed, but applied restrictions based on the risk signal. | A new account gains access but receives fewer promotional credits, is placed on a probationary tier, or has limited access to certain features until additional verification. |
+ | `blocked` | You blocked the registration or login entirely. The user wasn’t granted access. | A registration attempt is rejected outright, and the user can’t create an account. |
+ 
+-Reporting outcomes trains Stripe’s models to better distinguish abusive from legitimate behavior on your platform.
++## Retrieve an evaluation 
++
++You can [retrieve an AccountEvaluation](https://docs.stripe.com/api/v2/signals/account-evaluations/retrieve.md?api-version=preview) for up to 180 days after the evaluation was created. This period starts at evaluation creation, not customer account creation.
+ 
+ ## Test your integration
+ 
+@@ -251,19 +375,13 @@
+ 
+ ## Reuse the customer for payments
+ 
+-When creating payments, you must use the same customer ID that you used for the account evaluation. This connects registration, login, and payment activity for the same customer, which improves risk assessment accuracy.
+-
+-```curl
+-curl https://api.stripe.com/v1/payment_intents \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d amount=1000 \
+-  -d currency=usd \
+-  --data-urlencode "customer=cus_****" \
+-  --data-urlencode "payment_method=pm_****" \
+-  -d confirm=true
+-```
+-
+-> The `customer` parameter at the time of payment must match the customer ID used when creating the `AccountEvaluation`.
++If you later [create a PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md), pass the same ID you used for the evaluation: `customer` for a v1 Customer or `customer_account` for a v2 Account configured as a customer.
++
++## Integrate with Better Auth 
++
++If your application uses Better Auth, use the [Radar Better Auth plugin](https://github.com/stripe/radar-better-auth-plugin) to evaluate email and password signups for multi-account abuse and logins for account sharing abuse. The plugin uses the v2 Account Evaluations API.
++
++The plugin is available on npm as [@stripe/radar-better-auth](https://www.npmjs.com/package/@stripe/radar-better-auth). For requirements, installation, configuration, and Customer mapping, follow the [integration instructions in the repository](https://github.com/stripe/radar-better-auth-plugin/tree/main/packages/account-evaluations).
+ 
+ ## Review results in the Dashboard 
+ 
+@@ -293,4 +411,16 @@
+ | **Device fingerprint reuse** | The same device was used to register multiple customer accounts with your business in the past seven days. | Multi-accounting abuse |
+ | **Disposable email** | The customer’s email address uses a domain associated with a disposable email service. | Multi-accounting abuse and account-sharing abuse |
+ 
+-Account-sharing evaluations support only the **Disposable email** reason. An empty abuse reason doesn’t indicate that an evaluation has no risk. Use the account-sharing score to assess the result.+Account-sharing evaluations support only the **Disposable email** reason. An empty abuse reason doesn’t indicate that an evaluation has no risk. Use the account-sharing score to assess the result.
++
++## Query account abuse data in Stripe Sigma
++
++Use [Stripe Sigma](https://docs.stripe.com/data/sigma.md) to query account abuse data from v2 API requests that reference a v1 `Customer` in `account_details.customer`:
++
++- `account_evaluations`: Account evaluation requests.
++- `account_signals`: Signal assessments, including risk levels and scores when available.
++- `account_activities`: Registration attempts, login attempts, and reported decisions.
++
++Requests to the v1 preview endpoints `/v1/radar/customer_evaluations` and `/v1/radar/account_evaluations` don’t populate these tables.
++
++Data can take about a day to appear in Sigma. Stripe retains it for 180 days.

@@ -1,0 +1,38 @@
+--- raw/stripe-sources-sepa-credit-transfer-2026-11-07.md
++++ raw/stripe-sources-sepa-credit-transfer-2026-12-29.md
+@@ -89,7 +89,7 @@
+ 
+ When creating a source, its status is initially set to `pending` and can’t yet be used to make a charge request. In addition, `receiver[amount_received]` is set to zero since no funds have yet been transferred. Your customer must transfer the amount you request so that the necessary funds are available.
+ 
+-After creating a source, you should provide your customer the `sepa_credit_transfer[iban]`, the `sepa_credit_transfer[bic]`, and the amount you need the customer to send. *Customers* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) create a transfer with their bank, using the information you provide. Bank transfers can take up to 2 days to complete, but typically complete within 1 day from when the customer sends the funds.
++After creating a source, you should provide your customer the `sepa_credit_transfer[iban]`, the `sepa_credit_transfer[bic]`, and the amount you need the customer to send. *Customers* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) create a transfer with their bank, using the information you provide. Bank transfers can take up to 2 days to complete, but typically complete within 1 day from when the customer sends the funds.
+ 
+ SEPA Credit Transfer sources are reusable and can be used for recurring payments. The information provided to the customer can be reused whenever they need to send additional funds.
+ 
+@@ -97,7 +97,7 @@
+ 
+ When the customer makes a transfer, `receiver[amount_received]` is updated to reflect the total amount of all received transfers, and the status of the source transitions to `chargeable` (if it was already `chargeable` it won’t change). Your customer can transfer any amount across multiple transfers. Each transfer they make is represented by a [source transaction](https://docs.stripe.com/sources/sepa-credit-transfer.md#source-transactions).
+ 
+-Since these transfers happen asynchronously (and can take days), it’s essential that your integration rely on *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to determine when the source becomes chargeable to create a charge.
++Since these transfers happen asynchronously (and can take days), it’s essential that your integration rely on *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to determine when the source becomes chargeable to create a charge.
+ 
+ The following webhook events are sent to notify you about changes to the status of a SEPA Credit Transfer source:
+ 
+@@ -240,7 +240,7 @@
+ You can retrieve a list of all transactions associated with a specific source using the following API request:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/sources/src_1ElMI7Ld2eMUwVekm20Hfg6V/source_transactions \
++curl https://api.stripe.com/v1/sources/{{SOURCE_ID}}/source_transactions \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -249,7 +249,7 @@
+ ```json
+ {
+   "object": "list",
+-  "url": "/v1/sources/src_1ElMI7Ld2eMUwVekm20Hfg6V/source_transactions",
++  "url": "/v1/sources/{{SOURCE_ID}}/source_transactions",
+   "has_more": false,
+   "data": [
+     {

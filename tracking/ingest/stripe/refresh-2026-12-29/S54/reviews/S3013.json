@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3013",
+    "stage": "source",
+    "raw_sha256": "b9cce86fb10ddeff0faf86d4bfa568ba9bb9f8ea8e6ed35838f0c588f4886347",
+    "result_sha256": "d1d9b00959eaec9bc7475f4d1d83593928fbc471ed60f630eea7ac8ff0633081",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3013",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-extensions-custom-actions-build-with-remote-function.md",
+    "canonical_url": "https://docs.stripe.com/extensions/custom-actions/build-with-remote-function",
+    "raw_path": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-12-29.md",
+    "raw_sha256": "b9cce86fb10ddeff0faf86d4bfa568ba9bb9f8ea8e6ed35838f0c588f4886347",
+    "concept": "stripe-apps",
+    "source_baseline": "458e7725dc80064cb6417aaab98cabf7559243223b1895ecf5685e98278b2cd7",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3013",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Workflows — Build a custom action with a remote function\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/extensions/custom-actions/build-with-remote-function\"\nraw_files:\n  - \"stripe-extensions-custom-actions-build-with-remote-function-2026-12-29.md\"\n  - \"stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md\"\ntags: [stripe, workflows, extensions, stripe-apps, remote-functions]\n---\n\n## December 29, 2026 · Build a custom action with a remote function\n\nBuild a Stripe Workflows custom action that runs on your own HTTP servers. Package it in a Stripe App, verify Stripe’s signature on both endpoints, keep `get_form_state` read-only and make `execute` idempotent using the request `id`.\n\n- Generate the extension before granting `workflow_custom_action_run_write` because generation resets manifest permissions. Installers must accept the grant. Private uploads cannot mix `managed_sandbox` with `live` or `test` endpoint definitions.\n- Each `execute` call times out after 20 seconds. Returning 200 before background work finishes prevents reporting later failures to Workflows. Without an extension error code, `429`, `504` and request timeouts get up to three sandbox retries. Live retries have no fixed count and may continue for up to 120 days, stop earlier or end with the workflow. Stripe says the time limit may change.\n\nOn November 7, 2026, the guide required extensions private-preview access, specified pnpm 10 with 11 unsupported and said the globally unique app ID was fixed after first upload. On December 29, 2026, it directs readers to request access if the feature is in private preview, lists pnpm 10 or later and permits changing the ID after upload (both captures, lines 35–41 and 72). December also explains when unused workspaces can be removed and where to restore features (lines 99–103). For live `429`, `504` and timeout retries without an extension error code, November gave only the workflow lifetime as the time boundary. December adds a changeable ceiling of 120 days with possible earlier termination. The absence of a fixed retry count and the three-retry sandbox limit remain unchanged (November lines 547–564, December lines 553–570).\n\nEvidence — [[raw/stripe-extensions-custom-actions-build-with-remote-function-2026-12-29|Build a custom action with a remote function, December 29]] · December 29, 2026, lines 35–41, 72, 99–114, 135–141, 222–234, 455–499, 545–585 and 624–655.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Workflows custom actions with remote functions\n\nThe November 7 [[stripe]] private-preview guide packages a custom action in [[stripe-apps|Stripe Apps]] and runs it through signed HTTP endpoints hosted on the implementer's infrastructure. It lists Stripe CLI 1.52.0+, Apps plugin 1.19.0+, Generate plugin 0.11.5+, Node 22+ and pnpm 10, with pnpm 11 unsupported. It recommends starting in a sandbox. The app ID is fixed after the first upload (raw lines 9–41 and 61–79).\n\n### Manifest, permissions and endpoint environments\n\nFor migrated apps, the guide makes `stripe-app.yaml` the manifest source of truth. Generate the extension before granting `workflow_custom_action_run_write`, because generation resets permissions. Installers must accept that grant. Manifest methods map to endpoint IDs. A private sandbox upload uses `managed_sandbox` endpoints. A private live upload uses `live`, `test` or both without `managed_sandbox`. Public apps can declare all three. To support sandbox installation for a public app, set `sandbox_install_compatible: true` and declare `managed_sandbox` on every endpoint (raw lines 99–228).\n\n### Form state, execution and retries\n\n- Stripe signs both POST methods. After Stripe creates event destinations following upload, retrieve the signers' secrets from the Dashboard. Verify `stripe-signature` before processing. `get_form_state` runs in the workflow builder and should stay read-only because the editor can call it again. Every returned field config requires `options` and `schema`. Use field errors or warnings for local issues and a declared manifest error code for form-wide problems (raw lines 328–377, 449–472 and 566–579).\n- `execute` receives configured values at workflow runtime and can return schema-declared `custom_output` for downstream steps. Stripe reuses the request ID on retries, even when the original side effect finished without Stripe receiving the reply. Store the outcome durably, protect against concurrent requests for the same ID and return the original output. The sample's in-memory map is illustrative (raw lines 301–326 and 474–536).\n- Each `execute` call times out after 20 seconds. The suggested `get_form_state` response time is 500 ms. Returning 200 before background work prevents reporting later errors to Workflows. For responses without extension error codes, 400, 401, 403 and 404 are permanent. The retryable categories get up to three retries in sandboxes. In live mode, 429, 504 and timeouts may retry until the workflow ends. Other retryable 4xx/5xx or connection failures get up to 80 retries. A declared `retryable: true` error uses that latter category's limits and its code overrides HTTP status. Other codes, including undeclared codes, do not retry. Stripe applies exponential backoff and fails the run if the action still fails (raw lines 539–579).\n\n### Installation and validation\n\nAfter app approval, install it, configure the action and publish the workflow. Separately from endpoint declarations, the guide says a live-mode upload can be installed in any sandbox, and a sandbox upload can be installed there and in live mode. Another sandbox requires its own upload and install. The installation guidance does not establish a live endpoint for a sandbox-only manifest. Workbench **Webhooks** shows payloads and request/response history for testing (raw lines 216–228 and 581–662).\n\n## Related Pages\n\n- [[stripe-apps#Application Model|Stripe Apps application model]]\n- [[source-stripe-extensions-custom-actions-how-custom-actions-work#November 2026 Stripe Workflows custom action contract|Shared contract for Workflows custom actions]]\n- [[source-stripe-extensions-custom-actions-build-with-script#November 2026 Workflows custom actions with managed scripts|Managed script implementation]]\n- [[source-stripe-api-changelog#April 2026 preview Workflows API invocation|Separate Workflow Invocation API preview]]\n\n## Raw Sources\n\n- [[raw/stripe-extensions-custom-actions-build-with-remote-function-2026-12-29|December 29, 2026 · Build a custom action with a remote function]]\n\n- [[raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07|November 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "v10 or later",
+        "location": "L39"
+      },
+      {
+        "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it.",
+        "location": "L72"
+      },
+      {
+        "text": "Retries can continue for up to 120 days, but might stop earlier. This time limit is subject to change.",
+        "location": "L559"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3013-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-extensions-custom-actions-build-with-remote-function#December 29, 2026 · Build a custom action with a remote function|Build a custom action with a remote function]] — Stripe Workflows guide to building a custom action with signed, self-hosted HTTP endpoints and handling execution retries.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-12-29.md",
+    "raw_sha256": "b9cce86fb10ddeff0faf86d4bfa568ba9bb9f8ea8e6ed35838f0c588f4886347",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3013",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes conditional preview access, pnpm requirements, app ID changes, workspace guidance and the revised live retry window. It preserves the failure categories, environment limits, workflow termination and execution timeout. Permission ordering, signature verification and idempotency guidance are supported. All three quotes match the current lines, and the Stripe Apps route identifies the correct implementation and dated heading. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3013-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:37:31+00:00",
+    "job": "S3013",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7bec07728740430ca8f7e0fc1ae93ad4e15b0ee0edc8bc4a5e4f98a28aeb3159",
+    "deadline": 165,
+    "bytes": 71336,
+    "thread_sha256": "2b14b09d796aa01f6a47bcefb675e9ddd9cd549fd7e019ae790e44c64d9ce518",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25581,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 164,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:37:48+00:00",
+    "elapsed": 17.20867362502031,
+    "answer": "413f4e4ba97280deb5299e406d10a6d9a3b4b3b0aa25e376fed8beb3b35b3da4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:37:31+00:00",
+    "job": "S3013",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7bec07728740430ca8f7e0fc1ae93ad4e15b0ee0edc8bc4a5e4f98a28aeb3159",
+    "deadline": 165,
+    "bytes": 71336,
+    "thread_sha256": "2b14b09d796aa01f6a47bcefb675e9ddd9cd549fd7e019ae790e44c64d9ce518",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25581,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 164,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:37:48+00:00",
+    "elapsed": 17.20867362502031,
+    "answer": "413f4e4ba97280deb5299e406d10a6d9a3b4b3b0aa25e376fed8beb3b35b3da4"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 39,
+        "text": "v10 or later"
+      },
+      {
+        "line": 72,
+        "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it."
+      },
+      {
+        "line": 559,
+        "text": "Retries can continue for up to 120 days, but might stop earlier. This time limit is subject to change."
+      }
+    ],
+    "summary": "Build a Stripe Workflows custom action that runs on your own HTTP servers. Package it in a Stripe App, verify Stripe’s signature on both endpoints, keep `get_form_state` read-only and make `execute` idempotent using the request `id`.",
+    "details": "- Generate the extension before granting `workflow_custom_action_run_write` because generation resets manifest permissions. Installers must accept the grant. Private uploads cannot mix `managed_sandbox` with `live` or `test` endpoint definitions.\n- Each `execute` call times out after 20 seconds. Returning 200 before background work finishes prevents reporting later failures to Workflows. Without an extension error code, `429`, `504` and request timeouts get up to three sandbox retries. Live retries have no fixed count and may continue for up to 120 days, stop earlier or end with the workflow. Stripe says the time limit may change.",
+    "change": "On November 7, 2026, the guide required extensions private-preview access, specified pnpm 10 with 11 unsupported and said the globally unique app ID was fixed after first upload. On December 29, 2026, it directs readers to request access if the feature is in private preview, lists pnpm 10 or later and permits changing the ID after upload (both captures, lines 35–41 and 72). December also explains when unused workspaces can be removed and where to restore features (lines 99–103). For live `429`, `504` and timeout retries without an extension error code, November gave only the workflow lifetime as the time boundary. December adds a changeable ceiling of 120 days with possible earlier termination. The absence of a fixed retry count and the three-retry sandbox limit remain unchanged (November lines 547–564, December lines 553–570).",
+    "locator": "December 29, 2026, lines 35–41, 72, 99–114, 135–141, 222–234, 455–499, 545–585 and 624–655.",
+    "caption": "Stripe Workflows guide to building a custom action with signed, self-hosted HTTP endpoints and handling execution retries.",
+    "definition": "",
+    "answers": [
+      "Build a Stripe Workflows action on your own HTTP servers when you need local processing or another language. The December 29, 2026 guide lists a Stripe account, access if the feature is in private preview, logged-in Stripe CLI 1.52.0+, Node.js 22+, pnpm 10+, Apps plugin 1.19.0+ and Generate plugin 0.11.5+. It recommends starting in a sandbox (lines 7–11 and 29–41). Generate the extension before granting `workflow_custom_action_run_write`, which installers must accept. Private uploads must separate sandbox endpoints from live or legacy test endpoints (lines 135–141 and 222–234). Verify both signatures before processing, keep builder calls to `get_form_state` read-only and deduplicate `execute` by request `id` using durable storage and concurrency protection. Return the stored output on retries. Each execution call has 20 seconds, and an early 200 hides subsequent background failures from Workflows (lines 455–478, 482–503, 545–549 and 572–585).",
+      "The November 7, 2026 guide required extensions private-preview access, excluded pnpm 11 and prohibited changing the app ID after first upload. The December 29, 2026 guide makes the access request conditional on the feature’s preview status, lists pnpm 10 or later and allows post-upload ID changes. Global ID uniqueness and the other tool minimums stayed the same (both captures, lines 35–41 and 72). December adds guidance on deleting unused `custom-objects/` and `ui/` workspaces and restoring features at fixed paths (December lines 99–103). For `execute` responses without an extension error code, both captures allow up to three sandbox retries and no fixed live retry count for `429`, `504` or request timeouts. November tied live retries to workflow lifetime. December specifies up to 120 days, possibly less, subject to change. Workflow termination still stops retries, and each call still times out after 20 seconds (November lines 539–564, December lines 545–570)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:37:01+00:00",
+    "job": "S3013",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d1b2dfdca0dbe0fb46fcf5f76d9453ef72d2682c0c332f85eb353f8f16574cb",
+    "deadline": 165,
+    "bytes": 64665,
+    "thread_sha256": "d294fc6fe57808c723fbb567257800b785d243ee82fbc0265446c86aeee549fd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23823,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 978,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:37:31+00:00",
+    "elapsed": 30.226835042005405,
+    "answer": "dcb4fc3c6cff89e03b6bb48cf7d01b705d8bc774050b0ce700e945d3cefd1c6b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:37:01+00:00",
+    "job": "S3013",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d1b2dfdca0dbe0fb46fcf5f76d9453ef72d2682c0c332f85eb353f8f16574cb",
+    "deadline": 165,
+    "bytes": 64665,
+    "thread_sha256": "d294fc6fe57808c723fbb567257800b785d243ee82fbc0265446c86aeee549fd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23823,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 978,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:37:31+00:00",
+    "elapsed": 30.226835042005405,
+    "answer": "dcb4fc3c6cff89e03b6bb48cf7d01b705d8bc774050b0ce700e945d3cefd1c6b"
+  },
+  "source/approved.json": {
+    "job": "S3013",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3013",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Workflows — Build a custom action with a remote function\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/extensions/custom-actions/build-with-remote-function\"\nraw_files:\n  - \"stripe-extensions-custom-actions-build-with-remote-function-2026-12-29.md\"\n  - \"stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md\"\ntags: [stripe, workflows, extensions, stripe-apps, remote-functions]\n---\n\n## December 29, 2026 · Build a custom action with a remote function\n\nBuild a Stripe Workflows custom action that runs on your own HTTP servers. Package it in a Stripe App, verify Stripe’s signature on both endpoints, keep `get_form_state` read-only and make `execute` idempotent using the request `id`.\n\n- Generate the extension before granting `workflow_custom_action_run_write` because generation resets manifest permissions. Installers must accept the grant. Private uploads cannot mix `managed_sandbox` with `live` or `test` endpoint definitions.\n- Each `execute` call times out after 20 seconds. Returning 200 before background work finishes prevents reporting later failures to Workflows. Without an extension error code, `429`, `504` and request timeouts get up to three sandbox retries. Live retries have no fixed count and may continue for up to 120 days, stop earlier or end with the workflow. Stripe says the time limit may change.\n\nOn November 7, 2026, the guide required extensions private-preview access, specified pnpm 10 with 11 unsupported and said the globally unique app ID was fixed after first upload. On December 29, 2026, it directs readers to request access if the feature is in private preview, lists pnpm 10 or later and permits changing the ID after upload (both captures, lines 35–41 and 72). December also explains when unused workspaces can be removed and where to restore features (lines 99–103). For live `429`, `504` and timeout retries without an extension error code, November gave only the workflow lifetime as the time boundary. December adds a changeable ceiling of 120 days with possible earlier termination. The absence of a fixed retry count and the three-retry sandbox limit remain unchanged (November lines 547–564, December lines 553–570).\n\nEvidence — [[raw/stripe-extensions-custom-actions-build-with-remote-function-2026-12-29|Build a custom action with a remote function, December 29]] · December 29, 2026, lines 35–41, 72, 99–114, 135–141, 222–234, 455–499, 545–585 and 624–655.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Workflows custom actions with remote functions\n\nThe November 7 [[stripe]] private-preview guide packages a custom action in [[stripe-apps|Stripe Apps]] and runs it through signed HTTP endpoints hosted on the implementer's infrastructure. It lists Stripe CLI 1.52.0+, Apps plugin 1.19.0+, Generate plugin 0.11.5+, Node 22+ and pnpm 10, with pnpm 11 unsupported. It recommends starting in a sandbox. The app ID is fixed after the first upload (raw lines 9–41 and 61–79).\n\n### Manifest, permissions and endpoint environments\n\nFor migrated apps, the guide makes `stripe-app.yaml` the manifest source of truth. Generate the extension before granting `workflow_custom_action_run_write`, because generation resets permissions. Installers must accept that grant. Manifest methods map to endpoint IDs. A private sandbox upload uses `managed_sandbox` endpoints. A private live upload uses `live`, `test` or both without `managed_sandbox`. Public apps can declare all three. To support sandbox installation for a public app, set `sandbox_install_compatible: true` and declare `managed_sandbox` on every endpoint (raw lines 99–228).\n\n### Form state, execution and retries\n\n- Stripe signs both POST methods. After Stripe creates event destinations following upload, retrieve the signers' secrets from the Dashboard. Verify `stripe-signature` before processing. `get_form_state` runs in the workflow builder and should stay read-only because the editor can call it again. Every returned field config requires `options` and `schema`. Use field errors or warnings for local issues and a declared manifest error code for form-wide problems (raw lines 328–377, 449–472 and 566–579).\n- `execute` receives configured values at workflow runtime and can return schema-declared `custom_output` for downstream steps. Stripe reuses the request ID on retries, even when the original side effect finished without Stripe receiving the reply. Store the outcome durably, protect against concurrent requests for the same ID and return the original output. The sample's in-memory map is illustrative (raw lines 301–326 and 474–536).\n- Each `execute` call times out after 20 seconds. The suggested `get_form_state` response time is 500 ms. Returning 200 before background work prevents reporting later errors to Workflows. For responses without extension error codes, 400, 401, 403 and 404 are permanent. The retryable categories get up to three retries in sandboxes. In live mode, 429, 504 and timeouts may retry until the workflow ends. Other retryable 4xx/5xx or connection failures get up to 80 retries. A declared `retryable: true` error uses that latter category's limits and its code overrides HTTP status. Other codes, including undeclared codes, do not retry. Stripe applies exponential backoff and fails the run if the action still fails (raw lines 539–579).\n\n### Installation and validation\n\nAfter app approval, install it, configure the action and publish the workflow. Separately from endpoint declarations, the guide says a live-mode upload can be installed in any sandbox, and a sandbox upload can be installed there and in live mode. Another sandbox requires its own upload and install. The installation guidance does not establish a live endpoint for a sandbox-only manifest. Workbench **Webhooks** shows payloads and request/response history for testing (raw lines 216–228 and 581–662).\n\n## Related Pages\n\n- [[stripe-apps#Application Model|Stripe Apps application model]]\n- [[source-stripe-extensions-custom-actions-how-custom-actions-work#November 2026 Stripe Workflows custom action contract|Shared contract for Workflows custom actions]]\n- [[source-stripe-extensions-custom-actions-build-with-script#November 2026 Workflows custom actions with managed scripts|Managed script implementation]]\n- [[source-stripe-api-changelog#April 2026 preview Workflows API invocation|Separate Workflow Invocation API preview]]\n\n## Raw Sources\n\n- [[raw/stripe-extensions-custom-actions-build-with-remote-function-2026-12-29|December 29, 2026 · Build a custom action with a remote function]]\n\n- [[raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07|November 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "v10 or later",
+          "location": "L39"
+        },
+        {
+          "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it.",
+          "location": "L72"
+        },
+        {
+          "text": "Retries can continue for up to 120 days, but might stop earlier. This time limit is subject to change.",
+          "location": "L559"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3013-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-extensions-custom-actions-build-with-remote-function#December 29, 2026 · Build a custom action with a remote function|Build a custom action with a remote function]] — Stripe Workflows guide to building a custom action with signed, self-hosted HTTP endpoints and handling execution retries.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-12-29.md",
+      "raw_sha256": "b9cce86fb10ddeff0faf86d4bfa568ba9bb9f8ea8e6ed35838f0c588f4886347",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 39,
+          "text": "v10 or later"
+        },
+        {
+          "line": 72,
+          "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it."
+        },
+        {
+          "line": 559,
+          "text": "Retries can continue for up to 120 days, but might stop earlier. This time limit is subject to change."
+        }
+      ],
+      "summary": "Build a Stripe Workflows custom action that runs on your own HTTP servers. Package it in a Stripe App, verify Stripe’s signature on both endpoints, keep `get_form_state` read-only and make `execute` idempotent using the request `id`.",
+      "details": "- Generate the extension before granting `workflow_custom_action_run_write` because generation resets manifest permissions. Installers must accept the grant. Private uploads cannot mix `managed_sandbox` with `live` or `test` endpoint definitions.\n- Each `execute` call times out after 20 seconds. Returning 200 before background work finishes prevents reporting later failures to Workflows. Without an extension error code, `429`, `504` and request timeouts get up to three sandbox retries. Live retries have no fixed count and may continue for up to 120 days, stop earlier or end with the workflow. Stripe says the time limit may change.",
+      "change": "On November 7, 2026, the guide required extensions private-preview access, specified pnpm 10 with 11 unsupported and said the globally unique app ID was fixed after first upload. On December 29, 2026, it directs readers to request access if the feature is in private preview, lists pnpm 10 or later and permits changing the ID after upload (both captures, lines 35–41 and 72). December also explains when unused workspaces can be removed and where to restore features (lines 99–103). For live `429`, `504` and timeout retries without an extension error code, November gave only the workflow lifetime as the time boundary. December adds a changeable ceiling of 120 days with possible earlier termination. The absence of a fixed retry count and the three-retry sandbox limit remain unchanged (November lines 547–564, December lines 553–570).",
+      "locator": "December 29, 2026, lines 35–41, 72, 99–114, 135–141, 222–234, 455–499, 545–585 and 624–655.",
+      "caption": "Stripe Workflows guide to building a custom action with signed, self-hosted HTTP endpoints and handling execution retries.",
+      "definition": "",
+      "answers": [
+        "Build a Stripe Workflows action on your own HTTP servers when you need local processing or another language. The December 29, 2026 guide lists a Stripe account, access if the feature is in private preview, logged-in Stripe CLI 1.52.0+, Node.js 22+, pnpm 10+, Apps plugin 1.19.0+ and Generate plugin 0.11.5+. It recommends starting in a sandbox (lines 7–11 and 29–41). Generate the extension before granting `workflow_custom_action_run_write`, which installers must accept. Private uploads must separate sandbox endpoints from live or legacy test endpoints (lines 135–141 and 222–234). Verify both signatures before processing, keep builder calls to `get_form_state` read-only and deduplicate `execute` by request `id` using durable storage and concurrency protection. Return the stored output on retries. Each execution call has 20 seconds, and an early 200 hides subsequent background failures from Workflows (lines 455–478, 482–503, 545–549 and 572–585).",
+        "The November 7, 2026 guide required extensions private-preview access, excluded pnpm 11 and prohibited changing the app ID after first upload. The December 29, 2026 guide makes the access request conditional on the feature’s preview status, lists pnpm 10 or later and allows post-upload ID changes. Global ID uniqueness and the other tool minimums stayed the same (both captures, lines 35–41 and 72). December adds guidance on deleting unused `custom-objects/` and `ui/` workspaces and restoring features at fixed paths (December lines 99–103). For `execute` responses without an extension error code, both captures allow up to three sandbox retries and no fixed live retry count for `429`, `504` or request timeouts. November tied live retries to workflow lifetime. December specifies up to 120 days, possibly less, subject to change. Workflow termination still stops retries, and each call still times out after 20 seconds (November lines 539–564, December lines 545–570)."
+      ]
+    },
+    "review": {
+      "job_id": "S3013",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes conditional preview access, pnpm requirements, app ID changes, workspace guidance and the revised live retry window. It preserves the failure categories, environment limits, workflow termination and execution timeout. Permission ordering, signature verification and idempotency guidance are supported. All three quotes match the current lines, and the Stripe Apps route identifies the correct implementation and dated heading. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3013-route"
+      ]
+    },
+    "review_sha256": "413f4e4ba97280deb5299e406d10a6d9a3b4b3b0aa25e376fed8beb3b35b3da4",
+    "worker_sha256": "dcb4fc3c6cff89e03b6bb48cf7d01b705d8bc774050b0ce700e945d3cefd1c6b",
+    "baseline": "458e7725dc80064cb6417aaab98cabf7559243223b1895ecf5685e98278b2cd7"
+  }
+}

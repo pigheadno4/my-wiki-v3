@@ -71,3 +71,7 @@ The May 3, 2026 overview requires a publicly accessible website or app displayin
 
 - [[source-stripe-p24]] — primary source: properties, prohibited categories, website requirements, disputes, refunds
 - [[source-stripe-p24-accept-payment]] — 2026-05-03 acceptance guide for Checkout, iOS, Android, React Native, and legacy Elements, with a 2026-11-07 variant index.
+
+## December 2026 documentation
+
+- [[source-stripe-p24#December 29, 2026 · Przelewy24 payments|Przelewy24 payments]] — Stripe’s December 29, 2026 Przelewy24 guide covers Polish customer payments, eligibility, Connect activation and `send_invoice`-only subscription collection.

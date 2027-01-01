@@ -1,0 +1,396 @@
+--- raw/stripe-tax-tax-for-marketplaces-2026-11-07.md
++++ raw/stripe-tax-tax-for-marketplaces-2026-12-29.md
+@@ -8,7 +8,7 @@
+ 
+ As a marketplace operator, your tax collection requirements differ depending on the country or state. However, if your electronic interface enables transactions between customers and sellers and you directly or indirectly collect customer payments, you might need to fulfill tax collection responsibilities.
+ 
+-If your business operates a marketplace or platform, you must first determine whether it qualifies as a marketplace facilitator or a deemed seller, then make sure that you maintain tax compliance. If you’re unsure about your business’s tax requirements, consult a tax advisor.
++If your business operates a marketplace or platform, you must first determine whether it qualifies as a marketplace facilitator or a deemed seller. You must then make sure that you maintain tax compliance. If you’re unsure about your business’s tax requirements, consult a tax advisor.
+ 
+ > #### US 1099 tax reporting
+ > 
+@@ -31,7 +31,7 @@
+ Since your connected accounts don’t collect or file taxes:
+ 
+ - Their tax status columns (tax settings status, tax threshold status and tax registration status) in your [Dashboard](https://dashboard.stripe.com/connect/accounts/overview) appear empty.
+-- We calculate taxes based on your platform’s head office location, preset tax code, and tax registrations. We don’t use the connected account information for tax purposes.
++- We calculate taxes based on your platform’s head office location, preset tax code, and tax registrations.
+ 
+ ## Configure your platform account for tax collection
+ 
+@@ -43,13 +43,17 @@
+ 
+ ### Use the Stripe API
+ 
+-Use the [Tax Settings API](https://docs.stripe.com/tax/settings-api.md#updating-settings) to set your head office location and other default values and the [Tax Registrations API](https://docs.stripe.com/tax/registrations-api.md#adding-registration) to add tax registrations for the locations where you have tax obligations.
++Use the [Tax Settings API](https://docs.stripe.com/tax/settings-api.md#updating-settings) to set your head office location and other default values. Use the [Tax Registrations API](https://docs.stripe.com/tax/registrations-api.md#adding-registration) to add tax registrations for the locations where you have tax obligations.
+ 
+ ## Assign tax codes to your product catalog
+ 
+-To calculate taxes, Stripe Tax requires that you classify products into tax codes. You can do so by supplying [a preset tax code](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#preset-tax-codes) for the platform account, which might be sufficient if you typically sell a single category of items or services.
++Product tax codes classify what your marketplace sells so Stripe Tax can apply the appropriate tax treatment in each jurisdiction. You can supply [a preset tax code](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#preset-tax-codes) for the platform account, which might be sufficient if you typically sell a single category of items or services.
+ 
+ Additionally, you can [map tax codes to each product](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-code-on-product) to give you more control over tax categorization. You might have to map each product that a seller sets up on your marketplace. You can find a list of supported tax codes from [available tax codes](https://docs.stripe.com/tax/tax-codes.md) or retrieve it from the Stripe [Tax Code API](https://docs.stripe.com/api/tax_codes.md).
++
++For Checkout, payment links, subscriptions, and invoices that use automatic tax, Stripe uses your platform’s default product tax code when the product doesn’t specify one. Shipping uses your platform’s separate default shipping tax code when the shipping input doesn’t specify one.
++
++When you create the product and price catalog on your platform account, Stripe uses your platform’s default tax behavior if the price or applicable currency option has `unspecified` tax behavior. An explicit `inclusive` or `exclusive` value takes precedence.
+ 
+ ## Integrate tax calculation and collection
+ 
+@@ -81,7 +85,7 @@
+   -d "line_items[0][quantity]=2" \
+   -d "automatic_tax[enabled]=true" \
+   -d "automatic_tax[liability][type]=self" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "invoice_creation[enabled]=true" \
+   -d "invoice_creation[invoice_data][issuer][type]=self"
+ ```
+@@ -116,7 +120,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Payment Links for subscriptions
+@@ -143,7 +147,7 @@
+   -d "line_items[0][quantity]=1" \
+   -d "automatic_tax[enabled]=true" \
+   -d "automatic_tax[liability][type]=self" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "subscription_data[invoice_settings][issuer][type]=self"
+ ```
+ 
+@@ -176,7 +180,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Checkout
+@@ -205,7 +209,7 @@
+   -d "line_items[0][quantity]=2" \
+   -d "automatic_tax[enabled]=true" \
+   -d "automatic_tax[liability][type]=self" \
+-  -d "payment_intent_data[transfer_data][destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "payment_intent_data[transfer_data][destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "invoice_creation[enabled]=true" \
+   -d "invoice_creation[invoice_data][issuer][type]=self" \
+   -d mode=payment \
+@@ -244,7 +248,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Checkout Sessions for subscriptions
+@@ -271,7 +275,7 @@
+   -d "line_items[0][quantity]=1" \
+   -d "automatic_tax[enabled]=true" \
+   -d "automatic_tax[liability][type]=self" \
+-  -d "subscription_data[transfer_data][destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "subscription_data[transfer_data][destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "subscription_data[invoice_settings][issuer][type]=self" \
+   -d mode=subscription \
+   --data-urlencode "success_url=https://example.com/success"
+@@ -308,7 +312,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Billing
+@@ -338,7 +342,7 @@
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "automatic_tax[enabled]=true" \
+   -d "automatic_tax[liability][type]=self" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "invoice_settings[issuer][type]=self"
+ ```
+ 
+@@ -359,7 +363,7 @@
+   -d "automatic_tax[enabled]=true" \
+   -d "automatic_tax[liability][type]=self" \
+   -d "invoice_settings[issuer][type]=self" \
+-  -d "on_behalf_of={{CONNECTEDACCOUNT_ID}}"
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ For the Transfers API calls:
+@@ -373,7 +377,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Invoicing
+@@ -388,10 +392,10 @@
+ 
+ For the Invoices API calls:
+ 
+-- Include [automatic_tax[liability]](https://docs.stripe.com/api/invoices/create.md#create_invoice-automatic_tax-liability) with `type=self`.
+-- Include [transfer_data[destination]](https://docs.stripe.com/api/invoices/create.md#create_invoice-transfer_data-destination) with the value of the connected account ID.
+-- Include [issuer](https://docs.stripe.com/api/invoices/create.md#create_invoice-issuer) with `type=self`. In some jurisdictions, like the European Union, invoice PDFs are used as the tax instrument and the invoice issuer must match the entity *liable for tax* (The responsibility for collecting and reporting taxes for transactions in a Connect integration. It can belong to the platform or to connected accounts, depending on your business model, government regulations, and individual transaction details) at all times.
+-- (Optional) If the connected account is the [settlement merchant](https://docs.stripe.com/connect/destination-charges.md#settlement-merchant), include [on_behalf_of](https://docs.stripe.com/api/invoices/create.md#create_invoice-on_behalf_of) with the value of the connected account ID.
++- Include [automatic_tax[liability]](https://docs.stripe.com/api/invoices/create.md#create-automatic_tax-liability) with `type=self`.
++- Include [transfer_data[destination]](https://docs.stripe.com/api/invoices/create.md#create-transfer_data-destination) with the value of the connected account ID.
++- Include [issuer](https://docs.stripe.com/api/invoices/create.md#create-issuer) with `type=self`. In some jurisdictions, like the European Union, invoice PDFs are used as the tax instrument and the invoice issuer must match the entity *liable for tax* (The responsibility for collecting and reporting taxes for transactions in a Connect integration. It can belong to the platform or to connected accounts, depending on your business model, government regulations, and individual transaction details) at all times.
++- (Optional) If the connected account is the [settlement merchant](https://docs.stripe.com/connect/destination-charges.md#settlement-merchant), include [on_behalf_of](https://docs.stripe.com/api/invoices/create.md#create-on_behalf_of) with the value of the connected account ID.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+@@ -399,7 +403,7 @@
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "automatic_tax[enabled]=true" \
+   -d "automatic_tax[liability][type]=self" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "issuer[type]=self"
+ ```
+ 
+@@ -407,9 +411,9 @@
+ 
+ For the Invoices API calls:
+ 
+-- Include [automatic_tax[liability]](https://docs.stripe.com/api/invoices/create.md#create_invoice-automatic_tax-liability) with `type=self`.
+-- Include [issuer](https://docs.stripe.com/api/invoices/create.md#create_invoice-issuer) with `type=self`. In some jurisdictions, like the European Union, invoice PDFs are used as the tax instrument and the invoice issuer must match the entity *liable for tax* (The responsibility for collecting and reporting taxes for transactions in a Connect integration. It can belong to the platform or to connected accounts, depending on your business model, government regulations, and individual transaction details) at all times.
+-- (Optional) If the connected account is the [settlement merchant](https://docs.stripe.com/connect/separate-charges-and-transfers.md#settlement-merchant), include [on_behalf_of](https://docs.stripe.com/api/invoices/create.md#create_invoice-on_behalf_of) with the value of the connected account ID.
++- Include [automatic_tax[liability]](https://docs.stripe.com/api/invoices/create.md#create-automatic_tax-liability) with `type=self`.
++- Include [issuer](https://docs.stripe.com/api/invoices/create.md#create-issuer) with `type=self`. In some jurisdictions, like the European Union, invoice PDFs are used as the tax instrument and the invoice issuer must match the entity *liable for tax* (The responsibility for collecting and reporting taxes for transactions in a Connect integration. It can belong to the platform or to connected accounts, depending on your business model, government regulations, and individual transaction details) at all times.
++- (Optional) If the connected account is the [settlement merchant](https://docs.stripe.com/connect/separate-charges-and-transfers.md#settlement-merchant), include [on_behalf_of](https://docs.stripe.com/api/invoices/create.md#create-on_behalf_of) with the value of the connected account ID.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+@@ -431,7 +435,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Custom flows using the Stripe Tax API
+@@ -470,8 +474,8 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "metadata[tax_calculation]={{TAXCALCULATION_ID}}" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}"
++  -d "metadata[tax_calculation]={{CALCULATION_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ You must also [create tax transactions](https://docs.stripe.com/tax/payment-intent/custom.md#tax-transaction) to record the tax you collect from customers and [account for refunds](https://docs.stripe.com/tax/payment-intent/custom.md#reversals).
+@@ -501,7 +505,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "metadata[tax_calculation]={{TAXCALCULATION_ID}}"
++  -d "metadata[tax_calculation]={{CALCULATION_ID}}"
+ ```
+ 
+ For the Transfers API calls:
+@@ -515,7 +519,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ You must also [create tax transactions](https://docs.stripe.com/tax/payment-intent/custom.md#tax-transaction) to record the tax you collect from customers and [account for refunds](https://docs.stripe.com/tax/payment-intent/custom.md#reversals).
+@@ -541,7 +545,7 @@
+ 
+ ## Withhold collected tax amount
+ 
+-You must make sure that the tax collected is transferred to your marketplace account, so that you can then remit the tax to relevant jurisdictions.
++You must make sure that the collected tax transfers to your marketplace account, so that you can then remit the tax to relevant jurisdictions.
+ 
+ ### Checkout and Payment Links
+ 
+@@ -563,7 +567,7 @@
+   -d amount=1000
+ ```
+ 
+-To automatically create a Transfer Reversal when the Checkout Session is completed, create a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to be notified for [checkout.session.completed](https://docs.stripe.com/api/events/types.md#event_types-checkout.session.completed) events.
++To automatically create a Transfer Reversal when the Checkout Session is completed, create a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to be notified for [checkout.session.completed](https://docs.stripe.com/api/events/types.md#event_types-checkout.session.completed) events.
+ 
+ This option is best suited for transactions that don’t require currency exchange.
+ 
+@@ -581,7 +585,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ Learn more about [separate charges and transfers for Checkout Sessions](https://docs.stripe.com/connect/separate-charges-and-transfers.md?platform=web&ui=stripe-hosted).
+@@ -598,12 +602,12 @@
+ 
+ To withhold the collected tax amount on destination charges, you can update the Invoice and exclude the tax amount from the `transfer_data[amount]` value.
+ 
+-For the Invoice Update API call, include [transfer_data[amount]](https://docs.stripe.com/api/invoices/update.md#update_invoice-transfer_data-amount) with the value to be transferred to the connected account excluding the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_tax_amounts-amount) present in the Invoice object. You must make the update before the Invoice is finalized.
++Before finalizing the `Invoice`, update it and set [transfer_data[amount]](https://docs.stripe.com/api/invoices/update.md#update_invoice-transfer_data-amount) to the amount to transfer to the connected account, excluding the invoice’s [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_taxes-amount).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "transfer_data[amount]=1000"
+ ```
+ 
+@@ -611,7 +615,7 @@
+ 
+ Another option to withhold the collected tax amount is to update the Invoice and include the tax amount in the `application_fee_amount` value.
+ 
+-For the Invoice Update API call, include the [application_fee_amount](https://docs.stripe.com/api/invoices/update.md#update_invoice-application_fee_amount) with the value to be held by your platform including the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_tax_amounts-amount) present in the Invoice object. The update must be made before the Invoice is finalized.
++Before finalizing the `Invoice`, update it and set [application_fee_amount](https://docs.stripe.com/api/invoices/update.md#update_invoice-application_fee_amount) to the amount your platform retains, including the invoice’s [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_taxes-amount).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}} \
+@@ -621,7 +625,7 @@
+ 
+ 1. **Option 3:** Create a [transfer reversal](https://docs.stripe.com/api/transfer_reversals.md)
+ 
+-For the Transfer Reversal API call, include the [amount](https://docs.stripe.com/api/transfers/create.md#create_transfer-amount) with the value to be reversed from the connected account to your platform equivalent to the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_tax_amounts-amount) present in the Invoice object. The Invoice must be paid.
++After the invoice is paid, [create a transfer reversal](https://docs.stripe.com/api/transfers/create.md#create_transfer-amount) to return the tax amount from the connected account to your platform. Set `amount` to the invoice’s [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_taxes-amount).
+ 
+ Obtain the [transfer ID](https://docs.stripe.com/api/charges/object.md#charge_object-transfer) from the [expanded](https://docs.stripe.com/expand.md#multiple-properties) [Charge](https://docs.stripe.com/api/invoices/object.md#invoice_object-charge) object present in the Invoice.
+ 
+@@ -631,7 +635,7 @@
+   -d amount=1000
+ ```
+ 
+-To automatically create a Transfer Reversal when the Invoice is paid, create a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to be notified for [invoice.payment_succeeded](https://docs.stripe.com/api/events/types.md#event_types-invoice.payment_succeeded) events.
++To automatically create a Transfer Reversal when the Invoice is paid, create a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to be notified for [invoice.payment_succeeded](https://docs.stripe.com/api/events/types.md#event_types-invoice.payment_succeeded) events.
+ 
+ This option is best suited for transactions that don’t require currency exchange.
+ 
+@@ -639,7 +643,7 @@
+ 
+ #### Separate charges and transfers
+ 
+-For the Transfer API call, include the [amount](https://docs.stripe.com/api/transfers/create.md#create_transfer-amount) with the value to be transferred to the connected account excluding the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_tax_amounts-amount) present in the Invoice object. The Invoice must be paid.
++After the invoice is paid, create a transfer to the connected account. Set [amount](https://docs.stripe.com/api/transfers/create.md#create_transfer-amount) to the amount you want to transfer, excluding the invoice’s [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_taxes-amount).
+ 
+ You can obtain the [charge ID](https://docs.stripe.com/api/invoices/object.md#invoice_object-charge) from the Invoice object.
+ 
+@@ -649,7 +653,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ Related guide: [Separate Charges and Transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md).
+@@ -664,13 +668,13 @@
+ 
+ 1. **Option 1:** Use `transfer_data[amount_percent]`
+ 
+-For the Subscription Create API call, include [transfer_data[amount_percent]](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-transfer_data-amount_percent) with the percentage of the subscription invoice total that will be transferred to the destination account, excluding the tax amount. Before you create the Subscription, you can use the [create preview invoice](https://docs.stripe.com/api/invoices/create_preview.md) endpoint to fetch the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_tax_amounts-amount) present in the Invoice object.
++When creating the subscription, set [transfer_data[amount_percent]](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-transfer_data-amount_percent) to the percentage of the invoice total to transfer to the destination account. Calculate the percentage so the transfer excludes tax. Before creating the subscription, you can [preview the invoice](https://docs.stripe.com/api/invoices/create_preview.md) to get its [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_taxes-amount).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "transfer_data[amount_percent]=65"
+ ```
+ 
+@@ -679,13 +683,13 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "transfer_data[amount]=1000"
+ ```
+ 
+ 1. **Option 2:** Use `application_fee_percent`
+ 
+-For the Subscription Create API call, include the [application_fee_percent](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-application_fee_percent) with the percentage of the subscription invoice total that will be held by your platform, including the tax amount. Before you create the Subscription, you can use the [create preview invoice](https://docs.stripe.com/api/invoices/create_preview.md) endpoint to fetch the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_tax_amounts-amount) present in the Invoice object.
++When creating the subscription, set [application_fee_percent](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-application_fee_percent) to the percentage of the invoice total your platform retains. Calculate the percentage so the retained amount includes tax. Before creating the subscription, you can [preview the invoice](https://docs.stripe.com/api/invoices/create_preview.md) to get its [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_taxes-amount).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+@@ -706,7 +710,7 @@
+ 
+ 1. **Option 3:** Create a [transfer reversal](https://docs.stripe.com/api/transfer_reversals.md)
+ 
+-For the Transfer Reversal API call, include the [amount](https://docs.stripe.com/api/transfers/create.md#create_transfer-amount) with the value to be reversed from the connected account to your platform equivalent to the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_tax_amounts-amount) present in the Subscription [latest Invoice](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-latest_invoice) object.
++To return the tax amount from the connected account to your platform, [create a transfer reversal](https://docs.stripe.com/api/transfers/create.md#create_transfer-amount). Set `amount` to the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_taxes-amount) on the subscription’s [latest Invoice](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-latest_invoice).
+ 
+ Obtain the [transfer ID](https://docs.stripe.com/api/charges/object.md#charge_object-transfer) from the Charge object. If you don’t know the charge ID, you can retrieve the Subscription, [expand](https://docs.stripe.com/expand.md#multiple-properties) the [latest invoice](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-latest_invoice) and get the [charge ID](https://docs.stripe.com/api/invoices/object.md#invoice_object-charge) from the Invoice object.
+ 
+@@ -716,7 +720,7 @@
+   -d amount=1000
+ ```
+ 
+-To automatically create a Transfer Reversal when the Subscription Invoice is paid, create a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to be notified of [invoice.payment_succeeded](https://docs.stripe.com/api/events/types.md#event_types-invoice.payment_succeeded) events.
++To automatically create a Transfer Reversal when the Subscription Invoice is paid, create a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to be notified of [invoice.payment_succeeded](https://docs.stripe.com/api/events/types.md#event_types-invoice.payment_succeeded) events.
+ 
+ This option is best suited for transactions that don’t require currency exchange.
+ 
+@@ -724,7 +728,7 @@
+ 
+ #### Separate charges and transfers
+ 
+-For the Transfer API call, include the [amount](https://docs.stripe.com/api/transfers/create.md#create_transfer-amount) with the value to be transferred to the connected account excluding the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_tax_amounts-amount) present in the Subscription [latest Invoice](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-latest_invoice) object.
++When creating the transfer, set [amount](https://docs.stripe.com/api/transfers/create.md#create_transfer-amount) to the amount to transfer to the connected account, excluding the [total tax amount](https://docs.stripe.com/api/invoices/object.md#invoice_object-total_taxes-amount) on the subscription’s [latest invoice](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-latest_invoice).
+ 
+ To obtain the charge ID, you can retrieve the Subscription, [expand](https://docs.stripe.com/expand.md#multiple-properties) the [latest invoice](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-latest_invoice) and get the [charge ID](https://docs.stripe.com/api/invoices/object.md#invoice_object-charge) from the Invoice object.
+ 
+@@ -734,7 +738,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ See [separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md).
+@@ -756,7 +760,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=10000 \
+   -d currency=usd \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "transfer_data[amount]=1000"
+ ```
+ 
+@@ -784,7 +788,7 @@
+   -d amount=1000
+ ```
+ 
+-To automatically create a Transfer Reversal when the PaymentIntent succeeds, create a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to be notified of [payment_intent.succeeded](https://docs.stripe.com/api/events/types.md#event_types-payment_intent.succeeded) events.
++To automatically create a Transfer Reversal when the PaymentIntent succeeds, create a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to be notified of [payment_intent.succeeded](https://docs.stripe.com/api/events/types.md#event_types-payment_intent.succeeded) events.
+ 
+ This option is best suited for transactions that don’t require currency exchange.
+ 
+@@ -802,7 +806,7 @@
+   -d amount=1000 \
+   -d currency=usd \
+   -d "source_transaction={{CHARGE_ID}}" \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}"
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ See [separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md).

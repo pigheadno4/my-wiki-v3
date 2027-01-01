@@ -1,0 +1,68 @@
+{
+  "job_id": "api-persons-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/persons/delete",
+  "raw_path": "raw/stripe-api-persons-delete-2026-11-07.md",
+  "raw_sha256": "e1631033f5dd593bd5595d623adc7d667515045858bc3758724bc505c8130336",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 35
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Deletes an existing person’s relationship to the account’s legal entity.",
+      "location": "raw/stripe-api-persons-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "except if the person is the `representative`.",
+      "location": "raw/stripe-api-persons-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "If your integration is using the `executive` parameter, you cannot delete the only verified `executive` on file.",
+      "location": "raw/stripe-api-persons-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-persons-delete-2026-11-07.md:23"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Provider route leads to Stripe API references."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 821–829",
+      "finding": "Indexes account lifecycle and Delete Account, but lacks a nested Persons delete route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-delete.md",
+      "scope": "lines 12–24",
+      "finding": "Account deletion uses a different path and managed account/balance rules; it does not answer Person relationship eligibility."
+    },
+    {
+      "path": "raw/stripe-api-persons-2026-11-07.md",
+      "scope": "complete, lines 1–44; SHA-256 eb78582ffd264ece3ea30a30aefb4c86e853f554e15b4dc000101ff46682e724",
+      "finding": "The family maps DELETE at line 27 and states the general person.deleted event at lines 34–35. It omits the representative and executive deletion exceptions."
+    }
+  ],
+  "findings": [
+    "DELETE /v1/accounts/{account_id}/persons/{id} removes a Person's relationship to the account legal entity. Both IDs are required strings.",
+    "The representative cannot be deleted. When the integration uses the executive parameter, it cannot delete the sole verified executive on file.",
+    "The response contract returns the deleted Person. The pinned fixture shows object person and deleted true. The endpoint provides no exact failure status or retention guarantee."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Role-dependent exceptions affect a destructive operation and are absent from the Persons overview and separately indexed account deletion guidance.",
+  "proposed_routing": "Add a Delete Person entry with both guards to a scoped Connect Persons API family route. Cross-link Accounts v1 using a label that distinguishes deleting a relationship from deleting the account.",
+  "uncertainties": [
+    "The endpoint does not define representative or executive replacement steps, exact failure responses, scope of retained personal data, or endpoint-specific event delivery. The family event is general."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/persons/delete documents DELETE /v1/accounts/{account_id}/persons/{id} for removing an existing Person's relationship to the account legal entity. The representative is excluded. If the integration uses the executive parameter, it cannot delete the only verified executive on file (raw line 7, raw lines 11-15). Both identifiers are required strings, and it returns the deleted Person. The dated sample shows deleted true (raw lines 19-24, raw lines 27-35). The capture leaves exact errors, role replacement, data retention and webhook delivery unspecified.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/persons/delete. The Stripe index has an Account Delete route with different resource and account/balance rules. The separately read Persons family maps this DELETE and generally documents person.deleted, but omits the two guards. Add a Delete Person entry under Connect Persons so callers can retrieve the representative and only-verified-executive restrictions before deletion (raw line 7, raw lines 27-35). These role conditions are factual, and the Person object link is navigation beyond the endpoint's return statement. Preserve the executive-parameter condition, the dated sample scope, and the gap on data erasure, exact errors or event delivery (raw line 7, raw lines 11-24, raw line 35)."
+  }
+}

@@ -1,0 +1,245 @@
+--- raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-11-07.md
++++ raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29.md
+@@ -32,7 +32,7 @@
+ | --- | --- | --- | --- |
+ | Another financial account belonging to the same account | — | — | Immediate |
+ | External US bank account belonging to the same connected account user | Automated Clearing House (ACH) | `bank_accounts.local` | Typically 2-3 business days |
+-| Wire | `bank_accounts.wire` | Typically 1 business day |
++| Wire | `bank_accounts.fedwire` | Typically 1 business day |
+ | Instant | `card` | Immediate |
+ 
+ ## Move money from one financial account to another financial account
+@@ -42,11 +42,11 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+@@ -67,15 +67,15 @@
+ 
+ ### Create a financial address
+ 
+-Create a financial address when you need to receive funds into a financial account or enable outbound payments to third parties. Specify the `type` corresponding to the country of the financial account to make sure we provision the correct [address credentials](https://docs.stripe.com/api/v2/money-management/financial-addresses/object.md?api-version=preview#v2_financial_address_object-credentials) (such as a US routing number, British sort code, or EU IBAN).
++Create a financial address when you need to receive funds into a financial account or enable outbound payments to third parties. Specify the `type` corresponding to the country of the financial account to make sure we provision the correct [address credentials](https://docs.stripe.com/api/v2/money-management/financial-addresses/object.md?api-version=2026-06-24.preview#v2_financial_address_object-credentials) (such as a US routing number, British sort code, or EU IBAN).
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "type": "us_bank_account"
+   }'
+ ```
+@@ -99,7 +99,7 @@
+     }
+   },
+   "status": "active",
+-  "financial_account": "fa_6504m3x1JLdhVIIIT1A16O0lef0dSQgZ0EhGyZsQCXQ28m",
++  "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+   "created": "2023-03-30T17:32:06.665Z",
+   "currency": "usd"
+ }
+@@ -170,8 +170,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/vault/gb_bank_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "sort_code": "108800",
+     "account_number": "00012345",
+@@ -197,15 +197,15 @@
+ ```curl
+ curl https://api.stripe.com/v2/core/vault/gb_bank_accounts/{{PAYOUT_METHOD_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/vault/gb_bank_accounts/{{PAYOUT_METHOD_ID}}/acknowledge_confirmation_of_payee \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ #### US bank account
+@@ -215,8 +215,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/vault/us_bank_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "routing_number": "110000000",
+     "account_number": "000123456789",
+@@ -238,10 +238,10 @@
+ Optionally, you can add a Fedwire routing number if you want to support wires.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/vault/us_bank_accounts/{{BANKACCOUNT_ID}} \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++curl -X POST https://api.stripe.com/v2/core/vault/us_bank_accounts/{{BANK_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "fedwire_routing_number": "110000000"
+   }'
+@@ -254,8 +254,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "payout_method_data": {
+         "type": "bank_account",
+@@ -272,7 +272,7 @@
+ 
+ ```json
+ {
+-  "id": "osi_test_61Uo1MjgIZUEjAHYm16Uo0zj0KE9m04eAZihENE5YR8i",
++  "id": "{{OUTBOUND_SETUP_INTENT_ID}}",
+   "object": "v2.money_management.outbound_setup_intent",
+   "created": "2026-06-04T15:42:13.000Z",
+   "next_action": {
+@@ -283,7 +283,7 @@
+     "type": "confirmation_of_payee"
+   },
+   "payout_method": {
+-    "id": "gbba_test_61Uo1MizBMc75kr8s16Uo0zj0KE9m04eAZihENE5YJA8",
++    "id": "{{PAYOUT_METHOD_ID}}",
+     "object": "v2.money_management.payout_method",
+     "available_payout_speeds": [
+       "standard"
+@@ -292,7 +292,7 @@
+       ...
+     },
+     "created": "2026-06-04T15:42:12.945Z",
+-    "latest_outbound_setup_intent": "osi_test_61Uo1MjgIZUEjAHYm16Uo0zj0KE9m04eAZihENE5YR8i",
++    "latest_outbound_setup_intent": "{{OUTBOUND_SETUP_INTENT_ID}}",
+     "type": "bank_account",
+     "usage_status": {
+       "payments": "requires_action",
+@@ -317,11 +317,11 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "gbp"
+     },
+     "to": {
+@@ -343,8 +343,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "payout_method": "{{PAYOUT_METHOD_ID}}"
+   }'
+@@ -372,10 +372,10 @@
+ In case of a partial match or mismatch, you must acknowledge the recipient verification:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications/{{RECIPIENTVERIFICATIONID_ID}}/acknowledge \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications/{{RECIPIENT_VERIFICATION_ID}}/acknowledge \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ At this point, you have all the necessary pieces to transfer funds from the connected account’s financial account using the [Create an OutboundTransfer](https://docs.stripe.com/api/v2/money-management/outbound-transfers/create.md?api-version=preview) endpoint.
+@@ -383,11 +383,11 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "eur"
+     },
+     "to": {
+@@ -398,7 +398,7 @@
+         "value": 30000,
+         "currency": "eur"
+     },
+-    "recipient_verification": "{{RECIPIENTVERIFICATIONID_ID}}",
++    "recipient_verification": "{{RECIPIENT_VERIFICATION_ID}}",
+     "description": "Transfer to a connected account'\''s bank account"
+   }'
+ ```
+@@ -414,11 +414,11 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+@@ -440,11 +440,11 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {

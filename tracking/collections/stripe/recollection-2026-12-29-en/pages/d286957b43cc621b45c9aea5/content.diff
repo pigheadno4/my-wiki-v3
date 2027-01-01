@@ -1,0 +1,88 @@
+--- raw/stripe-issuing-controls-token-management-2026-11-07.md
++++ raw/stripe-issuing-controls-token-management-2026-12-29.md
+@@ -4,7 +4,7 @@
+ 
+ Tokens are virtual representations of issued cards that are created when a cardholder:
+ 
+-- Adds a card to a digital wallet like Apple Pay or Google Pay
++- Adds a card to a digital wallet such as Apple Pay or Google Pay
+ - Saves a payment method for their account at an online storefront or intermediary payment method
+ 
+ Customers can use tokens for payment, and they don’t expose sensitive card information every time they use them. As such, they function as substitutes for card details including the number, expiration date, and verification code, reducing the risk of stolen card information because of a transaction or a fraudulent actor. Because they don’t expose sensitive card information, tokens are generally considered a more secure form of payment than physical cards, or the manual entry of card details into a checkout form.
+@@ -12,7 +12,7 @@
+ Tokens are most relevant if you:
+ 
+ - Allow your cardholders to spend using Apple Pay, Google Pay, or Samsung Pay
+-- Have significant issuing volume on Card Not Present transactions (like online purchases)
++- Have significant issuing volume on Card Not Present transactions (such as online purchases)
+ - Want to incorporate token behavior into your business logic
+ 
+ ## Token management
+@@ -142,11 +142,11 @@
+ {
+   "id": "evt_1NxBn3FUQNp5XJkna0rkKU2r",
+   "object": "event",
+-  "api_version": "2026-10-28.endive",
++  "api_version": "2026-12-16.endive",
+   "created": 1691100189,
+   "data": {
+     "object": {
+-      "id": "intok_1NuMIZFUQNp5XJknPmDzEz0t",
++      "id": "{{TOKEN_ID}}",
+       "object": "issuing.token",
+       "card": "{{CARD_ID}}",
+       "created": 1691100179,
+@@ -172,7 +172,7 @@
+ - Check that the **wallet\_provider** field is populated, which tells you that it originates from a digital wallet, and take note of the object’s **id**. Use that in the Retrieve API call:
+ 
+ ```bash
+- curl https://api.stripe.com/v1/issuing/tokens/intok_1NuMIZFUQNp5XJknPmDzEz0t \
++ curl https://api.stripe.com/v1/issuing/tokens/{{TOKEN_ID}} \
+  -u <<YOUR_SECRET_KEY>>: \
+  -d "expand[]"=network_data \
+  -G
+@@ -182,7 +182,7 @@
+ 
+ ```json
+  {
+-  "id": "intok_1NuMIZFUQNp5XJknPmDzEz0t",
++  "id": "{{TOKEN_ID}}",
+   "object": "issuing.token",
+   "card": "{{CARD_ID}}",
+   "created": 1691100159,
+@@ -253,7 +253,7 @@
+ - The token has no **wallet\_provider** field, so it’s a merchant token. Use the Retrieve API and expand **network\_data** to look at provisioning details.
+ 
+ ```bash
+-curl https://api.stripe.com/v1/issuing/tokens/intok_1NuMIZFUQNp5XJknPmDzEz0t \
++curl https://api.stripe.com/v1/issuing/tokens/{{TOKEN_ID}} \
+  -u <<YOUR_SECRET_KEY>>: \
+  -d "expand[]"=network_data \
+  -G
+@@ -263,12 +263,12 @@
+ 
+ ```json
+  {
+-  "id": "intok_1NuMIZFUQNp5XJknPmDzEz0t",
++  "id": "{{TOKEN_ID}}",
+   "object": "issuing.token",
+   "card": "{{CARD_ID}}",
+-  "created": 1691100186,
++  "created": 1691100179,
+   "device_fingerprint": null,
+-  "last4": "4674",
++  "last4": "9203",
+   "livemode": true,
+   "network": "visa",
+   "network_data": {
+@@ -292,8 +292,8 @@
+ - To avoid any fraudulent activity, use the Update Status API to delete the token before it can be used. Then follow up with the cardholder to see if the token was actually requested by them. If they didn’t request it, cancel and replace the card if the number was stolen, or the account compromised.
+ 
+ ```bash
+-curl https://api.stripe.com/v1/issuing/tokens/intok_1NuMIZFUQNp5XJknPmDzEz0t \
+- -u <<YOUR_SECRET_KEY>> \
++curl https://api.stripe.com/v1/issuing/tokens/{{TOKEN_ID}} \
++ -u <<YOUR_SECRET_KEY>>: \
+  -d status=deleted
+ ```
+ 

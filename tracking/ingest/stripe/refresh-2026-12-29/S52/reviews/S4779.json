@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4779",
+    "stage": "source",
+    "raw_sha256": "4cb964dda1f9f80d2be47461d513cdeb23b78b74e2fc2d92d592d098d5c197b4",
+    "result_sha256": "b68f82e597cccd79c844a95d3c726f449d59d2e3c1b9af56e2e45a84821960a9",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4779",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-add-funds.md",
+    "canonical_url": "https://docs.stripe.com/treasury/add-funds",
+    "raw_path": "raw/stripe-treasury-add-funds-2026-12-29.md",
+    "raw_sha256": "4cb964dda1f9f80d2be47461d513cdeb23b78b74e2fc2d92d592d098d5c197b4",
+    "concept": "stripe-treasury",
+    "source_baseline": "e6fae1807f674587a7648926bc588fbc11a40c6d978388d110dc5b4069250573",
+    "concept_baseline": "36769506fee92d62910748367d37ea0c05e914e4e86d943df3778a40be24baba"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4779",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Fund your financial account\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/add-funds\"\nraw_files:\n  - \"stripe-treasury-add-funds-2026-12-29.md\"\n  - \"stripe-treasury-add-funds-2026-11-07.md\"\ntags: [stripe, treasury]\n---\n\n## December 29, 2026 · Fund your financial account\n\nThe December 29, 2026 Stripe guide lists USD, GBP and EUR funding for EU legal entities, with USDC and AUD marked unsupported. Administrators can fund a business’s financial account from settled Stripe payments, an eligible crypto wallet or an external bank account, subject to regional availability.\n\n- **Payments and wallets.** The first payments balance transfer takes 7–14 days after the first successful live payment, depending on industry, country and risk. Later transfers are instant. Recurring transfers require automatic payouts. Eligible wallet deposits credit the stablecoin balance and require the matching network address and asset, USDC.e on Tempo or USDC on other supported networks. Fiat requires conversion (L26–L28, L79–L106).\n- **Bank funding.** Initiate a push through your bank using matching identity and contact details. The default financial address limit is one per account per currency, including pending creation. Initiate a nonrecurring pull through Stripe from a verified account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days unless the account has higher limits. UK Bacs Direct Debit requires eligibility confirmation and private preview access through a Stripe representative (L110–L139, L180–L203).\n- **Confirmation.** Review financial account transactions. For inbound debits, `bank_debit_succeeded` confirms the bank debit and `available` signals usable funds. A bank can return the debit days after initial success. Query transactions using the InboundTransfer or ReceivedCredit ID in `flow` to reconcile funds and fees (L269–L317).\n\nNovember 7, 2026 had no separate EU row (L325–L335). December 29, 2026 explicitly lists USD, GBP and EUR for EU legal entities and excludes USDC and AUD (L325–L336). December adds an Invoicing Lite link for customer payment requests (November L7–L15, December L7–L15). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview` and rename example ID placeholders without changing the illustrated funding fields (both captures L49–L72, L135–L151, L240–L258, L302–L310). Funding methods, administrator access and US ACH debit limits remain unchanged (both captures L15–L24, L180–L192).\n\nEvidence — [[raw/stripe-treasury-add-funds-2026-12-29|Fund your financial account, December 29]] · December 29, 2026, Regional availability → Supported currencies, L323–L336, especially the EU row at L332. Funding sources and timing appear at L13–L24 and L338–L356. Bank pull verification, limits and lifecycle appear at L180–L288.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how a business could fund its own financial account from settled Stripe payments, its crypto wallet or an external bank account. It covered Dashboard and API procedures, regional eligibility, transfer timing and reconciliation. Adding funds required administrator access, and funding options depended on business location (L5–L24, L290–L317, L321–L355).\n\n## Key takeaways and detail locators\n\n- **Payments balance.** After the first successful live payment, the guide allowed 7–14 days for the first transfer, depending on industry, country and risk. Subsequent transfers were described as instant. The Dashboard supported one-time transfers and, with an automatic payout schedule, recurring transfers of a target amount or all settled funds (L26–L38, L79–L91).\n- **One-time API transfer.** The example checked available funds with `/v1/balance`, selected a financial account using the v2 API or Dashboard, then created a `/v1/payouts` payout with the account ID in `payout_method` and an amount no greater than the available payments balance. The v2 examples used `2026-10-28.preview`. Global Payouts required an account of type `storage`. A `balance_transfer` ReceivedCredit linked back to the payout through `balance_transfer.payout` (L40–L77).\n- **Crypto wallet.** Eligible businesses could fund their stablecoin balance from their own wallet. Moving funds to fiat required a separate conversion. The deposit address and asset had to match the selected network, with USDC.e on Tempo and USDC on the other supported networks. The guide estimated minutes for wallet transfers (L19–L22, L93–L108).\n- **Bank push.** The business initiated the transfer at its bank using details obtained from the Dashboard or API. Mismatched personal, business or contact information could delay or prevent funding. The preview v2 API used the destination account ID and receiving currency to create a bank financial address. Each currency supported one domicile, used by default if omitted. The guide placed EUR addresses in Germany (L110–L138).\n- **Financial addresses.** The default limit was one active address per financial account per currency, including addresses being created. At the limit, the guide directed readers to retrieve an existing active or pending address. Activation changed `pending` to `active` and triggered `v2.money_management.financial_address.activated` (L139–L162). Retrieval returned the full account number or IBAN by default. The guide distinguished receiving and settlement currencies and said they matched at capture. It listed the USD, GBP and EUR credential fields at L164–L172.\n- **Bank pull.** Pulls initiated by the business through Stripe required a verified bank account and did not support recurring transfers. The instructions covered US ACH debit. UK Bacs Direct Debit required contacting a Stripe representative to confirm eligibility and request private preview access. US ACH debit limits were USD 50,000 per transfer and USD 100,000 per rolling seven days, with potentially higher account-specific limits. Multiple transfers in a day could exceed the individual transfer limit in aggregate if each transfer and the rolling total stayed within the account’s limits (L180–L192).\n- **Verification and settlement.** The guide recommended instant verification through Financial Connections. Manual `ACCTVERIFY` microdeposits appeared within 1–2 business days, separate from the estimated 3–5 business days for a pull. The Dashboard used a linked account. The preview v2 InboundTransfer request body used the verified US bank account ID in `from.payment_method` and the destination account ID in `to.financial_account` (L21–L22, L194–L216, L218–L269).\n- **Debit lifecycle.** The guide distinguished queued and processing debits, bank confirmation (`bank_debit_succeeded`), funds availability (`available`) and failure (`bank_debit_failed`). A bank could return a debit days after initial success (`bank_debit_returned`). The Dashboard timeline and webhook event table covered tracking these stages (L271–L288).\n- **Reconciliation.** The Dashboard showed transaction timelines, IDs and itemized receipts. The API exposed funding status and a receipt URL on the InboundTransfer or ReceivedCredit. The Transactions GET request used the funding ID as the `flow` query parameter. One attempt could produce separate funds and fee transactions, each `pending`, `posted` and available, or `void`. For bank pushes, `amount` recorded the credit and `amount_received` recorded what the bank sent. The ReceivedCredit also identified the originating bank account and network (L290–L317).\n- **Currency eligibility.** The table listed USD, USDC, GBP and EUR for US entities with US representatives. It listed only USDC for US entities with international representatives and for international entities in eligible countries. UK entities with UK representatives supported USD, GBP and EUR. Australian entities supported those three currencies plus AUD. This guide’s USDC footnote described general availability in the US and private preview elsewhere (L321–L335).\n- **Typical bank timing.** The network table qualified the general 0–2 business day push estimate. USD ACH Credit took 0–2 business days and international ACH took 0–3. Fedwire was same day and US-only RTP took minutes. The listed ET cutoffs were 8:30 p.m. for ACH, 1:00 p.m. for same-day ACH and 5:00 p.m. for Fedwire. GBP, EUR and AUD network estimates ranged from seconds for SEPA Instant to 0–1 business days for BECS (L21–L24, L337–L355).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-add-funds-2026-12-29|December 29, 2026 · Fund your financial account]]\n\n- [[raw/stripe-treasury-add-funds-2026-11-07|treasury/add-funds · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "You need [administrator access](https://docs.stripe.com/get-started/account/teams/roles.md) to add funds.",
+        "location": "L15"
+      },
+      {
+        "text": "US ACH debit has a 50,000 USD per transfer limit and 100,000 USD per rolling 7-day period limit.",
+        "location": "L190"
+      },
+      {
+        "text": "| [EU legal entities](https://docs.stripe.com/treasury.md#eu-countries) | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | - Unsupported |",
+        "location": "L332"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4779-route",
+          "target_path": "wiki/concepts/stripe-treasury.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-add-funds#December 29, 2026 · Fund your financial account|Fund your financial account]] — December 2026 Stripe Treasury funding guide covering EU currency support, payments balance transfers, wallet deposits, bank funding and reconciliation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-add-funds-2026-12-29.md",
+    "raw_sha256": "4cb964dda1f9f80d2be47461d513cdeb23b78b74e2fc2d92d592d098d5c197b4",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4779",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The current chapter and first standalone answer obscure the wallet funding prerequisites. December L95 requires eligibility for a stablecoin balance and specifies the business’s own wallet. Describing an eligible wallet or eligible wallet deposit could lead readers to select a third-party wallet or overlook account eligibility. The dated comparison, remaining funding conditions, lifecycle distinctions, three quotes and reciprocal route are supported. The local checks reported no findings.",
+    "required_changes": [
+      "In the December chapter and first standalone answer, state that a business eligible for a stablecoin balance can fund it from its own crypto wallet. Preserve the matching network, address and asset requirements."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4779-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:00:57+00:00",
+    "job": "S4779",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7390f3b6e350d3973856071762121eb471cb16f311ac19ea5d6f7fe8643f76e5",
+    "deadline": 165,
+    "bytes": 77546,
+    "thread_sha256": "14778ae99faac3753f0f7eac835a57dd273b7fc4b7d5bbc64522c4aefab4de29",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26766,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 216,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T13:01:20+00:00",
+    "elapsed": 23.202774917008355,
+    "answer": "c46d1e32d14c282d3e89d94e4a8ccd019ae5976dd0e8078cbfe38697daf45376"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:00:57+00:00",
+    "job": "S4779",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7390f3b6e350d3973856071762121eb471cb16f311ac19ea5d6f7fe8643f76e5",
+    "deadline": 165,
+    "bytes": 77546,
+    "thread_sha256": "14778ae99faac3753f0f7eac835a57dd273b7fc4b7d5bbc64522c4aefab4de29",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26766,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 216,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T13:01:20+00:00",
+    "elapsed": 23.202774917008355,
+    "answer": "c46d1e32d14c282d3e89d94e4a8ccd019ae5976dd0e8078cbfe38697daf45376"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 15,
+        "text": "You need [administrator access](https://docs.stripe.com/get-started/account/teams/roles.md) to add funds."
+      },
+      {
+        "line": 190,
+        "text": "US ACH debit has a 50,000 USD per transfer limit and 100,000 USD per rolling 7-day period limit."
+      },
+      {
+        "line": 332,
+        "text": "| [EU legal entities](https://docs.stripe.com/treasury.md#eu-countries) | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | - Unsupported |"
+      }
+    ],
+    "summary": "The December 29, 2026 Stripe guide lists USD, GBP and EUR funding for EU legal entities, with USDC and AUD marked unsupported. Administrators can fund a business’s financial account from settled Stripe payments, an eligible crypto wallet or an external bank account, subject to regional availability.",
+    "details": "- **Payments and wallets.** The first payments balance transfer takes 7–14 days after the first successful live payment, depending on industry, country and risk. Later transfers are instant. Recurring transfers require automatic payouts. Eligible wallet deposits credit the stablecoin balance and require the matching network address and asset, USDC.e on Tempo or USDC on other supported networks. Fiat requires conversion (L26–L28, L79–L106).\n- **Bank funding.** Initiate a push through your bank using matching identity and contact details. The default financial address limit is one per account per currency, including pending creation. Initiate a nonrecurring pull through Stripe from a verified account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days unless the account has higher limits. UK Bacs Direct Debit requires eligibility confirmation and private preview access through a Stripe representative (L110–L139, L180–L203).\n- **Confirmation.** Review financial account transactions. For inbound debits, `bank_debit_succeeded` confirms the bank debit and `available` signals usable funds. A bank can return the debit days after initial success. Query transactions using the InboundTransfer or ReceivedCredit ID in `flow` to reconcile funds and fees (L269–L317).",
+    "change": "November 7, 2026 had no separate EU row (L325–L335). December 29, 2026 explicitly lists USD, GBP and EUR for EU legal entities and excludes USDC and AUD (L325–L336). December adds an Invoicing Lite link for customer payment requests (November L7–L15, December L7–L15). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview` and rename example ID placeholders without changing the illustrated funding fields (both captures L49–L72, L135–L151, L240–L258, L302–L310). Funding methods, administrator access and US ACH debit limits remain unchanged (both captures L15–L24, L180–L192).",
+    "locator": "December 29, 2026, Regional availability → Supported currencies, L323–L336, especially the EU row at L332. Funding sources and timing appear at L13–L24 and L338–L356. Bank pull verification, limits and lifecycle appear at L180–L288.",
+    "caption": "December 2026 Stripe Treasury funding guide covering EU currency support, payments balance transfers, wallet deposits, bank funding and reconciliation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how an administrator funds a business’s financial account. Choose a source by business location and a currency by business and representative location. EU legal entities are listed for USD, GBP and EUR only (L13–L24, L323–L336). Settled payments take 7–14 days for the first transfer after the first successful live payment, depending on industry, country and risk, then transfer instantly. Recurring transfers require automatic payouts (L26–L28, L79–L91). Eligible wallet deposits require the matching address and network asset and credit a stablecoin balance (L93–L108). Initiate a push at your bank with matching identification or a nonrecurring pull through Stripe from a verified bank account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days, potentially higher by account. UK Bacs requires eligibility confirmation and private preview access (L110–L123, L180–L203). Confirm completion in financial account transactions. Bank debit confirmation precedes availability and a return can occur days later (L269–L288, L290–L313).",
+      "On November 7, 2026, Stripe’s currency table had no separate EU entry (L325–L335). On December 29, 2026, it explicitly marked USD, GBP and EUR supported and USDC and AUD unsupported for EU legal entities (L325–L336). This establishes a documentation change without dating a rollout. December also adds an Invoicing Lite route for collecting customer payments (both captures L7–L15). The v2 examples changed from `2026-10-28.preview` to `2026-12-16.preview`, with revised ID placeholders and the same illustrated request fields (both captures L49–L72, L135–L151, L240–L258, L302–L310). Both guides require administrator access, list the same four funding sources and retain the verified-account, nonrecurring bank pull rules. US ACH debit limits remain USD 50,000 per transfer and USD 100,000 per rolling seven days, subject to higher account limits. UK Bacs remains a private preview requiring contact with a Stripe representative (both captures L15–L24, L180–L192)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:00:22+00:00",
+    "job": "S4779",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e1a69d3199fea7a2c4a0c7743cff61ee37151cefd70dac27ad9ddd616936c711",
+    "deadline": 165,
+    "bytes": 70262,
+    "thread_sha256": "6c93470e954f187b88ec6d342b9f105efffc94fe8240d2a1f3ca618426067594",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24859,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1203,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:57+00:00",
+    "elapsed": 35.47485337499529,
+    "answer": "e6f29c21ecab083cf43293a77eb79de8fe1f7c8d028615909449129926cde1ac"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:00:22+00:00",
+    "job": "S4779",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e1a69d3199fea7a2c4a0c7743cff61ee37151cefd70dac27ad9ddd616936c711",
+    "deadline": 165,
+    "bytes": 70262,
+    "thread_sha256": "6c93470e954f187b88ec6d342b9f105efffc94fe8240d2a1f3ca618426067594",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24859,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1203,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:57+00:00",
+    "elapsed": 35.47485337499529,
+    "answer": "e6f29c21ecab083cf43293a77eb79de8fe1f7c8d028615909449129926cde1ac"
+  },
+  "source/2/checks.json": {
+    "job": "S4779",
+    "stage": "source",
+    "raw_sha256": "4cb964dda1f9f80d2be47461d513cdeb23b78b74e2fc2d92d592d098d5c197b4",
+    "result_sha256": "0fe914a002eb6d0e9e7bc566d2f58daeda7d535f88e6f31de0e69b8a0f00322d",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4779",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-treasury-add-funds.md",
+    "canonical_url": "https://docs.stripe.com/treasury/add-funds",
+    "raw_path": "raw/stripe-treasury-add-funds-2026-12-29.md",
+    "raw_sha256": "4cb964dda1f9f80d2be47461d513cdeb23b78b74e2fc2d92d592d098d5c197b4",
+    "concept": "stripe-treasury",
+    "source_baseline": "e6fae1807f674587a7648926bc588fbc11a40c6d978388d110dc5b4069250573",
+    "concept_baseline": "36769506fee92d62910748367d37ea0c05e914e4e86d943df3778a40be24baba"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4779",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Fund your financial account\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/add-funds\"\nraw_files:\n  - \"stripe-treasury-add-funds-2026-12-29.md\"\n  - \"stripe-treasury-add-funds-2026-11-07.md\"\ntags: [stripe, treasury]\n---\n\n## December 29, 2026 · Fund your financial account\n\nThe December 29, 2026 Stripe guide lists USD, GBP and EUR funding for EU legal entities, with USDC and AUD marked unsupported. Administrators can fund a business’s financial account from settled Stripe payments or an external bank account where supported, and businesses eligible for a stablecoin balance can fund it from their own crypto wallets.\n\n- **Payments and wallets.** The first payments balance transfer takes 7–14 days after the first successful live payment, depending on industry, country and risk. Later transfers are instant. Recurring payments balance transfers require automatic payouts. A business eligible for a stablecoin balance can fund it from its own crypto wallet. Use the deposit address and asset matching the selected network, USDC.e on Tempo or USDC on other supported networks. Moving funds to fiat requires conversion (L26–L28, L79–L106).\n- **Bank funding.** Initiate a push through your bank using matching personal, business and contact details. Mismatches can delay or prevent transfers. The default limit is one active financial address per financial account per currency, including addresses being created. Initiate a nonrecurring pull through Stripe from a verified bank account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days unless the account has higher limits. For UK Bacs Direct Debit, contact a Stripe representative to confirm eligibility and request private preview access (L110–L139, L180–L203).\n- **Confirmation.** Review financial account transactions. For inbound debits, `bank_debit_succeeded` confirms the bank debit and `available` signals usable funds. A bank can return the debit days after initial success. Query transactions using the `InboundTransfer` or `ReceivedCredit` ID in `flow` to reconcile funds and fees (L269–L317).\n\nNovember 7, 2026 had no separate EU row (L325–L335). December 29, 2026 explicitly lists USD, GBP and EUR for EU legal entities and excludes USDC and AUD (L325–L336). December adds an Invoicing Lite link for customer payment requests (both captures L7–L15). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview`. Example ID placeholders change while the illustrated funding fields stay the same (both captures L49–L72, L135–L151, L240–L258, L302–L310). Funding methods, administrator access and US ACH debit limits remain unchanged (both captures L15–L24, L180–L192).\n\nEvidence — [[raw/stripe-treasury-add-funds-2026-12-29|Fund your financial account, December 29]] · December 29, 2026, Regional availability → Supported currencies, L323–L336, especially the EU row at L332. Funding sources and timing appear at L13–L24 and L338–L356. Wallet eligibility and network requirements appear at L93–L108. Bank pull verification, limits and lifecycle appear at L180–L288.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how a business could fund its own financial account from settled Stripe payments, its crypto wallet or an external bank account. It covered Dashboard and API procedures, regional eligibility, transfer timing and reconciliation. Adding funds required administrator access, and funding options depended on business location (L5–L24, L290–L317, L321–L355).\n\n## Key takeaways and detail locators\n\n- **Payments balance.** After the first successful live payment, the guide allowed 7–14 days for the first transfer, depending on industry, country and risk. Subsequent transfers were described as instant. The Dashboard supported one-time transfers and, with an automatic payout schedule, recurring transfers of a target amount or all settled funds (L26–L38, L79–L91).\n- **One-time API transfer.** The example checked available funds with `/v1/balance`, selected a financial account using the v2 API or Dashboard, then created a `/v1/payouts` payout with the account ID in `payout_method` and an amount no greater than the available payments balance. The v2 examples used `2026-10-28.preview`. Global Payouts required an account of type `storage`. A `balance_transfer` ReceivedCredit linked back to the payout through `balance_transfer.payout` (L40–L77).\n- **Crypto wallet.** Eligible businesses could fund their stablecoin balance from their own wallet. Moving funds to fiat required a separate conversion. The deposit address and asset had to match the selected network, with USDC.e on Tempo and USDC on the other supported networks. The guide estimated minutes for wallet transfers (L19–L22, L93–L108).\n- **Bank push.** The business initiated the transfer at its bank using details obtained from the Dashboard or API. Mismatched personal, business or contact information could delay or prevent funding. The preview v2 API used the destination account ID and receiving currency to create a bank financial address. Each currency supported one domicile, used by default if omitted. The guide placed EUR addresses in Germany (L110–L138).\n- **Financial addresses.** The default limit was one active address per financial account per currency, including addresses being created. At the limit, the guide directed readers to retrieve an existing active or pending address. Activation changed `pending` to `active` and triggered `v2.money_management.financial_address.activated` (L139–L162). Retrieval returned the full account number or IBAN by default. The guide distinguished receiving and settlement currencies and said they matched at capture. It listed the USD, GBP and EUR credential fields at L164–L172.\n- **Bank pull.** Pulls initiated by the business through Stripe required a verified bank account and did not support recurring transfers. The instructions covered US ACH debit. UK Bacs Direct Debit required contacting a Stripe representative to confirm eligibility and request private preview access. US ACH debit limits were USD 50,000 per transfer and USD 100,000 per rolling seven days, with potentially higher account-specific limits. Multiple transfers in a day could exceed the individual transfer limit in aggregate if each transfer and the rolling total stayed within the account’s limits (L180–L192).\n- **Verification and settlement.** The guide recommended instant verification through Financial Connections. Manual `ACCTVERIFY` microdeposits appeared within 1–2 business days, separate from the estimated 3–5 business days for a pull. The Dashboard used a linked account. The preview v2 InboundTransfer request body used the verified US bank account ID in `from.payment_method` and the destination account ID in `to.financial_account` (L21–L22, L194–L216, L218–L269).\n- **Debit lifecycle.** The guide distinguished queued and processing debits, bank confirmation (`bank_debit_succeeded`), funds availability (`available`) and failure (`bank_debit_failed`). A bank could return a debit days after initial success (`bank_debit_returned`). The Dashboard timeline and webhook event table covered tracking these stages (L271–L288).\n- **Reconciliation.** The Dashboard showed transaction timelines, IDs and itemized receipts. The API exposed funding status and a receipt URL on the InboundTransfer or ReceivedCredit. The Transactions GET request used the funding ID as the `flow` query parameter. One attempt could produce separate funds and fee transactions, each `pending`, `posted` and available, or `void`. For bank pushes, `amount` recorded the credit and `amount_received` recorded what the bank sent. The ReceivedCredit also identified the originating bank account and network (L290–L317).\n- **Currency eligibility.** The table listed USD, USDC, GBP and EUR for US entities with US representatives. It listed only USDC for US entities with international representatives and for international entities in eligible countries. UK entities with UK representatives supported USD, GBP and EUR. Australian entities supported those three currencies plus AUD. This guide’s USDC footnote described general availability in the US and private preview elsewhere (L321–L335).\n- **Typical bank timing.** The network table qualified the general 0–2 business day push estimate. USD ACH Credit took 0–2 business days and international ACH took 0–3. Fedwire was same day and US-only RTP took minutes. The listed ET cutoffs were 8:30 p.m. for ACH, 1:00 p.m. for same-day ACH and 5:00 p.m. for Fedwire. GBP, EUR and AUD network estimates ranged from seconds for SEPA Instant to 0–1 business days for BECS (L21–L24, L337–L355).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-add-funds-2026-12-29|December 29, 2026 · Fund your financial account]]\n\n- [[raw/stripe-treasury-add-funds-2026-11-07|treasury/add-funds · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "You need [administrator access](https://docs.stripe.com/get-started/account/teams/roles.md) to add funds.",
+        "location": "L15"
+      },
+      {
+        "text": "If you’re eligible for a [stablecoin balance](https://docs.stripe.com/treasury/store-funds.md#stablecoin-balances), you can add funds from your own crypto wallet.",
+        "location": "L95"
+      },
+      {
+        "text": "| [EU legal entities](https://docs.stripe.com/treasury.md#eu-countries) | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | - Unsupported |",
+        "location": "L332"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4779-route",
+          "target_path": "wiki/concepts/stripe-treasury.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-add-funds#December 29, 2026 · Fund your financial account|Fund your financial account]] — December 2026 Stripe Treasury funding guide covering EU currency support, payments balance transfers, wallet deposits, bank funding and reconciliation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-add-funds-2026-12-29.md",
+    "raw_sha256": "4cb964dda1f9f80d2be47461d513cdeb23b78b74e2fc2d92d592d098d5c197b4",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4779",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The December EU currency row, Invoicing Lite link and revised API examples are accurately distinguished from unchanged funding requirements and limits. The review confirmed wallet eligibility, network matching, bank funding restrictions, UK private preview access and the distinction between debit confirmation, availability and later returns. All three quotes match their cited lines. The reciprocal link identifies the correct dated chapter. No material issues or conflicting claims were found.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4779-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:02:01+00:00",
+    "job": "S4779",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e437ccf5734be22c114adab1939b07941ef25879794e7bba3ed1ffc0b3481edf",
+    "deadline": 165,
+    "bytes": 78469,
+    "thread_sha256": "01447e8accffb16085a0f638c71c563b8f18e2d90af9b399bd8f385f480d3122",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26958,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 165,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:27+00:00",
+    "elapsed": 25.325542624806985,
+    "answer": "b4e2e5d0d21121a6d74e32d4e0f9c87cf3f4114426b57d027b7bf7c27e4b77f1"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:02:01+00:00",
+    "job": "S4779",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e437ccf5734be22c114adab1939b07941ef25879794e7bba3ed1ffc0b3481edf",
+    "deadline": 165,
+    "bytes": 78469,
+    "thread_sha256": "01447e8accffb16085a0f638c71c563b8f18e2d90af9b399bd8f385f480d3122",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26958,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 165,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:27+00:00",
+    "elapsed": 25.325542624806985,
+    "answer": "b4e2e5d0d21121a6d74e32d4e0f9c87cf3f4114426b57d027b7bf7c27e4b77f1"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 15,
+        "text": "You need [administrator access](https://docs.stripe.com/get-started/account/teams/roles.md) to add funds."
+      },
+      {
+        "line": 95,
+        "text": "If you’re eligible for a [stablecoin balance](https://docs.stripe.com/treasury/store-funds.md#stablecoin-balances), you can add funds from your own crypto wallet."
+      },
+      {
+        "line": 332,
+        "text": "| [EU legal entities](https://docs.stripe.com/treasury.md#eu-countries) | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | - Unsupported |"
+      }
+    ],
+    "summary": "The December 29, 2026 Stripe guide lists USD, GBP and EUR funding for EU legal entities, with USDC and AUD marked unsupported. Administrators can fund a business’s financial account from settled Stripe payments or an external bank account where supported, and businesses eligible for a stablecoin balance can fund it from their own crypto wallets.",
+    "details": "- **Payments and wallets.** The first payments balance transfer takes 7–14 days after the first successful live payment, depending on industry, country and risk. Later transfers are instant. Recurring payments balance transfers require automatic payouts. A business eligible for a stablecoin balance can fund it from its own crypto wallet. Use the deposit address and asset matching the selected network, USDC.e on Tempo or USDC on other supported networks. Moving funds to fiat requires conversion (L26–L28, L79–L106).\n- **Bank funding.** Initiate a push through your bank using matching personal, business and contact details. Mismatches can delay or prevent transfers. The default limit is one active financial address per financial account per currency, including addresses being created. Initiate a nonrecurring pull through Stripe from a verified bank account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days unless the account has higher limits. For UK Bacs Direct Debit, contact a Stripe representative to confirm eligibility and request private preview access (L110–L139, L180–L203).\n- **Confirmation.** Review financial account transactions. For inbound debits, `bank_debit_succeeded` confirms the bank debit and `available` signals usable funds. A bank can return the debit days after initial success. Query transactions using the `InboundTransfer` or `ReceivedCredit` ID in `flow` to reconcile funds and fees (L269–L317).",
+    "change": "November 7, 2026 had no separate EU row (L325–L335). December 29, 2026 explicitly lists USD, GBP and EUR for EU legal entities and excludes USDC and AUD (L325–L336). December adds an Invoicing Lite link for customer payment requests (both captures L7–L15). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview`. Example ID placeholders change while the illustrated funding fields stay the same (both captures L49–L72, L135–L151, L240–L258, L302–L310). Funding methods, administrator access and US ACH debit limits remain unchanged (both captures L15–L24, L180–L192).",
+    "locator": "December 29, 2026, Regional availability → Supported currencies, L323–L336, especially the EU row at L332. Funding sources and timing appear at L13–L24 and L338–L356. Wallet eligibility and network requirements appear at L93–L108. Bank pull verification, limits and lifecycle appear at L180–L288.",
+    "caption": "December 2026 Stripe Treasury funding guide covering EU currency support, payments balance transfers, wallet deposits, bank funding and reconciliation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how an administrator funds a business’s financial account. Choose a source by business location and a currency by business and representative location. EU legal entities are listed for USD, GBP and EUR only (L13–L24, L323–L336). The first transfer of settled payments takes 7–14 days after the first successful live payment, depending on industry, country and risk. Subsequent transfers are instant. Recurring payments balance transfers require automatic payouts (L26–L28, L79–L91). A business eligible for a stablecoin balance can fund it from its own crypto wallet. Use the address matching the selected network and send USDC.e on Tempo or USDC on other supported networks. Fiat requires separate conversion (L93–L108). Initiate a push at your bank with matching identification and contact details or a nonrecurring pull through Stripe from a verified bank account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days, potentially higher by account. For UK Bacs Direct Debit, contact a Stripe representative to confirm eligibility and request private preview access (L110–L123, L180–L203). Confirm completion in financial account transactions. `bank_debit_succeeded` indicates bank confirmation, while `available` indicates usable funds. A return can occur days after initial success (L269–L288, L290–L313).",
+      "On November 7, 2026, Stripe’s currency table had no separate EU entry (L325–L335). On December 29, 2026, it explicitly marked USD, GBP and EUR supported and USDC and AUD unsupported for EU legal entities (L325–L336). This establishes a documentation change without dating a rollout. December also adds an Invoicing Lite route for collecting customer payments (both captures L7–L15). The v2 examples changed from `2026-10-28.preview` to `2026-12-16.preview`, with revised ID placeholders and the same illustrated request fields (both captures L49–L72, L135–L151, L240–L258, L302–L310). Both guides require administrator access, list the same four funding sources and retain the verified-account, nonrecurring bank pull rules. US ACH debit limits remain USD 50,000 per transfer and USD 100,000 per rolling seven days, subject to higher account limits. UK Bacs remains a private preview requiring contact with a Stripe representative to confirm eligibility and request access (both captures L15–L24, L180–L192)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:01:20+00:00",
+    "job": "S4779",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "bdbaee4de166f5237e40b6bce48758781a5500cc1ccc8e36631e9c2d83203535",
+    "deadline": 165,
+    "bytes": 76755,
+    "thread_sha256": "af5340d85ce58c40b916178e46c831d5efab787a9acc5b34e74ce6d4a2692cef",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26326,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1388,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:01+00:00",
+    "elapsed": 41.04241433413699,
+    "answer": "abff671bba1fb8a91334013c59b0f5efe1f930d5e6f13cd84cf39bea936e2866"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:01:20+00:00",
+    "job": "S4779",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "bdbaee4de166f5237e40b6bce48758781a5500cc1ccc8e36631e9c2d83203535",
+    "deadline": 165,
+    "bytes": 76755,
+    "thread_sha256": "af5340d85ce58c40b916178e46c831d5efab787a9acc5b34e74ce6d4a2692cef",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26326,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1388,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:01+00:00",
+    "elapsed": 41.04241433413699,
+    "answer": "abff671bba1fb8a91334013c59b0f5efe1f930d5e6f13cd84cf39bea936e2866"
+  },
+  "source/approved.json": {
+    "job": "S4779",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4779",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Fund your financial account\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/add-funds\"\nraw_files:\n  - \"stripe-treasury-add-funds-2026-12-29.md\"\n  - \"stripe-treasury-add-funds-2026-11-07.md\"\ntags: [stripe, treasury]\n---\n\n## December 29, 2026 · Fund your financial account\n\nThe December 29, 2026 Stripe guide lists USD, GBP and EUR funding for EU legal entities, with USDC and AUD marked unsupported. Administrators can fund a business’s financial account from settled Stripe payments or an external bank account where supported, and businesses eligible for a stablecoin balance can fund it from their own crypto wallets.\n\n- **Payments and wallets.** The first payments balance transfer takes 7–14 days after the first successful live payment, depending on industry, country and risk. Later transfers are instant. Recurring payments balance transfers require automatic payouts. A business eligible for a stablecoin balance can fund it from its own crypto wallet. Use the deposit address and asset matching the selected network, USDC.e on Tempo or USDC on other supported networks. Moving funds to fiat requires conversion (L26–L28, L79–L106).\n- **Bank funding.** Initiate a push through your bank using matching personal, business and contact details. Mismatches can delay or prevent transfers. The default limit is one active financial address per financial account per currency, including addresses being created. Initiate a nonrecurring pull through Stripe from a verified bank account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days unless the account has higher limits. For UK Bacs Direct Debit, contact a Stripe representative to confirm eligibility and request private preview access (L110–L139, L180–L203).\n- **Confirmation.** Review financial account transactions. For inbound debits, `bank_debit_succeeded` confirms the bank debit and `available` signals usable funds. A bank can return the debit days after initial success. Query transactions using the `InboundTransfer` or `ReceivedCredit` ID in `flow` to reconcile funds and fees (L269–L317).\n\nNovember 7, 2026 had no separate EU row (L325–L335). December 29, 2026 explicitly lists USD, GBP and EUR for EU legal entities and excludes USDC and AUD (L325–L336). December adds an Invoicing Lite link for customer payment requests (both captures L7–L15). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview`. Example ID placeholders change while the illustrated funding fields stay the same (both captures L49–L72, L135–L151, L240–L258, L302–L310). Funding methods, administrator access and US ACH debit limits remain unchanged (both captures L15–L24, L180–L192).\n\nEvidence — [[raw/stripe-treasury-add-funds-2026-12-29|Fund your financial account, December 29]] · December 29, 2026, Regional availability → Supported currencies, L323–L336, especially the EU row at L332. Funding sources and timing appear at L13–L24 and L338–L356. Wallet eligibility and network requirements appear at L93–L108. Bank pull verification, limits and lifecycle appear at L180–L288.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how a business could fund its own financial account from settled Stripe payments, its crypto wallet or an external bank account. It covered Dashboard and API procedures, regional eligibility, transfer timing and reconciliation. Adding funds required administrator access, and funding options depended on business location (L5–L24, L290–L317, L321–L355).\n\n## Key takeaways and detail locators\n\n- **Payments balance.** After the first successful live payment, the guide allowed 7–14 days for the first transfer, depending on industry, country and risk. Subsequent transfers were described as instant. The Dashboard supported one-time transfers and, with an automatic payout schedule, recurring transfers of a target amount or all settled funds (L26–L38, L79–L91).\n- **One-time API transfer.** The example checked available funds with `/v1/balance`, selected a financial account using the v2 API or Dashboard, then created a `/v1/payouts` payout with the account ID in `payout_method` and an amount no greater than the available payments balance. The v2 examples used `2026-10-28.preview`. Global Payouts required an account of type `storage`. A `balance_transfer` ReceivedCredit linked back to the payout through `balance_transfer.payout` (L40–L77).\n- **Crypto wallet.** Eligible businesses could fund their stablecoin balance from their own wallet. Moving funds to fiat required a separate conversion. The deposit address and asset had to match the selected network, with USDC.e on Tempo and USDC on the other supported networks. The guide estimated minutes for wallet transfers (L19–L22, L93–L108).\n- **Bank push.** The business initiated the transfer at its bank using details obtained from the Dashboard or API. Mismatched personal, business or contact information could delay or prevent funding. The preview v2 API used the destination account ID and receiving currency to create a bank financial address. Each currency supported one domicile, used by default if omitted. The guide placed EUR addresses in Germany (L110–L138).\n- **Financial addresses.** The default limit was one active address per financial account per currency, including addresses being created. At the limit, the guide directed readers to retrieve an existing active or pending address. Activation changed `pending` to `active` and triggered `v2.money_management.financial_address.activated` (L139–L162). Retrieval returned the full account number or IBAN by default. The guide distinguished receiving and settlement currencies and said they matched at capture. It listed the USD, GBP and EUR credential fields at L164–L172.\n- **Bank pull.** Pulls initiated by the business through Stripe required a verified bank account and did not support recurring transfers. The instructions covered US ACH debit. UK Bacs Direct Debit required contacting a Stripe representative to confirm eligibility and request private preview access. US ACH debit limits were USD 50,000 per transfer and USD 100,000 per rolling seven days, with potentially higher account-specific limits. Multiple transfers in a day could exceed the individual transfer limit in aggregate if each transfer and the rolling total stayed within the account’s limits (L180–L192).\n- **Verification and settlement.** The guide recommended instant verification through Financial Connections. Manual `ACCTVERIFY` microdeposits appeared within 1–2 business days, separate from the estimated 3–5 business days for a pull. The Dashboard used a linked account. The preview v2 InboundTransfer request body used the verified US bank account ID in `from.payment_method` and the destination account ID in `to.financial_account` (L21–L22, L194–L216, L218–L269).\n- **Debit lifecycle.** The guide distinguished queued and processing debits, bank confirmation (`bank_debit_succeeded`), funds availability (`available`) and failure (`bank_debit_failed`). A bank could return a debit days after initial success (`bank_debit_returned`). The Dashboard timeline and webhook event table covered tracking these stages (L271–L288).\n- **Reconciliation.** The Dashboard showed transaction timelines, IDs and itemized receipts. The API exposed funding status and a receipt URL on the InboundTransfer or ReceivedCredit. The Transactions GET request used the funding ID as the `flow` query parameter. One attempt could produce separate funds and fee transactions, each `pending`, `posted` and available, or `void`. For bank pushes, `amount` recorded the credit and `amount_received` recorded what the bank sent. The ReceivedCredit also identified the originating bank account and network (L290–L317).\n- **Currency eligibility.** The table listed USD, USDC, GBP and EUR for US entities with US representatives. It listed only USDC for US entities with international representatives and for international entities in eligible countries. UK entities with UK representatives supported USD, GBP and EUR. Australian entities supported those three currencies plus AUD. This guide’s USDC footnote described general availability in the US and private preview elsewhere (L321–L335).\n- **Typical bank timing.** The network table qualified the general 0–2 business day push estimate. USD ACH Credit took 0–2 business days and international ACH took 0–3. Fedwire was same day and US-only RTP took minutes. The listed ET cutoffs were 8:30 p.m. for ACH, 1:00 p.m. for same-day ACH and 5:00 p.m. for Fedwire. GBP, EUR and AUD network estimates ranged from seconds for SEPA Instant to 0–1 business days for BECS (L21–L24, L337–L355).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-add-funds-2026-12-29|December 29, 2026 · Fund your financial account]]\n\n- [[raw/stripe-treasury-add-funds-2026-11-07|treasury/add-funds · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "You need [administrator access](https://docs.stripe.com/get-started/account/teams/roles.md) to add funds.",
+          "location": "L15"
+        },
+        {
+          "text": "If you’re eligible for a [stablecoin balance](https://docs.stripe.com/treasury/store-funds.md#stablecoin-balances), you can add funds from your own crypto wallet.",
+          "location": "L95"
+        },
+        {
+          "text": "| [EU legal entities](https://docs.stripe.com/treasury.md#eu-countries) | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | - Unsupported |",
+          "location": "L332"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4779-route",
+            "target_path": "wiki/concepts/stripe-treasury.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-add-funds#December 29, 2026 · Fund your financial account|Fund your financial account]] — December 2026 Stripe Treasury funding guide covering EU currency support, payments balance transfers, wallet deposits, bank funding and reconciliation.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-add-funds-2026-12-29.md",
+      "raw_sha256": "4cb964dda1f9f80d2be47461d513cdeb23b78b74e2fc2d92d592d098d5c197b4",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 15,
+          "text": "You need [administrator access](https://docs.stripe.com/get-started/account/teams/roles.md) to add funds."
+        },
+        {
+          "line": 95,
+          "text": "If you’re eligible for a [stablecoin balance](https://docs.stripe.com/treasury/store-funds.md#stablecoin-balances), you can add funds from your own crypto wallet."
+        },
+        {
+          "line": 332,
+          "text": "| [EU legal entities](https://docs.stripe.com/treasury.md#eu-countries) | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | - Unsupported |"
+        }
+      ],
+      "summary": "The December 29, 2026 Stripe guide lists USD, GBP and EUR funding for EU legal entities, with USDC and AUD marked unsupported. Administrators can fund a business’s financial account from settled Stripe payments or an external bank account where supported, and businesses eligible for a stablecoin balance can fund it from their own crypto wallets.",
+      "details": "- **Payments and wallets.** The first payments balance transfer takes 7–14 days after the first successful live payment, depending on industry, country and risk. Later transfers are instant. Recurring payments balance transfers require automatic payouts. A business eligible for a stablecoin balance can fund it from its own crypto wallet. Use the deposit address and asset matching the selected network, USDC.e on Tempo or USDC on other supported networks. Moving funds to fiat requires conversion (L26–L28, L79–L106).\n- **Bank funding.** Initiate a push through your bank using matching personal, business and contact details. Mismatches can delay or prevent transfers. The default limit is one active financial address per financial account per currency, including addresses being created. Initiate a nonrecurring pull through Stripe from a verified bank account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days unless the account has higher limits. For UK Bacs Direct Debit, contact a Stripe representative to confirm eligibility and request private preview access (L110–L139, L180–L203).\n- **Confirmation.** Review financial account transactions. For inbound debits, `bank_debit_succeeded` confirms the bank debit and `available` signals usable funds. A bank can return the debit days after initial success. Query transactions using the `InboundTransfer` or `ReceivedCredit` ID in `flow` to reconcile funds and fees (L269–L317).",
+      "change": "November 7, 2026 had no separate EU row (L325–L335). December 29, 2026 explicitly lists USD, GBP and EUR for EU legal entities and excludes USDC and AUD (L325–L336). December adds an Invoicing Lite link for customer payment requests (both captures L7–L15). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview`. Example ID placeholders change while the illustrated funding fields stay the same (both captures L49–L72, L135–L151, L240–L258, L302–L310). Funding methods, administrator access and US ACH debit limits remain unchanged (both captures L15–L24, L180–L192).",
+      "locator": "December 29, 2026, Regional availability → Supported currencies, L323–L336, especially the EU row at L332. Funding sources and timing appear at L13–L24 and L338–L356. Wallet eligibility and network requirements appear at L93–L108. Bank pull verification, limits and lifecycle appear at L180–L288.",
+      "caption": "December 2026 Stripe Treasury funding guide covering EU currency support, payments balance transfers, wallet deposits, bank funding and reconciliation.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide explains how an administrator funds a business’s financial account. Choose a source by business location and a currency by business and representative location. EU legal entities are listed for USD, GBP and EUR only (L13–L24, L323–L336). The first transfer of settled payments takes 7–14 days after the first successful live payment, depending on industry, country and risk. Subsequent transfers are instant. Recurring payments balance transfers require automatic payouts (L26–L28, L79–L91). A business eligible for a stablecoin balance can fund it from its own crypto wallet. Use the address matching the selected network and send USDC.e on Tempo or USDC on other supported networks. Fiat requires separate conversion (L93–L108). Initiate a push at your bank with matching identification and contact details or a nonrecurring pull through Stripe from a verified bank account. US ACH debit limits are USD 50,000 per transfer and USD 100,000 per rolling seven days, potentially higher by account. For UK Bacs Direct Debit, contact a Stripe representative to confirm eligibility and request private preview access (L110–L123, L180–L203). Confirm completion in financial account transactions. `bank_debit_succeeded` indicates bank confirmation, while `available` indicates usable funds. A return can occur days after initial success (L269–L288, L290–L313).",
+        "On November 7, 2026, Stripe’s currency table had no separate EU entry (L325–L335). On December 29, 2026, it explicitly marked USD, GBP and EUR supported and USDC and AUD unsupported for EU legal entities (L325–L336). This establishes a documentation change without dating a rollout. December also adds an Invoicing Lite route for collecting customer payments (both captures L7–L15). The v2 examples changed from `2026-10-28.preview` to `2026-12-16.preview`, with revised ID placeholders and the same illustrated request fields (both captures L49–L72, L135–L151, L240–L258, L302–L310). Both guides require administrator access, list the same four funding sources and retain the verified-account, nonrecurring bank pull rules. US ACH debit limits remain USD 50,000 per transfer and USD 100,000 per rolling seven days, subject to higher account limits. UK Bacs remains a private preview requiring contact with a Stripe representative to confirm eligibility and request access (both captures L15–L24, L180–L192)."
+      ]
+    },
+    "review": {
+      "job_id": "S4779",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The December EU currency row, Invoicing Lite link and revised API examples are accurately distinguished from unchanged funding requirements and limits. The review confirmed wallet eligibility, network matching, bank funding restrictions, UK private preview access and the distinction between debit confirmation, availability and later returns. All three quotes match their cited lines. The reciprocal link identifies the correct dated chapter. No material issues or conflicting claims were found.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4779-route"
+      ]
+    },
+    "review_sha256": "b4e2e5d0d21121a6d74e32d4e0f9c87cf3f4114426b57d027b7bf7c27e4b77f1",
+    "worker_sha256": "abff671bba1fb8a91334013c59b0f5efe1f930d5e6f13cd84cf39bea936e2866",
+    "baseline": "e6fae1807f674587a7648926bc588fbc11a40c6d978388d110dc5b4069250573"
+  }
+}

@@ -1,0 +1,415 @@
+--- raw/stripe-js-payment-intents-2026-11-07.md
++++ raw/stripe-js-payment-intents-2026-12-29.md
+@@ -60,7 +60,7 @@
+ to the PaymentIntents [confirm endpoint](https://docs.stripe.com/api/payment_intents/confirm.md) as the [billing_details](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details)
+ parameter. The values collected from the Address Element will take precedence.
+         - `allow_redisplay`
+-          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](docs/api/payment_methods/object#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
++          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
+       - `expand`
+         An array of pass through [PaymentIntent](https://docs.stripe.com/api/payment_intents/object.md) expansion parameters ([learn more](https://docs.stripe.com/api/expanding_objects.md)).
+     - `redirect`
+@@ -87,7 +87,7 @@
+ Use `stripe.confirmCardPayment` when the customer submits your payment form.
+ When called, it will confirm the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) with `data` you provide and carry out 3DS or other next actions if they are required.
+ 
+-If you are using [Dynamic 3D Secure](https://docs.stripe.com/payments/3d-secure.md#three-ds-radar), `stripe.confirmCardPayment` will trigger your Radar rules to execute and may open a dialog for your customer to authenticate their payment.
++If you are using [Dynamic 3D Secure](https://docs.stripe.com/payments/3d-secure/authentication-flow.md#three-ds-radar), `stripe.confirmCardPayment` will trigger your Radar rules to execute and may open a dialog for your customer to authenticate their payment.
+ 
+ When you confirm a `PaymentIntent`, it needs to have an attached [PaymentMethod](https://docs.stripe.com/api/payment_methods.md).
+ In addition to confirming the `PaymentIntent`, this method can automatically create and attach a new `PaymentMethod` for you.
+@@ -125,11 +125,11 @@
+ 
+ Use `on_session` if you intend to only reuse the payment method when your customer is present in your checkout flow.
+ Use `off_session` if your customer may or may not be in your checkout flow.
+-See [saving card details during payment](https://docs.stripe.com/payments/save-during-payment.md) to learn more.
++See [saving card details during payment](https://docs.stripe.com/payments/advanced/save-during-payment.md) to learn more.
+ 
+ Stripe uses `setup_future_usage` to dynamically optimize your payment flow and comply with regional legislation and network rules.
+ For example, if your customer is impacted by [SCA](https://docs.stripe.com/strong-customer-authentication.md), using `off_session` will ensure that they are authenticated while processing this PaymentIntent.
+-You will then be able to collect [off-session payments](https://docs.stripe.com/payments/cards/charging-saved-cards.md#off-session-payments-with-saved-cards) for this customer.
++You will then be able to collect [off-session payments](https://docs.stripe.com/payments/advanced/save-during-payment.md#charge-saved-payment-method) for this customer.
+     - `payment_method_options`
+       An object containing payment-method-specific configuration to confirm the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) with.
+       - `card`
+@@ -137,12 +137,12 @@
+         - `cvc`
+           Use the provided `cardCvc` [Element](https://docs.stripe.com/js/element.md) when confirming the PaymentIntent with an existing PaymentMethod.
+         - `network`
+-          Selected network to process this PaymentIntent on. Depends on the [available networks](https://docs.stripe.com/card-brand-choice.md#identifying-the-available-card-networks) of the card attached to the PaymentIntent. Can only be set at confirm-time.
++          Selected network to process this PaymentIntent on. Depends on the [available networks](https://docs.stripe.com/co-badged-cards-compliance.md) of the card attached to the PaymentIntent. Can only be set at confirm-time.
+ 
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions), or if you want to defer next action handling until later (e.g. for use in the [PaymentRequest API](https://docs.stripe.com/stripe-js/elements/payment-request-button.md#complete-payment-intents)).
++      Set this to `false` if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions), or if you want to defer next action handling until later (e.g. for use in the [PaymentRequest API](https://docs.stripe.com/stripe-js/elements/payment-request-button.md#complete-payment)).
+ Default is `true`.
+ 
+ ### with payment data from an Element
+@@ -270,7 +270,7 @@
+       - `account_holder_type`
+         Account holder type: individual or company.
+       - `account_type`
+-        Account type: checkings or savings. Defaults to checking if omitted.
++        Account type: `checking` or `savings`. Defaults to `checking` if omitted.
+ 
+ ### Example
+ 
+@@ -438,7 +438,7 @@
+       Either the `id` of an existing [PaymentMethod](https://docs.stripe.com/api/payment_methods.md), or an object containing data to create a `PaymentMethod` with.
+ See the use case sections below for details.
+     - `shipping`
+-      The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment.
++      The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment. Some accounts must provide shipping details. For those accounts, confirming without `shipping` fails with a `missing_required_parameter` error.
+       - `name`
+       - `address`
+     - `return_url`
+@@ -463,7 +463,7 @@
+       - `address`
+ 
+ - `shipping`
+-  The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment.
++  The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment. Some accounts must provide shipping details. For those accounts, confirming without `shipping` fails with a `missing_required_parameter` error.
+     - `name`
+     - `address`
+ 
+@@ -484,7 +484,7 @@
+   The `id` of an existing `PaymentMethod`.
+ 
+ - `shipping`
+-  The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment.
++  The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment. Some accounts must provide shipping details. For those accounts, confirming without `shipping` fails with a `missing_required_parameter` error.
+     - `name`
+     - `address`
+ 
+@@ -632,7 +632,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/ideal.md#handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/alipay/accept-a-payment?payment-ui=direct-api.md#handle-redirect).
+ Default is `true`.
+ 
+ ### Without an existing payment method
+@@ -892,8 +892,10 @@
+ Refer to the [Payment Intents API](https://docs.stripe.com/api/payment_intents/confirm.md) for a full list of parameters.
+     - `payment_method_options`
+       An object that contains transaction specific data.
+-      - `code`
+-        Your customer's 6-digit BLIK code.
++      - `blik`
++        Options specific to BLIK.
++        - `code`
++          Your customer's 6-digit BLIK code.
+     - `payment_method`
+       Use this parameter to supply additional data relevant to the transaction, such as billing details.
+       - `billing_details`
+@@ -941,8 +943,9 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set to `false`.
+-The Boleto private beta does not handle the next actions for you automatically (e.g. display Boleto details). Please refer to our [Stripe Boleto integration guide](https://docs.stripe.com/payments/boleto.md) for more info.
++      Set this to `false` if you want to handle next actions yourself, for example, to [display the Boleto voucher yourself](https://docs.stripe.com/payments/boleto/accept-a-payment?payment-ui=direct-api.md#web-build-voucher).
++For more information, see the [Boleto integration guide](https://docs.stripe.com/payments/boleto.md).
++Default is `true`, which displays the Boleto voucher for you.
+ 
+ ### with collected data
+ 
+@@ -1021,7 +1024,7 @@
+ 
+ The confirmation attempt will finish in one of the following result states:
+ 1. If the customer balance is greater than or equal to the amount, the PaymentIntent response will have a `status` of `succeeded`. The `funding_type` will be ignored.
+-2. If the customer balance is less than the amount, and you do not set the `funding_type`, the PaymentIntent response will have a `status` of `requires_payment_method`.
++2. If the customer balance is less than the amount, and you do not set the `funding_type`, the confirmation fails with an error whose `decline_code` is `payment_intent_customer_balance_insufficient_funds`. The PaymentIntent in `error.payment_intent` has a `status` of `requires_payment_method`.
+ 3. If the customer balance is less than the amount, and you set the `funding_type`, the PaymentIntent response will have a `status` of `requires_action`. The `paymentIntent.next_action.display_bank_transfer_instructions` hash will contain bank transfer details for funding the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md).
+ 
+ > Note that `stripe.confirmCustomerBalancePayment` may take several seconds to complete.
+@@ -1058,24 +1061,26 @@
+ 
+ - `payment_method_options`
+   Additional payment-specific configuration options.
+-    - `funding_type`
+-      The funding method type to be used when there are not enough funds in the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md). Permitted values include: `bank_transfer`.
+-    - `bank_transfer`
+-      The customer's chosen bank transfer method.
+-      - `type`
+-        The list of bank transfer types allowed to use for funding. Permitted values include: `us_bank_account`, `eu_bank_account`, `id_bank_account`, `gb_bank_account`, `jp_bank_account`, or `mx_bank_account`.
+-      - `eu_bank_account`
+-        Details for the customer's EU bank account transfer.
+-Required if the type is `eu_bank_account`.
+-        - `country`
+-          The desired country code of the bank account information. Permitted values include: `DE`, `ES`, `FR`, `IE`, `NL`.
+-      - `id_bank_account`
+-        Details for the customer's Indonesian bank account transfer.
++    - `customer_balance`
++      Configuration for the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md) payment method.
++      - `funding_type`
++        The funding method type to be used when there are not enough funds in the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md). Permitted values include: `bank_transfer`.
++      - `bank_transfer`
++        The customer's chosen bank transfer method.
++        - `type`
++          The list of bank transfer types allowed to use for funding. Permitted values include: `us_bank_transfer`, `eu_bank_transfer`, `gb_bank_transfer`, `jp_bank_transfer`, or `mx_bank_transfer`.
++        - `eu_bank_transfer`
++          Details for the customer's EU bank account transfer.
++Required if the type is `eu_bank_transfer`.
++          - `country`
++            The desired country code of the bank account information. Permitted values include: `DE`, `ES`, `FR`, `IE`, `NL`.
++        - `id_bank_account`
++          Details for the customer's Indonesian bank account transfer.
+ Required if the type is `id_bank_account`.
+-        - `bank`
+-          Bank where the account is held. One of `bca`, `bni`.
+-      - `requested_address_types`
+-        List of address types that should be returned in the financial_addresses response. If not specified, all valid types will be returned. Permitted values include: `aba`, `swift`, `sort_code`, `zengin`, `iban`, `spei`, `id_bban`, or `sepa`.
++          - `bank`
++            Bank where the account is held. One of `bca`, `bni`.
++        - `requested_address_types`
++          List of address types that should be returned in the financial_addresses response. If not specified, all valid types will be returned. Permitted values include: `aba`, `swift`, `sort_code`, `zengin`, `iban`, `spei`, `id_bban`, or `sepa`.
+ 
+ ### Example
+ 
+@@ -1324,7 +1329,7 @@
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an object to confirm using data collected by an `fpxBank` [Element](https://docs.stripe.com/js/element.md).
++  Pass an object to confirm with the customer's bank code.
+     - `fpx`
+       An object detailing the customer's FPX bank.
+       - `bank`
+@@ -1384,7 +1389,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/fpx/accept-a-payment.md#handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/giropay/accept-a-payment?web-or-mobile=web&payment-ui=direct-api.md#handle-redirect).
+ Default is `true`.
+ 
+ ### with an existing payment method
+@@ -1469,7 +1474,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/grabpay.md#handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/grabpay/accept-a-payment?payment-ui=direct-api.md#handle-redirect).
+ Default is `true`.
+ 
+ ### with a new PaymentMethod
+@@ -1560,21 +1565,12 @@
+       Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/ideal/accept-a-payment?platform=web.md#web-handle-redirect).
+ Default is `true`.
+ 
+-### with payment data from an Element
+-
+-### Data argument properties
+-
+-- `payment_method`
+-  Pass an object to confirm using data collected by an `idealBank` [Element](https://docs.stripe.com/js/element.md).
+-    - `ideal`
+-      An `idealBank` [Element](https://docs.stripe.com/js/element.md).
+-    - `billing_details`
+-      The customer's [billing_details](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details).
+-Required when `setup_future_usage` is set to `off_session`.
+-      - `name`
+-        The customer's name.
+-      - `email`
+-        The customer's email.
++### with an existing payment method
++
++### Data argument properties
++
++- `payment_method`
++  The `id` of an existing `PaymentMethod`.
+ 
+ - `return_url`
+   The url your customer will be directed to after they complete authentication.
+@@ -1588,28 +1584,6 @@
+ ### Example
+ 
+ ```title
+-Confirm with an Element
+-```
+-
+-### with an existing payment method
+-
+-### Data argument properties
+-
+-- `payment_method`
+-  The `id` of an existing `PaymentMethod`.
+-
+-- `return_url`
+-  The url your customer will be directed to after they complete authentication.
+-
+-- `setup_future_usage`
+-  To set up a SEPA Direct Debit payment method using the bank details from this iDEAL payment,
+-set this parameter to `off_session`. When using this parameter, a `customer` will need
+-to be set on the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md). The newly created SEPA Direct Debit
+-[PaymentMethod](https://docs.stripe.com/api/payment_methods.md) will be attached to this customer.
+-
+-### Example
+-
+-```title
+ Confirm with existing payment method
+ ```
+ 
+@@ -1618,7 +1592,7 @@
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an object to confirm using data collected by an `idealBank` [Element](https://docs.stripe.com/js/element.md).
++  Pass an object to confirm using data collected without an `Element`.
+     - `ideal`
+       An object detailing the customer's iDEAL bank.
+       - `bank`
+@@ -1957,7 +1931,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/ideal/accept-a-payment?platform=web.md#web-handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/mobilepay/accept-a-payment?payment-ui=direct-api.md#confirm-payment-intent).
+ Default is `true`.
+ 
+ ### with an existing payment method
+@@ -2270,7 +2244,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/pay-by-bank/accept-a-payment?platform=web.md#handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/pay-by-bank/accept-a-payment.md?payment-ui=elements&api-integration=paymentintents).
+ Default is `true`.
+ 
+ ### with an existing PaymentMethod
+@@ -2315,7 +2289,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Default is `true`. Set this to `false` if you would like to [handle displaying the PayNow QR code yourself](https://docs.stripe.com/payments/paynow.md#confirm-payment-intent).
++      Default is `true`. Set this to `false` if you would like to [handle displaying the PayNow QR code yourself](https://docs.stripe.com/payments/paynow/accept-a-payment?payment-ui=direct-api.md#confirm-payment-intent).
+ 
+ ### Without an existing payment method
+ 
+@@ -2541,14 +2515,14 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Default to be `true`. Set this to `false` if you would like to [handle displaying the Pix QR code yourself](https://docs.stripe.com/payments/pix/accept-a-payment.md#confirm-payment-intent).
++      Default to be `true`. Set this to `false` if you would like to [handle displaying the Pix QR code yourself](https://docs.stripe.com/payments/pix/accept-a-payment?payment-ui=direct-api.md#display-qr-code-yourself).
+ 
+ ### without an existing payment method
+ 
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass payment method paramters or and empty payment method object.
++  Pass payment method parameters or an empty payment method object.
+ 
+ ### Example
+ 
+@@ -2684,8 +2658,8 @@
+ See use cases below for details.
+     - `setup_future_usage`
+       To set up the SEPA Direct Debit account for reuse, set
+-this parameter to `off_session`. SEPA Direct Debit only
+-accepts an `off_session` value for this parameter. If a
++this parameter to `off_session` to accept future
++payments without the customer present. If a
+ `customer` is provided on this
+ [PaymentIntent](https://docs.stripe.com/api/payment_intents.md), the
+ [PaymentMethod](https://docs.stripe.com/api/payment_methods.md) will be attached to
+@@ -2801,7 +2775,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/sofort/accept-a-payment?platform=web.md#handle-redirect).
++      Set this to `false` if you want to manually handle the authorization redirect.
+ Default is `true`.
+ 
+ ### with an existing payment method
+@@ -2831,7 +2805,7 @@
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an object to confirm with the customer's name.
++  Pass an object to confirm with the country of the customer's bank.
+     - `sofort`
+       An object detailing SOFORT specific parameters.
+       - `country`
+@@ -3046,7 +3020,7 @@
+ ### Example
+ 
+ ```title
+-Confirm an TWINT payment
++Confirm a TWINT payment
+ ```
+ 
+ ## Confirm a UPI payment
+@@ -3115,7 +3089,7 @@
+ When called, it will confirm the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) with `data` you provide and handle the [NextAction](https://docs.stripe.com/api/payment_intents/object.md#payment_intent_object-next_action) for the customer to authorize the payment.
+ When you confirm a `PaymentIntent`, it needs to have an attached [PaymentMethod](https://docs.stripe.com/api/payment_methods.md).
+ In addition to confirming the `PaymentIntent`, this method can automatically create and attach a new `PaymentMethod` for you.
+-If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.
++If you have already attached a `PaymentMethod`, pass its ID as `payment_method` along with `payment_method_options.wechat_pay.client`.
+ These use cases are detailed in the sections that follow.
+ 
+ > Note that `stripe.confirmWechatPayPayment` may take several seconds to complete and display the QR code.
+@@ -3131,6 +3105,12 @@
+     - `payment_method`
+       Either the `id` of an existing [PaymentMethod](https://docs.stripe.com/api/payment_methods.md), or an object containing data to create a `PaymentMethod` with.
+ See the use case sections below for details.
++    - `payment_method_options`
++      Payment method-specific configuration for this confirmation.
++      - `wechat_pay`
++        Configuration for the WeChat Pay payment.
++        - `client`
++          The client type the customer pays from. Set this to `web`.
+ 
+ - `options`
+   An options object to control the behavior of this method.
+@@ -3179,7 +3159,7 @@
+ Confirm a WeChat Pay payment
+ ```
+ 
+-## Confirm an Zip payment
++## Confirm a Zip payment
+ 
+ `stripe.confirmZipPayment(clientSecret: string, data?: object, options?: object)`
+ 
+@@ -3266,7 +3246,7 @@
+ ### Example
+ 
+ ```title
+-Confirm an Zip payment
++Confirm a Zip payment
+ ```
+ 
+ ## Retrieve a PaymentIntent
+@@ -3316,7 +3296,27 @@
+ 
+ `stripe.createRadarSession()`
+ 
++To collect browser fraud signals without loading Stripe.js, use [Radar.js](https://docs.stripe.com/radar/radar-session.md). If your page already loads Stripe.js, use this method instead.
++
+ Use `stripe.createRadarSession()` to associate client browser information with a Radar Session ID. This ID can then be passed to Stripe when [creating charges and payment methods](https://docs.stripe.com/radar/radar-session.md) to associate client browser information with those charges and improve Radar's ability to identify fraud.
++
++To create Radar Sessions without loading Stripe.js, load Radar.js and initialize it with your publishable key:
++
++```html
++<script src="https://js.stripe.com/endive/radar.js"></script>
++<script>
++  const radar = Radar('pk_test_TYooMQauvdEDq54NiTphI7jx');
++  radar.createRadarSession().then(function(result) {
++    if (result.error) {
++      // Continue without a Radar Session ID.
++      return;
++    }
++    // Send result.radarSession.id to your server.
++  });
++</script>
++```
++
++See the [server-side integration steps](https://docs.stripe.com/radar/radar-session.md#submit-payment-info). Load only one of Radar.js or Stripe.js on each page.
+ 
+ We've prefilled the example with a sample [test API key](https://docs.stripe.com/keys.md). Don’t submit any personally identifiable information in requests made with this key.
+ To create a Stripe object using your account, replace the sample API key with your actual API key or [sign in](https://docs.stripe.com/login.md?redirect=%2Fdocs%2Fjs%2Finitializing).

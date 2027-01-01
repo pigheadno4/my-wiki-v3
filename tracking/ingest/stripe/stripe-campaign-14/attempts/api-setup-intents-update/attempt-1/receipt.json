@@ -1,0 +1,96 @@
+{
+  "job_id": "api-setup-intents-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/setup_intents/update",
+  "raw_path": "raw/stripe-api-setup-intents-update-2026-11-07.md",
+  "raw_sha256": "738218e908e2852a3802b1e42f3a6d43b917c3879c30b6fe45fc93fe0a25d0f4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 185
+    },
+    {
+      "start": 186,
+      "end": 275
+    },
+    {
+      "start": 276,
+      "end": 355
+    },
+    {
+      "start": 356,
+      "end": 435
+    },
+    {
+      "start": 436,
+      "end": 510
+    },
+    {
+      "start": 511,
+      "end": 588
+    }
+  ],
+  "quotes": [
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-setup-intents-update-2026-11-07.md:21"
+    },
+    {
+      "text": "Stripe will only use methods in this list when determining the payment methods to offer.",
+      "location": "raw/stripe-api-setup-intents-update-2026-11-07.md:70"
+    },
+    {
+      "text": "It cannot be set to true when setting up a PaymentMethod for a Customer",
+      "location": "raw/stripe-api-setup-intents-update-2026-11-07.md:372"
+    },
+    {
+      "text": "To unset this field to null, pass in an empty string.",
+      "location": "raw/stripe-api-setup-intents-update-2026-11-07.md:573"
+    },
+    {
+      "text": "Returns a SetupIntent object.",
+      "location": "raw/stripe-api-setup-intents-update-2026-11-07.md:588"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 23, 443 and 737",
+      "finding": "Indexes the Intents lifecycle, dynamic methods, and Payment Intents concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 115-123",
+      "finding": "Describes SetupIntent reuse, authentication and SetupAttempt navigation without the update contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 142 and 150",
+      "finding": "Scopes allowlist request types and response fields to exact server SDK versions."
+    }
+  ],
+  "findings": [
+    "The versioned ID-scoped POST updates a SetupIntent; it returns a SetupIntent and the sample stays in requires_payment_method.",
+    "The optional allowlist and exclusion list tune method selection. An empty payment_method clears the value, and payment_method_data can create and set a method.",
+    "Customer and Account association attach upon successful setup, whereas attach_to_self is scoped to in-context Account money movement. flow_directions can be inbound, outbound or both."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The lifecycle and versioned SDK notes do not cover the REST operation's method clearing, separate party attachment scopes and own-account flow direction controls.",
+  "proposed_routing": "Add a dated SetupIntent Update section to wiki/sources/source-stripe-payment-intents.md under Saving a payment method, with the existing exact SDK boundary retained.",
+  "uncertainties": [
+    "The capture leaves per-state mutation and error behavior, simultaneous Customer and Account or method inputs, and actual method eligibility unresolved."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/setup_intents/update updates a SetupIntent with a required ID. The sample creates one with automatic methods enabled and sends a secret-key POST /v1/setup_intents/{id} with Stripe-Version 2026-10-28.endive and metadata. The test-mode response shows requires_payment_method, with no latest_attempt (raw lines 9-23, 35-60 and 64-67). allowed_payment_method_types constrains offered methods and the separate exclusion list excludes use (raw lines 69-70 and 387-388). The Customer or Account branch describes attachment upon successful setup and rejects use of methods attached to other identities of the relevant type. attach_to_self is for the in-context Account's own money movement and cannot be true for Customer setup. flow_directions expresses inbound, outbound or both (raw lines 369-382 and 558-567). Supply an existing payment_method ID, an empty string to unset it, or use payment_method_data to create and set one. The result is a SetupIntent (raw lines 572-588). State-dependent errors and combined-input precedence are unspecified.",
+    "Q2": "https://docs.stripe.com/api/setup_intents/update is source_required for wiki/sources/source-stripe-payment-intents.md. The current reuse and exact-version SDK routes lack the specific REST update behavior for clearing a saved method reference on an Intent, customer association and own-account attachment scope (raw lines 369-382 and 558-588). The request allowlist and exclusion are factual at raw lines 69-70 and 387-388. Payment-method guides and nested query links support navigation. Preserve the test-mode fixture, distinct Customer/Account and own-money-movement descriptions, and the gaps for method eligibility, API-version default behavior and state/error acceptance."
+  }
+}

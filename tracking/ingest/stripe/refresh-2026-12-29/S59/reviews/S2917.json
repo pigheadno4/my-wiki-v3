@@ -1,0 +1,499 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "1b42ff9b9afce4f639e5791a9a021c026cb7b67322f1b436dfeaf82b327e1176",
+    "decision_checks": {
+      "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate": "40c3bf51f6d3780d7f8d41430f964a9252ac1267d7fa9e663e353e9883f98bb4",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Query Connect analytical data"
+        ],
+        [
+          "financial-summary",
+          "financial summary"
+        ],
+        [
+          "Query connected account data"
+        ],
+        [
+          "merchants"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "query connect analytical data": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            18,
+            "## December 2026 documentation"
+          ]
+        ],
+        "connect_merchants": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "merchants": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "query connected account data": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "financial-summary": [
+          [
+            18,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2917": {
+          "operation": "Query Connect analytical data",
+          "actor_conditions_exceptions_outcome": "A platform analyst can query `account_financial_summary_hourly` across all connected accounts and charge flows regardless of fee responsibility. The December 29, 2026 guide documents hourly metric rows from January 1, 2024, with approximately T-1 day freshness. The example groups by activity creation month, connected account and currency for margin analysis. Uncomment the `WHERE` filter to select one account. The Stripe-fee comment limits that measure to platform-billed fees, while the schema lists both payer values, so the guide does not establish which connected-account-billed fee rows are available (lines 7–23, 27–32, 57–59, 77–81 and 102–105).",
+          "dated_comparison": "On November 7, 2026, the prose described an hourly pivot for one connected account. On December 29, 2026, it correctly describes the same monthly pivot across connected accounts and the optional single-account filter. The hourly table grain, January 1, 2024 coverage start and approximately T-1 day freshness stayed the same (both captures, lines 19–32 and 77–81). The documented dimensions changed from `connected_account_merchant_country` and `fee_payer` to `connected_account_country` and `fees_payer`, with unchanged meanings. Both additional SQL examples updated the country field. The category reference now prints underscores, aligning labels such as `PAY_OUT` and `STRIPE_FEE` with the existing SQL (both captures, lines 49–75, 96, 102, 146–149, 155–189, 211 and 229). Neither capture establishes a new query requirement or runtime cutover.",
+          "review": "Topic clear. The proposed definition and reciprocal caption accurately scope the new topic to Stripe Connect financial summaries. Both captures support the source and standalone answers. The December prose corrects the November description of the unchanged monthly pivot and optional account filter. The documented dimension names and category spellings changed without establishing a runtime migration. The source preserves the hourly grain, coverage, approximate freshness and unresolved fee-payer limitation. All three quotes match their current locators. The local checks reported no findings."
+        },
+        "S2918": {
+          "operation": "Query connected account data",
+          "actor_conditions_exceptions_outcome": "A platform can query `connect_merchants` for current status and lifecycle dates across active and disconnected relationships involving all v1 `Accounts` and v2 `Accounts` with the `merchant` configuration. Stripe documents one row per `connected_account_merchant_id` and approximately T-1 day freshness. Only controlling platforms can see legal entity type and behavior fields, and the segmentation example selects active connections only (December 29, 2026, lines 7–23, 60–62, 81–93, 179–197). For milestone comparisons, use the latest applicable coverage start because earlier `NULL` values indicate missing history. Onboarding completion starts in May 2025, full payment capability enablement in December 2025 and most recent onboarding step in April 2026. Completing onboarding alone doesn’t establish payment readiness (lines 25–31, 111–114).",
+          "dated_comparison": "On November 7, 2026, the `connect_merchants` schema and segmentation SQL used `connect_controller_losses_payments` and `connect_controller_requirement_collection`, but the SQL used `connect_controller_fees_payer` and `connect_controller_dashboard_type` where the schema listed `responsibilities_fee_collector` and `dashboard` (lines 84–103, 189–207). On December 29, 2026, both schema and SQL use `responsibilities_losses_collector` and `responsibilities_requirement_collector`, and the SQL now matches the existing fee and Dashboard names (lines 84–93, 179–197). Both captures limit behavior fields to controlling platforms and filter the example to active connections. These edits resolve the documented mismatch without establishing a live migration or a new access requirement.",
+          "review": "Topic clear. The proposed topic is new and has no prior instructions to correct. Both captures support the source and standalone answers, including account scope, controlling-platform visibility, freshness, milestone coverage and the distinction between onboarding completion and payment readiness. November 7 lines 84–103 and 189–207 and December 29 lines 84–93 and 179–197 establish the two schema identifier changes and the correction of the fee and Dashboard example identifiers. Access restrictions and active-connection filtering remain unchanged. The starter query excludes null starts as described. All three quotes match their current locators. The reciprocal caption preserves the example scope, and December 29 lines 199–218 support the definition’s two-ID join. The local checks reported no findings. No live availability or migration is inferred."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2917": "c9eef661ce33dfab9499f6f1a0e520dce43706a2ad0ed22214d0c59237a70186",
+      "S2918": "88e429f3b7e6aead0b8d41c4e4380708d07b9662db7fca58ec15e1a637d1d44e"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-data-connect-analytical-data-financial-summary.md": "27656f73105f66c9134654bb55666c8396bf1b60bd1f6c6f0f52ab0525c657ce",
+      "wiki/sources/source-stripe-data-connect-analytical-data-merchants.md": "365db17b27282595ba46bf4f8f7061a167a16fccb5ac19ea84b2d34318290389",
+      "wiki/concepts/stripe-connect-analytics.md": "40c3bf51f6d3780d7f8d41430f964a9252ac1267d7fa9e663e353e9883f98bb4"
+    },
+    "changes": {
+      "wiki/concepts/stripe-connect-analytics.md": {
+        "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "40c3bf51f6d3780d7f8d41430f964a9252ac1267d7fa9e663e353e9883f98bb4",
+        "patch": "--- \n+++ \n@@ -0,0 +1,18 @@\n+---\n+title: \"Stripe Connect Analytics\"\n+type: concept\n+category: technology\n+tags: [stripe, stripe-connect-analytics]\n+---\n+\n+## Overview\n+\n+Stripe Connect analytical data provides platforms with aggregated financial metrics across their connected accounts and charge flows through `account_financial_summary_hourly`. See [[source-stripe-data-connect-analytical-data-financial-summary#December 29, 2026 · Query Connect analytical data|Query Connect analytical data]].\n+\n+Stripe Connect analytical data lets platforms query connected account attributes and lifecycle milestones in `connect_merchants` and join them to financial metrics using both platform and connected account IDs. See [[source-stripe-data-connect-analytical-data-merchants#December 29, 2026 · Query connected account data|Query connected account data]].\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-data-connect-analytical-data-merchants#December 29, 2026 · Query connected account data|Query connected account data]] — Query Stripe’s `connect_merchants` table for connected account milestones and status, or segment active connections by configured behavior as a controlling platform.\n+\n+- [[source-stripe-data-connect-analytical-data-financial-summary#December 29, 2026 · Query Connect analytical data|Query Connect analytical data]] — Stripe Connect financial summary guide for aggregating hourly metrics by month, connected account and currency or filtering the pivot to one account."
+      }
+    },
+    "evidence": {
+      "S2917": "283dc0eb6e8db8ca60def2eaafbc5b851784a639b596c9baba9006dc32c74d16",
+      "S2918": "2b588e8a08c60fc372c04c1f3b3f6be41368d5cf5ce939a5bba60cae32bd375c"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "Both definitions and dated captions match the December 29 evidence. The financial summary distinguishes hourly storage from monthly aggregation and preserves the optional single-account filter without implying complete fee-payer coverage. The merchant route correctly limits behavior segmentation to controlling platforms and active connections. Its linked chapter preserves v1 and merchant-configured v2 eligibility, disconnected relationships and milestone coverage limits. The two-ID join is supported by the documented example. Neither contribution extends financial coverage to unsupported merchant records or implies a runtime migration. No material contradiction or navigation error remains.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T00:33:20+00:00",
+    "job": "S2917",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "08fc9eef647925c9a0c071a56a7c6e0041bd7e5caaf2d8212c8295e20063eaf8",
+    "deadline": 165,
+    "bytes": 65937,
+    "thread_sha256": "241a795f1922946becbb81cbe2099a7fcf3bf35a67d3754ab3a78f8d52c33e85",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24025,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 121,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:30+00:00",
+    "elapsed": 10.447882832959294,
+    "answer": "49b4a87b9e73f7537d66eb249ba515cb894ed18cf97e01c0ff9cab56a7e01154"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:33:20+00:00",
+    "job": "S2917",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "08fc9eef647925c9a0c071a56a7c6e0041bd7e5caaf2d8212c8295e20063eaf8",
+    "deadline": 165,
+    "bytes": 65937,
+    "thread_sha256": "241a795f1922946becbb81cbe2099a7fcf3bf35a67d3754ab3a78f8d52c33e85",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24025,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 121,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:30+00:00",
+    "elapsed": 10.447882832959294,
+    "answer": "49b4a87b9e73f7537d66eb249ba515cb894ed18cf97e01c0ff9cab56a7e01154"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "1b42ff9b9afce4f639e5791a9a021c026cb7b67322f1b436dfeaf82b327e1176",
+    "outputs": {
+      "wiki/sources/source-stripe-data-connect-analytical-data-financial-summary.md": "27656f73105f66c9134654bb55666c8396bf1b60bd1f6c6f0f52ab0525c657ce",
+      "wiki/sources/source-stripe-data-connect-analytical-data-merchants.md": "365db17b27282595ba46bf4f8f7061a167a16fccb5ac19ea84b2d34318290389",
+      "wiki/concepts/stripe-connect-analytics.md": "40c3bf51f6d3780d7f8d41430f964a9252ac1267d7fa9e663e353e9883f98bb4"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "Both definitions and dated captions match the December 29 evidence. The financial summary distinguishes hourly storage from monthly aggregation and preserves the optional single-account filter without implying complete fee-payer coverage. The merchant route correctly limits behavior segmentation to controlling platforms and active connections. Its linked chapter preserves v1 and merchant-configured v2 eligibility, disconnected relationships and milestone coverage limits. The two-ID join is supported by the documented example. Neither contribution extends financial coverage to unsupported merchant records or implies a runtime migration. No material contradiction or navigation error remains.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S2917",
+    "stage": "source",
+    "raw_sha256": "5f008373bb08e818a3afd421cbfb91b71fae3f10bc73244468ba8dddef9ce346",
+    "result_sha256": "182d1ea9929cd14dc5918edc1d05018913a802f2ae4c0133cddb595b060748f4",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2917",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-data-connect-analytical-data-financial-summary.md",
+    "canonical_url": "https://docs.stripe.com/data/connect-analytical-data/financial-summary",
+    "raw_path": "raw/stripe-data-connect-analytical-data-financial-summary-2026-12-29.md",
+    "raw_sha256": "5f008373bb08e818a3afd421cbfb91b71fae3f10bc73244468ba8dddef9ce346",
+    "concept": "stripe-connect-analytics",
+    "source_baseline": "4978b87b120eed90a8c3b6472051d40e8bd42739481e0d37d07943cf804154ba",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2917",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Stripe Connect Analytical Financial Summary\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/connect-analytical-data/financial-summary\"\nraw_files:\n  - \"stripe-data-connect-analytical-data-financial-summary-2026-12-29.md\"\n  - \"stripe-data-connect-analytical-data-financial-summary-2026-11-07.md\"\ntags: [stripe, connect, financial-reporting, sigma]\n---\n\n## December 29, 2026 · Query Connect analytical data\n\nPlatforms can query `account_financial_summary_hourly` across all connected accounts and charge flows regardless of fee responsibility. The sample pivot groups financial metrics by month, connected account and currency. Uncomment the account filter to restrict it to one account.\n\n- The table stores one metric per hour, connected account, currency and dimensional combination. Coverage starts January 1, 2024, with approximately T-1 day freshness. Identify metrics by `category` and `metric_type` and use `amount_usd` for cross-currency comparisons.\n- Use `primary_revenue_date` for creation and `reported_at` for settlement. The chargeback example returns amounts and counts without a dispute-rate denominator.\n\n> [!warning] Contradiction\n> The pivot comment says Stripe fees exclude connected-account-billed rows at source. The schema lists both `PLATFORM` and `CONNECTED_ACCOUNT` for `fees_payer` on `STRIPE_FEE` and `GROSS_PLATFORM_FEE` rows. The guide leaves the available payer combinations unresolved.\n\nOn November 7, 2026, the introduction described an hourly single-account pivot. On December 29, 2026, it describes the unchanged monthly, multi-account SQL and explains the optional account filter (both captures, lines 27–32 and 77–81). The December schema replaces `connected_account_merchant_country` with `connected_account_country` and `fee_payer` with `fees_payer`. Both additional examples adopt the new country spelling (both captures, lines 96, 102, 211 and 229). The December category reference uses underscores instead of spaces, resolving the earlier spelling mismatch with the pivot (both captures, lines 49–75, 146–149 and 155–189). These edits establish documented spellings and example scope, without establishing a runtime migration.\n\nEvidence — [[raw/stripe-data-connect-analytical-data-financial-summary-2026-12-29|Query Connect analytical data, December 29]] · December 29, 2026, lines 7–23 for coverage and grain, 27–81 for the pivot, 86–127 for dimensions and measures, 129–196 for category and metric pairs, and 202–239 for revenue and chargeback examples.\n\nRelated — [[stripe]] · [[stripe-connect-analytics]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect analytical financial summary\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes `account_financial_summary_hourly` as a vertical table for the platform's connected-account relationships. It documents coverage across charge flows regardless of fee responsibility. Each row represents one hour, connected account, metric, currency and dimensional combination. Coverage starts January 1, 2024, and freshness is approximately T−1 day. Identify a measure with `category` and `metric_type`. A conditional pivot can place several metrics side by side. [Scope, grain and timing](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L5-L23) · [Vertical metric keys](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L84-L114)\n\n### Pick the timestamp, currency and measures\n\nUse `primary_revenue_date` for activity creation and `reported_at` for settlement. Dimensions include platform, connected account, payment method, currency and charge flow. Card funding and network apply to card transactions. The schema lists `fee_payer` as `PLATFORM` or `CONNECTED_ACCOUNT` for the relevant fee rows. `amount` uses the original currency's major unit. `amount_usd` supports comparisons after USD conversion. Separate columns carry activity counts and tax amounts. The category reference covers payments, transfers, refunds, disputes, payouts, fees, network costs and revenue share. [Dimensions and measures](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L88-L127) · [Category and metric reference](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L129-L196)\n\n### Read the sample SQL at its printed grain and scope\n\n- The introductory prose describes an hourly pivot for a specific connected account. The printed query truncates `primary_revenue_date` to month and groups by month, connected account and currency, with the account filter commented out. The source's hourly table grain and its sample output grain are separate. [Pivot prose and SQL](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L25-L82)\n- The pivot's Stripe-fee comment says platform-billed only and says connected-account-billed rows are excluded at source. The overview describes broad charge-flow coverage regardless of fee responsibility, and the schema documents both `fee_payer` values. Keep the comment tied to the example. The capture does not resolve the fee rows available for other payer and category combinations. [Overall coverage](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L7-L11) · [Stripe-fee example](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L53-L59) · [Fee-payer dimension](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L98-L105)\n- The literal `PAY_OUT` in SQL is printed as `PAY OUT` in the category reference. The same form of discrepancy appears for `APPLICATION_FEE`, `APPLICATION_FEE_REFUND`, `STRIPE_FEE` and `NETWORK_COST` when used as category values. The capture leaves the accepted SQL spelling unresolved. The chargeback example returns amount and activity count by dimensions. It supplies no denominator for a dispute rate. [Pivot category literals](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L49-L75) · [Category labels](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L146-L188) · [Chargeback example](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L221-L239)\n\n## Related Pages\n\n- [[source-stripe-data-connect-analytical-data#November 2026 Connect analytical data overview|Connect analytical datasets]]\n- [[source-stripe-data-connect-analytical-data-payments#November 2026 Connect analytical payments data|Connect transaction-level payments]]\n- [[source-stripe-connect-margin-reports#Timing and in-scope activity|Connect Dashboard margin reports]]\n- [[source-stripe-connect-platform-earnings-report#Dashboard and summary report|Connect platform earnings report]]\n\n## Raw Sources\n\n- [[raw/stripe-data-connect-analytical-data-financial-summary-2026-12-29|December 29, 2026 · Query Connect analytical data]]\n\n- [[raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07|November 7, 2026 Stripe Connect analytical financial summary]]\n",
+    "quotes": [
+      {
+        "text": "One row per hour, connected account, metric, currency, and dimensional combination",
+        "location": "L21"
+      },
+      {
+        "text": "To limit it to a single connected account, uncomment the `WHERE` filter.",
+        "location": "L27"
+      },
+      {
+        "text": "`fees_payer`",
+        "location": "L102"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2917-route",
+          "target_path": "wiki/concepts/stripe-connect-analytics.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-data-connect-analytical-data-financial-summary#December 29, 2026 · Query Connect analytical data|Query Connect analytical data]] — Stripe Connect financial summary guide for aggregating hourly metrics by month, connected account and currency or filtering the pivot to one account.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2917-definition",
+          "target_path": "wiki/concepts/stripe-connect-analytics.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Connect analytical data provides platforms with aggregated financial metrics across their connected accounts and charge flows through `account_financial_summary_hourly`.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-data-connect-analytical-data-financial-summary-2026-12-29.md",
+    "raw_sha256": "5f008373bb08e818a3afd421cbfb91b71fae3f10bc73244468ba8dddef9ce346",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2917",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed definition and reciprocal caption accurately scope the new topic to Stripe Connect financial summaries. Both captures support the source and standalone answers. The December prose corrects the November description of the unchanged monthly pivot and optional account filter. The documented dimension names and category spellings changed without establishing a runtime migration. The source preserves the hourly grain, coverage, approximate freshness and unresolved fee-payer limitation. All three quotes match their current locators. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2917-route",
+      "S2917-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:26:34+00:00",
+    "job": "S2917",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fdd109930eb23af915e9b8103f1f475ad4fc0de562ff3b18cdbc25257d4a6f9c",
+    "deadline": 165,
+    "bytes": 53996,
+    "thread_sha256": "fa9029bcb8a4536edfac238c05d820b694133dc7cfca2f7d5b11990c1dc731f2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21504,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 220,
+      "reasoning_output_tokens": 68
+    },
+    "end": "2026-12-30T00:26:44+00:00",
+    "elapsed": 10.045426958007738,
+    "answer": "295e4e805ed8d27c38a77427c16dba2370a2bf7e9aed1284a765f21bca0cee1d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:26:34+00:00",
+    "job": "S2917",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fdd109930eb23af915e9b8103f1f475ad4fc0de562ff3b18cdbc25257d4a6f9c",
+    "deadline": 165,
+    "bytes": 53996,
+    "thread_sha256": "fa9029bcb8a4536edfac238c05d820b694133dc7cfca2f7d5b11990c1dc731f2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21504,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 220,
+      "reasoning_output_tokens": 68
+    },
+    "end": "2026-12-30T00:26:44+00:00",
+    "elapsed": 10.045426958007738,
+    "answer": "295e4e805ed8d27c38a77427c16dba2370a2bf7e9aed1284a765f21bca0cee1d"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2917",
+    "attempt": 1,
+    "at": "2026-12-30T00:26:44+00:00",
+    "topic": "wiki/concepts/stripe-connect-analytics.md",
+    "comparison": "24ca615ab9d6f2edabe0f33baff76b64bf5d4ea2dd4c6c4f753a5fbb9a40dfba",
+    "review": "295e4e805ed8d27c38a77427c16dba2370a2bf7e9aed1284a765f21bca0cee1d",
+    "reason": "Topic clear. The proposed definition and reciprocal caption accurately scope the new topic to Stripe Connect financial summaries. Both captures support the source and standalone answers. The December prose corrects the November description of the unchanged monthly pivot and optional account filter. The documented dimension names and category spellings changed without establishing a runtime migration. The source preserves the hourly grain, coverage, approximate freshness and unresolved fee-payer limitation. All three quotes match their current locators. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 21,
+        "text": "One row per hour, connected account, metric, currency, and dimensional combination"
+      },
+      {
+        "line": 27,
+        "text": "To limit it to a single connected account, uncomment the `WHERE` filter."
+      },
+      {
+        "line": 102,
+        "text": "`fees_payer`"
+      }
+    ],
+    "summary": "Platforms can query `account_financial_summary_hourly` across all connected accounts and charge flows regardless of fee responsibility. The sample pivot groups financial metrics by month, connected account and currency. Uncomment the account filter to restrict it to one account.",
+    "details": "- The table stores one metric per hour, connected account, currency and dimensional combination. Coverage starts January 1, 2024, with approximately T-1 day freshness. Identify metrics by `category` and `metric_type` and use `amount_usd` for cross-currency comparisons.\n- Use `primary_revenue_date` for creation and `reported_at` for settlement. The chargeback example returns amounts and counts without a dispute-rate denominator.\n\n> [!warning] Contradiction\n> The pivot comment says Stripe fees exclude connected-account-billed rows at source. The schema lists both `PLATFORM` and `CONNECTED_ACCOUNT` for `fees_payer` on `STRIPE_FEE` and `GROSS_PLATFORM_FEE` rows. The guide leaves the available payer combinations unresolved.",
+    "change": "On November 7, 2026, the introduction described an hourly single-account pivot. On December 29, 2026, it describes the unchanged monthly, multi-account SQL and explains the optional account filter (both captures, lines 27–32 and 77–81). The December schema replaces `connected_account_merchant_country` with `connected_account_country` and `fee_payer` with `fees_payer`. Both additional examples adopt the new country spelling (both captures, lines 96, 102, 211 and 229). The December category reference uses underscores instead of spaces, resolving the earlier spelling mismatch with the pivot (both captures, lines 49–75, 146–149 and 155–189). These edits establish documented spellings and example scope, without establishing a runtime migration.",
+    "locator": "December 29, 2026, lines 7–23 for coverage and grain, 27–81 for the pivot, 86–127 for dimensions and measures, 129–196 for category and metric pairs, and 202–239 for revenue and chargeback examples.",
+    "caption": "Stripe Connect financial summary guide for aggregating hourly metrics by month, connected account and currency or filtering the pivot to one account.",
+    "definition": "Stripe Connect analytical data provides platforms with aggregated financial metrics across their connected accounts and charge flows through `account_financial_summary_hourly`.",
+    "answers": [
+      "A platform analyst can query `account_financial_summary_hourly` across all connected accounts and charge flows regardless of fee responsibility. The December 29, 2026 guide documents hourly metric rows from January 1, 2024, with approximately T-1 day freshness. The example groups by activity creation month, connected account and currency for margin analysis. Uncomment the `WHERE` filter to select one account. The Stripe-fee comment limits that measure to platform-billed fees, while the schema lists both payer values, so the guide does not establish which connected-account-billed fee rows are available (lines 7–23, 27–32, 57–59, 77–81 and 102–105).",
+      "On November 7, 2026, the prose described an hourly pivot for one connected account. On December 29, 2026, it correctly describes the same monthly pivot across connected accounts and the optional single-account filter. The hourly table grain, January 1, 2024 coverage start and approximately T-1 day freshness stayed the same (both captures, lines 19–32 and 77–81). The documented dimensions changed from `connected_account_merchant_country` and `fee_payer` to `connected_account_country` and `fees_payer`, with unchanged meanings. Both additional SQL examples updated the country field. The category reference now prints underscores, aligning labels such as `PAY_OUT` and `STRIPE_FEE` with the existing SQL (both captures, lines 49–75, 96, 102, 146–149, 155–189, 211 and 229). Neither capture establishes a new query requirement or runtime cutover."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:26:09+00:00",
+    "job": "S2917",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b8cc652d90743df798901d7bce66aef725f8d902deb4d62dbd4fd4a0d92c1946",
+    "deadline": 165,
+    "bytes": 46219,
+    "thread_sha256": "61317854872a5a0ae3981d471bdd82599c222bd6c6c8f3134636ecea8a47f77f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19597,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 913,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:34+00:00",
+    "elapsed": 24.74383324990049,
+    "answer": "7a481b5d47ea96500eb1cb3401085fdf170d1855252f2ca1ec4d9812fdce7ec6"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:26:09+00:00",
+    "job": "S2917",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b8cc652d90743df798901d7bce66aef725f8d902deb4d62dbd4fd4a0d92c1946",
+    "deadline": 165,
+    "bytes": 46219,
+    "thread_sha256": "61317854872a5a0ae3981d471bdd82599c222bd6c6c8f3134636ecea8a47f77f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19597,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 913,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:34+00:00",
+    "elapsed": 24.74383324990049,
+    "answer": "7a481b5d47ea96500eb1cb3401085fdf170d1855252f2ca1ec4d9812fdce7ec6"
+  },
+  "source/approved.json": {
+    "job": "S2917",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2917",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Stripe Connect Analytical Financial Summary\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/connect-analytical-data/financial-summary\"\nraw_files:\n  - \"stripe-data-connect-analytical-data-financial-summary-2026-12-29.md\"\n  - \"stripe-data-connect-analytical-data-financial-summary-2026-11-07.md\"\ntags: [stripe, connect, financial-reporting, sigma]\n---\n\n## December 29, 2026 · Query Connect analytical data\n\nPlatforms can query `account_financial_summary_hourly` across all connected accounts and charge flows regardless of fee responsibility. The sample pivot groups financial metrics by month, connected account and currency. Uncomment the account filter to restrict it to one account.\n\n- The table stores one metric per hour, connected account, currency and dimensional combination. Coverage starts January 1, 2024, with approximately T-1 day freshness. Identify metrics by `category` and `metric_type` and use `amount_usd` for cross-currency comparisons.\n- Use `primary_revenue_date` for creation and `reported_at` for settlement. The chargeback example returns amounts and counts without a dispute-rate denominator.\n\n> [!warning] Contradiction\n> The pivot comment says Stripe fees exclude connected-account-billed rows at source. The schema lists both `PLATFORM` and `CONNECTED_ACCOUNT` for `fees_payer` on `STRIPE_FEE` and `GROSS_PLATFORM_FEE` rows. The guide leaves the available payer combinations unresolved.\n\nOn November 7, 2026, the introduction described an hourly single-account pivot. On December 29, 2026, it describes the unchanged monthly, multi-account SQL and explains the optional account filter (both captures, lines 27–32 and 77–81). The December schema replaces `connected_account_merchant_country` with `connected_account_country` and `fee_payer` with `fees_payer`. Both additional examples adopt the new country spelling (both captures, lines 96, 102, 211 and 229). The December category reference uses underscores instead of spaces, resolving the earlier spelling mismatch with the pivot (both captures, lines 49–75, 146–149 and 155–189). These edits establish documented spellings and example scope, without establishing a runtime migration.\n\nEvidence — [[raw/stripe-data-connect-analytical-data-financial-summary-2026-12-29|Query Connect analytical data, December 29]] · December 29, 2026, lines 7–23 for coverage and grain, 27–81 for the pivot, 86–127 for dimensions and measures, 129–196 for category and metric pairs, and 202–239 for revenue and chargeback examples.\n\nRelated — [[stripe]] · [[stripe-connect-analytics]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect analytical financial summary\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes `account_financial_summary_hourly` as a vertical table for the platform's connected-account relationships. It documents coverage across charge flows regardless of fee responsibility. Each row represents one hour, connected account, metric, currency and dimensional combination. Coverage starts January 1, 2024, and freshness is approximately T−1 day. Identify a measure with `category` and `metric_type`. A conditional pivot can place several metrics side by side. [Scope, grain and timing](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L5-L23) · [Vertical metric keys](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L84-L114)\n\n### Pick the timestamp, currency and measures\n\nUse `primary_revenue_date` for activity creation and `reported_at` for settlement. Dimensions include platform, connected account, payment method, currency and charge flow. Card funding and network apply to card transactions. The schema lists `fee_payer` as `PLATFORM` or `CONNECTED_ACCOUNT` for the relevant fee rows. `amount` uses the original currency's major unit. `amount_usd` supports comparisons after USD conversion. Separate columns carry activity counts and tax amounts. The category reference covers payments, transfers, refunds, disputes, payouts, fees, network costs and revenue share. [Dimensions and measures](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L88-L127) · [Category and metric reference](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L129-L196)\n\n### Read the sample SQL at its printed grain and scope\n\n- The introductory prose describes an hourly pivot for a specific connected account. The printed query truncates `primary_revenue_date` to month and groups by month, connected account and currency, with the account filter commented out. The source's hourly table grain and its sample output grain are separate. [Pivot prose and SQL](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L25-L82)\n- The pivot's Stripe-fee comment says platform-billed only and says connected-account-billed rows are excluded at source. The overview describes broad charge-flow coverage regardless of fee responsibility, and the schema documents both `fee_payer` values. Keep the comment tied to the example. The capture does not resolve the fee rows available for other payer and category combinations. [Overall coverage](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L7-L11) · [Stripe-fee example](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L53-L59) · [Fee-payer dimension](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L98-L105)\n- The literal `PAY_OUT` in SQL is printed as `PAY OUT` in the category reference. The same form of discrepancy appears for `APPLICATION_FEE`, `APPLICATION_FEE_REFUND`, `STRIPE_FEE` and `NETWORK_COST` when used as category values. The capture leaves the accepted SQL spelling unresolved. The chargeback example returns amount and activity count by dimensions. It supplies no denominator for a dispute rate. [Pivot category literals](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L49-L75) · [Category labels](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L146-L188) · [Chargeback example](../../raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md#L221-L239)\n\n## Related Pages\n\n- [[source-stripe-data-connect-analytical-data#November 2026 Connect analytical data overview|Connect analytical datasets]]\n- [[source-stripe-data-connect-analytical-data-payments#November 2026 Connect analytical payments data|Connect transaction-level payments]]\n- [[source-stripe-connect-margin-reports#Timing and in-scope activity|Connect Dashboard margin reports]]\n- [[source-stripe-connect-platform-earnings-report#Dashboard and summary report|Connect platform earnings report]]\n\n## Raw Sources\n\n- [[raw/stripe-data-connect-analytical-data-financial-summary-2026-12-29|December 29, 2026 · Query Connect analytical data]]\n\n- [[raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07|November 7, 2026 Stripe Connect analytical financial summary]]\n",
+      "quotes": [
+        {
+          "text": "One row per hour, connected account, metric, currency, and dimensional combination",
+          "location": "L21"
+        },
+        {
+          "text": "To limit it to a single connected account, uncomment the `WHERE` filter.",
+          "location": "L27"
+        },
+        {
+          "text": "`fees_payer`",
+          "location": "L102"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2917-route",
+            "target_path": "wiki/concepts/stripe-connect-analytics.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-data-connect-analytical-data-financial-summary#December 29, 2026 · Query Connect analytical data|Query Connect analytical data]] — Stripe Connect financial summary guide for aggregating hourly metrics by month, connected account and currency or filtering the pivot to one account.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2917-definition",
+            "target_path": "wiki/concepts/stripe-connect-analytics.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Connect analytical data provides platforms with aggregated financial metrics across their connected accounts and charge flows through `account_financial_summary_hourly`.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-data-connect-analytical-data-financial-summary-2026-12-29.md",
+      "raw_sha256": "5f008373bb08e818a3afd421cbfb91b71fae3f10bc73244468ba8dddef9ce346",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 21,
+          "text": "One row per hour, connected account, metric, currency, and dimensional combination"
+        },
+        {
+          "line": 27,
+          "text": "To limit it to a single connected account, uncomment the `WHERE` filter."
+        },
+        {
+          "line": 102,
+          "text": "`fees_payer`"
+        }
+      ],
+      "summary": "Platforms can query `account_financial_summary_hourly` across all connected accounts and charge flows regardless of fee responsibility. The sample pivot groups financial metrics by month, connected account and currency. Uncomment the account filter to restrict it to one account.",
+      "details": "- The table stores one metric per hour, connected account, currency and dimensional combination. Coverage starts January 1, 2024, with approximately T-1 day freshness. Identify metrics by `category` and `metric_type` and use `amount_usd` for cross-currency comparisons.\n- Use `primary_revenue_date` for creation and `reported_at` for settlement. The chargeback example returns amounts and counts without a dispute-rate denominator.\n\n> [!warning] Contradiction\n> The pivot comment says Stripe fees exclude connected-account-billed rows at source. The schema lists both `PLATFORM` and `CONNECTED_ACCOUNT` for `fees_payer` on `STRIPE_FEE` and `GROSS_PLATFORM_FEE` rows. The guide leaves the available payer combinations unresolved.",
+      "change": "On November 7, 2026, the introduction described an hourly single-account pivot. On December 29, 2026, it describes the unchanged monthly, multi-account SQL and explains the optional account filter (both captures, lines 27–32 and 77–81). The December schema replaces `connected_account_merchant_country` with `connected_account_country` and `fee_payer` with `fees_payer`. Both additional examples adopt the new country spelling (both captures, lines 96, 102, 211 and 229). The December category reference uses underscores instead of spaces, resolving the earlier spelling mismatch with the pivot (both captures, lines 49–75, 146–149 and 155–189). These edits establish documented spellings and example scope, without establishing a runtime migration.",
+      "locator": "December 29, 2026, lines 7–23 for coverage and grain, 27–81 for the pivot, 86–127 for dimensions and measures, 129–196 for category and metric pairs, and 202–239 for revenue and chargeback examples.",
+      "caption": "Stripe Connect financial summary guide for aggregating hourly metrics by month, connected account and currency or filtering the pivot to one account.",
+      "definition": "Stripe Connect analytical data provides platforms with aggregated financial metrics across their connected accounts and charge flows through `account_financial_summary_hourly`.",
+      "answers": [
+        "A platform analyst can query `account_financial_summary_hourly` across all connected accounts and charge flows regardless of fee responsibility. The December 29, 2026 guide documents hourly metric rows from January 1, 2024, with approximately T-1 day freshness. The example groups by activity creation month, connected account and currency for margin analysis. Uncomment the `WHERE` filter to select one account. The Stripe-fee comment limits that measure to platform-billed fees, while the schema lists both payer values, so the guide does not establish which connected-account-billed fee rows are available (lines 7–23, 27–32, 57–59, 77–81 and 102–105).",
+        "On November 7, 2026, the prose described an hourly pivot for one connected account. On December 29, 2026, it correctly describes the same monthly pivot across connected accounts and the optional single-account filter. The hourly table grain, January 1, 2024 coverage start and approximately T-1 day freshness stayed the same (both captures, lines 19–32 and 77–81). The documented dimensions changed from `connected_account_merchant_country` and `fee_payer` to `connected_account_country` and `fees_payer`, with unchanged meanings. Both additional SQL examples updated the country field. The category reference now prints underscores, aligning labels such as `PAY_OUT` and `STRIPE_FEE` with the existing SQL (both captures, lines 49–75, 96, 102, 146–149, 155–189, 211 and 229). Neither capture establishes a new query requirement or runtime cutover."
+      ]
+    },
+    "review": {
+      "job_id": "S2917",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed definition and reciprocal caption accurately scope the new topic to Stripe Connect financial summaries. Both captures support the source and standalone answers. The December prose corrects the November description of the unchanged monthly pivot and optional account filter. The documented dimension names and category spellings changed without establishing a runtime migration. The source preserves the hourly grain, coverage, approximate freshness and unresolved fee-payer limitation. All three quotes match their current locators. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2917-route",
+        "S2917-definition"
+      ]
+    },
+    "review_sha256": "295e4e805ed8d27c38a77427c16dba2370a2bf7e9aed1284a765f21bca0cee1d",
+    "worker_sha256": "7a481b5d47ea96500eb1cb3401085fdf170d1855252f2ca1ec4d9812fdce7ec6",
+    "baseline": "4978b87b120eed90a8c3b6472051d40e8bd42739481e0d37d07943cf804154ba"
+  }
+}

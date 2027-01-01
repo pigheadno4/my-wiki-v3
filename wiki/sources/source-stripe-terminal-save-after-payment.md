@@ -23,6 +23,8 @@ The full 2026-05-01 [[stripe|Stripe]] Terminal guide explains how to request a r
 - **Availability** — Verify that `generated_card` is present. Some digital-wallet and single-branded Interac, eftpos or girocard payments might produce none.
 - **Saved mobile wallets** — The May guide restricts them to off-session reuse. Their `generated_card` has `allow_redisplay=limited`. Pass `off_session=true` when confirming the later PaymentIntent. When the customer is present, the guide directs you to re-prompt with the Apple Pay or Google Pay integration.
 
+- [[raw/stripe-changelog-acacia-2024-09-30-terminal-remove-customer-consent-require-allow-redisplay-2026-11-07]] — Acacia Terminal saving consent and allow_redisplay migration.
+
 ## Supported Card Networks
 
 Visa, Mastercard, Amex, Discover, co-branded eftpos, co-branded Interac, co-branded girocard.
@@ -38,7 +40,7 @@ If a reusable payment method is required, the May guide offers two options.
 
 | SDK | Notes |
 | --- | --- |
-| Server-driven | The May guide specifies `Stripe-Version: 2024-09-30.acacia` for this feature. Use `process_payment_intent`, or use Preview `collect_payment_method` to access card brand or funding before separately calling `confirm_payment_intent`. |
+| Server-driven | The May guide specifies `Stripe-Version: 2024-09-30.acacia` for this feature. Use `process_payment_intent`, or use Preview `collect_payment_method` to access card brand or funding before separately calling `confirm_payment_intent`. See [[source-stripe-api-terminal-readers-object#June 2025 Basil Terminal server-driven card payments]] for the separately scoped June Basil server-driven card actions release. |
 | JavaScript | `collectPaymentMethod` with `config_override: { allow_redisplay }` |
 | iOS | `collectPaymentMethod` — requires iOS SDK v4.3.0+ |
 | Android | `collectPaymentMethod` — requires Android SDK v4.0.0+ |

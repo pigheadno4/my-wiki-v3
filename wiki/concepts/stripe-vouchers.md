@@ -15,7 +15,7 @@ Voucher payment methods let customers complete online purchases using a digital 
 | --- | --- | --- | --- | --- | --- | --- |
 | Boleto | `boleto` | Brazil | BRL | Yes | Yes | Yes |
 | Konbini | `konbini` | Japan | JPY | send_invoice only | send_invoice only | No |
-| Multibanco | `multibanco` | Portugal | EUR | send_invoice only | send_invoice only | No |
+| Multibanco | `multibanco` | Portugal | EUR | `send_invoice` only | `send_invoice` only per the Invoicing guide | No |
 | OXXO | `oxxo` | Mexico | MXN | No | No | No |
 
 **No manual capture.** Voucher presentation depends on the method and integration. In the dated Boleto guide, Checkout redirects to `hosted_voucher_url`; live Elements/Checkout Sessions API and Elements/Payment Intents API Pay flows redirect to the Boleto website; Direct API `stripe.confirmBoletoPayment()` opens a voucher modal by default. See [[source-stripe-boleto-accept-payment]].
@@ -88,7 +88,7 @@ Checkout sends customers to `hosted_voucher_url`. `checkout.session.completed` m
 
 **Dispute scope**: The Multibanco overviews describe no dispute process that can result in a chargeback withdrawing funds from the merchant's Stripe account.
 
-**Billing**: Invoices and subscriptions use `send_invoice` only. The November overview marks recurring and off-session payments unsupported.
+**Billing.** The [[source-stripe-multibanco#December 29, 2026 · Multibanco payments|December 29 Multibanco overview]] requires `send_invoice` for subscriptions. It lists standalone Invoicing without a collection method. The [[source-stripe-invoicing-payment-methods#December 29, 2026 · Payment methods|December 29 Invoicing payment methods table]] explicitly requires `send_invoice` for Multibanco invoices. The November overview marks recurring and off-session payments unsupported.
 
 **Connect**: May lists direct, destination, and separate charges and transfers. November documents provisional access with possible follow-up review. Express or external-Dashboard connected accounts must have an active `multibanco_payments` capability before accepting the method. See [[source-stripe-multibanco]].
 
@@ -123,3 +123,13 @@ Checkout sends customers to `hosted_voucher_url`. `checkout.session.completed` m
 - [[source-stripe-multibanco-accept-payment]] — May 2026 integration guide for Checkout, Direct API, iOS and Android. November 2026 capture is a variant directory.
 - [[source-stripe-oxxo]] — May and November 2026 OXXO overviews with merchant eligibility, voucher references, status and dated expiry and settlement boundaries.
 - [[source-stripe-oxxo-accept-payment]] — May 2026 OXXO integration guide for Checkout, Elements, Direct API and iOS, Android and React Native. November 2026 capture is a variant directory.
+
+## December 2026 documentation
+
+- [[source-stripe-oxxo#December 29, 2026 · OXXO payments|OXXO payments]] — Stripe’s December 2026 OXXO overview covers merchant eligibility, cash vouchers for customers in Mexico, payment confirmation and settlement.
+
+- [[source-stripe-boleto#December 29, 2026 · Boleto payments|Boleto payments]] — Stripe Boleto overview for domestic BRL vouchers, December 2026 in-app support and off-session private preview limits.
+- [[source-stripe-boleto-invoices#December 29, 2026 · Use Boleto with invoices|Use Boleto with invoices]] — Stripe Boleto invoice guide, December 2026 — pending item inclusion, collection choices and voucher payment after finalization
+- [[source-stripe-boleto-subscription#December 29, 2026 · Use Boleto with subscriptions|Use Boleto with subscriptions]] — Stripe’s December 2026 Boleto subscription guide covers emailed invoices and automatic voucher generation with Accounts v2 or Customers v1.
+- [[source-stripe-konbini#December 29, 2026 · Konbini payments|Konbini payments]] — December 2026 Stripe Konbini guide for Japanese cash vouchers, payment confirmation, subscription invoices, refunds and conflicting Connect guidance.
+- [[source-stripe-multibanco#December 29, 2026 · Multibanco payments|Multibanco payments]] — December 2026 Multibanco overview covering single-use EUR vouchers, `send_invoice` subscriptions and delayed payment confirmation.

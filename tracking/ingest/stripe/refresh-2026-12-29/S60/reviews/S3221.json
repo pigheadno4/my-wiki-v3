@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3221",
+    "stage": "source",
+    "raw_sha256": "3e0f769184346ace491282432f5e1c5c20a55475a05c4e73ec339330a7c83711",
+    "result_sha256": "15813e745a1a3e01304d02ebbc7fcb859e2c4f39804082cee6b061a8510d403d",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3221",
+    "receipt": "4a869cf4bf2b18ff4017dba5863e985cefa6ce799c64b6f7cc7f29d8cb36ba9d",
+    "cues": "f0125bec3163e08ffc851a533b5b5d87988e7279ca6dd82d115aa1498b806a2f",
+    "findings": [],
+    "seconds": 0.0012967910151928663
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "b7d0931d1d1b7a680fc22d54ba9a896dd093701858fa28a0cb472a90e507fd9f",
+    "initial": {
+      "attempt": 1,
+      "job": "S3221",
+      "receipt": "4a869cf4bf2b18ff4017dba5863e985cefa6ce799c64b6f7cc7f29d8cb36ba9d",
+      "cues": "f0125bec3163e08ffc851a533b5b5d87988e7279ca6dd82d115aa1498b806a2f",
+      "findings": [],
+      "seconds": 0.0013240419793874025
+    },
+    "clock": 1820949.948189375
+  },
+  "source/1/input.json": {
+    "job_id": "S3221",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-connect-funding.md",
+    "canonical_url": "https://docs.stripe.com/issuing/connect/funding",
+    "raw_path": "raw/stripe-issuing-connect-funding-2026-12-29.md",
+    "raw_sha256": "3e0f769184346ace491282432f5e1c5c20a55475a05c4e73ec339330a7c83711",
+    "concept": "stripe-issuing",
+    "source_baseline": "12f7f70322ce559df363ddca0651583995b3bedad0e12bf2952419803f162683",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3221",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Connect funding for connected-account Issuing balances\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/connect/funding\"\nraw_files:\n  - \"stripe-issuing-connect-funding-2026-12-29.md\"\n  - \"stripe-issuing-connect-funding-2026-11-07.md\"\ntags: [stripe, issuing, funding, connect]\n---\n\n## December 29, 2026 · Fund Issuing balances with Connect\n\nThe Connect platform must fund the connected account’s separate Issuing balance before the associated card can be used. For push funding, Stripe documents immediate availability in that balance in the specified currency once the designated bank account receives the funds.\n\n- US pull funding requires bank verification and an ACH debit mandate. For offline mandates, retain acceptance evidence locally and provide a contact email. Store `Source` tokens locally because Stripe provides no programmatic retrieval or listing after creation. Pass the verified `source` and `destination_balance=issuing` for the top-up.\n- Push funding uses reusable instructions per currency. The US route is in beta with private-preview instructions and US-bank-only wires. Euro and UK API access requires an activated Euro-area or UK account. Bank transit time varies. Each sandbox `Fund` call simulates another transfer using a positive integer in minor units and a currency. The US preview test section excludes client libraries.\n\nTransfers from Payments require the Balance Transfer API private beta for Issuing customers. The available Stripe balance caps the transfer, and pending funds cannot be spent. Check `issuing.available` in connected-account context. To request payout to that account’s external bank, use `source_balance=issuing`.\n\nOn 2026-11-07, the push sections named the Stripe Account balance and printed a SEPA maximum of 999,999,999.99 GBP despite specifying EUR (lines 110, 116, 211, 217, 312, 318). On 2026-12-29, they explicitly name the Issuing balance and give the maximum as 999,999,999.99 EUR (same lines). Receipt still triggers immediate availability, and the SEPA estimate remains about a day. The revised account ID placeholders and curl quoting preserve the connected-account scope and transfer direction (2026-11-07 lines 416–422 and 2026-12-29 lines 414–420).\n\nEvidence — [[raw/stripe-issuing-connect-funding-2026-12-29|Fund Issuing balances with Connect, December 29]] · Lines 9–46, 78–105, 108–132, 164–177, 209–235, 267–278, 310–336, 366–377 and 409–472.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] documents funding the connected account's separate Issuing balance before card spend. In this November 2026 guide, pull funding is the US default and is unavailable in the EU and UK. Push funding is available in the EU and UK and described as beta or private preview for the US branch. See [[stripe-issuing#Funding|Issuing funding]] (raw lines 9–20 and 108–132).\n\n## Bank funding and sandbox simulation\n\n- **US pull.** Verify the connected account's external bank account and obtain its ACH debit mandate. Retain offline mandate evidence locally and provide a contact email if using that collection path. The illustrated bank token and ACH debit Source belong to the connected account. Verify two microdeposits, then pass the verified Source and `destination_balance=issuing` when creating the top-up. The guide tells the platform to keep its Source tokens retrievable in its own system, stating no API retrieve/list route for those tokens after creation. The guide estimates up to five business days for transfers (raw lines 13–105).\n- **Push.** Funding Instructions are reusable for a given currency. The platform's Create examples pass the connected account in `Stripe-Account`. They show ABA details for USD ACH or domestic wire, IBAN for EUR SEPA, and sort-code details for GBP FPS/BACS. Euro/UK instructions cite activated Euro-area or UK accounts. The separate [[source-stripe-issuing-adding-funds-to-your-card-program|funding options overview]] says connected accounts themselves can view routing details only using List Funding Instructions (funding options raw line 64). See [[source-stripe-api-issuing-funding-instructions-create#Inputs and returned instructions|Funding Instructions Create]] (Connect funding raw lines 108–160, 209–265 and 310–363).\n- **Sandbox.** The [[source-stripe-api-issuing-funding-instructions-fund#Request and response|Fund helper]] takes a positive integer in minor units and currency and simulates a new transfer on each call. Check the separate test Issuing balance. The US preview subsection states client libraries are unsupported there (raw lines 164–205, 267–307 and 366–406).\n\n> [!warning] Contradiction\n> The Connect SEPA rows list EUR currency and print a maximum of 999,999,999.99 GBP. The separate [[source-stripe-issuing-funding-balance#Push funding and regional rails|Issuing balance guide]] prints 999,999,999.99 EUR for SEPA (Connect funding raw lines 116, 217 and 318; Issuing balance raw line 27). The currency labels remain unreconciled.\n\n## Transfer, balance readback and payout\n\nThe Balance Transfer API is a private beta for Issuing customers in the guide. Its connected-account example transfers from Payments to Issuing, bounded by the available Stripe balance. Pending transfers are unavailable for Issuing spend. The guide describes instant US transfers available 24×7 and one business day in the UK and euro area (raw lines 409–433).\n\nRetrieve `issuing.available` through Balance Retrieve in connected-account context. The guide's payout example passes `source_balance=issuing` with the connected-account header to pay out to that account's external bank. Keep that Issuing-specific input separate from the generic `source_type` field described in [[source-stripe-api-payouts-create#Source balance and destination|Payout Create]] (raw lines 435–474).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-connect-funding-2026-12-29|December 29, 2026 · Fund Issuing balances with Connect]]\n\n- [[raw/stripe-issuing-connect-funding-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Before an issued card can be used for transactions, you must first allocate funds to the connected account’s [Issuing balance](https://docs.stripe.com/issuing/funding/balance.md) associated with the card.",
+        "location": "L9"
+      },
+      {
+        "text": "When that bank account receives funds, they’re immediately available in your Issuing balance as a top-up.",
+        "location": "L110"
+      },
+      {
+        "text": "| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 EUR |",
+        "location": "L116"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3221-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-connect-funding#December 29, 2026 · Fund Issuing balances with Connect|Fund Issuing balances with Connect]] — December 2026 Stripe Connect guide to funding a connected account’s Issuing balance before card use, including regional push instructions and the SEPA maximum.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-connect-funding-2026-12-29.md",
+    "raw_sha256": "3e0f769184346ace491282432f5e1c5c20a55475a05c4e73ec339330a7c83711",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3221",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing Funding entry at line 260 remains accurate as dated navigation. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Both dates support the funding prerequisites, regional restrictions, sandbox conditions, transfer limits and payout direction. December lines 110, 211 and 312 clarify the Issuing balance destination, and lines 116, 217 and 318 change the SEPA maximum’s currency from GBP to EUR while retaining the amount and timing estimate. The comparison correctly separates these documentation changes from example edits and makes no rollout claim. All three quotes match their current locators. The historical warning is preserved with the dated correction above it. Independent review found no material issue or unresolved local finding.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3221-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:16:54+00:00",
+    "job": "S3221",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a5b2a5234e40e273507dbebbdcb36bbee75799c2c47c0caf068d75d0bac4a6a4",
+    "deadline": 165,
+    "bytes": 78602,
+    "thread_sha256": "d48aefaf90302fbc8d65dcc3ddfb9a967dfe7a023617d713c4aeb3bffd7a522a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27188,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 230,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-30T11:17:06+00:00",
+    "elapsed": 12.80556624988094,
+    "answer": "2a8f386e4355f0ccc5b8663b1beb346847c9aec405b1899f01703e6a0fac10a0"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:54+00:00",
+    "job": "S3221",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a5b2a5234e40e273507dbebbdcb36bbee75799c2c47c0caf068d75d0bac4a6a4",
+    "deadline": 165,
+    "bytes": 78602,
+    "thread_sha256": "d48aefaf90302fbc8d65dcc3ddfb9a967dfe7a023617d713c4aeb3bffd7a522a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27188,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 230,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-30T11:17:06+00:00",
+    "elapsed": 12.80556624988094,
+    "answer": "2a8f386e4355f0ccc5b8663b1beb346847c9aec405b1899f01703e6a0fac10a0"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3221",
+    "attempt": 1,
+    "at": "2026-12-30T11:17:06+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "d27e14afb1d6a9748c3aacefc4f8d800e68871c3fcdaf6cf477d6d8d4338f1dd",
+    "review": "2a8f386e4355f0ccc5b8663b1beb346847c9aec405b1899f01703e6a0fac10a0",
+    "reason": "Topic clear. The existing Funding entry at line 260 remains accurate as dated navigation. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Both dates support the funding prerequisites, regional restrictions, sandbox conditions, transfer limits and payout direction. December lines 110, 211 and 312 clarify the Issuing balance destination, and lines 116, 217 and 318 change the SEPA maximum’s currency from GBP to EUR while retaining the amount and timing estimate. The comparison correctly separates these documentation changes from example edits and makes no rollout claim. All three quotes match their current locators. The historical warning is preserved with the dated correction above it. Independent review found no material issue or unresolved local finding.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Before an issued card can be used for transactions, you must first allocate funds to the connected account’s [Issuing balance](https://docs.stripe.com/issuing/funding/balance.md) associated with the card."
+      },
+      {
+        "line": 110,
+        "text": "When that bank account receives funds, they’re immediately available in your Issuing balance as a top-up."
+      },
+      {
+        "line": 116,
+        "text": "| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 EUR |"
+      }
+    ],
+    "summary": "The Connect platform must fund the connected account’s separate Issuing balance before the associated card can be used. For push funding, Stripe documents immediate availability in that balance in the specified currency once the designated bank account receives the funds.",
+    "details": "- US pull funding requires bank verification and an ACH debit mandate. For offline mandates, retain acceptance evidence locally and provide a contact email. Store `Source` tokens locally because Stripe provides no programmatic retrieval or listing after creation. Pass the verified `source` and `destination_balance=issuing` for the top-up.\n- Push funding uses reusable instructions per currency. The US route is in beta with private-preview instructions and US-bank-only wires. Euro and UK API access requires an activated Euro-area or UK account. Bank transit time varies. Each sandbox `Fund` call simulates another transfer using a positive integer in minor units and a currency. The US preview test section excludes client libraries.\n\nTransfers from Payments require the Balance Transfer API private beta for Issuing customers. The available Stripe balance caps the transfer, and pending funds cannot be spent. Check `issuing.available` in connected-account context. To request payout to that account’s external bank, use `source_balance=issuing`.",
+    "change": "On 2026-11-07, the push sections named the Stripe Account balance and printed a SEPA maximum of 999,999,999.99 GBP despite specifying EUR (lines 110, 116, 211, 217, 312, 318). On 2026-12-29, they explicitly name the Issuing balance and give the maximum as 999,999,999.99 EUR (same lines). Receipt still triggers immediate availability, and the SEPA estimate remains about a day. The revised account ID placeholders and curl quoting preserve the connected-account scope and transfer direction (2026-11-07 lines 416–422 and 2026-12-29 lines 414–420).",
+    "locator": "Lines 9–46, 78–105, 108–132, 164–177, 209–235, 267–278, 310–336, 366–377 and 409–472.",
+    "caption": "December 2026 Stripe Connect guide to funding a connected account’s Issuing balance before card use, including regional push instructions and the SEPA maximum.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 guide directs the Connect platform to fund the connected account’s separate Issuing balance before card use. US pull funding is the default and is unavailable in the EU and UK. Verify the user’s bank account, obtain ACH debit authorization, retain offline acceptance evidence locally with a contact email for Stripe, and store the connected account’s `Source` tokens locally because they cannot be retrieved or listed programmatically. The microdeposit example verifies two amounts before the platform submits `source` and `destination_balance=issuing`. Transfers can take up to five business days (lines 9–46, 78–105). For push funding, the platform obtains reusable instructions for the connected account and the sender initiates a bank transfer. US push is in beta with private-preview instructions and wires from US banks only. Euro and UK API access requires an activated Euro-area or UK account. Funds become available in the Issuing balance in the specified currency when the designated bank account receives them. SEPA takes about a day and lists a maximum of 999,999,999.99 EUR (lines 108–132, 209–235, 310–336). Each sandbox `Fund` call adds a new simulated transfer to the test balance using a positive minor-unit integer and currency. The US preview test section says client libraries are unsupported (lines 164–177, 267–278, 366–377). Issuing customers need private-beta access to transfer up to the connected account’s available Stripe balance from Payments. The guide gives instant 24×7 US transfers and one business day in the UK and euro area. Pending funds remain unavailable. Retrieve `issuing.available` with the connected account ID or request payout to its external bank using `source_balance=issuing` (lines 409–472).",
+      "On 2026-11-07, all three push sections described immediate credit to the Stripe Account balance on bank receipt and listed a SEPA maximum of 999,999,999.99 GBP for EUR transfers. On 2026-12-29, they explicitly identify the Issuing balance as the destination for the top-up and specified currency, and correct the maximum to 999,999,999.99 EUR. The receipt trigger, reusable instructions per currency and SEPA estimate of about a day remain unchanged (both captures, lines 110–116, 211–217, 312–318). Both dates retain the US pull default, EU and UK pull exclusion, US push beta and private-preview instructions, US-bank-only wire restriction and activated Euro-area or UK account condition for the regional API (lines 15–20, 114–120, 223, 324). Both still require local `Source` token storage because programmatic retrieval and listing are unavailable (line 46). Revised curl quoting and account ID placeholders do not change the connected-account requirement, Payments-to-Issuing direction, private-beta restriction, available-balance cap or pending-funds exclusion (2026-11-07 lines 409–433 and 2026-12-29 lines 409–431). The captures establish documentation changes without establishing a product rollout."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:16:07+00:00",
+    "job": "S3221",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "69e209ae51d03569402b824f916315b72c02959050b0814725e0df2445b3ee8a",
+    "deadline": 165,
+    "bytes": 69360,
+    "thread_sha256": "6ff8234452aeb6e7f2e95c18355e236133085c7f2e471634349c8498d77db08f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24964,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1252,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:48+00:00",
+    "elapsed": 41.67139845807105,
+    "answer": "b7d0931d1d1b7a680fc22d54ba9a896dd093701858fa28a0cb472a90e507fd9f"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:16:07+00:00",
+    "job": "S3221",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "69e209ae51d03569402b824f916315b72c02959050b0814725e0df2445b3ee8a",
+    "deadline": 165,
+    "bytes": 69360,
+    "thread_sha256": "6ff8234452aeb6e7f2e95c18355e236133085c7f2e471634349c8498d77db08f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24964,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1252,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:48+00:00",
+    "elapsed": 41.67139845807105,
+    "answer": "b7d0931d1d1b7a680fc22d54ba9a896dd093701858fa28a0cb472a90e507fd9f"
+  },
+  "source/approved.json": {
+    "job": "S3221",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3221",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Connect funding for connected-account Issuing balances\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/connect/funding\"\nraw_files:\n  - \"stripe-issuing-connect-funding-2026-12-29.md\"\n  - \"stripe-issuing-connect-funding-2026-11-07.md\"\ntags: [stripe, issuing, funding, connect]\n---\n\n## December 29, 2026 · Fund Issuing balances with Connect\n\nThe Connect platform must fund the connected account’s separate Issuing balance before the associated card can be used. For push funding, Stripe documents immediate availability in that balance in the specified currency once the designated bank account receives the funds.\n\n- US pull funding requires bank verification and an ACH debit mandate. For offline mandates, retain acceptance evidence locally and provide a contact email. Store `Source` tokens locally because Stripe provides no programmatic retrieval or listing after creation. Pass the verified `source` and `destination_balance=issuing` for the top-up.\n- Push funding uses reusable instructions per currency. The US route is in beta with private-preview instructions and US-bank-only wires. Euro and UK API access requires an activated Euro-area or UK account. Bank transit time varies. Each sandbox `Fund` call simulates another transfer using a positive integer in minor units and a currency. The US preview test section excludes client libraries.\n\nTransfers from Payments require the Balance Transfer API private beta for Issuing customers. The available Stripe balance caps the transfer, and pending funds cannot be spent. Check `issuing.available` in connected-account context. To request payout to that account’s external bank, use `source_balance=issuing`.\n\nOn 2026-11-07, the push sections named the Stripe Account balance and printed a SEPA maximum of 999,999,999.99 GBP despite specifying EUR (lines 110, 116, 211, 217, 312, 318). On 2026-12-29, they explicitly name the Issuing balance and give the maximum as 999,999,999.99 EUR (same lines). Receipt still triggers immediate availability, and the SEPA estimate remains about a day. The revised account ID placeholders and curl quoting preserve the connected-account scope and transfer direction (2026-11-07 lines 416–422 and 2026-12-29 lines 414–420).\n\nEvidence — [[raw/stripe-issuing-connect-funding-2026-12-29|Fund Issuing balances with Connect, December 29]] · Lines 9–46, 78–105, 108–132, 164–177, 209–235, 267–278, 310–336, 366–377 and 409–472.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] documents funding the connected account's separate Issuing balance before card spend. In this November 2026 guide, pull funding is the US default and is unavailable in the EU and UK. Push funding is available in the EU and UK and described as beta or private preview for the US branch. See [[stripe-issuing#Funding|Issuing funding]] (raw lines 9–20 and 108–132).\n\n## Bank funding and sandbox simulation\n\n- **US pull.** Verify the connected account's external bank account and obtain its ACH debit mandate. Retain offline mandate evidence locally and provide a contact email if using that collection path. The illustrated bank token and ACH debit Source belong to the connected account. Verify two microdeposits, then pass the verified Source and `destination_balance=issuing` when creating the top-up. The guide tells the platform to keep its Source tokens retrievable in its own system, stating no API retrieve/list route for those tokens after creation. The guide estimates up to five business days for transfers (raw lines 13–105).\n- **Push.** Funding Instructions are reusable for a given currency. The platform's Create examples pass the connected account in `Stripe-Account`. They show ABA details for USD ACH or domestic wire, IBAN for EUR SEPA, and sort-code details for GBP FPS/BACS. Euro/UK instructions cite activated Euro-area or UK accounts. The separate [[source-stripe-issuing-adding-funds-to-your-card-program|funding options overview]] says connected accounts themselves can view routing details only using List Funding Instructions (funding options raw line 64). See [[source-stripe-api-issuing-funding-instructions-create#Inputs and returned instructions|Funding Instructions Create]] (Connect funding raw lines 108–160, 209–265 and 310–363).\n- **Sandbox.** The [[source-stripe-api-issuing-funding-instructions-fund#Request and response|Fund helper]] takes a positive integer in minor units and currency and simulates a new transfer on each call. Check the separate test Issuing balance. The US preview subsection states client libraries are unsupported there (raw lines 164–205, 267–307 and 366–406).\n\n> [!warning] Contradiction\n> The Connect SEPA rows list EUR currency and print a maximum of 999,999,999.99 GBP. The separate [[source-stripe-issuing-funding-balance#Push funding and regional rails|Issuing balance guide]] prints 999,999,999.99 EUR for SEPA (Connect funding raw lines 116, 217 and 318; Issuing balance raw line 27). The currency labels remain unreconciled.\n\n## Transfer, balance readback and payout\n\nThe Balance Transfer API is a private beta for Issuing customers in the guide. Its connected-account example transfers from Payments to Issuing, bounded by the available Stripe balance. Pending transfers are unavailable for Issuing spend. The guide describes instant US transfers available 24×7 and one business day in the UK and euro area (raw lines 409–433).\n\nRetrieve `issuing.available` through Balance Retrieve in connected-account context. The guide's payout example passes `source_balance=issuing` with the connected-account header to pay out to that account's external bank. Keep that Issuing-specific input separate from the generic `source_type` field described in [[source-stripe-api-payouts-create#Source balance and destination|Payout Create]] (raw lines 435–474).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-connect-funding-2026-12-29|December 29, 2026 · Fund Issuing balances with Connect]]\n\n- [[raw/stripe-issuing-connect-funding-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Before an issued card can be used for transactions, you must first allocate funds to the connected account’s [Issuing balance](https://docs.stripe.com/issuing/funding/balance.md) associated with the card.",
+          "location": "L9"
+        },
+        {
+          "text": "When that bank account receives funds, they’re immediately available in your Issuing balance as a top-up.",
+          "location": "L110"
+        },
+        {
+          "text": "| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 EUR |",
+          "location": "L116"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3221-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-connect-funding#December 29, 2026 · Fund Issuing balances with Connect|Fund Issuing balances with Connect]] — December 2026 Stripe Connect guide to funding a connected account’s Issuing balance before card use, including regional push instructions and the SEPA maximum.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-connect-funding-2026-12-29.md",
+      "raw_sha256": "3e0f769184346ace491282432f5e1c5c20a55475a05c4e73ec339330a7c83711",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Before an issued card can be used for transactions, you must first allocate funds to the connected account’s [Issuing balance](https://docs.stripe.com/issuing/funding/balance.md) associated with the card."
+        },
+        {
+          "line": 110,
+          "text": "When that bank account receives funds, they’re immediately available in your Issuing balance as a top-up."
+        },
+        {
+          "line": 116,
+          "text": "| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 EUR |"
+        }
+      ],
+      "summary": "The Connect platform must fund the connected account’s separate Issuing balance before the associated card can be used. For push funding, Stripe documents immediate availability in that balance in the specified currency once the designated bank account receives the funds.",
+      "details": "- US pull funding requires bank verification and an ACH debit mandate. For offline mandates, retain acceptance evidence locally and provide a contact email. Store `Source` tokens locally because Stripe provides no programmatic retrieval or listing after creation. Pass the verified `source` and `destination_balance=issuing` for the top-up.\n- Push funding uses reusable instructions per currency. The US route is in beta with private-preview instructions and US-bank-only wires. Euro and UK API access requires an activated Euro-area or UK account. Bank transit time varies. Each sandbox `Fund` call simulates another transfer using a positive integer in minor units and a currency. The US preview test section excludes client libraries.\n\nTransfers from Payments require the Balance Transfer API private beta for Issuing customers. The available Stripe balance caps the transfer, and pending funds cannot be spent. Check `issuing.available` in connected-account context. To request payout to that account’s external bank, use `source_balance=issuing`.",
+      "change": "On 2026-11-07, the push sections named the Stripe Account balance and printed a SEPA maximum of 999,999,999.99 GBP despite specifying EUR (lines 110, 116, 211, 217, 312, 318). On 2026-12-29, they explicitly name the Issuing balance and give the maximum as 999,999,999.99 EUR (same lines). Receipt still triggers immediate availability, and the SEPA estimate remains about a day. The revised account ID placeholders and curl quoting preserve the connected-account scope and transfer direction (2026-11-07 lines 416–422 and 2026-12-29 lines 414–420).",
+      "locator": "Lines 9–46, 78–105, 108–132, 164–177, 209–235, 267–278, 310–336, 366–377 and 409–472.",
+      "caption": "December 2026 Stripe Connect guide to funding a connected account’s Issuing balance before card use, including regional push instructions and the SEPA maximum.",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 guide directs the Connect platform to fund the connected account’s separate Issuing balance before card use. US pull funding is the default and is unavailable in the EU and UK. Verify the user’s bank account, obtain ACH debit authorization, retain offline acceptance evidence locally with a contact email for Stripe, and store the connected account’s `Source` tokens locally because they cannot be retrieved or listed programmatically. The microdeposit example verifies two amounts before the platform submits `source` and `destination_balance=issuing`. Transfers can take up to five business days (lines 9–46, 78–105). For push funding, the platform obtains reusable instructions for the connected account and the sender initiates a bank transfer. US push is in beta with private-preview instructions and wires from US banks only. Euro and UK API access requires an activated Euro-area or UK account. Funds become available in the Issuing balance in the specified currency when the designated bank account receives them. SEPA takes about a day and lists a maximum of 999,999,999.99 EUR (lines 108–132, 209–235, 310–336). Each sandbox `Fund` call adds a new simulated transfer to the test balance using a positive minor-unit integer and currency. The US preview test section says client libraries are unsupported (lines 164–177, 267–278, 366–377). Issuing customers need private-beta access to transfer up to the connected account’s available Stripe balance from Payments. The guide gives instant 24×7 US transfers and one business day in the UK and euro area. Pending funds remain unavailable. Retrieve `issuing.available` with the connected account ID or request payout to its external bank using `source_balance=issuing` (lines 409–472).",
+        "On 2026-11-07, all three push sections described immediate credit to the Stripe Account balance on bank receipt and listed a SEPA maximum of 999,999,999.99 GBP for EUR transfers. On 2026-12-29, they explicitly identify the Issuing balance as the destination for the top-up and specified currency, and correct the maximum to 999,999,999.99 EUR. The receipt trigger, reusable instructions per currency and SEPA estimate of about a day remain unchanged (both captures, lines 110–116, 211–217, 312–318). Both dates retain the US pull default, EU and UK pull exclusion, US push beta and private-preview instructions, US-bank-only wire restriction and activated Euro-area or UK account condition for the regional API (lines 15–20, 114–120, 223, 324). Both still require local `Source` token storage because programmatic retrieval and listing are unavailable (line 46). Revised curl quoting and account ID placeholders do not change the connected-account requirement, Payments-to-Issuing direction, private-beta restriction, available-balance cap or pending-funds exclusion (2026-11-07 lines 409–433 and 2026-12-29 lines 409–431). The captures establish documentation changes without establishing a product rollout."
+      ]
+    },
+    "review": {
+      "job_id": "S3221",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing Funding entry at line 260 remains accurate as dated navigation. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Both dates support the funding prerequisites, regional restrictions, sandbox conditions, transfer limits and payout direction. December lines 110, 211 and 312 clarify the Issuing balance destination, and lines 116, 217 and 318 change the SEPA maximum’s currency from GBP to EUR while retaining the amount and timing estimate. The comparison correctly separates these documentation changes from example edits and makes no rollout claim. All three quotes match their current locators. The historical warning is preserved with the dated correction above it. Independent review found no material issue or unresolved local finding.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3221-route"
+      ]
+    },
+    "review_sha256": "2a8f386e4355f0ccc5b8663b1beb346847c9aec405b1899f01703e6a0fac10a0",
+    "worker_sha256": "b7d0931d1d1b7a680fc22d54ba9a896dd093701858fa28a0cb472a90e507fd9f",
+    "baseline": "12f7f70322ce559df363ddca0651583995b3bedad0e12bf2952419803f162683"
+  }
+}

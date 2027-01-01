@@ -1,0 +1,69 @@
+{
+  "job_id": "api-identity-verification-sessions-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/identity/verification_sessions/update",
+  "raw_path": "raw/stripe-api-identity-verification-sessions-update-2026-11-07.md",
+  "raw_sha256": "79614657844e82a40f9824f8a0d813c55d322289b05cd211b440816d4c4ea2dd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 72
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When the session status is `requires_input`, you can use this method to update the verification check and options.",
+      "location": "raw/stripe-api-identity-verification-sessions-update-2026-11-07.md:9"
+    },
+    {
+      "text": "A set of options for the session’s verification checks.",
+      "location": "raw/stripe-api-identity-verification-sessions-update-2026-11-07.md:56"
+    },
+    {
+      "text": "Details provided about the user being verified. These details may be shown to the user.",
+      "location": "raw/stripe-api-identity-verification-sessions-update-2026-11-07.md:59"
+    },
+    {
+      "text": "Returns the updated VerificationSession object",
+      "location": "raw/stripe-api-identity-verification-sessions-update-2026-11-07.md:72"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Stripe provider index route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 643–651 and 797–801; Identity update search",
+      "finding": "Routes mobile SDKs and connected-account verification structure, with no dedicated VerificationSession update entry found."
+    },
+    {
+      "path": "wiki/concepts/stripe-ios-sdk.md",
+      "scope": "Lines 241–246",
+      "finding": "IdentityVerificationSheet presentation requires a server-created Verification Session and does not replace backend result verification."
+    },
+    {
+      "path": "wiki/concepts/stripe-android-sdk.md",
+      "scope": "Lines 90–98",
+      "finding": "Routes the native IdentityVerificationSheet and server-sourced session credentials without a state-specific server update rule."
+    }
+  ],
+  "findings": [
+    "Existing session ID is required. The reference specifically documents updating the check and options while status is requires_input.",
+    "Options, type, metadata and provided_details are optional. Provided details may be shown to the user; listed check types are document and id_number.",
+    "The Endive test example changes from document to id_number and illustrates a session still requiring input; it does not show successful verification."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing mobile Identity sources cover presentation, not when the backend can alter a check or what supplied details may be shown to the user. The state gate and user-visible details are durable integration constraints.",
+  "proposed_routing": "Add a dated Update a VerificationSession API entry in the Stripe Identity route. Link it from the mobile concept sections while preserving server-side access, state gating and customer-visible supplied details.",
+  "uncertainties": [
+    "The capture does not give errors for other states or establish a universal state gate for every field such as metadata. It does not establish success of identity verification or merchant eligibility.",
+    "Options, provided_details and check-type docs are navigation beyond the explicit parameter descriptions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/identity/verification_sessions/update updates a VerificationSession by ID. The page explicitly allows updating the verification check and options when status is requires_input (raw lines 5-9). The authenticated POST /v1/identity/verification_sessions/{id} example pins 2026-10-28.endive; its setup creates a document session, then sets type=id_number and illustrates a test session still requiring input (raw lines 11-45). The ID is required; metadata, options, provided_details and type are optional. Provided details may be shown to the user, and the listed check types are document and id_number (raw lines 47-68). It returns the updated session (raw lines 70-72). No exact failure contract, new verified state or requirement that every field use the same state gate is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/identity/verification_sessions/update. wiki/index.md → wiki/stripe-index.md currently reaches native IdentityVerificationSheet guides that leave backend session state management to the server. Add a dated Identity reference for the factual requires_input check/options rule, optional provided_details user visibility and returned state (raw line 9 and raw lines 39-43 and raw lines 47-72). Separate Document and ID-number guide links are navigation. Keep the Endive test illustration (raw lines 20-45) tied to a check change, with metadata behavior outside the stated state rule and no live verification or account access proven."
+  }
+}

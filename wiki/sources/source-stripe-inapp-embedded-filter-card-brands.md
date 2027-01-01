@@ -52,4 +52,11 @@ The April iOS, Android and React Native examples and test-card instructions are 
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-mobile-embedded-filter-card-funding-2026-11-07|payments/mobile/embedded-filter-card-funding · 2026-11-07]] — Embedded Payment Element card funding type filtering for iOS, Android and React Native
+  - iOS `?platform=ios` (uncollected)
+  - Android `?platform=android` (uncollected)
+  - React Native `?platform=react-native` (uncollected)
+
 - [[raw/stripe-payments-mobile-embedded-filter-card-brands-2026-11-07|Embedded Payment Element card-brand variant index]] — November 7, 2026 capture, iOS, Android and React Native navigation.

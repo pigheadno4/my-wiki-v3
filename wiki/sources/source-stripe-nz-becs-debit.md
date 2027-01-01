@@ -2,14 +2,31 @@
 title: "Stripe: New Zealand BECS Direct Debit Payments"
 type: source
 date_ingested: 2026-05-03
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/nz-bank-account"
 raw_files:
+  - "stripe-payments-nz-bank-account-2026-12-29.md"
+  - "stripe-changelog-basil-2025-03-31-nz-bank-account-2026-11-07.md"
   - "stripe-payments-nz-bank-account-2026-11-07.md"
   - "stripe-nz-becs-debit-2025.md"
 tags: [stripe, nz-becs, becs, new-zealand, nzd, bank-debit, mandates, disputes]
 ---
+
+## December 29, 2026 · New Zealand BECS Direct Debit payments
+
+New Zealand businesses need approval and a customer’s Direct Debit Authority to collect domestic NZD payments from New Zealand bank accounts. Show the debit as processing until Stripe reports success or failure through webhooks. Neither submission nor a mandate or debit email confirms success.
+
+- Request access in Payment methods settings, complete identity verification and check both Stripe’s general restrictions and the method-specific MCC and business categories. Stripe may review eligibility after activation. The NZD 0.50 minimum and NZD 999,999,999.99 scheme maximum are subject to separate account limits, initially NZD 10,000 weekly and by default NZD 10,000 per transaction.
+- Submit refunds within 90 days of the original payment. To reduce duplicate credits, wait for full settlement and coordinate with the customer before refunding. You can’t cancel a refund. Stripe cancels a pending refund if the charge fails. If a refund fails after the customer was debited, Stripe returns the amount to your balance and you must refund another way. A refund doesn’t prevent a dispute. The bank’s decision on visible disputes is final, with no merchant evidence or appeal stage. If the bank rules for the customer and requests the funds back, Stripe immediately removes them and a dispute fee applies.
+
+On 2026-11-07, Stripe described a single automatic insufficient-funds retry within 30 days of the original attempt, marked off-session payments unsupported and said payment failure after submission left a pending refund marked failed (lines 102, 196, 259–263). On 2026-12-29, the retry window is 5 calendar days, the unsupported off-session entry adds “Private preview,” and Stripe says it cancels the pending refund if the charge fails (lines 122, 221, 295–299). The December guide also distinguishes prohibited and restricted business categories, explains dispute finality and explicitly directs businesses to show processing until the webhook result (lines 24–67, 152–170, 319–325).
+
+Evidence — [[raw/stripe-payments-nz-bank-account-2026-12-29|New Zealand BECS Direct Debit payments, December 29]] · 2026-12-29 lines 18–91, 118–172, 174–204, 206–232, 246–264, 293–299 and 301–325.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -33,6 +50,21 @@ The May overview listed Connect, Checkout, Payment Links, Subscriptions, Invoici
 | Authorization and capture | Extended, flexible extended, incremental and decremental authorizations and reauthorizations are excluded. Manual, partial, multi-, and over-capture are excluded. |
 
 The November [[source-stripe-nz-becs-accept-payment|acceptance guide]] sets `setup_future_usage=off_session` when creating the initial PaymentIntent. After that Intent succeeds, the generated PaymentMethod attaches to the object representing the customer. In the November [[source-stripe-nz-becs-set-up-payment|setup guide]], a successful SetupIntent creates a new PaymentMethod attached to that object. Both guides show later server requests to create an NZD PaymentIntent using the saved PaymentMethod, with `confirm=true` and `off_session=true`, for either a customer-configured Accounts v2 Account or a Customers v1 Customer. Both May integration guides have earlier Customers v1 examples. The November examples and the overview's **Off-session payments unsupported** cell leave product scope and account eligibility unresolved. Saving a method or sending a request does not establish a successful debit or off-session availability.
+
+- [[raw/stripe-changelog-basil-2025-07-30-nz-bank-account-checkout-payment-links-2026-11-07]] — 2025-07-30.basil reference. Dated New Zealand BECS Debit Checkout and Payment Link product support.
+
+### March 2025 Basil New Zealand BECS Debit API support
+
+The March 31 release pins `Stripe-Version: 2025-03-31.basil` and adds New Zealand BECS Direct Debit for New Zealand businesses accepting payments from buyers in New Zealand (changelog raw lines 9–13, 101–108).
+
+| REST addition | Listed scope |
+| --- | --- |
+| `nz_bank_account` data and options | PaymentIntent Create, Update and Confirm under `payment_method_data` and `payment_method_options`, plus the Intent object's `payment_method_options`. SetupIntent Create, Update and Confirm under `payment_method_data`. PaymentMethod Create and object, and PaymentMethodConfiguration Create, Update and object. Charge, Mandate and SetupAttempt `payment_method_details`, ConfirmationToken `payment_method_preview`, and ConfirmationToken test-helper Create `payment_method_data`. |
+| `nz_bank_account` type value | The listed Intent and ConfirmationToken test-helper `payment_method_data.type` inputs, ConfirmationToken preview and PaymentMethod object `type`, PaymentMethod Create, both general and Customer-scoped List filters, and Invoice and Subscription `payment_settings.payment_method_types` on Create, Update and object. |
+| `nz_bank_account_becs_debit_payments` | Account Create, Update and object `capabilities`. See [[source-stripe-api-capabilities\|Account capabilities]] for the separate capability lifecycle. |
+| `nz_bank_transfer` | The [[source-stripe-api-refunds-object\|Refund object]] under `destination_details`. |
+
+This table follows the REST change rows. SDK bindings differ, with Ruby marked unaffected in the change section (changelog raw lines 17–97). The additions document scope and naming without establishing account approval, off-session availability or successful debit, settlement or refund execution.
 
 ## Debit submission, outcome, and settlement
 
@@ -73,5 +105,8 @@ The November descriptor rules use the payment-level descriptor before the accoun
 
 ## Raw Sources
 
+- [[raw/stripe-payments-nz-bank-account-2026-12-29|December 29, 2026 · New Zealand BECS Direct Debit payments]]
+
+- [[raw/stripe-changelog-basil-2025-03-31-nz-bank-account-2026-11-07|March 31, 2025 Basil New Zealand BECS Direct Debit changelog]]
 - [[raw/stripe-payments-nz-bank-account-2026-11-07|2026-11-07 NZ BECS Direct Debit overview]]
 - [[raw/stripe-nz-becs-debit-2025|2026-05-03 NZ BECS Direct Debit overview]] — reuses three flow illustrations from `raw/assets/stripe-acss-debit-*.svg`

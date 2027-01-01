@@ -99,3 +99,11 @@ Checkout Elements users don't need custom components — compose Elements freely
 ## Raw Sources
 
 - [[stripe-checkout-custom-components-2025]] — Custom fields (3 types, limits, validation, defaults), custom text (4 placements), submit_type, ToS consent, payment method reuse agreement, localization, Dashboard-configured policies (12 CDN images, 1 video)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-custom-components-2026-11-07|payments/checkout/custom-components · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)

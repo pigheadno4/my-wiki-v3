@@ -1,0 +1,886 @@
+{
+  "source/1/checks.json": {
+    "job": "S3242",
+    "stage": "source",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "result_sha256": "db7f811f3f516a218fbe0e1a3a3ac21ab6eb6eaf1ed152dac8b48522e7171c6a",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3242",
+    "receipt": "f3e8f0af98df9cf43b5bb6659d1024516a3097f75a898de924f0fe607c1dd525",
+    "cues": "b3c92e971255742b64c9d4ef6064c0154cb0bd72a93d79563de8e7f06250c77c",
+    "findings": [],
+    "seconds": 0.0007022910285741091
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "d4e0baec1fadb725cdd78317f3a5419af2fe3f3df3d2dfb18a8a92f1bee1bdf5",
+    "initial": {
+      "attempt": 1,
+      "job": "S3242",
+      "receipt": "f3e8f0af98df9cf43b5bb6659d1024516a3097f75a898de924f0fe607c1dd525",
+      "cues": "b3c92e971255742b64c9d4ef6064c0154cb0bd72a93d79563de8e7f06250c77c",
+      "findings": [],
+      "seconds": 0.0011142909061163664
+    },
+    "clock": 1821140.211513458
+  },
+  "source/1/input.json": {
+    "job_id": "S3242",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-controls-real-time-authorizations.md",
+    "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authorizations",
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "concept": "stripe-issuing",
+    "source_baseline": "f754b47dc6eab482f445f0bca5572d42244a58072ad07908c2c6a7c2662a6ebc",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3242",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Real-time authorizations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, autopilot]\n---\n\n## December 29, 2026 · Issuing real-time authorizations\n\nYour Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount. Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.\n\n- Return HTTP `200` with JSON, a supported `Stripe-Version` header and boolean `approved`. The optional `Content-Type` header accepts only `application/json`. If Stripe receives no decision within two seconds, timeout settings or configured Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot for dedicated BIN users covers network failures reaching Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.\n\nOn November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|Issuing real-time authorizations, December 29]] · December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers direct responses to the synchronous `issuing_authorization.request` at a configured Issuing endpoint. Other notifications go to the regular webhook endpoint. The [[source-stripe-api-issuing-authorizations-approve#Overview|Approve]] and [[source-stripe-api-issuing-authorizations-decline#Overview|Decline]] endpoint references are deprecated and point to this response path. See [[stripe-issuing#Authorizations and transactions]] and the separate [[source-stripe-issuing-controls-real-time-authentications|synchronous Authentication guide]] for the preceding 3DS decision flow (authorization guide raw lines 5–23).\n\n## Response, amount, and timeout\n\n- Return HTTP 200 with JSON and boolean `approved`. The guide’s response table requires `Stripe-Version` and lists `Content-Type` as optional with `application/json` the sole accepted value. Optional `amount` must be positive and applies only when `pending_request.is_amount_controllable` is true. Metadata is optional. The guide’s Ruby example uses `2025-03-31.basil` (raw lines 25–45 and 84–95).\n- The incoming requested amount is in `pending_request.amount`. The request’s top-level `amount=0` and `approved=false` are initial placeholders. After a response, the decision and final amount populate the top-level fields and `pending_request` becomes null. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request fields and decision history]] (guide raw lines 101–123).\n- If Stripe receives no decision within two seconds, the result follows configured timeout settings or configured Autopilot. Insufficient Issuing balance causes a denial before delivery of the request event. The [[source-stripe-issuing-controls-real-time-authorizations-quickstart|quickstart]] and the CLI forwarding and trigger examples are testing references (guide raw lines 15, 97–99 and 125–142).\n\n## Monitoring and two public-preview fallbacks\n\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `request_history.reason` values `webhook_error` and `webhook_timeout`, and read `request_history.reason_message` for details. An approved response state can accompany an integration error when Autopilot approves on the platform's behalf (raw lines 144–146).\n- **Autopilot** uses predefined rules when the customer integration is down, fails to answer, or provides an invalid response. The guide attributes `webhook_error` to invalid API versions or unprocessable responses, and `webhook_timeout` to its other failure modes. Configuration requires contacting Stripe Support (raw lines 148–157).\n- **Stripe Autopilot** is for dedicated BIN users when the card network cannot reach Stripe. Its created event records `network_fallback`. In the illustrated failure mode, a Stripe decline that did not reach the network can be followed by a network approval, with no Stripe hold and possible later capture. Configuration also goes through Support. See [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing network fallback reason|the dated fallback reason update]] (guide raw lines 159–167).\n\n## Webhook-triggered SMS challenges\n\nThe guide distinguishes generally available [[source-stripe-issuing-controls-fraud-challenges|fraud challenges]] from public-preview triggering through direct webhook responses. For participating Issuing customers the guide describes declining the authorization and including `send_fraud_challenges: [\"sms\"]` (raw lines 169–177).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|December 29, 2026 · Issuing real-time authorizations]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received.",
+        "location": "L23"
+      },
+      {
+        "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive.",
+        "location": "L43"
+      },
+      {
+        "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations).",
+        "location": "L43"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3242-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations#December 29, 2026 · Issuing real-time authorizations|Issuing real-time authorizations]] — December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3242",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The existing dated route at line 174 correctly distinguishes both public-preview fallback paths. The source, three exact quotes, reciprocal caption and dated comparison are grounded in the supplied captures. The amount restriction, fuel dispenser exception, CLI requirement and example changes are accurately distinguished. The current chapter and first standalone answer omit the public-preview qualification for integration-side Autopilot. Both captures explicitly retain it at November lines 148–157 and December lines 156–165. The automated checks reported no findings.",
+    "required_changes": [
+      "Identify configured Autopilot as a public-preview fallback in the December chapter and first standalone answer. Keep it distinct from the separate public-preview Stripe Autopilot for dedicated BIN users when the card network cannot reach Stripe."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3242-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:19:59+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "621ddbbfc034c66e5ba381037474129ded7df3dcd65b6385018b28c00034bf3f",
+    "deadline": 165,
+    "bytes": 64031,
+    "thread_sha256": "4f5b79e06bde97ce0f26951a8decdb6a786c82fa96edba3a2bf14091716e1dcc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23037,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 246,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-30T11:20:13+00:00",
+    "elapsed": 13.8943769170437,
+    "answer": "a08d2ae8114dfb96131b63aa4da9d2c31316fb7e284b28382a64790b5479e175"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:19:59+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "621ddbbfc034c66e5ba381037474129ded7df3dcd65b6385018b28c00034bf3f",
+    "deadline": 165,
+    "bytes": 64031,
+    "thread_sha256": "4f5b79e06bde97ce0f26951a8decdb6a786c82fa96edba3a2bf14091716e1dcc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23037,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 246,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-30T11:20:13+00:00",
+    "elapsed": 13.8943769170437,
+    "answer": "a08d2ae8114dfb96131b63aa4da9d2c31316fb7e284b28382a64790b5479e175"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3242",
+    "attempt": 1,
+    "at": "2026-12-30T11:20:13+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "5b4b742f5d40622a9b8d34b2fd7b20f8ed8106a3fa5e22e99b1f9d09c352945c",
+    "review": "a08d2ae8114dfb96131b63aa4da9d2c31316fb7e284b28382a64790b5479e175",
+    "reason": "Topic clear. The existing dated route at line 174 correctly distinguishes both public-preview fallback paths. The source, three exact quotes, reciprocal caption and dated comparison are grounded in the supplied captures. The amount restriction, fuel dispenser exception, CLI requirement and example changes are accurately distinguished. The current chapter and first standalone answer omit the public-preview qualification for integration-side Autopilot. Both captures explicitly retain it at November lines 148–157 and December lines 156–165. The automated checks reported no findings.",
+    "decisions": [
+      "Identify configured Autopilot as a public-preview fallback in the December chapter and first standalone answer. Keep it distinct from the separate public-preview Stripe Autopilot for dedicated BIN users when the card network cannot reach Stripe."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received."
+      },
+      {
+        "line": 43,
+        "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive."
+      },
+      {
+        "line": 43,
+        "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations)."
+      }
+    ],
+    "summary": "Your Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount. Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.",
+    "details": "- Return HTTP `200` with JSON, a supported `Stripe-Version` header and boolean `approved`. The optional `Content-Type` header accepts only `application/json`. If Stripe receives no decision within two seconds, timeout settings or configured Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot for dedicated BIN users covers network failures reaching Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.",
+    "change": "On November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).",
+    "locator": "December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.",
+    "caption": "December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+    "definition": "",
+    "answers": [
+      "Your Issuing integration receives `issuing_authorization.request` at its configured synchronous endpoint. Other notifications go to the regular endpoint. Insufficient Issuing funds cause Stripe to deny the authorization without sending the request. Respond within two seconds with HTTP `200`, JSON, a supported `Stripe-Version` and `approved` set to `true` or `false`. The optional `Content-Type` accepts only `application/json`. If `pending_request.is_amount_controllable` is true, an optional positive integer `amount` can approve less than `pending_request.amount`. For higher submissions Stripe approves the requested amount except for fuel dispenser status checks, whose outcome this guide does not specify. Without a timely decision, timeout settings or configured Autopilot determine approval or decline. After a response, top-level `amount` and `approved` reflect the decision and `pending_request` becomes null. Check `request_history.reason` on `issuing_authorization.created` and `issuing_authorization.updated` because Autopilot can approve despite a webhook error (December 29, 2026 lines 9–45, 103–129 and 152–165).",
+      "November 7, 2026 described optional `amount` as controlling the hold. December 29, 2026 specifies that it can approve less than `pending_request.amount` and that Stripe approves the requested amount if you submit more, except for fuel dispenser status checks. Both require a positive integer when supplied and condition amount control on `pending_request.is_amount_controllable` being true (both lines 40–45). Both retain direct JSON decisions with HTTP `200`, required `Stripe-Version` and boolean `approved`, optional `Content-Type` limited to `application/json`, the two-second fallback and denial without delivery for insufficient funds (November lines 9–42 and 97–99, December lines 9–42 and 103–105). December specifies Stripe CLI v1.51.0 or later for local forwarding and adds `--all-snapshot` to the example (November lines 125–139, December lines 131–147). The revised Ruby handler still illustrates `2025-03-31.basil`, and the sample object changes from `issuing_authorization` to `issuing.authorization`. These example edits establish no new required API version or event migration (November lines 47–95 and 108, December lines 47–101 and 114)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:19:30+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d39e8b18c2f341c97bdc7e6a1db165528dc66b77f88ed05aa130b55f511efe8",
+    "deadline": 165,
+    "bytes": 55422,
+    "thread_sha256": "56b072bd3f1c85ddc77d50f31cd1d589febcf55070debbccf58c4a566c3d45f3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20987,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1041,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:59+00:00",
+    "elapsed": 28.798009666847065,
+    "answer": "d4e0baec1fadb725cdd78317f3a5419af2fe3f3df3d2dfb18a8a92f1bee1bdf5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:19:30+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d39e8b18c2f341c97bdc7e6a1db165528dc66b77f88ed05aa130b55f511efe8",
+    "deadline": 165,
+    "bytes": 55422,
+    "thread_sha256": "56b072bd3f1c85ddc77d50f31cd1d589febcf55070debbccf58c4a566c3d45f3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20987,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1041,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:59+00:00",
+    "elapsed": 28.798009666847065,
+    "answer": "d4e0baec1fadb725cdd78317f3a5419af2fe3f3df3d2dfb18a8a92f1bee1bdf5"
+  },
+  "source/2/checks.json": {
+    "job": "S3242",
+    "stage": "source",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "result_sha256": "6e58b465c244e43f64cf8f441b0887e110e8307709efb7b07819df61f31fb725",
+    "findings": []
+  },
+  "source/2/downstream.json": {
+    "verdict": "changes_requested",
+    "reason": "The combined routes preserve the historical dates, Accounts v1 and v2 distinctions, credit-policy activation sequence, funding variants, processor-only responsibilities, dispute withdrawal authority and settlement reconciliation boundary. Three material issues remain in the PIN, fraud-challenge and synchronous authorization guidance. The existing warnings elsewhere do not resolve these occurrences.",
+    "required_changes": [
+      {
+        "page": "wiki/concepts/stripe-issuing.md",
+        "change": "S3208-route and the linked December PIN management chapter",
+        "issue": "“After an API change in an offline region” places the geographic condition on the change itself. S3208 line 162 places it on subsequent card use. The caption also leaves the actor implicit.",
+        "correction": "In both occurrences, specify that when the cardholder uses the physical card in an offline PIN region after an API PIN change, the cardholder must first complete a successful transaction with the previous PIN to update the chip. Retain the supported-ATM and sandbox exceptions."
+      },
+      {
+        "page": "wiki/concepts/stripe-issuing.md",
+        "change": "S3236-route",
+        "issue": "“Retrying fraud declines through GB/US SMS or worldwide private-preview email” conflates the verification channel with the subsequent purchase retry. S3236 lines 75 and 98 distinguish cardholder verification from the separate retry.",
+        "correction": "Describe cardholder verification through eligible GB/US SMS or worldwide private-preview email for Direct Treasury and Stablecoin Issuing cardholders, followed by a separate purchase retry. Keep the product restriction specific to email."
+      },
+      {
+        "page": "wiki/sources/source-stripe-issuing-controls-real-time-authorizations.md",
+        "change": "S3242 December response instructions alongside S3244",
+        "issue": "“The optional `Content-Type` header accepts only `application/json`” leaves readers free to omit the header when returning a decision in the response body. The combined quickstart explicitly requires it for that operation at S3244 line 275. The authentication warning concerns a different webhook.",
+        "correction": "Preserve the authorization reference table’s optional designation and explicitly state that the authorization quickstart requires `Content-Type: application/json` when returning the decision in the response body. Identify the discrepancy in the linked authorization chapter."
+      }
+    ],
+    "review_sha": "2b9a05bddfbc5237e11546d4b19f7866ee6dff3e0dc4ec2dfde8020eb39add91",
+    "instructions": "Retain the approved caption verbatim unless directly challenged. S2616 must correct its caption and attribute the update to the platform. If an actual conflict in instructions remains, mark it with a dated contradiction warning and distinguish the conservative action for the operation. Apply only the shared-page findings for this assigned source S3242 and any corresponding caption and answer issues. Return every field including the unchanged quotes. Preserve the primary evidence and keep existing verified guidance. Distinguish the linked sources by name with dated line references when using them. The coordinator adds links to these exact dated chapters just below the Evidence line, including their approved routing metadata, before independent review. Do not add your own wiki markup.",
+    "linked_current_evidence": {
+      "S3244": {
+        "path": "raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29.md",
+        "sha": "d182dc517c04dc6c331bffbd1e6dc357be38c401b44611ecaf83d632583d8a85",
+        "url": "https://docs.stripe.com/issuing/controls/real-time-authorizations/quickstart",
+        "lines": {
+          "275": "The `issuing_authorization.request` webhook is synchronous, which enables you to approve or decline authorization requests in real time. You can include your approval decision in the response body of the webhook request. To do so you must also specify the `Content-Type` header as `application/json`. See [responding directly to authorization requests](https://docs.stripe.com/issuing/controls/real-time-authorizations.md#authorization-handling) to learn more.",
+          "276": "",
+          "277": "If Stripe doesn’t receive your approve or decline response or request within 2 seconds, the `Authorization` is automatically approved or declined based on your timeout settings.",
+          "278": "",
+          "279": "### Run the server"
+        },
+        "dated_heading": "December 29, 2026 · Set up and manage real-time authorizations",
+        "owner": "wiki/sources/source-stripe-issuing-controls-real-time-authorizations-quickstart.md"
+      }
+    }
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S3242",
+    "receipt": "a7be6a09341fc94f83e568dc3352a7d0bff975b16a08ee90725c9650af903347",
+    "cues": "b3c92e971255742b64c9d4ef6064c0154cb0bd72a93d79563de8e7f06250c77c",
+    "findings": [],
+    "seconds": 0.0007594998460263014
+  },
+  "source/2/input.json": {
+    "job_id": "S3242",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-issuing-controls-real-time-authorizations.md",
+    "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authorizations",
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "concept": "stripe-issuing",
+    "source_baseline": "f754b47dc6eab482f445f0bca5572d42244a58072ad07908c2c6a7c2662a6ebc",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3242",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Issuing — Real-time authorizations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, autopilot]\n---\n\n## December 29, 2026 · Issuing real-time authorizations\n\nYour Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount, and Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.\n\n- Return HTTP `200` with JSON, a supported `Stripe-Version` header and boolean `approved`. The optional `Content-Type` header accepts only `application/json`. If Stripe receives no decision within two seconds, timeout settings or configured public-preview Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.\n\nOn November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|Issuing real-time authorizations, December 29]] · December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers direct responses to the synchronous `issuing_authorization.request` at a configured Issuing endpoint. Other notifications go to the regular webhook endpoint. The [[source-stripe-api-issuing-authorizations-approve#Overview|Approve]] and [[source-stripe-api-issuing-authorizations-decline#Overview|Decline]] endpoint references are deprecated and point to this response path. See [[stripe-issuing#Authorizations and transactions]] and the separate [[source-stripe-issuing-controls-real-time-authentications|synchronous Authentication guide]] for the preceding 3DS decision flow (authorization guide raw lines 5–23).\n\n## Response, amount, and timeout\n\n- Return HTTP 200 with JSON and boolean `approved`. The guide’s response table requires `Stripe-Version` and lists `Content-Type` as optional with `application/json` the sole accepted value. Optional `amount` must be positive and applies only when `pending_request.is_amount_controllable` is true. Metadata is optional. The guide’s Ruby example uses `2025-03-31.basil` (raw lines 25–45 and 84–95).\n- The incoming requested amount is in `pending_request.amount`. The request’s top-level `amount=0` and `approved=false` are initial placeholders. After a response, the decision and final amount populate the top-level fields and `pending_request` becomes null. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request fields and decision history]] (guide raw lines 101–123).\n- If Stripe receives no decision within two seconds, the result follows configured timeout settings or configured Autopilot. Insufficient Issuing balance causes a denial before delivery of the request event. The [[source-stripe-issuing-controls-real-time-authorizations-quickstart|quickstart]] and the CLI forwarding and trigger examples are testing references (guide raw lines 15, 97–99 and 125–142).\n\n## Monitoring and two public-preview fallbacks\n\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `request_history.reason` values `webhook_error` and `webhook_timeout`, and read `request_history.reason_message` for details. An approved response state can accompany an integration error when Autopilot approves on the platform's behalf (raw lines 144–146).\n- **Autopilot** uses predefined rules when the customer integration is down, fails to answer, or provides an invalid response. The guide attributes `webhook_error` to invalid API versions or unprocessable responses, and `webhook_timeout` to its other failure modes. Configuration requires contacting Stripe Support (raw lines 148–157).\n- **Stripe Autopilot** is for dedicated BIN users when the card network cannot reach Stripe. Its created event records `network_fallback`. In the illustrated failure mode, a Stripe decline that did not reach the network can be followed by a network approval, with no Stripe hold and possible later capture. Configuration also goes through Support. See [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing network fallback reason|the dated fallback reason update]] (guide raw lines 159–167).\n\n## Webhook-triggered SMS challenges\n\nThe guide distinguishes generally available [[source-stripe-issuing-controls-fraud-challenges|fraud challenges]] from public-preview triggering through direct webhook responses. For participating Issuing customers the guide describes declining the authorization and including `send_fraud_challenges: [\"sms\"]` (raw lines 169–177).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|December 29, 2026 · Issuing real-time authorizations]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received.",
+        "location": "L23"
+      },
+      {
+        "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive.",
+        "location": "L43"
+      },
+      {
+        "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations).",
+        "location": "L43"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3242-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations#December 29, 2026 · Issuing real-time authorizations|Issuing real-time authorizations]] — December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3242",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at line 174 remains accurate. Both captures support the source and standalone answers. December line 43 clarifies lower approvals and the higher-amount cap with its fuel dispenser exception while retaining November’s positive integer and controllability conditions. The comparison correctly distinguishes the CLI minimum from example edits and preserves the response requirements, balance restriction, timeout and separate preview fallbacks. All three quotes match their current locators. The reciprocal caption is grounded and correctly scoped. Independent review found no material issues, consistent with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3242-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T11:20:49+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "c366ef322e1caff2f7e717aa6d7cfa3a0411c67955caa8f934ad596a2e958947",
+    "deadline": 165,
+    "bytes": 64376,
+    "thread_sha256": "4de8abcf2b25c5f5ffe19f8418f735ae4326f71e0b1b5bde608408481a10b029",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23101,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 185,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:03+00:00",
+    "elapsed": 13.598006583983079,
+    "answer": "909933289fcb7cc6b950cfb4dbb318c53013dace0f39b23414bf61b6183701c8"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T11:20:49+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "c366ef322e1caff2f7e717aa6d7cfa3a0411c67955caa8f934ad596a2e958947",
+    "deadline": 165,
+    "bytes": 64376,
+    "thread_sha256": "4de8abcf2b25c5f5ffe19f8418f735ae4326f71e0b1b5bde608408481a10b029",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23101,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 185,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:03+00:00",
+    "elapsed": 13.598006583983079,
+    "answer": "909933289fcb7cc6b950cfb4dbb318c53013dace0f39b23414bf61b6183701c8"
+  },
+  "source/2/topic-review.json": {
+    "job": "S3242",
+    "attempt": 2,
+    "at": "2026-12-30T11:21:03+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "5b4b742f5d40622a9b8d34b2fd7b20f8ed8106a3fa5e22e99b1f9d09c352945c",
+    "review": "909933289fcb7cc6b950cfb4dbb318c53013dace0f39b23414bf61b6183701c8",
+    "reason": "Topic clear. The existing November route at line 174 remains accurate. Both captures support the source and standalone answers. December line 43 clarifies lower approvals and the higher-amount cap with its fuel dispenser exception while retaining November’s positive integer and controllability conditions. The comparison correctly distinguishes the CLI minimum from example edits and preserves the response requirements, balance restriction, timeout and separate preview fallbacks. All three quotes match their current locators. The reciprocal caption is grounded and correctly scoped. Independent review found no material issues, consistent with the local checks.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received."
+      },
+      {
+        "line": 43,
+        "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive."
+      },
+      {
+        "line": 43,
+        "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations)."
+      }
+    ],
+    "summary": "Your Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount, and Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.",
+    "details": "- Return HTTP `200` with JSON, a supported `Stripe-Version` header and boolean `approved`. The optional `Content-Type` header accepts only `application/json`. If Stripe receives no decision within two seconds, timeout settings or configured public-preview Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.",
+    "change": "On November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).",
+    "locator": "December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.",
+    "caption": "December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+    "definition": "",
+    "answers": [
+      "Your Issuing integration receives `issuing_authorization.request` at its configured synchronous endpoint. Other notifications go to the regular endpoint. Insufficient Issuing funds cause Stripe to deny the authorization without sending the request. Respond within two seconds with HTTP `200`, JSON, a supported `Stripe-Version` and `approved` set to `true` or `false`. The optional `Content-Type` accepts only `application/json`. If `pending_request.is_amount_controllable` is true, an optional positive integer `amount` can approve less than `pending_request.amount`. For higher submissions Stripe approves the requested amount except for fuel dispenser status checks, whose outcome this guide does not specify. Without a timely decision, timeout settings or configured public-preview Autopilot determine approval or decline. After a response, top-level `amount` and `approved` reflect the decision and `pending_request` becomes null (December 29, 2026 lines 9–45 and 103–129). Check `request_history.reason` on `issuing_authorization.created` and `issuing_authorization.updated` because Autopilot can approve despite a webhook error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can lead to capture without a Stripe hold (lines 152–175).",
+      "November 7, 2026 described optional `amount` as controlling the hold. December 29, 2026 specifies that it can approve less than `pending_request.amount` and that Stripe approves the requested amount if you submit more, except for fuel dispenser status checks. Both require a positive integer when supplied and condition amount control on `pending_request.is_amount_controllable` being true (both lines 40–45). Both retain direct JSON decisions with HTTP `200`, required `Stripe-Version` and boolean `approved`, optional `Content-Type` limited to `application/json`, the two-second fallback to timeout settings or configured public-preview Autopilot, and denial without delivery for insufficient Issuing funds (November lines 9–42, 97–99 and 148–157, December lines 9–42, 103–105 and 156–165). December specifies Stripe CLI v1.51.0 or later for local forwarding and adds `--all-snapshot` to the example (November lines 125–139, December lines 131–147). The revised Ruby handler still illustrates `2025-03-31.basil`, and the sample object changes from `issuing_authorization` to `issuing.authorization`. These example edits establish no new required API version or event migration (November lines 47–95 and 108, December lines 47–101 and 114)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T11:20:13+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "36bf64153a2f9b6141bcfe0664b3c81102b9606bf936352d194494c441cab33f",
+    "deadline": 165,
+    "bytes": 61695,
+    "thread_sha256": "000dcd5e6ba38c1a8ae685ea5bbab0475fe2d703a97da126dcc14a6a3f31634e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22319,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1110,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:20:49+00:00",
+    "elapsed": 35.75757533404976,
+    "answer": "17b61034d3af7e286e9eba1f61ac37b8dae43234a5e47743409ba51c4c19d6a4"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T11:20:13+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "36bf64153a2f9b6141bcfe0664b3c81102b9606bf936352d194494c441cab33f",
+    "deadline": 165,
+    "bytes": 61695,
+    "thread_sha256": "000dcd5e6ba38c1a8ae685ea5bbab0475fe2d703a97da126dcc14a6a3f31634e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22319,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1110,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:20:49+00:00",
+    "elapsed": 35.75757533404976,
+    "answer": "17b61034d3af7e286e9eba1f61ac37b8dae43234a5e47743409ba51c4c19d6a4"
+  },
+  "source/3/checks.json": {
+    "job": "S3242",
+    "stage": "source",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "result_sha256": "7d7f60713372f78c5995ca8f1b181673615033b0312e0086c257afe8b8f7a1a4",
+    "findings": []
+  },
+  "source/3/first-pass.json": {
+    "attempt": 3,
+    "job": "S3242",
+    "receipt": "2890785b8695772068dd6d28fd10f8dd39dd7af1332145d878031c6b20ac70a4",
+    "cues": "b3c92e971255742b64c9d4ef6064c0154cb0bd72a93d79563de8e7f06250c77c",
+    "findings": [],
+    "seconds": 0.0007101669907569885
+  },
+  "source/3/input.json": {
+    "job_id": "S3242",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-issuing-controls-real-time-authorizations.md",
+    "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authorizations",
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "concept": "stripe-issuing",
+    "source_baseline": "f754b47dc6eab482f445f0bca5572d42244a58072ad07908c2c6a7c2662a6ebc",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/3/receipt.json": {
+    "job_id": "S3242",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Stripe Issuing — Real-time authorizations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, autopilot]\n---\n\n## December 29, 2026 · Issuing real-time authorizations\n\nYour Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount, and Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.\n\n- Return HTTP `200` with JSON, a supported `Stripe-Version` header, `Content-Type: application/json` and boolean `approved`. If Stripe receives no decision within two seconds, timeout settings or configured public-preview Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.\n\n> [!warning] Contradiction\n> The December 29, 2026 Issuing real-time authorizations response table marks `Content-Type` optional and accepts only `application/json` (line 36). The same day's Set up and manage real-time authorizations quickstart requires `Content-Type: application/json` when returning the decision in the webhook response body (line 275). Include the header for that operation.\n\nOn November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|Issuing real-time authorizations, December 29]] · December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.\n\nRelated December 29 guidance — [[source-stripe-issuing-controls-real-time-authorizations-quickstart#December 29, 2026 · Set up and manage real-time authorizations|Set up and manage real-time authorizations]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers direct responses to the synchronous `issuing_authorization.request` at a configured Issuing endpoint. Other notifications go to the regular webhook endpoint. The [[source-stripe-api-issuing-authorizations-approve#Overview|Approve]] and [[source-stripe-api-issuing-authorizations-decline#Overview|Decline]] endpoint references are deprecated and point to this response path. See [[stripe-issuing#Authorizations and transactions]] and the separate [[source-stripe-issuing-controls-real-time-authentications|synchronous Authentication guide]] for the preceding 3DS decision flow (authorization guide raw lines 5–23).\n\n## Response, amount, and timeout\n\n- Return HTTP 200 with JSON and boolean `approved`. The guide’s response table requires `Stripe-Version` and lists `Content-Type` as optional with `application/json` the sole accepted value. Optional `amount` must be positive and applies only when `pending_request.is_amount_controllable` is true. Metadata is optional. The guide’s Ruby example uses `2025-03-31.basil` (raw lines 25–45 and 84–95).\n- The incoming requested amount is in `pending_request.amount`. The request’s top-level `amount=0` and `approved=false` are initial placeholders. After a response, the decision and final amount populate the top-level fields and `pending_request` becomes null. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request fields and decision history]] (guide raw lines 101–123).\n- If Stripe receives no decision within two seconds, the result follows configured timeout settings or configured Autopilot. Insufficient Issuing balance causes a denial before delivery of the request event. The [[source-stripe-issuing-controls-real-time-authorizations-quickstart|quickstart]] and the CLI forwarding and trigger examples are testing references (guide raw lines 15, 97–99 and 125–142).\n\n## Monitoring and two public-preview fallbacks\n\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `request_history.reason` values `webhook_error` and `webhook_timeout`, and read `request_history.reason_message` for details. An approved response state can accompany an integration error when Autopilot approves on the platform's behalf (raw lines 144–146).\n- **Autopilot** uses predefined rules when the customer integration is down, fails to answer, or provides an invalid response. The guide attributes `webhook_error` to invalid API versions or unprocessable responses, and `webhook_timeout` to its other failure modes. Configuration requires contacting Stripe Support (raw lines 148–157).\n- **Stripe Autopilot** is for dedicated BIN users when the card network cannot reach Stripe. Its created event records `network_fallback`. In the illustrated failure mode, a Stripe decline that did not reach the network can be followed by a network approval, with no Stripe hold and possible later capture. Configuration also goes through Support. See [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing network fallback reason|the dated fallback reason update]] (guide raw lines 159–167).\n\n## Webhook-triggered SMS challenges\n\nThe guide distinguishes generally available [[source-stripe-issuing-controls-fraud-challenges|fraud challenges]] from public-preview triggering through direct webhook responses. For participating Issuing customers the guide describes declining the authorization and including `send_fraud_challenges: [\"sms\"]` (raw lines 169–177).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|December 29, 2026 · Issuing real-time authorizations]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received.",
+        "location": "L23"
+      },
+      {
+        "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive.",
+        "location": "L43"
+      },
+      {
+        "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations).",
+        "location": "L43"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3242-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations#December 29, 2026 · Issuing real-time authorizations|Issuing real-time authorizations]] — December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md",
+    "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "S3242",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The historical November route at line 174 remains accurate. The December chapter, both standalone answers and reciprocal caption are independently grounded in the supplied captures. The chapter and answers correctly distinguish the optional header in both authorization tables at line 36 from the December quickstart requirement at line 275 and instruct readers to include it for body decisions. Both captures support the retained amount conditions, timeout, balance and fallback qualifications. December line 43 supports the clarified amount cap and fuel dispenser exception. The comparison separates the CLI requirement from example changes. All three quotes match their current locators. No material findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3242-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-30T11:26:57+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "2ecf5a4fa1967d81cbb7df7ee1d2ac529748ffe93cadf9d80674ab2a9fc100e5",
+    "deadline": 165,
+    "bytes": 70545,
+    "thread_sha256": "a97ac24be23ca45331209d68bfae1d45e9bcb323eaa1d8437817e6f32c0236ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24422,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 197,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:27:13+00:00",
+    "elapsed": 16.108958292054012,
+    "answer": "b2203280a3f652e44be4f723525bda25ade389a167e1987bce498fd13e595ecf"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-30T11:26:57+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "2ecf5a4fa1967d81cbb7df7ee1d2ac529748ffe93cadf9d80674ab2a9fc100e5",
+    "deadline": 165,
+    "bytes": 70545,
+    "thread_sha256": "a97ac24be23ca45331209d68bfae1d45e9bcb323eaa1d8437817e6f32c0236ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24422,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 197,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:27:13+00:00",
+    "elapsed": 16.108958292054012,
+    "answer": "b2203280a3f652e44be4f723525bda25ade389a167e1987bce498fd13e595ecf"
+  },
+  "source/3/topic-review.json": {
+    "job": "S3242",
+    "attempt": 3,
+    "at": "2026-12-30T11:27:13+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "5b4b742f5d40622a9b8d34b2fd7b20f8ed8106a3fa5e22e99b1f9d09c352945c",
+    "review": "b2203280a3f652e44be4f723525bda25ade389a167e1987bce498fd13e595ecf",
+    "reason": "Topic clear. The historical November route at line 174 remains accurate. The December chapter, both standalone answers and reciprocal caption are independently grounded in the supplied captures. The chapter and answers correctly distinguish the optional header in both authorization tables at line 36 from the December quickstart requirement at line 275 and instruct readers to include it for body decisions. Both captures support the retained amount conditions, timeout, balance and fallback qualifications. December line 43 supports the clarified amount cap and fuel dispenser exception. The comparison separates the CLI requirement from example changes. All three quotes match their current locators. No material findings remain.",
+    "decisions": []
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received."
+      },
+      {
+        "line": 43,
+        "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive."
+      },
+      {
+        "line": 43,
+        "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations)."
+      }
+    ],
+    "summary": "Your Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount, and Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.",
+    "details": "- Return HTTP `200` with JSON, a supported `Stripe-Version` header, `Content-Type: application/json` and boolean `approved`. If Stripe receives no decision within two seconds, timeout settings or configured public-preview Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.\n\n> [!warning] Contradiction\n> The December 29, 2026 Issuing real-time authorizations response table marks `Content-Type` optional and accepts only `application/json` (line 36). The same day's Set up and manage real-time authorizations quickstart requires `Content-Type: application/json` when returning the decision in the webhook response body (line 275). Include the header for that operation.",
+    "change": "On November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).",
+    "locator": "December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.",
+    "caption": "December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+    "definition": "",
+    "answers": [
+      "Your Issuing integration receives `issuing_authorization.request` at its configured synchronous endpoint. Other notifications go to the regular endpoint. Insufficient Issuing funds cause Stripe to deny the authorization without sending the request. Respond within two seconds with HTTP `200`, JSON, a supported `Stripe-Version` and `approved` set to `true` or `false`. Include `Content-Type: application/json` when returning the decision in the response body. The December 29, 2026 Issuing real-time authorizations table marks that header optional and accepts only `application/json` (line 36), but the same day's Set up and manage real-time authorizations quickstart explicitly requires it for a body decision (line 275). If `pending_request.is_amount_controllable` is true, an optional positive integer `amount` can approve less than `pending_request.amount`. For higher submissions Stripe approves the requested amount except for fuel dispenser status checks, whose outcome this guide does not specify. Without a timely decision, timeout settings or configured public-preview Autopilot determine approval or decline. After a response, top-level `amount` and `approved` reflect the decision and `pending_request` becomes null (December 29, 2026 authorization guide lines 9–45 and 103–129). Check `request_history.reason` on `issuing_authorization.created` and `issuing_authorization.updated` because Autopilot can approve despite a webhook error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can lead to capture without a Stripe hold (lines 152–175).",
+      "November 7, 2026 described optional `amount` as controlling the hold. December 29, 2026 specifies that it can approve less than `pending_request.amount` and that Stripe approves the requested amount if you submit more, except for fuel dispenser status checks. Both require a positive integer when supplied and condition amount control on `pending_request.is_amount_controllable` being true (both lines 40–45). Both retain direct JSON decisions with HTTP `200`, required `Stripe-Version` and boolean `approved`, the two-second fallback to timeout settings or configured public-preview Autopilot, and denial without delivery for insufficient Issuing funds (November lines 9–42, 97–99 and 148–157, December lines 9–42, 103–105 and 156–165). Both Issuing real-time authorizations tables mark `Content-Type` optional and accept only `application/json` (both line 36). The December 29, 2026 Set up and manage real-time authorizations quickstart requires `Content-Type: application/json` for decisions returned in the response body (line 275). Include it for that operation. December specifies Stripe CLI v1.51.0 or later for local forwarding and adds `--all-snapshot` to the example (November lines 125–139, December lines 131–147). The revised Ruby handler still illustrates `2025-03-31.basil`, and the sample object changes from `issuing_authorization` to `issuing.authorization`. These example edits establish no new required API version or event migration (November lines 47–95 and 108, December lines 47–101 and 114)."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-30T11:26:19+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "6e3fc4810e747d372d737522c9fcb5e6e08ef896e5c15e2e1667fdb5a26e3afa",
+    "deadline": 165,
+    "bytes": 70761,
+    "thread_sha256": "e5ca5d40fcf27f85db96deabcaab102cad17cd84e84adef16daec7c4498b49e4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24243,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1374,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:26:57+00:00",
+    "elapsed": 37.88440404110588,
+    "answer": "9c5f8f28c020208483e74533888ecf07cc1d2764a404c3e000577a906e3fa2ae"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-30T11:26:19+00:00",
+    "job": "S3242",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "6e3fc4810e747d372d737522c9fcb5e6e08ef896e5c15e2e1667fdb5a26e3afa",
+    "deadline": 165,
+    "bytes": 70761,
+    "thread_sha256": "e5ca5d40fcf27f85db96deabcaab102cad17cd84e84adef16daec7c4498b49e4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24243,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1374,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:26:57+00:00",
+    "elapsed": 37.88440404110588,
+    "answer": "9c5f8f28c020208483e74533888ecf07cc1d2764a404c3e000577a906e3fa2ae"
+  },
+  "source/approved.json": {
+    "job": "S3242",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "S3242",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"Stripe Issuing — Real-time authorizations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, autopilot]\n---\n\n## December 29, 2026 · Issuing real-time authorizations\n\nYour Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount, and Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.\n\n- Return HTTP `200` with JSON, a supported `Stripe-Version` header, `Content-Type: application/json` and boolean `approved`. If Stripe receives no decision within two seconds, timeout settings or configured public-preview Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.\n\n> [!warning] Contradiction\n> The December 29, 2026 Issuing real-time authorizations response table marks `Content-Type` optional and accepts only `application/json` (line 36). The same day's Set up and manage real-time authorizations quickstart requires `Content-Type: application/json` when returning the decision in the webhook response body (line 275). Include the header for that operation.\n\nOn November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|Issuing real-time authorizations, December 29]] · December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.\n\nRelated December 29 guidance — [[source-stripe-issuing-controls-real-time-authorizations-quickstart#December 29, 2026 · Set up and manage real-time authorizations|Set up and manage real-time authorizations]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers direct responses to the synchronous `issuing_authorization.request` at a configured Issuing endpoint. Other notifications go to the regular webhook endpoint. The [[source-stripe-api-issuing-authorizations-approve#Overview|Approve]] and [[source-stripe-api-issuing-authorizations-decline#Overview|Decline]] endpoint references are deprecated and point to this response path. See [[stripe-issuing#Authorizations and transactions]] and the separate [[source-stripe-issuing-controls-real-time-authentications|synchronous Authentication guide]] for the preceding 3DS decision flow (authorization guide raw lines 5–23).\n\n## Response, amount, and timeout\n\n- Return HTTP 200 with JSON and boolean `approved`. The guide’s response table requires `Stripe-Version` and lists `Content-Type` as optional with `application/json` the sole accepted value. Optional `amount` must be positive and applies only when `pending_request.is_amount_controllable` is true. Metadata is optional. The guide’s Ruby example uses `2025-03-31.basil` (raw lines 25–45 and 84–95).\n- The incoming requested amount is in `pending_request.amount`. The request’s top-level `amount=0` and `approved=false` are initial placeholders. After a response, the decision and final amount populate the top-level fields and `pending_request` becomes null. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request fields and decision history]] (guide raw lines 101–123).\n- If Stripe receives no decision within two seconds, the result follows configured timeout settings or configured Autopilot. Insufficient Issuing balance causes a denial before delivery of the request event. The [[source-stripe-issuing-controls-real-time-authorizations-quickstart|quickstart]] and the CLI forwarding and trigger examples are testing references (guide raw lines 15, 97–99 and 125–142).\n\n## Monitoring and two public-preview fallbacks\n\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `request_history.reason` values `webhook_error` and `webhook_timeout`, and read `request_history.reason_message` for details. An approved response state can accompany an integration error when Autopilot approves on the platform's behalf (raw lines 144–146).\n- **Autopilot** uses predefined rules when the customer integration is down, fails to answer, or provides an invalid response. The guide attributes `webhook_error` to invalid API versions or unprocessable responses, and `webhook_timeout` to its other failure modes. Configuration requires contacting Stripe Support (raw lines 148–157).\n- **Stripe Autopilot** is for dedicated BIN users when the card network cannot reach Stripe. Its created event records `network_fallback`. In the illustrated failure mode, a Stripe decline that did not reach the network can be followed by a network approval, with no Stripe hold and possible later capture. Configuration also goes through Support. See [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing network fallback reason|the dated fallback reason update]] (guide raw lines 159–167).\n\n## Webhook-triggered SMS challenges\n\nThe guide distinguishes generally available [[source-stripe-issuing-controls-fraud-challenges|fraud challenges]] from public-preview triggering through direct webhook responses. For participating Issuing customers the guide describes declining the authorization and including `send_fraud_challenges: [\"sms\"]` (raw lines 169–177).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|December 29, 2026 · Issuing real-time authorizations]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received.",
+          "location": "L23"
+        },
+        {
+          "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive.",
+          "location": "L43"
+        },
+        {
+          "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations).",
+          "location": "L43"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3242-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations#December 29, 2026 · Issuing real-time authorizations|Issuing real-time authorizations]] — December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md",
+      "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 23,
+          "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received."
+        },
+        {
+          "line": 43,
+          "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive."
+        },
+        {
+          "line": 43,
+          "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations)."
+        }
+      ],
+      "summary": "Your Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount, and Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.",
+      "details": "- Return HTTP `200` with JSON, a supported `Stripe-Version` header, `Content-Type: application/json` and boolean `approved`. If Stripe receives no decision within two seconds, timeout settings or configured public-preview Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.\n\n> [!warning] Contradiction\n> The December 29, 2026 Issuing real-time authorizations response table marks `Content-Type` optional and accepts only `application/json` (line 36). The same day's Set up and manage real-time authorizations quickstart requires `Content-Type: application/json` when returning the decision in the webhook response body (line 275). Include the header for that operation.",
+      "change": "On November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).",
+      "locator": "December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.",
+      "caption": "December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+      "definition": "",
+      "answers": [
+        "Your Issuing integration receives `issuing_authorization.request` at its configured synchronous endpoint. Other notifications go to the regular endpoint. Insufficient Issuing funds cause Stripe to deny the authorization without sending the request. Respond within two seconds with HTTP `200`, JSON, a supported `Stripe-Version` and `approved` set to `true` or `false`. Include `Content-Type: application/json` when returning the decision in the response body. The December 29, 2026 Issuing real-time authorizations table marks that header optional and accepts only `application/json` (line 36), but the same day's Set up and manage real-time authorizations quickstart explicitly requires it for a body decision (line 275). If `pending_request.is_amount_controllable` is true, an optional positive integer `amount` can approve less than `pending_request.amount`. For higher submissions Stripe approves the requested amount except for fuel dispenser status checks, whose outcome this guide does not specify. Without a timely decision, timeout settings or configured public-preview Autopilot determine approval or decline. After a response, top-level `amount` and `approved` reflect the decision and `pending_request` becomes null (December 29, 2026 authorization guide lines 9–45 and 103–129). Check `request_history.reason` on `issuing_authorization.created` and `issuing_authorization.updated` because Autopilot can approve despite a webhook error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can lead to capture without a Stripe hold (lines 152–175).",
+        "November 7, 2026 described optional `amount` as controlling the hold. December 29, 2026 specifies that it can approve less than `pending_request.amount` and that Stripe approves the requested amount if you submit more, except for fuel dispenser status checks. Both require a positive integer when supplied and condition amount control on `pending_request.is_amount_controllable` being true (both lines 40–45). Both retain direct JSON decisions with HTTP `200`, required `Stripe-Version` and boolean `approved`, the two-second fallback to timeout settings or configured public-preview Autopilot, and denial without delivery for insufficient Issuing funds (November lines 9–42, 97–99 and 148–157, December lines 9–42, 103–105 and 156–165). Both Issuing real-time authorizations tables mark `Content-Type` optional and accept only `application/json` (both line 36). The December 29, 2026 Set up and manage real-time authorizations quickstart requires `Content-Type: application/json` for decisions returned in the response body (line 275). Include it for that operation. December specifies Stripe CLI v1.51.0 or later for local forwarding and adds `--all-snapshot` to the example (November lines 125–139, December lines 131–147). The revised Ruby handler still illustrates `2025-03-31.basil`, and the sample object changes from `issuing_authorization` to `issuing.authorization`. These example edits establish no new required API version or event migration (November lines 47–95 and 108, December lines 47–101 and 114)."
+      ]
+    },
+    "review": {
+      "job_id": "S3242",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The historical November route at line 174 remains accurate. The December chapter, both standalone answers and reciprocal caption are independently grounded in the supplied captures. The chapter and answers correctly distinguish the optional header in both authorization tables at line 36 from the December quickstart requirement at line 275 and instruct readers to include it for body decisions. Both captures support the retained amount conditions, timeout, balance and fallback qualifications. December line 43 supports the clarified amount cap and fuel dispenser exception. The comparison separates the CLI requirement from example changes. All three quotes match their current locators. No material findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3242-route"
+      ]
+    },
+    "review_sha256": "b2203280a3f652e44be4f723525bda25ade389a167e1987bce498fd13e595ecf",
+    "worker_sha256": "9c5f8f28c020208483e74533888ecf07cc1d2764a404c3e000577a906e3fa2ae",
+    "baseline": "f754b47dc6eab482f445f0bca5572d42244a58072ad07908c2c6a7c2662a6ebc"
+  },
+  "source/before-merge-approval.json": {
+    "job": "S3242",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3242",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Issuing — Real-time authorizations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, autopilot]\n---\n\n## December 29, 2026 · Issuing real-time authorizations\n\nYour Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount, and Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.\n\n- Return HTTP `200` with JSON, a supported `Stripe-Version` header and boolean `approved`. The optional `Content-Type` header accepts only `application/json`. If Stripe receives no decision within two seconds, timeout settings or configured public-preview Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.\n\nOn November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|Issuing real-time authorizations, December 29]] · December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers direct responses to the synchronous `issuing_authorization.request` at a configured Issuing endpoint. Other notifications go to the regular webhook endpoint. The [[source-stripe-api-issuing-authorizations-approve#Overview|Approve]] and [[source-stripe-api-issuing-authorizations-decline#Overview|Decline]] endpoint references are deprecated and point to this response path. See [[stripe-issuing#Authorizations and transactions]] and the separate [[source-stripe-issuing-controls-real-time-authentications|synchronous Authentication guide]] for the preceding 3DS decision flow (authorization guide raw lines 5–23).\n\n## Response, amount, and timeout\n\n- Return HTTP 200 with JSON and boolean `approved`. The guide’s response table requires `Stripe-Version` and lists `Content-Type` as optional with `application/json` the sole accepted value. Optional `amount` must be positive and applies only when `pending_request.is_amount_controllable` is true. Metadata is optional. The guide’s Ruby example uses `2025-03-31.basil` (raw lines 25–45 and 84–95).\n- The incoming requested amount is in `pending_request.amount`. The request’s top-level `amount=0` and `approved=false` are initial placeholders. After a response, the decision and final amount populate the top-level fields and `pending_request` becomes null. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request fields and decision history]] (guide raw lines 101–123).\n- If Stripe receives no decision within two seconds, the result follows configured timeout settings or configured Autopilot. Insufficient Issuing balance causes a denial before delivery of the request event. The [[source-stripe-issuing-controls-real-time-authorizations-quickstart|quickstart]] and the CLI forwarding and trigger examples are testing references (guide raw lines 15, 97–99 and 125–142).\n\n## Monitoring and two public-preview fallbacks\n\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `request_history.reason` values `webhook_error` and `webhook_timeout`, and read `request_history.reason_message` for details. An approved response state can accompany an integration error when Autopilot approves on the platform's behalf (raw lines 144–146).\n- **Autopilot** uses predefined rules when the customer integration is down, fails to answer, or provides an invalid response. The guide attributes `webhook_error` to invalid API versions or unprocessable responses, and `webhook_timeout` to its other failure modes. Configuration requires contacting Stripe Support (raw lines 148–157).\n- **Stripe Autopilot** is for dedicated BIN users when the card network cannot reach Stripe. Its created event records `network_fallback`. In the illustrated failure mode, a Stripe decline that did not reach the network can be followed by a network approval, with no Stripe hold and possible later capture. Configuration also goes through Support. See [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing network fallback reason|the dated fallback reason update]] (guide raw lines 159–167).\n\n## Webhook-triggered SMS challenges\n\nThe guide distinguishes generally available [[source-stripe-issuing-controls-fraud-challenges|fraud challenges]] from public-preview triggering through direct webhook responses. For participating Issuing customers the guide describes declining the authorization and including `send_fraud_challenges: [\"sms\"]` (raw lines 169–177).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-12-29|December 29, 2026 · Issuing real-time authorizations]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received.",
+          "location": "L23"
+        },
+        {
+          "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive.",
+          "location": "L43"
+        },
+        {
+          "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations).",
+          "location": "L43"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3242-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations#December 29, 2026 · Issuing real-time authorizations|Issuing real-time authorizations]] — December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md",
+      "raw_sha256": "5e0079521f5c35b2f539f2b52d79c40f119d2e36028519ecc1e88ade28e63a4d",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 23,
+          "text": "Respond to the `issuing_authorization.request` webhook event directly to either approve or decline an authorization after it’s received."
+        },
+        {
+          "line": 43,
+          "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive."
+        },
+        {
+          "line": 43,
+          "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations)."
+        }
+      ],
+      "summary": "Your Issuing integration can approve or decline an authorization by responding directly to `issuing_authorization.request`. When `pending_request.is_amount_controllable` is true, you can approve a lower positive amount, and Stripe caps higher submissions at the requested amount except for fuel dispenser status checks.",
+      "details": "- Return HTTP `200` with JSON, a supported `Stripe-Version` header and boolean `approved`. The optional `Content-Type` header accepts only `application/json`. If Stripe receives no decision within two seconds, timeout settings or configured public-preview Autopilot determine the outcome. Insufficient Issuing funds cause denial before webhook delivery.\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `webhook_error` and `webhook_timeout` in `request_history.reason`. Autopilot can approve despite an integration error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can result in capture without a Stripe hold.",
+      "change": "On November 7, 2026, the guide described controlling the hold with a positive optional integer when `pending_request.is_amount_controllable` was true. On December 29, 2026, it retained those conditions and specified lower approvals and the requested-amount cap on higher submissions, except for fuel dispenser status checks (both line 43). Local testing now specifies Stripe CLI v1.51.0 or later and shows `--all-snapshot` (November lines 125–132, December lines 131–140).",
+      "locator": "December 29, 2026 lines 9–45, 103–129, 131–148 and 152–185 cover endpoint routing, response fields, timeout, balance, decision readback, local testing, monitoring, fallbacks and preview SMS challenges.",
+      "caption": "December 2026 Stripe Issuing guide to answering synchronous authorization requests and approving lower positive amounts when `pending_request.is_amount_controllable` is true.",
+      "definition": "",
+      "answers": [
+        "Your Issuing integration receives `issuing_authorization.request` at its configured synchronous endpoint. Other notifications go to the regular endpoint. Insufficient Issuing funds cause Stripe to deny the authorization without sending the request. Respond within two seconds with HTTP `200`, JSON, a supported `Stripe-Version` and `approved` set to `true` or `false`. The optional `Content-Type` accepts only `application/json`. If `pending_request.is_amount_controllable` is true, an optional positive integer `amount` can approve less than `pending_request.amount`. For higher submissions Stripe approves the requested amount except for fuel dispenser status checks, whose outcome this guide does not specify. Without a timely decision, timeout settings or configured public-preview Autopilot determine approval or decline. After a response, top-level `amount` and `approved` reflect the decision and `pending_request` becomes null (December 29, 2026 lines 9–45 and 103–129). Check `request_history.reason` on `issuing_authorization.created` and `issuing_authorization.updated` because Autopilot can approve despite a webhook error. Separate public-preview Stripe Autopilot covers dedicated BIN users when the card network cannot reach Stripe. A network approval after an undelivered Stripe decline can lead to capture without a Stripe hold (lines 152–175).",
+        "November 7, 2026 described optional `amount` as controlling the hold. December 29, 2026 specifies that it can approve less than `pending_request.amount` and that Stripe approves the requested amount if you submit more, except for fuel dispenser status checks. Both require a positive integer when supplied and condition amount control on `pending_request.is_amount_controllable` being true (both lines 40–45). Both retain direct JSON decisions with HTTP `200`, required `Stripe-Version` and boolean `approved`, optional `Content-Type` limited to `application/json`, the two-second fallback to timeout settings or configured public-preview Autopilot, and denial without delivery for insufficient Issuing funds (November lines 9–42, 97–99 and 148–157, December lines 9–42, 103–105 and 156–165). December specifies Stripe CLI v1.51.0 or later for local forwarding and adds `--all-snapshot` to the example (November lines 125–139, December lines 131–147). The revised Ruby handler still illustrates `2025-03-31.basil`, and the sample object changes from `issuing_authorization` to `issuing.authorization`. These example edits establish no new required API version or event migration (November lines 47–95 and 108, December lines 47–101 and 114)."
+      ]
+    },
+    "review": {
+      "job_id": "S3242",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at line 174 remains accurate. Both captures support the source and standalone answers. December line 43 clarifies lower approvals and the higher-amount cap with its fuel dispenser exception while retaining November’s positive integer and controllability conditions. The comparison correctly distinguishes the CLI minimum from example edits and preserves the response requirements, balance restriction, timeout and separate preview fallbacks. All three quotes match their current locators. The reciprocal caption is grounded and correctly scoped. Independent review found no material issues, consistent with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3242-route"
+      ]
+    },
+    "review_sha256": "909933289fcb7cc6b950cfb4dbb318c53013dace0f39b23414bf61b6183701c8",
+    "worker_sha256": "17b61034d3af7e286e9eba1f61ac37b8dae43234a5e47743409ba51c4c19d6a4",
+    "baseline": "f754b47dc6eab482f445f0bca5572d42244a58072ad07908c2c6a7c2662a6ebc"
+  }
+}

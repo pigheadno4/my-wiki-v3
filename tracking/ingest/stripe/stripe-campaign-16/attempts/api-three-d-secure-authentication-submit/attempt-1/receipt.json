@@ -1,0 +1,77 @@
+{
+  "job_id": "api-three-d-secure-authentication-submit",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/three-d-secure/authentication/submit",
+  "raw_path": "raw/stripe-api-three-d-secure-authentication-submit-2026-11-07.md",
+  "raw_sha256": "23559629aee90f1fa3be9606f64210c1170d820ffcce589c82e3ae99e80ac9c1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 36
+    },
+    {
+      "start": 37,
+      "end": 73
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can submit a 3DS Authentication object when it has status `requires_submission`.",
+      "location": "raw/stripe-api-three-d-secure-authentication-submit-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-three-d-secure-authentication-submit-2026-11-07.md:14"
+    },
+    {
+      "text": "\"outcome\": \"attempt_acknowledged\"",
+      "location": "raw/stripe-api-three-d-secure-authentication-submit-2026-11-07.md:52"
+    },
+    {
+      "text": "\"status\": \"succeeded\"",
+      "location": "raw/stripe-api-three-d-secure-authentication-submit-2026-11-07.md:54"
+    },
+    {
+      "text": "The fingerprinting result of the issuer fingerprinting step.",
+      "location": "raw/stripe-api-three-d-secure-authentication-submit-2026-11-07.md:64"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 467–471",
+      "finding": "Indexes Standalone 3DS, the authentication-flow guide and separate 3DS result import."
+    },
+    {
+      "path": "wiki/sources/source-stripe-standalone-3ds.md",
+      "scope": "Lines 15–37",
+      "finding": "Covers standalone sequencing and separately identifies the cancelable states, but lacks a Submit API entry specifying the allowed state and the status/outcome fixture."
+    },
+    {
+      "path": "wiki/concepts/stripe-3d-secure.md",
+      "scope": "Lines 126–132",
+      "finding": "Routes Standalone 3DS and distinguishes authentication from authorization and liability shift."
+    }
+  ],
+  "findings": [
+    "Submit accepts a 3DS Authentication in requires_submission. The endpoint is POST /v1/three_d_secure/authentications/{id}/submit with required ID, optional fingerprinting_result and optional metadata.",
+    "The request fixture shows Endive and fingerprinting_result. The response is a 3DS Authentication, with a non-live browser fixture that requests frictionless processing, and has status succeeded and outcome attempt_acknowledged.",
+    "The capture does not give endpoint error shapes, a complete state machine, or payment and liability outcomes."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Standalone 3DS source describes submission in the sequence and has a dedicated Cancel section. It leaves the exact Submit state gate and the status-versus-outcome combination unindexed.",
+  "proposed_routing": "Extend the Authentication Sequence and Payment Boundary section in wiki/sources/source-stripe-standalone-3ds.md with the Submit API and link through the Standalone 3DS concept.",
+  "uncertainties": [
+    "The fingerprinting and submit guide links give navigation. This endpoint does not define when fingerprint data is available or how to obtain it.",
+    "The specimen does not establish outcomes for all modes, responses to other states or any downstream payment or liability result."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/three-d-secure/authentication/submit documents POST `/v1/three_d_secure/authentications/{id}/submit` for a 3DS Authentication in `requires_submission`. The Authentication ID is required. `fingerprinting_result` from issuer fingerprinting and the `metadata` map are optional. The secret-key example uses `Stripe-Version: 2026-10-28.endive` and sends `fingerprinting_result`. The endpoint returns a 3DS Authentication. The browser test fixture has `livemode: false`, a frictionless preference, `status: succeeded` and `outcome: attempt_acknowledged`. The page gives no response for an invalid state, no complete outcome map, and no evidence of payment authorization or liability shift (raw lines 5-15, 20-54, 58-73).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/three-d-secure/authentication/submit by extending Authentication Sequence and Payment Boundary in `wiki/sources/source-stripe-standalone-3ds.md`, reached through the Stripe index and the Standalone 3DS concept. The existing route describes the sequence and the separate Cancel state gate, leaving a retrieval gap for the Submit gate and its differentiated status/outcome fixture. The endpoint conditions and optional fields are factual. The issuer-fingerprinting and related guide links are navigation. Preserve the `requires_submission` restriction, non-live `succeeded` versus `attempt_acknowledged` example, and absent failure and downstream payment evidence (raw lines 7-15, 47-54, 58-73)."
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3241",
+    "stage": "source",
+    "raw_sha256": "32db0e7b85bf86040aafe2c69c779727a851a6890c57f55ce41d64f0c1753a44",
+    "result_sha256": "44afc1d30a341c185f63c6e6f26290bb46fc59b64d074e37bb3bad9a4bd3f445",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3241",
+    "receipt": "e8d38cb0d879bf047ff072057e365bfc9f0db9732a369e3989636e402d967336",
+    "cues": "d3fbc87060ed30c6065dad2321f528a65e10b3c4144514489f43955f5f2dd9c2",
+    "findings": [],
+    "seconds": 0.00042020902037620544
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "eb1b9ca6b691d8d7c2ee01fdd5edd7780246d62d83573ebba05526094c86abff",
+    "initial": {
+      "attempt": 1,
+      "job": "S3241",
+      "receipt": "e8d38cb0d879bf047ff072057e365bfc9f0db9732a369e3989636e402d967336",
+      "cues": "d3fbc87060ed30c6065dad2321f528a65e10b3c4144514489f43955f5f2dd9c2",
+      "findings": [],
+      "seconds": 0.0005814998876303434
+    },
+    "clock": 1821241.642375583
+  },
+  "source/1/input.json": {
+    "job_id": "S3241",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-controls-real-time-authentications.md",
+    "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authentications",
+    "raw_path": "raw/stripe-issuing-controls-real-time-authentications-2026-12-29.md",
+    "raw_sha256": "32db0e7b85bf86040aafe2c69c779727a851a6890c57f55ce41d64f0c1753a44",
+    "concept": "stripe-issuing",
+    "source_baseline": "2db5483e7e569db0c44e6671dc423940f72d43aa1000b1d8631a924f9df57fdd",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3241",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Real-time authentications\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authentications\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authentications-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authentications-2026-11-07.md\"\ntags: [stripe, issuing, authentication, 3ds, webhooks]\n---\n\n## December 29, 2026 · Issuing real-time authentications\n\nEligible, supported Stripe Issuing integrations can approve or decline a 3DS authentication without a challenge or request a cardholder challenge by responding directly to `issuing_authentication.decision`. Confirm eligibility and request access through your Stripe account manager or Stripe Support.\n\nConfigure the authentication-only synchronous endpoint in Issuing Dashboard settings. Other notifications go to the regular webhook endpoint. Filter the request body's Event object by `type` and return HTTP 200 with a JSON `challenge` object containing `challenge.decision` and a required `Stripe-Version` header in `YYYY-MM-DD` format.\n\n- `approve_without_challenge`, `decline_without_challenge` and `challenge_cardholder` lead respectively to `approved`, `failed` and `requires_api_approval` with `challenge.decision_reason` set to `webhook_response`. Stripe sends `issuing_authentication.updated` after processing the response.\n- If Stripe receives no response within three seconds or cannot process it successfully, Stripe sets `challenge.decision` to `challenge_cardholder` with reason `webhook_timeout` or `stripe_error` respectively. An invalid response produces `webhook_error` and a `challenge.decision_reason_message`. The guide specifies no fallback decision for that case.\n\n> [!warning] Contradiction\n> The header table marks `Content-Type` optional and accepts only `application/json`. The response instructions require `Content-Type: application/json` when sending a decision in the body (lines 50 and 74).\n\nOn November 7, 2026, the table printed `YYYY-dd-mm`, labeled `challenge` Boolean and listed `decision` separately. On December 29, 2026, it specifies `YYYY-MM-DD` and a required object with required `challenge.decision`, adding a JSON example consistent with the unchanged Ruby example (both captures, lines 49–57 and 119–126). November associated null `challenge` and `pending_challenge_decisions` with the update despite the singular request fixture. December places null `challenge` and `pending_challenge_decision` on the request before the separate update (both, lines 29–32 and 76–78). December replaces November's `cardholder_challenge` wording with explicit `challenge_cardholder` decisions and reason fields for timeout and Stripe processing failure. The three-second deadline and invalid-response diagnostics remain unchanged (both, lines 136–144).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authentications-2026-12-29|Issuing real-time authentications, December 29]] · Availability and endpoint routing, lines 9–17. Webhook response, lines 43–58. Event handling and outcomes, lines 66–78. Ruby example, lines 104–126. Webhook timeouts and errors, lines 132–144.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes a synchronous 3DS Authentication decision webhook for eligible supported Issuing integrations. It directs readers to a Stripe account manager or Support to confirm access. Configure the Authentication endpoint in the Issuing Dashboard settings. Stripe sends `issuing_authentication.decision` there, while other notices use the regular webhook endpoint. This event is for the Authentication stage. The [[source-stripe-api-events-types#Selection and preview scope|Event Types selection section]] covers the separate `issuing_authorization.request` authorization event. See [[stripe-issuing#Authorizations and transactions]], [[stripe-3d-secure#Definition]], and the [[source-stripe-issuing-controls-issuer-app-authentications|issuer-app challenge workflow]] for related context (raw lines 9–17 and 64–78).\n\n## Response and readback\n\nThe guide describes an HTTP 200 JSON response and lists three values for `challenge.decision`. In its outcome paragraph, `approve_without_challenge` leads to `approved`, `decline_without_challenge` leads to `failed`, and `challenge_cardholder` leads to `requires_api_approval`. It describes a discrete `issuing_authentication.updated` after processing and names `webhook_response` in `challenge.decision_reason` (raw lines 37–58, 72–78).\n\nKeep these dated inconsistencies in view when using the capture as a reference:\n\n- The header table marks `Stripe-Version` required and prints `YYYY-dd-mm`. The Ruby example sends `2022-08-01`. The table calls `Content-Type` optional and lists `application/json` as the sole accepted type, while the later response prose says to specify that header for the decision body (raw lines 43–50, 72–74, 119–126).\n- The table labels `challenge` Boolean while describing it as containing `decision`. The Ruby example shows an object under `challenge` containing `decision`. The table separately lists optional `metadata` (raw lines 52–58, 119–126).\n- The request fixture shows a null `challenge` and `pending_challenge_decision`. The update-event paragraph describes a null `challenge` and `pending_challenge_decisions`, and the next paragraph describes a populated decision and resulting terminal or challenge-required status. The guide leaves that sequence and the exact pending spelling unresolved (raw lines 21–35, 74–78).\n\n## Timeout and error branches\n\n- For an absent response after three seconds, the guide describes proceeding with `cardholder_challenge` and refers to `webhook_timeout` and `challenge.decision_reason` (raw lines 132–136).\n- For an invalid response, the guide records `challenge.decision_reason=webhook_error` and explanatory `challenge.decision_reason_message`. That paragraph leaves the fallback action unspecified (raw lines 138–140).\n- If Stripe cannot process the response successfully, the guide describes proceeding with `cardholder_challenge` and recording `stripe_error` in `challenge.decision_reason` (raw lines 142–144).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authentications-2026-12-29|December 29, 2026 · Issuing real-time authentications]]\n\n- [[raw/stripe-issuing-controls-real-time-authentications-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Real-time authentication decisions are available only for eligible, supported Issuing integrations.",
+        "location": "L11"
+      },
+      {
+        "text": "The `issuing_authentication.decision` webhook is synchronous, which enables you make a decision per authentication in real time.",
+        "location": "L74"
+      },
+      {
+        "text": "proceeds with `challenge.decision` set to `challenge_cardholder` and `challenge.decision_reason` set to `webhook_timeout`.",
+        "location": "L136"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3241-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authentications#December 29, 2026 · Issuing real-time authentications|Issuing real-time authentications]] — December 2026 Stripe Issuing guide to answering synchronous 3DS authentication requests for eligible, supported integrations and identifying the three-second timeout fallback.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-controls-real-time-authentications-2026-12-29.md",
+    "raw_sha256": "32db0e7b85bf86040aafe2c69c779727a851a6890c57f55ce41d64f0c1753a44",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3241",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at line 173 remains accurate. The source, both standalone answers and reciprocal caption are grounded in the dated captures. Both preserve eligibility, endpoint routing, authentication outcomes and the Content-Type discrepancy. The comparison accurately distinguishes the December response schema and version format corrections, request-state clarification and explicit fallback fields from the unchanged Ruby example, three-second deadline and invalid-response diagnostics. All three quotes match current lines 11, 74 and 136. The local checks reported no findings, and independent review found no material omissions or unsupported claims.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3241-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:21:43+00:00",
+    "job": "S3241",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "06c5fa0b70ee3b470abf91966a1151da3650c3eb786b7826fc27f84daa6d1a22",
+    "deadline": 165,
+    "bytes": 60585,
+    "thread_sha256": "f0c391cb5e407feff07264d171c276a707cc9ed2c259481a4855ea011edd234c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22259,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 187,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:56+00:00",
+    "elapsed": 12.45127383293584,
+    "answer": "329d9ddfe1922f3e2fc99ad14206b7d4e75db35b20ad9fc9b8957392b75407e7"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:21:43+00:00",
+    "job": "S3241",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "06c5fa0b70ee3b470abf91966a1151da3650c3eb786b7826fc27f84daa6d1a22",
+    "deadline": 165,
+    "bytes": 60585,
+    "thread_sha256": "f0c391cb5e407feff07264d171c276a707cc9ed2c259481a4855ea011edd234c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22259,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 187,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:56+00:00",
+    "elapsed": 12.45127383293584,
+    "answer": "329d9ddfe1922f3e2fc99ad14206b7d4e75db35b20ad9fc9b8957392b75407e7"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3241",
+    "attempt": 1,
+    "at": "2026-12-30T11:21:56+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "54ab0fe9070c670a817c3696aa6783d41be0050bd6565aada3d4d9f070169127",
+    "review": "329d9ddfe1922f3e2fc99ad14206b7d4e75db35b20ad9fc9b8957392b75407e7",
+    "reason": "Topic clear. The existing November route at line 173 remains accurate. The source, both standalone answers and reciprocal caption are grounded in the dated captures. Both preserve eligibility, endpoint routing, authentication outcomes and the Content-Type discrepancy. The comparison accurately distinguishes the December response schema and version format corrections, request-state clarification and explicit fallback fields from the unchanged Ruby example, three-second deadline and invalid-response diagnostics. All three quotes match current lines 11, 74 and 136. The local checks reported no findings, and independent review found no material omissions or unsupported claims.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Real-time authentication decisions are available only for eligible, supported Issuing integrations."
+      },
+      {
+        "line": 74,
+        "text": "The `issuing_authentication.decision` webhook is synchronous, which enables you make a decision per authentication in real time."
+      },
+      {
+        "line": 136,
+        "text": "proceeds with `challenge.decision` set to `challenge_cardholder` and `challenge.decision_reason` set to `webhook_timeout`."
+      }
+    ],
+    "summary": "Eligible, supported Stripe Issuing integrations can approve or decline a 3DS authentication without a challenge or request a cardholder challenge by responding directly to `issuing_authentication.decision`. Confirm eligibility and request access through your Stripe account manager or Stripe Support.",
+    "details": "Configure the authentication-only synchronous endpoint in Issuing Dashboard settings. Other notifications go to the regular webhook endpoint. Filter the request body's Event object by `type` and return HTTP 200 with a JSON `challenge` object containing `challenge.decision` and a required `Stripe-Version` header in `YYYY-MM-DD` format.\n\n- `approve_without_challenge`, `decline_without_challenge` and `challenge_cardholder` lead respectively to `approved`, `failed` and `requires_api_approval` with `challenge.decision_reason` set to `webhook_response`. Stripe sends `issuing_authentication.updated` after processing the response.\n- If Stripe receives no response within three seconds or cannot process it successfully, Stripe sets `challenge.decision` to `challenge_cardholder` with reason `webhook_timeout` or `stripe_error` respectively. An invalid response produces `webhook_error` and a `challenge.decision_reason_message`. The guide specifies no fallback decision for that case.\n\n> [!warning] Contradiction\n> The header table marks `Content-Type` optional and accepts only `application/json`. The response instructions require `Content-Type: application/json` when sending a decision in the body (lines 50 and 74).",
+    "change": "On November 7, 2026, the table printed `YYYY-dd-mm`, labeled `challenge` Boolean and listed `decision` separately. On December 29, 2026, it specifies `YYYY-MM-DD` and a required object with required `challenge.decision`, adding a JSON example consistent with the unchanged Ruby example (both captures, lines 49–57 and 119–126). November associated null `challenge` and `pending_challenge_decisions` with the update despite the singular request fixture. December places null `challenge` and `pending_challenge_decision` on the request before the separate update (both, lines 29–32 and 76–78). December replaces November's `cardholder_challenge` wording with explicit `challenge_cardholder` decisions and reason fields for timeout and Stripe processing failure. The three-second deadline and invalid-response diagnostics remain unchanged (both, lines 136–144).",
+    "locator": "Availability and endpoint routing, lines 9–17. Webhook response, lines 43–58. Event handling and outcomes, lines 66–78. Ruby example, lines 104–126. Webhook timeouts and errors, lines 132–144.",
+    "caption": "December 2026 Stripe Issuing guide to answering synchronous 3DS authentication requests for eligible, supported integrations and identifying the three-second timeout fallback.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide directs eligible, supported Issuing integrators to confirm eligibility and request access through their Stripe account manager or Support, then configure an authentication-only synchronous endpoint in Issuing Dashboard settings. Other notifications use the regular endpoint. When 3DS is requested, filter the request body's Event object for `issuing_authentication.decision`. The incoming authentication has null `challenge` and status `pending_challenge_decision` (lines 9–17, 66–76). Respond directly with HTTP 200, required `Stripe-Version` in `YYYY-MM-DD` format and a JSON object containing `challenge.decision`. The table marks `Content-Type` optional, but the decision-body instructions require `application/json`. The Ruby example's `2022-08-01` is illustrative (lines 39–57, 74, 119–126). Stripe sends `issuing_authentication.updated` after processing. `approve_without_challenge`, `decline_without_challenge` and `challenge_cardholder` yield authentication statuses `approved`, `failed` and `requires_api_approval` respectively, with reason `webhook_response` (lines 76–78). If Stripe receives no response within three seconds or cannot process it successfully, it selects `challenge_cardholder` with reason `webhook_timeout` or `stripe_error` respectively. An invalid response yields `webhook_error` and `challenge.decision_reason_message` without a specified fallback decision (lines 136–144).",
+      "Both November 7 and December 29, 2026 restrict synchronous 3DS decisions to eligible, supported Issuing integrations, direct readers to confirm access and separate authentication requests from regular notifications. Both retain HTTP 200 JSON responses, the same three decisions and resulting authentication statuses, and the discrepancy between optional `Content-Type` in the table and required `application/json` for a decision body (both captures, lines 9–17, 43–57 and 70–78). November printed `YYYY-dd-mm` for required `Stripe-Version`, called required `challenge` Boolean and listed required `decision` separately. December specifies `YYYY-MM-DD` and a required `challenge` object containing required `challenge.decision`. Its added JSON example illustrates the nesting already shown in both Ruby examples, which use `2022-08-01` (both, lines 49–57 and 119–126). November's update prose used `pending_challenge_decisions` despite the singular request example. December explicitly places null `challenge` and `pending_challenge_decision` on the incoming request and sends `issuing_authentication.updated` after processing (both, lines 29–32 and 76–78). For no response within three seconds or a Stripe processing failure, December clarifies November's `cardholder_challenge` wording as `challenge.decision=challenge_cardholder` with `challenge.decision_reason` set to `webhook_timeout` or `stripe_error` respectively. Both give invalid responses `webhook_error` and an explanatory message without specifying a fallback decision (both, lines 136–144). These documentation corrections do not establish a runtime rollout."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:21:05+00:00",
+    "job": "S3241",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a146caec0623f62469391687d51d3f124a94c8079d7c71198d6c7e17b7700d72",
+    "deadline": 165,
+    "bytes": 50749,
+    "thread_sha256": "e60148c55eee17feef1fd8b155384f0058c73ed0382ddd2adec067c36f4b05f0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19965,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1340,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:40+00:00",
+    "elapsed": 35.18877658294514,
+    "answer": "eb1b9ca6b691d8d7c2ee01fdd5edd7780246d62d83573ebba05526094c86abff"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:21:05+00:00",
+    "job": "S3241",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a146caec0623f62469391687d51d3f124a94c8079d7c71198d6c7e17b7700d72",
+    "deadline": 165,
+    "bytes": 50749,
+    "thread_sha256": "e60148c55eee17feef1fd8b155384f0058c73ed0382ddd2adec067c36f4b05f0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19965,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1340,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:40+00:00",
+    "elapsed": 35.18877658294514,
+    "answer": "eb1b9ca6b691d8d7c2ee01fdd5edd7780246d62d83573ebba05526094c86abff"
+  },
+  "source/approved.json": {
+    "job": "S3241",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3241",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Real-time authentications\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authentications\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authentications-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authentications-2026-11-07.md\"\ntags: [stripe, issuing, authentication, 3ds, webhooks]\n---\n\n## December 29, 2026 · Issuing real-time authentications\n\nEligible, supported Stripe Issuing integrations can approve or decline a 3DS authentication without a challenge or request a cardholder challenge by responding directly to `issuing_authentication.decision`. Confirm eligibility and request access through your Stripe account manager or Stripe Support.\n\nConfigure the authentication-only synchronous endpoint in Issuing Dashboard settings. Other notifications go to the regular webhook endpoint. Filter the request body's Event object by `type` and return HTTP 200 with a JSON `challenge` object containing `challenge.decision` and a required `Stripe-Version` header in `YYYY-MM-DD` format.\n\n- `approve_without_challenge`, `decline_without_challenge` and `challenge_cardholder` lead respectively to `approved`, `failed` and `requires_api_approval` with `challenge.decision_reason` set to `webhook_response`. Stripe sends `issuing_authentication.updated` after processing the response.\n- If Stripe receives no response within three seconds or cannot process it successfully, Stripe sets `challenge.decision` to `challenge_cardholder` with reason `webhook_timeout` or `stripe_error` respectively. An invalid response produces `webhook_error` and a `challenge.decision_reason_message`. The guide specifies no fallback decision for that case.\n\n> [!warning] Contradiction\n> The header table marks `Content-Type` optional and accepts only `application/json`. The response instructions require `Content-Type: application/json` when sending a decision in the body (lines 50 and 74).\n\nOn November 7, 2026, the table printed `YYYY-dd-mm`, labeled `challenge` Boolean and listed `decision` separately. On December 29, 2026, it specifies `YYYY-MM-DD` and a required object with required `challenge.decision`, adding a JSON example consistent with the unchanged Ruby example (both captures, lines 49–57 and 119–126). November associated null `challenge` and `pending_challenge_decisions` with the update despite the singular request fixture. December places null `challenge` and `pending_challenge_decision` on the request before the separate update (both, lines 29–32 and 76–78). December replaces November's `cardholder_challenge` wording with explicit `challenge_cardholder` decisions and reason fields for timeout and Stripe processing failure. The three-second deadline and invalid-response diagnostics remain unchanged (both, lines 136–144).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authentications-2026-12-29|Issuing real-time authentications, December 29]] · Availability and endpoint routing, lines 9–17. Webhook response, lines 43–58. Event handling and outcomes, lines 66–78. Ruby example, lines 104–126. Webhook timeouts and errors, lines 132–144.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes a synchronous 3DS Authentication decision webhook for eligible supported Issuing integrations. It directs readers to a Stripe account manager or Support to confirm access. Configure the Authentication endpoint in the Issuing Dashboard settings. Stripe sends `issuing_authentication.decision` there, while other notices use the regular webhook endpoint. This event is for the Authentication stage. The [[source-stripe-api-events-types#Selection and preview scope|Event Types selection section]] covers the separate `issuing_authorization.request` authorization event. See [[stripe-issuing#Authorizations and transactions]], [[stripe-3d-secure#Definition]], and the [[source-stripe-issuing-controls-issuer-app-authentications|issuer-app challenge workflow]] for related context (raw lines 9–17 and 64–78).\n\n## Response and readback\n\nThe guide describes an HTTP 200 JSON response and lists three values for `challenge.decision`. In its outcome paragraph, `approve_without_challenge` leads to `approved`, `decline_without_challenge` leads to `failed`, and `challenge_cardholder` leads to `requires_api_approval`. It describes a discrete `issuing_authentication.updated` after processing and names `webhook_response` in `challenge.decision_reason` (raw lines 37–58, 72–78).\n\nKeep these dated inconsistencies in view when using the capture as a reference:\n\n- The header table marks `Stripe-Version` required and prints `YYYY-dd-mm`. The Ruby example sends `2022-08-01`. The table calls `Content-Type` optional and lists `application/json` as the sole accepted type, while the later response prose says to specify that header for the decision body (raw lines 43–50, 72–74, 119–126).\n- The table labels `challenge` Boolean while describing it as containing `decision`. The Ruby example shows an object under `challenge` containing `decision`. The table separately lists optional `metadata` (raw lines 52–58, 119–126).\n- The request fixture shows a null `challenge` and `pending_challenge_decision`. The update-event paragraph describes a null `challenge` and `pending_challenge_decisions`, and the next paragraph describes a populated decision and resulting terminal or challenge-required status. The guide leaves that sequence and the exact pending spelling unresolved (raw lines 21–35, 74–78).\n\n## Timeout and error branches\n\n- For an absent response after three seconds, the guide describes proceeding with `cardholder_challenge` and refers to `webhook_timeout` and `challenge.decision_reason` (raw lines 132–136).\n- For an invalid response, the guide records `challenge.decision_reason=webhook_error` and explanatory `challenge.decision_reason_message`. That paragraph leaves the fallback action unspecified (raw lines 138–140).\n- If Stripe cannot process the response successfully, the guide describes proceeding with `cardholder_challenge` and recording `stripe_error` in `challenge.decision_reason` (raw lines 142–144).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authentications-2026-12-29|December 29, 2026 · Issuing real-time authentications]]\n\n- [[raw/stripe-issuing-controls-real-time-authentications-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Real-time authentication decisions are available only for eligible, supported Issuing integrations.",
+          "location": "L11"
+        },
+        {
+          "text": "The `issuing_authentication.decision` webhook is synchronous, which enables you make a decision per authentication in real time.",
+          "location": "L74"
+        },
+        {
+          "text": "proceeds with `challenge.decision` set to `challenge_cardholder` and `challenge.decision_reason` set to `webhook_timeout`.",
+          "location": "L136"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3241-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authentications#December 29, 2026 · Issuing real-time authentications|Issuing real-time authentications]] — December 2026 Stripe Issuing guide to answering synchronous 3DS authentication requests for eligible, supported integrations and identifying the three-second timeout fallback.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-controls-real-time-authentications-2026-12-29.md",
+      "raw_sha256": "32db0e7b85bf86040aafe2c69c779727a851a6890c57f55ce41d64f0c1753a44",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Real-time authentication decisions are available only for eligible, supported Issuing integrations."
+        },
+        {
+          "line": 74,
+          "text": "The `issuing_authentication.decision` webhook is synchronous, which enables you make a decision per authentication in real time."
+        },
+        {
+          "line": 136,
+          "text": "proceeds with `challenge.decision` set to `challenge_cardholder` and `challenge.decision_reason` set to `webhook_timeout`."
+        }
+      ],
+      "summary": "Eligible, supported Stripe Issuing integrations can approve or decline a 3DS authentication without a challenge or request a cardholder challenge by responding directly to `issuing_authentication.decision`. Confirm eligibility and request access through your Stripe account manager or Stripe Support.",
+      "details": "Configure the authentication-only synchronous endpoint in Issuing Dashboard settings. Other notifications go to the regular webhook endpoint. Filter the request body's Event object by `type` and return HTTP 200 with a JSON `challenge` object containing `challenge.decision` and a required `Stripe-Version` header in `YYYY-MM-DD` format.\n\n- `approve_without_challenge`, `decline_without_challenge` and `challenge_cardholder` lead respectively to `approved`, `failed` and `requires_api_approval` with `challenge.decision_reason` set to `webhook_response`. Stripe sends `issuing_authentication.updated` after processing the response.\n- If Stripe receives no response within three seconds or cannot process it successfully, Stripe sets `challenge.decision` to `challenge_cardholder` with reason `webhook_timeout` or `stripe_error` respectively. An invalid response produces `webhook_error` and a `challenge.decision_reason_message`. The guide specifies no fallback decision for that case.\n\n> [!warning] Contradiction\n> The header table marks `Content-Type` optional and accepts only `application/json`. The response instructions require `Content-Type: application/json` when sending a decision in the body (lines 50 and 74).",
+      "change": "On November 7, 2026, the table printed `YYYY-dd-mm`, labeled `challenge` Boolean and listed `decision` separately. On December 29, 2026, it specifies `YYYY-MM-DD` and a required object with required `challenge.decision`, adding a JSON example consistent with the unchanged Ruby example (both captures, lines 49–57 and 119–126). November associated null `challenge` and `pending_challenge_decisions` with the update despite the singular request fixture. December places null `challenge` and `pending_challenge_decision` on the request before the separate update (both, lines 29–32 and 76–78). December replaces November's `cardholder_challenge` wording with explicit `challenge_cardholder` decisions and reason fields for timeout and Stripe processing failure. The three-second deadline and invalid-response diagnostics remain unchanged (both, lines 136–144).",
+      "locator": "Availability and endpoint routing, lines 9–17. Webhook response, lines 43–58. Event handling and outcomes, lines 66–78. Ruby example, lines 104–126. Webhook timeouts and errors, lines 132–144.",
+      "caption": "December 2026 Stripe Issuing guide to answering synchronous 3DS authentication requests for eligible, supported integrations and identifying the three-second timeout fallback.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide directs eligible, supported Issuing integrators to confirm eligibility and request access through their Stripe account manager or Support, then configure an authentication-only synchronous endpoint in Issuing Dashboard settings. Other notifications use the regular endpoint. When 3DS is requested, filter the request body's Event object for `issuing_authentication.decision`. The incoming authentication has null `challenge` and status `pending_challenge_decision` (lines 9–17, 66–76). Respond directly with HTTP 200, required `Stripe-Version` in `YYYY-MM-DD` format and a JSON object containing `challenge.decision`. The table marks `Content-Type` optional, but the decision-body instructions require `application/json`. The Ruby example's `2022-08-01` is illustrative (lines 39–57, 74, 119–126). Stripe sends `issuing_authentication.updated` after processing. `approve_without_challenge`, `decline_without_challenge` and `challenge_cardholder` yield authentication statuses `approved`, `failed` and `requires_api_approval` respectively, with reason `webhook_response` (lines 76–78). If Stripe receives no response within three seconds or cannot process it successfully, it selects `challenge_cardholder` with reason `webhook_timeout` or `stripe_error` respectively. An invalid response yields `webhook_error` and `challenge.decision_reason_message` without a specified fallback decision (lines 136–144).",
+        "Both November 7 and December 29, 2026 restrict synchronous 3DS decisions to eligible, supported Issuing integrations, direct readers to confirm access and separate authentication requests from regular notifications. Both retain HTTP 200 JSON responses, the same three decisions and resulting authentication statuses, and the discrepancy between optional `Content-Type` in the table and required `application/json` for a decision body (both captures, lines 9–17, 43–57 and 70–78). November printed `YYYY-dd-mm` for required `Stripe-Version`, called required `challenge` Boolean and listed required `decision` separately. December specifies `YYYY-MM-DD` and a required `challenge` object containing required `challenge.decision`. Its added JSON example illustrates the nesting already shown in both Ruby examples, which use `2022-08-01` (both, lines 49–57 and 119–126). November's update prose used `pending_challenge_decisions` despite the singular request example. December explicitly places null `challenge` and `pending_challenge_decision` on the incoming request and sends `issuing_authentication.updated` after processing (both, lines 29–32 and 76–78). For no response within three seconds or a Stripe processing failure, December clarifies November's `cardholder_challenge` wording as `challenge.decision=challenge_cardholder` with `challenge.decision_reason` set to `webhook_timeout` or `stripe_error` respectively. Both give invalid responses `webhook_error` and an explanatory message without specifying a fallback decision (both, lines 136–144). These documentation corrections do not establish a runtime rollout."
+      ]
+    },
+    "review": {
+      "job_id": "S3241",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at line 173 remains accurate. The source, both standalone answers and reciprocal caption are grounded in the dated captures. Both preserve eligibility, endpoint routing, authentication outcomes and the Content-Type discrepancy. The comparison accurately distinguishes the December response schema and version format corrections, request-state clarification and explicit fallback fields from the unchanged Ruby example, three-second deadline and invalid-response diagnostics. All three quotes match current lines 11, 74 and 136. The local checks reported no findings, and independent review found no material omissions or unsupported claims.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3241-route"
+      ]
+    },
+    "review_sha256": "329d9ddfe1922f3e2fc99ad14206b7d4e75db35b20ad9fc9b8957392b75407e7",
+    "worker_sha256": "eb1b9ca6b691d8d7c2ee01fdd5edd7780246d62d83573ebba05526094c86abff",
+    "baseline": "2db5483e7e569db0c44e6671dc423940f72d43aa1000b1d8631a924f9df57fdd"
+  }
+}

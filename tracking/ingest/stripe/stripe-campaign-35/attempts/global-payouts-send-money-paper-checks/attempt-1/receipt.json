@@ -1,0 +1,77 @@
+{
+  "job_id": "global-payouts-send-money-paper-checks",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/global-payouts/send-money/paper-checks",
+  "raw_path": "raw/stripe-global-payouts-send-money-paper-checks-2026-11-07.md",
+  "raw_sha256": "176e1348823600954668e2677458dabf6546d068cbb649f19499f0a055ca65fb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 126
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Set the `Stripe-Context` header to the recipient account’s ID.",
+      "location": "raw/stripe-global-payouts-send-money-paper-checks-2026-11-07.md:17"
+    },
+    {
+      "text": "a `payee_name` of at most 35 characters.",
+      "location": "raw/stripe-global-payouts-send-money-paper-checks-2026-11-07.md:23"
+    },
+    {
+      "text": "a signature of at most 30 characters.",
+      "location": "raw/stripe-global-payouts-send-money-paper-checks-2026-11-07.md:51"
+    },
+    {
+      "text": "5 pages for standard shipping and 50 pages for priority shipping.",
+      "location": "raw/stripe-global-payouts-send-money-paper-checks-2026-11-07.md:85"
+    },
+    {
+      "text": "set it to the connected account ID that owns the financial account.",
+      "location": "raw/stripe-global-payouts-send-money-paper-checks-2026-11-07.md:87"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Money Management Outbound Payments API (v2) lines 2030–2041 and Global Payouts comparison line 4828",
+      "finding": "Indexes outbound API and distinct Connect/Treasury routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-money-management-outbound-payments-create.md",
+      "scope": "Required request objects and destination defaults",
+      "finding": "Plain Outbound Payment create/default details do not retrieve the paper-check destination and attachment workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-files-create.md",
+      "scope": "Overview; Purpose and optional File Link",
+      "finding": "Generic Files upload route does not give the paper-check attachment sequence."
+    }
+  ],
+  "findings": [
+    "USD paper checks use reusable `check_send` payout method with US mailing address and recipient `Stripe-Context` on setup (raw lines 7-47).",
+    "Set explicit payout method and required printable signature. Optional memo and shipping speed accompany the scope of preview-version examples (raw lines 49-81).",
+    "For optional attachment, upload PDF purpose check_send_attachment with owner connected-account header; page caps depend on speed. Use the returned ID in payment options (raw lines 83-126)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The check-specific save/send sequence, multiple explicit validation limits and split account headers are absent from general Outbound Payments and Files routes.",
+  "proposed_routing": "Add wiki/sources/source-stripe-global-payouts-send-money-paper-checks.md with heading November 2026 Global Payouts paper checks under wiki/stripe-index.md#Money Management Outbound Payments API (v2), linked from wiki/sources/source-stripe-api-v2-money-management-outbound-payments-create.md#Required request objects and destination defaults and wiki/sources/source-stripe-api-files-create.md#Purpose and optional File Link.",
+  "uncertainties": [
+    "All API examples use 2026-10-28.preview. No delivery speed values beyond the documented standard/priority distinctions, response, actual dispatch or account eligibility proof.",
+    "The connected-owner attachment rule and recipient setup context are different headers. The guide does not state how a non-connected sender uploads an attachment."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/global-payouts/send-money/paper-checks, the November 7 guide documents USD paper checks from a financial account and requires the right restricted-key permissions for live requests. Use an OutboundSetupIntent in recipient context to save a `check_send` payout method. `Stripe-Context` is recipient ID, or connected account ID/recipient ID when nested. Provide US mailing address with line1, city, state and postal code, country US, and payee name at most 35 characters. Store `payout_method.id` for reuse; one recipient can have multiple check methods (raw lines 7-47). For Outbound Payment set `to.payout_method` to the saved `chksend_...` ID and a required signature no longer than 30 characters in check options. Memo and shipping speed are optional; signature and memo are printed. The examples pin `2026-10-28.preview` (raw lines 25-44, raw lines 49-81). Attachments must be PDF, capped at five pages standard or 50 priority. Upload with Files API purpose `check_send_attachment` and `Stripe-Account` for the connected account owning the financial account, then pass the File ID in `to.payout_method_options.check_send.attachment_file` (raw lines 83-126). No live dispatch, processing or settlement result is shown.",
+    "Q2": "For https://docs.stripe.com/global-payouts/send-money/paper-checks, recommend source_required. Add wiki/sources/source-stripe-global-payouts-send-money-paper-checks.md with heading November 2026 Global Payouts paper checks under wiki/stripe-index.md#Money Management Outbound Payments API (v2). Link from wiki/sources/source-stripe-api-v2-money-management-outbound-payments-create.md#Required request objects and destination defaults and wiki/sources/source-stripe-api-files-create.md#Purpose and optional File Link. The current routes cover generic creation and upload. The workflow supplies factual check setup, required printable values and attachment authorization and page bounds (raw lines 13-47, raw lines 49-54, raw lines 83-97). The key, setup endpoint and Files links connect to detailed reference pages (raw line 11, raw line 17, raw line 87). Preserve preview example pin, USD/US scope, distinct context headers and payment options. The examples do not establish physical delivery or the attachment route for non-connected owners (raw lines 17-28, raw lines 56-81, raw lines 83-126)."
+  }
+}

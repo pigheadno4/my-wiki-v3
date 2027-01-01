@@ -1,0 +1,72 @@
+--- raw/stripe-payments-customer-balance-ach-ct-automigration-2026-11-07.md
++++ raw/stripe-payments-customer-balance-ach-ct-automigration-2026-12-29.md
+@@ -71,9 +71,7 @@
+ 
+ | Before | After |
+ | --- | --- |
+-| ![Source page](https://b.stripecdn.com/docs-statics-srv/assets/payment-method-view-source.985dc3570620fdfbd688eb0957362ef8.png)
+-Source object view | ![Customer cash balance page](https://b.stripecdn.com/docs-statics-srv/assets/payment-method-view-cash-balance.e501f43fc23e6869b81f9d2ad974ab71.png)
+-View balance details page |
++| ![Source page](https://b.stripecdn.com/docs-statics-srv/assets/payment-method-view-source.985dc3570620fdfbd688eb0957362ef8.png) Source object view | ![Customer cash balance page](https://b.stripecdn.com/docs-statics-srv/assets/payment-method-view-cash-balance.e501f43fc23e6869b81f9d2ad974ab71.png) View balance details page |
+ 
+ ### Balance details view
+ 
+@@ -152,12 +150,8 @@
+ | Functionality | Before | After |
+ | --- | --- | --- |
+ | Storage of unreconciled funds | Source object | Customer cash balance |
+-| Inspect unreconciled funds | ![Uncharged sources page](https://b.stripecdn.com/docs-statics-srv/assets/uncharged-sources.4cc4b4b82ecce74a63b35b0127c22aa3.png)
+-[dashboard.stripe.com/uncharged_sources](https://dashboard.stripe.com/uncharged_sources) | ![Unreconciled customer balances page](https://b.stripecdn.com/docs-statics-srv/assets/unreconciled-balances.4877326166c7e61bd25549ed75b8be56.png)
+-Remaining Balances tab of[dashboard.stripe.com/customers](https://dashboard.stripe.com/customers) |
+-| Take action on unreconciled funds | ![Actioning uncharged source](https://b.stripecdn.com/docs-statics-srv/assets/action-uncharged-source.3f6505dc80624d94a3f89a3c16a40e43.png)
+-[dashboard.stripe.com/uncharged_sources](https://dashboard.stripe.com/uncharged_sources) | ![Actioning unreconciled customer balance](https://b.stripecdn.com/docs-statics-srv/assets/action-unreconciled-cash-balance.c2998d0e9aa3c6477a0e4da50582401d.png)
+-[dashboard.stripe.com/customers](https://dashboard.stripe.com/customers) |
++| Inspect unreconciled funds | ![Uncharged sources page](https://b.stripecdn.com/docs-statics-srv/assets/uncharged-sources.4cc4b4b82ecce74a63b35b0127c22aa3.png) [dashboard.stripe.com/uncharged_sources](https://dashboard.stripe.com/uncharged_sources) | ![Unreconciled customer balances page](https://b.stripecdn.com/docs-statics-srv/assets/unreconciled-balances.4877326166c7e61bd25549ed75b8be56.png) Remaining Balances tab of[dashboard.stripe.com/customers](https://dashboard.stripe.com/customers) |
++| Take action on unreconciled funds | ![Actioning uncharged source](https://b.stripecdn.com/docs-statics-srv/assets/action-uncharged-source.3f6505dc80624d94a3f89a3c16a40e43.png) [dashboard.stripe.com/uncharged_sources](https://dashboard.stripe.com/uncharged_sources) | ![Actioning unreconciled customer balance](https://b.stripecdn.com/docs-statics-srv/assets/action-unreconciled-cash-balance.c2998d0e9aa3c6477a0e4da50582401d.png) [dashboard.stripe.com/customers](https://dashboard.stripe.com/customers) |
+ | Failing to timely action unreconciled funds | If an unreconciled funding remains at the Source for more than 45 days, it automatically sweeps to your account balance. The sweeping process is executed on a monthly basis (on the 15th of each month) and sweeps fundings that are older than 45 days. Hence, a funding can remain un-actioned in the source from 45 to 60 days. | An unreconciled funding can remain un-actioned in the cash balance of a customer for 75 days. At that point, Stripe attempts to automatically refund the funds back to the customer. If the refund to your customer fails (for example, if the customer doesn’t enter their bank information following the email outreach), Stripe leaves the funds in the cash balance for another 15 days. At the 90-day mark, Stripe sweeps the unreconciled funding to your Stripe account balance. |
+ 
+ Learn more about [how unreconciled funds are handled in Bank Transfers](https://docs.stripe.com/payments/customer-balance/reconciliation.md?#cash-unreconciled-funds).
+@@ -190,7 +184,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d currency=usd \
+   -d collection_method=send_invoice \
+   -d days_until_due=30
+@@ -240,7 +234,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d currency=usd \
+   -d collection_method=send_invoice \
+   -d days_until_due=30
+@@ -275,14 +269,14 @@
+ }
+ ```
+ 
+-If you create [Invoice](https://docs.stripe.com/api/invoices.md) and [Subscription](https://docs.stripe.com/api/subscriptions.md) objects by explicitly including `ach_credit_transfer` in the [payment_settings.payment_method_types](https://docs.stripe.com/api/invoices/create.md#create_invoice-payment_settings-payment_method_types) array parameter, your integration still functions properly and you can continue to pass `ach_credit_transfer` as part of your request. However, Stripe adjusts your request, and the `Invoice` and `Subscription` objects you created list `customer_balance` instead of `ach_credit_transfer`:
++If you create [Invoice](https://docs.stripe.com/api/invoices.md) and [Subscription](https://docs.stripe.com/api/subscriptions.md) objects by explicitly including `ach_credit_transfer` in the [payment_settings.payment_method_types](https://docs.stripe.com/api/invoices/create.md#create-payment_settings-payment_method_types) array parameter, your integration still functions properly and you can continue to pass `ach_credit_transfer` as part of your request. However, Stripe adjusts your request, and the `Invoice` and `Subscription` objects you created list `customer_balance` instead of `ach_credit_transfer`:
+ 
+ #### Accounts v2
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d currency=usd \
+   -d collection_method=send_invoice \
+   -d days_until_due=30 \
+@@ -325,7 +319,7 @@
+ }
+ ```
+ 
+-Stripe also updates historical `Subscription` objects in your account that you created with `ach_credit_transfer` included in the [payment_settings.payment_method_types](https://docs.stripe.com/api/invoices/create.md#create_invoice-payment_settings-payment_method_types) array parameter. The `payment_settings.payment_method_types` array of your existing `Subscription` objects updates to include `customer_balance` instead of `ach_credit_transfer`.
++Stripe also updates historical `Subscription` objects in your account that you created with `ach_credit_transfer` included in the [payment_settings.payment_method_types](https://docs.stripe.com/api/invoices/create.md#create-payment_settings-payment_method_types) array parameter. The `payment_settings.payment_method_types` array of your existing `Subscription` objects updates to include `customer_balance` instead of `ach_credit_transfer`.
+ 
+ If your API integration relies on `ach_credit_transfer` being present in any of the following API response fields, [contact us](https://support.stripe.com/contact/email?question=other&topic=api_integration&subject=%20Support%20with%20Sources%20migration%20requirement&refcode=U5tB) because the automatic migration might disrupt your integration:
+ 

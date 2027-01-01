@@ -1,0 +1,32 @@
+--- wiki/concepts/disputes.md
++++ wiki/concepts/disputes.md
+@@ -120,6 +120,14 @@
+ 
+ The November 7, 2026 guide adds `charge.dispute.created`. A Dispute exposes a Charge reference and nullable PaymentIntent reference, with no direct invoice or subscription reference. For an associated subscription, follow its linked subscription webhook procedure and that procedure's version/null-ID conditions; a payment filter alone is not a subscription lookup. Evidence updates, event delivery and these references do not establish acceptance, cancellation, a won case or settlement.
+ 
++- [[source-stripe-disputes-api#Disputes REST event map]] — 2026-11-07 Stripe REST family for dispute endpoint routing, closure status and separate funds movement events.
++
++- [[source-stripe-api-disputes-close]] — 2026-11-07 Close REST reference for irreversible acceptance and the unresolved inquiry fixture.
++
++- [[source-stripe-disputes-api#Dispute object API reference]] — 2026-11-07 Dispute object reference for response states, evidence scope and funds movement fields.
++
++The 2026-11-07 REST Update reference distinguishes `submit=false`, which stages evidence, from `submit=true`, which submits it to the bank and is the default. See [[source-stripe-disputes-api#Stage or submit dispute evidence]].
++
+ ### Visa CE 3.0 API Details
+ 
+ Eligibility: Visa 10.4 disputes + 2 prior undisputed transactions (same payment method, 120–364 days prior, paid, not validation charges) + product descriptions for all 3 + `merchandise_or_services` field + matching 2 main OR 1 main + 1 secondary evidence elements across all transactions.
+@@ -285,11 +293,13 @@
+ ### Dispute Lifecycle
+ 
+ 1. Card network debits Stripe; Stripe debits merchant (disputed amount + fee)
+-2. Refunds blocked while dispute is open
++2. The dated withdrawal guide describes refund blocking for its financial-chargeback workflow.
+ 3. Merchant submits evidence within 7–21 days (varies by network)
+ 4. Issuer reviews: 60–75 days. Full lifecycle: 2–3 months
+ 
+ **Dispute status**: `won` (funds returned) or `lost` (no movement — funds already with issuer). `late win` is rare but possible.
++
++The 2026-11-07 Dispute object says `is_charge_refundable: true` means that disputed payment can still be refunded. The separate withdrawal guide describes refund blocking in its financial-chargeback workflow until a favorable issuer decision. See [[source-stripe-disputes-api#Dispute object API reference]].
+ 
+ ### Dispute Fees (Stripe)
+ 

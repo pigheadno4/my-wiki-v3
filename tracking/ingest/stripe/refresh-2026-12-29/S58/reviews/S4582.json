@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4582",
+    "stage": "source",
+    "raw_sha256": "4ade92a32b55cd8750d5cfc6a81ab3d071ac582df0fe657df1c39ab616be0208",
+    "result_sha256": "0766c75b5bbf74ed7e97b75214f3645dcfbf80a21389d9f19cc52481f5938b22",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4582",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-checkout-page.md",
+    "canonical_url": "https://docs.stripe.com/tax/checkout/page",
+    "raw_path": "raw/stripe-tax-checkout-page-2026-12-29.md",
+    "raw_sha256": "4ade92a32b55cd8750d5cfc6a81ab3d071ac582df0fe657df1c39ab616be0208",
+    "concept": "stripe-tax",
+    "source_baseline": "3a78330bf057558123d3aaeab3520f3fa40fd642cf788cfe09497b10af2ebba2",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4582",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Automatically collect tax with the Checkout page\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/checkout/page\"\nraw_files:\n  - \"stripe-tax-checkout-page-2026-12-29.md\"\n  - \"stripe-tax-checkout-page-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Automatically collect tax with the Checkout page\n\nEnable `automatic_tax.enabled=true` on a Checkout Session to calculate tax across eligible payment methods on a full hosted or embedded full page. Stripe Tax collects only where you have an active registration.\n\n- For new customers, set `customer_creation=always` to create a customer-configured Account or Customer with the collected addresses. Shipping takes precedence over billing. For existing customers, pass `customer_account` for Accounts v2 or `customer` for Customer v1. Collecting shipping requires `customer_update.shipping=auto` to save or replace the address. Otherwise, saved shipping takes precedence over billing. Without shipping, `customer_update.address=auto` selects collected billing and `never` selects saved billing, the default. (L42–47, L61–63, L94–133, L168–207)\n- Google Pay requires shipping collection or an existing customer with saved shipping. Inspect the latest tax calculation through `total_details.amount_tax` on the Session or view each payment’s tax outcome in the Dashboard. (L57–59, L242–244)\n\n> [!warning] Contradiction\n> The earlier Stripe Tax concept said new customer creation and address saving needed no extra configuration. Both the November 7 and December 29, 2026 guides specified `customer_creation=always` for that outcome in their payment-mode examples. (Both L61–89)\n\nNovember 7, 2026 used “Stripe-hosted page” and “Full embedded page” and the Accounts v2 example placeholder `CUSTOMERACCOUNT_ID` (L65, L78, L108, L123, L143, L158). December 29, 2026 used “Full hosted page” and “Embedded full page” and `CUSTOMER_ACCOUNT_ID` at the same lines. Both retained `customer_account`, the same tax inputs and both Google Pay shipping alternatives (both L51–59, L96–108).\n\nEvidence — [[raw/stripe-tax-checkout-page-2026-12-29|Automatically collect tax with the Checkout page, December 29]] · L11–40 preview, registrations and purchase modes. L42–89 tax inputs, Google Pay and new customers. L92–166 Accounts v2. L168–240 Customer v1. L242–287 verification, Tax Settings defaults and inline product tax codes.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide documented automatic tax calculation and verification for new and existing customers on Stripe-hosted and full embedded Checkout pages. It covered one-time and recurring Checkout Sessions, while the separate no-code preview was limited to one-time Checkout payments.\n\n## Key takeaways and detail locators\n\n- The guide invited users to request access to the no-code preview. The capture did not establish live availability or enrollment. (L11–21)\n- Collection required an active registration in each applicable jurisdiction. Businesses could add each registration once through the Dashboard or server-side API, with country-specific options. (L23–36)\n- The server-side examples used `mode=payment`, with `success_url` for the hosted page and `ui_mode=embedded_page` plus `return_url` for the full embedded page. The guide separately described recurring Session support. (L38–40, L65–90)\n- For new customers, the guide specified `customer_creation=always` to create a customer-configured Account or Customer with the collected addresses. Shipping took precedence over billing when provided. (L42–47, L61–89)\n- For existing customers, the Session used `customer_account` for Accounts v2 or `customer` for Customer v1. Collecting shipping required `customer_update.shipping=auto` to save or replace the address. Checkout used the newly entered shipping address first, then saved shipping if shipping was not collected. (L46–47, L92–131, L168–205)\n- Without shipping, `billing_address_collection=required` always collected billing details and the default `auto` collected them when needed. With billing collected, `customer_update.address=auto` selected the entered address and `never` selected the saved address. Saved billing was the default. The guide linked to a separate hierarchy for remaining fallback cases. (L46, L133–166, L207–240)\n- `automatic_tax.enabled=true` applied across eligible Session payment methods. Checkout collected additional billing details when needed for location. Offering Google Pay with Stripe Tax required shipping collection or an existing customer with saved shipping. (L49–59)\n- In the stablecoin example, Checkout calculated tax before authorization using the Session amount and presentment currency. Token, wallet, network selection and subsequent settlement did not trigger recalculation or require crypto-specific tax configuration. (L55)\n- The server could inspect the latest calculation through the Session’s `total_details.amount_tax`. The Dashboard also showed the tax outcome for each payment. (L242–244)\n- Unspecified product tax codes and price tax behavior used Tax Settings defaults. The inline product examples supplied a tax code through `line_items.price_data.product_data.tax_code`. (L246–287)\n\n> [!warning] Contradiction\n> The Stripe Tax concept says new customer creation and address saving need no extra configuration. This guide explicitly instructed integrations to set `customer_creation=always` for that outcome, and both payment-mode examples included it. (L61–89)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-checkout-page-2026-12-29|December 29, 2026 · Automatically collect tax with the Checkout page]]\n\n- [[raw/stripe-tax-checkout-page-2026-11-07|tax/checkout/page · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Stripe Tax only collects tax in jurisdictions where you have an active registration.",
+        "location": "L25"
+      },
+      {
+        "text": "Setting `automatic_tax.enabled` to `true` applies automatic tax to the entire Checkout Session.",
+        "location": "L51"
+      },
+      {
+        "text": "Alternatively, you can provide an existing customer with a saved shipping address.",
+        "location": "L59"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4582-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-checkout-page#December 29, 2026 · Automatically collect tax with the Checkout page|Automatically collect tax with the Checkout page]] — December 2026 Checkout guide to automatic tax on full hosted and embedded full pages for one-time and recurring purchases, with a separate one-time-only no-code preview.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-checkout-page-2026-12-29.md",
+    "raw_sha256": "4ade92a32b55cd8750d5cfc6a81ab3d071ac582df0fe657df1c39ab616be0208",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4582",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Stripe Tax L44 says new customer creation and address saving need no extra configuration. Both November 7 and December 29, 2026 captures specify `customer_creation=always` to create a customer-configured Account or Customer with collected addresses (L63–89). Topic L52 presents shipping and billing updates as alternatives without their conditions. Both captures require `customer_update.shipping=auto` when collecting shipping for existing customers and allow collected billing to determine tax only when shipping is unavailable and `customer_update.address=auto` is selected (L46–47, L98, L131–133, L172, L205–207). The source, both standalone answers and reciprocal caption are grounded. The comparison accurately distinguishes renamed page labels and the Accounts v2 placeholder from unchanged parameters, tax inputs, purchase modes, preview restrictions and Google Pay alternatives. All three current quotes match their stated lines. No material source or route issues remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4582-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:30:52+00:00",
+    "job": "S4582",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c9e3a63a54566a7182710d758822428902e392650b9c217255721454f3ee857b",
+    "deadline": 165,
+    "bytes": 66882,
+    "thread_sha256": "9db8f26fc03297533eb51d0f8f0eb4a8663a3182d3ef6108f62cfe234de9054b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24111,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 265,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:31:23+00:00",
+    "elapsed": 31.201814082916826,
+    "answer": "fa99ac45b1ec58b4bb49b8ec4da1e39ef922d0fc09c1dfaa645fefd779f34148"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:30:52+00:00",
+    "job": "S4582",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c9e3a63a54566a7182710d758822428902e392650b9c217255721454f3ee857b",
+    "deadline": 165,
+    "bytes": 66882,
+    "thread_sha256": "9db8f26fc03297533eb51d0f8f0eb4a8663a3182d3ef6108f62cfe234de9054b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24111,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 265,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:31:23+00:00",
+    "elapsed": 31.201814082916826,
+    "answer": "fa99ac45b1ec58b4bb49b8ec4da1e39ef922d0fc09c1dfaa645fefd779f34148"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4582",
+    "attempt": 1,
+    "at": "2026-12-29T15:31:23+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "04f5cbc62b6bcd83f5abcadd4b6f48e03e729c4f8898c2544afa5785de578123",
+    "review": "fa99ac45b1ec58b4bb49b8ec4da1e39ef922d0fc09c1dfaa645fefd779f34148",
+    "reason": "Topic change. Stripe Tax L44 says new customer creation and address saving need no extra configuration. Both November 7 and December 29, 2026 captures specify `customer_creation=always` to create a customer-configured Account or Customer with collected addresses (L63–89). Topic L52 presents shipping and billing updates as alternatives without their conditions. Both captures require `customer_update.shipping=auto` when collecting shipping for existing customers and allow collected billing to determine tax only when shipping is unavailable and `customer_update.address=auto` is selected (L46–47, L98, L131–133, L172, L205–207). The source, both standalone answers and reciprocal caption are grounded. The comparison accurately distinguishes renamed page labels and the Accounts v2 placeholder from unchanged parameters, tax inputs, purchase modes, preview restrictions and Google Pay alternatives. All three current quotes match their stated lines. No material source or route issues remain.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 25,
+        "text": "Stripe Tax only collects tax in jurisdictions where you have an active registration."
+      },
+      {
+        "line": 51,
+        "text": "Setting `automatic_tax.enabled` to `true` applies automatic tax to the entire Checkout Session."
+      },
+      {
+        "line": 59,
+        "text": "Alternatively, you can provide an existing customer with a saved shipping address."
+      }
+    ],
+    "summary": "Enable `automatic_tax.enabled=true` on a Checkout Session to calculate tax across eligible payment methods on a full hosted or embedded full page. Stripe Tax collects only where you have an active registration.",
+    "details": "- For new customers, set `customer_creation=always` to create a customer-configured Account or Customer with the collected addresses. Shipping takes precedence over billing. For existing customers, pass `customer_account` for Accounts v2 or `customer` for Customer v1. Collecting shipping requires `customer_update.shipping=auto` to save or replace the address. Otherwise, saved shipping takes precedence over billing. Without shipping, `customer_update.address=auto` selects collected billing and `never` selects saved billing, the default. (L42–47, L61–63, L94–133, L168–207)\n- Google Pay requires shipping collection or an existing customer with saved shipping. Inspect the latest tax calculation through `total_details.amount_tax` on the Session or view each payment’s tax outcome in the Dashboard. (L57–59, L242–244)\n\n> [!warning] Contradiction\n> The earlier Stripe Tax concept said new customer creation and address saving needed no extra configuration. Both the November 7 and December 29, 2026 guides specified `customer_creation=always` for that outcome in their payment-mode examples. (Both L61–89)",
+    "change": "November 7, 2026 used “Stripe-hosted page” and “Full embedded page” and the Accounts v2 example placeholder `CUSTOMERACCOUNT_ID` (L65, L78, L108, L123, L143, L158). December 29, 2026 used “Full hosted page” and “Embedded full page” and `CUSTOMER_ACCOUNT_ID` at the same lines. Both retained `customer_account`, the same tax inputs and both Google Pay shipping alternatives (both L51–59, L96–108).",
+    "locator": "L11–40 preview, registrations and purchase modes. L42–89 tax inputs, Google Pay and new customers. L92–166 Accounts v2. L168–240 Customer v1. L242–287 verification, Tax Settings defaults and inline product tax codes.",
+    "caption": "December 2026 Checkout guide to automatic tax on full hosted and embedded full pages for one-time and recurring purchases, with a separate one-time-only no-code preview.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide directs you to add an active registration for each jurisdiction where you must collect tax and set `automatic_tax.enabled=true` server-side on the full hosted or embedded full page Checkout Session. Sessions cover one-time and recurring purchases, while the examples use `mode=payment` and the no-code preview invitation covers only one-time Checkout payments (L7–13, L23–40, L49–51, L65–89). For new customers, set `customer_creation=always` to create the record with collected addresses and use shipping before billing. For existing Accounts v2 or Customers v1, pass `customer_account` or `customer` respectively. Collected shipping requires `customer_update.shipping=auto` and replaces any saved shipping address. Otherwise saved shipping takes priority, then saved billing by default or collected billing with `customer_update.address=auto` (L42–47, L61–63, L94–133, L168–207). Google Pay requires shipping collection or an existing customer with saved shipping. Check the latest calculation in `total_details.amount_tax` or the payment’s tax outcome in the Dashboard (L57–59, L242–244).",
+      "On November 7, 2026 the Checkout examples used “Stripe-hosted page” and “Full embedded page” and passed `CUSTOMERACCOUNT_ID` through `customer_account` (L65, L78, L108, L123, L143, L158). On December 29, 2026 the labels became “Full hosted page” and “Embedded full page” and the example placeholder became `CUSTOMER_ACCOUNT_ID`, with the same `customer_account` parameter (L65, L78, L108, L123, L143, L158). Both captures covered one-time and recurring Sessions, limited the no-code preview to one-time Checkout payments, and retained the same Session-wide tax inputs and Google Pay alternatives of collecting shipping or providing an existing customer with saved shipping (both L11–13, L38–40, L49–59). The wording and example changes establish no new integration requirement."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:30:24+00:00",
+    "job": "S4582",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5b327a4704be16035255b3d0650eebf9be7ea4c8674058b9eb509372e451b316",
+    "deadline": 165,
+    "bytes": 58598,
+    "thread_sha256": "f27a69356b7723dab5454d1ae95d3af078825dc7df0ecd60dae353a577d22a5a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22105,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1009,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:52+00:00",
+    "elapsed": 27.85289195808582,
+    "answer": "773d4a170bbce51c0b8ea071a8e1e9c35e8d2354ad1a1af0d2496e99e3b63143"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:30:24+00:00",
+    "job": "S4582",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5b327a4704be16035255b3d0650eebf9be7ea4c8674058b9eb509372e451b316",
+    "deadline": 165,
+    "bytes": 58598,
+    "thread_sha256": "f27a69356b7723dab5454d1ae95d3af078825dc7df0ecd60dae353a577d22a5a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22105,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1009,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:52+00:00",
+    "elapsed": 27.85289195808582,
+    "answer": "773d4a170bbce51c0b8ea071a8e1e9c35e8d2354ad1a1af0d2496e99e3b63143"
+  },
+  "source/approved.json": {
+    "job": "S4582",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4582",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Automatically collect tax with the Checkout page\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/checkout/page\"\nraw_files:\n  - \"stripe-tax-checkout-page-2026-12-29.md\"\n  - \"stripe-tax-checkout-page-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Automatically collect tax with the Checkout page\n\nEnable `automatic_tax.enabled=true` on a Checkout Session to calculate tax across eligible payment methods on a full hosted or embedded full page. Stripe Tax collects only where you have an active registration.\n\n- For new customers, set `customer_creation=always` to create a customer-configured Account or Customer with the collected addresses. Shipping takes precedence over billing. For existing customers, pass `customer_account` for Accounts v2 or `customer` for Customer v1. Collecting shipping requires `customer_update.shipping=auto` to save or replace the address. Otherwise, saved shipping takes precedence over billing. Without shipping, `customer_update.address=auto` selects collected billing and `never` selects saved billing, the default. (L42–47, L61–63, L94–133, L168–207)\n- Google Pay requires shipping collection or an existing customer with saved shipping. Inspect the latest tax calculation through `total_details.amount_tax` on the Session or view each payment’s tax outcome in the Dashboard. (L57–59, L242–244)\n\n> [!warning] Contradiction\n> The earlier Stripe Tax concept said new customer creation and address saving needed no extra configuration. Both the November 7 and December 29, 2026 guides specified `customer_creation=always` for that outcome in their payment-mode examples. (Both L61–89)\n\nNovember 7, 2026 used “Stripe-hosted page” and “Full embedded page” and the Accounts v2 example placeholder `CUSTOMERACCOUNT_ID` (L65, L78, L108, L123, L143, L158). December 29, 2026 used “Full hosted page” and “Embedded full page” and `CUSTOMER_ACCOUNT_ID` at the same lines. Both retained `customer_account`, the same tax inputs and both Google Pay shipping alternatives (both L51–59, L96–108).\n\nEvidence — [[raw/stripe-tax-checkout-page-2026-12-29|Automatically collect tax with the Checkout page, December 29]] · L11–40 preview, registrations and purchase modes. L42–89 tax inputs, Google Pay and new customers. L92–166 Accounts v2. L168–240 Customer v1. L242–287 verification, Tax Settings defaults and inline product tax codes.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide documented automatic tax calculation and verification for new and existing customers on Stripe-hosted and full embedded Checkout pages. It covered one-time and recurring Checkout Sessions, while the separate no-code preview was limited to one-time Checkout payments.\n\n## Key takeaways and detail locators\n\n- The guide invited users to request access to the no-code preview. The capture did not establish live availability or enrollment. (L11–21)\n- Collection required an active registration in each applicable jurisdiction. Businesses could add each registration once through the Dashboard or server-side API, with country-specific options. (L23–36)\n- The server-side examples used `mode=payment`, with `success_url` for the hosted page and `ui_mode=embedded_page` plus `return_url` for the full embedded page. The guide separately described recurring Session support. (L38–40, L65–90)\n- For new customers, the guide specified `customer_creation=always` to create a customer-configured Account or Customer with the collected addresses. Shipping took precedence over billing when provided. (L42–47, L61–89)\n- For existing customers, the Session used `customer_account` for Accounts v2 or `customer` for Customer v1. Collecting shipping required `customer_update.shipping=auto` to save or replace the address. Checkout used the newly entered shipping address first, then saved shipping if shipping was not collected. (L46–47, L92–131, L168–205)\n- Without shipping, `billing_address_collection=required` always collected billing details and the default `auto` collected them when needed. With billing collected, `customer_update.address=auto` selected the entered address and `never` selected the saved address. Saved billing was the default. The guide linked to a separate hierarchy for remaining fallback cases. (L46, L133–166, L207–240)\n- `automatic_tax.enabled=true` applied across eligible Session payment methods. Checkout collected additional billing details when needed for location. Offering Google Pay with Stripe Tax required shipping collection or an existing customer with saved shipping. (L49–59)\n- In the stablecoin example, Checkout calculated tax before authorization using the Session amount and presentment currency. Token, wallet, network selection and subsequent settlement did not trigger recalculation or require crypto-specific tax configuration. (L55)\n- The server could inspect the latest calculation through the Session’s `total_details.amount_tax`. The Dashboard also showed the tax outcome for each payment. (L242–244)\n- Unspecified product tax codes and price tax behavior used Tax Settings defaults. The inline product examples supplied a tax code through `line_items.price_data.product_data.tax_code`. (L246–287)\n\n> [!warning] Contradiction\n> The Stripe Tax concept says new customer creation and address saving need no extra configuration. This guide explicitly instructed integrations to set `customer_creation=always` for that outcome, and both payment-mode examples included it. (L61–89)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-checkout-page-2026-12-29|December 29, 2026 · Automatically collect tax with the Checkout page]]\n\n- [[raw/stripe-tax-checkout-page-2026-11-07|tax/checkout/page · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Stripe Tax only collects tax in jurisdictions where you have an active registration.",
+          "location": "L25"
+        },
+        {
+          "text": "Setting `automatic_tax.enabled` to `true` applies automatic tax to the entire Checkout Session.",
+          "location": "L51"
+        },
+        {
+          "text": "Alternatively, you can provide an existing customer with a saved shipping address.",
+          "location": "L59"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4582-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-checkout-page#December 29, 2026 · Automatically collect tax with the Checkout page|Automatically collect tax with the Checkout page]] — December 2026 Checkout guide to automatic tax on full hosted and embedded full pages for one-time and recurring purchases, with a separate one-time-only no-code preview.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-checkout-page-2026-12-29.md",
+      "raw_sha256": "4ade92a32b55cd8750d5cfc6a81ab3d071ac582df0fe657df1c39ab616be0208",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 25,
+          "text": "Stripe Tax only collects tax in jurisdictions where you have an active registration."
+        },
+        {
+          "line": 51,
+          "text": "Setting `automatic_tax.enabled` to `true` applies automatic tax to the entire Checkout Session."
+        },
+        {
+          "line": 59,
+          "text": "Alternatively, you can provide an existing customer with a saved shipping address."
+        }
+      ],
+      "summary": "Enable `automatic_tax.enabled=true` on a Checkout Session to calculate tax across eligible payment methods on a full hosted or embedded full page. Stripe Tax collects only where you have an active registration.",
+      "details": "- For new customers, set `customer_creation=always` to create a customer-configured Account or Customer with the collected addresses. Shipping takes precedence over billing. For existing customers, pass `customer_account` for Accounts v2 or `customer` for Customer v1. Collecting shipping requires `customer_update.shipping=auto` to save or replace the address. Otherwise, saved shipping takes precedence over billing. Without shipping, `customer_update.address=auto` selects collected billing and `never` selects saved billing, the default. (L42–47, L61–63, L94–133, L168–207)\n- Google Pay requires shipping collection or an existing customer with saved shipping. Inspect the latest tax calculation through `total_details.amount_tax` on the Session or view each payment’s tax outcome in the Dashboard. (L57–59, L242–244)\n\n> [!warning] Contradiction\n> The earlier Stripe Tax concept said new customer creation and address saving needed no extra configuration. Both the November 7 and December 29, 2026 guides specified `customer_creation=always` for that outcome in their payment-mode examples. (Both L61–89)",
+      "change": "November 7, 2026 used “Stripe-hosted page” and “Full embedded page” and the Accounts v2 example placeholder `CUSTOMERACCOUNT_ID` (L65, L78, L108, L123, L143, L158). December 29, 2026 used “Full hosted page” and “Embedded full page” and `CUSTOMER_ACCOUNT_ID` at the same lines. Both retained `customer_account`, the same tax inputs and both Google Pay shipping alternatives (both L51–59, L96–108).",
+      "locator": "L11–40 preview, registrations and purchase modes. L42–89 tax inputs, Google Pay and new customers. L92–166 Accounts v2. L168–240 Customer v1. L242–287 verification, Tax Settings defaults and inline product tax codes.",
+      "caption": "December 2026 Checkout guide to automatic tax on full hosted and embedded full pages for one-time and recurring purchases, with a separate one-time-only no-code preview.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide directs you to add an active registration for each jurisdiction where you must collect tax and set `automatic_tax.enabled=true` server-side on the full hosted or embedded full page Checkout Session. Sessions cover one-time and recurring purchases, while the examples use `mode=payment` and the no-code preview invitation covers only one-time Checkout payments (L7–13, L23–40, L49–51, L65–89). For new customers, set `customer_creation=always` to create the record with collected addresses and use shipping before billing. For existing Accounts v2 or Customers v1, pass `customer_account` or `customer` respectively. Collected shipping requires `customer_update.shipping=auto` and replaces any saved shipping address. Otherwise saved shipping takes priority, then saved billing by default or collected billing with `customer_update.address=auto` (L42–47, L61–63, L94–133, L168–207). Google Pay requires shipping collection or an existing customer with saved shipping. Check the latest calculation in `total_details.amount_tax` or the payment’s tax outcome in the Dashboard (L57–59, L242–244).",
+        "On November 7, 2026 the Checkout examples used “Stripe-hosted page” and “Full embedded page” and passed `CUSTOMERACCOUNT_ID` through `customer_account` (L65, L78, L108, L123, L143, L158). On December 29, 2026 the labels became “Full hosted page” and “Embedded full page” and the example placeholder became `CUSTOMER_ACCOUNT_ID`, with the same `customer_account` parameter (L65, L78, L108, L123, L143, L158). Both captures covered one-time and recurring Sessions, limited the no-code preview to one-time Checkout payments, and retained the same Session-wide tax inputs and Google Pay alternatives of collecting shipping or providing an existing customer with saved shipping (both L11–13, L38–40, L49–59). The wording and example changes establish no new integration requirement."
+      ]
+    },
+    "review": {
+      "job_id": "S4582",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Stripe Tax L44 says new customer creation and address saving need no extra configuration. Both November 7 and December 29, 2026 captures specify `customer_creation=always` to create a customer-configured Account or Customer with collected addresses (L63–89). Topic L52 presents shipping and billing updates as alternatives without their conditions. Both captures require `customer_update.shipping=auto` when collecting shipping for existing customers and allow collected billing to determine tax only when shipping is unavailable and `customer_update.address=auto` is selected (L46–47, L98, L131–133, L172, L205–207). The source, both standalone answers and reciprocal caption are grounded. The comparison accurately distinguishes renamed page labels and the Accounts v2 placeholder from unchanged parameters, tax inputs, purchase modes, preview restrictions and Google Pay alternatives. All three current quotes match their stated lines. No material source or route issues remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4582-route"
+      ]
+    },
+    "review_sha256": "fa99ac45b1ec58b4bb49b8ec4da1e39ef922d0fc09c1dfaa645fefd779f34148",
+    "worker_sha256": "773d4a170bbce51c0b8ea071a8e1e9c35e8d2354ad1a1af0d2496e99e3b63143",
+    "baseline": "3a78330bf057558123d3aaeab3520f3fa40fd642cf788cfe09497b10af2ebba2"
+  }
+}

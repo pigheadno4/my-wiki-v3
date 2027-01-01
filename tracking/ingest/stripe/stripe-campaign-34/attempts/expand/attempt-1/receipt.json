@@ -1,0 +1,89 @@
+{
+  "job_id": "expand",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/expand",
+  "raw_path": "raw/stripe-expand-2026-11-07.md",
+  "raw_sha256": "0776d35c16df58baa1396c1fc4b9c6c0714ebc65f3cbf32bedf63f923648a967",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 140
+    },
+    {
+      "start": 141,
+      "end": 283
+    }
+  ],
+  "quotes": [
+    {
+      "text": "use the [include](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-include) parameter instead of `expand`.",
+      "location": "raw/stripe-expand-2026-11-07.md:20"
+    },
+    {
+      "text": "Not all properties can be expanded.",
+      "location": "raw/stripe-expand-2026-11-07.md:61"
+    },
+    {
+      "text": "Expansions have a maximum depth of four levels.",
+      "location": "raw/stripe-expand-2026-11-07.md:138"
+    },
+    {
+      "text": "You can’t receive *webhook*",
+      "location": "raw/stripe-expand-2026-11-07.md:265"
+    },
+    {
+      "text": "expandable field types are `string | Foo`",
+      "location": "raw/stripe-expand-2026-11-07.md:269"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route at line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "API v2 references at 924–926 and api/expanding_objects at 1150–1152",
+      "finding": "Existing v1 expansion reference and distinct v2 response-shaping routes are indexed."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-expanding-objects.md",
+      "scope": "Overview, Paths and limits and Related at 12–36",
+      "finding": "Already covers inline IDs, opt-in fields, four levels, list data prefix and performance. No webhook or TypeScript handling here."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-includable-response-values.md",
+      "scope": "Summary and Related Pages at 12–35",
+      "finding": "Distinct endpoint-specific v2 include behavior and Accounts v2 example."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "Lists and response shaping, lines 29–48",
+      "finding": "The v2 route explicitly scopes its response shaping separately from v1 expand."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-checkout-sessions-object.md",
+      "scope": "Expandable response detail around line 62",
+      "finding": "Existing Checkout Session object reference routes its own omitted-by-default fields."
+    }
+  ],
+  "findings": [
+    "Maximum four properties per expand path; list rows are reached through data; avoid deep list expansions when performance matters.",
+    "Webhook payloads cannot be configured with auto-expanded fields; retrieve the actual object separately for expansion.",
+    "stripe-node uses union-shaped expandable fields, with the shown assertion following an explicit expand request rather than providing a runtime guard.",
+    "Customer-configured Accounts use applicable v2 include; linked response expansion remains a different v1 mechanism."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing v1 expansion reference covers the general request shapes, but the exact guide supplies high-retrieval webhook behavior, stripe-node typing and a customer-configured Account boundary. A dated addition to the existing v1 reference avoids duplicate central explanations.",
+  "proposed_routing": "Add a dated `November 2026 response expansion guide` section to wiki/sources/source-stripe-api-expanding-objects.md, preserving its current /api/expanding_objects canonical URL and separately attaching this exact /expand guide. Link that section under wiki/stripe-index.md#api/expanding_objects and cross-route to the v2 include guide and Checkout Session object where useful.",
+  "uncertainties": [
+    "The truncated test-like examples show response shape, not currently guaranteed object fields or authorization.",
+    "The TypeScript cast reflects a fixture following an explicit expansion request and does not prove null or deleted Customers absent.",
+    "The webhook guide concerns auto-expansion of fields; it does not collapse the separate thin and snapshot event payload models."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/expand — The November 7 guide describes `expand` replacing a supported linked ID with the inline object or requesting a field omitted by default. Check each property's Expandable label. Multiple paths use entries in the same array and dots traverse linked objects, to at most four properties per path. Use `data` within a list path, such as `data.payment_method`, to expand the listed items. Deep list expansion can affect performance (raw lines 16-72 and raw lines 74-142 and raw lines 170-181 and raw lines 251-261). The Checkout Session example opts in to line_items. A customer-configured Account instead uses the applicable include parameter, at the different v2 account surface (raw line 20 and raw lines 253-261). Webhook fields cannot be auto-expanded; retrieve the object separately for nested expandable fields. In stripe-node TypeScript the field can be an ID or an object; the Customer example's broader union includes deleted and null, and the fixture casts after requesting expansion. The fixture is not a runtime type check or observed API result (raw lines 263-283).",
+    "Q2": "https://docs.stripe.com/expand — Use source_required as a dated localized addition to wiki/sources/source-stripe-api-expanding-objects.md#Paths and limits or a sibling guide section, retaining its existing canonical reference and adding a separate exact /expand evidence attachment and index route under api/expanding_objects. The existing source covers depth, lists and nested expand, and the Checkout Session object already routes its omitted line_items. The guide’s new durable value is no webhook auto-expansion, separate retrieval, stripe-node field typing and the explicit Accounts v2 include boundary. Keep those as scoped facts and treat Checkout JSON and API-object links as illustrative or navigational (raw line 20 and raw lines 251-283)."
+  }
+}

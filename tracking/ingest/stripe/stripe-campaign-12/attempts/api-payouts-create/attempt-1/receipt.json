@@ -1,0 +1,79 @@
+{
+  "job_id": "api-payouts-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payouts/create",
+  "raw_path": "raw/stripe-api-payouts-create-2026-11-07.md",
+  "raw_sha256": "decf14e2b1270f1d2394865411a66ac0455bc806ada2bea119ef1c05b43752e0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 47
+    },
+    {
+      "start": 48,
+      "end": 93
+    }
+  ],
+  "quotes": [
+    {
+      "text": "you receive an “Insufficient Funds” error.",
+      "location": "raw/stripe-api-payouts-create-2026-11-07.md:7"
+    },
+    {
+      "text": "you need to specify the source type balance that the payout draws from.",
+      "location": "raw/stripe-api-payouts-create-2026-11-07.md:11"
+    },
+    {
+      "text": "we use the default external account for the specified currency.",
+      "location": "raw/stripe-api-payouts-create-2026-11-07.md:65"
+    },
+    {
+      "text": "The ID of a v2 FinancialAccount to send funds to.",
+      "location": "raw/stripe-api-payouts-create-2026-11-07.md:77"
+    },
+    {
+      "text": "We initially mark the status of the payout object as `pending`.",
+      "location": "raw/stripe-api-payouts-create-2026-11-07.md:93"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 548–555 and 725–727",
+      "finding": "Routes to the Payouts concept and instant payouts and descriptor guides."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 10–12, 65–69 and 83–85",
+      "finding": "Covers available balances, eligible instant destinations and descriptors but has no complete create endpoint contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-statement-descriptors.md",
+      "scope": "Lines 22–31 and 38–41",
+      "finding": "Already links to the create raw for its 22-character request limit and pending response, within the separate descriptor scope."
+    }
+  ],
+  "findings": [
+    "Creating a payout requires sufficient balance, a positive integer amount and a supported lowercase currency. The capture calls the amount cents.",
+    "A manual payout from an account with multiple source types requires a source_type even though it is generally optional. The sources listed are bank_account, card and fpx.",
+    "Destination may identify a bank account or card and defaults to the currency’s external account. `payout_method` separately names a v2 FinancialAccount ID and method can be standard or instant where eligible.",
+    "Test keys move no money. Passing initial checks returns a pending payout. Insufficient funds and invalid routing number are examples of initial errors.",
+    "The descriptor limit is 22 at input with an error above it. US ACH truncates to 10 and bank display varies."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing routes cover payout schedules, rail eligibility and descriptors, but a canonical create entry would bring initial failure, conditional source balance and destination contracts together.",
+  "proposed_routing": "Add a dated Create a payout API source to Stripe Payouts, linked from the payout concept and its Balance, instant and descriptor context.",
+  "uncertainties": [
+    "The capture says amount is in cents and does not elaborate on zero-decimal currency handling.",
+    "The reference does not specify the relationship or precedence of `destination` and `payout_method`, exact instant eligibility or later receipt of funds."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payouts/create documents `POST /v1/payouts`, requiring sufficient balance, a positive integer `amount` described as cents and a supported lowercase three-letter `currency`. It calls out an Insufficient Funds error and says test-mode keys do not send money (raw lines 5-21, raw lines 53-59). A manual payout from an account with multiple payment source types must specify the source balance. The generally optional `source_type` lists `bank_account`, `card` and `fpx` (raw line 11, raw lines 79-84). `destination` is a bank account or card ID and defaults to the specified currency’s external account. `payout_method` separately names a v2 FinancialAccount ID. `method` is standard or instant, with instant bank and debit-card destinations restricted by country (raw lines 64-77). Descriptor input over 22 characters errors and Stripe truncates over 10 for US ACH. Bank display can differ (raw lines 86-89). An initially valid call returns a `pending` Payout. Invalid routing and insufficient funds are example initial errors. The versioned example is a non-live standard bank payout (raw lines 15-51, raw line 93). The capture leaves later outcomes and combined destination inputs unspecified (raw lines 64-77, raw lines 91-93).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/payouts/create under the Stripe Payouts concept. The payout descriptor guide already points to the raw for the generic input cap and initial pending state. The full endpoint supplies factual balance and error behavior, the conditional manual source-balance input and distinct bank or card destination versus v2 FinancialAccount field (raw lines 5-11, raw lines 64-84, raw lines 86-93). The currency, balances and instant-payout links are routes to separate availability details. Preserve the documented amount wording, the positive and supported input constraints, test-mode behavior, initial `pending` boundary, US ACH truncation and the unknown relationship between the destination fields. The response remains a dated example (raw lines 15-59, raw lines 64-93)."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "job_id": "changelog-basil-2025-03-31-invoice-pricing-configurations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-03-31/invoice-pricing-configurations",
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md",
+  "raw_sha256": "f00933c4bef5658866747318766dae289379f8580af33963efdbfd2c41d2afee",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 192
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`price` and `plan` fields are no longer available on Invoice Items and Invoice Line Items.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md:13"
+    },
+    {
+      "text": "`invoice_item.pricing.price_details.price` after verifying that `invoice_item.pricing.type` is `price_details`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md:20"
+    },
+    {
+      "text": "set `pricing.price` instead of passing the `price` parameter",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md:21"
+    },
+    {
+      "text": "use `pricing.unit_amount_decimal` instead of `unit_amount` or `unit_amount_decimal`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md:22"
+    },
+    {
+      "text": "use the `unit_amount_decimal` parameter instead of `unit_amount`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md:23"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 19, 1033, 1053, 1180",
+      "finding": "Routes to Invoice Item, Invoice Line Item and separate standalone Price APIs."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoiceitems-object.md",
+      "scope": "lines 18-28",
+      "finding": "Explains pricing as a possible frozen field and notes unit_amount arithmetic wording alongside the nested decimal example."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-line-item-object.md",
+      "scope": "lines 12-18, 43-49",
+      "finding": "Separates Invoice Line Item provenance and amount/quantity context."
+    },
+    {
+      "path": "raw/stripe-api-invoiceitems-object-2026-11-07.md",
+      "scope": "lines 1-123, complete numbered read; SHA-256 c55735773a8c184e2ac432b87af2ee6d24c9cd720acfc78dc95c030d9d76f556",
+      "finding": "Illustrates a non-live item with pricing.type=price_details and nested amount (lines 9-42), describes nullable pricing (lines 104-105), and retains amount arithmetic wording referring to unit_amount (lines 52-53)."
+    }
+  ],
+  "findings": [
+    "Basil adds polymorphic pricing and removes old top-level price/plan fields. Read price IDs through the type-checked pricing.price_details.price and nested pricing.unit_amount_decimal. Write an existing Price as pricing.price, and use unit_amount_decimal in Invoice Item create/update in place of unit_amount.",
+    "The later object retains amount prose referring to unit_amount while its fixture uses nested pricing.unit_amount_decimal. The changelog REST removal rows specify unit amount fields by resource and operation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The breaking mapping gives a distinct discriminator, read path, write path and unit-price migration. The current object summary does not explain how to migrate callers using older top-level fields.",
+  "proposed_routing": "Add the dated Basil migration in wiki/sources/source-stripe-api-invoiceitems-object.md#Amount, discounts and quantity and link from wiki/sources/source-stripe-api-invoice-line-item-object.md and the March Basil archive in wiki/sources/source-stripe-api-changelog.md.",
+  "uncertainties": [
+    "No full pricing variant schema, error payload, rounding rule for decimal quantities or guarantee that pricing is always populated. The REST Invoice Add Lines link text names a bulk operation while the target path is invoice-line-item/update."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-03-31/invoice-pricing-configurations documents 2025-03-31.basil moving Invoice Item and Invoice Line Item pricing into polymorphic pricing. The note replaces price and plan with the new field and gives invoice_item.pricing.price_details.price after checking pricing.type=price_details. For Invoice Item Create and Update, write pricing.price instead of price and supply unit_amount_decimal in place of unit_amount. For reads use pricing.unit_amount_decimal (raw lines 5-23). The REST table adds pricing across Invoice bulk line inputs, Invoice Item and Line Item operations and object shapes, and gives operation-specific former fields, including Invoice Item object unit_amount and unit_amount_decimal removals and Create/Update unit_amount removal (raw lines 25-35). SDK and version details follow (raw lines 37-192). The capture does not establish price variants beyond the example path, rounding or runtime error behavior.",
+    "Q2": "https://docs.stripe.com/changelog/basil/2025-03-31/invoice-pricing-configurations merits source_required in wiki/sources/source-stripe-api-invoiceitems-object.md#Amount, discounts and quantity and its reciprocal wiki/sources/source-stripe-api-invoice-line-item-object.md route. Preserve the scope of each REST row and distinguish the type-guarded nested read path, pricing.price input, and unit_amount_decimal input (raw lines 13-35, raw line 104). The November Invoice Item fixture illustrates nested pricing, but its amount description still uses unit_amount arithmetic. That wording gives no legacy-field guarantee or decimal rounding contract. The Add Lines label and its invoice-line-item/update URL do not prove the same operation path (raw lines 33-34). Follow separate references for concrete operation or payload contracts and related changes (raw lines 188-192)."
+  }
+}

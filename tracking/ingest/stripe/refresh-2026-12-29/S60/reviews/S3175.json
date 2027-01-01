@@ -1,0 +1,765 @@
+{
+  "source/1/checks.json": {
+    "job": "S3175",
+    "stage": "source",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "result_sha256": "3de524d0c26971d2d2e9b1c76fbd7e6eba4e4cbdd9ff114094ee8a1bc9fa2094",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3175",
+    "receipt": "84bdea5a551abd0609f3cbe5773f9101ac49cf11aa8e12f5f8762c0c6d0ae7ac",
+    "cues": "f26bb9b15c71413098b922251d44e98430ba11162be6214bc12dab35f3b4c78a",
+    "findings": [],
+    "seconds": 0.0007593750488013029
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "22100dc5a9363d6c21b676c1242420a239a50b384452373d529540b5ad872844",
+    "initial": {
+      "attempt": 1,
+      "job": "S3175",
+      "receipt": "84bdea5a551abd0609f3cbe5773f9101ac49cf11aa8e12f5f8762c0c6d0ae7ac",
+      "cues": "f26bb9b15c71413098b922251d44e98430ba11162be6214bc12dab35f3b4c78a",
+      "findings": [],
+      "seconds": 0.0007810420356690884
+    },
+    "clock": 1821100.417750333
+  },
+  "source/1/input.json": {
+    "job_id": "S3175",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-invoicing-partial-payments.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/partial-payments",
+    "raw_path": "raw/stripe-invoicing-partial-payments-2026-12-29.md",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "concept": "stripe-invoicing",
+    "source_baseline": "e993f01c0d3df4fa93569d9b6ea6ff2c610add9da6611b79082826a5ff89544d",
+    "concept_baseline": "ee6bce35d139cd0fcc084abb8c51f6544dcd41d6cb9771ad70b2c2cc50d23a31"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3175",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Invoice Partial Payments\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/partial-payments\"\nraw_files:\n  - \"stripe-invoicing-partial-payments-2026-12-29.md\"\n  - \"stripe-invoicing-partial-payments-2026-11-07.md\"\ntags: [stripe, invoicing, invoices, invoice-payments]\n---\n\n## December 29, 2026 · Accept partial payments for invoices\n\nYou can collect multiple payments against an invoice through the Dashboard or API. A successful partial payment updates the paid and remaining amounts without changing the invoice or subscription status. Full payment moves the invoice to `paid`.\n\n- In the Dashboard, choose an `open` invoice and charge a customer with a saved payment method up to the remaining balance. Through the API, create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. Attach and confirm it. Stripe credits it on success or immediately if it already succeeded.\n- For active subscriptions, use invoices sent after finalization with `send_invoice`. Automatically charged subscription invoices require private preview access. After a payment is applied, use a credit note to reduce the balance. You can’t edit or void the invoice. Allocate any excess to refunds, customer balance credit, credit outside Stripe, or a combination.\n\nOn November 7, 2026, the guide ruled out direct edits to the default PaymentIntent, described subscription invoice status as unchanged after any payment, suggested limited edits or replacement and voiding after partial payment, and required refunding excess credit (lines 25, 121, 134, 159–161). On December 29, 2026, it allows certain nonmonetary updates, distinguishes partial from full payment, directs readers to credit notes instead of editing or voiding after payment, and allows several ways to allocate excess credit (lines 25, 121, 134, 159–161). Accounts v2 general availability wording adds Global Payouts alongside Connect (both captures, line 31).\n\nEvidence — [[raw/stripe-invoicing-partial-payments-2026-12-29|Accept partial payments for invoices, December 29]] · December 29, 2026, lines 15–27, 31–56, 67–90, 94–110, 118–139, 143–155, 159–167 and 175–176.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe invoice partial payments\n\nThe November 2026 [[stripe]] guide describes taking more than one payment against an invoice. In the Dashboard, open an `open` invoice, select **Charge customer** and enter an amount up to the remaining balance. The customer needs a saved payment method.\n\n### Attach a separate PaymentIntent\n\nThe guide says finalization creates a default payment for paying the invoice in full. Its associated PaymentIntent cannot be edited directly. For a partial payment through the API:\n\n1. Create a separate PaymentIntent in the invoice's currency for an amount up to `amount_remaining`. Match `customer_account` for Accounts v2 or `customer` for Customers v1. The guide passes the PaymentIntent's `client_secret` to the frontend for payment completion.\n2. Attach the PaymentIntent using `payment_intent` on `POST /v1/invoices/{invoice_id}/attach_payment`. The attachment adds an `InvoicePayment`. Expand the invoice's `payments` to inspect the linked payments and their statuses.\n3. Confirm the PaymentIntent. On success, Stripe updates `amount_paid` and `amount_remaining`. Attaching an already `succeeded` PaymentIntent updates the invoice immediately. The guide's general lifecycle sets the invoice to `paid` once fully paid.\n\nThe capture says Accounts v2 is generally available to Connect users and in public preview for other Stripe users, where participants specify a preview version. For existing contract terminology and examples, see [[source-stripe-api-invoices-attach-payment#When a PaymentIntent is credited|Attach Payment credit timing]] and [[source-stripe-api-invoice-payment-object#Default InvoicePayment|Default InvoicePayment]].\n\n### Subscription eligibility and payment state\n\nThe guide supports partial payments on active subscriptions whose invoices use `send_invoice` after finalization. It excludes `charge_automatically` from ordinary support and offers a separate private preview with an access request. In the subscription section it says fully paid requires `amount_remaining=0` and `status=paid`.\n\nYou can inspect a payment's status from the invoice's expanded `payments` list. The guide says `open` or `paid` payments block invoice voiding and editing, and an `open` payment also blocks marking the invoice uncollectible. Cancel the associated non-default PaymentIntent to change an open InvoicePayment to `canceled`.\n\n> [!warning] Contradiction\n> The guide says full payment makes the invoice `paid` (raw lines 87–88 and 110), then says the status for subscription invoices does not change after a payment is applied (raw line 121). Its partial-payment tracking section lists limited edit and status actions (raw lines 129–139), while the payment-status section restricts them when payments are `open` or `paid` (raw lines 114–123). The guide does not reconcile these statements.\n\nThe Dashboard can display an **Amount remaining** column. The Customer Portal shows a partially paid display status and the remaining amount. The guide gives overdue display precedence for payments past their due date. For API inspection, it points to `amount_due` and `payments`.\n\n### Overpayment and credit notes\n\nMultiple open payments risk overpaying the invoice. Cancel unneeded payments. Stripe credits excess to the customer's credit balance as `invoice_overpaid`. The guide's custom refund example listens for `invoice.overpaid`, reads `amount_overpaid`, and checks the customer's current `invoice_credit_balance`. Skip the refund if the balance is smaller than the proposed refund since the credit might already have been applied. Otherwise the example removes the overpayment credit and creates the refund.\n\nCredit Note Preview splits the amount applied to the outstanding balance (`pre_payment_amount`) from the post-payment amount (`post_payment_amount`). The guide describes refunding excess when the Credit Note exceeds the invoice's remaining amount. Its `refund_amount` example attempts to refund the most recent payment. If that payment was already refunded or the request exceeds its amount, create refunds separately and reference them with `refunds`. The [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note Create reference]] covers the wider post-payment allocation choices.\n\nThe captured guide says the Stripe Connector for NetSuite does not support partial payments. Enable the partial-payment option in Dashboard **Invoice settings** for the Hosted Invoice Page.\n\n## Related Pages\n\n- [[stripe-index#api/invoices|Invoices API index]]\n- [[source-stripe-api-invoices-attach-payment#When a PaymentIntent is credited|Invoice Attach Payment]]\n- [[source-stripe-api-invoice-payment-object#Requested and paid amounts|InvoicePayment amounts]]\n- [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note allocation and refunds]]\n- [[source-stripe-invoicing-hosted-invoice-page#November 2026 Stripe Hosted Invoice Page|Hosted Invoice Page]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-partial-payments-2026-12-29|December 29, 2026 · Accept partial payments for invoices]]\n\n- [[raw/stripe-invoicing-partial-payments-2026-11-07|November 2026 Stripe invoice partial payments guide]]\n",
+    "quotes": [
+      {
+        "text": "To support partial payments, you can create and attach a separate PaymentIntent to your invoice.",
+        "location": "L27"
+      },
+      {
+        "text": "If a payment fully pays the invoice, the status moves to `paid`. A partial payment doesn’t change the status of the invoice or of its subscription.",
+        "location": "L121"
+      },
+      {
+        "text": "If the credit note amount is greater than the invoice’s remaining amount, you must allocate the excess (`post_payment_amount`).",
+        "location": "L159"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3175-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-partial-payments#December 29, 2026 · Accept partial payments for invoices|Accept partial payments for invoices]] — Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-partial-payments-2026-12-29.md",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3175",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The existing Stripe Invoicing topic contains no stale actionable instruction identified by these captures. The source, dated comparison, three exact quotes and reciprocal caption are grounded in the supplied evidence. The second answer correctly separates changed guidance from unchanged requirements and example edits. The first answer omits the Accounts v2 preview version requirement and gives cancellation advice without the default PaymentIntent exception. The automated checks reported no findings.",
+    "required_changes": [
+      "In the first answer, qualify Accounts v2 use with the December 29 guide’s general availability for Connect and Global Payouts, public preview for other Stripe users and required preview version for participants (line 31).",
+      "In the first answer, qualify the overpayment prevention advice. To cancel an unnecessary open invoice payment, cancel its associated PaymentIntent. The automatically created default PaymentIntent is excluded from this cancellation instruction (December 29, lines 123 and 143)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3175-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:19:21+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "607c8852c608272fc9aee1c63504b65e0bf8683a84f79c7e93672a37ec8db285",
+    "deadline": 165,
+    "bytes": 59320,
+    "thread_sha256": "d9b25b1197259881be2649be3ed185bb096edbf0d4e1d4cea64e9863b61950e4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22071,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 289,
+      "reasoning_output_tokens": 25
+    },
+    "end": "2026-12-30T11:19:35+00:00",
+    "elapsed": 14.028499708976597,
+    "answer": "1b621670160a0105498631651e62407e86c47b469e319428baf07ca8621f58af"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:19:21+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "607c8852c608272fc9aee1c63504b65e0bf8683a84f79c7e93672a37ec8db285",
+    "deadline": 165,
+    "bytes": 59320,
+    "thread_sha256": "d9b25b1197259881be2649be3ed185bb096edbf0d4e1d4cea64e9863b61950e4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22071,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 289,
+      "reasoning_output_tokens": 25
+    },
+    "end": "2026-12-30T11:19:35+00:00",
+    "elapsed": 14.028499708976597,
+    "answer": "1b621670160a0105498631651e62407e86c47b469e319428baf07ca8621f58af"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3175",
+    "attempt": 1,
+    "at": "2026-12-30T11:19:35+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "631091fbbc0a26459a1ce9888c9e36f6f05849557bb5546a1acec360bafa8e8b",
+    "review": "1b621670160a0105498631651e62407e86c47b469e319428baf07ca8621f58af",
+    "reason": "Topic clear. The existing Stripe Invoicing topic contains no stale actionable instruction identified by these captures. The source, dated comparison, three exact quotes and reciprocal caption are grounded in the supplied evidence. The second answer correctly separates changed guidance from unchanged requirements and example edits. The first answer omits the Accounts v2 preview version requirement and gives cancellation advice without the default PaymentIntent exception. The automated checks reported no findings.",
+    "decisions": [
+      "In the first answer, qualify Accounts v2 use with the December 29 guide’s general availability for Connect and Global Payouts, public preview for other Stripe users and required preview version for participants (line 31).",
+      "In the first answer, qualify the overpayment prevention advice. To cancel an unnecessary open invoice payment, cancel its associated PaymentIntent. The automatically created default PaymentIntent is excluded from this cancellation instruction (December 29, lines 123 and 143)."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 27,
+        "text": "To support partial payments, you can create and attach a separate PaymentIntent to your invoice."
+      },
+      {
+        "line": 121,
+        "text": "If a payment fully pays the invoice, the status moves to `paid`. A partial payment doesn’t change the status of the invoice or of its subscription."
+      },
+      {
+        "line": 159,
+        "text": "If the credit note amount is greater than the invoice’s remaining amount, you must allocate the excess (`post_payment_amount`)."
+      }
+    ],
+    "summary": "You can collect multiple payments against an invoice through the Dashboard or API. A successful partial payment updates the paid and remaining amounts without changing the invoice or subscription status. Full payment moves the invoice to `paid`.",
+    "details": "- In the Dashboard, choose an `open` invoice and charge a customer with a saved payment method up to the remaining balance. Through the API, create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. Attach and confirm it. Stripe credits it on success or immediately if it already succeeded.\n- For active subscriptions, use invoices sent after finalization with `send_invoice`. Automatically charged subscription invoices require private preview access. After a payment is applied, use a credit note to reduce the balance. You can’t edit or void the invoice. Allocate any excess to refunds, customer balance credit, credit outside Stripe, or a combination.",
+    "change": "On November 7, 2026, the guide ruled out direct edits to the default PaymentIntent, described subscription invoice status as unchanged after any payment, suggested limited edits or replacement and voiding after partial payment, and required refunding excess credit (lines 25, 121, 134, 159–161). On December 29, 2026, it allows certain nonmonetary updates, distinguishes partial from full payment, directs readers to credit notes instead of editing or voiding after payment, and allows several ways to allocate excess credit (lines 25, 121, 134, 159–161). Accounts v2 general availability wording adds Global Payouts alongside Connect (both captures, line 31).",
+    "locator": "December 29, 2026, lines 15–27, 31–56, 67–90, 94–110, 118–139, 143–155, 159–167 and 175–176.",
+    "caption": "Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 guide, you can charge a customer with a saved payment method on an `open` Dashboard invoice up to the remaining balance. Your API integration can instead create a separate PaymentIntent up to `amount_remaining`, matching `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. You can’t change monetary values on the default PaymentIntent. Return the separate intent’s `client_secret` to the frontend, attach the intent and confirm it. Attachment creates an `InvoicePayment`. Stripe updates `amount_paid` and `amount_remaining` on success, immediately if the attached intent already succeeded (lines 15–27, 39–56, 67–90). For active subscriptions, invoices sent after finalization use `send_invoice`. The guide offers only a private preview access request for `charge_automatically`. Partial payment leaves invoice and subscription status unchanged despite the portal’s `partially paid` display. Full payment requires `amount_remaining=0` and `status=paid` (lines 94–110, 121, 129). An `open` or `paid` payment blocks editing and voiding. An `open` payment also blocks marking the invoice uncollectible. After payment, reduce the balance with a credit note and allocate excess to refunds, customer balance credit, credit outside Stripe, or a combination (lines 118–119, 134–135, 159–161). Cancel unnecessary open payments to avoid overpayment. Stripe credits excess payments to the customer’s balance. Hosted Invoice Page partial payments require enabling the option in Dashboard Invoice settings. The Stripe Connector for NetSuite is unsupported (lines 143–145, 175–176).",
+      "On November 7, 2026, the guide said the default PaymentIntent couldn’t be edited directly. On December 29, 2026, it permits updates to certain properties but still prohibits changing the amount or other monetary values. Both describe a separate PaymentIntent for partial payments (both dates, lines 25–27). December adds Global Payouts to Connect in the Accounts v2 general availability wording. Other users remain in public preview and participants must specify a preview version. Customer-configured Accounts remain a recommendation for most use cases. Only example identifiers changed at lines 48 and 74. The currency and customer identity matches, remaining-balance ceiling and success-based credit timing are unchanged (both dates, lines 31–39, 48–54, 74, 83–90). Both retain active subscription `send_invoice` eligibility, the private preview for automatic charging and the full-payment test of `amount_remaining=0` and `status=paid` (lines 94–110). November said subscription invoice status wouldn’t change after a payment, despite its full-payment rule. December clarifies that only partial payment leaves invoice and subscription status unchanged and full payment moves the invoice to `paid` (both dates, lines 87–88, 110, 121). November suggested limited edits or replacing and voiding a partially paid invoice. December directs readers to issue a credit note and prohibits editing or voiding after payment. Both block editing and voiding with `open` or `paid` payments and marking an invoice uncollectible with `open` payments (lines 118–119, 134–135). November required refunding credit above the remaining balance. December requires allocating that `post_payment_amount` to refunds, `credit_amount`, `out_of_band_amount`, or a combination. `pre_payment_amount` still reduces the outstanding balance (both dates, lines 159–161). These captures establish documentation changes, not rollout dates."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:18:45+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5f7eb54d3e6062431dae5f4f9466406a8b45cef5611f3a2ec3973613ef046f8c",
+    "deadline": 165,
+    "bytes": 49904,
+    "thread_sha256": "59f3889a1a5568fc960e6a0051de1586e3d4e56b92febe5e40ced45e630c8298",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19815,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1287,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:19+00:00",
+    "elapsed": 33.94364749989472,
+    "answer": "22100dc5a9363d6c21b676c1242420a239a50b384452373d529540b5ad872844"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:18:45+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5f7eb54d3e6062431dae5f4f9466406a8b45cef5611f3a2ec3973613ef046f8c",
+    "deadline": 165,
+    "bytes": 49904,
+    "thread_sha256": "59f3889a1a5568fc960e6a0051de1586e3d4e56b92febe5e40ced45e630c8298",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19815,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1287,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:19+00:00",
+    "elapsed": 33.94364749989472,
+    "answer": "22100dc5a9363d6c21b676c1242420a239a50b384452373d529540b5ad872844"
+  },
+  "source/2/checks.json": {
+    "job": "S3175",
+    "stage": "source",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "result_sha256": "08af0bad44f0f66e5514d0a1f01564dea9a29d0c72d50a445d6fd7e28fa4b7c5",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S3175",
+    "receipt": "0dafc90eec1076939edb3afd01023115461238c022459e973a2e2423578f8f4b",
+    "cues": "f26bb9b15c71413098b922251d44e98430ba11162be6214bc12dab35f3b4c78a",
+    "findings": [],
+    "seconds": 0.0015723749529570341
+  },
+  "source/2/input.json": {
+    "job_id": "S3175",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-invoicing-partial-payments.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/partial-payments",
+    "raw_path": "raw/stripe-invoicing-partial-payments-2026-12-29.md",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "concept": "stripe-invoicing",
+    "source_baseline": "e993f01c0d3df4fa93569d9b6ea6ff2c610add9da6611b79082826a5ff89544d",
+    "concept_baseline": "ee6bce35d139cd0fcc084abb8c51f6544dcd41d6cb9771ad70b2c2cc50d23a31"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3175",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Invoice Partial Payments\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/partial-payments\"\nraw_files:\n  - \"stripe-invoicing-partial-payments-2026-12-29.md\"\n  - \"stripe-invoicing-partial-payments-2026-11-07.md\"\ntags: [stripe, invoicing, invoices, invoice-payments]\n---\n\n## December 29, 2026 · Accept partial payments for invoices\n\nYou can collect multiple payments against an invoice through the Dashboard or API. A successful partial payment updates the paid and remaining amounts without changing the invoice or subscription status, while full payment moves the invoice to `paid`.\n\n- In the Dashboard, choose an `open` invoice and charge a customer with a saved payment method up to the remaining balance. Through the API, create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. Attach and confirm it. Stripe credits it on success or immediately if it already succeeded.\n- For active subscriptions, use invoices sent after finalization with `send_invoice`. Automatically charged subscription invoices are in private preview. After a payment is applied, use a credit note to reduce the balance. You can’t edit or void the invoice. Allocate any excess to refunds, customer balance credit, credit outside Stripe, or a combination.\n\nOn November 7, 2026, the guide ruled out direct edits to the default PaymentIntent, described subscription invoice status as unchanged after any payment, suggested limited edits or replacement and voiding after partial payment, and required refunding excess credit (lines 25, 121, 134, 159–161). On December 29, 2026, it allows certain nonmonetary updates, distinguishes partial from full payment, directs readers to credit notes and prohibits editing or voiding after payment, and allows several ways to allocate excess credit (lines 25, 121, 134, 159–161). Accounts v2 general availability wording adds Global Payouts alongside Connect (both captures, line 31).\n\nEvidence — [[raw/stripe-invoicing-partial-payments-2026-12-29|Accept partial payments for invoices, December 29]] · December 29, 2026, lines 15–27, 31–56, 67–90, 94–110, 118–139, 143–155, 159–167 and 175–176.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe invoice partial payments\n\nThe November 2026 [[stripe]] guide describes taking more than one payment against an invoice. In the Dashboard, open an `open` invoice, select **Charge customer** and enter an amount up to the remaining balance. The customer needs a saved payment method.\n\n### Attach a separate PaymentIntent\n\nThe guide says finalization creates a default payment for paying the invoice in full. Its associated PaymentIntent cannot be edited directly. For a partial payment through the API:\n\n1. Create a separate PaymentIntent in the invoice's currency for an amount up to `amount_remaining`. Match `customer_account` for Accounts v2 or `customer` for Customers v1. The guide passes the PaymentIntent's `client_secret` to the frontend for payment completion.\n2. Attach the PaymentIntent using `payment_intent` on `POST /v1/invoices/{invoice_id}/attach_payment`. The attachment adds an `InvoicePayment`. Expand the invoice's `payments` to inspect the linked payments and their statuses.\n3. Confirm the PaymentIntent. On success, Stripe updates `amount_paid` and `amount_remaining`. Attaching an already `succeeded` PaymentIntent updates the invoice immediately. The guide's general lifecycle sets the invoice to `paid` once fully paid.\n\nThe capture says Accounts v2 is generally available to Connect users and in public preview for other Stripe users, where participants specify a preview version. For existing contract terminology and examples, see [[source-stripe-api-invoices-attach-payment#When a PaymentIntent is credited|Attach Payment credit timing]] and [[source-stripe-api-invoice-payment-object#Default InvoicePayment|Default InvoicePayment]].\n\n### Subscription eligibility and payment state\n\nThe guide supports partial payments on active subscriptions whose invoices use `send_invoice` after finalization. It excludes `charge_automatically` from ordinary support and offers a separate private preview with an access request. In the subscription section it says fully paid requires `amount_remaining=0` and `status=paid`.\n\nYou can inspect a payment's status from the invoice's expanded `payments` list. The guide says `open` or `paid` payments block invoice voiding and editing, and an `open` payment also blocks marking the invoice uncollectible. Cancel the associated non-default PaymentIntent to change an open InvoicePayment to `canceled`.\n\n> [!warning] Contradiction\n> The guide says full payment makes the invoice `paid` (raw lines 87–88 and 110), then says the status for subscription invoices does not change after a payment is applied (raw line 121). Its partial-payment tracking section lists limited edit and status actions (raw lines 129–139), while the payment-status section restricts them when payments are `open` or `paid` (raw lines 114–123). The guide does not reconcile these statements.\n\nThe Dashboard can display an **Amount remaining** column. The Customer Portal shows a partially paid display status and the remaining amount. The guide gives overdue display precedence for payments past their due date. For API inspection, it points to `amount_due` and `payments`.\n\n### Overpayment and credit notes\n\nMultiple open payments risk overpaying the invoice. Cancel unneeded payments. Stripe credits excess to the customer's credit balance as `invoice_overpaid`. The guide's custom refund example listens for `invoice.overpaid`, reads `amount_overpaid`, and checks the customer's current `invoice_credit_balance`. Skip the refund if the balance is smaller than the proposed refund since the credit might already have been applied. Otherwise the example removes the overpayment credit and creates the refund.\n\nCredit Note Preview splits the amount applied to the outstanding balance (`pre_payment_amount`) from the post-payment amount (`post_payment_amount`). The guide describes refunding excess when the Credit Note exceeds the invoice's remaining amount. Its `refund_amount` example attempts to refund the most recent payment. If that payment was already refunded or the request exceeds its amount, create refunds separately and reference them with `refunds`. The [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note Create reference]] covers the wider post-payment allocation choices.\n\nThe captured guide says the Stripe Connector for NetSuite does not support partial payments. Enable the partial-payment option in Dashboard **Invoice settings** for the Hosted Invoice Page.\n\n## Related Pages\n\n- [[stripe-index#api/invoices|Invoices API index]]\n- [[source-stripe-api-invoices-attach-payment#When a PaymentIntent is credited|Invoice Attach Payment]]\n- [[source-stripe-api-invoice-payment-object#Requested and paid amounts|InvoicePayment amounts]]\n- [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note allocation and refunds]]\n- [[source-stripe-invoicing-hosted-invoice-page#November 2026 Stripe Hosted Invoice Page|Hosted Invoice Page]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-partial-payments-2026-12-29|December 29, 2026 · Accept partial payments for invoices]]\n\n- [[raw/stripe-invoicing-partial-payments-2026-11-07|November 2026 Stripe invoice partial payments guide]]\n",
+    "quotes": [
+      {
+        "text": "To support partial payments, you can create and attach a separate PaymentIntent to your invoice.",
+        "location": "L27"
+      },
+      {
+        "text": "If a payment fully pays the invoice, the status moves to `paid`. A partial payment doesn’t change the status of the invoice or of its subscription.",
+        "location": "L121"
+      },
+      {
+        "text": "If the credit note amount is greater than the invoice’s remaining amount, you must allocate the excess (`post_payment_amount`).",
+        "location": "L159"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3175-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-partial-payments#December 29, 2026 · Accept partial payments for invoices|Accept partial payments for invoices]] — Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-partial-payments-2026-12-29.md",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3175",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The existing concept contains no stale instruction established by either capture. The source is substantially grounded, but the December chapter incorrectly assigns private preview status to automatically charged subscription invoices themselves. Both captures limit that preview to accepting partial payments on those invoices. The chapter also omits the applicable Accounts v2 preview version requirement. Both standalone answers correctly distinguish the payment flows, status transitions, credit allocation rules and dated documentation changes. The three quotes match current lines 27, 121 and 159. The reciprocal caption and placement are supported. The automated checks reported no findings.",
+    "required_changes": [
+      "Correct the December chapter to state that partial payments on automatically charged subscription invoices (`charge_automatically`) are unsupported outside a private preview for which readers can request access. Both captures establish this distinction at lines 94–100. The current wording could mislead readers about whether automatic subscription charging itself requires preview access.",
+      "Complete the December chapter’s Accounts v2 guidance with the December 29 line 31 qualification. Accounts v2 is described as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code. Readers following the current API instructions otherwise lack the version requirement applicable to their integration."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3175-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T11:20:15+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "23aef1f766d974fc2a01f082b6d86c985d1c14603fc0fb32502ff6f4cd51602f",
+    "deadline": 165,
+    "bytes": 60081,
+    "thread_sha256": "ecb0c5b710ab4e481637f8357388522a728b005cf4f169bbddcb678fbaa1dfb6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22221,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 354,
+      "reasoning_output_tokens": 23
+    },
+    "end": "2026-12-30T11:20:33+00:00",
+    "elapsed": 17.562802583910525,
+    "answer": "71fa2fd4d1487676864b4128cfe6a172fd35d9cd8fe9cb83e97119d7c83fd359"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T11:20:15+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "23aef1f766d974fc2a01f082b6d86c985d1c14603fc0fb32502ff6f4cd51602f",
+    "deadline": 165,
+    "bytes": 60081,
+    "thread_sha256": "ecb0c5b710ab4e481637f8357388522a728b005cf4f169bbddcb678fbaa1dfb6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22221,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 354,
+      "reasoning_output_tokens": 23
+    },
+    "end": "2026-12-30T11:20:33+00:00",
+    "elapsed": 17.562802583910525,
+    "answer": "71fa2fd4d1487676864b4128cfe6a172fd35d9cd8fe9cb83e97119d7c83fd359"
+  },
+  "source/2/topic-review.json": {
+    "job": "S3175",
+    "attempt": 2,
+    "at": "2026-12-30T11:20:33+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "631091fbbc0a26459a1ce9888c9e36f6f05849557bb5546a1acec360bafa8e8b",
+    "review": "71fa2fd4d1487676864b4128cfe6a172fd35d9cd8fe9cb83e97119d7c83fd359",
+    "reason": "Topic clear. The existing concept contains no stale instruction established by either capture. The source is substantially grounded, but the December chapter incorrectly assigns private preview status to automatically charged subscription invoices themselves. Both captures limit that preview to accepting partial payments on those invoices. The chapter also omits the applicable Accounts v2 preview version requirement. Both standalone answers correctly distinguish the payment flows, status transitions, credit allocation rules and dated documentation changes. The three quotes match current lines 27, 121 and 159. The reciprocal caption and placement are supported. The automated checks reported no findings.",
+    "decisions": [
+      "Correct the December chapter to state that partial payments on automatically charged subscription invoices (`charge_automatically`) are unsupported outside a private preview for which readers can request access. Both captures establish this distinction at lines 94–100. The current wording could mislead readers about whether automatic subscription charging itself requires preview access.",
+      "Complete the December chapter’s Accounts v2 guidance with the December 29 line 31 qualification. Accounts v2 is described as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code. Readers following the current API instructions otherwise lack the version requirement applicable to their integration."
+    ]
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 27,
+        "text": "To support partial payments, you can create and attach a separate PaymentIntent to your invoice."
+      },
+      {
+        "line": 121,
+        "text": "If a payment fully pays the invoice, the status moves to `paid`. A partial payment doesn’t change the status of the invoice or of its subscription."
+      },
+      {
+        "line": 159,
+        "text": "If the credit note amount is greater than the invoice’s remaining amount, you must allocate the excess (`post_payment_amount`)."
+      }
+    ],
+    "summary": "You can collect multiple payments against an invoice through the Dashboard or API. A successful partial payment updates the paid and remaining amounts without changing the invoice or subscription status, while full payment moves the invoice to `paid`.",
+    "details": "- In the Dashboard, choose an `open` invoice and charge a customer with a saved payment method up to the remaining balance. Through the API, create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. Attach and confirm it. Stripe credits it on success or immediately if it already succeeded.\n- For active subscriptions, use invoices sent after finalization with `send_invoice`. Automatically charged subscription invoices are in private preview. After a payment is applied, use a credit note to reduce the balance. You can’t edit or void the invoice. Allocate any excess to refunds, customer balance credit, credit outside Stripe, or a combination.",
+    "change": "On November 7, 2026, the guide ruled out direct edits to the default PaymentIntent, described subscription invoice status as unchanged after any payment, suggested limited edits or replacement and voiding after partial payment, and required refunding excess credit (lines 25, 121, 134, 159–161). On December 29, 2026, it allows certain nonmonetary updates, distinguishes partial from full payment, directs readers to credit notes and prohibits editing or voiding after payment, and allows several ways to allocate excess credit (lines 25, 121, 134, 159–161). Accounts v2 general availability wording adds Global Payouts alongside Connect (both captures, line 31).",
+    "locator": "December 29, 2026, lines 15–27, 31–56, 67–90, 94–110, 118–139, 143–155, 159–167 and 175–176.",
+    "caption": "Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 guide, you can charge a customer with a saved payment method on an `open` Dashboard invoice up to the remaining balance. Your API integration can create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. You can update only certain properties of the default PaymentIntent and can’t change its amount or other monetary values. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code (lines 15–31, 39–56). Return the separate intent’s `client_secret` to the frontend, attach the intent and confirm it. Attachment creates an `InvoicePayment`. Stripe updates `amount_paid` and `amount_remaining` on success, immediately if the attached intent already succeeded (lines 41, 56, 67–90). For active subscriptions, partial payments are supported on invoices Stripe sends after finalization with `send_invoice`. For `charge_automatically`, the guide offers a private preview access request. Partial payment leaves invoice and subscription status unchanged despite the portal’s `partially paid` display. A fully paid subscription invoice has `amount_remaining=0` and `status=paid` (lines 94–110, 121, 129). An `open` or `paid` payment blocks editing and voiding. An `open` payment also blocks marking the invoice uncollectible. After payment, reduce the balance with a credit note and allocate excess to refunds, customer balance credit, credit outside Stripe, or a combination (lines 118–119, 134–135, 159–161). To prevent overpayment when multiple payments are `open`, cancel each unnecessary open payment’s associated PaymentIntent. This changes the payment to `canceled` and excludes the automatically created default PaymentIntent. Stripe credits any overpayment to the customer’s balance (lines 123, 143–145). Hosted Invoice Page partial payments require enabling the option in Dashboard Invoice settings. The Stripe Connector for NetSuite doesn’t support partial payments (lines 175–176).",
+      "On November 7, 2026, the guide said the default PaymentIntent couldn’t be edited directly. On December 29, 2026, it permits updates to certain properties but prohibits changing the amount or other monetary values. Both describe a separate PaymentIntent for partial payments (both dates, lines 25–27). December adds Global Payouts to Connect in the Accounts v2 general availability wording. Other Stripe users remain in public preview and participants must specify a preview version. Customer-configured Accounts remain a recommendation for most use cases. Only example identifiers changed at lines 48 and 74. Both captures require matching `currency` and either `customer_account` for Accounts v2 or `customer` for Customers v1, cap the amount at `amount_remaining` and credit the payment on success or immediately if it already succeeded when attached (both dates, lines 31–39, 48–54, 74, 83–90). Both retain eligibility for active subscriptions with `send_invoice` after finalization, the private preview for `charge_automatically` and the full-payment test of `amount_remaining=0` and `status=paid` (lines 94–110). November said subscription invoice status wouldn’t change after a payment, despite its full-payment rule. December clarifies that partial payment leaves invoice and subscription status unchanged and full payment moves the invoice to `paid` (both dates, lines 87–88, 110, 121). November suggested limited edits or replacing and voiding a partially paid invoice. December directs readers to issue a credit note and prohibits editing or voiding after payment. Both block editing and voiding with `open` or `paid` payments and marking an invoice uncollectible with `open` payments (lines 118–119, 134–135). November required refunding credit above the remaining balance. December requires allocating that `post_payment_amount` to refunds, customer balance credit (`credit_amount`), credit outside Stripe (`out_of_band_amount`), or a combination. `pre_payment_amount` still reduces the outstanding balance (both dates, lines 159–161). The captures establish documentation changes without establishing rollout dates."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T11:19:35+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f897a792a7896fd1b4f32d90eb70e6f19a7fc45649bffb5af73f0b0ca65e7175",
+    "deadline": 165,
+    "bytes": 57496,
+    "thread_sha256": "edcafd638e4760725651b9abe107486063d7a5a5bf7d0f7e3803d3a918133b9e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21429,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1492,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:20:15+00:00",
+    "elapsed": 40.54045316600241,
+    "answer": "f416e4d083f58ec579d1b3889affaa5d637582231874aade71d4dbd40acabb18"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T11:19:35+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f897a792a7896fd1b4f32d90eb70e6f19a7fc45649bffb5af73f0b0ca65e7175",
+    "deadline": 165,
+    "bytes": 57496,
+    "thread_sha256": "edcafd638e4760725651b9abe107486063d7a5a5bf7d0f7e3803d3a918133b9e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21429,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1492,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:20:15+00:00",
+    "elapsed": 40.54045316600241,
+    "answer": "f416e4d083f58ec579d1b3889affaa5d637582231874aade71d4dbd40acabb18"
+  },
+  "source/3/checks.json": {
+    "job": "S3175",
+    "stage": "source",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "result_sha256": "67e25b58581b868df98feebc8da119f77669cb378cd070670bbf7f749c836c27",
+    "findings": []
+  },
+  "source/3/first-pass.json": {
+    "attempt": 3,
+    "job": "S3175",
+    "receipt": "f5ac343c8983eb127ddc402c4ad04b878e753d549695990e5f30c9a8a92eddb0",
+    "cues": "f26bb9b15c71413098b922251d44e98430ba11162be6214bc12dab35f3b4c78a",
+    "findings": [],
+    "seconds": 0.000955832889303565
+  },
+  "source/3/input.json": {
+    "job_id": "S3175",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-invoicing-partial-payments.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/partial-payments",
+    "raw_path": "raw/stripe-invoicing-partial-payments-2026-12-29.md",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "concept": "stripe-invoicing",
+    "source_baseline": "e993f01c0d3df4fa93569d9b6ea6ff2c610add9da6611b79082826a5ff89544d",
+    "concept_baseline": "ee6bce35d139cd0fcc084abb8c51f6544dcd41d6cb9771ad70b2c2cc50d23a31"
+  },
+  "source/3/receipt.json": {
+    "job_id": "S3175",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Stripe Invoice Partial Payments\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/partial-payments\"\nraw_files:\n  - \"stripe-invoicing-partial-payments-2026-12-29.md\"\n  - \"stripe-invoicing-partial-payments-2026-11-07.md\"\ntags: [stripe, invoicing, invoices, invoice-payments]\n---\n\n## December 29, 2026 · Accept partial payments for invoices\n\nYou can collect multiple payments against an invoice through the Dashboard or API. A successful partial payment updates the paid and remaining amounts without changing the invoice or subscription status, while full payment moves the invoice to `paid`.\n\n- In the Dashboard, choose an `open` invoice and charge a customer with a saved payment method up to the remaining balance. Through the API, create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. Attach and confirm it. Stripe credits it on success or immediately if it already succeeded. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code.\n- For active subscriptions, use invoices Stripe sends after finalization with `send_invoice`. Partial payments on automatically charged subscription invoices (`charge_automatically`) are unsupported outside a private preview for which you can request access. After a payment is applied, use a credit note to reduce the balance. You can’t edit or void the invoice. Allocate any excess to refunds, customer balance credit, credit outside Stripe, or a combination.\n\nOn November 7, 2026, the guide ruled out direct edits to the default PaymentIntent, described subscription invoice status as unchanged after any payment, suggested limited edits or replacement and voiding after partial payment, and required refunding excess credit (lines 25, 121, 134, 159–161). On December 29, 2026, it allows certain nonmonetary updates, distinguishes partial from full payment, directs readers to credit notes and prohibits editing or voiding after payment, and allows several ways to allocate excess credit (lines 25, 121, 134, 159–161). Accounts v2 general availability wording adds Global Payouts alongside Connect (both captures, line 31).\n\nEvidence — [[raw/stripe-invoicing-partial-payments-2026-12-29|Accept partial payments for invoices, December 29]] · December 29, 2026, lines 15–27, 31–56, 67–90, 94–110, 118–139, 143–155, 159–167 and 175–176.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe invoice partial payments\n\nThe November 2026 [[stripe]] guide describes taking more than one payment against an invoice. In the Dashboard, open an `open` invoice, select **Charge customer** and enter an amount up to the remaining balance. The customer needs a saved payment method.\n\n### Attach a separate PaymentIntent\n\nThe guide says finalization creates a default payment for paying the invoice in full. Its associated PaymentIntent cannot be edited directly. For a partial payment through the API:\n\n1. Create a separate PaymentIntent in the invoice's currency for an amount up to `amount_remaining`. Match `customer_account` for Accounts v2 or `customer` for Customers v1. The guide passes the PaymentIntent's `client_secret` to the frontend for payment completion.\n2. Attach the PaymentIntent using `payment_intent` on `POST /v1/invoices/{invoice_id}/attach_payment`. The attachment adds an `InvoicePayment`. Expand the invoice's `payments` to inspect the linked payments and their statuses.\n3. Confirm the PaymentIntent. On success, Stripe updates `amount_paid` and `amount_remaining`. Attaching an already `succeeded` PaymentIntent updates the invoice immediately. The guide's general lifecycle sets the invoice to `paid` once fully paid.\n\nThe capture says Accounts v2 is generally available to Connect users and in public preview for other Stripe users, where participants specify a preview version. For existing contract terminology and examples, see [[source-stripe-api-invoices-attach-payment#When a PaymentIntent is credited|Attach Payment credit timing]] and [[source-stripe-api-invoice-payment-object#Default InvoicePayment|Default InvoicePayment]].\n\n### Subscription eligibility and payment state\n\nThe guide supports partial payments on active subscriptions whose invoices use `send_invoice` after finalization. It excludes `charge_automatically` from ordinary support and offers a separate private preview with an access request. In the subscription section it says fully paid requires `amount_remaining=0` and `status=paid`.\n\nYou can inspect a payment's status from the invoice's expanded `payments` list. The guide says `open` or `paid` payments block invoice voiding and editing, and an `open` payment also blocks marking the invoice uncollectible. Cancel the associated non-default PaymentIntent to change an open InvoicePayment to `canceled`.\n\n> [!warning] Contradiction\n> The guide says full payment makes the invoice `paid` (raw lines 87–88 and 110), then says the status for subscription invoices does not change after a payment is applied (raw line 121). Its partial-payment tracking section lists limited edit and status actions (raw lines 129–139), while the payment-status section restricts them when payments are `open` or `paid` (raw lines 114–123). The guide does not reconcile these statements.\n\nThe Dashboard can display an **Amount remaining** column. The Customer Portal shows a partially paid display status and the remaining amount. The guide gives overdue display precedence for payments past their due date. For API inspection, it points to `amount_due` and `payments`.\n\n### Overpayment and credit notes\n\nMultiple open payments risk overpaying the invoice. Cancel unneeded payments. Stripe credits excess to the customer's credit balance as `invoice_overpaid`. The guide's custom refund example listens for `invoice.overpaid`, reads `amount_overpaid`, and checks the customer's current `invoice_credit_balance`. Skip the refund if the balance is smaller than the proposed refund since the credit might already have been applied. Otherwise the example removes the overpayment credit and creates the refund.\n\nCredit Note Preview splits the amount applied to the outstanding balance (`pre_payment_amount`) from the post-payment amount (`post_payment_amount`). The guide describes refunding excess when the Credit Note exceeds the invoice's remaining amount. Its `refund_amount` example attempts to refund the most recent payment. If that payment was already refunded or the request exceeds its amount, create refunds separately and reference them with `refunds`. The [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note Create reference]] covers the wider post-payment allocation choices.\n\nThe captured guide says the Stripe Connector for NetSuite does not support partial payments. Enable the partial-payment option in Dashboard **Invoice settings** for the Hosted Invoice Page.\n\n## Related Pages\n\n- [[stripe-index#api/invoices|Invoices API index]]\n- [[source-stripe-api-invoices-attach-payment#When a PaymentIntent is credited|Invoice Attach Payment]]\n- [[source-stripe-api-invoice-payment-object#Requested and paid amounts|InvoicePayment amounts]]\n- [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note allocation and refunds]]\n- [[source-stripe-invoicing-hosted-invoice-page#November 2026 Stripe Hosted Invoice Page|Hosted Invoice Page]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-partial-payments-2026-12-29|December 29, 2026 · Accept partial payments for invoices]]\n\n- [[raw/stripe-invoicing-partial-payments-2026-11-07|November 2026 Stripe invoice partial payments guide]]\n",
+    "quotes": [
+      {
+        "text": "To support partial payments, you can create and attach a separate PaymentIntent to your invoice.",
+        "location": "L27"
+      },
+      {
+        "text": "If a payment fully pays the invoice, the status moves to `paid`. A partial payment doesn’t change the status of the invoice or of its subscription.",
+        "location": "L121"
+      },
+      {
+        "text": "If the credit note amount is greater than the invoice’s remaining amount, you must allocate the excess (`post_payment_amount`).",
+        "location": "L159"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3175-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-partial-payments#December 29, 2026 · Accept partial payments for invoices|Accept partial payments for invoices]] — Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-partial-payments-2026-12-29.md",
+    "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "S3175",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing Stripe Invoicing overview and documentation entries contain no conflicting actionable instruction. The current chapter, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison accurately distinguishes changes to default PaymentIntent editing, Accounts v2 availability wording, payment status, invoice editing and excess credit allocation from unchanged requirements and example identifier edits. The answers preserve payment completion conditions, subscription eligibility, preview restrictions and payment-status limitations. All three quotes match the December 29 capture at lines 27, 121 and 159. The reciprocal route uses the correct source heading and existing concept section. Independent review found no material issue beyond the empty automated findings. The evidence establishes dated documentation only.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3175-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-30T11:21:19+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "2ed212c7bbca194b814785b32d7a3287146a5f9498910eb1b2815a3f5b8fb5e1",
+    "deadline": 165,
+    "bytes": 60557,
+    "thread_sha256": "d265798c8449bbd4be56de8bf2ba99f1551e5df7c4a2fd909d74202f5b39824d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22291,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 222,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T11:21:33+00:00",
+    "elapsed": 13.76194854080677,
+    "answer": "43fdb6e5b929c5479a63f4b5b9da78a29b05f06e02c8d337b92e9b8144c76e92"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-30T11:21:19+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "2ed212c7bbca194b814785b32d7a3287146a5f9498910eb1b2815a3f5b8fb5e1",
+    "deadline": 165,
+    "bytes": 60557,
+    "thread_sha256": "d265798c8449bbd4be56de8bf2ba99f1551e5df7c4a2fd909d74202f5b39824d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22291,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 222,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T11:21:33+00:00",
+    "elapsed": 13.76194854080677,
+    "answer": "43fdb6e5b929c5479a63f4b5b9da78a29b05f06e02c8d337b92e9b8144c76e92"
+  },
+  "source/3/topic-review.json": {
+    "job": "S3175",
+    "attempt": 3,
+    "at": "2026-12-30T11:21:33+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "631091fbbc0a26459a1ce9888c9e36f6f05849557bb5546a1acec360bafa8e8b",
+    "review": "43fdb6e5b929c5479a63f4b5b9da78a29b05f06e02c8d337b92e9b8144c76e92",
+    "reason": "Topic clear. The existing Stripe Invoicing overview and documentation entries contain no conflicting actionable instruction. The current chapter, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison accurately distinguishes changes to default PaymentIntent editing, Accounts v2 availability wording, payment status, invoice editing and excess credit allocation from unchanged requirements and example identifier edits. The answers preserve payment completion conditions, subscription eligibility, preview restrictions and payment-status limitations. All three quotes match the December 29 capture at lines 27, 121 and 159. The reciprocal route uses the correct source heading and existing concept section. Independent review found no material issue beyond the empty automated findings. The evidence establishes dated documentation only.",
+    "decisions": []
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 27,
+        "text": "To support partial payments, you can create and attach a separate PaymentIntent to your invoice."
+      },
+      {
+        "line": 121,
+        "text": "If a payment fully pays the invoice, the status moves to `paid`. A partial payment doesn’t change the status of the invoice or of its subscription."
+      },
+      {
+        "line": 159,
+        "text": "If the credit note amount is greater than the invoice’s remaining amount, you must allocate the excess (`post_payment_amount`)."
+      }
+    ],
+    "summary": "You can collect multiple payments against an invoice through the Dashboard or API. A successful partial payment updates the paid and remaining amounts without changing the invoice or subscription status, while full payment moves the invoice to `paid`.",
+    "details": "- In the Dashboard, choose an `open` invoice and charge a customer with a saved payment method up to the remaining balance. Through the API, create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. Attach and confirm it. Stripe credits it on success or immediately if it already succeeded. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code.\n- For active subscriptions, use invoices Stripe sends after finalization with `send_invoice`. Partial payments on automatically charged subscription invoices (`charge_automatically`) are unsupported outside a private preview for which you can request access. After a payment is applied, use a credit note to reduce the balance. You can’t edit or void the invoice. Allocate any excess to refunds, customer balance credit, credit outside Stripe, or a combination.",
+    "change": "On November 7, 2026, the guide ruled out direct edits to the default PaymentIntent, described subscription invoice status as unchanged after any payment, suggested limited edits or replacement and voiding after partial payment, and required refunding excess credit (lines 25, 121, 134, 159–161). On December 29, 2026, it allows certain nonmonetary updates, distinguishes partial from full payment, directs readers to credit notes and prohibits editing or voiding after payment, and allows several ways to allocate excess credit (lines 25, 121, 134, 159–161). Accounts v2 general availability wording adds Global Payouts alongside Connect (both captures, line 31).",
+    "locator": "December 29, 2026, lines 15–27, 31–56, 67–90, 94–110, 118–139, 143–155, 159–167 and 175–176.",
+    "caption": "Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 guide, you can charge a customer with a saved payment method on an `open` Dashboard invoice up to the remaining balance. Your API integration can create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. You can update only certain properties of the default PaymentIntent and can’t change its amount or other monetary values. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code (lines 15–31, 39–56). Return the separate intent’s `client_secret` to the frontend, attach the intent and confirm it. Attachment creates an `InvoicePayment`. Stripe updates `amount_paid` and `amount_remaining` on success, immediately if the attached intent already succeeded (lines 41, 56, 67–90). For active subscriptions, partial payments are supported on invoices Stripe sends after finalization with `send_invoice`. Partial payments on `charge_automatically` subscription invoices are unsupported outside a private preview for which you can request access. Partial payment leaves invoice and subscription status unchanged despite the portal’s `partially paid` display. A fully paid subscription invoice has `amount_remaining=0` and `status=paid` (lines 94–110, 121, 129). An `open` or `paid` payment blocks editing and voiding. An `open` payment also blocks marking the invoice uncollectible. After payment, reduce the balance with a credit note and allocate excess to refunds, customer balance credit, credit outside Stripe, or a combination (lines 118–119, 134–135, 159–161). To prevent overpayment when multiple payments are `open`, cancel unnecessary non-default payments by canceling their associated PaymentIntents. This changes those payments to `canceled`. Stripe credits any overpayment to the customer’s balance (lines 123, 143–145). Hosted Invoice Page partial payments require enabling the option in Dashboard Invoice settings. The Stripe Connector for NetSuite doesn’t support partial payments (lines 175–176).",
+      "On November 7, 2026, the guide said the default PaymentIntent couldn’t be edited directly. On December 29, 2026, it permits updates to certain properties but prohibits changing the amount or other monetary values. Both describe a separate PaymentIntent for partial payments (both dates, lines 25–27). December adds Global Payouts to Connect in the Accounts v2 general availability wording. Other Stripe users remain in public preview and participants must specify a preview version. Customer-configured Accounts remain a recommendation for most use cases. Only example identifiers changed at lines 48 and 74. Both captures require matching `currency` and either `customer_account` for Accounts v2 or `customer` for Customers v1, cap the amount at `amount_remaining` and credit the payment on success or immediately if it already succeeded when attached (both dates, lines 31–39, 48–54, 74, 83–90). Both retain partial-payment eligibility for active subscriptions with `send_invoice` after finalization. Partial payments on `charge_automatically` subscription invoices remain unsupported outside a private preview for which readers can request access. Both retain the full-payment test of `amount_remaining=0` and `status=paid` (both dates, lines 94–110). November said subscription invoice status wouldn’t change after a payment, despite its full-payment rule. December clarifies that partial payment leaves invoice and subscription status unchanged and full payment moves the invoice to `paid` (both dates, lines 87–88, 110, 121). November suggested limited edits or replacing and voiding a partially paid invoice. December directs readers to issue a credit note and prohibits editing or voiding after payment. Both block editing and voiding with `open` or `paid` payments and marking an invoice uncollectible with `open` payments (both dates, lines 118–119, 134–135). November required refunding credit above the remaining balance. December requires allocating that `post_payment_amount` to refunds, customer balance credit (`credit_amount`), credit outside Stripe (`out_of_band_amount`), or a combination. `pre_payment_amount` still reduces the outstanding balance (both dates, lines 159–161). The captures establish documentation changes without establishing rollout dates."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-30T11:20:35+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "5f668d11f07dc5ef089156c2c4322b3278572cca98a42779921b4a42e51d30f0",
+    "deadline": 165,
+    "bytes": 58752,
+    "thread_sha256": "58e1d9d32e6904ece4cf451f8d86fa73865e119f0f0862db541e55a1642bdbec",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21645,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1572,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:17+00:00",
+    "elapsed": 41.68966145813465,
+    "answer": "95ccfb3aaf7e1c4c7efbe577926944c777bf1b736686469c9241a938c0c35317"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-30T11:20:35+00:00",
+    "job": "S3175",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "5f668d11f07dc5ef089156c2c4322b3278572cca98a42779921b4a42e51d30f0",
+    "deadline": 165,
+    "bytes": 58752,
+    "thread_sha256": "58e1d9d32e6904ece4cf451f8d86fa73865e119f0f0862db541e55a1642bdbec",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21645,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1572,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:17+00:00",
+    "elapsed": 41.68966145813465,
+    "answer": "95ccfb3aaf7e1c4c7efbe577926944c777bf1b736686469c9241a938c0c35317"
+  },
+  "source/approved.json": {
+    "job": "S3175",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "S3175",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"Stripe Invoice Partial Payments\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/partial-payments\"\nraw_files:\n  - \"stripe-invoicing-partial-payments-2026-12-29.md\"\n  - \"stripe-invoicing-partial-payments-2026-11-07.md\"\ntags: [stripe, invoicing, invoices, invoice-payments]\n---\n\n## December 29, 2026 · Accept partial payments for invoices\n\nYou can collect multiple payments against an invoice through the Dashboard or API. A successful partial payment updates the paid and remaining amounts without changing the invoice or subscription status, while full payment moves the invoice to `paid`.\n\n- In the Dashboard, choose an `open` invoice and charge a customer with a saved payment method up to the remaining balance. Through the API, create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. Attach and confirm it. Stripe credits it on success or immediately if it already succeeded. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code.\n- For active subscriptions, use invoices Stripe sends after finalization with `send_invoice`. Partial payments on automatically charged subscription invoices (`charge_automatically`) are unsupported outside a private preview for which you can request access. After a payment is applied, use a credit note to reduce the balance. You can’t edit or void the invoice. Allocate any excess to refunds, customer balance credit, credit outside Stripe, or a combination.\n\nOn November 7, 2026, the guide ruled out direct edits to the default PaymentIntent, described subscription invoice status as unchanged after any payment, suggested limited edits or replacement and voiding after partial payment, and required refunding excess credit (lines 25, 121, 134, 159–161). On December 29, 2026, it allows certain nonmonetary updates, distinguishes partial from full payment, directs readers to credit notes and prohibits editing or voiding after payment, and allows several ways to allocate excess credit (lines 25, 121, 134, 159–161). Accounts v2 general availability wording adds Global Payouts alongside Connect (both captures, line 31).\n\nEvidence — [[raw/stripe-invoicing-partial-payments-2026-12-29|Accept partial payments for invoices, December 29]] · December 29, 2026, lines 15–27, 31–56, 67–90, 94–110, 118–139, 143–155, 159–167 and 175–176.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe invoice partial payments\n\nThe November 2026 [[stripe]] guide describes taking more than one payment against an invoice. In the Dashboard, open an `open` invoice, select **Charge customer** and enter an amount up to the remaining balance. The customer needs a saved payment method.\n\n### Attach a separate PaymentIntent\n\nThe guide says finalization creates a default payment for paying the invoice in full. Its associated PaymentIntent cannot be edited directly. For a partial payment through the API:\n\n1. Create a separate PaymentIntent in the invoice's currency for an amount up to `amount_remaining`. Match `customer_account` for Accounts v2 or `customer` for Customers v1. The guide passes the PaymentIntent's `client_secret` to the frontend for payment completion.\n2. Attach the PaymentIntent using `payment_intent` on `POST /v1/invoices/{invoice_id}/attach_payment`. The attachment adds an `InvoicePayment`. Expand the invoice's `payments` to inspect the linked payments and their statuses.\n3. Confirm the PaymentIntent. On success, Stripe updates `amount_paid` and `amount_remaining`. Attaching an already `succeeded` PaymentIntent updates the invoice immediately. The guide's general lifecycle sets the invoice to `paid` once fully paid.\n\nThe capture says Accounts v2 is generally available to Connect users and in public preview for other Stripe users, where participants specify a preview version. For existing contract terminology and examples, see [[source-stripe-api-invoices-attach-payment#When a PaymentIntent is credited|Attach Payment credit timing]] and [[source-stripe-api-invoice-payment-object#Default InvoicePayment|Default InvoicePayment]].\n\n### Subscription eligibility and payment state\n\nThe guide supports partial payments on active subscriptions whose invoices use `send_invoice` after finalization. It excludes `charge_automatically` from ordinary support and offers a separate private preview with an access request. In the subscription section it says fully paid requires `amount_remaining=0` and `status=paid`.\n\nYou can inspect a payment's status from the invoice's expanded `payments` list. The guide says `open` or `paid` payments block invoice voiding and editing, and an `open` payment also blocks marking the invoice uncollectible. Cancel the associated non-default PaymentIntent to change an open InvoicePayment to `canceled`.\n\n> [!warning] Contradiction\n> The guide says full payment makes the invoice `paid` (raw lines 87–88 and 110), then says the status for subscription invoices does not change after a payment is applied (raw line 121). Its partial-payment tracking section lists limited edit and status actions (raw lines 129–139), while the payment-status section restricts them when payments are `open` or `paid` (raw lines 114–123). The guide does not reconcile these statements.\n\nThe Dashboard can display an **Amount remaining** column. The Customer Portal shows a partially paid display status and the remaining amount. The guide gives overdue display precedence for payments past their due date. For API inspection, it points to `amount_due` and `payments`.\n\n### Overpayment and credit notes\n\nMultiple open payments risk overpaying the invoice. Cancel unneeded payments. Stripe credits excess to the customer's credit balance as `invoice_overpaid`. The guide's custom refund example listens for `invoice.overpaid`, reads `amount_overpaid`, and checks the customer's current `invoice_credit_balance`. Skip the refund if the balance is smaller than the proposed refund since the credit might already have been applied. Otherwise the example removes the overpayment credit and creates the refund.\n\nCredit Note Preview splits the amount applied to the outstanding balance (`pre_payment_amount`) from the post-payment amount (`post_payment_amount`). The guide describes refunding excess when the Credit Note exceeds the invoice's remaining amount. Its `refund_amount` example attempts to refund the most recent payment. If that payment was already refunded or the request exceeds its amount, create refunds separately and reference them with `refunds`. The [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note Create reference]] covers the wider post-payment allocation choices.\n\nThe captured guide says the Stripe Connector for NetSuite does not support partial payments. Enable the partial-payment option in Dashboard **Invoice settings** for the Hosted Invoice Page.\n\n## Related Pages\n\n- [[stripe-index#api/invoices|Invoices API index]]\n- [[source-stripe-api-invoices-attach-payment#When a PaymentIntent is credited|Invoice Attach Payment]]\n- [[source-stripe-api-invoice-payment-object#Requested and paid amounts|InvoicePayment amounts]]\n- [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note allocation and refunds]]\n- [[source-stripe-invoicing-hosted-invoice-page#November 2026 Stripe Hosted Invoice Page|Hosted Invoice Page]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-partial-payments-2026-12-29|December 29, 2026 · Accept partial payments for invoices]]\n\n- [[raw/stripe-invoicing-partial-payments-2026-11-07|November 2026 Stripe invoice partial payments guide]]\n",
+      "quotes": [
+        {
+          "text": "To support partial payments, you can create and attach a separate PaymentIntent to your invoice.",
+          "location": "L27"
+        },
+        {
+          "text": "If a payment fully pays the invoice, the status moves to `paid`. A partial payment doesn’t change the status of the invoice or of its subscription.",
+          "location": "L121"
+        },
+        {
+          "text": "If the credit note amount is greater than the invoice’s remaining amount, you must allocate the excess (`post_payment_amount`).",
+          "location": "L159"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3175-route",
+            "target_path": "wiki/concepts/stripe-invoicing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-invoicing-partial-payments#December 29, 2026 · Accept partial payments for invoices|Accept partial payments for invoices]] — Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-invoicing-partial-payments-2026-12-29.md",
+      "raw_sha256": "9a9e79a1b58e48de151745f5c209baf782a4c7ab427b54eb0f331c834ca05b3b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 27,
+          "text": "To support partial payments, you can create and attach a separate PaymentIntent to your invoice."
+        },
+        {
+          "line": 121,
+          "text": "If a payment fully pays the invoice, the status moves to `paid`. A partial payment doesn’t change the status of the invoice or of its subscription."
+        },
+        {
+          "line": 159,
+          "text": "If the credit note amount is greater than the invoice’s remaining amount, you must allocate the excess (`post_payment_amount`)."
+        }
+      ],
+      "summary": "You can collect multiple payments against an invoice through the Dashboard or API. A successful partial payment updates the paid and remaining amounts without changing the invoice or subscription status, while full payment moves the invoice to `paid`.",
+      "details": "- In the Dashboard, choose an `open` invoice and charge a customer with a saved payment method up to the remaining balance. Through the API, create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. Attach and confirm it. Stripe credits it on success or immediately if it already succeeded. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code.\n- For active subscriptions, use invoices Stripe sends after finalization with `send_invoice`. Partial payments on automatically charged subscription invoices (`charge_automatically`) are unsupported outside a private preview for which you can request access. After a payment is applied, use a credit note to reduce the balance. You can’t edit or void the invoice. Allocate any excess to refunds, customer balance credit, credit outside Stripe, or a combination.",
+      "change": "On November 7, 2026, the guide ruled out direct edits to the default PaymentIntent, described subscription invoice status as unchanged after any payment, suggested limited edits or replacement and voiding after partial payment, and required refunding excess credit (lines 25, 121, 134, 159–161). On December 29, 2026, it allows certain nonmonetary updates, distinguishes partial from full payment, directs readers to credit notes and prohibits editing or voiding after payment, and allows several ways to allocate excess credit (lines 25, 121, 134, 159–161). Accounts v2 general availability wording adds Global Payouts alongside Connect (both captures, line 31).",
+      "locator": "December 29, 2026, lines 15–27, 31–56, 67–90, 94–110, 118–139, 143–155, 159–167 and 175–176.",
+      "caption": "Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 guide, you can charge a customer with a saved payment method on an `open` Dashboard invoice up to the remaining balance. Your API integration can create a separate PaymentIntent up to `amount_remaining`, matching the invoice’s `currency` and `customer_account` for Accounts v2 or `customer` for Customers v1. You can update only certain properties of the default PaymentIntent and can’t change its amount or other monetary values. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in their code (lines 15–31, 39–56). Return the separate intent’s `client_secret` to the frontend, attach the intent and confirm it. Attachment creates an `InvoicePayment`. Stripe updates `amount_paid` and `amount_remaining` on success, immediately if the attached intent already succeeded (lines 41, 56, 67–90). For active subscriptions, partial payments are supported on invoices Stripe sends after finalization with `send_invoice`. Partial payments on `charge_automatically` subscription invoices are unsupported outside a private preview for which you can request access. Partial payment leaves invoice and subscription status unchanged despite the portal’s `partially paid` display. A fully paid subscription invoice has `amount_remaining=0` and `status=paid` (lines 94–110, 121, 129). An `open` or `paid` payment blocks editing and voiding. An `open` payment also blocks marking the invoice uncollectible. After payment, reduce the balance with a credit note and allocate excess to refunds, customer balance credit, credit outside Stripe, or a combination (lines 118–119, 134–135, 159–161). To prevent overpayment when multiple payments are `open`, cancel unnecessary non-default payments by canceling their associated PaymentIntents. This changes those payments to `canceled`. Stripe credits any overpayment to the customer’s balance (lines 123, 143–145). Hosted Invoice Page partial payments require enabling the option in Dashboard Invoice settings. The Stripe Connector for NetSuite doesn’t support partial payments (lines 175–176).",
+        "On November 7, 2026, the guide said the default PaymentIntent couldn’t be edited directly. On December 29, 2026, it permits updates to certain properties but prohibits changing the amount or other monetary values. Both describe a separate PaymentIntent for partial payments (both dates, lines 25–27). December adds Global Payouts to Connect in the Accounts v2 general availability wording. Other Stripe users remain in public preview and participants must specify a preview version. Customer-configured Accounts remain a recommendation for most use cases. Only example identifiers changed at lines 48 and 74. Both captures require matching `currency` and either `customer_account` for Accounts v2 or `customer` for Customers v1, cap the amount at `amount_remaining` and credit the payment on success or immediately if it already succeeded when attached (both dates, lines 31–39, 48–54, 74, 83–90). Both retain partial-payment eligibility for active subscriptions with `send_invoice` after finalization. Partial payments on `charge_automatically` subscription invoices remain unsupported outside a private preview for which readers can request access. Both retain the full-payment test of `amount_remaining=0` and `status=paid` (both dates, lines 94–110). November said subscription invoice status wouldn’t change after a payment, despite its full-payment rule. December clarifies that partial payment leaves invoice and subscription status unchanged and full payment moves the invoice to `paid` (both dates, lines 87–88, 110, 121). November suggested limited edits or replacing and voiding a partially paid invoice. December directs readers to issue a credit note and prohibits editing or voiding after payment. Both block editing and voiding with `open` or `paid` payments and marking an invoice uncollectible with `open` payments (both dates, lines 118–119, 134–135). November required refunding credit above the remaining balance. December requires allocating that `post_payment_amount` to refunds, customer balance credit (`credit_amount`), credit outside Stripe (`out_of_band_amount`), or a combination. `pre_payment_amount` still reduces the outstanding balance (both dates, lines 159–161). The captures establish documentation changes without establishing rollout dates."
+      ]
+    },
+    "review": {
+      "job_id": "S3175",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing Stripe Invoicing overview and documentation entries contain no conflicting actionable instruction. The current chapter, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison accurately distinguishes changes to default PaymentIntent editing, Accounts v2 availability wording, payment status, invoice editing and excess credit allocation from unchanged requirements and example identifier edits. The answers preserve payment completion conditions, subscription eligibility, preview restrictions and payment-status limitations. All three quotes match the December 29 capture at lines 27, 121 and 159. The reciprocal route uses the correct source heading and existing concept section. Independent review found no material issue beyond the empty automated findings. The evidence establishes dated documentation only.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3175-route"
+      ]
+    },
+    "review_sha256": "43fdb6e5b929c5479a63f4b5b9da78a29b05f06e02c8d337b92e9b8144c76e92",
+    "worker_sha256": "95ccfb3aaf7e1c4c7efbe577926944c777bf1b736686469c9241a938c0c35317",
+    "baseline": "e993f01c0d3df4fa93569d9b6ea6ff2c610add9da6611b79082826a5ff89544d"
+  }
+}

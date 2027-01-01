@@ -1,0 +1,62 @@
+{
+  "job_id": "api-radar-value-lists-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/radar/value_lists/delete",
+  "raw_path": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md",
+  "raw_sha256": "281816b1c81faa78fe3d2b0134d5061f386edcdabd61a10e8eefe9b9b6a38333",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 41
+    }
+  ],
+  "quotes": [
+    {
+      "text": "also deleting any items contained within the value list.",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "To be deleted, a value list must not be referenced in any rules.",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:30"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-radar-value-lists-delete-2026-11-07.md:36"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 528–532",
+      "finding": "Indexes Radar Lists and rule references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-lists.md",
+      "scope": "lines 14–32",
+      "finding": "Explains that custom lists may be removed and used in rules, while default lists are fixed. It does not describe the DELETE guard or cascade."
+    }
+  ],
+  "findings": [
+    "DELETE /v1/radar/value_lists/{id} deletes the list, including all contained items, only if no rules reference it. The required id is the list object ID.",
+    "The success object contains the deleted list ID and marker, and otherwise an error is raised. The pinned sample creates a custom IP list to have an object to delete."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The operation's destructive cascade and dependency on removing rule references are missing from indexed guidance and materially affect safe list maintenance.",
+  "proposed_routing": "Add a Delete a custom value list API subsection to indexed Radar Lists, under Custom list creation and types. Cross-link item-only deletion and Radar rule references.",
+  "uncertainties": [
+    "No exact error response, dependency discovery or cleanup sequence, repeat-delete behavior, or timing of rule changes is stated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/radar/value_lists/delete documents DELETE /v1/radar/value_lists/{id}. A list must be unreferenced by all rules. Deleting it also deletes all items it contains. The string ID is required and success returns the ID plus a deleted marker; otherwise Stripe raises an error (raw line 7, raw lines 18-22, raw lines 26-41). The 2026-10-28.endive example creates a custom IP list as setup (raw lines 9-22). No exact error or dependency cleanup workflow is provided.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/radar/value_lists/delete. Extend the indexed Radar Lists source where it already discusses removable custom lists and retained default lists. Add the factual unreferenced-by-any-rule prerequisite and contained-item cascade with an exact API link, distinct from item deletion (raw line 7, raw lines 34-41). The sample setup and response are illustrative, and the error anchor is navigation beyond the documented error behavior. Preserve lack of exact errors, repeat deletion, and rule-update propagation evidence (raw lines 9-22, raw lines 26-41)."
+  }
+}

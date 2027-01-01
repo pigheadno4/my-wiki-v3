@@ -1,0 +1,58 @@
+--- wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md
++++ wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Represent Customers with Accounts v2"
+ type: source
+ date_ingested: 2026-11-29
+-date_updated: 2026-12-02
++date_updated: 2026-12-12
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/accounts-v2/use-accounts-as-customers"
+ raw_files:
++  - "stripe-global-payouts-credential-reuse-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-04-22-credential-reuse-with-accounts-v2-2026-11-07.md"
+   - "stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md"
+ tags: [stripe, accounts-v2, customers, billing, connect]
+@@ -30,6 +31,8 @@
+ - [[source-stripe-api-v2-core-accounts-list#Configuration and closure filters]] — Accounts v2 List by configuration and closure, including the multiple-configuration discrepancy.
+ 
+ - [[source-stripe-balance-pay#November 2026 SaaS platform service fees with Balance Pay]] — Connect SaaS Balance Pay service fees and the dated Customer Account preview example.
++
++- [[source-stripe-india-accept-international-payments#November 2026 Stripe India international payments]] — India export payment setup, transaction data and customer-model scope.
+ 
+ ## Interoperability and events
+ 
+@@ -65,6 +68,26 @@
+ 
+ The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]] for the separate payout workflow and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
++- [[source-stripe-accounts-v2-use-accounts-as-customers#November 2026 Global Payouts credential reuse]] — Dated Global Payouts credential reuse, eligibility and resource boundaries.
++
++### November 2026 Global Payouts credential reuse
++
++The November 7 guide describes public-preview inbound-to-outbound reuse of eligible credentials attached to an Accounts v2 customer-configured Account. It names `2026-04-22.preview` as the earliest supported version. Its version-pinned HTTP examples use `2026-10-28.preview`. The eligibility check excludes Stripe accounts based in India, independently of customer location, recipient country or the card's issuing country. The guide lists US, EU and UK debit cards and US ACH bank accounts. It excludes cards collected through digital wallets and legacy Card or Source objects (raw lines 16–33 and 77–80).
++
++With shared payment methods, reuse is scoped to the Stripe account that collected the credential. The guide's collecting-account rule describes reuse of an already shared credential. It gives no broader compatibility assurance about the organization-sharing limits in the separate Accounts v2 enrollment guide above (raw lines 18–33).
++
++Sandbox secret keys work for the Global Payouts APIs. The guide requires a restricted key in live mode. Its standard grants are write on Recipient Configuration, Merchant Configuration, Money Management Payout Methods, Outbound Payments and Payout Intents, and read on Money Management Financial Accounts (raw lines 35–44).
++
++#### Projection and payout activation
++
++Use a v2 Account with `customer` and `recipient` configurations. Direct Accounts v2 creation with the customer configuration creates an associated v1 Customer. The preview opt-in projects existing Customers to customer-configured Accounts and creates a corresponding Account for later Customers. For the Customer route, use `customer_account` to identify the Account and check `v2.core.account.created` for a matching `related_object.id` (raw lines 46–75 and 119–139).
++
++1. Collect through a SetupIntent or PaymentIntent using `customer_account`. Stripe asynchronously projects an eligible `pm_` PaymentMethod to a distinct PayoutMethod. Register and verify the `v2.money_management.payout_method.created` webhook and read the new ID from `related_object.id`. Alternatively, list payout methods with the customer Account in `Stripe-Context` and match `alternative_reference.id` to the original PaymentMethod (raw lines 141–216 and 233–288).
++2. The projected method starts with `payments` and `transfers` disabled. Create an OutboundSetupIntent for the PayoutMethod in the customer Account's `Stripe-Context`. The fixture sets `usage_intent=payment` and illustrates a successful response with both usage statuses eligible (raw lines 216–230 and 291–324).
++3. Separately, request the necessary Account recipient capability. When retrieving the Account, include `configuration.recipient` in `include`. Omitting it returns the property as `null`. Verify that the relevant recipient capability is `active` before sending a payout. See [[source-stripe-global-payouts-recipient-creation#November 2026 Global Payouts recipient creation]] and [[source-stripe-global-payouts-send-money#November 2026 sending Stripe Global Payouts]] for the separate steps (raw lines 326–358).
++
++Relevant underlying PaymentMethod updates propagate to the PayoutMethod and emit `v2.money_management.payout_method.updated`. Verify the webhook signature and use the customer Account's `Stripe-Context` when retrieving the updated PayoutMethod. The detach fixture returns a `card` PaymentMethod, while the event shows bank-account archival and the retrieved bank-account example remains marked `eligible` for both usages. These fixture fields leave post-detach payout eligibility and cross-object type correspondence unresolved (raw lines 360–457).
++
+ ## Detail locators
+ 
+ - The v1/v2 address fields and invoice-property mapping are at raw lines 46–52 and 102–111. The full property table at raw lines 133–170 describes synchronization and exceptions, including address and locale validation, unmapped fields, and no automatic association for Customers with a third-party tax provider.
+@@ -74,5 +97,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-global-payouts-credential-reuse-2026-11-07|November 2026 Global Payouts credential reuse guide]]
+ - [[raw/stripe-changelog-dahlia-2026-04-22-credential-reuse-with-accounts-v2-2026-11-07|April 2026 preview Global Payouts credential reuse changelog]]
+ - [[raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07|Stripe Accounts v2 customer modeling guide, captured November 7, 2026]]

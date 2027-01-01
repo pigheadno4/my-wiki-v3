@@ -1,0 +1,52 @@
+--- raw/stripe-get-started-account-statement-descriptors-2026-11-07.md
++++ raw/stripe-get-started-account-statement-descriptors-2026-12-29.md
+@@ -23,6 +23,8 @@
+ 
+ A static prefix, also called a shortened descriptor in the Dashboard, must contain between 2 and 10 characters, inclusive. The remaining characters are reserved for the dynamic suffix.
+ 
++The 22-character limit applies to the complete descriptor. The API validates the `statement_descriptor_suffix` value against its own 22-character limit, so a suffix can pass validation and still not fit in the complete descriptor. See [Fit the suffix in the complete descriptor](https://docs.stripe.com/get-started/account/statement-descriptors.md#suffix-length).
++
+ ## Set the static statement descriptor or prefix 
+ 
+ You set a static statement descriptor or the shortened descriptor (prefix) in the [Dashboard](https://dashboard.stripe.com/settings/business-details). This value appears on all customer statements for non-card charges or payments.
+@@ -47,7 +49,7 @@
+ 
+ Dynamic suffixes are supported only for card payments. Use the suffix to specify details about the transaction so your customer can understand it clearly on their statement. The suffix is concatenated with the prefix, the `*` symbol, and a space to form the complete statement descriptor that your customer sees.
+ 
+-Make sure that the total length of the concatenated descriptor is no more than 22 characters, including the `*` symbol and the space. If the prefix is `RUNCLUB` (7 characters), the dynamic suffix can contain up to 13 characters—for example, `9-22-19 10K` (11 characters) or `OCT MARATHON` (12 characters). The computed statement descriptor is `RUNCLUB* 9-22-19 10K` or `RUNCLUB* OCT MARATHON`.
++For example, if the prefix is `RUNCLUB` and the suffix is `OCT MARATHON`, the complete statement descriptor is `RUNCLUB* OCT MARATHON`.
+ 
+ Specify the suffix in the `PaymentIntent`’s [statement_descriptor_suffix](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-statement_descriptor_suffix) parameter:
+ 
+@@ -57,10 +59,30 @@
+   -d amount=1099 \
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "statement_descriptor_suffix=example descriptor"
++  -d statement_descriptor_suffix=INV-123456
+ ```
+ 
+ If you use *Checkout* (A low-code payment integration that creates a customizable form for collecting payments. You can embed Checkout directly in your website, redirect customers to a Stripe-hosted payment page, or create a customized checkout page with Stripe Elements), specify the suffix in the `CheckoutSession`’s [payment_intent_data.statement_descriptor_suffix](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-payment_intent_data-statement_descriptor_suffix) parameter.
++
++### Fit the suffix in the complete descriptor 
++
++Stripe checks the length of the suffix and the length of the complete descriptor separately:
++
++- **The suffix is longer than 22 characters**: The request fails with an error.
++- **The suffix is 22 characters or fewer, but the complete descriptor is longer than 22 characters**: The request succeeds, and Stripe truncates the complete descriptor. Your customer might not see the end of the suffix.
++
++The suffix can use up to 22 characters minus the length of your prefix, minus 2 more for the `*` symbol and the space. In some cases, Stripe allots the suffix less space than that. Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix.
++
++For example, if the prefix is `RUNCLUB` (7 characters), the suffix can contain up to 13 characters:
++
++| Suffix | Length | Result |
++| --- | --- | --- |
++| `INV-123456789` | 13 | The longest suffix that can fit with this prefix. |
++| `INV-1234567890` | 14 | The request succeeds, but the suffix is longer than the space available, so Stripe truncates the complete descriptor. |
++
++After you create the payment, check the resulting `Charge`’s [calculated_statement_descriptor](https://docs.stripe.com/api/charges/object.md#charge_object-calculated_statement_descriptor) to see the complete descriptor that Stripe calculated. This field shows the result only after payment, so you can’t use it to check a suffix beforehand. The card issuer still controls how the descriptor appears on the statement.
++
++These rules apply to Latin statement descriptors. For kanji and kana suffixes, see the [Japanese statement descriptor requirements](https://docs.stripe.com/get-started/account/statement-descriptors.md#japanese-requirements).
+ 
+ ## Override the default statement descriptor
+ 

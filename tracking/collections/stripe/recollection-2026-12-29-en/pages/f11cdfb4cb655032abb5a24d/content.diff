@@ -1,0 +1,42 @@
+--- raw/stripe-sources-connect-2026-11-07.md
++++ raw/stripe-sources-connect-2026-12-29.md
+@@ -17,7 +17,7 @@
+ 
+ ## Creating destination charges
+ 
+-If you opt for [destination charges](https://docs.stripe.com/connect/destination-charges.md), you should create Sources on your platform directly and create Charges using the appropriate destination parameter. *Customers* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) are charged by your platform, which then transfers the necessary amount to the destination account.
++If you opt for [destination charges](https://docs.stripe.com/connect/destination-charges.md), you should create Sources on your platform directly and create Charges using the appropriate destination parameter. *Customers* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) are charged by your platform, which then transfers the necessary amount to the destination account.
+ 
+ With destination charges that use cards, your platform name appears on statement descriptors and the charge is attributed to the connected account. With destination charges that use alternative payment methods (APMs), your platform name appears on statement descriptors but the charge is attributed to your platform.
+ 
+@@ -29,7 +29,7 @@
+ // Set the connected Stripe Account on which the source should be created
+ var stripe = Stripe(
+   '<<YOUR_PUBLISHABLE_KEY>>',
+-  {stripeAccount: "{{CONNECTED_STRIPE_ACCOUNT_ID}}"},
++  {stripeAccount: "{{CONNECTED_ACCOUNT_ID}}"},
+ );
+ 
+ stripe.createSource({
+@@ -55,15 +55,13 @@
+ 
+ After you created a card Source and attached it to a Customer (see [Sources and Customers](https://docs.stripe.com/sources/customers.md) for more details on how these two objects interact), you can clone that card Source on a connected account using the connected account’s ID as the `Stripe-Account` header:
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/sources \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer"="cus_AFGbOSiITuJVDs" \
+-  -d "original_source"="src_19YP2AAHEMiOZZp1Di4rt1K6" \
+-  -d "usage"="reusable" \
+-  -H "Stripe-Account: {{CONNECTED_STRIPE_ACCOUNT_ID}}"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "original_source={{SOURCE_ID}}" \
++  -d usage=reusable
+ ```
+ 
+ Card Sources are generally `reusable`. However, when cloning them, you can override the usage to constrain how the connected account uses them. You do so by specifying the `usage` as `single_use` when cloning the Source.

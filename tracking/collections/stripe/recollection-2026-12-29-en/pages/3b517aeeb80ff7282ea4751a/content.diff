@@ -1,0 +1,61 @@
+--- raw/stripe-identity-verification-sessions-2026-11-07.md
++++ raw/stripe-identity-verification-sessions-2026-12-29.md
+@@ -89,7 +89,7 @@
+   "livemode": true,
+   "metadata": {},
+   "options": {
+-    "document": {},
++    "document": {}
+   },
+   "status": "verified",
+   "type": "document",
+@@ -110,7 +110,7 @@
+ }
+ ```
+ 
+-If any of the verification checks fail, the session will have a `requires_input` status. Verification failure details are available in the session [last_error](https://docs.stripe.com/api/identity/verification_sessions/object.md#identity_verification_session_object-last_error) hash. The [last_error.code](https://docs.stripe.com/api/identity/verification_sessions/object.md#identity_verification_session_object-last_error-code) value can be used to programmatically handle common verification failures. The [last_error.reason](https://docs.stripe.com/api/identity/verification_sessions/object.md#identity_verification_session_object-last_error-code) will contain a string that explains the failure reason and can be shown to your user.
++If any of the verification checks fail, the session will have a `requires_input` status. Verification failure details are available in the session [last_error](https://docs.stripe.com/api/identity/verification_sessions/object.md#identity_verification_session_object-last_error) hash. The [last_error.code](https://docs.stripe.com/api/identity/verification_sessions/object.md#identity_verification_session_object-last_error-code) value can be used to programmatically handle common verification failures. The [last_error.reason](https://docs.stripe.com/api/identity/verification_sessions/object.md#identity_verification_session_object-last_error-reason) will contain a string that explains the failure reason and can be shown to your user.
+ 
+ ```json
+ {
+@@ -141,7 +141,7 @@
+ You can cancel a VerificationSession at any point before it’s `processing` or `verified`. This invalidates the VerificationSession for future submission attempts, and can’t be undone. The session will have a `canceled` status.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/identity/verification_sessions/{{IDENTITYVERIFICATIONSESSION_ID}}/cancel \
++curl -X POST https://api.stripe.com/v1/identity/verification_sessions/{{VERIFICATION_SESSION_ID}}/cancel \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -150,11 +150,11 @@
+ One reason that you might want to redact a verification session is if you receive a data deletion request from your user. You can redact a session to make sure Stripe deletes personal information. After we delete the personal information, it’s no longer returned by the Stripe API or visible in the Dashboard. You can still [retrieve](https://docs.stripe.com/api/identity/verification_sessions/retrieve.md) redacted sessions with the API, but you can’t update them. You can redact sessions in the Dashboard or with the API:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/identity/verification_sessions/{{IDENTITYVERIFICATIONSESSION_ID}}/redact \
++curl -X POST https://api.stripe.com/v1/identity/verification_sessions/{{VERIFICATION_SESSION_ID}}/redact \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+-Redacted sessions have placeholder values in all fields that previously contained personally identifiable information (PII). The session includes a [redaction.status](https://docs.stripe.com/api/identity/verification_sessions/object.md#identity_verification_session_object-redaction-status) field indicating the status of the redaction process. We send an [identity.verification_session.redacted](https://docs.stripe.com/api/events/types.md#event_types-identity.verification_session.redacted) webhook when the session is redacted. Redaction can take up to 4 days.
++Redacted sessions have placeholder values in all fields that previously contained personally identifiable information (PII). The session includes a [redaction.status](https://docs.stripe.com/api/identity/verification_sessions/object.md#identity_verification_session_object-redaction-status) field indicating the status of the redaction process. We send an [identity.verification_session.redacted](https://docs.stripe.com/api/events/types.md#event_types-identity.verification_session.redacted) webhook when the session is redacted. Redaction can take up to 7 days.
+ 
+ If a VerificationSession that has been redacted is retrieved with PII fields expanded, then these fields will still appear in the response but their values won’t contain any PII. For example, here is a response that has expanded the `verified_outputs` and `verified_outputs.dob` fields on a redacted VerificationSession.
+ 
+@@ -198,7 +198,7 @@
+ 
+ We redact any [VerificationReports](https://docs.stripe.com/api/identity/verification_reports.md), [Events](https://docs.stripe.com/api/events.md), and [Request Logs](https://dashboard.stripe.com/logs) associated with the `VerificationSession`. After we delete the [File](https://docs.stripe.com/api/files.md) contents, you can no longer download them.
+ 
+-If the VerificationSession is in the `processing` state you must wait until it finishes before redacting it. Redacting a VerificationSession with `requires_action` status automatically cancels it.
++If the VerificationSession is in the `processing` state you must wait until it finishes before redacting it. Redacting a VerificationSession with `requires_input` status automatically cancels it.
+ 
+ ## Storing information in metadata 
+ 
+@@ -226,7 +226,7 @@
+ | `identity.verification_session.processing` | The user has successfully submitted their information, and verification checks have started processing. |
+ | `identity.verification_session.verified` | Processing of all the [verification checks](https://docs.stripe.com/identity/verification-checks.md) have completed, and they’re all successfully verified. |
+ | `identity.verification_session.requires_input` | Processing of all the [verification checks](https://docs.stripe.com/identity/verification-checks.md) have completed, and at least one of the checks failed. |
+-| `identity.verification_session.canceled` | The session has been canceled and future submission attempts have been disabled. This event is sent when a session is [canceled](https://docs.stripe.com/identity/verification-sessions.md#cancel) or [redacted](https://docs.stripe.com/identity/verification-sessions.md#redact). |
++| `identity.verification_session.canceled` | The session has been canceled and future submission attempts have been disabled. This event is sent when a session is [canceled](https://docs.stripe.com/identity/verification-sessions.md#cancel). [Redacting](https://docs.stripe.com/identity/verification-sessions.md#redact) a session that’s in `requires_input` also moves it to `canceled`, but only `identity.verification_session.redacted` is sent. |
+ | `identity.verification_session.redacted` | The session was [redacted](https://docs.stripe.com/identity/verification-sessions.md#redact). You must create a [webhook endpoint](https://docs.stripe.com/api/webhook_endpoints.md) which explicitly subscribes to this event type to access it. Webhook endpoints which subscribe to all events won’t include this event type. |
+ 
+ You might want to take action in response to certain events, such as emailing your user when a verification fails or succeeds.

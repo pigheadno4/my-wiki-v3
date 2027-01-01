@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4122",
+    "stage": "source",
+    "raw_sha256": "724b307d91172751161726cd2c24cad7ff4b67e91dccf205978764db3a40c8da",
+    "result_sha256": "77bddf1f7da1c6374eeba52e57bcbab6db1d8757103e62efdf1798412ce9b075",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4122",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-paynow.md",
+    "canonical_url": "https://docs.stripe.com/payments/paynow",
+    "raw_path": "raw/stripe-payments-paynow-2026-12-29.md",
+    "raw_sha256": "724b307d91172751161726cd2c24cad7ff4b67e91dccf205978764db3a40c8da",
+    "concept": "stripe-real-time-payments",
+    "source_baseline": "aa8c848fc52dfa2ab9d00ab92bce533cf700925432e4d6a30a758c0f8e073f90",
+    "concept_baseline": "08ee303e4ec5156ead342541c53575fec4fa67e07fb31d8e939328140d903c59"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4122",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: PayNow Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/paynow\"\nraw_files:\n  - \"stripe-payments-paynow-2026-12-29.md\"\n  - \"stripe-payments-paynow-2026-11-07.md\"\n  - \"stripe-paynow-2025.md\"\ntags: [stripe, real-time-payments, paynow, singapore, sgd, qr-code, connect, terminal, billing]\n---\n\n## December 29, 2026 · PayNow payments\n\nStripe’s December 29, 2026 guide covers single-use domestic PayNow payments from Singapore customers to Singapore businesses for SGD 0.50 to SGD 200,000.00. Customers authorize each QR payment in a participating app within 1 hour.\n\n- Activation is immediate subject to review. Contact Stripe support with questions about disabled access. PayNow prohibits MCCs 5172, 5541, 5542 and 5983 in addition to Stripe’s category restrictions.\n- For Connect, enable PayNow on the platform, request `paynow_payments` for accepting connected accounts and set correct MCCs for those without the full Stripe Dashboard. Charge type determines the merchant of record. The bank or app may show neither account’s name. The default payee is `STRIPE PAYMENTS SINGAPORE PTE. LTD.`, and `PaymentIntent.statement_descriptor` cannot change it for an individual payment.\n\nNovember 7, 2026 excluded Radar and said the Connect app displayed the merchant name determined by charge type (lines 120, 161, 203–207). December 29, 2026 lists Radar with plan-dependent features and separates merchant of record from the payee name shown by the bank or app (lines 137–142, 171, 213–217). Both require `send_invoice` for Billing invoices and subscriptions. December explicitly says customers authorize each invoice themselves (November lines 131–145, December lines 141–155).\n\nEvidence — [[raw/stripe-payments-paynow-2026-12-29|PayNow payments, December 29]] · December 29, 2026 lines 11–14, 24–61, 113–161, 163–171, 173–209 and 211–217.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nPayNow (`paynow`) lets Singapore customers pay Singapore-based [[stripe|Stripe]] accounts in SGD through a participating bank or non-bank payment app. The November 7, 2026 overview documents single-use, domestic payments, instant provisional access, merchant and Connect platform or marketplace accounts, B2B and B2C, and an SGD 0.50 to SGD 200,000.00 range. November identifies prohibited MCCs 5172, 5541, 5542 and 5983 and retains Stripe-wide category restrictions. See November lines 9–15 and 22–58.\n\n## Customer authorization and payment outcome\n\nStripe displays a QR code. The customer can scan it from a computer display using the app or save the image on mobile and upload it in a participating app. The customer reviews and authorizes the transaction in the app within one hour. Stripe receives confirmation after successful authorization and reports the payment outcome immediately.\n\nAttempting to use an expired QR triggers `payment_intent_payment_attempt_expired`. The guide recommends using a webhook to bring the customer back to the payment page, where a new payment session creates a new PaymentIntent and QR. After successful payment, further attempts with the same QR are rejected. How the bank or app communicates the rejection can vary. See May lines 8–10 and 103–115, and November lines 163–199.\n\n## Balance availability and pricing\n\nThe May 6, 2026 guide defaults to funds becoming available in the Stripe balance the day after the transaction. November likewise describes one-day balance availability. The bank payout follows the account schedule. A Wednesday payment becomes available Thursday, for example, with a Thursday payout on the guide's daily schedule or the following Monday on its weekly schedule. May quotes 1.3%, while November supplies a pricing link. See May lines 54–56 and 123–127 and November lines 12–20.\n\n## Refunds and disputes\n\nBoth guides support full and partial asynchronous refunds for up to 90 days from the original payment. November specifies processing of up to five minutes, an initial `pending` status and no cancellation. Check status in the Dashboard or retrieve the Refund object. Stripe documents final status notifications through `refund.updated` or `refund.failed`; verify webhook signatures and use the Refund status to confirm `succeeded` or `failed`. A failed refund returns the amount to the merchant's Stripe balance, which requires the merchant to refund the customer by another method.\n\nStripe attributes low fraud risk to payment authentication in a participating app. Its guides say PayNow has no standard dispute or chargeback process and no Stripe balance debits from such disputes. See May lines 97–101 and 129–131, and November lines 76–103.\n\n## Product and integration support\n\nThe November product matrix lists full-page and embedded Checkout, Payment Links, Payment Element and in-app payments, plus Checkout Sessions, Payment Intents, Connect, Billing, Invoicing and Terminal. It excludes Express Checkout Element, Payment Method Messaging Element, Managed Payments, Customer Portal, and Radar. PayNow is single-use. Checkout excludes setup and subscription modes, and the guide excludes SetupIntents, `setup_future_usage`, off-session and recurring payments. The guide lists manual, partial, multi- and overcapture as unsupported, along with the stated authorization adjustments.\n\nBilling supports PayNow on invoices generated by subscriptions or one-off invoices through `send_invoice`. Customers pay the invoice rather than being charged automatically. Both dated guides require PayNow to be listed manually for Terminal. The November guide labels Terminal support public preview.\n\nThe separate [[source-stripe-paynow-accept-payment|May 2026 acceptance guide]] describes Checkout and Direct API procedures. Its November companion links those two variants at lines 9–14. The November overview lists Payment Element at product level. See May lines 64–95 and 117–121, and November lines 60–74 and 105–151.\n\n## Connect and statement information\n\nDirect, destination, and separate charges and transfers are supported. The platform enables PayNow and requests `paynow_payments` for connected accounts accepting it. May describes setting correct MCCs for Express or non-Stripe-hosted Dashboards. November describes that requirement for connected accounts without the full Stripe Dashboard. The May guide relates the merchant of record to the Stripe account authorized to create payments with a particular PaymentMethod. November explicitly connects charge type, merchant of record and the platform or connected-account merchant name in the PayNow website or app flow.\n\nOn the bank statement and in bank or app payment details, the customer sees `STRIPE PAYMENTS SINGAPORE PTE. LTD.`, the amount and a Stripe-generated reference. Stripe ignores a customized PaymentIntent `statement_descriptor`. Retrieve the reference from `charge.payment_method_details.paynow.reference`. This statement information and the Connect merchant name describe different surfaces. See May lines 109–111 and 142–160, and November lines 153–161 and 201–207.\n\n## Related Pages\n\n- [[stripe]] — provider overview\n- [[stripe-real-time-payments#PayNow Details|PayNow in Stripe real-time payments]]\n- [[source-stripe-paynow-accept-payment]] — Checkout and Direct API acceptance\n- [[source-stripe-terminal-additional-payment-methods]] — separate Terminal integration guidance\n\n## Raw Sources\n\n- [[raw/stripe-payments-paynow-2026-12-29|December 29, 2026 · PayNow payments]]\n\n- [[raw/stripe-payments-paynow-2026-11-07]] — November 7, 2026 full PayNow overview\n- [[raw/stripe-paynow-2025]] — May 6, 2026 full PayNow overview, including dated pricing\n",
+    "quotes": [
+      {
+        "text": "✓ Radar",
+        "location": "L137"
+      },
+      {
+        "text": "For PayNow subscriptions, use the `send_invoice` collection method so customers pay each invoice themselves.",
+        "location": "L151"
+      },
+      {
+        "text": "For Connect payments, the name shown by the customer’s bank or payment app isn’t necessarily the platform’s or connected account’s name.",
+        "location": "L217"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4122-route",
+          "target_path": "wiki/concepts/stripe-real-time-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-paynow#December 29, 2026 · PayNow payments|PayNow payments]] — December 2026 Stripe PayNow overview for Singapore SGD QR payments, customer-paid subscription invoices, Radar and Connect payee names.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-paynow-2026-12-29.md",
+    "raw_sha256": "724b307d91172751161726cd2c24cad7ff4b67e91dccf205978764db3a40c8da",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4122",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and both standalone answers. The December chapter accurately preserves Singapore eligibility, SGD limits, QR authorization timing, activation review, MCC restrictions and Connect prerequisites. It correctly distinguishes merchant of record from the displayed payee name, qualifies Radar features by plan and preserves customer-authorized invoice collection. The three quotes match current lines 137, 151 and 217. The reciprocal link identifies the correct dated chapter and topic. Local checks reported no findings, and independent review found no material omissions or misleading claims.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4122-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:25:07+00:00",
+    "job": "S4122",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "79e178709dd5dcdbc1b20292baa04a8bf0e1654ac401b15f299e083565683a2f",
+    "deadline": 165,
+    "bytes": 52719,
+    "thread_sha256": "6d1ad0d7af2f8a0b74e1d0336681db20a41f33833587dfba8a99e2190991875d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20637,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 179,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:24+00:00",
+    "elapsed": 17.04438241617754,
+    "answer": "eaff1bde4d36e52047ecf8f27ac819ab75aefdd2dfd9cecca284c561e959bd69"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:25:07+00:00",
+    "job": "S4122",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "79e178709dd5dcdbc1b20292baa04a8bf0e1654ac401b15f299e083565683a2f",
+    "deadline": 165,
+    "bytes": 52719,
+    "thread_sha256": "6d1ad0d7af2f8a0b74e1d0336681db20a41f33833587dfba8a99e2190991875d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20637,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 179,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:24+00:00",
+    "elapsed": 17.04438241617754,
+    "answer": "eaff1bde4d36e52047ecf8f27ac819ab75aefdd2dfd9cecca284c561e959bd69"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 137,
+        "text": "✓ Radar"
+      },
+      {
+        "line": 151,
+        "text": "For PayNow subscriptions, use the `send_invoice` collection method so customers pay each invoice themselves."
+      },
+      {
+        "line": 217,
+        "text": "For Connect payments, the name shown by the customer’s bank or payment app isn’t necessarily the platform’s or connected account’s name."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide covers single-use domestic PayNow payments from Singapore customers to Singapore businesses for SGD 0.50 to SGD 200,000.00. Customers authorize each QR payment in a participating app within 1 hour.",
+    "details": "- Activation is immediate subject to review. Contact Stripe support with questions about disabled access. PayNow prohibits MCCs 5172, 5541, 5542 and 5983 in addition to Stripe’s category restrictions.\n- For Connect, enable PayNow on the platform, request `paynow_payments` for accepting connected accounts and set correct MCCs for those without the full Stripe Dashboard. Charge type determines the merchant of record. The bank or app may show neither account’s name. The default payee is `STRIPE PAYMENTS SINGAPORE PTE. LTD.`, and `PaymentIntent.statement_descriptor` cannot change it for an individual payment.",
+    "change": "November 7, 2026 excluded Radar and said the Connect app displayed the merchant name determined by charge type (lines 120, 161, 203–207). December 29, 2026 lists Radar with plan-dependent features and separates merchant of record from the payee name shown by the bank or app (lines 137–142, 171, 213–217). Both require `send_invoice` for Billing invoices and subscriptions. December explicitly says customers authorize each invoice themselves (November lines 131–145, December lines 141–155).",
+    "locator": "December 29, 2026 lines 11–14, 24–61, 113–161, 163–171, 173–209 and 211–217.",
+    "caption": "December 2026 Stripe PayNow overview for Singapore SGD QR payments, customer-paid subscription invoices, Radar and Connect payee names.",
+    "definition": "",
+    "answers": [
+      "For domestic Singapore PayNow payments of SGD 0.50 to SGD 200,000.00, enable PayNow in Stripe’s payment method settings or configure it manually. Activation is immediate subject to review. Check Stripe’s category restrictions and PayNow’s prohibited MCCs 5172, 5541, 5542 and 5983 (December 29, 2026 lines 11–14, 24–61, 219–223). Customers must authorize the single-use QR in a participating app within 1 hour. After expiry, use a webhook to return them to the payment page for a new session, `PaymentIntent` and QR (lines 173–209). Billing invoices and subscriptions require `send_invoice` and customer authorization each time. Checkout excludes subscription and setup modes. Terminal requires manual listing and is in public preview (lines 141–161).",
+      "On November 7, 2026, Stripe excluded Radar for PayNow and said Connect charge type determined which merchant name appeared in the app (lines 120, 161, 203–207). On December 29, 2026, Stripe lists Radar with features depending on the plan. Charge type still determines the merchant of record, but the bank or app may display neither the platform’s nor the connected account’s name. The guide describes Stripe’s Singapore name as the default and says `PaymentIntent.statement_descriptor` cannot customize the individual payment’s payee name (lines 137–142, 171, 213–217). Both captures exclude Checkout subscription and setup modes and require `send_invoice` for Billing invoices and subscriptions. December makes explicit that customers authorize each invoice themselves (November lines 131–145, December lines 141–155)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:24:27+00:00",
+    "job": "S4122",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "14f1c6f9a54c5cfeb5b95d563b0a82a3c2e999be783564461338f95fe3a7f833",
+    "deadline": 165,
+    "bytes": 46928,
+    "thread_sha256": "76fa314730f73f502684a8117773977eccb73bec33827cc8fda5ab214a1931b4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19116,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 813,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:24:54+00:00",
+    "elapsed": 27.946469083195552,
+    "answer": "ce96e91d2a63f886c2192b76746b227306aaf4bfac7e77fcc2ab2189bc91f42b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:24:27+00:00",
+    "job": "S4122",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "14f1c6f9a54c5cfeb5b95d563b0a82a3c2e999be783564461338f95fe3a7f833",
+    "deadline": 165,
+    "bytes": 46928,
+    "thread_sha256": "76fa314730f73f502684a8117773977eccb73bec33827cc8fda5ab214a1931b4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19116,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 813,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:24:54+00:00",
+    "elapsed": 27.946469083195552,
+    "answer": "ce96e91d2a63f886c2192b76746b227306aaf4bfac7e77fcc2ab2189bc91f42b"
+  },
+  "source/approved.json": {
+    "job": "S4122",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4122",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: PayNow Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/paynow\"\nraw_files:\n  - \"stripe-payments-paynow-2026-12-29.md\"\n  - \"stripe-payments-paynow-2026-11-07.md\"\n  - \"stripe-paynow-2025.md\"\ntags: [stripe, real-time-payments, paynow, singapore, sgd, qr-code, connect, terminal, billing]\n---\n\n## December 29, 2026 · PayNow payments\n\nStripe’s December 29, 2026 guide covers single-use domestic PayNow payments from Singapore customers to Singapore businesses for SGD 0.50 to SGD 200,000.00. Customers authorize each QR payment in a participating app within 1 hour.\n\n- Activation is immediate subject to review. Contact Stripe support with questions about disabled access. PayNow prohibits MCCs 5172, 5541, 5542 and 5983 in addition to Stripe’s category restrictions.\n- For Connect, enable PayNow on the platform, request `paynow_payments` for accepting connected accounts and set correct MCCs for those without the full Stripe Dashboard. Charge type determines the merchant of record. The bank or app may show neither account’s name. The default payee is `STRIPE PAYMENTS SINGAPORE PTE. LTD.`, and `PaymentIntent.statement_descriptor` cannot change it for an individual payment.\n\nNovember 7, 2026 excluded Radar and said the Connect app displayed the merchant name determined by charge type (lines 120, 161, 203–207). December 29, 2026 lists Radar with plan-dependent features and separates merchant of record from the payee name shown by the bank or app (lines 137–142, 171, 213–217). Both require `send_invoice` for Billing invoices and subscriptions. December explicitly says customers authorize each invoice themselves (November lines 131–145, December lines 141–155).\n\nEvidence — [[raw/stripe-payments-paynow-2026-12-29|PayNow payments, December 29]] · December 29, 2026 lines 11–14, 24–61, 113–161, 163–171, 173–209 and 211–217.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nPayNow (`paynow`) lets Singapore customers pay Singapore-based [[stripe|Stripe]] accounts in SGD through a participating bank or non-bank payment app. The November 7, 2026 overview documents single-use, domestic payments, instant provisional access, merchant and Connect platform or marketplace accounts, B2B and B2C, and an SGD 0.50 to SGD 200,000.00 range. November identifies prohibited MCCs 5172, 5541, 5542 and 5983 and retains Stripe-wide category restrictions. See November lines 9–15 and 22–58.\n\n## Customer authorization and payment outcome\n\nStripe displays a QR code. The customer can scan it from a computer display using the app or save the image on mobile and upload it in a participating app. The customer reviews and authorizes the transaction in the app within one hour. Stripe receives confirmation after successful authorization and reports the payment outcome immediately.\n\nAttempting to use an expired QR triggers `payment_intent_payment_attempt_expired`. The guide recommends using a webhook to bring the customer back to the payment page, where a new payment session creates a new PaymentIntent and QR. After successful payment, further attempts with the same QR are rejected. How the bank or app communicates the rejection can vary. See May lines 8–10 and 103–115, and November lines 163–199.\n\n## Balance availability and pricing\n\nThe May 6, 2026 guide defaults to funds becoming available in the Stripe balance the day after the transaction. November likewise describes one-day balance availability. The bank payout follows the account schedule. A Wednesday payment becomes available Thursday, for example, with a Thursday payout on the guide's daily schedule or the following Monday on its weekly schedule. May quotes 1.3%, while November supplies a pricing link. See May lines 54–56 and 123–127 and November lines 12–20.\n\n## Refunds and disputes\n\nBoth guides support full and partial asynchronous refunds for up to 90 days from the original payment. November specifies processing of up to five minutes, an initial `pending` status and no cancellation. Check status in the Dashboard or retrieve the Refund object. Stripe documents final status notifications through `refund.updated` or `refund.failed`; verify webhook signatures and use the Refund status to confirm `succeeded` or `failed`. A failed refund returns the amount to the merchant's Stripe balance, which requires the merchant to refund the customer by another method.\n\nStripe attributes low fraud risk to payment authentication in a participating app. Its guides say PayNow has no standard dispute or chargeback process and no Stripe balance debits from such disputes. See May lines 97–101 and 129–131, and November lines 76–103.\n\n## Product and integration support\n\nThe November product matrix lists full-page and embedded Checkout, Payment Links, Payment Element and in-app payments, plus Checkout Sessions, Payment Intents, Connect, Billing, Invoicing and Terminal. It excludes Express Checkout Element, Payment Method Messaging Element, Managed Payments, Customer Portal, and Radar. PayNow is single-use. Checkout excludes setup and subscription modes, and the guide excludes SetupIntents, `setup_future_usage`, off-session and recurring payments. The guide lists manual, partial, multi- and overcapture as unsupported, along with the stated authorization adjustments.\n\nBilling supports PayNow on invoices generated by subscriptions or one-off invoices through `send_invoice`. Customers pay the invoice rather than being charged automatically. Both dated guides require PayNow to be listed manually for Terminal. The November guide labels Terminal support public preview.\n\nThe separate [[source-stripe-paynow-accept-payment|May 2026 acceptance guide]] describes Checkout and Direct API procedures. Its November companion links those two variants at lines 9–14. The November overview lists Payment Element at product level. See May lines 64–95 and 117–121, and November lines 60–74 and 105–151.\n\n## Connect and statement information\n\nDirect, destination, and separate charges and transfers are supported. The platform enables PayNow and requests `paynow_payments` for connected accounts accepting it. May describes setting correct MCCs for Express or non-Stripe-hosted Dashboards. November describes that requirement for connected accounts without the full Stripe Dashboard. The May guide relates the merchant of record to the Stripe account authorized to create payments with a particular PaymentMethod. November explicitly connects charge type, merchant of record and the platform or connected-account merchant name in the PayNow website or app flow.\n\nOn the bank statement and in bank or app payment details, the customer sees `STRIPE PAYMENTS SINGAPORE PTE. LTD.`, the amount and a Stripe-generated reference. Stripe ignores a customized PaymentIntent `statement_descriptor`. Retrieve the reference from `charge.payment_method_details.paynow.reference`. This statement information and the Connect merchant name describe different surfaces. See May lines 109–111 and 142–160, and November lines 153–161 and 201–207.\n\n## Related Pages\n\n- [[stripe]] — provider overview\n- [[stripe-real-time-payments#PayNow Details|PayNow in Stripe real-time payments]]\n- [[source-stripe-paynow-accept-payment]] — Checkout and Direct API acceptance\n- [[source-stripe-terminal-additional-payment-methods]] — separate Terminal integration guidance\n\n## Raw Sources\n\n- [[raw/stripe-payments-paynow-2026-12-29|December 29, 2026 · PayNow payments]]\n\n- [[raw/stripe-payments-paynow-2026-11-07]] — November 7, 2026 full PayNow overview\n- [[raw/stripe-paynow-2025]] — May 6, 2026 full PayNow overview, including dated pricing\n",
+      "quotes": [
+        {
+          "text": "✓ Radar",
+          "location": "L137"
+        },
+        {
+          "text": "For PayNow subscriptions, use the `send_invoice` collection method so customers pay each invoice themselves.",
+          "location": "L151"
+        },
+        {
+          "text": "For Connect payments, the name shown by the customer’s bank or payment app isn’t necessarily the platform’s or connected account’s name.",
+          "location": "L217"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4122-route",
+            "target_path": "wiki/concepts/stripe-real-time-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-paynow#December 29, 2026 · PayNow payments|PayNow payments]] — December 2026 Stripe PayNow overview for Singapore SGD QR payments, customer-paid subscription invoices, Radar and Connect payee names.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-paynow-2026-12-29.md",
+      "raw_sha256": "724b307d91172751161726cd2c24cad7ff4b67e91dccf205978764db3a40c8da",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 137,
+          "text": "✓ Radar"
+        },
+        {
+          "line": 151,
+          "text": "For PayNow subscriptions, use the `send_invoice` collection method so customers pay each invoice themselves."
+        },
+        {
+          "line": 217,
+          "text": "For Connect payments, the name shown by the customer’s bank or payment app isn’t necessarily the platform’s or connected account’s name."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 guide covers single-use domestic PayNow payments from Singapore customers to Singapore businesses for SGD 0.50 to SGD 200,000.00. Customers authorize each QR payment in a participating app within 1 hour.",
+      "details": "- Activation is immediate subject to review. Contact Stripe support with questions about disabled access. PayNow prohibits MCCs 5172, 5541, 5542 and 5983 in addition to Stripe’s category restrictions.\n- For Connect, enable PayNow on the platform, request `paynow_payments` for accepting connected accounts and set correct MCCs for those without the full Stripe Dashboard. Charge type determines the merchant of record. The bank or app may show neither account’s name. The default payee is `STRIPE PAYMENTS SINGAPORE PTE. LTD.`, and `PaymentIntent.statement_descriptor` cannot change it for an individual payment.",
+      "change": "November 7, 2026 excluded Radar and said the Connect app displayed the merchant name determined by charge type (lines 120, 161, 203–207). December 29, 2026 lists Radar with plan-dependent features and separates merchant of record from the payee name shown by the bank or app (lines 137–142, 171, 213–217). Both require `send_invoice` for Billing invoices and subscriptions. December explicitly says customers authorize each invoice themselves (November lines 131–145, December lines 141–155).",
+      "locator": "December 29, 2026 lines 11–14, 24–61, 113–161, 163–171, 173–209 and 211–217.",
+      "caption": "December 2026 Stripe PayNow overview for Singapore SGD QR payments, customer-paid subscription invoices, Radar and Connect payee names.",
+      "definition": "",
+      "answers": [
+        "For domestic Singapore PayNow payments of SGD 0.50 to SGD 200,000.00, enable PayNow in Stripe’s payment method settings or configure it manually. Activation is immediate subject to review. Check Stripe’s category restrictions and PayNow’s prohibited MCCs 5172, 5541, 5542 and 5983 (December 29, 2026 lines 11–14, 24–61, 219–223). Customers must authorize the single-use QR in a participating app within 1 hour. After expiry, use a webhook to return them to the payment page for a new session, `PaymentIntent` and QR (lines 173–209). Billing invoices and subscriptions require `send_invoice` and customer authorization each time. Checkout excludes subscription and setup modes. Terminal requires manual listing and is in public preview (lines 141–161).",
+        "On November 7, 2026, Stripe excluded Radar for PayNow and said Connect charge type determined which merchant name appeared in the app (lines 120, 161, 203–207). On December 29, 2026, Stripe lists Radar with features depending on the plan. Charge type still determines the merchant of record, but the bank or app may display neither the platform’s nor the connected account’s name. The guide describes Stripe’s Singapore name as the default and says `PaymentIntent.statement_descriptor` cannot customize the individual payment’s payee name (lines 137–142, 171, 213–217). Both captures exclude Checkout subscription and setup modes and require `send_invoice` for Billing invoices and subscriptions. December makes explicit that customers authorize each invoice themselves (November lines 131–145, December lines 141–155)."
+      ]
+    },
+    "review": {
+      "job_id": "S4122",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and both standalone answers. The December chapter accurately preserves Singapore eligibility, SGD limits, QR authorization timing, activation review, MCC restrictions and Connect prerequisites. It correctly distinguishes merchant of record from the displayed payee name, qualifies Radar features by plan and preserves customer-authorized invoice collection. The three quotes match current lines 137, 151 and 217. The reciprocal link identifies the correct dated chapter and topic. Local checks reported no findings, and independent review found no material omissions or misleading claims.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4122-route"
+      ]
+    },
+    "review_sha256": "eaff1bde4d36e52047ecf8f27ac819ab75aefdd2dfd9cecca284c561e959bd69",
+    "worker_sha256": "ce96e91d2a63f886c2192b76746b227306aaf4bfac7e77fcc2ab2189bc91f42b",
+    "baseline": "aa8c848fc52dfa2ab9d00ab92bce533cf700925432e4d6a30a758c0f8e073f90"
+  }
+}

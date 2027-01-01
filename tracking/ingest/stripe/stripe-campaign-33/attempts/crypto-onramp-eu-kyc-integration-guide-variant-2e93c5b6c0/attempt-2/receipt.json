@@ -1,0 +1,77 @@
+{
+  "job_id": "crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=web",
+  "raw_path": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0-2026-11-07.md",
+  "raw_sha256": "11dcc50a13055cf65734bce9db7f27ec37a36f5b0b6b0fe7d17c57079bae66a6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 655
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`L2` verification (document and selfie) is mandatory for all EU users.",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0-2026-11-07.md:22"
+    },
+    {
+      "text": "When `completed` is `true`, all identifier requirements are satisfied and you can proceed to the next step (attestation).",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0-2026-11-07.md:241"
+    },
+    {
+      "text": "The `onCompletion` callback fires when the user accepts or abandons the declaration.",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0-2026-11-07.md:299"
+    },
+    {
+      "text": "The challenge is short-lived and single-use, and it’s bound to the authenticated user, the wallet address, and the network.",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0-2026-11-07.md:414"
+    },
+    {
+      "text": "If the user cancels signing, stop the flow before calling `submitWalletOwnershipSignature`.",
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0-2026-11-07.md:473"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 595–598",
+      "finding": "Routes to the integration and general KYC source pages."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "Overview, lines 15–21; Status interpretation, lines 41–43; Related and Raw Sources, lines 45–54",
+      "finding": "States generic EU requirements and dates but leaves the referenced EU implementation uncaptured in that source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-components.md",
+      "scope": "Crypto Consumer Wallet API object, lines 35–39",
+      "finding": "Provides the ownership flag and API object; no procedure for proving wallet control."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Embedded Components (Headless) Mode, lines 89–94",
+      "finding": "Preserves historical territorial scope and the unresolved current regional eligibility question."
+    }
+  ],
+  "findings": [
+    "The dated Web variant documents the browser methods, including a mountable attestation iframe and explicit confirmation versus abandonment, with server-side CryptoCustomer status checks.",
+    "The checkout-time Travel Rule flow has independent persistent address/network ownership state, a single-use challenge, network-specific signature formats, and separate retry/stop behaviors."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture fills the Web implementation gap left by generic KYC and wallet-object coverage. It establishes browser-specific method names, results, error handling and attestation sequencing with direct retrieval value.",
+  "proposed_routing": "wiki/stripe-index.md → wiki/sources/source-stripe-crypto-onramp-kyc-integration.md#Status interpretation and #Raw Sources for a dated Web EU KYC section and exact raw provenance; link wallet procedure from wiki/sources/source-stripe-crypto-onramp-embedded-components.md#Crypto Consumer Wallet API object and preserve scope on wiki/concepts/stripe-crypto-onramp.md#Embedded Components (Headless) Mode.",
+  "uncertainties": [
+    "The guide describes Web behavior for an integrated and authenticated EU flow. It does not establish general EU merchant activation, current access, other platforms' signatures or a successful purchase.",
+    "The `verifyDocuments` snippet describes progression but the server-side status table and three-condition gate establish whether EU identity requirements are complete."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=web The November 7 Web EU guide assumes an existing Embedded Components onramp integration and Link authentication. Retrieve CryptoCustomer on the server and route on `kyc_region`. EU readiness requires verified `l2` plus `identifiers` and `attestation` in `provided_fields`; `pending` may mean documents are missing or processing. The server sample uses `2026-05-27.preview;crypto_onramp_beta=v2` and carries the OAuth header (raw lines 12-35, raw lines 37-94). The browser's `submitKycInfo` adds `nationalities`, `birth_city` and `birth_country` to basic fields. `getMissingIdentifiers` returns applicable residence/nationality requirements and alternatives. Proceed from `updateKycInfo` to `promptUserAttestation('eu_carf', ...)` only after `completed: true`, otherwise the SDK throws `MissingEuIdentifiers`; mount the returned element and distinguish confirmed from abandoned. After acceptance use `verifyDocuments` for document/selfie. Inspect rejected L2 errors for retry versus escalation to Stripe support when attempts are exhausted (raw lines 134-182, raw lines 204-241, raw lines 255-263, raw lines 297-352). The separate purchase-time requirement applies at or above EUR 1,000: use a previously registered destination address and network, check persistent `verified_ownership`, request a short-lived single-use bound challenge when necessary, and ask the user to sign the exact opaque message. For supported EVM networks use `personal_sign` and send the complete `0x`-prefixed hex signature. For Solana sign the exact unprefixed UTF-8 message bytes and send the raw 64-byte Ed25519 signature encoded in base58. Submit using `challengeId`; an unsupported network returns an error when requesting the challenge. If checkout returned `wallet_ownership_verification_required`, retry it after `verified_ownership` is `true` for the registered address and network. Request a fresh challenge after expiry, restart after an invalid signature, and stop on signing cancellation before submission (raw lines 362-382, raw lines 412-473). Those are dated Web flow and network-scope facts, with current regional, account and actual purchase outcomes unverified.",
+    "Q2": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=web Use source_required. Route through wiki/sources/source-stripe-crypto-onramp-kyc-integration.md#Status interpretation and #Raw Sources and cross-link wiki/sources/source-stripe-crypto-onramp-embedded-components.md#Crypto Consumer Wallet API object. The wiki's EU pointer and wallet-object summary leave the browser interaction and ownership procedure undocumented. This Web body supplies primary factual evidence for the server readiness gate, browser attestation, L2 retry policy and checkout wallet challenge (raw lines 37-94, raw lines 297-352, raw lines 362-473). Keep the Web method/field spellings, preview request example scope and confirmed-versus-abandoned result. The inclusive EUR amount and launch networks apply to wallet verification for a registered address/network, separate from identity. The comment after `verifyDocuments()` reads as immediate readiness, but the example’s UI return and sample outputs cannot establish that permission. The server-side check still requires verified L2 plus the `identifiers` and `attestation` markers (raw lines 39-70, raw lines 320-327, raw lines 475-522). The November variant does not by itself settle current merchant or regional availability (raw lines 12-24, raw lines 299-309, raw lines 362-382)."
+  }
+}

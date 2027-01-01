@@ -2,10 +2,11 @@
 title: "Stripe: Accept a Pix One-Time Payment"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/pix/accept-a-payment"
 raw_files:
+  - "stripe-changelog-basil-2025-07-30-disable-future-usage-of-pix-in-checkout-sessions-2026-11-07.md"
   - "stripe-pix-accept-payment-2025.md"
 tags: [stripe, real-time-payments, pix, brazil, brl, checkout, elements, direct-api, tax-id, cpf, cnpj]
 ---
@@ -21,6 +22,16 @@ The May 6, 2026 acceptance guide covers Checkout, Elements with PaymentIntents, 
 - **Direct API**. The merchant server creates the PaymentIntent and passes its client secret to the browser. The May browser example calls Stripe.js `confirmPixPayment` with that secret and a `return_url` to display the QR code and redirect the customer after they complete payment. Its HTML form collects name, email and CPF for individuals or CNPJ for businesses under `payment_method.billing_details`. It describes the government tax-ID requirement for cross-border transactions. To display the Pix string or QR code yourself, the May guide uses `handleActions: false` and `next_action.pix_display_qr_code`.
 
 The May Elements guide uses `payment_intent.succeeded` for fulfillment after payment. The Direct API return page checks the retrieved PaymentIntent status. Rendering or scanning instructions and a browser return do not establish payment success. The May guide’s live flow requires a Brazilian bank account with Pix enabled.
+
+- [[source-stripe-api-payment-methods-object#April 2025 Basil PaymentMethod billing tax ID]] — 2025-04-30.basil reference. Dated Pix billing tax ID requirement and prohibited-use validation.
+
+### July 2025 Basil Pix Checkout future-use restriction
+
+The July 30, 2025 changelog says to set `payment_method_options.pix.setup_future_usage=none` when [[source-stripe-api-checkout-sessions-create|creating a Checkout Session]] to use the supplied Pix payment method only for the current transaction. The REST row maps the field to Create and the [[source-stripe-api-checkout-sessions-object|Checkout Session object]]. The direct header is `Stripe-Version: 2025-07-30.basil`. The note gives no omission default, precedence rule, mandate revocation or Direct API behavior. See [[source-stripe-pix-save-payment-details#May setup and payment paths|the separate Pix save guide]]. (Changelog raw lines 9–21 and 65–72.)
+
+The SDK rows list language-specific object and params or options bindings, with no PHP binding change. The Go and .NET request-binding links point to the object reference. The REST row identifies the Create scope. (Changelog raw lines 23–61.)
+
+- [[source-stripe-pix-automatico#April 2026 Dahlia Pix recurring payments]] — 2026-04-22.dahlia reference. Dated Pix recurring request and response support and distinct earlier Checkout restrictions.
 
 ## May 2026 expiration by path
 
@@ -46,6 +57,7 @@ The May guide documents a sandbox tax ID (`000.000.000-00`) and a hosted **Simul
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-07-30-disable-future-usage-of-pix-in-checkout-sessions-2026-11-07|July 30, 2025 Basil Pix Checkout future-use changelog]]
 - [[raw/stripe-pix-accept-payment-2025|May 6, 2026 Pix one-time acceptance guide]] — full Checkout, Elements and Direct API capture.
 
 ## Related raw API references

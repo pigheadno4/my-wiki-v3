@@ -1,0 +1,858 @@
+{
+  "source/1/checks.json": {
+    "job": "S2718",
+    "stage": "source",
+    "raw_sha256": "4fbb12b9f5ee80942f6293fc97513021a146d1e8116d8f678786eade9e46de80",
+    "result_sha256": "f1eddd24644e87becc4ab30fcb4d9d333f526281f0bbdf3c3ad5c7e10daf9f77",
+    "findings": []
+  },
+  "source/1/downstream.json": {
+    "verdict": "changes_requested",
+    "reason": "The prior cloning issue is resolved. S2662 correctly separates fresh one-time clones from updates to changed information. All 13 dated routes reach their respective chapters. The combined topics preserve historical scope, Recipient configuration versus recipient agreements, cross-border eligibility, platform-enabled destination-charge controls, Managed Risk responsibilities, verification deadlines, shopper fees versus SaaS billing and the unresolved Accounts v2 collector conflict. One Accounts v1 statement overgeneralizes a specific controller incompatibility and conflicts with the documented legacy fee behavior.",
+    "required_changes": [
+      {
+        "page": "wiki/sources/source-stripe-api-accounts-create.md",
+        "chapter": "December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types",
+        "wording": "Stripe’s December 29, 2026 Accounts v1 migration guide explicitly rules out creating a connected account with the platform responsible for payment losses and the connected account paying Stripe fees.",
+        "reason": "S2718 lines 323–325 exclude the specific pairing of controller.losses.payments=application with controller.fees.payer=account. The broader wording also appears to exclude typed Express and Custom accounts, whose distinct legacy payer values are documented in S2718 lines 136 and 215 and S2661 lines 63–78 and 99–120. Those values can bill the connected account for payment processing despite platform loss responsibility.",
+        "correction": "Replace the opening sentence with “Stripe’s December 29, 2026 Accounts v1 migration guide rules out combining `controller.losses.payments=application` with `controller.fees.payer=account` when creating a connected account with controller properties.” Retain the existing legacy account mappings and compatibility discussion."
+      }
+    ],
+    "review_sha": "b7536610a8b3ab10ae898f80001491ad9c7d612523b5d931d5cf5ded5522df08",
+    "linked_current_evidence": {
+      "S2661": {
+        "owner": "wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md",
+        "dated_heading": "December 29, 2026 · Fee behavior on connected accounts",
+        "path": "raw/stripe-connect-direct-charges-fee-payer-behavior-2026-12-29.md",
+        "sha": "949b4cbbc1e3ad8f93c5fa5e71da0db421c55c3e6d2606e616b3f0e003a8088e",
+        "approval": "ad6553ca187fe08dc143b221039b87cb5f203f67c88818a036cc72467d2e6c7c",
+        "passages": {
+          "9": "You can identify whether Stripe or your platform is responsible for fee collection on a connected account by examining its properties. The specific property you need to check depends on the version of the Accounts API:",
+          "11": "- **Accounts v2**: [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector)",
+          "13": "- **Accounts v1:** [controller.fees.payer](https://docs.stripe.com/api/accounts/object.md#account_object-controller-fees-payer)",
+          "15": "The fee collection responsibility determines the set of billing behaviors you can expect for direct charges and product usages that occur on this connected account.",
+          "17": "> Any activity occurring at the platform account level is billed to your platform regardless of the entity responsible for fee collection. For example, Stripe charges the platform directly for destination charges (with or without `on_behalf_of`) and card account updates for cards stored on your platform account.",
+          "19": "## Select billing behavior ",
+          "21": "You can specify the fee payer only when you create an account.",
+          "63": "### application_custom or application_express",
+          "67": "> We don’t recommend using direct charges with this legacy setting. Use [destination charges](https://docs.stripe.com/connect/destination-charges.md) instead.",
+          "69": "`application_custom` and `application_express` are assigned to accounts created with the legacy account types `type=custom` and `type=express`, respectively. In Accounts v1, you can’t set `controller.fees.payer` to either value.",
+          "71": "In Accounts v2, you can set `defaults.responsibilities.fees_collector` to either value when you create an account with `defaults.responsibilities.losses_collector` set to `application`:",
+          "73": "- `application_custom`: Set `dashboard` to `none`.",
+          "74": "- `application_express`: Set `dashboard` to `express`.",
+          "76": "You can’t change the fee payer of an account that already has a configuration. For example, you can’t switch an account from `application_express` to `application`.",
+          "78": "Billing behavior for direct charges and other Stripe products matches the behavior of Custom and Express accounts. For complete details, see [Fee payer behaviors](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md#fee-payer-behaviors).",
+          "97": "## List of fee behaviors for payer values ",
+          "99": "For Accounts v2, the `ACCOUNT` column applies when `defaults.responsibilities.fees_collector` is `stripe`.",
+          "101": "| Product Category | account | application | application_custom | application_express |",
+          "102": "| --- | --- | --- | --- | --- |",
+          "103": "| **Stripe payment processing fees** | Connected Account | Platform | Connected Account | Connected Account |",
+          "104": "| **Interchange Plus Payment Fees** | Connected Account | Platform | Platform | Platform |",
+          "105": "| **Dispute fees** | Connected Account | Platform | Connected Account | Connected Account |",
+          "106": "| **Instant Payouts** | Connected Account | Platform | Platform | Platform |",
+          "107": "| **LPM Payment Failure Fees** | Connected Account | Platform | Connected Account | Connected Account |",
+          "108": "| **Premium Payouts** | Connected Account | Platform | Platform | Platform |",
+          "109": "| **Faster Payouts** | Connected Account | Platform | Connected Account | Connected Account |",
+          "110": "| **Invoicing and Subscriptions** | Connected Account | Platform | Platform | Platform |",
+          "111": "| **Radar** | Connected Account | Platform | Varies | Varies |",
+          "112": "| **Terminal Add-ons** | Connected Account | Platform | Connected Account | Connected Account |",
+          "113": "| **Stripe Tax** | Connected Account | Platform | Platform | Platform |",
+          "114": "| **3D Secure** | Connected Account | Platform | Varies | Varies |",
+          "115": "| **Adaptive Acceptance** | Connected Account | Platform | Platform | Platform |",
+          "116": "| **Card Account Updater** | Connected Account | Platform | Platform | Platform |",
+          "117": "| **Checkout Add-ons** | Connected Account | Platform | Platform | Platform |",
+          "118": "| **Instant bank account verifications** | Connected Account | Platform | Platform | Platform |",
+          "119": "| **Stripe currency conversion fee** | Connected Account | Platform | Connected Account | Connected Account |",
+          "120": "| **Instant currency conversion** | Connected Account | Platform | Platform | Platform |"
+        }
+      }
+    },
+    "instructions": "Limit the incompatibility in the opening sentence, details, caption and both answers to the exact v1 pairing controller.losses.payments=application with controller.fees.payer=account on creation via controller properties. Retain the typed Express and Custom account mappings. Use the shared fee guide to distinguish which account is billed for processing under those legacy values. Preserve the precise existing compatibility discussion."
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2718",
+    "receipt": "18515b16038fb194efd6434d9f1597f634308be954b51f45795035940246c53d",
+    "cues": "b5c42891a7923861614bd43028538dc64d67bb401a76885c974e85e1cbcd67f7",
+    "findings": [],
+    "seconds": 0.0017382919322699308
+  },
+  "source/1/handoff.json": {
+    "ready": 1883957.942637375,
+    "suffix": "3ce9f1b90c1e1aa31017647d231fdc9f2f0c64a8501c59e61d5f5d44d8841bc9",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "18515b16038fb194efd6434d9f1597f634308be954b51f45795035940246c53d",
+    "input": "a47766abc3e2eaa6c6fa0971bea6a094ac5ce3eb09a44028ad7a6b0b237be79a"
+  },
+  "source/1/input.json": {
+    "job_id": "S2718",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-accounts-create.md",
+    "canonical_url": "https://docs.stripe.com/connect/migrate-to-controller-properties",
+    "raw_path": "raw/stripe-connect-migrate-to-controller-properties-2026-12-29.md",
+    "raw_sha256": "4fbb12b9f5ee80942f6293fc97513021a146d1e8116d8f678786eade9e46de80",
+    "concept": "stripe-connect-accounts",
+    "source_baseline": "a38e71872e836e35d5b86d7524d26af4ab585b8b028b19ff4ef359ffb2039f8d",
+    "concept_baseline": "7e67e94bf8d5eac91ed6b69fc9ecf1355ffa8be8c79aa79887ffd98d74e038b4"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "65bef7fec89a66458b14024ddbf98c08d8af627b9e04b4ccf6a60d49f71bce56",
+      "worker": "8bfb05d2b9c1d9a51e739ebe3837c78687063a7e214090f3a733bc1ef3ca4006",
+      "reviewer": "0409ea936dd3e3fb0946d6d3e7748fbb09e651f818e6eddbc68d5bb3149765e0",
+      "time": 1883914.556471791,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "65bef7fec89a66458b14024ddbf98c08d8af627b9e04b4ccf6a60d49f71bce56",
+      "worker": "8bfb05d2b9c1d9a51e739ebe3837c78687063a7e214090f3a733bc1ef3ca4006",
+      "reviewer": "0409ea936dd3e3fb0946d6d3e7748fbb09e651f818e6eddbc68d5bb3149765e0",
+      "time": 1883957.937366416,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "65bef7fec89a66458b14024ddbf98c08d8af627b9e04b4ccf6a60d49f71bce56",
+      "worker": "8bfb05d2b9c1d9a51e739ebe3837c78687063a7e214090f3a733bc1ef3ca4006",
+      "reviewer": "1250f5899746728b978a27330e8eaf81d046de88de35b657139825288d6c01b6",
+      "time": 1883957.946138125,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "65bef7fec89a66458b14024ddbf98c08d8af627b9e04b4ccf6a60d49f71bce56",
+      "worker": "8bfb05d2b9c1d9a51e739ebe3837c78687063a7e214090f3a733bc1ef3ca4006",
+      "reviewer": "1250f5899746728b978a27330e8eaf81d046de88de35b657139825288d6c01b6",
+      "time": 1883976.454711708,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S2718",
+      "target": "wiki/concepts/stripe-connect-accounts.md",
+      "version": "7e67e94bf8d5eac91ed6b69fc9ecf1355ffa8be8c79aa79887ffd98d74e038b4",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.013510624878108501
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2718",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Create a Connect Account with Accounts v1\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/accounts/create\"\nraw_files:\n  - \"stripe-connect-migrate-to-controller-properties-2026-12-29.md\"\n  - \"stripe-connect-migrate-to-controller-properties-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-06-24-express-connected-accounts-v1-stripe-owned-pricing-negative-balance-liability-2026-11-07.md\"\n  - \"stripe-api-accounts-create-2026-11-07.md\"\ntags: [stripe, connect, connected-accounts, accounts-v1, onboarding, account-controller]\n---\n\n## December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types\n\nStripe’s December 29, 2026 Accounts v1 migration guide explicitly rules out creating a connected account with the platform responsible for payment losses and the connected account paying Stripe fees. Connect platforms can migrate incrementally from account types to controller properties without changing API versions or updating existing accounts.\n\n- Replace `type` in account creation requests and update each type-based code branch to check the relevant controller properties. Stripe maps existing and future typed accounts automatically. Omitting all controller properties and `type` gives Standard behavior. Changing Dashboard type requires a new `Account` (lines 13–29, 47–55 and 288–306).\n- With `controller.losses.payments=application`, the platform manages connected-account credit and fraud risk and must review and acknowledge its responsibilities in the Dashboard. With `stripe`, Stripe covers payment-related negative balances the connected account cannot repay. The platform remains liable for its own negative balance (line 39).\n- Creation accepts only `application` or `account` for `controller.fees.payer`. Typed Express and Custom accounts return `application_express` and `application_custom` respectively, which signal different direct-charge billing behavior. Their controller-based examples use `application` and return outer `type=none`. `none` is invalid as a creation input for `type` (lines 40–43, 127–202, 204–286 and 306).\n- Application requirements collection excludes Stripe payment-loss liability, account-paid fees and Express or full Dashboard access. Full Dashboard access also excludes platform-paid fees or platform payment-loss liability. With Dashboard type `none`, Stripe requirements collection and platform payment-loss liability are unsupported together. That specific restriction permits either setting alone, subject to the other rules (lines 308–336).\n\n> [!warning] Contradiction\n> The Custom instructions require country and requests for both `card_payments` and `transfers`. Both examples specify country and request only `transfers`. They do not establish that `card_payments` was requested or activated (lines 213, 221–230 and 258–264).\n\nOn November 7, 2026, the unsupported configurations listed account-paid fees as incompatible with application requirements collection but gave no separate rule pairing those fees with platform payment-loss liability (lines 336–360). On December 29, 2026, Stripe retained those restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` regardless of who collects requirements (lines 308–336). Platforms should check that pair independently when creating accounts. The earlier omission does not establish prior support, and the edit does not date an enforcement change or establish preview eligibility. The Dashboard acknowledgment link changed from `platform_profile` to `platform-profile` while the obligation stayed the same (November 7 lines 39–41, December 29 line 39).\n\nEvidence — [[raw/stripe-connect-migrate-to-controller-properties-2026-12-29|Migrate your Connect integration to use controller properties instead of account types, December 29]] · December 29, 2026 lines 308–336, especially 323–325, under Unsupported configurations. See lines 11–43 for migration scope and controller values, 45–286 for mappings and examples, and 288–306 for code changes.\n\nRelated — [[stripe]] · [[stripe-connect-accounts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 reference describes a registered Connect platform creating a connected account via `POST /v1/accounts`. It supports prefilling account information the platform already collected. The guide says Connect Onboarding skips the prefilled information. The request example uses `Stripe-Version: 2026-10-28.endive`, an Express Dashboard, and application responsibility for fees and payment losses (raw lines 5–21).\n\n- [[raw/stripe-changelog-2014-12-17-creating-accounts-requires-2014-12-17-version-2026-11-07]] — December 2014 archived minimum API version for Accounts v1 creation.\n\n## Controller, capabilities, and field update restrictions\n\nStripe marks the older `type` parameter deprecated. `controller` configures Dashboard access, fee responsibility, loss liability, and requirements collection. The `capabilities` parameter is required when the controller Dashboard type is `none`, including Custom accounts. A requested capability remains inactive until its requirements are provided and Stripe verifies them. Individual capabilities on an account can be in different states (raw lines 202–211 and 247–252).\n\nAfter creating an Account Link or Account Session, `business_type`, `company`, `external_account`, and `individual` can be updated only when `controller.requirement_collection=application`. The `tos_acceptance` entry separately limits updates to application-collected accounts (raw lines 192–193, 207–208, 227–236 and 244–245). See [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] for those onboarding interfaces.\n\nThe reference describes `external_account` as an instrument for payouts and excludes top-ups. By default, supplying it through this parameter sets the default instrument for its currency and deletes the old default if one exists. Stripe points to separate bank-account or card creation operations to add an instrument without replacing the existing default (raw lines 227–230).\n\n- [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.\n\n- [[raw/stripe-changelog-2019-02-19-accounts-us-require-specifying-capabilities-creation-2026-11-07]] — 2019-02-19 archived Stripe API reference. Creation-time capabilities for US Accounts.\n\n- [[raw/stripe-changelog-2019-09-09-2019-09-09-1-2026-11-07]] — 2019-09-09 archived Stripe API reference. September 2019 captured Accounts region rule.\n\n- [[raw/stripe-changelog-2019-11-05-adds-requested-capabilities-requirement-custom-account-2026-11-07]] — 2019-11-05 archived Stripe API reference. Requested capabilities for Custom Account creation.\n\n- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]] — 2023-10-16 reference. October 2023 Account descriptor and card prefix defaulting.\n\n- [[source-stripe-api-accounts-object#October 2024 Acacia Account pricing groups]] — 2024-10-28.acacia reference. Connected Account pricing group assignment and readback.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document]] — 2025-01-27.acacia reference. Accounts v1 proof_of_ultimate_beneficial_ownership request fields.\n\n- [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.\n\n- [[raw/stripe-changelog-basil-2025-05-28-adds-pix-capability-for-us-sellers-2026-11-07]] — 2025-05-28.basil reference. Historical US Connect Pix capability request for Brazilian buyer coverage.\n\n- [[source-stripe-api-accounts-update#June 2025 Basil Accounts v1 proof of address]] — 2025-06-30.basil reference. Accounts v1 Create and Update proof_of_address input and physical presence scope.\n\n- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding]] — 2025-08-27.basil reference. PayPay merchant settings and capability additions for Accounts v1.\n\n- [[source-stripe-api-accounts-object#September 2025 Clover business type verification error]] — 2025-09-30.clover reference. Dated business type verification error and REST and SDK coverage.\n\n- [[source-stripe-api-accounts-update#December 2025 Clover Accounts v1 digital attestation]] — 2025-12-15.clover reference. Dated digital attestation inputs and response scope for Accounts v1.\n\n- [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.\n\n- [[source-stripe-api-accounts-object#July 2026 Dahlia Singapore Accounts v1 company addresses]] — 2026-07-29.dahlia reference. Dated Singapore Accounts v1 company address fields and API scopes.\n\n- [[source-stripe-connect-custom-accounts#November 2026 legacy Custom connected accounts]] — Dated Custom account responsibilities and verification.\n\n- [[source-stripe-issuing-integration-guides-fleet]] — November 2026 Stripe guide — Fleet integration guide.\n\n### June 2026 preview Express Accounts v1 pricing and loss responsibility\n\nThe June 24, 2026 preview changelog documents two values for the existing Express connected Accounts v1 controller parameters on Account Create. The previously blocked `controller.fees.payer=account` requires `controller.losses.payments=stripe`. The release says `controller.losses.payments=stripe` was previously limited to private preview (changelog raw lines 9–14).\n\nWith the account as fee payer, Stripe says it applies standard pricing automatically without platform fee configuration or collection from connected accounts. With Stripe responsible for payment losses, Stripe says it absorbs negative balances when a connected account cannot cover a refund or chargeback. The direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 16–33).\n\nThe note leaves existing-account migration and mutability, full eligibility, validation errors and liability outside this configuration unspecified. See [[source-stripe-api-v2-core-accounts-create#Create a configured Account|Accounts v2 Create]] for the separate API path and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].\n\n### November 2026 legacy account types to controller properties\n\nThis Accounts v1 migration is optional and can be incremental. Stripe says it already maps the controller properties for existing and future typed accounts. The platform changes Create requests and replaces type-based code branches with the relevant controller property. It does not need an API-version change or to update existing accounts to adopt the model. The Dashboard type is immutable on an existing connected account and changing it requires a new Account.\n\n| Legacy type | Payment losses | Fee payer returned for typed creation | Requirements collection | Dashboard |\n| --- | --- | --- | --- | --- |\n| Standard | `stripe` | `account` | `stripe` | `full` |\n| Express | `application` | `application_express` | `stripe` | `express` |\n| Custom | `application` | `application_custom` | `application` | `none` |\n\nOmitting controller values gives Standard behavior. A controller request can pass `application` or `account` for the fee payer. The typed Express and Custom response values are unavailable as creation inputs and distinguish direct-charge billing. Their controller-based fixtures use `application` and return outer `type=none`. The Custom prose says to supply country and request both `card_payments` and `transfers`. Both shown Custom requests include country and `transfers` and omit `card_payments`. The examples do not establish that the omitted capability was requested or activated.\n\nThe guide marks `requirement_collection=application` incompatible with Stripe payment-loss responsibility, `fees.payer=account`, or Express or full Dashboard. Full Dashboard is also incompatible with application losses or fee responsibility. Dashboard `none` rejects the combination of Stripe requirements collection and application losses. The latter rule separately allows either value alone. This dated matrix does not determine eligibility under the separate [[#June 2026 preview Express Accounts v1 pricing and loss responsibility|Express preview]].\n\nSee [[source-stripe-api-accounts#November 2026 Accounts v1 legacy Connect guide|legacy Connect accounts]] and [[source-stripe-connect-accounts-v2-connected-account-configuration#November 2026 Accounts v2 connected account configuration|the separate Accounts v2 model]].\n\n- [[source-stripe-api-account-links-create#November 2026 legacy Standard Connect onboarding]] — Legacy Standard connected account onboarding, account access and redirect behavior.\n\n## Response\n\nSuccess returns an `Account` object. The Express example has `charges_enabled: false`, `payouts_enabled: false`, and `requirements.disabled_reason: requirements.past_due`. Those example fields distinguish account creation from readiness to charge or receive payouts (raw lines 24–62, 88–103 and 254–256).\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-accounts]] — Accounts v1 overview and the dated v2 recommendation\n- [Prefill account information](https://docs.stripe.com/connect/marketplace/tasks/create.md#prefill-account-information)\n\n- [[source-stripe-connect-additional-verifications-identity-document#November 2026 Connect identity document verification]] — Dated Connect guide to identity document collection and verification.\n\n## Related raw API references\n\n- [[raw/stripe-api-accounts-object-2026-11-07|Accounts v1 object reference]]\n- [[raw/stripe-api-accounts-update-2026-11-07|Update an account]]\n- [[raw/stripe-api-v2-core-accounts-2026-11-07|Accounts v2 API family]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-migrate-to-controller-properties-2026-12-29|December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types]]\n\n- [[raw/stripe-connect-migrate-to-controller-properties-2026-11-07|Migrate from legacy account types to controller properties]]\n- [[raw/stripe-changelog-dahlia-2026-06-24-express-connected-accounts-v1-stripe-owned-pricing-negative-balance-liability-2026-11-07|June 2026 preview Express Accounts v1 pricing and loss responsibility changelog]]\n- [[raw/stripe-api-accounts-create-2026-11-07|Create an account API reference, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "`controller.losses.payments` = `application` isn’t compatible with the following value:",
+        "location": "L323"
+      },
+      {
+        "text": "- `controller.fees.payer` = `account`",
+        "location": "L325"
+      },
+      {
+        "text": "Using account controller properties doesn’t require you to update your API version. **Migrating your integration to use controller properties is optional**.",
+        "location": "L13"
+      },
+      {
+        "text": "You can’t change the `controller.stripe_dashboard.type` of an existing connected account. To change a connected account’s dashboard, you must create a new `Account` object.",
+        "location": "L51"
+      },
+      {
+        "text": "You must also specify the account country when creating a Custom account, and request the `card_payments` and `transfers` capabilities.",
+        "location": "L213"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2718-route",
+          "target_path": "wiki/concepts/stripe-connect-accounts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-accounts-create#December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types|Migrate your Connect integration to use controller properties instead of account types]] — Stripe Connect Accounts v1 migration guide for platforms replacing account types with controller properties and checking payment-loss and fee-payer compatibility at creation.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-migrate-to-controller-properties-2026-12-29.md",
+    "raw_sha256": "4fbb12b9f5ee80942f6293fc97513021a146d1e8116d8f678786eade9e46de80",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2718",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept contains no conflicting migration instruction. The source and both standalone answers are independently grounded in the supplied captures. December 29 lines 323–325 explicitly exclude platform payment-loss responsibility combined with connected-account fee payment. November 7 lines 336–360 lack that independent restriction. The comparison correctly preserves the earlier restrictions and distinguishes documented guidance from enforcement timing and preview eligibility. The migration conditions, Dashboard acknowledgment and immutability, creation inputs, returned fee-payer values and Custom capability discrepancy are accurately represented. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the approved Accounts v1 operation and placement. The local checks reported no findings, and independent review found no material omissions or misleading claims.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2718-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-31T09:59:41+00:00",
+    "job": "S2718",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1250f5899746728b978a27330e8eaf81d046de88de35b657139825288d6c01b6",
+    "deadline": 165,
+    "bytes": 85077,
+    "thread_sha256": "e837f0bc4709ba8833315e087f4db0af166eccd2253bd45aff0396c2eaeed8e5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27760,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 225,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:59:58+00:00",
+    "elapsed": 16.880011833040044,
+    "answer": "bfe09f74fd58c06e6f03858d6569fd50e5b0d74bc29f6ce98728642bbb2d695a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-31T09:59:41+00:00",
+    "job": "S2718",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1250f5899746728b978a27330e8eaf81d046de88de35b657139825288d6c01b6",
+    "deadline": 165,
+    "bytes": 85077,
+    "thread_sha256": "e837f0bc4709ba8833315e087f4db0af166eccd2253bd45aff0396c2eaeed8e5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27760,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 225,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:59:58+00:00",
+    "elapsed": 16.880011833040044,
+    "answer": "bfe09f74fd58c06e6f03858d6569fd50e5b0d74bc29f6ce98728642bbb2d695a"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2718",
+    "attempt": 1,
+    "at": "2026-12-31T09:59:58+00:00",
+    "topic": "wiki/concepts/stripe-connect-accounts.md",
+    "comparison": "f217cde1199b1372d14b4be9b40eaaa84f1d01f2f5d5e151b5e4642c4b357b9b",
+    "review": "bfe09f74fd58c06e6f03858d6569fd50e5b0d74bc29f6ce98728642bbb2d695a",
+    "reason": "Topic clear. The existing concept contains no conflicting migration instruction. The source and both standalone answers are independently grounded in the supplied captures. December 29 lines 323–325 explicitly exclude platform payment-loss responsibility combined with connected-account fee payment. November 7 lines 336–360 lack that independent restriction. The comparison correctly preserves the earlier restrictions and distinguishes documented guidance from enforcement timing and preview eligibility. The migration conditions, Dashboard acknowledgment and immutability, creation inputs, returned fee-payer values and Custom capability discrepancy are accurately represented. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the approved Accounts v1 operation and placement. The local checks reported no findings, and independent review found no material omissions or misleading claims.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 323,
+        "text": "`controller.losses.payments` = `application` isn’t compatible with the following value:"
+      },
+      {
+        "line": 325,
+        "text": "- `controller.fees.payer` = `account`"
+      },
+      {
+        "line": 13,
+        "text": "Using account controller properties doesn’t require you to update your API version. **Migrating your integration to use controller properties is optional**."
+      },
+      {
+        "line": 51,
+        "text": "You can’t change the `controller.stripe_dashboard.type` of an existing connected account. To change a connected account’s dashboard, you must create a new `Account` object."
+      },
+      {
+        "line": 213,
+        "text": "You must also specify the account country when creating a Custom account, and request the `card_payments` and `transfers` capabilities."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 Accounts v1 migration guide explicitly rules out creating a connected account with the platform responsible for payment losses and the connected account paying Stripe fees. Connect platforms can migrate incrementally from account types to controller properties without changing API versions or updating existing accounts.",
+    "details": "- Replace `type` in account creation requests and update each type-based code branch to check the relevant controller properties. Stripe maps existing and future typed accounts automatically. Omitting all controller properties and `type` gives Standard behavior. Changing Dashboard type requires a new `Account` (lines 13–29, 47–55 and 288–306).\n- With `controller.losses.payments=application`, the platform manages connected-account credit and fraud risk and must review and acknowledge its responsibilities in the Dashboard. With `stripe`, Stripe covers payment-related negative balances the connected account cannot repay. The platform remains liable for its own negative balance (line 39).\n- Creation accepts only `application` or `account` for `controller.fees.payer`. Typed Express and Custom accounts return `application_express` and `application_custom` respectively, which signal different direct-charge billing behavior. Their controller-based examples use `application` and return outer `type=none`. `none` is invalid as a creation input for `type` (lines 40–43, 127–202, 204–286 and 306).\n- Application requirements collection excludes Stripe payment-loss liability, account-paid fees and Express or full Dashboard access. Full Dashboard access also excludes platform-paid fees or platform payment-loss liability. With Dashboard type `none`, Stripe requirements collection and platform payment-loss liability are unsupported together. That specific restriction permits either setting alone, subject to the other rules (lines 308–336).\n\n> [!warning] Contradiction\n> The Custom instructions require country and requests for both `card_payments` and `transfers`. Both examples specify country and request only `transfers`. They do not establish that `card_payments` was requested or activated (lines 213, 221–230 and 258–264).",
+    "change": "On November 7, 2026, the unsupported configurations listed account-paid fees as incompatible with application requirements collection but gave no separate rule pairing those fees with platform payment-loss liability (lines 336–360). On December 29, 2026, Stripe retained those restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` regardless of who collects requirements (lines 308–336). Platforms should check that pair independently when creating accounts. The earlier omission does not establish prior support, and the edit does not date an enforcement change or establish preview eligibility. The Dashboard acknowledgment link changed from `platform_profile` to `platform-profile` while the obligation stayed the same (November 7 lines 39–41, December 29 line 39).",
+    "locator": "December 29, 2026 lines 308–336, especially 323–325, under Unsupported configurations. See lines 11–43 for migration scope and controller values, 45–286 for mappings and examples, and 288–306 for code changes.",
+    "caption": "Stripe Connect Accounts v1 migration guide for platforms replacing account types with controller properties and checking payment-loss and fee-payer compatibility at creation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide tells Connect platforms creating Accounts v1 connected accounts with controller properties to exclude `controller.losses.payments=application` together with `controller.fees.payer=account`. This applies even when Stripe collects requirements. A platform assuming payment-loss responsibility must manage connected-account credit and fraud risk and acknowledge its responsibilities in the Dashboard (lines 39–41, 47 and 308–336). Migration is optional and incremental. Platforms can replace `type` in creation requests and check the relevant controller properties in code without changing API versions or updating existing accounts. Stripe maps typed accounts automatically. Changing an existing account’s Dashboard type requires a new `Account` (lines 13–29, 49–51 and 288–306). Only `application` and `account` are fee-payer creation inputs. Typed Express and Custom accounts return distinct fee-payer values that matter for direct charges (lines 40, 136, 215 and 300–306). For Custom creation, the prose requires country and requests for both `card_payments` and `transfers`, although both examples request only `transfers`. Neither example demonstrates activation (lines 213, 221–230 and 258–264).",
+      "On November 7, 2026, Stripe’s Accounts v1 migration guide excluded `controller.fees.payer=account` when `controller.requirement_collection=application` but did not independently exclude that fee payer when the platform assumed payment losses (lines 336–360). On December 29, 2026, Stripe retained the earlier restrictions and explicitly listed `controller.losses.payments=application` as incompatible with `controller.fees.payer=account` (lines 308–336, especially 323–325). Connect platforms creating connected accounts should check this pair even when Stripe collects requirements. The platform’s risk acknowledgment duty remained unchanged, though the Dashboard link changed from `platform_profile` to `platform-profile` (November 7 lines 39–41, December 29 line 39). Both captures describe optional migration without an API-version change or updates to existing accounts (lines 13–17 in both). The earlier silence does not prove the pair was supported. The December edit establishes neither an enforcement date nor eligibility for a separate preview."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-31T09:59:03+00:00",
+    "job": "S2718",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8bfb05d2b9c1d9a51e739ebe3837c78687063a7e214090f3a733bc1ef3ca4006",
+    "deadline": 165,
+    "bytes": 63709,
+    "thread_sha256": "18467528407c03e025ae36e030ee38a582c096a91b0e3a432d43db6d213eb63f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22929,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1320,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:59:39+00:00",
+    "elapsed": 35.9989397500176,
+    "answer": "897513dc706d9080f21e6c435ac00b8fbcd413867cc15cf75089e50bbc5d0b2e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-31T09:59:03+00:00",
+    "job": "S2718",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8bfb05d2b9c1d9a51e739ebe3837c78687063a7e214090f3a733bc1ef3ca4006",
+    "deadline": 165,
+    "bytes": 63709,
+    "thread_sha256": "18467528407c03e025ae36e030ee38a582c096a91b0e3a432d43db6d213eb63f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22929,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1320,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:59:39+00:00",
+    "elapsed": 35.9989397500176,
+    "answer": "897513dc706d9080f21e6c435ac00b8fbcd413867cc15cf75089e50bbc5d0b2e"
+  },
+  "source/2/checks.json": {
+    "job": "S2718",
+    "stage": "source",
+    "raw_sha256": "4fbb12b9f5ee80942f6293fc97513021a146d1e8116d8f678786eade9e46de80",
+    "result_sha256": "71c42e89d9fda8c08d97f9285832ee468c53adaea69aa58b7a31b38a4e75ce60",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S2718",
+    "receipt": "b387b509077f73fadcdba62268131162e3d9b2aaf55f21bbb2b244b1a102033c",
+    "cues": "b5c42891a7923861614bd43028538dc64d67bb401a76885c974e85e1cbcd67f7",
+    "findings": [],
+    "seconds": 0.002148957923054695
+  },
+  "source/2/handoff.json": {
+    "ready": 1884690.750649791,
+    "suffix": "7dcdd146c5fc81ba9a4e2cc38ae53106248cfe98c8ce42b7eb816fdf1937288e",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "b387b509077f73fadcdba62268131162e3d9b2aaf55f21bbb2b244b1a102033c",
+    "input": "53d0e1b835326b68bfaa786bd6808d531d2e43ef8fff6a59d86b83a53dac9ec7"
+  },
+  "source/2/input.json": {
+    "job_id": "S2718",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-api-accounts-create.md",
+    "canonical_url": "https://docs.stripe.com/connect/migrate-to-controller-properties",
+    "raw_path": "raw/stripe-connect-migrate-to-controller-properties-2026-12-29.md",
+    "raw_sha256": "4fbb12b9f5ee80942f6293fc97513021a146d1e8116d8f678786eade9e46de80",
+    "concept": "stripe-connect-accounts",
+    "source_baseline": "a38e71872e836e35d5b86d7524d26af4ab585b8b028b19ff4ef359ffb2039f8d",
+    "concept_baseline": "7e67e94bf8d5eac91ed6b69fc9ecf1355ffa8be8c79aa79887ffd98d74e038b4"
+  },
+  "source/2/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "9f479b50f30286dbd33d61c2bf25ffb215714fb6069dd779b92a505626bbcd10",
+      "worker": "556da133006d2375ac8537265a0301603d1c1824739825963aa3fed30eb4bab6",
+      "reviewer": "23cbc824bbea3d4478ba1e95b72a57252e607658a12f35ac1bc1f3b5bc0e9d67",
+      "time": 1884643.046300791,
+      "companions": [
+        "S2661"
+      ]
+    },
+    {
+      "when": "worker complete",
+      "shared": "9f479b50f30286dbd33d61c2bf25ffb215714fb6069dd779b92a505626bbcd10",
+      "worker": "556da133006d2375ac8537265a0301603d1c1824739825963aa3fed30eb4bab6",
+      "reviewer": "23cbc824bbea3d4478ba1e95b72a57252e607658a12f35ac1bc1f3b5bc0e9d67",
+      "time": 1884690.743298916,
+      "companions": [
+        "S2661"
+      ]
+    },
+    {
+      "when": "before review",
+      "shared": "9f479b50f30286dbd33d61c2bf25ffb215714fb6069dd779b92a505626bbcd10",
+      "worker": "556da133006d2375ac8537265a0301603d1c1824739825963aa3fed30eb4bab6",
+      "reviewer": "c7a0c40d9b4bb0c0df5fefb0bd4a1a7733ac1031350dc85fac9946c9a47daafa",
+      "time": 1884690.756065708,
+      "companions": [
+        "S2661"
+      ]
+    },
+    {
+      "when": "review complete",
+      "shared": "9f479b50f30286dbd33d61c2bf25ffb215714fb6069dd779b92a505626bbcd10",
+      "worker": "556da133006d2375ac8537265a0301603d1c1824739825963aa3fed30eb4bab6",
+      "reviewer": "c7a0c40d9b4bb0c0df5fefb0bd4a1a7733ac1031350dc85fac9946c9a47daafa",
+      "time": 1884703.00000925,
+      "companions": [
+        "S2661"
+      ]
+    }
+  ],
+  "source/2/preflight.json": {
+    "placement": {
+      "job": "S2718",
+      "target": "wiki/concepts/stripe-connect-accounts.md",
+      "version": "7e67e94bf8d5eac91ed6b69fc9ecf1355ffa8be8c79aa79887ffd98d74e038b4",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.0062870001420378685
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2718",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Create a Connect Account with Accounts v1\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/accounts/create\"\nraw_files:\n  - \"stripe-connect-migrate-to-controller-properties-2026-12-29.md\"\n  - \"stripe-connect-migrate-to-controller-properties-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-06-24-express-connected-accounts-v1-stripe-owned-pricing-negative-balance-liability-2026-11-07.md\"\n  - \"stripe-api-accounts-create-2026-11-07.md\"\ntags: [stripe, connect, connected-accounts, accounts-v1, onboarding, account-controller]\n---\n\n## December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types\n\nStripe’s December 29, 2026 Accounts v1 migration guide rules out combining `controller.losses.payments=application` with `controller.fees.payer=account` when creating a connected account with controller properties. Connect platforms can migrate incrementally from account types to controller properties without changing API versions or updating existing accounts.\n\n- Replace `type` in account creation requests and update each type-based code branch to check the relevant controller properties. Stripe maps existing and future typed accounts automatically. Omitting both `type` and all controller properties gives Standard behavior. Changing Dashboard type requires a new `Account` (lines 13–29, 47–55 and 288–306).\n- When creating an Accounts v1 connected account with controller properties, `controller.losses.payments=application` is incompatible with `controller.fees.payer=account` regardless of who collects requirements (lines 323–325). With platform loss responsibility, the platform manages connected-account credit and fraud risk and must review and acknowledge its responsibilities in the Dashboard. With `controller.losses.payments=stripe`, Stripe covers payment-related negative balances the connected account cannot repay. The platform remains liable for its own negative balance (line 39).\n- Accounts v1 accepts only `application` or `account` as `controller.fees.payer` inputs. Accounts created with `type=express` and `type=custom` have `controller.losses.payments=application` and return `application_express` and `application_custom` respectively as fee payers. Their controller-based examples use `application` and return outer `type=none`. `none` is invalid as a creation input for `type` (lines 40–43, 127–202, 204–286 and 300–306).\n- For direct charges, Stripe bills the connected account for payment processing under `application_express` and `application_custom`, and bills the platform under `application`. The fee payer cannot be changed on an already configured account (December 29 fee behavior guide, lines 13–21, 63–78 and 101–103).\n- `controller.requirement_collection=application` excludes `controller.losses.payments=stripe`, `controller.fees.payer=account` and Express or full Dashboard access. Full Dashboard access also excludes `controller.losses.payments=application` or `controller.fees.payer=application`. With Dashboard type `none`, Stripe requirements collection and platform payment-loss liability are unsupported together. That specific restriction permits either setting alone, subject to the other rules (lines 308–336).\n\n> [!warning] Contradiction\n> The Custom instructions require country and requests for both `card_payments` and `transfers`. Both examples specify country and request only `transfers`. They do not establish that `card_payments` was requested or activated (lines 213, 221–230 and 258–264).\n\nOn November 7, 2026, the Accounts v1 guide excluded `controller.fees.payer=account` with `controller.requirement_collection=application` but listed no independent incompatibility with `controller.losses.payments=application` (lines 336–360). On December 29, 2026, Stripe retained those restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` when creating connected accounts with controller properties, regardless of who collects requirements (lines 308–336). Platforms should check that pair independently. The legacy Express and Custom fee-payer mappings remained unchanged (November 7 lines 164, 243 and 328–334, December 29 lines 136, 215 and 300–306). The earlier omission does not establish prior support, and the edit does not date an enforcement change or establish preview eligibility. The Dashboard acknowledgment link changed from `platform_profile` to `platform-profile` while the obligation stayed the same (November 7 lines 39–41, December 29 line 39).\n\nEvidence — [[raw/stripe-connect-migrate-to-controller-properties-2026-12-29|Migrate your Connect integration to use controller properties instead of account types, December 29]] · December 29, 2026 lines 308–336, especially 323–325, under Unsupported configurations. See lines 11–43 for migration scope and controller values, 45–286 for mappings and examples, and 288–306 for code changes. See the December 29 fee behavior guide, lines 13–21, 63–78 and 101–103, for direct-charge processing fees.\n\nRelated December 29 guidance — [[source-stripe-connect-accounts-v2-connected-account-configuration#December 29, 2026 · Fee behavior on connected accounts|Fee behavior on connected accounts]]\n\nRelated — [[stripe]] · [[stripe-connect-accounts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 reference describes a registered Connect platform creating a connected account via `POST /v1/accounts`. It supports prefilling account information the platform already collected. The guide says Connect Onboarding skips the prefilled information. The request example uses `Stripe-Version: 2026-10-28.endive`, an Express Dashboard, and application responsibility for fees and payment losses (raw lines 5–21).\n\n- [[raw/stripe-changelog-2014-12-17-creating-accounts-requires-2014-12-17-version-2026-11-07]] — December 2014 archived minimum API version for Accounts v1 creation.\n\n## Controller, capabilities, and field update restrictions\n\nStripe marks the older `type` parameter deprecated. `controller` configures Dashboard access, fee responsibility, loss liability, and requirements collection. The `capabilities` parameter is required when the controller Dashboard type is `none`, including Custom accounts. A requested capability remains inactive until its requirements are provided and Stripe verifies them. Individual capabilities on an account can be in different states (raw lines 202–211 and 247–252).\n\nAfter creating an Account Link or Account Session, `business_type`, `company`, `external_account`, and `individual` can be updated only when `controller.requirement_collection=application`. The `tos_acceptance` entry separately limits updates to application-collected accounts (raw lines 192–193, 207–208, 227–236 and 244–245). See [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] for those onboarding interfaces.\n\nThe reference describes `external_account` as an instrument for payouts and excludes top-ups. By default, supplying it through this parameter sets the default instrument for its currency and deletes the old default if one exists. Stripe points to separate bank-account or card creation operations to add an instrument without replacing the existing default (raw lines 227–230).\n\n- [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.\n\n- [[raw/stripe-changelog-2019-02-19-accounts-us-require-specifying-capabilities-creation-2026-11-07]] — 2019-02-19 archived Stripe API reference. Creation-time capabilities for US Accounts.\n\n- [[raw/stripe-changelog-2019-09-09-2019-09-09-1-2026-11-07]] — 2019-09-09 archived Stripe API reference. September 2019 captured Accounts region rule.\n\n- [[raw/stripe-changelog-2019-11-05-adds-requested-capabilities-requirement-custom-account-2026-11-07]] — 2019-11-05 archived Stripe API reference. Requested capabilities for Custom Account creation.\n\n- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]] — 2023-10-16 reference. October 2023 Account descriptor and card prefix defaulting.\n\n- [[source-stripe-api-accounts-object#October 2024 Acacia Account pricing groups]] — 2024-10-28.acacia reference. Connected Account pricing group assignment and readback.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document]] — 2025-01-27.acacia reference. Accounts v1 proof_of_ultimate_beneficial_ownership request fields.\n\n- [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.\n\n- [[raw/stripe-changelog-basil-2025-05-28-adds-pix-capability-for-us-sellers-2026-11-07]] — 2025-05-28.basil reference. Historical US Connect Pix capability request for Brazilian buyer coverage.\n\n- [[source-stripe-api-accounts-update#June 2025 Basil Accounts v1 proof of address]] — 2025-06-30.basil reference. Accounts v1 Create and Update proof_of_address input and physical presence scope.\n\n- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding]] — 2025-08-27.basil reference. PayPay merchant settings and capability additions for Accounts v1.\n\n- [[source-stripe-api-accounts-object#September 2025 Clover business type verification error]] — 2025-09-30.clover reference. Dated business type verification error and REST and SDK coverage.\n\n- [[source-stripe-api-accounts-update#December 2025 Clover Accounts v1 digital attestation]] — 2025-12-15.clover reference. Dated digital attestation inputs and response scope for Accounts v1.\n\n- [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.\n\n- [[source-stripe-api-accounts-object#July 2026 Dahlia Singapore Accounts v1 company addresses]] — 2026-07-29.dahlia reference. Dated Singapore Accounts v1 company address fields and API scopes.\n\n- [[source-stripe-connect-custom-accounts#November 2026 legacy Custom connected accounts]] — Dated Custom account responsibilities and verification.\n\n- [[source-stripe-issuing-integration-guides-fleet]] — November 2026 Stripe guide — Fleet integration guide.\n\n### June 2026 preview Express Accounts v1 pricing and loss responsibility\n\nThe June 24, 2026 preview changelog documents two values for the existing Express connected Accounts v1 controller parameters on Account Create. The previously blocked `controller.fees.payer=account` requires `controller.losses.payments=stripe`. The release says `controller.losses.payments=stripe` was previously limited to private preview (changelog raw lines 9–14).\n\nWith the account as fee payer, Stripe says it applies standard pricing automatically without platform fee configuration or collection from connected accounts. With Stripe responsible for payment losses, Stripe says it absorbs negative balances when a connected account cannot cover a refund or chargeback. The direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 16–33).\n\nThe note leaves existing-account migration and mutability, full eligibility, validation errors and liability outside this configuration unspecified. See [[source-stripe-api-v2-core-accounts-create#Create a configured Account|Accounts v2 Create]] for the separate API path and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].\n\n### November 2026 legacy account types to controller properties\n\nThis Accounts v1 migration is optional and can be incremental. Stripe says it already maps the controller properties for existing and future typed accounts. The platform changes Create requests and replaces type-based code branches with the relevant controller property. It does not need an API-version change or to update existing accounts to adopt the model. The Dashboard type is immutable on an existing connected account and changing it requires a new Account.\n\n| Legacy type | Payment losses | Fee payer returned for typed creation | Requirements collection | Dashboard |\n| --- | --- | --- | --- | --- |\n| Standard | `stripe` | `account` | `stripe` | `full` |\n| Express | `application` | `application_express` | `stripe` | `express` |\n| Custom | `application` | `application_custom` | `application` | `none` |\n\nOmitting controller values gives Standard behavior. A controller request can pass `application` or `account` for the fee payer. The typed Express and Custom response values are unavailable as creation inputs and distinguish direct-charge billing. Their controller-based fixtures use `application` and return outer `type=none`. The Custom prose says to supply country and request both `card_payments` and `transfers`. Both shown Custom requests include country and `transfers` and omit `card_payments`. The examples do not establish that the omitted capability was requested or activated.\n\nThe guide marks `requirement_collection=application` incompatible with Stripe payment-loss responsibility, `fees.payer=account`, or Express or full Dashboard. Full Dashboard is also incompatible with application losses or fee responsibility. Dashboard `none` rejects the combination of Stripe requirements collection and application losses. The latter rule separately allows either value alone. This dated matrix does not determine eligibility under the separate [[#June 2026 preview Express Accounts v1 pricing and loss responsibility|Express preview]].\n\nSee [[source-stripe-api-accounts#November 2026 Accounts v1 legacy Connect guide|legacy Connect accounts]] and [[source-stripe-connect-accounts-v2-connected-account-configuration#November 2026 Accounts v2 connected account configuration|the separate Accounts v2 model]].\n\n- [[source-stripe-api-account-links-create#November 2026 legacy Standard Connect onboarding]] — Legacy Standard connected account onboarding, account access and redirect behavior.\n\n## Response\n\nSuccess returns an `Account` object. The Express example has `charges_enabled: false`, `payouts_enabled: false`, and `requirements.disabled_reason: requirements.past_due`. Those example fields distinguish account creation from readiness to charge or receive payouts (raw lines 24–62, 88–103 and 254–256).\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-accounts]] — Accounts v1 overview and the dated v2 recommendation\n- [Prefill account information](https://docs.stripe.com/connect/marketplace/tasks/create.md#prefill-account-information)\n\n- [[source-stripe-connect-additional-verifications-identity-document#November 2026 Connect identity document verification]] — Dated Connect guide to identity document collection and verification.\n\n## Related raw API references\n\n- [[raw/stripe-api-accounts-object-2026-11-07|Accounts v1 object reference]]\n- [[raw/stripe-api-accounts-update-2026-11-07|Update an account]]\n- [[raw/stripe-api-v2-core-accounts-2026-11-07|Accounts v2 API family]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-migrate-to-controller-properties-2026-12-29|December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types]]\n\n- [[raw/stripe-connect-migrate-to-controller-properties-2026-11-07|Migrate from legacy account types to controller properties]]\n- [[raw/stripe-changelog-dahlia-2026-06-24-express-connected-accounts-v1-stripe-owned-pricing-negative-balance-liability-2026-11-07|June 2026 preview Express Accounts v1 pricing and loss responsibility changelog]]\n- [[raw/stripe-api-accounts-create-2026-11-07|Create an account API reference, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "`controller.losses.payments` = `application` isn’t compatible with the following value:",
+        "location": "L323"
+      },
+      {
+        "text": "- `controller.fees.payer` = `account`",
+        "location": "L325"
+      },
+      {
+        "text": "Using account controller properties doesn’t require you to update your API version. **Migrating your integration to use controller properties is optional**.",
+        "location": "L13"
+      },
+      {
+        "text": "You can’t change the `controller.stripe_dashboard.type` of an existing connected account. To change a connected account’s dashboard, you must create a new `Account` object.",
+        "location": "L51"
+      },
+      {
+        "text": "You must also specify the account country when creating a Custom account, and request the `card_payments` and `transfers` capabilities.",
+        "location": "L213"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2718-route",
+          "target_path": "wiki/concepts/stripe-connect-accounts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-accounts-create#December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types|Migrate your Connect integration to use controller properties instead of account types]] — Stripe Connect Accounts v1 migration guide for platforms creating connected accounts with controller properties, including the incompatibility of `controller.losses.payments=application` with `controller.fees.payer=account`.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-migrate-to-controller-properties-2026-12-29.md",
+    "raw_sha256": "4fbb12b9f5ee80942f6293fc97513021a146d1e8116d8f678786eade9e46de80",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2718",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept contains no conflicting instruction. The source and both standalone answers are grounded in the supplied captures. November 7 lines 336–360 and December 29 lines 308–336 establish the newly documented independent incompatibility between platform payment-loss responsibility and account-paid fees at Accounts v1 creation. The comparison correctly preserves earlier restrictions and avoids inferring prior support, enforcement timing or preview eligibility. The migration conditions, risk acknowledgment, immutable Dashboard type, fee-payer inputs and returned values, and Custom capability discrepancy are supported. The linked fee guide supports the direct-charge processing fee distinction and configured-account restriction. All five quotes match their current locations. The dated evidence link and reciprocal caption resolve to the approved owner and exact concept heading. Independent review found no material issue beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2718-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-31T10:11:51+00:00",
+    "job": "S2718",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "c7a0c40d9b4bb0c0df5fefb0bd4a1a7733ac1031350dc85fac9946c9a47daafa",
+    "deadline": 165,
+    "bytes": 92111,
+    "thread_sha256": "6f927b067aa589948b742e1f5837ce26f293c001d2a02d536a5d819015cd37aa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29451,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 264,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-31T10:12:04+00:00",
+    "elapsed": 12.231296875048429,
+    "answer": "6fc2a0c34c763009f957be84c93c6901babc2dd37ea7a0f3d6d61135d498cd8e"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-31T10:11:51+00:00",
+    "job": "S2718",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "c7a0c40d9b4bb0c0df5fefb0bd4a1a7733ac1031350dc85fac9946c9a47daafa",
+    "deadline": 165,
+    "bytes": 92111,
+    "thread_sha256": "6f927b067aa589948b742e1f5837ce26f293c001d2a02d536a5d819015cd37aa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29451,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 264,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-31T10:12:04+00:00",
+    "elapsed": 12.231296875048429,
+    "answer": "6fc2a0c34c763009f957be84c93c6901babc2dd37ea7a0f3d6d61135d498cd8e"
+  },
+  "source/2/topic-review.json": {
+    "job": "S2718",
+    "attempt": 2,
+    "at": "2026-12-31T10:12:04+00:00",
+    "topic": "wiki/concepts/stripe-connect-accounts.md",
+    "comparison": "f217cde1199b1372d14b4be9b40eaaa84f1d01f2f5d5e151b5e4642c4b357b9b",
+    "review": "6fc2a0c34c763009f957be84c93c6901babc2dd37ea7a0f3d6d61135d498cd8e",
+    "reason": "Topic clear. The existing concept contains no conflicting instruction. The source and both standalone answers are grounded in the supplied captures. November 7 lines 336–360 and December 29 lines 308–336 establish the newly documented independent incompatibility between platform payment-loss responsibility and account-paid fees at Accounts v1 creation. The comparison correctly preserves earlier restrictions and avoids inferring prior support, enforcement timing or preview eligibility. The migration conditions, risk acknowledgment, immutable Dashboard type, fee-payer inputs and returned values, and Custom capability discrepancy are supported. The linked fee guide supports the direct-charge processing fee distinction and configured-account restriction. All five quotes match their current locations. The dated evidence link and reciprocal caption resolve to the approved owner and exact concept heading. Independent review found no material issue beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 323,
+        "text": "`controller.losses.payments` = `application` isn’t compatible with the following value:"
+      },
+      {
+        "line": 325,
+        "text": "- `controller.fees.payer` = `account`"
+      },
+      {
+        "line": 13,
+        "text": "Using account controller properties doesn’t require you to update your API version. **Migrating your integration to use controller properties is optional**."
+      },
+      {
+        "line": 51,
+        "text": "You can’t change the `controller.stripe_dashboard.type` of an existing connected account. To change a connected account’s dashboard, you must create a new `Account` object."
+      },
+      {
+        "line": 213,
+        "text": "You must also specify the account country when creating a Custom account, and request the `card_payments` and `transfers` capabilities."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 Accounts v1 migration guide rules out combining `controller.losses.payments=application` with `controller.fees.payer=account` when creating a connected account with controller properties. Connect platforms can migrate incrementally from account types to controller properties without changing API versions or updating existing accounts.",
+    "details": "- Replace `type` in account creation requests and update each type-based code branch to check the relevant controller properties. Stripe maps existing and future typed accounts automatically. Omitting both `type` and all controller properties gives Standard behavior. Changing Dashboard type requires a new `Account` (lines 13–29, 47–55 and 288–306).\n- When creating an Accounts v1 connected account with controller properties, `controller.losses.payments=application` is incompatible with `controller.fees.payer=account` regardless of who collects requirements (lines 323–325). With platform loss responsibility, the platform manages connected-account credit and fraud risk and must review and acknowledge its responsibilities in the Dashboard. With `controller.losses.payments=stripe`, Stripe covers payment-related negative balances the connected account cannot repay. The platform remains liable for its own negative balance (line 39).\n- Accounts v1 accepts only `application` or `account` as `controller.fees.payer` inputs. Accounts created with `type=express` and `type=custom` have `controller.losses.payments=application` and return `application_express` and `application_custom` respectively as fee payers. Their controller-based examples use `application` and return outer `type=none`. `none` is invalid as a creation input for `type` (lines 40–43, 127–202, 204–286 and 300–306).\n- For direct charges, Stripe bills the connected account for payment processing under `application_express` and `application_custom`, and bills the platform under `application`. The fee payer cannot be changed on an already configured account (December 29 fee behavior guide, lines 13–21, 63–78 and 101–103).\n- `controller.requirement_collection=application` excludes `controller.losses.payments=stripe`, `controller.fees.payer=account` and Express or full Dashboard access. Full Dashboard access also excludes `controller.losses.payments=application` or `controller.fees.payer=application`. With Dashboard type `none`, Stripe requirements collection and platform payment-loss liability are unsupported together. That specific restriction permits either setting alone, subject to the other rules (lines 308–336).\n\n> [!warning] Contradiction\n> The Custom instructions require country and requests for both `card_payments` and `transfers`. Both examples specify country and request only `transfers`. They do not establish that `card_payments` was requested or activated (lines 213, 221–230 and 258–264).",
+    "change": "On November 7, 2026, the Accounts v1 guide excluded `controller.fees.payer=account` with `controller.requirement_collection=application` but listed no independent incompatibility with `controller.losses.payments=application` (lines 336–360). On December 29, 2026, Stripe retained those restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` when creating connected accounts with controller properties, regardless of who collects requirements (lines 308–336). Platforms should check that pair independently. The legacy Express and Custom fee-payer mappings remained unchanged (November 7 lines 164, 243 and 328–334, December 29 lines 136, 215 and 300–306). The earlier omission does not establish prior support, and the edit does not date an enforcement change or establish preview eligibility. The Dashboard acknowledgment link changed from `platform_profile` to `platform-profile` while the obligation stayed the same (November 7 lines 39–41, December 29 line 39).",
+    "locator": "December 29, 2026 lines 308–336, especially 323–325, under Unsupported configurations. See lines 11–43 for migration scope and controller values, 45–286 for mappings and examples, and 288–306 for code changes. See the December 29 fee behavior guide, lines 13–21, 63–78 and 101–103, for direct-charge processing fees.",
+    "caption": "Stripe Connect Accounts v1 migration guide for platforms creating connected accounts with controller properties, including the incompatibility of `controller.losses.payments=application` with `controller.fees.payer=account`.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide tells Connect platforms creating Accounts v1 connected accounts with controller properties to exclude `controller.losses.payments=application` together with `controller.fees.payer=account`, even when Stripe collects requirements. A platform assuming payment-loss responsibility must manage connected-account credit and fraud risk and review and acknowledge its responsibilities in the Dashboard (lines 39–41, 47 and 308–336). Migration is optional and incremental. Platforms can replace `type` in creation requests and check relevant controller properties in code without changing API versions or updating existing accounts. Stripe maps typed accounts automatically. Changing Dashboard type requires a new `Account` (lines 13–29, 49–51 and 288–306). Accounts v1 accepts only `application` and `account` as fee-payer inputs. Accounts created with `type=express` or `type=custom` have platform payment-loss responsibility and return `application_express` or `application_custom` respectively (lines 40, 136, 215 and 300–306). For direct charges, Stripe bills the connected account for processing under either legacy value and the platform under `application`. An already configured account’s fee payer cannot be changed (December 29 fee behavior guide, lines 13–21, 63–78 and 101–103). For Custom creation, the migration guide requires country and requests for both `card_payments` and `transfers`, although both examples request only `transfers`. Neither example demonstrates activation (lines 213, 221–230 and 258–264).",
+      "On November 7, 2026, Stripe’s Accounts v1 migration guide excluded `controller.fees.payer=account` with `controller.requirement_collection=application` but listed no independent incompatibility between that fee payer and `controller.losses.payments=application` (lines 336–360). On December 29, 2026, Stripe retained the earlier restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` when Connect platforms create connected accounts using controller properties (lines 308–336, especially 323–325). Platforms should check this pair even when Stripe collects requirements. Both captures map typed Express and Custom accounts to platform payment-loss responsibility and the distinct fee-payer values `application_express` and `application_custom` respectively (November 7 lines 164, 243 and 328–334, December 29 lines 136, 215 and 300–306). Under either legacy value, Stripe bills the connected account for direct-charge payment processing. Under `application`, Stripe bills the platform (December 29 fee behavior guide, lines 13–17, 63–78 and 101–103). The platform’s risk acknowledgment duty stayed the same, though the Dashboard link changed from `platform_profile` to `platform-profile` (November 7 lines 39–41, December 29 line 39). Both captures describe optional migration without an API-version change or updates to existing accounts (lines 13–17 in both). The earlier omission does not prove prior support. The December edit establishes neither an enforcement date nor eligibility for a separate preview."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-31T10:11:04+00:00",
+    "job": "S2718",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "556da133006d2375ac8537265a0301603d1c1824739825963aa3fed30eb4bab6",
+    "deadline": 165,
+    "bytes": 78643,
+    "thread_sha256": "a03f6bcc1cc3c74d81806d9b82f60a83513371d83896f69fdc70568d13f83c3b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26121,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1858,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:11:51+00:00",
+    "elapsed": 47.684785458026454,
+    "answer": "2c5f15c35ff0d7c68567bd77927d978d65b9b3fc0d388620f53b451fcee0a98e"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-31T10:11:04+00:00",
+    "job": "S2718",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "556da133006d2375ac8537265a0301603d1c1824739825963aa3fed30eb4bab6",
+    "deadline": 165,
+    "bytes": 78643,
+    "thread_sha256": "a03f6bcc1cc3c74d81806d9b82f60a83513371d83896f69fdc70568d13f83c3b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26121,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1858,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:11:51+00:00",
+    "elapsed": 47.684785458026454,
+    "answer": "2c5f15c35ff0d7c68567bd77927d978d65b9b3fc0d388620f53b451fcee0a98e"
+  },
+  "source/approved.json": {
+    "job": "S2718",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2718",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Create a Connect Account with Accounts v1\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/accounts/create\"\nraw_files:\n  - \"stripe-connect-migrate-to-controller-properties-2026-12-29.md\"\n  - \"stripe-connect-migrate-to-controller-properties-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-06-24-express-connected-accounts-v1-stripe-owned-pricing-negative-balance-liability-2026-11-07.md\"\n  - \"stripe-api-accounts-create-2026-11-07.md\"\ntags: [stripe, connect, connected-accounts, accounts-v1, onboarding, account-controller]\n---\n\n## December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types\n\nStripe’s December 29, 2026 Accounts v1 migration guide rules out combining `controller.losses.payments=application` with `controller.fees.payer=account` when creating a connected account with controller properties. Connect platforms can migrate incrementally from account types to controller properties without changing API versions or updating existing accounts.\n\n- Replace `type` in account creation requests and update each type-based code branch to check the relevant controller properties. Stripe maps existing and future typed accounts automatically. Omitting both `type` and all controller properties gives Standard behavior. Changing Dashboard type requires a new `Account` (lines 13–29, 47–55 and 288–306).\n- When creating an Accounts v1 connected account with controller properties, `controller.losses.payments=application` is incompatible with `controller.fees.payer=account` regardless of who collects requirements (lines 323–325). With platform loss responsibility, the platform manages connected-account credit and fraud risk and must review and acknowledge its responsibilities in the Dashboard. With `controller.losses.payments=stripe`, Stripe covers payment-related negative balances the connected account cannot repay. The platform remains liable for its own negative balance (line 39).\n- Accounts v1 accepts only `application` or `account` as `controller.fees.payer` inputs. Accounts created with `type=express` and `type=custom` have `controller.losses.payments=application` and return `application_express` and `application_custom` respectively as fee payers. Their controller-based examples use `application` and return outer `type=none`. `none` is invalid as a creation input for `type` (lines 40–43, 127–202, 204–286 and 300–306).\n- For direct charges, Stripe bills the connected account for payment processing under `application_express` and `application_custom`, and bills the platform under `application`. The fee payer cannot be changed on an already configured account (December 29 fee behavior guide, lines 13–21, 63–78 and 101–103).\n- `controller.requirement_collection=application` excludes `controller.losses.payments=stripe`, `controller.fees.payer=account` and Express or full Dashboard access. Full Dashboard access also excludes `controller.losses.payments=application` or `controller.fees.payer=application`. With Dashboard type `none`, Stripe requirements collection and platform payment-loss liability are unsupported together. That specific restriction permits either setting alone, subject to the other rules (lines 308–336).\n\n> [!warning] Contradiction\n> The Custom instructions require country and requests for both `card_payments` and `transfers`. Both examples specify country and request only `transfers`. They do not establish that `card_payments` was requested or activated (lines 213, 221–230 and 258–264).\n\nOn November 7, 2026, the Accounts v1 guide excluded `controller.fees.payer=account` with `controller.requirement_collection=application` but listed no independent incompatibility with `controller.losses.payments=application` (lines 336–360). On December 29, 2026, Stripe retained those restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` when creating connected accounts with controller properties, regardless of who collects requirements (lines 308–336). Platforms should check that pair independently. The legacy Express and Custom fee-payer mappings remained unchanged (November 7 lines 164, 243 and 328–334, December 29 lines 136, 215 and 300–306). The earlier omission does not establish prior support, and the edit does not date an enforcement change or establish preview eligibility. The Dashboard acknowledgment link changed from `platform_profile` to `platform-profile` while the obligation stayed the same (November 7 lines 39–41, December 29 line 39).\n\nEvidence — [[raw/stripe-connect-migrate-to-controller-properties-2026-12-29|Migrate your Connect integration to use controller properties instead of account types, December 29]] · December 29, 2026 lines 308–336, especially 323–325, under Unsupported configurations. See lines 11–43 for migration scope and controller values, 45–286 for mappings and examples, and 288–306 for code changes. See the December 29 fee behavior guide, lines 13–21, 63–78 and 101–103, for direct-charge processing fees.\n\nRelated December 29 guidance — [[source-stripe-connect-accounts-v2-connected-account-configuration#December 29, 2026 · Fee behavior on connected accounts|Fee behavior on connected accounts]]\n\nRelated — [[stripe]] · [[stripe-connect-accounts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 reference describes a registered Connect platform creating a connected account via `POST /v1/accounts`. It supports prefilling account information the platform already collected. The guide says Connect Onboarding skips the prefilled information. The request example uses `Stripe-Version: 2026-10-28.endive`, an Express Dashboard, and application responsibility for fees and payment losses (raw lines 5–21).\n\n- [[raw/stripe-changelog-2014-12-17-creating-accounts-requires-2014-12-17-version-2026-11-07]] — December 2014 archived minimum API version for Accounts v1 creation.\n\n## Controller, capabilities, and field update restrictions\n\nStripe marks the older `type` parameter deprecated. `controller` configures Dashboard access, fee responsibility, loss liability, and requirements collection. The `capabilities` parameter is required when the controller Dashboard type is `none`, including Custom accounts. A requested capability remains inactive until its requirements are provided and Stripe verifies them. Individual capabilities on an account can be in different states (raw lines 202–211 and 247–252).\n\nAfter creating an Account Link or Account Session, `business_type`, `company`, `external_account`, and `individual` can be updated only when `controller.requirement_collection=application`. The `tos_acceptance` entry separately limits updates to application-collected accounts (raw lines 192–193, 207–208, 227–236 and 244–245). See [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] for those onboarding interfaces.\n\nThe reference describes `external_account` as an instrument for payouts and excludes top-ups. By default, supplying it through this parameter sets the default instrument for its currency and deletes the old default if one exists. Stripe points to separate bank-account or card creation operations to add an instrument without replacing the existing default (raw lines 227–230).\n\n- [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.\n\n- [[raw/stripe-changelog-2019-02-19-accounts-us-require-specifying-capabilities-creation-2026-11-07]] — 2019-02-19 archived Stripe API reference. Creation-time capabilities for US Accounts.\n\n- [[raw/stripe-changelog-2019-09-09-2019-09-09-1-2026-11-07]] — 2019-09-09 archived Stripe API reference. September 2019 captured Accounts region rule.\n\n- [[raw/stripe-changelog-2019-11-05-adds-requested-capabilities-requirement-custom-account-2026-11-07]] — 2019-11-05 archived Stripe API reference. Requested capabilities for Custom Account creation.\n\n- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]] — 2023-10-16 reference. October 2023 Account descriptor and card prefix defaulting.\n\n- [[source-stripe-api-accounts-object#October 2024 Acacia Account pricing groups]] — 2024-10-28.acacia reference. Connected Account pricing group assignment and readback.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document]] — 2025-01-27.acacia reference. Accounts v1 proof_of_ultimate_beneficial_ownership request fields.\n\n- [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.\n\n- [[raw/stripe-changelog-basil-2025-05-28-adds-pix-capability-for-us-sellers-2026-11-07]] — 2025-05-28.basil reference. Historical US Connect Pix capability request for Brazilian buyer coverage.\n\n- [[source-stripe-api-accounts-update#June 2025 Basil Accounts v1 proof of address]] — 2025-06-30.basil reference. Accounts v1 Create and Update proof_of_address input and physical presence scope.\n\n- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding]] — 2025-08-27.basil reference. PayPay merchant settings and capability additions for Accounts v1.\n\n- [[source-stripe-api-accounts-object#September 2025 Clover business type verification error]] — 2025-09-30.clover reference. Dated business type verification error and REST and SDK coverage.\n\n- [[source-stripe-api-accounts-update#December 2025 Clover Accounts v1 digital attestation]] — 2025-12-15.clover reference. Dated digital attestation inputs and response scope for Accounts v1.\n\n- [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.\n\n- [[source-stripe-api-accounts-object#July 2026 Dahlia Singapore Accounts v1 company addresses]] — 2026-07-29.dahlia reference. Dated Singapore Accounts v1 company address fields and API scopes.\n\n- [[source-stripe-connect-custom-accounts#November 2026 legacy Custom connected accounts]] — Dated Custom account responsibilities and verification.\n\n- [[source-stripe-issuing-integration-guides-fleet]] — November 2026 Stripe guide — Fleet integration guide.\n\n### June 2026 preview Express Accounts v1 pricing and loss responsibility\n\nThe June 24, 2026 preview changelog documents two values for the existing Express connected Accounts v1 controller parameters on Account Create. The previously blocked `controller.fees.payer=account` requires `controller.losses.payments=stripe`. The release says `controller.losses.payments=stripe` was previously limited to private preview (changelog raw lines 9–14).\n\nWith the account as fee payer, Stripe says it applies standard pricing automatically without platform fee configuration or collection from connected accounts. With Stripe responsible for payment losses, Stripe says it absorbs negative balances when a connected account cannot cover a refund or chargeback. The direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 16–33).\n\nThe note leaves existing-account migration and mutability, full eligibility, validation errors and liability outside this configuration unspecified. See [[source-stripe-api-v2-core-accounts-create#Create a configured Account|Accounts v2 Create]] for the separate API path and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].\n\n### November 2026 legacy account types to controller properties\n\nThis Accounts v1 migration is optional and can be incremental. Stripe says it already maps the controller properties for existing and future typed accounts. The platform changes Create requests and replaces type-based code branches with the relevant controller property. It does not need an API-version change or to update existing accounts to adopt the model. The Dashboard type is immutable on an existing connected account and changing it requires a new Account.\n\n| Legacy type | Payment losses | Fee payer returned for typed creation | Requirements collection | Dashboard |\n| --- | --- | --- | --- | --- |\n| Standard | `stripe` | `account` | `stripe` | `full` |\n| Express | `application` | `application_express` | `stripe` | `express` |\n| Custom | `application` | `application_custom` | `application` | `none` |\n\nOmitting controller values gives Standard behavior. A controller request can pass `application` or `account` for the fee payer. The typed Express and Custom response values are unavailable as creation inputs and distinguish direct-charge billing. Their controller-based fixtures use `application` and return outer `type=none`. The Custom prose says to supply country and request both `card_payments` and `transfers`. Both shown Custom requests include country and `transfers` and omit `card_payments`. The examples do not establish that the omitted capability was requested or activated.\n\nThe guide marks `requirement_collection=application` incompatible with Stripe payment-loss responsibility, `fees.payer=account`, or Express or full Dashboard. Full Dashboard is also incompatible with application losses or fee responsibility. Dashboard `none` rejects the combination of Stripe requirements collection and application losses. The latter rule separately allows either value alone. This dated matrix does not determine eligibility under the separate [[#June 2026 preview Express Accounts v1 pricing and loss responsibility|Express preview]].\n\nSee [[source-stripe-api-accounts#November 2026 Accounts v1 legacy Connect guide|legacy Connect accounts]] and [[source-stripe-connect-accounts-v2-connected-account-configuration#November 2026 Accounts v2 connected account configuration|the separate Accounts v2 model]].\n\n- [[source-stripe-api-account-links-create#November 2026 legacy Standard Connect onboarding]] — Legacy Standard connected account onboarding, account access and redirect behavior.\n\n## Response\n\nSuccess returns an `Account` object. The Express example has `charges_enabled: false`, `payouts_enabled: false`, and `requirements.disabled_reason: requirements.past_due`. Those example fields distinguish account creation from readiness to charge or receive payouts (raw lines 24–62, 88–103 and 254–256).\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-accounts]] — Accounts v1 overview and the dated v2 recommendation\n- [Prefill account information](https://docs.stripe.com/connect/marketplace/tasks/create.md#prefill-account-information)\n\n- [[source-stripe-connect-additional-verifications-identity-document#November 2026 Connect identity document verification]] — Dated Connect guide to identity document collection and verification.\n\n## Related raw API references\n\n- [[raw/stripe-api-accounts-object-2026-11-07|Accounts v1 object reference]]\n- [[raw/stripe-api-accounts-update-2026-11-07|Update an account]]\n- [[raw/stripe-api-v2-core-accounts-2026-11-07|Accounts v2 API family]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-migrate-to-controller-properties-2026-12-29|December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types]]\n\n- [[raw/stripe-connect-migrate-to-controller-properties-2026-11-07|Migrate from legacy account types to controller properties]]\n- [[raw/stripe-changelog-dahlia-2026-06-24-express-connected-accounts-v1-stripe-owned-pricing-negative-balance-liability-2026-11-07|June 2026 preview Express Accounts v1 pricing and loss responsibility changelog]]\n- [[raw/stripe-api-accounts-create-2026-11-07|Create an account API reference, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "`controller.losses.payments` = `application` isn’t compatible with the following value:",
+          "location": "L323"
+        },
+        {
+          "text": "- `controller.fees.payer` = `account`",
+          "location": "L325"
+        },
+        {
+          "text": "Using account controller properties doesn’t require you to update your API version. **Migrating your integration to use controller properties is optional**.",
+          "location": "L13"
+        },
+        {
+          "text": "You can’t change the `controller.stripe_dashboard.type` of an existing connected account. To change a connected account’s dashboard, you must create a new `Account` object.",
+          "location": "L51"
+        },
+        {
+          "text": "You must also specify the account country when creating a Custom account, and request the `card_payments` and `transfers` capabilities.",
+          "location": "L213"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2718-route",
+            "target_path": "wiki/concepts/stripe-connect-accounts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-accounts-create#December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types|Migrate your Connect integration to use controller properties instead of account types]] — Stripe Connect Accounts v1 migration guide for platforms creating connected accounts with controller properties, including the incompatibility of `controller.losses.payments=application` with `controller.fees.payer=account`.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-migrate-to-controller-properties-2026-12-29.md",
+      "raw_sha256": "4fbb12b9f5ee80942f6293fc97513021a146d1e8116d8f678786eade9e46de80",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 323,
+          "text": "`controller.losses.payments` = `application` isn’t compatible with the following value:"
+        },
+        {
+          "line": 325,
+          "text": "- `controller.fees.payer` = `account`"
+        },
+        {
+          "line": 13,
+          "text": "Using account controller properties doesn’t require you to update your API version. **Migrating your integration to use controller properties is optional**."
+        },
+        {
+          "line": 51,
+          "text": "You can’t change the `controller.stripe_dashboard.type` of an existing connected account. To change a connected account’s dashboard, you must create a new `Account` object."
+        },
+        {
+          "line": 213,
+          "text": "You must also specify the account country when creating a Custom account, and request the `card_payments` and `transfers` capabilities."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 Accounts v1 migration guide rules out combining `controller.losses.payments=application` with `controller.fees.payer=account` when creating a connected account with controller properties. Connect platforms can migrate incrementally from account types to controller properties without changing API versions or updating existing accounts.",
+      "details": "- Replace `type` in account creation requests and update each type-based code branch to check the relevant controller properties. Stripe maps existing and future typed accounts automatically. Omitting both `type` and all controller properties gives Standard behavior. Changing Dashboard type requires a new `Account` (lines 13–29, 47–55 and 288–306).\n- When creating an Accounts v1 connected account with controller properties, `controller.losses.payments=application` is incompatible with `controller.fees.payer=account` regardless of who collects requirements (lines 323–325). With platform loss responsibility, the platform manages connected-account credit and fraud risk and must review and acknowledge its responsibilities in the Dashboard. With `controller.losses.payments=stripe`, Stripe covers payment-related negative balances the connected account cannot repay. The platform remains liable for its own negative balance (line 39).\n- Accounts v1 accepts only `application` or `account` as `controller.fees.payer` inputs. Accounts created with `type=express` and `type=custom` have `controller.losses.payments=application` and return `application_express` and `application_custom` respectively as fee payers. Their controller-based examples use `application` and return outer `type=none`. `none` is invalid as a creation input for `type` (lines 40–43, 127–202, 204–286 and 300–306).\n- For direct charges, Stripe bills the connected account for payment processing under `application_express` and `application_custom`, and bills the platform under `application`. The fee payer cannot be changed on an already configured account (December 29 fee behavior guide, lines 13–21, 63–78 and 101–103).\n- `controller.requirement_collection=application` excludes `controller.losses.payments=stripe`, `controller.fees.payer=account` and Express or full Dashboard access. Full Dashboard access also excludes `controller.losses.payments=application` or `controller.fees.payer=application`. With Dashboard type `none`, Stripe requirements collection and platform payment-loss liability are unsupported together. That specific restriction permits either setting alone, subject to the other rules (lines 308–336).\n\n> [!warning] Contradiction\n> The Custom instructions require country and requests for both `card_payments` and `transfers`. Both examples specify country and request only `transfers`. They do not establish that `card_payments` was requested or activated (lines 213, 221–230 and 258–264).",
+      "change": "On November 7, 2026, the Accounts v1 guide excluded `controller.fees.payer=account` with `controller.requirement_collection=application` but listed no independent incompatibility with `controller.losses.payments=application` (lines 336–360). On December 29, 2026, Stripe retained those restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` when creating connected accounts with controller properties, regardless of who collects requirements (lines 308–336). Platforms should check that pair independently. The legacy Express and Custom fee-payer mappings remained unchanged (November 7 lines 164, 243 and 328–334, December 29 lines 136, 215 and 300–306). The earlier omission does not establish prior support, and the edit does not date an enforcement change or establish preview eligibility. The Dashboard acknowledgment link changed from `platform_profile` to `platform-profile` while the obligation stayed the same (November 7 lines 39–41, December 29 line 39).",
+      "locator": "December 29, 2026 lines 308–336, especially 323–325, under Unsupported configurations. See lines 11–43 for migration scope and controller values, 45–286 for mappings and examples, and 288–306 for code changes. See the December 29 fee behavior guide, lines 13–21, 63–78 and 101–103, for direct-charge processing fees.",
+      "caption": "Stripe Connect Accounts v1 migration guide for platforms creating connected accounts with controller properties, including the incompatibility of `controller.losses.payments=application` with `controller.fees.payer=account`.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide tells Connect platforms creating Accounts v1 connected accounts with controller properties to exclude `controller.losses.payments=application` together with `controller.fees.payer=account`, even when Stripe collects requirements. A platform assuming payment-loss responsibility must manage connected-account credit and fraud risk and review and acknowledge its responsibilities in the Dashboard (lines 39–41, 47 and 308–336). Migration is optional and incremental. Platforms can replace `type` in creation requests and check relevant controller properties in code without changing API versions or updating existing accounts. Stripe maps typed accounts automatically. Changing Dashboard type requires a new `Account` (lines 13–29, 49–51 and 288–306). Accounts v1 accepts only `application` and `account` as fee-payer inputs. Accounts created with `type=express` or `type=custom` have platform payment-loss responsibility and return `application_express` or `application_custom` respectively (lines 40, 136, 215 and 300–306). For direct charges, Stripe bills the connected account for processing under either legacy value and the platform under `application`. An already configured account’s fee payer cannot be changed (December 29 fee behavior guide, lines 13–21, 63–78 and 101–103). For Custom creation, the migration guide requires country and requests for both `card_payments` and `transfers`, although both examples request only `transfers`. Neither example demonstrates activation (lines 213, 221–230 and 258–264).",
+        "On November 7, 2026, Stripe’s Accounts v1 migration guide excluded `controller.fees.payer=account` with `controller.requirement_collection=application` but listed no independent incompatibility between that fee payer and `controller.losses.payments=application` (lines 336–360). On December 29, 2026, Stripe retained the earlier restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` when Connect platforms create connected accounts using controller properties (lines 308–336, especially 323–325). Platforms should check this pair even when Stripe collects requirements. Both captures map typed Express and Custom accounts to platform payment-loss responsibility and the distinct fee-payer values `application_express` and `application_custom` respectively (November 7 lines 164, 243 and 328–334, December 29 lines 136, 215 and 300–306). Under either legacy value, Stripe bills the connected account for direct-charge payment processing. Under `application`, Stripe bills the platform (December 29 fee behavior guide, lines 13–17, 63–78 and 101–103). The platform’s risk acknowledgment duty stayed the same, though the Dashboard link changed from `platform_profile` to `platform-profile` (November 7 lines 39–41, December 29 line 39). Both captures describe optional migration without an API-version change or updates to existing accounts (lines 13–17 in both). The earlier omission does not prove prior support. The December edit establishes neither an enforcement date nor eligibility for a separate preview."
+      ]
+    },
+    "review": {
+      "job_id": "S2718",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept contains no conflicting instruction. The source and both standalone answers are grounded in the supplied captures. November 7 lines 336–360 and December 29 lines 308–336 establish the newly documented independent incompatibility between platform payment-loss responsibility and account-paid fees at Accounts v1 creation. The comparison correctly preserves earlier restrictions and avoids inferring prior support, enforcement timing or preview eligibility. The migration conditions, risk acknowledgment, immutable Dashboard type, fee-payer inputs and returned values, and Custom capability discrepancy are supported. The linked fee guide supports the direct-charge processing fee distinction and configured-account restriction. All five quotes match their current locations. The dated evidence link and reciprocal caption resolve to the approved owner and exact concept heading. Independent review found no material issue beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2718-route"
+      ]
+    },
+    "review_sha256": "6fc2a0c34c763009f957be84c93c6901babc2dd37ea7a0f3d6d61135d498cd8e",
+    "worker_sha256": "2c5f15c35ff0d7c68567bd77927d978d65b9b3fc0d388620f53b451fcee0a98e",
+    "baseline": "a38e71872e836e35d5b86d7524d26af4ab585b8b028b19ff4ef359ffb2039f8d"
+  },
+  "source/before-merge-approval.json": {
+    "job": "S2718",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2718",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Create a Connect Account with Accounts v1\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/accounts/create\"\nraw_files:\n  - \"stripe-connect-migrate-to-controller-properties-2026-12-29.md\"\n  - \"stripe-connect-migrate-to-controller-properties-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-06-24-express-connected-accounts-v1-stripe-owned-pricing-negative-balance-liability-2026-11-07.md\"\n  - \"stripe-api-accounts-create-2026-11-07.md\"\ntags: [stripe, connect, connected-accounts, accounts-v1, onboarding, account-controller]\n---\n\n## December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types\n\nStripe’s December 29, 2026 Accounts v1 migration guide explicitly rules out creating a connected account with the platform responsible for payment losses and the connected account paying Stripe fees. Connect platforms can migrate incrementally from account types to controller properties without changing API versions or updating existing accounts.\n\n- Replace `type` in account creation requests and update each type-based code branch to check the relevant controller properties. Stripe maps existing and future typed accounts automatically. Omitting all controller properties and `type` gives Standard behavior. Changing Dashboard type requires a new `Account` (lines 13–29, 47–55 and 288–306).\n- With `controller.losses.payments=application`, the platform manages connected-account credit and fraud risk and must review and acknowledge its responsibilities in the Dashboard. With `stripe`, Stripe covers payment-related negative balances the connected account cannot repay. The platform remains liable for its own negative balance (line 39).\n- Creation accepts only `application` or `account` for `controller.fees.payer`. Typed Express and Custom accounts return `application_express` and `application_custom` respectively, which signal different direct-charge billing behavior. Their controller-based examples use `application` and return outer `type=none`. `none` is invalid as a creation input for `type` (lines 40–43, 127–202, 204–286 and 306).\n- Application requirements collection excludes Stripe payment-loss liability, account-paid fees and Express or full Dashboard access. Full Dashboard access also excludes platform-paid fees or platform payment-loss liability. With Dashboard type `none`, Stripe requirements collection and platform payment-loss liability are unsupported together. That specific restriction permits either setting alone, subject to the other rules (lines 308–336).\n\n> [!warning] Contradiction\n> The Custom instructions require country and requests for both `card_payments` and `transfers`. Both examples specify country and request only `transfers`. They do not establish that `card_payments` was requested or activated (lines 213, 221–230 and 258–264).\n\nOn November 7, 2026, the unsupported configurations listed account-paid fees as incompatible with application requirements collection but gave no separate rule pairing those fees with platform payment-loss liability (lines 336–360). On December 29, 2026, Stripe retained those restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` regardless of who collects requirements (lines 308–336). Platforms should check that pair independently when creating accounts. The earlier omission does not establish prior support, and the edit does not date an enforcement change or establish preview eligibility. The Dashboard acknowledgment link changed from `platform_profile` to `platform-profile` while the obligation stayed the same (November 7 lines 39–41, December 29 line 39).\n\nEvidence — [[raw/stripe-connect-migrate-to-controller-properties-2026-12-29|Migrate your Connect integration to use controller properties instead of account types, December 29]] · December 29, 2026 lines 308–336, especially 323–325, under Unsupported configurations. See lines 11–43 for migration scope and controller values, 45–286 for mappings and examples, and 288–306 for code changes.\n\nRelated — [[stripe]] · [[stripe-connect-accounts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 reference describes a registered Connect platform creating a connected account via `POST /v1/accounts`. It supports prefilling account information the platform already collected. The guide says Connect Onboarding skips the prefilled information. The request example uses `Stripe-Version: 2026-10-28.endive`, an Express Dashboard, and application responsibility for fees and payment losses (raw lines 5–21).\n\n- [[raw/stripe-changelog-2014-12-17-creating-accounts-requires-2014-12-17-version-2026-11-07]] — December 2014 archived minimum API version for Accounts v1 creation.\n\n## Controller, capabilities, and field update restrictions\n\nStripe marks the older `type` parameter deprecated. `controller` configures Dashboard access, fee responsibility, loss liability, and requirements collection. The `capabilities` parameter is required when the controller Dashboard type is `none`, including Custom accounts. A requested capability remains inactive until its requirements are provided and Stripe verifies them. Individual capabilities on an account can be in different states (raw lines 202–211 and 247–252).\n\nAfter creating an Account Link or Account Session, `business_type`, `company`, `external_account`, and `individual` can be updated only when `controller.requirement_collection=application`. The `tos_acceptance` entry separately limits updates to application-collected accounts (raw lines 192–193, 207–208, 227–236 and 244–245). See [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] for those onboarding interfaces.\n\nThe reference describes `external_account` as an instrument for payouts and excludes top-ups. By default, supplying it through this parameter sets the default instrument for its currency and deletes the old default if one exists. Stripe points to separate bank-account or card creation operations to add an instrument without replacing the existing default (raw lines 227–230).\n\n- [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.\n\n- [[raw/stripe-changelog-2019-02-19-accounts-us-require-specifying-capabilities-creation-2026-11-07]] — 2019-02-19 archived Stripe API reference. Creation-time capabilities for US Accounts.\n\n- [[raw/stripe-changelog-2019-09-09-2019-09-09-1-2026-11-07]] — 2019-09-09 archived Stripe API reference. September 2019 captured Accounts region rule.\n\n- [[raw/stripe-changelog-2019-11-05-adds-requested-capabilities-requirement-custom-account-2026-11-07]] — 2019-11-05 archived Stripe API reference. Requested capabilities for Custom Account creation.\n\n- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]] — 2023-10-16 reference. October 2023 Account descriptor and card prefix defaulting.\n\n- [[source-stripe-api-accounts-object#October 2024 Acacia Account pricing groups]] — 2024-10-28.acacia reference. Connected Account pricing group assignment and readback.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document]] — 2025-01-27.acacia reference. Accounts v1 proof_of_ultimate_beneficial_ownership request fields.\n\n- [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.\n\n- [[raw/stripe-changelog-basil-2025-05-28-adds-pix-capability-for-us-sellers-2026-11-07]] — 2025-05-28.basil reference. Historical US Connect Pix capability request for Brazilian buyer coverage.\n\n- [[source-stripe-api-accounts-update#June 2025 Basil Accounts v1 proof of address]] — 2025-06-30.basil reference. Accounts v1 Create and Update proof_of_address input and physical presence scope.\n\n- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding]] — 2025-08-27.basil reference. PayPay merchant settings and capability additions for Accounts v1.\n\n- [[source-stripe-api-accounts-object#September 2025 Clover business type verification error]] — 2025-09-30.clover reference. Dated business type verification error and REST and SDK coverage.\n\n- [[source-stripe-api-accounts-update#December 2025 Clover Accounts v1 digital attestation]] — 2025-12-15.clover reference. Dated digital attestation inputs and response scope for Accounts v1.\n\n- [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.\n\n- [[source-stripe-api-accounts-object#July 2026 Dahlia Singapore Accounts v1 company addresses]] — 2026-07-29.dahlia reference. Dated Singapore Accounts v1 company address fields and API scopes.\n\n- [[source-stripe-connect-custom-accounts#November 2026 legacy Custom connected accounts]] — Dated Custom account responsibilities and verification.\n\n- [[source-stripe-issuing-integration-guides-fleet]] — November 2026 Stripe guide — Fleet integration guide.\n\n### June 2026 preview Express Accounts v1 pricing and loss responsibility\n\nThe June 24, 2026 preview changelog documents two values for the existing Express connected Accounts v1 controller parameters on Account Create. The previously blocked `controller.fees.payer=account` requires `controller.losses.payments=stripe`. The release says `controller.losses.payments=stripe` was previously limited to private preview (changelog raw lines 9–14).\n\nWith the account as fee payer, Stripe says it applies standard pricing automatically without platform fee configuration or collection from connected accounts. With Stripe responsible for payment losses, Stripe says it absorbs negative balances when a connected account cannot cover a refund or chargeback. The direct REST upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 16–33).\n\nThe note leaves existing-account migration and mutability, full eligibility, validation errors and liability outside this configuration unspecified. See [[source-stripe-api-v2-core-accounts-create#Create a configured Account|Accounts v2 Create]] for the separate API path and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].\n\n### November 2026 legacy account types to controller properties\n\nThis Accounts v1 migration is optional and can be incremental. Stripe says it already maps the controller properties for existing and future typed accounts. The platform changes Create requests and replaces type-based code branches with the relevant controller property. It does not need an API-version change or to update existing accounts to adopt the model. The Dashboard type is immutable on an existing connected account and changing it requires a new Account.\n\n| Legacy type | Payment losses | Fee payer returned for typed creation | Requirements collection | Dashboard |\n| --- | --- | --- | --- | --- |\n| Standard | `stripe` | `account` | `stripe` | `full` |\n| Express | `application` | `application_express` | `stripe` | `express` |\n| Custom | `application` | `application_custom` | `application` | `none` |\n\nOmitting controller values gives Standard behavior. A controller request can pass `application` or `account` for the fee payer. The typed Express and Custom response values are unavailable as creation inputs and distinguish direct-charge billing. Their controller-based fixtures use `application` and return outer `type=none`. The Custom prose says to supply country and request both `card_payments` and `transfers`. Both shown Custom requests include country and `transfers` and omit `card_payments`. The examples do not establish that the omitted capability was requested or activated.\n\nThe guide marks `requirement_collection=application` incompatible with Stripe payment-loss responsibility, `fees.payer=account`, or Express or full Dashboard. Full Dashboard is also incompatible with application losses or fee responsibility. Dashboard `none` rejects the combination of Stripe requirements collection and application losses. The latter rule separately allows either value alone. This dated matrix does not determine eligibility under the separate [[#June 2026 preview Express Accounts v1 pricing and loss responsibility|Express preview]].\n\nSee [[source-stripe-api-accounts#November 2026 Accounts v1 legacy Connect guide|legacy Connect accounts]] and [[source-stripe-connect-accounts-v2-connected-account-configuration#November 2026 Accounts v2 connected account configuration|the separate Accounts v2 model]].\n\n- [[source-stripe-api-account-links-create#November 2026 legacy Standard Connect onboarding]] — Legacy Standard connected account onboarding, account access and redirect behavior.\n\n## Response\n\nSuccess returns an `Account` object. The Express example has `charges_enabled: false`, `payouts_enabled: false`, and `requirements.disabled_reason: requirements.past_due`. Those example fields distinguish account creation from readiness to charge or receive payouts (raw lines 24–62, 88–103 and 254–256).\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-accounts]] — Accounts v1 overview and the dated v2 recommendation\n- [Prefill account information](https://docs.stripe.com/connect/marketplace/tasks/create.md#prefill-account-information)\n\n- [[source-stripe-connect-additional-verifications-identity-document#November 2026 Connect identity document verification]] — Dated Connect guide to identity document collection and verification.\n\n## Related raw API references\n\n- [[raw/stripe-api-accounts-object-2026-11-07|Accounts v1 object reference]]\n- [[raw/stripe-api-accounts-update-2026-11-07|Update an account]]\n- [[raw/stripe-api-v2-core-accounts-2026-11-07|Accounts v2 API family]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-migrate-to-controller-properties-2026-12-29|December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types]]\n\n- [[raw/stripe-connect-migrate-to-controller-properties-2026-11-07|Migrate from legacy account types to controller properties]]\n- [[raw/stripe-changelog-dahlia-2026-06-24-express-connected-accounts-v1-stripe-owned-pricing-negative-balance-liability-2026-11-07|June 2026 preview Express Accounts v1 pricing and loss responsibility changelog]]\n- [[raw/stripe-api-accounts-create-2026-11-07|Create an account API reference, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "`controller.losses.payments` = `application` isn’t compatible with the following value:",
+          "location": "L323"
+        },
+        {
+          "text": "- `controller.fees.payer` = `account`",
+          "location": "L325"
+        },
+        {
+          "text": "Using account controller properties doesn’t require you to update your API version. **Migrating your integration to use controller properties is optional**.",
+          "location": "L13"
+        },
+        {
+          "text": "You can’t change the `controller.stripe_dashboard.type` of an existing connected account. To change a connected account’s dashboard, you must create a new `Account` object.",
+          "location": "L51"
+        },
+        {
+          "text": "You must also specify the account country when creating a Custom account, and request the `card_payments` and `transfers` capabilities.",
+          "location": "L213"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2718-route",
+            "target_path": "wiki/concepts/stripe-connect-accounts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-accounts-create#December 29, 2026 · Migrate your Connect integration to use controller properties instead of account types|Migrate your Connect integration to use controller properties instead of account types]] — Stripe Connect Accounts v1 migration guide for platforms replacing account types with controller properties and checking payment-loss and fee-payer compatibility at creation.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-migrate-to-controller-properties-2026-12-29.md",
+      "raw_sha256": "4fbb12b9f5ee80942f6293fc97513021a146d1e8116d8f678786eade9e46de80",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 323,
+          "text": "`controller.losses.payments` = `application` isn’t compatible with the following value:"
+        },
+        {
+          "line": 325,
+          "text": "- `controller.fees.payer` = `account`"
+        },
+        {
+          "line": 13,
+          "text": "Using account controller properties doesn’t require you to update your API version. **Migrating your integration to use controller properties is optional**."
+        },
+        {
+          "line": 51,
+          "text": "You can’t change the `controller.stripe_dashboard.type` of an existing connected account. To change a connected account’s dashboard, you must create a new `Account` object."
+        },
+        {
+          "line": 213,
+          "text": "You must also specify the account country when creating a Custom account, and request the `card_payments` and `transfers` capabilities."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 Accounts v1 migration guide explicitly rules out creating a connected account with the platform responsible for payment losses and the connected account paying Stripe fees. Connect platforms can migrate incrementally from account types to controller properties without changing API versions or updating existing accounts.",
+      "details": "- Replace `type` in account creation requests and update each type-based code branch to check the relevant controller properties. Stripe maps existing and future typed accounts automatically. Omitting all controller properties and `type` gives Standard behavior. Changing Dashboard type requires a new `Account` (lines 13–29, 47–55 and 288–306).\n- With `controller.losses.payments=application`, the platform manages connected-account credit and fraud risk and must review and acknowledge its responsibilities in the Dashboard. With `stripe`, Stripe covers payment-related negative balances the connected account cannot repay. The platform remains liable for its own negative balance (line 39).\n- Creation accepts only `application` or `account` for `controller.fees.payer`. Typed Express and Custom accounts return `application_express` and `application_custom` respectively, which signal different direct-charge billing behavior. Their controller-based examples use `application` and return outer `type=none`. `none` is invalid as a creation input for `type` (lines 40–43, 127–202, 204–286 and 306).\n- Application requirements collection excludes Stripe payment-loss liability, account-paid fees and Express or full Dashboard access. Full Dashboard access also excludes platform-paid fees or platform payment-loss liability. With Dashboard type `none`, Stripe requirements collection and platform payment-loss liability are unsupported together. That specific restriction permits either setting alone, subject to the other rules (lines 308–336).\n\n> [!warning] Contradiction\n> The Custom instructions require country and requests for both `card_payments` and `transfers`. Both examples specify country and request only `transfers`. They do not establish that `card_payments` was requested or activated (lines 213, 221–230 and 258–264).",
+      "change": "On November 7, 2026, the unsupported configurations listed account-paid fees as incompatible with application requirements collection but gave no separate rule pairing those fees with platform payment-loss liability (lines 336–360). On December 29, 2026, Stripe retained those restrictions and explicitly excluded `controller.losses.payments=application` with `controller.fees.payer=account` regardless of who collects requirements (lines 308–336). Platforms should check that pair independently when creating accounts. The earlier omission does not establish prior support, and the edit does not date an enforcement change or establish preview eligibility. The Dashboard acknowledgment link changed from `platform_profile` to `platform-profile` while the obligation stayed the same (November 7 lines 39–41, December 29 line 39).",
+      "locator": "December 29, 2026 lines 308–336, especially 323–325, under Unsupported configurations. See lines 11–43 for migration scope and controller values, 45–286 for mappings and examples, and 288–306 for code changes.",
+      "caption": "Stripe Connect Accounts v1 migration guide for platforms replacing account types with controller properties and checking payment-loss and fee-payer compatibility at creation.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide tells Connect platforms creating Accounts v1 connected accounts with controller properties to exclude `controller.losses.payments=application` together with `controller.fees.payer=account`. This applies even when Stripe collects requirements. A platform assuming payment-loss responsibility must manage connected-account credit and fraud risk and acknowledge its responsibilities in the Dashboard (lines 39–41, 47 and 308–336). Migration is optional and incremental. Platforms can replace `type` in creation requests and check the relevant controller properties in code without changing API versions or updating existing accounts. Stripe maps typed accounts automatically. Changing an existing account’s Dashboard type requires a new `Account` (lines 13–29, 49–51 and 288–306). Only `application` and `account` are fee-payer creation inputs. Typed Express and Custom accounts return distinct fee-payer values that matter for direct charges (lines 40, 136, 215 and 300–306). For Custom creation, the prose requires country and requests for both `card_payments` and `transfers`, although both examples request only `transfers`. Neither example demonstrates activation (lines 213, 221–230 and 258–264).",
+        "On November 7, 2026, Stripe’s Accounts v1 migration guide excluded `controller.fees.payer=account` when `controller.requirement_collection=application` but did not independently exclude that fee payer when the platform assumed payment losses (lines 336–360). On December 29, 2026, Stripe retained the earlier restrictions and explicitly listed `controller.losses.payments=application` as incompatible with `controller.fees.payer=account` (lines 308–336, especially 323–325). Connect platforms creating connected accounts should check this pair even when Stripe collects requirements. The platform’s risk acknowledgment duty remained unchanged, though the Dashboard link changed from `platform_profile` to `platform-profile` (November 7 lines 39–41, December 29 line 39). Both captures describe optional migration without an API-version change or updates to existing accounts (lines 13–17 in both). The earlier silence does not prove the pair was supported. The December edit establishes neither an enforcement date nor eligibility for a separate preview."
+      ]
+    },
+    "review": {
+      "job_id": "S2718",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept contains no conflicting migration instruction. The source and both standalone answers are independently grounded in the supplied captures. December 29 lines 323–325 explicitly exclude platform payment-loss responsibility combined with connected-account fee payment. November 7 lines 336–360 lack that independent restriction. The comparison correctly preserves the earlier restrictions and distinguishes documented guidance from enforcement timing and preview eligibility. The migration conditions, Dashboard acknowledgment and immutability, creation inputs, returned fee-payer values and Custom capability discrepancy are accurately represented. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the approved Accounts v1 operation and placement. The local checks reported no findings, and independent review found no material omissions or misleading claims.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2718-route"
+      ]
+    },
+    "review_sha256": "bfe09f74fd58c06e6f03858d6569fd50e5b0d74bc29f6ce98728642bbb2d695a",
+    "worker_sha256": "897513dc706d9080f21e6c435ac00b8fbcd413867cc15cf75089e50bbc5d0b2e",
+    "baseline": "a38e71872e836e35d5b86d7524d26af4ab585b8b028b19ff4ef359ffb2039f8d"
+  },
+  "source/note-2.json": "Limit the incompatibility in the opening sentence, details, caption and both answers to the exact v1 pairing controller.losses.payments=application with controller.fees.payer=account on creation via controller properties. Retain the typed Express and Custom account mappings. Use the shared fee guide to distinguish which account is billed for processing under those legacy values. Preserve the precise existing compatibility discussion."
+}

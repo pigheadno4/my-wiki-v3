@@ -1,0 +1,396 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "358ab4381ca33e126758d843fa400e7cdb68322e14fe2176ce85bfbb44ca27b1",
+    "contributors": {
+      "S1131": "005e1bf70c821b131dab45764b585dd20adb953474c45bb785d274089dffce73",
+      "S1176": "2670a80f4e677c0712bbf22aac5f1e4691dfe3fb238a7dc398a1feab117e3e07",
+      "S1194": "27ddad97463e0ac3c5983d54cba0e882dcfe14e857737a71775854e18e535122",
+      "S1196": "1895f3dbbf5b49283fa461c6306709222c4ff2736017c46be3287f670144eb30",
+      "S1220": "63a46de9b54ce32de0bdd8f896e9c1f57419c43495c63881806c77abaee2511f",
+      "S1234": "354d4ee95af4da9ddce21e8726d23f50f5ddb43ec96149a8bffd1f90422faf89",
+      "S3829": "e59344f4020158e81da25b7d56f6ec051726e26671b10c18e1856af7e2b1e9b7"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-billing-customer.md": "1ed87fe7b9cd7ba4aeabcc0643b6805d5e8bdca0bf9750f905aaaa29253cbf4e",
+      "wiki/sources/source-stripe-subscriptions-billing-cycle.md": "7b69527f632f81fa7ceebb72e65cc1d643d072f025d3621d38572340046b3229",
+      "wiki/sources/source-stripe-subscriptions-design-integration.md": "a96a33e8dd1aeb44b5e7efc0cd925ba8775d7ce4eb14189170526eb44d7d4d39",
+      "wiki/sources/source-stripe-subscriptions-migration-api.md": "253a52008eecb229c556f9b64423f69ebec753adc9ae5a4f9b276616dc34d76a",
+      "wiki/sources/source-stripe-subscriptions-overview.md": "78dd13a1408d090f0d70b11826590f3bb0b84ad2c71e008218dbdf9b7512acd0",
+      "wiki/sources/source-stripe-billing-subscriptions-quantities.md": "272479a255cf1a836410a541a8b8524dcbe42ec23f732f6ca66a962b1611d4ad",
+      "wiki/sources/source-stripe-payments-checkout-subscriptions-update-payment-details.md": "72ea9a6f0bde0f57fe2c8cd7135f80f1d40b7d2a1b4f3f3ee61f0f39d9113bab",
+      "wiki/concepts/stripe-subscriptions.md": "b15a0cd1b54162577cfe12a46c63e9c2378518000457f3862f3c71aa9785c38c"
+    },
+    "changes": {
+      "wiki/concepts/stripe-subscriptions.md": {
+        "before": "eb1f4646c3ee5d1a713de1fc3c111f33d0f3f919d7e12484037bfb63abd2d90e",
+        "after": "b15a0cd1b54162577cfe12a46c63e9c2378518000457f3862f3c71aa9785c38c",
+        "patch": "--- \n+++ \n@@ -18,11 +18,11 @@\n \n **Payment behavior**: The 2026-05-12 overview describes `default_incomplete` for post-creation collection, `allow_incomplete` for an immediate attempt, and `error_if_incomplete` for failed creation on payment failure. The 2026-11-07 overview says defaults depend on payment method and API `payment_behavior` can override them; it does not establish a universal recommendation. The 2026-11-07 collection-method guide adds that, when the first invoice requires payment, `default_incomplete` starts `incomplete` and its PaymentIntent needs separate confirmation; with `collection_method=charge_automatically`, `allow_incomplete` immediately attempts payment and marks an unsuccessful initial attempt `incomplete`. See [[source-stripe-billing-collection-method]].\n \n **23-hour first invoice window**: in the `allow_incomplete` / `default_incomplete` path, if the first invoice requires payment and remains unpaid after 23 hours, the subscription becomes final `incomplete_expired`, voiding the open invoice and preventing future invoices. The subscription overview advises creating a new subscription for a returning customer. This is the initial `charge_automatically` payment path; `send_invoice` without a trial can start `active` with its first invoice unpaid. See [[source-stripe-subscriptions-overview]].\n \n-**Delayed-confirmation payment methods** (for example ACH): a subscription can bypass `incomplete` and become `active` while PaymentIntent is `processing`; a later failure can void the invoice while the subscription remains `active`. This path does not prove final settlement.\n+**Delayed-confirmation payments.** A subscription can become `active` while its PaymentIntent is still `processing`. The [[source-stripe-subscriptions-overview#December 29, 2026 · How subscriptions work|December 29 subscription guide]] says a later failure leaves the invoice `open` and changes the subscription to `past_due`. Activation alone does not prove settlement. The November 7 guide described a voided invoice with the subscription still `active`.\n \n **8 subscription statuses**: `trialing`, `active`, `incomplete` (awaiting initial payment or action), `incomplete_expired`, `past_due`, `canceled` (terminal in this overview), `unpaid`, `paused` (trial-end missing-method path in this overview). For reactivation from `past_due` or `unpaid`, the captured default uses the most recent non-voided invoice; an all-invoices setting requires all applicable outstanding invoices to be settled. `active` does not prove every invoice is paid. See [[source-stripe-subscriptions-overview]].\n \n **11 core billing objects**: Account (v2, customer-configured) or Customer (v1), Product, Price, Subscription, Invoice, PaymentIntent, PaymentMethod, Feature, ProductFeature, Entitlement.\n \n@@ -378,10 +378,12 @@\n - [[source-stripe-api-customers-create]] — 2026-11-07 Customers v1 Create REST reference for conditional tax inputs, invoice balance, and legacy source attachment.\n - [[source-stripe-api-customers-delete]] — 2026-11-07 Customers v1 Delete REST reference for permanent deletion, immediate active-subscription cancellation, and historical retrieval.\n - [[source-stripe-api-customers-list]] — 2026-11-07 Customers v1 List REST reference for filtering, pagination, and the test-clock exclusion.\n - [[source-stripe-api-customers-retrieve]] — 2026-11-07 Customers v1 Retrieve REST reference for ordinary Customer reads and reduced deleted Customer responses.\n - [[source-stripe-api-customers-search]] — 2026-11-07 Customers v1 Search REST reference for query syntax, pagination, indexing delay, and merchant scope.\n+\n+The [[source-stripe-billing-customer#December 29, 2026 · Customers|December 29 Customers guide]] permits billing a Customer in other currencies. The default stays fixed once set or once an invoice, invoice item or credit balance is created. One Customer cannot have two active subscriptions in different currencies.\n \n The November 2026 Customers v1 Billing guide says a Customer’s recurring billing currency locks on setting it or creating an invoice, invoice item or credit balance. The guide recommends one Customer per currency for an entity billed in more than one. See [[source-stripe-billing-customer]].\n \n - [[source-stripe-billing-multi-entity-business]] — November 2026 multi-entity Billing architecture, account-scoped subscriptions, catalogs and entitlement lookups.\n \n@@ -489,5 +491,15 @@\n \n - [[source-stripe-subscriptions-kakao-pay#November 2026 Kakao Pay with Setup Intents]] — November Kakao Pay SetupIntents branch. Documents separate creation and payment steps with unresolved sequence wording.\n - [[source-stripe-subscriptions-naver-pay#November 2026 Naver Pay with hosted Checkout]] — Stripe-hosted subscription Checkout with Customer authorization for subsequent Naver Pay payments.\n - [[source-stripe-billing-subscriptions-ng-card-hosted-checkout]] — November Naira card subscription Checkout. Uses the returned Session URL and requires authorization for future card use.\n - [[source-stripe-billing-subscriptions-payto-hosted-checkout]] — PayTo subscription mode, future bank-account authorization and an amount-limited mandate example.\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-billing-customer#December 29, 2026 · Customers|Customers]] — Stripe Billing Customers guide, December 29, 2026 — default currency lock, multi-currency billing and the active subscription currency limit.\n+- [[source-stripe-subscriptions-billing-cycle#December 29, 2026 · Set the subscription billing renewal date|Set the subscription billing renewal date]] — Stripe renewal-date guide, December 29, 2026 — flexible-mode timestamp resets in public preview on `2026-12-16.preview` and Checkout Session redirects.\n+- [[source-stripe-subscriptions-design-integration#December 29, 2026 · Design a subscriptions integration|Design a subscriptions integration]] — Stripe subscription design guide covering pricing, checkout interfaces, payment timing and six implementation examples\n+- [[source-stripe-subscriptions-migration-api#December 29, 2026 · Migrate subscriptions to Stripe Billing using Stripe APIs|Migrate subscriptions to Stripe Billing using Stripe APIs]] — Stripe Billing API migration guide for importing subscriptions, mapping legacy prices and scheduling future starts.\n+- [[source-stripe-subscriptions-overview#December 29, 2026 · How subscriptions work|How subscriptions work]] — Stripe Billing subscription lifecycle guide covering delayed payment failures, renewal retries and access decisions by subscription status\n+- [[source-stripe-billing-subscriptions-quantities#December 29, 2026 · Set product or subscription quantities|Set product or subscription quantities]] — Stripe Billing guide to grouping subscription items, setting licensed quantities and configuring a meter for the email pricing example.\n+- [[source-stripe-payments-checkout-subscriptions-update-payment-details#December 29, 2026 · Update payment details|Update payment details]] — December 2026 Stripe Checkout guide to choosing payment methods in setup mode and updating Customer or Subscription defaults for future invoices."
+      }
+    },
+    "evidence": {
+      "S1131": "2216909ce5f90f078568fd5a952a26d5eccf363c20582502b25b57dbe642a127",
+      "S1176": "6a056f06399e0af66eadd3fe771f1026025337ceb279409a6a5e021fe41d9bd4",
+      "S1194": "7355ac1ab1e96791b19e9db7d0c29124da123dac939d0d920f21f578aa198bda",
+      "S1196": "40e98050f21ce7058a2c54053cfcbef8eeccbb197c9e1a59ed543489b4a6a77c",
+      "S1220": "d66c8722738b0d3cf735e24bd8dfa8de9374edf5d21843f666ff78cd5251cf4d",
+      "S1234": "ed30c9d3ca54168e4f644b50af1ef94fcbc0215414f0931793e8e49244dc0709",
+      "S3829": "22084aacf20a7a47352fa8c5fb8f39048386f8428b01105d64987757cd83724b"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "All seven reciprocal captions match their December 29 chapters and preserve implementation scope. The revised delayed-payment outcome and Customer currency rules distinguish current guidance from November documentation. The billing-anchor preview retains its version and flexible-mode restriction. Checkout setup, migration, pricing and quantity guidance remain distinct, with material source warnings preserved. No material contradiction or navigation error was identified in the supplied changes.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T12:47:30+00:00",
+    "job": "S1131",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e7728a10ae09e2295b6913c4daca1d70f7980055913ea4349080672ed78a5040",
+    "deadline": 165,
+    "bytes": 70421,
+    "thread_sha256": "086f3451969213331991564726432e450a410fb8884c734183d67e75c20fe0dc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24831,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 90,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:47:46+00:00",
+    "elapsed": 15.81529458402656,
+    "answer": "747c5103dada2e44b426064811ea5be897bfc81e29fbc9ce2070a90c34d55681"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:47:30+00:00",
+    "job": "S1131",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e7728a10ae09e2295b6913c4daca1d70f7980055913ea4349080672ed78a5040",
+    "deadline": 165,
+    "bytes": 70421,
+    "thread_sha256": "086f3451969213331991564726432e450a410fb8884c734183d67e75c20fe0dc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24831,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 90,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:47:46+00:00",
+    "elapsed": 15.81529458402656,
+    "answer": "747c5103dada2e44b426064811ea5be897bfc81e29fbc9ce2070a90c34d55681"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "358ab4381ca33e126758d843fa400e7cdb68322e14fe2176ce85bfbb44ca27b1",
+    "outputs": {
+      "wiki/sources/source-stripe-billing-customer.md": "1ed87fe7b9cd7ba4aeabcc0643b6805d5e8bdca0bf9750f905aaaa29253cbf4e",
+      "wiki/sources/source-stripe-subscriptions-billing-cycle.md": "7b69527f632f81fa7ceebb72e65cc1d643d072f025d3621d38572340046b3229",
+      "wiki/sources/source-stripe-subscriptions-design-integration.md": "a96a33e8dd1aeb44b5e7efc0cd925ba8775d7ce4eb14189170526eb44d7d4d39",
+      "wiki/sources/source-stripe-subscriptions-migration-api.md": "253a52008eecb229c556f9b64423f69ebec753adc9ae5a4f9b276616dc34d76a",
+      "wiki/sources/source-stripe-subscriptions-overview.md": "78dd13a1408d090f0d70b11826590f3bb0b84ad2c71e008218dbdf9b7512acd0",
+      "wiki/sources/source-stripe-billing-subscriptions-quantities.md": "272479a255cf1a836410a541a8b8524dcbe42ec23f732f6ca66a962b1611d4ad",
+      "wiki/sources/source-stripe-payments-checkout-subscriptions-update-payment-details.md": "72ea9a6f0bde0f57fe2c8cd7135f80f1d40b7d2a1b4f3f3ee61f0f39d9113bab",
+      "wiki/concepts/stripe-subscriptions.md": "b15a0cd1b54162577cfe12a46c63e9c2378518000457f3862f3c71aa9785c38c"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "All seven reciprocal captions match their December 29 chapters and preserve implementation scope. The revised delayed-payment outcome and Customer currency rules distinguish current guidance from November documentation. The billing-anchor preview retains its version and flexible-mode restriction. Checkout setup, migration, pricing and quantity guidance remain distinct, with material source warnings preserved. No material contradiction or navigation error was identified in the supplied changes.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S1131",
+    "stage": "source",
+    "raw_sha256": "b52aa65ed20ade9053ffed5f1f49e294a4fa80898968d1aa090eee3a421b423d",
+    "result_sha256": "a378279c461495a72a6958537d852f673018582a4c4927cacbf5e8c512f72651",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1131",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billing-customer.md",
+    "canonical_url": "https://docs.stripe.com/billing/customer",
+    "raw_path": "raw/stripe-billing-customer-2026-12-29.md",
+    "raw_sha256": "b52aa65ed20ade9053ffed5f1f49e294a4fa80898968d1aa090eee3a421b423d",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "2732d2f240617812e3669e013ea448dc204b49096a29a72268f33b99536f3026",
+    "concept_baseline": "eb1f4646c3ee5d1a713de1fc3c111f33d0f3f919d7e12484037bfb63abd2d90e"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1131",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Billing Customers\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/customer\"\nraw_files:\n  - \"stripe-billing-customer-2026-12-29.md\"\n  - \"stripe-billing-customer-2026-11-07.md\"\ntags: [stripe, billing, customers, invoices, currencies]\n---\n\n## December 29, 2026 · Customers\n\nStripe Billing can bill the same Customer in other currencies, but that Customer can’t have two active subscriptions in different currencies. The default currency remains permanently fixed once assigned or when an invoice, invoice item or credit balance is created.\n\n- Create a `Customer` before creating a subscription in the v1 flow. The guide also describes customer-configured Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users (lines 13–15, 59–71 and 149–155).\n- Stripe collects payments through payment methods. Customer invoice balance credits reduce the amount to collect and are distinct from billing credit grants and cash balances. Credit and debit adjustments apply to future invoices (lines 107–109 and 170–172).\n- Use `tax_exempt` values `none`, `exempt` and `reverse` for normal taxation, exemption and explicit reverse charge respectively. Stripe Tax can automatically apply reverse charge to a taxable customer based on the tax ID and jurisdictions involved (lines 131–143).\n\nOn November 7, 2026, the guide called Customers single-currency and directed businesses to create a Customer per currency (lines 107–116 and 167–169). On December 29, 2026, it directs businesses to multi-currency customers while retaining the default currency lock and ruling out two active subscriptions in different currencies for one Customer (lines 107–113 and 178–180). It also separates invoice credits from payment methods, explains automatic reverse charge for taxable customers and adds Global Payouts to the Accounts v2 general availability statement (November 7 lines 13–15, 109–112, 128–132 and 159–161, December 29 lines 13–15, 109, 125–143 and 170–172).\n\nEvidence — [[raw/stripe-billing-customer-2026-12-29|Customers, December 29]] · Payment, lines 107–113, and Set the currency for a customer, lines 178–180. See Choose a customer’s tax status, lines 131–143, for reverse charge.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] Billing Customers guide covers Customers v1 as a store for billing profiles, payment methods, tax information, subscriptions and invoices. It presents customer-configured Accounts v2 as an alternative and describes that API as generally available for Connect users and in public preview for other Stripe users (raw lines 7–15).\n\n## Customer profile and billing\n\nFor a minimal Billing profile, the guide recommends an email address, name and an internal customer reference in metadata. Dashboard creation instructions call for at least name and account email. The API example uses a Customer and an invoice default payment method. Consult the separate Create API for parameter requirements. Billing address, shipping address, ordered `preferred_locales`, invoice customization and tax settings have independent fields (raw lines 25–37, 59–105 and 118–132).\n\n## Billing currency and balance\n\nFor this Customers v1 Billing path, the guide says the Customer’s recurring billing currency locks when it is explicitly set or when an invoice, invoice item or credit balance is created. It directs merchants billing one entity in multiple currencies to use a Customer for each currency (raw lines 107–116 and 167–169).\n\nA Customer credit balance records credit and debit adjustments and applies the resulting balance to future invoices. See the separate balance guide for available credit and cash balance flows (raw lines 159–161). The Billing guide separately covers subscription setup, manual one-off invoices and tax IDs (raw lines 134–165).\n\n## Related Pages\n\n- [[stripe-subscriptions#Customer Models]] — Customers v1 and customer-configured Accounts v2.\n- [[source-stripe-api-customers-object]] — Customers v1 object fields.\n- [[source-stripe-api-customers-create]] — Customers v1 Create parameters.\n- [[source-stripe-customer-balance]] — Invoice credit and the distinct cash balance.\n- [[source-stripe-accounts-v2-use-accounts-as-customers]] — Accounts v2 customer modeling.\n\n## Raw Sources\n\n- [[raw/stripe-billing-customer-2026-12-29|December 29, 2026 · Customers]]\n\n- [[raw/stripe-billing-customer-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "Invoice balance credits are also called customer credit balances. They aren’t billing credit grants or cash balances.",
+        "location": "L109"
+      },
+      {
+        "text": "A customer can’t have two active subscriptions in different currencies.",
+        "location": "L113"
+      },
+      {
+        "text": "Stripe Tax determines this treatment based on their tax ID and the jurisdictions involved.",
+        "location": "L141"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1131-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-customer#December 29, 2026 · Customers|Customers]] — Stripe Billing Customers guide, December 29, 2026 — default currency lock, multi-currency billing and the active subscription currency limit.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-customer-2026-12-29.md",
+    "raw_sha256": "b52aa65ed20ade9053ffed5f1f49e294a4fa80898968d1aa090eee3a421b423d",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1131",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and both standalone answers. December lines 109–113 and 178–180 distinguish the permanent default currency lock from multi-currency billing and preserve the restriction on active subscriptions. November lines 114–116 and 167–169 support the earlier guidance. The chapter accurately describes invoice balance credits, automatic reverse charge, the v1 Customer prerequisite and the documented Accounts v2 availability scope. All three quotations match their stated locations. The reciprocal route identifies the correct dated chapter and distinguishes the updated guidance from the historical concept wording. No material omissions or unresolved local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1131-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:29:37+00:00",
+    "job": "S1131",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "859681ba11cbcbb7fd32b2979eacb509f1d47e11e2b05e9bbef1b420edc39bee",
+    "deadline": 165,
+    "bytes": 58939,
+    "thread_sha256": "14ad58a41a6dcdb353fbf7c3cb2c8af6c933c67d1dcd4d09a16ae4e3dded65be",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21850,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 223,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-29T12:29:52+00:00",
+    "elapsed": 14.958308167057112,
+    "answer": "e69fa259a11f3297861680cc11a0f89f6b972a1a0b6c01bdd31fda4773bfffb8"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:29:37+00:00",
+    "job": "S1131",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "859681ba11cbcbb7fd32b2979eacb509f1d47e11e2b05e9bbef1b420edc39bee",
+    "deadline": 165,
+    "bytes": 58939,
+    "thread_sha256": "14ad58a41a6dcdb353fbf7c3cb2c8af6c933c67d1dcd4d09a16ae4e3dded65be",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21850,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 223,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-29T12:29:52+00:00",
+    "elapsed": 14.958308167057112,
+    "answer": "e69fa259a11f3297861680cc11a0f89f6b972a1a0b6c01bdd31fda4773bfffb8"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 109,
+        "text": "Invoice balance credits are also called customer credit balances. They aren’t billing credit grants or cash balances."
+      },
+      {
+        "line": 113,
+        "text": "A customer can’t have two active subscriptions in different currencies."
+      },
+      {
+        "line": 141,
+        "text": "Stripe Tax determines this treatment based on their tax ID and the jurisdictions involved."
+      }
+    ],
+    "summary": "Stripe Billing can bill the same Customer in other currencies, but that Customer can’t have two active subscriptions in different currencies. The default currency remains permanently fixed once assigned or when an invoice, invoice item or credit balance is created.",
+    "details": "- Create a `Customer` before creating a subscription in the v1 flow. The guide also describes customer-configured Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users (lines 13–15, 59–71 and 149–155).\n- Stripe collects payments through payment methods. Customer invoice balance credits reduce the amount to collect and are distinct from billing credit grants and cash balances. Credit and debit adjustments apply to future invoices (lines 107–109 and 170–172).\n- Use `tax_exempt` values `none`, `exempt` and `reverse` for normal taxation, exemption and explicit reverse charge respectively. Stripe Tax can automatically apply reverse charge to a taxable customer based on the tax ID and jurisdictions involved (lines 131–143).",
+    "change": "On November 7, 2026, the guide called Customers single-currency and directed businesses to create a Customer per currency (lines 107–116 and 167–169). On December 29, 2026, it directs businesses to multi-currency customers while retaining the default currency lock and ruling out two active subscriptions in different currencies for one Customer (lines 107–113 and 178–180). It also separates invoice credits from payment methods, explains automatic reverse charge for taxable customers and adds Global Payouts to the Accounts v2 general availability statement (November 7 lines 13–15, 109–112, 128–132 and 159–161, December 29 lines 13–15, 109, 125–143 and 170–172).",
+    "locator": "Payment, lines 107–113, and Set the currency for a customer, lines 178–180. See Choose a customer’s tax status, lines 131–143, for reverse charge.",
+    "caption": "Stripe Billing Customers guide, December 29, 2026 — default currency lock, multi-currency billing and the active subscription currency limit.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe Billing guide explains how to configure Customers for subscriptions and one-off invoices. In the v1 subscription flow, create the `Customer` first and use it with one or more prices. A single Customer can’t have two active subscriptions in different currencies, even when using multi-currency billing (lines 17–19, 59–71, 107–113 and 149–166).",
+      "On November 7, 2026, Stripe directed businesses to create a separate Customer for each currency (lines 114–116). On December 29, 2026, the guide directs businesses to use multi-currency customers for other currencies, but one Customer can’t have two active subscriptions in different currencies (lines 111–113). Plan around that subscription limit rather than assuming every additional billing currency requires another Customer. Both captures retain the permanent currency lock on assignment or creation of an invoice, invoice item or credit balance, which December identifies as the default currency lock (November 7 lines 167–169, December 29 lines 111 and 178–180)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:29:13+00:00",
+    "job": "S1131",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e412cbacac4dd61612fe9789ee67f16965c19e92b2f03e62d366d6f16ef47479",
+    "deadline": 165,
+    "bytes": 53075,
+    "thread_sha256": "9f4b7cb98123871e6d44cac1962ed8b2c715a1cbc9c9de4a9916512d8d6701ed",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20375,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 760,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:29:37+00:00",
+    "elapsed": 23.84657895890996,
+    "answer": "609dccb0cd39aadbe223fa17b05d4bcda4c0b82e08a748e6992371673e8289bf"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:29:13+00:00",
+    "job": "S1131",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e412cbacac4dd61612fe9789ee67f16965c19e92b2f03e62d366d6f16ef47479",
+    "deadline": 165,
+    "bytes": 53075,
+    "thread_sha256": "9f4b7cb98123871e6d44cac1962ed8b2c715a1cbc9c9de4a9916512d8d6701ed",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20375,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 760,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:29:37+00:00",
+    "elapsed": 23.84657895890996,
+    "answer": "609dccb0cd39aadbe223fa17b05d4bcda4c0b82e08a748e6992371673e8289bf"
+  },
+  "source/approved.json": {
+    "job": "S1131",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1131",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Billing Customers\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/customer\"\nraw_files:\n  - \"stripe-billing-customer-2026-12-29.md\"\n  - \"stripe-billing-customer-2026-11-07.md\"\ntags: [stripe, billing, customers, invoices, currencies]\n---\n\n## December 29, 2026 · Customers\n\nStripe Billing can bill the same Customer in other currencies, but that Customer can’t have two active subscriptions in different currencies. The default currency remains permanently fixed once assigned or when an invoice, invoice item or credit balance is created.\n\n- Create a `Customer` before creating a subscription in the v1 flow. The guide also describes customer-configured Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users (lines 13–15, 59–71 and 149–155).\n- Stripe collects payments through payment methods. Customer invoice balance credits reduce the amount to collect and are distinct from billing credit grants and cash balances. Credit and debit adjustments apply to future invoices (lines 107–109 and 170–172).\n- Use `tax_exempt` values `none`, `exempt` and `reverse` for normal taxation, exemption and explicit reverse charge respectively. Stripe Tax can automatically apply reverse charge to a taxable customer based on the tax ID and jurisdictions involved (lines 131–143).\n\nOn November 7, 2026, the guide called Customers single-currency and directed businesses to create a Customer per currency (lines 107–116 and 167–169). On December 29, 2026, it directs businesses to multi-currency customers while retaining the default currency lock and ruling out two active subscriptions in different currencies for one Customer (lines 107–113 and 178–180). It also separates invoice credits from payment methods, explains automatic reverse charge for taxable customers and adds Global Payouts to the Accounts v2 general availability statement (November 7 lines 13–15, 109–112, 128–132 and 159–161, December 29 lines 13–15, 109, 125–143 and 170–172).\n\nEvidence — [[raw/stripe-billing-customer-2026-12-29|Customers, December 29]] · Payment, lines 107–113, and Set the currency for a customer, lines 178–180. See Choose a customer’s tax status, lines 131–143, for reverse charge.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] Billing Customers guide covers Customers v1 as a store for billing profiles, payment methods, tax information, subscriptions and invoices. It presents customer-configured Accounts v2 as an alternative and describes that API as generally available for Connect users and in public preview for other Stripe users (raw lines 7–15).\n\n## Customer profile and billing\n\nFor a minimal Billing profile, the guide recommends an email address, name and an internal customer reference in metadata. Dashboard creation instructions call for at least name and account email. The API example uses a Customer and an invoice default payment method. Consult the separate Create API for parameter requirements. Billing address, shipping address, ordered `preferred_locales`, invoice customization and tax settings have independent fields (raw lines 25–37, 59–105 and 118–132).\n\n## Billing currency and balance\n\nFor this Customers v1 Billing path, the guide says the Customer’s recurring billing currency locks when it is explicitly set or when an invoice, invoice item or credit balance is created. It directs merchants billing one entity in multiple currencies to use a Customer for each currency (raw lines 107–116 and 167–169).\n\nA Customer credit balance records credit and debit adjustments and applies the resulting balance to future invoices. See the separate balance guide for available credit and cash balance flows (raw lines 159–161). The Billing guide separately covers subscription setup, manual one-off invoices and tax IDs (raw lines 134–165).\n\n## Related Pages\n\n- [[stripe-subscriptions#Customer Models]] — Customers v1 and customer-configured Accounts v2.\n- [[source-stripe-api-customers-object]] — Customers v1 object fields.\n- [[source-stripe-api-customers-create]] — Customers v1 Create parameters.\n- [[source-stripe-customer-balance]] — Invoice credit and the distinct cash balance.\n- [[source-stripe-accounts-v2-use-accounts-as-customers]] — Accounts v2 customer modeling.\n\n## Raw Sources\n\n- [[raw/stripe-billing-customer-2026-12-29|December 29, 2026 · Customers]]\n\n- [[raw/stripe-billing-customer-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "Invoice balance credits are also called customer credit balances. They aren’t billing credit grants or cash balances.",
+          "location": "L109"
+        },
+        {
+          "text": "A customer can’t have two active subscriptions in different currencies.",
+          "location": "L113"
+        },
+        {
+          "text": "Stripe Tax determines this treatment based on their tax ID and the jurisdictions involved.",
+          "location": "L141"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1131-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billing-customer#December 29, 2026 · Customers|Customers]] — Stripe Billing Customers guide, December 29, 2026 — default currency lock, multi-currency billing and the active subscription currency limit.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-customer-2026-12-29.md",
+      "raw_sha256": "b52aa65ed20ade9053ffed5f1f49e294a4fa80898968d1aa090eee3a421b423d",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 109,
+          "text": "Invoice balance credits are also called customer credit balances. They aren’t billing credit grants or cash balances."
+        },
+        {
+          "line": 113,
+          "text": "A customer can’t have two active subscriptions in different currencies."
+        },
+        {
+          "line": 141,
+          "text": "Stripe Tax determines this treatment based on their tax ID and the jurisdictions involved."
+        }
+      ],
+      "summary": "Stripe Billing can bill the same Customer in other currencies, but that Customer can’t have two active subscriptions in different currencies. The default currency remains permanently fixed once assigned or when an invoice, invoice item or credit balance is created.",
+      "details": "- Create a `Customer` before creating a subscription in the v1 flow. The guide also describes customer-configured Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users (lines 13–15, 59–71 and 149–155).\n- Stripe collects payments through payment methods. Customer invoice balance credits reduce the amount to collect and are distinct from billing credit grants and cash balances. Credit and debit adjustments apply to future invoices (lines 107–109 and 170–172).\n- Use `tax_exempt` values `none`, `exempt` and `reverse` for normal taxation, exemption and explicit reverse charge respectively. Stripe Tax can automatically apply reverse charge to a taxable customer based on the tax ID and jurisdictions involved (lines 131–143).",
+      "change": "On November 7, 2026, the guide called Customers single-currency and directed businesses to create a Customer per currency (lines 107–116 and 167–169). On December 29, 2026, it directs businesses to multi-currency customers while retaining the default currency lock and ruling out two active subscriptions in different currencies for one Customer (lines 107–113 and 178–180). It also separates invoice credits from payment methods, explains automatic reverse charge for taxable customers and adds Global Payouts to the Accounts v2 general availability statement (November 7 lines 13–15, 109–112, 128–132 and 159–161, December 29 lines 13–15, 109, 125–143 and 170–172).",
+      "locator": "Payment, lines 107–113, and Set the currency for a customer, lines 178–180. See Choose a customer’s tax status, lines 131–143, for reverse charge.",
+      "caption": "Stripe Billing Customers guide, December 29, 2026 — default currency lock, multi-currency billing and the active subscription currency limit.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe Billing guide explains how to configure Customers for subscriptions and one-off invoices. In the v1 subscription flow, create the `Customer` first and use it with one or more prices. A single Customer can’t have two active subscriptions in different currencies, even when using multi-currency billing (lines 17–19, 59–71, 107–113 and 149–166).",
+        "On November 7, 2026, Stripe directed businesses to create a separate Customer for each currency (lines 114–116). On December 29, 2026, the guide directs businesses to use multi-currency customers for other currencies, but one Customer can’t have two active subscriptions in different currencies (lines 111–113). Plan around that subscription limit rather than assuming every additional billing currency requires another Customer. Both captures retain the permanent currency lock on assignment or creation of an invoice, invoice item or credit balance, which December identifies as the default currency lock (November 7 lines 167–169, December 29 lines 111 and 178–180)."
+      ]
+    },
+    "review": {
+      "job_id": "S1131",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and both standalone answers. December lines 109–113 and 178–180 distinguish the permanent default currency lock from multi-currency billing and preserve the restriction on active subscriptions. November lines 114–116 and 167–169 support the earlier guidance. The chapter accurately describes invoice balance credits, automatic reverse charge, the v1 Customer prerequisite and the documented Accounts v2 availability scope. All three quotations match their stated locations. The reciprocal route identifies the correct dated chapter and distinguishes the updated guidance from the historical concept wording. No material omissions or unresolved local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1131-route"
+      ]
+    },
+    "review_sha256": "e69fa259a11f3297861680cc11a0f89f6b972a1a0b6c01bdd31fda4773bfffb8",
+    "worker_sha256": "609dccb0cd39aadbe223fa17b05d4bcda4c0b82e08a748e6992371673e8289bf",
+    "baseline": "2732d2f240617812e3669e013ea448dc204b49096a29a72268f33b99536f3026"
+  }
+}

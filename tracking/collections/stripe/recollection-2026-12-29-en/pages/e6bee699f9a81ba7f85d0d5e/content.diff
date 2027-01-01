@@ -1,0 +1,116 @@
+--- raw/stripe-issuing-funding-post-fund-2026-11-07.md
++++ raw/stripe-issuing-funding-post-fund-2026-12-29.md
+@@ -120,7 +120,7 @@
+ To fund Stripe daily based on the `due_at` timestamp for the total amount you owe, use any of the following methods:
+ 
+ - **Same-day wires**: You can initiate a same-day wire from your bank to your Stripe Issuing balance to pay off a `FundingObligation`. Use the [FundingInstructions API](https://docs.stripe.com/api/issuing/funding_instructions.md) to retrieve the account and routing number for your Issuing balance, and use that as the destination for the wire.
+-- **Balance Transfers**: Within the US, you can move money instantly from your Stripe payments balance to your Issuing balance and use it to pay off your `FundingObligation` through the Dashboard or the API (reach out to Stripe to be gated into the API).
++- **Balance Transfers**: Within the US, you can move money instantly from your Stripe payments balance to your Issuing balance and use it to pay off your `FundingObligation` through the Dashboard or the API. (Contact Stripe to request API access.)
+ - **Existing pre-funded Issuing balance**: Stripe applies any pre-funded or over-funded amounts from the previous day to your next `FundingObligation`.
+ 
+ After Stripe receives the full amount owed on the `FundingObligation`, we update its status and amounts and trigger an `issuing_funding_obligation.updated` webhook event.
+@@ -173,8 +173,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -d funding_obligation_for_account=ifo_123
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -d "funding_obligation_for_account={{FUNDING_OBLIGATION_ID}}"
+ ```
+ 
+ #### Example response 
+@@ -190,7 +190,7 @@
+       "object": "issuing.transaction",
+       // various other fields
+       "funding_obligation_for_platform": null,
+-      "funding_obligation_for_account": "ifo_123",
++      "funding_obligation_for_account": "{{FUNDING_OBLIGATION_ID}}",
+       // various other fields
+     },
+     {
+@@ -198,7 +198,7 @@
+       "object": "issuing.transaction",
+       // various other fields
+       "funding_obligation_for_platform": null,
+-      "funding_obligation_for_account": "ifo_123",
++      "funding_obligation_for_account": "{{FUNDING_OBLIGATION_ID}}",
+       // various other fields
+     },
+     {...}
+@@ -213,9 +213,9 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d funding_obligation_for_platform=ifo_123
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "funding_obligation_for_platform={{FUNDING_OBLIGATION_ID}}"
+ ```
+ 
+ #### Example response 
+@@ -230,7 +230,7 @@
+       "id": "ipi_123",
+       "object": "issuing.transaction",
+       // various other fields
+-      "funding_obligation_for_platform": "ifo_123",
++      "funding_obligation_for_platform": "{{FUNDING_OBLIGATION_ID}}",
+       "funding_obligation_for_account": "ifo_456",
+       // various other fields
+     },
+@@ -238,7 +238,7 @@
+       "id": "ipi_123",
+       "object": "issuing.transaction",
+       // various other fields
+-      "funding_obligation_for_platform": "ifo_123",
++      "funding_obligation_for_platform": "{{FUNDING_OBLIGATION_ID}}",
+       "funding_obligation_for_account": "ifo_789",
+       // various other fields
+     },
+@@ -445,7 +445,7 @@
+ 
+ ### Replenish your reserve
+ 
+-If Stripe draws from your reserve to pay off a `FundingObligation`, you must replenish the funds in your reserve to the minimum `reserve_amount` on your `CreditPolicy`. Stripe generates a `FundingObligation` for the reserve that notifies you of the amount and time by which you must replenish the reserve. You’ll also receive an `issuing_funding_obligation.created` webhook. To replenish your reserve, you must push funds using the same reserve balance `FundingInstruction` used previously. You must replenish your reserve by the `due_at` timestamp on the `FundingObligation`.
++If Stripe draws from your reserve to pay off a `FundingObligation`, you must replenish the funds in your reserve to the minimum `required_reserve_amount` on your `CreditPolicy`. Stripe generates a `FundingObligation` for the reserve that notifies you of the amount and time by which you must replenish the reserve. You’ll also receive an `issuing_funding_obligation.created` webhook. To replenish your reserve, you must push funds using the same reserve balance `FundingInstruction` used previously. You must replenish your reserve by the `due_at` timestamp on the `FundingObligation`.
+ 
+ ```json
+ {
+@@ -463,7 +463,7 @@
+ }
+ ```
+ 
+-### Listening for updated reserve requirements
++### Listen for updated reserve requirements 
+ 
+ Your required reserve amount might change as your program scales, which results in an update to the `required_reserve_amount` field in your `CreditPolicy`. If your reserve requirement increases due to growth in your program, your exposure limit also scales appropriately. Listen for the `issuing_credit_policy.updated` webhook for notification of any changes.
+ 
+@@ -497,7 +497,7 @@
+ 
+ ## Card program available spend 
+ 
+-Stripe doesn’t currently provide a field or balance that shows the amount your card program has available to spend. You can compute this number with the following formula:
++Stripe doesn’t provide a field or balance that shows the amount your card program has available to spend. You can compute this number with the following formula:
+ 
+ |  |
+ | available credit = `credit_limit_amount` + issuing balance (issuing balance might be negative due to additional spend allowed by the exposure limit) |
+@@ -534,7 +534,7 @@
+ ```json
+ {
+   "id": "iauth_123",
+-  "object": "issuing_authorization",
++  "object": "issuing.authorization",
+   "approved": false,
+   ...,
+   "status": "closed",
+@@ -556,7 +556,7 @@
+ ```json
+ {
+   "id": "iauth_123",
+-  "object": "issuing_authorization",
++  "object": "issuing.authorization",
+   "approved": false,
+   // other fields...
+   "status": "closed",

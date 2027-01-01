@@ -1,0 +1,75 @@
+{
+  "job_id": "issuing-credit-manage-credit-terms",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/credit/manage-credit-terms",
+  "raw_path": "raw/stripe-issuing-credit-manage-credit-terms-2026-11-07.md",
+  "raw_sha256": "25409364c92ddbd713bac09e9d074ebef2827265a7f90c88028c6a1673c66a1e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 178
+    }
+  ],
+  "quotes": [
+    {
+      "text": "it can lead to instant authorization declines if the account has already spent more than the new `credit_limit_amount`.",
+      "location": "raw/stripe-issuing-credit-manage-credit-terms-2026-11-07.md:47"
+    },
+    {
+      "text": "The activation timestamp of the credit policy must be at the 00:00 UTC mark.",
+      "location": "raw/stripe-issuing-credit-manage-credit-terms-2026-11-07.md:66"
+    },
+    {
+      "text": "You can reactivate the `CreditPolicy` at any time.",
+      "location": "raw/stripe-issuing-credit-manage-credit-terms-2026-11-07.md:124"
+    },
+    {
+      "text": "authorizations that happened before deactivation can be captured up to 31 days later.",
+      "location": "raw/stripe-issuing-credit-manage-credit-terms-2026-11-07.md:157"
+    },
+    {
+      "text": "If you request the capability for the same connected account again, they don’t need to re-accept the terms.",
+      "location": "raw/stripe-issuing-credit-manage-credit-terms-2026-11-07.md:163"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider routes",
+      "finding": "Points Stripe documentation lookup to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing family and Stripe Issuing concept",
+      "finding": "Provides authorizations, transactions and funding instructions, without CreditPolicy period and capability transition boundaries."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Overview, Authorizations and transactions, Funding",
+      "finding": "Distinguishes capture from authorization and routes general funding. The credit terms lifecycle and deactivation effects are a retrieval gap."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions.md",
+      "scope": "Overview and Transaction events",
+      "finding": "Catalogs Issuing transaction operations and events, leaving the dated credit-policy deactivation grace window to this guide."
+    }
+  ],
+  "findings": [
+    "Connected-account limit changes are immediate, unlike scheduling a replacement period under upcoming_attributes with effective_at at midnight UTC.",
+    "The scheduled change finalizes the old period's obligation and starts a new obligation. A period-change notification is recommended and can be policy-dependent.",
+    "CreditPolicy deactivation is temporary, requires nonnegative connected balance and has post-deactivation cleared transaction obligation updates up to the stated 31-day window.",
+    "Capability revocation requires deactivation first and a nonnegative balance. Re-request on the same account has a specific terms qualification, and active card_issuing still requires separate funding."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The primary source adds CreditPolicy timing semantics, balance-gated deactivation and revocation ordering, consequences for authorizations and clearing, and same-account re-request scope.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-credit-manage-credit-terms.md under wiki/stripe-index.md#api/issuing. Link wiki/concepts/stripe-issuing.md#Funding and #Authorizations and transactions and the existing Issuing Transactions API as separate object context.",
+  "uncertainties": [
+    "The response snippets illustrate a dated preview and do not establish a universal endpoint, observed execution or future entitlement.",
+    "The 31-day statement is about capturing pre-deactivation authorizations and associated updates, not a general capture window for every Issuing or merchant transaction.",
+    "The past-credit-period values in response snippets are illustrative and do not establish a validated event trace."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/credit/manage-credit-terms documents Connected Account credit management using its dated singular credit_policy endpoint and issuing_credit_beta=v1 preview example. Credit-limit changes update immediately and trigger issuing_credit_policy.updated. A decrease can trigger immediate authorization declines if existing spend exceeds the new limit (raw lines 9-47). For credit period changes, stage upcoming_attributes with effective_at at 00:00 UTC; the guide recommends notifying the account subject to its collections and servicing policy. The scheduled activation copies the upcoming attributes, raises the policy update event, finalizes the previous FundingObligation and creates the new one (raw lines 49-120). Deactivation is temporary and requires a zero or positive connected-account balance. With insufficient connected funds, authorizations decline; the policy can be reactivated. Policy deactivation emits an update and FundingObligation updates continue over the next 31 days to account for late capture of pre-deactivation authorizations (raw lines 122-157). To revoke funding_credit, ensure the policy is inactive and the balance is nonnegative. A future re-request on the same account does not require terms reacceptance according to the guide. Active card_issuing can continue with funds in the connected Issuing balance. Created and updated policy event locators are distinct (raw lines 159-178). Dated example responses do not establish new account eligibility or completed execution.",
+    "Q2": "https://docs.stripe.com/issuing/credit/manage-credit-terms is source_required under wiki/stripe-index.md#api/issuing and wiki/concepts/stripe-issuing.md#Funding. Generic transaction and authorization sources establish their own operation layers. This guide adds immediate versus scheduled credit changes, the old/new obligation effects, reversible deactivation and the stricter sequence for capability revocation (raw lines 11-47, raw lines 49-120, raw lines 122-171). Preserve connected-account scope, midnight UTC, nonnegative balance, exact terms and late-capture limits, and the dated preview scope. Linked policy, transaction and FundingObligation references are navigation (raw lines 9-13, raw lines 120-124, raw lines 157-171)."
+  }
+}

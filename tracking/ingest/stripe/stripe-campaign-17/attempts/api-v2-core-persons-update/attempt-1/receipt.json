@@ -1,0 +1,79 @@
+{
+  "job_id": "api-v2-core-persons-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/persons/update",
+  "raw_path": "raw/stripe-api-v2-core-persons-update-2026-11-07.md",
+  "raw_sha256": "bb06dc66bd38af35edb97cf12d6120cd739e84ab5da103109c48d66f7a81ddc1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 193
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates a Person associated with an Account.",
+      "location": "raw/stripe-api-v2-core-persons-update-2026-11-07.md:7"
+    },
+    {
+      "text": "A person token is created with one account but used on a different account.",
+      "location": "raw/stripe-api-v2-core-persons-update-2026-11-07.md:168"
+    },
+    {
+      "text": "Person is designated as both legal guardian and representative.",
+      "location": "raw/stripe-api-v2-core-persons-update-2026-11-07.md:172"
+    },
+    {
+      "text": "Person token required for platforms in mandated countries (e.g., France).",
+      "location": "raw/stripe-api-v2-core-persons-update-2026-11-07.md:178"
+    },
+    {
+      "text": "Account cannot exceed a configured concurrency rate limit on updates.",
+      "location": "raw/stripe-api-v2-core-persons-update-2026-11-07.md:193"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Accounts v2 and Persons lookup, including lines 800, 819 and 1145–1153",
+      "finding": "Indexes generic API v2 and the v1 Persons family."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "lines 12–20",
+      "finding": "JSON request and versioning context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-persons-update.md",
+      "scope": "lines 12–26",
+      "finding": "Separate v1 Person update with v1 token and reacceptance rules."
+    }
+  ],
+  "findings": [
+    "The v2 update targets a Person nested under an Account, with JSON options for identity, terms, relationship and a Person Token.",
+    "Role and token checks are consequential: guardian and representative restrictions, token account binding and mandated-country requirement, with update concurrency 429."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "v1 Persons guidance differs in field names and evidence. The v2-specific account binding, guardian checks and eligibility errors merit a separate route.",
+  "proposed_routing": "Add a v2 Persons update source linked from the v1 Persons comparator and Accounts v2/API v2 entries.",
+  "uncertainties": [
+    "The example combines a test-looking identifier with `livemode=true`; request outcome, role eligibility and the exact token-excluded field set are unverified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/persons/update documents JSON `POST /v2/core/accounts/{account}/persons/{person}` with a bearer secret, showing a date-of-birth change at version `2026-10-28.endive` (raw lines 5-22). Optional fields include addresses and names, terms attestations, documents, identification numbers, `person_token`, and business relationship. It returns a Person object (raw lines 67-140). Errors cover account access/compatibility, only one guardian or representative, and additional terms signed by someone other than the legal guardian. A guardian requires an existing representative and cannot also be the representative. The table also documents immutable identity fields, account-bound tokens, disallowed token/parameter combinations, mandatory tokens in some platform countries such as France, ownership constraints, wrong v1 IDs and update concurrency 429 (raw lines 142-193). The example's identifier starts with `person_test_` but the response says `livemode=true`; it does not establish mode semantics or a successful live update (raw lines 26-64).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/v2/core/persons/update. Stripe index surfaces the v1 update source and a general API v2 overview. Those explain versioned routes and separate v1 field rules, while the v2 capture is factual evidence of account-bound tokens and guardian/representative constraints (raw lines 146-178). The Person object and query links serve as navigation (raw lines 67-140). A v2 update route should preserve exact error conditions, the nonnumeric concurrency limit, mandated country qualification and the dated example evidence gap (raw lines 12-22, raw lines 26-64 and raw lines 183-193)."
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "job_id": "api-terminal-readers-reload-gift-card",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/readers/reload_gift_card",
+  "raw_path": "raw/stripe-api-terminal-readers-reload-gift-card-2026-11-07.md",
+  "raw_sha256": "60bf800abd1c4fb8e24607cae16a529d30595078ecf736d7bf6ec3061f28f4fe",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 81
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Initiates a gift card reload flow on a Reader by adding the specified amount to its balance.",
+      "location": "raw/stripe-api-terminal-readers-reload-gift-card-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"in_progress\"",
+      "location": "raw/stripe-api-terminal-readers-reload-gift-card-2026-11-07.md:40"
+    },
+    {
+      "text": "The amount to add to the gift card balance, in the smallest currency unit.",
+      "location": "raw/stripe-api-terminal-readers-reload-gift-card-2026-11-07.md:59"
+    },
+    {
+      "text": "Enables cancel button on gift card operation screens.",
+      "location": "raw/stripe-api-terminal-readers-reload-gift-card-2026-11-07.md:74"
+    },
+    {
+      "text": "The Stripe account ID to process the gift card operation on behalf of.",
+      "location": "raw/stripe-api-terminal-readers-reload-gift-card-2026-11-07.md:77"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Terminal concept at line 1308 and Checkout redeem credits at line 91",
+      "finding": "The index covers Terminal and a separate Checkout credits path."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal.md",
+      "scope": "In-Person Fundamentals, lines 157–170",
+      "finding": "Current Terminal coverage has input and card data collection, with no distinct stored-value reload route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-collect-data.md",
+      "scope": "Key Details, lines 17–33",
+      "finding": "Explains reading magstripe data and backend token retrieval rather than a balance-mutating operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-methods-overview.md",
+      "scope": "Payment method family table at lines 28–35",
+      "finding": "Closed-loop gift cards have separate dated overview scope."
+    }
+  ],
+  "findings": [
+    "This Reader operation initiates a gift-card balance reload with required amount in smallest currency units, brand, supported lowercase currency and Reader ID. Captured brand enum lists SVS.",
+    "Optional cancellation enables the on-device cancel button. `on_behalf_of` specifies the Stripe account for the operation.",
+    "The dated simulated non-live example returns an updated Reader with an in-progress action."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A stored-value balance mutation is a distinct retrieval gap beyond existing magstripe-data and Checkout credits routes, with consequential account scope and initiation vs completion.",
+  "proposed_routing": "Create a dated Terminal Reader gift-card reload source under stripe-terminal#In-Person Fundamentals; cross-route adjacent gift-card reader operations as independently approved.",
+  "uncertainties": [
+    "The sample establishes neither a successful reload nor live funding, market or account eligibility. The payment method overview's private-preview scope should not be inherited from an adjacent capability without direct evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/readers/reload_gift_card initiates adding balance to a gift card on a Reader (raw lines 5-7). The sample sets up a simulated Reader and sends `Stripe-Version: 2026-10-28.endive` with `brand=svs`, `amount=5000`, and `currency=usd` (raw lines 9-27). The Reader ID, amount in smallest currency units, supported lowercase currency, and brand are required. The captured brand enum lists SVS. Optional `enable_customer_cancellation` enables the cancel button; `on_behalf_of` identifies the Stripe account for the operation (raw lines 56-77). The updated Reader fixture is non-live and `in_progress`, leaving balance completion, funding, eligibility, and rollout outside the evidence (raw lines 29-54, raw lines 79-81).",
+    "Q2": "https://docs.stripe.com/api/terminal/readers/reload_gift_card should receive `source_required` in Stripe Terminal In-Person Fundamentals. The existing swipe data guide describes reading gift-card track data and Checkout credits covers redemption in a different surface. This capture gives a distinct balance mutation, amount currency units, account scope, and initiation-return boundary (raw lines 5-7, raw lines 35-48, raw lines 58-81). Keep preview eligibility and live success unverified by the simulated fixture (raw lines 13-16, raw lines 39-48)."
+  }
+}

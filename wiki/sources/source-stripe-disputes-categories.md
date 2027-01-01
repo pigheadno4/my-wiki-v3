@@ -2,13 +2,32 @@
 title: "Stripe — Dispute Reason Code Categories"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/disputes/categories"
 raw_files:
+  - "stripe-disputes-categories-2026-12-29.md"
   - "stripe-disputes-categories-2026-11-07.md"
   - "stripe-disputes-categories-2026.md"
 tags: [stripe, disputes, chargebacks, dispute-categories, reason-codes, evidence, visa, mastercard, amex, discover, klarna, paypal, cash-app-pay, instant-bank-payments]
 ---
+
+## December 29, 2026 · Dispute reason code categories
+
+Businesses can use Stripe’s payment method tables to match a dispute reason to evidence for the claim and product type. For qualifying Visa fraud disputes, provide the evidence marked `Required for CE 3.0` on the response form.
+
+- Instant Bank Payments always use `debit_not_authorized`. The network reason code identifies the underlying ACH return. The guide directs businesses to separate evidence instructions for each return code.
+- Accept a dispute if you believe the payment was fraudulent. Visa accepts no evidence for code `10.5`. Contesting a Visa compliance dispute incurs a network fee in addition to applicable dispute fees. Stripe refunds the network fee if you win.
+
+On 2026-11-07, the fraud guidance pointed to Visa Compelling Evidence and the compliance section specified a 500 USD network fee or local equivalent (lines 496–498, 991–993). On 2026-12-29, the guide distinguishes Compelling Evidence badges from required response-form evidence for qualifying Visa CE 3.0 disputes and leaves the network fee amount unspecified. The exclusion for Visa `10.5` and the network fee refund on winning remain unchanged (lines 255–259, 530–532).
+
+Evidence — [[raw/stripe-disputes-categories-2026-12-29|Dispute reason code categories, December 29]] · Reason code categories, lines 11–118. Category defense guidelines, lines 120–122. Fraudulent, lines 234–259. Noncompliant, lines 528–536.
+
+Related — [[stripe]] · [[stripe-disputes]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -54,6 +73,8 @@ The guide describes Visa-only `noncompliant` disputes when an issuer believes a 
 - [[stripe-3d-secure]] — 3DS context
 
 ## Raw Sources
+
+- [[raw/stripe-disputes-categories-2026-12-29|December 29, 2026 · Dispute reason code categories]]
 
 - [[raw/stripe-disputes-categories-2026-11-07|Stripe dispute categories and evidence guidelines, captured 2026-11-07]]
 - [[raw/stripe-disputes-categories-2026|Stripe dispute categories and evidence guidelines, captured 2026-05-09]]

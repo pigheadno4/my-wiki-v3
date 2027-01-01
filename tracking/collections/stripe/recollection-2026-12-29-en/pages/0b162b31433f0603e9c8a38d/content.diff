@@ -1,0 +1,190 @@
+--- raw/stripe-radar-rules-supported-attributes-2026-11-07.md
++++ raw/stripe-radar-rules-supported-attributes-2026-12-29.md
+@@ -4,7 +4,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -33,6 +33,7 @@
+ | `fraudulent_dispute_score` (Recommended) | *Numeric* | 50 | The likelihood that a payment results in a fraudulent dispute. The values range between 0 (least likely) and 99 (most likely). Applies to card, ACH Direct Debit, and SEPA Direct Debit payments. |
+ | `early_fraud_warning_score` (Recommended) | *Numeric* | 50 | The likelihood that a cardholder reports a payment as fraudulent to their card issuer, which Stripe receives as an [early fraud warning](https://docs.stripe.com/disputes/measuring.md#early-fraud-warnings). The values range between 0 (least likely) and 99 (most likely). Applies to card payments only. |
+ | `fraudulent_payment_score` (Recommended) | *Numeric* | 50 | The likelihood that a payment is fraudulent, including fraud that’s never disputed or reported to the card network. The values range between 0 (least likely) and 99 (most likely). Applies to card payments only. |
++| `bank_initiated_return_score` (Recommended) (Private preview) | *Numeric* | 50 | The likelihood that a payment will fail because of a [bank-initiated return](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#bank-initiated-returns), such as insufficient funds. Values range from 0 (least likely) to 99 (most likely). Applies only to ACH Direct Debit payments using `us_bank_account` and SEPA Direct Debit payments. SEPA Direct Debit support is currently available only to businesses that process bank payments through Stripe. The legacy `ach_debit` payment method type isn’t supported. |
+ | `risk_level` | *Case-insensitive string* | normal | The risk level of a given payment, as determined by Stripe. The supported values are: **normal**, **elevated**, **highest**, **not\_assessed**. |
+ | `risk_score` | *Numeric* | 50 | The risk score of a given payment, as determined by Stripe. The values range between 0 (least risky) and 100 (riskiest). By default, a risk score of 65 or above corresponds to a risk level of **elevated**, while a risk score of 75 or above corresponds to a risk level of **highest**. You can adjust the thresholds at [Risk Settings](https://docs.stripe.com/radar/risk-settings.md). |
+ 
+@@ -59,7 +60,7 @@
+ 
+ | **Attribute** | **Type** | **Example value** | **Description** |
+ | --- | --- | --- | --- |
+-| `amount_in_xyz` | *Numeric* | 50 | The amount of the payment, converted to the currency specified by **xyz** (for example, **amount\_in\_usd**). Specify one of the following supported currencies and Stripe automatically calculates a [converted amount](https://docs.stripe.com/radar/rules/supported-attributes.md#card-amount) to use: **aed**, **ars**, **aud**, **brl**, **cad**, **chf**, **clp**, **cop**, **czk**, **dkk**, **eur**, **gbp**, **hkd**, **huf**, **idr**, **ils**, **inr**, **jpy**, **khr**, **krw**, **mxn**, **myr**, **nok**, **nzd**, **php**, **pln**, **ron**, **rub**, **sek**, **sgd**, **thb**, **try**, **twd**, or **usd**. For decimal currencies (for example, **usd**), rules use the base currency unit rather than sub units (for example, dollars, not cents). |
++| `amount_in_xyz` | *Numeric* | 50 | The amount of the payment, converted to the currency specified by **xyz** (for example, **amount\_in\_usd**). Specify one of the following supported currencies and Stripe automatically calculates a [converted amount](https://docs.stripe.com/radar/rules/reference.md#converted-amounts) to use: **aed**, **ars**, **aud**, **brl**, **cad**, **chf**, **clp**, **cop**, **czk**, **dkk**, **eur**, **gbp**, **hkd**, **huf**, **idr**, **ils**, **inr**, **jpy**, **khr**, **krw**, **mxn**, **myr**, **nok**, **nzd**, **php**, **pln**, **ron**, **rub**, **sek**, **sgd**, **thb**, **try**, **twd**, or **usd**. For decimal currencies (for example, **usd**), rules use the base currency unit rather than sub units (for example, dollars, not cents). |
+ | `average_usd_amount_attempted_on_customer_all_time` | *Numeric* | 50 | The average amount (in USD) of attempted transactions (charges) for the [Customer](https://docs.stripe.com/api/customers.md) object on your account within the past 5 years. This value includes payments from 2020 onward. |
+ | `average_usd_amount_successful_on_customer_all_time` | *Numeric* | 50 | The average amount (in USD) of charges that resulted in an authorization for the [Customer](https://docs.stripe.com/api/customers.md) object on your account. This value includes payments from 2020 onward. |
+ | `total_usd_amount_charged_on_customer_all_time` | *Numeric* | 50 | The total amount (in USD) of charges from the [Customer](https://docs.stripe.com/api/customers.md) object that were attempted on your account. This value includes payments from 2020 onward. |
+@@ -163,15 +164,16 @@
+ 
+ | **Attribute** | **Type** | **Example value** | **Description** |
+ | --- | --- | --- | --- |
+-| `payment_method_type` | *Case-insensitive string* | us_bank_account | The payment method used on the payment. The supported values are: **card**, **sepa\_debit**, and **us\_bank\_account** (ACH direct debit) |
++| `billing_reason` | *Case-insensitive string* | subscription_cycle | The reason the invoice associated with the payment was created, using the same values as the invoice’s [billing_reason](https://docs.stripe.com/api/invoices/object.md#invoice_object-billing_reason). For example, `subscription_create` indicates the first invoice for a new subscription, and `subscription_cycle` indicates a subscription entering a new billing period. This attribute is missing if the payment doesn’t have an associated invoice or the invoice doesn’t have a billing reason. |
++| `payment_method_type` | *Case-insensitive string* | us_bank_account | The payment method used on the payment, for example **card**, **sepa\_debit**, **us\_bank\_account** (ACH direct debit), or **bacs\_debit**. You can use any payment method type that [Radar supports](https://docs.stripe.com/radar/supported-payment-methods.md) for your account. |
+ | `charge_description` | *Case-insensitive string* | payment for order #12 | The description supplied with the payment. |
+ | `crypto_fingerprint` (early access) | *Case-sensitive string* | 424242TPSa0L4242 | The unique fingerprint of the crypto wallet used to make the payment. |
+ | `crypto_payins_network` (early access) | *Case-insensitive string* | ethereum | The blockchain network used for a crypto payment. |
+ | `crypto_payins_token_currency` (early access) | *Case-insensitive string* | USDC | The token currency used for a crypto payment. |
+-| `currency` | *Case-insensitive string* | usd | The 3-digit currency code representing the currency in which the customer paid for the transaction. |
++| `currency` | *Case-insensitive string* | usd | The three-letter ISO currency code representing the currency in which the customer paid for the transaction. |
+ | `destination` | *Case-sensitive string* | acct_19KCB9AlaaEw6AgR | For Connect users creating [destination charges](https://docs.stripe.com/connect/destination-charges.md), the destination account on whose behalf the charge is made. |
+ | `is_checkout` | *Boolean* | true | Identifies if the payment is processed through [Checkout](https://docs.stripe.com/payments/checkout.md). (This attribute only applies to payments processed through the current version of [Checkout](https://docs.stripe.com/payments/checkout.md) and doesn’t capture payments through legacy Checkout.) |
+-| `is_free_trial_transaction` | *Boolean* | true | Identifies if Stripe determines that the transaction is from a free trial, primarily for transactions created through Checkout or Billing. |
++| `is_free_trial_transaction` | *Boolean* | true | Identifies whether a transaction is associated with a free trial. Stripe can detect free trials for transactions created through Checkout or Billing. You can also explicitly mark a transaction as part of a free trial by setting `radar_options.is_free_trial` to `true` when you create a [SetupIntent](https://docs.stripe.com/api/setup_intents/create.md#create_setup_intent-radar_options-is_free_trial) or [PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-radar_options-is_free_trial). |
+ | `is_off_session` | *Boolean* | true | Indicates when a Stripe Billing payment isn’t triggered by direct user action, or when the off_session flag is set at PaymentIntent confirmation. |
+ | `is_recurring` | *Boolean* | true | Identifies if the payment is recurring, for example, from subscriptions. |
+ | `is_setup_intent` | *Boolean* | true | Identifies if the transaction is a SetupIntent. |
+@@ -207,9 +209,9 @@
+ | Attribute | Type | Example value | **Description** |
+ | --- | --- | --- | --- |
+ | `bot_score` | *Numeric* | 50 | The likelihood that a payment is made by a bot. The values range between 0 (least likely) and 99 (most likely). Applies to card payments only. |
+-| `free_trial_abuse_risk_level` | *Case-insensitive string* | normal | The likelihood that a free trial is being abused by customers who are unlikely to pay at the end of the trial. Applies to card payments only. The supported values are: **normal**, **highest**. |
+-| `refund_abuse_risk_level` | *Case-insensitive string* | normal | The likelihood that a payment results in an abusive refund. Applies to card payments only. The supported values are: **normal**, **elevated**, **highest**. |
+-| `name_verification` | *Case-sensitive string* | pass | The comparison of the cardholder name provided with the payment against cardholder names inferred by Stripe. Supported values are **pass**, **fail**, **partial\_match**, **unavailable**, and **not\_provided**. |
++| `free_trial_abuse_risk_level` | *Case-insensitive string* | normal | The likelihood that a free trial is being abused by customers who are unlikely to pay at the end of the trial. The supported values are **normal**, **elevated**, and **highest**. |
++| `refund_abuse_risk_level` | *Case-insensitive string* | normal | The likelihood that a payment results in an abusive refund. Applies to card payments only. The supported values are **normal**, **elevated**, and **highest**. |
++| `name_verification` | *Case-sensitive string* | pass | The comparison of the cardholder name provided with the payment against cardholder names inferred by Stripe. Applies to card payments only. The supported values are **pass**, **fail**, **partial\_match**, **unavailable**, and **not\_provided**. |
+ 
+ ## Cross-payment-method attributes 
+ 
+@@ -217,7 +219,9 @@
+ 
+ ### Payment instrument fingerprint
+ 
+-Payment instrument fingerprint attributes work with the unique identifier for payment instruments across cards, *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn’t rely on paper checks, credit card networks, wire transfers, or cash) bank accounts, and *SEPA* (Single Euro Payments Area (SEPA) is a payment-integration initiative to simplify bank transfers involving euros. Several dozen countries comprise SEPA. Most of the participating countries are in the European Union and have euro-based economies, but this is not a requirement) bank accounts.
++Payment instrument fingerprint attributes work with the unique identifier for payment instruments across cards, *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn't rely on paper checks, credit card networks, wire transfers, or cash) bank accounts, and *SEPA* (Single Euro Payments Area (SEPA) is a payment-integration initiative to simplify bank transfers involving euros. Several dozen countries comprise SEPA. Most of the participating countries are in the European Union and have euro-based economies, but this is not a requirement) bank accounts.
++
++(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected.
+ 
+ | **Attribute** | **Type** | **Example value** | **Description** |
+ | --- | --- | --- | --- |
+@@ -255,7 +259,7 @@
+ 
+ | **Attribute** | **Type** | **Example value** | **Description** |
+ | --- | --- | --- | --- |
+-| `is_3d_secure` | *Boolean* | true | Identifies if the payment uses a 3D Secure source. |
++| `is_3d_secure` | *Boolean* | true | Identifies if the payment used 3D Secure. |
+ | `is_3d_secure_authenticated` | *Boolean* | true | Identifies if the payment was authenticated after a successfully completed 3D Secure verification (either risk-based or challenge-based). |
+ | `has_liability_shift` | *Boolean* | true | An approximation of whether the payment has liability shift, in which case the [liability shift rule](https://docs.stripe.com/payments/3d-secure/authentication-flow.md#disputed-payments) might apply. This is `true` if a card payment had liability shift before authorization, but network rules can downgrade liability shift later, so the value might be inaccurate. It can also be `false` for some Google Pay payments that do have liability shift. |
+ 
+@@ -278,6 +282,8 @@
+ | `card_country` | *Case-insensitive country* | US | The two-letter code corresponding to the country where the card was issued. |
+ | `card_fingerprint` | *Case-sensitive string* | example_fingerprint | The fingerprint of the card used to make the payment. The card fingerprint is a unique identifier of a particular card number. |
+ | `card_funding` | *Case-insensitive string* | credit | Whether the card is a prepaid, debit, or credit card. The supported values are: **credit**, **debit**, **prepaid**, **unknown**. |
++| `is_confirmed_virtual_card` | *Boolean* | true | Whether Mastercard identified the card number as virtual in its authorization response. `false` means Mastercard didn’t identify it as virtual, not that the card is physical. Available with Radar Plus and Radar Pro. |
++| `confirmed_virtual_card_type` | *Case-insensitive string* | single_use | The virtual card type Mastercard identified in its authorization response: `single_use` or `reusable`. `none` means Mastercard didn’t identify the card number as virtual. Available with Radar Plus and Radar Pro. |
+ | `card_description` (Public preview) | *Case-insensitive string* | Visa Classic | A high-level description of the type of cards issued in this range. This attribute isn’t case sensitive, but it’s punctuation sensitive. |
+ | `card_issuer` (Public preview) | *Case-insensitive string* | JP Morgan Chase | The name of the card’s issuing bank. This attribute isn’t case sensitive, but it’s punctuation sensitive. |
+ | `card_3d_secure_result` (Public preview) | *Case-insensitive string* | authenticated | The [3D Secure](https://docs.stripe.com/payments/3d-secure.md) result for the card used to make the payment. The supported values are: **authenticated**, **attempt\_acknowledged**, **processing\_error**, **exempted**. This attribute is only accurate for transactions where 3DS didn’t error. |
+@@ -372,9 +378,9 @@
+ 
+ | **Attribute** | **Type** | **Example value** | **Description** |
+ | --- | --- | --- | --- |
+-| `address_line1_check` | *Case-sensitive string* | pass | A check by the card issuer to match the first line of the provided billing address (typically a street name and number) against the information they have on file for the cardholder. The supported values are: **pass**, **fail**, **unavailable**, **unchecked**, **not\_provided**. ([This is a post-authorization attribute.](https://docs.stripe.com/radar/rules/supported-attributes.md#transaction-rule-attributes)) |
+-| `address_zip_check` | *Case-sensitive string* | pass | A check by the card issuer to match the provided postal code against the information they have on file for the cardholder. The supported values are: **pass**, **fail**, **unavailable**, **unchecked**, **not\_provided**. ([This is a post-authorization attribute.](https://docs.stripe.com/radar/rules/supported-attributes.md#transaction-rule-attributes)) |
+-| `cvc_check` | *Case-sensitive string* | pass | A check by the card issuer to match the provided CVC (also referred to as CVV) against the information they have on file for the cardholder. The supported values are: **pass**, **fail**, **unavailable**, **unchecked**, **not\_provided**. ([This is a post-authorization attribute.](https://docs.stripe.com/radar/rules/supported-attributes.md#transaction-rule-attributes)) |
++| `address_line1_check` | *Case-sensitive string* | pass | A check by the card issuer to match the first line of the provided billing address (typically a street name and number) against the information they have on file for the cardholder. The supported values are: **pass**, **fail**, **unavailable**, **unchecked**, **not\_provided**. ([This is a post-authorization attribute.](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes)) |
++| `address_zip_check` | *Case-sensitive string* | pass | A check by the card issuer to match the provided postal code against the information they have on file for the cardholder. The supported values are: **pass**, **fail**, **unavailable**, **unchecked**, **not\_provided**. ([This is a post-authorization attribute.](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes)) |
++| `cvc_check` | *Case-sensitive string* | pass | A check by the card issuer to match the provided CVC (also referred to as CVV) against the information they have on file for the cardholder. The supported values are: **pass**, **fail**, **unavailable**, **unchecked**, **not\_provided**. ([This is a post-authorization attribute.](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes)) |
+ 
+ #### Name
+ 
+@@ -395,13 +401,13 @@
+ | --- | --- | --- | --- |
+ | `digital_wallet` | *Case-insensitive string* | apple_pay | The type of digital wallet used to store payment information. The supported values are: **android\_pay**, **amex\_express\_checkout**, **apple\_pay**, **masterpass**, **network\_token**, **samsung\_pay**, **visa\_checkout**, **meta\_pay**, **amazon\_pay**, **revolut\_pay**, **demo\_pay**, **unknown**, **none**. *Note: Except for **android\_pay** (valid with or without cryptogram), these are only valid when we receive a cryptogram that can only be generated by a registered device, as opposed to an unencrypted Primary Account Number*. |
+ | `has_cryptogram` | *Boolean* | true | True when we receive a cryptogram that can only be generated by a registered device, as opposed to an unencrypted Primary Account Number. |
+-| `is_agent_initiated` | *Boolean* | true | True when Stripe identifies the payment as initiated by an AI agent. |
++| `is_agent_initiated` | *Boolean* | true | True when Stripe identifies the payment as initiated by an AI agent. Learn [how Stripe identifies agentic payments](https://docs.stripe.com/agentic-commerce/concepts/agent-identification.md). |
+ 
+ #### Refunds 
+ 
+ | **Attribute** | **Type** | **Example value** | **Description** |
+ | --- | --- | --- | --- |
+-| `refund_count_on_card_all_time` | *Bounded numeric (less than or equal to 25)* | 10 | The number of refunds associated with this billing address from charges on your account within the past 5 years. This value includes payments from 2020 onward. |
++| `refund_count_on_card_all_time` | *Bounded numeric (less than or equal to 25)* | 10 | The number of refunds associated with this card from charges on your account within the past 5 years. This value includes payments from 2020 onward. |
+ | `refund_count_on_card_weekly` | *Bounded numeric (less than or equal to 25)* | 10 | The number of refunds associated with this card from charges on your account in the past week. |
+ | `refund_count_on_card_daily` | *Bounded numeric (less than or equal to 25)* | 10 | The number of refunds associated with this card from charges on your account in the past day. |
+ | `refund_count_on_card_hourly` | *Bounded numeric (less than or equal to 25)* | 10 | The number of refunds associated with this card from charges on your account in the past hour. |
+@@ -449,6 +455,8 @@
+ 
+ - **Charges-only**: Attributes with `_charges_` include only card charge data.
+ - **Transactions**: Attributes with `_transactions_` include transaction outcomes for all [supported payment methods](https://docs.stripe.com/radar/supported-payment-methods.md).
++
++(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected.
+ 
+ #### Authorized
+ 
+@@ -537,6 +545,8 @@
+ 
+ #### Transactions
+ 
++(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected.
++
+ | **Attribute** | **Type** | **Example value** | **Description** |
+ | --- | --- | --- | --- |
+ | `blocked_transactions_per_billing_address_daily` | **Numeric** | 10 | The number of transactions (charges, supported LPM payment attempts, and setup attempts) blocked on this billing address in the past day on your account. |
+@@ -699,7 +709,7 @@
+ | `dispute_count_for_account_daily` | Numeric | 10 | The number of disputes that occurred within the past day on a connected account. It includes all dispute types (both legitimate and fraudulent) and statuses (won, lost, and so on). We determine the number of disputes using the date the dispute occurred, not the date of the underlying transaction. You can sometimes have more than one dispute on a single charge. |
+ | `usd_amount_disputed_for_account_monthly` | Numeric | 50 | The charge volume (in USD) of disputes that occurred within the past month on a connected account. It includes all dispute types (both legitimate and fraudulent) and statuses (won, lost, and so on). We determine the number of disputes using the date the dispute occurred, not the date of the underlying transaction. You can sometimes have more than one dispute on a single charge. |
+ | `usd_amount_disputed_for_account_weekly` | Numeric | 50 | The charge volume (in USD) of disputes that occurred within the past week on a connected account. It includes all dispute types (both legitimate and fraudulent) and statuses (won, lost, and so on). We determine the number of disputes using the date the dispute occurred, not the date of the underlying transaction. You can sometimes have more than one dispute on a single charge. |
+-| `usd_amount_disputed_for_account_daily` | Numeric | 50 | The charge volume (in USD) of disputes that occurred within the past week on a connected account. It includes all dispute types (both legitimate and fraudulent) and statuses (won, lost, and so on). We determine the number of disputes using the date the dispute occurred, not the date of the underlying transaction. You can sometimes have more than one dispute on a single charge. |
++| `usd_amount_disputed_for_account_daily` | Numeric | 50 | The charge volume (in USD) of disputes that occurred within the past day on a connected account. It includes all dispute types (both legitimate and fraudulent) and statuses (won, lost, and so on). We determine the number of disputes using the date the dispute occurred, not the date of the underlying transaction. You can sometimes have more than one dispute on a single charge. |
+ 
+ #### Failures
+ 
+@@ -719,8 +729,8 @@
+ | `refund_count_for_account_monthly` | Numeric | 10 | The number of refunds that occurred within the past month on a connected account. We calculate refunds based on the date the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+ | `refund_count_for_account_weekly` | Numeric | 10 | The number of refunds that occurred within the past week on a connected account. We calculate refunds based on the date the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+ | `refund_count_for_account_daily` | Numeric | 10 | The number of refunds that occurred within the past day on a connected account. We calculate refunds based on the date the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+-| `usd_amount_refunded_for_account_monthly` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past day on a connected account. We calculate refunds based on the date the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+-| `usd_amount_refunded_for_account_weekly` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past day on a connected account. We calculate refunds based on the date the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
++| `usd_amount_refunded_for_account_monthly` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past month on a connected account. We calculate refunds based on the date the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
++| `usd_amount_refunded_for_account_weekly` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past week on a connected account. We calculate refunds based on the date the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+ | `usd_amount_refunded_for_account_daily` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past day on a connected account. We calculate refunds based on the date the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+ 
+ #### Charges
+@@ -784,7 +794,7 @@
+ | `dispute_count_for_account_daily` | Numeric | 10 | The number of disputes that occurred within the past day on a connected account. Includes all dispute types (not just fraudulent) and statuses (won, lost, and so on). Disputes are determined by the date the dispute occurred, not the date of the underlying transaction. There can sometimes be more than one dispute on a single charge. |
+ | `usd_amount_disputed_for_account_monthly` | Numeric | 50 | The charge volume (in USD) of disputes that occurred within the past month on a connected account. Includes all dispute types (not just fraudulent) and statuses (won, lost, and so on). Disputes are determined by the date the dispute occurred, not the date of the underlying transaction. There can sometimes be more than one dispute on a single charge. |
+ | `usd_amount_disputed_for_account_weekly` | Numeric | 50 | The charge volume (in USD) of disputes that occurred within the past week on a connected account. Includes all dispute types (not just fraudulent) and statuses (won, lost, and so on). Disputes are determined by the date the dispute occurred, not the date of the underlying transaction. There can sometimes be more than one dispute on a single charge. |
+-| `usd_amount_disputed_for_account_daily` | Numeric | 50 | The charge volume (in USD) of disputes that occurred within the past week on a connected account. Includes all dispute types (not just fraudulent) and statuses (won, lost, and so on). Disputes are determined by the date the dispute occurred, not the date of the underlying transaction. There can sometimes be more than one dispute on a single charge. |
++| `usd_amount_disputed_for_account_daily` | Numeric | 50 | The charge volume (in USD) of disputes that occurred within the past day on a connected account. Includes all dispute types (not just fraudulent) and statuses (won, lost, and so on). Disputes are determined by the date the dispute occurred, not the date of the underlying transaction. There can sometimes be more than one dispute on a single charge. |
+ | `dispute_rate_for_account_monthly` | Percentage | 0.10 | The percent of charges in the past month that resulted in a dispute. In this case, Stripe calculates the dispute on the date of the charge, not the date the dispute arrived. |
+ | `dispute_rate_for_account_weekly` | Percentage | 0.10 | The percent of charges in the past week that resulted in a dispute. In this case, Stripe calculates the dispute on the date of the charge, not the date the dispute arrived. |
+ | `dispute_rate_for_account_daily` | Percentage | 0.10 | The percent of charges in the past day that resulted in a dispute. In this case, Stripe calculates the dispute on the date of the charge, not the date the dispute arrived. |
+@@ -810,8 +820,8 @@
+ | `refund_count_for_account_monthly` | Numeric | 10 | The number of refunds that occurred within the past month on a connected account. Refunds are calculated based on the date on which the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+ | `refund_count_for_account_weekly` | Numeric | 10 | The number of refunds that occurred within the past week on a connected account. Refunds are calculated based on the date on which the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+ | `refund_count_for_account_daily` | Numeric | 10 | The number of refunds that occurred within the past day on a connected account. Refunds are calculated based on the date on which the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+-| `usd_amount_refunded_for_account_monthly` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past day on a connected account. Refunds are calculated based on the date on which the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+-| `usd_amount_refunded_for_account_weekly` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past day on a connected account. Refunds are calculated based on the date on which the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
++| `usd_amount_refunded_for_account_monthly` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past month on a connected account. Refunds are calculated based on the date on which the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
++| `usd_amount_refunded_for_account_weekly` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past week on a connected account. Refunds are calculated based on the date on which the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+ | `usd_amount_refunded_for_account_daily` | Numeric | 50 | The charge volume (in USD) of refunds that occurred within the past day on a connected account. Refunds are calculated based on the date on which the refund occurred, not the date of the underlying transaction. A single charge can sometimes have more than one refund. |
+ | `refund_rate_for_account_monthly` | Percentage | 0.10 | The percent of charges in the past month that resulted in a refund. In this case, the refund is calculated on the date of the charge, not the date the refund arrived. |
+ | `refund_rate_for_account_weekly` | Percentage | 0.10 | The percent of charges in the past week that resulted in a refund. In this case, the refund is calculated on the date of the charge, not the date the refund arrived. |
+@@ -860,9 +870,9 @@
+ 
+ | Attribute | Type | Example value | **Description** |
+ | --- | --- | --- | --- |
+-| `inbound_transaction_count_for_account_daily` | Numeric | 10 | The number of inbound transactions for the evaluated transaction type for this account over the last day. |
+-| `inbound_transaction_count_for_account_weekly` | Numeric | 10 | The number of inbound transactions for the evaluated transaction type for this account over the last 7 days. |
+-| `inbound_transaction_count_for_account_monthly` | Numeric | 10 | The number of inbound transactions for the evaluated transaction type for this account over the last 30 days. |
++| `inbound_transaction_count_for_account_daily` | Numeric | 10 | The number of inbound transactions for the same evaluated transaction type for this account over the last day. |
++| `inbound_transaction_count_for_account_weekly` | Numeric | 10 | The number of inbound transactions for the same evaluated transaction type for this account over the last 7 days. |
++| `inbound_transaction_count_for_account_monthly` | Numeric | 10 | The number of inbound transactions for the same evaluated transaction type for this account over the last 30 days. |
+ | `unauthorized_return_count_for_account_daily` | Numeric | 2 | The number of unauthorized returns for this account over the last day. |
+ | `unauthorized_return_count_for_account_weekly` | Numeric | 2 | The number of unauthorized returns for this account over the last 7 days. |
+ | `unauthorized_return_count_for_account_monthly` | Numeric | 2 | The number of unauthorized returns for this account over the last 30 days. |

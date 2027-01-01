@@ -1,0 +1,38 @@
+--- wiki/sources/source-stripe-api-accounts-update.md
++++ wiki/sources/source-stripe-api-accounts-update.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Update a Connect Account with Accounts v1"
+ type: source
+ date_ingested: 2026-11-29
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/accounts/update"
+ raw_files:
++  - "stripe-connect-additional-verifications-us-w8-w9-2026-11-07.md"
+   - "stripe-changelog-clover-2025-12-15-accounts-digital-attestation-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-hosted-payment-method-save-2026-11-07.md"
+   - "stripe-changelog-basil-2025-06-30-accounts-proof-of-address-2026-11-07.md"
+@@ -88,6 +89,14 @@
+ 
+ The REST table adds `signer` on both document branches in [[source-stripe-api-accounts-create#Controller, capabilities, and field update restrictions|Accounts v1 Create]] and Update. Ruby, Python, PHP, Java and Node.js show Create and Update bindings. Go and .NET show document parameter types linked to Update only. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. For the separately dated document submission path see [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document|January 2025 Acacia beneficial ownership document]]. (Lines 24–81.)
+ 
++### November 2026 Connect W-8 and W-9 requirements guide
++
++The November 7, 2026 Connect guide documents private-preview W-8 and W-9 collection for US businesses through Accounts v1 and explicitly excludes Accounts v2. Set `additional_verifications.us_w8_or_w9.requested=true` on Account Create or Update, or `false` to remove the requirement. The typed and controller-property examples both use Accounts v1. The illustrated Retrieve shows `status=unverified`, a `tax_info.verification.document` requirement and `disabled_reason=requirements.past_due`. Use [[source-stripe-api-accounts-object#Requirements and field visibility]] for the separate Account object field scope (guide raw lines 9–15, 32–223).
++
++- **Forms and TIN:** Standard W-8 collects more detail and supports selecting income types, while substitute W-8 collects basic information. Stripe checks W-9 TINs against the IRS database. Failure can make `individual.id_number` or `company.tax_id` due according to the business type. The guide says to listen for `account.updated` to check verification status instead of repeatedly calling Retrieve (lines 225–254, 499–501).
++- **Enforcement:** Configure `upfront`, `time_limits`, or `volume_limits` alone or together. The guide says a new limit replaces previous limits on the account. Limits in a combined configuration can trigger independently. The examples disable payouts or both payouts and payments until the requirement is satisfied. The combined example enforces at the first threshold and says submission of a form satisfies existing and future triggers in that example (lines 256–373).
++- **Collection routes:** Express Dashboard accounts receive a Stripe email and can complete forms there. Users without that Dashboard can use Connect Onboarding. The Dashboard settings example chooses **New accounts only** and the Standard or Substitute W-8 type. The testing guidance and its test TIN are sandbox-only. The capture establishes no live access, successful verification, or fulfillment of a particular requirement (lines 463–513).
++
+ ## Payout destinations and validation
+ 
+ The `external_account` parameter attaches a card or bank account for payouts. It accepts a token or a dictionary. By default, supplying one sets it as the default for its currency and deletes the previous default for that currency if present. To add a destination without replacing the existing per-currency default, Stripe directs callers to the separate bank account or card creation APIs. After an Account Link or Account Session is created, the reference limits this parameter's update to application-collected accounts (raw lines 226–229).
+@@ -109,6 +118,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-connect-additional-verifications-us-w8-w9-2026-11-07|Connect W-8 and W-9 Additional Verifications guide, 2026-11-07]]
+ - [[raw/stripe-changelog-clover-2025-12-15-accounts-digital-attestation-2026-11-07|December 15, 2025 Clover Accounts v1 digital attestation changelog]]
+ - [[raw/stripe-changelog-basil-2025-03-31-hosted-payment-method-save-2026-11-07|March 31, 2025 Basil Hosted Invoice Page payment method saving changelog]]
+ - [[raw/stripe-changelog-basil-2025-06-30-accounts-proof-of-address-2026-11-07|June 30, 2025 Basil Accounts v1 proof of address changelog]]

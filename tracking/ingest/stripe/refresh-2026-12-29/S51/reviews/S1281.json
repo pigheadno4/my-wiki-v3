@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1281",
+    "stage": "source",
+    "raw_sha256": "894d516b79c78094c245c3c4cd4a2498fa9d1b14ddfddd5a9131eb732d16600c",
+    "result_sha256": "480fe9762d0c7c6b65e6b26cb2b476f8245870bb306f40202b71201d574f7b61",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1281",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-recording-usage-s3.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-in-bulk",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29.md",
+    "raw_sha256": "894d516b79c78094c245c3c4cd4a2498fa9d1b14ddfddd5a9131eb732d16600c",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "4cefc9ad2d8eb528ce36158ce24eea54e6b44d7c4471822b30a9987af7df4067",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1281",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Record Usage for Billing Using Amazon S3\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-in-bulk\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-11-07.md\"\n  - \"stripe-usage-based-billing-recording-usage-s3-2025.md\"\ntags: [stripe, billing, usage-based, meters, ingestion, amazon-s3, aws]\n---\n\n## December 29, 2026 · Record usage for billing using Amazon S3\n\nStripe’s Amazon S3 connector imports bulk usage files as meter events for subscription billing. The December 29, 2026 guide updates the Python webhook example and local Stripe CLI testing instructions while retaining the ingestion limits.\n\n- Setup requires Stripe Dashboard admin access and AWS console and bucket access. Configure the IAM role and bucket, preview the connection and click **Done** to initiate import. A specified folder restricts retrieval to that folder.\n- Use non-empty CSV, JSON or JSON Lines files up to 1 GB each. Complete S3 object keys can contain up to 1,024 UTF-8 bytes. The initial sync covers data modified in the last 90 days. Subsequent checks run every 5 minutes for newer `LastModified` values. Limits of 50 files or 10 GB per poll and a processing rate of 10,000 events per second can delay updates.\n- Monitor snapshot import events for whole-file failures and partial failures marked `succeeded_with_errors`. Monitor thin meter events for invalid usage or missing or invalid meter IDs. Verify webhook signatures and upload corrected events in a new file.\n\nOn November 7, 2026, the Python example used `parse_thin_event`, retrieved the event by ID and checked its class. The CLI example used `--forward-thin-to` and `--thin-events` with `/webhooks`, although Flask listened on `/webhook` (lines 312–324, 337–340). On December 29, 2026, the example uses `parse_event_notification`, checks the notification type and calls `fetch_event()` and `fetch_related_object()` only for `v1.billing.meter.error_report_triggered`. The CLI uses `--forward-to` with the matching `/webhook` route and `--all-thin` or `--events` for a subset (lines 304–316, 329–332). Both captures list `v1.billing.meter.no_meter_found` without showing a dedicated handler branch (November lines 291–329, December lines 284–321). Neither specifies an SDK or CLI version or establishes removal of the older calls. The JSON and JSON Lines examples replace `cus_123` with a customer ID placeholder while retaining the same customer mapping (November lines 47, 55, 64–65, 77–78, December lines 47, 55, 64–65, 75).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29|Record usage for billing using Amazon S3, December 29]] · December 29, 2026, Before you begin, lines 13–18, Configure the Amazon S3 Connector to import files, lines 91–135, Rate limits, lines 137–153, and Listen to events, lines 278–344.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's May 5 and November 7, 2026 captures of the same guide describe bulk meter-event ingestion from Amazon S3 through a Stripe Dashboard connector. Stripe parses, validates, and transforms CSV, JSON, or JSON Lines usage files into meter events; successfully uploaded events can appear on subscription invoices. The captures differ materially on file naming guidance. See [[stripe]] and [[stripe-usage-based-billing]].\n\n## Key Details\n\n**Supported files and fields:** CSV, JSON, JSON Lines; maximum 1 GB per file. Contact Stripe for a different structure or custom format. Files follow the Meter Event schema: optional unique `identifier` (Stripe can generate one), Unix-seconds `timestamp`, `event_name`, customer mapping through `payload_stripe_customer_id` (`cus_xxxx` or `acct_xxxx`), and numerical usage through `payload_value` or the configured `value_settings` payload key. See the raw File format and fields tables and examples for exact layout.\n\n**S3 connector setup:** In Stripe Dashboard, use Data management → Connectors → Add connector → Amazon S3. The captured steps create an AWS permission policy and IAM role with the Dashboard-provided trust policy, substitute the target bucket name in the permission policy, and provide AWS account ID, bucket name, region, and an optional folder path. A configured folder scopes retrieval to that folder. File preview validates the connection; **Done** activates the connection and initiates import.\n\n**File selection and polling:** The November 7 capture says the complete S3 object key can contain up to **1,024 UTF-8 bytes** under Amazon S3 naming rules and should include `.csv`, `.json`, or `.jsonl` as appropriate. It says Stripe skips zero-byte objects and folder markers, and file-count or poll-size limits can defer otherwise eligible files to a later sync. The May 5 capture instead said file names must be **under 255 characters** with an appropriate extension. Both captures describe an initial fetch of data modified in the last **90 days**, then checks every **5 minutes** for objects with `LastModified` later than the last sync. The guide says uploaded events update within five minutes, potentially longer when many files remain unprocessed; it does not quantify any particular deferral.\n\n> [!warning] Contradiction\n> The May 5 filename limit and November 7 complete-object-key limit use different units and scopes. These dated captures do not establish which constraint a particular live connector enforces. Do not treat 1,024 UTF-8 bytes as 1,024 filename characters.\n\n**Volume and processing:** The guide advises uploading a new file every **10 seconds** or when the current file reaches **1 million records**, whichever comes first. It describes a ceiling of **50 files or 10 GB per poll** and processing at **10,000 events/second**. It says to contact sales if **100,000 events/second** processing is needed; it does not promise that capacity. Avoid files with only a CSV header, JSON `[]`, or JSON Lines `{}` because they add objects and can delay polling.\n\n**Asynchronous error handling:** A whole-file format failure emits `data_management.import_set.failed`; partial-record format failures can emit `data_management.import_set.succeeded` with `succeeded_with_errors`, `result.errors`, and `file_id` for downloading detailed failed records through the Files API. These are snapshot events. Correctly formatted files can still fail because of invalid data such as `event_name` or `stripe_customer_id`; `v1.billing.meter.error_report_triggered` and `v1.billing.meter.no_meter_found` are thin events. The guide advises correcting invalid events in a new file and uploading it. See the raw Report and handle errors section for payloads, codes, Workbench setup, and webhook examples. The May capture renders a Node.js handler; the November capture renders a Python handler. That example change does not establish removal of Node.js support.\n\n- [[raw/stripe-data-import-external-data-2026-11-07]] — Data Management import hub for app-store finance, metering and Stripe Tax.\n\n- [[source-stripe-data-import-external-data-connectors-s3#November 2026 Data Management inbound Amazon S3 connector]] — General inbound S3 import, formats, credentials and cadence.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29|December 29, 2026 · Record usage for billing using Amazon S3]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-11-07|November 7, 2026 Amazon S3 usage guide]] — later capture with complete-object-key guidance, zero-byte and folder-marker exclusions, poll deferral, and Python webhook example.\n- [[raw/stripe-usage-based-billing-recording-usage-s3-2025|May 5, 2026 Amazon S3 usage guide]] — historical capture, including the under-255-character filename guidance and Node.js webhook example; captured CSV image at `raw/assets/stripe-ubb-csv-format.png`.\n",
+    "quotes": [
+      {
+        "text": "Stripe parses, validates, and transforms the usage data into meter events.",
+        "location": "L9"
+      },
+      {
+        "text": "event_notif = client.parse_event_notification(webhook_body, sig_header, webhook_secret)",
+        "location": "L310"
+      },
+      {
+        "text": "$ stripe listen --all-thin --forward-to localhost:4242/webhook",
+        "location": "L332"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1281-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-recording-usage-s3#December 29, 2026 · Record usage for billing using Amazon S3|Record usage for billing using Amazon S3]] — December 29, 2026 Stripe guide to bulk Amazon S3 meter-event imports and Python webhook testing with the Stripe CLI.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29.md",
+    "raw_sha256": "894d516b79c78094c245c3c4cd4a2498fa9d1b14ddfddd5a9131eb732d16600c",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1281",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The December Python and CLI examples change notification handling and forwarding while retaining the ingestion limits and customer mappings. The review confirms the distinction between snapshot import failures and thin meter errors, the missing dedicated no_meter_found branch, and the absence of SDK or CLI version and removal claims. All three quotes match their stated lines. The reciprocal link targets the correct dated chapter and concept section. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1281-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:34:05+00:00",
+    "job": "S1281",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d0556e7315ad9d3bd83f88dbbfd9ac532c5323dc58b703e3698c9b88a0f199e1",
+    "deadline": 165,
+    "bytes": 72357,
+    "thread_sha256": "189bc6ac4805db83cde4410bbd40baae6f4abb27868dd2627446062a0fb72c27",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25999,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 165,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:20+00:00",
+    "elapsed": 14.930721124866977,
+    "answer": "ce01a1d7b6771ee81803ea22e4aecd505c96cc44920bdae99136a7951de63221"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:34:05+00:00",
+    "job": "S1281",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d0556e7315ad9d3bd83f88dbbfd9ac532c5323dc58b703e3698c9b88a0f199e1",
+    "deadline": 165,
+    "bytes": 72357,
+    "thread_sha256": "189bc6ac4805db83cde4410bbd40baae6f4abb27868dd2627446062a0fb72c27",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25999,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 165,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:20+00:00",
+    "elapsed": 14.930721124866977,
+    "answer": "ce01a1d7b6771ee81803ea22e4aecd505c96cc44920bdae99136a7951de63221"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Stripe parses, validates, and transforms the usage data into meter events."
+      },
+      {
+        "line": 310,
+        "text": "event_notif = client.parse_event_notification(webhook_body, sig_header, webhook_secret)"
+      },
+      {
+        "line": 332,
+        "text": "$ stripe listen --all-thin --forward-to localhost:4242/webhook"
+      }
+    ],
+    "summary": "Stripe’s Amazon S3 connector imports bulk usage files as meter events for subscription billing. The December 29, 2026 guide updates the Python webhook example and local Stripe CLI testing instructions while retaining the ingestion limits.",
+    "details": "- Setup requires Stripe Dashboard admin access and AWS console and bucket access. Configure the IAM role and bucket, preview the connection and click **Done** to initiate import. A specified folder restricts retrieval to that folder.\n- Use non-empty CSV, JSON or JSON Lines files up to 1 GB each. Complete S3 object keys can contain up to 1,024 UTF-8 bytes. The initial sync covers data modified in the last 90 days. Subsequent checks run every 5 minutes for newer `LastModified` values. Limits of 50 files or 10 GB per poll and a processing rate of 10,000 events per second can delay updates.\n- Monitor snapshot import events for whole-file failures and partial failures marked `succeeded_with_errors`. Monitor thin meter events for invalid usage or missing or invalid meter IDs. Verify webhook signatures and upload corrected events in a new file.",
+    "change": "On November 7, 2026, the Python example used `parse_thin_event`, retrieved the event by ID and checked its class. The CLI example used `--forward-thin-to` and `--thin-events` with `/webhooks`, although Flask listened on `/webhook` (lines 312–324, 337–340). On December 29, 2026, the example uses `parse_event_notification`, checks the notification type and calls `fetch_event()` and `fetch_related_object()` only for `v1.billing.meter.error_report_triggered`. The CLI uses `--forward-to` with the matching `/webhook` route and `--all-thin` or `--events` for a subset (lines 304–316, 329–332). Both captures list `v1.billing.meter.no_meter_found` without showing a dedicated handler branch (November lines 291–329, December lines 284–321). Neither specifies an SDK or CLI version or establishes removal of the older calls. The JSON and JSON Lines examples replace `cus_123` with a customer ID placeholder while retaining the same customer mapping (November lines 47, 55, 64–65, 77–78, December lines 47, 55, 64–65, 75).",
+    "locator": "December 29, 2026, Before you begin, lines 13–18, Configure the Amazon S3 Connector to import files, lines 91–135, Rate limits, lines 137–153, and Listen to events, lines 278–344.",
+    "caption": "December 29, 2026 Stripe guide to bulk Amazon S3 meter-event imports and Python webhook testing with the Stripe CLI.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide explains how to import Amazon S3 usage files into Stripe as meter events for subscription invoices. Setup requires Stripe Dashboard admin access and AWS console and bucket access (lines 7–18). Use CSV, JSON or JSON Lines files up to 1 GB each. Stripe skips zero-byte objects and folder markers and fetches only the specified folder when one is configured (lines 20–22, 119–131). The initial sync covers data modified in the last 90 days. Five-minute polling can defer eligible files when the poll reaches 50 files or 10 GB (lines 123–133, 151).",
+      "Update local webhook tests to match the December 29, 2026 example. On November 7, 2026, Python used `parse_thin_event` and retrieved the event by ID. The CLI used `--forward-thin-to` and `--thin-events` and forwarded to `/webhooks` despite Flask listening on `/webhook` (lines 312–324, 337–340). December uses `parse_event_notification` and fetches the event and related meter only for `v1.billing.meter.error_report_triggered`. Use `--forward-to` with `/webhook` and `--all-thin` for all thin events or `--events` for selected types (lines 304–316, 329–332). The example selects both meter errors but shows no dedicated `v1.billing.meter.no_meter_found` branch (lines 282–286, 309–321). No SDK or CLI version or removal of prior methods is documented. The customer ID example changed to a placeholder without changing accepted customer mappings (November lines 47, 55, 64–65, 77–78, December lines 47, 55, 64–65, 75). File and polling limits remain unchanged (November lines 126–136, 142–154, December lines 123–133, 139–151)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:33:30+00:00",
+    "job": "S1281",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a723598843a04ac12645afc570aeaca19956fd3f27971b7004b302b8e8f34b2b",
+    "deadline": 165,
+    "bytes": 65697,
+    "thread_sha256": "3154b7986d4b7a5b844613e422fe5d06cc77162d00feac51575a8cc43be3343c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24192,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1079,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:05+00:00",
+    "elapsed": 34.86076333303936,
+    "answer": "2370820b956509c77832802e91c6d15ab6ff095ae7198d622b4a6a2fea678194"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:33:30+00:00",
+    "job": "S1281",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a723598843a04ac12645afc570aeaca19956fd3f27971b7004b302b8e8f34b2b",
+    "deadline": 165,
+    "bytes": 65697,
+    "thread_sha256": "3154b7986d4b7a5b844613e422fe5d06cc77162d00feac51575a8cc43be3343c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24192,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1079,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:05+00:00",
+    "elapsed": 34.86076333303936,
+    "answer": "2370820b956509c77832802e91c6d15ab6ff095ae7198d622b4a6a2fea678194"
+  },
+  "source/approved.json": {
+    "job": "S1281",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1281",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Record Usage for Billing Using Amazon S3\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-in-bulk\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-11-07.md\"\n  - \"stripe-usage-based-billing-recording-usage-s3-2025.md\"\ntags: [stripe, billing, usage-based, meters, ingestion, amazon-s3, aws]\n---\n\n## December 29, 2026 · Record usage for billing using Amazon S3\n\nStripe’s Amazon S3 connector imports bulk usage files as meter events for subscription billing. The December 29, 2026 guide updates the Python webhook example and local Stripe CLI testing instructions while retaining the ingestion limits.\n\n- Setup requires Stripe Dashboard admin access and AWS console and bucket access. Configure the IAM role and bucket, preview the connection and click **Done** to initiate import. A specified folder restricts retrieval to that folder.\n- Use non-empty CSV, JSON or JSON Lines files up to 1 GB each. Complete S3 object keys can contain up to 1,024 UTF-8 bytes. The initial sync covers data modified in the last 90 days. Subsequent checks run every 5 minutes for newer `LastModified` values. Limits of 50 files or 10 GB per poll and a processing rate of 10,000 events per second can delay updates.\n- Monitor snapshot import events for whole-file failures and partial failures marked `succeeded_with_errors`. Monitor thin meter events for invalid usage or missing or invalid meter IDs. Verify webhook signatures and upload corrected events in a new file.\n\nOn November 7, 2026, the Python example used `parse_thin_event`, retrieved the event by ID and checked its class. The CLI example used `--forward-thin-to` and `--thin-events` with `/webhooks`, although Flask listened on `/webhook` (lines 312–324, 337–340). On December 29, 2026, the example uses `parse_event_notification`, checks the notification type and calls `fetch_event()` and `fetch_related_object()` only for `v1.billing.meter.error_report_triggered`. The CLI uses `--forward-to` with the matching `/webhook` route and `--all-thin` or `--events` for a subset (lines 304–316, 329–332). Both captures list `v1.billing.meter.no_meter_found` without showing a dedicated handler branch (November lines 291–329, December lines 284–321). Neither specifies an SDK or CLI version or establishes removal of the older calls. The JSON and JSON Lines examples replace `cus_123` with a customer ID placeholder while retaining the same customer mapping (November lines 47, 55, 64–65, 77–78, December lines 47, 55, 64–65, 75).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29|Record usage for billing using Amazon S3, December 29]] · December 29, 2026, Before you begin, lines 13–18, Configure the Amazon S3 Connector to import files, lines 91–135, Rate limits, lines 137–153, and Listen to events, lines 278–344.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's May 5 and November 7, 2026 captures of the same guide describe bulk meter-event ingestion from Amazon S3 through a Stripe Dashboard connector. Stripe parses, validates, and transforms CSV, JSON, or JSON Lines usage files into meter events; successfully uploaded events can appear on subscription invoices. The captures differ materially on file naming guidance. See [[stripe]] and [[stripe-usage-based-billing]].\n\n## Key Details\n\n**Supported files and fields:** CSV, JSON, JSON Lines; maximum 1 GB per file. Contact Stripe for a different structure or custom format. Files follow the Meter Event schema: optional unique `identifier` (Stripe can generate one), Unix-seconds `timestamp`, `event_name`, customer mapping through `payload_stripe_customer_id` (`cus_xxxx` or `acct_xxxx`), and numerical usage through `payload_value` or the configured `value_settings` payload key. See the raw File format and fields tables and examples for exact layout.\n\n**S3 connector setup:** In Stripe Dashboard, use Data management → Connectors → Add connector → Amazon S3. The captured steps create an AWS permission policy and IAM role with the Dashboard-provided trust policy, substitute the target bucket name in the permission policy, and provide AWS account ID, bucket name, region, and an optional folder path. A configured folder scopes retrieval to that folder. File preview validates the connection; **Done** activates the connection and initiates import.\n\n**File selection and polling:** The November 7 capture says the complete S3 object key can contain up to **1,024 UTF-8 bytes** under Amazon S3 naming rules and should include `.csv`, `.json`, or `.jsonl` as appropriate. It says Stripe skips zero-byte objects and folder markers, and file-count or poll-size limits can defer otherwise eligible files to a later sync. The May 5 capture instead said file names must be **under 255 characters** with an appropriate extension. Both captures describe an initial fetch of data modified in the last **90 days**, then checks every **5 minutes** for objects with `LastModified` later than the last sync. The guide says uploaded events update within five minutes, potentially longer when many files remain unprocessed; it does not quantify any particular deferral.\n\n> [!warning] Contradiction\n> The May 5 filename limit and November 7 complete-object-key limit use different units and scopes. These dated captures do not establish which constraint a particular live connector enforces. Do not treat 1,024 UTF-8 bytes as 1,024 filename characters.\n\n**Volume and processing:** The guide advises uploading a new file every **10 seconds** or when the current file reaches **1 million records**, whichever comes first. It describes a ceiling of **50 files or 10 GB per poll** and processing at **10,000 events/second**. It says to contact sales if **100,000 events/second** processing is needed; it does not promise that capacity. Avoid files with only a CSV header, JSON `[]`, or JSON Lines `{}` because they add objects and can delay polling.\n\n**Asynchronous error handling:** A whole-file format failure emits `data_management.import_set.failed`; partial-record format failures can emit `data_management.import_set.succeeded` with `succeeded_with_errors`, `result.errors`, and `file_id` for downloading detailed failed records through the Files API. These are snapshot events. Correctly formatted files can still fail because of invalid data such as `event_name` or `stripe_customer_id`; `v1.billing.meter.error_report_triggered` and `v1.billing.meter.no_meter_found` are thin events. The guide advises correcting invalid events in a new file and uploading it. See the raw Report and handle errors section for payloads, codes, Workbench setup, and webhook examples. The May capture renders a Node.js handler; the November capture renders a Python handler. That example change does not establish removal of Node.js support.\n\n- [[raw/stripe-data-import-external-data-2026-11-07]] — Data Management import hub for app-store finance, metering and Stripe Tax.\n\n- [[source-stripe-data-import-external-data-connectors-s3#November 2026 Data Management inbound Amazon S3 connector]] — General inbound S3 import, formats, credentials and cadence.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29|December 29, 2026 · Record usage for billing using Amazon S3]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-11-07|November 7, 2026 Amazon S3 usage guide]] — later capture with complete-object-key guidance, zero-byte and folder-marker exclusions, poll deferral, and Python webhook example.\n- [[raw/stripe-usage-based-billing-recording-usage-s3-2025|May 5, 2026 Amazon S3 usage guide]] — historical capture, including the under-255-character filename guidance and Node.js webhook example; captured CSV image at `raw/assets/stripe-ubb-csv-format.png`.\n",
+      "quotes": [
+        {
+          "text": "Stripe parses, validates, and transforms the usage data into meter events.",
+          "location": "L9"
+        },
+        {
+          "text": "event_notif = client.parse_event_notification(webhook_body, sig_header, webhook_secret)",
+          "location": "L310"
+        },
+        {
+          "text": "$ stripe listen --all-thin --forward-to localhost:4242/webhook",
+          "location": "L332"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1281-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-usage-based-billing-recording-usage-s3#December 29, 2026 · Record usage for billing using Amazon S3|Record usage for billing using Amazon S3]] — December 29, 2026 Stripe guide to bulk Amazon S3 meter-event imports and Python webhook testing with the Stripe CLI.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29.md",
+      "raw_sha256": "894d516b79c78094c245c3c4cd4a2498fa9d1b14ddfddd5a9131eb732d16600c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Stripe parses, validates, and transforms the usage data into meter events."
+        },
+        {
+          "line": 310,
+          "text": "event_notif = client.parse_event_notification(webhook_body, sig_header, webhook_secret)"
+        },
+        {
+          "line": 332,
+          "text": "$ stripe listen --all-thin --forward-to localhost:4242/webhook"
+        }
+      ],
+      "summary": "Stripe’s Amazon S3 connector imports bulk usage files as meter events for subscription billing. The December 29, 2026 guide updates the Python webhook example and local Stripe CLI testing instructions while retaining the ingestion limits.",
+      "details": "- Setup requires Stripe Dashboard admin access and AWS console and bucket access. Configure the IAM role and bucket, preview the connection and click **Done** to initiate import. A specified folder restricts retrieval to that folder.\n- Use non-empty CSV, JSON or JSON Lines files up to 1 GB each. Complete S3 object keys can contain up to 1,024 UTF-8 bytes. The initial sync covers data modified in the last 90 days. Subsequent checks run every 5 minutes for newer `LastModified` values. Limits of 50 files or 10 GB per poll and a processing rate of 10,000 events per second can delay updates.\n- Monitor snapshot import events for whole-file failures and partial failures marked `succeeded_with_errors`. Monitor thin meter events for invalid usage or missing or invalid meter IDs. Verify webhook signatures and upload corrected events in a new file.",
+      "change": "On November 7, 2026, the Python example used `parse_thin_event`, retrieved the event by ID and checked its class. The CLI example used `--forward-thin-to` and `--thin-events` with `/webhooks`, although Flask listened on `/webhook` (lines 312–324, 337–340). On December 29, 2026, the example uses `parse_event_notification`, checks the notification type and calls `fetch_event()` and `fetch_related_object()` only for `v1.billing.meter.error_report_triggered`. The CLI uses `--forward-to` with the matching `/webhook` route and `--all-thin` or `--events` for a subset (lines 304–316, 329–332). Both captures list `v1.billing.meter.no_meter_found` without showing a dedicated handler branch (November lines 291–329, December lines 284–321). Neither specifies an SDK or CLI version or establishes removal of the older calls. The JSON and JSON Lines examples replace `cus_123` with a customer ID placeholder while retaining the same customer mapping (November lines 47, 55, 64–65, 77–78, December lines 47, 55, 64–65, 75).",
+      "locator": "December 29, 2026, Before you begin, lines 13–18, Configure the Amazon S3 Connector to import files, lines 91–135, Rate limits, lines 137–153, and Listen to events, lines 278–344.",
+      "caption": "December 29, 2026 Stripe guide to bulk Amazon S3 meter-event imports and Python webhook testing with the Stripe CLI.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide explains how to import Amazon S3 usage files into Stripe as meter events for subscription invoices. Setup requires Stripe Dashboard admin access and AWS console and bucket access (lines 7–18). Use CSV, JSON or JSON Lines files up to 1 GB each. Stripe skips zero-byte objects and folder markers and fetches only the specified folder when one is configured (lines 20–22, 119–131). The initial sync covers data modified in the last 90 days. Five-minute polling can defer eligible files when the poll reaches 50 files or 10 GB (lines 123–133, 151).",
+        "Update local webhook tests to match the December 29, 2026 example. On November 7, 2026, Python used `parse_thin_event` and retrieved the event by ID. The CLI used `--forward-thin-to` and `--thin-events` and forwarded to `/webhooks` despite Flask listening on `/webhook` (lines 312–324, 337–340). December uses `parse_event_notification` and fetches the event and related meter only for `v1.billing.meter.error_report_triggered`. Use `--forward-to` with `/webhook` and `--all-thin` for all thin events or `--events` for selected types (lines 304–316, 329–332). The example selects both meter errors but shows no dedicated `v1.billing.meter.no_meter_found` branch (lines 282–286, 309–321). No SDK or CLI version or removal of prior methods is documented. The customer ID example changed to a placeholder without changing accepted customer mappings (November lines 47, 55, 64–65, 77–78, December lines 47, 55, 64–65, 75). File and polling limits remain unchanged (November lines 126–136, 142–154, December lines 123–133, 139–151)."
+      ]
+    },
+    "review": {
+      "job_id": "S1281",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The December Python and CLI examples change notification handling and forwarding while retaining the ingestion limits and customer mappings. The review confirms the distinction between snapshot import failures and thin meter errors, the missing dedicated no_meter_found branch, and the absence of SDK or CLI version and removal claims. All three quotes match their stated lines. The reciprocal link targets the correct dated chapter and concept section. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1281-route"
+      ]
+    },
+    "review_sha256": "ce01a1d7b6771ee81803ea22e4aecd505c96cc44920bdae99136a7951de63221",
+    "worker_sha256": "2370820b956509c77832802e91c6d15ab6ff095ae7198d622b4a6a2fea678194",
+    "baseline": "4cefc9ad2d8eb528ce36158ce24eea54e6b44d7c4471822b30a9987af7df4067"
+  }
+}

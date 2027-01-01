@@ -2,13 +2,34 @@
 title: "Design a Custom Payment Element Integration"
 type: source
 date_ingested: 2026-04-21
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 canonical_url: "https://docs.stripe.com/payments/payment-element/design-an-integration"
 original_format: webpage
 raw_files:
+  - "stripe-payments-payment-element-design-an-integration-2026-12-29.md"
+  - "stripe-payments-payment-element-design-an-integration-2026-11-07.md"
   - "stripe-payment-element-design-integration-2025.md"
 tags: [stripe, payment-element, payment-intents, setup-intents, integration-design, deferred-intent, client-confirmation, server-confirmation]
 ---
+
+## December 29, 2026 · Design a custom integration
+
+Stripe recommends Checkout Sessions for most custom Payment Element integrations. Developers using Payment Intents choose when to create the Intent and where to confirm it, with four implementation guides mapped to checkout conditions.
+
+- With Checkout Sessions and `ui_mode: "elements"`, the Session’s `client_secret` initializes Checkout. React integrations use `CheckoutElementsProvider` from `@stripe/react-stripe-js/checkout` and `checkout.confirm`. HTML integrations use `stripe.initCheckoutElementsSdk`, load actions with `checkout.loadActions()` and call `actions.confirm()`. Adaptive Pricing requires Checkout Sessions in this comparison.
+- With Payment Intents, developers maintain tax, discounts, shipping and currency conversion. Use a `PaymentIntent` to collect payment or a `SetupIntent` to prepare a method for future use.
+- For multi-page checkout with payment details collected before submission or review, follow the two-step confirmation guide. For a changing amount, collect payment details first and defer Intent creation and confirmation until submission to avoid synchronizing changes that can affect payment method eligibility. For static checkout, create the Intent before loading checkout and pass its `client_secret` when creating Elements.
+- For dynamic checkout, follow the client-side guide for collecting payment details before creating an Intent if no server logic is needed before confirmation. The SDK handles next actions and localizes errors. If server logic must run first, follow the server-finalization guide and confirm immediately after that logic runs. Handle required next actions manually or with a Stripe SDK.
+
+November 7, 2026, lines 5–14 introduced the design choice and linked to Checkout Sessions (`payment-ui=embedded-components`) and Payment Intents (`payment-ui=elements`) variants. December 29, 2026, lines 5–15 retain the purpose and explain API selection and Checkout initialization directly. Lines 21–27 map checkout conditions to four guides, and lines 32–56 explain Intent creation and confirmation. The earlier April wiki chapter already described the architectural choices. The December capture restores substantive guidance at this URL without establishing a new API release or the removal of either variant.
+
+Evidence — [[raw/stripe-payments-payment-element-design-an-integration-2026-12-29|Design a custom integration, December 29]] · Lines 9–15 cover API selection and Checkout initialization. Lines 21–27 contain the decision diagram. Lines 32–44 cover Intent creation and lines 46–56 cover confirmation.
+
+Related — [[stripe]] · [[stripe-elements]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -50,6 +71,10 @@ Confirmation associates the submitted details with the Intent. Check the resulti
 - [[stripe]] — company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-element-design-an-integration-2026-12-29|December 29, 2026 · Design a custom integration]]
+
+- [[raw/stripe-payments-payment-element-design-an-integration-2026-11-07|Previous capture for comparison]]
 
 - [[raw/stripe-payment-element-design-integration-2025|2026-04-21 Payment Element design guide]] — verbatim architectural decision guide, 48 lines
 

@@ -1,0 +1,37 @@
+---
+title: "How Metronome Works with Stripe"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/billing/how-metronome-works-with-stripe"
+raw_files:
+  - "stripe-billing-how-metronome-works-with-stripe-2026-11-07.md"
+tags: [stripe, metronome, usage-based-billing, invoicing, payments]
+---
+
+## Overview
+
+The [[stripe|Stripe]] guide captured November 7, 2026 describes using [[metronome|Metronome]] for usage metering, rating, contracts and credit rules, and Stripe for payment collection and related services. It describes two architectures (raw lines 7–11 and 40–70).
+
+- **Metronome independently**. Send usage to Metronome. It meters and rates usage, applies contract logic, and pushes finalized Metronome invoices through Stripe Invoicing. Stripe handles collection, tax, revenue recognition and reporting. Products such as Checkout can require custom integration work in this path.
+- **Metronome alongside Stripe Subscriptions**. Existing Stripe recurring seat or flat-rate flows can continue through Checkout, Adaptive Pricing or Payment Links. Metronome creates separate usage invoices on the same Stripe Customer. Metronome invoice payment uses Stripe Invoicing collection or its hosted invoice page (raw lines 42–70 and 72–80).
+
+## Invoice and data ownership
+
+Invoice data flows from Metronome to Stripe. Stripe payment status syncs back through webhooks. Metronome creates Invoice Items before the Stripe invoice, checks the invoice total within a rounding tolerance, and can auto-finalize or leave a draft for review. It may defer finalization for tax. Metronome controls billed line items and service periods. Stripe controls payment methods and invoice presentation. Stripe Data Pipeline and Sigma cover Stripe-side data, while metering events, contract state and credit ledgers require Metronome export (raw lines 47–49, 72–80 and 95–122).
+
+## Collection, gated credits and failures
+
+Stripe manages automatic collection, enabled retries, and sent-invoice dunning. Metronome tracks Stripe invoice outcomes. Payment-gated commits release credits after the Stripe invoice is paid. The guide includes a 13-day payment window for ACH on payment-gated commits. When payment-gated auto-recharge fails, Metronome voids the invoice and disables the contract’s auto-recharge. The merchant follows up and re-enables it manually. Metronome emits `invoice.billing_provider_error` for its invoice transmission errors, while Stripe reports errors within its systems through Stripe webhooks (raw lines 124–149). Independent invoice records require voiding in both systems to keep them aligned (raw lines 151–157).
+
+## Related Pages
+
+- [[stripe-usage-based-billing]] — Stripe-native meter routes and Metronome architecture.
+- [[metronome-invoicing]] — Native Metronome invoice lifecycle.
+- [[source-metronome-integrations-invoice-integrations-stripe]] — Metronome-side Stripe integration.
+- [[source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds]] — Recharge setup and failure recovery.
+- [[source-stripe-api-invoices-create]] — Separate Stripe Invoice Create parameter reference.
+
+## Raw Sources
+
+- [[raw/stripe-billing-how-metronome-works-with-stripe-2026-11-07|Stripe guide captured November 7, 2026]]

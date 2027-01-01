@@ -2,14 +2,33 @@
 title: "Stripe Recurring Payments Overview"
 type: source
 date_ingested: 2026-04-23
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/recurring-payments"
 raw_files:
+  - "stripe-recurring-payments-2026-12-29.md"
   - "stripe-recurring-payments-2026-11-07.md"
   - "stripe-recurring-payments-overview-2025.md"
 tags: [stripe, recurring-payments, subscriptions, invoices, installments, billing, checkout, elements, payment-links]
 ---
+
+## December 29, 2026 · Recurring payments
+
+Stripe Billing generates an invoice each subscription cycle. Merchants can send invoices on configured terms, automatically charge a saved payment method or control their own charging schedule using the Payment Intents API or, when the customer is absent, the Off-Session Payments API.
+
+- For `send_invoice`, set `days_until_due` or `due_date` so Stripe can mark an unpaid invoice past due. The API example uses 30 days. The guide limits invoices to 250 items and customer scheduling of future payments on the hosted invoice page to the US.
+- The Billing installment examples use a monthly recurring Price or inline `price_data`. Setting phase `duration` requires Stripe API `2025-06-30.basil` or later. The examples set a six-month phase and use `end_behavior=cancel` to cancel the subscription at phase end. Cancellation does not establish that all payments succeeded.
+
+> [!warning] Contradiction
+> The subscription type table requires a website, while the Subscriptions product row says a website is optional. The guide lists Payment Links and Invoicing as no-website options and Checkout, Elements and API integrations as requiring a website (lines 38 and 71–76).
+
+On 2026-11-07 the saved-method overview described PaymentIntents, the `send_invoice` instructions required `days_until_due` for past-due marking, and installment examples used `iterations=6` (lines 91–101, 162, 1286 and 1377–1437). On 2026-12-29 the guide also directs merchants to the Off-Session Payments API when the customer is absent, allows `due_date` as an alternative and illustrates six monthly payments with phase `duration`, which requires API `2025-06-30.basil` or later (lines 61–63, 80, 1187 and 1276–1344). Both retain PaymentIntents and use `end_behavior=cancel` to cancel the subscription at the end of the six-month example. December does not establish that `iterations` was withdrawn.
+
+Evidence — [[raw/stripe-recurring-payments-2026-12-29|Recurring payments, December 29]] · 2026-12-29 lines 61–80 cover saved-method options, 118–170 cover Checkout and Elements, 1062–1139 cover saving and reusing payment details, 1181–1255 cover invoice collection and 1261–1344 show the `POST /v1/subscription_schedules` requests.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -117,6 +136,8 @@ Expand `latest_invoice.confirmation_secret` and pass `subscription.latest_invoic
 - [[stripe-installments]] — card installment products and regional eligibility
 
 ## Raw Sources
+
+- [[raw/stripe-recurring-payments-2026-12-29|December 29, 2026 · Recurring payments]]
 
 - [[raw/stripe-recurring-payments-2026-11-07|2026-11-07 Stripe recurring payments guide]] — full November capture with the Billing installment workflow, Ruby Checkout and cURL API examples
 - [[raw/stripe-recurring-payments-overview-2025|2026-04-23 Stripe recurring payments guide]] — full April capture with the network-rule warning, product comparison and Node.js examples

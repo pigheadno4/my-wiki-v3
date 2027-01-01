@@ -1,0 +1,75 @@
+--- raw/stripe-issuing-connect-embedded-components-2026-11-07.md
++++ raw/stripe-issuing-connect-embedded-components-2026-12-29.md
+@@ -90,16 +90,41 @@
+ document.body.appendChild(issuingCard);
+ ```
+ 
++#### Account Sessions v1
++
+ To enable editing spend controls in the component, pass `spend_control_management: true` as a feature when you [create an AccountSession](https://docs.stripe.com/connect/connect-embedded-components/quickstart.md#server-endpoint).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[issuing_card][enabled]=true" \
+   -d "components[issuing_card][features][spend_control_management]=true"
+ ```
+ 
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++To enable editing spending controls, set the top-level `manage_issuing_spending_controls` scope to `enabled`.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "issuing_card": {
++            "enabled": true
++        }
++    },
++    "scopes": {
++        "manage_issuing_spending_controls": "enabled"
++    }
++  }'
++```
++
+ ## Sensitive data display 
+ 
+ Issuing Connect embedded components integrate with [Issuing Elements](https://docs.stripe.com/issuing/elements.md) to provide a PCI-compliant way for you to allow your admins to view card numbers (PANs) and CVV or CVCs for virtual cards. The sensitive data renders inside Stripe-hosted iframes and never touches your servers.
+@@ -115,7 +140,7 @@
+ 
+ ### Ephemeral key exchange
+ 
+-Your server-side endpoint needs to accept a [Card ID](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-id) and a `nonce`. It can then create an ephemeral key using Stripe.
++Your server-side endpoint needs to accept a JSON request containing a [Card ID](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-id) (`card_id`) and a `nonce`. It can then create an ephemeral key using Stripe.
+ 
+ Here’s how you might implement an ephemeral key creation endpoint in web application frameworks across various languages:
+ 
+@@ -125,10 +150,9 @@
+ // This example sets up an endpoint using the Express framework.
+ 
+ const express = require('express');
+-const bodyParser = require('body-parser');
+ const app = express();
+ 
+-app.use(bodyParser.urlencoded({ extended: true }));
++app.use(express.json());
+ 
+ // Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ const stripe = require('stripe')('<<YOUR_SECRET_KEY>>');
+@@ -140,7 +164,7 @@
+     nonce: nonce,
+     issuing_card: card_id,
+   }, {
+-    apiVersion: '2026-10-28.endive',
++    apiVersion: '2026-12-16.endive',
+     stripeAccount: '{{CONNECTED_ACCOUNT_ID}}',
+   });
+ 

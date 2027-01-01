@@ -1,0 +1,71 @@
+{
+  "job_id": "api-terminal-readers-check-gift-card-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/readers/check_gift_card_balance",
+  "raw_path": "raw/stripe-api-terminal-readers-check-gift-card-balance-2026-11-07.md",
+  "raw_sha256": "68d62b4e81ca8294b978c485c74591da85674ff22ea18be7ffbea3aa4761134a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 73
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Initiates a gift card balance check flow on a Reader.",
+      "location": "raw/stripe-api-terminal-readers-check-gift-card-balance-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-terminal-readers-check-gift-card-balance-2026-11-07.md:23"
+    },
+    {
+      "text": "\"status\": \"in_progress\",",
+      "location": "raw/stripe-api-terminal-readers-check-gift-card-balance-2026-11-07.md:38"
+    },
+    {
+      "text": "Enables cancel button on gift card operation screens.",
+      "location": "raw/stripe-api-terminal-readers-check-gift-card-balance-2026-11-07.md:66"
+    },
+    {
+      "text": "Returns an updated `Reader` resource.",
+      "location": "raw/stripe-api-terminal-readers-check-gift-card-balance-2026-11-07.md:73"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 91 and 1308",
+      "finding": "Indexes Checkout credits and Terminal concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal.md",
+      "scope": "lines 59-63",
+      "finding": "Describes server-driven Reader integration; no gift card balance-check route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-redeem-credits.md",
+      "scope": "lines 15-22",
+      "finding": "Describes Merchant-supplied Checkout credit and does not cover Reader balance inquiry."
+    }
+  ],
+  "findings": [
+    "This starts an SVS gift card balance check on a Terminal Reader, with required brand and reader ID and optional cancel button and on_behalf_of.",
+    "The versioned simulated non-live fixture returns an in-progress Reader action with an empty action-specific response object, not a balance."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The wiki lacks the Reader-specific balance inquiry path and the distinction between launching a check and obtaining a balance.",
+  "proposed_routing": "Add a Check balance operation to a Terminal Reader gift card route linked from wiki/concepts/stripe-terminal.md.",
+  "uncertainties": [
+    "The capture leaves balance result delivery, operational errors and live access or equipment eligibility unspecified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/readers/check_gift_card_balance starts a gift card balance check on a Reader (raw lines 5-7). The setup creates a Terminal Location and simulated reader. The secret-key POST /v1/terminal/readers/{id}/check_gift_card_balance example uses 2026-10-28.endive and brand=svs (raw lines 9-25). Brand and ID are required; SVS is the only listed brand, with optional enable_customer_cancellation and on_behalf_of (raw lines 54-69). The updated Reader returns, illustrated in test mode with an in_progress action and an empty check_gift_card_balance hash (raw lines 29-51 and 71-73). No actual balance or completed result handling is given.",
+    "Q2": "https://docs.stripe.com/api/terminal/readers/check_gift_card_balance should be source_required through wiki/concepts/stripe-terminal.md for the Reader gift card operation. The current Checkout credit source describes another use case. The specific request and in-progress specimen support how to start the inquiry, with no returned balance in the example (raw lines 18-25 and 29-51). Preserve the required SVS brand and optional role/cancellation parameters (raw lines 54-69), and leave completion, exact errors and live eligibility unverified."
+  }
+}

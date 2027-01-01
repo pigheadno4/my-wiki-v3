@@ -52,3 +52,15 @@ When adding delayed notification PMs, must handle 3 events (not just `checkout.s
 
 - [[stripe-checkout-payment-methods-2025]] — Manage payment methods: dynamic vs manual (payment_method_types), Dashboard settings
 - [[stripe-checkout-dashboard-payment-methods-2025]] — Migrate to Dashboard: migration steps, Apple Pay/Google Pay defaults, delayed notification webhook pattern, full test table
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-payment-methods-2026-11-07|payments/checkout/payment-methods · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)
+
+- [[raw/stripe-payments-dashboard-payment-methods-2026-11-07|payments/dashboard-payment-methods · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)

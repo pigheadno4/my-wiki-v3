@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3004",
+    "stage": "source",
+    "raw_sha256": "74c87aef0e19d0edc2dfd4c47ba75a19097d43559f6664a088e1786653f07a87",
+    "result_sha256": "1e02679f65f8cbbc515bcc8df7fd8bac82e665d4db737ad84c416d2012e0ad32",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3004",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-event-destinations-eventgrid.md",
+    "canonical_url": "https://docs.stripe.com/event-destinations/eventgrid",
+    "raw_path": "raw/stripe-event-destinations-eventgrid-2026-12-29.md",
+    "raw_sha256": "74c87aef0e19d0edc2dfd4c47ba75a19097d43559f6664a088e1786653f07a87",
+    "concept": "stripe-event-destinations",
+    "source_baseline": "9b810b49da123bf1622cd846d882c81cfbc5464a4bf70aa952efcd70d92b92ca",
+    "concept_baseline": "a8134d5432e3fc69fb63633891ef344381f803875600c6176274342a2713ce80"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3004",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Send events to Azure Event Grid\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/event-destinations/eventgrid\"\nraw_files:\n  - \"stripe-event-destinations-eventgrid-2026-12-29.md\"\n  - \"stripe-event-destinations-eventgrid-2026-11-07.md\"\ntags: [stripe, events, event-grid, azure, workbench]\n---\n\n## December 29, 2026 · Send events to Azure Event Grid\n\nRoute selected Stripe events through an Azure Event Grid partner topic to an Azure event subscription and handler. Register `Microsoft.EventGrid` in the Azure subscription and authorize Stripe to create topics in the chosen resource group.\n\n- Stripe recommends 90 days for partner authorization in most implementations. Expiry affects new topic creation only. Activate each topic within 7 days of creating the Stripe destination or Azure deletes the topic, Stripe disables the destination and you must create a new one. Without an Azure event subscription and handler, Event Grid retains arrivals for 24 hours without forwarding them.\n- Use a webhook endpoint for real-time `issuing_authorization.request` decisions or to influence Checkout redirects. Event Grid cannot subscribe to the former and can receive `checkout.session.completed` without affecting redirects.\n\nOn 2026-11-07, the Azure region link pointed to AWS, the API section described a billing validation example without showing the request, and the Checkout identifier appeared as `checkout_sessions.completed` (lines 74, 79–85, 226). On 2026-12-29, the link points to Microsoft’s Azure regions list, a new `2026-12-16.preview` curl example creates a thin Azure Event Grid destination, and the guide uses `checkout.session.completed` (lines 74, 79–103, 246). The 7-day activation deadline and Checkout redirect limitation remain unchanged (2026-11-07 lines 87, 226 and 2026-12-29 lines 107, 246).\n\nEvidence — [[raw/stripe-event-destinations-eventgrid-2026-12-29|Send events to Azure Event Grid, December 29]] · 2026-12-29 lines 15–47, 49–103, 105–120, 202–207 and 239–246\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe Azure Event Grid destination\n\nThe November 7 [[stripe]] guide routes Stripe events to an Azure partner topic and uses an Azure event subscription to forward them to a handler. Register `Microsoft.EventGrid` in the Azure subscription and authorize Stripe to create partner topics in the selected resource group. The guide recommends 90 days for authorization in most implementations. Expiry affects new topics, while existing topics and delivery continue (raw lines 5–47).\n\n### Destination setup and Azure activation\n\nCreate a live or sandbox destination in Workbench or use the Event Destinations API. Provide the Azure subscription ID, resource group, region and event selection. The guide's **Azure region** hyperlink leads to AWS region documentation. The API discussion describes selectors `@accounts` for connected accounts, `@organization_members` for members of an organization and `@organization_members/@accounts` for connected accounts across the organization (raw lines 49–83).\n\nActivate the partner topic within seven days of the Stripe event destination’s creation. For an active destination, Stripe sends events to Event Grid after the Azure topic is activated. After expiry, Azure deletes the pending topic, Stripe disables the destination and a new destination is required. Live topic names match the destination ID and sandbox topic names remove the `test_` prefix. Configure an Azure event subscription and handler after activation. Without those components, the guide says Event Grid persists arrivals for 24 hours without forwarding them to a handler (raw lines 85–116 and 182–187).\n\n### Delivery and payloads\n\n- Stripe-to-Event Grid retries use exponential backoff for up to three days in live mode and three retries over a few hours in sandbox. If disabled or deleted at retry time, further attempts for that event stop. Re-enabling before the attempt can preserve them. The guide describes Dashboard **Resend** for up to 15 days after event creation (raw lines 155–165).\n- Event order is not guaranteed. Track Stripe event IDs for duplicates. CloudEvents v1.0 wraps the original Stripe event in `data`. Thin notifications include references for a subsequent full event or resource fetch; the resource fetch obtains current state (raw lines 151–153, 167–176 and 189–217).\n- The guide attributes the Event's original structure to the account API version when it occurs, regardless of per-request overrides. Later account upgrades or newer-version v1 retrieval do not change the existing Event. It separately describes a default/latest choice for test destinations and rendering for the specified destination version (raw lines 178–180).\n\nEvent Grid cannot subscribe to `issuing_authorization.request` for real-time authorization. It can receive Checkout completion notifications without affecting Checkout redirect behavior. The integration guide prints `checkout_sessions.completed`; see the separate snapshot catalog below for Checkout event names (raw lines 219–226).\n\n## Related Pages\n\n- [[stripe-event-destinations#Destinations and delivery|Event Destinations delivery]]\n- [[source-stripe-api-v2-core-event-destinations-object#April 2026 Dahlia Azure Event Grid destinations|April 2026 Dahlia Azure transport and status]]\n- [[source-stripe-api-v2-core-event-destinations-create#Choose transport, payload, and event scope|Core Event Destination Create]]\n- [[source-stripe-api-events-types#Trigger distinctions|Checkout snapshot event names]]\n\n## Raw Sources\n\n- [[raw/stripe-event-destinations-eventgrid-2026-12-29|December 29, 2026 · Send events to Azure Event Grid]]\n\n- [[raw/stripe-event-destinations-eventgrid-2026-11-07|November 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Stripe-Version: 2026-12-16.preview",
+        "location": "L88"
+      },
+      {
+        "text": "Activate the partner topic within 7 days of the event destination’s creation.",
+        "location": "L107"
+      },
+      {
+        "text": "You can subscribe to `checkout.session.completed` when using Event Grid.",
+        "location": "L246"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3004-route",
+          "target_path": "wiki/concepts/stripe-event-destinations.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-event-destinations-eventgrid#December 29, 2026 · Send events to Azure Event Grid|Send events to Azure Event Grid]] — Stripe Azure Event Grid setup guide covering partner authorization, topic activation, handler routing and response limits",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-event-destinations-eventgrid-2026-12-29.md",
+    "raw_sha256": "74c87aef0e19d0edc2dfd4c47ba75a19097d43559f6664a088e1786653f07a87",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3004",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison correctly identifies the Azure region link correction, added preview request example and revised Checkout event identifier without implying a behavior change. The authorization scope, activation deadline, deletion consequences, handler requirement, retention period and webhook distinctions are accurate. All three quotes match their current line numbers. The reciprocal caption and destination are appropriate. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3004-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:40:37+00:00",
+    "job": "S3004",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "87b0199e01761b8f5cd7238979acb66f54e265fa19fef573a65e707f53660f0b",
+    "deadline": 165,
+    "bytes": 57866,
+    "thread_sha256": "904fe2d46ef58b6db5623cafed1dcc02202bee49d83d6f8cd709c4e5d244cd9f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21848,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 153,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:40:50+00:00",
+    "elapsed": 12.628754917066544,
+    "answer": "1b49a8d9e3bea7934d52715fd248df19e12367c023d8285be77475551cf9da99"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:40:37+00:00",
+    "job": "S3004",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "87b0199e01761b8f5cd7238979acb66f54e265fa19fef573a65e707f53660f0b",
+    "deadline": 165,
+    "bytes": 57866,
+    "thread_sha256": "904fe2d46ef58b6db5623cafed1dcc02202bee49d83d6f8cd709c4e5d244cd9f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21848,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 153,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:40:50+00:00",
+    "elapsed": 12.628754917066544,
+    "answer": "1b49a8d9e3bea7934d52715fd248df19e12367c023d8285be77475551cf9da99"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 88,
+        "text": "Stripe-Version: 2026-12-16.preview"
+      },
+      {
+        "line": 107,
+        "text": "Activate the partner topic within 7 days of the event destination’s creation."
+      },
+      {
+        "line": 246,
+        "text": "You can subscribe to `checkout.session.completed` when using Event Grid."
+      }
+    ],
+    "summary": "Route selected Stripe events through an Azure Event Grid partner topic to an Azure event subscription and handler. Register `Microsoft.EventGrid` in the Azure subscription and authorize Stripe to create topics in the chosen resource group.",
+    "details": "- Stripe recommends 90 days for partner authorization in most implementations. Expiry affects new topic creation only. Activate each topic within 7 days of creating the Stripe destination or Azure deletes the topic, Stripe disables the destination and you must create a new one. Without an Azure event subscription and handler, Event Grid retains arrivals for 24 hours without forwarding them.\n- Use a webhook endpoint for real-time `issuing_authorization.request` decisions or to influence Checkout redirects. Event Grid cannot subscribe to the former and can receive `checkout.session.completed` without affecting redirects.",
+    "change": "On 2026-11-07, the Azure region link pointed to AWS, the API section described a billing validation example without showing the request, and the Checkout identifier appeared as `checkout_sessions.completed` (lines 74, 79–85, 226). On 2026-12-29, the link points to Microsoft’s Azure regions list, a new `2026-12-16.preview` curl example creates a thin Azure Event Grid destination, and the guide uses `checkout.session.completed` (lines 74, 79–103, 246). The 7-day activation deadline and Checkout redirect limitation remain unchanged (2026-11-07 lines 87, 226 and 2026-12-29 lines 107, 246).",
+    "locator": "2026-12-29 lines 15–47, 49–103, 105–120, 202–207 and 239–246",
+    "caption": "Stripe Azure Event Grid setup guide covering partner authorization, topic activation, handler routing and response limits",
+    "definition": "",
+    "answers": [
+      "To route Stripe events to an Azure handler, register `Microsoft.EventGrid`, authorize Stripe in the intended subscription and resource group, then create a live or sandbox destination through Workbench or the API. Choose the source accounts and event types and supply the Azure subscription ID, resource group and region. Stripe recommends 90 days for authorization in most cases. Expiry leaves existing topics and delivery intact (2026-12-29 lines 15–83). Activate the topic within 7 days of destination creation or Azure deletes it, Stripe disables the destination and you need a new one. Add at least one Azure event subscription with a handler or Event Grid retains events for 24 hours without forwarding them (lines 105–120). Use a webhook for real-time `issuing_authorization.request` decisions or to influence Checkout redirects. Event Grid only supports notification for `checkout.session.completed` (lines 239–246).",
+      "The 2026-11-07 guide linked Azure region selection to AWS, described a billing validation example without a request and printed `checkout_sessions.completed` (lines 74, 79–85, 226). The 2026-12-29 guide links to Microsoft’s Azure regions list, shows `POST /v2/core/event_destinations` with `2026-12-16.preview`, `azure_event_grid`, a thin payload and `v1.billing.meter.error_report_triggered`, and uses `checkout.session.completed` (lines 74, 79–103, 246). The preview version belongs to the example. Both captures require activation within 7 days of Stripe destination creation and direct readers to a webhook to affect Checkout redirects (2026-11-07 lines 87, 226 and 2026-12-29 lines 107, 246)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:40:06+00:00",
+    "job": "S3004",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c2afd340ea1f83968d5eb6261f4c8ade2e41291b3562c402c1aebe3916bedb4c",
+    "deadline": 165,
+    "bytes": 51320,
+    "thread_sha256": "1caea37c0a6ecb9ba0ce2a9a3e17778301ec49870326836b07ceadcd987f4b66",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20170,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 812,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:40:37+00:00",
+    "elapsed": 30.550107334041968,
+    "answer": "db356f5b4a7f8baf594dc6bddcbf5c89f83c95986e18b07ba21eab33ea2ee16c"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:40:06+00:00",
+    "job": "S3004",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c2afd340ea1f83968d5eb6261f4c8ade2e41291b3562c402c1aebe3916bedb4c",
+    "deadline": 165,
+    "bytes": 51320,
+    "thread_sha256": "1caea37c0a6ecb9ba0ce2a9a3e17778301ec49870326836b07ceadcd987f4b66",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20170,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 812,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:40:37+00:00",
+    "elapsed": 30.550107334041968,
+    "answer": "db356f5b4a7f8baf594dc6bddcbf5c89f83c95986e18b07ba21eab33ea2ee16c"
+  },
+  "source/approved.json": {
+    "job": "S3004",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3004",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Send events to Azure Event Grid\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/event-destinations/eventgrid\"\nraw_files:\n  - \"stripe-event-destinations-eventgrid-2026-12-29.md\"\n  - \"stripe-event-destinations-eventgrid-2026-11-07.md\"\ntags: [stripe, events, event-grid, azure, workbench]\n---\n\n## December 29, 2026 · Send events to Azure Event Grid\n\nRoute selected Stripe events through an Azure Event Grid partner topic to an Azure event subscription and handler. Register `Microsoft.EventGrid` in the Azure subscription and authorize Stripe to create topics in the chosen resource group.\n\n- Stripe recommends 90 days for partner authorization in most implementations. Expiry affects new topic creation only. Activate each topic within 7 days of creating the Stripe destination or Azure deletes the topic, Stripe disables the destination and you must create a new one. Without an Azure event subscription and handler, Event Grid retains arrivals for 24 hours without forwarding them.\n- Use a webhook endpoint for real-time `issuing_authorization.request` decisions or to influence Checkout redirects. Event Grid cannot subscribe to the former and can receive `checkout.session.completed` without affecting redirects.\n\nOn 2026-11-07, the Azure region link pointed to AWS, the API section described a billing validation example without showing the request, and the Checkout identifier appeared as `checkout_sessions.completed` (lines 74, 79–85, 226). On 2026-12-29, the link points to Microsoft’s Azure regions list, a new `2026-12-16.preview` curl example creates a thin Azure Event Grid destination, and the guide uses `checkout.session.completed` (lines 74, 79–103, 246). The 7-day activation deadline and Checkout redirect limitation remain unchanged (2026-11-07 lines 87, 226 and 2026-12-29 lines 107, 246).\n\nEvidence — [[raw/stripe-event-destinations-eventgrid-2026-12-29|Send events to Azure Event Grid, December 29]] · 2026-12-29 lines 15–47, 49–103, 105–120, 202–207 and 239–246\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe Azure Event Grid destination\n\nThe November 7 [[stripe]] guide routes Stripe events to an Azure partner topic and uses an Azure event subscription to forward them to a handler. Register `Microsoft.EventGrid` in the Azure subscription and authorize Stripe to create partner topics in the selected resource group. The guide recommends 90 days for authorization in most implementations. Expiry affects new topics, while existing topics and delivery continue (raw lines 5–47).\n\n### Destination setup and Azure activation\n\nCreate a live or sandbox destination in Workbench or use the Event Destinations API. Provide the Azure subscription ID, resource group, region and event selection. The guide's **Azure region** hyperlink leads to AWS region documentation. The API discussion describes selectors `@accounts` for connected accounts, `@organization_members` for members of an organization and `@organization_members/@accounts` for connected accounts across the organization (raw lines 49–83).\n\nActivate the partner topic within seven days of the Stripe event destination’s creation. For an active destination, Stripe sends events to Event Grid after the Azure topic is activated. After expiry, Azure deletes the pending topic, Stripe disables the destination and a new destination is required. Live topic names match the destination ID and sandbox topic names remove the `test_` prefix. Configure an Azure event subscription and handler after activation. Without those components, the guide says Event Grid persists arrivals for 24 hours without forwarding them to a handler (raw lines 85–116 and 182–187).\n\n### Delivery and payloads\n\n- Stripe-to-Event Grid retries use exponential backoff for up to three days in live mode and three retries over a few hours in sandbox. If disabled or deleted at retry time, further attempts for that event stop. Re-enabling before the attempt can preserve them. The guide describes Dashboard **Resend** for up to 15 days after event creation (raw lines 155–165).\n- Event order is not guaranteed. Track Stripe event IDs for duplicates. CloudEvents v1.0 wraps the original Stripe event in `data`. Thin notifications include references for a subsequent full event or resource fetch; the resource fetch obtains current state (raw lines 151–153, 167–176 and 189–217).\n- The guide attributes the Event's original structure to the account API version when it occurs, regardless of per-request overrides. Later account upgrades or newer-version v1 retrieval do not change the existing Event. It separately describes a default/latest choice for test destinations and rendering for the specified destination version (raw lines 178–180).\n\nEvent Grid cannot subscribe to `issuing_authorization.request` for real-time authorization. It can receive Checkout completion notifications without affecting Checkout redirect behavior. The integration guide prints `checkout_sessions.completed`; see the separate snapshot catalog below for Checkout event names (raw lines 219–226).\n\n## Related Pages\n\n- [[stripe-event-destinations#Destinations and delivery|Event Destinations delivery]]\n- [[source-stripe-api-v2-core-event-destinations-object#April 2026 Dahlia Azure Event Grid destinations|April 2026 Dahlia Azure transport and status]]\n- [[source-stripe-api-v2-core-event-destinations-create#Choose transport, payload, and event scope|Core Event Destination Create]]\n- [[source-stripe-api-events-types#Trigger distinctions|Checkout snapshot event names]]\n\n## Raw Sources\n\n- [[raw/stripe-event-destinations-eventgrid-2026-12-29|December 29, 2026 · Send events to Azure Event Grid]]\n\n- [[raw/stripe-event-destinations-eventgrid-2026-11-07|November 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Stripe-Version: 2026-12-16.preview",
+          "location": "L88"
+        },
+        {
+          "text": "Activate the partner topic within 7 days of the event destination’s creation.",
+          "location": "L107"
+        },
+        {
+          "text": "You can subscribe to `checkout.session.completed` when using Event Grid.",
+          "location": "L246"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3004-route",
+            "target_path": "wiki/concepts/stripe-event-destinations.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-event-destinations-eventgrid#December 29, 2026 · Send events to Azure Event Grid|Send events to Azure Event Grid]] — Stripe Azure Event Grid setup guide covering partner authorization, topic activation, handler routing and response limits",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-event-destinations-eventgrid-2026-12-29.md",
+      "raw_sha256": "74c87aef0e19d0edc2dfd4c47ba75a19097d43559f6664a088e1786653f07a87",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 88,
+          "text": "Stripe-Version: 2026-12-16.preview"
+        },
+        {
+          "line": 107,
+          "text": "Activate the partner topic within 7 days of the event destination’s creation."
+        },
+        {
+          "line": 246,
+          "text": "You can subscribe to `checkout.session.completed` when using Event Grid."
+        }
+      ],
+      "summary": "Route selected Stripe events through an Azure Event Grid partner topic to an Azure event subscription and handler. Register `Microsoft.EventGrid` in the Azure subscription and authorize Stripe to create topics in the chosen resource group.",
+      "details": "- Stripe recommends 90 days for partner authorization in most implementations. Expiry affects new topic creation only. Activate each topic within 7 days of creating the Stripe destination or Azure deletes the topic, Stripe disables the destination and you must create a new one. Without an Azure event subscription and handler, Event Grid retains arrivals for 24 hours without forwarding them.\n- Use a webhook endpoint for real-time `issuing_authorization.request` decisions or to influence Checkout redirects. Event Grid cannot subscribe to the former and can receive `checkout.session.completed` without affecting redirects.",
+      "change": "On 2026-11-07, the Azure region link pointed to AWS, the API section described a billing validation example without showing the request, and the Checkout identifier appeared as `checkout_sessions.completed` (lines 74, 79–85, 226). On 2026-12-29, the link points to Microsoft’s Azure regions list, a new `2026-12-16.preview` curl example creates a thin Azure Event Grid destination, and the guide uses `checkout.session.completed` (lines 74, 79–103, 246). The 7-day activation deadline and Checkout redirect limitation remain unchanged (2026-11-07 lines 87, 226 and 2026-12-29 lines 107, 246).",
+      "locator": "2026-12-29 lines 15–47, 49–103, 105–120, 202–207 and 239–246",
+      "caption": "Stripe Azure Event Grid setup guide covering partner authorization, topic activation, handler routing and response limits",
+      "definition": "",
+      "answers": [
+        "To route Stripe events to an Azure handler, register `Microsoft.EventGrid`, authorize Stripe in the intended subscription and resource group, then create a live or sandbox destination through Workbench or the API. Choose the source accounts and event types and supply the Azure subscription ID, resource group and region. Stripe recommends 90 days for authorization in most cases. Expiry leaves existing topics and delivery intact (2026-12-29 lines 15–83). Activate the topic within 7 days of destination creation or Azure deletes it, Stripe disables the destination and you need a new one. Add at least one Azure event subscription with a handler or Event Grid retains events for 24 hours without forwarding them (lines 105–120). Use a webhook for real-time `issuing_authorization.request` decisions or to influence Checkout redirects. Event Grid only supports notification for `checkout.session.completed` (lines 239–246).",
+        "The 2026-11-07 guide linked Azure region selection to AWS, described a billing validation example without a request and printed `checkout_sessions.completed` (lines 74, 79–85, 226). The 2026-12-29 guide links to Microsoft’s Azure regions list, shows `POST /v2/core/event_destinations` with `2026-12-16.preview`, `azure_event_grid`, a thin payload and `v1.billing.meter.error_report_triggered`, and uses `checkout.session.completed` (lines 74, 79–103, 246). The preview version belongs to the example. Both captures require activation within 7 days of Stripe destination creation and direct readers to a webhook to affect Checkout redirects (2026-11-07 lines 87, 226 and 2026-12-29 lines 107, 246)."
+      ]
+    },
+    "review": {
+      "job_id": "S3004",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison correctly identifies the Azure region link correction, added preview request example and revised Checkout event identifier without implying a behavior change. The authorization scope, activation deadline, deletion consequences, handler requirement, retention period and webhook distinctions are accurate. All three quotes match their current line numbers. The reciprocal caption and destination are appropriate. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3004-route"
+      ]
+    },
+    "review_sha256": "1b49a8d9e3bea7934d52715fd248df19e12367c023d8285be77475551cf9da99",
+    "worker_sha256": "db356f5b4a7f8baf594dc6bddcbf5c89f83c95986e18b07ba21eab33ea2ee16c",
+    "baseline": "9b810b49da123bf1622cd846d882c81cfbc5464a4bf70aa952efcd70d92b92ca"
+  }
+}

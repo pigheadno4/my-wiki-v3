@@ -1,0 +1,50 @@
+{
+  "job_id": "billing-scripts-discount-calculation",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Billing Discount Calculation Extension\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/discount-calculation\"\nraw_files:\n  - \"stripe-billing-scripts-discount-calculation-2026-11-07.md\"\ntags: [stripe, billing, scripts, coupons, discounts]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide provides an early-access request for [[stripe-billing-scripts|Discount Calculation extensions]]. A `custom` coupon can use an extension instead of a fixed amount or percentage calculator. The extension can use the supplied line items, product or price data, customer metadata, and configuration to compute one discount against the gross amount (raw lines 7–40 and 164–215).\n\n## Calculator contract and failure handling\n\nImplement `computeDiscounts` to return `discount.amount.amount` and `discount.amount.currency`. Use Decimal precision. The amount must be non-negative, no larger than the gross amount, and in the same currency. Return zero when ineligible or when configuration cannot apply. Keep the calculation deterministic with request, configuration and context alone. The guide says the script cannot call the network or read external state (raw lines 148–176, 243–253 and 302–308).\n\nThe general fallback notice says Stripe returns to standard functionality for the failed operation. The Discount Calculation validation section specifies zero discount on failure and no retry of failed calculator requests (raw lines 32–36 and 243–253).\n\n## Configure a coupon and apply it to a quote\n\nCreate a `custom` coupon in the Dashboard or via the Coupons API. For the API, set `type=custom` and `custom.extension.id` to the installed `extnpro_` extension ID. You can set `custom.extension.version` to its semantic version and `custom.configuration` for required values. The app ID and `commerce.discount_calculation` extension-point ID are separate identifiers (raw lines 268–300).\n\nExtension-backed custom coupons can apply to a Quote through `discounts` or the Dashboard. Acceptance recalculates the discount for the resulting subscription or invoice. Legacy script-backed coupons are excluded from the Quote path, and extension-backed coupons cannot attach directly to Quote line items (raw lines 70–74). The extension cannot change the invoice item set or base prices. The guide also excludes multiple custom coupons on one Subscription, direct Customer attachment, Customer Portal retention coupons and direct invoice item-level discounts. It says Stripe distributes the calculated discount evenly across invoice items (raw lines 61–68).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Script application and extensions.\n- [[stripe-subscriptions-coupons]] — Standard coupons and promotion codes.\n- [[stripe-billing-quotes]] — Quote lifecycle.\n- [[stripe-apps]] — Stripe App packaging and configuration.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-discount-calculation-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "using a `custom` coupon type.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:38"
+    },
+    {
+      "text": "Stripe recalculates the discount for the resulting invoice or subscription.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:72"
+    },
+    {
+      "text": "Legacy script-backed coupons remain unsupported on quotes.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:74"
+    },
+    {
+      "text": "If the script fails, Stripe falls back to a zero discount amount.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:253"
+    },
+    {
+      "text": "Set `custom.extension.id` to your",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:284"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-scripts-discount-calculation-quote-boundary",
+        "target_path": "wiki/concepts/stripe-billing-scripts.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Customer balance and discounts",
+        "proposed_markdown": "The November 2026 Discount Calculation guide supports extension-backed custom coupons at the Quote level and recalculates their discount after acceptance. Legacy script-backed coupons remain unsupported on Quotes. A failing Discount Calculation script falls back to zero. See [[source-stripe-billing-scripts-discount-calculation]].",
+        "quote_indexes": [
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md",
+  "raw_sha256": "9b606ab8747e7cb52472711fab304b82d0d6fb2a2a9566c5c453038b0bb47285",
+  "status": "candidate_ready"
+}

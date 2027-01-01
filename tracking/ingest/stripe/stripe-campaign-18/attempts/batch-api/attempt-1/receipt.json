@@ -1,0 +1,73 @@
+{
+  "job_id": "batch-api",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/batch-api",
+  "raw_path": "raw/stripe-batch-api-2026-11-07.md",
+  "raw_sha256": "76ceadc8036f5d857fe86049c267ff677b18e3f138aff013ca05f377914974fd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 32
+    },
+    {
+      "start": 33,
+      "end": 63
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Each batch job targets a single endpoint, and all requests in the batch go to that endpoint.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:37"
+    },
+    {
+      "text": "Requests in a batch can use only `POST` or `DELETE`.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:49"
+    },
+    {
+      "text": "Use the `id` field to match each result to its request.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:53"
+    },
+    {
+      "text": "Jobs that exceed this limit fail validation and create no resources.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:57"
+    },
+    {
+      "text": "After that period, the job transitions to `upload_timeout` and you need to create a new one.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:61"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 815–824 and Batch Jobs search",
+      "finding": "Indexes general API conventions but no dedicated file-driven Batch Jobs route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "Lines 14–31",
+      "finding": "Covers direct v1/v2 requests and pagination, without the batch service contract."
+    }
+  ],
+  "findings": [
+    "Batch Jobs uploads a JSONL file for one target endpoint and asynchronously processes POST or DELETE operations. Create, PUT upload, monitor by webhook or polling, and download results are the documented stages.",
+    "Processing and result order are not guaranteed. Match by id and separate dependent operations into sequential jobs. Multiple changes to one resource in a job can leave an unpredictable final state.",
+    "The file limit is 5 GB, line limit 2 million, upload URL lifetime 5 minutes, processing maximum 7 days, and download window 30 days after completion.",
+    "Over the line limit, validation fails and no resources are created. Processing timeout offers partial results. Upload timeout requires a new job. Each retrieve supplies a new download URL."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The general Stripe API overview leaves the Batch Jobs workflow, file and method limits, and failure and ordering boundaries unrepresented.",
+  "proposed_routing": "Add a Stripe Batch Jobs overview under the Stripe provider index, with related create, supported endpoints and best practices routes.",
+  "uncertainties": [
+    "Supported endpoints, full upload and result schemas, and per-row failures are covered by links, not by this overview.",
+    "The capture does not establish account access, atomicity, processing order or guarantees about rate-limit behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/batch-api describes asynchronous Stripe Batch Jobs: create a job for one API endpoint, upload a JSONL file using HTTP `PUT`, monitor through webhooks or polling, and download results. Rows can use only `POST` or `DELETE`, while files are capped at 5 GB and jobs at two million lines. Jobs over the line limit fail validation and create no resources. Ordering is not guaranteed, so match result rows by `id` and split dependent steps into successive jobs. Multiple updates to one object in one job can leave an unpredictable final state. The upload URL expires after five minutes, causing `upload_timeout` and requiring a new job. Jobs exceeding seven days enter `timeout` with partial results available. Results can be downloaded for 30 days after completion, and retrieval returns a new download URL. The separate links do not establish the supported endpoint list, full row schema or access and retry rules in this capture (raw lines 7-24, 26-39, 41-63).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/batch-api under a Stripe Batch Jobs route. Existing general API conventions lack file-driven execution, ordering and timeout/validation rules. This capture gives factual workflow, caps, eligibility by method and endpoint, required upload transport and distinct failure outcomes. The create, supported endpoints and best-practices links are navigation. Preserve the separation between file upload PUT and row POST/DELETE, and between over-limit validation with no resources, processing timeout with partial results, and upload timeout requiring a new job. Keep unsupported endpoint and account eligibility details scoped to other sources (raw lines 18-39, 41-63)."
+  }
+}

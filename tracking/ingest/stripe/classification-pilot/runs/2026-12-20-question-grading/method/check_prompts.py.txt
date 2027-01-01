@@ -1,0 +1,63 @@
+"""Offline reconstruction of all prompt and response digests from the sealed copies. No live calls."""
+import runtime
+def blocked(*a,**kw):raise AssertionError('Offline')
+runtime.ask=runtime._isolated_call=blocked
+from archive import *
+import scope_grade as grade,questions as readers,reader
+def rerun():
+ prefix=D/'nonexistent-check'
+ check(not prefix.exists(),'only use immutable files')
+ seen={}
+ inv=load(QROOT/'key.json')
+ rules={k:read(W/k/'frozen/rules/query-and-synthesis.md') for k in arms}
+ def mock(run,folder,kind,job,prompt,review=False):
+  rel=folder.relative_to(prefix)
+  actual=QROOT/rel
+  receipt=load(actual/'call.json')
+  check(receipt['prompt_sha256']==sha(prompt.encode()),'Wrong prompt '+str(rel))
+  check(receipt['job']==job and receipt['kind']==kind and len(prompt.encode())==receipt['bytes'],'Wrong task')
+  if not review:
+   arm=inv['aliases'][rel.parts[1]]
+   check(rules[arm] in prompt and questions[inv['questions'][job]][1] in prompt, 'Wrong rule or question')
+   check('CANDIDATES\n' not in prompt and '\nCHECK ' not in prompt,'grading hint')
+  else:
+   check(kind=='scoring' and '\nCANDIDATES\n' in prompt and '\nCHECK ' in prompt,'unmarked rubric')
+   check('\nCHECK '+grade.bindings[inv['questions'][job]][1]+'\nCANDIDATES\n' in prompt and grade.policy in prompt and all(lbl not in prompt for lbl in ('eightB','firstB','overviewB','scopeB')), 'wrong rubric or exposed label')
+   check(not any(alias in prompt for alias in inv['aliases']),'visible alias')
+  rec=dict(location=str(rel/'call.json'),kind=kind,job=job,prompt_sha256=sha(prompt.encode()))
+  if kind=='lookup-combined':
+   j,q=questions[inv['questions'][job]]
+   m=cases[j]
+   path=m['raw_path']
+   raw=read(runs[arm]/m['group']/path)
+   check('BEGIN COMPLETE '+path+'\n'+raw+'\nEND COMPLETE '+path in prompt,'Raw missing from first call')
+   packet=load(QROOT/'results'/rel.parts[1]/job/'retrieval.json')
+   for fn in packet['source_hits']:
+    check(read(runs[arm]/m['group']/fn) in prompt,'Incomplete lifecycle source')
+   rec.update(raw_path=path,raw_sha256=sha(raw.encode()),source_hits=packet['source_hits'])
+  if (actual/'answer.json').exists():
+   rec['answer_sha256']=h(actual/'answer.json')
+  seen[str(rel)]=rec
+  return load(actual/'answer.json')
+ def relocated(f):
+  return QROOT/f.relative_to(prefix) if f.is_relative_to(prefix) else f
+ def compare(f,result):
+  actual=load(relocated(f))
+  check({k:v for k,v in result.items() if k not in ('start','elapsed','raw_seconds','summary_seconds','combined_seconds')}==
+        {k:v for k,v in actual.items() if k not in ('start','elapsed','raw_seconds','summary_seconds','combined_seconds')},'changed result')
+ grade.QROOT=prefix
+ grade.load=lambda f:load(relocated(f))
+ for obj in (readers,reader,grade):
+  obj.dump=compare
+  obj.ask=mock
+ for alias,arm in inv['aliases'].items():
+  for uid,code in inv['questions'].items():
+   readers.anonymous(runs[arm],prefix,uid,alias,questions[code])
+ for uid in inv['questions']:
+  grade.adjudicate(uid,inv,arms)
+  if inv['questions'][uid] in grade.calibration:grade.adjudicate(uid,inv,arms,True)
+ check(set(seen)=={str(f.parent.relative_to(QROOT)) for f in QROOT.rglob('call.json')},'missing prompts')
+ r=collections.Counter(t['kind'] for t in seen.values())
+ print(len(seen),'reconstructed',r)
+ jsonl(dest/'retrieval/prompt-checks.jsonl',list(seen.values()))
+if __name__=='__main__':rerun()

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2697",
+    "stage": "source",
+    "raw_sha256": "304251574b36e1399d9f60a9ddac5c1f8238f8dfd1e2f45954914d5ece2514bb",
+    "result_sha256": "e637411c271470784f562d902358eca103c5abf491a16aae10ef88529d2a04c4",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2697",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-manage-connected-account-payouts.md",
+    "canonical_url": "https://docs.stripe.com/connect/manage-connected-account-payouts",
+    "raw_path": "raw/stripe-connect-manage-connected-account-payouts-2026-12-29.md",
+    "raw_sha256": "304251574b36e1399d9f60a9ddac5c1f8238f8dfd1e2f45954914d5ece2514bb",
+    "concept": "stripe-payouts",
+    "source_baseline": "0d196251716c6ec37347f875423d5b9133df2db463c2b2e64de265568631fa90",
+    "concept_baseline": "34e46088dee534e0da5811cc79fae641565e141f37a98cedd4e249f0fee2cf90"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2697",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 managing connected-account payouts\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/manage-connected-account-payouts\"\nraw_files:\n  - \"stripe-connect-manage-connected-account-payouts-2026-12-29.md\"\n  - \"stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md\"\n  - \"stripe-connect-manage-connected-account-payouts-2026-11-07.md\"\ntags: [stripe, connect, payouts]\n---\n\n## December 29, 2026 · Manage connected account payouts\n\nStripe Connect platforms must use cross-border payouts or Global Payouts to pay connected accounts in a different region from the platform. Dashboard access determines who manages payout destinations and whether the platform needs Platform controls to schedule or initiate payouts.\n\n- Full and Express Dashboard account holders manage their bank accounts and debit cards. The platform needs Platform controls for automatic scheduling or manual payouts with the full Dashboard. It can perform both with Express or without a Stripe-hosted Dashboard and manages payout destinations in the latter case.\n- A failed payout disables the external account until the platform updates its details. Check `failure_code` and track `payout.failed` and `account.external_account.updated`. The listed payout events are v1 only, including for Accounts v2 integrations.\n\nOn November 7, 2026, the guide went directly from Dashboard configurations to settlement currencies (lines 18–26). On December 29, 2026, it added the requirement to use cross-border payouts or Global Payouts when the connected account and platform are in different regions (lines 24–26). Dashboard responsibilities remained unchanged (lines 18–22 in both captures).\n\nEvidence — [[raw/stripe-connect-manage-connected-account-payouts-2026-12-29|Manage connected account payouts, December 29]] · Payout management configurations, lines 18–26. Payout status and Track payouts with webhooks, lines 36–61.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 managing connected-account payouts\n\nThis [[stripe|Stripe]] Connect guide addresses platform developers. It describes daily rolling payouts as the default for charges made on behalf of a connected account and separates payout account management from scheduling and manual initiation.\n\n| Hosted Dashboard access | Who manages bank accounts and debit cards | Platform payout control |\n| --- | --- | --- |\n| Full Dashboard | Connected account holder | Configure Platform controls to schedule automatic payouts or perform manual payouts |\n| Express Dashboard | Connected account holder | Platform can schedule automatic payouts and perform manual payouts |\n| No Stripe-hosted Dashboard | Platform | Platform can schedule automatic payouts and perform manual payouts |\n\nThe guide also points to instant payouts and to retaining funds in the platform balance for destination charges or separate charges and transfers. The captured settlement currency selector has no country table rows.\n\n### Payout state and external-account failure\n\n`pending` is created and awaiting bank submission, `in_transit` is submitted, and `canceled` occurs before submission. A failure exposes `failure_code`. The guide says the failed payout disables the external payout account and it cannot receive payouts until the platform updates the connected account’s external account details.\n\nTrack `payout.created`, `payout.updated`, `payout.paid` and `payout.failed`. Failure-related disabling also triggers `account.external_account.updated`. The guide explicitly says the listed payout events are v1 even for Accounts v2 integrations and have no v2 equivalents.\n\nThe Connect guide describes `paid` as reaching the external account and gives typical timing of one to two business days after standard submission or about 30 minutes for Instant Payouts. The separate Payout object describes `arrival_date` as expected arrival and allows a payout initially marked `paid` to later report `failed`. The Connect guide also describes `payout.paid` as an event sent when the payout reaches the external account. The November [[source-stripe-api-events-types#Trigger distinctions|Events Types reference]] describes that event as expected availability at the destination and says a later `payout.failed` notification follows if the payout fails. The descriptions concern status and event timing. They supply no observed bank receipt.\n\n- [[raw/stripe-connect-saas-tasks-payout-2026-11-07]] — Connect SaaS payouts task and its dated Dashboard flow.\n\n- [[source-stripe-api-account-sessions-object#November 2026 Connect embedded payout details]] — Embedded Payout Details overlay permissions and distinct payout context.\n\n### November 2026 Connect platform pause of payments or payouts\n\nThe November 7, 2026 guide allows a platform liable for the connected account’s negative balance to pause or unpause payments or payouts from [[source-stripe-connect-dashboard-managing-individual-accounts#Find accounts and act on requirements|Connected Account details]] in the Dashboard. This workflow excludes Accounts v2. Sandbox settings can deactivate the associated payment capabilities while still allowing charges, and sandbox payout pauses still allow payout creation. See [eligibility and sandbox scope](../../raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md#L9-L19).\n\n- **Live payments.** Pausing blocks charge creation and makes transfers, `card_payments` and other payment-method capabilities inactive.\n- **Live payouts.** Pausing blocks new automatic and manual payouts and stops in-progress payouts, which remain `pending` for up to 10 days from creation. Unpausing in that window resumes the payout. Otherwise Stripe cancels the payout and returns the funds to the connected balance. The guide does not specify the outcome for a payout already submitted to a bank. See [payment and payout effects](../../raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md#L21-L32).\n\nThe Accounts API shows the affected `charges_enabled` or `payouts_enabled` as `false` according to the action, with `requirements.disabled_reason=platform_paused`. The fixture displays both flags false. Operators can filter restricted accounts in the Dashboard. Express account users see an instruction to contact the platform. The platform must notify connected accounts without a Stripe-hosted Dashboard, including Custom accounts. See [API status and notices](../../raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md#L34-L56).\n\n## Related Pages\n\n- [[stripe-payouts#Payout Schedule]]\n- [[source-stripe-api-payouts-object#State and balance references]]\n- [[source-stripe-api-events-types#Trigger distinctions]]\n- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts]]\n\n- [[raw/stripe-connect-supported-embedded-components-payouts-2026-11-07]] — Embedded Payouts component selector.\n\n- [[raw/stripe-connect-supported-embedded-components-payouts-list-2026-11-07]] — Embedded Payouts List component variant capture.\n\n## Raw Sources\n\n- [[raw/stripe-connect-manage-connected-account-payouts-2026-12-29|December 29, 2026 · Manage connected account payouts]]\n\n- [[raw/stripe-connect-manage-connected-account-payouts-2026-11-07|Manage connected account payouts]]\n- [[raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07|Pause connected-account payments and payouts (2026-11-07)]]\n",
+    "quotes": [
+      {
+        "text": "For connected accounts without access to a Stripe-hosted Dashboard, the platform manages their external payout accounts and can schedule automatic payouts or perform manual payouts.",
+        "location": "L22"
+      },
+      {
+        "text": "If you want to pay out funds to connected accounts that aren’t in the same region as your platform, you must use *cross-border payouts*",
+        "location": "L26"
+      },
+      {
+        "text": "Regardless of the Accounts API version that you use, payouts trigger only the v1 events described here. They don’t have equivalent v2 events.",
+        "location": "L61"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2697-route",
+          "target_path": "wiki/concepts/stripe-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-manage-connected-account-payouts#December 29, 2026 · Manage connected account payouts|Manage connected account payouts]] — Stripe Connect guide to connected-account payout controls, cross-region payout options and failed payout recovery.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-manage-connected-account-payouts-2026-12-29.md",
+    "raw_sha256": "304251574b36e1399d9f60a9ddac5c1f8238f8dfd1e2f45954914d5ece2514bb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2697",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the unchanged Dashboard responsibilities and Platform controls requirement. December 29 adds the cross-region routing requirement at lines 24–26. The first answer preserves the regional and local-currency qualifications for cross-border payouts. The chapter accurately describes failed destination remediation and v1-only payout events across Accounts API versions. Both standalone answers, all three exact quotes, dated locators and the reciprocal route match the supplied evidence. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2697-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:31:13+00:00",
+    "job": "S2697",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d51e4618af7773ca13479f48f6d5c47960145976dbc4db1c44770d66520c6ac",
+    "deadline": 165,
+    "bytes": 40021,
+    "thread_sha256": "743413b79a2d52a425cb22692d6ff52cb633c6f9398c2f26d651eb5fadaca88f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17487,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 179,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T13:31:26+00:00",
+    "elapsed": 13.922232209006324,
+    "answer": "fe4259917122f28bb4fbf0151a9c4931fa6368db3b792e1bff08f50a570965af"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:31:13+00:00",
+    "job": "S2697",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d51e4618af7773ca13479f48f6d5c47960145976dbc4db1c44770d66520c6ac",
+    "deadline": 165,
+    "bytes": 40021,
+    "thread_sha256": "743413b79a2d52a425cb22692d6ff52cb633c6f9398c2f26d651eb5fadaca88f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17487,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 179,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T13:31:26+00:00",
+    "elapsed": 13.922232209006324,
+    "answer": "fe4259917122f28bb4fbf0151a9c4931fa6368db3b792e1bff08f50a570965af"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 22,
+        "text": "For connected accounts without access to a Stripe-hosted Dashboard, the platform manages their external payout accounts and can schedule automatic payouts or perform manual payouts."
+      },
+      {
+        "line": 26,
+        "text": "If you want to pay out funds to connected accounts that aren’t in the same region as your platform, you must use *cross-border payouts*"
+      },
+      {
+        "line": 61,
+        "text": "Regardless of the Accounts API version that you use, payouts trigger only the v1 events described here. They don’t have equivalent v2 events."
+      }
+    ],
+    "summary": "Stripe Connect platforms must use cross-border payouts or Global Payouts to pay connected accounts in a different region from the platform. Dashboard access determines who manages payout destinations and whether the platform needs Platform controls to schedule or initiate payouts.",
+    "details": "- Full and Express Dashboard account holders manage their bank accounts and debit cards. The platform needs Platform controls for automatic scheduling or manual payouts with the full Dashboard. It can perform both with Express or without a Stripe-hosted Dashboard and manages payout destinations in the latter case.\n- A failed payout disables the external account until the platform updates its details. Check `failure_code` and track `payout.failed` and `account.external_account.updated`. The listed payout events are v1 only, including for Accounts v2 integrations.",
+    "change": "On November 7, 2026, the guide went directly from Dashboard configurations to settlement currencies (lines 18–26). On December 29, 2026, it added the requirement to use cross-border payouts or Global Payouts when the connected account and platform are in different regions (lines 24–26). Dashboard responsibilities remained unchanged (lines 18–22 in both captures).",
+    "locator": "Payout management configurations, lines 18–26. Payout status and Track payouts with webhooks, lines 36–61.",
+    "caption": "Stripe Connect guide to connected-account payout controls, cross-region payout options and failed payout recovery.",
+    "definition": "",
+    "answers": [
+      "To schedule automatic payouts or make manual payouts for a Stripe Connect account, check its Dashboard access and region. Full Dashboard accounts require the platform to configure Platform controls. With Express or no Stripe-hosted Dashboard, the platform can perform both actions. Full and Express Dashboard holders manage payout destinations, while the platform manages them for accounts without a hosted Dashboard. If the connected account is in a different region from the platform, the platform must use cross-border payouts or Global Payouts. The guide describes cross-border payouts for platforms in certain regions using the connected account’s local currency (December 29, 2026, lines 18–26).",
+      "The November 7, 2026 guide moved from Dashboard configurations directly to settlement currencies without specifying a cross-region route (lines 18–26). The December 29, 2026 guide explicitly requires cross-border payouts or Global Payouts when the connected account is in a different region from the platform (lines 24–26). Both captures require Platform controls for the platform to schedule automatic payouts or make manual payouts for full Dashboard accounts and allow both actions for Express accounts and accounts without a Stripe-hosted Dashboard (lines 18–22 in both)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:30:31+00:00",
+    "job": "S2697",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c0bb2dc6cf59ca313b1b59578aceb1e3344bcc88e4747d869d58dbf45fb014e3",
+    "deadline": 165,
+    "bytes": 34352,
+    "thread_sha256": "aa4ba37d2b5a37de5f312b47f6fbd96ecc4c75f6ccf6abd7b9382cb6c97935a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16106,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 649,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:03+00:00",
+    "elapsed": 32.53051587496884,
+    "answer": "588df6d6ee7d6fa82ae3b11ec49af3c168c066a22d468c480adef24c02d381af"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:30:31+00:00",
+    "job": "S2697",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c0bb2dc6cf59ca313b1b59578aceb1e3344bcc88e4747d869d58dbf45fb014e3",
+    "deadline": 165,
+    "bytes": 34352,
+    "thread_sha256": "aa4ba37d2b5a37de5f312b47f6fbd96ecc4c75f6ccf6abd7b9382cb6c97935a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16106,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 649,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:03+00:00",
+    "elapsed": 32.53051587496884,
+    "answer": "588df6d6ee7d6fa82ae3b11ec49af3c168c066a22d468c480adef24c02d381af"
+  },
+  "source/approved.json": {
+    "job": "S2697",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2697",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 managing connected-account payouts\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/manage-connected-account-payouts\"\nraw_files:\n  - \"stripe-connect-manage-connected-account-payouts-2026-12-29.md\"\n  - \"stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md\"\n  - \"stripe-connect-manage-connected-account-payouts-2026-11-07.md\"\ntags: [stripe, connect, payouts]\n---\n\n## December 29, 2026 · Manage connected account payouts\n\nStripe Connect platforms must use cross-border payouts or Global Payouts to pay connected accounts in a different region from the platform. Dashboard access determines who manages payout destinations and whether the platform needs Platform controls to schedule or initiate payouts.\n\n- Full and Express Dashboard account holders manage their bank accounts and debit cards. The platform needs Platform controls for automatic scheduling or manual payouts with the full Dashboard. It can perform both with Express or without a Stripe-hosted Dashboard and manages payout destinations in the latter case.\n- A failed payout disables the external account until the platform updates its details. Check `failure_code` and track `payout.failed` and `account.external_account.updated`. The listed payout events are v1 only, including for Accounts v2 integrations.\n\nOn November 7, 2026, the guide went directly from Dashboard configurations to settlement currencies (lines 18–26). On December 29, 2026, it added the requirement to use cross-border payouts or Global Payouts when the connected account and platform are in different regions (lines 24–26). Dashboard responsibilities remained unchanged (lines 18–22 in both captures).\n\nEvidence — [[raw/stripe-connect-manage-connected-account-payouts-2026-12-29|Manage connected account payouts, December 29]] · Payout management configurations, lines 18–26. Payout status and Track payouts with webhooks, lines 36–61.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 managing connected-account payouts\n\nThis [[stripe|Stripe]] Connect guide addresses platform developers. It describes daily rolling payouts as the default for charges made on behalf of a connected account and separates payout account management from scheduling and manual initiation.\n\n| Hosted Dashboard access | Who manages bank accounts and debit cards | Platform payout control |\n| --- | --- | --- |\n| Full Dashboard | Connected account holder | Configure Platform controls to schedule automatic payouts or perform manual payouts |\n| Express Dashboard | Connected account holder | Platform can schedule automatic payouts and perform manual payouts |\n| No Stripe-hosted Dashboard | Platform | Platform can schedule automatic payouts and perform manual payouts |\n\nThe guide also points to instant payouts and to retaining funds in the platform balance for destination charges or separate charges and transfers. The captured settlement currency selector has no country table rows.\n\n### Payout state and external-account failure\n\n`pending` is created and awaiting bank submission, `in_transit` is submitted, and `canceled` occurs before submission. A failure exposes `failure_code`. The guide says the failed payout disables the external payout account and it cannot receive payouts until the platform updates the connected account’s external account details.\n\nTrack `payout.created`, `payout.updated`, `payout.paid` and `payout.failed`. Failure-related disabling also triggers `account.external_account.updated`. The guide explicitly says the listed payout events are v1 even for Accounts v2 integrations and have no v2 equivalents.\n\nThe Connect guide describes `paid` as reaching the external account and gives typical timing of one to two business days after standard submission or about 30 minutes for Instant Payouts. The separate Payout object describes `arrival_date` as expected arrival and allows a payout initially marked `paid` to later report `failed`. The Connect guide also describes `payout.paid` as an event sent when the payout reaches the external account. The November [[source-stripe-api-events-types#Trigger distinctions|Events Types reference]] describes that event as expected availability at the destination and says a later `payout.failed` notification follows if the payout fails. The descriptions concern status and event timing. They supply no observed bank receipt.\n\n- [[raw/stripe-connect-saas-tasks-payout-2026-11-07]] — Connect SaaS payouts task and its dated Dashboard flow.\n\n- [[source-stripe-api-account-sessions-object#November 2026 Connect embedded payout details]] — Embedded Payout Details overlay permissions and distinct payout context.\n\n### November 2026 Connect platform pause of payments or payouts\n\nThe November 7, 2026 guide allows a platform liable for the connected account’s negative balance to pause or unpause payments or payouts from [[source-stripe-connect-dashboard-managing-individual-accounts#Find accounts and act on requirements|Connected Account details]] in the Dashboard. This workflow excludes Accounts v2. Sandbox settings can deactivate the associated payment capabilities while still allowing charges, and sandbox payout pauses still allow payout creation. See [eligibility and sandbox scope](../../raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md#L9-L19).\n\n- **Live payments.** Pausing blocks charge creation and makes transfers, `card_payments` and other payment-method capabilities inactive.\n- **Live payouts.** Pausing blocks new automatic and manual payouts and stops in-progress payouts, which remain `pending` for up to 10 days from creation. Unpausing in that window resumes the payout. Otherwise Stripe cancels the payout and returns the funds to the connected balance. The guide does not specify the outcome for a payout already submitted to a bank. See [payment and payout effects](../../raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md#L21-L32).\n\nThe Accounts API shows the affected `charges_enabled` or `payouts_enabled` as `false` according to the action, with `requirements.disabled_reason=platform_paused`. The fixture displays both flags false. Operators can filter restricted accounts in the Dashboard. Express account users see an instruction to contact the platform. The platform must notify connected accounts without a Stripe-hosted Dashboard, including Custom accounts. See [API status and notices](../../raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md#L34-L56).\n\n## Related Pages\n\n- [[stripe-payouts#Payout Schedule]]\n- [[source-stripe-api-payouts-object#State and balance references]]\n- [[source-stripe-api-events-types#Trigger distinctions]]\n- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts]]\n\n- [[raw/stripe-connect-supported-embedded-components-payouts-2026-11-07]] — Embedded Payouts component selector.\n\n- [[raw/stripe-connect-supported-embedded-components-payouts-list-2026-11-07]] — Embedded Payouts List component variant capture.\n\n## Raw Sources\n\n- [[raw/stripe-connect-manage-connected-account-payouts-2026-12-29|December 29, 2026 · Manage connected account payouts]]\n\n- [[raw/stripe-connect-manage-connected-account-payouts-2026-11-07|Manage connected account payouts]]\n- [[raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07|Pause connected-account payments and payouts (2026-11-07)]]\n",
+      "quotes": [
+        {
+          "text": "For connected accounts without access to a Stripe-hosted Dashboard, the platform manages their external payout accounts and can schedule automatic payouts or perform manual payouts.",
+          "location": "L22"
+        },
+        {
+          "text": "If you want to pay out funds to connected accounts that aren’t in the same region as your platform, you must use *cross-border payouts*",
+          "location": "L26"
+        },
+        {
+          "text": "Regardless of the Accounts API version that you use, payouts trigger only the v1 events described here. They don’t have equivalent v2 events.",
+          "location": "L61"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2697-route",
+            "target_path": "wiki/concepts/stripe-payouts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-manage-connected-account-payouts#December 29, 2026 · Manage connected account payouts|Manage connected account payouts]] — Stripe Connect guide to connected-account payout controls, cross-region payout options and failed payout recovery.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-manage-connected-account-payouts-2026-12-29.md",
+      "raw_sha256": "304251574b36e1399d9f60a9ddac5c1f8238f8dfd1e2f45954914d5ece2514bb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 22,
+          "text": "For connected accounts without access to a Stripe-hosted Dashboard, the platform manages their external payout accounts and can schedule automatic payouts or perform manual payouts."
+        },
+        {
+          "line": 26,
+          "text": "If you want to pay out funds to connected accounts that aren’t in the same region as your platform, you must use *cross-border payouts*"
+        },
+        {
+          "line": 61,
+          "text": "Regardless of the Accounts API version that you use, payouts trigger only the v1 events described here. They don’t have equivalent v2 events."
+        }
+      ],
+      "summary": "Stripe Connect platforms must use cross-border payouts or Global Payouts to pay connected accounts in a different region from the platform. Dashboard access determines who manages payout destinations and whether the platform needs Platform controls to schedule or initiate payouts.",
+      "details": "- Full and Express Dashboard account holders manage their bank accounts and debit cards. The platform needs Platform controls for automatic scheduling or manual payouts with the full Dashboard. It can perform both with Express or without a Stripe-hosted Dashboard and manages payout destinations in the latter case.\n- A failed payout disables the external account until the platform updates its details. Check `failure_code` and track `payout.failed` and `account.external_account.updated`. The listed payout events are v1 only, including for Accounts v2 integrations.",
+      "change": "On November 7, 2026, the guide went directly from Dashboard configurations to settlement currencies (lines 18–26). On December 29, 2026, it added the requirement to use cross-border payouts or Global Payouts when the connected account and platform are in different regions (lines 24–26). Dashboard responsibilities remained unchanged (lines 18–22 in both captures).",
+      "locator": "Payout management configurations, lines 18–26. Payout status and Track payouts with webhooks, lines 36–61.",
+      "caption": "Stripe Connect guide to connected-account payout controls, cross-region payout options and failed payout recovery.",
+      "definition": "",
+      "answers": [
+        "To schedule automatic payouts or make manual payouts for a Stripe Connect account, check its Dashboard access and region. Full Dashboard accounts require the platform to configure Platform controls. With Express or no Stripe-hosted Dashboard, the platform can perform both actions. Full and Express Dashboard holders manage payout destinations, while the platform manages them for accounts without a hosted Dashboard. If the connected account is in a different region from the platform, the platform must use cross-border payouts or Global Payouts. The guide describes cross-border payouts for platforms in certain regions using the connected account’s local currency (December 29, 2026, lines 18–26).",
+        "The November 7, 2026 guide moved from Dashboard configurations directly to settlement currencies without specifying a cross-region route (lines 18–26). The December 29, 2026 guide explicitly requires cross-border payouts or Global Payouts when the connected account is in a different region from the platform (lines 24–26). Both captures require Platform controls for the platform to schedule automatic payouts or make manual payouts for full Dashboard accounts and allow both actions for Express accounts and accounts without a Stripe-hosted Dashboard (lines 18–22 in both)."
+      ]
+    },
+    "review": {
+      "job_id": "S2697",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the unchanged Dashboard responsibilities and Platform controls requirement. December 29 adds the cross-region routing requirement at lines 24–26. The first answer preserves the regional and local-currency qualifications for cross-border payouts. The chapter accurately describes failed destination remediation and v1-only payout events across Accounts API versions. Both standalone answers, all three exact quotes, dated locators and the reciprocal route match the supplied evidence. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2697-route"
+      ]
+    },
+    "review_sha256": "fe4259917122f28bb4fbf0151a9c4931fa6368db3b792e1bff08f50a570965af",
+    "worker_sha256": "588df6d6ee7d6fa82ae3b11ec49af3c168c066a22d468c480adef24c02d381af",
+    "baseline": "0d196251716c6ec37347f875423d5b9133df2db463c2b2e64de265568631fa90"
+  }
+}

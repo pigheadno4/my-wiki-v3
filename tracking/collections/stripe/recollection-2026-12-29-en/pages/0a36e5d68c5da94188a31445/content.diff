@@ -1,0 +1,32 @@
+--- raw/stripe-stripe-apps-upload-install-app-2026-11-07.md
++++ raw/stripe-stripe-apps-upload-install-app-2026-12-29.md
+@@ -67,13 +67,28 @@
+ 
+ To switch between installing your app in live mode to publishing it on the *Stripe App Marketplace* (A marketplace to browse, search, and install Stripe apps), uninstall the app in live mode:
+ 
+-1. Go to the [Installed Apps page in the Dashboard](https://dashboard.stripe.com/settings/apps/), and find the app you want to uninstall.
++1. Go to the [Installed Apps page in the Dashboard](https://dashboard.stripe.com/apps/installed/), and find the app you want to uninstall.
+ 2. Click the overflow menu ⋯ at the right side of your app, and click **View app details**.
+ 3. Click **Uninstall app**, and click **Uninstall**.
+ 
+ After this step, you can [publish your app to the Stripe App Marketplace](https://docs.stripe.com/stripe-apps/publish-app.md).
+ 
++## Uploading after an ID change 
++
++After [changing your app’s ID](https://docs.stripe.com/stripe-apps/change-app-id.md), uploads must submit the current app ID (`public_id`). With apps plugin 1.29.0 or later, `stripe apps update-public-id` updates the local manifest in the directory where you run it. If you change the ID in the Dashboard, your local manifest keeps the previous ID until your next upload replaces it, or until you run `stripe apps update-public-id` with the new ID. If another copy of the project still has a previous ID, the apps plugin replaces it during upload. Earlier plugins or other clients that actually submit a previous ID receive this error:
++
++`This App's public_id changed to "com.example.my-app". Update the id in your app manifest to "com.example.my-app", then upload again.`
++
++The message names your current app ID. Update `id` in `stripe-app.json` or `stripe-app.yaml` to that value, then upload again.
++
++If your app has versioned custom objects, use apps plugin 1.25.0 or later after an ID change. Existing definitions and their version history continue. An earlier plugin can fail when an existing custom object group still uses an earlier ID, with this error:
++
++`This App's public_id changed, and Stripe Apps CLI plugin versions before 1.25.0 can't upload its custom objects. Run "stripe plugin upgrade apps", then upload again.`
++
++Run `stripe plugin upgrade apps`, then retry the upload. The guard applies only to versioned custom objects with an existing group under an earlier ID.
++
+ ## See also
+ 
++- [Change your app’s ID](https://docs.stripe.com/stripe-apps/change-app-id.md)
+ - [Add deep links](https://docs.stripe.com/stripe-apps/deep-links.md)
+ - [Versions and releases](https://docs.stripe.com/stripe-apps/versions-and-releases.md)

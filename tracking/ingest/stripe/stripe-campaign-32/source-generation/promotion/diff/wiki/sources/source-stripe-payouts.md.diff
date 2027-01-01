@@ -1,0 +1,51 @@
+--- wiki/sources/source-stripe-payouts.md
++++ wiki/sources/source-stripe-payouts.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Receive Payouts"
+ type: source
+ date_ingested: 2026-05-11
+-date_updated: 2026-12-03
++date_updated: 2026-12-05
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payouts"
+ raw_files:
++  - "stripe-connect-payout-reversals-2026-11-07.md"
+   - "stripe-connect-legacy-transfers-2026-11-07.md"
+   - "stripe-connect-manage-payout-schedule-2026-11-07.md"
+   - "stripe-connect-manual-payouts-2026-11-07.md"
+@@ -133,6 +134,8 @@
+ 
+ - [[source-stripe-api-capital-financing-summary-object]] — Separate Capital Financing Summary API object.
+ 
++- [[source-stripe-connect-payouts-bank-accounts#November 2026 connected-account payout destinations]] — Connected-account bank destinations, ownership, default currency and payout eligibility.
++
+ ## Minimums, failures and test payouts
+ 
+ An available balance below the applicable payout minimum stays in Stripe until it increases. A persistent negative balance can lead Stripe to debit the bank account, so the account must support credits and debits. The minimum table and debit explanation are at November lines 1217–1290.
+@@ -141,6 +144,8 @@
+ 
+ Test payouts simulate outcomes without bank processing. Both guides document test-only debit-card fixtures and November adds country-specific bank fixtures for success, named failures and some Instant Payouts ineligibility cases. Use these with test API keys. A live-mode connected account cannot accept fixture numbers in Dashboard. See November lines 1292–2974.
+ 
++- [[source-stripe-payouts#November 2026 Connect external payout reversal]] — Connect external bank payout reversal and its eligibility, status and event boundaries.
++
+ ## Cancel a pending payout
+ 
+ The November 7, 2026 [Cancel Payout API reference](https://docs.stripe.com/api/payouts/cancel) documents `POST /v1/payouts/{id}/cancel` with a required payout ID. A previously created payout can be canceled while `pending`, but automatic Stripe payouts are ineligible. Stripe returns the funds to your available balance. Success returns the payout, and attempts on an already canceled or otherwise non-cancelable payout return an error (raw lines 5–7, 18–22 and 54–61).
+@@ -156,6 +161,12 @@
+ Supply the required payout ID. Metadata is optional. Success returns the reversing payout object. The endpoint errors on an already reversed or ineligible payout (raw lines 56–66).
+ 
+ The `2026-10-28.endive` example returns a non-live reversing payout with a negative amount, an `original_payout` reference, and `status=pending`. It does not demonstrate completion of the bank debit (raw lines 11–54).
++
++### November 2026 Connect external payout reversal
++
++The November 7, 2026 Connect guide describes reversing an external bank payout to the connected account’s Stripe balance when the platform is responsible for risk and negative balances. Use the Dashboard payout details page or the Reverse Payout API in the connected-account context. The payout must be to a US or Canadian bank account, with expected arrival less than 90 days ago, and it can be neither a debit nor an Instant Payout. See [reversal eligibility and request](../../raw/stripe-connect-payout-reversals-2026-11-07.md#L7-L26).
++
++The reversal itself is a debit. On request, `payout.updated` is sent for the **original payout**. Subsequent events for the **reversing payout** include `payout.created`, `payout.updated`, `payout.paid` and potentially `payout.failed`. If the original payout fails while the reversal is `pending`, Stripe cancels the reversal. The bank can later refuse a `paid` reversal, which moves to `failed` and sends `payout.failed`. Stripe does not retry failed reversals. The ordinary payout reattempt after correcting account details belongs to [[#Minimums, failures and test payouts|the separate Receive Payouts flow]]. The example does not show a completed bank debit. See [webhooks and failure](../../raw/stripe-connect-payout-reversals-2026-11-07.md#L28-L34).
+ 
+ ## Related Pages
+ 
+@@ -188,3 +199,4 @@
+ - [[raw/stripe-api-payouts-reverse-2026-11-07|Reverse a payout API, 2026-11-07]]
+ - [[raw/stripe-payouts-2026-11-07|November 7, 2026 Receive payouts guide]]
+ - [[raw/stripe-payouts-2026|May 11, 2026 Receive payouts guide]]
++- [[raw/stripe-connect-payout-reversals-2026-11-07|Connect payout reversals (2026-11-07)]]

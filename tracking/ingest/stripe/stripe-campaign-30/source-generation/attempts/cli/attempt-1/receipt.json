@@ -1,0 +1,63 @@
+{
+  "job_id": "cli",
+  "attempt": 1,
+  "raw_sha256": "0ad1388d1fcd229a75eea766b176fdf87f8c1946670165f8f1ce836ef503a32f",
+  "source_page": "---\ntitle: \"November 2026 Stripe CLI command reference\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/cli\"\nraw_files:\n  - \"stripe-cli-2026-11-07.md\"\ntags: [stripe, cli, webhooks, fixtures, api-testing]\n---\n\n## November 2026 Stripe CLI command reference\n\nThis is Stripe's November 7, 2026 public CLI reference. The command families below describe the capture's documented behavior. Consult the [[stripe-cli#Evidence Boundaries]] for version-specific package evidence and keep examples separate from observed account access, installed-version behavior, event delivery and payment outcomes.\n\n## Installation and setup\n\nThe reference lists a platform installation script or npm and sends readers to the GitHub README for additional platforms and upgrade paths. Script installs check for same-major updates while the CLI is used. `STRIPE_NO_AUTO_UPDATE=1` or `auto_update = false` in the config disables them. The capture describes credential cleanup before uninstall separately from uninstalling the binary. `stripe agent setup` identifies supported Claude Code, Codex and Cursor clients and configures agent tooling. `--json` previews status and planned actions without making changes. See [[source-stripe-agents-plugin]] (raw lines 19–43, 302–331).\n\n## Authentication and account contexts\n\nBrowser login pairs an individual user with the CLI. For versions newer than v1.50.0, an Administrator or IAM Admin must enable CLI access in the selected account/environment. Approved credentials use secure OS storage when available. Non-interactive login outputs the browser URL, verification code and next command. After browser approval, the completion step polls and stores credentials. Use `login list` to inspect authorized contexts, `switch` to select one, `reauth` to change permissions or add contexts, and `logout` to revoke the current session and clear local credentials. With an authorized account ID, `switch` selects a sandbox unless `--live` is given. Legacy API-key projects have a separate `logout --all` credential cleanup path (lines 45–74, 109–190).\n\n> [!warning] Contradiction\n> Website line 57 says an already authenticated `stripe login` keeps the current session and documents `--new-session` for replacement. The separately retained [[stripe-cli#Version `1.50.11`: login reauthorization and device completion]] records ordinary login initiating reauthorization for an existing valid OAuth session. Keep the website wording and exact package version scoped to their respective evidence.\n\n## Sandbox\n\nWithout login, `sandbox create` provisions a temporary sandbox with test keys and saves credentials to the local profile. The capture gives a seven-day claim window, permits either an email or Git-derived identity for the signup prefill, and says `sandbox claim` opens the claim URL. Login afterward obtains permanent keys. For an already logged-in user, the command opens Dashboard sandbox management (lines 206–243).\n\n## Using Stripe API keys\n\nBrowser login is the documented preference. Interactive key entry, persistent `stripe config`, per-command `--api-key`, and environment variables are separate credential routes. The per-command flag overrides local configuration. The reference gives `STRIPE_API_KEY` and `STRIPE_DEVICE_NAME` precedence over other values. `stripe config` lists, sets, unsets, or opens configuration, and `--project-name` selects a named configuration (lines 341–390).\n\n## Global flags\n\nThe capture lists account key, color, config path, device name, help, verbosity, project name, and version flags. It documents `--version` as a standalone flag. The request-specific `--live`, `--stripe-account`, and `--stripe-version` switches are described under their respective commands (lines 458–502, 1236–1249).\n\n## Documentation lookup\n\n`stripe docs` reads a documentation path. `docs api` resolves resource names, HTTP method and path, or event names, while `docs search` takes a text query. `--no-pager` and `--non-interactive` use stdout (lines 504–599).\n\n## Logs tail\n\n`logs tail` streams sandbox API request logs only. Among distinct filters a log entry must match each filter. Within a comma-separated value list it can match any value. The reference lists account/source, method, IP, path, request status, status-code and status-code-type filters, and JSON format (lines 606–703).\n\n## Webhook commands\n\n- `listen` can forward local, thin and Connect events, and offers signing-secret output, endpoint-config loading, JSON, and account-default versus `--latest` API version selection. Sandbox is the request default unless `--live` is selected (lines 705–764).\n- `trigger` makes Stripe API requests, creates the objects a fixture needs, and can cause extra related events. The supported-event list and fixture overrides are separate from the webhook event taxonomy (lines 793–988).\n- `events resend` documents a 30-day age limit, an explicit destination using `--webhook-endpoint` and `--account` for a connected-account event sent to a Connect endpoint (lines 990–1031).\n\n> [!warning] Contradiction\n> Website lines 709–740 describe snapshot events by default and thin events selected explicitly with `--thin-events`. The separately retained [[stripe-cli#Version `1.51.0`: explicit webhook subscriptions and account switching]] describes bare listen subscribing to both channels and unified `--events` classifying version-prefixed names as thin. Neither description establishes which package a reader has installed.\n\n## Resources, HTTP commands and fixtures\n\nResource subcommands expose operations by object type. `get`, `post`, and `delete` send HTTP requests with their documented flags. The reference separately links the API reference for method, resource and parameter authority. Request mode and the selected account context are separate (lines 1087–1121, 1195–1249, 1390–1430, 1501–1541).\n\n`fixtures` executes ordered JSON requests, references named earlier responses by dot path, and supports environment values and defaults. Its stated grammar uses `${...}`. The list-index illustration at line 1581 omits `$`; preserve the grammar and treat that printed example as inconsistent. An expected matching `expected_error_type` lets the fixture continue. A mismatched type fails it. The capture lists `--override`, `--add`, `--remove`, and `--skip` (lines 1566–1628).\n\n## Additional commands\n\n`completion` documents Bash and ZSH completion for macOS and Linux. Additional commands include `terminal quickstart` for Verifone P400, feedback, help, version/update check, and `open` for documented browser shortcuts with a live Dashboard option (lines 423–456, 1683–1905).\n\n## Stripe Projects\n\nThis developer-preview plugin provisions or links third-party services. Local state, encrypted vault cache, and plaintext environment files stay outside commits. Shared project state can be committed. Paid provisioning requires billing setup, while removing a service deprovisions and deletes it at the provider irreversibly. The reference distinguishes finding services from provisioning, local environment syncing from credential rotation, and sharing service definitions from sharing secrets (lines 1907–1946, 2026–2258, 2322–2437).\n\n## Stripe pay\n\nThis preview plugin supports same-currency USD, GBP and USDC transfers for eligible US and UK businesses. The sender needs a funded Stripe Treasury financial account and the recipient needs a Treasury financial account or payout-enabled bank account linked to their Stripe profile. Verify the active account and use an exact recipient handle or profile network ID. The documentation instructs users to choose the exact recipient if candidates must be located (lines 2449–2457).\n\nIn agent mode, review with the user the returned source financial account, recipient, amount, currency, fee, delivery timing, internal note and memo. The reference requires user confirmation before adding `--yes` and passing the exact reviewed source account, recipient, amount and currency (lines 2462–2479).\n\n- `approval_url` with `next_step.command` is resumable. Wait for the user to confirm approval, then use the returned command exactly. A resume checks once. If still pending, return the link and wait. Resumable requests expire after five minutes. An expired or rejected request sends no transfer. Do not reuse its approval ID, and restart review only if the user explicitly asks to start over.\n- `approvals_dashboard_url` without `next_step` means Stripe sends automatically after approval, with no rerun or polling.\n- `--dry-run`, including its confirmed variant, validates the workflow without sending money or creating a profile, recipient, approval request, or outbound payment (lines 2481–2488, 2514–2527).\n\n## Stripe Tools\n\nThe public-preview Tools plugin requires Stripe CLI 1.43.5 or later in this capture. It looks up account operations by keyword and exposes each operation as a named subcommand. The Atlas pointer covers draft preparation with document review, payment, signature and submission in the Dashboard. See [[source-stripe-atlas-agents#CLI tools plugin and resume]] (lines 2579–2652).\n\n## Further information\n\nThe reference describes a Docker image with key/device settings and a volume requirement for login persistence. Telemetry is enabled by default and collects command-use, errors, timing, platform/CLI version and detected agent-name metadata. The capture excludes credential/Stripe account data, personal information, code/paths and argument values from collection. Use `STRIPE_CLI_TELEMETRY_OPTOUT=1` or `true` to disable it. Stripe identifies the repository's license as Apache 2.0 (lines 2736–2797).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-cli#Checkout-Relevant Workflows]] — provider and CLI integration workflows.\n- [[stripe-cli#Evidence Boundaries]], [[source-github-stripe-cli]], and [[changelog-github-stripe-cli]] — separately versioned package history and retained implementation scope.\n- [[source-stripe-agents-plugin]] — November agent setup guide.\n- [[source-stripe-atlas-agents#CLI tools plugin and resume]] — dedicated Atlas draft workflow.\n\n## Raw Sources\n\n- [[raw/stripe-cli-2026-11-07|Stripe CLI command reference, 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "If you're already authenticated, `stripe login` keeps your current session.",
+      "location": "raw/stripe-cli-2026-11-07.md:57"
+    },
+    {
+      "text": "`logs tail` only supports displaying request logs from a sandbox.",
+      "location": "raw/stripe-cli-2026-11-07.md:614"
+    },
+    {
+      "text": "By default, `listen` accepts all snapshot webhook events and displays them in",
+      "location": "raw/stripe-cli-2026-11-07.md:709"
+    },
+    {
+      "text": "If the error type does not match, the fixture fails.",
+      "location": "raw/stripe-cli-2026-11-07.md:1608"
+    },
+    {
+      "text": "Stripe sends the transfer automatically after approval, so don't rerun the pay command or poll it.",
+      "location": "raw/stripe-cli-2026-11-07.md:2484"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "cli-reciprocal-1",
+        "target_path": "wiki/concepts/stripe-cli.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Checkout-Relevant Workflows",
+        "proposed_markdown": "- [[source-stripe-cli-reference#November 2026 Stripe CLI command reference|November 2026 Stripe CLI command reference]] — Use the dated provider command reference for context, API log tailing, webhook testing, fixture execution and resource requests.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "cli-reciprocal-2",
+        "target_path": "wiki/concepts/stripe-cli.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Evidence Boundaries",
+        "proposed_markdown": "- [[source-stripe-cli-reference#November 2026 Stripe CLI command reference|November 2026 Stripe CLI command reference]] — Compare the provider capture with independently versioned CLI package evidence for existing-session login and listener defaults.",
+        "quote_indexes": [
+          0,
+          2
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-cli-2026-11-07.md",
+  "status": "candidate_ready"
+}

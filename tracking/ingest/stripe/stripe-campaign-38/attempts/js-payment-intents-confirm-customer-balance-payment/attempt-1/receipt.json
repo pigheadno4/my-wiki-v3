@@ -1,0 +1,77 @@
+{
+  "job_id": "js-payment-intents-confirm-customer-balance-payment",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/js/payment_intents/confirm_customer_balance_payment",
+  "raw_path": "raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07.md",
+  "raw_sha256": "8e6b0dec0fb398d0005ac15f53205d95e31fef9afa19488c6c7234bda4b7a5b9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 84
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`stripe.confirmCustomerBalancePayment(clientSecret: string, data?: object, options?: object)`",
+      "location": "raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07.md:7"
+    },
+    {
+      "text": "The `funding_type` will be ignored.",
+      "location": "raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07.md:17"
+    },
+    {
+      "text": "the PaymentIntent response will have a `status` of `requires_payment_method`.",
+      "location": "raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07.md:18"
+    },
+    {
+      "text": "The `paymentIntent.next_action.display_bank_transfer_instructions` hash will contain bank transfer details",
+      "location": "raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07.md:19"
+    },
+    {
+      "text": "To make future upgrades easier, this option is required to always be sent.",
+      "location": "raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07.md:42"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5-7",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe.js browser and Customer Balance routes, lines 72, 334-337 and 848",
+      "finding": "Separates browser reference from bank transfer and cash-balance references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-js.md",
+      "scope": "Direct PaymentIntent and SetupIntent browser methods, lines 50-56",
+      "finding": "Summarizes three Customer Balance branches and locates the /js family. Byte comparison shows raw leaf lines 5-84 match /js lines 11815-11894."
+    },
+    {
+      "path": "wiki/sources/source-stripe-bank-transfers-accept-payment.md",
+      "scope": "May regional manual types and Funding and reconciliation, lines 33-43",
+      "finding": "Uses server examples such as us_bank_transfer and covers confirmed/partially funded transitions and fulfillment separately."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "Cash Balance and Invoice Balance, lines 17-19 and 63-65",
+      "finding": "Separates multi-currency cash-balance payment funds from next-invoice credit."
+    }
+  ],
+  "findings": [
+    "At confirmation, sufficient cash balance succeeds regardless of funding_type. Shortfall without funding_type requires another payment method; shortfall with funding_type requires action with transfer instructions (raw lines 13-19).",
+    "Pass the PaymentIntent client secret, use an empty customer_balance payment-method object and explicitly send handleActions false, because this method leaves bank-transfer instructions to the caller even though options has an optional-looking signature (raw lines 7, 25-42).",
+    "The leaf lists browser bank-transfer type strings ending in _bank_account and conditional EU/ID subobjects, while the existing server integration guide uses strings ending in _bank_transfer for its region examples. Do not substitute them across surfaces (raw lines 44-72)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing browser overview already indexes balance branches and the archive text is identical. The focused high-value gap is method-specific mandatory handleActions false despite options? syntax, plus distinctions from server enum naming and invoice balance, which affect whether the customer receives funding instructions.",
+  "proposed_routing": "Extend wiki/sources/source-stripe-js.md#Direct PaymentIntent and SetupIntent browser methods with a November Customer Balance method-specific note and exact raw reference; cross-link wiki/concepts/stripe-customer-balance.md and the distinct bank-transfer integration source.",
+  "uncertainties": [
+    "The browser leaf cannot adjudicate the cause of the regional type spelling difference versus REST examples or guarantee regional availability. It documents display instruction data on requires_action, not receipt of funds or later fulfillment. Links and title-only examples add navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/payment_intents/confirm_customer_balance_payment confirms a PaymentIntent with the Customer Balance payment method (raw lines 7-14), using that Intent's client secret and the empty customer_balance object (raw lines 25-36). A sufficient balance gives succeeded and ignores funding_type. An insufficient balance without funding_type gives requires_payment_method, and with funding_type gives requires_action and next_action.display_bank_transfer_instructions (raw lines 16-19). Explicitly send handleActions false because Stripe.js does not perform these next actions (raw lines 38-42). The browser reference lists bank_transfer funding and branch-specific EU/ID fields (raw lines 53-72). The capture does not verify later settlement.",
+    "Q2": "Use source_required for https://docs.stripe.com/js/payment_intents/confirm_customer_balance_payment as a focused browser note in wiki/sources/source-stripe-js.md#Direct PaymentIntent and SetupIntent browser methods. The S37 route already covers the three raw lines 16-19 states, and raw lines 5-84 duplicate /js lines 11815-11894. The actionable retrieval gap is the explicit handleActions false requirement (raw lines 38-42), which generic automatic next-action guidance would obscure, and the need to preserve browser-specific type spellings (raw lines 55-72) separately from the server guide. The linked guides and example titles do not document browser execution, funds arrival, or fulfillment."
+  }
+}

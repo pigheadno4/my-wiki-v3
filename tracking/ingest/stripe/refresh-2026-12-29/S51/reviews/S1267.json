@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S1267",
+    "stage": "source",
+    "raw_sha256": "edbb94d453c8c52a83735feb3712e994699c2f36408ab7493c97d8dbf112f67e",
+    "result_sha256": "5c0a67ccb1d874fded4cfa588c593eadf8dc5317517160b4cb1e958ed9798503",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1267",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-configure-grace-period.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29.md",
+    "raw_sha256": "edbb94d453c8c52a83735feb3712e994699c2f36408ab7493c97d8dbf112f67e",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "fb79b20ae77ba8d039c7bc21ab18ef154f1432feacbd3e828619f61f585b704b",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1267",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Configure an Invoice Finalization Grace Period\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07.md\"\n  - \"stripe-usage-based-billing-configure-grace-period-2025.md\"\ntags: [stripe, billing, usage-based, invoicing, grace-period, finalization]\n---\n\n## December 29, 2026 · Configure an invoice finalization grace period\n\nStripe lets you delay finalization of automatically collected invoices for up to 72 hours to report usage for the previous billing period. Only subscription-cycle invoices and subscription-schedule phase transitions that modify metered items qualify for grace-period usage.\n\n- The account default is 1 hour. Avoid delays longer than the service period and keep daily service delays below 24 hours. The first invoice of a `charge_automatically` subscription finalizes immediately regardless of configured rules.\n- The invoice must remain in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude usage reported after creation even while in `draft`.\n- Stripe can accept usage reported after the grace period and show it in meter summaries without adding it to the finalized or next invoice.\n\nOn November 7, 2026, lines 72–76 warned that a mid-cycle subscription-item price change caused Stripe to skip recomputation and omit grace-period usage from current and subsequent invoices for both `classic` and `flexible` subscriptions using billing meters. The December 29, 2026 guide ends at line 70 without that warning. Lines 52 and 63–70 clarify that even draft threshold invoices exclude usage reported after creation, consistent with November 7 lines 52 and 63–70.\n\n> [!warning] Contradiction\n> The usage-based billing concept retains November’s warning about mid-cycle price changes. December’s omission does not establish that Stripe now recomputes those invoices or bills the omitted usage. Do not rely on the grace period to recover it.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29|Configure an invoice finalization grace period, December 29]] · December 29, 2026, lines 9–15, 19–36 and 48–70, especially “Add usage to draft invoices” and “Applies only to subscription cycle and phase transition invoices”.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 5 and November 7, 2026 same-URL guides describe a configurable invoice **finalization** grace period. The account default is 1 hour; rules can delay eligible automatically collected invoices from `draft` to finalized by up to 72 hours. The service period should exceed the configured grace period. This timing setting does not establish payment collection, invoice delivery, or successful settlement.\n\n## Which invoices include usage reported during grace\n\nThe November guide says subscription-cycle invoices and subscription-schedule phase-transition invoices **that modify metered items** can include usage reported during the grace period for the prior billing period. Other invoices, including threshold invoices, use usage recorded before invoice creation even if a grace period is configured (new raw lines 9, 63–70). The May capture named cycling invoices and threshold invoices but did not identify qualifying phase transitions (old raw line 8).\n\n> [!warning] Contradiction\n> The prior source summarized only cycling versus threshold invoices and could imply all cycling invoices include grace-period usage. November adds qualifying phase-transition invoices and a material exception: after a mid-cycle subscription-item price change, Stripe skips recomputation at finalization, so grace-period usage appears on neither current nor subsequent invoices for classic and flexible subscriptions using billing meters (new raw lines 72–76). Do not treat a longer grace setting as a guarantee of usage allocation.\n\nStripe may accept usage reported **after** the grace period and show it in meter summaries, yet does not add it to the finalized **or next** invoice (new raw line 11). Meter acceptance and summary visibility are distinct from invoice allocation and payment.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — Separate migration guide and early-invoice or grace-period considerations.\n\n## Default and rule configuration\n\nThe Dashboard path is Invoice settings → Invoice finalization grace period. The account default is 1 hour; setting a delay longer than the service period is discouraged, including a 24-hour-or-longer delay for daily service. Rules can target subscription-cycle invoices, invoices with a metered price, or both conditions. Rules have an order and the account default is last. When several rules match a multi-product invoice, Stripe applies the more conservative, longer grace period; the guide gives a 72-hour metered product plus 1-hour simple product example (new raw lines 19–46; old raw lines 16–43).\n\nThe **first invoice of a subscription set to `charge_automatically`** finalizes immediately regardless of these rules (new raw line 36; old raw line 33). Neither capture establishes the same exception for first `send_invoice` invoices.\n\nSeparately, when Stripe does not receive a successful `invoice.created` response, it can delay finalization of automatically collected invoices for up to 72 hours, except those with a custom scheduled finalization time (new raw line 15). This webhook-response delay is distinct from the configured grace rule and does not make an otherwise ineligible invoice include late usage.\n\n## Meter timestamps and draft invoices\n\nNewly recorded usage ordinarily appears when an eligible invoice is finalized rather than on its draft. The invoice must still be `draft`, and the meter event timestamp must be within that invoice's service period; a threshold invoice does not take usage reported after its creation. A timestamp **after** draft invoice creation routes usage to the next invoice under the ordinary timestamp rule (new raw lines 48–57; old raw lines 45–54). That rule does not override the post-grace non-allocation or mid-cycle price-change exceptions above. Verify reflected usage on the Meters page or via the Meters API.\n\nThe captured guide does not specify a recovery path for usage omitted after a mid-cycle price change. Regional finalization rules may differ; this capture supplies no jurisdiction-specific requirement. Neither capture demonstrates a live account setting, accepted event, finalized invoice, or successful payment.\n\n## Related pages\n\n- [[stripe-usage-based-billing]] — usage-based billing concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29|December 29, 2026 · Configure an invoice finalization grace period]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07|Stripe grace-period guide, November 7 2026]] — updated same-URL capture\n- [[raw/stripe-usage-based-billing-configure-grace-period-2025|Stripe grace-period guide, May 5 2026]] — historical capture; filename ends in 2025 but fetched header is May 2026\n",
+    "quotes": [
+      {
+        "text": "You can set a delay of up to 72 hours (3 days).",
+        "location": "L15"
+      },
+      {
+        "text": "don’t include usage you report after Stripe creates them, even if they’re still drafts.",
+        "location": "L52"
+      },
+      {
+        "text": "Invoices generated by subscription schedule phase transitions that modify metered items.",
+        "location": "L68"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1267-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-configure-grace-period#December 29, 2026 · Configure an invoice finalization grace period|Configure an invoice finalization grace period]] — December 2026 Stripe invoice finalization guide covering grace-period rules, draft threshold invoices and the omitted mid-cycle price-change warning",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29.md",
+    "raw_sha256": "edbb94d453c8c52a83735feb3712e994699c2f36408ab7493c97d8dbf112f67e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1267",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The current chapter, dated comparison, three quotes and reciprocal route agree with the supplied captures. The second answer correctly distinguishes the omitted November warning from a confirmed behavior change and preserves the unchanged threshold cutoff. The first standalone answer gives the 72-hour maximum without the service-period restriction, which could lead a reader to select an inappropriate delay for daily billing. December 29 line 15 explicitly cautions against that choice. The local checks reported no findings.",
+    "required_changes": [
+      "In the first standalone answer, qualify the 72-hour maximum with Stripe’s instruction to avoid delays longer than the service period and keep daily service delays below 24 hours. Cite December 29 line 15."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S1267-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:34:39+00:00",
+    "job": "S1267",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "39f14121dde12c26f08617fbbf5204e1408923de936e01bb4929d9f331e6d759",
+    "deadline": 165,
+    "bytes": 48952,
+    "thread_sha256": "d1329ed31f6d055f848462f63b9cb16abca67f0d3cff22d49392a482cc93ac3f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19125,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 234,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T12:34:55+00:00",
+    "elapsed": 16.848324166145176,
+    "answer": "304e3463ed8a3841d3777b023a06e827df61a91e8157f48111ca26bad1c5f2a9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:34:39+00:00",
+    "job": "S1267",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "39f14121dde12c26f08617fbbf5204e1408923de936e01bb4929d9f331e6d759",
+    "deadline": 165,
+    "bytes": 48952,
+    "thread_sha256": "d1329ed31f6d055f848462f63b9cb16abca67f0d3cff22d49392a482cc93ac3f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19125,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 234,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T12:34:55+00:00",
+    "elapsed": 16.848324166145176,
+    "answer": "304e3463ed8a3841d3777b023a06e827df61a91e8157f48111ca26bad1c5f2a9"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 15,
+        "text": "You can set a delay of up to 72 hours (3 days)."
+      },
+      {
+        "line": 52,
+        "text": "don’t include usage you report after Stripe creates them, even if they’re still drafts."
+      },
+      {
+        "line": 68,
+        "text": "Invoices generated by subscription schedule phase transitions that modify metered items."
+      }
+    ],
+    "summary": "Stripe lets you delay finalization of automatically collected invoices for up to 72 hours to report usage for the previous billing period. Only subscription-cycle invoices and subscription-schedule phase transitions that modify metered items qualify for grace-period usage.",
+    "details": "- The account default is 1 hour. Avoid delays longer than the service period and keep daily service delays below 24 hours. The first invoice of a `charge_automatically` subscription finalizes immediately regardless of configured rules.\n- The invoice must remain in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude usage reported after creation even while in `draft`.\n- Stripe can accept usage reported after the grace period and show it in meter summaries without adding it to the finalized or next invoice.",
+    "change": "On November 7, 2026, lines 72–76 warned that a mid-cycle subscription-item price change caused Stripe to skip recomputation and omit grace-period usage from current and subsequent invoices for both `classic` and `flexible` subscriptions using billing meters. The December 29, 2026 guide ends at line 70 without that warning. Lines 52 and 63–70 clarify that even draft threshold invoices exclude usage reported after creation, consistent with November 7 lines 52 and 63–70.\n\n> [!warning] Contradiction\n> The usage-based billing concept retains November’s warning about mid-cycle price changes. December’s omission does not establish that Stripe now recomputes those invoices or bills the omitted usage. Do not rely on the grace period to recover it.",
+    "locator": "December 29, 2026, lines 9–15, 19–36 and 48–70, especially “Add usage to draft invoices” and “Applies only to subscription cycle and phase transition invoices”.",
+    "caption": "December 2026 Stripe invoice finalization guide covering grace-period rules, draft threshold invoices and the omitted mid-cycle price-change warning",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s Dashboard to configure the 1-hour account default or set rules delaying automatic invoice finalization by up to 72 hours. Only subscription-cycle invoices and subscription-schedule phase transitions that modify metered items qualify for prior-period usage reported during grace. The invoice must still be in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude reports after creation even while in `draft`. The first `charge_automatically` subscription invoice finalizes immediately regardless of the rules (December 29, 2026, lines 9–15, 19–46, 48–55 and 63–70).",
+      "November 7, 2026, lines 72–76 warned that after a mid-cycle subscription-item price change, Stripe skipped recomputation and omitted grace-period usage from current and subsequent invoices for `classic` and `flexible` subscriptions using billing meters. December 29, 2026, lines 59–70 end the limitations section without that warning. The omission does not establish a fix, so do not assume late usage will be billed after a price change. December 29 line 52 explicitly includes still-draft threshold invoices in the exclusion for usage reported after creation. The cutoff was already documented on November 7, lines 52 and 63–70, and remains unchanged on December 29, lines 63–70."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:33:05+00:00",
+    "job": "S1267",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "65b2e6c82992e4f3bb42efaf8abcc5049bc48325f44e51365c2e57a9a81f2d34",
+    "deadline": 165,
+    "bytes": 42383,
+    "thread_sha256": "4d1ca8c1400d3cd2c103c420f8e11ae0870268c0d70d0f2a81dd503b5daebf3c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17494,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 763,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:35+00:00",
+    "elapsed": 29.938133499817923,
+    "answer": "ceffab43183d4b49b1c9d3ffdad7998238b44386a61be24c6faa8386d334cd5a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:33:05+00:00",
+    "job": "S1267",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "65b2e6c82992e4f3bb42efaf8abcc5049bc48325f44e51365c2e57a9a81f2d34",
+    "deadline": 165,
+    "bytes": 42383,
+    "thread_sha256": "4d1ca8c1400d3cd2c103c420f8e11ae0870268c0d70d0f2a81dd503b5daebf3c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17494,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 763,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:35+00:00",
+    "elapsed": 29.938133499817923,
+    "answer": "ceffab43183d4b49b1c9d3ffdad7998238b44386a61be24c6faa8386d334cd5a"
+  },
+  "source/2/checks.json": {
+    "job": "S1267",
+    "stage": "source",
+    "raw_sha256": "edbb94d453c8c52a83735feb3712e994699c2f36408ab7493c97d8dbf112f67e",
+    "result_sha256": "e8d74f3388055af905cdb42185bf23aace9e1ef0d770d8a7f4cf6ce06bba35bf",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S1267",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-configure-grace-period.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29.md",
+    "raw_sha256": "edbb94d453c8c52a83735feb3712e994699c2f36408ab7493c97d8dbf112f67e",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "fb79b20ae77ba8d039c7bc21ab18ef154f1432feacbd3e828619f61f585b704b",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S1267",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe: Configure an Invoice Finalization Grace Period\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07.md\"\n  - \"stripe-usage-based-billing-configure-grace-period-2025.md\"\ntags: [stripe, billing, usage-based, invoicing, grace-period, finalization]\n---\n\n## December 29, 2026 · Configure an invoice finalization grace period\n\nStripe lets you delay finalization of automatically collected invoices for up to 72 hours to report usage for the previous billing period. Only subscription-cycle invoices and invoices generated by subscription-schedule phase transitions that modify metered items qualify for grace-period usage.\n\n- The account default is 1 hour. Avoid delays longer than the service period and keep daily service delays below 24 hours. The first invoice of a `charge_automatically` subscription finalizes immediately regardless of configured rules.\n- The invoice must remain in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude usage reported after creation even while in `draft`.\n- Stripe can accept usage reported after the grace period and show it in meter summaries without adding it to the finalized or next invoice.\n\nOn November 7, 2026, lines 72–76 warned that a mid-cycle subscription-item price change caused Stripe to skip recomputation and omit grace-period usage from current and subsequent invoices for both `classic` and `flexible` subscriptions using billing meters. The December 29, 2026 guide ends at line 70 without that warning. Lines 52 and 63–70 clarify that even draft threshold invoices exclude usage reported after creation, consistent with November 7 lines 52 and 63–70.\n\n> [!warning] Contradiction\n> The usage-based billing concept retains November’s warning about mid-cycle price changes. December’s omission does not establish that Stripe now recomputes those invoices or bills the omitted usage. Do not rely on the grace period to recover it.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29|Configure an invoice finalization grace period, December 29]] · December 29, 2026, lines 9–15, 19–36 and 48–70, especially “Add usage to draft invoices” and “Applies only to subscription cycle and phase transition invoices”.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 5 and November 7, 2026 same-URL guides describe a configurable invoice **finalization** grace period. The account default is 1 hour; rules can delay eligible automatically collected invoices from `draft` to finalized by up to 72 hours. The service period should exceed the configured grace period. This timing setting does not establish payment collection, invoice delivery, or successful settlement.\n\n## Which invoices include usage reported during grace\n\nThe November guide says subscription-cycle invoices and subscription-schedule phase-transition invoices **that modify metered items** can include usage reported during the grace period for the prior billing period. Other invoices, including threshold invoices, use usage recorded before invoice creation even if a grace period is configured (new raw lines 9, 63–70). The May capture named cycling invoices and threshold invoices but did not identify qualifying phase transitions (old raw line 8).\n\n> [!warning] Contradiction\n> The prior source summarized only cycling versus threshold invoices and could imply all cycling invoices include grace-period usage. November adds qualifying phase-transition invoices and a material exception: after a mid-cycle subscription-item price change, Stripe skips recomputation at finalization, so grace-period usage appears on neither current nor subsequent invoices for classic and flexible subscriptions using billing meters (new raw lines 72–76). Do not treat a longer grace setting as a guarantee of usage allocation.\n\nStripe may accept usage reported **after** the grace period and show it in meter summaries, yet does not add it to the finalized **or next** invoice (new raw line 11). Meter acceptance and summary visibility are distinct from invoice allocation and payment.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — Separate migration guide and early-invoice or grace-period considerations.\n\n## Default and rule configuration\n\nThe Dashboard path is Invoice settings → Invoice finalization grace period. The account default is 1 hour; setting a delay longer than the service period is discouraged, including a 24-hour-or-longer delay for daily service. Rules can target subscription-cycle invoices, invoices with a metered price, or both conditions. Rules have an order and the account default is last. When several rules match a multi-product invoice, Stripe applies the more conservative, longer grace period; the guide gives a 72-hour metered product plus 1-hour simple product example (new raw lines 19–46; old raw lines 16–43).\n\nThe **first invoice of a subscription set to `charge_automatically`** finalizes immediately regardless of these rules (new raw line 36; old raw line 33). Neither capture establishes the same exception for first `send_invoice` invoices.\n\nSeparately, when Stripe does not receive a successful `invoice.created` response, it can delay finalization of automatically collected invoices for up to 72 hours, except those with a custom scheduled finalization time (new raw line 15). This webhook-response delay is distinct from the configured grace rule and does not make an otherwise ineligible invoice include late usage.\n\n## Meter timestamps and draft invoices\n\nNewly recorded usage ordinarily appears when an eligible invoice is finalized rather than on its draft. The invoice must still be `draft`, and the meter event timestamp must be within that invoice's service period; a threshold invoice does not take usage reported after its creation. A timestamp **after** draft invoice creation routes usage to the next invoice under the ordinary timestamp rule (new raw lines 48–57; old raw lines 45–54). That rule does not override the post-grace non-allocation or mid-cycle price-change exceptions above. Verify reflected usage on the Meters page or via the Meters API.\n\nThe captured guide does not specify a recovery path for usage omitted after a mid-cycle price change. Regional finalization rules may differ; this capture supplies no jurisdiction-specific requirement. Neither capture demonstrates a live account setting, accepted event, finalized invoice, or successful payment.\n\n## Related pages\n\n- [[stripe-usage-based-billing]] — usage-based billing concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29|December 29, 2026 · Configure an invoice finalization grace period]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07|Stripe grace-period guide, November 7 2026]] — updated same-URL capture\n- [[raw/stripe-usage-based-billing-configure-grace-period-2025|Stripe grace-period guide, May 5 2026]] — historical capture; filename ends in 2025 but fetched header is May 2026\n",
+    "quotes": [
+      {
+        "text": "You can set a delay of up to 72 hours (3 days).",
+        "location": "L15"
+      },
+      {
+        "text": "don’t include usage you report after Stripe creates them, even if they’re still drafts.",
+        "location": "L52"
+      },
+      {
+        "text": "Invoices generated by subscription schedule phase transitions that modify metered items.",
+        "location": "L68"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1267-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-configure-grace-period#December 29, 2026 · Configure an invoice finalization grace period|Configure an invoice finalization grace period]] — December 2026 Stripe invoice finalization guide covering grace-period rules, draft threshold invoices and the omitted mid-cycle price-change warning",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29.md",
+    "raw_sha256": "edbb94d453c8c52a83735feb3712e994699c2f36408ab7493c97d8dbf112f67e",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S1267",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The December guide clarifies the unchanged threshold-invoice cutoff and omits November’s mid-cycle price-change warning without establishing a behavioral change. The chapter preserves the relevant eligibility, timing and draft-status limits and explicitly addresses the earlier concept warning. All three quotes match their cited lines. The reciprocal link identifies the correct dated chapter and accurately describes its scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1267-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:35:24+00:00",
+    "job": "S1267",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b9878231e5d6396af9543c0eda7f9d25e4c63d4fc541c6a6170e2bc8f003d435",
+    "deadline": 165,
+    "bytes": 49145,
+    "thread_sha256": "f2092c1976ad3f6c5b31b7bdcb042004b37de41a4031a8a4195758ca039fccaa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19168,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:35:39+00:00",
+    "elapsed": 14.494347583968192,
+    "answer": "7129fd5fcbc93f9d2de639c3f31fed180de5d46ac83e6ade4196dc80d003577b"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:35:24+00:00",
+    "job": "S1267",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b9878231e5d6396af9543c0eda7f9d25e4c63d4fc541c6a6170e2bc8f003d435",
+    "deadline": 165,
+    "bytes": 49145,
+    "thread_sha256": "f2092c1976ad3f6c5b31b7bdcb042004b37de41a4031a8a4195758ca039fccaa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19168,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:35:39+00:00",
+    "elapsed": 14.494347583968192,
+    "answer": "7129fd5fcbc93f9d2de639c3f31fed180de5d46ac83e6ade4196dc80d003577b"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 15,
+        "text": "You can set a delay of up to 72 hours (3 days)."
+      },
+      {
+        "line": 52,
+        "text": "don’t include usage you report after Stripe creates them, even if they’re still drafts."
+      },
+      {
+        "line": 68,
+        "text": "Invoices generated by subscription schedule phase transitions that modify metered items."
+      }
+    ],
+    "summary": "Stripe lets you delay finalization of automatically collected invoices for up to 72 hours to report usage for the previous billing period. Only subscription-cycle invoices and invoices generated by subscription-schedule phase transitions that modify metered items qualify for grace-period usage.",
+    "details": "- The account default is 1 hour. Avoid delays longer than the service period and keep daily service delays below 24 hours. The first invoice of a `charge_automatically` subscription finalizes immediately regardless of configured rules.\n- The invoice must remain in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude usage reported after creation even while in `draft`.\n- Stripe can accept usage reported after the grace period and show it in meter summaries without adding it to the finalized or next invoice.",
+    "change": "On November 7, 2026, lines 72–76 warned that a mid-cycle subscription-item price change caused Stripe to skip recomputation and omit grace-period usage from current and subsequent invoices for both `classic` and `flexible` subscriptions using billing meters. The December 29, 2026 guide ends at line 70 without that warning. Lines 52 and 63–70 clarify that even draft threshold invoices exclude usage reported after creation, consistent with November 7 lines 52 and 63–70.\n\n> [!warning] Contradiction\n> The usage-based billing concept retains November’s warning about mid-cycle price changes. December’s omission does not establish that Stripe now recomputes those invoices or bills the omitted usage. Do not rely on the grace period to recover it.",
+    "locator": "December 29, 2026, lines 9–15, 19–36 and 48–70, especially “Add usage to draft invoices” and “Applies only to subscription cycle and phase transition invoices”.",
+    "caption": "December 2026 Stripe invoice finalization guide covering grace-period rules, draft threshold invoices and the omitted mid-cycle price-change warning",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s Dashboard to change the 1-hour account default or configure rules delaying finalization of automatically collected invoices by up to 72 hours. Avoid delays longer than the service period and keep daily service delays below 24 hours (December 29, 2026, lines 9–15 and 19–46). Only subscription-cycle invoices and invoices generated by subscription-schedule phase transitions that modify metered items qualify for prior-period usage reported during grace. The invoice must still be in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude reports after creation even while in `draft`. The first invoice of a `charge_automatically` subscription finalizes immediately regardless of the rules (December 29, 2026, lines 36, 48–55 and 63–70).",
+      "November 7, 2026, lines 72–76 warned that after a mid-cycle subscription-item price change, Stripe skipped recomputation and omitted grace-period usage from current and subsequent invoices for `classic` and `flexible` subscriptions using billing meters. December 29, 2026, lines 59–70 end the limitations section without that warning. The omission does not establish a fix, so do not assume late usage will be billed after a price change. December 29 line 52 explicitly includes still-draft threshold invoices in the exclusion for usage reported after creation. The cutoff was already documented on November 7, lines 52 and 63–70, and remains unchanged on December 29, lines 63–70."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:34:55+00:00",
+    "job": "S1267",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "fd662affccd0c7595c11020b538650bddec4fbbe4896927349f2f52d96bcda3d",
+    "deadline": 165,
+    "bytes": 47252,
+    "thread_sha256": "ae338fcea88a4a0c5ce8c3a304edce69790e0c6079311c2c7a2a4c053dc58b50",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18534,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 858,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:35:24+00:00",
+    "elapsed": 28.557636917103082,
+    "answer": "b00d28d68828f0d9a664e31f729f1f11cf2bcc5efa9549db6239511b5d0cf032"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:34:55+00:00",
+    "job": "S1267",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "fd662affccd0c7595c11020b538650bddec4fbbe4896927349f2f52d96bcda3d",
+    "deadline": 165,
+    "bytes": 47252,
+    "thread_sha256": "ae338fcea88a4a0c5ce8c3a304edce69790e0c6079311c2c7a2a4c053dc58b50",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18534,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 858,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:35:24+00:00",
+    "elapsed": 28.557636917103082,
+    "answer": "b00d28d68828f0d9a664e31f729f1f11cf2bcc5efa9549db6239511b5d0cf032"
+  },
+  "source/approved.json": {
+    "job": "S1267",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S1267",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe: Configure an Invoice Finalization Grace Period\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07.md\"\n  - \"stripe-usage-based-billing-configure-grace-period-2025.md\"\ntags: [stripe, billing, usage-based, invoicing, grace-period, finalization]\n---\n\n## December 29, 2026 · Configure an invoice finalization grace period\n\nStripe lets you delay finalization of automatically collected invoices for up to 72 hours to report usage for the previous billing period. Only subscription-cycle invoices and invoices generated by subscription-schedule phase transitions that modify metered items qualify for grace-period usage.\n\n- The account default is 1 hour. Avoid delays longer than the service period and keep daily service delays below 24 hours. The first invoice of a `charge_automatically` subscription finalizes immediately regardless of configured rules.\n- The invoice must remain in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude usage reported after creation even while in `draft`.\n- Stripe can accept usage reported after the grace period and show it in meter summaries without adding it to the finalized or next invoice.\n\nOn November 7, 2026, lines 72–76 warned that a mid-cycle subscription-item price change caused Stripe to skip recomputation and omit grace-period usage from current and subsequent invoices for both `classic` and `flexible` subscriptions using billing meters. The December 29, 2026 guide ends at line 70 without that warning. Lines 52 and 63–70 clarify that even draft threshold invoices exclude usage reported after creation, consistent with November 7 lines 52 and 63–70.\n\n> [!warning] Contradiction\n> The usage-based billing concept retains November’s warning about mid-cycle price changes. December’s omission does not establish that Stripe now recomputes those invoices or bills the omitted usage. Do not rely on the grace period to recover it.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29|Configure an invoice finalization grace period, December 29]] · December 29, 2026, lines 9–15, 19–36 and 48–70, especially “Add usage to draft invoices” and “Applies only to subscription cycle and phase transition invoices”.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 5 and November 7, 2026 same-URL guides describe a configurable invoice **finalization** grace period. The account default is 1 hour; rules can delay eligible automatically collected invoices from `draft` to finalized by up to 72 hours. The service period should exceed the configured grace period. This timing setting does not establish payment collection, invoice delivery, or successful settlement.\n\n## Which invoices include usage reported during grace\n\nThe November guide says subscription-cycle invoices and subscription-schedule phase-transition invoices **that modify metered items** can include usage reported during the grace period for the prior billing period. Other invoices, including threshold invoices, use usage recorded before invoice creation even if a grace period is configured (new raw lines 9, 63–70). The May capture named cycling invoices and threshold invoices but did not identify qualifying phase transitions (old raw line 8).\n\n> [!warning] Contradiction\n> The prior source summarized only cycling versus threshold invoices and could imply all cycling invoices include grace-period usage. November adds qualifying phase-transition invoices and a material exception: after a mid-cycle subscription-item price change, Stripe skips recomputation at finalization, so grace-period usage appears on neither current nor subsequent invoices for classic and flexible subscriptions using billing meters (new raw lines 72–76). Do not treat a longer grace setting as a guarantee of usage allocation.\n\nStripe may accept usage reported **after** the grace period and show it in meter summaries, yet does not add it to the finalized **or next** invoice (new raw line 11). Meter acceptance and summary visibility are distinct from invoice allocation and payment.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — Separate migration guide and early-invoice or grace-period considerations.\n\n## Default and rule configuration\n\nThe Dashboard path is Invoice settings → Invoice finalization grace period. The account default is 1 hour; setting a delay longer than the service period is discouraged, including a 24-hour-or-longer delay for daily service. Rules can target subscription-cycle invoices, invoices with a metered price, or both conditions. Rules have an order and the account default is last. When several rules match a multi-product invoice, Stripe applies the more conservative, longer grace period; the guide gives a 72-hour metered product plus 1-hour simple product example (new raw lines 19–46; old raw lines 16–43).\n\nThe **first invoice of a subscription set to `charge_automatically`** finalizes immediately regardless of these rules (new raw line 36; old raw line 33). Neither capture establishes the same exception for first `send_invoice` invoices.\n\nSeparately, when Stripe does not receive a successful `invoice.created` response, it can delay finalization of automatically collected invoices for up to 72 hours, except those with a custom scheduled finalization time (new raw line 15). This webhook-response delay is distinct from the configured grace rule and does not make an otherwise ineligible invoice include late usage.\n\n## Meter timestamps and draft invoices\n\nNewly recorded usage ordinarily appears when an eligible invoice is finalized rather than on its draft. The invoice must still be `draft`, and the meter event timestamp must be within that invoice's service period; a threshold invoice does not take usage reported after its creation. A timestamp **after** draft invoice creation routes usage to the next invoice under the ordinary timestamp rule (new raw lines 48–57; old raw lines 45–54). That rule does not override the post-grace non-allocation or mid-cycle price-change exceptions above. Verify reflected usage on the Meters page or via the Meters API.\n\nThe captured guide does not specify a recovery path for usage omitted after a mid-cycle price change. Regional finalization rules may differ; this capture supplies no jurisdiction-specific requirement. Neither capture demonstrates a live account setting, accepted event, finalized invoice, or successful payment.\n\n## Related pages\n\n- [[stripe-usage-based-billing]] — usage-based billing concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29|December 29, 2026 · Configure an invoice finalization grace period]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07|Stripe grace-period guide, November 7 2026]] — updated same-URL capture\n- [[raw/stripe-usage-based-billing-configure-grace-period-2025|Stripe grace-period guide, May 5 2026]] — historical capture; filename ends in 2025 but fetched header is May 2026\n",
+      "quotes": [
+        {
+          "text": "You can set a delay of up to 72 hours (3 days).",
+          "location": "L15"
+        },
+        {
+          "text": "don’t include usage you report after Stripe creates them, even if they’re still drafts.",
+          "location": "L52"
+        },
+        {
+          "text": "Invoices generated by subscription schedule phase transitions that modify metered items.",
+          "location": "L68"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1267-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-usage-based-billing-configure-grace-period#December 29, 2026 · Configure an invoice finalization grace period|Configure an invoice finalization grace period]] — December 2026 Stripe invoice finalization guide covering grace-period rules, draft threshold invoices and the omitted mid-cycle price-change warning",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-12-29.md",
+      "raw_sha256": "edbb94d453c8c52a83735feb3712e994699c2f36408ab7493c97d8dbf112f67e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 15,
+          "text": "You can set a delay of up to 72 hours (3 days)."
+        },
+        {
+          "line": 52,
+          "text": "don’t include usage you report after Stripe creates them, even if they’re still drafts."
+        },
+        {
+          "line": 68,
+          "text": "Invoices generated by subscription schedule phase transitions that modify metered items."
+        }
+      ],
+      "summary": "Stripe lets you delay finalization of automatically collected invoices for up to 72 hours to report usage for the previous billing period. Only subscription-cycle invoices and invoices generated by subscription-schedule phase transitions that modify metered items qualify for grace-period usage.",
+      "details": "- The account default is 1 hour. Avoid delays longer than the service period and keep daily service delays below 24 hours. The first invoice of a `charge_automatically` subscription finalizes immediately regardless of configured rules.\n- The invoice must remain in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude usage reported after creation even while in `draft`.\n- Stripe can accept usage reported after the grace period and show it in meter summaries without adding it to the finalized or next invoice.",
+      "change": "On November 7, 2026, lines 72–76 warned that a mid-cycle subscription-item price change caused Stripe to skip recomputation and omit grace-period usage from current and subsequent invoices for both `classic` and `flexible` subscriptions using billing meters. The December 29, 2026 guide ends at line 70 without that warning. Lines 52 and 63–70 clarify that even draft threshold invoices exclude usage reported after creation, consistent with November 7 lines 52 and 63–70.\n\n> [!warning] Contradiction\n> The usage-based billing concept retains November’s warning about mid-cycle price changes. December’s omission does not establish that Stripe now recomputes those invoices or bills the omitted usage. Do not rely on the grace period to recover it.",
+      "locator": "December 29, 2026, lines 9–15, 19–36 and 48–70, especially “Add usage to draft invoices” and “Applies only to subscription cycle and phase transition invoices”.",
+      "caption": "December 2026 Stripe invoice finalization guide covering grace-period rules, draft threshold invoices and the omitted mid-cycle price-change warning",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s Dashboard to change the 1-hour account default or configure rules delaying finalization of automatically collected invoices by up to 72 hours. Avoid delays longer than the service period and keep daily service delays below 24 hours (December 29, 2026, lines 9–15 and 19–46). Only subscription-cycle invoices and invoices generated by subscription-schedule phase transitions that modify metered items qualify for prior-period usage reported during grace. The invoice must still be in `draft` and the usage timestamp must fall within its service period. Threshold invoices exclude reports after creation even while in `draft`. The first invoice of a `charge_automatically` subscription finalizes immediately regardless of the rules (December 29, 2026, lines 36, 48–55 and 63–70).",
+        "November 7, 2026, lines 72–76 warned that after a mid-cycle subscription-item price change, Stripe skipped recomputation and omitted grace-period usage from current and subsequent invoices for `classic` and `flexible` subscriptions using billing meters. December 29, 2026, lines 59–70 end the limitations section without that warning. The omission does not establish a fix, so do not assume late usage will be billed after a price change. December 29 line 52 explicitly includes still-draft threshold invoices in the exclusion for usage reported after creation. The cutoff was already documented on November 7, lines 52 and 63–70, and remains unchanged on December 29, lines 63–70."
+      ]
+    },
+    "review": {
+      "job_id": "S1267",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The December guide clarifies the unchanged threshold-invoice cutoff and omits November’s mid-cycle price-change warning without establishing a behavioral change. The chapter preserves the relevant eligibility, timing and draft-status limits and explicitly addresses the earlier concept warning. All three quotes match their cited lines. The reciprocal link identifies the correct dated chapter and accurately describes its scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1267-route"
+      ]
+    },
+    "review_sha256": "7129fd5fcbc93f9d2de639c3f31fed180de5d46ac83e6ade4196dc80d003577b",
+    "worker_sha256": "b00d28d68828f0d9a664e31f729f1f11cf2bcc5efa9549db6239511b5d0cf032",
+    "baseline": "fb79b20ae77ba8d039c7bc21ab18ef154f1432feacbd3e828619f61f585b704b"
+  }
+}

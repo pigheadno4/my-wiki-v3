@@ -1,0 +1,135 @@
+--- raw/stripe-billing-subscriptions-billing-mode-compare-2026-11-07.md
++++ raw/stripe-billing-subscriptions-billing-mode-compare-2026-12-29.md
+@@ -53,16 +53,7 @@
+ 
+ | **Classic** | **Flexible** |
+ | --- | --- |
+-| Stripe only bills for the usage that was reported since changing to the current price.
+-
+-- 500 API calls at Price B (0.15 USD per 100 calls) = 0.75 USD
+-
+-Total invoice amount = 0.75 USD. | Stripe bills for all usage in the current period at the price effective at the time it’s reported.
+-
+-- 1000 API calls at Price A (0.1 USD per 100 calls) = 1 USD
+-- 500 API calls at Price B (0.15 USD per 100 calls) = 0.75 USD
+-
+-Total invoice amount = 1.75 USD. |
++| Stripe only bills for the usage that was reported since changing to the current price.  - 500 API calls at Price B (0.15 USD per 100 calls) = 0.75 USD  Total invoice amount = 0.75 USD. | Stripe bills for all usage in the current period at the price effective at the time it’s reported.  - 1000 API calls at Price A (0.1 USD per 100 calls) = 1 USD - 500 API calls at Price B (0.15 USD per 100 calls) = 0.75 USD  Total invoice amount = 1.75 USD. |
+ 
+ ### Bill for unbilled usage when removing usage-based items
+ 
+@@ -71,10 +62,7 @@
+ | **Scenario** | **Classic** | **Flexible** |
+ | --- | --- | --- |
+ | Update subscription or schedule using the API | No invoice item or invoice is generated for unbilled usage when removing a usage-based subscription item. | An invoice item is generated for unbilled usage when removing a usage-based subscription item. |
+-| Schedule phase transition | An invoice (but no invoice item) is generated for unbilled usage when removing a usage-based subscription item. | Depending on the incoming phase’s `proration_behavior`:
+-- `create_prorations`: an invoice item is created for unbilled usage when removing a usage-based subscription item.
+-- `always_invoice`: an invoice item for unbilled usage is created and immediately invoiced.
+-- `none`: no invoice item is created. |
++| Schedule phase transition | An invoice (but no invoice item) is generated for unbilled usage when removing a usage-based subscription item. | Depending on the incoming phase’s `proration_behavior`: - `create_prorations`: an invoice item is created for unbilled usage when removing a usage-based subscription item. - `always_invoice`: an invoice item for unbilled usage is created and immediately invoiced. - `none`: no invoice item is created. |
+ 
+ ### Reset the billing cycle anchor
+ 
+@@ -85,11 +73,7 @@
+ 
+ | Classic | Flexible |
+ | --- | --- |
+-| The `billing_cycle_anchor` is automatically reset to the current date when switching a subscription to a different price with a different recurring interval, changing from zero-amount prices to non-zero prices, or moving [cancel_at](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-cancel_at) to a date before the next time the subscription renews. | The changes listed in the Classic column don’t reset the billing cycle anchor.
+-
+-When a customer upgrades from a free plan to a paid plan, Stripe creates pending invoice items and includes them on the next billing cycle invoice. Stripe doesn’t immediately generate an invoice or attempt a charge, giving you time to collect a payment method if needed.
+-
+-To immediately generate an invoice on a free-to-paid upgrade, pass `proration_behavior=always_invoice` or explicitly reset the billing cycle anchor by setting `billing_cycle_anchor=now`. |
++| The `billing_cycle_anchor` is automatically reset to the current date when switching a subscription to a different price with a different recurring interval, changing from zero-amount prices to non-zero prices, or moving [cancel_at](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-cancel_at) to a date before the next time the subscription renews. | The changes listed in the Classic column don’t reset the billing cycle anchor.  When a customer upgrades from a free plan to a paid plan, Stripe creates pending invoice items and includes them on the next billing cycle invoice. Stripe doesn’t immediately generate an invoice or attempt a charge, giving you time to collect a payment method if needed.  To immediately generate an invoice on a free-to-paid upgrade, pass `proration_behavior=always_invoice` or explicitly reset the billing cycle anchor by setting `billing_cycle_anchor=now`. |
+ 
+ ### Cancel out equivalent prorations on billing cycle anchor resets
+ 
+@@ -99,19 +83,9 @@
+ 
+ | `proration_behavior` | **Classic** | **Flexible** |
+ | --- | --- | --- |
+-| `create_prorations` | - Stripe generates a full-period debit for September 15 to October 15 as an invoice line item
+-- Stripe generates a credit for September 15 to October 1
+-- Stripe creates an invoice immediately | - Stripe cancels out the credit and debit for September 15 to October 1
+-- Stripe generates a debit for October 1 to October 15 as a `proration=true` invoice item
+-- Stripe doesn’t create an invoice immediately |
+-| `always_invoice` | - Stripe generates a full-period debit for September 15 to October 15 as an invoice line item
+-- Stripe generates a credit for September 15 to October 1
+-- Stripe creates an invoice immediately | - Stripe cancels out the credit and debit for September 15 to October 1
+-- Stripe generates a debit for October 1 to October 15 as a `proration=true` invoice item
+-- Stripe creates an invoice immediately |
+-| `none` | - Stripe generates a full-period debit for September 15 to October 15 as an invoice line item
+-- Stripe filters out the credit for September 15 to October 1
+-- Stripe creates an invoice immediately | - Stripe doesn’t generate any invoice items or invoice |
++| `create_prorations` | - Stripe generates a full-period debit for September 15 to October 15 as an invoice line item - Stripe generates a credit for September 15 to October 1 - Stripe creates an invoice immediately | - Stripe cancels out the credit and debit for September 15 to October 1 - Stripe generates a debit for October 1 to October 15 as a `proration=true` invoice item - Stripe doesn’t create an invoice immediately |
++| `always_invoice` | - Stripe generates a full-period debit for September 15 to October 15 as an invoice line item - Stripe generates a credit for September 15 to October 1 - Stripe creates an invoice immediately | - Stripe cancels out the credit and debit for September 15 to October 1 - Stripe generates a debit for October 1 to October 15 as a `proration=true` invoice item - Stripe creates an invoice immediately |
++| `none` | - Stripe generates a full-period debit for September 15 to October 15 as an invoice line item - Stripe filters out the credit for September 15 to October 1 - Stripe creates an invoice immediately | - Stripe doesn’t generate any invoice items or invoice |
+ 
+ If you also change subscription items alongside the BCA reset such that the prorations don’t fully cancel out, flexible mode generates a full-period invoice line item and creates an invoice immediately, regardless of `proration_behavior`.
+ 
+@@ -135,7 +109,7 @@
+ | --- | --- |
+ | `cancel_at_period_end` is set to `true` and `cancel_at` is set to the `current_period_end` timestamp. Because `cancel_at_period_end` is `true`, `cancel_at` updates whenever `current_period_end` changes. | `cancel_at_period_end` is set to `false` and `cancel_at` is set to the maximum `current_period_end` across all subscription items. When an item’s `current_period_end` changes, the cancellation date (`cancel_at`) isn’t updated. |
+ 
+-### Excluding prorations for the first truncated billing period
++### Exclude prorations for the first truncated billing period 
+ 
+ If you set cancel_at when creating a subscription and it shortens the first billing period, the effect of [disabling prorations](https://docs.stripe.com/billing/subscriptions/prorations.md#disable-prorations) depends on the subscription’s billing mode.
+ 
+@@ -164,13 +138,7 @@
+ 
+ | Classic | Flexible |
+ | --- | --- |
+-| Charges for the entire backdated period are calculated collectively as a single line item. Total charges:
+-- 250 GB = 25 x 10 USD = 250 USD
+-- This amount appears as a single line item on the invoice. | Backdated time ranges are split into multiple invoice line items according to billing period boundaries. Total charges:
+-- Billing Period 1 (March):
+-  - 100 GB = 10 x 10 USD = 100 USD (as a separate line item).
+-- Billing Period 2 (April):
+-  - 150 GB = 15 x 10 USD = 150 USD (as a separate line item). |
++| Charges for the entire backdated period are calculated collectively as a single line item. Total charges: - 250 GB = 25 x 10 USD = 250 USD - This amount appears as a single line item on the invoice. | Backdated time ranges are split into multiple invoice line items according to billing period boundaries. Total charges: - Billing Period 1 (March):   - 100 GB = 10 x 10 USD = 100 USD (as a separate line item). - Billing Period 2 (April):   - 150 GB = 15 x 10 USD = 150 USD (as a separate line item). |
+ 
+ ### Subsequent proration behavior after backdating without an initial charge
+ 
+@@ -188,9 +156,9 @@
+ 
+ For example, when you have:
+ 
+-- Trial period from January 1st to February 1st
+-- Normal billing period from February 1st to March 1st
+-- Trial period from March 1st to April 1st
++- Trial period from January 1 to February 1
++- Normal billing period from February 1 to March 1
++- Trial period from March 1 to April 1
+ 
+ | **Classic** | **Flexible** |
+ | --- | --- |
+@@ -212,17 +180,7 @@
+ 
+ | **Classic** | **Flexible** |
+ | --- | --- |
+-| Licensed items use the template `Trial period for {product name}`, while usage-based items use `{quantity} x {product name} (Free trial)`.
+-
+-- For licensed items:
+-  - `Trial period for monthly coffee subscription`
+-- For usage-based items:
+-  - `10 x monthly hypernian_tokens  (Free trial)` | The same format, `Free trial for {quantity} x {product name}`, applies to all item types, which provides a more uniform presentation of trial information. These descriptions are also localized.
+-
+-- For licensed items:
+-  - `Free trial for 1 x monthly coffee subscription`
+-- For usage-based items:
+-  - `Free trial for 10 x monthly hypernian_tokens subscription` |
++| Licensed items use the template `Trial period for {product name}`, while usage-based items use `{quantity} x {product name} (Free trial)`.  - For licensed items:   - `Trial period for monthly coffee subscription` - For usage-based items:   - `10 x monthly hypernian_tokens  (Free trial)` | The same format, `Free trial for {quantity} x {product name}`, applies to all item types, which provides a more uniform presentation of trial information. These descriptions are also localized.  - For licensed items:   - `Free trial for 1 x monthly coffee subscription` - For usage-based items:   - `Free trial for 10 x monthly hypernian_tokens subscription` |
+ 
+ ### Re-bill for trial line items
+ 
+@@ -254,9 +212,7 @@
+ 
+ | **Classic** | **Flexible** |
+ | --- | --- |
+-| Billing cycle anchor reset invoices include eligible pending items. All other update invoices generated with `proration_behavior=always_invoice` exclude pre-existing pending items when the update itself produces invoice items, such as prorations. | Flexible billing mode includes eligible pending invoice items when a subscription update generates an invoice, including updates with `proration_behavior=always_invoice` and billing cycle anchor resets.
+-
+-Updates using `payment_behavior=pending_if_incomplete` are an exception because their invoices exclude pre-existing pending invoice items. These items remain pending for later invoicing. |
++| Billing cycle anchor reset invoices include eligible pending items. All other update invoices generated with `proration_behavior=always_invoice` exclude pre-existing pending items when the update itself produces invoice items, such as prorations. | Flexible billing mode includes eligible pending invoice items when a subscription update generates an invoice, including updates with `proration_behavior=always_invoice` and billing cycle anchor resets.  Updates using `payment_behavior=pending_if_incomplete` are an exception because their invoices exclude pre-existing pending invoice items. These items remain pending for later invoicing. |
+ 
+ ## Mixed intervals on the same subscription
+ 

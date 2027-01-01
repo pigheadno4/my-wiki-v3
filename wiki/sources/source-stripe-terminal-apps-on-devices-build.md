@@ -2,14 +2,30 @@
 title: "Stripe Terminal: Apps on Devices — Build and Test"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/features/apps-on-devices/build"
 raw_files:
+  - "stripe-terminal-features-apps-on-devices-build-2026-12-29.md"
   - "stripe-terminal-features-apps-on-devices-build-2026-11-07.md"
   - "stripe-terminal-apps-on-devices-build-2025.md"
 tags: [stripe, stripe-terminal, apps-on-devices, android, devkit, adb, react-native]
 ---
+
+## December 29, 2026 · Build and test your app
+
+Enable Apps on Devices and use a sandbox-only SmartPOS DevKit to build and test your Android POS app without deployment, app review or signing. Connect to a network, register the device to your Stripe account and install all available updates.
+
+- Serverless initialization replaces only the connection-token endpoint. The SDK requests tokens through the Stripe Reader app for the registered account and location. For Connect, register to the connected account for direct charges or the platform for destination charges. That account owns both the token and `PaymentIntent`. Self-service adoption is unavailable in the December guide. Registering interest grants no access or launch timeline.
+- Direct `adb` installation returns the DevKit to the default Stripe Reader app after a completed transaction. To choose a kiosk app for startup and after each transaction, use a Dashboard deploy group in the same general sandbox and restart the DevKit. Manually uninstall a sideloaded copy before redeployment. Use a Stripe physical test card and never a real card.
+
+On 2026-11-07, Stripe described up to five DevKits per user and showed React Native initialization with `AppsOnDevicesConnectionTokenProvider` (lines 13–19, 139–156). On 2026-12-29, Stripe explicitly requires account enablement, gives an unspecified per-account ordering limit with support for additional orders, omits the Verifone availability notice and documents serverless access restrictions and Connect ownership (lines 13–19, 137–150). The Android dependency example moves from `6.0.0` to `6.2.0` and the connection example uses `AppsOnDevicesListener` in place of `AppsOnDevicesReaderListener`. The Android SDK minimum remains `2.22.0`, with `compileSdk` 35 or higher required from SDK `6.0.0` (November lines 51–66, 210 and December lines 49–64, 216). December explicitly keeps registration and deployment in the same general sandbox (November lines 660–669 and December lines 670–679).
+
+Evidence — [[raw/stripe-terminal-features-apps-on-devices-build-2026-12-29|Build and test your app, December 29]] · 2026-12-29 lines 13–35, 49–64, 137–150, 638–640 and 666–697
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -47,6 +63,8 @@ The 2026-05-01 guide describes US and Canada public preview and selected model-s
 - [[stripe-terminal-apps-on-devices]]
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-features-apps-on-devices-build-2026-12-29|December 29, 2026 · Build and test your app]]
 
 - [[raw/stripe-terminal-features-apps-on-devices-build-2026-11-07|2026-11-07 Apps on Devices build and test guide]]
 - [[stripe-terminal-apps-on-devices-build-2025]] — 2026-05-01 build and test guide, including the historical dependency example and Verifone preview notice

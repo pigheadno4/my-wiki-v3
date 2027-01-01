@@ -1,0 +1,757 @@
+--- raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-11-07.md
++++ raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29.md
+@@ -17,12 +17,7 @@
+ 
+ | Feature | Payout Intents API (Private preview) | Outbound Payments API |
+ | --- | --- | --- |
+-| Process | Provides a staged process, from preparation and review to delivery and handling failures. Supports:
+-- Fee and exchange rate preview
+-- Payout scheduling
+-- Failed and returned payout handling | Creates a single payout attempt that Stripe sends immediately. Use it:
+-- If your integration already handles payout decisions and failures
+-- For payments to financial accounts owned by a different connected account or platform |
++| Process | Provides a staged process, from preparation and review to delivery and handling failures. Supports: - Fee and exchange rate preview - Payout scheduling - Failed and returned payout handling | Creates a single payout attempt that Stripe sends immediately. Use it: - If your integration already handles payout decisions and failures - For payments to financial accounts owned by a different connected account or platform |
+ | Delivery | You can configure manual or automatic confirmation. | Stripe automatically sends the payment upon creation. |
+ | Fees and currency conversion | Includes estimated fees and the exchange rate quote. | Requires an [OutboundPaymentQuote](https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md#cross-border-outbound-payment) to preview fees, exchange rates, and amounts. |
+ | Scheduling | You can schedule the payout on a future date. | Not supported. |
+@@ -30,9 +25,9 @@
+ 
+ ## Before you begin
+ 
+-- [Create a recipient](https://docs.stripe.com/treasury/connect/build-an-integration.md#create-a-recipient) with `active` capabilities for relevant networks like `bank_accounts.local` and `bank_accounts.ach`.
+-
+-- [Look up the recipient’s payout method](https://docs.stripe.com/treasury/connect/account-management/connected-accounts.md#list-payout-methods).
++- [Create a recipient](https://docs.stripe.com/treasury/connect/build-an-integration.md#create-a-recipient) with `active` capabilities for relevant networks such as `bank_accounts.local` and `bank_accounts.ach`.
++
++- [Look up the recipient’s payout method](https://docs.stripe.com/treasury/connect/account-management/connected-accounts.md#list-payout-methods). For paper checks, first follow the payout method setup instructions for [Payout Intents](https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md?payout-api=payout-intents#check-send-payout-method-payout-intents) or [Outbound Payments](https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md?payout-api=outbound-payment#create-a-check-send-payout-method).
+ 
+   > #### Check confirmation of payee
+   > 
+@@ -60,7 +55,7 @@
+ 
+ ## Create a PayoutIntent 
+ 
+-When you create a PayoutIntent, you can specify a set of `preferred_networks` to process the payout. Stripe chooses the most appropriate network from your list based on factors like region, currency, and recipient payout method.
++When you create a PayoutIntent, you can specify a set of `preferred_networks` to process the payout. Stripe chooses the most appropriate network from your list based on factors such as region, currency, and recipient payout method.
+ 
+ Set `confirmation_method` to `manual` to review the payout before Stripe sends it. Set it to `automatic` to send immediately.
+ 
+@@ -69,16 +64,16 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/payout_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "payout_method_options": {
+             "bank_account": {
+                 "preferred_networks": [
+@@ -105,16 +100,16 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/payout_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "payout_method_options": {
+             "bank_account": {
+                 "preferred_networks": [
+@@ -146,6 +141,133 @@
+ 
+ Stripe doesn’t hold funds for a scheduled payout. If your financial account doesn’t have enough funds on the scheduled date, the PayoutIntent updates to `requires_action` with `next_action.handle_failure.failure_reason` set to `insufficient_funds`. Add funds and create a new PayoutIntent.
+ 
++### Send a paper check  (Private preview)
++Available in: US
++> #### Request access
++> 
++> Check send requires separate access in addition to Treasury for platforms. If you already use Treasury for platforms, contact your Stripe representative to request this feature.
++
++Before sending a paper check, request the following capabilities and confirm that both have an `active` status:
++
++- `configuration.money_manager.capabilities.outbound_payments.paper_checks` on the Account that owns the sending financial account.
++- `configuration.recipient.capabilities.paper_checks` on the recipient Account.
++
++#### Create a Check Send payout method 
++
++Create a reusable payout method with an [OutboundSetupIntent](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/create.md?api-version=preview). Set `payout_method_data.type` to `check_send` and `usage_intent` to `payment`. Provide the name printed on the check in `payout_method_data.check_send.payee_name`, up to 35 characters, and the US mailing address in `payout_method_data.check_send.mailing_address`.
++
++For a recipient of a connected account, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}/{{RECIPIENT_ACCOUNT_ID}}`. For a recipient of your platform, use `{{RECIPIENT_ACCOUNT_ID}}` alone. Store your API key securely. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "payout_method_data": {
++        "type": "check_send",
++        "check_send": {
++            "payee_name": "Jenny Rosen",
++            "mailing_address": {
++                "line1": "27 Fredrick Ave",
++                "city": "Brothers",
++                "state": "OR",
++                "postal_code": "97712",
++                "country": "US"
++            }
++        }
++    },
++    "usage_intent": "payment"
++  }'
++```
++
++After successful creation, the `OutboundSetupIntent` has status `succeeded`. Save the response’s `payout_method.id` (`chksend_...`) to use as `to.payout_method` for each check sent to that destination. A recipient can have multiple check payout methods.
++
++#### Create the PayoutIntent 
++
++Create a `PayoutIntent` with the recipient Account ID in `to.recipient`.
++
++Set `to.payout_method` to the saved `chksend_...` ID and provide a sender signature, up to 30 characters, in `to.payout_method_options.check_send.signature`. You can also provide a memo, up to 100 characters, in `to.payout_method_options.check_send.memo`. Stripe prints both on the check. Set `to.payout_method_options.check_send.shipping_speed` to `standard` or `priority`. The default is `standard`.
++
++For a connected account’s payment, set `Stripe-Context` to the connected account ID alone. Omit the header to send from your platform’s financial account.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "chksend_...",
++        "payout_method_options": {
++            "check_send": {
++                "signature": "Jenny Rosen",
++                "memo": "Streamer earnings",
++                "shipping_speed": "standard"
++            }
++        }
++    },
++    "amount": {
++        "value": 1999,
++        "currency": "usd"
++    },
++    "description": "Streamer earnings"
++  }'
++```
++
++To review the payout before Stripe sends it, set `confirmation_method` to `manual` and [confirm the payout](https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md#review-confirm-payout-intent) when you’re ready. After creation, [inspect the payout status](https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md#inspect-payout-intent) and [handle any required action](https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md#handle-required-action).
++
++#### Add attachments to a paper check 
++
++You can include a PDF attachment with a paper check, such as an invoice or receipt. Stripe supports PDF files only. The maximum page count depends on the shipping speed: 5 pages for standard shipping and 50 pages for priority shipping.
++
++Upload the file with the [Files API](https://docs.stripe.com/api/files.md) and set `purpose` to `check_send_attachment`. For a connected account’s payment, include the `Stripe-Account` header with the ID of the connected account that owns the sending financial account. Omit the header for your platform’s payment.
++
++```bash
++curl https://files.stripe.com/v1/files \
++  -u "{{SECRET_KEY}}:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -F purpose=check_send_attachment \
++  -F "file=@/path/to/document.pdf"
++```
++
++Pass the returned file ID in `to.payout_method_options.check_send.attachment_file` when you create the `PayoutIntent`.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "chksend_...",
++        "payout_method_options": {
++            "check_send": {
++                "signature": "Jenny Rosen",
++                "memo": "Streamer earnings",
++                "shipping_speed": "standard",
++                "attachment_file": "{{FILE_ID}}"
++            }
++        }
++    },
++    "amount": {
++        "value": 1999,
++        "currency": "usd"
++    },
++    "description": "Streamer earnings"
++  }'
++```
++
+ ## Review and confirm the PayoutIntent 
+ 
+ A PayoutIntent can require confirmation because you requested it or because a regulatory requirement mandates it. In either case, the PayoutIntent `status` becomes `requires_action` with `next_action.type` set to `confirm`. The confirmation reason is `manually_requested` or `automatically_required`.
+@@ -161,10 +283,10 @@
+ When you’re ready to send the funds, [confirm the PayoutIntent](https://docs.stripe.com/api/v2/money-management/payout-intents/confirm.md?api-version=preview).
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234/confirm \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}}/confirm \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ### Handle expired exchange rates 
+@@ -172,10 +294,10 @@
+ If the exchange rate lock expires before you confirm, the request fails with `payout_intent_fx_quote_expired`. Get a new rate with [refresh FX quote](https://docs.stripe.com/api/v2/money-management/payout-intents/fx-quote.md?api-version=preview), review the updated `fx_quote`, amounts, and `estimated_fees`, then confirm again.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234/refresh_fx_quote \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}}/refresh_fx_quote \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ## Handle payouts that require action 
+@@ -205,10 +327,10 @@
+ ### Cancel the PayoutIntent 
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234/cancel \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}}/cancel \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ## Inspect payout status 
+@@ -216,10 +338,10 @@
+ [Retrieve a payout](https://docs.stripe.com/api/v2/money-management/payout-intents/retrieve.md?api-version=preview) to inspect its details and status. Specify the PayoutIntent ID in the request.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/payout_intents/poi_1234 \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ Learn more about [managing payouts](https://docs.stripe.com/global-payouts/manage-payouts.md).
+@@ -255,9 +377,10 @@
+ | --- | --- | --- | --- |
+ | Another financial account under a different account | — | — | Immediate |
+ | An external US recipient (third-party payout) | Automated Clearing House (ACH) | `bank_accounts.local` | Typically 2-3 business days |
+-| Wire | `bank_accounts.wire` | Typically 1 business day |
+-| Push-to-card (Private preview) | `card` | Immediate |
+-| Real-time payment (RTP) (Private preview) | `bank_accounts.instant` | Within a few seconds to a few minutes |
++| Wire | `bank_accounts.fedwire` | Typically 1 business day |
++| Push-to-card (Private preview) | `cards` | Immediate |
++| Real-time payment (RTP) (Private preview) | `bank_accounts.rtp` | Within a few seconds to a few minutes |
++| Paper check (Check Send) (Private preview) | `paper_checks` | 1-5 business days |
+ 
+ ## Move money from a platform to connected account 
+ 
+@@ -266,10 +389,10 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+@@ -296,16 +419,16 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+         "payout_method": "{{RECIPIENT_FINANCIAL_ACCOUNT_ID}}",
+-        "recipient": "{{RECIPIENT_CONNECTED_ACCOUNT_ID}}",
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -334,16 +457,16 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -363,16 +486,16 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -395,9 +518,9 @@
+ 1. Request the `cards` capability on the recipient account:
+ 
+    ```curl
+-   curl -X POST https://api.stripe.com/v2/core/accounts/{{RECIPIENTACCOUNTID_ID}} \
++   curl -X POST https://api.stripe.com/v2/core/accounts/{{RECIPIENT_ACCOUNT_ID}} \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
++     -H "Stripe-Version: 2026-12-16.preview" \
+      --json '{
+        "configuration": {
+            "recipient": {
+@@ -416,15 +539,15 @@
+    ```curl
+    curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
+-     -H "Stripe-Context: {{CONTEXT_ID}}" \
++     -H "Stripe-Version: 2026-12-16.preview" \
++     -H "Stripe-Context: {{CONTEXT}}" \
+      --json '{
+        "from": {
+-           "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++           "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+            "currency": "usd"
+        },
+        "to": {
+-           "recipient": "{{RECIPIENTACCOUNTID_ID}}",
++           "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
+            "payout_method": "{{CARD_PAYOUT_METHOD_ID}}",
+            "currency": "usd"
+        },
+@@ -445,27 +568,27 @@
+ Real-Time Payments (RTP) sends funds instantly through The Clearing House network and is available for domestic US bank accounts only. Not all banks support RTP. Check eligibility by inspecting the recipient’s payout method for `"instant"` in `available_payout_speeds` before sending.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/payout_methods/{{RECIPIENTPAYOUTMETHODID_ID}} \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
+-```
+-
+-If `available_payout_speeds` includes `"instant"`, the bank account supports RTP. Create the payment with `delivery_options.speed: "instant"`:
++curl https://api.stripe.com/v2/money_management/payout_methods/{{RECIPIENT_PAYOUT_METHOD_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
++```
++
++If `available_payout_speeds` includes `"instant"`, the bank account supports RTP. Create the payment with `delivery_options.speed: "instant"`.
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -495,16 +618,16 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payment_quotes \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "eur"
+     },
+     "amount": {
+@@ -588,23 +711,23 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "gbp"
+     },
+     "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "eur"
+     },
+     "amount": {
+         "value": 30000,
+         "currency": "gbp"
+     },
+-    "outbound_payment_quote": "{{OUTBOUNDPAYMENTQUOTEID_ID}}"
++    "outbound_payment_quote": "{{OUTBOUND_PAYMENT_QUOTE_ID}}"
+   }'
+ ```
+ 
+@@ -615,11 +738,11 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-    "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++    "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}"
+   }'
+ ```
+ 
+@@ -645,10 +768,10 @@
+ In case of a partial match or mismatch, you must acknowledge the recipient verification:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications/{{RECIPIENTVERIFICATIONID_ID}}/acknowledge \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications/{{RECIPIENT_VERIFICATION_ID}}/acknowledge \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ At this point, you can [create an OutboundPayment](https://docs.stripe.com/api/v2/money-management/outbound-payments/create.md?api-version=preview).
+@@ -658,26 +781,185 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "eur"
+     },
+     "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "eur"
+     },
+     "amount": {
+         "value": 30000,
+         "currency": "eur"
+     },
+-    "recipient_verification": "{{RECIPIENTVERIFICATIONID_ID}}",
+-    "outbound_payment_quote": "{{OUTBOUNDPAYMENTQUOTEID_ID}}"
+-  }'
+-```
++    "recipient_verification": "{{RECIPIENT_VERIFICATION_ID}}",
++    "outbound_payment_quote": "{{OUTBOUND_PAYMENT_QUOTE_ID}}"
++  }'
++```
++
++## Send a paper check  (Private preview)
++Available in: US
++> #### Request access
++> 
++> Enabling Treasury for platforms doesn’t automatically grant access to check send. Contact your Stripe representative to request access.
++
++Before sending a paper check, request the following capabilities and confirm that both have an `active` status:
++
++- `configuration.money_manager.capabilities.outbound_payments.paper_checks` on the Account that owns the sending financial account.
++- `configuration.recipient.capabilities.paper_checks` on the recipient Account.
++
++### Create a Check Send payout method 
++
++Create a reusable payout method with an [OutboundSetupIntent](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/create.md?api-version=preview). Set `payout_method_data.type` to `check_send` and `usage_intent` to `payment`. Provide the name printed on the check in `payout_method_data.check_send.payee_name`, up to 35 characters, and the US mailing address in `payout_method_data.check_send.mailing_address`.
++
++For a recipient of a connected account, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}/{{RECIPIENT_ACCOUNT_ID}}`. For a recipient of your platform, use `{{RECIPIENT_ACCOUNT_ID}}` alone. Store your API key securely. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "payout_method_data": {
++        "type": "check_send",
++        "check_send": {
++            "payee_name": "Jenny Rosen",
++            "mailing_address": {
++                "line1": "27 Fredrick Ave",
++                "city": "Brothers",
++                "state": "OR",
++                "postal_code": "97712",
++                "country": "US"
++            }
++        }
++    },
++    "usage_intent": "payment"
++  }'
++```
++
++After successful creation, the `OutboundSetupIntent` has status `succeeded`. Save the response’s `payout_method.id` (`chksend_...`) to use as `to.payout_method` for each check sent to that destination. A recipient can have multiple check payout methods.
++
++### Create the payment 
++
++Create an `OutboundPayment` with the recipient Account ID in `to.recipient`.
++
++Set `to.payout_method` to the saved `chksend_...` ID and provide a sender signature, up to 30 characters, in `to.payout_method_options.check_send.signature`. You can also provide a memo, up to 100 characters, in `to.payout_method_options.check_send.memo`. Stripe prints both on the check. Set `to.payout_method_options.check_send.shipping_speed` to `standard` or `priority`. The default is `standard`.
++
++For a connected account’s payment, set `Stripe-Context` to the connected account ID alone. Omit the header to send from your platform’s financial account.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "chksend_...",
++        "payout_method_options": {
++            "check_send": {
++                "signature": "Jenny Rosen",
++                "memo": "Streamer earnings",
++                "shipping_speed": "standard"
++            }
++        }
++    },
++    "amount": {
++        "value": 1999,
++        "currency": "usd"
++    },
++    "description": "Streamer earnings"
++  }'
++```
++
++### Add attachments to a paper check 
++
++You can include a PDF attachment with a paper check, such as an invoice or receipt. Stripe supports PDF files only. The maximum page count depends on the shipping speed: 5 pages for standard shipping and 50 pages for priority shipping.
++
++Upload the file with the [Files API](https://docs.stripe.com/api/files.md) and set `purpose` to `check_send_attachment`. For a connected account’s payment, include the `Stripe-Account` header with the ID of the connected account that owns the sending financial account. Omit the header for your platform’s payment.
++
++```bash
++curl https://files.stripe.com/v1/files \
++  -u "{{SECRET_KEY}}:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -F purpose=check_send_attachment \
++  -F "file=@/path/to/document.pdf"
++```
++
++Pass the returned file ID in `to.payout_method_options.check_send.attachment_file` when you create the outbound payment.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "chksend_...",
++        "payout_method_options": {
++            "check_send": {
++                "signature": "Jenny Rosen",
++                "memo": "Streamer earnings",
++                "shipping_speed": "standard",
++                "attachment_file": "{{FILE_ID}}"
++            }
++        }
++    },
++    "amount": {
++        "value": 1999,
++        "currency": "usd"
++    },
++    "description": "Streamer earnings"
++  }'
++```
++
++### Delivery options 
++
++Choose a `to.payout_method_options.check_send.shipping_speed` of `standard` or `priority` to control how Stripe prints and mails the check. The default is `standard`.
++
++| Delivery option | Printing and mailing deadline |
++| --- | --- |
++| Standard (USPS First Class) | 10:59pm ET for shipment by the end of the next business day. Arrives in 3-5 business days. |
++| Priority (FedEx Overnight) 1 | 1pm ET for same-day shipment. Arrives the next business morning. |
++
++1 FedEx Overnight doesn’t deliver to P.O. boxes.
++
++### Returned checks 
++
++If a check is undeliverable, Stripe updates the `OutboundPayment.status` to `failed` and sets `status_details.failed.reason` to `check_undeliverable` after the return mail address receives the check.
++
++### Expired checks 
++
++Checks expire after 90 days. An expired check transitions to `failed`, with reason `check_expired`.
++
++### Void a check 
++
++Unlike bank payments, you can cancel paper checks after mailing and before deposit. To issue a stop payment, [cancel the check’s OutboundPayment](https://docs.stripe.com/api/v2/money-management/outbound-payments/cancel.md?api-version=preview) if its `status` is `processing` and `cancelable` is `true`. For a connected account’s payment, include the `Stripe-Context` header with that account’s ID.
++
++Successful cancellation returns status `canceled`, and Stripe sends the `v2.money_management.outbound_payment.canceled` event. Stripe doesn’t automatically reissue the check. Confirm cancellation succeeded before creating a replacement `OutboundPayment`.
++
++### Retrieve a file attachment 
++
++You can [download a file attached to a check](https://docs.stripe.com/file-upload.md#download-file-contents) in the command line, specifying the file ID from the `to.payout_method_options.check_send.attachment_file` parameter.
++
++### Sample paper check 
++
++Set the check amount with `amount.value` and `amount.currency`, the signature with `to.payout_method_options.check_send.signature`, and an optional memo with `to.payout_method_options.check_send.memo`. Stripe uses `check_send.payee_name` and `check_send.mailing_address` from the payout method for the recipient details.
++![Sample paper check with annotations identifying the payer, recipient name and address, amount, signature, and memo.](https://b.stripecdn.com/docs-statics-srv/assets/sample-paper-check.b318a7e4cca8bf5d145bef1ef8b8a199.png)
+ 
+ ## See also
+ 

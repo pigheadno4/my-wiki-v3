@@ -1,0 +1,79 @@
+{
+  "job_id": "disputes-arbitration",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/disputes/arbitration",
+  "raw_path": "raw/stripe-disputes-arbitration-2026-11-07.md",
+  "raw_sha256": "287406c995847f8d45787c1dca933f79453dd4bffb19c10aa3938e1a5def58ed",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 155
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Manual arbitration is available only to eligible businesses.",
+      "location": "raw/stripe-disputes-arbitration-2026-11-07.md:19"
+    },
+    {
+      "text": "changes from `under_review` to `appeal_needs_response`",
+      "location": "raw/stripe-disputes-arbitration-2026-11-07.md:63"
+    },
+    {
+      "text": "SDK release](https://docs.stripe.com/sdks/versioning.md) that targets API version `2026-10-28.endive` or later.",
+      "location": "raw/stripe-disputes-arbitration-2026-11-07.md:89"
+    },
+    {
+      "text": "without explicitly specifying `submit=false`, Stripe immediately submits all staged evidence.",
+      "location": "raw/stripe-disputes-arbitration-2026-11-07.md:105"
+    },
+    {
+      "text": "Closing the dispute is irreversible and changes the dispute’s `status` to `lost`.",
+      "location": "raw/stripe-disputes-arbitration-2026-11-07.md:127"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route at line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Initial dispute guides at 502–511 and September appeal preview route at 4329",
+      "finding": "Existing guide and preview history cover initial response and early appeal API release, with a gap for the later network, eligibility, fee and lifecycle guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-responding.md",
+      "scope": "September 2026 preview dispute appeals, lines 93–99",
+      "finding": "Preserves the older 2026-09-30.preview release and explicitly leaves eligibility, exact deadline field, fees and outcomes unresolved there."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "Core API operations, Stage or submit, and Dispute object reference, lines 22–49",
+      "finding": "Routes initial evidence and broad status definitions, not the complete appeal runbook."
+    },
+    {
+      "path": "wiki/concepts/disputes.md",
+      "scope": "Stripe Implementation, notably Dispute Lifecycle and Responding to Disputes, headings at 292–344",
+      "finding": "Appropriate existing Stripe-specific lifecycle context; keep adjacent processor examples scoped."
+    }
+  ],
+  "findings": [
+    "Visa fraud and Visa non-fraud/Mastercard differ in who escalates and which response deadline applies.",
+    "Appeal eligibility and Connect actor/surface require distinct setup, including dual enablement for platform API management of direct charges.",
+    "Appeal fee is nonrefundable; separate network fees may apply even to winners for technical violations.",
+    "GA REST eligibility and SDK minimum are separate; evidence staging protects against immediate submission; close is irreversible."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dedicated November guide extends the dated September preview with network escalation and deadline differences, Connect eligibility and role boundaries, fee risk, separate SDK scope and terminal decision behavior.",
+  "proposed_routing": "Create wiki/sources/source-stripe-disputes-arbitration.md under the dispute documentation entries in wiki/stripe-index.md. Link from wiki/concepts/disputes.md#Dispute Lifecycle and wiki/sources/source-stripe-disputes-responding.md#September 2026 preview dispute appeals, preserving the preview wording, and link operationally to Dispute Update and Close.",
+  "uncertainties": [
+    "No precise business eligibility list or universal fee schedule is shown.",
+    "This is Stripe’s dated depiction of card-network processes; test triggers do not verify merchant eligibility or production outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/disputes/arbitration — The November 7 guide limits manual arbitration to eligible businesses that enable appeals. For indirect Connect charges including on_behalf_of, the platform enables and handles appeals. For direct charges, enable on the connected account and use its full Dashboard or API, not Express or embedded components. A platform acting through the API for a direct charge needs both accounts enabled and the connected Stripe-Account context (raw lines 17-32). Visa non-fraud and Mastercard allow 20 days for evidence after issuer pre-arbitration, followed by issuer escalation windows of 10 and 15 days respectively. Visa fraud treats the initial response as pre-arbitration and gives the business seven days after issuer rejection to escalate directly. Missed windows imply liability as specified. Stripe’s appeal fee is nonrefundable; separate network fees vary and technical violation fees can apply even when the business wins (raw lines 34-59). On eligibility status moves under_review to appeal_needs_response and evidence_details.due_by becomes the appeal deadline, while card.case_type stays chargeback. Monitor the documented update snapshot or thin event after signature verification. Submit moves to appeal_under_review and makes appeal evidence read-only; terminal won/lost sends charge.dispute.closed. Ordinary evidence remains readable but cannot be updated during the appeal (raw lines 61-79). Update evidence.appeal with a nonempty card.reason_for_filing and at most five optional dispute_evidence files. Any GA API version is supported for the parameter, while SDKs must target 2026-10-28.endive or later. Explicit submit=false stages evidence; omitting it during an evidence update sends the staged evidence, and submit=true alone submits it. Close while appeal_needs_response irreversibly marks the dispute lost. Sandbox fixtures illustrate reaching and resolving the appeal, with no observed live result or eligibility determination (raw lines 81-127 and raw lines 134-155).",
+    "Q2": "https://docs.stripe.com/disputes/arbitration — Use source_required with a dedicated dated arbitration source under the dispute entries in wiki/stripe-index.md and wiki/concepts/disputes.md#Dispute Lifecycle. Link back to the September preview subsection of wiki/sources/source-stripe-disputes-responding.md without retiming its version; the November capture supplies distinct network deadlines and liability, Connect role and surface, fees, operational state and immutable evidence, GA REST versus SDK prerequisites, and irreversible close. The linked pricing, File Upload, webhook and dispute endpoint pages serve navigation; the November guide establishes no fixed fee amount, exact merchant eligibility or live result. Preserve suggested versus required submissions, separate issuer escalation and merchant appeal paths, and sandbox fixture scope (raw lines 17-59 and raw lines 61-127 and raw lines 134-155)."
+  }
+}

@@ -1,0 +1,71 @@
+--- wiki/sources/source-stripe-payment-links.md
++++ wiki/sources/source-stripe-payment-links.md
+@@ -2,9 +2,12 @@
+ title: "Stripe Payment Links Overview"
+ type: source
+ date_ingested: 2026-11-09
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payment-links"
+ raw_files:
++  - "stripe-api-payment-link-retrieve-line-items-2026-11-07.md"
++  - "stripe-api-payment-link-update-2026-11-07.md"
+   - "stripe-payment-links-2026-11-07.md"
+   - "stripe-payment-links-create-2026-11-07.md"
+   - "stripe-payment-links-share-2026-11-07.md"
+@@ -55,11 +58,35 @@
+ > [!warning] Contradiction
+ > The dated create guides broadly say Adaptive Pricing is always enabled for Payment Links. The 2026-11-07 customize guide explicitly says its API-only automatic-surcharge private preview is incompatible with Adaptive Pricing. Keep that specialized exception and its access conditions; neither statement establishes a universal runtime resolution for every link or account. [Create wording](../../raw/stripe-payment-links-create-2026-11-07.md#L143-L145), [customize exception](../../raw/stripe-payment-links-customize-2026-11-07.md#L364-L423).
+ 
++- [[source-stripe-api-payment-link-create]] — Payment Link Create API and documented creation inputs.
++
++### Retrieve the full list of line items
++
++The November 7, 2026 [line-items API reference](https://docs.stripe.com/api/payment-link/retrieve-line-items) distinguishes the first handful of items in a retrieved Payment Link's includable `line_items` property from the full paginated list at `GET /v1/payment_links/{id}/line_items`. The GET takes the Payment Link ID and supports `starting_after`, `ending_before`, and `limit` from 1 to 100 (default 10). The response wraps Line Item objects in `data`, which is empty when no more items remain (raw lines 5–7, 20–24 and 70–86).
++
++The `2026-10-28.endive` cURL example follows setup with a monthly Price. Its separate response fixture shows a one-time T-shirt Price with `livemode=false`, so the two examples do not establish a single observed flow (raw lines 9–24 and 28–68).
++
+ ## Sharing, QR codes, and link state
+ 
+ Copy a URL in Dashboard or read the Payment Link API's `url` field to share it by email, text, social media, website, or app. Dashboard can create or download a PNG QR code and provide buy-button embed code. The QR image itself does not expire; after the underlying link is deactivated, a scan redirects to an expiration page and no new purchase can be finalized through that link. A created Payment Link cannot be deleted. Dashboard deactivation or API `active=false` blocks future purchases; `active=true` reactivates it. None of these link-state actions reverses a completed payment. The November share diff's API-reference URL edits do not establish a runtime API change. [New share guide](../../raw/stripe-payment-links-share-2026-11-07.md#L15-L43), [old share guide](../../raw/stripe-payment-links-share-2025.md#L14-L42).
+ 
+ A configured use limit counts **completed Checkout Sessions**, with `restrictions[completed_sessions][limit]` tied to `checkout.session.completed`. The link deactivates at the configured count; creating or opening a Session is not a consumed use. The deactivation message can be customized with the Dashboard or `inactive_message`. Counting Session completion is distinct from final success for asynchronous payment methods. [Customize capture](../../raw/stripe-payment-links-customize-2026-11-07.md#L13-L62).
++
++- [[source-stripe-api-payment-link-object]] — Payment Link object fields, nullable and includable lists, and lifecycle state.
++
++- [[raw/stripe-api-payment-link-retrieve-2026-11-07]] — Retrieve a Payment Link by ID and find its returned URL and active state.
++
++- [[raw/stripe-api-payment-link-list-2026-11-07]] — List Payment Links and optionally filter on active status.
++
++### Update an existing Payment Link
++
++The November 7, 2026 [Update API reference](https://docs.stripe.com/api/payment-link/update) documents `POST /v1/payment_links/{id}` and returns the updated link. The required ID identifies the link. The `2026-10-28.endive` example sets a metadata key and shows it on the returned non-live link (raw lines 9–25, 68–71, 99–102 and 282–284).
++
++Changing `submit_type` customizes the checkout text and affects the hostname in the returned `url`. For example, `book` and `donate` use `book.stripe.com` and `donate.stripe.com`. The reference leaves the behavior of previously shared URLs unresolved. `active=false` shows the deactivation page, and `inactive_message` allows up to 500 characters (raw lines 104–105, 149–152 and 255–271).
++
++An empty metadata value clears the named key or, when sent for the whole map, all keys. Link metadata is copied to Checkout Sessions created by the link. The capture leaves changes to already-created Sessions unspecified. Passing an empty string for `payment_method_types` enables dynamic payment methods from Dashboard settings (raw lines 160–161 and 191–192).
++
++The update reference limits fixed application fees to links without recurring items and percentage fees to links with at least one recurring item. Percentage fees are between 0 and 100 with at most two decimal places. `subscription_data` also requires a recurring item. Optional items are capped at 10 and count toward the combined limit of 20 line items and optional items (raw lines 113–117, 157–170 and 273–274).
+ 
+ ## Embedded buy button
+ 
+@@ -91,6 +118,10 @@
+ 
+ The retained 2026-04-20 shipping guide describes billing and shipping address collection, shipping-country selection, Dashboard rates, and an API-created fixed-amount ShippingRate with a delivery estimate and `shipping_options` on a Payment Link. That guide says shipping rates on Payment Links work only with **one-time prices**, not subscription prices. This is dated guidance from the old shipping raw; no newer shipping capture was merged. [Historical shipping guide](../../raw/stripe-payment-links-shipping-2025.md#L14-L52).
+ 
++- [[raw/stripe-api-payment-link-2026-11-07]] — Payment Links API map. Lines 29–39 distinguish the `payment_link.created` and `payment_link.updated` resource events from Checkout Session events. Opening a Payment Link starts a new Checkout Session.
++
++- [[source-stripe-checkout-fulfillment]] — Checkout outcomes and fulfillment, including delayed payment methods.
++
+ ## Related Pages
+ 
+ - [[stripe-payment-links]] — Payment Links concept and reciprocal source route
+@@ -100,6 +131,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-payment-link-retrieve-line-items-2026-11-07|Payment Link line-items API, 2026-11-07]]
++- [[raw/stripe-api-payment-link-update-2026-11-07|Payment Link Update API, 2026-11-07]]
+ - [[raw/stripe-payment-links-2026-11-07|Payment Links overview, 2026-11-07]] — product table, dynamic eligibility footnote, Checkout Studio private-preview route
+ - [[raw/stripe-payment-links-create-2026-11-07|Create guide, 2026-11-07]] — Dashboard pricing models, variable Price handoff, dated USD maximum, delayed methods
+ - [[raw/stripe-payment-links-share-2026-11-07|Share guide, 2026-11-07]] — distribution, persistent QR image and inactive-link redirect, deactivation/reactivation

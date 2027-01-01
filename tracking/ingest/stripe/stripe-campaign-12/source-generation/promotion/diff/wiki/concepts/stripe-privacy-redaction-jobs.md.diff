@@ -1,0 +1,41 @@
+--- /dev/null
++++ wiki/concepts/stripe-privacy-redaction-jobs.md
+@@ -0,0 +1,38 @@
++---
++title: "Stripe Privacy Redaction Jobs"
++type: concept
++category: technology
++tags: [stripe, privacy, data-redaction, job-status, validation]
++---
++
++## Overview
++
++Stripe Privacy Redaction Jobs coordinate redaction of personal information from selected Stripe objects. The November 2026 API describes validation before redaction and tracks each job's outcome. Stripe Identity VerificationSession redaction has a separate API and lifecycle. See [[stripe]] and [[source-stripe-api-identity-verification-sessions-redact]].
++
++The [[source-stripe-api-privacy-redaction-job|Redaction Jobs API]] says redaction makes the selected objects permanently inaccessible in the Stripe Dashboard and API.
++
++## Job lifecycle
++
++- [[source-stripe-api-privacy-redaction-job-cancel|Cancel]] accepts `ready` or `failed`, abandons the attempt to redact the configured objects, and prevents reuse once the job is canceled. The example returns `canceling`.
++- The [[source-stripe-api-privacy-redaction-job-object|Redaction Job object]] distinguishes `failed` (validation failed), `redacting` (running), and `succeeded` (complete, with the job’s objects redacted).
++- [[source-stripe-api-privacy-redaction-job-run|Run]] starts irreversible asynchronous redaction from `ready`. The job moves to `redacting` and reaches `succeeded` once all configured objects are redacted. With `validation_behavior=fix`, automatic fixes are applied during Run.
++
++- [[raw/stripe-api-privacy-redaction-job-list-2026-11-07]] — List redaction jobs by status. The object lists `succeeded`; one List fixture uses `success`.
++
++- [[raw/stripe-api-privacy-redaction-job-retrieve-2026-11-07]] — Retrieve a Redaction Job by ID and inspect the status shown in the dated example.
++
++## Validation and errors
++
++- The [[source-stripe-api-privacy-redaction-job-validation-error-object|Validation Error object]] distinguishes an object’s own state from a related object’s state. For `locked_by_other_job`, cancel the other job. For `too_many_objects`, cancel this job and create a new one with fewer IDs.
++- [[source-stripe-api-privacy-redaction-job-create|Create]] starts validation of the required root objects and related objects. The default `error` behavior requires resolving all validation errors before Run. `fix` attempts automatic repair, and remaining errors still require resolution before the job can run.
++- The [[source-stripe-api-privacy-redaction-job-object|Redaction Job object]] exposes the first 10 errors for the current validation attempt in `validation_errors`. Use the validation errors list endpoint for the full paginated list.
++- [[source-stripe-api-privacy-redaction-job-update|Update]] changes the job without running or canceling it. For a `failed` job, apply the changes and then call [[source-stripe-api-privacy-redaction-job-validate|Validate]] explicitly to restart validation.
++- [[source-stripe-api-privacy-redaction-job-validate|Validate]] restarts eligibility checks from `failed` after errors are resolved or the validation behavior changes. The job moves to `validating`, then reaches `ready` once all configured objects validate or returns to `failed` if errors prevent Run.
++
++- [[raw/stripe-api-privacy-redaction-job-validation-error-list-2026-11-07]] — Paginate the errors from validation. The dated example includes an invalid-state failure.
++
++- [[raw/stripe-api-privacy-redaction-job-validation-error-2026-11-07]] — Validation Error family and its separate error listing route.
++
++## Related routes
++
++- [[source-stripe-api-privacy-redaction-job|Redaction Jobs API]] lists Create, Update, Retrieve, List, Cancel, Run and Validate.

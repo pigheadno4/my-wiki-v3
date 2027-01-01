@@ -1,0 +1,50 @@
+--- raw/stripe-get-started-use-cases-in-person-payments-2026-11-07.md
++++ raw/stripe-get-started-use-cases-in-person-payments-2026-12-29.md
+@@ -4,7 +4,7 @@
+ 
+ Set up your Stripe integration to accept payments with an in-person point of sale (POS) system. For general in-person payments, we recommend [Stripe Reader S700/S710](https://docs.stripe.com/terminal/payments/setup-reader/stripe-reader-s700-s710.md) using a [server-driven integration](https://docs.stripe.com/terminal/payments/setup-integration.md?terminal-sdk-platform=server-driven). The steps in this guide use this reader and integration combination.
+ 
+-To accept in-person payments without building a server-driven integration, use [Terminal ready-made apps](https://docs.stripe.com/terminal/payments/ready-made-apps.md): standalone mode (Public preview) on a Stripe reader, or the Stripe Terminal app (Private preview) on a supported iPhone or Android device. The rest of this guide covers building a custom server-driven integration.
++To accept in-person payments without building a server-driven integration, use [Terminal ready-made apps](https://docs.stripe.com/terminal/payments/ready-made-apps.md): standalone mode (Public preview) on a Stripe reader, or the Stripe Terminal app (Public preview) on a supported iPhone or Android device. The rest of this guide covers building a custom server-driven integration.
+ 
+ > If you don’t have a reader yet, you can build and test your server-driven integration in a sandbox using a [simulated reader](https://docs.stripe.com/terminal/payments/connect-reader.md?terminal-sdk-platform=server-driven&reader-type=simulated). You only need a physical reader when you’re ready to test hardware connectivity and accept live payments.
+ 
+@@ -29,7 +29,7 @@
+ 3. In the Dashboard, click **Verify your email**. Stripe sends a verification email to your email address.
+ 4. Verify your email address.
+ 
+-Coding agents should install the Stripe CLI (`npm i -g @stripe/cli`) and run the command `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. No account registration required.
++Coding agents: [install the Stripe CLI](https://docs.stripe.com/cli/install) using the installation script for your operating system. Open a new terminal and run `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. It doesn’t require account registration.
+ 
+ After creating your account, get your [API keys](https://docs.stripe.com/keys.md) from the Stripe Dashboard under **Developers** > [API Keys](https://dashboard.stripe.com/apikeys). You need your API key to authenticate requests from your back-end server.
+ 
+@@ -64,7 +64,7 @@
+ 
+ ## Create the payment flow
+ 
+-Collecting payments with Stripe Terminal requires you to create a payment flow in your application. Use the Stripe Terminal SDK to create and update a [PaymentIntent](https://docs.stripe.com/api/payment_intents.md?api-version=2025-09-30.preview&rds=1), an object representing a single payment session.
++Collecting payments with Stripe Terminal requires you to create a payment flow in your application. Use the Stripe API from your back-end server to create and update a [PaymentIntent](https://docs.stripe.com/api/payment_intents.md?api-version=2025-09-30.preview&rds=1), an object representing a single payment session.
+ 
+ 1. [Create a PaymentIntent](https://docs.stripe.com/terminal/payments/collect-card-payment.md?terminal-sdk-platform=server-driven#create-payment). You can define whether to [automatically](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-capture_method) or [manually](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md) capture your payments.
+ 
+@@ -80,9 +80,9 @@
+ 2. [Process the payment](https://docs.stripe.com/terminal/payments/collect-card-payment.md?terminal-sdk-platform=server-driven#process-payment). Authorization on the customer’s card takes place when the reader processes the payment.
+ 
+    ```curl
+-   curl https://api.stripe.com/v1/terminal/readers/tmr_xxx/process_payment_intent \
++   curl https://api.stripe.com/v1/terminal/readers/{{READER_ID}}/process_payment_intent \
+      -u "<<YOUR_SECRET_KEY>>:" \
+-     -d payment_intent=pi_xxx
++     -d "payment_intent={{PAYMENT_INTENT_ID}}"
+    ```
+ 
+ 3. [Confirm the payment was collected and authorized](https://docs.stripe.com/webhooks.md) by inspecting the webhook events `terminal.reader.action_succeeded` and `terminal.reader.action_failed`.
+@@ -90,7 +90,7 @@
+ 4. (Optional) [Capture the PaymentIntent](https://docs.stripe.com/terminal/payments/collect-card-payment.md?terminal-sdk-platform=server-driven#capture-payment).
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/payment_intents/pi_xxx/capture \
++curl -X POST https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/capture \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 

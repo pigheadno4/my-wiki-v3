@@ -2,10 +2,11 @@
 title: "Stripe: Accept a Swish Payment"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-03
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/swish/accept-a-payment"
 raw_files:
+  - "stripe-changelog-endive-2026-09-30-expiration-timestamp-swish-qr-2026-11-07.md"
   - "stripe-swish-accept-payment-2025.md"
 tags: [stripe, real-time-payments, swish, sweden, sek, checkout, elements, direct-api, ios, android, react-native, qr-code]
 ---
@@ -24,6 +25,12 @@ Swish is a single-use payment method for customers in Sweden. The 2026-05-06 [[s
 - **Payment outcome and expiry.** The May guide gives customers three minutes to act on a Swish PaymentIntent in `requires_action`. Decline or no action by expiry detaches the PaymentMethod and returns the intent to `requires_payment_method`. Direct API describes `payment_intent.payment_failed` when the customer does not pay and `payment_intent.succeeded` after completed payment. Merchant cancellation of an unexpired PaymentIntent is a separate operation (lines 151–157, 711–717, 914–927, 978–988, 1264–1274, 1499–1509 and 1787–1797).
 - **Testing.** May Checkout and Elements distinguish test-page approval and decline from live Swish-app approval and decline. The Direct API test scenarios simulate success after about one minute for an ordinary email, success within seconds with `succeed_immediately`, failure within seconds with `expire_immediately`, and expiry after about three minutes with `expire_with_delay` (lines 137–149, 697–709 and 953–976).
 
+### September 2026 Endive Swish QR expiry timestamp
+
+For a Swish PaymentIntent whose `next_action.swish_handle_redirect_or_display_qr_code` contains a QR code, the September 30, 2026 Endive release adds the integer Unix timestamp `next_action.swish_handle_redirect_or_display_qr_code.qr_code.expires_at`. Use it to count down or hide the expired QR code instead of estimating its expiration (changelog raw lines 9–23).
+
+The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 69–76). The timestamp applies to the displayed code. The changelog leaves field nullability, a fixed validity interval, timestamp precision, refresh, PaymentIntent state changes and webhook behavior unspecified. See [[source-stripe-api-payment-intents-object#State and diagnostics|PaymentIntent diagnostics]] and [[source-stripe-swish#Authorization and outcome|Swish authorization and outcome]].
+
 ## Related Pages
 
 - [[stripe-real-time-payments]] — Swish and other real-time payment methods
@@ -31,6 +38,7 @@ Swish is a single-use payment method for customers in Sweden. The 2026-05-06 [[s
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-endive-2026-09-30-expiration-timestamp-swish-qr-2026-11-07|September 2026 Endive Swish QR expiry timestamp]]
 - [[raw/stripe-swish-accept-payment-2025|Swish acceptance guide, captured 2026-05-06]] — full 1,797-line capture with italic formatting fixes to Prices, webhook, client secret, fulfillment, confirm, PaymentMethod and require.
 
 ## Related raw API references

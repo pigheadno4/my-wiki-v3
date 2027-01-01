@@ -1,0 +1,89 @@
+{
+  "job_id": "api-issuing-authorizations-respond-to-fraud-challenges",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/authorizations/respond_to_fraud_challenges",
+  "raw_path": "raw/stripe-api-issuing-authorizations-respond-to-fraud-challenges-2026-11-07.md",
+  "raw_sha256": "1c7bbcdffe939d502a3b1d737a4b5443cf4cc83676dc2ad6b7f100fa865627d2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 124
+    },
+    {
+      "start": 125,
+      "end": 168
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Respond to a fraud challenge on a testmode Issuing authorization, simulating either a confirmation of fraud or a correction of legitimacy.",
+      "location": "raw/stripe-api-issuing-authorizations-respond-to-fraud-challenges-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"closed\"",
+      "location": "raw/stripe-api-issuing-authorizations-respond-to-fraud-challenges-2026-11-07.md:146"
+    },
+    {
+      "text": "Whether to simulate the user confirming that the transaction was legitimate (true) or telling Stripe that it was fraudulent (false).",
+      "location": "raw/stripe-api-issuing-authorizations-respond-to-fraud-challenges-2026-11-07.md:161"
+    },
+    {
+      "text": "An Authorization object.",
+      "location": "raw/stripe-api-issuing-authorizations-respond-to-fraud-challenges-2026-11-07.md:168"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes PSP content to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 520–528 with targeted Issuing search",
+      "finding": "Current Issuing-specific route is Radar authorization evaluation."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "Lines 193–197",
+      "finding": "Radar for Issuing explains scoring before authorization decisions; it does not describe fraud challenge tests."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–28",
+      "finding": "Provides distinct authorization evaluation context."
+    },
+    {
+      "path": "raw/stripe-api-issuing-authorizations-2026-11-07.md",
+      "scope": "Lines 1–70 (complete)",
+      "finding": "Indexes test response separately from production approve/decline methods."
+    },
+    {
+      "path": "raw/stripe-issuing-controls-fraud-challenges-2026-11-07.md",
+      "scope": "Lines 1–167 (complete, 1–63, 64–120 and 121–167)",
+      "finding": "Describes needing an already induced test challenge, repeats the exact API request and Boolean polarity, distinguishes retry from approval of original, and says sandbox false does not submit a network fraud report."
+    }
+  ],
+  "findings": [
+    "The helper simulates a response on a test-mode Issuing Authorization through POST /v1/test_helpers/issuing/authorizations/{id}/fraud_challenges/respond. Requires the Authorization ID and confirmed Boolean. true means legitimate, false means fraud.",
+    "The Endive secret-key fixture returns a non-live closed Authorization with approved=false and no transactions. Confirming legitimate in the request does not demonstrate changing the original decision; use the separately documented retry flow.",
+    "The endpoint gives no exact error, live path, test SMS or fraud report. The guide documents sandbox no-network-report behavior for false.",
+    "The separate fraud-challenges workflow already gives the same request and interpretation, with live and test scopes qualified separately."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The dedicated Fraud Challenges guide independently explains inducing a sandbox challenge, the exact helper call, its Boolean polarity and the subsequent authorization retry. The leaf supplies a versioned fixture and formal parameter requiredness, suitable for an exact locator under the proposed fraud challenge test route.",
+  "proposed_routing": "Add an Issuing Fraud Challenges section to the Stripe API index with the dedicated guide as workflow authority. Link this raw near sandbox test response, alongside the Authorizations family. Keep Radar scoring and live authorization approval distinct.",
+  "uncertainties": [
+    "The example version does not establish minimum API version or exact failures for a missing challenge, invalid ID, or permission.",
+    "The test result does not establish an approved new transaction, supported live program, a sent SMS, or fraud report processing.",
+    "The endpoint does not define transition timing, response to a repeated helper call, or behavior for all original authorization states."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/authorizations/respond_to_fraud_challenges documents a test-mode helper to respond to a fraud challenge on one Issuing Authorization (raw lines 5-7). The secret-key Endive example uses /v1/test_helpers/issuing/authorizations/{id}/fraud_challenges/respond (raw lines 9-16). The ID and confirmed Boolean are required; true simulates a cardholder saying legitimate and false means fraudulent. The method returns an Authorization object (raw lines 158-168). The example returns a non-live, closed object with approved=false and no transactions (raw lines 20-29, raw line 112, raw lines 131-147). It does not demonstrate approving the original authorization. The separate Fraud Challenges guide explains inducing a challenge, separate retry and sandbox behavior. The endpoint gives no exact errors, live scope, minimum API version or execution outcome. The indexed Radar for Issuing route is pre-authorization context.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/issuing/authorizations/respond_to_fraud_challenges. Start at wiki/index.md → wiki/stripe-index.md and add a precise sandbox-response locator under a grouped Issuing Fraud Challenges route. The Authorizations family links the test helper and the separate guide repeats the operation and Boolean meaning. The leaf is factual about sandbox scope, endpoint example, parameters and response (raw lines 5-16, raw lines 158-168). Retain the verified polarity and Endive fixture as exact locators, along with the original closed non-live result (raw lines 137-147). The guide and family provide adjacent operational routes. Preserve the distinction between simulation, retry, approval of a subsequent authorization and live outcomes; permissions and exact failures remain unspecified."
+  }
+}

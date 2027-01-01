@@ -1,0 +1,63 @@
+--- raw/stripe-payment-authentication-writing-queries-2026-11-07.md
++++ raw/stripe-payment-authentication-writing-queries-2026-12-29.md
+@@ -2,11 +2,11 @@
+ 
+ Use Stripe Sigma to retrieve information about authentication, conversion, and the SCA exemptions used.
+ 
+-See the `authentication_report_attempts` table under the **Analytics Tables** section of the Sigma schema. Each row within the `authentication_report_attempts` table represents data about an individual attempt object. Our [full-page documentation](https://dashboard.stripe.com/stripe-schema?tableName=authentication_report_attempts) also shows the schema in a split-view format.
++See the `authentication_report_attempts` table under the **Analytics Tables** section of the Stripe Sigma schema. Each row within the `authentication_report_attempts` table represents data about an individual attempt object. Our [full-page documentation](https://dashboard.stripe.com/stripe-schema?tableName=authentication_report_attempts) also shows the schema in a split-view format.
+ 
+ ## Attempt conversion information
+ 
+-You can get a report for every attempt, with each [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) or [SetupIntent](https://docs.stripe.com/api/payment_intents.md) having possibly more than one attempt.
++You can get a report for every attempt, with each [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) or [SetupIntent](https://docs.stripe.com/api/setup_intents.md) having possibly more than one attempt.
+ 
+ > In some cases there are multiple attempts for a single transaction, such as when a payment is declined and then retried. To filter to a specific transaction, use the `is_final_attempt` column. This column is eventually consist after a few days.
+ 
+@@ -16,7 +16,6 @@
+ select
+   attempt_id,
+   intent_id,
+-  payment_method,
+   threeds_reason as step_up_reason,
+   charge_outcome
+ from authentication_report_attempts
+@@ -27,13 +26,13 @@
+ limit 5
+ ```
+ 
+-| attempt_id | intent_id | payment_method | step_up_reason | charge_outcome |
+-| --- | --- | --- | --- | --- |
+-| payatt_1IRdZ9F… | pi_1Hn8d… | card_charge | requested_by_radar_rule | authorized |
+-| payatt_1I4AFxF… | pi_1J8Ljt… | card_charge | requested_by_radar_rule | authorized |
+-| payatt_1HvmxU… | pi_1HhsH… | card_charge | requested_by_radar_rule | authorized |
+-| payatt_1I5npGF… | pi_1IdKak… | card_charge | requested_by_radar_rule | authorized |
+-| payatt_1HcbWZ… | pi_1IAhBh… | card_charge | requested_by_radar_rule | authorized |
++| attempt_id | intent_id | step_up_reason | charge_outcome |
++| --- | --- | --- | --- |
++| payatt_1IRdZ9F… | pi_1Hn8d… | requested_by_radar_rule | authorized |
++| payatt_1I4AFxF… | pi_1J8Ljt… | requested_by_radar_rule | authorized |
++| payatt_1HvmxU… | pi_1HhsH… | requested_by_radar_rule | authorized |
++| payatt_1I5npGF… | pi_1IdKak… | requested_by_radar_rule | authorized |
++| payatt_1HcbWZ… | pi_1IAhBh… | requested_by_radar_rule | authorized |
+ 
+ ## SCA exemption information
+ 
+@@ -68,7 +67,7 @@
+ 
+ The following query shows how removing duplicates with `is_final_attempt` affects the calculation of the authentication rate for setups.
+ 
+-> Our deduplication logic looks for groups of declined transactions (except for the last, potentially) with the same `customer_id​`, `currency`, and `amount​`, appearing close together in time. Such groups are treated as a single unit for conversion calculations. In the Sigma table, we include all raw data, but also include a column, `is_final_attempt​`, that you can use to filter to a representative transaction from each group.
++> Our deduplication logic looks for groups of declined transactions (except for the last, potentially) with the same `customer_id​`, `currency`, and `amount​`, appearing close together in time. Such groups are treated as a single unit for conversion calculations. In the Stripe Sigma table, we include all raw data, but also include a column, `is_final_attempt​`, that you can use to filter to a representative transaction from each group.
+ 
+ ```sql
+ with setup_attempts as (
+@@ -90,7 +89,7 @@
+   date_trunc('day', created) as day,
+   1.0 * count_if(threeds_succeeded)
+     / count(*) as authentication_rate__raw,
+-  2.0 * count_if(threeds_succeeded and is_final_attempt)
++  1.0 * count_if(threeds_succeeded and is_final_attempt)
+     / nullif(count_if(is_final_attempt), 0) as authentication_rate__deduped
+ from setup_attempts
+ group by 1

@@ -1,0 +1,76 @@
+{
+  "job_id": "api-subscription-items-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscription_items/create",
+  "raw_path": "raw/stripe-api-subscription-items-create-2026-11-07.md",
+  "raw_sha256": "33dc1fe396ded3d3da5efe64b36df3e969a3a992cdfedd51d65f9dbf291bcaaa",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 140
+    }
+  ],
+  "quotes": [
+    {
+      "text": "No existing items will be changed or replaced.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:31"
+    },
+    {
+      "text": "without attempting payment.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:103"
+    },
+    {
+      "text": "return an HTTP `402` status code and don’t update the subscription.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:106"
+    },
+    {
+      "text": "The default value is `create_prorations`.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:118"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 639, 641, 704 and 1259",
+      "finding": "Indexes subscription modification, proration, pending updates and overview concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-modify.md",
+      "scope": "lines 15-32",
+      "finding": "Distinguishes billing impacts of item changes and nonbilling edits."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pending-updates.md",
+      "scope": "lines 22-32 and 45-47",
+      "finding": "Documents item Create among eligible pending update operations, scope and recovery."
+    }
+  ],
+  "findings": [
+    "The endpoint adds an item to an existing Subscription without replacing its items. It requires the subscription identifier.",
+    "For an automatic-collection change requiring payment, payment_behavior can determine whether Stripe tries payment, leaves a pending change, or returns 402 without applying the update.",
+    "Prorations are controlled independently. The response is an item and does not establish a successful payment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Pending update guidance names this endpoint but lacks the exact additive contract and differences among the other payment behaviors on a subscription item addition.",
+  "proposed_routing": "Add the dated Subscription Item Create contract near wiki/sources/source-stripe-subscriptions-modify.md and link the existing prorations and pending update routes.",
+  "uncertainties": [
+    "The leaf does not give a full pending-update support table, price versus price_data exclusivity or exact billing outcome of the sample. It documents returned item, not a paid invoice."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscription_items/create adds a new item to an existing Subscription without replacing other items (raw lines 5-7). The secret-key POST /v1/subscription_items at Stripe-Version 2026-10-28.endive supplies the existing subscription, Price ID and quantity. The illustrated item references that subscription and a test-mode Price (raw lines 26-35 and 39-75). subscription is required; price or inline price_data are documented forms (raw lines 79-82 and 111-115). For automatic collection when the change requires payment, allow_incomplete is the dated default, default_incomplete requires explicit confirmation with auto_advance=false, error_if_incomplete returns HTTP 402 without applying a failed update, and pending_if_incomplete defers application pending payment for supported cases (raw lines 96-109). Proration defaults to create_prorations, with immediate billing via always_invoice or no prorations via none (raw lines 117-130). The result is the created item or an error (raw lines 138-140). The fixture does not show billing success or a pending-update support matrix.",
+    "Q2": "https://docs.stripe.com/api/subscription_items/create is source_required for wiki/sources/source-stripe-subscriptions-modify.md. The existing modification and pending-update pages describe billing impacts and the deferral option. Exact additive scope, required parent ID, payment behavior and proration controls are substantive (raw lines 5-7, 79-82 and 96-130). The guides referenced by the parameter prose are navigation to detailed compatibility and handling. Preserve automatic-collection and payment-required conditions, the restricted pending-update support and the distinction between a created item and a successful payment."
+  }
+}

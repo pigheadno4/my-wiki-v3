@@ -1,0 +1,333 @@
+--- raw/stripe-testing-2026-11-07.md
++++ raw/stripe-testing-2026-12-29.md
+@@ -39,7 +39,7 @@
+ 
+ ### Test code
+ 
+-When writing test code, use a `PaymentMethod` such as [pm_card_visa](https://docs.stripe.com/testing.md?testing-method=payment-methods#visa) instead of a card number. We don’t recommend using card numbers directly in API calls or server-side code, even in testing environments. If you use them, your code might not be PCI-compliant when you go live. By default, a `PaymentMethod` isn’t attached to a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments).
++When writing test code, use a `PaymentMethod` such as [pm_card_visa](https://docs.stripe.com/testing.md?testing-method=payment-methods#visa) instead of a card number. We don’t recommend using card numbers directly in API calls or server-side code, even in testing environments. If you use them, your code might not be PCI-compliant when you go live. By default, a `PaymentMethod` isn’t attached to a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+@@ -149,7 +149,7 @@
+ 
+ To simulate successful payments from specific countries, use test cards from the following sections.
+ 
+-> *Strong Customer Authentication* (Strong Customer Authentication (SCA) is a regulatory requirement in effect as of September 14, 2019, that impacts many European online payments. It requires customers to use two-factor authentication like 3D Secure to verify their purchase) regulations require *3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments) authentication for online payments within the *European Economic Area* (The European Economic Area is a regional single market with free movement of labor, goods, and capital. It encompasses the European Union member states and three additional states that are part of the European Free Trade Association). The test cards in the Europe and Middle East section simulate a payment that succeeds without authentication. We also recommend testing authentication scenarios using [3D Secure test cards](https://docs.stripe.com/testing.md#regulatory-cards).
++> *Strong Customer Authentication* (Strong Customer Authentication (SCA) is a regulatory requirement in effect as of September 14, 2019, that impacts many European online payments. It requires customers to use two-factor authentication like 3D Secure to verify their purchase) regulations require *3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments) authentication for online payments within the *European Economic Area* (The European Economic Area is a regional single market with free movement of labor, goods, and capital. It encompasses the European Union member states and additional states that are part of the European Free Trade Association). The test cards in the Europe and Middle East section simulate a payment that succeeds without authentication. We also recommend testing authentication scenarios using [3D Secure test cards](https://docs.stripe.com/testing.md#regulatory-cards).
+ 
+ #### Card numbers
+ 
+@@ -209,8 +209,7 @@
+ | United Kingdom (GB) | 4000008260000000 | Visa |
+ | United Kingdom (GB) | 4000058260000005 | Visa (debit) |
+ | United Kingdom (GB) | 5555558265554449 | Mastercard |
+-| **ASIA PACIFIC**  
+-> To test subscriptions that require mandates and pre-debit notifications, see [India recurring payments](https://docs.stripe.com/india-recurring-payments.md?integration=paymentIntents-setupIntents#testing). |
++| **ASIA PACIFIC**   > To test subscriptions that require mandates and pre-debit notifications, see [India off-session payments](https://docs.stripe.com/india-recurring-payments.md?integration=paymentIntents-setupIntents#testing). |
+ | Australia (AU) | 4000000360000006 | Visa |
+ | China (CN) | 4000001560000002 | Visa |
+ | Hong Kong (HK) | 4000003440000004 | Visa |
+@@ -242,8 +241,7 @@
+ | Paraguay (PY) | `pm_card_py` | Visa |
+ | Peru (PE) | `pm_card_pe` | Visa |
+ | Uruguay (UY) | `pm_card_uy` | Visa |
+-| **EUROPE and MIDDLE EAST**  
+-> *Strong Customer Authentication* (Strong Customer Authentication (SCA) is a regulatory requirement in effect as of September 14, 2019, that impacts many European online payments. It requires customers to use two-factor authentication like 3D Secure to verify their purchase) regulations require *3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments) authentication for online payments within the *European Economic Area* (The European Economic Area is a regional single market with free movement of labor, goods, and capital. It encompasses the European Union member states and three additional states that are part of the European Free Trade Association). The test cards in this section simulate a payment that succeeds without authentication. We recommend also testing scenarios that involve authentication, using [3D Secure test cards](https://docs.stripe.com/testing.md#regulatory-cards). |
++| **EUROPE and MIDDLE EAST**   > *Strong Customer Authentication* (Strong Customer Authentication (SCA) is a regulatory requirement in effect as of September 14, 2019, that impacts many European online payments. It requires customers to use two-factor authentication like 3D Secure to verify their purchase) regulations require *3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments) authentication for online payments within the *European Economic Area* (The European Economic Area is a regional single market with free movement of labor, goods, and capital. It encompasses the European Union member states and additional states that are part of the European Free Trade Association). The test cards in this section simulate a payment that succeeds without authentication. We recommend also testing scenarios that involve authentication, using [3D Secure test cards](https://docs.stripe.com/testing.md#regulatory-cards). |
+ | United Arab Emirates (AE) | `pm_card_ae` | Visa |
+ | United Arab Emirates (AE) | `pm_card_ae_mastercard` | Mastercard |
+ | Austria (AT) | `pm_card_at` | Visa |
+@@ -281,8 +279,7 @@
+ | United Kingdom (GB) | `pm_card_gb` | Visa |
+ | United Kingdom (GB) | `pm_card_gb_debit` | Visa (debit) |
+ | United Kingdom (GB) | `pm_card_gb_mastercard` | Mastercard |
+-| **ASIA PACIFIC** 2  
+-> To test subscriptions that require mandates and pre-debit notifications, see [India recurring payments](https://docs.stripe.com/india-recurring-payments.md?integration=paymentIntents-setupIntents#testing). |
++| **ASIA PACIFIC** 2   > To test subscriptions that require mandates and pre-debit notifications, see [India off-session payments](https://docs.stripe.com/india-recurring-payments.md?integration=paymentIntents-setupIntents#testing). |
+ | Australia (AU) | `pm_card_au` | Visa |
+ | China (CN) | `pm_card_cn` | Visa |
+ | Hong Kong (HK) | `pm_card_hk` | Visa |
+@@ -354,8 +351,7 @@
+ | United Kingdom (GB) | `tok_gb` | Visa |
+ | United Kingdom (GB) | `tok_gb_debit` | Visa (debit) |
+ | United Kingdom (GB) | `tok_gb_mastercard` | Mastercard |
+-| **ASIA PACIFIC**  
+-> To test subscriptions that require mandates and pre-debit notifications, see [India recurring payments](https://docs.stripe.com/india-recurring-payments.md?integration=paymentIntents-setupIntents#testing). |
++| **ASIA PACIFIC**   > To test subscriptions that require mandates and pre-debit notifications, see [India off-session payments](https://docs.stripe.com/india-recurring-payments.md?integration=paymentIntents-setupIntents#testing). |
+ | Australia (AU) | `tok_au` | Visa |
+ | China (CN) | `tok_cn` | Visa |
+ | Hong Kong (HK) | `tok_hk` | Visa |
+@@ -483,101 +479,41 @@
+ 
+ | Description | Number | Details |
+ | --- | --- | --- |
+-| Always blocked | 4100000000000019 | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)
+-
+-Radar always blocks it. |
+-| Highest risk | 4000000000004954 | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
+-| Elevated risk | 4000000000009235 | The charge has a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might [queue it for review](https://docs.stripe.com/radar/transaction-reviews.md). |
+-| High fraud dispute score | 4000008400000407 | This charge has a high fraud dispute score.
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
+-| High early fraud warning score | 4000008400000159 | This charge has a high early fraud warning score.
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
+-| Dynamic risk thresholds | 4000008400001017 | This charge triggers the Radar Dynamic risk thresholds control, when enabled.
+-
+-Radar blocks the transaction if you enable the [Dynamic risk thresholds](https://docs.stripe.com/radar/risk-settings.md#dynamic-risk-thresholds). |
+-| Free trial abuse | 4001858821843804 | This charge triggers the Radar free trial abuse risk control, when enabled.
+-
+-Radar blocks the transaction if you enable the [free trial abuse risk control](https://docs.stripe.com/radar/risk-settings.md). |
+-| Adaptive 3DS | 4000008405600003 | This charge triggers the Radar Adaptive 3DS risk control, when enabled.
+-
+-If you enable Adaptive 3DS, Radar requests 3DS authentication when using this test card. |
+-| CVC check fails | 4000000000000101 | If you provide a CVC number, the CVC check fails.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| Postal code check fails | 4000000000000036 | If you provide a postal code, the postal code check fails.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| CVC check fails with elevated risk | 4000058400307872 | If you provide a CVC number, the CVC check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| Postal code check fails with elevated risk | 4000058400306072 | If you provide a postal code, the postal code check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
+-| Line1 check fails | 4000000000000028 | The address line 1 check fails.
+-
+-The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
+-| Address checks fail | 4000000000000010 | The address postal code check and address line 1 check both fail.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| Address unavailable | 4000000000000044 | The address postal code check and address line 1 check are both unavailable.
+-
+-The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
++| Always blocked | 4100000000000019 | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)  Radar always blocks it. |
++| Highest risk | 4000000000004954 | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)  Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
++| Elevated risk | 4000000000009235 | The charge has a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might [queue it for review](https://docs.stripe.com/radar/transaction-reviews.md). |
++| High fraud dispute score | 4000008400000407 | This charge has a high fraud dispute score.  Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
++| High early fraud warning score | 4000008400000159 | This charge has a high early fraud warning score.  Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
++| Dynamic risk thresholds | 4000008400001017 | This charge triggers the Radar Dynamic risk thresholds control, when enabled.  Radar blocks the transaction if you enable the [Dynamic risk thresholds](https://docs.stripe.com/radar/risk-settings.md#dynamic-risk-thresholds). |
++| Free trial abuse | 4001858821843804 | This charge triggers the Radar free trial abuse risk control, when enabled.  Radar blocks the transaction if you enable the [free trial abuse risk control](https://docs.stripe.com/radar/risk-settings.md). |
++| Adaptive 3DS | 4000008405600003 | This charge triggers the Radar Adaptive 3DS risk control, when enabled.  If you enable Adaptive 3DS, Radar requests 3DS authentication when using this test card. |
++| CVC check fails | 4000000000000101 | If you provide a CVC number, the CVC check fails.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| Postal code check fails | 4000000000000036 | If you provide a postal code, the postal code check fails.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| CVC check fails with elevated risk | 4000058400307872 | If you provide a CVC number, the CVC check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| Postal code check fails with elevated risk | 4000058400306072 | If you provide a postal code, the postal code check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
++| Line1 check fails | 4000000000000028 | The address line 1 check fails.  The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
++| Address checks fail | 4000000000000010 | The address postal code check and address line 1 check both fail.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| Address unavailable | 4000000000000044 | The address postal code check and address line 1 check are both unavailable.  The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
+ 
+ #### PaymentMethods
+ 
+ | Description | PaymentMethod | Details |
+ | --- | --- | --- |
+-| Always blocked | `pm_card_radarBlock` | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)
+-
+-Radar always blocks it. |
+-| Highest risk | `pm_card_riskLevelHighest` | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)
+-
+-Radar might block it depending on your settings. |
+-| Elevated risk | `pm_card_riskLevelElevated` | The charge has a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might [queue it for review](https://docs.stripe.com/radar/transaction-reviews.md). |
+-| High fraud dispute score | `pm_card_highFraudDisputeScore` | This charge has a high fraud dispute score.
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
+-| High early fraud warning score | `pm_card_highEfwScore` | This charge has a high early fraud warning score.
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
+-| Dynamic risk thresholds | `pm_card_radarDynamicRiskThreshold` | This charge triggers the Radar Dynamic risk thresholds control, when enabled.
+-
+-Radar blocks the transaction if you enable the [Dynamic risk thresholds](https://docs.stripe.com/radar/risk-settings.md#dynamic-risk-thresholds). |
+-| Free trial abuse | `pm_card_freeTrialAbuseBlock` | This charge triggers the Radar free trial abuse risk control, when enabled.
+-
+-Radar blocks the transaction if you enable the [free trial abuse risk control](https://docs.stripe.com/radar/risk-settings.md). |
+-| Adaptive 3DS | `pm_card_adaptive3dsChallenge` | This charge triggers the Radar Adaptive 3DS risk control, when enabled.
+-
+-If you enable Adaptive 3DS, Radar requests 3DS authentication when using this test card. |
+-| CVC check fails | `pm_card_cvcCheckFail` | If you provide a CVC number, the CVC check fails.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| Postal code check fails | `pm_card_avsZipFail` | If you provide a postal code, the postal code check fails.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| CVC check fails with elevated risk | `pm_card_cvcCheckFailElevatedRisk` | If you provide a CVC number, the CVC check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
+-| Postal code check fails with elevated risk | `pm_card_avsZipFailElevatedRisk` | If you provide a postal code, the postal code check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
+-| Line1 check fails | `pm_card_avsLine1Fail` | The address line 1 check fails.
+-
+-The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
+-| Address checks fail | `pm_card_avsFail` | The address postal code check and address line 1 check both fail.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| Address unavailable | `pm_card_avsUnchecked` | The address postal code check and address line 1 check are both unavailable.
+-
+-The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
++| Always blocked | `pm_card_radarBlock` | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)  Radar always blocks it. |
++| Highest risk | `pm_card_riskLevelHighest` | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)  Radar might block it depending on your settings. |
++| Elevated risk | `pm_card_riskLevelElevated` | The charge has a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might [queue it for review](https://docs.stripe.com/radar/transaction-reviews.md). |
++| High fraud dispute score | `pm_card_highFraudDisputeScore` | This charge has a high fraud dispute score.  Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
++| High early fraud warning score | `pm_card_highEfwScore` | This charge has a high early fraud warning score.  Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
++| Dynamic risk thresholds | `pm_card_radarDynamicRiskThreshold` | This charge triggers the Radar Dynamic risk thresholds control, when enabled.  Radar blocks the transaction if you enable the [Dynamic risk thresholds](https://docs.stripe.com/radar/risk-settings.md#dynamic-risk-thresholds). |
++| Free trial abuse | `pm_card_freeTrialAbuseBlock` | This charge triggers the Radar free trial abuse risk control, when enabled.  Radar blocks the transaction if you enable the [free trial abuse risk control](https://docs.stripe.com/radar/risk-settings.md). |
++| Adaptive 3DS | `pm_card_adaptive3dsChallenge` | This charge triggers the Radar Adaptive 3DS risk control, when enabled.  If you enable Adaptive 3DS, Radar requests 3DS authentication when using this test card. |
++| CVC check fails | `pm_card_cvcCheckFail` | If you provide a CVC number, the CVC check fails.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| Postal code check fails | `pm_card_avsZipFail` | If you provide a postal code, the postal code check fails.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| CVC check fails with elevated risk | `pm_card_cvcCheckFailElevatedRisk` | If you provide a CVC number, the CVC check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
++| Postal code check fails with elevated risk | `pm_card_avsZipFailElevatedRisk` | If you provide a postal code, the postal code check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
++| Line1 check fails | `pm_card_avsLine1Fail` | The address line 1 check fails.  The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
++| Address checks fail | `pm_card_avsFail` | The address postal code check and address line 1 check both fail.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| Address unavailable | `pm_card_avsUnchecked` | The address postal code check and address line 1 check are both unavailable.  The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
+ 
+ #### Tokens
+ 
+@@ -585,58 +521,28 @@
+ 
+ | Description | Token | Details |
+ | --- | --- | --- |
+-| Always blocked | `tok_radarBlock` | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)
+-
+-Radar always blocks it. |
+-| Highest risk | `tok_riskLevelHighest` | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)
+-
+-Radar might block it depending on your settings. |
+-| Elevated risk | `tok_riskLevelElevated` | The charge has a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might [queue it for review](https://docs.stripe.com/radar/transaction-reviews.md). |
+-| High fraud dispute score | `tok_highFraudDisputeScore` | This charge has a high fraud dispute score.
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
+-| High early fraud warning score | `tok_highEfwScore` | This charge has a high early fraud warning score.
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
+-| Dynamic risk thresholds | `tok_radarDynamicRiskThreshold` | This charge triggers the Radar Dynamic risk thresholds control, when enabled.
+-
+-Radar blocks the transaction if you enable the [Dynamic risk thresholds](https://docs.stripe.com/radar/risk-settings.md#dynamic-risk-thresholds). |
+-| Free trial abuse | `tok_freeTrialAbuseBlock` | This charge triggers the Radar free trial abuse risk control, when enabled.
+-
+-Radar blocks the transaction if you enable the [free trial abuse risk control](https://docs.stripe.com/radar/risk-settings.md). |
+-| Adaptive 3DS | `tok_adaptive3dsChallenge` | This charge triggers the Radar Adaptive 3DS risk control, when enabled.
+-
+-If you enable Adaptive 3DS, Radar requests 3DS authentication when using this test card. |
+-| CVC check fails | `tok_cvcCheckFail` | If you provide a CVC number, the CVC check fails.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| Postal code check fails | `tok_avsZipFail` | If you provide a postal code, the postal code check fails.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| CVC check fails with elevated risk | `tok_cvcCheckFailElevatedRisk` | If you provide a CVC number, the CVC check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
+-| Postal code check fails with elevated risk | `tok_avsZipFailElevatedRisk` | If you provide a postal code, the postal code check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)
+-
+-Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
+-| Line1 check fails | `tok_avsLine1Fail` | The address line 1 check fails.
+-
+-The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
+-| Address checks fail | `tok_avsFail` | The address postal code check and address line 1 check both fail.
+-
+-Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
+-| Address unavailable | `tok_avsUnchecked` | The address postal code check and address line 1 check are both unavailable.
+-
+-The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
++| Always blocked | `tok_radarBlock` | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)  Radar always blocks it. |
++| Highest risk | `tok_riskLevelHighest` | The charge has a [risk level of “highest”](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk)  Radar might block it depending on your settings. |
++| Elevated risk | `tok_riskLevelElevated` | The charge has a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might [queue it for review](https://docs.stripe.com/radar/transaction-reviews.md). |
++| High fraud dispute score | `tok_highFraudDisputeScore` | This charge has a high fraud dispute score.  Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
++| High early fraud warning score | `tok_highEfwScore` | This charge has a high early fraud warning score.  Radar might block it [depending on your settings](https://docs.stripe.com/radar/risk-settings.md). |
++| Dynamic risk thresholds | `tok_radarDynamicRiskThreshold` | This charge triggers the Radar Dynamic risk thresholds control, when enabled.  Radar blocks the transaction if you enable the [Dynamic risk thresholds](https://docs.stripe.com/radar/risk-settings.md#dynamic-risk-thresholds). |
++| Free trial abuse | `tok_freeTrialAbuseBlock` | This charge triggers the Radar free trial abuse risk control, when enabled.  Radar blocks the transaction if you enable the [free trial abuse risk control](https://docs.stripe.com/radar/risk-settings.md). |
++| Adaptive 3DS | `tok_adaptive3dsChallenge` | This charge triggers the Radar Adaptive 3DS risk control, when enabled.  If you enable Adaptive 3DS, Radar requests 3DS authentication when using this test card. |
++| CVC check fails | `tok_cvcCheckFail` | If you provide a CVC number, the CVC check fails.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| Postal code check fails | `tok_avsZipFail` | If you provide a postal code, the postal code check fails.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| CVC check fails with elevated risk | `tok_cvcCheckFailElevatedRisk` | If you provide a CVC number, the CVC check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
++| Postal code check fails with elevated risk | `tok_avsZipFailElevatedRisk` | If you provide a postal code, the postal code check fails with a [risk level of “elevated”](https://docs.stripe.com/radar/transaction-risk-prevention.md#elevated-risk)  Radar might block it [depending on your settings](https://docs.stripe.com/radar/rules.md#traditional-bank-checks). |
++| Line1 check fails | `tok_avsLine1Fail` | The address line 1 check fails.  The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
++| Address checks fail | `tok_avsFail` | The address postal code check and address line 1 check both fail.  Radar might block it [depending on your settings.](https://docs.stripe.com/radar/rules.md#traditional-bank-checks) |
++| Address unavailable | `tok_avsUnchecked` | The address postal code check and address line 1 check are both unavailable.  The payment succeeds unless you [block it with a custom Radar rule](https://docs.stripe.com/radar/rules/reference.md#post-authorization-attributes). |
+ 
+ ## Trigger an error with invalid data
+ 
+ To test errors resulting from invalid data, provide invalid details. You don’t need a special test card for this. Any invalid value works. For instance:
+ 
+ - [invalid_expiry_month](https://docs.stripe.com/declines/codes.md#invalid_expiry_month): Use an invalid month, such as **13**.
+-- [invalid_expiry_year](https://docs.stripe.com/declines/codes.md#invalid_expiry_year): Use a year up to 50 years in the past, such as **95**.
++- [invalid_expiry_year](https://docs.stripe.com/declines/codes.md#invalid_expiry_year): Use a year of **1970** or earlier.
+ - [invalid_cvc](https://docs.stripe.com/declines/codes.md#invalid_cvc): Use a two-digit number, such as **99**.
+ - [incorrect_number](https://docs.stripe.com/declines/codes.md#incorrect_number): Use a card number that fails the [Luhn check](https://en.wikipedia.org/wiki/Luhn_algorithm), such as `4242424242424241`.
+ 
+@@ -658,7 +564,10 @@
+ | Visa Compelling Evidence 3.0 | 4000000404000038 | With default account settings, charge succeeds, only to be disputed as a [Visa Compelling Evidence 3.0 eligible dispute](https://docs.stripe.com/disputes/api/visa-ce3.md#testing). |
+ | Visa compliance | 4000008400000779 | With default account settings, charge succeeds, only to be disputed as a [Visa compliance dispute](https://docs.stripe.com/disputes/api/visa-compliance.md#testing). |
+ | Mastercard compliance | 5105008400000002 | With default account settings, charge succeeds, only to be disputed as a [Mastercard compliance dispute](https://docs.stripe.com/disputes/api/mastercard-compliance.md#testing). |
+-| Smart disputes | 4000000001000043 | With default account settings, charge succeeds, only to be disputed as a [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) eligible dispute. |
++| Smart Disputes | 4000000001000043 | With default account settings, charge succeeds, only to be disputed as a [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) eligible dispute. |
++| Smart Disputes requiring evidence (asynchronous) | 4054561192161907 | With default account settings, the payment succeeds. Shortly afterward, Stripe creates a dispute eligible for [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md#testing) with a Smart Disputes status of `requires_evidence`. |
++| Fully refunded dispute | 4000000001000050 | With default account settings, the payment succeeds. Stripe automatically refunds it in full, then creates a [fraudulent](https://docs.stripe.com/disputes/categories.md) dispute. |
++| Fully refunded inquiry | 4000000001000068 | With default account settings, the payment succeeds. Stripe automatically refunds it in full, then creates a fraudulent [inquiry](https://docs.stripe.com/disputes/how-disputes-work.md#inquiries). |
+ | Partially refunded dispute (asynchronous) | 4000008400000795 | The payment succeeds without automatically creating a refund or dispute. If you partially refund the payment, Stripe asynchronously creates a fraudulent dispute for the amount that isn’t refunded. For example, refunding 3 USD of a 10 USD payment creates a 7 USD dispute. Fully refunding the payment doesn’t trigger a dispute. |
+ 
+ #### PaymentMethods
+@@ -673,7 +582,7 @@
+ | Visa Compelling Evidence 3.0 | `pm_card_createCe3EligibleDispute` | With default account settings, charge succeeds, only to be disputed as a [Visa Compelling Evidence 3.0 eligible dispute](https://docs.stripe.com/disputes/api/visa-ce3.md#testing). |
+ | Visa compliance | `pm_card_createComplianceDispute` | With default account settings, charge succeeds, only to be disputed as a [Visa compliance dispute](https://docs.stripe.com/disputes/api/visa-compliance.md#testing). |
+ | Mastercard compliance | `pm_card_createMastercardComplianceDispute` | With default account settings, the charge succeeds, only to be disputed as a [Mastercard compliance dispute](https://docs.stripe.com/disputes/api/mastercard-compliance.md#testing). |
+-| Smart disputes | `pm_card_createAutoRepresentmentEligibleDispute` | With default account settings, charge succeeds, only to be disputed as a [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) eligible dispute. |
++| Smart Disputes | `pm_card_createAutoRepresentmentEligibleDispute` | With default account settings, charge succeeds, only to be disputed as a [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) eligible dispute. |
+ 
+ #### Tokens
+ 
+@@ -689,16 +598,17 @@
+ | Visa Compelling Evidence 3.0 | `tok_createCe3EligibleDispute` | With default account settings, charge succeeds, only to be disputed as a [Visa Compelling Evidence 3.0 eligible dispute](https://docs.stripe.com/disputes/api/visa-ce3.md#testing). |
+ | Visa compliance | `tok_createComplianceDispute` | With default account settings, charge succeeds, only to be disputed as a [Visa compliance dispute](https://docs.stripe.com/disputes/api/visa-compliance.md#testing). |
+ | Mastercard compliance | `tok_createMastercardComplianceDispute` | With default account settings, the charge succeeds, only to be disputed as a [Mastercard compliance dispute](https://docs.stripe.com/disputes/api/mastercard-compliance.md#testing). |
+-| Smart disputes | `tok_createAutoRepresentmentEligibleDispute` | With default account settings, charge succeeds, only to be disputed as a [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) eligible dispute. |
++| Smart Disputes | `tok_createAutoRepresentmentEligibleDispute` | With default account settings, charge succeeds, only to be disputed as a [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) eligible dispute. |
+ 
+ ### Evidence 
+ 
+-To simulate winning or losing the dispute, respond with one of the evidence values from the table below.
+-
+-- If you [respond using the API](https://docs.stripe.com/disputes/api.md), pass the value from the table as [uncategorized_text](https://docs.stripe.com/api/disputes/update.md#update_dispute-evidence-uncategorized_text).
+-- If you [respond in the Dashboard](https://docs.stripe.com/disputes/responding.md) or in [Connect embedded components](https://docs.stripe.com/connect/supported-embedded-components/disputes-list.md), enter the value from the table in the **Additional information** field. Then, click **Submit evidence**.
+-
+-| Evidence | Description |
++To simulate a dispute outcome, use one of the following methods:
++
++- If you [respond using the API](https://docs.stripe.com/disputes/api.md), pass a value from the table as [uncategorized_text](https://docs.stripe.com/api/disputes/update.md#update_dispute-evidence-uncategorized_text).
++- If you [respond in the Dashboard](https://docs.stripe.com/disputes/responding.md), complete the evidence form. On the review step, select **Select test outcome**, then choose the outcome to simulate.
++- If you respond in [Connect embedded components](https://docs.stripe.com/connect/supported-embedded-components/disputes-list.md), enter the value from the table in the **Additional information** field. Then, select **Submit evidence**.
++
++| API evidence value | Description |
+ | --- | --- |
+ | `winning_evidence` | Closes the dispute as won and credits your account for the amount of the charge and related fees. |
+ | `losing_evidence` | Closes the dispute as lost without crediting your account. For inquiries, this closes the inquiry without escalation. |
+@@ -1345,7 +1255,9 @@
+ 
+ ### Handle webhook events
+ 
+-Register a webhook handler, or use the [Stripe CLI](https://docs.stripe.com/cli.md) to listen locally with `stripe listen --forward-to localhost:4242/webhook`, and handle these events:
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
++Register a webhook handler, or use the [Stripe CLI](https://docs.stripe.com/cli.md) to listen locally with `stripe listen --all-snapshot --forward-to localhost:4242/webhook`, and handle these events:
+ 
+ | Event | Description | Recommended action |
+ | --- | --- | --- |
+@@ -1409,7 +1321,7 @@
+ Use the Stripe CLI to receive webhooks locally:
+ 
+ ```bash
+-stripe listen --forward-to localhost:4242/webhook
++stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ ```
+ 
+ Trigger specific events manually to test your handler in isolation without running a full payment flow:

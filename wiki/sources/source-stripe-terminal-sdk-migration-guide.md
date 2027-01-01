@@ -53,4 +53,10 @@ The 2026-05-01 migration guide covers breaking changes for the Stripe Terminal i
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-references-sdk-v5-migration-guide-2026-11-07|terminal/references/sdk-v5-migration-guide · 2026-11-07]] — Stripe Terminal SDK 5.0.0 migration guide index for iOS and Android
+  - iOS `?terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-sdk-platform=android` (uncollected)
+
 - [[raw/stripe-terminal-references-sdk-migration-guide-2026-11-07|2026-11-07 Terminal SDK v6.0.0 migration guide index]] — navigation to the [iOS](https://docs.stripe.com/terminal/references/sdk-migration-guide.md?terminal-sdk-platform=ios) and [Android](https://docs.stripe.com/terminal/references/sdk-migration-guide.md?terminal-sdk-platform=android) variants. The capture contains the index only.

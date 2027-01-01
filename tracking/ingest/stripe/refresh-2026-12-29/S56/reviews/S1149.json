@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1149",
+    "stage": "source",
+    "raw_sha256": "6b94e2bfc34bb1a0d471055499573098d505c764c59acfcf9e8b3b722a726c06",
+    "result_sha256": "4020039af7048535835054d4fc9c43105c287876bdb3e74461e01d8ad72397d4",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1149",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure.md",
+    "canonical_url": "https://docs.stripe.com/billing/revenue-recovery/smart-retries/pause-on-payment-failure",
+    "raw_path": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29.md",
+    "raw_sha256": "6b94e2bfc34bb1a0d471055499573098d505c764c59acfcf9e8b3b722a726c06",
+    "concept": "stripe-billing-revenue-recovery",
+    "source_baseline": "49c659381d7c7eec653f60a41aca4c7e41b943bf1dc890af02593b05ff265125",
+    "concept_baseline": "3f1aebe9608b3d923a9cc0db4e44ba5e6c6e3cae3068e9e20f358a966287ebba"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1149",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Pause Subscriptions After Payment Failure\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/revenue-recovery/smart-retries/pause-on-payment-failure\"\nraw_files:\n  - \"stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29.md\"\n  - \"stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07.md\"\ntags: [stripe, billing, revenue-recovery, subscriptions, pause]\n---\n\n## December 29, 2026 · Pause subscriptions after payment failure\n\nStripe can pause eligible flexible-mode subscriptions after the first failed renewal payment or the final failed attempt, stopping service and new subscription invoices. If you also schedule cancellation, use a fixed `cancel_at` date because `cancel_at_period_end=true` causes cancellation at pause time.\n\n- Account-wide settings exclude pending-update invoices from both pause timings. First-failure pause excludes initial invoices, requires retries and requires a final action of cancel or pause. If Stripe cannot apply a configured pause, the subscription remains `past_due` after first failure or is canceled after final failure.\n- The triggering invoice stays `open`. Stripe replaces any existing schedule `pause_schedules` with an open-ended pause. Automatic resumption requires payment or manual marking as `uncollectible` of the triggering invoice and any resulting resumption invoice. Voiding the triggering invoice requires manual resumption.\n\nThe November 7, 2026 guide ended with pause identification and gave no scheduled-cancellation guidance (lines 88–93). The December 29, 2026 guide adds a fixed `cancel_at` recommendation and warns that `cancel_at_period_end=true` cancels at pause time because pausing resets `current_period_end` (lines 95–101). Eligibility, pause timing and resumption instructions remain unchanged (both captures, lines 15–86).\n\nEvidence — [[raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29|Pause subscriptions after payment failure, December 29]] · Eligibility and Configure pause timing, lines 15–39. Behavior while paused and Configure resume behavior, lines 41–86. Schedule cancellation, lines 95–101.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] [[stripe-billing-revenue-recovery|Revenue Recovery]] guide documents true Subscription pause after the first failed renewal invoice payment or the final failed attempt. Account-wide settings apply only to eligible flexible-mode subscriptions. The first-renewal action excludes initial invoices and does not apply when retries are disabled. A failed pending-update invoice is exempt from both pause timings and leaves the existing subscription active. When the configured action cannot pause the subscription, first failure leaves it `past_due` and final failure cancels it. The Dashboard requires the final action to be cancel or pause when the first-failure pause is enabled (raw lines 7–39).\n\n- [[raw/stripe-changelog-endive-2026-09-30-pause-on-payment-failure-2026-11-07]] — 2026-09-30.endive reference. Dated pause on payment failure and separate resume outcome.\n\n## Invoice and schedule effects\n\nPausing sets `status=paused`. Stripe captures outstanding metered usage through pause time as a pending invoice item. Only first-renewal-failure pause creates a credit for licensed time from each item's current period start through period end. Stripe creates no invoice at pause time or new subscription invoices while paused. The triggering invoice remains open, and further failures do not move the subscription back to `past_due`. If attached, the Subscription Schedule retains its configured phases, but Stripe replaces its existing `pause_schedules` value with an open-ended pause and adds an immediate resume entry if it resumes automatically (raw lines 41–56).\n\n- [[raw/stripe-changelog-endive-2026-09-30-pause-on-payment-failure-2026-11-07]] — 2026-09-30.endive reference. Dated pause on payment failure and separate resume outcome.\n\n## Resume after settling the triggering invoice\n\nSelect automatic resumption or leave the subscription paused for manual resumption. Automatic resumption starts when the original triggering invoice is paid or manually marked uncollectible. If Stripe can debit and creates a resumption invoice, settle that invoice by payment or manual uncollectibility too. It includes outstanding usage for both pause types and unused-time credit only for a first-renewal-failure pause. Choose whether to reset the billing cycle anchor on automatic resume (raw lines 58–73).\n\nAutomatic uncollectibility at final failure, payment of a different invoice or revision, and voiding the triggering invoice do not start automatic resumption. Voiding requires manual resumption. For a test clock, advance it after settling the triggering invoice to start the resume attempt. Settlement of a created resumption invoice resumes immediately, without another clock advance. Read `status_details.paused.subscription.type` for `first_payment_failure` or `final_payment_failure` (raw lines 75–93).\n\n- [[raw/stripe-changelog-endive-2026-09-30-pause-on-payment-failure-2026-11-07]] — 2026-09-30.endive reference. Dated pause on payment failure and separate resume outcome.\n\n## Related Pages\n\n- [[stripe-billing-revenue-recovery]] — Recovery settings and payment outcomes.\n- [[source-stripe-billing-revenue-recovery-smart-retries]] — Retry schedules and disposition.\n- [[stripe-subscriptions-pause]] — True pause behavior and general eligibility.\n- [[source-stripe-subscriptions-pause-payment]] — Separate payment-collection pause.\n\n## Raw Sources\n\n- [[raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29|December 29, 2026 · Pause subscriptions after payment failure]]\n\n- [[raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "If retries are disabled, pausing after the first renewal payment failure doesn’t apply.",
+        "location": "L28"
+      },
+      {
+        "text": "with `cancel_at`.",
+        "location": "L97"
+      },
+      {
+        "text": "Pausing sets `current_period_end` to the pause time. A subscription with `cancel_at_period_end` set to `true` then cancels at the pause time instead of the original end of the period.",
+        "location": "L101"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1149-route",
+          "target_path": "wiki/concepts/stripe-billing-revenue-recovery.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure#December 29, 2026 · Pause subscriptions after payment failure|Pause subscriptions after payment failure]] — December 2026 guide to payment-failure pauses for eligible flexible-mode subscriptions, invoice-driven resumption and fixed-date cancellation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29.md",
+    "raw_sha256": "6b94e2bfc34bb1a0d471055499573098d505c764c59acfcf9e8b3b722a726c06",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1149",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the retained eligibility, pause timing, failure outcomes and resumption rules. The chapter and standalone answers accurately distinguish the December 29 scheduled-cancellation guidance from the unchanged November 7 instructions and preserve the warning about cancellation at pause time. All three quotes match their current line locations. The reciprocal caption and destination accurately identify the guide and its scope. No material issues were found.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1149-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:55:31+00:00",
+    "job": "S1149",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "12d95dbeb4bae04bc8cf48a9b456c09d94a8116e2fb359a97bf814e70f854423",
+    "deadline": 165,
+    "bytes": 41163,
+    "thread_sha256": "c73386da69f0866eb2929d0f3fc9eaa73d7995d78dce3e517eec1ff0ac0ba237",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17804,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:49+00:00",
+    "elapsed": 17.881691541988403,
+    "answer": "e22d2b77529b84f884bb763fc9764987b3393cad9a383bb5d6154a80cf42a9d4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:55:31+00:00",
+    "job": "S1149",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "12d95dbeb4bae04bc8cf48a9b456c09d94a8116e2fb359a97bf814e70f854423",
+    "deadline": 165,
+    "bytes": 41163,
+    "thread_sha256": "c73386da69f0866eb2929d0f3fc9eaa73d7995d78dce3e517eec1ff0ac0ba237",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17804,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:49+00:00",
+    "elapsed": 17.881691541988403,
+    "answer": "e22d2b77529b84f884bb763fc9764987b3393cad9a383bb5d6154a80cf42a9d4"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 28,
+        "text": "If retries are disabled, pausing after the first renewal payment failure doesn’t apply."
+      },
+      {
+        "line": 97,
+        "text": "with `cancel_at`."
+      },
+      {
+        "line": 101,
+        "text": "Pausing sets `current_period_end` to the pause time. A subscription with `cancel_at_period_end` set to `true` then cancels at the pause time instead of the original end of the period."
+      }
+    ],
+    "summary": "Stripe can pause eligible flexible-mode subscriptions after the first failed renewal payment or the final failed attempt, stopping service and new subscription invoices. If you also schedule cancellation, use a fixed `cancel_at` date because `cancel_at_period_end=true` causes cancellation at pause time.",
+    "details": "- Account-wide settings exclude pending-update invoices from both pause timings. First-failure pause excludes initial invoices, requires retries and requires a final action of cancel or pause. If Stripe cannot apply a configured pause, the subscription remains `past_due` after first failure or is canceled after final failure.\n- The triggering invoice stays `open`. Stripe replaces any existing schedule `pause_schedules` with an open-ended pause. Automatic resumption requires payment or manual marking as `uncollectible` of the triggering invoice and any resulting resumption invoice. Voiding the triggering invoice requires manual resumption.",
+    "change": "The November 7, 2026 guide ended with pause identification and gave no scheduled-cancellation guidance (lines 88–93). The December 29, 2026 guide adds a fixed `cancel_at` recommendation and warns that `cancel_at_period_end=true` cancels at pause time because pausing resets `current_period_end` (lines 95–101). Eligibility, pause timing and resumption instructions remain unchanged (both captures, lines 15–86).",
+    "locator": "Eligibility and Configure pause timing, lines 15–39. Behavior while paused and Configure resume behavior, lines 41–86. Schedule cancellation, lines 95–101.",
+    "caption": "December 2026 guide to payment-failure pauses for eligible flexible-mode subscriptions, invoice-driven resumption and fixed-date cancellation.",
+    "definition": "",
+    "answers": [
+      "In Dashboard Billing > Revenue recovery > Retries, configure Stripe to pause eligible flexible-mode subscriptions after the first failed renewal payment, the final failed attempt or both. First-failure pause excludes initial invoices, requires retries and requires a final action of cancel or pause. Failed pending-update invoices leave the subscription active. If Stripe cannot apply a configured pause, first failure leaves it `past_due` and final failure cancels it (December 29, 2026, lines 15–39). Pausing stops new subscription invoices but leaves the triggering invoice open. Choose manual resumption or automatic resumption on payment or manual marking as `uncollectible` of the triggering invoice and any resulting resumption invoice (lines 41–52, 58–86). For scheduled cancellation, use a fixed `cancel_at` date because `cancel_at_period_end=true` cancels at pause time (lines 95–101).",
+      "The November 7, 2026 guide ended at pause identification without addressing scheduled cancellation (lines 88–93). The December 29, 2026 guide now recommends a fixed `cancel_at` date when payment-failure pausing is enabled. It explains that pausing sets `current_period_end` to the pause time, so `cancel_at_period_end=true` cancels the subscription then instead of at the original period end (lines 95–101). Both captures retain the same flexible-mode eligibility, first-renewal and final-failure options, and invoice settlement rules for automatic resumption (November 7 and December 29, lines 15–39 and 58–86)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:55:04+00:00",
+    "job": "S1149",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "62464565ca3c3f5eed65ef6cf1eb9d544426a3c048db5ad85d90768600383c6e",
+    "deadline": 165,
+    "bytes": 35139,
+    "thread_sha256": "28b8a73a81c7d40d7bdbbeb5d515aaa98e8fc4c9ee4ddd401a9ac8aaa75dfe44",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16291,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 766,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:31+00:00",
+    "elapsed": 27.116959750186652,
+    "answer": "f5217402b68a3e7f52890f1f8f2f99d708f9ba572b5eab9382b8f52893857527"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:55:04+00:00",
+    "job": "S1149",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "62464565ca3c3f5eed65ef6cf1eb9d544426a3c048db5ad85d90768600383c6e",
+    "deadline": 165,
+    "bytes": 35139,
+    "thread_sha256": "28b8a73a81c7d40d7bdbbeb5d515aaa98e8fc4c9ee4ddd401a9ac8aaa75dfe44",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16291,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 766,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:31+00:00",
+    "elapsed": 27.116959750186652,
+    "answer": "f5217402b68a3e7f52890f1f8f2f99d708f9ba572b5eab9382b8f52893857527"
+  },
+  "source/approved.json": {
+    "job": "S1149",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1149",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Pause Subscriptions After Payment Failure\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/revenue-recovery/smart-retries/pause-on-payment-failure\"\nraw_files:\n  - \"stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29.md\"\n  - \"stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07.md\"\ntags: [stripe, billing, revenue-recovery, subscriptions, pause]\n---\n\n## December 29, 2026 · Pause subscriptions after payment failure\n\nStripe can pause eligible flexible-mode subscriptions after the first failed renewal payment or the final failed attempt, stopping service and new subscription invoices. If you also schedule cancellation, use a fixed `cancel_at` date because `cancel_at_period_end=true` causes cancellation at pause time.\n\n- Account-wide settings exclude pending-update invoices from both pause timings. First-failure pause excludes initial invoices, requires retries and requires a final action of cancel or pause. If Stripe cannot apply a configured pause, the subscription remains `past_due` after first failure or is canceled after final failure.\n- The triggering invoice stays `open`. Stripe replaces any existing schedule `pause_schedules` with an open-ended pause. Automatic resumption requires payment or manual marking as `uncollectible` of the triggering invoice and any resulting resumption invoice. Voiding the triggering invoice requires manual resumption.\n\nThe November 7, 2026 guide ended with pause identification and gave no scheduled-cancellation guidance (lines 88–93). The December 29, 2026 guide adds a fixed `cancel_at` recommendation and warns that `cancel_at_period_end=true` cancels at pause time because pausing resets `current_period_end` (lines 95–101). Eligibility, pause timing and resumption instructions remain unchanged (both captures, lines 15–86).\n\nEvidence — [[raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29|Pause subscriptions after payment failure, December 29]] · Eligibility and Configure pause timing, lines 15–39. Behavior while paused and Configure resume behavior, lines 41–86. Schedule cancellation, lines 95–101.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] [[stripe-billing-revenue-recovery|Revenue Recovery]] guide documents true Subscription pause after the first failed renewal invoice payment or the final failed attempt. Account-wide settings apply only to eligible flexible-mode subscriptions. The first-renewal action excludes initial invoices and does not apply when retries are disabled. A failed pending-update invoice is exempt from both pause timings and leaves the existing subscription active. When the configured action cannot pause the subscription, first failure leaves it `past_due` and final failure cancels it. The Dashboard requires the final action to be cancel or pause when the first-failure pause is enabled (raw lines 7–39).\n\n- [[raw/stripe-changelog-endive-2026-09-30-pause-on-payment-failure-2026-11-07]] — 2026-09-30.endive reference. Dated pause on payment failure and separate resume outcome.\n\n## Invoice and schedule effects\n\nPausing sets `status=paused`. Stripe captures outstanding metered usage through pause time as a pending invoice item. Only first-renewal-failure pause creates a credit for licensed time from each item's current period start through period end. Stripe creates no invoice at pause time or new subscription invoices while paused. The triggering invoice remains open, and further failures do not move the subscription back to `past_due`. If attached, the Subscription Schedule retains its configured phases, but Stripe replaces its existing `pause_schedules` value with an open-ended pause and adds an immediate resume entry if it resumes automatically (raw lines 41–56).\n\n- [[raw/stripe-changelog-endive-2026-09-30-pause-on-payment-failure-2026-11-07]] — 2026-09-30.endive reference. Dated pause on payment failure and separate resume outcome.\n\n## Resume after settling the triggering invoice\n\nSelect automatic resumption or leave the subscription paused for manual resumption. Automatic resumption starts when the original triggering invoice is paid or manually marked uncollectible. If Stripe can debit and creates a resumption invoice, settle that invoice by payment or manual uncollectibility too. It includes outstanding usage for both pause types and unused-time credit only for a first-renewal-failure pause. Choose whether to reset the billing cycle anchor on automatic resume (raw lines 58–73).\n\nAutomatic uncollectibility at final failure, payment of a different invoice or revision, and voiding the triggering invoice do not start automatic resumption. Voiding requires manual resumption. For a test clock, advance it after settling the triggering invoice to start the resume attempt. Settlement of a created resumption invoice resumes immediately, without another clock advance. Read `status_details.paused.subscription.type` for `first_payment_failure` or `final_payment_failure` (raw lines 75–93).\n\n- [[raw/stripe-changelog-endive-2026-09-30-pause-on-payment-failure-2026-11-07]] — 2026-09-30.endive reference. Dated pause on payment failure and separate resume outcome.\n\n## Related Pages\n\n- [[stripe-billing-revenue-recovery]] — Recovery settings and payment outcomes.\n- [[source-stripe-billing-revenue-recovery-smart-retries]] — Retry schedules and disposition.\n- [[stripe-subscriptions-pause]] — True pause behavior and general eligibility.\n- [[source-stripe-subscriptions-pause-payment]] — Separate payment-collection pause.\n\n## Raw Sources\n\n- [[raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29|December 29, 2026 · Pause subscriptions after payment failure]]\n\n- [[raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "If retries are disabled, pausing after the first renewal payment failure doesn’t apply.",
+          "location": "L28"
+        },
+        {
+          "text": "with `cancel_at`.",
+          "location": "L97"
+        },
+        {
+          "text": "Pausing sets `current_period_end` to the pause time. A subscription with `cancel_at_period_end` set to `true` then cancels at the pause time instead of the original end of the period.",
+          "location": "L101"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1149-route",
+            "target_path": "wiki/concepts/stripe-billing-revenue-recovery.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure#December 29, 2026 · Pause subscriptions after payment failure|Pause subscriptions after payment failure]] — December 2026 guide to payment-failure pauses for eligible flexible-mode subscriptions, invoice-driven resumption and fixed-date cancellation.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-revenue-recovery-smart-retries-pause-on-payment-failure-2026-12-29.md",
+      "raw_sha256": "6b94e2bfc34bb1a0d471055499573098d505c764c59acfcf9e8b3b722a726c06",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 28,
+          "text": "If retries are disabled, pausing after the first renewal payment failure doesn’t apply."
+        },
+        {
+          "line": 97,
+          "text": "with `cancel_at`."
+        },
+        {
+          "line": 101,
+          "text": "Pausing sets `current_period_end` to the pause time. A subscription with `cancel_at_period_end` set to `true` then cancels at the pause time instead of the original end of the period."
+        }
+      ],
+      "summary": "Stripe can pause eligible flexible-mode subscriptions after the first failed renewal payment or the final failed attempt, stopping service and new subscription invoices. If you also schedule cancellation, use a fixed `cancel_at` date because `cancel_at_period_end=true` causes cancellation at pause time.",
+      "details": "- Account-wide settings exclude pending-update invoices from both pause timings. First-failure pause excludes initial invoices, requires retries and requires a final action of cancel or pause. If Stripe cannot apply a configured pause, the subscription remains `past_due` after first failure or is canceled after final failure.\n- The triggering invoice stays `open`. Stripe replaces any existing schedule `pause_schedules` with an open-ended pause. Automatic resumption requires payment or manual marking as `uncollectible` of the triggering invoice and any resulting resumption invoice. Voiding the triggering invoice requires manual resumption.",
+      "change": "The November 7, 2026 guide ended with pause identification and gave no scheduled-cancellation guidance (lines 88–93). The December 29, 2026 guide adds a fixed `cancel_at` recommendation and warns that `cancel_at_period_end=true` cancels at pause time because pausing resets `current_period_end` (lines 95–101). Eligibility, pause timing and resumption instructions remain unchanged (both captures, lines 15–86).",
+      "locator": "Eligibility and Configure pause timing, lines 15–39. Behavior while paused and Configure resume behavior, lines 41–86. Schedule cancellation, lines 95–101.",
+      "caption": "December 2026 guide to payment-failure pauses for eligible flexible-mode subscriptions, invoice-driven resumption and fixed-date cancellation.",
+      "definition": "",
+      "answers": [
+        "In Dashboard Billing > Revenue recovery > Retries, configure Stripe to pause eligible flexible-mode subscriptions after the first failed renewal payment, the final failed attempt or both. First-failure pause excludes initial invoices, requires retries and requires a final action of cancel or pause. Failed pending-update invoices leave the subscription active. If Stripe cannot apply a configured pause, first failure leaves it `past_due` and final failure cancels it (December 29, 2026, lines 15–39). Pausing stops new subscription invoices but leaves the triggering invoice open. Choose manual resumption or automatic resumption on payment or manual marking as `uncollectible` of the triggering invoice and any resulting resumption invoice (lines 41–52, 58–86). For scheduled cancellation, use a fixed `cancel_at` date because `cancel_at_period_end=true` cancels at pause time (lines 95–101).",
+        "The November 7, 2026 guide ended at pause identification without addressing scheduled cancellation (lines 88–93). The December 29, 2026 guide now recommends a fixed `cancel_at` date when payment-failure pausing is enabled. It explains that pausing sets `current_period_end` to the pause time, so `cancel_at_period_end=true` cancels the subscription then instead of at the original period end (lines 95–101). Both captures retain the same flexible-mode eligibility, first-renewal and final-failure options, and invoice settlement rules for automatic resumption (November 7 and December 29, lines 15–39 and 58–86)."
+      ]
+    },
+    "review": {
+      "job_id": "S1149",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the retained eligibility, pause timing, failure outcomes and resumption rules. The chapter and standalone answers accurately distinguish the December 29 scheduled-cancellation guidance from the unchanged November 7 instructions and preserve the warning about cancellation at pause time. All three quotes match their current line locations. The reciprocal caption and destination accurately identify the guide and its scope. No material issues were found.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1149-route"
+      ]
+    },
+    "review_sha256": "e22d2b77529b84f884bb763fc9764987b3393cad9a383bb5d6154a80cf42a9d4",
+    "worker_sha256": "f5217402b68a3e7f52890f1f8f2f99d708f9ba572b5eab9382b8f52893857527",
+    "baseline": "49c659381d7c7eec653f60a41aca4c7e41b943bf1dc890af02593b05ff265125"
+  }
+}

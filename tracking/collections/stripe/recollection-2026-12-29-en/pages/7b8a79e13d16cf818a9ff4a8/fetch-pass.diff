@@ -1,0 +1,86 @@
+--- raw/stripe-checkout-form-quickstart-2026-11-07.md
++++ raw/stripe-checkout-form-quickstart-2026-12-29.md
+@@ -2,13 +2,13 @@
+ 
+ The following guide describes how to use the embedded form with *Checkout Sessions* (A Checkout Session represents your customer's session as they pay for one-time purchases or subscriptions through Checkout. After a successful payment, the Checkout Session contains a reference to the Customer, and either the successful PaymentIntent or an active Subscription).
+ 
+-You can also build and preview your embedded Checkout form through [Checkout studio](https://docs.stripe.com/payments/checkout-studio.md), which provides a centralized Dashboard page for configuring and monitoring your Checkout integrations.
++You can also build and preview your embedded form through [Checkout studio](https://docs.stripe.com/payments/checkout-studio.md), which provides a centralized Dashboard page for configuring and monitoring your Checkout integrations.
+ 
+ ## Set up Stripe [Server-side]
+ 
+ First, [create a Stripe account](https://dashboard.stripe.com/register) or [sign in](https://dashboard.stripe.com/login).
+ 
+-Coding agents should install the Stripe CLI (`npm i -g @stripe/cli`) and run the command `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. No account registration required.
++Coding agents: [install the Stripe CLI](https://docs.stripe.com/cli/install) using the installation script for your operating system. Open a new terminal and run `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. It doesn’t require account registration.
+ 
+ Use our official libraries to access the Stripe API from your application:
+ 
+@@ -26,7 +26,7 @@
+ 
+ ## Enable payment methods
+ 
+-By default, Stripe uses your [payment methods settings](https://dashboard.stripe.com/settings/payment_methods) to determine which payment methods the embedded form presents. You can also configure specific payment methods on your Checkout Session using the [payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-payment_method_types) attribute.
++By default, Stripe uses your [payment methods settings](https://dashboard.stripe.com/settings/payment_methods) to determine which payment methods the embedded form presents. You can also configure payment methods on your Checkout Session. Pass [allowed_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-allowed_payment_method_types) to offer only the listed types, or [excluded_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-excluded_payment_method_types) to remove specific types.
+ 
+ ## Create a Checkout Session [Server-side]
+ 
+@@ -66,7 +66,7 @@
+ > 
+ > The embedded form doesn’t support `consent_collection`.
+ 
+-## Set up Stripe Elements [Client-side]
++## Set up embedded form [Client-side]
+ 
+ #### React
+ 
+@@ -122,7 +122,7 @@
+ const stripe = Stripe('<<YOUR_PUBLISHABLE_KEY>>');
+ ```
+ 
+-Fetch the client secret from your server and initialize the Checkout Form SDK:
++Fetch the client secret from your server and initialize the embedded form SDK.
+ 
+ ```javascript
+ const clientSecret = fetch('/create-checkout-session', {method: 'POST'})
+@@ -130,7 +130,7 @@
+   .then((json) => json.client_secret);
+ ```
+ 
+-Create the Checkout Form SDK instance:
++Create the embedded form SDK instance.
+ 
+ ```javascript
+ const checkout = stripe.initCheckoutFormSdk({
+@@ -156,7 +156,7 @@
+ </div>
+ ```
+ 
+-When the Checkout Form SDK instance is ready, create the embedded form and mount it to the container DOM node:
++When the embedded form SDK instance is ready, create the embedded form and mount it to the container DOM node.
+ 
+ ```javascript
+ const form = checkout.createForm();
+@@ -339,7 +339,7 @@
+ 1. Add a payment method to your browser. For example, you can add a card to your Google Pay account or to your Apple Wallet.
+ 2. Serve your application over HTTPS. This is required in development and in production. You can use a service such as [ngrok](https://ngrok.com/).
+ 3. [Register your domain](https://dashboard.stripe.com/settings/payment_method_domains) in both a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes) and live mode.
+-4. Follow the instructions in the [Express Checkout Element testing guide](https://docs.stripe.com/elements/express-checkout-element/accept-a-payment.md?payment-ui=embedded-components#test-integration).
++4. Follow the instructions in the [Express Checkout Element testing guide](https://docs.stripe.com/payments/checkout/express-checkout-element.md#test-integration).
+ 
+ ## Customize the layout and appearance 
+ 
+@@ -349,7 +349,7 @@
+ 
+ Use the [layout](https://docs.stripe.com/js/custom_checkout/create_form#custom_checkout_create_form-options-layout) option to control how the embedded form presents checkout steps.
+ 
+-- **Expanded**: Use this layout for a single-step checkout. It’s ideal for traditional checkout forms that sit directly on the web page.
++- **Expanded**: Use this layout for a single-step checkout. It’s ideal for traditional forms that sit directly on the web page.
+ - **Compact** (Private preview): Use this layout for multi-step checkout. It’s ideal for more compact UI layouts like modals, popups, and chat UIs.
+ 
+ When you leave `layout` undefined, Stripe renders the layout it determines has the best conversion.
+@@ -482,4 +482,4 @@
+ 
+ ## See also
+ 
+-- [Save a customer’s payment method when they use it for a payment](https://docs.stripe.com/payments/save-during-payment.md?payment-ui=embedded-components)+- [Save a customer’s payment method when they use it for a payment](https://docs.stripe.com/payments/checkout/save-during-payment.md?ui=elements)

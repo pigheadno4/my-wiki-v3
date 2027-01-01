@@ -1,0 +1,52 @@
+--- raw/stripe-invoicing-payment-methods-2026-11-07.md
++++ raw/stripe-invoicing-payment-methods-2026-12-29.md
+@@ -16,10 +16,10 @@
+ | [Alipay](https://docs.stripe.com/payments/alipay.md) | Allow customers to pay on the web or a mobile device using login credentials or the Alipay app. | AUD, CAD, CNY, EUR, GBP, HKD, JPY, MYR, NZD, SGD, USD | Australia, Canada, Europe, Hong Kong, Japan, New Zealand, Singapore, United States | None |
+ | [Apple Pay](https://docs.stripe.com/apple-pay.md) | Allow customers to securely make payments using Apple Pay on their iPhone, iPad, or Apple Watch. | [Supported presentment currencies](https://docs.stripe.com/currencies.md#presentment-currencies) | Worldwide | None |
+ | [Bancontact](https://docs.stripe.com/payments/bancontact.md) | Allow customers to authorize payments on the Bancontact website or mobile app and then return to your website for immediate notification about the success or failure of the payment. | EUR | Australia, Canada, Europe, Hong Kong, Japan, Mexico, New Zealand, Singapore, United States | None |
+-| [Bank transfer](https://docs.stripe.com/payments/bank-transfers.md) | Receive bank transfers directly from customers using [Payment Intents](https://docs.stripe.com/payments/payment-intents.md). | EUR, GBP, IDR, JPY, MXN, USD | Europe (SEPA), Indonesia, Japan, Mexico, United Kingdom, United States | You can only add this payment method to individual invoices. Invoices that use this payment method only support the `send_invoice` [collection method](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method). |
++| [Bank transfer](https://docs.stripe.com/payments/bank-transfers.md) | Receive bank transfers directly from customers using [Payment Intents](https://docs.stripe.com/payments/payment-intents.md). | EUR, GBP, IDR, JPY, MXN, USD | Europe (SEPA), Indonesia, Japan, Mexico, United Kingdom, United States | You can [set this payment method as a default](https://docs.stripe.com/invoicing/bank-transfer.md#receive-bank-transfer) for USD and GBP invoices. For other currencies, you can only add it to individual invoices. Invoices that use this payment method only support the `send_invoice` [collection method](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method). |
+ | [Bacs Direct Debit](https://docs.stripe.com/payments/bacs-debit.md) | Accept debit payments from customers with a UK bank account. | GBP | United Kingdom | None |
+ | [BECS Direct Debit](https://docs.stripe.com/payments/au-becs-debit.md) | Accept debit payments from customers with an Australian bank account. | AUD | Australia | None |
+-| [BLIK](https://docs.stripe.com/payments/blik.md) | Allow customers in Poland to pay using a six-digit code from their banking app. | PLN | Australia, Canada, Europe, Singapore, United States | Invoices that use this payment method only support the `send_invoice` [collection method](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method). |
++| [BLIK](https://docs.stripe.com/payments/blik.md) | Allow customers in Poland to pay using a six-digit code from their banking app. | PLN | Australia, Canada, Europe, Hong Kong, Japan, Singapore, United States | Invoices that use this payment method only support the `send_invoice` [collection method](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method). |
+ | [Boleto](https://docs.stripe.com/payments/boleto.md) | Allow customers to pay for services or goods at authorized agencies or banks, ATMs, or online bank portals. | BRL | Brazil | None |
+ | [Cash App Pay](https://docs.stripe.com/payments/cash-app-pay.md) | Allow customers to make single or recurring payments to businesses using their digital wallet. Customers must authenticate their payment. | USD | United States | None |
+ | [Cards](https://docs.stripe.com/payments/cards/overview.md) | Allow customers to pay online using cards, which are linked to a debit or credit account at a bank. | Most currencies | Most locations | None |
+@@ -41,7 +41,7 @@
+ | [Przelewy24](https://docs.stripe.com/payments/p24.md) | Allow customers to pay online using bank transfers and other methods. | EUR, PLN | Australia, Canada, Europe, Hong Kong, Japan, Mexico, New Zealand, Singapore, United States | None |
+ | [SEPA direct debit](https://docs.stripe.com/payments/sepa-debit.md) | Accept debit payments from customers with an EUR-denominated bank account within the SEPA region. | EUR | Most locations | None |
+ | [UPI](https://docs.stripe.com/payments/upi.md) | Allow customers in India to pay using UPI, a real-time payment system that instantly transfers funds between bank accounts using their preferred banking or wallet app. | INR | Australia, Canada, Europe, Singapore, United States | None |
+-| [WeChat Pay](https://docs.stripe.com/payments/wechat-pay.md) | Allow customers to use WeChat Pay to pay for goods and services inside of business apps and websites. | AUD, CAD, CHF (depending on business location), CNY, DKK, EUR, GBP, HKD, JPY, NOK, SEK, SGD, USD | Australia, Canada, Europe, Hong Kong, Japan, Singapore, United Kingdom, United States | None |
++| [WeChat Pay](https://docs.stripe.com/payments/wechat-pay.md) | Allow customers to use WeChat Pay to pay for goods and services inside of business apps and websites. | AUD, CAD, CHF (depending on business location), CNY, DKK, EUR, GBP, HKD, JPY, NOK, SEK, SGD, USD | Australia, Canada, Europe, Hong Kong, Japan, Singapore, United Kingdom, United States | Invoices that use this payment method only support the `send_invoice` [collection method](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method). |
+ 
+ \* P.O. boxes don’t accept deliveries from other couriers, such as FedEx or UPS.
+ 
+@@ -75,13 +75,11 @@
+ 
+ You can override the payment methods that can be used to pay an invoice by changing its [payment settings](https://docs.stripe.com/api/invoices/object.md#invoice_object-payment_settings). If you configured a default payment method on either the customer (as a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-billing-default_payment_method) object or a [Customer](https://docs.stripe.com/api/customers/object.md#customer_object-invoice_settings-default_payment_method) object) or the [Subscription](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-default_payment_method) object associated with the invoice, be sure to include it in the list of `payment_method_types`. Otherwise, the payment will fail.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/invoices/:id \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "payment_settings[payment_method_types][]"="card" \
+-  -d "payment_settings[payment_method_types][]"="customer_balance"
++```curl
++curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "payment_settings[payment_method_types][]=card" \
++  -d "payment_settings[payment_method_types][]=customer_balance"
+ ```
+ 
+ ### Payment method errors 
+@@ -91,7 +89,7 @@
+ - Stripe attempts to automatically select payment methods, but all of the payment methods have restrictions that prevent them from being used (this often happens when only one or two payment methods are enabled).
+ - You manually select a payment method but a restriction prevents it from being used.
+ 
+-In these cases, Stripe can’t finalize the invoice and sends an `invoice.finalization_failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to notify you of the problem. Look at the [last finalization error](https://docs.stripe.com/api/invoices/object.md#invoice_object-last_finalization_error) for the invoice to view the error. To finalize the invoice and complete the payment, change the [payment_settings](https://docs.stripe.com/api/invoices/object.md#invoice_object-payment_settings) for the invoice so that it has at least one valid payment method.
++In these cases, Stripe can’t finalize the invoice and sends an `invoice.finalization_failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to notify you of the problem. Look at the [last finalization error](https://docs.stripe.com/api/invoices/object.md#invoice_object-last_finalization_error) for the invoice to view the error. To finalize the invoice and complete the payment, change the [payment_settings](https://docs.stripe.com/api/invoices/object.md#invoice_object-payment_settings) for the invoice so that it has at least one valid payment method.
+ 
+ ### Payment method options 
+ 

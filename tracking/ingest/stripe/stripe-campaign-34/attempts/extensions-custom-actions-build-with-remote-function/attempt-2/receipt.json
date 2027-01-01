@@ -1,0 +1,72 @@
+{
+  "job_id": "extensions-custom-actions-build-with-remote-function",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/extensions/custom-actions/build-with-remote-function",
+  "raw_path": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md",
+  "raw_sha256": "0fa32bf3c286d5777e7c107b84146beafd6a88fe9be022e654eb57e1816668ef",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 669
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The `stripe generate extension` command resets the permissions in `stripe-app.yaml`.",
+      "location": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md:135"
+    },
+    {
+      "text": "Private apps can’t combine definitions for sandbox and live accounts in the same upload.",
+      "location": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md:226"
+    },
+    {
+      "text": "Keep `get_form_state` read-only",
+      "location": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md:472"
+    },
+    {
+      "text": "Stripe sends the same request `id` on every retry",
+      "location": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md:493"
+    },
+    {
+      "text": "Each call to your `execute` endpoint has a 20-second timeout.",
+      "location": "raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md:541"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Extensions and plugins, lines 2173–2176; Concepts, lines 4992–4995",
+      "finding": "Indexes legacy extensions and Stripe Apps, without the private-preview remote action guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model, lines 12–36; Evidence Boundaries, lines 64–72",
+      "finding": "Existing Apps manifest and authorization context, with scope limits for the retained repository examples."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-changelog.md",
+      "scope": "April 2026 preview Workflows API invocation, lines 1281–1287",
+      "finding": "Separate workflow invocation and run-event API, without action execution/retry contract."
+    }
+  ],
+  "findings": [
+    "Remote function custom actions have distinct signed form-state and workflow execution endpoints, permission and environment gates, and explicit schema and error handling.",
+    "The execution retry contract requires durable duplicate-side-effect prevention, and varies by error source and environment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture is a durable source for a separate Workflows extension surface with permission/setup order, signed invocation, and recovery and idempotency requirements missing from Apps and workflow invocation routes.",
+  "proposed_routing": "Add a dated remote-function custom action source in wiki/stripe-index.md, discoverable from wiki/concepts/stripe-apps.md#Application Model. Cross-link wiki/sources/source-stripe-api-changelog.md#April 2026 preview Workflows API invocation as a separate API route.",
+  "uncertainties": [
+    "The private-preview and upload/install instructions do not establish active access, a successful upload, executed workflow or real email delivery. A replay map is explicitly illustrative and offers no production concurrency or durable recovery guarantee.",
+    "Keep the 500ms form-response experience target separate from the actual 20-second execute timeout. Distinguish endpoint environment declarations from installation eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/extensions/custom-actions/build-with-remote-function The November 7 guide describes private-preview Workflows custom actions backed by HTTP endpoints on your own infrastructure. It lists the CLI and plugin minima, Node 22+, pnpm 10 with 11 unsupported, and recommends sandbox setup (raw lines 9-41). Uploadable app identity is fixed after first upload. Migrate older projects to the YAML manifest, generate the remote function extension, then grant `workflow_custom_action_run_write` because generation resets permissions and installers must accept this access (raw lines 61-79, raw lines 99-154). Manifest methods map to endpoint IDs. A private sandbox upload uses `managed_sandbox`; a private live upload uses live/test definitions without mixing managed sandbox. Public apps may combine environments, with the manifest flag and per-endpoint managed sandbox definitions needed for sandbox availability (raw lines 156-228). Stripe signs both POST methods. After upload Stripe creates event destinations for the endpoints. Retrieve the signing secrets in the Dashboard and verify `stripe-signature` before processing (raw lines 566-570). `get_form_state` runs in the builder, is read-only and can be invoked again. Each returned field config needs `options` and `schema`; use per-field error/warning or a declared manifest code for a form-wide error. `execute` receives configured values during runtime and may return declared `custom_output` for downstream steps (raw lines 230-232, raw lines 301-377, raw lines 449-489, raw lines 500-536). Stripe reuses the execute request ID on retries; deduplicate concurrently and durably and return the original output. The 20-second timeout is distinct from the suggested 500ms form-state response. An immediate 200 before background execution prevents reporting later errors to Workflows. With no extension-defined error code, 400/401/403/404 are permanent, and sandbox retryable errors get up to three retries. Live 429/504/timeout can retry while the workflow is active, bounded by lifetime; other retriable 4xx/5xx or connection failures can retry up to 80 times. A declared `retryable: true` error uses the last row’s budget and its code takes precedence over HTTP status. Other codes do not retry. Stripe documents exponential backoff and failure of the run when the step still fails (raw lines 491-498, raw lines 539-579). After the version is approved, install it, configure its action and publish the workflow. Separately from endpoint declarations, the guide says an upload to live mode can be installed in any sandbox. An upload to a sandbox can be installed there and in live mode; a different sandbox needs its own upload and install. This installation statement does not establish a live URL for a `managed_sandbox`-only endpoint (raw lines 216-228, raw lines 618-638). Workbench Webhooks shows request and response history for checks; these instructions and examples do not prove execution or availability (raw lines 581-662).",
+    "Q2": "https://docs.stripe.com/extensions/custom-actions/build-with-remote-function Use source_required. Link a dated remote-function custom-action route from wiki/stripe-index.md and wiki/concepts/stripe-apps.md#Application Model. The Apps model and the April workflow invocation API source leave this signed remote action contract uncovered. Preserve private-preview, install permission, separate endpoint environment declaration and installation-location rules, Dashboard signing-secret retrieval after destination creation, builder versus run, retryable custom errors overriding status, sandbox versus live budgets, and stable request-ID idempotency, with the demo’s outputs and in-memory map kept illustrative. Manifest setup, script alternatives and other product links are navigation (raw lines 129-154, raw lines 216-232, raw lines 449-498, raw lines 539-579, raw lines 618-626, raw lines 640-669)."
+  }
+}

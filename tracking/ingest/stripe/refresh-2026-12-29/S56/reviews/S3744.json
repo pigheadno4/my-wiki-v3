@@ -1,0 +1,722 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "1c844291d60770586696653d2153fd2d7748aae654089e752ed46940957a4aee",
+    "contributors": {
+      "S3744": "dd0ae18c35fe769722468df3492e3ae5fec3d83b800344651c7ea983269c0d8c",
+      "S3737": "b4dbdb0bc080da3536b1b9ae36835aa21c495277c8887e9f8487e394d03ebf5e"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-blik.md": "efce59df66dd14dcd665a00f19a56c46afbee713365ccfd4bcf1c67e055fa46d",
+      "wiki/concepts/stripe-blik.md": "4c570b27c1c07c66569766184f5825d36f29bd2f205efcb4c9562457c8527c8b"
+    },
+    "changes": {
+      "wiki/concepts/stripe-blik.md": {
+        "before": "de365e30ed6fb9b24d7a7cc8c8eccba130556cb5b44d030c87e439b17d9c55eb",
+        "after": "4c570b27c1c07c66569766184f5825d36f29bd2f205efcb4c9562457c8527c8b",
+        "patch": "--- \n+++ \n@@ -7,11 +7,11 @@\n \n ## Definition\n \n BLIK is Poland's dominant online payment method. In the one-time checkout flow, customers generate a 6-digit banking-app code, enter it at checkout, and authenticate that payment; the capture describes immediate notification without a checkout-page redirect. API enum: `blik`. The separate May 2026 recurring setup guide saves a Customer-linked method after mandate authorization, then uses a later off-session PaymentIntent; those steps must not be read as requiring customer initiation of every later charge. See [[source-stripe-blik-set-up-payment]].\n \n-**Currency**: PLN only. **Customers**: Poland only. **Business locations**: 35 listed in the November 7, 2026 BLIK overview; the May 3, 2026 capture listed 36, including IS. The prior 37 count was a summary error. A captured list is not an individual account eligibility determination; Stripe may review BLIK eligibility after activation.\n+**Currency**: PLN only. **Customers**: Poland only. **Business locations**: 37 in the December 29, 2026 overview after the addition of Hong Kong and Japan, up from 35 on November 7, 2026. The May 3, 2026 capture listed 36, including IS. The older count of 37 was incorrect for the earlier evidence. A captured list is not an individual account eligibility determination; Stripe may review BLIK eligibility after activation.\n \n ## Payment Flow\n \n 1. Customer selects BLIK at checkout\n 2. Opens banking app → generates 6-digit code (valid 2 minutes)\n@@ -23,13 +23,13 @@\n **Browser and setup flows (May 2026 guides)**: The one-time method prose describes code entry on the payment form and approval in the banking app, while generic Direct API React sample comments mention leaving the page. The recurring setup guide calls `stripe.confirmSetup` with a `return_url` and says BLIK may use an intermediate authorization site before returning; see [[source-stripe-blik-set-up-payment]]. These captures do not establish one universal browser-navigation outcome. The November setup and acceptance captures are variant indexes only and do not revalidate current variant behavior.\n \n ## Key Properties\n \n - **Confirmation**: Customer approves in the bank app within 60 seconds; the November overview calls confirmation immediate but says Stripe normally receives an asynchronous result within 60 seconds. This does not prove payment success or settlement.\n-- **Recurring**: The May 3, 2026 BLIK capture said private preview and single use. The November 7 overview marks BLIK reusable and recurring supported: an initial bank-app-authorized mandate attaches to a reusable PaymentMethod. Save during payment with PI `setup_future_usage=off_session` or without an initial payment with SetupIntent `usage=off_session`; a future charge needs valid authorization. The off-session recurring cap is 2,000 PLN per charge. The May bank-redirects matrix marked SetupIntents, future usage, subscriptions and Checkout setup unsupported, although the separate May BLIK setup guide documented no-charge Checkout setup and SetupIntents. The November hub and method page mark recurring/setup support, conditional on bank-app mandate authorization and relevant active Connect capabilities; a support cell or completed setup does not prove a future successful charge.\n+- **Recurring**: The May 3, 2026 BLIK capture said private preview and single use. The November 7 overview marks BLIK reusable and recurring supported: an initial bank-app-authorized mandate attaches to a reusable PaymentMethod. Save during payment with PI `setup_future_usage=off_session` or without an initial payment with SetupIntent `usage=off_session`; a future charge needs valid authorization. The off-session recurring cap is 2,000 PLN per charge. The May bank-redirects matrix marked SetupIntents, future usage, subscriptions and Checkout setup unsupported, although the separate May BLIK setup guide documented no-charge Checkout setup and SetupIntents. The November hub and method page mark recurring/setup support, conditional on bank-app mandate authorization and relevant active Connect capabilities; a support cell or completed setup does not prove a future successful charge. The [[source-stripe-blik#December 29, 2026 · BLIK payments|December 29 BLIK guide]] marks off-session payments as private preview.\n - **Deferred intent**: The May 3 BLIK page described client-side confirmation only in private preview. The November BLIK overview excludes collecting details before PI creation in Payment Element, and its same-day bank-redirects guide excludes BLIK's deferred-intent creation path. Keep these route-specific.\n-- **UI support**: Express Checkout Element unsupported. The November BLIK overview says \"in-app payments\" unsupported, while the same-day bank-redirects table says Mobile Payment Element supported; do not equate the labels without an integration-specific guide. That matrix explicitly excludes BLIK when using Elements with the Checkout Sessions API, despite its separate broad Checkout and Payment Element support cells.\n+- **UI support**: Express Checkout Element unsupported. The November BLIK overview says \"in-app payments\" unsupported, while the same-day bank-redirects table says Mobile Payment Element supported; do not equate the labels without an integration-specific guide. That matrix explicitly excludes BLIK when using Elements with the Checkout Sessions API, despite its separate broad Checkout and Payment Element support cells. The [[source-stripe-blik#December 29, 2026 · BLIK payments|December 29 overview]] supports one-time in-app payments only. The [[source-stripe-bank-redirects#December 29, 2026 · Bank redirects|December bank redirects matrix]] omits the earlier BLIK exclusions for pre-Intent collection, Elements with Checkout Sessions and deferred intent creation. Omission alone does not establish support.\n - **Refunds**: Full and partial; submit within 730 days; asynchronous, noncancelable, up to 120 minutes. Check final Refund status or verified webhook. The May 3 page used shorter bank-dependent timing wording.\n \n ## Disputes\n \n - Customers can dispute for fraud, double payment, or order/amount mismatch\n@@ -71,6 +71,8 @@\n \n - [[source-stripe-api-charges-object#September 2024 Acacia BLIK buyer ID|September 2024 Acacia BLIK buyer ID]] — Dated BLIK buyer ID field on the Charge response.\n \n ## December 2026 documentation\n \n+- [[source-stripe-blik#December 29, 2026 · BLIK payments|BLIK payments]] — December 29, 2026 BLIK overview covering Polish customers, PLN limits, one-time in-app payments, off-session private preview and Connect mandate prerequisites\n+\n - [[source-stripe-payments-blik-recurring-payments#December 29, 2026 · BLIK recurring payments|BLIK recurring payments]] — December 29, 2026 BLIK recurring payments guide covering Model O mandates, Connect permissions, automatic invoice collection and custom subscription labels."
+      }
+    },
+    "evidence": {
+      "S3744": "0e2c1d2c655f3d74cde1175a993feadce079519d4317e5f0af8b62f750f45fd6",
+      "S3737": "7738d32e3df6aa57fcbfb690e714480e64a5b5556266d6a2ebad2a4ca1313740"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "changes_requested",
+    "reason": "The updated business-location count, historical comparisons, one-time in-app restriction, off-session preview status, Connect prerequisites and reciprocal caption are supported. The removed integration exclusions are correctly treated as unconfirmed support. However, the linked December bank-redirects chapter asserts an off_session-only restriction for BLIK that its own footnote does not establish when read alongside the BLIK overview.",
+    "required_changes": [
+      "In wiki/sources/source-stripe-bank-redirects.md, narrow the December chapter’s blanket off_session-only statement. The matrix footnote at line 50 distinguishes bank debits from other methods, and the BLIK overview explicitly classifies BLIK as a bank debit at line 10. The BLIK guide documents setup_future_usage=off_session for recurring payments at line 153 without establishing exclusivity. Preserve that documented flow and avoid asserting either exclusive off_session support or confirmed on_session support for BLIK."
+    ]
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T15:01:33+00:00",
+    "job": "S3744",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0ec5f205bbf6ea8d0b75630e29198c1a204a47f443c962d4d8ff71f5a2dc4051",
+    "deadline": 165,
+    "bytes": 61943,
+    "thread_sha256": "e531823d8f2b839f6ca8cccf78b6856d6dfc5d85d4e8ae4c6e61733b78f44764",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22940,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 241,
+      "reasoning_output_tokens": 31
+    },
+    "end": "2026-12-29T15:01:47+00:00",
+    "elapsed": 14.07519912486896,
+    "answer": "e1a0f06175a018ad9ab9c883d074d04c8e890ca5e10c768bfd240372a2cb2005"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:01:33+00:00",
+    "job": "S3744",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0ec5f205bbf6ea8d0b75630e29198c1a204a47f443c962d4d8ff71f5a2dc4051",
+    "deadline": 165,
+    "bytes": 61943,
+    "thread_sha256": "e531823d8f2b839f6ca8cccf78b6856d6dfc5d85d4e8ae4c6e61733b78f44764",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22940,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 241,
+      "reasoning_output_tokens": 31
+    },
+    "end": "2026-12-29T15:01:47+00:00",
+    "elapsed": 14.07519912486896,
+    "answer": "e1a0f06175a018ad9ab9c883d074d04c8e890ca5e10c768bfd240372a2cb2005"
+  },
+  "merge/2/packet.json": {
+    "packet_sha256": "400561d64811698719730aff18d4afb55e0dd317b63fed1d252c546df20d600e",
+    "contributors": {
+      "S3744": "dd0ae18c35fe769722468df3492e3ae5fec3d83b800344651c7ea983269c0d8c",
+      "S3737": "83c503c20e32f1ad4283589cb2ea2aa76e6db57065315a04c99eb497d4ab6949"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-blik.md": "efce59df66dd14dcd665a00f19a56c46afbee713365ccfd4bcf1c67e055fa46d",
+      "wiki/concepts/stripe-blik.md": "4c570b27c1c07c66569766184f5825d36f29bd2f205efcb4c9562457c8527c8b"
+    },
+    "changes": {
+      "wiki/concepts/stripe-blik.md": {
+        "before": "de365e30ed6fb9b24d7a7cc8c8eccba130556cb5b44d030c87e439b17d9c55eb",
+        "after": "4c570b27c1c07c66569766184f5825d36f29bd2f205efcb4c9562457c8527c8b",
+        "patch": "--- \n+++ \n@@ -7,11 +7,11 @@\n \n ## Definition\n \n BLIK is Poland's dominant online payment method. In the one-time checkout flow, customers generate a 6-digit banking-app code, enter it at checkout, and authenticate that payment; the capture describes immediate notification without a checkout-page redirect. API enum: `blik`. The separate May 2026 recurring setup guide saves a Customer-linked method after mandate authorization, then uses a later off-session PaymentIntent; those steps must not be read as requiring customer initiation of every later charge. See [[source-stripe-blik-set-up-payment]].\n \n-**Currency**: PLN only. **Customers**: Poland only. **Business locations**: 35 listed in the November 7, 2026 BLIK overview; the May 3, 2026 capture listed 36, including IS. The prior 37 count was a summary error. A captured list is not an individual account eligibility determination; Stripe may review BLIK eligibility after activation.\n+**Currency**: PLN only. **Customers**: Poland only. **Business locations**: 37 in the December 29, 2026 overview after the addition of Hong Kong and Japan, up from 35 on November 7, 2026. The May 3, 2026 capture listed 36, including IS. The older count of 37 was incorrect for the earlier evidence. A captured list is not an individual account eligibility determination; Stripe may review BLIK eligibility after activation.\n \n ## Payment Flow\n \n 1. Customer selects BLIK at checkout\n 2. Opens banking app → generates 6-digit code (valid 2 minutes)\n@@ -23,13 +23,13 @@\n **Browser and setup flows (May 2026 guides)**: The one-time method prose describes code entry on the payment form and approval in the banking app, while generic Direct API React sample comments mention leaving the page. The recurring setup guide calls `stripe.confirmSetup` with a `return_url` and says BLIK may use an intermediate authorization site before returning; see [[source-stripe-blik-set-up-payment]]. These captures do not establish one universal browser-navigation outcome. The November setup and acceptance captures are variant indexes only and do not revalidate current variant behavior.\n \n ## Key Properties\n \n - **Confirmation**: Customer approves in the bank app within 60 seconds; the November overview calls confirmation immediate but says Stripe normally receives an asynchronous result within 60 seconds. This does not prove payment success or settlement.\n-- **Recurring**: The May 3, 2026 BLIK capture said private preview and single use. The November 7 overview marks BLIK reusable and recurring supported: an initial bank-app-authorized mandate attaches to a reusable PaymentMethod. Save during payment with PI `setup_future_usage=off_session` or without an initial payment with SetupIntent `usage=off_session`; a future charge needs valid authorization. The off-session recurring cap is 2,000 PLN per charge. The May bank-redirects matrix marked SetupIntents, future usage, subscriptions and Checkout setup unsupported, although the separate May BLIK setup guide documented no-charge Checkout setup and SetupIntents. The November hub and method page mark recurring/setup support, conditional on bank-app mandate authorization and relevant active Connect capabilities; a support cell or completed setup does not prove a future successful charge.\n+- **Recurring**: The May 3, 2026 BLIK capture said private preview and single use. The November 7 overview marks BLIK reusable and recurring supported: an initial bank-app-authorized mandate attaches to a reusable PaymentMethod. Save during payment with PI `setup_future_usage=off_session` or without an initial payment with SetupIntent `usage=off_session`; a future charge needs valid authorization. The off-session recurring cap is 2,000 PLN per charge. The May bank-redirects matrix marked SetupIntents, future usage, subscriptions and Checkout setup unsupported, although the separate May BLIK setup guide documented no-charge Checkout setup and SetupIntents. The November hub and method page mark recurring/setup support, conditional on bank-app mandate authorization and relevant active Connect capabilities; a support cell or completed setup does not prove a future successful charge. The [[source-stripe-blik#December 29, 2026 · BLIK payments|December 29 BLIK guide]] marks off-session payments as private preview.\n - **Deferred intent**: The May 3 BLIK page described client-side confirmation only in private preview. The November BLIK overview excludes collecting details before PI creation in Payment Element, and its same-day bank-redirects guide excludes BLIK's deferred-intent creation path. Keep these route-specific.\n-- **UI support**: Express Checkout Element unsupported. The November BLIK overview says \"in-app payments\" unsupported, while the same-day bank-redirects table says Mobile Payment Element supported; do not equate the labels without an integration-specific guide. That matrix explicitly excludes BLIK when using Elements with the Checkout Sessions API, despite its separate broad Checkout and Payment Element support cells.\n+- **UI support**: Express Checkout Element unsupported. The November BLIK overview says \"in-app payments\" unsupported, while the same-day bank-redirects table says Mobile Payment Element supported; do not equate the labels without an integration-specific guide. That matrix explicitly excludes BLIK when using Elements with the Checkout Sessions API, despite its separate broad Checkout and Payment Element support cells. The [[source-stripe-blik#December 29, 2026 · BLIK payments|December 29 overview]] supports one-time in-app payments only. The [[source-stripe-bank-redirects#December 29, 2026 · Bank redirects|December bank redirects matrix]] omits the earlier BLIK exclusions for pre-Intent collection, Elements with Checkout Sessions and deferred intent creation. Omission alone does not establish support.\n - **Refunds**: Full and partial; submit within 730 days; asynchronous, noncancelable, up to 120 minutes. Check final Refund status or verified webhook. The May 3 page used shorter bank-dependent timing wording.\n \n ## Disputes\n \n - Customers can dispute for fraud, double payment, or order/amount mismatch\n@@ -71,6 +71,8 @@\n \n - [[source-stripe-api-charges-object#September 2024 Acacia BLIK buyer ID|September 2024 Acacia BLIK buyer ID]] — Dated BLIK buyer ID field on the Charge response.\n \n ## December 2026 documentation\n \n+- [[source-stripe-blik#December 29, 2026 · BLIK payments|BLIK payments]] — December 29, 2026 BLIK overview covering Polish customers, PLN limits, one-time in-app payments, off-session private preview and Connect mandate prerequisites\n+\n - [[source-stripe-payments-blik-recurring-payments#December 29, 2026 · BLIK recurring payments|BLIK recurring payments]] — December 29, 2026 BLIK recurring payments guide covering Model O mandates, Connect permissions, automatic invoice collection and custom subscription labels."
+      }
+    },
+    "evidence": {
+      "S3744": "0e2c1d2c655f3d74cde1175a993feadce079519d4317e5f0af8b62f750f45fd6",
+      "S3737": "a844259d35c42a00b0bb1f12c6cd2fb1066517449868ff586fe48ed088ef8f8a"
+    }
+  },
+  "merge/2/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The prior finding is resolved. The bank-redirects chapter preserves the documented BLIK off-session setup flow without asserting exclusivity or confirmed on-session support. The combined changes accurately distinguish business locations from customer eligibility, retain dated comparisons, limit in-app support to one-time payments, identify off-session private preview and preserve Connect prerequisites. Removed integration exclusions remain unconfirmed, and the reciprocal caption matches the December guide. No material conflicts or navigation errors remain in scope.",
+    "required_changes": []
+  },
+  "merge/2/reviewer/call.json": {
+    "start": "2026-12-29T15:06:16+00:00",
+    "job": "S3744",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "72d377ffd30f4c2247f2d98cc8bc9ee127f96332b4c77d0ea51e20fab13436ca",
+    "deadline": 165,
+    "bytes": 66403,
+    "thread_sha256": "59b2f52482afa95fa63caf67e821cdc1c57a60b0136ef1cd4a1793a1838a4165",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24014,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 107,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:06:32+00:00",
+    "elapsed": 16.541248958092183,
+    "answer": "24a7f94e23f5007e8423b58b921759d638c66aeb4d83a2a81f6bfdce42429d3d"
+  },
+  "merge/2/reviewer/transport1.json": {
+    "start": "2026-12-29T15:06:16+00:00",
+    "job": "S3744",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "72d377ffd30f4c2247f2d98cc8bc9ee127f96332b4c77d0ea51e20fab13436ca",
+    "deadline": 165,
+    "bytes": 66403,
+    "thread_sha256": "59b2f52482afa95fa63caf67e821cdc1c57a60b0136ef1cd4a1793a1838a4165",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24014,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 107,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:06:32+00:00",
+    "elapsed": 16.541248958092183,
+    "answer": "24a7f94e23f5007e8423b58b921759d638c66aeb4d83a2a81f6bfdce42429d3d"
+  },
+  "merge/approved.json": {
+    "attempt": 2,
+    "packet": "400561d64811698719730aff18d4afb55e0dd317b63fed1d252c546df20d600e",
+    "outputs": {
+      "wiki/sources/source-stripe-blik.md": "efce59df66dd14dcd665a00f19a56c46afbee713365ccfd4bcf1c67e055fa46d",
+      "wiki/concepts/stripe-blik.md": "4c570b27c1c07c66569766184f5825d36f29bd2f205efcb4c9562457c8527c8b"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The prior finding is resolved. The bank-redirects chapter preserves the documented BLIK off-session setup flow without asserting exclusivity or confirmed on-session support. The combined changes accurately distinguish business locations from customer eligibility, retain dated comparisons, limit in-app support to one-time payments, identify off-session private preview and preserve Connect prerequisites. Removed integration exclusions remain unconfirmed, and the reciprocal caption matches the December guide. No material conflicts or navigation errors remain in scope.",
+      "required_changes": []
+    }
+  },
+  "merge/correction.json": {
+    "origin": "Comparison excerpts for the returned point from pinned files. Assess the updated packet and all current contributions. Earlier dated material is retained as history.",
+    "evidence": {
+      "raw/stripe-payments-blik-2026-12-29.md": {
+        "sha256": "56498b493bdec9f577a95f797b3c77fe7b238ab8c96618c7d526a28c0a226984",
+        "lines": {
+          "7": "BLIK is a bank debit payment method most commonly used in Poland.",
+          "10": "Payment method family: Bank debits",
+          "153": "Save a reusable BLIK payment method for off-session recurring payments. To save it during a payment, create a PaymentIntent with `setup_future_usage=off_session`. To save it without an initial payment, create a SetupIntent with `usage=off_session`.",
+          "190": "For recurring BLIK payments, request `blik_payments` before `blik_recurring_payments` on the platform and each connected account that accepts recurring payments. Both capabilities must be active before you use `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`. See [BLIK recurring payments](https://docs.stripe.com/payments/blik/recurring-payments.md) for eligibility and setup details."
+        }
+      },
+      "raw/stripe-payments-bank-redirects-2026-12-29.md": {
+        "sha256": "bd2a59aa02ed9f69d72ffd3c2b1c7177bcbd8c112e9824e5937c12a120d5af55",
+        "lines": {
+          "40": "| Payment method | API enum | [PaymentIntents](https://docs.stripe.com/payments/payment-intents.md) | [SetupIntents](https://docs.stripe.com/payments/setup-intents.md) | [Manual capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md) | [Setup future usage](https://docs.stripe.com/payments/advanced/save-during-payment.md)1 | Requires redirect2 |",
+          "43": "| [BLIK](https://docs.stripe.com/payments/blik.md) | `blik` | ✓ Supported | ✓ Supported | - Unsupported | ✓ Supported 1 | No |",
+          "50": "1 Cards and bank debit methods including SEPA debit, AU BECS direct debit, and ACSS debit support both `on_session` and `off_session` with [setup future usage](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-setup_future_usage). All other payment method types either don’t support `setup_future_usage` or only support `off_session`.2 Payment methods might require confirmation with [return_url](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-return_url) to indicate where Stripe should redirect your customer after they complete the payment."
+        }
+      }
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S3744",
+    "stage": "source",
+    "raw_sha256": "56498b493bdec9f577a95f797b3c77fe7b238ab8c96618c7d526a28c0a226984",
+    "result_sha256": "04d1b31a91466d7e9b9bf552553cec189b70adecf2be98653e1a74c5dcf8f86e",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3744",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-blik.md",
+    "canonical_url": "https://docs.stripe.com/payments/blik",
+    "raw_path": "raw/stripe-payments-blik-2026-12-29.md",
+    "raw_sha256": "56498b493bdec9f577a95f797b3c77fe7b238ab8c96618c7d526a28c0a226984",
+    "concept": "stripe-blik",
+    "source_baseline": "37a46a5b6ec33029a7ae7bce8e0ea663c952eb11dfc9e005ba4b371fe49d79a8",
+    "concept_baseline": "de365e30ed6fb9b24d7a7cc8c8eccba130556cb5b44d030c87e439b17d9c55eb"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3744",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: BLIK Payments\"\ntype: source\ndate_ingested: 2026-05-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/blik\"\nraw_files:\n  - \"stripe-payments-blik-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-blik-recurring-off-session-payments-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07.md\"\n  - \"stripe-payments-blik-2026-11-07.md\"\n  - \"stripe-blik-2025.md\"\ntags: [stripe, blik, poland, pln, bank-debit, recurring, disputes, connect]\n---\n\n## December 29, 2026 · BLIK payments\n\nStripe’s December 29, 2026 BLIK guide lists Hong Kong and Japan as additional business locations and supports in-app payments for one-time purchases only. It lists recurring payments as supported while marking off-session payments as private preview.\n\n- Customers in Poland pay in PLN. The minimum is 2.00 PLN, with a one-time maximum of 999,999.99 PLN and an off-session recurring maximum of 2,000 PLN per charge. Activation is immediate subject to review.\n- For recurring use, the customer authorizes a mandate in their bank app. Save during payment with a PaymentIntent using `setup_future_usage=off_session` or without payment with a SetupIntent using `usage=off_session`. On Connect, request `blik_payments` before `blik_recurring_payments` and ensure both are active on the platform and each participating connected account before setup. Collect a new mandate after revocation or expiry.\n\nNovember 7, 2026 listed 35 business locations, excluded in-app payments and listed off-session payments without a preview label (lines 19–30, 158–175). December 29, 2026 lists 37 locations including HK and JP, permits one-time in-app payments, explicitly lists Subscriptions and marks off-session payments private preview (lines 19–29, 165–185). December omits November’s Payment Element restriction on collecting details before creating a PaymentIntent, leaving that path unconfirmed. The customer market, currency, amounts and recurring setup requirements remain unchanged (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190).\n\nEvidence — [[raw/stripe-payments-blik-2026-12-29|BLIK payments, December 29]] · Account eligibility and Payment support, lines 18–43. Mandates and Reusable BLIK payments, lines 131–155. Stripe product support and Connect account requirements, lines 157–190. Customer experience, lines 192–204.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe November 7, 2026 BLIK overview describes a Polish-customer, PLN bank-debit method in which a customer enters a six-digit bank-app code and approves a bank push notification. It newly describes reusable BLIK PaymentMethods for off-session recurring payments, with a bank-app-authorized mandate. The May 3, 2026 capture instead called BLIK single use and recurring private preview. These are dated page descriptions, not evidence that a particular account, bank, or charge is enabled or successful. See [[stripe]], [[stripe-blik]], and [[stripe-bank-redirects]].\n\n## Customer payment and eligibility\n\nThe code is valid for **2 minutes**; the customer must approve within **60 seconds** after the payment starts, typically in under 10 seconds. The merchant page remains open without a browser redirect. Stripe says it normally receives BLIK's asynchronous result within 60 seconds; on mobile the customer manually returns to the merchant page. The overview table labels confirmation timing immediate and access instant provisional, while settlement follows the standard payout schedule. The table and flow are not proof of an individual successful payment or settlement.\n\nThe November capture lists Polish customers, PLN presentment, a **2.00 PLN** minimum, a **999,999.99 PLN** one-time maximum, and a **2,000 PLN per-charge** maximum for off-session recurring payments. Its business-location list has **35** entries; the May 3 list has **36**, including IS, which is absent from the November list. The previous wiki source's **37** count was not supported by its old raw list. A list change does not prove any individual merchant lost eligibility. Merchants and Connect platforms appear in the account table, but Stripe may review an account after activation and restrict the BLIK capability. The page says BLIK has no additional website requirement beyond Stripe account activation requirements.\n\n- [[source-stripe-api-charges-object#September 2024 Acacia BLIK buyer ID]] — 2024-09-30.acacia reference. Acacia BLIK Charge buyer identifier scope.\n\n- [[source-stripe-api-payment-methods-object#June 2026 Dahlia BLIK buyer ID]] — 2026-06-24.dahlia reference. Dated BLIK merchant-scoped identifier and separately named response surfaces.\n\n## Reuse, setup and Connect\n\nThe November overview marks BLIK **reusable** and recurring payments supported. A customer authorizes future off-session charges during initial recurring setup in their bank app; Stripe associates the mandate with the reusable PaymentMethod. To save during an initial payment, use a PaymentIntent with `setup_future_usage=off_session`; to set up without an initial payment, use a SetupIntent with `usage=off_session`. Future charges can use the reusable PaymentMethod without a new BLIK code while the mandate remains valid. Detaching the PaymentMethod unregisters the alias; the customer may revoke authorization in the bank app, and a new mandate is needed after revocation or expiry. Setup and mandate authorization are distinct from a future charge and its outcome.\n\nConnect acceptance requires `blik_payments` active on the platform and each accepting connected account. For recurring BLIK, request `blik_payments` before `blik_recurring_payments`, and have **both active** on the platform and each relevant connected account before using `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`. The captured broad support table does not prove account or bank enablement.\n\nThe overview supports Checkout Sessions, PaymentIntents, PaymentIntents with setup_future_usage, SetupIntents, off-session payments, Billing, Invoicing, Customer Portal, Connect, Payment Links, full-page and embedded Checkout, and Payment Element. It excludes Express Checkout Element, Payment Method Messaging Element, Terminal, Managed Payments and an \"in-app payments\" category. BLIK's same-day bank-redirects matrix also marks BLIK SetupIntents, setup future usage, Subscriptions and Invoicing supported; it separately marks Mobile Payment Element supported. The two tables use different \"in-app payments\" and \"Mobile Payment Element\" labels, so neither label alone resolves a specific mobile integration. The November bank-redirects matrix also marks BLIK Payment Element unsupported **when using Elements with the Checkout Sessions API** (its BLIK footnote 4); separately listed Checkout Sessions and Payment Element support does not establish that combined path. The May 3 bank-redirects matrix marked BLIK SetupIntents, setup future usage, Subscriptions and Invoicing unsupported. Neither overview table establishes a particular Checkout setup/subscription mode or invoice collection method. See [[raw/stripe-payments-bank-redirects-2026-11-07|November 7 bank-redirects matrix]] and [[raw/stripe-bank-redirects-2025|May 3 bank-redirects matrix]].\n\n**Deferred intent scope:** the old BLIK page described client-side confirmation only in private preview, while the existing wiki source also stated deferred intent unsupported. The November BLIK overview says Payment Element does not support collecting payment details before PaymentIntent creation. The November bank-redirects guide says BLIK does not support the deferred-intent creation integration path. Preserve these as path- and date-specific restrictions; do not turn the old preview wording into a blanket November support claim.\n\n### April 2026 preview BLIK recurring Billing payments\n\nThe April 22, 2026 preview documents off-session recurring BLIK in Stripe Billing for Poland and PLN only, using Subscriptions, Invoices, and Checkout Sessions. Access requires account-level enablement through Stripe support. Model O flexible mandates allow variable amounts up to PLN 2,000 per transaction.\n\nThe changelog points to `mandate_options` for customer authorization and to `expires_after` for an authorization that is not perpetual. Those linked mandate examples are on Checkout Session Create. The prose says to include `blik` in Subscription Create `payment_method_types` or in the Checkout Session configuration. The REST table adds `payment_settings.payment_method_options.blik` on Subscription and Invoice Create, Update, and object, and `payment_method_options.blik` on Checkout Session Create. Its separate `payment_method_types` enum row covers Subscription and Invoice Create, Update, and object.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The release leaves full mandate inputs, bank and account enablement, exact variant coverage, and charge outcomes unspecified. See [[source-stripe-api-checkout-sessions-create#Session mode and payment methods|Checkout Session Create]], [[source-stripe-api-subscriptions-create|Subscription Create]], [[source-stripe-api-invoices-create|Invoice Create]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### September 2026 Endive BLIK recurring off-session payments\n\nThe September 30, 2026 Endive changelog describes recurring off-session BLIK in Poland through a customer mandate created with PaymentIntents or SetupIntents. Both `blik_payments` and `blik_recurring_payments` must be active. For Accounts v2, request the recurring capability under `configuration.merchant.capabilities` and monitor requirements and merchant capability status updates. For an existing one-time integration the note describes passing `mandate_data.customer_acceptance` to create a mandate. It also describes the BLIK `mandate_options` and `setup_future_usage=off_session` options (changelog raw lines 9–35).\n\n| REST surface | September changes |\n| --- | --- |\n| Accounts v1 and v2 | `blik_recurring_payments` on Create, Update and object, under merchant capabilities in v2. The v2 requirements and future-requirements capability restrictions and merchant capability status event also list the value. |\n| PaymentIntent | `payment_method_options.blik.mandate_options` and the `setup_future_usage` expansion from `none` to `none` or `off_session` on Create, Update, Confirm and object. |\n| SetupIntent and Checkout Session | `payment_method_options.blik` on SetupIntent Create, Update, Confirm and object and Checkout Session Create. |\n| Mandate and SetupAttempt | `payment_method_details.blik` on both objects. |\n| Subscription and Invoice | `payment_settings.payment_method_options.blik` and `payment_settings.payment_method_types` value `blik` on Create, Update and object. |\n\nThe prose also names BLIK `mandate_options` for SetupIntents and Checkout Sessions, Checkout `setup_intent_data` and `subscription_data` paths, Mandate `expires_at` and `type`, and automatic collection descriptions for Subscriptions, Invoices, Customers and Quotes. These details are separate from the narrower explicit REST rows (raw lines 18–23 and 39–54). The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 167–174).\n\nThe capture leaves the full nested option schema, eligible banks, individual account activation and charge outcomes unspecified. See [[source-stripe-blik-set-up-payment|BLIK setup]], [[source-stripe-blik-save-during-payment|saving during a payment]], and [[#April 2026 preview BLIK recurring Billing payments|the separate April Billing preview]].\n\n## Refunds and disputes\n\nFull and partial refunds are supported, but a BLIK refund must be submitted within **730 days** of payment. Refunds are asynchronous, cannot be canceled, and can take up to **120 minutes** depending on the bank. Check the Refund `status` or verified `refund.updated`/`refund.failed` event for final state. On failure, the amount returns to the merchant's Stripe balance, and the page says to refund the customer another way. Submission is not proof of refund completion. The May 3 capture stated only that refunds could be immediate or take hours; retain that as dated wording. Manual, partial, multi-, and over-capture are unsupported in the November capabilities table.\n\nBLIK supports full disputes, not partial disputes. Stripe withholds a disputed amount and notifies the merchant by Dashboard, email, and `charge.dispute.created`. Submit evidence within **12 calendar days** of dispute creation; the Dispute object's `evidence_details.due_by` gives its deadline. BLIK decides without a guaranteed timeframe. If the merchant wins, Stripe returns the disputed amount to its balance; if the customer wins, the charge remains. The November page says there is no dispute fee or appeal. Its generally **13-month** customer notification maximum for unauthorized transactions, subject to statutory exceptions, is a different clock from the merchant's 12-day evidence window.\n\n## Statement descriptors and enablement\n\nUse the full `statement_descriptor` for non-card BLIK; `statement_descriptor_suffix` is for cards. Direct charges use the connected account descriptor. Destination charges and separate charges and transfers use the platform descriptor by default; `on_behalf_of` selects the connected account descriptor. The bank may render the descriptor differently. For Stripe front-end products, enable BLIK in Dashboard payment-method settings; manual method lists follow the accept-payment guide.\n\n## Raw Sources\n\n- [[raw/stripe-payments-blik-2026-12-29|December 29, 2026 · BLIK payments]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-blik-recurring-off-session-payments-2026-11-07|September 2026 Endive BLIK recurring off-session payments]]\n- [[raw/stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07|April 2026 preview BLIK recurring Billing payments changelog]]\n- [[raw/stripe-payments-blik-2026-11-07|BLIK overview — November 7, 2026 full capture]]\n- [[raw/stripe-blik-2025|BLIK overview — May 3, 2026 capture; filename retains 2025 suffix]]\n",
+    "quotes": [
+      {
+        "text": "APAC: AU, HK, JP, SG",
+        "location": "L29"
+      },
+      {
+        "text": "✓ In-app payments [1]",
+        "location": "L165"
+      },
+      {
+        "text": "✓ Off-session payments (Private preview)",
+        "location": "L172"
+      },
+      {
+        "text": "1. Only supports one-time payments.",
+        "location": "L185"
+      },
+      {
+        "text": "Both capabilities must be active before you use `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`.",
+        "location": "L190"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3744-route",
+          "target_path": "wiki/concepts/stripe-blik.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-blik#December 29, 2026 · BLIK payments|BLIK payments]] — December 29, 2026 BLIK overview covering Polish customers, PLN limits, one-time in-app payments, off-session private preview and Connect mandate prerequisites",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-blik-2026-12-29.md",
+    "raw_sha256": "56498b493bdec9f577a95f797b3c77fe7b238ab8c96618c7d526a28c0a226984",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3744",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The chapter, dated comparison, quotes and reciprocal route match both captures. The first standalone answer incorrectly broadens the mandate replacement requirement to any subsequent charge and suggests renewing the existing mandate. December line 149 requires collecting a new mandate before future off-session payments. The local checks reported no findings.",
+    "required_changes": [
+      "In the first answer, replace “Renew revoked or expired mandates before charging again” with “After revocation or expiry, collect a new mandate before making future off-session payments.”"
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3744-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:14:16+00:00",
+    "job": "S3744",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e0034d6f997fa22fefc663a339d2459c16306f401b7d9163b6a72bd980806d4f",
+    "deadline": 165,
+    "bytes": 61617,
+    "thread_sha256": "7be41f00a3bda4f39c1d58ef0ea95e9cf717d31226d797b3475d79b2f86caf63",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22877,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 205,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-29T14:14:36+00:00",
+    "elapsed": 20.42763195792213,
+    "answer": "e58638260ea9858a6caea3c9d1b46bd20573dab47e95ee44a2aaecda9d43cabb"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:14:16+00:00",
+    "job": "S3744",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e0034d6f997fa22fefc663a339d2459c16306f401b7d9163b6a72bd980806d4f",
+    "deadline": 165,
+    "bytes": 61617,
+    "thread_sha256": "7be41f00a3bda4f39c1d58ef0ea95e9cf717d31226d797b3475d79b2f86caf63",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22877,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 205,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-29T14:14:36+00:00",
+    "elapsed": 20.42763195792213,
+    "answer": "e58638260ea9858a6caea3c9d1b46bd20573dab47e95ee44a2aaecda9d43cabb"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 29,
+        "text": "APAC: AU, HK, JP, SG"
+      },
+      {
+        "line": 165,
+        "text": "✓ In-app payments [1]"
+      },
+      {
+        "line": 172,
+        "text": "✓ Off-session payments (Private preview)"
+      },
+      {
+        "line": 185,
+        "text": "1. Only supports one-time payments."
+      },
+      {
+        "line": 190,
+        "text": "Both capabilities must be active before you use `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 BLIK guide lists Hong Kong and Japan as additional business locations and supports in-app payments for one-time purchases only. It lists recurring payments as supported while marking off-session payments as private preview.",
+    "details": "- Customers in Poland pay in PLN. The minimum is 2.00 PLN, with a one-time maximum of 999,999.99 PLN and an off-session recurring maximum of 2,000 PLN per charge. Activation is immediate subject to review.\n- For recurring use, the customer authorizes a mandate in their bank app. Save during payment with a PaymentIntent using `setup_future_usage=off_session` or without payment with a SetupIntent using `usage=off_session`. On Connect, request `blik_payments` before `blik_recurring_payments` and ensure both are active on the platform and each participating connected account before setup. Collect a new mandate after revocation or expiry.",
+    "change": "November 7, 2026 listed 35 business locations, excluded in-app payments and listed off-session payments without a preview label (lines 19–30, 158–175). December 29, 2026 lists 37 locations including HK and JP, permits one-time in-app payments, explicitly lists Subscriptions and marks off-session payments private preview (lines 19–29, 165–185). December omits November’s Payment Element restriction on collecting details before creating a PaymentIntent, leaving that path unconfirmed. The customer market, currency, amounts and recurring setup requirements remain unchanged (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190).",
+    "locator": "Account eligibility and Payment support, lines 18–43. Mandates and Reusable BLIK payments, lines 131–155. Stripe product support and Connect account requirements, lines 157–190. Customer experience, lines 192–204.",
+    "caption": "December 29, 2026 BLIK overview covering Polish customers, PLN limits, one-time in-app payments, off-session private preview and Connect mandate prerequisites",
+    "definition": "",
+    "answers": [
+      "To accept BLIK from customers in Poland, present in PLN with a 2.00 PLN minimum, a 999,999.99 PLN one-time maximum and a 2,000 PLN maximum per off-session recurring charge. Activation is subject to review. The customer enters a six-digit code valid for 2 minutes and approves in their banking app within 60 seconds of payment initiation. Stripe normally receives the asynchronous result within 60 seconds, and mobile customers must return manually to see the status (December 29, 2026, lines 9–21, 35–45, 194–204). In-app support covers one-time payments only. Off-session payments are private preview. To reuse BLIK without another code, obtain the customer’s bank-app mandate and use a PaymentIntent with `setup_future_usage=off_session` during payment or a SetupIntent with `usage=off_session` without payment. Renew revoked or expired mandates before charging again. Connect requires active `blik_payments` on the platform and each accepting connected account. For recurring use, request it before `blik_recurring_payments` and activate both on the platform and each participating connected account before setup (lines 131–153, 165–190).",
+      "On November 7, 2026, Stripe listed 35 business locations, excluded in-app payments, listed Billing generally and showed off-session payments without a preview qualifier (lines 19–30, 158–175). On December 29, 2026, it added HK and JP for 37 locations, listed one-time in-app payments and Subscriptions, and labeled off-session payments private preview (lines 19–29, 165–185). The December table omits November’s explicit restriction on Payment Element collection before PaymentIntent creation, so it does not establish support for that path. Both captures retain Polish customers, PLN presentment, a 2.00 PLN minimum, a 999,999.99 PLN one-time maximum and a 2,000 PLN per-charge off-session recurring maximum. Both require bank-app mandate authorization for reuse and, on Connect, requesting `blik_payments` before `blik_recurring_payments` with both active on the platform and each relevant connected account before recurring setup (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:13:42+00:00",
+    "job": "S3744",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "449443a111e3d347568ea8ca260511e90333e6df8a0fcfbe12e70f77beae7341",
+    "deadline": 165,
+    "bytes": 54932,
+    "thread_sha256": "8ae8aa334b211dad006b0813ebfca6308d9f99511097722ef6562ea62af4eefb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21084,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1039,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:14:16+00:00",
+    "elapsed": 33.78093504183926,
+    "answer": "b4dcd4606fecfd1441951ff93be572d1260c6648658c0b1e2c5d4828f4377d69"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:13:42+00:00",
+    "job": "S3744",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "449443a111e3d347568ea8ca260511e90333e6df8a0fcfbe12e70f77beae7341",
+    "deadline": 165,
+    "bytes": 54932,
+    "thread_sha256": "8ae8aa334b211dad006b0813ebfca6308d9f99511097722ef6562ea62af4eefb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21084,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1039,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:14:16+00:00",
+    "elapsed": 33.78093504183926,
+    "answer": "b4dcd4606fecfd1441951ff93be572d1260c6648658c0b1e2c5d4828f4377d69"
+  },
+  "source/2/checks.json": {
+    "job": "S3744",
+    "stage": "source",
+    "raw_sha256": "56498b493bdec9f577a95f797b3c77fe7b238ab8c96618c7d526a28c0a226984",
+    "result_sha256": "997bcb8b77e72066757ef042bcf5d14a5d38a730ff2eb628bda4cfeb62b938d2",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3744",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-blik.md",
+    "canonical_url": "https://docs.stripe.com/payments/blik",
+    "raw_path": "raw/stripe-payments-blik-2026-12-29.md",
+    "raw_sha256": "56498b493bdec9f577a95f797b3c77fe7b238ab8c96618c7d526a28c0a226984",
+    "concept": "stripe-blik",
+    "source_baseline": "37a46a5b6ec33029a7ae7bce8e0ea663c952eb11dfc9e005ba4b371fe49d79a8",
+    "concept_baseline": "de365e30ed6fb9b24d7a7cc8c8eccba130556cb5b44d030c87e439b17d9c55eb"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3744",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe: BLIK Payments\"\ntype: source\ndate_ingested: 2026-05-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/blik\"\nraw_files:\n  - \"stripe-payments-blik-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-blik-recurring-off-session-payments-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07.md\"\n  - \"stripe-payments-blik-2026-11-07.md\"\n  - \"stripe-blik-2025.md\"\ntags: [stripe, blik, poland, pln, bank-debit, recurring, disputes, connect]\n---\n\n## December 29, 2026 · BLIK payments\n\nStripe’s December 29, 2026 BLIK guide lists Hong Kong and Japan as additional business locations and supports in-app payments for one-time purchases only. It lists recurring payments as supported while marking off-session payments as private preview.\n\n- Customers in Poland pay in PLN. The minimum is 2.00 PLN, with a one-time maximum of 999,999.99 PLN and an off-session recurring maximum of 2,000 PLN per charge. Activation is immediate subject to review.\n- For recurring use, the customer authorizes a mandate in their bank app. Save during payment with a PaymentIntent using `setup_future_usage=off_session` or without payment with a SetupIntent using `usage=off_session`. On Connect, request `blik_payments` before `blik_recurring_payments` and ensure both are active on the platform and each participating connected account before setup. Collect a new mandate after revocation or expiry before making future off-session payments.\n\nNovember 7, 2026 listed 35 business locations, excluded in-app payments and listed off-session payments without a preview label (lines 19–30, 158–175). December 29, 2026 lists 37 locations including HK and JP, permits one-time in-app payments, explicitly lists Subscriptions and marks off-session payments private preview (lines 19–29, 165–185). December omits November’s Payment Element restriction on collecting details before creating a PaymentIntent, leaving that path unconfirmed. The customer market, currency, amounts and recurring setup requirements remain unchanged (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190).\n\nEvidence — [[raw/stripe-payments-blik-2026-12-29|BLIK payments, December 29]] · Account eligibility and Payment support, lines 18–43. Mandates and Reusable BLIK payments, lines 131–155. Stripe product support and Connect account requirements, lines 157–190. Customer experience, lines 192–204.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe November 7, 2026 BLIK overview describes a Polish-customer, PLN bank-debit method in which a customer enters a six-digit bank-app code and approves a bank push notification. It newly describes reusable BLIK PaymentMethods for off-session recurring payments, with a bank-app-authorized mandate. The May 3, 2026 capture instead called BLIK single use and recurring private preview. These are dated page descriptions, not evidence that a particular account, bank, or charge is enabled or successful. See [[stripe]], [[stripe-blik]], and [[stripe-bank-redirects]].\n\n## Customer payment and eligibility\n\nThe code is valid for **2 minutes**; the customer must approve within **60 seconds** after the payment starts, typically in under 10 seconds. The merchant page remains open without a browser redirect. Stripe says it normally receives BLIK's asynchronous result within 60 seconds; on mobile the customer manually returns to the merchant page. The overview table labels confirmation timing immediate and access instant provisional, while settlement follows the standard payout schedule. The table and flow are not proof of an individual successful payment or settlement.\n\nThe November capture lists Polish customers, PLN presentment, a **2.00 PLN** minimum, a **999,999.99 PLN** one-time maximum, and a **2,000 PLN per-charge** maximum for off-session recurring payments. Its business-location list has **35** entries; the May 3 list has **36**, including IS, which is absent from the November list. The previous wiki source's **37** count was not supported by its old raw list. A list change does not prove any individual merchant lost eligibility. Merchants and Connect platforms appear in the account table, but Stripe may review an account after activation and restrict the BLIK capability. The page says BLIK has no additional website requirement beyond Stripe account activation requirements.\n\n- [[source-stripe-api-charges-object#September 2024 Acacia BLIK buyer ID]] — 2024-09-30.acacia reference. Acacia BLIK Charge buyer identifier scope.\n\n- [[source-stripe-api-payment-methods-object#June 2026 Dahlia BLIK buyer ID]] — 2026-06-24.dahlia reference. Dated BLIK merchant-scoped identifier and separately named response surfaces.\n\n## Reuse, setup and Connect\n\nThe November overview marks BLIK **reusable** and recurring payments supported. A customer authorizes future off-session charges during initial recurring setup in their bank app; Stripe associates the mandate with the reusable PaymentMethod. To save during an initial payment, use a PaymentIntent with `setup_future_usage=off_session`; to set up without an initial payment, use a SetupIntent with `usage=off_session`. Future charges can use the reusable PaymentMethod without a new BLIK code while the mandate remains valid. Detaching the PaymentMethod unregisters the alias; the customer may revoke authorization in the bank app, and a new mandate is needed after revocation or expiry. Setup and mandate authorization are distinct from a future charge and its outcome.\n\nConnect acceptance requires `blik_payments` active on the platform and each accepting connected account. For recurring BLIK, request `blik_payments` before `blik_recurring_payments`, and have **both active** on the platform and each relevant connected account before using `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`. The captured broad support table does not prove account or bank enablement.\n\nThe overview supports Checkout Sessions, PaymentIntents, PaymentIntents with setup_future_usage, SetupIntents, off-session payments, Billing, Invoicing, Customer Portal, Connect, Payment Links, full-page and embedded Checkout, and Payment Element. It excludes Express Checkout Element, Payment Method Messaging Element, Terminal, Managed Payments and an \"in-app payments\" category. BLIK's same-day bank-redirects matrix also marks BLIK SetupIntents, setup future usage, Subscriptions and Invoicing supported; it separately marks Mobile Payment Element supported. The two tables use different \"in-app payments\" and \"Mobile Payment Element\" labels, so neither label alone resolves a specific mobile integration. The November bank-redirects matrix also marks BLIK Payment Element unsupported **when using Elements with the Checkout Sessions API** (its BLIK footnote 4); separately listed Checkout Sessions and Payment Element support does not establish that combined path. The May 3 bank-redirects matrix marked BLIK SetupIntents, setup future usage, Subscriptions and Invoicing unsupported. Neither overview table establishes a particular Checkout setup/subscription mode or invoice collection method. See [[raw/stripe-payments-bank-redirects-2026-11-07|November 7 bank-redirects matrix]] and [[raw/stripe-bank-redirects-2025|May 3 bank-redirects matrix]].\n\n**Deferred intent scope:** the old BLIK page described client-side confirmation only in private preview, while the existing wiki source also stated deferred intent unsupported. The November BLIK overview says Payment Element does not support collecting payment details before PaymentIntent creation. The November bank-redirects guide says BLIK does not support the deferred-intent creation integration path. Preserve these as path- and date-specific restrictions; do not turn the old preview wording into a blanket November support claim.\n\n### April 2026 preview BLIK recurring Billing payments\n\nThe April 22, 2026 preview documents off-session recurring BLIK in Stripe Billing for Poland and PLN only, using Subscriptions, Invoices, and Checkout Sessions. Access requires account-level enablement through Stripe support. Model O flexible mandates allow variable amounts up to PLN 2,000 per transaction.\n\nThe changelog points to `mandate_options` for customer authorization and to `expires_after` for an authorization that is not perpetual. Those linked mandate examples are on Checkout Session Create. The prose says to include `blik` in Subscription Create `payment_method_types` or in the Checkout Session configuration. The REST table adds `payment_settings.payment_method_options.blik` on Subscription and Invoice Create, Update, and object, and `payment_method_options.blik` on Checkout Session Create. Its separate `payment_method_types` enum row covers Subscription and Invoice Create, Update, and object.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The release leaves full mandate inputs, bank and account enablement, exact variant coverage, and charge outcomes unspecified. See [[source-stripe-api-checkout-sessions-create#Session mode and payment methods|Checkout Session Create]], [[source-stripe-api-subscriptions-create|Subscription Create]], [[source-stripe-api-invoices-create|Invoice Create]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### September 2026 Endive BLIK recurring off-session payments\n\nThe September 30, 2026 Endive changelog describes recurring off-session BLIK in Poland through a customer mandate created with PaymentIntents or SetupIntents. Both `blik_payments` and `blik_recurring_payments` must be active. For Accounts v2, request the recurring capability under `configuration.merchant.capabilities` and monitor requirements and merchant capability status updates. For an existing one-time integration the note describes passing `mandate_data.customer_acceptance` to create a mandate. It also describes the BLIK `mandate_options` and `setup_future_usage=off_session` options (changelog raw lines 9–35).\n\n| REST surface | September changes |\n| --- | --- |\n| Accounts v1 and v2 | `blik_recurring_payments` on Create, Update and object, under merchant capabilities in v2. The v2 requirements and future-requirements capability restrictions and merchant capability status event also list the value. |\n| PaymentIntent | `payment_method_options.blik.mandate_options` and the `setup_future_usage` expansion from `none` to `none` or `off_session` on Create, Update, Confirm and object. |\n| SetupIntent and Checkout Session | `payment_method_options.blik` on SetupIntent Create, Update, Confirm and object and Checkout Session Create. |\n| Mandate and SetupAttempt | `payment_method_details.blik` on both objects. |\n| Subscription and Invoice | `payment_settings.payment_method_options.blik` and `payment_settings.payment_method_types` value `blik` on Create, Update and object. |\n\nThe prose also names BLIK `mandate_options` for SetupIntents and Checkout Sessions, Checkout `setup_intent_data` and `subscription_data` paths, Mandate `expires_at` and `type`, and automatic collection descriptions for Subscriptions, Invoices, Customers and Quotes. These details are separate from the narrower explicit REST rows (raw lines 18–23 and 39–54). The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 167–174).\n\nThe capture leaves the full nested option schema, eligible banks, individual account activation and charge outcomes unspecified. See [[source-stripe-blik-set-up-payment|BLIK setup]], [[source-stripe-blik-save-during-payment|saving during a payment]], and [[#April 2026 preview BLIK recurring Billing payments|the separate April Billing preview]].\n\n## Refunds and disputes\n\nFull and partial refunds are supported, but a BLIK refund must be submitted within **730 days** of payment. Refunds are asynchronous, cannot be canceled, and can take up to **120 minutes** depending on the bank. Check the Refund `status` or verified `refund.updated`/`refund.failed` event for final state. On failure, the amount returns to the merchant's Stripe balance, and the page says to refund the customer another way. Submission is not proof of refund completion. The May 3 capture stated only that refunds could be immediate or take hours; retain that as dated wording. Manual, partial, multi-, and over-capture are unsupported in the November capabilities table.\n\nBLIK supports full disputes, not partial disputes. Stripe withholds a disputed amount and notifies the merchant by Dashboard, email, and `charge.dispute.created`. Submit evidence within **12 calendar days** of dispute creation; the Dispute object's `evidence_details.due_by` gives its deadline. BLIK decides without a guaranteed timeframe. If the merchant wins, Stripe returns the disputed amount to its balance; if the customer wins, the charge remains. The November page says there is no dispute fee or appeal. Its generally **13-month** customer notification maximum for unauthorized transactions, subject to statutory exceptions, is a different clock from the merchant's 12-day evidence window.\n\n## Statement descriptors and enablement\n\nUse the full `statement_descriptor` for non-card BLIK; `statement_descriptor_suffix` is for cards. Direct charges use the connected account descriptor. Destination charges and separate charges and transfers use the platform descriptor by default; `on_behalf_of` selects the connected account descriptor. The bank may render the descriptor differently. For Stripe front-end products, enable BLIK in Dashboard payment-method settings; manual method lists follow the accept-payment guide.\n\n## Raw Sources\n\n- [[raw/stripe-payments-blik-2026-12-29|December 29, 2026 · BLIK payments]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-blik-recurring-off-session-payments-2026-11-07|September 2026 Endive BLIK recurring off-session payments]]\n- [[raw/stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07|April 2026 preview BLIK recurring Billing payments changelog]]\n- [[raw/stripe-payments-blik-2026-11-07|BLIK overview — November 7, 2026 full capture]]\n- [[raw/stripe-blik-2025|BLIK overview — May 3, 2026 capture; filename retains 2025 suffix]]\n",
+    "quotes": [
+      {
+        "text": "APAC: AU, HK, JP, SG",
+        "location": "L29"
+      },
+      {
+        "text": "✓ In-app payments [1]",
+        "location": "L165"
+      },
+      {
+        "text": "✓ Off-session payments (Private preview)",
+        "location": "L172"
+      },
+      {
+        "text": "1. Only supports one-time payments.",
+        "location": "L185"
+      },
+      {
+        "text": "Both capabilities must be active before you use `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`.",
+        "location": "L190"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3744-route",
+          "target_path": "wiki/concepts/stripe-blik.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-blik#December 29, 2026 · BLIK payments|BLIK payments]] — December 29, 2026 BLIK overview covering Polish customers, PLN limits, one-time in-app payments, off-session private preview and Connect mandate prerequisites",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-blik-2026-12-29.md",
+    "raw_sha256": "56498b493bdec9f577a95f797b3c77fe7b238ab8c96618c7d526a28c0a226984",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3744",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both complete captures support the dated comparison, current chapter and standalone answers. The location counts, one-time in-app restriction, off-session private preview, payment limits, authorization timing, mandate requirements and Connect capability sequence are accurate. The omitted Payment Element restriction is correctly treated as unresolved. All five quotes match their current locators. The reciprocal caption and destination are accurate. No material issues or unresolved local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3744-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T14:15:11+00:00",
+    "job": "S3744",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "65d94da363078e909e37e6b8844b4f2e69c38d99bfc1341ee59f366e084fe2d5",
+    "deadline": 165,
+    "bytes": 61695,
+    "thread_sha256": "d089ca44bea217044d48c1ba6736a9d60582d9bf9ede3f1968436700ddd589bd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22889,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 240,
+      "reasoning_output_tokens": 82
+    },
+    "end": "2026-12-29T14:15:27+00:00",
+    "elapsed": 15.862937125144526,
+    "answer": "a7456059937abaaec577581a62a2cf1264971395a74e127bcf827d085bba42d6"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T14:15:11+00:00",
+    "job": "S3744",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "65d94da363078e909e37e6b8844b4f2e69c38d99bfc1341ee59f366e084fe2d5",
+    "deadline": 165,
+    "bytes": 61695,
+    "thread_sha256": "d089ca44bea217044d48c1ba6736a9d60582d9bf9ede3f1968436700ddd589bd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22889,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 240,
+      "reasoning_output_tokens": 82
+    },
+    "end": "2026-12-29T14:15:27+00:00",
+    "elapsed": 15.862937125144526,
+    "answer": "a7456059937abaaec577581a62a2cf1264971395a74e127bcf827d085bba42d6"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 29,
+        "text": "APAC: AU, HK, JP, SG"
+      },
+      {
+        "line": 165,
+        "text": "✓ In-app payments [1]"
+      },
+      {
+        "line": 172,
+        "text": "✓ Off-session payments (Private preview)"
+      },
+      {
+        "line": 185,
+        "text": "1. Only supports one-time payments."
+      },
+      {
+        "line": 190,
+        "text": "Both capabilities must be active before you use `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 BLIK guide lists Hong Kong and Japan as additional business locations and supports in-app payments for one-time purchases only. It lists recurring payments as supported while marking off-session payments as private preview.",
+    "details": "- Customers in Poland pay in PLN. The minimum is 2.00 PLN, with a one-time maximum of 999,999.99 PLN and an off-session recurring maximum of 2,000 PLN per charge. Activation is immediate subject to review.\n- For recurring use, the customer authorizes a mandate in their bank app. Save during payment with a PaymentIntent using `setup_future_usage=off_session` or without payment with a SetupIntent using `usage=off_session`. On Connect, request `blik_payments` before `blik_recurring_payments` and ensure both are active on the platform and each participating connected account before setup. Collect a new mandate after revocation or expiry before making future off-session payments.",
+    "change": "November 7, 2026 listed 35 business locations, excluded in-app payments and listed off-session payments without a preview label (lines 19–30, 158–175). December 29, 2026 lists 37 locations including HK and JP, permits one-time in-app payments, explicitly lists Subscriptions and marks off-session payments private preview (lines 19–29, 165–185). December omits November’s Payment Element restriction on collecting details before creating a PaymentIntent, leaving that path unconfirmed. The customer market, currency, amounts and recurring setup requirements remain unchanged (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190).",
+    "locator": "Account eligibility and Payment support, lines 18–43. Mandates and Reusable BLIK payments, lines 131–155. Stripe product support and Connect account requirements, lines 157–190. Customer experience, lines 192–204.",
+    "caption": "December 29, 2026 BLIK overview covering Polish customers, PLN limits, one-time in-app payments, off-session private preview and Connect mandate prerequisites",
+    "definition": "",
+    "answers": [
+      "To accept BLIK from customers in Poland, present in PLN with a 2.00 PLN minimum, a 999,999.99 PLN one-time maximum and a 2,000 PLN maximum per off-session recurring charge. Activation is subject to review. The customer enters a six-digit code valid for 2 minutes and approves in their banking app within 60 seconds of payment initiation. Stripe normally receives the asynchronous result within 60 seconds, and mobile customers must return manually to see the status (December 29, 2026, lines 9–21, 35–45, 194–204). In-app support covers one-time payments only. Off-session payments are private preview. To reuse BLIK without another code, obtain the customer’s bank-app mandate and use a PaymentIntent with `setup_future_usage=off_session` during payment or a SetupIntent with `usage=off_session` without payment. After revocation or expiry, collect a new mandate before making future off-session payments. Connect requires active `blik_payments` on the platform and each accepting connected account. For recurring use, request it before `blik_recurring_payments` and activate both on the platform and each participating connected account before setup (lines 131–153, 165–190).",
+      "On November 7, 2026, Stripe listed 35 business locations, excluded in-app payments, listed Billing generally and showed off-session payments without a preview qualifier (lines 19–30, 158–175). On December 29, 2026, it added HK and JP for 37 locations, listed one-time in-app payments and Subscriptions, and labeled off-session payments private preview (lines 19–29, 165–185). The December table omits November’s explicit restriction on Payment Element collection before PaymentIntent creation, so it does not establish support for that path. Both captures retain Polish customers, PLN presentment, a 2.00 PLN minimum, a 999,999.99 PLN one-time maximum and a 2,000 PLN per-charge off-session recurring maximum. Both require bank-app mandate authorization for reuse and, on Connect, requesting `blik_payments` before `blik_recurring_payments` with both active on the platform and each relevant connected account before recurring setup (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T14:14:36+00:00",
+    "job": "S3744",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "6e5d75d4f35ec54a01e089ba7b3534bcba445f5b05a760d6aac93716a95c1bb3",
+    "deadline": 165,
+    "bytes": 60670,
+    "thread_sha256": "1288c2b138a29047a258e65719fc0ab58f76a27cedee2b60b3890363e4f9942f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22382,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1053,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:15:08+00:00",
+    "elapsed": 31.987120874924585,
+    "answer": "66c2549c75c81da2211bcbfb83e482737901b50f169ffd00782d82c0903a45fb"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T14:14:36+00:00",
+    "job": "S3744",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "6e5d75d4f35ec54a01e089ba7b3534bcba445f5b05a760d6aac93716a95c1bb3",
+    "deadline": 165,
+    "bytes": 60670,
+    "thread_sha256": "1288c2b138a29047a258e65719fc0ab58f76a27cedee2b60b3890363e4f9942f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22382,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1053,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:15:08+00:00",
+    "elapsed": 31.987120874924585,
+    "answer": "66c2549c75c81da2211bcbfb83e482737901b50f169ffd00782d82c0903a45fb"
+  },
+  "source/approved.json": {
+    "job": "S3744",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3744",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe: BLIK Payments\"\ntype: source\ndate_ingested: 2026-05-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/blik\"\nraw_files:\n  - \"stripe-payments-blik-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-blik-recurring-off-session-payments-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07.md\"\n  - \"stripe-payments-blik-2026-11-07.md\"\n  - \"stripe-blik-2025.md\"\ntags: [stripe, blik, poland, pln, bank-debit, recurring, disputes, connect]\n---\n\n## December 29, 2026 · BLIK payments\n\nStripe’s December 29, 2026 BLIK guide lists Hong Kong and Japan as additional business locations and supports in-app payments for one-time purchases only. It lists recurring payments as supported while marking off-session payments as private preview.\n\n- Customers in Poland pay in PLN. The minimum is 2.00 PLN, with a one-time maximum of 999,999.99 PLN and an off-session recurring maximum of 2,000 PLN per charge. Activation is immediate subject to review.\n- For recurring use, the customer authorizes a mandate in their bank app. Save during payment with a PaymentIntent using `setup_future_usage=off_session` or without payment with a SetupIntent using `usage=off_session`. On Connect, request `blik_payments` before `blik_recurring_payments` and ensure both are active on the platform and each participating connected account before setup. Collect a new mandate after revocation or expiry before making future off-session payments.\n\nNovember 7, 2026 listed 35 business locations, excluded in-app payments and listed off-session payments without a preview label (lines 19–30, 158–175). December 29, 2026 lists 37 locations including HK and JP, permits one-time in-app payments, explicitly lists Subscriptions and marks off-session payments private preview (lines 19–29, 165–185). December omits November’s Payment Element restriction on collecting details before creating a PaymentIntent, leaving that path unconfirmed. The customer market, currency, amounts and recurring setup requirements remain unchanged (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190).\n\nEvidence — [[raw/stripe-payments-blik-2026-12-29|BLIK payments, December 29]] · Account eligibility and Payment support, lines 18–43. Mandates and Reusable BLIK payments, lines 131–155. Stripe product support and Connect account requirements, lines 157–190. Customer experience, lines 192–204.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe November 7, 2026 BLIK overview describes a Polish-customer, PLN bank-debit method in which a customer enters a six-digit bank-app code and approves a bank push notification. It newly describes reusable BLIK PaymentMethods for off-session recurring payments, with a bank-app-authorized mandate. The May 3, 2026 capture instead called BLIK single use and recurring private preview. These are dated page descriptions, not evidence that a particular account, bank, or charge is enabled or successful. See [[stripe]], [[stripe-blik]], and [[stripe-bank-redirects]].\n\n## Customer payment and eligibility\n\nThe code is valid for **2 minutes**; the customer must approve within **60 seconds** after the payment starts, typically in under 10 seconds. The merchant page remains open without a browser redirect. Stripe says it normally receives BLIK's asynchronous result within 60 seconds; on mobile the customer manually returns to the merchant page. The overview table labels confirmation timing immediate and access instant provisional, while settlement follows the standard payout schedule. The table and flow are not proof of an individual successful payment or settlement.\n\nThe November capture lists Polish customers, PLN presentment, a **2.00 PLN** minimum, a **999,999.99 PLN** one-time maximum, and a **2,000 PLN per-charge** maximum for off-session recurring payments. Its business-location list has **35** entries; the May 3 list has **36**, including IS, which is absent from the November list. The previous wiki source's **37** count was not supported by its old raw list. A list change does not prove any individual merchant lost eligibility. Merchants and Connect platforms appear in the account table, but Stripe may review an account after activation and restrict the BLIK capability. The page says BLIK has no additional website requirement beyond Stripe account activation requirements.\n\n- [[source-stripe-api-charges-object#September 2024 Acacia BLIK buyer ID]] — 2024-09-30.acacia reference. Acacia BLIK Charge buyer identifier scope.\n\n- [[source-stripe-api-payment-methods-object#June 2026 Dahlia BLIK buyer ID]] — 2026-06-24.dahlia reference. Dated BLIK merchant-scoped identifier and separately named response surfaces.\n\n## Reuse, setup and Connect\n\nThe November overview marks BLIK **reusable** and recurring payments supported. A customer authorizes future off-session charges during initial recurring setup in their bank app; Stripe associates the mandate with the reusable PaymentMethod. To save during an initial payment, use a PaymentIntent with `setup_future_usage=off_session`; to set up without an initial payment, use a SetupIntent with `usage=off_session`. Future charges can use the reusable PaymentMethod without a new BLIK code while the mandate remains valid. Detaching the PaymentMethod unregisters the alias; the customer may revoke authorization in the bank app, and a new mandate is needed after revocation or expiry. Setup and mandate authorization are distinct from a future charge and its outcome.\n\nConnect acceptance requires `blik_payments` active on the platform and each accepting connected account. For recurring BLIK, request `blik_payments` before `blik_recurring_payments`, and have **both active** on the platform and each relevant connected account before using `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`. The captured broad support table does not prove account or bank enablement.\n\nThe overview supports Checkout Sessions, PaymentIntents, PaymentIntents with setup_future_usage, SetupIntents, off-session payments, Billing, Invoicing, Customer Portal, Connect, Payment Links, full-page and embedded Checkout, and Payment Element. It excludes Express Checkout Element, Payment Method Messaging Element, Terminal, Managed Payments and an \"in-app payments\" category. BLIK's same-day bank-redirects matrix also marks BLIK SetupIntents, setup future usage, Subscriptions and Invoicing supported; it separately marks Mobile Payment Element supported. The two tables use different \"in-app payments\" and \"Mobile Payment Element\" labels, so neither label alone resolves a specific mobile integration. The November bank-redirects matrix also marks BLIK Payment Element unsupported **when using Elements with the Checkout Sessions API** (its BLIK footnote 4); separately listed Checkout Sessions and Payment Element support does not establish that combined path. The May 3 bank-redirects matrix marked BLIK SetupIntents, setup future usage, Subscriptions and Invoicing unsupported. Neither overview table establishes a particular Checkout setup/subscription mode or invoice collection method. See [[raw/stripe-payments-bank-redirects-2026-11-07|November 7 bank-redirects matrix]] and [[raw/stripe-bank-redirects-2025|May 3 bank-redirects matrix]].\n\n**Deferred intent scope:** the old BLIK page described client-side confirmation only in private preview, while the existing wiki source also stated deferred intent unsupported. The November BLIK overview says Payment Element does not support collecting payment details before PaymentIntent creation. The November bank-redirects guide says BLIK does not support the deferred-intent creation integration path. Preserve these as path- and date-specific restrictions; do not turn the old preview wording into a blanket November support claim.\n\n### April 2026 preview BLIK recurring Billing payments\n\nThe April 22, 2026 preview documents off-session recurring BLIK in Stripe Billing for Poland and PLN only, using Subscriptions, Invoices, and Checkout Sessions. Access requires account-level enablement through Stripe support. Model O flexible mandates allow variable amounts up to PLN 2,000 per transaction.\n\nThe changelog points to `mandate_options` for customer authorization and to `expires_after` for an authorization that is not perpetual. Those linked mandate examples are on Checkout Session Create. The prose says to include `blik` in Subscription Create `payment_method_types` or in the Checkout Session configuration. The REST table adds `payment_settings.payment_method_options.blik` on Subscription and Invoice Create, Update, and object, and `payment_method_options.blik` on Checkout Session Create. Its separate `payment_method_types` enum row covers Subscription and Invoice Create, Update, and object.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The release leaves full mandate inputs, bank and account enablement, exact variant coverage, and charge outcomes unspecified. See [[source-stripe-api-checkout-sessions-create#Session mode and payment methods|Checkout Session Create]], [[source-stripe-api-subscriptions-create|Subscription Create]], [[source-stripe-api-invoices-create|Invoice Create]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### September 2026 Endive BLIK recurring off-session payments\n\nThe September 30, 2026 Endive changelog describes recurring off-session BLIK in Poland through a customer mandate created with PaymentIntents or SetupIntents. Both `blik_payments` and `blik_recurring_payments` must be active. For Accounts v2, request the recurring capability under `configuration.merchant.capabilities` and monitor requirements and merchant capability status updates. For an existing one-time integration the note describes passing `mandate_data.customer_acceptance` to create a mandate. It also describes the BLIK `mandate_options` and `setup_future_usage=off_session` options (changelog raw lines 9–35).\n\n| REST surface | September changes |\n| --- | --- |\n| Accounts v1 and v2 | `blik_recurring_payments` on Create, Update and object, under merchant capabilities in v2. The v2 requirements and future-requirements capability restrictions and merchant capability status event also list the value. |\n| PaymentIntent | `payment_method_options.blik.mandate_options` and the `setup_future_usage` expansion from `none` to `none` or `off_session` on Create, Update, Confirm and object. |\n| SetupIntent and Checkout Session | `payment_method_options.blik` on SetupIntent Create, Update, Confirm and object and Checkout Session Create. |\n| Mandate and SetupAttempt | `payment_method_details.blik` on both objects. |\n| Subscription and Invoice | `payment_settings.payment_method_options.blik` and `payment_settings.payment_method_types` value `blik` on Create, Update and object. |\n\nThe prose also names BLIK `mandate_options` for SetupIntents and Checkout Sessions, Checkout `setup_intent_data` and `subscription_data` paths, Mandate `expires_at` and `type`, and automatic collection descriptions for Subscriptions, Invoices, Customers and Quotes. These details are separate from the narrower explicit REST rows (raw lines 18–23 and 39–54). The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 167–174).\n\nThe capture leaves the full nested option schema, eligible banks, individual account activation and charge outcomes unspecified. See [[source-stripe-blik-set-up-payment|BLIK setup]], [[source-stripe-blik-save-during-payment|saving during a payment]], and [[#April 2026 preview BLIK recurring Billing payments|the separate April Billing preview]].\n\n## Refunds and disputes\n\nFull and partial refunds are supported, but a BLIK refund must be submitted within **730 days** of payment. Refunds are asynchronous, cannot be canceled, and can take up to **120 minutes** depending on the bank. Check the Refund `status` or verified `refund.updated`/`refund.failed` event for final state. On failure, the amount returns to the merchant's Stripe balance, and the page says to refund the customer another way. Submission is not proof of refund completion. The May 3 capture stated only that refunds could be immediate or take hours; retain that as dated wording. Manual, partial, multi-, and over-capture are unsupported in the November capabilities table.\n\nBLIK supports full disputes, not partial disputes. Stripe withholds a disputed amount and notifies the merchant by Dashboard, email, and `charge.dispute.created`. Submit evidence within **12 calendar days** of dispute creation; the Dispute object's `evidence_details.due_by` gives its deadline. BLIK decides without a guaranteed timeframe. If the merchant wins, Stripe returns the disputed amount to its balance; if the customer wins, the charge remains. The November page says there is no dispute fee or appeal. Its generally **13-month** customer notification maximum for unauthorized transactions, subject to statutory exceptions, is a different clock from the merchant's 12-day evidence window.\n\n## Statement descriptors and enablement\n\nUse the full `statement_descriptor` for non-card BLIK; `statement_descriptor_suffix` is for cards. Direct charges use the connected account descriptor. Destination charges and separate charges and transfers use the platform descriptor by default; `on_behalf_of` selects the connected account descriptor. The bank may render the descriptor differently. For Stripe front-end products, enable BLIK in Dashboard payment-method settings; manual method lists follow the accept-payment guide.\n\n## Raw Sources\n\n- [[raw/stripe-payments-blik-2026-12-29|December 29, 2026 · BLIK payments]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-blik-recurring-off-session-payments-2026-11-07|September 2026 Endive BLIK recurring off-session payments]]\n- [[raw/stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07|April 2026 preview BLIK recurring Billing payments changelog]]\n- [[raw/stripe-payments-blik-2026-11-07|BLIK overview — November 7, 2026 full capture]]\n- [[raw/stripe-blik-2025|BLIK overview — May 3, 2026 capture; filename retains 2025 suffix]]\n",
+      "quotes": [
+        {
+          "text": "APAC: AU, HK, JP, SG",
+          "location": "L29"
+        },
+        {
+          "text": "✓ In-app payments [1]",
+          "location": "L165"
+        },
+        {
+          "text": "✓ Off-session payments (Private preview)",
+          "location": "L172"
+        },
+        {
+          "text": "1. Only supports one-time payments.",
+          "location": "L185"
+        },
+        {
+          "text": "Both capabilities must be active before you use `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`.",
+          "location": "L190"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3744-route",
+            "target_path": "wiki/concepts/stripe-blik.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-blik#December 29, 2026 · BLIK payments|BLIK payments]] — December 29, 2026 BLIK overview covering Polish customers, PLN limits, one-time in-app payments, off-session private preview and Connect mandate prerequisites",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-blik-2026-12-29.md",
+      "raw_sha256": "56498b493bdec9f577a95f797b3c77fe7b238ab8c96618c7d526a28c0a226984",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 29,
+          "text": "APAC: AU, HK, JP, SG"
+        },
+        {
+          "line": 165,
+          "text": "✓ In-app payments [1]"
+        },
+        {
+          "line": 172,
+          "text": "✓ Off-session payments (Private preview)"
+        },
+        {
+          "line": 185,
+          "text": "1. Only supports one-time payments."
+        },
+        {
+          "line": 190,
+          "text": "Both capabilities must be active before you use `setup_future_usage=off_session` or a SetupIntent with `usage=off_session`."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 BLIK guide lists Hong Kong and Japan as additional business locations and supports in-app payments for one-time purchases only. It lists recurring payments as supported while marking off-session payments as private preview.",
+      "details": "- Customers in Poland pay in PLN. The minimum is 2.00 PLN, with a one-time maximum of 999,999.99 PLN and an off-session recurring maximum of 2,000 PLN per charge. Activation is immediate subject to review.\n- For recurring use, the customer authorizes a mandate in their bank app. Save during payment with a PaymentIntent using `setup_future_usage=off_session` or without payment with a SetupIntent using `usage=off_session`. On Connect, request `blik_payments` before `blik_recurring_payments` and ensure both are active on the platform and each participating connected account before setup. Collect a new mandate after revocation or expiry before making future off-session payments.",
+      "change": "November 7, 2026 listed 35 business locations, excluded in-app payments and listed off-session payments without a preview label (lines 19–30, 158–175). December 29, 2026 lists 37 locations including HK and JP, permits one-time in-app payments, explicitly lists Subscriptions and marks off-session payments private preview (lines 19–29, 165–185). December omits November’s Payment Element restriction on collecting details before creating a PaymentIntent, leaving that path unconfirmed. The customer market, currency, amounts and recurring setup requirements remain unchanged (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190).",
+      "locator": "Account eligibility and Payment support, lines 18–43. Mandates and Reusable BLIK payments, lines 131–155. Stripe product support and Connect account requirements, lines 157–190. Customer experience, lines 192–204.",
+      "caption": "December 29, 2026 BLIK overview covering Polish customers, PLN limits, one-time in-app payments, off-session private preview and Connect mandate prerequisites",
+      "definition": "",
+      "answers": [
+        "To accept BLIK from customers in Poland, present in PLN with a 2.00 PLN minimum, a 999,999.99 PLN one-time maximum and a 2,000 PLN maximum per off-session recurring charge. Activation is subject to review. The customer enters a six-digit code valid for 2 minutes and approves in their banking app within 60 seconds of payment initiation. Stripe normally receives the asynchronous result within 60 seconds, and mobile customers must return manually to see the status (December 29, 2026, lines 9–21, 35–45, 194–204). In-app support covers one-time payments only. Off-session payments are private preview. To reuse BLIK without another code, obtain the customer’s bank-app mandate and use a PaymentIntent with `setup_future_usage=off_session` during payment or a SetupIntent with `usage=off_session` without payment. After revocation or expiry, collect a new mandate before making future off-session payments. Connect requires active `blik_payments` on the platform and each accepting connected account. For recurring use, request it before `blik_recurring_payments` and activate both on the platform and each participating connected account before setup (lines 131–153, 165–190).",
+        "On November 7, 2026, Stripe listed 35 business locations, excluded in-app payments, listed Billing generally and showed off-session payments without a preview qualifier (lines 19–30, 158–175). On December 29, 2026, it added HK and JP for 37 locations, listed one-time in-app payments and Subscriptions, and labeled off-session payments private preview (lines 19–29, 165–185). The December table omits November’s explicit restriction on Payment Element collection before PaymentIntent creation, so it does not establish support for that path. Both captures retain Polish customers, PLN presentment, a 2.00 PLN minimum, a 999,999.99 PLN one-time maximum and a 2,000 PLN per-charge off-session recurring maximum. Both require bank-app mandate authorization for reuse and, on Connect, requesting `blik_payments` before `blik_recurring_payments` with both active on the platform and each relevant connected account before recurring setup (November lines 35–46, 126–146, 179–181 and December lines 35–45, 133–153, 188–190)."
+      ]
+    },
+    "review": {
+      "job_id": "S3744",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both complete captures support the dated comparison, current chapter and standalone answers. The location counts, one-time in-app restriction, off-session private preview, payment limits, authorization timing, mandate requirements and Connect capability sequence are accurate. The omitted Payment Element restriction is correctly treated as unresolved. All five quotes match their current locators. The reciprocal caption and destination are accurate. No material issues or unresolved local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3744-route"
+      ]
+    },
+    "review_sha256": "a7456059937abaaec577581a62a2cf1264971395a74e127bcf827d085bba42d6",
+    "worker_sha256": "66c2549c75c81da2211bcbfb83e482737901b50f169ffd00782d82c0903a45fb",
+    "baseline": "37a46a5b6ec33029a7ae7bce8e0ea663c952eb11dfc9e005ba4b371fe49d79a8"
+  }
+}

@@ -1,0 +1,67 @@
+--- raw/stripe-payments-without-card-authentication-2026-11-07.md
++++ raw/stripe-payments-without-card-authentication-2026-12-29.md
+@@ -8,7 +8,7 @@
+ 
+ Banks in regions such as Europe and India often require two-factor authentication to confirm a purchase. If you primarily do business in the US and Canada, ignoring *card authentication* (A bank might require the customer to authenticate a card payment before processing. Implementation varies by bank but commonly consists of a customer entering in a security code sent to their phone) can simplify your integration, as banks rarely request it in these regions.
+ 
+-When a bank requires authentication, this basic integration immediately declines the payment (similar to a card decline), instead of handling authentication to complete the payment asynchronously. The benefit is that the payment succeeds or declines immediately and payment confirmation happens on the server, so you can handle immediate post-payment actions without a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests).
++When a bank requires authentication, this basic integration immediately declines the payment (similar to a card decline), instead of handling authentication to complete the payment asynchronously. The benefit is that the payment succeeds or declines immediately and payment confirmation happens on the server, so you can handle immediate post-payment actions without a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination).
+ 
+ ### How it compares to the global integration
+ 
+@@ -296,25 +296,20 @@
+ #### curl
+ 
+ ```curl
+-# Check the status of the PaymentIntent to make sure it succeeded
+-
++# Create and confirm the PaymentIntent immediately. If the payment requires
++# any follow-up actions from the customer, like two-factor authentication,
++# Stripe returns an error and you need to prompt them for a new payment method.
+ curl https://api.stripe.com/v1/payment_intents \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d amount=1099 \
+   -d currency=usd \
+-
+-# A PaymentIntent can be confirmed some time after creation,
+-# but here we want to confirm (collect payment) immediately.
++  -d "allowed_payment_method_types[]"=card \
+   -d confirm=true \
+   -d payment_method="{{PAYMENT_METHOD_ID}}" \
+-
+-# If the payment requires any follow-up actions from the
+-# customer, like two-factor authentication, Stripe will error
+-# and you will need to prompt them for a new payment method.
+   -d error_on_requires_action=true
+ ```
+ 
+-> If you set [error_on_requires_action](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-error_on_requires_action) to `true` when confirming a payment, Stripe automatically fails the payment if it requires two-factor authentication from the user.
++> If you set [error_on_requires_action](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-error_on_requires_action) to `true` when confirming a payment, Stripe automatically fails the payment if it requires two-factor authentication from the user. You can’t use `error_on_requires_action` with payment methods managed in the Dashboard, so restrict the PaymentIntent to cards with [allowed_payment_method_types](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-allowed_payment_method_types).
+ 
+ #### Payment Intents API response
+ 
+@@ -325,22 +320,11 @@
+   "id": "pi_0FdpcX589O8KAxCGR6tGNyWj",
+   "object": "payment_intent",
+   "amount": 1099,
+-  "charges": {
+-    "object": "list",
+-    "data": [
+-      {
+-        "id": "ch_GA9w4aF29fYajT",
+-        "object": "charge",
+-        "amount": 1099,
+-        "refunded": false,
+-        "status": "succeeded",
+-      }
+-    ]
+-  },
+   "client_secret": "pi_0FdpcX589O8KAxCGR6tGNyWj_secret_e00tjcVrSv2tjjufYqPNZBKZc",
+   "currency": "usd",
+   "last_payment_error": null,
+-  "status": "succeeded",
++  "latest_charge": "ch_GA9w4aF29fYajT",
++  "status": "succeeded"
+ }
+ ```
+ 

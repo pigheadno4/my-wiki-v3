@@ -1,0 +1,216 @@
+{
+  "order": {
+    "job_id": "tax-zero-tax",
+    "canonical_url": "https://docs.stripe.com/tax/zero-tax",
+    "raw_path": "raw/stripe-tax-zero-tax-2026-11-07.md",
+    "raw_sha256": "978dc784d47e6da1defff37e04f30d2e5655f143e138fc24c8e5296c675b8c71",
+    "raw_lines": 164,
+    "complete_lines": [
+      1,
+      164
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-tax",
+      "stripe-subscriptions",
+      "stripe-payment-links",
+      "stripe-tax-id-element",
+      "stripe-tax-reporting-forms",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-tax",
+      "source-stripe-tax-ai",
+      "source-stripe-api-tax-calculations-create",
+      "source-stripe-api-tax-calculations-retrieve",
+      "source-stripe-api-tax-codes-list"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "tax-zero-tax",
+          "start": 1797948411.979358,
+          "end": 1797948462.137525,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 50.158167123794556,
+          "bytes": 54375,
+          "usage": {
+            "input_tokens": 30121,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1147,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "305aa09dd6f2bf0c38f14f76eb1cfed211dd0514ee65ff52848785169cc520d3",
+          "session_sha256": "b3548503496d72fd9cfa9a51d2343e3674f5f997a142c98bd004ffe32766669b",
+          "answer_sha256": "9daaa77c75911908199f3708e34c90093a2181456114e2971edeeafb3bb2857c"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "`not_collecting` is ambiguous: it means either no active registration in the customer’s jurisdiction **or** a Nontaxable product tax code (`txcd_00000000`) on the product. Check the product’s tax code before concluding it’s a registration gap.",
+              "location": "L55"
+            },
+            {
+              "text": "Stripe Tax automatically applies the reverse charge based on the presence of a tax ID and the jurisdictions involved in the transaction.",
+              "location": "L97"
+            },
+            {
+              "text": "For transactions with inclusive tax behavior, the reverse charge doesn’t affect the total amount paid by the customer.",
+              "location": "L99"
+            },
+            {
+              "text": "Stripe Tax doesn’t validate required documentation for supporting an exemption, such as customer exemption certificates.",
+              "location": "L107"
+            },
+            {
+              "text": "If the address is ambiguous between multiple excluded territories, the tax calculation returns an error because Stripe Tax can’t resolve the location.",
+              "location": "L117"
+            }
+          ],
+          "title": "Zero tax amounts and reverse charges",
+          "summary": "The November 7, 2026 Stripe Tax guide explained how to diagnose a zero tax amount using `taxability_reason`, how reverse charges and exemptions affected invoices and inclusive prices, and how excluded territories affected calculation and fees. A zero tax amount did not imply a zero transaction amount.",
+          "details": "- `not_collecting` could mean either no active registration in the customer’s jurisdiction or an explicit Nontaxable product code (`txcd_00000000`). The guide recommended checking the product code first. Registration and collection obligations varied by jurisdiction and could arise from physical presence or sales thresholds (L51–60, L76–82).\n- `product_exempt` identified an exempt product, `customer_exempt` an exempt customer and `reverse_charge` a transaction where the customer accounted for VAT. `not_supported` indicated an unsupported country, territory or product in the relevant jurisdiction. `not_subject_to_tax` covered jurisdictions without a tax, transactions the country chose not to tax and sales outside the scope of tax (L61–67).\n- `product_exempt_holiday` identified a US sales tax holiday. `portion_product_exempt` indicated a tier rule exempting part of the amount, potentially with multiple treatments or rates. `zero_rated` indicated a taxable transaction at a zero rate (L68–70).\n- Depending on the jurisdiction, sellers typically could not reclaim related input VAT for exempt products but usually could for zero-rated products. Unless the merchant explicitly assigned `txcd_00000000`, Stripe Tax automatically determined exemption or zero rating (L84–91).\n- Reverse charge was common in cross-border B2B services. The customer had to calculate and remit tax, while the seller identified reverse charge on the invoice and excluded tax from its total. Stripe Tax applied reverse charge automatically based on tax ID presence and the jurisdictions involved. Merchants could also set the customer’s reverse charge status through the API or Dashboard (L93–97).\n- For both reverse charges and exempt customers, inclusive pricing kept the customer’s total unchanged. The unit price equaled the inclusive price when tax was zero and the inclusive price less tax when tax was positive (L99, L105).\n- Customer exemption eligibility depended on jurisdiction. The guide instructed merchants to set exempt status in the Dashboard or set `Customer.tax_exempt` to `exempt` through the API and provide the customer ID when creating a subscription, invoice or Checkout Session. Stripe Tax did not validate exemption documentation. Merchants were responsible for determining and meeting any obligations to validate status and collect documentation (L101–107).\n- Stripe Tax did not automatically calculate tax in the listed territories even with parent-country registration. That registration triggered Stripe Tax fees on transactions in those excluded territories. Where collection was necessary, the guide described merchant-defined manual fallback rates for cases where automatic tax could not calculate tax. Local tax treatment could differ from the parent country’s (L109–115).\n- Stripe Tax identified territories from address country, postal, state or province codes. Ambiguity between an excluded territory and its parent country defaulted to the excluded territory. Ambiguity between multiple excluded territories returned a calculation error (L115–119).\n- The November 2026 exclusions table listed Denmark (Faroe Islands, Greenland), Finland (Åland Islands), France (French Guyana, French Polynesia, Guadalupe, Martinique, Mayotte, New Caledonia, Reunion, Saint Barthélemy, Saint Martin, Saint Pierre and Miquelon, Wallis and Futuna), Greece (Mount Athos), Isle of Man (Isle of Man), Italy (Campione d’Italia, Livigno, Vatican City) and Monaco (Monaco) (L121–142).\n- The same table listed the Netherlands (Bonaire, Curacao, Saba, Sint Eustatius, Sint Maarten), Norway (Jan Mayen, Svalbard), Portugal (Azores, Madeira), Spain (Ceuta, Melilla) and the United Kingdom (British Virgin Islands, Channel Islands including Guernsey and Jersey, Falkland Islands, Gibraltar) (L143–157).",
+          "concept_note": "November 2026 guide to zero tax reasons, reverse charges, exemption documentation, inclusive pricing and excluded territory rules.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "tax-zero-tax",
+          "start": 1797948462.143295,
+          "end": 1797948485.7137458,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 23.57045078277588,
+          "bytes": 57630,
+          "usage": {
+            "input_tokens": 30927,
+            "cached_input_tokens": 17792,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 126,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "07a9368d0a147069cc938d8e9c09eec1eef15ffeef7da62337bf21fe01ad2396",
+          "session_sha256": "e8b9986986910409637ee1bf1f65b02750552809bc778902a138996d5d7ce1ca",
+          "answer_sha256": "5b28d646f4b8475ab5e0151130f20019a076c773c21288630df36f8afc070af9"
+        },
+        "result": {
+          "job_id": "tax-zero-tax",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately preserves the taxability reasons, jurisdictional qualifications, reverse charge responsibilities, inclusive pricing effects, exemption documentation duties and dated territory list. It distinguishes zero tax from a zero transaction amount and correctly describes excluded territory fees, fallback rules and address ambiguity. All five quotes match the supplied raw. The reciprocal link belongs under Sources in the Stripe Tax concept and accurately describes the dedicated source.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "tax-zero-tax"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "tax-zero-tax",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Zero tax amounts and reverse charges\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/zero-tax\"\nraw_files:\n  - \"stripe-tax-zero-tax-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## Overview\n\nThe November 7, 2026 Stripe Tax guide explained how to diagnose a zero tax amount using `taxability_reason`, how reverse charges and exemptions affected invoices and inclusive prices, and how excluded territories affected calculation and fees. A zero tax amount did not imply a zero transaction amount.\n\n## Key takeaways and detail locators\n\n- `not_collecting` could mean either no active registration in the customer’s jurisdiction or an explicit Nontaxable product code (`txcd_00000000`). The guide recommended checking the product code first. Registration and collection obligations varied by jurisdiction and could arise from physical presence or sales thresholds (L51–60, L76–82).\n- `product_exempt` identified an exempt product, `customer_exempt` an exempt customer and `reverse_charge` a transaction where the customer accounted for VAT. `not_supported` indicated an unsupported country, territory or product in the relevant jurisdiction. `not_subject_to_tax` covered jurisdictions without a tax, transactions the country chose not to tax and sales outside the scope of tax (L61–67).\n- `product_exempt_holiday` identified a US sales tax holiday. `portion_product_exempt` indicated a tier rule exempting part of the amount, potentially with multiple treatments or rates. `zero_rated` indicated a taxable transaction at a zero rate (L68–70).\n- Depending on the jurisdiction, sellers typically could not reclaim related input VAT for exempt products but usually could for zero-rated products. Unless the merchant explicitly assigned `txcd_00000000`, Stripe Tax automatically determined exemption or zero rating (L84–91).\n- Reverse charge was common in cross-border B2B services. The customer had to calculate and remit tax, while the seller identified reverse charge on the invoice and excluded tax from its total. Stripe Tax applied reverse charge automatically based on tax ID presence and the jurisdictions involved. Merchants could also set the customer’s reverse charge status through the API or Dashboard (L93–97).\n- For both reverse charges and exempt customers, inclusive pricing kept the customer’s total unchanged. The unit price equaled the inclusive price when tax was zero and the inclusive price less tax when tax was positive (L99, L105).\n- Customer exemption eligibility depended on jurisdiction. The guide instructed merchants to set exempt status in the Dashboard or set `Customer.tax_exempt` to `exempt` through the API and provide the customer ID when creating a subscription, invoice or Checkout Session. Stripe Tax did not validate exemption documentation. Merchants were responsible for determining and meeting any obligations to validate status and collect documentation (L101–107).\n- Stripe Tax did not automatically calculate tax in the listed territories even with parent-country registration. That registration triggered Stripe Tax fees on transactions in those excluded territories. Where collection was necessary, the guide described merchant-defined manual fallback rates for cases where automatic tax could not calculate tax. Local tax treatment could differ from the parent country’s (L109–115).\n- Stripe Tax identified territories from address country, postal, state or province codes. Ambiguity between an excluded territory and its parent country defaulted to the excluded territory. Ambiguity between multiple excluded territories returned a calculation error (L115–119).\n- The November 2026 exclusions table listed Denmark (Faroe Islands, Greenland), Finland (Åland Islands), France (French Guyana, French Polynesia, Guadalupe, Martinique, Mayotte, New Caledonia, Reunion, Saint Barthélemy, Saint Martin, Saint Pierre and Miquelon, Wallis and Futuna), Greece (Mount Athos), Isle of Man (Isle of Man), Italy (Campione d’Italia, Livigno, Vatican City) and Monaco (Monaco) (L121–142).\n- The same table listed the Netherlands (Bonaire, Curacao, Saba, Sint Eustatius, Sint Maarten), Norway (Jan Mayen, Svalbard), Portugal (Azores, Madeira), Spain (Ceuta, Melilla) and the United Kingdom (British Virgin Islands, Channel Islands including Guernsey and Jersey, Falkland Islands, Gibraltar) (L143–157).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-zero-tax-2026-11-07|tax/zero-tax · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "`not_collecting` is ambiguous: it means either no active registration in the customer’s jurisdiction **or** a Nontaxable product tax code (`txcd_00000000`) on the product. Check the product’s tax code before concluding it’s a registration gap.",
+            "location": "L55"
+          },
+          {
+            "text": "Stripe Tax automatically applies the reverse charge based on the presence of a tax ID and the jurisdictions involved in the transaction.",
+            "location": "L97"
+          },
+          {
+            "text": "For transactions with inclusive tax behavior, the reverse charge doesn’t affect the total amount paid by the customer.",
+            "location": "L99"
+          },
+          {
+            "text": "Stripe Tax doesn’t validate required documentation for supporting an exemption, such as customer exemption certificates.",
+            "location": "L107"
+          },
+          {
+            "text": "If the address is ambiguous between multiple excluded territories, the tax calculation returns an error because Stripe Tax can’t resolve the location.",
+            "location": "L117"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "tax-zero-tax",
+              "target_path": "wiki/concepts/stripe-tax.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-tax-zero-tax]] — November 2026 guide to zero tax reasons, reverse charges, exemption documentation, inclusive pricing and excluded territory rules.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-tax-zero-tax-2026-11-07.md",
+        "raw_sha256": "978dc784d47e6da1defff37e04f30d2e5655f143e138fc24c8e5296c675b8c71",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "`not_collecting` is ambiguous: it means either no active registration in the customer’s jurisdiction **or** a Nontaxable product tax code (`txcd_00000000`) on the product. Check the product’s tax code before concluding it’s a registration gap.",
+          "line": 55
+        },
+        {
+          "text": "Stripe Tax automatically applies the reverse charge based on the presence of a tax ID and the jurisdictions involved in the transaction.",
+          "line": 97
+        },
+        {
+          "text": "For transactions with inclusive tax behavior, the reverse charge doesn’t affect the total amount paid by the customer.",
+          "line": 99
+        },
+        {
+          "text": "Stripe Tax doesn’t validate required documentation for supporting an exemption, such as customer exemption certificates.",
+          "line": 107
+        },
+        {
+          "text": "If the address is ambiguous between multiple excluded territories, the tax calculation returns an error because Stripe Tax can’t resolve the location.",
+          "line": 117
+        }
+      ],
+      "input": {
+        "job_id": "tax-zero-tax",
+        "canonical_url": "https://docs.stripe.com/tax/zero-tax",
+        "raw_path": "raw/stripe-tax-zero-tax-2026-11-07.md",
+        "raw_sha256": "978dc784d47e6da1defff37e04f30d2e5655f143e138fc24c8e5296c675b8c71",
+        "complete_lines": [
+          1,
+          164
+        ],
+        "target": "wiki/sources/source-stripe-tax-zero-tax.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-tax.md",
+        "concept_sha256": "4f61ccbc891f7c3022bd85c7cc1a374c8cb46c063ad3734035eba9ada2221fbb",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

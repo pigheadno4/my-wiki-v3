@@ -1,0 +1,64 @@
+--- raw/stripe-payments-save-card-without-authentication-2026-11-07.md
++++ raw/stripe-payments-save-card-without-authentication-2026-12-29.md
+@@ -29,7 +29,7 @@
+ 
+ Always load Stripe.js directly from js.stripe.com to remain PCI compliant. Don’t include the script in a bundle or host a copy of it yourself.
+ 
+-To best take advantage of the Stripe [advanced fraud functionality](https://docs.stripe.com/radar.md), include this script on every page on your site, not the checkout page only. Including the script on every page [allows Stripe to detect suspicious behavior](https://docs.stripe.com/disputes/prevention/advanced-fraud-detection.md) that might indicate fraud when users browse your website.
++To best take advantage of the Stripe [advanced fraud functionality](https://docs.stripe.com/radar.md), include this script on every page on your site, not the checkout page only. Including the script on every page [allows Stripe to detect suspicious behavior](https://docs.stripe.com/risk/fraud/advanced-fraud-detection.md) that might indicate fraud when users browse your website.
+ 
+ ### Add Elements to your page
+ 
+@@ -110,12 +110,12 @@
+ 
+ ## Save the card [Server-side]
+ 
+-Save the card by attaching the PaymentMethod to a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments). You can use the `Customer` object to store other information about your customer, such as shipping details and email address.
++Save the card by attaching the PaymentMethod to a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments). You can use the `Customer` object to store other information about your customer, such as shipping details and email address.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/customers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d payment_method={{PAYMENT_METHOD_ID}}
++  -d "payment_method={{PAYMENT_METHOD_ID}}"
+ ```
+ 
+ If you have an existing Customer, you can attach the PaymentMethod to that object instead.
+@@ -137,7 +137,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/payment_methods \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d type=card
+ ```
+ 
+@@ -150,7 +150,7 @@
+   -d type=card
+ ```
+ 
+-Use the PaymentMethod ID and the Customer ID to create a new PaymentIntent. Set [error_on_requires_action](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-error_on_requires_action) to `true` to decline payments that require any actions from your customer, such as two-factor authentication.
++Use the PaymentMethod ID and the Customer ID to create a new PaymentIntent. Set [error_on_requires_action](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-error_on_requires_action) to `true` to decline payments that require any actions from your customer, such as two-factor authentication. You can’t use `error_on_requires_action` with payment methods managed in the Dashboard, so restrict the PaymentIntent to cards with [allowed_payment_method_types](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-allowed_payment_method_types).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+@@ -158,7 +158,8 @@
+   -d amount=1099 \
+   -d currency=usd \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d payment_method={{PAYMENT_METHOD_ID}} \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "allowed_payment_method_types[]=card" \
+   -d error_on_requires_action=true \
+   -d confirm=true \
+   --data-urlencode "return_url=https://example.com/return"
+@@ -178,7 +179,8 @@
+   -d amount=1099 \
+   -d currency=usd \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d payment_method={{PAYMENT_METHOD_ID}} \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "allowed_payment_method_types[]=card" \
+   -d error_on_requires_action=true \
+   -d confirm=true \
+   -d setup_future_usage=on_session \

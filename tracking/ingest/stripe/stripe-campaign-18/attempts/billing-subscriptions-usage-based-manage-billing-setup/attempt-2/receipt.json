@@ -1,0 +1,87 @@
+{
+  "job_id": "billing-subscriptions-usage-based-manage-billing-setup",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/manage-billing-setup",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md",
+  "raw_sha256": "b26319fc41fe483cc29cff48cbb4b42ac007a465b754a9886ed99bd2fabb659e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 117
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Quantity transformation isn’t compatible with",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:15"
+    },
+    {
+      "text": "No line item is created; the pre-swap amount isn’t charged.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:55"
+    },
+    {
+      "text": "A line item for the pre-swap amount is added to the next or period-end invoice.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:56"
+    },
+    {
+      "text": "A line item for the pre-swap amount is generated and an invoice is issued immediately at swap time.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:57"
+    },
+    {
+      "text": "the final invoice at the end of the period includes metered usage from the last billing period.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-manage-billing-setup-2026-11-07.md:117"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe provider root."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 298-307",
+      "finding": "Existing management guide and thresholds."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-manage-setup.md",
+      "scope": "lines 1-48",
+      "finding": "May source with generic immediate item claim, and existing route."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 173-184",
+      "finding": "Repeats the historical flexible mid-cycle immediate-item wording."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-subscription-items-delete.md",
+      "scope": "line 14",
+      "finding": "Separately scopes explicit clear_usage on metered items and operation effect."
+    },
+    {
+      "path": "raw/stripe-usage-based-billing-manage-setup-2025.md",
+      "scope": "lines 1-137 through EOF",
+      "finding": "May manage-billing URL and invoice-item-at-swap language, with only none separately explained."
+    }
+  ],
+  "findings": [
+    "November specifies how flexible billing handles pre-swap usage with each of the three proration_behavior values; only always_invoice is explicitly immediate issuance. Existing May source and concept summarize immediate item creation generically.",
+    "Classic carries only post-swap usage into future invoices, except an already generated threshold invoice remains chargeable and does not offset period-end usage.",
+    "Backdated flexible usage appears on first invoice and classic on next cycling invoice. A completed cancellation cannot be reversed, but period-end cancellation can be cleared before term ends."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The November billing setup guide adds a material three-way invoice-timing qualification to the indexed May guide and concept.",
+  "proposed_routing": "Update wiki/sources/source-stripe-usage-based-billing-manage-setup.md with dated November coverage, preserving the earlier manage-billing URL/raw. Propose a localized clarification in Stripe Usage-Based Billing Subscription Management.",
+  "uncertainties": [
+    "May describes creating an invoice item at swap, while November specifies placement and immediate issuance by behavior; this does not establish an API change or say precisely when every internal draft item is created.",
+    "Keep usage-based no-proration wording in the cancellation section distinct from the parameter named proration_behavior governing billing for already accrued usage. Deletion guidance covers invoice inclusion, not necessarily data erasure."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based/manage-billing-setup describes quantity division and rounding before pricing, incompatible with tiers (raw lines 11-40). A flexible-metered price swap rates usage at the rate in effect when incurred. Its pre-swap amount is skipped for none, added to the next or period-end invoice for create_prorations, or invoiced immediately for always_invoice. Classic bills only usage reported after the change at the new rate on future invoices. A threshold invoice already generated at the old price remains chargeable and does not offset end-period usage. To capture prior usage, the guide describes re-reporting aggregate usage at the new price or resetting billing_cycle_anchor to now, which closes the current period and bills usage reported so far at the old price. Deletion omits the deleted item's usage from the invoice (raw lines 42-89). Backdated usage appears on the first flexible invoice or next cycling classic invoice. Shortening a usage-based period bills the usage accrued during the shortened period. The cancellation section says usage-based billing does not support proration, distinct from the pre-swap charge control named proration_behavior. A completed cancellation cannot be reactivated. For cancellation scheduled at period end, cancel_at_period_end can be cleared before the end, and if the subscription ends then, the final invoice includes that last period's metered usage (raw lines 91-117). The capture does not establish timing of internal line-item creation for all configurations or successful billing.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/usage-based/manage-billing-setup as a localized update of the existing Manage Your Usage-Based Billing Setup route. Both that source and the Stripe Usage-Based Billing concept summarize immediate flexible invoice item creation from the older May guide. November distinguishes creating an invoice item from issuing the invoice and adds all three timing branches for pre-swap usage (raw lines 46-57). Preserve both dates, different captured URL paths and the old at-swap item claim as historical evidence; do not infer a live change. Retain classic threshold and reset qualifications, the separate delete-operation scope, and terminal versus scheduled cancellation (raw lines 59-89 and raw lines 107-117). The API and proration guide links are navigation (raw lines 13-15 and raw line 111)."
+  }
+}

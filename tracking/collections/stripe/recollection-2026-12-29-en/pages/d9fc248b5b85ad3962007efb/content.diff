@@ -1,0 +1,40 @@
+--- raw/stripe-issuing-connect-2026-11-07.md
++++ raw/stripe-issuing-connect-2026-12-29.md
+@@ -1,6 +1,10 @@
+ # Set up an Issuing and Connect integration
+ 
+ Learn how to issue cards on connected accounts.
++
++> #### Accounts v2 API compatibility
++> 
++> The Accounts v2 API doesn’t support Issuing workflows. If you have accounts created with Accounts v2, you can use Accounts v1 endpoints to manage their Issuing capabilities such as `card_issuing`.
+ 
+ *Stripe Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) provides Stripe Issuing platforms with foundational infrastructure to manage funds flows and compliance requirements. In a Connect integration, the platform account makes API calls on behalf of the connected accounts.
+ 
+@@ -41,7 +45,7 @@
+ If your platform already has a Connect integration with connected accounts, you can request Issuing on those accounts [through the Dashboard](https://docs.stripe.com/connect/dashboard/managing-individual-accounts.md#updating-capabilities) or through the API.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "capabilities[card_issuing][requested]=true"
+ ```
+@@ -111,7 +115,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_links \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d account={{CONNECTED_ACCOUNT_ID}} \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   --data-urlencode "refresh_url=https://example.com/reauth" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d type=account_onboarding
+@@ -231,7 +235,7 @@
+ 
+ ## Handle new requirements coming due and changes to the capability status
+ 
+-Sometimes after providing all required information, an account might need to provide additional details or documents. These new requirements appear in the [requirements.eventually_due](https://docs.stripe.com/api/accounts/object.md#account_object-requirements-eventually_due) array or in [requirements.currently_due](https://docs.stripe.com/api/accounts/object.md#account_object-requirements-currently_due). Set up your integration to listen for changes to account requirements by [using webhooks](https://docs.stripe.com/connect/handling-api-verification.md#verification-process).
++Sometimes after providing all required information, an account might need to provide additional details or documents. These new requirements appear in the [requirements.eventually_due](https://docs.stripe.com/api/accounts/object.md#account_object-requirements-eventually_due) array or in [requirements.currently_due](https://docs.stripe.com/api/accounts/object.md#account_object-requirements-currently_due). Set up your integration to listen for changes to account requirements by [using webhooks](https://docs.stripe.com/connect/handling-api-verification.md?accounts-namespace=v1#verification-process).
+ 
+ If the capability is already `active` and the account doesn’t satisfy new requirements due on that capability before the [current deadline](https://docs.stripe.com/api/accounts/object.md#account_object-requirements-current_deadline), the capability becomes `inactive` until the requirements are satisfied.
+ 

@@ -1,0 +1,484 @@
+{
+  "source/1/checks.json": {
+    "job": "S2715",
+    "stage": "source",
+    "raw_sha256": "023904316e241138e522a76d199385bbcab82fe3ed68c214adca90736c8b83fd",
+    "result_sha256": "92512337b9dfbac0adcbf92b8a879fb2546ba6a7669665c9822206166c0887d1",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2715",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-marketplace-tasks-refunds-disputes.md",
+    "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/refunds-disputes",
+    "raw_path": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md",
+    "raw_sha256": "023904316e241138e522a76d199385bbcab82fe3ed68c214adca90736c8b83fd",
+    "concept": "stripe-connect-transfers",
+    "source_baseline": "0d0d6994811e5a9e53bb64990285bcf371956b5e5f2636c383266ee1740dd0e9",
+    "concept_baseline": "7c92499cf06adf76418430e9202eb7d8fda145530a7cb107089660864addc8f5"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2715",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Marketplace refunds and disputes\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/refunds-disputes\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md\"\ntags: [stripe, connect, marketplace, refunds, disputes]\n---\n\n## December 29, 2026 · Handle refunds and disputes\n\nFor marketplace destination charges and separate charges and transfers, Stripe debits the platform for refunds, disputed amounts and related fees, with or without `on_behalf_of`. If the platform lacks funds, card refunds remain `pending` until Stripe can process them as `succeeded`, while other payment methods’ refunds fail.\n\n- Listen for `charge.dispute.created` and collect evidence using the Disputes API’s `evidence` parameter. Missing the submission deadline can cause an automatic loss. If accepting a dispute, you can reverse the transfer immediately. If challenging it, wait and reverse only on a loss. Insufficient platform funds or cross-border restrictions can prevent repayment after an early reversal.\n- For destination refunds, set `reverse_transfer=true` to recover the full transfer for a full refund or a proportional share for a partial refund. Separate-charge refunds leave transfers unchanged, so reverse them separately or reduce later transfers. Set `refund_application_fee=true` to return the application fee proportionally.\n\nOn 2026-11-07, the guide left reserve ownership unclear, named US or Canadian accounts for external debits, linked evidence collection to Issuing Dispute Create and described all insufficient-platform-balance refunds as `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, it identifies the platform’s available balance as the reserve source, tests the external account’s country against supported countries, links to payments Dispute Update and distinguishes pending card refunds that later reach `succeeded` from failed non-card refunds (lines 24, 63, 119). Platform liability and reversal timing stayed the same in both captures (lines 22, 30, 74–82).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29|Handle refunds and disputes, December 29]] · Lines 22–24, 30–38, 62–82, 94–111, 119–125 and 135.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace refunds and disputes\n\nThis [[stripe|Stripe]] task covers destination charges and separate charges and transfers. With or without `on_behalf_of`, the platform balance bears refunds, disputed amounts and associated fees. The platform is ultimately liable for chargebacks. The guide describes holding a reserve if a connected account’s balance becomes negative. For US or Canadian accounts, it describes an external-account debit attempt when the negative-balance debit setting is enabled.\n\n### Time a dispute reversal\n\nListen for `charge.dispute.created` and handle the dispute in the Dashboard or Disputes API. If accepting, the platform can reverse the transfer immediately. If challenging, the guide says to wait, reverse on a loss and leave the transfer in place on a win. Returning funds after an early reversal can fail for insufficient platform balance or cross-border restrictions. The timing and repayment steps supply no assurance of recovery.\n\nThe task’s evidence example links to Issuing Dispute Create. Use the separate [[source-stripe-disputes-api#Stage or submit dispute evidence|payments Disputes API]] for payment-dispute evidence fields.\n\n### Refund and reconcile transfers\n\n- With a destination charge, the connected account retains the transfer by default. Set `reverse_transfer=true` to reverse all of the transfer for a full refund or a proportional amount for a partial refund.\n- With separate charges and transfers, the refund leaves associated transfers unchanged. Reduce later transfers to reconcile or reverse the earlier transfers separately.\n- Refunding the payment does not automatically return the application fee. Set `refund_application_fee=true` to refund it proportionally or use the separate transfer route described in the guide. Funds segregation is a separate private-preview path that uses allocated funds before the platform payments balance.\n\n### Keep insufficient-balance cases scoped\n\nThe [Marketplace refund section](../../raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md#L115-L121) says an insufficient platform balance leaves destination or separate-charge refunds `pending`; Stripe processes them when funds are available. It calls the resulting status `successful`. The [Refund object reference](../../raw/stripe-api-refunds-object-2026-11-07.md#L117-L118) lists `succeeded`.\n\nThe separate [Refund guide](../../raw/stripe-refunds-2026-11-07.md#L11) says insufficient available funds leave card refunds pending and cause refunds for other payment methods to fail. The [Connect charge-types guide](../../raw/stripe-connect-charges-2026-11-07.md#L147-L154) separately says a destination refund that also attempts a transfer reversal returns an error if the connected account balance is insufficient. These are different published scopes. The captures leave their interaction and precedence unresolved.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Transfer Reversals]]\n- [[source-stripe-refunds#Connect Behavior]]\n- [[source-stripe-connect-charges#Refunds and disputes]]\n- [[source-stripe-disputes-api#Stage or submit dispute evidence]]\n- [[source-stripe-connect-funds-segregation#Refunds, disputes and reversals]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29|December 29, 2026 · Handle refunds and disputes]]\n\n- [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07|Handle refunds and disputes in a marketplace]]\n",
+    "quotes": [
+      {
+        "text": "on your platform’s available balance.",
+        "location": "L24"
+      },
+      {
+        "text": "parameter of the Disputes API to understand what information to collect.",
+        "location": "L63"
+      },
+      {
+        "text": "card refunds are set to `pending`, and refunds for other payment method types fail.",
+        "location": "L119"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2715-route",
+          "target_path": "wiki/concepts/stripe-connect-transfers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-refunds-disputes#December 29, 2026 · Handle refunds and disputes|Handle refunds and disputes]] — Stripe Connect marketplace guide to indirect-charge refunds, negative balances and dispute reversal timing.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md",
+    "raw_sha256": "023904316e241138e522a76d199385bbcab82fe3ed68c214adca90736c8b83fd",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2715",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Both captures make immediate reversal optional when accepting a dispute. The first standalone answer turns that option into an instruction. The current chapter also omits the trigger for the platform reserve and the enabled setting required for automatic external debit attempts. The dated comparison, refund outcomes, evidence references, quotes and reciprocal route otherwise match the supplied captures. Local checks reported no findings.",
+    "required_changes": [
+      "In the first standalone answer, say the platform can reverse immediately if it accepts the dispute. Retain the instruction to wait for the outcome when challenging and reverse only on a loss (both captures, lines 74–77).",
+      "In the December chapter, state that a refund or dispute making a connected account’s balance negative triggers the reserve on the platform’s available balance. Clarify that Stripe automatically attempts to debit the connected account’s external account when `payments.debit_negative_balances=true` and that external account is in a supported country (2026-12-29, line 24)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2715-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:25:56+00:00",
+    "job": "S2715",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ebe84b8d55576101ae808d41a4f1223ae4f6b8c9986a71cf28aaf4277052f880",
+    "deadline": 165,
+    "bytes": 48545,
+    "thread_sha256": "c3fff8ace5c9128089ab94544d03d2c7bc6952045a02766e32637c0c748d42b9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19336,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 311,
+      "reasoning_output_tokens": 35
+    },
+    "end": "2026-12-29T13:26:16+00:00",
+    "elapsed": 20.3711575421039,
+    "answer": "edff7b0606dd9d20e658b7c76b2dc6def973bed8606997f7ef594bd21faa8eda"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:25:56+00:00",
+    "job": "S2715",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ebe84b8d55576101ae808d41a4f1223ae4f6b8c9986a71cf28aaf4277052f880",
+    "deadline": 165,
+    "bytes": 48545,
+    "thread_sha256": "c3fff8ace5c9128089ab94544d03d2c7bc6952045a02766e32637c0c748d42b9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19336,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 311,
+      "reasoning_output_tokens": 35
+    },
+    "end": "2026-12-29T13:26:16+00:00",
+    "elapsed": 20.3711575421039,
+    "answer": "edff7b0606dd9d20e658b7c76b2dc6def973bed8606997f7ef594bd21faa8eda"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 24,
+        "text": "on your platform’s available balance."
+      },
+      {
+        "line": 63,
+        "text": "parameter of the Disputes API to understand what information to collect."
+      },
+      {
+        "line": 119,
+        "text": "card refunds are set to `pending`, and refunds for other payment method types fail."
+      }
+    ],
+    "summary": "For marketplace destination charges and separate charges and transfers, Stripe debits the platform for refunds, disputed amounts and related fees, with or without `on_behalf_of`. If the platform lacks funds, card refunds remain `pending` until Stripe can process them as `succeeded`, while other payment methods’ refunds fail.",
+    "details": "- Listen for `charge.dispute.created` and collect evidence using the Disputes API’s `evidence` parameter. Missing the submission deadline can cause an automatic loss. If accepting a dispute, you can reverse the transfer immediately. If challenging it, wait and reverse only on a loss. Insufficient platform funds or cross-border restrictions can prevent repayment after an early reversal.\n- For destination refunds, set `reverse_transfer=true` to recover the full transfer for a full refund or a proportional share for a partial refund. Separate-charge refunds leave transfers unchanged, so reverse them separately or reduce later transfers. Set `refund_application_fee=true` to return the application fee proportionally.",
+    "change": "On 2026-11-07, the guide left reserve ownership unclear, named US or Canadian accounts for external debits, linked evidence collection to Issuing Dispute Create and described all insufficient-platform-balance refunds as `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, it identifies the platform’s available balance as the reserve source, tests the external account’s country against supported countries, links to payments Dispute Update and distinguishes pending card refunds that later reach `succeeded` from failed non-card refunds (lines 24, 63, 119). Platform liability and reversal timing stayed the same in both captures (lines 22, 30, 74–82).",
+    "locator": "Lines 22–24, 30–38, 62–82, 94–111, 119–125 and 135.",
+    "caption": "Stripe Connect marketplace guide to indirect-charge refunds, negative balances and dispute reversal timing.",
+    "definition": "",
+    "answers": [
+      "For destination charges and separate charges and transfers, the platform bears refunds, disputed amounts and fees regardless of `on_behalf_of`. If platform funds are insufficient, only card refunds go `pending` and then `succeeded` after funding. Other refunds fail. If a dispute or refund makes a connected account negative, Stripe reserves funds on the platform’s available balance and attempts an external debit when `payments.debit_negative_balances=true` and the external account is in a supported country (2026-12-29, lines 22–24, 119). Listen for `charge.dispute.created`, meet evidence deadlines and reverse immediately if accepting or only after a loss if challenging. Early reversal risks repayment failure after a win (lines 38, 63–82). For destination refunds, request `reverse_transfer=true` for full or proportional recovery. For separate charges, reconcile transfers separately. Application fees require a separate decision (lines 94–107, 125–135).",
+      "On 2026-11-07, Stripe’s marketplace guide used an ambiguous reserve owner, named US or Canadian accounts for negative-balance debits, pointed evidence collection to Issuing Dispute Create and described insufficient platform funds as making refunds `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, Stripe specifies a reserve on the platform’s available balance when a refund or dispute makes a connected account negative. With `payments.debit_negative_balances=true`, Stripe attempts to debit the connected account’s external account if it is in a supported country. The guide now points to the payments Disputes API’s update `evidence` parameter. For destination and separate charges, insufficient platform funds leave card refunds `pending` until processed as `succeeded`, while non-card refunds fail (lines 24, 63, 119). Both captures retain platform liability, immediate reversal as an option on acceptance and reversal only after a loss when challenging (lines 22, 30, 74–82)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:25:02+00:00",
+    "job": "S2715",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1fd76548029b268b05469e01f07067fe366f1df6d8803e2ca19ba298ed20d4ab",
+    "deadline": 165,
+    "bytes": 41401,
+    "thread_sha256": "b3e6d12a8dc9461a3dde70ef06f6b9d345e6e760e66cde416f91642fea1bf8b9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17597,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 893,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:44+00:00",
+    "elapsed": 41.81261787493713,
+    "answer": "3a039bd3f3fde540c39a748e7530020d11d6159e984b78d9310f2293eac46614"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:25:02+00:00",
+    "job": "S2715",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1fd76548029b268b05469e01f07067fe366f1df6d8803e2ca19ba298ed20d4ab",
+    "deadline": 165,
+    "bytes": 41401,
+    "thread_sha256": "b3e6d12a8dc9461a3dde70ef06f6b9d345e6e760e66cde416f91642fea1bf8b9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17597,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 893,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:44+00:00",
+    "elapsed": 41.81261787493713,
+    "answer": "3a039bd3f3fde540c39a748e7530020d11d6159e984b78d9310f2293eac46614"
+  },
+  "source/2/checks.json": {
+    "job": "S2715",
+    "stage": "source",
+    "raw_sha256": "023904316e241138e522a76d199385bbcab82fe3ed68c214adca90736c8b83fd",
+    "result_sha256": "1e40b3136f3b6d795095992a7a66a75d7b44ce124539b0ea0535a9eba9da6421",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2715",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-connect-marketplace-tasks-refunds-disputes.md",
+    "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/refunds-disputes",
+    "raw_path": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md",
+    "raw_sha256": "023904316e241138e522a76d199385bbcab82fe3ed68c214adca90736c8b83fd",
+    "concept": "stripe-connect-transfers",
+    "source_baseline": "0d0d6994811e5a9e53bb64990285bcf371956b5e5f2636c383266ee1740dd0e9",
+    "concept_baseline": "7c92499cf06adf76418430e9202eb7d8fda145530a7cb107089660864addc8f5"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2715",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"November 2026 Marketplace refunds and disputes\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/refunds-disputes\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md\"\ntags: [stripe, connect, marketplace, refunds, disputes]\n---\n\n## December 29, 2026 · Handle refunds and disputes\n\nFor marketplace destination charges and separate charges and transfers, Stripe debits the platform for refunds, disputed amounts and related fees, with or without `on_behalf_of`. If the platform lacks funds, card refunds remain `pending` until Stripe processes them as `succeeded`, while refunds for other payment methods fail.\n\nIf a refund or dispute makes a connected account’s balance negative, Stripe holds a reserve on the platform’s available balance. Stripe automatically attempts to debit the connected account’s external account when `payments.debit_negative_balances=true` and that external account is in a supported country.\n\n- Listen for `charge.dispute.created` and use the Disputes API’s `evidence` parameter to identify what to collect. Missing the submission deadline can cause an automatic loss. If accepting a dispute, the platform can reverse the transfer immediately. If challenging it, wait for the outcome and reverse only on a loss. Insufficient platform funds or cross-border restrictions can prevent repayment after an early reversal.\n- For destination refunds, set `reverse_transfer=true` to reverse the full transfer for a full refund or a proportional share for a partial refund. Separate-charge refunds leave transfers unchanged, so reverse them separately or reduce later transfers. Set `refund_application_fee=true` to return the application fee proportionally.\n\nOn 2026-11-07, the guide left reserve ownership unclear, named US or Canadian accounts for external debit attempts, linked evidence collection to Issuing Dispute Create and described insufficient-platform-balance refunds as `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, it identifies the platform’s available balance as the reserve source, applies the supported-country condition to the external account, links to payments Dispute Update and distinguishes pending card refunds that later reach `succeeded` from failed non-card refunds (lines 24, 63, 119). Platform liability and reversal timing stayed the same in both captures (lines 22, 30, 74–82).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29|Handle refunds and disputes, December 29]] · Lines 22–24, 30–38, 62–82, 94–111, 119–125 and 135.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace refunds and disputes\n\nThis [[stripe|Stripe]] task covers destination charges and separate charges and transfers. With or without `on_behalf_of`, the platform balance bears refunds, disputed amounts and associated fees. The platform is ultimately liable for chargebacks. The guide describes holding a reserve if a connected account’s balance becomes negative. For US or Canadian accounts, it describes an external-account debit attempt when the negative-balance debit setting is enabled.\n\n### Time a dispute reversal\n\nListen for `charge.dispute.created` and handle the dispute in the Dashboard or Disputes API. If accepting, the platform can reverse the transfer immediately. If challenging, the guide says to wait, reverse on a loss and leave the transfer in place on a win. Returning funds after an early reversal can fail for insufficient platform balance or cross-border restrictions. The timing and repayment steps supply no assurance of recovery.\n\nThe task’s evidence example links to Issuing Dispute Create. Use the separate [[source-stripe-disputes-api#Stage or submit dispute evidence|payments Disputes API]] for payment-dispute evidence fields.\n\n### Refund and reconcile transfers\n\n- With a destination charge, the connected account retains the transfer by default. Set `reverse_transfer=true` to reverse all of the transfer for a full refund or a proportional amount for a partial refund.\n- With separate charges and transfers, the refund leaves associated transfers unchanged. Reduce later transfers to reconcile or reverse the earlier transfers separately.\n- Refunding the payment does not automatically return the application fee. Set `refund_application_fee=true` to refund it proportionally or use the separate transfer route described in the guide. Funds segregation is a separate private-preview path that uses allocated funds before the platform payments balance.\n\n### Keep insufficient-balance cases scoped\n\nThe [Marketplace refund section](../../raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md#L115-L121) says an insufficient platform balance leaves destination or separate-charge refunds `pending`; Stripe processes them when funds are available. It calls the resulting status `successful`. The [Refund object reference](../../raw/stripe-api-refunds-object-2026-11-07.md#L117-L118) lists `succeeded`.\n\nThe separate [Refund guide](../../raw/stripe-refunds-2026-11-07.md#L11) says insufficient available funds leave card refunds pending and cause refunds for other payment methods to fail. The [Connect charge-types guide](../../raw/stripe-connect-charges-2026-11-07.md#L147-L154) separately says a destination refund that also attempts a transfer reversal returns an error if the connected account balance is insufficient. These are different published scopes. The captures leave their interaction and precedence unresolved.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Transfer Reversals]]\n- [[source-stripe-refunds#Connect Behavior]]\n- [[source-stripe-connect-charges#Refunds and disputes]]\n- [[source-stripe-disputes-api#Stage or submit dispute evidence]]\n- [[source-stripe-connect-funds-segregation#Refunds, disputes and reversals]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29|December 29, 2026 · Handle refunds and disputes]]\n\n- [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07|Handle refunds and disputes in a marketplace]]\n",
+    "quotes": [
+      {
+        "text": "on your platform’s available balance.",
+        "location": "L24"
+      },
+      {
+        "text": "parameter of the Disputes API to understand what information to collect.",
+        "location": "L63"
+      },
+      {
+        "text": "card refunds are set to `pending`, and refunds for other payment method types fail.",
+        "location": "L119"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2715-route",
+          "target_path": "wiki/concepts/stripe-connect-transfers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-refunds-disputes#December 29, 2026 · Handle refunds and disputes|Handle refunds and disputes]] — Stripe Connect marketplace guide to indirect-charge refunds, negative balances and dispute reversal timing.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md",
+    "raw_sha256": "023904316e241138e522a76d199385bbcab82fe3ed68c214adca90736c8b83fd",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2715",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. Lines 24, 63 and 119 establish the changes to reserve ownership, external debit conditions, evidence guidance and refund outcomes. Platform liability and dispute reversal timing remain unchanged. The three quotes match their current locators. The reciprocal route accurately identifies the marketplace guide and its scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2715-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:27:29+00:00",
+    "job": "S2715",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "bc79ebaf1a71343972a308d4968551ced9e75640b41abf2d89e0fdc5b9424c06",
+    "deadline": 165,
+    "bytes": 49236,
+    "thread_sha256": "75529d28911d872c23073d032680404f459b5614c4cf26f086f6478dd2f04c78",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19460,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 147,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:44+00:00",
+    "elapsed": 14.910170332994312,
+    "answer": "d10553300bcebca3ded7f4fdb20b4ee77eb1dd7328f72c17f3e0cae5026904c3"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:27:29+00:00",
+    "job": "S2715",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "bc79ebaf1a71343972a308d4968551ced9e75640b41abf2d89e0fdc5b9424c06",
+    "deadline": 165,
+    "bytes": 49236,
+    "thread_sha256": "75529d28911d872c23073d032680404f459b5614c4cf26f086f6478dd2f04c78",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19460,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 147,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:44+00:00",
+    "elapsed": 14.910170332994312,
+    "answer": "d10553300bcebca3ded7f4fdb20b4ee77eb1dd7328f72c17f3e0cae5026904c3"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 24,
+        "text": "on your platform’s available balance."
+      },
+      {
+        "line": 63,
+        "text": "parameter of the Disputes API to understand what information to collect."
+      },
+      {
+        "line": 119,
+        "text": "card refunds are set to `pending`, and refunds for other payment method types fail."
+      }
+    ],
+    "summary": "For marketplace destination charges and separate charges and transfers, Stripe debits the platform for refunds, disputed amounts and related fees, with or without `on_behalf_of`. If the platform lacks funds, card refunds remain `pending` until Stripe processes them as `succeeded`, while refunds for other payment methods fail.",
+    "details": "If a refund or dispute makes a connected account’s balance negative, Stripe holds a reserve on the platform’s available balance. Stripe automatically attempts to debit the connected account’s external account when `payments.debit_negative_balances=true` and that external account is in a supported country.\n\n- Listen for `charge.dispute.created` and use the Disputes API’s `evidence` parameter to identify what to collect. Missing the submission deadline can cause an automatic loss. If accepting a dispute, the platform can reverse the transfer immediately. If challenging it, wait for the outcome and reverse only on a loss. Insufficient platform funds or cross-border restrictions can prevent repayment after an early reversal.\n- For destination refunds, set `reverse_transfer=true` to reverse the full transfer for a full refund or a proportional share for a partial refund. Separate-charge refunds leave transfers unchanged, so reverse them separately or reduce later transfers. Set `refund_application_fee=true` to return the application fee proportionally.",
+    "change": "On 2026-11-07, the guide left reserve ownership unclear, named US or Canadian accounts for external debit attempts, linked evidence collection to Issuing Dispute Create and described insufficient-platform-balance refunds as `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, it identifies the platform’s available balance as the reserve source, applies the supported-country condition to the external account, links to payments Dispute Update and distinguishes pending card refunds that later reach `succeeded` from failed non-card refunds (lines 24, 63, 119). Platform liability and reversal timing stayed the same in both captures (lines 22, 30, 74–82).",
+    "locator": "Lines 22–24, 30–38, 62–82, 94–111, 119–125 and 135.",
+    "caption": "Stripe Connect marketplace guide to indirect-charge refunds, negative balances and dispute reversal timing.",
+    "definition": "",
+    "answers": [
+      "For destination charges and separate charges and transfers, the platform bears refunds, disputed amounts and fees regardless of `on_behalf_of`. If platform funds are insufficient, card refunds go `pending` and reach `succeeded` after funding and processing. Other refunds fail. If a dispute or refund makes a connected account’s balance negative, Stripe holds a reserve on the platform’s available balance and automatically attempts to debit the connected account’s external account when `payments.debit_negative_balances=true` and that external account is in a supported country (2026-12-29, lines 22–24, 119). Listen for `charge.dispute.created` and meet evidence deadlines. The platform can reverse the transfer immediately if it accepts the dispute. If it challenges the dispute, wait for the outcome and reverse only on a loss. Early reversal risks repayment failure after a win (lines 38, 63–82). For destination refunds, request `reverse_transfer=true` for full or proportional reversal. For separate charges, reverse transfers separately or reduce later transfers. Application fees are retained by default and can be refunded proportionally with `refund_application_fee=true` (lines 94–107, 125–135).",
+      "On 2026-11-07, Stripe’s marketplace guide left reserve ownership unclear, named US or Canadian accounts for negative-balance debit attempts, pointed evidence collection to Issuing Dispute Create and described insufficient platform funds as making refunds `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, Stripe specifies a reserve on the platform’s available balance when a refund or dispute makes a connected account’s balance negative. With `payments.debit_negative_balances=true`, Stripe automatically attempts to debit the connected account’s external account if it is in a supported country. The guide now points to the payments Disputes API’s update `evidence` parameter. For destination charges and separate charges and transfers, insufficient platform funds leave card refunds `pending` until processed as `succeeded`, while non-card refunds fail (lines 24, 63, 119). Both captures retain platform liability, immediate reversal as an option on acceptance and instructions to wait for the outcome and reverse only on a loss when challenging (lines 22, 30, 74–82)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:26:43+00:00",
+    "job": "S2715",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "3033618b21334de0df539ea84a0f2958b00649d4c97d90311b21443533b404f7",
+    "deadline": 165,
+    "bytes": 47195,
+    "thread_sha256": "201deb6853463cd16f040ed569a6e08e45726a48d24f04d11655d20d36c14c9f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18829,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1070,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:17+00:00",
+    "elapsed": 33.710584708023816,
+    "answer": "3123eff929f3a2ce1fc61c97688d8d48ccaf7adf2fff32f1fe4ba156545e7f97"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:26:43+00:00",
+    "job": "S2715",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "3033618b21334de0df539ea84a0f2958b00649d4c97d90311b21443533b404f7",
+    "deadline": 165,
+    "bytes": 47195,
+    "thread_sha256": "201deb6853463cd16f040ed569a6e08e45726a48d24f04d11655d20d36c14c9f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18829,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1070,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:17+00:00",
+    "elapsed": 33.710584708023816,
+    "answer": "3123eff929f3a2ce1fc61c97688d8d48ccaf7adf2fff32f1fe4ba156545e7f97"
+  },
+  "source/approved.json": {
+    "job": "S2715",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2715",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"November 2026 Marketplace refunds and disputes\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/refunds-disputes\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md\"\ntags: [stripe, connect, marketplace, refunds, disputes]\n---\n\n## December 29, 2026 · Handle refunds and disputes\n\nFor marketplace destination charges and separate charges and transfers, Stripe debits the platform for refunds, disputed amounts and related fees, with or without `on_behalf_of`. If the platform lacks funds, card refunds remain `pending` until Stripe processes them as `succeeded`, while refunds for other payment methods fail.\n\nIf a refund or dispute makes a connected account’s balance negative, Stripe holds a reserve on the platform’s available balance. Stripe automatically attempts to debit the connected account’s external account when `payments.debit_negative_balances=true` and that external account is in a supported country.\n\n- Listen for `charge.dispute.created` and use the Disputes API’s `evidence` parameter to identify what to collect. Missing the submission deadline can cause an automatic loss. If accepting a dispute, the platform can reverse the transfer immediately. If challenging it, wait for the outcome and reverse only on a loss. Insufficient platform funds or cross-border restrictions can prevent repayment after an early reversal.\n- For destination refunds, set `reverse_transfer=true` to reverse the full transfer for a full refund or a proportional share for a partial refund. Separate-charge refunds leave transfers unchanged, so reverse them separately or reduce later transfers. Set `refund_application_fee=true` to return the application fee proportionally.\n\nOn 2026-11-07, the guide left reserve ownership unclear, named US or Canadian accounts for external debit attempts, linked evidence collection to Issuing Dispute Create and described insufficient-platform-balance refunds as `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, it identifies the platform’s available balance as the reserve source, applies the supported-country condition to the external account, links to payments Dispute Update and distinguishes pending card refunds that later reach `succeeded` from failed non-card refunds (lines 24, 63, 119). Platform liability and reversal timing stayed the same in both captures (lines 22, 30, 74–82).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29|Handle refunds and disputes, December 29]] · Lines 22–24, 30–38, 62–82, 94–111, 119–125 and 135.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace refunds and disputes\n\nThis [[stripe|Stripe]] task covers destination charges and separate charges and transfers. With or without `on_behalf_of`, the platform balance bears refunds, disputed amounts and associated fees. The platform is ultimately liable for chargebacks. The guide describes holding a reserve if a connected account’s balance becomes negative. For US or Canadian accounts, it describes an external-account debit attempt when the negative-balance debit setting is enabled.\n\n### Time a dispute reversal\n\nListen for `charge.dispute.created` and handle the dispute in the Dashboard or Disputes API. If accepting, the platform can reverse the transfer immediately. If challenging, the guide says to wait, reverse on a loss and leave the transfer in place on a win. Returning funds after an early reversal can fail for insufficient platform balance or cross-border restrictions. The timing and repayment steps supply no assurance of recovery.\n\nThe task’s evidence example links to Issuing Dispute Create. Use the separate [[source-stripe-disputes-api#Stage or submit dispute evidence|payments Disputes API]] for payment-dispute evidence fields.\n\n### Refund and reconcile transfers\n\n- With a destination charge, the connected account retains the transfer by default. Set `reverse_transfer=true` to reverse all of the transfer for a full refund or a proportional amount for a partial refund.\n- With separate charges and transfers, the refund leaves associated transfers unchanged. Reduce later transfers to reconcile or reverse the earlier transfers separately.\n- Refunding the payment does not automatically return the application fee. Set `refund_application_fee=true` to refund it proportionally or use the separate transfer route described in the guide. Funds segregation is a separate private-preview path that uses allocated funds before the platform payments balance.\n\n### Keep insufficient-balance cases scoped\n\nThe [Marketplace refund section](../../raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md#L115-L121) says an insufficient platform balance leaves destination or separate-charge refunds `pending`; Stripe processes them when funds are available. It calls the resulting status `successful`. The [Refund object reference](../../raw/stripe-api-refunds-object-2026-11-07.md#L117-L118) lists `succeeded`.\n\nThe separate [Refund guide](../../raw/stripe-refunds-2026-11-07.md#L11) says insufficient available funds leave card refunds pending and cause refunds for other payment methods to fail. The [Connect charge-types guide](../../raw/stripe-connect-charges-2026-11-07.md#L147-L154) separately says a destination refund that also attempts a transfer reversal returns an error if the connected account balance is insufficient. These are different published scopes. The captures leave their interaction and precedence unresolved.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Transfer Reversals]]\n- [[source-stripe-refunds#Connect Behavior]]\n- [[source-stripe-connect-charges#Refunds and disputes]]\n- [[source-stripe-disputes-api#Stage or submit dispute evidence]]\n- [[source-stripe-connect-funds-segregation#Refunds, disputes and reversals]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29|December 29, 2026 · Handle refunds and disputes]]\n\n- [[raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07|Handle refunds and disputes in a marketplace]]\n",
+      "quotes": [
+        {
+          "text": "on your platform’s available balance.",
+          "location": "L24"
+        },
+        {
+          "text": "parameter of the Disputes API to understand what information to collect.",
+          "location": "L63"
+        },
+        {
+          "text": "card refunds are set to `pending`, and refunds for other payment method types fail.",
+          "location": "L119"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2715-route",
+            "target_path": "wiki/concepts/stripe-connect-transfers.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-refunds-disputes#December 29, 2026 · Handle refunds and disputes|Handle refunds and disputes]] — Stripe Connect marketplace guide to indirect-charge refunds, negative balances and dispute reversal timing.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md",
+      "raw_sha256": "023904316e241138e522a76d199385bbcab82fe3ed68c214adca90736c8b83fd",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 24,
+          "text": "on your platform’s available balance."
+        },
+        {
+          "line": 63,
+          "text": "parameter of the Disputes API to understand what information to collect."
+        },
+        {
+          "line": 119,
+          "text": "card refunds are set to `pending`, and refunds for other payment method types fail."
+        }
+      ],
+      "summary": "For marketplace destination charges and separate charges and transfers, Stripe debits the platform for refunds, disputed amounts and related fees, with or without `on_behalf_of`. If the platform lacks funds, card refunds remain `pending` until Stripe processes them as `succeeded`, while refunds for other payment methods fail.",
+      "details": "If a refund or dispute makes a connected account’s balance negative, Stripe holds a reserve on the platform’s available balance. Stripe automatically attempts to debit the connected account’s external account when `payments.debit_negative_balances=true` and that external account is in a supported country.\n\n- Listen for `charge.dispute.created` and use the Disputes API’s `evidence` parameter to identify what to collect. Missing the submission deadline can cause an automatic loss. If accepting a dispute, the platform can reverse the transfer immediately. If challenging it, wait for the outcome and reverse only on a loss. Insufficient platform funds or cross-border restrictions can prevent repayment after an early reversal.\n- For destination refunds, set `reverse_transfer=true` to reverse the full transfer for a full refund or a proportional share for a partial refund. Separate-charge refunds leave transfers unchanged, so reverse them separately or reduce later transfers. Set `refund_application_fee=true` to return the application fee proportionally.",
+      "change": "On 2026-11-07, the guide left reserve ownership unclear, named US or Canadian accounts for external debit attempts, linked evidence collection to Issuing Dispute Create and described insufficient-platform-balance refunds as `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, it identifies the platform’s available balance as the reserve source, applies the supported-country condition to the external account, links to payments Dispute Update and distinguishes pending card refunds that later reach `succeeded` from failed non-card refunds (lines 24, 63, 119). Platform liability and reversal timing stayed the same in both captures (lines 22, 30, 74–82).",
+      "locator": "Lines 22–24, 30–38, 62–82, 94–111, 119–125 and 135.",
+      "caption": "Stripe Connect marketplace guide to indirect-charge refunds, negative balances and dispute reversal timing.",
+      "definition": "",
+      "answers": [
+        "For destination charges and separate charges and transfers, the platform bears refunds, disputed amounts and fees regardless of `on_behalf_of`. If platform funds are insufficient, card refunds go `pending` and reach `succeeded` after funding and processing. Other refunds fail. If a dispute or refund makes a connected account’s balance negative, Stripe holds a reserve on the platform’s available balance and automatically attempts to debit the connected account’s external account when `payments.debit_negative_balances=true` and that external account is in a supported country (2026-12-29, lines 22–24, 119). Listen for `charge.dispute.created` and meet evidence deadlines. The platform can reverse the transfer immediately if it accepts the dispute. If it challenges the dispute, wait for the outcome and reverse only on a loss. Early reversal risks repayment failure after a win (lines 38, 63–82). For destination refunds, request `reverse_transfer=true` for full or proportional reversal. For separate charges, reverse transfers separately or reduce later transfers. Application fees are retained by default and can be refunded proportionally with `refund_application_fee=true` (lines 94–107, 125–135).",
+        "On 2026-11-07, Stripe’s marketplace guide left reserve ownership unclear, named US or Canadian accounts for negative-balance debit attempts, pointed evidence collection to Issuing Dispute Create and described insufficient platform funds as making refunds `pending` then `successful` (lines 24, 63, 119). On 2026-12-29, Stripe specifies a reserve on the platform’s available balance when a refund or dispute makes a connected account’s balance negative. With `payments.debit_negative_balances=true`, Stripe automatically attempts to debit the connected account’s external account if it is in a supported country. The guide now points to the payments Disputes API’s update `evidence` parameter. For destination charges and separate charges and transfers, insufficient platform funds leave card refunds `pending` until processed as `succeeded`, while non-card refunds fail (lines 24, 63, 119). Both captures retain platform liability, immediate reversal as an option on acceptance and instructions to wait for the outcome and reverse only on a loss when challenging (lines 22, 30, 74–82)."
+      ]
+    },
+    "review": {
+      "job_id": "S2715",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. Lines 24, 63 and 119 establish the changes to reserve ownership, external debit conditions, evidence guidance and refund outcomes. Platform liability and dispute reversal timing remain unchanged. The three quotes match their current locators. The reciprocal route accurately identifies the marketplace guide and its scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2715-route"
+      ]
+    },
+    "review_sha256": "d10553300bcebca3ded7f4fdb20b4ee77eb1dd7328f72c17f3e0cae5026904c3",
+    "worker_sha256": "3123eff929f3a2ce1fc61c97688d8d48ccaf7adf2fff32f1fe4ba156545e7f97",
+    "baseline": "0d0d6994811e5a9e53bb64990285bcf371956b5e5f2636c383266ee1740dd0e9"
+  }
+}

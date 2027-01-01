@@ -1,0 +1,36 @@
+{
+  "job_id": "financial-connections-balances",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Financial Connections — Account balances\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/financial-connections/balances\"\nraw_files:\n  - \"stripe-financial-connections-balances-2026-11-07.md\"\ntags: [stripe, financial-connections, balances, ach, webhooks]\n---\n\n## November 2026 Financial Connections balance data\n\nThe November 7 [[stripe]] guide requires completed Financial Connections registration for live balance access, a collected account and the user's `balances` permission. Test data is available, and a Customer with email and phone is recommended. Enable US bank account before creating an intent. Standalone Session Create takes top-level `permissions`. The PaymentIntent, SetupIntent and Checkout examples use `payment_method_options[us_bank_account][financial_connections][permissions]`; Invoice and Subscription nest it under `payment_settings`. The non-standalone examples also request `payment_method` (raw lines 11–98).\n\n### Prefetch and refresh state\n\nRetrieval is asynchronous. Request `prefetch[]=balances` before collection to begin the refresh when the user links the account. For on-demand refresh after collection, pass `features[]=balance` to Account Refresh. Inactive accounts cannot refresh (raw lines 100–131).\n\n`balance_refresh` is null until permission is requested and a refresh starts, then becomes `pending`. Both `succeeded` and `failed` emit `financial_connections.account.refreshed_balance`; inspect `balance_refresh.status` to distinguish them. For a subsequent refresh, a null or future `next_refresh_available_at` prevents initiation. The refresh `error` field is preview-only in this capture (raw lines 133–150).\n\n### Balance interpretation\n\nRetrieve the result through the completion event body or the Account API. `current` reflects posted funds. Cash `available` accounts for incoming and outgoing holds. Credit `used` reflects consumption after outgoing holds. Positive means owed to the holder, and negative means owed by the holder. Institution coverage can leave a null balance or return only current or data up to 24 hours stale. Disconnection also results in null. `as_of` is the institution's calculation time. For an ACH funds check use cash `available` when present; `current` excludes unposted movements and holds (raw lines 152–202).\n\n## Related Pages\n\n- [[source-stripe-api-financial-connections-accounts-object#Data refresh|Account object data refresh]]\n- [[source-stripe-api-financial-connections-accounts-refresh#Response and refresh status|Account Refresh response and status]]\n- [[source-stripe-api-financial-connections-sessions-create#Permissions and client return|Standalone Session Create permissions]]\n- [[source-stripe-financial-connections-ach-direct-debit-payments#November 2026 Financial Connections for ACH Direct Debit|ACH account collection]]\n\n## Raw Sources\n\n- [[raw/stripe-financial-connections-balances-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "You must have a completed Financial Connections registration to access balances in live mode.",
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:13"
+    },
+    {
+      "text": "All Financial Connections data retrievals are asynchronous.",
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:102"
+    },
+    {
+      "text": "Refreshes aren’t allowed on inactive accounts.",
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:131"
+    },
+    {
+      "text": "the refresh won’t be initiated.",
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:148"
+    },
+    {
+      "text": "The `as_of` field on a balance is the date and time that the financial institution calculated this balance.",
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:202"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-financial-connections-balances-2026-11-07.md",
+  "raw_sha256": "f0323f482d1821e91835a95dcb2d3cb0c6efb10ba8eb106a740998087e16a2f5",
+  "status": "candidate_ready"
+}

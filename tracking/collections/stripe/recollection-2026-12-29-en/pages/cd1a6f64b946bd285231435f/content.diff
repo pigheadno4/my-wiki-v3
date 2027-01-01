@@ -1,0 +1,70 @@
+--- raw/stripe-stripe-apps-embedded-apps-2026-11-07.md
++++ raw/stripe-stripe-apps-embedded-apps-2026-12-29.md
+@@ -26,13 +26,13 @@
+ 
+ Render the app install embedded component for your selected app. App installation grants permission for the third party app to access your users’ Stripe data, creating a connection between your platform, Stripe, and the third party app. The component has two states: `uninstalled` and `installed`. Listen to install event triggers to build your custom UX flow or make updates in your own back end.
+ 
+-When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable app installation and rendering by specifying `app_install`, and `app_viewport` in the `components` parameter. You must enable the app you want to render by specifying the `features` parameter under `allowed_apps`.
++When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable app installation and rendering by specifying `app_install`, and `app_viewport` in the `components` parameter. You must enable the app you want to render by listing its ID in the `allowed_apps` parameter under `features`.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; embedded_connect_beta=v2;" \
+-  -d account={{CONNECTED_ACCOUNT_ID}} \
++  -H "Stripe-Version: 2026-12-16.preview; embedded_connect_beta=v2;" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[app_install][enabled]=true" \
+   -d "components[app_install][features][allowed_apps][]=APP_ID" \
+   -d "components[app_viewport][enabled]=true" \
+@@ -95,19 +95,15 @@
+ 
+ | Method | Description | Variables |
+ | --- | --- | --- |
+-| `setOnAppInstallStateFetched` | Allows users to specify custom behavior in a callback function on install fetch. | - `response.appId`: The app installed
+-- `response.state`: The state of the install `INSTALLED | UNINSTALLED` |
+-| `setOnAppInstallStateChanged` | Allows users to specify custom behavior in a callback function when the install state has changed. | - `response.appId`: The app installed
+-- `response.state`: The state of the install `INSTALLED | UNINSTALLED` |
++| `setOnAppInstallStateFetched` | Allows users to specify custom behavior in a callback function on install fetch. | - `response.appId`: The app installed - `response.state`: The state of the install `INSTALLED \| UNINSTALLED` |
++| `setOnAppInstallStateChanged` | Allows users to specify custom behavior in a callback function when the install state has changed. | - `response.appId`: The app installed - `response.state`: The state of the install `INSTALLED \| UNINSTALLED` |
+ 
+ #### React
+ 
+ | React prop | Description | Variables |
+ | --- | --- | --- |
+-| `onAppInstallStateFetched` | Allows users to specify custom behavior in a callback function on install fetch. | - `response.appId`: The app installed
+-- `response.state`: The state of the install `INSTALLED | UNINSTALLED` |
+-| `onAppInstallStateChanged` | Allows users to specify custom behavior in a callback function when the install state has changed. | - `response.appId`: The app installed
+-- `response.state`: The state of the install `INSTALLED | UNINSTALLED` |
++| `onAppInstallStateFetch` | Allows users to specify custom behavior in a callback function on install fetch. | - `response.appId`: The app installed - `response.state`: The state of the install `INSTALLED \| UNINSTALLED` |
++| `onAppInstallStateChange` | Allows users to specify custom behavior in a callback function when the install state has changed. | - `response.appId`: The app installed - `response.state`: The state of the install `INSTALLED \| UNINSTALLED` |
+ 
+ ## Set up app settings
+ 
+@@ -158,7 +154,7 @@
+ | [customer.address.<>](https://docs.stripe.com/api/customers/object.md#customer_object-address) | String (multi-field) | Customer’s physical address (can be used for both billing and shipping) |  |
+ | `charges.metadata.[refund_amount]` | String (cents integer) | Mirroring [charges.amount_refunded](https://docs.stripe.com/api/charges/object.md#charge_object-amount_refunded) in base currency sub-units (‘350’ = 3.50 USD) | Required by Quickbooks Online sync by Acodei |
+ | `charges.metadata.[refund_reason]` | string | Reason for the refund |  |
+-| `charges.metadata.[currency_converted]` | `true` | `false` | `null` | Set to `true` if currency has been converted, for example, if the presentment currency differs from the settlement currency | Required by Quickbooks Online sync by Acodei if using fees_names metadata |
++| `charges.metadata.[currency_converted]` | `true` \| `false` \| `null` | Set to `true` if currency has been converted, for example, if the presentment currency differs from the settlement currency | Required by Quickbooks Online sync by Acodei if using fees_names metadata |
+ | `customer.metadata.[platform_customer_ID]` | String | Customer ID as recorded in the platform’s system* |  |
+ | `charges.metadata.[platform_product_ID]` | String, CSV multiple products | Product IDs as recorded in the platform’s system |  |
+ | `charges.metadata.[platform_product_name]` | String, CSV multiple products | Product name as recorded in the platform’s system |  |
+@@ -168,7 +164,7 @@
+ | `charges.metadata.[platform_order_ID]` | String | Order ID as recorded in the platform’s system |  |
+ | `charges.metadata.[platform_charge_ID]` | String | Charge or transaction ID as recorded in the platform’s system and visible to the business |  |
+ | `charges.metadata.[fees_names]` | String, CSV multiple fees | Name of fees the user is paying (expense) of any kind related to the transaction that aren’t captured in the Charge (for example, credit processing fee or platform fee) *If this field is populated, the charges.application\_fee is ignored.* |  |
+-| `charges.metadata.[fees_values]` | Integer, CSV multiple fees | Values of fees the user is paying (expense) of any kind related to the transaction that aren’t captured in the charge—for example, the credit processing fee or platform fee. Base currency sub-units (‘350’ = 350 USD) |  |
++| `charges.metadata.[fees_values]` | Integer, CSV multiple fees | Values of fees the user is paying (expense) of any kind related to the transaction that aren’t captured in the charge—for example, the credit processing fee or platform fee. Base currency sub-units (‘350’ = 3.50 USD) |  |
+ | `charges.metadata.[revenues_names]` | String, CSV multiple revenues | Fees (revenues) collected by the business related to this transaction (charge) that aren’t captured in the charge (for example, a convenience fee or tips) |  |
+ | `charges.metadata.[revenues_values]` | Integer, CSV multiple revenues | Values of fees (revenues) collected by the business related to this transaction (charge). Base currency sub-units (‘350’ = 3.50 USD) |  |
+ | `charges.metadata.[total_tax]` | Integer | Total taxes associated with this transaction (charge). Base currency sub-units (‘350’ = 3.50 USD) |  |
+@@ -203,7 +199,7 @@
+ 
+ ```ts
+ const paymentOnPlatform = await StripeClient.paymentIntents.retrieve(
+-  "pi_3N6JL7LirQdaQn8E1Lpn7Dui",
++  "{{PAYMENT_INTENT_ID}}",
+ );
+ 
+ const latestCharge = await StripeClient.charges.retrieve(

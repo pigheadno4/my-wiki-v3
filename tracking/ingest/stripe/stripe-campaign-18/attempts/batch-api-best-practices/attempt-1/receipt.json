@@ -1,0 +1,74 @@
+{
+  "job_id": "batch-api-best-practices",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/batch-api/best-practices",
+  "raw_path": "raw/stripe-batch-api-best-practices-2026-11-07.md",
+  "raw_sha256": "b016bcdf11e3a2ed5bda8a0d6f46e2688417f58c08053248cb7a14e10d9f3d75",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Each batch job accepts an input file of up to 2 million lines and up to 5 GB.",
+      "location": "raw/stripe-batch-api-best-practices-2026-11-07.md:17"
+    },
+    {
+      "text": "Batch jobs execute the target operation directly and don’t change resource state as a prerequisite.",
+      "location": "raw/stripe-batch-api-best-practices-2026-11-07.md:27"
+    },
+    {
+      "text": "An invalid value doesn’t fall back to the job’s version.",
+      "location": "raw/stripe-batch-api-best-practices-2026-11-07.md:60"
+    },
+    {
+      "text": "The upload `PUT` request must use `Content-Type: application/jsonlines`.",
+      "location": "raw/stripe-batch-api-best-practices-2026-11-07.md:68"
+    },
+    {
+      "text": "Partial results from requests that completed before the timeout are available in the results file.",
+      "location": "raw/stripe-batch-api-best-practices-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe provider root."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 818-820, 1640-1644",
+      "finding": "Existing API versioning/navigation leaves a Batch API operational gap."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "lines 12-25",
+      "finding": "Namespace and request header guidance is separate from batch-line versioning."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-versions.md",
+      "scope": "lines 18-22",
+      "finding": "Ordinary version precedence does not give malformed Batch row behavior."
+    }
+  ],
+  "findings": [
+    "Recommended default validation catches file shape before processing, but not target state and execution-time request errors. With skip_validation, malformed rows can yield partial processing.",
+    "Both file limits apply, 2 million rows and 5 GB. Sequential submission and small pilots are recommendations.",
+    "An upload uses application/jsonlines within five minutes; successful PUT does not imply validation, and elapsed runtime over seven days may produce partial results.",
+    "Exact path key matching, supported HTTP method and endpoint, and per-row valid explicit version are separate validation boundaries."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Requires an operational Batch reference for preflight, row-level failures, asynchronous upload, version fallback and partial results; the generic API routes do not cover these.",
+  "proposed_routing": "Add Batch API Best Practices under a Stripe Batch API family route, linking create, upload, result and supported-target pages.",
+  "uncertainties": [
+    "Raw lines 54-56 illustrate a mismatched name causing validation or row failure, while raw line 64 allows custom placeholder names when row keys match. Do not derive unrestricted endpoint alias support or collapse the two layers.",
+    "Default validation is not atomic execution or a guarantee all row requests succeed. No live run."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/batch-api/best-practices recommends default skip_validation=false for shape checks before execution and skip_validation=true for previously validated input or acceptable partial processing. The file maximum is 2 million lines and 5 GB. Sequential jobs and small pilots are recommended. Validate target state first; subscription migration needs active state, with canceled/incomplete examples producing 400 resource_invalid_state and repeated migration an error (raw lines 9-31 and raw lines 43-50). Prepare input before creation, upload by PUT using application/jsonlines within five minutes or create a new job after upload_timeout. PUT 200 is not post-upload validation. Under default validation malformed JSON, missing/duplicate IDs and IDs outside the allowed character set fail the batch; skipping validation can leave individual failed rows (raw lines 33-41 and raw lines 66-81). Match row path_params to the endpoint placeholder, use a supported endpoint/method and provide a valid explicit version or omit it. Invalid explicit versions, null, empty strings and latest don't fall back to the job version (raw lines 52-64). Inspect every non-200 result even if the job succeeds; jobs exceeding seven days time out and completed rows' partial results remain available (raw lines 29-31 and raw lines 83-85). This is operational guidance without end-to-end execution proof.",
+    "Q2": "Use source_required for https://docs.stripe.com/batch-api/best-practices. Stripe's API overview and versioning routes do not answer batch input, asynchronous validation, upload expiration, timed-out result retention or mixed success. Add this operational guide under Batch API (raw lines 9-35 and raw lines 66-85). The version-string and supported endpoint links are navigation (raw lines 58-64). Preserve the difference between shape validation and resource state, job status and row status, matching placeholder keys, and explicit invalid version versus omission. Raw lines 54-56 show mismatch failures, while raw line 64 permits custom placeholder names when keys agree; the capture does not establish every alias works for every supported endpoint."
+  }
+}

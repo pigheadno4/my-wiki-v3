@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4824",
+    "stage": "source",
+    "raw_sha256": "2cb4f05d1611127e78e743e359e10e70c1115789a0d3529a1f4438c444c5eb57",
+    "result_sha256": "24c66bc5284d45b5df0668f752690e705326b529f667af2ddc2196c037802445",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4824",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-into-received-credits.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/into/received-credits",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md",
+    "raw_sha256": "2cb4f05d1611127e78e743e359e10e70c1115789a0d3529a1f4438c444c5eb57",
+    "concept": "stripe-treasury-money-movement",
+    "source_baseline": "cb89054d7a3efb1263017d54904616c54e31c1d2e2ae086ba13a95e0ad6e43d7",
+    "concept_baseline": "a78411290d3d8d7989fab9792677574aac6da95d8f17080578416ce9333b94aa"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4824",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Moving money into financial accounts with ReceivedCredit objects\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/into/received-credits\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md\"\n  - \"stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## December 29, 2026 · Moving money using ReceivedCredit objects\n\nStripe creates a `ReceivedCredit` on the receiving financial account when funds arrive. The legacy Treasury for platforms v1 guide directs new integrations away from v1 and points to v2.\n\n- Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts. Stripe links the originating flow when the platform can see both accounts. A declined credit has status `failed`, a `failure_code` and no Transaction (L13–L15, L46–L49, L90–L102).\n- RTP requires active `financial_addresses.aba` and uses ACH account coordinates. It settles within seconds around the clock, including weekends and bank holidays. The balance increase and Transaction post on receipt. RTP credits are final, with `network_restricted` and a null reversal deadline. A `CreditReversal` attempt returns an error (L147–L152).\n\n> [!warning] Contradiction\n> The ACH test example describes both an external bank origin and a same-platform `OutboundPayment`. Its request supplies neither the external `initiating_payment_method_details` specified in the instructions nor an `OutboundPayment` reference, leaving the simulated origin unclear (L156–L168).\n\nThe November 7, 2026 retrieval example showed `object` as `received_credit` and used `received_payment_method_details` (L37, L53). On December 29, 2026 it showed `treasury.received_credit` and `initiating_payment_method_details` (L37, L53), matching the field name already used in the external-bank test instructions (both L156). Other edits standardized example account identifiers and quoting (both L26, L138–L139, L163–L164, L174). Neither capture documents a runtime migration. RTP finality, failure handling and webhook names were unchanged (both L46–L49, L147–L152, L195–L198).\n\nEvidence — [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29|Moving money using ReceivedCredit objects, December 29]] · December 29, 2026 · Retrieve a ReceivedCredit L19–L30, L37–L53, L90–L112 · List ReceivedCredits L118–L143 · Real-Time Payments credits L147–L152 · Test ReceivedCredits L156–L188 · ReceivedCredit webhooks L193–L198\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how legacy Treasury for platforms v1 recorded incoming funds on connected accounts, including Real-Time Payments (RTP) credits. It warned against building new v1 integrations and pointed to Treasury for platforms v2 (L5–L13).\n\n## Key takeaways and detail locators\n\n- Stripe created a `ReceivedCredit` on the receiving financial account. Senders could use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID for transfers between financial accounts. The guide described a source `OutboundPayment` on the `stripe` network for transfers from another financial account (L13–L15).\n- Stripe linked the originating flow through `linked_flows.source_flow` when the platform could see both accounts. The response and filter examples illustrated `outbound_payment` and `payout` without establishing an exhaustive list (L90–L102, L126–L129).\n- The connected-account retrieval example used `GET /v1/treasury/received_credits` with the credit ID appended and `expand[]=transaction` in the query. Listing required the `financial_account` query parameter and supported filters for status and source flow type (L19–L30, L116–L143).\n- Credits started in `succeeded` on approval or `failed` on decline. A decline created no Transaction and exposed the reason in `failure_code`. The guide distinguished the `treasury.received_credit.created` webhook from `treasury.received_credit.succeeded` and `treasury.received_credit.failed` events for status changes (L46–L49, L191–L198).\n- Any financial account with active `financial_addresses.aba` could receive RTP credits at its ACH routing and account numbers. RTP settled within seconds around the clock, including weekends and bank holidays, with no cutoff or business-day delay. The balance increase and Transaction posted when Stripe received the transfer (L145–L151).\n- RTP credits were final on arrival. `reversal_details.restricted_reason` was `network_restricted`, `reversal_details.deadline` was `null`, and attempting to create a `CreditReversal` returned an error (L152).\n- For an external bank transfer simulation, the guide directed users to send external account details in `initiating_payment_method_details` and select `ach`, `us_domestic_wire` or `rtp` in the body of `POST /v1/test_helpers/treasury/received_credits` (L154–L156).\n\n> [!warning] Contradiction\n> The test example described both an external bank account and an `OutboundPayment` between two financial accounts on the same platform. Its ACH request supplied neither `initiating_payment_method_details` nor an `OutboundPayment` reference, leaving the intended origin unclear (L156–L168).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29|December 29, 2026 · Moving money using ReceivedCredit objects]]\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-11-07|treasury/connect/legacy/v1/moving-money/into/received-credits · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Don’t build a new v1 integration.",
+        "location": "L11"
+      },
+      {
+        "text": "\"initiating_payment_method_details\": {",
+        "location": "L53"
+      },
+      {
+        "text": "Because you can’t return the funds, treat an RTP credit as settled the moment it arrives.",
+        "location": "L152"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4824-route",
+          "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-into-received-credits#December 29, 2026 · Moving money using ReceivedCredit objects|Moving money using ReceivedCredit objects]] — December 2026 legacy Stripe Treasury for platforms v1 guide to connected-account `ReceivedCredit` retrieval, RTP finality, testing and webhooks.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md",
+    "raw_sha256": "2cb4f05d1611127e78e743e359e10e70c1115789a0d3529a1f4438c444c5eb57",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4824",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Both captures say any financial account with active `financial_addresses.aba` can receive RTP credits (L147). The current chapter and first answer turn that sufficient condition into an exclusive prerequisite. The remaining claims, dated example changes, unchanged failure handling and webhook events, ACH test ambiguity, three exact quotes and reciprocal route agree with the supplied evidence. Local checks reported no findings.",
+    "required_changes": [
+      "In the December 29 chapter and first standalone answer, replace the assertion that RTP requires active `financial_addresses.aba` with the supported statement that any financial account with active `financial_addresses.aba` can receive RTP credits using its ACH routing and account numbers (L147)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4824-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:29:33+00:00",
+    "job": "S4824",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1bad84b09e71f7aea65f9a33a10190eede6b0446795fa924d8e246c6e4443a8c",
+    "deadline": 165,
+    "bytes": 44886,
+    "thread_sha256": "0390cfb6772801be97ec941205eabce80c913c9f3567037aa978530b1ef871c0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19333,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 229,
+      "reasoning_output_tokens": 16
+    },
+    "end": "2026-12-29T13:29:49+00:00",
+    "elapsed": 15.915417457930744,
+    "answer": "3997ddb6844be3a786ed8c034973d53fdc5555b43772f3b80a5458f8d698be51"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:29:33+00:00",
+    "job": "S4824",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1bad84b09e71f7aea65f9a33a10190eede6b0446795fa924d8e246c6e4443a8c",
+    "deadline": 165,
+    "bytes": 44886,
+    "thread_sha256": "0390cfb6772801be97ec941205eabce80c913c9f3567037aa978530b1ef871c0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19333,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 229,
+      "reasoning_output_tokens": 16
+    },
+    "end": "2026-12-29T13:29:49+00:00",
+    "elapsed": 15.915417457930744,
+    "answer": "3997ddb6844be3a786ed8c034973d53fdc5555b43772f3b80a5458f8d698be51"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Don’t build a new v1 integration."
+      },
+      {
+        "line": 53,
+        "text": "\"initiating_payment_method_details\": {"
+      },
+      {
+        "line": 152,
+        "text": "Because you can’t return the funds, treat an RTP credit as settled the moment it arrives."
+      }
+    ],
+    "summary": "Stripe creates a `ReceivedCredit` on the receiving financial account when funds arrive. The legacy Treasury for platforms v1 guide directs new integrations away from v1 and points to v2.",
+    "details": "- Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts. Stripe links the originating flow when the platform can see both accounts. A declined credit has status `failed`, a `failure_code` and no Transaction (L13–L15, L46–L49, L90–L102).\n- RTP requires active `financial_addresses.aba` and uses ACH account coordinates. It settles within seconds around the clock, including weekends and bank holidays. The balance increase and Transaction post on receipt. RTP credits are final, with `network_restricted` and a null reversal deadline. A `CreditReversal` attempt returns an error (L147–L152).\n\n> [!warning] Contradiction\n> The ACH test example describes both an external bank origin and a same-platform `OutboundPayment`. Its request supplies neither the external `initiating_payment_method_details` specified in the instructions nor an `OutboundPayment` reference, leaving the simulated origin unclear (L156–L168).",
+    "change": "The November 7, 2026 retrieval example showed `object` as `received_credit` and used `received_payment_method_details` (L37, L53). On December 29, 2026 it showed `treasury.received_credit` and `initiating_payment_method_details` (L37, L53), matching the field name already used in the external-bank test instructions (both L156). Other edits standardized example account identifiers and quoting (both L26, L138–L139, L163–L164, L174). Neither capture documents a runtime migration. RTP finality, failure handling and webhook names were unchanged (both L46–L49, L147–L152, L195–L198).",
+    "locator": "December 29, 2026 · Retrieve a ReceivedCredit L19–L30, L37–L53, L90–L112 · List ReceivedCredits L118–L143 · Real-Time Payments credits L147–L152 · Test ReceivedCredits L156–L188 · ReceivedCredit webhooks L193–L198",
+    "caption": "December 2026 legacy Stripe Treasury for platforms v1 guide to connected-account `ReceivedCredit` retrieval, RTP finality, testing and webhooks.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 legacy Stripe Treasury for platforms v1 guide, Stripe records incoming funds as a `ReceivedCredit` on the receiving financial account. Don’t build a new v1 integration. Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts (L11–L15). Retrieve a credit by ID or list credits with the required `financial_account` parameter. Approval gives `succeeded`, while decline gives `failed` with a `failure_code` and no Transaction (L19–L30, L46–L49, L118–L129). RTP uses ACH routing and account numbers and requires active `financial_addresses.aba`. It settles within seconds at any time, posts on receipt and cannot be reversed (L147–L152). The ACH test example leaves the simulated origin unclear because it mixes external-bank and same-platform descriptions and supplies neither source detail (L156–L168).",
+      "For legacy Stripe Treasury for platforms v1, the November 7, 2026 retrieval response example used `received_credit` for `object` and `received_payment_method_details` for the origin (L37, L53). The December 29, 2026 example used `treasury.received_credit` and `initiating_payment_method_details` (L37, L53). The latter now matches the external-bank test instruction in both captures (L156). Account identifiers and quoting changed in examples only (both L26, L138–L139, L163–L164, L174). Both dates retained the same decline handling, immediate and irreversible RTP settlement, ambiguous ACH test origin, and distinction between `treasury.received_credit.created` on creation and `treasury.received_credit.succeeded` or `treasury.received_credit.failed` on status changes (both L46–L49, L147–L152, L156–L168, L193–L198). The example edits do not establish an API behavior change."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:28:53+00:00",
+    "job": "S4824",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4a542fc52f69316cc231b853e0d00599fa28787dbee887c17e31c99ff702a167",
+    "deadline": 165,
+    "bytes": 38060,
+    "thread_sha256": "49108df6fecd108964782e1a95ef618064c00ab53c6e3c4083bb952eac7ae99f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17531,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 996,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:29:30+00:00",
+    "elapsed": 37.76969366683625,
+    "answer": "b84959c4c2b8107bf15ed9a91996e0d052d6531003c358112e8f70e404d3bd46"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:28:53+00:00",
+    "job": "S4824",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4a542fc52f69316cc231b853e0d00599fa28787dbee887c17e31c99ff702a167",
+    "deadline": 165,
+    "bytes": 38060,
+    "thread_sha256": "49108df6fecd108964782e1a95ef618064c00ab53c6e3c4083bb952eac7ae99f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17531,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 996,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:29:30+00:00",
+    "elapsed": 37.76969366683625,
+    "answer": "b84959c4c2b8107bf15ed9a91996e0d052d6531003c358112e8f70e404d3bd46"
+  },
+  "source/2/checks.json": {
+    "job": "S4824",
+    "stage": "source",
+    "raw_sha256": "2cb4f05d1611127e78e743e359e10e70c1115789a0d3529a1f4438c444c5eb57",
+    "result_sha256": "f3fdc657d9a104af7b4a808772ae9165ae3f4d78a29ddefd3b58c572cdcd55b9",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4824",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-into-received-credits.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/into/received-credits",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md",
+    "raw_sha256": "2cb4f05d1611127e78e743e359e10e70c1115789a0d3529a1f4438c444c5eb57",
+    "concept": "stripe-treasury-money-movement",
+    "source_baseline": "cb89054d7a3efb1263017d54904616c54e31c1d2e2ae086ba13a95e0ad6e43d7",
+    "concept_baseline": "a78411290d3d8d7989fab9792677574aac6da95d8f17080578416ce9333b94aa"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4824",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Moving money into financial accounts with ReceivedCredit objects\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/into/received-credits\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md\"\n  - \"stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## December 29, 2026 · Moving money using ReceivedCredit objects\n\nStripe creates a `ReceivedCredit` on the receiving financial account when funds arrive. The legacy Treasury for platforms v1 guide directs new integrations away from v1 and points to v2.\n\n- Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts. Stripe links the originating flow when the platform can see both accounts. A declined credit has status `failed`, a `failure_code` and no Transaction (L13–L15, L46–L49, L90–L102).\n- Any financial account with active `financial_addresses.aba` can receive RTP credits using its ACH routing and account numbers. RTP settles within seconds around the clock, including weekends and bank holidays. The balance increase and Transaction post on receipt. RTP credits are final, with `reversal_details.restricted_reason` set to `network_restricted` and `reversal_details.deadline` set to `null`. A `CreditReversal` attempt returns an error (L147–L152).\n\n> [!warning] Contradiction\n> The ACH test example describes both an external bank origin and a same-platform `OutboundPayment`. Its request supplies neither the external `initiating_payment_method_details` specified in the instructions nor an `OutboundPayment` reference, leaving the simulated origin unclear (L156–L168).\n\nThe November 7, 2026 retrieval example showed `object` as `received_credit` and used `received_payment_method_details` (L37, L53). On December 29, 2026 it showed `treasury.received_credit` and `initiating_payment_method_details` (L37, L53), matching the field name already used in the external-bank test instructions (both L156). Other edits standardized example account identifiers and quoting (both L26, L138–L139, L163–L164, L174). Neither capture documents a runtime migration. RTP finality, failure handling and webhook names were unchanged (both L46–L49, L147–L152, L195–L198).\n\nEvidence — [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29|Moving money using ReceivedCredit objects, December 29]] · December 29, 2026 · Retrieve a ReceivedCredit L19–L30, L37–L53, L90–L112 · List ReceivedCredits L118–L143 · Real-Time Payments credits L147–L152 · Test ReceivedCredits L156–L188 · ReceivedCredit webhooks L193–L198\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how legacy Treasury for platforms v1 recorded incoming funds on connected accounts, including Real-Time Payments (RTP) credits. It warned against building new v1 integrations and pointed to Treasury for platforms v2 (L5–L13).\n\n## Key takeaways and detail locators\n\n- Stripe created a `ReceivedCredit` on the receiving financial account. Senders could use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID for transfers between financial accounts. The guide described a source `OutboundPayment` on the `stripe` network for transfers from another financial account (L13–L15).\n- Stripe linked the originating flow through `linked_flows.source_flow` when the platform could see both accounts. The response and filter examples illustrated `outbound_payment` and `payout` without establishing an exhaustive list (L90–L102, L126–L129).\n- The connected-account retrieval example used `GET /v1/treasury/received_credits` with the credit ID appended and `expand[]=transaction` in the query. Listing required the `financial_account` query parameter and supported filters for status and source flow type (L19–L30, L116–L143).\n- Credits started in `succeeded` on approval or `failed` on decline. A decline created no Transaction and exposed the reason in `failure_code`. The guide distinguished the `treasury.received_credit.created` webhook from `treasury.received_credit.succeeded` and `treasury.received_credit.failed` events for status changes (L46–L49, L191–L198).\n- Any financial account with active `financial_addresses.aba` could receive RTP credits at its ACH routing and account numbers. RTP settled within seconds around the clock, including weekends and bank holidays, with no cutoff or business-day delay. The balance increase and Transaction posted when Stripe received the transfer (L145–L151).\n- RTP credits were final on arrival. `reversal_details.restricted_reason` was `network_restricted`, `reversal_details.deadline` was `null`, and attempting to create a `CreditReversal` returned an error (L152).\n- For an external bank transfer simulation, the guide directed users to send external account details in `initiating_payment_method_details` and select `ach`, `us_domestic_wire` or `rtp` in the body of `POST /v1/test_helpers/treasury/received_credits` (L154–L156).\n\n> [!warning] Contradiction\n> The test example described both an external bank account and an `OutboundPayment` between two financial accounts on the same platform. Its ACH request supplied neither `initiating_payment_method_details` nor an `OutboundPayment` reference, leaving the intended origin unclear (L156–L168).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29|December 29, 2026 · Moving money using ReceivedCredit objects]]\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-11-07|treasury/connect/legacy/v1/moving-money/into/received-credits · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Don’t build a new v1 integration.",
+        "location": "L11"
+      },
+      {
+        "text": "\"initiating_payment_method_details\": {",
+        "location": "L53"
+      },
+      {
+        "text": "Because you can’t return the funds, treat an RTP credit as settled the moment it arrives.",
+        "location": "L152"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4824-route",
+          "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-into-received-credits#December 29, 2026 · Moving money using ReceivedCredit objects|Moving money using ReceivedCredit objects]] — December 2026 legacy Stripe Treasury for platforms v1 guide to connected-account `ReceivedCredit` retrieval, RTP finality, testing and webhooks.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md",
+    "raw_sha256": "2cb4f05d1611127e78e743e359e10e70c1115789a0d3529a1f4438c444c5eb57",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4824",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both complete captures support the chapter and standalone answers. The dated comparison correctly distinguishes retrieval example changes from unchanged failure handling, RTP finality, webhook events and the unresolved ACH test origin. The legacy v1 warning, RTP prerequisite and reversal restriction are preserved. All three current quotes match their stated lines. The reciprocal route identifies the correct integration and dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4824-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:31:13+00:00",
+    "job": "S4824",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "14794105cdbde404c4c1ff19448baac210439e2f634f14225e2169085ef901e7",
+    "deadline": 165,
+    "bytes": 45035,
+    "thread_sha256": "d03d1fe4e5ba8544a61a9ad187c07c8d99f991eb545cbea4c71c05db2eae6b3f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19372,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 195,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-29T13:31:37+00:00",
+    "elapsed": 24.47047062520869,
+    "answer": "a7b01ec562be29e62d9e34477d95b4f1b9120be19a6795d7ab7e76df6c54584b"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:31:13+00:00",
+    "job": "S4824",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "14794105cdbde404c4c1ff19448baac210439e2f634f14225e2169085ef901e7",
+    "deadline": 165,
+    "bytes": 45035,
+    "thread_sha256": "d03d1fe4e5ba8544a61a9ad187c07c8d99f991eb545cbea4c71c05db2eae6b3f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19372,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 195,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-29T13:31:37+00:00",
+    "elapsed": 24.47047062520869,
+    "answer": "a7b01ec562be29e62d9e34477d95b4f1b9120be19a6795d7ab7e76df6c54584b"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Don’t build a new v1 integration."
+      },
+      {
+        "line": 53,
+        "text": "\"initiating_payment_method_details\": {"
+      },
+      {
+        "line": 152,
+        "text": "Because you can’t return the funds, treat an RTP credit as settled the moment it arrives."
+      }
+    ],
+    "summary": "Stripe creates a `ReceivedCredit` on the receiving financial account when funds arrive. The legacy Treasury for platforms v1 guide directs new integrations away from v1 and points to v2.",
+    "details": "- Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts. Stripe links the originating flow when the platform can see both accounts. A declined credit has status `failed`, a `failure_code` and no Transaction (L13–L15, L46–L49, L90–L102).\n- Any financial account with active `financial_addresses.aba` can receive RTP credits using its ACH routing and account numbers. RTP settles within seconds around the clock, including weekends and bank holidays. The balance increase and Transaction post on receipt. RTP credits are final, with `reversal_details.restricted_reason` set to `network_restricted` and `reversal_details.deadline` set to `null`. A `CreditReversal` attempt returns an error (L147–L152).\n\n> [!warning] Contradiction\n> The ACH test example describes both an external bank origin and a same-platform `OutboundPayment`. Its request supplies neither the external `initiating_payment_method_details` specified in the instructions nor an `OutboundPayment` reference, leaving the simulated origin unclear (L156–L168).",
+    "change": "The November 7, 2026 retrieval example showed `object` as `received_credit` and used `received_payment_method_details` (L37, L53). On December 29, 2026 it showed `treasury.received_credit` and `initiating_payment_method_details` (L37, L53), matching the field name already used in the external-bank test instructions (both L156). Other edits standardized example account identifiers and quoting (both L26, L138–L139, L163–L164, L174). Neither capture documents a runtime migration. RTP finality, failure handling and webhook names were unchanged (both L46–L49, L147–L152, L195–L198).",
+    "locator": "December 29, 2026 · Retrieve a ReceivedCredit L19–L30, L37–L53, L90–L112 · List ReceivedCredits L118–L143 · Real-Time Payments credits L147–L152 · Test ReceivedCredits L156–L188 · ReceivedCredit webhooks L193–L198",
+    "caption": "December 2026 legacy Stripe Treasury for platforms v1 guide to connected-account `ReceivedCredit` retrieval, RTP finality, testing and webhooks.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 legacy Stripe Treasury for platforms v1 guide, Stripe records incoming funds as a `ReceivedCredit` on the receiving financial account. Don’t build a new v1 integration. Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts (L11–L15). Retrieve a credit by ID or list credits with the required `financial_account` parameter. Approval gives `succeeded`, while decline gives `failed` with a `failure_code` and no Transaction (L19–L30, L46–L49, L118–L129). Any financial account with active `financial_addresses.aba` can receive RTP credits using its ACH routing and account numbers. RTP settles within seconds at any time, posts on receipt and cannot be reversed (L147–L152). The ACH test example leaves the simulated origin unclear because it mixes external-bank and same-platform descriptions and supplies neither source detail (L156–L168).",
+      "For legacy Stripe Treasury for platforms v1, the November 7, 2026 retrieval response example used `received_credit` for `object` and `received_payment_method_details` for the origin (L37, L53). The December 29, 2026 example used `treasury.received_credit` and `initiating_payment_method_details` (L37, L53). The latter now matches the external-bank test instruction in both captures (L156). Account identifiers and quoting changed in examples only (both L26, L138–L139, L163–L164, L174). Both dates retained the same decline handling, immediate and irreversible RTP settlement, ambiguous ACH test origin, and distinction between `treasury.received_credit.created` on creation and `treasury.received_credit.succeeded` or `treasury.received_credit.failed` on status changes (both L46–L49, L147–L152, L156–L168, L193–L198). The example edits do not establish an API behavior change."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:30:08+00:00",
+    "job": "S4824",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "48169593fe370078febce9f5751af79f3adff1cf218a3010b3066c7748c88d4e",
+    "deadline": 165,
+    "bytes": 43588,
+    "thread_sha256": "62846e6766163ac37482fbe6bcb8c38571690a27e6e621e24956ae60b74be33d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18802,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1083,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:30:39+00:00",
+    "elapsed": 31.381409917026758,
+    "answer": "1e3539e3f3537d2ff1407db5ccac7ff700c1a2b5ed6c592aae838b6e3261fa0c"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:30:08+00:00",
+    "job": "S4824",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "48169593fe370078febce9f5751af79f3adff1cf218a3010b3066c7748c88d4e",
+    "deadline": 165,
+    "bytes": 43588,
+    "thread_sha256": "62846e6766163ac37482fbe6bcb8c38571690a27e6e621e24956ae60b74be33d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18802,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1083,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:30:39+00:00",
+    "elapsed": 31.381409917026758,
+    "answer": "1e3539e3f3537d2ff1407db5ccac7ff700c1a2b5ed6c592aae838b6e3261fa0c"
+  },
+  "source/approved.json": {
+    "job": "S4824",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4824",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Moving money into financial accounts with ReceivedCredit objects\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/into/received-credits\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md\"\n  - \"stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## December 29, 2026 · Moving money using ReceivedCredit objects\n\nStripe creates a `ReceivedCredit` on the receiving financial account when funds arrive. The legacy Treasury for platforms v1 guide directs new integrations away from v1 and points to v2.\n\n- Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts. Stripe links the originating flow when the platform can see both accounts. A declined credit has status `failed`, a `failure_code` and no Transaction (L13–L15, L46–L49, L90–L102).\n- Any financial account with active `financial_addresses.aba` can receive RTP credits using its ACH routing and account numbers. RTP settles within seconds around the clock, including weekends and bank holidays. The balance increase and Transaction post on receipt. RTP credits are final, with `reversal_details.restricted_reason` set to `network_restricted` and `reversal_details.deadline` set to `null`. A `CreditReversal` attempt returns an error (L147–L152).\n\n> [!warning] Contradiction\n> The ACH test example describes both an external bank origin and a same-platform `OutboundPayment`. Its request supplies neither the external `initiating_payment_method_details` specified in the instructions nor an `OutboundPayment` reference, leaving the simulated origin unclear (L156–L168).\n\nThe November 7, 2026 retrieval example showed `object` as `received_credit` and used `received_payment_method_details` (L37, L53). On December 29, 2026 it showed `treasury.received_credit` and `initiating_payment_method_details` (L37, L53), matching the field name already used in the external-bank test instructions (both L156). Other edits standardized example account identifiers and quoting (both L26, L138–L139, L163–L164, L174). Neither capture documents a runtime migration. RTP finality, failure handling and webhook names were unchanged (both L46–L49, L147–L152, L195–L198).\n\nEvidence — [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29|Moving money using ReceivedCredit objects, December 29]] · December 29, 2026 · Retrieve a ReceivedCredit L19–L30, L37–L53, L90–L112 · List ReceivedCredits L118–L143 · Real-Time Payments credits L147–L152 · Test ReceivedCredits L156–L188 · ReceivedCredit webhooks L193–L198\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how legacy Treasury for platforms v1 recorded incoming funds on connected accounts, including Real-Time Payments (RTP) credits. It warned against building new v1 integrations and pointed to Treasury for platforms v2 (L5–L13).\n\n## Key takeaways and detail locators\n\n- Stripe created a `ReceivedCredit` on the receiving financial account. Senders could use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID for transfers between financial accounts. The guide described a source `OutboundPayment` on the `stripe` network for transfers from another financial account (L13–L15).\n- Stripe linked the originating flow through `linked_flows.source_flow` when the platform could see both accounts. The response and filter examples illustrated `outbound_payment` and `payout` without establishing an exhaustive list (L90–L102, L126–L129).\n- The connected-account retrieval example used `GET /v1/treasury/received_credits` with the credit ID appended and `expand[]=transaction` in the query. Listing required the `financial_account` query parameter and supported filters for status and source flow type (L19–L30, L116–L143).\n- Credits started in `succeeded` on approval or `failed` on decline. A decline created no Transaction and exposed the reason in `failure_code`. The guide distinguished the `treasury.received_credit.created` webhook from `treasury.received_credit.succeeded` and `treasury.received_credit.failed` events for status changes (L46–L49, L191–L198).\n- Any financial account with active `financial_addresses.aba` could receive RTP credits at its ACH routing and account numbers. RTP settled within seconds around the clock, including weekends and bank holidays, with no cutoff or business-day delay. The balance increase and Transaction posted when Stripe received the transfer (L145–L151).\n- RTP credits were final on arrival. `reversal_details.restricted_reason` was `network_restricted`, `reversal_details.deadline` was `null`, and attempting to create a `CreditReversal` returned an error (L152).\n- For an external bank transfer simulation, the guide directed users to send external account details in `initiating_payment_method_details` and select `ach`, `us_domestic_wire` or `rtp` in the body of `POST /v1/test_helpers/treasury/received_credits` (L154–L156).\n\n> [!warning] Contradiction\n> The test example described both an external bank account and an `OutboundPayment` between two financial accounts on the same platform. Its ACH request supplied neither `initiating_payment_method_details` nor an `OutboundPayment` reference, leaving the intended origin unclear (L156–L168).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29|December 29, 2026 · Moving money using ReceivedCredit objects]]\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-11-07|treasury/connect/legacy/v1/moving-money/into/received-credits · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "location": "L11"
+        },
+        {
+          "text": "\"initiating_payment_method_details\": {",
+          "location": "L53"
+        },
+        {
+          "text": "Because you can’t return the funds, treat an RTP credit as settled the moment it arrives.",
+          "location": "L152"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4824-route",
+            "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-into-received-credits#December 29, 2026 · Moving money using ReceivedCredit objects|Moving money using ReceivedCredit objects]] — December 2026 legacy Stripe Treasury for platforms v1 guide to connected-account `ReceivedCredit` retrieval, RTP finality, testing and webhooks.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md",
+      "raw_sha256": "2cb4f05d1611127e78e743e359e10e70c1115789a0d3529a1f4438c444c5eb57",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Don’t build a new v1 integration."
+        },
+        {
+          "line": 53,
+          "text": "\"initiating_payment_method_details\": {"
+        },
+        {
+          "line": 152,
+          "text": "Because you can’t return the funds, treat an RTP credit as settled the moment it arrives."
+        }
+      ],
+      "summary": "Stripe creates a `ReceivedCredit` on the receiving financial account when funds arrive. The legacy Treasury for platforms v1 guide directs new integrations away from v1 and points to v2.",
+      "details": "- Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts. Stripe links the originating flow when the platform can see both accounts. A declined credit has status `failed`, a `failure_code` and no Transaction (L13–L15, L46–L49, L90–L102).\n- Any financial account with active `financial_addresses.aba` can receive RTP credits using its ACH routing and account numbers. RTP settles within seconds around the clock, including weekends and bank holidays. The balance increase and Transaction post on receipt. RTP credits are final, with `reversal_details.restricted_reason` set to `network_restricted` and `reversal_details.deadline` set to `null`. A `CreditReversal` attempt returns an error (L147–L152).\n\n> [!warning] Contradiction\n> The ACH test example describes both an external bank origin and a same-platform `OutboundPayment`. Its request supplies neither the external `initiating_payment_method_details` specified in the instructions nor an `OutboundPayment` reference, leaving the simulated origin unclear (L156–L168).",
+      "change": "The November 7, 2026 retrieval example showed `object` as `received_credit` and used `received_payment_method_details` (L37, L53). On December 29, 2026 it showed `treasury.received_credit` and `initiating_payment_method_details` (L37, L53), matching the field name already used in the external-bank test instructions (both L156). Other edits standardized example account identifiers and quoting (both L26, L138–L139, L163–L164, L174). Neither capture documents a runtime migration. RTP finality, failure handling and webhook names were unchanged (both L46–L49, L147–L152, L195–L198).",
+      "locator": "December 29, 2026 · Retrieve a ReceivedCredit L19–L30, L37–L53, L90–L112 · List ReceivedCredits L118–L143 · Real-Time Payments credits L147–L152 · Test ReceivedCredits L156–L188 · ReceivedCredit webhooks L193–L198",
+      "caption": "December 2026 legacy Stripe Treasury for platforms v1 guide to connected-account `ReceivedCredit` retrieval, RTP finality, testing and webhooks.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 legacy Stripe Treasury for platforms v1 guide, Stripe records incoming funds as a `ReceivedCredit` on the receiving financial account. Don’t build a new v1 integration. Senders use routing and account numbers for ACH, US domestic wire or RTP, or a financial account ID between financial accounts (L11–L15). Retrieve a credit by ID or list credits with the required `financial_account` parameter. Approval gives `succeeded`, while decline gives `failed` with a `failure_code` and no Transaction (L19–L30, L46–L49, L118–L129). Any financial account with active `financial_addresses.aba` can receive RTP credits using its ACH routing and account numbers. RTP settles within seconds at any time, posts on receipt and cannot be reversed (L147–L152). The ACH test example leaves the simulated origin unclear because it mixes external-bank and same-platform descriptions and supplies neither source detail (L156–L168).",
+        "For legacy Stripe Treasury for platforms v1, the November 7, 2026 retrieval response example used `received_credit` for `object` and `received_payment_method_details` for the origin (L37, L53). The December 29, 2026 example used `treasury.received_credit` and `initiating_payment_method_details` (L37, L53). The latter now matches the external-bank test instruction in both captures (L156). Account identifiers and quoting changed in examples only (both L26, L138–L139, L163–L164, L174). Both dates retained the same decline handling, immediate and irreversible RTP settlement, ambiguous ACH test origin, and distinction between `treasury.received_credit.created` on creation and `treasury.received_credit.succeeded` or `treasury.received_credit.failed` on status changes (both L46–L49, L147–L152, L156–L168, L193–L198). The example edits do not establish an API behavior change."
+      ]
+    },
+    "review": {
+      "job_id": "S4824",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both complete captures support the chapter and standalone answers. The dated comparison correctly distinguishes retrieval example changes from unchanged failure handling, RTP finality, webhook events and the unresolved ACH test origin. The legacy v1 warning, RTP prerequisite and reversal restriction are preserved. All three current quotes match their stated lines. The reciprocal route identifies the correct integration and dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4824-route"
+      ]
+    },
+    "review_sha256": "a7b01ec562be29e62d9e34477d95b4f1b9120be19a6795d7ab7e76df6c54584b",
+    "worker_sha256": "1e3539e3f3537d2ff1407db5ccac7ff700c1a2b5ed6c592aae838b6e3261fa0c",
+    "baseline": "cb89054d7a3efb1263017d54904616c54e31c1d2e2ae086ba13a95e0ad6e43d7"
+  }
+}

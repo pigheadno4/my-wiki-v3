@@ -1,0 +1,76 @@
+{
+  "job_id": "api-v2-money-management-inbound-transfers-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/money-management/inbound-transfers/list",
+  "raw_path": "raw/stripe-api-v2-money-management-inbound-transfers-list-2026-11-07.md",
+  "raw_sha256": "f3b6ffaf6347280097125198f813f698efb36b587b94a9cf322c6fa3148c510b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 168
+    }
+  ],
+  "quotes": [
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-list-2026-11-07.md:14"
+    },
+    {
+      "text": "Hash of options for filtering on creation time.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-list-2026-11-07.md:143"
+    },
+    {
+      "text": "The page token.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-list-2026-11-07.md:149"
+    },
+    {
+      "text": "URL to fetch the next page of the list. If there are no more pages, the value is null.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-list-2026-11-07.md:159"
+    },
+    {
+      "text": "| 404 | not_found | The resource wasn’t found. |",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-list-2026-11-07.md:168"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "819, 1424–1437",
+      "finding": "Routes to API v2 overview and separately names the legacy Treasury v1 InboundTransfer group."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-inbound-transfers.md",
+      "scope": "12–26",
+      "finding": "Legacy v1 context and a distinct account-filter contract. The family points to the v2 family."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "12–22",
+      "finding": "General v2 versioning and page token behavior without this endpoint's exact filter or return and error schema."
+    }
+  ],
+  "findings": [
+    "Endpoint-specific v2 request filters creation time and supports page tokens.",
+    "Both response examples have test-prefixed IDs with livemode true. No live eligibility or observed event sequence follows."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact request and response contract fill a gap for integrations switching from the pre-existing legacy v1 InboundTransfers route. The general API v2 overview supplies paging but lacks the exact route and applicable filters.",
+  "proposed_routing": "Add the List endpoint under v2 Money Management Inbound Transfers, cross-linked from the existing Treasury v1 family and API v2 list guidance.",
+  "uncertainties": [
+    "The fixture has test-prefixed identifiers alongside `livemode: true`. It shows token-like strings where the response attributes describe URLs.",
+    "The reference gives no endpoint-specific sort order, `limit` range or default, or cause of 404 beyond resource not found."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/money-management/inbound-transfers/list documents `GET /v2/money_management/inbound_transfers`, illustrated with bearer auth, `Stripe-Version: 2026-10-28.endive`, `created[gte]` and `limit=10` (raw lines 11-17). It lists only optional `created`, `limit`, and `page` parameters. The response has the retrieved InboundTransfers and separate nullable next and previous page URLs, null at their respective boundaries. HTTP 404 `not_found` is documented generically (raw lines 140-168). Two specimens show queued, processing and succeeded bank-debit history with test-prefixed IDs and `livemode: true`. The pagination fields show token-like strings in the specimens, while the schema calls them URLs. Neither discrepancy is runtime evidence (raw lines 25-27, raw lines 51-81 and raw lines 106-137).",
+    "Q2": "https://docs.stripe.com/api/v2/money-management/inbound-transfers/list merits source_required. The Stripe index covers legacy Treasury v1 InboundTransfers and the general v2 paging overview. Neither covers this exact v2 resource path, its documented creation-time filter without a required account filter in the table, or its return and error fields (raw lines 11-17 and raw lines 140-168). Add a v2 Money Management Inbound Transfers List entry. The nested query links provide navigation. Preserve the fixture's identifier/mode and page-value qualifications without importing v1 account or status filters or deducing production outcomes (raw lines 23-81, raw lines 106-137 and raw lines 140-168)."
+  }
+}

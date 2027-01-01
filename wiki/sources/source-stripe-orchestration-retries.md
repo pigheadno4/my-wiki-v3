@@ -2,14 +2,31 @@
 title: "Stripe — Orchestration: Cross-Processor Retries"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/orchestration/retries"
 raw_files:
+  - "stripe-payments-orchestration-retries-2026-12-29.md"
   - "stripe-payments-orchestration-retries-2026-11-07.md"
   - "stripe-orchestration-retries-2026.md"
 tags: [stripe, orchestration, retries, multi-processor, 3d-secure, adaptive-acceptance, radar, private-preview]
 ---
+
+## December 29, 2026 · Cross-processor retries with Orchestration
+
+Stripe Orchestration can automatically retry an eligible failed payment on a different processor. The December 29, 2026 private-preview guide changes the example of an unsupported feature while retaining the same retry eligibility rule.
+
+- In the Dashboard under Payments → Orchestration → Rules, configure an `Action` with a main processor and a retry processor. Duplicate existing rules before editing the draft.
+- If the first main-processor attempt involves 3DS and authentication fails or the payment still fails after successful authentication, Orchestration skips the cross-processor retry and sends `payment_intent.payment_failed`. It also skips a retry processor that lacks a feature the payment uses.
+- When Stripe is the main processor, a Stripe block counts as a decline for retry purposes. With Adaptive Acceptance enabled and Stripe as the main processor, Stripe may make an additional attempt on a declined transaction before triggering a cross-processor retry. When Stripe is the retry processor, it may make both a cross-processor retry and an Adaptive Acceptance retry.
+
+On November 7, 2026, line 32 used Stripe Connect `on_behalf_of` as the unsupported-feature example. On December 29, 2026, line 32 uses `statement_descriptor_suffix_kanji`. Both captures say to skip an incompatible retry processor. The example substitution establishes no change in support for either parameter. Dashboard wording changed at lines 15–17 in both captures without changing the setup steps.
+
+Evidence — [[raw/stripe-payments-orchestration-retries-2026-12-29|Cross-processor retries with Orchestration, December 29]] · December 29, 2026, Set up payment retries in the Dashboard, lines 15–22, Cross-processor retry behavior, lines 30–36, and Join the private preview, lines 38–54.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -48,6 +65,8 @@ With opt-in error protection, Stripe can route a payment requiring an unsupporte
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-orchestration-retries-2026-12-29|December 29, 2026 · Cross-processor retries with Orchestration]]
 
 - [[raw/stripe-payments-orchestration-retries-2026-11-07]] — 2026-11-07 full webpage capture (54 lines)
 - [[raw/stripe-orchestration-retries-2026]] — 2026-05-11 full webpage capture (40 lines)

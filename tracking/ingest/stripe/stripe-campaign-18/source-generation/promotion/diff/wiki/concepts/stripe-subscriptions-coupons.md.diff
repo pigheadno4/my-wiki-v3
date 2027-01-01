@@ -1,0 +1,37 @@
+--- wiki/concepts/stripe-subscriptions-coupons.md
++++ wiki/concepts/stripe-subscriptions-coupons.md
+@@ -28,6 +28,10 @@
+ 
+ - [[source-stripe-subscriptions-coupons#Create a coupon API]] — 2026-11-07 Create API reference for amount and currency inputs, duration, and redemption deadline.
+ 
++- [[source-stripe-billing-subscriptions-script-coupons]] — Script coupons calculate subscription or invoice discounts. The guide limits script-on-script stacking and excludes line-item coupons, Quotes and Customers. The Stripe-authored capped percentage is a separate workflow from custom-code deployment in private preview.
++
++- [[source-stripe-billing-subscriptions-service-period-coupons]] — Billing subscriptions service period coupons.
++
+ ## Promotion Codes
+ 
+ Customer-facing codes (`FALLPROMO` → 25% off coupon). Multiple codes per coupon.
+@@ -47,8 +51,12 @@
+ - `discounts: ""` clears all
+ - Updating discounts alone creates neither prorations nor an invoice. A separate billable current-cycle change, such as a quantity or price change, can trigger proration; if combined in the same call, the proration uses the updated discount state. See [[source-stripe-subscriptions-coupons]] (2026-05-13 lines 583–587; 2026-11-07 lines 499–503).
+ 
++The separate November **private-preview** [[source-stripe-billing-subscriptions-service-period-coupons]] follows the service dates that overlap the configured discount window. Adding it during an overlapping period can create prorations. `current_period_start` can create adjustments while leaving prior consumed service undiscounted. Amount-off allowance is per iteration, and credit prorations can restore it. Apply ordinary discount-only rules within their standard coupon scope.
++
+ - [[source-stripe-subscriptions-coupons#Delete a Customer's applied discount]] — 2026-11-07 REST reference for Customer-level discount removal and the no-discount error.
+ - [[source-stripe-api-discounts-object]] — 2026-11-07 Discount object reference for array expansion and the distinct Checkout, invoice, and subscription fields.
++
++- [[source-stripe-billing-subscriptions-script-coupons]] — Separate script Coupon stacking restriction in the November capture.
+ 
+ ## Apply via Checkout
+ 
+@@ -62,6 +70,10 @@
+ 
+ Negative customer balance, negative invoice items, cheaper price object.
+ 
++- [[source-stripe-billing-scripts-discount-calculation]] — Billing scripts discount calculation.
++
++- [[source-stripe-billing-subscriptions-script-coupons]] — Billing subscriptions script coupons.
++
+ ## Sources
+ 
+ - [[source-stripe-subscriptions-coupons]] — full guide: coupon creation, promotion code restrictions, stackable discounts, alternative methods

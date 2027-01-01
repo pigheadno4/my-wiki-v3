@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1257",
+    "stage": "source",
+    "raw_sha256": "4b0ec9d167936e96a379f6abe7073d89a25525b2cb3ba5fd6bce1972a0aef308",
+    "result_sha256": "5880d0a9161ce97ba21e93c179204ea154fe24744a84758290036bd7947e0bc1",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1257",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billing-subscriptions-usage-based-legacy-recording-usage.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29.md",
+    "raw_sha256": "4b0ec9d167936e96a379f6abe7073d89a25525b2cb3ba5fd6bce1972a0aef308",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "69e166b9a75417c90388be28d476d5950eb28175b7f837c13d31773af33c65f4",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1257",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Record Usage with Legacy Usage Records\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md\"\ntags: [stripe, billing, usage-records, subscriptions, metered-pricing]\n---\n\n## December 29, 2026 · Record usage for billing\n\nStripe recommends migrating legacy usage records to Metronome if you haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.\n\n- Report usage through `POST /v1/subscription_items/{id}/usage_records` with the quantity and timestamp. Use idempotency keys to prevent duplicate reports. The default `increment` assumes contemporaneous reporting with `aggregate_usage=sum`. Use `set` for self-aggregated usage with `last_during_period` or `last_ever`.\n- Keep timestamps within the current billing period. Only `sum` has an unguaranteed clock-drift allowance for the preceding period’s last few minutes during the new period’s first few minutes. Stripe adds that usage to the previous invoice if still unfinalized, otherwise to the current period. After the allowance expires, prior-period reports fail.\n- The legacy guide cites 100 Stripe API calls per second per account, with an increase to 200 available on request. It suggests bundling usage at higher volumes. Invoice previews show the subscription item’s usage as `quantity`, which can lag during processing.\n\nOn November 7, 2026, the guide linked to updated usage-based billing documentation and a migration guide without naming a preferred destination (lines 9–11). On December 29, 2026, Stripe explicitly recommends Metronome for usage-record users who haven’t adopted Billing Meters and says existing Billing Meters users can continue using them (line 9). The reporting and preview instructions remain equivalent. The changed example timestamp and shell quoting introduce no documented contract change (November 7 lines 13–53, December 29 lines 11–51).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29|Record usage for billing, December 29]] · December 29, 2026, line 9 for migration guidance, lines 11–33 for reporting and rate limits, lines 35–41 for clock drift and lines 43–51 for invoice previews.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Report legacy usage against an item\n\nThe November 7, 2026 [[stripe|Stripe]] legacy guide reports consumption through `POST /v1/subscription_items/{id}/usage_records`, with the Subscription Item ID, `quantity` and `timestamp`. Choose the reporting interval for active metered subscriptions and use idempotency keys to protect against duplicate reports. The documented billing workflow aggregates usage and calculates an invoice at period end (raw lines 9–31).\n\nThe default `action=increment` assumes `aggregate_usage=sum` and contemporaneous reporting. Use `action=set` if the application aggregates usage itself and the Price uses `last_during_period` or `last_ever` (raw lines 32–34).\n\n## Timestamp validation and clock drift\n\nThe timestamp must normally be inside the current billing period. For `sum` only, the guide describes a short, unguaranteed clock-drift exception. During the first few minutes of the next period, a timestamp from the last few minutes of the preceding period can count toward the old invoice if it is still unfinalized. Otherwise Stripe bills that usage in the current period. After the exception window, prior-period reports are rejected. The guide supplies no exact duration and says to avoid relying on it for off-period reporting. Other aggregation modes require the timestamp to be in the current period (raw lines 32–43).\n\nThe legacy guide says usage reporting is rate limited and gives a Stripe API account-rate statement of 100 calls per second, with 200 on request. It suggests bundling units, such as reporting per thousand requests, for higher volume. Those figures belong to the captured legacy guide and do not establish a particular account’s capacity or modern Meter Event limits (raw line 35).\n\n## Inspect current usage\n\nPreview the Subscription’s invoice and inspect the invoice item `quantity` for the relevant Subscription Item. The quantity can lag while records are processed. The sample has no explicit API-version header, and the capture leaves error types, version-specific operation and actual billing completeness unspecified (raw lines 45–53).\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Ingestion Methods]] — separate ingestion routes.\n- [[source-stripe-billing-subscriptions-usage-based-legacy#Report and aggregate metered usage]] — legacy modes and subscription lifecycle.\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide#Prepare the Meter and report in parallel]] — transition version guidance.\n- [[source-stripe-usage-based-billing-recording-usage]] — modern Billing Meter recording route.\n- [[source-stripe-api-invoices-create-preview]] — invoice preview.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29|December 29, 2026 · Record usage for billing]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them.",
+        "location": "L9"
+      },
+      {
+        "text": "You can share usage information with Stripe by creating [usage records](https://docs.stripe.com/api.md#usage_record_create) with a subscription item, quantity used, and a timestamp.",
+        "location": "L13"
+      },
+      {
+        "text": "To account for clock drift between your server and Stripe systems, we provide a short grace period in the default aggregation mode (`aggregate_usage` = `sum`).",
+        "location": "L37"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1257-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-recording-usage#December 29, 2026 · Record usage for billing|Record usage for billing]] — Stripe’s December 2026 legacy usage-record guide covers subscription-item reporting and migration guidance for users who haven’t adopted Billing Meters.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29.md",
+    "raw_sha256": "4b0ec9d167936e96a379f6abe7073d89a25525b2cb3ba5fd6bce1972a0aef308",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1257",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison. December line 9 adds the conditional Metronome recommendation and preserves continued use of Billing Meters. Reporting and preview instructions remain equivalent. The chapter and both standalone answers accurately preserve their relevant scope, including the unguaranteed sum-only clock-drift exception. The rate limits, invoice treatment and preview delay match the guide. All three quotes and locators are exact. The reciprocal route identifies the correct dated chapter and migration audience. No material conflict or omission was found, consistent with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1257-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:33:12+00:00",
+    "job": "S1257",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6de2d5dba159cd2f72895b0d2ecea113842c510da213e12e30cafde9dbf292e1",
+    "deadline": 165,
+    "bytes": 41766,
+    "thread_sha256": "d340dd0f500f8cb55f3e9de7ef47bf9a3cae6555e4027307a903670cdff28a4b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18043,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 182,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:33+00:00",
+    "elapsed": 20.52878104080446,
+    "answer": "cf9ba665cccb3be311a3d8b5216eef447fbb30f2b1c6f7fcf4f8061215a9731d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:33:12+00:00",
+    "job": "S1257",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6de2d5dba159cd2f72895b0d2ecea113842c510da213e12e30cafde9dbf292e1",
+    "deadline": 165,
+    "bytes": 41766,
+    "thread_sha256": "d340dd0f500f8cb55f3e9de7ef47bf9a3cae6555e4027307a903670cdff28a4b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18043,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 182,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:33+00:00",
+    "elapsed": 20.52878104080446,
+    "answer": "cf9ba665cccb3be311a3d8b5216eef447fbb30f2b1c6f7fcf4f8061215a9731d"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them."
+      },
+      {
+        "line": 13,
+        "text": "You can share usage information with Stripe by creating [usage records](https://docs.stripe.com/api.md#usage_record_create) with a subscription item, quantity used, and a timestamp."
+      },
+      {
+        "line": 37,
+        "text": "To account for clock drift between your server and Stripe systems, we provide a short grace period in the default aggregation mode (`aggregate_usage` = `sum`)."
+      }
+    ],
+    "summary": "Stripe recommends migrating legacy usage records to Metronome if you haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.",
+    "details": "- Report usage through `POST /v1/subscription_items/{id}/usage_records` with the quantity and timestamp. Use idempotency keys to prevent duplicate reports. The default `increment` assumes contemporaneous reporting with `aggregate_usage=sum`. Use `set` for self-aggregated usage with `last_during_period` or `last_ever`.\n- Keep timestamps within the current billing period. Only `sum` has an unguaranteed clock-drift allowance for the preceding period’s last few minutes during the new period’s first few minutes. Stripe adds that usage to the previous invoice if still unfinalized, otherwise to the current period. After the allowance expires, prior-period reports fail.\n- The legacy guide cites 100 Stripe API calls per second per account, with an increase to 200 available on request. It suggests bundling usage at higher volumes. Invoice previews show the subscription item’s usage as `quantity`, which can lag during processing.",
+    "change": "On November 7, 2026, the guide linked to updated usage-based billing documentation and a migration guide without naming a preferred destination (lines 9–11). On December 29, 2026, Stripe explicitly recommends Metronome for usage-record users who haven’t adopted Billing Meters and says existing Billing Meters users can continue using them (line 9). The reporting and preview instructions remain equivalent. The changed example timestamp and shell quoting introduce no documented contract change (November 7 lines 13–53, December 29 lines 11–51).",
+    "locator": "December 29, 2026, line 9 for migration guidance, lines 11–33 for reporting and rate limits, lines 35–41 for clock drift and lines 43–51 for invoice previews.",
+    "caption": "Stripe’s December 2026 legacy usage-record guide covers subscription-item reporting and migration guidance for users who haven’t adopted Billing Meters.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how to report customer consumption for legacy metered subscriptions. Supply the subscription item ID, quantity and timestamp to `POST /v1/subscription_items/{id}/usage_records` and use idempotency keys to prevent duplicate reports (lines 11–30). Timestamps must fall within the current billing period, except for an unguaranteed clock-drift allowance limited to `aggregate_usage=sum` across the few minutes around a period boundary (lines 35–41).",
+      "On November 7, 2026, Stripe linked to updated billing documentation and a migration guide without specifying a preferred destination (lines 9–11). On December 29, 2026, Stripe recommends migrating to Metronome if you use legacy usage records and haven’t adopted Billing Meters. Existing Billing Meters users can continue using them (line 9). This clarifies the migration decision. The reporting rules and invoice preview procedure remain unchanged apart from example values and quoting (November 7 lines 13–53, December 29 lines 11–51)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1257",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1cd02962c0c0870ee47f6385f3666f20e1fefbce38cb9c098dbd84959b8431a5",
+    "deadline": 165,
+    "bytes": 35077,
+    "thread_sha256": "6bed1c45805e5e529b26e0a4d04a7f627477874e6c6f3c882d7de98f94ccbb2e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16371,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 798,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:12+00:00",
+    "elapsed": 26.598425999982283,
+    "answer": "7a3043cb25bc7567358f192f1d516a26836473421f204588a2c347a562412061"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1257",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1cd02962c0c0870ee47f6385f3666f20e1fefbce38cb9c098dbd84959b8431a5",
+    "deadline": 165,
+    "bytes": 35077,
+    "thread_sha256": "6bed1c45805e5e529b26e0a4d04a7f627477874e6c6f3c882d7de98f94ccbb2e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16371,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 798,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:12+00:00",
+    "elapsed": 26.598425999982283,
+    "answer": "7a3043cb25bc7567358f192f1d516a26836473421f204588a2c347a562412061"
+  },
+  "source/approved.json": {
+    "job": "S1257",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1257",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Record Usage with Legacy Usage Records\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07.md\"\ntags: [stripe, billing, usage-records, subscriptions, metered-pricing]\n---\n\n## December 29, 2026 · Record usage for billing\n\nStripe recommends migrating legacy usage records to Metronome if you haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.\n\n- Report usage through `POST /v1/subscription_items/{id}/usage_records` with the quantity and timestamp. Use idempotency keys to prevent duplicate reports. The default `increment` assumes contemporaneous reporting with `aggregate_usage=sum`. Use `set` for self-aggregated usage with `last_during_period` or `last_ever`.\n- Keep timestamps within the current billing period. Only `sum` has an unguaranteed clock-drift allowance for the preceding period’s last few minutes during the new period’s first few minutes. Stripe adds that usage to the previous invoice if still unfinalized, otherwise to the current period. After the allowance expires, prior-period reports fail.\n- The legacy guide cites 100 Stripe API calls per second per account, with an increase to 200 available on request. It suggests bundling usage at higher volumes. Invoice previews show the subscription item’s usage as `quantity`, which can lag during processing.\n\nOn November 7, 2026, the guide linked to updated usage-based billing documentation and a migration guide without naming a preferred destination (lines 9–11). On December 29, 2026, Stripe explicitly recommends Metronome for usage-record users who haven’t adopted Billing Meters and says existing Billing Meters users can continue using them (line 9). The reporting and preview instructions remain equivalent. The changed example timestamp and shell quoting introduce no documented contract change (November 7 lines 13–53, December 29 lines 11–51).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29|Record usage for billing, December 29]] · December 29, 2026, line 9 for migration guidance, lines 11–33 for reporting and rate limits, lines 35–41 for clock drift and lines 43–51 for invoice previews.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Report legacy usage against an item\n\nThe November 7, 2026 [[stripe|Stripe]] legacy guide reports consumption through `POST /v1/subscription_items/{id}/usage_records`, with the Subscription Item ID, `quantity` and `timestamp`. Choose the reporting interval for active metered subscriptions and use idempotency keys to protect against duplicate reports. The documented billing workflow aggregates usage and calculates an invoice at period end (raw lines 9–31).\n\nThe default `action=increment` assumes `aggregate_usage=sum` and contemporaneous reporting. Use `action=set` if the application aggregates usage itself and the Price uses `last_during_period` or `last_ever` (raw lines 32–34).\n\n## Timestamp validation and clock drift\n\nThe timestamp must normally be inside the current billing period. For `sum` only, the guide describes a short, unguaranteed clock-drift exception. During the first few minutes of the next period, a timestamp from the last few minutes of the preceding period can count toward the old invoice if it is still unfinalized. Otherwise Stripe bills that usage in the current period. After the exception window, prior-period reports are rejected. The guide supplies no exact duration and says to avoid relying on it for off-period reporting. Other aggregation modes require the timestamp to be in the current period (raw lines 32–43).\n\nThe legacy guide says usage reporting is rate limited and gives a Stripe API account-rate statement of 100 calls per second, with 200 on request. It suggests bundling units, such as reporting per thousand requests, for higher volume. Those figures belong to the captured legacy guide and do not establish a particular account’s capacity or modern Meter Event limits (raw line 35).\n\n## Inspect current usage\n\nPreview the Subscription’s invoice and inspect the invoice item `quantity` for the relevant Subscription Item. The quantity can lag while records are processed. The sample has no explicit API-version header, and the capture leaves error types, version-specific operation and actual billing completeness unspecified (raw lines 45–53).\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Ingestion Methods]] — separate ingestion routes.\n- [[source-stripe-billing-subscriptions-usage-based-legacy#Report and aggregate metered usage]] — legacy modes and subscription lifecycle.\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide#Prepare the Meter and report in parallel]] — transition version guidance.\n- [[source-stripe-usage-based-billing-recording-usage]] — modern Billing Meter recording route.\n- [[source-stripe-api-invoices-create-preview]] — invoice preview.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29|December 29, 2026 · Record usage for billing]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them.",
+          "location": "L9"
+        },
+        {
+          "text": "You can share usage information with Stripe by creating [usage records](https://docs.stripe.com/api.md#usage_record_create) with a subscription item, quantity used, and a timestamp.",
+          "location": "L13"
+        },
+        {
+          "text": "To account for clock drift between your server and Stripe systems, we provide a short grace period in the default aggregation mode (`aggregate_usage` = `sum`).",
+          "location": "L37"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1257-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-recording-usage#December 29, 2026 · Record usage for billing|Record usage for billing]] — Stripe’s December 2026 legacy usage-record guide covers subscription-item reporting and migration guidance for users who haven’t adopted Billing Meters.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-recording-usage-2026-12-29.md",
+      "raw_sha256": "4b0ec9d167936e96a379f6abe7073d89a25525b2cb3ba5fd6bce1972a0aef308",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them."
+        },
+        {
+          "line": 13,
+          "text": "You can share usage information with Stripe by creating [usage records](https://docs.stripe.com/api.md#usage_record_create) with a subscription item, quantity used, and a timestamp."
+        },
+        {
+          "line": 37,
+          "text": "To account for clock drift between your server and Stripe systems, we provide a short grace period in the default aggregation mode (`aggregate_usage` = `sum`)."
+        }
+      ],
+      "summary": "Stripe recommends migrating legacy usage records to Metronome if you haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.",
+      "details": "- Report usage through `POST /v1/subscription_items/{id}/usage_records` with the quantity and timestamp. Use idempotency keys to prevent duplicate reports. The default `increment` assumes contemporaneous reporting with `aggregate_usage=sum`. Use `set` for self-aggregated usage with `last_during_period` or `last_ever`.\n- Keep timestamps within the current billing period. Only `sum` has an unguaranteed clock-drift allowance for the preceding period’s last few minutes during the new period’s first few minutes. Stripe adds that usage to the previous invoice if still unfinalized, otherwise to the current period. After the allowance expires, prior-period reports fail.\n- The legacy guide cites 100 Stripe API calls per second per account, with an increase to 200 available on request. It suggests bundling usage at higher volumes. Invoice previews show the subscription item’s usage as `quantity`, which can lag during processing.",
+      "change": "On November 7, 2026, the guide linked to updated usage-based billing documentation and a migration guide without naming a preferred destination (lines 9–11). On December 29, 2026, Stripe explicitly recommends Metronome for usage-record users who haven’t adopted Billing Meters and says existing Billing Meters users can continue using them (line 9). The reporting and preview instructions remain equivalent. The changed example timestamp and shell quoting introduce no documented contract change (November 7 lines 13–53, December 29 lines 11–51).",
+      "locator": "December 29, 2026, line 9 for migration guidance, lines 11–33 for reporting and rate limits, lines 35–41 for clock drift and lines 43–51 for invoice previews.",
+      "caption": "Stripe’s December 2026 legacy usage-record guide covers subscription-item reporting and migration guidance for users who haven’t adopted Billing Meters.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide explains how to report customer consumption for legacy metered subscriptions. Supply the subscription item ID, quantity and timestamp to `POST /v1/subscription_items/{id}/usage_records` and use idempotency keys to prevent duplicate reports (lines 11–30). Timestamps must fall within the current billing period, except for an unguaranteed clock-drift allowance limited to `aggregate_usage=sum` across the few minutes around a period boundary (lines 35–41).",
+        "On November 7, 2026, Stripe linked to updated billing documentation and a migration guide without specifying a preferred destination (lines 9–11). On December 29, 2026, Stripe recommends migrating to Metronome if you use legacy usage records and haven’t adopted Billing Meters. Existing Billing Meters users can continue using them (line 9). This clarifies the migration decision. The reporting rules and invoice preview procedure remain unchanged apart from example values and quoting (November 7 lines 13–53, December 29 lines 11–51)."
+      ]
+    },
+    "review": {
+      "job_id": "S1257",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison. December line 9 adds the conditional Metronome recommendation and preserves continued use of Billing Meters. Reporting and preview instructions remain equivalent. The chapter and both standalone answers accurately preserve their relevant scope, including the unguaranteed sum-only clock-drift exception. The rate limits, invoice treatment and preview delay match the guide. All three quotes and locators are exact. The reciprocal route identifies the correct dated chapter and migration audience. No material conflict or omission was found, consistent with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1257-route"
+      ]
+    },
+    "review_sha256": "cf9ba665cccb3be311a3d8b5216eef447fbb30f2b1c6f7fcf4f8061215a9731d",
+    "worker_sha256": "7a3043cb25bc7567358f192f1d516a26836473421f204588a2c347a562412061",
+    "baseline": "69e166b9a75417c90388be28d476d5950eb28175b7f837c13d31773af33c65f4"
+  }
+}

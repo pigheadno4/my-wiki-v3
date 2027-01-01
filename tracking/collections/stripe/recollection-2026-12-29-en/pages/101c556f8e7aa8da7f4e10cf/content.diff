@@ -1,0 +1,131 @@
+--- raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md
++++ raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29.md
+@@ -8,17 +8,47 @@
+ 
+ The permission boundary for this component is at the connected account level, not at the individual card level. This UI should be shown to users that have access to all cards, not to users that have restricted access to a single card.
+ 
++#### Account Sessions v1
++
+ When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable the Issuing cards list component by specifying `issuing_cards_list` in the `components` parameter. You can enable or disable individual features of the Issuing cards list component by specifying the `features` parameter under `issuing_cards_list`.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[issuing_cards_list][enabled]=true" \
+   -d "components[issuing_cards_list][features][card_management]=true" \
+   -d "components[issuing_cards_list][features][cardholder_management]=true" \
+   -d "components[issuing_cards_list][features][card_spend_dispute_management]=true" \
+   -d "components[issuing_cards_list][features][spend_control_management]=true"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++When [creating an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview), enable Issuing cards list by specifying `issuing_cards_list` in the `components` parameter.
++
++Use the top-level `scopes` parameter to control capabilities across the session.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "issuing_cards_list": {
++            "enabled": true
++        }
++    },
++    "scopes": {
++        "manage_issuing_cards": "enabled",
++        "manage_issuing_cardholders": "enabled",
++        "manage_issuing_disputes": "enabled",
++        "manage_issuing_spending_controls": "enabled"
++    }
++  }'
+ ```
+ 
+ After creating the account session and [initializing ConnectJS](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions), you can render the Issuing cards list component in the front end:
+@@ -38,7 +68,7 @@
+ 
+ By default, this parameter is false.
+ 
+-This value can only be true for accounts where `controller.requirement_collection` is `application`.
++This value can only be true for accounts where `defaults.responsibilities.requirements_collector` (for Accounts v2) or `controller.requirement_collection` (for Accounts v1) is `application`.
+ 
+ We recommend implementing 2FA or equivalent security measures as a [best practice](https://docs.stripe.com/connect/risk-management/best-practices.md#prevent-account-take-overs). For account configurations that support this feature, such as Custom accounts, you assume liability for connected accounts if they can’t pay back [negative balances](https://docs.stripe.com/connect/risk-management/best-practices.md#decide-your-approach-to-negative-balance-liability).
+ 
+@@ -54,14 +84,39 @@
+ document.body.appendChild(issuingCardsList);
+ ```
+ 
++#### Account Sessions v1
++
+ To enable editing spend controls in the component, pass `spend_control_management: true` as a feature when you [create an AccountSession](https://docs.stripe.com/connect/connect-embedded-components/quickstart.md#server-endpoint).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[issuing_cards_list][enabled]=true" \
+   -d "components[issuing_cards_list][features][spend_control_management]=true"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++To enable editing spending controls, set the top-level `manage_issuing_spending_controls` scope to `enabled`.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "issuing_cards_list": {
++            "enabled": true
++        }
++    },
++    "scopes": {
++        "manage_issuing_spending_controls": "enabled"
++    }
++  }'
+ ```
+ 
+ ## Sensitive data display 
+@@ -79,7 +134,7 @@
+ 
+ ### Ephemeral key exchange
+ 
+-Your server-side endpoint needs to accept a [Card ID](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-id) and a `nonce`. It can then create an ephemeral key using Stripe.
++Your server-side endpoint needs to accept a JSON request containing a [Card ID](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-id) (`card_id`) and a `nonce`. It can then create an ephemeral key using Stripe.
+ 
+ Here’s how you might implement an ephemeral key creation endpoint in web application frameworks across various languages:
+ 
+@@ -89,10 +144,9 @@
+ // This example sets up an endpoint using the Express framework.
+ 
+ const express = require('express');
+-const bodyParser = require('body-parser');
+ const app = express();
+ 
+-app.use(bodyParser.urlencoded({ extended: true }));
++app.use(express.json());
+ 
+ // Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ const stripe = require('stripe')('<<YOUR_SECRET_KEY>>');
+@@ -104,7 +158,7 @@
+     nonce: nonce,
+     issuing_card: card_id,
+   }, {
+-    apiVersion: '2026-10-28.endive',
++    apiVersion: '2026-12-16.endive',
+     stripeAccount: '{{CONNECTED_ACCOUNT_ID}}',
+   });
+ 

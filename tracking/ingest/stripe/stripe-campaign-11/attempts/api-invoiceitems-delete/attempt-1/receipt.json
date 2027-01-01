@@ -1,0 +1,69 @@
+{
+  "job_id": "api-invoiceitems-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoiceitems/delete",
+  "raw_path": "raw/stripe-api-invoiceitems-delete-2026-11-07.md",
+  "raw_sha256": "ef382efb29fae976ada24f39c528f240672e77f5013310254e24a5ee97724c4e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Deleting invoice items is only possible when they’re not attached to invoices, or if it’s attached to a draft invoice.",
+      "location": "raw/stripe-api-invoiceitems-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -X DELETE https://api.stripe.com/v1/invoiceitems/{{INVOICEITEM_ID}}",
+      "location": "raw/stripe-api-invoiceitems-delete-2026-11-07.md:23"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-invoiceitems-delete-2026-11-07.md:34"
+    },
+    {
+      "text": "such as if the invoice item has already been deleted.",
+      "location": "raw/stripe-api-invoiceitems-delete-2026-11-07.md:45"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 659–662, 1016–1020 and exact endpoint search",
+      "finding": "Indexes subscription invoice guidance and bulk invoice-line removal. It did not surface this single Invoice Item delete endpoint."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-line-item-invoices-remove-lines-bulk.md",
+      "scope": "Lines 14–26",
+      "finding": "Documents draft-only bulk removal using invoice and line IDs and a returned Invoice. It is a separate operation from deleting an Invoice Item by ID."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 20–33 and 61–68",
+      "finding": "Provides draft editing and separately scoped preview context for finalized subscription invoices. It does not establish exceptions to the deletion reference."
+    }
+  ],
+  "findings": [
+    "DELETE `/v1/invoiceitems/{id}` applies to unattached invoice items and those attached to a draft invoice.",
+    "The operation requires an invoice item ID and returns its ID and deletion flag on success. An already-deleted item is an example error.",
+    "Customer, Price and Invoice Item creation are prerequisites for the documentation fixture."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The bounded CRUD operation is fully retrievable by the object and action, with its eligibility and retry failure best preserved in a precise reference label.",
+  "proposed_routing": "Add a dated raw Invoice Item delete reference under Stripe Billing → Invoice Items. Mention draft or unattached eligibility and an error on repeat after deletion, with the adjacent bulk operation kept distinct.",
+  "uncertainties": [
+    "The capture does not provide a specific HTTP status, error code or retry mechanism.",
+    "The fixture does not establish a universal method to create the invoice item required by the request."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoiceitems/delete documents `DELETE /v1/invoiceitems/{id}` with a required Invoice Item ID. Deletion removes the item and is permitted only if it is unattached or attached to a draft invoice (raw line 7, raw lines 20-26, raw lines 38-41). Success returns the ID and deletion flag. The example shows `deleted: true`, and the Returns section says the call errors when the item has already been deleted (raw lines 28-36, raw line 45). Creating the Customer, Price and Invoice Item is setup for the displayed snippet (raw lines 9-18). The capture does not provide the HTTP status or error code for an already-deleted or otherwise ineligible item (raw line 45).",
+    "Q2": "Recommend `raw_reference` for https://docs.stripe.com/api/invoiceitems/delete under Stripe Billing Invoice Items with a label searchable by delete, draft and unattached. The wiki’s bulk invoice-line removal source uses an invoice and line IDs. The subscription-invoice context describes draft editing and a separately qualified finalized-invoice preview. This capture gives the distinct factual single-item eligibility and error contract, with a navigational link for errors. Preserve the difference between an attached draft item and an unattached item, and record that an already-deleted item errors without asserting a specific error code or importing the preview into this endpoint (raw line 7, raw lines 20-26, raw lines 38-45)."
+  }
+}

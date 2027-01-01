@@ -28,7 +28,7 @@ FPX (Financial Process Exchange) is Malaysia's dominant online bank redirect pay
 - **Disputes**: No chargebacks (customer authenticates with bank)
 - **Refunds**: The May 3, 2026 overview and accept-payment guide said 60-day submission and the overview said about one week to complete. The November 7 overview says full/partial refunds within 180 days, asynchronous and noncancelable, normally up to 14 days but possibly six weeks. Check final Refund `status` or verified `refund.updated`/`refund.failed`; failed refunds return to the merchant's Stripe balance and need another customer refund method. Submission is not completion.
 - **Payout timing**: 5 business days
-- **Checkout restrictions**: The May 3, 2026 overview and accept-payment guide excluded Checkout setup and subscription modes. The November FPX overview lists Checkout, Billing and Invoicing but allows only `send_invoice` collection for the latter support and still excludes recurring, SetupIntents and off-session payments; a broad support cell does not establish a specific Checkout mode. Express Checkout Element remains unsupported.
+- **Checkout restrictions.** The May 3, 2026 guides excluded Checkout setup and subscription modes. The November FPX overview listed Billing and Invoicing with an unattached `send_invoice` footnote. The [[source-stripe-fpx#December 29, 2026 · FPX payments|December 29 FPX guide]] applies that footnote to Subscriptions and lists Invoicing separately. Collecting a subscription invoice with a single-use FPX payment does not enable recurring charges, off-session payments, SetupIntents or Checkout subscription mode. Express Checkout Element remains unsupported.
 
 ## vs EPS
 
@@ -47,7 +47,9 @@ FPX (Financial Process Exchange) is Malaysia's dominant online bank redirect pay
 
 **FPX balance**: settles separately from other funds → may produce 2 payouts/day. Use `source_type: 'fpx'` for Connect payouts/transfers.
 
-**18 supported banks**: affin_bank, alliance_bank, ambank, bank_islam, bank_muamalat, bank_rakyat, bsn, cimb, hong_leong_bank, hsbc, kfh, maybank2e, maybank2u, ocbc, public_bank, rhb, standard_chartered, uob.
+**18 banks listed in the May 3, 2026 acceptance guide**: affin_bank, alliance_bank, ambank, bank_islam, bank_muamalat, bank_rakyat, bsn, cimb, hong_leong_bank, hsbc, kfh, maybank2e, maybank2u, ocbc, public_bank, rhb, standard_chartered, uob.
+
+- [[source-stripe-fpx#July 2026 Dahlia FPX bank additions|July 2026 Dahlia FPX bank additions]] — This dated change adds `bnp_paribas` and `citibank` for B2B and `mbsb_bank` for B2B and B2C. The existing `agrobank` gains B2B support. The earlier 18-bank list above is from the [[source-stripe-fpx-accept-payment#18-bank reference (May 3, 2026)|May 3, 2026 FPX acceptance guide]].
 
 **Amount limits**: The May 3, 2026 *legacy Elements* accept-payment guide states RM2–RM30,000 for that path. The November 7 FPX overview gives B2C 1.00–30,000.00 MYR and B2B 2.00–1,000,000.00 MYR. Keep the guide's older UI scope; do not apply the broad B2B maximum to the legacy Elements path without path-specific authority. See [[source-stripe-fpx]] and [[source-stripe-fpx-accept-payment]]. The legacy guide's `invalid_amount` row instead says greater than RM2 and less than RM30,000, so eligibility at either endpoint remains unresolved in that capture. The November acceptance variant index does not resolve it.
 
@@ -55,3 +57,9 @@ FPX (Financial Process Exchange) is Malaysia's dominant online bank redirect pay
 
 - [[source-stripe-fpx]] — May 3 and November 7, 2026 FPX overview captures: BRN/eligibility, B2B and B2C flow, dated refund change, product scope and PayNet transaction ID
 - [[source-stripe-fpx-accept-payment]] — May 3, 2026 detailed Checkout and legacy Elements guide, short Mobile pointer, confirmation requirements, banks and FPX balance; November 7, 2026 canonical capture supplies variant navigation only
+
+## December 2026 documentation
+
+- [[source-stripe-js-payment-intents-confirm-fpx-payment#December 29, 2026 · Confirm an FPX payment|Confirm an FPX payment]] — December 29, 2026 Stripe.js `stripe.confirmFpxPayment` reference for self-collected FPX bank codes, PaymentMethod inputs and authorization redirects
+
+- [[source-stripe-fpx#December 29, 2026 · FPX payments|FPX payments]] — December 2026 FPX overview for Malaysian MYR bank payments, B2C and B2B confirmation, and `send_invoice`-only subscriptions

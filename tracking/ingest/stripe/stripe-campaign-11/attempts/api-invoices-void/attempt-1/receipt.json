@@ -1,0 +1,76 @@
+{
+  "job_id": "api-invoices-void",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/void",
+  "raw_path": "raw/stripe-api-invoices-void-2026-11-07.md",
+  "raw_sha256": "1afca5da080b2c16b9ca38e4fe6761f8f0663452e0c1b33e2541a87ac13f9289",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 134
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Mark a finalized invoice as void. This cannot be undone.",
+      "location": "raw/stripe-api-invoices-void-2026-11-07.md:7"
+    },
+    {
+      "text": "maintains a papertrail where the invoice can still be found.",
+      "location": "raw/stripe-api-invoices-void-2026-11-07.md:7"
+    },
+    {
+      "text": "You might need to",
+      "location": "raw/stripe-api-invoices-void-2026-11-07.md:9"
+    },
+    {
+      "text": "\"status\": \"void\",",
+      "location": "raw/stripe-api-invoices-void-2026-11-07.md:108"
+    },
+    {
+      "text": "Returns the voided invoice object.",
+      "location": "raw/stripe-api-invoices-void-2026-11-07.md:134"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe topics through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 660–662 and 695–699",
+      "finding": "Lists Stripe Subscription Invoices concept and source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 123–141",
+      "finding": "Covers status effects for first and most recent non-first subscription invoice void. Does not surface irreversible void or historical retention contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 88–104",
+      "finding": "Existing Voiding invoices section is an exact reciprocal context for the API route."
+    }
+  ],
+  "findings": [
+    "Void targets finalized invoices, is irreversible and preserves the invoice for a paper trail.",
+    "The capture advises considering local rules, another invoice or credit note where necessary. It does not state any legal rule.",
+    "The required invoice ID targets POST /v1/invoices/{id}/void; fixture shows non-live void status but null finalized_at and voided_at. It does not negate the finalized prerequisite or establish timestamp behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Subscription Invoices route explains downstream subscription changes but cannot answer whether a finalized invoice remains retrievable or whether void can be undone, and it does not show the direct operation.",
+  "proposed_routing": "Extend source-stripe-subscriptions-invoices.md → Voiding invoices with the distinct dated API action, and surface a reciprocal route from the matching concept section.",
+  "uncertainties": [
+    "The capture does not enumerate which finalized statuses qualify, failure responses, transition timestamp guarantees, refund effects or particular jurisdiction requirements."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/invoices/void documents irreversibly marking a finalized Invoice void while retaining it for a paper trail. It advises considering local regulations and that another invoice or credit note might be needed rather than prescribing a jurisdictional outcome (raw lines 5-9). The secret-key POST /v1/invoices/{id}/void example uses 2026-10-28.endive. The ID is required and the result is a voided Invoice (raw lines 20-26 and raw lines 127-134). The example setup creates Customer and Invoice without showing a finalize call (raw lines 11-18). The fixture is non-live and void, with null finalized_at and voided_at (raw line 87 and raw lines 108-114). This does not relax the finalized-only prerequisite or establish timestamp, error, refund or execution behavior.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/void. The Stripe index links Subscription Invoices, whose Voiding invoices section already details consequences for subscription states. Add the distinct operation so readers know whether voiding applies to a draft, can be reversed, or removes the historical Invoice (raw line 7). Preserve the dated version and sample status/timestamp inconsistency (raw lines 22-26 and raw lines 108-114). The delete, replacement Invoice and credit-note links on raw lines 7-9 are navigation; the jurisdictional prose is Stripe's advice, not a legal determination. No exact eligibility by finalized state, webhook outcome or adjudication follows."
+  }
+}

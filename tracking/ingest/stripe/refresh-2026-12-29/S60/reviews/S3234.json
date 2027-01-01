@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3234",
+    "stage": "source",
+    "raw_sha256": "21e626e7a57864b5eae7a410a45cb977a2aea41ce0f8f1ab47af761e48f585c3",
+    "result_sha256": "0f1ff667387bdc69996058b13243fc34aff9a79c9f99c8231d94effbda442cd7",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3234",
+    "receipt": "4476638801617181fc7a890bf3875cf76b31576bb4db953be84894e3d91f9f4d",
+    "cues": "82679cbe4c50bed2072a4cc18b4909bda1460608802dd005365a0049f2952eec",
+    "findings": [],
+    "seconds": 0.0036546660121530294
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "f2e9befb415b09fc91a6f8afbc5cd01105ef9d5e0a5d40ab9fbad07630ac35f6",
+    "initial": {
+      "attempt": 1,
+      "job": "S3234",
+      "receipt": "4476638801617181fc7a890bf3875cf76b31576bb4db953be84894e3d91f9f4d",
+      "cues": "82679cbe4c50bed2072a4cc18b4909bda1460608802dd005365a0049f2952eec",
+      "findings": [],
+      "seconds": 0.003543374827131629
+    },
+    "clock": 1820759.034317208
+  },
+  "source/1/input.json": {
+    "job_id": "S3234",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-controls-authorization-rules.md",
+    "canonical_url": "https://docs.stripe.com/issuing/controls/authorization-rules",
+    "raw_path": "raw/stripe-issuing-controls-authorization-rules-2026-12-29.md",
+    "raw_sha256": "21e626e7a57864b5eae7a410a45cb977a2aea41ce0f8f1ab47af761e48f585c3",
+    "concept": "stripe-issuing",
+    "source_baseline": "27885a10e1167b15cf9f2bc918d044b4497efaba424577f59f970974d909e49e",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3234",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Authorization rules\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/authorization-rules\"\nraw_files:\n  - \"stripe-issuing-controls-authorization-rules-2026-12-29.md\"\n  - \"stripe-issuing-controls-authorization-rules-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, radar, fraud-controls]\n---\n\n## December 29, 2026 · Issuing authorization rules\n\nStripe Issuing rules decline matching authorizations before the real-time authorization request webhook. For calibrated fraud risk, Stripe directs rule authors to use Authorization risk level instead of a fixed fraud score cutoff.\n\n- Enable Radar to configure rules in the Issuing Dashboard. A Connect platform that omits the audience applies the rule to all its connected accounts. Enabling a production rule deploys it immediately.\n- **Block** takes precedence over **Block and challenge**. Verified retries can bypass challenge rules, but a matching **Block** rule still declines them. To change a rule, create a replacement and disable or delete the original. Deletion permanently removes the rule and its performance history.\n\nOn November 7, 2026, the guide classified fraud scores above 25 as high risk and listed `high`, `normal`, and `unknown` for Authorization risk level (lines 213–214). On December 29, 2026, it directs readers to use calibrated risk levels and lists `low`, `normal`, `elevated`, `highest`, and `unknown` (lines 210–211). The example changed from `high` to `highest`, but the supported values also changed. Both captures retain the same fraud score and risk level field paths.\n\nEvidence — [[raw/stripe-issuing-controls-authorization-rules-2026-12-29|Issuing authorization rules, December 29]] · Create a rule, lines 21–49. Disable or delete a rule, lines 89–96. Rule precedence and Webhook logic, lines 125–146. Risk assessment, lines 206–217.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture describes custom Issuing authorization rules in the Dashboard Rules tab after Radar is enabled. First login creates default rules the operator can enable. A Connect platform can specify a connected-account audience. Without an audience, the rule applies to all its connected accounts. Enabling a rule in production takes effect immediately. See [[stripe-issuing#Authorizations and transactions]] for the broader authorization lifecycle (raw lines 5–49).\n\n## Actions and evaluation order\n\n- **Block** declines when a rule matches and takes precedence over **Block and challenge**. **Block and challenge** declines and attempts to send the cardholder a fraud challenge. This action is available even if fraud challenges are disabled in card settings. A verified challenge can apply to a similar retry or subsequent similar authorization, including a challenge originally triggered outside rules. Ordinary Block can still decline. The guide leaves similarity criteria and challenge delivery outcomes unspecified. See [[source-stripe-issuing-controls-fraud-challenges|the separate fraud challenges guide]] (raw lines 9–13, 29–31, 128–145).\n- Rules evaluate before the real-time `issuing_authorization.request` event. A rule decline suppresses that event for a subscribed endpoint. See [[source-stripe-issuing-controls-real-time-authorizations|real-time authorization response handling]] for the separate workflow (raw lines 147–149).\n- Conditions can compare an attribute with a literal, another attribute, or metadata. Ordinary string comparisons are case-insensitive. String Card metadata attributes are case-sensitive, with string or numeric interpretation according to the comparison value. Conditions and groups use `NOT`, then `AND`, then `OR` precedence. A group can be negated using **Doesn’t match** (raw lines 33–49, 101–126).\n\n## Historical testing, sandbox evaluation, and rule lifecycle\n\n- Backtesting uses eligible historical authorizations starting from enrollment. An earlier defense-layer decline can exclude an authorization, and attribute-to-attribute or metadata comparisons yield no backtest results. The historical metrics include known fraudulent disputes, precision, recall, and legitimate and fraudulent spend that would have been blocked (raw lines 51–73).\n- Enabled sandbox rules evaluate sandbox authorizations. For a rule decline the guide reports `status=closed` and `request_history.reason=rule_blocked` on the Authorization. It says the sandbox Block and challenge path populates `fraud_challenges`. The [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization object reference]] separately describes field and expansion scope (rules raw lines 75–81).\n- Disable turns a rule off and preserves its history. Delete removes the rule and its history permanently. To replace a rule, create a new one and disable or delete the existing rule. Challenge-rule metrics can include retries after successful verification because the metrics measure rule evaluation (raw lines 83–99).\n\n## Attribute reference\n\nThe dated tables locate amount, currency, verification, merchant, cardholder and risk signals. For enum comparisons with string operators the guide says to use underlying enum values. Its velocity attributes exclude the authorization being evaluated, and distinguish card, cardholder, and account activity. See the full raw tables for each individual attribute and measurement window (raw lines 151–342).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-authorization-rules-2026-12-29|December 29, 2026 · Issuing authorization rules]]\n\n- [[raw/stripe-issuing-controls-authorization-rules-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "The action **Block** declines an authorization when the rule condition is met, and the action **Block and challenge** declines and attempts to send a fraud challenge to the cardholder.",
+        "location": "L29"
+      },
+      {
+        "text": "Use the Authorization risk level attribute to branch on calibrated risk rather than applying a fixed score cutoff.",
+        "location": "L210"
+      },
+      {
+        "text": "The supported values are `low`, `normal`, `elevated`, `highest`, and `unknown`.",
+        "location": "L211"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3234-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-controls-authorization-rules#December 29, 2026 · Issuing authorization rules|Issuing authorization rules]] — December 2026 Stripe Issuing Dashboard guide to blocking authorizations and using Authorization risk level for calibrated fraud rules.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-controls-authorization-rules-2026-12-29.md",
+    "raw_sha256": "21e626e7a57864b5eae7a410a45cb977a2aea41ce0f8f1ab47af761e48f585c3",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3234",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 213–219 and December lines 210–216 confirm the revised fraud risk guidance and supported values, the separate example change and the unchanged field paths and other risk attributes. Both captures support Radar access, Connect audience defaults, immediate production deployment, challenge exceptions, Block precedence and webhook suppression. The replacement and permanent deletion warnings are accurate. All three quotes match their current locators, and the proposed route resolves to the dated chapter. Independent review found no material omissions or conflicts, consistent with the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3234-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:13:42+00:00",
+    "job": "S3234",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4667a9781175200cdba9f997548910c010eea840831e866c8040715c9f57aff9",
+    "deadline": 165,
+    "bytes": 108149,
+    "thread_sha256": "7ddab441bae07e421212b625f3f52ffc476b81a9c2304fefb0abff0a2240ddc1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32951,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 198,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:56+00:00",
+    "elapsed": 14.049782291054726,
+    "answer": "5a8e645bdaf69cd50513bc411005bdfa79b2ac20fa1c9359806a947fd62bb5ce"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:13:42+00:00",
+    "job": "S3234",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4667a9781175200cdba9f997548910c010eea840831e866c8040715c9f57aff9",
+    "deadline": 165,
+    "bytes": 108149,
+    "thread_sha256": "7ddab441bae07e421212b625f3f52ffc476b81a9c2304fefb0abff0a2240ddc1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32951,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 198,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:56+00:00",
+    "elapsed": 14.049782291054726,
+    "answer": "5a8e645bdaf69cd50513bc411005bdfa79b2ac20fa1c9359806a947fd62bb5ce"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3234",
+    "attempt": 1,
+    "at": "2026-12-30T11:13:56+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "e33c7237815d8da2522a3d08f9c859d500bc2a05688115a9e59711ec8f5cee9a",
+    "review": "5a8e645bdaf69cd50513bc411005bdfa79b2ac20fa1c9359806a947fd62bb5ce",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 213–219 and December lines 210–216 confirm the revised fraud risk guidance and supported values, the separate example change and the unchanged field paths and other risk attributes. Both captures support Radar access, Connect audience defaults, immediate production deployment, challenge exceptions, Block precedence and webhook suppression. The replacement and permanent deletion warnings are accurate. All three quotes match their current locators, and the proposed route resolves to the dated chapter. Independent review found no material omissions or conflicts, consistent with the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 29,
+        "text": "The action **Block** declines an authorization when the rule condition is met, and the action **Block and challenge** declines and attempts to send a fraud challenge to the cardholder."
+      },
+      {
+        "line": 210,
+        "text": "Use the Authorization risk level attribute to branch on calibrated risk rather than applying a fixed score cutoff."
+      },
+      {
+        "line": 211,
+        "text": "The supported values are `low`, `normal`, `elevated`, `highest`, and `unknown`."
+      }
+    ],
+    "summary": "Stripe Issuing rules decline matching authorizations before the real-time authorization request webhook. For calibrated fraud risk, Stripe directs rule authors to use Authorization risk level instead of a fixed fraud score cutoff.",
+    "details": "- Enable Radar to configure rules in the Issuing Dashboard. A Connect platform that omits the audience applies the rule to all its connected accounts. Enabling a production rule deploys it immediately.\n- **Block** takes precedence over **Block and challenge**. Verified retries can bypass challenge rules, but a matching **Block** rule still declines them. To change a rule, create a replacement and disable or delete the original. Deletion permanently removes the rule and its performance history.",
+    "change": "On November 7, 2026, the guide classified fraud scores above 25 as high risk and listed `high`, `normal`, and `unknown` for Authorization risk level (lines 213–214). On December 29, 2026, it directs readers to use calibrated risk levels and lists `low`, `normal`, `elevated`, `highest`, and `unknown` (lines 210–211). The example changed from `high` to `highest`, but the supported values also changed. Both captures retain the same fraud score and risk level field paths.",
+    "locator": "Create a rule, lines 21–49. Disable or delete a rule, lines 89–96. Rule precedence and Webhook logic, lines 125–146. Risk assessment, lines 206–217.",
+    "caption": "December 2026 Stripe Issuing Dashboard guide to blocking authorizations and using Authorization risk level for calibrated fraud rules.",
+    "definition": "",
+    "answers": [
+      "After enabling Radar, an Issuing Dashboard user configures authorization rules in the Rules tab. A Connect platform can select connected accounts, with all its connected accounts included by default. Enabling a production rule deploys it immediately (December 29, 2026, lines 9–47). Stripe evaluates **Block** first. **Block and challenge** declines and attempts to challenge the cardholder even if fraud challenges are disabled in card settings. Successful verification allows a retry without another challenge-rule block, including recognition of a prior Stripe challenge on a similar authorization. A matching **Block** rule can still decline the retry, so approval is not guaranteed. Rule declines suppress `issuing_authorization.request` for subscribed webhooks (lines 29–31, 125–146).",
+      "On November 7, 2026, Stripe described `risk_assessment.fraud_risk.fraud_score` above 25 as high risk and listed `high`, `normal`, and `unknown` for `risk_assessment.fraud_risk.risk_level` (lines 213–214). On December 29, 2026, Stripe advises using Authorization risk level for calibrated decisions instead of a fixed cutoff and lists `low`, `normal`, `elevated`, `highest`, and `unknown` (lines 210–211). The example changed from `high` to `highest`, but the revised supported list is substantive. Neither capture establishes an automatic mapping for existing rules. Both retain the same field paths, the example score of 11 and separate card-testing and merchant risk levels that still include `high` (November 7, lines 213–219, December 29, lines 210–216). The rule creation and immediate production deployment instructions remain unchanged (both captures, lines 21–49)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:12:58+00:00",
+    "job": "S3234",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fab1a64b17e2af96183ab9d68663304dae7e47fe04460d8ac00e23b360755ece",
+    "deadline": 165,
+    "bytes": 100749,
+    "thread_sha256": "fb49435e373a3596cc71cce5108fae92433e1ff5b5dd7f38c233bc4e5620619f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31130,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 809,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:23+00:00",
+    "elapsed": 25.037460040999576,
+    "answer": "f2e9befb415b09fc91a6f8afbc5cd01105ef9d5e0a5d40ab9fbad07630ac35f6"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:12:58+00:00",
+    "job": "S3234",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fab1a64b17e2af96183ab9d68663304dae7e47fe04460d8ac00e23b360755ece",
+    "deadline": 165,
+    "bytes": 100749,
+    "thread_sha256": "fb49435e373a3596cc71cce5108fae92433e1ff5b5dd7f38c233bc4e5620619f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31130,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 809,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:23+00:00",
+    "elapsed": 25.037460040999576,
+    "answer": "f2e9befb415b09fc91a6f8afbc5cd01105ef9d5e0a5d40ab9fbad07630ac35f6"
+  },
+  "source/approved.json": {
+    "job": "S3234",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3234",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Authorization rules\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/authorization-rules\"\nraw_files:\n  - \"stripe-issuing-controls-authorization-rules-2026-12-29.md\"\n  - \"stripe-issuing-controls-authorization-rules-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, radar, fraud-controls]\n---\n\n## December 29, 2026 · Issuing authorization rules\n\nStripe Issuing rules decline matching authorizations before the real-time authorization request webhook. For calibrated fraud risk, Stripe directs rule authors to use Authorization risk level instead of a fixed fraud score cutoff.\n\n- Enable Radar to configure rules in the Issuing Dashboard. A Connect platform that omits the audience applies the rule to all its connected accounts. Enabling a production rule deploys it immediately.\n- **Block** takes precedence over **Block and challenge**. Verified retries can bypass challenge rules, but a matching **Block** rule still declines them. To change a rule, create a replacement and disable or delete the original. Deletion permanently removes the rule and its performance history.\n\nOn November 7, 2026, the guide classified fraud scores above 25 as high risk and listed `high`, `normal`, and `unknown` for Authorization risk level (lines 213–214). On December 29, 2026, it directs readers to use calibrated risk levels and lists `low`, `normal`, `elevated`, `highest`, and `unknown` (lines 210–211). The example changed from `high` to `highest`, but the supported values also changed. Both captures retain the same fraud score and risk level field paths.\n\nEvidence — [[raw/stripe-issuing-controls-authorization-rules-2026-12-29|Issuing authorization rules, December 29]] · Create a rule, lines 21–49. Disable or delete a rule, lines 89–96. Rule precedence and Webhook logic, lines 125–146. Risk assessment, lines 206–217.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture describes custom Issuing authorization rules in the Dashboard Rules tab after Radar is enabled. First login creates default rules the operator can enable. A Connect platform can specify a connected-account audience. Without an audience, the rule applies to all its connected accounts. Enabling a rule in production takes effect immediately. See [[stripe-issuing#Authorizations and transactions]] for the broader authorization lifecycle (raw lines 5–49).\n\n## Actions and evaluation order\n\n- **Block** declines when a rule matches and takes precedence over **Block and challenge**. **Block and challenge** declines and attempts to send the cardholder a fraud challenge. This action is available even if fraud challenges are disabled in card settings. A verified challenge can apply to a similar retry or subsequent similar authorization, including a challenge originally triggered outside rules. Ordinary Block can still decline. The guide leaves similarity criteria and challenge delivery outcomes unspecified. See [[source-stripe-issuing-controls-fraud-challenges|the separate fraud challenges guide]] (raw lines 9–13, 29–31, 128–145).\n- Rules evaluate before the real-time `issuing_authorization.request` event. A rule decline suppresses that event for a subscribed endpoint. See [[source-stripe-issuing-controls-real-time-authorizations|real-time authorization response handling]] for the separate workflow (raw lines 147–149).\n- Conditions can compare an attribute with a literal, another attribute, or metadata. Ordinary string comparisons are case-insensitive. String Card metadata attributes are case-sensitive, with string or numeric interpretation according to the comparison value. Conditions and groups use `NOT`, then `AND`, then `OR` precedence. A group can be negated using **Doesn’t match** (raw lines 33–49, 101–126).\n\n## Historical testing, sandbox evaluation, and rule lifecycle\n\n- Backtesting uses eligible historical authorizations starting from enrollment. An earlier defense-layer decline can exclude an authorization, and attribute-to-attribute or metadata comparisons yield no backtest results. The historical metrics include known fraudulent disputes, precision, recall, and legitimate and fraudulent spend that would have been blocked (raw lines 51–73).\n- Enabled sandbox rules evaluate sandbox authorizations. For a rule decline the guide reports `status=closed` and `request_history.reason=rule_blocked` on the Authorization. It says the sandbox Block and challenge path populates `fraud_challenges`. The [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization object reference]] separately describes field and expansion scope (rules raw lines 75–81).\n- Disable turns a rule off and preserves its history. Delete removes the rule and its history permanently. To replace a rule, create a new one and disable or delete the existing rule. Challenge-rule metrics can include retries after successful verification because the metrics measure rule evaluation (raw lines 83–99).\n\n## Attribute reference\n\nThe dated tables locate amount, currency, verification, merchant, cardholder and risk signals. For enum comparisons with string operators the guide says to use underlying enum values. Its velocity attributes exclude the authorization being evaluated, and distinguish card, cardholder, and account activity. See the full raw tables for each individual attribute and measurement window (raw lines 151–342).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-authorization-rules-2026-12-29|December 29, 2026 · Issuing authorization rules]]\n\n- [[raw/stripe-issuing-controls-authorization-rules-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "The action **Block** declines an authorization when the rule condition is met, and the action **Block and challenge** declines and attempts to send a fraud challenge to the cardholder.",
+          "location": "L29"
+        },
+        {
+          "text": "Use the Authorization risk level attribute to branch on calibrated risk rather than applying a fixed score cutoff.",
+          "location": "L210"
+        },
+        {
+          "text": "The supported values are `low`, `normal`, `elevated`, `highest`, and `unknown`.",
+          "location": "L211"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3234-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-controls-authorization-rules#December 29, 2026 · Issuing authorization rules|Issuing authorization rules]] — December 2026 Stripe Issuing Dashboard guide to blocking authorizations and using Authorization risk level for calibrated fraud rules.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-controls-authorization-rules-2026-12-29.md",
+      "raw_sha256": "21e626e7a57864b5eae7a410a45cb977a2aea41ce0f8f1ab47af761e48f585c3",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 29,
+          "text": "The action **Block** declines an authorization when the rule condition is met, and the action **Block and challenge** declines and attempts to send a fraud challenge to the cardholder."
+        },
+        {
+          "line": 210,
+          "text": "Use the Authorization risk level attribute to branch on calibrated risk rather than applying a fixed score cutoff."
+        },
+        {
+          "line": 211,
+          "text": "The supported values are `low`, `normal`, `elevated`, `highest`, and `unknown`."
+        }
+      ],
+      "summary": "Stripe Issuing rules decline matching authorizations before the real-time authorization request webhook. For calibrated fraud risk, Stripe directs rule authors to use Authorization risk level instead of a fixed fraud score cutoff.",
+      "details": "- Enable Radar to configure rules in the Issuing Dashboard. A Connect platform that omits the audience applies the rule to all its connected accounts. Enabling a production rule deploys it immediately.\n- **Block** takes precedence over **Block and challenge**. Verified retries can bypass challenge rules, but a matching **Block** rule still declines them. To change a rule, create a replacement and disable or delete the original. Deletion permanently removes the rule and its performance history.",
+      "change": "On November 7, 2026, the guide classified fraud scores above 25 as high risk and listed `high`, `normal`, and `unknown` for Authorization risk level (lines 213–214). On December 29, 2026, it directs readers to use calibrated risk levels and lists `low`, `normal`, `elevated`, `highest`, and `unknown` (lines 210–211). The example changed from `high` to `highest`, but the supported values also changed. Both captures retain the same fraud score and risk level field paths.",
+      "locator": "Create a rule, lines 21–49. Disable or delete a rule, lines 89–96. Rule precedence and Webhook logic, lines 125–146. Risk assessment, lines 206–217.",
+      "caption": "December 2026 Stripe Issuing Dashboard guide to blocking authorizations and using Authorization risk level for calibrated fraud rules.",
+      "definition": "",
+      "answers": [
+        "After enabling Radar, an Issuing Dashboard user configures authorization rules in the Rules tab. A Connect platform can select connected accounts, with all its connected accounts included by default. Enabling a production rule deploys it immediately (December 29, 2026, lines 9–47). Stripe evaluates **Block** first. **Block and challenge** declines and attempts to challenge the cardholder even if fraud challenges are disabled in card settings. Successful verification allows a retry without another challenge-rule block, including recognition of a prior Stripe challenge on a similar authorization. A matching **Block** rule can still decline the retry, so approval is not guaranteed. Rule declines suppress `issuing_authorization.request` for subscribed webhooks (lines 29–31, 125–146).",
+        "On November 7, 2026, Stripe described `risk_assessment.fraud_risk.fraud_score` above 25 as high risk and listed `high`, `normal`, and `unknown` for `risk_assessment.fraud_risk.risk_level` (lines 213–214). On December 29, 2026, Stripe advises using Authorization risk level for calibrated decisions instead of a fixed cutoff and lists `low`, `normal`, `elevated`, `highest`, and `unknown` (lines 210–211). The example changed from `high` to `highest`, but the revised supported list is substantive. Neither capture establishes an automatic mapping for existing rules. Both retain the same field paths, the example score of 11 and separate card-testing and merchant risk levels that still include `high` (November 7, lines 213–219, December 29, lines 210–216). The rule creation and immediate production deployment instructions remain unchanged (both captures, lines 21–49)."
+      ]
+    },
+    "review": {
+      "job_id": "S3234",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 213–219 and December lines 210–216 confirm the revised fraud risk guidance and supported values, the separate example change and the unchanged field paths and other risk attributes. Both captures support Radar access, Connect audience defaults, immediate production deployment, challenge exceptions, Block precedence and webhook suppression. The replacement and permanent deletion warnings are accurate. All three quotes match their current locators, and the proposed route resolves to the dated chapter. Independent review found no material omissions or conflicts, consistent with the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3234-route"
+      ]
+    },
+    "review_sha256": "5a8e645bdaf69cd50513bc411005bdfa79b2ac20fa1c9359806a947fd62bb5ce",
+    "worker_sha256": "f2e9befb415b09fc91a6f8afbc5cd01105ef9d5e0a5d40ab9fbad07630ac35f6",
+    "baseline": "27885a10e1167b15cf9f2bc918d044b4497efaba424577f59f970974d909e49e"
+  }
+}

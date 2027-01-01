@@ -1,0 +1,78 @@
+{
+  "job_id": "issuing-cards-create-payment-method",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/cards/create-payment-method",
+  "raw_path": "raw/stripe-issuing-cards-create-payment-method-2026-11-07.md",
+  "raw_sha256": "9425e0411c005d2f0316ab23c751d62a6291aa7430d7a54530e45ccb4ed5905d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 35
+    }
+  ],
+  "quotes": [
+    {
+      "text": "without retrieving the card number or CVC.",
+      "location": "raw/stripe-issuing-cards-create-payment-method-2026-11-07.md:9"
+    },
+    {
+      "text": "Use preview API version `2026-04-22.preview` for the request.",
+      "location": "raw/stripe-issuing-cards-create-payment-method-2026-11-07.md:15"
+    },
+    {
+      "text": "Set `type` to `card` and pass the Issuing card ID in `card[issuing_card]`.",
+      "location": "raw/stripe-issuing-cards-create-payment-method-2026-11-07.md:19"
+    },
+    {
+      "text": "Without private preview access, Stripe rejects `card[issuing_card]` as an unknown parameter.",
+      "location": "raw/stripe-issuing-cards-create-payment-method-2026-11-07.md:21"
+    },
+    {
+      "text": "Creating a `PaymentMethod` doesn’t create an SPT or give a seller access to the card.",
+      "location": "raw/stripe-issuing-cards-create-payment-method-2026-11-07.md:35"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23",
+      "finding": "Routes Issuing and payment integration coverage through the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Cards API lines 1569–1574 and April 2026 preview Shared Payment Issued Token line 4294",
+      "finding": "Catalog routes Cards API and a separate SPT operation, not private-preview PaymentMethod creation from an Issuing card."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards lines 14–32",
+      "finding": "Routes Card creation and Object credential scope but lacks the separate PaymentMethod operation."
+    },
+    {
+      "path": "wiki/concepts/stripe-shared-payment-tokens.md",
+      "scope": "Overview and agent flow lines 8–58",
+      "finding": "Explains later scoped grant and seller use, with Issued and Granted views; it does not document this same-account Issuing request path."
+    },
+    {
+      "path": "wiki/sources/source-stripe-shared-payment-tokens.md",
+      "scope": "seller and agent roles lines 18–46",
+      "finding": "Routes SPT seller profile, usage limits and later token lifecycle; keeps this documentation separate from issuing an original payment credential."
+    }
+  ],
+  "findings": [
+    "Same-account private-preview conversion of an Issuing Card to a card PaymentMethod uses the server-side PaymentMethod Create operation without reading number/CVC, does not modify the card’s spend controls, and returns a same-account pm_*.",
+    "Requires enablement, existing same-account ic_*, explicit private-preview access, 2026-04-22.preview, and restricted PaymentMethod-write key; Stripe describes unknown-parameter failure without preview access.",
+    "A later Shared Payment Token presents a scoped credential to a seller via separate steps. This operation neither creates that token nor grants the seller card access."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing Card and SPT references bracket this flow but do not cover its exact preview version, credential boundary, request input, restricted permission or unknown-parameter behavior.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-issuing-cards-create-payment-method.md under wiki/concepts/stripe-issuing.md#Cardholders and cards and surfaced in the Stripe index. Cross-link wiki/concepts/stripe-shared-payment-tokens.md#Agent Flow for the separate scoped seller grant.",
+  "uncertainties": [
+    "The sample demonstrates request shape without an observed response, payment, token, or seller access.",
+    "The capture does not establish supported-flow detail, support outside the same account, current preview entitlement, or an HTTP status/error code beyond the unknown-parameter wording."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/cards/create-payment-method documents creating a card PaymentMethod from an existing Issuing Card in the same Stripe account, without retrieving card number or CVC and with no change to Issuing card spend controls. Stripe documents a pm_* for supported payment flows (raw lines 7-9). Enable Issuing, issue a same-account ic_*, obtain private preview access from Stripe and use 2026-04-22.preview (raw lines 11-15). From a server, call PaymentMethod Create with type=card and the Issuing Card ID in card[issuing_card], authenticated by a restricted API key with payment_method_write. Without access, Stripe rejects card[issuing_card] as unknown. The request example shows this version and form fields. The PaymentMethod is created in the Issuing Card’s account (raw lines 17-31). A downstream seller credential requires issuing a separate SPT with seller profile and amount, currency, expiry and supported-flow requirements. The PaymentMethod alone gives the seller no card access (raw lines 33-35). There is no observed response, payment, token or current availability verification.",
+    "Q2": "https://docs.stripe.com/issuing/cards/create-payment-method is source_required for the dedicated Issuing integration gap under Cardholders and cards. Existing Card sources explain card creation and credential scope and the Shared Payment Tokens sources explain the later seller-scoped grant. Neither supplies the payload, date, restricted permission and private-preview failure boundary of this particular PaymentMethod Create route (raw lines 9-31). The upstream payment flow and SPT links are navigational and the no-implicit-grant distinction is factual (raw lines 19-21, raw lines 31-35). Preserve same-account scope, unchanged spend controls, no number/CVC retrieval, the preview limitation, and separate seller delegation from creating the original PaymentMethod with no proven success fixture."
+  }
+}

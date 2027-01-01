@@ -1,0 +1,83 @@
+{
+  "job_id": "billing-revenue-recovery-smart-retries",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/revenue-recovery/smart-retries",
+  "raw_path": "raw/stripe-billing-revenue-recovery-smart-retries-2026-11-07.md",
+  "raw_sha256": "e20040b66fb0ff1f0960435f3d6485f9b99bdee8f101e54cd6f0f99ac2fa0d79",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 109
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe continues to retry on the subscription’s `default_payment_method`.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-2026-11-07.md:34"
+    },
+    {
+      "text": "For new Stripe accounts, Stripe enables Smart Retries by default and configures it for up to 8 retries within 2 weeks.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-2026-11-07.md:45"
+    },
+    {
+      "text": "Unexecuted retries don’t create a new [Charge](https://docs.stripe.com/api/charges.md).",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-2026-11-07.md:53"
+    },
+    {
+      "text": "is no longer set in `invoice.payment_failed` webhooks but is set in `invoice.updated` webhooks.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-2026-11-07.md:55"
+    },
+    {
+      "text": "Changing your subscription settings only affects future retries.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-2026-11-07.md:92"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe provider root."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 581-585, 611-629",
+      "finding": "Separately routed Off-Session Payment API, subscriptions and related Billing sources."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 142-149",
+      "finding": "Basic subscription status transitions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-collection-method.md",
+      "scope": "lines 45-67",
+      "finding": "Broad recurring and standalone failure outcomes without retry precedence or automation payload timing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-off-session-payments-api.md",
+      "scope": "lines 24-40",
+      "finding": "Separate private-preview retry strategy and orchestration scope."
+    }
+  ],
+  "findings": [
+    "The Billing guide distinguishes retries for recurring subscription invoices and one-time invoices, Smart versus custom retries, execution gates, webhook fields and settings-driven final outcomes.",
+    "Retry order uses subscription-defined method and source first, then Customer or customer-configured Account default method, then legacy Customer source.",
+    "A hard decline continues scheduling and incrementing attempt_count, but no new Charge until execution with a new method. For Automations next_payment_attempt moves from invoice.payment_failed to invoice.updated.",
+    "The local payment method table separately covers six bank debit methods for insufficient funds, with distinct caps and mandates."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This exact Billing guide defines recovery precedence, retry observability and configuration boundaries not captured in existing generic subscription or off-session API sources.",
+  "proposed_routing": "Add a Billing Revenue Recovery Smart Retries entry with status, attempt counters, payment-method priority and local debit locators; cross-link Stripe Subscriptions and the separate Off-Session Payments API.",
+  "uncertainties": [
+    "Scheduling does not show a new Charge or successful recovery. Exact local debit eligibility depends on distinct setting, release phase and mandate qualifiers.",
+    "Paused after a renewal failure or exhausted retries is conditional on subscription eligibility, with complete rules in the separate pause guide."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/revenue-recovery/smart-retries describes Dashboard configuration separately for subscriptions and one-time invoices. Retries are unavailable without a method, on hard decline, with India-issued cards or disconnected Connect accounts. Stripe chooses the first available in this order: subscription.default_payment_method, subscription.default_source, then either customer.invoice_settings.default_payment_method for a Customer or configuration.customer.billing.default_payment_method for a customer-configured Account, and finally legacy customer.default_source. Update the field that failed (raw lines 9-34). Smart Retries uses dynamic signals within a configured count and duration, with up to eight in two weeks by default for new accounts. Custom schedules permit up to three retries spaced in days (raw lines 36-47 and raw lines 73-79). Following hard decline, attempts remain scheduled and attempt_count increments, but execution waits for a new method and unexecuted retries produce no Charge. Automations exposes next_payment_attempt on invoice.updated rather than invoice.payment_failed (raw lines 49-71). Recovery settings can cancel the subscription or mark it unpaid, in which case new invoices continue as drafts. If left past_due, invoices continue and are charged according to settings. Eligible paused subscriptions generate no new subscription invoices until they resume. Changes to retry settings apply prospectively (raw lines 81-92). All six listed local bank debit insufficient-funds retry rows are marked general availability, with method-specific caps, periods and mandate links (raw lines 94-109). Account enablement, a particular executed retry and a successful recovery remain unverified.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/revenue-recovery/smart-retries. Existing Billing collection and Subscription Statuses routes give broad failure outcomes. The adjacent Off-Session Payments API is a distinct product surface. The pinned Billing guide supplies subscription field precedence, scheduled-versus-executed attempts, the Automations webhook split, terminal policy and separate local debit schedule limits (raw lines 22-55 and raw lines 73-109). Add a Billing Revenue Recovery source linked from Stripe Subscriptions. Dashboard, mandate and pause-guide links provide navigation (raw line 11, raw line 90 and raw lines 102-109). Preserve the new-account-only default, hard-decline method refresh, eligible-only pause and no successful recovery inference (raw line 45, raw lines 51-71 and raw lines 81-98)."
+  }
+}

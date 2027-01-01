@@ -22,6 +22,8 @@ The guide lists US businesses, NGN presentment, all Checkout line items in `ngn`
 
 With dynamic payment methods, Stripe describes evaluating currency, payment method restrictions and other parameters to determine relevant methods. The historical manual alternative lists `ng_card` in the Checkout Session creation request’s `payment_method_types`. Check the Endive version warning below before reusing either create sample. The May test selects **Naira payment methods** and proceeds through the test checkout. See May lines 8-103.
 
+- [[source-stripe-billing-subscriptions-ng-card-hosted-checkout]] — Separate November hosted Checkout example for subscriptions using Nigerian cards.
+
 ## May 8, 2026 — Direct API and Payment Verification
 
 1. The server creates a PaymentIntent with amount, `ngn` and, in the historical manual request, `ng_card` in `payment_method_types`. The server example additionally sets `payment_method_data.type` to `ng_card`. This is documented example placement.

@@ -1,0 +1,45 @@
+--- raw/stripe-billing-subscriptions-backdating-2026-11-07.md
++++ raw/stripe-billing-subscriptions-backdating-2026-12-29.md
+@@ -11,7 +11,7 @@
+   - Use `billing_mode=flexible` to generate one line item for each natural billing period that occurs during the backdated period, which behaves similarly to regular billing.
+ - Backdating isn’t supported when an invoice has more than 250 line items, which is the default limit.
+ 
+-## Backdating and charging users 
++## Backdate and charge users 
+ 
+ Sometimes users can have access to your service before you create a subscription for them. You can charge them for that access.
+ 
+@@ -113,13 +113,13 @@
+ 
+ This creates an *invoice* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice) with charges for the time between the backdated start date and the current time. Stripe generates separate line items for each natural billing period that occurred during the backdated period. This means that each cycle is treated as if Stripe billed it normally during that time.
+ 
+-## Backdating without charging users 
++## Backdate without charging users 
+ 
+ You can backdate a subscription without charging the customer for the backdated period (for example, when migrating to Stripe). Pass `proration_behavior: 'none'` when you create the subscription. This sets `start_date` to the same value as `backdate_start_date` without creating a charge for that time.
+ 
+ > If you use `proration_behavior: 'none'` with `billing_mode=flexible`, no invoice is generated for the backdated billing periods. Because flexible billing mode calculates credit prorations based on previously debited amounts, having no debit for the backdated periods means that subsequent subscription updates or cancellations don’t generate credit prorations for that time. This differs from classic billing mode, which calculates credit prorations independently of prior debits. For details, see [Compare classic and flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode/compare.md#subsequent-proration-behavior-after-backdating-without-an-initial-charge).
+ 
+-## Backdating and setting the billing cycle anchor 
++## Backdate and set the billing cycle anchor 
+ 
+ To backdate a subscription and set the billing cycle anchor to a date in the future, combine `backdate_start_date` with `billing_cycle_anchor`. This creates a prorated item on the next invoice for the time between the backdated start date and the billing cycle anchor. When migrating subscriptions to Stripe, you can carry over their next billing dates from your previous system while charging customers for elapsed time.
+ 
+@@ -139,7 +139,7 @@
+ 
+ This immediately issues an invoice for the prorated amount covering the time between September 1 and November 1. It also sets the `start_date` of the subscription to September 1. Stripe issues the next invoice on November 1.
+ 
+-## Backdating and discounts 
++## Apply discounts to backdated subscriptions 
+ 
+ When you apply a [coupon](https://docs.stripe.com/billing/subscriptions/coupons.md) to a backdated subscription, the coupon’s duration starts counting from the backdated start date, not from the date you make the API call. This means the coupon’s duration is consumed by the backdated period.
+ 
+@@ -157,7 +157,7 @@
+ | `repeating` (N months) | Duration starts from the backdated start date. If N is less than or equal to the backdated period, the discount expires before any future invoices are created. |
+ | `forever` | Applies to all invoices, including those in the backdated period and all future invoices. No special considerations. |
+ 
+-## Backdating an update 
++## Backdate an update 
+ 
+ To set the effective date of [prorations](https://docs.stripe.com/billing/subscriptions/prorations.md) when updating a subscription, use the [proration_date](https://docs.stripe.com/api/subscriptions/update.md#update_subscription-proration_date) parameter. Pass an integer Unix timestamp that occurs within the current period of the subscription’s items. If the subscription uses a subscription schedule, make sure that the timestamp is before the start date of the next phase of the schedule.
+ 

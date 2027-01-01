@@ -1,0 +1,73 @@
+{
+  "job_id": "api-crypto-deposit-address-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/crypto/deposit-address/create",
+  "raw_path": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md",
+  "raw_sha256": "8eb3bf5337a1cb5fe864a3255dfb97284561d8da36b3ab50b2275e5b0f1a73d8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates a new crypto deposit address for the authenticated merchant on the specified network.",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The returned address can be used across multiple PaymentIntents.",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The blockchain network to generate a deposit address for.",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:41"
+    },
+    {
+      "text": "Otherwise, this deposit address can receive funds from any customer.",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:53"
+    },
+    {
+      "text": "Returns a crypto.deposit_address object",
+      "location": "raw/stripe-api-crypto-deposit-address-create-2026-11-07.md:60"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Root routes Stripe-specific lookup through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 237–242, 598–604 and 766–769",
+      "finding": "Links crypto deposit mode, stablecoin payments and machine-payment routes. No named reusable deposit-address create reference surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-deposit-mode.md",
+      "scope": "lines 13–33",
+      "finding": "May summary covers PaymentIntent confirmation that returns addresses, exact-match deposit, refund and access flow. It does not explain this independent address creation and Customer restriction."
+    },
+    {
+      "path": "wiki/concepts/stripe-stablecoin-payments.md",
+      "scope": "deposit-mode related-route match at line 53",
+      "finding": "Stablecoin concept routes to the exact existing deposit-mode source."
+    }
+  ],
+  "findings": [
+    "Create a network-specific crypto.deposit_address for the authenticated merchant, reusable across multiple PaymentIntents.",
+    "network is required and enumerates Base, Solana, Tempo. customer is optional and changes who can fund the address. metadata is optional.",
+    "Secret-key POST example uses Stripe-Version 2026-10-28.endive, Tempo, and no Customer. The test response shows address and a supported_tokens array with one USDC entry."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A reviewed route should answer whether an address can be generated independently and reused and how to constrain it to a Customer. Those materially different roles and scope choices are absent from the existing PaymentIntent deposit-mode flow.",
+  "proposed_routing": "Route from Stripe Stablecoin Payments through source-stripe-crypto-deposit-mode to a later version-qualified reusable deposit-address API subsection or linked source, with the independent creation endpoint and its Customer scoping rule.",
+  "uncertainties": [
+    "The capture does not document actual account eligibility, whether a particular mode is available, supported token sets beyond the example, how the Customer restriction is enforced, or how to attach the address to a PaymentIntent.",
+    "No documented endpoint-specific errors, funds receipt, settlement or other runtime results were observed."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/crypto/deposit-address/create says it creates a network-specific crypto deposit address for the authenticated merchant and that the returned address is usable across multiple PaymentIntents (raw lines 5-7). Its secret-key POST /v1/crypto/deposit_addresses example uses Stripe-Version 2026-10-28.endive and network=tempo (raw lines 9-16). The required network enum is Base, Solana, or Tempo (raw lines 38-50). Providing customer scopes the address to receiving funds from that Customer; omitting it allows funds from any customer within the stated merchant flow. metadata is optional (raw lines 52-56). Returns names a crypto.deposit_address object (raw lines 58-60). The test-mode sample contains a Tempo address and one supported USDC token entry (raw lines 20-35). It does not establish full token support, enforcement details, account entitlement, exact error behavior or a deposit or payment outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/crypto/deposit-address/create. The Stripe index and Stablecoin Payments concept already route to the May Crypto Deposit Mode guide for addresses returned during PaymentIntent confirmation, exact matching, and access guidance. That route does not answer whether a merchant can precreate and reuse a network-specific address or restrict it to a Customer. The independent authenticated create and reusable-address claim are factual (raw line 7 and raw lines 11-16), as are the required network and optional Customer restriction (raw lines 40-53). A later reviewed API section can link from the existing deposit-mode source and keep its May preview version distinct from this dated API example (raw line 14). Preserve sample-only scope for USDC and mode (raw lines 20-33). Customer and metadata links (raw lines 52-56) are navigation for those resource details. Neither snapshot verifies live merchant access, address use or successful settlement."
+  }
+}

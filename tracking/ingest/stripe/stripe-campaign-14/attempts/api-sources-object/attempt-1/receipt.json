@@ -1,0 +1,75 @@
+{
+  "job_id": "api-sources-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/sources/object",
+  "raw_path": "raw/stripe-api-sources-object-2026-11-07.md",
+  "raw_sha256": "bc399669ab046c7b20a93efa9ba27964f2c0f3d1de5b6a6c17efecc68cc0a14e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 47
+    },
+    {
+      "start": 48,
+      "end": 94
+    },
+    {
+      "start": 95,
+      "end": 141
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Required for `single_use` sources.",
+      "location": "raw/stripe-api-sources-object-2026-11-07.md:76"
+    },
+    {
+      "text": "Used for client-side retrieval using a publishable key.",
+      "location": "raw/stripe-api-sources-object-2026-11-07.md:79"
+    },
+    {
+      "text": "Required for transactional credit (for example Klarna) sources before you can charge it.",
+      "location": "raw/stripe-api-sources-object-2026-11-07.md:112"
+    },
+    {
+      "text": "Only `chargeable` sources can be used to create a charge.",
+      "location": "raw/stripe-api-sources-object-2026-11-07.md:118"
+    },
+    {
+      "text": "If an incompatible value is passed, an error will be returned.",
+      "location": "raw/stripe-api-sources-object-2026-11-07.md:141"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe material through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 20-25",
+      "finding": "Indexes the legacy APIs and current Payment Methods/Intents routes separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 43-46 and 192-203",
+      "finding": "Provides migration, historical legacy flows and usage, and distinguishes current ACH Direct Debit."
+    }
+  ],
+  "findings": [
+    "The legacy Source object has an instrument type-specific hash and an authentication flow of redirect, receiver, code_verification or none. Customer ID is present only when attached. Client secret supports client-side retrieval using a publishable key.",
+    "Single-use Sources require a positive integer amount in smallest currency units and associated currency. Reusable versus single-use depends on the type and an incompatible usage returns an error. Only chargeable Sources can create a Charge. The source_order field is required before charging transactional credit Sources.",
+    "Checkout and Elements use allow_redisplay with unspecified as default. The test fixture illustrates a pending reusable ACH credit transfer receiver, amount null, received/charged/returned zero, with no chargeable outcome."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current legacy route captures high-level flow and migration, but the object reference adds a concrete only-chargeable gate, single-use amount and currency requirements, type-specific prerequisite and client-side retrieval boundary.",
+  "proposed_routing": "Add a dated Source object reference within or linked from the legacy Sources payment mechanics section and retain migration warnings. Keep nested schemas, redisplay and enumerated types as API locators, scoped to this older object.",
+  "uncertainties": [
+    "No launch status, current compatibility or legacy shutdown timing can be inferred from an object enum. The incompatible-usage error has no exact schema, and no actual funds or charges are shown."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/sources/object defines the legacy Source and its type-specific payload and authentication flow. Single-use Sources require amount in minor units and currency. The client secret supports retrieval with a publishable key, and Customer ID appears only when attached (raw lines 75-94 and 120-138). Flow-specific hashes describe verification, receipt or redirect. Transactional credit requires source_order before charging, only chargeable Sources can create a Charge, and incompatible usage gives an error (raw lines 81-82, 102-118 and 140-141). It separately documents nullable allow_redisplay and its default (raw lines 63-73). The non-live sample depicts pending reusable ACH credit transfer with zero received, charged and returned (raw lines 9-53). No current eligibility, migration deadline, exact error or charge result is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/sources/object in the indexed Legacy APIs source. The lifecycle table already explains historical Source mechanics. Add the factual single-use requirements, chargeable-only and transactional-credit gates, and retrieval boundary (raw lines 75-94, 111-118 and 140-141). Linked per-flow hashes and methods provide navigation. Keep the pending test fixture scoped (raw lines 9-53) and preserve separately dated migration qualifications without deriving present availability from the enumerated types."
+  }
+}

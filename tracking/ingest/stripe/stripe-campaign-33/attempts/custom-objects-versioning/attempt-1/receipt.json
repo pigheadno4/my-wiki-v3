@@ -1,0 +1,72 @@
+{
+  "job_id": "custom-objects-versioning",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/custom-objects/versioning",
+  "raw_path": "raw/stripe-custom-objects-versioning-2026-11-07.md",
+  "raw_sha256": "2e9392d910157016ccff1d321221c0b019326e5955d393961d1eb17f3712efdf",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 108
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Publishing a new version never changes existing records.",
+      "location": "raw/stripe-custom-objects-versioning-2026-11-07.md:15"
+    },
+    {
+      "text": "updates are partial, so they change only the fields you include.",
+      "location": "raw/stripe-custom-objects-versioning-2026-11-07.md:18"
+    },
+    {
+      "text": "Deleting a record doesn’t need it.",
+      "location": "raw/stripe-custom-objects-versioning-2026-11-07.md:29"
+    },
+    {
+      "text": "Restricted changes remain restricted even if no records exist.",
+      "location": "raw/stripe-custom-objects-versioning-2026-11-07.md:89"
+    },
+    {
+      "text": "You can’t unpublish, deprecate, or retire a version.",
+      "location": "raw/stripe-custom-objects-versioning-2026-11-07.md:95"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Additional Stripe documentation at line 846 and Stripe Apps concept at line 4691",
+      "finding": "Existing full Stripe Apps route without a custom-object schema versioning guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model; Evidence Boundaries",
+      "finding": "Existing standard manifest and API access descriptions. Object schema versions are a separate app property and private-preview contract."
+    }
+  ],
+  "findings": [
+    "One SemVer schema covers all custom-object definitions of an app. Records are stored unversioned; reads include declared fields with unset null and hide others; partial updates can write only declared fields. Existing versions remain readable/writable (raw lines 9–19).",
+    "The custom header is needed for create, retrieve, update, list, search but not delete. Bad syntax or duplicate entry is 400 invalid_version, absent header/path object is 400 version_required, and absent version/object is 404 not_found (raw lines 21–53).",
+    "App upload classifies allowed changes, publishes forward and rewrites YAML only after success; restricted changes block even with no records. SDK, Workflow, event and Dashboard behavior have distinct scoping (raw lines 56–108)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Apps concept and historical manifest evidence cannot answer version isolation, required header errors, schema migrations, or version-pinned workflow behavior.",
+  "proposed_routing": "Propose dated November 2026 custom-object schema versioning in source-stripe-custom-objects-versioning at wiki/stripe-index.md#Additional Stripe documentation, linked from wiki/concepts/stripe-apps.md#Application Model.",
+  "uncertainties": [
+    "The guide scopes persistence/retirement to private preview and supplies no GA compatibility, observed successful upload or upgrade of an existing workflow (raw lines 91–108).",
+    "Deleting a record is expressly exempt from the version header. Absence of a header does not imply deleting only one schema view; the guide gives no deletion or restore response (raw lines 15–29)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/custom-objects/versioning, the November 7 guide says one SemVer versions all app custom-object definitions, while each record is stored once without a version. Reads return declared fields, with `null` for declared but unset, and hide undeclared fields. Partial writes change only provided declared fields, and an undeclared write fails. Published versions remain readable and writable during preview (raw lines 9-19, raw lines 35-53, raw lines 91-96). Create, retrieve, update, list and search require `Stripe-Custom-Object-Versions` naming the request-path object exactly once; other object entries are ignored and Delete is exempt. Missing scope gives `400 version_required`, malformed or duplicate gives `400 invalid_version`, and unknown version or omitted object in that version gives `404 not_found` (raw lines 21-33). `stripe apps upload` classifies changes and publishes a forward-only version, updating YAML after success. Restricted changes fail even with no records, including requiredness/type changes, validator tightening, enum removal and reuse of removed field names. Renaming an API field removes/adds it without moving values; optional type change uses a new field and explicit copying before removal. Removing a definition retains older-version access. Published preview versions cannot be retired or unpublished (raw lines 56-96). Regenerate the SDK and update explicit version headers; an earlier SDK requires an earlier commit. Events carry no version or record data. A workflow pins all same-app custom-object steps/triggers to the version selected when the first is added, and moving versions requires removing and re-adding all of them. Dashboard always shows latest (raw lines 98-108). No actual upload or record lifecycle result is observed.",
+    "Q2": "For https://docs.stripe.com/custom-objects/versioning, select source_required and add dated source-stripe-custom-objects-versioning at wiki/stripe-index.md#Additional Stripe documentation with a route from wiki/concepts/stripe-apps.md#Application Model. The existing Apps manifest and API context do not provide this private-preview record/view separation, version header and failures, restricted change rules or lifecycle of version selection across SDK/event/workflow/Dashboard (raw lines 11-53, raw lines 56-108). The record and event links are navigation. Preserve shared record storage across schema versions, partial/declared-only writes, delete exemption, no data migration on rename, forward-only publication and preview persistence, and workflow repinning via complete same-app removal/re-addition. Example IDs and returned payloads are illustrative and not proof of live access or migration completion."
+  }
+}

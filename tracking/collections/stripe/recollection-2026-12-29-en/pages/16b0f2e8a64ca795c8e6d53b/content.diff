@@ -1,0 +1,38 @@
+--- raw/stripe-connect-account-balances-2026-11-07.md
++++ raw/stripe-connect-account-balances-2026-12-29.md
+@@ -26,10 +26,10 @@
+ ```curl
+ curl https://api.stripe.com/v1/balance \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+-## Accounting for negative balances 
++## Account for negative balances 
+ 
+ To reduce the risk of financial loss, make sure each connected account has a valid [bank account](https://docs.stripe.com/connect/manage-connected-account-payouts.md#payout-management-configurations).
+ 
+@@ -65,7 +65,9 @@
+ 
+ Enabling `debit_negative_balances` triggers debits as needed, even when the connected account is on manual payouts. For more details, see [Impact from chargebacks and negative balances](https://docs.stripe.com/connect/risk-management/best-practices.md#impact-from-chargebacks-and-negative-balances).
+ 
+-## Understanding connected reserve balances
++Each debit appears on the connected account as a payout with a negative `amount`. To learn which events it triggers and what its balance transaction contains, see [Negative payouts](https://docs.stripe.com/payouts.md#negative-payouts).
++
++## Understand connected reserve balances 
+ 
+ To protect against negative connected account `available` balances that your platform is responsible for, Stripe holds a reserve on your platform account’s `available` balance. Depending on the connected account’s country, Stripe initiates a bank withdrawal on the account’s bank account to cover the negative balance. Although the `available` balance for the account zeroes out as soon as the withdrawal posts, we hold the platform reserve for that account for an additional 3 business days. You see this reserve reflected in the [Dashboard](https://dashboard.stripe.com/test/balance/overview) and exported reports (as a **reserve transaction**).
+ 
+@@ -79,9 +81,9 @@
+ 
+ To clear a connected account’s negative balance, and thereby remove the reserve on your account, send a [transfer](https://docs.stripe.com/connect/separate-charges-and-transfers.md) to the applicable account. If a connected account has a negative balance for more than 180 days, Stripe automatically transfers your reserves to the connected account to zero out the balance. Dashboard pages and reports show these transfers as Connect collection transfers.
+ 
+-> After a connected account’s balance is cleared through a collection transfer, we recommend that you [reject](https://docs.stripe.com/api.md#reject_account) the account  to prevent future losses.
++> After a connected account’s balance is cleared through a collection transfer, we recommend that you [close](https://docs.stripe.com/api/v2/core/accounts/close.md) a v2 Account or [reject](https://docs.stripe.com/api.md#reject_account) a v1 Account to prevent future losses.
+ 
+-## Holding funds
++## Hold funds 
+ 
+ If you need more granular control over scheduling payouts to connected accounts where your platform is responsible for negative balances, you can take one of the following approaches:
+ 

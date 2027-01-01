@@ -1,0 +1,163 @@
+--- raw/stripe-global-payouts-manage-payouts-2026-11-07.md
++++ raw/stripe-global-payouts-manage-payouts-2026-12-29.md
+@@ -6,7 +6,9 @@
+ 
+ ## Use API keys
+ 
+-Sandbox secret keys work with the Global Payouts APIs, but full-access secret keys (`sk_live_...`) don’t work in live mode. For live requests, use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md). For a standard integration, [create one in the Dashboard](https://dashboard.stripe.com/apikeys/create) with these permissions:
++Sandbox secret keys work with the Global Payouts APIs, but full-access keys don’t work in live mode. For live requests, use a secret key with limited permissions. To get started, [create a secret key](https://dashboard.stripe.com/apikeys/create) and in **Start with a template**, under **Money movement**, select **Send payouts to recipients**.
++
++The key needs these permissions. If you build a custom key, or the template doesn’t include one of them, add it before you create the key:
+ 
+ - `Recipient Configuration: Write`
+ - `Money Management Financial Accounts: Read`
+@@ -32,17 +34,17 @@
+ Call the [Payout Intents API](https://docs.stripe.com/api/v2/money-management/payout-intents/retrieve.md) with the PayoutIntent ID to inspect a payout, including its status.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/payout_intents/poi_1234 \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++curl https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ To inspect individual payout attempts, call the [Outbound Payments API](https://docs.stripe.com/api/v2/money-management/outbound-payments/retrieve.md) with the OutboundPayment ID. For a PayoutIntent, get the ID of its most recent OutboundPayment from `latest_payout.outbound_payment`.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/outbound_payments/obp_1234 \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++curl https://api.stripe.com/v2/money_management/outbound_payments/{{OUTBOUND_PAYMENT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ To get an itemized receipt for an OutboundPayment, use its `receipt_url` field.
+@@ -69,11 +71,7 @@
+ | failed | The payout failed. Stripe voids the pending transaction and returns the funds to you. |
+ | canceled | The payout was canceled before it posted. Stripe voids the pending transaction and returns the funds to you. |
+ | posted | The payout posts and funds leave the financial account. A posted status doesn’t guarantee that your recipient has received money, because their bank might delay the release of funds. If a payout is posted but the recipient hasn’t received money, ask them to wait several business days or to inquire with their bank. |
+-| returned | The payout failed to arrive at the destination. Stripe returns the funds to you in a separate transaction.
+-
+-To see the return reason, on the [Payouts](https://dashboard.stripe.com/global-payouts/payouts) page, click the payout in the list view and see the return reason listed in the **Timeline** section.
+-
+-You can also view the return reason in the OutboundPayment’s [`status_details.returned`](https://docs.stripe.com/api/v2/money-management/outbound-payments/object.md#v2_outbound_payment_object-status_details-returned) field. Payouts are typically returned within 2–3 business days, but might take longer depending on the recipient country. |
++| returned | The payout failed to arrive at the destination. Stripe returns the funds to you in a separate transaction.  To see the return reason, on the [Payouts](https://dashboard.stripe.com/global-payouts/payouts) page, click the payout in the list view and see the return reason listed in the **Timeline** section.  You can also view the return reason in the OutboundPayment’s [status_details.returned](https://docs.stripe.com/api/v2/money-management/outbound-payments/object.md#v2_outbound_payment_object-status_details-returned) field. Payouts are typically returned within 2–3 business days, but might take longer depending on the recipient country. |
+ 
+ ### View changes in payout state
+ 
+@@ -139,9 +137,9 @@
+ The trace ID is in the OutboundPayment’s `tracking_details.bank_account.trace_id` field. To get it, pass the OutboundPayment ID to the [Outbound Payments API](https://docs.stripe.com/api/v2/money-management/outbound-payments/retrieve.md). If you use PayoutIntents, get the OutboundPayment ID from the PayoutIntent’s `latest_payout.outbound_payment` field.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/outbound_payments/obp_1234 \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++curl https://api.stripe.com/v2/money_management/outbound_payments/{{OUTBOUND_PAYMENT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ ### View reports and transactions
+@@ -158,16 +156,17 @@
+ 
+ To list all transactions for your account, use the [Transactions API](https://docs.stripe.com/api/v2/money-management/transactions.md). Include additional parameters to filter the results returned. In addition to the [standard set of list parameters](https://docs.stripe.com/api/pagination.md), you can filter transactions by:
+ 
+-- Type of money movement. Each money movement, such as OutboundPayments or ReceivedCredits, has one or more Transactions that describe how the flow impacted your balance.
+-- Created date or posted date
++- `financial_account`: The FinancialAccount the transactions belong to.
++- `flow`: The ID of a specific money movement object, such as an OutboundPayment (`obp_123`) or a ReceivedCredit. Each money movement has one or more Transactions that describe how the flow impacted your balance.
++- `created`: The date the transaction was created.
+ 
+ The following request retrieves the three most recent transactions created for a financial account:
+ 
+ ```curl
+ curl -G https://api.stripe.com/v2/money_management/transactions \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -d "financial_account={{FINANCIALACCOUNTID_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d limit=3
+ ```
+ 
+@@ -181,11 +180,11 @@
+ ```curl
+ curl -G https://api.stripe.com/v2/money_management/transaction_entries \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -d transaction={{TRANSACTION_ID}}
+-```
+-
+-> Sigma or Stripe Data Pipeline reporting with Global Payouts is in private preview. If you’re interested in getting access, [enter your email](https://docs.stripe.com/global-payouts/manage-payouts.md#sigma_reporting_payouts_preview).
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "transaction={{TRANSACTION_ID}}"
++```
++
++> Stripe Sigma or Stripe Data Pipeline reporting with Global Payouts is in private preview. If you’re interested in getting access, [enter your email](https://docs.stripe.com/global-payouts/manage-payouts.md#sigma_reporting_payouts_preview).
+ 
+ ### Request to join the preview for Sigma or Stripe Data Pipeline reporting with Global Payouts.
+ 
+@@ -216,17 +215,17 @@
+ If you use PayoutIntents, [cancel the PayoutIntent](https://docs.stripe.com/api/v2/money-management/payout-intents/cancel.md) with its PayoutIntent ID. You can cancel a `PayoutIntent` with status `pending` or `requires_action`. You can cancel a `processing` PayoutIntent only while its OutboundPayment remains cancelable.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234/cancel \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}}/cancel \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ For payouts that you created directly as OutboundPayments, [cancel the OutboundPayment](https://docs.stripe.com/api/v2/money-management/outbound-payments/cancel.md) with its OutboundPayment ID. The `OutboundPayment` must have status `processing` and its `cancelable` property must be `true`. See [View payout status](https://docs.stripe.com/global-payouts/manage-payouts.md#view-payout-status) to retrieve and inspect the payout.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/outbound_payments/obp_1234/cancel \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++curl -X POST https://api.stripe.com/v2/money_management/outbound_payments/{{OUTBOUND_PAYMENT_ID}}/cancel \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ If the cancellation succeeds, the payout’s status changes to `canceled`. A payout can become ineligible for cancellation before Stripe processes your request, even if it was cancelable when you checked.
+@@ -237,8 +236,10 @@
+ | --- | --- |
+ | US domestic payouts (ACH) | Yes, within 24 hours of creating the payout |
+ | US domestic payouts (Fedwire) | Yes, within 24 hours of creating the payout |
++| US domestic payouts (RTP) | No |
+ | UK domestic payouts (FPS) | No |
+ | Cross-border payouts | No |
++| Crypto payouts | No |
+ 
+ ### Manage failed and returned payouts 
+ 
+@@ -250,9 +251,9 @@
+ 
+ ### Configure payout settings
+ 
+-#### Set default payout methods (Optional)
+-
+-You can choose the payout method for each payout, or set a global default method that applies across all recipients. Unlike per-recipient payout methods, default preferences apply to newly created payouts and newly created recipients. To set a default payout method:
++#### Set default payout methods 
++
++Optionally, you can choose the payout method for each payout, or set a global default method that applies across all recipients. Unlike per-recipient payout methods, default preferences apply to newly created payouts and newly created recipients. To set a default payout method:
+ 
+ 1. Go to [Settings](https://dashboard.stripe.com/settings), then click **Global Payouts**.
+ 2. Enable at least one payout method.
+@@ -260,9 +261,9 @@
+ 
+ You can override these settings with the API or in the Dashboard.
+ 
+-#### Set your communication preference (Optional)
+-
+-Global communication preferences determine how Stripe can communicate on your behalf with recipients. You can override these settings with the API or in the Dashboard.
++#### Set your communication preference 
++
++Optionally, set global communication preferences to determine how Stripe can communicate on your behalf with recipients. You can override these settings with the API or in the Dashboard.
+ 
+ To set default communication preferences for all recipients:
+ 

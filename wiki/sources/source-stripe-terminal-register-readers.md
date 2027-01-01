@@ -27,6 +27,12 @@ The May 1 and November 7, 2026 guides require a reader to be registered to a Loc
 
 **Pre-registration (November).** Pre-select one Location per order. Stripe automatically registers the readers to it during fulfillment and serial assignment. Pre-registration stays within the same account, so a platform cannot pre-register the order to a connected account’s Location. To split an order among multiple Locations, use serial-number registration after assignment.
 
+- [[raw/stripe-api-terminal-readers-create-2026-11-07]] — Create Reader REST fields, label fallback and the versioned example.
+
+- [[raw/stripe-api-terminal-readers-retrieve-2026-11-07]] — Retrieve a Terminal Reader object by Reader ID.
+
+- [[raw/stripe-api-terminal-readers-delete-2026-11-07]] — Delete a registered Reader through the dated API.
+
 ## Mobile Reader Registration
 
 For Stripe Reader M2, BBPOS Chipper 2X BT and BBPOS WisePad 3, both guides document registration during the connection. The iOS and Android variants pass `locationId` in `BluetoothConnectionConfiguration`. React Native passes `locationId` in its `connectReader` call. Each variant can reuse the discovered reader’s `reader.locationId` for the last-used Location.

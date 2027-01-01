@@ -1,0 +1,78 @@
+{
+  "job_id": "issuing-consumer-issuing-spv-onboarding",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/consumer-issuing/spv-onboarding",
+  "raw_path": "raw/stripe-issuing-consumer-issuing-spv-onboarding-2026-11-07.md",
+  "raw_sha256": "5a1a9270a049bb3cb1380473ed4be1f2191e3f482ada4c3822b0ce03bc627496",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This is a one-time setup.",
+      "location": "raw/stripe-issuing-consumer-issuing-spv-onboarding-2026-11-07.md:11"
+    },
+    {
+      "text": "You can’t change the bank after you notify Stripe in the next step.",
+      "location": "raw/stripe-issuing-consumer-issuing-spv-onboarding-2026-11-07.md:37"
+    },
+    {
+      "text": "Optionally, you or your lender can require two-party approval for any changes to the SPV’s external bank account.",
+      "location": "raw/stripe-issuing-consumer-issuing-spv-onboarding-2026-11-07.md:43"
+    },
+    {
+      "text": "which allows Stripe to bill interchange fees to the SPV account on behalf of your platform.",
+      "location": "raw/stripe-issuing-consumer-issuing-spv-onboarding-2026-11-07.md:47"
+    },
+    {
+      "text": "you must explicitly supply destination parameters on every repayment and repayment schedule you create.",
+      "location": "raw/stripe-issuing-consumer-issuing-spv-onboarding-2026-11-07.md:69"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–8",
+      "finding": "Stripe index entry."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Issuing entry lines 5627–5633",
+      "finding": "Routes to existing Issuing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Overview/Cardholders lines 8–20 and Funding lines 125–127",
+      "finding": "Existing funding route concerns reusable bank-transfer instructions, separate from consumer repayment destination."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-hosted-onboarding.md",
+      "scope": "Create and prefill and Secure redirects lines 18–34",
+      "finding": "Gives generic connected-account eligibility and Account Link lifecycle, and restricts link delivery in that generic scope. It does not cover SPV owner steps or routing."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "Overview/Transfers lines 8–33",
+      "finding": "Covers normal transfers, separate payouts and a funds segregation route rather than this SPV repayments arrangement."
+    }
+  ],
+  "findings": [
+    "One-time SPV setup segregates consumer repayment receipt. Platform configures Connect payout controls to require a bank account, disallow debit cards and collect external account information where the platform collects requirements. The SPV Account uses Stripe Dashboard access, Company, Card payments and Transfers, with hosted onboarding for the lender/owner. See raw lines 7-28.",
+    "The lender or SPV owner completes Past due actions and configures the payout bank before sending the acct_ ID to Stripe ProServ. Stripe confirms anti-debit controls. The guide says the bank cannot change after notification, and separately describes optional two-party approval enabled through ProServ and Dashboard approval rules. See raw lines 30-43.",
+    "Bill Another Account needs representative enablement and the example limits it to Issuing interchange fees with a US-based SPV. Default repayment and schedule funds go to platform Issuing balance. Each repayment and schedule needs explicit destination parameters to use the SPV payments balance. The exact API fields are on the separate integration guide. See raw lines 45-69."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Separate actor-owned setup, anti-debit and payout controls, optional approvals, billing activation and repeated destination parameters constitute a distinct durable retrieval route.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-consumer-issuing-spv-onboarding.md and link from wiki/concepts/stripe-issuing.md#Funding and the provider Issuing catalog, with related Connect onboarding and consumer repayment integration references.",
+  "uncertainties": [
+    "The introduction broadly describes a restriction without two-party approval. Later sections warn the bank cannot be changed after notifying Stripe and separately describe approvals as optional. The dated capture provides no reconciled state transition or approval UI/API demonstration.",
+    "The SPV-specific instruction to share an onboarding link does not specify a delivery channel. The generic Account Link guide has a secure delivery scope. The example billing email describes a US-based entity and establishes no general SPV eligibility or granted billing exception."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/consumer-issuing/spv-onboarding documents a one-time connected-account SPV setup used by some platforms to segregate consumer repayment funds and prevent platform debits back into the platform account. The platform requires a bank account, disallows debit cards, enables applicable external-account collection, and creates a Company with Stripe Dashboard access, Card payments and Transfers before sharing hosted onboarding with the lender/SPV owner (raw lines 7-28). The owner resolves Past due actions, configures the payout bank before notice, and sends the acct_ ID to Stripe ProServ for configuration confirmation. The guide warns the bank cannot change after notice and describes optional external-bank two-party approvals via ProServ and Dashboard rules. Its introduction describes the restriction without two-party approval more broadly, so the exact post-notice change path remains unverified (raw lines 9-11, raw lines 30-43). Bill Another Account via the Stripe representative covers Issuing interchange fees, with a US-based entity in the example. Repayments and schedules default to platform Issuing balance. Explicit destination parameters on every repayment or schedule route to the SPV payments balance. The capture links out for exact API field details (raw lines 45-69).",
+    "Q2": "https://docs.stripe.com/issuing/consumer-issuing/spv-onboarding warrants source_required because repayment destination, owner/platform/ProServ sequencing, restricted debits and bank changes, and separate billing enrollment exceed the existing Issuing Funding and generic Connect hosted-onboarding routes (raw lines 7-43, raw lines 45-69). Add wiki/sources/source-stripe-issuing-consumer-issuing-spv-onboarding.md under Issuing with a reciprocal route from wiki/concepts/stripe-issuing.md#Funding. Preserve the balance-type difference, the explicit per-object routing requirement, the distinction between anti-debit control and optional dual approval, and the unresolved wording about bank changes after notification. Treat linked repayment API details, the billing email and any secure link mechanics as navigation, template or separate context, with no successful SPV activation established (raw lines 28-43, raw lines 47-69)."
+  }
+}

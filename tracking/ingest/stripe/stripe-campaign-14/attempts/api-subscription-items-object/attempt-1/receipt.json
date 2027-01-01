@@ -1,0 +1,76 @@
+{
+  "job_id": "api-subscription-items-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscription_items/object",
+  "raw_path": "raw/stripe-api-subscription-items-object-2026-11-07.md",
+  "raw_sha256": "a8816951e7a07c25db2e721a5d810580c0a666ed2c1c1d64a485e777e2de0ebe",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 91
+    }
+  ],
+  "quotes": [
+    {
+      "text": "not returned by default; request it with the `expand` request parameter",
+      "location": "raw/stripe-api-subscription-items-object-2026-11-07.md:57"
+    },
+    {
+      "text": "The time period the subscription item has been billed for.",
+      "location": "raw/stripe-api-subscription-items-object-2026-11-07.md:58"
+    },
+    {
+      "text": "The end time of this subscription item’s current billing period.",
+      "location": "raw/stripe-api-subscription-items-object-2026-11-07.md:67"
+    },
+    {
+      "text": "Subscription item discounts are applied before subscription discounts.",
+      "location": "raw/stripe-api-subscription-items-object-2026-11-07.md:76"
+    },
+    {
+      "text": "When set, the `default_tax_rates` on the subscription do not apply to this `subscription_item`.",
+      "location": "raw/stripe-api-subscription-items-object-2026-11-07.md:91"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 635–641",
+      "finding": "Routes mixed intervals, discount ordering, and item Price changes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-mixed-interval.md",
+      "scope": "lines 15–24",
+      "finding": "Describes item billing windows, without the expansion-only billed_until field."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "lines 101–107",
+      "finding": "Documents stacking by discount type, without exposing the item-before-subscription rule."
+    }
+  ],
+  "findings": [
+    "billed_until is nullable and includable via expand. The item separately exposes its current period start/end and an invoice threshold that advances the related period.",
+    "Item discounts precede subscription discounts. Item tax rates override the subscription's defaults when set.",
+    "The illustration shows a quantity-two recurring item and an embedded non-live Price, but omits several defined billing fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Item billing window, billed coverage, discount ordering and tax-rate override need a dedicated object entry beyond the existing workflow summaries.",
+  "proposed_routing": "Index a dated Subscription Item object source and cross-link mixed intervals, discount stacking and direct item updates.",
+  "uncertainties": [
+    "The sample does not establish that omitted defined fields never appear or that billed_until proves payment. It gives no update semantics or aggregate period calculation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscription_items/object defines subscription_item with its subscription, Price, nullable quantity and current trial. It has current_period_start and current_period_end for the item's billing window, and a separate nullable billed_until omitted by default unless expanded. At the configured billing thresholds, an invoice is sent and the related subscription advances to another period (raw lines 49-74 and raw lines 81-88). Item discounts apply before subscription discounts and can be expanded. Item tax rates override subscription defaults when set (raw lines 75-76 and raw lines 90-91). The illustrated embedded Price is non-live and recurring, and the example gives no payment or paid-coverage proof (raw lines 9-47).",
+    "Q2": "https://docs.stripe.com/api/subscription_items/object is source_required alongside the existing Mixed Intervals and Subscription Discounts sources. These cover item period boundaries or general stacking; the object uniquely supplies billed_until inclusion, separate timing fields, discount precedence and the explicit default-tax override (raw lines 57-76 and raw lines 90-91). Nested links are for field navigation. Keep billing coverage distinct from settled payment and avoid inferring a generic response omission rule from the example (raw lines 9-47 and raw lines 57-70)."
+  }
+}

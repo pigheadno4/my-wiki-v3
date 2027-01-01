@@ -2,14 +2,30 @@
 title: "Stripe Terminal: Extended Authorizations"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/features/extended-authorizations"
 raw_files:
+  - "stripe-terminal-features-extended-authorizations-2026-12-29.md"
   - "stripe-terminal-features-extended-authorizations-2026-11-07.md"
   - "stripe-terminal-extended-authorizations-2025.md"
 tags: [stripe, stripe-terminal, extended-authorization, payment-intents, card-present]
 ---
+
+## December 29, 2026 · Extended authorizations
+
+Stripe Terminal extended authorizations let you capture a confirmed card-present `PaymentIntent` up to 30 days later, depending on the card brand and merchant category. The typical window is 48 hours, or 5 days for Visa.
+
+- At creation, set `payment_method_options.card_present.request_extended_authorization` to `true` and `capture_method` to `manual`. On iOS and Android SDK 6.0.0, explicitly override the automatic-asynchronous default to qualify for extended authorization.
+- After confirmation, check the Charge’s `payment_method_details.card_present.capture_before`. Missing the deadline cancels the authorization, releases the funds and moves the `PaymentIntent` to `canceled`. Visa’s nominal 30-day and 10-day windows are exactly 29 days 18 hours and 9 days 18 hours respectively. American Express also requires capture by the end of the stay or rental.
+
+On 2026-11-07, the Swift and Kotlin examples omitted explicit manual capture despite the SDK 6.0.0 warning (lines 19–21, 40–44, 68–72). On 2026-12-29, both examples include the manual capture setter (lines 19–21, 40–45, 69–74). The eligibility requirement for extended authorization stayed the same.
+
+Evidence — [[raw/stripe-terminal-features-extended-authorizations-2026-12-29|Extended authorizations, December 29]] · Request extended authorization support, lines 19–32, 40–45, 69–74 and 93–110. Authorization validity, lines 114–126.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -44,6 +60,8 @@ The May Node create example passes `payment_method_types: ['card_present']`. The
 - [[stripe-terminal-incremental-authorizations]] — related capability for increasing the authorized amount
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-features-extended-authorizations-2026-12-29|December 29, 2026 · Extended authorizations]]
 
 - [[raw/stripe-terminal-features-extended-authorizations-2026-11-07|2026-11-07 Terminal extended authorizations guide]]
 - [[raw/stripe-terminal-extended-authorizations-2025|2026-05-01 Terminal extended authorizations guide]]

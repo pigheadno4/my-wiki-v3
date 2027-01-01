@@ -1,0 +1,35 @@
+--- raw/stripe-treasury-connect-legacy-v1-moving-money-moving-money-out-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-moving-money-moving-money-out-2026-12-29.md
+@@ -8,7 +8,7 @@
+ 
+ You can use a number of methods to move funds from a financial account to another account (either an external account or another financial account):
+ 
+-- Originate an `OutboundPayment` to move money to a third party’s external account or financial account through *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn’t rely on paper checks, credit card networks, wire transfers, or cash), *wire transfer* (Also called a bank transfer or credit transfer, wire transfers are a method of electronic funds transfers that move money from a payer to a payee), or the Stripe network.
++- Originate an `OutboundPayment` to move money to a third party’s external account or financial account through *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn't rely on paper checks, credit card networks, wire transfers, or cash), *wire transfer* (Also called a bank transfer or credit transfer, wire transfers are a method of electronic funds transfers that move money from a payer to a payee), or the Stripe network.
+ - Originate an `OutboundTransfer` to move money to an external account belonging to the same connected account through ACH or wire transfer or between financial accounts associated with the same connected account.
+ - Initiate a card transaction through Stripe Issuing to send money using *card networks* (A network that processes the transactions of a particular card brand. It might be an intermediary in front of an issuing bank as with Visa or Mastercard, or a standalone entity as with American Express).
+ - Receive a `ReceivedDebit` (initiated by the owner of an external account) to pull money from the financial account through ACH.
+@@ -26,19 +26,19 @@
+ 
+ See [Working with SetupIntents, PaymentMethods, and BankAccounts](https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/working-with-bankaccount-objects.md) for more information.
+ 
+-## Handling returned funds
++## Handle returned funds 
+ 
+ The destination for `OutboundTransfers` and `OutboundPayments` can reject the relative flow. For example, the destination address might not exist and the `OutboundTransfer` or `OutboundPayment` fails. This can occur over the `ach` and `us_domestic_wire` networks. `CreditReversals` can also return `OutboundPayments` over the `stripe` network. In the case of returned funds, the `OutboundTransfer` or `OutboundPayment` transitions to the `returned` status and Stripe creates a transaction to return the funds to the source financial account. Stripe also triggers a `treasury.outbound_transfer.returned` or `treasury.outbound_payment.returned` webhook.
+ 
+-## Tracking outbound funds
++## Track outbound funds 
+ 
+ You might need to track the status of an outbound transaction initiated from a financial account for several reasons. Examples of such situations include a payment that has been sent but not yet received, or a payment that appears to be arriving late. To help you in tracking `OutboundTransfers` and `OutboundPayments`, we provide network-specific tracking IDs for you to work with banks to track their status.
+ 
+-### Tracking an ACH transaction
++### Track an ACH transaction 
+ 
+ If you’re sending funds over ACH rails, we recommend allowing up to 3 business days for the transaction to process per the standard timeline. When the funds reach the network, you can use the ACH trace ID to track the payment status, found in the `tracking_details[ach][trace_id]` field of the `OutboundTransfer` or `OutboundPayment` object. You can share this trace ID with the receiving bank to help identify potential issues.
+ 
+-### Tracking a wire transaction
++### Track a wire transaction 
+ 
+ Depending on the destination bank and the time of submission, our bank partner might send domestic wire transfers over either FedWire or CHIPS. If you originate a wire out of a Financial account at Evolve, it’s sent using FedWire. If you originate a wire out of a Financial Account at Fifth Third, it’s sent using CHIPS provided the receiving bank accepts CHIPS and the wire is sent during CHIPS operating hours; otherwise, it’s sent using FedWire.
+ 

@@ -1,0 +1,76 @@
+{
+  "job_id": "api-plans-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/plans/create",
+  "raw_path": "raw/stripe-api-plans-create-2026-11-07.md",
+  "raw_sha256": "36e3eb399f0dabbca44732e8ab34c5e8ad5c0fb6183eda37f68aa1bbc0b5046a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 122
+    }
+  ],
+  "quotes": [
+    {
+      "text": "It replaces the Plans API and is backwards compatible to simplify your migration.",
+      "location": "raw/stripe-api-plans-create-2026-11-07.md:7"
+    },
+    {
+      "text": "Whether the plan is currently available for new subscriptions. Defaults to `true`.",
+      "location": "raw/stripe-api-plans-create-2026-11-07.md:67"
+    },
+    {
+      "text": "Only one of `amount` and `amount_decimal` can be set.",
+      "location": "raw/stripe-api-plans-create-2026-11-07.md:73"
+    },
+    {
+      "text": "Maximum of three years interval allowed (3 years, 36 months, or 156 weeks).",
+      "location": "raw/stripe-api-plans-create-2026-11-07.md:85"
+    },
+    {
+      "text": "Returns the plan object.",
+      "location": "raw/stripe-api-plans-create-2026-11-07.md:122"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 611 and 626",
+      "finding": "Indexes the Billing API overview and subscriptions migration API guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 14-19 and 30-37",
+      "finding": "Routes modern subscription modeling through Product and Price."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-migration-api.md",
+      "scope": "lines 17-27",
+      "finding": "Covers legacy-pricing continuity via placeholder Product and inline price_data, not creation of a Plan object."
+    }
+  ],
+  "findings": [
+    "The documentation directs newer subscription modeling to Prices, which it describes as backward compatible with Plans.",
+    "The legacy endpoint creates a Plan with documented interval, amount, billing scheme, active state, and optionally product and usage inputs.",
+    "Tiered plans require tiers and tiers_mode, while transform_usage is mutually exclusive with tiers."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A modern Billing Product/Price route and a legacy price-continuity migration pattern exist. The actual older Plan create API, its relationship to Prices and its distinct input names lack a dedicated retrieval route.",
+  "proposed_routing": "Add a compact legacy API source route for Plan creation from the Billing API overview, cross-linked to the migration guide for its distinct price_data flow.",
+  "uncertainties": [
+    "The capture provides no error codes or account-specific compatibility, and no automatic migration procedure. The product is optional in the table, but the example uses an existing Product and the capture does not explain omission."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/plans/create calls Prices the backward-compatible replacement for Plans (raw line 7). The sample first creates a Product and then posts to /v1/plans with the Product ID, 1200, usd and month at the displayed Stripe version (raw lines 9-25). The contract requires lowercase supported currency and day/week/month/year interval. The interval count has a three-year cap and active defaults true for new subscriptions (raw lines 53-67 and 84-85). Per-unit plans use recurring smallest-unit amount, including zero, or the mutually exclusive amount_decimal with up to 12 decimal places (raw lines 69-76). Tiered billing requires tiers and tiers_mode; transform_usage cannot be combined with tiers. Licensed usage defaults and uses subscription item quantity, while metered aggregates usage (raw lines 99-118). Product can be an ID or dictionary for creating a service product where supplied (raw lines 96-97). Returns the Plan object (raw lines 120-122). The capture leaves error codes, product omission behavior and account-specific compatibility unspecified.",
+    "Q2": "https://docs.stripe.com/api/plans/create should be source_required for a concise legacy endpoint entry routed from wiki/sources/source-stripe-billing-apis.md. The existing migration source describes a separate legacy price continuity route using items.price_data, and the Billing overview describes Product and Price. The replacement statement and documented legacy create request and inputs are substantive (raw lines 5-25, 53-85 and 96-118). Parameter and migration links are navigation to details. Preserve the legacy scope, keep the example's Product prerequisite distinct from the optional parameter, and avoid extrapolating the compatibility statement into automatic migration or proven account behavior."
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0290",
+    "stage": "source",
+    "raw_sha256": "7490807a7315d7e47c8dbda9ebe407927bccc303f92831f44875d8c233d5f492",
+    "result_sha256": "e9cb964329da9d42b949b56f33115984e2551440b92c5c22c232c85775589815",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0290",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-customers-update.md",
+    "canonical_url": "https://docs.stripe.com/api/customers/update",
+    "raw_path": "raw/stripe-api-customers-update-2026-12-29.md",
+    "raw_sha256": "7490807a7315d7e47c8dbda9ebe407927bccc303f92831f44875d8c233d5f492",
+    "concept": "stripe-subscriptions-invoices",
+    "source_baseline": "3f1b504fbcc6a4c2185751a9111b440f5736ab96101058f2925c71d5b84ad13d",
+    "concept_baseline": "763ba2027aa328520bc7f10188fbbba8ce8e282ad9e95fd7b90ecc9746f8561a"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0290",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Update a Customer\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/customers/update\"\nraw_files:\n  - \"stripe-api-customers-update-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md\"\n  - \"stripe-api-customers-update-2026-11-07.md\"\ntags: [stripe, customers, billing, payment-sources, invoicing, api]\n---\n\n## December 29, 2026 · Update a customer\n\n`POST /v1/customers/:id` updates the specified Customer and leaves omitted parameters unchanged. The optional `marketing_attributions` array accepts up to 10 advertising attributions and can be set only once.\n\n- Passing `source` replaces and deletes any previous default source. To retain it, add the card separately and select the attached source with `default_source`.\n- A new valid card passed through `source` retries the latest open invoice with automatic collection enabled for each current automatically billed `past_due` subscription. This does not count as an automatic retry or change the next scheduled payment. Changing `default_source` does not trigger it.\n\nOn 2026-11-07, `invoice_settings` was followed directly by `metadata` (lines 106–110). On 2026-12-29, the reference adds optional `marketing_attributions` between them, with a one-time limit of 10 entries (lines 106–113). The curl example changes from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the secret-key argument (both captures, lines 21–24). The example does not establish when the field became available.\n\nEvidence — [[raw/stripe-api-customers-update-2026-12-29|Update a customer, December 29]] · 2026-12-29 lines 7, 18–25, 64–68, 81–88, 106–113, 134–142 and 151–153.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] Customers v1 REST reference documents `POST /v1/customers/:id` with a required Customer ID. It sets supplied parameters and leaves omitted parameters alone. It returns the updated Customer or raises an error for invalid parameters, such as an invalid source (raw lines 5–9, 18–25, 62–65, 148–150).\n\n## Legacy source changes and invoice retries\n\n- Supplying `source` creates a new source, makes it the Customer's default source, and deletes the prior default if one exists. `default_source` chooses a source already attached to the Customer. The reference points PaymentMethods users to `invoice_settings.default_payment_method` (raw lines 81–88, 131–136). See [[source-stripe-payment-methods#Attach a PaymentMethod API]] for the separate PaymentMethod attachment operation and defaulting boundary.\n- Supplying a new valid card through `source` retries the latest open invoice with automatic collection enabled for each current subscription that bills automatically and is `past_due`. The retry does not count as an automatic retry and does not affect the next scheduled payment for that invoice. Changing `default_source` does not trigger this retry (raw line 7).\n- The `source` input is described as required if the Customer has no valid source and is being subscribed to an automatically charged non-free plan. The reference says card attachment triggers card validation (raw lines 131–136).\n\n## Other billing inputs\n\n`address` is required if calculating taxes and `tax` is recommended in that case. The optional invoice `balance` is in the smallest currency unit, with negative reducing future invoice amounts and positive increasing them. See raw lines 67–110 and 112–146 for billing, identity and metadata inputs. The fixture creates a Customer and then changes one metadata field with `2026-10-28.endive`. It illustrates a test-mode Customer and does not show a retry (raw lines 11–60).\n\n- [[raw/stripe-changelog-2018-07-27-stripe-validates-email-addresses-customers-2026-11-07]] — 2018-07-27 archived Stripe API reference. Customer email validation.\n\n- [[raw/stripe-changelog-2018-10-31-descriptions-customers-character-limit-2026-11-07]] — October 2018 archived 350-character limit for Customer `description`.\n\n- [[source-stripe-api-customers-create#September 2025 Clover Customer business and individual names]] — 2025-09-30.clover reference. Dated Customers v1 name fields and separate request and response paths.\n\n### October 2024 Acacia automatic tax location validation\n\nThe `2024-10-28.acacia` changelog adds `auto` to Customers v1 Update `tax.validate_location`. With `auto`, an update to an unrecognized location returns HTTP `400` after that customer's tax location has been verified. Stripe recommends the option for new Stripe Tax integrations and qualifies the release-era behavior to customers with automatic-tax-enabled subscriptions. The stated aim is to avoid invoice finalization errors caused by invalid locations (changelog raw lines 5–23, 61–68).\n\nFor validation as the address is collected, the same note gives `tax[validate_location]=immediately` on [[source-stripe-api-customers-create#Billing and payment inputs|Customer Create]]. See [[source-stripe-billing-taxes-collect|Billing tax collection]] for the subscription integration route (changelog raw line 11).\n\n## Related\n\n- [[stripe-subscriptions-invoices#Saved-default payment method fallback]] — invoice collection fallback\n- [[stripe-subscriptions#Customer Models]] — Customers v1 and Accounts v2 routing\n- [[source-stripe-api-customers-create]] and [[source-stripe-api-customers-object]] — Create and response contracts\n- [[source-stripe-checkout-update-customer]] — separate attachment of a Customer to an existing Checkout Session\n\n## Raw Sources\n\n- [[raw/stripe-api-customers-update-2026-12-29|December 29, 2026 · Update a customer]]\n\n- [[raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07|Customer Update tax location validation, 2024-10-28.acacia]]\n- [[raw/stripe-api-customers-update-2026-11-07|2026-11-07 Update a customer API reference]]\n",
+    "quotes": [
+      {
+        "text": "Any parameters not provided are left unchanged.",
+        "location": "L7"
+      },
+      {
+        "text": "Up to 10 attributions are supported, and they can only be set once.",
+        "location": "L110"
+      },
+      {
+        "text": "Passing `source` will create a new source object, make it the customer default source, and delete the old customer default if one exists.",
+        "location": "L137"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0290-route",
+          "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-customers-update#December 29, 2026 · Update a customer|Update a customer]] — Customers v1 Update API — one-time advertising attribution input, default source replacement and past-due subscription invoice retries.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-customers-update-2026-12-29.md",
+    "raw_sha256": "7490807a7315d7e47c8dbda9ebe407927bccc303f92831f44875d8c233d5f492",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0290",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the operation, prerequisites, return conditions, default-source deletion and qualified invoice retry behavior. The chapter and standalone answers correctly distinguish the newly documented optional marketing_attributions array, its 10-entry and one-time limits, and the example changes without inferring rollout or minimum version. All three quotes match their current line numbers. The reciprocal caption accurately routes readers to the dated chapter. Local checks reported no findings, and independent review found no material conflict or omission.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0290-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:56:24+00:00",
+    "job": "S0290",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3649afa0fb08817e5d9d3fa977320fbd337500560760279dd8d39f74095bf518",
+    "deadline": 165,
+    "bytes": 42351,
+    "thread_sha256": "ec69241038003c7e7b251616162657d8267213cdd07569cbdfab208e1e222eb2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18525,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 168,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:40+00:00",
+    "elapsed": 15.961329333018512,
+    "answer": "ec975d556bb2386eba1709bd12648444f31d6a1c62a926055827bc17ae845c81"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:56:24+00:00",
+    "job": "S0290",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3649afa0fb08817e5d9d3fa977320fbd337500560760279dd8d39f74095bf518",
+    "deadline": 165,
+    "bytes": 42351,
+    "thread_sha256": "ec69241038003c7e7b251616162657d8267213cdd07569cbdfab208e1e222eb2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18525,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 168,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:40+00:00",
+    "elapsed": 15.961329333018512,
+    "answer": "ec975d556bb2386eba1709bd12648444f31d6a1c62a926055827bc17ae845c81"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Any parameters not provided are left unchanged."
+      },
+      {
+        "line": 110,
+        "text": "Up to 10 attributions are supported, and they can only be set once."
+      },
+      {
+        "line": 137,
+        "text": "Passing `source` will create a new source object, make it the customer default source, and delete the old customer default if one exists."
+      }
+    ],
+    "summary": "`POST /v1/customers/:id` updates the specified Customer and leaves omitted parameters unchanged. The optional `marketing_attributions` array accepts up to 10 advertising attributions and can be set only once.",
+    "details": "- Passing `source` replaces and deletes any previous default source. To retain it, add the card separately and select the attached source with `default_source`.\n- A new valid card passed through `source` retries the latest open invoice with automatic collection enabled for each current automatically billed `past_due` subscription. This does not count as an automatic retry or change the next scheduled payment. Changing `default_source` does not trigger it.",
+    "change": "On 2026-11-07, `invoice_settings` was followed directly by `metadata` (lines 106–110). On 2026-12-29, the reference adds optional `marketing_attributions` between them, with a one-time limit of 10 entries (lines 106–113). The curl example changes from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the secret-key argument (both captures, lines 21–24). The example does not establish when the field became available.",
+    "locator": "2026-12-29 lines 7, 18–25, 64–68, 81–88, 106–113, 134–142 and 151–153.",
+    "caption": "Customers v1 Update API — one-time advertising attribution input, default source replacement and past-due subscription invoice retries.",
+    "definition": "",
+    "answers": [
+      "Call `POST /v1/customers/:id` with the existing Customer’s required ID and the fields to change. Stripe leaves omitted parameters unchanged, returns the Customer on success and raises an error for invalid inputs. The example creates a test Customer first and updates only metadata (2026-12-29 lines 7, 11–25, 48–51, 64–65 and 151–153). When calculating taxes, supply `address` and consider the recommended `tax` details. Supply `source` if the Customer lacks a valid source and you are subscribing them to an automatically charged non-free plan. It deletes any previous default source. A new valid card supplied this way retries the latest open invoice with automatic collection enabled for each current automatically billed `past_due` subscription, without counting as an automatic retry or changing the next scheduled payment. Selecting an attached `default_source` does not trigger that retry (lines 7, 67–68, 81–86 and 134–142).",
+      "The 2026-11-07 Customer Update parameter list went directly from `invoice_settings` to `metadata` (lines 106–110). The 2026-12-29 list documents optional `marketing_attributions` as an array of objects (lines 106–113). Prepare up to 10 advertising attributions before setting the field because it can be set only once. The curl example adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive` (both dates, lines 21–24). Neither example establishes a rollout date or minimum version. The success and invalid-parameter results are unchanged (2026-11-07 lines 148–150 and 2026-12-29 lines 151–153)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:55:44+00:00",
+    "job": "S0290",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "122d639b723e6b637687d7b72073efc11b5f7def9385f1498efa28f9100be79a",
+    "deadline": 165,
+    "bytes": 36163,
+    "thread_sha256": "056d3f58e03b659bec5b61a60fd6bb87b55812a2907f306c10e994abedf9ce6f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16905,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 793,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:24+00:00",
+    "elapsed": 39.55195033410564,
+    "answer": "5d2dfc4ba489eb35c458304fc9405eb3f78a25720cb447f98832f21d8db06642"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:55:44+00:00",
+    "job": "S0290",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "122d639b723e6b637687d7b72073efc11b5f7def9385f1498efa28f9100be79a",
+    "deadline": 165,
+    "bytes": 36163,
+    "thread_sha256": "056d3f58e03b659bec5b61a60fd6bb87b55812a2907f306c10e994abedf9ce6f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16905,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 793,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:24+00:00",
+    "elapsed": 39.55195033410564,
+    "answer": "5d2dfc4ba489eb35c458304fc9405eb3f78a25720cb447f98832f21d8db06642"
+  },
+  "source/approved.json": {
+    "job": "S0290",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0290",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Update a Customer\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/customers/update\"\nraw_files:\n  - \"stripe-api-customers-update-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07.md\"\n  - \"stripe-api-customers-update-2026-11-07.md\"\ntags: [stripe, customers, billing, payment-sources, invoicing, api]\n---\n\n## December 29, 2026 · Update a customer\n\n`POST /v1/customers/:id` updates the specified Customer and leaves omitted parameters unchanged. The optional `marketing_attributions` array accepts up to 10 advertising attributions and can be set only once.\n\n- Passing `source` replaces and deletes any previous default source. To retain it, add the card separately and select the attached source with `default_source`.\n- A new valid card passed through `source` retries the latest open invoice with automatic collection enabled for each current automatically billed `past_due` subscription. This does not count as an automatic retry or change the next scheduled payment. Changing `default_source` does not trigger it.\n\nOn 2026-11-07, `invoice_settings` was followed directly by `metadata` (lines 106–110). On 2026-12-29, the reference adds optional `marketing_attributions` between them, with a one-time limit of 10 entries (lines 106–113). The curl example changes from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the secret-key argument (both captures, lines 21–24). The example does not establish when the field became available.\n\nEvidence — [[raw/stripe-api-customers-update-2026-12-29|Update a customer, December 29]] · 2026-12-29 lines 7, 18–25, 64–68, 81–88, 106–113, 134–142 and 151–153.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] Customers v1 REST reference documents `POST /v1/customers/:id` with a required Customer ID. It sets supplied parameters and leaves omitted parameters alone. It returns the updated Customer or raises an error for invalid parameters, such as an invalid source (raw lines 5–9, 18–25, 62–65, 148–150).\n\n## Legacy source changes and invoice retries\n\n- Supplying `source` creates a new source, makes it the Customer's default source, and deletes the prior default if one exists. `default_source` chooses a source already attached to the Customer. The reference points PaymentMethods users to `invoice_settings.default_payment_method` (raw lines 81–88, 131–136). See [[source-stripe-payment-methods#Attach a PaymentMethod API]] for the separate PaymentMethod attachment operation and defaulting boundary.\n- Supplying a new valid card through `source` retries the latest open invoice with automatic collection enabled for each current subscription that bills automatically and is `past_due`. The retry does not count as an automatic retry and does not affect the next scheduled payment for that invoice. Changing `default_source` does not trigger this retry (raw line 7).\n- The `source` input is described as required if the Customer has no valid source and is being subscribed to an automatically charged non-free plan. The reference says card attachment triggers card validation (raw lines 131–136).\n\n## Other billing inputs\n\n`address` is required if calculating taxes and `tax` is recommended in that case. The optional invoice `balance` is in the smallest currency unit, with negative reducing future invoice amounts and positive increasing them. See raw lines 67–110 and 112–146 for billing, identity and metadata inputs. The fixture creates a Customer and then changes one metadata field with `2026-10-28.endive`. It illustrates a test-mode Customer and does not show a retry (raw lines 11–60).\n\n- [[raw/stripe-changelog-2018-07-27-stripe-validates-email-addresses-customers-2026-11-07]] — 2018-07-27 archived Stripe API reference. Customer email validation.\n\n- [[raw/stripe-changelog-2018-10-31-descriptions-customers-character-limit-2026-11-07]] — October 2018 archived 350-character limit for Customer `description`.\n\n- [[source-stripe-api-customers-create#September 2025 Clover Customer business and individual names]] — 2025-09-30.clover reference. Dated Customers v1 name fields and separate request and response paths.\n\n### October 2024 Acacia automatic tax location validation\n\nThe `2024-10-28.acacia` changelog adds `auto` to Customers v1 Update `tax.validate_location`. With `auto`, an update to an unrecognized location returns HTTP `400` after that customer's tax location has been verified. Stripe recommends the option for new Stripe Tax integrations and qualifies the release-era behavior to customers with automatic-tax-enabled subscriptions. The stated aim is to avoid invoice finalization errors caused by invalid locations (changelog raw lines 5–23, 61–68).\n\nFor validation as the address is collected, the same note gives `tax[validate_location]=immediately` on [[source-stripe-api-customers-create#Billing and payment inputs|Customer Create]]. See [[source-stripe-billing-taxes-collect|Billing tax collection]] for the subscription integration route (changelog raw line 11).\n\n## Related\n\n- [[stripe-subscriptions-invoices#Saved-default payment method fallback]] — invoice collection fallback\n- [[stripe-subscriptions#Customer Models]] — Customers v1 and Accounts v2 routing\n- [[source-stripe-api-customers-create]] and [[source-stripe-api-customers-object]] — Create and response contracts\n- [[source-stripe-checkout-update-customer]] — separate attachment of a Customer to an existing Checkout Session\n\n## Raw Sources\n\n- [[raw/stripe-api-customers-update-2026-12-29|December 29, 2026 · Update a customer]]\n\n- [[raw/stripe-changelog-acacia-2024-10-28-tax-validate-location-auto-2026-11-07|Customer Update tax location validation, 2024-10-28.acacia]]\n- [[raw/stripe-api-customers-update-2026-11-07|2026-11-07 Update a customer API reference]]\n",
+      "quotes": [
+        {
+          "text": "Any parameters not provided are left unchanged.",
+          "location": "L7"
+        },
+        {
+          "text": "Up to 10 attributions are supported, and they can only be set once.",
+          "location": "L110"
+        },
+        {
+          "text": "Passing `source` will create a new source object, make it the customer default source, and delete the old customer default if one exists.",
+          "location": "L137"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0290-route",
+            "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-customers-update#December 29, 2026 · Update a customer|Update a customer]] — Customers v1 Update API — one-time advertising attribution input, default source replacement and past-due subscription invoice retries.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-customers-update-2026-12-29.md",
+      "raw_sha256": "7490807a7315d7e47c8dbda9ebe407927bccc303f92831f44875d8c233d5f492",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Any parameters not provided are left unchanged."
+        },
+        {
+          "line": 110,
+          "text": "Up to 10 attributions are supported, and they can only be set once."
+        },
+        {
+          "line": 137,
+          "text": "Passing `source` will create a new source object, make it the customer default source, and delete the old customer default if one exists."
+        }
+      ],
+      "summary": "`POST /v1/customers/:id` updates the specified Customer and leaves omitted parameters unchanged. The optional `marketing_attributions` array accepts up to 10 advertising attributions and can be set only once.",
+      "details": "- Passing `source` replaces and deletes any previous default source. To retain it, add the card separately and select the attached source with `default_source`.\n- A new valid card passed through `source` retries the latest open invoice with automatic collection enabled for each current automatically billed `past_due` subscription. This does not count as an automatic retry or change the next scheduled payment. Changing `default_source` does not trigger it.",
+      "change": "On 2026-11-07, `invoice_settings` was followed directly by `metadata` (lines 106–110). On 2026-12-29, the reference adds optional `marketing_attributions` between them, with a one-time limit of 10 entries (lines 106–113). The curl example changes from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the secret-key argument (both captures, lines 21–24). The example does not establish when the field became available.",
+      "locator": "2026-12-29 lines 7, 18–25, 64–68, 81–88, 106–113, 134–142 and 151–153.",
+      "caption": "Customers v1 Update API — one-time advertising attribution input, default source replacement and past-due subscription invoice retries.",
+      "definition": "",
+      "answers": [
+        "Call `POST /v1/customers/:id` with the existing Customer’s required ID and the fields to change. Stripe leaves omitted parameters unchanged, returns the Customer on success and raises an error for invalid inputs. The example creates a test Customer first and updates only metadata (2026-12-29 lines 7, 11–25, 48–51, 64–65 and 151–153). When calculating taxes, supply `address` and consider the recommended `tax` details. Supply `source` if the Customer lacks a valid source and you are subscribing them to an automatically charged non-free plan. It deletes any previous default source. A new valid card supplied this way retries the latest open invoice with automatic collection enabled for each current automatically billed `past_due` subscription, without counting as an automatic retry or changing the next scheduled payment. Selecting an attached `default_source` does not trigger that retry (lines 7, 67–68, 81–86 and 134–142).",
+        "The 2026-11-07 Customer Update parameter list went directly from `invoice_settings` to `metadata` (lines 106–110). The 2026-12-29 list documents optional `marketing_attributions` as an array of objects (lines 106–113). Prepare up to 10 advertising attributions before setting the field because it can be set only once. The curl example adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive` (both dates, lines 21–24). Neither example establishes a rollout date or minimum version. The success and invalid-parameter results are unchanged (2026-11-07 lines 148–150 and 2026-12-29 lines 151–153)."
+      ]
+    },
+    "review": {
+      "job_id": "S0290",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the operation, prerequisites, return conditions, default-source deletion and qualified invoice retry behavior. The chapter and standalone answers correctly distinguish the newly documented optional marketing_attributions array, its 10-entry and one-time limits, and the example changes without inferring rollout or minimum version. All three quotes match their current line numbers. The reciprocal caption accurately routes readers to the dated chapter. Local checks reported no findings, and independent review found no material conflict or omission.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0290-route"
+      ]
+    },
+    "review_sha256": "ec975d556bb2386eba1709bd12648444f31d6a1c62a926055827bc17ae845c81",
+    "worker_sha256": "5d2dfc4ba489eb35c458304fc9405eb3f78a25720cb447f98832f21d8db06642",
+    "baseline": "3f1b504fbcc6a4c2185751a9111b440f5736ab96101058f2925c71d5b84ad13d"
+  }
+}

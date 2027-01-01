@@ -1,0 +1,78 @@
+{
+  "job_id": "changelog-dahlia-2026-03-25-invoice-items-decimal-quantity",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-03-25/invoice-items-decimal-quantity",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md",
+  "raw_sha256": "5788dad325ba4237c47c84f999b27c4f0942bcccca72fdb1053eeac2c53395f8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 161
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with up to 12 decimal places of precision",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md:9"
+    },
+    {
+      "text": "The existing",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md:11"
+    },
+    {
+      "text": "setting `quantity_decimal` to `5.7` sets `quantity` to `5`.",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md:19"
+    },
+    {
+      "text": "A single request can set either `quantity` or `quantity_decimal`, but not both.",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md:21"
+    },
+    {
+      "text": "include `Stripe-Version: 2026-03-25.dahlia`",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md:79"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1033, 1053, 2907 and 3431",
+      "finding": "Indexes separate Invoice Line Item and Invoice Item object sources and dated item changes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoiceitems-object.md",
+      "scope": "lines 25-33 and 48-54",
+      "finding": "Amount, discounts and quantity already covers full-precision string and truncated integer readback. Its later reference uses future-deprecation wording and does not establish request exclusivity."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-line-item-object.md",
+      "scope": "lines 51-55",
+      "finding": "Decimal quantity already describes the two readback fields and the later reference's planned deprecation wording."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 122 and 166",
+      "finding": "The operation summary already documents decimal capacity, but does not provide the single-request exclusion or reconcile the dated deprecation wording."
+    }
+  ],
+  "findings": [
+    "In 2026-03-25.dahlia, the Invoice Item and Invoice Line Item decimal-string quantity supports up to 12 decimal places. The changelog describes integer quantity as deprecated but still available, with removal planned for a future breaking version (raw lines 5-17).",
+    "A request can supply only one quantity input. When quantity_decimal is set, the corresponding integer is truncated; the example maps 5.7 to 5 (raw lines 19-21).",
+    "REST lists writes on Invoice Item create/update, Invoice Line Item update, Add Lines, Update Lines and Create Preview invoice item inputs, plus both objects. Direct REST upgrade guidance names the 2026-03-25.dahlia header (raw lines 25-29 and 73-84)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed objects explain decimal readback, while this release establishes a migration contract for writes: mutual exclusion, integer compatibility behavior, and explicit deprecation at a named release.",
+  "proposed_routing": "Use wiki/sources/source-stripe-api-invoiceitems-object.md → Amount, discounts and quantity for the dated March 2026 write and compatibility rules. Link from wiki/sources/source-stripe-api-invoice-line-item-object.md → Decimal quantity and the relevant invoice-operation coverage in wiki/sources/source-stripe-subscriptions-invoices.md.",
+  "uncertainties": [
+    "The changelog does not identify the eventual removal version, the error response when both inputs are supplied, other quantity bounds, or invoice amount rounding rules.",
+    "The existing November object summaries phrase deprecation differently. Keep each wording attached to its source/version. The links to exact endpoint documentation and generic upgrade material are navigational here."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-03-25/invoice-items-decimal-quantity `2026-03-25.dahlia` adds `quantity_decimal` to Invoice Items and Invoice Line Items as a decimal string of up to 12 decimal places. The changelog calls the integer `quantity` deprecated but still usable until removal in a future breaking version. Sending `quantity_decimal` also sets `quantity` to its truncated integer, with `5.7` becoming `5`, and one request can supply either field alone (raw lines 5-21). The REST table covers Invoice Item Create and Update, Invoice Line Item Update, bulk Add and Update Lines, Create Preview invoice-item inputs and both objects (raw lines 25-29). The release supplies the `2026-03-25.dahlia` header for direct REST requests (raw lines 73-84). The removal version, exact validation response and monetary rounding remain unspecified.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-03-25/invoice-items-decimal-quantity Use `source_required` in `wiki/sources/source-stripe-api-invoiceitems-object.md` under `Amount, discounts and quantity`, cross-linked from `wiki/sources/source-stripe-api-invoice-line-item-object.md` under `Decimal quantity`. The existing pages cover both readback fields and truncation, while the March release supplies write exclusivity, exact REST surface mapping and dated migration wording (raw lines 9-29 and 73-84). Versioned endpoint and upgrade documentation links serve as navigation. Preserve the changelog’s explicit deprecation wording separately from the November object summaries' future-deprecation wording, plus availability of the legacy integer in this release and the unknown removal version, validation error and invoice-total rounding."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "job_id": "issuing-credit-manage-account-obligations-available-credit",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/credit/manage-account-obligations/available-credit",
+  "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-available-credit-2026-11-07.md",
+  "raw_sha256": "2b56bc94f7647b405d998d98276c6c4c2ae708e1b2e234f4bbff5d2a2b559ccd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 261
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Together, `credit_available` and your customer’s Issuing balance determine what a connected account can spend at any time.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-available-credit-2026-11-07.md:35"
+    },
+    {
+      "text": "this generates a hold on Gymbox’s issuing balance for the same amount",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-available-credit-2026-11-07.md:82"
+    },
+    {
+      "text": "Before Issuing authorizations are captured and Issuing transactions are created, funds are transferred to the connected accounts.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-available-credit-2026-11-07.md:121"
+    },
+    {
+      "text": "the connected account’s `FundingObligation` reduces  by that amount.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-available-credit-2026-11-07.md:243"
+    },
+    {
+      "text": "The `amount_total` on a `FundingObligation` can be negative",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-available-credit-2026-11-07.md:250"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Provider catalog lookup."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Issuing concept at line 5630",
+      "finding": "Links to Stripe Issuing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions and Funding, lines 52–64 and 125–127",
+      "finding": "Covers ordinary authorization and capture distinctions, and funding instructions. Does not cover connected-account available credit with platform holds and refund allocation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Approval and lifecycle status, lines 34–43",
+      "finding": "Generic object state is a separate route from the preview funding mechanism."
+    }
+  ],
+  "findings": [
+    "The connected-account preview endpoint retrieves credit_available in the Credit Ledger. It and connected Issuing balance determine spend capacity. The guide gives separate credit-limit and jointly empty platform/connected-balance decline cases. See raw lines 9-43 and 256-261.",
+    "The walkthrough shows ordinary authorization entries on the connected account and a simultaneous platform hold with originating linkage, reserved from the platform's other connected accounts. The guide then describes a platform-to-connected Issuing Transfer before the associated Issuing Transaction, and releases holds. It says the transfer/transaction path also applies to no-original-authorization transactions with insufficient connected funds. See raw lines 45-239.",
+    "Refunds are attributed to a funding source if Stripe can identify it. Connected-funded returns to that balance. Platform-funded reduces the connected FundingObligation and transfers money back to the platform. Excess refunds can produce negative obligation amount_total and the guide label Needs refund. Won disputes use the same credit route, while lost do not issue credits. See raw lines 241-261."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The source adds the v1 credit beta availability, cross-account hold/transfer accounting and refund recovery behavior beyond ordinary Issuing lifecycle references.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-credit-available-credit.md. Cross-link wiki/concepts/stripe-issuing.md#Authorizations and transactions and #Funding, plus relevant beta credit obligation routes as they become available.",
+  "uncertainties": [
+    "The credit_ledger fixture has no statement reconciling credit_available to a formula from its other amount fields. Use the documented field instead of calculating it from the illustrative response.",
+    "The documented refund flow depends on Stripe determining the funding source. Unidentified source behavior, exact settlement timing, and applicable live account eligibility are not established by the snapshot."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/credit/manage-account-obligations/available-credit documents a connected-account credit ledger endpoint using 2026-10-28.preview and issuing_credit_beta=v1, and recommends reading credit_available rather than inferring remaining spend. It describes available credit and connected-account Issuing balance jointly, with possible declines for exceeded available credit or for both platform and connected available Issuing balances reaching zero (raw lines 9-43, raw lines 256-261). The example shows a connected authorization hold and corresponding platform hold, then funding Transfer before Issuing Transaction creation and hold releases. It illustrates connected and platform references and says the transfer plus transaction still occurs with no original authorization when connected funds are insufficient (raw lines 45-239). If Stripe identifies a refund as connected-account-funded it returns to that balance, while platform-funded reduces their FundingObligation and returns funds to the platform. Excess refunds can produce negative amount_total and Needs refund. Won disputes follow the refund-like credit path and lost disputes issue no credits (raw lines 241-254).",
+    "Q2": "https://docs.stripe.com/issuing/credit/manage-account-obligations/available-credit warrants source_required. The existing Issuing Authorization and Funding concept routes do not gather this preview connected credit availability, platform reservation and funding Transfer, or funding-source-dependent refund flow (raw lines 9-43, raw lines 82-121, raw lines 193-254). Add wiki/sources/source-stripe-issuing-credit-available-credit.md and reciprocal Authorizations and transactions and Funding anchors in the Issuing concept. Keep ordinary Transfer, CreditPolicy and dispute references as separate navigation. Preserve operation-specific account context, source determination and the no-original-authorization qualification; the credit_ledger fixture is an example, not a general formula or production outcome (raw lines 11-35, raw lines 193-254)."
+  }
+}

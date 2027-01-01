@@ -1,0 +1,139 @@
+--- raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29.md
+@@ -4,9 +4,9 @@
+ 
+ ## Metronome versus basic usage-based billing
+ 
+-This page describes the lifecycle and concepts for basic usage-based billing, which is built on the Billing Meters API. Unless you’re maintaining an existing Billing Meters integration, use [Metronome](https://docs.stripe.com/billing/usage-based.md) — Stripe’s primary usage-based billing platform — for any new integration, including adding usage-based pricing to existing flat-rate subscriptions.
+-
+-The core architectural difference is where billing logic lives. In basic usage-based billing, you ingest meter events through the Stripe API and the Billing Meters API aggregates usage at the end of the billing period before generating an invoice. In Metronome, a dedicated billing engine handles event ingestion, real-time metering, rating, and contract management, then passes finalized charges to Stripe for payment collection and invoicing.
++This page describes the lifecycle and concepts for basic usage-based billing built on the Billing Meters API. Unless you’re maintaining an existing Billing Meters integration, use [Metronome](https://docs.stripe.com/billing/usage-based.md) for any new integration, including adding usage-based pricing to existing flat-rate subscriptions. Metronome is Stripe’s primary usage-based billing platform.
++
++The core architectural difference is the location of the billing logic. In basic usage-based billing, you ingest meter events through the Stripe API. The Billing Meters API aggregates usage at the end of the billing period before generating an invoice. In Metronome, a dedicated billing engine handles event ingestion, real-time metering, rating, and contract management, then passes finalized charges to Stripe for payment collection and invoicing.
+ 
+ This difference matters for several common requirements:
+ 
+@@ -19,7 +19,7 @@
+ 
+ > This page describes basic usage-based billing with Billing Meters. Unless you’re maintaining an existing Billing Meters integration, use [Metronome](https://docs.stripe.com/billing/usage-based.md), which handles metering, pricing models, prepaid credits, enterprise contracts, and automated invoice generation. [Compare your options](https://docs.stripe.com/billing/subscriptions/usage-based/compare-metronome.md) to decide which approach fits your use case.
+ 
+-Credits allow you to offer a fixed, monetary amount of usage across your usage-based products. This model works well when you want to give customers upfront predictability while aligning revenue directly to usage. For example, if you sell an API that processes images and cloud storage, a customer might buy 100 USD of credits at the start of the month. They can spend any combination of API usage and cloud storage up to the monetary amount, and pay an overage charge for either service at the end of the month if they exceed 100 USD of usage.
++Billing credits are prepaid or promotional usage credit allocated through credit grants. They allow you to offer a fixed, monetary amount of usage across your usage-based products. This model works well when you want to give customers upfront predictability while aligning revenue directly to usage. For example, if you sell an API that processes images and cloud storage, a customer might buy 100 USD of credits at the start of the month. They can spend any combination of API usage and cloud storage up to the monetary amount, and pay an overage charge for either service at the end of the month if they exceed 100 USD of usage.
+ 
+ Credits apply indiscriminately across meters. To set specific limits on your various consumption based products,(for example 100 API requests and 3GB’s of storage) use the [flat fee and overage](https://docs.stripe.com/billing/subscriptions/usage-based-v1/use-cases/flat-fee-and-overages.md) model.
+ 
+@@ -172,7 +172,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -189,7 +189,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "jenny.rosen@example.com",
+     "display_name": "Jenny Rosen",
+@@ -219,7 +219,7 @@
+ > 
+ > With this version of usage-based billing, credits are burned down when the invoice is created at the end of the billing period. [Advanced usage-based billing](https://docs.stripe.com/billing/subscriptions/usage-based/advanced/compare.md), currently in private preview, lets you set up credit grants that burn down in real time.
+ 
+-Billing credits only apply to [subscription](https://docs.stripe.com/api/invoices/object.md#invoice_object-subscription) line items that link to a [meter price](https://docs.stripe.com/api/prices/object.md#price_object-recurring-meter). The [Usage Records API](https://docs.stripe.com/api/usage_records.md) isn’t supported.
++Billing credits only apply to [subscription](https://docs.stripe.com/api/invoices/object.md#invoice_object-subscription) line items that link to a [meter price](https://docs.stripe.com/api/prices/object.md#price_object-recurring-meter). The [Usage Records API](https://docs.stripe.com/api/usage_records.md?api-version=2024-12-18.acacia) isn’t supported.
+ 
+ #### Dashboard
+ 
+@@ -242,7 +242,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/billing/credit_grants \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "name=Credit grant" \
+   -d "applicability_config[scope][price_type]=metered" \
+   -d category=paid \
+@@ -295,7 +295,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{INPUT_PRICE_ID}}" \
+   -d "items[1][price]={{OUTPUT_PRICE_ID}}"
+ ```
+@@ -392,7 +392,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/billing/credit_balance_summary \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "filter[type]=applicability_scope" \
+   -d "filter[applicability_scope][price_type]=metered"
+ ```
+@@ -424,8 +424,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/billing/credit_balance_transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d credit_grant={{CREDIT_GRANT_ID}}
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "credit_grant={{CREDIT_GRANT_ID}}"
+ ```
+ 
+ #### Customers v1
+@@ -434,7 +434,7 @@
+ curl -G https://api.stripe.com/v1/billing/credit_balance_transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d credit_grant={{CREDIT_GRANT_ID}}
++  -d "credit_grant={{CREDIT_GRANT_ID}}"
+ ```
+ 
+ ## Optional: Fund the credit grant
+@@ -454,7 +454,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "description=credit purchase" \
+   -d collection_method=charge_automatically
+ ```
+@@ -462,11 +462,11 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoiceitems \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "description=billing credits purchase" \
+   -d unit_amount_decimal=1000 \
+   -d currency=usd \
+-  -d invoice={{INVOICE_ID}}
++  -d "invoice={{INVOICE_ID}}"
+ ```
+ 
+ #### Customers v1
+@@ -486,7 +486,7 @@
+   -d "description=billing credits purchase" \
+   -d unit_amount_decimal=1000 \
+   -d currency=usd \
+-  -d invoice={{INVOICE_ID}}
++  -d "invoice={{INVOICE_ID}}"
+ ```
+ 
+ ```curl
+@@ -506,7 +506,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/billing/meters/{{METER_ID}}/event_summaries \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d start_time=1717249380 \
+   -d end_time=1717249440
+ ```

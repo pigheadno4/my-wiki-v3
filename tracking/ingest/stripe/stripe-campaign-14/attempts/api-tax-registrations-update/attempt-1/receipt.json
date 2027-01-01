@@ -1,0 +1,72 @@
+{
+  "job_id": "api-tax-registrations-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/registrations/update",
+  "raw_path": "raw/stripe-api-tax-registrations-update-2026-11-07.md",
+  "raw_sha256": "cfc05c0ff535c16b673d1a40318865b294551063c2e9507a1d902ed30cfc8d52",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 54
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A registration cannot be deleted after it has been created.",
+      "location": "raw/stripe-api-tax-registrations-update-2026-11-07.md:9"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-tax-registrations-update-2026-11-07.md:16"
+    },
+    {
+      "text": "-d expires_at=now",
+      "location": "raw/stripe-api-tax-registrations-update-2026-11-07.md:17"
+    },
+    {
+      "text": "\"status\": \"active\"",
+      "location": "raw/stripe-api-tax-registrations-update-2026-11-07.md:37"
+    },
+    {
+      "text": "If set, the registration stops being active at this time.",
+      "location": "raw/stripe-api-tax-registrations-update-2026-11-07.md:50"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 685 and 1258; scoped registration search",
+      "finding": "Indexes Tax and migration coverage without a registration update route."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "lines 47-51",
+      "finding": "Discusses registration as a prerequisite to Tax calculations in the integration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-collect-taxes.md",
+      "scope": "line 27",
+      "finding": "Scopes calculation to registered jurisdictions."
+    }
+  ],
+  "findings": [
+    "Tax Registration cannot be deleted once created; expires_at ends its active period.",
+    "The versioned example submits expires_at=now. Its test response shows a numeric expiration and active status without establishing an immediate status transition.",
+    "The required ID identifies the update; active_from and expires_at accept now or Unix-second timestamps."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Tax route describes the registration prerequisite and does not identify how to end a registration in Stripe or the nondeletion constraint.",
+  "proposed_routing": "Add a dated Tax Registration update passage to the Stripe Tax reference route.",
+  "uncertainties": [
+    "The page does not specify backward-date validation, clearing a previously set expiry, exact errors, or why the fixture remains active after the sample input."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/registrations/update updates an existing Tax Registration and says it cannot be deleted once created. Use expires_at to end it (raw lines 5-9). The secret-key POST /v1/tax/registrations/{id} sample submits expires_at=now at Stripe-Version 2026-10-28.endive (raw lines 11-18). The ID is required; active_from and expires_at can be now or a Unix seconds timestamp. expires_at marks the end of activity, with an indefinite duration when no expiry is set (raw lines 41-50). It returns a Tax Registration. The supplied test-mode fixture still reports active with a numeric expires_at (raw lines 22-39 and 52-54), leaving actual transition timing and clear/omission semantics for an existing expiry unresolved.",
+    "Q2": "https://docs.stripe.com/api/tax/registrations/update should be source_required via wiki/concepts/stripe-tax.md. The current Tax sources mention registration for tax calculation without how to stop it. The prohibition on deleting and the date-based update route are factual (raw lines 5-18 and 41-54). Preserve that the sample request says now while the illustrative response still reads active (raw line 17 and raw lines 35-37); it does not establish a legal deregistration, exact status timing or a way to clear an existing expiry."
+  }
+}

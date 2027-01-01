@@ -1,0 +1,67 @@
+{
+  "job_id": "api-quotes-finalize",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/quotes/finalize",
+  "raw_path": "raw/stripe-api-quotes-finalize-2026-11-07.md",
+  "raw_sha256": "1933f9551143f6847b54c69210cbfba77d3d42a5c0668268c0069b5f49cad849",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 111
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Finalizes the quote.",
+      "location": "raw/stripe-api-quotes-finalize-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"open\",",
+      "location": "raw/stripe-api-quotes-finalize-2026-11-07.md:78"
+    },
+    {
+      "text": "A future timestamp on which the quote will be canceled if in `open` or `draft` status.",
+      "location": "raw/stripe-api-quotes-finalize-2026-11-07.md:107"
+    },
+    {
+      "text": "Returns an open quote.",
+      "location": "raw/stripe-api-quotes-finalize-2026-11-07.md:111"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "matching lines 19, 900–901, 1047 and 1166",
+      "finding": "Indexes catalog Quotes context, separate Onramp quote resources and Invoice finalize; no Billing Quote finalize route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "matching lines 19 and 109",
+      "finding": "Describes Billing Quote price associations and downstream objects on acceptance, not Quote finalization or expiry."
+    },
+    {
+      "path": "raw/stripe-api-quotes-2026-11-07.md",
+      "scope": "complete, lines 1–66; SHA-256 e9ba03287fbb27b8d70d0ed5909a35440eaaad1b1451c84a1ce75a301ad9a579",
+      "finding": "Maps Finalize vs Accept; states quote.finalized and downstream objects on acceptance with separate attribution."
+    }
+  ],
+  "findings": [
+    "Finalize by quote ID returns an open Quote or raises an error. Optional expires_at is a future Unix-seconds timestamp that cancels the Quote if still draft or open.",
+    "The dated fixture creates a Customer, monthly Price and Quote, then posts to finalize; the response is test mode with status open, finalized_at populated, and invoice/subscription/schedule null. Its amounts and computed recurrence do not confirm the recurring setup as a replay."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing catalog describes Quote acceptance, but callers need the distinct open result and the expiry cancellation condition with the exact finalization path.",
+  "proposed_routing": "Add a Finalize and expire subsection to a Billing Quotes API family route; link from Products and Prices Quote routing and keep accept, invoice finalize and Onramp Quotes separate.",
+  "uncertainties": [
+    "The endpoint does not enumerate allowed incoming states or exact errors. The setup's monthly USD 1000 × two is not reproduced by the response's 2198 and computed.recurring null. No live operation or collection is proven."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/quotes/finalize documents POST /v1/quotes/{id}/finalize, with required ID. It returns an open Quote or raises an unspecified error. Optional expires_at is a future Unix timestamp in seconds that will cancel a Quote if open or draft at that point (raw lines 22-26, raw lines 101-111). The 2026-10-28.endive fixture first creates a Customer, recurring Price and Quote; its test response shows open and finalized_at, with no acceptance or downstream invoice or subscription (raw lines 9-26, raw lines 63-90). The setup amounts and recurrence do not align with the response totals and computed.recurring example (raw lines 13-18, raw lines 34-55). Exact allowable initial states and error codes are unspecified.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/quotes/finalize. Index the operation under Billing Quotes, since the indexed catalog only covers Quote price/acceptance context and Invoice Finalize and Onramp Quote references apply to other objects. An open result, expiry cancellation scope and required ID are factual (raw lines 101-111); family paths, event reference and linked error docs are navigational or separately attributed. Preserve the distinction from acceptance, the dated test fixture and mismatch, and gaps on state eligibility/attempt errors (raw lines 13-26, raw lines 34-55, raw lines 74-90, raw line 111)."
+  }
+}

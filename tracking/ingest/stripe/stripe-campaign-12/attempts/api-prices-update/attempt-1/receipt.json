@@ -1,0 +1,72 @@
+{
+  "job_id": "api-prices-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/prices/update",
+  "raw_path": "raw/stripe-api-prices-update-2026-11-07.md",
+  "raw_sha256": "fce4153c0ecf2038ce357919300615358c5423511dfab6f1de8cbe794d409721",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 92
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided are left unchanged.",
+      "location": "raw/stripe-api-prices-update-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-prices-update-2026-11-07.md:21"
+    },
+    {
+      "text": "Whether the price can be used for new purchases. Defaults to `true`.",
+      "location": "raw/stripe-api-prices-update-2026-11-07.md:64"
+    },
+    {
+      "text": "Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+      "location": "raw/stripe-api-prices-update-2026-11-07.md:81"
+    },
+    {
+      "text": "will atomically remove the lookup key from the existing price, and assign it to this price.",
+      "location": "raw/stripe-api-prices-update-2026-11-07.md:88"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 19, 611 and 617",
+      "finding": "Indexes the catalog, Billing API and flat-rate pricing routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "lines 19, 30-32, 41 and 86",
+      "finding": "Documents guide-based replacement, catalog edits, fixed explicit tax behavior, and lookup key transfer while creating a replacement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-flat-rate-pricing.md",
+      "scope": "lines 22-23",
+      "finding": "Distinguishes the dated Dashboard edit cutoff from the general catalog edit surfaces."
+    }
+  ],
+  "findings": [
+    "Update by Price ID changes supplied parameters while preserving omitted ones. The example creates a monthly Price, then sends a versioned metadata update.",
+    "The update surface includes active for new purchases, currency_options, nickname, metadata, and lookup keys. Explicit inclusive or exclusive tax behavior cannot be changed.",
+    "transfer_lookup_key=true atomically reassigns the key to the Price being updated. The endpoint returns the updated Price on success or raises an error."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The catalog already describes creation, archival, Price replacement and key transfer on create, but needs direct update evidence for partial updates, the atomic transfer to an existing target and its exact input surface.",
+  "proposed_routing": "Extend wiki/sources/source-stripe-products-prices.md under catalog lifecycle with the dated Price update operation, retaining the flat-rate Dashboard qualification.",
+  "uncertainties": [
+    "The endpoint gives no specific error code, currency-option subfield mutability rules, propagation to existing subscriptions or search/cache guarantees. The test-mode fixture establishes no live outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/prices/update updates the specified Price using supplied parameters and preserves omitted ones (raw lines 5-7). After creating a monthly USD Price for the example, the secret-key POST to /v1/prices/{id} sets metadata[order_id]=6735 under 2026-10-28.endive (raw lines 9-23). The recurring test-mode response shows the metadata, unchanged illustrative unit amount, and unspecified tax behavior (raw lines 29-54). The Price ID is required. active controls use for new purchases, currency_options uses supported ISO currencies, lookup_key is capped at 200 characters, and metadata supports empty-value unsets (raw lines 58-78). tax_behavior is required if calculating taxes and no default is configured, and an explicit inclusive or exclusive value cannot be changed (raw lines 80-85). transfer_lookup_key=true atomically moves the key from the existing Price to the Price being updated (raw lines 87-88). The result is the updated Price or an error (raw lines 90-92). The capture does not identify error codes or the mutability of currency-options subfields.",
+    "Q2": "https://docs.stripe.com/api/prices/update is source_required within wiki/sources/source-stripe-products-prices.md. The existing catalog lifecycle section already describes replacement to change an amount and key transfer on create. The captured endpoint adds a direct partial-update contract and confirms atomic key transfer to the Price being updated, the new-purchase limit of active and the fixed explicit tax behavior (raw lines 5-7, 60-88). Links to nested options and generic errors support navigation. Preserve the difference between a changed field and omitted fields, the sandbox nature of the example, and the gaps for error codes, nested currency-option edits and effects on existing subscriptions."
+  }
+}

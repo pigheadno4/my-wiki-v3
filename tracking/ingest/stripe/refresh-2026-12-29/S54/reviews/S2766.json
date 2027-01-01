@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2766",
+    "stage": "source",
+    "raw_sha256": "b25972c45cc2e83a8adf0a49ebdfcb9336e1d136681ef5098a359a264938420e",
+    "result_sha256": "71ab4d3c352792a4658911be3a4f981ffe237ec66d565a43a29adf13ab969d4a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2766",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-risk-management-settlement-reserves.md",
+    "canonical_url": "https://docs.stripe.com/connect/risk-management/settlement-reserves",
+    "raw_path": "raw/stripe-connect-risk-management-settlement-reserves-2026-12-29.md",
+    "raw_sha256": "b25972c45cc2e83a8adf0a49ebdfcb9336e1d136681ef5098a359a264938420e",
+    "concept": "stripe-reserves",
+    "source_baseline": "ffc3d0162a92f662416b39bbad921100e6f2b609e930a0af22e3524a5f992a9c",
+    "concept_baseline": "9af0c032b58a25631fd97d4281f1236d65471226891cce0243d1df4fea2eb130"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2766",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Connect Settlement Reserves\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/risk-management/settlement-reserves\"\nraw_files:\n  - \"stripe-connect-risk-management-settlement-reserves-2026-12-29.md\"\n  - \"stripe-connect-risk-management-settlement-reserves-2026-11-07.md\"\ntags: [stripe, connect, reserves, settlement, balance-transactions]\n---\n\n## December 29, 2026 · Settlement reserves\n\nStripe’s Connect guide now specifies `reserve_read` and `balance_read` for restricted keys used to review settlement reserves. Use the Reserves API to identify active plans and reconcile their holds and releases against the payments and settlement reserve balances.\n\n- List plans with `status=active` and `destination=settlement_reserved`. The request examples use `2026-09-30.preview`. Funds in `settlement_reserved.available` remain unavailable for payouts or other outbound movements.\n- Disabling a plan stops new holds. Reconcile `plan_disabled` releases by plan because they can cover multiple holds and process asynchronously. Released funds retain their original availability date.\n\nOn November 7, 2026, Stripe listed `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read` and `balance_read` for restricted keys. On December 29, 2026, it listed `reserve_read` and `balance_read` instead (both captures, line 19). The plan filters, preview request version and release reconciliation instructions stayed the same (both captures, lines 23–30 and 160–162). Example identifiers and curl quoting changed without a documented change to those operations (both captures, lines 37, 105–122, 139–153 and 183–206).\n\nEvidence — [[raw/stripe-connect-risk-management-settlement-reserves-2026-12-29|Settlement reserves, December 29]] · Retrieve settlement reserves, lines 15–30, 93–95 and 160–162. Reconcile balance transactions, lines 164–175 and 214–224.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect settlement reserves\n\nIn this November 7, 2026 [[stripe|Stripe]] guide, a [[stripe-reserves#Reserve Plan|settlement reserve]] moves existing pending funds and incoming payment proceeds into a separate balance. Funds already available remain usable subject to other restrictions. Released proceeds keep their original availability date. Funds in `settlement_reserved.available` have settled but still cannot fund payouts or other outbound movements. Use the Reserve Plan status to determine activity, since a nonzero reserved balance can persist while releases process. [Raw lines 5–19](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L5-L19) and [53–95.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L53-L95)\n\n### Identify plans, holds and releases\n\nThe request fixtures use `2026-09-30.preview`. Restricted keys need `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read` and `balance_read` for these requests. List plans with `status=active` and `destination=settlement_reserved`. Inspect holds and releases by plan. Match a hold’s `source_charge` to the original payment so reserve activity does not count as a second payment. [Raw lines 15–30](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L15-L30) and [97–133.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L97-L133)\n\nA `plan_disabled` release can aggregate more than one hold. Disabling stops new holds and processing releases is asynchronous. Reconcile across the plan to confirm all proceeds have returned. To associate the release with individual holds, match each hold’s `release_details.reserve_release` to the release ID or filter release listing by `reserve_hold`. The hold filter can include reversals from refunds or disputes. [Raw lines 131–162.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L131-L162)\n\n### Reconcile the two balances\n\n| Movement | Balance transaction on `payments` | Balance transaction on `settlement_reserved` |\n| --- | --- | --- |\n| Hold | Debit `reserved_funds` | Credit `reserve_hold` |\n| Release | Credit `reserved_funds` | Debit `reserve_release` |\n\nFilter Balance Transactions by supported `type` or `source`, then inspect returned `balance_type` and `status`. `balance_type` is unavailable as a list request filter. Both sides share a `reshold_` or `resrel_` source, respectively. Released funds return as pending before their original settlement date and available afterward. Reserve-side status `available` still identifies reserved funds. If both risk and settlement reserves apply to the payment, deduct the risk-reserve share first and reconcile the two holds separately. [Raw lines 164–224.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L164-L224)\n\n### Subscribe to reserve events\n\nSet the event destination to API version `2026-09-30.preview` or later independently of the REST request header, and verify webhook signatures. For `reserve.plan.created` and `reserve.hold.created`, check `destination`. `reserve.plan.disabled` marks the plan inactive while releases may still be processing. Reconcile `reserve.release.created` by plan for bulk disable releases or by hold for charge-linked releases, then refresh the balance. Use `balance.available` for availability and `account.updated` independently for account requirements. Neither `balance.available` nor `payouts_enabled` establishes individual reserve activity. The guide supplies no exact processing latency or general eligibility result. [Raw lines 226–239.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L226-L239)\n\n## Related Pages\n\n- [[stripe-reserves#Reserve Plan|Reserve Plan and related resource types]]\n- [[source-stripe-api-reserve-plan-object#September 2026 Endive settlement reserves|September 2026 Endive settlement-reserve change]]\n- [[source-stripe-connect-connected-account-reserves#Holds, releases and balance transactions|Connected-account risk reserves and ledger]]\n- [[source-stripe-api-balance-transactions-object#January 2026 Clover Balance Transaction reserve activity|Separately versioned Balance Transaction reserve activity]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-risk-management-settlement-reserves-2026-12-29|December 29, 2026 · Settlement reserves]]\n\n- [[raw/stripe-connect-risk-management-settlement-reserves-2026-11-07|November 7, 2026 Connect settlement reserve guide]]\n",
+    "quotes": [
+      {
+        "text": "If you use a restricted API key, grant it the `reserve_read` and `balance_read` permissions for the requests on this page.",
+        "location": "L19"
+      },
+      {
+        "text": "Use the Reserves API to determine a plan’s status.",
+        "location": "L95"
+      },
+      {
+        "text": "Release processing is asynchronous, so a disabled plan doesn’t mean every held amount has returned.",
+        "location": "L160"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2766-route",
+          "target_path": "wiki/concepts/stripe-reserves.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-risk-management-settlement-reserves#December 29, 2026 · Settlement reserves|Settlement reserves]] — Stripe Connect settlement reserves guide covering restricted-key permissions, active plan lookup and release reconciliation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-risk-management-settlement-reserves-2026-12-29.md",
+    "raw_sha256": "b25972c45cc2e83a8adf0a49ebdfcb9336e1d136681ef5098a359a264938420e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2766",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures confirm the restricted-key permission change at line 19. The chapter and both answers accurately preserve the plan filters, illustrated preview version, balance restrictions and asynchronous release reconciliation. They distinguish example edits from operational changes. All three quotes match their current locators, the reciprocal route identifies the correct dated chapter, and the local checks found no issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2766-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:45:53+00:00",
+    "job": "S2766",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "73497db0faeffc79f5450185a840805e1b4fbcfab6af374c523433defa96b81b",
+    "deadline": 165,
+    "bytes": 44734,
+    "thread_sha256": "041d76c08a3c1205a2308189ae60df0c629e8f3a6429c9babd0dafaec1404bd4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19276,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:46:11+00:00",
+    "elapsed": 18.4065672501456,
+    "answer": "6fb3509e3f07e47501430a89bf678fd4ad00fc680a6914366fc272a34a205f63"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:45:53+00:00",
+    "job": "S2766",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "73497db0faeffc79f5450185a840805e1b4fbcfab6af374c523433defa96b81b",
+    "deadline": 165,
+    "bytes": 44734,
+    "thread_sha256": "041d76c08a3c1205a2308189ae60df0c629e8f3a6429c9babd0dafaec1404bd4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19276,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:46:11+00:00",
+    "elapsed": 18.4065672501456,
+    "answer": "6fb3509e3f07e47501430a89bf678fd4ad00fc680a6914366fc272a34a205f63"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "If you use a restricted API key, grant it the `reserve_read` and `balance_read` permissions for the requests on this page."
+      },
+      {
+        "line": 95,
+        "text": "Use the Reserves API to determine a plan’s status."
+      },
+      {
+        "line": 160,
+        "text": "Release processing is asynchronous, so a disabled plan doesn’t mean every held amount has returned."
+      }
+    ],
+    "summary": "Stripe’s Connect guide now specifies `reserve_read` and `balance_read` for restricted keys used to review settlement reserves. Use the Reserves API to identify active plans and reconcile their holds and releases against the payments and settlement reserve balances.",
+    "details": "- List plans with `status=active` and `destination=settlement_reserved`. The request examples use `2026-09-30.preview`. Funds in `settlement_reserved.available` remain unavailable for payouts or other outbound movements.\n- Disabling a plan stops new holds. Reconcile `plan_disabled` releases by plan because they can cover multiple holds and process asynchronously. Released funds retain their original availability date.",
+    "change": "On November 7, 2026, Stripe listed `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read` and `balance_read` for restricted keys. On December 29, 2026, it listed `reserve_read` and `balance_read` instead (both captures, line 19). The plan filters, preview request version and release reconciliation instructions stayed the same (both captures, lines 23–30 and 160–162). Example identifiers and curl quoting changed without a documented change to those operations (both captures, lines 37, 105–122, 139–153 and 183–206).",
+    "locator": "Retrieve settlement reserves, lines 15–30, 93–95 and 160–162. Reconcile balance transactions, lines 164–175 and 214–224.",
+    "caption": "Stripe Connect settlement reserves guide covering restricted-key permissions, active plan lookup and release reconciliation.",
+    "definition": "",
+    "answers": [
+      "To review Stripe Connect settlement reserves, grant a restricted key `reserve_read` and `balance_read` for the guide’s requests. List plans with `status=active` and `destination=settlement_reserved` using the illustrated `2026-09-30.preview` requests (December 29, 2026, lines 15–30). Check plan status through the Reserves API because a reserved balance can persist after disabling and settled reserve funds still cannot fund payouts. Match holds to `source_charge` to avoid double counting and reconcile asynchronous `plan_disabled` releases across the plan to confirm all funds returned. Released funds keep their original availability date (lines 11, 93–95, 129, 160–162 and 218–222).",
+      "For Stripe Connect settlement reserve requests, the November 7, 2026 guide specified `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read` and `balance_read` for restricted keys (line 19). The December 29, 2026 guide specifies `reserve_read` and `balance_read` (line 19). Both captures retain the `2026-09-30.preview` request examples, `status=active` and `destination=settlement_reserved` filters, and plan-level reconciliation of asynchronous `plan_disabled` releases (November 7 and December 29, lines 23–30 and 160–162). The revised example IDs and curl quoting document no change to the lookup or reconciliation procedure (both dates, lines 37, 105–122, 139–153 and 183–206)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:45:20+00:00",
+    "job": "S2766",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f570d0a84d323f98feda8cfa6794bede836a420c76e224e2a9afc7945a2fbc2a",
+    "deadline": 165,
+    "bytes": 39134,
+    "thread_sha256": "e5a6f6602a521bee6a1fd35725519bf17c234d9ca860ee15327bd3f23480676f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17824,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 752,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:45:53+00:00",
+    "elapsed": 32.96235908288509,
+    "answer": "9f01d5c4ec7650219463453ef4784bf75559997ce471b208747dd0a0d85ce34a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:45:20+00:00",
+    "job": "S2766",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f570d0a84d323f98feda8cfa6794bede836a420c76e224e2a9afc7945a2fbc2a",
+    "deadline": 165,
+    "bytes": 39134,
+    "thread_sha256": "e5a6f6602a521bee6a1fd35725519bf17c234d9ca860ee15327bd3f23480676f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17824,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 752,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:45:53+00:00",
+    "elapsed": 32.96235908288509,
+    "answer": "9f01d5c4ec7650219463453ef4784bf75559997ce471b208747dd0a0d85ce34a"
+  },
+  "source/approved.json": {
+    "job": "S2766",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2766",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Connect Settlement Reserves\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/risk-management/settlement-reserves\"\nraw_files:\n  - \"stripe-connect-risk-management-settlement-reserves-2026-12-29.md\"\n  - \"stripe-connect-risk-management-settlement-reserves-2026-11-07.md\"\ntags: [stripe, connect, reserves, settlement, balance-transactions]\n---\n\n## December 29, 2026 · Settlement reserves\n\nStripe’s Connect guide now specifies `reserve_read` and `balance_read` for restricted keys used to review settlement reserves. Use the Reserves API to identify active plans and reconcile their holds and releases against the payments and settlement reserve balances.\n\n- List plans with `status=active` and `destination=settlement_reserved`. The request examples use `2026-09-30.preview`. Funds in `settlement_reserved.available` remain unavailable for payouts or other outbound movements.\n- Disabling a plan stops new holds. Reconcile `plan_disabled` releases by plan because they can cover multiple holds and process asynchronously. Released funds retain their original availability date.\n\nOn November 7, 2026, Stripe listed `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read` and `balance_read` for restricted keys. On December 29, 2026, it listed `reserve_read` and `balance_read` instead (both captures, line 19). The plan filters, preview request version and release reconciliation instructions stayed the same (both captures, lines 23–30 and 160–162). Example identifiers and curl quoting changed without a documented change to those operations (both captures, lines 37, 105–122, 139–153 and 183–206).\n\nEvidence — [[raw/stripe-connect-risk-management-settlement-reserves-2026-12-29|Settlement reserves, December 29]] · Retrieve settlement reserves, lines 15–30, 93–95 and 160–162. Reconcile balance transactions, lines 164–175 and 214–224.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect settlement reserves\n\nIn this November 7, 2026 [[stripe|Stripe]] guide, a [[stripe-reserves#Reserve Plan|settlement reserve]] moves existing pending funds and incoming payment proceeds into a separate balance. Funds already available remain usable subject to other restrictions. Released proceeds keep their original availability date. Funds in `settlement_reserved.available` have settled but still cannot fund payouts or other outbound movements. Use the Reserve Plan status to determine activity, since a nonzero reserved balance can persist while releases process. [Raw lines 5–19](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L5-L19) and [53–95.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L53-L95)\n\n### Identify plans, holds and releases\n\nThe request fixtures use `2026-09-30.preview`. Restricted keys need `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read` and `balance_read` for these requests. List plans with `status=active` and `destination=settlement_reserved`. Inspect holds and releases by plan. Match a hold’s `source_charge` to the original payment so reserve activity does not count as a second payment. [Raw lines 15–30](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L15-L30) and [97–133.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L97-L133)\n\nA `plan_disabled` release can aggregate more than one hold. Disabling stops new holds and processing releases is asynchronous. Reconcile across the plan to confirm all proceeds have returned. To associate the release with individual holds, match each hold’s `release_details.reserve_release` to the release ID or filter release listing by `reserve_hold`. The hold filter can include reversals from refunds or disputes. [Raw lines 131–162.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L131-L162)\n\n### Reconcile the two balances\n\n| Movement | Balance transaction on `payments` | Balance transaction on `settlement_reserved` |\n| --- | --- | --- |\n| Hold | Debit `reserved_funds` | Credit `reserve_hold` |\n| Release | Credit `reserved_funds` | Debit `reserve_release` |\n\nFilter Balance Transactions by supported `type` or `source`, then inspect returned `balance_type` and `status`. `balance_type` is unavailable as a list request filter. Both sides share a `reshold_` or `resrel_` source, respectively. Released funds return as pending before their original settlement date and available afterward. Reserve-side status `available` still identifies reserved funds. If both risk and settlement reserves apply to the payment, deduct the risk-reserve share first and reconcile the two holds separately. [Raw lines 164–224.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L164-L224)\n\n### Subscribe to reserve events\n\nSet the event destination to API version `2026-09-30.preview` or later independently of the REST request header, and verify webhook signatures. For `reserve.plan.created` and `reserve.hold.created`, check `destination`. `reserve.plan.disabled` marks the plan inactive while releases may still be processing. Reconcile `reserve.release.created` by plan for bulk disable releases or by hold for charge-linked releases, then refresh the balance. Use `balance.available` for availability and `account.updated` independently for account requirements. Neither `balance.available` nor `payouts_enabled` establishes individual reserve activity. The guide supplies no exact processing latency or general eligibility result. [Raw lines 226–239.](../../raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md#L226-L239)\n\n## Related Pages\n\n- [[stripe-reserves#Reserve Plan|Reserve Plan and related resource types]]\n- [[source-stripe-api-reserve-plan-object#September 2026 Endive settlement reserves|September 2026 Endive settlement-reserve change]]\n- [[source-stripe-connect-connected-account-reserves#Holds, releases and balance transactions|Connected-account risk reserves and ledger]]\n- [[source-stripe-api-balance-transactions-object#January 2026 Clover Balance Transaction reserve activity|Separately versioned Balance Transaction reserve activity]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-risk-management-settlement-reserves-2026-12-29|December 29, 2026 · Settlement reserves]]\n\n- [[raw/stripe-connect-risk-management-settlement-reserves-2026-11-07|November 7, 2026 Connect settlement reserve guide]]\n",
+      "quotes": [
+        {
+          "text": "If you use a restricted API key, grant it the `reserve_read` and `balance_read` permissions for the requests on this page.",
+          "location": "L19"
+        },
+        {
+          "text": "Use the Reserves API to determine a plan’s status.",
+          "location": "L95"
+        },
+        {
+          "text": "Release processing is asynchronous, so a disabled plan doesn’t mean every held amount has returned.",
+          "location": "L160"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2766-route",
+            "target_path": "wiki/concepts/stripe-reserves.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-risk-management-settlement-reserves#December 29, 2026 · Settlement reserves|Settlement reserves]] — Stripe Connect settlement reserves guide covering restricted-key permissions, active plan lookup and release reconciliation.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-risk-management-settlement-reserves-2026-12-29.md",
+      "raw_sha256": "b25972c45cc2e83a8adf0a49ebdfcb9336e1d136681ef5098a359a264938420e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "If you use a restricted API key, grant it the `reserve_read` and `balance_read` permissions for the requests on this page."
+        },
+        {
+          "line": 95,
+          "text": "Use the Reserves API to determine a plan’s status."
+        },
+        {
+          "line": 160,
+          "text": "Release processing is asynchronous, so a disabled plan doesn’t mean every held amount has returned."
+        }
+      ],
+      "summary": "Stripe’s Connect guide now specifies `reserve_read` and `balance_read` for restricted keys used to review settlement reserves. Use the Reserves API to identify active plans and reconcile their holds and releases against the payments and settlement reserve balances.",
+      "details": "- List plans with `status=active` and `destination=settlement_reserved`. The request examples use `2026-09-30.preview`. Funds in `settlement_reserved.available` remain unavailable for payouts or other outbound movements.\n- Disabling a plan stops new holds. Reconcile `plan_disabled` releases by plan because they can cover multiple holds and process asynchronously. Released funds retain their original availability date.",
+      "change": "On November 7, 2026, Stripe listed `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read` and `balance_read` for restricted keys. On December 29, 2026, it listed `reserve_read` and `balance_read` instead (both captures, line 19). The plan filters, preview request version and release reconciliation instructions stayed the same (both captures, lines 23–30 and 160–162). Example identifiers and curl quoting changed without a documented change to those operations (both captures, lines 37, 105–122, 139–153 and 183–206).",
+      "locator": "Retrieve settlement reserves, lines 15–30, 93–95 and 160–162. Reconcile balance transactions, lines 164–175 and 214–224.",
+      "caption": "Stripe Connect settlement reserves guide covering restricted-key permissions, active plan lookup and release reconciliation.",
+      "definition": "",
+      "answers": [
+        "To review Stripe Connect settlement reserves, grant a restricted key `reserve_read` and `balance_read` for the guide’s requests. List plans with `status=active` and `destination=settlement_reserved` using the illustrated `2026-09-30.preview` requests (December 29, 2026, lines 15–30). Check plan status through the Reserves API because a reserved balance can persist after disabling and settled reserve funds still cannot fund payouts. Match holds to `source_charge` to avoid double counting and reconcile asynchronous `plan_disabled` releases across the plan to confirm all funds returned. Released funds keep their original availability date (lines 11, 93–95, 129, 160–162 and 218–222).",
+        "For Stripe Connect settlement reserve requests, the November 7, 2026 guide specified `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read` and `balance_read` for restricted keys (line 19). The December 29, 2026 guide specifies `reserve_read` and `balance_read` (line 19). Both captures retain the `2026-09-30.preview` request examples, `status=active` and `destination=settlement_reserved` filters, and plan-level reconciliation of asynchronous `plan_disabled` releases (November 7 and December 29, lines 23–30 and 160–162). The revised example IDs and curl quoting document no change to the lookup or reconciliation procedure (both dates, lines 37, 105–122, 139–153 and 183–206)."
+      ]
+    },
+    "review": {
+      "job_id": "S2766",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures confirm the restricted-key permission change at line 19. The chapter and both answers accurately preserve the plan filters, illustrated preview version, balance restrictions and asynchronous release reconciliation. They distinguish example edits from operational changes. All three quotes match their current locators, the reciprocal route identifies the correct dated chapter, and the local checks found no issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2766-route"
+      ]
+    },
+    "review_sha256": "6fb3509e3f07e47501430a89bf678fd4ad00fc680a6914366fc272a34a205f63",
+    "worker_sha256": "9f01d5c4ec7650219463453ef4784bf75559997ce471b208747dd0a0d85ce34a",
+    "baseline": "ffc3d0162a92f662416b39bbad921100e6f2b609e930a0af22e3524a5f992a9c"
+  }
+}

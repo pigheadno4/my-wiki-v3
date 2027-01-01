@@ -1,0 +1,82 @@
+{
+  "job_id": "connect-standard-accounts",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/standard-accounts",
+  "raw_path": "raw/stripe-connect-standard-accounts-2026-11-07.md",
+  "raw_sha256": "8a04d16138d2742cae5efa1acf95a7a6e5ad3ff654435dd7f2aa4587cbbc8386",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 134
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The information on this page applies only to platforms that already use legacy connected account types (Standard, Express, or Custom accounts).",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:13"
+    },
+    {
+      "text": "The country of the account defaults to the same country as your platform",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:42"
+    },
+    {
+      "text": "Prefill any KYC information before creating the first account link.",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:90"
+    },
+    {
+      "text": "This only means the flow was entered and exited properly.",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:102"
+    },
+    {
+      "text": "No state is passed through this URL.",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:104"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 860,868,872,4467,4477–4478",
+      "finding": "Indexes Account Links, controller migration, related legacy Custom and OAuth."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-links-create.md",
+      "scope": "lines 19–35,47–57",
+      "finding": "Existing Account Link parameters and redirects, plus a separate legacy Custom hosted flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-create.md",
+      "scope": "lines 69–81",
+      "finding": "Dated v1 controller-property mapping with distinct Standard row."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-object.md",
+      "scope": "lines 241–243, March 2025 Basil read-only KYC fields",
+      "finding": "Cross-route the separately versioned read-only qualification."
+    },
+    {
+      "path": "raw/stripe-changelog-basil-2025-03-31-availability-of-additional-kyc-data-2026-11-07.md",
+      "scope": "full numbered lines 1–131, especially 9–41 and 45–52",
+      "finding": "The Basil changelog documents enumerated read-only fields regardless of controller.requirement_collection. SHA-256 451ba26db255c26de8f3a83f076b37ae6b05f15ca115e18b8eb5d3f0cad63c1b."
+    }
+  ],
+  "findings": [
+    "Legacy Standard connected accounts have a direct Stripe relationship, full Dashboard and ability to charge on their own. New creation uses the legacy Standard flow, with a separate OAuth existing-account access route.",
+    "The dated legacy Standard guide says to prefill KYC before creating the first Account Link and describes a loss of read/write access after it. The separate Basil release documents read-only exceptions for specified fields. Authentication and single-use constraints apply.",
+    "`return_url` is not verification. Check details and charging readiness, refresh invalid links server-side and offer a resumption path."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Account Links route is the right host, but omits the Standard-specific first-link KYC guidance and its separately versioned qualifications, prefill sequencing and full Dashboard onboarding/readiness decisions.",
+  "proposed_routing": "Add a dated legacy Standard subsection under wiki/sources/source-stripe-api-account-links-create.md#Redirect handling, sibling to its legacy Custom hosted section. Link from wiki/sources/source-stripe-api-accounts-create.md#November 2026 legacy account types to controller properties and wiki/stripe-index.md#Connect guides. Cross-link wiki/sources/source-stripe-api-accounts-object.md#March 2025 Basil read-only KYC fields.",
+  "uncertainties": [
+    "No actual returned account, successful onboarding, link validity observation, charge or capability result. This is deprecated-type guidance for existing users."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/standard-accounts The November 7, 2026 guide is for platforms already using deprecated legacy connected-account types. Standard accounts have a direct Stripe relationship, full Dashboard access and independent charging. For legacy Standard creation the guide recommends branded Stripe-hosted onboarding; OAuth remains a route for extensions/apps needing access to existing accounts (raw lines 5–38). Create `type=standard` via `/v1/accounts`; the country defaults to the platform country and the account confirms it. Requested capabilities and prefill are optional. The prefill example creates a Person with `relationship.representative=true`; Stripe asks the holder to confirm prefill before agreeing to the service terms (raw lines 40–68). Generate the single-use Account Link with `account`, `refresh_url`, `return_url` and `type=account_onboarding`, and only redirect the authenticated holder from the platform. The dated legacy Standard guide says the platform loses KYC read/write access after creating that Account Link and instructs prefill before the first link (raw line 90). The separate Basil exception in Q2 qualifies reads of enumerated fields. Sandbox may use HTTP, while live uses HTTPS (raw lines 70–98). Return redirects have no payload and signal an orderly exit, so check `details_submitted` via `account.updated` or Accounts Retrieve and check `charges_enabled` for readiness. Expired, visited, inaccessible or rejected-account links refresh; the server attempts regeneration with the same parameters and redirects. Incomplete accounts can resume on a newly generated link (raw lines 100–122). Optional Tax obligation monitoring adds a tax-info step for Dashboard-enabled accounts and platform-triggered setup (raw lines 124–134). The examples do not demonstrate accepted requirements, account activation or actual charges.",
+    "Q2": "https://docs.stripe.com/connect/standard-accounts Recommend `source_required` as a dated legacy Standard subsection under `wiki/sources/source-stripe-api-account-links-create.md#Redirect handling` (lines 33–35), alongside the separately scoped `#November 2026 legacy Custom hosted onboarding` (lines 47 onward). Link from `wiki/sources/source-stripe-api-accounts-create.md#November 2026 legacy account types to controller properties` (lines 69–81) and `wiki/stripe-index.md#Connect guides`. Existing pages give common parameters, redirect behavior and controller migration. The capture adds factual Standard-specific creation, branding/default country, prefill and first-link KYC cutoff, readiness checks and existing-account OAuth distinction (raw lines 13–42,52–98,100–122). The sample project, linked API, tax monitoring and OAuth references navigate to their broader workflows. Preserve legacy-only authority, the separate v2 and controller routes for other integration scopes, authenticated single-use link ownership, post-redirect check, sandbox/live HTTPS distinction and lack of runtime evidence (raw lines 11–19,88–122,124–134). Cross-link `wiki/sources/source-stripe-api-accounts-object.md#March 2025 Basil read-only KYC fields` (lines 241–243). The `2025-03-31.basil` changelog gives all platforms read-only access for enumerated Account KYC fields regardless of `controller.requirement_collection`, including `business_type`, listed company name/structure and listed individual and Person fields (companion raw lines 9–41 and version at 45–52). Preserve this explicit read-only qualification alongside the legacy Standard guide’s broad post-link wording and prefill timing (primary raw line 90). The changelog does not establish write access, visibility of unlisted fields or runtime outcomes."
+  }
+}

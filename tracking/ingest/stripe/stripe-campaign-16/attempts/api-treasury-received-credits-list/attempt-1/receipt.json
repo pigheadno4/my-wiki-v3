@@ -1,0 +1,67 @@
+{
+  "job_id": "api-treasury-received-credits-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/received_credits/list",
+  "raw_path": "raw/stripe-api-treasury-received-credits-list-2026-11-07.md",
+  "raw_sha256": "83a06c02571af4dde4502b10ecb6bcb71edb419885ff3ff7ef660adde0bc68ba",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 105
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The FinancialAccount that received the funds.",
+      "location": "raw/stripe-api-treasury-received-credits-list-2026-11-07.md:80"
+    },
+    {
+      "text": "Only return ReceivedCredits described by the flow.",
+      "location": "raw/stripe-api-treasury-received-credits-list-2026-11-07.md:89"
+    },
+    {
+      "text": "Only return ReceivedCredits that have the given status: `succeeded` or `failed`.",
+      "location": "raw/stripe-api-treasury-received-credits-list-2026-11-07.md:95"
+    },
+    {
+      "text": "The ReceivedCredit was declined, and no Transaction was created.",
+      "location": "raw/stripe-api-treasury-received-credits-list-2026-11-07.md:98"
+    },
+    {
+      "text": "If no more ReceivedCredits are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-treasury-received-credits-list-2026-11-07.md:105"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Postman at line 642 and Financial Account disclosure at line 489",
+      "finding": "Routes the Treasury endpoint catalog and separate disclosure UI."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Endpoint groups, lines 29–33",
+      "finding": "Identifies Received Credits in the Treasury family, with no operation-level fields."
+    }
+  ],
+  "findings": [
+    "Requires FinancialAccount and supports linked-flow and succeeded/failed filters with standard cursors.",
+    "Failed means declined with no Transaction; succeeded means approved.",
+    "Versioned non-live ACH fixture shows only a succeeded item and no actual movement or reversal."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "This is routine account-scoped collection retrieval. An exact raw pointer can expose status and linked-flow selectors; core declined/no-Transaction semantics should stay discoverable in the object or family route.",
+  "proposed_routing": "Add a dated List Received Credits raw pointer alongside the Stripe Treasury Received Credit object route, labeled for FinancialAccount, flow and status filters.",
+  "uncertainties": [
+    "Nested linked_flow selectors are linked but unexpanded. The example does not establish live results, a reversal deadline rule or exact errors."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/received_credits/list lists ReceivedCredits via GET `/v1/treasury/received_credits` for the required receiving FinancialAccount. The sample uses `2026-10-28.endive` (raw lines 5-17, raw lines 77-80). Optional `linked_flows` and `status` filter results. `failed` means declined and no Transaction was created, while `succeeded` means approved. Cursor pagination uses 1–100 items, default 10, with an empty `data` array at exhaustion (raw lines 82-105). The non-live ACH specimen shows a succeeded item, and neither nested filter details, exact errors, actual credit nor a reversal window is demonstrated (raw lines 21-75).",
+    "Q2": "https://docs.stripe.com/api/treasury/received_credits/list should receive `raw_reference` beside the Treasury Received Credit object or family. The Postman source supplies the family route and this reference gives exact collection parameters, routine cursor paging, and read-only status filtering (raw lines 77-105). Label the failed/declined and no-Transaction meaning and keep the linked flow details and non-live ACH specimen within their scopes (raw lines 57-75, raw lines 88-101)."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "job_id": "billing-contracts-automatic-collection",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Billing Contracts Automatic Collection\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/contracts/automatic-collection\"\nraw_files:\n  - \"stripe-billing-contracts-automatic-collection-2026-11-07.md\"\ntags: [stripe, billing, contracts, collection, invoices]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers automatic collection for [[stripe-billing-contracts|Billing Contracts]] in private preview. Set `collection_method=charge_automatically` and attach a payment method to the Customer. The Contract's default takes precedence over the Customer invoice-settings default. Cards requiring mandates and a configured `time_until_due` cause validation errors in this path. Stripe attempts payment when the invoice finalizes. The Contract becomes active on activation even if payment is processing or fails. The guide also says payment failure does not roll back an immediate Contract update. The integration controls service provisioning (raw lines 9–21 and 58–64).\n\n## Collection status, priority and deadlines\n\nThe Contract’s `collection_status` summarizes its invoices independently of its lifecycle `status`. If invoices qualify for multiple states, the order is `unpaid`, `blocked`, `past_due`, then `current`. A finalization failure can result in `blocked`. Inspect the affected draft invoice's `last_finalization_error`, resolve it and then finalize or delete the invoice (raw lines 62–75).\n\n- **Automatic charge**. A declined, processing or authentication-pending payment can make the Contract `past_due`. It becomes `unpaid` for a payment unresolved 15 days after invoice finalization. Retrying does not restart that clock, and exhausting retries does not advance the deadline. An invoice awaiting a first attempt remains `current`, and a temporary error may also leave it current before the deadline (raw line 77).\n- **Sent invoice**. An outstanding invoice can become `past_due` after the due date and `unpaid` 30 days after that date. Payment processing or failure before the due date leaves it current on that invoice's account (raw lines 68 and 78).\n\nThe deadlines are fixed. Resolving an invoice by payment, voiding it or marking it uncollectible clears that invoice's past-due or unpaid contribution, and other invoices may still affect status. Confirm invoice payment directly when provisioning depends on it (raw lines 80 and 99–104).\n\n## Recovery and drafts\n\nContract collection webhooks report changes to the Contract's aggregate status. Invoice payment webhooks report individual attempts. Inspect the invoice before asking a customer to retry because a payment can still be processing. For overdue, declined or authentication-required cases, the guide routes the customer to the hosted invoice page. The merchant implements its access policy and any cancellation separately (raw lines 82–104).\n\nFor both methods, an `unpaid` Contract continues to generate draft cycle invoices with `auto_advance=false`, and outstanding invoices remain collectible. After recovery, new cycle invoices advance normally, but drafts created during the unpaid period retain `auto_advance=false`. Review those drafts separately before enabling advancement (raw lines 80 and 106–110).\n\n## Related Pages\n\n- [[stripe-billing-contracts]] — Contract terms, lifecycle and collection.\n- [[source-stripe-billing-contracts]] — Contract setup, term changes and invoice listing.\n- [[source-stripe-billing-collection-method#Two collection methods]] — General Billing collection methods.\n\n## Raw Sources\n\n- [[raw/stripe-billing-contracts-automatic-collection-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "The contract-level default payment method takes precedence over the customer’s.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:15"
+    },
+    {
+      "text": "It’s separate from the contract’s lifecycle",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:64"
+    },
+    {
+      "text": "Stripe uses this order: `unpaid`, `blocked`, `past_due`, then `current`.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:73"
+    },
+    {
+      "text": "15 days after finalization.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:77"
+    },
+    {
+      "text": "Invoices created while the contract was `unpaid` keep `auto_advance=false` and stay in draft.",
+      "location": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md:110"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-contracts-automatic-collection-deadline",
+        "target_path": "wiki/concepts/stripe-billing-contracts.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Contracts and collection",
+        "proposed_markdown": "For automatically charged Contract invoices, the November guide measures the fixed 15-day unpaid deadline from invoice finalization. An additional attempt does not reset the deadline. Draft cycle invoices created while the Contract was unpaid keep `auto_advance=false` after recovery. See [[source-stripe-billing-contracts-automatic-collection]].",
+        "quote_indexes": [
+          1,
+          3,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "billing-contracts-automatic-collection-source",
+        "target_path": "wiki/concepts/stripe-billing-contracts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-billing-contracts-automatic-collection]] — November 2026 guide to payment defaults, collection deadlines and invoice recovery.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-contracts-automatic-collection-2026-11-07.md",
+  "raw_sha256": "b5f4429c14c68ccdb5cdc5cdb99b42676e3d50ba84f0863fa35e9f3054eaf19a",
+  "status": "candidate_ready"
+}

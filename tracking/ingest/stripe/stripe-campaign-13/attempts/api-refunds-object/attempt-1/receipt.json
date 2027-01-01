@@ -1,0 +1,82 @@
+{
+  "job_id": "api-refunds-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/refunds/object",
+  "raw_path": "raw/stripe-api-refunds-object-2026-11-07.md",
+  "raw_sha256": "e8c719b0e7ef97c8aaa8dca11c15bca2c314d6da6c00e3f6c087c9e44140b320",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 43
+    },
+    {
+      "start": 44,
+      "end": 82
+    },
+    {
+      "start": 83,
+      "end": 121
+    }
+  ],
+  "quotes": [
+    {
+      "text": "reverses the initial balance transaction.",
+      "location": "raw/stripe-api-refunds-object-2026-11-07.md:73"
+    },
+    {
+      "text": "this property describes what the refund needs to continue processing.",
+      "location": "raw/stripe-api-refunds-object-2026-11-07.md:85"
+    },
+    {
+      "text": "Possible values are: `processing`, `insufficient_funds`, or `charge_pending`.",
+      "location": "raw/stripe-api-refunds-object-2026-11-07.md:94"
+    },
+    {
+      "text": "Only present if the charge came from another Stripe account.",
+      "location": "raw/stripe-api-refunds-object-2026-11-07.md:115"
+    },
+    {
+      "text": "This is only applicable if the charge was created using the destination parameter.",
+      "location": "raw/stripe-api-refunds-object-2026-11-07.md:121"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 557–560 and 724–727",
+      "finding": "Indexes Stripe Refunds and its lifecycle and failure guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "Lines 34–45 and 60–76",
+      "finding": "Covers refund action, failure reasons, compensating balance transactions and cancellation. Canonical object fields add exact scope for pending reasons and related references."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "Lines 47–64",
+      "finding": "Covers debit ownership for Connect charge types and tracing events. The object’s transfer reversal fields require their own scope."
+    }
+  ],
+  "findings": [
+    "Refund amounts are in the smallest currency unit. Balance transaction, Charge, Customer, PaymentIntent and PaymentMethod are nullable expandable references. Customer account is nullable and separately named.",
+    "Refund status can be pending, requires_action, succeeded, failed or canceled. `next_action`, `pending_reason` and `failure_reason` serve separate purposes.",
+    "The failure balance transaction reverses the initial balance impact after failure. The refund reason is separate from outcome diagnostics and has user-provided and internally generated values.",
+    "The distinct transfer-reversal fields have another-account and destination-charge conditions. The example illustrates an acquirer reference number and does not show an action or failure."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing refund guide covers process and troubleshooting. The generic object capture brings exact state diagnostic fields, pending reasons, conditional reversal references, and customer identifiers into the retrieval route.",
+  "proposed_routing": "Add the dated Refund object API source under Stripe Refunds with links to the existing failure, action, ARN and Connect sections.",
+  "uncertainties": [
+    "The status list does not give a general transition matrix or timing. Nested action, destination and presentment query links are separate detail authorities.",
+    "The example does not establish universal ARN availability, final bank credit, or simultaneous presence of nullable references."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/refunds/object defines the `refund` object, including the smallest-unit amount, lowercase supported currency, balance effect and nullable expandable Charge, Customer, PaymentIntent and PaymentMethod references. The nullable `customer_account` is separate, and description is available only for non-card refunds (raw lines 37-70, raw lines 87-91). Status can be `pending`, `requires_action`, `succeeded`, `failed` or `canceled`. For action-required refunds `next_action` describes what is needed, and for pending refunds `pending_reason` lists `processing`, `insufficient_funds` and `charge_pending` (raw lines 84-98, raw lines 117-118). After failure, the failure balance transaction describes a reversal of the initial balance effect, while `failure_reason` gives the cause. The separate initiation `reason` distinguishes user-provided values and Stripe’s internal `expired_uncaptured_charge` (raw lines 72-79, raw lines 103-109). `source_transfer_reversal` is only present if the charge came from another Stripe account. `transfer_reversal` refers to a reversal of the accompanying transfer and applies only when the charge used the destination parameter (raw lines 114-121). The sample shows a succeeded card refund and an ARN, without establishing general ARN availability, bank credit or lifecycle timing (raw lines 9-35).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/refunds/object under Stripe Refunds. The existing guide covers required customer action, refund failure and cancellation. This object supplies durable factual field scope for `pending_reason`, the separate reason and failure fields, nullable associated object IDs and the two conditional transfer-reversal references (raw lines 48-76, raw lines 84-109, raw lines 114-121). Link the existing guide for process and Connect context, and treat the nested attribute links as navigation. Preserve method-specific instruction email and ARN sample scope, plus the absence of an object-level transition matrix or payout proof (raw lines 18-32, raw lines 69-85, raw lines 117-121)."
+  }
+}

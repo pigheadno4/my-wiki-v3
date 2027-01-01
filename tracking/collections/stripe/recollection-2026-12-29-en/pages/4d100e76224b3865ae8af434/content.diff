@@ -1,0 +1,154 @@
+--- raw/stripe-crypto-onramp-embedded-components-integration-guide-variant-446e168219-2026-11-07.md
++++ raw/stripe-crypto-onramp-embedded-components-integration-guide-variant-446e168219-2026-12-29.md
+@@ -39,7 +39,7 @@
+ 
+ ```groovy
+ dependencies {
+-    implementation 'com.stripe:crypto-onramp:23.25.1'
++    implementation 'com.stripe:crypto-onramp:24.2.0'
+ }
+ ```
+ 
+@@ -276,7 +276,7 @@
+ curl -X POST https://login.link.com/v1/link_auth_intent \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Content-Type: application/json" \
+-  -d '{"email": "user@example.com", "oauth_client_id": "$OAUTH_CLIENT_ID", "oauth_scopes": "kyc.status:read,crypto:ramp"}'
++  -d '{"email": "user@example.com", "oauth_client_id": "'"$OAUTH_CLIENT_ID"'", "oauth_scopes": "kyc.status:read,crypto:ramp"}'
+ ```
+ 
+ #### Collect user consent
+@@ -325,7 +325,7 @@
+   "expires_in": 3600,
+   "refresh": {
+     "refresh_token": "liwlrefresh_xxx",
+-    "expires_in": 7776000
++    "expires_in": 31536000
+   }
+ }
+ ```
+@@ -351,7 +351,9 @@
+ 
+ ### Check whether KYC collection is needed (Server-side)
+ 
+-Your back end calls the Retrieve a CryptoCustomer API with the `customerId`. Inspect the `verifications` array in the response. If it includes an entry with type `kyc_verified` and status `not_started`, go to [Collect KYC](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-collect-kyc-if-needed).
++Your back end calls the [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API with the `customerId`. Inspect `kyc_tiers`, including each tier’s `verification_status` and `verification_errors`. If KYC hasn’t started, go to [Collect KYC](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-collect-kyc-if-needed).
++
++For US customers with rejected L1 verification, check [L2 fallback eligibility](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback) before collecting KYC again. An eligible customer can continue to [identity verification](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed) after their first failed L1 attempt if address validation passed.
+ 
+ #### curl
+ 
+@@ -359,7 +361,7 @@
+ curl https://api.stripe.com/v1/crypto/customers/{customerId} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-OAuth-Token: $ACCESS_TOKEN" \
+-  -H "Stripe-Version: 2026-10-28.endive;crypto_onramp_beta=v2"
++  -H "Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2"
+ ```
+ 
+ ### Collect KYC if needed (Client-side) 
+@@ -471,7 +473,7 @@
+ curl "https://api.stripe.com/v1/crypto/customers/{customerId}/crypto_consumer_wallets" \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-OAuth-Token: $ACCESS_TOKEN" \
+-  -H "Stripe-Version: 2026-10-28.endive;crypto_onramp_beta=v2"
++  -H "Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2"
+ ```
+ 
+ #### Register a wallet
+@@ -504,7 +506,7 @@
+ curl https://api.stripe.com/v1/crypto/customers/{customerId}/payment_tokens \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-OAuth-Token: $ACCESS_TOKEN" \
+-  -H "Stripe-Version: 2026-10-28.endive;crypto_onramp_beta=v2"
++  -H "Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2"
+ ```
+ 
+ #### Collect a payment method
+@@ -618,7 +620,7 @@
+ curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-OAuth-Token: $ACCESS_TOKEN" \
+-  -H "Stripe-Version: 2026-10-28.endive;crypto_onramp_beta=v2" \
++  -H "Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2" \
+   -d "ui_mode=headless" \
+   -d "crypto_customer_id=crc_xxx" \
+   -d "payment_token=cpt_xxx" \
+@@ -687,7 +689,7 @@
+ curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions/{sessionId}/checkout \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-OAuth-Token: $ACCESS_TOKEN" \
+-  -H "Stripe-Version: 2026-10-28.endive;crypto_onramp_beta=v2"
++  -H "Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2"
+ ```
+ 
+ ## Optional: Display a price estimate
+@@ -703,7 +705,7 @@
+ ```bash
+ curl --get https://api.stripe.com/v1/crypto/onramp_quotes \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.endive;crypto_onramp_beta=v2" \
++  -H "Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2" \
+   -d "ui_mode=headless" \
+   -d "source_amount=100" \
+   -d "source_currency=usd" \
+@@ -782,7 +784,7 @@
+ 
+ ## Testing
+ 
+-> You can test your integration in two ways, in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes) using test API keys, or in *live mode* (Use this mode when you’re ready to launch your app. Card networks or payment providers process payments) using live API keys. Both require your app to be registered as a trusted application with Stripe before any SDK calls succeed, including on a simulator.
++> You can test your integration in two ways, in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes) using test API keys, or in *live mode* (Use this mode when you're ready to launch your app in production. Live mode processes real payments) using live API keys. Both require your app to be registered as a trusted application with Stripe before any SDK calls succeed, including on a simulator.
+ 
+ ### Sandbox testing
+ 
+@@ -852,7 +854,7 @@
+ curl -X POST https://login.link.com/v1/link_auth_intent \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Content-Type: application/json" \
+-  -d '{"email": "user@example.com", "oauth_client_id": "$OAUTH_CLIENT_ID", "oauth_scopes": "kyc.status:read,crypto:ramp"}'
++  -d '{"email": "user@example.com", "oauth_client_id": "'"$OAUTH_CLIENT_ID"'", "oauth_scopes": "kyc.status:read,crypto:ramp"}'
+ ```
+ 
+ ```json
+@@ -907,7 +909,7 @@
+   "scope": "kyc.status:read crypto:ramp",
+   "refresh": {
+     "refresh_token": "liwlrefresh_xxx",
+-    "expires_in": 7776000
++    "expires_in": 31536000
+   }
+ }
+ ```
+@@ -1008,16 +1010,19 @@
+       "status": "fulfillment_complete",
+       "transaction_details": {
+         "destination_currency": "eth",
+-        "destination_amount": null,
++        "destination_amount": "0.05",
+         "destination_network": "ethereum",
+-        "fees": null,
++        "fees": {
++          "network_fee_monetary": "1.50",
++          "transaction_fee_monetary": "3.00"
++        },
+         "lock_wallet_address": false,
+         "source_currency": "usd",
+-        "source_amount": null,
++        "source_amount": "100.00",
+         "destination_currencies": ["eth"],
+         "destination_networks": ["ethereum"],
+-        "transaction_id": null,
+-        "wallet_address": null,
++        "transaction_id": "0xc257f1bdcb142c5b2f49a6928450975a05cd508d79f6e734ce8983170d4a1a95",
++        "wallet_address": "0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2",
+         "wallet_addresses": {
+           "bitcoin": null,
+           "ethereum": "0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2",
+@@ -1038,6 +1043,6 @@
+ 
+ Retrieve the [CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) and check their current verification tier. If the customer is only verified at L0, first prompt them to complete the [KYC collection step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-collect-kyc-if-needed) by submitting their date of birth and Social Security number.
+ 
+-After the customer reaches L1, prompt them to complete the [identity verification step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed), where they provide a photo ID and selfie. After they complete the flow, retrieve the CryptoCustomer again and check the L2 verification status. When the status is `verified`, retry creating the CryptoOnrampSession.
++After L1 is verified, or the customer meets the [L2 fallback prerequisites](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback), prompt them to complete the [identity verification step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed), where they provide a photo ID and selfie. After they complete the flow, retrieve the CryptoCustomer again and check the L2 verification status. When the status is `verified`, retry creating the CryptoOnrampSession.
+ 
+ Completing the identity challenge also verifies the customer at L2, so their future transactions use the L2 transaction limits.

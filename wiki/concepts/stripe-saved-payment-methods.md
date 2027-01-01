@@ -24,7 +24,9 @@ Controls whether a saved PM appears in the Payment Element for future sessions:
 | --- | --- |
 | `always` | An eligible saved PM can be redisplayed; the Checkout save-consent path sets this value when the customer selects the checkbox |
 | `limited` | Excluded from default redisplay. In the dated existing-customer Checkout guide, a Session's `saved_payment_method_options.allow_redisplay_filters` can include `limited`; rendering a saved method still requires consent for that specific future use. |
-| `unspecified` | Legacy PMs (saved outside checkout) — won't render by default |
+| `unspecified` | The default when the field is unset in the November 2026 [[source-stripe-api-payment-methods-object#Redisplay and custom methods\|PaymentMethod object reference]]. Its non-live, unattached example shows this value. The April 2026 [[source-stripe-payment-element-saved-pms\|Payment Element guide]] says existing saved methods with `unspecified` do not render by default in that flow, including examples from Card Element or direct API integrations. |
+
+- [[source-stripe-api-cards-object#December 2024 Acacia Card and Source redisplay controls]] — 2024-12-18.acacia reference. Card and Source allow_redisplay and qualified PaymentMethod Update linkage.
 
 ## Checkout Sessions Path
 
@@ -42,6 +44,8 @@ For an existing identity, use `customer` for a Customers v1 Customer or `custome
 - Payment Element auto-shows consent checkbox when enabled
 - `elementsOptions.savedPaymentMethod.enableSave: 'auto'` (default) or `'never'` for custom UI
 - `enableRedisplay: 'auto'` or `'never'` to control redisplay
+
+- [[source-stripe-save-during-payment-elements#September 2025 Clover Stripe.js saved payment method defaults|September 2025 Clover Stripe.js saved payment method defaults]] — The September 30, 2025 Clover note gives separate Session-side triggers for collection and redisplay and the historical `initCheckout()` opt-outs.
 
 ## Payment Intents Path
 
@@ -66,6 +70,8 @@ stripe.elements({
 
 > **Mutually exclusive**: `setup_future_usage` on the PaymentIntent and `payment_method_save_usage` on the CustomerSession cannot both be set — causes an integration error.
 
+- [[source-stripe-api-customer-sessions-object#Client secret handling]] — 2026-11-07 Customer Session credential and TLS guidance for client-side customer access.
+
 ## Per-PM `setup_future_usage`
 
 To save only reusable methods (e.g. cards but not Giropay):
@@ -82,10 +88,18 @@ When saved for future use, these redirect-based methods generate a `sepa_debit` 
 
 - **Checkout Sessions**: A `customer` or eligible `customer_account` identifies whose saved methods Checkout can consider, but identity alone does not make them prefill. In the 2026-04-20 [[source-stripe-accept-a-payment|Accept a payment guide]], selecting the optional save-consent checkbox sets `allow_redisplay: always`; eligible saved **cards** can then prefill returning Checkout purchases. Cards saved through `setup_future_usage` or subscription mode without that checkbox can have `limited` and do not automatically prefill. The retained 2026-05-11 existing-customer guide permits Checkout `saved_payment_method_options.allow_redisplay_filters` to include `limited`; a saved card can prefill after this display setting is adjusted if the other Checkout conditions hold, including `payment` or `subscription` mode and the required billing details. The guide states a 30-minute prefill window after Session creation. Displaying a saved method still requires consent for the specific future use. `unspecified` methods are excluded by default unless redisplay behavior is appropriately changed or overridden; Checkout prefills saved cards only.
 - **Payment Intents**: requires CustomerSession with `payment_method_redisplay: 'enabled'`
-- **Legacy `unspecified` PMs**: either update `allow_redisplay` to `'always'` via API, or configure CustomerSession filters
+- **Saved methods with `allow_redisplay=unspecified`**: In the April 2026 [[source-stripe-payment-element-saved-pms|Payment Element guide]], either update the method to `always` when the customer properly consented to that saved use, or configure the CustomerSession filters to include `unspecified`. Both options require a CustomerSession for Payment Element redisplay. The November 2026 [[source-stripe-payment-methods#Update an existing PaymentMethod|Update API]] requires the PaymentMethod to be attached to a customer.
 - **Payment Element subscription or recurring checkout**: the April 21, 2026 [[source-stripe-payment-element-saved-pms|saved-methods reference]] describes redisplay starting with the most recently added payment method, with the customer's default method shown first when set.
 - **Link PaymentIntent checkout**: the May and November 2026 integration guide describes the three most recently used saved cards alongside Link-saved methods when the customer has more than one saved method. See [[source-stripe-add-link-elements-integration#Saved-Data Redisplay and Future Link Payments|the dated Link redisplay examples]].
 - **Subscription warning**: removing a PM from the saved section also removes it from active subscriptions — disable `payment_method_remove` and use account settings instead
+
+The November 2026 [[source-stripe-payment-methods#Detach a PaymentMethod API|Detach API]] permanently removes that PaymentMethod from its Customer and prevents future payment or reattachment with the same object.
+
+- [[raw/stripe-api-payment-methods-customer-2026-11-07]] — Customer-scoped server retrieval by two IDs. Consent and redisplay have their separate rules.
+
+- [[source-stripe-api-payment-methods-customer-list]] — Customer-scoped server list. Checkout redisplay and consent have separate criteria.
+
+- [[source-stripe-api-cards-object#December 2024 Acacia Card and Source redisplay controls|December 2024 Acacia Card and Source redisplay controls]] — 2024-12-18.acacia changelog for legacy Card and Source display controls, with published API scope qualifications.
 
 ## Save Without an Initial Payment (Setup Mode)
 
@@ -123,19 +137,23 @@ stripe.paymentIntents.create({
 });
 ```
 
+- [[source-stripe-payment-intents#September 2026 preview card-on-file usage indicators|September 2026 preview card-on-file usage indicators]] — The September 2026 preview adds separate card-on-file usage indicators for saving a card and subsequently charging it off-session.
+
 ### Metronome Indian-card e-mandate flow
 
 In the documented Metronome Indian-card invoice integration, the merchant confirms a Stripe SetupIntent on-session and Stripe creates the mandate. The integration must wait for Stripe status `active`; `pending` may last up to 30 minutes, while `inactive` requires new customer authorization. Stripe may emit `invoice.payment_action_required` and owns mandate creation and lifecycle. The guide requires SetupIntent setup because it characterizes all charges in this specific flow, including the first, as off-session; that requirement must not be generalized to all Stripe saved-payment-method behavior.
 
 ## Link Integration
 
-Works with saved PMs without extra config. Business-saved PMs displayed before Link PMs.
+When customers have both Link and business-saved methods, the business-saved method appears after the page loads. The guide leaves the relative display order unspecified. Default-method priority for recurring payments is a separate rule. See [[source-stripe-payment-element-saved-pms#December 29, 2026 · Save and retrieve customer payment methods|saved payment method display]].
 
 ## CVC Re-Collection
 
 ```js
 payment_method_options: { card: { require_cvc_recollection: true } }
 ```
+
+- [[source-stripe-api-tokens-create-cvc-update|November 2026 CVC Update Token API]] — re-collection in the manual confirmation flow and Stripe’s separate automatic confirmation guidance.
 
 ## Custom Saved PM UI
 
@@ -150,6 +168,16 @@ Disable built-in UI with `enableSave: 'never'` + `enableRedisplay: 'never'`, the
 
 ## Sources
 
+- [[source-stripe-payment-element-saved-pms#November 2026 · payments/save-customer-payment-methods]] — November 2026 Payment Element guide to business and Link saving choices, consent for future use, Customer Session redisplay and subscription removal.
+
+> [!warning] Contradiction
+> The earlier Link ordering claim exceeds the November evidence, which confirms that the business-saved method appears after page load when both kinds exist. See [[source-stripe-payment-element-saved-pms#November 2026 · payments/save-customer-payment-methods]].
+
+- [[source-stripe-cit-mit#November 2026 · payments/cits-and-mits]] — November 2026 guide to card transaction classification, consent for saved credentials and renewed authorization after a card brand change.
+
+> [!warning] Contradiction
+> The earlier summary requires a written agreement. The November guide requires prior agreement and record retention without prescribing an agreement format. See [[source-stripe-cit-mit#November 2026 · payments/cits-and-mits]].
+
 - [[source-stripe-checkout-save-during-payment]] — CS path: setup_future_usage, saved_payment_method_options, allow_redisplay semantics
 - [[source-stripe-payment-element-saved-pms]] — display/management: allow_redisplay values, CVC re-collection, subscription removal warning, unspecified legacy PMs
 - [[source-stripe-save-during-payment-elements]] — April 2026 web save-during-payment guide for Checkout Sessions with Elements and Payment Intents, with consent, redisplay and later charging. November links the two variants.
@@ -161,3 +189,16 @@ Disable built-in UI with `enableSave: 'never'` + `enableRedisplay: 'never'`, the
 - [[source-stripe-payments-existing-customers]] — The retained 2026-05-11 guide covers five on-session routes: hosted, full embedded, and Elements Checkout Sessions; a PaymentIntent with CustomerSession; and Direct API PaymentMethod listing plus PaymentIntent confirmation. Redisplay filters, card prefill and events vary by route. The 2026-11-07 canonical capture is variant navigation only, not refreshed behavior.
 - [[source-stripe-save-card-without-auth]] — May and November 2026 basic web card-saving guides for businesses operating primarily in the US and Canada. Includes Customers v1 attachment, action-required decline and recovery, future customer-present reuse, and optional CVC re-collection.
 - [[source-metronome-guides-customers-billing-optimize-customer-experience-india-e-mandates]] — source-scoped Indian-card SetupIntent mandate creation, activation states, invoice attachment, action-required handling, and Stripe lifecycle ownership
+
+- [[source-stripe-payment-methods#Attach a PaymentMethod API]] — November 2026 Attach API and the separate future-use setup and Customer-default steps.
+- [[source-stripe-api-payment-methods-customer-list]] — November 2026 Customer-scoped PaymentMethods list and its redisplay, type and cursor filters.
+- [[source-stripe-payment-methods#Update an existing PaymentMethod]] — November 2026 Update API, attachment requirement and redisplay field.
+
+- [[source-stripe-api-customer-sessions-create#October 2025 Clover mobile Customer Session components|October 2025 Clover mobile Customer Session components]] — October 2025 Clover credential migration and separate Customer Session components for Payment Sheet and Payment Method Settings Sheet.
+
+## December 2026 documentation
+
+- [[source-stripe-payment-element-saved-pms#December 29, 2026 · Save and retrieve customer payment methods|Save and retrieve customer payment methods]] — December 2026 Payment Element guide for Payment Intents covering saved-method consent, Customer Session redisplay and subscription removal, with a separate route for Checkout Sessions.
+- [[source-stripe-api-payment-methods-customer-list#December 29, 2026 · List a Customer's PaymentMethods|List a Customer's PaymentMethods]] — December 2026 Customer-scoped PaymentMethods list API and its `type` filter, including `vipps`.
+
+- [[source-stripe-save-card-without-auth#December 29, 2026 · Save a card without bank authentication|Save a card without bank authentication]] — Stripe web guide for saving cards without bank authentication in the US and Canada and restricting server-confirmed PaymentIntents to cards when declining required actions.

@@ -1,0 +1,544 @@
+{
+  "source/1/checks.json": {
+    "job": "S3264",
+    "stage": "source",
+    "raw_sha256": "a1c0f4db5105ca18a8ccdc9ddba09e6f95551c04e4ed3e6833c9863882bb3987",
+    "result_sha256": "5ee2cf60c97efe22748fff9165e87576ad06db6387f7036fe4a48a83dbb903b9",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3264",
+    "receipt": "618d612d2f3f57f3d8b179b66343a7b0a1ede506a463d5232c0a3534a4e390db",
+    "cues": "b9e5ddf59eb11838c90b3533622ba55b98a5c4660b31a05c8b6b51c01404c5c0",
+    "findings": [],
+    "seconds": 0.0018916658591479063
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "2e0ab3cce92547103a89debf37a62779a3aa19c70c5dfc8eecbdde28ba2e1add",
+    "initial": {
+      "attempt": 1,
+      "job": "S3264",
+      "receipt": "618d612d2f3f57f3d8b179b66343a7b0a1ede506a463d5232c0a3534a4e390db",
+      "cues": "b9e5ddf59eb11838c90b3533622ba55b98a5c4660b31a05c8b6b51c01404c5c0",
+      "findings": [],
+      "seconds": 0.0031671251635998487
+    },
+    "clock": 1820869.325714958
+  },
+  "source/1/input.json": {
+    "job_id": "S3264",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-funding-post-fund-with-dynamic-reserves.md",
+    "canonical_url": "https://docs.stripe.com/issuing/funding/post-fund-with-dynamic-reserves",
+    "raw_path": "raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md",
+    "raw_sha256": "a1c0f4db5105ca18a8ccdc9ddba09e6f95551c04e4ed3e6833c9863882bb3987",
+    "concept": "stripe-issuing",
+    "source_baseline": "f02c5f67bb3078c0263acdc1e2ad0c50c2c62976c7923ca15a4e234bc9c28140",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3264",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Post-fund your integration with Dynamic Reserves\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/funding/post-fund-with-dynamic-reserves\"\nraw_files:\n  - \"stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md\"\n  - \"stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-11-07.md\"\ntags: [stripe, issuing, funding, credit]\n---\n\n## December 29, 2026 · Post-fund your integration with Dynamic Reserves\n\nA Connect platform or Direct card program can post collateral and pay Stripe for accrued spend after network capture. To withdraw reserve funds, the December 29, 2026 guide specifies `/v1/payouts` with `source_balance=issuing_credit_reserved`.\n\n- Reserve changes adjust exposure in real time. Only the fixed portion of the maximum exposure limit carries Stripe’s T+2 business-day delay at 20:00 UTC. After a reserve draw, check that current exposure covers the negative Issuing balance and top up if necessary (lines 71–94, 140–149).\n- The immediate payout webhook reflects the balance change. `issuing_credit_policy.updated` reports revised limits. Wire disbursement follows separately, with extra time on Mondays or after holiday weekends (lines 509–532, 581).\n\n> [!warning] Contradiction\n> The guide instructs callers to use `issuing_credit_beta=v2` on all Dynamic Reserves requests, but both transaction lookup examples use `issuing_credit_beta=v1` (lines 15, 224, 264). The maximum-limit section says declines begin at or above the limit, while the numerical example and subsequent event description specify spend above it. Exact equality remains unclear (lines 46–50, 639–641).\n\nOn November 7, 2026, the payout prose named `v1/payout` and the example called `/v1/payouts`, both with `source_type=issuing_credit_reserved` (lines 497–506). On December 29, 2026, both specify `/v1/payouts` with `source_balance=issuing_credit_reserved` (lines 497–506). The transaction preview version and authorization object labels also changed in examples only (November lines 224, 264–265, 623, 647 and December lines 224, 264–265, 622, 646).\n\nEvidence — [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29|Post-fund your integration with Dynamic Reserves, December 29]] · December 29, 2026, lines 15–32, 71–100, 140–210, 212–266, 298–302, 495–532, 581–658\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes dynamic reserve funding for a platform or Direct [[stripe-issuing#Funding|Issuing card program]]. The program can post-fund accrued spend after network capture and use its reserve to vary exposure limits in real time. The guide identifies the typical payment deadline as 20:00 UTC. See [[source-stripe-issuing-funding-post-fund|ordinary post-funding]] for the companion guide and [[source-stripe-issuing-credit-connect-credit-setup|connected-account credit setup]], [[source-stripe-issuing-credit-manage-credit-terms|credit terms]] and [[source-stripe-issuing-credit-manage-account-obligations|account obligations]] for the separate platform-to-business relationship (raw lines 9–32).\n\n## Program CreditPolicy and exposure tiers\n\nStripe sets the program `CreditPolicy` for aggregate connected-account spend or a single Direct account. The current exposure limit is the lesser of `funded_reserve_amount × reserve_multiplier_decimal` and the maximum exposure limit. The guide describes the maximum as a Stripe-set fixed value plus the funded reserve. The policy also supplies the exposure limit currency. Spend above the funded reserve incurs a credit usage fee, and the guide’s example assigns a higher emergency capital fee between the current and maximum limits. Stripe says to treat the additional capacity as emergency capital. The capture gives illustrative thresholds (raw lines 34–50).\n\nStripe describes a T+2 business-day delay at 20:00 UTC for its policy changes and exposes the timestamp at `credit_policy.upcoming_attributes.effective_at`. For the maximum exposure limit, the delay applies only to its fixed portion. Reserve changes alter the maximum dynamically in real time. The guide’s general Dynamic Reserves instruction names `issuing_credit_beta=v2`. The illustrated `GET /v1/issuing/credit_policy` uses `2024-06-20; issuing_credit_beta=v2`. The transaction filter examples below use a different version and beta, and some other fixtures omit the version header (raw lines 16, 52–94, 224, 264, 330–337, 383–386 and 501–515).\n\n## Program obligations and payment\n\nEvery morning the guide says Stripe emits `issuing_funding_obligation.updated` for the program obligation owed to Stripe. Stripe generates obligations daily, including weekends and holidays. Sum `amount_outstanding` across `unpaid` and `past_due` obligations. Weekday obligations fall due that day, and weekend or holiday obligations fall due the next business day. Refer to each obligation’s `due_at` for payment timing. The guide lists same-day wires using [[source-stripe-api-issuing-funding-instructions#Overview|Funding Instructions]] for the Issuing balance, instant US payments balance transfers through the Dashboard or API (contact Stripe for API access), and US carryforward of prefunded or overfunded Issuing funds. It separately says EMEA charge-card users cannot prefund Issuing, and a positive Issuing balance moves to the reserve (raw lines 96–121 and 151–174).\n\nFull payment changes status to `paid`. Partial payment updates the amounts and leaves the example `unpaid`. After a missed deadline Stripe draws from the reserve. A sufficient draw pays the obligation in full. Insufficient reserve leaves it `past_due` with `grace_period_ends_at` at 20:00 UTC on the next business day. The late-payments section says Stripe charges the late payment fee stated in the contract if the obligation becomes past due. The reserve section says an obligation that becomes past due with insufficient reserve might incur a late fee. Repeated late payments can lead to additional penalties, including a lower exposure limit. The late-payment bullets use the shorthand `FundingObligation.updated`. The payment and reserve sections explicitly show `issuing_funding_obligation.updated` (raw lines 119–149, 174–210 and 298–302).\n\nTo find contributing Issuing transactions, the examples use `GET /v1/issuing/transactions` with `2026-10-28.preview; issuing_credit_beta=v1`. Direct uses `funding_obligation_for_account`. Connect platforms set `Stripe-Account` to a connected account ID and use `funding_obligation_for_platform` for a platform obligation, or `funding_obligation_for_account` when the connected account obligation is known (raw lines 212–295).\n\n## Reserve funding, balance, draws, and payouts\n\nStripe holds the reserve as collateral. Its bank-transfer funding instructions specify `destination_balance=issuing_credit_reserved`, distinct from funding the Issuing balance. The guide describes accepted wire or ACH credits and the `topup.succeeded` and `issuing_credit_policy.updated` notifications when funds arrive. The Balance API shows `issuing_credit_reserved`. The reserve draw example tracks `amount_paid_from_reserve`, a BalanceTransfer from the reserve to Issuing, and corresponding outbound and inbound BalanceTransactions (raw lines 298–302 and 324–493).\n\nThe payout example uses `POST /v1/payouts` with `source_type=issuing_credit_reserved`. Stripe immediately sends a webhook indicating the reserve balance reflects the created payout. The guide leaves that event unnamed and separately identifies `issuing_credit_policy.updated` for recalculated exposure. The example describes wire disbursement by the end of the same business day for Tuesday through Friday requests before 10:00 UTC, and likely by the end of the next business day after cutoff. For Monday or post-holiday-weekend requests, even before 10:00 UTC, it describes wire disbursement by the end of the day after the next business day (raw lines 495–582).\n\n## Available spend, declines, and notifications\n\nThe guide calculates a display value for available credit as maximum exposure limit plus the Issuing balance, which can be negative. Past-due obligations beyond the grace period can trigger declines. The `issuing_authorization.created` examples record `approved=false`, `status=closed` and [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|request history]] reasons `past_due_funding_obligation_to_stripe` or `platform_exposure_limit_exceeded`. The maximum-limit section says declines begin when spend meets or exceeds the limit. The numerical example and a following sentence instead describe declines above the limit. The capture leaves exact equality unresolved (raw lines 46–50 and 584–659).\n\nThe guide lists mandatory emails for Stripe-initiated reserve withdrawal, an insufficient-reserve past-due obligation and a negative Issuing balance exceeding 90% of the maximum exposure amount. It also documents an optional configurable percentage threshold on current exposure (raw lines 662–670).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29|December 29, 2026 · Post-fund your integration with Dynamic Reserves]]\n\n- [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "your `FundingObligation` represents your current obligation to Stripe for card spend across all of your connected accounts, or your account if you’re a Direct user.",
+        "location": "L98"
+      },
+      {
+        "text": "You must post a reserve (referred to as “Collateral” in your program agreement) with Stripe to use capital-efficient post-funded card spend.",
+        "location": "L300"
+      },
+      {
+        "text": "You can use the `/v1/payouts` endpoint with `source_balance` set to `issuing_credit_reserved`.",
+        "location": "L497"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3264-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-funding-post-fund-with-dynamic-reserves#December 29, 2026 · Post-fund your integration with Dynamic Reserves|Post-fund your integration with Dynamic Reserves]] — December 2026 Stripe Issuing guide for Connect and Direct programs on posting collateral, paying daily obligations and withdrawing Dynamic Reserves through `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md",
+    "raw_sha256": "a1c0f4db5105ca18a8ccdc9ddba09e6f95551c04e4ed3e6833c9863882bb3987",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3264",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The dated Funding entry at line 273 remains accurate. The payout comparison, both standalone answers, three current quotes and reciprocal caption are grounded in the supplied captures. The local checks reported no findings. Independent review found that the new chapter incorrectly treats the maximum exposure threshold as unresolved, weakens the post-withdrawal exposure requirement and generalizes an illustrative wire schedule.",
+    "required_changes": [
+      "Correct the December chapter’s warning and explicitly clarify the earlier summary. November line 640 and December line 639 say Stripe immediately begins declining authorizations when spend meets or exceeds the maximum exposure limit. The examples at lines 46–50 and event descriptions at November line 642 and December line 641 describe spend above the limit without excluding equality. Retain the separate beta-version discrepancy.",
+      "In the December chapter, replace “current exposure covers the negative Issuing balance” with the requirement to keep the current exposure limit larger than the magnitude of the negative Issuing balance after a reserve withdrawal. Both captures state the strict bound at line 147.",
+      "Qualify the Monday and post-holiday-weekend wire delay in the December chapter as part of the guide’s payout example. November line 582 and December line 581 expressly limit the schedule to that example."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3264-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:15:29+00:00",
+    "job": "S3264",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0106654762080abf1fb49dcf6bf0302f5e07f4b0dec8df47df4a6bccf9cdc1e6",
+    "deadline": 165,
+    "bytes": 89014,
+    "thread_sha256": "a0777b6fffd5f4a7eae65fdc6f5579427452a7210e38356c59d8aad192c84d09",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30185,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 347,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-30T11:15:44+00:00",
+    "elapsed": 15.531729833921418,
+    "answer": "7b94e1d6275e573056967becc370328d8219097bc728c66163e8e5144c203aea"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:15:29+00:00",
+    "job": "S3264",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0106654762080abf1fb49dcf6bf0302f5e07f4b0dec8df47df4a6bccf9cdc1e6",
+    "deadline": 165,
+    "bytes": 89014,
+    "thread_sha256": "a0777b6fffd5f4a7eae65fdc6f5579427452a7210e38356c59d8aad192c84d09",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30185,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 347,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-30T11:15:44+00:00",
+    "elapsed": 15.531729833921418,
+    "answer": "7b94e1d6275e573056967becc370328d8219097bc728c66163e8e5144c203aea"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3264",
+    "attempt": 1,
+    "at": "2026-12-30T11:15:44+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "5cf2197befbad9bf084068879e73a6fba94541cb1190a5c9bc1777d14a90f531",
+    "review": "7b94e1d6275e573056967becc370328d8219097bc728c66163e8e5144c203aea",
+    "reason": "Topic clear. The dated Funding entry at line 273 remains accurate. The payout comparison, both standalone answers, three current quotes and reciprocal caption are grounded in the supplied captures. The local checks reported no findings. Independent review found that the new chapter incorrectly treats the maximum exposure threshold as unresolved, weakens the post-withdrawal exposure requirement and generalizes an illustrative wire schedule.",
+    "decisions": [
+      "Correct the December chapter’s warning and explicitly clarify the earlier summary. November line 640 and December line 639 say Stripe immediately begins declining authorizations when spend meets or exceeds the maximum exposure limit. The examples at lines 46–50 and event descriptions at November line 642 and December line 641 describe spend above the limit without excluding equality. Retain the separate beta-version discrepancy.",
+      "In the December chapter, replace “current exposure covers the negative Issuing balance” with the requirement to keep the current exposure limit larger than the magnitude of the negative Issuing balance after a reserve withdrawal. Both captures state the strict bound at line 147.",
+      "Qualify the Monday and post-holiday-weekend wire delay in the December chapter as part of the guide’s payout example. November line 582 and December line 581 expressly limit the schedule to that example."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 98,
+        "text": "your `FundingObligation` represents your current obligation to Stripe for card spend across all of your connected accounts, or your account if you’re a Direct user."
+      },
+      {
+        "line": 300,
+        "text": "You must post a reserve (referred to as “Collateral” in your program agreement) with Stripe to use capital-efficient post-funded card spend."
+      },
+      {
+        "line": 497,
+        "text": "You can use the `/v1/payouts` endpoint with `source_balance` set to `issuing_credit_reserved`."
+      }
+    ],
+    "summary": "A Connect platform or Direct card program can post collateral and pay Stripe for accrued spend after network capture. To withdraw reserve funds, the December 29, 2026 guide specifies `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+    "details": "- Reserve changes adjust exposure in real time. Only the fixed portion of the maximum exposure limit carries Stripe’s T+2 business-day delay at 20:00 UTC. After a reserve draw, check that current exposure covers the negative Issuing balance and top up if necessary (lines 71–94, 140–149).\n- The immediate payout webhook reflects the balance change. `issuing_credit_policy.updated` reports revised limits. Wire disbursement follows separately, with extra time on Mondays or after holiday weekends (lines 509–532, 581).\n\n> [!warning] Contradiction\n> The guide instructs callers to use `issuing_credit_beta=v2` on all Dynamic Reserves requests, but both transaction lookup examples use `issuing_credit_beta=v1` (lines 15, 224, 264). The maximum-limit section says declines begin at or above the limit, while the numerical example and subsequent event description specify spend above it. Exact equality remains unclear (lines 46–50, 639–641).",
+    "change": "On November 7, 2026, the payout prose named `v1/payout` and the example called `/v1/payouts`, both with `source_type=issuing_credit_reserved` (lines 497–506). On December 29, 2026, both specify `/v1/payouts` with `source_balance=issuing_credit_reserved` (lines 497–506). The transaction preview version and authorization object labels also changed in examples only (November lines 224, 264–265, 623, 647 and December lines 224, 264–265, 622, 646).",
+    "locator": "December 29, 2026, lines 15–32, 71–100, 140–210, 212–266, 298–302, 495–532, 581–658",
+    "caption": "December 2026 Stripe Issuing guide for Connect and Direct programs on posting collateral, paying daily obligations and withdrawing Dynamic Reserves through `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+    "definition": "",
+    "answers": [
+      "Under the December 29, 2026 guide, a Connect platform posts a reserve and pays Stripe for aggregate connected-account spend after network capture. A Direct user does so for its own account. Connect relationships stay unchanged. The guide lists bank wires as a prerequisite and directs Dynamic Reserves API callers to use `issuing_credit_beta=v2`, although transaction lookup examples show `v1` (lines 15–36, 98–100, 224, 264, 300). Sum `amount_outstanding` for all `unpaid` and `past_due` obligations daily. Pay by each `due_at`, typically 20:00 UTC, on the same weekday or the next business day for weekends and holidays. US programs can also transfer payments balances or carry forward excess Issuing funds. EMEA charge-card users cannot prefund Issuing and positive balances move to reserve (lines 17, 151–172). Full receipt produces `paid` and an `issuing_funding_obligation.updated` event. Partial payment leaves `unpaid`. After a missed deadline Stripe draws collateral. A sufficient draw pays the obligation, otherwise it remains `past_due` with possible fees and must be remedied by 20:00 UTC the next business day to avoid declines. Check revised exposure and replenish if needed (lines 140–149, 174–210, 302, 409–425, 599–617). To withdraw reserve funds use `/v1/payouts` with `source_balance=issuing_credit_reserved`. The immediate balance notification confirms the payout is reflected in the reserve, with wire disbursement subject to separate timing (lines 497–509, 532, 581).",
+      "On November 7, 2026, Stripe’s reserve payout instructions used `source_type=issuing_credit_reserved` and named `v1/payout` in prose while the request called `/v1/payouts`. On December 29, 2026, prose and request agree on `/v1/payouts` with `source_balance=issuing_credit_reserved` (both captures, lines 497–506). Both describe an immediate reserve balance notification, separate exposure updates and the same illustrative wire timing (November lines 510–533, 582 and December lines 509–532, 581). The Direct and Connect transaction examples moved from `2026-10-28.preview` to `2026-12-16.preview` and retained `issuing_credit_beta=v1` despite the general `v2` instruction. Connect still requires `Stripe-Account` with the connected account ID and selects the filter by whose obligation is known. Only the account placeholder spelling changed there (both captures, lines 15, 212–225, 257–266). Both decline examples changed the object label from `issuing_authorization` to `issuing.authorization`, retaining `issuing_authorization.created` and the same decline reasons (November lines 618–659 and December lines 617–658). These example edits establish no new eligibility or runtime requirement. Both dates retain the reserve prerequisite, daily payment rules and next-business-day grace deadline for insufficient collateral (lines 29–32, 140–172, 300)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:14:52+00:00",
+    "job": "S3264",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7672329b1f4c8d0985a6ee91baef5c157cddddc59d1d34c3785282d02d07c732",
+    "deadline": 165,
+    "bytes": 79656,
+    "thread_sha256": "4543eec5195f9c86f16bcd3a75b4a4122de7cf7a46d9bfa4b697c825676589a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27833,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1279,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:28+00:00",
+    "elapsed": 35.9576542081777,
+    "answer": "2e0ab3cce92547103a89debf37a62779a3aa19c70c5dfc8eecbdde28ba2e1add"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:14:52+00:00",
+    "job": "S3264",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7672329b1f4c8d0985a6ee91baef5c157cddddc59d1d34c3785282d02d07c732",
+    "deadline": 165,
+    "bytes": 79656,
+    "thread_sha256": "4543eec5195f9c86f16bcd3a75b4a4122de7cf7a46d9bfa4b697c825676589a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27833,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1279,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:28+00:00",
+    "elapsed": 35.9576542081777,
+    "answer": "2e0ab3cce92547103a89debf37a62779a3aa19c70c5dfc8eecbdde28ba2e1add"
+  },
+  "source/2/checks.json": {
+    "job": "S3264",
+    "stage": "source",
+    "raw_sha256": "a1c0f4db5105ca18a8ccdc9ddba09e6f95551c04e4ed3e6833c9863882bb3987",
+    "result_sha256": "60f591495ac5a2ea5948b3d014a55a2ad7cf45d02603f8b1d3c29cf3622eb017",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S3264",
+    "receipt": "15b497d5a888c67ac31b742dfe01cb28e8e47ccff65f51ee3d00ad279b518ad8",
+    "cues": "b9e5ddf59eb11838c90b3533622ba55b98a5c4660b31a05c8b6b51c01404c5c0",
+    "findings": [],
+    "seconds": 0.0015331669710576534
+  },
+  "source/2/input.json": {
+    "job_id": "S3264",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-issuing-funding-post-fund-with-dynamic-reserves.md",
+    "canonical_url": "https://docs.stripe.com/issuing/funding/post-fund-with-dynamic-reserves",
+    "raw_path": "raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md",
+    "raw_sha256": "a1c0f4db5105ca18a8ccdc9ddba09e6f95551c04e4ed3e6833c9863882bb3987",
+    "concept": "stripe-issuing",
+    "source_baseline": "f02c5f67bb3078c0263acdc1e2ad0c50c2c62976c7923ca15a4e234bc9c28140",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3264",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Issuing — Post-fund your integration with Dynamic Reserves\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/funding/post-fund-with-dynamic-reserves\"\nraw_files:\n  - \"stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md\"\n  - \"stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-11-07.md\"\ntags: [stripe, issuing, funding, credit]\n---\n\n## December 29, 2026 · Post-fund your integration with Dynamic Reserves\n\nA Connect platform or Direct card program can post collateral and pay Stripe for accrued spend after network capture. To withdraw reserve funds, the December 29, 2026 guide specifies `/v1/payouts` with `source_balance=issuing_credit_reserved`.\n\n- Reserve changes adjust exposure in real time. Only the fixed portion of the maximum exposure limit carries Stripe’s T+2 business-day delay at 20:00 UTC. After a withdrawal, keep the current exposure limit strictly greater than the magnitude of the negative Issuing balance and top up the reserve if necessary (lines 71–94, 140–149).\n- The immediate payout webhook reflects the reserve balance change. `issuing_credit_policy.updated` reports revised limits. The payout example allows extra time for wire disbursement on Mondays or after holiday weekends (lines 509–532, 581).\n\nThe earlier November summary incorrectly described equality as unresolved. Stripe immediately begins declining authorizations when spend meets or exceeds the maximum exposure limit. The examples describing spend above the limit do not exclude equality (November 7, 2026, lines 46–50, 640–642 and December 29, 2026, lines 46–50, 639–641).\n\n> [!warning] Contradiction\n> The guide instructs callers to use `issuing_credit_beta=v2` on all Dynamic Reserves API requests, but both transaction lookup examples use `issuing_credit_beta=v1` (lines 15, 224, 264).\n\nOn November 7, 2026, the payout prose named `v1/payout` and the example called `/v1/payouts`, both with `source_type=issuing_credit_reserved` (lines 497–506). On December 29, 2026, both specify `/v1/payouts` with `source_balance=issuing_credit_reserved` (lines 497–506). The transaction examples moved from `2026-10-28.preview` to `2026-12-16.preview`. The decline examples changed the object label from `issuing_authorization` to `issuing.authorization` while retaining `issuing_authorization.created` (November lines 224, 264–265, 618–647 and December lines 224, 264–265, 617–646).\n\nEvidence — [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29|Post-fund your integration with Dynamic Reserves, December 29]] · December 29, 2026, lines 15–32, 71–100, 140–210, 212–266, 298–302, 495–532, 581–658\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes dynamic reserve funding for a platform or Direct [[stripe-issuing#Funding|Issuing card program]]. The program can post-fund accrued spend after network capture and use its reserve to vary exposure limits in real time. The guide identifies the typical payment deadline as 20:00 UTC. See [[source-stripe-issuing-funding-post-fund|ordinary post-funding]] for the companion guide and [[source-stripe-issuing-credit-connect-credit-setup|connected-account credit setup]], [[source-stripe-issuing-credit-manage-credit-terms|credit terms]] and [[source-stripe-issuing-credit-manage-account-obligations|account obligations]] for the separate platform-to-business relationship (raw lines 9–32).\n\n## Program CreditPolicy and exposure tiers\n\nStripe sets the program `CreditPolicy` for aggregate connected-account spend or a single Direct account. The current exposure limit is the lesser of `funded_reserve_amount × reserve_multiplier_decimal` and the maximum exposure limit. The guide describes the maximum as a Stripe-set fixed value plus the funded reserve. The policy also supplies the exposure limit currency. Spend above the funded reserve incurs a credit usage fee, and the guide’s example assigns a higher emergency capital fee between the current and maximum limits. Stripe says to treat the additional capacity as emergency capital. The capture gives illustrative thresholds (raw lines 34–50).\n\nStripe describes a T+2 business-day delay at 20:00 UTC for its policy changes and exposes the timestamp at `credit_policy.upcoming_attributes.effective_at`. For the maximum exposure limit, the delay applies only to its fixed portion. Reserve changes alter the maximum dynamically in real time. The guide’s general Dynamic Reserves instruction names `issuing_credit_beta=v2`. The illustrated `GET /v1/issuing/credit_policy` uses `2024-06-20; issuing_credit_beta=v2`. The transaction filter examples below use a different version and beta, and some other fixtures omit the version header (raw lines 16, 52–94, 224, 264, 330–337, 383–386 and 501–515).\n\n## Program obligations and payment\n\nEvery morning the guide says Stripe emits `issuing_funding_obligation.updated` for the program obligation owed to Stripe. Stripe generates obligations daily, including weekends and holidays. Sum `amount_outstanding` across `unpaid` and `past_due` obligations. Weekday obligations fall due that day, and weekend or holiday obligations fall due the next business day. Refer to each obligation’s `due_at` for payment timing. The guide lists same-day wires using [[source-stripe-api-issuing-funding-instructions#Overview|Funding Instructions]] for the Issuing balance, instant US payments balance transfers through the Dashboard or API (contact Stripe for API access), and US carryforward of prefunded or overfunded Issuing funds. It separately says EMEA charge-card users cannot prefund Issuing, and a positive Issuing balance moves to the reserve (raw lines 96–121 and 151–174).\n\nFull payment changes status to `paid`. Partial payment updates the amounts and leaves the example `unpaid`. After a missed deadline Stripe draws from the reserve. A sufficient draw pays the obligation in full. Insufficient reserve leaves it `past_due` with `grace_period_ends_at` at 20:00 UTC on the next business day. The late-payments section says Stripe charges the late payment fee stated in the contract if the obligation becomes past due. The reserve section says an obligation that becomes past due with insufficient reserve might incur a late fee. Repeated late payments can lead to additional penalties, including a lower exposure limit. The late-payment bullets use the shorthand `FundingObligation.updated`. The payment and reserve sections explicitly show `issuing_funding_obligation.updated` (raw lines 119–149, 174–210 and 298–302).\n\nTo find contributing Issuing transactions, the examples use `GET /v1/issuing/transactions` with `2026-10-28.preview; issuing_credit_beta=v1`. Direct uses `funding_obligation_for_account`. Connect platforms set `Stripe-Account` to a connected account ID and use `funding_obligation_for_platform` for a platform obligation, or `funding_obligation_for_account` when the connected account obligation is known (raw lines 212–295).\n\n## Reserve funding, balance, draws, and payouts\n\nStripe holds the reserve as collateral. Its bank-transfer funding instructions specify `destination_balance=issuing_credit_reserved`, distinct from funding the Issuing balance. The guide describes accepted wire or ACH credits and the `topup.succeeded` and `issuing_credit_policy.updated` notifications when funds arrive. The Balance API shows `issuing_credit_reserved`. The reserve draw example tracks `amount_paid_from_reserve`, a BalanceTransfer from the reserve to Issuing, and corresponding outbound and inbound BalanceTransactions (raw lines 298–302 and 324–493).\n\nThe payout example uses `POST /v1/payouts` with `source_type=issuing_credit_reserved`. Stripe immediately sends a webhook indicating the reserve balance reflects the created payout. The guide leaves that event unnamed and separately identifies `issuing_credit_policy.updated` for recalculated exposure. The example describes wire disbursement by the end of the same business day for Tuesday through Friday requests before 10:00 UTC, and likely by the end of the next business day after cutoff. For Monday or post-holiday-weekend requests, even before 10:00 UTC, it describes wire disbursement by the end of the day after the next business day (raw lines 495–582).\n\n## Available spend, declines, and notifications\n\nThe guide calculates a display value for available credit as maximum exposure limit plus the Issuing balance, which can be negative. Past-due obligations beyond the grace period can trigger declines. The `issuing_authorization.created` examples record `approved=false`, `status=closed` and [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|request history]] reasons `past_due_funding_obligation_to_stripe` or `platform_exposure_limit_exceeded`. The maximum-limit section says declines begin when spend meets or exceeds the limit. The numerical example and a following sentence instead describe declines above the limit. The capture leaves exact equality unresolved (raw lines 46–50 and 584–659).\n\nThe guide lists mandatory emails for Stripe-initiated reserve withdrawal, an insufficient-reserve past-due obligation and a negative Issuing balance exceeding 90% of the maximum exposure amount. It also documents an optional configurable percentage threshold on current exposure (raw lines 662–670).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29|December 29, 2026 · Post-fund your integration with Dynamic Reserves]]\n\n- [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "your `FundingObligation` represents your current obligation to Stripe for card spend across all of your connected accounts, or your account if you’re a Direct user.",
+        "location": "L98"
+      },
+      {
+        "text": "You must post a reserve (referred to as “Collateral” in your program agreement) with Stripe to use capital-efficient post-funded card spend.",
+        "location": "L300"
+      },
+      {
+        "text": "You can use the `/v1/payouts` endpoint with `source_balance` set to `issuing_credit_reserved`.",
+        "location": "L497"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3264-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-funding-post-fund-with-dynamic-reserves#December 29, 2026 · Post-fund your integration with Dynamic Reserves|Post-fund your integration with Dynamic Reserves]] — December 2026 Stripe Issuing guide for Connect and Direct programs on posting collateral, paying daily obligations and withdrawing Dynamic Reserves through `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md",
+    "raw_sha256": "a1c0f4db5105ca18a8ccdc9ddba09e6f95551c04e4ed3e6833c9863882bb3987",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3264",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing dated Funding route at line 273 remains accurate. Both full captures support the source, standalone answers and reciprocal caption. The payout instruction changed from `source_type` to `source_balance`, while the preview versions and authorization object labels changed in examples. The source correctly preserves the beta discrepancy and corrects the earlier equality interpretation against November line 640 and December line 639. The payment conditions, reserve draw outcomes, regional exceptions and distinction between payout notification and wire disbursement are grounded. All three current quotes match their stated locations. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3264-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T11:16:28+00:00",
+    "job": "S3264",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "eba72341b3dc9e505c086ba4df526f97bb0d5e5d0e0beea4a3fdfdef9bcfb9ce",
+    "deadline": 165,
+    "bytes": 90163,
+    "thread_sha256": "80eb463137196c38c2de34882e70b8d2b6ca7ff5c567446f8f7db150a5ddc22c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30420,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 193,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:42+00:00",
+    "elapsed": 13.342308124992996,
+    "answer": "5948361344fb33fa9aaaacca84830100ccd0ccca6989582c9c09791f96c90a59"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:28+00:00",
+    "job": "S3264",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "eba72341b3dc9e505c086ba4df526f97bb0d5e5d0e0beea4a3fdfdef9bcfb9ce",
+    "deadline": 165,
+    "bytes": 90163,
+    "thread_sha256": "80eb463137196c38c2de34882e70b8d2b6ca7ff5c567446f8f7db150a5ddc22c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30420,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 193,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:42+00:00",
+    "elapsed": 13.342308124992996,
+    "answer": "5948361344fb33fa9aaaacca84830100ccd0ccca6989582c9c09791f96c90a59"
+  },
+  "source/2/topic-review.json": {
+    "job": "S3264",
+    "attempt": 2,
+    "at": "2026-12-30T11:16:42+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "5cf2197befbad9bf084068879e73a6fba94541cb1190a5c9bc1777d14a90f531",
+    "review": "5948361344fb33fa9aaaacca84830100ccd0ccca6989582c9c09791f96c90a59",
+    "reason": "Topic clear. The existing dated Funding route at line 273 remains accurate. Both full captures support the source, standalone answers and reciprocal caption. The payout instruction changed from `source_type` to `source_balance`, while the preview versions and authorization object labels changed in examples. The source correctly preserves the beta discrepancy and corrects the earlier equality interpretation against November line 640 and December line 639. The payment conditions, reserve draw outcomes, regional exceptions and distinction between payout notification and wire disbursement are grounded. All three current quotes match their stated locations. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 98,
+        "text": "your `FundingObligation` represents your current obligation to Stripe for card spend across all of your connected accounts, or your account if you’re a Direct user."
+      },
+      {
+        "line": 300,
+        "text": "You must post a reserve (referred to as “Collateral” in your program agreement) with Stripe to use capital-efficient post-funded card spend."
+      },
+      {
+        "line": 497,
+        "text": "You can use the `/v1/payouts` endpoint with `source_balance` set to `issuing_credit_reserved`."
+      }
+    ],
+    "summary": "A Connect platform or Direct card program can post collateral and pay Stripe for accrued spend after network capture. To withdraw reserve funds, the December 29, 2026 guide specifies `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+    "details": "- Reserve changes adjust exposure in real time. Only the fixed portion of the maximum exposure limit carries Stripe’s T+2 business-day delay at 20:00 UTC. After a withdrawal, keep the current exposure limit strictly greater than the magnitude of the negative Issuing balance and top up the reserve if necessary (lines 71–94, 140–149).\n- The immediate payout webhook reflects the reserve balance change. `issuing_credit_policy.updated` reports revised limits. The payout example allows extra time for wire disbursement on Mondays or after holiday weekends (lines 509–532, 581).\n\nThe earlier November summary incorrectly described equality as unresolved. Stripe immediately begins declining authorizations when spend meets or exceeds the maximum exposure limit. The examples describing spend above the limit do not exclude equality (November 7, 2026, lines 46–50, 640–642 and December 29, 2026, lines 46–50, 639–641).\n\n> [!warning] Contradiction\n> The guide instructs callers to use `issuing_credit_beta=v2` on all Dynamic Reserves API requests, but both transaction lookup examples use `issuing_credit_beta=v1` (lines 15, 224, 264).",
+    "change": "On November 7, 2026, the payout prose named `v1/payout` and the example called `/v1/payouts`, both with `source_type=issuing_credit_reserved` (lines 497–506). On December 29, 2026, both specify `/v1/payouts` with `source_balance=issuing_credit_reserved` (lines 497–506). The transaction examples moved from `2026-10-28.preview` to `2026-12-16.preview`. The decline examples changed the object label from `issuing_authorization` to `issuing.authorization` while retaining `issuing_authorization.created` (November lines 224, 264–265, 618–647 and December lines 224, 264–265, 617–646).",
+    "locator": "December 29, 2026, lines 15–32, 71–100, 140–210, 212–266, 298–302, 495–532, 581–658",
+    "caption": "December 2026 Stripe Issuing guide for Connect and Direct programs on posting collateral, paying daily obligations and withdrawing Dynamic Reserves through `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+    "definition": "",
+    "answers": [
+      "Under the December 29, 2026 guide, a Connect platform posts collateral and pays Stripe for aggregate connected-account spend after network capture. A Direct user does so for its own account. Connect relationships stay unchanged. The guide lists bank wires as a prerequisite and directs Dynamic Reserves API callers to use `issuing_credit_beta=v2`, although transaction lookup examples show `v1` (lines 15–36, 98–100, 224, 264, 300). Sum `amount_outstanding` across all `unpaid` and `past_due` obligations daily. Pay by each `due_at`, typically 20:00 UTC, on the same weekday or the next business day for weekends and holidays. US programs can also transfer funds from their payments balance through the Dashboard or API, with API access requested from Stripe, or carry forward excess Issuing funds. EMEA charge-card users cannot prefund Issuing and positive balances move to reserve (lines 17, 151–172). Full receipt produces `paid` and an `issuing_funding_obligation.updated` event. Partial payment leaves `unpaid`. After a missed deadline Stripe draws collateral. A sufficient draw pays the obligation. Otherwise it remains `past_due`, with late-fee exposure and a grace deadline of 20:00 UTC the next business day. Stripe declines authorizations after that deadline if the obligation remains past due. After a draw, keep the current exposure limit strictly greater than the magnitude of the negative Issuing balance and top up if necessary. Stripe immediately begins declining authorizations when spend meets or exceeds the maximum exposure limit (lines 140–149, 174–210, 302, 409–425, 599–617, 639–641). To withdraw reserve funds, use `/v1/payouts` with `source_balance=issuing_credit_reserved`. The immediate notification confirms the reserve balance reflects the payout. The example describes separate wire disbursement timing, including extra time on Mondays or after holiday weekends (lines 497–509, 532, 581).",
+      "On November 7, 2026, Stripe’s reserve payout instructions used `source_type=issuing_credit_reserved` and named `v1/payout` in prose while the request called `/v1/payouts`. On December 29, 2026, prose and request agree on `/v1/payouts` with `source_balance=issuing_credit_reserved` (both captures, lines 497–506). Both describe an immediate reserve balance notification, separate exposure updates and the same illustrative wire schedule, including extra time on Mondays or after holiday weekends (November lines 510–533, 582 and December lines 509–532, 581). The Direct and Connect transaction examples moved from `2026-10-28.preview` to `2026-12-16.preview` and retained `issuing_credit_beta=v1` despite the general `v2` instruction. Connect still requires `Stripe-Account` with a connected account ID. Use `funding_obligation_for_platform` for the platform obligation or `funding_obligation_for_account` for a known connected-account obligation. The account placeholder spelling changed (both captures, lines 15, 212–225, 257–266). Both decline examples changed the object label from `issuing_authorization` to `issuing.authorization`, retaining `issuing_authorization.created` and the same decline reasons. Both dates explicitly say declines begin when spend meets or exceeds the maximum exposure limit (November lines 618–659 and December lines 617–658). These example edits establish no new eligibility or runtime requirement. Both dates retain the reserve prerequisite, daily payment rules, next-business-day grace deadline of 20:00 UTC for insufficient collateral and requirement to keep the current exposure limit strictly greater than the magnitude of the negative Issuing balance after a draw (lines 29–32, 140–172, 300)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T11:15:46+00:00",
+    "job": "S3264",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "79b9230f69d57873089acabf015f754b76f5f8d37e56c58c412e7365856b0976",
+    "deadline": 165,
+    "bytes": 86969,
+    "thread_sha256": "c692c02cfdd46c173290edc6fb525a7316f17f14514fb14c663fedce7c87b55a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29507,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1510,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:26+00:00",
+    "elapsed": 39.62796725006774,
+    "answer": "413ff25a6689f66f06d9ba3cfc2fcfc823dcd5c789395b46940e5f072b1fb5c9"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T11:15:46+00:00",
+    "job": "S3264",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "79b9230f69d57873089acabf015f754b76f5f8d37e56c58c412e7365856b0976",
+    "deadline": 165,
+    "bytes": 86969,
+    "thread_sha256": "c692c02cfdd46c173290edc6fb525a7316f17f14514fb14c663fedce7c87b55a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29507,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1510,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:26+00:00",
+    "elapsed": 39.62796725006774,
+    "answer": "413ff25a6689f66f06d9ba3cfc2fcfc823dcd5c789395b46940e5f072b1fb5c9"
+  },
+  "source/approved.json": {
+    "job": "S3264",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3264",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Issuing — Post-fund your integration with Dynamic Reserves\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/funding/post-fund-with-dynamic-reserves\"\nraw_files:\n  - \"stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md\"\n  - \"stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-11-07.md\"\ntags: [stripe, issuing, funding, credit]\n---\n\n## December 29, 2026 · Post-fund your integration with Dynamic Reserves\n\nA Connect platform or Direct card program can post collateral and pay Stripe for accrued spend after network capture. To withdraw reserve funds, the December 29, 2026 guide specifies `/v1/payouts` with `source_balance=issuing_credit_reserved`.\n\n- Reserve changes adjust exposure in real time. Only the fixed portion of the maximum exposure limit carries Stripe’s T+2 business-day delay at 20:00 UTC. After a withdrawal, keep the current exposure limit strictly greater than the magnitude of the negative Issuing balance and top up the reserve if necessary (lines 71–94, 140–149).\n- The immediate payout webhook reflects the reserve balance change. `issuing_credit_policy.updated` reports revised limits. The payout example allows extra time for wire disbursement on Mondays or after holiday weekends (lines 509–532, 581).\n\nThe earlier November summary incorrectly described equality as unresolved. Stripe immediately begins declining authorizations when spend meets or exceeds the maximum exposure limit. The examples describing spend above the limit do not exclude equality (November 7, 2026, lines 46–50, 640–642 and December 29, 2026, lines 46–50, 639–641).\n\n> [!warning] Contradiction\n> The guide instructs callers to use `issuing_credit_beta=v2` on all Dynamic Reserves API requests, but both transaction lookup examples use `issuing_credit_beta=v1` (lines 15, 224, 264).\n\nOn November 7, 2026, the payout prose named `v1/payout` and the example called `/v1/payouts`, both with `source_type=issuing_credit_reserved` (lines 497–506). On December 29, 2026, both specify `/v1/payouts` with `source_balance=issuing_credit_reserved` (lines 497–506). The transaction examples moved from `2026-10-28.preview` to `2026-12-16.preview`. The decline examples changed the object label from `issuing_authorization` to `issuing.authorization` while retaining `issuing_authorization.created` (November lines 224, 264–265, 618–647 and December lines 224, 264–265, 617–646).\n\nEvidence — [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29|Post-fund your integration with Dynamic Reserves, December 29]] · December 29, 2026, lines 15–32, 71–100, 140–210, 212–266, 298–302, 495–532, 581–658\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes dynamic reserve funding for a platform or Direct [[stripe-issuing#Funding|Issuing card program]]. The program can post-fund accrued spend after network capture and use its reserve to vary exposure limits in real time. The guide identifies the typical payment deadline as 20:00 UTC. See [[source-stripe-issuing-funding-post-fund|ordinary post-funding]] for the companion guide and [[source-stripe-issuing-credit-connect-credit-setup|connected-account credit setup]], [[source-stripe-issuing-credit-manage-credit-terms|credit terms]] and [[source-stripe-issuing-credit-manage-account-obligations|account obligations]] for the separate platform-to-business relationship (raw lines 9–32).\n\n## Program CreditPolicy and exposure tiers\n\nStripe sets the program `CreditPolicy` for aggregate connected-account spend or a single Direct account. The current exposure limit is the lesser of `funded_reserve_amount × reserve_multiplier_decimal` and the maximum exposure limit. The guide describes the maximum as a Stripe-set fixed value plus the funded reserve. The policy also supplies the exposure limit currency. Spend above the funded reserve incurs a credit usage fee, and the guide’s example assigns a higher emergency capital fee between the current and maximum limits. Stripe says to treat the additional capacity as emergency capital. The capture gives illustrative thresholds (raw lines 34–50).\n\nStripe describes a T+2 business-day delay at 20:00 UTC for its policy changes and exposes the timestamp at `credit_policy.upcoming_attributes.effective_at`. For the maximum exposure limit, the delay applies only to its fixed portion. Reserve changes alter the maximum dynamically in real time. The guide’s general Dynamic Reserves instruction names `issuing_credit_beta=v2`. The illustrated `GET /v1/issuing/credit_policy` uses `2024-06-20; issuing_credit_beta=v2`. The transaction filter examples below use a different version and beta, and some other fixtures omit the version header (raw lines 16, 52–94, 224, 264, 330–337, 383–386 and 501–515).\n\n## Program obligations and payment\n\nEvery morning the guide says Stripe emits `issuing_funding_obligation.updated` for the program obligation owed to Stripe. Stripe generates obligations daily, including weekends and holidays. Sum `amount_outstanding` across `unpaid` and `past_due` obligations. Weekday obligations fall due that day, and weekend or holiday obligations fall due the next business day. Refer to each obligation’s `due_at` for payment timing. The guide lists same-day wires using [[source-stripe-api-issuing-funding-instructions#Overview|Funding Instructions]] for the Issuing balance, instant US payments balance transfers through the Dashboard or API (contact Stripe for API access), and US carryforward of prefunded or overfunded Issuing funds. It separately says EMEA charge-card users cannot prefund Issuing, and a positive Issuing balance moves to the reserve (raw lines 96–121 and 151–174).\n\nFull payment changes status to `paid`. Partial payment updates the amounts and leaves the example `unpaid`. After a missed deadline Stripe draws from the reserve. A sufficient draw pays the obligation in full. Insufficient reserve leaves it `past_due` with `grace_period_ends_at` at 20:00 UTC on the next business day. The late-payments section says Stripe charges the late payment fee stated in the contract if the obligation becomes past due. The reserve section says an obligation that becomes past due with insufficient reserve might incur a late fee. Repeated late payments can lead to additional penalties, including a lower exposure limit. The late-payment bullets use the shorthand `FundingObligation.updated`. The payment and reserve sections explicitly show `issuing_funding_obligation.updated` (raw lines 119–149, 174–210 and 298–302).\n\nTo find contributing Issuing transactions, the examples use `GET /v1/issuing/transactions` with `2026-10-28.preview; issuing_credit_beta=v1`. Direct uses `funding_obligation_for_account`. Connect platforms set `Stripe-Account` to a connected account ID and use `funding_obligation_for_platform` for a platform obligation, or `funding_obligation_for_account` when the connected account obligation is known (raw lines 212–295).\n\n## Reserve funding, balance, draws, and payouts\n\nStripe holds the reserve as collateral. Its bank-transfer funding instructions specify `destination_balance=issuing_credit_reserved`, distinct from funding the Issuing balance. The guide describes accepted wire or ACH credits and the `topup.succeeded` and `issuing_credit_policy.updated` notifications when funds arrive. The Balance API shows `issuing_credit_reserved`. The reserve draw example tracks `amount_paid_from_reserve`, a BalanceTransfer from the reserve to Issuing, and corresponding outbound and inbound BalanceTransactions (raw lines 298–302 and 324–493).\n\nThe payout example uses `POST /v1/payouts` with `source_type=issuing_credit_reserved`. Stripe immediately sends a webhook indicating the reserve balance reflects the created payout. The guide leaves that event unnamed and separately identifies `issuing_credit_policy.updated` for recalculated exposure. The example describes wire disbursement by the end of the same business day for Tuesday through Friday requests before 10:00 UTC, and likely by the end of the next business day after cutoff. For Monday or post-holiday-weekend requests, even before 10:00 UTC, it describes wire disbursement by the end of the day after the next business day (raw lines 495–582).\n\n## Available spend, declines, and notifications\n\nThe guide calculates a display value for available credit as maximum exposure limit plus the Issuing balance, which can be negative. Past-due obligations beyond the grace period can trigger declines. The `issuing_authorization.created` examples record `approved=false`, `status=closed` and [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|request history]] reasons `past_due_funding_obligation_to_stripe` or `platform_exposure_limit_exceeded`. The maximum-limit section says declines begin when spend meets or exceeds the limit. The numerical example and a following sentence instead describe declines above the limit. The capture leaves exact equality unresolved (raw lines 46–50 and 584–659).\n\nThe guide lists mandatory emails for Stripe-initiated reserve withdrawal, an insufficient-reserve past-due obligation and a negative Issuing balance exceeding 90% of the maximum exposure amount. It also documents an optional configurable percentage threshold on current exposure (raw lines 662–670).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29|December 29, 2026 · Post-fund your integration with Dynamic Reserves]]\n\n- [[raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "your `FundingObligation` represents your current obligation to Stripe for card spend across all of your connected accounts, or your account if you’re a Direct user.",
+          "location": "L98"
+        },
+        {
+          "text": "You must post a reserve (referred to as “Collateral” in your program agreement) with Stripe to use capital-efficient post-funded card spend.",
+          "location": "L300"
+        },
+        {
+          "text": "You can use the `/v1/payouts` endpoint with `source_balance` set to `issuing_credit_reserved`.",
+          "location": "L497"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3264-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-funding-post-fund-with-dynamic-reserves#December 29, 2026 · Post-fund your integration with Dynamic Reserves|Post-fund your integration with Dynamic Reserves]] — December 2026 Stripe Issuing guide for Connect and Direct programs on posting collateral, paying daily obligations and withdrawing Dynamic Reserves through `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md",
+      "raw_sha256": "a1c0f4db5105ca18a8ccdc9ddba09e6f95551c04e4ed3e6833c9863882bb3987",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 98,
+          "text": "your `FundingObligation` represents your current obligation to Stripe for card spend across all of your connected accounts, or your account if you’re a Direct user."
+        },
+        {
+          "line": 300,
+          "text": "You must post a reserve (referred to as “Collateral” in your program agreement) with Stripe to use capital-efficient post-funded card spend."
+        },
+        {
+          "line": 497,
+          "text": "You can use the `/v1/payouts` endpoint with `source_balance` set to `issuing_credit_reserved`."
+        }
+      ],
+      "summary": "A Connect platform or Direct card program can post collateral and pay Stripe for accrued spend after network capture. To withdraw reserve funds, the December 29, 2026 guide specifies `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+      "details": "- Reserve changes adjust exposure in real time. Only the fixed portion of the maximum exposure limit carries Stripe’s T+2 business-day delay at 20:00 UTC. After a withdrawal, keep the current exposure limit strictly greater than the magnitude of the negative Issuing balance and top up the reserve if necessary (lines 71–94, 140–149).\n- The immediate payout webhook reflects the reserve balance change. `issuing_credit_policy.updated` reports revised limits. The payout example allows extra time for wire disbursement on Mondays or after holiday weekends (lines 509–532, 581).\n\nThe earlier November summary incorrectly described equality as unresolved. Stripe immediately begins declining authorizations when spend meets or exceeds the maximum exposure limit. The examples describing spend above the limit do not exclude equality (November 7, 2026, lines 46–50, 640–642 and December 29, 2026, lines 46–50, 639–641).\n\n> [!warning] Contradiction\n> The guide instructs callers to use `issuing_credit_beta=v2` on all Dynamic Reserves API requests, but both transaction lookup examples use `issuing_credit_beta=v1` (lines 15, 224, 264).",
+      "change": "On November 7, 2026, the payout prose named `v1/payout` and the example called `/v1/payouts`, both with `source_type=issuing_credit_reserved` (lines 497–506). On December 29, 2026, both specify `/v1/payouts` with `source_balance=issuing_credit_reserved` (lines 497–506). The transaction examples moved from `2026-10-28.preview` to `2026-12-16.preview`. The decline examples changed the object label from `issuing_authorization` to `issuing.authorization` while retaining `issuing_authorization.created` (November lines 224, 264–265, 618–647 and December lines 224, 264–265, 617–646).",
+      "locator": "December 29, 2026, lines 15–32, 71–100, 140–210, 212–266, 298–302, 495–532, 581–658",
+      "caption": "December 2026 Stripe Issuing guide for Connect and Direct programs on posting collateral, paying daily obligations and withdrawing Dynamic Reserves through `/v1/payouts` with `source_balance=issuing_credit_reserved`.",
+      "definition": "",
+      "answers": [
+        "Under the December 29, 2026 guide, a Connect platform posts collateral and pays Stripe for aggregate connected-account spend after network capture. A Direct user does so for its own account. Connect relationships stay unchanged. The guide lists bank wires as a prerequisite and directs Dynamic Reserves API callers to use `issuing_credit_beta=v2`, although transaction lookup examples show `v1` (lines 15–36, 98–100, 224, 264, 300). Sum `amount_outstanding` across all `unpaid` and `past_due` obligations daily. Pay by each `due_at`, typically 20:00 UTC, on the same weekday or the next business day for weekends and holidays. US programs can also transfer funds from their payments balance through the Dashboard or API, with API access requested from Stripe, or carry forward excess Issuing funds. EMEA charge-card users cannot prefund Issuing and positive balances move to reserve (lines 17, 151–172). Full receipt produces `paid` and an `issuing_funding_obligation.updated` event. Partial payment leaves `unpaid`. After a missed deadline Stripe draws collateral. A sufficient draw pays the obligation. Otherwise it remains `past_due`, with late-fee exposure and a grace deadline of 20:00 UTC the next business day. Stripe declines authorizations after that deadline if the obligation remains past due. After a draw, keep the current exposure limit strictly greater than the magnitude of the negative Issuing balance and top up if necessary. Stripe immediately begins declining authorizations when spend meets or exceeds the maximum exposure limit (lines 140–149, 174–210, 302, 409–425, 599–617, 639–641). To withdraw reserve funds, use `/v1/payouts` with `source_balance=issuing_credit_reserved`. The immediate notification confirms the reserve balance reflects the payout. The example describes separate wire disbursement timing, including extra time on Mondays or after holiday weekends (lines 497–509, 532, 581).",
+        "On November 7, 2026, Stripe’s reserve payout instructions used `source_type=issuing_credit_reserved` and named `v1/payout` in prose while the request called `/v1/payouts`. On December 29, 2026, prose and request agree on `/v1/payouts` with `source_balance=issuing_credit_reserved` (both captures, lines 497–506). Both describe an immediate reserve balance notification, separate exposure updates and the same illustrative wire schedule, including extra time on Mondays or after holiday weekends (November lines 510–533, 582 and December lines 509–532, 581). The Direct and Connect transaction examples moved from `2026-10-28.preview` to `2026-12-16.preview` and retained `issuing_credit_beta=v1` despite the general `v2` instruction. Connect still requires `Stripe-Account` with a connected account ID. Use `funding_obligation_for_platform` for the platform obligation or `funding_obligation_for_account` for a known connected-account obligation. The account placeholder spelling changed (both captures, lines 15, 212–225, 257–266). Both decline examples changed the object label from `issuing_authorization` to `issuing.authorization`, retaining `issuing_authorization.created` and the same decline reasons. Both dates explicitly say declines begin when spend meets or exceeds the maximum exposure limit (November lines 618–659 and December lines 617–658). These example edits establish no new eligibility or runtime requirement. Both dates retain the reserve prerequisite, daily payment rules, next-business-day grace deadline of 20:00 UTC for insufficient collateral and requirement to keep the current exposure limit strictly greater than the magnitude of the negative Issuing balance after a draw (lines 29–32, 140–172, 300)."
+      ]
+    },
+    "review": {
+      "job_id": "S3264",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing dated Funding route at line 273 remains accurate. Both full captures support the source, standalone answers and reciprocal caption. The payout instruction changed from `source_type` to `source_balance`, while the preview versions and authorization object labels changed in examples. The source correctly preserves the beta discrepancy and corrects the earlier equality interpretation against November line 640 and December line 639. The payment conditions, reserve draw outcomes, regional exceptions and distinction between payout notification and wire disbursement are grounded. All three current quotes match their stated locations. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3264-route"
+      ]
+    },
+    "review_sha256": "5948361344fb33fa9aaaacca84830100ccd0ccca6989582c9c09791f96c90a59",
+    "worker_sha256": "413ff25a6689f66f06d9ba3cfc2fcfc823dcd5c789395b46940e5f072b1fb5c9",
+    "baseline": "f02c5f67bb3078c0263acdc1e2ad0c50c2c62976c7923ca15a4e234bc9c28140"
+  }
+}

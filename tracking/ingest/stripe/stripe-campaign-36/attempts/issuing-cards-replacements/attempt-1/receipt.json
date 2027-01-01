@@ -1,0 +1,80 @@
+{
+  "job_id": "issuing-cards-replacements",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/cards/replacements",
+  "raw_path": "raw/stripe-issuing-cards-replacements-2026-11-07.md",
+  "raw_sha256": "2e1b63257b97d8d564a20d03ba743ab6e2d27c1f38f96860852d76b9459dca05",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 63
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Activating the replacement card cancels the original card if it isn’t already canceled.",
+      "location": "raw/stripe-issuing-cards-replacements-2026-11-07.md:25"
+    },
+    {
+      "text": "Stripe doesn’t automatically replace expiring cards.",
+      "location": "raw/stripe-issuing-cards-replacements-2026-11-07.md:27"
+    },
+    {
+      "text": "We need to cancel the original cards before we can create the replacement card.",
+      "location": "raw/stripe-issuing-cards-replacements-2026-11-07.md:40"
+    },
+    {
+      "text": "Authorizations made on the original cards are migrated to the replacements, but might still clear on the original cards.",
+      "location": "raw/stripe-issuing-cards-replacements-2026-11-07.md:51"
+    },
+    {
+      "text": "Stripe doesn’t update businesses with the new card number, expiration, and security code of a replacement card if the old card is marked as being lost or stolen.",
+      "location": "raw/stripe-issuing-cards-replacements-2026-11-07.md:63"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Links to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing Card entries",
+      "finding": "Indexes Card Create and Object references without the replacement guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards",
+      "finding": "Indexes both references and separates activation and cancellation at Card level from Cardholder status."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-create.md",
+      "scope": "Replacement and optional fields",
+      "finding": "Covers API input relationships and allowed replacement reasons, without network-side or card-on-file outcomes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-object.md",
+      "scope": "Card activation and cancellation",
+      "finding": "Covers `replaced_by` and `replacement_for`, original lost/stolen marking, and separate activation and cancellation rules."
+    }
+  ],
+  "findings": [
+    "The guide distinguishes expired, damaged and lost/stolen replacement. Expired and damaged retain the original number, while lost/stolen get a new number. All get new expiration and security code (raw lines 9-25 and 49-51).",
+    "The usable original can continue to work until the replacement is activated in the expiration/damage flow if it is unexpired and undamaged enough. Activation cancels the old card if still uncanceled. Users must handle impending expirations and replacement themselves. Lost/stolen originals must be canceled before creating replacements (raw lines 23-40).",
+    "Replacement cards need activation. Original authorizations migrate but still might clear on the original (raw lines 49-51).",
+    "Card-on-file updates apply to many programs, including eligible expired/damaged continuation, while Stripe does not send new card details to businesses when the original is marked lost/stolen (raw lines 53-63).",
+    "Dashboard/API branch links supply navigation. Detailed procedure is outside these captured index variants (raw lines 29-47)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing API paths lack a navigable operational comparison of credential changes, cancellation and activation order, pending clearance and merchant updater treatment.",
+  "proposed_routing": "Add a November 2026 card replacement behavior section to wiki/sources/source-stripe-api-issuing-cards-create.md alongside Replacement and optional fields, and link from the Card object activation/cancellation section, Issuing concept and provider index. Scope inputs to the API captures and replacement outcomes to this guide.",
+  "uncertainties": [
+    "No list of eligible programs or merchants, merchant refresh timing, criteria for where original authorizations clear, update retry guidance or full Dashboard/API variant procedures is captured.",
+    "Keep expired cards explicitly unable to continue use. The overlap applies only where the original remains usable and unexpired."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/cards/replacements distinguishes expiration/damage, which retain the card number, from lost/stolen replacements with a new number. All get new security codes and dates (raw lines 9-25 and raw lines 49-51). Before replacement activation, an old card in the expiry/damage flow may remain usable only when valid and undamaged enough. Activating the replacement cancels the original if still uncanceled. Stripe does not automatically replace expiring cards, and a lost/stolen original must be canceled before replacement creation (raw lines 23-40). All replacement cards require activation, and migrated authorizations may still clear on the original (raw lines 49-51). Card-on-file updates cover many programs and help eligible expiry/damage recurring or stored payments continue. Stripe does not send replacement credentials to businesses when the original was marked lost or stolen (raw lines 53-63). The capture leaves program coverage, updater timing and clearance conditions unspecified.",
+    "Q2": "https://docs.stripe.com/issuing/cards/replacements should be source_required. Add dated operational behavior to the existing Card Create Replacement and optional fields route, linking from Card activation and cancellation on the Card object source. Those paths already establish replacement inputs, card linking fields and statuses. The guide supplies credential continuity versus reissue, separate cancellation order, original authorization clearance possibility and program-qualified merchant updates (raw lines 15-27, raw line 40, raw lines 49-63). Preserve the lost/stolen exception and limited claim about where an authorization clears. Dashboard/API variant links are navigation only (raw lines 29-47)."
+  }
+}

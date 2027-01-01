@@ -1,0 +1,36 @@
+{
+  "job_id": "custom-objects-apps-and-workflows",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Custom Objects in Apps and Workflows\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/custom-objects/apps-and-workflows\"\nraw_files:\n  - \"stripe-custom-objects-apps-and-workflows-2026-11-07.md\"\ntags: [stripe, custom-objects, stripe-apps, workflows, private-preview]\n---\n\n## November 2026 Stripe custom objects in apps and workflows\n\nThe November 7 [[stripe|Stripe]] guide describes React UI extensions that read or write custom object records as full-page apps or Dashboard drawers. A full-page app requires `@stripe/ui-extension-sdk` 9.2.1 or later and can use the `stripe.dashboard.fullpage` viewport. During private preview, use a private app installed in your own account. Its UI needs no custom-object permission in the manifest. Stripe's native Custom objects pages are read-only and have no extension viewport. Requests from UI running in local `stripe apps start` get HTTP 403 in this preview, so test the installed version. [UI setup](../../raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md#L11-L39) · [Preview conditions](../../raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md#L105-L112)\n\n### Read and write from Dashboard UI\n\nCall `/v2/extend/objects/<plural_name>` using the UI extension SDK's `createHttpClient()` and `makeRequest()`. Standard Stripe SDKs lack these endpoints. Use `AUTHORIZATION_VALUE` with the signed-in team member's Dashboard session. Send `Stripe-Version` on every request, including delete. Send `Stripe-Custom-Object-Versions` on all record requests except delete. The fixture uses `2026-10-28.preview` and `support_tickets@0.0.1`. Omitted fields keep their values in an update. `makeRequest()` resolves on error responses, so check `getStatusCode()` before using the body. After a write, show the returned record or retrieve by ID because search can lag. [UI example and status checks](../../raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md#L50-L103) · [Records header and Delete contract](../../raw/stripe-custom-objects-records-2026-11-07.md#L22-L24) · [Delete example](../../raw/stripe-custom-objects-records-2026-11-07.md#L98-L105)\n\n### Workflow triggers, steps and versions\n\n- Create or update records from steps, or trigger a workflow when a record of the selected definition is created or updated. Conditions may read the record's current fields. A typed `Ref<PaymentIntent>` provides the referenced resource to later steps; a plain string ID lacks that behavior.\n- All custom object steps and triggers from one app share the latest version selected when the first such step or trigger was added. Publishing a new definition version leaves that pin in place. To repin, remove every such step and trigger from the app, then add them again.\n- An update-triggered workflow runs on every update while the conditions match, including when the update leaves the condition's field unchanged. Design repeat-safe steps.\n- Preview Workflows lack a custom-object search or filtering step. A deletion-triggered run is blocked because it cannot retrieve the deleted record, as is a run whose record is deleted before retrieval. Manual runs with custom-object steps fail with HTTP 403. The manual restriction leaves event-triggered runs unaffected. Currency fields appear as codes and monetary fields do not link amount and currency.\n\n[Workflow behavior and preview limits](../../raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md#L114-L132)\n\n## Related Pages\n\n- [[stripe-apps#Application Model]]\n- [[source-stripe-custom-objects#November 2026 Stripe custom objects overview]]\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]]\n- [[source-stripe-api-changelog#April 2026 preview Workflows API invocation]] — separately dated programmatic invocation release. The November custom-object guide gives its own manual and event-run scopes.\n\n## Raw Sources\n\n- [[raw/stripe-custom-objects-apps-and-workflows-2026-11-07|Custom objects in Stripe Apps and Workflows guide]]\n",
+  "quotes": [
+    {
+      "text": "Full-page apps require `@stripe/ui-extension-sdk` 9.2.1 or later.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:39"
+    },
+    {
+      "text": "`makeRequest()` also resolves for error responses.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:102"
+    },
+    {
+      "text": "During `stripe apps start`, custom object requests from your UI return a 403 error.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:112"
+    },
+    {
+      "text": "including updates that don’t change the field your condition checks.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:123"
+    },
+    {
+      "text": "Running a workflow manually fails with a 403 error when it has custom object steps.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:131"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md",
+  "raw_sha256": "b0e68ec73ca874510e6adc53b7b865093a3783c64edb0248c9f91cc413f76ea8",
+  "status": "candidate_ready"
+}

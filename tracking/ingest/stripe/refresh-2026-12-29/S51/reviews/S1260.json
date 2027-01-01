@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1260",
+    "stage": "source",
+    "raw_sha256": "1631c33662e81d7e02b2fff36140888ecd0289994cbdd22f947bed56b436bbd8",
+    "result_sha256": "5680ea639cd4a1cd0bc0b3fa0d2855f721079b11fd92f9944689e4a9df7bff23",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1260",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-flat-fee-overages.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based-v1/use-cases/flat-fee-and-overages",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29.md",
+    "raw_sha256": "1631c33662e81d7e02b2fff36140888ecd0289994cbdd22f947bed56b436bbd8",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "41c831af79f280d41f05349d5f3e8ee64015b7f34cd8042b0843c351cb7c0587",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1260",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Set Up a Flat Fee and Overages Pricing Model\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-v1/use-cases/flat-fee-and-overages\"\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-11-07.md\"\n  - \"stripe-usage-based-billing-flat-fee-overages-2025.md\"\ntags: [stripe, billing, usage-based, meters, subscriptions, pricing, flat-fee, tiered]\n---\n\n## December 29, 2026 · Set up a flat fee and overages pricing model\n\nStripe’s Hypernian example combines a $100 monthly license with a graduated metered price on one subscription. A Billing Meter sums token usage, with the first 1,000 units included and overages billed in arrears.\n\n- Create the sum meter first and attach it through `recurring.meter`. Use `customer_account` for a customer-configured Account or `customer` for a Customer. The test event shows `CUSTOMER_ID` only. For usage summaries, pass the Account ID as `customer` when using Accounts v2. Recent events can take time to appear in previews and summaries.\n- The separate license is due upfront. The second invoice combines prior usage and the next license fee. Alternatively, set the first tier’s flat fee to $100 to bill the initial license at month-end.\n\n> [!warning] Contradiction\n> Line 64 says $0.04 per hundred units, while line 79 says $0.04 per unit starting at 1,001 and line 112 sets `tiers[1][unit_amount_decimal]=4` in USD. Confirm the intended billing unit before configuring the price.\n> Line 223 says flexible mode omits metered lines without prior usage and creates an invoice only for backdated accrued usage or pending invoice items. It does not explain how that restriction applies to the upfront license at line 80. Do not assume the mixed subscription skips its first invoice. Classic mode shows zero-value metered lines.\n\nOn 2026-11-07, line 174 named Connect users for Accounts v2 general availability. On 2026-12-29, line 174 names Connect and Global Payouts. Both describe public preview for other Stripe users and require preview participants to specify a preview version. The Account creation example changed from `2026-10-28.preview` to `2026-12-16.preview` (line 191 in both). The subscription example renamed `CUSTOMERACCOUNT_ID` to `CUSTOMER_ACCOUNT_ID` without changing `customer_account` (line 245 in both). Quoting the summary argument at line 327 and revising the introduction at line 9 do not change the documented billing steps.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29|Set up a flat fee and overages pricing model, December 29]] · 2026-12-29 lines 49–57, 64–83 and 99–155 cover the meter and prices. Lines 172–201 and 219–257 cover Accounts v2 scope, version and subscription setup. Lines 280–284, 306 and 318–329 cover test usage, preview delays and summaries.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nEnd-to-end Hypernian example for a flat fee plus overages: a sum meter, graduated metered price with the first 1,000 units included, separate $100 monthly licensed price, and both prices on one subscription. The captured guide creates a Billing Meter, links it through `recurring.meter`, and submits meter events, despite `usage-based-v1` in its URL. This is a documented example, not a verified invoice or payment run.\n\n## Key Details\n\n### Two-product approach\n\n**Product 1 — metered usage (overages):**\n- `billing_scheme: 'tiered'`, `tiers_mode: 'graduated'`, `usage_type: 'metered'`\n- Tiers: first 1,000 units at zero, then an API `unit_amount_decimal=4` in USD minor units; the Dashboard example says 0.04 USD per unit above 1,000. Both captures also contain contradictory prose saying 0.04 USD per hundred units, so the intended unit basis needs confirmation before implementation.\n- References the sum meter via `recurring.meter`. The November curl example creates it at `/v1/billing/meters` and reports events at `/v1/billing/meter_events`.\n- The May Node example used `Decimal.from()` for tier monetary values; the November curl example sends numeric form values. The Node syntax is example-specific, not a universal requirement.\n\n**Product 2 — license fee (flat):**\n- `billing_scheme: 'per_unit'`, `usage_type: 'licensed'`, `unit_amount_decimal=10000` for the $100 USD monthly example.\n- No meter — standard recurring flat price. The May Node example expresses the amount as `Decimal.from('10000')`.\n\n**Subscription:** Two items carry the licensed and usage price IDs. The November guide shows `customer_account` for a customer-configured Account and `customer` for a Customer object. The Accounts v2 API is generally available for Connect users and in public preview for other Stripe users; preview participants need a preview version. This is capture-specific eligibility guidance, not evidence that a particular account is enabled. The meter-event sample still uses `CUSTOMER_ID`, so it does not demonstrate an Account v2 event payload end to end.\n\n### Invoice timing\n\nIn the guide's two-product example, the license fee is charged at the beginning of the month and the second invoice combines prior-month usage fees with the upcoming license fee. Under `billing_mode=flexible`, the first invoice excludes metered lines without prior usage; classic mode shows zero-value metered lines. The guide's separate statement that an invoice is created only for backdated usage or pending invoice items is ambiguous for a subscription that also has an upfront licensed price. Do not apply it as a blanket no-first-invoice rule for the mixed-price example. No invoice creation or payment was executed in this capture. Meter events and summaries process asynchronously.\n\n### Alternative single-product approach\n\nSet a $100 flat amount on the first graduated tier row to place the initial flat fee at period end alongside usage, instead of using the separate licensed-price example with an upfront fee.\n\n> [!warning] Contradiction\n> Both the May and November captures say 0.04 USD per hundred units in pricing prose, while their Dashboard tier examples say 0.04 USD per unit and their API tier amount is `unit_amount_decimal=4` for USD. The captures do not establish a resolved rate by live execution.\n\n## Related\n\n- [[stripe]] — company and payments platform context.\n- [[stripe-usage-based-billing]] — usage-based billing concept and pricing model context.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29|December 29, 2026 · Set up a flat fee and overages pricing model]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-11-07]] — November 7, 2026 capture with curl examples and Accounts v2/Customers v1 paths.\n- [[raw/stripe-usage-based-billing-flat-fee-overages-2025]] — historical May capture with Node SDK examples and the same rate wording conflict.\n",
+    "quotes": [
+      {
+        "text": "A customer’s second invoice contains their usage fees from the previous month and their license fee for the upcoming month.",
+        "location": "L80"
+      },
+      {
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+        "location": "L174"
+      },
+      {
+        "text": "Stripe-Version: 2026-12-16.preview",
+        "location": "L191"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1260-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-flat-fee-overages#December 29, 2026 · Set up a flat fee and overages pricing model|Set up a flat fee and overages pricing model]] — Stripe’s December 2026 flat fee and overages guide covers Billing Meters, invoice timing, conflicting rate units and Accounts v2 customer setup.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29.md",
+    "raw_sha256": "1631c33662e81d7e02b2fff36140888ecd0289994cbdd22f947bed56b436bbd8",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1260",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the pricing setup, invoice timing qualifications and unresolved overage unit conflict. The chapter and standalone answers accurately distinguish the expanded Accounts v2 availability wording at line 174 from the example version and placeholder changes at lines 191 and 245. They preserve the preview requirement without inferring individual eligibility or a mandatory upgrade. All three quotes match their current locators. The reciprocal link targets the correct dated chapter and existing concept section. Local checks reported no findings, and the independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1260-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:33:19+00:00",
+    "job": "S1260",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0a9ddac3b8563ec826df0191e98bf17282614491d2a7416cadf9751fca762acd",
+    "deadline": 165,
+    "bytes": 68668,
+    "thread_sha256": "36026be35250d3336f13397169b3d8640b20af98960fc98f2f74ce7109f0358d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25258,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 177,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:34+00:00",
+    "elapsed": 15.01083058398217,
+    "answer": "3e6685a1ea23fb09ab522ea8209ad195aca7b4ebe489f785dbd48d124ae61dab"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:33:19+00:00",
+    "job": "S1260",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0a9ddac3b8563ec826df0191e98bf17282614491d2a7416cadf9751fca762acd",
+    "deadline": 165,
+    "bytes": 68668,
+    "thread_sha256": "36026be35250d3336f13397169b3d8640b20af98960fc98f2f74ce7109f0358d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25258,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 177,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:34+00:00",
+    "elapsed": 15.01083058398217,
+    "answer": "3e6685a1ea23fb09ab522ea8209ad195aca7b4ebe489f785dbd48d124ae61dab"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 80,
+        "text": "A customer’s second invoice contains their usage fees from the previous month and their license fee for the upcoming month."
+      },
+      {
+        "line": 174,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      },
+      {
+        "line": 191,
+        "text": "Stripe-Version: 2026-12-16.preview"
+      }
+    ],
+    "summary": "Stripe’s Hypernian example combines a $100 monthly license with a graduated metered price on one subscription. A Billing Meter sums token usage, with the first 1,000 units included and overages billed in arrears.",
+    "details": "- Create the sum meter first and attach it through `recurring.meter`. Use `customer_account` for a customer-configured Account or `customer` for a Customer. The test event shows `CUSTOMER_ID` only. For usage summaries, pass the Account ID as `customer` when using Accounts v2. Recent events can take time to appear in previews and summaries.\n- The separate license is due upfront. The second invoice combines prior usage and the next license fee. Alternatively, set the first tier’s flat fee to $100 to bill the initial license at month-end.\n\n> [!warning] Contradiction\n> Line 64 says $0.04 per hundred units, while line 79 says $0.04 per unit starting at 1,001 and line 112 sets `tiers[1][unit_amount_decimal]=4` in USD. Confirm the intended billing unit before configuring the price.\n> Line 223 says flexible mode omits metered lines without prior usage and creates an invoice only for backdated accrued usage or pending invoice items. It does not explain how that restriction applies to the upfront license at line 80. Do not assume the mixed subscription skips its first invoice. Classic mode shows zero-value metered lines.",
+    "change": "On 2026-11-07, line 174 named Connect users for Accounts v2 general availability. On 2026-12-29, line 174 names Connect and Global Payouts. Both describe public preview for other Stripe users and require preview participants to specify a preview version. The Account creation example changed from `2026-10-28.preview` to `2026-12-16.preview` (line 191 in both). The subscription example renamed `CUSTOMERACCOUNT_ID` to `CUSTOMER_ACCOUNT_ID` without changing `customer_account` (line 245 in both). Quoting the summary argument at line 327 and revising the introduction at line 9 do not change the documented billing steps.",
+    "locator": "2026-12-29 lines 49–57, 64–83 and 99–155 cover the meter and prices. Lines 172–201 and 219–257 cover Accounts v2 scope, version and subscription setup. Lines 280–284, 306 and 318–329 cover test usage, preview delays and summaries.",
+    "caption": "Stripe’s December 2026 flat fee and overages guide covers Billing Meters, invoice timing, conflicting rate units and Accounts v2 customer setup.",
+    "definition": "",
+    "answers": [
+      "Use the 2026-12-29 guide to combine a $100 monthly license with usage billed in arrears. Create a sum meter, attach it through `recurring.meter` to a graduated price with 1,000 included units, and add both prices to the customer’s subscription (lines 24–30, 49–57, 77–83, 99–114, 147–155 and 240–257). Confirm the overage unit before implementation. Line 64 says $0.04 per hundred units, but line 79 says $0.04 per unit above 1,000 and line 112 sets `unit_amount_decimal` to `4` for that USD tier. For Accounts v2, the guide lists Connect and Global Payouts as generally available and other Stripe users as in public preview. Preview participants must specify a preview version (lines 174–176).",
+      "The 2026-11-07 guide listed Connect users for Accounts v2 general availability and showed `2026-10-28.preview` for Account creation (lines 174 and 191). The 2026-12-29 guide adds Global Payouts to that description and shows `2026-12-16.preview` (lines 174 and 191). Both require other Stripe users in public preview to specify a preview version. Check which scope applies before copying the example. The captures establish neither individual eligibility nor a mandatory version upgrade. At line 245 in both captures, the example variable changed from `CUSTOMERACCOUNT_ID` to `CUSTOMER_ACCOUNT_ID`, while the subscription parameter remains `customer_account`. The overage unit conflict remains unresolved in both captures (lines 64, 79 and 112)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1260",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "27a509872e32909bbd6537e0ff72449badda1c69e1453713858fdc24eccb5a84",
+    "deadline": 165,
+    "bytes": 61952,
+    "thread_sha256": "601912bc663a56e3a20ccbc7534ff9fc78490b5c094b1af81a0e052d4aee0273",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23444,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1007,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:19+00:00",
+    "elapsed": 33.584509334061295,
+    "answer": "a805448357ad925b3932758139d49e388e9887cd871fb5be2150df3efc28bc6a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1260",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "27a509872e32909bbd6537e0ff72449badda1c69e1453713858fdc24eccb5a84",
+    "deadline": 165,
+    "bytes": 61952,
+    "thread_sha256": "601912bc663a56e3a20ccbc7534ff9fc78490b5c094b1af81a0e052d4aee0273",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23444,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1007,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:19+00:00",
+    "elapsed": 33.584509334061295,
+    "answer": "a805448357ad925b3932758139d49e388e9887cd871fb5be2150df3efc28bc6a"
+  },
+  "source/approved.json": {
+    "job": "S1260",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1260",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Set Up a Flat Fee and Overages Pricing Model\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-v1/use-cases/flat-fee-and-overages\"\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-11-07.md\"\n  - \"stripe-usage-based-billing-flat-fee-overages-2025.md\"\ntags: [stripe, billing, usage-based, meters, subscriptions, pricing, flat-fee, tiered]\n---\n\n## December 29, 2026 · Set up a flat fee and overages pricing model\n\nStripe’s Hypernian example combines a $100 monthly license with a graduated metered price on one subscription. A Billing Meter sums token usage, with the first 1,000 units included and overages billed in arrears.\n\n- Create the sum meter first and attach it through `recurring.meter`. Use `customer_account` for a customer-configured Account or `customer` for a Customer. The test event shows `CUSTOMER_ID` only. For usage summaries, pass the Account ID as `customer` when using Accounts v2. Recent events can take time to appear in previews and summaries.\n- The separate license is due upfront. The second invoice combines prior usage and the next license fee. Alternatively, set the first tier’s flat fee to $100 to bill the initial license at month-end.\n\n> [!warning] Contradiction\n> Line 64 says $0.04 per hundred units, while line 79 says $0.04 per unit starting at 1,001 and line 112 sets `tiers[1][unit_amount_decimal]=4` in USD. Confirm the intended billing unit before configuring the price.\n> Line 223 says flexible mode omits metered lines without prior usage and creates an invoice only for backdated accrued usage or pending invoice items. It does not explain how that restriction applies to the upfront license at line 80. Do not assume the mixed subscription skips its first invoice. Classic mode shows zero-value metered lines.\n\nOn 2026-11-07, line 174 named Connect users for Accounts v2 general availability. On 2026-12-29, line 174 names Connect and Global Payouts. Both describe public preview for other Stripe users and require preview participants to specify a preview version. The Account creation example changed from `2026-10-28.preview` to `2026-12-16.preview` (line 191 in both). The subscription example renamed `CUSTOMERACCOUNT_ID` to `CUSTOMER_ACCOUNT_ID` without changing `customer_account` (line 245 in both). Quoting the summary argument at line 327 and revising the introduction at line 9 do not change the documented billing steps.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29|Set up a flat fee and overages pricing model, December 29]] · 2026-12-29 lines 49–57, 64–83 and 99–155 cover the meter and prices. Lines 172–201 and 219–257 cover Accounts v2 scope, version and subscription setup. Lines 280–284, 306 and 318–329 cover test usage, preview delays and summaries.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nEnd-to-end Hypernian example for a flat fee plus overages: a sum meter, graduated metered price with the first 1,000 units included, separate $100 monthly licensed price, and both prices on one subscription. The captured guide creates a Billing Meter, links it through `recurring.meter`, and submits meter events, despite `usage-based-v1` in its URL. This is a documented example, not a verified invoice or payment run.\n\n## Key Details\n\n### Two-product approach\n\n**Product 1 — metered usage (overages):**\n- `billing_scheme: 'tiered'`, `tiers_mode: 'graduated'`, `usage_type: 'metered'`\n- Tiers: first 1,000 units at zero, then an API `unit_amount_decimal=4` in USD minor units; the Dashboard example says 0.04 USD per unit above 1,000. Both captures also contain contradictory prose saying 0.04 USD per hundred units, so the intended unit basis needs confirmation before implementation.\n- References the sum meter via `recurring.meter`. The November curl example creates it at `/v1/billing/meters` and reports events at `/v1/billing/meter_events`.\n- The May Node example used `Decimal.from()` for tier monetary values; the November curl example sends numeric form values. The Node syntax is example-specific, not a universal requirement.\n\n**Product 2 — license fee (flat):**\n- `billing_scheme: 'per_unit'`, `usage_type: 'licensed'`, `unit_amount_decimal=10000` for the $100 USD monthly example.\n- No meter — standard recurring flat price. The May Node example expresses the amount as `Decimal.from('10000')`.\n\n**Subscription:** Two items carry the licensed and usage price IDs. The November guide shows `customer_account` for a customer-configured Account and `customer` for a Customer object. The Accounts v2 API is generally available for Connect users and in public preview for other Stripe users; preview participants need a preview version. This is capture-specific eligibility guidance, not evidence that a particular account is enabled. The meter-event sample still uses `CUSTOMER_ID`, so it does not demonstrate an Account v2 event payload end to end.\n\n### Invoice timing\n\nIn the guide's two-product example, the license fee is charged at the beginning of the month and the second invoice combines prior-month usage fees with the upcoming license fee. Under `billing_mode=flexible`, the first invoice excludes metered lines without prior usage; classic mode shows zero-value metered lines. The guide's separate statement that an invoice is created only for backdated usage or pending invoice items is ambiguous for a subscription that also has an upfront licensed price. Do not apply it as a blanket no-first-invoice rule for the mixed-price example. No invoice creation or payment was executed in this capture. Meter events and summaries process asynchronously.\n\n### Alternative single-product approach\n\nSet a $100 flat amount on the first graduated tier row to place the initial flat fee at period end alongside usage, instead of using the separate licensed-price example with an upfront fee.\n\n> [!warning] Contradiction\n> Both the May and November captures say 0.04 USD per hundred units in pricing prose, while their Dashboard tier examples say 0.04 USD per unit and their API tier amount is `unit_amount_decimal=4` for USD. The captures do not establish a resolved rate by live execution.\n\n## Related\n\n- [[stripe]] — company and payments platform context.\n- [[stripe-usage-based-billing]] — usage-based billing concept and pricing model context.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29|December 29, 2026 · Set up a flat fee and overages pricing model]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-11-07]] — November 7, 2026 capture with curl examples and Accounts v2/Customers v1 paths.\n- [[raw/stripe-usage-based-billing-flat-fee-overages-2025]] — historical May capture with Node SDK examples and the same rate wording conflict.\n",
+      "quotes": [
+        {
+          "text": "A customer’s second invoice contains their usage fees from the previous month and their license fee for the upcoming month.",
+          "location": "L80"
+        },
+        {
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+          "location": "L174"
+        },
+        {
+          "text": "Stripe-Version: 2026-12-16.preview",
+          "location": "L191"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1260-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-usage-based-billing-flat-fee-overages#December 29, 2026 · Set up a flat fee and overages pricing model|Set up a flat fee and overages pricing model]] — Stripe’s December 2026 flat fee and overages guide covers Billing Meters, invoice timing, conflicting rate units and Accounts v2 customer setup.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-v1-use-cases-flat-fee-and-overages-2026-12-29.md",
+      "raw_sha256": "1631c33662e81d7e02b2fff36140888ecd0289994cbdd22f947bed56b436bbd8",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 80,
+          "text": "A customer’s second invoice contains their usage fees from the previous month and their license fee for the upcoming month."
+        },
+        {
+          "line": 174,
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+        },
+        {
+          "line": 191,
+          "text": "Stripe-Version: 2026-12-16.preview"
+        }
+      ],
+      "summary": "Stripe’s Hypernian example combines a $100 monthly license with a graduated metered price on one subscription. A Billing Meter sums token usage, with the first 1,000 units included and overages billed in arrears.",
+      "details": "- Create the sum meter first and attach it through `recurring.meter`. Use `customer_account` for a customer-configured Account or `customer` for a Customer. The test event shows `CUSTOMER_ID` only. For usage summaries, pass the Account ID as `customer` when using Accounts v2. Recent events can take time to appear in previews and summaries.\n- The separate license is due upfront. The second invoice combines prior usage and the next license fee. Alternatively, set the first tier’s flat fee to $100 to bill the initial license at month-end.\n\n> [!warning] Contradiction\n> Line 64 says $0.04 per hundred units, while line 79 says $0.04 per unit starting at 1,001 and line 112 sets `tiers[1][unit_amount_decimal]=4` in USD. Confirm the intended billing unit before configuring the price.\n> Line 223 says flexible mode omits metered lines without prior usage and creates an invoice only for backdated accrued usage or pending invoice items. It does not explain how that restriction applies to the upfront license at line 80. Do not assume the mixed subscription skips its first invoice. Classic mode shows zero-value metered lines.",
+      "change": "On 2026-11-07, line 174 named Connect users for Accounts v2 general availability. On 2026-12-29, line 174 names Connect and Global Payouts. Both describe public preview for other Stripe users and require preview participants to specify a preview version. The Account creation example changed from `2026-10-28.preview` to `2026-12-16.preview` (line 191 in both). The subscription example renamed `CUSTOMERACCOUNT_ID` to `CUSTOMER_ACCOUNT_ID` without changing `customer_account` (line 245 in both). Quoting the summary argument at line 327 and revising the introduction at line 9 do not change the documented billing steps.",
+      "locator": "2026-12-29 lines 49–57, 64–83 and 99–155 cover the meter and prices. Lines 172–201 and 219–257 cover Accounts v2 scope, version and subscription setup. Lines 280–284, 306 and 318–329 cover test usage, preview delays and summaries.",
+      "caption": "Stripe’s December 2026 flat fee and overages guide covers Billing Meters, invoice timing, conflicting rate units and Accounts v2 customer setup.",
+      "definition": "",
+      "answers": [
+        "Use the 2026-12-29 guide to combine a $100 monthly license with usage billed in arrears. Create a sum meter, attach it through `recurring.meter` to a graduated price with 1,000 included units, and add both prices to the customer’s subscription (lines 24–30, 49–57, 77–83, 99–114, 147–155 and 240–257). Confirm the overage unit before implementation. Line 64 says $0.04 per hundred units, but line 79 says $0.04 per unit above 1,000 and line 112 sets `unit_amount_decimal` to `4` for that USD tier. For Accounts v2, the guide lists Connect and Global Payouts as generally available and other Stripe users as in public preview. Preview participants must specify a preview version (lines 174–176).",
+        "The 2026-11-07 guide listed Connect users for Accounts v2 general availability and showed `2026-10-28.preview` for Account creation (lines 174 and 191). The 2026-12-29 guide adds Global Payouts to that description and shows `2026-12-16.preview` (lines 174 and 191). Both require other Stripe users in public preview to specify a preview version. Check which scope applies before copying the example. The captures establish neither individual eligibility nor a mandatory version upgrade. At line 245 in both captures, the example variable changed from `CUSTOMERACCOUNT_ID` to `CUSTOMER_ACCOUNT_ID`, while the subscription parameter remains `customer_account`. The overage unit conflict remains unresolved in both captures (lines 64, 79 and 112)."
+      ]
+    },
+    "review": {
+      "job_id": "S1260",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the pricing setup, invoice timing qualifications and unresolved overage unit conflict. The chapter and standalone answers accurately distinguish the expanded Accounts v2 availability wording at line 174 from the example version and placeholder changes at lines 191 and 245. They preserve the preview requirement without inferring individual eligibility or a mandatory upgrade. All three quotes match their current locators. The reciprocal link targets the correct dated chapter and existing concept section. Local checks reported no findings, and the independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1260-route"
+      ]
+    },
+    "review_sha256": "3e6685a1ea23fb09ab522ea8209ad195aca7b4ebe489f785dbd48d124ae61dab",
+    "worker_sha256": "a805448357ad925b3932758139d49e388e9887cd871fb5be2150df3efc28bc6a",
+    "baseline": "41c831af79f280d41f05349d5f3e8ee64015b7f34cd8042b0843c351cb7c0587"
+  }
+}

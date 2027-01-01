@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S5011",
+    "stage": "source",
+    "raw_sha256": "590d1e7d23c9ac7441dbd3c7342ae0e8c5a2f613596090dcf9e9adfed4eb9124",
+    "result_sha256": "0cac3597e84f6a383bed1cba74c51e8341d09722eeb0df926c8e0e34716876f6",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S5011",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-webhooks-quickstart.md",
+    "canonical_url": "https://docs.stripe.com/webhooks/quickstart",
+    "raw_path": "raw/stripe-webhooks-quickstart-2026-12-29.md",
+    "raw_sha256": "590d1e7d23c9ac7441dbd3c7342ae0e8c5a2f613596090dcf9e9adfed4eb9124",
+    "concept": "stripe-webhooks",
+    "source_baseline": "2271a3a0418415290a78fa28eb552bb8ab7c5148f9d7a695757e3ce96b7fe593",
+    "concept_baseline": "84e0160ab31c0dbac16a68c9e3dd20237f662c9707b524a9f99ee01be4015ac9"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S5011",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Set up and deploy a webhook\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/webhooks/quickstart\"\nraw_files:\n  - \"stripe-webhooks-quickstart-2026-12-29.md\"\n  - \"stripe-webhooks-quickstart-2026-11-07.md\"\ntags: [stripe, webhooks]\n---\n\n## December 29, 2026 · Set up and deploy a webhook\n\nBuild and host a public webhook endpoint that accepts unauthenticated POST requests, verifies each thin notification and handles the selected event types. Test in a sandbox before live implementation.\n\n- For API v2 notifications, set `event_payload` to `thin` when creating the destination. API v1 resource event names start with `v1.`. Verify the raw body and `Stripe-Signature` with the destination’s signing secret before acting (L259–265, L383–401).\n- Use `fetchRelatedObject` for the latest state under the client’s API version, which defaults to the SDK’s pinned version. Use a restricted key with read access to Payment Intents, Payment Methods and Events in both modes. Optionally set `FETCH_FULL_EVENT=true` and call `fetchEvent` for extra data such as `changes`. Each fetch adds an API call. Queue slow work and return HTTP 200 promptly to avoid retries (L271–281).\n\nOn 2026-11-07, the sandbox listener used `--forward-thin-to` and `--thin-events \"*\"` (L331–353). On 2026-12-29, the guide used `--forward-to` with `--all-thin` for all thin events and directed readers to `--events` for specific types (L347–369). Both retained the same-account CLI login, listener signing secret and server restart before triggering an event (2026-11-07 L323–365, 2026-12-29 L339–381).\n\nEvidence — [[raw/stripe-webhooks-quickstart-2026-12-29|Set up and deploy a webhook, December 29]] · L259–281 for thin event handling, L339–381 for sandbox forwarding and simulation, L383–421 for verification and key safety.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 capture of the interactive webhook endpoint builder described how developers could build and host a server endpoint for thin event notifications, verify requests, retrieve related data and test delivery in a sandbox before live implementation. The examples illustrated event handling without establishing successful deployment or payment execution (L5–L13, L243–L265, L323–L389).\n\n## Key takeaways and detail locators\n\n- The builder instructed developers to register a publicly accessible route accepting unauthenticated POST requests. API v1 resource event types used the `v1.` prefix. For API v2 notifications, developers were to set `event_payload` to `thin` when creating the event destination (L243–L249).\n- Thin notifications carried resource references in the request body. `fetchRelatedObject` retrieved the object's latest state using the client's configured API version, which defaulted to the SDK's pinned version. Developers could also use `related_object.id` with the API v1 resource retrieval method. The guide specified a restricted API key with read permissions for Payment Intents, Payment Methods and Events in both sandbox and live mode (L249–L257).\n- When additional data such as `changes` was needed, the builder supported setting `FETCH_FULL_EVENT=true` and calling `fetchEvent` against Events v2. Each retrieval added an API call. The guide advised returning HTTP 200 promptly to avoid retries, running lengthy work asynchronously and queuing the notification if retrieval slowed the handler (L259–L265).\n- For local testing, the CLI login had to match the Stripe account of the server's restricted sandbox key. The listener used `--forward-thin-to` and `--thin-events`. Developers were to export its signing secret as `STRIPE_WEBHOOK_SECRET` and restart the server before triggering events. The sandbox example used `stripe trigger payment_intent.succeeded` to simulate delivery of `v1.payment_intent.succeeded` (L245, L323–L365).\n- The guide directed developers to configure network access using Stripe's public IP addresses and verify every request. SDK verification used the raw request body, `Stripe-Signature` header and destination-specific signing secret. Workbench's Webhooks tab supplied the destination secret, while `stripe listen` supplied the local testing secret. The guide also linked to manual verification and warned against passing parsed JSON, the wrong header or another destination's secret (L367–L389).\n- The samples prohibited submitting personally identifiable information with the public sample test API key and embedding API keys or webhook signing secrets in code. They directed developers to use a sandbox secret key from the CLI account before testing (L391–L405, L747–L762).\n- Node, Ruby, Python and PHP examples matched event-name strings, including notifications represented by `UnknownEventNotification` when the SDK lacked a generated class. The .NET, Go and Java examples matched generated classes or types and advised adding a string check for unknown notifications using `Type`, `GetEventNotification().Type` or `getType()` respectively (L424–L451, L546–L570, L598–L620, L657–L683, L709–L740, L771–L813, L844–L872).\n- The Node example returned HTTP 400 on verification failure and 500 on handler failure. The Go v87.0.0 example returned 400 on verification failure and 500 on object or event retrieval errors. The .NET example returned `BadRequest()` for a caught `StripeException`. These examples logged unhandled event types and acknowledged receipt on the normal completion path (L408–L458, L705–L745, L763–L813).\n\n## Related\n\n- [[stripe]]\n- [[stripe-webhooks]]\n\n## Raw Sources\n\n- [[raw/stripe-webhooks-quickstart-2026-12-29|December 29, 2026 · Set up and deploy a webhook]]\n\n- [[raw/stripe-webhooks-quickstart-2026-11-07|webhooks/quickstart · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "To receive  [API v2](https://docs.stripe.com/api-v2-overview.md) notifications, set `event_payload` to `thin` when you [create an event destination](https://docs.stripe.com/api/v2/core/event-destinations.md).",
+        "location": "L261"
+      },
+      {
+        "text": "Use `--forward-to` for the URL, and `--all-thin` to forward all thin events. To select specific thin event types, use `--events`.",
+        "location": "L349"
+      },
+      {
+        "text": "Pass the raw request body, the `Stripe-Signature` header, and the signing secret to the Stripe library to verify the request and parse it into an event notification.",
+        "location": "L397"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S5011-route",
+          "target_path": "wiki/concepts/stripe-webhooks.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-webhooks-quickstart#December 29, 2026 · Set up and deploy a webhook|Set up and deploy a webhook]] — Interactive Stripe webhook quickstart for thin notifications, signature verification, SDK retrieval and sandbox CLI event selection.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-webhooks-quickstart-2026-12-29.md",
+    "raw_sha256": "590d1e7d23c9ac7441dbd3c7342ae0e8c5a2f613596090dcf9e9adfed4eb9124",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S5011",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison correctly distinguishes the revised CLI flags and sample SDK versions from unchanged thin notification handling, account matching, signature verification and restart instructions. It makes no unsupported compatibility or availability claims. All three quotes match their current line locations, and the reciprocal route accurately identifies the quickstart and dated heading. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S5011-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:16:35+00:00",
+    "job": "S5011",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "11c3139168032c3c33241c329db8ec5dec6a260c0ed29fbaafdc40fe4eda7a87",
+    "deadline": 165,
+    "bytes": 80692,
+    "thread_sha256": "a73e75027bc1556352e8dec268a3a96b301d283f8524ec2ac7012b0d553e85a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28074,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:16:52+00:00",
+    "elapsed": 16.521699832985178,
+    "answer": "79e374ebccc1dc153458c7ea9d2387fdaa8dd99c44a2972cd063bef1052ead08"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:16:35+00:00",
+    "job": "S5011",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "11c3139168032c3c33241c329db8ec5dec6a260c0ed29fbaafdc40fe4eda7a87",
+    "deadline": 165,
+    "bytes": 80692,
+    "thread_sha256": "a73e75027bc1556352e8dec268a3a96b301d283f8524ec2ac7012b0d553e85a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28074,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:16:52+00:00",
+    "elapsed": 16.521699832985178,
+    "answer": "79e374ebccc1dc153458c7ea9d2387fdaa8dd99c44a2972cd063bef1052ead08"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 261,
+        "text": "To receive  [API v2](https://docs.stripe.com/api-v2-overview.md) notifications, set `event_payload` to `thin` when you [create an event destination](https://docs.stripe.com/api/v2/core/event-destinations.md)."
+      },
+      {
+        "line": 349,
+        "text": "Use `--forward-to` for the URL, and `--all-thin` to forward all thin events. To select specific thin event types, use `--events`."
+      },
+      {
+        "line": 397,
+        "text": "Pass the raw request body, the `Stripe-Signature` header, and the signing secret to the Stripe library to verify the request and parse it into an event notification."
+      }
+    ],
+    "summary": "Build and host a public webhook endpoint that accepts unauthenticated POST requests, verifies each thin notification and handles the selected event types. Test in a sandbox before live implementation.",
+    "details": "- For API v2 notifications, set `event_payload` to `thin` when creating the destination. API v1 resource event names start with `v1.`. Verify the raw body and `Stripe-Signature` with the destination’s signing secret before acting (L259–265, L383–401).\n- Use `fetchRelatedObject` for the latest state under the client’s API version, which defaults to the SDK’s pinned version. Use a restricted key with read access to Payment Intents, Payment Methods and Events in both modes. Optionally set `FETCH_FULL_EVENT=true` and call `fetchEvent` for extra data such as `changes`. Each fetch adds an API call. Queue slow work and return HTTP 200 promptly to avoid retries (L271–281).",
+    "change": "On 2026-11-07, the sandbox listener used `--forward-thin-to` and `--thin-events \"*\"` (L331–353). On 2026-12-29, the guide used `--forward-to` with `--all-thin` for all thin events and directed readers to `--events` for specific types (L347–369). Both retained the same-account CLI login, listener signing secret and server restart before triggering an event (2026-11-07 L323–365, 2026-12-29 L339–381).",
+    "locator": "L259–281 for thin event handling, L339–381 for sandbox forwarding and simulation, L383–421 for verification and key safety.",
+    "caption": "Interactive Stripe webhook quickstart for thin notifications, signature verification, SDK retrieval and sandbox CLI event selection.",
+    "definition": "",
+    "answers": [
+      "Register a publicly accessible POST route that accepts unauthenticated requests. For API v2 notifications, create a destination with `event_payload` set to `thin`. API v1 resource event types use `v1.`. Verify each raw body and `Stripe-Signature` with the correct signing secret before acting on the event type (2026-12-29 L259–269, L383–401). Fetch the latest object or optionally the full event when needed, using a restricted key with read access to Payment Intents, Payment Methods and Events in sandbox and live mode. Queue slow work and acknowledge receipt promptly with HTTP 200 (L271–281). Test first in a sandbox. Log the CLI into the server key’s Stripe account, forward all thin events with `--all-thin` or select types with `--events`, export the listener’s `STRIPE_WEBHOOK_SECRET` and restart before triggering an event. Keep keys and signing secrets out of code and never send personal information with the public sample key (L13, L339–381, L407–421).",
+      "For local sandbox testing, the 2026-11-07 guide used `--forward-thin-to` for the URL and `--thin-events` for selection, with `\"*\"` for all thin events (L331–353). The 2026-12-29 guide uses `--forward-to` for the URL, `--all-thin` for all thin events and `--events` for selected types (L347–369). Both require the CLI login to match the server’s restricted sandbox key account and instruct developers to export the listener secret and restart before triggering the API v1 event that produces the matching `v1.` thin notification (2026-11-07 L323–365, 2026-12-29 L339–381). The sample Stripe dependencies also changed from Node `^23.0.0` and `23.0.0`, Python `16.0.0` and Go `v87.0.0` to Node `^23.4.0` and `23.4.0`, Python `17.2.0` and Go `v87.3.0` (2026-11-07 L472, L485, L630, L813, 2026-12-29 L488, L501, L646, L829). These examples establish no minimum SDK version or removal of older CLI flags."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:15:39+00:00",
+    "job": "S5011",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2b46007bb2e1214499b3ba93c4ce0149a768887ac94bab3e7a79e915bb139fb3",
+    "deadline": 165,
+    "bytes": 73833,
+    "thread_sha256": "e7f9e168fc11c110599b244496134825838be4dbc818fea605b772513b66099f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26148,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1049,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:16:11+00:00",
+    "elapsed": 32.24683287506923,
+    "answer": "ebe719e42dcc6cd1f55be99bc4a791d939a27a9771621af4559ed13fc3d2e145"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:15:39+00:00",
+    "job": "S5011",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2b46007bb2e1214499b3ba93c4ce0149a768887ac94bab3e7a79e915bb139fb3",
+    "deadline": 165,
+    "bytes": 73833,
+    "thread_sha256": "e7f9e168fc11c110599b244496134825838be4dbc818fea605b772513b66099f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26148,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1049,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:16:11+00:00",
+    "elapsed": 32.24683287506923,
+    "answer": "ebe719e42dcc6cd1f55be99bc4a791d939a27a9771621af4559ed13fc3d2e145"
+  },
+  "source/approved.json": {
+    "job": "S5011",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S5011",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Set up and deploy a webhook\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/webhooks/quickstart\"\nraw_files:\n  - \"stripe-webhooks-quickstart-2026-12-29.md\"\n  - \"stripe-webhooks-quickstart-2026-11-07.md\"\ntags: [stripe, webhooks]\n---\n\n## December 29, 2026 · Set up and deploy a webhook\n\nBuild and host a public webhook endpoint that accepts unauthenticated POST requests, verifies each thin notification and handles the selected event types. Test in a sandbox before live implementation.\n\n- For API v2 notifications, set `event_payload` to `thin` when creating the destination. API v1 resource event names start with `v1.`. Verify the raw body and `Stripe-Signature` with the destination’s signing secret before acting (L259–265, L383–401).\n- Use `fetchRelatedObject` for the latest state under the client’s API version, which defaults to the SDK’s pinned version. Use a restricted key with read access to Payment Intents, Payment Methods and Events in both modes. Optionally set `FETCH_FULL_EVENT=true` and call `fetchEvent` for extra data such as `changes`. Each fetch adds an API call. Queue slow work and return HTTP 200 promptly to avoid retries (L271–281).\n\nOn 2026-11-07, the sandbox listener used `--forward-thin-to` and `--thin-events \"*\"` (L331–353). On 2026-12-29, the guide used `--forward-to` with `--all-thin` for all thin events and directed readers to `--events` for specific types (L347–369). Both retained the same-account CLI login, listener signing secret and server restart before triggering an event (2026-11-07 L323–365, 2026-12-29 L339–381).\n\nEvidence — [[raw/stripe-webhooks-quickstart-2026-12-29|Set up and deploy a webhook, December 29]] · L259–281 for thin event handling, L339–381 for sandbox forwarding and simulation, L383–421 for verification and key safety.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 capture of the interactive webhook endpoint builder described how developers could build and host a server endpoint for thin event notifications, verify requests, retrieve related data and test delivery in a sandbox before live implementation. The examples illustrated event handling without establishing successful deployment or payment execution (L5–L13, L243–L265, L323–L389).\n\n## Key takeaways and detail locators\n\n- The builder instructed developers to register a publicly accessible route accepting unauthenticated POST requests. API v1 resource event types used the `v1.` prefix. For API v2 notifications, developers were to set `event_payload` to `thin` when creating the event destination (L243–L249).\n- Thin notifications carried resource references in the request body. `fetchRelatedObject` retrieved the object's latest state using the client's configured API version, which defaulted to the SDK's pinned version. Developers could also use `related_object.id` with the API v1 resource retrieval method. The guide specified a restricted API key with read permissions for Payment Intents, Payment Methods and Events in both sandbox and live mode (L249–L257).\n- When additional data such as `changes` was needed, the builder supported setting `FETCH_FULL_EVENT=true` and calling `fetchEvent` against Events v2. Each retrieval added an API call. The guide advised returning HTTP 200 promptly to avoid retries, running lengthy work asynchronously and queuing the notification if retrieval slowed the handler (L259–L265).\n- For local testing, the CLI login had to match the Stripe account of the server's restricted sandbox key. The listener used `--forward-thin-to` and `--thin-events`. Developers were to export its signing secret as `STRIPE_WEBHOOK_SECRET` and restart the server before triggering events. The sandbox example used `stripe trigger payment_intent.succeeded` to simulate delivery of `v1.payment_intent.succeeded` (L245, L323–L365).\n- The guide directed developers to configure network access using Stripe's public IP addresses and verify every request. SDK verification used the raw request body, `Stripe-Signature` header and destination-specific signing secret. Workbench's Webhooks tab supplied the destination secret, while `stripe listen` supplied the local testing secret. The guide also linked to manual verification and warned against passing parsed JSON, the wrong header or another destination's secret (L367–L389).\n- The samples prohibited submitting personally identifiable information with the public sample test API key and embedding API keys or webhook signing secrets in code. They directed developers to use a sandbox secret key from the CLI account before testing (L391–L405, L747–L762).\n- Node, Ruby, Python and PHP examples matched event-name strings, including notifications represented by `UnknownEventNotification` when the SDK lacked a generated class. The .NET, Go and Java examples matched generated classes or types and advised adding a string check for unknown notifications using `Type`, `GetEventNotification().Type` or `getType()` respectively (L424–L451, L546–L570, L598–L620, L657–L683, L709–L740, L771–L813, L844–L872).\n- The Node example returned HTTP 400 on verification failure and 500 on handler failure. The Go v87.0.0 example returned 400 on verification failure and 500 on object or event retrieval errors. The .NET example returned `BadRequest()` for a caught `StripeException`. These examples logged unhandled event types and acknowledged receipt on the normal completion path (L408–L458, L705–L745, L763–L813).\n\n## Related\n\n- [[stripe]]\n- [[stripe-webhooks]]\n\n## Raw Sources\n\n- [[raw/stripe-webhooks-quickstart-2026-12-29|December 29, 2026 · Set up and deploy a webhook]]\n\n- [[raw/stripe-webhooks-quickstart-2026-11-07|webhooks/quickstart · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "To receive  [API v2](https://docs.stripe.com/api-v2-overview.md) notifications, set `event_payload` to `thin` when you [create an event destination](https://docs.stripe.com/api/v2/core/event-destinations.md).",
+          "location": "L261"
+        },
+        {
+          "text": "Use `--forward-to` for the URL, and `--all-thin` to forward all thin events. To select specific thin event types, use `--events`.",
+          "location": "L349"
+        },
+        {
+          "text": "Pass the raw request body, the `Stripe-Signature` header, and the signing secret to the Stripe library to verify the request and parse it into an event notification.",
+          "location": "L397"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S5011-route",
+            "target_path": "wiki/concepts/stripe-webhooks.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-webhooks-quickstart#December 29, 2026 · Set up and deploy a webhook|Set up and deploy a webhook]] — Interactive Stripe webhook quickstart for thin notifications, signature verification, SDK retrieval and sandbox CLI event selection.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-webhooks-quickstart-2026-12-29.md",
+      "raw_sha256": "590d1e7d23c9ac7441dbd3c7342ae0e8c5a2f613596090dcf9e9adfed4eb9124",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 261,
+          "text": "To receive  [API v2](https://docs.stripe.com/api-v2-overview.md) notifications, set `event_payload` to `thin` when you [create an event destination](https://docs.stripe.com/api/v2/core/event-destinations.md)."
+        },
+        {
+          "line": 349,
+          "text": "Use `--forward-to` for the URL, and `--all-thin` to forward all thin events. To select specific thin event types, use `--events`."
+        },
+        {
+          "line": 397,
+          "text": "Pass the raw request body, the `Stripe-Signature` header, and the signing secret to the Stripe library to verify the request and parse it into an event notification."
+        }
+      ],
+      "summary": "Build and host a public webhook endpoint that accepts unauthenticated POST requests, verifies each thin notification and handles the selected event types. Test in a sandbox before live implementation.",
+      "details": "- For API v2 notifications, set `event_payload` to `thin` when creating the destination. API v1 resource event names start with `v1.`. Verify the raw body and `Stripe-Signature` with the destination’s signing secret before acting (L259–265, L383–401).\n- Use `fetchRelatedObject` for the latest state under the client’s API version, which defaults to the SDK’s pinned version. Use a restricted key with read access to Payment Intents, Payment Methods and Events in both modes. Optionally set `FETCH_FULL_EVENT=true` and call `fetchEvent` for extra data such as `changes`. Each fetch adds an API call. Queue slow work and return HTTP 200 promptly to avoid retries (L271–281).",
+      "change": "On 2026-11-07, the sandbox listener used `--forward-thin-to` and `--thin-events \"*\"` (L331–353). On 2026-12-29, the guide used `--forward-to` with `--all-thin` for all thin events and directed readers to `--events` for specific types (L347–369). Both retained the same-account CLI login, listener signing secret and server restart before triggering an event (2026-11-07 L323–365, 2026-12-29 L339–381).",
+      "locator": "L259–281 for thin event handling, L339–381 for sandbox forwarding and simulation, L383–421 for verification and key safety.",
+      "caption": "Interactive Stripe webhook quickstart for thin notifications, signature verification, SDK retrieval and sandbox CLI event selection.",
+      "definition": "",
+      "answers": [
+        "Register a publicly accessible POST route that accepts unauthenticated requests. For API v2 notifications, create a destination with `event_payload` set to `thin`. API v1 resource event types use `v1.`. Verify each raw body and `Stripe-Signature` with the correct signing secret before acting on the event type (2026-12-29 L259–269, L383–401). Fetch the latest object or optionally the full event when needed, using a restricted key with read access to Payment Intents, Payment Methods and Events in sandbox and live mode. Queue slow work and acknowledge receipt promptly with HTTP 200 (L271–281). Test first in a sandbox. Log the CLI into the server key’s Stripe account, forward all thin events with `--all-thin` or select types with `--events`, export the listener’s `STRIPE_WEBHOOK_SECRET` and restart before triggering an event. Keep keys and signing secrets out of code and never send personal information with the public sample key (L13, L339–381, L407–421).",
+        "For local sandbox testing, the 2026-11-07 guide used `--forward-thin-to` for the URL and `--thin-events` for selection, with `\"*\"` for all thin events (L331–353). The 2026-12-29 guide uses `--forward-to` for the URL, `--all-thin` for all thin events and `--events` for selected types (L347–369). Both require the CLI login to match the server’s restricted sandbox key account and instruct developers to export the listener secret and restart before triggering the API v1 event that produces the matching `v1.` thin notification (2026-11-07 L323–365, 2026-12-29 L339–381). The sample Stripe dependencies also changed from Node `^23.0.0` and `23.0.0`, Python `16.0.0` and Go `v87.0.0` to Node `^23.4.0` and `23.4.0`, Python `17.2.0` and Go `v87.3.0` (2026-11-07 L472, L485, L630, L813, 2026-12-29 L488, L501, L646, L829). These examples establish no minimum SDK version or removal of older CLI flags."
+      ]
+    },
+    "review": {
+      "job_id": "S5011",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison correctly distinguishes the revised CLI flags and sample SDK versions from unchanged thin notification handling, account matching, signature verification and restart instructions. It makes no unsupported compatibility or availability claims. All three quotes match their current line locations, and the reciprocal route accurately identifies the quickstart and dated heading. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S5011-route"
+      ]
+    },
+    "review_sha256": "79e374ebccc1dc153458c7ea9d2387fdaa8dd99c44a2972cd063bef1052ead08",
+    "worker_sha256": "ebe719e42dcc6cd1f55be99bc4a791d939a27a9771621af4559ed13fc3d2e145",
+    "baseline": "2271a3a0418415290a78fa28eb552bb8ab7c5148f9d7a695757e3ce96b7fe593"
+  }
+}

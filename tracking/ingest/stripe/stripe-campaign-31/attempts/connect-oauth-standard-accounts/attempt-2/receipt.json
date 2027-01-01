@@ -1,0 +1,82 @@
+{
+  "job_id": "connect-oauth-standard-accounts",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/oauth-standard-accounts",
+  "raw_path": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md",
+  "raw_sha256": "0f5e4e0c2d29fb76f5ede9f1d6e1641c851f385d141868baa2fd440dffc99327",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 156
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:11",
+      "text": "won’t be able to connect to Standard accounts that are controlled by another platform."
+    },
+    {
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:52",
+      "text": "Your site should confirm the `state` parameter hasn’t been modified."
+    },
+    {
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:80",
+      "text": "The authorization code is short-lived, and can be used only once"
+    },
+    {
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:127",
+      "text": "Store the `stripe_user_id` in your database"
+    },
+    {
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:137",
+      "text": "occurs when a user disconnects your platform from their account."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "824–842 and 4313–4329",
+      "finding": "The Connect guides and legacy Account/API routes provide discovery."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-authentication.md",
+      "scope": "35–51",
+      "finding": "Connected-account request context covers platform keys and connected account IDs after setup, without the OAuth grant lifecycle."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts.md",
+      "scope": "19–25",
+      "finding": "The legacy Accounts v1 guide separately scopes Standard accounts and extension OAuth."
+    },
+    {
+      "path": "wiki/sources/source-stripe-building-extensions.md",
+      "scope": "12–33",
+      "finding": "Historical OAuth and account scope and Disconnect and cleanup cover the extension lifecycle and historical scope."
+    },
+    {
+      "path": "raw/stripe-connect-oauth-reference-2026-11-07.md",
+      "scope": "Full numbered read 1–239. Verified URL header and SHA-256 33854d64343c05a1dd35529fb2924aa429222e44f2b59cdeb4dde15270235ff1.",
+      "finding": "Lines 44–52 distinguish explicit read-only use for extensions, despite default text. Lines 147–157 deprecate refresh tokens, access tokens and the connected publishable key. Lines 86–114, 116–174 and 181–239 give separate methods, failures and scopes."
+    }
+  ],
+  "findings": [
+    "Connect recommends onboarding for new platforms; June 2021 limits read-write connection to Standard accounts controlled by another platform, with extensions unaffected (raw lines 7–13).",
+    "OAuth uses a configured callback, mode-matched client ID and key conventions, explicit grant plus state verification. Authorization codes are single-use and short-lived, denial gives `access_denied`, and an invalid code fixture returns `invalid_grant` (raw lines 30–123).",
+    "Store `stripe_user_id` and use Stripe-Account request context. The deauthorization event supports platform cleanup and the platform can deauthorize a Dashboard-enabled account by POST. Refresh-token prose is separate from its omission in the sample (raw lines 127–148)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This guide's Standard integration recommendations, June 2021 controller scope, CSRF state verification and callback handling fill the implementation gap after accounting for indexed historical extension and companion method coverage.",
+  "proposed_routing": "Add a dated Standard Accounts OAuth guide under `Connect guides` in `wiki/stripe-index.md`, linked from `Connected-account request context` in `wiki/sources/source-stripe-api-authentication.md` and `November 2026 Accounts v1 legacy Connect guide` in `wiki/sources/source-stripe-api-accounts.md`.",
+  "uncertainties": [
+    "The sample token response omits the `refresh_token` described in prose. The guide does not supply precise code expiry, detailed token compatibility or an observed revocation or account connection."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/oauth-standard-accounts — The November guide documents Standard-account Connect OAuth and recommends Connect Onboarding for new platforms. Since June 2021, its read-write platform restriction excludes Standard accounts controlled by another platform, while extensions are described as unaffected. Enable OAuth, configure allowed redirect URIs and use the appropriate test or live client ID and secret key. The Standard guide instructs `response_type=code` and `scope=read_write`, while separately calling `read_only` the default. The companion OAuth reference limits explicitly specified `read_only` to extensions. The behavior of omitted Standard scope is unresolved. Add a unique `state` and verify it at callback. The callback returns the granted scope, supplied state and one-use short-lived code, or `access_denied` after denial. Exchange the code by POST with `grant_type=authorization_code`; `invalid_grant` is a sample failure. Store `stripe_user_id` for Stripe-Account request scope. The guide discusses `refresh_token` after the initial POST, and the example omits it. The companion reference classifies it as deprecated. Process `account.application.deauthorized` for cleanup; the platform may also POST to deauthorize a Dashboard-enabled account. This primary capture gives no exact code lifetime, complete response presence rule or observed connection. See raw lines 7-24, raw lines 26-58, raw lines 60-125, raw lines 127-148.",
+    "Q2": "https://docs.stripe.com/connect/oauth-standard-accounts — Use `source_required` for this guide's Standard platform implementation choice, June 2021 platform-control restriction, explicit state verification and callback branching on approval versus denial. Route via `Connect guides` in `wiki/stripe-index.md`, `Connected-account request context` in `wiki/sources/source-stripe-api-authentication.md`, and `November 2026 Accounts v1 legacy Connect guide` in `wiki/sources/source-stripe-api-accounts.md`. `Historical OAuth and account scope` and `Disconnect and cleanup` in `wiki/sources/source-stripe-building-extensions.md` already cover historical extension OAuth and cleanup. Use the separately inspected `raw/stripe-connect-oauth-reference-2026-11-07.md` for method schemas and restrictions. Preserve the Standard instructions versus extension scope, environment matching, data visibility and legacy refresh-token qualification. Library and hosted onboarding links are navigation for other topics. See raw lines 7-24, raw lines 26-58, raw lines 72-148, raw lines 152-156."
+  }
+}

@@ -1,0 +1,53 @@
+--- raw/stripe-payments-forwarding-token-vault-2026-11-07.md
++++ raw/stripe-payments-forwarding-token-vault-2026-12-29.md
+@@ -6,7 +6,7 @@
+ 
+ > #### Request access
+ > 
+-> To gain access to use Stripe’s forwarding service, contact [Stripe support](https://dashboard.stripe.com/login?redirect=https%3A%2F%2Fsupport.stripe.com%2Fcontact%2Femail%3Fquestion%3Dother%26topic%3Dpayment_apis%26subject%3DHow%2520can%2520I%2520access%2520the%2520Vault%2520and%2520Forward%2520API%3F%26body%3DWhat%2520endpoint%28s%29%2520would%2520you%2520like%2520to%2520forward%2520card%2520details%2520to%3F).
++> To use the Vault and Forward API, you must have a dedicated Stripe account team. Contact your account team to request access.
+ 
+ Forward card details to your own token vault (See full diagram at https://docs.stripe.com/payments/forwarding-token-vault)
+ 
+@@ -18,6 +18,23 @@
+ [Token vault] -- Token vault endpoint returns a response --> [Stripe]
+ [Stripe] -- Stripe redacts identified PCI sensitive data and relays the response --> [Server]
+ ```
++
++## Vault destination examples
++
++Your token vault can run on your own infrastructure, or a vault provider can operate it for you. Stripe supports the following vault destination URL formats and other destinations that meet the [vault API requirements](https://docs.stripe.com/payments/forwarding-token-vault.md#configuring-in-house-vault):
++
++- **Basis Theory**:
++  - `api.basistheory.com/connections/stripe-forward/tokenize`
++- **Evervault**:
++  - `[prefix].relay.evervault.app`
++- **PCI Vault**:
++  - `api.pcivault.io/v1/capture/stripe`
++- **TokenEx**:
++  - `tgapi.tokenex.com/Tokenize/Proxy/[ProfileID]`
++- **VGS (Very Good Security)**:
++  - `[prefix].live.verygoodproxy.com/cards`
++
++Use the full HTTPS destination URL, including any required path and account-specific values. Follow the [vault setup requirements](https://docs.stripe.com/payments/forwarding-token-vault.md#configuring-in-house-vault). If Dashboard onboarding isn’t available for your integration, contact your account team to configure your vault.
+ 
+ ## Create a PaymentMethod
+ 
+@@ -47,7 +64,7 @@
+ 
+ ### PCI compliance
+ 
+-Make sure that your vault is PCI compliant and provide a valid PCI Attestation of Compliance to Stripe support. You must refresh this Attestation annually.
++Verify that your vault is PCI compliant and provide your Stripe account team with a valid PCI Attestation of Compliance. You must renew the attestation annually.
+ 
+ ### API Requirements
+ 
+@@ -65,7 +82,7 @@
+ 
+ ### Request headers
+ 
+-You can include additional headers in the forwarded request to your vault. However, you must verify that the configuration for your vault explicitly supports these headers. Reach out to Stripe support before you begin your integration to verify that the required additional headers are properly configured. Additionally, make sure that the headers don’t include any sensitive information, except for the bearer token.
++You can include additional headers in requests forwarded to your vault only if your vault configuration explicitly supports them. Before you start your integration, ask your Stripe account team to confirm that the required additional headers are properly configured. Additionally, make sure that the headers don’t include any sensitive information, except for the bearer token.
+ 
+ ### Request body
+ 

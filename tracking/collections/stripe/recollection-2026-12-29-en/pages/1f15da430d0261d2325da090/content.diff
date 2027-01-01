@@ -1,0 +1,75 @@
+--- raw/stripe-capital-import-non-stripe-data-2026-11-07.md
++++ raw/stripe-capital-import-non-stripe-data-2026-12-29.md
+@@ -2,7 +2,15 @@
+ 
+ Import transaction data from third-party data sources to incorporate it into Stripe Capital underwriting.
+ 
++> #### Availability
++> 
++> You can only import non-Stripe data into Capital underwriting for connected accounts in the US.
++
+ Connect platforms can now offer financing to their connected accounts, regardless of whether they process payments with Stripe. Sharing non-Stripe payments data gives Stripe Capital a clear picture of your users’ entire business profile, and increases their access to financing options. This includes payment volume from other payment processors and offline transactions, such as cash and checks. Stripe Capital incorporates these non-Stripe transactions to potentially expand eligibility coverage, increase loan offers, and decrease premium rates.
++
++> #### Availability
++> 
++> You can only import non-Stripe data for Stripe Capital underwriting in the US.
+ 
+ ## Before you begin
+ 
+@@ -21,45 +29,18 @@
+ | Attribute | Type | Example | Description |
+ | --- | --- | --- | --- |
+ | `stripe_merchant_id` | [Stripe connected account ID](https://docs.stripe.com/connect/dashboard/managing-individual-accounts.md#finding-accounts) | `acct_abcdef1234` | The identifier of the Stripe connected account. Each transaction row must include a valid Stripe connected account ID. If needed, [create connected accounts](https://docs.stripe.com/connect/design-an-integration.md#create-and-onboard-accounts) before uploading data for your merchants. In some cases, Stripe might ask you to send data without connected account IDs, so this field isn’t strictly validated. |
+-| `transaction_id` | String | Any value such as `my_internal_id` or `Check Number 1234` | The identifier of the transaction:
+-- This must be unique across all transactions for all time.
+-- This is an arbitrary identifier that helps you track a single transaction. |
+-| `capture_date` | Date in `YYYY-MM-DD` format in the UTC timezone | `2022-01-27` | The date on which the payment was successfully captured:
+-- This corresponds to the payment capture date, not the authorization date. |
+-| `payer_id` | String | Any value such as `my_internal_payer_id` or `Customer Number 1234` | The identifier of the payer:
+-- Unique, arbitrary identifier for a customer of the given merchant. |
+-| `processor_id` | String | `stripe` or any value such as `checks` or `App Store` | The identifier of the processor for this transaction:
+-- `stripe` if Stripe processed this transaction
+-- `other` for offline transactions such as cash or checks
+-- Otherwise, an anonymized, arbitrary identifier that helps group the source of a set of transactions (for example, `square` or `paypal`) |
++| `transaction_id` | String | Any value such as `my_internal_id` or `Check Number 1234` | The identifier of the transaction: - This must be unique across all transactions for all time. - This is an arbitrary identifier that helps you track a single transaction. |
++| `capture_date` | Date in `YYYY-MM-DD` format in the UTC timezone | `2022-01-27` | The date on which the payment was successfully captured: - This corresponds to the payment capture date, not the authorization date. |
++| `payer_id` | String | Any value such as `my_internal_payer_id` or `Customer Number 1234` | The identifier of the payer: - Unique, arbitrary identifier for a customer of the given merchant. |
++| `processor_id` | String | `stripe`, `other`, or any value such as `square` or `App Store` | The identifier of the processor for this transaction: - `stripe` if Stripe processed this transaction - `other` for offline transactions such as cash or checks - Otherwise, an anonymized, arbitrary identifier that helps group the source of a set of transactions (for example, `square` or `paypal`) |
+ | `payment_method` | String | `check`, `cash`, `credit_card`, `paypal`, `zelle` | The payment method used for this transaction. Use standard method names for common payment methods: `cash`, `check`, `credit_card`, `debit_card`, `ach`, and `wire`. For other payment methods such as digital wallets or alternative processors, you can provide any descriptive string (for example, `paypal`, `zelle`, `venmo`, or `apple_pay`). |
+-| `transaction_amount` | Integer | `1234` when a customer pays 12.34 USD to the merchant or when the merchant refunds 12.34 USD to the customer. | The numeric amount of the transaction without any currency symbols:
+-- Given in minor units (in cents for USD).
+-- Always non-negative.
+-- The `transaction_type` attribute is used to indicate the direction of balance change. |
+-| `transaction_currency` | Lowercase three-letter [ISO currency code](https://docs.stripe.com/currencies.md) | `usd` | This is the three-letter ISO code for the currency of the transaction:
+-- Currency that the transaction was captured in before any foreign currency exchange. |
+-| `transaction_type` | `credit` or `debit` | - `credit` when a customer pays to the business
+-- `debit` when the business refunds to a customer | The transaction type:
+-- `credit` if the transaction increases the merchant balance (payment)
+-- `debit` if the transaction decreases the merchant balance (refund or dispute) |
+-| `fee_amount` | Integer | `100` when the processor or platform charges the business a 1 USD fee or when the processor or platform returns a 1 USD fee to the business. | The fee amount associated with the transaction:
+-- Given in minor units (in cents for USD).
+-- Always non-negative.
+-- Set `fee_amount` to `0` if the fee is unknown or zero.
+-- The `fee_type` attribute is used to indicate the direction of balance change. |
+-| `fee_type` | `credit` or `debit` | - `credit` when the processor returns the fee to the merchant
+-- `debit` when the processor charges the merchant the fee | The `fee_type`:
+-
+-- `credit` if the fee increases the merchant balance (the processor returns the fee to the merchant)
+-- `debit` if the fee decreases the merchant balance (the processor charges a fee to the merchant).
+-
+-Set `fee_type` to `debit` if the fee is unknown or zero. |
+-| `version` | Integer | `1742323922` | Unix timestamp representing when the file was generated:
+-- This value must be the same for all rows within a file. |
+-| `additional_data` | Key-value string | - `"{'key1':'value1','key2':'value2'}"`
+-- `""`
+-- Leave empty | A string of key-value pairs useful for storing additional information about the transaction in a structured format. You must include the column, but can leave values empty. |
++| `transaction_amount` | Integer | `1234` when a customer pays 12.34 USD to the merchant or when the merchant refunds 12.34 USD to the customer. | The numeric amount of the transaction without any currency symbols: - Given in minor units (in cents for USD). - Always non-negative. - The `transaction_type` attribute is used to indicate the direction of balance change. |
++| `transaction_currency` | Lowercase three-letter [ISO currency code](https://docs.stripe.com/currencies.md) | `usd` | This is the three-letter ISO code for the currency of the transaction: - Currency that the transaction was captured in before any foreign currency exchange. |
++| `transaction_type` | `credit` or `debit` | - `credit` when a customer pays to the business - `debit` when the business refunds to a customer | The transaction type: - `credit` if the transaction increases the merchant balance (payment) - `debit` if the transaction decreases the merchant balance (refund or dispute) |
++| `fee_amount` | Integer | `100` when the processor or platform charges the business a 1 USD fee or when the processor or platform returns a 1 USD fee to the business. | The fee amount associated with the transaction: - Given in minor units (in cents for USD). - Always non-negative. - Set `fee_amount` to `0` if the fee is unknown or zero. - The `fee_type` attribute is used to indicate the direction of balance change. |
++| `fee_type` | `credit` or `debit` | - `credit` when the processor returns the fee to the merchant - `debit` when the processor charges the merchant the fee | The `fee_type`:  - `credit` if the fee increases the merchant balance (the processor returns the fee to the merchant) - `debit` if the fee decreases the merchant balance (the processor charges a fee to the merchant).  Set `fee_type` to `debit` if the fee is unknown or zero. |
++| `version` | Integer | `1742323922` | Unix timestamp representing when the file was generated: - This value must be the same for all rows within a file. |
++| `additional_data` | Key-value string | - `"{'key1':'value1','key2':'value2'}"` - `""` - Leave empty | A string of key-value pairs useful for storing additional information about the transaction in a structured format. You must include the column, but can leave values empty. |
+ 
+ ## Preliminary Stripe Capital analysis
+ 

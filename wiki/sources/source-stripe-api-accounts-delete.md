@@ -30,6 +30,8 @@ The rules appear at raw lines 7–11. Stripe directs account holders closing the
 - [[source-stripe-api-account-reject]] and [[source-stripe-api-account-unreject]] — separate risk actions
 - [[source-stripe-accounts-v2-use-accounts-as-customers]] — Accounts v2 customer configuration
 
+- [[source-stripe-api-persons-delete]] — Delete a Person relationship. The linked endpoint describes the separate Account controller and representative conditions.
+
 ## Raw Sources
 
 - [[raw/stripe-api-accounts-delete-2026-11-07|Delete an account API reference, captured 2026-11-07]]

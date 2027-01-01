@@ -1,0 +1,68 @@
+{
+  "job_id": "api-tokens",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tokens",
+  "raw_path": "raw/stripe-api-tokens-2026-11-07.md",
+  "raw_sha256": "45739f0ff4eb27668ed8121880f430623fb794bc9b5bc5aab5f19d6207485fba",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 41
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A token representing this information is returned to your server to use.",
+      "location": "raw/stripe-api-tokens-2026-11-07.md:37"
+    },
+    {
+      "text": "you can also create tokens using the API with either your publishable or secret API key.",
+      "location": "raw/stripe-api-tokens-2026-11-07.md:39"
+    },
+    {
+      "text": "you’re responsible for any PCI compliance that it might require, and you must keep your secret API key safe.",
+      "location": "raw/stripe-api-tokens-2026-11-07.md:39"
+    },
+    {
+      "text": "You can’t store or use tokens more than once.",
+      "location": "raw/stripe-api-tokens-2026-11-07.md:41"
+    },
+    {
+      "text": "[Radar](https://docs.stripe.com/radar.md), our integrated solution for automatic fraud protection, performs best with integrations that use client-side tokenization.",
+      "location": "raw/stripe-api-tokens-2026-11-07.md:41"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 24",
+      "finding": "Routes readers to the Legacy Charges, Tokens and Sources summary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 41–64",
+      "finding": "Documents the older API migration and client/server payment pattern, including a dated warning for Card or Source creation via Tokens."
+    }
+  ],
+  "findings": [
+    "Tokens represent sensitive card, bank or PII data. The recommended client-side integration sends sensitive card data directly to Stripe, returning a token for server use. The direct API alternative uses either key type at overview scope and leaves compliance and secret handling to the integrator.",
+    "Tokens cannot be stored or used again. For later use of card or bank details, use Customer or External account objects. Radar performs best with client-side tokenization per the capture.",
+    "Endpoint list maps six POST variants and one GET retrieve; it does not specify individual permissions or key requirements."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Legacy APIs route gives historical payment flow and migration qualification. It lacks an explicit token lifetime and data-handling/PCI boundary, covering durable integration behavior across token types.",
+  "proposed_routing": "Add a November Tokens API overview subsection to wiki/sources/source-stripe-legacy-apis.md, reachable through its existing wiki/stripe-index.md entry.",
+  "uncertainties": [
+    "The overview does not establish endpoint-specific key or permissions rules, current availability, or account-specific migration enforcement.",
+    "Client-side tokenization supports a PCI-compliant design but does not by itself verify the integration's compliance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tokens documents six creation variants using POST /v1/tokens and retrieval by ID using GET /v1/tokens/{id} (raw lines 7-35). Tokenization collects sensitive card/bank details or PII and returns a representing token to the server. The recommended client-side approach keeps sensitive card data from touching the server (raw line 37). The overview states a direct API alternative with either key type, leaving applicable PCI duties, secret protection and direct customer information handling with the integrator (raw line 39). Tokens cannot be stored or reused; Customer or External account objects are the later-use routes for card or bank details, and Stripe says Radar performs best with client-side tokenization (raw line 41). Endpoint-specific key rules and actual compliance are unestablished.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/tokens. Add the November overview to wiki/sources/source-stripe-legacy-apis.md, already indexed at wiki/stripe-index.md line 24. The existing route covers the older payment flow and the migration notice for legacy Card or Source creation including through Tokens. This capture supplies the separate one-use, retention and data/PCI boundaries (raw lines 37-41), while the method list supplies navigation (raw lines 7-35). Preserve the dated migration wording and avoid treating the family-level either-key statement as a per-operation authorization or eligibility guarantee."
+  }
+}

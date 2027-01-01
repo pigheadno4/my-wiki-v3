@@ -1,0 +1,180 @@
+--- raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-2026-11-07.md
++++ raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-2026-12-29.md
+@@ -1,8 +1,10 @@
+-# Sell through agents with Agentic Commerce Suite
++# Stripe-managed checkout for agent purchases
+ 
+ Share your catalog feed and let Stripe manage checkout and payments for agent purchases.
+ 
+-Use Agentic Commerce Suite to sell through agents. It helps you make your products discoverable and accept agentic payments across multiple commerce protocols, and it lets you share product, price, and availability information with agents without replacing your existing commerce systems. Agentic Commerce Suite is available in the US, Canada, and select European countries.
++Share a catalog feed with Stripe so connected agents can discover your products, prices, and availability without requiring you to replace your existing commerce systems. When a customer makes a purchase, Stripe manages checkout, processes the payment through supported commerce protocols, and notifies you to fulfill the order.
++
++Stripe-managed checkout for agent purchases is available in the US, Canada, and select European countries.
+ 
+ ### View all supported countries
+ 
+@@ -55,7 +57,7 @@
+ - A product catalog that you can export as a CSV [catalog feed](https://docs.stripe.com/agentic-commerce/concepts/catalog-feed.md).
+ - A way to fulfill orders, such as a [webhook endpoint](https://docs.stripe.com/webhooks.md) or the Dashboard.
+ 
+-With Agentic Commerce Suite, Stripe manages the checkout lifecycle for agents by default. Selling through agents has four stages: catalog, checkout, payments, and orders. If you need more control, you can take on any stage yourself. For example, you can intervene at checkout events by hosting hooks, from a single decision such as approving an order to every checkout event, including processing payments with your own processor. See [How Agentic Commerce Suite works](https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/how-it-works.md) for the stages, and [Customize with hooks](https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/checkout/hooks.md) for the hooks. Handling every checkout event is in private preview in the US.
++Stripe manages the checkout lifecycle for agents by default. Selling through agents has four stages: catalog, checkout, payments, and orders. If you need more control, you can take on any stage yourself. For example, you can intervene at checkout events by hosting hooks, from a single decision such as approving an order to every checkout event, including processing payments with your own processor. See [How selling through agents works](https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/how-it-works.md) for the stages, and [Customize with hooks](https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/checkout/hooks.md) for the hooks. Handling every checkout event is in private preview in the US.
+ 
+ To run your own checkout instead, see [Use your own checkout](https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp.md).
+ 
+@@ -97,7 +99,7 @@
+    - Connect a bank account for payouts.
+    - Set up two-factor authentication.
+ 
+-1. Go to the [Agentic commerce](https://dashboard.stripe.com/agentic-commerce) page in the Dashboard and select **Get started** on **Agentic commerce for retail**, then choose to onboard as a seller.
++1. Go to **Agentic commerce** > [Feeds](https://dashboard.stripe.com/agentic-commerce/feeds) in the Dashboard. Under **Share your product feed with AI agents**, click **Start setup**. If prompted to choose a role, select **Seller**.
+ 2. In the modal, populate your business details by creating a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md). Add your terms of service, privacy policy, and return policy.
+ 3. Configure tax. Stripe calculates tax at checkout using the values in your catalog feed, and incomplete configuration can cause checkouts to fail. Configure a tax code for each taxable product. Stripe Tax is optional: set `stripe_product_tax_code` if you use [Stripe Tax](https://docs.stripe.com/tax.md) for automatic tax calculation (follow the [tax setup guide](https://docs.stripe.com/tax/set-up.md?dashboard-or-api=api) to configure it), or set `third_party_tax_code` if you use [Anrok](https://www.anrok.com) instead. See the [price and promotions field reference](https://docs.stripe.com/agentic-commerce/concepts/catalog-feed.md#price-and-promotions) for details on these fields.
+ 
+@@ -145,7 +147,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/commerce/product_catalog/imports \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "feed_type": "product",
+     "mode": "upsert",
+@@ -159,7 +161,7 @@
+ 
+ ```json
+ {
+-  "id": "pcimprt_xxx",
++  "id": "{{PRODUCT_CATALOG_IMPORT_ID}}",
+   "object": "v2.commerce.product_catalog_import",
+   "created": "2026-03-26T00:35:01.000Z",
+   "feed_type": "product",
+@@ -193,7 +195,7 @@
+ 
+ #### Dashboard
+ 
+-Go to the [Feed history](https://dashboard.stripe.com/agentic-commerce/catalog) page in the Dashboard and upload your product data CSV. This page also shows the total number of products currently syndicated to connected agents. Use this count to confirm that syndication is keeping pace with your ingested catalog.
++Go to **Agentic commerce** > [Feeds](https://dashboard.stripe.com/agentic-commerce/feeds) in the Dashboard. Click **Upload feed** to upload your product data CSV. The agents table shows how many products Stripe has shared with each connected agent. Compare these counts with the number of products Stripe has imported to check whether syndication is keeping up.
+ 
+ ## Monitor feed status and resolve errors
+ 
+@@ -214,9 +216,9 @@
+   "livemode": true,
+   "reason": null,
+   "related_object": {
+-    "id": "pcimprt_61THl3VA5Zt5cTqbP16T9R4DRrSQbEWmWeLUx7WmOR8K",
++    "id": "{{PRODUCT_CATALOG_IMPORT_ID}}",
+     "type": "v2.commerce.product_catalog.imports",
+-    "url": "/v2/commerce/product_catalog/imports/pcimprt_61THl3VA5Zt5cTqbP16T9R4DRrSQbEWmWeLUx7WmOR8K"
++    "url": "/v2/commerce/product_catalog/imports/{{PRODUCT_CATALOG_IMPORT_ID}}"
+   },
+   "changes": {
+     "before": {"status": "PROCESSING"},
+@@ -229,9 +231,9 @@
+ The webhook doesn’t include the full import object. Use the `related_object.url` to retrieve it:
+ 
+ ```curl
+-curl https://api.stripe.com/v2/commerce/product_catalog/imports/{{PRODUCTCATALOGIMPORT_ID}} \
++curl https://api.stripe.com/v2/commerce/product_catalog/imports/{{PRODUCT_CATALOG_IMPORT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ If your import status is `succeeded_with_errors`, you can download the error file:
+@@ -247,9 +249,9 @@
+ If you can’t receive webhook events, poll for status instead. Send a `GET` request to the import object and check the `status` field. Continue polling until the object reaches a terminal state: `succeeded`, `succeeded_with_errors`, or `failed`.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/commerce/product_catalog/imports/{{PRODUCTCATALOGIMPORT_ID}} \
++curl https://api.stripe.com/v2/commerce/product_catalog/imports/{{PRODUCT_CATALOG_IMPORT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ If the import completes without errors, it reaches `succeeded`. If the file is structurally valid but contains row-level errors, it reaches `succeeded_with_errors`. If the import can’t complete (for example, because the file was never uploaded, is unreadable, or an internal error occurs), it reaches `failed`.
+@@ -269,7 +271,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/commerce/product_catalog/imports \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "feed_type": "inventory",
+     "mode": "upsert",
+@@ -286,7 +288,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/commerce/product_catalog/imports \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "feed_type": "pricing",
+     "mode": "upsert",
+@@ -306,7 +308,7 @@
+ 
+ When you’re ready to sell through an AI interface:
+ 
+-1. Go to the [Agentic commerce](https://dashboard.stripe.com/agentic-commerce) page in the Dashboard.
++1. Go to **Agentic commerce** > [Feeds](https://dashboard.stripe.com/agentic-commerce/feeds) in the Dashboard.
+ 2. Find the agent you want to sell through and review its terms.
+ 3. Click the overflow menu (⋯), then select **Request connection**.
+ 
+@@ -358,7 +360,7 @@
+   "created": 1763511518,
+   "data": {
+     "object": {
+-      "id": "cs_test_a1exHOZ77Pg40P1hPtcWe2oT2xI8G9ruoQohXq6jkKldIPQaGsNSPQmOGZ",
++      "id": "{{SESSION_ID}}",
+       "object": "checkout.session",
+        ...
+       "total_details": {
+@@ -377,9 +379,12 @@
+ After you receive the webhook, retrieve all required fields with a single API call. To avoid multiple requests, expand sub-resources using the [expand](https://docs.stripe.com/api/expanding_objects.md) request parameter with the preview header `Stripe-Version: 2025-12-15.preview`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/checkout/sessions/{{SESSION_ID}}?expand[]=line_items.data.price.product&expand[]=line_items.data.taxes&expand[]=payment_intent.latest_charge \
++curl -G https://api.stripe.com/v1/checkout/sessions/{{SESSION_ID}} \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2025-12-15.preview"
++  -H "Stripe-Version: 2025-12-15.preview" \
++  -d "expand[]=line_items.data.price.product" \
++  -d "expand[]=line_items.data.taxes" \
++  -d "expand[]=payment_intent.latest_charge"
+ ```
+ 
+ See fields in the expanded [CheckoutSession](https://docs.stripe.com/api/checkout/sessions/object.md), such as `amount_total`, quantity, and SKU ID.
+@@ -418,22 +423,27 @@
+ 
+ ```curl
+ # List all successful CheckoutSessions in the last hour
+-curl https://api.stripe.com/v1/checkout/sessions?created[gt]={{TIMESTAMP}}&status=complete \
+-  -u <<YOUR_SECRET_KEY>>:
++curl -G https://api.stripe.com/v1/checkout/sessions \
++  -u <<YOUR_SECRET_KEY>>: \
++  -d "created[gt]={{TIMESTAMP}}" \
++  -d status=complete
+ ```
+ 
+ To prevent duplicate fulfillments, use the `starting_after` parameter.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/checkout/sessions?created[gt]={{TIMESTAMP}}&status=complete&starting_after={{LAST_SESSION_ID}} \
+-  -u <<YOUR_SECRET_KEY>>:
++curl -G https://api.stripe.com/v1/checkout/sessions \
++  -u <<YOUR_SECRET_KEY>>: \
++  -d "created[gt]={{TIMESTAMP}}" \
++  -d status=complete \
++  -d starting_after={{LAST_SESSION_ID}}
+ ```
+ 
+ ## Test your integration
+ 
+ You can test your integration directly from the Dashboard in a [sandbox](https://docs.stripe.com/sandboxes.md):
+ 
+-1. Go to the [Agentic Commerce](https://dashboard.stripe.com/agentic-commerce) page, then click **View feed**.
++1. Go to **Agentic commerce** > [Feeds](https://dashboard.stripe.com/agentic-commerce/feeds) in the Dashboard. Click the overflow menu (⋯) > **View feed**.
+ 2. Hover over the product you want to test, then click **Test**.
+ 
+ ## Optional configuration

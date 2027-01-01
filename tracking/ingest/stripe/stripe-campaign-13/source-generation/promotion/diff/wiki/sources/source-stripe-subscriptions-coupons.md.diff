@@ -1,0 +1,71 @@
+--- wiki/sources/source-stripe-subscriptions-coupons.md
++++ wiki/sources/source-stripe-subscriptions-coupons.md
+@@ -2,10 +2,13 @@
+ title: "Stripe — Coupons and Promotion Codes for Subscriptions"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-11-30
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/coupons"
+ raw_files:
++  - "stripe-api-promotion-codes-create-2026-11-07.md"
++  - "stripe-api-promotion-codes-list-2026-11-07.md"
++  - "stripe-api-promotion-codes-update-2026-11-07.md"
+   - "stripe-api-coupons-create-2026-11-07.md"
+   - "stripe-api-coupons-update-2026-11-07.md"
+   - "stripe-api-discounts-delete-2026-11-07.md"
+@@ -57,6 +60,34 @@
+ 
+ A promotion code with amount restrictions cannot be applied to subscription items, invoice items, subscription updates, or future subscription-schedule phases (old lines 249–257; new lines 229–237). A code's expiration cannot be later than its parent coupon's expiration, and its max redemption limit cannot exceed the parent's (old lines 358–384; new lines 338–364).
+ 
++- [[raw/stripe-api-promotion-codes-object-2026-11-07]] — Promotion Code object, Customer versus Account association, and redemption count.
++
++- [[raw/stripe-api-promotion-codes-retrieve-2026-11-07]] — Retrieve a Promotion Code by its ID. Use List to find a customer-facing code.
++
++### Create a promotion code API
++
++The [2026-11-07 Promotion Code Create reference](https://docs.stripe.com/api/promotion_codes/create) documents `POST /v1/promotion_codes`. The required `promotion` object identifies the underlying promotion. The `2026-10-28.endive` example supplies `promotion[type]=coupon` and a Coupon ID and returns a non-live Promotion Code (lines 11–44 and 46–52).
++
++- A caller-supplied `code` is case-insensitive and must be unique across active promotion codes for a specific customer. It accepts letters, digits, and dashes, up to 500 characters. Stripe generates it when left blank. See the guide above for the separately documented global and customer-restricted code rules (lines 54–59).
++- The reference describes `customer` and `customer_account` in separate fields. Each field identifies who can use the code and is described as unrestricted if that field is unset. The reference leaves their interaction unspecified when one or both are passed (lines 61–65).
++- Optional `max_redemptions` is a positive integer bounded by the underlying Coupon’s cap when set. `expires_at` cannot exceed its redemption deadline when set. The Promotion Code reference calls that Coupon field `redeems_by`. The separate Coupon Create reference above documents the request parameter `redeem_by` (Promotion Code API lines 67–71, Coupon Create API lines 88–89).
++
++See [[source-stripe-checkout-discounts|Checkout discounts]] for applying the resulting code in Checkout.
++
++### List promotion codes API
++
++The [2026-11-07 Promotion Code List reference](https://docs.stripe.com/api/promotion_codes/list) documents `GET /v1/promotion_codes`. To resolve entered text, the `code` filter matches case-insensitively. Other selectors include `active`, `coupon`, and `created`. Filtering by `customer` returns only codes restricted to that Customer, and filtering by `customer_account` returns only codes restricted to the account representing the customer. A recipient filter therefore excludes unrestricted codes. The reference leaves multiple-selector behavior unspecified (lines 52–70).
++
++The response contains a paginated `data` array of Promotion Code objects. `limit` ranges from 1 to 100 and defaults to 10. The `2026-10-28.endive` example shows one active, non-live code backed by a Coupon (lines 11–50 and 72–83). See [[source-stripe-checkout-discounts|Checkout discounts]] for code entry and application.
++
++### Update a promotion code API
++
++The [2026-11-07 Promotion Code Update reference](https://docs.stripe.com/api/promotion_codes/update) documents `POST /v1/promotion_codes/{id}` with a required Promotion Code ID. The optional inputs listed are `active`, `metadata`, and `restrictions`. Most fields are uneditable by design, and the reference gives only the top-level description of `restrictions` (lines 5–7 and 54–66).
++
++Reactivation requires both a still-valid underlying Coupon and an otherwise redeemable Promotion Code. For metadata, post an empty value for a single key to clear it or for `metadata` to clear all keys. Success returns the updated Promotion Code. Otherwise, the call raises an error (lines 59–70).
++
++The `2026-10-28.endive` example sets one metadata key and shows an active non-live Promotion Code. The fixture demonstrates a metadata update (lines 9–52). See [[#Update a coupon API]] for the underlying Coupon’s separate update contract.
++
+ ## Applying discounts and account variants
+ 
+ Coupons can be applied to a subscription on creation or update; Checkout subscription mode accepts a coupon in `discounts`. Promotion codes can be applied on subscription creation or update by first resolving the entered code to a PromotionCode ID; Checkout can show a code-entry box with `allow_promotion_codes` (old lines 97–189, 404–469; new lines 111–170, 384–425).
+@@ -74,6 +105,8 @@
+ When updating `discounts`, include all existing coupon, code, and Discount entries to keep; omit an existing entry to remove it. `discounts=""` clears all subscription discounts, after which a customer-level discount can apply to invoices. After multiple discounts are set, the deprecated scalar `coupon` or `promotion_code` update parameters cannot be used as described for subscriptions or schedule phases (old lines 573–581; new lines 489–497).
+ 
+ **Discount-only updates do not create prorations or an invoice.** A separate billable current-cycle change can trigger prorations; when combined in one call, Stripe calculates that proration using the updated pricing and discount state (old lines 583–587; new lines 499–503). The discount update is not itself the proration trigger.
++
++- [[raw/stripe-api-promotion-codes-2026-11-07]] — Promotion Codes v1 endpoint and event map. See the portal guidance for customer redemption.
+ 
+ ### Delete a Customer's applied discount
+ 
+@@ -95,6 +128,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-promotion-codes-create-2026-11-07|November Create a promotion code API, 2026-11-07]]
++- [[raw/stripe-api-promotion-codes-list-2026-11-07|November List promotion codes API, 2026-11-07]]
++- [[raw/stripe-api-promotion-codes-update-2026-11-07|November Update a promotion code API, 2026-11-07]]
+ - [[raw/stripe-api-coupons-create-2026-11-07|2026-11-07 Create a coupon API reference]]
+ - [[raw/stripe-api-coupons-update-2026-11-07|2026-11-07 Update a coupon API reference]]
+ - [[raw/stripe-api-discounts-delete-2026-11-07|2026-11-07 Delete a customer discount API reference]]

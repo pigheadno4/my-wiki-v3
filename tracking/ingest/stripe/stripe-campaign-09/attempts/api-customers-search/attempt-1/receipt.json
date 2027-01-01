@@ -1,0 +1,73 @@
+{
+  "job_id": "api-customers-search",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customers/search",
+  "raw_path": "raw/stripe-api-customers-search-2026-11-07.md",
+  "raw_sha256": "f830b21605962af08594e71fd6a691ea5b8bfbc5933553c7c6442a150fdb9bc8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 73
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Don’t use search in read-after-write flows where strict consistency is necessary.",
+      "location": "raw/stripe-api-customers-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages.",
+      "location": "raw/stripe-api-customers-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Search functionality is not available to merchants in India.",
+      "location": "raw/stripe-api-customers-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Don’t include this parameter on the first call. Use the next_page value returned in a previous response to request subsequent results.",
+      "location": "raw/stripe-api-customers-search-2026-11-07.md:69"
+    },
+    {
+      "text": "If no objects match the query, the resulting array will be empty.",
+      "location": "raw/stripe-api-customers-search-2026-11-07.md:73"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe sources through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 795–806 and 818–833; Stripe-specific endpoint and Search Query Language searches",
+      "finding": "Includes Accounts v2 customer-model and general API references; no Customer Search contract or warning route was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 12–30",
+      "finding": "Describes customer-configured Accounts and their specific retrieve/update interoperability via Customers v1 paths, without saying the search endpoint finds this identity."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Lines 203–210",
+      "finding": "Distinguishes Customers v1 from customer-configured Accounts in subscription flows. It does not address Customer Search."
+    }
+  ],
+  "findings": [
+    "The Customers v1 route searches previously created customers. The query is required and the authenticated example shows a name and metadata query on Endive with test data.",
+    "Stripe says to avoid Search for strict read-after-write flows. Normal visibility is described as under one minute, with occasional delays of up to one hour during outages, and merchant unavailability in India.",
+    "Search pagination uses a prior response's next_page token as page after the first request. The limit is 1–100 with default 10 and no match produces an empty data array."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The documented freshness limit, strict read-after-write rule and India merchant scope affect whether a lookup flow can use this endpoint. The nearby Customer model sources do not answer whether a search miss immediately after creation is reliable or whether an India merchant can call it.",
+  "proposed_routing": "Add a dated Customers v1 Search Customers entry in the Stripe API reference under Customers, related to stripe-subscriptions#Customer Models and the separate Accounts v2 guide. Route query syntax, supported fields and pagination to the exact documented locators.",
+  "uncertainties": [
+    "The cited under-one-minute normal propagation is a documented expectation without an SLA or measured runtime. It is not evidence of strict consistency, account access, or supported Accounts v2 search. No endpoint-specific error response is supplied.",
+    "The Search Query Language, supported fields and expandable properties links were treated as navigation only. No related raw was used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customers/search describes finding previously created customers with Stripe Search Query Language. Stripe says to avoid Search for read-after-write flows requiring strict consistency. Normal visibility is described as under a minute, with occasional propagation up to one hour behind during outages. Search is unavailable to merchants in India (raw line 7). The secret-key GET example pins 2026-10-28.endive, filters by name and metadata, and returns a test-mode Customer result (raw lines 11-28 and raw lines 44-48). query is required; optional limit ranges from 1 to 100 with a default of 10. Omit page initially, then pass the prior response's next_page token for subsequent results. No matches yield an empty data array (raw lines 60-73). The capture shows no failure contract, new state transition, Accounts v2 customer search support or verified latency for a particular request.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customers/search. The path from wiki/index.md through wiki/stripe-index.md reaches the Customers v1 and Accounts v2 identity discussion, but a Customer Search source is missing for the questions of relying on a fresh write and merchant availability in India (raw line 7). Add a dated Customers API route retaining those factual constraints, the outage qualification, the distinct page-token cursor and the example version and test context (raw lines 11-28, raw lines 44-48 and raw lines 62-73). The Search Query Language and customer-field links in raw line 63 and expansion link in raw line 73 are navigation. The capture gives no runtime measurement, live availability for a particular merchant, or supported Accounts v2 search assertion."
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3107",
+    "stage": "source",
+    "raw_sha256": "0bc2d9e53679231ce6f08a14fd1e079d026359b1146821ed254cc189bb980f9a",
+    "result_sha256": "56fe9c36fbc9b57d59e561957e39292482b2a125f3dcd265ff02c5aec9486060",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3107",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-global-payouts-payout-methods.md",
+    "canonical_url": "https://docs.stripe.com/global-payouts/payout-methods",
+    "raw_path": "raw/stripe-global-payouts-payout-methods-2026-12-29.md",
+    "raw_sha256": "0bc2d9e53679231ce6f08a14fd1e079d026359b1146821ed254cc189bb980f9a",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "a9c424a733fc8a32a0d01ebc041c3492928ec9dfd2209d00b7578aa0b4be5a02",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3107",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Global Payout Methods and Limits\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/payout-methods\"\nraw_files:\n  - \"stripe-global-payouts-payout-methods-2026-12-29.md\"\n  - \"stripe-global-payouts-payout-methods-2026-11-07.md\"\ntags: [stripe, global-payouts, payout-methods, limits]\n---\n\n## December 29, 2026 · Payout methods and limits\n\nChoose a Stripe Global Payouts method by sender and recipient country, then check both the sending amount and the amount the recipient receives after conversion. The December 29, 2026 guide adds US sender options for domestic RTP and eurozone SEPA Instant, plus network-dependent stablecoin limits.\n\n- For US senders, domestic `bank_accounts.rtp` and eurozone `bank_accounts.sepa_instant` have expected arrival in seconds to minutes. US USD RTP payouts range from 0.01 to 1,000,000 USD. Instant cards have a 9,999 USD maximum.\n- The US sender table lists public-preview USDC and OUSD payouts to existing crypto wallets in eligible countries and directs New York businesses to request early access. For each token, the US sending minimum and global receiving minimum range from 0.01 to 1 depending on network. The US sending maximum is 10,000,000 tokens. One token equals `1000000` API minor units.\n- An unlisted receiving currency has no receiving maximum. Sending limits still apply when a receiving maximum or minimum is absent. Check wire minima separately from API minima in Chile, Ghana and Laos.\n\nNovember 7, 2026 listed US crypto wallet payouts but omitted stablecoin amount rows, domestic RTP and eurozone SEPA Instant (lines 27–47, 68–88, 113–212). December 29 adds those rails and stablecoin limits, expands receiving tables and explicitly preserves sending limits when a receiving minimum is absent (lines 27–44, 69–81, 92–236). Madagascar’s minimum remains 132,300 MGA, but its API amount changes from `13230000` to `132300` (November 7 line 167, December 29 line 185). UK methods and sending limits remain unchanged (November 7 lines 49–60, 81–88, December 29 lines 46–57, 83–90).\n\nEvidence — [[raw/stripe-global-payouts-payout-methods-2026-12-29|Payout methods and limits, December 29]] · December 29, 2026 lines 27–57 cover sender capabilities and expected arrival, lines 59–90 cover amount checks and sending limits, and lines 92–236 cover receiving limits. See lines 147, 163 and 179 for wire exceptions and line 185 for MGA.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 sender rails and capabilities\n\nThe November 7 Global Payouts guide lists rails and expected arrival by sender and recipient location. Speed and cost vary by sender country, recipient country and method (raw lines 5–13).\n\n| Sender | Recipient and rail | Capability and expected arrival |\n| --- | --- | --- |\n| US | US bank account via ACH or Fedwire | `bank_accounts.ach`, typically up to one business day. `bank_accounts.fedwire`, typically one business day. |\n| US | US debit card | `cards`, immediate. Eligible debit cards in Apple Wallet can receive Apple Pay payouts in private preview. |\n| US | UK FPS and eurozone SEPA | `bank_accounts.fps`, seconds to minutes. `bank_accounts.sepa`, typically one business day. |\n| US | Eligible non-US local bank or wire | `bank_accounts.local` or `bank_accounts.swift`, typically one to seven days depending on country. |\n| US | Crypto wallet in listed markets | Public-preview payouts in USDC or OUSD to existing crypto wallets use `crypto_wallets`. The table points New York businesses to an early-access request for the wallet path and lists expected arrival in minutes. The same row separately lists `link` for payouts to Link users. |\n| UK | UK FPS or debit card | `bank_accounts.fps`, seconds to minutes. `cards`, immediate. |\n| UK | Eligible non-UK local bank or wire | `bank_accounts.local` or `bank_accounts.swift`, typically one to seven business days depending on country. |\n\nSee the [US sender table](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L27-L47) and [UK sender table](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L49-L60) for exact recipient scope. The timing entries describe expected arrival.\n\n## Sending and receiving amount limits\n\nApply both sides of the amount test. The sending limit depends on the sender country, sending currency and method. The receiving limit depends on the currency and applicable recipient row. The guide illustrates sending USD to South Africa: 3 USD passes the 0.01 USD sending minimum but converts in the example to approximately 55.63 ZAR, below the receiving minimum of 100 ZAR. Use the minor-unit amounts in parentheses for API requests (raw lines 62–70 and 197).\n\nThe listed sending minima are 0.01 in the sending currency. For US USD payouts, the maxima in the capture are 10,000,000 USD for wire, 1,000,000 USD for standard and private-preview paper checks, and 9,999 USD for instant cards. For UK senders, standard GBP, EUR and USD each have a maximum of 1,000,000 in their respective currencies. Instant cards have a 9,999 GBP maximum in the UK table. See the [sending limits tables](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L68-L88).\n\nFor a currency unlisted in the [receiving maximum table](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L90-L111), the guide says no receiving maximum applies. Applicable sending limits still apply. Check the [receiving minimum table](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L113-L212) separately by recipient country and currency. For example, USD receiving minima are 1 USD in Ecuador, 30 USD in El Salvador, 50 USD in Panama and 0.01 USD in the US. The guide gives no general rule for an unlisted receiving minimum (raw lines 90–117, 141–142, 183 and 210).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-global-payouts#November 2026 Stripe Global Payouts overview]]\n- [[source-stripe-global-payouts-recipient-countries#November 2026 recipient countries and currencies]]\n- [[source-stripe-global-payouts-recipient-requirements#November 2026 Global Payouts recipient requirements]]\n- [[source-stripe-global-payouts-send-money-stablecoins#Public preview crypto wallet payouts]]\n- [[source-stripe-global-payouts-send-money-link#November 2026 Stripe Global Payouts to Link]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-payout-methods-2026-12-29|December 29, 2026 · Payout methods and limits]]\n\n- [[raw/stripe-global-payouts-payout-methods-2026-11-07|November 2026 payout methods and limits guide]]\n",
+    "quotes": [
+      {
+        "text": "| United States | Bank account | RTP | `bank_accounts.rtp` | Real-time (seconds to minutes) |",
+        "location": "L37"
+      },
+      {
+        "text": "A payout must meet the limits for your sending country and currency, and the limits for the currency your recipient receives.",
+        "location": "L61"
+      },
+      {
+        "text": "Sending limits still apply when a minimum receiving amount isn’t listed.",
+        "location": "L121"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3107-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-global-payouts-payout-methods#December 29, 2026 · Payout methods and limits|Payout methods and limits]] — December 2026 Stripe Global Payouts guide to US and UK sender capabilities, expected arrival and sending and receiving limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-global-payouts-payout-methods-2026-12-29.md",
+    "raw_sha256": "0bc2d9e53679231ce6f08a14fd1e079d026359b1146821ed254cc189bb980f9a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3107",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes the added US rails, stablecoin limits, receiving rows and minimum guidance from unchanged UK terms and amount checks. It preserves the Madagascar minimum while identifying the changed API value. Preview conditions, expected arrival times, network-dependent minima and wire exceptions are properly scoped. All three quotes match their cited lines. The reciprocal route resolves to the correct dated chapter. No material omissions, conflicts or local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3107-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:04:54+00:00",
+    "job": "S3107",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "530bb60b142d3da4dece05768918301ebbba9435d86a038c71939a40fd6b999f",
+    "deadline": 165,
+    "bytes": 59163,
+    "thread_sha256": "d9e109a3842d901248ee084640cfe7c33b29c87fb3f4fcb8503badb2e8998381",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25103,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 142,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:05:14+00:00",
+    "elapsed": 20.03326562512666,
+    "answer": "0fcc252ac159e6c6c117ef12d4c0cbde0f7c94bf645b4b7f652dba972a6d04c2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:04:54+00:00",
+    "job": "S3107",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "530bb60b142d3da4dece05768918301ebbba9435d86a038c71939a40fd6b999f",
+    "deadline": 165,
+    "bytes": 59163,
+    "thread_sha256": "d9e109a3842d901248ee084640cfe7c33b29c87fb3f4fcb8503badb2e8998381",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25103,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 142,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:05:14+00:00",
+    "elapsed": 20.03326562512666,
+    "answer": "0fcc252ac159e6c6c117ef12d4c0cbde0f7c94bf645b4b7f652dba972a6d04c2"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 37,
+        "text": "| United States | Bank account | RTP | `bank_accounts.rtp` | Real-time (seconds to minutes) |"
+      },
+      {
+        "line": 61,
+        "text": "A payout must meet the limits for your sending country and currency, and the limits for the currency your recipient receives."
+      },
+      {
+        "line": 121,
+        "text": "Sending limits still apply when a minimum receiving amount isn’t listed."
+      }
+    ],
+    "summary": "Choose a Stripe Global Payouts method by sender and recipient country, then check both the sending amount and the amount the recipient receives after conversion. The December 29, 2026 guide adds US sender options for domestic RTP and eurozone SEPA Instant, plus network-dependent stablecoin limits.",
+    "details": "- For US senders, domestic `bank_accounts.rtp` and eurozone `bank_accounts.sepa_instant` have expected arrival in seconds to minutes. US USD RTP payouts range from 0.01 to 1,000,000 USD. Instant cards have a 9,999 USD maximum.\n- The US sender table lists public-preview USDC and OUSD payouts to existing crypto wallets in eligible countries and directs New York businesses to request early access. For each token, the US sending minimum and global receiving minimum range from 0.01 to 1 depending on network. The US sending maximum is 10,000,000 tokens. One token equals `1000000` API minor units.\n- An unlisted receiving currency has no receiving maximum. Sending limits still apply when a receiving maximum or minimum is absent. Check wire minima separately from API minima in Chile, Ghana and Laos.",
+    "change": "November 7, 2026 listed US crypto wallet payouts but omitted stablecoin amount rows, domestic RTP and eurozone SEPA Instant (lines 27–47, 68–88, 113–212). December 29 adds those rails and stablecoin limits, expands receiving tables and explicitly preserves sending limits when a receiving minimum is absent (lines 27–44, 69–81, 92–236). Madagascar’s minimum remains 132,300 MGA, but its API amount changes from `13230000` to `132300` (November 7 line 167, December 29 line 185). UK methods and sending limits remain unchanged (November 7 lines 49–60, 81–88, December 29 lines 46–57, 83–90).",
+    "locator": "December 29, 2026 lines 27–57 cover sender capabilities and expected arrival, lines 59–90 cover amount checks and sending limits, and lines 92–236 cover receiving limits. See lines 147, 163 and 179 for wire exceptions and line 185 for MGA.",
+    "caption": "December 2026 Stripe Global Payouts guide to US and UK sender capabilities, expected arrival and sending and receiving limits.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 Global Payouts tables to match the sender and recipient countries to a method and capability. Speed and cost vary by route. For US senders, domestic RTP and eurozone SEPA Instant have expected arrival in seconds to minutes (lines 13, 27–57). Check the sending country, currency and method limits and the recipient’s country and currency limits after conversion. Use minor units in API requests. US USD RTP allows 0.01–1,000,000 USD, while instant cards allow 0.01–9,999 USD (lines 59–77). Public-preview US wallet payouts to eligible destinations have network-dependent USDC and OUSD sending and global receiving minima of 0.01–1 token, a US sending maximum of 10,000,000 tokens each and six decimal places. New York businesses are directed to request early access (lines 44, 78–81, 125–126, 236). Unlisted receiving currencies have no receiving maximum, and sending limits still apply if either receiving bound is unlisted (lines 92–96, 119–121). Chile, Ghana and Laos require at least 25,000 CLP, 300 GHS and 575,000 LAK respectively for wires, above their API minima of 500 CLP, 11 GHS and 516,000 LAK (lines 147, 163, 179).",
+      "On November 7, 2026, Stripe’s US Global Payouts table already listed public-preview crypto wallets but omitted domestic RTP and eurozone SEPA Instant. Its amount tables omitted stablecoin rows (lines 27–47, 68–88, 113–212). On December 29, 2026, the guide lists both additional rails with expected arrival in seconds to minutes, a US RTP range of 0.01–1,000,000 USD and USDC and OUSD limits with network-dependent minima and six-decimal API units (lines 37–44, 75–81, 125–126). December adds receiving maxima for Bangladesh, Chile, Niger and Uruguay, distinguishes API and wire minima for Chile, Ghana and Laos, and states that sending limits still apply when a receiving minimum is missing (November lines 90–212, December lines 92–121, 147, 163, 179). The Madagascar minimum stays at 132,300 MGA, but the listed API value changes from `13230000` to `132300` (November line 167, December line 185). Both captures retain the two-sided amount check, the unlisted-currency receiving maximum rule and the UK methods and sending limits (November lines 49–66, 81–94, December lines 46–63, 83–96)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:04:08+00:00",
+    "job": "S3107",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6b41ea168b02483b9e493fbed57d61827a7450625b00ff95bdd45c63fb7d3d0b",
+    "deadline": 165,
+    "bytes": 52177,
+    "thread_sha256": "6c284a9df8cef355a47ade5e420d31b17a8487334e7cff6ea2325bd7bd45cedf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23193,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1178,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:04:54+00:00",
+    "elapsed": 45.129524167161435,
+    "answer": "dface42b58f711da45ae961304064dc86fed4281f73ee4fbcef9c9aba82467dd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:04:08+00:00",
+    "job": "S3107",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6b41ea168b02483b9e493fbed57d61827a7450625b00ff95bdd45c63fb7d3d0b",
+    "deadline": 165,
+    "bytes": 52177,
+    "thread_sha256": "6c284a9df8cef355a47ade5e420d31b17a8487334e7cff6ea2325bd7bd45cedf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23193,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1178,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:04:54+00:00",
+    "elapsed": 45.129524167161435,
+    "answer": "dface42b58f711da45ae961304064dc86fed4281f73ee4fbcef9c9aba82467dd"
+  },
+  "source/approved.json": {
+    "job": "S3107",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3107",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Global Payout Methods and Limits\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/payout-methods\"\nraw_files:\n  - \"stripe-global-payouts-payout-methods-2026-12-29.md\"\n  - \"stripe-global-payouts-payout-methods-2026-11-07.md\"\ntags: [stripe, global-payouts, payout-methods, limits]\n---\n\n## December 29, 2026 · Payout methods and limits\n\nChoose a Stripe Global Payouts method by sender and recipient country, then check both the sending amount and the amount the recipient receives after conversion. The December 29, 2026 guide adds US sender options for domestic RTP and eurozone SEPA Instant, plus network-dependent stablecoin limits.\n\n- For US senders, domestic `bank_accounts.rtp` and eurozone `bank_accounts.sepa_instant` have expected arrival in seconds to minutes. US USD RTP payouts range from 0.01 to 1,000,000 USD. Instant cards have a 9,999 USD maximum.\n- The US sender table lists public-preview USDC and OUSD payouts to existing crypto wallets in eligible countries and directs New York businesses to request early access. For each token, the US sending minimum and global receiving minimum range from 0.01 to 1 depending on network. The US sending maximum is 10,000,000 tokens. One token equals `1000000` API minor units.\n- An unlisted receiving currency has no receiving maximum. Sending limits still apply when a receiving maximum or minimum is absent. Check wire minima separately from API minima in Chile, Ghana and Laos.\n\nNovember 7, 2026 listed US crypto wallet payouts but omitted stablecoin amount rows, domestic RTP and eurozone SEPA Instant (lines 27–47, 68–88, 113–212). December 29 adds those rails and stablecoin limits, expands receiving tables and explicitly preserves sending limits when a receiving minimum is absent (lines 27–44, 69–81, 92–236). Madagascar’s minimum remains 132,300 MGA, but its API amount changes from `13230000` to `132300` (November 7 line 167, December 29 line 185). UK methods and sending limits remain unchanged (November 7 lines 49–60, 81–88, December 29 lines 46–57, 83–90).\n\nEvidence — [[raw/stripe-global-payouts-payout-methods-2026-12-29|Payout methods and limits, December 29]] · December 29, 2026 lines 27–57 cover sender capabilities and expected arrival, lines 59–90 cover amount checks and sending limits, and lines 92–236 cover receiving limits. See lines 147, 163 and 179 for wire exceptions and line 185 for MGA.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 sender rails and capabilities\n\nThe November 7 Global Payouts guide lists rails and expected arrival by sender and recipient location. Speed and cost vary by sender country, recipient country and method (raw lines 5–13).\n\n| Sender | Recipient and rail | Capability and expected arrival |\n| --- | --- | --- |\n| US | US bank account via ACH or Fedwire | `bank_accounts.ach`, typically up to one business day. `bank_accounts.fedwire`, typically one business day. |\n| US | US debit card | `cards`, immediate. Eligible debit cards in Apple Wallet can receive Apple Pay payouts in private preview. |\n| US | UK FPS and eurozone SEPA | `bank_accounts.fps`, seconds to minutes. `bank_accounts.sepa`, typically one business day. |\n| US | Eligible non-US local bank or wire | `bank_accounts.local` or `bank_accounts.swift`, typically one to seven days depending on country. |\n| US | Crypto wallet in listed markets | Public-preview payouts in USDC or OUSD to existing crypto wallets use `crypto_wallets`. The table points New York businesses to an early-access request for the wallet path and lists expected arrival in minutes. The same row separately lists `link` for payouts to Link users. |\n| UK | UK FPS or debit card | `bank_accounts.fps`, seconds to minutes. `cards`, immediate. |\n| UK | Eligible non-UK local bank or wire | `bank_accounts.local` or `bank_accounts.swift`, typically one to seven business days depending on country. |\n\nSee the [US sender table](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L27-L47) and [UK sender table](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L49-L60) for exact recipient scope. The timing entries describe expected arrival.\n\n## Sending and receiving amount limits\n\nApply both sides of the amount test. The sending limit depends on the sender country, sending currency and method. The receiving limit depends on the currency and applicable recipient row. The guide illustrates sending USD to South Africa: 3 USD passes the 0.01 USD sending minimum but converts in the example to approximately 55.63 ZAR, below the receiving minimum of 100 ZAR. Use the minor-unit amounts in parentheses for API requests (raw lines 62–70 and 197).\n\nThe listed sending minima are 0.01 in the sending currency. For US USD payouts, the maxima in the capture are 10,000,000 USD for wire, 1,000,000 USD for standard and private-preview paper checks, and 9,999 USD for instant cards. For UK senders, standard GBP, EUR and USD each have a maximum of 1,000,000 in their respective currencies. Instant cards have a 9,999 GBP maximum in the UK table. See the [sending limits tables](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L68-L88).\n\nFor a currency unlisted in the [receiving maximum table](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L90-L111), the guide says no receiving maximum applies. Applicable sending limits still apply. Check the [receiving minimum table](../../raw/stripe-global-payouts-payout-methods-2026-11-07.md#L113-L212) separately by recipient country and currency. For example, USD receiving minima are 1 USD in Ecuador, 30 USD in El Salvador, 50 USD in Panama and 0.01 USD in the US. The guide gives no general rule for an unlisted receiving minimum (raw lines 90–117, 141–142, 183 and 210).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-global-payouts#November 2026 Stripe Global Payouts overview]]\n- [[source-stripe-global-payouts-recipient-countries#November 2026 recipient countries and currencies]]\n- [[source-stripe-global-payouts-recipient-requirements#November 2026 Global Payouts recipient requirements]]\n- [[source-stripe-global-payouts-send-money-stablecoins#Public preview crypto wallet payouts]]\n- [[source-stripe-global-payouts-send-money-link#November 2026 Stripe Global Payouts to Link]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-payout-methods-2026-12-29|December 29, 2026 · Payout methods and limits]]\n\n- [[raw/stripe-global-payouts-payout-methods-2026-11-07|November 2026 payout methods and limits guide]]\n",
+      "quotes": [
+        {
+          "text": "| United States | Bank account | RTP | `bank_accounts.rtp` | Real-time (seconds to minutes) |",
+          "location": "L37"
+        },
+        {
+          "text": "A payout must meet the limits for your sending country and currency, and the limits for the currency your recipient receives.",
+          "location": "L61"
+        },
+        {
+          "text": "Sending limits still apply when a minimum receiving amount isn’t listed.",
+          "location": "L121"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3107-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-global-payouts-payout-methods#December 29, 2026 · Payout methods and limits|Payout methods and limits]] — December 2026 Stripe Global Payouts guide to US and UK sender capabilities, expected arrival and sending and receiving limits.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-global-payouts-payout-methods-2026-12-29.md",
+      "raw_sha256": "0bc2d9e53679231ce6f08a14fd1e079d026359b1146821ed254cc189bb980f9a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 37,
+          "text": "| United States | Bank account | RTP | `bank_accounts.rtp` | Real-time (seconds to minutes) |"
+        },
+        {
+          "line": 61,
+          "text": "A payout must meet the limits for your sending country and currency, and the limits for the currency your recipient receives."
+        },
+        {
+          "line": 121,
+          "text": "Sending limits still apply when a minimum receiving amount isn’t listed."
+        }
+      ],
+      "summary": "Choose a Stripe Global Payouts method by sender and recipient country, then check both the sending amount and the amount the recipient receives after conversion. The December 29, 2026 guide adds US sender options for domestic RTP and eurozone SEPA Instant, plus network-dependent stablecoin limits.",
+      "details": "- For US senders, domestic `bank_accounts.rtp` and eurozone `bank_accounts.sepa_instant` have expected arrival in seconds to minutes. US USD RTP payouts range from 0.01 to 1,000,000 USD. Instant cards have a 9,999 USD maximum.\n- The US sender table lists public-preview USDC and OUSD payouts to existing crypto wallets in eligible countries and directs New York businesses to request early access. For each token, the US sending minimum and global receiving minimum range from 0.01 to 1 depending on network. The US sending maximum is 10,000,000 tokens. One token equals `1000000` API minor units.\n- An unlisted receiving currency has no receiving maximum. Sending limits still apply when a receiving maximum or minimum is absent. Check wire minima separately from API minima in Chile, Ghana and Laos.",
+      "change": "November 7, 2026 listed US crypto wallet payouts but omitted stablecoin amount rows, domestic RTP and eurozone SEPA Instant (lines 27–47, 68–88, 113–212). December 29 adds those rails and stablecoin limits, expands receiving tables and explicitly preserves sending limits when a receiving minimum is absent (lines 27–44, 69–81, 92–236). Madagascar’s minimum remains 132,300 MGA, but its API amount changes from `13230000` to `132300` (November 7 line 167, December 29 line 185). UK methods and sending limits remain unchanged (November 7 lines 49–60, 81–88, December 29 lines 46–57, 83–90).",
+      "locator": "December 29, 2026 lines 27–57 cover sender capabilities and expected arrival, lines 59–90 cover amount checks and sending limits, and lines 92–236 cover receiving limits. See lines 147, 163 and 179 for wire exceptions and line 185 for MGA.",
+      "caption": "December 2026 Stripe Global Payouts guide to US and UK sender capabilities, expected arrival and sending and receiving limits.",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s December 29, 2026 Global Payouts tables to match the sender and recipient countries to a method and capability. Speed and cost vary by route. For US senders, domestic RTP and eurozone SEPA Instant have expected arrival in seconds to minutes (lines 13, 27–57). Check the sending country, currency and method limits and the recipient’s country and currency limits after conversion. Use minor units in API requests. US USD RTP allows 0.01–1,000,000 USD, while instant cards allow 0.01–9,999 USD (lines 59–77). Public-preview US wallet payouts to eligible destinations have network-dependent USDC and OUSD sending and global receiving minima of 0.01–1 token, a US sending maximum of 10,000,000 tokens each and six decimal places. New York businesses are directed to request early access (lines 44, 78–81, 125–126, 236). Unlisted receiving currencies have no receiving maximum, and sending limits still apply if either receiving bound is unlisted (lines 92–96, 119–121). Chile, Ghana and Laos require at least 25,000 CLP, 300 GHS and 575,000 LAK respectively for wires, above their API minima of 500 CLP, 11 GHS and 516,000 LAK (lines 147, 163, 179).",
+        "On November 7, 2026, Stripe’s US Global Payouts table already listed public-preview crypto wallets but omitted domestic RTP and eurozone SEPA Instant. Its amount tables omitted stablecoin rows (lines 27–47, 68–88, 113–212). On December 29, 2026, the guide lists both additional rails with expected arrival in seconds to minutes, a US RTP range of 0.01–1,000,000 USD and USDC and OUSD limits with network-dependent minima and six-decimal API units (lines 37–44, 75–81, 125–126). December adds receiving maxima for Bangladesh, Chile, Niger and Uruguay, distinguishes API and wire minima for Chile, Ghana and Laos, and states that sending limits still apply when a receiving minimum is missing (November lines 90–212, December lines 92–121, 147, 163, 179). The Madagascar minimum stays at 132,300 MGA, but the listed API value changes from `13230000` to `132300` (November line 167, December line 185). Both captures retain the two-sided amount check, the unlisted-currency receiving maximum rule and the UK methods and sending limits (November lines 49–66, 81–94, December lines 46–63, 83–96)."
+      ]
+    },
+    "review": {
+      "job_id": "S3107",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes the added US rails, stablecoin limits, receiving rows and minimum guidance from unchanged UK terms and amount checks. It preserves the Madagascar minimum while identifying the changed API value. Preview conditions, expected arrival times, network-dependent minima and wire exceptions are properly scoped. All three quotes match their cited lines. The reciprocal route resolves to the correct dated chapter. No material omissions, conflicts or local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3107-route"
+      ]
+    },
+    "review_sha256": "0fcc252ac159e6c6c117ef12d4c0cbde0f7c94bf645b4b7f652dba972a6d04c2",
+    "worker_sha256": "dface42b58f711da45ae961304064dc86fed4281f73ee4fbcef9c9aba82467dd",
+    "baseline": "a9c424a733fc8a32a0d01ebc041c3492928ec9dfd2209d00b7578aa0b4be5a02"
+  }
+}

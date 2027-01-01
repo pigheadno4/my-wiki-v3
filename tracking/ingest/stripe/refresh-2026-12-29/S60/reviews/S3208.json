@@ -1,0 +1,964 @@
+{
+  "source/1/checks.json": {
+    "job": "S3208",
+    "stage": "source",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "result_sha256": "47f3c32bd67c187c9d7b9cbd74a43b58fdcdc99cd2cf632e5ee555f306ef5a3b",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3208",
+    "receipt": "46d336e41d38b5648411dade240962d737ba7525eec468a8d484a1dbd2559fe5",
+    "cues": "02f763fec50860785ca2a7925e6bf076ce42b1acde39d494ea368352ff797d84",
+    "findings": [],
+    "seconds": 0.0011478748638182878
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "320601984f84f2761d0fa5b5c7d17564ae4eb4ad5da54b0f71f66b6d3b58cdef",
+    "initial": {
+      "attempt": 1,
+      "job": "S3208",
+      "receipt": "46d336e41d38b5648411dade240962d737ba7525eec468a8d484a1dbd2559fe5",
+      "cues": "02f763fec50860785ca2a7925e6bf076ce42b1acde39d494ea368352ff797d84",
+      "findings": [],
+      "seconds": 0.0011045001447200775
+    },
+    "clock": 1820983.061774916
+  },
+  "source/1/input.json": {
+    "job_id": "S3208",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-cards-pin-management.md",
+    "canonical_url": "https://docs.stripe.com/issuing/cards/pin-management",
+    "raw_path": "raw/stripe-issuing-cards-pin-management-2026-12-29.md",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "concept": "stripe-issuing",
+    "source_baseline": "2b8aab2e873ff84c82e8e4bdc509c1112f4ac47852a508612cc9c02e17be3cfb",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3208",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing card PIN management\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/cards/pin-management\"\nraw_files:\n  - \"stripe-issuing-cards-pin-management-2026-12-29.md\"\n  - \"stripe-issuing-cards-pin-management-2026-11-07.md\"\ntags: [stripe, issuing, pin, authentication]\n---\n\n## December 29, 2026 · PIN management\n\nStripe Issuing API PIN changes take effect immediately for online verification. In an offline PIN region, the cardholder must first complete a successful transaction with the previous PIN to update the physical card’s chip.\n\n- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).\n\nThe November 7, 2026 table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both describe generally online verification, immediate online API changes and generally available ATM changes without guaranteeing every ATM. The captures establish a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).\n\nEvidence — [[raw/stripe-issuing-cards-pin-management-2026-12-29|PIN management, December 29]] · December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Issuing generates a random initial PIN for physical and virtual cards unless one is supplied. Replacement cards do not inherit the original PIN. The guide says sandbox PINs remain `0000` regardless of change requests. [[source-stripe-api-issuing-cards-create#Replacement and optional fields|Card Create]] optionally accepts `pin.encrypted_number`, and [[source-stripe-api-issuing-cards-update#Field locators|Card Update]] accepts the same encrypted field for changes. Neither response returns the PIN (raw lines 9–30 and 62–74). See [[stripe-issuing#Cardholders and cards|Issuing Cards]].\n\n## PIN display and encryption\n\nStripe.js `issuingCardPinDisplay` renders the PIN in a Stripe-hosted iframe, with the Card ID, nonce and ephemeral-key secret; the plaintext PIN stays off the platform's servers. The guide describes JWE using Stripe's RSA public key, `RSA-OAEP` for wrapping and `A128CBC-HS256` for content encryption. It recommends encrypting on the client, fetching a fresh public key for each operation and avoiding unnecessary retention or reuse of encrypted PINs (raw lines 32–60 and 92–105).\n\n## Online and offline changes and blocks\n\nAn API PIN change takes effect immediately for online verification. In an offline PIN region, a successful transaction with the previous PIN synchronizes the physical card's EMV chip. A supported ATM change requires the current PIN and updates online and chip PINs immediately. The regional table lists France and Spain as API-only for changes and qualifies ATM availability elsewhere (raw lines 64–80 and 152–197).\n\nAfter three consecutive incorrect entries, the PIN blocks. Online blocking sets Card status to `inactive`, stopping all transactions until reactivation in the API or Dashboard. Offline blocking stops PIN-verified transactions and can still permit non-PIN use. Change the offline PIN via API, even to its prior value, or use a supported ATM. After API unblock, an offline transaction may fail once and need a retry (raw lines 82–90 and 205–221).\n\n## Authorization readback\n\nAn incorrect PIN declines without `issuing_authorization.request`. Online verification produces an Authorization object on each attempt, with `online_pin_match` or `online_pin_mismatch`. A blocked online decline has `request_history.reason=pin_blocked`. An offline terminal verifies locally. Stripe describes creating an Authorization only after authorization succeeds or all three offline attempts fail, with `offline_pin_match` or `offline_pin_mismatch` readback. A terminal will not attempt offline authorization with a blocked PIN. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request history]] (raw lines 199–221).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-cards-pin-management-2026-12-29|December 29, 2026 · PIN management]]\n\n- [[raw/stripe-issuing-cards-pin-management-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "The cardholder must know the card’s current PIN to change it at an ATM.",
+        "location": "L78"
+      },
+      {
+        "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN.",
+        "location": "L162"
+      },
+      {
+        "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US",
+        "location": "L171"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3208-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-cards-pin-management#December 29, 2026 · PIN management|PIN management]] — December 2026 Stripe Issuing PIN guide for choosing an API or supported ATM change and synchronizing the chip with the previous PIN in offline regions.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-cards-pin-management-2026-12-29.md",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "status": "candidate_ready"
+  },
+  "source/1/reconciled.json": {
+    "target": "wiki/concepts/stripe-issuing.md",
+    "heading": "## December 2026 documentation",
+    "baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d",
+    "owner": "2b8aab2e873ff84c82e8e4bdc509c1112f4ac47852a508612cc9c02e17be3cfb",
+    "report": "9b038c9f100ad016dbc3d5d316066e316fb266b1fd005e6ec2b7cc1bc4f0810e",
+    "review_scope": "full",
+    "reason": "The placement and factual owner are correct. The rejection concerns content and the revised caption requires a new full review. Apply all findings. Qualify offline synchronization as API-specific. Keep the supported ATM exception and the sandbox PIN exception.",
+    "raw": {
+      "11": "Both [physical card](https://docs.stripe.com/issuing/cards/physical.md) and [virtual card](https://docs.stripe.com/issuing/cards/virtual.md) PINs are set to a random value at creation. Cards created as a [replacement for](https://docs.stripe.com/api/issuing/cards/create.md#create_issuing_card-replacement_for) other cards don’t inherit the old card’s PIN. In [sandboxes](https://docs.stripe.com/sandboxes.md), the value for all PINs is `0000` regardless of any PIN change requests.",
+      "160": "Even when a card has an EMV chip, its PIN is also stored online, with the issuer (Stripe). Because a card’s PIN is stored in two places, changing it using the Stripe API only takes effect immediately for online PIN verifications.",
+      "162": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN. An “offline” card terminal only updates the offline PIN stored on the EMV chip with the new one given to the Stripe API after it successfully completes a PIN verification.",
+      "164": "In addition to using the Stripe API, you can also allow a cardholder change a card’s PIN at an ATM—but only in regions where ATMs support PIN changes. When changed at an ATM, the PIN simultaneously updates on both the EMV chip and at the issuer. PIN changes at ATMs take effect immediately for both online and offline PIN verifications."
+    }
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3208",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The existing November route at line 107 remains accurate. Both captures support the standalone answers, including the documented NE-to-NL substitution, unchanged regional conditions and example-only formatting edits. All three quotes match the current lines. The December chapter omits the sandbox exception to its immediate-effect claim, and the proposed caption leaves the previous-PIN synchronization step ambiguous for ATM changes. The automated checks reported no findings.",
+    "required_changes": [
+      "Qualify the December chapter’s API change guidance with the sandbox exception. Both captures at line 11 state that sandbox PINs remain `0000` regardless of change requests.",
+      "Revise the reciprocal caption to tie the successful previous-PIN transaction specifically to API changes in offline regions. Supported ATM changes update both PINs immediately, as both captures explain at lines 160–164."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      {
+        "update_id": "S3208-route",
+        "verdict": "rejected",
+        "reason": "The caption could lead readers to apply the previous-PIN synchronization step after an ATM change. Specify that this step follows an API change in an offline region."
+      }
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:17:27+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d052657633ccdb948192f7caa3c386176348689bd9bf2bcdd741e1596793b297",
+    "deadline": 165,
+    "bytes": 68157,
+    "thread_sha256": "db24dde4d902ba934590c37aa095c643a8279cf7e9ecc7fd781b303172520f81",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24338,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 322,
+      "reasoning_output_tokens": 24
+    },
+    "end": "2026-12-30T11:17:48+00:00",
+    "elapsed": 20.274597082985565,
+    "answer": "9b038c9f100ad016dbc3d5d316066e316fb266b1fd005e6ec2b7cc1bc4f0810e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:17:27+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d052657633ccdb948192f7caa3c386176348689bd9bf2bcdd741e1596793b297",
+    "deadline": 165,
+    "bytes": 68157,
+    "thread_sha256": "db24dde4d902ba934590c37aa095c643a8279cf7e9ecc7fd781b303172520f81",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24338,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 322,
+      "reasoning_output_tokens": 24
+    },
+    "end": "2026-12-30T11:17:48+00:00",
+    "elapsed": 20.274597082985565,
+    "answer": "9b038c9f100ad016dbc3d5d316066e316fb266b1fd005e6ec2b7cc1bc4f0810e"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3208",
+    "attempt": 1,
+    "at": "2026-12-30T11:17:48+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "39dde522079f67f5cd6941b9d5d1ee437959e2d15975a2f05a7beaef7dfe8114",
+    "review": "9b038c9f100ad016dbc3d5d316066e316fb266b1fd005e6ec2b7cc1bc4f0810e",
+    "reason": "Topic clear. The existing November route at line 107 remains accurate. Both captures support the standalone answers, including the documented NE-to-NL substitution, unchanged regional conditions and example-only formatting edits. All three quotes match the current lines. The December chapter omits the sandbox exception to its immediate-effect claim, and the proposed caption leaves the previous-PIN synchronization step ambiguous for ATM changes. The automated checks reported no findings.",
+    "decisions": [
+      "Qualify the December chapter’s API change guidance with the sandbox exception. Both captures at line 11 state that sandbox PINs remain `0000` regardless of change requests.",
+      "Revise the reciprocal caption to tie the successful previous-PIN transaction specifically to API changes in offline regions. Supported ATM changes update both PINs immediately, as both captures explain at lines 160–164."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 78,
+        "text": "The cardholder must know the card’s current PIN to change it at an ATM."
+      },
+      {
+        "line": 162,
+        "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN."
+      },
+      {
+        "line": 171,
+        "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US"
+      }
+    ],
+    "summary": "Stripe Issuing API PIN changes take effect immediately for online verification. In an offline PIN region, the cardholder must first complete a successful transaction with the previous PIN to update the physical card’s chip.",
+    "details": "- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).",
+    "change": "The November 7, 2026 table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both describe generally online verification, immediate online API changes and generally available ATM changes without guaranteeing every ATM. The captures establish a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).",
+    "locator": "December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.",
+    "caption": "December 2026 Stripe Issuing PIN guide for choosing an API or supported ATM change and synchronizing the chip with the previous PIN in offline regions.",
+    "definition": "",
+    "answers": [
+      "Use the Stripe Issuing Cards API to optionally preset or change a card’s PIN through `pin.encrypted_number`. Neither response returns the PIN. Stripe otherwise generates a random initial PIN for physical and virtual cards. Replacements do not inherit it, and sandbox PINs remain `0000` regardless of change requests (December 29, 2026, lines 11–30, 66–74). Stripe recommends encrypting on the client with a freshly fetched public key for each operation. All Issuing users can display the PIN through Stripe.js Issuing Elements in a Stripe-hosted iframe (lines 34–59, 94–105). API changes apply immediately online. In an offline region the cardholder must first complete a successful transaction with the previous PIN to update the chip. A cardholder who knows the current PIN can update both immediately at a supported ATM. France and Spain require API changes, and Stripe directs readers to Issuing support for unlisted countries (lines 78–80, 160–173).",
+      "On November 7, 2026, the generally online country group included `NE` (lines 180–195). On December 29, 2026, it included `NL` instead (line 171). Both rows say API changes apply immediately online and ATMs generally support immediate changes for both verification methods, with no guarantee for individual ATMs. This does not establish a rollout or withdrawal. Both guides require cardholders to know the current PIN for ATM changes, list France and Spain as API-only and require a successful transaction with the previous PIN after an API change in an offline region (November 7, lines 78, 160–179, December 29, lines 78, 160–170). The virtual USD Create Card example changed quoting and formatting, and `Encrypting PINs` became `Encrypt PINs`. Both captures retain optional initial PIN selection, the encrypted `pin.encrypted_number` field and the same client-side encryption and fresh-key recommendations (both dates, lines 15–25, 70–74, 92–105)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:16:55+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "308a9116a7667a875a90a8c5669bcf0c794203d7a3fdabefff7b8050026ee3b0",
+    "deadline": 165,
+    "bytes": 60470,
+    "thread_sha256": "ff6bdb00dac9ded554367c90b775501d46ba2f00de11919568423a44149a07e9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22414,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 911,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:17:22+00:00",
+    "elapsed": 26.801016292069107,
+    "answer": "320601984f84f2761d0fa5b5c7d17564ae4eb4ad5da54b0f71f66b6d3b58cdef"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:16:55+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "308a9116a7667a875a90a8c5669bcf0c794203d7a3fdabefff7b8050026ee3b0",
+    "deadline": 165,
+    "bytes": 60470,
+    "thread_sha256": "ff6bdb00dac9ded554367c90b775501d46ba2f00de11919568423a44149a07e9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22414,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 911,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:17:22+00:00",
+    "elapsed": 26.801016292069107,
+    "answer": "320601984f84f2761d0fa5b5c7d17564ae4eb4ad5da54b0f71f66b6d3b58cdef"
+  },
+  "source/2/checks.json": {
+    "job": "S3208",
+    "stage": "source",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "result_sha256": "a1b6e7b83f7346968fe15ed5a4c6d768b84800e8222b500e2cba3b03e4df4b80",
+    "findings": []
+  },
+  "source/2/downstream.json": {
+    "verdict": "changes_requested",
+    "reason": "The combined routes preserve the historical dates, Accounts v1 and v2 distinctions, credit-policy activation sequence, funding variants, processor-only responsibilities, dispute withdrawal authority and settlement reconciliation boundary. Three material issues remain in the PIN, fraud-challenge and synchronous authorization guidance. The existing warnings elsewhere do not resolve these occurrences.",
+    "required_changes": [
+      {
+        "page": "wiki/concepts/stripe-issuing.md",
+        "change": "S3208-route and the linked December PIN management chapter",
+        "issue": "“After an API change in an offline region” places the geographic condition on the change itself. S3208 line 162 places it on subsequent card use. The caption also leaves the actor implicit.",
+        "correction": "In both occurrences, specify that when the cardholder uses the physical card in an offline PIN region after an API PIN change, the cardholder must first complete a successful transaction with the previous PIN to update the chip. Retain the supported-ATM and sandbox exceptions."
+      },
+      {
+        "page": "wiki/concepts/stripe-issuing.md",
+        "change": "S3236-route",
+        "issue": "“Retrying fraud declines through GB/US SMS or worldwide private-preview email” conflates the verification channel with the subsequent purchase retry. S3236 lines 75 and 98 distinguish cardholder verification from the separate retry.",
+        "correction": "Describe cardholder verification through eligible GB/US SMS or worldwide private-preview email for Direct Treasury and Stablecoin Issuing cardholders, followed by a separate purchase retry. Keep the product restriction specific to email."
+      },
+      {
+        "page": "wiki/sources/source-stripe-issuing-controls-real-time-authorizations.md",
+        "change": "S3242 December response instructions alongside S3244",
+        "issue": "“The optional `Content-Type` header accepts only `application/json`” leaves readers free to omit the header when returning a decision in the response body. The combined quickstart explicitly requires it for that operation at S3244 line 275. The authentication warning concerns a different webhook.",
+        "correction": "Preserve the authorization reference table’s optional designation and explicitly state that the authorization quickstart requires `Content-Type: application/json` when returning the decision in the response body. Identify the discrepancy in the linked authorization chapter."
+      }
+    ],
+    "review_sha": "2b9a05bddfbc5237e11546d4b19f7866ee6dff3e0dc4ec2dfde8020eb39add91",
+    "instructions": "Retain the approved caption verbatim unless directly challenged. S3208 and S3236 must correct their captions. S3208 must also correct the summary. For S3208 the region condition belongs to use after the API change. For S3236 distinguish eligible SMS verification, worldwide email eligibility limited to Direct Treasury and Stablecoin Issuing cardholders in private preview, and the separate retry. If an actual conflict in instructions remains, mark it with a dated contradiction warning and distinguish the conservative action for the operation. Apply only the shared-page findings for this assigned source S3208 and any corresponding caption and answer issues. Return every field including the unchanged quotes. Preserve the primary evidence and keep existing verified guidance. Distinguish the linked sources by name with dated line references when using them. The coordinator adds links to these exact dated chapters just below the Evidence line, including their approved routing metadata, before independent review. Do not add your own wiki markup.",
+    "linked_current_evidence": {}
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S3208",
+    "receipt": "7d084eb3eb880fa2522124ee8fa9c544f564184cabfd109d629762c61626dbe1",
+    "cues": "02f763fec50860785ca2a7925e6bf076ce42b1acde39d494ea368352ff797d84",
+    "findings": [],
+    "seconds": 0.0011482499539852142
+  },
+  "source/2/input.json": {
+    "job_id": "S3208",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-issuing-cards-pin-management.md",
+    "canonical_url": "https://docs.stripe.com/issuing/cards/pin-management",
+    "raw_path": "raw/stripe-issuing-cards-pin-management-2026-12-29.md",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "concept": "stripe-issuing",
+    "source_baseline": "2b8aab2e873ff84c82e8e4bdc509c1112f4ac47852a508612cc9c02e17be3cfb",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3208",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Issuing card PIN management\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/cards/pin-management\"\nraw_files:\n  - \"stripe-issuing-cards-pin-management-2026-12-29.md\"\n  - \"stripe-issuing-cards-pin-management-2026-11-07.md\"\ntags: [stripe, issuing, pin, authentication]\n---\n\n## December 29, 2026 · PIN management\n\nStripe Issuing API PIN changes take effect immediately for online verification, except that sandbox PINs remain `0000` regardless of change requests. After an API change in an offline PIN region, the cardholder must complete a successful transaction with the previous PIN to update the physical card’s chip.\n\n- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).\n\nThe November 7, 2026 regional table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both rows describe generally online verification, immediate online API changes and general ATM support without guaranteeing every ATM. The substitution establishes a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).\n\nEvidence — [[raw/stripe-issuing-cards-pin-management-2026-12-29|PIN management, December 29]] · December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Issuing generates a random initial PIN for physical and virtual cards unless one is supplied. Replacement cards do not inherit the original PIN. The guide says sandbox PINs remain `0000` regardless of change requests. [[source-stripe-api-issuing-cards-create#Replacement and optional fields|Card Create]] optionally accepts `pin.encrypted_number`, and [[source-stripe-api-issuing-cards-update#Field locators|Card Update]] accepts the same encrypted field for changes. Neither response returns the PIN (raw lines 9–30 and 62–74). See [[stripe-issuing#Cardholders and cards|Issuing Cards]].\n\n## PIN display and encryption\n\nStripe.js `issuingCardPinDisplay` renders the PIN in a Stripe-hosted iframe, with the Card ID, nonce and ephemeral-key secret; the plaintext PIN stays off the platform's servers. The guide describes JWE using Stripe's RSA public key, `RSA-OAEP` for wrapping and `A128CBC-HS256` for content encryption. It recommends encrypting on the client, fetching a fresh public key for each operation and avoiding unnecessary retention or reuse of encrypted PINs (raw lines 32–60 and 92–105).\n\n## Online and offline changes and blocks\n\nAn API PIN change takes effect immediately for online verification. In an offline PIN region, a successful transaction with the previous PIN synchronizes the physical card's EMV chip. A supported ATM change requires the current PIN and updates online and chip PINs immediately. The regional table lists France and Spain as API-only for changes and qualifies ATM availability elsewhere (raw lines 64–80 and 152–197).\n\nAfter three consecutive incorrect entries, the PIN blocks. Online blocking sets Card status to `inactive`, stopping all transactions until reactivation in the API or Dashboard. Offline blocking stops PIN-verified transactions and can still permit non-PIN use. Change the offline PIN via API, even to its prior value, or use a supported ATM. After API unblock, an offline transaction may fail once and need a retry (raw lines 82–90 and 205–221).\n\n## Authorization readback\n\nAn incorrect PIN declines without `issuing_authorization.request`. Online verification produces an Authorization object on each attempt, with `online_pin_match` or `online_pin_mismatch`. A blocked online decline has `request_history.reason=pin_blocked`. An offline terminal verifies locally. Stripe describes creating an Authorization only after authorization succeeds or all three offline attempts fail, with `offline_pin_match` or `offline_pin_mismatch` readback. A terminal will not attempt offline authorization with a blocked PIN. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request history]] (raw lines 199–221).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-cards-pin-management-2026-12-29|December 29, 2026 · PIN management]]\n\n- [[raw/stripe-issuing-cards-pin-management-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "the value for all PINs is `0000` regardless of any PIN change requests.",
+        "location": "L11"
+      },
+      {
+        "text": "The cardholder must know the card’s current PIN to change it at an ATM.",
+        "location": "L78"
+      },
+      {
+        "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN.",
+        "location": "L162"
+      },
+      {
+        "text": "PIN changes at ATMs take effect immediately for both online and offline PIN verifications.",
+        "location": "L164"
+      },
+      {
+        "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US",
+        "location": "L171"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3208-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-cards-pin-management#December 29, 2026 · PIN management|PIN management]] — December 2026 Stripe Issuing PIN guide — After an API change in an offline region, complete a successful transaction with the previous PIN. Supported ATM changes update both PINs immediately. Sandbox PINs stay `0000`.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-cards-pin-management-2026-12-29.md",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3208",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at line 107 remains accurate. The source and both standalone answers are grounded in the two captures. December lines 11, 78, 160–173 support the sandbox exception, current-PIN prerequisite, API-specific offline synchronization, immediate supported ATM changes and regional restrictions. Lines 84–90 and 175–197 support the distinct blocking, recovery and authorization behavior. The comparison accurately identifies the change from `NE` in November lines 180–195 to `NL` in December line 171 without inferring availability changes. The example and heading edits leave the encryption requirements and recommendations unchanged. All five quotes match their current locators. The revised caption preserves the API, ATM and sandbox distinctions and points to the correct dated chapter under the approved heading. Independent review found no material issues beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3208-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T11:19:00+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "5a53a0c6dca1e5907d4737478059053b9ee5cfd8888c132aa267d6f23419cf2f",
+    "deadline": 165,
+    "bytes": 72015,
+    "thread_sha256": "10e8d0c2463a061e10af8a9fc83624483be9ac4f92e4789e69c6304f23ecb8c4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25301,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 246,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:14+00:00",
+    "elapsed": 14.212616665987298,
+    "answer": "f9e8f16d022135b26a71a7a9d3581c873aa733ba0cad4dc87968dbee8916ff84"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T11:19:00+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "5a53a0c6dca1e5907d4737478059053b9ee5cfd8888c132aa267d6f23419cf2f",
+    "deadline": 165,
+    "bytes": 72015,
+    "thread_sha256": "10e8d0c2463a061e10af8a9fc83624483be9ac4f92e4789e69c6304f23ecb8c4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25301,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 246,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:14+00:00",
+    "elapsed": 14.212616665987298,
+    "answer": "f9e8f16d022135b26a71a7a9d3581c873aa733ba0cad4dc87968dbee8916ff84"
+  },
+  "source/2/topic-review.json": {
+    "job": "S3208",
+    "attempt": 2,
+    "at": "2026-12-30T11:19:14+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "39dde522079f67f5cd6941b9d5d1ee437959e2d15975a2f05a7beaef7dfe8114",
+    "review": "f9e8f16d022135b26a71a7a9d3581c873aa733ba0cad4dc87968dbee8916ff84",
+    "reason": "Topic clear. The existing November route at line 107 remains accurate. The source and both standalone answers are grounded in the two captures. December lines 11, 78, 160–173 support the sandbox exception, current-PIN prerequisite, API-specific offline synchronization, immediate supported ATM changes and regional restrictions. Lines 84–90 and 175–197 support the distinct blocking, recovery and authorization behavior. The comparison accurately identifies the change from `NE` in November lines 180–195 to `NL` in December line 171 without inferring availability changes. The example and heading edits leave the encryption requirements and recommendations unchanged. All five quotes match their current locators. The revised caption preserves the API, ATM and sandbox distinctions and points to the correct dated chapter under the approved heading. Independent review found no material issues beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "the value for all PINs is `0000` regardless of any PIN change requests."
+      },
+      {
+        "line": 78,
+        "text": "The cardholder must know the card’s current PIN to change it at an ATM."
+      },
+      {
+        "line": 162,
+        "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN."
+      },
+      {
+        "line": 164,
+        "text": "PIN changes at ATMs take effect immediately for both online and offline PIN verifications."
+      },
+      {
+        "line": 171,
+        "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US"
+      }
+    ],
+    "summary": "Stripe Issuing API PIN changes take effect immediately for online verification, except that sandbox PINs remain `0000` regardless of change requests. After an API change in an offline PIN region, the cardholder must complete a successful transaction with the previous PIN to update the physical card’s chip.",
+    "details": "- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).",
+    "change": "The November 7, 2026 regional table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both rows describe generally online verification, immediate online API changes and general ATM support without guaranteeing every ATM. The substitution establishes a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).",
+    "locator": "December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.",
+    "caption": "December 2026 Stripe Issuing PIN guide — After an API change in an offline region, complete a successful transaction with the previous PIN. Supported ATM changes update both PINs immediately. Sandbox PINs stay `0000`.",
+    "definition": "",
+    "answers": [
+      "Use the Stripe Issuing Cards API to optionally preset or change a card’s PIN through `pin.encrypted_number`. Neither response returns the PIN. Stripe otherwise generates a random initial PIN for physical and virtual cards. Replacements do not inherit the old PIN, and sandbox PINs remain `0000` regardless of change requests (December 29, 2026, lines 11–30, 66–74). Stripe recommends encrypting on the client and fetching its public key for every PIN operation. All Issuing users can display the PIN through Stripe.js Issuing Elements in a Stripe-hosted iframe (lines 34–59, 94–105). Outside sandboxes, API changes apply immediately online. After an API change in an offline region, the cardholder must first complete a successful transaction with the previous PIN to update the chip. A cardholder who knows the current PIN can update both PINs immediately at a supported ATM. France and Spain require API changes. Contact Issuing support for unlisted countries (lines 78–80, 160–173).",
+      "On November 7, 2026, the generally online country group included `NE` (lines 180–195). On December 29, 2026, it included `NL` instead (line 171). Both rows say API changes apply immediately online and ATMs generally support immediate changes for both verification methods, without guaranteeing individual ATM support. The captures establish no rollout or withdrawal. Both guides keep sandbox PINs at `0000` regardless of change requests, require cardholders to know the current PIN for ATM changes, list France and Spain as API-only and require a successful transaction with the previous PIN after an API change in an offline region (November 7, lines 11, 78, 160–179, December 29, lines 11, 78, 160–170). The virtual USD Create Card example changed quoting and formatting, and `Encrypting PINs` became `Encrypt PINs`. Both captures retain optional initial PIN selection, the encrypted `pin.encrypted_number` field and the same client-side encryption and fresh-key recommendations (both dates, lines 15–25, 70–74, 92–105)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T11:18:30+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "1bd861a56fb502016ab0c3bbaea73a85de8faa89d144ef4d9f9b584c0f488992",
+    "deadline": 165,
+    "bytes": 68590,
+    "thread_sha256": "d959edffcd25987a4d22aa3be42eec494377b2b7764e481cf03dc2b5f0e529d6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24294,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1096,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:00+00:00",
+    "elapsed": 29.75457941694185,
+    "answer": "9f101115d1f35c125c76d8350118b57104b02a8409f3df08611bd1a08a2dd76a"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T11:18:30+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "1bd861a56fb502016ab0c3bbaea73a85de8faa89d144ef4d9f9b584c0f488992",
+    "deadline": 165,
+    "bytes": 68590,
+    "thread_sha256": "d959edffcd25987a4d22aa3be42eec494377b2b7764e481cf03dc2b5f0e529d6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24294,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1096,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:00+00:00",
+    "elapsed": 29.75457941694185,
+    "answer": "9f101115d1f35c125c76d8350118b57104b02a8409f3df08611bd1a08a2dd76a"
+  },
+  "source/3/checks.json": {
+    "job": "S3208",
+    "stage": "source",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "result_sha256": "f2421f0a03b14408eafaecc5422c3764a9a71eb86640af1b97396d9986cb62f7",
+    "findings": []
+  },
+  "source/3/first-pass.json": {
+    "attempt": 3,
+    "job": "S3208",
+    "receipt": "f8e807142c55675e9bd0968055008c32940b689000cc0f718a5e0e76145b16fd",
+    "cues": "02f763fec50860785ca2a7925e6bf076ce42b1acde39d494ea368352ff797d84",
+    "findings": [],
+    "seconds": 0.002476333174854517
+  },
+  "source/3/input.json": {
+    "job_id": "S3208",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-issuing-cards-pin-management.md",
+    "canonical_url": "https://docs.stripe.com/issuing/cards/pin-management",
+    "raw_path": "raw/stripe-issuing-cards-pin-management-2026-12-29.md",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "concept": "stripe-issuing",
+    "source_baseline": "2b8aab2e873ff84c82e8e4bdc509c1112f4ac47852a508612cc9c02e17be3cfb",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/3/receipt.json": {
+    "job_id": "S3208",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Stripe Issuing card PIN management\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/cards/pin-management\"\nraw_files:\n  - \"stripe-issuing-cards-pin-management-2026-12-29.md\"\n  - \"stripe-issuing-cards-pin-management-2026-11-07.md\"\ntags: [stripe, issuing, pin, authentication]\n---\n\n## December 29, 2026 · PIN management\n\nStripe Issuing API PIN changes take effect immediately for online verification, except that sandbox PINs remain `0000` regardless of change requests. When the cardholder uses the physical card in an offline PIN region after an API PIN change, they must first complete a successful transaction with the previous PIN to update the chip.\n\n- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).\n\nThe November 7, 2026 regional table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both rows describe generally online verification, immediate online API changes and general ATM support without guaranteeing every ATM. The substitution establishes a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).\n\nEvidence — [[raw/stripe-issuing-cards-pin-management-2026-12-29|PIN management, December 29]] · December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Issuing generates a random initial PIN for physical and virtual cards unless one is supplied. Replacement cards do not inherit the original PIN. The guide says sandbox PINs remain `0000` regardless of change requests. [[source-stripe-api-issuing-cards-create#Replacement and optional fields|Card Create]] optionally accepts `pin.encrypted_number`, and [[source-stripe-api-issuing-cards-update#Field locators|Card Update]] accepts the same encrypted field for changes. Neither response returns the PIN (raw lines 9–30 and 62–74). See [[stripe-issuing#Cardholders and cards|Issuing Cards]].\n\n## PIN display and encryption\n\nStripe.js `issuingCardPinDisplay` renders the PIN in a Stripe-hosted iframe, with the Card ID, nonce and ephemeral-key secret; the plaintext PIN stays off the platform's servers. The guide describes JWE using Stripe's RSA public key, `RSA-OAEP` for wrapping and `A128CBC-HS256` for content encryption. It recommends encrypting on the client, fetching a fresh public key for each operation and avoiding unnecessary retention or reuse of encrypted PINs (raw lines 32–60 and 92–105).\n\n## Online and offline changes and blocks\n\nAn API PIN change takes effect immediately for online verification. In an offline PIN region, a successful transaction with the previous PIN synchronizes the physical card's EMV chip. A supported ATM change requires the current PIN and updates online and chip PINs immediately. The regional table lists France and Spain as API-only for changes and qualifies ATM availability elsewhere (raw lines 64–80 and 152–197).\n\nAfter three consecutive incorrect entries, the PIN blocks. Online blocking sets Card status to `inactive`, stopping all transactions until reactivation in the API or Dashboard. Offline blocking stops PIN-verified transactions and can still permit non-PIN use. Change the offline PIN via API, even to its prior value, or use a supported ATM. After API unblock, an offline transaction may fail once and need a retry (raw lines 82–90 and 205–221).\n\n## Authorization readback\n\nAn incorrect PIN declines without `issuing_authorization.request`. Online verification produces an Authorization object on each attempt, with `online_pin_match` or `online_pin_mismatch`. A blocked online decline has `request_history.reason=pin_blocked`. An offline terminal verifies locally. Stripe describes creating an Authorization only after authorization succeeds or all three offline attempts fail, with `offline_pin_match` or `offline_pin_mismatch` readback. A terminal will not attempt offline authorization with a blocked PIN. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request history]] (raw lines 199–221).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-cards-pin-management-2026-12-29|December 29, 2026 · PIN management]]\n\n- [[raw/stripe-issuing-cards-pin-management-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "the value for all PINs is `0000` regardless of any PIN change requests.",
+        "location": "L11"
+      },
+      {
+        "text": "The cardholder must know the card’s current PIN to change it at an ATM.",
+        "location": "L78"
+      },
+      {
+        "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN.",
+        "location": "L162"
+      },
+      {
+        "text": "PIN changes at ATMs take effect immediately for both online and offline PIN verifications.",
+        "location": "L164"
+      },
+      {
+        "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US",
+        "location": "L171"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3208-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-cards-pin-management#December 29, 2026 · PIN management|PIN management]] — December 2026 Stripe Issuing PIN guide — When using a physical card in an offline PIN region after an API PIN change, the cardholder must first complete a successful transaction with the previous PIN to update the chip. Supported ATM changes update both PINs immediately. Sandbox PINs stay `0000`.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-cards-pin-management-2026-12-29.md",
+    "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "S3208",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at line 107 remains accurate. Both captures at lines 160–164 support the corrected chapter, caption and standalone answers. The offline-region condition applies when the cardholder subsequently uses the physical card, and a successful transaction with the previous PIN updates the chip. The ATM and sandbox exceptions are preserved. The comparison correctly distinguishes the documented NE-to-NL substitution from a rollout and separates example and heading edits from unchanged requirements. The source, both answers, all five quotations and reciprocal placement are grounded in the supplied evidence. Independent review found no material omissions or conflicts, consistent with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3208-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-30T11:30:18+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "f8f422f3a2585e9b4314905e004aa8bfa8f898124dc957696e24ece3711ffc85",
+    "deadline": 165,
+    "bytes": 73844,
+    "thread_sha256": "a6ee564ad0233334a81305549171c3f74eb085d8e1f7e51800c0413a256757e7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25540,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:30:30+00:00",
+    "elapsed": 12.120659125037491,
+    "answer": "6f35a00962594a4dd549d0e4aa36a376dcb10131129968e7ad46dcdc2a3b3cb5"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-30T11:30:18+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "f8f422f3a2585e9b4314905e004aa8bfa8f898124dc957696e24ece3711ffc85",
+    "deadline": 165,
+    "bytes": 73844,
+    "thread_sha256": "a6ee564ad0233334a81305549171c3f74eb085d8e1f7e51800c0413a256757e7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25540,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:30:30+00:00",
+    "elapsed": 12.120659125037491,
+    "answer": "6f35a00962594a4dd549d0e4aa36a376dcb10131129968e7ad46dcdc2a3b3cb5"
+  },
+  "source/3/topic-review.json": {
+    "job": "S3208",
+    "attempt": 3,
+    "at": "2026-12-30T11:30:30+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "39dde522079f67f5cd6941b9d5d1ee437959e2d15975a2f05a7beaef7dfe8114",
+    "review": "6f35a00962594a4dd549d0e4aa36a376dcb10131129968e7ad46dcdc2a3b3cb5",
+    "reason": "Topic clear. The existing November route at line 107 remains accurate. Both captures at lines 160–164 support the corrected chapter, caption and standalone answers. The offline-region condition applies when the cardholder subsequently uses the physical card, and a successful transaction with the previous PIN updates the chip. The ATM and sandbox exceptions are preserved. The comparison correctly distinguishes the documented NE-to-NL substitution from a rollout and separates example and heading edits from unchanged requirements. The source, both answers, all five quotations and reciprocal placement are grounded in the supplied evidence. Independent review found no material omissions or conflicts, consistent with the local checks.",
+    "decisions": []
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "the value for all PINs is `0000` regardless of any PIN change requests."
+      },
+      {
+        "line": 78,
+        "text": "The cardholder must know the card’s current PIN to change it at an ATM."
+      },
+      {
+        "line": 162,
+        "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN."
+      },
+      {
+        "line": 164,
+        "text": "PIN changes at ATMs take effect immediately for both online and offline PIN verifications."
+      },
+      {
+        "line": 171,
+        "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US"
+      }
+    ],
+    "summary": "Stripe Issuing API PIN changes take effect immediately for online verification, except that sandbox PINs remain `0000` regardless of change requests. When the cardholder uses the physical card in an offline PIN region after an API PIN change, they must first complete a successful transaction with the previous PIN to update the chip.",
+    "details": "- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).",
+    "change": "The November 7, 2026 regional table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both rows describe generally online verification, immediate online API changes and general ATM support without guaranteeing every ATM. The substitution establishes a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).",
+    "locator": "December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.",
+    "caption": "December 2026 Stripe Issuing PIN guide — When using a physical card in an offline PIN region after an API PIN change, the cardholder must first complete a successful transaction with the previous PIN to update the chip. Supported ATM changes update both PINs immediately. Sandbox PINs stay `0000`.",
+    "definition": "",
+    "answers": [
+      "Use the Stripe Issuing Cards API to optionally preset or change a card’s PIN through `pin.encrypted_number`. Neither response returns the PIN. Stripe otherwise generates a random initial PIN for physical and virtual cards. Replacements do not inherit the old PIN, and sandbox PINs remain `0000` regardless of change requests (December 29, 2026, lines 11–30, 66–74). Stripe recommends encrypting on the client and fetching its public key for every PIN operation. All Issuing users can display the PIN through Stripe.js Issuing Elements in a Stripe-hosted iframe (lines 34–59, 94–105). Outside sandboxes, API changes apply immediately online. When the cardholder uses the physical card in an offline PIN region after an API PIN change, they must first complete a successful transaction with the previous PIN to update the chip. A cardholder who knows the current PIN can update both PINs immediately at a supported ATM. France and Spain require API changes. Contact Issuing support for unlisted countries (lines 78–80, 160–173).",
+      "On November 7, 2026, the generally online country group included `NE` (lines 180–195). On December 29, 2026, it included `NL` instead (line 171). Both rows say API changes apply immediately online and ATMs generally support immediate changes for both verification methods, without guaranteeing individual ATM support. The captures establish no rollout or withdrawal. Both guides keep sandbox PINs at `0000` regardless of change requests, require cardholders to know the current PIN for ATM changes and list France and Spain as API-only. In both guides, when a cardholder uses the physical card in an offline PIN region after an API PIN change, they must first complete a successful transaction with the previous PIN to update the chip (November 7, lines 11, 78, 160–179, December 29, lines 11, 78, 160–170). The virtual USD Create Card example changed quoting and formatting, and `Encrypting PINs` became `Encrypt PINs`. Both captures retain optional initial PIN selection, the encrypted `pin.encrypted_number` field and the same client-side encryption and fresh-key recommendations (both dates, lines 15–25, 70–74, 92–105)."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-30T11:29:46+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "6780b5d7e1629ba55ddd30adf111558d90b46070a2c63cc41f4810fb2c2ecbe5",
+    "deadline": 165,
+    "bytes": 73079,
+    "thread_sha256": "2ffc0d4041c7ecfde9f7f1fc0ac69bf6237cae4ba7505ce60a35a5923aa3bc88",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25077,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1147,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:30:18+00:00",
+    "elapsed": 32.60761587508023,
+    "answer": "98f0b430a66bbd8200523012468bcdde6bf1e33a11d5e9576d4e0a84848f2f13"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-30T11:29:46+00:00",
+    "job": "S3208",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "6780b5d7e1629ba55ddd30adf111558d90b46070a2c63cc41f4810fb2c2ecbe5",
+    "deadline": 165,
+    "bytes": 73079,
+    "thread_sha256": "2ffc0d4041c7ecfde9f7f1fc0ac69bf6237cae4ba7505ce60a35a5923aa3bc88",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25077,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1147,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:30:18+00:00",
+    "elapsed": 32.60761587508023,
+    "answer": "98f0b430a66bbd8200523012468bcdde6bf1e33a11d5e9576d4e0a84848f2f13"
+  },
+  "source/approved.json": {
+    "job": "S3208",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "S3208",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"Stripe Issuing card PIN management\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/cards/pin-management\"\nraw_files:\n  - \"stripe-issuing-cards-pin-management-2026-12-29.md\"\n  - \"stripe-issuing-cards-pin-management-2026-11-07.md\"\ntags: [stripe, issuing, pin, authentication]\n---\n\n## December 29, 2026 · PIN management\n\nStripe Issuing API PIN changes take effect immediately for online verification, except that sandbox PINs remain `0000` regardless of change requests. When the cardholder uses the physical card in an offline PIN region after an API PIN change, they must first complete a successful transaction with the previous PIN to update the chip.\n\n- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).\n\nThe November 7, 2026 regional table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both rows describe generally online verification, immediate online API changes and general ATM support without guaranteeing every ATM. The substitution establishes a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).\n\nEvidence — [[raw/stripe-issuing-cards-pin-management-2026-12-29|PIN management, December 29]] · December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Issuing generates a random initial PIN for physical and virtual cards unless one is supplied. Replacement cards do not inherit the original PIN. The guide says sandbox PINs remain `0000` regardless of change requests. [[source-stripe-api-issuing-cards-create#Replacement and optional fields|Card Create]] optionally accepts `pin.encrypted_number`, and [[source-stripe-api-issuing-cards-update#Field locators|Card Update]] accepts the same encrypted field for changes. Neither response returns the PIN (raw lines 9–30 and 62–74). See [[stripe-issuing#Cardholders and cards|Issuing Cards]].\n\n## PIN display and encryption\n\nStripe.js `issuingCardPinDisplay` renders the PIN in a Stripe-hosted iframe, with the Card ID, nonce and ephemeral-key secret; the plaintext PIN stays off the platform's servers. The guide describes JWE using Stripe's RSA public key, `RSA-OAEP` for wrapping and `A128CBC-HS256` for content encryption. It recommends encrypting on the client, fetching a fresh public key for each operation and avoiding unnecessary retention or reuse of encrypted PINs (raw lines 32–60 and 92–105).\n\n## Online and offline changes and blocks\n\nAn API PIN change takes effect immediately for online verification. In an offline PIN region, a successful transaction with the previous PIN synchronizes the physical card's EMV chip. A supported ATM change requires the current PIN and updates online and chip PINs immediately. The regional table lists France and Spain as API-only for changes and qualifies ATM availability elsewhere (raw lines 64–80 and 152–197).\n\nAfter three consecutive incorrect entries, the PIN blocks. Online blocking sets Card status to `inactive`, stopping all transactions until reactivation in the API or Dashboard. Offline blocking stops PIN-verified transactions and can still permit non-PIN use. Change the offline PIN via API, even to its prior value, or use a supported ATM. After API unblock, an offline transaction may fail once and need a retry (raw lines 82–90 and 205–221).\n\n## Authorization readback\n\nAn incorrect PIN declines without `issuing_authorization.request`. Online verification produces an Authorization object on each attempt, with `online_pin_match` or `online_pin_mismatch`. A blocked online decline has `request_history.reason=pin_blocked`. An offline terminal verifies locally. Stripe describes creating an Authorization only after authorization succeeds or all three offline attempts fail, with `offline_pin_match` or `offline_pin_mismatch` readback. A terminal will not attempt offline authorization with a blocked PIN. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request history]] (raw lines 199–221).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-cards-pin-management-2026-12-29|December 29, 2026 · PIN management]]\n\n- [[raw/stripe-issuing-cards-pin-management-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "the value for all PINs is `0000` regardless of any PIN change requests.",
+          "location": "L11"
+        },
+        {
+          "text": "The cardholder must know the card’s current PIN to change it at an ATM.",
+          "location": "L78"
+        },
+        {
+          "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN.",
+          "location": "L162"
+        },
+        {
+          "text": "PIN changes at ATMs take effect immediately for both online and offline PIN verifications.",
+          "location": "L164"
+        },
+        {
+          "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US",
+          "location": "L171"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3208-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-cards-pin-management#December 29, 2026 · PIN management|PIN management]] — December 2026 Stripe Issuing PIN guide — When using a physical card in an offline PIN region after an API PIN change, the cardholder must first complete a successful transaction with the previous PIN to update the chip. Supported ATM changes update both PINs immediately. Sandbox PINs stay `0000`.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-cards-pin-management-2026-12-29.md",
+      "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "the value for all PINs is `0000` regardless of any PIN change requests."
+        },
+        {
+          "line": 78,
+          "text": "The cardholder must know the card’s current PIN to change it at an ATM."
+        },
+        {
+          "line": 162,
+          "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN."
+        },
+        {
+          "line": 164,
+          "text": "PIN changes at ATMs take effect immediately for both online and offline PIN verifications."
+        },
+        {
+          "line": 171,
+          "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US"
+        }
+      ],
+      "summary": "Stripe Issuing API PIN changes take effect immediately for online verification, except that sandbox PINs remain `0000` regardless of change requests. When the cardholder uses the physical card in an offline PIN region after an API PIN change, they must first complete a successful transaction with the previous PIN to update the chip.",
+      "details": "- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).",
+      "change": "The November 7, 2026 regional table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both rows describe generally online verification, immediate online API changes and general ATM support without guaranteeing every ATM. The substitution establishes a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).",
+      "locator": "December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.",
+      "caption": "December 2026 Stripe Issuing PIN guide — When using a physical card in an offline PIN region after an API PIN change, the cardholder must first complete a successful transaction with the previous PIN to update the chip. Supported ATM changes update both PINs immediately. Sandbox PINs stay `0000`.",
+      "definition": "",
+      "answers": [
+        "Use the Stripe Issuing Cards API to optionally preset or change a card’s PIN through `pin.encrypted_number`. Neither response returns the PIN. Stripe otherwise generates a random initial PIN for physical and virtual cards. Replacements do not inherit the old PIN, and sandbox PINs remain `0000` regardless of change requests (December 29, 2026, lines 11–30, 66–74). Stripe recommends encrypting on the client and fetching its public key for every PIN operation. All Issuing users can display the PIN through Stripe.js Issuing Elements in a Stripe-hosted iframe (lines 34–59, 94–105). Outside sandboxes, API changes apply immediately online. When the cardholder uses the physical card in an offline PIN region after an API PIN change, they must first complete a successful transaction with the previous PIN to update the chip. A cardholder who knows the current PIN can update both PINs immediately at a supported ATM. France and Spain require API changes. Contact Issuing support for unlisted countries (lines 78–80, 160–173).",
+        "On November 7, 2026, the generally online country group included `NE` (lines 180–195). On December 29, 2026, it included `NL` instead (line 171). Both rows say API changes apply immediately online and ATMs generally support immediate changes for both verification methods, without guaranteeing individual ATM support. The captures establish no rollout or withdrawal. Both guides keep sandbox PINs at `0000` regardless of change requests, require cardholders to know the current PIN for ATM changes and list France and Spain as API-only. In both guides, when a cardholder uses the physical card in an offline PIN region after an API PIN change, they must first complete a successful transaction with the previous PIN to update the chip (November 7, lines 11, 78, 160–179, December 29, lines 11, 78, 160–170). The virtual USD Create Card example changed quoting and formatting, and `Encrypting PINs` became `Encrypt PINs`. Both captures retain optional initial PIN selection, the encrypted `pin.encrypted_number` field and the same client-side encryption and fresh-key recommendations (both dates, lines 15–25, 70–74, 92–105)."
+      ]
+    },
+    "review": {
+      "job_id": "S3208",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at line 107 remains accurate. Both captures at lines 160–164 support the corrected chapter, caption and standalone answers. The offline-region condition applies when the cardholder subsequently uses the physical card, and a successful transaction with the previous PIN updates the chip. The ATM and sandbox exceptions are preserved. The comparison correctly distinguishes the documented NE-to-NL substitution from a rollout and separates example and heading edits from unchanged requirements. The source, both answers, all five quotations and reciprocal placement are grounded in the supplied evidence. Independent review found no material omissions or conflicts, consistent with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3208-route"
+      ]
+    },
+    "review_sha256": "6f35a00962594a4dd549d0e4aa36a376dcb10131129968e7ad46dcdc2a3b3cb5",
+    "worker_sha256": "98f0b430a66bbd8200523012468bcdde6bf1e33a11d5e9576d4e0a84848f2f13",
+    "baseline": "2b8aab2e873ff84c82e8e4bdc509c1112f4ac47852a508612cc9c02e17be3cfb"
+  },
+  "source/before-merge-approval.json": {
+    "job": "S3208",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3208",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Issuing card PIN management\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/cards/pin-management\"\nraw_files:\n  - \"stripe-issuing-cards-pin-management-2026-12-29.md\"\n  - \"stripe-issuing-cards-pin-management-2026-11-07.md\"\ntags: [stripe, issuing, pin, authentication]\n---\n\n## December 29, 2026 · PIN management\n\nStripe Issuing API PIN changes take effect immediately for online verification, except that sandbox PINs remain `0000` regardless of change requests. After an API change in an offline PIN region, the cardholder must complete a successful transaction with the previous PIN to update the physical card’s chip.\n\n- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).\n\nThe November 7, 2026 regional table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both rows describe generally online verification, immediate online API changes and general ATM support without guaranteeing every ATM. The substitution establishes a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).\n\nEvidence — [[raw/stripe-issuing-cards-pin-management-2026-12-29|PIN management, December 29]] · December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Issuing generates a random initial PIN for physical and virtual cards unless one is supplied. Replacement cards do not inherit the original PIN. The guide says sandbox PINs remain `0000` regardless of change requests. [[source-stripe-api-issuing-cards-create#Replacement and optional fields|Card Create]] optionally accepts `pin.encrypted_number`, and [[source-stripe-api-issuing-cards-update#Field locators|Card Update]] accepts the same encrypted field for changes. Neither response returns the PIN (raw lines 9–30 and 62–74). See [[stripe-issuing#Cardholders and cards|Issuing Cards]].\n\n## PIN display and encryption\n\nStripe.js `issuingCardPinDisplay` renders the PIN in a Stripe-hosted iframe, with the Card ID, nonce and ephemeral-key secret; the plaintext PIN stays off the platform's servers. The guide describes JWE using Stripe's RSA public key, `RSA-OAEP` for wrapping and `A128CBC-HS256` for content encryption. It recommends encrypting on the client, fetching a fresh public key for each operation and avoiding unnecessary retention or reuse of encrypted PINs (raw lines 32–60 and 92–105).\n\n## Online and offline changes and blocks\n\nAn API PIN change takes effect immediately for online verification. In an offline PIN region, a successful transaction with the previous PIN synchronizes the physical card's EMV chip. A supported ATM change requires the current PIN and updates online and chip PINs immediately. The regional table lists France and Spain as API-only for changes and qualifies ATM availability elsewhere (raw lines 64–80 and 152–197).\n\nAfter three consecutive incorrect entries, the PIN blocks. Online blocking sets Card status to `inactive`, stopping all transactions until reactivation in the API or Dashboard. Offline blocking stops PIN-verified transactions and can still permit non-PIN use. Change the offline PIN via API, even to its prior value, or use a supported ATM. After API unblock, an offline transaction may fail once and need a retry (raw lines 82–90 and 205–221).\n\n## Authorization readback\n\nAn incorrect PIN declines without `issuing_authorization.request`. Online verification produces an Authorization object on each attempt, with `online_pin_match` or `online_pin_mismatch`. A blocked online decline has `request_history.reason=pin_blocked`. An offline terminal verifies locally. Stripe describes creating an Authorization only after authorization succeeds or all three offline attempts fail, with `offline_pin_match` or `offline_pin_mismatch` readback. A terminal will not attempt offline authorization with a blocked PIN. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request history]] (raw lines 199–221).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-cards-pin-management-2026-12-29|December 29, 2026 · PIN management]]\n\n- [[raw/stripe-issuing-cards-pin-management-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "the value for all PINs is `0000` regardless of any PIN change requests.",
+          "location": "L11"
+        },
+        {
+          "text": "The cardholder must know the card’s current PIN to change it at an ATM.",
+          "location": "L78"
+        },
+        {
+          "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN.",
+          "location": "L162"
+        },
+        {
+          "text": "PIN changes at ATMs take effect immediately for both online and offline PIN verifications.",
+          "location": "L164"
+        },
+        {
+          "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US",
+          "location": "L171"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3208-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-cards-pin-management#December 29, 2026 · PIN management|PIN management]] — December 2026 Stripe Issuing PIN guide — After an API change in an offline region, complete a successful transaction with the previous PIN. Supported ATM changes update both PINs immediately. Sandbox PINs stay `0000`.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-cards-pin-management-2026-12-29.md",
+      "raw_sha256": "60d5c039aeb6028741846cb7546c7e5da8d437d9ccef19d7bd14192b837f700c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "the value for all PINs is `0000` regardless of any PIN change requests."
+        },
+        {
+          "line": 78,
+          "text": "The cardholder must know the card’s current PIN to change it at an ATM."
+        },
+        {
+          "line": 162,
+          "text": "After changing a PIN with the Stripe API, and then using it in an offline PIN region, the cardholder must first make a successful transaction using their previous PIN."
+        },
+        {
+          "line": 164,
+          "text": "PIN changes at ATMs take effect immediately for both online and offline PIN verifications."
+        },
+        {
+          "line": 171,
+          "text": "BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US"
+        }
+      ],
+      "summary": "Stripe Issuing API PIN changes take effect immediately for online verification, except that sandbox PINs remain `0000` regardless of change requests. After an API change in an offline PIN region, the cardholder must complete a successful transaction with the previous PIN to update the physical card’s chip.",
+      "details": "- Cardholders who know the current PIN can change it at a supported ATM for immediate online and offline use. France and Spain require API changes. For unlisted countries, contact Issuing support (lines 78–80, 164–173).\n- Three consecutive incorrect entries block the PIN. An online block stops all payments until you reactivate the card through the API or Dashboard. An offline block still permits non-PIN use. Change the PIN through the API, even to the same value, or have the cardholder unblock it at a supported ATM. After an API unblock, the cardholder may need to retry the first offline transaction (lines 84–90, 185–197).",
+      "change": "The November 7, 2026 regional table listed `NE` (lines 180–195). The December 29, 2026 table lists `NL` in its place (line 171). Both rows describe generally online verification, immediate online API changes and general ATM support without guaranteeing every ATM. The substitution establishes a documentation change only. The Create Card example changed quoting and code formatting, and the encryption heading changed wording. The encrypted parameter and encryption instructions stayed the same (both dates, lines 17–25, 92–105).",
+      "locator": "December 29, 2026, lines 11–30, 34–59, 66–90, 92–105, 158–173 and 175–197.",
+      "caption": "December 2026 Stripe Issuing PIN guide — After an API change in an offline region, complete a successful transaction with the previous PIN. Supported ATM changes update both PINs immediately. Sandbox PINs stay `0000`.",
+      "definition": "",
+      "answers": [
+        "Use the Stripe Issuing Cards API to optionally preset or change a card’s PIN through `pin.encrypted_number`. Neither response returns the PIN. Stripe otherwise generates a random initial PIN for physical and virtual cards. Replacements do not inherit the old PIN, and sandbox PINs remain `0000` regardless of change requests (December 29, 2026, lines 11–30, 66–74). Stripe recommends encrypting on the client and fetching its public key for every PIN operation. All Issuing users can display the PIN through Stripe.js Issuing Elements in a Stripe-hosted iframe (lines 34–59, 94–105). Outside sandboxes, API changes apply immediately online. After an API change in an offline region, the cardholder must first complete a successful transaction with the previous PIN to update the chip. A cardholder who knows the current PIN can update both PINs immediately at a supported ATM. France and Spain require API changes. Contact Issuing support for unlisted countries (lines 78–80, 160–173).",
+        "On November 7, 2026, the generally online country group included `NE` (lines 180–195). On December 29, 2026, it included `NL` instead (line 171). Both rows say API changes apply immediately online and ATMs generally support immediate changes for both verification methods, without guaranteeing individual ATM support. The captures establish no rollout or withdrawal. Both guides keep sandbox PINs at `0000` regardless of change requests, require cardholders to know the current PIN for ATM changes, list France and Spain as API-only and require a successful transaction with the previous PIN after an API change in an offline region (November 7, lines 11, 78, 160–179, December 29, lines 11, 78, 160–170). The virtual USD Create Card example changed quoting and formatting, and `Encrypting PINs` became `Encrypt PINs`. Both captures retain optional initial PIN selection, the encrypted `pin.encrypted_number` field and the same client-side encryption and fresh-key recommendations (both dates, lines 15–25, 70–74, 92–105)."
+      ]
+    },
+    "review": {
+      "job_id": "S3208",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at line 107 remains accurate. The source and both standalone answers are grounded in the two captures. December lines 11, 78, 160–173 support the sandbox exception, current-PIN prerequisite, API-specific offline synchronization, immediate supported ATM changes and regional restrictions. Lines 84–90 and 175–197 support the distinct blocking, recovery and authorization behavior. The comparison accurately identifies the change from `NE` in November lines 180–195 to `NL` in December line 171 without inferring availability changes. The example and heading edits leave the encryption requirements and recommendations unchanged. All five quotes match their current locators. The revised caption preserves the API, ATM and sandbox distinctions and points to the correct dated chapter under the approved heading. Independent review found no material issues beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3208-route"
+      ]
+    },
+    "review_sha256": "f9e8f16d022135b26a71a7a9d3581c873aa733ba0cad4dc87968dbee8916ff84",
+    "worker_sha256": "9f101115d1f35c125c76d8350118b57104b02a8409f3df08611bd1a08a2dd76a",
+    "baseline": "2b8aab2e873ff84c82e8e4bdc509c1112f4ac47852a508612cc9c02e17be3cfb"
+  }
+}

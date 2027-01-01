@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2027-01-01] ingest | Stripe S65 documentation refresh
+
+Reviewed all 102 remaining December 29 captures. The 92 factual updates span 7 existing and 81 new sources. The other 10 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,636 sources. Topics include [[stripe-elements]], [[stripe-checkout]] and [[stripe-money-management-v2]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S65/results.md)
+
 ## [2027-01-01] ingest | Stripe AI `default-branch@335fe82`
 
 Added the [Stripe AI snapshot](sources/stripe/github/source-github-ai.md) and [change history](sources/stripe/github/changelog-github-ai.md) for provider plugins, payment review and conflicting Express guidance. Preserved the August and November baselines. See [[stripe-log]].
@@ -7,6 +11,18 @@ Added the [Stripe AI snapshot](sources/stripe/github/source-github-ai.md) and [c
 ## [2027-01-01] ingest | Braintree Web `4.0.0-alpha.0` preview
 
 Added the pinned `9672fcf` prerelease and its migration guide to [[source-github-braintree-web]] and [[changelog-github-braintree-web]]. Preserved stable `3.148.0` and all v3 history. See [[braintree-log]] for scope and [[paypal-braintree-integration]] for the PayPal vaulting and return-flow boundaries.
+
+## [2027-01-01] ingest | Stripe S64 documentation refresh
+
+Reviewed 100 December 29 captures. The 97 factual updates span 21 existing and 68 new sources. The other 3 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,555 sources. Topics include [[stripe-mobile-checkout-elements]], [[stripe-accounts-v2]] and [[stripe-money-management-v2]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S64/results.md)
+
+## [2026-12-31] ingest | Stripe S63 documentation refresh
+
+Reviewed 100 December 29 captures. The 98 factual updates span 55 existing and 20 new sources. The other 2 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,487 sources. Topics include [[stripe-connect-embedded-components]], [[stripe-crypto-onramp]] and [[stripe-tax-reporting-forms]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S63/results.md)
+
+## [2026-12-31] maintenance | Stripe S62 navigation and promotion codes
+
+Moved five dated links to [[stripe-reserves#Reserve Hold]], [[stripe-terminal#Locations]], [[stripe-terminal#Fleet Management]] and [[stripe-cli#Checkout-Relevant Workflows]]. The independent follow-up on [[source-stripe-subscriptions-coupons#December 29, 2026 · Create a promotion code|promotion code creation]] confirmed both answers against the same linked object definition. No source wording or counts changed.
 
 ## [2026-12-31] ingest | PayPal Developer CLI `2124108`
 
@@ -20,17 +36,33 @@ Added the [[source-github-ruleshub|seven rule packs]] and [[changelog-github-rul
 
 Added the [[source-github-ai-toolkit|coding-agent plugin]] and its [[changelog-github-ai-toolkit|commit history]]. Distinguished sandbox tools from application libraries and flagged version-specific checkout checks. See [[paypal-log]].
 
+## [2026-12-30] ingest | Stripe S62 documentation refresh
+
+Reviewed 100 December 29 captures. The 76 factual updates span 25 existing and 40 new sources. The other 24 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,467 sources. Topics include [[stripe-customer-balance]], [[stripe-subscriptions-trial-offers]] and [[stripe-cli]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S62/results.md)
+
 ## [2026-12-30] ingest | Direct PayPal v6 sample `54e132e`
 
 The checkout and save-payment guides add prerequisites and a production checklist. The demo still leaves capture checks and token persistence to the merchant. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
+
+## [2026-12-30] ingest | Stripe S61 documentation refresh
+
+Reviewed 100 December 29 captures, covering 0 existing sources and 100 new sources. The [[stripe-index]] catalog now has 2,427 sources. The new guides cover [[stripe-agentic-commerce]], [[stripe-mobile-checkout-elements]], [[stripe-terminal]] and [[stripe-treasury-currency-conversions]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S61/results.md)
 
 ## [2026-12-30] ingest | paypal/paypal-sdk-logos `@paypal/sdk-logos@2.3.8`
 
 The default bundle now requests CDN `2.3.7`, not the `2.3.8` path in source. Both supplements document the change in external PP monogram spacing. Inline artwork is unchanged. See [[source-github-paypal-sdk-logos]] and [[paypal-log]].
 
+## [2026-12-30] ingest | Stripe S60 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. The refresh covers [[stripe-issuing]], [[stripe-invoicing]] and [[stripe-checkout]], with new topics for [[stripe-payment-records]] and [[stripe-payment-request]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S60/results.md)
+
 ## [2026-12-30] ingest | Metronome AI evaluation supplement at `59193aa`
 
 Added the historical PLG billing testing guide and scorecard to [[source-github-ai]]. The October revision `0519b4b` remains current in the wiki. See [[metronome-log]].
+
+## [2026-12-30] ingest | Stripe S59 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. The refresh covers [[stripe-connect-onboarding]], [[stripe-financial-connections]], [[stripe-disputes]] and [[stripe-invoicing]], including 19 new topics across the round. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S59/results.md)
 
 ## [2026-12-30] ingest | Adyen Node `@adyen/api-library@32.3.0`
 
@@ -44,6 +76,14 @@ Full additive: five supplements, reader and checkout changes, and comparison wit
 
 Delta: WisePad 3 tipping fix and two supplemental API references. See [[stripe-log]] and [[source-github-stripe-terminal-android]].
 
+## [2026-12-29] ingest | Stripe S58 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S58/results.md)
+
+## [2026-12-29] ingest | Stripe S56 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S56/results.md)
+
 ## [2026-12-29] ingest | Stripe Terminal iOS 6.2.0
 
 Full additive: line items, existing PaymentIntents, surcharge validation and reader recovery. See [[stripe-log]] and [[source-github-stripe-terminal-ios]].
@@ -55,6 +95,26 @@ Full additive: offline simulation, reader handling and linked refunds. The offli
 ## [2026-12-29] ingest | Stripe Terminal iOS 6.0.0 notes revision
 
 Notes-only delta: Stripe confirms the offline Tap to Pay destination-charge fix on both 5.8.1 and 6.0.0 at unchanged tags. See [[stripe-log]] and [[source-github-stripe-terminal-ios]].
+
+## [2026-12-29] ingest | Stripe S54 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S54/results.md)
+
+## [2026-12-29] ingest | Stripe S53 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S53/results.md)
+
+## [2026-12-29] ingest | Stripe S52 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S52/results.md)
+
+## [2026-12-29] ingest | Stripe S51 documentation refresh
+
+Reviewed 92 December 29 captures, covering 89 existing sources and 3 new sources. The [[stripe-index]] catalog now has 2,327 sources. The December additions cover the Metronome invoice and payment reference, setup steps and contract sign-up with Checkout. See [[stripe-usage-based-billing]] and [[stripe-checkout]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S51/results.md)
+
+## [2026-12-29] ingest | Stripe S50 priority refresh
+
+Reviewed 23 December 29 captures, covering 10 existing sources and 12 new sources. The [[stripe-index]] catalog now has 2,324 sources. The changes include the Visa CE 3.0 lookback window, meter summary boundaries and twelve breaking release notes. See [[stripe-identity]] and [[stripe-data-migration]] for the new topics. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S50/results.md)
 
 ## [2026-12-29] ingest | React Stripe.js `default-branch@9bc4341` (unreleased)
 
@@ -192,6 +252,10 @@ Documented the dedicated SwiftUI Pay Later checkout button, request isolation an
 
 Recorded the released GraphQL correction and card BIN and Venmo response-format caveats in [[source-github-braintree-ios]]. See [[braintree-log]].
 
+## [2026-12-26] ingest | Stripe S49 documentation
+
+Reviewed 65 November 7 Stripe captures. Added 61 sources, updated 0 existing sources with new evidence and kept 4 captures for navigation. See [[stripe-log]].
+
 ## [2026-12-26] ingest | Braintree Android `braintree-android@5.35.0`
 
 Documented PayPal and Venmo return recovery, Pay Later buttons and tokenization timing in [[source-github-braintree-android]]. See [[braintree-log]].
@@ -199,6 +263,10 @@ Documented PayPal and Venmo return recovery, Pay Later buttons and tokenization 
 ## [2026-12-26] ingest | Braintree Android `braintree-android@5.34.0`
 
 Documented Google Pay and 3DS result routing, the Google Pay attempt ID and Compose SEPA launcher in [[source-github-braintree-android]]. See [[braintree-log]].
+
+## [2026-12-26] ingest | Stripe S48 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 90 sources, updated 2 existing sources with new evidence and kept 8 captures for navigation. See [[stripe-log]].
 
 ## [2026-12-26] ingest | Braintree PHP `braintree_php@6.40.1`
 
@@ -208,21 +276,69 @@ Documented the integer ID fix and dispute messages in [[source-github-braintree-
 
 Restored safe integer ID support in existing vault and transaction paths. No change to sale or vault creation. See [[braintree-log]] and [[source-github-braintree-node]].
 
+## [2026-12-26] ingest | Stripe S47 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 2 existing sources with new evidence and kept 7 captures for navigation. Added matching warnings to 3 earlier guides. See [[stripe-log]].
+
+## [2026-12-22] ingest | Stripe S46 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 51 sources, updated 22 existing sources with new evidence and kept 27 captures for navigation. Added matching warnings to 2 earlier guides. See [[stripe-log]].
+
+## [2026-12-22] ingest | Stripe S45 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 92 sources, updated 1 existing sources with new evidence and kept 7 captures for navigation. Added matching warnings to 1 earlier guides. See [[stripe-log]].
+
+## [2026-12-22] ingest | Stripe S44 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 47 sources, updated 0 existing sources with new evidence and kept 53 captures for navigation. Added matching warnings to 6 earlier guides. See [[stripe-log]].
+
 ## [2026-12-21] ingest | Braintree v6 sample `cd61bc4`
 
 Updated the PayPal React wrapper imports and documented how Braintree nonce processing differs from direct PayPal creation callbacks. Earlier checkout, vaulting and returning-buyer history retained. See [[paypal-log]] and [[paypal-braintree-integration]].
+
+## [2026-12-21] ingest | Stripe S43 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 4 existing sources with new evidence and kept 5 captures for navigation. See [[stripe-log]].
+
+## [2026-12-21] ingest | Stripe S42 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 34 sources, updated 27 existing sources with new evidence and kept 36 captures for navigation. See [[stripe-log]].
+
+## [2026-12-21] ingest | Stripe S41 documentation
+
+Reviewed 100 Stripe captures. Added 35 sources, updated 16 with new evidence and retained 47 captures for navigation. See [[stripe-log]].
+
+## [2026-12-20] ingest | Stripe S40 documentation
+
+Reviewed 100 Stripe captures. Added 74 sources, updated 17 with new evidence and kept nine captures as navigation only. See [[stripe-log]].
 
 ## [2026-12-19] ingest | Checkout Components `4d94f89` (unreleased)
 
 Delta for saved-payment-methods iframe sizing; tagged `5.0.442` remains separate. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].
 
+## [2026-12-19] ingest | Stripe S39 documentation
+
+Promoted 4 reviewed Stripe captures across 3 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-12-19] ingest | Direct PayPal v6 sample `a8cdccf`
 
 Full additive ingest for callback-based checkout and save-payment, twelve integration guides, and package import migration. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
 
+## [2026-12-17] ingest | Stripe S38 documentation
+
+Promoted 10 reviewed Stripe captures across 8 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-12-17] ingest | PayPal JS core `12.0.0` and React `11.0.0`
 
 Full additive shared-SHA ingest for v6 default imports, v5/server migration, and the pending script matching fix. See [[paypal-log]] and [[changelog-github-paypal-js]].
+
+## [2026-12-17] ingest | Stripe S37 documentation
+
+Promoted 34 reviewed Stripe captures across 33 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-17] ingest | Stripe S36 documentation
+
+Promoted 88 reviewed Stripe captures across 88 source summaries. See [[stripe-log]] for the catalog changes.
 
 ## [2026-12-13] ingest | PayPal iOS `ad5a8a8` (unreleased)
 
@@ -248,6 +364,10 @@ Manifest-only retained delta for the Checkout Components `5.0.442` pin. See [[pa
 
 Dependency-only delta for loader, React wrapper and Zod. See [[paypal-log]] and [[changelog-github-v6-web-sdk-sample-integration]].
 
+## [2026-12-12] ingest | Stripe S35 documentation
+
+Promoted 81 reviewed Stripe captures across 81 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-12-12] ingest | PayPal Checkout Components `5.0.442`
 
 Focused delta for stable and alpha npm publishing. See [[paypal-log]] and [[changelog-github-paypal-checkout-components]].
@@ -259,6 +379,10 @@ Focused delta for internal Card Fields cookie-setting propagation. See [[paypal-
 ## [2026-12-12] ingest | PayPal JS core `11.3.1` and React `10.6.2`
 
 One focused delta covering v6 declaration checks, React 19 JSX compatibility, and the PayPal Credit save-payment fix. See [[paypal-log]] and [[changelog-github-paypal-js]].
+
+## [2026-12-06] ingest | Stripe S34 documentation
+
+Promoted 78 reviewed Stripe captures across 76 source summaries. See [[stripe-log]] for the catalog changes.
 
 ## [2026-12-06] ingest | Stripe Android `24.0.0`
 
@@ -284,6 +408,14 @@ Full additive with focused reading; older history preserved. See [[stripe-log]] 
 
 Full additive with focused reading; older history preserved. See [[stripe-log]] and [[changelog-github-stripe-php]].
 
+## [2026-12-06] ingest | Stripe S33 documentation
+
+Promoted 93 reviewed Stripe captures across 78 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-06] ingest | Stripe S32 documentation
+
+Promoted 82 reviewed Stripe captures across 68 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-12-05] ingest | Stripe Node `23.2.0`
 
 Full additive with focused reading; preserved earlier history. See [[stripe-log]] and [[changelog-github-stripe-node]].
@@ -300,6 +432,94 @@ Delta with focused reading; preserved earlier history. See [[stripe-log]] and [[
 
 Full additive ingest with eight exact-SHA supplements covering wallet cancellation, Sessions Donation decline, details callback typing and Drop-in fixes. Preserved earlier history and source count. Details [[adyen-log]], [[source-github-adyen-web]] and [[changelog-github-adyen-web]].
 
+## [2026-12-03] ingest | Stripe S31 documentation
+
+Promoted 80 reviewed Stripe captures across 72 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-03] ingest | Stripe S30 documentation
+
+Promoted 37 reviewed Stripe captures across 35 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-03] ingest | Stripe S29 documentation
+
+Promoted 79 reviewed Stripe captures across 59 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-03] ingest | Stripe S28 documentation
+
+Promoted 72 reviewed Stripe captures across 57 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S27 documentation
+
+Promoted 77 reviewed Stripe captures across 55 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S26 documentation
+
+Promoted 67 reviewed Stripe captures across 48 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S25 documentation
+
+Promoted 69 reviewed Stripe captures across 51 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S24 documentation
+
+Promoted 72 reviewed Stripe captures across 57 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S23 documentation
+
+Promoted 64 reviewed Stripe captures across 40 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-02] ingest | Stripe S22 documentation
+
+Promoted 35 reviewed Stripe captures across 29 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S21 documentation
+
+Promoted 6 reviewed Stripe captures across 6 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S20 documentation
+
+Promoted 2 reviewed Stripe captures across 2 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S19 documentation
+
+Promoted 31 reviewed Stripe captures across 31 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S18 documentation
+
+Promoted 78 reviewed Stripe captures across 71 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S17 documentation
+
+Promoted 66 reviewed Stripe captures across 64 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S16 documentation
+
+Promoted 69 reviewed Stripe captures across 66 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S15 documentation
+
+Promoted 38 reviewed Stripe captures across 28 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S14 documentation
+
+Promoted 63 reviewed Stripe captures across 46 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S13 documentation
+
+Promoted 55 reviewed Stripe captures across 41 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S12 documentation
+
+Promoted 63 reviewed Stripe captures across 45 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S11 documentation
+
+Promoted 59 reviewed Stripe captures across 55 source summaries. See [[stripe-log]] for the catalog changes.
+
+## [2026-12-01] ingest | Stripe S10 documentation
+
+Promoted 59 reviewed Stripe captures across 53 source summaries. See [[stripe-log]] for the catalog changes.
+
 ## [2026-11-30] ingest | PayPal v6 Web SDK sample `default-branch@8c60d0d`
 
 Recorded the Nequi and PSE sample-only Address Line 2 validation change. See [[paypal-log]].
@@ -311,6 +531,10 @@ Recorded CLI, remote sync, and Postgres migration changes while preserving the A
 ## [2026-11-30] ingest | Adyen SDK Automation `default-branch@ae7e576`
 
 Recorded the shared generation catalog, PHP generator changes, and SDK PR tooling while retaining the August baseline. See [[adyen-log]].
+
+## [2026-11-30] ingest | Stripe S09 API documentation
+
+Promoted 50 reviewed Stripe API captures across 39 source summaries. See [[stripe-log]] for the catalog changes.
 
 ## [2026-11-30] ingest | Adyen Release Automation Action `default-branch@3a1c5cb`
 

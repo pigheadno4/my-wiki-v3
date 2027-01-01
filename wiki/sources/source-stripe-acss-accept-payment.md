@@ -27,7 +27,7 @@ On the client, `stripe.confirmAcssDebitPayment(clientSecret, { payment_method: {
 
 ## Verification, payment outcome, and target date
 
-The default historical flow offers instant verification or microdeposits, with instant-only and microdeposit-only options. When microdeposits are used, two deposits with `ACCTVERIFY` in the statement descriptor can take one to two business days to appear. The customer can use the Stripe-hosted verification URL in `next_action.verify_with_microdeposits.hosted_verification_url`, or a custom form with `stripe.verifyMicrodepositsForPayment`. Three failed attempts or a ten-day timeout can prevent verification; the Intent then requires new payment-method details. The direct flow's error table distinguishes a mismatched amount with unchanged status from failed send, exceeded attempts or timeout that lead to `requires_payment_method` and `last_payment_error`.
+The default historical flow offers instant verification or microdeposits, with instant-only and microdeposit-only options. When microdeposits are used, two deposits with `ACCTVERIFY` in the statement descriptor can take one to two business days to appear. The customer can use the Stripe-hosted verification URL in `next_action.verify_with_microdeposits.hosted_verification_url`, or a custom form with `stripe.verifyMicrodepositsForPayment`. Three failed attempts or a ten-day timeout can prevent verification; the Intent then requires new payment-method details. The direct flow's error table distinguishes a mismatched amount with unchanged status from failed send, exceeded attempts or timeout that lead to `requires_payment_method` and `last_payment_error`. See [[source-stripe-api-payment-intents-verify-microdeposits]] for the separate PaymentIntent verification endpoint and documented input formats.
 
 PAD is delayed notification: the May guide says success or failure notice can take up to five business days after initiating the debit, and a payment typically takes five business days to arrive. A `payment_intent.processing` webhook says the payment was submitted, so wait. `payment_intent.succeeded` reports success and is the guide's fulfillment point; `payment_intent.payment_failed` covers declined payments or failed microdeposit verification. Webhooks should confirm the final outcome before fulfillment.
 
@@ -53,6 +53,8 @@ The May Checkout section also describes a refund period up to 180 days and a ban
 ## Related raw API references
 
 - [[raw/stripe-payments-acss-debit-accept-a-payment-2026-11-07|2026-11-07 base-URL variant index]] — Checkout and Direct API links at lines 9–14; their bodies were not captured in this unit.
+
+- [[raw/stripe-js-payment-intents-confirm-acss-debit-payment-2026-11-07]] — November 2026 raw reference — Confirm a Canadian pre-authorized debit payment.
 
 ## Raw Sources
 

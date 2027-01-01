@@ -1,0 +1,104 @@
+--- raw/stripe-treasury-connect-money-movement-timelines-2026-11-07.md
++++ raw/stripe-treasury-connect-money-movement-timelines-2026-12-29.md
+@@ -8,9 +8,10 @@
+ 
+ | Network | Behavior |
+ | --- | --- |
+-| `ach` | `OutboundPayment` and `OutboundTransfer` requests processed before the cutoff time are submitted to our banking partner on the same day. These transfers are expected to arrive at the receiving bank within the next 1–2 business days. Same-day *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn’t rely on paper checks, credit card networks, wire transfers, or cash) transactions arrive at the receiving bank the same business day if the request is received before the cutoff time. |
++| `ach` | `OutboundPayment` and `OutboundTransfer` requests processed before the cutoff time are submitted to our banking partner on the same day. These transfers are expected to arrive at the receiving bank within the next 1–2 business days. Same-day *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn't rely on paper checks, credit card networks, wire transfers, or cash) transactions arrive at the receiving bank the same business day if the request is received before the cutoff time. |
+ | `us_domestic_wire` | `OutboundPayment` and `OutboundTransfer` requests processed before the cutoff are expected to arrive at the receiving bank on the same business day. |
+ | `stripe` | `OutboundPayment` and `OutboundTransfer` requests using the `stripe` network post immediately and arrive at the receiving financial account within 30 minutes, both during and outside of business hours. |
++| `sepa_instant` | `OutboundPayment` and `OutboundTransfer` requests of up to 100,000 EUR that are processed before the cutoff time post immediately and arrive at the receiving bank within seconds. |
+ 
+ ## Transaction timing 
+ 
+@@ -19,9 +20,12 @@
+ | Recipient location | Payout method | Capability | Expected arrival time |
+ | --- | --- | --- | --- |
+ | United States | Standard | `bank_accounts.local` | Typically 2-3 business days |
+-| United States | Wire | `bank_accounts.wire` | Typically 1 business day |
++| United States | Wire | `bank_accounts.fedwire` | Typically 1 business day |
+ | United States | Instant | `cards` | Immediate |
+-| Outside of the United States ([available countries](https://docs.stripe.com/global-payouts/recipient-requirements.md#requirements)) | Standard | Varies by country | Typically 1-7 days (varies by country) |
++| United Kingdom | FPS | `bank_accounts.fps` | Typically within minutes |
++| Eurozone countries | SEPA | `bank_accounts.sepa` | Typically 1 business day |
++| Eurozone countries | SEPA Instant | `bank_accounts.sepa_instant` | Immediate |
++| Other [available countries](https://docs.stripe.com/global-payouts/recipient-requirements.md#requirements) | Standard | Varies by country | Typically 1-7 days (varies by country) |
+ 
+ ### Transaction timing terms
+ 
+@@ -38,9 +42,9 @@
+ 
+ ### Same-day ACH timing
+ 
+-All times in this table are in Eastern Time.
++All times are in Eastern Time.
+ 
+-| Submission cutoff (ET) | Processing time (ET) | Time tracking details are received (ET) |
++| Submission cutoff | Processing time | Time tracking details are received |
+ | --- | --- | --- |
+ | By 7:45 am | 8:50 am | 12:45 pm |
+ | By 12:15 pm | 1:20 pm | 4:15 pm |
+@@ -50,9 +54,9 @@
+ 
+ Because standard ACH submission is at minimum T+1, an ACH payment submitted on day 1 doesn’t process until at least the following day. Tracking details are received at settlement after the transaction processes, usually the next day (T+2).
+ 
+-All times in this table are in Eastern Time.
++All times are in Eastern Time.
+ 
+-| Submission cutoff (ET) | Processing time (ET) | Time tracking details are received (ET) |
++| Submission cutoff | Processing time | Time tracking details are received |
+ | --- | --- | --- |
+ | 8:30 pm | Every 1-2 hours between 9:30 am and 12:00 am (T+1) | 5:00 am (T+2) |
+ 
+@@ -80,13 +84,13 @@
+ 
+ > #### Request access
+ > 
+-> Direct FedACH requires separate access in addition to Treasury for platforms. If you already use Treasury for platforms, contact your Stripe representative to request this feature.
++> Enabling Treasury for platforms doesn’t automatically grant access to Direct FedACH. Contact your Stripe representative to request access.
+ 
+ ### Wire timing
+ 
+-All times in this table are in Eastern Time.
++All times are in Eastern Time.
+ 
+-| Submission cutoff (ET) | Processing time (ET) | Time tracking details are received (ET) |
++| Submission cutoff | Processing time | Time tracking details are received |
+ | --- | --- | --- |
+ | 08:00 am-5:00 pm | Same day | Individually throughout the day (usually within an hour of processing) |
+ 
+@@ -94,16 +98,16 @@
+ 
+ | Network | Behavior |
+ | --- | --- |
+-| `ach` | `InboundTransfer` If using the default speed, `InboundTransfer` requests processed before the cutoff time are submitted to our banking partner on the same business day. Otherwise, they’re submitted on the following business day. Transfers are expected to arrive in the financial account on the morning of the fourth business day after submission to the banking partner, if no returns are received during that time.
+-
+-If using same-day speed, `InboundTransfer` requests are submitted to banking partners the same day. If submitted before the banking partner’s same-day cutoff, funds arrive in the originating account the same day. If submitted after the cutoff time, they arrive the following business day. |
++| `ach` | `InboundTransfer` If using the default speed, `InboundTransfer` requests processed before the cutoff time are submitted to our banking partner on the same business day. Otherwise, they’re submitted on the following business day. Transfers are expected to arrive in the financial account on the morning of the fourth business day after submission to the banking partner, if no returns are received during that time.  If using same-day speed, `InboundTransfer` requests are submitted to banking partners the same day. If submitted before the banking partner’s same-day cutoff, funds arrive in the originating account the same day. If submitted after the cutoff time, they arrive the following business day. |
+ 
+ ### Bank partner timelines 
+ 
++All times are in Eastern Time.
++
+ |  | Evolve | Fifth Third Bank |
+ | --- | --- | --- |
+-| ACH | 7:00 pm ET | 8:30 pm ET |
+-| Same-day ACH | 12:00 pm ET | 1:00 pm ET |
++| ACH | 7:00 pm | 8:30 pm |
++| Same-day ACH | 12:00 pm | 1:00 pm |
+ 
+ | Submission date (prior to cutoff) | Expected arrival date |
+ | --- | --- |
+@@ -134,9 +138,9 @@
+ 
+ ## Manual payouts
+ 
+-Platforms using Treasury for platforms also have access to standard manual payouts, which move funds in one business day (T+1 schedule) but can only draw on an account’s `available` payments balance. In other words, you must wait for funds from a payment to settle in the payments balance before initiating a standard manual payout to a financial account.
++Manual payouts from a payments balance to a financial account (`POST /v1/payouts` with `payout_method` set to the financial account ID) arrive in the financial account immediately, but can only draw on an account’s `available` payments balance. In other words, you must wait for funds from a payment to settle in the payments balance before you create a manual payout to a financial account.
+ 
+-Platforms granted access to faster payouts also have access to instant manual payouts. Instant manual payouts move funds to a connected account’s financial account within an hour (T+0 schedule) and are available any time, including nights, weekends, and holidays. Instant manual payouts are drawn on a connected account’s `instant_available` balance rather than being limited to the `available` balance.
++Instant payouts (`method=instant`) aren’t supported for payouts to a financial account.
+ 
+ ## Top-ups
+ 

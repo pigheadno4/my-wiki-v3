@@ -1,0 +1,77 @@
+{
+  "job_id": "api-reserve-hold-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/hold/list",
+  "raw_path": "raw/stripe-api-reserve-hold-list-2026-11-07.md",
+  "raw_sha256": "b5aacc763b0fa68dcdf5109c4e8ae035ddfc24b81ba8db4738dfa9f113771d77",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 98
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with the most recent ReserveHolds appearing first.",
+      "location": "raw/stripe-api-reserve-hold-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return ReserveHolds that are releasable.",
+      "location": "raw/stripe-api-reserve-hold-list-2026-11-07.md:79"
+    },
+    {
+      "text": "Only return ReserveHolds associated with the ReservePlan specified by this ReservePlan ID.",
+      "location": "raw/stripe-api-reserve-hold-list-2026-11-07.md:85"
+    },
+    {
+      "text": "Only return ReserveHolds associated with the ReserveRelease specified by this ReserveRelease ID.",
+      "location": "raw/stripe-api-reserve-hold-list-2026-11-07.md:88"
+    },
+    {
+      "text": "Only return ReserveHolds associated with the Charge specified by this source charge ID.",
+      "location": "raw/stripe-api-reserve-hold-list-2026-11-07.md:91"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 535–542 and matching line 831",
+      "finding": "Indexes Radar platform risk and account request context, without a Reserve Hold lookup route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "lines 46–53",
+      "finding": "Lists setting reserves as a platform action without how to retrieve holds by charge, plan or release."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-authentication.md",
+      "scope": "lines 30–32",
+      "finding": "Documents Stripe-Account as generic Connect account context."
+    },
+    {
+      "path": "raw/stripe-api-reserve-hold-2026-11-07.md",
+      "scope": "complete, lines 1–33; SHA-256 a68b45a8e98b204bb40520309f429b982d847ad17e0a9db150e450c4bf02ad79",
+      "finding": "Maps the exact GET and defines the temporary hold; does not expose lookup filters."
+    }
+  ],
+  "findings": [
+    "GET lists previously created ReserveHolds newest first. Optional filters include currency, is_releasable, ReservePlan ID, ReserveRelease ID and source Charge ID; documented releasability use is returning holds that are releasable.",
+    "Standard ID cursors paginate the returned data array with limit 1–100 default 10; empty data means no more holds.",
+    "The pinned test fixture sends a Stripe-Account header and illustrates standalone and charge-linked holds. It does not promise permissions or execution eligibility."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact plan, release and source-charge joins give a durable investigation route that the general reserves guide and endpoint map cannot provide.",
+  "proposed_routing": "Add a List and trace Reserve Holds subsection in a grouped Stripe Reserve Holds source and index it beside the platform-reserves route.",
+  "uncertainties": [
+    "The description does not specify how false is handled for is_releasable or how combined filters interact, exact error behavior, or all account eligibility/permissions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/hold/list documents GET /v1/reserve/holds for existing holds newest first. The 2026-10-28.endive fixture uses the Stripe-Account header for a connected account (raw line 7, raw lines 11-16). Optional filters include currency, releasability, plan ID, release ID and source charge ID (raw lines 70-91). The optional ID cursors and 1–100 limit, default 10, delimit the data array; no further results gives empty data (raw lines 75-82, raw lines 93-98). The test fixture shows standalone and charge-linked holds (raw lines 24-62). Exact errors, permissions, and handling of false or combined filters are not defined.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/reserve/hold/list. The indexed Radar for Platforms route says that reserves can be set, and the fully read Reserve Holds family maps GET. Add a scoped list and trace entry for related plan, release or charge lookup and the documented releasability filter (raw lines 72-91). Those filters and the newest-first rule are factual; currency links are navigation beyond the given conditions and the connected-account and hold values are illustrative (raw line 7, raw lines 11-16, raw lines 24-62). Preserve unknown false, filter-combination and permission behavior (raw lines 78-91)."
+  }
+}

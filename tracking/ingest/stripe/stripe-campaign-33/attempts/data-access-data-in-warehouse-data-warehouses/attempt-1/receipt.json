@@ -1,0 +1,72 @@
+{
+  "job_id": "data-access-data-in-warehouse-data-warehouses",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/access-data-in-warehouse/data-warehouses",
+  "raw_path": "raw/stripe-data-access-data-in-warehouse-data-warehouses-2026-11-07.md",
+  "raw_sha256": "0a01491823d977be10a580ff3bc20b13167b012ff67aca3b28a113f67a683966",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 350
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can only connect one warehouse account to your Stripe account at a time.",
+      "location": "raw/stripe-data-access-data-in-warehouse-data-warehouses-2026-11-07.md:50"
+    },
+    {
+      "text": "Redshift doesn’t support some UTF-8 characters.",
+      "location": "raw/stripe-data-access-data-in-warehouse-data-warehouses-2026-11-07.md:122"
+    },
+    {
+      "text": "Intermediate files in the GCS bucket aren’t PGP-encrypted.",
+      "location": "raw/stripe-data-access-data-in-warehouse-data-warehouses-2026-11-07.md:208"
+    },
+    {
+      "text": "In Snowflake, Amazon Redshift, Databricks, and BigQuery, your data is available as secure views.",
+      "location": "raw/stripe-data-access-data-in-warehouse-data-warehouses-2026-11-07.md:285"
+    },
+    {
+      "text": "Financial reports aren’t available for Amazon Redshift, Databricks, or BigQuery.",
+      "location": "raw/stripe-data-access-data-in-warehouse-data-warehouses-2026-11-07.md:305"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/reporting, lines 1335–1341; Connect tax reporting, lines 4555–4562",
+      "finding": "Indexes separate API and Connect report routes but has no dedicated Data Pipeline warehouse guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-network-cost-passthrough-platforms.md",
+      "scope": "Report and reconcile network costs, lines 24–30",
+      "finding": "Lists Stripe Data Pipeline as another reporting-access route without destination setup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-analytics.md",
+      "scope": "Overview, lines 13–15",
+      "finding": "Identifies Data Pipeline as separate from Dashboard analytics without describing Data Pipeline implementation."
+    }
+  ],
+  "findings": [
+    "The dated Data Pipeline capture provides destination-specific region and onboarding boundaries, account cardinality and switching, query discoverability, and limits on financial report generation.",
+    "Snowflake, encrypted Redshift RA3 and Databricks have provider-specific share steps. BigQuery uses a GCS staging bucket and service account and has a separate validation/activation path."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The concrete four-destination setup and financial-report constraints fill a retrieval gap. Existing reporting sources mention Data Pipeline or describe other reporting surfaces.",
+  "proposed_routing": "Add a Stripe Data Pipeline warehouse-export source under wiki/stripe-index.md with separate provider locators. Cross-link wiki/sources/source-stripe-connect-network-cost-passthrough-platforms.md#Report and reconcile network costs for its reporting context and preserve the separate api/reporting route.",
+  "uncertainties": [
+    "Provider and region support, compatibility, stated initial timing and variables are November 7 documentation; the capture does not show live account eligibility or an export that was actually activated.",
+    "The later refresh cadence is a linked topic rather than specified in this capture. Secure views do not imply the BigQuery GCS intermediates are PGP-encrypted."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/access-data-in-warehouse/data-warehouses The November 7 Data Pipeline guide covers outbound Stripe exports to Snowflake on AWS/Azure/GCP, encrypted Redshift RA3, Databricks and BigQuery. Read its per-provider AWS region matrix, including unavailable Redshift entries in Zurich, Jakarta and Osaka. The BigQuery list excludes `asia-south1` and `asia-south2`. Start from Dashboard Reporting → Data management. One warehouse account can connect to a Stripe account at a time. The guide describes core data access within 12 hours after share acceptance and onboarding and links out for the later refresh cadence (raw lines 5-52). Snowflake uses account/cloud/region and a SQL-derived validation value, with an `ACCOUNTADMIN` accepting a regional direct share or alternative private listing. Redshift requires encrypted RA3, a compatible cluster and administrator association of the share before creating a database; if the share is missing after 12 hours, check cluster encryption. Unsupported UTF-8 codepoints are replaced by `?`. Databricks uses the metastore sharing identifier, provider permission, Delta Sharing catalog mount and Stripe Dashboard test-value activation (raw lines 56-163). BigQuery requires project permissions and reserved dataset names to be unused. Use the documented service account and roles, a region-matched dedicated GCS bucket with public access prevention, a 24-hour object deletion rule and the account or organization validation query before activation. The staged files are not PGP-encrypted and audit logging is recommended (raw lines 165-269). To switch warehouses, turn off Data Pipeline and sign up again; another Stripe account can sign up with the same warehouse identifier. Query the delivered data through secure views in all four destinations. The Data Pipeline financial-report views are Snowflake-only among the four. Set inclusive `START_DATE`, exclusive `END_DATE` and `TIMEZONE` before querying the views; otherwise missing session variables may error (raw lines 271-345). These statements establish the dated documented setup, not a verified live export or later refresh interval.",
+    "Q2": "https://docs.stripe.com/data/access-data-in-warehouse/data-warehouses Use source_required. The provider index's api/reporting entries cover a different interface, and wiki/sources/source-stripe-connect-network-cost-passthrough-platforms.md#Report and reconcile network costs mentions Data Pipeline only as an alternative reporting route. Add a warehouse-export source route in wiki/stripe-index.md. The capture itself supplies destination compatibility and credentials/verification, data-access and switching lifecycle, GCS staging limits, and Snowflake-specific financial report generation. Region, vendor and refresh links are navigation; preserve the dated support matrix, initial-load condition, non-PGP staging note, Redshift encoding change and differences between core exports and report availability (raw lines 16-52, raw lines 96-122, raw lines 165-269, raw lines 271-345)."
+  }
+}

@@ -1,0 +1,194 @@
+--- raw/stripe-treasury-connect-legacy-v1-examples-moving-money-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-examples-moving-money-2026-12-29.md
+@@ -8,7 +8,7 @@
+ 
+ Homebox is a fictitious vertical SaaS that builds software for home services companies such as HVAC, cleaners, and plumbers. This example integration describes some basic money movement using the treasury endpoints of the [Stripe API](https://docs.stripe.com/api.md). To see how the company would set up a financial account and issue payment cards, see [Using Treasury for platforms to set up financial accounts and cards](https://docs.stripe.com/treasury/connect/legacy/v1/examples/financial-accounts.md).
+ 
+-## Using external bank accounts
++## Use external bank accounts 
+ 
+ Treasury for platforms provides platforms with a suite of account creation and money movement API endpoints to help store, manage, and move connected account funds. Platforms can fund a financial account, and move money between financial accounts and external bank accounts.
+ 
+@@ -48,14 +48,14 @@
+ 
+ `OutboundPayments` flow
+ 
+-## Adding an external bank account
++## Add an external bank account 
+ 
+ Homebox wants to link their customers’ own external bank accounts to their financial accounts. The Homebox connected accounts want to keep all of their business capital in their financial accounts and use inbound transfers to pull money from their external account into their financial account. To enable their connected accounts to transfer money to and from their external accounts, Homebox creates a `SetupIntent` with the required parameters and attaches it to an account-attached `PaymentMethod`:
+ 
+ ```curl
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d attach_to_self=true \
+   -d "flow_directions[]=inbound" \
+   -d "flow_directions[]=outbound" \
+@@ -91,7 +91,7 @@
+     "outbound"
+   ],
+   "last_setup_error": null,
+-  "latest_attempt": "{{ATTEMPT_ID}}",
++  "latest_attempt": "{{SETUP_ATTEMPT_ID}}",
+   "livemode": false,
+   "mandate": "{{MANDATE_ID}}",
+   "metadata": {
+@@ -121,7 +121,7 @@
+ 
+ ```
+ 
+-## Verifying an external bank account
++## Verify an external bank account 
+ 
+ Homebox linked an external bank account in the previous section. The bank account must be verified before Homebox can use it for `InboundTransfers`. Bank account verification enables the account owner to confirm ownership of the external bank account. To verify, Homebox can use [Stripe Financial Connections](https://docs.stripe.com/treasury/connect/legacy/v1/examples/moving-money.md#connections) for instant verification, or [microdeposits](https://docs.stripe.com/treasury/connect/legacy/v1/examples/moving-money.md#microdeposits) (which take more time).
+ 
+@@ -131,7 +131,7 @@
+ 
+ Three steps necessary for Homebox to collect and verify bank account information with Financial Connections:
+ 
+-1. Create a `SetupIntent` with the property `attach_to_self` (replacing the `customer_id` property), and the value `instant` for the `verification_method` property.
++1. Create a `SetupIntent` with the property `attach_to_self` (replacing the `customer` property), and the value `automatic` for the `payment_method_options.us_bank_account.verification_method` property.
+ 
+ 2. Provide the `client_secret` to the front-end application to use `stripe.collectBankAccountForSetup` to collect bank account details, create a `PaymentMethod`, and attach that `PaymentMethod` to the `SetupIntent`.
+ 
+@@ -175,17 +175,24 @@
+ const getBankAccount = async e => {
+   paymentMethodButton.setAttribute("disabled", "disabled");
+   // Calling this method triggers the Financial Connections modal to display.
+-  const response = await stripe.collectBankAccountForSetup("{{ client_secret }}", {
+-    billing_details: {
+-      name: "John Doe",
+-      email: "test@test.com",
++  const response = await stripe.collectBankAccountForSetup({
++    clientSecret: "{{ client_secret }}",
++    params: {
++      payment_method_type: "us_bank_account",
++      payment_method_data: {
++        billing_details: {
++          name: "John Doe",
++          email: "test@test.com",
++        },
++      },
+     },
+   });
+   if (response.error)
+   {
+     console.error(response.error);
++    return;
+   }
+-  if (response.status == "requires_confirmation")
++  if (response.setupIntent.status == "requires_confirmation")
+   {
+     //Show confirmation modal
+     AcceptBankAccountModal.classList.remove("hidden");
+@@ -193,12 +200,12 @@
+ };
+ ```
+ 
+-In this code example, the script calls the `collectUsBankAccountForSetup` method and passes the `client_secret` from the `SetupIntent`. An application dialog leads the user through linking their bank account.
++In this code example, the script calls the `collectBankAccountForSetup` method and passes the `client_secret` from the `SetupIntent`. An application dialog leads the user through linking their bank account.
+ ![Screenshot of a modal going through the workflow of adding a bank account. First state of modal shows the authorize step with an Agree button and the next state shows the highlighted account with a Link Account button.](https://b.stripecdn.com/docs-statics-srv/assets/add-account-flow.cfd2209695ca186cd617f682319e564c.png)
+ 
+ Workflow for adding a bank account
+ 
+-Step 3 begins with the successful completion of the preceding workflow, as the `SetupIntent` status changes to `requires_confirmation` and a modal displays an [authorization message](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit) for the user to confirm.
++Step 3 begins with the successful completion of the preceding workflow, as the `SetupIntent` status changes to `requires_confirmation` and a modal displays an [authorization message](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit) for the user to confirm.
+ ![Screenshot of a modal displaying the authorization confirmation language with an Accept button at the bottom and an x in the top left to cancel.](https://b.stripecdn.com/docs-statics-srv/assets/accept-modal.6db14c686b9ec87ff471a18d2f9d2abf.png)
+ 
+ Authorization message
+@@ -209,6 +216,10 @@
+ const acceptBankAccount = async e => {
+   acceptButton.setAttribute("disabled", "disabled");
+   const response = await stripe.confirmUsBankAccountSetup("{{ client_secret }}");
++  if (response.error) {
++    console.error(response.error);
++    return;
++  }
+   if (response.setupIntent.status == "requires_payment_method") {
+     // Confirmation failed. Attempt again with a different payment method.
+     console.log("Requires payment method")
+@@ -267,7 +278,7 @@
+ 
+ Microdeposit verification
+ 
+-## Using PaymentMethods with InboundTransfers
++## Use PaymentMethods with InboundTransfers 
+ 
+ Homebox can begin creating `InboundTransfers` using a bank account verified with one of the previously described methods.
+ 
+@@ -276,9 +287,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/inbound_transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "origin_payment_method={{PAYMENTMETHOD_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "origin_payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d amount=20000 \
+   -d currency=usd \
+   -d "description=Funds for repair" \
+@@ -308,7 +319,7 @@
+ }
+ ```
+ 
+-## Using PaymentMethods with OutboundPayments
++## Use PaymentMethods with OutboundPayments 
+ 
+ You can also use a `PaymentMethod` to send funds to an external bank account owned by a third party using `OutboundPayment` objects.
+ 
+@@ -317,7 +328,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/customers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "description=Test Customer"
+ ```
+ 
+@@ -362,7 +373,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "flow_directions[]=outbound" \
+   -d "allowed_payment_method_types[]=us_bank_account" \
+@@ -409,7 +420,7 @@
+ }
+ ```
+ 
+-## Creating an OutboundPayment without a PaymentMethod
++## Create an OutboundPayment without a PaymentMethod 
+ 
+ `PaymentMethods` aren’t required when sending or using `OutboundPayments` if you don’t have a need to store the recipient’s bank account, as in the case of one-off payments.
+ 
+@@ -418,13 +429,13 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/outbound_payments \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "destination_payment_method_data[type]=us_bank_account" \
+   -d "destination_payment_method_data[us_bank_account][routing_number]=110000000" \
+   -d "destination_payment_method_data[us_bank_account][account_number]=000123456789" \
+   -d "destination_payment_method_data[us_bank_account][account_holder_type]=individual" \
+   -d "destination_payment_method_data[billing_details][name]=John Doe" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d statement_descriptor=payment_1 \
+   -d amount=5000 \
+   -d currency=usd
+@@ -434,7 +445,7 @@
+ 
+ ```json
+ {
+-  "id": "{{OUTBOUNDPAYMENT_ID}}",
++  "id": "{{OUTBOUND_PAYMENT_ID}}",
+   "object": "treasury.outbound_payment",
+   "amount": 5000,
+   "cancelable": true,

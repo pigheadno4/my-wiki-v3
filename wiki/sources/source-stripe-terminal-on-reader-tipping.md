@@ -71,6 +71,10 @@ The separate [[raw/stripe-terminal-features-collecting-tips-overview-2026-11-07|
 
 > **Dated capture-method difference.** The [[raw/stripe-terminal-collect-tips-2025|2026-04-27 tipping overview]] (line 47) and its [[source-stripe-terminal-collect-tips|wiki summary]] say both tipping methods require manual capture. The [[raw/stripe-terminal-features-collecting-tips-overview-2026-11-07|2026-11-07 tipping overview]] (line 44) documents `capture_method=automatic` or `capture_method=manual` for on-reader tipping and `capture_method=manual` for on-receipt tipping.
 
+- [[raw/stripe-changelog-acacia-2025-01-27-terminal-jp-supported-country-2026-11-07]] — 2025-01-27.acacia reference. JPY on-reader tipping option in Terminal Configuration Create, Update and object.
+
+- [[raw/stripe-changelog-basil-2025-08-27-terminal-tipping-configuration-mxn-2026-11-07]] — 2025-08-27.basil reference. Historical MXN tipping configuration addition.
+
 ## See Also
 
 - [[stripe-terminal-tipping]] — concept page covering both on-reader and on-receipt methods

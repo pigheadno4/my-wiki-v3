@@ -1,0 +1,708 @@
+{
+  "source/1/checks.json": {
+    "job": "S2708",
+    "stage": "source",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "result_sha256": "fb0daa81858bf347b48aedf0930da8706f0a7b1a6e233852afe2a916cec781c3",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2708",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers.md",
+    "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers",
+    "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "concept": "stripe-connect-transfers",
+    "source_baseline": "c4ce458457410e81d14dc1e074093e23ecaa2d26f22d45b51e7178031b7d2c53",
+    "concept_baseline": "7c92499cf06adf76418430e9202eb7d8fda145530a7cb107089660864addc8f5"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2708",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Marketplace separate charges and transfers\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md\"\ntags: [stripe, connect, marketplace, transfers, checkout]\n---\n\n## December 29, 2026 · Accept a payment using separate charges and transfers\n\nA Stripe Connect marketplace can charge the platform through hosted Checkout and transfer funds separately to multiple connected accounts or choose recipients later. The platform is merchant of record and bears Stripe fees, refunds and chargebacks.\n\nCreate the Checkout Session server-side on the platform account, omitting `Stripe-Account` for direct HTTP requests. Wait for payment success and, if the business requires it, delivery before creating transfers. Reuse the charge’s `transfer_group` for association only.\n\n- The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed`.\n- Insufficient available balance causes a default transfer to fail without automatic retry. Automatic payouts can interfere. With the associated charge as `source_transaction`, the guide describes request acceptance before charge funds become available and execution once they are available.\n\nOn 2026-11-07, the guide specified server-side Checkout creation and grouped transfers without explicit account-header or pre-transfer timing instructions (lines 23, 77). On 2026-12-29, it specifies platform-account creation, omission of `Stripe-Account` for direct HTTP requests, payment success and conditional delivery before transfer (lines 23, 77–79). The private preview access contact changed from an account manager to a Stripe representative or sales (both line 17). The other-region reference changed from Connect cross-border payouts to Global Payouts without changing the stated payments-balance regions or same-region fallback (November line 158, December line 160).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29|Accept a payment using separate charges and transfers, December 29]] · 2026-12-29 lines 9–23, 37–41, 61–73, 75–111 and 113–162.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace separate charges and transfers\n\nThis [[stripe|Stripe]] Connect marketplace task illustrates a charge on the platform and separate transfers to one or more connected accounts. The guide identifies the platform as merchant of record for this flow, with Stripe fees, refunds and chargebacks debited to its balance. See the charge-types guide for the separately scoped `on_behalf_of` route. Funds segregation is a distinct private preview.\n\n### Checkout and group correlation\n\nThe server creates a hosted Checkout Session with `mode=payment`, line items, `payment_intent_data.transfer_group` and a success URL with the Checkout Session ID placeholder, then redirects to the returned URL. The Charge inherits the group from the PaymentIntent. The Transfer examples reuse the same `transfer_group` with different amounts and connected destinations. A group identifies related objects for a single business action and does not change funding or execution. A transfer can also be created without a group or associated charge.\n\nThe task recommends webhooks because customers can exit the client and some payment methods confirm later. Its prose uses broad completion language but its event table says `checkout.session.completed` records authorization and to wait for success or failure. It routes fulfillment to `checkout.session.async_payment_succeeded` and a customer retry request to `checkout.session.async_payment_failed`. The separate [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods|Checkout fulfillment route]] distinguishes immediately successful sessions from delayed attempts after completion.\n\n- [[raw/stripe-connect-separate-charges-and-transfers-2026-11-07]] — Seven Connect separate charges and transfers integration selectors.\n\n### Transfer acceptance and funds availability\n\nWithout a charge source, a transfer above the platform's available balance fails and the guide says Stripe does not automatically retry it. Automatic payouts can consume the funds that would otherwise cover that transfer. When the associated Charge is supplied as `source_transaction`, the task describes request acceptance before those funds are available and says Stripe waits until the charge funds become available to execute the transfer.\n\nThe separate [[source-stripe-api-transfers-create#Transfer creation and funds availability|Transfer Create reference]] describes a pending balance moving immediately and the transferred funds becoming available with the original charge. The two descriptions leave the exact mapping of execution, pending transfer and spendable funds unresolved. The marketplace transfer fixtures use `transfer_group` and do not demonstrate `source_transaction` or an observed transfer.\n\n### Geography and liability\n\nThe November guide lists availability by country and describes cross-border transfers on the payments balance among the US, Canada, UK, EEA and Switzerland. Otherwise it describes requiring the same region and returning an error for unsupported borders or balances. It requires permitted charge, top-up and fee uses and recommends that the platform be responsible for connected-account negative balances. These are dated scope statements without account-specific approval or a returned error code.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Transfers]]\n- [[source-stripe-connect-charges#Direct and indirect charges]]\n- [[source-stripe-connect-charges#Settlement and payment methods]]\n- [[source-stripe-connect-funds-segregation#November 2026 Connect funds segregation]]\n- [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29|December 29, 2026 · Accept a payment using separate charges and transfers]]\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07|Accept a payment using separate charges and transfers]]\n",
+    "quotes": [
+      {
+        "text": "For direct HTTP requests, omit the `Stripe-Account` header.",
+        "location": "L23"
+      },
+      {
+        "text": "Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well.",
+        "location": "L77"
+      },
+      {
+        "text": "The `transfer_group` only identifies associated objects.",
+        "location": "L105"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2708-route",
+          "target_path": "wiki/concepts/stripe-connect-transfers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers#December 29, 2026 · Accept a payment using separate charges and transfers|Accept a payment using separate charges and transfers]] — December 2026 Stripe Connect marketplace guide to platform-hosted Checkout, transfer timing, charge funding and regional limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "status": "candidate_ready"
+  },
+  "source/1/reconciled.json": {
+    "review": "cd2dc83a49b59e368238115b1997870d1304aa82a59525dbdf1021e6e1e28e69",
+    "decision": "Same Stripe Connect transfers destination and heading. Adopt all four requested changes. The customer pays and the platform account owns the charge. Stripe hosts the Checkout page. Distinguish the timing of creating a transfer from its later execution. Name funds segregation.",
+    "proof": {
+      "9": "Create separate charges and transfers to transfer funds from one payment to multiple connected accounts, or when a specific user isn’t known at the time of the payment. The charge on your platform account is decoupled from the transfers to your connected accounts. With this charge type:",
+      "17": "> [Funds segregation](https://docs.stripe.com/connect/funds-segregation.md) is a private preview feature that keeps payment funds in a protected holding state before you transfer them to connected accounts. This prevents allocated funds from being used for unrelated platform operations. To request access, contact your Stripe representative or [Stripe sales](https://stripe.com/contact/sales).",
+      "23": "On your server, create the Checkout Session on your platform account, not on a connected account. For direct HTTP requests, omit the `Stripe-Account` header. Redirect your customer to the [URL](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-url) Stripe returns.",
+      "39": "| [line_items](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items) | A list of items the customer is purchasing. | Required conditionally | This attribute represents the items the customer is purchasing. The items are displayed in the Stripe-hosted checkout page. |"
+    },
+    "previous": {
+      "103": "> The `transfer_group` only identifies associated objects. It doesn’t affect any standard functionality. To prevent a transfer from executing before the funds from the associated charge are available, use the transfer’s `source_transaction` attribute.",
+      "104": "",
+      "105": "By default, a transfer request fails when the amount exceeds the platform’s [available account balance](https://docs.stripe.com/connect/account-balances.md). Stripe doesn’t automatically retry failed transfer requests.",
+      "106": "",
+      "107": "You can avoid failed transfer requests for transfers that are associated with charges. When you specify the associated charge [as the transfer’s source_transaction](https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers.md#transfer-options), the transfer request automatically succeeds. However, we don’t execute the transfer until the funds from that charge are available in the platform account.",
+      "108": "",
+      "109": "> If you use separate charges and transfers, take that into account when planning your *payout* (A payout is the transfer of funds to an external account, usually a bank account, in the form of a deposit) schedule. Automatic payouts can interfere with transfers that don’t have a defined `source_transaction`."
+    }
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2708",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Both captures describe a customer payment charged on the platform account through Stripe-hosted Checkout. The opening sentence makes the platform the party charged, and the reciprocal caption incorrectly identifies the platform as the Checkout host. The dated comparison also overstates the absence of earlier timing guidance and leaves the private preview unnamed in the current chapter. The three quotes match current lines 23, 77 and 105. The event outcomes, funding distinctions, regional scope and remaining dated changes are supported. The local checks reported no findings.",
+    "required_changes": [
+      "Replace “charge the platform” in the current chapter with wording that identifies the customer as the payer and the platform account as the account on which the charge is created. Both captures support this at lines 9–13 and 21–23.",
+      "Replace “platform-hosted Checkout” in the reciprocal caption with “Stripe-hosted Checkout on the platform account”. December lines 23 and 39 distinguish account ownership from hosting.",
+      "Narrow the November timing comparison in the current chapter and second answer to the absence of explicit instructions to wait for payment success and conditional delivery before creating a transfer. November lines 103–109 already describe execution timing for charge-backed transfers.",
+      "Identify funds segregation as the private preview whose access contact changed in the current chapter. Both captures specify the feature at line 17."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      {
+        "update_id": "S2708-route",
+        "verdict": "rejected",
+        "reason": "The destination and section are appropriate, but the caption assigns Checkout hosting to the platform. December line 39 specifies Stripe-hosted Checkout, while line 23 places Session creation on the platform account."
+      }
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:27:54+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7cbd8744a4c72cc1e482f11aaa39ab71043dd5a684b2743d90c24f64822a6326",
+    "deadline": 165,
+    "bytes": 48128,
+    "thread_sha256": "1922ea015e6fc055d8450d78addf14acbebcf9645325c4ad0f351094a1f7bc32",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19322,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 428,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T13:28:18+00:00",
+    "elapsed": 24.092682708986104,
+    "answer": "cd2dc83a49b59e368238115b1997870d1304aa82a59525dbdf1021e6e1e28e69"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:27:54+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7cbd8744a4c72cc1e482f11aaa39ab71043dd5a684b2743d90c24f64822a6326",
+    "deadline": 165,
+    "bytes": 48128,
+    "thread_sha256": "1922ea015e6fc055d8450d78addf14acbebcf9645325c4ad0f351094a1f7bc32",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19322,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 428,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T13:28:18+00:00",
+    "elapsed": 24.092682708986104,
+    "answer": "cd2dc83a49b59e368238115b1997870d1304aa82a59525dbdf1021e6e1e28e69"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "For direct HTTP requests, omit the `Stripe-Account` header."
+      },
+      {
+        "line": 77,
+        "text": "Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well."
+      },
+      {
+        "line": 105,
+        "text": "The `transfer_group` only identifies associated objects."
+      }
+    ],
+    "summary": "A Stripe Connect marketplace can charge the platform through hosted Checkout and transfer funds separately to multiple connected accounts or choose recipients later. The platform is merchant of record and bears Stripe fees, refunds and chargebacks.",
+    "details": "Create the Checkout Session server-side on the platform account, omitting `Stripe-Account` for direct HTTP requests. Wait for payment success and, if the business requires it, delivery before creating transfers. Reuse the charge’s `transfer_group` for association only.\n\n- The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed`.\n- Insufficient available balance causes a default transfer to fail without automatic retry. Automatic payouts can interfere. With the associated charge as `source_transaction`, the guide describes request acceptance before charge funds become available and execution once they are available.",
+    "change": "On 2026-11-07, the guide specified server-side Checkout creation and grouped transfers without explicit account-header or pre-transfer timing instructions (lines 23, 77). On 2026-12-29, it specifies platform-account creation, omission of `Stripe-Account` for direct HTTP requests, payment success and conditional delivery before transfer (lines 23, 77–79). The private preview access contact changed from an account manager to a Stripe representative or sales (both line 17). The other-region reference changed from Connect cross-border payouts to Global Payouts without changing the stated payments-balance regions or same-region fallback (November line 158, December line 160).",
+    "locator": "2026-12-29 lines 9–23, 37–41, 61–73, 75–111 and 113–162.",
+    "caption": "December 2026 Stripe Connect marketplace guide to platform-hosted Checkout, transfer timing, charge funding and regional limits.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 Stripe Connect guide shows how to split a platform charge among connected accounts or select recipients later. The platform is merchant of record and bears fees, refunds and chargebacks. Create hosted Checkout server-side on the platform account and omit `Stripe-Account` for direct HTTP requests (lines 9–23, 37–41). Use webhooks because confirmation can take 2–14 days for some methods. The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or request a new order by email on `checkout.session.async_payment_failed` (lines 61–73). Wait for payment success and any business-required delivery before transferring. Matching `transfer_group` values only associate objects. By default, insufficient available balance causes failure without automatic retry, and automatic payouts can interfere. The guide says using the charge as `source_transaction` allows earlier request acceptance while execution waits for charge funds (lines 77–111). Check the country list. Cross-border payouts on the payments balance are described among the US, Canada, UK, EEA and Switzerland. Otherwise accounts must share a region. Unsupported borders or balances cause errors. Use only permitted charge, top-up and fee scenarios. Stripe recommends this flow when the platform bears connected-account negative balances (lines 113–162).",
+      "On 2026-11-07, Stripe described server-side Checkout creation and grouped transfers from the platform without explicit header or transfer timing instructions (lines 9–13, 23, 77). On 2026-12-29, it explicitly directs the server to create Checkout on the platform account, omit `Stripe-Account` for direct HTTP requests and wait for payment success plus delivery if the business requires it before transferring (lines 23, 77–79). Both captures distinguish authorization from asynchronous payment outcomes (lines 69–71) and retain association-only `transfer_group`, default available-balance funding, no automatic retry and charge-backed `source_transaction` timing (November lines 103–109, December lines 105–111). Funds segregation remains a private preview, with requests now directed to a Stripe representative or sales instead of an account manager (both line 17). December calls the cross-border flow payouts and points to Global Payouts for other regions. The payments-balance scope among the US, Canada, UK, EEA and Switzerland and the same-region fallback remain unchanged (November line 158, December line 160)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:27:20+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1d9470e6b85dc7e7595dc2ce8861b71f05a61e729ed602f917876ba78addbe53",
+    "deadline": 165,
+    "bytes": 40616,
+    "thread_sha256": "c98ebddee1ad3145a2e25b5ec3d19d681dd8356dc3233d3ba71a01c5bbf45f77",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17549,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 989,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:50+00:00",
+    "elapsed": 30.360806124983355,
+    "answer": "bda54f014c85bda142cd9d35e2779ac07e48eb4fb8f57fd2ca568103eeb14962"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:27:20+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1d9470e6b85dc7e7595dc2ce8861b71f05a61e729ed602f917876ba78addbe53",
+    "deadline": 165,
+    "bytes": 40616,
+    "thread_sha256": "c98ebddee1ad3145a2e25b5ec3d19d681dd8356dc3233d3ba71a01c5bbf45f77",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17549,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 989,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:50+00:00",
+    "elapsed": 30.360806124983355,
+    "answer": "bda54f014c85bda142cd9d35e2779ac07e48eb4fb8f57fd2ca568103eeb14962"
+  },
+  "source/2/checks.json": {
+    "job": "S2708",
+    "stage": "source",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "result_sha256": "441a056eef102943946e8daeb91ac718c573c9a5252500905e67d9b03ce9f5c8",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2708",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers.md",
+    "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers",
+    "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "concept": "stripe-connect-transfers",
+    "source_baseline": "c4ce458457410e81d14dc1e074093e23ecaa2d26f22d45b51e7178031b7d2c53",
+    "concept_baseline": "7c92499cf06adf76418430e9202eb7d8fda145530a7cb107089660864addc8f5"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2708",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"November 2026 Marketplace separate charges and transfers\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md\"\ntags: [stripe, connect, marketplace, transfers, checkout]\n---\n\n## December 29, 2026 · Accept a payment using separate charges and transfers\n\nThe customer pays through Stripe-hosted Checkout, and the marketplace creates the charge on its platform account. The platform can split funds among connected accounts or choose recipients later and, as merchant of record, bears Stripe fees, refunds and chargebacks.\n\nCreate the Checkout Session server-side on the platform account, omitting `Stripe-Account` for direct HTTP requests. Wait for payment success and any business-required delivery before creating transfers. Reuse the charge’s `transfer_group` for association only.\n\n- The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed`.\n- Insufficient available balance causes a default transfer to fail without automatic retry. Automatic payouts can interfere with transfers lacking `source_transaction`. With the associated charge as `source_transaction`, the guide describes request acceptance before charge funds become available and execution once they are available.\n\nOn 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly directing readers to omit the account header or wait for payment success and any required delivery before creating a transfer. It already described charge-backed execution timing (lines 23, 77, 103–109). On 2026-12-29, Stripe specifies platform-account Session creation, omission of `Stripe-Account` for direct HTTP requests and both applicable waits before transfer creation, while retaining the execution rule (lines 23, 77–79, 105–111). Funds segregation remains a private preview, with access requests redirected from an account manager to a Stripe representative or sales (both line 17). The other-region reference changed from Connect cross-border payouts to Global Payouts without changing the stated payments-balance regions or same-region fallback (November line 158, December line 160).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29|Accept a payment using separate charges and transfers, December 29]] · 2026-12-29 lines 9–23, 37–41, 61–73, 75–111 and 113–162.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace separate charges and transfers\n\nThis [[stripe|Stripe]] Connect marketplace task illustrates a charge on the platform and separate transfers to one or more connected accounts. The guide identifies the platform as merchant of record for this flow, with Stripe fees, refunds and chargebacks debited to its balance. See the charge-types guide for the separately scoped `on_behalf_of` route. Funds segregation is a distinct private preview.\n\n### Checkout and group correlation\n\nThe server creates a hosted Checkout Session with `mode=payment`, line items, `payment_intent_data.transfer_group` and a success URL with the Checkout Session ID placeholder, then redirects to the returned URL. The Charge inherits the group from the PaymentIntent. The Transfer examples reuse the same `transfer_group` with different amounts and connected destinations. A group identifies related objects for a single business action and does not change funding or execution. A transfer can also be created without a group or associated charge.\n\nThe task recommends webhooks because customers can exit the client and some payment methods confirm later. Its prose uses broad completion language but its event table says `checkout.session.completed` records authorization and to wait for success or failure. It routes fulfillment to `checkout.session.async_payment_succeeded` and a customer retry request to `checkout.session.async_payment_failed`. The separate [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods|Checkout fulfillment route]] distinguishes immediately successful sessions from delayed attempts after completion.\n\n- [[raw/stripe-connect-separate-charges-and-transfers-2026-11-07]] — Seven Connect separate charges and transfers integration selectors.\n\n### Transfer acceptance and funds availability\n\nWithout a charge source, a transfer above the platform's available balance fails and the guide says Stripe does not automatically retry it. Automatic payouts can consume the funds that would otherwise cover that transfer. When the associated Charge is supplied as `source_transaction`, the task describes request acceptance before those funds are available and says Stripe waits until the charge funds become available to execute the transfer.\n\nThe separate [[source-stripe-api-transfers-create#Transfer creation and funds availability|Transfer Create reference]] describes a pending balance moving immediately and the transferred funds becoming available with the original charge. The two descriptions leave the exact mapping of execution, pending transfer and spendable funds unresolved. The marketplace transfer fixtures use `transfer_group` and do not demonstrate `source_transaction` or an observed transfer.\n\n### Geography and liability\n\nThe November guide lists availability by country and describes cross-border transfers on the payments balance among the US, Canada, UK, EEA and Switzerland. Otherwise it describes requiring the same region and returning an error for unsupported borders or balances. It requires permitted charge, top-up and fee uses and recommends that the platform be responsible for connected-account negative balances. These are dated scope statements without account-specific approval or a returned error code.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Transfers]]\n- [[source-stripe-connect-charges#Direct and indirect charges]]\n- [[source-stripe-connect-charges#Settlement and payment methods]]\n- [[source-stripe-connect-funds-segregation#November 2026 Connect funds segregation]]\n- [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29|December 29, 2026 · Accept a payment using separate charges and transfers]]\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07|Accept a payment using separate charges and transfers]]\n",
+    "quotes": [
+      {
+        "text": "On your server, create the Checkout Session on your platform account, not on a connected account. For direct HTTP requests, omit the `Stripe-Account` header.",
+        "location": "L23"
+      },
+      {
+        "text": "Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well.",
+        "location": "L77"
+      },
+      {
+        "text": "The `transfer_group` only identifies associated objects.",
+        "location": "L105"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2708-route",
+          "target_path": "wiki/concepts/stripe-connect-transfers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers#December 29, 2026 · Accept a payment using separate charges and transfers|Accept a payment using separate charges and transfers]] — December 2026 Stripe Connect marketplace guide to Stripe-hosted Checkout on the platform account, separate transfer creation and execution, funding and regional limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2708",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The three quotes match current lines 23, 77 and 105. The chapter, comparison and reciprocal route correctly distinguish platform ownership, hosted Checkout, transfer creation and execution, and private-preview access. The first standalone answer reverses the direction of Stripe’s negative-balance recommendation. Both captures recommend using this flow only when the platform is responsible for connected-account negative balances (November line 160, December line 162). The local checks reported no findings.",
+    "required_changes": [
+      "In the first standalone answer, replace the final recommendation with “Stripe recommends using separate charges and transfers only when the platform is responsible for its connected accounts’ negative balances.” Preserve its status as a recommendation."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2708-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:29:56+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d4854de9594c16ff3dbbb3893f7a34c6ea4fd7199376b25026ead9f81673491c",
+    "deadline": 165,
+    "bytes": 52121,
+    "thread_sha256": "61e92efb3700234668afc413630f7702cfbd0350a0edf4d91a3a693f6841ae69",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20121,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 272,
+      "reasoning_output_tokens": 58
+    },
+    "end": "2026-12-29T13:30:16+00:00",
+    "elapsed": 19.744910542154685,
+    "answer": "52b7b87937211351869df6d69638b1108daf7389b50dc872f0a1dac83469dc2a"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:29:56+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d4854de9594c16ff3dbbb3893f7a34c6ea4fd7199376b25026ead9f81673491c",
+    "deadline": 165,
+    "bytes": 52121,
+    "thread_sha256": "61e92efb3700234668afc413630f7702cfbd0350a0edf4d91a3a693f6841ae69",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20121,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 272,
+      "reasoning_output_tokens": 58
+    },
+    "end": "2026-12-29T13:30:16+00:00",
+    "elapsed": 19.744910542154685,
+    "answer": "52b7b87937211351869df6d69638b1108daf7389b50dc872f0a1dac83469dc2a"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "On your server, create the Checkout Session on your platform account, not on a connected account. For direct HTTP requests, omit the `Stripe-Account` header."
+      },
+      {
+        "line": 77,
+        "text": "Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well."
+      },
+      {
+        "line": 105,
+        "text": "The `transfer_group` only identifies associated objects."
+      }
+    ],
+    "summary": "The customer pays through Stripe-hosted Checkout, and the marketplace creates the charge on its platform account. The platform can split funds among connected accounts or choose recipients later and, as merchant of record, bears Stripe fees, refunds and chargebacks.",
+    "details": "Create the Checkout Session server-side on the platform account, omitting `Stripe-Account` for direct HTTP requests. Wait for payment success and any business-required delivery before creating transfers. Reuse the charge’s `transfer_group` for association only.\n\n- The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed`.\n- Insufficient available balance causes a default transfer to fail without automatic retry. Automatic payouts can interfere with transfers lacking `source_transaction`. With the associated charge as `source_transaction`, the guide describes request acceptance before charge funds become available and execution once they are available.",
+    "change": "On 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly directing readers to omit the account header or wait for payment success and any required delivery before creating a transfer. It already described charge-backed execution timing (lines 23, 77, 103–109). On 2026-12-29, Stripe specifies platform-account Session creation, omission of `Stripe-Account` for direct HTTP requests and both applicable waits before transfer creation, while retaining the execution rule (lines 23, 77–79, 105–111). Funds segregation remains a private preview, with access requests redirected from an account manager to a Stripe representative or sales (both line 17). The other-region reference changed from Connect cross-border payouts to Global Payouts without changing the stated payments-balance regions or same-region fallback (November line 158, December line 160).",
+    "locator": "2026-12-29 lines 9–23, 37–41, 61–73, 75–111 and 113–162.",
+    "caption": "December 2026 Stripe Connect marketplace guide to Stripe-hosted Checkout on the platform account, separate transfer creation and execution, funding and regional limits.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 Stripe Connect marketplace guide shows how to accept a customer payment on the platform account and split funds among connected accounts or choose recipients later. The platform is merchant of record and bears Stripe fees, refunds and chargebacks. Create the Stripe-hosted Checkout Session server-side on the platform account and omit `Stripe-Account` for direct HTTP requests (lines 9–23, 37–41). Use webhooks because confirmation can take 2–14 days for some methods. The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or request a new order by email on `checkout.session.async_payment_failed` (lines 61–73). Wait for payment success and any business-required delivery before creating transfers. Matching `transfer_group` values only associate objects. By default, insufficient available balance causes failure without automatic retry, and automatic payouts can interfere. Using the associated charge as `source_transaction` allows request acceptance while execution waits for charge funds to become available (lines 77–111). Check the country list. Stripe describes cross-border payouts on the payments balance among the US, Canada, UK, EEA and Switzerland. Otherwise accounts must share a region. Unsupported borders or balances cause errors. Use only permitted charge, top-up and fee scenarios. Stripe recommends this flow when the platform bears connected-account negative balances (lines 113–162).",
+      "On 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly requiring a wait for payment success and any business-required delivery before transfer creation (lines 23, 77). On 2026-12-29, Stripe explicitly directs the server to create the Stripe-hosted Checkout Session on the platform account, omit `Stripe-Account` for direct HTTP requests and observe those waits before creating a transfer (lines 23, 39, 77–79). Both captures distinguish authorization from asynchronous payment outcomes (lines 69–71). Both retain association-only `transfer_group`, default available-balance funding, no automatic retry and the distinction between accepting a charge-backed request and executing it once charge funds become available (November lines 103–109, December lines 105–111). Funds segregation remains a private preview, with access requests now directed to a Stripe representative or sales instead of an account manager (both line 17). December calls the cross-border flow payouts and points to Global Payouts for other regions. The payments-balance scope among the US, Canada, UK, EEA and Switzerland and the same-region fallback remain unchanged (November line 158, December line 160)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:29:15+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9adcc85cdab796f1214776de50337d8add5d9d65bedb10552dbed34c42269d87",
+    "deadline": 165,
+    "bytes": 51211,
+    "thread_sha256": "6f103aea62c04842bc0bdb7eb745108aee68d89c35104c9404ab47a6dd2697b2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19709,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1090,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:29:48+00:00",
+    "elapsed": 32.32104816590436,
+    "answer": "e8e70d1e039bec479e9f2211454f2e201e39e968a4ab4de314f3b0a9da5d7b13"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:29:15+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9adcc85cdab796f1214776de50337d8add5d9d65bedb10552dbed34c42269d87",
+    "deadline": 165,
+    "bytes": 51211,
+    "thread_sha256": "6f103aea62c04842bc0bdb7eb745108aee68d89c35104c9404ab47a6dd2697b2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19709,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1090,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:29:48+00:00",
+    "elapsed": 32.32104816590436,
+    "answer": "e8e70d1e039bec479e9f2211454f2e201e39e968a4ab4de314f3b0a9da5d7b13"
+  },
+  "source/3/checks.json": {
+    "job": "S2708",
+    "stage": "source",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "result_sha256": "fd3c115ea191f05c0a2cf4a848987db2445a6193fbf6a8bdd68b6eaa2b8e0db4",
+    "findings": []
+  },
+  "source/3/input.json": {
+    "job_id": "S2708",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers.md",
+    "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers",
+    "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "concept": "stripe-connect-transfers",
+    "source_baseline": "c4ce458457410e81d14dc1e074093e23ecaa2d26f22d45b51e7178031b7d2c53",
+    "concept_baseline": "7c92499cf06adf76418430e9202eb7d8fda145530a7cb107089660864addc8f5"
+  },
+  "source/3/receipt.json": {
+    "job_id": "S2708",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"November 2026 Marketplace separate charges and transfers\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md\"\ntags: [stripe, connect, marketplace, transfers, checkout]\n---\n\n## December 29, 2026 · Accept a payment using separate charges and transfers\n\nThe customer pays through Stripe-hosted Checkout, and the marketplace creates the charge on its platform account. The platform can split funds among connected accounts or choose recipients later and, as merchant of record, bears Stripe fees, refunds and chargebacks.\n\nCreate the Checkout Session server-side on the platform account, omitting `Stripe-Account` for direct HTTP requests. Wait for payment success and any business-required delivery before creating transfers. Reuse the charge’s `transfer_group` for association only.\n\n- The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed`.\n- Insufficient available balance causes a default transfer to fail without automatic retry. Automatic payouts can interfere with transfers lacking `source_transaction`. With the associated charge as `source_transaction`, the guide describes request acceptance before charge funds become available and execution once they are available.\n\nOn 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly directing readers to omit the account header or wait for payment success and any required delivery before creating a transfer. It already described charge-backed execution timing (lines 23, 77, 103–109). On 2026-12-29, Stripe specifies platform-account Session creation, omission of `Stripe-Account` for direct HTTP requests and both applicable waits before transfer creation, while retaining the execution rule (lines 23, 77–79, 105–111). Funds segregation remains a private preview, with access requests redirected from an account manager to a Stripe representative or sales (both line 17). The other-region reference changed from Connect cross-border payouts to Global Payouts without changing the stated payments-balance regions or same-region fallback (November line 158, December line 160).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29|Accept a payment using separate charges and transfers, December 29]] · 2026-12-29 lines 9–23, 37–41, 61–73, 75–111 and 113–162.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace separate charges and transfers\n\nThis [[stripe|Stripe]] Connect marketplace task illustrates a charge on the platform and separate transfers to one or more connected accounts. The guide identifies the platform as merchant of record for this flow, with Stripe fees, refunds and chargebacks debited to its balance. See the charge-types guide for the separately scoped `on_behalf_of` route. Funds segregation is a distinct private preview.\n\n### Checkout and group correlation\n\nThe server creates a hosted Checkout Session with `mode=payment`, line items, `payment_intent_data.transfer_group` and a success URL with the Checkout Session ID placeholder, then redirects to the returned URL. The Charge inherits the group from the PaymentIntent. The Transfer examples reuse the same `transfer_group` with different amounts and connected destinations. A group identifies related objects for a single business action and does not change funding or execution. A transfer can also be created without a group or associated charge.\n\nThe task recommends webhooks because customers can exit the client and some payment methods confirm later. Its prose uses broad completion language but its event table says `checkout.session.completed` records authorization and to wait for success or failure. It routes fulfillment to `checkout.session.async_payment_succeeded` and a customer retry request to `checkout.session.async_payment_failed`. The separate [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods|Checkout fulfillment route]] distinguishes immediately successful sessions from delayed attempts after completion.\n\n- [[raw/stripe-connect-separate-charges-and-transfers-2026-11-07]] — Seven Connect separate charges and transfers integration selectors.\n\n### Transfer acceptance and funds availability\n\nWithout a charge source, a transfer above the platform's available balance fails and the guide says Stripe does not automatically retry it. Automatic payouts can consume the funds that would otherwise cover that transfer. When the associated Charge is supplied as `source_transaction`, the task describes request acceptance before those funds are available and says Stripe waits until the charge funds become available to execute the transfer.\n\nThe separate [[source-stripe-api-transfers-create#Transfer creation and funds availability|Transfer Create reference]] describes a pending balance moving immediately and the transferred funds becoming available with the original charge. The two descriptions leave the exact mapping of execution, pending transfer and spendable funds unresolved. The marketplace transfer fixtures use `transfer_group` and do not demonstrate `source_transaction` or an observed transfer.\n\n### Geography and liability\n\nThe November guide lists availability by country and describes cross-border transfers on the payments balance among the US, Canada, UK, EEA and Switzerland. Otherwise it describes requiring the same region and returning an error for unsupported borders or balances. It requires permitted charge, top-up and fee uses and recommends that the platform be responsible for connected-account negative balances. These are dated scope statements without account-specific approval or a returned error code.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Transfers]]\n- [[source-stripe-connect-charges#Direct and indirect charges]]\n- [[source-stripe-connect-charges#Settlement and payment methods]]\n- [[source-stripe-connect-funds-segregation#November 2026 Connect funds segregation]]\n- [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29|December 29, 2026 · Accept a payment using separate charges and transfers]]\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07|Accept a payment using separate charges and transfers]]\n",
+    "quotes": [
+      {
+        "text": "On your server, create the Checkout Session on your platform account, not on a connected account. For direct HTTP requests, omit the `Stripe-Account` header.",
+        "location": "L23"
+      },
+      {
+        "text": "Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well.",
+        "location": "L77"
+      },
+      {
+        "text": "The `transfer_group` only identifies associated objects.",
+        "location": "L105"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2708-route",
+          "target_path": "wiki/concepts/stripe-connect-transfers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers#December 29, 2026 · Accept a payment using separate charges and transfers|Accept a payment using separate charges and transfers]] — December 2026 Stripe Connect marketplace guide to customer payments through Stripe-hosted Checkout, platform-owned charges, separate transfer creation and execution, funds segregation and regional limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md",
+    "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "S2708",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. December explicitly adds platform-account Session creation, direct HTTP header omission and the applicable waits before transfer creation. The comparison preserves the earlier charge-backed execution rule, event distinctions, funding limits and regional scope. It accurately identifies the private-preview access and cross-border reference changes. All three quotes match current lines 23, 77 and 105. The reciprocal caption correctly identifies the customer, Stripe-hosted Checkout, platform-owned charge, transfer creation and execution, funds segregation and regional limits. The historical chapter preserves the separate API timing qualification. Local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2708-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-29T13:31:26+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "36d2ea1e3e4c7273cc8fc036b37511c7c58d55836f0185a09b7ef203ec02c22b",
+    "deadline": 165,
+    "bytes": 52367,
+    "thread_sha256": "2e991af9d24e6e161aad4b8f64c2cfacf31ee281ed257cb9a0db73dad4b0a162",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20165,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 204,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:43+00:00",
+    "elapsed": 16.700783459004015,
+    "answer": "19212ac676263591e4db99fd3985af9d9aa525fab20de41d626caa56a3d6a70c"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-29T13:31:26+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "36d2ea1e3e4c7273cc8fc036b37511c7c58d55836f0185a09b7ef203ec02c22b",
+    "deadline": 165,
+    "bytes": 52367,
+    "thread_sha256": "2e991af9d24e6e161aad4b8f64c2cfacf31ee281ed257cb9a0db73dad4b0a162",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20165,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 204,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:43+00:00",
+    "elapsed": 16.700783459004015,
+    "answer": "19212ac676263591e4db99fd3985af9d9aa525fab20de41d626caa56a3d6a70c"
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "On your server, create the Checkout Session on your platform account, not on a connected account. For direct HTTP requests, omit the `Stripe-Account` header."
+      },
+      {
+        "line": 77,
+        "text": "Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well."
+      },
+      {
+        "line": 105,
+        "text": "The `transfer_group` only identifies associated objects."
+      }
+    ],
+    "summary": "The customer pays through Stripe-hosted Checkout, and the marketplace creates the charge on its platform account. The platform can split funds among connected accounts or choose recipients later and, as merchant of record, bears Stripe fees, refunds and chargebacks.",
+    "details": "Create the Checkout Session server-side on the platform account, omitting `Stripe-Account` for direct HTTP requests. Wait for payment success and any business-required delivery before creating transfers. Reuse the charge’s `transfer_group` for association only.\n\n- The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed`.\n- Insufficient available balance causes a default transfer to fail without automatic retry. Automatic payouts can interfere with transfers lacking `source_transaction`. With the associated charge as `source_transaction`, the guide describes request acceptance before charge funds become available and execution once they are available.",
+    "change": "On 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly directing readers to omit the account header or wait for payment success and any required delivery before creating a transfer. It already described charge-backed execution timing (lines 23, 77, 103–109). On 2026-12-29, Stripe specifies platform-account Session creation, omission of `Stripe-Account` for direct HTTP requests and both applicable waits before transfer creation, while retaining the execution rule (lines 23, 77–79, 105–111). Funds segregation remains a private preview, with access requests redirected from an account manager to a Stripe representative or sales (both line 17). The other-region reference changed from Connect cross-border payouts to Global Payouts without changing the stated payments-balance regions or same-region fallback (November line 158, December line 160).",
+    "locator": "2026-12-29 lines 9–23, 37–41, 61–73, 75–111 and 113–162.",
+    "caption": "December 2026 Stripe Connect marketplace guide to customer payments through Stripe-hosted Checkout, platform-owned charges, separate transfer creation and execution, funds segregation and regional limits.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 Stripe Connect marketplace guide shows how to accept a customer payment on the platform account and split funds among connected accounts or choose recipients later. The platform is merchant of record and bears Stripe fees, refunds and chargebacks. Funds segregation is a private preview available by request through a Stripe representative or sales (lines 9–17). Create the Stripe-hosted Checkout Session server-side on the platform account and omit `Stripe-Account` for direct HTTP requests (lines 23, 37–41). Use webhooks because confirmation can take 2–14 days for some methods. The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or request a new order by email on `checkout.session.async_payment_failed` (lines 61–73). Wait for payment success and any business-required delivery before creating transfers. Matching `transfer_group` values only associate objects. By default, insufficient available balance causes failure without automatic retry, and automatic payouts can interfere with transfers lacking `source_transaction`. Using the associated charge as `source_transaction` allows request acceptance while execution waits for charge funds to become available (lines 77–111). Check the country list. Stripe describes cross-border payouts on the payments balance among the US, Canada, UK, EEA and Switzerland. Otherwise accounts must share a region. Unsupported borders or balances cause errors. Use only permitted charge, top-up and fee scenarios. Stripe recommends using separate charges and transfers only when the platform is responsible for its connected accounts’ negative balances (lines 113–162).",
+      "On 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly requiring a wait for payment success and any business-required delivery before transfer creation (lines 23, 77). On 2026-12-29, Stripe explicitly directs the server to create the Stripe-hosted Checkout Session on the platform account, omit `Stripe-Account` for direct HTTP requests and observe those waits before creating a transfer (lines 23, 39, 77–79). Both captures distinguish authorization from asynchronous payment outcomes (lines 69–71). Both retain association-only `transfer_group`, default available-balance funding, no automatic retry and the distinction between accepting a charge-backed request and executing it once charge funds become available (November lines 103–109, December lines 105–111). Funds segregation remains a private preview, with access requests now directed to a Stripe representative or sales instead of an account manager (both line 17). December calls the cross-border flow payouts and points to Global Payouts for other regions. The payments-balance scope among the US, Canada, UK, EEA and Switzerland and the same-region fallback remain unchanged (November line 158, December line 160)."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-29T13:30:52+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "6eca989ba321905f586887b55560e01110c3e3de25f6541e482449edeeaf9af9",
+    "deadline": 165,
+    "bytes": 50796,
+    "thread_sha256": "5147645f9e06c376f373403186cd20ede794f5992031facdfc14815cc40ac79d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19615,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1185,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:25+00:00",
+    "elapsed": 33.53938229219057,
+    "answer": "fb9153dff74faf2bd3eb639a2b39016cdbb4467044295e525fce48fc8d2e9b9d"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-29T13:30:52+00:00",
+    "job": "S2708",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "6eca989ba321905f586887b55560e01110c3e3de25f6541e482449edeeaf9af9",
+    "deadline": 165,
+    "bytes": 50796,
+    "thread_sha256": "5147645f9e06c376f373403186cd20ede794f5992031facdfc14815cc40ac79d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19615,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1185,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:25+00:00",
+    "elapsed": 33.53938229219057,
+    "answer": "fb9153dff74faf2bd3eb639a2b39016cdbb4467044295e525fce48fc8d2e9b9d"
+  },
+  "source/approved.json": {
+    "job": "S2708",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "S2708",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"November 2026 Marketplace separate charges and transfers\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md\"\ntags: [stripe, connect, marketplace, transfers, checkout]\n---\n\n## December 29, 2026 · Accept a payment using separate charges and transfers\n\nThe customer pays through Stripe-hosted Checkout, and the marketplace creates the charge on its platform account. The platform can split funds among connected accounts or choose recipients later and, as merchant of record, bears Stripe fees, refunds and chargebacks.\n\nCreate the Checkout Session server-side on the platform account, omitting `Stripe-Account` for direct HTTP requests. Wait for payment success and any business-required delivery before creating transfers. Reuse the charge’s `transfer_group` for association only.\n\n- The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed`.\n- Insufficient available balance causes a default transfer to fail without automatic retry. Automatic payouts can interfere with transfers lacking `source_transaction`. With the associated charge as `source_transaction`, the guide describes request acceptance before charge funds become available and execution once they are available.\n\nOn 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly directing readers to omit the account header or wait for payment success and any required delivery before creating a transfer. It already described charge-backed execution timing (lines 23, 77, 103–109). On 2026-12-29, Stripe specifies platform-account Session creation, omission of `Stripe-Account` for direct HTTP requests and both applicable waits before transfer creation, while retaining the execution rule (lines 23, 77–79, 105–111). Funds segregation remains a private preview, with access requests redirected from an account manager to a Stripe representative or sales (both line 17). The other-region reference changed from Connect cross-border payouts to Global Payouts without changing the stated payments-balance regions or same-region fallback (November line 158, December line 160).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29|Accept a payment using separate charges and transfers, December 29]] · 2026-12-29 lines 9–23, 37–41, 61–73, 75–111 and 113–162.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace separate charges and transfers\n\nThis [[stripe|Stripe]] Connect marketplace task illustrates a charge on the platform and separate transfers to one or more connected accounts. The guide identifies the platform as merchant of record for this flow, with Stripe fees, refunds and chargebacks debited to its balance. See the charge-types guide for the separately scoped `on_behalf_of` route. Funds segregation is a distinct private preview.\n\n### Checkout and group correlation\n\nThe server creates a hosted Checkout Session with `mode=payment`, line items, `payment_intent_data.transfer_group` and a success URL with the Checkout Session ID placeholder, then redirects to the returned URL. The Charge inherits the group from the PaymentIntent. The Transfer examples reuse the same `transfer_group` with different amounts and connected destinations. A group identifies related objects for a single business action and does not change funding or execution. A transfer can also be created without a group or associated charge.\n\nThe task recommends webhooks because customers can exit the client and some payment methods confirm later. Its prose uses broad completion language but its event table says `checkout.session.completed` records authorization and to wait for success or failure. It routes fulfillment to `checkout.session.async_payment_succeeded` and a customer retry request to `checkout.session.async_payment_failed`. The separate [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods|Checkout fulfillment route]] distinguishes immediately successful sessions from delayed attempts after completion.\n\n- [[raw/stripe-connect-separate-charges-and-transfers-2026-11-07]] — Seven Connect separate charges and transfers integration selectors.\n\n### Transfer acceptance and funds availability\n\nWithout a charge source, a transfer above the platform's available balance fails and the guide says Stripe does not automatically retry it. Automatic payouts can consume the funds that would otherwise cover that transfer. When the associated Charge is supplied as `source_transaction`, the task describes request acceptance before those funds are available and says Stripe waits until the charge funds become available to execute the transfer.\n\nThe separate [[source-stripe-api-transfers-create#Transfer creation and funds availability|Transfer Create reference]] describes a pending balance moving immediately and the transferred funds becoming available with the original charge. The two descriptions leave the exact mapping of execution, pending transfer and spendable funds unresolved. The marketplace transfer fixtures use `transfer_group` and do not demonstrate `source_transaction` or an observed transfer.\n\n### Geography and liability\n\nThe November guide lists availability by country and describes cross-border transfers on the payments balance among the US, Canada, UK, EEA and Switzerland. Otherwise it describes requiring the same region and returning an error for unsupported borders or balances. It requires permitted charge, top-up and fee uses and recommends that the platform be responsible for connected-account negative balances. These are dated scope statements without account-specific approval or a returned error code.\n\n## Related Pages\n\n- [[stripe-connect-transfers#Transfers]]\n- [[source-stripe-connect-charges#Direct and indirect charges]]\n- [[source-stripe-connect-charges#Settlement and payment methods]]\n- [[source-stripe-connect-funds-segregation#November 2026 Connect funds segregation]]\n- [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29|December 29, 2026 · Accept a payment using separate charges and transfers]]\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07|Accept a payment using separate charges and transfers]]\n",
+      "quotes": [
+        {
+          "text": "On your server, create the Checkout Session on your platform account, not on a connected account. For direct HTTP requests, omit the `Stripe-Account` header.",
+          "location": "L23"
+        },
+        {
+          "text": "Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well.",
+          "location": "L77"
+        },
+        {
+          "text": "The `transfer_group` only identifies associated objects.",
+          "location": "L105"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2708-route",
+            "target_path": "wiki/concepts/stripe-connect-transfers.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers#December 29, 2026 · Accept a payment using separate charges and transfers|Accept a payment using separate charges and transfers]] — December 2026 Stripe Connect marketplace guide to customer payments through Stripe-hosted Checkout, platform-owned charges, separate transfer creation and execution, funds segregation and regional limits.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md",
+      "raw_sha256": "dea12ad8b854f96f22d5bf6c20d071c824d50f6fe6a563a1643a8a666a250200",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 23,
+          "text": "On your server, create the Checkout Session on your platform account, not on a connected account. For direct HTTP requests, omit the `Stripe-Account` header."
+        },
+        {
+          "line": 77,
+          "text": "Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well."
+        },
+        {
+          "line": 105,
+          "text": "The `transfer_group` only identifies associated objects."
+        }
+      ],
+      "summary": "The customer pays through Stripe-hosted Checkout, and the marketplace creates the charge on its platform account. The platform can split funds among connected accounts or choose recipients later and, as merchant of record, bears Stripe fees, refunds and chargebacks.",
+      "details": "Create the Checkout Session server-side on the platform account, omitting `Stripe-Account` for direct HTTP requests. Wait for payment success and any business-required delivery before creating transfers. Reuse the charge’s `transfer_group` for association only.\n\n- The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed`.\n- Insufficient available balance causes a default transfer to fail without automatic retry. Automatic payouts can interfere with transfers lacking `source_transaction`. With the associated charge as `source_transaction`, the guide describes request acceptance before charge funds become available and execution once they are available.",
+      "change": "On 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly directing readers to omit the account header or wait for payment success and any required delivery before creating a transfer. It already described charge-backed execution timing (lines 23, 77, 103–109). On 2026-12-29, Stripe specifies platform-account Session creation, omission of `Stripe-Account` for direct HTTP requests and both applicable waits before transfer creation, while retaining the execution rule (lines 23, 77–79, 105–111). Funds segregation remains a private preview, with access requests redirected from an account manager to a Stripe representative or sales (both line 17). The other-region reference changed from Connect cross-border payouts to Global Payouts without changing the stated payments-balance regions or same-region fallback (November line 158, December line 160).",
+      "locator": "2026-12-29 lines 9–23, 37–41, 61–73, 75–111 and 113–162.",
+      "caption": "December 2026 Stripe Connect marketplace guide to customer payments through Stripe-hosted Checkout, platform-owned charges, separate transfer creation and execution, funds segregation and regional limits.",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 Stripe Connect marketplace guide shows how to accept a customer payment on the platform account and split funds among connected accounts or choose recipients later. The platform is merchant of record and bears Stripe fees, refunds and chargebacks. Funds segregation is a private preview available by request through a Stripe representative or sales (lines 9–17). Create the Stripe-hosted Checkout Session server-side on the platform account and omit `Stripe-Account` for direct HTTP requests (lines 23, 37–41). Use webhooks because confirmation can take 2–14 days for some methods. The event table treats `checkout.session.completed` as authorization. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` or request a new order by email on `checkout.session.async_payment_failed` (lines 61–73). Wait for payment success and any business-required delivery before creating transfers. Matching `transfer_group` values only associate objects. By default, insufficient available balance causes failure without automatic retry, and automatic payouts can interfere with transfers lacking `source_transaction`. Using the associated charge as `source_transaction` allows request acceptance while execution waits for charge funds to become available (lines 77–111). Check the country list. Stripe describes cross-border payouts on the payments balance among the US, Canada, UK, EEA and Switzerland. Otherwise accounts must share a region. Unsupported borders or balances cause errors. Use only permitted charge, top-up and fee scenarios. Stripe recommends using separate charges and transfers only when the platform is responsible for its connected accounts’ negative balances (lines 113–162).",
+        "On 2026-11-07, Stripe described server-side Checkout and grouped transfers without explicitly requiring a wait for payment success and any business-required delivery before transfer creation (lines 23, 77). On 2026-12-29, Stripe explicitly directs the server to create the Stripe-hosted Checkout Session on the platform account, omit `Stripe-Account` for direct HTTP requests and observe those waits before creating a transfer (lines 23, 39, 77–79). Both captures distinguish authorization from asynchronous payment outcomes (lines 69–71). Both retain association-only `transfer_group`, default available-balance funding, no automatic retry and the distinction between accepting a charge-backed request and executing it once charge funds become available (November lines 103–109, December lines 105–111). Funds segregation remains a private preview, with access requests now directed to a Stripe representative or sales instead of an account manager (both line 17). December calls the cross-border flow payouts and points to Global Payouts for other regions. The payments-balance scope among the US, Canada, UK, EEA and Switzerland and the same-region fallback remain unchanged (November line 158, December line 160)."
+      ]
+    },
+    "review": {
+      "job_id": "S2708",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. December explicitly adds platform-account Session creation, direct HTTP header omission and the applicable waits before transfer creation. The comparison preserves the earlier charge-backed execution rule, event distinctions, funding limits and regional scope. It accurately identifies the private-preview access and cross-border reference changes. All three quotes match current lines 23, 77 and 105. The reciprocal caption correctly identifies the customer, Stripe-hosted Checkout, platform-owned charge, transfer creation and execution, funds segregation and regional limits. The historical chapter preserves the separate API timing qualification. Local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2708-route"
+      ]
+    },
+    "review_sha256": "19212ac676263591e4db99fd3985af9d9aa525fab20de41d626caa56a3d6a70c",
+    "worker_sha256": "fb9153dff74faf2bd3eb639a2b39016cdbb4467044295e525fce48fc8d2e9b9d",
+    "baseline": "c4ce458457410e81d14dc1e074093e23ecaa2d26f22d45b51e7178031b7d2c53"
+  }
+}

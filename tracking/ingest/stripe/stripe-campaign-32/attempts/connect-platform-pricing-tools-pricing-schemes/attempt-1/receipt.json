@@ -1,0 +1,71 @@
+{
+  "job_id": "connect-platform-pricing-tools-pricing-schemes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/platform-pricing-tools/pricing-schemes",
+  "raw_path": "raw/stripe-connect-platform-pricing-tools-pricing-schemes-2026-11-07.md",
+  "raw_sha256": "e39e7a36a49f95538fe4980dc47f74b43bf11a3c052b2fc5daf21ed723c6167a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 195
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-schemes-2026-11-07.md:9",
+      "text": "applies the first matching conditional fee."
+    },
+    {
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-schemes-2026-11-07.md:31",
+      "text": "Add up to 125 rules for the scheme"
+    },
+    {
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-schemes-2026-11-07.md:44",
+      "text": "unless overridden by an explicit `application_fee` or `transfer_data[amount]` parameter on the payment."
+    },
+    {
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-schemes-2026-11-07.md:161",
+      "text": "the pricing tool only evaluates the first key-value condition."
+    },
+    {
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-schemes-2026-11-07.md:172",
+      "text": "Fee modifiers compound based on their sequence in the scheme definition."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Line 840 and Connect charges, transfers and payouts at lines 4433-4450",
+      "finding": "Routes to Application Fees API, cost passthrough and Marketplace application fees."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-marketplace-tasks-app-fees.md",
+      "scope": "Destination charges; Separate charges and transfers, lines 16-26",
+      "finding": "Routes to the Pricing Tool and explicit PaymentIntent `application_fee_amount` for destination charges."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-cost-passthrough.md",
+      "scope": "Network costs and other fees; Collection, reporting and negative balances, lines 16-26",
+      "finding": "Covers a separate Stripe cost passthrough program and eligibility, caps and collection rules."
+    }
+  ],
+  "findings": [
+    "Pricing schemes implement first-match ordered fees, fallback, currency conversion and sequenced modifiers. They can override per-account pricing only where the platform pays Stripe fees.",
+    "Rules have pre-capture API metadata limits and charge-specific settlement context. Dashboard fee detail retains the historical scheme snapshot."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing fee sources mention the tool but do not cover conditional evaluation, metadata timing, override persistence and configuration lifecycle.",
+  "proposed_routing": "Use wiki/stripe-index.md under Connect charges, transfers and payouts for a dated pricing schemes entry, cross-linked from Destination charges in wiki/sources/source-stripe-connect-marketplace-tasks-app-fees.md and from the separate cost passthrough guide.",
+  "uncertainties": [
+    "No live fee calculation or rollout timing is demonstrated. The guide's `application_fee` shorthand is not a substitute for the exact `application_fee_amount` field documented by the Marketplace PaymentIntent route."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/platform-pricing-tools/pricing-schemes — The November 7, 2026 guide defines Dashboard pricing schemes as up to 125 ordered conditional rules. The first match wins, otherwise the fallback applies. Fixed, variable and blended fees have their documented bounds, and the fee is calculated in the specified currency and converted to payment settlement currency if needed. A zero fallback recoups no processing cost on unmatched payments. A modifier can adjust the fee by 0–100%. Save and enable, schedule, and save and disable are separate choices. Enabled pricing applies to eligible payments unless the payment has an explicit `application_fee` or `transfer_data[amount]`, in the guide's wording. Update propagation depends on connected-account count (raw lines 9-53). Per-account override requires the platform to be fee payer, and can start from scratch or a copy. Updates to defaults leave overrides in place until reverted. Both default and override schemes export to CSV (raw lines 55-117). Conditions depend on payment type. Currency conversion checks connected-account settlement for direct and destination `on_behalf_of` charges and platform settlement for ordinary destination charges; this evaluation applies to charges, not transfers. Metadata may come from PaymentIntent or Charge, only the first key-value condition is considered, and values must be available before capture. API updates are supported, Dashboard updates are outside that evaluation (raw lines 119-163). Markups and discounts compound sequentially. Dashboard collected-fee details show the matched rule, adjustments and historical scheme. The numbers shown are illustrative (raw lines 165-195).",
+    "Q2": "https://docs.stripe.com/connect/platform-pricing-tools/pricing-schemes — Use source_required under Connect charges, transfers and payouts in wiki/stripe-index.md, linked from Destination charges in wiki/sources/source-stripe-connect-marketplace-tasks-app-fees.md. The existing Marketplace route covers explicit `application_fee_amount` on destination PaymentIntents and the scheme override concept, while this guide adds rule order and fallback, schedule and account override persistence, restrictions on metadata and historical fee reconciliation (raw lines 9-78 and raw lines 153-195). Preserve the primary's generic `application_fee` and `transfer_data[amount]` wording at raw line 44 without applying it as precise field naming to other requests. Keep the charge-scoped settlement comparison (raw lines 137-142) separate from Network costs and other fees and Collection, reporting and negative balances in wiki/sources/source-stripe-connect-cost-passthrough.md. Card codes, Stripe pricing, and API and Dashboard links are navigation within this capture. It contains no observed assessed fee, account eligibility, or measured rollout duration."
+  }
+}

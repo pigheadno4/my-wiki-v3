@@ -1,0 +1,318 @@
+{
+  "source/1/checks.json": {
+    "job": "S3077",
+    "stage": "source",
+    "raw_sha256": "10e6dab8d5cb9050aefdeddfa46b5a4c02060b548c268cf47425184b055cdf07",
+    "result_sha256": "55140d76f49f459aff9dd462169280ba6320cd2ac86084a1967d2aa0a1b35222",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3077",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-get-started-account-sso-okta.md",
+    "canonical_url": "https://docs.stripe.com/get-started/account/sso/okta",
+    "raw_path": "raw/stripe-get-started-account-sso-okta-2026-12-29.md",
+    "raw_sha256": "10e6dab8d5cb9050aefdeddfa46b5a4c02060b548c268cf47425184b055cdf07",
+    "concept": "stripe-team-access",
+    "source_baseline": "1e430af20082bef98a832e0361bea82f0f63fccf204ac415332747da1a9aa48a",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3077",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe SSO with Okta\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/sso/okta\"\nraw_files:\n  - \"stripe-get-started-account-sso-okta-2026-12-29.md\"\n  - \"stripe-get-started-account-sso-okta-2026-11-07.md\"\ntags: [stripe, dashboard, sso, saml, okta]\n---\n\n## December 29, 2026 · Single sign-on with Okta\n\nYou can manage Stripe Dashboard roles directly in Stripe even when Okta SSO is **Required**. If you choose Okta to manage roles, changes take effect when the team member signs in again with the updated SAML assertion.\n\n- Verify each business email domain, retain its DNS `TXT` record and pass the sign-in test before saving enforcement. Removing the record can jeopardize Dashboard access.\n- Switching to Dashboard role management preserves existing assignments. Switching back to Okta with **Required** SSO can lock out even administrators whose SAML role attributes are missing or incorrect because email and password sign-in is unavailable.\n\nOn November 7, 2026, the introduction required IdP role updates under **Required** SSO, although the guide also described Dashboard role management and switching back under **Required** SSO (lines 11, 173–187). On December 29, 2026, the introduction explicitly permits Dashboard role management under **Required** SSO, resolving that ambiguity. The switching instructions and lockout warning remain unchanged (lines 11–14, 176–190). The direct login URL example renames `{{STRIPE_ACCOUNT_ID}}` to `{{ACCOUNT_ID}}` without changing how the account token selects the account (November 7, lines 244–252, December 29, lines 247–255).\n\nEvidence — [[raw/stripe-get-started-account-sso-okta-2026-12-29|Single sign-on with Okta, December 29]] · December 29, 2026, lines 11–14, 16–26, 176–190, 205–229 and 245–257.\n\nRelated — [[stripe]] · [[stripe-team-access]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe SSO with Okta\n\nThe November 7 guide documents the Dashboard integration through Okta's preconfigured Stripe app in the Okta Integration Network or a custom SAML 2.0 app. It describes first-sign-in just-in-time provisioning, Stripe-initiated sign-in, and sign-in through the Okta tile. In the separate IdP-initiated instructions, the guide says the IdP must support service-provider-initiated login (raw lines 29–70 and 228–240).\n\nVerify each business email domain by adding Stripe's unique code as a DNS TXT record and choosing **Save and verify** in Dashboard. The DNS step can take 24 hours or more. Keep the record after verification because Stripe rechecks it and removal can affect access (raw lines 13–27).\n\n### Configure and test the SAML connection\n\nUse the preconfigured app or set the custom Stripe ACS to `https://dashboard.stripe.com/login/saml/consume` and audience to `https://dashboard.stripe.com/saml/metadata`. The custom settings use `EmailAddress` for Name ID, `Email` for application username, `RSA-SHA256` for signature and `SHA256` for digest. In Stripe, supply the Okta SSO URL, issuer and X.509 signing certificate. Use a test email and complete the sign-in test before saving the selected **Off**, **Optional** or **Required** enforcement setting (raw lines 38–70 and 189–226).\n\nWhen a user can access several accounts, the general sign-in page authenticates them against the default account associated with that user. Users who have only SAML accounts or have no accounts are redirected to the IdP. The direct SSO URL includes the domain and account, and the guide recommends direct login URLs when several Stripe businesses share the same domain but use different IdP settings (raw lines 228–254).\n\n### Account and organization roles\n\nFor IdP role assignment, the guide uses a required group-level Okta `stripe_roles` String Array, enumerates allowed values, and combines values across groups. Map `appuser.stripe_roles` in a Basic SAML attribute named `Stripe-Role-<account-id>` for each account. Use `Stripe-Role-<organization-id>` for an organization grant that includes its accounts. Updated SAML role claims take effect after the user signs in again (raw line 11, raw lines 76–171).\n\nThe Okta setup note calls for at least one user or group with `super_admin` to receive account-health notifications. It says only Super Admin users can alter account structure, close the account or change the default bank account (Okta raw line 119).\n\nThe separate November 7 role catalog says the Account Owner can close the account, only the owner can transfer ownership, and a Super Administrator cannot delete the default bank account. Changing the default and deleting the account used as the default are distinct operations. Whether a non-owner Super Administrator can close the account remains unresolved. [User roles catalog, lines 137–146](../../raw/stripe-get-started-account-teams-roles-2026-11-07.md#L137-L146).\n\nThe guide also documents switching role authority to **Stripe Dashboard**, where existing role assignments carry over. With SCIM, the IdP can sync group memberships while Stripe manages Dashboard role assignment. Required SSO is a sign-in enforcement setting and can coexist with the documented Dashboard role management path (raw lines 173–187 and 220–226).\n\n> [!warning] Required SSO and role authority\n> Switching from Dashboard back to IdP management while SSO is **Required** can lock out users, including admins, whose SAML role attributes are missing or incorrect. Required mode blocks email-and-password fallback (raw lines 185–187).\n\n### Revocation and signing certificate rotation\n\nIn the IdP assertion path, assigning `none` for a Stripe account revokes that account's access for the team member. The account owner is excluded from this operation. In Required mode the guide also describes passive revocation by preventing the IdP from authenticating the team member (raw lines 256–275).\n\nTo rotate the signing certificate, generate it in Okta, add it as secondary in Stripe, activate it in Okta, then sign out of both services and test SSO. Set the tested certificate as primary in Stripe before optionally deleting the old one (raw lines 277–325).\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe account single sign-on]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe SCIM group role assignments]]\n- [[source-stripe-get-started-account-orgs-sso#SAML role claims]]\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-sso-okta-2026-12-29|December 29, 2026 · Single sign-on with Okta]]\n\n- [[raw/stripe-get-started-account-sso-okta-2026-11-07|November 2026 Okta SSO guide]]\n",
+    "quotes": [
+      {
+        "text": "Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion.",
+        "location": "L13"
+      },
+      {
+        "text": "You can use this option even when SSO login is **Required**.",
+        "location": "L14"
+      },
+      {
+        "text": "If you revert role assignment from **Stripe Dashboard** back to **Identity provider** while SSO login is **Required**, team members with missing or incorrect SAML role attributes can be locked out, including administrators.",
+        "location": "L190"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3077-route",
+          "target_path": "wiki/concepts/stripe-team-access.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-get-started-account-sso-okta#December 29, 2026 · Single sign-on with Okta|Single sign-on with Okta]] — Stripe Dashboard SSO with Okta explains how to choose who manages roles under **Required** SSO and when switching back to Okta risks lockout.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S3077-definition",
+          "target_path": "wiki/concepts/stripe-team-access.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe team access with Okta SSO lets team members authenticate through Okta while Stripe account or organization roles are managed through Okta SAML assertions or directly in the Stripe Dashboard.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-get-started-account-sso-okta-2026-12-29.md",
+    "raw_sha256": "10e6dab8d5cb9050aefdeddfa46b5a4c02060b548c268cf47425184b055cdf07",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3077",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new. The source and both answers are grounded in the dated captures. December 29 lines 11–14 resolve the November 7 introduction’s conflicting instruction on Required SSO. Both captures retain the updated SAML assertion condition, role carryover and conditional lockout warning. The direct login URL change affects only the example placeholder. Domain verification, DNS retention and sign-in testing are accurately scoped. All three quotes match their current locators. The reciprocal caption and definition accurately describe the Okta integration. Independent review found no material issues, consistent with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3077-route",
+      "S3077-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:22:51+00:00",
+    "job": "S3077",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e78ef3301976974661a6cb15a3224d93875f553dfc5ac744199d02f74664cb24",
+    "deadline": 165,
+    "bytes": 58183,
+    "thread_sha256": "b6025d9fc5dd1f7483778b11e9cdc5334313a92dccca2258dc792a6cd6b13def",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22428,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 202,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:05+00:00",
+    "elapsed": 13.432971749920398,
+    "answer": "ddd89bccb6a66aad02c4ca67dd5329e88429fff987fbed0b6eda6e7829222cf9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:22:51+00:00",
+    "job": "S3077",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e78ef3301976974661a6cb15a3224d93875f553dfc5ac744199d02f74664cb24",
+    "deadline": 165,
+    "bytes": 58183,
+    "thread_sha256": "b6025d9fc5dd1f7483778b11e9cdc5334313a92dccca2258dc792a6cd6b13def",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22428,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 202,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:05+00:00",
+    "elapsed": 13.432971749920398,
+    "answer": "ddd89bccb6a66aad02c4ca67dd5329e88429fff987fbed0b6eda6e7829222cf9"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3077",
+    "attempt": 1,
+    "at": "2026-12-30T00:23:05+00:00",
+    "topic": "wiki/concepts/stripe-team-access.md",
+    "comparison": "a78199ab284bc5b7edaeda372f7c5a40e49d05af027a19aff595989b4b6a8826",
+    "review": "ddd89bccb6a66aad02c4ca67dd5329e88429fff987fbed0b6eda6e7829222cf9",
+    "reason": "Topic clear. The proposed topic is new. The source and both answers are grounded in the dated captures. December 29 lines 11–14 resolve the November 7 introduction’s conflicting instruction on Required SSO. Both captures retain the updated SAML assertion condition, role carryover and conditional lockout warning. The direct login URL change affects only the example placeholder. Domain verification, DNS retention and sign-in testing are accurately scoped. All three quotes match their current locators. The reciprocal caption and definition accurately describe the Okta integration. Independent review found no material issues, consistent with the local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion."
+      },
+      {
+        "line": 14,
+        "text": "You can use this option even when SSO login is **Required**."
+      },
+      {
+        "line": 190,
+        "text": "If you revert role assignment from **Stripe Dashboard** back to **Identity provider** while SSO login is **Required**, team members with missing or incorrect SAML role attributes can be locked out, including administrators."
+      }
+    ],
+    "summary": "You can manage Stripe Dashboard roles directly in Stripe even when Okta SSO is **Required**. If you choose Okta to manage roles, changes take effect when the team member signs in again with the updated SAML assertion.",
+    "details": "- Verify each business email domain, retain its DNS `TXT` record and pass the sign-in test before saving enforcement. Removing the record can jeopardize Dashboard access.\n- Switching to Dashboard role management preserves existing assignments. Switching back to Okta with **Required** SSO can lock out even administrators whose SAML role attributes are missing or incorrect because email and password sign-in is unavailable.",
+    "change": "On November 7, 2026, the introduction required IdP role updates under **Required** SSO, although the guide also described Dashboard role management and switching back under **Required** SSO (lines 11, 173–187). On December 29, 2026, the introduction explicitly permits Dashboard role management under **Required** SSO, resolving that ambiguity. The switching instructions and lockout warning remain unchanged (lines 11–14, 176–190). The direct login URL example renames `{{STRIPE_ACCOUNT_ID}}` to `{{ACCOUNT_ID}}` without changing how the account token selects the account (November 7, lines 244–252, December 29, lines 247–255).",
+    "locator": "December 29, 2026, lines 11–14, 16–26, 176–190, 205–229 and 245–257.",
+    "caption": "Stripe Dashboard SSO with Okta explains how to choose who manages roles under **Required** SSO and when switching back to Okta risks lockout.",
+    "definition": "Stripe team access with Okta SSO lets team members authenticate through Okta while Stripe account or organization roles are managed through Okta SAML assertions or directly in the Stripe Dashboard.",
+    "answers": [
+      "The person configuring Okta SSO verifies each business email domain, keeps the DNS `TXT` record, connects Okta to Stripe and passes the sign-in test before saving enforcement. You can manage roles in the Stripe Dashboard even with **Required** SSO, and existing assignments carry over when you switch to Dashboard management. With Okta-managed roles, Stripe applies changes when the team member signs in again with the updated SAML assertion. Switching back to Okta under **Required** SSO can lock out users, including administrators, if their role attributes are missing or incorrect because password fallback is blocked (December 29, 2026, lines 11–14, 16–26, 176–190 and 205–229).",
+      "On November 7, 2026, the Okta guide said **Required** SSO meant you had to update roles through the IdP, yet it also described Dashboard role management and switching back under **Required** SSO (lines 11, 173–187). On December 29, 2026, it explicitly says you can manage roles in the Dashboard even under **Required** SSO (lines 11–14). Both captures retain the next-sign-in condition for IdP role changes, carryover when switching to Dashboard management and the lockout warning when switching back (November 7, lines 11, 175–187, December 29, lines 13, 178–190). Only the account placeholder changed in the direct login URL example, from `{{STRIPE_ACCOUNT_ID}}` to `{{ACCOUNT_ID}}`. The account token still selects the account for authentication (November 7, lines 244–252, December 29, lines 247–255)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:22:29+00:00",
+    "job": "S3077",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1b5af7a2ac8fd2e53221591347dbf774b0398f6d670eab67bcdce2a6c08f73e6",
+    "deadline": 165,
+    "bytes": 50494,
+    "thread_sha256": "d4b3d15451b059c5312ee1733c178a442d1ad5f5d8f6096bde4cdd3d9617087c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20474,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 860,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:22:51+00:00",
+    "elapsed": 22.753700125031173,
+    "answer": "e9b2aa67df74d30cef78aa693866abae5ed9e622e69c839ae09a6dc81edc3e4b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:22:29+00:00",
+    "job": "S3077",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1b5af7a2ac8fd2e53221591347dbf774b0398f6d670eab67bcdce2a6c08f73e6",
+    "deadline": 165,
+    "bytes": 50494,
+    "thread_sha256": "d4b3d15451b059c5312ee1733c178a442d1ad5f5d8f6096bde4cdd3d9617087c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20474,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 860,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:22:51+00:00",
+    "elapsed": 22.753700125031173,
+    "answer": "e9b2aa67df74d30cef78aa693866abae5ed9e622e69c839ae09a6dc81edc3e4b"
+  },
+  "source/approved.json": {
+    "job": "S3077",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3077",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe SSO with Okta\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/sso/okta\"\nraw_files:\n  - \"stripe-get-started-account-sso-okta-2026-12-29.md\"\n  - \"stripe-get-started-account-sso-okta-2026-11-07.md\"\ntags: [stripe, dashboard, sso, saml, okta]\n---\n\n## December 29, 2026 · Single sign-on with Okta\n\nYou can manage Stripe Dashboard roles directly in Stripe even when Okta SSO is **Required**. If you choose Okta to manage roles, changes take effect when the team member signs in again with the updated SAML assertion.\n\n- Verify each business email domain, retain its DNS `TXT` record and pass the sign-in test before saving enforcement. Removing the record can jeopardize Dashboard access.\n- Switching to Dashboard role management preserves existing assignments. Switching back to Okta with **Required** SSO can lock out even administrators whose SAML role attributes are missing or incorrect because email and password sign-in is unavailable.\n\nOn November 7, 2026, the introduction required IdP role updates under **Required** SSO, although the guide also described Dashboard role management and switching back under **Required** SSO (lines 11, 173–187). On December 29, 2026, the introduction explicitly permits Dashboard role management under **Required** SSO, resolving that ambiguity. The switching instructions and lockout warning remain unchanged (lines 11–14, 176–190). The direct login URL example renames `{{STRIPE_ACCOUNT_ID}}` to `{{ACCOUNT_ID}}` without changing how the account token selects the account (November 7, lines 244–252, December 29, lines 247–255).\n\nEvidence — [[raw/stripe-get-started-account-sso-okta-2026-12-29|Single sign-on with Okta, December 29]] · December 29, 2026, lines 11–14, 16–26, 176–190, 205–229 and 245–257.\n\nRelated — [[stripe]] · [[stripe-team-access]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe SSO with Okta\n\nThe November 7 guide documents the Dashboard integration through Okta's preconfigured Stripe app in the Okta Integration Network or a custom SAML 2.0 app. It describes first-sign-in just-in-time provisioning, Stripe-initiated sign-in, and sign-in through the Okta tile. In the separate IdP-initiated instructions, the guide says the IdP must support service-provider-initiated login (raw lines 29–70 and 228–240).\n\nVerify each business email domain by adding Stripe's unique code as a DNS TXT record and choosing **Save and verify** in Dashboard. The DNS step can take 24 hours or more. Keep the record after verification because Stripe rechecks it and removal can affect access (raw lines 13–27).\n\n### Configure and test the SAML connection\n\nUse the preconfigured app or set the custom Stripe ACS to `https://dashboard.stripe.com/login/saml/consume` and audience to `https://dashboard.stripe.com/saml/metadata`. The custom settings use `EmailAddress` for Name ID, `Email` for application username, `RSA-SHA256` for signature and `SHA256` for digest. In Stripe, supply the Okta SSO URL, issuer and X.509 signing certificate. Use a test email and complete the sign-in test before saving the selected **Off**, **Optional** or **Required** enforcement setting (raw lines 38–70 and 189–226).\n\nWhen a user can access several accounts, the general sign-in page authenticates them against the default account associated with that user. Users who have only SAML accounts or have no accounts are redirected to the IdP. The direct SSO URL includes the domain and account, and the guide recommends direct login URLs when several Stripe businesses share the same domain but use different IdP settings (raw lines 228–254).\n\n### Account and organization roles\n\nFor IdP role assignment, the guide uses a required group-level Okta `stripe_roles` String Array, enumerates allowed values, and combines values across groups. Map `appuser.stripe_roles` in a Basic SAML attribute named `Stripe-Role-<account-id>` for each account. Use `Stripe-Role-<organization-id>` for an organization grant that includes its accounts. Updated SAML role claims take effect after the user signs in again (raw line 11, raw lines 76–171).\n\nThe Okta setup note calls for at least one user or group with `super_admin` to receive account-health notifications. It says only Super Admin users can alter account structure, close the account or change the default bank account (Okta raw line 119).\n\nThe separate November 7 role catalog says the Account Owner can close the account, only the owner can transfer ownership, and a Super Administrator cannot delete the default bank account. Changing the default and deleting the account used as the default are distinct operations. Whether a non-owner Super Administrator can close the account remains unresolved. [User roles catalog, lines 137–146](../../raw/stripe-get-started-account-teams-roles-2026-11-07.md#L137-L146).\n\nThe guide also documents switching role authority to **Stripe Dashboard**, where existing role assignments carry over. With SCIM, the IdP can sync group memberships while Stripe manages Dashboard role assignment. Required SSO is a sign-in enforcement setting and can coexist with the documented Dashboard role management path (raw lines 173–187 and 220–226).\n\n> [!warning] Required SSO and role authority\n> Switching from Dashboard back to IdP management while SSO is **Required** can lock out users, including admins, whose SAML role attributes are missing or incorrect. Required mode blocks email-and-password fallback (raw lines 185–187).\n\n### Revocation and signing certificate rotation\n\nIn the IdP assertion path, assigning `none` for a Stripe account revokes that account's access for the team member. The account owner is excluded from this operation. In Required mode the guide also describes passive revocation by preventing the IdP from authenticating the team member (raw lines 256–275).\n\nTo rotate the signing certificate, generate it in Okta, add it as secondary in Stripe, activate it in Okta, then sign out of both services and test SSO. Set the tested certificate as primary in Stripe before optionally deleting the old one (raw lines 277–325).\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe account single sign-on]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe SCIM group role assignments]]\n- [[source-stripe-get-started-account-orgs-sso#SAML role claims]]\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-sso-okta-2026-12-29|December 29, 2026 · Single sign-on with Okta]]\n\n- [[raw/stripe-get-started-account-sso-okta-2026-11-07|November 2026 Okta SSO guide]]\n",
+      "quotes": [
+        {
+          "text": "Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion.",
+          "location": "L13"
+        },
+        {
+          "text": "You can use this option even when SSO login is **Required**.",
+          "location": "L14"
+        },
+        {
+          "text": "If you revert role assignment from **Stripe Dashboard** back to **Identity provider** while SSO login is **Required**, team members with missing or incorrect SAML role attributes can be locked out, including administrators.",
+          "location": "L190"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3077-route",
+            "target_path": "wiki/concepts/stripe-team-access.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-get-started-account-sso-okta#December 29, 2026 · Single sign-on with Okta|Single sign-on with Okta]] — Stripe Dashboard SSO with Okta explains how to choose who manages roles under **Required** SSO and when switching back to Okta risks lockout.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S3077-definition",
+            "target_path": "wiki/concepts/stripe-team-access.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe team access with Okta SSO lets team members authenticate through Okta while Stripe account or organization roles are managed through Okta SAML assertions or directly in the Stripe Dashboard.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-get-started-account-sso-okta-2026-12-29.md",
+      "raw_sha256": "10e6dab8d5cb9050aefdeddfa46b5a4c02060b548c268cf47425184b055cdf07",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion."
+        },
+        {
+          "line": 14,
+          "text": "You can use this option even when SSO login is **Required**."
+        },
+        {
+          "line": 190,
+          "text": "If you revert role assignment from **Stripe Dashboard** back to **Identity provider** while SSO login is **Required**, team members with missing or incorrect SAML role attributes can be locked out, including administrators."
+        }
+      ],
+      "summary": "You can manage Stripe Dashboard roles directly in Stripe even when Okta SSO is **Required**. If you choose Okta to manage roles, changes take effect when the team member signs in again with the updated SAML assertion.",
+      "details": "- Verify each business email domain, retain its DNS `TXT` record and pass the sign-in test before saving enforcement. Removing the record can jeopardize Dashboard access.\n- Switching to Dashboard role management preserves existing assignments. Switching back to Okta with **Required** SSO can lock out even administrators whose SAML role attributes are missing or incorrect because email and password sign-in is unavailable.",
+      "change": "On November 7, 2026, the introduction required IdP role updates under **Required** SSO, although the guide also described Dashboard role management and switching back under **Required** SSO (lines 11, 173–187). On December 29, 2026, the introduction explicitly permits Dashboard role management under **Required** SSO, resolving that ambiguity. The switching instructions and lockout warning remain unchanged (lines 11–14, 176–190). The direct login URL example renames `{{STRIPE_ACCOUNT_ID}}` to `{{ACCOUNT_ID}}` without changing how the account token selects the account (November 7, lines 244–252, December 29, lines 247–255).",
+      "locator": "December 29, 2026, lines 11–14, 16–26, 176–190, 205–229 and 245–257.",
+      "caption": "Stripe Dashboard SSO with Okta explains how to choose who manages roles under **Required** SSO and when switching back to Okta risks lockout.",
+      "definition": "Stripe team access with Okta SSO lets team members authenticate through Okta while Stripe account or organization roles are managed through Okta SAML assertions or directly in the Stripe Dashboard.",
+      "answers": [
+        "The person configuring Okta SSO verifies each business email domain, keeps the DNS `TXT` record, connects Okta to Stripe and passes the sign-in test before saving enforcement. You can manage roles in the Stripe Dashboard even with **Required** SSO, and existing assignments carry over when you switch to Dashboard management. With Okta-managed roles, Stripe applies changes when the team member signs in again with the updated SAML assertion. Switching back to Okta under **Required** SSO can lock out users, including administrators, if their role attributes are missing or incorrect because password fallback is blocked (December 29, 2026, lines 11–14, 16–26, 176–190 and 205–229).",
+        "On November 7, 2026, the Okta guide said **Required** SSO meant you had to update roles through the IdP, yet it also described Dashboard role management and switching back under **Required** SSO (lines 11, 173–187). On December 29, 2026, it explicitly says you can manage roles in the Dashboard even under **Required** SSO (lines 11–14). Both captures retain the next-sign-in condition for IdP role changes, carryover when switching to Dashboard management and the lockout warning when switching back (November 7, lines 11, 175–187, December 29, lines 13, 178–190). Only the account placeholder changed in the direct login URL example, from `{{STRIPE_ACCOUNT_ID}}` to `{{ACCOUNT_ID}}`. The account token still selects the account for authentication (November 7, lines 244–252, December 29, lines 247–255)."
+      ]
+    },
+    "review": {
+      "job_id": "S3077",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new. The source and both answers are grounded in the dated captures. December 29 lines 11–14 resolve the November 7 introduction’s conflicting instruction on Required SSO. Both captures retain the updated SAML assertion condition, role carryover and conditional lockout warning. The direct login URL change affects only the example placeholder. Domain verification, DNS retention and sign-in testing are accurately scoped. All three quotes match their current locators. The reciprocal caption and definition accurately describe the Okta integration. Independent review found no material issues, consistent with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3077-route",
+        "S3077-definition"
+      ]
+    },
+    "review_sha256": "ddd89bccb6a66aad02c4ca67dd5329e88429fff987fbed0b6eda6e7829222cf9",
+    "worker_sha256": "e9b2aa67df74d30cef78aa693866abae5ed9e622e69c839ae09a6dc81edc3e4b",
+    "baseline": "1e430af20082bef98a832e0361bea82f0f63fccf204ac415332747da1a9aa48a"
+  }
+}

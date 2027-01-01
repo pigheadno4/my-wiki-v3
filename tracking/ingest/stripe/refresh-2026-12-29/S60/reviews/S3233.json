@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3233",
+    "stage": "source",
+    "raw_sha256": "8f69a91b277097f8618c876b1a4b1f6f376502cb9ac7ed2f50fbe83252acceaa",
+    "result_sha256": "5e7c49d202364a54d439e29bb65a4a91866103eb297f27dd367d0315ff7368a6",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3233",
+    "receipt": "43b46bbacc51d0ade6b420820496fd37b2827cfe5cf9b991cb15894dd6da4984",
+    "cues": "b6241d2a6dc98c35c97ad59f51329764e425f128b35b2dd92e54b3b9d71f1baa",
+    "findings": [],
+    "seconds": 0.00167554197832942
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "de83a1917a9f8b13b54064b449152c34ef5cc4a13ec48fb245464bf2767d06ed",
+    "initial": {
+      "attempt": 1,
+      "job": "S3233",
+      "receipt": "43b46bbacc51d0ade6b420820496fd37b2827cfe5cf9b991cb15894dd6da4984",
+      "cues": "b6241d2a6dc98c35c97ad59f51329764e425f128b35b2dd92e54b3b9d71f1baa",
+      "findings": [],
+      "seconds": 0.0015561669133603573
+    },
+    "clock": 1820877.764960125
+  },
+  "source/1/input.json": {
+    "job_id": "S3233",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-consumer-prepaid-debit-cards.md",
+    "canonical_url": "https://docs.stripe.com/issuing/consumer-prepaid-debit-cards",
+    "raw_path": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-12-29.md",
+    "raw_sha256": "8f69a91b277097f8618c876b1a4b1f6f376502cb9ac7ed2f50fbe83252acceaa",
+    "concept": "stripe-issuing",
+    "source_baseline": "fb8cb343861c339a842185827001870f8dd25abfbd13247f260863f528fbac97",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3233",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Consumer prepaid debit cards\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/consumer-prepaid-debit-cards\"\nraw_files:\n  - \"stripe-issuing-consumer-prepaid-debit-cards-2026-12-29.md\"\n  - \"stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md\"\ntags: [stripe, issuing, consumer-prepaid, accounts-v2, money-management-v2]\n---\n\n## December 29, 2026 · Consumer prepaid debit cards\n\nPlatforms with consumer prepaid access use a separate platform FinancialAccount to fund each consumer’s FinancialAccount, which backs the consumer’s cards. Stripe automatically creates the platform FinancialAccount and directs interested platforms to sales for early access.\n\n- Request `money_manager`, `card_creator`, and `recipient` on each individual’s connected account. Collect and record terms acceptance, attach the Issuing Program and create a consumer FinancialAccount with `funds_usage_type=consumer` in the connected account’s `Stripe-Context`. Closing the connected account removes access to it and its resources and requires all applied configurations.\n- Wait for the required capabilities to activate before creating the v1 Cardholder and Card. After an early failure, retry with a new idempotency key because v1 caches the error for at least 24 hours. Activate the initially inactive Card separately. Funding through v2 Outbound Payments can precede issuance. Insufficient consumer funds cause authorization declines.\n\nOn November 7, 2026, onboarding prose requested `storage` while the Accounts v2 example used `storer` (lines 132–157). On December 29, 2026, both use `money_manager`, with separate inbound and outbound USD requests under `consumer_storage` in the example (lines 136–168). The Close example now includes all three configurations. Both dates require passing every applied configuration (November lines 332–344, December lines 342–355). December’s `2026-12-16.preview` examples also revise bank funding credentials and correct the singular Inbound Transfer path and malformed JSON in November’s example (November lines 68–89, 424–446, December lines 68–93, 435–456).\n\nEvidence — [[raw/stripe-issuing-consumer-prepaid-debit-cards-2026-12-29|Consumer prepaid debit cards, December 29]] · December 29, 2026, lines 48–102, 134–190, 240–242, 299–363, 365–375, 404–462. See lines 485–520 for wallet provisioning, card display and consumer balances, and 522–594 for disputes and regulated notices.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture introduces consumer prepaid debit cards and points interested platforms to early-access sales. It describes a platform v2 FinancialAccount, each consumer’s connected account and Cardholder, and cards attached to the consumer’s v2 FinancialAccount. Platforms with access have the platform FinancialAccount created automatically, and its balance is separate from Payments. The guide describes rewards, disbursements, white-label cards, and existing-wallet use cases (raw lines 5–16, 18–58).\n\n## Platform funding and consumer account setup\n\n- Retrieve the platform FinancialAccount ID and create a US-bank FinancialAddress for funding credentials. The guide describes retrieving the routing and account numbers for external-bank funding, with availability potentially taking one business day depending on the source. The balance-read prose links the [[source-stripe-api-treasury-financial-accounts|v1 Treasury Financial Accounts reference]]. Its example uses a v2 Money Management FinancialAccount request (raw lines 50–99). For an ACH pull into the platform account, the guide’s example uses singular `/v2/money_management/inbound_transfer` and includes incomplete JSON (raw lines 420–446). The separate [[source-stripe-api-v2-money-management-inbound-transfers-create|Money Management v2 Inbound Transfer Create reference]] gives plural `/v2/money_management/inbound_transfers`. The captures leave that difference unresolved. See [[stripe-money-management-v2#Inbound Transfers]] for the broader API context.\n- The consumer onboarding guide uses Accounts v2 and mentions projections for existing v1 Accounts. It calls the requested roles `storage`, `card_creator`, and `recipient` in prose. The Accounts v2 Create fixture calls the first configuration `storer`, and the later consumer FinancialAccount uses the distinct `storage` type. Record acceptance in Accounts v2 `attestations` and attach the default v1 Issuing Program with a connected-account `Stripe-Account` header (raw lines 130–308). See [[stripe-accounts-v2#Accounts and configurations]].\n- Create the consumer FinancialAccount with `funds_usage_type=consumer` and connected-account `Stripe-Context`. The Close guide text says to pass all applied configurations, while its example lists `card_creator` and `recipient`. The guide directs platforms to account requirement webhooks and the linked verification references for exceptions (raw lines 310–352).\n\n## Readiness, v1 issuance, and card funding\n\n- KYC runs in the background. Early v1 Cardholder or Card creation can error before the relevant connected-account capability is active. The guide identifies `v2.core.account[configuration.card_creator].capability_status_updated` as the readiness event. It directs a retry after activation to use a new idempotency key because the v1 API caches the original error for at least 24 hours (raw lines 354–364).\n- The dated examples create an individual Cardholder, create a Card with the consumer FinancialAccount in `financial_account_v2`, and separately activate the Card, whose default state is inactive. These v1 examples use the connected account’s `Stripe-Account` header. See [[stripe-issuing#Cardholders and cards]] and the generic [[source-stripe-api-issuing-cards-create|Card Create reference]] (raw lines 366–418).\n- Fund the consumer FinancialAccount using [[stripe-money-management-v2#Outbound Payments|v2 Outbound Payments]] from the platform FinancialAccount, including before card issuance. Insufficient funds in the consumer account cause authorizations to decline. The guide illustrates v2 balance and transaction readback in the consumer’s `Stripe-Context` (raw lines 448–473, 491–510).\n- The guide shows operation-specific preview pins. Examples include `2026-02-25.preview` for platform FinancialAccount List, `2026-03-25.preview` for Accounts v2 Create and Update and consumer transaction List, `2025-12-15.preview` for creating the consumer FinancialAccount, and `2026-01-28.preview` for Cardholder and Card operations and the Outbound Payment (raw lines 60–64, 140–144, 234–238, 314–324, 370–418, 454–458, 504–509).\n\n## Card display and dispute notices\n\nThe capture links digital wallet manual and in-app provisioning separately from [[source-stripe-issuing-elements|Issuing Elements]] for presenting card information. Its v2 balance and transaction reads use the consumer account context. Follow the linked enriched merchant guide for a separate card-transaction presentation and counterparty topic (raw lines 475–510, 718–720).\n\nThe prepaid guide points to the Dashboard and API for submitting evidence and monitoring disputes. It describes platform-branded regulated emails sent by Stripe for this product and gives templates for receipt, managed-support evidence collection, provisional credit, resolution, and reversal. The findings text and deadlines are example template fields. See [[stripe-issuing#Disputes]] and [[source-stripe-issuing-consumer-compliance|the separate consumer program compliance guide]] for related operational duties (raw lines 512–716).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-consumer-prepaid-debit-cards-2026-12-29|December 29, 2026 · Consumer prepaid debit cards]]\n\n- [[raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Request the `money_manager`, `card_creator`, and `recipient` configurations for each individual.",
+        "location": "L136"
+      },
+      {
+        "text": "To know when a capability is active, listen for the `v2.core.account[configuration.card_creator].capability_status_updated` webhook event before proceeding.",
+        "location": "L373"
+      },
+      {
+        "text": "If the connected account financial account has insufficient funds, authorizations decline.",
+        "location": "L460"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3233-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-consumer-prepaid-debit-cards#December 29, 2026 · Consumer prepaid debit cards|Consumer prepaid debit cards]] — December 2026 Stripe consumer prepaid debit guide for platforms requesting connected-account configurations, checking capability activation before v1 issuance and funding consumer cards.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-12-29.md",
+    "raw_sha256": "8f69a91b277097f8618c876b1a4b1f6f376502cb9ac7ed2f50fbe83252acceaa",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3233",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing dated routes at lines 114 and 206 remain accurate. Both captures support the source, standalone answers and reciprocal caption. The comparison correctly distinguishes the changed onboarding configuration from revised preview examples and preserves the unchanged closure requirements, capability readiness, retry conditions, separate card activation and insufficient-funds declines. All three quotations match December lines 136, 373 and 460. The provenance and historical separation are correct. Independent review found no material issues beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3233-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:15:41+00:00",
+    "job": "S3233",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9b4e0eefc9d3b51da6bc4aebf71f85889da01d73e8e561e740882f7f71cf97d8",
+    "deadline": 165,
+    "bytes": 97955,
+    "thread_sha256": "60d741eb0d13a31b10b534800f6f682a91ace927d69a5a4b42dc7ac2fc00e1d4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32113,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 213,
+      "reasoning_output_tokens": 38
+    },
+    "end": "2026-12-30T11:15:57+00:00",
+    "elapsed": 15.751860208110884,
+    "answer": "d888a95f986cc419848531c4e194f3e203c2a65e379aed6482541aaef44a1082"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:15:41+00:00",
+    "job": "S3233",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9b4e0eefc9d3b51da6bc4aebf71f85889da01d73e8e561e740882f7f71cf97d8",
+    "deadline": 165,
+    "bytes": 97955,
+    "thread_sha256": "60d741eb0d13a31b10b534800f6f682a91ace927d69a5a4b42dc7ac2fc00e1d4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32113,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 213,
+      "reasoning_output_tokens": 38
+    },
+    "end": "2026-12-30T11:15:57+00:00",
+    "elapsed": 15.751860208110884,
+    "answer": "d888a95f986cc419848531c4e194f3e203c2a65e379aed6482541aaef44a1082"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3233",
+    "attempt": 1,
+    "at": "2026-12-30T11:15:57+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "8a0b0a182fa063b87c81cbaa9dfc23f439ed236870f805564c9d0316c497b97d",
+    "review": "d888a95f986cc419848531c4e194f3e203c2a65e379aed6482541aaef44a1082",
+    "reason": "Topic clear. The existing dated routes at lines 114 and 206 remain accurate. Both captures support the source, standalone answers and reciprocal caption. The comparison correctly distinguishes the changed onboarding configuration from revised preview examples and preserves the unchanged closure requirements, capability readiness, retry conditions, separate card activation and insufficient-funds declines. All three quotations match December lines 136, 373 and 460. The provenance and historical separation are correct. Independent review found no material issues beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 136,
+        "text": "Request the `money_manager`, `card_creator`, and `recipient` configurations for each individual."
+      },
+      {
+        "line": 373,
+        "text": "To know when a capability is active, listen for the `v2.core.account[configuration.card_creator].capability_status_updated` webhook event before proceeding."
+      },
+      {
+        "line": 460,
+        "text": "If the connected account financial account has insufficient funds, authorizations decline."
+      }
+    ],
+    "summary": "Platforms with consumer prepaid access use a separate platform FinancialAccount to fund each consumer’s FinancialAccount, which backs the consumer’s cards. Stripe automatically creates the platform FinancialAccount and directs interested platforms to sales for early access.",
+    "details": "- Request `money_manager`, `card_creator`, and `recipient` on each individual’s connected account. Collect and record terms acceptance, attach the Issuing Program and create a consumer FinancialAccount with `funds_usage_type=consumer` in the connected account’s `Stripe-Context`. Closing the connected account removes access to it and its resources and requires all applied configurations.\n- Wait for the required capabilities to activate before creating the v1 Cardholder and Card. After an early failure, retry with a new idempotency key because v1 caches the error for at least 24 hours. Activate the initially inactive Card separately. Funding through v2 Outbound Payments can precede issuance. Insufficient consumer funds cause authorization declines.",
+    "change": "On November 7, 2026, onboarding prose requested `storage` while the Accounts v2 example used `storer` (lines 132–157). On December 29, 2026, both use `money_manager`, with separate inbound and outbound USD requests under `consumer_storage` in the example (lines 136–168). The Close example now includes all three configurations. Both dates require passing every applied configuration (November lines 332–344, December lines 342–355). December’s `2026-12-16.preview` examples also revise bank funding credentials and correct the singular Inbound Transfer path and malformed JSON in November’s example (November lines 68–89, 424–446, December lines 68–93, 435–456).",
+    "locator": "December 29, 2026, lines 48–102, 134–190, 240–242, 299–363, 365–375, 404–462. See lines 485–520 for wallet provisioning, card display and consumer balances, and 522–594 for disputes and regulated notices.",
+    "caption": "December 2026 Stripe consumer prepaid debit guide for platforms requesting connected-account configurations, checking capability activation before v1 issuance and funding consumer cards.",
+    "definition": "",
+    "answers": [
+      "For platforms with consumer prepaid access, Stripe automatically creates a v2 FinancialAccount separate from the payments balance. The platform requests `money_manager`, `card_creator`, and `recipient` for each individual’s connected account, records terms acceptance, attaches the Issuing Program and creates the consumer FinancialAccount with `funds_usage_type=consumer` and the connected account’s `Stripe-Context` (December 29, 2026, lines 48–52, 136–138, 242, 299–338). Stripe performs KYC asynchronously. Use onboarding webhooks to resolve unmet requirements and the `v2.core.account[configuration.card_creator].capability_status_updated` event to check for activation before creating the v1 Cardholder and Card. Early calls can fail. After activation, retry a failed call with a new idempotency key because v1 caches errors for at least 24 hours (lines 357–375). The platform specifies currency, attaches the consumer FinancialAccount through `financial_account_v2` and activates the initially inactive Card separately. The `2026-12-16.preview` example uses a virtual USD card. The platform can fund the consumer account through v2 Outbound Payments even before issuance. Insufficient consumer funds cause authorization declines (lines 377–429, 458–483).",
+      "On November 7, 2026, Stripe told platforms to request `storage`, `card_creator` and `recipient`, but the Accounts v2 example used `storer.capabilities.consumer.holds_currencies.usd`. On December 29, 2026, the guide requests `money_manager` in place of `storage`, retaining the other two configurations. Its example requests USD in both directions under `money_manager.capabilities.consumer_storage` (November lines 132–181, December lines 136–190). Both retain the consumer FinancialAccount’s `storage` type in examples and instruct platforms to set `funds_usage_type=consumer` and pass the connected account’s `Stripe-Context`. Closing still removes access and requires all configurations. December adds `money_manager` to the previously two-entry Close example (November lines 310–344, December lines 320–355). December’s `2026-12-16.preview` examples replace `us_bank_account` with `bank_account` plus US country and USD currency, query funding credentials by `financial_account` instead of an account-number include, and correct `/v2/money_management/inbound_transfer` to `/v2/money_management/inbound_transfers` with valid JSON. These are example edits, with no stated rollout or migration deadline (November lines 68–89, 424–446, December lines 68–93, 435–456). Both dates retain asynchronous KYC, the capability activation check, a new retry key after activation because v1 caches errors for at least 24 hours, separate Card activation and authorization declines for insufficient consumer funds (November lines 358–364, 409–418, 448–452, December lines 369–375, 419–429, 458–462)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:14:58+00:00",
+    "job": "S3233",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "137a49f8ae0788a6ad40de9ccc8d62908f0d014964b4baa6fb491023983f8c4f",
+    "deadline": 165,
+    "bytes": 88951,
+    "thread_sha256": "cb13e8879abb48273654928980546bfd34442b0733dc7d82ffb03a78b31e7afe",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29977,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1182,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:36+00:00",
+    "elapsed": 38.1409251249861,
+    "answer": "de83a1917a9f8b13b54064b449152c34ef5cc4a13ec48fb245464bf2767d06ed"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:14:58+00:00",
+    "job": "S3233",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "137a49f8ae0788a6ad40de9ccc8d62908f0d014964b4baa6fb491023983f8c4f",
+    "deadline": 165,
+    "bytes": 88951,
+    "thread_sha256": "cb13e8879abb48273654928980546bfd34442b0733dc7d82ffb03a78b31e7afe",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29977,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1182,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:36+00:00",
+    "elapsed": 38.1409251249861,
+    "answer": "de83a1917a9f8b13b54064b449152c34ef5cc4a13ec48fb245464bf2767d06ed"
+  },
+  "source/approved.json": {
+    "job": "S3233",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3233",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Consumer prepaid debit cards\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/consumer-prepaid-debit-cards\"\nraw_files:\n  - \"stripe-issuing-consumer-prepaid-debit-cards-2026-12-29.md\"\n  - \"stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md\"\ntags: [stripe, issuing, consumer-prepaid, accounts-v2, money-management-v2]\n---\n\n## December 29, 2026 · Consumer prepaid debit cards\n\nPlatforms with consumer prepaid access use a separate platform FinancialAccount to fund each consumer’s FinancialAccount, which backs the consumer’s cards. Stripe automatically creates the platform FinancialAccount and directs interested platforms to sales for early access.\n\n- Request `money_manager`, `card_creator`, and `recipient` on each individual’s connected account. Collect and record terms acceptance, attach the Issuing Program and create a consumer FinancialAccount with `funds_usage_type=consumer` in the connected account’s `Stripe-Context`. Closing the connected account removes access to it and its resources and requires all applied configurations.\n- Wait for the required capabilities to activate before creating the v1 Cardholder and Card. After an early failure, retry with a new idempotency key because v1 caches the error for at least 24 hours. Activate the initially inactive Card separately. Funding through v2 Outbound Payments can precede issuance. Insufficient consumer funds cause authorization declines.\n\nOn November 7, 2026, onboarding prose requested `storage` while the Accounts v2 example used `storer` (lines 132–157). On December 29, 2026, both use `money_manager`, with separate inbound and outbound USD requests under `consumer_storage` in the example (lines 136–168). The Close example now includes all three configurations. Both dates require passing every applied configuration (November lines 332–344, December lines 342–355). December’s `2026-12-16.preview` examples also revise bank funding credentials and correct the singular Inbound Transfer path and malformed JSON in November’s example (November lines 68–89, 424–446, December lines 68–93, 435–456).\n\nEvidence — [[raw/stripe-issuing-consumer-prepaid-debit-cards-2026-12-29|Consumer prepaid debit cards, December 29]] · December 29, 2026, lines 48–102, 134–190, 240–242, 299–363, 365–375, 404–462. See lines 485–520 for wallet provisioning, card display and consumer balances, and 522–594 for disputes and regulated notices.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture introduces consumer prepaid debit cards and points interested platforms to early-access sales. It describes a platform v2 FinancialAccount, each consumer’s connected account and Cardholder, and cards attached to the consumer’s v2 FinancialAccount. Platforms with access have the platform FinancialAccount created automatically, and its balance is separate from Payments. The guide describes rewards, disbursements, white-label cards, and existing-wallet use cases (raw lines 5–16, 18–58).\n\n## Platform funding and consumer account setup\n\n- Retrieve the platform FinancialAccount ID and create a US-bank FinancialAddress for funding credentials. The guide describes retrieving the routing and account numbers for external-bank funding, with availability potentially taking one business day depending on the source. The balance-read prose links the [[source-stripe-api-treasury-financial-accounts|v1 Treasury Financial Accounts reference]]. Its example uses a v2 Money Management FinancialAccount request (raw lines 50–99). For an ACH pull into the platform account, the guide’s example uses singular `/v2/money_management/inbound_transfer` and includes incomplete JSON (raw lines 420–446). The separate [[source-stripe-api-v2-money-management-inbound-transfers-create|Money Management v2 Inbound Transfer Create reference]] gives plural `/v2/money_management/inbound_transfers`. The captures leave that difference unresolved. See [[stripe-money-management-v2#Inbound Transfers]] for the broader API context.\n- The consumer onboarding guide uses Accounts v2 and mentions projections for existing v1 Accounts. It calls the requested roles `storage`, `card_creator`, and `recipient` in prose. The Accounts v2 Create fixture calls the first configuration `storer`, and the later consumer FinancialAccount uses the distinct `storage` type. Record acceptance in Accounts v2 `attestations` and attach the default v1 Issuing Program with a connected-account `Stripe-Account` header (raw lines 130–308). See [[stripe-accounts-v2#Accounts and configurations]].\n- Create the consumer FinancialAccount with `funds_usage_type=consumer` and connected-account `Stripe-Context`. The Close guide text says to pass all applied configurations, while its example lists `card_creator` and `recipient`. The guide directs platforms to account requirement webhooks and the linked verification references for exceptions (raw lines 310–352).\n\n## Readiness, v1 issuance, and card funding\n\n- KYC runs in the background. Early v1 Cardholder or Card creation can error before the relevant connected-account capability is active. The guide identifies `v2.core.account[configuration.card_creator].capability_status_updated` as the readiness event. It directs a retry after activation to use a new idempotency key because the v1 API caches the original error for at least 24 hours (raw lines 354–364).\n- The dated examples create an individual Cardholder, create a Card with the consumer FinancialAccount in `financial_account_v2`, and separately activate the Card, whose default state is inactive. These v1 examples use the connected account’s `Stripe-Account` header. See [[stripe-issuing#Cardholders and cards]] and the generic [[source-stripe-api-issuing-cards-create|Card Create reference]] (raw lines 366–418).\n- Fund the consumer FinancialAccount using [[stripe-money-management-v2#Outbound Payments|v2 Outbound Payments]] from the platform FinancialAccount, including before card issuance. Insufficient funds in the consumer account cause authorizations to decline. The guide illustrates v2 balance and transaction readback in the consumer’s `Stripe-Context` (raw lines 448–473, 491–510).\n- The guide shows operation-specific preview pins. Examples include `2026-02-25.preview` for platform FinancialAccount List, `2026-03-25.preview` for Accounts v2 Create and Update and consumer transaction List, `2025-12-15.preview` for creating the consumer FinancialAccount, and `2026-01-28.preview` for Cardholder and Card operations and the Outbound Payment (raw lines 60–64, 140–144, 234–238, 314–324, 370–418, 454–458, 504–509).\n\n## Card display and dispute notices\n\nThe capture links digital wallet manual and in-app provisioning separately from [[source-stripe-issuing-elements|Issuing Elements]] for presenting card information. Its v2 balance and transaction reads use the consumer account context. Follow the linked enriched merchant guide for a separate card-transaction presentation and counterparty topic (raw lines 475–510, 718–720).\n\nThe prepaid guide points to the Dashboard and API for submitting evidence and monitoring disputes. It describes platform-branded regulated emails sent by Stripe for this product and gives templates for receipt, managed-support evidence collection, provisional credit, resolution, and reversal. The findings text and deadlines are example template fields. See [[stripe-issuing#Disputes]] and [[source-stripe-issuing-consumer-compliance|the separate consumer program compliance guide]] for related operational duties (raw lines 512–716).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-consumer-prepaid-debit-cards-2026-12-29|December 29, 2026 · Consumer prepaid debit cards]]\n\n- [[raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Request the `money_manager`, `card_creator`, and `recipient` configurations for each individual.",
+          "location": "L136"
+        },
+        {
+          "text": "To know when a capability is active, listen for the `v2.core.account[configuration.card_creator].capability_status_updated` webhook event before proceeding.",
+          "location": "L373"
+        },
+        {
+          "text": "If the connected account financial account has insufficient funds, authorizations decline.",
+          "location": "L460"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3233-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-consumer-prepaid-debit-cards#December 29, 2026 · Consumer prepaid debit cards|Consumer prepaid debit cards]] — December 2026 Stripe consumer prepaid debit guide for platforms requesting connected-account configurations, checking capability activation before v1 issuance and funding consumer cards.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-12-29.md",
+      "raw_sha256": "8f69a91b277097f8618c876b1a4b1f6f376502cb9ac7ed2f50fbe83252acceaa",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 136,
+          "text": "Request the `money_manager`, `card_creator`, and `recipient` configurations for each individual."
+        },
+        {
+          "line": 373,
+          "text": "To know when a capability is active, listen for the `v2.core.account[configuration.card_creator].capability_status_updated` webhook event before proceeding."
+        },
+        {
+          "line": 460,
+          "text": "If the connected account financial account has insufficient funds, authorizations decline."
+        }
+      ],
+      "summary": "Platforms with consumer prepaid access use a separate platform FinancialAccount to fund each consumer’s FinancialAccount, which backs the consumer’s cards. Stripe automatically creates the platform FinancialAccount and directs interested platforms to sales for early access.",
+      "details": "- Request `money_manager`, `card_creator`, and `recipient` on each individual’s connected account. Collect and record terms acceptance, attach the Issuing Program and create a consumer FinancialAccount with `funds_usage_type=consumer` in the connected account’s `Stripe-Context`. Closing the connected account removes access to it and its resources and requires all applied configurations.\n- Wait for the required capabilities to activate before creating the v1 Cardholder and Card. After an early failure, retry with a new idempotency key because v1 caches the error for at least 24 hours. Activate the initially inactive Card separately. Funding through v2 Outbound Payments can precede issuance. Insufficient consumer funds cause authorization declines.",
+      "change": "On November 7, 2026, onboarding prose requested `storage` while the Accounts v2 example used `storer` (lines 132–157). On December 29, 2026, both use `money_manager`, with separate inbound and outbound USD requests under `consumer_storage` in the example (lines 136–168). The Close example now includes all three configurations. Both dates require passing every applied configuration (November lines 332–344, December lines 342–355). December’s `2026-12-16.preview` examples also revise bank funding credentials and correct the singular Inbound Transfer path and malformed JSON in November’s example (November lines 68–89, 424–446, December lines 68–93, 435–456).",
+      "locator": "December 29, 2026, lines 48–102, 134–190, 240–242, 299–363, 365–375, 404–462. See lines 485–520 for wallet provisioning, card display and consumer balances, and 522–594 for disputes and regulated notices.",
+      "caption": "December 2026 Stripe consumer prepaid debit guide for platforms requesting connected-account configurations, checking capability activation before v1 issuance and funding consumer cards.",
+      "definition": "",
+      "answers": [
+        "For platforms with consumer prepaid access, Stripe automatically creates a v2 FinancialAccount separate from the payments balance. The platform requests `money_manager`, `card_creator`, and `recipient` for each individual’s connected account, records terms acceptance, attaches the Issuing Program and creates the consumer FinancialAccount with `funds_usage_type=consumer` and the connected account’s `Stripe-Context` (December 29, 2026, lines 48–52, 136–138, 242, 299–338). Stripe performs KYC asynchronously. Use onboarding webhooks to resolve unmet requirements and the `v2.core.account[configuration.card_creator].capability_status_updated` event to check for activation before creating the v1 Cardholder and Card. Early calls can fail. After activation, retry a failed call with a new idempotency key because v1 caches errors for at least 24 hours (lines 357–375). The platform specifies currency, attaches the consumer FinancialAccount through `financial_account_v2` and activates the initially inactive Card separately. The `2026-12-16.preview` example uses a virtual USD card. The platform can fund the consumer account through v2 Outbound Payments even before issuance. Insufficient consumer funds cause authorization declines (lines 377–429, 458–483).",
+        "On November 7, 2026, Stripe told platforms to request `storage`, `card_creator` and `recipient`, but the Accounts v2 example used `storer.capabilities.consumer.holds_currencies.usd`. On December 29, 2026, the guide requests `money_manager` in place of `storage`, retaining the other two configurations. Its example requests USD in both directions under `money_manager.capabilities.consumer_storage` (November lines 132–181, December lines 136–190). Both retain the consumer FinancialAccount’s `storage` type in examples and instruct platforms to set `funds_usage_type=consumer` and pass the connected account’s `Stripe-Context`. Closing still removes access and requires all configurations. December adds `money_manager` to the previously two-entry Close example (November lines 310–344, December lines 320–355). December’s `2026-12-16.preview` examples replace `us_bank_account` with `bank_account` plus US country and USD currency, query funding credentials by `financial_account` instead of an account-number include, and correct `/v2/money_management/inbound_transfer` to `/v2/money_management/inbound_transfers` with valid JSON. These are example edits, with no stated rollout or migration deadline (November lines 68–89, 424–446, December lines 68–93, 435–456). Both dates retain asynchronous KYC, the capability activation check, a new retry key after activation because v1 caches errors for at least 24 hours, separate Card activation and authorization declines for insufficient consumer funds (November lines 358–364, 409–418, 448–452, December lines 369–375, 419–429, 458–462)."
+      ]
+    },
+    "review": {
+      "job_id": "S3233",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing dated routes at lines 114 and 206 remain accurate. Both captures support the source, standalone answers and reciprocal caption. The comparison correctly distinguishes the changed onboarding configuration from revised preview examples and preserves the unchanged closure requirements, capability readiness, retry conditions, separate card activation and insufficient-funds declines. All three quotations match December lines 136, 373 and 460. The provenance and historical separation are correct. Independent review found no material issues beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3233-route"
+      ]
+    },
+    "review_sha256": "d888a95f986cc419848531c4e194f3e203c2a65e379aed6482541aaef44a1082",
+    "worker_sha256": "de83a1917a9f8b13b54064b449152c34ef5cc4a13ec48fb245464bf2767d06ed",
+    "baseline": "fb8cb343861c339a842185827001870f8dd25abfbd13247f260863f528fbac97"
+  }
+}

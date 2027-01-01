@@ -1,0 +1,150 @@
+{
+  "job_id": "connect-integrate-billing-connect",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/integrate-billing-connect",
+  "raw_path": "raw/stripe-connect-integrate-billing-connect-2026-11-07.md",
+  "raw_sha256": "d81e730aaa99750644a3e1305a26dd26726a0300769967fd27cdd6a11da4adce",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 52
+    },
+    {
+      "start": 53,
+      "end": 105
+    },
+    {
+      "start": 106,
+      "end": 160
+    },
+    {
+      "start": 161,
+      "end": 215
+    },
+    {
+      "start": 216,
+      "end": 270
+    },
+    {
+      "start": 271,
+      "end": 325
+    },
+    {
+      "start": 326,
+      "end": 380
+    },
+    {
+      "start": 381,
+      "end": 435
+    },
+    {
+      "start": 436,
+      "end": 490
+    },
+    {
+      "start": 491,
+      "end": 545
+    },
+    {
+      "start": 546,
+      "end": 600
+    },
+    {
+      "start": 601,
+      "end": 655
+    },
+    {
+      "start": 656,
+      "end": 710
+    },
+    {
+      "start": 711,
+      "end": 765
+    },
+    {
+      "start": 766,
+      "end": 820
+    },
+    {
+      "start": 821,
+      "end": 875
+    },
+    {
+      "start": 876,
+      "end": 930
+    },
+    {
+      "start": 931,
+      "end": 985
+    },
+    {
+      "start": 986,
+      "end": 1050
+    }
+  ],
+  "quotes": [
+    {
+      "text": "To try this integration, you must use a [sandbox](https://docs.stripe.com/sandboxes.md). You can’t use the test mode sandbox.",
+      "location": "raw/stripe-connect-integrate-billing-connect-2026-11-07.md:15"
+    },
+    {
+      "text": "use the Accounts v2 API to create an `Account` object with the `customer` and `merchant` configurations.",
+      "location": "raw/stripe-connect-integrate-billing-connect-2026-11-07.md:29"
+    },
+    {
+      "text": "You can’t use separate charges and transfers.",
+      "location": "raw/stripe-connect-integrate-billing-connect-2026-11-07.md:269"
+    },
+    {
+      "text": "Embedded Checkout doesn’t support [payments directly from Stripe balances]",
+      "location": "raw/stripe-connect-integrate-billing-connect-2026-11-07.md:776"
+    },
+    {
+      "text": "The Subscription status remains `incomplete` for the current invoice.",
+      "location": "raw/stripe-connect-integrate-billing-connect-2026-11-07.md:1010"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "50, 237, 4398",
+      "finding": "Provider routes to Checkout fulfillment, Stripe Balance Pay and Accounts v2."
+    },
+    {
+      "path": "wiki/concepts/stripe-accounts-v2.md",
+      "scope": "12-19, 100-102",
+      "finding": "Existing route covers Account configurations and separate thin event catalog, without the combined SaaS fee workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-balance-pay.md",
+      "scope": "11-25, 29-39",
+      "finding": "Existing balance payment reference covers retries, minimum balance, consent and separately dated Debit Agreements. This integration illustrates a scoped account and billing route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-fulfillment.md",
+      "scope": "16-25, 81-84",
+      "finding": "Existing fulfillment guide distinguishes actual payment status and delayed payment completion from redirect."
+    }
+  ],
+  "findings": [
+    "Preview Billing + Connect SaaS fee integration uses a non-test-mode sandbox for trials. It requires recreated v2 connected accounts rather than v1 accounts, with customer and merchant roles on the same Account. The guide mixes limited v2 surfaces with v1 billing and payout resources and operation-specific version examples.",
+    "Preview supports direct and destination charges, with on_behalf_of plus Recipient stripe_transfers for destination charges. Merchant and Recipient configure payout capabilities separately; separate charges/transfers and cross-border Connect payouts are excluded in this guide.",
+    "After onboarding, use connected-account thin requirements and capability status events. Embedded onboarding onExit signals exit. Embedded guide subsections cite v1 readiness fields despite the v2 integration boundary.",
+    "Stripe Balance collection requires Merchant/Customer, active card_payments, and enough available funds. It uses a custom SetupIntent path rather than Embedded Checkout. Failure effects and automatic and manual recovery are described."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The combined platform integration, account versions and capability boundaries, collection route split and recurring failure recovery provide substantive facts beyond the existing Account and Stripe Balance references.",
+  "proposed_routing": "Link a dated source from wiki/concepts/stripe-accounts-v2.md → ## Accounts and configurations and from wiki/sources/source-stripe-balance-pay.md → ## Key Details. Cross-reference Account requirements events and the Checkout fulfillment route.",
+  "uncertainties": [
+    "The capture does not resolve its mixed-version samples, embedded subsection’s v1 readiness fields, or return-page status framing versus the separately scoped Checkout delayed-payments evidence. It gives no live proof, exhaustive eligibility or a common header for all examples."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/integrate-billing-connect documents a November 7, 2026 preview SaaS fee integration combining Billing and Connect. Test in a sandbox other than test mode sandbox. Existing v1 connected accounts must be recreated and old ones removed for this route. Build a v2 Account with Customer for paying the platform and Merchant for accepting payments, and include response fields as required. Only Accounts, Account Links, Events, EventDestinations and Persons here use API v2 (raw lines 5-45). When adding Merchant, `losses_collector=application` requires `fees_collector=application`. Setting both to `application` is recommended for destination charges (raw lines 247-263). The preview supports direct and destination charges, requiring `on_behalf_of`, Recipient and `stripe_balance.stripe_transfers` for destination charges. It excludes separate charges/transfers and Connect cross-border payouts (raw lines 267-289). The v2 Recipient configuration for transfers is distinct from a recipient service agreement. Accounts v1 remains required for connected-account OAuth, the recipient service agreement, `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods and certain public or private preview payment methods (raw lines 1035-1046). Onboard before taking payments and listen to connected-account v2 thin requirements and capability status events. The generic embedded-component subsection references v1 status fields, despite the distinct v2 model (raw lines 308-409 and 653-678). For billing, make a recurring price and create a subscription using `customer_account`. Paying via Stripe Balance needs both configurations, active merchant `card_payments` and enough available funds. The custom SetupIntent and Subscription examples use `stripe_balance`; Embedded Checkout cannot take balance payments (raw lines 681-795). For insufficient funds the guide says `invoice.payment_failed`, PaymentIntent `requires_action`, Subscription `incomplete` for the current invoice and later invoices `draft`. When automatic retries are enabled, the first occurs at least 24 hours after failure and the second, if needed, on the next Sunday after the first retry. For manual recovery switch payouts to `manual`, monitor incoming payments, retry the unpaid invoice with `stripe_balance` when the available balance covers it, and restore the normal payout schedule after successful payment. The guide separately offers a different invoice payment method (raw lines 978-1033). The return redirects regardless of success, and the page’s `complete` framing is not enough to establish general payment finality (raw lines 798 and 927-975).",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/integrate-billing-connect. Add a dated source at `wiki/concepts/stripe-accounts-v2.md` → `## Accounts and configurations`, cross-linked from `## Requirements and events` and `wiki/sources/source-stripe-balance-pay.md` → `## Key Details`. Keep the sandbox and v1 account recreation limits, distinct request versions (`2026-10-28.preview`, `2026-01-28.clover`, and the billing examples’ `2025-04-30.preview`), v1 versus v2 field differences, charge types, Checkout-versus-balance alternatives and failure/retry scope (raw lines 13-45, 267-289, 375-409, 485-563, 721-798 and 978-1050). Link Checkout fulfillment separately and preserve the capture’s return-page limitation. Hosted onboarding, general payout, webhook and Global Payouts links route to other guides (raw lines 308-323, 625-665 and 1048-1050)."
+  }
+}

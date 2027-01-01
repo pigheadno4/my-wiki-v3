@@ -30,6 +30,10 @@ The 2026-05-01 guide documents the following behavior.
 
 **EAP-TLS**. First upload PEM files to the Files API and use the resulting file IDs in the configuration. Choose `terminal_wifi_certificate` for client and CA certificates and `terminal_wifi_private_key` for the private key.
 
+- [[raw/stripe-changelog-basil-2025-03-31-terminal-wifi-configuration-2026-11-07]] — 2025-03-31.basil reference. Terminal Configuration Wi-Fi branch and historical reader bootstrap.
+
+- [[raw/stripe-changelog-clover-2026-02-25-terminal-wifi-certificates-and-private-keys-2026-11-07]] — 2026-02-25.clover reference. Dated Terminal EAP-TLS File purposes and related configuration.
+
 ## Related
 
 - [[stripe-terminal-hardware-orders]] — Terminal fleet configuration and reader registration

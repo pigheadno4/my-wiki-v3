@@ -1,0 +1,77 @@
+{
+  "job_id": "invoicing-overview",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/overview",
+  "raw_path": "raw/stripe-invoicing-overview-2026-11-07.md",
+  "raw_sha256": "fedfe58e52d3ffc210074c225461e621de1bbf669a10a629a7e4282d83460e16",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 199
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-invoicing-overview-2026-11-07.md:29",
+      "text": "change the status of a paid invoice back to open"
+    },
+    {
+      "location": "raw/stripe-invoicing-overview-2026-11-07.md:55",
+      "text": "You can’t recover a deleted invoice."
+    },
+    {
+      "location": "raw/stripe-invoicing-overview-2026-11-07.md:88",
+      "text": "This status is terminal"
+    },
+    {
+      "location": "raw/stripe-invoicing-overview-2026-11-07.md:109",
+      "text": "you receive the `invoice.paid` event, but no `invoice.payment_succeeded` event."
+    },
+    {
+      "location": "raw/stripe-invoicing-overview-2026-11-07.md:190",
+      "text": "You can’t create credit notes for uncollectible invoices through the Dashboard."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoices",
+      "finding": "Generic API and invoice-operation routes without this merchant workflow overview."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices.md",
+      "scope": "Collection and customer credit; Invoice events",
+      "finding": "Covers events and accounting boundary on below-minimum amount."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "January 2026 preview Invoice payment detachment",
+      "finding": "Documents condition for paid to open when detached payment leaves an unpaid balance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-create.md",
+      "scope": "Credit allocation and existing refunds",
+      "finding": "Documents finalized invoice adjustments and post-payment treatment."
+    }
+  ],
+  "findings": [
+    "Status transitions, deletion and void boundaries, paid event scope, and credit note impact.",
+    "Internal contradiction on paid terminality with separate versioned detachment evidence and credit balance scoping."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing API routes cover individual operations, but do not consolidate state-specific Dashboard behaviors and the guide’s paid-state and credit-note qualifications.",
+  "proposed_routing": "Add dated Invoicing lifecycle source under wiki/stripe-index.md#api/invoices with reciprocal links from Invoice object and subscription invoice context.",
+  "uncertainties": [
+    "Paid terminality conflicts within primary lines 29, 46-47 and 88. Preserve the separately dated preview condition that detachment creates an unpaid balance.",
+    "Below-minimum paid status does not prove payment and the customer credit effect has separate API conditions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/overview — The November 7, 2026 guide covers draft, open, paid, void and uncollectible invoices for both manual and subscription creation. Drafts can be edited and non-subscription drafts deleted irrecoverably. Finalization opens an invoice and limits changes. Failed or partial payment leaves open; substantial changes require replacement, with no deletion of finalized invoices. Badge variants such as Pending are Dashboard views, distinct from open API status (raw lines 17-84). The overview and table allow reverting paid to open by unapplying payments, while the paid section says it is terminal. Preserve the inconsistency (raw lines 23-29, raw lines 46-47, raw line 88). `invoice.paid` denotes entering paid and can occur by trial/free subscription, balance coverage, below-minimum amount or out-of-band payment. `invoice.payment_succeeded` requires a successful invoice-related PaymentIntent. Use Pay with `paid_out_of_band` for the out-of-band path (raw lines 94-121). Void applies to open or uncollectible, is terminal and nonpayable, preserves the audit trail, and displays a message on the hosted page. Mark open invoices uncollectible for bad-debt reporting. Credit notes adjust open, paid or uncollectible; reducing an open balance to zero makes it paid. Paid adjustments can refund, credit balance or record out-of-band credit. Dashboard does not issue credit notes for uncollectible (raw lines 123-190). Examples establish no specific account, payment or event delivery.",
+    "Q2": "https://docs.stripe.com/invoicing/overview — Use `source_required` under `wiki/stripe-index.md#api/invoices`. Cross-link `wiki/sources/source-stripe-api-invoices.md#Collection and customer credit` and `#Invoice events`, the separate `wiki/sources/source-stripe-api-invoices-object.md#January 2026 preview Invoice payment detachment`, and `wiki/sources/source-stripe-api-credit-notes-create.md#Credit allocation and existing refunds`. The retrieval gap is the end-to-end state and Dashboard/API differences, especially contradictory terminality and paid without successful PaymentIntent (raw lines 23-29, raw lines 39-55, raw line 88, raw lines 103-121, raw lines 123-190). Preserve the preview detachment condition and distinguish below-minimum payable treatment, paid status and actual cash collection. Workflow, hosted invoice and credit-note links route to separate exact guides (raw line 24, raw line 127, raw lines 188-199)."
+  }
+}

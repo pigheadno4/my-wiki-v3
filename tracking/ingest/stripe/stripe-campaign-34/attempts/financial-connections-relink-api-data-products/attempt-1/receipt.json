@@ -1,0 +1,79 @@
+{
+  "job_id": "financial-connections-relink-api-data-products",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/relink/api/data-products",
+  "raw_path": "raw/stripe-financial-connections-relink-api-data-products-2026-11-07.md",
+  "raw_sha256": "18f74d3da85ea759ab404781114793c8e3392e30563659cce73d17d66f720e99",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 141
+    }
+  ],
+  "quotes": [
+    {
+      "text": "to the same value of the Financial Connections account’s `account_holder` field.",
+      "location": "raw/stripe-financial-connections-relink-api-data-products-2026-11-07.md:19"
+    },
+    {
+      "text": "parameter to the `authorization` you want to relink.",
+      "location": "raw/stripe-financial-connections-relink-api-data-products-2026-11-07.md:23"
+    },
+    {
+      "text": "Don’t store it, log it, embed it in URLs, or expose it to anyone other than your end user.",
+      "location": "raw/stripe-financial-connections-relink-api-data-products-2026-11-07.md:59"
+    },
+    {
+      "text": "Customer authenticated successfully, but generated a new Authorization",
+      "location": "raw/stripe-financial-connections-relink-api-data-products-2026-11-07.md:81"
+    },
+    {
+      "text": "relinking one account might reactivate other accounts on the same authorization.",
+      "location": "raw/stripe-financial-connections-relink-api-data-products-2026-11-07.md:110"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route at line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Financial Connections routes 1182–1191 and dated relink entries 3723 and 3827",
+      "finding": "Existing Session and hosted relink paths provide adjacent cross-links."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-sessions-create.md",
+      "scope": "January and March preview relink subsections, lines 37–51",
+      "finding": "Existing release notes cover input and hosted link additions, leaving November client-side result branching and cross-account reactivation unrepresented."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-sessions-object.md",
+      "scope": "Configuration, requests and collected accounts, lines 20–34",
+      "finding": "Session response locator and older preview routes give navigation context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-object.md",
+      "scope": "Link status and permissions and Data refresh headings at 20 and 54",
+      "finding": "Existing account and data lifecycle route suitable for a reciprocal."
+    }
+  ],
+  "findings": [
+    "Server creates a scoped session for the same account holder, chosen permissions and Authorization; client passes the returned secret only to the end user under TLS.",
+    "Result branch compares returned and requested authorizations and requires account reconciliation; a new authorization can be produced after successful bank authentication.",
+    "The failure reasons have distinct meanings and one requested account can reactivate other accounts under the same authorization.",
+    "October preview pin belongs to the optional Authorization Retrieve fixture, not the displayed Session Create."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The end-to-end data-products relink workflow establishes permission and client/server handling, reconciliation branches and same-authorization reactivation beyond existing Session object and preview notes.",
+  "proposed_routing": "Create wiki/sources/source-stripe-financial-connections-relink-api-data-products.md near Financial Connections API navigation. Add a cross-route from wiki/sources/source-stripe-api-financial-connections-sessions-create.md#January 2026 preview Financial Connections relinking and wiki/sources/source-stripe-api-financial-connections-accounts-object.md#Link status and permissions. Preserve the separate hosted and payment-method flows.",
+  "uncertainties": [
+    "Session Create example has no explicit version header; the guide pins only the optional Authorization Retrieve example to 2026-10-28.preview.",
+    "Example results and test-institution names do not establish live reactivation, webhook delivery order, eligibility or actual field grants."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/relink/api/data-products — The November 7 Financial Connections data-products guide uses relink to restore inactive account data or update data permissions. On the server create a Session with the existing account holder, requested consent permissions, the authorization under `relink_options.authorization`, and optionally subcategory filters. On the client expose the secret only to the intended end user over TLS and avoid storing, logging or embedding it in URLs. Stripe.js `collectFinancialConnectionsAccounts` resolves with relink_result and, if successful, relinked accounts (raw lines 5-25 and raw lines 27-61). The result example checks whether the returned authorization matches the requested one; reconcile accounts even on a match, and reconcile again if successful authentication creates a new authorization. With no returned authorization, the sample distinguishes no_account (authenticated but expected account not linked), no_authorization (authentication unsuccessful), and other (unexpected failure) (raw lines 63-98). After success, retrieve or refresh only the requested and consented data. When accounts share an authorization, relinking one may reactivate others, affecting listeners to financial_connections.account.reactivated or logic expecting exactly one reactivation. The optional Authorization Retrieve example pins 2026-10-28.preview. Distinct test institutions simulate deactivation, tokenized number refresh and future deactivation without proving live outcomes (raw lines 100-141).",
+    "Q2": "https://docs.stripe.com/financial-connections/relink/api/data-products — Use source_required for a dated data-products relink source in the Stripe index Financial Connections family and link from the January preview heading in wiki/sources/source-stripe-api-financial-connections-sessions-create.md and Link status and permissions in wiki/sources/source-stripe-api-financial-connections-accounts-object.md. Existing Session object and older preview notes cover request/response fields and separate hosted configuration. This guide adds client secret handling, authorization comparison, account reconciliation, named failure reasons and possible additional reactivations, with data guides and SDK links as navigation. Preserve the client/server split, matching holder and limited permission scope, requested-versus-new authorization branch, optional preview header scope and test fixtures (raw lines 15-25 and raw lines 57-141)."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "job_id": "api-identity-verification-sessions-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/identity/verification_sessions/retrieve",
+  "raw_path": "raw/stripe-api-identity-verification-sessions-retrieve-2026-11-07.md",
+  "raw_sha256": "c2dd420befa27184bfe541afac9d29f2cf96caa14547f701c562a98f22b2ba4f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the details of a VerificationSession that was previously created.",
+      "location": "raw/stripe-api-identity-verification-sessions-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "When the session status is `requires_input`, you can use this method to retrieve a valid `client_secret` or `url` to allow re-submission.",
+      "location": "raw/stripe-api-identity-verification-sessions-retrieve-2026-11-07.md:9"
+    },
+    {
+      "text": "\"status\": \"requires_input\"",
+      "location": "raw/stripe-api-identity-verification-sessions-retrieve-2026-11-07.md:44"
+    },
+    {
+      "text": "Returns a VerificationSession object",
+      "location": "raw/stripe-api-identity-verification-sessions-retrieve-2026-11-07.md:57"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 592–597, 794–800 and 832–837",
+      "finding": "Routes to account identification documents and distinct onramp KYC; no Identity VerificationSession retrieval recovery route appeared."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acceptable-verification-documents.md",
+      "scope": "Lines 12–21",
+      "finding": "Describes Dashboard document replacement for Stripe account evidence. It does not establish VerificationSession retry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "Lines 23–34 and 41–44",
+      "finding": "CryptoCustomer and onramp KYC statuses are different from a Stripe Identity Session."
+    },
+    {
+      "path": "raw/stripe-api-identity-verification-sessions-2026-11-07.md",
+      "scope": "Fully read lines 1–57",
+      "finding": "Family gives the route, lifecycle events, and one-session-per-verification guidance, but not obtaining a valid secret or URL through this GET."
+    }
+  ],
+  "findings": [
+    "Retrieve an existing VerificationSession by required ID. For requires_input, this GET can provide a valid client secret or URL for resubmission.",
+    "The versioned test response is a requires_input document session. It does not show resubmission or completed verification."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This read endpoint has a specific recovery behavior rather than just a routine lookup. It answers how a consumer can enable resubmission on an existing requires_input verification instead of treating it like a fresh session.",
+  "proposed_routing": "Index a Stripe Identity Retrieve VerificationSession reference under the Verification Sessions lifecycle, with links to the family and complementary object/flow sources.",
+  "uncertainties": [
+    "The example API version does not establish availability. The capture does not describe secret or URL expiry, rotation on every retrieval, error codes, or resulting state after resubmission."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/identity/verification_sessions/retrieve documents retrieval of a previously created VerificationSession. When its status is requires_input, this GET can retrieve a valid client_secret or url that allows resubmission (raw lines 5-9). It requires a session ID, and the example uses GET /v1/identity/verification_sessions/{id} with a secret-key placeholder and 2026-10-28.endive (raw lines 18-24, raw lines 50-57). Creation is sample setup; the test response shows requires_input and placeholder credential/URL values (raw lines 11-16, raw lines 26-48). No credential TTL, exact errors, post-resubmission transition or actual verification outcome is established.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/identity/verification_sessions/retrieve. The provider's account verification and onramp KYC sources describe other flows. The related Identity Sessions family routes to this GET and describes lifecycle events, but lacks the factual recovery rule for valid resubmission credentials on an existing requires_input Session (raw lines 5-9). Index the endpoint and cross-route from that family. Preserve conditional capability, the illustrated test response and version (raw lines 20-48) and the absent expiry/rotation, access and failure contracts. The primary contains no linked subresource contract."
+  }
+}

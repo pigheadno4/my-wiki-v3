@@ -1,0 +1,93 @@
+--- raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md
++++ raw/stripe-accounts-v2-use-accounts-as-customers-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Manage your customers using the Accounts v2 API instead of the Customers API.
+ 
+-The Accounts v2 API is GA for Connect users, and in public preview for other Stripe users. All Stripe users can enable Accounts v2 [in their Dashboard](https://dashboard.stripe.com/settings/previews). However, when making calls to the Accounts v2 API, preview users need to [specify a preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning).
++The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. All Stripe users can enable Accounts v2 [in their Dashboard](https://dashboard.stripe.com/settings/previews). However, when making calls to the Accounts v2 API, preview users need to [specify a preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning).
+ 
+ The Accounts v2 API uses *configurations* (Account configurations represent role-based functionality that you can enable for accounts, such as merchant, customer, or recipient) to enable functionality for `Account` objects. When using the v2 API, you can represent a customer using an `Account` object instead of a `Customer` object by assigning the [customer configuration](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer) to the `Account`. When making a request that accepts a `Customer` ID as the argument to the `customer` parameter, instead provide the `Account` ID as the argument to the `customer_account` parameter.
+ 
+@@ -11,14 +11,15 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "jenny.rosen@example.com",
+     "display_name": "Jenny Rosen",
+     "identity": {
+         "country": "us",
+         "individual": {
+-            "given_name": "Jenny Rosen"
++            "given_name": "Jenny",
++            "surname": "Rosen"
+         }
+     },
+     "configuration": {
+@@ -43,8 +44,7 @@
+ | --- | --- | --- |
+ | Customer reference | `customer` | `customer_account` |
+ | Customer identification | `cus_xxxxx` | `acct_xxxxx` |
+-| Set billing address | [address](https://docs.stripe.com/api/customers/create.md#create_customer-address) | - [identity.individual.address](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-identity-individual-address) if the entity type is `individual`.
+-- [identity.business_details.address](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-identity-business_details-address) if the entity type is any type other than `individual`. |
++| Set billing address | [address](https://docs.stripe.com/api/customers/create.md#create_customer-address) | - [identity.individual.address](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-identity-individual-address) if the entity type is `individual`. - [identity.business_details.address](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-identity-business_details-address) if the entity type is any type other than `individual`. |
+ | Set shipping address | [shipping](https://docs.stripe.com/api/customers/create.md#create_customer-shipping) | [configuration.customer.shipping](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer-shipping) |
+ 
+ ## Provide an Account as the customer
+@@ -54,8 +54,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "items[0][quantity]=5"
+ ```
+@@ -78,7 +78,7 @@
+ You can also retrieve or update customer-configured Accounts using the `/v1/customers` endpoint.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/customers/acct_1234 \
++curl -X POST https://api.stripe.com/v1/customers/{{CUSTOMER_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -88,9 +88,7 @@
+ 
+ | Action | v1 event | v2 event |
+ | --- | --- | --- |
+-| Customer created | `customer.created` | Accounts v2 sends separate events indicating the account creation and the customer configuration:
+-- `v2.core.account.created`
+-- `v2.core.account[configuration.customer].updated` |
++| Customer created | `customer.created` | Accounts v2 sends separate events indicating the account creation and the customer configuration: - `v2.core.account.created` - `v2.core.account[configuration.customer].updated` |
+ | Billing address updated | `customer.updated` | `v2.core.account[identity].updated` |
+ | Subscription actions | `customer.subscription.[action]` | None; use the v1 event |
+ | Customer deleted | `customer.deleted` | `v2.core.account.closed` |
+@@ -112,19 +110,9 @@
+ 
+ | Use case | v1 endpoint with account ID |
+ | --- | --- |
+-| Manage cash balances | - `v1/customers/acct_xxxxx/cash_balances`
+-- `v1/customers/acct_xxxxx/cash_balances/:id` |
+-| Manage cash balance transactions | - `GET v1/customers/acct_xxxxx/cash_balance_transactions`
+-- `GET v1/customers/acct_xxxxx/cash_balance_transactions/:id`
+-- `POST v1/test_helpers/customers/acct_xxxxx/fund_cash_balance`
+-- `POST v1/customers/acct_xxxxx/funding_instructions`
+-- `GET v1/customers/acct_xxxxx/funding_instructions` |
+-| Manage invoice credit balance
+-
+-For `Account` objects, the [ending_balance](https://docs.stripe.com/api/invoices/object.md?api-version=preview#invoice_object-ending_balance) of the account’s most recently finalized invoice corresponds to the `Customer` object’s `invoice_credit_balance`. | - `POST v1/customers/acct_xxxxx/balance_transactions`
+-- `POST v1/customers/acct_xxxxx/balance_transactions/:id`
+-- `GET v1/customers/acct_xxxxx/balance_transactions/:id`
+-- `GET v1/customers/acct_xxxxx/balance_transactions` |
++| Manage cash balances  For restricted API keys, retrieval requires `customer_read`, and updates require `customer_write`. | - `GET /v1/customers/acct_xxxxx/cash_balance` - `POST /v1/customers/acct_xxxxx/cash_balance` |
++| Manage cash balance transactions | - `GET v1/customers/acct_xxxxx/cash_balance_transactions` - `GET v1/customers/acct_xxxxx/cash_balance_transactions/:id` - `POST v1/test_helpers/customers/acct_xxxxx/fund_cash_balance` - `POST v1/customers/acct_xxxxx/funding_instructions` - `GET v1/customers/acct_xxxxx/funding_instructions` |
++| Manage invoice credit balance  For `Account` objects, the [ending_balance](https://docs.stripe.com/api/invoices/object.md?api-version=preview#invoice_object-ending_balance) of the account’s most recently finalized invoice corresponds to the `Customer` object’s `invoice_credit_balance`. | - `POST v1/customers/acct_xxxxx/balance_transactions` - `POST v1/customers/acct_xxxxx/balance_transactions/:id` - `GET v1/customers/acct_xxxxx/balance_transactions/:id` - `GET v1/customers/acct_xxxxx/balance_transactions` |
+ 
+ ## Customer-Account object property map
+ 

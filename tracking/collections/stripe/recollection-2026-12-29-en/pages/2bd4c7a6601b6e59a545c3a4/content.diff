@@ -1,0 +1,112 @@
+--- raw/stripe-connect-risk-management-settlement-reserves-2026-11-07.md
++++ raw/stripe-connect-risk-management-settlement-reserves-2026-12-29.md
+@@ -12,7 +12,7 @@
+ 
+ Use the Reserves API to identify active settlement plans and inspect their holds and releases.
+ 
+-If you use a restricted API key, grant it `reserve_plan_read`, `reserve_hold_read`, `reserve_release_read`, `balance_amount_read`, and `balance_read` permissions for the requests on this page.
++If you use a restricted API key, grant it the `reserve_read` and `balance_read` permissions for the requests on this page.
+ 
+ ### Identify the reserve
+ 
+@@ -30,7 +30,7 @@
+ {
+   "data": [
+     {
+-      "id": "resplan_61SToUQzaDa1N5nJh412e824LPfdz",
++      "id": "{{RESERVE_PLAN_ID}}",
+       "object": "reserve.plan",
+       "created_by": "stripe",
+       "destination": "settlement_reserved",
+@@ -98,14 +98,14 @@
+ curl -G https://api.stripe.com/v1/reserve/holds \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -d reserve_plan={{RESERVE_PLAN_ID}}
+-```
+-
+-```json
+-{
+-  "data": [
+-    {
+-      "id": "reshold_61SxrUZH1aQJj97WT41Q8rCFhzAUW",
++  -d "reserve_plan={{RESERVE_PLAN_ID}}"
++```
++
++```json
++{
++  "data": [
++    {
++      "id": "{{RESERVE_HOLD_ID}}",
+       "object": "reserve.hold",
+       "amount": 20000,
+       "currency": "usd",
+@@ -114,8 +114,8 @@
+         "release_after": null,
+         "scheduled_release": null
+       },
+-      "reserve_plan": "resplan_61SToUQzaDa1N5nJh412e824LPfdz",
+-      "source_charge": "ch_3Qexample123456789"
++      "reserve_plan": "{{RESERVE_PLAN_ID}}",
++      "source_charge": "{{CHARGE_ID}}"
+     }
+   ],
+   "has_more": false
+@@ -132,21 +132,21 @@
+ curl -G https://api.stripe.com/v1/reserve/releases \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -d reserve_plan={{RESERVE_PLAN_ID}}
+-```
+-
+-```json
+-{
+-  "data": [
+-    {
+-      "id": "resrel_61SxyHbQOe90T6sLB41Q8rCFhzAUW",
++  -d "reserve_plan={{RESERVE_PLAN_ID}}"
++```
++
++```json
++{
++  "data": [
++    {
++      "id": "{{RESERVE_RELEASE_ID}}",
+       "object": "reserve.release",
+       "amount": 20000,
+       "currency": "usd",
+       "destination": "payments",
+       "reason": "plan_disabled",
+       "reserve_hold": null,
+-      "reserve_plan": "resplan_61SToUQzaDa1N5nJh412e824LPfdz"
++      "reserve_plan": "{{RESERVE_PLAN_ID}}"
+     }
+   ],
+   "has_more": false
+@@ -176,7 +176,7 @@
+ curl -G https://api.stripe.com/v1/balance_transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -d source=resrel_61SxyHbQOe90T6sLB41Q8rCFhzAUW
++  -d "source={{RESERVE_RELEASE_ID}}"
+ ```
+ 
+ ```json
+@@ -188,7 +188,7 @@
+       "balance_type": "settlement_reserved",
+       "currency": "usd",
+       "net": -20000,
+-      "source": "resrel_61SxyHbQOe90T6sLB41Q8rCFhzAUW",
++      "source": "{{RESERVE_RELEASE_ID}}",
+       "status": "available",
+       "type": "reserve_release"
+     },
+@@ -199,7 +199,7 @@
+       "currency": "usd",
+       "net": 20000,
+       "reporting_category": "settlement_reserved_funds",
+-      "source": "resrel_61SxyHbQOe90T6sLB41Q8rCFhzAUW",
++      "source": "{{RESERVE_RELEASE_ID}}",
+       "status": "available",
+       "type": "reserved_funds"
+     }

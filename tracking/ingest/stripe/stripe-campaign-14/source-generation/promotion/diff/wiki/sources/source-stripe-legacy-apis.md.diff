@@ -1,0 +1,86 @@
+--- wiki/sources/source-stripe-legacy-apis.md
++++ wiki/sources/source-stripe-legacy-apis.md
+@@ -2,10 +2,16 @@
+ title: "Stripe Legacy APIs"
+ type: source
+ date_ingested: 2026-04-20
+-date_updated: 2026-11-30
++date_updated: 2026-12-01
+ canonical_url: "https://docs.stripe.com/payments/charges-api"
+ original_format: webpage
+ raw_files:
++  - "stripe-api-sources-attach-2026-11-07.md"
++  - "stripe-api-sources-create-2026-11-07.md"
++  - "stripe-api-sources-detach-2026-11-07.md"
++  - "stripe-api-sources-object-2026-11-07.md"
++  - "stripe-api-sources-retrieve-2026-11-07.md"
++  - "stripe-api-sources-update-2026-11-07.md"
+   - "stripe-api-customer-bank-accounts-list-2026-11-07.md"
+   - "stripe-api-customer-bank-accounts-update-2026-11-07.md"
+   - "stripe-api-cards-2026-11-07.md"
+@@ -202,6 +208,52 @@
+ 
+ **Historical method table.** The Sources table lists deprecated local methods in the Sources context, including Alipay, Bancontact, giropay, iDEAL, Przelewy24, WeChat Pay, Sofort and Multibanco. Both captures have malformed table alignment and link the ACH debit authentication and microdeposit entries to ACH with Charges. The separate November transition matrix explicitly lists ACH Direct Debit as supported on Tokens and unsupported on Sources. ACH Credit Transfers are the distinct push example. See [[stripe-ach-direct-debit]] for the current ACH Direct Debit route.
+ 
++- [[raw/stripe-api-sources-2026-11-07]] — Legacy Sources family, state events and receiver refund locators. See the separately dated migration guidance.
++
++### November 2026 Attach a Source API
++
++The [November 7 Attach reference](https://docs.stripe.com/api/sources/attach) documents `POST /v1/customers/{id}/sources`. Supply the Customer ID and the ID of an existing Source in `chargeable` or `pending` status. The API returns the attached Source and accepts an optional metadata map (raw lines 5–25 and 74–85). Pending Sources can be attached under this reference. The older Charge workflow above waits for a chargeable Source.
++
++The `2026-10-28.endive` secret-key example first creates a Customer and ACH Credit Transfer Source. Its test response shows a reusable receiver Source with a Customer and `status=chargeable`, with funds received and zero charged. Attachment does not establish a charge or a change to the Customer's default source (raw lines 9–25 and 29–72). See [[#November 2026 Source Object]] for the legacy object and [[source-stripe-payment-methods#Attach a PaymentMethod API]] for the separate current operation.
++
++### November 2026 Create a Source API
++
++The [November 7 Create reference](https://docs.stripe.com/api/sources/create) documents `POST /v1/sources` in the legacy Sources API. `type` is required unless both `customer` and `original_source` are supplied. If the original instrument is a non-Source object such as a Card, supply its Customer. A supplied `token` overrides matching Source parameters (raw lines 5–18, 76–77 and 95–117). See [Cloning card Sources](https://docs.stripe.com/sources/connect.md#cloning-card-sources) for the separate route.
++
++The `amount` is required for a `single_use` Source and unsupported for the receiver type, where the amount may be determined when funds land. Stripe generally infers `flow` unless a type supports multiple flows. `receiver` parameters apply only to receiver flow, `redirect` parameters are required for redirect flow, and `source_order` is required before charging a transactional credit Source. An incompatible `usage` returns an error (raw lines 70–87 and 101–127).
++
++The `2026-10-28.endive` secret-key request shows ACH Credit Transfer. Its non-live response is `pending`, `reusable` and `receiver`, with no funds received or charged in the illustration (raw lines 9–66). See [[#Sources API Concepts]] for the dated migration and new-integration boundary.
++
++### November 2026 Detach a Source API
++
++The [November 7 Detach reference](https://docs.stripe.com/api/sources/detach) documents `DELETE /v1/customers/{customer_id}/sources/{id}`. Supply both the Customer and Source IDs. The endpoint detaches the Source, changes its status to `consumed` so it can no longer create a charge, and returns the detached object (raw lines 5–7, 18–24 and 73–80). This operation belongs to the legacy Sources flow.
++
++The `2026-10-28.endive` secret-key example lists Customer and ACH Credit Transfer Source creation without an attachment step. Its test-mode response shows `consumed` while still displaying a `customer` ID and `usage=reusable`. The fixture leaves the post-detach association representation unresolved. The reference supplies no repeat-call or reattachment contract (raw lines 9–24, 28–71 and 73–80). See [[#November 2026 Source Object]] for Source states.
++
++### November 2026 Source Object
++
++The [November 7 Source object reference](https://docs.stripe.com/api/sources/object) describes the legacy `source` object. Only a `chargeable` Source can create a Charge. The other statuses are `canceled`, `consumed`, `failed` and `pending`. The separate [[#November 2026 Attach a Source API|Attach API]] accepts `pending` or `chargeable` Sources. Transactional-credit Sources require `source_order` before charging (Object raw lines 111–118, Attach raw line 7).
++
++`single_use` Sources require `amount` in the currency's smallest unit and `currency`. An incompatible `usage` returns an error. The object provides `client_secret` for retrieval with a publishable key and describes `customer` as the ID associated with attachment. Authentication details are scoped to the applicable `code_verification`, `receiver` or `redirect` flow. See raw lines 63–73 for the Source's own nullable `allow_redisplay` field and `unspecified` default, and lines 120–138 for the type-specific attributes (Object raw lines 75–94, 102–109 and 140–141).
++
++The non-live ACH Credit Transfer fixture shows `pending`, `reusable` and `receiver` with zero received, charged or returned. The object reference leaves live availability and migration timing to the separate dated Sources notices (Object raw lines 9–53).
++
++- [[source-stripe-legacy-apis#November 2026 Detach a Source API]] — The object says `customer` is absent if a Source has not been attached (object raw line 91). The non-live Detach response still shows a Customer ID with `consumed`, leaving its post-detach meaning unresolved (Detach raw lines 66–69).
++
++### November 2026 Retrieve a Source API
++
++The [November 7 Retrieve reference](https://docs.stripe.com/api/sources/retrieve) documents `GET /v1/sources/{id}` for the current data of a previously created legacy Source. Use the required Source ID from creation. A valid identifier returns a Source, and a publishable-key retrieval also requires the Source's `client_secret` (raw lines 5–7, 18–22 and 72–82). See [[source-stripe-api-authentication]] for general API authentication and [[#November 2026 Source Object]] for Source fields.
++
++The `2026-10-28.endive` example creates an ACH Credit Transfer Source and retrieves it with a secret-key placeholder. Its test response shows a `pending`, `reusable` receiver Source and zero funds received, charged or returned. The reference leaves invalid-ID and authentication error details unspecified (raw lines 9–22, 26–70 and 72–82). The Sources migration and new-integration notices above govern the legacy context.
++
++### November 2026 Update a Source API
++
++The [November 7 Update reference](https://docs.stripe.com/api/sources/update) documents `POST /v1/sources/{id}` for a legacy Source. The ID is required. The endpoint applies supplied parameters and leaves omitted parameters unchanged. It takes `metadata` and `owner`, and permits type-specific changes for selected methods. Success returns the Source. Invalid update parameters raise an error (raw lines 5–9, 18–25 and 77–99).
++
++The schema also lists `amount`, `mandate` and `source_order`. The order records items and shipping and is required before charging transactional credit Sources such as the listed Klarna example. Empty metadata values clear a key or the full map, depending on which field is empty (raw lines 82–95).
++
++The `2026-10-28.endive` secret-key request changes only metadata on an ACH Credit Transfer Source. Its test-mode fixture shows `pending` and `reusable`, with no amount charged. See [[#Sources API Concepts]] for the dated migration and new-integration scope and [[#November 2026 Source Object]] for the separate lifecycle fields (raw lines 11–25 and 29–75).
++
+ ## Migration Guide (Charges → Payment Intents)
+ 
+ The [migration guide](https://docs.stripe.com/payments/payment-intents/migration) captured 2026-04-20 and 2026-11-07 describes parallel adoption while transitioning an existing cards/Charges integration. It recommends upgrading the API version and client SDK, updating Charge reads where applicable, migrating the payment flow and saved-card handling, and validating authentication in a sandbox. Before API version 2019-02-11, `requires_source` and `requires_source_action` correspond to `requires_payment_method` and `requires_action`. The iOS and Android links route to separate guides. The November quickstart link is for Checkout Sessions with Payment Element and its own confirmation flow. Parallel adoption guidance does not extend to new Charges payment creation.
+@@ -242,6 +294,12 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-sources-attach-2026-11-07|Attach a Source API, captured 2026-11-07]]
++- [[raw/stripe-api-sources-create-2026-11-07|Create a Source API, captured 2026-11-07]]
++- [[raw/stripe-api-sources-detach-2026-11-07|Detach a Source API, captured 2026-11-07]]
++- [[raw/stripe-api-sources-object-2026-11-07|Source object API, captured 2026-11-07]]
++- [[raw/stripe-api-sources-retrieve-2026-11-07|Retrieve a Source API, captured 2026-11-07]]
++- [[raw/stripe-api-sources-update-2026-11-07|Update a Source API, captured 2026-11-07]]
+ - [[raw/stripe-api-customer-bank-accounts-list-2026-11-07|2026-11-07 List a Customer’s bank accounts API reference]]
+ - [[raw/stripe-api-customer-bank-accounts-update-2026-11-07|2026-11-07 Update a Customer’s bank account API reference]]
+ - [[raw/stripe-api-cards-2026-11-07|Legacy Cards API overview, 2026-11-07]]

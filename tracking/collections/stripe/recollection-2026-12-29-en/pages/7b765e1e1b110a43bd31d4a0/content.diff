@@ -1,0 +1,75 @@
+--- raw/stripe-mobile-digital-goods-customer-portal-2026-11-07.md
++++ raw/stripe-mobile-digital-goods-customer-portal-2026-12-29.md
+@@ -17,7 +17,7 @@
+ 
+ - Set up a customer portal page that customers can use to manage subscriptions
+ - Use *universal links* (Use Universal links on iOS and macOS to link directly to in-app content. They're standard HTTPS links, so the same URL works for your website and your app) to redirect users back to your app from the customer portal
+-- Monitor *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to update your customer’s subscription status
++- Monitor *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to update your customer’s subscription status
+ 
+ ## What isn’t covered 
+ 
+@@ -91,21 +91,20 @@
+ 
+ Next, install the Stripe CLI. The CLI provides the [webhook](https://docs.stripe.com/webhooks.md#test-webhook) testing that you need.
+ 
+-Install the Stripe CLI with [npm](https://www.npmjs.com/):
++Install the Stripe CLI by running the script for your operating system:
++
++#### macOS or Linux
+ 
+ ```bash
+-npm install -g @stripe/cli@latest
+-```
+-
+-After installation, log in to your Stripe account:
++curl -fsSL https://cli.stripe.com/install.sh | sh
++export PATH="$HOME/.stripe/bin:$PATH"
++```
++
++After the installation finishes, log in to your Stripe account:
+ 
+ ```bash
+ stripe login
+ ```
+-
+-After you install the CLI, you can also install [agent tooling](https://docs.stripe.com/cli/agent/setup), or set up [autocompletion](https://docs.stripe.com/cli/completion).
+-
+-> For more installation options for Windows, macOS, Linux, and Docker, see the [Stripe CLI readme](https://github.com/stripe/stripe-cli#installation) on GitHub.
+ 
+ ### Client-side 
+ 
+@@ -164,7 +163,7 @@
+ app.get('/customer_portal_url', async (req, res) => {
+ 
+   // Replace this with your actual customer lookup logic
+-  const customerId = 'cus_...'; // Get this from your database
++  const customerId = '{{CUSTOMER_ID}}'; // Get this from your database
+ 
+   const billingSession = await stripe.billingPortal.sessions.create({
+     customer: customerId,
+@@ -271,7 +270,7 @@
+ 
+ ## Handle changes to customer subscription status [Server-side]
+ 
+-When customers make changes to their subscription status through the customer portal, Stripe sends you *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests), such as `customer.subscription.created`, `customer.subscription.deleted`, and `customer.subscription.updated`. For a full list of events and information about them, see [Using webhooks with subscriptions](https://docs.stripe.com/billing/subscriptions/webhooks.md). Make sure you handle all events necessary to accurately monitor the statuses of the subscriptions you’ve configured.
++When customers make changes to their subscription status through the customer portal, Stripe sends you *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination), such as `customer.subscription.created`, `customer.subscription.deleted`, and `customer.subscription.updated`. For a full list of events and information about them, see [Using webhooks with subscriptions](https://docs.stripe.com/billing/subscriptions/webhooks.md). Make sure you handle all events necessary to accurately monitor the statuses of the subscriptions you’ve configured.
+ 
+ For testing purposes, you can monitor events in the [Dashboard](https://dashboard.stripe.com/events) or using the [Stripe CLI](https://docs.stripe.com/webhooks.md#test-webhook). For production, set up a webhook endpoint and subscribe to appropriate event types. If you don’t know your `STRIPE_WEBHOOK_SECRET` key, click the [webhook](https://dashboard.stripe.com/webhooks) link in the Dashboard to view it.
+ 
+@@ -315,13 +314,13 @@
+   }
+   switch (eventType) {
+     case 'customer.subscription.created': {
+-      const subscription = event.data.object;
++      const subscription = data.object;
+       const customerId = subscription.customer;
+       myUserDB.setUserSubscriptionIsActive(customerId, true);
+       break;
+     }
+     case 'customer.subscription.deleted': {
+-      const subscription = event.data.object;
++      const subscription = data.object;
+       const customerId = subscription.customer;
+       myUserDB.setUserSubscriptionIsActive(customerId, false);
+       break;

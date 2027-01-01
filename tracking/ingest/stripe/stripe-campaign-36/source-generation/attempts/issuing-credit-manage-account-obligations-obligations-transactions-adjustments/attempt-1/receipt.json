@@ -1,0 +1,54 @@
+{
+  "job_id": "issuing-credit-manage-account-obligations-obligations-transactions-adjustments",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Obligation amounts, transactions, and adjustments\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/manage-account-obligations/obligations-transactions-adjustments\"\nraw_files:\n  - \"stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, funding-obligations, credit-ledger]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes FundingObligation readback and off-card ledger adjustments for connected accounts using the Issuing Credit beta. Its v1 examples send the connected account’s `Stripe-Account` header and `2026-10-28.preview` with `issuing_credit_beta=v1`. It says there is at most one pending obligation per connected account. Its current-period List example uses `limit=1` and shows a finalized `unpaid` item, and its separate past-due example sends `status=past_due`. See [[source-stripe-issuing-credit-manage-account-obligations#Status and lookup|obligation lifecycle and lookup]] (adjustments guide raw lines 5–50).\n\n## Record off-card adjustments\n\nCredit adjustments reduce what the connected account owes and increase available credit. The guide’s general debit description says debits increase the amount owed and decrease available credit. These adjustments are book entries with no funds moved by recording them. The example’s debit correction increases the obligation from USD 50 to USD 70 and also shows available credit rising from USD 950 to USD 970. The capture leaves this difference from the stated debit direction unresolved (raw lines 52–85).\n\nThe example creates an adjustment on `/v1/issuing/credit_ledger_adjustments` with `amount_type`, amount, currency, reason, and the obligation ID. List adjustments in the connected-account context and filter by `funding_obligation`. Confirm `amount_outstanding` on the related FundingObligation through Retrieve or `issuing_funding_obligation.updated`. See [[source-stripe-issuing-credit-available-credit|the separate Credit Ledger available-credit readback]] (adjustments guide raw lines 83–149).\n\n## Statement activity and events\n\nUse `credit_ledger_entries` with the obligation ID and pagination to assemble a statement spanning authorizations, cleared card transactions, repayments, and off-card entries. The example distinguishes source types `issuing_transaction` and `issuing_credit_ledger_adjustment`. If no ledger adjustments are used, the guide also shows the ordinary [[raw/stripe-api-issuing-transactions-list-2026-11-07|Issuing Transaction List]] filtered by `funding_obligation_for_account`. See [[source-stripe-api-issuing-transactions-object#Links and optional fields|generic Transaction object links]] and [[stripe-issuing#Authorizations and transactions]] (adjustments guide raw lines 151–243).\n\nThe guide names `issuing_funding_obligation.created` for new period obligations, `issuing_funding_obligation.updated` for obligation status, amount, or repayment changes, and `issuing_credit_ledger_adjustment.created` for new adjustments (raw lines 245–251).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "They *increase* the connected account’s available credit.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:62"
+    },
+    {
+      "text": "They *decrease* the connected account’s available credit.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:66"
+    },
+    {
+      "text": "No real funds are moved during this process.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:72"
+    },
+    {
+      "text": "card-based transaction authorizations, cleared transactions, repayments, and",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:153"
+    },
+    {
+      "text": "Triggers whenever a new adjustment to a `FundingObligation` is created.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:251"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-credit-manage-account-obligations-obligations-transactions-adjustments-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-issuing-credit-obligation-adjustments]] — November 2026 Issuing Credit obligation book adjustments and consolidated ledger readback across card and off-card activity.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The illustrative debit row’s available-credit increase conflicts with the guide’s stated debit direction."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md",
+  "raw_sha256": "5cd4fe88a923ef1966f0db0018406c3d19f5a9e0aaf97c1c9cd40eb325e9feb3",
+  "status": "candidate_ready"
+}

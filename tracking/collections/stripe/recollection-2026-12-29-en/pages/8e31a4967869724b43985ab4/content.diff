@@ -1,0 +1,85 @@
+--- raw/stripe-reports-payout-reconciliation-2026-11-07.md
++++ raw/stripe-reports-payout-reconciliation-2026-12-29.md
+@@ -6,20 +6,20 @@
+ 
+ The [Payout reconciliation](https://dashboard.stripe.com/reports/reconciliation) report helps you match the payouts you receive in your bank account with the batches of payments and other transactions that they relate to.
+ 
+-The payout reconciliation report is only available for users with [**automatic payouts** enabled](https://dashboard.stripe.com/settings/settlement), or a platform on manual payouts whose Connected Accounts have automatic payouts enabled, and is optimized for users who prefer to reconcile the [transactions](https://support.stripe.com/questions/find-what-transactions-were-included-in-or-impacted-a-payout-amount) included in each payout as a settlement batch. If you use manual payouts (and are not a platform whose Connected Accounts have automatic payouts enabled) or prefer to track and reconcile your Stripe balance like a bank account, see the [Balance](https://docs.stripe.com/reports/balance.md) report instead. To help you decide which report is right for you, see the [guide for selecting reports](https://docs.stripe.com/reports/select-a-report.md#reconciliation).
++The payout reconciliation report is only available if you have [Automatic payouts](https://dashboard.stripe.com/settings/settlement) enabled, or if you’re a platform on manual payouts whose Connected Accounts have automatic payouts enabled. Use it if you prefer to reconcile the [transactions](https://support.stripe.com/questions/find-what-transactions-were-included-in-or-impacted-a-payout-amount) included in each payout as a settlement batch. If you use manual payouts (and aren’t a platform whose Connected Accounts have automatic payouts enabled) or prefer to track and reconcile your Stripe balance like a bank account, see the [Balance](https://docs.stripe.com/reports/balance.md) report instead. To help you decide which report is right for you, see the [guide for selecting reports](https://docs.stripe.com/reports/select-a-report.md#reconciliation).
+ 
+ > You control the timing and amount of instant payouts, so Stripe can’t identify which transactions are included in each payout. You’re responsible for reconciling instant payouts against your transaction history.
+ 
+ To find the transactions included in a payout:
+ 
+ 1. Open the [Payout reconciliation report](https://dashboard.stripe.com/reports/reconciliation).
+-2. Use the [controls](https://docs.stripe.com/reports/options.md) to select a date range that includes the payout’s estimated arrival date. If you aren’t sure of the date, widen the range. See [Payout timing and report availability](https://docs.stripe.com/reports/payout-reconciliation.md#payout-timing-and-report-availability) for details.
++2. Use the [controls](https://docs.stripe.com/reports/options.md) to select a date range that includes the date and time the payout affects your Stripe balance. Don’t use the date and time the payout is expected to arrive in your bank account. If you aren’t sure when the payout affects your Stripe balance, widen the range. See [Payout timing and report availability](https://docs.stripe.com/reports/payout-reconciliation.md#payout-timing-and-report-availability) for details.
+ 3. Find the payout in the **Payout reconciliation** section.
+ 4. Download the **Itemized** CSV to review every payment, refund, dispute, fee, and other balance transaction included in the payout.
+ 
+ The **Balance summary** section shows your starting and ending Stripe balance for the selected date range, along with a high-level summary of your activity during the period.
+ 
+-The **Payout reconciliation** section provides a breakdown of the automatic payouts in the selected date range. The [transactions](https://support.stripe.com/questions/find-what-transactions-were-included-in-or-impacted-a-payout-amount) included in each payout are grouped by [reporting category](https://docs.stripe.com/reports/reporting-categories.md), such as charges, refunds, and fees.
++The **Payout reconciliation** section provides a breakdown of automatic payouts that affect your Stripe balance during the selected date range, not payouts received by your bank during that range. The [transactions](https://support.stripe.com/questions/find-what-transactions-were-included-in-or-impacted-a-payout-amount) included in each payout are grouped by [reporting category](https://docs.stripe.com/reports/reporting-categories.md), such as charges, refunds, and fees.
+ 
+ The **Failed payouts** section provides a breakdown of failed automatic payouts, if any. This section is only visible if there are failed automatic payouts in the selected time range.
+ 
+@@ -42,7 +42,15 @@
+ 
+ ## Payout timing and report availability
+ 
+-The report groups a payout by the estimated arrival date shown on the [Payouts page](https://dashboard.stripe.com/payouts), not the date your bank posts the deposit. Use the estimated arrival date when selecting the report’s date range. The payout schedule determines when Stripe sends funds to your bank, and weekends, holidays, and bank processing can affect when the funds arrive. Learn more about [payout schedules and timing](https://docs.stripe.com/payouts.md#payout-schedule).
++The report groups an automatic payout by the date and time the payout affects your Stripe balance: the `available_on` timestamp of the payout’s associated payout balance transaction. This differs from the `available_on` timestamp of each itemized transaction included in the payout. It isn’t the date and time the payout is expected to arrive in your bank account or confirmation that your bank received the funds.
++
++For the Reporting API, a payout must satisfy `interval_start <= payout_balance_transaction.available_on < interval_end`, along with the report’s other eligibility conditions. The start is inclusive and the end is exclusive. Here, `payout_balance_transaction` means the payout’s balance transaction, not an itemized transaction row.
++
++In report versions that support `timezone`, this parameter formats `automatic_payout_effective_at` in the requested time zone, or UTC if omitted. It doesn’t reinterpret the API timestamps you supply for `interval_start` and `interval_end`. The `automatic_payout_effective_at_utc` column always displays UTC. Legacy versions without time zone support display `automatic_payout_effective_at` in UTC.
++
++For example, consider a payout that affects your Stripe balance on July 31, 2025 at 14:00 UTC. It’s expected to arrive in your bank account on August 1, 2025. It belongs to the July UTC interval `[July 1, 2025 00:00 UTC, August 1, 2025 00:00 UTC)`, assuming it meets the report’s other eligibility conditions.
++
++Match report rows to payouts using `automatic_payout_id` instead of assuming that report dates coincide with the dates payouts arrive in your bank account. The payout schedule determines when Stripe sends funds to your bank, and weekends, holidays, and bank processing can affect when the funds arrive. Learn more about [payout schedules and timing](https://docs.stripe.com/payouts.md#payout-schedule).
+ 
+ Report data follows a separate processing schedule, so a payout might arrive before its reconciliation data is ready. See [report data availability](https://docs.stripe.com/reports/options.md#data-availability) for processing times and exceptions.
+ 
+@@ -88,8 +96,8 @@
+ 
+ | Column name | Default | Description |
+ | --- | --- | --- |
+-| automatic_payout_effective_at | ✓ | The date we expect this [automatic payout](https://stripe.com/docs/payouts#payout-schedule) to arrive in your bank account, in the requested time zone, or UTC if not provided. This is also when the paid-out funds are deducted from your Stripe balance. |
+-| automatic_payout_effective_at_utc |  | The date we expect this [automatic payout](https://stripe.com/docs/payouts#payout-schedule) to arrive in your bank account, in UTC. This is also when the paid-out funds are deducted from your Stripe balance. |
++| automatic_payout_effective_at | ✓ | The date and time the automatic payout affects your Stripe balance, from its payout balance transaction's `available_on`, not the itemized transaction's `available_on`. Displayed in the requested time zone, or UTC if you omit `timezone`. `timezone` formats this output without reinterpreting API interval timestamps. Payouts must satisfy `interval_start <= payout_balance_transaction.available_on < interval_end`, along with the report's other eligibility conditions. This isn't the date and time the payout is expected to arrive in your bank account or confirmation of bank receipt. |
++| automatic_payout_effective_at_utc |  | The date and time the automatic payout affects your Stripe balance, from its payout balance transaction's `available_on`, not the itemized transaction's `available_on`. Always displayed in UTC. Payouts must satisfy `interval_start <= payout_balance_transaction.available_on < interval_end`, along with the report's other eligibility conditions. This isn't the date and time the payout is expected to arrive in your bank account or confirmation of bank receipt. |
+ | automatic_payout_id | ✓ | ID of the automatically created payout associated with this balance transaction (only set if your account is on an [automatic payout schedule](https://stripe.com/docs/payouts#payout-schedule)). |
+ | available_on | ✓ | The date the balance transaction's net funds will become available in the Stripe balance. Dates in the requested time zone, or UTC if not provided. |
+ | available_on_utc |  | The date the balance transaction's net funds will become available in the Stripe balance. Dates in UTC. |
+@@ -161,6 +169,8 @@
+ | source_id |  | The Stripe object to which this transaction is related. |
+ | statement_descriptor |  | The dynamic statement descriptor or suffix specified when the related charge was created. |
+ | subscription_id |  | Unique ID for the subscription associated with this balance transaction. Available for charges, refunds, and disputes made in connection with a Stripe Billing subscription. |
++| terminal_location_id |  | Terminal location ID, if the related payment was created with a Terminal reader. |
++| terminal_reader_id |  | Terminal reader ID, if the related payment was created with a Terminal reader. |
+ | trace_id |  | [Trace ID](https://stripe.com/docs/payouts/trace-id) is a unique identifier generated by bank for the Stripe payouts. Used by banks to locate specific transfers, sometimes referred to as a Reference number. |
+ | trace_id_status |  | The status of the trace ID. Either `pending`, `unsupported` or `supported`. |
+ | transfer_metadata[key] |  | Metadata associated with the related transfer object, if any. API requests including this column must specify a metadata key in brackets. This column can be specified multiple times to retrieve data from additional metadata keys. |
+@@ -185,8 +195,8 @@
+ 
+ | Column name | Default | Description |
+ | --- | --- | --- |
+-| automatic_payout_effective_at | ✓ | The date we expect this [automatic payout](https://stripe.com/docs/payouts#payout-schedule) to arrive in your bank account, in the requested time zone, or UTC if not provided. This is also when the paid-out funds are deducted from your Stripe balance. |
+-| automatic_payout_effective_at_utc |  | The date we expect this [automatic payout](https://stripe.com/docs/payouts#payout-schedule) to arrive in your bank account, in UTC. This is also when the paid-out funds are deducted from your Stripe balance. |
++| automatic_payout_effective_at | ✓ | The date and time the automatic payout affects your Stripe balance, from its payout balance transaction's `available_on`, not the itemized transaction's `available_on`. Displayed in the requested time zone, or UTC if you omit `timezone`. `timezone` formats this output without reinterpreting API interval timestamps. Payouts must satisfy `interval_start <= payout_balance_transaction.available_on < interval_end`, along with the report's other eligibility conditions. This isn't the date and time the payout is expected to arrive in your bank account or confirmation of bank receipt. |
++| automatic_payout_effective_at_utc |  | The date and time the automatic payout affects your Stripe balance, from its payout balance transaction's `available_on`, not the itemized transaction's `available_on`. Always displayed in UTC. Payouts must satisfy `interval_start <= payout_balance_transaction.available_on < interval_end`, along with the report's other eligibility conditions. This isn't the date and time the payout is expected to arrive in your bank account or confirmation of bank receipt. |
+ | automatic_payout_id | ✓ | ID of the automatically created payout associated with this balance transaction (only set if your account is on an [automatic payout schedule](https://stripe.com/docs/payouts#payout-schedule)). |
+ | available_on | ✓ | The date the balance transaction's net funds will become available in the Stripe balance. Dates in the requested time zone, or UTC if not provided. |
+ | available_on_utc |  | The date the balance transaction's net funds will become available in the Stripe balance. Dates in UTC. |
+@@ -278,8 +288,8 @@
+ 
+ | Column name | Default | Description |
+ | --- | --- | --- |
+-| automatic_payout_effective_at | ✓ | The date we expect this [automatic payout](https://stripe.com/docs/payouts#payout-schedule) to arrive in your bank account, in the requested timezone, or UTC if not provided. This is also when the paid-out funds are deducted from your Stripe balance. |
+-| automatic_payout_effective_at_utc |  | The date we expect this [automatic payout](https://stripe.com/docs/payouts#payout-schedule) to arrive in your bank account, in UTC. This is also when the paid-out funds are deducted from your Stripe balance. |
++| automatic_payout_effective_at | ✓ | The date and time the associated automatic payout affects your Stripe balance, when present, from its payout balance transaction's `available_on`, not the itemized transaction's `available_on`. Displayed in the requested time zone, or UTC if you omit `timezone`. This isn't the date and time the payout is expected to arrive in your bank account or confirmation of bank receipt. |
++| automatic_payout_effective_at_utc |  | The date and time the associated automatic payout affects your Stripe balance, when present, from its payout balance transaction's `available_on`, not the itemized transaction's `available_on`. Always displayed in UTC. This isn't the date and time the payout is expected to arrive in your bank account or confirmation of bank receipt. |
+ | automatic_payout_id | ✓ | ID of the automatically created payout associated with this balance transaction (only set if your account is on an [automatic payout schedule](https://stripe.com/docs/payouts#payout-schedule)). |
+ | available_on | ✓ | The date the balance transaction's net funds will become available in the Stripe balance. Dates in the requested timezone, or UTC if not provided. |
+ | available_on_utc |  | The date the balance transaction's net funds will become available in the Stripe balance. Dates in UTC. |

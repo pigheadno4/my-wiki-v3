@@ -1,0 +1,211 @@
+{
+  "order": {
+    "job_id": "tax-ship-from-address",
+    "canonical_url": "https://docs.stripe.com/tax/ship-from-address",
+    "raw_path": "raw/stripe-tax-ship-from-address-2026-11-07.md",
+    "raw_sha256": "9c0d2fa31ebc458d17bbbecf1f0ed3e1e51ec7e8529919c705a94b571259e32d",
+    "raw_lines": 118,
+    "complete_lines": [
+      1,
+      118
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-tax",
+      "stripe-subscriptions",
+      "stripe-payment-links",
+      "stripe-address-element",
+      "stripe-tax-id-element",
+      "stripe-tax-reporting-forms"
+    ],
+    "sources": [
+      "source-stripe-tax",
+      "source-stripe-tax-address-resolution",
+      "source-stripe-tax-ai",
+      "source-stripe-address-element",
+      "source-stripe-api-tax-calculations-create"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "tax-ship-from-address",
+          "start": 1797947676.306027,
+          "end": 1797947708.82436,
+          "model": "gpt-6.3-astra",
+          "kind": "triage",
+          "effort": "low",
+          "elapsed": 32.518332958221436,
+          "bytes": 27401,
+          "usage": {
+            "input_tokens": 22860,
+            "cached_input_tokens": 16000,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 708,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "e6aa00a851649b3bf5964e6fe90e4affefd4b0122a673a1ec56da2b48205c9a8",
+          "session_sha256": "c0249d0576da7909e0dd5157e4d324dd03be5a7520dad01102bbb2df23916975",
+          "answer_sha256": "a77d08fcdb4472b5a2c19b6fe4779bd31dfca2bed45b28a98ea67544711c7b4e"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Ship-from addresses aren’t available with Payment Links, Checkout, Billing, or Invoicing integrations.",
+              "location": "L21"
+            },
+            {
+              "text": "The `ship_from_details.address` object requires a `country` field. For US addresses, you must also include `postal_code`.",
+              "location": "L37"
+            },
+            {
+              "text": "If you provide an unrecognized ship-from address, Stripe returns a `shipping_address_invalid` error.",
+              "location": "L69"
+            },
+            {
+              "text": "For transactions where all parties are outside the US, the ship-from address always takes priority over the head office address.",
+              "location": "L92"
+            },
+            {
+              "text": "If you sell a combination of products that require different origin locations, split the transaction.",
+              "location": "L106"
+            }
+          ],
+          "q1": "The November 7, 2026 guide distinguishes the configured head office default, per-transaction shipping origin and customer destination (L9–17, L73–75). Ship-from was documented only for the standalone Tax API, excluding Payment Links, Checkout, Billing and Invoicing. Other integrations had a preview request form, with no evidence of granted access or implementation behavior (L21–33, L107). Calculation creation accepts `ship_from_details.address` with a two-letter ISO country code and a postal code for US addresses. State, city, line1 and line2 are optional. An unrecognized address returns `shipping_address_invalid` (L37–69). When all three locations are in the US, apply the same-state sourcing rule first (Texas), then the intrastate rule when the ship-from and customer states match and differ from the head office state (Arizona, Missouri, Ohio, Tennessee, Utah and Virginia), otherwise use the head office (L79–88). With all parties outside the US, ship-from takes priority. EU-origin businesses using IOSS must supply it for goods shipped from outside the EU to EU customers (L92–94). For mixed US and non-US locations, a US head office and US customer with foreign shipment origin use the head office. A foreign head office with US shipment origin and customer in the same one of the six listed states uses the customer address as origin. Other mixed combinations use ship-from (L98–102). Only one origin applies per transaction, so products requiring different origins must be split (L106).",
+          "q2": "Source required under stripe-tax. The existing source-stripe-api-tax-calculations-create identifies the optional shipping origin parameter but does not cover the jurisdiction-specific origin selection, destination-as-origin exception, IOSS requirement, invalid-address error or transaction splitting (L37–106). The general source-stripe-tax overview and source-stripe-tax-address-resolution preview address different scopes. The supplied Tax AI and Address Element entries provide no matching coverage. A dedicated guide should preserve the dated state lists, ordered conditions, standalone API restriction and preview uncertainty (L21–33, L79–107). The related links at L109–118 provide navigation only.",
+          "disposition": "source_required",
+          "needs_summary": true,
+          "concept": "stripe-tax",
+          "target": "new",
+          "navigation_caption": "",
+          "scope_terms": []
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "tax-ship-from-address",
+          "start": 1797947708.82692,
+          "end": 1797947734.219636,
+          "model": "gpt-6.3-astra",
+          "kind": "triage-review",
+          "effort": "medium",
+          "elapsed": 25.39271593093872,
+          "bytes": 33565,
+          "usage": {
+            "input_tokens": 25939,
+            "cached_input_tokens": 17792,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 123,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "31a91a325060fbf475e5f26c3970689bbb9c2dab8a8f612cf516d0b00a91f9e1",
+          "session_sha256": "60d6afe55042899ae1ec9ef1f303fadbe6224ce9bde2f896587af9ccfee177ab",
+          "answer_sha256": "211d886bcd052e72f8dd34235c24a3864818e484ce0fd6da05825f1bc35691c9"
+        },
+        "result": {
+          "job_id": "tax-ship-from-address",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "Both answers accurately capture the dated integration restrictions, preview uncertainty, address requirements, error behavior, jurisdiction-specific origin rules, IOSS requirement and transaction-splitting limitation. All five quotes match the raw. The supplied existing routes do not establish equivalent coverage of origin selection. A new source under stripe-tax is justified. The capture has no variant selector, so the empty navigation fields are appropriate.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": []
+        }
+      },
+      "receipt": {
+        "quotes": [
+          {
+            "text": "Ship-from addresses aren’t available with Payment Links, Checkout, Billing, or Invoicing integrations.",
+            "location": "L21"
+          },
+          {
+            "text": "The `ship_from_details.address` object requires a `country` field. For US addresses, you must also include `postal_code`.",
+            "location": "L37"
+          },
+          {
+            "text": "If you provide an unrecognized ship-from address, Stripe returns a `shipping_address_invalid` error.",
+            "location": "L69"
+          },
+          {
+            "text": "For transactions where all parties are outside the US, the ship-from address always takes priority over the head office address.",
+            "location": "L92"
+          },
+          {
+            "text": "If you sell a combination of products that require different origin locations, split the transaction.",
+            "location": "L106"
+          }
+        ],
+        "q1": "The November 7, 2026 guide distinguishes the configured head office default, per-transaction shipping origin and customer destination (L9–17, L73–75). Ship-from was documented only for the standalone Tax API, excluding Payment Links, Checkout, Billing and Invoicing. Other integrations had a preview request form, with no evidence of granted access or implementation behavior (L21–33, L107). Calculation creation accepts `ship_from_details.address` with a two-letter ISO country code and a postal code for US addresses. State, city, line1 and line2 are optional. An unrecognized address returns `shipping_address_invalid` (L37–69). When all three locations are in the US, apply the same-state sourcing rule first (Texas), then the intrastate rule when the ship-from and customer states match and differ from the head office state (Arizona, Missouri, Ohio, Tennessee, Utah and Virginia), otherwise use the head office (L79–88). With all parties outside the US, ship-from takes priority. EU-origin businesses using IOSS must supply it for goods shipped from outside the EU to EU customers (L92–94). For mixed US and non-US locations, a US head office and US customer with foreign shipment origin use the head office. A foreign head office with US shipment origin and customer in the same one of the six listed states uses the customer address as origin. Other mixed combinations use ship-from (L98–102). Only one origin applies per transaction, so products requiring different origins must be split (L106).",
+        "q2": "Source required under stripe-tax. The existing source-stripe-api-tax-calculations-create identifies the optional shipping origin parameter but does not cover the jurisdiction-specific origin selection, destination-as-origin exception, IOSS requirement, invalid-address error or transaction splitting (L37–106). The general source-stripe-tax overview and source-stripe-tax-address-resolution preview address different scopes. The supplied Tax AI and Address Element entries provide no matching coverage. A dedicated guide should preserve the dated state lists, ordered conditions, standalone API restriction and preview uncertainty (L21–33, L79–107). The related links at L109–118 provide navigation only.",
+        "disposition": "source_required",
+        "needs_summary": true,
+        "concept": "stripe-tax",
+        "target": "new",
+        "navigation_caption": "",
+        "scope_terms": [],
+        "quote_lines": [
+          {
+            "text": "Ship-from addresses aren’t available with Payment Links, Checkout, Billing, or Invoicing integrations.",
+            "locator": "L21"
+          },
+          {
+            "text": "The `ship_from_details.address` object requires a `country` field. For US addresses, you must also include `postal_code`.",
+            "locator": "L37"
+          },
+          {
+            "text": "If you provide an unrecognized ship-from address, Stripe returns a `shipping_address_invalid` error.",
+            "locator": "L69"
+          },
+          {
+            "text": "For transactions where all parties are outside the US, the ship-from address always takes priority over the head office address.",
+            "locator": "L92"
+          },
+          {
+            "text": "If you sell a combination of products that require different origin locations, split the transaction.",
+            "locator": "L106"
+          }
+        ],
+        "variant_labels": [],
+        "job_id": "tax-ship-from-address",
+        "attempt": 1,
+        "mode": "full",
+        "raw_path": "raw/stripe-tax-ship-from-address-2026-11-07.md",
+        "raw_sha256": "9c0d2fa31ebc458d17bbbecf1f0ed3e1e51ec7e8529919c705a94b571259e32d",
+        "canonical_url": "https://docs.stripe.com/tax/ship-from-address",
+        "complete_lines": [
+          1,
+          118
+        ]
+      },
+      "grounding": [
+        {
+          "text": "Ship-from addresses aren’t available with Payment Links, Checkout, Billing, or Invoicing integrations.",
+          "line": 21
+        },
+        {
+          "text": "The `ship_from_details.address` object requires a `country` field. For US addresses, you must also include `postal_code`.",
+          "line": 37
+        },
+        {
+          "text": "If you provide an unrecognized ship-from address, Stripe returns a `shipping_address_invalid` error.",
+          "line": 69
+        },
+        {
+          "text": "For transactions where all parties are outside the US, the ship-from address always takes priority over the head office address.",
+          "line": 92
+        },
+        {
+          "text": "If you sell a combination of products that require different origin locations, split the transaction.",
+          "line": 106
+        }
+      ]
+    }
+  },
+  "accepted": 1
+}

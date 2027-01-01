@@ -1,0 +1,33 @@
+{
+  "quotes": [
+    {
+      "text": "The amount of the application fee collected will be capped at the total amount captured.",
+      "location": "## Attributes — `application_fee_amount`"
+    },
+    {
+      "text": "The PaymentIntent returns to the `requires_confirmation` state after handling `next_action`s, and requires your server to initiate each payment attempt with an explicit confirmation.",
+      "location": "## Attributes — `confirmation_method`, `manual`"
+    },
+    {
+      "text": "Payment methods attached to other Accounts cannot be used with this PaymentIntent.",
+      "location": "## Attributes — `customer_account`"
+    },
+    {
+      "text": "The payment error encountered in the previous PaymentIntent confirmation. It will be cleared if the PaymentIntent is later updated for any reason.",
+      "location": "## Attributes — `last_payment_error`"
+    },
+    {
+      "text": "The PaymentIntent has been confirmed and requires capture.",
+      "location": "## Attributes — `status`, `requires_capture`"
+    }
+  ],
+  "title": "The PaymentIntent object",
+  "summary": "The 2026-11-07 API reference describes how a PaymentIntent records the intended amount, compatible payment methods, confirmation and capture state, previous confirmation error and latest Charge. It also defines payment method ownership and reuse, application fee limits, statement descriptors and live-mode receipt behavior.",
+  "details": "- **Amount and currency** (## Attributes — `amount`, `currency`, `amount_capturable`, `amount_received`). The intended amount is a positive integer of up to eight digits in the smallest currency unit, with a minimum of US $0.50 or its equivalent in the charge currency. Use a supported lowercase three-letter ISO currency code. Separate fields report the amount available for capture and the amount collected.\n- **Payment method compatibility** (## Attributes — `allowed_payment_method_types`, `payment_method_types`, `excluded_payment_method_types`). Stripe returns compatible types from the allowed list in the response’s `payment_method_types`, taking account of parameters such as currency, amount and customer. `excluded_payment_method_types` identifies types to exclude.\n- **Confirmation** (## Attributes — `confirmation_method`, `next_action`). The default `automatic` mode permits confirmation with a publishable key and requires no further confirmation after the specified actions are handled. In `manual` mode, every attempt requires a secret key and explicit server confirmation. After the actions are handled, the PaymentIntent returns to `requires_confirmation`.\n- **Client secret** (## Attributes — `client_secret`). The frontend can retrieve the PaymentIntent with a publishable key and use the client secret to complete payment. Enable TLS on every page containing the secret. Stripe advises against storing it, logging it or exposing it to anyone other than the customer.\n- **Capture and status** (## Attributes — `capture_method`, `status`). The reference labels `automatic_async` the default and recommends it over `automatic` for lower latency. With `manual`, authorization places a hold for later capture where the payment method supports it. `requires_capture` means confirmation has occurred and capture is still required. `requires_action` means the customer must take an additional action.\n- **Ownership and reuse** (## Attributes — `customer`, `customer_account`, `setup_future_usage`). A payment method attached to another Customer or Account cannot be used. With `setup_future_usage` set and a Customer or customer Account supplied, a non-`card_present` method attaches to that recipient after confirmation and completion of required customer actions. For a non-wallet `card_present` payment, Stripe creates and attaches a `generated_card` instead. If no Customer was supplied, the method can still be attached to a Customer after the transaction completes.\n- **Future payment context** (## Attributes — `setup_future_usage`). Use `on_session` for reuse only when the customer is present and `off_session` when the customer may be present or absent.\n- **Error and Charge history** (## Attributes — `last_payment_error`, `latest_charge`). Any subsequent PaymentIntent update clears the previous confirmation error. The latest Charge ID is `null` until confirmation is attempted.\n- **Connect fees and transfers** (## Attributes — `application_fee_amount`, `transfer_data`). The application fee collected for the application owner cannot exceed the total captured. `transfer_data` supplies the data for automatic Transfer creation after the payment finalizes.\n- **Statement descriptors** (## Attributes — `statement_descriptor`, `statement_descriptor_suffix`). For non-card charges, `statement_descriptor` overrides the account default and has a 22-character limit. Setting it for a card charge returns an error. For cards, Stripe combines `statement_descriptor_suffix` with the account’s descriptor prefix.\n- **Receipts** (## Attributes — `receipt_email`). When a live-mode payment specifies `receipt_email`, Stripe sends a receipt to that address regardless of the account’s email settings.",
+  "concept_note": "Under PaymentIntent Statuses in `stripe-payment-intents`, add the missing `requires_capture` row for a confirmed payment awaiting capture. Broaden `requires_action` to additional customer action, with 3DS and redirects as examples. Add a source route for the 2026-11-07 PaymentIntent object reference covering confirmation, capture, ownership and error clearing.",
+  "warnings": [
+    "> [!WARNING]\n> The historical concept’s status table omits `requires_capture` and describes `requires_action` too narrowly. The object reference distinguishes confirmed payments awaiting capture from payments requiring additional customer action.",
+    "The test-mode example under ### The PaymentIntent object shows `capture_method` set to `automatic`. The `capture_method` attribute explicitly labels `automatic_async` the default. The capture specifies no API version, so retain the existing version qualifications on capture defaults.",
+    "The response field `payment_method_types` does not establish request writability. Preserve the concept’s separate SDK and REST version boundaries, including the unresolved first affected REST version."
+  ]
+}

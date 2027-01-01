@@ -1,0 +1,73 @@
+--- raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-debit-reversals-2026-12-29.md
+@@ -34,8 +34,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/debit_reversals \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d received_debit={{RECEIVED_DEBIT_ID}} \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "received_debit={{RECEIVED_DEBIT_ID}}" \
+   -d "metadata[reason]=Because"
+ ```
+ 
+@@ -44,7 +44,7 @@
+ ```json
+ {
+   "id": "{{DEBIT_REVERSAL_ID}}",
+-  "object": "debit_reversal",
++  "object": "treasury.debit_reversal",
+   "amount": 1000,
+   "currency": "usd",
+   "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+@@ -54,7 +54,6 @@
+   "metadata": {},
+   "network": "ach",
+   "received_debit": "{{RECEIVED_DEBIT_ID}}",
+-  "resolution": null,
+   "status": "processing",
+   "status_transitions": {
+     "completed_at": null
+@@ -70,7 +69,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/debit_reversals/{{DEBIT_REVERSAL_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns the identified `DebitReversal`.
+@@ -80,7 +79,7 @@
+ ```json
+ {
+   "id": "{{DEBIT_REVERSAL_ID}}",
+-  "object": "debit_reversal",
++  "object": "treasury.debit_reversal",
+   "livemode": true | false,
+   "created": "{{Timestamp}}",
+   "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+@@ -88,12 +87,8 @@
+   "currency": "usd",
+   // the ReceivedDebit being returned
+   "received_debit": "{{RECEIVED_DEBIT_ID}}",
+-  // whether funds have been returned depending on the DebitReversal outcome
+-  "resolution": null | "won",
+-  "status": "processing" | "canceled" | "completed",
++  "status": "processing" | "succeeded" | "failed",
+   "status_transitions": {
+-    "processing_at": "{{Timestamp}}",
+-    "canceled_at": null | "{{Timestamp}}",
+     "completed_at": null | "{{Timestamp}}"
+   },
+   // Transaction representing balance impact of the DebitReversal
+@@ -127,8 +122,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/debit_reversals \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d limit=3
+ ```
+ 

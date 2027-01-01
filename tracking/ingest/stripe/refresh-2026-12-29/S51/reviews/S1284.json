@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1284",
+    "stage": "source",
+    "raw_sha256": "ca3c0569752e78ad0813c3246641b59cab3de569c240bd717a032c4b8b2c0359",
+    "result_sha256": "e686457adc868cbd7e115b14ec1710d61123d129528c46ce272817f990158a4f",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1284",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-credits.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/use-cases/credits-based-pricing-model",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29.md",
+    "raw_sha256": "ca3c0569752e78ad0813c3246641b59cab3de569c240bd717a032c4b8b2c0359",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "1f29e705d4cb9392536cd04de864cabedf651bc32eb231567c4fb16b7b67e5ad",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1284",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Set Up a Credit-Based Pricing Model\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/use-cases/credits-based-pricing-model\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-11-07.md\"\n  - \"stripe-usage-based-billing-credits-2025.md\"\ntags: [stripe, billing, usage-based, meters, subscriptions, pricing, credits, credit-grants]\n---\n\n## December 29, 2026 · Set up a credit-based pricing model\n\nStripe’s basic Billing Meters guide shows how to grant prepaid or promotional monetary credits for eligible metered subscription usage. Credits reconcile at invoice time, so customers can exceed their balance during the billing cycle.\n\n- Billing credits apply only to subscription line items linked to meter prices. The `Usage Records API` is unsupported. Stripe recommends Metronome for new usage-based integrations unless you’re maintaining an existing Billing Meters integration.\n- The guide places credit consumption at period-end invoice creation. After finalization, Stripe applies eligible credits and updates the grant balance. For optional one-off invoice funding through the API, wait for `invoice.paid` before granting credits.\n- Available balances and custom-period usage summaries can be queried. Asynchronous meter processing can delay summaries and invoice previews, so these queries cannot establish a live reconciled balance.\n\n> [!warning] Contradiction\n> The guide says credits apply “indiscriminately across meters,” but grant eligibility can restrict them to selected usage-based prices. Check the grant’s eligible prices before assuming coverage across meters (lines 28 and 239).\n\n> [!warning] Contradiction\n> For customer-configured Accounts, the usage summary instructions specify an Account ID in `customer`, while the example still shows a Customer ID. The separate meter-event example also shows a Customer ID and leaves the Accounts v2 payload unspecified (lines 337–341 and 504–515).\n\nOn November 7, 2026, Stripe described a fixed monetary usage allowance, listed Accounts v2 as generally available for Connect users and showed `2026-10-28.preview` for Account creation (lines 26, 179 and 196). On December 29, 2026, it explicitly included prepaid and promotional credit grants, listed both Connect and Global Payouts under general availability and showed `2026-12-16.preview` (lines 26, 179 and 196). Other Stripe users remained in public preview, with a preview API version required for participants. The revised example establishes no mandatory version migration. Both captures retain invoice-time reconciliation and the meter-price restriction (lines 17–18, 224–226 and 375 in each).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29|Set up a credit-based pricing model, December 29]] · December 29, 2026, lines 11–28 for platform choice and credit scope, 177–206 for Accounts v2, 218–269 for grant eligibility, 373–390 for application and balance, and 444–446 for optional funding.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's May 5 and November 7, 2026 captures of this credit-based pricing guide describe the basic Billing Meters path: customers pre-purchase a monetary amount for eligible metered usage, with a two-meter Hypernian example, Credit Grants, balance and transaction lookups, and optional invoice funding. The November guide recommends Metronome for new usage-based integrations unless maintaining an existing Billing Meters integration. This is dated product guidance, not a statement that Billing Meters is deprecated or that an account has Metronome access. See [[stripe]] and [[stripe-usage-based-billing]].\n\n## Key takeaways\n\n- The Hypernian example has separate input and output token meters and monthly metered prices of 0.03 USD and 0.05 USD per token on one subscription. The May Node SDK price examples use `Decimal.from(\"3\")` and `Decimal.from(\"5\")`; the November curl examples use `unit_amount_decimal=3` and `=5`. These are capture-specific examples, not a general Node SDK requirement or evidence of Node SDK removal.\n- In this basic Billing Meters flow, credits burn when an invoice is created at the end of the billing period. After the invoice finalizes, Stripe applies applicable billing credits and updates the grant's available balance. Customers may exceed their prepaid balance during a cycle; this guide does not describe real-time credit burndown. The November guide labels advanced usage-based billing with real-time grants a private preview.\n- Billing credits apply only to subscription line items linked to meter prices, not Usage Records API items. A grant can optionally be limited to specified usage-based prices and given a priority.\n- The November guide describes customer-configured Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview participants need a preview API version; its Account creation example sets `configuration.customer` and uses `Stripe-Version: 2026-10-28.preview`. The guide recommends customer-configured Accounts for most use cases, while also retaining Customers v1 examples. This capture does not establish an individual account's preview access.\n- In the November API examples, Credit Grant, Subscription, Credit Balance Summary, Credit Balance Transaction, invoice and invoice-item requests use `customer_account` for Accounts v2 versus `customer` for Customers v1. The May guide had a generic customer-configured Account substitution note but showed Node Customer examples.\n- The guide permits available-balance lookup and custom-period meter-event summaries. Because meter events process asynchronously, summaries and upcoming invoices may lag; these lookups are not a live, reconciled mid-cycle credit balance.\n\n> [!warning] Contradiction\n> Both captures say credits apply \"indiscriminately across meters,\" while their grant setup permits optional Eligibility limited to selected usage-based prices. The broad example must not be read as an unconditional all-meter guarantee.\n\n> [!warning] Contradiction\n> The November comparison says basic Billing Meters users cannot see live credit balances or usage totals mid-cycle, but later sections provide balance lookup and custom-period usage summaries. Read the comparison as a lack of real-time reconciliation, not an absence of any mid-cycle query.\n\n> [!warning] Contradiction\n> The November event-summary prose says to pass an Account ID to its `customer` parameter for customer-configured Accounts, yet its curl example retains `CUSTOMER_ID`. Its meter-event example likewise uses `CUSTOMER_ID` with no Accounts v2-specific payload example. These examples do not prove an Account-based meter-event payload shape.\n\n## Detail locators\n\n- Meters, optional dimensions, Hypernian prices and subscription: November raw lines 43–160, 272–315; May raw lines 25–183, 261–302.\n- Customer identity and preview scope: November raw lines 163–215, including the preview header at 193–206; May raw lines 185–209.\n- Grant configuration, optional Eligibility and timing: November raw lines 218–269, 373–381; May raw lines 211–259, 369–377.\n- Meter events and asynchronous invoice preview: November raw lines 317–370; May raw lines 304–366.\n- Balance and transaction API route pairs: November raw lines 383–441; May raw lines 379–429.\n- Optional funding: create a one-off invoice and invoice item, then listen for `invoice.paid` before granting credits. The November Accounts v2 examples show invoice and item creation, while only the Customers v1 example shows finalization; that omission does not prove a different finalization rule. See November raw lines 444–500 and May raw lines 432–478.\n- Custom-period meter-event summary and Account-ID wording: November raw lines 502–516; May raw lines 480–501.\n- The May capture contains Node SDK examples, including `Decimal.from(\"1000\")` for an invoice item. The November capture uses curl. See the pinned raw for exact request examples; neither capture is an executed payment or invoice result.\n\n## Related\n\n- [[stripe-usage-based-billing]] — basic Billing Meters concepts and related source routes\n- [[source-stripe-usage-based-billing-credits-overview]] — Billing Credits eligibility and grant lifecycle\n- [[source-stripe-usage-based-billing-credits-setup]] — broader Credit Grant setup\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29|December 29, 2026 · Set up a credit-based pricing model]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-11-07|Stripe credit-based pricing guide, captured 2026-11-07]]\n- [[raw/stripe-usage-based-billing-credits-2025|Stripe credit-based pricing guide, captured 2026-05-05]]\n",
+    "quotes": [
+      {
+        "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants.",
+        "location": "L26"
+      },
+      {
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+        "location": "L179"
+      },
+      {
+        "text": "After the invoice finalizes, Stripe automatically applies all applicable billing credits.",
+        "location": "L375"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1284-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-credits#December 29, 2026 · Set up a credit-based pricing model|Set up a credit-based pricing model]] — December 2026 Stripe guide to credit-based subscriptions with basic Billing Meters, invoice-time reconciliation and Accounts v2 customer setup.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29.md",
+    "raw_sha256": "ca3c0569752e78ad0813c3246641b59cab3de569c240bd717a032c4b8b2c0359",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1284",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the expanded Accounts v2 availability wording, revised preview example and explicit promotional credit definition from unchanged eligibility and invoice-time reconciliation. The chapter preserves the funding trigger, asynchronous processing limits and conflicts concerning price eligibility and Account identifiers. All three quotes match their stated lines. The reciprocal link targets the correct dated heading and accurately describes the guide. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1284-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:34:05+00:00",
+    "job": "S1284",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "15d9e744491c481dea8d0ee663f51f686f2653ccda87f66f7e7724320be8e37d",
+    "deadline": 165,
+    "bytes": 90973,
+    "thread_sha256": "d052bc09edbf396b18a87e35974f7ab3356a9393e9c8bbbd89e43c434eaabe93",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30212,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:22+00:00",
+    "elapsed": 17.241883875103667,
+    "answer": "4d03fd4a80dba2c33f79c2ba46774437e279509a8ac1645ecd76e10b07252849"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:34:05+00:00",
+    "job": "S1284",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "15d9e744491c481dea8d0ee663f51f686f2653ccda87f66f7e7724320be8e37d",
+    "deadline": 165,
+    "bytes": 90973,
+    "thread_sha256": "d052bc09edbf396b18a87e35974f7ab3356a9393e9c8bbbd89e43c434eaabe93",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30212,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:22+00:00",
+    "elapsed": 17.241883875103667,
+    "answer": "4d03fd4a80dba2c33f79c2ba46774437e279509a8ac1645ecd76e10b07252849"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 26,
+        "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants."
+      },
+      {
+        "line": 179,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      },
+      {
+        "line": 375,
+        "text": "After the invoice finalizes, Stripe automatically applies all applicable billing credits."
+      }
+    ],
+    "summary": "Stripe’s basic Billing Meters guide shows how to grant prepaid or promotional monetary credits for eligible metered subscription usage. Credits reconcile at invoice time, so customers can exceed their balance during the billing cycle.",
+    "details": "- Billing credits apply only to subscription line items linked to meter prices. The `Usage Records API` is unsupported. Stripe recommends Metronome for new usage-based integrations unless you’re maintaining an existing Billing Meters integration.\n- The guide places credit consumption at period-end invoice creation. After finalization, Stripe applies eligible credits and updates the grant balance. For optional one-off invoice funding through the API, wait for `invoice.paid` before granting credits.\n- Available balances and custom-period usage summaries can be queried. Asynchronous meter processing can delay summaries and invoice previews, so these queries cannot establish a live reconciled balance.\n\n> [!warning] Contradiction\n> The guide says credits apply “indiscriminately across meters,” but grant eligibility can restrict them to selected usage-based prices. Check the grant’s eligible prices before assuming coverage across meters (lines 28 and 239).\n\n> [!warning] Contradiction\n> For customer-configured Accounts, the usage summary instructions specify an Account ID in `customer`, while the example still shows a Customer ID. The separate meter-event example also shows a Customer ID and leaves the Accounts v2 payload unspecified (lines 337–341 and 504–515).",
+    "change": "On November 7, 2026, Stripe described a fixed monetary usage allowance, listed Accounts v2 as generally available for Connect users and showed `2026-10-28.preview` for Account creation (lines 26, 179 and 196). On December 29, 2026, it explicitly included prepaid and promotional credit grants, listed both Connect and Global Payouts under general availability and showed `2026-12-16.preview` (lines 26, 179 and 196). Other Stripe users remained in public preview, with a preview API version required for participants. The revised example establishes no mandatory version migration. Both captures retain invoice-time reconciliation and the meter-price restriction (lines 17–18, 224–226 and 375 in each).",
+    "locator": "December 29, 2026, lines 11–28 for platform choice and credit scope, 177–206 for Accounts v2, 218–269 for grant eligibility, 373–390 for application and balance, and 444–446 for optional funding.",
+    "caption": "December 2026 Stripe guide to credit-based subscriptions with basic Billing Meters, invoice-time reconciliation and Accounts v2 customer setup.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide shows how to set up prepaid or promotional credit grants for a metered subscription. Only subscription line items linked to meter prices qualify, and the `Usage Records API` is unsupported. A grant can restrict eligibility to selected usage-based prices. Customers can exceed their balance before invoice-time reconciliation, so this flow cannot enforce a real-time spending cap (lines 17–18, 26–28, 224–239 and 373–375).",
+      "On November 7, 2026, Stripe listed Accounts v2 as generally available for Connect users and illustrated Account creation with `2026-10-28.preview` (lines 179–196). On December 29, 2026, it also listed Global Payouts under general availability and used `2026-12-16.preview` in the example (lines 179–196). Other Stripe users remained in public preview. Preview participants need a preview API version, but the example alone establishes no required upgrade or individual access. December also explicitly identifies prepaid and promotional grants where November described a monetary allowance (line 26 in each). Both captures still show `category=paid` in the grant examples and retain invoice-time reconciliation (lines 18, 252, 266 and 375 in each)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:33:35+00:00",
+    "job": "S1284",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9d7d8ce77fdcfba682023a0d41d64fdc0cfb852dfd266297c494741d7362da81",
+    "deadline": 165,
+    "bytes": 83759,
+    "thread_sha256": "551327797158ece5260552a936290f2ee7a802fbe89242d6f1f604e30927d4a9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28455,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 894,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:05+00:00",
+    "elapsed": 29.4201862080954,
+    "answer": "fb3aea5986d3f7af522de0963b71f180721503780eb19c83afbd3aa4f98e1ec5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:33:35+00:00",
+    "job": "S1284",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9d7d8ce77fdcfba682023a0d41d64fdc0cfb852dfd266297c494741d7362da81",
+    "deadline": 165,
+    "bytes": 83759,
+    "thread_sha256": "551327797158ece5260552a936290f2ee7a802fbe89242d6f1f604e30927d4a9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28455,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 894,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:05+00:00",
+    "elapsed": 29.4201862080954,
+    "answer": "fb3aea5986d3f7af522de0963b71f180721503780eb19c83afbd3aa4f98e1ec5"
+  },
+  "source/approved.json": {
+    "job": "S1284",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1284",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Set Up a Credit-Based Pricing Model\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/use-cases/credits-based-pricing-model\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-11-07.md\"\n  - \"stripe-usage-based-billing-credits-2025.md\"\ntags: [stripe, billing, usage-based, meters, subscriptions, pricing, credits, credit-grants]\n---\n\n## December 29, 2026 · Set up a credit-based pricing model\n\nStripe’s basic Billing Meters guide shows how to grant prepaid or promotional monetary credits for eligible metered subscription usage. Credits reconcile at invoice time, so customers can exceed their balance during the billing cycle.\n\n- Billing credits apply only to subscription line items linked to meter prices. The `Usage Records API` is unsupported. Stripe recommends Metronome for new usage-based integrations unless you’re maintaining an existing Billing Meters integration.\n- The guide places credit consumption at period-end invoice creation. After finalization, Stripe applies eligible credits and updates the grant balance. For optional one-off invoice funding through the API, wait for `invoice.paid` before granting credits.\n- Available balances and custom-period usage summaries can be queried. Asynchronous meter processing can delay summaries and invoice previews, so these queries cannot establish a live reconciled balance.\n\n> [!warning] Contradiction\n> The guide says credits apply “indiscriminately across meters,” but grant eligibility can restrict them to selected usage-based prices. Check the grant’s eligible prices before assuming coverage across meters (lines 28 and 239).\n\n> [!warning] Contradiction\n> For customer-configured Accounts, the usage summary instructions specify an Account ID in `customer`, while the example still shows a Customer ID. The separate meter-event example also shows a Customer ID and leaves the Accounts v2 payload unspecified (lines 337–341 and 504–515).\n\nOn November 7, 2026, Stripe described a fixed monetary usage allowance, listed Accounts v2 as generally available for Connect users and showed `2026-10-28.preview` for Account creation (lines 26, 179 and 196). On December 29, 2026, it explicitly included prepaid and promotional credit grants, listed both Connect and Global Payouts under general availability and showed `2026-12-16.preview` (lines 26, 179 and 196). Other Stripe users remained in public preview, with a preview API version required for participants. The revised example establishes no mandatory version migration. Both captures retain invoice-time reconciliation and the meter-price restriction (lines 17–18, 224–226 and 375 in each).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29|Set up a credit-based pricing model, December 29]] · December 29, 2026, lines 11–28 for platform choice and credit scope, 177–206 for Accounts v2, 218–269 for grant eligibility, 373–390 for application and balance, and 444–446 for optional funding.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's May 5 and November 7, 2026 captures of this credit-based pricing guide describe the basic Billing Meters path: customers pre-purchase a monetary amount for eligible metered usage, with a two-meter Hypernian example, Credit Grants, balance and transaction lookups, and optional invoice funding. The November guide recommends Metronome for new usage-based integrations unless maintaining an existing Billing Meters integration. This is dated product guidance, not a statement that Billing Meters is deprecated or that an account has Metronome access. See [[stripe]] and [[stripe-usage-based-billing]].\n\n## Key takeaways\n\n- The Hypernian example has separate input and output token meters and monthly metered prices of 0.03 USD and 0.05 USD per token on one subscription. The May Node SDK price examples use `Decimal.from(\"3\")` and `Decimal.from(\"5\")`; the November curl examples use `unit_amount_decimal=3` and `=5`. These are capture-specific examples, not a general Node SDK requirement or evidence of Node SDK removal.\n- In this basic Billing Meters flow, credits burn when an invoice is created at the end of the billing period. After the invoice finalizes, Stripe applies applicable billing credits and updates the grant's available balance. Customers may exceed their prepaid balance during a cycle; this guide does not describe real-time credit burndown. The November guide labels advanced usage-based billing with real-time grants a private preview.\n- Billing credits apply only to subscription line items linked to meter prices, not Usage Records API items. A grant can optionally be limited to specified usage-based prices and given a priority.\n- The November guide describes customer-configured Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview participants need a preview API version; its Account creation example sets `configuration.customer` and uses `Stripe-Version: 2026-10-28.preview`. The guide recommends customer-configured Accounts for most use cases, while also retaining Customers v1 examples. This capture does not establish an individual account's preview access.\n- In the November API examples, Credit Grant, Subscription, Credit Balance Summary, Credit Balance Transaction, invoice and invoice-item requests use `customer_account` for Accounts v2 versus `customer` for Customers v1. The May guide had a generic customer-configured Account substitution note but showed Node Customer examples.\n- The guide permits available-balance lookup and custom-period meter-event summaries. Because meter events process asynchronously, summaries and upcoming invoices may lag; these lookups are not a live, reconciled mid-cycle credit balance.\n\n> [!warning] Contradiction\n> Both captures say credits apply \"indiscriminately across meters,\" while their grant setup permits optional Eligibility limited to selected usage-based prices. The broad example must not be read as an unconditional all-meter guarantee.\n\n> [!warning] Contradiction\n> The November comparison says basic Billing Meters users cannot see live credit balances or usage totals mid-cycle, but later sections provide balance lookup and custom-period usage summaries. Read the comparison as a lack of real-time reconciliation, not an absence of any mid-cycle query.\n\n> [!warning] Contradiction\n> The November event-summary prose says to pass an Account ID to its `customer` parameter for customer-configured Accounts, yet its curl example retains `CUSTOMER_ID`. Its meter-event example likewise uses `CUSTOMER_ID` with no Accounts v2-specific payload example. These examples do not prove an Account-based meter-event payload shape.\n\n## Detail locators\n\n- Meters, optional dimensions, Hypernian prices and subscription: November raw lines 43–160, 272–315; May raw lines 25–183, 261–302.\n- Customer identity and preview scope: November raw lines 163–215, including the preview header at 193–206; May raw lines 185–209.\n- Grant configuration, optional Eligibility and timing: November raw lines 218–269, 373–381; May raw lines 211–259, 369–377.\n- Meter events and asynchronous invoice preview: November raw lines 317–370; May raw lines 304–366.\n- Balance and transaction API route pairs: November raw lines 383–441; May raw lines 379–429.\n- Optional funding: create a one-off invoice and invoice item, then listen for `invoice.paid` before granting credits. The November Accounts v2 examples show invoice and item creation, while only the Customers v1 example shows finalization; that omission does not prove a different finalization rule. See November raw lines 444–500 and May raw lines 432–478.\n- Custom-period meter-event summary and Account-ID wording: November raw lines 502–516; May raw lines 480–501.\n- The May capture contains Node SDK examples, including `Decimal.from(\"1000\")` for an invoice item. The November capture uses curl. See the pinned raw for exact request examples; neither capture is an executed payment or invoice result.\n\n## Related\n\n- [[stripe-usage-based-billing]] — basic Billing Meters concepts and related source routes\n- [[source-stripe-usage-based-billing-credits-overview]] — Billing Credits eligibility and grant lifecycle\n- [[source-stripe-usage-based-billing-credits-setup]] — broader Credit Grant setup\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29|December 29, 2026 · Set up a credit-based pricing model]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-11-07|Stripe credit-based pricing guide, captured 2026-11-07]]\n- [[raw/stripe-usage-based-billing-credits-2025|Stripe credit-based pricing guide, captured 2026-05-05]]\n",
+      "quotes": [
+        {
+          "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants.",
+          "location": "L26"
+        },
+        {
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+          "location": "L179"
+        },
+        {
+          "text": "After the invoice finalizes, Stripe automatically applies all applicable billing credits.",
+          "location": "L375"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1284-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-usage-based-billing-credits#December 29, 2026 · Set up a credit-based pricing model|Set up a credit-based pricing model]] — December 2026 Stripe guide to credit-based subscriptions with basic Billing Meters, invoice-time reconciliation and Accounts v2 customer setup.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29.md",
+      "raw_sha256": "ca3c0569752e78ad0813c3246641b59cab3de569c240bd717a032c4b8b2c0359",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 26,
+          "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants."
+        },
+        {
+          "line": 179,
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+        },
+        {
+          "line": 375,
+          "text": "After the invoice finalizes, Stripe automatically applies all applicable billing credits."
+        }
+      ],
+      "summary": "Stripe’s basic Billing Meters guide shows how to grant prepaid or promotional monetary credits for eligible metered subscription usage. Credits reconcile at invoice time, so customers can exceed their balance during the billing cycle.",
+      "details": "- Billing credits apply only to subscription line items linked to meter prices. The `Usage Records API` is unsupported. Stripe recommends Metronome for new usage-based integrations unless you’re maintaining an existing Billing Meters integration.\n- The guide places credit consumption at period-end invoice creation. After finalization, Stripe applies eligible credits and updates the grant balance. For optional one-off invoice funding through the API, wait for `invoice.paid` before granting credits.\n- Available balances and custom-period usage summaries can be queried. Asynchronous meter processing can delay summaries and invoice previews, so these queries cannot establish a live reconciled balance.\n\n> [!warning] Contradiction\n> The guide says credits apply “indiscriminately across meters,” but grant eligibility can restrict them to selected usage-based prices. Check the grant’s eligible prices before assuming coverage across meters (lines 28 and 239).\n\n> [!warning] Contradiction\n> For customer-configured Accounts, the usage summary instructions specify an Account ID in `customer`, while the example still shows a Customer ID. The separate meter-event example also shows a Customer ID and leaves the Accounts v2 payload unspecified (lines 337–341 and 504–515).",
+      "change": "On November 7, 2026, Stripe described a fixed monetary usage allowance, listed Accounts v2 as generally available for Connect users and showed `2026-10-28.preview` for Account creation (lines 26, 179 and 196). On December 29, 2026, it explicitly included prepaid and promotional credit grants, listed both Connect and Global Payouts under general availability and showed `2026-12-16.preview` (lines 26, 179 and 196). Other Stripe users remained in public preview, with a preview API version required for participants. The revised example establishes no mandatory version migration. Both captures retain invoice-time reconciliation and the meter-price restriction (lines 17–18, 224–226 and 375 in each).",
+      "locator": "December 29, 2026, lines 11–28 for platform choice and credit scope, 177–206 for Accounts v2, 218–269 for grant eligibility, 373–390 for application and balance, and 444–446 for optional funding.",
+      "caption": "December 2026 Stripe guide to credit-based subscriptions with basic Billing Meters, invoice-time reconciliation and Accounts v2 customer setup.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide shows how to set up prepaid or promotional credit grants for a metered subscription. Only subscription line items linked to meter prices qualify, and the `Usage Records API` is unsupported. A grant can restrict eligibility to selected usage-based prices. Customers can exceed their balance before invoice-time reconciliation, so this flow cannot enforce a real-time spending cap (lines 17–18, 26–28, 224–239 and 373–375).",
+        "On November 7, 2026, Stripe listed Accounts v2 as generally available for Connect users and illustrated Account creation with `2026-10-28.preview` (lines 179–196). On December 29, 2026, it also listed Global Payouts under general availability and used `2026-12-16.preview` in the example (lines 179–196). Other Stripe users remained in public preview. Preview participants need a preview API version, but the example alone establishes no required upgrade or individual access. December also explicitly identifies prepaid and promotional grants where November described a monetary allowance (line 26 in each). Both captures still show `category=paid` in the grant examples and retain invoice-time reconciliation (lines 18, 252, 266 and 375 in each)."
+      ]
+    },
+    "review": {
+      "job_id": "S1284",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the expanded Accounts v2 availability wording, revised preview example and explicit promotional credit definition from unchanged eligibility and invoice-time reconciliation. The chapter preserves the funding trigger, asynchronous processing limits and conflicts concerning price eligibility and Account identifiers. All three quotes match their stated lines. The reciprocal link targets the correct dated heading and accurately describes the guide. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1284-route"
+      ]
+    },
+    "review_sha256": "4d03fd4a80dba2c33f79c2ba46774437e279509a8ac1645ecd76e10b07252849",
+    "worker_sha256": "fb3aea5986d3f7af522de0963b71f180721503780eb19c83afbd3aa4f98e1ec5",
+    "baseline": "1f29e705d4cb9392536cd04de864cabedf651bc32eb231567c4fb16b7b67e5ad"
+  }
+}

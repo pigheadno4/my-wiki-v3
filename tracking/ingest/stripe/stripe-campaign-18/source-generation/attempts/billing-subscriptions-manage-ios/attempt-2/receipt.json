@@ -1,0 +1,65 @@
+{
+  "job_id": "billing-subscriptions-manage-ios",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe — Manage Subscriptions on iOS (BillingSDK for iOS)\"\ntype: source\ndate_ingested: 2026-05-13\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-manage-ios-2026-11-07.md\"\n  - \"stripe-billing-ios-sdk-2026.md\"\ntags: [stripe, ios, swift, billing, subscriptions, entitlements, buy-button, customer-portal, customer-sessions]\n---\n\n## Summary\n\nThe original summary, requirements and examples below reflect the May 13, 2026 capture. See [[#November 2026 BillingSDK for iOS guidance]] for the separate November evidence and its account-availability boundary.\n\nIntegration guide for the BillingSDK for iOS (`github.com/stripe-samples/billing-ios-sdk`) — a higher-level private preview SDK wrapping subscription purchase, entitlement checking, and customer portal into a unified iOS experience. Distinct from the lower-level `stripe-ios` SDK.\n\n## Status\n\n**Private preview** — requires Stripe account access to private preview.\n\nThe May 13, 2026 guide supplied this access prerequisite. The separate [[#November 2026 BillingSDK for iOS guidance|November capture]] leaves availability unspecified.\n\n## Requirements\n\n- iOS 15.0+ and macOS 12.0+\n- Xcode 15.0+\n- Backend server creating Customer Sessions\n- SPM install via `https://github.com/stripe-samples/billing-ios-sdk`\n\n## Architecture\n\n```\niOS App ←→ BillingSDK ←→ Customer Session endpoint (your backend) ←→ Stripe\n```\n\nBackend creates a Customer Session with these components enabled: `buy_button`, `active_entitlements`, `customer_portal`. Returns `{clientSecret, expiresAt, customer}` to the SDK. HTTP 401 → SDK enters unauthenticated state.\n\nBackend API version used in example: `2025-07-30.basil`.\n\n## SDK initialization\n\n```swift\nlet config = BillingSDK.Configuration(\n    publishableKey: \"pk_test_...\",\n    maximumStaleEntitlementsDuration: TimeInterval(60 * 5) // 5 min cache TTL\n)\nlet billing = BillingSDK(configuration: config)\nbilling.setCustomerSessionProvider { await fetchCustomerSession() }\nbilling.onEntitlementsChanged { updatedEntitlements in ... }\n```\n\nThread-safe — all methods can be called from any thread.\n\n## Authentication\n\n`setCustomerSessionProvider` — async callback the SDK calls whenever it needs to authenticate. Returns `UBCustomerSessionDetails?`:\n- Returns `nil` → unauthenticated state (e.g. HTTP 401 from backend)\n- `billing.reset()` on sign-out to clear session + caches\n\n## Buy buttons\n\n```swift\nlet button = try await billing.getBuyButton(id: \"buy_btn_xxx\")\nbutton.view()  // SwiftUI view; or access raw data for custom UI\n```\n\n- Linked to a specific Stripe product/price via Dashboard\n- **Works unauthenticated** — creates a new Customer during purchase if needed\n- Products should have Entitlements attached if entitlement checking is used\n\n## Entitlements\n\n```swift\n// Boolean check\nlet has = try await billing.hasEntitlement(lookupKey: \"premium_tier\")\n\n// Full list (forceRefresh bypasses cache)\nlet all = try await billing.getActiveEntitlements(forceRefresh: true)\n\n// Change listener\nbilling.onEntitlementsChanged { updatedEntitlements in ... }\n```\n\n- Returns empty array when unauthenticated\n- Cache TTL controlled by `maximumStaleEntitlementsDuration`\n\n## Customer portal\n\n```swift\nlet portal = try await billing.getCustomerPortal()\nportal.presentCustomerPortal(from: viewController) // in-app (recommended)\n// or\nportal.redirectToCustomerPortal() // opens in browser\n```\n\n- **Requires authenticated session** — throws `.unauthenticated` if no session\n- Lets users manage subscriptions, payment methods, billing info\n\n## Key behavioral differences from stripe-ios SDK\n\n| Feature | BillingSDK (this) | stripe-ios |\n|---|---|---|\n| Buy buttons | Built-in, Dashboard-configured | Not built-in |\n| Entitlements | Built-in (`hasEntitlement`) | Not built-in |\n| Customer portal | Built-in (`getCustomerPortal`) | Separate integration |\n| Auth model | Customer Sessions | STPAPIClient + publishable key |\n| Status | Private preview | GA |\n\nThe BillingSDK availability stated in this comparison applies to the May 13, 2026 guide. See [[#November 2026 BillingSDK for iOS guidance|the November capture]] for the later requirements and unresolved availability.\n\n## November 2026 BillingSDK for iOS guidance\n\nThe [November 7, 2026 guide](https://docs.stripe.com/billing/subscriptions/manage-ios) covers a BillingSDK for iOS integration with Buy Buttons, active Entitlements and subscription management in the customer portal. It requires a Customer Sessions backend, Stripe API version **`2026-08-26.dahlia` or later**, iOS 15+, macOS 12+ and Xcode 15+. For Swift Package Manager, the capture links `github.com/stripe/billing-ios-sdk` and directs adding the `BillingSDK` product. This is a separate library from [[stripe-ios-sdk]] and a different flow from [[source-stripe-build-subscriptions#November 2026 iOS Mobile Payment Element|native PaymentSheet subscription confirmation]] (November raw lines 5–31 and 103–114).\n\nThe May 13 [`manage-subscriptions-ios` capture](https://docs.stripe.com/billing/subscriptions/manage-subscriptions-ios) named private-preview access as a prerequisite, used `github.com/stripe-samples/billing-ios-sdk` for the package, and showed `2025-07-30.basil` in the backend example. The November `manage-ios` capture gives the new minimum and package link and omits the private-preview prerequisite. These dated guide differences leave account rollout, current eligibility, package release, redirects and repository migration unverified (May raw lines 1–17, 52–55 and 106–114; November raw lines 1–18 and 103–114).\n\n### Customer Session boundary\n\nThe backend verifies the signed-in user, creates or retrieves that user’s Stripe Customer, enables `buy_button`, `active_entitlements` and `customer_portal`, and returns `clientSecret`, `expiresAt` as Unix seconds and `customer` as the Customer ID. The client uses its publishable key and an asynchronous `setCustomerSessionProvider`. The SDK calls the provider when it needs to authenticate. The example maps HTTP 401 to a `nil` provider response and unauthenticated SDK state. Call `billing.reset()` on sign-out to clear session data and caches. The example server handles `/authenticate`, while the app calls `/customer-session`. The integration needs matching routes (November raw lines 33–101, 116–216 and 399–415).\n\n### Buy Buttons, Entitlements and portal\n\nA Dashboard-configured Buy Button is linked to a Product and Price. It works without an authenticated session, and the SDK creates a Customer during purchase if needed. For feature checks, the guide shows `hasEntitlement(lookupKey:)`, `getActiveEntitlements(forceRefresh: true)` and `onEntitlementsChanged`. Configure acceptable cache staleness with `maximumStaleEntitlementsDuration`. By contrast with the Buy Button behavior, without a session `getActiveEntitlements()` returns an empty array, and `getCustomerPortal()` throws `.unauthenticated`. With an active authenticated session the guide shows in-app presentation or browser redirection. Its purchase, access and sign-out scenarios are instructions for sandbox testing (November raw lines 130–147 and 218–432).\n\n## Related pages\n\n- [[stripe-billing-ios-sdk]] — concept page\n- [[stripe-ios-sdk]] — lower-level stripe-ios SDK\n- [[stripe-entitlements]] — entitlements concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-manage-ios-2026-11-07|November 2026 BillingSDK for iOS guidance (438 lines)]]\n- [[stripe-billing-ios-sdk-2026]] — verbatim Stripe docs webpage\n",
+  "quotes": [
+    {
+      "text": "A Stripe integration using API version `2026-08-26.dahlia` or later",
+      "location": "raw/stripe-billing-subscriptions-manage-ios-2026-11-07.md:16"
+    },
+    {
+      "text": "https://github.com/stripe/billing-ios-sdk",
+      "location": "raw/stripe-billing-subscriptions-manage-ios-2026-11-07.md:113"
+    },
+    {
+      "text": "Buy buttons work even when users aren’t authenticated.",
+      "location": "raw/stripe-billing-subscriptions-manage-ios-2026-11-07.md:282"
+    },
+    {
+      "text": "When no session is present, `getActiveEntitlements()` returns an empty array.",
+      "location": "raw/stripe-billing-subscriptions-manage-ios-2026-11-07.md:351"
+    },
+    {
+      "text": "The customer portal requires an active authenticated session.",
+      "location": "raw/stripe-billing-subscriptions-manage-ios-2026-11-07.md:388"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-manage-ios-dated-requirements",
+        "target_path": "wiki/concepts/stripe-billing-ios-sdk.md",
+        "anchor": "## Overview",
+        "update_kind": "durable_fact",
+        "proposed_markdown": "The private-preview access and `stripe-samples/billing-ios-sdk` package guidance reflect the May 2026 guide. The November capture directs Swift Package Manager to `stripe/billing-ios-sdk` and requires Stripe API version `2026-08-26.dahlia` or later. The omission of preview access leaves availability open. See [[source-stripe-billing-ios-sdk#November 2026 BillingSDK for iOS guidance]].",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": [
+          "The two captures do not resolve account rollout or establish a package migration or redirect."
+        ]
+      },
+      {
+        "update_id": "billing-subscriptions-manage-ios-auth-dependent-route",
+        "target_path": "wiki/concepts/stripe-billing-ios-sdk.md",
+        "anchor": "## Sources",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-billing-ios-sdk#November 2026 BillingSDK for iOS guidance]] — November prerequisites and the distinction among unauthenticated Buy Buttons, an empty active-entitlements result without a session, and an authenticated-only portal.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-manage-ios-2026-11-07.md",
+  "raw_sha256": "b27d2981c3f65d032b4f3f98f720d337f18db15c722513067f9c8bc60285fff9",
+  "status": "candidate_ready"
+}

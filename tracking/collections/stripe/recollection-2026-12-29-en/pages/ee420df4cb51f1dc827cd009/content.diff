@@ -1,0 +1,419 @@
+--- raw/stripe-mcp-2026-11-07.md
++++ raw/stripe-mcp-2026-12-29.md
+@@ -8,14 +8,20 @@
+ 
+ [Agent plugins](https://docs.stripe.com/agents/plugin.md) for Stripe automatically configure the Stripe MCP server, install our [skills](https://docs.stripe.com/skills.md), and make sure they’re up to date. You get our latest capabilities without configuration or maintenance.
+ 
+-To install, run:
++Install the Stripe CLI by running the script for your operating system:
++
++#### macOS or Linux
+ 
+ ```bash
+-npm install -g @stripe/cli@latest
++curl -fsSL https://cli.stripe.com/install.sh | sh
++export PATH="$HOME/.stripe/bin:$PATH"
++```
++
++Run the `agent setup` command to automatically configure the CLI for agent use:
++
++```bash
+ stripe agent setup
+ ```
+-
+-This command automatically detects which agents you use, and runs the applicable commands.
+ 
+ ## Manually set up Stripe MCP 
+ 
+@@ -85,11 +91,17 @@
+ codex mcp add stripe --url https://mcp.stripe.com
+ ```
+ 
++To authenticate with OAuth, run the following command and follow the prompts to sign in to Stripe and grant access. You don’t need an API key when you use OAuth.
++
++```bash
++codex mcp login stripe
++```
++
+ The ChatGPT desktop app, Codex CLI, and Codex IDE extension support MCP servers and share the same configuration on your computer. To learn more, see the OpenAI [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp).
+ 
+ After you authenticate, you can switch between the ChatGPT desktop app, Codex CLI, and Codex IDE extension without configuring the Stripe MCP server again.
+ 
+-To authenticate with an [agent API key](https://docs.stripe.com/keys.md#agent-keys) instead of OAuth, set `bearer_token_env_var` to the name of an environment variable that holds your agent API key. In this example, `AGENT_API_KEY` is a placeholder; replace it with the actual name of your environment variable, not the name of the variable wrapped in braces.
++To authenticate with an [agent API key](https://docs.stripe.com/keys.md#agent-keys) instead of OAuth, set `bearer_token_env_var` in `~/.codex/config.toml` to the name of an environment variable that holds your agent API key. Set that environment variable in your shell before running Codex. This option doesn’t require `codex mcp login stripe`. In this example, `AGENT_API_KEY` is a placeholder; replace it with the actual name of your environment variable, not the name of the variable wrapped in braces.
+ 
+ ```toml
+ [mcp_servers.stripe]
+@@ -122,6 +134,16 @@
+ }
+ ```
+ 
++#### Muse
++
++You can install the Stripe connector in [Muse](https://muse.ai/). Go to **Settings** > **Connectors** and add Stripe.
++
++Alternatively, you can ask Muse to add Stripe in the text chat:
++
++```{%numbered=false%}
++Can you please help me install the Stripe connector?
++```
++
+ #### Other
+ 
+ MCP is an open protocol supported by many clients. Follow your client’s MCP setup instructions and use `https://mcp.stripe.com` as the server URL.
+@@ -148,6 +170,10 @@
+ 
+ When you connect an MCP client with OAuth, the client opens Stripe’s OAuth consent page. You can grant access to one or more live mode accounts or sandboxes and set different permissions for each environment. See the [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) for details.
+ 
++> #### OAuth session expiration
++> 
++> OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization. When your session expires, reconnect your MCP client to Stripe and authorize it again.
++
+ If your organization manages your device or network, your IT administrator might block connections to external MCP servers. When the Stripe MCP server doesn’t connect in a managed environment, ask your IT department to allow `mcp.stripe.com`.
+ 
+ ### Manage MCP access for all team members 
+@@ -177,13 +203,15 @@
+ 
+ ## Authenticate Stripe MCP 
+ 
+-Use OAuth for interactive MCP clients. OAuth lets you authorize and revoke a client without sharing an API key.
++Choose either OAuth or an agent API key. You don’t need both.
++
++Use OAuth for interactive MCP clients. After you install the [Stripe plugin](https://docs.stripe.com/mcp.md#plugin) with `stripe agent setup` or follow the [manual setup instructions](https://docs.stripe.com/mcp.md#manual), connect your client to Stripe. When your client needs authorization, it starts the OAuth flow and prompts you to sign in and grant access. OAuth lets you authorize and revoke a client without sharing an API key.
+ 
+ For autonomous clients that can’t use OAuth, create an [agent API key](https://docs.stripe.com/keys.md#agent-keys) with only the permissions the client needs. You can identify agent API keys in the Dashboard by the **Agent** badge. Pass the agent API key as the bearer token in the `Authorization` header of your request. If you’re replacing an existing key, test the new configuration in a sandbox, then expire the old key.
+ 
+-> #### Update API key authentication by November 30, 2026
++> #### Update API key authentication before January 11, 2027
+ > 
+-> Migrate by November 30, 2026. Starting in December, Stripe MCP will stop accepting full-access secret keys and restricted API keys without the Agent tag. Replace these keys with newly created agent API keys or reconnect with OAuth. Requests using an unsupported key receive a `401` response with an OAuth discovery challenge.
++> Starting January 11, 2027, Stripe MCP will no longer accept full-access secret keys or non-agent restricted API keys. Migrate to an agent API key or reconnect with OAuth before that date. Requests using an unsupported key receive a `401` response with an OAuth discovery challenge.
+ 
+ ## Tools
+ 
+@@ -199,8 +227,8 @@
+ | `stripe_api_write` | Write data with any Stripe API `POST`, `PATCH`, `PUT` and `DELETE` method |
+ | **Account** | `get_stripe_account_info` | [Retrieve account](https://docs.stripe.com/api/accounts/retrieve.md) |
+ | **[Atlas](https://docs.stripe.com/atlas/agents.md#use-an-ai-assistant)** | `atlas_company_formation` | Prepare or resume an Atlas application for a Delaware C corporation or LLC |
+-| **[Analytics](https://docs.stripe.com/data/analyze-with-ai.md)** | `stripe_analytics` | - (Preview) Query metrics, analyze subscriptions and billing, and run financial reports
+-- Build SQL queries based on natural language |
++| **[Analytics](https://docs.stripe.com/data/analyze-with-ai.md)** | `stripe_analytics` | - (Public preview) Find metrics, reporting tables, and reports. Query metrics, analyze subscriptions and billing, and run financial reports. - Build SQL queries based on natural language |
++| **Stripe Directory** (Private preview) | `stripe_directory_search` | Search for businesses and service providers on the Stripe Network, including their agent integration capabilities |
+ | **Treasury** (Public preview) | `get_balance_summary` | Displays an interactive balance summary across the Stripe balance and Treasury accounts |
+ | `convert_currency` | Converts funds between currencies within a Treasury account (Human confirmation) |
+ | `send_money` | Sends money from a Treasury account to a recipient (Human confirmation) |
+@@ -220,158 +248,158 @@
+ 
+ ### Supported API methods
+ 
++- [Cancel a subscription](https://docs.stripe.com/api/subscriptions/cancel.md)
++- [Create a Calculation](https://docs.stripe.com/api/tax/calculations/create.md)
++- [Create a Checkout Session](https://docs.stripe.com/api/checkout/sessions/create.md)
++- [Create a coupon](https://docs.stripe.com/api/coupons/create.md)
++- [Create a Crypto Deposit Address](https://docs.stripe.com/api/crypto/deposit-address/create.md)
++- [Create a customer](https://docs.stripe.com/api/customers/create.md)
++- [Create a payment link](https://docs.stripe.com/api/payment-link/create.md)
++- [Create a payment method domain](https://docs.stripe.com/api/payment_method_domains/create.md)
++- [Create a portal configuration](https://docs.stripe.com/api/customer_portal/configurations/create.md)
++- [Create a portal session](https://docs.stripe.com/api/customer_portal/sessions/create.md)
++- [Create a preview invoice](https://docs.stripe.com/api/invoices/create_preview.md)
++- [Create a price](https://docs.stripe.com/api/prices/create.md)
++- [Create a product](https://docs.stripe.com/api/products/create.md)
++- [Create a promotion code](https://docs.stripe.com/api/promotion_codes/create.md)
++- [Create a refund](https://docs.stripe.com/api/refunds/create.md) (Human confirmation)
++- [Create a registration](https://docs.stripe.com/api/tax/registrations/create.md)
++- [Create a subscription](https://docs.stripe.com/api/subscriptions/create.md)
++- [Create a test clock](https://docs.stripe.com/api/test_clocks/create.md)
++- [Create a webhook endpoint](https://docs.stripe.com/api/webhook_endpoints/create.md)
++- [Create an Event Destination](https://docs.stripe.com/api/v2/core/event-destinations/create.md)
++- [Create an invoice](https://docs.stripe.com/api/invoices/create.md)
++- [Create an invoice item](https://docs.stripe.com/api/invoiceitems/create.md)
++- [Delete a coupon](https://docs.stripe.com/api/coupons/delete.md)
++- [Finalize an invoice](https://docs.stripe.com/api/invoices/finalize.md)
++- [List a Customer's PaymentMethods](https://docs.stripe.com/api/payment_methods/customer_list.md)
++- [List accounts](https://docs.stripe.com/api/v2/core/accounts/list.md)
++- [List all application fees](https://docs.stripe.com/api/application_fees/list.md)
++- [List all authorizations](https://docs.stripe.com/api/issuing/authorizations/list.md)
++- [List all balance transactions](https://docs.stripe.com/api/balance_transactions/list.md)
++- [List all cardholders](https://docs.stripe.com/api/issuing/cardholders/list.md)
++- [List all cards](https://docs.stripe.com/api/issuing/cards/list.md)
++- [List all charges](https://docs.stripe.com/api/charges/list.md)
++- [List all Checkout Sessions](https://docs.stripe.com/api/checkout/sessions/list.md)
++- [List all connected accounts](https://docs.stripe.com/api/accounts/list.md)
++- [List all coupons](https://docs.stripe.com/api/coupons/list.md)
++- [List all credit notes](https://docs.stripe.com/api/credit_notes/list.md)
+ - [List all customers](https://docs.stripe.com/api/customers/list.md)
++- [List all disputes](https://docs.stripe.com/api/disputes/list.md)
++- [List all disputes](https://docs.stripe.com/api/issuing/disputes/list.md)
++- [List all early fraud warnings](https://docs.stripe.com/api/radar/early_fraud_warnings/list.md)
++- [List all events](https://docs.stripe.com/api/events/list.md)
++- [List all invoice items](https://docs.stripe.com/api/invoiceitems/list.md)
++- [List all invoices](https://docs.stripe.com/api/invoices/list.md)
++- [List all open reviews](https://docs.stripe.com/api/radar/reviews/list.md)
++- [List all payment links](https://docs.stripe.com/api/payment-link/list.md)
++- [List all PaymentIntents](https://docs.stripe.com/api/payment_intents/list.md)
++- [List all payments for an invoice](https://docs.stripe.com/api/invoice-payment/list.md)
++- [List all payouts](https://docs.stripe.com/api/payouts/list.md)
++- [List all prices](https://docs.stripe.com/api/prices/list.md)
++- [List all products](https://docs.stripe.com/api/products/list.md)
++- [List all promotion codes](https://docs.stripe.com/api/promotion_codes/list.md)
++- [List all refunds](https://docs.stripe.com/api/refunds/list.md)
++- [List all schedules](https://docs.stripe.com/api/subscription_schedules/list.md)
++- [List all SetupIntents](https://docs.stripe.com/api/setup_intents/list.md)
++- [List all subscription items](https://docs.stripe.com/api/subscription_items/list.md)
++- [List all tax codes](https://docs.stripe.com/api/tax_codes/list.md)
++- [List all transactions](https://docs.stripe.com/api/issuing/transactions/list.md)
++- [List all transfers](https://docs.stripe.com/api/transfers/list.md)
++- [List all value list items](https://docs.stripe.com/api/radar/value_list_items/list.md)
++- [List all value lists](https://docs.stripe.com/api/radar/value_lists/list.md)
++- [List all webhook endpoints](https://docs.stripe.com/api/webhook_endpoints/list.md)
++- [List cash balance transactions](https://docs.stripe.com/api/cash_balance_transactions/list.md)
++- [List Crypto Deposit Addresses](https://docs.stripe.com/api/crypto/deposit-address/list.md)
++- [List customer balance transactions](https://docs.stripe.com/api/customer_balance_transactions/list.md)
++- [List Event Destinations](https://docs.stripe.com/api/v2/core/event-destinations/list.md)
++- [List Events](https://docs.stripe.com/api/v2/core/events/list.md)
++- [List Inbound Transfers](https://docs.stripe.com/api/v2/money-management/inbound-transfers/list.md)
++- [List Outbound Payments](https://docs.stripe.com/api/v2/money-management/outbound-payments/list.md)
++- [List payment method configurations](https://docs.stripe.com/api/payment_method_configurations/list.md)
++- [List payment method domains](https://docs.stripe.com/api/payment_method_domains/list.md)
++- [List PaymentMethods](https://docs.stripe.com/api/payment_methods/list.md)
++- [List portal configurations](https://docs.stripe.com/api/customer_portal/configurations/list.md)
++- [List Received Credits](https://docs.stripe.com/api/v2/money-management/received-credits/list.md)
++- [List registrations](https://docs.stripe.com/api/tax/registrations/all.md)
++- [List subscriptions](https://docs.stripe.com/api/subscriptions/list.md)
++- [Mark an invoice as uncollectible](https://docs.stripe.com/api/invoices/mark_uncollectible.md)
++- [Retrieve a balance transaction](https://docs.stripe.com/api/balance_transactions/retrieve.md)
++- [Retrieve a Calculation](https://docs.stripe.com/api/tax/calculations/retrieve.md)
++- [Retrieve a Calculation's line items](https://docs.stripe.com/api/tax/calculations/line_items.md)
++- [Retrieve a card](https://docs.stripe.com/api/issuing/cards/retrieve.md)
++- [Retrieve a cardholder](https://docs.stripe.com/api/issuing/cardholders/retrieve.md)
++- [Retrieve a cash balance](https://docs.stripe.com/api/cash_balance/retrieve.md)
++- [Retrieve a charge](https://docs.stripe.com/api/charges/retrieve.md)
++- [Retrieve a Checkout Session](https://docs.stripe.com/api/checkout/sessions/retrieve.md)
++- [Retrieve a Checkout Session's line items](https://docs.stripe.com/api/checkout/sessions/line_items.md)
++- [Retrieve a coupon](https://docs.stripe.com/api/coupons/retrieve.md)
++- [Retrieve a Crypto Deposit Address](https://docs.stripe.com/api/crypto/deposit-address/retrieve.md)
+ - [Retrieve a customer](https://docs.stripe.com/api/customers/retrieve.md)
+-- [Create a customer](https://docs.stripe.com/api/customers/create.md)
++- [Retrieve a Customer's PaymentMethod](https://docs.stripe.com/api/payment_methods/customer.md)
++- [Retrieve a dispute](https://docs.stripe.com/api/disputes/retrieve.md)
++- [Retrieve a dispute](https://docs.stripe.com/api/issuing/disputes/retrieve.md)
++- [Retrieve a payment link's line items](https://docs.stripe.com/api/payment-link/retrieve-line-items.md)
++- [Retrieve a PaymentIntent](https://docs.stripe.com/api/payment_intents/retrieve.md)
++- [Retrieve a PaymentMethod](https://docs.stripe.com/api/payment_methods/retrieve.md)
++- [Retrieve a payout](https://docs.stripe.com/api/payouts/retrieve.md)
++- [Retrieve a portal configuration](https://docs.stripe.com/api/customer_portal/configurations/retrieve.md)
++- [Retrieve a price](https://docs.stripe.com/api/prices/retrieve.md)
++- [Retrieve a product](https://docs.stripe.com/api/products/retrieve.md)
++- [Retrieve a promotion code](https://docs.stripe.com/api/promotion_codes/retrieve.md)
++- [Retrieve a Received Credit](https://docs.stripe.com/api/v2/money-management/received-credits/retrieve.md)
++- [Retrieve a refund](https://docs.stripe.com/api/refunds/retrieve.md)
++- [Retrieve a registration](https://docs.stripe.com/api/tax/registrations/retrieve.md)
++- [Retrieve a review](https://docs.stripe.com/api/radar/reviews/retrieve.md)
++- [Retrieve a schedule](https://docs.stripe.com/api/subscription_schedules/retrieve.md)
++- [Retrieve a SetupIntent](https://docs.stripe.com/api/setup_intents/retrieve.md)
++- [Retrieve a subscription](https://docs.stripe.com/api/subscriptions/retrieve.md)
++- [Retrieve a tax code](https://docs.stripe.com/api/tax_codes/retrieve.md)
++- [Retrieve a transaction](https://docs.stripe.com/api/issuing/transactions/retrieve.md)
++- [Retrieve a transfer](https://docs.stripe.com/api/transfers/retrieve.md)
++- [Retrieve a value list](https://docs.stripe.com/api/radar/value_lists/retrieve.md)
++- [Retrieve a value list item](https://docs.stripe.com/api/radar/value_list_items/retrieve.md)
++- [Retrieve a webhook endpoint](https://docs.stripe.com/api/webhook_endpoints/retrieve.md)
++- [Retrieve account](https://docs.stripe.com/api/accounts/retrieve.md)
++- [Retrieve an account](https://docs.stripe.com/api/v2/core/accounts/retrieve.md)
++- [Retrieve an application fee](https://docs.stripe.com/api/application_fees/retrieve.md)
++- [Retrieve an authorization](https://docs.stripe.com/api/issuing/authorizations/retrieve.md)
++- [Retrieve an early fraud warning](https://docs.stripe.com/api/radar/early_fraud_warnings/retrieve.md)
++- [Retrieve an event](https://docs.stripe.com/api/events/retrieve.md)
++- [Retrieve an Event](https://docs.stripe.com/api/v2/core/events/retrieve.md)
++- [Retrieve an Event Destination](https://docs.stripe.com/api/v2/core/event-destinations/retrieve.md)
++- [Retrieve an Inbound Transfer](https://docs.stripe.com/api/v2/money-management/inbound-transfers/retrieve.md)
++- [Retrieve an invoice](https://docs.stripe.com/api/invoices/retrieve.md)
++- [Retrieve an invoice item](https://docs.stripe.com/api/invoiceitems/retrieve.md)
++- [Retrieve an invoice's line items](https://docs.stripe.com/api/invoice-line-item/retrieve.md)
++- [Retrieve an Outbound Payment](https://docs.stripe.com/api/v2/money-management/outbound-payments/retrieve.md)
++- [Retrieve balance](https://docs.stripe.com/api/balance/balance_retrieve.md)
++- [Retrieve payment link](https://docs.stripe.com/api/payment-link/retrieve.md)
++- [Retrieve payment method configuration](https://docs.stripe.com/api/payment_method_configurations/retrieve.md)
++- [Retrieve settings](https://docs.stripe.com/api/tax/settings/retrieve.md)
++- [Search charges](https://docs.stripe.com/api/charges/search.md)
++- [Search customers](https://docs.stripe.com/api/customers/search.md)
++- [Search invoices](https://docs.stripe.com/api/invoices/search.md)
++- [Search PaymentIntents](https://docs.stripe.com/api/payment_intents/search.md)
++- [Search prices](https://docs.stripe.com/api/prices/search.md)
++- [Search products](https://docs.stripe.com/api/products/search.md)
++- [Search subscriptions](https://docs.stripe.com/api/subscriptions/search.md)
++- [Update a coupon](https://docs.stripe.com/api/coupons/update.md)
+ - [Update a customer](https://docs.stripe.com/api/customers/update.md)
+-- [List all charges](https://docs.stripe.com/api/charges/list.md)
+-- [Retrieve a charge](https://docs.stripe.com/api/charges/retrieve.md)
+-- [List all refunds for a charge](https://docs.stripe.com/api/refunds/list.md)
+-- [List all refunds](https://docs.stripe.com/api/refunds/list.md)
+-- [Retrieve a refund](https://docs.stripe.com/api/refunds/retrieve.md)
+-- [Create refund](https://docs.stripe.com/api/refunds/create.md) (Human confirmation)
+-- [List all PaymentIntents](https://docs.stripe.com/api/payment_intents/list.md)
+-- [Retrieve a PaymentIntent](https://docs.stripe.com/api/payment_intents/retrieve.md)
+-- [List PaymentMethods](https://docs.stripe.com/api/payment_methods/list.md)
+-- [Retrieve a PaymentMethod](https://docs.stripe.com/api/payment_methods/retrieve.md)
+-- [List a customer’s PaymentMethods](https://docs.stripe.com/api/payment_methods/customer_list.md)
+-- [Retrieve a customer’s PaymentMethod](https://docs.stripe.com/api/payment_methods/customer.md)
+-- [List payment method configurations](https://docs.stripe.com/api/payment_method_configurations/list.md)
+-- [Retrieve a payment method configuration](https://docs.stripe.com/api/payment_method_configurations/retrieve.md)
+-- [List payment method domains](https://docs.stripe.com/api/payment_method_domains/list.md)
+-- [Create a payment method domain](https://docs.stripe.com/api/payment_method_domains/create.md)
+-- [List all SetupIntents](https://docs.stripe.com/api/setup_intents/list.md)
+-- [Retrieve a SetupIntent](https://docs.stripe.com/api/setup_intents/retrieve.md)
+-- [List all Checkout Sessions](https://docs.stripe.com/api/checkout/sessions/list.md)
+-- [Retrieve a Checkout Session](https://docs.stripe.com/api/checkout/sessions/retrieve.md)
+-- [Retrieve a Checkout Session’s line items](https://docs.stripe.com/api/checkout/sessions/line_items.md)
+-- [Create a Checkout Session](https://docs.stripe.com/api/checkout/sessions/create.md)
+-- [List all invoices](https://docs.stripe.com/api/invoices/list.md)
+-- [Retrieve an invoice](https://docs.stripe.com/api/invoices/retrieve.md)
+-- [Retrieve an invoice’s line items](https://docs.stripe.com/api/invoice-line-item/retrieve.md)
+-- [Create an invoice](https://docs.stripe.com/api/invoices/create.md)
++- [Update a dispute](https://docs.stripe.com/api/disputes/update.md)
++- [Update a payment link](https://docs.stripe.com/api/payment-link/update.md)
++- [Update a portal configuration](https://docs.stripe.com/api/customer_portal/configurations/update.md)
++- [Update a price](https://docs.stripe.com/api/prices/update.md)
++- [Update a product](https://docs.stripe.com/api/products/update.md)
++- [Update a registration](https://docs.stripe.com/api/tax/registrations/update.md)
++- [Update a schedule](https://docs.stripe.com/api/subscription_schedules/update.md)
++- [Update a subscription](https://docs.stripe.com/api/subscriptions/update.md)
++- [Update a webhook endpoint](https://docs.stripe.com/api/webhook_endpoints/update.md)
++- [Update an Event Destination](https://docs.stripe.com/api/v2/core/event-destinations/update.md)
+ - [Update an invoice](https://docs.stripe.com/api/invoices/update.md)
+-- [Finalize an invoice](https://docs.stripe.com/api/invoices/finalize.md)
+-- [Mark an invoice as uncollectible](https://docs.stripe.com/api/invoices/mark_uncollectible.md)
++- [Update an invoice item](https://docs.stripe.com/api/invoiceitems/update.md)
++- [Update settings](https://docs.stripe.com/api/tax/settings/update.md)
+ - [Void an invoice](https://docs.stripe.com/api/invoices/void.md)
+-- [List all invoice items](https://docs.stripe.com/api/invoiceitems/list.md)
+-- [Retrieve an invoice item](https://docs.stripe.com/api/invoiceitems/retrieve.md)
+-- [Create an invoice item](https://docs.stripe.com/api/invoiceitems/create.md)
+-- [Update an invoice item](https://docs.stripe.com/api/invoiceitems/update.md)
+-- [List all payments for an invoice](https://docs.stripe.com/api/invoice-payment/list.md)
+-- [Create a preview invoice](https://docs.stripe.com/api/invoices/create_preview.md)
+-- [List all credit notes](https://docs.stripe.com/api/credit_notes/list.md)
+-- [List subscriptions](https://docs.stripe.com/api/subscriptions/list.md)
+-- [Retrieve a subscription](https://docs.stripe.com/api/subscriptions/retrieve.md)
+-- [Create a subscription](https://docs.stripe.com/api/subscriptions/create.md)
+-- [Update a subscription](https://docs.stripe.com/api/subscriptions/update.md)
+-- [Cancel a subscription](https://docs.stripe.com/api/subscriptions/cancel.md)
+-- [List all schedules](https://docs.stripe.com/api/subscription_schedules/list.md)
+-- [Retrieve a schedule](https://docs.stripe.com/api/subscription_schedules/retrieve.md)
+-- [List all subscription items](https://docs.stripe.com/api/subscription_items/list.md)
+-- [List all coupons](https://docs.stripe.com/api/coupons/list.md)
+-- [Retrieve a coupon](https://docs.stripe.com/api/coupons/retrieve.md)
+-- [Create a coupon](https://docs.stripe.com/api/coupons/create.md)
+-- [Update a coupon](https://docs.stripe.com/api/coupons/update.md)
+-- [Delete a coupon](https://docs.stripe.com/api/coupons/delete.md)
+-- [List all promotion codes](https://docs.stripe.com/api/promotion_codes/list.md)
+-- [Retrieve a promotion code](https://docs.stripe.com/api/promotion_codes/retrieve.md)
+-- [Create a promotion code](https://docs.stripe.com/api/promotion_codes/create.md)
+-- [List all products](https://docs.stripe.com/api/products/list.md)
+-- [Retrieve a product](https://docs.stripe.com/api/products/retrieve.md)
+-- [Create a product](https://docs.stripe.com/api/products/create.md)
+-- [Update a product](https://docs.stripe.com/api/products/update.md)
+-- [List all prices](https://docs.stripe.com/api/prices/list.md)
+-- [Retrieve a price](https://docs.stripe.com/api/prices/retrieve.md)
+-- [Create a price](https://docs.stripe.com/api/prices/create.md)
+-- [Update a price](https://docs.stripe.com/api/prices/update.md)
+-- [List all payment links](https://docs.stripe.com/api/payment-link/list.md)
+-- [Retrieve payment link](https://docs.stripe.com/api/payment-link/retrieve.md)
+-- [Retrieve a payment link’s line items](https://docs.stripe.com/api/payment_links/line_items.md)
+-- [Create a payment link](https://docs.stripe.com/api/payment-link/create.md)
+-- [Update a payment link](https://docs.stripe.com/api/payment-link/update.md)
+-- [List all disputes](https://docs.stripe.com/api/disputes/list.md)
+-- [Retrieve a dispute](https://docs.stripe.com/api/disputes/retrieve.md)
+-- [Update a dispute](https://docs.stripe.com/api/disputes/update.md)
+-- [List all webhook endpoints](https://docs.stripe.com/api/webhook_endpoints/list.md)
+-- [Retrieve a webhook endpoint](https://docs.stripe.com/api/webhook_endpoints/retrieve.md)
+-- [Create a webhook endpoint](https://docs.stripe.com/api/webhook_endpoints/create.md)
+-- [List all event destinations](https://docs.stripe.com/api/v2/core/event-destinations/list.md)
+-- [Retrieve an event destination](https://docs.stripe.com/api/v2/core/event-destinations/retrieve.md)
+-- [Create an event destination](https://docs.stripe.com/api/v2/core/event-destinations/create.md)
+-- [Update an event destination](https://docs.stripe.com/api/v2/core/event-destinations/update.md)
+-- [List all events](https://docs.stripe.com/api/events/list.md)
+-- [Retrieve an event](https://docs.stripe.com/api/events/retrieve.md)
+-- [List v2 events](https://docs.stripe.com/api/v2/core/events/list.md)
+-- [Retrieve a v2 event](https://docs.stripe.com/api/v2/core/events/retrieve.md)
+-- [List portal configurations](https://docs.stripe.com/api/customer_portal/configurations/list.md)
+-- [Retrieve a portal configuration](https://docs.stripe.com/api/customer_portal/configurations/retrieve.md)
+-- [Create a portal configuration](https://docs.stripe.com/api/customer_portal/configurations/create.md)
+-- [Update a portal configuration](https://docs.stripe.com/api/customer_portal/configurations/update.md)
+-- [Create a portal session](https://docs.stripe.com/api/customer_portal/sessions/create.md)
+-- [List all application fees](https://docs.stripe.com/api/application_fees/list.md)
+-- [List all transfers](https://docs.stripe.com/api/transfers/list.md)
+-- [Retrieve a transfer](https://docs.stripe.com/api/transfers/retrieve.md)
+-- [List customer balance transactions](https://docs.stripe.com/api/customer_balance_transactions/list.md)
+-- [Retrieve a cash balance](https://docs.stripe.com/api/cash_balance/retrieve.md)
+-- [List cash balance transactions](https://docs.stripe.com/api/cash_balance_transactions/list.md)
+-- [Create a test clock](https://docs.stripe.com/api/test_clocks/create.md)
+-- [Retrieve balance](https://docs.stripe.com/api/balance/balance_retrieve.md)
+-- [Retrieve tax settings](https://docs.stripe.com/api/tax/settings/retrieve.md)
+-- [Update tax settings](https://docs.stripe.com/api/tax/settings/update.md)
+-- [List all tax codes](https://docs.stripe.com/api/tax_codes/list.md)
+-- [Retrieve a tax code](https://docs.stripe.com/api/tax_codes/retrieve.md)
+-- [List all tax registrations](https://docs.stripe.com/api/tax/registrations/all.md)
+-- [Retrieve a tax registration](https://docs.stripe.com/api/tax/registrations/retrieve.md)
+-- [Create a tax registration](https://docs.stripe.com/api/tax/registrations/create.md)
+-- [Update a tax registration](https://docs.stripe.com/api/tax/registrations/update.md)
+-- [Create a Metric Query Result](https://docs.stripe.com/api/v2/data/analytics/metric-query-results/create.md?api-version=preview) (Private preview)
+-- [Create a Query Run](https://docs.stripe.com/api/v2/data/query-runs/create.md?api-version=preview) (Public preview)
+-- [Create a tax calculation](https://docs.stripe.com/api/tax/calculations/create.md)
+-- [Retrieve a tax calculation](https://docs.stripe.com/api/tax/calculations/retrieve.md)
+-- [Retrieve a tax calculation’s line items](https://docs.stripe.com/api/tax/calculations/line_items.md)
+-- [List all balance transactions](https://docs.stripe.com/api/balance_transactions/list.md)
+-- [Retrieve a balance transaction](https://docs.stripe.com/api/balance_transactions/retrieve.md)
+-- [List all payouts](https://docs.stripe.com/api/payouts/list.md)
+-- [Retrieve a payout](https://docs.stripe.com/api/payouts/retrieve.md)
+-- [List all authorizations](https://docs.stripe.com/api/issuing/authorizations/list.md)
+-- [Retrieve an authorization](https://docs.stripe.com/api/issuing/authorizations/retrieve.md)
+-- [List all cardholders](https://docs.stripe.com/api/issuing/cardholders/list.md)
+-- [Retrieve a cardholder](https://docs.stripe.com/api/issuing/cardholders/retrieve.md)
+-- [List all cards](https://docs.stripe.com/api/issuing/cards/list.md)
+-- [Retrieve a card](https://docs.stripe.com/api/issuing/cards/retrieve.md)
+-- [List all Issuing disputes](https://docs.stripe.com/api/issuing/disputes/list.md)
+-- [Retrieve an Issuing dispute](https://docs.stripe.com/api/issuing/disputes/retrieve.md)
+-- [List all Issuing transactions](https://docs.stripe.com/api/issuing/transactions/list.md)
+-- [Retrieve an Issuing transaction](https://docs.stripe.com/api/issuing/transactions/retrieve.md)
+-- [List accounts](https://docs.stripe.com/api/v2/core/accounts/list.md)
+-- [Retrieve an account](https://docs.stripe.com/api/v2/core/accounts/retrieve.md)
+-- [List Adjustments](https://docs.stripe.com/api/v2/money-management/adjustments/list.md?api-version=preview)
+-- [Retrieve an Adjustment](https://docs.stripe.com/api/v2/money-management/adjustments/retrieve.md?api-version=preview)
+-- [List Financial Accounts](https://docs.stripe.com/api/v2/money-management/financial-accounts/list.md?api-version=preview)
+-- [Retrieve a Financial Account](https://docs.stripe.com/api/v2/money-management/financial-accounts/retrieve.md?api-version=preview)
+-- [List Financial Addresses](https://docs.stripe.com/api/v2/money-management/financial-addresses/list.md?api-version=preview)
+-- [Retrieve a Financial Address](https://docs.stripe.com/api/v2/money-management/financial-addresses/retrieve.md?api-version=preview)
+-- [List Inbound Transfers](https://docs.stripe.com/api/v2/money-management/inbound-transfers/list.md?api-version=preview)
+-- [Retrieve an Inbound Transfer](https://docs.stripe.com/api/v2/money-management/inbound-transfers/retrieve.md?api-version=preview)
+-- [Retrieve an Outbound Payment Quote](https://docs.stripe.com/api/v2/money-management/outbound-payment-quotes/retrieve.md?api-version=preview)
+-- [List Outbound Payments](https://docs.stripe.com/api/v2/money-management/outbound-payments/list.md?api-version=preview)
+-- [Retrieve an Outbound Payment](https://docs.stripe.com/api/v2/money-management/outbound-payments/retrieve.md?api-version=preview)
+-- [List Outbound Setup Intents](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/list.md?api-version=preview)
+-- [Retrieve an Outbound Setup Intent](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/retrieve.md?api-version=preview)
+-- [List Outbound Transfers](https://docs.stripe.com/api/v2/money-management/outbound-transfers/list.md?api-version=preview)
+-- [Retrieve an Outbound Transfer](https://docs.stripe.com/api/v2/money-management/outbound-transfers/retrieve.md?api-version=preview)
+-- [List Payout Methods](https://docs.stripe.com/api/v2/money-management/payout-methods/list.md?api-version=preview)
+-- [Retrieve a Payout Method](https://docs.stripe.com/api/v2/money-management/payout-methods/retrieve.md?api-version=preview)
+-- [Retrieve Bank Account Specification](https://docs.stripe.com/api/v2/money-management/payout-methods-bank-account-specs/retrieve.md?api-version=preview)
+-- [List Received Credits](https://docs.stripe.com/api/v2/money-management/received-credits/list.md?api-version=preview)
+-- [Retrieve a Received Credit](https://docs.stripe.com/api/v2/money-management/received-credits/retrieve.md?api-version=preview)
+-- [List Received Debits](https://docs.stripe.com/api/v2/money-management/received-debits/list.md?api-version=preview)
+-- [Retrieve a Received Debit](https://docs.stripe.com/api/v2/money-management/received-debits/retrieve.md?api-version=preview)
+-- [List Transaction Entries](https://docs.stripe.com/api/v2/money-management/transaction-entries/list.md?api-version=preview)
+-- [Retrieve a Transaction Entry](https://docs.stripe.com/api/v2/money-management/transaction-entries/retrieve.md?api-version=preview)
+-- [List Transactions](https://docs.stripe.com/api/v2/money-management/transactions/list.md?api-version=preview)
+-- [Retrieve a Transaction](https://docs.stripe.com/api/v2/money-management/transactions/retrieve.md?api-version=preview)
+ 
+ ## Confirm actions by agents acting on your behalf
+ 
+@@ -407,7 +435,7 @@
+       "url": "https://mcp.stripe.com",
+       "headers": {
+          "Authorization": "Bearer {{AGENT_API_KEY}}",
+-         "Stripe-Account": "acct_xxxxxxxxx"
++         "Stripe-Account": "{{CONNECTED_ACCOUNT_ID}}"
+       }
+     }
+   }

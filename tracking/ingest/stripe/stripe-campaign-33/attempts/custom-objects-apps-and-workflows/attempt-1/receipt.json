@@ -1,0 +1,72 @@
+{
+  "job_id": "custom-objects-apps-and-workflows",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/custom-objects/apps-and-workflows",
+  "raw_path": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md",
+  "raw_sha256": "b0e68ec73ca874510e6adc53b7b865093a3783c64edb0248c9f91cc413f76ea8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 136
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Full-page apps require `@stripe/ui-extension-sdk` 9.2.1 or later.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:39"
+    },
+    {
+      "text": "`makeRequest()` also resolves for error responses.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:102"
+    },
+    {
+      "text": "During `stripe apps start`, custom object requests from your UI return a 403 error.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:112"
+    },
+    {
+      "text": "They keep using that version after you publish a new one.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:121"
+    },
+    {
+      "text": "Running a workflow manually fails with a 403 error when it has custom object steps.",
+      "location": "raw/stripe-custom-objects-apps-and-workflows-2026-11-07.md:131"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 486–487, 3750–3753 and 4689–4691",
+      "finding": "Indexes Apps source and concept and separate Workflows invocation changelog."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model, lines 12–32; Evidence Boundaries, lines 42–50",
+      "finding": "Defines app surfaces and manifest evidence boundaries; the inspected repository example is mock-backed."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-changelog.md",
+      "scope": "April 2026 preview Workflows API invocation, lines 1281–1287",
+      "finding": "Covers separate programmatic invocation/event surfaces without establishing custom-object integration behavior."
+    }
+  ],
+  "findings": [
+    "The November website capture supplies usable private-preview scope for Custom Objects with Apps and Workflows, including team-member UI request auth, dual version headers and post-write read behavior.",
+    "Workflow definition-version pinning, repeated matching updates, and delete/manual-start failures matter for safe operation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Apps concept and Workflows API release route do not cover private-preview custom-record read/write behavior or the record-trigger and workflow version/failure boundaries.",
+  "proposed_routing": "wiki/stripe-index.md → proposed dated Custom Objects Apps and Workflows guide, linked from wiki/concepts/stripe-apps.md#Application Model. Cross-reference the distinct invocation release at wiki/sources/source-stripe-api-changelog.md#April 2026 preview Workflows API invocation.",
+  "uncertainties": [
+    "Private-preview tests, `stripe-app.yaml` fixture and 9.2.1 SDK minimum are documentation for this captured surface, not evidence of successful access or a replacement for exact manifest/version evidence.",
+    "The guide says manual runs with custom-object steps fail while event-started runs are unaffected by that limitation; it does not establish how programmatic invocation behaves with those steps."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/custom-objects/apps-and-workflows The November 7 guide shows Custom Objects in privately installed Stripe Apps and Workflows. React Dashboard extensions can use full-page or drawer views; full-page requires UI extension SDK 9.2.1 or later (raw lines 5-39). The UI uses the custom-record HTTP client path since standard Stripe SDKs lack those endpoints. Use the signed-in Dashboard team member’s session via `AUTHORIZATION_VALUE` and send `Stripe-Version` and `Stripe-Custom-Object-Versions` for record requests, with deletes excepted. The example uses `2026-10-28.preview` and `support_tickets@0.0.1`; omitted update fields keep prior values. Check status because `makeRequest()` resolves even on bad HTTP responses, and show the update response or retrieve by ID because search can lag (raw lines 50-103). During preview use a private app installed in your account with no custom-object manifest permissions required. Stripe-provided Custom objects pages are read-only and lack an extension viewport; local `stripe apps start` UI requests return 403 and the guide directs testing to the installed app (raw lines 105-112). Workflows can trigger on record creation/update and create or update records. A typed reference exposes its Stripe object to downstream actions; a string ID does not. Steps/triggers from one app share the version selected when its first step or trigger is added. Publishing a new version leaves that pin unchanged; remove and re-add all of that app’s steps/triggers to repin. An update can run the workflow again even if the condition field did not change. During preview there is no record-search/filter step; deleting before retrieval blocks the run, manual runs with custom-object steps return 403, and event starts are unaffected by that limit. Amount and currency field presentation also stays separate (raw lines 114-136). The capture establishes this dated preview behavior, without proving account entitlement or execution.",
+    "Q2": "https://docs.stripe.com/custom-objects/apps-and-workflows Use source_required. Link a dated Custom Objects Apps and Workflows source from wiki/stripe-index.md and wiki/concepts/stripe-apps.md#Application Model. The repository example and April Workflows API invocation route are complementary, without this capture’s preview UI auth, post-write search lag, record-trigger conditions, version pinning and blocked-run behavior. Keep full-page component links and the support-ticket example as navigation or illustration. Preserve the distinction between locally started and installed app UI, between read-only native object pages and extension UI, and between manual and event-triggered Workflows. Do not infer programmatic invocation support for custom-object steps (raw lines 18-52, raw lines 98-112, raw lines 114-132)."
+  }
+}

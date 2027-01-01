@@ -1,0 +1,89 @@
+{
+  "job_id": "connect-invoices",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/invoices",
+  "raw_path": "raw/stripe-connect-invoices-2026-11-07.md",
+  "raw_sha256": "c2e9a90369b8fef5e97e705f35c19e116d9987941ed8089e3e454c7df40d0014",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 62
+    },
+    {
+      "start": 63,
+      "end": 124
+    },
+    {
+      "start": 125,
+      "end": 167
+    },
+    {
+      "start": 168,
+      "end": 217
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the customer must be defined on the connected account.",
+      "location": "raw/stripe-connect-invoices-2026-11-07.md:19"
+    },
+    {
+      "text": "the customer must be defined on the platform account",
+      "location": "raw/stripe-connect-invoices-2026-11-07.md:41"
+    },
+    {
+      "text": "unless `account_tax_ids` is already set on the invoices.",
+      "location": "raw/stripe-connect-invoices-2026-11-07.md:67"
+    },
+    {
+      "text": "You must set `on_behalf_of` in the API before finalizing an invoice",
+      "location": "raw/stripe-connect-invoices-2026-11-07.md:177"
+    },
+    {
+      "text": "don’t support bank transfers payment methods, such as ACH Credit Transfer and paper checks.",
+      "location": "raw/stripe-connect-invoices-2026-11-07.md:207"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1100–1103 and 4329",
+      "finding": "Invoices API and Connect charge model routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-create.md",
+      "scope": "Lines 34–41, Pending items and Connect",
+      "finding": "Existing field map adds a fee authentication condition omitted by the destination fixtures."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "Lines 109–117, Finalization and customer snapshot",
+      "finding": "Existing invoice finalization readback and source hub."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Lines 12–30, Direct and indirect charges and Settlement and payment methods",
+      "finding": "General charge settlement and loss scope, not invoice-specific presentation and tax defaults."
+    }
+  ],
+  "findings": [
+    "Direct invoices use a connected-account Customer and context. Destination invoices use a platform Customer and transfer_data.destination.",
+    "Issuer defaults populate at finalization unless explicitly overridden. on_behalf_of sets settlement merchant and presentation and must be set through API before finalization.",
+    "Destination application-fee examples omit an OAuth key or Stripe-Account header, while the existing Create summary describes that requirement. Preserve this evidence mismatch."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Invoice Create field map lacks the end-to-end customer-scope, finalization, invoice rendering, payment-method exclusion and sandbox distinctions.",
+  "proposed_routing": "Add dated Connect invoicing coverage linked from wiki/sources/source-stripe-api-invoices-create.md#Pending items and Connect, wiki/sources/source-stripe-api-invoices-object.md#Finalization and customer snapshot and wiki/sources/source-stripe-connect-charges.md#Settlement and payment methods.",
+  "uncertainties": [
+    "Unpinned samples do not resolve platform fee request requirements. Invoice issuer, settlement merchant, transfer destination and tax liability are separately scoped. No real invoice, email, fee or settlement outcome is shown."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/invoices, use a connected-account Customer and Stripe-Account context for direct invoicing. For destination invoicing, use a platform Customer, a platform-publishable-key token and transfer_data[destination]. The platform is the business of record in the baseline automatic-transfer example (raw lines 17-41). At finalization issuer-account default tax IDs are used unless account_tax_ids is already set. The guide shows issuer and tax-ID overrides for invoices and subscriptions, also names schedules, and separately illustrates tax IDs stored on the platform for a connected account (raw lines 43-139). Both invoice charge paths show application_fee_amount examples. Use on_behalf_of in the API before finalization to set the connected settlement merchant, branding, contacts and tax ID. Relevant methods need enabled capabilities. Sandbox sends no invoice email, verify in Dashboard, and the flow excludes bank-transfer methods such as ACH Credit Transfer and paper checks (raw lines 141-181, raw lines 187-207). The examples do not demonstrate a paid invoice, fee collection or tax liability.",
+    "Q2": "For https://docs.stripe.com/connect/invoices, use source_required linked from wiki/sources/source-stripe-api-invoices-create.md#Pending items and Connect, wiki/sources/source-stripe-api-invoices-object.md#Finalization and customer snapshot and wiki/sources/source-stripe-connect-charges.md#Settlement and payment methods. The factual gap is invoice-specific account context, tax-ID precedence, presentation and settlement configuration, and sandbox and method exclusions (raw lines 17-41, raw lines 43-139, raw lines 175-207). Keep destination fee examples as illustrative: they omit a Stripe-Account header and show a placeholder secret key, while the existing Invoice Create summary documents an OAuth-key or Stripe-Account requirement (raw lines 153-160, raw lines 196-204). Tax and charge documentation links are navigation (raw lines 209-217). Keep presentation, transfer routing and tax-liable entity separate."
+  }
+}

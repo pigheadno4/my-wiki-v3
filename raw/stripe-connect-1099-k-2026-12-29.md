@@ -1,0 +1,126 @@
+<!-- Source URL: https://docs.stripe.com/connect/1099-k -->
+<!-- Fetched: 2026-12-29 -->
+<!-- Discovery: reconciled llms.txt,sitemap.xml -->
+
+# 1099-K form state requirements
+
+View the state requirements for 1099-K forms.
+
+> Some participating State regulatory agencies haven’t fully finalized filing requirements and requirements remain subject to change for the 2026 tax season. Updates that occur to this page are automatically reflected in the form status badges and counts in the tax reporting Dashboard.
+
+For 1099-K forms, the IRS requires filing if, in a calendar year, the gross amount of total reportable payments exceeds $20,000 and there are more than 200 transactions. Filing requirements for some states might differ from federal requirements.
+
+We outline state filing requirements for 1099-K forms to help you identify which [states you can file directly](https://docs.stripe.com/connect/tax-forms-state-requirements.md) in your Dashboard, which states require a state tax registration or withholding ID when filing, and which states you’re responsible for filing directly with.
+
+## Filing fees 
+
+Stripe charges separately for IRS e-filing, state filing, and postal delivery. See [Connect pricing](https://stripe.com/connect/pricing) for current rates. Your contracted pricing might differ.
+
+### Combined federal and state filing
+
+Under the Combined Federal/State Filing (CFSF) program, the IRS forwards 1099 data to participating states. When you file a form with the IRS and CFSF covers the required state filing, the IRS e-filing fee includes forwarding to the state. If the state requires direct filing, the state filing fee also applies.
+
+If you file only with a state because the form meets the state threshold but not the federal threshold, the state filing fee applies, including when Stripe uses CFSF. If you override the federal filing requirement and file with the IRS, the IRS e-filing fee applies instead of the state-only CFSF fee.
+
+### Fee examples
+
+The following examples show which fees apply. Postal delivery adds a per-form fee, whether or not you also e-file the form.
+
+| Filing and delivery | Fees charged per form |
+| --- | --- |
+| State only, filed directly | State filing |
+| State only, filed through CFSF | State filing |
+| IRS filing, with state forwarding through CFSF | IRS e-filing |
+| IRS filing and direct state filing | IRS e-filing and state filing |
+| IRS filing, direct state filing, and postal delivery | IRS e-filing, state filing, and postal delivery |
+| Postal delivery only | Postal delivery |
+
+## State filing requirements
+
+> If you’ve done backup withholding or state withholding, you might have additional reporting requirements with states. We recommend that you consult a tax advisor.
+
+| STATE | 1099-K FILING REQUIRED | DOES STRIPE FILE | FILING DUE DATE* | FILING THRESHOLD | IF ISSUED, PROVIDE STATE NUMBER |
+| --- | --- | --- | --- | --- | --- |
+| **Alabama** | State Portal | ✓ Stripe files | April 30 | Same as IRS | – |
+| **Alaska** | No | – | – | - | – |
+| **Arizona** | If State Witholding | ✗ Stripe doesn't file | Same as IRS | $0 | – |
+| **Arkansas** | CFSF | ✓ Stripe files | January 31 | $2,500 | – |
+| **California** | CFSF | ✓ Stripe files | Same as IRS | Same as IRS | – |
+| **Colorado** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | – |
+| **Connecticut** | State Portal | ✓ Stripe files | April 30 | Same as IRS | Connecticut Tax Registration Number |
+| **Delaware** | No | – | – | - | – |
+| **District of Columbia** | State Portal | ✓ Stripe files | January 31 | $600 | – |
+| **Florida** | State Portal | ✓ Stripe files | April 30 | Same as IRS | – |
+| **Georgia** | State Portal | ✓ Stripe files | Same as IRS | Same as IRS | – |
+| **Hawaii** | CFSF | ✓ Stripe files | Same as IRS | Same as IRS | – |
+| **Idaho** | No | – | – | - | – |
+| **Illinois** | State Portal | ✓ Stripe files | Same as IRS | $1,000 and 4 transactions | – |
+| **Indiana** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | – |
+| **Iowa** | If State Witholding | ✗ Stripe doesn't file | February 15 | $0 | – |
+| **Kansas** | CFSF | ✓ Stripe files | January 31 | Same as IRS | Kansas Withholding Tax Account Number |
+| **Kentucky** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | – |
+| **Louisiana** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | – |
+| **Maine** | State Portal | ✓ Stripe files | January 31 | Same as IRS | – |
+| **Maryland** | State Portal | ✓ Stripe files | January 31 | $600 | Maryland Central Registration Number |
+| **Massachusetts** | State Portal | ✓ Stripe files | Same as IRS | $600 | – |
+| **Michigan** | No | – | – | - | – |
+| **Minnesota** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | – |
+| **Mississippi** | CFSF | ✓ Stripe files | February 28 | Same as IRS | – |
+| **Missouri** | No | – | – | - | – |
+| **Montana** | State Portal | ✓ Stripe files | April 1 | $600 | – |
+| **Nebraska** | No | – | – | - | – |
+| **Nevada** | No | – | – | - | – |
+| **New Hampshire** | No | – | – | - | – |
+| **New Jersey** | CFSF | ✓ Stripe files | Same as IRS | $1,000 | – |
+| **New Mexico** | No | – | – | - | – |
+| **New York** | State Portal | ✓ Stripe files | April 30 | Same as IRS | – |
+| **North Carolina** | State Portal | ✓ Stripe files | Same as IRS | Same as IRS | NC Withholding ID Number or EIN |
+| **North Dakota** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | – |
+| **Ohio** | No | – | – | - | – |
+| **Oklahoma** | No | – | – | - | – |
+| **Oregon** | State Portal | ✓ Stripe files | Same as IRS | Same as IRS | – |
+| **Pennsylvania** | No | – | – | - | – |
+| **Rhode Island** | State Portal | ✓ Stripe files | January 31 | Same as IRS | – |
+| **South Carolina** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | SC Withholding File Number or EIN |
+| **South Dakota** | No | – | – | - | – |
+| **Tennessee** | State Portal | ✓ Stripe files | April 30 | Same as IRS | – |
+| **Texas** | No | – | – | - | – |
+| **Utah** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | – |
+| **Vermont** | State Portal | ✓ Stripe files | April 30 | $2,000 | Vermont Withholding Account Number |
+| **Virginia** | State Portal | ✓ Stripe files | April 30 | $600 | – |
+| **Washington** | No | – | – | - | – |
+| **West Virginia** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | – |
+| **Wisconsin** | If State Witholding | ✗ Stripe doesn't file | January 31 | $0 | Wisconsin Withholding Tax Number** |
+| **Wyoming** | No | – | – | - | – |
+
+\*January 22, 2027 is the latest recommended date to file forms with the IRS and states in your Stripe Dashboard
+
+\**If a Wisconsin withholding tax number isn’t provided, Stripe uses the default value of `036888888888801` instead.
+
+## How to interpret form state requirements
+
+Stripe supports filing in all states that require 1099-K filing and don’t have withholding-based filing requirements. When you file your 1099-K forms from the [Tax forms view](https://dashboard.stripe.com/connect/taxes/forms) in the Dashboard, Stripe submits your forms to the IRS and all qualifying states.
+
+### 1099-K FILING REQUIRED
+
+|  |
+| State Portal | Stripe submits the forms directly to these states. An additional [state filing fee](https://stripe.com/connect/pricing) applies per 1099-K form filed directly with state revenue authorities. |
+| CFSF | States listed as CFSF are part of the Combined Federal / State Filing (CFSF) program. Forms filed to the IRS are automatically forwarded to the state, eliminating separate reporting to the participating states. If forms have already been filed with the IRS, you won’t be charged an additional state filing fee for filing in these states.  Some states still require direct filing with the state, even though they participate in the CFSF program. Stripe submits the forms directly to these states. |
+| If State Withholding | You’re required to file a 1099-K form with that state only if you withheld state taxes. In your Dashboard, you can specify the amount withheld by updating the form and updating the `state_tax_withheld` column. When you file your 1099-K forms in the Dashboard, we automatically export forms eligible for state filing and with `state_tax_withheld` so you can file directly with applicable states. |
+
+> Some forms that appear to be below the federal filing threshold can also appear as `Ready` or `Needs attention` due to Grouped TINs or state filing thresholds. [Learn more](https://docs.stripe.com/connect/file-tax-forms.md#below-threshold-forms)
+
+### FILING DUE DATE
+
+While the IRS filing deadline for 1099-K forms is March 31 and the IRS deadline to deliver 1099 forms to your payees is February 1, we coupled filing and delivery together to streamline the tax reporting process. 
+
+**January 22, 2027** is the latest recommended date to file forms with the IRS and states in your Stripe Dashboard. This guarantees forms are filed with the IRS and a copy is sent to the recipients before the IRS delivery deadline of February 1.
+
+### STATE NUMBERS
+
+State Tax Registration or Withholding IDs are only required for some states. After you obtain the registration or withholding ID, add the states in which you’ll file and the corresponding IDs on the [Tax forms settings](https://dashboard.stripe.com/settings/connect/tax_forms) page. In the Dashboard, click **Settings**. On **Product settings**, under **Connect**, click **Tax form settings**. When filing forms in your Dashboard, you must provide an appropriate ID in states that require one.
+
+## See also
+
+- [File form with states](https://docs.stripe.com/connect/tax-forms-state-requirements.md)
+- [Add the state tax Registration or withholding ID](https://docs.stripe.com/connect/tax-forms-state-requirements.md#add-state-reg)

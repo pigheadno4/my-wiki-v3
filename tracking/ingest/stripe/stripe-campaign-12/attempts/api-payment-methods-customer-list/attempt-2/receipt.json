@@ -1,0 +1,84 @@
+{
+  "job_id": "api-payment-methods-customer-list",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/payment_methods/customer_list",
+  "raw_path": "raw/stripe-api-payment-methods-customer-list-2026-11-07.md",
+  "raw_sha256": "5a61b851929e4398ed04079d382f4c024792a97e901a0430556eb74241c9296a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 123
+    },
+    {
+      "start": 124,
+      "end": 175
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of PaymentMethods for a given Customer",
+      "location": "raw/stripe-api-payment-methods-customer-list-2026-11-07.md:7"
+    },
+    {
+      "text": "This is the default value for payment methods where `allow_redisplay` wasn’t set.",
+      "location": "raw/stripe-api-payment-methods-customer-list-2026-11-07.md:100"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-payment-methods-customer-list-2026-11-07.md:106"
+    },
+    {
+      "text": "Without the filter, the list includes all current and future payment method types.",
+      "location": "raw/stripe-api-payment-methods-customer-list-2026-11-07.md:112"
+    },
+    {
+      "text": "If no more PaymentMethods are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-payment-methods-customer-list-2026-11-07.md:175"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 96, 109, 925-931 and 1121",
+      "finding": "Routes UI redisplay, mobile future-payments and the operations for Customer resources. There is no exact customer-scoped PaymentMethods list route in these entries."
+    },
+    {
+      "path": "wiki/concepts/stripe-saved-payment-methods.md",
+      "scope": "Lines 19-27 and 83-88",
+      "finding": "Covers redisplay status and actual Checkout and Payment Element rendering conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-inapp-set-up-future-payments.md",
+      "scope": "Lines 43-55",
+      "finding": "Uses a Node SDK payment-method listing filtered to card as part of a later off-session scenario."
+    },
+    {
+      "path": "raw/stripe-api-payment-methods-list-2026-11-07.md",
+      "scope": "Complete numbered lines 1-179, comparison at 18-25 and 115-116",
+      "finding": "The generic GET has optional customer filters and explicitly excludes custom from unfiltered results. Its type-filter wording is scoped to that route."
+    }
+  ],
+  "findings": [
+    "The customer-scoped list operation documents optional `allow_redisplay` and `type` filters and object-ID cursors. An unfiltered type request includes current and future types. The `unspecified` enum is the stored default when redisplay was not set, not a documented default for the list filter.",
+    "The dated GET example has an `endive` Stripe-Version and shows a test card in a list envelope. The illustrative createCustomer prerequisite sets up identity and does not show PM attachment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed saved-method views explain rendering and the mobile usage sample already shows a card filter. They do not provide a precise REST Customer-subresource URL, filter semantics or cursor and result behavior.",
+  "proposed_routing": "Add a dated customer-scoped PaymentMethods list source and cross-link the Customer API and existing saved-methods routes.",
+  "uncertainties": [
+    "No missing-Customer error payload, attachment call, or checkout render verification is captured. Treat the enum and versioned fixture as captured definitions and example, not method eligibility evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_methods/customer_list lists PaymentMethods via `GET /v1/customers/{id}/payment_methods`. The Customer path ID is required (raw lines 18-23 and 85-88). The example setup creates a Customer (raw lines 9-14), and its list request uses a secret-key placeholder, `2026-10-28.endive` and limit 3 (raw lines 18-23). Optional `allow_redisplay` lists `always`, context-constrained `limited` and `unspecified`, the stored default when unset (raw lines 90-100). The optional `type` filter limits objects by type. Omitting it allows all current and future types, so a single-type consumer should specify its type (raw lines 111-171). Use `ending_before` for the previous page and `starting_after` for the next, with limit 1-100 and default 10 (raw lines 102-109). The list can have empty `data` when no more methods exist (raw lines 173-175). The response example shows an attached test card and `has_more=false` (raw lines 27-82). The example setup creates a Customer without attaching a PaymentMethod, and the example doesn't verify a live list, a missing/private Customer error or whether a returned method is rendered in checkout.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment_methods/customer_list. The provider index has separate Customer operations and saved-method UX and mobile usage routes at lines 96, 109, 925-931 and 1121. Add the exact Customer-subresource REST list contract for the path, optional filters, unfiltered type behavior, cursor directions, limit and empty results (raw lines 18-23, 85-112 and 173-175). Preserve the sample's distinct test card and date-version scope (raw lines 18-82), and keep list filtering distinct from Checkout consent, UI eligibility or rendering. The redisplay enum's `unspecified` wording describes stored method state when unset. Read type scope by route. This Customer subresource says the unfiltered list includes current and future types and enumerates `custom` (raw lines 111-112 and raw line 130). Separately, the generic `GET /v1/payment_methods` capture explicitly excludes `custom` when unfiltered (`raw/stripe-api-payment-methods-list-2026-11-07.md` lines 115-116). Neither statement proves a custom result for an individual Customer."
+  }
+}

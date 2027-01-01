@@ -2,19 +2,39 @@
 title: "Stripe Decline Codes"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/declines/codes"
 raw_files:
+  - "stripe-declines-codes-2026-12-29.md"
+  - "stripe-changelog-endive-2026-09-30-blik-granular-decline-codes-2026-11-07.md"
   - "stripe-declines-codes-2026-11-07.md"
   - "stripe-decline-codes-2026.md"
 tags: [stripe, declines, decline-codes, card-declines, lpm, radar, authentication-required, fraud]
 ---
+
+## December 29, 2026 · Stripe decline codes
+
+Identify where a decline code came from before choosing a response. Use the Stripe table for the payment method, the network reference for raw network codes, or the error-code reference for other API errors.
+
+- For card `processing_error`, ask the customer to retry and contact their issuer if processing still fails. The local payment method row reports a provider error without that retry instruction.
+- Keep sensitive reasons private. Present card `fraudulent`, `lost_card`, `merchant_blacklist` and `stolen_card` as `generic_decline`, and local payment method `lost_or_stolen_card` as `partner_generic_decline`.
+
+November 7, 2026 explained how Stripe codes expand on issuer codes and separately mentioned other API errors (lines 9–13). December 29, 2026 adds explicit lookup instructions by code source, including how to select the returning payment method or network (lines 11–19). Optional `advice_code` and both decline tables are unchanged (November lines 9, 19–70, 76–106 and December lines 19, 25–76, 82–112).
+
+Evidence — [[raw/stripe-declines-codes-2026-12-29|Stripe decline codes, December 29]] · Find your code, lines 11–19. Card decline codes, lines 25–76. Local payment method decline codes, lines 82–112.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
 This is Stripe's decline-code reference for card and local payment method (LPM) failures, captured on May 9 and November 7, 2026. A Stripe decline code gives a more specific reason than an issuer decline code; an error may separately include an `advice_code` with suggested next steps. The API error `code` field is a separate error reference. Do not equate a Stripe decline code, an issuer or network code, a charge outcome reason, and optional advice.
 
 The November card table has **50 rows**. Its LPM table has **29 rows but 27 distinct decline-code names**: three Klarna outcomes share `klarna_payment_declined`. The May LPM table had **19 rows and 19 distinct names**. Table presence does not establish that a given provider or account will emit a listed code.
+
+- [[source-stripe-api-errors#November 2022 PaymentIntent and PaymentMethod failure codes]] — 2022-11-15 reference. November 2022 payment-method-specific decline codes.
 
 ## Card decline codes
 
@@ -39,6 +59,14 @@ The LPM table has four distinct columns: **decline code**, **charge outcome reas
 
 The eight decline-code names added to the November LPM table are `klarna_payment_declined`, `customer_declined`, `code_invalid`, `code_expired`, `partner_action_not_supported`, `lost_or_stolen_card`, `card_already_activated`, and `invalid_track_data`. No May LPM decline-code name was removed.
 
+- [[raw/stripe-changelog-clover-2025-09-30-lpm-descriptive-decline-codes-2026-11-07]] — 2025-09-30.clover reference. Dated local-method outcome reason expansion and client compatibility.
+
+### September 2026 Endive granular BLIK decline codes
+
+For applicable BLIK payment failures, the September 30, 2026 Endive changelog replaces the earlier `generic_decline` decline code with one of `code_invalid`, `code_expired`, `insufficient_funds`, `customer_declined`, `payment_limit_exceeded`, or `partner_generic_decline`. Update strict decline-code handling to accept all six values. The release names `insufficient_funds` in its prose even though that link targets `#partner_insufficient_funds`. The linked fragment leaves the prose literal unchanged (changelog raw lines 9–17).
+
+The separately captured November local payment method table lists `insufficient_funds` in the Decline code column and `partner_insufficient_funds` in Charge outcome reason (November Decline Codes raw lines 76 and 90). This is a table mapping, with no BLIK response payload in either capture. The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 21–28). The release leaves the exact response field, exhaustive failure triggers, retry guidance and observed outcomes unspecified. See [[source-stripe-blik-accept-payment#Key takeaways from the May 3 guide|BLIK acceptance guidance]].
+
 ## Detail locators
 
 - Card authentication, masking, processing, and deprecated rows: November raw lines 21–22, 32, 48–49, 57, 64, 68; May raw lines 20–21, 28, 31, 47–48, 56, 63, 67.
@@ -53,5 +81,8 @@ The eight decline-code names added to the November LPM table are `klarna_payment
 
 ## Raw Sources
 
+- [[raw/stripe-declines-codes-2026-12-29|December 29, 2026 · Stripe decline codes]]
+
+- [[raw/stripe-changelog-endive-2026-09-30-blik-granular-decline-codes-2026-11-07|September 2026 Endive granular BLIK decline codes]]
 - [[raw/stripe-declines-codes-2026-11-07|November 7, 2026 decline-code reference]]
 - [[raw/stripe-decline-codes-2026|May 9, 2026 decline-code reference]]

@@ -28,9 +28,15 @@ stripe.subscriptions.update(subId, {
 
 An alternative documented path deletes the old item and creates one at the new price in the same subscription update. See November raw lines 62–87 and May raw lines 65–108 for the dated requests.
 
+- [[raw/stripe-api-subscription-items-list-2026-11-07]] — List items by Subscription ID and retain the returned Subscription Item ID. A Price ID identifies a separate object.
+
 ### Update the subscription item directly
 
 Update the item's `price` when no other subscription-level change is needed. The May Node example is `stripe.subscriptionItems.update(subItemId, { price: newPriceId })`; the November curl example is at lines 89–102.
+
+- [[raw/stripe-api-subscription-items-2026-11-07]] — Subscription Items API family and operation map. See child routes for concrete behavior.
+
+- [[source-stripe-subscriptions-modify#November 2026 Subscription Item Update API]] — Dated direct Subscription Item Update API, alongside the guide’s price-change workflow.
 
 ## Quantity and billing periods
 
@@ -48,6 +54,10 @@ For a change on the same billing period, `proration_behavior=always_invoice` cal
 - For a metered price backed by legacy Usage Records, usage transfers to the new Usage Records price on update. The November curl and May Node examples are at raw lines 116–126 and 141–159 respectively.
 - Changing a zero-amount price to a nonzero price generates an invoice and resets the billing period to the change date.
 - Increasing a zero quantity on a nonzero price to a nonzero quantity does **not** generate an invoice or reset the billing period.
+
+- [[source-stripe-billing-subscriptions-usage-based-legacy]] — Separate legacy Usage Records behavior for usage and price changes.
+
+- [[source-stripe-usage-based-billing-manage-setup#November 2026 manage billing setup]] — November flexible and classic usage-based price-swap invoicing.
 
 ## Detail locators
 

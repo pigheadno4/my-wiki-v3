@@ -48,3 +48,7 @@ Full per-country test data (name, DOB, address, phone for 23 countries) in [[sou
 - [[source-stripe-klarna-on-link]] — separate flow for eligible US Link customers in Payment Links, Hosted Checkout and Payment Element. Its dated issuer-authorized net credit to a Stripe account has a different scope from standalone Klarna's standard payout timing. Express Checkout can list separate Klarna and Link buttons.
 - [[source-stripe-klarna-accept-payment]] — 2026-05-06 acceptance guide for Checkout, Elements, Direct API and mobile PaymentIntent paths; 2026-11-07 capture is a variant index, not renewed behavioral guidance
 - [[source-stripe-klarna-best-practices]] — 2026-05 and 2026-11 conversion advice: Express Checkout placement, product-page messaging, Checkout line-item passing and optional addresses that may help fraud scoring; buyer offers and outcomes remain conditional
+
+## December 2026 documentation
+
+- [[source-stripe-klarna#December 29, 2026 · Klarna payments|Klarna payments]] — December 2026 Klarna payment guide covering country and plan limits, checkout verification, refunds, Connect and Terminal preview restrictions

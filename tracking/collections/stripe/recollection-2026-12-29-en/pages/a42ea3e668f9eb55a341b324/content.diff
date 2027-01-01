@@ -1,0 +1,83 @@
+--- raw/stripe-billing-subscriptions-billing-cycle-2026-11-07.md
++++ raw/stripe-billing-subscriptions-billing-cycle-2026-12-29.md
+@@ -6,7 +6,7 @@
+ 
+ A subscription’s billing period depends on two factors:
+ 
+-- The recurring interval of its [price](https://docs.stripe.com/products-prices/overview.md) or prices, such as monthly, yearly, weekly, and so on.
++- The recurring interval of its [price](https://docs.stripe.com/products-prices.md) or prices, such as monthly, yearly, weekly, and so on.
+ - The [billing cycle anchor](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-billing_cycle_anchor) is the reference point that aligns future billing period dates. It sets the day of week for `week` intervals, the day of month for `month` and `year` intervals, and the month of year for `year` intervals. The default value is either the subscription creation date or the trial end date (if you’re using a trial period). You can also explicitly set this value at the time you create the subscription.
+ 
+ > Billing cycle anchors are UNIX timestamps in seconds from the current epoch.
+@@ -93,7 +93,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d billing_cycle_anchor=1611008505
+ ```
+@@ -121,17 +121,17 @@
+ 
+ Call the Stripe Checkout [create session](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session) with a timestamp for `subscription_data.billing_cycle_anchor`:
+ 
+-#### cURL
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
+-  -d "mode"="subscription" \
+-  -d "success_url"="https://example.com/success?session_id={CHECKOUT_SESSION_ID}" \
+-  -d "subscription_data[billing_cycle_anchor]"=1611008505
+-```
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d mode=subscription \
++  -d "subscription_data[billing_cycle_anchor]=1611008505" \
++  --data-urlencode "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
++```
++
++After you create the session, save its ID in your system and send your customer to the session `url` with an HTTP 303 redirect.
+ 
+ Checkout must be in `subscription` mode to configure a billing cycle anchor.
+ 
+@@ -187,23 +187,11 @@
+ 
+ ### Reset the billing period to a specific time 
+ 
+-> The ability to reset the billing period to a specific time is in [private preview](https://docs.stripe.com/release-phases.md).
+-
+-### Get early access to reset the billing period to a specific time
+-
+-Enter your email to request access.
+-
+-```bash
+-curl https://docs.stripe.com/preview/register \
+-  -X POST \
+-  -H "Content-Type: application/json" \
+-  -H "Referer: https://docs.stripe.com/billing/subscriptions/billing-cycle" \
+-  -d '{"email": "EMAIL", "preview": "subscription_update_billing_cycle_anchor_timestamp_private_preview"}'
+-```
++> The ability to reset the billing period to a specific time is in [public preview](https://docs.stripe.com/release-phases.md).
+ 
+ Before you begin, note the following requirements:
+ 
+-- Use [API version](https://docs.stripe.com/api/versioning.md) `2026-09-30.preview`.
++- Use [API version](https://docs.stripe.com/api/versioning.md) `2026-12-16.preview`.
+ - You can only reset the billing cycle anchor to a specific time for subscriptions that use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode/compare.md).
+ 
+ To reset the billing cycle anchor to a specific time, make an [update](https://docs.stripe.com/api/subscriptions/update.md) request with `billing_cycle_anchor.type` set to `timestamp` and `billing_cycle_anchor.timestamp` set to the Unix timestamp representing the new billing cycle anchor time. Depending on the new billing cycle anchor time, the update either advances the start and end time of the previous period or truncates the end time of the previous period.
+@@ -213,7 +201,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-09-30.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d "billing_cycle_anchor[type]=timestamp" \
+   -d "billing_cycle_anchor[timestamp]=1788220800" \
+   -d proration_behavior=create_prorations

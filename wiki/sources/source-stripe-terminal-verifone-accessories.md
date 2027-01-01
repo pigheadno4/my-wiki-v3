@@ -39,3 +39,7 @@ Accessory summary for all four Stripe-supported Verifone readers.
 ## Raw Sources
 
 - [[stripe-terminal-verifone-accessories-2025]] — verbatim Verifone accessories page
+
+## Related raw API references
+
+- [[raw/stripe-terminal-payments-verifone-accessories-2026-11-07|terminal/payments/verifone/accessories · 2026-11-07]] — Stripe Terminal accessories and regional reader support for Verifone V660p, UX700, P630 and M425

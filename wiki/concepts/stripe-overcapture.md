@@ -64,6 +64,8 @@ If overcapture is unavailable, `maximum_amount_capturable` is the authorized amo
 
 The May 11, 2026 [[source-stripe-overcapture|Overcapture guide]] requires `payment_intent_data.capture_method=manual` for hosted and embedded Checkout, although both Session examples omit it. Embedded Session `complete` can precede PaymentIntent capture. Check the PaymentIntent and latest Charge server-side.
 
+- [[source-stripe-api-payment-intents-capture]] — November 2026 generic Capture API reference. Refer to the separate Overcapture guide for feature-specific amounts.
+
 ## Sources
 
 - [[source-stripe-overcapture]] — May 2026 full guide to overcapture eligibility, request paths and capture state. November 2026 web variant index provides navigation.

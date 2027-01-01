@@ -1,0 +1,72 @@
+{
+  "job_id": "crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=react-native",
+  "raw_path": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f-2026-11-07.md",
+  "raw_sha256": "b211ea86b4b2b6a5327a804db4cdc061bdfd0181eb60bd8ae3ff28e5bb11e44c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 654
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f-2026-11-07.md:22",
+      "text": "`L2` verification (document and selfie) is mandatory for all EU users."
+    },
+    {
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f-2026-11-07.md:64",
+      "text": "**All three** conditions must be true for the user to transact:"
+    },
+    {
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f-2026-11-07.md:296",
+      "text": "If identifiers are incomplete, the SDK returns an error."
+    },
+    {
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f-2026-11-07.md:324",
+      "text": "No retry is possible. Ask the user to contact Stripe support."
+    },
+    {
+      "location": "raw/stripe-crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f-2026-11-07.md:403",
+      "text": "The challenge is short-lived and single-use, and it’s bound to the authenticated user, the wallet address, and the network."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 596-598 and 715-717",
+      "finding": "Routes to the headless integration and general KYC guides and onramp concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "Overview; KYC tiers and API boundaries; Status interpretation, lines 13-43",
+      "finding": "Describes general tier states and historically notes the EU guide as linked but unread."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Embedded Components (Headless) Mode and React Native 0.85.0 Additional KYC and Terms, lines 89-109 and 128-132",
+      "finding": "Existing concept distinguishes regional access ambiguity and a separate versioned React Native partner-terms and KYC surface."
+    }
+  ],
+  "findings": [
+    "The React Native EU-specific branch defines KYC readiness and resume state, national identifier collection, attestation, L2 retries, and purchase-time wallet ownership verification.",
+    "The standalone `verifyIdentity` example comments that awaiting it means fully verified. The status table and readiness gate require verified server-side L2 and other fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing general KYC and React Native release entries do not cover the complete regional gate, errors and separate wallet-ownership contract.",
+  "proposed_routing": "Use Status interpretation and Related in wiki/sources/source-stripe-crypto-onramp-kyc-integration.md, plus Embedded Components (Headless) Mode in wiki/concepts/stripe-crypto-onramp.md, for a dated React Native EU KYC route under the existing Stripe onramp index entry.",
+  "uncertainties": [
+    "No observed identity or wallet verification, live regional access, or transaction. The guide cites MiCA and Travel Rule for the described workflow, without independently establishing current legal obligations.",
+    "The React Native guide names methods and fixtures, but no first supporting React Native package version. The backend requests pin `2026-05-27.preview;crypto_onramp_beta=v2`."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=react-native — The November 7, 2026 React Native guide assumes headless integration with Link authentication. For EU-resident customers, retrieve CryptoCustomer and consider `kyc_region`, `kyc_tiers` and `provided_fields`. L0/L1 are unavailable for the EU branch; readiness needs verified L2, `identifiers` and `attestation`. `identifiers` records satisfaction even when none are required. A null region requires collecting residence and selecting the corresponding form, and US routes elsewhere. L2 not started, pending, verified and rejected drive distinct resume behavior (raw lines 12-132). Submit `attachKycInfo` with name, date of birth, address, nationalities, birth city and birth country; state is required for Ireland among EU addresses. Then retrieve missing identifiers computed from residence and nationalities, with five EU states plus Iceland named in the guide and alternatives for Malta and Poland. `carfTinRequired` is unused. Validate formatting, submit identifiers and use remaining or invalid results for corrections (raw lines 134-279 and raw lines 523-654). Await `completed: true` from `submitIdentifiers` before `presentUserAttestation`; incomplete identifiers return an error. After confirmed attestation, `verifyIdentity` presents document and selfie UI. Server readback distinguishes pending and verified. Rejected documents can be retried unless maximum attempts are reached, which calls for Stripe support (raw lines 281-349). At EUR 1,000 or above the guide separately requires destination-wallet proof for the authenticated user's registered address and network. Check persisted `verified_ownership`, then request a short-lived, single-use challenge if needed. Sign the unchanged message using EVM personal-sign hex or Solana UTF-8 bytes and base58-encoded Ed25519 signature, and submit challenge ID plus signature. An expired challenge needs a fresh challenge and signature; an invalid signature restarts the flow and signer cancellation stops before submit. After verified ownership, retry a checkout that required it (raw lines 351-468). The readback examples use `2026-05-27.preview;crypto_onramp_beta=v2` (raw lines 84-94 and raw lines 373-383). The capture does not demonstrate a live eligibility, verification or purchase outcome.",
+    "Q2": "https://docs.stripe.com/crypto/onramp/eu-kyc-integration-guide?platform=react-native — Use source_required through Status interpretation and Related in wiki/sources/source-stripe-crypto-onramp-kyc-integration.md, Embedded Components (Headless) Mode in wiki/concepts/stripe-crypto-onramp.md, and the indexed onramp/KYC routes in wiki/stripe-index.md. The guide body fills the earlier EU navigation gap with exact React Native readiness, post-submission status, identifier alternatives and attestation gate (raw lines 26-82 and raw lines 176-325). The standalone `verifyIdentity` comment suggests completion immediately after await, but the verified L2 plus identifiers/attestation readback is the documented gate (raw lines 306-315 and raw lines 47-70). Keep this distinct from the existing React Native 0.85.0 partner-terms workflow. The EUR 1,000 threshold and signature scope concern a separate purchase-time wallet requirement, with EVM and Solana launch examples and no inferred support for all networks (raw lines 351-468). Linked regulatory, generic KYC and error resources are navigation from this variant. Keep the REST preview pin, current-regulatory and live-access evidence limits, and no inferred SDK release boundary."
+  }
+}

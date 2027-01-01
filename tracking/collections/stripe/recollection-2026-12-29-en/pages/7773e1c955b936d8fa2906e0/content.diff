@@ -1,0 +1,163 @@
+--- raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-11-07.md
++++ raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md
+@@ -12,7 +12,7 @@
+   - To enable Treasury for platforms for a v1 Account, you can [specify a v1 Account in a v2 endpoint](https://docs.stripe.com/connect/accounts-v2/migrate-integration.md#use-v2-endpoints-for-all-your-accounts).
+ - You must use API version `2026-06-24.preview` or later.
+ 
+-- Sandbox secret keys work with these APIs, but full-access secret keys (`sk_live_...`) don’t work in live mode. For live requests from your platform and connected accounts, use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md). [Create one in the Dashboard](https://dashboard.stripe.com/apikeys/create) with these permissions:
++- Sandbox secret keys work with these APIs, but full-access keys don’t work in live mode. For live requests from your platform and connected accounts, [create a secret key with limited permissions](https://dashboard.stripe.com/apikeys/create) and grant these permissions:
+ 
+ - **Money Management Financial Accounts: Read**
+ - **Money Management Payout Methods: Write**
+@@ -28,31 +28,11 @@
+ 
+ | Component | Description | Supported features | Requires |
+ | --- | --- | --- | --- |
+-| `financial_accounts` | Displays financial account balances and account numbers. | - `bill_management`
+-- `card_management`
+-- `disable_stripe_user_authentication`
+-- `send_money`
+-- 
+-- `edit_payout_schedule` | `money_manager` capabilities |
+-| `financial_accounts_transactions` | Unified transaction history including payments and money management activity. | - `capture_payments`
+-- `card_management`
+-- `card_spend_dispute_management`
+-- `destination_on_behalf_of_charge_management`
+-- `dispute_management`
+-- `refund_management` | `payments` financial account |
+-| `issuing_cards_list` | Lists and manages Issuing cards attached to a financial account. | - `card_management`
+-- `card_spend_dispute_management`
+-- `cardholder_management`
+-- `disable_stripe_user_authentication`
+-- `spend_control_management` | - `money_manager` capabilities (must be active before requesting `card_creator` capabilities)
+-- `card_creator` capabilities |
+-| `bills` | Enables connected accounts to pay bills from their financial account. | - `send_money`
+-- `bill_management`
+-- `disable_stripe_user_authentication` | - `storage` financial account
+-- `money_manager` capabilities |
+-| `recipients_list` | Enables connected accounts to list all their recipient-configured connected accounts. | - `disable_stripe_user_authentication`
+-- `send_money` | - `payments` financial account
+-- `money_manager` capabilities |
++| `financial_accounts` | Displays financial account balances and account numbers. | - `bill_management` - `card_management` - `disable_stripe_user_authentication` - `send_money` - `edit_payout_schedule` | `money_manager` capabilities |
++| `financial_accounts_transactions` | Unified transaction history including payments and money management activity. | - `capture_payments` - `card_management` - `card_spend_dispute_management` - `destination_on_behalf_of_charge_management` - `dispute_management` - `refund_management` | `payments` financial account |
++| `issuing_cards_list` | Lists and manages Issuing cards attached to a financial account. | - `card_management` - `card_spend_dispute_management` - `cardholder_management` - `disable_stripe_user_authentication` - `spend_control_management` | - `money_manager` capabilities (must be active before requesting `card_creator` capabilities) - `card_creator` capabilities |
++| `bills` | Enables connected accounts to pay bills from their financial account. | - `send_money` - `bill_management` - `disable_stripe_user_authentication` | - `storage` financial account - `money_manager` capabilities |
++| `recipients_list` | Enables connected accounts to list all their recipient-configured connected accounts. | - `disable_stripe_user_authentication` - `send_money` | - `payments` financial account - `money_manager` capabilities |
+ 
+ ### Financial accounts
+ 
+@@ -83,18 +63,19 @@
+ 
+ You must collect the requirements from your connected accounts to enable the requested capabilities. You can use the [Connect embedded onboarding](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md) component to collect onboarding requirements from your connected accounts.
+ 
+-1. Create or update the connected account, requesting `money_manager` and `card_creator` capabilities. Choose the card program that Stripe has enabled for your platform.
++1. Update the connected account to add the `money_manager` and `card_creator` configurations and request their capabilities. Choose the card program that Stripe has enabled for your platform. To create a new connected account with these capabilities, see [Enable financial account-funded Issuing](https://docs.stripe.com/treasury/connect/onboard-with-card-creator.md#enable-capabilities).
+ 
+    #### Celtic Bank spend card
+ 
+    ```curl
+-   curl -X POST https://api.stripe.com/v2/core/accounts \
++   curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
++     -H "Stripe-Version: 2026-12-16.preview" \
+      --json '{
+        "include": [
+            "configuration.money_manager",
+-           "configuration.card_creator"
++           "configuration.card_creator",
++           "requirements"
+        ],
+        "configuration": {
+            "money_manager": {
+@@ -162,13 +143,14 @@
+    #### Cross River Bank prepaid card
+ 
+    ```curl
+-   curl -X POST https://api.stripe.com/v2/core/accounts \
++   curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
++     -H "Stripe-Version: 2026-12-16.preview" \
+      --json '{
+        "include": [
+            "configuration.money_manager",
+-           "configuration.card_creator"
++           "configuration.card_creator",
++           "requirements"
+        ],
+        "configuration": {
+            "money_manager": {
+@@ -244,11 +226,13 @@
+      -d "components[account_onboarding][features][external_account_collection]=false"
+    ```
+ 
+-   Use `collectionOptions.only` to specify collecting only the requirements you extracted from the capabilities request. You can use wildcard matching, such as `"beneficial_owner.*"`.
++   Use `setCollectionOptions` with `requirements.only` to specify collecting only the requirements you extracted from the capabilities request. You can use wildcard matching, such as `"beneficial_owner.*"`.
+ 
+    ```javascript
+-   const onboarding = connectInstance.create('account-onboarding', {
+-     collectionOptions: { only: ["beneficial_owner.dob", "beneficial_owner.address", "beneficial_owner.id"] }
++   const onboarding = connectInstance.create('account-onboarding');
++   onboarding.setCollectionOptions({
++     fields: 'currently_due',
++     requirements: { only: ["beneficial_owner.dob", "beneficial_owner.address", "beneficial_owner.id"] }
+    });
+    
+    onboarding.setOnExit(() => {
+@@ -265,29 +249,39 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; embedded_connect_beta=v2" \
++  -H "Stripe-Version: 2026-12-16.preview; embedded_connect_beta=v2" \
+   --data-urlencode "account=identifier(connectedAccount)" \
+   -d "components[notification_banner][enabled]=true" \
++  -d "components[notification_banner][features][disable_stripe_user_authentication]=false" \
+   -d "components[financial_accounts][enabled]=true" \
+   -d "components[financial_accounts][features][send_money]=true" \
+   -d "components[financial_accounts][features][edit_payout_schedule]=true" \
++  -d "components[financial_accounts][features][bill_management]=true" \
++  -d "components[financial_accounts][features][card_management]=true" \
++  -d "components[financial_accounts][features][disable_stripe_user_authentication]=false" \
+   -d "components[financial_accounts_transactions][enabled]=true" \
+   -d "components[financial_accounts_transactions][features][capture_payments]=true" \
+   -d "components[financial_accounts_transactions][features][dispute_management]=true" \
+   -d "components[financial_accounts_transactions][features][refund_management]=true" \
+   -d "components[financial_accounts_transactions][features][destination_on_behalf_of_charge_management]=true" \
++  -d "components[financial_accounts_transactions][features][card_management]=true" \
++  -d "components[financial_accounts_transactions][features][card_spend_dispute_management]=true" \
+   -d "components[issuing_cards_list][enabled]=true" \
+   -d "components[issuing_cards_list][features][card_management]=true" \
+   -d "components[issuing_cards_list][features][cardholder_management]=true" \
+   -d "components[issuing_cards_list][features][card_spend_dispute_management]=true" \
+   -d "components[issuing_cards_list][features][spend_control_management]=true" \
+-  -d "components[issuing_cards_list][features][disable_stripe_user_authentication]=true" \
++  -d "components[issuing_cards_list][features][disable_stripe_user_authentication]=false" \
+   -d "components[bills][enabled]=true" \
+   -d "components[bills][features][send_money]=true" \
+   -d "components[bills][features][bill_management]=true" \
++  -d "components[bills][features][disable_stripe_user_authentication]=false" \
+   -d "components[recipients_list][enabled]=true" \
+   -d "components[recipients_list][features][send_money]=true" \
+-  -d "components[balances][enabled]=true"
++  -d "components[recipients_list][features][disable_stripe_user_authentication]=false" \
++  -d "components[balances][enabled]=true" \
++  -d "components[balances][features][edit_payout_schedule]=true" \
++  -d "components[balances][features][disable_stripe_user_authentication]=false"
+ ```
+ 
+ ### Error handling
+@@ -399,8 +393,10 @@
+ For the onboarding component, use `setOnExit` to detect when a user completes step-up compliance and check whether capabilities have activated:
+ 
+ ```javascript
+-const onboarding = stripeConnectInstance.create("account-onboarding", {
+-  collectionOptions: { only: requiredFields }
++const onboarding = stripeConnectInstance.create("account-onboarding");
++onboarding.setCollectionOptions({
++  fields: "currently_due",
++  requirements: { only: requiredFields }
+ });
+ 
+ onboarding.setOnExit(() => {

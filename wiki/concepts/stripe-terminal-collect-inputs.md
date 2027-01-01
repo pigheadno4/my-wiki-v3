@@ -31,6 +31,8 @@ The 2026-05-01 Stripe Terminal guide lists Stripe Reader S700/S710 and BBPOS Wis
 - iOS: requires SDK 4.4.0+; Android: requires SDK 4.3.0+
 - The 2026-05-01 guide documents offline input collection on a capable smart reader for iOS, Android, and React Native.
 
+- [[raw/stripe-api-terminal-readers-collect-inputs-2026-11-07]] — Collect inputs REST parameters and the November Endive example for context.
+
 ## Switching smart readers on iOS
 
 In 6.2.0 Stripe fixed invalid server certificate errors after disconnecting one smart reader and connecting another. This affected `collectInputs`, `cancelCollectInputs`, `collectData`, `cancelCollectData` and `displaySurchargeConsent`. See [[source-github-stripe-terminal-ios]].
@@ -80,6 +82,8 @@ Returned values by type:
 | Skipped optional | `skipped: true` |
 | Toggle | Server-driven documents `enabled` and `disabled`. SDKs also document `skipped` |
 
+- [[raw/stripe-api-terminal-readers-collect-inputs-2026-11-07]] — Collect inputs REST parameters and the November Endive example for context.
+
 ## Signature Images
 
 - For server-driven collection, Stripe stores the signature file for seven days.
@@ -100,6 +104,10 @@ The May guide's JavaScript, iOS, and Android simulator sections list these scena
 - Failed collection (timeout)
 
 Hard-coded values are returned per input type when simulating success.
+
+- [[source-stripe-terminal-collect-inputs#November 2026 Simulate Successful Input Collection API]] — server-side simulator helper and optional skip behavior.
+
+- [[raw/stripe-api-terminal-readers-timeout-input-collection-2026-11-07]] — Test helper to simulate a Reader input collection timeout.
 
 ## Sources
 

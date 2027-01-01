@@ -1,0 +1,83 @@
+{
+  "job_id": "api-disputes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/disputes",
+  "raw_path": "raw/stripe-api-disputes-2026-11-07.md",
+  "raw_sha256": "dee48defb5f65ec959ac7be199e7f706d28f27c7a85062ce5c6954afc3373b60",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 44
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Occurs when a dispute is closed and the dispute status changes to `lost`, `warning_closed`, or `won`.",
+      "location": "raw/stripe-api-disputes-2026-11-07.md:28"
+    },
+    {
+      "text": "Occurs whenever a customer disputes a charge with their bank.",
+      "location": "raw/stripe-api-disputes-2026-11-07.md:31"
+    },
+    {
+      "text": "Occurs when funds are reinstated to your account after a dispute is closed.",
+      "location": "raw/stripe-api-disputes-2026-11-07.md:34"
+    },
+    {
+      "text": "Occurs when funds are removed from your account due to a dispute.",
+      "location": "raw/stripe-api-disputes-2026-11-07.md:37"
+    },
+    {
+      "text": "Occurs when the dispute is updated (usually with evidence).",
+      "location": "raw/stripe-api-disputes-2026-11-07.md:40"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10 and 44–49",
+      "finding": "Routes Stripe-specific material to stripe-index and generic disputes to a cross-provider concept."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 494–505",
+      "finding": "Routes guides for Disputes lifecycle, response, API and Visa compliance. The exact API overview is absent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "Lines 13–42",
+      "finding": "Covers retrieve/list/update, the created event and the subscription identity boundary. The general withdrawal and reinstatement distinctions are absent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-how-disputes-work.md",
+      "scope": "Lines 13–33",
+      "finding": "Defines warning_closed for inquiries and distinguishes it from a card-network win."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-responding.md",
+      "scope": "Lines 64–73",
+      "finding": "Describes closed on issuer outcome and won/lost, without treating inquiry closure and money movement as one signal."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-visa-compliance.md",
+      "scope": "Lines 29–36",
+      "finding": "Links the close operation with Visa-specific consequences. These are not assumed for the general overview."
+    }
+  ],
+  "findings": [
+    "The overview routes update, retrieve, list and close operations for a card-issuer dispute.",
+    "It describes distinct created, updated and closed dispute triggers, and separate funds withdrawn and reinstated triggers.",
+    "Closed includes lost, warning_closed and won. Reinstatement records funds returned after closure, including the partial-refund scenario, and should not be inferred from the closed event alone."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing API and issuer-response guides retrieve most operations and the created and closed events. The overview additionally explains that closed can be a warning closure as well as won/lost and names separate money-movement signals. A general source route would answer which event records funds being withdrawn or reinstated without relying on a network-specific guide or treating closure as monetary settlement.",
+  "proposed_routing": "Add a dated Disputes API event map to wiki/sources/source-stripe-disputes-api.md, next to the existing dispute-created event section. Route from the Stripe index and dispute concept, with raw endpoint locators and links to the separate lifecycle and response guides.",
+  "uncertainties": [
+    "The capture has no API version, event ordering, payload schema, delivery behavior or operation-level prerequisites or failure rules. It does not prove live closure, winnings or final settlement.",
+    "Operation, partial-refund and fraud-guide links supply navigation. The event triggers and named close states are directly documented."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/disputes defines a dispute as a customer questioning a charge with their card issuer and points to an evidence response (raw line 42). The endpoint list links update, retrieve, list and close by documented method/path (raw lines 7-23). The event section documents created when a customer disputes, updated when the case is updated (usually with evidence), and closed when the status becomes lost, warning_closed or won (raw lines 25-31 and raw lines 39-40). Separate funds_withdrawn and funds_reinstated events report money removed and reinstated; the latter is described after closure and includes partial-refund cases (raw lines 33-37). The page does not define endpoint prerequisites, failures, event ordering and payloads, API version or live case outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/disputes within source-stripe-disputes-api, discoverable from wiki/index.md, wiki/stripe-index.md and the Disputes concept. The existing guide covers the main API operations and dispute creation, and the response and lifecycle guides explain issuer outcomes and inquiries. The factual gap is choosing closure versus balance event signals: closed includes warning_closed, won or lost, while separate events indicate actual funds movement (raw lines 25-40). Add those distinctions as dated evidence. The linked operation bodies and related guides are navigation (raw lines 7-23 and raw line 44). Preserve the partial-refund reinstatement qualification and absence of event ordering or a completed dispute outcome (raw lines 27-37)."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "job_id": "api-reserve-hold-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/hold/object",
+  "raw_path": "raw/stripe-api-reserve-hold-object-2026-11-07.md",
+  "raw_sha256": "1f4d883c7a8dce21f9ea9ac2b0e6379aee419a6912bff2556b2d11f917519819",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 108
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Amount in cents that can be released from this ReserveHold",
+      "location": "raw/stripe-api-reserve-hold-object-2026-11-07.md:44"
+    },
+    {
+      "text": "even though the funds haven’t been fully released yet.",
+      "location": "raw/stripe-api-reserve-hold-object-2026-11-07.md:74"
+    },
+    {
+      "text": "The ReserveHold was automatically created on pay-in based on an active ReservePlan.",
+      "location": "raw/stripe-api-reserve-hold-object-2026-11-07.md:86"
+    },
+    {
+      "text": "The ReserveHold was created by an API call and is not associated with a charge.",
+      "location": "raw/stripe-api-reserve-hold-object-2026-11-07.md:89"
+    },
+    {
+      "text": "List of ReserveReleases and the amounts released from this ReserveHold.",
+      "location": "raw/stripe-api-reserve-hold-object-2026-11-07.md:92"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 539, 557, 792-793 and 832",
+      "finding": "Lists adjacent Radar, minimum balance, balance and ledger routes. Scoped search found no ReserveHold entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-balance-object.md",
+      "scope": "lines 20-25",
+      "finding": "Describes connect_reserved, a balance field for connected-account negative balances, and its illustrative response."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-transactions-object.md",
+      "scope": "line 14",
+      "finding": "Names risk_reserved as a balance type without describing ReserveHold fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "lines 13 and 50",
+      "finding": "Describes setting reserves as a Radar platform action without the hold schema."
+    }
+  ],
+  "findings": [
+    "A ReserveHold represents reserved funds with a creator, destination, and either a pay-in ReservePlan reason or a standalone API reason.",
+    "is_releasable can be false during ongoing release. Expanded release_details shows releases and amounts; plan and charge are separately expandable.",
+    "The page describes amount as the smallest currency unit but calls amount_releasable cents. The sample is a test-mode standalone card hold and omits destination."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Adjacent risk and balances routes do not explain why a hold exists, which fields indicate releasable funds or how to inspect releases. The hold-specific interpretation is a distinct retrieval need.",
+  "proposed_routing": "Add a ReserveHold API object route under Stripe balances/reserves, cross-linked from the existing balance and Radar routes where applicable.",
+  "uncertainties": [
+    "Do not infer non-USD amount_releasable units, full release from is_releasable=false, or API eligibility from the example. The object leaf does not describe write permissions, release execution or status errors."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/hold/object defines reserve.hold with amount in currency minor units and a nullable amount_releasable described as cents (raw lines 37-44). The creator can be application or Stripe, and destination can be another reserve, risk_reserved or settlement_reserved (raw lines 49-71). The nullable is_releasable flag can be false during an ongoing release, before funds are fully released (raw lines 73-74). A charge hold is created automatically on pay-in under an active ReservePlan; a standalone hold is created by API call without a charge association (raw lines 82-89). Expand to include release_details or resolve the nullable reserve_plan and source_charge references (raw lines 91-101). The standalone card fixture is test-mode (raw lines 9-29), and the page leaves exact non-USD interpretation of the word cents, release timing and write prerequisites unspecified.",
+    "Q2": "https://docs.stripe.com/api/reserve/hold/object is source_required for a ReserveHold object route near Stripe balances and reserves. The existing Balance and Radar pages discuss reserve balances and setting reserves without the hold's reason or in-progress release interpretation. The destination, reason, expansion and is_releasable caveat are facts (raw lines 61-74 and 82-101). Nested release-detail and schedule links provide navigation to finer definitions. Preserve nullable fields, the amount-versus-amount_releasable wording, and the possibility of an incomplete release even after the flag becomes false. The sample establishes no live transfer or eligibility."
+  }
+}

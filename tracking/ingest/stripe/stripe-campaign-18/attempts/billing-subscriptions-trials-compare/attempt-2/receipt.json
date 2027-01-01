@@ -1,0 +1,76 @@
+{
+  "job_id": "billing-subscriptions-trials-compare",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/trials/compare",
+  "raw_path": "raw/stripe-billing-subscriptions-trials-compare-2026-11-07.md",
+  "raw_sha256": "85cd6d1e2ffc6dba37184e344caec7769a79ef1ea6b80caaec9a86eb02bf5c5a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can attach the same trial offer to items on different subscriptions.",
+      "location": "raw/stripe-billing-subscriptions-trials-compare-2026-11-07.md:20"
+    },
+    {
+      "text": "You can’t combine a trial offer with a free trial period using `trial_end` or `trial_period_days`.",
+      "location": "raw/stripe-billing-subscriptions-trials-compare-2026-11-07.md:21"
+    },
+    {
+      "text": "One item can transition to its post-trial price while another item on the same subscription remains in a trial.",
+      "location": "raw/stripe-billing-subscriptions-trials-compare-2026-11-07.md:22"
+    },
+    {
+      "text": "reactivate subscriptions scheduled to cancel.",
+      "location": "raw/stripe-billing-subscriptions-trials-compare-2026-11-07.md:32"
+    },
+    {
+      "text": "For trial offers, this behavior applies when each trialing subscription item’s offer ends.",
+      "location": "raw/stripe-billing-subscriptions-trials-compare-2026-11-07.md:37"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 627–633 and 689–690",
+      "finding": "Indexes both trial paths and Billing Analytics."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-trial-offers.md",
+      "scope": "lines 8–20 and 34–58",
+      "finding": "Existing trial offer setup and preview context; Paid trials counted as active revenue assertion may need qualification."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-free-trials.md",
+      "scope": "lines 13–23",
+      "finding": "Legacy period creation, no existing side-by-side table."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-analytics.md",
+      "scope": "lines 55–57 and 76",
+      "finding": "Documents item exclusions from MRR and trial start metric grain."
+    }
+  ],
+  "findings": [
+    "The comparison adds explicit `trial_period_days` incompatibility and independent item trial end dates, plus separately scoped portal reactivation for scheduled cancellation.",
+    "It gives a side-by-side analytics and UI map and says both trial types exclude trial item revenue from MRR."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Use the existing Trial Offers route to preserve explicit conditions missing or broader in summaries, particularly exclusivity of both legacy parameters and scheduled-cancel-only portal reactivation.",
+  "proposed_routing": "Add a November comparison subsection to the existing Trial Offers source with reciprocal links from legacy Free Trials and Billing Analytics.",
+  "uncertainties": [
+    "The comparison does not prove access, execution or compatibility outside the named surfaces and does not itself supply conditions for schedule timestamp offers."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/trials/compare compares free or paid Trial Offers on individual items with subscription-wide free periods. Offers can be reused across subscriptions and give each item its own dates. They require flexible billing, `2026-09-30.endive` or later for the documented Dashboard/API path, and cannot coexist with `trial_end` or `trial_period_days`. Legacy free periods support classic or flexible, and `trial_end` can end one early or add a later one (raw lines 9-29). Offer duration is fixed after creation, and you cannot schedule an extension or reduction of an active offer. Each item moves to the configured post-trial price at its own end. The default is a billing-period reset at trial end. Keeping the anchor instead produces proration. All items must have zero-amount offers for `trialing`; metered offers may bill at an introductory rate, unlike legacy free usage (raw lines 22-28). Checkout Sessions support Trial Offers only in private preview. Pricing tables, Payment Links and Elements with Checkout Sessions are unsupported for offers. The subscription schedule offer path is API-only in public preview. The portal can reactivate subscriptions scheduled to cancel, but cannot update, pause or resume while an offer is active. After a free period with no payment method, either approach can create an invoice, cancel or pause the subscription. For offers this rule applies when each item's offer ends. Both can send `customer.subscription.trial_will_end` before trial end. Analytics counts trials at item versus subscription grain (raw lines 28-40). Actual access or billing results remain unverified.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/billing/subscriptions/trials/compare as a scoped update to the existing Trial Offers and legacy Free Trials routes in Stripe index. Their summaries cover the basic approaches but this factual comparison explicitly bars both legacy fields, scopes portal reactivation to scheduled cancellations, and defines overlapping item dates and metrics grain (raw lines 20-39). Keep the dated feature/preview limits and the ordinary Endive floor in the existing Trial Offers source, with linked Checkout, schedules and compliance references serving as navigation (raw lines 29-40). The MRR exclusion applies to trial items in the comparison and should qualify older language about paid trial active revenue without projecting a live outcome (raw lines 26-28 and raw line 39)."
+  }
+}

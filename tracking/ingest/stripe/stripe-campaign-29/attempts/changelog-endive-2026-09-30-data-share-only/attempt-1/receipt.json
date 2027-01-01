@@ -1,0 +1,84 @@
+{
+  "job_id": "changelog-endive-2026-09-30-data-share-only",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/endive/2026-09-30/data-share-only",
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07.md",
+  "raw_sha256": "841d79e54c71cc5730865392b688a3dfd1d56c62476178958b1dbb707b654e3a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 123
+    },
+    {
+      "start": 124,
+      "end": 184
+    }
+  ],
+  "quotes": [
+    {
+      "text": "cardholder data is shared with the issuer",
+      "location": "raw/stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07.md:11"
+    },
+    {
+      "text": "now include the `three_d_secure` object for Data Share Only transactions.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07.md:13"
+    },
+    {
+      "text": "the `three_d_secure` property was `null` in both cases.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07.md:21"
+    },
+    {
+      "text": "Only Data Share Only transactions after September 30, 2026 are exposed to this change.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07.md:23"
+    },
+    {
+      "text": "`data_share_only` | Added",
+      "location": "raw/stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07.md:31"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "467, 469, 736, 875, 3589",
+      "finding": "Indexes 3DS concept, Charge and related record object coverage."
+    },
+    {
+      "path": "wiki/sources/source-stripe-sca-exemptions.md",
+      "scope": "31-35",
+      "finding": "Separate Data Only guide describes network and issuer roles and notes the linked Data Share Only guide without reviewing detail."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-charges-object.md",
+      "scope": "81-92",
+      "finding": "Existing Charge detail locator for dated card fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-record-object.md",
+      "scope": "52",
+      "finding": "Separate March 3DS record section is an adjacent route."
+    }
+  ],
+  "findings": [
+    "2026-09-30.endive adds payment_method_details.card.three_d_secure.result=data_share_only on Charge, SetupAttempt, PaymentRecord and PaymentAttemptRecord (raw lines 5-31, 73-78).",
+    "Named Charge event examples now include three_d_secure. Earlier null could mean this flow or no 3DS. Only Data Share Only transactions after September 30, 2026 are exposed to this change (raw lines 13-23)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The change breaks prior null inference and adds a dated response and event migration boundary across four API resources that existing Data Only product discussion does not describe.",
+  "proposed_routing": "Add a dated Endive subsection under [[source-stripe-api-charges-object#Detail locators]], linked from [[source-stripe-sca-exemptions#Data Only]] for separate product flow and [[source-stripe-api-payment-record-object#March 2026 Dahlia Payment Record card nullability and 3D Secure]] for the records route.",
+  "uncertainties": [
+    "The enum does not determine liability shift, actual authorization success, universal event coverage, data handling beyond the description, or definitive equivalence with other Data Only flows."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/endive/2026-09-30/data-share-only documents a `2026-09-30.endive` breaking readback change. `data_share_only` is a possible `payment_method_details.card.three_d_secure.result` value on Charge, SetupAttempt, PaymentRecord and PaymentAttemptRecord. Stripe describes it as Data Share Only 3DS, sharing cardholder data with the issuer to support authorization decisions. Charge events such as `charge.succeeded` and `charge.captured` now include `three_d_secure` for such transactions. Previously that object was null both for Data Share Only and for charges without 3DS, and only Data Share Only transactions after September 30, 2026 are exposed to the change (raw lines 5-31, 73-78). The capture gives no account eligibility, authorization guarantee, full webhook set or liability rule.",
+    "Q2": "Use source_required for https://docs.stripe.com/changelog/endive/2026-09-30/data-share-only. because [[source-stripe-api-charges-object#Detail locators]] and [[source-stripe-sca-exemptions#Data Only]] cover related data but do not describe the older null ambiguity, versioned result or transaction-date limit. Add a dated subsection and link it from the Data Only guide and the Payment Record 3DS route. The primary prose and REST row are factual evidence (raw lines 5-31, 73-78); linked Data Only guidance and adjacent changes are navigation (raw line 11 and raw lines 159-184). Preserve the distinct four-object result scope and Charge event examples, the post-September-30 limit and lack of evidence about liability, issuer outcome or equivalence across Data Only flows."
+  }
+}

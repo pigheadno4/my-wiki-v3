@@ -1,0 +1,52 @@
+{
+  "job_id": "connect-account-balances",
+  "attempt": 1,
+  "raw_sha256": "f023a8a978cc13b6997b8ccad3ab8d54048460020e2b1b5c55fcb993de4fd3d7",
+  "source_page": "---\ntitle: \"November 2026 Connect account balances\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/account-balances\"\nraw_files:\n  - \"stripe-connect-account-balances-2026-11-07.md\"\ntags: [stripe, connect, balance, reserves, transfers]\n---\n\n## November 2026 Connect account balances\n\nThe November 7, 2026 guide gives the platform and each connected account separate `pending` and `available` balances. Allocation depends on charge type, and the platform can also have `connect_reserved` for connected-account deficits. Retrieve a connected account's Balance in its own context, as illustrated by `Stripe-Account`. A failed inter-account transfer is not automatically retried when funds become available. Explicitly retry if appropriate (raw lines 9–34).\n\n### Loss responsibility and external debit\n\nStripe assigns refunds and chargebacks to the account on which the charge was made and offsets negative transactions against future payments where possible. In Accounts v1, read `controller.losses.payments`. In Accounts v2, read `defaults.responsibilities.losses_collector` using `include=defaults`. The guide maps `stripe` to Stripe liability and `application` to platform liability. Payouts to the connected bank or debit card are blocked while negative and resume when the account balance becomes positive (lines 36–52).\n\nIf Stripe has not tried an external debit, setting `debit_negative_balances=true` allows it to do so and triggers debits as needed even for manual payouts. The guide lists bank support in Australia, Canada, Europe’s SEPA countries including the UK, New Zealand, and the US. It excludes debit cards for correcting a negative balance and directs readers to an account-type and country FAQ (lines 54–70).\n\n### Platform reserves and collection\n\nFor a deficit the platform must cover, Stripe reserves funds from the platform's available balance. A bank withdrawal depends on the connected account's country. When that withdrawal posts, the connected available balance reaches zero and the platform reserve remains held for an additional three business days. Holds and partial releases use `reserve_transaction`. Stripe can use `connect_collection_transfer` to zero a long-standing deficit. The capture uses both **180 days** and **more than 180 days**, leaving the exact boundary instant unspecified. Retrieve Balance in the platform's own context to inspect its reserves (lines 72–86).\n\nThe guide separately describes holding funds in the platform before transfer or in the connected balance before payout. Its compliance holding-period table gives Thailand 10 days, US two years and all other countries 90 days. These are the guide's dated country holding periods, separate from the reserve release and collection timing above (lines 88–105).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-connect-transfers#Transfers]] — provider and transfer workflows.\n- [[source-stripe-api-balance-balance-object#Other balance fields]] — Balance API field reference.\n\n## Raw Sources\n\n- [[raw/stripe-connect-account-balances-2026-11-07|Connect account balances, 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "You must explicitly attempt the transfer again.",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:24"
+    },
+    {
+      "text": "To retrieve the `defaults` hash, specify `defaults` in the `include` parameter.",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:47"
+    },
+    {
+      "text": "Stripe resumes sending payouts to the connected account when the account’s Stripe balance becomes positive.",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:52"
+    },
+    {
+      "text": "we hold the platform reserve for that account for an additional 3 business days.",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:74"
+    },
+    {
+      "text": "If a connected account has a negative balance for more than 180 days",
+      "location": "raw/stripe-connect-account-balances-2026-11-07.md:84"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-account-balances-reciprocal-1",
+        "target_path": "wiki/concepts/stripe-connect-transfers.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Transfers",
+        "proposed_markdown": "- [[source-stripe-connect-account-balances#November 2026 Connect account balances|November 2026 Connect account balances]] — Consult the scope-specific Connect balance guide for explicit transfer retry, responsibility readback, external debits and reserves.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-account-balances-2026-11-07.md",
+  "status": "candidate_ready"
+}

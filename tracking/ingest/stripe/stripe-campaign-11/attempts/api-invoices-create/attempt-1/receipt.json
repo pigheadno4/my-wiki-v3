@@ -1,0 +1,114 @@
+{
+  "job_id": "api-invoices-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/create",
+  "raw_path": "raw/stripe-api-invoices-create-2026-11-07.md",
+  "raw_sha256": "1854d73e5be6649d68bd6d99dd51708cb0b3332132a73f79fa558648d0a0a70d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    },
+    {
+      "start": 81,
+      "end": 161
+    },
+    {
+      "start": 162,
+      "end": 235
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This endpoint creates a draft invoice for a given customer.",
+      "location": "raw/stripe-api-invoices-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The request must be made with an OAuth key or the Stripe-Account header in order to take an application fee.",
+      "location": "raw/stripe-api-invoices-create-2026-11-07.md:128"
+    },
+    {
+      "text": "If `false`, the invoice’s state doesn’t automatically advance without an explicit action. Defaults to false.",
+      "location": "raw/stripe-api-invoices-create-2026-11-07.md:131"
+    },
+    {
+      "text": "How to handle pending invoice items on invoice creation. Defaults to `exclude` if the parameter is omitted.",
+      "location": "raw/stripe-api-invoices-create-2026-11-07.md:205"
+    },
+    {
+      "text": "The subscription’s billing cycle and regular subscription events won’t be affected.",
+      "location": "raw/stripe-api-invoices-create-2026-11-07.md:228"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Root PSP catalog routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 609–615, 657–663, 694–700 and 795–802",
+      "finding": "Indexes subscription invoices, Billing APIs, collection method and account identity context."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 44–76",
+      "finding": "Describes subscription invoice draft/next-period behavior, plus draft line editing; a standalone draft Create call has separate collection and pending-item defaults."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 13–55, 55–86 and 96–127",
+      "finding": "Covers subscription lifecycle, draft controls, adding invoice items and metadata. It does not surface Create's standalone draft defaults clearly."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-collection-method.md",
+      "scope": "Lines 13–58",
+      "finding": "Describes the two modes and due windows, with separate subscription initial-payment conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "Lines 13–27 and 46–53",
+      "finding": "Preserves the general PaymentIntent-on-finalization wording conflict and differentiates Customer versus customer-configured Account."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 12–23",
+      "finding": "Gives the separate customer-configured Account and preview/version context."
+    },
+    {
+      "path": "raw/stripe-invoicing-scheduled-finalization-2026-11-07.md",
+      "scope": "Lines 1–64 (complete)",
+      "finding": "Lines 15 and 35 require automatic advancement for scheduled finalization; the example at lines 37–41 omits that already-enabled condition in its shown fields."
+    },
+    {
+      "path": "raw/stripe-invoicing-integration-automatic-advancement-collection-2026-11-07.md",
+      "scope": "Lines 1–61 (complete)",
+      "finding": "Separates API opt-in from Dashboard defaults, explains draft/open state changes and describes paused collection effects."
+    },
+    {
+      "path": "raw/stripe-invoicing-invoice-rendering-template-2026-11-07.md",
+      "scope": "Lines 1–136 (complete in 1–72 and 73–136, read in S10)",
+      "finding": "Provides an Accounts v2 draft invoice example with customer_account at lines 53–66, while Create says customer required unless from_invoice. This demonstrates distinct documentation scopes and leaves exact cross-field rules unresolved."
+    }
+  ],
+  "findings": [
+    "POST /v1/invoices creates a draft; finalization enables separate pay or send operations. The Endive example uses secret-key auth and a Customer ID, returning a non-live draft without a payment attempt.",
+    "Create defaults auto_advance=false and collection_method=charge_automatically. Scheduled finalization may be set up to five years out while still draft; the separate scheduled-finalization guide requires auto advancement. due_date and days_until_due apply only to send_invoice.",
+    "customer and from_invoice are conditionally described as required in relation to each other; from_invoice creates a new draft revision. customer_account is separately labeled optional, and a same-date Accounts v2 example uses it without customer. The exact validation across combinations is unresolved.",
+    "Pending items are excluded by default and included only when selected. Targeting a subscription scopes included pending items to it without changing its billing cycle or regular events. A missing discounts input inherits the Customer's discount, and empty string prevents inheritance.",
+    "Application fee collection requires an OAuth key or Stripe-Account header. The issuer and on_behalf_of fields describe presentation and roles; transfer_data controls destination transfer. An invalid customer ID raises an error. The endpoint does not provide an exact error code."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A reader creating a one-off draft from pending items may assume the existing subscription guide's ordinary next-invoice behavior includes them automatically. Create explicitly defaults to exclude, separates collection from advancement, and supplies an invoice revision plus Connect fee contract. These materially affect invoice content, scheduling and money routing.",
+  "proposed_routing": "Add a dated standalone Invoice Create subsection or sibling REST source linked from wiki/sources/source-stripe-subscriptions-invoices.md and its concept, with collection/advancement, identity/revision, pending items and Connect fee qualifiers. Link the scheduled finalization and Accounts v2 examples separately and treat the nested field and mutation links as operation-specific locators.",
+  "uncertainties": [
+    "Exact customer/customer_account/from_invoice combination validation and revision eligibility are not resolved by the primary.",
+    "The wording under payment_settings does not settle the separate Billing API overview's conditional PaymentIntent discussion. Collection mode and created draft are not payment proof.",
+    "The capture does not establish a minimum Endive API version, exact error codes, tax eligibility, correct Connect account grants, or a real invoice sending, payment or transfer."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoices/create documents POST /v1/invoices creating a draft; finalization allows separate payment or sending (raw lines 5-7). The secret-key Endive Customer request returns a non-live draft without a payment attempt (raw lines 16-23, raw lines 39-49, raw lines 84-109). auto_advance defaults false; collection_method defaults charge_automatically. Scheduling is up to five years while the invoice remains draft, with the separately read scheduling guide requiring automatic advancement. due_date/days_until_due are scoped to send_invoice (raw lines 130-143, raw lines 157-158, raw lines 175-176). The page lists customer as required unless from_invoice, from_invoice as required unless customer and producing a draft revision, and customer_account as optional. The separate Accounts v2 draft example uses customer_account without customer, so exact cross-field validation remains unresolved (raw lines 151-155, raw lines 184-185). Pending items default to exclude; include can collect them, and subscription scopes pending items without affecting its billing cycle or regular events (raw lines 204-211, raw lines 227-228). The application fee needs OAuth or Stripe-Account; explicit default payment/source must belong to the customer and a source must be chargeable; invalid customer ID raises an unspecified error (raw lines 127-128, raw lines 160-164, raw lines 233-235). Use the Stripe Subscription Invoices and Collection Method routes for their separate workflow context. No runtime finalization, send, payment or transfer is demonstrated.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/create. Follow wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-subscriptions-invoices.md and the reciprocal concept. Those routes concern subscription lifecycle and adding items. The standalone Create reference materially fills retrieval gaps around pending-item exclusion and subscription filtering (raw lines 204-211, raw lines 227-228), draft advancement and collection defaults (raw lines 130-143), revision/identity (raw lines 151-155, raw lines 184-185), and the fee authorization rule (raw lines 127-128). Finalize/Pay/Send, revision and Connect links are navigational beyond each inline rule (raw line 7, raw lines 184-199). Preserve the distinct Accounts v2 draft example, separate requirement for automatic scheduled advancement, test/Endive scope, and unknown exact error or actual downstream outcome."
+  }
+}

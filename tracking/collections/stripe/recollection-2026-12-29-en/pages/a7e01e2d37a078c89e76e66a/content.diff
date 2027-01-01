@@ -1,0 +1,107 @@
+--- raw/stripe-payments-multibanco-2026-11-07.md
++++ raw/stripe-payments-multibanco-2026-12-29.md
+@@ -6,8 +6,8 @@
+ 
+ Customers receive a voucher containing an entity number, reference number, and amount, then use those details to pay outside the checkout flow through online banking or at an ATM.
+ Payment method family: Vouchers
+-Usability: Single-use
+-Access type: Instant provisional access
++Single-use or reusable: Single-use
++Payment method activation: Immediate, subject to review
+ Payment confirmation timing: Delayed
+ Settlement timing: Standard payout schedule
+ Pricing: https://stripe.com/en-us/pricing/local-payment-methods#multibanco
+@@ -15,7 +15,6 @@
+ 
+ ### Account eligibility
+ Business location: AT, BE, BG, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GI, GR, HR, HU, IE, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK, US
+-Account type: ✓ Merchant, ✓ Platform or marketplace (Connect)
+ Business model: ✓ B2B, ✓ B2C
+ Your account might be reviewed after activation to confirm eligibility. While Multibanco doesn’t enforce any additional website requirements, make sure that you provide a website that meets the [Stripe account activation requirements](https://support.stripe.com/questions/business-website-for-account-activation-faq). You can contact [Stripe support](https://support.stripe.com/) to appeal any Multibanco capability restrictions.
+ 
+@@ -32,7 +31,7 @@
+ ### Payment support
+ Primary customer market: PT
+ Presentment currency: EUR
+-Geographic coverage: ✓ Domestic, ✓ Crossborder
++Cross-border payments: Supported
+ Transaction limits: Minimum amount: 0.50 EUR
+ 
+ Maximum amount: 99,999.00 EUR
+@@ -44,23 +43,23 @@
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✗ Manual capture
+   ✗ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
++  ✓ Full refunds
+   ✓ Partial refunds
+-  ✓ Full refunds
+   Submission window: 456 days
+   Processing time: Typically 1 day, with timing varying by bank
+ 
+ Disputes:
++  ✗ Full disputes
+   ✗ Partial disputes
+-  ✗ Full disputes
+ ### Refunds 
+ 
+ You can issue a full or partial refund for a Multibanco payment within 456 days of the original payment through the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md). Funds typically reach the customer’s bank account within 1 day, but timing varies by bank. You can’t cancel a Multibanco refund after submitting it.
+@@ -73,7 +72,12 @@
+ 
+ To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
+ 
+-Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
++Stripe sends a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event to notify you of the refund’s final status. Check the [Refund object](https://docs.stripe.com/api/refunds/object.md) status:
++
++- `succeeded`: The refund succeeded.
++- `failed`: Stripe returns the refund amount to your Stripe balance. You must refund the customer using another method.
++
++[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting.
+ 
+ #### Refund reference 
+ 
+@@ -93,21 +97,23 @@
+   ✗ Payment Method Messaging Element
+   ✓ In-app payments
+ 
+-Products:
+-  ✗ Managed Payments
+-  ✓ Billing
+-  ✓ Invoicing
+-  ✗ Customer Portal
+-  ✓ Radar
+-  ✗ Terminal
+-  ✓ Connect
+-
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✗ Payment Intents with setup_future_usage
+   ✗ Setup Intents
+-  ✗ Off-session payments
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✓ Subscriptions [1]
++  ✓ Invoicing
++  ✗ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✓ Connect
+ 
+ 1. Only supports send_invoice collection method.
+ ## Customer experience 

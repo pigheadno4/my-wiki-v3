@@ -1,0 +1,388 @@
+{
+  "source/1/input.json": {
+    "job_id": "S1220",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-subscriptions-overview.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/overview",
+    "raw_path": "raw/stripe-billing-subscriptions-overview-2026-12-29.md",
+    "raw_sha256": "d17dbdf9a78fcb645cced871b8543d6328cda55df069f5dc81ee96182387bd43",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "6260edbf76c72fcd6ce7fd3ce55183828d64b9efc172239e47d90ec5cf657a82",
+    "concept_baseline": "eb1f4646c3ee5d1a713de1fc3c111f33d0f3f919d7e12484037bfb63abd2d90e"
+  },
+  "source/1/validation.json": [
+    "source page canonical_url does not match the job"
+  ],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 61,
+        "text": "For subscriptions with `collection_method=charge_automatically`, a failed renewal payment makes the subscription `past_due`."
+      },
+      {
+        "line": 65,
+        "text": "For `unpaid` subscriptions, Stripe stops attempting payment."
+      },
+      {
+        "line": 124,
+        "text": "If the payment fails later, the invoice remains `open` and the subscription becomes `past_due`."
+      }
+    ],
+    "summary": "A delayed-confirmation payment can fail after Stripe activates a subscription. The December 29 guide says the invoice then remains `open` and the subscription becomes `past_due`, so access and recovery logic must account for failure after activation.",
+    "details": "- For `charge_automatically`, a failed renewal makes the subscription `past_due`. Stripe continues generating invoices and attempts collection according to retry settings. After retries end, the configured outcome is `past_due`, `unpaid` or `canceled`. For `send_invoice`, an invoice unpaid by its due date triggers `past_due`.\n- `past_due` does not guarantee another attempt. In `unpaid`, Stripe stops attempting payment and continues generating draft invoices. The guide directs you to revoke access. Reactivation depends on settling the most recent non-voided invoice by default or all applicable outstanding invoices under the alternative setting.\n- For an immediate first payment that leaves an automatically charged subscription `incomplete`, the integration must collect payment within 23 hours. Smart Retries and custom retry rules do not retry it. On expiry, Stripe voids the invoice and a returning customer needs a new subscription.",
+    "change": "On 2026-11-07, line 124 said a later failure after delayed-confirmation activation voided the invoice and left the subscription `active`. On 2026-12-29, line 124 says the invoice remains `open` and the subscription becomes `past_due`. Both captures allow activation while payment is `processing` (lines 124 and 137). The 2026-11-07 overview broadly described collection stopping and draft invoices continuing after nonpayment (line 61), although its `past_due` row allowed retries (line 83). The 2026-12-29 overview resolves that ambiguity by separating automatic renewal failure, an overdue emailed invoice and the `unpaid` state (lines 61–65 and 85–87). These are revised instructions, with no rollout date specified.",
+    "locator": "2026-12-29, Handle unpaid subscriptions, lines 61–67. Subscription statuses and Configure subscription status resolution, lines 81–108. Payment methods with delayed payment confirmation and Initial payment succeeded, lines 122–139. Initial collection and recovery, lines 29–43 and 141–164.",
+    "caption": "Stripe Billing subscription lifecycle guide covering delayed payment failures, renewal retries and access decisions by subscription status",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s 2026-12-29 guide to decide when to provision access and how to recover failed subscription payments. Recurring billing requires storing customer and payment method information for future cycles (lines 9–15). Distinguish the first payment from renewals. For an immediate automatic charge that leaves the subscription `incomplete`, your integration must collect payment within 23 hours because retry rules exclude that initial payment. After an initial card failure, listen for `invoice.paid` and confirm `active` before provisioning (lines 31–43 and 141–156). Delayed-confirmation methods can enter `active` while payment is still `processing`, so activation alone does not establish payment success (lines 122–137).",
+      "For delayed-confirmation methods such as ACH Direct Debit, the 2026-11-07 guide said a later failure voided the invoice and left the subscription `active` (line 124). The 2026-12-29 guide says the invoice remains `open` and the subscription becomes `past_due` (line 124). Account for that transition in access and recovery logic even after initial activation. The 2026-11-07 nonpayment summary broadly described stopping collection despite allowing `past_due` retries in the status table (lines 61 and 83). The 2026-12-29 guide clarifies that a failed automatic renewal triggers `past_due` with retries governed by settings, while `send_invoice` reaches `past_due` when the due date passes unpaid. Collection stops and subsequent invoices remain drafts in `unpaid` (lines 61–65 and 85–87). The captures establish a documentation change without dating a runtime change."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:30:29+00:00",
+    "job": "S1220",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dc64a5202051f9444bb24ee345625ff47a4ab20c30bcfc3c3615a17f17d1c933",
+    "deadline": 165,
+    "bytes": 82497,
+    "thread_sha256": "2462d107c53b2686484d920fdf5422a8c3e0ce8c7eff4bfa1bf0c3e91f8ee404",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25894,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 932,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:31:00+00:00",
+    "elapsed": 31.01204758300446,
+    "answer": "316dbd165539719c8f0ae892fae4f44de1b8d37197ef2da4bf5b5b14689ab2f2"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:30:29+00:00",
+    "job": "S1220",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dc64a5202051f9444bb24ee345625ff47a4ab20c30bcfc3c3615a17f17d1c933",
+    "deadline": 165,
+    "bytes": 82497,
+    "thread_sha256": "2462d107c53b2686484d920fdf5422a8c3e0ce8c7eff4bfa1bf0c3e91f8ee404",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25894,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 932,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:31:00+00:00",
+    "elapsed": 31.01204758300446,
+    "answer": "316dbd165539719c8f0ae892fae4f44de1b8d37197ef2da4bf5b5b14689ab2f2"
+  },
+  "source/2/checks.json": {
+    "job": "S1220",
+    "stage": "source",
+    "raw_sha256": "d17dbdf9a78fcb645cced871b8543d6328cda55df069f5dc81ee96182387bd43",
+    "result_sha256": "df2fa748aadfb2abb1f4fe387e8079fb377f0ab0dce69d4b70291176c5d52d5a",
+    "findings": []
+  },
+  "source/2/initial-validation.json": [
+    "source page canonical_url does not match the job"
+  ],
+  "source/2/input.json": {
+    "job_id": "S1220",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-subscriptions-overview.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/overview",
+    "raw_path": "raw/stripe-billing-subscriptions-overview-2026-12-29.md",
+    "raw_sha256": "d17dbdf9a78fcb645cced871b8543d6328cda55df069f5dc81ee96182387bd43",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "6260edbf76c72fcd6ce7fd3ce55183828d64b9efc172239e47d90ec5cf657a82",
+    "concept_baseline": "eb1f4646c3ee5d1a713de1fc3c111f33d0f3f919d7e12484037bfb63abd2d90e"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S1220",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — How Subscriptions Work\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/overview\"\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-overview-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-overview-2026-11-07.md\"\n  - \"stripe-subscriptions-overview-2026.md\"\ntags: [stripe, subscriptions, billing, invoice, payment-intent, statuses, lifecycle, entitlements]\n---\n\n## December 29, 2026 · How subscriptions work\n\nA delayed-confirmation payment can fail after Stripe activates a subscription. The 2026-12-29 guide says the invoice then remains `open` and the subscription becomes `past_due`, so access and recovery logic must account for failure after activation.\n\n- For `charge_automatically`, a failed renewal triggers `past_due`. Stripe continues generating invoices and attempts payment according to retry settings. After retries end, the configured outcome is `past_due`, `unpaid` or `canceled`. For `send_invoice`, an invoice unpaid by its due date triggers `past_due`.\n- `past_due` does not guarantee another attempt. In `unpaid`, Stripe stops attempting payment and continues generating draft invoices. Revoke access at that point. Reactivation depends on settling the most recent non-voided invoice by default or all applicable outstanding invoices under the alternative setting.\n- For an immediate automatic first payment that leaves the subscription `incomplete`, the integration must collect payment within 23 hours. Smart Retries and custom retry rules exclude that payment. On expiry, Stripe voids the invoice and a returning customer needs a new subscription.\n\nOn 2026-11-07, line 124 said a later failure after delayed-confirmation activation voided the invoice and left the subscription `active`. On 2026-12-29, line 124 says the invoice remains `open` and the subscription becomes `past_due`. Both captures describe activation while payment is `processing` (lines 124 and 137). The 2026-11-07 overview broadly described collection stopping and draft invoices continuing after nonpayment (line 61), although its `past_due` row allowed retries (line 83). The 2026-12-29 overview resolves that ambiguity by distinguishing automatic renewal failure, an overdue emailed invoice and the `unpaid` state (lines 61–65 and 85–87). The captures establish revised documentation without establishing a runtime rollout date.\n\nEvidence — [[raw/stripe-billing-subscriptions-overview-2026-12-29|How subscriptions work, December 29]] · https://docs.stripe.com/billing/subscriptions/overview — 2026-12-29, Handle unpaid subscriptions, lines 61–67. Subscription statuses and Configure subscription status resolution, lines 81–108. Payment methods with delayed payment confirmation and Initial payment succeeded, lines 122–139. Initial collection and recovery, lines 29–43 and 141–164.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe subscription lifecycle guide covering creation, initial and recurring invoices, eight statuses, payment recovery, status resolution, cancellation and access provisioning. The 2026-11-07 capture distinguishes automatic collection from invoicing, makes activation depend on the configured governing invoices, and separates initial payment recovery from recurring retries.\n\n## Collection Method and Initial State\n\nFor an immediate payment with `collection_method=charge_automatically`, the first invoice is `open` and the subscription is `incomplete` for a 23-hour payment window. After nonpayment, it becomes `incomplete_expired`, the invoice is void, and a returning customer needs a new subscription. The initial billing period starts when Stripe creates the first invoice; delayed payment does not move that start. By contrast, `send_invoice` without a trial can start `active` while the first invoice is unpaid. A trial starts `trialing`; this capture describes transition to `active` when the trial ends and payment succeeds, and its status table says product access can safely be provisioned during `trialing`. These are the captured guide's descriptions, not a universal state guarantee for every collection method or configuration. Delayed-confirmation payment methods may follow a different initial status path.\n\nThe 2026-05-12 capture describes `default_incomplete` for collecting and confirming a required first payment after creation, `allow_incomplete` as attempting collection immediately and becoming incomplete on failure, and `error_if_incomplete` as failing creation on payment failure. These are dated payment-behavior descriptions. The 2026-11-07 overview says collection and failure defaults depend on payment method and `payment_behavior` can override the default; its omission of those names is no evidence of deprecation or of a universal default.\n\n- [[source-stripe-api-subscriptions-create]] — Create Subscription REST contract and initial invoice behavior.\n\n## Status Resolution and Payment Outcomes\n\nThe eight status labels are `trialing`, `active`, `incomplete`, `incomplete_expired`, `past_due`, `canceled`, `unpaid`, and `paused`. The status table explicitly permits provisioning during `trialing`; the paid initial-payment recovery gate below applies to `incomplete` recovery, not trial access. Failed-payment settings determine whether later failure leaves a subscription `past_due` or moves it to `unpaid` or `canceled`; `unpaid` continues invoice generation without payment attempts. The overview's `paused` trial-end row describes a missing default payment method with `trial_settings.end_behavior.missing_payment_method=pause`; consult version-specific pause evidence for other pause paths. Checkout sessions with an `incomplete` subscription cannot update that subscription or invoice until session completion; expiring the session is another documented path.\n\nSubscription settings determine which invoices govern reactivation. **Most recent invoice** is the captured default: the most recent non-voided invoice must be paid or manually marked uncollectible; other outstanding invoices need not block `active`. **All invoices** requires settlement of all applicable outstanding invoices, so paying a new invoice can leave an existing subscription `past_due` or `unpaid`. An applicable invoice is finalized, due and unsettled within the previous 37 months. Payment, voiding or manually marking uncollectible settles it; a Stripe-uncollectible invoice with reason `max_payment_attempts` or `payment_not_received` remains outstanding, while `user_forgiven` does not block activation. Changing the setting waits until the next status evaluation and does not change retry timing or final actions. `active` does not prove every invoice is paid.\n\n| Payment outcome | PaymentIntent | Invoice | Subscription |\n| --- | --- | --- | --- |\n| Successful initial or later payment | `succeeded` | `paid` | An initial payment can activate its subscription when the required first invoice settles; for an existing `past_due` or `unpaid` subscription, `active` depends on all invoices governing its status being settled |\n| Initial card error | `requires_payment_method` | `open` | `incomplete` |\n| Initial authentication needed | `requires_action` | `open` | `incomplete` |\n\nDelayed-confirmation methods such as ACH can bypass `incomplete` and become `active` while the PaymentIntent is still `processing`. A later failure can void the invoice while the subscription remains `active`. This is a possible path, not a universal async outcome or final payment guarantee.\n\n- [[source-stripe-api-subscriptions-object]] — Subscription object status, identity and invoice fields.\n\n- [[source-stripe-api-subscriptions-list]] — List Subscriptions filters and pagination, including the query-only `all` and `ended` selectors.\n\n- [[raw/stripe-api-subscriptions-retrieve-2026-11-07]] — Retrieve a subscription by its Subscription ID. See the lifecycle guidance for its returned status.\n\n- [[source-stripe-billing-subscriptions-manage-fraud]] — November subscription risk guidance for applicable invoices and access restoration.\n\n- [[source-stripe-api-invoices-object#September 2026 Endive Invoice uncollectible status detail]] — 2026-09-30.endive reference. Dated Invoice uncollectible response detail.\n\n## Recovery, Authentication and Access\n\nFor an initial card failure while `incomplete`, handle `invoice.payment_failed`, verify the webhook signature, collect a new payment method, confirm the open invoice's PaymentIntent, and update the subscription default payment method for future invoices. Listen for `invoice.paid` and confirm that the subscription is `active` before provisioning. Smart Retries and custom retry rules do **not** retry that initial payment while `incomplete`; the integration must collect it. For later recurring failures, monitor `invoice.payment_failed` and subscription status, notify the customer, and configure Smart Retries or custom rules and the final failed-payment outcome. `past_due` alone does not guarantee another retry.\n\nFor authentication, the 2026-11-07 capture directs the client to `stripe.handleNextAction` with the PaymentIntent client secret, then to monitor `invoice.paid` and confirm subscription `active` or active entitlements before provisioning. The 2026-05-12 capture used a Stripe.js `stripe.ConfirmCardPayment` example; this comparison does not prove SDK-wide removal or exclusivity. The newer overview says active entitlements for subscribed product features are created when a subscription becomes `active`; for paid initial-payment recovery, confirm active status or active entitlements before provisioning. Its status table separately says a `trialing` subscription can safely receive product access. Subscription creation, Checkout completion, or an isolated webhook name does not alone establish paid activation or final settlement.\n\n- [[raw/stripe-billing-revenue-recovery-2026-11-07]] — November overview of recoverability and failed-payment tools for Stripe Billing.\n\n## Earlier First-Invoice Constraints\n\nThe 2026-05-12 capture says a `send_invoice` first invoice can be edited for one hour before finalization and sending; a `charge_automatically` first invoice is finalized and charged immediately; and a schedule's first invoice is always open and cannot be edited. These constraints are retained as dated May evidence. Their omission from the November overview does not establish that they stopped applying; verify against a dedicated current invoice or schedule guide before operational use.\n\n- [[source-stripe-api-subscriptions-create]] — The November direct Create API describes finalization during automatic-collection creation and routes draft-first creation to schedules. The May lifecycle and November Schedule guides describe different initial states.\n\n> [!warning] Contradiction\n> The May overview says subscription creation creates active entitlements and presents invoice payment as an unconditional move to `active`; the November overview ties active entitlements to activation and conditions reactivation on the configured governing invoices. The older generic Smart Retry advice also must not be applied to an initial `incomplete` payment: the November overview expressly excludes automatic retries there. Use the newer lifecycle distinctions for this captured overview while retaining the May statements as dated historical evidence.\n\n## Related Pages\n\n- [[stripe]] — company page\n- [[stripe-subscriptions]] — concept page\n\n- [[raw/stripe-api-subscriptions-search-2026-11-07]] — Search Subscriptions API, with strict read-after-write and India availability qualifications.\n\n- [[raw/stripe-api-subscription-items-2026-11-07]] — Subscription Items v1 operation map.\n\n- [[raw/stripe-api-subscriptions-2026-11-07]] — Subscriptions v1 family and related lifecycle event descriptions.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-overview-2026-12-29|December 29, 2026 · How subscriptions work]]\n\n- [[raw/stripe-billing-subscriptions-overview-2026-11-07]] — 2026-11-07 lifecycle and status-resolution capture (186 lines)\n- [[raw/stripe-subscriptions-overview-2026]] — 2026-05-12 lifecycle guide with payment-behavior and first-invoice examples (180 lines)\n\n## Related raw API references\n\n- [[raw/stripe-subscriptions-2026-11-07|subscriptions · 2026-11-07]] — Stripe Billing subscription guides for recurring payments, a Checkout quickstart with test data, no-code setup, and Connect platform SaaS fees and direct customer payments to businesses.\n",
+    "quotes": [
+      {
+        "text": "For subscriptions with `collection_method=charge_automatically`, a failed renewal payment makes the subscription `past_due`.",
+        "location": "L61"
+      },
+      {
+        "text": "For `unpaid` subscriptions, Stripe stops attempting payment.",
+        "location": "L65"
+      },
+      {
+        "text": "If the payment fails later, the invoice remains `open` and the subscription becomes `past_due`.",
+        "location": "L124"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1220-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-subscriptions-overview#December 29, 2026 · How subscriptions work|How subscriptions work]] — Stripe Billing subscription lifecycle guide covering delayed payment failures, renewal retries and access decisions by subscription status",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-overview-2026-12-29.md",
+    "raw_sha256": "d17dbdf9a78fcb645cced871b8543d6328cda55df069f5dc81ee96182387bd43",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S1220",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison. Line 124 documents the revised delayed-payment failure outcome. December lines 61–67 and 85–87 clarify collection methods, retry conditions and unpaid invoice handling. The chapter and both standalone answers preserve the initial payment deadline, recovery conditions and activation qualifications without inferring a runtime rollout date. All three quotes match their current locators. The reciprocal link targets the correct dated chapter and accurately describes its scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1220-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1220",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a9dd50e3cbd888042475afb702b3fa0a2453ffe06b756ce2b5de8b5a054c6554",
+    "deadline": 165,
+    "bytes": 89632,
+    "thread_sha256": "c23326e3185501457d585af54fd4d63d30842b1688e628070353854ad36ed7ab",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27641,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:05+00:00",
+    "elapsed": 19.799628832843155,
+    "answer": "e6af871d55e51ad09699ba5ca4668059622862fd19698d975c1349173dc43d62"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1220",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a9dd50e3cbd888042475afb702b3fa0a2453ffe06b756ce2b5de8b5a054c6554",
+    "deadline": 165,
+    "bytes": 89632,
+    "thread_sha256": "c23326e3185501457d585af54fd4d63d30842b1688e628070353854ad36ed7ab",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27641,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:05+00:00",
+    "elapsed": 19.799628832843155,
+    "answer": "e6af871d55e51ad09699ba5ca4668059622862fd19698d975c1349173dc43d62"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 61,
+        "text": "For subscriptions with `collection_method=charge_automatically`, a failed renewal payment makes the subscription `past_due`."
+      },
+      {
+        "line": 65,
+        "text": "For `unpaid` subscriptions, Stripe stops attempting payment."
+      },
+      {
+        "line": 124,
+        "text": "If the payment fails later, the invoice remains `open` and the subscription becomes `past_due`."
+      }
+    ],
+    "summary": "A delayed-confirmation payment can fail after Stripe activates a subscription. The 2026-12-29 guide says the invoice then remains `open` and the subscription becomes `past_due`, so access and recovery logic must account for failure after activation.",
+    "details": "- For `charge_automatically`, a failed renewal triggers `past_due`. Stripe continues generating invoices and attempts payment according to retry settings. After retries end, the configured outcome is `past_due`, `unpaid` or `canceled`. For `send_invoice`, an invoice unpaid by its due date triggers `past_due`.\n- `past_due` does not guarantee another attempt. In `unpaid`, Stripe stops attempting payment and continues generating draft invoices. Revoke access at that point. Reactivation depends on settling the most recent non-voided invoice by default or all applicable outstanding invoices under the alternative setting.\n- For an immediate automatic first payment that leaves the subscription `incomplete`, the integration must collect payment within 23 hours. Smart Retries and custom retry rules exclude that payment. On expiry, Stripe voids the invoice and a returning customer needs a new subscription.",
+    "change": "On 2026-11-07, line 124 said a later failure after delayed-confirmation activation voided the invoice and left the subscription `active`. On 2026-12-29, line 124 says the invoice remains `open` and the subscription becomes `past_due`. Both captures describe activation while payment is `processing` (lines 124 and 137). The 2026-11-07 overview broadly described collection stopping and draft invoices continuing after nonpayment (line 61), although its `past_due` row allowed retries (line 83). The 2026-12-29 overview resolves that ambiguity by distinguishing automatic renewal failure, an overdue emailed invoice and the `unpaid` state (lines 61–65 and 85–87). The captures establish revised documentation without establishing a runtime rollout date.",
+    "locator": "https://docs.stripe.com/billing/subscriptions/overview — 2026-12-29, Handle unpaid subscriptions, lines 61–67. Subscription statuses and Configure subscription status resolution, lines 81–108. Payment methods with delayed payment confirmation and Initial payment succeeded, lines 122–139. Initial collection and recovery, lines 29–43 and 141–164.",
+    "caption": "Stripe Billing subscription lifecycle guide covering delayed payment failures, renewal retries and access decisions by subscription status",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s 2026-12-29 guide to decide when to provision access and how to recover failed subscription payments. Recurring billing requires storing customer and payment method information for future cycles (lines 9–15). For an immediate automatic first payment that leaves the subscription `incomplete`, your integration must collect payment within 23 hours because retry rules exclude that initial payment. After an initial card failure, listen for `invoice.paid` and confirm the subscription is `active` before provisioning (lines 31–43 and 141–156). Delayed-confirmation methods can enter `active` while payment is still `processing`, so activation alone does not establish payment success (lines 122–137).",
+      "For delayed-confirmation methods such as ACH Direct Debit, the 2026-11-07 guide said a later failure voided the invoice and left the subscription `active` (line 124). The 2026-12-29 guide says the invoice remains `open` and the subscription becomes `past_due` (line 124). Account for that transition in access and recovery logic even after initial activation. The 2026-11-07 nonpayment summary broadly described stopping collection despite allowing `past_due` retries in the status table (lines 61 and 83). The 2026-12-29 guide clarifies that a failed automatic renewal triggers `past_due` with retries governed by settings, while `send_invoice` reaches `past_due` when the due date passes unpaid. Collection stops and subsequent invoices remain drafts in `unpaid` (lines 61–65 and 85–87). Neither capture establishes when runtime behavior changed."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:31:00+00:00",
+    "job": "S1220",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ea2f00377a8a124312c175e430907434b12d399422f99dc7b417137d23715074",
+    "deadline": 165,
+    "bytes": 87217,
+    "thread_sha256": "1e7faf85b39471f245768a25af8f02403601a369e7cb04888fc98198394629ce",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26908,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1008,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T12:31:38+00:00",
+    "elapsed": 38.0197600829415,
+    "answer": "9d2de8bc5a2d41c8d730e79d54e6eb3430f37241d8341945fb4efc7fd1b2c1ef"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:31:00+00:00",
+    "job": "S1220",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ea2f00377a8a124312c175e430907434b12d399422f99dc7b417137d23715074",
+    "deadline": 165,
+    "bytes": 87217,
+    "thread_sha256": "1e7faf85b39471f245768a25af8f02403601a369e7cb04888fc98198394629ce",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26908,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1008,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T12:31:38+00:00",
+    "elapsed": 38.0197600829415,
+    "answer": "9d2de8bc5a2d41c8d730e79d54e6eb3430f37241d8341945fb4efc7fd1b2c1ef"
+  },
+  "source/3/input.json": {
+    "job_id": "S1220",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-subscriptions-overview.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/overview",
+    "raw_path": "raw/stripe-billing-subscriptions-overview-2026-12-29.md",
+    "raw_sha256": "d17dbdf9a78fcb645cced871b8543d6328cda55df069f5dc81ee96182387bd43",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "6260edbf76c72fcd6ce7fd3ce55183828d64b9efc172239e47d90ec5cf657a82",
+    "concept_baseline": "eb1f4646c3ee5d1a713de1fc3c111f33d0f3f919d7e12484037bfb63abd2d90e"
+  },
+  "source/approved.json": {
+    "job": "S1220",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S1220",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — How Subscriptions Work\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/overview\"\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-overview-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-overview-2026-11-07.md\"\n  - \"stripe-subscriptions-overview-2026.md\"\ntags: [stripe, subscriptions, billing, invoice, payment-intent, statuses, lifecycle, entitlements]\n---\n\n## December 29, 2026 · How subscriptions work\n\nA delayed-confirmation payment can fail after Stripe activates a subscription. The 2026-12-29 guide says the invoice then remains `open` and the subscription becomes `past_due`, so access and recovery logic must account for failure after activation.\n\n- For `charge_automatically`, a failed renewal triggers `past_due`. Stripe continues generating invoices and attempts payment according to retry settings. After retries end, the configured outcome is `past_due`, `unpaid` or `canceled`. For `send_invoice`, an invoice unpaid by its due date triggers `past_due`.\n- `past_due` does not guarantee another attempt. In `unpaid`, Stripe stops attempting payment and continues generating draft invoices. Revoke access at that point. Reactivation depends on settling the most recent non-voided invoice by default or all applicable outstanding invoices under the alternative setting.\n- For an immediate automatic first payment that leaves the subscription `incomplete`, the integration must collect payment within 23 hours. Smart Retries and custom retry rules exclude that payment. On expiry, Stripe voids the invoice and a returning customer needs a new subscription.\n\nOn 2026-11-07, line 124 said a later failure after delayed-confirmation activation voided the invoice and left the subscription `active`. On 2026-12-29, line 124 says the invoice remains `open` and the subscription becomes `past_due`. Both captures describe activation while payment is `processing` (lines 124 and 137). The 2026-11-07 overview broadly described collection stopping and draft invoices continuing after nonpayment (line 61), although its `past_due` row allowed retries (line 83). The 2026-12-29 overview resolves that ambiguity by distinguishing automatic renewal failure, an overdue emailed invoice and the `unpaid` state (lines 61–65 and 85–87). The captures establish revised documentation without establishing a runtime rollout date.\n\nEvidence — [[raw/stripe-billing-subscriptions-overview-2026-12-29|How subscriptions work, December 29]] · https://docs.stripe.com/billing/subscriptions/overview — 2026-12-29, Handle unpaid subscriptions, lines 61–67. Subscription statuses and Configure subscription status resolution, lines 81–108. Payment methods with delayed payment confirmation and Initial payment succeeded, lines 122–139. Initial collection and recovery, lines 29–43 and 141–164.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe subscription lifecycle guide covering creation, initial and recurring invoices, eight statuses, payment recovery, status resolution, cancellation and access provisioning. The 2026-11-07 capture distinguishes automatic collection from invoicing, makes activation depend on the configured governing invoices, and separates initial payment recovery from recurring retries.\n\n## Collection Method and Initial State\n\nFor an immediate payment with `collection_method=charge_automatically`, the first invoice is `open` and the subscription is `incomplete` for a 23-hour payment window. After nonpayment, it becomes `incomplete_expired`, the invoice is void, and a returning customer needs a new subscription. The initial billing period starts when Stripe creates the first invoice; delayed payment does not move that start. By contrast, `send_invoice` without a trial can start `active` while the first invoice is unpaid. A trial starts `trialing`; this capture describes transition to `active` when the trial ends and payment succeeds, and its status table says product access can safely be provisioned during `trialing`. These are the captured guide's descriptions, not a universal state guarantee for every collection method or configuration. Delayed-confirmation payment methods may follow a different initial status path.\n\nThe 2026-05-12 capture describes `default_incomplete` for collecting and confirming a required first payment after creation, `allow_incomplete` as attempting collection immediately and becoming incomplete on failure, and `error_if_incomplete` as failing creation on payment failure. These are dated payment-behavior descriptions. The 2026-11-07 overview says collection and failure defaults depend on payment method and `payment_behavior` can override the default; its omission of those names is no evidence of deprecation or of a universal default.\n\n- [[source-stripe-api-subscriptions-create]] — Create Subscription REST contract and initial invoice behavior.\n\n## Status Resolution and Payment Outcomes\n\nThe eight status labels are `trialing`, `active`, `incomplete`, `incomplete_expired`, `past_due`, `canceled`, `unpaid`, and `paused`. The status table explicitly permits provisioning during `trialing`; the paid initial-payment recovery gate below applies to `incomplete` recovery, not trial access. Failed-payment settings determine whether later failure leaves a subscription `past_due` or moves it to `unpaid` or `canceled`; `unpaid` continues invoice generation without payment attempts. The overview's `paused` trial-end row describes a missing default payment method with `trial_settings.end_behavior.missing_payment_method=pause`; consult version-specific pause evidence for other pause paths. Checkout sessions with an `incomplete` subscription cannot update that subscription or invoice until session completion; expiring the session is another documented path.\n\nSubscription settings determine which invoices govern reactivation. **Most recent invoice** is the captured default: the most recent non-voided invoice must be paid or manually marked uncollectible; other outstanding invoices need not block `active`. **All invoices** requires settlement of all applicable outstanding invoices, so paying a new invoice can leave an existing subscription `past_due` or `unpaid`. An applicable invoice is finalized, due and unsettled within the previous 37 months. Payment, voiding or manually marking uncollectible settles it; a Stripe-uncollectible invoice with reason `max_payment_attempts` or `payment_not_received` remains outstanding, while `user_forgiven` does not block activation. Changing the setting waits until the next status evaluation and does not change retry timing or final actions. `active` does not prove every invoice is paid.\n\n| Payment outcome | PaymentIntent | Invoice | Subscription |\n| --- | --- | --- | --- |\n| Successful initial or later payment | `succeeded` | `paid` | An initial payment can activate its subscription when the required first invoice settles; for an existing `past_due` or `unpaid` subscription, `active` depends on all invoices governing its status being settled |\n| Initial card error | `requires_payment_method` | `open` | `incomplete` |\n| Initial authentication needed | `requires_action` | `open` | `incomplete` |\n\nDelayed-confirmation methods such as ACH can bypass `incomplete` and become `active` while the PaymentIntent is still `processing`. A later failure can void the invoice while the subscription remains `active`. This is a possible path, not a universal async outcome or final payment guarantee.\n\n- [[source-stripe-api-subscriptions-object]] — Subscription object status, identity and invoice fields.\n\n- [[source-stripe-api-subscriptions-list]] — List Subscriptions filters and pagination, including the query-only `all` and `ended` selectors.\n\n- [[raw/stripe-api-subscriptions-retrieve-2026-11-07]] — Retrieve a subscription by its Subscription ID. See the lifecycle guidance for its returned status.\n\n- [[source-stripe-billing-subscriptions-manage-fraud]] — November subscription risk guidance for applicable invoices and access restoration.\n\n- [[source-stripe-api-invoices-object#September 2026 Endive Invoice uncollectible status detail]] — 2026-09-30.endive reference. Dated Invoice uncollectible response detail.\n\n## Recovery, Authentication and Access\n\nFor an initial card failure while `incomplete`, handle `invoice.payment_failed`, verify the webhook signature, collect a new payment method, confirm the open invoice's PaymentIntent, and update the subscription default payment method for future invoices. Listen for `invoice.paid` and confirm that the subscription is `active` before provisioning. Smart Retries and custom retry rules do **not** retry that initial payment while `incomplete`; the integration must collect it. For later recurring failures, monitor `invoice.payment_failed` and subscription status, notify the customer, and configure Smart Retries or custom rules and the final failed-payment outcome. `past_due` alone does not guarantee another retry.\n\nFor authentication, the 2026-11-07 capture directs the client to `stripe.handleNextAction` with the PaymentIntent client secret, then to monitor `invoice.paid` and confirm subscription `active` or active entitlements before provisioning. The 2026-05-12 capture used a Stripe.js `stripe.ConfirmCardPayment` example; this comparison does not prove SDK-wide removal or exclusivity. The newer overview says active entitlements for subscribed product features are created when a subscription becomes `active`; for paid initial-payment recovery, confirm active status or active entitlements before provisioning. Its status table separately says a `trialing` subscription can safely receive product access. Subscription creation, Checkout completion, or an isolated webhook name does not alone establish paid activation or final settlement.\n\n- [[raw/stripe-billing-revenue-recovery-2026-11-07]] — November overview of recoverability and failed-payment tools for Stripe Billing.\n\n## Earlier First-Invoice Constraints\n\nThe 2026-05-12 capture says a `send_invoice` first invoice can be edited for one hour before finalization and sending; a `charge_automatically` first invoice is finalized and charged immediately; and a schedule's first invoice is always open and cannot be edited. These constraints are retained as dated May evidence. Their omission from the November overview does not establish that they stopped applying; verify against a dedicated current invoice or schedule guide before operational use.\n\n- [[source-stripe-api-subscriptions-create]] — The November direct Create API describes finalization during automatic-collection creation and routes draft-first creation to schedules. The May lifecycle and November Schedule guides describe different initial states.\n\n> [!warning] Contradiction\n> The May overview says subscription creation creates active entitlements and presents invoice payment as an unconditional move to `active`; the November overview ties active entitlements to activation and conditions reactivation on the configured governing invoices. The older generic Smart Retry advice also must not be applied to an initial `incomplete` payment: the November overview expressly excludes automatic retries there. Use the newer lifecycle distinctions for this captured overview while retaining the May statements as dated historical evidence.\n\n## Related Pages\n\n- [[stripe]] — company page\n- [[stripe-subscriptions]] — concept page\n\n- [[raw/stripe-api-subscriptions-search-2026-11-07]] — Search Subscriptions API, with strict read-after-write and India availability qualifications.\n\n- [[raw/stripe-api-subscription-items-2026-11-07]] — Subscription Items v1 operation map.\n\n- [[raw/stripe-api-subscriptions-2026-11-07]] — Subscriptions v1 family and related lifecycle event descriptions.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-overview-2026-12-29|December 29, 2026 · How subscriptions work]]\n\n- [[raw/stripe-billing-subscriptions-overview-2026-11-07]] — 2026-11-07 lifecycle and status-resolution capture (186 lines)\n- [[raw/stripe-subscriptions-overview-2026]] — 2026-05-12 lifecycle guide with payment-behavior and first-invoice examples (180 lines)\n\n## Related raw API references\n\n- [[raw/stripe-subscriptions-2026-11-07|subscriptions · 2026-11-07]] — Stripe Billing subscription guides for recurring payments, a Checkout quickstart with test data, no-code setup, and Connect platform SaaS fees and direct customer payments to businesses.\n",
+      "quotes": [
+        {
+          "text": "For subscriptions with `collection_method=charge_automatically`, a failed renewal payment makes the subscription `past_due`.",
+          "location": "L61"
+        },
+        {
+          "text": "For `unpaid` subscriptions, Stripe stops attempting payment.",
+          "location": "L65"
+        },
+        {
+          "text": "If the payment fails later, the invoice remains `open` and the subscription becomes `past_due`.",
+          "location": "L124"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1220-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-subscriptions-overview#December 29, 2026 · How subscriptions work|How subscriptions work]] — Stripe Billing subscription lifecycle guide covering delayed payment failures, renewal retries and access decisions by subscription status",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-overview-2026-12-29.md",
+      "raw_sha256": "d17dbdf9a78fcb645cced871b8543d6328cda55df069f5dc81ee96182387bd43",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 61,
+          "text": "For subscriptions with `collection_method=charge_automatically`, a failed renewal payment makes the subscription `past_due`."
+        },
+        {
+          "line": 65,
+          "text": "For `unpaid` subscriptions, Stripe stops attempting payment."
+        },
+        {
+          "line": 124,
+          "text": "If the payment fails later, the invoice remains `open` and the subscription becomes `past_due`."
+        }
+      ],
+      "summary": "A delayed-confirmation payment can fail after Stripe activates a subscription. The 2026-12-29 guide says the invoice then remains `open` and the subscription becomes `past_due`, so access and recovery logic must account for failure after activation.",
+      "details": "- For `charge_automatically`, a failed renewal triggers `past_due`. Stripe continues generating invoices and attempts payment according to retry settings. After retries end, the configured outcome is `past_due`, `unpaid` or `canceled`. For `send_invoice`, an invoice unpaid by its due date triggers `past_due`.\n- `past_due` does not guarantee another attempt. In `unpaid`, Stripe stops attempting payment and continues generating draft invoices. Revoke access at that point. Reactivation depends on settling the most recent non-voided invoice by default or all applicable outstanding invoices under the alternative setting.\n- For an immediate automatic first payment that leaves the subscription `incomplete`, the integration must collect payment within 23 hours. Smart Retries and custom retry rules exclude that payment. On expiry, Stripe voids the invoice and a returning customer needs a new subscription.",
+      "change": "On 2026-11-07, line 124 said a later failure after delayed-confirmation activation voided the invoice and left the subscription `active`. On 2026-12-29, line 124 says the invoice remains `open` and the subscription becomes `past_due`. Both captures describe activation while payment is `processing` (lines 124 and 137). The 2026-11-07 overview broadly described collection stopping and draft invoices continuing after nonpayment (line 61), although its `past_due` row allowed retries (line 83). The 2026-12-29 overview resolves that ambiguity by distinguishing automatic renewal failure, an overdue emailed invoice and the `unpaid` state (lines 61–65 and 85–87). The captures establish revised documentation without establishing a runtime rollout date.",
+      "locator": "https://docs.stripe.com/billing/subscriptions/overview — 2026-12-29, Handle unpaid subscriptions, lines 61–67. Subscription statuses and Configure subscription status resolution, lines 81–108. Payment methods with delayed payment confirmation and Initial payment succeeded, lines 122–139. Initial collection and recovery, lines 29–43 and 141–164.",
+      "caption": "Stripe Billing subscription lifecycle guide covering delayed payment failures, renewal retries and access decisions by subscription status",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s 2026-12-29 guide to decide when to provision access and how to recover failed subscription payments. Recurring billing requires storing customer and payment method information for future cycles (lines 9–15). For an immediate automatic first payment that leaves the subscription `incomplete`, your integration must collect payment within 23 hours because retry rules exclude that initial payment. After an initial card failure, listen for `invoice.paid` and confirm the subscription is `active` before provisioning (lines 31–43 and 141–156). Delayed-confirmation methods can enter `active` while payment is still `processing`, so activation alone does not establish payment success (lines 122–137).",
+        "For delayed-confirmation methods such as ACH Direct Debit, the 2026-11-07 guide said a later failure voided the invoice and left the subscription `active` (line 124). The 2026-12-29 guide says the invoice remains `open` and the subscription becomes `past_due` (line 124). Account for that transition in access and recovery logic even after initial activation. The 2026-11-07 nonpayment summary broadly described stopping collection despite allowing `past_due` retries in the status table (lines 61 and 83). The 2026-12-29 guide clarifies that a failed automatic renewal triggers `past_due` with retries governed by settings, while `send_invoice` reaches `past_due` when the due date passes unpaid. Collection stops and subsequent invoices remain drafts in `unpaid` (lines 61–65 and 85–87). Neither capture establishes when runtime behavior changed."
+      ]
+    },
+    "review": {
+      "job_id": "S1220",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison. Line 124 documents the revised delayed-payment failure outcome. December lines 61–67 and 85–87 clarify collection methods, retry conditions and unpaid invoice handling. The chapter and both standalone answers preserve the initial payment deadline, recovery conditions and activation qualifications without inferring a runtime rollout date. All three quotes match their current locators. The reciprocal link targets the correct dated chapter and accurately describes its scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1220-route"
+      ]
+    },
+    "review_sha256": "e6af871d55e51ad09699ba5ca4668059622862fd19698d975c1349173dc43d62",
+    "worker_sha256": "9d2de8bc5a2d41c8d730e79d54e6eb3430f37241d8341945fb4efc7fd1b2c1ef",
+    "baseline": "6260edbf76c72fcd6ce7fd3ce55183828d64b9efc172239e47d90ec5cf657a82"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "job_id": "issuing-controls-real-time-authentications",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authentications",
+  "raw_path": "raw/stripe-issuing-controls-real-time-authentications-2026-11-07.md",
+  "raw_sha256": "3fe25550abf27b8c8b7b9048e54fb569c6d46f807a9870cb6f666e198d898bff",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 144
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Real-time authentication decisions are available only for eligible, supported Issuing integrations.",
+      "location": "raw/stripe-issuing-controls-real-time-authentications-2026-11-07.md:11"
+    },
+    {
+      "text": "The `issuing_authentication.decision` webhook is synchronous",
+      "location": "raw/stripe-issuing-controls-real-time-authentications-2026-11-07.md:74"
+    },
+    {
+      "text": "In this, the top-level `challenge` in the request turns to `null`, and `status` becomes `pending_challenge_decisions`.",
+      "location": "raw/stripe-issuing-controls-real-time-authentications-2026-11-07.md:76"
+    },
+    {
+      "text": "The `challenge.decision_reason_message` field contains a more detailed description of the error.",
+      "location": "raw/stripe-issuing-controls-real-time-authentications-2026-11-07.md:140"
+    },
+    {
+      "text": "In this case, Stripe sets `challenge.decision_reason` to `stripe_error`.",
+      "location": "raw/stripe-issuing-controls-real-time-authentications-2026-11-07.md:144"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "The provider index is the existing Stripe route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing, lines 1558–1566, and 3DS listings, lines 493–495 and 824",
+      "finding": "Current operation routes cover Issuing authorizations and separate merchant-side or standalone 3DS."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions, lines 52–64",
+      "finding": "Current concept has authorization and transaction routes without the Issuing authentication callback."
+    },
+    {
+      "path": "wiki/concepts/stripe-3d-secure.md",
+      "scope": "Definition, lines 8–12",
+      "finding": "Concept distinguishes authentication from authorization and routes merchant-side products."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "Selection and preview scope, lines 20–32",
+      "finding": "The dated catalog's cited synchronous event is issuing_authorization.request. Its selection requirements do not establish requirements for issuing_authentication.decision."
+    }
+  ],
+  "findings": [
+    "An eligible, supported integration can respond to the synchronous Issuing authentication decision separately from the regular notification route and from the Issuing authorization response.",
+    "The three documented decision values correspond to distinct authentication statuses, and the guide names separate outcome diagnostics and a three-second timeout.",
+    "Response header requirements, challenge type, and pending status wording conflict across the prose, response table and examples; preserve rather than normalize them."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide adds Issuing-specific 3DS decision routing, outcome values, and timing/failure behavior that the generic 3DS or authorization pages do not cover. A dedicated source can surface the capture's schema and state conflicts without presenting them as verified contract.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-controls-real-time-authentications.md under wiki/stripe-index.md#api/issuing and add an issuer-authentication link in wiki/concepts/stripe-issuing.md#Authorizations and transactions. Cross-link wiki/concepts/stripe-3d-secure.md#Definition and wiki/sources/source-stripe-api-events-types.md#Selection and preview scope with separate event scope.",
+  "uncertainties": [
+    "Raw line 49 prints YYYY-dd-mm and the Ruby example sends 2022-08-01. The table makes Content-Type optional while the response prose requires application/json for the decision body. Preserve disputed challenge table Boolean versus nested object in prose and code.",
+    "The sample says pending_challenge_decision with null challenge, while later prose prints pending_challenge_decisions and again says null after processing. The next paragraph has populated final fields. Do not infer an exact, single event order or corrected schema.",
+    "The linked API and 3DS documentation are navigation here. The capture does not prove eligibility for a given account, live delivery, or an invalid-response fallback outcome beyond its reason fields."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/real-time-authentications documents availability only for eligible supported Issuing integrations after confirming eligibility and requesting access with the account manager or support. Configure a slot in the Dashboard for issuing_authentication.decision, a synchronous event sent for a 3DS request; other notifications use the regular webhook (raw lines 9-17, raw lines 64-70). Direct decision accepts a 200 JSON response with a required Stripe-Version and one of challenge_cardholder, approve_without_challenge, or decline_without_challenge; metadata is optional. The version table prints YYYY-dd-mm while the Ruby sample uses 2022-08-01. The same table calls Content-Type optional and challenge Boolean, but the decision prose requires the application/json header and the Ruby example sends an object containing challenge.decision (raw lines 37-58, raw line 74, raw lines 119-127). Stripe describes a discrete issuing_authentication.updated after processing, but its state text is internally mixed: the request example already has null challenge and pending_challenge_decision, the later prose describes null challenge with pending_challenge_decisions, and the next paragraph describes populated challenge.decision and challenge.decision_reason webhook_response, with status approved, failed, or requires_api_approval corresponding to approve, decline, or challenge respectively (raw lines 21-35, raw lines 74-78). A response absent after three seconds proceeds with cardholder_challenge and records webhook_timeout in the guide's description. An invalid response sets challenge.decision_reason to webhook_error and puts details in challenge.decision_reason_message. If Stripe cannot process the response successfully, it proceeds with a cardholder_challenge and uses stripe_error (raw lines 132-144). The capture does not resolve the apparent schema/timing conflicts, prove live behavior, or explicitly state a fallback action for a merely invalid response.",
+    "Q2": "https://docs.stripe.com/issuing/controls/real-time-authentications is source_required. Link wiki/concepts/stripe-issuing.md#Authorizations and transactions and wiki/stripe-index.md#api/issuing to a distinct issuer-authentication guide. It provides limited-access 3DS webhook routing and decision outcomes with its own three-second error and timeout contract (raw lines 9-17, raw lines 37-78, raw lines 132-144). wiki/concepts/stripe-3d-secure.md#Definition offers broad 3DS context and wiki/sources/source-stripe-api-events-types.md#Selection and preview scope documents a different Issuing Authorization event. Keep the issuer authentication and authorization workflows distinct. The Ruby request handling and linked Issuing 3DS and Authentication API references are example or navigation context (raw lines 64-70, raw lines 80-130, raw lines 134-144). Retain eligibility, schema and pending-status conflicts instead of generalizing from the example, and distinguish diagnostics and explicitly stated fallback actions for each branch (raw lines 9-11, raw lines 21-58, raw lines 72-78, raw lines 119-144)."
+  }
+}

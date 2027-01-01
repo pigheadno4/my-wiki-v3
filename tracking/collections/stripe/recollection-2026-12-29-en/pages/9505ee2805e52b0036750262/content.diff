@@ -1,0 +1,40 @@
+--- raw/stripe-connect-direct-charges-multiple-accounts-2026-11-07.md
++++ raw/stripe-connect-direct-charges-multiple-accounts-2026-12-29.md
+@@ -55,12 +55,14 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_methods \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "customer={{PLATFORMCUSTOMER_ID}}" \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "customer={{PLATFORM_CUSTOMER_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}"
+ ```
+ 
+ The cloned PaymentMethod is an independent object with a unique ID. It isn’t linked to, or kept in sync with, the PaymentMethod on your platform. However, the cloned PaymentMethod inherits the setup performed on your platform account, so you don’t need to set it up again on the connected account.
++
++For India-issued cards and UPI, cloning a PaymentMethod doesn’t clone its e-mandate. You must [recreate the mandate on the connected account](https://docs.stripe.com/india-recurring-payments.md?integration=paymentIntents-setupIntents#cloning).
+ 
+ ### Create and confirm a PaymentIntent on a connected account 
+ 
+@@ -69,8 +71,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d currency=USD \
+   -d amount=1099 \
+   -d off_session=true \
+@@ -85,6 +87,8 @@
+ 
+ > The Customer object you create on the connected account has no association with the original object stored on your platform. You must update all instances to keep information updates in sync.
+ 
++For India-issued cards and UPI, cloning a PaymentMethod doesn’t clone its e-mandate. You must [set up the cloned PaymentMethod for a Subscription](https://docs.stripe.com/india-recurring-payments.md?integration=subscriptions#subscription-cloning) to create a new mandate.
++
+ ## Handle customer and payment updates 
+ 
+ If you don’t collect recurring payments, you don’t need to create a Customer and persistent PaymentMethod on the connected account. To update customer or payment method data, you only need to update the objects on your platform. You clone the PaymentMethod for each direct charge, which ensures that you always use the current platform version.

@@ -1,0 +1,219 @@
+{
+  "order": {
+    "job_id": "payments-off-session-payments-migrate-from-payment-intents",
+    "canonical_url": "https://docs.stripe.com/payments/off-session-payments/migrate-from-payment-intents",
+    "raw_path": "raw/stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07.md",
+    "raw_sha256": "474d3f0b9c7be5d30369afa5fb4031d3d38c0ceaa1625332fb3a9a8036cb6c9c",
+    "raw_lines": 195,
+    "complete_lines": [
+      1,
+      195
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-off-session-payments",
+      "stripe-orchestration",
+      "stripe-payment-intents",
+      "stripe-setup-intents",
+      "stripe-3d-secure"
+    ],
+    "sources": [
+      "source-stripe-off-session-payments-api",
+      "source-stripe-payment-intents",
+      "source-stripe-payments",
+      "source-stripe-api-payment-intents-list",
+      "source-stripe-js-payment-intents"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-off-session-payments-migrate-from-payment-intents",
+          "start": 1797862108.351511,
+          "end": 1797862146.037985,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 37.686474084854126,
+          "bytes": 32604,
+          "usage": {
+            "input_tokens": 24835,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 955,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "b6868be6a53448854e8634cd8f7944355a7297f2e5621567a40ad0836c1bc76f",
+          "session_sha256": "8ebf11963d2d8e50aa9accbb77c8d50a13fdf0cdb9d9f1d3bf55f8b1bff14c3b",
+          "answer_sha256": "fe48469fbc1eb8871eea7969fa4d05782758be23fc0d96bbabcf2322fc6e6af3"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "If you use Stripe Billing subscriptions and invoices, this guide doesn’t apply.",
+              "location": "L11"
+            },
+            {
+              "text": "Requests require an explicit `Stripe-Version: 2026-04-22.preview` header.",
+              "location": "L41"
+            },
+            {
+              "text": "Each event destination has its own signing secret, so update your webhook signature verification to use the signing secret for your v2 destination.",
+              "location": "L47"
+            },
+            {
+              "text": "If omitted, the default strategy is `none`, meaning no automatic retries are enabled.",
+              "location": "L117"
+            },
+            {
+              "text": "The Charge ID is available in `processor_details.stripe.charge` on the Payment Attempt Record.",
+              "location": "L158"
+            }
+          ],
+          "title": "Migrate from Payment Intents to the Off-Session Payments API",
+          "summary": "The November 7, 2026 migration guide covered direct Payments integrations using `off_session=true` for recurring and unscheduled business-initiated payments. It excluded Stripe Billing subscriptions and invoices. The migration moved authorization to an asynchronous v2 flow while retaining on-session payment method collection and Charge-based workflows.",
+          "details": "- The guide retained Setup Intents with `usage=off_session` for saving without charging and Payment Intents with `setup_future_usage=off_session` for charging and saving together. Issuers could still decline later payments or require further authentication. (L15–23)\n- The guide replaced `POST /v1/payment_intents` with `POST /v2/payments/off_session_payments`. It required JSON and an explicit preview version header. The create response returned `pending`, with authorization results delivered by webhook. (L33–43, L77–113)\n\n> [!warning] Contradiction\n> The migration guide required `2026-04-22.preview` for payment requests and showed it for creation and retrieval (L13, L41, L98–100, L151–153). The November integration guide specified `2026-08-26.preview` for payment requests. The captures do not reconcile these instructions. The migration guide’s `2026-10-28.preview` example was for creating an event destination (L52–54).\n\n- The JSON body mapped `amount` and `currency` to `amount.value` and `amount.currency`. Customer and saved PaymentMethod IDs carried over. The endpoint replaced `off_session=true`, authorization needed no confirmation step, and the saved method determined its type. Required `cadence` classified regular payments as `recurring` and merchant-initiated payments without a fixed schedule as `unscheduled` for network compliance. (L115, L160–179)\n- Omitting `retry_details` defaulted to `none`, disabling automatic retries. Setting `retry_details.retry_strategy=best_available` let Stripe choose a retry schedule for the payment method. The guide advised sending an idempotency key to avoid duplicate payment objects when retrying creation or encountering network failures. (L117–119, L180)\n- Before migration, the guide required a separate v2 destination for thin events and signature verification with that destination’s own signing secret. The example also subscribed to `canceled`, `paused` and `resumed` without defining those transitions. (L45–73)\n- The guide replaced off-session PaymentIntent success and failure handlers with `v2.payments.off_session_payment.*` handlers. `succeeded` indicated success, `attempt_failed` identified one failed authorization that might be retried, and `failed` indicated terminal failure when retries were exhausted or impossible. (L121–146)\n- The thin event’s `related_object` supplied the ID for fetching the full payment. `payment_record` held outcome data. For each attempt, the guide located the Charge ID at `processor_details.stripe.charge` on the Payment Attempt Record. Existing Charge-based refund, dispute, reconciliation and balance reporting workflows could continue. (L25–29, L148–158)\n- Before moving production traffic, the guide called for sandbox verification of destination signatures, event receipt and processing, and both `attempt_failed` and terminal `failed` handling. (L182–190)",
+          "concept_note": "November 2026 migration guide for direct off-session Payment Intents integrations, covering v2 request mapping, retry defaults, webhook verification and sandbox testing.",
+          "warnings": [
+            "The migration and integration guides specify different preview versions for payment requests. Neither capture establishes which version an account can use."
+          ],
+          "concept_warning": "The November migration guide required `2026-04-22.preview` for payment requests, while the integration guide specified `2026-08-26.preview`. The captures do not reconcile the difference."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-off-session-payments-migrate-from-payment-intents",
+          "start": 1797862146.04045,
+          "end": 1797862173.873843,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 27.83339285850525,
+          "bytes": 43010,
+          "usage": {
+            "input_tokens": 27138,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 160,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "1458b0c61705344dcb9429d8a04e25c3705a3f10259c20ae22c8f06e6cabc63e",
+          "session_sha256": "85156d1825c39810f97568dc4cc3cc8d8f1cba12752d23dc59f2998f9c1569bf",
+          "answer_sha256": "607e11c689de82d17b4b443b7a9a86e0b0a383859af444ef3d011f4a06f214e4"
+        },
+        "result": {
+          "job_id": "payments-off-session-payments-migrate-from-payment-intents",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately captures the migration scope, request mapping, asynchronous authorization, retry defaults, destination-specific signature verification, failure states, Charge lookup and sandbox checks. It preserves the conflicting payment preview versions and distinguishes the event destination example. All five quotes match the supplied raw. The proposed concept update links to the correct dated section and preserves the version warning.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "payments-off-session-payments-migrate-from-payment-intents"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "payments-off-session-payments-migrate-from-payment-intents",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Off-Session Payments API\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/off-session-payments\"\nraw_files:\n  - \"stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07.md\"\n  - \"stripe-payments-off-session-payments-2026-11-07.md\"\n  - \"stripe-off-session-payments-api-2026.md\"\ntags: [stripe, off-session, recurring, smart-retries, multi-processor, v2-api, payment-method]\n---\n\n## November 2026 · payments/off-session-payments/migrate-from-payment-intents\n\nThe November 7, 2026 migration guide covered direct Payments integrations using `off_session=true` for recurring and unscheduled business-initiated payments. It excluded Stripe Billing subscriptions and invoices. The migration moved authorization to an asynchronous v2 flow while retaining on-session payment method collection and Charge-based workflows.\n\n- The guide retained Setup Intents with `usage=off_session` for saving without charging and Payment Intents with `setup_future_usage=off_session` for charging and saving together. Issuers could still decline later payments or require further authentication. (L15–23)\n- The guide replaced `POST /v1/payment_intents` with `POST /v2/payments/off_session_payments`. It required JSON and an explicit preview version header. The create response returned `pending`, with authorization results delivered by webhook. (L33–43, L77–113)\n\n> [!warning] Contradiction\n> The migration guide required `2026-04-22.preview` for payment requests and showed it for creation and retrieval (L13, L41, L98–100, L151–153). The November integration guide specified `2026-08-26.preview` for payment requests. The captures do not reconcile these instructions. The migration guide’s `2026-10-28.preview` example was for creating an event destination (L52–54).\n\n- The JSON body mapped `amount` and `currency` to `amount.value` and `amount.currency`. Customer and saved PaymentMethod IDs carried over. The endpoint replaced `off_session=true`, authorization needed no confirmation step, and the saved method determined its type. Required `cadence` classified regular payments as `recurring` and merchant-initiated payments without a fixed schedule as `unscheduled` for network compliance. (L115, L160–179)\n- Omitting `retry_details` defaulted to `none`, disabling automatic retries. Setting `retry_details.retry_strategy=best_available` let Stripe choose a retry schedule for the payment method. The guide advised sending an idempotency key to avoid duplicate payment objects when retrying creation or encountering network failures. (L117–119, L180)\n- Before migration, the guide required a separate v2 destination for thin events and signature verification with that destination’s own signing secret. The example also subscribed to `canceled`, `paused` and `resumed` without defining those transitions. (L45–73)\n- The guide replaced off-session PaymentIntent success and failure handlers with `v2.payments.off_session_payment.*` handlers. `succeeded` indicated success, `attempt_failed` identified one failed authorization that might be retried, and `failed` indicated terminal failure when retries were exhausted or impossible. (L121–146)\n- The thin event’s `related_object` supplied the ID for fetching the full payment. `payment_record` held outcome data. For each attempt, the guide located the Charge ID at `processor_details.stripe.charge` on the Payment Attempt Record. Existing Charge-based refund, dispute, reconciliation and balance reporting workflows could continue. (L25–29, L148–158)\n- Before moving production traffic, the guide called for sandbox verification of destination signatures, event receipt and processing, and both `attempt_failed` and terminal `failed` handling. (L182–190)\n\n## Summary\n\nStripe's November 7, 2026 overview calls the v2 Off-Session Payments API a private preview for initiating recurring or unscheduled payments against saved payment methods. It adds an email access request and registration example. Stripe describes follow-up contact after a request. May 11 linked the preview API reference without the request form.\n\n## Create an off-session payment\n\nThe November overview shows a server-side, secret-key-authenticated JSON `POST /v2/payments/off_session_payments`. Its example sends amount value and currency, Customer and saved PaymentMethod IDs, recurring cadence, metadata and `retry_details.retry_strategy` set to `best_available`. The May Node example uses `stripe.v2.payments.offSessionPayments.create` with the same example fields and links the [preview object reference](https://docs.stripe.com/api/v2/payments/off-session-payments/object.md?api-version=preview).\n\nThe November overview example uses `2026-04-22.preview`. The separate November integration guide specifies `2026-08-26.preview` for v2 payment requests and uses `2026-10-28.preview` to create a v2 event destination. These are operation-specific instructions and example headers. Compatible versions for a given account require their own evidence. [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07|November integration guide]]\n\n## Retry strategy\n\nThe `best_available` request value asks Stripe to use an eligible strategy. The companion guide documents three applied response values:\n\n| Response | Strategy |\n| --- | --- |\n| `smart` | Smart Retries chooses retry times using AI inference |\n| `scheduled` | Configured custom retry schedule |\n| `heuristic` | Rule-based retries for Direct Debit, where AI-based retries are unavailable |\n\nAn OffSessionPayment can enter `pending_retry`. A hard decline such as `authentication_required` prevents automatic retries. A scheduled attempt leaves the future authorization outcome open. [[raw/stripe-payments-off-session-payments-smart-retries-2026-11-07|November Smart Retries guide]]\n\n## Separate Orchestration path\n\nThe May overview described multi-processor routing across supported processors. The November overview omits that paragraph. The separate November routing guide documents Off-Session Payments with [[stripe-orchestration|Stripe Orchestration]] and explicitly excludes Smart Retries. This card-only path excludes Connect and requests containing raw card data.\n\nThe routing companion requires access to both private previews, an onboarded processor and an active routing configuration. Opt in per payment with `payments_orchestration.enabled`. Active rules choose the processor and may specify a separate retry processor. The optional routing-rule retry processor is distinct from Smart Retries. [[raw/stripe-payments-off-session-payments-orchestration-2026-11-07|November off-session Orchestration guide]]\n\n## Asynchronous attempts and outcomes\n\nStripe attempts authorization after returning the create response. A server-side v2 event destination, configured separately from existing v1 webhooks, receives payment-state notifications. The subscription, event table and example payload use `v2.payments.off_session_payment.*`. The integration guide's success prose uses the plural `off_session_payments`, while the subscribed and illustrated event is singular.\n\n| Event suffix | Documented state |\n| --- | --- |\n| `created` | Create request succeeded |\n| `attempt_started` | Initial authorization or retry began |\n| `attempt_failed` | Authorization attempt failed with retries remaining |\n| `failed` | Terminal failure due to exhausted retries or a non-retryable decline |\n| `succeeded` | Successful authorization for automatic capture, or the capture endpoint was called for manual capture |\n\nThe result of a create request, retry scheduling and setup success are distinct from the authorization and capture events. Settlement and payout are separate from these events. [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07|November integration guide]]\n\n## Compatible Payment Collection APIs\n\n| API | Use case |\n| --- | --- |\n| Checkout Sessions | Prebuilt checkout that can collect and save a payment method with or without an initial payment |\n| Payment Intents | Handle the payment step with the final amount supplied by the integration |\n| Setup Intents | Save payment details without charging initially, for recurring payments or a later-priced one-time payment |\n\nPassing a saved PaymentMethod to Off-Session Payments initiates a separate payment flow from saving or setting up the instrument.\n\n## Consent and terms\n\nBoth captures assign compliance with applicable laws, regulations and network rules to the merchant. The merchant collects explicit opt-in for the stated future use and retains a record of the customer's written agreement. The terms cover permission for the specified payment or series, timing and frequency, how the amount is determined, and a cancellation policy for subscriptions. A checkbox is the guide's example of collecting opt-in.\n\n## Related Pages\n\n- [[stripe-off-session-payments]] — Off-Session Payments concept and documented limits\n- [[stripe-saved-payment-methods]] — Saving a payment method for later use\n- [[stripe-orchestration]] — Separate processor routing path\n- [[stripe]] — Stripe company page\n\n- [[source-stripe-billing-revenue-recovery-smart-retries]] — Billing revenue recovery smart retries.\n\n## Raw Sources\n\n- [[raw/stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07|payments/off-session-payments/migrate-from-payment-intents · 2026-11-07]]\n\n- [[raw/stripe-payments-off-session-payments-2026-11-07]] — 2026-11-07 full webpage capture (73 lines)\n- [[raw/stripe-off-session-payments-api-2026]] — 2026-05-11 full webpage capture (63 lines)\n",
+        "quotes": [
+          {
+            "text": "If you use Stripe Billing subscriptions and invoices, this guide doesn’t apply.",
+            "location": "L11"
+          },
+          {
+            "text": "Requests require an explicit `Stripe-Version: 2026-04-22.preview` header.",
+            "location": "L41"
+          },
+          {
+            "text": "Each event destination has its own signing secret, so update your webhook signature verification to use the signing secret for your v2 destination.",
+            "location": "L47"
+          },
+          {
+            "text": "If omitted, the default strategy is `none`, meaning no automatic retries are enabled.",
+            "location": "L117"
+          },
+          {
+            "text": "The Charge ID is available in `processor_details.stripe.charge` on the Payment Attempt Record.",
+            "location": "L158"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "payments-off-session-payments-migrate-from-payment-intents",
+              "target_path": "wiki/concepts/stripe-off-session-payments.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-off-session-payments-api#November 2026 · payments/off-session-payments/migrate-from-payment-intents]] — November 2026 migration guide for direct off-session Payment Intents integrations, covering v2 request mapping, retry defaults, webhook verification and sandbox testing.\n\n> [!warning] Contradiction\n> The November migration guide required `2026-04-22.preview` for payment requests, while the integration guide specified `2026-08-26.preview`. The captures do not reconcile the difference. See [[source-stripe-off-session-payments-api#November 2026 · payments/off-session-payments/migrate-from-payment-intents]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The migration and integration guides specify different preview versions for payment requests. Neither capture establishes which version an account can use."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07.md",
+        "raw_sha256": "474d3f0b9c7be5d30369afa5fb4031d3d38c0ceaa1625332fb3a9a8036cb6c9c",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "If you use Stripe Billing subscriptions and invoices, this guide doesn’t apply.",
+          "line": 11
+        },
+        {
+          "text": "Requests require an explicit `Stripe-Version: 2026-04-22.preview` header.",
+          "line": 41
+        },
+        {
+          "text": "Each event destination has its own signing secret, so update your webhook signature verification to use the signing secret for your v2 destination.",
+          "line": 47
+        },
+        {
+          "text": "If omitted, the default strategy is `none`, meaning no automatic retries are enabled.",
+          "line": 117
+        },
+        {
+          "text": "The Charge ID is available in `processor_details.stripe.charge` on the Payment Attempt Record.",
+          "line": 158
+        }
+      ],
+      "input": {
+        "job_id": "payments-off-session-payments-migrate-from-payment-intents",
+        "canonical_url": "https://docs.stripe.com/payments/off-session-payments/migrate-from-payment-intents",
+        "raw_path": "raw/stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07.md",
+        "raw_sha256": "474d3f0b9c7be5d30369afa5fb4031d3d38c0ceaa1625332fb3a9a8036cb6c9c",
+        "complete_lines": [
+          1,
+          195
+        ],
+        "target": "wiki/sources/source-stripe-off-session-payments-api.md",
+        "baseline_sha256": "9f394e130ff26a5d14587603d530b6b3148c2f39d21e25600016a51b5fac97f0",
+        "concept": "wiki/concepts/stripe-off-session-payments.md",
+        "concept_sha256": "b1b6d5ee79c850435c30ea6f0339908bd1bdd750a75b82ab1b7e701ff2a019ad",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

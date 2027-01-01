@@ -1,0 +1,40 @@
+--- wiki/sources/source-stripe-ach-direct-debit.md
++++ wiki/sources/source-stripe-ach-direct-debit.md
+@@ -2,9 +2,11 @@
+ title: "Stripe: ACH Direct Debit"
+ type: source
+ date_ingested: 2026-11-09
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/ach-direct-debit"
+ raw_files:
++  - "stripe-changelog-acacia-2024-09-30-financial-connections-filters-2026-11-07.md"
+   - "stripe-payments-ach-direct-debit-2026-11-07.md"
+   - "stripe-ach-direct-debit-2025.md"
+ tags: [stripe, ach, us-bank-account, bank-debit, mandates, disputes, refunds, financial-connections, connect]
+@@ -26,6 +28,18 @@
+ - Standard settlement is T+4 business days from payment creation, with a 21:00 US/Eastern cutoff. Faster T+2 uses a 14:00 US/Eastern cutoff and is available only to eligible US users; eligibility and activation are checked in Payment method settings. Settlement means funds become available in the Stripe balance; bank payout then follows the account's payout schedule (new raw lines 29–40). The `expected_debit_date` is an estimate, and temporary Financial Connections account numbers may delay initial settlement (new raw lines 33–35).
+ - The bank account must be verified before use. Financial Connections can link an account; manual entry may use hosted microdeposit verification. The customer has 10 days to verify microdeposits, after which the PaymentIntent or SetupIntent needs new payment-method details (new raw lines 330–338). Neither verification nor provisional access guarantees the subsequent debit.
+ - ACH transactions can fail during processing; a rare late bank failure can occur even after a PaymentIntent reaches `succeeded`. Stripe describes specific failure reasons and a fee in that situation (new raw lines 312–328).
++
++### September 2024 Acacia Financial Connections payment-method filters
++
++The `2024-09-30.acacia` changelog adds opt-in Financial Connections filtering for `checking` and `savings` accounts in payment-method collection. The change has no impact unless adopted. The REST table adds `filters` under `us_bank_account.financial_connections` in the relevant payment method options (Changelog raw lines 5–21 and 63–70).
++
++| REST surface | Coverage in the change table |
++| --- | --- |
++| Checkout Session | Object response |
++| Invoice and Subscription | Create and Update requests, plus object responses. The path uses `payment_settings.payment_method_options`. |
++| PaymentIntent and SetupIntent | Create, Update and Confirm requests, plus object responses. The path uses `payment_method_options`. |
++
++The Ruby and PHP Changes sections mark those SDK bindings unaffected. In the Python table, the Subscription Create and Modify binding labels link to SetupIntent Create and Update URLs. Use the REST row above for the listed Subscription routes and the SDK rows for binding navigation (Changelog raw lines 21, 23–35 and 37–59). For the separate standalone Session filter and its wider account subcategories, see [[source-stripe-api-financial-connections-sessions-create#September 2024 Acacia standalone Session subcategory filters|Financial Connections Session Create]] (Changelog raw lines 151–153).
+ 
+ ## Mandates and blocked accounts
+ 
+@@ -68,5 +82,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-acacia-2024-09-30-financial-connections-filters-2026-11-07|Acacia Financial Connections account filters in payment APIs, API 2024-09-30.acacia]]
+ - [[raw/stripe-payments-ach-direct-debit-2026-11-07|2026-11-07 ACH Direct Debit capture]]
+ - [[raw/stripe-ach-direct-debit-2025|2026-05-02 earlier ACH Direct Debit capture]]

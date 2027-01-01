@@ -1,0 +1,74 @@
+{
+  "job_id": "issuing-credit-test-credit",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/credit/test-credit",
+  "raw_path": "raw/stripe-issuing-credit-test-credit-2026-11-07.md",
+  "raw_sha256": "715bf74b32a0fb7d111ab4a3fca49fceb4f0f8dc3d3222fb43e5b54892d97c01",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 31
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Request the `funding_credit` capability.",
+      "location": "raw/stripe-issuing-credit-test-credit-2026-11-07.md:12"
+    },
+    {
+      "text": "to `minute` to generate a new `FundingObligation` as often as once every minute",
+      "location": "raw/stripe-issuing-credit-test-credit-2026-11-07.md:20"
+    },
+    {
+      "text": "The applicable `FundingObligation` updates asynchronously in a few seconds to reflect the activity",
+      "location": "raw/stripe-issuing-credit-test-credit-2026-11-07.md:21"
+    },
+    {
+      "text": "Stripe deletes prior test `FundingObligations` after 7 days.",
+      "location": "raw/stripe-issuing-credit-test-credit-2026-11-07.md:23"
+    },
+    {
+      "text": "Use the `/v1/test_helpers/issuing/fund_balance` endpoint or add funds using the Dashboard in sandboxes",
+      "location": "raw/stripe-issuing-credit-test-credit-2026-11-07.md:31"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Links to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing authorization test helpers",
+      "finding": "Indexes separate test-mode authorization creation and capture references."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions",
+      "finding": "Groups generic Issuing transaction and sandbox API evidence, leaving automated platform credit-funding testing uncovered."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-test-mode-create.md",
+      "scope": "Overview and Amount and test inputs",
+      "finding": "Documents a separate authorization simulation helper without defining a CreditPolicy interval, FundingObligation updates or settlement simulation."
+    }
+  ],
+  "findings": [
+    "Sandbox Credit API testing follows the connected-account setup steps: create the account, request funding_credit, update and activate its CreditPolicy, then pay the FundingObligation (raw lines 7-14).",
+    "In sandbox, a platform or connected-account CreditPolicy can set credit_period_interval=minute to generate obligations as frequently as once per minute. Simulated Issuing spend and disputes can update the applicable FundingObligation asynchronously after a few seconds for webhook testing (raw lines 16-21).",
+    "Obligations continue while an account CreditPolicy is active, so deactivate after testing. Prior test obligations are deleted after seven days (raw lines 22-23).",
+    "Sandbox-only platform tests allow direct updates to status and credit_period_interval_count, deactivation with status=inactive, and simulated payments through `/v1/test_helpers/issuing/fund_balance` or Dashboard funding (raw lines 25-31)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Test-only features, retirement and retention handling, and distinction between connected-account setup and platform payment simulation constitute operational facts absent from the indexed generic Issuing test helpers.",
+  "proposed_routing": "Draft wiki/sources/source-stripe-issuing-credit-test-credit.md and link from Stripe Issuing and provider navigation. Cross-link the linked live connected-account setup capture if that separate S36 route is promoted. Keep generic Issuing authorization testing a separate reference.",
+  "uncertainties": [
+    "Does not name the exact webhook event, deadline guarantee, FundingObligation fields, or money-movement proof in production.",
+    "The live setup, spend and dispute guides are separate references. Platform test controls and test retention must retain their sandbox scope."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/credit/test-credit walks through setting up a connected account in a sandbox, requesting `funding_credit`, updating and activating `CreditPolicy` and paying its `FundingObligation` by following the corresponding live setup steps (raw lines 7-14). Sandbox users can set the platform or connected account policy's `credit_period_interval=minute` for new obligations as often as once per minute. Simulated spend and disputes update the applicable obligation asynchronously in a few seconds to exercise the webhook (raw lines 16-21). Deactivate after testing to stop generation, and prior test obligations are deleted after seven days (raw lines 22-23). Platform-only sandbox exercises permit adjusting ordinarily Stripe-controlled `status` and `credit_period_interval_count`, setting `status=inactive`, and simulating payment using `/v1/test_helpers/issuing/fund_balance` or Dashboard (raw lines 25-31). The guide provides neither an exact event type nor a guaranteed latency.",
+    "Q2": "https://docs.stripe.com/issuing/credit/test-credit should be source_required because the existing sandbox authorization helper route tests authorization creation and gives no credit billing cadence, test record retention, deactivation behavior or platform payment simulation (raw lines 16-31). Route a dedicated sandbox-credit reference through the Issuing concept and provider index, with the live setup and general spend/dispute articles as navigation (raw lines 9-14 and raw line 21). Preserve platform versus connected-account scopes, the non-production boundaries, and descriptive asynchronous timing."
+  }
+}

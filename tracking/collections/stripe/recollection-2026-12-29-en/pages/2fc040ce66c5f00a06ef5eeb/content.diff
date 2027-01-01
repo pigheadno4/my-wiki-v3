@@ -1,0 +1,40 @@
+--- raw/stripe-invoicing-send-email-2026-11-07.md
++++ raw/stripe-invoicing-send-email-2026-12-29.md
+@@ -79,16 +79,16 @@
+ 
+ #### API
+ 
+-To send a one-off invoice email reminder, call the [Send](https://docs.stripe.com/api/invoices/send.md) endpoint:
++To send a one-off invoice email reminder, call the [Send](https://docs.stripe.com/api/invoices/send.md) endpoint. You can only send reminders for invoices whose `collection_method` is `send_invoice`:
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v1/invoices/id/send \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+-When you use the API, the [collection_method](https://docs.stripe.com/api/invoices/create.md#create_invoice-collection_method) is automatically set to `charge_automatically`. This means that Stripe automatically charges the customer’s payment method on file. If you’re an Invoicing Plus user and the charge fails, Stripe automatically retries the payment based on your [Subscriptions and emails settings](https://dashboard.stripe.com/settings/billing/automatic). Otherwise, Stripe marks the payment as failed.
++When you create an invoice with the API, the [collection_method](https://docs.stripe.com/api/invoices/create.md#create-collection_method) defaults to `charge_automatically`. This means that Stripe automatically charges the customer’s payment method on file, and you can’t send the invoice with the Send endpoint. If you’re an Invoicing Plus user and the charge fails, Stripe automatically retries the payment based on your [Subscriptions and emails settings](https://dashboard.stripe.com/settings/billing/automatic). Otherwise, Stripe marks the payment as failed.
+ 
+-Alternatively, you can set `collection_method` to `send_invoice`. This sends an email to the customer so they can initiate payment. When you use `send_invoice`, you must also specify [days_until_due](https://docs.stripe.com/api/invoices/create.md#create_invoice-days_until_due) or [due_date](https://docs.stripe.com/api/invoices/create.md#create_invoice-due_date).
++Alternatively, you can set `collection_method` to `send_invoice`. This sends an email to the customer so they can initiate payment. When you use `send_invoice`, you must also specify [days_until_due](https://docs.stripe.com/api/invoices/create.md#create-days_until_due) or [due_date](https://docs.stripe.com/api/invoices/create.md#create-due_date).
+ 
+ > Stripe sends the following API events during the [invoice lifecycle](https://docs.stripe.com/invoicing/overview.md#invoice-lifecycle): `invoice.created`, `invoice.finalized`, `invoice.sent`, `invoice.paid`.
+ 
+@@ -112,7 +112,7 @@
+ 
+ You can provide additional recipients to your customer’s Billing emails (including receipts sent after successful payments) using the Dashboard.
+ 
+-> The Stripe API doesn’t currently support adding recipients to Billing emails.
++> The Stripe API doesn’t support adding recipients to Billing emails.
+ 
+ 1. Go to the [Customers page](https://dashboard.stripe.com/test/customers) in your Dashboard.
+ 2. Click the customer you want to add email recipients for to open the customer’s details page.
+@@ -138,7 +138,7 @@
+ 
+ ## Disable Stripe invoice emails and send your own 
+ 
+-Stripe can use *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to notify you of changes to your invoices—when they’re finalized, paid, marked uncollectible, and so on. For each event that you receive, you can construct and deliver your own emails. If you disable finalized invoice emails, Stripe continues to send webhooks as a reminder for your own email solution. Learn more about [webhook endpoints and invoices](https://docs.stripe.com/billing/subscriptions/webhooks.md#understand).
++Stripe can use *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to notify you of changes to your invoices—when they’re finalized, paid, marked uncollectible, and so on. For each event that you receive, you can construct and deliver your own emails. If you disable finalized invoice emails, Stripe continues to send webhooks as a reminder for your own email solution. Learn more about [webhook endpoints and invoices](https://docs.stripe.com/billing/subscriptions/webhooks.md#understand).
+ 
+ ## Email PDF attachments 
+ 

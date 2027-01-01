@@ -25,6 +25,10 @@ The Direct API examples collect name, email and `tax_id` (CPF for an individual 
 
 The examples put `amount` and `payment_schedule` in `payment_method_options.pix.mandate_options`, and the Direct API prose tells implementers to provide Pix Automático mandate options. The May 6 [Pix Automático customization guide](https://docs.stripe.com/payments/pix/pix-automatico) lists defaults of 400 BRL and monthly. The May 13 Direct Subscriptions API guide makes the options optional for that route and shows an amount-only configuration. These are route-specific instructions, examples and defaults. See May save-guide lines 76–108, 248–278 and 351–380, customization lines 53–67, and subscription guide lines 688–722.
 
+- [[source-stripe-pix-accept-payment#July 2025 Basil Pix Checkout future-use restriction]] — 2025-07-30.basil reference. Dated Checkout Pix future-use restriction and separate save details guide.
+
+- [[source-stripe-pix-automatico#April 2026 Dahlia Pix recurring payments]] — 2026-04-22.dahlia reference. Dated Pix recurring request and response support and distinct earlier Checkout restrictions.
+
 ## QR instructions and outcome
 
 Stripe.js can display the instructions. If the merchant sets `handleActions: false` for manual display, read `next_action.pix_display_qr_code` on the matching Intent. The May examples show the EMV copy-and-paste value `data`, QR images `image_url_svg` and `image_url_png`, expiration `expires_at` and `hosted_instructions_url`. Displaying or scanning the QR and returning to the site are intermediate steps. Check the matching Intent status to determine the setup or payment outcome. See May lines 563–803.

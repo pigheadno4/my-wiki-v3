@@ -1,0 +1,72 @@
+{
+  "job_id": "api-issuing-cards-test-mode-fail",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cards/test_mode_fail",
+  "raw_path": "raw/stripe-api-issuing-cards-test-mode-fail-2026-11-07.md",
+  "raw_sha256": "a68033b5f08c319fce12e1ff8039aee35ea6d9e7bd011cd5988a7cac28116a50",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 118
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates the shipping status of the specified Issuing `Card` object to `failure`.",
+      "location": "raw/stripe-api-issuing-cards-test-mode-fail-2026-11-07.md:7"
+    },
+    {
+      "text": "shipping/fail",
+      "location": "raw/stripe-api-issuing-cards-test-mode-fail-2026-11-07.md:12"
+    },
+    {
+      "text": "\"status\": \"failed\",",
+      "location": "raw/stripe-api-issuing-cards-test-mode-fail-2026-11-07.md:86"
+    },
+    {
+      "text": "Returns an updated Issuing `Card` object.",
+      "location": "raw/stripe-api-issuing-cards-test-mode-fail-2026-11-07.md:118"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe-specific sources through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 522–525 and search for test helpers",
+      "finding": "Routes to Issuing risk rather than physical card shipping tests."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 13–20",
+      "finding": "Discusses issuer-side fraud evaluation, separate from shipment simulation."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cards-object-2026-11-07.md",
+      "scope": "full numbered lines 1–331 read in earlier card list work",
+      "finding": "Separates shipping from card lifecycle; fulfillment_error is a card cancellation reason in that object, not established as an effect of this helper."
+    }
+  ],
+  "findings": [
+    "Test-only secret-key POST simulates shipping failure for an Issuing Card, takes its ID, and returns the updated object.",
+    "The overview calls the target failure but response fixture sets shipping.status=failed with active card status. Preserve discrepancy without inventing an enum or state transition.",
+    "No allowed prior shipping states or operational error behavior are described."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "This single test helper is a routine simulated branch. A labelled direct link from an Issuing Card test-shipping group can capture both tokens visibly, without a production lifecycle claim.",
+  "proposed_routing": "Route alongside the other test shipping actions under a later Issuing Card summary indexed by Stripe, with an explicit note for failure versus failed.",
+  "uncertainties": [
+    "No evidence selects the runtime token, proves delivery/provider behavior, or establishes conditions for specific starting states, webhook effects or exact errors."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/issuing/cards/test_mode_fail documents simulating a test Issuing Card shipping failure (raw lines 5-7). The authenticated POST /v1/test_helpers/issuing/cards/{id}/shipping/fail example uses Stripe-Version 2026-10-28.endive. Card ID is required and an updated Issuing Card is returned (raw lines 9-15 and raw lines 111-118). The overview names failure, whereas the non-live physical-card fixture shows shipping.status=failed and separately card.status=active (raw line 7, raw line 69 and raw lines 74-96). This does not prove the runtime token, cancel the card, verify a live shipment, or show invalid-state and failure handling.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/issuing/cards/test_mode_fail. The Stripe index routes Issuing risk but does not cover shipment tests. A narrowly labelled helper link under a later Issuing Card route answers how to simulate failure and where to inspect the result (raw lines 5-15 and raw lines 111-118). Preserve the prose/fixture discrepancy at raw line 7 and raw line 86 and keep it distinct from the card lifecycle value at raw line 95. Factual path, version and ID are separate from illustrative mode/fixture values. The capture cannot select a runtime status, assert a canceled card or credential, or establish a real shipping outcome."
+  }
+}

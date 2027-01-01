@@ -1,0 +1,223 @@
+{
+  "order": {
+    "job_id": "tax-standalone-tax-api",
+    "canonical_url": "https://docs.stripe.com/tax/standalone-tax-api",
+    "raw_path": "raw/stripe-tax-standalone-tax-api-2026-11-07.md",
+    "raw_sha256": "ddbfba74cc0fa49edb2a35ab43ccc0bf8172086e40a15b04dfe3525a31f2fc12",
+    "raw_lines": 564,
+    "complete_lines": [
+      1,
+      564
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-tax",
+      "stripe-subscriptions",
+      "stripe-payment-links",
+      "stripe-standalone-fees",
+      "stripe-tax-id-element",
+      "stripe-tax-reporting-forms"
+    ],
+    "sources": [
+      "source-stripe-tax",
+      "source-stripe-tax-payment-intent",
+      "source-stripe-tax-ai",
+      "source-stripe-api-tax-calculations-create",
+      "source-stripe-api-tax-calculations-retrieve",
+      "source-stripe-api-tax-codes-list"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "tax-standalone-tax-api",
+          "start": 1797948265.841813,
+          "end": 1797948319.728064,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 53.8862509727478,
+          "bytes": 69897,
+          "usage": {
+            "input_tokens": 33104,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1203,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "019f76365e3c98e78e51f1d11cd49ce2355640f3ec9fe0d880083bcdec7dc420",
+          "session_sha256": "694273c617bf9bed47586d494fb61c9ae047ef0a9ab28276e58f8dce8724e0ce",
+          "answer_sha256": "8ada5d3f8262714248ab09596ffc44d8233e2a90691a5fe41360c115febb8c55"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Without a registration in the customer’s location, the calculation returns zero tax.",
+              "location": "L11"
+            },
+            {
+              "text": "The Tax API doesn’t automatically validate tax IDs against government databases.",
+              "location": "L99"
+            },
+            {
+              "text": "We don’t use other product values, including the `tax_behavior` and `price`, during tax calculation.",
+              "location": "L148"
+            },
+            {
+              "text": "Failing to collect it doesn’t eliminate your liability.",
+              "location": "L278"
+            },
+            {
+              "text": "Not all physical items trigger calculation of the retail delivery fee.",
+              "location": "L293"
+            }
+          ],
+          "title": "Standalone Tax APIs",
+          "summary": "The November 7, 2026 guide described using the Tax Calculations and Tax Transactions APIs directly with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. It documented calculation inputs, reverse charges, delivery fees and error recovery. Tax calculation required an active registration in the relevant jurisdiction. Without one in the customer’s location, the calculation returned zero tax (L7–11).",
+          "details": "- Shipping calculations used `shipping_cost` with explicit values or an existing ShippingRate’s amount, tax code and tax behavior. The Handling Charge code `txcd_92010004` was prohibited in `line_items`. Tax was added to line and shipping amounts by default. Either could use `tax_behavior=inclusive` for tax already included in the price (L13–49, L101–144).\n- An explicit line-item tax code took precedence over the Product’s code. The calculation ignored other Product values, including price and tax behavior. If neither the request nor the Product supplied a code, the Tax Settings default applied (L146–158, L542–550).\n- The existing Customer mapping used the shipping address first and otherwise the Customer address. It also populated available IP address, exemption and tax ID fields. Despite the Account or Customer heading, the guide supplied only Customer mappings. Stripe recommended IP geolocation for preliminary estimates and discouraged using it for final tax because the location could be inaccurate (L52–56, L161–177).\n- Customer tax IDs enabled automatic reverse-charge determination. Invalid formatting returned `tax_id_invalid`. Government database verification required separate customer tax ID validation before calculation. When reverse charge applied, the customer accounted for tax and the merchant had to issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting tax (L67–99).\n- The guide illustrated `taxability_override=customer_exempt` for exempt customers and allowed `reverse_charge` to force that treatment when tax IDs were unavailable or the merchant had independently determined that reverse charge applied (L180–215).\n- `ship_from_details` could identify a shipping origin different from the main business location. The Illinois example attributed the calculation to Naperville, where the goods shipped from, rather than Springfield or the seller’s Florida business location (L218–243).\n- The guide covered flat retail delivery fees in Colorado and Minnesota after adding a `state_retail_delivery_fee` registration. Qualifying physical deliveries of taxable goods could incur the fee even with free shipping. The calculation called for a physical product tax code, such as Clothing and Footwear `txcd_30011000`. Eligibility varied by item, with separate state guidance linked at L293–296 (L272–296).\n- The merchant had to add the fee to the order total and remit it to the state. Failure to collect left the merchant liable. The guide placed the delivery-level fee in `shipping_cost.amount_tax` and a separate `tax_breakdown` entry with `rate_type=flat_amount` (L278, L315–361).\n\n> [!warning] Contradiction\n> The Illinois example requested exclusive tax and reported 78 in `tax_amount_exclusive`, yet its breakdown marked the same 78 as inclusive (L230, L248–255). The Colorado example requested shipping of 400 but returned a shipping amount of zero (L306, L319–323). Both discrepancies remain unresolved. Neither example establishes live behavior.\n\n- The top-level `tax_breakdown` supplied a display summary. Expanding `line_items.data.tax_breakdown` exposed local taxes and taxability reasons. The guide recommended localized `display_name` for checkout display and cautioned that `tax_type` could differ from reports and exports, including its lack of distinction between US sales and use tax (L366–389, L395–504).\n- For `Invalid tax code`, the guide recommended checking for empty, null, misspelled or nonexistent codes, supplying a valid code, reviewing the default and Product assignments, and tracing the value from the database or front end to the server making the API call (L515–558).",
+          "concept_note": "November 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, covering calculation input precedence, reverse charges, retail delivery fees and tax code error recovery.",
+          "warnings": [
+            "The Illinois example conflicts on whether tax was inclusive, and the Colorado example changes the shipping amount between request and response (L230, L248–255, L306, L319–323).",
+            "The Account or Customer section documents only Customer field mappings (L161–177)."
+          ],
+          "concept_warning": "The Illinois example reported exclusive tax but marked it inclusive in the breakdown (L230, L248–255). The Colorado example changed shipping from 400 in the request to zero in the response (L306, L319–323). Both discrepancies remain unresolved."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "tax-standalone-tax-api",
+          "start": 1797948319.733307,
+          "end": 1797948343.666455,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 23.93314814567566,
+          "bytes": 73522,
+          "usage": {
+            "input_tokens": 35751,
+            "cached_input_tokens": 17792,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 116,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "88aacd1722f10a05904c9b538e361e33b5538becbdf19da1e9fda2b4726e04dd",
+          "session_sha256": "6159fcee67bbb871f7fdd43bdefcd9cf282dc93d49c2fe1362f6ca4c5c1789aa",
+          "answer_sha256": "496653d69cfd1fcb63e73ff2d167eb3f63b91397a457d47784f9b9aaba4641a3"
+        },
+        "result": {
+          "job_id": "tax-standalone-tax-api",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November source accurately covers the standalone Tax APIs, calculation inputs, reverse-charge obligations, delivery fee liability and error recovery. All five quotes match the supplied raw. The source preserves the Customer-only mapping qualification and both unresolved example discrepancies. The proposed Stripe Tax concept update provides the correct reciprocal route and preserves both warnings.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "tax-standalone-tax-api"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "tax-standalone-tax-api",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Standalone Tax APIs\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/standalone-tax-api\"\nraw_files:\n  - \"stripe-tax-standalone-tax-api-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## Overview\n\nThe November 7, 2026 guide described using the Tax Calculations and Tax Transactions APIs directly with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. It documented calculation inputs, reverse charges, delivery fees and error recovery. Tax calculation required an active registration in the relevant jurisdiction. Without one in the customer’s location, the calculation returned zero tax (L7–11).\n\n## Key takeaways and detail locators\n\n- Shipping calculations used `shipping_cost` with explicit values or an existing ShippingRate’s amount, tax code and tax behavior. The Handling Charge code `txcd_92010004` was prohibited in `line_items`. Tax was added to line and shipping amounts by default. Either could use `tax_behavior=inclusive` for tax already included in the price (L13–49, L101–144).\n- An explicit line-item tax code took precedence over the Product’s code. The calculation ignored other Product values, including price and tax behavior. If neither the request nor the Product supplied a code, the Tax Settings default applied (L146–158, L542–550).\n- The existing Customer mapping used the shipping address first and otherwise the Customer address. It also populated available IP address, exemption and tax ID fields. Despite the Account or Customer heading, the guide supplied only Customer mappings. Stripe recommended IP geolocation for preliminary estimates and discouraged using it for final tax because the location could be inaccurate (L52–56, L161–177).\n- Customer tax IDs enabled automatic reverse-charge determination. Invalid formatting returned `tax_id_invalid`. Government database verification required separate customer tax ID validation before calculation. When reverse charge applied, the customer accounted for tax and the merchant had to issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting tax (L67–99).\n- The guide illustrated `taxability_override=customer_exempt` for exempt customers and allowed `reverse_charge` to force that treatment when tax IDs were unavailable or the merchant had independently determined that reverse charge applied (L180–215).\n- `ship_from_details` could identify a shipping origin different from the main business location. The Illinois example attributed the calculation to Naperville, where the goods shipped from, rather than Springfield or the seller’s Florida business location (L218–243).\n- The guide covered flat retail delivery fees in Colorado and Minnesota after adding a `state_retail_delivery_fee` registration. Qualifying physical deliveries of taxable goods could incur the fee even with free shipping. The calculation called for a physical product tax code, such as Clothing and Footwear `txcd_30011000`. Eligibility varied by item, with separate state guidance linked at L293–296 (L272–296).\n- The merchant had to add the fee to the order total and remit it to the state. Failure to collect left the merchant liable. The guide placed the delivery-level fee in `shipping_cost.amount_tax` and a separate `tax_breakdown` entry with `rate_type=flat_amount` (L278, L315–361).\n\n> [!warning] Contradiction\n> The Illinois example requested exclusive tax and reported 78 in `tax_amount_exclusive`, yet its breakdown marked the same 78 as inclusive (L230, L248–255). The Colorado example requested shipping of 400 but returned a shipping amount of zero (L306, L319–323). Both discrepancies remain unresolved. Neither example establishes live behavior.\n\n- The top-level `tax_breakdown` supplied a display summary. Expanding `line_items.data.tax_breakdown` exposed local taxes and taxability reasons. The guide recommended localized `display_name` for checkout display and cautioned that `tax_type` could differ from reports and exports, including its lack of distinction between US sales and use tax (L366–389, L395–504).\n- For `Invalid tax code`, the guide recommended checking for empty, null, misspelled or nonexistent codes, supplying a valid code, reviewing the default and Product assignments, and tracing the value from the database or front end to the server making the API call (L515–558).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-standalone-tax-api-2026-11-07|tax/standalone-tax-api · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Without a registration in the customer’s location, the calculation returns zero tax.",
+            "location": "L11"
+          },
+          {
+            "text": "The Tax API doesn’t automatically validate tax IDs against government databases.",
+            "location": "L99"
+          },
+          {
+            "text": "We don’t use other product values, including the `tax_behavior` and `price`, during tax calculation.",
+            "location": "L148"
+          },
+          {
+            "text": "Failing to collect it doesn’t eliminate your liability.",
+            "location": "L278"
+          },
+          {
+            "text": "Not all physical items trigger calculation of the retail delivery fee.",
+            "location": "L293"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "tax-standalone-tax-api",
+              "target_path": "wiki/concepts/stripe-tax.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-tax-standalone-tax-api]] — November 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, covering calculation input precedence, reverse charges, retail delivery fees and tax code error recovery.\n\n> [!warning] Contradiction\n> The Illinois example reported exclusive tax but marked it inclusive in the breakdown (L230, L248–255). The Colorado example changed shipping from 400 in the request to zero in the response (L306, L319–323). Both discrepancies remain unresolved. See [[source-stripe-tax-standalone-tax-api]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The Illinois example conflicts on whether tax was inclusive, and the Colorado example changes the shipping amount between request and response (L230, L248–255, L306, L319–323).",
+                "The Account or Customer section documents only Customer field mappings (L161–177)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-tax-standalone-tax-api-2026-11-07.md",
+        "raw_sha256": "ddbfba74cc0fa49edb2a35ab43ccc0bf8172086e40a15b04dfe3525a31f2fc12",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Without a registration in the customer’s location, the calculation returns zero tax.",
+          "line": 11
+        },
+        {
+          "text": "The Tax API doesn’t automatically validate tax IDs against government databases.",
+          "line": 99
+        },
+        {
+          "text": "We don’t use other product values, including the `tax_behavior` and `price`, during tax calculation.",
+          "line": 148
+        },
+        {
+          "text": "Failing to collect it doesn’t eliminate your liability.",
+          "line": 278
+        },
+        {
+          "text": "Not all physical items trigger calculation of the retail delivery fee.",
+          "line": 293
+        }
+      ],
+      "input": {
+        "job_id": "tax-standalone-tax-api",
+        "canonical_url": "https://docs.stripe.com/tax/standalone-tax-api",
+        "raw_path": "raw/stripe-tax-standalone-tax-api-2026-11-07.md",
+        "raw_sha256": "ddbfba74cc0fa49edb2a35ab43ccc0bf8172086e40a15b04dfe3525a31f2fc12",
+        "complete_lines": [
+          1,
+          564
+        ],
+        "target": "wiki/sources/source-stripe-tax-standalone-tax-api.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-tax.md",
+        "concept_sha256": "4f61ccbc891f7c3022bd85c7cc1a374c8cb46c063ad3734035eba9ada2221fbb",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

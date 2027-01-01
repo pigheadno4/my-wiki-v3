@@ -1,0 +1,70 @@
+{
+  "job_id": "api-treasury-outbound-transfers-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/outbound_transfers/cancel",
+  "raw_path": "raw/stripe-api-treasury-outbound-transfers-cancel-2026-11-07.md",
+  "raw_sha256": "71d27d3dc97ebc2eb64a151ba0c415f75e2b49fa90c3d162ccd1abd89b13126c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 78
+    }
+  ],
+  "quotes": [
+    {
+      "text": "An OutboundTransfer can be canceled if the funds have not yet been paid out.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-treasury-outbound-transfers-cancel-2026-11-07.md:14"
+    },
+    {
+      "text": "\"status\": \"canceled\"",
+      "location": "raw/stripe-api-treasury-outbound-transfers-cancel-2026-11-07.md:60"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-treasury-outbound-transfers-cancel-2026-11-07.md:73"
+    },
+    {
+      "text": "Returns an error if the object has already been canceled or cannot be canceled.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-cancel-2026-11-07.md:78"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe root route at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Two-Party Approvals line 798 and targeted OutboundTransfer cancellation search",
+      "finding": "Related Treasury transfer governance is indexed without a matched cancellation contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-account-approvals.md",
+      "scope": "Rule and reviewer scope lines 16–21",
+      "finding": "The guide gives separate creation approval scope, without an OutboundTransfer cancel policy."
+    }
+  ],
+  "findings": [
+    "The OutboundTransfer may be canceled if funds have not yet been paid out. POST cancel requires transfer ID and returns the object on success; already canceled or noncancelable means error.",
+    "The Endive test-mode ACH example shows canceled, cancelable=false and canceled_at with other transition timestamps null."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The funds-paid-out boundary and repeat cancellation error are durable money-movement integration facts outside the existing creation governance route.",
+  "proposed_routing": "Add the cancellation contract under a Treasury OutboundTransfer section in wiki/stripe-index.md with the transfer object's lifecycle, keeping creation approval context separate.",
+  "uncertainties": [
+    "No precise eligibility by status, cutoff timing, error code, funds reconciliation or authorization rules are given. The test response demonstrates only one example shape."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/outbound_transfers/cancel documents cancellation before funds have been paid out (raw line 7). POST requires the OutboundTransfer ID and returns the object on success, with an error for an already canceled or otherwise noncancelable transfer (raw lines 11-15 and raw lines 71-78). The sample uses Stripe-Version: 2026-10-28.endive and shows non-live ACH, cancelable=false, status canceled and canceled_at set (raw line 24 and raw lines 42-69). The capture gives no exact timing, status table or error codes.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/treasury/outbound_transfers/cancel. The provider index links the Two-Party Approvals guide for separately scoped outbound transfer creation governance. The pre-payout cancellation boundary and repeat/invalid cancellation error fill the Treasury OutboundTransfer lifecycle retrieval gap (raw line 7 and raw lines 71-78). Preserve the sample status and timestamp scope. The response fixture does not verify any funds movement, refund or ledger effect (raw lines 53-69)."
+  }
+}

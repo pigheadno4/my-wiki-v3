@@ -1,0 +1,78 @@
+{
+  "job_id": "issuing-stablecoin-cards-authorizations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/stablecoin-cards/authorizations",
+  "raw_path": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md",
+  "raw_sha256": "35ea158332f64114db102f8e8420fa22129adaba90cbc847e31935c8b2a48582",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Verify the signature of every event before you act on it.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:25"
+    },
+    {
+      "text": "Stripe can send `issuing_authorization.created` before the onchain transaction confirms.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:41"
+    },
+    {
+      "text": "each entry has its own onchain pull.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:43"
+    },
+    {
+      "text": "Bridge returns the funds to the wallet asynchronously and might combine multiple refunds into one onchain transaction.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:51"
+    },
+    {
+      "text": "Real-time authorizations are turned off by default for stablecoin-backed cards.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–8",
+      "finding": "Links the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing guides lines 1620–1626 and Issuing stablecoin cards lines 5850–5855",
+      "finding": "Catalogs Bridge program setup, custody approvals and hold details as separate sources."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions lines 119–131",
+      "finding": "Routes standard Authorization and Transaction lifecycle references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-bridge-stablecoin-cards.md",
+      "scope": "Consumer and commercial onboarding and Card and wallet funding lines 16–29",
+      "finding": "Establishes Bridge endorsement and wallet setup and points to the separate stablecoin authorization guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-purchases-authorizations.md",
+      "scope": "Request gate and Holds, capture, void, and expiry lines 12–22",
+      "finding": "Summarizes standard Issuing balance lifecycle and authorization webhook, without an onchain movement matrix."
+    }
+  ],
+  "findings": [
+    "Stripe emits card and payment events and Bridge sends customer and endorsement changes. The guidance calls for signature checking on every event.",
+    "Capture, increments, reversals and expiration each have their own Stripe event and Bridge wallet effects. Authorization event arrival can precede onchain confirmation, and asynchronous wallet refunds might be batched.",
+    "The Authorization or Transaction crypto_transactions field lists per-resource onchain submissions for reconciliation. Real-time decisions default to disabled, need account manager enablement, use a two-second deadline and require suitable chain confirmation timing for non-custodial funding. A Stripe decline can follow an endpoint approval."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture documents event ownership, wallet stage movements, non-final event timing and program-specific real-time enablement beyond the existing general Issuing and Bridge program setup summaries.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-stablecoin-cards-authorizations.md in the Stripe index’s Issuing stablecoin cards area and under wiki/concepts/stripe-issuing.md#Authorizations and transactions. Cross-link the existing Bridge wallet funding and standard Issuing authorization sources.",
+  "uncertainties": [
+    "The guide supplies no universal event ordering, confirmation threshold or SLA. Keep asynchronous Bridge refund batching and earlier Stripe event delivery scoped as possibilities.",
+    "Chain support for real-time decisions with non-custodial wallets and final Stripe outcomes remain conditional. Do not use the integrator’s approval or an event arrival as evidence of chain confirmation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/stablecoin-cards/authorizations names Stripe issuing_authorization and issuing_transaction events for purchase state, issuing_cardholder.created for the Bridge-created approved consumer Cardholder, and Bridge customer events for endorsements and verification, with separate subscriptions and signature checks (raw lines 11-25). Stripe checks funds and, for non-custodial wallets, active approval. Bridge pulls the initial hold and each approved increment, returns reversed or expired amounts and pulls a capture shortfall or returns excess after settlement. A request_history entry has its own onchain pull. The created event can arrive before chain confirmation. The guide describes reserve or program fee holds at authorization and asynchronous, potentially batched refunds (raw lines 27-55). crypto_transactions on the Authorization or Transaction lists chain, amount, addresses and hash for reconciliation (raw lines 57-59). Real-time authorization is off by default, requires account manager enablement and Dashboard configuration, and requires a two-second response. For non-custodial wallets its availability depends on chain confirmation timing. Stripe may decline despite an integrator approval, for example for insufficient wallet funds or screening failure. Check the created and updated events for the Stripe outcome (raw lines 61-69). The capture supplies no fixed onchain confirmation or refund SLA.",
+    "Q2": "https://docs.stripe.com/issuing/stablecoin-cards/authorizations is source_required because the general authorization source explains the Stripe state machine and the Bridge overview explains onboarding and wallet attachment, while this guide pairs Stripe outcomes with Bridge fund movement, asynchronous refunds and program-specific gating (raw lines 27-55 and raw lines 61-69). Route through the provider’s Issuing stablecoin cards index and the concept’s Authorizations and transactions section, with cross-links to the Bridge setup and standard authorization guides. Preserve all event ownership distinctions, created-before-confirmation possibility, per-increment pulls, potentially batched refunds and independent Stripe decisions. Linked webhook signature guides, hold details and simulator are navigation (raw lines 11-25, raw lines 41-51, raw lines 57-69)."
+  }
+}

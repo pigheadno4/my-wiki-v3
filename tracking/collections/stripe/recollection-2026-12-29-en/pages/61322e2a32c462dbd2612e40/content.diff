@@ -1,0 +1,139 @@
+--- raw/stripe-issuing-connect-funding-2026-11-07.md
++++ raw/stripe-issuing-connect-funding-2026-12-29.md
+@@ -39,12 +39,12 @@
+ 
+ Create a token using the [Bank Account Token API](https://docs.stripe.com/api/tokens/create_bank_account.md), and then use it to create a source. Create both the bank account token and `source` on the connected account you want to fund.
+ 
+-> Store these `Source` tokens in your own system where your integration can retrieve them. Stripe currently doesn’t provide a way to programmatically retrieve or list the tokens after they’re created.
++> Store these `Source` tokens in your own system where your integration can retrieve them. Stripe doesn’t provide a way to programmatically retrieve or list the tokens after they’re created.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/tokens \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "bank_account[country]=US" \
+   -d "bank_account[currency]=usd" \
+   -d "bank_account[account_holder_name]=Jenny Rosen" \
+@@ -58,10 +58,10 @@
+ ```curl
+ curl https://api.stripe.com/v1/sources \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d type=ach_debit \
+   -d currency=usd \
+-  -d token={{TOKEN_ID}} \
++  -d "token={{TOKEN_ID}}" \
+   -d "owner[address][line1]=510 Townsend Street" \
+   -d "owner[address][city]=San Francisco" \
+   -d "owner[address][state]=California" \
+@@ -78,7 +78,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/sources/{{SOURCE_ID}}/verify \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "values[]=32" \
+   -d "values[]=45"
+ ```
+@@ -92,7 +92,7 @@
+ ```bash
+ curl https://api.stripe.com/v1/topups \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Account: {{CONNECTED_STRIPE_ACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "amount"=2000 \
+   -d "currency"="usd" \
+   -d "description"="Top-up for week of May 31" \
+@@ -103,13 +103,13 @@
+ 
+ #### Push funding (US)
+ 
+-A Funding Instruction contains bank account and routing information applicable to your local region. When that account receives funds, they’re immediately available to your Stripe Account balance using a top-up. You can create Funding Instructions with the API. For a given currency, the provided bank account information is unique and can receive funds any number of times. Although funds might be currency-converted by your bank sometimes, they always arrive in your Stripe balance under the specified currency.
++A Funding Instruction contains bank account and routing information applicable to your local region. When that bank account receives funds, they’re immediately available in your Issuing balance as a top-up. You can create Funding Instructions with the API. For a given currency, the provided bank account information is unique and can receive funds any number of times. Although your bank might convert the currency, funds always arrive in your Issuing balance in the specified currency.
+ 
+ | Region | Payment Scheme | Currency Supported | Speed | Maximum amount accepted |
+ | --- | --- | --- | --- | --- |
+ | US(Private preview) | *Wire Transfer* (Also called a bank transfer or credit transfer, wire transfers are a method of electronic funds transfers that move money from a payer to a payee) from US banks only | USD | A few minutes to 1 business day | Varies by bank, usually many millions |
+-| *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn’t rely on paper checks, credit card networks, wire transfers, or cash) Credit Transfer | USD | Several hours to several business days | Varies by bank, usually less than 25,000 USD |
+-| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 GBP |
++| *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn't rely on paper checks, credit card networks, wire transfers, or cash) Credit Transfer | USD | Several hours to several business days | Varies by bank, usually less than 25,000 USD |
++| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 EUR |
+ | GB | FPS | GBP | About 2 hours during a bank’s business hours, or at the start of the next banking day. | 1 million GBP |
+ | BACS | GBP | 2-3 business days | 20 million GBP |
+ 
+@@ -204,13 +204,13 @@
+ 
+ #### Push funding (Euro)
+ 
+-A Funding Instruction contains bank account and routing information applicable to your local region. When that account receives funds, they’re immediately available to your Stripe Account balance using a top-up. You can create Funding Instructions with the API. For a given currency, the provided bank account information is unique and can receive funds any number of times. Although funds might be currency-converted by your bank sometimes, they always arrive in your Stripe balance under the specified currency.
++A Funding Instruction contains bank account and routing information applicable to your local region. When that bank account receives funds, they’re immediately available in your Issuing balance as a top-up. You can create Funding Instructions with the API. For a given currency, the provided bank account information is unique and can receive funds any number of times. Although your bank might convert the currency, funds always arrive in your Issuing balance in the specified currency.
+ 
+ | Region | Payment Scheme | Currency Supported | Speed | Maximum amount accepted |
+ | --- | --- | --- | --- | --- |
+ | US(Private preview) | *Wire Transfer* (Also called a bank transfer or credit transfer, wire transfers are a method of electronic funds transfers that move money from a payer to a payee) from US banks only | USD | A few minutes to 1 business day | Varies by bank, usually many millions |
+-| *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn’t rely on paper checks, credit card networks, wire transfers, or cash) Credit Transfer | USD | Several hours to several business days | Varies by bank, usually less than 25,000 USD |
+-| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 GBP |
++| *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn't rely on paper checks, credit card networks, wire transfers, or cash) Credit Transfer | USD | Several hours to several business days | Varies by bank, usually less than 25,000 USD |
++| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 EUR |
+ | GB | FPS | GBP | About 2 hours during a bank’s business hours, or at the start of the next banking day. | 1 million GBP |
+ | BACS | GBP | 2-3 business days | 20 million GBP |
+ 
+@@ -305,13 +305,13 @@
+ 
+ #### Push funding (UK)
+ 
+-A Funding Instruction contains bank account and routing information applicable to your local region. When that account receives funds, they’re immediately available to your Stripe Account balance using a top-up. You can create Funding Instructions with the API. For a given currency, the provided bank account information is unique and can receive funds any number of times. Although funds might be currency-converted by your bank sometimes, they always arrive in your Stripe balance under the specified currency.
++A Funding Instruction contains bank account and routing information applicable to your local region. When that bank account receives funds, they’re immediately available in your Issuing balance as a top-up. You can create Funding Instructions with the API. For a given currency, the provided bank account information is unique and can receive funds any number of times. Although your bank might convert the currency, funds always arrive in your Issuing balance in the specified currency.
+ 
+ | Region | Payment Scheme | Currency Supported | Speed | Maximum amount accepted |
+ | --- | --- | --- | --- | --- |
+ | US(Private preview) | *Wire Transfer* (Also called a bank transfer or credit transfer, wire transfers are a method of electronic funds transfers that move money from a payer to a payee) from US banks only | USD | A few minutes to 1 business day | Varies by bank, usually many millions |
+-| *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn’t rely on paper checks, credit card networks, wire transfers, or cash) Credit Transfer | USD | Several hours to several business days | Varies by bank, usually less than 25,000 USD |
+-| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 GBP |
++| *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn't rely on paper checks, credit card networks, wire transfers, or cash) Credit Transfer | USD | Several hours to several business days | Varies by bank, usually less than 25,000 USD |
++| EU | SEPA Credit Transfer | EUR | About a day | 999,999,999.99 EUR |
+ | GB | FPS | GBP | About 2 hours during a bank’s business hours, or at the start of the next banking day. | 1 million GBP |
+ | BACS | GBP | 2-3 business days | 20 million GBP |
+ 
+@@ -406,16 +406,14 @@
+ 
+ You must [sign up for the Balance Transfer API private beta](https://docs.stripe.com/issuing/connect/funding.md#request-early-access) to transfer funds from your Stripe balance into your Issuing balance.
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/balance_transfers \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Account: {{CONNECTED_STRIPE_ACCOUNT_ID}}" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=1000 \
+   -d currency=usd \
+-  -d "source_balance[type]"=payments \
+-  -d "destination_balance[type]"=issuing
++  -d "source_balance[type]=payments" \
++  -d "destination_balance[type]=issuing"
+ ```
+ 
+ Transfers from your connected account’s Stripe balance are instant and available 24x7 in the US, or take 1 business day in the UK and euro area countries. This lets you use earned funds from Stripe Payments for Stripe Issuing spend.
+@@ -435,7 +433,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/balance \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ The`balance` object is returned with a corresponding `issuing` object that includes the current available balance:
+@@ -463,7 +461,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/payouts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d source_balance=issuing \
+   -d amount=100 \
+   -d currency=usd

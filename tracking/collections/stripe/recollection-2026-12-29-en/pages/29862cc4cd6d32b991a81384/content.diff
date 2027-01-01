@@ -1,0 +1,75 @@
+--- raw/stripe-tax-calculating-adaptive-pricing-2026-11-07.md
++++ raw/stripe-tax-calculating-adaptive-pricing-2026-12-29.md
+@@ -1,6 +1,6 @@
+ # Adaptive Pricing and Stripe Tax
+ 
+-Learn how tax is calculated and reported when using Adaptive Pricing.
++Learn how Stripe Tax calculates and reports tax when you use Adaptive Pricing.
+ 
+ When you use Adaptive Pricing, all tax calculation, tax reporting, and invoicing remain in your *integration currency* (The currency you use to price your goods and services. It can differ from the customer's presentment currency and from your settlement currency) before any currency conversion. Your customer can pay in their local currency, but this doesn’t change your reporting.
+ 
+@@ -12,18 +12,18 @@
+ 
+ 1. You create a product with a price in a specific *integration currency* (The currency you use to price your goods and services. It can differ from the customer's presentment currency and from your settlement currency) (for example, 100 USD).
+ 2. Stripe Tax calculates tax on the original price you set (100 USD).
+-3. The price and tax amount are converted to the customer’s local currency for display purposes.
++3. Adaptive Pricing converts the price and tax amount to the customer’s local currency for display purposes.
+ 4. The customer can pay in their local currency, or in your original *integration currency* (The currency you use to price your goods and services. It can differ from the customer's presentment currency and from your settlement currency).
+ 
+ For indirect tax purposes, Stripe Tax treats the conversion fee as a non-taxable currency conversion cost, so it isn’t included in the taxable amount.
+ 
+ ## Examples 
+ 
+-The following examples show how tax is calculated for a product priced at 100 USD by a business based in New York, purchased by a customer in Germany who sees the price in EUR through Adaptive Pricing. All examples use a conversion rate of 1 USD to 0.9476 EUR for amounts presented to the customer (Stripe’s conversion fee is included in this rate) and an exchange rate of 1 USD to 0.92 EUR for tax filing calculations.
++The following examples show how Stripe Tax calculates tax for a product priced at 100 USD by a business based in New York. A customer in Germany purchases the product. The customer sees the price in EUR through Adaptive Pricing. All examples use a conversion rate of 1 USD to 0.9476 EUR for amounts presented to the customer. This rate includes the Stripe conversion fee. All examples also use an exchange rate of 1 USD to 0.92 EUR for tax filing calculations.
+ 
+ ### Taxed at the customer’s destination 
+ 
+-When the sale is taxable at the customer’s destination (Germany in this example), the filing currency in the tax reports is determined by the destination jurisdiction. In this example, German VAT at 19% applies and the filing currency in the tax reports is EUR.
++When the sale is taxable at the customer’s destination (Germany in this example), the destination jurisdiction determines the filing currency in the tax reports. In this example, German VAT at 19% applies and the filing currency in the tax reports is EUR.
+ 
+ #### Tax-exclusive
+ 
+@@ -32,12 +32,12 @@
+ |  | Value |
+ | --- | --- |
+ | **Product price** | 100 USD |
+-| **Presentment price (via Adaptive Pricing)** | 94.76 EUR (100 x 0.9476) |
++| **Presentment price (using Adaptive Pricing)** | 94.76 EUR (100 x 0.9476) |
+ | **Taxable amount** | 100 USD |
+ | **VAT rate (Germany)** | 19% |
+ | **Tax amount** | 19 USD |
+-| **Tax in presentment currency** | 17.90 EUR (19 x 0.9476) |
+-| **Total customer pays** | 112.66 EUR (product + tax in EUR) |
++| **Tax in presentment currency** | 18.00 EUR (19 x 0.9476) |
++| **Total customer pays** | 112.76 EUR (product + tax in EUR) |
+ | **Tax report, currency** | USD |
+ | **Tax report, tax amount** | 19 USD |
+ | **Tax report, filing currency** | EUR |
+@@ -52,7 +52,7 @@
+ | **Product price (tax-inclusive)** | 100 USD |
+ | **Pre-tax amount** | 84.03 USD (100 / 1.19) |
+ | **Tax amount** | 15.97 USD (100 - 84.03) |
+-| **Presentment price (via Adaptive Pricing)** | 94.76 EUR (100 x 0.9476) |
++| **Presentment price (using Adaptive Pricing)** | 94.76 EUR (100 x 0.9476) |
+ | **Total customer pays** | 94.76 EUR (tax already included) |
+ | **Tax report, currency** | USD |
+ | **Tax report, tax amount** | 15.97 USD |
+@@ -61,7 +61,7 @@
+ 
+ In both cases, the tax report records the tax amount in USD (the `currency` on the `Price`) with a filing currency in the tax reports of EUR (the destination jurisdiction’s currency).
+ 
+-The filing tax amount in EUR differs from the tax amount expressed in the presentment currency, even though both are in EUR. For VAT reporting, the USD tax amount must be converted to the destination currency using exchange rates from the local tax authority or the European Central Bank (not the rate used for customer presentment).
++The filing tax amount in EUR differs from the tax amount expressed in the presentment currency, even though both are in EUR. For VAT reporting, you must convert the USD tax amount to the destination currency. Use exchange rates from the local tax authority or the European Central Bank, not the rate used for customer presentment.
+ 
+ ### Taxed at the business’s location 
+ 
+@@ -136,7 +136,7 @@
+ | 10 EUR | Tax-inclusive | 10 EUR | EUR | 10 EUR |
+ | 10 EUR | Tax-inclusive | 10 EUR | USD | 10 EUR converted to USD |
+ 
+-If you set `defaults.tax_behavior` as `inferred_by_currency`, it applies based on the currency on the `Price`, not the presentment currency. For example, if your price is in USD and you use the inferred setting, the behavior is determined by your USD configuration, even if the customer pays in EUR.
++If you set `defaults.tax_behavior` as `inferred_by_currency`, it applies based on the currency on the `Price`, not the presentment currency. For example, if your price is in USD and you use the inferred setting, your USD configuration determines the behavior, even if the customer pays in EUR.
+ 
+ ## See also
+ 

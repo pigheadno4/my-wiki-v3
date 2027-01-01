@@ -1,0 +1,74 @@
+--- wiki/sources/source-stripe-api-issuing-cards-object.md
++++ wiki/sources/source-stripe-api-issuing-cards-object.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Issuing — Card object"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-17
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/issuing/cards/object"
+ raw_files:
++  - "stripe-issuing-controls-lifecycle-controls-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-04-22-fulfillment-error-to-issuing-card-cancellation-and-replacement-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07.md"
+@@ -29,6 +30,8 @@
+ 
+ The Go and .NET rows list the fields for both objects and their Create-linked bindings. The direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. The note leaves the accepted values, card-presence classification, rule precedence, and decline payload unspecified. See [[stripe-issuing#Cardholders and cards|Issuing Cardholders and cards]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
++- [[source-stripe-issuing-controls-spending-controls]] — November 2026 Stripe guide — Issuing spending controls.
++
+ ## Card activation and cancellation
+ 
+ Card `status` defaults to `inactive`, which declines authorizations with `card_inactive`. An active Card can approve authorizations, but past-due Cardholder requirements may prevent activation. `canceled` is permanent and declines authorizations with `card_canceled`. See [[source-stripe-api-issuing-cardholders-object]] for the separate Cardholder states (raw lines 309–319).
+@@ -39,6 +42,10 @@
+ 
+ - [[source-stripe-api-issuing-cards-create#September 2024 Acacia Issuing shipping validation]] — 2024-09-30.acacia reference. Acacia physical Issuing shipping validation default and submitted enum.
+ 
++- [[source-stripe-api-issuing-cards-create#November 2026 Issuing card replacements]] — November 2026 Stripe guide — Replacement cards.
++
++- [[source-stripe-issuing-connect-cardholders-and-cards]] — November 2026 Stripe guide — Connected accounts, cardholders, and cards.
++
+ ### November 2025 Clover Issuing fraud warnings
+ 
+ The November 17, 2025 Clover changelog adds `latest_fraud_warning` to the Issuing Card object to signal possible compromise, including a cardholder report. Stripe recommends monitoring a populated value and using it to inform issuer cancellation and reissue. The note gives no warning-value schema, evidence of confirmed fraud, or automatic Card status change. (November changelog lines 9–13 and 21–25.)
+@@ -47,11 +54,21 @@
+ 
+ See [[source-stripe-api-issuing-cards#Card routes and events|Issuing Card routes and events]], [[source-stripe-api-issuing-authorizations-object#November 2025 Clover Issuing fraud risk assessments|the separate Authorization assessment]], and [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]].
+ 
++- [[source-stripe-issuing-controls-radar]] — November 2026 Stripe guide — Radar.
++
+ ### March 2026 Dahlia Issuing Card lifecycle controls
+ 
+ The March 25, 2026 Dahlia changelog says to set `lifecycle_controls.cancel_after.payment_count` when [[source-stripe-api-issuing-cards-create#Replacement and optional fields|creating a virtual Issuing Card]]. Stripe automatically cancels the card at the configured number of non-zero payment authorizations and transactions. Penny authorizations count. Non-payment actions, such as authorization advice, do not count.
+ 
+ The REST and SDK change tables list `lifecycle_controls` on the Issuing Card object. The Create instruction comes from the prose. The direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. The release leaves the allowed count range, authorization and transaction pairing, Update support, cancellation timing, and event behavior unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
++### November 2026 Issuing payment-count lifecycle controls
++
++The separately dated November 7, 2026 [[stripe|Stripe]] guide describes usage-based cancellation for a virtual card. Set `lifecycle_controls.cancel_after.payment_count` when [[source-stripe-api-issuing-cards-create#Replacement and optional fields|creating the card]]. Reaching the count sets Card status to `canceled` and causes future authorization requests to decline (lifecycle guide raw lines 7–13).
++
++The guide counts approvals **over USD 1** at authorization, amounts **at or below USD 1** when captured into transactions, and force posts without a prior authorization. Declined authorizations do not count. Uncaptured authorizations at or below USD 1 do not count toward the payment total, and the guide allows only up to the configured `payment_count` of those uncaptured authorizations. The single-use scenarios illustrate the second uncaptured USD 1 authorization declining and a captured USD 1 authorization counting after funds transfer (lifecycle guide raw lines 15–28 and 45–74).
++
++The guide’s post-cancellation example still processes a force post under network rules, transfers funds, and says a dispute might be needed because the single-use card then has two payments. See [[stripe-issuing#Cardholders and cards]] and [[stripe-issuing#Disputes]]. The March 2026 Dahlia changelog above gives the release’s broader penny-authorization wording. The November guide supplies more specific USD counting examples, and the captures leave any intervening behavior change unspecified (lifecycle guide raw lines 75–79 and March changelog discussion above).
+ 
+ ### April 2026 Dahlia Issuing Card fulfillment failure
+ 
+@@ -66,6 +83,8 @@
+ Full card number and CVC are omitted by default. Both are available only for virtual Cards, only by explicit `expand` on [[source-stripe-api-issuing-cards-retrieve|Retrieve a Card]]. Listing and other endpoints do not expose those fields (raw lines 246–247 and 270–271).
+ 
+ The virtual and physical test fixtures show active Cards with past-due Cardholder requirements and wallet ineligibility. The physical fixture includes a pending shipment and address-validation data, whereas the virtual fixture has no shipping object. These examples do not establish wallet eligibility or shipment and activation outcomes (raw lines 13–89 and 97–209).
++
++- [[source-stripe-issuing-cards-virtual]] — November 2026 Stripe guide — Virtual cards with Issuing.
+ 
+ ## September 2025 Clover Issuing Card second line
+ 
+@@ -82,6 +101,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-issuing-controls-lifecycle-controls-2026-11-07|November 2026 Issuing lifecycle controls guide]]
+ - [[raw/stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07|March 2026 Dahlia Issuing Card lifecycle controls changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-04-22-fulfillment-error-to-issuing-card-cancellation-and-replacement-2026-11-07|April 2026 Dahlia Issuing Card fulfillment failure changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07|April 2026 Dahlia Issuing card presence spending controls changelog]]

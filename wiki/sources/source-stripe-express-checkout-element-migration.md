@@ -2,12 +2,43 @@
 title: "Migrate to the Express Checkout Element"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/elements/express-checkout-element/migration"
 raw_files:
+  - "stripe-elements-express-checkout-element-migration-2026-12-29.md"
+  - "stripe-elements-express-checkout-element-migration-2026-11-07.md"
+  - "stripe-stripe-js-elements-payment-request-button-2026-11-07.md"
   - "stripe-express-checkout-element-migration-2025.md"
 tags: [stripe, elements, express-checkout, payment-request-button, migration, apple-pay, google-pay, paypal, payment-intents]
 ---
+
+## December 29, 2026 · Migrate to the express checkout element
+
+Developers can replace the Payment Request Button Element with the Express Checkout Element while keeping the Payment Intents API. Stripe recommends Checkout Sessions and directs integrations using Charges with tokens to migrate to either Checkout Sessions or Payment Intents before proceeding.
+
+- Enable at least one payment method. Stripe enables cards and other common methods by default. Pass `mode: 'payment'`, amount and currency to Elements. Currency and method restrictions affect which buttons customers see. Express Checkout can display multiple buttons and adds PayPal, Amazon Pay and Klarna to the earlier Apple Pay, Google Pay and Link options (lines 9–28).
+- React Stripe.js users should update to the latest package. Replace the old `paymentRequest` object and `canMakePayment()` check with Express Checkout options. After mounting, optionally inspect `paymentMethods` in `availablepaymentmethodschange` to see which buttons appear (lines 89–207, 364–416).
+- If saving card details during payment, move `setup_future_usage` from confirmation to Elements initialization and set the same value on the server-created `PaymentIntent`. Methods that cannot be saved during payment remain available for other uses if enabled but are hidden during future payment setup (lines 209–257).
+- On `confirm`, the examples call `elements.submit()`, stop on submission errors, fetch the new `PaymentIntent` client secret and call `stripe.confirmPayment` with that secret and the Elements instance. Stripe attempts required authentication and normally redirects to `return_url`. With `redirect: 'if_required'`, handle successful redirect and non-redirect confirmations separately (lines 422–500, 536–594).
+- Keep listening for payment events on the server for fulfillment, confirmations and delayed or failed payments. A client callback alone is insufficient (lines 596–598).
+
+On November 7, 2026, the page named the Payment Request Button migration and linked separate Checkout Sessions and Payment Intents variants without describing either implementation (lines 5–14). On December 29, 2026, it retained that migration goal and supplied the Payment Intents implementation, with a separate link to the recommended Checkout Sessions path (lines 5–28, 89–95, 422–430). The earlier wiki summary of the April 21 guide required Charges-with-tokens users to move to Payment Intents first. December explicitly permits either API (lines 13–14) and specifies matching client and server `setup_future_usage` values and the exclusion of methods that cannot be saved during payment (lines 209–213, 249–257). The November index cannot establish when these instructions changed or whether either API became the default.
+
+Evidence — [[raw/stripe-elements-express-checkout-element-migration-2026-12-29|Migrate to the express checkout element, December 29]] · December 29, 2026, lines 9–28 for API choice and payment method eligibility, 30–207 for HTML + JS and React migration, 209–257 for saving details, 259–420 for styling, availability and Apple Pay merchant tokens, 422–594 for confirmation and 596–598 for server events.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
+
+## November 2026 · stripe-js/elements/payment-request-button
+
+The November 7, 2026 Payment Request Button index marked its guidance for collecting payment and address information from Apple Pay, Google Pay, or Link customers as deprecated and directed readers to the Express Checkout Element.
+
+- **Deprecation warning.** Stripe identified the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md) and [migration guide](https://docs.stripe.com/elements/express-checkout-element/migration.md) as the successors. This notice gave no runtime removal date or version cutoff (lines 5–12).
+- The index linked separate [HTML + JS](https://docs.stripe.com/stripe-js/elements/payment-request-button.md?client=html) and [React](https://docs.stripe.com/stripe-js/elements/payment-request-button.md?client=react) variants. These selectors identified client implementations, distinct from the migration guide’s API choices. Neither client variant’s body was captured (lines 14–19).
+
+- [[stripe]]
 
 ## Summary
 
@@ -125,6 +156,10 @@ The later capture at this canonical URL is a navigation index. It links a Checko
 
 - [[raw/stripe-elements-express-checkout-element-migration-2026-11-07|2026-11-07 variant index]] — navigation to the two API variants only.
 
+- [[raw/stripe-js-appendix-payment-item-object-2026-11-07]] — November 2026 raw reference — The PaymentItem object.
+
+- [[raw/stripe-js-appendix-shipping-option-2026-11-07]] — November 2026 raw reference — The ShippingOption object.
+
 ## Related Pages
 
 - [[stripe-express-checkout-element]] — concept page
@@ -132,5 +167,13 @@ The later capture at this canonical URL is a navigation index. It links a Checko
 - [[source-stripe-express-checkout-element-accept-payment]] — full integration guide
 
 ## Raw Sources
+
+- [[raw/stripe-elements-express-checkout-element-migration-2026-12-29|December 29, 2026 · Migrate to the express checkout element]]
+
+- [[raw/stripe-elements-express-checkout-element-migration-2026-11-07|Previous capture for comparison]]
+
+- [[raw/stripe-stripe-js-elements-payment-request-button-2026-11-07|stripe-js/elements/payment-request-button · 2026-11-07]] — Variant links provide navigation only. Missing implementations remain unverified.
+  - HTML + JS `?client=html` (uncollected)
+  - React `?client=react` (uncollected)
 
 - [[raw/stripe-express-checkout-element-migration-2025|2026-04-21 Payment Intents migration guide]] — verbatim historical guide

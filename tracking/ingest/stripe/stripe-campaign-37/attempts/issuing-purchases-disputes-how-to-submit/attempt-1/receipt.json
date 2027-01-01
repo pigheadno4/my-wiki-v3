@@ -1,0 +1,83 @@
+{
+  "job_id": "issuing-purchases-disputes-how-to-submit",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/purchases/disputes/how-to-submit",
+  "raw_path": "raw/stripe-issuing-purchases-disputes-how-to-submit-2026-11-07.md",
+  "raw_sha256": "e6b642fd13d5a4fe71de2b3518c116caf36742db48b9b826a5f4853f4fecd091",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 241
+    }
+  ],
+  "quotes": [
+    {
+      "text": "After you submit a dispute, you can’t modify the information or resubmit the dispute.",
+      "location": "raw/stripe-issuing-purchases-disputes-how-to-submit-2026-11-07.md:21"
+    },
+    {
+      "text": "For submitted disputes, you can only update metadata.",
+      "location": "raw/stripe-issuing-purchases-disputes-how-to-submit-2026-11-07.md:71"
+    },
+    {
+      "text": "The `evidence` object must always contain the `reason` field.",
+      "location": "raw/stripe-issuing-purchases-disputes-how-to-submit-2026-11-07.md:134"
+    },
+    {
+      "text": "Files must be in PDF or JPEG format and can’t exceed 5 MB.",
+      "location": "raw/stripe-issuing-purchases-disputes-how-to-submit-2026-11-07.md:155"
+    },
+    {
+      "text": "Stripe can withdraw a dispute only within 24 hours of its submission to the card network.",
+      "location": "raw/stripe-issuing-purchases-disputes-how-to-submit-2026-11-07.md:233"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "The Stripe provider index is the starting route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing API entries at 1588–1593 and Issuing disputes at 5896–5898",
+      "finding": "Catalog links endpoint references and clearing-led settlement details."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Disputes, lines 177–192",
+      "finding": "Already describes staging and evidence validation, with endpoint, settlement and consumer compliance routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-disputes-create.md",
+      "scope": "Inputs and example, lines 19–23",
+      "finding": "Endpoint summary points to Treasury received_debit but does not give its form syntax."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-disputes-update.md",
+      "scope": "Overview and Amount, evidence and metadata, lines 12–20",
+      "finding": "Documents generic update and empty strings, while this guide explicitly scopes evidence edits and shows reason change."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-dispute-submit.md",
+      "scope": "Overview and Request and result, lines 12–20",
+      "finding": "Existing endpoint source documents submit validation, no evidence input and submitted result."
+    }
+  ],
+  "findings": [
+    "Dashboard saves before required evidence is complete; API steps select an Issuing Transaction or Treasury ReceivedDebit using channel-specific input.",
+    "Evidence is editable before submission only; submitted records permit API metadata changes. Reason changes can copy compatible evidence in the shown example, and omission of reason on evidence updates errors.",
+    "Network outcomes, sandbox timing, withdrawal window, notices and Treasury DebitReversal provide operational retrieval gaps."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide adds user-facing lifecycle, examples of evidence updates, sandbox branches, event/funds distinctions, withdrawals, notice and Treasury behavior beyond individual endpoint references.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-purchases-disputes-how-to-submit.md under wiki/stripe-index.md#Issuing disputes and link wiki/concepts/stripe-issuing.md#Disputes and existing Disputes Create, Update and Submit retrieval headings.",
+  "uncertainties": [
+    "Distinguish evidence immutability from permitted metadata updates, typical transfer events from terminal state, and the network submission timestamp from draft or Dashboard initiation.",
+    "The test outcomes, local examples and provider-described regulatory notices do not verify a live dispute, exact network treatment or account-specific compliance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/purchases/disputes/how-to-submit covers full or partial drafts. Dashboard Save creates the draft, or Submit creates it first if never saved. API creation uses the Issuing Transaction in the Issuing-only example and treasury[received_debit] for the Treasury example, with evidence.reason selecting its evidence fields; individual fields can be incomplete before submission (raw lines 11-59). Update pre-submit evidence/metadata; after submission only metadata can be updated, and evidence cannot be changed or resubmitted. The table shows adding/replacing/clearing evidence and copying explanation on the particular reason change; provide reason on evidence updates or receive an error (raw lines 61-151). Submission validates required evidence; PDF/JPEG files are limited to 5 MB, readable in black and white, and should include the evidence without external links (raw lines 153-176). The network outcome is separate. The Issuing balance credit on win is an issuing_dispute balance transaction, obtainable by expanding balance_transactions, and the guide says foreign-currency wins refund in the original currency. Loss brings no credit (raw lines 178-198). Sandbox Dashboard outcomes set explanation and API winning_evidence or losing_evidence simulates won or lost; otherwise submitted, with the guide noting expiry 110 days from capture and no live money movement (raw lines 200-216). It lists status and distinct funds events, a support-only withdrawal request within 24 hours of network submission, platform notices at submission and won/lost, and a Treasury FinancialAccount ReceivedDebit creates a DebitReversal after submission (raw lines 218-241). The guide supplies no observed network outcome or live financial result.",
+    "Q2": "https://docs.stripe.com/issuing/purchases/disputes/how-to-submit is source_required for the complete operational path beyond the existing Create Inputs and example, Update Amount, evidence and metadata and Submit Request and result sections. Route under wiki/stripe-index.md#Issuing disputes and wiki/concepts/stripe-issuing.md#Disputes. Preserve the treasury[received_debit] selector and separate post-submit reversal, the metadata exception, evidence-reason update behavior, sandbox outcomes/expiry, network-relative withdrawal, and submission/outcome notices (raw lines 42-59, raw lines 61-171, raw lines 200-241). Evidence content examples and outbound dispute-reason and notice template links support example/navigation scope. Do not equate funds event with status or sandbox balance movements with live funds (raw lines 178-229)."
+  }
+}

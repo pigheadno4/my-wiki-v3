@@ -1,0 +1,56 @@
+{
+  "job_id": "issuing-purchases-authorizations",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe — Issuing authorizations\"\ntype: source\ndate_ingested: 2026-12-20\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/purchases/authorizations\"\nraw_files:\n  - \"stripe-issuing-purchases-authorizations-2026-11-07.md\"\ntags: [stripe, issuing]\n---\n\n## Overview\n\nThe November 7, 2026 guide explains how Stripe and Issuing webhook integrations decide card authorization requests, how approvals reserve funds, and how capture, reversal and expiry affect authorization status. It also covers partial and incremental approvals, recurring payments, network fallback and declines that leave no authorization record.\n\n## Key takeaways and detail locators\n\n- **Issuing authorizations** and **Scenarios without a real-time authorization request** — Stripe checks the Issuing balance, card activity and spending controls. It can immediately decline an ineligible request. Without a configured real-time webhook, Stripe approves requests it has no reason to decline. Otherwise, the integration can respond directly to `issuing_authorization.request` within 2 seconds. Stripe applies the configured timeout decision if the deadline passes. The `issuing_authorization.created` event normally reports the decision even when Stripe skips the request event.\n- **Refunds** and **Card verifications** — Stripe applies default logic to refund authorization requests. A refund transaction appears if the business proceeds with the refund. Card verifications request no funds and are approved by default when basic security checks pass. Contact support to enable verification visibility and creation events.\n- **Authorization updates** — Approval deducts the authorized amount from the Issuing balance and holds it in reserve. Decline sets `closed` without a hold. Both an unanswered request and an approved authorization awaiting capture can be `pending`. An ordinary full capture creates a transaction and sets `closed`. A void restores the funds and sends `issuing_authorization.updated` with `reversed` and an `amount` of zero. Expiry releases the hold and restores the funds, while `amount` represents the remaining authorization available for possible late captures.\n\n> [!WARNING]\n> **Authorization updates** gives conflicting expiry rules for `2025-03-31.basil`. The prose includes that version in both the `expired` range (that version or later) and the `reversed` range (that version or earlier). The table assigns `expired` to ordinary expiry on `2025-03-31.basil` and newer. The prose leaves the boundary ambiguous.\n\n- **Authorization updates**, operations and status table for `2025-03-31.basil` and newer — Partial capture or partial reversal alone leaves an approved authorization `pending`. After partial capture, reversing the balance or allowing it to expire produces `closed`. After partial reversal, capturing the balance produces `closed`, while expiry produces `expired`. After expiry, full or partial capture and partial reversal leave the status `expired`. Full reversal changes it to `reversed`.\n- **Purchases in different currencies** — Stripe converts a network-supported purchase currency into the card currency for the hold using the network’s daily rate. `merchant_amount` represents the local purchase cost. `amount` represents the expected transaction amount in the card currency and remains provisional until capture.\n- **Partial authorization** — When `is_amount_controllable` is `true`, the integration can specify a lower `amount` in the webhook response. A partial approval must cover the entire `cashback_amount`. The guide also mentions the approve API call, which the historical Issuing concept identifies as deprecated.\n- **Incremental authorization** — Stripe sends another request for the original Authorization. `pending_request.amount` represents the requested increase, while the top-level `amount` reflects the existing approval. Approving the increment increases the authorized total, deducts additional funds and extends expiry. Declining it preserves the original approval and amount. `request_history` records the requests.\n- **Partial reversal** — A business can reduce the original authorization. Stripe lowers `amount` and `merchant_amount`, sends `issuing_authorization.updated` and immediately releases surplus funds. The **Testing** subsections for partial authorization, incremental authorization and partial reversal describe Issuing test helpers. Omitting `reverse_amount` in the reversal helper reverses the full amount.\n- **Fuel dispenser authorizations** — For MCC 5542, the guide describes a 1 USD status check, a default 100 USD hold and an update after fueling. If the dispenser permits amount control, the integration can approve a lower or higher amount. A higher approval might cost some dispute rights. Otherwise, approve the network default or decline the entire request. Stripe ignores a supplied amount in that case. Some Commercial Fleet `fleet` and `fuel` fields arrive only in the later update.\n- **Recurring authorizations** — Stripe permits recurring authorizations on expired cards. Cancel the card or deactivate the cardholder to decline all future recurring authorizations. In this recurring-payment discussion, the guide says captures on previously approved authorizations always succeed. The `card_canceled` row under **Authorization outcomes** confirms that card cancellation is irreversible.\n- **Using with Treasury for platforms** — Authorizations on cards funded by FinancialAccounts include a `treasury` field referencing related Treasury Transaction, ReceivedCredit and ReceivedDebit resources.\n- **Authorization outcomes** — Inspect the Dashboard or `request_history.reason` for the decision reason and consult the outcome table for follow-up actions. `webhook_timeout` invokes Issuing default or Autopilot settings. `network_fallback` means Stripe timed out or encountered an error responding to the card network. With a dedicated BIN and configured Stripe Autopilot, the network decides according to the STIP configuration. Treat a network approval overriding a Stripe decline as approved. Funds may still be captured even though Stripe placed no hold.\n- **Scenarios with no record of declined authorizations in the Dashboard or API** — Some declines produce neither a webhook nor an `iauth_` record for the platform or its connected accounts. Collect the time, cardholder ID, card ID, merchant and surrounding circumstances for Stripe support. If the decline occurred before information reached Stripe, the cardholder must contact the business directly to determine the cause.\n\n## Related\n\n- [[stripe]]\n- [[stripe-issuing]]\n\n## Raw Sources\n\n- [[raw/stripe-issuing-purchases-authorizations-2026-11-07|issuing/purchases/authorizations · 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "If you don’t approve or decline the `issuing_authorization.request` within 2 seconds, Stripe uses your [webhook timeout settings](https://dashboard.stripe.com/settings/issuing) to approve or decline the authorization.",
+      "location": "# Issuing authorizations, step 3"
+    },
+    {
+      "text": "| The authorization is approved, expired by Stripe, and then fully captured | Expired |",
+      "location": "## Authorization updates, operations and status table"
+    },
+    {
+      "text": "You can’t set the approved `amount` lower than the `cashback_amount`.",
+      "location": "#### Partial authorization"
+    },
+    {
+      "text": "Approving an incremental authorization extends the expiration date.",
+      "location": "#### Incremental authorization"
+    },
+    {
+      "text": "If the card network approved an authorization that Stripe declined, treat the authorization as approved. Stripe doesn’t hold the funds, but they might still be captured.",
+      "location": "## Authorization outcomes, `network_fallback` row"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "issuing-purchases-authorizations",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Sources",
+        "proposed_markdown": "- [[source-stripe-issuing-purchases-authorizations]] — Add a reciprocal source link to the Issuing authorizations guide under the existing `Authorizations and transactions` heading in `wiki/concepts/stripe-issuing.md`. Describe it as the November 2026 guide to issuer-side webhook decisions, balance holds, lifecycle transitions and exceptional outcomes. Preserve the existing distinction between approval and capture. Qualify the expiry boundary by noting that the guide’s prose overlaps at `2025-03-31.basil`, while its table assigns `expired` to ordinary expiry on that version and newer.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The Authorization updates prose assigns both `expired` and `reversed` to expiry without capture on `2025-03-31.basil`. The table assigns `expired` for ordinary expiry on that version and newer.",
+          "The guide mentions the approve API call for partial approvals. The historical Issuing concept identifies the approval and decline endpoints as deprecated and routes decisions to direct webhook responses.",
+          "The statement that captures on previously approved authorizations always succeed appears specifically under Recurring authorizations. Preserve that scope."
+        ]
+      }
+    ]
+  },
+  "raw_path": "raw/stripe-issuing-purchases-authorizations-2026-11-07.md",
+  "raw_sha256": "c90f858e2b9c4b3599280f91dc7ae4c4ce57a407682ea25a6d138ffe52c5034d",
+  "status": "candidate_ready"
+}

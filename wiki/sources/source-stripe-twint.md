@@ -2,14 +2,31 @@
 title: "Stripe: TWINT Payments"
 type: source
 date_ingested: 2026-05-03
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: https://docs.stripe.com/payments/twint
+canonical_url: "https://docs.stripe.com/payments/twint"
 raw_files:
+  - "stripe-payments-twint-2026-12-29.md"
+  - "stripe-changelog-dahlia-2026-05-27-recurring-payments-twint-2026-11-07.md"
   - "stripe-payments-twint-2026-11-07.md"
   - "stripe-twint-2025.md"
 tags: [stripe, twint, switzerland, chf, wallet, bank-redirect, recurring, disputes, connect, onboarding]
 ---
+
+## December 29, 2026 · TWINT payments
+
+Stripe’s December 29, 2026 guide marks off-session TWINT payments as private preview. TWINT doesn’t support custom statement descriptors, so setting `statement_descriptor` won’t change the business name customers see.
+
+- TWINT requires approval for B2C payments from Swiss customers in CHF, from CHF 0.50 to CHF 5,000. Meet the website and country-specific merchant category requirements before requesting access. For connected accounts with an Express Dashboard or no Stripe-hosted Dashboard, request `twint_payments` and verify that it is `active` before accepting payments.
+- One-time payments need no mandate. For off-session reuse, the customer authorizes a SetupIntent or a PaymentIntent configured for future use. Only one mandate can be active per business and customer. For indirect Connect payments without `on_behalf_of`, a second mandate revokes the first even across connected accounts.
+
+November 7, 2026 listed off-session payments without a preview label and described forwarding custom descriptors without guaranteeing display (lines 231–236, 251–255). December 29, 2026 labels off-session payments private preview, explicitly lists subscriptions under Billing and says custom descriptors cannot change the displayed name (lines 221–231, 252–256). Both captures retain the same Connect naming rules and mandate limits (November lines 202–204, 255 and December lines 201–203, 256).
+
+Evidence — [[raw/stripe-payments-twint-2026-12-29|TWINT payments, December 29]] · December 29, 2026 lines 14–29, 35–59, 109–129, 187–209, 221–237, 244–256 and 258–264.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -33,6 +50,14 @@ One-time payments require no mandate. The customer can authorize a mandate with 
 
 Use the customer's saved payment methods in the Dashboard to find active mandates. For a specific payment, read `charge.payment_method_details.twint.mandate` on the Charge. The merchant can detach the saved PaymentMethod, the customer can revoke authorization in the app, and TWINT can revoke it. Stripe updates the Mandate status. See [[source-stripe-twint-save-during-payment]], [[source-stripe-twint-set-up-future-payments]], and [[source-stripe-subscriptions-twint]] for the separate implementation guides.
 
+### May 2026 Dahlia recurring TWINT API support
+
+The May 27, 2026 Dahlia release adds recurring TWINT on Billing invoices and subscriptions and in Checkout `setup` and `subscription` modes. When taking an initial payment, set `payment_method_options.twint.setup_future_usage=off_session` on the PaymentIntent to save TWINT for future use. To collect a mandate without an initial payment, use a SetupIntent. The changelog names `stripe.confirmTwintSetup` for Stripe.js confirmation.
+
+The REST table expands `payment_method_options.twint.setup_future_usage` from `none` to `none` or `off_session` on Checkout Session Create and the object, and on PaymentIntent Create, Update and Confirm and the object. It adds the `twint` payment-method type in Invoice and Subscription payment settings for Create, Update and object readback. It lists `mandate` under `payment_method_details.twint` on Charge, PaymentAttemptRecord and PaymentRecord, and the `twint` details branch on Mandate and SetupAttempt. Stripe identifies the Charge field as the mandate ID used for off-session payments. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`.
+
+The changelog says TWINT allows one active mandate per merchant-customer pair and returns `payment_intent_mandate_revoked_mandate_collision` if a new mandate is attempted while one already exists. The November guide’s indirect Connect example above has its own revocation scope. The changelog gives no universal recovery flow or account-specific off-session result. See [[source-stripe-twint-save-during-payment#Initial payment and authorization|initial payment and authorization]], [[source-stripe-twint-set-up-future-payments|setup without payment]], and [[source-stripe-subscriptions-twint|TWINT subscriptions]].
+
 ## Refunds and disputes
 
 Full or partial refunds are available for up to 180 days after completion. Multiple partial refunds can total up to the original payment amount, return to the original payment source, and usually complete within a few minutes. The November guide excludes cancellation and reversals. Check the Refund status or `refund.updated` and `refund.failed` for final status. A failed refund returns funds to the Stripe balance, and the merchant needs another method to refund the customer.
@@ -53,5 +78,8 @@ Stripe forwards a custom `statement_descriptor` to TWINT, which may choose wheth
 
 ## Raw Sources
 
+- [[raw/stripe-payments-twint-2026-12-29|December 29, 2026 · TWINT payments]]
+
+- [[raw/stripe-changelog-dahlia-2026-05-27-recurring-payments-twint-2026-11-07|May 2026 recurring TWINT changelog]]
 - [[raw/stripe-payments-twint-2026-11-07|November 7, 2026 TWINT overview]]
 - [[raw/stripe-twint-2025|May 3, 2026 TWINT overview]]

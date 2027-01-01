@@ -1,0 +1,45 @@
+--- raw/stripe-billing-subscriptions-cancel-2026-11-07.md
++++ raw/stripe-billing-subscriptions-cancel-2026-12-29.md
+@@ -34,6 +34,15 @@
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
++### Cancel multiple subscriptions 
++
++You can’t cancel multiple live subscriptions at the same time in the Dashboard. To cancel multiple subscriptions, use the API:
++
++1. Get the IDs of the subscriptions you want to cancel. On the [Subscriptions](https://dashboard.stripe.com/subscriptions) page, click **Export**, or use the [list subscriptions endpoint](https://docs.stripe.com/api/subscriptions/list.md).
++2. For each ID, [cancel the subscription](https://docs.stripe.com/api/subscriptions/cancel.md).
++
++To cancel multiple test subscriptions in a sandbox, see [Bulk cancel test subscriptions in the Dashboard](https://docs.stripe.com/billing/testing/bestpractices.md#bulk-cancel-test-subscriptions).
++
+ ### Prorate for usage-based billing
+ 
+ If a subscription is partway through a paid billing period, you can prorate the cancellation by passing the [prorate](https://docs.stripe.com/api/subscriptions/cancel.md#cancel_subscription-prorate) parameter.
+@@ -69,11 +78,13 @@
+ 
+ ### Configure automatic cancellation after a dispute 
+ 
+-> #### Limited support
++When a customer [disputes](https://docs.stripe.com/disputes.md) a charge for a subscription, the subscription continues to cycle, which can create more disputed charges. You can change this behavior in the [Dashboard](https://dashboard.stripe.com/settings/billing/automatic) to cancel subscriptions instead. Changes to the subscription take effect after approximately one hour.
++
++> #### Limitations
+ > 
+-> This feature supports only credit and debit card payments disputed for the full amount. Automatic cancellation after a dispute doesn’t work with [test clocks](https://docs.stripe.com/billing/testing.md#simulate-subscriptions).
+-
+-When a customer [disputes](https://docs.stripe.com/disputes.md) a charge for a subscription, the subscription continues to cycle, which can create more disputed charges. You can change this behavior in the [Dashboard](https://dashboard.stripe.com/settings/billing/automatic) to cancel subscriptions instead. Changes to the subscription take effect after approximately one hour.
++> Automatic cancellation applies only to credit and debit card payments when the dispute amount is at least the original payment amount. It doesn’t work with [test clocks](https://docs.stripe.com/billing/testing.md#simulate-subscriptions).
++> 
++> With [Adaptive Pricing](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing.md), currency conversion differences can make the dispute amount less than the original payment amount, even when your customer disputes the full payment. In this case, the subscription might not cancel automatically. If it doesn’t, [cancel the subscription](https://docs.stripe.com/billing/subscriptions/cancel.md#canceling) manually.
+ 
+ Under [Manage disputed payments](https://dashboard.stripe.com/settings/billing/automatic), select one of the following:
+ 
+@@ -144,7 +155,7 @@
+   -d cancel_at=1723766400
+ ```
+ 
+-When you schedule a cancel date that occurs before the billing period ends, the subscription’s items’ [current_period_end](https://docs.stripe.com/api/subscription_item/object.md#subscription_item_object-current_period_end) updates to match the `cancel_at` date. This creates prorations for the change in the current period, unless your update [disables](https://docs.stripe.com/billing/subscriptions/prorations.md#disable-prorations) prorations.
++When you schedule a cancel date that occurs before the billing period ends, the subscription’s items’ [current_period_end](https://docs.stripe.com/api/subscription_items/object.md#subscription_item_object-current_period_end) updates to match the `cancel_at` date. This creates prorations for the change in the current period, unless your update [disables](https://docs.stripe.com/billing/subscriptions/prorations.md#disable-prorations) prorations.
+ 
+ > When `cancel_at` shortens the current billing period, [disabling prorations](https://docs.stripe.com/billing/subscriptions/prorations.md#disable-prorations) can have different invoice line effects depending on the subscription’s [billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode.md). For more information, see [Billing mode comparison](https://docs.stripe.com/billing/subscriptions/billing-mode/compare.md#excluding-prorations-for-the-first-truncated-billing-period).
+ 

@@ -1,0 +1,72 @@
+{
+  "job_id": "connect-integrate-express-dashboard",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/integrate-express-dashboard",
+  "raw_path": "raw/stripe-connect-integrate-express-dashboard-2026-11-07.md",
+  "raw_sha256": "3233b130d5f60f0172a82b58acbe3faa0a28f76b82f7fee7757ee2b91f74b29c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    }
+  ],
+  "quotes": [
+    {
+      "text": "curl -X POST https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/login_links",
+      "location": "raw/stripe-connect-integrate-express-dashboard-2026-11-07.md:16"
+    },
+    {
+      "text": "A successful response returns the generated login link URL:",
+      "location": "raw/stripe-connect-integrate-express-dashboard-2026-11-07.md:20"
+    },
+    {
+      "text": "Only redirect users to login links from within your platform.",
+      "location": "raw/stripe-connect-integrate-express-dashboard-2026-11-07.md:34"
+    },
+    {
+      "text": "They verify their identity on the Express Dashboard login page by entering the authentication code.",
+      "location": "raw/stripe-connect-integrate-express-dashboard-2026-11-07.md:36"
+    },
+    {
+      "text": "Stripe redirects them to the Express Dashboard login page and sends an SMS authentication code to the new number.",
+      "location": "raw/stripe-connect-integrate-express-dashboard-2026-11-07.md:38"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 828,4313–4329",
+      "finding": "Routes hosted Account Links and relevant Connect configuration but no Express login-links guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-links-create.md",
+      "scope": "lines 14–32",
+      "finding": "Defines separate AccountLink onboarding/update and return/refresh URL flows."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md",
+      "scope": "lines 22–26",
+      "finding": "Covers Express Dashboard setting, not platform login integration."
+    }
+  ],
+  "findings": [
+    "The dated guide documents the account-scoped v1 Login Link create call, generated URL and just-in-time platform redirect.",
+    "Only redirect within the platform. Stripe sends the verification code separately to the account email or via SMS.",
+    "Phone recovery verifies account email, updates the phone, redirects to login and sends an SMS to the new number."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The login endpoint, in-platform-only delivery and recovery procedure are separate from indexed Account Link onboarding flows and Express Dashboard configuration.",
+  "proposed_routing": "Add a dated wiki/sources/source-stripe-connect-integrate-express-dashboard.md from wiki/stripe-index.md#Connect guides and the existing wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md#Dashboard and KYC. If an Express Dashboard overview source is separately approved, attach it there as a dated Login Link integration subsection instead.",
+  "uncertainties": [
+    "No documented expiry, error schema, sandbox behavior or Accounts v2 endpoint support in this capture. The example URL and timestamp do not show a real login or delivered code."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/integrate-express-dashboard The November 7, 2026 guide documents Express Dashboard login from the platform. POST to `/v1/accounts/{connected_account_id}/login_links` with the platform secret key to create an account-specific URL. The sample success returns `object=login_link`, `created` and `url`; the timestamp and link are examples (raw lines 5–28). Generate a link when the user intends to visit and redirect from inside the platform. Do not send the login URL externally via email, text or another channel. Stripe separately sends an authentication code to the account email or phone by SMS, verified on its Express Dashboard login page (raw lines 30–36). If the account holder cannot use the previous number, select the unavailable-phone option, verify with an account email code, update the phone, and return to login to receive an SMS code at the new number (raw line 38). The guide gives no link lifetime, API errors, sandbox/v2 compatibility proof, or observed authentication or recovery outcome (raw lines 13–42).",
+    "Q2": "https://docs.stripe.com/connect/integrate-express-dashboard Recommend `source_required` for `wiki/sources/source-stripe-connect-integrate-express-dashboard.md` under `wiki/stripe-index.md#Connect guides` (lines 4313–4329), linked from `wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md#Dashboard and KYC` (lines 22–26). If a general Express Dashboard source is separately approved, prefer a dated Login Link integration subsection there. `wiki/sources/source-stripe-api-account-links-create.md#Required fields and update eligibility` (lines 18–22) covers a separate onboarding/update object. The retrieval gap here is the versioned Login Link endpoint, on-demand restricted platform redirect, Stripe-run email/SMS verification and phone-change recovery sequence (raw lines 11–38). The linked endpoint and Dashboard customization pages navigate to companion information. Preserve dated v1 path evidence without inferring Accounts v2 compatibility; keep the private redirect URL distinct from the Stripe authentication code, and preserve absent link lifetime, failure and successful-login evidence (raw lines 13–42)."
+  }
+}

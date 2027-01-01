@@ -1,0 +1,72 @@
+--- wiki/sources/source-stripe-api-v2-core-accounts-object.md
++++ wiki/sources/source-stripe-api-v2-core-accounts-object.md
+@@ -2,10 +2,12 @@
+ title: "November 2026 Accounts v2 Account Object"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/v2/core/accounts/object"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-05-27-cross-border-payouts-20-new-bank-account-types-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-07-29-accounts-v2-address-fields-2026-11-07.md"
+   - "stripe-changelog-clover-2026-02-25-cross-border-payouts-new-countries-2026-11-07.md"
+@@ -44,6 +46,8 @@
+ 
+ - [[raw/stripe-changelog-dahlia-2026-03-25-accounts-v2-time-zone-support-2026-11-07]] — 2026-03-25.preview reference. Dated optional Accounts v2 defaults.timezone and IANA format.
+ 
++- [[source-stripe-sepa-debit#September 2026 Endive SEPA Debit Accounts settings]] — September Endive documents the separately scoped Merchant settings on Accounts v2 Create and Update.
++
+ ### June 2025 Accounts v2 proof of address preview
+ 
+ The `2025-06-30.preview` announcement says Connect platforms collect `proof_of_address` documents from connected accounts and submit them to Stripe to demonstrate physical presence for certain product address validation requirements. The REST row adds `proof_of_address` under `identity.business_details.documents`, with labels for Accounts v2 Create, Update, and the Account object. (June raw lines 7–21.)
+@@ -76,6 +80,28 @@
+ See [[#November 2025 preview Accounts v2 Storer euro capability|the preceding Storer capability release]] for its separately dated request path, [[source-stripe-api-v2-core-accounts#December 2025 Clover Accounts v2 Connect rollout|December Clover Connect rollout]] for its availability scope, and [[stripe-accounts-v2#Accounts and configurations|Accounts v2 configurations]].
+ 
+ - [[source-stripe-api-v2-core-accounts-retrieve#December 2025 preview Accounts v2 included responsibilities]] — Related preview change for defaults.responsibilities presence and nullable collector fields.
++
++### September 2026 Endive Accounts v2 rejected capability status
++
++The September 30, 2026 Endive changelog adds `rejected` to Accounts v2 capability `status` alongside `active`, `pending`, `restricted`, and `unsupported`. It adds eight `status_details[].code` values: `rejected_fraud`, `rejected_incomplete_verification`, `rejected_listed`, `rejected_other`, `rejected_platform_fraud`, `rejected_platform_other`, `rejected_platform_terms_of_service`, and `rejected_terms_of_service`. Parsers that use `restricted` to identify rejection need to handle the new status and reason values. The direct REST upgrade specifies `Stripe-Version: 2026-09-30.endive` (Endive raw lines 9–33 and 104–111).
++
++> [!warning] Contradiction
++> The What’s new section says older versions report `restricted` and `restricted_other`. The breaking-change section instead gives `restricted` and `requirements_past_due` as the previous values. The capture leaves the previous detail code unresolved (Endive raw lines 24–31).
++
++The prose names Merchant, Recipient, and Storer configurations for the reason codes. The REST table enumerates 49 Account object fields per row for the status and reason additions. It includes Customer `automatic_indirect_tax`, named Merchant payment capabilities and `stripe_balance.payouts`, and Recipient `stripe_balance.payouts` and `stripe_balance.stripe_transfers`. The table omits Storer, leaving the exact Storer fields unspecified (Endive raw lines 22 and 55–60).
++
++The separate event list says `v2.core.account[configuration.customer].capability_status_updated`, `v2.core.account[configuration.merchant].capability_status_updated`, and `v2.core.account[configuration.recipient].capability_status_updated` include the new status, as do the three corresponding configuration `.updated` events. See [[source-stripe-api-v2-core-accounts-event-types#Account events and follow-up retrieval|Accounts v2 events and follow-up retrieval]]. The changelog supplies no delivered event fixture or evidence about rejection actions, restoration, live enforcement, or payout outcomes (Endive raw lines 35–51).
++
++### September 2026 preview Accounts v2 rejected capability status
++
++The September 30, 2026 preview changelog adds `rejected` to the Accounts v2 Account capability `status` enum alongside `active`, `pending`, `restricted`, and `unsupported`. The eight added `status_details[].code` values are `rejected_fraud`, `rejected_incomplete_verification`, `rejected_listed`, `rejected_other`, `rejected_platform_fraud`, `rejected_platform_other`, `rejected_platform_terms_of_service`, and `rejected_terms_of_service`. Stripe directs consumers that identified rejection through `restricted` to also handle the new status and reasons. The direct REST upgrade pins `Stripe-Version: 2026-09-30.preview` and separately calls for upgrading the webhook endpoint API version and testing the integration (preview raw lines 9–21 and 72–81).
++
++> [!warning] Contradiction
++> The What’s new section says earlier versions fall back to `restricted` with `restricted_other`. The breaking-change explanation gives the previous values as `restricted` and `requirements_past_due`. The capture leaves the previous detail code unresolved (preview raw lines 13–17).
++
++The prose names Merchant, Recipient, and Money Manager. The REST rows explicitly list 21 paths for each enum, all under Recipient or Money Manager. On Recipient, they list `bank_accounts.local`, `bank_accounts.wire`, and `cards`. On Money Manager, they list inbound and outbound `business_storage` for AUD, CAD, EUR, GBP, and USD, as well as named inbound transfers, outbound payments, outbound transfers, received credits, and received debits capabilities. The table omits Merchant, leaving its exact field-level scope unspecified (preview raw lines 9–11 and 25–30).
++
++The impact paragraph names `v2.core.account[configuration.*.capability_status_updated]` and `v2.core.account[requirements].updated` as events that can emit the rejected status. It leaves payload shape, delivery, ordering, account eligibility, rejection actions, and restoration unspecified. See [[source-stripe-api-v2-core-accounts-event-types#Account events and follow-up retrieval|Accounts v2 events and follow-up retrieval]] and the separate [[#September 2026 Endive Accounts v2 rejected capability status|stable Endive capability status note]] (preview raw lines 19–21).
+ 
+ ### January 2026 preview cross-border payout country expansion
+ 
+@@ -198,6 +224,8 @@
+ 
+ - [[source-stripe-api-v2-core-accounts-update#June 2025 preview unsupported capability status]] — 2025-06-30.preview reference. Accounts v2 unsupported capability status and configuration reasons.
+ 
++- [[source-stripe-api-accounts-object#September 2026 Endive Accounts address diagnostics]] — 2026-09-30.endive reference. Dated address validation diagnostics for Accounts v1 and v2.
++
+ ### April 2025 preview Accounts v2 payouts capability
+ 
+ In `2025-04-30.preview`, Stripe made payouts a capability in both the `merchant` and `recipient` configurations. Stripe automatically requested the capability when it created a Stripe balance for the account. The release describes two ways to create that balance: applying Merchant configuration or requesting `stripe_balance.stripe_transfers` on Recipient configuration. The payouts capability indicates whether funds in the connected account’s Stripe balance can be paid out to its external account. (April raw line 9.)
+@@ -240,6 +268,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-2026-11-07|September 30, 2026 Endive Accounts v2 rejected capability status changelog]]
++- [[raw/stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview-2026-11-07|September 30, 2026 preview Accounts v2 rejected capability status changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-05-27-cross-border-payouts-20-new-bank-account-types-2026-11-07|May 2026 Global Payouts recipient expansion changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-07-29-accounts-v2-address-fields-2026-11-07|July 2026 Dahlia Singapore Accounts v2 additional addresses changelog]]
+ - [[raw/stripe-changelog-clover-2026-02-25-cross-border-payouts-new-countries-2026-11-07|February 25, 2026 preview Global Payouts recipient expansion changelog]]

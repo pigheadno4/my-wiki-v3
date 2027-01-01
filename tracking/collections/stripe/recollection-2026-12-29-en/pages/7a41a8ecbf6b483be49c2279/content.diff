@@ -1,0 +1,121 @@
+--- raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md
++++ raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md
+@@ -8,6 +8,10 @@
+ 
+ - [Relink a specific Financial Connections account](https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts.md#relink-specific-account)
+ - [Relink any eligible Financial Connections account at the same institution](https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts.md#relink-any-eligible-account)
++
++If the tokenized account numbers for a linked Financial Connections account expire or the institution revokes them, you can’t initiate payments or payouts using a [payment method](https://docs.stripe.com/api/payment_methods.md) created from that account.
++
++Relinking the same account restores the ability to initiate payments or payouts using any payment method created from it. If a relink session lets the customer select any eligible account at the same institution, it might create new Financial Connections accounts. In that case, the original payment methods don’t update. Create new payment methods from the new accounts.
+ 
+ ## Before you begin
+ 
+@@ -34,8 +38,8 @@
+      -d "account_holder[customer]={{CUSTOMER_ID}}" \
+      -d "permissions[]=payment_method" \
+      -d "permissions[]=balances" \
+-     -d "relink_options[authorization]={{FINANCIALCONNECTIONSAUTHORIZATION_ID}}" \
+-     -d "relink_options[account]={{FINANCIALCONNECTIONSACCOUNT_ID}}"
++     -d "relink_options[authorization]={{AUTHORIZATION_ID}}" \
++     -d "relink_options[account]={{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}"
+    ```
+ 
+    This request returns a response similar to the following:
+@@ -46,11 +50,11 @@
+      "object": "financial_connections.session",
+      "livemode": true,
+      "account_holder": {
+-       "customer": "cus_NfjonN9919dELB",
++       "customer": "{{CUSTOMER_ID}}",
+        "type": "customer"
+      },
+      "accounts": [],
+-     "client_secret": "fcsess_client_secret_UsESkKYzeiRcivgDJZfxZRFh",
++     "client_secret": "{{CLIENT_SECRET}}",
+      "limits": {
+        "accounts": 1
+      },
+@@ -67,7 +71,7 @@
+ 6. In Stripe.js, use [collectFinancialConnectionsAccounts](https://docs.stripe.com/js/financial_connections/collect_financial_connections_accounts) to collect an account. The return value of `collectFinancialConnectionsAccounts` is a Promise. When the user completes the authentication flow, the Promise resolves with an object that contains a `relink_result` sub-object. If successful, it also contains the list of relinked accounts.
+ 
+    ```js
+-   const {financialConnectionsSession, error} = await stripe.collectFinancialConnectionsAccounts({ clientSecret: "fcsess_client_secret_UsESkKYzeiRcivgDJZfxZRFh" });
++   const {financialConnectionsSession, error} = await stripe.collectFinancialConnectionsAccounts({ clientSecret: "{{CLIENT_SECRET}}" });
+    
+    if (financialConnectionsSession) {
+      if (financialConnectionsSession.relink_result.account) {
+@@ -115,7 +119,7 @@
+      -d "limits[accounts]=1" \
+      -d "permissions[]=payment_method" \
+      -d "permissions[]=balances" \
+-     -d "relink_options[authorization]={{FINANCIALCONNECTIONSAUTHORIZATION_ID}}"
++     -d "relink_options[authorization]={{AUTHORIZATION_ID}}"
+    ```
+ 
+ 2. Use the returned `client_secret` with client-side Stripe SDKs to allow your user to relink their account. A `client_secret` allows client-side Stripe SDKs to make changes to the Financial Connections session. Don’t store it, log it, embed it in URLs, or expose it to anyone other than your end user. Make sure that you have TLS enabled on any page that includes the client secret.
+@@ -129,13 +133,13 @@
+    const existingAccountIds = await fetchExistingAccounts();
+    
+    const {financialConnectionsSession, error} = await stripe.collectFinancialConnectionsAccounts({
+-     clientSecret: "fcsess_client_secret_UsESkKYzeiRcivgDJZfxZRFh"
++     clientSecret: "{{CLIENT_SECRET}}"
+    });
+    
+    const linkedAccount = financialConnectionsSession?.accounts?.[0]
+    
+    if (linkedAccount) {
+-     const isNew = existingAccountIds.includes(linkedAccount.id);
++     const isNew = !existingAccountIds.includes(linkedAccount.id);
+    } else {
+      // user linked no accounts
+    }
+@@ -162,7 +166,7 @@
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "automatic_payment_methods[enabled]=true" \
+   -d "payment_method_data[type]=us_bank_account" \
+-  -d "payment_method_data[us_bank_account][financial_connections_account]={{FINANCIALCONNECTIONSACCOUNT_ID}}" \
++  -d "payment_method_data[us_bank_account][financial_connections_account]={{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}" \
+   -d "payment_method_data[billing_details][name]=Jenny Rosen"
+ ```
+ 
+@@ -170,7 +174,7 @@
+ 
+ ```html
+ <!-- server-rendered HTML -->
+-<form id="confirmation-form" data-secret="seti_..._secret_...">
++<form id="confirmation-form" data-secret="{{SETUP_INTENT_CLIENT_SECRET}}">
+   <!-- mandate agreement text -->
+   <button type="submit">Agree</button>
+ </form>
+@@ -218,7 +222,7 @@
+   -d confirm=true \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d "payment_method_data[type]=us_bank_account" \
+-  -d "payment_method_data[us_bank_account][financial_connections_account]={{FINANCIALCONNECTIONSACCOUNT_ID}}" \
++  -d "payment_method_data[us_bank_account][financial_connections_account]={{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}" \
+   -d "payment_method_data[billing_details][name]=Jenny Rosen"
+ ```
+ 
+@@ -228,7 +232,7 @@
+ curl https://api.stripe.com/v1/tokens \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "bank_account[payment_method]={{PAYMENTMETHOD_ID}}"
++  -d "bank_account[payment_method]={{PAYMENT_METHOD_ID}}"
+ ```
+ 
+ Read more about [Connect payouts](https://docs.stripe.com/connect/payouts-bank-accounts.md?bank-account-collection-integration=direct-api).
+@@ -243,9 +247,9 @@
+ Retrieve an authorization to see its status:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/financial_connections/authorizations/{{FINANCIALCONNECTIONSAUTHORIZATION_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++curl https://api.stripe.com/v1/financial_connections/authorizations/{{AUTHORIZATION_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ ```json

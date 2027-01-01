@@ -1,0 +1,45 @@
+--- raw/stripe-billing-subscriptions-pending-updates-2026-11-07.md
++++ raw/stripe-billing-subscriptions-pending-updates-2026-12-29.md
+@@ -59,27 +59,27 @@
+ You can use pending updates with the [update subscription](https://docs.stripe.com/api/subscriptions/update.md), [create subscription item](https://docs.stripe.com/api/subscription_items/create.md), and [update subscription item](https://docs.stripe.com/api/subscription_items/update.md) calls. When you make the update, set `payment_behavior=pending_if_incomplete`. The example below adds a new price to a subscription. Because `proration_behavior=always_invoice`, an invoice is created and payment is attempted when the update is made.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscriptions/sub_49ty4767H20z6a \
++curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d payment_behavior=pending_if_incomplete \
+   -d proration_behavior=always_invoice \
+-  -d "items[0][id]=si_09IkI4u3ZypJUk5onGUZpe8O" \
+-  -d "items[0][price]=price_CBb6IXqvTLXp3f"
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}"
+ ```
+ 
+ If payment succeeds, Stripe applies the update to the subscription. Depending on your integration, the `Subscription` object that’s returned might not reflect the applied update yet. For example, if a card payment fails, the returned `Subscription` object contains a `pending_update` hash with the changes:
+ 
+ ```json
+ {
+-  "id": "sub_49ty4767H20z6a",
++  "id": "{{SUBSCRIPTION_ID}}",
+   "object": "subscription",
+   "application_fee_percent": null,
+   "pending_update": {
+     "expires_at": 1571194285,
+     "subscription_items": [
+       {
+-        "id": "si_09IkI4u3ZypJUk5onGUZpe8O",
+-        "price": "price_CBb6IXqvTLXp3f"
++        "id": "{{SUBSCRIPTION_ITEM_ID}}",
++        "price": "{{PRICE_ID}}"
+       }
+     ]
+   }
+@@ -88,7 +88,7 @@
+ 
+ ## Handle failed payments [Client-side]
+ 
+-After making the update, check the `pending_update` hash on the subscription or listen for the `customer.subscription.updated` event in your *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests). A populated `pending_update` hash means your subscription update isn’t applied yet. It doesn’t always mean that the payment failed. For example, if you use Billing with [Payment Records](https://docs.stripe.com/payments/payment-records.md), Stripe might still be processing the reported payment. Check the outcome of the payment on the invoice before you handle it as a failure.
++After making the update, check the `pending_update` hash on the subscription or listen for the `customer.subscription.updated` event in your *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination). A populated `pending_update` hash means your subscription update isn’t applied yet. It doesn’t always mean that the payment failed. For example, if you use Billing with [Payment Records](https://docs.stripe.com/payments/payment-records.md), Stripe might still be processing the reported payment. Check the outcome of the payment on the invoice before you handle it as a failure.
+ 
+ Build logic to handle payment failures due to card declines and customer authentication requests:
+ 

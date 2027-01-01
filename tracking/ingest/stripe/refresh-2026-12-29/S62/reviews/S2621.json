@@ -1,0 +1,600 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "b6193a22e2b2a7aa8948f1eaad5bab912efce4e82368413eef0b3ad6d093e08e",
+    "decision_checks": {
+      "baseline": "3523c021dda1054313b26238fb8cd42e09323c3895aaa1080003c929d3fff90f",
+      "candidate": "0eb4770af649cc53b316e2fc5ca5e2897f2e42148f61cf9f35514ee254cf5c50",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "W-8 and W-9 additional verifications",
+          "W 8 and W 9 additional verifications"
+        ],
+        [
+          "us-w8-w9",
+          "us w8 w9"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "w-8 and w-9 additional verifications": [
+          [
+            86,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2621": {
+          "operation": "W-8 and W-9 additional verifications",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide describes a private preview for US businesses. Platforms can request access through their Stripe account team or Stripe Sales. Accounts v2 is excluded. On Accounts v1 Create or Update, set `additional_verifications.us_w8_or_w9.requested=true` to require certified documentation from a connected account. Set it to `false` on Update to remove the requirement. The Create examples request `transfers` and `card_payments` without identifying them as general prerequisites (lines 7–15, 32–75 and 215–223). Non-US taxpayers complete W-8 and US taxpayers complete W-9. Connected accounts with Express Dashboard access can complete forms there. Platforms can direct others to Connect Onboarding (lines 17–22 and 463–486). The platform can configure immediate, time or processing-volume limits, separately or together. A new limit replaces earlier limits. If documentation remains outstanding when a limit triggers, Stripe can disable payouts or both payouts and payments until the requirement is satisfied (lines 256–355 and 361–373). Requesting a form does not confirm verification. The Retrieve examples show `us_w8_or_w9_tax_form` due and `status=unverified`. Stripe checks W-9 TINs against IRS records. Failure makes `individual.id_number` or `company.tax_id` currently due or past due according to business type. Listen for `account.updated` to check TIN status because repeated retrieval is unreliable and can cause rate limiting (lines 92–139, 151–198, 245–254 and 492–494).",
+          "limitation_or_failure": "The December 29, 2026 Accounts v1 Retrieve examples show `us_w8_or_w9_tax_form` where November 7, 2026 showed `tax_info.verification.document`. This affects `currently_due`, `eventually_due` and `past_due` in both `requirements` and `additional_verifications.us_w8_or_w9.requirements` for typed and typeless accounts. Both dates show `status=unverified` and `disabled_reason=requirements.past_due` (both captures, lines 92–139 and 151–198). Platforms comparing responses with the guide should recognize the revised example identifier. The request flag remains `additional_verifications.us_w8_or_w9.requested`, and both dates restrict the workflow to private preview for US businesses using Accounts v1, excluding Accounts v2 (both captures, lines 9–15, 67–75 and 215–223). Both standard W-8 Create examples change the second income type from `services_compensation` in November to `royalties_patents` in December, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These example changes establish neither a live API migration nor removal of the earlier income value. November said Stripe automatically emailed connected accounts with Express Dashboard access about requirements and showed platforms selecting **New accounts only** during Dashboard setup (November lines 465–472 and 488–497). December still describes Express completion but omits the email statement and refers platforms to separate Dashboard instructions for enabling collection and setting defaults (December lines 465–472 and 488–490). This guide no longer supplies an automatic notification assurance or that setup sequence. It does not establish that emails stopped or that defaults changed. The advice to monitor `account.updated` for TIN verification and avoid repeated retrieval remains unchanged (both captures, line 254).",
+          "review": "Topic clear. The existing concept contains no stale instruction for this Accounts v1 workflow. The source and both standalone answers are grounded in the November 7 and December 29, 2026 captures. Both preserve the US private-preview restriction, Accounts v2 exclusion, platform and connected-account roles, enforcement conditions and TIN monitoring advice. The comparison accurately distinguishes revised Retrieve identifiers and standard W-8 income examples from runtime changes, and explains the omitted email assurance and Dashboard setup sequence without inferring changed service behavior. The substitute W-8 recommendation and three independent enforcement triggers remain correctly qualified. All five quotes match their December locations. The dated evidence link, historical attachment and reciprocal caption are correctly scoped and placed. Independent review found no material omission or conflict, consistent with the empty local findings."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2621": "7074fb5876f1bdd77cfaa9bed559c8e4f80e90b0510b82c446a91832b0cfc8fc"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-api-accounts-update.md": "63f21b495b0d9709425c2cdb2931c4c359d14b1fb3d724ac89458f7e31969877",
+      "wiki/concepts/stripe-tax-reporting-forms.md": "0eb4770af649cc53b316e2fc5ca5e2897f2e42148f61cf9f35514ee254cf5c50"
+    },
+    "changes": {
+      "wiki/concepts/stripe-tax-reporting-forms.md": {
+        "before": "3523c021dda1054313b26238fb8cd42e09323c3895aaa1080003c929d3fff90f",
+        "after": "0eb4770af649cc53b316e2fc5ca5e2897f2e42148f61cf9f35514ee254cf5c50",
+        "patch": "--- \n+++ \n@@ -81,10 +81,12 @@\n \n - [[raw/stripe-api-tax-reporting-forms-2026-11-07]] — Tax Reporting Forms family and operation map.\n \n ## December 2026 documentation\n \n+- [[source-stripe-api-accounts-update#December 29, 2026 · W-8 and W-9 additional verifications|W-8 and W-9 additional verifications]] — Stripe Connect Accounts v1 private-preview guide for US platforms requesting W-8 or W-9 certification from connected accounts and configuring enforcement.\n+\n - [[source-stripe-connect-test-tax-form-corrections#December 29, 2026 · Test the Tax Form Corrections API in a sandbox|Test the Tax Form Corrections API in a sandbox]] — December 2026 Stripe Connect preview guide for platforms responsible for connected accounts’ tax reporting, covering numerical and payee corrections on federally accepted sandbox 1099 forms, acceptance with errors, pending state filing limits and separate Dashboard submission.\n \n - [[source-stripe-connect-enable-w8-w9-tax-forms#December 29, 2026 · Enable W-8 and W-9 collection|Enable W-8 and W-9 collection]] — Stripe Connect Dashboard guide to enabling W-8 and W-9 collection for eligible connected accounts and requesting forms separately from existing accounts.\n - [[source-stripe-connect-express-dashboard-taxes#December 29, 2026 · Deliver tax forms with an interface built by Stripe|Deliver tax forms with an interface built by Stripe]] — Stripe Connect 1099 delivery guide for choosing a Stripe-built interface, collecting consent before filing and helping payees with TIN download issues.\n - [[source-stripe-connect-file-tax-forms#December 29, 2026 · File your 1099 tax forms|File your 1099 tax forms]] — December 2026 Stripe Connect guide to queueing 1099 forms and resolving IRS warnings on filings accepted with errors for tax year 2026 onward."
+      }
+    },
+    "evidence": {
+      "S2621": "ac4f223973a69ccddaef807dbc3936443a461cbbb1efdadbf94a8d7e3fb26e87"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "50a4c540fb5b029d653d62a5ab53d65001bdd06f5d6922109fe5bf6d4bd120f8",
+    "checksum": "7a95037aa2f0ce05593717851370608651e66d436bdf4a9fd62b65bb2dcd973b",
+    "packet": "b6193a22e2b2a7aa8948f1eaad5bab912efce4e82368413eef0b3ad6d093e08e",
+    "index": "f1b3074af16d79f86488ebf98d379b634340cf3071484f22b309778d57151d0a",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 74,
+    "owners": [
+      "S2621"
+    ],
+    "start": 1833826.225140666,
+    "ready": 1833826.321524416
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S2621 links to the exact December 29 chapter and correctly scopes the workflow to US platforms in the Accounts v1 private preview. The chapter preserves the Accounts v2 exclusion, connected-account certification, Stripe enforcement conditions, TIN monitoring warning and example-specific thresholds. Historical differences remain dated without implying runtime changes. The combined topic keeps API verification distinct from Dashboard collection, request management, 1099 remediation and non-US reporting. No material contradictions or navigation errors were found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T14:51:26+00:00",
+    "job": "S2621",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4274b2699b98d7d5f6d635fc0636bf12fd2aa0c23b40edfd419e662354f294fe",
+    "deadline": 165,
+    "bytes": 67470,
+    "thread_sha256": "fd31b2b8a53b1f86ac42f45d5a7c51509bfa14567e9cc57e3e77a7dd522cfb36",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25281,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 119,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:51:36+00:00",
+    "elapsed": 10.72658404102549,
+    "answer": "c6ed461f85b6d9732b8b9699d43389e0a02f3a7b7c6b0bab4b24d26ff9fefc34"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:51:26+00:00",
+    "job": "S2621",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4274b2699b98d7d5f6d635fc0636bf12fd2aa0c23b40edfd419e662354f294fe",
+    "deadline": 165,
+    "bytes": 67470,
+    "thread_sha256": "fd31b2b8a53b1f86ac42f45d5a7c51509bfa14567e9cc57e3e77a7dd522cfb36",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25281,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 119,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:51:36+00:00",
+    "elapsed": 10.72658404102549,
+    "answer": "c6ed461f85b6d9732b8b9699d43389e0a02f3a7b7c6b0bab4b24d26ff9fefc34"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "b6193a22e2b2a7aa8948f1eaad5bab912efce4e82368413eef0b3ad6d093e08e",
+    "outputs": {
+      "wiki/sources/source-stripe-api-accounts-update.md": "63f21b495b0d9709425c2cdb2931c4c359d14b1fb3d724ac89458f7e31969877",
+      "wiki/concepts/stripe-tax-reporting-forms.md": "0eb4770af649cc53b316e2fc5ca5e2897f2e42148f61cf9f35514ee254cf5c50"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S2621 links to the exact December 29 chapter and correctly scopes the workflow to US platforms in the Accounts v1 private preview. The chapter preserves the Accounts v2 exclusion, connected-account certification, Stripe enforcement conditions, TIN monitoring warning and example-specific thresholds. Historical differences remain dated without implying runtime changes. The combined topic keeps API verification distinct from Dashboard collection, request management, 1099 remediation and non-US reporting. No material contradictions or navigation errors were found.",
+      "required_changes": []
+    }
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "Both answers are supported by the dated captures. The reciprocal link resolves to the exact December chapter on the established Accounts v1 source and keeps the separate Dashboard guidance and November history distinct. All five quotes match their stated locations.",
+    "checks": [
+      "Pass. December lines 7–22, 32–75 and 215–223 establish the US private-preview scope, Accounts v2 exclusion, platform requests and connected-account certification. Lines 92–139, 151–198, 245–254, 256–373 and 463–494 support the verification, enforcement and collection qualifications. The answer correctly distinguishes example capabilities from prerequisites and a request from successful verification.",
+      "Pass. Both captures at lines 92–139 and 151–198 establish the changed requirement identifier across both account variants and requirement levels. Lines 436–438 and 456–458 establish the changed income example. November lines 465–497 and December lines 465–490 support the notification omission and revised Dashboard guidance. Both retain the TIN monitoring advice at line 254. The answer correctly limits conclusions about runtime behavior, email delivery and defaults."
+    ],
+    "changes": []
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2026-12-30T14:43:36+00:00",
+    "job": "S2621",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7d62e577531130b0abbdb4c0cbcb019d4c635351ca1a7d58c78f032bee3464c5",
+    "deadline": 165,
+    "bytes": 95733,
+    "thread_sha256": "789a1ffecdd2067ac59b4ba5ef662c57dc719a16032ad5bcc63d6326f6c6ff6e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31906,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 288,
+      "reasoning_output_tokens": 46
+    },
+    "end": "2026-12-30T14:43:53+00:00",
+    "elapsed": 16.42160966596566,
+    "answer": "949196a144ddbf6a5c31d28b9d6096737aeb7c98d2fe7cfee7585efb218187ba"
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2026-12-30T14:43:36+00:00",
+    "job": "S2621",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7d62e577531130b0abbdb4c0cbcb019d4c635351ca1a7d58c78f032bee3464c5",
+    "deadline": 165,
+    "bytes": 95733,
+    "thread_sha256": "789a1ffecdd2067ac59b4ba5ef662c57dc719a16032ad5bcc63d6326f6c6ff6e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31906,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 288,
+      "reasoning_output_tokens": 46
+    },
+    "end": "2026-12-30T14:43:53+00:00",
+    "elapsed": 16.42160966596566,
+    "answer": "949196a144ddbf6a5c31d28b9d6096737aeb7c98d2fe7cfee7585efb218187ba"
+  },
+  "route-audit/1/route.json": {
+    "catalog": "wiki/stripe-index.md",
+    "concept": "wiki/concepts/stripe-tax-reporting-forms.md",
+    "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-stripe-api-accounts-update#December 29, 2026 · W-8 and W-9 additional verifications|W-8 and W-9 additional verifications]] — Stripe Connect Accounts v1 private-preview guide for US platforms requesting W-8 or W-9 certification from connected accounts and configuring enforcement.",
+    "destination": "wiki/sources/source-stripe-api-accounts-update.md",
+    "chapter": "## December 29, 2026 · W-8 and W-9 additional verifications\n\nPlatforms can use Accounts v1 to require a connected account to certify tax documentation and configure when Stripe disables payouts or both payouts and payments if the requirement remains unmet. The December 29, 2026 guide limits this workflow to private preview for US businesses and excludes Accounts v2.\n\n- Request access through the Stripe account team or Stripe Sales. Set `additional_verifications.us_w8_or_w9.requested=true` on Account Create or Update. Set it to `false` on Update to remove the requirement. The December Retrieve examples show `us_w8_or_w9_tax_form` in both account and additional-verification requirements, with `status=unverified` and `disabled_reason=requirements.past_due`.\n- Non-US taxpayers use W-8. Standard W-8 supports income types and treaty claims, while substitute W-8 collects basic details and is recommended for most platforms. Stripe checks US taxpayers’ W-9 TINs against IRS records. A failed check makes `individual.id_number` or `company.tax_id` due according to business type. Monitor `account.updated` for TIN status. Repeated Account retrieval is unreliable and risks rate limiting.\n- Set `upfront`, `time_limits` or `volume_limits` separately or together. A new limit replaces previous limits. Combined limits can trigger independently. In the three-trigger example, missing documentation disables payouts at 600 USD in payment volume and both payments and payouts at 3,000 USD or 60 days of account age. Stripe acts on the first trigger, and providing a form satisfies all triggers in that example.\n- Connected accounts can complete forms in the Express Dashboard if they have access. Otherwise, platforms can direct users to Connect Onboarding. The guide points to separate Dashboard instructions for enabling collection and setting defaults. The W-9 test TIN `000000000` is for sandbox testing.\n\nOn November 7, 2026, the typed and typeless Retrieve examples used `tax_info.verification.document` in `currently_due`, `eventually_due` and `past_due` at both requirement levels. On December 29, 2026, they use `us_w8_or_w9_tax_form` in the same arrays. The illustrated unverified status and past-due reason remain unchanged (both captures, lines 92–139 and 151–198). Both standard W-8 Create examples replace `services_compensation` with `royalties_patents` as the second income type, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These edits change the examples without establishing a runtime migration or removal of an API value. November explicitly said Stripe automatically emailed Express Dashboard accounts about requirements and showed a Dashboard setup sequence selecting **New accounts only** (lines 465–472 and 488–497). December retains Express form completion, omits the notification statement and links to separate instructions for enabling collection and setting defaults (lines 465–472 and 488–490). The omissions establish neither that emails stopped nor that automatic collection defaults changed. Both captures retain the `account.updated` advice and the warning against repeated retrieval (line 254).\n\nEvidence — [[raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29|W-8 and W-9 additional verifications, December 29]] · December 29, 2026 lines 7–22 for preview and taxpayer scope, 32–223 for Accounts v1 requests and status examples, 225–254 for W-8 configuration and W-9 TIN checks, 256–420 for enforcement, 422–461 for standard W-8 income examples and 463–506 for collection, webhooks and sandbox testing.\n\nRelated — [[stripe]] · [[stripe-tax-reporting-forms]]\n",
+    "questions": [
+      "For “W-8 and W-9 additional verifications”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “W-8 and W-9 additional verifications”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "answers": [
+      "The December 29, 2026 guide describes a private preview for US businesses. Platforms can request access through their Stripe account team or Stripe Sales. Accounts v2 is excluded. On Accounts v1 Create or Update, set `additional_verifications.us_w8_or_w9.requested=true` to require certified documentation from a connected account. Set it to `false` on Update to remove the requirement. The Create examples request `transfers` and `card_payments` without identifying them as general prerequisites (lines 7–15, 32–75 and 215–223). Non-US taxpayers complete W-8 and US taxpayers complete W-9. Connected accounts with Express Dashboard access can complete forms there. Platforms can direct others to Connect Onboarding (lines 17–22 and 463–486). The platform can configure immediate, time or processing-volume limits, separately or together. A new limit replaces earlier limits. If documentation remains outstanding when a limit triggers, Stripe can disable payouts or both payouts and payments until the requirement is satisfied (lines 256–355 and 361–373). Requesting a form does not confirm verification. The Retrieve examples show `us_w8_or_w9_tax_form` due and `status=unverified`. Stripe checks W-9 TINs against IRS records. Failure makes `individual.id_number` or `company.tax_id` currently due or past due according to business type. Listen for `account.updated` to check TIN status because repeated retrieval is unreliable and can cause rate limiting (lines 92–139, 151–198, 245–254 and 492–494).",
+      "The December 29, 2026 Accounts v1 Retrieve examples show `us_w8_or_w9_tax_form` where November 7, 2026 showed `tax_info.verification.document`. This affects `currently_due`, `eventually_due` and `past_due` in both `requirements` and `additional_verifications.us_w8_or_w9.requirements` for typed and typeless accounts. Both dates show `status=unverified` and `disabled_reason=requirements.past_due` (both captures, lines 92–139 and 151–198). Platforms comparing responses with the guide should recognize the revised example identifier. The request flag remains `additional_verifications.us_w8_or_w9.requested`, and both dates restrict the workflow to private preview for US businesses using Accounts v1, excluding Accounts v2 (both captures, lines 9–15, 67–75 and 215–223). Both standard W-8 Create examples change the second income type from `services_compensation` in November to `royalties_patents` in December, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These example changes establish neither a live API migration nor removal of the earlier income value. November said Stripe automatically emailed connected accounts with Express Dashboard access about requirements and showed platforms selecting **New accounts only** during Dashboard setup (November lines 465–472 and 488–497). December still describes Express completion but omits the email statement and refers platforms to separate Dashboard instructions for enabling collection and setting defaults (December lines 465–472 and 488–490). This guide no longer supplies an automatic notification assurance or that setup sequence. It does not establish that emails stopped or that defaults changed. The advice to monitor `account.updated` for TIN verification and avoid repeated retrieval remains unchanged (both captures, line 254)."
+    ],
+    "quotes": [
+      {
+        "text": "W-8 and W-9 collection is available in private preview for US businesses.",
+        "location": "L9"
+      },
+      {
+        "text": "\"us_w8_or_w9_tax_form\"",
+        "location": "L100"
+      },
+      {
+        "text": "When you set a new limit, it replaces previous limits set on your connected account.",
+        "location": "L262"
+      },
+      {
+        "text": "additional_verifications[us_w8_or_w9][w8][income_types][1]=royalties_patents",
+        "location": "L438"
+      },
+      {
+        "text": "Connected accounts with access to the Express Dashboard can complete their forms there, with:",
+        "location": "L467"
+      }
+    ]
+  },
+  "route-audit/approved.json": {
+    "approval": "7074fb5876f1bdd77cfaa9bed559c8e4f80e90b0510b82c446a91832b0cfc8fc",
+    "route": "a6e3601e7de6f79d4b11782a7700b4b68ee3fae3b88b6d7dfff1356fe699be42",
+    "result": {
+      "verdict": "pass",
+      "reason": "Both answers are supported by the dated captures. The reciprocal link resolves to the exact December chapter on the established Accounts v1 source and keeps the separate Dashboard guidance and November history distinct. All five quotes match their stated locations.",
+      "checks": [
+        "Pass. December lines 7–22, 32–75 and 215–223 establish the US private-preview scope, Accounts v2 exclusion, platform requests and connected-account certification. Lines 92–139, 151–198, 245–254, 256–373 and 463–494 support the verification, enforcement and collection qualifications. The answer correctly distinguishes example capabilities from prerequisites and a request from successful verification.",
+        "Pass. Both captures at lines 92–139 and 151–198 establish the changed requirement identifier across both account variants and requirement levels. Lines 436–438 and 456–458 establish the changed income example. November lines 465–497 and December lines 465–490 support the notification omission and revised Dashboard guidance. Both retain the TIN monitoring advice at line 254. The answer correctly limits conclusions about runtime behavior, email delivery and defaults."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/1/checks.json": {
+    "job": "S2621",
+    "stage": "source",
+    "raw_sha256": "06a51123d1c55a7f0c4aa3b9271220cb1d0a964db14e7e8d1be4df254e5f8163",
+    "result_sha256": "57f98bd7131882c1842c8623e7fc184166e57561168598247940dea563c27f6f",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2621",
+    "receipt": "16f8ddd37ace50831c58b2eea8a745e8dc93390a0853079499cf88a03d336229",
+    "cues": "b9c69fac1b3f9d8f2cb80c70c192f8d334d11839278f8ecbd0cb98d4f7c95a41",
+    "findings": [],
+    "seconds": 0.002329333918169141
+  },
+  "source/1/handoff.json": {
+    "ready": 1833342.33708575,
+    "suffix": "c9ec9527139d32f675e916cef1771f414d9a6800a44fed8888b417d619fe1cd5",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "16f8ddd37ace50831c58b2eea8a745e8dc93390a0853079499cf88a03d336229",
+    "input": "3bfe50f372d059e3856e1659a8396fba62e0847e8dde3d8f8c12d385e4151f28"
+  },
+  "source/1/input.json": {
+    "job_id": "S2621",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-accounts-update.md",
+    "canonical_url": "https://docs.stripe.com/connect/additional-verifications/us-w8-w9",
+    "raw_path": "raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29.md",
+    "raw_sha256": "06a51123d1c55a7f0c4aa3b9271220cb1d0a964db14e7e8d1be4df254e5f8163",
+    "concept": "stripe-tax-reporting-forms",
+    "source_baseline": "ee6996fcbcd4d2dd88d29880e86106ff673eb6f4d242bd6736c2f22a291f1b24",
+    "concept_baseline": "3523c021dda1054313b26238fb8cd42e09323c3895aaa1080003c929d3fff90f"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2621",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Update a Connect Account with Accounts v1\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/accounts/update\"\nraw_files:\n  - \"stripe-connect-additional-verifications-us-w8-w9-2026-12-29.md\"\n  - \"stripe-connect-additional-verifications-us-w8-w9-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-12-15-accounts-digital-attestation-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-hosted-payment-method-save-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-06-30-accounts-proof-of-address-2026-11-07.md\"\n  - \"stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md\"\n  - \"stripe-api-accounts-update-2026-11-07.md\"\ntags: [stripe, connect, accounts-v1, connected-accounts, onboarding, payouts]\n---\n\n## December 29, 2026 · W-8 and W-9 additional verifications\n\nPlatforms can use Accounts v1 to require a connected account to certify tax documentation and configure when Stripe disables payouts or both payouts and payments if the requirement remains unmet. The December 29, 2026 guide limits this workflow to private preview for US businesses and excludes Accounts v2.\n\n- Request access through the Stripe account team or Stripe Sales. Set `additional_verifications.us_w8_or_w9.requested=true` on Account Create or Update. Set it to `false` on Update to remove the requirement. The December Retrieve examples show `us_w8_or_w9_tax_form` in both account and additional-verification requirements, with `status=unverified` and `disabled_reason=requirements.past_due`.\n- Non-US taxpayers use W-8. Standard W-8 supports income types and treaty claims, while substitute W-8 collects basic details and is recommended for most platforms. Stripe checks US taxpayers’ W-9 TINs against IRS records. A failed check makes `individual.id_number` or `company.tax_id` due according to business type. Monitor `account.updated` for TIN status. Repeated Account retrieval is unreliable and risks rate limiting.\n- Set `upfront`, `time_limits` or `volume_limits` separately or together. A new limit replaces previous limits. Combined limits can trigger independently. In the three-trigger example, missing documentation disables payouts at 600 USD in payment volume and both payments and payouts at 3,000 USD or 60 days of account age. Stripe acts on the first trigger, and providing a form satisfies all triggers in that example.\n- Connected accounts can complete forms in the Express Dashboard if they have access. Otherwise, platforms can direct users to Connect Onboarding. The guide points to separate Dashboard instructions for enabling collection and setting defaults. The W-9 test TIN `000000000` is for sandbox testing.\n\nOn November 7, 2026, the typed and typeless Retrieve examples used `tax_info.verification.document` in `currently_due`, `eventually_due` and `past_due` at both requirement levels. On December 29, 2026, they use `us_w8_or_w9_tax_form` in the same arrays. The illustrated unverified status and past-due reason remain unchanged (both captures, lines 92–139 and 151–198). Both standard W-8 Create examples replace `services_compensation` with `royalties_patents` as the second income type, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These edits change the examples without establishing a runtime migration or removal of an API value. November explicitly said Stripe automatically emailed Express Dashboard accounts about requirements and showed a Dashboard setup sequence selecting **New accounts only** (lines 465–472 and 488–497). December retains Express form completion, omits the notification statement and links to separate instructions for enabling collection and setting defaults (lines 465–472 and 488–490). The omissions establish neither that emails stopped nor that automatic collection defaults changed. Both captures retain the `account.updated` advice and the warning against repeated retrieval (line 254).\n\nEvidence — [[raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29|W-8 and W-9 additional verifications, December 29]] · December 29, 2026 lines 7–22 for preview and taxpayer scope, 32–223 for Accounts v1 requests and status examples, 225–254 for W-8 configuration and W-9 TIN checks, 256–420 for enforcement, 422–461 for standard W-8 income examples and 463–506 for collection, webhooks and sandbox testing.\n\nRelated — [[stripe]] · [[stripe-tax-reporting-forms]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 Accounts v1 reference documents `POST /v1/accounts/{id}` for updating a connected Account. The ID is required. It updates provided parameters and preserves omitted ones. The metadata example uses `Stripe-Version: 2026-10-28.endive`. The guide directs users updating their own Stripe account to the Dashboard (raw lines 5–21 and 186–189).\n\n## Onboarding and field restrictions\n\nFor `controller.requirement_collection=application`, including Custom accounts, the reference says the platform can update account information. For Stripe-collected accounts, including Standard and Express, creating an Account Link or Account Session to start onboarding restricts later changes. It documents conditional restrictions for `business_type`, `company`, `external_account` and `individual`. It describes `tos_acceptance` updates as limited to application-collected accounts. The capability parameter is labeled optional and the accompanying text says it is required for Dashboard type `none`. A requested capability remains inactive until its requirements are provided and Stripe verifies them (raw lines 7–13, 197–213, 226–235 and 243–244).\n\n- [[source-stripe-api-capabilities-update]] — Account Capability update endpoint.\n\n- [[source-stripe-api-persons-update]] — Update a Person on the connected account. Person and Account fields have separate scope.\n\n- [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.\n\n- [[source-stripe-api-tokens-create-pii]] — Separate PII Token creation and Social Security number handling.\n\n- [[raw/stripe-changelog-2015-08-07-stripe-ensures-tos-acceptance-date-valid-timestamp-2026-11-07]] — August 2015 archived `tos_acceptance[date]` timestamp validation.\n\n- [[source-stripe-api-accounts-object#February 2019 Account field refactor]] — 2019-02-19 archived Stripe API reference. Account legal entity, requirements and settings migration.\n\n- [[source-stripe-api-accounts-object#August 2022 invalid terms acceptance error]] — 2022-08-01 reference. Historical Account terms-acceptance error code.\n\n- [[source-stripe-api-accounts-object#October 2024 Acacia Account pricing groups]] — 2024-10-28.acacia reference. Connected Account pricing group assignment and readback.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia directorship declaration]] — 2025-01-27.acacia reference. Versioned directorship declaration fields in Accounts v1.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia ownership exemption reason]] — 2025-01-27.acacia reference. Accounts v1 ownership exemption reason and verification scope.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document]] — 2025-01-27.acacia reference. Accounts v1 proof_of_ultimate_beneficial_ownership request fields.\n\n- [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.\n\n- [[raw/stripe-changelog-basil-2025-05-28-adds-pix-capability-for-us-sellers-2026-11-07]] — 2025-05-28.basil reference. Historical US Connect Pix capability request for Brazilian buyer coverage.\n\n- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding]] — 2025-08-27.basil reference. PayPay merchant settings and capability additions for Accounts v1.\n\n- [[source-stripe-api-accounts-object#September 2025 Clover business type verification error]] — 2025-09-30.clover reference. Dated business type verification error and REST and SDK coverage.\n\n- [[source-stripe-api-accounts-object#October 2025 Clover Accounts v1 representative declaration]] — 2025-10-29.clover reference. Dated Accounts v1 representative declaration and exact REST scope.\n\n- [[source-stripe-paypay#January 2026 preview PayPay Accounts v1 onboarding parameters]] — 2026-01-28.preview reference. Dated PayPay accounts onboarding fields and scope.\n\n- [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.\n\n- [[source-stripe-api-accounts-object#July 2026 Dahlia Singapore Accounts v1 company addresses]] — 2026-07-29.dahlia reference. Dated Singapore Accounts v1 company address fields and API scopes.\n\n- [[source-stripe-connect-dashboard#November 2026 Connect Dashboard status badges and branding]] — Dated Dashboard badges, review status and branding controls.\n\n- [[source-stripe-connect-setting-mcc#November 2026 Connect merchant category codes]] — Connect merchant category codes, platform updates and collection responsibility.\n\n- [[source-stripe-connect-update-verified-information#November 2026 Connect verified information updates]] — Dated updates to verified connected account identities and associated requirements.\n\n- [[source-stripe-connect-api-onboarding#November 2026 connected account service agreement updates]] — Platform-collected acceptance and reacceptance with v1 disclosure requirements.\n\n- [[source-stripe-issuing-connect-inactive-accounts-management]] — November 2026 Stripe guide — Inactive connected accounts offboarding.\n\n### October 2023 Account statement descriptor defaults\n\nFor API version `2023-10-16`, the Accounts changelog says that when the statement descriptor is unset, Stripe defaults it from the first eligible field supplied in this priority order (Changelog raw lines 9–17 and 21–28).\n\n1. `business_profile.name`\n2. `business_profile.url`\n3. `company.name`, or `individual.first_name` and `individual.last_name`, depending on `business_type`\n\nThe default requires a supplied field from that list. For existing accounts, the note says the change applies only when a dependent field is updated. `settings.card_payments.statement_descriptor_prefix` defaults to a shortened `settings.payments.statement_descriptor` whenever that descriptor is explicitly updated or defaulted. See the separate [[source-stripe-api-accounts-create|Account Create]] and [[source-stripe-api-accounts-object|Account Object]] references for creation and returned fields.\n\n- [[source-stripe-connect-charges#November 2026 Connect statement descriptor resolution]] — Connect statement descriptor account resolution and dynamic suffix fields.\n\n- [[source-stripe-get-started-account-statement-descriptors#November 2026 Stripe account statement descriptors]] — Direct-account descriptor validation, payment and subscription precedence and Japanese script scope.\n\n### March 2025 Basil Hosted Invoice Page payment method saving\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil`. It adds an Accounts v1 control for whether payment methods are saved for future use after a customer makes a one-time invoice payment through the Hosted Invoice Page (changelog raw lines 5–13, 69–76).\n\nThe REST table adds the child `settings.invoices.hosted_payment_method_save` to both Account Update and the Account object. The Account Create row names only the parent `settings.invoices`. SDK binding rows differ and are separate from the REST surface. The changelog leaves the setting’s values, default, consent and eligibility rules, and successful-saving or reuse outcomes unspecified (changelog raw lines 17–65). For separate controls, see [[source-stripe-invoicing-link#Enable Link on the Hosted Invoice Page|Link display on the Hosted Invoice Page]] and [[source-stripe-invoicing-link#Invoice-Specific Payment Methods|payment method choices for an individual invoice]]. See [[source-stripe-api-accounts-object|Account object]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n- [[source-stripe-invoicing-hosted-invoice-page#November 2026 Stripe Hosted Invoice Page]] — Hosted Invoice Page access, status and payment options.\n\n### June 2025 Basil Accounts v1 proof of address\n\nThe `2025-06-30.basil` changelog adds `documents.proof_of_address` to the Accounts v1 Create and Update requests. It describes platforms collecting documents from connected accounts and submitting them to Stripe to demonstrate physical presence for address validation. The REST table links to the respective Create and Update request `documents` anchors. The direct REST upgrade used `Stripe-Version: 2025-06-30.basil`. (June v1 raw lines 7–21 and 63–72.)\n\nSee [[source-stripe-api-accounts-create#Controller, capabilities, and field update restrictions|Accounts v1 Create restrictions]] for the separate creation guidance. The separately dated [[source-stripe-api-v2-core-accounts-object#June 2025 Accounts v2 proof of address preview|Accounts v2 proof of address preview]] documents `2025-06-30.preview` and places the field under business identity documents, with its own object and operation link scopes. The v1 release provides no list of accepted document types or evidence of a completed verification.\n\n### December 2025 Clover Accounts v1 digital attestation\n\nThe December 15, 2025 Clover release documents digital attestation for proof of registration and ultimate beneficial ownership in European onboarding. In its attestation path, an authorized signer can electronically sign the agreement as an alternative to uploading physical documents. Send the signing [[source-stripe-api-persons-object#Identity and scoped fields|Person]] ID at `documents.proof_of_registration.signer.person` or `documents.proof_of_ultimate_beneficial_ownership.signer.person`, according to the document. The Person must be authorized to sign on the business's behalf and have `first_name` and `last_name` set. The release does not supply a country matrix, agreement format, signing and attachment sequence, validation errors, or evidence of successful verification. (December changelog lines 9–20.)\n\nThe REST table adds `signer` on both document branches in [[source-stripe-api-accounts-create#Controller, capabilities, and field update restrictions|Accounts v1 Create]] and Update. Ruby, Python, PHP, Java and Node.js show Create and Update bindings. Go and .NET show document parameter types linked to Update only. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. For the separately dated document submission path see [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document|January 2025 Acacia beneficial ownership document]]. (Lines 24–81.)\n\n### November 2026 Connect W-8 and W-9 requirements guide\n\nThe November 7, 2026 Connect guide documents private-preview W-8 and W-9 collection for US businesses through Accounts v1 and explicitly excludes Accounts v2. Set `additional_verifications.us_w8_or_w9.requested=true` on Account Create or Update, or `false` to remove the requirement. The typed and controller-property examples both use Accounts v1. The illustrated Retrieve shows `status=unverified`, a `tax_info.verification.document` requirement and `disabled_reason=requirements.past_due`. Use [[source-stripe-api-accounts-object#Requirements and field visibility]] for the separate Account object field scope (guide raw lines 9–15, 32–223).\n\n- **Forms and TIN:** Standard W-8 collects more detail and supports selecting income types, while substitute W-8 collects basic information. Stripe checks W-9 TINs against the IRS database. Failure can make `individual.id_number` or `company.tax_id` due according to the business type. The guide says to listen for `account.updated` to check verification status instead of repeatedly calling Retrieve (lines 225–254, 499–501).\n- **Enforcement:** Configure `upfront`, `time_limits`, or `volume_limits` alone or together. The guide says a new limit replaces previous limits on the account. Limits in a combined configuration can trigger independently. The examples disable payouts or both payouts and payments until the requirement is satisfied. The combined example enforces at the first threshold and says submission of a form satisfies existing and future triggers in that example (lines 256–373).\n- **Collection routes:** Express Dashboard accounts receive a Stripe email and can complete forms there. Users without that Dashboard can use Connect Onboarding. The Dashboard settings example chooses **New accounts only** and the Standard or Substitute W-8 type. The testing guidance and its test TIN are sandbox-only. The capture establishes no live access, successful verification, or fulfillment of a particular requirement (lines 463–513).\n\n- [[source-stripe-connect-enable-w8-w9-tax-forms#November 2026 Connect W-8 and W-9 dashboard collection]] — Dated Connect Dashboard form collection setup and separately scoped W-8 or W-9 rules.\n\n- [[source-stripe-connect-enable-w8-w9-tax-forms#November 2026 connected account W-8 and W-9 submission]] — Connected account W-8 and W-9 submission, evidence and review.\n\n## Payout destinations and validation\n\nThe `external_account` parameter attaches a card or bank account for payouts. It accepts a token or a dictionary. By default, supplying one sets it as the default for its currency and deletes the previous default for that currency if present. To add a destination without replacing the existing per-currency default, Stripe directs callers to the separate bank account or card creation APIs. After an Account Link or Account Session is created, the reference limits this parameter's update to application-collected accounts (raw lines 226–229).\n\nSuccess returns an Account. An unknown ID or other issue can raise an API error. Some validations instead populate `requirements.errors` without raising an error. The example shows the changed metadata alongside an Account whose charges and payouts are disabled (raw lines 24–44, 88–105 and 246–248).\n\n- [[source-stripe-api-external-account-bank-accounts-create]] — Direct Create External Bank Account API.\n\n- [[raw/stripe-changelog-2016-02-29-creating-updating-account-validates-postal-code-2026-11-07]] — February 2016 archived postal-code validation for legal entities during Account create or update.\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-payouts]]\n- [[source-stripe-api-accounts]] — Accounts v1 overview\n- [[source-stripe-api-accounts-create]] and [[source-stripe-api-accounts-object]] — creation and response fields\n- [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] — onboarding start\n- [[source-stripe-accounts-v2-use-accounts-as-customers]] — Accounts v2 customer configuration\n\n## Raw Sources\n\n- [[raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29|December 29, 2026 · W-8 and W-9 additional verifications]]\n\n- [[raw/stripe-connect-additional-verifications-us-w8-w9-2026-11-07|Connect W-8 and W-9 Additional Verifications guide, 2026-11-07]]\n- [[raw/stripe-changelog-clover-2025-12-15-accounts-digital-attestation-2026-11-07|December 15, 2025 Clover Accounts v1 digital attestation changelog]]\n- [[raw/stripe-changelog-basil-2025-03-31-hosted-payment-method-save-2026-11-07|March 31, 2025 Basil Hosted Invoice Page payment method saving changelog]]\n- [[raw/stripe-changelog-basil-2025-06-30-accounts-proof-of-address-2026-11-07|June 30, 2025 Basil Accounts v1 proof of address changelog]]\n- [[raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07|Account statement descriptor and prefix defaults, API 2023-10-16]]\n- [[raw/stripe-api-accounts-update-2026-11-07|Update an account API reference, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "W-8 and W-9 collection is available in private preview for US businesses.",
+        "location": "L9"
+      },
+      {
+        "text": "\"us_w8_or_w9_tax_form\"",
+        "location": "L100"
+      },
+      {
+        "text": "When you set a new limit, it replaces previous limits set on your connected account.",
+        "location": "L262"
+      },
+      {
+        "text": "additional_verifications[us_w8_or_w9][w8][income_types][1]=royalties_patents",
+        "location": "L438"
+      },
+      {
+        "text": "Connected accounts with access to the Express Dashboard can complete their forms there, with:",
+        "location": "L467"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2621-route",
+          "target_path": "wiki/concepts/stripe-tax-reporting-forms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-accounts-update#December 29, 2026 · W-8 and W-9 additional verifications|W-8 and W-9 additional verifications]] — Stripe Connect Accounts v1 private-preview guide for US platforms requesting W-8 or W-9 certification from connected accounts and configuring enforcement.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29.md",
+    "raw_sha256": "06a51123d1c55a7f0c4aa3b9271220cb1d0a964db14e7e8d1be4df254e5f8163",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2621",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept contains no stale instruction for this Accounts v1 workflow. The source and both standalone answers are grounded in the November 7 and December 29, 2026 captures. Both preserve the US private-preview restriction, Accounts v2 exclusion, platform and connected-account roles, enforcement conditions and TIN monitoring advice. The comparison accurately distinguishes revised Retrieve identifiers and standard W-8 income examples from runtime changes, and explains the omitted email assurance and Dashboard setup sequence without inferring changed service behavior. The substitute W-8 recommendation and three independent enforcement triggers remain correctly qualified. All five quotes match their December locations. The dated evidence link, historical attachment and reciprocal caption are correctly scoped and placed. Independent review found no material omission or conflict, consistent with the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2621-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:43:22+00:00",
+    "job": "S2621",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fc9624d3af06a73abc8f689464e590520de77e0b49fcf4ccdc2687b0dbba660f",
+    "deadline": 165,
+    "bytes": 118458,
+    "thread_sha256": "c55ee65f446d9b4443bbad40fdbc9618283aa9221787ac1470488952edebb676",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 37270,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-30T14:43:36+00:00",
+    "elapsed": 14.710833041928709,
+    "answer": "cb082c3509b87ccaae7526b9ea6657e3118ef531bf8ece0cfbdb242a83cbeb8f"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:43:22+00:00",
+    "job": "S2621",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fc9624d3af06a73abc8f689464e590520de77e0b49fcf4ccdc2687b0dbba660f",
+    "deadline": 165,
+    "bytes": 118458,
+    "thread_sha256": "c55ee65f446d9b4443bbad40fdbc9618283aa9221787ac1470488952edebb676",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 37270,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-30T14:43:36+00:00",
+    "elapsed": 14.710833041928709,
+    "answer": "cb082c3509b87ccaae7526b9ea6657e3118ef531bf8ece0cfbdb242a83cbeb8f"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2621",
+    "attempt": 1,
+    "at": "2026-12-30T14:43:36+00:00",
+    "topic": "wiki/concepts/stripe-tax-reporting-forms.md",
+    "comparison": "a09851b52fdaeec892b4ce030a67b1c72aae5c9dbcdabf49e417d7ac63cf8c03",
+    "review": "cb082c3509b87ccaae7526b9ea6657e3118ef531bf8ece0cfbdb242a83cbeb8f",
+    "reason": "Topic clear. The existing concept contains no stale instruction for this Accounts v1 workflow. The source and both standalone answers are grounded in the November 7 and December 29, 2026 captures. Both preserve the US private-preview restriction, Accounts v2 exclusion, platform and connected-account roles, enforcement conditions and TIN monitoring advice. The comparison accurately distinguishes revised Retrieve identifiers and standard W-8 income examples from runtime changes, and explains the omitted email assurance and Dashboard setup sequence without inferring changed service behavior. The substitute W-8 recommendation and three independent enforcement triggers remain correctly qualified. All five quotes match their December locations. The dated evidence link, historical attachment and reciprocal caption are correctly scoped and placed. Independent review found no material omission or conflict, consistent with the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "W-8 and W-9 collection is available in private preview for US businesses."
+      },
+      {
+        "line": 100,
+        "text": "\"us_w8_or_w9_tax_form\""
+      },
+      {
+        "line": 262,
+        "text": "When you set a new limit, it replaces previous limits set on your connected account."
+      },
+      {
+        "line": 438,
+        "text": "additional_verifications[us_w8_or_w9][w8][income_types][1]=royalties_patents"
+      },
+      {
+        "line": 467,
+        "text": "Connected accounts with access to the Express Dashboard can complete their forms there, with:"
+      }
+    ],
+    "summary": "Platforms can use Accounts v1 to require a connected account to certify tax documentation and configure when Stripe disables payouts or both payouts and payments if the requirement remains unmet. The December 29, 2026 guide limits this workflow to private preview for US businesses and excludes Accounts v2.",
+    "details": "- Request access through the Stripe account team or Stripe Sales. Set `additional_verifications.us_w8_or_w9.requested=true` on Account Create or Update. Set it to `false` on Update to remove the requirement. The December Retrieve examples show `us_w8_or_w9_tax_form` in both account and additional-verification requirements, with `status=unverified` and `disabled_reason=requirements.past_due`.\n- Non-US taxpayers use W-8. Standard W-8 supports income types and treaty claims, while substitute W-8 collects basic details and is recommended for most platforms. Stripe checks US taxpayers’ W-9 TINs against IRS records. A failed check makes `individual.id_number` or `company.tax_id` due according to business type. Monitor `account.updated` for TIN status. Repeated Account retrieval is unreliable and risks rate limiting.\n- Set `upfront`, `time_limits` or `volume_limits` separately or together. A new limit replaces previous limits. Combined limits can trigger independently. In the three-trigger example, missing documentation disables payouts at 600 USD in payment volume and both payments and payouts at 3,000 USD or 60 days of account age. Stripe acts on the first trigger, and providing a form satisfies all triggers in that example.\n- Connected accounts can complete forms in the Express Dashboard if they have access. Otherwise, platforms can direct users to Connect Onboarding. The guide points to separate Dashboard instructions for enabling collection and setting defaults. The W-9 test TIN `000000000` is for sandbox testing.",
+    "change": "On November 7, 2026, the typed and typeless Retrieve examples used `tax_info.verification.document` in `currently_due`, `eventually_due` and `past_due` at both requirement levels. On December 29, 2026, they use `us_w8_or_w9_tax_form` in the same arrays. The illustrated unverified status and past-due reason remain unchanged (both captures, lines 92–139 and 151–198). Both standard W-8 Create examples replace `services_compensation` with `royalties_patents` as the second income type, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These edits change the examples without establishing a runtime migration or removal of an API value. November explicitly said Stripe automatically emailed Express Dashboard accounts about requirements and showed a Dashboard setup sequence selecting **New accounts only** (lines 465–472 and 488–497). December retains Express form completion, omits the notification statement and links to separate instructions for enabling collection and setting defaults (lines 465–472 and 488–490). The omissions establish neither that emails stopped nor that automatic collection defaults changed. Both captures retain the `account.updated` advice and the warning against repeated retrieval (line 254).",
+    "locator": "December 29, 2026 lines 7–22 for preview and taxpayer scope, 32–223 for Accounts v1 requests and status examples, 225–254 for W-8 configuration and W-9 TIN checks, 256–420 for enforcement, 422–461 for standard W-8 income examples and 463–506 for collection, webhooks and sandbox testing.",
+    "caption": "Stripe Connect Accounts v1 private-preview guide for US platforms requesting W-8 or W-9 certification from connected accounts and configuring enforcement.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide describes a private preview for US businesses. Platforms can request access through their Stripe account team or Stripe Sales. Accounts v2 is excluded. On Accounts v1 Create or Update, set `additional_verifications.us_w8_or_w9.requested=true` to require certified documentation from a connected account. Set it to `false` on Update to remove the requirement. The Create examples request `transfers` and `card_payments` without identifying them as general prerequisites (lines 7–15, 32–75 and 215–223). Non-US taxpayers complete W-8 and US taxpayers complete W-9. Connected accounts with Express Dashboard access can complete forms there. Platforms can direct others to Connect Onboarding (lines 17–22 and 463–486). The platform can configure immediate, time or processing-volume limits, separately or together. A new limit replaces earlier limits. If documentation remains outstanding when a limit triggers, Stripe can disable payouts or both payouts and payments until the requirement is satisfied (lines 256–355 and 361–373). Requesting a form does not confirm verification. The Retrieve examples show `us_w8_or_w9_tax_form` due and `status=unverified`. Stripe checks W-9 TINs against IRS records. Failure makes `individual.id_number` or `company.tax_id` currently due or past due according to business type. Listen for `account.updated` to check TIN status because repeated retrieval is unreliable and can cause rate limiting (lines 92–139, 151–198, 245–254 and 492–494).",
+      "The December 29, 2026 Accounts v1 Retrieve examples show `us_w8_or_w9_tax_form` where November 7, 2026 showed `tax_info.verification.document`. This affects `currently_due`, `eventually_due` and `past_due` in both `requirements` and `additional_verifications.us_w8_or_w9.requirements` for typed and typeless accounts. Both dates show `status=unverified` and `disabled_reason=requirements.past_due` (both captures, lines 92–139 and 151–198). Platforms comparing responses with the guide should recognize the revised example identifier. The request flag remains `additional_verifications.us_w8_or_w9.requested`, and both dates restrict the workflow to private preview for US businesses using Accounts v1, excluding Accounts v2 (both captures, lines 9–15, 67–75 and 215–223). Both standard W-8 Create examples change the second income type from `services_compensation` in November to `royalties_patents` in December, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These example changes establish neither a live API migration nor removal of the earlier income value. November said Stripe automatically emailed connected accounts with Express Dashboard access about requirements and showed platforms selecting **New accounts only** during Dashboard setup (November lines 465–472 and 488–497). December still describes Express completion but omits the email statement and refers platforms to separate Dashboard instructions for enabling collection and setting defaults (December lines 465–472 and 488–490). This guide no longer supplies an automatic notification assurance or that setup sequence. It does not establish that emails stopped or that defaults changed. The advice to monitor `account.updated` for TIN verification and avoid repeated retrieval remains unchanged (both captures, line 254)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:42:33+00:00",
+    "job": "S2621",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "471fe3f44d6653c29defe1090111f4e1a406caac589c622e53feab0ebf2ee454",
+    "deadline": 165,
+    "bytes": 90983,
+    "thread_sha256": "b6853dbafccc26c7374cf854b3495a928c9ecf7343a37a64c0d44577cf3e60bf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30864,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1617,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:43:22+00:00",
+    "elapsed": 48.82527137477882,
+    "answer": "b694cb82308e0815e927f8f71846f378bd4f60cbb1e90152153082ac0b8aa6ce"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:42:33+00:00",
+    "job": "S2621",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "471fe3f44d6653c29defe1090111f4e1a406caac589c622e53feab0ebf2ee454",
+    "deadline": 165,
+    "bytes": 90983,
+    "thread_sha256": "b6853dbafccc26c7374cf854b3495a928c9ecf7343a37a64c0d44577cf3e60bf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30864,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1617,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:43:22+00:00",
+    "elapsed": 48.82527137477882,
+    "answer": "b694cb82308e0815e927f8f71846f378bd4f60cbb1e90152153082ac0b8aa6ce"
+  },
+  "source/approved.json": {
+    "job": "S2621",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2621",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Update a Connect Account with Accounts v1\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/accounts/update\"\nraw_files:\n  - \"stripe-connect-additional-verifications-us-w8-w9-2026-12-29.md\"\n  - \"stripe-connect-additional-verifications-us-w8-w9-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-12-15-accounts-digital-attestation-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-hosted-payment-method-save-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-06-30-accounts-proof-of-address-2026-11-07.md\"\n  - \"stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md\"\n  - \"stripe-api-accounts-update-2026-11-07.md\"\ntags: [stripe, connect, accounts-v1, connected-accounts, onboarding, payouts]\n---\n\n## December 29, 2026 · W-8 and W-9 additional verifications\n\nPlatforms can use Accounts v1 to require a connected account to certify tax documentation and configure when Stripe disables payouts or both payouts and payments if the requirement remains unmet. The December 29, 2026 guide limits this workflow to private preview for US businesses and excludes Accounts v2.\n\n- Request access through the Stripe account team or Stripe Sales. Set `additional_verifications.us_w8_or_w9.requested=true` on Account Create or Update. Set it to `false` on Update to remove the requirement. The December Retrieve examples show `us_w8_or_w9_tax_form` in both account and additional-verification requirements, with `status=unverified` and `disabled_reason=requirements.past_due`.\n- Non-US taxpayers use W-8. Standard W-8 supports income types and treaty claims, while substitute W-8 collects basic details and is recommended for most platforms. Stripe checks US taxpayers’ W-9 TINs against IRS records. A failed check makes `individual.id_number` or `company.tax_id` due according to business type. Monitor `account.updated` for TIN status. Repeated Account retrieval is unreliable and risks rate limiting.\n- Set `upfront`, `time_limits` or `volume_limits` separately or together. A new limit replaces previous limits. Combined limits can trigger independently. In the three-trigger example, missing documentation disables payouts at 600 USD in payment volume and both payments and payouts at 3,000 USD or 60 days of account age. Stripe acts on the first trigger, and providing a form satisfies all triggers in that example.\n- Connected accounts can complete forms in the Express Dashboard if they have access. Otherwise, platforms can direct users to Connect Onboarding. The guide points to separate Dashboard instructions for enabling collection and setting defaults. The W-9 test TIN `000000000` is for sandbox testing.\n\nOn November 7, 2026, the typed and typeless Retrieve examples used `tax_info.verification.document` in `currently_due`, `eventually_due` and `past_due` at both requirement levels. On December 29, 2026, they use `us_w8_or_w9_tax_form` in the same arrays. The illustrated unverified status and past-due reason remain unchanged (both captures, lines 92–139 and 151–198). Both standard W-8 Create examples replace `services_compensation` with `royalties_patents` as the second income type, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These edits change the examples without establishing a runtime migration or removal of an API value. November explicitly said Stripe automatically emailed Express Dashboard accounts about requirements and showed a Dashboard setup sequence selecting **New accounts only** (lines 465–472 and 488–497). December retains Express form completion, omits the notification statement and links to separate instructions for enabling collection and setting defaults (lines 465–472 and 488–490). The omissions establish neither that emails stopped nor that automatic collection defaults changed. Both captures retain the `account.updated` advice and the warning against repeated retrieval (line 254).\n\nEvidence — [[raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29|W-8 and W-9 additional verifications, December 29]] · December 29, 2026 lines 7–22 for preview and taxpayer scope, 32–223 for Accounts v1 requests and status examples, 225–254 for W-8 configuration and W-9 TIN checks, 256–420 for enforcement, 422–461 for standard W-8 income examples and 463–506 for collection, webhooks and sandbox testing.\n\nRelated — [[stripe]] · [[stripe-tax-reporting-forms]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 Accounts v1 reference documents `POST /v1/accounts/{id}` for updating a connected Account. The ID is required. It updates provided parameters and preserves omitted ones. The metadata example uses `Stripe-Version: 2026-10-28.endive`. The guide directs users updating their own Stripe account to the Dashboard (raw lines 5–21 and 186–189).\n\n## Onboarding and field restrictions\n\nFor `controller.requirement_collection=application`, including Custom accounts, the reference says the platform can update account information. For Stripe-collected accounts, including Standard and Express, creating an Account Link or Account Session to start onboarding restricts later changes. It documents conditional restrictions for `business_type`, `company`, `external_account` and `individual`. It describes `tos_acceptance` updates as limited to application-collected accounts. The capability parameter is labeled optional and the accompanying text says it is required for Dashboard type `none`. A requested capability remains inactive until its requirements are provided and Stripe verifies them (raw lines 7–13, 197–213, 226–235 and 243–244).\n\n- [[source-stripe-api-capabilities-update]] — Account Capability update endpoint.\n\n- [[source-stripe-api-persons-update]] — Update a Person on the connected account. Person and Account fields have separate scope.\n\n- [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.\n\n- [[source-stripe-api-tokens-create-pii]] — Separate PII Token creation and Social Security number handling.\n\n- [[raw/stripe-changelog-2015-08-07-stripe-ensures-tos-acceptance-date-valid-timestamp-2026-11-07]] — August 2015 archived `tos_acceptance[date]` timestamp validation.\n\n- [[source-stripe-api-accounts-object#February 2019 Account field refactor]] — 2019-02-19 archived Stripe API reference. Account legal entity, requirements and settings migration.\n\n- [[source-stripe-api-accounts-object#August 2022 invalid terms acceptance error]] — 2022-08-01 reference. Historical Account terms-acceptance error code.\n\n- [[source-stripe-api-accounts-object#October 2024 Acacia Account pricing groups]] — 2024-10-28.acacia reference. Connected Account pricing group assignment and readback.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia directorship declaration]] — 2025-01-27.acacia reference. Versioned directorship declaration fields in Accounts v1.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia ownership exemption reason]] — 2025-01-27.acacia reference. Accounts v1 ownership exemption reason and verification scope.\n\n- [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document]] — 2025-01-27.acacia reference. Accounts v1 proof_of_ultimate_beneficial_ownership request fields.\n\n- [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.\n\n- [[raw/stripe-changelog-basil-2025-05-28-adds-pix-capability-for-us-sellers-2026-11-07]] — 2025-05-28.basil reference. Historical US Connect Pix capability request for Brazilian buyer coverage.\n\n- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding]] — 2025-08-27.basil reference. PayPay merchant settings and capability additions for Accounts v1.\n\n- [[source-stripe-api-accounts-object#September 2025 Clover business type verification error]] — 2025-09-30.clover reference. Dated business type verification error and REST and SDK coverage.\n\n- [[source-stripe-api-accounts-object#October 2025 Clover Accounts v1 representative declaration]] — 2025-10-29.clover reference. Dated Accounts v1 representative declaration and exact REST scope.\n\n- [[source-stripe-paypay#January 2026 preview PayPay Accounts v1 onboarding parameters]] — 2026-01-28.preview reference. Dated PayPay accounts onboarding fields and scope.\n\n- [[source-stripe-api-capabilities#April 2026 Dahlia app distribution capability]] — 2026-04-22.dahlia reference. Dated app distribution capability and exact Account coverage.\n\n- [[source-stripe-api-accounts-object#July 2026 Dahlia Singapore Accounts v1 company addresses]] — 2026-07-29.dahlia reference. Dated Singapore Accounts v1 company address fields and API scopes.\n\n- [[source-stripe-connect-dashboard#November 2026 Connect Dashboard status badges and branding]] — Dated Dashboard badges, review status and branding controls.\n\n- [[source-stripe-connect-setting-mcc#November 2026 Connect merchant category codes]] — Connect merchant category codes, platform updates and collection responsibility.\n\n- [[source-stripe-connect-update-verified-information#November 2026 Connect verified information updates]] — Dated updates to verified connected account identities and associated requirements.\n\n- [[source-stripe-connect-api-onboarding#November 2026 connected account service agreement updates]] — Platform-collected acceptance and reacceptance with v1 disclosure requirements.\n\n- [[source-stripe-issuing-connect-inactive-accounts-management]] — November 2026 Stripe guide — Inactive connected accounts offboarding.\n\n### October 2023 Account statement descriptor defaults\n\nFor API version `2023-10-16`, the Accounts changelog says that when the statement descriptor is unset, Stripe defaults it from the first eligible field supplied in this priority order (Changelog raw lines 9–17 and 21–28).\n\n1. `business_profile.name`\n2. `business_profile.url`\n3. `company.name`, or `individual.first_name` and `individual.last_name`, depending on `business_type`\n\nThe default requires a supplied field from that list. For existing accounts, the note says the change applies only when a dependent field is updated. `settings.card_payments.statement_descriptor_prefix` defaults to a shortened `settings.payments.statement_descriptor` whenever that descriptor is explicitly updated or defaulted. See the separate [[source-stripe-api-accounts-create|Account Create]] and [[source-stripe-api-accounts-object|Account Object]] references for creation and returned fields.\n\n- [[source-stripe-connect-charges#November 2026 Connect statement descriptor resolution]] — Connect statement descriptor account resolution and dynamic suffix fields.\n\n- [[source-stripe-get-started-account-statement-descriptors#November 2026 Stripe account statement descriptors]] — Direct-account descriptor validation, payment and subscription precedence and Japanese script scope.\n\n### March 2025 Basil Hosted Invoice Page payment method saving\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil`. It adds an Accounts v1 control for whether payment methods are saved for future use after a customer makes a one-time invoice payment through the Hosted Invoice Page (changelog raw lines 5–13, 69–76).\n\nThe REST table adds the child `settings.invoices.hosted_payment_method_save` to both Account Update and the Account object. The Account Create row names only the parent `settings.invoices`. SDK binding rows differ and are separate from the REST surface. The changelog leaves the setting’s values, default, consent and eligibility rules, and successful-saving or reuse outcomes unspecified (changelog raw lines 17–65). For separate controls, see [[source-stripe-invoicing-link#Enable Link on the Hosted Invoice Page|Link display on the Hosted Invoice Page]] and [[source-stripe-invoicing-link#Invoice-Specific Payment Methods|payment method choices for an individual invoice]]. See [[source-stripe-api-accounts-object|Account object]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n- [[source-stripe-invoicing-hosted-invoice-page#November 2026 Stripe Hosted Invoice Page]] — Hosted Invoice Page access, status and payment options.\n\n### June 2025 Basil Accounts v1 proof of address\n\nThe `2025-06-30.basil` changelog adds `documents.proof_of_address` to the Accounts v1 Create and Update requests. It describes platforms collecting documents from connected accounts and submitting them to Stripe to demonstrate physical presence for address validation. The REST table links to the respective Create and Update request `documents` anchors. The direct REST upgrade used `Stripe-Version: 2025-06-30.basil`. (June v1 raw lines 7–21 and 63–72.)\n\nSee [[source-stripe-api-accounts-create#Controller, capabilities, and field update restrictions|Accounts v1 Create restrictions]] for the separate creation guidance. The separately dated [[source-stripe-api-v2-core-accounts-object#June 2025 Accounts v2 proof of address preview|Accounts v2 proof of address preview]] documents `2025-06-30.preview` and places the field under business identity documents, with its own object and operation link scopes. The v1 release provides no list of accepted document types or evidence of a completed verification.\n\n### December 2025 Clover Accounts v1 digital attestation\n\nThe December 15, 2025 Clover release documents digital attestation for proof of registration and ultimate beneficial ownership in European onboarding. In its attestation path, an authorized signer can electronically sign the agreement as an alternative to uploading physical documents. Send the signing [[source-stripe-api-persons-object#Identity and scoped fields|Person]] ID at `documents.proof_of_registration.signer.person` or `documents.proof_of_ultimate_beneficial_ownership.signer.person`, according to the document. The Person must be authorized to sign on the business's behalf and have `first_name` and `last_name` set. The release does not supply a country matrix, agreement format, signing and attachment sequence, validation errors, or evidence of successful verification. (December changelog lines 9–20.)\n\nThe REST table adds `signer` on both document branches in [[source-stripe-api-accounts-create#Controller, capabilities, and field update restrictions|Accounts v1 Create]] and Update. Ruby, Python, PHP, Java and Node.js show Create and Update bindings. Go and .NET show document parameter types linked to Update only. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. For the separately dated document submission path see [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document|January 2025 Acacia beneficial ownership document]]. (Lines 24–81.)\n\n### November 2026 Connect W-8 and W-9 requirements guide\n\nThe November 7, 2026 Connect guide documents private-preview W-8 and W-9 collection for US businesses through Accounts v1 and explicitly excludes Accounts v2. Set `additional_verifications.us_w8_or_w9.requested=true` on Account Create or Update, or `false` to remove the requirement. The typed and controller-property examples both use Accounts v1. The illustrated Retrieve shows `status=unverified`, a `tax_info.verification.document` requirement and `disabled_reason=requirements.past_due`. Use [[source-stripe-api-accounts-object#Requirements and field visibility]] for the separate Account object field scope (guide raw lines 9–15, 32–223).\n\n- **Forms and TIN:** Standard W-8 collects more detail and supports selecting income types, while substitute W-8 collects basic information. Stripe checks W-9 TINs against the IRS database. Failure can make `individual.id_number` or `company.tax_id` due according to the business type. The guide says to listen for `account.updated` to check verification status instead of repeatedly calling Retrieve (lines 225–254, 499–501).\n- **Enforcement:** Configure `upfront`, `time_limits`, or `volume_limits` alone or together. The guide says a new limit replaces previous limits on the account. Limits in a combined configuration can trigger independently. The examples disable payouts or both payouts and payments until the requirement is satisfied. The combined example enforces at the first threshold and says submission of a form satisfies existing and future triggers in that example (lines 256–373).\n- **Collection routes:** Express Dashboard accounts receive a Stripe email and can complete forms there. Users without that Dashboard can use Connect Onboarding. The Dashboard settings example chooses **New accounts only** and the Standard or Substitute W-8 type. The testing guidance and its test TIN are sandbox-only. The capture establishes no live access, successful verification, or fulfillment of a particular requirement (lines 463–513).\n\n- [[source-stripe-connect-enable-w8-w9-tax-forms#November 2026 Connect W-8 and W-9 dashboard collection]] — Dated Connect Dashboard form collection setup and separately scoped W-8 or W-9 rules.\n\n- [[source-stripe-connect-enable-w8-w9-tax-forms#November 2026 connected account W-8 and W-9 submission]] — Connected account W-8 and W-9 submission, evidence and review.\n\n## Payout destinations and validation\n\nThe `external_account` parameter attaches a card or bank account for payouts. It accepts a token or a dictionary. By default, supplying one sets it as the default for its currency and deletes the previous default for that currency if present. To add a destination without replacing the existing per-currency default, Stripe directs callers to the separate bank account or card creation APIs. After an Account Link or Account Session is created, the reference limits this parameter's update to application-collected accounts (raw lines 226–229).\n\nSuccess returns an Account. An unknown ID or other issue can raise an API error. Some validations instead populate `requirements.errors` without raising an error. The example shows the changed metadata alongside an Account whose charges and payouts are disabled (raw lines 24–44, 88–105 and 246–248).\n\n- [[source-stripe-api-external-account-bank-accounts-create]] — Direct Create External Bank Account API.\n\n- [[raw/stripe-changelog-2016-02-29-creating-updating-account-validates-postal-code-2026-11-07]] — February 2016 archived postal-code validation for legal entities during Account create or update.\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-payouts]]\n- [[source-stripe-api-accounts]] — Accounts v1 overview\n- [[source-stripe-api-accounts-create]] and [[source-stripe-api-accounts-object]] — creation and response fields\n- [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] — onboarding start\n- [[source-stripe-accounts-v2-use-accounts-as-customers]] — Accounts v2 customer configuration\n\n## Raw Sources\n\n- [[raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29|December 29, 2026 · W-8 and W-9 additional verifications]]\n\n- [[raw/stripe-connect-additional-verifications-us-w8-w9-2026-11-07|Connect W-8 and W-9 Additional Verifications guide, 2026-11-07]]\n- [[raw/stripe-changelog-clover-2025-12-15-accounts-digital-attestation-2026-11-07|December 15, 2025 Clover Accounts v1 digital attestation changelog]]\n- [[raw/stripe-changelog-basil-2025-03-31-hosted-payment-method-save-2026-11-07|March 31, 2025 Basil Hosted Invoice Page payment method saving changelog]]\n- [[raw/stripe-changelog-basil-2025-06-30-accounts-proof-of-address-2026-11-07|June 30, 2025 Basil Accounts v1 proof of address changelog]]\n- [[raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07|Account statement descriptor and prefix defaults, API 2023-10-16]]\n- [[raw/stripe-api-accounts-update-2026-11-07|Update an account API reference, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "W-8 and W-9 collection is available in private preview for US businesses.",
+          "location": "L9"
+        },
+        {
+          "text": "\"us_w8_or_w9_tax_form\"",
+          "location": "L100"
+        },
+        {
+          "text": "When you set a new limit, it replaces previous limits set on your connected account.",
+          "location": "L262"
+        },
+        {
+          "text": "additional_verifications[us_w8_or_w9][w8][income_types][1]=royalties_patents",
+          "location": "L438"
+        },
+        {
+          "text": "Connected accounts with access to the Express Dashboard can complete their forms there, with:",
+          "location": "L467"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2621-route",
+            "target_path": "wiki/concepts/stripe-tax-reporting-forms.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-accounts-update#December 29, 2026 · W-8 and W-9 additional verifications|W-8 and W-9 additional verifications]] — Stripe Connect Accounts v1 private-preview guide for US platforms requesting W-8 or W-9 certification from connected accounts and configuring enforcement.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29.md",
+      "raw_sha256": "06a51123d1c55a7f0c4aa3b9271220cb1d0a964db14e7e8d1be4df254e5f8163",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "W-8 and W-9 collection is available in private preview for US businesses."
+        },
+        {
+          "line": 100,
+          "text": "\"us_w8_or_w9_tax_form\""
+        },
+        {
+          "line": 262,
+          "text": "When you set a new limit, it replaces previous limits set on your connected account."
+        },
+        {
+          "line": 438,
+          "text": "additional_verifications[us_w8_or_w9][w8][income_types][1]=royalties_patents"
+        },
+        {
+          "line": 467,
+          "text": "Connected accounts with access to the Express Dashboard can complete their forms there, with:"
+        }
+      ],
+      "summary": "Platforms can use Accounts v1 to require a connected account to certify tax documentation and configure when Stripe disables payouts or both payouts and payments if the requirement remains unmet. The December 29, 2026 guide limits this workflow to private preview for US businesses and excludes Accounts v2.",
+      "details": "- Request access through the Stripe account team or Stripe Sales. Set `additional_verifications.us_w8_or_w9.requested=true` on Account Create or Update. Set it to `false` on Update to remove the requirement. The December Retrieve examples show `us_w8_or_w9_tax_form` in both account and additional-verification requirements, with `status=unverified` and `disabled_reason=requirements.past_due`.\n- Non-US taxpayers use W-8. Standard W-8 supports income types and treaty claims, while substitute W-8 collects basic details and is recommended for most platforms. Stripe checks US taxpayers’ W-9 TINs against IRS records. A failed check makes `individual.id_number` or `company.tax_id` due according to business type. Monitor `account.updated` for TIN status. Repeated Account retrieval is unreliable and risks rate limiting.\n- Set `upfront`, `time_limits` or `volume_limits` separately or together. A new limit replaces previous limits. Combined limits can trigger independently. In the three-trigger example, missing documentation disables payouts at 600 USD in payment volume and both payments and payouts at 3,000 USD or 60 days of account age. Stripe acts on the first trigger, and providing a form satisfies all triggers in that example.\n- Connected accounts can complete forms in the Express Dashboard if they have access. Otherwise, platforms can direct users to Connect Onboarding. The guide points to separate Dashboard instructions for enabling collection and setting defaults. The W-9 test TIN `000000000` is for sandbox testing.",
+      "change": "On November 7, 2026, the typed and typeless Retrieve examples used `tax_info.verification.document` in `currently_due`, `eventually_due` and `past_due` at both requirement levels. On December 29, 2026, they use `us_w8_or_w9_tax_form` in the same arrays. The illustrated unverified status and past-due reason remain unchanged (both captures, lines 92–139 and 151–198). Both standard W-8 Create examples replace `services_compensation` with `royalties_patents` as the second income type, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These edits change the examples without establishing a runtime migration or removal of an API value. November explicitly said Stripe automatically emailed Express Dashboard accounts about requirements and showed a Dashboard setup sequence selecting **New accounts only** (lines 465–472 and 488–497). December retains Express form completion, omits the notification statement and links to separate instructions for enabling collection and setting defaults (lines 465–472 and 488–490). The omissions establish neither that emails stopped nor that automatic collection defaults changed. Both captures retain the `account.updated` advice and the warning against repeated retrieval (line 254).",
+      "locator": "December 29, 2026 lines 7–22 for preview and taxpayer scope, 32–223 for Accounts v1 requests and status examples, 225–254 for W-8 configuration and W-9 TIN checks, 256–420 for enforcement, 422–461 for standard W-8 income examples and 463–506 for collection, webhooks and sandbox testing.",
+      "caption": "Stripe Connect Accounts v1 private-preview guide for US platforms requesting W-8 or W-9 certification from connected accounts and configuring enforcement.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide describes a private preview for US businesses. Platforms can request access through their Stripe account team or Stripe Sales. Accounts v2 is excluded. On Accounts v1 Create or Update, set `additional_verifications.us_w8_or_w9.requested=true` to require certified documentation from a connected account. Set it to `false` on Update to remove the requirement. The Create examples request `transfers` and `card_payments` without identifying them as general prerequisites (lines 7–15, 32–75 and 215–223). Non-US taxpayers complete W-8 and US taxpayers complete W-9. Connected accounts with Express Dashboard access can complete forms there. Platforms can direct others to Connect Onboarding (lines 17–22 and 463–486). The platform can configure immediate, time or processing-volume limits, separately or together. A new limit replaces earlier limits. If documentation remains outstanding when a limit triggers, Stripe can disable payouts or both payouts and payments until the requirement is satisfied (lines 256–355 and 361–373). Requesting a form does not confirm verification. The Retrieve examples show `us_w8_or_w9_tax_form` due and `status=unverified`. Stripe checks W-9 TINs against IRS records. Failure makes `individual.id_number` or `company.tax_id` currently due or past due according to business type. Listen for `account.updated` to check TIN status because repeated retrieval is unreliable and can cause rate limiting (lines 92–139, 151–198, 245–254 and 492–494).",
+        "The December 29, 2026 Accounts v1 Retrieve examples show `us_w8_or_w9_tax_form` where November 7, 2026 showed `tax_info.verification.document`. This affects `currently_due`, `eventually_due` and `past_due` in both `requirements` and `additional_verifications.us_w8_or_w9.requirements` for typed and typeless accounts. Both dates show `status=unverified` and `disabled_reason=requirements.past_due` (both captures, lines 92–139 and 151–198). Platforms comparing responses with the guide should recognize the revised example identifier. The request flag remains `additional_verifications.us_w8_or_w9.requested`, and both dates restrict the workflow to private preview for US businesses using Accounts v1, excluding Accounts v2 (both captures, lines 9–15, 67–75 and 215–223). Both standard W-8 Create examples change the second income type from `services_compensation` in November to `royalties_patents` in December, retaining `royalties_copyrights` first (both captures, lines 436–438 and 456–458). These example changes establish neither a live API migration nor removal of the earlier income value. November said Stripe automatically emailed connected accounts with Express Dashboard access about requirements and showed platforms selecting **New accounts only** during Dashboard setup (November lines 465–472 and 488–497). December still describes Express completion but omits the email statement and refers platforms to separate Dashboard instructions for enabling collection and setting defaults (December lines 465–472 and 488–490). This guide no longer supplies an automatic notification assurance or that setup sequence. It does not establish that emails stopped or that defaults changed. The advice to monitor `account.updated` for TIN verification and avoid repeated retrieval remains unchanged (both captures, line 254)."
+      ]
+    },
+    "review": {
+      "job_id": "S2621",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept contains no stale instruction for this Accounts v1 workflow. The source and both standalone answers are grounded in the November 7 and December 29, 2026 captures. Both preserve the US private-preview restriction, Accounts v2 exclusion, platform and connected-account roles, enforcement conditions and TIN monitoring advice. The comparison accurately distinguishes revised Retrieve identifiers and standard W-8 income examples from runtime changes, and explains the omitted email assurance and Dashboard setup sequence without inferring changed service behavior. The substitute W-8 recommendation and three independent enforcement triggers remain correctly qualified. All five quotes match their December locations. The dated evidence link, historical attachment and reciprocal caption are correctly scoped and placed. Independent review found no material omission or conflict, consistent with the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2621-route"
+      ]
+    },
+    "review_sha256": "cb082c3509b87ccaae7526b9ea6657e3118ef531bf8ece0cfbdb242a83cbeb8f",
+    "worker_sha256": "b694cb82308e0815e927f8f71846f378bd4f60cbb1e90152153082ac0b8aa6ce",
+    "baseline": "ee6996fcbcd4d2dd88d29880e86106ff673eb6f4d242bd6736c2f22a291f1b24"
+  }
+}

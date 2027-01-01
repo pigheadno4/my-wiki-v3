@@ -1,0 +1,85 @@
+{
+  "job_id": "api-v2-money-management-outbound-payments-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/money-management/outbound-payments/create",
+  "raw_path": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md",
+  "raw_sha256": "3f6d85ac2edac4d6ee6d520ac9570b5c924a1a71fe41777248d6e55f17b1175d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 125
+    },
+    {
+      "start": 126,
+      "end": 192
+    }
+  ],
+  "quotes": [
+    {
+      "text": "From which FinancialAccount and BalanceType to pull funds from.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md:82"
+    },
+    {
+      "text": "Required where recipient-name verification is mandated before creating an OutboundPayment.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md:97"
+    },
+    {
+      "text": "Must be between 3 and 22 characters long for most destinations (500 for FinancialAccount destinations), and not contain profanity.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md:100"
+    },
+    {
+      "text": "the provided recipient verification has been used for another payment.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md:155"
+    },
+    {
+      "text": "an outbound payment requires upfront fee and FX disclosure, and a Payout Intent with an FX Quote is available to review them before confirming the payment.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md:162"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Account Approvals line 798 and Treasury Outbound Payments v1 lines 1439–1453",
+      "finding": "Provider has exact v1 Create and lifecycle routes plus general approvals, without a matching v2 Create."
+    },
+    {
+      "path": "wiki/concepts/stripe-treasury-money-movement.md",
+      "scope": "Overview and Outbound Payments lines 8–12 and 28–37",
+      "finding": "Specifies v1 context and v2 direction for new integrations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-outbound-payments-create.md",
+      "scope": "Create and fund an OutboundPayment lines 12–18",
+      "finding": "The older API uses different inputs and network-specific descriptor limits."
+    },
+    {
+      "path": "wiki/sources/source-stripe-account-approvals.md",
+      "scope": "Rule and reviewer scope lines 16–21",
+      "finding": "Covers scoped creation governance, while this v2 capture lists endpoint approval failure classes."
+    }
+  ],
+  "findings": [
+    "v2 Create takes required amount, from and to objects, with optional description, metadata, notification, descriptor and conditionally required RecipientVerification. Descriptor limits are 3–22 characters for most destinations (500 for FinancialAccounts) and no profanity.",
+    "Errors cover recipient configuration/capabilities, source account and balance, payout method/network/currency, recipient verification (including consumed, unacknowledged, expired, mismatched or outdated), quote requirements or mismatch, conditional Payout Intent with FX Quote and approvals/idempotency conflicts. delivery_options and payout_method_options are mutually exclusive per error description.",
+    "Bearer JSON fixture under Stripe-Version 2026-10-28.endive shows test-mode, cancelable=true and processing. The example is not a posting or destination arrival result."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The v2 funding and destination contract, conditional verification, quote/disclosure branches and bounded failure evidence differ from the existing v1 material.",
+  "proposed_routing": "Add this v2 operation under Treasury Outbound Payments in wiki/stripe-index.md and the Outbound Payments concept, retaining the separate v1 Create reference and linking verification and approval details as appropriate.",
+  "uncertainties": [
+    "The capture does not specify exact markets, account eligibility or thresholds for conditional verification/FX quote/disclosure requirements. Linked nested schemas and object detail are navigation. No successful funds arrival follows from the example."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/money-management/outbound-payments/create creates a v2 OutboundPayment with required amount, from (FinancialAccount and balance type context) and to (payout method destination) objects. RecipientVerification is required where recipient-name verification is mandated. The optional descriptor is 3–22 characters for most destinations and 500 for FinancialAccount destinations, without profanity (raw lines 76-104). Errors cover unavailable source/recipient or payout method, insufficient funds, constrained delivery, expired/mismatched quote, verification missing/consumed/unacknowledged/expired/mismatched/outdated, conditional Payout Intent for upfront disclosure, and approval or idempotency errors (raw lines 106-192). The Stripe-Version: 2026-10-28.endive JSON example shows a test-mode, cancelable, processing payment (raw lines 11-31 and raw lines 58-74). The applicable markets and eventual arrival are not established.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/v2/money-management/outbound-payments/create. The Treasury Money Movement concept and existing v1 Create source explain why integrations need a v2 route but do not establish these required nested objects, recipient-verification and FX conditions or status-coded failures (raw lines 76-104 and raw lines 128-192). Add a distinct v2 Create source linked from the Outbound Payments concept and provider index. Preserve conditional verification/quote and payout intent rules, the processing fixture, and nested query/object links as navigation beyond this capture (raw lines 58-104 and raw lines 153-162)."
+  }
+}

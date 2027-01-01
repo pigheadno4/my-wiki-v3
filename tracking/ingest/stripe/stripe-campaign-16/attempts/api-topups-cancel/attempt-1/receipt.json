@@ -1,0 +1,77 @@
+{
+  "job_id": "api-topups-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/topups/cancel",
+  "raw_path": "raw/stripe-api-topups-cancel-2026-11-07.md",
+  "raw_sha256": "6d12cfe41e2ec5927bf164e3108319ec2727119502ba26bb860fa36553dd3940",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 26
+    },
+    {
+      "start": 27,
+      "end": 53
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only pending top-ups can be canceled.",
+      "location": "raw/stripe-api-topups-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-topups-cancel-2026-11-07.md:21"
+    },
+    {
+      "text": "\"livemode\": false",
+      "location": "raw/stripe-api-topups-cancel-2026-11-07.md:38"
+    },
+    {
+      "text": "\"status\": \"canceled\"",
+      "location": "raw/stripe-api-topups-cancel-2026-11-07.md:41"
+    },
+    {
+      "text": "If the top-up is already canceled or can’t be canceled, an error is returned.",
+      "location": "raw/stripe-api-topups-cancel-2026-11-07.md:53"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 790–794",
+      "finding": "Indexes Balance read resources without top-up cancellation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance.md",
+      "scope": "Lines 13–23",
+      "finding": "Covers current account balance, events and payout context, with no cancellation rule."
+    },
+    {
+      "path": "raw/stripe-api-topups-2026-11-07.md",
+      "scope": "Lines 1–48 through EOF, URL and SHA matched S16 manifest",
+      "finding": "Lists the cancel route and topup.canceled event without the operation's pending-only state and repeat error rules."
+    }
+  ],
+  "findings": [
+    "POST /v1/topups/{id}/cancel can cancel only pending top-ups. Requires a string top-up ID and returns the canceled top-up. An already canceled or noncancelable top-up returns an error.",
+    "The `2026-10-28.endive` fixture creates a USD top-up before invoking cancellation. It shows non-live canceled status and null balance transaction, source and failure fields.",
+    "The Top-ups family identifies the route and event but does not state the cancelability gate."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The family lists Cancel, and existing Balance material does not cover resource state. The endpoint adds the operational pending-only and already-canceled error behavior.",
+  "proposed_routing": "Add a Cancel subsection to a Stripe Top-ups family source and link from the Balance route.",
+  "uncertainties": [
+    "The page does not identify error codes or document behavior of funds already in transit, fee effects, or live availability.",
+    "The response’s null balance transaction and failure fields are fixture values."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/topups/cancel documents POST `/v1/topups/{id}/cancel` for a pending top-up, using its required string ID. The sample first creates a USD top-up and then sends a secret-key request with `Stripe-Version: 2026-10-28.endive`. Success returns the canceled top-up. Already-canceled or otherwise noncancelable top-ups return an error. The non-live response shows `status: canceled` with null balance transaction, source and failure fields. It does not provide an error code or explain funds effects and settlement (raw lines 5-21, 26-42, 46-53).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/topups/cancel under a Stripe Top-ups family route from Balance. The family supplies cancel endpoint navigation and separately describes `topup.canceled`, but leaves the pending-only restriction and repeated-cancel error to this operation (family raw lines 25-32). Preserve those factual state and error boundaries, keep the null balance transaction and failure fields within the non-live example, and leave balance effects and detailed errors unresolved (Cancel raw lines 5-21, 26-42, 46-53)."
+  }
+}

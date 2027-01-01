@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S4150",
+    "stage": "source",
+    "raw_sha256": "7bd5bb4e84a3b21b129b0b733a90ec9e7d0e225236e00ce07406f1c4b9915d63",
+    "result_sha256": "3c8802390047d94a3798f6db20ea74e01a1ad8ce47d1fc06b16e2ca1eb5175d8",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S4150",
+    "receipt": "98f9ebde177877beb16a2b21a5a84099a2f44d28dfdb45cd1f64d5fae1ae169d",
+    "cues": "d80103402b846641c5b62aa5f887f6cfed189d1049169cdc9f8a47fd3cfdd7cc",
+    "findings": [],
+    "seconds": 0.018225375097244978
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "b982132cbd28322bd46bed3bb9aec7e7d02e1be69adbc610864626873656c9b9",
+    "initial": {
+      "attempt": 1,
+      "job": "S4150",
+      "receipt": "98f9ebde177877beb16a2b21a5a84099a2f44d28dfdb45cd1f64d5fae1ae169d",
+      "cues": "d80103402b846641c5b62aa5f887f6cfed189d1049169cdc9f8a47fd3cfdd7cc",
+      "findings": [],
+      "seconds": 0.006048208102583885
+    },
+    "clock": 1820739.925956583
+  },
+  "source/1/input.json": {
+    "job_id": "S4150",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payment-intents-quickstart.md",
+    "canonical_url": "https://docs.stripe.com/payments/quickstart-payment-intents",
+    "raw_path": "raw/stripe-payments-quickstart-payment-intents-2026-12-29.md",
+    "raw_sha256": "7bd5bb4e84a3b21b129b0b733a90ec9e7d0e225236e00ce07406f1c4b9915d63",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "8c9472036fd8d9d39f962fd709717f7b981871db012451e53d8169357c546c42",
+    "concept_baseline": "958856a4eeb31c1f6196d91a8651dae0ef4e83a426e99361b96c7c5620d568ff"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4150",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Build a Checkout Page with Payment Intents API (Quickstart)\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: notes\ncanonical_url: \"https://docs.stripe.com/payments/quickstart-payment-intents\"\nraw_files:\n  - \"stripe-payments-quickstart-payment-intents-2026-12-29.md\"\n  - \"stripe-payments-quickstart-payment-intents-2026-11-07.md\"\n  - \"stripe-payment-intents-quickstart-2025.md\"\ntags: [stripe, payment-intents, elements, react, useStripe, useElements, confirmPayment, stripe-tax, off-session]\n---\n\n## December 29, 2026 · Build an advanced integration with the Payment Intents API\n\nStripe’s web quickstart displays the Payment Element before creating a `PaymentIntent`. After form validation succeeds, the server creates the Intent and the browser uses its client secret to confirm payment.\n\n- Calculate the order from catalog prices on the server, including tax if enabled. Match the amount, currency and any future-use setting between Elements and the Intent. Load Stripe.js directly from `js.stripe.com` without bundling or self-hosting it. Never send personal information with the public sample test key (L2134–2136, L2347–2349, L2413, L2425–2437).\n- Use the return page for customer-facing status. Verify webhook signatures and fulfill after `payment_intent.succeeded`. Handle processing and failure separately. Include Stripe’s webhook addresses if the endpoint uses an IP allowlist (L2519–2533, L2759).\n\n> [!warning] Contradiction\n> The earlier wiki summary initializes Elements with an existing Intent’s `clientSecret`. Both 2026 captures supply the secret at confirmation in this deferred flow. The December Ruby Customer example also lists cards with `customer` but creates the new Intent with `customer_account`. The separate Node examples consistently use the corresponding owner for both operations (L68–114, L264–287, L2425–2437, L2497–2505).\n\nOn November 7, 2026, the development sample forwarded events with `stripe listen --forward-to` and listed no CLI minimum. On December 29, 2026, it requires Stripe CLI v1.51.0 or later and adds `--all-snapshot` for local forwarding. The production build command changes from `npm build` to `npm run build` (November L2158–2175, December L2156–2176). Both dates defer creation until validation succeeds and recommend verified webhooks for order actions (November L2480–2516, December L2497–2533).\n\nEvidence — [[raw/stripe-payments-quickstart-payment-intents-2026-12-29|Build an advanced integration with the Payment Intents API, December 29]] · L2150–2181 for local webhook forwarding and production builds, L2345–2357 for server calculation and creation, L2491–2533 for confirmation and event handling, L2675–2741 for tax, receipts and saved cards.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/quickstart-payment-intents\n\nThe November 7, 2026 web quickstart showed how to display the Payment Element before creating a PaymentIntent, validate the submitted form, create the Intent on the server and confirm it in the browser. It included React, HTML and Next.js examples. Stripe recommended Checkout Sessions with the Payment Element for most integrations and linked separately to mobile and subscription guides (L7–21).\n\n> [!warning] Contradiction\n> The earlier quickstart summary initializes Elements with an existing Intent’s `clientSecret`. The November quickstart initializes Elements with the order details and supplies `clientSecret` only at confirmation. These are separate creation sequences (L13, L2408–2420, L2480–2488).\n\n- **Order calculation.** The server looked up catalog prices, calculated the total including tax when enabled, and returned the amount and currency without creating an Intent. The PHP example selected calculation through the `action=calculate-order` query parameter on a POST request. The server used the same order for payment creation. Dynamic method selection depended on eligibility and preferences, with ordering influenced by amount, currency and customer location (L119–124, L633–639, L1572–1576, L2330–2340).\n- **Elements and confirmation.** Initialize Elements with `mode: \"payment\"`, the server’s amount and currency, and `setupFutureUsage: \"off_session\"` when saving details. Match those values on the PaymentIntent, using `setup_future_usage` on the server. `elements.submit()` validated the form and collected wallet details. Validation errors stopped creation. After successful validation, the server endpoint or Next.js server action created the Intent. The browser passed `elements`, `clientSecret` and a `return_url` to `stripe.confirmPayment`. Authentication could use a 3D Secure modal or redirect. Immediate errors and creation failures allowed a retry (L1668–1697, L2330–2336, L2408–2420, L2480–2500).\n- **Security and PCI.** The browser used a publishable key. The Next.js example kept the secret key in server-only code. The client secret exposed fields such as status, amount and currency while hiding metadata and customer information. Stripe.js and Elements sent payment details directly to Stripe without passing through the merchant’s server. PCI compliance remained a shared responsibility. The guide required loading Stripe.js from `js.stripe.com` and prohibited bundling or self-hosting the script (L1661–1662, L1803–1807, L2336, L2372, L2388–2404).\n- **Return and fulfillment.** The browser examples read `payment_intent_client_secret` from the return URL and called `stripe.retrievePaymentIntent`. The Next.js example read the `payment_intent` ID and retrieved the Intent on the server. These lookups supported customer-facing status messages. For order actions, the guide recommended signature-verified webhooks for `payment_intent.succeeded`, `payment_intent.processing` and `payment_intent.payment_failed`, with fulfillment after success. Client callbacks could be missed or manipulated. Any endpoint IP allowlist needed Stripe’s webhook addresses (L1493–1508, L1637–1651, L1719–1727, L2504–2516, L2742).\n- **Tax and receipts.** Stripe Tax required Dashboard activation. The calculation request body included `currency`, `customer_details` and `line_items`. The guide added `tax_amount_exclusive` to the subtotal and linked the calculation through `hooks[inputs][tax][calculation]` to record tax after success. It described `receipt_email` receipts for successful live payments and excluded sandbox delivery (L1741–1764, L1793–1802, L2658–2672, L2690–2692).\n- **Saving and reusing cards.** The guide showed separate owners created before the Intent, a Customer identified by `customer` or a customer-configured Account identified by `customer_account`. With `setup_future_usage: \"off_session\"`, it described automatic attachment to the corresponding owner after success. Method support and regional reuse requirements mattered, including in Europe and India. The final recharge instructions named a Customer. Separate examples also used `customer_account` for both card lookup and a new Intent. Both examples supplied the saved PaymentMethod ID, `off_session: true` and `confirm: true`, and anticipated possible `authentication_required` errors (L70–116, L147–192, L2706–2724).\n- **Sample limits.** The capture combined overlapping amount calculations and owner fields, and listed different Stripe SDK dependencies. It did not establish one runnable configuration or a universal API version. The guide prohibited sending personally identifiable information with the public sample test key and required the reader’s own test key for the Dashboard details link. Its test instructions established neither a completed transaction nor live eligibility (L119–124, L149–154, L1058–1066, L1819–1835, L1882–1891, L2136–2138, L2646–2652).\n\nSee [[stripe-payment-intents]].\n\n- [[stripe]]\n\n## Summary\n\nComplete quickstart guide for building a checkout page using the Payment Intents API + React Elements. Covers server-side PaymentIntent creation (with Stripe Tax integration), client-side Elements wiring, payment confirmation, return page status handling, email receipts, and saving payment methods for future use.\n\n## Key Takeaways\n\n- **Payment Intents API** — `stripe.paymentIntents.create()` server-side; returns `client_secret`\n- **Client package**: `@stripe/react-stripe-js` (NOT the `/checkout` subpackage)\n- **`Elements` provider**: wraps routes; receives `clientSecret`, `appearance`, `loader: 'auto'`\n- **`useStripe()` + `useElements()` hooks**: access Stripe and Elements in form components\n- **`stripe.confirmPayment()`**: confirms payment; redirects for bank auth; immediate error for card declines\n- **Return page**: `payment_intent_client_secret` URL param → `stripe.retrievePaymentIntent()` → status map\n- **Webhook events**: `payment_intent.succeeded`, `payment_intent.processing`, `payment_intent.payment_failed`\n\n## Integration Architecture\n\n```\nServer                           Client\n──────                           ──────\nPOST /create-payment-intent      Elements provider\n  stripe.paymentIntents.create()   clientSecret, appearance, loader\n  → client_secret                \n                                 useStripe() + useElements()\n                                 stripe.confirmPayment({\n                                   elements,\n                                   confirmParams: {\n                                     return_url,\n                                     receipt_email\n                                   }\n                                 })\n\nReturn page                      \n  payment_intent_client_secret   stripe.retrievePaymentIntent(cs)\n  → paymentIntent.status           succeeded / processing /\n                                   requires_payment_method\n```\n\n## Status Map (return page)\n\n| Status | Message |\n| --- | --- |\n| `succeeded` | Payment succeeded |\n| `processing` | Your payment is processing |\n| `requires_payment_method` | Payment not successful, please try again |\n| default | Something went wrong, please try again |\n\n## Stripe Tax Integration\n\n```js\n// 1. Calculate tax\nconst taxCalculation = await stripe.tax.calculations.create({\n  currency: 'usd',\n  customer_details: { address: {...}, address_source: 'shipping' },\n  line_items: [{ amount, reference }],\n});\n\n// 2. Use tax total as PaymentIntent amount\nconst amount = taxCalculation.amount_total;\n\n// 3. Link to PaymentIntent\nstripe.paymentIntents.create({\n  amount,\n  hooks: { inputs: { tax: { calculation: taxCalculation.id } } },\n})\n```\n\n## Save Payment Method for Future Use\n\n```js\n// On PaymentIntent create\nsetup_future_usage: 'off_session'\n\n// To charge later\nstripe.paymentIntents.create({\n  customer: customerId,\n  payment_method: paymentMethods.data[0].id,\n  off_session: true,\n  confirm: true,\n})\n```\n\n## Vs Checkout Elements (Sessions API)\n\n| | Payment Intents API | Checkout Elements |\n| --- | --- | --- |\n| Server creates | `PaymentIntent` | `Checkout Session` |\n| Client provider | `Elements` (`@stripe/react-stripe-js`) | `CheckoutElementsProvider` (`@stripe/react-stripe-js/checkout`) |\n| Client hooks | `useStripe()` + `useElements()` | `useCheckout()` |\n| Confirm method | `stripe.confirmPayment()` | `checkout.confirm()` |\n| Return page param | `payment_intent_client_secret` | `session_id` |\n| Built-in tax/shipping | Manual (Tax API) | Automatic (`automatic_tax`) |\n| Effort | Most coding | Low coding |\n\n## Related Pages\n\n- [[source-stripe-elements-advanced-payments]] — Checkout Sessions vs Payment Intents comparison\n- [[source-stripe-checkout-elements-quickstart]] — Checkout Elements (Sessions API) quickstart\n- [[stripe-checkout]] — Stripe Checkout concept page\n\n## Raw Sources\n\n- [[raw/stripe-payments-quickstart-payment-intents-2026-12-29|December 29, 2026 · Build an advanced integration with the Payment Intents API]]\n\n- [[raw/stripe-payments-quickstart-payment-intents-2026-11-07|payments/quickstart-payment-intents · 2026-11-07]]\n\n- [[stripe-payment-intents-quickstart-2025]] — Full Payment Intents quickstart: server setup (Tax API, save future usage), client Elements wiring, confirmPayment, return page status, email receipts, off-session charging\n",
+    "quotes": [
+      {
+        "text": "display the payment form first, then create a `PaymentIntent` when your customer submits it.",
+        "location": "L13"
+      },
+      {
+        "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.",
+        "location": "L2158"
+      },
+      {
+        "text": "After `elements.submit()` succeeds, call your server to create the `PaymentIntent` and return its client secret.",
+        "location": "L2501"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4150-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payment-intents-quickstart#December 29, 2026 · Build an advanced integration with the Payment Intents API|Build an advanced integration with the Payment Intents API]] — December 29, 2026 Stripe web quickstart for creating a PaymentIntent after Payment Element validation and confirming it in the browser.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-quickstart-payment-intents-2026-12-29.md",
+    "raw_sha256": "7bd5bb4e84a3b21b129b0b733a90ec9e7d0e225236e00ce07406f1c4b9915d63",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4150",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Concept L21 limits Payment Intents to features unavailable in Checkout Sessions. November 7 L7 and December 29 L7 recommend Checkout Sessions with the Payment Element for most integrations and caution against choosing Payment Intents unless explicitly requested. Neither establishes feature unavailability as a prerequisite. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly separates the development CLI requirement and sample edits from unchanged payment behavior. The warning accurately identifies the earlier initialization sequence and Ruby owner mismatch. All three quotes match their current locators. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4150-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:13:28+00:00",
+    "job": "S4150",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4dd00bca2a3595046777ab4a2eec5169f30fd170d308c9be2f45784b28a35b47",
+    "deadline": 245,
+    "bytes": 200506,
+    "thread_sha256": "d3de09db1cc40bc17653fc404941292b046808199b9a314803badfaff67eada2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 59659,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 233,
+      "reasoning_output_tokens": 38
+    },
+    "end": "2026-12-30T11:13:45+00:00",
+    "elapsed": 16.811840458074585,
+    "answer": "9398b7a4015aab6a72d03561581dadabe29eabff0fb8ddbe419c2b60d21bd55f"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:13:28+00:00",
+    "job": "S4150",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4dd00bca2a3595046777ab4a2eec5169f30fd170d308c9be2f45784b28a35b47",
+    "deadline": 245,
+    "bytes": 200506,
+    "thread_sha256": "d3de09db1cc40bc17653fc404941292b046808199b9a314803badfaff67eada2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 59659,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 233,
+      "reasoning_output_tokens": 38
+    },
+    "end": "2026-12-30T11:13:45+00:00",
+    "elapsed": 16.811840458074585,
+    "answer": "9398b7a4015aab6a72d03561581dadabe29eabff0fb8ddbe419c2b60d21bd55f"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4150",
+    "attempt": 1,
+    "at": "2026-12-30T11:13:45+00:00",
+    "topic": "wiki/concepts/stripe-payment-intents.md",
+    "comparison": "d4ae18f39ccc886734133fd2b2f28f93cf9a99de04a276cf3140984fa2bff90a",
+    "review": "9398b7a4015aab6a72d03561581dadabe29eabff0fb8ddbe419c2b60d21bd55f",
+    "reason": "Topic change. Concept L21 limits Payment Intents to features unavailable in Checkout Sessions. November 7 L7 and December 29 L7 recommend Checkout Sessions with the Payment Element for most integrations and caution against choosing Payment Intents unless explicitly requested. Neither establishes feature unavailability as a prerequisite. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly separates the development CLI requirement and sample edits from unchanged payment behavior. The warning accurately identifies the earlier initialization sequence and Ruby owner mismatch. All three quotes match their current locators. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "display the payment form first, then create a `PaymentIntent` when your customer submits it."
+      },
+      {
+        "line": 2158,
+        "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later."
+      },
+      {
+        "line": 2501,
+        "text": "After `elements.submit()` succeeds, call your server to create the `PaymentIntent` and return its client secret."
+      }
+    ],
+    "summary": "Stripe’s web quickstart displays the Payment Element before creating a `PaymentIntent`. After form validation succeeds, the server creates the Intent and the browser uses its client secret to confirm payment.",
+    "details": "- Calculate the order from catalog prices on the server, including tax if enabled. Match the amount, currency and any future-use setting between Elements and the Intent. Load Stripe.js directly from `js.stripe.com` without bundling or self-hosting it. Never send personal information with the public sample test key (L2134–2136, L2347–2349, L2413, L2425–2437).\n- Use the return page for customer-facing status. Verify webhook signatures and fulfill after `payment_intent.succeeded`. Handle processing and failure separately. Include Stripe’s webhook addresses if the endpoint uses an IP allowlist (L2519–2533, L2759).\n\n> [!warning] Contradiction\n> The earlier wiki summary initializes Elements with an existing Intent’s `clientSecret`. Both 2026 captures supply the secret at confirmation in this deferred flow. The December Ruby Customer example also lists cards with `customer` but creates the new Intent with `customer_account`. The separate Node examples consistently use the corresponding owner for both operations (L68–114, L264–287, L2425–2437, L2497–2505).",
+    "change": "On November 7, 2026, the development sample forwarded events with `stripe listen --forward-to` and listed no CLI minimum. On December 29, 2026, it requires Stripe CLI v1.51.0 or later and adds `--all-snapshot` for local forwarding. The production build command changes from `npm build` to `npm run build` (November L2158–2175, December L2156–2176). Both dates defer creation until validation succeeds and recommend verified webhooks for order actions (November L2480–2516, December L2497–2533).",
+    "locator": "L2150–2181 for local webhook forwarding and production builds, L2345–2357 for server calculation and creation, L2491–2533 for confirmation and event handling, L2675–2741 for tax, receipts and saved cards.",
+    "caption": "December 29, 2026 Stripe web quickstart for creating a PaymentIntent after Payment Element validation and confirming it in the browser.",
+    "definition": "",
+    "answers": [
+      "In Stripe’s December 29, 2026 web quickstart, the merchant’s server calculates the catalog total and currency before displaying Elements, including tax if enabled. The browser initializes Elements in payment mode and adds `setupFutureUsage: \"off_session\"` when saving details. After the customer submits, `elements.submit()` validates the form and collects wallet details. On error, let the customer retry before creating an Intent. On success, the server creates a `PaymentIntent` with matching values and returns its client secret. The browser calls `stripe.confirmPayment` with Elements, the secret and a `return_url`. Authentication may require a 3D Secure modal or redirect. Show immediate errors for retry (L2347–2357, L2425–2437, L2497–2517). The return page displays status. For fulfillment, the merchant verifies Stripe’s webhook signature and waits for `payment_intent.succeeded`, handling `payment_intent.processing` and `payment_intent.payment_failed` separately. Client callbacks can be missed or manipulated (L2519–2533, L2759).",
+      "The November 7, 2026 development example used `stripe listen --forward-to localhost:3000/api/webhooks` without a stated CLI minimum. The December 29, 2026 example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot` for that local listener. Production instructions change `npm build` to `npm run build` (November L2158–2175, December L2156–2176). Sample dependencies move from Stripe Node `^23.0.0`, `23.0.0` and `^16.12.0` to `^23.4.0`, `23.4.0` and `^23.4.0` respectively, Go from `v87.0.0` to `v87.3.0` and Python from `16.0.0` to `17.2.0`. These are sample edits, with no universal SDK minimum established (November L1821–1890, December L1819–1888). Both captures recommend Checkout Sessions with the Payment Element for most integrations. Both describe `automatic_payment_methods` as optional on the latest API version because Stripe enables the functionality by default. Both retain server-calculated totals, creation after successful validation, browser confirmation and signature-verified webhook handling with fulfillment after success (November L7, L154, L2330–2340, L2480–2516, L2742, December L7, L152, L2347–2357, L2497–2533, L2759)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:12:21+00:00",
+    "job": "S4150",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "92b1d45fbe3b65489a668b026995bf2615ee785a9aff6c41d7b55fbea3633c20",
+    "deadline": 245,
+    "bytes": 192307,
+    "thread_sha256": "b9680bd37ae679d0feca617a085969dda2cb9af68fab276a5562e2b57ad24d6d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 57482,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:12:55+00:00",
+    "elapsed": 33.91269245813601,
+    "answer": "b982132cbd28322bd46bed3bb9aec7e7d02e1be69adbc610864626873656c9b9"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:12:21+00:00",
+    "job": "S4150",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "92b1d45fbe3b65489a668b026995bf2615ee785a9aff6c41d7b55fbea3633c20",
+    "deadline": 245,
+    "bytes": 192307,
+    "thread_sha256": "b9680bd37ae679d0feca617a085969dda2cb9af68fab276a5562e2b57ad24d6d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 57482,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:12:55+00:00",
+    "elapsed": 33.91269245813601,
+    "answer": "b982132cbd28322bd46bed3bb9aec7e7d02e1be69adbc610864626873656c9b9"
+  },
+  "source/approved.json": {
+    "job": "S4150",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4150",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Build a Checkout Page with Payment Intents API (Quickstart)\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: notes\ncanonical_url: \"https://docs.stripe.com/payments/quickstart-payment-intents\"\nraw_files:\n  - \"stripe-payments-quickstart-payment-intents-2026-12-29.md\"\n  - \"stripe-payments-quickstart-payment-intents-2026-11-07.md\"\n  - \"stripe-payment-intents-quickstart-2025.md\"\ntags: [stripe, payment-intents, elements, react, useStripe, useElements, confirmPayment, stripe-tax, off-session]\n---\n\n## December 29, 2026 · Build an advanced integration with the Payment Intents API\n\nStripe’s web quickstart displays the Payment Element before creating a `PaymentIntent`. After form validation succeeds, the server creates the Intent and the browser uses its client secret to confirm payment.\n\n- Calculate the order from catalog prices on the server, including tax if enabled. Match the amount, currency and any future-use setting between Elements and the Intent. Load Stripe.js directly from `js.stripe.com` without bundling or self-hosting it. Never send personal information with the public sample test key (L2134–2136, L2347–2349, L2413, L2425–2437).\n- Use the return page for customer-facing status. Verify webhook signatures and fulfill after `payment_intent.succeeded`. Handle processing and failure separately. Include Stripe’s webhook addresses if the endpoint uses an IP allowlist (L2519–2533, L2759).\n\n> [!warning] Contradiction\n> The earlier wiki summary initializes Elements with an existing Intent’s `clientSecret`. Both 2026 captures supply the secret at confirmation in this deferred flow. The December Ruby Customer example also lists cards with `customer` but creates the new Intent with `customer_account`. The separate Node examples consistently use the corresponding owner for both operations (L68–114, L264–287, L2425–2437, L2497–2505).\n\nOn November 7, 2026, the development sample forwarded events with `stripe listen --forward-to` and listed no CLI minimum. On December 29, 2026, it requires Stripe CLI v1.51.0 or later and adds `--all-snapshot` for local forwarding. The production build command changes from `npm build` to `npm run build` (November L2158–2175, December L2156–2176). Both dates defer creation until validation succeeds and recommend verified webhooks for order actions (November L2480–2516, December L2497–2533).\n\nEvidence — [[raw/stripe-payments-quickstart-payment-intents-2026-12-29|Build an advanced integration with the Payment Intents API, December 29]] · L2150–2181 for local webhook forwarding and production builds, L2345–2357 for server calculation and creation, L2491–2533 for confirmation and event handling, L2675–2741 for tax, receipts and saved cards.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/quickstart-payment-intents\n\nThe November 7, 2026 web quickstart showed how to display the Payment Element before creating a PaymentIntent, validate the submitted form, create the Intent on the server and confirm it in the browser. It included React, HTML and Next.js examples. Stripe recommended Checkout Sessions with the Payment Element for most integrations and linked separately to mobile and subscription guides (L7–21).\n\n> [!warning] Contradiction\n> The earlier quickstart summary initializes Elements with an existing Intent’s `clientSecret`. The November quickstart initializes Elements with the order details and supplies `clientSecret` only at confirmation. These are separate creation sequences (L13, L2408–2420, L2480–2488).\n\n- **Order calculation.** The server looked up catalog prices, calculated the total including tax when enabled, and returned the amount and currency without creating an Intent. The PHP example selected calculation through the `action=calculate-order` query parameter on a POST request. The server used the same order for payment creation. Dynamic method selection depended on eligibility and preferences, with ordering influenced by amount, currency and customer location (L119–124, L633–639, L1572–1576, L2330–2340).\n- **Elements and confirmation.** Initialize Elements with `mode: \"payment\"`, the server’s amount and currency, and `setupFutureUsage: \"off_session\"` when saving details. Match those values on the PaymentIntent, using `setup_future_usage` on the server. `elements.submit()` validated the form and collected wallet details. Validation errors stopped creation. After successful validation, the server endpoint or Next.js server action created the Intent. The browser passed `elements`, `clientSecret` and a `return_url` to `stripe.confirmPayment`. Authentication could use a 3D Secure modal or redirect. Immediate errors and creation failures allowed a retry (L1668–1697, L2330–2336, L2408–2420, L2480–2500).\n- **Security and PCI.** The browser used a publishable key. The Next.js example kept the secret key in server-only code. The client secret exposed fields such as status, amount and currency while hiding metadata and customer information. Stripe.js and Elements sent payment details directly to Stripe without passing through the merchant’s server. PCI compliance remained a shared responsibility. The guide required loading Stripe.js from `js.stripe.com` and prohibited bundling or self-hosting the script (L1661–1662, L1803–1807, L2336, L2372, L2388–2404).\n- **Return and fulfillment.** The browser examples read `payment_intent_client_secret` from the return URL and called `stripe.retrievePaymentIntent`. The Next.js example read the `payment_intent` ID and retrieved the Intent on the server. These lookups supported customer-facing status messages. For order actions, the guide recommended signature-verified webhooks for `payment_intent.succeeded`, `payment_intent.processing` and `payment_intent.payment_failed`, with fulfillment after success. Client callbacks could be missed or manipulated. Any endpoint IP allowlist needed Stripe’s webhook addresses (L1493–1508, L1637–1651, L1719–1727, L2504–2516, L2742).\n- **Tax and receipts.** Stripe Tax required Dashboard activation. The calculation request body included `currency`, `customer_details` and `line_items`. The guide added `tax_amount_exclusive` to the subtotal and linked the calculation through `hooks[inputs][tax][calculation]` to record tax after success. It described `receipt_email` receipts for successful live payments and excluded sandbox delivery (L1741–1764, L1793–1802, L2658–2672, L2690–2692).\n- **Saving and reusing cards.** The guide showed separate owners created before the Intent, a Customer identified by `customer` or a customer-configured Account identified by `customer_account`. With `setup_future_usage: \"off_session\"`, it described automatic attachment to the corresponding owner after success. Method support and regional reuse requirements mattered, including in Europe and India. The final recharge instructions named a Customer. Separate examples also used `customer_account` for both card lookup and a new Intent. Both examples supplied the saved PaymentMethod ID, `off_session: true` and `confirm: true`, and anticipated possible `authentication_required` errors (L70–116, L147–192, L2706–2724).\n- **Sample limits.** The capture combined overlapping amount calculations and owner fields, and listed different Stripe SDK dependencies. It did not establish one runnable configuration or a universal API version. The guide prohibited sending personally identifiable information with the public sample test key and required the reader’s own test key for the Dashboard details link. Its test instructions established neither a completed transaction nor live eligibility (L119–124, L149–154, L1058–1066, L1819–1835, L1882–1891, L2136–2138, L2646–2652).\n\nSee [[stripe-payment-intents]].\n\n- [[stripe]]\n\n## Summary\n\nComplete quickstart guide for building a checkout page using the Payment Intents API + React Elements. Covers server-side PaymentIntent creation (with Stripe Tax integration), client-side Elements wiring, payment confirmation, return page status handling, email receipts, and saving payment methods for future use.\n\n## Key Takeaways\n\n- **Payment Intents API** — `stripe.paymentIntents.create()` server-side; returns `client_secret`\n- **Client package**: `@stripe/react-stripe-js` (NOT the `/checkout` subpackage)\n- **`Elements` provider**: wraps routes; receives `clientSecret`, `appearance`, `loader: 'auto'`\n- **`useStripe()` + `useElements()` hooks**: access Stripe and Elements in form components\n- **`stripe.confirmPayment()`**: confirms payment; redirects for bank auth; immediate error for card declines\n- **Return page**: `payment_intent_client_secret` URL param → `stripe.retrievePaymentIntent()` → status map\n- **Webhook events**: `payment_intent.succeeded`, `payment_intent.processing`, `payment_intent.payment_failed`\n\n## Integration Architecture\n\n```\nServer                           Client\n──────                           ──────\nPOST /create-payment-intent      Elements provider\n  stripe.paymentIntents.create()   clientSecret, appearance, loader\n  → client_secret                \n                                 useStripe() + useElements()\n                                 stripe.confirmPayment({\n                                   elements,\n                                   confirmParams: {\n                                     return_url,\n                                     receipt_email\n                                   }\n                                 })\n\nReturn page                      \n  payment_intent_client_secret   stripe.retrievePaymentIntent(cs)\n  → paymentIntent.status           succeeded / processing /\n                                   requires_payment_method\n```\n\n## Status Map (return page)\n\n| Status | Message |\n| --- | --- |\n| `succeeded` | Payment succeeded |\n| `processing` | Your payment is processing |\n| `requires_payment_method` | Payment not successful, please try again |\n| default | Something went wrong, please try again |\n\n## Stripe Tax Integration\n\n```js\n// 1. Calculate tax\nconst taxCalculation = await stripe.tax.calculations.create({\n  currency: 'usd',\n  customer_details: { address: {...}, address_source: 'shipping' },\n  line_items: [{ amount, reference }],\n});\n\n// 2. Use tax total as PaymentIntent amount\nconst amount = taxCalculation.amount_total;\n\n// 3. Link to PaymentIntent\nstripe.paymentIntents.create({\n  amount,\n  hooks: { inputs: { tax: { calculation: taxCalculation.id } } },\n})\n```\n\n## Save Payment Method for Future Use\n\n```js\n// On PaymentIntent create\nsetup_future_usage: 'off_session'\n\n// To charge later\nstripe.paymentIntents.create({\n  customer: customerId,\n  payment_method: paymentMethods.data[0].id,\n  off_session: true,\n  confirm: true,\n})\n```\n\n## Vs Checkout Elements (Sessions API)\n\n| | Payment Intents API | Checkout Elements |\n| --- | --- | --- |\n| Server creates | `PaymentIntent` | `Checkout Session` |\n| Client provider | `Elements` (`@stripe/react-stripe-js`) | `CheckoutElementsProvider` (`@stripe/react-stripe-js/checkout`) |\n| Client hooks | `useStripe()` + `useElements()` | `useCheckout()` |\n| Confirm method | `stripe.confirmPayment()` | `checkout.confirm()` |\n| Return page param | `payment_intent_client_secret` | `session_id` |\n| Built-in tax/shipping | Manual (Tax API) | Automatic (`automatic_tax`) |\n| Effort | Most coding | Low coding |\n\n## Related Pages\n\n- [[source-stripe-elements-advanced-payments]] — Checkout Sessions vs Payment Intents comparison\n- [[source-stripe-checkout-elements-quickstart]] — Checkout Elements (Sessions API) quickstart\n- [[stripe-checkout]] — Stripe Checkout concept page\n\n## Raw Sources\n\n- [[raw/stripe-payments-quickstart-payment-intents-2026-12-29|December 29, 2026 · Build an advanced integration with the Payment Intents API]]\n\n- [[raw/stripe-payments-quickstart-payment-intents-2026-11-07|payments/quickstart-payment-intents · 2026-11-07]]\n\n- [[stripe-payment-intents-quickstart-2025]] — Full Payment Intents quickstart: server setup (Tax API, save future usage), client Elements wiring, confirmPayment, return page status, email receipts, off-session charging\n",
+      "quotes": [
+        {
+          "text": "display the payment form first, then create a `PaymentIntent` when your customer submits it.",
+          "location": "L13"
+        },
+        {
+          "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.",
+          "location": "L2158"
+        },
+        {
+          "text": "After `elements.submit()` succeeds, call your server to create the `PaymentIntent` and return its client secret.",
+          "location": "L2501"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4150-route",
+            "target_path": "wiki/concepts/stripe-payment-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payment-intents-quickstart#December 29, 2026 · Build an advanced integration with the Payment Intents API|Build an advanced integration with the Payment Intents API]] — December 29, 2026 Stripe web quickstart for creating a PaymentIntent after Payment Element validation and confirming it in the browser.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-quickstart-payment-intents-2026-12-29.md",
+      "raw_sha256": "7bd5bb4e84a3b21b129b0b733a90ec9e7d0e225236e00ce07406f1c4b9915d63",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "display the payment form first, then create a `PaymentIntent` when your customer submits it."
+        },
+        {
+          "line": 2158,
+          "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later."
+        },
+        {
+          "line": 2501,
+          "text": "After `elements.submit()` succeeds, call your server to create the `PaymentIntent` and return its client secret."
+        }
+      ],
+      "summary": "Stripe’s web quickstart displays the Payment Element before creating a `PaymentIntent`. After form validation succeeds, the server creates the Intent and the browser uses its client secret to confirm payment.",
+      "details": "- Calculate the order from catalog prices on the server, including tax if enabled. Match the amount, currency and any future-use setting between Elements and the Intent. Load Stripe.js directly from `js.stripe.com` without bundling or self-hosting it. Never send personal information with the public sample test key (L2134–2136, L2347–2349, L2413, L2425–2437).\n- Use the return page for customer-facing status. Verify webhook signatures and fulfill after `payment_intent.succeeded`. Handle processing and failure separately. Include Stripe’s webhook addresses if the endpoint uses an IP allowlist (L2519–2533, L2759).\n\n> [!warning] Contradiction\n> The earlier wiki summary initializes Elements with an existing Intent’s `clientSecret`. Both 2026 captures supply the secret at confirmation in this deferred flow. The December Ruby Customer example also lists cards with `customer` but creates the new Intent with `customer_account`. The separate Node examples consistently use the corresponding owner for both operations (L68–114, L264–287, L2425–2437, L2497–2505).",
+      "change": "On November 7, 2026, the development sample forwarded events with `stripe listen --forward-to` and listed no CLI minimum. On December 29, 2026, it requires Stripe CLI v1.51.0 or later and adds `--all-snapshot` for local forwarding. The production build command changes from `npm build` to `npm run build` (November L2158–2175, December L2156–2176). Both dates defer creation until validation succeeds and recommend verified webhooks for order actions (November L2480–2516, December L2497–2533).",
+      "locator": "L2150–2181 for local webhook forwarding and production builds, L2345–2357 for server calculation and creation, L2491–2533 for confirmation and event handling, L2675–2741 for tax, receipts and saved cards.",
+      "caption": "December 29, 2026 Stripe web quickstart for creating a PaymentIntent after Payment Element validation and confirming it in the browser.",
+      "definition": "",
+      "answers": [
+        "In Stripe’s December 29, 2026 web quickstart, the merchant’s server calculates the catalog total and currency before displaying Elements, including tax if enabled. The browser initializes Elements in payment mode and adds `setupFutureUsage: \"off_session\"` when saving details. After the customer submits, `elements.submit()` validates the form and collects wallet details. On error, let the customer retry before creating an Intent. On success, the server creates a `PaymentIntent` with matching values and returns its client secret. The browser calls `stripe.confirmPayment` with Elements, the secret and a `return_url`. Authentication may require a 3D Secure modal or redirect. Show immediate errors for retry (L2347–2357, L2425–2437, L2497–2517). The return page displays status. For fulfillment, the merchant verifies Stripe’s webhook signature and waits for `payment_intent.succeeded`, handling `payment_intent.processing` and `payment_intent.payment_failed` separately. Client callbacks can be missed or manipulated (L2519–2533, L2759).",
+        "The November 7, 2026 development example used `stripe listen --forward-to localhost:3000/api/webhooks` without a stated CLI minimum. The December 29, 2026 example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot` for that local listener. Production instructions change `npm build` to `npm run build` (November L2158–2175, December L2156–2176). Sample dependencies move from Stripe Node `^23.0.0`, `23.0.0` and `^16.12.0` to `^23.4.0`, `23.4.0` and `^23.4.0` respectively, Go from `v87.0.0` to `v87.3.0` and Python from `16.0.0` to `17.2.0`. These are sample edits, with no universal SDK minimum established (November L1821–1890, December L1819–1888). Both captures recommend Checkout Sessions with the Payment Element for most integrations. Both describe `automatic_payment_methods` as optional on the latest API version because Stripe enables the functionality by default. Both retain server-calculated totals, creation after successful validation, browser confirmation and signature-verified webhook handling with fulfillment after success (November L7, L154, L2330–2340, L2480–2516, L2742, December L7, L152, L2347–2357, L2497–2533, L2759)."
+      ]
+    },
+    "review": {
+      "job_id": "S4150",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Concept L21 limits Payment Intents to features unavailable in Checkout Sessions. November 7 L7 and December 29 L7 recommend Checkout Sessions with the Payment Element for most integrations and caution against choosing Payment Intents unless explicitly requested. Neither establishes feature unavailability as a prerequisite. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly separates the development CLI requirement and sample edits from unchanged payment behavior. The warning accurately identifies the earlier initialization sequence and Ruby owner mismatch. All three quotes match their current locators. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4150-route"
+      ]
+    },
+    "review_sha256": "9398b7a4015aab6a72d03561581dadabe29eabff0fb8ddbe419c2b60d21bd55f",
+    "worker_sha256": "b982132cbd28322bd46bed3bb9aec7e7d02e1be69adbc610864626873656c9b9",
+    "baseline": "8c9472036fd8d9d39f962fd709717f7b981871db012451e53d8169357c546c42"
+  }
+}

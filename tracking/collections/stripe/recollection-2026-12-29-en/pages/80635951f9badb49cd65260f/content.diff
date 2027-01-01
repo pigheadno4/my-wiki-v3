@@ -1,0 +1,77 @@
+--- raw/stripe-payouts-2026-11-07.md
++++ raw/stripe-payouts-2026-12-29.md
+@@ -124,7 +124,7 @@
+ 
+ | Bank account information | Example data |
+ | --- | --- |
+-| IBAN | BE12345678912345 |
++| IBAN | BE62510007547061 (16 characters) |
+ 
+ #### Benin (BJ)
+ 
+@@ -770,7 +770,7 @@
+ 
+ | Bank account information | Example data |
+ | --- | --- |
+-| SWIFT / BIC Code | AAAAMK2XXXX (11 digits) |
++| SWIFT / BIC Code | AAAAQAQAXXX (11 characters) |
+ | Account number | QA87CITI123456789012345678901 (29 digits) |
+ 
+ Qatar is only available for [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md) accounts.
+@@ -1069,7 +1069,7 @@
+ - Japan: Daily payouts aren’t available. The default schedule is manual. You can also choose weekly and monthly payout schedules.
+ - Thailand: The default schedule is daily automatic payouts.
+ 
+-These restrictions might differ if you use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md).
++These restrictions might differ if you use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md) or [Global Payouts](https://docs.stripe.com/global-payouts.md).
+ 
+ ### Manual payouts
+ 
+@@ -1125,7 +1125,7 @@
+ 
+ ### Settlement timing by country 
+ 
+-Use the following collapsed table to determine your country’s settlement timing. The initial settlement timing applies to your first payout, and the default settlement timing applies to subsequent payouts.
++Use the following collapsed table to determine your country’s settlement timing. New accounts start with the initial settlement timing. Where the table lists a default settlement timing, Stripe moves your account to it automatically when your account qualifies, so you don’t need to change anything. Your first payout is scheduled separately: after your first live payment, it typically completes within 7–14 days, depending on your industry, country, and risk level.
+ 
+ > In some cases, risk criteria might prevent your account from changing to the default settlement timing.
+ 
+@@ -1137,9 +1137,7 @@
+ | Austria | 7 calendar days | 3 business days |
+ | Belgium | 7 calendar days | 3 business days |
+ | Bulgaria | 7 calendar days | 3 business days |
+-| Brazil | - 30 calendar days
+-- 5 calendar days for international charges
+-- 2 business days for Boleto and Pix payments | — |
++| Brazil | - 30 calendar days - 5 calendar days for international charges - 2 business days for Boleto and Pix payments | — |
+ | Canada | 7 calendar days | 3 business days |
+ | Croatia | 7 calendar days | 3 business days |
+ | Cyprus | 7 calendar days | 3 business days |
+@@ -1153,8 +1151,7 @@
+ | Greece | 7 calendar days | 3 business days |
+ | Hong Kong | 7 calendar days | — |
+ | Hungary | 7 calendar days | 3 business days |
+-| India | - 2 business days for domestic charges
+-- 5 business days for international charges | — |
++| India | - 2 business days for domestic charges - 5 business days for international charges | — |
+ | Ireland | 7 calendar days | 3 business days |
+ | Italy | 7 calendar days | 3 business days |
+ | Japan | 7 calendar days | 4 business days |
+@@ -1283,6 +1280,8 @@
+ 
+ Each payout reflects your available account balance at the time it was created. In some cases, you might have a negative account balance. For example, if you receive 100 USD in payments but refund 200 USD of prior payments, your account balance would be -100 USD. If you don’t receive further payments to balance out the negative amount, Stripe creates a payout that *debits* your bank account.
+ 
++A negative payout is a [Payout](https://docs.stripe.com/api/payouts/object.md) object with a negative `amount`. It triggers the same `payout.*` events as other payouts, such as `payout.created`, `payout.paid`, and `payout.failed`. Make sure your integration handles a negative `amount` in these events. The payout’s [balance transaction](https://docs.stripe.com/api/balance_transactions/object.md) has a `type` and `reporting_category` of `payout`, and a positive `amount` because the debit adds funds to your Stripe balance.
++
+ Your bank account must support both credit and debit transactions so that Stripe can perform any required payouts.
+ 
+ ## Test payouts
+@@ -2696,7 +2695,7 @@
+ | 4000057840000006 | `tok_visa_debit_ae_transferSuccess` | Visa debit. Payout succeeds. |
+ | 4000057840000014 | `tok_visa_debit_ae_transferFail` | Visa debit. Payout fails with a `could_not_process` code. |
+ | 4000057840000022 | `tok_visa_debit_ae_instantPayoutUnsupported` | Visa debit. Card isn’t eligible for Instant Payouts. |
+-| 4000007840000006 | `tok_visa_credit_ae` | Visa credit. Card Not Supported (invalid card type). |
++| 4000007840000001 | `tok_visa_credit_ae` | Visa credit. Card Not Supported (invalid card type). |
+ | 5555057840000002 | `tok_mastercard_debit_ae_transferSuccess` | Mastercard debit. Payout succeeds. |
+ 
+ #### United Kingdom

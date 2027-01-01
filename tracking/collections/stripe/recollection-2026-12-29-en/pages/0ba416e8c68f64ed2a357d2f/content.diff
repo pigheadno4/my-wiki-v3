@@ -1,0 +1,20 @@
+--- raw/stripe-reports-reporting-categories-2026-11-07.md
++++ raw/stripe-reports-reporting-categories-2026-12-29.md
+@@ -14,7 +14,7 @@
+ 
+ #### A separate category for partial-capture reversals
+ 
+-If you’re [separately authorizing and capturing](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md) payments, and you capture an amount less than the initial authorization, you see two balance transactions: one for the full amount of the authorization, and another reversing the uncaptured portion. (Summing the two balance transactions yields the captured portion of the charge.)
++If you’re [separately authorizing and capturing](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md) payments with an API version earlier than [2025-03-31.basil](https://docs.stripe.com/changelog/basil/2025-03-31/remove-refund-from-partial-capture-and-payment-cancellation-flow.md), and you capture an amount less than the initial authorization, you see two balance transactions: one for the full amount of the authorization, and another reversing the uncaptured portion. (Summing the two balance transactions yields the captured portion of the charge.) With `2025-03-31.basil` or later, a partial capture creates a single balance transaction for the captured amount, with no reversal.
+ 
+ The balance transaction reversing the uncaptured portion has `type=refund`, just as if you had refunded a portion of a sale at some later time. To allow separate handling of these objects (perhaps counting them against the initial sale amount, rather than as a separate refund) we label these with the distinct reporting category `partial_capture_reversal`.
+ 
+@@ -30,7 +30,7 @@
+ | `refund`, `payment_refund` | `refund` |
+ | `payout_cancel`, `payout_failure` | `payout_reversal` |
+ | `transfer`, `recipient_transfer` | `transfer` |
+-| `transfer_cancel`, `transfer_failure`, `recipient_transfer_cancel`, `recipient_transfer_failure` | `transfer_reversal` |
++| `transfer_cancel`, `transfer_failure`, `transfer_refund`, `recipient_transfer_cancel`, `recipient_transfer_failure` | `transfer_reversal` |
+ 
+ ##### More descriptive category names
+ 

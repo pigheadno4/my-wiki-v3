@@ -1,0 +1,318 @@
+{
+  "source/1/checks.json": {
+    "job": "S3078",
+    "stage": "source",
+    "raw_sha256": "ccf6883e3967c56a75b313254fe7f1e121adefa6bf45432a6f9ab832167a3c41",
+    "result_sha256": "bcd169a48a44c258289b2abcfe0bb3b70efe95b6dfea0dcca00a308352c709f9",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3078",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-get-started-account-sso-onelogin.md",
+    "canonical_url": "https://docs.stripe.com/get-started/account/sso/onelogin",
+    "raw_path": "raw/stripe-get-started-account-sso-onelogin-2026-12-29.md",
+    "raw_sha256": "ccf6883e3967c56a75b313254fe7f1e121adefa6bf45432a6f9ab832167a3c41",
+    "concept": "stripe-team-access",
+    "source_baseline": "ec81bb1889e44fb5dbb6d9c328940085c55a30a2b0bddd9d8111b04665968f96",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3078",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe SSO with OneLogin\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/sso/onelogin\"\nraw_files:\n  - \"stripe-get-started-account-sso-onelogin-2026-12-29.md\"\n  - \"stripe-get-started-account-sso-onelogin-2026-11-07.md\"\ntags: [stripe, dashboard, sso, saml, onelogin]\n---\n\n## December 29, 2026 · Single sign-on with OneLogin\n\nYou can require OneLogin SSO for Stripe Dashboard sign-in and still manage team roles directly in Stripe. The role assignment setting determines whether Stripe uses OneLogin’s SAML assertions or Dashboard-managed roles.\n\n- Verify each business email domain and retain its DNS `TXT` record to avoid losing Dashboard access. Use OneLogin’s SAML Test Connector with signed responses, avoid the password-based Stripe app and pass the sign-in test before saving and choosing enforcement.\n- Switching to Dashboard-managed roles preserves existing assignments. Switching back to OneLogin while SSO is **Required** can lock out even administrators with missing or incorrect SAML role attributes because password sign-in is disabled.\n\nOn November 7, 2026, the introduction said Required SSO mandated IdP-managed roles, although the setup already offered Dashboard assignment and warned about switching back under Required SSO (lines 11, 54, 110–124). On December 29, 2026, the introduction explicitly permits Dashboard assignment under Required SSO, resolving that ambiguity. The switch and lockout guidance remains unchanged (lines 11–14, 57, 113–127). The direct SSO URL example renames `STRIPE_ACCOUNT_ID` to `ACCOUNT_ID` without changing account selection by token (November 7 lines 181–189, December 29 lines 184–192).\n\nEvidence — [[raw/stripe-get-started-account-sso-onelogin-2026-12-29|Single sign-on with OneLogin, December 29]] · December 29, 2026 lines 9–14, 24–53, 113–127, 152–166 and 182–194.\n\nRelated — [[stripe]] · [[stripe-team-access]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe SSO with OneLogin\n\nThe November 7 guide configures Stripe Dashboard SAML SSO with OneLogin. Verify every business email domain using the Stripe DNS TXT code, then keep the record because Stripe periodically checks it. Domain verification can take 24 hours or more (raw lines 13–35).\n\n### Connector and trust settings\n\nThe guide says the Stripe app available in OneLogin at capture time was password-based. For SAML, use **SAML Test Connector (IdP w/ attr w/ sign response)**. Set the audience to `https://dashboard.stripe.com/saml/metadata`, and use `https://dashboard.stripe.com/login/saml/consume` for Recipient, Consumer URL Validator and Consumer URL. Set the signature algorithm to `SHA-256` (raw lines 37–50).\n\nIn Stripe, map OneLogin's **Issuer URL**, **SAML 2.0 Endpoint (HTTP)** and **X.509 certificate** to Stripe's Issuer ID, Identity provider URL and Identity provider certificate. Run the sign-in test before saving and choosing enforcement. **Off** allows regular authentication alone, **Optional** allows both methods, and **Required** allows SSO alone (raw lines 126–163).\n\n### Role assignment and revocation\n\nFor IdP-managed roles, include the OneLogin parameter in the SAML assertion. The setup text abbreviates the name as `Stripe-Role-`, describes a separate parameter for each additional account using its account token, and separates multiple user roles with a semicolon after each role. The active revocation example uses the fully scoped `Stripe-Role-STRIPE-ACCOUNT-ID` assertion. IdP role changes appear after the user signs in again with the updated assertion (raw line 11, raw lines 52–107 and 193–208).\n\nExisting roles carry over when role assignment moves from the IdP to **Stripe Dashboard**. SCIM can sync groups for Dashboard role assignment. Required SSO controls the sign-in method. Reverting role assignment to the IdP while Required can lock out users, including admins, whose SAML role attributes are missing or incorrect. The regular sign-in fallback is unavailable in Required mode (raw lines 110–124 and 155–163).\n\nFor active revocation assign `none` in the account's SAML role assertion. The guide excludes that account's owner. Passive revocation in Required mode prevents the IdP from authenticating the user, with no session cutoff timing stated in this guide (raw lines 193–212).\n\n### Sign-in routing\n\nWhen the user has multiple accounts, Stripe authenticates them against the default account associated with the user. Users with only SAML accounts or with no accounts go to the IdP regardless of the password field. A direct SSO URL selects a domain and account token. The guide recommends the direct URL for businesses sharing a domain but using different IdP settings. Its IdP-initiated subsection conditions that route on the IdP supporting service-provider-initiated login (raw lines 165–191).\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe account single sign-on]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe SCIM group role assignments]]\n- [[source-stripe-get-started-account-orgs-sso#SAML role claims]]\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-sso-onelogin-2026-12-29|December 29, 2026 · Single sign-on with OneLogin]]\n\n- [[raw/stripe-get-started-account-sso-onelogin-2026-11-07|November 2026 OneLogin SSO guide]]\n",
+    "quotes": [
+      {
+        "text": "Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion.",
+        "location": "L13"
+      },
+      {
+        "text": "You can use this option even when SSO login is **Required**.",
+        "location": "L14"
+      },
+      {
+        "text": "If you revert role assignment from **Stripe Dashboard** back to **Identity provider** while SSO login is **Required**, team members with missing or incorrect SAML role attributes can be locked out, including administrators.",
+        "location": "L127"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3078-route",
+          "target_path": "wiki/concepts/stripe-team-access.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-get-started-account-sso-onelogin#December 29, 2026 · Single sign-on with OneLogin|Single sign-on with OneLogin]] — Stripe’s OneLogin SAML guide explains how to choose who manages Dashboard roles when SSO is Required and avoid lockouts when switching back to OneLogin.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S3078-definition",
+          "target_path": "wiki/concepts/stripe-team-access.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe team access with OneLogin combines SAML authentication for the Stripe Dashboard with role assignment through OneLogin or directly in Stripe.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-get-started-account-sso-onelogin-2026-12-29.md",
+    "raw_sha256": "ccf6883e3967c56a75b313254fe7f1e121adefa6bf45432a6f9ab832167a3c41",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3078",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The new topic has no prior instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. November 7 lines 11, 54 and 110–124 establish the earlier ambiguity. December 29 lines 11–14, 57 and 113–127 clarify that Dashboard-managed roles remain available under Required SSO while preserving the assignment carryover and conditional lockout warning. The comparison correctly distinguishes the URL placeholder edit from unchanged account selection. Setup prerequisites, sign-in testing and role-change timing are accurately scoped. All three quotes match their current line locations. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3078-route",
+      "S3078-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:25:57+00:00",
+    "job": "S3078",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4a3311948fbd3896d66869b099f28bff610f332fccc7053842ed932915e63eee",
+    "deadline": 165,
+    "bytes": 49833,
+    "thread_sha256": "b0f0c6aa3e7b4957272d7efbc4df755592c91aa0e5c4c3dceed29b12ca31403f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20260,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 214,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:10+00:00",
+    "elapsed": 12.854330125031993,
+    "answer": "61b5cc55021acb4f416704e8d2192eb9a8ffe47075ad483136800ac7d45ca7ec"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:25:57+00:00",
+    "job": "S3078",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4a3311948fbd3896d66869b099f28bff610f332fccc7053842ed932915e63eee",
+    "deadline": 165,
+    "bytes": 49833,
+    "thread_sha256": "b0f0c6aa3e7b4957272d7efbc4df755592c91aa0e5c4c3dceed29b12ca31403f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20260,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 214,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:10+00:00",
+    "elapsed": 12.854330125031993,
+    "answer": "61b5cc55021acb4f416704e8d2192eb9a8ffe47075ad483136800ac7d45ca7ec"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3078",
+    "attempt": 1,
+    "at": "2026-12-30T00:26:10+00:00",
+    "topic": "wiki/concepts/stripe-team-access.md",
+    "comparison": "07a87692106baa35c518ea91edf870ecd50a9c042ee546b2785c3f6c448c2998",
+    "review": "61b5cc55021acb4f416704e8d2192eb9a8ffe47075ad483136800ac7d45ca7ec",
+    "reason": "Topic clear. The new topic has no prior instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. November 7 lines 11, 54 and 110–124 establish the earlier ambiguity. December 29 lines 11–14, 57 and 113–127 clarify that Dashboard-managed roles remain available under Required SSO while preserving the assignment carryover and conditional lockout warning. The comparison correctly distinguishes the URL placeholder edit from unchanged account selection. Setup prerequisites, sign-in testing and role-change timing are accurately scoped. All three quotes match their current line locations. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion."
+      },
+      {
+        "line": 14,
+        "text": "You can use this option even when SSO login is **Required**."
+      },
+      {
+        "line": 127,
+        "text": "If you revert role assignment from **Stripe Dashboard** back to **Identity provider** while SSO login is **Required**, team members with missing or incorrect SAML role attributes can be locked out, including administrators."
+      }
+    ],
+    "summary": "You can require OneLogin SSO for Stripe Dashboard sign-in and still manage team roles directly in Stripe. The role assignment setting determines whether Stripe uses OneLogin’s SAML assertions or Dashboard-managed roles.",
+    "details": "- Verify each business email domain and retain its DNS `TXT` record to avoid losing Dashboard access. Use OneLogin’s SAML Test Connector with signed responses, avoid the password-based Stripe app and pass the sign-in test before saving and choosing enforcement.\n- Switching to Dashboard-managed roles preserves existing assignments. Switching back to OneLogin while SSO is **Required** can lock out even administrators with missing or incorrect SAML role attributes because password sign-in is disabled.",
+    "change": "On November 7, 2026, the introduction said Required SSO mandated IdP-managed roles, although the setup already offered Dashboard assignment and warned about switching back under Required SSO (lines 11, 54, 110–124). On December 29, 2026, the introduction explicitly permits Dashboard assignment under Required SSO, resolving that ambiguity. The switch and lockout guidance remains unchanged (lines 11–14, 57, 113–127). The direct SSO URL example renames `STRIPE_ACCOUNT_ID` to `ACCOUNT_ID` without changing account selection by token (November 7 lines 181–189, December 29 lines 184–192).",
+    "locator": "December 29, 2026 lines 9–14, 24–53, 113–127, 152–166 and 182–194.",
+    "caption": "Stripe’s OneLogin SAML guide explains how to choose who manages Dashboard roles when SSO is Required and avoid lockouts when switching back to OneLogin.",
+    "definition": "Stripe team access with OneLogin combines SAML authentication for the Stripe Dashboard with role assignment through OneLogin or directly in Stripe.",
+    "answers": [
+      "The person configuring Stripe Dashboard SSO verifies every business email domain, keeps the DNS `TXT` records, configures OneLogin’s signed-response SAML Test Connector and tests the integration before saving. Required SSO permits only SSO sign-in, but you can still manage roles in Stripe. Switching to Dashboard management preserves assignments. With OneLogin-managed roles, changes take effect after the team member signs in again with the updated SAML assertion. Switching back to OneLogin under Required SSO can lock out users, including administrators, if SAML role attributes are missing or incorrect (December 29, 2026 lines 9–14, 24–53, 113–127 and 152–166).",
+      "On November 7, 2026, the OneLogin introduction said Required SSO meant roles had to be managed through the IdP, yet the setup already offered Dashboard management and warned about switching back under Required SSO (lines 11, 54 and 110–124). On December 29, 2026, the introduction explicitly allows Dashboard-managed roles even with Required SSO. Both captures preserve existing roles when switching to Stripe and warn that missing or incorrect SAML role attributes can lock out even administrators when switching back under Required SSO (December 29 lines 11–14, 57 and 113–127). Only the direct URL example’s account placeholder changed from `STRIPE_ACCOUNT_ID` to `ACCOUNT_ID`. The final account token still selects the account (November 7 lines 181–189, December 29 lines 184–192)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:25:33+00:00",
+    "job": "S3078",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f826b7b6071141d3519694b1a63053a9366376fee0e62179e5f185d7e35c1226",
+    "deadline": 165,
+    "bytes": 42138,
+    "thread_sha256": "be0104d0dc33350003a4a24196bdf77fd8158e2db4852205a4794fe30acdfbc9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18346,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 815,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:57+00:00",
+    "elapsed": 23.446909208083525,
+    "answer": "33e6911b113dacb45c994905a1ff4b186e007a333753affb2f92ccd6022ca47a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:25:33+00:00",
+    "job": "S3078",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f826b7b6071141d3519694b1a63053a9366376fee0e62179e5f185d7e35c1226",
+    "deadline": 165,
+    "bytes": 42138,
+    "thread_sha256": "be0104d0dc33350003a4a24196bdf77fd8158e2db4852205a4794fe30acdfbc9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18346,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 815,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:57+00:00",
+    "elapsed": 23.446909208083525,
+    "answer": "33e6911b113dacb45c994905a1ff4b186e007a333753affb2f92ccd6022ca47a"
+  },
+  "source/approved.json": {
+    "job": "S3078",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3078",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe SSO with OneLogin\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/sso/onelogin\"\nraw_files:\n  - \"stripe-get-started-account-sso-onelogin-2026-12-29.md\"\n  - \"stripe-get-started-account-sso-onelogin-2026-11-07.md\"\ntags: [stripe, dashboard, sso, saml, onelogin]\n---\n\n## December 29, 2026 · Single sign-on with OneLogin\n\nYou can require OneLogin SSO for Stripe Dashboard sign-in and still manage team roles directly in Stripe. The role assignment setting determines whether Stripe uses OneLogin’s SAML assertions or Dashboard-managed roles.\n\n- Verify each business email domain and retain its DNS `TXT` record to avoid losing Dashboard access. Use OneLogin’s SAML Test Connector with signed responses, avoid the password-based Stripe app and pass the sign-in test before saving and choosing enforcement.\n- Switching to Dashboard-managed roles preserves existing assignments. Switching back to OneLogin while SSO is **Required** can lock out even administrators with missing or incorrect SAML role attributes because password sign-in is disabled.\n\nOn November 7, 2026, the introduction said Required SSO mandated IdP-managed roles, although the setup already offered Dashboard assignment and warned about switching back under Required SSO (lines 11, 54, 110–124). On December 29, 2026, the introduction explicitly permits Dashboard assignment under Required SSO, resolving that ambiguity. The switch and lockout guidance remains unchanged (lines 11–14, 57, 113–127). The direct SSO URL example renames `STRIPE_ACCOUNT_ID` to `ACCOUNT_ID` without changing account selection by token (November 7 lines 181–189, December 29 lines 184–192).\n\nEvidence — [[raw/stripe-get-started-account-sso-onelogin-2026-12-29|Single sign-on with OneLogin, December 29]] · December 29, 2026 lines 9–14, 24–53, 113–127, 152–166 and 182–194.\n\nRelated — [[stripe]] · [[stripe-team-access]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe SSO with OneLogin\n\nThe November 7 guide configures Stripe Dashboard SAML SSO with OneLogin. Verify every business email domain using the Stripe DNS TXT code, then keep the record because Stripe periodically checks it. Domain verification can take 24 hours or more (raw lines 13–35).\n\n### Connector and trust settings\n\nThe guide says the Stripe app available in OneLogin at capture time was password-based. For SAML, use **SAML Test Connector (IdP w/ attr w/ sign response)**. Set the audience to `https://dashboard.stripe.com/saml/metadata`, and use `https://dashboard.stripe.com/login/saml/consume` for Recipient, Consumer URL Validator and Consumer URL. Set the signature algorithm to `SHA-256` (raw lines 37–50).\n\nIn Stripe, map OneLogin's **Issuer URL**, **SAML 2.0 Endpoint (HTTP)** and **X.509 certificate** to Stripe's Issuer ID, Identity provider URL and Identity provider certificate. Run the sign-in test before saving and choosing enforcement. **Off** allows regular authentication alone, **Optional** allows both methods, and **Required** allows SSO alone (raw lines 126–163).\n\n### Role assignment and revocation\n\nFor IdP-managed roles, include the OneLogin parameter in the SAML assertion. The setup text abbreviates the name as `Stripe-Role-`, describes a separate parameter for each additional account using its account token, and separates multiple user roles with a semicolon after each role. The active revocation example uses the fully scoped `Stripe-Role-STRIPE-ACCOUNT-ID` assertion. IdP role changes appear after the user signs in again with the updated assertion (raw line 11, raw lines 52–107 and 193–208).\n\nExisting roles carry over when role assignment moves from the IdP to **Stripe Dashboard**. SCIM can sync groups for Dashboard role assignment. Required SSO controls the sign-in method. Reverting role assignment to the IdP while Required can lock out users, including admins, whose SAML role attributes are missing or incorrect. The regular sign-in fallback is unavailable in Required mode (raw lines 110–124 and 155–163).\n\nFor active revocation assign `none` in the account's SAML role assertion. The guide excludes that account's owner. Passive revocation in Required mode prevents the IdP from authenticating the user, with no session cutoff timing stated in this guide (raw lines 193–212).\n\n### Sign-in routing\n\nWhen the user has multiple accounts, Stripe authenticates them against the default account associated with the user. Users with only SAML accounts or with no accounts go to the IdP regardless of the password field. A direct SSO URL selects a domain and account token. The guide recommends the direct URL for businesses sharing a domain but using different IdP settings. Its IdP-initiated subsection conditions that route on the IdP supporting service-provider-initiated login (raw lines 165–191).\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe account single sign-on]]\n- [[source-stripe-get-started-account-sso#November 2026 Stripe SCIM group role assignments]]\n- [[source-stripe-get-started-account-orgs-sso#SAML role claims]]\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-sso-onelogin-2026-12-29|December 29, 2026 · Single sign-on with OneLogin]]\n\n- [[raw/stripe-get-started-account-sso-onelogin-2026-11-07|November 2026 OneLogin SSO guide]]\n",
+      "quotes": [
+        {
+          "text": "Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion.",
+          "location": "L13"
+        },
+        {
+          "text": "You can use this option even when SSO login is **Required**.",
+          "location": "L14"
+        },
+        {
+          "text": "If you revert role assignment from **Stripe Dashboard** back to **Identity provider** while SSO login is **Required**, team members with missing or incorrect SAML role attributes can be locked out, including administrators.",
+          "location": "L127"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3078-route",
+            "target_path": "wiki/concepts/stripe-team-access.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-get-started-account-sso-onelogin#December 29, 2026 · Single sign-on with OneLogin|Single sign-on with OneLogin]] — Stripe’s OneLogin SAML guide explains how to choose who manages Dashboard roles when SSO is Required and avoid lockouts when switching back to OneLogin.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S3078-definition",
+            "target_path": "wiki/concepts/stripe-team-access.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe team access with OneLogin combines SAML authentication for the Stripe Dashboard with role assignment through OneLogin or directly in Stripe.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-get-started-account-sso-onelogin-2026-12-29.md",
+      "raw_sha256": "ccf6883e3967c56a75b313254fe7f1e121adefa6bf45432a6f9ab832167a3c41",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion."
+        },
+        {
+          "line": 14,
+          "text": "You can use this option even when SSO login is **Required**."
+        },
+        {
+          "line": 127,
+          "text": "If you revert role assignment from **Stripe Dashboard** back to **Identity provider** while SSO login is **Required**, team members with missing or incorrect SAML role attributes can be locked out, including administrators."
+        }
+      ],
+      "summary": "You can require OneLogin SSO for Stripe Dashboard sign-in and still manage team roles directly in Stripe. The role assignment setting determines whether Stripe uses OneLogin’s SAML assertions or Dashboard-managed roles.",
+      "details": "- Verify each business email domain and retain its DNS `TXT` record to avoid losing Dashboard access. Use OneLogin’s SAML Test Connector with signed responses, avoid the password-based Stripe app and pass the sign-in test before saving and choosing enforcement.\n- Switching to Dashboard-managed roles preserves existing assignments. Switching back to OneLogin while SSO is **Required** can lock out even administrators with missing or incorrect SAML role attributes because password sign-in is disabled.",
+      "change": "On November 7, 2026, the introduction said Required SSO mandated IdP-managed roles, although the setup already offered Dashboard assignment and warned about switching back under Required SSO (lines 11, 54, 110–124). On December 29, 2026, the introduction explicitly permits Dashboard assignment under Required SSO, resolving that ambiguity. The switch and lockout guidance remains unchanged (lines 11–14, 57, 113–127). The direct SSO URL example renames `STRIPE_ACCOUNT_ID` to `ACCOUNT_ID` without changing account selection by token (November 7 lines 181–189, December 29 lines 184–192).",
+      "locator": "December 29, 2026 lines 9–14, 24–53, 113–127, 152–166 and 182–194.",
+      "caption": "Stripe’s OneLogin SAML guide explains how to choose who manages Dashboard roles when SSO is Required and avoid lockouts when switching back to OneLogin.",
+      "definition": "Stripe team access with OneLogin combines SAML authentication for the Stripe Dashboard with role assignment through OneLogin or directly in Stripe.",
+      "answers": [
+        "The person configuring Stripe Dashboard SSO verifies every business email domain, keeps the DNS `TXT` records, configures OneLogin’s signed-response SAML Test Connector and tests the integration before saving. Required SSO permits only SSO sign-in, but you can still manage roles in Stripe. Switching to Dashboard management preserves assignments. With OneLogin-managed roles, changes take effect after the team member signs in again with the updated SAML assertion. Switching back to OneLogin under Required SSO can lock out users, including administrators, if SAML role attributes are missing or incorrect (December 29, 2026 lines 9–14, 24–53, 113–127 and 152–166).",
+        "On November 7, 2026, the OneLogin introduction said Required SSO meant roles had to be managed through the IdP, yet the setup already offered Dashboard management and warned about switching back under Required SSO (lines 11, 54 and 110–124). On December 29, 2026, the introduction explicitly allows Dashboard-managed roles even with Required SSO. Both captures preserve existing roles when switching to Stripe and warn that missing or incorrect SAML role attributes can lock out even administrators when switching back under Required SSO (December 29 lines 11–14, 57 and 113–127). Only the direct URL example’s account placeholder changed from `STRIPE_ACCOUNT_ID` to `ACCOUNT_ID`. The final account token still selects the account (November 7 lines 181–189, December 29 lines 184–192)."
+      ]
+    },
+    "review": {
+      "job_id": "S3078",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The new topic has no prior instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. November 7 lines 11, 54 and 110–124 establish the earlier ambiguity. December 29 lines 11–14, 57 and 113–127 clarify that Dashboard-managed roles remain available under Required SSO while preserving the assignment carryover and conditional lockout warning. The comparison correctly distinguishes the URL placeholder edit from unchanged account selection. Setup prerequisites, sign-in testing and role-change timing are accurately scoped. All three quotes match their current line locations. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3078-route",
+        "S3078-definition"
+      ]
+    },
+    "review_sha256": "61b5cc55021acb4f416704e8d2192eb9a8ffe47075ad483136800ac7d45ca7ec",
+    "worker_sha256": "33e6911b113dacb45c994905a1ff4b186e007a333753affb2f92ccd6022ca47a",
+    "baseline": "ec81bb1889e44fb5dbb6d9c328940085c55a30a2b0bddd9d8111b04665968f96"
+  }
+}

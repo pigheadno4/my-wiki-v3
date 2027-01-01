@@ -1,0 +1,72 @@
+{
+  "job_id": "api-identity-verification-sessions-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/identity/verification_sessions/create",
+  "raw_path": "raw/stripe-api-identity-verification-sessions-create-2026-11-07.md",
+  "raw_sha256": "44e4d25e775b5b885009cfdfcf47474ee030ab8250a38cdf55c36d862b51cc8e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 84
+    }
+  ],
+  "quotes": [
+    {
+      "text": "display a verification modal using the session `client_secret` or send your users to the session’s `url`.",
+      "location": "raw/stripe-api-identity-verification-sessions-create-2026-11-07.md:9"
+    },
+    {
+      "text": "If your API key is in test mode, verification checks won’t actually process, though everything else will occur as if in live mode.",
+      "location": "raw/stripe-api-identity-verification-sessions-create-2026-11-07.md:11"
+    },
+    {
+      "text": "These details might be shown to the user.",
+      "location": "raw/stripe-api-identity-verification-sessions-create-2026-11-07.md:56"
+    },
+    {
+      "text": "You must provide a `type` if not passing `verification_flow`.",
+      "location": "raw/stripe-api-identity-verification-sessions-create-2026-11-07.md:71"
+    },
+    {
+      "text": "Returns the created VerificationSession object",
+      "location": "raw/stripe-api-identity-verification-sessions-create-2026-11-07.md:84"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Identity search and SDK entries at lines 645 and 650, verification-documents entry at 797",
+      "finding": "Routes native SDK and account verification material without a dedicated backend Identity session create entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-ios-sdk.md",
+      "scope": "lines 243–245",
+      "finding": "Identity sheet uses a server-created Verification Session client secret. No backend creation parameters."
+    },
+    {
+      "path": "wiki/concepts/stripe-android-sdk.md",
+      "scope": "lines 89–97",
+      "finding": "Identity sheet requires session ID and ephemeral-key secret from server. Distinct native presentation contract."
+    }
+  ],
+  "findings": [
+    "Secret-key create produces a VerificationSession for client-secret modal or hosted URL. Test-mode checks do not process.",
+    "Provide type when verification_flow is absent. Document and id_number checks are listed. A Dashboard flow ID is an alternative input path; coexistence constraints are not documented.",
+    "provided_details might be shown, metadata and client_reference_id support associations, and related Customer, Account and Person fields are separate optional entries."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The backend contract answers what to create before a verification UI, which alternative satisfies its type requirement, and why test sessions are not verified checks. Existing native SDK routes only cover presentation.",
+  "proposed_routing": "Add a Stripe Identity VerificationSession creation source routed from the Stripe index, with contextual links from the existing iOS and Android Identity sheet sections.",
+  "uncertainties": [
+    "No treatment of both type and flow together, detailed validation/failure contract, exposed provided-details subfields, or completed check outcome is given."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/identity/verification_sessions/create documents authenticated POST /v1/identity/verification_sessions and shows Stripe-Version 2026-10-28.endive with type=document (raw lines 15-22). Use the created session’s client_secret for the modal or its url to send users to the verification flow. A test API key does not actually process checks (raw lines 7-11). The request requires type when verification_flow is omitted; types listed are document and id_number, and verification_flow is a Dashboard flow ID (raw lines 70-80). Optional inputs include reconciliation reference, metadata, check options, provided details which might be displayed, related Customer/Account/Person fields and return_url on flow completion (raw lines 44-68). The example returns a test-mode requires_input VerificationSession and the Returns prose identifies the created object (raw lines 24-42 and raw lines 82-84). The capture does not say how combined type and flow validate, enumerate failures, or show completed verification.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/identity/verification_sessions/create. The Stripe index routes iOS and Android Identity presentation, but those concepts do not answer which server request creates the session they depend on, when type is required, or whether a test key processes checks. Link a backend Identity API route from both SDK concepts and preserve the conditional rule (raw lines 70-80), the two presentation paths and test boundary (raw lines 7-11) and the sample version and requires_input state (raw lines 17-22 and raw lines 26-42). Related guide and deeper check/options/person links (raw line 13 and raw lines 52-77) are navigation for their separate details. Keep session creation and flow return distinct from verified identity and from the Android-specific ephemeral-key presentation setup."
+  }
+}

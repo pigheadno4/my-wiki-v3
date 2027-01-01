@@ -1,0 +1,73 @@
+{
+  "job_id": "api-privacy-redaction-job-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/privacy/redaction-job/list",
+  "raw_path": "raw/stripe-api-privacy-redaction-job-list-2026-11-07.md",
+  "raw_sha256": "6c60b50e203bbbef034e59861080c156af3ae3dce8a65ae1af77c7c0d3a8da7d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If provided, only RedactionJob objects with the given status will be returned.",
+      "location": "raw/stripe-api-privacy-redaction-job-list-2026-11-07.md:57"
+    },
+    {
+      "text": "\"status\": \"success\",",
+      "location": "raw/stripe-api-privacy-redaction-job-list-2026-11-07.md:38"
+    },
+    {
+      "text": "The job is complete. The job’s objects are redacted.",
+      "location": "raw/stripe-api-privacy-redaction-job-list-2026-11-07.md:78"
+    },
+    {
+      "text": "Returns a list of RedactionJob objects.",
+      "location": "raw/stripe-api-privacy-redaction-job-list-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The Stripe index is the entry point."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1003–1014 and search for privacy/redact",
+      "finding": "The existing indexed route is Identity VerificationSession redaction, a different API. No Privacy Redaction Jobs API group exists here."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "lines 12–28",
+      "finding": "Describes redacting a VerificationSession and its separately tracked redaction status, not paginating Privacy Redaction Jobs."
+    },
+    {
+      "path": "raw/stripe-api-privacy-redaction-job-2026-11-07.md",
+      "scope": "complete, lines 1–37; SHA-256 1f84e84cdbfb3e4308cc0406d0550f036591c5503f6303684bc8c90b7cae48b6",
+      "finding": "The Privacy group maps this GET and separately supplies the durable Redaction Job purpose and permanent effect."
+    },
+    {
+      "path": "raw/stripe-api-privacy-redaction-job-object-2026-11-07.md",
+      "scope": "complete, lines 1–74; SHA-256 d44be5a8cdfcfe82152bd0737318304df54b74abf813f7e975343994dd5f5991",
+      "finding": "The canonical object schema repeats the documented status values and completion semantics with succeeded, and independently defines validation behavior."
+    }
+  ],
+  "findings": [
+    "GET /v1/privacy/redaction_jobs returns a list of RedactionJob objects. Status is an optional single-value filter, with standard starting_after and ending_before cursors and limit 1–100, default 10.",
+    "The listed status descriptions distinguish readiness, validation failure, processing, cancellation without redaction and completion. Both this filter schema and the independent object schema spell completion succeeded. The list response shows success, a conflicting sample literal.",
+    "The pinned 2026-10-28.endive fixture shows live flags and validation_behavior error/fix, without establishing availability or status normalization."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The family maps this GET and the object reference repeats the complete status semantics. The only additional operation contract is list filtering and standard cursors; the conflicting response literal should be discoverable beside the object schema.",
+  "proposed_routing": "Add a labelled List redaction jobs by status raw pointer in a Privacy Redaction Jobs family entry under Stripe API reference. Annotate succeeded versus example success next to the pointer and contextualize with the separate affected-object and validation schema.",
+  "uncertainties": [
+    "The capture does not resolve whether success is emitted or accepted, does not give exact status-filter errors, and does not establish permission, live availability or timing from its example."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/privacy/redaction-job/list documents GET /v1/privacy/redaction_jobs and returns a list of RedactionJob objects (raw lines 11-15, raw line 85). Optional cursors ending_before and starting_after page by object ID, and limit is 1–100 with default 10. Optional status returns only jobs matching that status (raw lines 45-57). The filter documents readiness, validation failure, validation in progress, redaction in progress, cancellation without redaction and succeeded as completion (raw lines 58-81). The live-mode sample shows a validating item and a second item with success, which differs from documented succeeded (raw lines 24-39, raw lines 77-78). The versioned fixture does not resolve response spelling, permissions or exact errors.",
+    "Q2": "Use raw_reference for https://docs.stripe.com/api/privacy/redaction-job/list. The wiki's Identity redaction source is for a different API. Add a labelled status-filtered list pointer within the missing Privacy Redaction Jobs family route. The separately read family already maps the GET and the object reference supplies the duplicate status meanings, including succeeded at object lines 58–59. The filter and pagination descriptions are factual; the live scope and error/fix fields appear in the illustrative response (raw lines 24-39, raw lines 45-81). Flag the response literal success versus the documented filter succeeded and leave emitted/accepted value behavior and exact errors unresolved (raw line 38, raw lines 77-78)."
+  }
+}

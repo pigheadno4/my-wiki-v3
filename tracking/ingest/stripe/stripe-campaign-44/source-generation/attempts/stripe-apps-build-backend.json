@@ -1,0 +1,221 @@
+{
+  "order": {
+    "job_id": "stripe-apps-build-backend",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/build-backend",
+    "raw_path": "raw/stripe-stripe-apps-build-backend-2026-11-07.md",
+    "raw_sha256": "3bdabef57d3490f4e4ac69d72cd9391ad91da939dc9883e77c3768a51d4d0e5c",
+    "raw_lines": 513,
+    "complete_lines": [
+      1,
+      513
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-api-keys",
+      "stripe-terminal-apps-on-devices",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods"
+    ],
+    "sources": [
+      "source-stripe-apps",
+      "source-stripe-api-apps-installs",
+      "source-stripe-terminal-apps-on-devices-build",
+      "source-stripe-api-apps-installs-create",
+      "source-stripe-api-apps-installs-list",
+      "source-stripe-api-apps-installs-retrieve"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "stripe-apps-build-backend",
+          "start": 1797939886.489303,
+          "end": 1797939931.0622568,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 44.57295370101929,
+          "bytes": 47536,
+          "usage": {
+            "input_tokens": 28479,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1139,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "6656039b38e0b229f356f946d694f107c2c6b78288931f3c7ae84df52b4b7c59",
+          "session_sha256": "69ecea10d12ed54a7c59e9c7b867b29ef39b05ab835d2b209c74f6552fdc12c0",
+          "answer_sha256": "156654e231686550908c31f6e398c89a85aeb09db017376841e047773a2788d9"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "By default, Stripe apps use `user_id` and `account_id` to generate the signature string.",
+              "location": "L135"
+            },
+            {
+              "text": "Stripe generates one signature per secret until expiration.",
+              "location": "L211"
+            },
+            {
+              "text": "Only configure authenticated endpoints and any endpoints the UI extension communicates with to use `Access-Control-Allow-Origin: *`.",
+              "location": "L236"
+            },
+            {
+              "text": "On API versions before 2026-09-30, these events are named `app.install.created`, `app.install.updated`, and `app.install.deleted`.",
+              "location": "L409"
+            },
+            {
+              "text": "`livemode=false` identifies a non-live event. It doesn’t distinguish a general sandbox from the test mode sandbox.",
+              "location": "L423"
+            }
+          ],
+          "title": "Add server-side logic to Stripe Apps",
+          "summary": "The November 7, 2026 guide described how a self-hosted Stripe Apps backend could authenticate Dashboard UI requests, make account-scoped API calls, integrate with external services and receive webhooks. It distinguished event delivery by app distribution and installation environment.",
+          "details": "- The guide described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. Preview participants needed a preview version in their code. Enrollment required enabling **Reusable payment methods for Global Payouts** in Dashboard account previews. Stripe recommended customer-configured Account objects for most use cases (L9–15).\n- The backend needed HTTP support. Running `stripe apps upload` at least once generated the signing secret needed for local preview without updating the live app. The UI obtained a signature through `fetchStripeSignature`, placed it in `Stripe-Signature` and included the signed-in user's `user_id` and `account_id` in the body. The backend verified the signature with the app secret, preserving those field names and that order. Users lacking API permission received a permission error (L27–61, L72–127).\n- Additional data passed to `fetchStripeSignature` was signed alongside the IDs and included in the verification body. Optional `stripe_roles` verification returned an invalid request error (400) if any supplied role was unassigned to the user (L133–185).\n- When rotating a compromised secret, the guide described immediate expiration or an update period of up to 24 hours. During the overlap, both secrets remained active and Stripe generated a signature for each until expiration (L209–219).\n- Sandboxed UI extensions had a null origin. The backend needed to allow `OPTIONS` and set `Access-Control-Allow-Origin: *` for null-origin requests. The guide limited wildcard CORS to authenticated endpoints and endpoints the extension communicated with. It warned that unauthenticated endpoints were vulnerable to CSRF without other safeguards (L221–236).\n- The UI passed the current user's `stripeAccountId` with a signed request. The guide described using an existing merchant account API key and illustrated server-side connected-account calls with the platform secret key and the user's `Stripe-Account` header. An account ID in the URL implied that scope. Server libraries also supported per-request account selection (L242–281, L294–317).\n- Public Marketplace apps needed a backend webhook handler, a Dashboard endpoint listening to connected accounts, `event_read` and the corresponding permission for each subscribed event. For private apps, the guide specified a backend handler and Dashboard endpoint registration. The event's `account` identified the business that triggered it (L350–397).\n- The guide mapped installation, update or reauthorization, and uninstallation to `apps.install.created`, `apps.install.updated` and `apps.install.deleted`, respectively. API versions before `2026-09-30` used `app.install.created`, `app.install.updated` and `app.install.deleted`. It also listed `account.application.authorized` for connection or installation and `account.application.deauthorized` for disconnection or uninstallation (L399–409).\n- General sandbox installations sent private app events only to that sandbox and public app events to the developer's managed sandbox. Live instances sent events only to live endpoints. Test mode sandbox installations without a live installation sent events only to test mode sandbox endpoints (L413–420).\n- With both live and test mode installations, a public app's test instance sent events to both environments, while its live instance sent only to live endpoints. Private app events stayed in their respective environments. `livemode=false` could not distinguish the two sandbox types (L421–425).\n- Troubleshooting covered matching webhook keys to the environment and activating the installing account for live events. Test triggers did not reproduce live behavior without explicit app configuration. Local CLI examples used `--forward-to` for private apps and `--forward-connect-to` for public apps. The public trigger example showed `--stripe-account` followed by the event name without a separate account ID (L451–458, L479–505).",
+          "concept_note": "November 2026 self-hosted backend guide covering signed UI requests, account-scoped API calls and webhook delivery by app distribution and install mode.",
+          "warnings": [
+            "The public CLI trigger example at L504 omitted a separate account ID. The captured command does not establish a complete working invocation."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "stripe-apps-build-backend",
+          "start": 1797939931.092764,
+          "end": 1797939952.37452,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 21.281756162643433,
+          "bytes": 51795,
+          "usage": {
+            "input_tokens": 29452,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 126,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ae669b1d9dc61362390bf0375b3ab4d155911d828a76f01996ed6cb3837948e4",
+          "session_sha256": "11cf2f407f3c9bd6fc5058f969883003fc7ca1d060bb9a3ea8130a4e9288ee4e",
+          "answer_sha256": "2360ebdfb502e8d81fe0da45fb1c6789b23d7b32ec904b546bb70cc1e6d2bd24"
+        },
+        "result": {
+          "job_id": "stripe-apps-build-backend",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately reflects the complete pinned guide, including authentication, secret rotation, CORS safeguards, account-scoped requests, webhook permissions and delivery rules. It preserves the Accounts v2 preview qualifications, API-version distinction, sandbox ambiguity and incomplete public CLI trigger example. All five quotes match the supplied evidence. The reciprocal Stripe Apps link is relevant and correctly routed.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "stripe-apps-build-backend"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "stripe-apps-build-backend",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Add server-side logic to Stripe Apps\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/build-backend\"\nraw_files:\n  - \"stripe-stripe-apps-build-backend-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how a self-hosted Stripe Apps backend could authenticate Dashboard UI requests, make account-scoped API calls, integrate with external services and receive webhooks. It distinguished event delivery by app distribution and installation environment.\n\n## Key takeaways and detail locators\n\n- The guide described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. Preview participants needed a preview version in their code. Enrollment required enabling **Reusable payment methods for Global Payouts** in Dashboard account previews. Stripe recommended customer-configured Account objects for most use cases (L9–15).\n- The backend needed HTTP support. Running `stripe apps upload` at least once generated the signing secret needed for local preview without updating the live app. The UI obtained a signature through `fetchStripeSignature`, placed it in `Stripe-Signature` and included the signed-in user's `user_id` and `account_id` in the body. The backend verified the signature with the app secret, preserving those field names and that order. Users lacking API permission received a permission error (L27–61, L72–127).\n- Additional data passed to `fetchStripeSignature` was signed alongside the IDs and included in the verification body. Optional `stripe_roles` verification returned an invalid request error (400) if any supplied role was unassigned to the user (L133–185).\n- When rotating a compromised secret, the guide described immediate expiration or an update period of up to 24 hours. During the overlap, both secrets remained active and Stripe generated a signature for each until expiration (L209–219).\n- Sandboxed UI extensions had a null origin. The backend needed to allow `OPTIONS` and set `Access-Control-Allow-Origin: *` for null-origin requests. The guide limited wildcard CORS to authenticated endpoints and endpoints the extension communicated with. It warned that unauthenticated endpoints were vulnerable to CSRF without other safeguards (L221–236).\n- The UI passed the current user's `stripeAccountId` with a signed request. The guide described using an existing merchant account API key and illustrated server-side connected-account calls with the platform secret key and the user's `Stripe-Account` header. An account ID in the URL implied that scope. Server libraries also supported per-request account selection (L242–281, L294–317).\n- Public Marketplace apps needed a backend webhook handler, a Dashboard endpoint listening to connected accounts, `event_read` and the corresponding permission for each subscribed event. For private apps, the guide specified a backend handler and Dashboard endpoint registration. The event's `account` identified the business that triggered it (L350–397).\n- The guide mapped installation, update or reauthorization, and uninstallation to `apps.install.created`, `apps.install.updated` and `apps.install.deleted`, respectively. API versions before `2026-09-30` used `app.install.created`, `app.install.updated` and `app.install.deleted`. It also listed `account.application.authorized` for connection or installation and `account.application.deauthorized` for disconnection or uninstallation (L399–409).\n- General sandbox installations sent private app events only to that sandbox and public app events to the developer's managed sandbox. Live instances sent events only to live endpoints. Test mode sandbox installations without a live installation sent events only to test mode sandbox endpoints (L413–420).\n- With both live and test mode installations, a public app's test instance sent events to both environments, while its live instance sent only to live endpoints. Private app events stayed in their respective environments. `livemode=false` could not distinguish the two sandbox types (L421–425).\n- Troubleshooting covered matching webhook keys to the environment and activating the installing account for live events. Test triggers did not reproduce live behavior without explicit app configuration. Local CLI examples used `--forward-to` for private apps and `--forward-connect-to` for public apps. The public trigger example showed `--stripe-account` followed by the event name without a separate account ID (L451–458, L479–505).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-build-backend-2026-11-07|stripe-apps/build-backend · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "By default, Stripe apps use `user_id` and `account_id` to generate the signature string.",
+            "location": "L135"
+          },
+          {
+            "text": "Stripe generates one signature per secret until expiration.",
+            "location": "L211"
+          },
+          {
+            "text": "Only configure authenticated endpoints and any endpoints the UI extension communicates with to use `Access-Control-Allow-Origin: *`.",
+            "location": "L236"
+          },
+          {
+            "text": "On API versions before 2026-09-30, these events are named `app.install.created`, `app.install.updated`, and `app.install.deleted`.",
+            "location": "L409"
+          },
+          {
+            "text": "`livemode=false` identifies a non-live event. It doesn’t distinguish a general sandbox from the test mode sandbox.",
+            "location": "L423"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "stripe-apps-build-backend",
+              "target_path": "wiki/concepts/stripe-apps.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Related",
+              "proposed_markdown": "- [[source-stripe-apps-build-backend]] — November 2026 self-hosted backend guide covering signed UI requests, account-scoped API calls and webhook delivery by app distribution and install mode.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The public CLI trigger example at L504 omitted a separate account ID. The captured command does not establish a complete working invocation."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-stripe-apps-build-backend-2026-11-07.md",
+        "raw_sha256": "3bdabef57d3490f4e4ac69d72cd9391ad91da939dc9883e77c3768a51d4d0e5c",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "By default, Stripe apps use `user_id` and `account_id` to generate the signature string.",
+          "line": 135
+        },
+        {
+          "text": "Stripe generates one signature per secret until expiration.",
+          "line": 211
+        },
+        {
+          "text": "Only configure authenticated endpoints and any endpoints the UI extension communicates with to use `Access-Control-Allow-Origin: *`.",
+          "line": 236
+        },
+        {
+          "text": "On API versions before 2026-09-30, these events are named `app.install.created`, `app.install.updated`, and `app.install.deleted`.",
+          "line": 409
+        },
+        {
+          "text": "`livemode=false` identifies a non-live event. It doesn’t distinguish a general sandbox from the test mode sandbox.",
+          "line": 423
+        }
+      ],
+      "input": {
+        "job_id": "stripe-apps-build-backend",
+        "canonical_url": "https://docs.stripe.com/stripe-apps/build-backend",
+        "raw_path": "raw/stripe-stripe-apps-build-backend-2026-11-07.md",
+        "raw_sha256": "3bdabef57d3490f4e4ac69d72cd9391ad91da939dc9883e77c3768a51d4d0e5c",
+        "complete_lines": [
+          1,
+          513
+        ],
+        "target": "wiki/sources/source-stripe-apps-build-backend.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-apps.md",
+        "concept_sha256": "0f1f3fe5d8c1433606c4cd16ad04644bc7f1dd1268945f520804fd768443d5b6",
+        "anchor": "Related",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

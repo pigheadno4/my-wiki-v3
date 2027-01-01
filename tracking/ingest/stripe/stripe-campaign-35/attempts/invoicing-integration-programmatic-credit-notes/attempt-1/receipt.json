@@ -1,0 +1,73 @@
+{
+  "job_id": "invoicing-integration-programmatic-credit-notes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/integration/programmatic-credit-notes",
+  "raw_path": "raw/stripe-invoicing-integration-programmatic-credit-notes-2026-11-07.md",
+  "raw_sha256": "3d639d6ee9fbd89bae9e018fb686dff48a3afe95405781d312bd2aeb425ff01b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 167
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can’t combine discount types on an invoice line item.",
+      "location": "raw/stripe-invoicing-integration-programmatic-credit-notes-2026-11-07.md:21"
+    },
+    {
+      "text": "If applying a credit note to an invoice changes the amount due to zero, the invoice automatically transitions into the `paid` state.",
+      "location": "raw/stripe-invoicing-integration-programmatic-credit-notes-2026-11-07.md:39"
+    },
+    {
+      "text": "When you create a credit note for a `paid` invoice, the amount due on the invoice doesn’t change.",
+      "location": "raw/stripe-invoicing-integration-programmatic-credit-notes-2026-11-07.md:64"
+    },
+    {
+      "text": "You can void a credit note only if it’s on an open invoice.",
+      "location": "raw/stripe-invoicing-integration-programmatic-credit-notes-2026-11-07.md:113"
+    },
+    {
+      "text": "The total amount of the credit note must remain positive.",
+      "location": "raw/stripe-invoicing-integration-programmatic-credit-notes-2026-11-07.md:159"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "PSP Indexes routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Credit Notes, lines 1139–1146",
+      "finding": "Routes to Credit Note Create, Object and line references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-create.md",
+      "scope": "Overview, Credit allocation and existing refunds, and Request and response locators, lines 12–29",
+      "finding": "Documents pre/post-payment allocation and existing-refund constraints, leaving reversal and signed line adjustment as workflow gaps."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-object.md",
+      "scope": "Overview and Allocation and type, lines 14–25",
+      "finding": "Provides resource status and allocation categories without the workflow's void eligibility and effects or negative line rules."
+    }
+  ],
+  "findings": [
+    "Credit notes can adjust finalized open, paid or uncollectible invoices. The detailed examples cover open and paid cases.",
+    "Credits can use a fixed amount or quantities of an existing line item, or use a custom line with quantity and unit price. A credited existing line must retain its discount basis on future notes.",
+    "An open invoice credit can reduce the amount due to zero and transition it to paid. A note can be voided only while its invoice is open, reversing the adjustment.",
+    "The programmatic negative-line constraints bound credit on negative invoice lines and require the whole credit note to remain positive."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing allocation contract overlaps paid-invoice examples. The workflow adds durable line basis, tax selection, opposite-sign/total restrictions, the zero-to-paid transition, and open-only void consequences.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-invoicing-integration-programmatic-credit-notes.md with ## Credit basis and invoice status, ## Paid-invoice allocation and voiding, and ## Negative invoice line items. Index under wiki/stripe-index.md#Credit Notes beside the Create reference. Add reciprocal navigation from wiki/sources/source-stripe-api-credit-notes-create.md#Credit allocation and existing refunds and wiki/sources/source-stripe-api-credit-notes-object.md#Allocation and type.",
+  "uncertainties": [
+    "The capture names uncollectible as eligible but gives no separate adjustment/lifecycle example for that status. The combined paid-credit prose and example should be read together: the example explicitly supplies out_of_band_amount. There is no API version, error-code mapping or execution confirmation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/integration/programmatic-credit-notes The November 7, 2026 programmatic guide uses credit notes to adjust finalized invoices in open, paid or uncollectible status. It describes an existing-line fixed amount or quantity times unit price, or a custom line with description, quantity and unit price. It recommends linking credits to real invoice lines for reporting. Once a line is credited by one basis, future credits on that line must keep the same basis (raw lines 5-21). On an open invoice, adjustments are applied to gross due after discounts, taxes and customer credit balance, and bringing amount due to zero moves the invoice to paid. A custom line takes unit_amount or unit_amount_decimal and quantity, with either tax_rates or tax_amounts if supplying taxes. An existing-line input identifies the invoice and line and uses the eligible amount or quantity as described (raw lines 23-60). For paid invoices the guide says amount due does not change, and allows new or linked refunds, future invoice customer-balance credit, and out-of-band credit, alone or combined. The combined example explicitly supplies refund_amount, credit_amount and out_of_band_amount. A note can be voided only while its invoice is open, and voiding adds back the amount of the note to the invoice amount due (raw lines 62-118). A negative existing line can be credited by signed amount or quantity. Its total credited amount must remain negative and at least its line amount, while the whole note stays positive. Negative amounts are not supported on custom lines (raw lines 120-163). The guide does not detail the uncollectible workflow, pin an API version or show runtime outcomes.",
+    "Q2": "https://docs.stripe.com/invoicing/integration/programmatic-credit-notes Recommend source_required for a dated operational guide at wiki/sources/source-stripe-invoicing-integration-programmatic-credit-notes.md with headings Credit basis and invoice status, Paid-invoice allocation and voiding, and Negative invoice line items. Route from wiki/index.md#PSP Indexes to wiki/stripe-index.md#Credit Notes beside Create. Cross-link wiki/sources/source-stripe-api-credit-notes-create.md#Credit allocation and existing refunds and wiki/sources/source-stripe-api-credit-notes-object.md#Allocation and type for overlapping allocation and object status. The guide adds durable per-line basis persistence, custom tax input constraints, post-tax ordering, amount-due-zero status behavior, open-only void with reversal and negative line boundaries (raw lines 13-39 and 111-163). Keep the uncollectible opening scope with its missing separate worked behavior, preserve the explicit out-of-band parameter in the example without assuming an automatic payout for a remainder, and avoid treating paid status after a credit as evidence of collection (raw lines 9-11, 39-48 and 62-108). The Dashboard guide is navigation for a distinct interface (raw lines 9-11 and 165-167)."
+  }
+}

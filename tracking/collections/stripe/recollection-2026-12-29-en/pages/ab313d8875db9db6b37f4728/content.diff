@@ -1,0 +1,240 @@
+--- raw/stripe-tax-reports-2026-11-07.md
++++ raw/stripe-tax-reports-2026-12-29.md
+@@ -12,9 +12,15 @@
+ 2. Summarized exports show an aggregated view of completed transactions by location.
+ 3. Location reports show an aggregated view of completed transactions for your registrations in the US and Canada.
+ 
+-Completed transactions can take up to 24 hours to appear in reports.
+-
+-To access these reports, go to the [Locations](https://dashboard.stripe.com/tax/locations) page in the Dashboard. For help deciding which report to use, see [Choose a report](https://docs.stripe.com/tax/reports/choosing-a-report.md). To understand how numbers relate across reports, see [Reconcile numbers across tax reports](https://docs.stripe.com/tax/reports/reconcile.md).
++Completed transactions usually appear in reports within 24 hours, but some take up to 3 days. If you’re reviewing whether a customer’s California software purchases are approaching the buyer direct-payment threshold, use the separate [California customer volume export](https://docs.stripe.com/tax/reports.md#california-customer-volume-export).
++
++To access reports, you must [activate Stripe Tax](https://dashboard.stripe.com/tax). You can find all three reports in the Tax section of the Dashboard:
++
++- **Exports for all locations**: On the [Tax Overview](https://dashboard.stripe.com/tax), [Locations](https://dashboard.stripe.com/tax/locations), or [Transactions](https://dashboard.stripe.com/tax/transactions) page, select **Quick actions** > **Export transactions** to download an itemized or summarized export. You can filter either export by location.
++- **Exports for one location**: Go to [Locations](https://dashboard.stripe.com/tax/locations), select a location, then select **Export transactions** to download an itemized export for that location.
++- **Location reports**: Go to [Locations](https://dashboard.stripe.com/tax/locations), select **Collecting and filing**, and then select **View report** in the **Tax report** column for the location.
++
++For help deciding which report to use, see [Choose a report](https://docs.stripe.com/tax/reports/choosing-a-report.md). To understand how numbers relate across reports, see [Reconcile numbers across tax reports](https://docs.stripe.com/tax/reports/reconcile.md).
+ 
+ In May 2024, we updated jurisdictions in our location reports, itemized exports, and summarized exports for increased consistency across Stripe Tax. These changes include:
+ 
+@@ -34,14 +40,34 @@
+ ### Itemized exports 
+ 
+ Itemized exports contain a detailed view of the line item level tax breakdown for every transaction. You might have multiple rows per line item if you have multiple jurisdictions imposing tax. This amount of detail can help with filing tax in jurisdictions that require more details in tax reports. Itemized exports contain cleansed addresses. In the US, the zip code might be only the 5-digit code, not the zip+4.
+-
+-Itemized exports also contain non-taxable transactions. Non-taxable transactions are transactions in locations where you’re not registered, in locations that Stripe Tax doesn’t support, or locations where no jurisdiction imposes tax. You can filter out these transactions by selecting **Exclude non-taxable transactions** when exporting.
+-
+-You can also filter transactions by jurisdiction before exporting. This helps reduce the size of large export files and eliminates the need to manually filter data after downloading. Jurisdiction filters are especially useful for EU OSS registrations (which include multiple countries) or regions with limited registration options. If you have only one registered jurisdiction, it’s automatically pre-selected. You can clear this selection to include transactions from all jurisdictions, including locations where you’re not registered.
+ 
+ > #### Sub-state level reporting
+ > 
+ > Use itemized exports for US states that require sub-state level reporting.
++
++Itemized exports also contain non-taxable transactions. Non-taxable transactions are transactions in locations where you’re not registered, in locations that Stripe Tax doesn’t support, or locations where no jurisdiction imposes tax. You can filter out these transactions by selecting **Exclude non-taxable transactions** when exporting.
++
++You can also filter transactions by location before exporting. This helps reduce the size of large export files and eliminates the need to manually filter data after downloading. Location filters are especially useful for EU OSS registrations (which include multiple countries) or regions with limited registration options. If you have only one registered location, it’s automatically pre-selected. You can clear this selection to include transactions from all locations, including locations where you’re not registered.
++
++#### Review California software tax treatments
++
++To see how an exemption or multiple points of use (MPU) allocation affected a California transaction, download an itemized export for California. Include these columns:
++
++- **Taxability reason**
++- **Taxable amount**
++- **Non-taxable amount**
++- **Tax amount**
++
++If you’re investigating zero-tax sales, leave **Exclude non-taxable transactions** turned off.
++
++| Value in `taxability_reason` | What it means |
++| --- | --- |
++| `direct_payment_exempt` | A direct-payment exemption applied. Stripe didn’t collect California tax on the covered purchase, but the buyer might still owe tax. |
++| `legacy_contract_exempt` | A legacy-contract exemption applied to the covered purchase. |
++| `mpu_taxable_basis_reduced` | An MPU allocation reduced the amount subject to California tax, not the tax rate. |
++| `mpu_taxable_basis_exempt` | A blanket MPU exemption applied. Stripe didn’t calculate California tax on the covered purchase. |
++
++If you parse itemized CSVs, allow for additional values in the existing `taxability_reason` column. A line item can appear in more than one jurisdiction row, so don’t count each row as a separate purchase.
+ 
+ > #### One Stop Shop (OSS)
+ > 
+@@ -77,7 +103,7 @@
+ | `country_code` | Text ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)) | `US`, `CA`, `GB` | The country of the jurisdiction where tax was imposed. This is a code that represents the line item’s origin country for origin-based tax collection or the item’s destination country for destination-based tax collection. |
+ | `state_code` | Text ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) without country prefix) | `CA`, `NY`, `TX` | The state, county, province, or region of the jurisdiction where tax was imposed. This is a code without the country prefix that represents the line item’s origin state for origin-based tax collection or destination state for destination-based tax collection. This value isn’t guaranteed to be set when `jurisdiction_level` is `country`. |
+ | `taxability` | Either `taxable` or `nontaxable` | `taxable` | Indicates whether the line item is taxable in the applicable jurisdiction. |
+-| `taxability_reason` | Either `customer_exempt`, `not_collecting`, `not_subject_to_tax`, `jurisdiction_unsupported`, `not_supported`, `product_exempt`, `product_exempt_holiday`, `reduced_rated`, `standard_rated`, `reverse_charge`, `zero_rated`, `taxable_basis_reduced`, `portion_standard_rated`, `portion_reduced_rated`, `portion_product_exempt`, `proportionally_rated`, or `merchant_override_nontaxable`. | `standard_rated` | The reason for the taxability in the applicable jurisdiction. |
++| `taxability_reason` | Either `customer_exempt`, `not_collecting`, `not_subject_to_tax`, `jurisdiction_unsupported`, `not_supported`, `product_exempt`, `product_exempt_holiday`, `reduced_rated`, `standard_rated`, `reverse_charge`, `zero_rated`, `taxable_basis_reduced`, `portion_standard_rated`, `portion_reduced_rated`, `portion_product_exempt`, `proportionally_rated`, `merchant_override_nontaxable`, `direct_payment_exempt`, `legacy_contract_exempt`, `mpu_taxable_basis_reduced`, or `mpu_taxable_basis_exempt`. | `standard_rated` | The reason for the taxability in the applicable jurisdiction. |
+ | `tax_rate` | Decimal number | `0.08`, `0.0625` | The tax rate percentage as a decimal (for example, 0.08 for 8%). Rounded to 8 decimal places. |
+ | `tax_type` | Either `sales_tax`, `use_tax`, `vat`, `gst`, `pst`, `hst`, `qst`, `ct`, `sst`, `rst`, `jct`, `igst`, `lease_tax`, `communications_tax`, `amusement_tax`, `service_tax`, `gross_receipts_communications_tax`, or `service_communications_tax` | `sales_tax`, `vat`, `gst` | The type of imposed tax. This value isn’t guaranteed to be set for `taxability_reason` values of `not_collecting`, `not_subject_to_tax`, `reverse_charge` or `not_supported`. |
+ | `tax_name` | Text | `Value-added tax (VAT)` | A human-readable name of the imposed tax. |
+@@ -120,7 +146,7 @@
+ | `product_id` | Text | `prod_ABC123xyz456` | The ID of the product associated with the transaction line item. |
+ | `product_name` | Text | `Premium Plan` | The current name of the product associated with the transaction line item, only available when `product_id` is present. |
+ | `applied_tax_calculation_type` | Text | `automatic`, `external` | The approach used to arrive at tax amounts for this transaction. Possible values are `automatic` (Stripe integrated tax calculation) and `external` (amounts supplied directly by the user and imported into Stripe). |
+-| `determination_method` | Text | `engine_calculated`, `back_calculated` | The method used to determine jurisdiction-level amounts and taxability. Possible values are `engine_calculated` (amounts and taxability were calculated by a tax engine and mapped to each jurisdiction), `back_calculated` (amounts were back calculated and taxability determined from the imported tax amount), and `proportional_calculated` (amounts and taxability were allocated proportionally across jurisdictions). |
++| `determination_method` | Text | `engine_calculated`, `back_calculated` | The method used to determine jurisdiction-level amounts and taxability. Possible values are `engine_calculated` (a tax engine calculated amounts and taxability and mapped them to each jurisdiction), `back_calculated` (amounts were back calculated and taxability determined from the imported tax amount), and `proportional_calculated` (amounts and taxability were allocated proportionally across jurisdictions). |
+ 
+ [Metadata](https://docs.stripe.com/reports/metadata.md) allows for supplementary information to be attached to each transaction. The Itemized export supports the following metadata sections. Each metadata key you select will appear as a column using the `section[key]` naming format. For example, if you select the `order_id` key from `credit_note_metadata`, the resulting column will be named `credit_note_metadata[order_id]`.
+ 
+@@ -138,7 +164,7 @@
+ 
+ Summarized exports don’t contain non-taxable transactions, unlike itemized exports.
+ 
+-You can also filter transactions by jurisdiction before exporting. This helps reduce the size of large export files and eliminates the need to manually filter data after downloading. Jurisdiction filters are especially useful for EU OSS registrations (which include multiple countries) or regions with limited registration options. If you have only one registered jurisdiction, it’s automatically pre-selected. You can clear this selection to include transactions from all jurisdictions.
++You can also filter transactions by location before exporting. This helps reduce the size of large export files and eliminates the need to manually filter data after downloading. Location filters are especially useful for EU OSS registrations (which include multiple countries) or regions with limited registration options. If you have only one registered location, it’s automatically pre-selected. You can clear this selection to include transactions from all locations.
+ 
+ > Use this export for country-level filings and VAT OSS, and for simpler US states.
+ 
+@@ -167,10 +193,10 @@
+ | `total_tax_refunded` | Decimal number | `0.40` | The sum of tax amounts refunded. This represents the total tax portion of refunds. Aggregates `reversal` transactions only. |
+ | `total_tax_collected` | Decimal number | `39.60` | The sum of tax amounts collected. This represents the total tax liability before refunds. Aggregates `transaction` transactions only. |
+ | `total_taxable_sales` | Decimal number | `495.00` | The sum of taxable amounts. This represents the portion of sales that were subject to tax. Aggregates `transaction` transactions only. |
+-| `total_nontaxable_sales` | Decimal number | `0.00` | The sum of non-taxable amounts. This represents the portion of sales that weren’t subject to tax. Aggregates `transaction` transactions only. |
++| `total_nontaxable_sales` | Decimal number | `5.00` | The sum of non-taxable amounts. This represents the portion of sales that weren’t subject to tax. Aggregates `transaction` transactions only. |
+ | `filing_total_sales` | Decimal number | `500.00` | The sum of sales amounts excluding tax expressed in the tax authority’s local filing currency. This represents the total gross sales for the jurisdiction in the filing currency. Aggregates `transaction` transactions only. |
+ | `filing_total_taxable_sales` | Decimal number | `495.00` | The sum of taxable amounts expressed in the tax authority’s local filing currency. This represents the portion of sales that were subject to tax. Aggregates `transaction` transactions only. |
+-| `filing_total_nontaxable_sales` | Decimal number | `0.00` | The sum of non-taxable amounts expressed in the tax authority’s local filing currency. This represents the portion of sales that weren’t subject to tax. Aggregates `transaction` transactions only. |
++| `filing_total_nontaxable_sales` | Decimal number | `5.00` | The sum of non-taxable amounts expressed in the tax authority’s local filing currency. This represents the portion of sales that weren’t subject to tax. Aggregates `transaction` transactions only. |
+ | `filing_total_tax_collected` | Decimal number | `39.60` | The sum of tax amounts collected expressed in the tax authority’s local filing currency. This represents the total tax liability before refunds. Aggregates `transaction` transactions only. |
+ | `filing_total_sales_refunded` | Decimal number | `5.00` | The sum of refund amounts excluding tax expressed in the tax authority’s local filing currency. This represents the total amount refunded to customers, not including the tax portion. Aggregates `reversal` transactions only. |
+ | `filing_total_tax_refunded` | Decimal number | `0.40` | The sum of tax amounts refunded expressed in the tax authority’s local filing currency. This represents the total tax portion of refunds. Aggregates `reversal` transactions only. |
+@@ -195,13 +221,17 @@
+ 
+ Stripe provides location reports for the US and Canada. You can only view location reports in the Dashboard and can’t download them.
+ 
++Location reports include [imported transactions](https://docs.stripe.com/tax/imports.md) and data affected by [tax customizations](https://docs.stripe.com/tax/tax-customizations.md).
++
++Reports for periods that start before January 1, 2026 follow the previous behavior: reversals appear in the period of the original transaction, and reports exclude imported transactions and transactions with tax customizations. Some reports for 2026 periods might also follow the previous behavior, depending on when they were created.
++
+ Stripe Tax currently doesn’t support use cases beyond your transaction data, such as credits, prepayments, discounts, and so on. As a result, the final numbers for your business’s filing might vary.
+ 
+ > - Location reports include transactions starting from January 1, 2023, and support fiscal annual periods from 2024 onward. To access your transaction data from 2022, use [itemized](https://docs.stripe.com/tax/reports.md#itemized-exports) or [summarized](https://docs.stripe.com/tax/reports.md#summarized-exports) exports.
+ 
+ ### Refunds
+ 
+-Location reports include refunds associated with an original transaction in the same period as the original transaction, even if the refund occurred much later. This can affect the aggregated amounts in a report. Stripe doesn’t allow the reassigning of refunds to alternate periods.
++Location reports include reversals, such as refunds, credit notes, and voids, in the reporting period when they occur rather than the period of the original transaction. This can affect the aggregated amounts in a report. Stripe doesn’t allow the reassigning of refunds to alternate periods.
+ 
+ #### Partial Stripe Tax API refunds
+ 
+@@ -217,7 +247,7 @@
+ 
+ The locations listed below have additional report considerations:
+ 
+-- [Alaska](https://docs.stripe.com/tax/supported-countries/united-states/collect-tax.md?tax-jurisdiction-united-states=alaska#location-reports)
++- [Alaska](https://docs.stripe.com/tax/supported-countries/united-states/collect-tax.md?tax-jurisdiction-united-states=alaska#report-and-file-your-taxes)
+ - [Arizona](https://docs.stripe.com/tax/supported-countries/united-states/collect-tax.md?tax-jurisdiction-united-states=arizona#location-reports)
+ - [Florida](https://docs.stripe.com/tax/supported-countries/united-states/collect-tax.md?tax-jurisdiction-united-states=florida#location-reports)
+ - [Hawaii](https://docs.stripe.com/tax/supported-countries/united-states/collect-tax.md?tax-jurisdiction-united-states=hawaii#location-reports)
+@@ -226,35 +256,52 @@
+ - [Tennessee](https://docs.stripe.com/tax/supported-countries/united-states/collect-tax.md?tax-jurisdiction-united-states=tennessee#location-reports)
+ - [Washington](https://docs.stripe.com/tax/supported-countries/united-states/collect-tax.md?tax-jurisdiction-united-states=washington#location-reports)
+ 
++### California customer volume export 
++
++The California customer volume export shows each customer’s recorded California software purchases toward the 5 million USD buyer direct-payment threshold. For instructions to download and interpret California customer purchase-volume data, see [Export software purchases by customer](https://docs.stripe.com/tax/supported-countries/united-states/california-software-tax.md#download-the-customer-volume-export).
++
++### California customer address changes  (Private preview)
++
++Use this separate CSV to review covered software sales that Stripe Tax identified as occurring outside California. These sales can be subject to California tax under SB 122 because the customer previously provided a California address. The export checks for California transactions from the same customer in the preceding 12 months. It doesn’t determine whether you owe tax or recalculate tax.
++
++To learn how to download the CSV and which sales it flags, see [Export customer address changes](https://docs.stripe.com/tax/supported-countries/united-states/california-software-tax.md#export-address-changes).
++
+ ## Access data using exports and reports 
+ 
++Download itemized and summarized exports from **Quick actions**, which is in the header of the Tax, Locations, and Transactions pages. To view a location report, go to the Locations page, select **Collecting and filing**, and then select **View report** in the **Tax report** column.
++
+ ### Itemized and summarized exports 
+ 
+-1. Go to the **[Locations](https://dashboard.stripe.com/tax/locations)** page in the Dashboard.
+-2. Click **Export transactions**.
+-3. Specify the date range and time zone.
+-4. Optionally, filter by jurisdiction to export transactions from specific locations only.
++1. Go to the [Tax](https://dashboard.stripe.com/tax) page in the Dashboard.
++2. Select **Quick actions** > **Export transactions**.
++3. Optionally, use **Select a location** to export transactions for one location only.
++4. Specify the date range and time zone.
+ 5. Select either **Itemized export** or **Summarized export**. If you selected **Itemized export**:
+    1. Select the **Columns** you want.
+    2. Select whether to **Exclude non-taxable transactions** or not.
+-6. Click **Export**. The export might need time to process.
++6. Select **Export**. The export might need time to process.
+ 
+ #### Itemized exports by location 
+ 
+-1. Go to the **[Locations](https://dashboard.stripe.com/tax/locations)** page in the Dashboard.
+-2. Click the location you want to generate an export for.
+-3. Click **Export transactions**.
++You can also start an itemized export from a location’s page. It includes only that location’s transactions. If the location has an OSS registration, the export includes all your EU transactions. To export transactions for one EU country, use **Quick actions** > **Export transactions** and select that country in **Select a location**.
++
++1. Go to the [Locations](https://dashboard.stripe.com/tax/locations) page in the Dashboard.
++2. Select the location you want to generate an export for.
++3. Select **Export transactions**.
+ 4. Specify the date range and the time zone.
+-5. Select the **Columns** you want
++5. Select the **Columns** you want.
+ 6. Select whether to **Exclude non-taxable transactions** or not.
+-7. Click **Export**. The export might need time to process.
++7. Select **Export**. The export might need time to process.
+ 
+ ### Location reports 
+ 
+-1. Go to the **[Locations](https://dashboard.stripe.com/tax/locations)** page in the Dashboard.
+-2. Click the location whose location report you want to access.
+-3. Select the **Frequency**.
+-4. Select the **Period**.
++1. Go to the [Locations](https://dashboard.stripe.com/tax/locations) page and select **Collecting and filing**. Locations with an available location report show **View report** in the **Tax report** column.
++2. Select **View report** for the location. This opens the location’s page.
++3. In the **Location report** section, select the **Frequency** and **Period**.
++
++If the **Location report** section doesn’t offer a report, select **View transaction exports** to open the itemized export. If the location’s page doesn’t have a **Location report** section, as with all locations outside the US and Canada, use the [itemized or summarized export](https://docs.stripe.com/tax/reports.md#accessing-exports) instead.
++
++Reporting data becomes available after a registration is active and its start date passes.
+ 
+ ## Scheduled Tax reports
+ 
+@@ -262,22 +309,22 @@
+ 
+ ### Schedule itemized and summarized export notifications 
+ 
+-1. Go to the **[Locations](https://dashboard.stripe.com/tax/locations)** page in the Dashboard.
+-2. Click **Export transactions**.
+-3. Click **Schedule…**
++1. Go to the [Tax](https://dashboard.stripe.com/tax) page in the Dashboard.
++2. Select **Quick actions** > **Export transactions**.
++3. Select **Schedule…**
+ 4. Choose how often Stripe emails you when transaction data is available: **Daily**, **Weekly**, or **Monthly**. To stop scheduled emails, select **None**.
+ 5. Select **Columns** for **Itemized tax transactions**. We recommend exporting **All** columns for completeness.
+-6. Click **Save**.
++6. Select **Save**.
+ 
+ ### Schedule itemized export notifications by location 
+ 
+-1. Go to the **[Locations](https://dashboard.stripe.com/tax/locations)** page in the Dashboard.
+-2. Click the location you want to schedule export notifications for.
+-3. Click **Export transactions**.
+-4. Click **Schedule…**
++1. Go to the [Locations](https://dashboard.stripe.com/tax/locations) page in the Dashboard.
++2. Select the location you want to schedule export notifications for.
++3. Select **Export transactions**.
++4. Select **Schedule…**
+ 5. Choose how often Stripe emails you when transaction data is available: **Daily**, **Weekly**, or **Monthly**. To stop scheduled emails, select **None**.
+ 6. Select **Columns**. We recommend exporting **All** columns for completeness.
+-7. Click **Save**.
++7. Select **Save**.
+ 
+ ## Automate Tax exports with the Reports API 
+ 
+@@ -321,9 +368,9 @@
+ - [Disputes](https://docs.stripe.com/disputes.md) that are upheld by the cardholder’s bank. Stripe Tax doesn’t decrease the balance of the collected total tax. For example, for a disputed transaction with an amount of 100 USD and exclusive tax of 10 USD, Tax reports still reflect the total tax collected as 10 USD.
+ - Refunds of [uncaptured amounts](https://docs.stripe.com/api/payment_intents/capture.md#capture_payment_intent-amount_to_capture) of a payment. This can happen when performing a [partial capture](https://docs.stripe.com/api/payment_intents/capture.md#capture_payment_intent-amount_to_capture) for payments of Checkout sessions using [capture_method=manual](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-payment_intent_data-capture_method). When the capture amount is lower than the original amount, Stripe Tax doesn’t reduce the total balance of the collected tax.
+ 
+-## Tax data in Sigma and Data Pipeline
+-
+-If you want to create tailored reports for your specific needs, sign up for [Sigma](https://docs.stripe.com/data/how-sigma-works.md) or [Data Pipeline](https://docs.stripe.com/data/access-data-in-warehouse.md). For guidance on querying and creating custom tax data reports, see our guide on [Querying Tax data](https://docs.stripe.com/data/query-tax-data.md).
++## Tax data in Stripe Sigma and Data Pipeline 
++
++If you want to create tailored reports for your specific needs, sign up for [Stripe Sigma](https://docs.stripe.com/data/how-sigma-works.md) or [Data Pipeline](https://docs.stripe.com/data/access-data-in-warehouse.md). For guidance on querying and creating custom tax data reports, see our guide on [Querying Tax data](https://docs.stripe.com/data/query-tax-data.md).
+ 
+ ## See also
+ 

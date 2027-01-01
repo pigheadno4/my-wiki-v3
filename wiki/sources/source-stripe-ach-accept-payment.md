@@ -19,9 +19,19 @@ The guide captured 2026-05-02 at this URL covers ACH Direct Debit through Checko
 
 **Account model.** The guide separately presents Accounts v2 and Customers v1 examples. It says Accounts v2 is generally available for Connect users and in public preview for other Stripe users, with a preview API version required for preview participants. An Account example uses `customer_account`; a Customer example uses `customer`. The examples do not establish this account's eligibility or make the preview generally available.
 
-**Verification.** Automatic verification offers Financial Connections instant verification with manual entry and microdeposit fallback. The guide also shows instant-only `verification_method: 'instant'`, which makes an inability to verify instantly a `requires_payment_method` outcome, and a microdeposit-only option. The Checkout variant lists ten failed verification attempts. The Direct API variant is more precise: ten **failed descriptor-code** attempts versus three **failed amount-based** attempts; microdeposit verification times out after ten days, after which the PaymentIntent requires new payment-method details. A failed send, exceeded attempts, and timeout are distinct failure paths. Do not apply a universal ten-attempt limit.
+**Verification.** Automatic verification offers Financial Connections instant verification with manual entry and microdeposit fallback. The guide also shows instant-only `verification_method: 'instant'`, which makes an inability to verify instantly a `requires_payment_method` outcome, and a microdeposit-only option. The Checkout variant lists ten failed verification attempts. The Direct API variant is more precise: ten **failed descriptor-code** attempts versus three **failed amount-based** attempts; microdeposit verification times out after ten days, after which the PaymentIntent requires new payment-method details. A failed send, exceeded attempts, and timeout are distinct failure paths. Do not apply a universal ten-attempt limit. See [[source-stripe-api-payment-intents-verify-microdeposits]] for the separate PaymentIntent microdeposits verification endpoint.
 
 **Financial Connections data.** When the bank account is successfully linked through Financial Connections, expanding the PaymentIntent's `payment_method` exposes `us_bank_account.financial_connections_account`. Accounts entered manually and verified through microdeposits do not have that Financial Connections account ID. Additional data such as balances requires requested permissions and customer authorization; `payment_method` permission alone is not a balance grant.
+
+- [[source-stripe-api-financial-connections-accounts-list]] — Financial Connections Accounts List.
+
+- [[source-stripe-api-financial-connections-accounts-refresh]] — Financial Connections Account data refresh.
+
+- [[source-stripe-api-financial-connections-sessions-create]] — Financial Connections Session creation and requested data.
+
+- [[source-stripe-api-financial-connections-sessions-object]] — Financial Connections Session object.
+
+- [[source-stripe-api-financial-connections-accounts-object]] — Financial Connections Account fields and data-access permissions.
 
 **Mandate and payment state.** In the Direct API flow the customer must see and accept mandate terms before the PaymentIntent is confirmed. A `processing` PaymentIntent means the debit was submitted, not that payment succeeded; the guide recommends using later webhook status to determine success or failure. ACH has delayed notification, which the guide says can take up to four business days. The guide's sandbox payments settle instantly, unlike live payments that can take multiple days. A bank-generated payment reference is unavailable on pending or failed Charges; after `charge.succeeded`, find it at `charge.payment_method_details.us_bank_account.payment_reference`.
 

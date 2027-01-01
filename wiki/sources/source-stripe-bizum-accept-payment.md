@@ -24,6 +24,8 @@ Stripe's Bizum acceptance guide. The detailed 2026-05-06 capture documents four 
 - The old iOS section describes StripePaymentsUI installation, a webview, return URL handling, and `STPPaymentHandler.confirmPayment`; the Android section shows a Kotlin `PaymentLauncher` confirmation example. The Android example is not a Compose recipe. Both mobile sections are historical May 2026 evidence; the November index says nothing about their current support or SDK versions.
 - The older test sections say `+34600000002` produces a provider decline and a transition from `requires_action` to `requires_payment_method`, while other test numbers transition to `succeeded`, approximately five seconds after confirmation. Those are **test-only** outcomes. The old guide recommends `payment_intent.succeeded` events and asynchronous handling rather than relying on a client callback. Creating an intent, confirming it, opening the banking app, returning to a page, or receiving an SDK callback does not alone prove payment success.
 
+- [[source-stripe-bizum#May 2026 Dahlia Bizum API support]] — 2026-05-27.dahlia reference. Dated Bizum API and separately documented integration scope.
+
 ## Detail locators
 
 - Buyer prerequisite, blank compatibility template, hosted Checkout line items and amount, `bizum` listing, and test phones: [[raw/stripe-bizum-accept-payment-2025|2026-05-06 detailed guide]], lines 8-87.

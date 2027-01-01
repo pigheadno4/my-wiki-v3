@@ -1,0 +1,76 @@
+{
+  "job_id": "connect-marketplace-tasks-accept-payment-destination-charges",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/accept-payment/destination-charges",
+  "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07.md",
+  "raw_sha256": "fa4f92444192455785b4bbe58cc79724870c9073c68f7c7a4fe697f1a76cac89",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 81
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You determine whether some or all of those funds are transferred to the connected account.",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07.md:12"
+    },
+    {
+      "text": "you must specify the connected account as the [settlement merchant]",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07.md:15"
+    },
+    {
+      "text": "you need to add both the [recipient]",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07.md:17"
+    },
+    {
+      "text": "the funds are immediately and automatically transferred to the connected account’s pending balance.",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07.md:42"
+    },
+    {
+      "text": "Stripe fee is deducted from the platform’s amount.",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07.md:45"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "50, 898, 4329",
+      "finding": "Routes to Checkout Fulfillment, Checkout Session Create and Connect charges."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "16-28",
+      "finding": "Direct and indirect charges and settlement explain general flow and on_behalf_of, with no exact hosted Session setup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-fulfillment.md",
+      "scope": "16-23",
+      "finding": "Generic Checkout fulfillment handles payment status and delayed event context."
+    }
+  ],
+  "findings": [
+    "The hosted Checkout example charges the platform, transfers to connected pending balance, then returns application fee to platform. The platform bears Stripe fees, refunds and chargebacks.",
+    "Cross-region generally requires on_behalf_of with stated exceptions; Accounts v2 Recipient and Merchant are both needed for the described configuration. Merchant-of-record phrasing varies with the role and branch.",
+    "Guide marks application_fee_amount required for Connect in this table; claim stays within the example. Completion and async events are differentiated in the event table."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The marketplace hosted Checkout request with nested fields, combined Recipient/Merchant role prerequisite, and pending balance/application fee flow fills a retrieval gap across existing generic sources.",
+  "proposed_routing": "Link a dated source under wiki/sources/source-stripe-connect-charges.md → ### Direct and indirect charges with a cross-reference from ### Settlement and payment methods and the Checkout fulfillment route.",
+  "uncertainties": [
+    "The sample leaves on_behalf_of absent. It uses hosted Checkout but a parameter description says embedded form. Role/fee-required wording must be scoped, and exact regional exceptions, failure codes and observed settlement are absent."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/marketplace/tasks/accept-payment/destination-charges documents a marketplace destination charge created on the platform with an automatic transfer to the connected account's pending balance. The platform pays Stripe fees, refunds and chargebacks. With listed exceptions, a connected account in another region must be the settlement merchant via `on_behalf_of`. The guide requires Accounts v2 Recipient and Merchant configurations for this route (raw lines 9-19 and 40-45). The hosted `/v1/checkout/sessions` example uses `mode=payment`, `payment_intent_data[transfer_data][destination]`, `payment_intent_data[application_fee_amount]`, line items and `success_url` with a Session ID placeholder. In the shown application-fee flow, full captured funds first go to the connected account, then the application fee goes back to the platform and Stripe fees are deducted from the platform’s amount (raw lines 21-61). The event table calls `checkout.session.completed` authorization and treats async success or failure as separate, qualifying the completion wording (raw lines 63-77). The example omits `on_behalf_of`; specific corridor exceptions, fee requiredness outside this workflow and real outcomes are not established.",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/marketplace/tasks/accept-payment/destination-charges. Add a dated hosted Checkout source under `wiki/sources/source-stripe-connect-charges.md` → `### Direct and indirect charges`, cross-linked from `### Settlement and payment methods` and the Checkout Fulfillment source. The exact nesting, double configuration requirement with `on_behalf_of`, pending-balance and fee return are factual retrieval gaps (raw lines 9-45). Preserve cross-region exceptions, merchant/settlement role wording, the scoped `Required for Connect` table label, hosted versus embedded wording and delayed-payment event boundary (raw lines 13-19, 40-45 and 63-77). Elements and next-step application fee links are related navigation (raw line 19 and raw line 81)."
+  }
+}

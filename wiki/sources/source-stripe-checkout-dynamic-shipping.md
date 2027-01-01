@@ -2,13 +2,35 @@
 title: "Dynamically Customize Shipping Options"
 type: source
 date_ingested: 2026-04-21
-date_updated: 2026-11-15
+date_updated: 2026-12-20
 canonical_url: https://docs.stripe.com/payments/checkout/custom-shipping-options
 original_format: webpage
 raw_files:
+  - "stripe-payments-advanced-shipping-2026-11-07.md"
   - "stripe-checkout-dynamic-shipping-2025.md"
 tags: [stripe, checkout-sessions, shipping, dynamic-shipping, server-side, runServerUpdate, beta, payment-intents]
 ---
+
+## November 2026 · payments/advanced/shipping
+
+The November 7, 2026 guide describes dynamic shipping for web Checkout Sessions using `ui_mode=elements` in payment mode. The merchant’s server validates the address, calculates shipping options and updates the Session. The browser uses `runServerUpdate` to refresh the available options. Server-only shipping updates disable the client-side `updateShippingAddress` method and wallets such as Apple Pay and Google Pay.
+
+- **Shipping rules** (`### Use cases`). Merchants can validate delivery addresses against their own rules, show only available shipping methods and calculate rates based on the address or order total.
+- **Compatibility** (`### Limitations`). Dynamic shipping is supported only in payment mode. Shipping rates are unavailable in subscription mode. Express Checkout Element is incompatible because wallets such as Apple Pay and Google Pay collect addresses directly and bypass the server-only flow. Setting `permissions.update_shipping_details=server_only` automatically disables these wallets.
+- **Session creation** (`## Configure update permissions for the Checkout Session [Server-side]`). Set `shipping_address_collection.allowed_countries` to the shipping destinations and pass `permissions.update_shipping_details=server_only` when creating the Session. This disables the client-side `updateShippingAddress` method and enables the server to update the address and shipping options. The example uses `ui_mode=elements` and `mode=payment`.
+- **Server endpoint** (`## Customize shipping options [Server-side]`). Retrieve the Session using the submitted ID, validate the shipping details and calculate options from the address and Session line items. The examples send `checkout_session_id` and `shipping_details`, although the numbered instructions call the ID `checkoutSessionId`.
+- **Incomplete Ruby example** (`## Customize shipping options [Server-side]`, `#### Ruby`). Both `validate_shipping_details` and `calculate_shipping_options` raise `NotImplementedError` as supplied. Implement both helpers to complete the intended flow. Its success branch updates `collected_information.shipping_details` and `shipping_options` together. Its error branches cover unsupported addresses and unavailable shipping options.
+- **Browser updates** (`## Request server updates [Client-side]`). The HTML and React examples check for a complete address before wrapping the asynchronous server request in `runServerUpdate`. The guide states that a successful request updates the client Session with the new options. Display errors and let the customer edit the address when an update fails.
+- **React SDK example** (`## Update the client SDK [Client-side]` and `## Request server updates [Client-side]`, `#### React`). The installation command specifies `@stripe/react-stripe-js@^5.0.0` and `@stripe/stripe-js@^8.0.0`. The example uses `useCheckoutElements()`.
+
+> [!warning] Incomplete React example
+> The sample checks the fetch response without parsing its JSON, returns an undefined `result` and renders `AddressElement` while importing `ShippingAddressElement`. These inconsistencies prevent the sample from demonstrating the documented update flow as written.
+
+- **Payment Intents** (`#### Payment Intents API` under `### Limitations`). Merchants using Payment Intents must manually update shipping options and adjust the payment amount for the selected option or create a new PaymentIntent with the adjusted amount.
+- **Sandbox verification** (`## Test the integration`). Use sandbox keys in an environment that mirrors production. Test varied and invalid addresses, verify that the Session update response contains both shipping details and options, check browser updates and error messages, and simulate server failures.
+
+> [!info] Earlier evidence
+> The sections below retain the 2026-04-21 guide and its original scope. The November update above comes from [a separate URL](https://docs.stripe.com/payments/advanced/shipping).
 
 ## Summary
 
@@ -98,9 +120,12 @@ await runServerUpdate(() => updateShippingOptions(aeValue.value));
 - [[stripe-checkout]] — Checkout concept page
 
 ## Raw Sources
+- [[raw/stripe-payments-advanced-shipping-2026-11-07|payments/advanced/shipping · 2026-11-07]]
 
 - [[raw/stripe-checkout-dynamic-shipping-2025|2026-04-21 full dynamic shipping guide]] — dated Elements beta, payment-mode, server_only and runServerUpdate example
 
 ## Related raw API references
+
+- [[raw/stripe-payments-checkout-dynamic-updates-2026-11-07|payments/checkout/dynamic-updates · 2026-11-07]]
 
 - [[raw/stripe-payments-checkout-custom-shipping-options-2026-11-07|2026-11-07 shipping-options variant index]] — navigation-only capture linking Full page (`ui=full-page`) and Embedded form (`ui=checkout-form`); no linked body was captured and neither path's API behavior is inferred.

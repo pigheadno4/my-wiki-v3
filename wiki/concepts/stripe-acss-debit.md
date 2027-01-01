@@ -23,13 +23,14 @@ T+4 payment success and T+5 Stripe-balance availability count business days **af
 
 ## Mandates (PAD Agreements)
 
-Governed by Payments Canada Rule H1. Requires: institution number, transit number, account number, name, email. First debit initiated immediately after mandate acceptance. Mandate confirmation email must be sent ≤5 calendar days after acceptance.
+Governed by Payments Canada Rule H1. Requires: institution number, transit number, account number, name, email. Mandate acceptance is required before a debit. In the [[source-stripe-financial-connections-acss-direct-debit-payments#December 29, 2026 · Collect a bank account for Canadian pre-authorized debit payments|standalone PAD flow]], collect the details and then confirm the intent. A setup for future payments does not initiate a debit. Mandate confirmation email must be sent ≤5 calendar days after acceptance.
 
 Each mandate must specify:
 
 - **Payment schedule**: `interval` (predictable, with `interval_description`) / `sporadic` (irregular, requires express per-payment authorization) / `combined`
 - **Transaction type**: `personal` or `business`
-- **`default_for`**: set to `['invoice', 'subscription']` to reuse for Invoicing/Subscriptions without a new mandate
+
+**Reuse for Invoicing or Subscriptions.** Set `default_for` to `['invoice', 'subscription']` to reuse the mandate for those products. This is separate from the two required mandate options above.
 
 Customers can cancel at any time (including oral notice). Cancellation invalidates future debits — must collect new mandate.
 
@@ -84,6 +85,8 @@ Truncated to 15 alphanumeric chars. Dynamic override via `statement_descriptor` 
 
 **Microdeposit verification**: 2 deposits (1–2 days, `ACCTVERIFY` descriptor); hosted page via `next_action.verify_with_microdeposits.hosted_verification_url`; or custom: `stripe.verifyMicrodepositsForPayment(clientSecret, { amounts: [32, 45] })`. 3-attempt limit, 10-day timeout → `requires_payment_method`.
 
+- [[source-stripe-api-payment-intents-verify-microdeposits]] — November 2026 PaymentIntent verification API, with an ACSS fixture. The ACSS guide supplies its workflow and limits.
+
 ## Billing Retries
 
 The May 2, 2026 guide labeled Billing Retries a private preview. The November 7, 2026 guide omits that phase label and describes optional automatic Direct Debit retries for failed PAD payments caused by insufficient funds: at most one retry within 30 days of the original attempt, without a debit failure fee for a Stripe-initiated automatic retry. The omission does not establish general availability or account enablement. See [[source-stripe-acss-debit]] (https://docs.stripe.com/payments/acss-debit; old raw/stripe-acss-debit-2025.md:269-271; new raw/stripe-payments-acss-debit-2026-11-07.md:258-264).
@@ -110,3 +113,11 @@ Create with `payment_behavior=default_incomplete`; the 2026-05-13 Node.js exampl
 - [[source-stripe-acss-set-up-payment]] — retained 2026-05-02 Checkout setup and Direct API SetupIntent guide, including off-session mandate reuse; the 2026-11-07 canonical capture only indexes Checkout, Elements, and Direct API variants, without establishing the Elements implementation.
 - [[source-stripe-acss-custom-pad-agreement]] — custom PAD mandate guide: 11 requirement rows, including two conditional `payment_schedule` rows; pre-debit notice is required unless expressly waived, with waiver text bolded, highlighted, or underlined; full exact recourse text required. The thirty-day cancellation notice in the table is sample wording, not a universal term.
 - [[source-stripe-subscriptions-acss-debit]] — Canadian PAD subscription guide (2026-05-13 and 2026-11-07 captures): conditional insufficient-funds retries, payment-confirmed fulfillment, default-PM webhook, and microdeposit/trial flows
+
+## December 2026 documentation
+
+- [[source-stripe-financial-connections-acss-direct-debit-payments#December 29, 2026 · Collect a bank account for Canadian pre-authorized debit payments|Collect a bank account for Canadian pre-authorized debit payments]] — December 2026 Canadian Financial Connections guide for enabled accounts covering PAD verification and mandate collection in Checkout payment or setup mode and standalone Stripe.js flows, including fallback limits on account data
+
+- [[source-stripe-subscriptions-acss-debit#December 29, 2026 · Set up a subscription with pre-authorized debit in Canada|Set up a subscription with pre-authorized debit in Canada]] — Canadian PAD subscription guide for Accounts v2 and Customers v1 covering invoice confirmation, microdeposit fallback, fulfillment and trial setup
+
+- [[source-stripe-acss-debit#December 29, 2026 · Canadian pre-authorized debit payments|Canadian pre-authorized debit payments]] — December 2026 Canadian PAD guide covering Financial Connections verification, Billing subscriptions, Checkout limits and delayed payment confirmation

@@ -2,14 +2,33 @@
 title: "Stripe Docs — Payment method support"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/payment-methods/payment-method-support"
 raw_files:
+  - "stripe-payments-payment-methods-payment-method-support-2026-12-29.md"
   - "stripe-payments-payment-methods-payment-method-support-2026-11-07.md"
   - "stripe-payment-method-support-2025.md"
 tags: [stripe, payment-methods, integration-matrix, product-support, api-support, bnpl, wallets, bank-debits]
 ---
+
+## December 29, 2026 · Payment method support
+
+Check the business location, customer country, presentment currency, product, Checkout mode and API requirements before choosing a payment method. For custom methods, the December matrix distinguishes displaying the method in your payment form from redirecting the customer.
+
+- For custom methods displayed in your form, Checkout is unsupported and Express Checkout Element is in private preview. Redirect-based methods support Checkout and require the Checkout Sessions API for Payment Element. They exclude Connect, Express Checkout Element and Mobile Payment Element. Neither integration supports Payment Links.
+- Redirect-based invoice collection requires a saved custom method. Customers can’t add one on the hosted invoice page or switch an existing subscription to one in Customer Portal.
+
+> [!warning] Contradiction
+> The dedicated stablecoin tables mark manual capture Supported and SetupIntents, future usage, Subscriptions and Customer Portal Private preview. The wallet tables for the same `crypto` method mark manual capture Unsupported, SetupIntents, future usage and Subscriptions Invite only, and Customer Portal Supported (lines 173–175, 207, 312, 344).
+
+From November 7 to December 29, 2026, BLIK and Pay by Bank gained listed business locations with unchanged currencies and customer countries (both lines 44, 61). Mobile Payment Element changed to Supported for the combined Instant Bank Payments/ACH row and Unsupported for New Zealand BECS (both lines 90, 93). December drops BLIK’s deferred creation and Elements with Checkout Sessions exclusions and changes Bancontact `setup_future_usage` from saving SEPA Direct Debit details to Unsupported (November lines 106–112, 239–247, December lines 108–114, 244–252). SeQura Subscriptions and Vipps Invoicing gain `send_invoice` support. December adds private-preview GCash and a restricted WeChat Pay mobile preview, and omits November’s Japan Terminal exclusion without establishing availability there (November lines 136–140, 190–209, 324–343, December lines 138–142, 192–212, 329–349). The single custom-method row becomes two integration-specific rows (November lines 345–353, December lines 351–360).
+
+Evidence — [[raw/stripe-payments-payment-methods-payment-method-support-2026-12-29|Payment method support, December 29]] · Country and currency support, lines 23–76. Product support, lines 78–212. Additional API support, lines 214–349. Custom payment methods, lines 351–360.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -36,6 +55,10 @@ Checkout modes are payment, subscription and setup. Read the method row together
 | Wallets | Alipay Invoicing changes from Invite only to Supported. Its separate November profile distinguishes one-time Hosted Invoice Page from invitation-only recurring Invoicing or setup and explicitly excludes Mobile Payment Element PaymentSheet despite the support matrix listing it as Supported. Custom native integrations are separate. MB WAY adds Mobile Payment Element and `send_invoice` Subscriptions/Invoicing. Samsung Pay adds Checkout payment mode and retains Terminal. The separate South Korea capture links Checkout and Direct API variants. TWINT moves from bank redirects to wallets and adds all Checkout modes, Subscriptions, Invoicing and Customer Portal. WeChat Pay lists private-preview `send_invoice` Subscriptions and Terminal outside Japan. |
 | Wallet regional footnotes | The May Apple Pay and Google Pay entries refer to Indian IP addresses. November Google Pay refers to India-based Stripe accounts, and the Apple Pay row drops that marker while retaining the embedded-page Safari 17+ and iOS 17+ condition. |
 | Custom methods | The separate custom-method matrix adds Checkout and private-preview Express Checkout Element, while Payment Links remains Unsupported. The method guide describes external processing with separate Stripe records for reporting. |
+
+- [[source-stripe-klarna#March 2025 Basil Klarna on the Hosted Invoice Page]] — 2025-03-31.basil reference. Klarna for hosted send-invoice collection and scoped Invoice and Subscription settings.
+
+- [[source-stripe-affirm#April 2025 Basil Affirm on the Hosted Invoice Page]] — 2025-04-30.basil reference. Historical Affirm send_invoice support and later product-scope differences.
 
 ## API support and differences
 
@@ -68,6 +91,8 @@ The API matrices list method identifier where applicable, PaymentIntents, SetupI
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-methods-payment-method-support-2026-12-29|December 29, 2026 · Payment method support]]
 
 - [[raw/stripe-payments-payment-methods-payment-method-support-2026-11-07|November 7, 2026 full matrix]]
 - [[raw/stripe-payment-method-support-2025|May 8, 2026 full matrix]]

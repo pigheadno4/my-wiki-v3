@@ -1,0 +1,92 @@
+--- raw/stripe-payments-blik-recurring-payments-2026-11-07.md
++++ raw/stripe-payments-blik-recurring-payments-2026-12-29.md
+@@ -52,13 +52,13 @@
+ #### Accounts v1
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/capabilities/blik_payments \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/capabilities/blik_payments \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d requested=true
+ ```
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/capabilities/blik_recurring_payments \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/capabilities/blik_recurring_payments \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d requested=true
+ ```
+@@ -67,14 +67,14 @@
+ 
+ #### Accounts v2
+ 
+-If you use a [restricted API key](https://docs.stripe.com/keys.md#create-restricted-api-key), grant it `v2_account_storer_write` to request these capabilities and `v2_account_storer_read` to retrieve their status. See [API permissions](https://docs.stripe.com/keys/permissions-reference.md).
++If you use a [restricted API key](https://docs.stripe.com/keys.md#create-restricted-api-key), grant it the **Merchant Configuration** write permission (`v2_account_merchant_write`) to request these capabilities and retrieve their status. For read-only access, use the **Merchant Configuration** read permission (`v2_account_merchant_read`) instead. See [API permissions](https://docs.stripe.com/keys/permissions-reference.md).
+ 
+ For an existing Accounts v2 connected account, update the Account to request the BLIK payments capability first.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "configuration": {
+         "merchant": {
+@@ -95,9 +95,9 @@
+ Then request the BLIK recurring payments capability.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "configuration": {
+         "merchant": {
+@@ -171,7 +171,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+-  -d "default_payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "default_payment_method={{PAYMENT_METHOD_ID}}" \
+   -d collection_method=charge_automatically \
+   -d "payment_settings[payment_method_types][0]=blik"
+ ```
+@@ -187,13 +187,16 @@
+   -d "pricing[price]={{PRICE_ID}}"
+ ```
+ 
++Set `pending_invoice_items_behavior` to `include` when you create the invoice to include the customer’s pending invoice items.
++
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "default_payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "default_payment_method={{PAYMENT_METHOD_ID}}" \
+   -d collection_method=charge_automatically \
+   -d auto_advance=true \
++  -d pending_invoice_items_behavior=include \
+   -d "payment_settings[payment_method_types][]=blik"
+ ```
+ 
+@@ -226,7 +229,15 @@
+ 
+ Whether you use [hosted Checkout](https://docs.stripe.com/payments/checkout.md) or a custom payment form, present the recurring mandate terms to the customer before you collect their BLIK code. Hosted Checkout collects the BLIK code and mandate authorization, but you must provide the billing and mandate disclosures.
+ 
+-If you build a fully custom BLIK form instead of using hosted Checkout, you’re responsible for displaying the required recurring disclosures. Before you collect the BLIK code, show the customer all of the following:
++If you build a fully custom BLIK form instead of using hosted Checkout, you’re responsible for displaying the required payment method label and recurring disclosures.
++
++### Label the payment method
++
++For subscription setup, you must label the payment method **BLIK Recurring Payments**, or **Płatności Powtarzalne BLIK** for Polish-language checkouts. Use **BLIK** alone only for one-time payments.
++
++### Show recurring payment disclosures
++
++Before you collect the BLIK code, show the customer all of the following:
+ 
+ - **Billing terms and agreement**: The terms and conditions the customer accepts, and a clear statement that they’re authorizing recurring, off-session BLIK payments.
+ - **Initial charge**: The amount charged when you create the reusable payment method, if any. A SetupIntent doesn’t charge the customer, and saving BLIK during a payment charges the initial payment amount.

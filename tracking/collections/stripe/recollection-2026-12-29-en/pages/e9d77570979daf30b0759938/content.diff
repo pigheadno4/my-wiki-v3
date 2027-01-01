@@ -1,0 +1,69 @@
+--- raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29.md
+@@ -2,7 +2,11 @@
+ 
+ Learn how to migrate from usage records to billing meters.
+ 
+-Stripe is deprecating usage-records billing. Moving forward, you can migrate to billing meters, our only solution for usage-based billing. Billing meters provide the following advantages:
++Stripe is deprecating usage-records billing. If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). Metronome is also the recommended starting point for new integrations. Review the [comparison with basic usage-based billing](https://docs.stripe.com/billing/subscriptions/usage-based/compare-metronome.md) to evaluate features and product compatibility. To get started with Metronome, see [Set up Metronome with Stripe](https://docs.stripe.com/billing/set-up-metronome-with-stripe.md).
++
++If you already use billing meters, you can continue using them. Basic usage-based billing remains fully supported for these integrations.
++
++This guide covers migration from usage records to billing meters if you choose basic usage-based billing. Compared with usage records, billing meters provide the following advantages:
+ 
+ - High-throughput usage reporting
+ - One-hour reporting [grace period](https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period.md) for generating invoices
+@@ -41,7 +45,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/prices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d product={{PRODUCT_ID}} \
++  -d "product={{PRODUCT_ID}}" \
+   -d "recurring[interval]=month" \
+   -d "recurring[usage_type]=metered" \
+   -d "recurring[meter]={{METER_ID}}" \
+@@ -60,7 +64,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d event_name=api_request \
+   -d timestamp=1712096183 \
+-  -d identifier={{IDEMPOTENCY_KEY}} \
++  -d "identifier={{IDEMPOTENCY_KEY}}" \
+   -d "payload[stripe_customer_id]={{CUSTOMER_ID}}" \
+   -d "payload[value]=1"
+ ```
+@@ -88,7 +92,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d price={{OLD_PRICE_ID}} \
++  -d "price={{OLD_PRICE_ID}}" \
+   -d "expand[]=data.schedule"
+ ```
+ 
+@@ -218,7 +222,7 @@
+ Update the subscription schedule to add a `phase` with the new price.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscription_schedules/{{SUBSCRIPTIONSCHEDULE_ID}} \
++curl https://api.stripe.com/v1/subscription_schedules/{{SUBSCRIPTION_SCHEDULE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "phases[0][start_date]=1712101634" \
+   -d "phases[0][end_date]=1714693634" \
+@@ -268,7 +272,7 @@
+ To migrate the price at the end of the billing period, add a `phase` with the new price.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscription_schedules/{{SUBSCRIPTIONSCHEDULE_ID}} \
++curl https://api.stripe.com/v1/subscription_schedules/{{SUBSCRIPTION_SCHEDULE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "phases[0][start_date]=1712167200" \
+   -d "phases[0][trial_end]=1712772000" \
+@@ -321,7 +325,7 @@
+ Add a `phase` to the subscription schedule to migrate to the new price.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscription_schedules/{{SUBSCRIPTIONSCHEDULE_ID}} \
++curl https://api.stripe.com/v1/subscription_schedules/{{SUBSCRIPTION_SCHEDULE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "phases[0][start_date]=1710952582" \
+   -d "phases[0][end_date]=1713630982" \

@@ -1,0 +1,80 @@
+--- raw/stripe-tax-subscriptions-rate-card-tax-codes-tax-behavior-2026-11-07.md
++++ raw/stripe-tax-subscriptions-rate-card-tax-codes-tax-behavior-2026-12-29.md
+@@ -4,9 +4,9 @@
+ 
+ ## Metronome versus basic usage-based billing
+ 
+-This page describes the lifecycle and concepts for basic usage-based billing, which is built on the Billing Meters API. Unless you’re maintaining an existing Billing Meters integration, use [Metronome](https://docs.stripe.com/billing/usage-based.md) (Stripe’s primary usage-based billing platform) for any new integration, including adding usage-based pricing to existing flat-rate subscriptions.
++This page describes the lifecycle and concepts for basic usage-based billing, which is built on the Billing Meters API. Unless you’re maintaining an existing Billing Meters integration, use [Metronome](https://docs.stripe.com/billing/usage-based.md) for any new integration. This includes adding usage-based pricing to existing flat-rate subscriptions.
+ 
+-The core architectural difference is where billing logic lives. In basic usage-based billing, you ingest meter events through the Stripe API and the Billing Meters API aggregates usage at the end of the billing period before generating an invoice. In Metronome, a dedicated billing engine handles event ingestion, real-time metering, rating, and contract management, then passes finalized charges to Stripe for payment collection and invoicing.
++The core architectural difference is the location of the billing logic. In basic usage-based billing, you ingest meter events through the Stripe API. The Billing Meters API aggregates usage at the end of the billing period before generating an invoice. In Metronome, a dedicated billing engine handles event ingestion, real-time metering, rating, and contract management, then passes finalized charges to Stripe for payment collection and invoicing.
+ 
+ This difference matters for several common requirements:
+ 
+@@ -27,7 +27,7 @@
+ 
+ ### Preset tax codes 
+ 
+-When you activate Stripe Tax you can set the preset tax code in the [Tax settings](https://dashboard.stripe.com/settings/tax) in the Dashboard. We use the preset if you don’t explicitly specify a `tax_code` on your rate card. As you process payments, we also use the preset tax code to display the tax thresholds you might be approaching or have exceeded, in the [Threshold monitoring](https://dashboard.stripe.com/settings/tax/thresholds) section in your tax settings.
++When you activate Stripe Tax you can set the preset tax code in the [Tax settings](https://dashboard.stripe.com/settings/tax) in the Dashboard. We use the preset if you don’t explicitly specify a `tax_code` on your rate card. As you process payments, we also use the preset tax code to track the tax thresholds you might be approaching or have exceeded. We display them in the [Threshold monitoring](https://dashboard.stripe.com/settings/tax/thresholds) section in your tax settings.
+ ![The tax settings showing the preset tax codes, and the default shipping tax code.](https://b.stripecdn.com/docs-statics-srv/assets/pp-settings-v3.4a3660016d805248b9fb49f1bffffd76.png)
+ 
+ The tax settings showing the preset tax codes, and the default shipping tax code.
+@@ -52,7 +52,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/billing/rate_cards \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "display_name": "Hypernian",
+     "service_interval": "month",
+@@ -63,15 +63,15 @@
+ ```
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/billing/billable_items/{{RATECARD_ID}} \
++curl -X POST https://api.stripe.com/v2/billing/billable_items/{{RATE_CARD_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/tax/automatic_rules \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "billable_item": "{{BILLABLE_ITEM_ID}}",
+     "tax_code": "txcd_10000000"
+@@ -80,7 +80,7 @@
+ 
+ ## Tax behavior 
+ 
+-To determine how tax is presented to the customer, you must specify either a `tax_behavior` on a rate card or a default tax behavior in your tax settings in the Dashboard. This allows you to localize your checkout depending on the market. When you set tax behavior to `exclusive`, it adds tax onto the subtotal amount you specify on your price. This is common in US markets and for B2B sales. When set tax behavior to `inclusive`, the amount your customer pays never changes, even if the tax rate varies. This is common practice for B2C customers in many markets outside the US.
++You must specify either a `tax_behavior` on a rate card or a default tax behavior in your tax settings in the Dashboard. This determines how Stripe Tax presents tax to the customer. This allows you to localize your checkout, depending on the market. When you set tax behavior to `exclusive`, it adds tax onto the subtotal amount you specify on your price. This is common in US markets and for B2B sales. When you set tax behavior to `inclusive`, the amount your customer pays never changes, even if the tax rate varies. This is common practice for B2C customers in many markets outside the US.
+ 
+ ### Set a default tax behavior (recommended)
+ 
+@@ -89,8 +89,8 @@
+ Rate cards that don’t otherwise have the `tax_behavior` defined use the default tax behavior. The options for the default tax behavior are:
+ 
+ - **Automatic**: The tax behavior is based on the currency that’s chosen for a rate card. For the currencies `USD` and `CAD` the tax behavior is exclusive. For all other currencies the tax behavior is inclusive. This also works with *multi-currency Prices* (A single Price object can support multiple currencies. Each purchase uses one of the supported currencies for the Price, depending on how you use the Price in your integration).
+-- **Inclusive**: *Inclusive tax* (Inclusive tax is tax that doesn't change the final purchase price—the price the buyer sees already includes it. Examples of inclusive tax include VAT and GST outside of the US) is already included in the price. For example, a product has the price defined as 5 USD. The final price the customer pays is 5 USD.
+-- **Exclusive**: *Exclusive tax* (Exclusive tax is tax that changes the final purchase price—the listed price the buyer sees doesn't include it, and it's added to the total. An example of exclusive tax is US sales tax) is added on top of the price. For example, a product has the price defined as 5 USD. The tax charged on this product could be 10% and would result in a final price of 5.5 USD. (Tax rates might differ—this is only an explanatory example.)
++- **Inclusive**: *Inclusive tax* (Tax on products or services that's included in the listed price. A receipt might not itemize the inclusive tax amount. Examples of inclusive tax include VAT and GST outside of the US) is already included in the price. For example, a product has the price defined as 5 USD. The final price the customer pays is 5 USD.
++- **Exclusive**: *Exclusive tax* (Tax on products or services that isn't included in the listed price. An example of exclusive tax is US sales tax) is added on top of the price. For example, a product has the price defined as 5 USD. The tax charged on this product could be 10% and would result in a final price of 5.5 USD. (Tax rates might differ—this is only an explanatory example.)
+ 
+ ### Override default tax behavior on a rate card
+ 
+@@ -99,7 +99,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/billing/rate_cards \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "display_name": "Hypernian",
+     "service_interval": "month",

@@ -41,3 +41,7 @@ Connect, Checkout, Payment Links, Subscriptions, Invoicing, Elements (not Expres
 ## Sources
 
 - [[source-stripe-eftpos-australia]] — 2026-05 and 2026-11 Stripe guides: general eftpos routing and disclosure, plus the later Apple Pay no-fallback and capture conditions
+
+## December 2026 documentation
+
+- [[source-stripe-eftpos-australia#December 29, 2026 · eftpos Australia|eftpos Australia]] — December 29, 2026 Stripe eftpos Australia guide covering Apple Pay capture defaults, token routing and manual capture restrictions

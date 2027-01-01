@@ -1,0 +1,75 @@
+{
+  "job_id": "custom-objects-define",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/custom-objects/define",
+  "raw_path": "raw/stripe-custom-objects-define-2026-11-07.md",
+  "raw_sha256": "72845d6bb99e3c4de95ef1b63b7a6c8b0be443b30180e75be86b34b53515ca58",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 56
+    },
+    {
+      "start": 57,
+      "end": 112
+    },
+    {
+      "start": 113,
+      "end": 168
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Fields are flat, so to relate objects, use references instead of nested objects.",
+      "location": "raw/stripe-custom-objects-define-2026-11-07.md:26"
+    },
+    {
+      "text": "The build fails if no field, or more than one field, has `@primaryField`.",
+      "location": "raw/stripe-custom-objects-define-2026-11-07.md:32"
+    },
+    {
+      "text": "Regular expression patterns (`@pattern`) aren’t enforced.",
+      "location": "raw/stripe-custom-objects-define-2026-11-07.md:49"
+    },
+    {
+      "text": "Stripe doesn’t check that the referenced object exists, and deleting a referenced object doesn’t change the records that reference it.",
+      "location": "raw/stripe-custom-objects-define-2026-11-07.md:118"
+    },
+    {
+      "text": "When you update an array field, the value you send replaces the whole array.",
+      "location": "raw/stripe-custom-objects-define-2026-11-07.md:154"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 486-487 and 4691",
+      "finding": "Stripe Apps implementation and concept routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "lines 12-20 and 38-48",
+      "finding": "Application Model describes manifest, permissions and installed-app surfaces, without the custom-object schema contract."
+    }
+  ],
+  "findings": [
+    "TypeScript definitions are app-packaged flat schemas with explicit serialization and one required primary display field. Defaults apply on creation, and pattern validators are not enforced (raw lines 9-53).",
+    "References have one target type and returned URL, but no existence checks or delete cascade. Optional absent arrays read null and updates replace the full array (raw lines 111-154).",
+    "Stripe indexes field values and tells developers not to store sensitive data. Changed definitions publish a version on upload; some changes fail validation (raw lines 156-168)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Distinct Stripe Apps custom-object authoring, validation, references and versioning are missing from the existing manifest and installation coverage.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-custom-objects-define.md and link from wiki/concepts/stripe-apps.md ## Application Model and the Stripe index Stripe Apps route.",
+  "uncertainties": [
+    "Supported and excluded examples and version links do not establish all v2 reference types, full change rules, account eligibility or observed uploads (raw lines 113-150, 160-168)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/custom-objects/define documents TypeScript schemas packaged in a Stripe App. Fields are flat and typed; validation applies on record creation and update. Integer bounds are plus or minus one million, Decimal is an exact string with up to 12 fractional digits, Date uses UTC with three fractional digits, and arrays contain one type with at most 100 items (raw lines 9-26). Exactly one non-array primary display field is required and at most one non-array secondary is allowed. JSON defaults apply only on create. The guide defines supported value, length and array validators; `@pattern` is not enforced, out-of-range Integer validator/default values cause upload failure, and loosening or tightening an existing validator has different version rules (raw lines 28-57). Names use constrained snake case, with optional `@apiName` override (raw lines 97-109). `Ref<T>` targets one Stripe resource or custom-object type in the same app. The response adds a retrieval URL; Stripe does not validate existence or update referring records on deletion. The guide lists explicit exclusions such as Refund and PaymentMethod. Monetary amounts are integer-minor-unit strings with lowercase currency, missing optional arrays return null, and updates replace the whole array. Stripe indexes every field and excludes sensitive data from the documented intended storage. Uploads that change definitions publish a new version; some changes such as changing a field’s type are blocked, and existing integrations can keep their prior version (raw lines 111-168). It supplies no observed upload or complete compatibility matrix (raw lines 51-57, 160-168).",
+    "Q2": "Use source_required for https://docs.stripe.com/custom-objects/define. Create a dated definitions source linked under `Application Model` in `wiki/concepts/stripe-apps.md`. Existing Apps routes explain manifests and permissions, leaving the schema, build and record validation, reference integrity, indexing and upgrade rules unrepresented (raw lines 9-57, 111-168). Linked object and versioning pages provide separate lookup routes. Preserve the required primary field, creation-only defaults, unsupported regex validation, referential and array replacement semantics and scope of the listed reference types and upload changes (raw lines 28-57, 111-168)."
+  }
+}

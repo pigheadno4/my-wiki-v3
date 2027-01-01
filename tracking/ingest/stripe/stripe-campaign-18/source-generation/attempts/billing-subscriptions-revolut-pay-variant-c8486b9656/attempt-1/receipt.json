@@ -1,0 +1,54 @@
+{
+  "job_id": "billing-subscriptions-revolut-pay-variant-c8486b9656",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Subscriptions — Set Up Revolut Pay Subscription\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/revolut-pay\"\nraw_files:\n  - \"stripe-billing-subscriptions-revolut-pay-variant-c8486b9656-2026-11-07.md\"\n  - \"stripe-subscriptions-revolut-pay-2026.md\"\ntags: [stripe, billing, subscriptions, revolut-pay, setup-intents, payment-intents, checkout, mandate]\n---\n\n## Summary\n\nThe May 13, 2026 full guide documents three Revolut Pay subscription paths: SetupIntents API, direct Subscriptions API plus PaymentIntent confirmation, and a Stripe-hosted Checkout page. The November 7 capture at this canonical URL is only an index linking those three variants. Its linked variant pages were not read in this update, so the index does not verify their current parameters, states, or eligibility, and the missing detail does not establish deprecation. The 15 GBP monthly price in the May guide is an example, not a universal currency rule.\n\n## May 2026: SetupIntents API path\n\nThe guide's server-side SetupIntent creation example sets `confirm=true`, `usage=off_session`, Revolut Pay payment-method fields, `mandate_data[customer_acceptance]` with online acceptance fields, and a `return_url`. It says to pass the returned `client_secret` to Stripe.js on the client to redirect the buyer to Revolut Pay and authorize the mandate. That passage does not explicitly report a `succeeded` SetupIntent status.\n\n```bash\n# Abbreviated May SetupIntent creation example\ncurl /v1/setup_intents \\\n  -d confirm=true \\\n  -d usage=off_session \\\n  -d \"payment_method_data[type]=revolut_pay\" \\\n  -d \"payment_method_types[]=revolut_pay\" \\\n  -d \"mandate_data[customer_acceptance][type]=online\" \\\n  --data-urlencode \"return_url=...\"\n```\n\nThe May server-side subscription-create sample uses the SetupIntent response's PaymentMethod ID as `default_payment_method` and includes `off_session=true` on that subscription-create request. The guide says the Dashboard shows Active after successful payment. The sample's `off_session=true` belongs to this SetupIntents path; it is not a statement that every path explicitly passes the same field.\n\n## November 2026 Revolut Pay with Setup Intents\n\nThe [November 7, 2026 SetupIntents variant](https://docs.stripe.com/billing/subscriptions/revolut-pay?api-integration=setupintents) uses a SetupIntent to set up Revolut Pay, then describes Subscription creation and confirmation of the payment in the second call. Its stock-photo service example uses a **15 GBP** flat-rate monthly recurring Price (November SetupIntents raw lines 9–32).\n\nThe illustrated server SetupIntent request uses a Customer, `confirm=true`, `usage=off_session`, a return URL, `payment_method_data[type]=revolut_pay` and online mandate acceptance fields. Its `automatic_payment_methods[enabled]=true` appears without an explicit `payment_method_types` list. The May SetupIntent request above used `payment_method_types[]=revolut_pay` alongside the same payment-method data type. The dated examples differ in request fields and leave the generally applicable version and method-selection rules open (November SetupIntents raw lines 34–50; May raw lines 39–49).\n\nPass the SetupIntent’s client secret to Stripe.js so the customer can authorize the mandate during the Revolut Pay redirect. The separate Subscription create example passes the Customer, recurring Price and `off_session=true`, and sets the SetupIntent response’s PaymentMethod ID as `default_payment_method`. The guide describes charging that method at Subscription creation and showing **Active** after successful payment. The request and redirect example gives no terminal SetupIntent status, completed mandate or verified payment, eligibility or renewal result. The shown calls omit an explicit API-version header (November SetupIntents raw lines 52–67).\n\n## May 2026: Direct Subscriptions API path\n\nThe guide creates a subscription with `payment_behavior=default_incomplete` and `payment_settings.save_default_payment_method=on_subscription`, expanding `latest_invoice.payments` and `latest_invoice.confirmation_secret`. It passes the confirmation secret to the frontend and obtains a PaymentIntent ID from invoice payments. Its server-side confirmation example uses `payment_method_data[type]=revolut_pay`, `mandate_data` fields including `accepted_at`, and `return_url`.\n\n> [!warning] Contradiction\n> In the May direct-confirm section, the prose says to set `payment_method_types` to Revolut Pay, but the shown cURL request instead sets `payment_method_data[type]=revolut_pay`. The provided capture does not validate a runnable request or resolve that discrepancy.\n\nThe guide says a `requires_action` PaymentIntent requires customer authentication. **After successful payment**, the subscription becomes active and saves the method as default. Authentication alone is not the stated activation condition.\n\n## May 2026: Stripe-hosted Checkout path\n\nThe May server-side Checkout example creates a Session with `mode=subscription`, a recurring price, and `payment_method_types` containing card and Revolut Pay, then redirects the customer to the returned Session URL. The example does not explicitly include `mandate_data`, `return_url`, or `off_session=true`; their absence in this sample does not prove they are forbidden or describe defaults. The guide says the customer authorizes future use of the Revolut account through Checkout.\n\n## Request and outcome boundaries\n\nThe May examples put `mandate_data` and `return_url` on the SetupIntent-create and direct PaymentIntent-confirm requests; they are not shown as universal fields for all three paths. The SetupIntent example's `usage=off_session` and SetupIntents-path subscription example's `off_session=true` remain request-specific. The May testing paragraph describes a **successful test case** in which a PaymentIntent moves from `requires_action` to `succeeded`; it does not report a SetupIntent status or prove a live initial or recurring payment. Neither capture proves an individual merchant's eligibility, completed mandate, charge, or settlement.\n\n## Related pages\n\n- [[stripe-revolut-pay]] — Revolut Pay concept\n- [[stripe-subscriptions]] — subscription concept\n- [[stripe]] — company page\n\n## Related raw API references\n\n- [[raw/stripe-billing-subscriptions-revolut-pay-2026-11-07|November 7 variant index]] — navigation only; links to SetupIntents API, Subscriptions API, and Stripe-hosted page variants, whose target contents were not read here\n\nThe base-URL index lists the variant routes. See [[#November 2026 Revolut Pay with Setup Intents]] for the separately retained SetupIntents body.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-revolut-pay-variant-c8486b9656-2026-11-07|November 2026 Revolut Pay SetupIntents variant (68 lines)]]\n- [[raw/stripe-subscriptions-revolut-pay-2026|May 13 full guide]] — dated three-path examples and request prose\n",
+  "quotes": [
+    {
+      "text": "to create a Subscription and confirm a payment in one call.",
+      "location": "raw/stripe-billing-subscriptions-revolut-pay-variant-c8486b9656-2026-11-07.md:14"
+    },
+    {
+      "text": "-d usage=off_session",
+      "location": "raw/stripe-billing-subscriptions-revolut-pay-variant-c8486b9656-2026-11-07.md:43"
+    },
+    {
+      "text": "automatic_payment_methods[enabled]=true",
+      "location": "raw/stripe-billing-subscriptions-revolut-pay-variant-c8486b9656-2026-11-07.md:46"
+    },
+    {
+      "text": "Set the value of the `default_payment_method` parameter to the PaymentMethod ID from the SetupIntent response.",
+      "location": "raw/stripe-billing-subscriptions-revolut-pay-variant-c8486b9656-2026-11-07.md:56"
+    },
+    {
+      "text": "-d off_session=true",
+      "location": "raw/stripe-billing-subscriptions-revolut-pay-variant-c8486b9656-2026-11-07.md:64"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-revolut-pay-variant-c8486b9656-setup-intent-scope",
+        "target_path": "wiki/concepts/stripe-revolut-pay.md",
+        "anchor": "### 1. SetupIntents API (pre-authorize)",
+        "update_kind": "durable_fact",
+        "proposed_markdown": "The November [[source-stripe-subscriptions-revolut-pay#November 2026 Revolut Pay with Setup Intents]] uses `automatic_payment_methods[enabled]=true` on the SetupIntent sample and omits the explicit May method list. `usage=off_session` belongs to SetupIntent creation, and `off_session=true` is shown in the separate Subscription creation request. The guide describes customer mandate authorization and method reuse without establishing those example fields as universal requirements.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The existing Key parameters table labels off_session=true 'Required'; the dated SetupIntents examples show it but do not establish universal requiredness."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-revolut-pay-variant-c8486b9656-2026-11-07.md",
+  "raw_sha256": "b456409a06f77a1a2137ec88fee7b4424a3a0c46729a62a33ddf11dcb1ce4a04",
+  "status": "candidate_ready"
+}

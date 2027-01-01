@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4842",
+    "stage": "source",
+    "raw_sha256": "08209f99422401200d79fb977b757494e93aa18ac9d1ca36a2f130c31c87df33",
+    "result_sha256": "fae95f927b969394652283316b53b53b201d58951dc2a87f0161cf56f3b1d3e5",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4842",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-moving-money-out-of-outbound-payments.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29.md",
+    "raw_sha256": "08209f99422401200d79fb977b757494e93aa18ac9d1ca36a2f130c31c87df33",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "b306738eedcfb698cc1d9a5df5349c2bc759d8621d9e88fdbcfbb5b51e4176cb",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4842",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Treasury for platforms v2 payments to third parties and separately owned financial accounts\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Send money to recipients and financial accounts you don't own\n\nStripe’s December 29, 2026 Treasury for platforms guide adds US private-preview paper checks for both `PayoutIntent` and `OutboundPayment`. It also revises the US recipient capability table and documents how to stop and replace a mailed `OutboundPayment` check.\n\n- For third-party payouts, onboard the recipient, verify active network capabilities and obtain the recipient, payout method and sending financial account IDs. Separately gated private-preview `PayoutIntent` supports review, scheduling and failure handling. Use an immediate, single-attempt `OutboundPayment` for separately owned financial accounts and `OutboundTransfer` for same-owner movements (L5–46, L389–459).\n- Request Check Send access from Stripe and verify active `configuration.money_manager.capabilities.outbound_payments.paper_checks` on the sending financial account owner and `configuration.recipient.capabilities.paper_checks` on the recipient. Create a reusable `check_send` method with an `OutboundSetupIntent` for `payment`, a US mailing address and a payee name of up to 35 characters. Setup uses recipient context, prefixed by the connected account ID and a slash where applicable. Payment uses only the sending connected account ID in `Stripe-Context`, or omits it for a platform sender. Supply a signature of up to 30 characters and an optional memo of up to 100. PDF attachments allow 5 pages for standard shipping or 50 for priority. Upload with `purpose` set to `check_send_attachment` and use `Stripe-Account` only for a connected account sender (L148–243, L809–902).\n- For `OutboundPayment` checks, standard USPS delivery takes 3–5 business days with a 10:59pm ET cutoff for shipment by the end of the next business day. Priority FedEx has a 1pm ET cutoff for same-day shipment and next-business-morning delivery, excluding P.O. boxes. Undeliverable checks fail with `check_undeliverable` once received at the return address. Checks expire after 90 days and fail with `check_expired`. After mailing and before deposit, cancel only while `processing` and `cancelable` is `true`. Confirm `canceled` before replacing the check. Stripe emits `v2.money_management.outbound_payment.canceled` and does not automatically reissue it (L934–957).\n\n> [!warning] Contradiction\n> The November 7, 2026 mixed-version guide was previously recorded as specifying `transaction_purpose` for US ACH payroll on v2 `OutboundPayment` requests in legacy v1 integrations. This v2 guide still specifies `purpose` for `OutboundPayment` and `transaction_purpose` for `PayoutIntent` (December 29, L98–124, L484). The December capture does not resolve the legacy integration’s field choice.\n\nOn November 7, 2026, the US private-preview table listed `bank_accounts.wire`, `card` and `bank_accounts.instant`, while push-to-card setup requested `cards` (L254–264, L399–413). On December 29, 2026, the table lists `bank_accounts.fedwire`, `cards` and `bank_accounts.rtp`, agreeing with card setup, and adds `paper_checks` with estimated arrival in 1–5 business days (L376–387, L522–538). Both APIs now have US check instructions (L148–273, L809–966). The v2 examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L74–77, December L69–72). Wire requests still use `delivery_options.bank_account` set to `wire`, and RTP still requires checking for `instant` in `available_payout_speeds` before requesting `instant` speed (November L386–393, L445–458, December L509–516, L568–581).\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29|Send money to recipients and financial accounts you don't own, December 29]] · December 29, 2026, L18–46 for API choice and access, L138–273 for scheduling and PayoutIntent checks, L307–349 for recovery, L376–387 for US capabilities, L809–957 for OutboundPayment checks and stop payments.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms guide compared private-preview Payout Intents with single-attempt Outbound Payments for sending money from platform and connected account financial accounts to third parties or other owners. Its v2 examples used `2026-10-28.preview` and covered sender context, scheduling, failure recovery, regional payment networks and recipient verification (L5–L33, L65–L77, L266–L274, L615–L682).\n\n## Key takeaways and detail locators\n\n- The guide covered payments in either direction between a platform and its connected accounts, between different connected accounts under the same platform, and from either kind of sender to a third party. It directed same-owner movements to OutboundTransfers (L5–L16, L266–L326).\n- Third-party payments required onboarding a recipient-configured connected account, obtaining its account and payout method IDs, checking active capabilities for the relevant networks and identifying the sending financial account. GBP payments to UK bank accounts required Confirmation of Payee on the payout method (L35–L45, L328–L336).\n- Payout Intents required separate private-preview access and eligibility confirmation for the platform and sending connected accounts. The guide used `Stripe-Context` for connected account senders and omitted it for platform senders. The separately owned financial account examples used Outbound Payments (L22–L31, L47–L55, L67–L77, L266–L326).\n- Payout Intents supported fee and FX review, manual or automatic confirmation and a choice of preferred networks from which Stripe selected a network. Requested or regulatory confirmation produced `requires_action` with `next_action.type` set to `confirm`. An expired FX lock required refreshing the quote, reviewing the revised amounts and fees, and confirming again (L24–L32, L67–L69, L153–L176).\n- For scheduling, the guide required omitting `confirmation_method` and setting `schedule_options.execute_on` between tomorrow and 180 days ahead. Payouts requiring confirmation were ineligible. Scheduled intents stayed `pending` until 09:00 in the sender’s local time zone on the send date and could be updated before that date. Stripe reserved no funds. Insufficient funds on that date required adding funds and creating a new intent (L143–L151).\n- Stripe did not automatically retry or reroute failed or returned payouts. The `requires_action` event distinguished confirmation from `handle_failure`. An unscheduled intent could be updated, reconfirmed for another attempt or canceled. After an update, `pending` meant a new attempt had started, while `requires_action` with `confirm` required review and confirmation. A failed scheduled payout always required a new intent (L33, L185–L215).\n- Outbound Payments sent one attempt immediately upon creation and did not support scheduling. A `failed` or `returned` payment required a new OutboundPayment to retry. The guide used `transaction_purpose` for ACH payroll through Payout Intents and `purpose` for payroll through Outbound Payments (L27–L33, L103–L107, L123–L130, L361).\n- The GBP table estimated immediate arrival for separately owned financial accounts and UK Faster Payments. The EUR private-preview table covered connected account senders in the 21 markets listed at L244 and estimated immediate arrival for separately owned financial accounts and SEPA Instant, or typically one business day for SEPA. Both tables estimated 1–7 days for external FX recipients, depending on country. FPS and both SEPA options listed `bank_accounts.local` (L233–L252).\n- The entire US USD table was private preview. It estimated immediate arrival for separately owned financial accounts and push-to-card, typically 2–3 business days for ACH, typically one business day for wire and seconds to minutes for RTP. ACH listed `bank_accounts.local`, wire `bank_accounts.wire` and RTP `bank_accounts.instant`. Push-to-card and RTP also carried individual private-preview labels (L254–L264).\n- Wire, push-to-card and RTP payments were irreversible. Stripe selected FedWire or CHIPS for wires. Push-to-card required an outbound-eligible US-issued debit card and used Visa Direct or Mastercard Send. RTP required a separate access request to `treasury-support@stripe.com`, a domestic US bank account and `instant` in the payout method’s `available_payout_speeds` before requesting `delivery_options.speed` set to `instant` (L363–L365, L393–L399, L443–L458, L479–L486).\n\n> [!warning] Contradiction\n> The US USD table listed the push-to-card recipient capability as `card`, while the setup instructions and request body used `cards`. The guide did not resolve which spelling applied (L263, L399–L413).\n\n- Cross-border Outbound Payments to external bank accounts required contacting `treasury-support@stripe.com` for access. The guide described cross-border transfers between financial accounts as enabled by default. It linked country-specific currencies, minimum amounts and recipient payout methods separately (L488–L497).\n- An OutboundPaymentQuote previewed estimated fees, the exchange rate and payout amounts. The FX quote lasted five minutes and required replacement if the payment was not created within that window. Including the quote in the payment acknowledged the fees (L497–L521, L586–L612).\n- The intra-EU private preview covered the markets listed at L616. It required Verification of Payee through Recipient Verifications even for same-currency payouts. The response supplied an ID, expiration and verification details. A partial match or mismatch required acknowledgment before payment creation. The EUR-to-EUR example included both the verification ID and the quote ID. The guide linked separate testing instructions for simulating success and failure (L615–L630, L649–L682).\n\n> [!warning] Contradiction\n> For US ACH payroll, the [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments|mixed-version guide]] uses `transaction_purpose` for v2 OutboundPayments on legacy v1 integrations. The v2 guide uses `transaction_purpose` for Payout Intents and `purpose` for Outbound Payments. The November 7, 2026 captures leave the applicable OutboundPayment field unresolved.\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29|December 29, 2026 · Send money to recipients and financial accounts you don't own]]\n\n- [[raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-11-07|treasury/connect/moving-money/out-of/outbound-payments · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Check send requires separate access in addition to Treasury for platforms.",
+        "location": "L152"
+      },
+      {
+        "text": "| Push-to-card (Private preview) | `cards` | Immediate |",
+        "location": "L385"
+      },
+      {
+        "text": "Confirm cancellation succeeded before creating a replacement `OutboundPayment`.",
+        "location": "L957"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4842-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-out-of-outbound-payments#December 29, 2026 · Send money to recipients and financial accounts you don't own|Send money to recipients and financial accounts you don't own]] — December 2026 Treasury for platforms v2 guide to third-party payouts, separately owned financial accounts, US private-preview paper checks and recipient capabilities.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29.md",
+    "raw_sha256": "08209f99422401200d79fb977b757494e93aa18ac9d1ca36a2f130c31c87df33",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4842",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The comparison distinguishes revised US recipient capabilities from unchanged wire and RTP request values. Check Send access, account-specific capabilities, shipping limits and OutboundPayment cancellation conditions are accurate. The historical card discrepancy is resolved within the December guide, while the legacy payroll field question remains appropriately qualified. All three quotes match their cited lines. The reciprocal link targets the correct chapter and existing concept. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4842-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:58:24+00:00",
+    "job": "S4842",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "828cd87075ccb9e73cd05087f54d632c68119da89c11cdddc21ecb18421581c9",
+    "deadline": 165,
+    "bytes": 115581,
+    "thread_sha256": "c848e7c3a9f78f5af4d3018fd213457ff64547b494e194193454f9d1cf494d7f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 36656,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 174,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T12:58:36+00:00",
+    "elapsed": 11.747956709004939,
+    "answer": "ac7420a91b012f618e99b66db7fa891dad8ea0e89f311e44a6d4d5e0b2d3b035"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:58:24+00:00",
+    "job": "S4842",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "828cd87075ccb9e73cd05087f54d632c68119da89c11cdddc21ecb18421581c9",
+    "deadline": 165,
+    "bytes": 115581,
+    "thread_sha256": "c848e7c3a9f78f5af4d3018fd213457ff64547b494e194193454f9d1cf494d7f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 36656,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 174,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T12:58:36+00:00",
+    "elapsed": 11.747956709004939,
+    "answer": "ac7420a91b012f618e99b66db7fa891dad8ea0e89f311e44a6d4d5e0b2d3b035"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 152,
+        "text": "Check send requires separate access in addition to Treasury for platforms."
+      },
+      {
+        "line": 385,
+        "text": "| Push-to-card (Private preview) | `cards` | Immediate |"
+      },
+      {
+        "line": 957,
+        "text": "Confirm cancellation succeeded before creating a replacement `OutboundPayment`."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 Treasury for platforms guide adds US private-preview paper checks for both `PayoutIntent` and `OutboundPayment`. It also revises the US recipient capability table and documents how to stop and replace a mailed `OutboundPayment` check.",
+    "details": "- For third-party payouts, onboard the recipient, verify active network capabilities and obtain the recipient, payout method and sending financial account IDs. Separately gated private-preview `PayoutIntent` supports review, scheduling and failure handling. Use an immediate, single-attempt `OutboundPayment` for separately owned financial accounts and `OutboundTransfer` for same-owner movements (L5–46, L389–459).\n- Request Check Send access from Stripe and verify active `configuration.money_manager.capabilities.outbound_payments.paper_checks` on the sending financial account owner and `configuration.recipient.capabilities.paper_checks` on the recipient. Create a reusable `check_send` method with an `OutboundSetupIntent` for `payment`, a US mailing address and a payee name of up to 35 characters. Setup uses recipient context, prefixed by the connected account ID and a slash where applicable. Payment uses only the sending connected account ID in `Stripe-Context`, or omits it for a platform sender. Supply a signature of up to 30 characters and an optional memo of up to 100. PDF attachments allow 5 pages for standard shipping or 50 for priority. Upload with `purpose` set to `check_send_attachment` and use `Stripe-Account` only for a connected account sender (L148–243, L809–902).\n- For `OutboundPayment` checks, standard USPS delivery takes 3–5 business days with a 10:59pm ET cutoff for shipment by the end of the next business day. Priority FedEx has a 1pm ET cutoff for same-day shipment and next-business-morning delivery, excluding P.O. boxes. Undeliverable checks fail with `check_undeliverable` once received at the return address. Checks expire after 90 days and fail with `check_expired`. After mailing and before deposit, cancel only while `processing` and `cancelable` is `true`. Confirm `canceled` before replacing the check. Stripe emits `v2.money_management.outbound_payment.canceled` and does not automatically reissue it (L934–957).\n\n> [!warning] Contradiction\n> The November 7, 2026 mixed-version guide was previously recorded as specifying `transaction_purpose` for US ACH payroll on v2 `OutboundPayment` requests in legacy v1 integrations. This v2 guide still specifies `purpose` for `OutboundPayment` and `transaction_purpose` for `PayoutIntent` (December 29, L98–124, L484). The December capture does not resolve the legacy integration’s field choice.",
+    "change": "On November 7, 2026, the US private-preview table listed `bank_accounts.wire`, `card` and `bank_accounts.instant`, while push-to-card setup requested `cards` (L254–264, L399–413). On December 29, 2026, the table lists `bank_accounts.fedwire`, `cards` and `bank_accounts.rtp`, agreeing with card setup, and adds `paper_checks` with estimated arrival in 1–5 business days (L376–387, L522–538). Both APIs now have US check instructions (L148–273, L809–966). The v2 examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L74–77, December L69–72). Wire requests still use `delivery_options.bank_account` set to `wire`, and RTP still requires checking for `instant` in `available_payout_speeds` before requesting `instant` speed (November L386–393, L445–458, December L509–516, L568–581).",
+    "locator": "December 29, 2026, L18–46 for API choice and access, L138–273 for scheduling and PayoutIntent checks, L307–349 for recovery, L376–387 for US capabilities, L809–957 for OutboundPayment checks and stop payments.",
+    "caption": "December 2026 Treasury for platforms v2 guide to third-party payouts, separately owned financial accounts, US private-preview paper checks and recipient capabilities.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide shows how a platform or connected account sends funds to a third party or another owner’s financial account. Use `OutboundTransfers` for same-owner movements. For a third party, onboard the recipient, verify active network capabilities and obtain the account and payout method IDs plus the sending financial account ID. GBP payments to UK bank accounts require Confirmation of Payee (L5–40, L451–459). Choose separately gated private-preview `PayoutIntent` for review or scheduling. Omit `confirmation_method` and schedule from tomorrow through 180 days ahead only if confirmation is unnecessary. Stripe reserves no funds and sends at 09:00 sender local time. A failed scheduled payout requires a new intent. Use `OutboundPayment` for separately owned financial accounts or an immediate single attempt. Retry a failed or returned payment with a new object (L22–28, L46, L138–146, L316–329, L389–449). US private-preview Check Send requires separate access and active paper-check capabilities on both the sending financial account owner and recipient. For a mailed `OutboundPayment` check, stop payment before deposit only when `processing` and `cancelable` is `true`. Confirm `canceled` before replacement because Stripe does not reissue it automatically (L148–157, L809–818, L953–957).",
+      "The November 7, 2026 US private-preview table listed wire, push-to-card and RTP capabilities as `bank_accounts.wire`, `card` and `bank_accounts.instant`, although card setup requested `cards` (L254–264, L399–413). The December 29, 2026 table uses `bank_accounts.fedwire`, `cards` and `bank_accounts.rtp`, resolving the card discrepancy, and adds `paper_checks` with estimated arrival in 1–5 business days. The guide adds separately gated US Check Send instructions for both APIs and stop-payment rules for `OutboundPayment` checks (L148–243, L376–387, L522–538, L809–957). Examples changed from `2026-10-28.preview` to `2026-12-16.preview` (November L74–77, December L69–72). Both captures retain staged private-preview `PayoutIntent` versus immediate single-attempt `OutboundPayment`, the wire request value `wire`, and the RTP eligibility and speed value `instant`. Wire, push-to-card and RTP remain documented as irreversible (November L20–33, L386–393, L443–458, L486, December L20–28, L509–516, L566–581, L609)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:57:39+00:00",
+    "job": "S4842",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ba4b196f29dcc0774705af42bf106d2fb34c02dac032898e94e3c4d61f7ddf3b",
+    "deadline": 165,
+    "bytes": 106626,
+    "thread_sha256": "4f8e1cd3153328e2a2bde5cafa535e6ae7548cd5986f637ee60f8285e2c3a022",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34399,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1540,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:58:24+00:00",
+    "elapsed": 45.06677674991079,
+    "answer": "d54309fb6670d8004f6d81ad55843751ffee8be65a389667c81ba95d5a81f06d"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:57:39+00:00",
+    "job": "S4842",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ba4b196f29dcc0774705af42bf106d2fb34c02dac032898e94e3c4d61f7ddf3b",
+    "deadline": 165,
+    "bytes": 106626,
+    "thread_sha256": "4f8e1cd3153328e2a2bde5cafa535e6ae7548cd5986f637ee60f8285e2c3a022",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34399,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1540,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:58:24+00:00",
+    "elapsed": 45.06677674991079,
+    "answer": "d54309fb6670d8004f6d81ad55843751ffee8be65a389667c81ba95d5a81f06d"
+  },
+  "source/approved.json": {
+    "job": "S4842",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4842",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Treasury for platforms v2 payments to third parties and separately owned financial accounts\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Send money to recipients and financial accounts you don't own\n\nStripe’s December 29, 2026 Treasury for platforms guide adds US private-preview paper checks for both `PayoutIntent` and `OutboundPayment`. It also revises the US recipient capability table and documents how to stop and replace a mailed `OutboundPayment` check.\n\n- For third-party payouts, onboard the recipient, verify active network capabilities and obtain the recipient, payout method and sending financial account IDs. Separately gated private-preview `PayoutIntent` supports review, scheduling and failure handling. Use an immediate, single-attempt `OutboundPayment` for separately owned financial accounts and `OutboundTransfer` for same-owner movements (L5–46, L389–459).\n- Request Check Send access from Stripe and verify active `configuration.money_manager.capabilities.outbound_payments.paper_checks` on the sending financial account owner and `configuration.recipient.capabilities.paper_checks` on the recipient. Create a reusable `check_send` method with an `OutboundSetupIntent` for `payment`, a US mailing address and a payee name of up to 35 characters. Setup uses recipient context, prefixed by the connected account ID and a slash where applicable. Payment uses only the sending connected account ID in `Stripe-Context`, or omits it for a platform sender. Supply a signature of up to 30 characters and an optional memo of up to 100. PDF attachments allow 5 pages for standard shipping or 50 for priority. Upload with `purpose` set to `check_send_attachment` and use `Stripe-Account` only for a connected account sender (L148–243, L809–902).\n- For `OutboundPayment` checks, standard USPS delivery takes 3–5 business days with a 10:59pm ET cutoff for shipment by the end of the next business day. Priority FedEx has a 1pm ET cutoff for same-day shipment and next-business-morning delivery, excluding P.O. boxes. Undeliverable checks fail with `check_undeliverable` once received at the return address. Checks expire after 90 days and fail with `check_expired`. After mailing and before deposit, cancel only while `processing` and `cancelable` is `true`. Confirm `canceled` before replacing the check. Stripe emits `v2.money_management.outbound_payment.canceled` and does not automatically reissue it (L934–957).\n\n> [!warning] Contradiction\n> The November 7, 2026 mixed-version guide was previously recorded as specifying `transaction_purpose` for US ACH payroll on v2 `OutboundPayment` requests in legacy v1 integrations. This v2 guide still specifies `purpose` for `OutboundPayment` and `transaction_purpose` for `PayoutIntent` (December 29, L98–124, L484). The December capture does not resolve the legacy integration’s field choice.\n\nOn November 7, 2026, the US private-preview table listed `bank_accounts.wire`, `card` and `bank_accounts.instant`, while push-to-card setup requested `cards` (L254–264, L399–413). On December 29, 2026, the table lists `bank_accounts.fedwire`, `cards` and `bank_accounts.rtp`, agreeing with card setup, and adds `paper_checks` with estimated arrival in 1–5 business days (L376–387, L522–538). Both APIs now have US check instructions (L148–273, L809–966). The v2 examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L74–77, December L69–72). Wire requests still use `delivery_options.bank_account` set to `wire`, and RTP still requires checking for `instant` in `available_payout_speeds` before requesting `instant` speed (November L386–393, L445–458, December L509–516, L568–581).\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29|Send money to recipients and financial accounts you don't own, December 29]] · December 29, 2026, L18–46 for API choice and access, L138–273 for scheduling and PayoutIntent checks, L307–349 for recovery, L376–387 for US capabilities, L809–957 for OutboundPayment checks and stop payments.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms guide compared private-preview Payout Intents with single-attempt Outbound Payments for sending money from platform and connected account financial accounts to third parties or other owners. Its v2 examples used `2026-10-28.preview` and covered sender context, scheduling, failure recovery, regional payment networks and recipient verification (L5–L33, L65–L77, L266–L274, L615–L682).\n\n## Key takeaways and detail locators\n\n- The guide covered payments in either direction between a platform and its connected accounts, between different connected accounts under the same platform, and from either kind of sender to a third party. It directed same-owner movements to OutboundTransfers (L5–L16, L266–L326).\n- Third-party payments required onboarding a recipient-configured connected account, obtaining its account and payout method IDs, checking active capabilities for the relevant networks and identifying the sending financial account. GBP payments to UK bank accounts required Confirmation of Payee on the payout method (L35–L45, L328–L336).\n- Payout Intents required separate private-preview access and eligibility confirmation for the platform and sending connected accounts. The guide used `Stripe-Context` for connected account senders and omitted it for platform senders. The separately owned financial account examples used Outbound Payments (L22–L31, L47–L55, L67–L77, L266–L326).\n- Payout Intents supported fee and FX review, manual or automatic confirmation and a choice of preferred networks from which Stripe selected a network. Requested or regulatory confirmation produced `requires_action` with `next_action.type` set to `confirm`. An expired FX lock required refreshing the quote, reviewing the revised amounts and fees, and confirming again (L24–L32, L67–L69, L153–L176).\n- For scheduling, the guide required omitting `confirmation_method` and setting `schedule_options.execute_on` between tomorrow and 180 days ahead. Payouts requiring confirmation were ineligible. Scheduled intents stayed `pending` until 09:00 in the sender’s local time zone on the send date and could be updated before that date. Stripe reserved no funds. Insufficient funds on that date required adding funds and creating a new intent (L143–L151).\n- Stripe did not automatically retry or reroute failed or returned payouts. The `requires_action` event distinguished confirmation from `handle_failure`. An unscheduled intent could be updated, reconfirmed for another attempt or canceled. After an update, `pending` meant a new attempt had started, while `requires_action` with `confirm` required review and confirmation. A failed scheduled payout always required a new intent (L33, L185–L215).\n- Outbound Payments sent one attempt immediately upon creation and did not support scheduling. A `failed` or `returned` payment required a new OutboundPayment to retry. The guide used `transaction_purpose` for ACH payroll through Payout Intents and `purpose` for payroll through Outbound Payments (L27–L33, L103–L107, L123–L130, L361).\n- The GBP table estimated immediate arrival for separately owned financial accounts and UK Faster Payments. The EUR private-preview table covered connected account senders in the 21 markets listed at L244 and estimated immediate arrival for separately owned financial accounts and SEPA Instant, or typically one business day for SEPA. Both tables estimated 1–7 days for external FX recipients, depending on country. FPS and both SEPA options listed `bank_accounts.local` (L233–L252).\n- The entire US USD table was private preview. It estimated immediate arrival for separately owned financial accounts and push-to-card, typically 2–3 business days for ACH, typically one business day for wire and seconds to minutes for RTP. ACH listed `bank_accounts.local`, wire `bank_accounts.wire` and RTP `bank_accounts.instant`. Push-to-card and RTP also carried individual private-preview labels (L254–L264).\n- Wire, push-to-card and RTP payments were irreversible. Stripe selected FedWire or CHIPS for wires. Push-to-card required an outbound-eligible US-issued debit card and used Visa Direct or Mastercard Send. RTP required a separate access request to `treasury-support@stripe.com`, a domestic US bank account and `instant` in the payout method’s `available_payout_speeds` before requesting `delivery_options.speed` set to `instant` (L363–L365, L393–L399, L443–L458, L479–L486).\n\n> [!warning] Contradiction\n> The US USD table listed the push-to-card recipient capability as `card`, while the setup instructions and request body used `cards`. The guide did not resolve which spelling applied (L263, L399–L413).\n\n- Cross-border Outbound Payments to external bank accounts required contacting `treasury-support@stripe.com` for access. The guide described cross-border transfers between financial accounts as enabled by default. It linked country-specific currencies, minimum amounts and recipient payout methods separately (L488–L497).\n- An OutboundPaymentQuote previewed estimated fees, the exchange rate and payout amounts. The FX quote lasted five minutes and required replacement if the payment was not created within that window. Including the quote in the payment acknowledged the fees (L497–L521, L586–L612).\n- The intra-EU private preview covered the markets listed at L616. It required Verification of Payee through Recipient Verifications even for same-currency payouts. The response supplied an ID, expiration and verification details. A partial match or mismatch required acknowledgment before payment creation. The EUR-to-EUR example included both the verification ID and the quote ID. The guide linked separate testing instructions for simulating success and failure (L615–L630, L649–L682).\n\n> [!warning] Contradiction\n> For US ACH payroll, the [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments|mixed-version guide]] uses `transaction_purpose` for v2 OutboundPayments on legacy v1 integrations. The v2 guide uses `transaction_purpose` for Payout Intents and `purpose` for Outbound Payments. The November 7, 2026 captures leave the applicable OutboundPayment field unresolved.\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29|December 29, 2026 · Send money to recipients and financial accounts you don't own]]\n\n- [[raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-11-07|treasury/connect/moving-money/out-of/outbound-payments · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Check send requires separate access in addition to Treasury for platforms.",
+          "location": "L152"
+        },
+        {
+          "text": "| Push-to-card (Private preview) | `cards` | Immediate |",
+          "location": "L385"
+        },
+        {
+          "text": "Confirm cancellation succeeded before creating a replacement `OutboundPayment`.",
+          "location": "L957"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4842-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-out-of-outbound-payments#December 29, 2026 · Send money to recipients and financial accounts you don't own|Send money to recipients and financial accounts you don't own]] — December 2026 Treasury for platforms v2 guide to third-party payouts, separately owned financial accounts, US private-preview paper checks and recipient capabilities.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-moving-money-out-of-outbound-payments-2026-12-29.md",
+      "raw_sha256": "08209f99422401200d79fb977b757494e93aa18ac9d1ca36a2f130c31c87df33",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 152,
+          "text": "Check send requires separate access in addition to Treasury for platforms."
+        },
+        {
+          "line": 385,
+          "text": "| Push-to-card (Private preview) | `cards` | Immediate |"
+        },
+        {
+          "line": 957,
+          "text": "Confirm cancellation succeeded before creating a replacement `OutboundPayment`."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 Treasury for platforms guide adds US private-preview paper checks for both `PayoutIntent` and `OutboundPayment`. It also revises the US recipient capability table and documents how to stop and replace a mailed `OutboundPayment` check.",
+      "details": "- For third-party payouts, onboard the recipient, verify active network capabilities and obtain the recipient, payout method and sending financial account IDs. Separately gated private-preview `PayoutIntent` supports review, scheduling and failure handling. Use an immediate, single-attempt `OutboundPayment` for separately owned financial accounts and `OutboundTransfer` for same-owner movements (L5–46, L389–459).\n- Request Check Send access from Stripe and verify active `configuration.money_manager.capabilities.outbound_payments.paper_checks` on the sending financial account owner and `configuration.recipient.capabilities.paper_checks` on the recipient. Create a reusable `check_send` method with an `OutboundSetupIntent` for `payment`, a US mailing address and a payee name of up to 35 characters. Setup uses recipient context, prefixed by the connected account ID and a slash where applicable. Payment uses only the sending connected account ID in `Stripe-Context`, or omits it for a platform sender. Supply a signature of up to 30 characters and an optional memo of up to 100. PDF attachments allow 5 pages for standard shipping or 50 for priority. Upload with `purpose` set to `check_send_attachment` and use `Stripe-Account` only for a connected account sender (L148–243, L809–902).\n- For `OutboundPayment` checks, standard USPS delivery takes 3–5 business days with a 10:59pm ET cutoff for shipment by the end of the next business day. Priority FedEx has a 1pm ET cutoff for same-day shipment and next-business-morning delivery, excluding P.O. boxes. Undeliverable checks fail with `check_undeliverable` once received at the return address. Checks expire after 90 days and fail with `check_expired`. After mailing and before deposit, cancel only while `processing` and `cancelable` is `true`. Confirm `canceled` before replacing the check. Stripe emits `v2.money_management.outbound_payment.canceled` and does not automatically reissue it (L934–957).\n\n> [!warning] Contradiction\n> The November 7, 2026 mixed-version guide was previously recorded as specifying `transaction_purpose` for US ACH payroll on v2 `OutboundPayment` requests in legacy v1 integrations. This v2 guide still specifies `purpose` for `OutboundPayment` and `transaction_purpose` for `PayoutIntent` (December 29, L98–124, L484). The December capture does not resolve the legacy integration’s field choice.",
+      "change": "On November 7, 2026, the US private-preview table listed `bank_accounts.wire`, `card` and `bank_accounts.instant`, while push-to-card setup requested `cards` (L254–264, L399–413). On December 29, 2026, the table lists `bank_accounts.fedwire`, `cards` and `bank_accounts.rtp`, agreeing with card setup, and adds `paper_checks` with estimated arrival in 1–5 business days (L376–387, L522–538). Both APIs now have US check instructions (L148–273, L809–966). The v2 examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L74–77, December L69–72). Wire requests still use `delivery_options.bank_account` set to `wire`, and RTP still requires checking for `instant` in `available_payout_speeds` before requesting `instant` speed (November L386–393, L445–458, December L509–516, L568–581).",
+      "locator": "December 29, 2026, L18–46 for API choice and access, L138–273 for scheduling and PayoutIntent checks, L307–349 for recovery, L376–387 for US capabilities, L809–957 for OutboundPayment checks and stop payments.",
+      "caption": "December 2026 Treasury for platforms v2 guide to third-party payouts, separately owned financial accounts, US private-preview paper checks and recipient capabilities.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide shows how a platform or connected account sends funds to a third party or another owner’s financial account. Use `OutboundTransfers` for same-owner movements. For a third party, onboard the recipient, verify active network capabilities and obtain the account and payout method IDs plus the sending financial account ID. GBP payments to UK bank accounts require Confirmation of Payee (L5–40, L451–459). Choose separately gated private-preview `PayoutIntent` for review or scheduling. Omit `confirmation_method` and schedule from tomorrow through 180 days ahead only if confirmation is unnecessary. Stripe reserves no funds and sends at 09:00 sender local time. A failed scheduled payout requires a new intent. Use `OutboundPayment` for separately owned financial accounts or an immediate single attempt. Retry a failed or returned payment with a new object (L22–28, L46, L138–146, L316–329, L389–449). US private-preview Check Send requires separate access and active paper-check capabilities on both the sending financial account owner and recipient. For a mailed `OutboundPayment` check, stop payment before deposit only when `processing` and `cancelable` is `true`. Confirm `canceled` before replacement because Stripe does not reissue it automatically (L148–157, L809–818, L953–957).",
+        "The November 7, 2026 US private-preview table listed wire, push-to-card and RTP capabilities as `bank_accounts.wire`, `card` and `bank_accounts.instant`, although card setup requested `cards` (L254–264, L399–413). The December 29, 2026 table uses `bank_accounts.fedwire`, `cards` and `bank_accounts.rtp`, resolving the card discrepancy, and adds `paper_checks` with estimated arrival in 1–5 business days. The guide adds separately gated US Check Send instructions for both APIs and stop-payment rules for `OutboundPayment` checks (L148–243, L376–387, L522–538, L809–957). Examples changed from `2026-10-28.preview` to `2026-12-16.preview` (November L74–77, December L69–72). Both captures retain staged private-preview `PayoutIntent` versus immediate single-attempt `OutboundPayment`, the wire request value `wire`, and the RTP eligibility and speed value `instant`. Wire, push-to-card and RTP remain documented as irreversible (November L20–33, L386–393, L443–458, L486, December L20–28, L509–516, L566–581, L609)."
+      ]
+    },
+    "review": {
+      "job_id": "S4842",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The comparison distinguishes revised US recipient capabilities from unchanged wire and RTP request values. Check Send access, account-specific capabilities, shipping limits and OutboundPayment cancellation conditions are accurate. The historical card discrepancy is resolved within the December guide, while the legacy payroll field question remains appropriately qualified. All three quotes match their cited lines. The reciprocal link targets the correct chapter and existing concept. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4842-route"
+      ]
+    },
+    "review_sha256": "ac7420a91b012f618e99b66db7fa891dad8ea0e89f311e44a6d4d5e0b2d3b035",
+    "worker_sha256": "d54309fb6670d8004f6d81ad55843751ffee8be65a389667c81ba95d5a81f06d",
+    "baseline": "b306738eedcfb698cc1d9a5df5349c2bc759d8621d9e88fdbcfbb5b51e4176cb"
+  }
+}

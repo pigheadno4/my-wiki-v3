@@ -1,0 +1,71 @@
+from config import *
+check(h(L/'manifest.proposed.json')==a['approved_manifest_sha256']=='55d25868eae706f95e739b591efe71dd3726a1e8c031eacbc2b2aa3786d6f1c7','approval')
+check(h(L/'workflow.proposed.md')==a['approved_workflow_sha256'] and h(L/'authorization.json')==progress['authorization_sha256'],'changed workflow')
+check(checkpoint['next_round']=='S40' and progress['rounds'][30]['state']=='queued' and not (A/'stripe-campaign-40').exists(),'changed queue')
+check(all(h(R/p)==v for p,v in checkpoint['sha256'].items()),'changed S39')
+check(len(jobs)==s['count']==100 and [x['queue_position']for x in jobs.values()]==list(range(3301,3401)),'wrong set')
+check(not (run/'events.jsonl').exists(),'already started')
+prev=load(P/'runs/2026-12-20-overview/protocol.json')
+check(all(h(old/k)==v for k,v in prev['code'].items()),'pilot drift')
+for j in jobs:dump(run/'tasks'/j/'todo.json',dict.fromkeys(load(old/'runs/overviewB/tasks/disputes/todo.json'),'pending'))
+dump(D/'before.json',statepins())
+dump(D/'prior-runs.json',pins(P/'runs'))
+cfg=load(old/'freeze.json')
+cfg.update(purpose='Isolated S40, one eight-slot trial only. No live activation, promotion, collection, queries or publication.',root=str(W),repo=str(R),run_order=[arm],triage_audit=s['triage_audit_ids'],queries='None',source_audit='First eligible standard, largest by raw bytes, then a distinct midpoint by ID with manifest-order fallback')
+for file in cfg['files']:
+ copy(R/file,F/file)
+ cfg['files'][file]=h(F/file)
+check(subprocess.check_output(['git','rev-parse','HEAD'],cwd=R).decode().strip()==cfg['baseline'],'head drift')
+table=load(C/'page-results.json')
+inventory={x['canonical_url']:x for x in table if x['status'] in ('changed','new','unchanged')}
+check(len(inventory)==len(table),'inventory identity')
+dump(F/'urls.json',sorted(inventory))
+proof={}
+for name,j in jobs.items():
+ p=j['raw_path'];u=j['canonical_url'];b=R/p
+ rec=inventory[u]
+ check(u.startswith('https://docs.stripe.com/') and '/api/' not in u and not name.startswith('api-'),name)
+ check(all(rec[k]==j[k]for k in ('raw_path','raw_sha256','fetch_url'))and rec['status']=='new'and not rec.get('prior_raw'),name)
+ check(h(b)==j['raw_sha256']and b.stat().st_size==j['raw_bytes']and b.read_text().splitlines()[:2]==['<!-- Source URL: '+u+' -->','<!-- Fetched: 2026-11-07 -->'],p)
+ check(b.resolve().parent==R/'raw',p)
+ proof[name]=dict(status=rec['status'],record=sha(json.dumps(rec,sort_keys=True).encode()),navigation=[],facts=[],url_matches=[])
+ copy(b,base/p)
+check(len(set(j['canonical_url']for j in jobs.values()))==100,'duplicate identity')
+lookup={Path(x['raw_path']).stem:j for j,x in jobs.items()}
+urls={x['canonical_url']:j for j,x in jobs.items()}
+wiki=list((R/'wiki').rglob('*.md'))
+sources=[]
+for file in wiki:
+ path=str(file.relative_to(R))
+ if path.startswith('wiki/sources/'):
+  text=file.read_text()
+  fm=text.split('\n---\n',1)[0] if text.startswith('---\n') else ''
+  for raw in set(re.findall(r'\bstripe-[^/ \t|"\'\]\n#]+-2026-11-07(?=\.md|[|#\]])',text)) & lookup.keys():
+   rec=proof[lookup[raw]]
+   if raw+'.md' in fm:rec['facts'].append(path)
+   if re.search(r'\[\[(?:raw/)?'+re.escape(raw)+r'(?=[|#\]])',text):rec['navigation'].append(path)
+  for u in re.findall(r'(?m)^canonical_url:\s*["\']?([^"\'\s]+)',fm):
+   if u in urls:proof[urls[u]]['url_matches'].append(path)
+  if not (file.name.startswith('source-stripe-') or path.startswith('wiki/sources/stripe/') or file.name=='source-github-stripe-postman.md'):continue
+  check(re.search(r'(?m)^type: ["\']?source\b',fm),path)
+  sources.append(path)
+ elif not (path.startswith('wiki/concepts/stripe-') or path in ('wiki/stripe-index.md','wiki/companies/stripe.md','wiki/stripe-log.md','wiki/log.md')):continue
+ copy(file,base/path)
+root=[l for l in (R/'wiki/index.md').read_text().splitlines() if '[[stripe-index]]' in l]
+check(len(root)==1,root)
+write(base/'wiki/index.md',root[0]+'\n')
+dump(D/'overlap.json',proof)
+print('overlap',[(j,t['navigation'],t['facts'],t['url_matches'])for j,t in proof.items() if any([t['navigation'],t['facts'],t['url_matches']])])
+check(not any(t['facts'] or t['url_matches'] for t in proof.values()),'factual overlap')
+check(len(sources)==int(re.search('(?m)^source_count: ([0-9]+)',(base/'wiki/companies/stripe.md').read_text())[1]),len(sources))
+check(not any((base/'wiki/sources'/('source-stripe-'+j+'.md')).exists()for j in jobs),'new slug collision')
+pinned=pins(base)
+pinned.pop('pins.json',None)
+dump(base/'pins.json',pinned)
+copy(old/'frozen/validated-link-names.json',F/'validated-link-names.json')
+check(h(F/'validated-link-names.json')==h(old/'frozen/validated-link-names.json'),'link cache')
+new=dict(round='S40',queue=s['queue_positions'],wiki_before_sha256=h(base/'pins.json'),captures=s['jobs'],triage_audit=s['triage_audit_ids'])
+dump(W/'manifest.json',dict(scope='one isolated S40 test',live=False,original_manifest=h(L/'manifest.proposed.json'),rounds=[new]))
+cfg.update(manifest=h(W/'manifest.json'),snapshots={'S40':h(base/'pins.json')},urls=h(F/'urls.json'),validated_names=h(F/'validated-link-names.json'))
+dump(W/'freeze.json',cfg)
+print('frozen',cfg['manifest'],cfg['snapshots'],len(sources),len(pinned),cfg['triage_audit'])

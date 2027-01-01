@@ -1,0 +1,150 @@
+--- raw/stripe-payments-boleto-set-up-subscription-2026-11-07.md
++++ raw/stripe-payments-boleto-set-up-subscription-2026-12-29.md
+@@ -12,17 +12,13 @@
+ 
+ ## Decide the collection method
+ 
+-You can set the collection method in the Dashboard or when you create an [Invoice](https://docs.stripe.com/api/invoices/create.md#create_invoice-collection_method). For invoices, you can either send an invoice or charge your customer automatically. If you’re using the API, the `send_invoice` and `charge_automatically` values determine the collection method.
++You can set the collection method in the Dashboard or when you create an [Invoice](https://docs.stripe.com/api/invoices/create.md#create-collection_method). For invoices, you can either send an invoice or charge your customer automatically. If you’re using the API, the `send_invoice` and `charge_automatically` values determine the collection method.
+ 
+ |  | Send invoice | Charge automatically |
+ | --- | --- | --- |
+-| When to use | - Your customer hasn’t defined their preferred payment method to pay invoices or subscriptions. In this case, you want to give them the option to use either a credit card or Boleto.
+-- You’re missing important customer information required to use Boleto (full name, address, and tax ID). | - Your customer already chose to pay for their invoices or subscriptions using boletos.
+-- You have the customer information needed to create an invoice that uses Boleto (full name, address, and tax ID). |
++| When to use | - Your customer hasn’t defined their preferred payment method to pay invoices or subscriptions. In this case, you want to give them the option to use either a credit card or Boleto. - You’re missing important customer information required to use Boleto (full name, address, and tax ID). | - Your customer already chose to pay for their invoices or subscriptions using boletos. - You have the customer information needed to create an invoice that uses Boleto (full name, address, and tax ID). |
+ | Customer experience | - Your customer needs to reenter their personal information details (full name, address, and tax ID) every time you send a new invoice, or for each new subscription service period. This collection method doesn’t take into account the default payment method associated with that customer. | - Your customer has Boleto set up as their default payment method. Your customer receives an email with a Boleto voucher every time you send them an invoice, or there’s a subscription service period. |
+-| Expiration and due dates | - The invoice must contain a due date.
+-- Stripe creates the boleto—regardless of the invoice due date—as soon as your customer enters the needed details. Because boletos have their own expiration date (the default is 3 days), the invoice due date and the boleto expiration date won’t necessarily match. The boleto might expire before or after the invoice is due. | - The invoice doesn’t have a due date.
+-- Stripe creates the boleto when the business creates the invoice with a selected expiration date (the default is 3 days). |
++| Expiration and due dates | - The invoice must contain a due date. - Stripe creates the boleto—regardless of the invoice due date—as soon as your customer enters the needed details. Because boletos have their own expiration date (the default is 3 days), the invoice due date and the boleto expiration date won’t necessarily match. The boleto might expire before or after the invoice is due. | - The invoice doesn’t have a due date. - Stripe creates the boleto when the business creates the invoice with a selected expiration date (the default is 3 days). |
+ 
+ ## Create a customer
+ 
+@@ -36,7 +32,7 @@
+ 
+ ### Create a customer 
+ 
+-When you create a new customer, you can set their account and billing information, such as **Email**, **Name**, and **Country**. You can also set a customer’s preferred language, currency, and other important details.
++When you create a new customer, you can set their account and billing information, such as **Email**, **Name**, and **Country**. You can also set a customer’s preferred language, currency, and other important details. If your customer has a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md), you can attach it to autofill their business information.
+ 
+ To create a customer, complete these steps:
+ 
+@@ -44,7 +40,7 @@
+ 
+ 2. Click **Add customer**, or press **N**, on the **Customers** page.
+ 
+-3. As you start typing your customer’s name or email, you might see it match to a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md). You can choose to attach the customer’s Stripe profile to autofill in their business information. At a minimum, enter your customer’s **Name** and **Account email**.
++3. Start typing your customer’s name or email. If it matches a Stripe profile, you can attach the profile. At a minimum, enter your customer’s **Name** and **Account email**.
+ 
+ 4. Click **Add customer** in the dialog.
+ 
+@@ -76,7 +72,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -95,7 +91,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "jenny.rosen@example.com",
+     "display_name": "Jenny Rosen",
+@@ -126,7 +122,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "joao@example.com",
+     "display_name": "João da Silva",
+@@ -174,15 +170,15 @@
+ #### Accounts v2
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_methods/{{PAYMENTMETHOD_ID}}/attach \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}"
+-```
+-
+-#### Customers v1
+-
+-```curl
+-curl https://api.stripe.com/v1/payment_methods/{{PAYMENTMETHOD_ID}}/attach \
++curl https://api.stripe.com/v1/payment_methods/{{PAYMENT_METHOD_ID}}/attach \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}"
++```
++
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/payment_methods/{{PAYMENT_METHOD_ID}}/attach \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+@@ -194,9 +190,9 @@
+ #### Accounts v2
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMERACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMER_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "configuration": {
+         "customer": {
+@@ -334,7 +330,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{RECURRING_PRICE_ID}}" \
+   -d collection_method=send_invoice \
+   -d payment_behavior=default_incomplete \
+@@ -362,7 +358,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{RECURRING_PRICE_ID}}" \
+   -d collection_method=charge_automatically \
+   -d payment_behavior=default_incomplete \
+@@ -391,7 +387,7 @@
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d mode=subscription \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "line_items[0][price]={{RECURRING_PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d "payment_method_options[boleto][expires_after_days]=3" \
+@@ -404,7 +400,7 @@
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d mode=subscription \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "line_items[0][price]={{RECURRING_PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d "payment_method_options[boleto][expires_after_days]=3" \
+@@ -423,7 +419,7 @@
+ curl https://api.stripe.com/v1/subscription_schedules \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d customer="{{CUSTOMER_ID}}" \
+-  -d start_date=1796083200 \
++  -d start_date=1798761600 \
+   -d "phases[0][items][0][price]={{RECURRING_PRICE_ID}}" \
+   -d "phases[0][add_invoice_items][0][price]={{PRICE_ID}}"
+ ```

@@ -1,0 +1,90 @@
+{
+  "job_id": "get-started-use-cases-saas-subscriptions",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/get-started/use-cases/saas-subscriptions",
+  "raw_path": "raw/stripe-get-started-use-cases-saas-subscriptions-2026-11-07.md",
+  "raw_sha256": "ff1c4ad0e14e0ce021a7fe0d8943a9e6a28800ba3b8330ab7a2bd9b9ff95a79a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 99
+    },
+    {
+      "start": 100,
+      "end": 151
+    },
+    {
+      "start": 152,
+      "end": 199
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This guide implements flat-rate pricing only.",
+      "location": "raw/stripe-get-started-use-cases-saas-subscriptions-2026-11-07.md:11"
+    },
+    {
+      "text": "They don’t run the Checkout payment page.",
+      "location": "raw/stripe-get-started-use-cases-saas-subscriptions-2026-11-07.md:80"
+    },
+    {
+      "text": "payment can still be pending for delayed-notification payment methods.",
+      "location": "raw/stripe-get-started-use-cases-saas-subscriptions-2026-11-07.md:152"
+    },
+    {
+      "text": "The anchor must be a future UNIX timestamp before the next natural subscription billing date.",
+      "location": "raw/stripe-get-started-use-cases-saas-subscriptions-2026-11-07.md:158"
+    },
+    {
+      "text": "Checkout displays and charges for the full period starting with the billing cycle anchor",
+      "location": "raw/stripe-get-started-use-cases-saas-subscriptions-2026-11-07.md:170"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–9",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 665–684 and 2326–2331",
+      "finding": "Links the Checkout subscription quickstart, Billing lifecycle, pricing models and separate Billing testing material."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-build-subscriptions.md",
+      "scope": "Minimum Webhook Events, Integration Steps (Hosted) and Billing Cycle Anchor, lines 20–49 and 116–127",
+      "finding": "Routes the same general hosted setup and anchor requirements. Its provision-on-completion wording is broad, and the cited sections omit this guide’s delayed-method gate and late anchor rule."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-subscriptions-quickstart.md",
+      "scope": "Key takeaways, lines 17–22",
+      "finding": "Covers recurring price setup, server-side price authority, Session redirects and status verification."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-testing.md",
+      "scope": "Test Clock simulations and trials and Lifecycle webhooks and payment test scenarios, lines 16–28",
+      "finding": "Covers Billing sandbox simulation distinct from Checkout page testing."
+    }
+  ],
+  "findings": [
+    "Flat-rate prebuilt hosted Checkout guide with pricing table as an alternative and a limited initial payment test (raw lines 9-13, raw lines 44-80).",
+    "Delayed-notification methods require waiting for invoice.paid or checkout.session.async_payment_succeeded and verifying status before provisioning. The events do not reset the billing period (raw lines 144-152).",
+    "An anchor must be future and before next natural billing date. If it passes during an active Session before the payment attempt, Checkout displays and charges the full period starting at the anchor (raw lines 154-172)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Most tutorial setup is already covered. The dated source supplies a concrete delayed-method gate and active-session anchor rollover, each of which can materially affect fulfillment or billing.",
+  "proposed_routing": "Add a localized dated hosted SaaS subscriptions section to wiki/sources/source-stripe-checkout-build-subscriptions.md. Put a dated qualification or a direct link beside each provision-on-completion instruction at wiki/sources/source-stripe-checkout-build-subscriptions.md#Key Takeaways, wiki/sources/source-stripe-checkout-build-subscriptions.md#Minimum Webhook Events and wiki/sources/source-stripe-checkout-build-subscriptions.md#Integration Steps (Hosted). Keep the separate wiki/sources/source-stripe-checkout-build-subscriptions.md#Billing Cycle Anchor route and wiki/sources/source-stripe-billing-testing.md#Test Clock simulations and trials.",
+  "uncertainties": [
+    "The capture illustrates parameter shapes and an old timestamp. It supplies no live Checkout, cron, payment or webhook observations.",
+    "The front-end Price ID suggestion in this setup is example navigation. Keep existing server authority over trusted price selection."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/use-cases/saas-subscriptions documents a flat-rate recurring Price and server-created Checkout Session in subscription mode, followed by a redirect to Stripe-hosted Checkout and return to the merchant’s site. A Pricing Table is an alternative to the site's order preview, not an added step. The initial sandbox card test differs from Billing Test Clocks for renewals, trials and payment failures. The latter advance Billing object time and produce related events without running the Checkout payment page (raw lines 9-13, raw lines 26-80). The capture adds optional eligible payment methods, discounts, trial duration or end timestamp, and portal settings (raw lines 82-126). Verify signed webhooks. The minimum suggested event set is checkout.session.completed, invoice.paid and invoice.payment_failed. With delayed-notification payments, completion can precede payment, so wait for invoice.paid or checkout.session.async_payment_succeeded and verify subscription or payment status before provisioning. These events do not reset the billing period (raw lines 128-152). The billing cycle anchor is a future Unix timestamp before the next natural billing date. If it passes while the Session remains active and the customer attempts payment afterward, the guide says Checkout displays and charges the full period starting at the anchor rather than the preceding prorated period (raw lines 154-172). No successful integration run, delivery or payment is shown.",
+    "Q2": "https://docs.stripe.com/get-started/use-cases/saas-subscriptions warrants source_required as a dated additive update to wiki/sources/source-stripe-checkout-build-subscriptions.md with a separate route from its Billing Cycle Anchor. Put a dated qualification or a direct link beside each provision-on-completion instruction at wiki/sources/source-stripe-checkout-build-subscriptions.md#Key Takeaways, wiki/sources/source-stripe-checkout-build-subscriptions.md#Minimum Webhook Events and wiki/sources/source-stripe-checkout-build-subscriptions.md#Integration Steps (Hosted). The qualification directs readers using delayed methods to wait for invoice.paid or checkout.session.async_payment_succeeded and verify status before provisioning (raw line 152). Its existing hosted setup and the separate quickstart cover the core selection and navigation, while this capture qualifies unconditional provisioning on completion and adds the late anchor case (raw lines 52-64, raw lines 144-172). Cross-link the Billing Test Clock route for renewal and failure coverage. Keep initial UI flow versus subscription time simulation distinct (raw lines 73-80). The quickstart, pricing alternatives, account setup and optional recovery links remain navigation. Preserve delayed-method and status-verification conditions, example parameter scope, and the lack of observed settlement or webhook delivery (raw lines 9-13, raw lines 148-172, raw lines 174-199)."
+  }
+}

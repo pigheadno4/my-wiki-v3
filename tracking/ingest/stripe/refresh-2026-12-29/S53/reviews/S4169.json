@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4169",
+    "stage": "source",
+    "raw_sha256": "249965227e6a1be5433c85365535bc15f33b6129a1675c3d6eed8d20c078e01f",
+    "result_sha256": "29031e5d41bcccd0b7817d2367de1ff056d889f0c1aeaaf31898767b15d79900",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4169",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-sequra.md",
+    "canonical_url": "https://docs.stripe.com/payments/sequra",
+    "raw_path": "raw/stripe-payments-sequra-2026-12-29.md",
+    "raw_sha256": "249965227e6a1be5433c85365535bc15f33b6129a1675c3d6eed8d20c078e01f",
+    "concept": "stripe-bnpl",
+    "source_baseline": "1d31056b0f7fa5cf29469b66d872abe9b4796dd295f494e4bf966328b5d727a5",
+    "concept_baseline": "c88da2b7c564b4f0e29c508fdfef1688959247baaf655ab4d16fde5143daa1c2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4169",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: SeQura Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/sequra\"\nraw_files:\n  - \"stripe-payments-sequra-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-sequra-payments-2026-11-07.md\"\n  - \"stripe-payments-sequra-2026-11-07.md\"\n  - \"stripe-sequra-2025.md\"\ntags: [stripe, bnpl, sequra, buy-now-pay-later, b2b, b2c, spain, installments, eur]\n---\n\n## December 29, 2026 · SeQura payments\n\nOffer SeQura for single-use domestic Spanish installment purchases of €29–€3,000. For invoicing, use `send_invoice` for one-off payments on the Hosted invoice page. Subscriptions are unsupported.\n\n- Check business eligibility even after immediate activation. MCC 5262 Marketplaces is prohibited. Accepting connected accounts need `sequra_payments` enabled.\n- Buyers have 60 minutes to authorize on SeQura’s page. On expiry the PaymentIntent returns to `requires_payment_method`. Stripe reports the outcome immediately after purchase completion, with settlement on the standard payout schedule.\n\nOn 2026-11-07 the guide listed Billing and Invoicing, required `send_invoice` and excluded recurring payments. On 2026-12-29 it explicitly limits invoicing to one-off Hosted invoice page payments and excludes subscriptions (November lines 273, 365–384, December lines 272, 379–391). December adds refund webhook signature verification and replaces the November dispute deadline field `evidence_due_by` with `evidence_details.due_by`. It specifies passing uploaded file IDs in `evidence` when updating the dispute (November lines 312, 331, 345, December lines 311–316, 335, 352).\n\nEvidence — [[raw/stripe-payments-sequra-2026-12-29|SeQura payments, December 29]] · 2026-12-29 lines 9–19, 34–39, 97, 246–272, 307–316, 335–360, 372–406, 416–434\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nSeQura is a single-use installment payment method on [[stripe]]. The 2026-11-07 overview describes domestic EUR payments between Spanish businesses and buyers, for amounts from €29 to €3,000. It lists B2B and B2C and describes instant provisional access with possible post-activation review. The buyer chooses a repayment option and authorizes on SeQura's hosted page. Payment confirmation is immediate in the guide and merchant settlement follows the standard payout schedule (November lines 9–40, 247–270 and 401–421).\n\n## Eligibility and Connect\n\n- November lists **Merchant** and **Platform or marketplace (Connect)** as account types. The same capture separately marks **MCC 5262 Marketplaces** prohibited, and May also listed Marketplaces as a prohibited business category. Account type, category eligibility and capability status are separate checks. Stripe's own restricted businesses and website requirements still apply. November describes restricted MCCs as possibly usable with more account-creation information and permits appeal of capability restrictions through Stripe support. Its MCC table labels every displayed row Prohibited. See the dated tables for individual categories (November lines 17–245, May lines 92–290).\n- Accepting connected accounts must have `sequra_payments` enabled. A platform can request it during account creation or by updating an existing account. Direct charges use the connected account as merchant of record and its descriptor according to the Connect section. Destination and transfer charges use the platform as merchant of record. The general buyer-statement section says buyers see SeQura and refers Connect readers to separate descriptor rules. Preserve these documented scopes when identifying a statement entry (November lines 393–421).\n\n- [[source-stripe-sequra#September 2026 Endive SeQura API support]] — 2026-09-30.endive reference. Dated SeQura API support and separate eligibility.\n\n## Integration and outcomes\n\n- The November guide recommends Checkout Sessions and full-page Checkout. It lists Payment Links, embedded form, Payment Element and in-app payments. The separate BNPL product matrix marks Mobile Payment Element supported in November. These product labels do not specify every native implementation. Express Checkout Element is excluded in both dated dedicated overviews. Activate SeQura in Dashboard settings for Stripe frontend products and see the acceptance guide for manual listing (May lines 58–86, November lines 355–384 and 423–427).\n- SeQura uses cart items for risk assessment. Checkout sends the Session's line items automatically. With Payment Intents, supply `amount_details[line_items]` on create or update for SeQura to receive item details. Without it, SeQura receives the total only (November lines 386–391).\n- Desktops and mobile devices redirect the buyer to the hosted page. If the buyer does not authorize within 60 minutes, the attempt expires and the PaymentIntent returns to `requires_payment_method`. The guide places the completion screen before the customer returns. Verify payment outcome separately from return. After completion, expand `latest_charge` to read `latest_charge.payment_method_details.sequra.transaction_id` (November lines 401–421).\n- November supports manual and partial capture and excludes multi-capture, over-capture, extended, flexible extended, incremental and decremental authorizations, re-authorizations, recurring, Setup Intents, `setup_future_usage` and off-session payments. The method page lists Billing and Invoicing, and specifies `send_invoice` for invoices. The November BNPL matrix lists Subscriptions as unsupported and Invoicing as `send_invoice` only. May explicitly excluded Checkout subscription and setup modes. The earlier acceptance guide's seven-day window is for capture after authorization and its 7–120 day terms describe repayment (November lines 272–286 and 365–384, May lines 58–66, May acceptance lines 16 and 1094–1140).\n\n### September 2026 Endive SeQura API support\n\nThe September 30, 2026 Endive changelog announces SeQura installments in Spain with Checkout Sessions, Payment Links, and PaymentIntents. SeQura is single-use. The buyer authorizes each transaction, and integrations cannot save it for future payments or use it for subscriptions. The direct REST upgrade specifies `Stripe-Version: 2026-09-30.endive`. See the [[source-stripe-sequra-accept-payment|separate acceptance guide]] for workflow details (changelog raw lines 9–13 and 111–120).\n\nThe REST table adds `sequra_payments` to Accounts v1 Create, Update, and object capabilities and to the Accounts v2 Merchant capability on Create, Update, and the Account object. It separately adds `sequra_payments` to `updated_capability` for `v2.core.account[configuration.merchant].capability_status_updated`. See [[#Eligibility and Connect|Eligibility and Connect]] for separate account and charge-type guidance. The schema additions leave individual eligibility and activation unresolved (changelog raw lines 17–28).\n\nThe table lists `sequra` on Checkout Session options and Create method-type and exclusion enums, Payment Link method types, PaymentIntent Create, Update and Confirm method data and options, returned PaymentIntent options, Payment Method and Payment Method Configuration surfaces, Charge and payment-record details, and ConfirmationToken test and preview fields. It also lists SetupIntent Create, Update and Confirm payment-method data and selected SetupIntent exclusion enums. These SetupIntent entries describe schema. The release describes a single-use authorization flow and supplies no reusable setup, mandate or subscription workflow. The related changes link to separately documented method-type removals. Keep those request compatibility rules separate from this launch inventory (changelog raw lines 21–28 and 201–211).\n\n## Refunds and disputes\n\n- **Refunds.** Both captures document full and partial asynchronous refunds, up to five minutes, with a 180-day submission limit. November specifies the original payment as the reference date and says refunds cannot be canceled. For a full refund, SeQura cancels remaining installments and returns the amounts already paid to the original card. A partial refund recalculates remaining installments, with money returned only once there are no future installments. Check the Refund object's `status` or `refund.updated` and `refund.failed` events. A failed refund returns the amount to the merchant's Stripe balance, and the merchant must refund the buyer another way (May lines 316–323, November lines 288–312).\n- **Disputes.** November says a buyer can file one full dispute per payment within 120 calendar days of purchase. Stripe immediately withholds the amount. The seller has 15 calendar days from dispute creation to submit a single round of evidence. SeQura issues a final decision within 25 calendar days of creation. A merchant win restores the held amount to their Stripe balance, and a buyer win makes the balance charge permanent. The Dashboard or `Dispute.evidence_due_by` gives the deadline. May gave a 12-calendar-day evidence window (May lines 292–314, November lines 294–297 and 314–353).\n\n## May evidence and matrix differences\n\n- The 2026-05-06 SeQura overview describes Southern Europe, lists EU customer locations and Spanish Stripe accounts, and uses EUR. It describes three interest-free or up to twelve installments and a €29 minimum without a stated maximum. November instead says domestic Spain and describes buyer choice without listing the earlier installment counts. The separate May Checkout acceptance guide lists Europe under business locations, a different dated label from the overview's Spanish account list (May lines 8–56 and 88–90, May acceptance lines 16–35).\n- The May SeQura overview lists no Connect, in conflict with the May BNPL product matrix's Supported cell. November lists Connect in both captures, with the capability prerequisite in the dedicated guide. May's BNPL API row marks `setup_future_usage` Supported, with its non-card footnote limiting supported use to `off_session`. The November API matrix and dedicated guide mark it unsupported. Both dedicated overviews exclude recurring payments. See [[source-stripe-bnpl-overview]] for the dated product and API matrix rows.\n\n## Related Pages\n\n- [[stripe-bnpl]] — buy now, pay later comparison and SeQura details\n- [[source-stripe-sequra-accept-payment]] — separate implementation guide and dated selector\n\n## Raw Sources\n\n- [[raw/stripe-payments-sequra-2026-12-29|December 29, 2026 · SeQura payments]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-sequra-payments-2026-11-07|September 30, 2026 Endive SeQura API changelog]]\n- [[raw/stripe-payments-sequra-2026-11-07|SeQura overview, captured 2026-11-07]] — full method overview with MCCs, product support and payment lifecycle.\n- [[raw/stripe-sequra-2025|SeQura overview, captured 2026-05-06]] — full 329-line capture with webhook italic formatting fixed and the video URL preserved.\n",
+    "quotes": [
+      {
+        "text": "Verify webhook signatures",
+        "location": "L316"
+      },
+      {
+        "text": "In the API, see `reason` and `evidence_details.due_by`",
+        "location": "L335"
+      },
+      {
+        "text": "SeQura supports one-off invoices paid on the Hosted invoice page. It doesn’t support subscriptions.",
+        "location": "L391"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4169-route",
+          "target_path": "wiki/concepts/stripe-bnpl.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-sequra#December 29, 2026 · SeQura payments|SeQura payments]] — SeQura payments in Spain — single-use installments, one-off invoicing, refund verification and dispute evidence",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-sequra-2026-12-29.md",
+    "raw_sha256": "249965227e6a1be5433c85365535bc15f33b6129a1675c3d6eed8d20c078e01f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4169",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes the clarified invoicing scope, refund webhook verification and dispute API fields from unchanged payment restrictions, refund failure handling and evidence deadlines. The Spanish market, transaction bounds, Connect prerequisite, authorization expiry and payout timing are correctly qualified. All three current quotes match their stated lines. The reciprocal route identifies the correct dated chapter and topic. No material conflict, missing warning or local finding remains.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4169-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:17:57+00:00",
+    "job": "S4169",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3cf17c1e6fb37afb70d91dc12fa4834189e360b24a351c7871305049b0ca7316",
+    "deadline": 165,
+    "bytes": 67946,
+    "thread_sha256": "209ce0be1c034716edf871e432d641971154d92f6f3d21311eb6325da1f3e3cf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24862,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 172,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:18:12+00:00",
+    "elapsed": 14.490988916018978,
+    "answer": "ab694324bcd85b7e6127d83a004bb30bd28c7889b0233cecbebbb1548c583bc0"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:17:57+00:00",
+    "job": "S4169",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3cf17c1e6fb37afb70d91dc12fa4834189e360b24a351c7871305049b0ca7316",
+    "deadline": 165,
+    "bytes": 67946,
+    "thread_sha256": "209ce0be1c034716edf871e432d641971154d92f6f3d21311eb6325da1f3e3cf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24862,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 172,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:18:12+00:00",
+    "elapsed": 14.490988916018978,
+    "answer": "ab694324bcd85b7e6127d83a004bb30bd28c7889b0233cecbebbb1548c583bc0"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 316,
+        "text": "Verify webhook signatures"
+      },
+      {
+        "line": 335,
+        "text": "In the API, see `reason` and `evidence_details.due_by`"
+      },
+      {
+        "line": 391,
+        "text": "SeQura supports one-off invoices paid on the Hosted invoice page. It doesn’t support subscriptions."
+      }
+    ],
+    "summary": "Offer SeQura for single-use domestic Spanish installment purchases of €29–€3,000. For invoicing, use `send_invoice` for one-off payments on the Hosted invoice page. Subscriptions are unsupported.",
+    "details": "- Check business eligibility even after immediate activation. MCC 5262 Marketplaces is prohibited. Accepting connected accounts need `sequra_payments` enabled.\n- Buyers have 60 minutes to authorize on SeQura’s page. On expiry the PaymentIntent returns to `requires_payment_method`. Stripe reports the outcome immediately after purchase completion, with settlement on the standard payout schedule.",
+    "change": "On 2026-11-07 the guide listed Billing and Invoicing, required `send_invoice` and excluded recurring payments. On 2026-12-29 it explicitly limits invoicing to one-off Hosted invoice page payments and excludes subscriptions (November lines 273, 365–384, December lines 272, 379–391). December adds refund webhook signature verification and replaces the November dispute deadline field `evidence_due_by` with `evidence_details.due_by`. It specifies passing uploaded file IDs in `evidence` when updating the dispute (November lines 312, 331, 345, December lines 311–316, 335, 352).",
+    "locator": "2026-12-29 lines 9–19, 34–39, 97, 246–272, 307–316, 335–360, 372–406, 416–434",
+    "caption": "SeQura payments in Spain — single-use installments, one-off invoicing, refund verification and dispute evidence",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 Stripe guide covers single-use B2B and B2C installment payments between Spanish businesses and customers for €29–€3,000. Check category restrictions and possible post-activation review. MCC 5262 Marketplaces is prohibited, and accepting connected accounts need `sequra_payments` enabled (lines 9–39, 97, 246–272, 400–406). Enable SeQura in payment method settings for Stripe frontend products. Stripe recommends Checkout Sessions. Invoices require `send_invoice` and one-off payment on the Hosted invoice page. Subscriptions are unsupported (lines 372–391, 430–434). The buyer must authorize on SeQura’s page within 60 minutes or the PaymentIntent returns to `requires_payment_method`. Stripe immediately reports the outcome after purchase completion. Standard payout timing applies (lines 9–14, 416–424).",
+      "On 2026-11-07 Stripe listed Billing and Invoicing, required `send_invoice` and excluded recurring payments. On 2026-12-29 it explicitly describes one-off Hosted invoice page payments and rules out subscriptions (November lines 273, 365–384, December lines 272, 379–391). December adds signature verification for `refund.updated` and `refund.failed`. Both captures direct you to refund another way if the Refund status is `failed` (November line 312, December lines 311–316). For disputes, December replaces November’s `evidence_due_by` with `evidence_details.due_by` and explicitly puts uploaded file IDs in the dispute update’s `evidence` parameter. The single submission and 15-calendar-day deadline from dispute creation remain unchanged (November lines 331–353, December lines 335–360)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:17:28+00:00",
+    "job": "S4169",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f7fafe3efcfb220e6eae26a79e288f26bb362f5d40cf08482290b1842e1014cf",
+    "deadline": 165,
+    "bytes": 62440,
+    "thread_sha256": "c985d95d90047f4dd8dad5acefca25ab806af0342252d410fbbf57a70af36590",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23352,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 781,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:17:54+00:00",
+    "elapsed": 26.21218524989672,
+    "answer": "8a37680cf181e8172f682aca689c7bfa0351197f9b53d4f2607543654c5b1c3c"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:17:28+00:00",
+    "job": "S4169",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f7fafe3efcfb220e6eae26a79e288f26bb362f5d40cf08482290b1842e1014cf",
+    "deadline": 165,
+    "bytes": 62440,
+    "thread_sha256": "c985d95d90047f4dd8dad5acefca25ab806af0342252d410fbbf57a70af36590",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23352,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 781,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:17:54+00:00",
+    "elapsed": 26.21218524989672,
+    "answer": "8a37680cf181e8172f682aca689c7bfa0351197f9b53d4f2607543654c5b1c3c"
+  },
+  "source/approved.json": {
+    "job": "S4169",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4169",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: SeQura Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/sequra\"\nraw_files:\n  - \"stripe-payments-sequra-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-sequra-payments-2026-11-07.md\"\n  - \"stripe-payments-sequra-2026-11-07.md\"\n  - \"stripe-sequra-2025.md\"\ntags: [stripe, bnpl, sequra, buy-now-pay-later, b2b, b2c, spain, installments, eur]\n---\n\n## December 29, 2026 · SeQura payments\n\nOffer SeQura for single-use domestic Spanish installment purchases of €29–€3,000. For invoicing, use `send_invoice` for one-off payments on the Hosted invoice page. Subscriptions are unsupported.\n\n- Check business eligibility even after immediate activation. MCC 5262 Marketplaces is prohibited. Accepting connected accounts need `sequra_payments` enabled.\n- Buyers have 60 minutes to authorize on SeQura’s page. On expiry the PaymentIntent returns to `requires_payment_method`. Stripe reports the outcome immediately after purchase completion, with settlement on the standard payout schedule.\n\nOn 2026-11-07 the guide listed Billing and Invoicing, required `send_invoice` and excluded recurring payments. On 2026-12-29 it explicitly limits invoicing to one-off Hosted invoice page payments and excludes subscriptions (November lines 273, 365–384, December lines 272, 379–391). December adds refund webhook signature verification and replaces the November dispute deadline field `evidence_due_by` with `evidence_details.due_by`. It specifies passing uploaded file IDs in `evidence` when updating the dispute (November lines 312, 331, 345, December lines 311–316, 335, 352).\n\nEvidence — [[raw/stripe-payments-sequra-2026-12-29|SeQura payments, December 29]] · 2026-12-29 lines 9–19, 34–39, 97, 246–272, 307–316, 335–360, 372–406, 416–434\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nSeQura is a single-use installment payment method on [[stripe]]. The 2026-11-07 overview describes domestic EUR payments between Spanish businesses and buyers, for amounts from €29 to €3,000. It lists B2B and B2C and describes instant provisional access with possible post-activation review. The buyer chooses a repayment option and authorizes on SeQura's hosted page. Payment confirmation is immediate in the guide and merchant settlement follows the standard payout schedule (November lines 9–40, 247–270 and 401–421).\n\n## Eligibility and Connect\n\n- November lists **Merchant** and **Platform or marketplace (Connect)** as account types. The same capture separately marks **MCC 5262 Marketplaces** prohibited, and May also listed Marketplaces as a prohibited business category. Account type, category eligibility and capability status are separate checks. Stripe's own restricted businesses and website requirements still apply. November describes restricted MCCs as possibly usable with more account-creation information and permits appeal of capability restrictions through Stripe support. Its MCC table labels every displayed row Prohibited. See the dated tables for individual categories (November lines 17–245, May lines 92–290).\n- Accepting connected accounts must have `sequra_payments` enabled. A platform can request it during account creation or by updating an existing account. Direct charges use the connected account as merchant of record and its descriptor according to the Connect section. Destination and transfer charges use the platform as merchant of record. The general buyer-statement section says buyers see SeQura and refers Connect readers to separate descriptor rules. Preserve these documented scopes when identifying a statement entry (November lines 393–421).\n\n- [[source-stripe-sequra#September 2026 Endive SeQura API support]] — 2026-09-30.endive reference. Dated SeQura API support and separate eligibility.\n\n## Integration and outcomes\n\n- The November guide recommends Checkout Sessions and full-page Checkout. It lists Payment Links, embedded form, Payment Element and in-app payments. The separate BNPL product matrix marks Mobile Payment Element supported in November. These product labels do not specify every native implementation. Express Checkout Element is excluded in both dated dedicated overviews. Activate SeQura in Dashboard settings for Stripe frontend products and see the acceptance guide for manual listing (May lines 58–86, November lines 355–384 and 423–427).\n- SeQura uses cart items for risk assessment. Checkout sends the Session's line items automatically. With Payment Intents, supply `amount_details[line_items]` on create or update for SeQura to receive item details. Without it, SeQura receives the total only (November lines 386–391).\n- Desktops and mobile devices redirect the buyer to the hosted page. If the buyer does not authorize within 60 minutes, the attempt expires and the PaymentIntent returns to `requires_payment_method`. The guide places the completion screen before the customer returns. Verify payment outcome separately from return. After completion, expand `latest_charge` to read `latest_charge.payment_method_details.sequra.transaction_id` (November lines 401–421).\n- November supports manual and partial capture and excludes multi-capture, over-capture, extended, flexible extended, incremental and decremental authorizations, re-authorizations, recurring, Setup Intents, `setup_future_usage` and off-session payments. The method page lists Billing and Invoicing, and specifies `send_invoice` for invoices. The November BNPL matrix lists Subscriptions as unsupported and Invoicing as `send_invoice` only. May explicitly excluded Checkout subscription and setup modes. The earlier acceptance guide's seven-day window is for capture after authorization and its 7–120 day terms describe repayment (November lines 272–286 and 365–384, May lines 58–66, May acceptance lines 16 and 1094–1140).\n\n### September 2026 Endive SeQura API support\n\nThe September 30, 2026 Endive changelog announces SeQura installments in Spain with Checkout Sessions, Payment Links, and PaymentIntents. SeQura is single-use. The buyer authorizes each transaction, and integrations cannot save it for future payments or use it for subscriptions. The direct REST upgrade specifies `Stripe-Version: 2026-09-30.endive`. See the [[source-stripe-sequra-accept-payment|separate acceptance guide]] for workflow details (changelog raw lines 9–13 and 111–120).\n\nThe REST table adds `sequra_payments` to Accounts v1 Create, Update, and object capabilities and to the Accounts v2 Merchant capability on Create, Update, and the Account object. It separately adds `sequra_payments` to `updated_capability` for `v2.core.account[configuration.merchant].capability_status_updated`. See [[#Eligibility and Connect|Eligibility and Connect]] for separate account and charge-type guidance. The schema additions leave individual eligibility and activation unresolved (changelog raw lines 17–28).\n\nThe table lists `sequra` on Checkout Session options and Create method-type and exclusion enums, Payment Link method types, PaymentIntent Create, Update and Confirm method data and options, returned PaymentIntent options, Payment Method and Payment Method Configuration surfaces, Charge and payment-record details, and ConfirmationToken test and preview fields. It also lists SetupIntent Create, Update and Confirm payment-method data and selected SetupIntent exclusion enums. These SetupIntent entries describe schema. The release describes a single-use authorization flow and supplies no reusable setup, mandate or subscription workflow. The related changes link to separately documented method-type removals. Keep those request compatibility rules separate from this launch inventory (changelog raw lines 21–28 and 201–211).\n\n## Refunds and disputes\n\n- **Refunds.** Both captures document full and partial asynchronous refunds, up to five minutes, with a 180-day submission limit. November specifies the original payment as the reference date and says refunds cannot be canceled. For a full refund, SeQura cancels remaining installments and returns the amounts already paid to the original card. A partial refund recalculates remaining installments, with money returned only once there are no future installments. Check the Refund object's `status` or `refund.updated` and `refund.failed` events. A failed refund returns the amount to the merchant's Stripe balance, and the merchant must refund the buyer another way (May lines 316–323, November lines 288–312).\n- **Disputes.** November says a buyer can file one full dispute per payment within 120 calendar days of purchase. Stripe immediately withholds the amount. The seller has 15 calendar days from dispute creation to submit a single round of evidence. SeQura issues a final decision within 25 calendar days of creation. A merchant win restores the held amount to their Stripe balance, and a buyer win makes the balance charge permanent. The Dashboard or `Dispute.evidence_due_by` gives the deadline. May gave a 12-calendar-day evidence window (May lines 292–314, November lines 294–297 and 314–353).\n\n## May evidence and matrix differences\n\n- The 2026-05-06 SeQura overview describes Southern Europe, lists EU customer locations and Spanish Stripe accounts, and uses EUR. It describes three interest-free or up to twelve installments and a €29 minimum without a stated maximum. November instead says domestic Spain and describes buyer choice without listing the earlier installment counts. The separate May Checkout acceptance guide lists Europe under business locations, a different dated label from the overview's Spanish account list (May lines 8–56 and 88–90, May acceptance lines 16–35).\n- The May SeQura overview lists no Connect, in conflict with the May BNPL product matrix's Supported cell. November lists Connect in both captures, with the capability prerequisite in the dedicated guide. May's BNPL API row marks `setup_future_usage` Supported, with its non-card footnote limiting supported use to `off_session`. The November API matrix and dedicated guide mark it unsupported. Both dedicated overviews exclude recurring payments. See [[source-stripe-bnpl-overview]] for the dated product and API matrix rows.\n\n## Related Pages\n\n- [[stripe-bnpl]] — buy now, pay later comparison and SeQura details\n- [[source-stripe-sequra-accept-payment]] — separate implementation guide and dated selector\n\n## Raw Sources\n\n- [[raw/stripe-payments-sequra-2026-12-29|December 29, 2026 · SeQura payments]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-sequra-payments-2026-11-07|September 30, 2026 Endive SeQura API changelog]]\n- [[raw/stripe-payments-sequra-2026-11-07|SeQura overview, captured 2026-11-07]] — full method overview with MCCs, product support and payment lifecycle.\n- [[raw/stripe-sequra-2025|SeQura overview, captured 2026-05-06]] — full 329-line capture with webhook italic formatting fixed and the video URL preserved.\n",
+      "quotes": [
+        {
+          "text": "Verify webhook signatures",
+          "location": "L316"
+        },
+        {
+          "text": "In the API, see `reason` and `evidence_details.due_by`",
+          "location": "L335"
+        },
+        {
+          "text": "SeQura supports one-off invoices paid on the Hosted invoice page. It doesn’t support subscriptions.",
+          "location": "L391"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4169-route",
+            "target_path": "wiki/concepts/stripe-bnpl.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-sequra#December 29, 2026 · SeQura payments|SeQura payments]] — SeQura payments in Spain — single-use installments, one-off invoicing, refund verification and dispute evidence",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-sequra-2026-12-29.md",
+      "raw_sha256": "249965227e6a1be5433c85365535bc15f33b6129a1675c3d6eed8d20c078e01f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 316,
+          "text": "Verify webhook signatures"
+        },
+        {
+          "line": 335,
+          "text": "In the API, see `reason` and `evidence_details.due_by`"
+        },
+        {
+          "line": 391,
+          "text": "SeQura supports one-off invoices paid on the Hosted invoice page. It doesn’t support subscriptions."
+        }
+      ],
+      "summary": "Offer SeQura for single-use domestic Spanish installment purchases of €29–€3,000. For invoicing, use `send_invoice` for one-off payments on the Hosted invoice page. Subscriptions are unsupported.",
+      "details": "- Check business eligibility even after immediate activation. MCC 5262 Marketplaces is prohibited. Accepting connected accounts need `sequra_payments` enabled.\n- Buyers have 60 minutes to authorize on SeQura’s page. On expiry the PaymentIntent returns to `requires_payment_method`. Stripe reports the outcome immediately after purchase completion, with settlement on the standard payout schedule.",
+      "change": "On 2026-11-07 the guide listed Billing and Invoicing, required `send_invoice` and excluded recurring payments. On 2026-12-29 it explicitly limits invoicing to one-off Hosted invoice page payments and excludes subscriptions (November lines 273, 365–384, December lines 272, 379–391). December adds refund webhook signature verification and replaces the November dispute deadline field `evidence_due_by` with `evidence_details.due_by`. It specifies passing uploaded file IDs in `evidence` when updating the dispute (November lines 312, 331, 345, December lines 311–316, 335, 352).",
+      "locator": "2026-12-29 lines 9–19, 34–39, 97, 246–272, 307–316, 335–360, 372–406, 416–434",
+      "caption": "SeQura payments in Spain — single-use installments, one-off invoicing, refund verification and dispute evidence",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 Stripe guide covers single-use B2B and B2C installment payments between Spanish businesses and customers for €29–€3,000. Check category restrictions and possible post-activation review. MCC 5262 Marketplaces is prohibited, and accepting connected accounts need `sequra_payments` enabled (lines 9–39, 97, 246–272, 400–406). Enable SeQura in payment method settings for Stripe frontend products. Stripe recommends Checkout Sessions. Invoices require `send_invoice` and one-off payment on the Hosted invoice page. Subscriptions are unsupported (lines 372–391, 430–434). The buyer must authorize on SeQura’s page within 60 minutes or the PaymentIntent returns to `requires_payment_method`. Stripe immediately reports the outcome after purchase completion. Standard payout timing applies (lines 9–14, 416–424).",
+        "On 2026-11-07 Stripe listed Billing and Invoicing, required `send_invoice` and excluded recurring payments. On 2026-12-29 it explicitly describes one-off Hosted invoice page payments and rules out subscriptions (November lines 273, 365–384, December lines 272, 379–391). December adds signature verification for `refund.updated` and `refund.failed`. Both captures direct you to refund another way if the Refund status is `failed` (November line 312, December lines 311–316). For disputes, December replaces November’s `evidence_due_by` with `evidence_details.due_by` and explicitly puts uploaded file IDs in the dispute update’s `evidence` parameter. The single submission and 15-calendar-day deadline from dispute creation remain unchanged (November lines 331–353, December lines 335–360)."
+      ]
+    },
+    "review": {
+      "job_id": "S4169",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes the clarified invoicing scope, refund webhook verification and dispute API fields from unchanged payment restrictions, refund failure handling and evidence deadlines. The Spanish market, transaction bounds, Connect prerequisite, authorization expiry and payout timing are correctly qualified. All three current quotes match their stated lines. The reciprocal route identifies the correct dated chapter and topic. No material conflict, missing warning or local finding remains.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4169-route"
+      ]
+    },
+    "review_sha256": "ab694324bcd85b7e6127d83a004bb30bd28c7889b0233cecbebbb1548c583bc0",
+    "worker_sha256": "8a37680cf181e8172f682aca689c7bfa0351197f9b53d4f2607543654c5b1c3c",
+    "baseline": "1d31056b0f7fa5cf29469b66d872abe9b4796dd295f494e4bf966328b5d727a5"
+  }
+}

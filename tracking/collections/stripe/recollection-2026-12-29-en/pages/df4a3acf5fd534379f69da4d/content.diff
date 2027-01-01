@@ -1,0 +1,95 @@
+--- raw/stripe-treasury-connect-legacy-v1-examples-sample-app-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-examples-sample-app-2026-12-29.md
+@@ -10,7 +10,7 @@
+ 
+ See a demo of our sample app at [baas.stripe.dev](https://baas.stripe.dev), or check out the [GitHub repository](https://github.com/stripe-samples/issuing-treasury).
+ 
+-## Accessing code
++## Access code 
+ 
+ The sample app is a Next.js app that leverages TypeScript, React, and Material UI. You can fork the project from the [Stripe samples GitHub repository](https://github.com/stripe-samples/issuing-treasury) and use the included components as a starting point for your own app.
+ 
+@@ -205,30 +205,61 @@
+ - `status` → Status
+ - `description` → Description
+ 
++### Activate Money Management v2 capabilities to send money
++
++To enable a connected account to send cross-border payments, request the `outbound_payments` capability on its `money_manager` configuration.
++
++Example call to enable the `money_manager` configuration on a connected account:
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "include": [
++        "configuration.money_manager"
++    ],
++    "configuration": {
++        "money_manager": {
++            "capabilities": {
++                "outbound_payments": {
++                    "bank_accounts": {
++                        "requested": true
++                    }
++                },
++                "outbound_transfers": {
++                    "bank_accounts": {
++                        "requested": true
++                    }
++                }
++            }
++        }
++    }
++  }'
++```
++
+ ### Send money interface
+ 
+-The money sending feature in the sample app uses the Treasury for platforms [OutboundPayments](https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-payments.md) feature. You can use `OutboundPayments` to send money to a third party’s external account.
+-
+-```javascript
+-const outboundPayment = await stripe.treasury.outboundPayments.create(
+-  {
+-    financial_account: financialAccount.id,
+-    amount: amount,
+-    currency: 'usd',
+-    statement_descriptor: req.descriptor,
+-    destination_payment_method_data: {
+-      type: 'us_bank_account',
+-      us_bank_account: {
+-        account_holder_type: 'individual',
+-        routing_number: '110000000',
+-        account_number: '000000000009',
+-      }
+-    }
+-  },
+-  {
+-    stripeAccount: StripeAccountId
+-  },
+-);
++The money sending feature in the sample app uses the Treasury for platforms [OutboundPayments](https://docs.stripe.com/treasury/connect/legacy/v1/using-v2-with-v1/outbound-payments.md) feature. You can use `OutboundPayments` to send money to a third party’s external account.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}"
++    },
++    "amount": {
++        "value": 1999,
++        "currency": "usd"
++    },
++    "description": "Streamer earnings"
++  }'
+ ```
+ 
+ ### Issuing cardholder creation

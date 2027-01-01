@@ -1,0 +1,52 @@
+--- raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07.md
++++ raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-12-29.md
+@@ -14,16 +14,33 @@
+ 
+ ## Register an OAuth client
+ 
+-A hosted agent needs a confidential OAuth client, which stores its credentials server-side. Registration also controls what your customers see when they approve the connection: a registered client shows your name and logo instead of a generic one.
++For a hosted agent, use a confidential OAuth client and keep its credentials on your server. Customers see your application’s name, description, and logo when they authorize your agent’s access.
+ 
+-1. Apply for an OAuth client with the [Link Agent Wallet application form](https://docs.google.com/forms/d/1frwbtMaUUAaMMv0rHEk_qCvKUHJUxHCr8vkLknnBS9w/viewform).
+-2. Provide your application name, description, and the exact redirect URIs your agent uses. Redirect URIs are matched exactly at authorization time, so register every one you need.
+-3. Stripe sends you a `client_id` and `client_secret`.
+-4. Store both on your server.
++In the Stripe Dashboard, switch to live mode to register your OAuth application, then submit it for Stripe review.
++
++1. Open [Link settings](https://dashboard.stripe.com/link/settings), select your Stripe account, and switch to live mode.
++2. Under **Manage Link Agent Wallet OAuth applications**, click **Create application**.
++3. Enter your application name, a description of nine words or fewer, and a logo. You can also add your website.
++4. Add 1 to 10 unique HTTPS redirect URIs. Include a path in each URI, such as `https://example.com/callback`. The redirect URI in each authorization request must exactly match a registered URI.
++5. Select the scopes your agent needs. To access financial data from external accounts, complete [Financial Connections data access registration](https://docs.stripe.com/financial-connections/agents/financial-insights.md).
++
++Your application shows **In review** until Stripe completes its review. You can’t use the application to request access to customers’ Link accounts until Stripe approves it.
++
++### Get your credentials 
++
++When your application shows **Approved**, open it from [Link settings](https://dashboard.stripe.com/link/settings). Under **Integration credentials**, copy your **Client ID** and **Publishable key**. Next to **Client secret**, click **Reveal**, then store the secret in your server’s secrets manager.
+ 
+ > #### Protect your client credentials
+ > 
+ > Never expose your `client_secret` in client-side code, agent skill files, prompts, or version control. Store it in a secrets manager that only your back end can read.
++
++### Manage your application 
++
++In [Link settings](https://dashboard.stripe.com/link/settings), view your applications and their review status. Open an application to manage it.
++
++Stripe reviews changes to approved applications. Your existing configuration stays in effect while Stripe reviews the update and remains in effect if Stripe doesn’t approve it.
++
++If you add or remove scopes, customers must authorize your application again to use the changed scopes in new tokens.
+ 
+ ## Send the customer to Link
+ 
+@@ -49,7 +66,9 @@
+ 
+ ### Scopes 
+ 
+-Request only what your agent uses.
++Request only the scopes your agent needs.
++
++Your approved application must include each scope you request. When you register your application in the Dashboard, Stripe automatically includes `userinfo:read`.
+ 
+ | Scope | Grants access to |
+ | --- | --- |

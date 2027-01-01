@@ -1,0 +1,88 @@
+--- raw/stripe-api-v2-core-accounts-update-2026-11-07.md
++++ raw/stripe-api-v2-core-accounts-update-2026-12-29.md
+@@ -7,7 +7,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts/{{ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.endive" \
++  -H "Stripe-Version: 2026-12-16.endive" \
+   --json '{
+     "defaults": {
+         "profile": {
+@@ -57,7 +57,7 @@
+       "registered_name": "Furever",
+       "structure": "sole_proprietorship"
+     },
+-    "country": "us",
++    "country": "US",
+     "entity_type": "company"
+   },
+   "defaults": {
+@@ -95,16 +95,16 @@
+   The default contact phone for the Account.
+ 
+ - `dashboard` (enum, optional)
+-  A value indicating the Stripe dashboard this Account has access to. This will depend on which configurations are enabled for this account.
++  Specifies the account’s Stripe-hosted Dashboard access. Available values depend on the configurations enabled for the account. Learn more about [configuring Dashboard access](https://docs.stripe.com/connect/accounts-v2/connected-account-configuration.md#set-dashboard-access).
+ Possible enum values:
+   - `express`
+-    The Account has access to the Express hosted dashboard.
++    The account has access to the [Express Dashboard](https://docs.stripe.com/connect/express-dashboard.md).
+ 
+   - `full`
+-    The Account has access to the full Stripe hosted dashboard.
++    The account has access to the full [Stripe Dashboard](https://docs.stripe.com/connect/stripe-dashboard.md).
+ 
+   - `none`
+-    The Account does not have access to any Stripe hosted dashboard.
++    The account does not have access to a Stripe-hosted Dashboard.
+ 
+ - [`defaults`](https://docs.stripe.com/api/v2/core/accounts/update.md?query=defaults) (object, optional)
+   Default values to be used on Account Configurations.
+@@ -152,6 +152,7 @@
+ | --- | --- | --- |
+ | 400 | account_capability_not_supported | Requested capability is not available. |
+ | 400 | account_configuration_not_supported | The requested configuration is not available for the account. |
++| 400 | account_configuration_update_not_supported | Updating the supplied account configuration is not supported. |
+ | 400 | account_controller_express_dash_without_application_losses_or_fees | If `dashboard` is `express`, `fees_collector` must be `application` and `losses_collector` must be `application`. |
+ | 400 | account_controller_stripe_pricing_platform_liable | If `losses_collector` is `application`, `fees_collector` must also be `application`. |
+ | 400 | account_controller_unsupported_configuration | Connect integration combination is not supported when UA beta is disabled. |
+@@ -165,6 +166,7 @@
+ | 400 | account_not_yet_compatible_with_v2 | Account is not yet compatible with V2 APIs. |
+ | 400 | account_terms_of_service_not_accepted | Terms of service must be accepted before adding merchant configuration. |
+ | 400 | account_token_required | Account token required for platforms in mandated countries (e.g., France). |
++| 400 | account_update_not_supported | Updating this account is not supported, regardless of the supplied fields. |
+ | 400 | accounts_v2_access_blocked | Accounts v2 is not enabled for your merchant. |
+ | 400 | address_characters_invalid | Invalid characters are provided for address fields. |
+ | 400 | address_country_identity_country_mismatch | Address country doesn’t match identity country. |
+@@ -177,6 +179,7 @@
+ | 400 | cannot_add_connect_due_to_incompatible_default_payout_method | A v2 account cannot have a Connect configuration applied because a default payout method is not supported in Connect. |
+ | 400 | cannot_use_validate_location_on_customer_create | Cannot set `automatic_indirect_tax.validate_location` when initially creating a customer configuration. |
+ | 400 | capability_cannot_be_unrequested_due_to_other_capability_requirement | Feature cannot be unrequested due to being a requirement for another feature. |
++| 400 | capability_management_not_distributable | The platform cannot request this capability for connected accounts. |
+ | 400 | capability_not_available_for_dashboard_type | Feature cannot be requested for the dashboard type. |
+ | 400 | capability_not_available_for_entity_type_in_country | Requested feature is not available for the entity type in your country. |
+ | 400 | capability_not_available_for_loss_collector | A v2 Account cannot have both the specified capability and Stripe-owned loss liability. |
+@@ -184,11 +187,13 @@
+ | 400 | capability_not_available_in_platform_country | Feature cannot be requested given the platform’s country. |
+ | 400 | capability_not_available_without_other_capability | Requested feature is not available without also requesting a different feature. |
+ | 400 | capability_not_available_without_other_capability_in_country | Requested feature is not available without also requesting a different feature in your country. |
++| 400 | capability_not_distributable | Provisioning authority is restricted or rejected. |
+ | 400 | configuration_cannot_be_deactivated | Configuration cannot be deactivated. |
+ | 400 | configuration_cannot_be_deactivated_due_to_other_capability_requirement | Configuration cannot be deactivated due to a dependency with another capability. |
+ | 400 | configuration_cannot_be_deactivated_due_to_other_configuration | Cannot deactivate a configuration due to another configuration depending on it. |
+ | 400 | configuration_cannot_be_updated_while_deactivated | Configuration cannot be updated while deactivated. |
+ | 400 | configuration_creation_invalid | Cannot create an account with an invalid configuration. |
++| 400 | configuration_not_distributable | Provisioning authority has not been requested or is pending. |
+ | 400 | cross_border_connected_account_creation_not_allowed | Cross-border connected account creation is not allowed for this platform/account country combination. |
+ | 400 | custom_account_beta | Custom accounts cannot be created in certain countries. |
+ | 400 | customer_invalid_tax_location | Invalid customer tax location. |
+@@ -241,7 +246,7 @@
+ | 400 | token_expired | Token has expired. |
+ | 400 | tos_acceptance_on_behalf_not_allowed | TOS cannot be accepted on behalf of accounts when requirement collection is `stripe`. |
+ | 400 | total_person_ownership_exceeded | Total ownership percentages of all Persons on the account exceeds 100%. |
+-| 400 | unsupported_field_for_configs | Cannot set responsibilities on the current configurations. |
++| 400 | unsupported_field_for_configs | Cannot set `dashboard` or `defaults.responsibilities` on the Account’s current configurations. |
+ | 400 | unsupported_identity_field_for_configs | Cannot set identity fields when the Account is only configured as a customer. |
+ | 400 | unsupported_postal_code | Address is in an unsupported postal code. |
+ | 400 | unsupported_state | Address is in an unsupported state. |

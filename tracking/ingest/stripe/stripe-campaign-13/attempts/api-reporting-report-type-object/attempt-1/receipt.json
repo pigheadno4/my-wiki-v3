@@ -1,0 +1,77 @@
+{
+  "job_id": "api-reporting-report-type-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reporting/report_type/object",
+  "raw_path": "raw/stripe-api-reporting-report-type-object-2026-11-07.md",
+  "raw_sha256": "2f34a63bee38833190c433326a06cea47e2499828127ddd0993282a4d1121d0b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 30
+    },
+    {
+      "start": 31,
+      "end": 55
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Most recent time for which this Report Type is available.",
+      "location": "raw/stripe-api-reporting-report-type-object-2026-11-07.md:37"
+    },
+    {
+      "text": "Earliest time for which this Report Type is available.",
+      "location": "raw/stripe-api-reporting-report-type-object-2026-11-07.md:40"
+    },
+    {
+      "text": "If the Report Type doesn’t support the `columns` parameter, this will be null.",
+      "location": "raw/stripe-api-reporting-report-type-object-2026-11-07.md:43"
+    },
+    {
+      "text": "may take different run parameters or have different result schemas.",
+      "location": "raw/stripe-api-reporting-report-type-object-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe entries through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 548-552 and 952-956 and targeted Reporting lookup",
+      "finding": "Routes payout reporting and public v1 events but no Report Type object entry found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "lines 14-18",
+      "finding": "Explains explicit event opt-in for reporting.report_type.updated, without covering Report Type availability fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "lines 14-32, read while evaluating adjacent Report Run",
+      "finding": "Explains operational payout reconciliation and does not specify Report Type metadata."
+    },
+    {
+      "path": "raw/stripe-api-reporting-report-type-2026-11-07.md",
+      "scope": "full capture, lines 1-24",
+      "finding": "Maps retrieve/list and the update event and qualifies that certain reports only work against live-mode data."
+    }
+  ],
+  "findings": [
+    "reporting.report_type identifies report type and version. data_available_start and data_available_end are earliest and most recent available times in Unix seconds, while updated separately records the latest type update.",
+    "default_columns lists names included by default when run and is null if the type does not support the columns parameter. Versions maintain purpose as described but may differ in run parameters or result schema.",
+    "The test-mode balance.summary.1 example shows sample start/end values, default columns and version 1. The companion family limits some report types to live mode."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Availability windows, modeling unavailable column customization as null, and report version's schema implications affect correctly choosing and interpreting a run and are missing from existing payout/event routes.",
+  "proposed_routing": "Add a Report Type object section under a Financial Reporting API route in the provider index. Cross-link Report Runs for input/output handling and the public event source for report_type.updated subscription semantics.",
+  "uncertainties": [
+    "No interval endpoint inclusivity, update timing guarantee, version negotiation, entitlement, or account-specific report availability is stated. Example timestamps and columns apply to that fixture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reporting/report_type/object describes reporting.report_type. Its earliest and most recent data availability and separate last update use Unix seconds (raw lines 30-40 and 51-52). default_columns describes columns included by default and is null if the type does not support the columns parameter. livemode identifies the object mode, and versions with the same purpose may use different parameters or result schemas (raw lines 42-55). The test fixture shows balance.summary.1 version 1 and example columns/times (raw lines 9-26). The capture does not establish interval inclusivity, version selection rules, availability by account or actual report generation.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/reporting/report_type/object. The Stripe index exposes payout reconciliation and the public event catalog, but those routes leave factual Report Type date bounds, column-customization signal and version-related schema variation uncovered (raw lines 36-55). Add an API object route beside the Report Runs and event guides. The report-type catalog URL is navigation (raw lines 30-31). Preserve the test fixture scope (raw lines 9-26), the family’s qualification for live-only types, and the distinction between report data availability and an actual successful run."
+  }
+}

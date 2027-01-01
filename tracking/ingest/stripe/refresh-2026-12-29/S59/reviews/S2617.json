@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S2617",
+    "stage": "source",
+    "raw_sha256": "4ee0b36dbb6fe2da60ea18a88d77a0227b6724d539761e46814e15dbb49612ac",
+    "result_sha256": "b396746aa87afdf761c522cd9974181ec6f23ce2bc278b5ab3eaad8eee0d195e",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2617",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-accounts-v2-migrate-integration.md",
+    "canonical_url": "https://docs.stripe.com/connect/accounts-v2/migrate-integration",
+    "raw_path": "raw/stripe-connect-accounts-v2-migrate-integration-2026-12-29.md",
+    "raw_sha256": "4ee0b36dbb6fe2da60ea18a88d77a0227b6724d539761e46814e15dbb49612ac",
+    "concept": "stripe-accounts-v2",
+    "source_baseline": "e64b9810b2af75e96ee488a5e7449c00e0ebc20656542756caef2b1d524c851f",
+    "concept_baseline": "96504d8031a1d3a4fd8127cb9e8bc25123bcb46f8396d2e67e03ae31066a53ed"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2617",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Connect integration migration to Accounts v2\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/accounts-v2/migrate-integration\"\nraw_files:\n  - \"stripe-connect-accounts-v2-migrate-integration-2026-12-29.md\"\n  - \"stripe-connect-accounts-v2-migrate-integration-2026-11-07.md\"\ntags: [stripe, connect, accounts-v2, migration, webhooks]\n---\n\n## December 29, 2026 · Use the Accounts v2 API in your existing integration\n\nExisting Connect platforms can adopt Accounts v2 in stages or keep Accounts v1 and Customers v1 if they don’t need v2 features. Disabling Accounts v1 support blocks creation through `POST /v1/accounts` while preserving other v1 endpoints and v1 events for v2 Accounts.\n\n- Stripe recommends configuring v2 event delivery before switching Create, Update and Retrieve calls. A new v1 Account might take up to 10 minutes to become ready for v2 requests. Watch for `v2.core.account.created`.\n- Close a v2 Account with `POST /v2/core/accounts/{id}/close`. `DELETE /v1/accounts/{id}` also closes it unless it has the `customer` configuration or Global Payouts capabilities. Either condition produces `v2_account_deletion_only` and requires the v2 route.\n\n> [!warning] Contradiction\n> The balance payment example describes updating an existing subscription but shows Subscription Create. The step labeled Retrieve shows `POST`. Neither example establishes the corresponding update or retrieval procedure (lines 29–35, 58–71, 84–95).\n\nOn November 7, 2026, the guide recommended v2 event endpoints and directed cross-border payouts generally to Global Payouts (lines 130–134, 202–204). On December 29, 2026, it adds destination-specific verification, clarifies v1 creation policy and closure exceptions, and distinguishes Connect cross-border payouts from Global Payouts by recipient and country (lines 130–145, 212–216). The Account examples move from `2026-10-28.preview` to `2026-12-16.preview` without changing the active merchant `card_payments` prerequisite (both captures, lines 38–63).\n\nEvidence — [[raw/stripe-connect-accounts-v2-migrate-integration-2026-12-29|Use the Accounts v2 API in your existing integration, December 29]] · Lines 19–33, 58–95 and 97–132 cover readiness, customer configuration, staged migration and closure. Webhook events, lines 134–197, covers verification and scope. Accounts API v2 limitations, lines 199–216, covers remaining v1 cases and payout routing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect integration migration to Accounts v2\n\nThe November 7, 2026 guide allows existing Connect platforms to keep Accounts v1 and Customers v1 or transition in stages. It recommends setting up v2-event delivery first, then changing Create, Update and Retrieve calls to Accounts v2. The guide says existing v1 Accounts can use v2 endpoints and that new v1 Accounts might take up to ten minutes before the `v2.core.account.created` readiness event. The separately scoped [[source-stripe-api-v2-core-accounts-retrieve#Identifier and access errors|Retrieve reference]] lists HTTP 400 `v1_account_instead_of_v2_account` and `account_not_yet_compatible_with_v2`. The captures do not resolve when an identifier can be used for each operation (guide raw lines 9–23, 97–114 and Retrieve raw lines 123–131).\n\n### Customer configuration and balance payments\n\nPass a customer-configured Account ID in `customer_account` on eligible customer operations. The guide describes v2 data in a v1 Account response shape on v1 Accounts endpoints, and a v1 Customer shape with both customer and customer-account IDs on v1 Customers endpoints. A v1 Customer ID cannot be used directly in Accounts v2. Move its data into a new customer-configured Account or add `customer` to an existing connected Account as applicable (lines 25–33, 115–128).\n\nThe Account fixtures use `Stripe-Version: 2026-10-28.preview`. Their `include` lists determine response fields and do not control writes. An active merchant `card_payments` capability is required in the documented flow to use `stripe_balance` as a payment method. The SetupIntent example sends `allowed_payment_method_types[]=stripe_balance`, `confirm=true`, and `usage=off_session`, followed by a separate Subscription Create example using `customer_account`. The step labeled Retrieve uses a POST example, and the introduction says an existing subscription is updated while the later sample calls Subscription Create. These sample/prose differences leave method and migration behavior to the exact operation references. The capture does not show payment success (lines 29–95).\n\n### Event formats and scopes\n\nThe guide distinguishes v1 snapshot and v2 thin events. Its v1 mapping depends on configuration: updating Merchant properties can emit `account.updated`, while updating Customer properties can emit `customer.updated`. For the connected-account object itself, v2 events for a v2 Account are **Your account** scoped and v1 events for it are **Connected accounts** scoped. Updates to an existing v1 Account object describing the connected account use **Connected accounts**. Updates to a v1 Customer representing the connected account use **Your account** (lines 130–161).\n\nCustomers of connected accounts paying direct charges use **Connected accounts** for the specified customer events and for direct charges and associated invoice/subscription updates. For indirect charges created on the platform the corresponding rows use **Your account**. Direct charges created on the platform use **Your account**. Workbench uses **Your account** to configure a destination for v2 events from Account objects representing connected accounts. The guide distinguishes configuration- or identity-specific v2 updates from `v2.core.account.updated` for top-level changes (lines 154–187).\n\n### Remaining v1 routes\n\nThe guide reserves connected-account OAuth, recipient service agreements, `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods and certain preview payment methods for Accounts v1. It points to Global Payouts for cross-border payouts (lines 189–204).\n\n- [[source-stripe-connect-api-onboarding#November 2026 Connect v1 service agreement types]] — Connect v1 service agreement choice, capability and version scope.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-accounts-v2#Accounts and configurations]] — provider and configuration routes.\n- [[stripe-index#Core Accounts API (v2)]] and [[source-stripe-api-v2-core-accounts-retrieve#Identifier and access errors]] — operation references.\n- [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events]] — related interoperability and customer event authority.\n- [[stripe-event-destinations#Testing and events]] — destination and testing scope.\n\n## Raw Sources\n\n- [[raw/stripe-connect-accounts-v2-migrate-integration-2026-12-29|December 29, 2026 · Use the Accounts v2 API in your existing integration]]\n\n- [[raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07|Connect integration migration to Accounts v2, 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The Accounts v1 support API policy only controls whether your platform can create `Accounts` with `POST /v1/accounts`.",
+        "location": "L130"
+      },
+      {
+        "text": "the v1 request returns a `v2_account_deletion_only` error, and you must use `POST /v2/core/accounts/{id}/close` instead.",
+        "location": "L132"
+      },
+      {
+        "text": "Verify every request with the signing secret and verification method for the destination that sent it.",
+        "location": "L145"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2617-route",
+          "target_path": "wiki/concepts/stripe-accounts-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-accounts-v2-migrate-integration#December 29, 2026 · Use the Accounts v2 API in your existing integration|Use the Accounts v2 API in your existing integration]] — Connect migration guide for staged Accounts v2 adoption, separate snapshot and thin webhook verification, and when platforms must close an Account through v2.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-accounts-v2-migrate-integration-2026-12-29.md",
+    "raw_sha256": "4ee0b36dbb6fe2da60ea18a88d77a0227b6724d539761e46814e15dbb49612ac",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2617",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing dated migration route and operation-specific references remain compatible with the supplied evidence. The source and both answers are grounded in the two captures. They preserve readiness, customer interoperability, balance payment prerequisites and closure exceptions, distinguish webhook verification by format from account scope, and separate preview example edits from newly documented instructions. The source identifies both subscription and retrieval example discrepancies. All three quotes match December lines 130, 132 and 145. The reciprocal caption accurately describes the guide and resolves to the current chapter. Independent review found no additional material issues beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2617-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:26:03+00:00",
+    "job": "S2617",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1c489c7444f278c5a475aee95b7ce8f5e9ef64f43e16230babc1606dc2f4ee0d",
+    "deadline": 165,
+    "bytes": 74950,
+    "thread_sha256": "9e6136d253910e9561df13e1b86013a20d1e9397df361d0982c84197a51fc2cd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25564,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 227,
+      "reasoning_output_tokens": 34
+    },
+    "end": "2026-12-30T00:26:14+00:00",
+    "elapsed": 10.843991207890213,
+    "answer": "60c00deec8f7315548175804592a84f4137f82dd72b2585466aa6e1e6ca2dc49"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:26:03+00:00",
+    "job": "S2617",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1c489c7444f278c5a475aee95b7ce8f5e9ef64f43e16230babc1606dc2f4ee0d",
+    "deadline": 165,
+    "bytes": 74950,
+    "thread_sha256": "9e6136d253910e9561df13e1b86013a20d1e9397df361d0982c84197a51fc2cd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25564,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 227,
+      "reasoning_output_tokens": 34
+    },
+    "end": "2026-12-30T00:26:14+00:00",
+    "elapsed": 10.843991207890213,
+    "answer": "60c00deec8f7315548175804592a84f4137f82dd72b2585466aa6e1e6ca2dc49"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2617",
+    "attempt": 1,
+    "at": "2026-12-30T00:26:14+00:00",
+    "topic": "wiki/concepts/stripe-accounts-v2.md",
+    "comparison": "fd9a201b30ffb50162df30aacc54ccd91833ab28d6f9996058f311e07ea92fbc",
+    "review": "60c00deec8f7315548175804592a84f4137f82dd72b2585466aa6e1e6ca2dc49",
+    "reason": "Topic clear. The existing dated migration route and operation-specific references remain compatible with the supplied evidence. The source and both answers are grounded in the two captures. They preserve readiness, customer interoperability, balance payment prerequisites and closure exceptions, distinguish webhook verification by format from account scope, and separate preview example edits from newly documented instructions. The source identifies both subscription and retrieval example discrepancies. All three quotes match December lines 130, 132 and 145. The reciprocal caption accurately describes the guide and resolves to the current chapter. Independent review found no additional material issues beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 130,
+        "text": "The Accounts v1 support API policy only controls whether your platform can create `Accounts` with `POST /v1/accounts`."
+      },
+      {
+        "line": 132,
+        "text": "the v1 request returns a `v2_account_deletion_only` error, and you must use `POST /v2/core/accounts/{id}/close` instead."
+      },
+      {
+        "line": 145,
+        "text": "Verify every request with the signing secret and verification method for the destination that sent it."
+      }
+    ],
+    "summary": "Existing Connect platforms can adopt Accounts v2 in stages or keep Accounts v1 and Customers v1 if they don’t need v2 features. Disabling Accounts v1 support blocks creation through `POST /v1/accounts` while preserving other v1 endpoints and v1 events for v2 Accounts.",
+    "details": "- Stripe recommends configuring v2 event delivery before switching Create, Update and Retrieve calls. A new v1 Account might take up to 10 minutes to become ready for v2 requests. Watch for `v2.core.account.created`.\n- Close a v2 Account with `POST /v2/core/accounts/{id}/close`. `DELETE /v1/accounts/{id}` also closes it unless it has the `customer` configuration or Global Payouts capabilities. Either condition produces `v2_account_deletion_only` and requires the v2 route.\n\n> [!warning] Contradiction\n> The balance payment example describes updating an existing subscription but shows Subscription Create. The step labeled Retrieve shows `POST`. Neither example establishes the corresponding update or retrieval procedure (lines 29–35, 58–71, 84–95).",
+    "change": "On November 7, 2026, the guide recommended v2 event endpoints and directed cross-border payouts generally to Global Payouts (lines 130–134, 202–204). On December 29, 2026, it adds destination-specific verification, clarifies v1 creation policy and closure exceptions, and distinguishes Connect cross-border payouts from Global Payouts by recipient and country (lines 130–145, 212–216). The Account examples move from `2026-10-28.preview` to `2026-12-16.preview` without changing the active merchant `card_payments` prerequisite (both captures, lines 38–63).",
+    "locator": "Lines 19–33, 58–95 and 97–132 cover readiness, customer configuration, staged migration and closure. Webhook events, lines 134–197, covers verification and scope. Accounts API v2 limitations, lines 199–216, covers remaining v1 cases and payout routing.",
+    "caption": "Connect migration guide for staged Accounts v2 adoption, separate snapshot and thin webhook verification, and when platforms must close an Account through v2.",
+    "definition": "",
+    "answers": [
+      "An existing Connect platform can keep v1 or adopt Accounts v2 in stages. Stripe recommends setting up v2 event delivery first, then switching Create, Update and Retrieve calls. Existing v1 Accounts need no modification for v2 access, but a new one might take up to 10 minutes. `v2.core.account.created` signals readiness for v2 requests. A v1 Customer cannot be referenced directly in Accounts v2. Migrate its data to a new customer-configured Account or add `customer` to an existing connected account and pass its ID in `customer_account`. The illustrated Stripe balance subscription flow requires active merchant `card_payments` and removes the need for a separate Customer. It does not demonstrate successful payment (December 29, 2026, lines 9–33, 58–128).\n\nTo receive both formats, the platform verifies v1 snapshots with `constructEvent()` and v2 thin notifications with `parseEventNotification()` at separate destinations, each with its own `whsec_` secret. For updates to a v2 Account representing the connected account itself, select **Your account** for v2 and **Connected accounts** for v1. For Accounts representing its customers, both formats use **Connected accounts** for direct charges and **Your account** for indirect charges created on the platform (lines 134–191). Disabling v1 support only blocks v1 Account creation. To close a v2 Account with `customer` or Global Payouts capabilities, the platform must use `POST /v2/core/accounts/{id}/close` because v1 deletion returns `v2_account_deletion_only` (lines 130–132).",
+      "Both November 7 and December 29, 2026 recommend staged migration, retain the possible 10-minute wait for `v2.core.account.created` and require active merchant `card_payments` for the illustrated balance flow. The Account examples change from `2026-10-28.preview` to `2026-12-16.preview` and replace the sample Account ID with a variable. These edits establish no new version requirement (both captures, lines 19–23, 38–89, 97–113).\n\nNovember 7 described dual event formats and scopes but broadly illustrated any Account property change as triggering `v1.account.updated` (lines 130–172, 183–187). December 29 retains the scopes, narrows that example to merchant properties triggering v1 `account.updated`, and explicitly requires separate snapshot and thin destinations to receive both formats. Use each destination’s own secret with `constructEvent()` for v1 or `parseEventNotification()` for v2. Reusing the secret or method rejects the other destination’s events (lines 134–145, 161–182, 193–197).\n\nWhere November 7 ended interoperability guidance with Customer migration, December 29 adds the v1 creation-only policy and the mandatory v2 closure route for Accounts with `customer` or Global Payouts capabilities (November lines 115–130, December lines 115–134). The v1-only cases remain, including connected-account OAuth and recipient service agreements. December adds that new integrations might need to enable v1 support. November’s general Global Payouts direction becomes Connect cross-border payouts for connected accounts abroad where supported and Global Payouts for other recipients or unsupported countries (November lines 189–204, December lines 199–216)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:25:31+00:00",
+    "job": "S2617",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9fc595ccdefc7901799e0d17b3e7aed41882f5703e350eb830284c9f8a32622e",
+    "deadline": 165,
+    "bytes": 65369,
+    "thread_sha256": "99e287ea49db8daedad79654a38900996aa38c2e4f659ca565e58cddc217f58a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23221,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1285,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:03+00:00",
+    "elapsed": 31.5827804999426,
+    "answer": "9a27d0dc0e7831dc9d45534c08c0939f96afe4f9871c73d2bc73d5e181258479"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:25:31+00:00",
+    "job": "S2617",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9fc595ccdefc7901799e0d17b3e7aed41882f5703e350eb830284c9f8a32622e",
+    "deadline": 165,
+    "bytes": 65369,
+    "thread_sha256": "99e287ea49db8daedad79654a38900996aa38c2e4f659ca565e58cddc217f58a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23221,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1285,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:03+00:00",
+    "elapsed": 31.5827804999426,
+    "answer": "9a27d0dc0e7831dc9d45534c08c0939f96afe4f9871c73d2bc73d5e181258479"
+  },
+  "source/approved.json": {
+    "job": "S2617",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2617",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Connect integration migration to Accounts v2\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/accounts-v2/migrate-integration\"\nraw_files:\n  - \"stripe-connect-accounts-v2-migrate-integration-2026-12-29.md\"\n  - \"stripe-connect-accounts-v2-migrate-integration-2026-11-07.md\"\ntags: [stripe, connect, accounts-v2, migration, webhooks]\n---\n\n## December 29, 2026 · Use the Accounts v2 API in your existing integration\n\nExisting Connect platforms can adopt Accounts v2 in stages or keep Accounts v1 and Customers v1 if they don’t need v2 features. Disabling Accounts v1 support blocks creation through `POST /v1/accounts` while preserving other v1 endpoints and v1 events for v2 Accounts.\n\n- Stripe recommends configuring v2 event delivery before switching Create, Update and Retrieve calls. A new v1 Account might take up to 10 minutes to become ready for v2 requests. Watch for `v2.core.account.created`.\n- Close a v2 Account with `POST /v2/core/accounts/{id}/close`. `DELETE /v1/accounts/{id}` also closes it unless it has the `customer` configuration or Global Payouts capabilities. Either condition produces `v2_account_deletion_only` and requires the v2 route.\n\n> [!warning] Contradiction\n> The balance payment example describes updating an existing subscription but shows Subscription Create. The step labeled Retrieve shows `POST`. Neither example establishes the corresponding update or retrieval procedure (lines 29–35, 58–71, 84–95).\n\nOn November 7, 2026, the guide recommended v2 event endpoints and directed cross-border payouts generally to Global Payouts (lines 130–134, 202–204). On December 29, 2026, it adds destination-specific verification, clarifies v1 creation policy and closure exceptions, and distinguishes Connect cross-border payouts from Global Payouts by recipient and country (lines 130–145, 212–216). The Account examples move from `2026-10-28.preview` to `2026-12-16.preview` without changing the active merchant `card_payments` prerequisite (both captures, lines 38–63).\n\nEvidence — [[raw/stripe-connect-accounts-v2-migrate-integration-2026-12-29|Use the Accounts v2 API in your existing integration, December 29]] · Lines 19–33, 58–95 and 97–132 cover readiness, customer configuration, staged migration and closure. Webhook events, lines 134–197, covers verification and scope. Accounts API v2 limitations, lines 199–216, covers remaining v1 cases and payout routing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect integration migration to Accounts v2\n\nThe November 7, 2026 guide allows existing Connect platforms to keep Accounts v1 and Customers v1 or transition in stages. It recommends setting up v2-event delivery first, then changing Create, Update and Retrieve calls to Accounts v2. The guide says existing v1 Accounts can use v2 endpoints and that new v1 Accounts might take up to ten minutes before the `v2.core.account.created` readiness event. The separately scoped [[source-stripe-api-v2-core-accounts-retrieve#Identifier and access errors|Retrieve reference]] lists HTTP 400 `v1_account_instead_of_v2_account` and `account_not_yet_compatible_with_v2`. The captures do not resolve when an identifier can be used for each operation (guide raw lines 9–23, 97–114 and Retrieve raw lines 123–131).\n\n### Customer configuration and balance payments\n\nPass a customer-configured Account ID in `customer_account` on eligible customer operations. The guide describes v2 data in a v1 Account response shape on v1 Accounts endpoints, and a v1 Customer shape with both customer and customer-account IDs on v1 Customers endpoints. A v1 Customer ID cannot be used directly in Accounts v2. Move its data into a new customer-configured Account or add `customer` to an existing connected Account as applicable (lines 25–33, 115–128).\n\nThe Account fixtures use `Stripe-Version: 2026-10-28.preview`. Their `include` lists determine response fields and do not control writes. An active merchant `card_payments` capability is required in the documented flow to use `stripe_balance` as a payment method. The SetupIntent example sends `allowed_payment_method_types[]=stripe_balance`, `confirm=true`, and `usage=off_session`, followed by a separate Subscription Create example using `customer_account`. The step labeled Retrieve uses a POST example, and the introduction says an existing subscription is updated while the later sample calls Subscription Create. These sample/prose differences leave method and migration behavior to the exact operation references. The capture does not show payment success (lines 29–95).\n\n### Event formats and scopes\n\nThe guide distinguishes v1 snapshot and v2 thin events. Its v1 mapping depends on configuration: updating Merchant properties can emit `account.updated`, while updating Customer properties can emit `customer.updated`. For the connected-account object itself, v2 events for a v2 Account are **Your account** scoped and v1 events for it are **Connected accounts** scoped. Updates to an existing v1 Account object describing the connected account use **Connected accounts**. Updates to a v1 Customer representing the connected account use **Your account** (lines 130–161).\n\nCustomers of connected accounts paying direct charges use **Connected accounts** for the specified customer events and for direct charges and associated invoice/subscription updates. For indirect charges created on the platform the corresponding rows use **Your account**. Direct charges created on the platform use **Your account**. Workbench uses **Your account** to configure a destination for v2 events from Account objects representing connected accounts. The guide distinguishes configuration- or identity-specific v2 updates from `v2.core.account.updated` for top-level changes (lines 154–187).\n\n### Remaining v1 routes\n\nThe guide reserves connected-account OAuth, recipient service agreements, `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods and certain preview payment methods for Accounts v1. It points to Global Payouts for cross-border payouts (lines 189–204).\n\n- [[source-stripe-connect-api-onboarding#November 2026 Connect v1 service agreement types]] — Connect v1 service agreement choice, capability and version scope.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-accounts-v2#Accounts and configurations]] — provider and configuration routes.\n- [[stripe-index#Core Accounts API (v2)]] and [[source-stripe-api-v2-core-accounts-retrieve#Identifier and access errors]] — operation references.\n- [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events]] — related interoperability and customer event authority.\n- [[stripe-event-destinations#Testing and events]] — destination and testing scope.\n\n## Raw Sources\n\n- [[raw/stripe-connect-accounts-v2-migrate-integration-2026-12-29|December 29, 2026 · Use the Accounts v2 API in your existing integration]]\n\n- [[raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07|Connect integration migration to Accounts v2, 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "The Accounts v1 support API policy only controls whether your platform can create `Accounts` with `POST /v1/accounts`.",
+          "location": "L130"
+        },
+        {
+          "text": "the v1 request returns a `v2_account_deletion_only` error, and you must use `POST /v2/core/accounts/{id}/close` instead.",
+          "location": "L132"
+        },
+        {
+          "text": "Verify every request with the signing secret and verification method for the destination that sent it.",
+          "location": "L145"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2617-route",
+            "target_path": "wiki/concepts/stripe-accounts-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-accounts-v2-migrate-integration#December 29, 2026 · Use the Accounts v2 API in your existing integration|Use the Accounts v2 API in your existing integration]] — Connect migration guide for staged Accounts v2 adoption, separate snapshot and thin webhook verification, and when platforms must close an Account through v2.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-accounts-v2-migrate-integration-2026-12-29.md",
+      "raw_sha256": "4ee0b36dbb6fe2da60ea18a88d77a0227b6724d539761e46814e15dbb49612ac",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 130,
+          "text": "The Accounts v1 support API policy only controls whether your platform can create `Accounts` with `POST /v1/accounts`."
+        },
+        {
+          "line": 132,
+          "text": "the v1 request returns a `v2_account_deletion_only` error, and you must use `POST /v2/core/accounts/{id}/close` instead."
+        },
+        {
+          "line": 145,
+          "text": "Verify every request with the signing secret and verification method for the destination that sent it."
+        }
+      ],
+      "summary": "Existing Connect platforms can adopt Accounts v2 in stages or keep Accounts v1 and Customers v1 if they don’t need v2 features. Disabling Accounts v1 support blocks creation through `POST /v1/accounts` while preserving other v1 endpoints and v1 events for v2 Accounts.",
+      "details": "- Stripe recommends configuring v2 event delivery before switching Create, Update and Retrieve calls. A new v1 Account might take up to 10 minutes to become ready for v2 requests. Watch for `v2.core.account.created`.\n- Close a v2 Account with `POST /v2/core/accounts/{id}/close`. `DELETE /v1/accounts/{id}` also closes it unless it has the `customer` configuration or Global Payouts capabilities. Either condition produces `v2_account_deletion_only` and requires the v2 route.\n\n> [!warning] Contradiction\n> The balance payment example describes updating an existing subscription but shows Subscription Create. The step labeled Retrieve shows `POST`. Neither example establishes the corresponding update or retrieval procedure (lines 29–35, 58–71, 84–95).",
+      "change": "On November 7, 2026, the guide recommended v2 event endpoints and directed cross-border payouts generally to Global Payouts (lines 130–134, 202–204). On December 29, 2026, it adds destination-specific verification, clarifies v1 creation policy and closure exceptions, and distinguishes Connect cross-border payouts from Global Payouts by recipient and country (lines 130–145, 212–216). The Account examples move from `2026-10-28.preview` to `2026-12-16.preview` without changing the active merchant `card_payments` prerequisite (both captures, lines 38–63).",
+      "locator": "Lines 19–33, 58–95 and 97–132 cover readiness, customer configuration, staged migration and closure. Webhook events, lines 134–197, covers verification and scope. Accounts API v2 limitations, lines 199–216, covers remaining v1 cases and payout routing.",
+      "caption": "Connect migration guide for staged Accounts v2 adoption, separate snapshot and thin webhook verification, and when platforms must close an Account through v2.",
+      "definition": "",
+      "answers": [
+        "An existing Connect platform can keep v1 or adopt Accounts v2 in stages. Stripe recommends setting up v2 event delivery first, then switching Create, Update and Retrieve calls. Existing v1 Accounts need no modification for v2 access, but a new one might take up to 10 minutes. `v2.core.account.created` signals readiness for v2 requests. A v1 Customer cannot be referenced directly in Accounts v2. Migrate its data to a new customer-configured Account or add `customer` to an existing connected account and pass its ID in `customer_account`. The illustrated Stripe balance subscription flow requires active merchant `card_payments` and removes the need for a separate Customer. It does not demonstrate successful payment (December 29, 2026, lines 9–33, 58–128).\n\nTo receive both formats, the platform verifies v1 snapshots with `constructEvent()` and v2 thin notifications with `parseEventNotification()` at separate destinations, each with its own `whsec_` secret. For updates to a v2 Account representing the connected account itself, select **Your account** for v2 and **Connected accounts** for v1. For Accounts representing its customers, both formats use **Connected accounts** for direct charges and **Your account** for indirect charges created on the platform (lines 134–191). Disabling v1 support only blocks v1 Account creation. To close a v2 Account with `customer` or Global Payouts capabilities, the platform must use `POST /v2/core/accounts/{id}/close` because v1 deletion returns `v2_account_deletion_only` (lines 130–132).",
+        "Both November 7 and December 29, 2026 recommend staged migration, retain the possible 10-minute wait for `v2.core.account.created` and require active merchant `card_payments` for the illustrated balance flow. The Account examples change from `2026-10-28.preview` to `2026-12-16.preview` and replace the sample Account ID with a variable. These edits establish no new version requirement (both captures, lines 19–23, 38–89, 97–113).\n\nNovember 7 described dual event formats and scopes but broadly illustrated any Account property change as triggering `v1.account.updated` (lines 130–172, 183–187). December 29 retains the scopes, narrows that example to merchant properties triggering v1 `account.updated`, and explicitly requires separate snapshot and thin destinations to receive both formats. Use each destination’s own secret with `constructEvent()` for v1 or `parseEventNotification()` for v2. Reusing the secret or method rejects the other destination’s events (lines 134–145, 161–182, 193–197).\n\nWhere November 7 ended interoperability guidance with Customer migration, December 29 adds the v1 creation-only policy and the mandatory v2 closure route for Accounts with `customer` or Global Payouts capabilities (November lines 115–130, December lines 115–134). The v1-only cases remain, including connected-account OAuth and recipient service agreements. December adds that new integrations might need to enable v1 support. November’s general Global Payouts direction becomes Connect cross-border payouts for connected accounts abroad where supported and Global Payouts for other recipients or unsupported countries (November lines 189–204, December lines 199–216)."
+      ]
+    },
+    "review": {
+      "job_id": "S2617",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing dated migration route and operation-specific references remain compatible with the supplied evidence. The source and both answers are grounded in the two captures. They preserve readiness, customer interoperability, balance payment prerequisites and closure exceptions, distinguish webhook verification by format from account scope, and separate preview example edits from newly documented instructions. The source identifies both subscription and retrieval example discrepancies. All three quotes match December lines 130, 132 and 145. The reciprocal caption accurately describes the guide and resolves to the current chapter. Independent review found no additional material issues beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2617-route"
+      ]
+    },
+    "review_sha256": "60c00deec8f7315548175804592a84f4137f82dd72b2585466aa6e1e6ca2dc49",
+    "worker_sha256": "9a27d0dc0e7831dc9d45534c08c0939f96afe4f9871c73d2bc73d5e181258479",
+    "baseline": "e64b9810b2af75e96ee488a5e7449c00e0ebc20656542756caef2b1d524c851f"
+  }
+}

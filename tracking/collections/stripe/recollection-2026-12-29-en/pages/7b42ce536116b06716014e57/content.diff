@@ -1,0 +1,43 @@
+--- raw/stripe-payments-payment-intents-verifying-status-2026-11-07.md
++++ raw/stripe-payments-payment-intents-verifying-status-2026-12-29.md
+@@ -23,11 +23,7 @@
+ | `requires_action` | **Incomplete** | Occurs when the payment requires additional actions, such as authenticating with [3D Secure](https://docs.stripe.com/payments/3d-secure.md). The payment status in the Dashboard can also be **Partially paid**, **Waiting on funding**, or **Failed** under certain authentication or error conditions. |
+ | `processing` | **Pending** | Occurs when required actions are complete and the payment uses an *asynchronous payment method* (Asynchronous payment methods can take up to several days to confirm whether the payment has been successful. During this time, the payment can't be guaranteed), such as bank debits. These payment methods can take up to a few days to process. |
+ | `requires_capture` | **Uncaptured** or **Partial capture** | Occurs if your flow uses [separate capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md). If any amount is received toward the intent, the status is **Partial capture**. If no amount is received, the status is **Uncaptured**. |
+-| `succeeded` | **Succeeded** | A PaymentIntent with a `succeeded` status means the corresponding payment flow is complete. The funds are in your account and you can fulfill the order.
+-
+-If the payment attempt fails (for example, due to a decline), the PaymentIntent’s status returns to `requires_payment_method` so the payment can be retried.
+-
+-Subsequent refunds, disputes, and outcomes are reflected on the Charge. These might change what you see in the Dashboard, even though the PaymentIntent remains `succeeded`. |
++| `succeeded` | **Succeeded** | A PaymentIntent with a `succeeded` status means the corresponding payment flow is complete. The funds are in your account and you can fulfill the order.  If the payment attempt fails (for example, due to a decline), the PaymentIntent’s status returns to `requires_payment_method` so the payment can be retried.  Subsequent refunds, disputes, and outcomes are reflected on the Charge. These might change what you see in the Dashboard, even though the PaymentIntent remains `succeeded`. |
+ | `canceled` | **Canceled** | Occurs when the payment is canceled. If the intent was canceled as part of a failed invoice flow and the latest charge failed, the status might show **Failed**. |
+ 
+ ## Handle next actions 
+@@ -95,7 +91,7 @@
+ 
+ ## Monitor a PaymentIntent with webhooks 
+ 
+-Stripe can send *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) events to your server to notify you when the status of a PaymentIntent changes, which you can use for purposes such as determining when to fulfill goods and services.
++Stripe can send *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) events to your server to notify you when the status of a PaymentIntent changes, which you can use for purposes such as determining when to fulfill goods and services.
+ 
+ Don’t attempt to handle order *fulfillment* (Fulfillment is the process of providing the goods or services purchased by a customer, typically after payment is collected) on the client side because customers can leave the page after payment is complete but before the fulfillment process initiates. Instead, use webhooks to monitor the `payment_intent.succeeded` event and handle its completion asynchronously instead of attempting to initiate fulfillment on the client side.
+ 
+@@ -161,8 +157,10 @@
+ 
+ To test webhooks locally, you can use [Stripe CLI](https://docs.stripe.com/cli.md). After you install it, you can forward events to your server:
+ 
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
+ ```bash
+-stripe listen --forward-to localhost:4242/webhook
++stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ Ready! Your webhook signing secret is '{{WEBHOOK_SIGNING_SECRET}}' (^C to quit)
+ ```
+ 
+@@ -189,5 +187,5 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/charges \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "payment_intent={{PAYMENTINTENT_ID}}"
++  -d "payment_intent={{PAYMENT_INTENT_ID}}"
+ ```

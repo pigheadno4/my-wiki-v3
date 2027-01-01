@@ -1,0 +1,226 @@
+{
+  "order": {
+    "job_id": "testing",
+    "canonical_url": "https://docs.stripe.com/testing",
+    "raw_path": "raw/stripe-testing-2026-11-07.md",
+    "raw_sha256": "7d768985821be4e7b926eb2355cbb9496d9b111aff7f478782b77ab797420a69",
+    "raw_lines": 1490,
+    "complete_lines": [
+      1,
+      1490
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-testing",
+      "stripe-sandboxes",
+      "stripe-automated-testing",
+      "stripe-express-checkout-element",
+      "stripe-ab-testing-payment-methods",
+      "stripe-3d-secure",
+      "stripe-accounts-v2"
+    ],
+    "sources": [
+      "source-stripe-sandboxes",
+      "source-stripe-automated-testing",
+      "source-stripe-a-b-testing-payment-methods",
+      "source-stripe-apps-ui-testing",
+      "source-stripe-billing-testing",
+      "source-stripe-capital-testing"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "testing",
+          "start": 1798261327.4032378,
+          "end": 1798261402.303738,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 74.90050029754639,
+          "bytes": 156131,
+          "usage": {
+            "input_tokens": 53086,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 2563,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "bebf9b7231624c65a5134d327ad6ffd89a5cd8538c690801495c5fedeef1a12f",
+          "session_sha256": "d0b03ef9b7d520225041c18d9cc64ad4e0620ca1d627c29c4dfcadec13241882",
+          "answer_sha256": "e04f696f9885516221b688dce4bc24e40eed18cc06c008d23c967d55b3d35285"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Card-level state from one test can affect later tests that use the same card.",
+              "location": "L30"
+            },
+            {
+              "text": "We don’t recommend using card numbers directly in API calls or server-side code, even in testing environments.",
+              "location": "L46"
+            },
+            {
+              "text": "Your Radar settings determine which risk factors cause it to block a payment.",
+              "location": "L482"
+            },
+            {
+              "text": "The payment stays in processing indefinitely.",
+              "location": "L963"
+            },
+            {
+              "text": "Don’t rely on a client-side callback or redirect to determine the final status for these payment methods. Always use webhooks to drive fulfillment.",
+              "location": "L1329"
+            }
+          ],
+          "title": "Testing payment integrations",
+          "summary": "The November 7, 2026 testing guide described how to simulate card and non-card payments in isolated sandboxes without moving funds. It supplied test inputs for successful payments, declines, fraud checks, authentication, disputes, refunds and bank debits, along with webhook guidance for delayed payment outcomes and order fulfillment (L7–L24, L404–L408, L647–L649, L928–L934, L1323–L1365).",
+          "details": "- **Test environment and credentials.** The guide required test API keys for every card and non-card test API call, including interactive tests. It prohibited using real card details and cited the Stripe Services Agreement prohibition on testing in live mode with real payment method details. Independent scenarios that depended on card state called for separate test cards (L26–L34, L928–L930).\n- **Interactive and coded tests.** Interactive forms accepted test numbers with a valid future expiry and a three-digit CVC, or four digits for American Express. For code, Stripe recommended a `PaymentMethod` such as `pm_card_visa`. Direct use of card numbers in API calls or server-side code, even during testing, could leave the integration out of PCI compliance at launch. A `PaymentMethod` was unattached to a Customer by default (L36–L54).\n- **Going live.** Test keys could not process live payments. The guide called for replacing both test publishable and secret keys with live keys, storing live keys in a secrets vault or environment variables and keeping them out of source code and configuration files checked into version control (L56–L58).\n- **Card and location inputs.** The tables grouped numbers, PaymentMethods and tokens by brand and co-brand (L60–L150) and issuer country (L152–L374). Issuer country could affect cross-border fees even in testing. The Europe and Middle East examples simulated success without authentication, so the guide recommended separate 3DS tests (L64, L156). Location-formatted emails used `+location_XX` with a two-letter country code for Checkout Sessions, Payment Links and pricing tables. The example used `customer_email` for Checkout and the `prefilled_email` URL parameter for Payment Links (L376–L382). HSA and FSA inputs appear at L384–L402.\n- **Declines and fraud checks.** The issuer-decline tables paired inputs with error and decline codes. Those cards could not attach to a Customer. The separate `pm_card_chargeCustomerFail` example attached successfully and failed when charged (L404–L447, L449–L476). Omitting a CVC or postal code skipped the corresponding Radar check. The guide distinguished an always-blocked card from outcomes dependent on Radar settings, enabled controls or custom rules (L478–L534, L536–L636). Invalid-data tests needed no special card (L638–L645).\n- **Disputes.** With default account settings, the fraudulent dispute examples distinguished disputes created during the request from those created shortly after payment success. A separate partial-refund example generated a dispute only for the unrefunded amount (L647–L666). The evidence values simulated winning, losing or escalating an inquiry to a chargeback, with different account credits and debits. The API used `uncategorized_text`, while the Dashboard and Connect embedded components used Additional information (L698–L709). Visa RDR and Ethoca prevention depended on Dispute Resolution enrollment, and the Verifi CE3 block depended on Dispute Deflection enrollment. Without the corresponding enrollment, the test created a dispute (L711–L739).\n- **Refunds and balances.** The guide described live refunds as asynchronous. Special test inputs simulated `pending` becoming `succeeded` with `refund.updated`, or `succeeded` becoming `failed` with `refund.failed`. Other test cards produced immediate, stable refund success. Card refund cancellation was Dashboard-only, with a 30-minute test window and a short, unspecified live window (L741–L768). Separate US and international examples bypassed the pending test balance (L770–L795).\n- **3D Secure 2.** Defined authentication scenarios required the dedicated cards. Other test cards could bypass additional steps with `attempt_acknowledged`. Payments created directly in the Dashboard did not trigger 3DS redirects. The guide directed testers to their own front end or an API call (L797–L805, L831–L833). Card `4000002500003155` still required on-session authentication after setup, while setup removed its off-session requirement. The separately documented `pm_card_authenticationRequiredOnSetup` required authentication for every payment before setup and none afterward (L815, L824). Other examples covered declines after successful authentication, lookup errors, unenrolled cards and unsupported authentication (L818–L827, L829–L873). The mobile challenge cards triggered their special prompts only in mobile payments (L875–L884).\n- **In-person verification.** The PIN examples distinguished offline chip verification from online issuer verification. In the SCA retry scenarios the initial contactless charge failed, then the reader prompted for card insertion and PIN entry. The resulting charge recorded `offline_pin` or `online_pin` (L895–L915).\n- **Events and request limits.** Sandbox actions could generate real events for a configured destination. The CLI or Visual Studio Code could also trigger events, and individual CLI triggers tested a handler without running a full payment flow (L917–L922, L1409–L1425). Stripe advised against load testing in test environments, where rate limits were stricter than in live mode, and recommended reducing request frequency after `429` errors (L24, L924–L926).\n- **ACH Direct Debit.** Sandbox mandate and microdeposit emails required account setup and the `+test_email` suffix after collecting bank details and accepting a mandate (L938–L946). Accounts that automatically succeeded or failed required verification before completion. The microdeposit table distinguished successful verification, exhausted attempts and timeout (L967–L977). The guide described instant test settlement into the available test balance, while live settlement could take multiple days (L979–L981).\n- **Bank debit timing.** The general webhook table described `payment_intent.processing` followed by `payment_intent.succeeded` or `payment_intent.payment_failed`, with roughly three-minute delays for designated test accounts. Its `9` prefix or suffix guidance did not determine every account’s outcome. ACH account `000000000009` specifically stayed in `processing` indefinitely for cancellation testing (L948–L965, L1371–L1380).\n- **SEPA Direct Debit.** The guide used a test PaymentMethod with `confirmSepaDebitPayment`. Country-specific IBAN and token tables ran from AT through GB (L983–L1273). Delayed examples took at least three minutes. Revocation moved the PaymentIntent from `processing` to `requires_payment_method` with `debit_not_authorized`, made the mandate inactive and required a new mandate before retrying. Separate inline IBAN examples failed PaymentMethod creation with `bank_account_unusable` for SetupIntents and PaymentIntents (L990–L1003, L1260–L1273).\n- **Bacs Direct Debit.** Unauthorized debits made the mandate inactive and the PaymentMethod unusable. Insufficient funds left both available for reuse. Bank refusal could inactivate a mandate immediately after successful PaymentMethod creation, while an invalid account number failed setup before details were collected. The guide recommended three-minute delays to approximate live processing over several days. Default customer debit notifications were absent in sandboxes (L1275–L1295).\n- **AU BECS Direct Debit.** The examples used BSB `000000` and `confirmAuBecsDebitPayment`. Closed or missing accounts and unauthorized debits inactivated mandates. A `refer_to_customer` failure left the mandate active. The table also covered delayed outcomes, disputes and volume limits (L1297–L1317).\n- **Delayed outcomes and fulfillment.** The guide described outcomes arriving after minutes in a sandbox or several business days in live mode. A bank debit could move from `processing` to `succeeded` or `requires_payment_method`. The server was to use webhooks for fulfillment and display a pending state on return when appropriate. Failure called for customer notification and a new payment method. Cancellation meant no fulfillment. Checkout also emitted session-level asynchronous success and failure events (L1323–L1339, L1350–L1365, L1427).\n- **Vouchers.** The general lifecycle described `requires_action` while the customer could pay out of band, followed by `processing` while awaiting the outcome, then `succeeded` or `requires_payment_method` (L1341–L1348). The expected webhook sequence included `payment_intent.processing` between `payment_intent.requires_action` and the final success or failure event for Multibanco. Boleto, OXXO and Konbini listed the final event directly after `payment_intent.requires_action` (L1382–L1391).\n- **Redirects and missing email patterns.** Timing depended on the method and configuration. Pay by Bank usually resolved after redirect. BLIK could fail later through a bank decline or timeout, or immediately for an expired or invalid code without a delayed webhook (L1393–L1407, L1449–L1450). The capture referred to voucher and BLIK email patterns without supplying the respective test sections. It named `expire_immediately` and `fill_never` only where available (L1319–L1323, L1386, L1402–L1407, L1431). Redirect tests required enabling a supported method in the testing environment and displaying payment status at `return_url` (L1471–L1482).\n- **Physical and digital goods.** Physical goods had to wait for `payment_intent.succeeded`. Speculative digital access during `processing` required revocation on a later `payment_intent.payment_failed`. Mobile PaymentSheet required `allowsDelayedPaymentMethods` to display delayed methods. Sheet completion left the payment outcome unresolved, and the guide instructed fulfillment only after the success event (L1427–L1433).\n- **Link account privacy.** The guide warned against storing real user data in sandbox Link accounts. Because they were associated with the publishable key, testers were to treat them as publicly available. Fixed sandbox passcodes simulated invalid codes, expiry and exhausted attempts, with other six-digit values indicating success (L1452–L1465).",
+          "concept_note": "General sandbox payment testing guide covering test inputs, authentication, declines, disputes, bank debit mandates and webhook-driven fulfillment.",
+          "warnings": [
+            "The capture referenced method-specific voucher and BLIK email patterns without providing the corresponding test sections (L1386, L1402–L1407, L1431).",
+            "The card number and PaymentMethod labeled “Authenticate unless set up” had different documented post-setup authentication requirements (L815, L824).",
+            "The general delayed-account numbering description did not establish the outcome of individual accounts, including the indefinitely processing ACH example (L963, L1373)."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "testing",
+          "start": 1798261402.314158,
+          "end": 1798261440.167526,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 37.853368043899536,
+          "bytes": 165748,
+          "usage": {
+            "input_tokens": 54767,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 112,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "44e6ccf036c51b5dcb468af9172332a214d352a021c69e3ecf22a2de9b8bb228",
+          "session_sha256": "84e5e29ac2a8136a4d1a68316e59b8bc87bd20b6ad254bd02b80a3cf0f89855e",
+          "answer_sha256": "0afdbb63c8811153cb0fa41b44adb0ecad98aa09ef6a5bd145f86e98bbd2a7f8"
+        },
+        "result": {
+          "job_id": "testing",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately reflects the complete capture and preserves the material warnings, environment distinctions, enrollment dependencies, differing authentication requirements, bank debit exceptions and method-specific webhook sequences. It explicitly identifies the missing email-pattern sections. All five quotes match the supplied evidence. The proposed reciprocal source link is accurate and belongs under Sources in the Stripe integration testing concept.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "testing"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "testing",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Testing payment integrations\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/testing\"\nraw_files:\n  - \"stripe-testing-2026-11-07.md\"\ntags: [stripe, testing]\n---\n\n## Overview\n\nThe November 7, 2026 testing guide described how to simulate card and non-card payments in isolated sandboxes without moving funds. It supplied test inputs for successful payments, declines, fraud checks, authentication, disputes, refunds and bank debits, along with webhook guidance for delayed payment outcomes and order fulfillment (L7–L24, L404–L408, L647–L649, L928–L934, L1323–L1365).\n\n## Key takeaways and detail locators\n\n- **Test environment and credentials.** The guide required test API keys for every card and non-card test API call, including interactive tests. It prohibited using real card details and cited the Stripe Services Agreement prohibition on testing in live mode with real payment method details. Independent scenarios that depended on card state called for separate test cards (L26–L34, L928–L930).\n- **Interactive and coded tests.** Interactive forms accepted test numbers with a valid future expiry and a three-digit CVC, or four digits for American Express. For code, Stripe recommended a `PaymentMethod` such as `pm_card_visa`. Direct use of card numbers in API calls or server-side code, even during testing, could leave the integration out of PCI compliance at launch. A `PaymentMethod` was unattached to a Customer by default (L36–L54).\n- **Going live.** Test keys could not process live payments. The guide called for replacing both test publishable and secret keys with live keys, storing live keys in a secrets vault or environment variables and keeping them out of source code and configuration files checked into version control (L56–L58).\n- **Card and location inputs.** The tables grouped numbers, PaymentMethods and tokens by brand and co-brand (L60–L150) and issuer country (L152–L374). Issuer country could affect cross-border fees even in testing. The Europe and Middle East examples simulated success without authentication, so the guide recommended separate 3DS tests (L64, L156). Location-formatted emails used `+location_XX` with a two-letter country code for Checkout Sessions, Payment Links and pricing tables. The example used `customer_email` for Checkout and the `prefilled_email` URL parameter for Payment Links (L376–L382). HSA and FSA inputs appear at L384–L402.\n- **Declines and fraud checks.** The issuer-decline tables paired inputs with error and decline codes. Those cards could not attach to a Customer. The separate `pm_card_chargeCustomerFail` example attached successfully and failed when charged (L404–L447, L449–L476). Omitting a CVC or postal code skipped the corresponding Radar check. The guide distinguished an always-blocked card from outcomes dependent on Radar settings, enabled controls or custom rules (L478–L534, L536–L636). Invalid-data tests needed no special card (L638–L645).\n- **Disputes.** With default account settings, the fraudulent dispute examples distinguished disputes created during the request from those created shortly after payment success. A separate partial-refund example generated a dispute only for the unrefunded amount (L647–L666). The evidence values simulated winning, losing or escalating an inquiry to a chargeback, with different account credits and debits. The API used `uncategorized_text`, while the Dashboard and Connect embedded components used Additional information (L698–L709). Visa RDR and Ethoca prevention depended on Dispute Resolution enrollment, and the Verifi CE3 block depended on Dispute Deflection enrollment. Without the corresponding enrollment, the test created a dispute (L711–L739).\n- **Refunds and balances.** The guide described live refunds as asynchronous. Special test inputs simulated `pending` becoming `succeeded` with `refund.updated`, or `succeeded` becoming `failed` with `refund.failed`. Other test cards produced immediate, stable refund success. Card refund cancellation was Dashboard-only, with a 30-minute test window and a short, unspecified live window (L741–L768). Separate US and international examples bypassed the pending test balance (L770–L795).\n- **3D Secure 2.** Defined authentication scenarios required the dedicated cards. Other test cards could bypass additional steps with `attempt_acknowledged`. Payments created directly in the Dashboard did not trigger 3DS redirects. The guide directed testers to their own front end or an API call (L797–L805, L831–L833). Card `4000002500003155` still required on-session authentication after setup, while setup removed its off-session requirement. The separately documented `pm_card_authenticationRequiredOnSetup` required authentication for every payment before setup and none afterward (L815, L824). Other examples covered declines after successful authentication, lookup errors, unenrolled cards and unsupported authentication (L818–L827, L829–L873). The mobile challenge cards triggered their special prompts only in mobile payments (L875–L884).\n- **In-person verification.** The PIN examples distinguished offline chip verification from online issuer verification. In the SCA retry scenarios the initial contactless charge failed, then the reader prompted for card insertion and PIN entry. The resulting charge recorded `offline_pin` or `online_pin` (L895–L915).\n- **Events and request limits.** Sandbox actions could generate real events for a configured destination. The CLI or Visual Studio Code could also trigger events, and individual CLI triggers tested a handler without running a full payment flow (L917–L922, L1409–L1425). Stripe advised against load testing in test environments, where rate limits were stricter than in live mode, and recommended reducing request frequency after `429` errors (L24, L924–L926).\n- **ACH Direct Debit.** Sandbox mandate and microdeposit emails required account setup and the `+test_email` suffix after collecting bank details and accepting a mandate (L938–L946). Accounts that automatically succeeded or failed required verification before completion. The microdeposit table distinguished successful verification, exhausted attempts and timeout (L967–L977). The guide described instant test settlement into the available test balance, while live settlement could take multiple days (L979–L981).\n- **Bank debit timing.** The general webhook table described `payment_intent.processing` followed by `payment_intent.succeeded` or `payment_intent.payment_failed`, with roughly three-minute delays for designated test accounts. Its `9` prefix or suffix guidance did not determine every account’s outcome. ACH account `000000000009` specifically stayed in `processing` indefinitely for cancellation testing (L948–L965, L1371–L1380).\n- **SEPA Direct Debit.** The guide used a test PaymentMethod with `confirmSepaDebitPayment`. Country-specific IBAN and token tables ran from AT through GB (L983–L1273). Delayed examples took at least three minutes. Revocation moved the PaymentIntent from `processing` to `requires_payment_method` with `debit_not_authorized`, made the mandate inactive and required a new mandate before retrying. Separate inline IBAN examples failed PaymentMethod creation with `bank_account_unusable` for SetupIntents and PaymentIntents (L990–L1003, L1260–L1273).\n- **Bacs Direct Debit.** Unauthorized debits made the mandate inactive and the PaymentMethod unusable. Insufficient funds left both available for reuse. Bank refusal could inactivate a mandate immediately after successful PaymentMethod creation, while an invalid account number failed setup before details were collected. The guide recommended three-minute delays to approximate live processing over several days. Default customer debit notifications were absent in sandboxes (L1275–L1295).\n- **AU BECS Direct Debit.** The examples used BSB `000000` and `confirmAuBecsDebitPayment`. Closed or missing accounts and unauthorized debits inactivated mandates. A `refer_to_customer` failure left the mandate active. The table also covered delayed outcomes, disputes and volume limits (L1297–L1317).\n- **Delayed outcomes and fulfillment.** The guide described outcomes arriving after minutes in a sandbox or several business days in live mode. A bank debit could move from `processing` to `succeeded` or `requires_payment_method`. The server was to use webhooks for fulfillment and display a pending state on return when appropriate. Failure called for customer notification and a new payment method. Cancellation meant no fulfillment. Checkout also emitted session-level asynchronous success and failure events (L1323–L1339, L1350–L1365, L1427).\n- **Vouchers.** The general lifecycle described `requires_action` while the customer could pay out of band, followed by `processing` while awaiting the outcome, then `succeeded` or `requires_payment_method` (L1341–L1348). The expected webhook sequence included `payment_intent.processing` between `payment_intent.requires_action` and the final success or failure event for Multibanco. Boleto, OXXO and Konbini listed the final event directly after `payment_intent.requires_action` (L1382–L1391).\n- **Redirects and missing email patterns.** Timing depended on the method and configuration. Pay by Bank usually resolved after redirect. BLIK could fail later through a bank decline or timeout, or immediately for an expired or invalid code without a delayed webhook (L1393–L1407, L1449–L1450). The capture referred to voucher and BLIK email patterns without supplying the respective test sections. It named `expire_immediately` and `fill_never` only where available (L1319–L1323, L1386, L1402–L1407, L1431). Redirect tests required enabling a supported method in the testing environment and displaying payment status at `return_url` (L1471–L1482).\n- **Physical and digital goods.** Physical goods had to wait for `payment_intent.succeeded`. Speculative digital access during `processing` required revocation on a later `payment_intent.payment_failed`. Mobile PaymentSheet required `allowsDelayedPaymentMethods` to display delayed methods. Sheet completion left the payment outcome unresolved, and the guide instructed fulfillment only after the success event (L1427–L1433).\n- **Link account privacy.** The guide warned against storing real user data in sandbox Link accounts. Because they were associated with the publishable key, testers were to treat them as publicly available. Fixed sandbox passcodes simulated invalid codes, expiry and exhausted attempts, with other six-digit values indicating success (L1452–L1465).\n\n## Related\n\n- [[stripe]]\n- [[stripe-testing]]\n\n## Raw Sources\n\n- [[raw/stripe-testing-2026-11-07|testing · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Card-level state from one test can affect later tests that use the same card.",
+            "location": "L30"
+          },
+          {
+            "text": "We don’t recommend using card numbers directly in API calls or server-side code, even in testing environments.",
+            "location": "L46"
+          },
+          {
+            "text": "Your Radar settings determine which risk factors cause it to block a payment.",
+            "location": "L482"
+          },
+          {
+            "text": "The payment stays in processing indefinitely.",
+            "location": "L963"
+          },
+          {
+            "text": "Don’t rely on a client-side callback or redirect to determine the final status for these payment methods. Always use webhooks to drive fulfillment.",
+            "location": "L1329"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "testing",
+              "target_path": "wiki/concepts/stripe-testing.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-testing]] — General sandbox payment testing guide covering test inputs, authentication, declines, disputes, bank debit mandates and webhook-driven fulfillment.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The capture referenced method-specific voucher and BLIK email patterns without providing the corresponding test sections (L1386, L1402–L1407, L1431).",
+                "The card number and PaymentMethod labeled “Authenticate unless set up” had different documented post-setup authentication requirements (L815, L824).",
+                "The general delayed-account numbering description did not establish the outcome of individual accounts, including the indefinitely processing ACH example (L963, L1373)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-testing-2026-11-07.md",
+        "raw_sha256": "7d768985821be4e7b926eb2355cbb9496d9b111aff7f478782b77ab797420a69",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Card-level state from one test can affect later tests that use the same card.",
+          "line": 30
+        },
+        {
+          "text": "We don’t recommend using card numbers directly in API calls or server-side code, even in testing environments.",
+          "line": 46
+        },
+        {
+          "text": "Your Radar settings determine which risk factors cause it to block a payment.",
+          "line": 482
+        },
+        {
+          "text": "The payment stays in processing indefinitely.",
+          "line": 963
+        },
+        {
+          "text": "Don’t rely on a client-side callback or redirect to determine the final status for these payment methods. Always use webhooks to drive fulfillment.",
+          "line": 1329
+        }
+      ],
+      "input": {
+        "job_id": "testing",
+        "canonical_url": "https://docs.stripe.com/testing",
+        "raw_path": "raw/stripe-testing-2026-11-07.md",
+        "raw_sha256": "7d768985821be4e7b926eb2355cbb9496d9b111aff7f478782b77ab797420a69",
+        "complete_lines": [
+          1,
+          1490
+        ],
+        "target": "wiki/sources/source-stripe-testing.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-testing.md",
+        "concept_sha256": "2275cde4e36dd3a41e8078da1a256df0449675803ac0a4cb742054b1ea40bd5b",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

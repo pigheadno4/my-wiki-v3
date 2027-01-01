@@ -1,0 +1,86 @@
+{
+  "job_id": "api-financial-connections-accounts-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/financial_connections/accounts/object",
+  "raw_path": "raw/stripe-api-financial-connections-accounts-object-2026-11-07.md",
+  "raw_sha256": "8505282b355b8206f9c35be4a76ff8b3e7b03f84efb128bb69eff0bdcfe8f34a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 120
+    },
+    {
+      "start": 121,
+      "end": 174
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The most recent information about the account’s balance.",
+      "location": "raw/stripe-api-financial-connections-accounts-object-2026-11-07.md:53"
+    },
+    {
+      "text": "The list of permissions granted by this account.",
+      "location": "raw/stripe-api-financial-connections-accounts-object-2026-11-07.md:95"
+    },
+    {
+      "text": "Stripe cannot retrieve data from the Account.",
+      "location": "raw/stripe-api-financial-connections-accounts-object-2026-11-07.md:119"
+    },
+    {
+      "text": "The list of data refresh subscriptions requested on this account.",
+      "location": "raw/stripe-api-financial-connections-accounts-object-2026-11-07.md:159"
+    },
+    {
+      "text": "A `link` PaymentMethod can be created.",
+      "location": "raw/stripe-api-financial-connections-accounts-object-2026-11-07.md:168"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 239–247 and 743–750",
+      "finding": "Routes Financial Connections context via ACH guides and verification concept; no dedicated Account object entry found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-accept-payment.md",
+      "scope": "Lines 19–29",
+      "finding": "Existing route preserves permission boundaries and access to a Financial Connections ID via an expanded PaymentMethod after a successful link."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-set-up-payment.md",
+      "scope": "Lines 25–32",
+      "finding": "Shows separate payment_method and balances permissions and absence of the linked resource for manual microdeposit flow."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "Lines 27–42",
+      "finding": "Gives linking and ACH verification context without connection-status or refresh schema authority."
+    }
+  ],
+  "findings": [
+    "Financial Connections Account describes an institution account and its link status, granted permissions, data refresh state and supported PaymentMethod types.",
+    "Active means Stripe can retrieve data, inactive means it cannot, disconnected means the connection was terminated through the API or by the user.",
+    "Granted permissions, requested periodic transaction refresh, supported PaymentMethod types and latest refresh state are distinct fields. Balance information is the most recent known information, with no live balance guarantee."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The ACH documentation covers account linking and permission selection, but lacks an interpretation route for link status, supported payment creation types, refresh attempts and optional returned data. Incorrectly assuming an active link grants a permission or means fresh data could affect payment or data-access decisions.",
+  "proposed_routing": "Add a dated Financial Connections Account API source under a Financial Connections section of stripe-index. Link from ACH verification and the existing ACH data-scope guides while keeping institution-link, permission and refresh semantics distinct.",
+  "uncertainties": [
+    "The capture provides no refresh execution inputs or result details, data-age guarantee, status transition order, account eligibility or API-version pin. The nested attribute links are navigation.",
+    "The example is labeled test and active with no listed grants and null balance, and does not prove a live payment or available balance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/financial_connections/accounts/object describes a financial_connections.account and its optional account-holder, numbers, balance and most recent balance refresh attempt fields (raw lines 38-56). Ownership and its refresh are optional. Granted permissions separately cover balances, ownership, payment method creation and transactions. Active means Stripe can retrieve data, inactive means it cannot, and disconnected records an API or end-user termination (raw lines 88-119). Requested transaction refresh subscriptions, supported link/us_bank_account PaymentMethod types and the latest transaction refresh attempt state are distinct (raw lines 158-174). The illustrative test object is active with empty permissions, null balance, and us_bank_account capability (raw lines 9-36). It gives no live data freshness, endpoint failure, reactivation transition, account eligibility or API-version proof.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/financial_connections/accounts/object. wiki/index.md → wiki/stripe-index.md routes to stripe-ach-direct-debit and related Accept/Set up ACH sources for verification and permission selection. Those routes do not provide the factual response distinctions needed to interpret a linked account: active/inactive/disconnected and granted permissions (raw lines 88-119), plus refresh subscriptions, supported PaymentMethod creation and refresh state (raw lines 158-174). Add a dated Financial Connections Account entry linked from those routes. Preserve nullable and latest-attempt qualifications and the test nature of the example (raw lines 9-36 and raw lines 46-56). Linked nested details are navigation and no data request, status change or payment outcome is proven."
+  }
+}

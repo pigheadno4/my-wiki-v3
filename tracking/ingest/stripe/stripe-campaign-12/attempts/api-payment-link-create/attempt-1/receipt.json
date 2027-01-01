@@ -1,0 +1,78 @@
+{
+  "job_id": "api-payment-link-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-link/create",
+  "raw_path": "raw/stripe-api-payment-link-create-2026-11-07.md",
+  "raw_sha256": "f15612e7be82410aec98e18fd64370bfd1817af41f6e10c796fb559dff1d5b7b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 281
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Up to 20 line items are supported.",
+      "location": "raw/stripe-api-payment-link-create-2026-11-07.md:99"
+    },
+    {
+      "text": "Can only be applied when there are no line items with recurring prices.",
+      "location": "raw/stripe-api-payment-link-create-2026-11-07.md:108"
+    },
+    {
+      "text": "There is a maximum of 20 combined line items and optional items.",
+      "location": "raw/stripe-api-payment-link-create-2026-11-07.md:167"
+    },
+    {
+      "text": "Can only be set in `subscription` mode. Defaults to `always`.",
+      "location": "raw/stripe-api-payment-link-create-2026-11-07.md:175"
+    },
+    {
+      "text": "Returns the payment link.",
+      "location": "raw/stripe-api-payment-link-create-2026-11-07.md:281"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The provider index is the route to Payment Links."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 24–39, 132–140, 1108–1117",
+      "finding": "Separately indexes general Payment Links docs, concept and Managed Payments use."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-links.md",
+      "scope": "lines 59–75",
+      "finding": "API guide route lists fixed and customer-defined pricing and a dated Connect update scope; it omits the create API's composite item limit and fee split."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-links.md",
+      "scope": "lines 49–56 and 84–86",
+      "finding": "Covers API example, delayed clearance and ten optional items. It gives twenty flat-rate line items, without an explicit ten optional and twenty combined create contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-managed-payments-payment-links.md",
+      "scope": "lines 58–74",
+      "finding": "Lists Managed Payments create exclusions including Connect fee fields, independent of their presence in the general create reference."
+    }
+  ],
+  "findings": [
+    "POST /v1/payment_links requires line_items and returns the Payment Link. The dated recurring Price prerequisite belongs to this example; it is not a universal requirement to pre-create a recurring Price.",
+    "The documented caps are 20 line items, 10 optional items and 20 total across both groups. Optional items may use one-time or recurring Prices. A supplied currency must be supported by each line-item Price.",
+    "Fixed application fees exclude any recurring line item; percentage fees need at least one recurring item and use 0–100 with at most two decimal places. subscription_data also needs a recurring item.",
+    "Link metadata automatically copies to resulting Checkout Sessions. Payment-method collection can only be set in subscription mode, defaults to always, and if_required skips collection at zero due; payment_intent_data applies to payment-mode sessions and post-purchase invoices to one-time payments."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The general guide already explains basic creation. The endpoint adds consequential validation and downstream behavior for combined item counting, recurring versus fixed fee selection and metadata propagation.",
+  "proposed_routing": "Index a Payment Link Create API reference under the Payment Links API family and link it under API Key Details in the existing concept, beside the general creation guide and Managed Payments scope.",
+  "uncertainties": [
+    "Exact validation response for invalid combinations, limits or currency and account eligibility are outside the capture. The 2026-10-28.endive test response illustrates a link object, without proving live checkout or payment completion."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-link/create documents POST /v1/payment_links. Its 2026-10-28.endive fixture first creates a monthly Price and then uses its ID with quantity one; that is the shown setup, while required line_items is the endpoint contract (raw lines 9-24, raw lines 96-99). It returns the Payment Link (raw line 281). The limit is 20 line items, up to 10 optional one-time or recurring items and 20 combined; a supplied currency must be supported by every line-item Price (raw line 99, raw lines 128-129, raw lines 166-167). Fixed application_fee_amount requires no recurring items; application_fee_percent requires at least one recurring item and is a 0–100 non-negative number with at most two decimal places (raw lines 107-111). The subscription_data setting requires a recurring item (raw lines 270-271). Link metadata is copied to created Checkout Sessions (raw lines 157-158). Configurable payment_method_collection is subscription-only, defaults to always, and if_required skips collection when nothing is due. One-time payments can generate a post-purchase Invoice (raw lines 151-152, raw lines 172-183). Exact invalid-request responses and checkout eligibility are unspecified.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment-link/create. The existing Payment Links overview and concept describe basic creation, fixed versus variable pricing and optional items, but lack the combined item cap, recurring versus nonrecurring application fee rules, and metadata copy boundary (raw lines 98-111, raw lines 157-167). Route an API-specific Create entry from the Stripe index and Payment Links concept. These constraints and the subscription-only collection behavior are factual (raw lines 172-183). Query tabs, linked guides and related object references are navigation beyond the definitions provided. Preserve the recurring Price as the versioned fixture (raw lines 9-24), and keep test-mode and example response values scoped (raw lines 67-92). The general API exposes fees and Managed Payments settings; it does not override the existing Managed Payments guide's separate eligibility and unsupported-field rules (raw lines 107-111, raw lines 154-155)."
+  }
+}

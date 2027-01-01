@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0219",
+    "stage": "source",
+    "raw_sha256": "3c8d2d34ba7b65bf2dc777dcf03e4a102eca8ddc35512ae5cdbb57551a8aaef0",
+    "result_sha256": "4e221f91b30553e59d14305ce85d3cb1b0760818fc21c526dbf9433eace12f6b",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0219",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-credit-notes-create.md",
+    "canonical_url": "https://docs.stripe.com/api/credit_notes/create",
+    "raw_path": "raw/stripe-api-credit-notes-create-2026-12-29.md",
+    "raw_sha256": "3c8d2d34ba7b65bf2dc777dcf03e4a102eca8ddc35512ae5cdbb57551a8aaef0",
+    "concept": "stripe-subscriptions-invoices",
+    "source_baseline": "17835c81784d1678d7be9cf05c0ef71ba43fba206bddb651789ab0afac66d43e",
+    "concept_baseline": "763ba2027aa328520bc7f10188fbbba8ce8e282ad9e95fd7b90ecc9746f8561a"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0219",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Create a Credit Note\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/credit_notes/create\"\nraw_files:\n  - \"stripe-api-credit-notes-create-2026-12-29.md\"\n  - \"stripe-api-credit-notes-create-2026-11-07.md\"\ntags: [stripe, billing, invoicing, credit-notes, refunds, api]\n---\n\n## December 29, 2026 · Create a credit note\n\n`POST /v1/credit_notes` issues a credit note against a finalized invoice. Supply the invoice ID and one of `amount`, `lines`, or `shipping_cost`.\n\n- The credit first reduces `amount_remaining` and `amount_due` to no less than zero. Allocate the excess `post_payment_amount` in full across new or linked refunds, customer balance credit, or credit outside Stripe. Customer balance credit applies when the next invoice is finalized.\n- Multiple notes are allowed. Stripe subtracts separate Refund API refunds from the maximum creditable amount. If using both paths, keep the combined total within the invoice’s paid amount.\n\nOn 2026-11-07, the `2026-10-28.endive` curl example sent only `invoice` (lines 28–35). On 2026-12-29, the `2026-12-16.endive` example adds a trailing colon to the curl credential and supplies an `invoice_line_item` ID and quantity of 1 through `lines` (lines 28–38). This fills the earlier example’s missing credit input. The documented alternatives and success result are unchanged (2026-11-07 lines 97–103, 156–158 and 2026-12-29 lines 100–106, 159–161).\n\nEvidence — [[raw/stripe-api-credit-notes-create-2026-12-29|Create a credit note, December 29]] · 2026-12-29 lines 7–17 cover allocation and refund limits, 19–38 show setup and the request, 40–98 show the test-mode response, and 100–161 cover parameters and the success result.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] REST reference documents `POST /v1/credit_notes` to adjust a **finalized invoice**. Pass the invoice ID and provide one of `amount`, `lines`, or `shipping_cost`. Monetary integers are in the smallest currency unit. When `shipping_cost` contains the invoice's shipping rate, it is included in the credit note (raw lines 5–7, 28–35, 97–106, 120–127, 129–130, 147–154).\n\n## Credit allocation and existing refunds\n\n- **Pre-payment**: The credit note first reduces `amount_remaining` and `amount_due` down to zero at most. The reduction is recorded as `pre_payment_amount`.\n- **Post-payment**: Allocate any excess to new or linked refunds (`refund_amount` or `refunds`), customer balance credit (`credit_amount`), or credit recorded outside Stripe (`out_of_band_amount`). The allocations must sum to `post_payment_amount`. Customer balance credit applies automatically when the customer's next invoice is finalized.\n- **Multiple credit notes and separate refunds**: Each note can increase the pre-payment total, post-payment total, or both, based on the invoice's remaining amount at creation. The API subtracts separately created Refund API amounts from the maximum creditable amount to keep their combined total within the invoice amount. For integrations that use both paths, Stripe specifically says to keep the combined total within the invoice's **paid amount** (raw lines 7–17).\n\n- [[raw/stripe-changelog-2019-12-03-post-payment-credit-note-requirement-2026-11-07]] — 2019-12-03 archived Stripe API reference. Historical post-payment Credit Note allocation rules.\n\n- [[source-stripe-api-invoices-attach-payment#October 2025 Clover attaching Payment Records to invoices]] — 2025-10-29.clover reference. Dated Payment Record attachment and related Credit Note and InvoicePayment changes.\n\n- [[source-stripe-invoicing-dashboard-credit-notes#November 2026 Dashboard invoice credit notes]] — Dashboard credit note creation, refunds and customer credit scope.\n\n- [[source-stripe-invoicing-integration-programmatic-credit-notes#Credit basis and invoice status]] — Programmatic credit allocation, voiding and distinct negative invoice adjustments.\n\n- [[source-stripe-invoicing-partial-payments#November 2026 Stripe invoice partial payments]] — Invoice partial payment workflow, separate payment states and overpayment remedies.\n\n## Request and response locators\n\n- Raw lines 19–35 create a Customer and Invoice for the versioned `2026-10-28.endive` example, then send only `invoice`. The example omits invoice finalization and the documented credit input. Raw lines 37–95 illustrate an issued test-mode pre-payment credit note.\n- Raw lines 97–154 cover credit amounts, effective date and PDF memo, email selection, refund links, and the conditional credit-basis fields. Raw lines 156–158 document the credit note response on success.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-credit-note-email-type-2026-11-07]] — Acacia Credit Note email type scope.\n\n- [[source-stripe-api-credit-notes-line-item#March 2026 Dahlia Credit Note line item metadata]] — 2026-03-25.dahlia reference. Dated Credit Note line item metadata and exact limits.\n\n- [[source-stripe-invoicing-taxes-manual-tax-amounts]] — November 2026 Stripe guide — Use tax amounts from unsupported systems with Stripe Billing.\n\n## Related\n\n- [[stripe-subscriptions-invoices]] — finalized invoice and billing lifecycle context\n- [[stripe-refunds]] — refund lifecycle and payment-method context\n\n## Raw Sources\n\n- [[raw/stripe-api-credit-notes-create-2026-12-29|December 29, 2026 · Create a credit note]]\n\n- [[raw/stripe-api-credit-notes-create-2026-11-07|2026-11-07 Create a credit note API reference]]\n",
+    "quotes": [
+      {
+        "text": "Issue a credit note to adjust the amount of a finalized invoice.",
+        "location": "L7"
+      },
+      {
+        "text": "-d \"lines[0][type]=invoice_line_item\"",
+        "location": "L35"
+      },
+      {
+        "text": "One of `amount`, `lines`, or `shipping_cost` must be provided.",
+        "location": "L106"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0219-route",
+          "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-credit-notes-create#December 29, 2026 · Create a credit note|Create a credit note]] — Stripe Credit Note Create REST reference for finalized invoices, credit allocation and refund limits, with a `2026-12-16.endive` line-item example.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-credit-notes-create-2026-12-29.md",
+    "raw_sha256": "3c8d2d34ba7b65bf2dc777dcf03e4a102eca8ddc35512ae5cdbb57551a8aaef0",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0219",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the finalized-invoice prerequisite, alternative credit inputs, allocation rules, separate refund limits and success result. The chapter and both answers correctly distinguish the revised December curl example from unchanged requirements. The first answer also identifies the omitted finalization step. All three quotes match their current locators. The reciprocal caption accurately scopes the operation and versioned example, and its destination matches the dated chapter. The local checks reported no findings, and independent review found no material conflict or omission.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0219-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:56:25+00:00",
+    "job": "S0219",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "afecb10452ac71f651552f0108cb7db3af100691d22fca0d3fa9355e5606361b",
+    "deadline": 165,
+    "bytes": 40233,
+    "thread_sha256": "714101db2d0be06cd2e16260df7c367b9147a3249b3a0396605c448caa9f75de",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18397,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 171,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:46+00:00",
+    "elapsed": 20.697842041030526,
+    "answer": "fda1f53176913da2a01606081d94d49010f196a0c7f5c7f9e7739e4adb852200"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:56:25+00:00",
+    "job": "S0219",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "afecb10452ac71f651552f0108cb7db3af100691d22fca0d3fa9355e5606361b",
+    "deadline": 165,
+    "bytes": 40233,
+    "thread_sha256": "714101db2d0be06cd2e16260df7c367b9147a3249b3a0396605c448caa9f75de",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18397,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 171,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:46+00:00",
+    "elapsed": 20.697842041030526,
+    "answer": "fda1f53176913da2a01606081d94d49010f196a0c7f5c7f9e7739e4adb852200"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Issue a credit note to adjust the amount of a finalized invoice."
+      },
+      {
+        "line": 35,
+        "text": "-d \"lines[0][type]=invoice_line_item\""
+      },
+      {
+        "line": 106,
+        "text": "One of `amount`, `lines`, or `shipping_cost` must be provided."
+      }
+    ],
+    "summary": "`POST /v1/credit_notes` issues a credit note against a finalized invoice. Supply the invoice ID and one of `amount`, `lines`, or `shipping_cost`.",
+    "details": "- The credit first reduces `amount_remaining` and `amount_due` to no less than zero. Allocate the excess `post_payment_amount` in full across new or linked refunds, customer balance credit, or credit outside Stripe. Customer balance credit applies when the next invoice is finalized.\n- Multiple notes are allowed. Stripe subtracts separate Refund API refunds from the maximum creditable amount. If using both paths, keep the combined total within the invoice’s paid amount.",
+    "change": "On 2026-11-07, the `2026-10-28.endive` curl example sent only `invoice` (lines 28–35). On 2026-12-29, the `2026-12-16.endive` example adds a trailing colon to the curl credential and supplies an `invoice_line_item` ID and quantity of 1 through `lines` (lines 28–38). This fills the earlier example’s missing credit input. The documented alternatives and success result are unchanged (2026-11-07 lines 97–103, 156–158 and 2026-12-29 lines 100–106, 159–161).",
+    "locator": "2026-12-29 lines 7–17 cover allocation and refund limits, 19–38 show setup and the request, 40–98 show the test-mode response, and 100–161 cover parameters and the success result.",
+    "caption": "Stripe Credit Note Create REST reference for finalized invoices, credit allocation and refund limits, with a `2026-12-16.endive` line-item example.",
+    "definition": "",
+    "answers": [
+      "To adjust a finalized invoice, call `POST /v1/credit_notes` with `invoice` and one of `amount`, `lines`, or `shipping_cost`. Specify `amount` in the smallest currency unit. The `2026-12-16.endive` example credits one unit of an invoice line and its setup omits finalization. Success returns a credit note object (2026-12-29 lines 7, 19–38, 100–106, 123–124, 156–161). The note first reduces `amount_remaining` and `amount_due` without going below zero. Allocate all excess across refunds, customer balance credit or outside credit. If also using the Refund API separately, keep combined credits and refunds within the invoice’s paid amount (lines 7–17).",
+      "The 2026-11-07 `2026-10-28.endive` curl example sent only `invoice` (lines 28–35). The 2026-12-29 `2026-12-16.endive` example adds a trailing colon to the curl credential and supplies `lines[0][type]=invoice_line_item`, the invoice line ID and quantity 1 (lines 28–38). For a finalized invoice, use the applicable line ID and quantity when following that example, or supply `amount` or `shipping_cost` as appropriate. Both captures require a credit input and return a credit note on success. The example revision establishes no rollout or new line-item requirement (2026-11-07 lines 7, 97–103, 156–158 and 2026-12-29 lines 7, 100–106, 159–161)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:55:54+00:00",
+    "job": "S0219",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f8b4d7d2520bb04e034c7328a27cb8c52d232640214badcbd2c1ca9447f546bf",
+    "deadline": 165,
+    "bytes": 35070,
+    "thread_sha256": "badbc60d0cce1c78fe627412273228404131129541dfce701fbaec9253e984c9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16890,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 793,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:25+00:00",
+    "elapsed": 30.45982487499714,
+    "answer": "c8d3d6e552c3dcdca812ef8aaf6c272451cb5ece9a43d351cc3d0f13f0af60b3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:55:54+00:00",
+    "job": "S0219",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f8b4d7d2520bb04e034c7328a27cb8c52d232640214badcbd2c1ca9447f546bf",
+    "deadline": 165,
+    "bytes": 35070,
+    "thread_sha256": "badbc60d0cce1c78fe627412273228404131129541dfce701fbaec9253e984c9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16890,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 793,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:25+00:00",
+    "elapsed": 30.45982487499714,
+    "answer": "c8d3d6e552c3dcdca812ef8aaf6c272451cb5ece9a43d351cc3d0f13f0af60b3"
+  },
+  "source/approved.json": {
+    "job": "S0219",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0219",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Create a Credit Note\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/credit_notes/create\"\nraw_files:\n  - \"stripe-api-credit-notes-create-2026-12-29.md\"\n  - \"stripe-api-credit-notes-create-2026-11-07.md\"\ntags: [stripe, billing, invoicing, credit-notes, refunds, api]\n---\n\n## December 29, 2026 · Create a credit note\n\n`POST /v1/credit_notes` issues a credit note against a finalized invoice. Supply the invoice ID and one of `amount`, `lines`, or `shipping_cost`.\n\n- The credit first reduces `amount_remaining` and `amount_due` to no less than zero. Allocate the excess `post_payment_amount` in full across new or linked refunds, customer balance credit, or credit outside Stripe. Customer balance credit applies when the next invoice is finalized.\n- Multiple notes are allowed. Stripe subtracts separate Refund API refunds from the maximum creditable amount. If using both paths, keep the combined total within the invoice’s paid amount.\n\nOn 2026-11-07, the `2026-10-28.endive` curl example sent only `invoice` (lines 28–35). On 2026-12-29, the `2026-12-16.endive` example adds a trailing colon to the curl credential and supplies an `invoice_line_item` ID and quantity of 1 through `lines` (lines 28–38). This fills the earlier example’s missing credit input. The documented alternatives and success result are unchanged (2026-11-07 lines 97–103, 156–158 and 2026-12-29 lines 100–106, 159–161).\n\nEvidence — [[raw/stripe-api-credit-notes-create-2026-12-29|Create a credit note, December 29]] · 2026-12-29 lines 7–17 cover allocation and refund limits, 19–38 show setup and the request, 40–98 show the test-mode response, and 100–161 cover parameters and the success result.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] REST reference documents `POST /v1/credit_notes` to adjust a **finalized invoice**. Pass the invoice ID and provide one of `amount`, `lines`, or `shipping_cost`. Monetary integers are in the smallest currency unit. When `shipping_cost` contains the invoice's shipping rate, it is included in the credit note (raw lines 5–7, 28–35, 97–106, 120–127, 129–130, 147–154).\n\n## Credit allocation and existing refunds\n\n- **Pre-payment**: The credit note first reduces `amount_remaining` and `amount_due` down to zero at most. The reduction is recorded as `pre_payment_amount`.\n- **Post-payment**: Allocate any excess to new or linked refunds (`refund_amount` or `refunds`), customer balance credit (`credit_amount`), or credit recorded outside Stripe (`out_of_band_amount`). The allocations must sum to `post_payment_amount`. Customer balance credit applies automatically when the customer's next invoice is finalized.\n- **Multiple credit notes and separate refunds**: Each note can increase the pre-payment total, post-payment total, or both, based on the invoice's remaining amount at creation. The API subtracts separately created Refund API amounts from the maximum creditable amount to keep their combined total within the invoice amount. For integrations that use both paths, Stripe specifically says to keep the combined total within the invoice's **paid amount** (raw lines 7–17).\n\n- [[raw/stripe-changelog-2019-12-03-post-payment-credit-note-requirement-2026-11-07]] — 2019-12-03 archived Stripe API reference. Historical post-payment Credit Note allocation rules.\n\n- [[source-stripe-api-invoices-attach-payment#October 2025 Clover attaching Payment Records to invoices]] — 2025-10-29.clover reference. Dated Payment Record attachment and related Credit Note and InvoicePayment changes.\n\n- [[source-stripe-invoicing-dashboard-credit-notes#November 2026 Dashboard invoice credit notes]] — Dashboard credit note creation, refunds and customer credit scope.\n\n- [[source-stripe-invoicing-integration-programmatic-credit-notes#Credit basis and invoice status]] — Programmatic credit allocation, voiding and distinct negative invoice adjustments.\n\n- [[source-stripe-invoicing-partial-payments#November 2026 Stripe invoice partial payments]] — Invoice partial payment workflow, separate payment states and overpayment remedies.\n\n## Request and response locators\n\n- Raw lines 19–35 create a Customer and Invoice for the versioned `2026-10-28.endive` example, then send only `invoice`. The example omits invoice finalization and the documented credit input. Raw lines 37–95 illustrate an issued test-mode pre-payment credit note.\n- Raw lines 97–154 cover credit amounts, effective date and PDF memo, email selection, refund links, and the conditional credit-basis fields. Raw lines 156–158 document the credit note response on success.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-credit-note-email-type-2026-11-07]] — Acacia Credit Note email type scope.\n\n- [[source-stripe-api-credit-notes-line-item#March 2026 Dahlia Credit Note line item metadata]] — 2026-03-25.dahlia reference. Dated Credit Note line item metadata and exact limits.\n\n- [[source-stripe-invoicing-taxes-manual-tax-amounts]] — November 2026 Stripe guide — Use tax amounts from unsupported systems with Stripe Billing.\n\n## Related\n\n- [[stripe-subscriptions-invoices]] — finalized invoice and billing lifecycle context\n- [[stripe-refunds]] — refund lifecycle and payment-method context\n\n## Raw Sources\n\n- [[raw/stripe-api-credit-notes-create-2026-12-29|December 29, 2026 · Create a credit note]]\n\n- [[raw/stripe-api-credit-notes-create-2026-11-07|2026-11-07 Create a credit note API reference]]\n",
+      "quotes": [
+        {
+          "text": "Issue a credit note to adjust the amount of a finalized invoice.",
+          "location": "L7"
+        },
+        {
+          "text": "-d \"lines[0][type]=invoice_line_item\"",
+          "location": "L35"
+        },
+        {
+          "text": "One of `amount`, `lines`, or `shipping_cost` must be provided.",
+          "location": "L106"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0219-route",
+            "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-credit-notes-create#December 29, 2026 · Create a credit note|Create a credit note]] — Stripe Credit Note Create REST reference for finalized invoices, credit allocation and refund limits, with a `2026-12-16.endive` line-item example.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-credit-notes-create-2026-12-29.md",
+      "raw_sha256": "3c8d2d34ba7b65bf2dc777dcf03e4a102eca8ddc35512ae5cdbb57551a8aaef0",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Issue a credit note to adjust the amount of a finalized invoice."
+        },
+        {
+          "line": 35,
+          "text": "-d \"lines[0][type]=invoice_line_item\""
+        },
+        {
+          "line": 106,
+          "text": "One of `amount`, `lines`, or `shipping_cost` must be provided."
+        }
+      ],
+      "summary": "`POST /v1/credit_notes` issues a credit note against a finalized invoice. Supply the invoice ID and one of `amount`, `lines`, or `shipping_cost`.",
+      "details": "- The credit first reduces `amount_remaining` and `amount_due` to no less than zero. Allocate the excess `post_payment_amount` in full across new or linked refunds, customer balance credit, or credit outside Stripe. Customer balance credit applies when the next invoice is finalized.\n- Multiple notes are allowed. Stripe subtracts separate Refund API refunds from the maximum creditable amount. If using both paths, keep the combined total within the invoice’s paid amount.",
+      "change": "On 2026-11-07, the `2026-10-28.endive` curl example sent only `invoice` (lines 28–35). On 2026-12-29, the `2026-12-16.endive` example adds a trailing colon to the curl credential and supplies an `invoice_line_item` ID and quantity of 1 through `lines` (lines 28–38). This fills the earlier example’s missing credit input. The documented alternatives and success result are unchanged (2026-11-07 lines 97–103, 156–158 and 2026-12-29 lines 100–106, 159–161).",
+      "locator": "2026-12-29 lines 7–17 cover allocation and refund limits, 19–38 show setup and the request, 40–98 show the test-mode response, and 100–161 cover parameters and the success result.",
+      "caption": "Stripe Credit Note Create REST reference for finalized invoices, credit allocation and refund limits, with a `2026-12-16.endive` line-item example.",
+      "definition": "",
+      "answers": [
+        "To adjust a finalized invoice, call `POST /v1/credit_notes` with `invoice` and one of `amount`, `lines`, or `shipping_cost`. Specify `amount` in the smallest currency unit. The `2026-12-16.endive` example credits one unit of an invoice line and its setup omits finalization. Success returns a credit note object (2026-12-29 lines 7, 19–38, 100–106, 123–124, 156–161). The note first reduces `amount_remaining` and `amount_due` without going below zero. Allocate all excess across refunds, customer balance credit or outside credit. If also using the Refund API separately, keep combined credits and refunds within the invoice’s paid amount (lines 7–17).",
+        "The 2026-11-07 `2026-10-28.endive` curl example sent only `invoice` (lines 28–35). The 2026-12-29 `2026-12-16.endive` example adds a trailing colon to the curl credential and supplies `lines[0][type]=invoice_line_item`, the invoice line ID and quantity 1 (lines 28–38). For a finalized invoice, use the applicable line ID and quantity when following that example, or supply `amount` or `shipping_cost` as appropriate. Both captures require a credit input and return a credit note on success. The example revision establishes no rollout or new line-item requirement (2026-11-07 lines 7, 97–103, 156–158 and 2026-12-29 lines 7, 100–106, 159–161)."
+      ]
+    },
+    "review": {
+      "job_id": "S0219",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the finalized-invoice prerequisite, alternative credit inputs, allocation rules, separate refund limits and success result. The chapter and both answers correctly distinguish the revised December curl example from unchanged requirements. The first answer also identifies the omitted finalization step. All three quotes match their current locators. The reciprocal caption accurately scopes the operation and versioned example, and its destination matches the dated chapter. The local checks reported no findings, and independent review found no material conflict or omission.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0219-route"
+      ]
+    },
+    "review_sha256": "fda1f53176913da2a01606081d94d49010f196a0c7f5c7f9e7739e4adb852200",
+    "worker_sha256": "c8d3d6e552c3dcdca812ef8aaf6c272451cb5ece9a43d351cc3d0f13f0af60b3",
+    "baseline": "17835c81784d1678d7be9cf05c0ef71ba43fba206bddb651789ab0afac66d43e"
+  }
+}

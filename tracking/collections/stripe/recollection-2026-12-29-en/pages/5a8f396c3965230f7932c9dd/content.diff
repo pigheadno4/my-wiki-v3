@@ -1,0 +1,1728 @@
+--- raw/stripe-cli-2026-11-07.md
++++ raw/stripe-cli-2026-12-29.md
+@@ -2,41 +2,206 @@
+ 
+ ## Stripe CLI reference
+ 
+-This reference documents every command and flag available in Stripe’s command-line interface.
+-
+-The Stripe CLI helps you build, test, and manage your Stripe integration right from the terminal.
+-
+-With the CLI, you can:
++The Stripe CLI helps you and your agents build, test, and manage your Stripe integration from the command line.
+ - Create, retrieve, update, and delete [API objects](https://docs.stripe.com/cli/resources.md).
+ - [Tail API request logs](https://docs.stripe.com/cli/logs/tail.md) in real time.
+-- [Securely test webhooks](https://docs.stripe.com/cli/listen.md) without relying on third-party tunneling software.
+-- [Send transfers to Stripe profiles](https://docs.stripe.com/cli/pay.md) with the `stripe pay` plugin.
++- [Trigger and listen for events](https://docs.stripe.com/cli/listen.md) without relying on third-party tunneling software.
++- [Send funds to Stripe profiles](https://docs.stripe.com/cli/pay.md) with the `stripe pay` plugin.
+ 
+ ## Install the Stripe CLI
+ 
+-Install the Stripe CLI using the installation script for your operating system, or with npm.
+-
+-Once the CLI is installed, you can [log in to Stripe](https://docs.stripe.com/cli/login.md), install [agent tooling](https://docs.stripe.com/cli/agent/setup.md), or set up [autocompletion](https://docs.stripe.com/cli/completion.md).
+-
+-> For more installation options for Windows, macOS, Linux, and Docker, check the [Stripe CLI readme](https://github.com/stripe/stripe-cli#installation) on GitHub.
+-
+-## Upgrade the Stripe CLI
+-
+-Keep your Stripe CLI up to date to access new features, improvements, and security updates.
+-
+-When you install using a script, automatic updates are enabled by default. The CLI checks for newer versions as you use it and automatically installs updates within the same major version. To disable automatic updates, set the environment variable `STRIPE_NO_AUTO_UPDATE=1` or add `auto_update = false` to `~/.config/stripe/config.toml`.
+-
+-> If you used an alternate installation method, check the [Stripe CLI readme](https://github.com/stripe/stripe-cli#upgrading) for platform-specific upgrade options.
+-
+-## Uninstall the Stripe CLI
+-
+-Uninstall the Stripe CLI with npm.
+-
+-Before uninstalling, run [stripe logout --all](https://docs.stripe.com/cli/logout.md) to remove your login credentials. To remove [configuration files](https://docs.stripe.com/cli/config.md), delete `~/.config/stripe` on macOS and Linux, or `%USERPROFILE%\.config\stripe` on Windows. If you set an `XDG_CONFIG_HOME` environment variable, the directory is `$XDG_CONFIG_HOME/stripe`.
+-
+-On Windows, delete the directory with `rmdir /s /q "%USERPROFILE%\.config\stripe"` in Command Prompt, or `Remove-Item -Recurse -Force "$env:USERPROFILE\.config\stripe"` in PowerShell.
+-
+-> If you installed the CLI using an [alternate method](https://github.com/stripe/stripe-cli#installation), uninstall the same way.
++To install the Stripe CLI, paste the installation script for your operating system into a terminal shell. After the installation completes, start a new terminal session.
++
++If you use this installation method, the CLI applies updates automatically. If you installed using an alternate method, you'll need to [update manually](https://docs.stripe.com/cli/update.md).
++
++## Recommended next steps
++- [Install agent tooling](https://docs.stripe.com/cli/agent/setup.md)
++- [Log in to a Stripe account](https://docs.stripe.com/cli/login.md)
++- [Create a sandbox](https://docs.stripe.com/cli/sandbox.md)
++
++> For more installation options for Windows, macOS, Linux, and Docker, check the [Stripe CLI readme](https://github.com/stripe/stripe-cli#installation).
++
++## agent setup
++
++Set up tooling to help AI coding agents use Stripe. This command detects common agent harnesses and installs the relevant Stripe plugin, skills, and MCP server.
++
++> Supports Claude Code, Codex, Cursor, Grok, Kiro, and OpenClaw.
++
++**Command:** `stripe agent setup`
++
++### Flags
++
++- `--client <client>`
++  Limit setup to a specific client.
++    - `claude-code`
++      Claude Code.
++    - `codex`
++      Codex.
++    - `cursor`
++      Cursor.
++    - `grok`
++      Grok.
++    - `kiro`
++      Kiro.
++    - `openclaw`
++      OpenClaw.
++
++- `--force`
++  Reinstall agent tooling even if it's already installed.
++
++- `--json`
++  Print machine-readable status and planned actions without making changes.
++
++- `--status`
++  See the currently installed agent tooling.
++
++- `-y, --yes`
++  Skip interactive prompts and set up all detected clients.
++
++### Examples
++
++**Set up detected AI coding clients interactively**
++
++```sh
++stripe agent setup
++```
++
++## config
++
++Set, unset, or list the configurable options for the Stripe CLI. You can also open the config file in your default editor.
++
++All commands support the `--project-name` [global flag](https://docs.stripe.com/cli/flags.md). Each project can have its own unique set of options.
++
++**Command:** `stripe config`
++
++### Flags
++
++- `-e, --edit`
++  Opens the configuration file in your default editor.
++
++- `--list`
++  Lists all configured options (including defaults).
++
++- `--set <option> <value>`
++  Set a value for the specified configuration option.
++
++- `--unset <option>`
++  Unset the configuration option and remove the key-value pair from the configuration file.
++
++### Examples
++
++**Set a configuration option**
++
++```sh
++stripe config --set color on
++```
++
++**Unset a configuration option**
++
++```sh
++stripe config --unset color
++```
++
++**List the currently configured options**
++
++```sh
++stripe config --list
++```
++
++```
++config_version = 2
++
++[profiles.default]
++  color = "on"
++  device_name = "st-stripe1"
++```
++
++## completion
++
++The Stripe CLI supports command autocompletion for Bash, fish, and zsh, on macOS and Linux. This command creates a new shell completion script, then prints instructions on how to add it to your profile.
++
++> Autocompletion isn't supported on Windows.
++
++**Command:** `stripe completion`
++
++### Flags
++
++- `--shell <platform>`
++  Optional. The shell for which to generate the autodetection commands. If you don't use this flag, the CLI attempts to detect the platform automatically.
++    - `bash`
++      Use for Bash environments.
++    - `fish`
++      Use for fish environments.
++    - `zsh`
++      Use for zsh environments.
++
++### Examples
++
++**Basic usage**
++
++```sh
++stripe completion
++```
++
++**Specify a shell**
++
++```sh
++stripe completion --shell zsh
++```
++
++## Global Flags
++
++Global flags configure behavior across Stripe CLI commands. They can generally be combined with command-specific flags and arguments. Exceptions are noted below.
++
++**Command:** `stripe {command} <arguments>`
++
++### Flags
++
++- `--api-key <stripe_api_key>`
++  Use the Stripe account associated with this Stripe API secret key.
++
++- `--color <setting>`
++  Enable or disable color output.
++    - `on`
++      Enable color output.
++    - `off`
++      Disable color output.
++    - `auto`
++      Use the default output color based on global settings.
++
++- `--config <config_filepath>`
++  Use this file path for the CLI's configuration file (default: `$HOME/.config/stripe/config.toml`).
++
++For `stripe provision`, an alias for [stripe projects add](https://docs.stripe.com/cli/projects/add.md), this flag accepts service configuration as JSON instead of a CLI configuration file path.
++
++- `--device-name <name>`
++  Run this command on behalf of another device.
++
++- `-h, --help`
++  Provides the help documentation for a given command, including the supported flags and arguments.
++
++- `--log-level <level>`
++  Set the level of detail for log messages (default: `info`)
++    - `trace`
++      Shows the most detailed logs, more verbose than `debug`.
++    - `debug`
++      Useful for development purposes.
++    - `info`
++      Shows standard logs that come up.
++    - `warn`
++      Shows warnings that are detected.
++    - `error`
++      Shows only errors.
++
++- `-p, --project-name <name>`
++  Define a project name for the CLI's current configuration. Using the `--project-name` flag enables multiple configurations across Stripe accounts (stored within one configuration file), and any command can run in the context of a project (default: `"default"`).
++
++- `-v, --version`
++  Prints the version of the Stripe CLI. This flag is meant to run without any other flags or arguments set.
++
++## Accounts and sandboxes
++
++A **[Stripe account](https://docs.stripe.com/get-started/account.md)** holds your business's settings and data. [Live mode](https://docs.stripe.com/keys.md#test-live-modes) processes real payments; a [sandbox](https://docs.stripe.com/sandboxes.md) provides isolated testing without moving real money or affecting live data. [Claimable sandboxes](https://docs.stripe.com/sandboxes/claimable-sandboxes.md) don't require an account, and expire after seven days unless you [claim them](https://docs.stripe.com/cli/sandbox.md#sandbox-claim).
+ 
+ ## login
+ 
+@@ -90,7 +255,7 @@
+ }
+ ```
+ 
+-**Log in using interactive mode**
++**Log in interactively**
+ 
+ ```sh
+ stripe login --interactive
+@@ -102,11 +267,29 @@
+ ...
+ ```
+ 
++## Authenticate with API keys
++
++Instead of passing [API keys](https://docs.stripe.com/keys.md) directly, we recommend the [login](https://docs.stripe.com/cli/login.md) command. This ensures the CLI stores keys in your operating system's secure credential store when available, and refreshes sessions automatically.
++
++However, if you need to use an API key, these are your options:
++
++- [Interactive login](https://docs.stripe.com/cli/login.md#login-interactive) prompts you to enter an API key manually.
++- [Configuration](https://docs.stripe.com/cli/config.md) saves an API key for subsequent commands.
++- The [`--api-key` global flag](https://docs.stripe.com/cli/flags.md#flags-api_key) overrides your local configuration for a single command.
++- Setting environment variables will override all other credentials and configuration settings.
++
++For sandbox requests, select your [sandbox](https://docs.stripe.com/sandboxes.md) in the Dashboard and copy its secret API key from the [API keys](https://dashboard.stripe.com/apikeys) page. Sandbox secret keys use the `sk_test_` prefix.
++
++You can set two environment variables:
++
++- `STRIPE_API_KEY`: the API key to use.
++- `STRIPE_DEVICE_NAME`: the device name, which appears in Dashboard logs.
++
+ ## login list
+ 
+-List the accounts and sandboxes authorized for the current session. Each entry shows whether sandbox or live mode is available and marks the active account or sandbox.
+-
+-Use [stripe switch](https://docs.stripe.com/cli/switch.md) to select a different authorized account or sandbox. To authorize more accounts or sandboxes, or to change permissions, use [stripe reauth](https://docs.stripe.com/cli/reauth.md).
++List all the accounts and sandboxes currently authorized in the CLI, highlighting the one that's currently active. Each entry in the list shows whether sandbox or live mode is available.
++
++To add accounts or change permissions, use the [reauth](https://docs.stripe.com/cli/reauth.md) command. To change the currently active account or sandbox, use the [switch](https://docs.stripe.com/cli/switch.md) command.
+ 
+ **Command:** `stripe login list`
+ 
+@@ -118,120 +301,53 @@
+ stripe login list
+ ```
+ 
+-## Switch
+-
+-Select the account or sandbox that the CLI uses for subsequent commands. Run the command without an account ID to choose from an interactive list of authorized accounts and sandboxes.
+-
+-When you provide an account ID, the CLI selects a sandbox by default. Use `--live` to select live mode. You can only select accounts or sandboxes authorized during [stripe login](https://docs.stripe.com/cli/login.md) or [stripe reauth](https://docs.stripe.com/cli/reauth.md).
+-
+-**Command:** `stripe switch`
+-
+-### Arguments
+-
+-- `[account_id]`
+-  The ID of an authorized account or sandbox. Omit it to choose an account or sandbox interactively.
+-
+-### Flags
+-
+-- `--live`
+-  Select live mode for the specified account. Without this flag, the command selects a sandbox.
+-
+-### Examples
+-
+-**Choose an account or sandbox interactively**
+-
+-```sh
+-stripe switch
+-```
+-
+-**Switch to an account in a sandbox**
+-
+-```sh
+-stripe switch acct_1234
+-```
+-
+-**Switch to an account in live mode**
+-
+-```sh
+-stripe switch acct_1234 --live
+-```
+-
+-## reauth
+-
+-Reauthorize the current session to change its permissions or authorize additional accounts or sandboxes. The command opens the Stripe Dashboard, where you can update consent for the session.
+-
+-After reauthorization, use [stripe login list](https://docs.stripe.com/cli/login/list.md) to inspect the authorized accounts and sandboxes and [stripe switch](https://docs.stripe.com/cli/switch.md) to select one. If the current session expired or was revoked, use [stripe login](https://docs.stripe.com/cli/login.md) instead.
+-
+-**Command:** `stripe reauth`
+-
+-### Examples
+-
+-**Change authorization**
+-
+-```sh
+-stripe reauth
+-```
+-
+-## logout
+-
+-Revoke the current session and clear its locally stored credentials and context information. After logging out, run [stripe login](https://docs.stripe.com/cli/login.md) to authorize the CLI again.
+-
+-If you use legacy project profiles authenticated with API keys, use `--all` to clear credentials for every project profile.
+-
+-**Command:** `stripe logout`
+-
+-### Flags
+-
+-- `-a, --all`
+-  Clear credentials for all project profiles you're currently logged in to.
+-
+-### Examples
+-
+-**Revoke the session and clear credentials**
+-
+-```sh
+-stripe logout
+-```
+-
+-**Clear credentials for all project profiles**
+-
+-```sh
+-stripe logout --all
+-```
+-
+ ## sandbox
+ 
+-If your CLI isn't logged into Stripe, this command provisions a new sandbox with working test API keys, without requiring an account. This enables you, a coding agent, or an automated workflow to start building a Stripe integration immediately.
+-
+-Your temporary sandbox credentials are saved to your CLI profile so that other commands work without needing to log in. You can convert a sandbox into a full Stripe account within seven days with the `sandbox claim` command.
+-
+-If you're already [logged in](https://docs.stripe.com/cli/login.md), `sandbox create` opens the sandbox management page in your Stripe Dashboard.
+-
+-> Sandbox environments expire after 7 days. Claim your sandbox before it expires by running `stripe sandbox claim` to keep your account and data.
++Create and claim Stripe [sandboxes](https://docs.stripe.com/sandboxes.md).
+ 
+ **Command:** `stripe sandbox <command> [flags]`
+ 
+ ### Subcommands
+ 
+-- `create`
+-  Provision a new sandbox environment with test API keys. Uses a proof-of-work challenge to verify the request, then saves the keys to your current CLI profile so subsequent `stripe` commands work immediately.
++- `create [name]`
++  If you're [logged in](https://docs.stripe.com/cli/login.md) to an account, this command creates a new sandbox within it. By default, it copies the live account's settings and data. If you don't pass a name, the CLI prompts you for one.
++
++If you're logged out but [pass an API key](https://docs.stripe.com/cli/api_keys.md), this command opens the sandbox management page in the Stripe Dashboard of the associated account.
++
++If you're logged out and provide no credentials, this command creates a [claimable sandbox](https://docs.stripe.com/sandboxes/claimable-sandboxes.md), which doesn't require an account. Its credentials expire after 7 days, unless you [claim it](https://docs.stripe.com/cli/sandbox.md#sandbox-claim).
++
++Your temporary sandbox credentials are saved to your CLI profile so that other commands work without needing to log in. The test API key has these additional limits:
++
++- 1,000 requests per key in a three-day fixed window.
++- 50 requests per second per key.
+ 
+ - `claim`
+-  Open the claim URL for your active sandbox in a browser. After claiming, run `stripe login` to get permanent keys.
++  If you created a claimable sandbox, you can claim it within 7 days by linking it to a Stripe account. This command opens a claim URL in your default browser that lets you link the sandbox to a new or existing Stripe account.
++
++After claiming, replace the temporary key with a regular sandbox API key to use regular sandbox rate limits.
+ 
+ ### Flags for sandbox create
+ 
++- `--create-blank`
++  Create a blank sandbox instead of copying the active live account's settings and data. Requires `--country` and a CLI login with an active live account.
++
++- `--country <code>`
++  The two-letter country code for a blank sandbox, such as `US`. Required with `--create-blank` and only valid with that flag. Requires a CLI login with an active live account.
++
++- `-s, --show-headers`
++  Show request and response headers for sandbox creation. Requires a CLI login with an active live account.
++
+ - `--email <address>`
+-  The email address is used to prefill the account registration form when you claim the sandbox. Required unless `--from-git` is used. Mutually exclusive with `--from-git`.
++  For claimable sandbox creation, use this email address to prefill the account registration form when you claim the sandbox. Required unless `--from-git` is used. Mutually exclusive with `--from-git`.
+ 
+ - `--from-git`
+-  Infer your email and full name from `git config user.email` and `git config user.name`. Mutually exclusive with `--email`.
++  For claimable sandbox creation, infer your email and full name from `git config user.email` and `git config user.name`. Requires `git config user.email` to be set. Mutually exclusive with `--email`.
+ 
+ - `--full-name <name>`
+-  Your full name (optional). Automatically inferred if `--from-git` is used.
++  Your full name for claimable sandbox creation (optional). Overrides the name inferred when `--from-git` is used.
+ 
+ - `--non-interactive`
+-  Print output directly without waiting for input. Useful for scripting and agent-assisted workflows.
++  Skip interactive prompts. When creating a sandbox under an active live account, provide a name and run `stripe login` afterward to authorize CLI access. For claimable sandbox creation or the Dashboard fallback, print output directly without waiting for input.
+ 
+ ### Flags for sandbox claim
+ 
+@@ -261,7 +377,7 @@
+ This sandbox expires 2026-06-23 (in 7 days). Claim it before then by using the above claim_url or running `stripe sandbox claim`.
+ ```
+ 
+-**Create a sandbox using git config**
++**Create a sandbox from Git configuration**
+ 
+ ```sh
+ stripe sandbox create --from-git
+@@ -295,304 +411,85 @@
+ Press Enter to open the browser or visit https://dashboard.stripe.com/onboard_sandbox/000000...
+ ```
+ 
+-## agent setup
+-
+-Set up tooling to help AI coding agents use Stripe. This command detects common agent harnesses and installs the relevant Stripe plugin, skills, and MCP server.
+-
+-> Supports Claude Code, Codex, and Cursor.
+-
+-**Command:** `stripe agent setup`
++## Switch
++
++Select the account or sandbox that the CLI uses for subsequent commands. If you don't pass an account ID, the CLI prompts you with an interactive list of accounts and sandboxes to select from.
++
++If you provide an account ID, the CLI selects a sandbox by default. Use `--live` to select live mode. You can only select accounts or sandboxes authorized with the [login](https://docs.stripe.com/cli/login.md) or [reauth](https://docs.stripe.com/cli/reauth.md) commands.
++
++**Command:** `stripe switch`
++
++### Arguments
++
++- `[account_id]`
++  The ID of an authorized account or sandbox. Omit it to choose an account or sandbox interactively.
+ 
+ ### Flags
+ 
+-- `--client <client>`
+-  Limit setup to a specific client. Supports `claude-code`, `codex`, and `cursor`.
+-
+-- `--force`
+-  Reinstall agent tooling even if it's already installed.
+-
+-- `--json`
+-  Print machine-readable status and planned actions without making changes.
+-
+-- `--skills`
+-  Install Stripe skills directly, without an interactive prompt.
+-
+-- `--skills-scope <scope>`
+-  Select where to install Stripe skills. Use `local` for the current directory or `global` for your home directory. Default is `local`.
+-
+-- `--status`
+-  See the currently installed agent tooling.
+-
+-- `-y, --yes`
+-  Skip interactive prompts and set up all detected clients.
+-
+-### Examples
+-
+-**Set up detected AI coding clients interactively**
+-
+-```sh
+-stripe agent setup
+-```
+-
+-## Using Stripe API keys
+-
+-The recommended way to connect the Stripe CLI to your account is the browser-based login flow provided by [stripe login](https://docs.stripe.com/cli/login.md). The CLI stores your credentials in your operating system's secure credential store (when available) and refreshes the session automatically.
+-
+-To authenticate with an [API key](https://docs.stripe.com/keys.md) instead, use one of these options:
+-
+-1. [stripe login --interactive](https://docs.stripe.com/cli/login.md)
+-1. [stripe config](https://docs.stripe.com/cli/config.md)
+-1. The `--api-key` flag
+-1. Environment variables
+-
+-Use `stripe login --interactive` to enter an API key manually.
+-
+-Using `stripe config` allows you to set persistent keys manually:
+-- `stripe config --set test_mode_api_key sk_test_123`
+-
+-`--api-key` is a global flag that overrides your local configuration if you need to run one-off commands with a specific API key.
+-
+-You can set two environment variables, which take precedence over all other values:
+-
+-- `STRIPE_API_KEY`: the API key to use for the CLI.
+-- `STRIPE_DEVICE_NAME`: the device name for the CLI, visible in the Dashboard.
+-
+-## config
+-
+-Use the `config` command to manually set configuration options for the
+-CLI. The `config` command supports:
+-
+-* Setting options
+-* Unsetting options
+-* Listing all configured options
+-* Opening the configuration file with your default editor
+-
+-All commands support the `--project-name` global flag. You can define a unique configuration for individual projects.
+-
+-**Command:** `stripe config`
++- `--live`
++  Select live mode for the specified account. Without this flag, the command selects a sandbox.
++
++### Examples
++
++**Choose an account or sandbox interactively**
++
++```sh
++stripe switch
++```
++
++**Switch to a sandbox**
++
++```sh
++stripe switch acct_1234
++```
++
++**Switch to an account in live mode**
++
++```sh
++stripe switch acct_1234 --live
++```
++
++## reauth
++
++Reauthorize the current session to change its permissions, or authorize additional accounts or sandboxes. This command opens the Stripe Dashboard, where you can update consent for the session.
++
++Use the [login list](https://docs.stripe.com/cli/login/list.md) command to view currently authorized accounts and sandboxes. Use the [switch](https://docs.stripe.com/cli/switch.md) command to select one. If the current session expired or was revoked, use the [login](https://docs.stripe.com/cli/login.md) command to authorize again.
++
++**Command:** `stripe reauth`
++
++### Examples
++
++**Change authorization**
++
++```sh
++stripe reauth
++```
++
++## logout
++
++Revoke the current session and clear its locally stored credentials and context information. After logging out, run [stripe login](https://docs.stripe.com/cli/login.md) to authorize the CLI again.
++
++If you use legacy project profiles authenticated with API keys, use `--all` to clear credentials for every project profile.
++
++**Command:** `stripe logout`
+ 
+ ### Flags
+ 
+-- `-e, --edit`
+-  Opens the configuration file in your default editor.
+-
+-- `--list`
+-  Lists all configured options (including defaults).
+-
+-- `--set <option> <value>`
+-  Set a value for the specified configuration option.
+-
+-- `--unset <option>`
+-  Unset the configuration option and remove the key-value pair from the configuration file.
+-
+-### Examples
+-
+-**Set a configuration option**
+-
+-```sh
+-stripe config --set color on
+-```
+-
+-**Unset a configuration option**
+-
+-```sh
+-stripe config --unset color
+-```
+-
+-**List the currently configured options**
+-
+-```sh
+-stripe config --list
+-```
+-
+-```
+-color = "on"
+-
+-[default]
+-  device_name = "st-stripe1"
+-  live_mode_api_key = "rk_live_abc123"
+-  live_mode_publishable_key = "pk_live_abc123"
+-  test_mode_api_key = "rk_test_abc123"
+-  test_mode_publishable_key = "pk_test_abc123"
+-```
+-
+-## completion
+-
+-The Stripe CLI supports autocompletion for macOS and Linux to make it easier to use the right commands with the CLI with the Bash and ZSH shells.
+-
+-Set up autocompletion by running `stripe completion`. Depending on your platform and shell, relevant instructions will be displayed.
+-
+-Details about setting up autocompletion are available on this page.
+-
+-> Shell completion scripts are not currently supported on Windows.
+-
+-**Command:** `stripe completion`
+-
+-### Flags
+-
+-- `--shell <platform>`
+-  The shell for which autocompletion commands will be generated. By default the CLI will attempt to autodetect the platform.
+-    - `bash`
+-      Use for Bash environments.
+-    - `zsh`
+-      Use for ZSH environments.
+-
+-### Examples
+-
+-**Basic usage**
+-
+-```sh
+-stripe completion
+-```
+-
+-**Specifying a shell**
+-
+-```sh
+-stripe completion --shell zsh
+-```
+-
+-## Global Flags
+-
+-The Stripe CLI supports a number of flags for every command.
+-
+-**Command:** `stripe {command} <arguments>`
+-
+-### Flags
+-
+-- `--api-key <stripe_api_key>`
+-  Use the Stripe account associated with this Stripe API secret key.
+-
+-- `--color <setting>`
+-  Enable or disable color output.
+-    - `on`
+-      Enable color output.
+-    - `off`
+-      Disable color output.
+-    - `auto`
+-      Use the default output color based on global settings.
+-
+-- `--config <config_filepath>`
+-  Use this file path for the CLI's configuration file (default: `$HOME/.config/stripe/config.toml`).
+-
+-- `--device-name <name>`
+-  Run this command on behalf of another device.
+-
+-- `-h, --help`
+-  Provides the help documentation for a given command, including the supported flags and arguments.
+-
+-- `--log-level <level>`
+-  Set the level of detail for log messages (default: `info`)
+-    - `debug`
+-      Useful for development purposes.
+-    - `info`
+-      Shows standard logs that come up.
+-    - `warn`
+-      Shows warnings that are detected.
+-    - `error`
+-      Shows every log including errors that arise.
+-
+-- `-p, --project-name <name>`
+-  Define a project name for the CLI's current configuration. Using the `--project-name` flag enables multiple configurations across Stripe accounts (stored within one configuration file), and any command can run in the context of a project (default: `"default"`).
+-
+-- `-v, --version`
+-  Prints the version of the Stripe CLI. This flag is meant to run without any other flags or arguments set.
+-
+-## docs
+-
+-Browse docs.stripe.com from the terminal. Read any documentation page by
+-passing its path, or use the `api` and `search` subcommands to look up API
+-reference pages and search documentation by keyword.
+-
+-**Command:** `stripe docs`
+-
+-### Arguments
+-
+-- `<path>`
+-  Path of the docs.stripe.com page to read (for example, `/payments` or `/api/customers`).
+-
+-### Flags
+-
+-- `--no-pager`
+-  Write output directly to stdout instead of opening an interactive pager.
+-
+-- `--non-interactive`
+-  Write output directly to stdout without the interactive browser.
+-
+-### Examples
+-
+-**Read a documentation page**
+-
+-```sh
+-stripe docs /payments
+-```
+-
+-**Read an API reference page**
+-
+-```sh
+-stripe docs /api/customers
+-```
+-
+-## docs api
+-
+-Look up Stripe API reference documentation by resource name, HTTP method
+-and path, or event type.
+-
+-**Command:** `stripe docs api`
+-
+-### Arguments
+-
+-- `<method|resource|event>`
+-  Identifier used to look up an API reference page.
+-    - `resource`
+-      Resource name (for example, `product` or `customer`).
+-    - `<method> <path>`
+-      HTTP method and path (for example, `GET /v1/products` or `POST /v1/products/{id}`).
+-    - `<event>`
+-      Event type (for example, `charge.succeeded` or `payment_intent.created`).
+-
+-### Examples
+-
+-**Look up a resource**
+-
+-```sh
+-stripe docs api product
+-```
+-
+-**Look up by HTTP method and path**
+-
+-```sh
+-stripe docs api GET /v1/products
+-```
+-
+-**Look up an event type**
+-
+-```sh
+-stripe docs api charge.succeeded
+-```
+-
+-## docs search
+-
+-Search docs.stripe.com from the terminal by keyword or phrase.
+-
+-**Command:** `stripe docs search`
+-
+-### Arguments
+-
+-- `<query>`
+-  Keyword or phrase to search for on docs.stripe.com.
+-
+-### Examples
+-
+-**Search by keyword**
+-
+-```sh
+-stripe docs search refund
+-```
+-
+-**Search by phrase**
+-
+-```sh
+-stripe docs search "dispute evidence"
++- `-a, --all`
++  Clear credentials for all project profiles you're currently logged in to.
++
++### Examples
++
++**Revoke the session and clear credentials**
++
++```sh
++stripe logout
++```
++
++**Clear credentials for all project profiles**
++
++```sh
++stripe logout --all
+ ```
+ 
+ ## Webhook commands
+@@ -702,8 +599,7 @@
+ 
+ Receive webhook events from Stripe on your local machine via a direct connection to Stripe's API. The `listen` command can receive events based on your account's default API version or the latest version, filter by type of event, or forward events to an application running on a given port.
+ 
+-By default, `listen` accepts all snapshot webhook events and displays them in
+-your terminal. In order to listen to thin events, you must pass them in via `--thin-events`.
++To forward events with `--forward-to` or `--forward-connect-to`, you must also select the events to forward with `--events`, `--all-snapshot`, or `--all-thin`. Otherwise, the command exits with an error.
+ 
+ > You don't need to configure any webhook endpoints in your Dashboard to receive webhooks with the CLI.
+ > 
+@@ -714,10 +610,25 @@
+ ### Flags
+ 
+ - `-e, --events <events types>`
+-  A comma-separated list of which snapshot events to listen for. The [event types documentation](https://docs.stripe.com/api/events/types.md) includes a complete list (default: `[*]` for all events).
++  A comma-separated list of the events to listen for. Accepts both [snapshot event types](https://docs.stripe.com/api/events/types.md), such as `charge.captured`, and [thin event types](https://docs.stripe.com/api/v2/core/events/event-types.md), such as `v1.billing.meter.no_meter_found`. To listen for all events of one format, use `--all-snapshot` or `--all-thin` instead. The `*` wildcard isn't supported.
++
++- `--all-snapshot`
++  Listen for all [snapshot events](https://docs.stripe.com/events/how-events-work.md#event-formats).
++
++- `--all-thin`
++  Listen for all [thin events](https://docs.stripe.com/events/how-events-work.md#event-formats).
++
++- `--events-from <value>`
++  Listen for snapshot and thin events from only the specified accounts (default: `all`).
++    - `@self`
++      Events from your account only.
++    - `@accounts`
++      Events from your connected accounts only.
++    - `all`
++      Events from your account and your connected accounts.
+ 
+ - `-f, --forward-to <url>`
+-  The URL that snapshot webhook events will be forwarded to. Returns a [webhook signing secret](https://docs.stripe.com/webhooks/signatures.md) which you can add to your application's configuration.
++  The URL to forward events to. Requires `--events`, `--all-snapshot`, or `--all-thin`. A single URL can't receive both snapshot and thin events. Returns a [webhook signing secret](https://docs.stripe.com/webhooks/signatures.md) that you can add to your application's configuration.
+ 
+ - `-H, --headers <values>`
+   A comma-separated list of custom HTTP headers to forward.
+@@ -725,22 +636,13 @@
+ Ex: `"Key1:Value1, Key2:Value2"`
+ 
+ - `-c, --forward-connect-to <url>`
+-  The URL that Connect webhook events will be forwarded to. By default, the same URL will be used for all snapshot webhook events.
++  The URL to forward events from connected accounts to. Requires `--events`, `--all-snapshot`, or `--all-thin` (default: the `--forward-to` URL).
+ 
+ - `--connect-headers <values>`
+   A comma-separated list of custom HTTP headers to forward to any connected accounts. This is useful when testing a [Connect](https://docs.stripe.com/connect.md) platform.
+ 
+ Ex: `"Key1:Value1, Key2:Value2"`
+ 
+-- `--thin-events <events types>`
+-  A comma-separated list of which thin events to listen for. The [event types documentation](https://docs.stripe.com/api/v2/core/events/event-types.md) includes a complete list. Use `*` for all events. (default: none).
+-
+-- `--forward-thin-to <url>`
+-  The URL that thin webhook events will be forwarded to. Returns a [webhook signing secret](https://docs.stripe.com/webhooks/signatures.md) which you can add to your application's configuration.
+-
+-- `--forward-thin-connect-to <url>`
+-  The URL that thin Connect webhook events will be forwarded to. By default, the same URL will be used for all thin webhook events.
+-
+ - `-l, --latest`
+   Receive events used in the latest API version. By default, webhook events received will depend on your account's default API version.
+ 
+@@ -751,13 +653,22 @@
+   Listen for all webhook events based on your existing webhook endpoints configured in the Dashboard and API.
+ 
+ - `-j, --print-json`
+-  Print JSON objects to stdout.
++  Print JSON objects to stdout. Use `--format json` instead.
+ 
+ - `--print-secret`
+   Only print the webhook signing secret and exit.
+ 
+ - `--skip-verify`
+   Skip certificate verification when forwarding to HTTPS endpoints.
++
++- `--thin-events <events types>`
++  A comma-separated list of thin events to listen for. Use `--events` or `--all-thin` instead.
++
++- `--forward-thin-to <url>`
++  The URL to forward thin events to. Use `--forward-to` with `--all-thin` or `--events` instead.
++
++- `--forward-thin-connect-to <url>`
++  The URL to forward thin events from connected accounts to. Use `--forward-to` with `--events-from @accounts` and either `--all-thin` or `--events` instead.
+ 
+ ### Examples
+ 
+@@ -777,7 +688,13 @@
+ **Forward webhook events to an application**
+ 
+ ```sh
+-stripe listen --forward-to http://localhost:4242
++stripe listen --all-snapshot --forward-to http://localhost:4242
++```
++
++**Forward connected account events to an application**
++
++```sh
++stripe listen --all-snapshot --forward-connect-to http://localhost:4242
+ ```
+ 
+ **Filter webhook events by type**
+@@ -800,7 +717,7 @@
+ ### Arguments
+ 
+ - `<event>`
+-  The webhook events we currently support are listed below (or using `stripe help trigger`):
++  Some supported events are listed below. For the full list, run `stripe trigger --help`.
+     - `account.application.deauthorized`
+       Occurs whenever a user deauthorizes an application. Sent to the related application only. Read more in our [API documentation](https://docs.stripe.com/api/events/types.md#event_types-account.application.deauthorized).
+     - `account.updated`
+@@ -932,7 +849,7 @@
+ 
+ ### Flags
+ 
+-- `--stripe-account`
++- `--stripe-account <account_id>`
+   Set a header identifying the connected account.
+ 
+ - `--override [resource]:[path1].[path2]=[value]`
+@@ -945,14 +862,14 @@
+   Remove the param at `path1.path2` from the `resource`. Example: `--remove customer:description`
+ 
+ - `--skip [param]`
+-  Skip specific steps in the trigger. Example: `--skip cus_jenny_rosen`
++  Skip specific steps in the trigger. Use the step names that the command prints in `Setting up fixture for: <name>` lines. If a later step references a skipped step, the trigger fails at that step.
+ 
+ - `--edit`
+   Edit the fixture directly in your default IDE before triggering. Cannot be used with `--add`, `--remove`, `--override`, or `--skip`.
+ 
+ ### Examples
+ 
+-**Triggering an event**
++**Trigger an event**
+ 
+ ```sh
+ stripe trigger invoice.payment_succeeded
+@@ -960,13 +877,19 @@
+ 
+ ```
+ Setting up fixture for: customer
++Running fixture for: customer
++Setting up fixture for: payment_method
++Running fixture for: payment_method
+ Setting up fixture for: invoiceitem
++Running fixture for: invoiceitem
+ Setting up fixture for: invoice
++Running fixture for: invoice
+ Setting up fixture for: invoice_pay
++Running fixture for: invoice_pay
+ Trigger succeeded! Check dashboard for event details.
+ ```
+ 
+-**Listing supported events**
++**List supported events**
+ 
+ ```sh
+ stripe trigger --help
+@@ -985,7 +908,9 @@
+ 
+ ## events resend
+ 
+-Resend an event to the CLI's local webhook endpoint. You must pass `--webhook-endpoint=we_123456` to resend the event to a specific webhook endpoint. You can only resend events that have been created within the last 30 days.
++Resend an event to the Stripe CLI's local webhook endpoint, which forwards it to any running [stripe listen](https://docs.stripe.com/cli/listen.md) session. To resend the event to a specific webhook endpoint instead, pass `--webhook-endpoint=we_123456`. You can only resend events from the last 30 days.
++
++To resend an event that belongs to a connected account, pass the connected account ID with `--account`. Without `--webhook-endpoint`, Stripe delivers the event to the Stripe CLI's local Connect webhook endpoint, so a running `stripe listen` session receives it as a Connect event. Don't use `--stripe-account` with this command. It sends the request as the connected account, and the request fails with an error about configuring webhook endpoints on a connected account.
+ 
+ **Command:** `stripe events resend`
+ 
+@@ -997,7 +922,7 @@
+ ### Flags
+ 
+ - `--account=<account_id>`
+-  To resend an event that's sent to a Connect webhook endpoint on a platform, set this flag to the connected account ID associated with the event. You can't use the `--stripe-account` parameter with Connect.
++  The ID of the connected account that the event belongs to (`acct_123456`). Use this flag to resend a connected account's event to your platform's Connect webhook endpoints. Don't use `--stripe-account` to resend a connected account's event.
+ 
+ - `-c, --confirm`
+   Skip the warning prompt and automatically confirm the command being entered.
+@@ -1024,7 +949,7 @@
+   Specify the Stripe API version to use for this request.
+ 
+ - `--webhook-endpoint=<endpoint_id>`
+-  Resend the event to the given webhook endpoint ID (`we_123456`).
++  Resend the event to the given webhook endpoint ID (`we_123456`). To resend a connected account's event with `--account`, use a Connect webhook endpoint on your platform that listens for the event's type.
+ 
+ ### Examples
+ 
+@@ -1032,6 +957,12 @@
+ 
+ ```sh
+ stripe events resend evt_1PH9HU2eZvKYlo2CrSrLx8y1
++```
++
++**Resend an event from a connected account**
++
++```sh
++stripe events resend evt_1PH9HU2eZvKYlo2CrSrLx8y1 --account=acct_1032D82eZvKYlo2C
+ ```
+ 
+ **Response**
+@@ -1080,7 +1011,7 @@
+ }
+ ```
+ 
+-## Resources & HTTP commands
++## API resources and HTTP commands
+ 
+ The Stripe CLI supports two ways to create, update, and list objects based on API resources: resource commands and HTTP commands.
+ 
+@@ -1118,7 +1049,7 @@
+ 
+ ### Examples
+ 
+-**Listing supported operations**
++**List supported operations**
+ 
+ ```sh
+ stripe customers --help
+@@ -1380,7 +1311,7 @@
+ ```sh
+ stripe get /v1/subscriptions -d status=past_due \
+     | jq ".data[].id" \
+-    | xargs -I % -p stripe delete /subscriptions/%
++    | xargs -I % -p stripe delete /v1/subscriptions/% --confirm
+ ```
+ 
+ ## post
+@@ -1573,8 +1504,8 @@
+ Fixture queries must start with `${` and end with `}` and can be included in fixture requests. `name` is the name of the request assigned as part of the fixture (`fixtures[].name`) and `json_path` is a dot-path to the specific variable requested. For example:
+ 
+ - Use `${cus_jenny_rosen:id}` to access a top-level attribute.
+-- Use `${cus_jenny_rosen:billing_details.address.country}` to access nested data.
+-- Use `{cus_jenny_rosen:subscriptions.data.#.id}` to access data within a list at index #.
++- Use `${cus_jenny_rosen:address.country}` to access nested data.
++- Use `${pi_jenny_rosen:payment_method_types.0}` to access an item in a list by its index (here, the first item).
+ - Use `${.env:PHONE}` to access environment variables (supports `.env` files).
+ 
+ Environment variables can specify default values with the pipe character (`|`). For example:
+@@ -1621,7 +1552,7 @@
+   Remove parameters from the fixture. Example: --remove customer:description
+ 
+ - `--skip [param]`
+-  Skip specific steps in the fixture. Example: --skip cus_jenny_rosen
++  Skip specific steps in the fixture, identified by the step `name`. If a later step references a skipped step, the fixture fails at that step. Example: --skip pi_jenny_rosen_capture
+ 
+ ### Examples
+ 
+@@ -1672,83 +1603,190 @@
+ 
+ ```
+ Setting up fixture for: cus_jenny_rosen
++Running fixture for: cus_jenny_rosen
+ Setting up fixture for: pi_jenny_rosen
++Running fixture for: pi_jenny_rosen
+ Setting up fixture for: pi_jenny_rosen_capture
+-```
+-
+-## Additional commands
+-
+-See additional functionality supported by the Stripe CLI.
+-
+-## terminal quickstart
+-
+-Use the `terminal quickstart` command to get up and running fast with Stripe Terminal and the Verifone P400 reader.
+-
+-**Command:** `stripe terminal quickstart`
+-
+-### Flags
+-
+-- `--api-key=<api-key>`
+-  This CLI command only supports using the --api-key flag.
+-
+-### Examples
+-
+-**Terminal quickstart**
+-
+-```sh
+-stripe terminal quickstart
+-```
+-
+-## feedback
+-
+-Prints information about how to provide feedback for the Stripe CLI using [GitHub issues](https://github.com/stripe/stripe-cli/issues) and the [CLI feedback form](https://stri.pe/cli-feedback).
+-
+-**Command:** `stripe feedback`
++Running fixture for: pi_jenny_rosen_capture
++```
++
++## help
++
++Get help for any Stripe CLI command. You can also use the `--help` or `-h` flags.
++
++> Every command will also accept the `-h` or `--help` flag to see help for that command.
++
++**Command:** `stripe help`
+ 
+ ### Examples
+ 
+ **Basic usage**
+ 
+ ```sh
+-stripe feedback
+-```
+-
+-```
+-We'd love to know what you think of the CLI:
+-
+-* Report bugs or issues on GitHub:
+-  https://github.com/stripe/stripe-cli/issues
+-
+-* Leave us feedback on features you would like to see:
+-  https://stri.pe/cli-feedback
+-```
+-
+-## help
+-
+-Get help for any command in CLI with `stripe help [path to command]`.
+-
+-> Every command will also accept the `-h` or `--help` flag to see help for that command.
+-
+-**Command:** `stripe help`
+-
+-### Examples
+-
+-**Basic usage**
+-
+-```sh
+ stripe help login
+ ```
+ 
+ ```
+-Login to your Stripe account to setup the CLI
++Log in to your Stripe account to set up the CLI.
++...
+ 
+ Usage:
+   stripe login [flags]
++  stripe login [command]
++...
+ 
+ Flags:
+-  -h, --help          help for login
++      --complete string   Complete a browser login by polling the given
++                          URL (from 'stripe login --non-interactive')
++  -h, --help              help for login
+ ...
+ ```
++
++## docs
++
++Browse docs.stripe.com from the terminal. Read any documentation page by
++passing its path, or use the `api` and `search` subcommands to look up API
++reference pages and search documentation by keyword.
++
++**Command:** `stripe docs`
++
++### Arguments
++
++- `<path>`
++  Path of the docs.stripe.com page to read (for example, `/payments` or `/api/customers`).
++
++### Flags
++
++- `--no-pager`
++  Write output directly to stdout instead of opening an interactive pager.
++
++- `--non-interactive`
++  Write output directly to stdout without the interactive browser.
++
++### Examples
++
++**Read a documentation page**
++
++```sh
++stripe docs /payments
++```
++
++**Read an API reference page**
++
++```sh
++stripe docs /api/customers
++```
++
++## docs search
++
++Search docs.stripe.com from the terminal by keyword or phrase.
++
++**Command:** `stripe docs search`
++
++### Arguments
++
++- `<query>`
++  Keyword or phrase to search for on docs.stripe.com.
++
++### Examples
++
++**Search by keyword**
++
++```sh
++stripe docs search refund
++```
++
++**Search by phrase**
++
++```sh
++stripe docs search "dispute evidence"
++```
++
++## docs api
++
++Look up Stripe API reference documentation by resource name, HTTP method
++and path, or event type.
++
++**Command:** `stripe docs api`
++
++### Arguments
++
++- `<method|resource|event>`
++  Identifier used to look up an API reference page.
++    - `resource`
++      Resource name (for example, `product` or `customer`).
++    - `<method> <path>`
++      HTTP method and path (for example, `GET /v1/products` or `POST /v1/products/{id}`).
++    - `<event>`
++      Event type (for example, `charge.succeeded` or `payment_intent.created`).
++
++### Examples
++
++**Look up a resource**
++
++```sh
++stripe docs api product
++```
++
++**Look up by HTTP method and path**
++
++```sh
++stripe docs api GET /v1/products
++```
++
++**Look up an event type**
++
++```sh
++stripe docs api charge.succeeded
++```
++
++## feedback
++
++Share feedback on any part of Stripe, such as the docs, APIs, the Dashboard, or the CLI, directly from your terminal. The command uses your CLI login or API key.
++
++In an interactive terminal, the command prompts for required values you don't pass. In a non-interactive terminal or with `--json`, provide all required values as flags.
++
++> This isn't a support channel, and Stripe can't respond to feedback submitted here. For help with your account or integration, go to [Stripe Support](https://support.stripe.com).
++
++**Command:** `stripe feedback`
++
++### Flags
++
++- `--sentiment <value>`
++  Required. Your feedback's sentiment: `positive`, `negative`, or `neutral`.
++
++- `--message <text>`
++  Required. Your feedback message, from 10 to 2000 characters.
++
++- `--context <text>`
++  Required. What you were trying to do, from 10 to 2000 characters.
++
++- `--feature <value>`
++  Optional. The product area your feedback concerns, such as `cli`, `docs`, or `payments`. Run `stripe feedback --help` for all supported values.
++
++- `--actor <value>`
++  Optional. Who is submitting the feedback: `human` or `agent`. Defaults to `agent` when run by a recognized coding agent, otherwise `human`.
++
++- `--json`
++  Print the result as JSON and disable interactive prompts. Defaults to `false`.
++
++### Examples
++
++**Basic usage**
++
++```sh
++stripe feedback --sentiment positive \
++  --message "The fixtures docs made trigger overrides easy." \
++  --context "Testing webhook handlers with stripe trigger"
++```
++
++```
++Thanks — feedback recorded (id: pfbk_123)
++```
++
++## Additional commands
++
++See additional functionality supported by the Stripe CLI.
+ 
+ ## version
+ 
+@@ -1769,11 +1807,25 @@
+ A newer version of the Stripe CLI is available.
+ ```
+ 
++## Update the Stripe CLI
++
++If you used the [recommended installation method](https://docs.stripe.com/cli/install.md), the Stripe CLI defaults to automatic update. The CLI checks for newer versions as you use it and automatically installs patch or minor versions.
++
++We recommend updating automatically, but you can deactivate it by setting the `STRIPE_NO_AUTO_UPDATE` environment variable.
++
++> If you used an alternate installation method, automatic upgrades might not be active. Check the [Stripe CLI readme](https://github.com/stripe/stripe-cli#upgrading) for platform-specific update options.
++
++## terminal quickstart
++
++The Stripe CLI no longer includes the `terminal quickstart` command, which only supported the deprecated Verifone P400 reader. To test your Terminal integration with a simulated reader, see [Connect to a reader](https://docs.stripe.com/terminal/payments/connect-reader.md).
++
++**Command:** `stripe terminal quickstart`
++
+ ## open
+ 
+ Shortcut to open the Stripe documentation or Dashboard in your browser.
+ 
+-> Any Dashboard pages (that include `/test/` in the URL) can be viewed in live mode with the `--live` flag.
++> Dashboard shortcuts use `/test/` URLs by default and don't follow the CLI's selected sandbox. Select a sandbox in the Dashboard to work with its data, or use `--live` to open live mode.
+ 
+ **Command:** `stripe open`
+ 
+@@ -1801,7 +1853,7 @@
+       https://dashboard.stripe.com/test/connect/overview
+     - `dashboard/connect/accounts`
+       https://dashboard.stripe.com/test/connect/accounts/overview
+-    - `dashboard/connect/collected`
++    - `dashboard/connect/collected-fees`
+       https://dashboard.stripe.com/test/connect/application_fees
+     - `dashboard/connect/transfers`
+       https://dashboard.stripe.com/test/connect/transfers
+@@ -1836,16 +1888,16 @@
+     - `dashboard/radar/rules`
+       https://dashboard.stripe.com/test/radar/rules
+     - `dashboard/settings`
+-      https://dashboard.stripe.com/settings
++      https://dashboard.stripe.com/test/settings
+     - `dashboard/subscriptions`
+       https://dashboard.stripe.com/test/subscriptions
+-    - `dashboard/products`
+-      https://dashboard.stripe.com/test/products
+-    - `dashboard/tax`
++    - `dashboard/subscriptions/products`
++      https://dashboard.stripe.com/test/subscriptions/products
++    - `dashboard/tax-rates`
+       https://dashboard.stripe.com/test/tax-rates
+     - `dashboard/terminal`
+       https://dashboard.stripe.com/test/terminal
+-    - `dashboard/terminal/hardware/orders`
++    - `dashboard/terminal/hardware_orders`
+       https://dashboard.stripe.com/test/terminal/hardware_orders
+     - `dashboard/terminal/locations`
+       https://dashboard.stripe.com/test/terminal/locations
+@@ -1864,7 +1916,7 @@
+   List all supported shortcuts.
+ 
+ - `--live`
+-  Open the Dashboard for your live integration (by default, runs in a sandbox).
++  Open the Dashboard in live mode. By default, Dashboard shortcuts use `/test/` URLs.
+ 
+ ### Examples
+ 
+@@ -1900,23 +1952,17 @@
+ ...
+ ```
+ 
+-## Stripe Projects
+-
+-Stripe Projects is a CLI plugin that lets you provision and manage third-party services such as databases, hosting, and AI providers directly from your terminal. Credentials are encrypted and stored in a project vault, and environment variables are automatically synced to your local `.env`.
+-
+-For full documentation, see [Stripe Projects](https://docs.stripe.com/projects.md).
+-
+-Install or upgrade the plugin with:
+-
+-```sh
+-stripe plugin install projects
+-```
+-
+-```sh
+-stripe plugin upgrade projects
+-```
+-
+-> Stripe Projects is currently in developer preview. Commands and flags might change. Run `stripe projects --help` or `stripe projects <command> --help` to view the latest reference for your installed version.
++## CLI Plugins
++
++Plugins extend the Stripe CLI with additional commands. Run `stripe plugin list` to display the plugins available for your platform.
++
++Explore the references for [Stripe Projects](https://docs.stripe.com/cli/projects.md), [Stripe pay](https://docs.stripe.com/cli/pay.md), and [Stripe Tools](https://docs.stripe.com/cli/tools.md) for installation instructions and commands.
++
++## Plugin: Stripe Projects
++
++[Stripe Projects](https://docs.stripe.com/projects.md) is a CLI plugin that lets you provision and manage third-party services such as databases, hosting, and AI providers directly from your terminal. Credentials are encrypted and stored in a project vault, and environment variables are automatically synced to your local `.env`.
++
++> Stripe Projects is in preview. Commands and flags might change. Run `stripe projects --help` or `stripe projects <command> --help` to view the latest reference for your installed version.
+ 
+ ## projects init
+ 
+@@ -2110,7 +2156,7 @@
+ stripe projects add openrouter/api \
+   --no-interactive \
+   --json \
+-  --auto-confirm
++  --yes
+ ```
+ 
+ ## projects link
+@@ -2171,8 +2217,8 @@
+ 
+ ### Arguments
+ 
+-- `<provider>/<service> | <resource-id> | <provider>`
+-  The service to upgrade, specified as `<provider>/<service>`, by resource ID, or by provider name.
++- `<provider>/<service> | <resource-name>`
++  The service to upgrade, specified as `<provider>/<service>` or by resource name.
+ 
+ ### Examples
+ 
+@@ -2182,10 +2228,10 @@
+ stripe projects upgrade vercel/project
+ ```
+ 
+-**Upgrade by provider name**
+-
+-```sh
+-stripe projects upgrade supabase
++**Upgrade by resource name**
++
++```sh
++stripe projects upgrade primary-db
+ ```
+ 
+ ## projects open
+@@ -2430,49 +2476,73 @@
+ 
+ ## projects llm-context
+ 
+-Generate an `AGENTS.md` context document for the current project. The file includes provider documentation, quickstart instructions, and environment variable names, formatted for use by AI coding agents (Claude, Codex, Gemini, Cursor, and similar tools).
++List the LLM guidance URLs for your project's active providers, and sync each provider's guidance into a local agent skill file for AI coding agents (Claude, Codex, Gemini, Cursor, and similar tools). Add `--fetch` to print the guidance inline, or `--provider <name>` to limit it to one provider.
+ 
+ **Command:** `stripe projects llm-context`
+ 
+ ### Examples
+ 
+-**Generate the AGENTS.md context file**
++**List guidance for your project's providers**
+ 
+ ```sh
+ stripe projects llm-context
+ ```
+ 
+-## Stripe pay
+-
+-The `stripe pay` plugin is in preview for eligible US and UK businesses, supporting same-currency transfers in USD, GBP, and USDC. Senders need a funded Stripe Treasury financial account; recipients need either a Treasury financial account or a payout-enabled bank account linked to their Stripe profile.
++## Plugin: Stripe pay
++
++Use the `stripe pay` plugin to send money to another business identified by a Stripe profile. Fees and delivery timing depend on the payment route.
++
++The financial-account transfer workflow is in preview for eligible US and UK businesses and supports same-currency transfers in USD, GBP, and USDC. For this workflow, senders need a funded Stripe Treasury financial account. Recipients need either a Treasury financial account or a payout-enabled bank account linked to their Stripe profile.
++
++Financial-account transfers take priority. If the sender has no eligible financial account or the recipient isn't configured for transfers, the command offers the recipient's configured [payment link](https://docs.stripe.com/get-started/account/profile.md#payment-link), if available. Open the URL and complete payment in Checkout. Returning or opening the URL doesn't send money.
+ 
+ Identify the recipient using a Stripe profile handle, such as `@recipient`, or a profile network ID, such as `profile_...`.
+ 
+ If the user doesn't provide an exact handle or network ID, use [Stripe Directory](https://docs.stripe.com/directory.md#agents) to find and verify candidate businesses. Ask the user to choose the exact recipient before continuing. Don't guess the recipient.
+ 
+-Authenticate with `stripe login`. Use `stripe whoami` to verify the active account before sending money.
++Install the plugin with `stripe plugin install pay`.
+ 
+ If the authenticated account doesn't have a Stripe profile, an interactive session can help create one. For non-interactive use, pass `--create-profile-if-missing` with `--profile-handle`,
+ `--profile-display-name`, and `--profile-email`.
+ 
+-This command can move money. Use `--agent` or `--json` to review transfer details in machine-readable output. Only add `--yes` after the user confirms the recipient, amount, currency, and source
+-financial account. Use `--dry-run` to validate the flow without creating or sending the transfer.
++This command can move money. Use `--format json --dry-run` to review transfer details without sending money or submitting an approval request. If the command requires confirmation, review the details with the user and rerun with `-y`.
++
++## Authentication
++
++Authenticate with OAuth or a restricted API key. Use `stripe whoami` to verify the active account before sending money.
++
++### OAuth
++
++Run `stripe login` and sign in as an **Administrator** or **Super Administrator** on the account.
++
++### Restricted API key
++
++If you use a restricted API key (RAK), enable **Write** access for **Stripe Profiles**, **Money Management**, and **Approval Requests**.
+ 
+ ## pay
+ 
+-Send an instant transfer from your financial account to another business identified by a Stripe profile handle or network ID.
+-
+-In an interactive terminal, you can omit the recipient, amount, and currency and enter them in the interactive form. With `--agent` or `--json`, you must provide all three arguments.
+-
+-The command lists your eligible open financial accounts. If one account is eligible, the command selects it automatically. If multiple accounts are eligible, interactive sessions show a selector.
+-Agent and scripted runs should pass `--financial-account`.
++Send money to another business identified by a Stripe profile handle or network ID. Fees and delivery timing depend on the payment route.
++
++Install the plugin with `stripe plugin install pay`.
++
++Financial-account transfers, including transfers to bank accounts, take priority. If the sender has no eligible financial account or the recipient isn't configured for transfers, the command returns the recipient's configured payment link, if available. Insufficient funds and currency errors alone don't trigger this fallback.
++
++The payment link fallback requires only a recipient. With `--format json`, the result has `status: payment_link_available`, `payment_link_url`, and `transfer_sent: false`. Give the user the URL to complete payment in Checkout, where they must enter the amount and check the currency. Transfer arguments don't carry over.
++
++Returning or opening the URL doesn't confirm payment, and `-y` doesn't pay the link. A `--dry-run` can return the same URL without sending money.
++
++The following instructions describe the financial-account transfer workflow.
++
++In an interactive terminal, you can omit the recipient, amount, and currency and enter them in the interactive form. For a new financial-account transfer with `--format json`, you must provide all three arguments.
++
++The command lists your eligible open financial accounts. If one account is eligible, the command selects it automatically. If multiple accounts are eligible, interactive sessions show a selector. JSON runs return the available accounts and require you to rerun with `--financial-account fa_...`. Ask the user to choose the source account instead of guessing.
+ 
+ For agent or scripted use:
+ 
+ 1. Run `stripe whoami` to verify the active Stripe account. If authentication fails, ask the user to run `stripe login`.
+-2. Run `stripe pay @recipient 10.00 usd --agent` with the exact recipient, amount, and currency that the user requested. Include `--financial-account fa_...` if the user supplied a source financial account. Agent and JSON modes return a `confirmation_required` response before sending money.
+-3. Review the returned source financial account, recipient, amount, currency, fee, delivery timing, internal note, and memo with the user.
+-4. Only after the user confirms those details, rerun the same command with `--yes`. Explicitly pass `--financial-account` with the `financial_account` value from the review response, even if the review command selected it automatically. Preserve the exact recipient, amount, currency, and source financial account.
++2. To review without sending money or submitting an approval request, run `stripe pay @recipient 10.00 usd --format json --dry-run` with the exact recipient, amount, and currency that the user requested. Include `--financial-account fa_...` if the user supplied a source financial account.
++3. Review the returned source financial account, recipient, amount, currency, fee, delivery timing, internal note, and memo with the user before submitting the transfer. Preserve the exact recipient, amount, currency, and source financial account. Explicitly pass `--financial-account` with the selected account ID when submitting.
++4. After the user confirms those details, remove `--dry-run` to submit the transfer. If the command returns `confirmation_required`, review the returned details with the user and rerun the same command with `-y`. Don't assume every transfer requires Dashboard approval.
+ 
+ If the result has `status: approval_required`, follow the contract in the returned JSON:
+ 
+@@ -2481,7 +2551,7 @@
+ 
+ A resume command checks approval once. If the request is still pending, return the approval link and wait instead of polling. Resumable approval requests expire after 5 minutes. If a request expires or is rejected, report that no transfer was sent and don't reuse its `--approval-id`. Only start a new transfer from the review step if the user explicitly asks to start over.
+ 
+-To verify the workflow without sending money, run `stripe pay @recipient 10.00 usd --financial-account fa_... --agent --dry-run`. Review the returned details with the user. If they want to complete the dry run, rerun the same command with `--agent --dry-run --yes`. The completed dry run resolves the profile, source financial account, recipient, transfer rail, and confirmation details, but doesn't create or send the transfer.
++To verify the workflow without sending money, run `stripe pay @recipient 10.00 usd --financial-account fa_... --format json --dry-run`. JSON dry runs complete without `-y`. They resolve the profile, source financial account, recipient, transfer rail, and confirmation details, but don't create a profile, recipient, approval request, or outbound payment.
+ 
+ Supported currencies are `usd`, `gbp`, and `usdc`.
+ 
+@@ -2490,14 +2560,13 @@
+ ### Arguments
+ 
+ - `[recipient]`
+-  Destination Stripe profile handle, such as `@recipient`, or profile network ID, such as `profile_...`. Optional in an interactive terminal and required with `--agent` or
+-          `--json`.
++  Destination Stripe profile handle, such as `@recipient`, or profile network ID, such as `profile_...`. Optional in an interactive terminal and required with `--format json`.
+ 
+ - `[amount]`
+-  Positive decimal amount in major units, for example `10.00`. Optional in an interactive terminal and required with `--agent` or `--json`. Precision is currency-specific.
++  Positive decimal amount in major units, for example `10.00`. Optional in an interactive terminal and required for financial-account transfers with `--format json`. Precision is currency-specific. Not used for payment links.
+ 
+ - `[currency]`
+-  Currency code to transfer. Supported values are `usd`, `gbp`, and `usdc`. Optional in an interactive terminal and required with `--agent` or `--json`.
++  Currency code to transfer. Supported values are `usd`, `gbp`, and `usdc`. Optional in an interactive terminal and required for financial-account transfers with `--format json`. For payment links, check the currency in Checkout.
+ 
+ ### Flags
+ 
+@@ -2510,14 +2579,14 @@
+ - `--financial-account <financial-account>`
+   Source financial account ID, such as `fa_...`. The account must be open, eligible for network transfers, and support the selected currency.
+ 
+-- `--yes, -y`
+-  Confirm the transfer without an interactive prompt. Review the transfer details before using this option.
+-
+-- `--agent, --json`
+-  Use non-interactive, machine-readable JSON output. Without `--yes`, the command returns `confirmation_required` and doesn't send money.
++- `-y, --yes`
++  Confirm the transfer without an interactive prompt when required. Review the transfer details before using this option.
++
++- `--format <format>`
++  Use non-interactive, machine-readable JSON output. Follow the returned confirmation or approval instructions. Payment link results return a URL without sending money.
+ 
+ - `--dry-run`
+-  Validate and review the transfer without creating a profile, recipient, approval request, or outbound payment.
++  Validate and review the transfer without creating a profile, recipient, approval request, or outbound payment. In JSON mode, completes without `-y`.
+ 
+ - `--approval-id <approval-request>`
+   Resume a previously approved request. Use the exact command returned in `next_step.command`; the recipient, amount, currency, and financial account must match the approval.
+@@ -2548,13 +2617,13 @@
+ stripe pay @profile-handle 10.00 usd
+ ```
+ 
+-**Send a transfer using a profile network ID**
++**Send a transfer with a profile network ID**
+ 
+ ```sh
+ stripe pay profile_... 10.00 usd
+ ```
+ 
+-**Review a transfer without sending money**
++**Preview a transfer**
+ 
+ ```sh
+ stripe pay @profile-handle 10.00 usd \
+@@ -2569,10 +2638,11 @@
+ ```sh
+ stripe pay @profile-handle 10.00 usd \
+   --financial-account fa_... \
+-  --agent
+-```
+-
+-## Stripe Tools
++  --format json \
++  --dry-run
++```
++
++## Plugin: Stripe Tools
+ 
+ The `stripe tools` plugin lets you manage and configure certain aspects of your Stripe account directly from the command line. It provides access to account operations that aren't available through the standard Stripe CLI.
+ 
+@@ -2721,7 +2791,7 @@
+     --use-logo-instead-of-icon false
+ ```
+ 
+-**Update with JSON body (scripting)**
++**Update with a JSON body**
+ 
+ ```sh
+ stripe tools update_brand_settings \
+@@ -2729,11 +2799,7 @@
+     --body '{"primary_color":"rgb(82,95,127)","contrast_color":"rgb(80,93,124)","font_color":"rgb(0,0,0)","checkout_background_color":"rgb(255,255,255)","checkout_use_brand_colors":false,"use_logo_instead_of_icon":false}'
+ ```
+ 
+-## Further information
+-
+-See additional information how the Stripe CLI operates.
+-
+-## Using with Docker
++## Use with Docker
+ 
+ A [Docker image](https://hub.docker.com/r/stripe/stripe-cli) allows you to run the Stripe CLI in a container.
+ 
+@@ -2742,52 +2808,43 @@
+ - `STRIPE_DEVICE_NAME`: the device name for the CLI, visible in the Dashboard.
+ 
+ 
+-Since Docker containers are ephemeral, `stripe-cli login` cannot be used without defining a data volume. You can use the `--api-key` flag instead.
++Because Docker containers are ephemeral, the [login](https://docs.stripe.com/cli/login.md) command doesn't work without defining a data volume. Use the [`--api-key` flag](https://docs.stripe.com/cli/flags.md#flags-api_key) instead.
+ 
+ ## Telemetry
+ 
+-The Stripe CLI includes a telemetry feature that collects usage data to help us improve the developer experience. This feature is **enabled by default**.
+-
+-## What data is collected
+-
+-The Stripe CLI collects:
+-- Command usage patterns (which commands are run, how often)
+-- Error rates and types to help identify issues
+-- Performance metrics (command execution times)
+-- Operating system and CLI version information
+-- If detected, the name of AI coding agents invoking the CLI (such as Claude Code, Cursor, or Cline)
+-
+-## What is NOT collected
+-
+-We do **not** collect:
++By default, the Stripe CLI collects usage telemetry. This data helps us improve the developer experience by prioritizing popular features, finding and fixing bugs, and optimizing performance.
++
++## What data we collect
++- Command usage (which commands are run, how often)
++- Error rates and types
++- Performance (command execution times)
++- Operating system and CLI version
++- If detected, the name of AI coding agents using the CLI
++- The ID of the Stripe account the CLI is using, a random identifier that the CLI generates and saves on your machine, and the request IDs of API requests the CLI makes
++- The names of the flags you pass, and some command arguments, such as the event name you pass to `stripe trigger`
++- Reports of unexpected errors, including the error message and stack trace, with API keys, secrets, and email addresses removed
++
++## What we don't collect
+ - API keys or authentication credentials
+-- Personal information or identifiable data
+-- File names, paths, or source code
+-- Command arguments or flag values
+-- Any data from your Stripe account
+-
+-## Why we collect this data
+-
+-Telemetry data helps us:
+-- Prioritize which features and commands to improve
+-- Identify and fix bugs more quickly
+-- Understand how developers use the CLI in different environments
+-- Optimize performance for common workflows
+-
+-## How to opt out
+-
+-To disable telemetry, set the `STRIPE_CLI_TELEMETRY_OPTOUT` environment variable to `1` or `true`:
+-
+-```bash
+-# Opt out for a single session
+-STRIPE_CLI_TELEMETRY_OPTOUT=1 stripe [command]
+-
+-# Opt out permanently (add to your shell profile)
+-export STRIPE_CLI_TELEMETRY_OPTOUT=1
+-```
+-
+-After opting out, the CLI will not send any telemetry data.
++- Your name, email, or other personal information
++- Source code or file contents
++- Flag values
++- Business data from your Stripe account
++
++To opt out, set the `STRIPE_CLI_TELEMETRY_OPTOUT` environment variable to `1`.
++
++After updating your shell startup file or running `setx` on Windows, open a new terminal session for the change to take effect.
++
++## Uninstall the Stripe CLI
++
++Before uninstalling, run [stripe logout --all](https://docs.stripe.com/cli/logout.md) to remove your login credentials. Then delete the CLI installation directory and [configuration files](https://docs.stripe.com/cli/config.md) using the commands for your operating system.
++
++The recommended installer puts the CLI in `~/.stripe/bin` on macOS and Linux, or `%USERPROFILE%\.stripe\bin` on Windows. If you set `STRIPE_INSTALL_DIR` during installation, use that directory instead.
++
++Configuration files are in `~/.config/stripe` on macOS and Linux, or `%USERPROFILE%\.config\stripe` on Windows. If you set `XDG_CONFIG_HOME`, the commands use the `stripe` directory inside it.
++
++> If you installed the CLI using an [alternate method](https://github.com/stripe/stripe-cli#installation), uninstall the same way.
+ 
+ ## License
+ 
+-The [Stripe CLI](https://github.com/stripe/stripe-cli) is licensed under the [Apache License 2.0](https://github.com/stripe/stripe-cli/blob/master/LICENSE) and verified on GitHub as being owned by [Stripe](https://github.com/stripe).
++The Stripe CLI is licensed under the [Apache License 2.0](https://github.com/stripe/stripe-cli/blob/master/LICENSE).

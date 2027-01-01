@@ -1,0 +1,62 @@
+{
+  "job_id": "api-treasury-inbound-transfers-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/inbound_transfers/object",
+  "raw_path": "raw/stripe-api-treasury-inbound-transfers-object-2026-11-07.md",
+  "raw_sha256": "eec01d6c929ab38891ca424e6b5878b1b776fd17b5f33e4fbfbbc970f2340dd6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 78
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns `true` if the InboundTransfer is able to be canceled.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-object-2026-11-07.md:25"
+    },
+    {
+      "text": "Will be set when `status=failed` or `returned=true`.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-object-2026-11-07.md:37"
+    },
+    {
+      "text": "Returns `true` if the funds for an InboundTransfer were returned after the InboundTransfer went to the `succeeded` state.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-object-2026-11-07.md:61"
+    },
+    {
+      "text": "The status changes to `succeeded` once the funds have been “confirmed” and a `transaction` is created and posted.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-object-2026-11-07.md:67"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Points to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Treasury, Inbound Transfer and Financial Account lookup (matches from lines 489, 532–533)",
+      "finding": "Existing routes cover disclosures or Radar."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-account-disclosures.md",
+      "scope": "lines 8–25",
+      "finding": "React presentation contract lacks Treasury inbound transfer lifecycle."
+    }
+  ],
+  "findings": [
+    "`returned` is a separate nullable boolean for funds returned after `succeeded`; `failure_details` is populated for failed or returned transfers.",
+    "`succeeded` is documented after confirmation and transaction creation/posting. `cancelable` reports if cancelable."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A success-only integration can miss later return and diagnosis data. The pinned object directly answers where to detect both conditions.",
+  "proposed_routing": "Add a Treasury Inbound Transfers object and lifecycle route in the Stripe API catalog.",
+  "uncertainties": [
+    "The JSON example is empty. Timing, return windows, detailed failure codes and account eligibility are not established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/inbound_transfers/object describes the Treasury InboundTransfer object for funds received into a FinancialAccount and an origin PaymentMethod to debit (raw lines 39-40 and raw lines 54-58). `cancelable` indicates whether cancellation is possible (raw lines 24-25). `processing` means created and pending, `succeeded` follows confirmed funds and a created and posted transaction, and a failed transfer changes to `failed`; the enum also includes `canceled` (raw lines 66-72). The nullable `returned` flag is true for funds returned after success. `failure_details` is set on `failed` or `returned=true`, while `status_transitions` holds timestamps and the Transaction may be null (raw lines 36-37, raw lines 60-61 and raw lines 74-78). Not every network supports the statement descriptor (raw lines 63-64). The empty JSON sample (raw lines 9-11) does not show how a return is serialized, and detailed reasons and timing are outside this capture.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/treasury/inbound_transfers/object. Root routing leads to the Stripe provider index and its nearest Treasury matches are React disclosure presentation and Radar rule scope. The pinned object definition factually answers how to distinguish success followed by a return from initial failure, an integration question those routes do not answer (raw lines 36-37 and raw lines 60-78). A Treasury Inbound Transfers entry should highlight the separate nullable boolean and failure details. Nested field and regulatory references are navigation in this assessment (raw lines 36-46). Preserve the empty example and dated schema boundary (raw lines 1-11) rather than infer return timing or live results."
+  }
+}

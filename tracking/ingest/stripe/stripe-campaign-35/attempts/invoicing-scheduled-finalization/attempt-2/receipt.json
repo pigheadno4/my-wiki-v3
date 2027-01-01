@@ -1,0 +1,77 @@
+{
+  "job_id": "invoicing-scheduled-finalization",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/invoicing/scheduled-finalization",
+  "raw_path": "raw/stripe-invoicing-scheduled-finalization-2026-11-07.md",
+  "raw_sha256": "6d0e204fd5e056c8fa22bc0dcf790ce8ea6ed7c1705f9eebea973d95bde95fb7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 64
+    }
+  ],
+  "quotes": [
+    {
+      "text": "finalization won’t be delayed because of `invoice.created` webhook failures.",
+      "location": "raw/stripe-invoicing-scheduled-finalization-2026-11-07.md:11"
+    },
+    {
+      "text": "You can automatically finalize an invoice up to 5 years in the future.",
+      "location": "raw/stripe-invoicing-scheduled-finalization-2026-11-07.md:15"
+    },
+    {
+      "text": "click **Unschedule** to cancel the scheduled finalization.",
+      "location": "raw/stripe-invoicing-scheduled-finalization-2026-11-07.md:27"
+    },
+    {
+      "text": "If you want to depend on webhook failures delaying invoice finalization, don’t modify this `automatically_finalizes_at` field.",
+      "location": "raw/stripe-invoicing-scheduled-finalization-2026-11-07.md:56"
+    },
+    {
+      "text": "This ability of sending emails for automatically finalized invoices is only available in live mode.",
+      "location": "raw/stripe-invoicing-scheduled-finalization-2026-11-07.md:64"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "PSP Indexes routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoices, lines 1377–1385",
+      "finding": "Locates Invoice creation, finalization and object sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-create.md",
+      "scope": "Automatic advancement and collection, lines 16–26",
+      "finding": "Already summarizes five-year scope, auto-advance requirement and webhook exception, with a direct remote guide link."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "Finalization and customer snapshot, lines 109–117",
+      "finding": "Separates scheduled from actual finalization and exposes the generic diagnostic path."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "Invoice finalization and delivery, lines 30–34",
+      "finding": "Provides subscription acknowledgment timing and the custom schedule exception."
+    }
+  ],
+  "findings": [
+    "A custom future finalization requires automatic advancement and a draft invoice. Omitting the custom timestamp with advancement enabled falls back to the configured grace period. Custom time avoids the invoice.created failure delay.",
+    "The guide supplies distinct Dashboard actions to schedule finalization only, send or charge, plus edit/unschedule and tracking controls.",
+    "Missing required automatic-tax details can prevent scheduled finalization. Automatic invoice emails require the relevant setting and live mode."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current Create page captures the overlapping API rule, while the scheduled finalization guide fills retrieval needs for send versus finalize-only versus charge, subscription scheduling implications, and tax and live email gates.",
+  "proposed_routing": "Summarize the exact URL in a new ## November 2026 scheduled invoice finalization section within wiki/sources/source-stripe-api-invoices-create.md adjacent to #Automatic advancement and collection. Route through wiki/stripe-index.md#api/invoices at the Create entry and add links from wiki/sources/source-stripe-api-invoices-object.md#Finalization and customer snapshot and wiki/sources/source-stripe-subscriptions-webhooks.md#Invoice finalization and delivery.",
+  "uncertainties": [
+    "The abbreviated curl at lines 37–41 supplies only a historical timestamp and no invoice/customer input or auto_advance switch. It is not a runnable scheduling recipe on its own. The guide supplies no actual send, charge, finalization or tax outcomes."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/scheduled-finalization The November 7, 2026 guide schedules invoice finalization on a future date. For a custom time invoice.created webhook failures do not delay finalization. Automatic advancement must be enabled for an automatic finalization time, and Dashboard scheduled invoices enable it automatically. The guide allows scheduling up to five years ahead. With API advancement enabled and automatically_finalizes_at absent, Stripe calculates the time using the configured grace period. Turning advancement off disables automatic charge or send (raw lines 5-15). For a one-off draft, Dashboard Review offers Finalize and send or Finalize only, with separate scheduling controls. The draft can be edited or unscheduled, and the automatic-charge editor has a Schedule charge date option. API scheduling uses automatically_finalizes_at on a draft and requires enabling auto_advance if not already enabled. The abbreviated curl supplies a timestamp that predates the capture and shows no customer or auto_advance field. Dashboard tracking uses the Scheduled finalization date filter/column or the invoice's Finalizes at field (raw lines 17-49). Subscription invoices are already scheduled based on their grace period. Postponing finalization leaves them draft longer and can extend service access before collection. Changing the custom time removes the webhook failure delay, so the guide advises leaving the field unchanged if relying on that delay (raw lines 51-56). Insufficient customer tax information can block automatic finalization with automatic_tax enabled. Automatically finalized invoice emails require the send setting and live mode. The capture supplies no finalization, send, charge or tax result (raw lines 58-64).",
+    "Q2": "https://docs.stripe.com/invoicing/scheduled-finalization Recommend source_required as a dated November 2026 scheduled invoice finalization section in wiki/sources/source-stripe-api-invoices-create.md beside #Automatic advancement and collection. Route from wiki/index.md#PSP Indexes through wiki/stripe-index.md#api/invoices at Create. The existing Create section already covers the five-year limit, advancement requirement and custom-schedule webhook exception (raw lines 11-15 and 31-41). Link to wiki/sources/source-stripe-api-invoices-object.md#Finalization and customer snapshot and wiki/sources/source-stripe-subscriptions-webhooks.md#Invoice finalization and delivery for the object and subscription webhook context. The missing pieces are the Dashboard finalization-only, send and charge paths, edit/unschedule and lookup, and separate tax and live email constraints (raw lines 17-29, 43-49 and 58-64). Subscription invoices default to the configured finalization grace period. Postponing finalization can extend the interval when a subscription is already active before its invoice is sent or charged. A custom timestamp excludes the invoice.created webhook failure delay described by the other guide (raw lines 51-56). Preserve that custom schedule behavior is narrower than general acknowledgment behavior and that finalization, send and charge depend on different settings. The sample timestamp and linked CLI, grace period and tax guides are examples or navigation for their separate details (raw lines 11-15, 31-41 and 58-64)."
+  }
+}

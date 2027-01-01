@@ -1,0 +1,76 @@
+{
+  "job_id": "api-radar-early-fraud-warnings-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/radar/early_fraud_warnings/object",
+  "raw_path": "raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07.md",
+  "raw_sha256": "74653593caa1162024fb2c3bc5d30945cf2bb3c31e36d11d89891cff8b886dff",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    }
+  ],
+  "quotes": [
+    {
+      "text": "value is \"radar.early_fraud_warning\"",
+      "location": "raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07.md:26"
+    },
+    {
+      "text": "An EFW is actionable if it has not received a dispute and has not been fully refunded.",
+      "location": "raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07.md:30"
+    },
+    {
+      "text": "ID of the charge this early fraud warning is for, optionally expanded.",
+      "location": "raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07.md:33"
+    },
+    {
+      "text": "The type of fraud labelled by the issuer.",
+      "location": "raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07.md:39"
+    },
+    {
+      "text": "ID of the Payment Intent this early fraud warning is for, optionally expanded.",
+      "location": "raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07.md:45"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 494–498 and 540–543",
+      "finding": "Indexes dispute flow, EFW context and fraud types."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-how-disputes-work.md",
+      "scope": "lines 19–26",
+      "finding": "Explains warnings versus disputes, optional refund decision/timing and the Early Fraud Warnings API route without documenting actionable."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-fraud-types.md",
+      "scope": "lines 15–24",
+      "finding": "Separates warnings from fraud proof and covers the practical distinction between partial and full refunds."
+    },
+    {
+      "path": "wiki/concepts/disputes.md",
+      "scope": "matching line 291",
+      "finding": "Summarizes warning and dispute timing with the indexed source as its detail route."
+    }
+  ],
+  "findings": [
+    "The actionable flag requires both no dispute and no full refund. A proactive refund is optional advice; the warning does not guarantee a dispute or cure through refund.",
+    "The warning has an expandable Charge and a distinct nullable expandable PaymentIntent. fraud_type is issuer-labelled and the fixture is test mode."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing warning guide does not expose the machine-readable actionable predicate. This is durable eligibility logic for interpretation of a read-only object and should be discoverable with the existing warning discussion.",
+  "proposed_routing": "Add an Early Fraud Warning object subsection to the indexed dispute lifecycle source and point the Disputes or Radar concept there, with the exact pinned object reference.",
+  "uncertainties": [
+    "The capture gives no refresh timing, errors, or promise that an optional refund prevents a later dispute. It does not establish liability or a fraud determination."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/radar/early_fraud_warnings/object documents radar.early_fraud_warning. Its actionable flag indicates absence of both a dispute and a full refund. Proactive refund is suggested as an option, not an automatic result or guarantee (raw lines 23-30). The Charge ID is expandable and the PaymentIntent ID is separately nullable and expandable. fraud_type contains an issuer label from the listed kinds. Created is epoch seconds and livemode distinguishes environments (raw lines 32-45). The example is a test warning with actionable true (raw lines 10-18). There is no operation or failure contract, refresh timing or dispute outcome assurance.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/radar/early_fraud_warnings/object. Extend the indexed Early Fraud Warnings subsection of the dispute lifecycle source and link it from the Disputes and relevant Radar route. Existing guidance distinguishes the warning from a dispute, but the API summary should expose the factual actionable rule and nullable versus expandable object associations (raw lines 29-45). The sample values are illustrative (raw lines 10-18), while the smallest useful behavior is the no-dispute/no-full-refund predicate and link identity. Preserve optional handling and the absence of a fraud determination, guarantee or state-refresh timing (raw line 30, raw lines 38-39)."
+  }
+}

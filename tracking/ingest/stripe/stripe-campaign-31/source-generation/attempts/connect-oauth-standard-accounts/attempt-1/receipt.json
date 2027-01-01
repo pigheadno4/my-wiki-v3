@@ -1,0 +1,36 @@
+{
+  "job_id": "connect-oauth-standard-accounts",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe OAuth for legacy Standard Connect accounts\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/oauth-standard-accounts\"\nraw_files:\n  - \"stripe-connect-oauth-standard-accounts-2026-11-07.md\"\ntags: [stripe, connect, oauth, standard-accounts]\n---\n\n## November 2026 OAuth for legacy Standard Connect accounts\n\nThe November 7, 2026 guide describes the OAuth connection flow for legacy Standard Connect accounts. For new Connect platforms, the guide recommends Connect Onboarding for Standard accounts. It dates the `read_write` restriction on connecting Standard accounts controlled by another platform to June 2021 and says extensions are unaffected by that change. The Standard account can see platform-created data, and other platforms connected to that account can also access it.\n\n### Authorize and verify the redirect\n\nEnable OAuth in Connect settings, choose the matching live or test `client_id`, and configure the allowed redirect URLs. If `redirect_uri` is omitted, the first configured address is used. A sandbox client ID is used for a sandbox account. The guide instructs Standard integrations to send `response_type=code`, `client_id` and `scope=read_write`, while the same page calls `read_only` the default. The separately captured [OAuth reference scope row](../../raw/stripe-connect-oauth-reference-2026-11-07.md#L46-L52) limits explicitly specified `read_only` to extensions. These captures leave the effect of omitted scope for a Standard platform unresolved.\n\nSend a unique `state` value and verify that the returned value matches. After approval the redirect includes the granted scope, supplied state and a short-lived, one-use code. After denial the example shows an `access_denied` error in the redirect instead of a code. The Standard guide does not quantify the code lifetime.\n\n### Complete the connection and handle disconnection\n\nExchange the code at `POST https://connect.stripe.com/oauth/token` using `grant_type=authorization_code` and the appropriate secret key for the environment. The invalid-code fixture shows `invalid_grant`. Store `stripe_user_id` from the token response and use it in the `Stripe-Account` header for requests on the connected account’s behalf. The [Standard guide’s prose and response fixture](../../raw/stripe-connect-oauth-standard-accounts-2026-11-07.md#L98-L133) discuss obtaining `refresh_token` at the initial POST, although the fixture omits it. The separate [OAuth reference response table](../../raw/stripe-connect-oauth-reference-2026-11-07.md#L149-L157) marks that field deprecated. The sample does not establish when the field is returned.\n\nUse `account.application.deauthorized` to clean up platform data when the user disconnects. For an account with Stripe Dashboard access, the Standard guide also documents a platform-initiated `POST https://connect.stripe.com/oauth/deauthorize` using `client_id` and `stripe_user_id`. The examples illustrate the documented flow and contain no observed connection or revocation result.\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[source-stripe-api-accounts#November 2026 Accounts v1 legacy Connect guide|Legacy Connect Accounts v1 guide]]\n- [[source-stripe-api-authentication#Connected-account request context|Connected-account request authentication]]\n- [[source-stripe-connect-oauth-reference#November 2026 Connect OAuth reference|Connect OAuth endpoint contracts]]\n- [[source-stripe-building-extensions#Historical OAuth and account scope|Historical extension OAuth scope]]\n- [[source-stripe-building-extensions#Disconnect and cleanup|Historical extension cleanup]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-oauth-standard-accounts-2026-11-07|Using OAuth with Standard accounts (November 2026 capture)]]\n",
+  "quotes": [
+    {
+      "text": "won’t be able to connect to Standard accounts that are controlled by another platform.",
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:11"
+    },
+    {
+      "text": "Your site should confirm the `state` parameter hasn’t been modified.",
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:52"
+    },
+    {
+      "text": "The authorization code is short-lived, and can be used only once",
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:80"
+    },
+    {
+      "text": "Store the `stripe_user_id` in your database",
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:127"
+    },
+    {
+      "text": "occurs when a user disconnects your platform from their account.",
+      "location": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md:137"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-oauth-standard-accounts-2026-11-07.md",
+  "raw_sha256": "0f5e4e0c2d29fb76f5ede9f1d6e1641c851f385d141868baa2fd440dffc99327",
+  "status": "candidate_ready"
+}

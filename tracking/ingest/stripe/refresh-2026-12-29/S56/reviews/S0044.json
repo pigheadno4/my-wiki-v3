@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0044",
+    "stage": "source",
+    "raw_sha256": "10f6c2343a170c69999073a55c03e97c0a672081873b2b2713c0d65f10de5274",
+    "result_sha256": "795450fb82ca2925dbf95066f060b924cbc27ae447de45851afe78014af0a63f",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0044",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-v2-overview.md",
+    "canonical_url": "https://docs.stripe.com/api-v2-overview",
+    "raw_path": "raw/stripe-api-v2-overview-2026-12-29.md",
+    "raw_sha256": "10f6c2343a170c69999073a55c03e97c0a672081873b2b2713c0d65f10de5274",
+    "concept": "stripe-cli",
+    "source_baseline": "ce49b8b48d34bc410b2259ece641a4843c6c66450c2ca7a254b602b7a6340c8a",
+    "concept_baseline": "3fa059a34180ef356b73903ca226c3eee3d85ce55999d3f1e17fa1009fbf9d9f"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0044",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — API v2 overview\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api-v2-overview\"\nraw_files:\n  - \"stripe-api-v2-overview-2026-12-29.md\"\n  - \"stripe-changelog-clover-2026-01-28-openapi-with-v2-apis-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-remove-page-event-destinations-2026-11-07.md\"\n  - \"stripe-api-v2-overview-2026-11-07.md\"\ntags: [stripe, api-v2, api-versioning, pagination, idempotency, thin-events]\n---\n\n## December 29, 2026 · API v2 overview\n\nIntegrators can combine `/v1` and `/v2` endpoints, but must use JSON and include `Stripe-Version` for `/v2` requests. The December guide clarifies when Stripe saves a v1 response for replay and confirms that some v1 resources also support thin events.\n\n- Server SDKs and the CLI supply an API version automatically. For direct calls, include the namespace in the URL and explicitly index query arrays even for one value. Keep list filters fixed after the first request.\n- For v2 `POST` and `DELETE` replays, reuse the same key for the same API and account or sandbox within 30 days. Stripe skips new changes after success and returns an updated response, retries failed work after full or partial failure, or returns an error if replay can no longer succeed.\n\n> [!warning] Contradiction\n> The overview’s `2025-12-15.clover` Accounts example still says `merchant` or `customer` (lines 117–125). The earlier November 7 Accounts List reference described a match on all supplied configurations (lines 60–61). Its `2026-10-28.endive` example used only one configuration, leaving the multi-value rule and any version difference unresolved.\n\nOn November 7, 2026, the v1 comparison said Stripe always returned the first saved response, and Limitations restricted thin events to v2 despite the table allowing some v1 events (lines 22, 25, 177, 215). On December 29, 2026, the guide specifies that v1 saves responses only once execution starts, rejects changed parameters under the same key, and consistently includes some v1 resources in thin-event coverage (lines 20–21, 175, 213). The revised curl examples use `--data-urlencode` while retaining explicit array indexes (November lines 116–148, December lines 106–146).\n\nEvidence — [[raw/stripe-api-v2-overview-2026-12-29|API v2 overview, December 29]] · December 29, 2026, lines 29–43, 81–90, 104–146, 148–176 and 210–214.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 API overview describes distinct `/v1` and `/v2` endpoint namespaces that can coexist in one integration. The guide describes form-encoded v1 requests versus JSON v2 requests and JSON responses in both. It directs integrations to use the namespace in direct URL paths and include `Stripe-Version` in every v2 request. The guide says server SDKs and the CLI include an API version automatically. Its Java, curl and CLI examples are illustrative. Use the SDK links below for package-specific behavior (raw lines 9–19 and 37–89).\n\n- [[source-stripe-api-versioning#Release cadence and client defaults]] — The separate November Versioning reference describes the Workbench account default and a CLI version override (Versioning raw line 15). This v2 overview describes an automatically included version and changes on CLI upgrade (overview raw lines 47–53). The captures leave precedence for a specific CLI request unresolved.\n\n### January 2026 Clover unified OpenAPI artifacts\n\nThe January 28, 2026 Clover changelog announces unified OpenAPI artifacts in `stripe/openapi` that cover both v1 and v2 endpoints and events in each file. The repository’s `/latest/` directory provides generally available public specs (`openapi.spec3.*`) and SDK specs (`openapi.sdk.spec3.*`). The `/preview/` directory provides the public preview as SDK specs only (`openapi.sdk.spec3.*`). Both directories provide JSON and YAML. The SDK specs include extra OpenAPI extensions Stripe uses internally.\n\nThe changelog says Stripe continues updating v1-only artifacts under `/openapi/` with each new API version. Third-party SDK and custom client generators can consume the new unified files. This announcement supplies directory and artifact selection guidance and leaves the repository revision and generated-client compatibility unspecified.\n\nSee [[stripe-index#Stripe API changelog navigation|Stripe API changelog navigation]] for release history.\n\n## Lists and response shaping\n\nFor v2 lists, use `page` tokens and follow `previous_page_url` or `next_page_url`, each null at its respective boundary. Keep the original filters for subsequent pages. The guide says SDKs handle auto-pagination. It describes v2 lists as eventually consistent by default, versus the immediately consistent top-level v1 lists and some eventually consistent v1 sublists (raw lines 28–31 and 91–110).\n\n- [[source-stripe-api-v2-overview#March 2025 Basil v2 Events and Event Destinations pagination]] — Historical March Basil exception for the two named v2 List endpoints.\n\nFor direct GET query arrays, specify explicit indexes even for one element. The examples show `applied_configurations[0]`, `include[0]`, and nested `usage_status[payments][0]`. The API v2 column points to the `include` parameter on supported endpoints. It says v2 lacks `expand`. For metadata removal, the overview documents `null` in v2 and an empty string in v1 (raw lines 32–35 and 114–148). See [[source-stripe-api-includable-response-values]] for the endpoint-specific rules.\n\n> [!warning] Contradiction\n> The API v2 overview describes the multiple-configuration example as merchant or customer (`2025-12-15.clover`, overview raw lines 126–132). The List parameter description requires all supplied configurations (List raw lines 60–61). Its `2026-10-28.endive` fixture uses only customer (List raw lines 12–16). The two captures leave multiple-value behavior and the role of the API version unresolved. See [[source-stripe-api-v2-core-accounts-list#Configuration and closure filters]].\n\n- [[source-stripe-api-pagination]] — Stripe v1 List pagination and the separate Search pagination shape.\n\n- [[source-stripe-api-v2-core-accounts-object]] — Accounts v2 object and fields requiring explicitly requested response values.\n\n- [[source-stripe-api-v2-money-management-inbound-transfers-list]] — Money Management v2 Inbound Transfers List and its own filters and continuation token.\n\n- [[source-stripe-api-v2-money-management-received-credits-list]] — Money Management v2 Received Credits List and its operation-specific continuation and filters.\n\n- [[raw/stripe-changelog-2012-02-23-fields-null-values-included-api-responses-2026-11-07]] — 2012-02-23 historical Stripe API change. Fields with null values are now included in API responses.\n\n- [[source-stripe-data-api-schemas#November 2026 Data API schema discovery]] — Data API schemas, table discovery and version-specific response form.\n\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]] — The separate Custom Objects Records preview documents its record-list continuation.\n\n### March 2025 Basil v2 Events and Event Destinations pagination\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil` and removes the `page` token parameter from `v2_list_events` and `v2_list_event_destinations`. The migration uses SDK auto-pagination or manually fetches the prior response’s `next_page_url` or `previous_page_url`. The historical removal is specific to these two endpoints. Python, Java, Node.js and .NET list corresponding binding removals. Ruby, PHP and Go are marked unaffected (changelog raw lines 9–21, 23–57 and 61–68).\n\n> [!warning] Version-specific documentation\n> The November 7, 2026 [[source-stripe-api-v2-core-events-list#List and filter events|Events List]] and [[source-stripe-api-v2-core-event-destinations-list#List destinations and request webhook URLs|Event Destinations List]] references both list an optional `page` parameter and the two pagination URLs. Their `2026-10-28.endive` request examples omit `page` (Events raw lines 9–16, 76–77 and 89–93, Event Destinations raw lines 9–16, 69–70 and 79–83). The captures leave the exact version boundary and later runtime acceptance unresolved.\n\nSee [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n## Idempotent replay\n\nAPI v2 accepts idempotency keys on `POST` and `DELETE`. A replay uses the same key and API, is in the scope of the same account or sandbox, and occurs within 30 days. After prior success, Stripe makes no new changes and returns an updated response. After prior error or partial error, it tries the failed work again. If replay can no longer succeed, Stripe returns an error. The guide says Stripe generates a UUID if the key is omitted and that supplying one has no effect on `GET`. The v1 comparison describes `POST` replays within 24 hours and the saved first response, including an error (raw lines 150–178).\n\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]] — The November 2026 preview excludes idempotency keys for custom record Create and describes a possible single SDK retry after certain closed-connection errors.\n\n- [[raw/stripe-cli-post-2026-11-07]] — Exact website HTTP POST command, request fields and mode controls.\n\n- [[source-stripe-cli-resources-http-commands#November 2026 Stripe CLI resource and HTTP commands]] — Dated Stripe website reference for HTTP, resources and fixtures.\n\n- [[source-stripe-api-idempotent-requests#November 2026 Stripe advanced HTTP error handling]] — Dated retry, idempotency and low-level HTTP failure guidance.\n\n## Events, testing, and logs\n\nThe guide consistently describes v2 events as thin. Its namespace comparison also says some v1 APIs emit thin events, while the Limitations paragraph says Stripe only generates thin events using v2 endpoints and resources. The capture gives conflicting statements about v1 coverage (raw lines 25–27 and 214–215). Use Sandboxes for testing. The guide says legacy test mode does not support every v2 API and v2 request logs are visible in Workbench (raw lines 212–216).\n\n- [[source-stripe-api-v2-core-events-event-types#Thin events for v1 and v2 resources]] — The separate November thin-event catalog lists both v1 and v2 resources. It describes unversioned payloads and fetching the versioned event or current resource state. The API v2 overview gives conflicting statements about v1 thin-event scope.\n\n- [[source-stripe-api-v2-core-events-object]] — The separate Core v2 Event object and its response fields.\n\n- [[source-stripe-api-v2-core-event-destinations-create]] — Create a v2 Event Destination with its documented payload and delivery settings.\n\n- [[source-stripe-api-v2-core-event-destinations#Destination transports and payloads]] — Core API v2 Event Destination family and its separate delivery transports and payload modes.\n\n- [[source-stripe-api-changelog#April 2026 preview Workflows API invocation]] — 2026-04-22.preview reference. Dated programmatic workflow invocation and exact preview scope.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-tour]]\n- [[stripe-cli]]\n- [[stripe-node-sdk]]\n- [[stripe-php-sdk]]\n\n- [[source-stripe-api-expanding-objects]] — Separately scoped v1 response expansion.\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-overview-2026-12-29|December 29, 2026 · API v2 overview]]\n\n- [[raw/stripe-changelog-clover-2026-01-28-openapi-with-v2-apis-2026-11-07|January 2026 Clover unified Stripe OpenAPI artifacts changelog]]\n- [[raw/stripe-changelog-basil-2025-03-31-remove-page-event-destinations-2026-11-07|March 31, 2025 Basil v2 Events and Event Destinations pagination changelog]]\n- [[raw/stripe-api-v2-overview-2026-11-07|Stripe API v2 overview, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "All API requests to the API `/v2` namespace must include the `Stripe-Version` header to specify the underlying API version.",
+        "location": "L43"
+      },
+      {
+        "text": "Requests that fail before execution begins aren’t saved, and reusing a key with different parameters returns an error.",
+        "location": "L175"
+      },
+      {
+        "text": "API v2 resources generate thin events. Some API v1 resources also support thin events.",
+        "location": "L213"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0044-route",
+          "target_path": "wiki/concepts/stripe-cli.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-v2-overview#December 29, 2026 · API v2 overview|API v2 overview]] — December 2026 API v2 overview covering CLI version handling, direct requests, v1 and v2 replay rules and thin-event scope.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-v2-overview-2026-12-29.md",
+    "raw_sha256": "10f6c2343a170c69999073a55c03e97c0a672081873b2b2713c0d65f10de5274",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0044",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison correctly distinguishes the revised v1 replay conditions and resolved thin-event inconsistency from unchanged replay windows and array indexing requirements. The Accounts filter conflict remains explicitly unresolved. All three quotes match their current line numbers, and the reciprocal CLI link accurately describes the dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0044-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:15:15+00:00",
+    "job": "S0044",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6edad1cf87eb40316c497468afd93baa30bc798ab669e01c171c98f7321ece07",
+    "deadline": 165,
+    "bytes": 56973,
+    "thread_sha256": "73ff03bde46512a59f9aaafd799aedf6fe2ade2f00b6c2dc1ccaface455b63b2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22281,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 143,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:15:45+00:00",
+    "elapsed": 30.46516975015402,
+    "answer": "86b0610a7bf6ca4c193b4dfbef9e1699b317346d69eb38915b08af25ab5a553c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:15:15+00:00",
+    "job": "S0044",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6edad1cf87eb40316c497468afd93baa30bc798ab669e01c171c98f7321ece07",
+    "deadline": 165,
+    "bytes": 56973,
+    "thread_sha256": "73ff03bde46512a59f9aaafd799aedf6fe2ade2f00b6c2dc1ccaface455b63b2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22281,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 143,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:15:45+00:00",
+    "elapsed": 30.46516975015402,
+    "answer": "86b0610a7bf6ca4c193b4dfbef9e1699b317346d69eb38915b08af25ab5a553c"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 43,
+        "text": "All API requests to the API `/v2` namespace must include the `Stripe-Version` header to specify the underlying API version."
+      },
+      {
+        "line": 175,
+        "text": "Requests that fail before execution begins aren’t saved, and reusing a key with different parameters returns an error."
+      },
+      {
+        "line": 213,
+        "text": "API v2 resources generate thin events. Some API v1 resources also support thin events."
+      }
+    ],
+    "summary": "Integrators can combine `/v1` and `/v2` endpoints, but must use JSON and include `Stripe-Version` for `/v2` requests. The December guide clarifies when Stripe saves a v1 response for replay and confirms that some v1 resources also support thin events.",
+    "details": "- Server SDKs and the CLI supply an API version automatically. For direct calls, include the namespace in the URL and explicitly index query arrays even for one value. Keep list filters fixed after the first request.\n- For v2 `POST` and `DELETE` replays, reuse the same key for the same API and account or sandbox within 30 days. Stripe skips new changes after success and returns an updated response, retries failed work after full or partial failure, or returns an error if replay can no longer succeed.\n\n> [!warning] Contradiction\n> The overview’s `2025-12-15.clover` Accounts example still says `merchant` or `customer` (lines 117–125). The earlier November 7 Accounts List reference described a match on all supplied configurations (lines 60–61). Its `2026-10-28.endive` example used only one configuration, leaving the multi-value rule and any version difference unresolved.",
+    "change": "On November 7, 2026, the v1 comparison said Stripe always returned the first saved response, and Limitations restricted thin events to v2 despite the table allowing some v1 events (lines 22, 25, 177, 215). On December 29, 2026, the guide specifies that v1 saves responses only once execution starts, rejects changed parameters under the same key, and consistently includes some v1 resources in thin-event coverage (lines 20–21, 175, 213). The revised curl examples use `--data-urlencode` while retaining explicit array indexes (November lines 116–148, December lines 106–146).",
+    "locator": "December 29, 2026, lines 29–43, 81–90, 104–146, 148–176 and 210–214.",
+    "caption": "December 2026 API v2 overview covering CLI version handling, direct requests, v1 and v2 replay rules and thin-event scope.",
+    "definition": "",
+    "answers": [
+      "To call `/v2` alongside `/v1`, use JSON for v2 and include `Stripe-Version` on every v2 request. SDKs and the CLI supply a version automatically. For direct calls, specify the namespace in the URL and index every query array value, even a single value (December 29, 2026, lines 18, 29–43, 55–71, 106). For a v2 `POST` or `DELETE` replay, reuse the same key for the same API in the same account or sandbox within 30 days. Stripe returns an updated response without new changes after success, retries failed work after full or partial failure, and reports an error if replay becomes impossible. A key has no effect on `GET` (lines 150–164). Test in a sandbox because test mode supports only some v2 APIs. View v2 request logs in Workbench (lines 210–214).",
+      "November 7, 2026 said v1 always returned the first saved response, even an error (lines 172–178). December 29, 2026 clarifies that execution must have started, pre-execution failures are unsaved, and reusing a key with different parameters returns an error (lines 170–176). Both retain the same-key v1 `POST` window of 24 hours and the v2 `POST` and `DELETE` window of 30 days for the same key, API and account or sandbox. November’s v2-only limitation contradicted its own table (lines 25, 215). December consistently describes v2 thin events and support on some v1 resources (lines 21, 213). Direct query arrays still require explicit indexes even for one value. December’s curl examples use `--data-urlencode` instead of inline query strings (November lines 116–148, December lines 106–146)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:14:42+00:00",
+    "job": "S0044",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7f088487909e3ec7e3830d38935d84b047f8de8f3f842c0e37701919171bc89f",
+    "deadline": 165,
+    "bytes": 50953,
+    "thread_sha256": "828d662c8e6a163977c5b3f449dccbc450a49ad28825bbdfc76c252fd827e87e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20588,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 956,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:15:15+00:00",
+    "elapsed": 33.27176862489432,
+    "answer": "75a3151382fb66f34f72dac116f807f6272e626c7d2f123cdbe2437bf6abd0e5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:14:42+00:00",
+    "job": "S0044",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7f088487909e3ec7e3830d38935d84b047f8de8f3f842c0e37701919171bc89f",
+    "deadline": 165,
+    "bytes": 50953,
+    "thread_sha256": "828d662c8e6a163977c5b3f449dccbc450a49ad28825bbdfc76c252fd827e87e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20588,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 956,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:15:15+00:00",
+    "elapsed": 33.27176862489432,
+    "answer": "75a3151382fb66f34f72dac116f807f6272e626c7d2f123cdbe2437bf6abd0e5"
+  },
+  "source/approved.json": {
+    "job": "S0044",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0044",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — API v2 overview\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api-v2-overview\"\nraw_files:\n  - \"stripe-api-v2-overview-2026-12-29.md\"\n  - \"stripe-changelog-clover-2026-01-28-openapi-with-v2-apis-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-remove-page-event-destinations-2026-11-07.md\"\n  - \"stripe-api-v2-overview-2026-11-07.md\"\ntags: [stripe, api-v2, api-versioning, pagination, idempotency, thin-events]\n---\n\n## December 29, 2026 · API v2 overview\n\nIntegrators can combine `/v1` and `/v2` endpoints, but must use JSON and include `Stripe-Version` for `/v2` requests. The December guide clarifies when Stripe saves a v1 response for replay and confirms that some v1 resources also support thin events.\n\n- Server SDKs and the CLI supply an API version automatically. For direct calls, include the namespace in the URL and explicitly index query arrays even for one value. Keep list filters fixed after the first request.\n- For v2 `POST` and `DELETE` replays, reuse the same key for the same API and account or sandbox within 30 days. Stripe skips new changes after success and returns an updated response, retries failed work after full or partial failure, or returns an error if replay can no longer succeed.\n\n> [!warning] Contradiction\n> The overview’s `2025-12-15.clover` Accounts example still says `merchant` or `customer` (lines 117–125). The earlier November 7 Accounts List reference described a match on all supplied configurations (lines 60–61). Its `2026-10-28.endive` example used only one configuration, leaving the multi-value rule and any version difference unresolved.\n\nOn November 7, 2026, the v1 comparison said Stripe always returned the first saved response, and Limitations restricted thin events to v2 despite the table allowing some v1 events (lines 22, 25, 177, 215). On December 29, 2026, the guide specifies that v1 saves responses only once execution starts, rejects changed parameters under the same key, and consistently includes some v1 resources in thin-event coverage (lines 20–21, 175, 213). The revised curl examples use `--data-urlencode` while retaining explicit array indexes (November lines 116–148, December lines 106–146).\n\nEvidence — [[raw/stripe-api-v2-overview-2026-12-29|API v2 overview, December 29]] · December 29, 2026, lines 29–43, 81–90, 104–146, 148–176 and 210–214.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 API overview describes distinct `/v1` and `/v2` endpoint namespaces that can coexist in one integration. The guide describes form-encoded v1 requests versus JSON v2 requests and JSON responses in both. It directs integrations to use the namespace in direct URL paths and include `Stripe-Version` in every v2 request. The guide says server SDKs and the CLI include an API version automatically. Its Java, curl and CLI examples are illustrative. Use the SDK links below for package-specific behavior (raw lines 9–19 and 37–89).\n\n- [[source-stripe-api-versioning#Release cadence and client defaults]] — The separate November Versioning reference describes the Workbench account default and a CLI version override (Versioning raw line 15). This v2 overview describes an automatically included version and changes on CLI upgrade (overview raw lines 47–53). The captures leave precedence for a specific CLI request unresolved.\n\n### January 2026 Clover unified OpenAPI artifacts\n\nThe January 28, 2026 Clover changelog announces unified OpenAPI artifacts in `stripe/openapi` that cover both v1 and v2 endpoints and events in each file. The repository’s `/latest/` directory provides generally available public specs (`openapi.spec3.*`) and SDK specs (`openapi.sdk.spec3.*`). The `/preview/` directory provides the public preview as SDK specs only (`openapi.sdk.spec3.*`). Both directories provide JSON and YAML. The SDK specs include extra OpenAPI extensions Stripe uses internally.\n\nThe changelog says Stripe continues updating v1-only artifacts under `/openapi/` with each new API version. Third-party SDK and custom client generators can consume the new unified files. This announcement supplies directory and artifact selection guidance and leaves the repository revision and generated-client compatibility unspecified.\n\nSee [[stripe-index#Stripe API changelog navigation|Stripe API changelog navigation]] for release history.\n\n## Lists and response shaping\n\nFor v2 lists, use `page` tokens and follow `previous_page_url` or `next_page_url`, each null at its respective boundary. Keep the original filters for subsequent pages. The guide says SDKs handle auto-pagination. It describes v2 lists as eventually consistent by default, versus the immediately consistent top-level v1 lists and some eventually consistent v1 sublists (raw lines 28–31 and 91–110).\n\n- [[source-stripe-api-v2-overview#March 2025 Basil v2 Events and Event Destinations pagination]] — Historical March Basil exception for the two named v2 List endpoints.\n\nFor direct GET query arrays, specify explicit indexes even for one element. The examples show `applied_configurations[0]`, `include[0]`, and nested `usage_status[payments][0]`. The API v2 column points to the `include` parameter on supported endpoints. It says v2 lacks `expand`. For metadata removal, the overview documents `null` in v2 and an empty string in v1 (raw lines 32–35 and 114–148). See [[source-stripe-api-includable-response-values]] for the endpoint-specific rules.\n\n> [!warning] Contradiction\n> The API v2 overview describes the multiple-configuration example as merchant or customer (`2025-12-15.clover`, overview raw lines 126–132). The List parameter description requires all supplied configurations (List raw lines 60–61). Its `2026-10-28.endive` fixture uses only customer (List raw lines 12–16). The two captures leave multiple-value behavior and the role of the API version unresolved. See [[source-stripe-api-v2-core-accounts-list#Configuration and closure filters]].\n\n- [[source-stripe-api-pagination]] — Stripe v1 List pagination and the separate Search pagination shape.\n\n- [[source-stripe-api-v2-core-accounts-object]] — Accounts v2 object and fields requiring explicitly requested response values.\n\n- [[source-stripe-api-v2-money-management-inbound-transfers-list]] — Money Management v2 Inbound Transfers List and its own filters and continuation token.\n\n- [[source-stripe-api-v2-money-management-received-credits-list]] — Money Management v2 Received Credits List and its operation-specific continuation and filters.\n\n- [[raw/stripe-changelog-2012-02-23-fields-null-values-included-api-responses-2026-11-07]] — 2012-02-23 historical Stripe API change. Fields with null values are now included in API responses.\n\n- [[source-stripe-data-api-schemas#November 2026 Data API schema discovery]] — Data API schemas, table discovery and version-specific response form.\n\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]] — The separate Custom Objects Records preview documents its record-list continuation.\n\n### March 2025 Basil v2 Events and Event Destinations pagination\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil` and removes the `page` token parameter from `v2_list_events` and `v2_list_event_destinations`. The migration uses SDK auto-pagination or manually fetches the prior response’s `next_page_url` or `previous_page_url`. The historical removal is specific to these two endpoints. Python, Java, Node.js and .NET list corresponding binding removals. Ruby, PHP and Go are marked unaffected (changelog raw lines 9–21, 23–57 and 61–68).\n\n> [!warning] Version-specific documentation\n> The November 7, 2026 [[source-stripe-api-v2-core-events-list#List and filter events|Events List]] and [[source-stripe-api-v2-core-event-destinations-list#List destinations and request webhook URLs|Event Destinations List]] references both list an optional `page` parameter and the two pagination URLs. Their `2026-10-28.endive` request examples omit `page` (Events raw lines 9–16, 76–77 and 89–93, Event Destinations raw lines 9–16, 69–70 and 79–83). The captures leave the exact version boundary and later runtime acceptance unresolved.\n\nSee [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n## Idempotent replay\n\nAPI v2 accepts idempotency keys on `POST` and `DELETE`. A replay uses the same key and API, is in the scope of the same account or sandbox, and occurs within 30 days. After prior success, Stripe makes no new changes and returns an updated response. After prior error or partial error, it tries the failed work again. If replay can no longer succeed, Stripe returns an error. The guide says Stripe generates a UUID if the key is omitted and that supplying one has no effect on `GET`. The v1 comparison describes `POST` replays within 24 hours and the saved first response, including an error (raw lines 150–178).\n\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]] — The November 2026 preview excludes idempotency keys for custom record Create and describes a possible single SDK retry after certain closed-connection errors.\n\n- [[raw/stripe-cli-post-2026-11-07]] — Exact website HTTP POST command, request fields and mode controls.\n\n- [[source-stripe-cli-resources-http-commands#November 2026 Stripe CLI resource and HTTP commands]] — Dated Stripe website reference for HTTP, resources and fixtures.\n\n- [[source-stripe-api-idempotent-requests#November 2026 Stripe advanced HTTP error handling]] — Dated retry, idempotency and low-level HTTP failure guidance.\n\n## Events, testing, and logs\n\nThe guide consistently describes v2 events as thin. Its namespace comparison also says some v1 APIs emit thin events, while the Limitations paragraph says Stripe only generates thin events using v2 endpoints and resources. The capture gives conflicting statements about v1 coverage (raw lines 25–27 and 214–215). Use Sandboxes for testing. The guide says legacy test mode does not support every v2 API and v2 request logs are visible in Workbench (raw lines 212–216).\n\n- [[source-stripe-api-v2-core-events-event-types#Thin events for v1 and v2 resources]] — The separate November thin-event catalog lists both v1 and v2 resources. It describes unversioned payloads and fetching the versioned event or current resource state. The API v2 overview gives conflicting statements about v1 thin-event scope.\n\n- [[source-stripe-api-v2-core-events-object]] — The separate Core v2 Event object and its response fields.\n\n- [[source-stripe-api-v2-core-event-destinations-create]] — Create a v2 Event Destination with its documented payload and delivery settings.\n\n- [[source-stripe-api-v2-core-event-destinations#Destination transports and payloads]] — Core API v2 Event Destination family and its separate delivery transports and payload modes.\n\n- [[source-stripe-api-changelog#April 2026 preview Workflows API invocation]] — 2026-04-22.preview reference. Dated programmatic workflow invocation and exact preview scope.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-tour]]\n- [[stripe-cli]]\n- [[stripe-node-sdk]]\n- [[stripe-php-sdk]]\n\n- [[source-stripe-api-expanding-objects]] — Separately scoped v1 response expansion.\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-overview-2026-12-29|December 29, 2026 · API v2 overview]]\n\n- [[raw/stripe-changelog-clover-2026-01-28-openapi-with-v2-apis-2026-11-07|January 2026 Clover unified Stripe OpenAPI artifacts changelog]]\n- [[raw/stripe-changelog-basil-2025-03-31-remove-page-event-destinations-2026-11-07|March 31, 2025 Basil v2 Events and Event Destinations pagination changelog]]\n- [[raw/stripe-api-v2-overview-2026-11-07|Stripe API v2 overview, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "All API requests to the API `/v2` namespace must include the `Stripe-Version` header to specify the underlying API version.",
+          "location": "L43"
+        },
+        {
+          "text": "Requests that fail before execution begins aren’t saved, and reusing a key with different parameters returns an error.",
+          "location": "L175"
+        },
+        {
+          "text": "API v2 resources generate thin events. Some API v1 resources also support thin events.",
+          "location": "L213"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0044-route",
+            "target_path": "wiki/concepts/stripe-cli.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-v2-overview#December 29, 2026 · API v2 overview|API v2 overview]] — December 2026 API v2 overview covering CLI version handling, direct requests, v1 and v2 replay rules and thin-event scope.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-v2-overview-2026-12-29.md",
+      "raw_sha256": "10f6c2343a170c69999073a55c03e97c0a672081873b2b2713c0d65f10de5274",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 43,
+          "text": "All API requests to the API `/v2` namespace must include the `Stripe-Version` header to specify the underlying API version."
+        },
+        {
+          "line": 175,
+          "text": "Requests that fail before execution begins aren’t saved, and reusing a key with different parameters returns an error."
+        },
+        {
+          "line": 213,
+          "text": "API v2 resources generate thin events. Some API v1 resources also support thin events."
+        }
+      ],
+      "summary": "Integrators can combine `/v1` and `/v2` endpoints, but must use JSON and include `Stripe-Version` for `/v2` requests. The December guide clarifies when Stripe saves a v1 response for replay and confirms that some v1 resources also support thin events.",
+      "details": "- Server SDKs and the CLI supply an API version automatically. For direct calls, include the namespace in the URL and explicitly index query arrays even for one value. Keep list filters fixed after the first request.\n- For v2 `POST` and `DELETE` replays, reuse the same key for the same API and account or sandbox within 30 days. Stripe skips new changes after success and returns an updated response, retries failed work after full or partial failure, or returns an error if replay can no longer succeed.\n\n> [!warning] Contradiction\n> The overview’s `2025-12-15.clover` Accounts example still says `merchant` or `customer` (lines 117–125). The earlier November 7 Accounts List reference described a match on all supplied configurations (lines 60–61). Its `2026-10-28.endive` example used only one configuration, leaving the multi-value rule and any version difference unresolved.",
+      "change": "On November 7, 2026, the v1 comparison said Stripe always returned the first saved response, and Limitations restricted thin events to v2 despite the table allowing some v1 events (lines 22, 25, 177, 215). On December 29, 2026, the guide specifies that v1 saves responses only once execution starts, rejects changed parameters under the same key, and consistently includes some v1 resources in thin-event coverage (lines 20–21, 175, 213). The revised curl examples use `--data-urlencode` while retaining explicit array indexes (November lines 116–148, December lines 106–146).",
+      "locator": "December 29, 2026, lines 29–43, 81–90, 104–146, 148–176 and 210–214.",
+      "caption": "December 2026 API v2 overview covering CLI version handling, direct requests, v1 and v2 replay rules and thin-event scope.",
+      "definition": "",
+      "answers": [
+        "To call `/v2` alongside `/v1`, use JSON for v2 and include `Stripe-Version` on every v2 request. SDKs and the CLI supply a version automatically. For direct calls, specify the namespace in the URL and index every query array value, even a single value (December 29, 2026, lines 18, 29–43, 55–71, 106). For a v2 `POST` or `DELETE` replay, reuse the same key for the same API in the same account or sandbox within 30 days. Stripe returns an updated response without new changes after success, retries failed work after full or partial failure, and reports an error if replay becomes impossible. A key has no effect on `GET` (lines 150–164). Test in a sandbox because test mode supports only some v2 APIs. View v2 request logs in Workbench (lines 210–214).",
+        "November 7, 2026 said v1 always returned the first saved response, even an error (lines 172–178). December 29, 2026 clarifies that execution must have started, pre-execution failures are unsaved, and reusing a key with different parameters returns an error (lines 170–176). Both retain the same-key v1 `POST` window of 24 hours and the v2 `POST` and `DELETE` window of 30 days for the same key, API and account or sandbox. November’s v2-only limitation contradicted its own table (lines 25, 215). December consistently describes v2 thin events and support on some v1 resources (lines 21, 213). Direct query arrays still require explicit indexes even for one value. December’s curl examples use `--data-urlencode` instead of inline query strings (November lines 116–148, December lines 106–146)."
+      ]
+    },
+    "review": {
+      "job_id": "S0044",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison correctly distinguishes the revised v1 replay conditions and resolved thin-event inconsistency from unchanged replay windows and array indexing requirements. The Accounts filter conflict remains explicitly unresolved. All three quotes match their current line numbers, and the reciprocal CLI link accurately describes the dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0044-route"
+      ]
+    },
+    "review_sha256": "86b0610a7bf6ca4c193b4dfbef9e1699b317346d69eb38915b08af25ab5a553c",
+    "worker_sha256": "75a3151382fb66f34f72dac116f807f6272e626c7d2f123cdbe2437bf6abd0e5",
+    "baseline": "ce49b8b48d34bc410b2259ece641a4843c6c66450c2ca7a254b602b7a6340c8a"
+  }
+}

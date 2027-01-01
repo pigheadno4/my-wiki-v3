@@ -1,0 +1,196 @@
+--- raw/stripe-billing-subscriptions-trials-free-trials-2026-11-07.md
++++ raw/stripe-billing-subscriptions-trials-free-trials-2026-12-29.md
+@@ -8,14 +8,14 @@
+ > 
+ > If you’re building a new integration, we recommend that you [configure trial offers on subscriptions](https://docs.stripe.com/billing/subscriptions/trials.md). To choose between a free trial period and a trial offer, [compare free trial periods and trial offers](https://docs.stripe.com/billing/subscriptions/trials/compare.md).
+ 
+-You can start a customer’s *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) with a free trial period by providing a `trial_end` argument when [creating the subscription](https://docs.stripe.com/api.md#create_subscription):
++You can start a customer’s *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) with a free trial period by providing a `trial_end` argument when [creating the subscription](https://docs.stripe.com/api.md#create_subscription). The `trial_end` value must be a future Unix timestamp, so replace the example timestamp in the following code with your own value:
+ 
+ #### Accounts v2
+ 
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d trial_end=1610403705
+ ```
+@@ -32,13 +32,13 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+ > For most use cases, we recommend [modeling your customers as customer-configured Account objects](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) instead of using [Customer](https://docs.stripe.com/api/customers.md) objects.
+ 
+-The `trial_end` parameter takes a timestamp indicating the exact moment the trial ends. When creating a subscription, you can alternatively use the [trial_period_days](https://docs.stripe.com/api.md#create_subscription-trial_period_days) parameter: an integer representing the number of days the trial lasts, from the current moment. The trial period must be 730 days (2 years) or less. Trial periods are normally applied at the start of a subscription, but you can also use a trial period on an existing subscription to [change the subscription’s billing period (cycle)](https://docs.stripe.com/billing/subscriptions/billing-cycle.md).
++The `trial_end` parameter takes a timestamp indicating the exact moment the trial ends. When creating a subscription, you can alternatively use the [trial_period_days](https://docs.stripe.com/api.md#create_subscription-trial_period_days) parameter: an integer representing the number of days the trial lasts, from the current moment. The trial period must be 730 days (2 years) or less. Trial periods are normally applied at the start of a subscription. You can also use a trial period on an existing subscription to [change the subscription’s billing period (cycle)](https://docs.stripe.com/billing/subscriptions/billing-cycle.md).
+ 
+ When creating a subscription with a trial period, you don’t need to add a payment method. An immediate *invoice* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice) is still created, but the amount is 0 and the [Invoice Line descriptions](https://docs.stripe.com/api/invoices/object.md#invoice_object-lines-data-description) include “Free trial” verbiage.
+ 
+@@ -62,7 +62,7 @@
+ 
+ You can send [meter events](https://docs.stripe.com/api/billing/meter-event.md) associated with a price on a subscription even while it’s paused, but that usage isn’t invoiced. Future invoices only include meter events that occur after the resume date. If you use [legacy usage records](https://docs.stripe.com/billing/subscriptions/usage-based-legacy.md), you can’t create new usage records while a subscription is paused.
+ 
+-## Adding a new trial to a subscription previously in a trial 
++## Add another trial to a subscription 
+ 
+ You can add a new trial on a non-trialing subscription by updating the subscription while specifying [trial_end](https://docs.stripe.com/api/subscriptions/update.md#update_subscription-trial_end) or updating its associated subscription schedule. You need to specify [phases.trial_end](https://docs.stripe.com/api/subscription_schedules/create.md?#create_subscription_schedule-phases-trial_end) for subscriptions.
+ 
+@@ -72,13 +72,13 @@
+ 
+ You can update subscriptions in a trial normally. Adding items to a `billing_mode=flexible` or `billing_mode=classic` subscription in a trial generates an invoice for those items with an amount of 0. For `billing_mode=classic`, the 0-amount invoice might include items that were previously invoiced.
+ 
+-## Combining trials with add_invoice_items 
++## Combine trials with add_invoice_items 
+ 
+ You can combine trial periods for subscriptions with one time prices and `add_invoice_items`. This is useful when you want to charge a one-time fee or add-on at the same time you start a trial. When you do this, Stripe automatically generates an invoice for the one-time charge, even though the trial hasn’t ended yet. The customer pays the one-time amount upfront, while the recurring subscription billing begins after the trial period ends.
+ 
+ ## Create free trials without collecting payment method 
+ 
+-> While starting a free trial without a payment method lets your potential customers try your product or service faster, it can also allow spammers to create lots of fake customers, usage, and subscriptions. We recommend carefully considering the signup flow here to balance making it easy for real customers and difficult for spam bots to abuse (for example, requiring customers to create a user account and complete a captcha before starting their free trial subscription).
++> Starting a free trial without a payment method lets your potential customers try your product or service faster. However, it can also allow spammers to create lots of fake customers, usage, and subscriptions. We recommend carefully considering the signup flow here to balance making it easy for real customers and difficult for spam bots to abuse. For example, the flow might require customers to create a user account and complete a captcha before starting their free trial subscription.
+ 
+ You can sign customers up for a free trial of a subscription without collecting their payment details in the Dashboard, the API, and Checkout. When you create the subscription, you can specify whether to cancel or pause the subscription if the customer didn’t provide a payment method during the trial period. To cancel or pause the subscription, set the `trial_settings.end_behavior.missing_payment_method` parameter when you create or update the subscription:
+ 
+@@ -91,7 +91,7 @@
+ 
+ ### Configure free trials without payment methods to cancel
+ 
+-Use the Dashboard, the API, or Checkout to create free trials of a subscription without collecting payment details from your customers, and to configure your subscription to cancel if the trial ends without a payment method.
++Use the Dashboard, the API, or Checkout to create free trials of a subscription without collecting payment details from your customers. You can also configure your subscription to cancel if the trial ends without a payment method.
+ 
+ #### Dashboard
+ 
+@@ -102,7 +102,7 @@
+ 3. Select the **Pause or cancel if free trial ends without a payment method** option, then select **Cancel immediately**. If you’re using [test clocks](https://docs.stripe.com/billing/testing.md#test-clocks), advance to the end of the trial. You won’t see an upcoming invoice for the subscription.
+ 4. Listen to the `customer.subscription.deleted` event that informs you when a subscription cancels at the end of trials without a payment method.
+ 
+-If you provide a payment method or select the **Email invoice to customer with link to payment page** option, the **Pause or cancel if free trial ends without a payment method** option won’t be visible.
++If you provide a payment method, the **Pause or cancel if free trial ends without a payment method** option won’t be visible. It also won’t be visible if you select the **Email invoice to customer with link to payment page** option.
+ 
+ #### API
+ 
+@@ -113,7 +113,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d trial_period_days=30 \
+   -d "payment_settings[save_default_payment_method]=on_subscription" \
+@@ -155,7 +155,7 @@
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d mode=subscription \
+-  -d "line_items[0][price]=price_abc" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d "subscription_data[trial_settings][end_behavior][missing_payment_method]=cancel" \
+   -d "subscription_data[trial_period_days]=30" \
+@@ -163,11 +163,11 @@
+   --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+-If you set the `trial_settings.end_behavior.missing_payment_method=cancel` field on the subscription or set the subscription in the `subscription_data` field when creating a Checkout session, the subscription cancels if a payment method isn’t provided before the trial ends.
++Set the `trial_settings.end_behavior.missing_payment_method=cancel` field on the subscription, or set the subscription in the `subscription_data` field when creating a Checkout session. With either setting, the subscription cancels if a payment method isn’t provided before the trial ends.
+ 
+ ### Configure free trials without payment methods to pause
+ 
+-Use the Dashboard, the API, or Checkout to create free trials of a subscription without collecting payment details from your customers, and to configure your subscription to pause if the trial ends without a payment method.
++Use the Dashboard, the API, or Checkout to create free trials of a subscription without collecting payment details from your customers. You can also use these to configure your subscription to pause if the trial ends without a payment method.
+ 
+ #### Dashboard
+ 
+@@ -178,7 +178,7 @@
+ 3. Below the free trial days field, select **Pause or cancel if free trial ends without a payment method**, then select **Pause**. If you’re using [test clocks](https://docs.stripe.com/billing/testing.md#test-clocks), advance to the end of the trial. You won’t see an upcoming invoice for the subscription.
+ 4. Listen to the `customer.subscription.paused` event that informs you when a subscription pauses at the end of trials without a payment method.
+ 
+-If you provide a payment method or select the **Email invoice to customer with link to payment page** option, the **Pause or cancel if free trial ends without a payment method** option won’t be visible.
++If you provide a payment method, the **Pause or cancel if free trial ends without a payment method** option won’t be visible. It also won’t be visible if you select the **Email invoice to customer with link to payment page** option.
+ 
+ #### API
+ 
+@@ -189,7 +189,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d trial_period_days=30 \
+   -d "payment_settings[save_default_payment_method]=on_subscription" \
+@@ -231,7 +231,7 @@
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d mode=subscription \
+-  -d "line_items[0][price]=price_abc" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d "subscription_data[trial_settings][end_behavior][missing_payment_method]=pause" \
+   -d "subscription_data[trial_period_days]=30" \
+@@ -260,7 +260,7 @@
+ 
+ ### Allow customers to reactivate their subscriptions in the customer portal
+ 
+-To enable the subscription of a customer whose trial ended in a `paused` subscription through the customer portal, enable the free trial without payment method feature when creating a new subscription in the Dashboard.
++Enable the free trial without payment method feature when you create a new subscription in the Dashboard. This lets you subscribe a customer whose trial ended in a `paused` subscription through the customer portal.
+ 
+ ### Convert a trial if customers provide payment information before the trial ends
+ 
+@@ -270,7 +270,7 @@
+ 
+ After a free trial ends, you can configure subscriptions to pause if no default payment method is available for a subscription on a per-subscription basis.
+ 
+-You can update subscriptions while they’re paused. Updates that typically generate prorations (adding items, changing price or plan, changing quantity, and so on) won’t generate proration line items because the customer isn’t being charged while the subscription is paused. If you want to extend a trial after a subscription transitions into a `paused` status, you must resume the subscription before configuring a trial.
++You can update subscriptions while they’re paused. Updates that typically generate prorations (adding items, changing price or plan, changing quantity, and so on) won’t generate proration line items. The customer isn’t being charged while the subscription is paused, so no proration line items are created. If you want to extend a trial after a subscription transitions into a `paused` status, you must resume the subscription before configuring a trial.
+ 
+ We check `default_source` and `default_payment_method` on the subscription and customer to determine whether a subscription is missing a payment method at the end of a trial.
+ 
+@@ -294,7 +294,7 @@
+ 
+ For a `billing_cycle_anchor` value of `unchanged`, we create a debit proration for the partial period between `proration_date` (the default is `now`) and the end of the current billing period (unless `proration_behavior=none`). This also creates an invoice for the current period if `proration_behavior=always_invoice`.
+ 
+-Use the `resume` endpoint to resume a paused subscription. A payment method doesn’t need to be supplied on the subscription before you can resume (for example, if you want to generate or view the invoice before a customer provides payment), but the invoice needs to be paid before the subscription is reactivated. The invoice becomes automatically void after 23 hours if the associated payment intent doesn’t have a payment method attached and isn’t confirmed.
++Use the `resume` endpoint to resume a paused subscription. You don’t need to supply a payment method on the subscription before you can resume it. For example, you might want to generate or view the invoice before a customer provides payment. However, the invoice needs to be paid before the subscription is reactivated. The invoice becomes automatically void after 23 hours if the associated payment intent doesn’t have a payment method attached and isn’t confirmed.
+ 
+ When you reactivate a subscription, the `items.current_period_start` and `items.current_period_end` timestamps advance to surround the current time. If `billing_cycle_anchor=now`, then `items.current_period_start == now`, which starts a new cycle, similar to converting after the trial ends.
+ 
+@@ -306,11 +306,11 @@
+ 
+ To resume a paused subscription in the [hosted invoice page](https://docs.stripe.com/invoicing/hosted-invoice-page.md), provide a payment method, then select **Authorize and pay**.
+ 
+-### Invoicing a subscription
++### Invoice a subscription 
+ 
+ While paused, a subscription won’t create an invoice. If you want to continue creating invoices, use `pause_collection` to stop collecting payments while continuing to invoice and advance billing periods.
+ 
+-To preview the invoice that’s generated when a paused subscription is resumed, specify [subscription_details.resume_at](https://docs.stripe.com/api/invoices/create_preview.md#create_create_preview-subscription_details-resume_at).
++To preview the invoice that’s generated when a paused subscription is resumed, specify [subscription_details.resume_at](https://docs.stripe.com/api/invoices/create_preview.md#create_invoice-subscription_details-resume_at).
+ 
+ ## Combine trials with a specific billing cycle anchor 
+ 
+@@ -327,7 +327,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d trial_end=1753170047 \
+   -d billing_cycle_anchor=1627801200
+@@ -348,7 +348,7 @@
+ 
+ ## See also
+ 
+-- [Products and prices](https://docs.stripe.com/products-prices/overview.md)
++- [Products and prices](https://docs.stripe.com/products-prices.md)
+ - [Prices](https://docs.stripe.com/api.md#prices)
+ - [Subscriptions](https://docs.stripe.com/api.md#subscriptions)
+ - [Managing subscription billing periods](https://docs.stripe.com/billing/subscriptions/billing-cycle.md)

@@ -1,0 +1,182 @@
+--- raw/stripe-payments-boleto-set-up-invoices-2026-11-07.md
++++ raw/stripe-payments-boleto-set-up-invoices-2026-12-29.md
+@@ -10,17 +10,13 @@
+ 
+ ## Decide the collection method
+ 
+-You can set the collection method in the Dashboard or when you create an [Invoice](https://docs.stripe.com/api/invoices/create.md#create_invoice-collection_method). For invoices, you can either send an invoice or charge your customer automatically. If you’re using the API, the `send_invoice` and `charge_automatically` values determine the collection method.
++You can set the collection method in the Dashboard or when you create an [Invoice](https://docs.stripe.com/api/invoices/create.md#create-collection_method). For invoices, you can either send an invoice or charge your customer automatically. If you’re using the API, the `send_invoice` and `charge_automatically` values determine the collection method.
+ 
+ |  | Send invoice | Charge automatically |
+ | --- | --- | --- |
+-| When to use | - Your customer hasn’t defined their preferred payment method to pay invoices or subscriptions. In this case, you want to give them the option to use either a credit card or Boleto.
+-- You’re missing important customer information required to use Boleto (full name, address, and tax ID). | - Your customer already chose to pay for their invoices or subscriptions using boletos.
+-- You have the customer information needed to create an invoice that uses Boleto (full name, address, and tax ID). |
++| When to use | - Your customer hasn’t defined their preferred payment method to pay invoices or subscriptions. In this case, you want to give them the option to use either a credit card or Boleto. - You’re missing important customer information required to use Boleto (full name, address, and tax ID). | - Your customer already chose to pay for their invoices or subscriptions using boletos. - You have the customer information needed to create an invoice that uses Boleto (full name, address, and tax ID). |
+ | Customer experience | - Your customer needs to reenter their personal information details (full name, address, and tax ID) every time you send a new invoice, or for each new subscription service period. This collection method doesn’t take into account the default payment method associated with that customer. | - Your customer has Boleto set up as their default payment method. Your customer receives an email with a Boleto voucher every time you send them an invoice, or there’s a subscription service period. |
+-| Expiration and due dates | - The invoice must contain a due date.
+-- Stripe creates the boleto—regardless of the invoice due date—as soon as your customer enters the needed details. Because boletos have their own expiration date (the default is 3 days), the invoice due date and the boleto expiration date won’t necessarily match. The boleto might expire before or after the invoice is due. | - The invoice doesn’t have a due date.
+-- Stripe creates the boleto when the business creates the invoice with a selected expiration date (the default is 3 days). |
++| Expiration and due dates | - The invoice must contain a due date. - Stripe creates the boleto—regardless of the invoice due date—as soon as your customer enters the needed details. Because boletos have their own expiration date (the default is 3 days), the invoice due date and the boleto expiration date won’t necessarily match. The boleto might expire before or after the invoice is due. | - The invoice doesn’t have a due date. - Stripe creates the boleto when the business creates the invoice with a selected expiration date (the default is 3 days). |
+ 
+ ## Create a customer
+ 
+@@ -34,7 +30,7 @@
+ 
+ ### Create a customer 
+ 
+-When you create a new customer, you can set their account and billing information, such as **Email**, **Name**, and **Country**. You can also set a customer’s preferred language, currency, and other important details.
++When you create a new customer, you can set their account and billing information, such as **Email**, **Name**, and **Country**. You can also set a customer’s preferred language, currency, and other important details. If your customer has a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md), you can attach it to autofill their business information.
+ 
+ To create a customer, complete these steps:
+ 
+@@ -42,7 +38,7 @@
+ 
+ 2. Click **Add customer**, or press **N**, on the **Customers** page.
+ 
+-3. As you start typing your customer’s name or email, you might see it match to a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md). You can choose to attach the customer’s Stripe profile to autofill in their business information. At a minimum, enter your customer’s **Name** and **Account email**.
++3. Start typing your customer’s name or email. If it matches a Stripe profile, you can attach the profile. At a minimum, enter your customer’s **Name** and **Account email**.
+ 
+ 4. Click **Add customer** in the dialog.
+ 
+@@ -74,7 +70,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -93,7 +89,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "jenny.rosen@example.com",
+     "display_name": "Jenny Rosen",
+@@ -124,7 +120,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "joao@example.com",
+     "display_name": "João da Silva",
+@@ -172,15 +168,15 @@
+ #### Accounts v2
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_methods/{{PAYMENTMETHOD_ID}}/attach \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}"
+-```
+-
+-#### Customers v1
+-
+-```curl
+-curl https://api.stripe.com/v1/payment_methods/{{PAYMENTMETHOD_ID}}/attach \
++curl https://api.stripe.com/v1/payment_methods/{{PAYMENT_METHOD_ID}}/attach \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}"
++```
++
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/payment_methods/{{PAYMENT_METHOD_ID}}/attach \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+@@ -192,9 +188,9 @@
+ #### Accounts v2
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMERACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMER_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "configuration": {
+         "customer": {
+@@ -309,13 +305,13 @@
+ 
+ ### Create an invoice 
+ 
+-If you need to invoice a customer, create an invoice item by passing the customer ID, currency, and price. You can then create an invoice for your customer, which automatically adds the invoice item.
+-
+-To simplify the example, we’ve set `auto_advance` to `true`. This means that Stripe automatically finalizes the invoice after a few hours, which makes the invoice ready for payment. Stripe doesn’t send emails in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes), but you can verify that Stripe created the invoice by checking the [Invoices page](https://dashboard.stripe.com/test/invoices) in the Dashboard. The **Invoices** page shows a **Scheduled** status next to the invoice until it’s automatically finalized.
+-
+-Before you finalize the invoice, decide how you want the customer to pay by using the [collection_method](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method) parameter. You can send an email to your customer (`send_invoice`) or charge them automatically (`charge_automatically`). If you use `send_invoice`, provide the [days_until_due](https://docs.stripe.com/api/invoices/create.md#create_invoice-days_until_due) parameter so that Stripe can mark an invoice as past due. When you send an invoice, Stripe emails the invoice to the customer with payment instructions.
+-
+-> The maximum number of invoice items is 250. Creating an invoice adds up to 250 pending invoice items with the remainder to be added on the next invoice. To see your customer’s pending invoice items, see the **Customer details** page or set the [pending](https://docs.stripe.com/api/invoiceitems/list.md#list_invoiceitems-pending) attribute to `true` when you use the API to list all of the invoice items.
++If you need to invoice a customer, create an invoice item by passing the customer ID, currency, and price. You can then create an invoice for your customer with `pending_invoice_items_behavior` set to `include`, which adds the customer’s pending invoice items to the invoice.
++
++To simplify the example, we’ve set `auto_advance` to `true`. This means that Stripe automatically finalizes the invoice after about 1 hour, which makes the invoice ready for payment. Stripe doesn’t send emails in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes), but you can verify that Stripe created the invoice by checking the [Invoices page](https://dashboard.stripe.com/test/invoices) in the Dashboard. The **Invoices** page shows a **Scheduled** status next to the invoice until it’s automatically finalized.
++
++Before you finalize the invoice, decide how you want the customer to pay by using the [collection_method](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method) parameter. You can send an email to your customer (`send_invoice`) or charge them automatically (`charge_automatically`). If you use `send_invoice`, provide the [days_until_due](https://docs.stripe.com/api/invoices/create.md#create-days_until_due) parameter so that Stripe can mark an invoice as past due. When you send an invoice, Stripe emails the invoice to the customer with payment instructions.
++
++An invoice can include up to 250 invoice items. When you create an invoice with `pending_invoice_items_behavior` set to `include`, Stripe adds up to 250 pending invoice items and adds any remaining items to the next invoice. To see your customer’s pending invoice items, see the **Customer details** page or set the [pending](https://docs.stripe.com/api/invoiceitems/list.md#list_invoiceitems-pending) attribute to `true` when you use the API to list all of the invoice items.
+ 
+ #### Email an invoice
+ 
+@@ -324,15 +320,17 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoiceitems \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "pricing[price]={{PRICE_ID}}"
+ ```
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d collection_method=send_invoice \
++  -d auto_advance=true \
++  -d pending_invoice_items_behavior=include \
+   -d "payment_settings[payment_method_types][]=card" \
+   -d "payment_settings[payment_method_types][]=boleto" \
+   -d days_until_due=3
+@@ -352,6 +350,8 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d collection_method=send_invoice \
++  -d auto_advance=true \
++  -d pending_invoice_items_behavior=include \
+   -d "payment_settings[payment_method_types][]=card" \
+   -d "payment_settings[payment_method_types][]=boleto" \
+   -d days_until_due=3
+@@ -373,15 +373,16 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoiceitems \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "pricing[price]={{PRICE_ID}}"
+ ```
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d collection_method=charge_automatically \
++  -d pending_invoice_items_behavior=include \
+   -d auto_advance=true
+ ```
+ 
+@@ -399,6 +400,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d collection_method=charge_automatically \
++  -d pending_invoice_items_behavior=include \
+   -d auto_advance=true
+ ```
+ 

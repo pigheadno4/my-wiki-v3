@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0429",
+    "stage": "source",
+    "raw_sha256": "029bf552c844991f63b5b99d77e72997c6f240f9f874e47c95b1533156ce6d0f",
+    "result_sha256": "507de1b37893f9ba51bdb1e8e1f14639390b61462a505049c40c2dffd8f83a73",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0429",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-invoices-retrieve.md",
+    "canonical_url": "https://docs.stripe.com/api/invoices/retrieve",
+    "raw_path": "raw/stripe-api-invoices-retrieve-2026-12-29.md",
+    "raw_sha256": "029bf552c844991f63b5b99d77e72997c6f240f9f874e47c95b1533156ce6d0f",
+    "concept": "stripe-subscriptions-invoices",
+    "source_baseline": "8d6c4df496c5a7d3f8e8d081406d35550169b1f07e06c2f236c452e789dd991f",
+    "concept_baseline": "763ba2027aa328520bc7f10188fbbba8ce8e282ad9e95fd7b90ecc9746f8561a"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0429",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Retrieve an Invoice\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoices/retrieve\"\nraw_files:\n  - \"stripe-api-invoices-retrieve-2026-12-29.md\"\n  - \"stripe-api-invoices-retrieve-2026-11-07.md\"\ntags: [stripe, billing, invoices, api, payment-collection]\n---\n\n## December 29, 2026 · Retrieve an invoice\n\nCall `GET /v1/invoices/{id}` with a valid invoice ID to retrieve the invoice. Read each line’s `amount` before exclusive taxes and the discounts listed in its `discount_amounts`, and use `total` for the final amount after all discounts and taxes.\n\n- `subtotal` includes line item discounts but precedes invoice-level discounts and exclusive tax. Subscription line amounts can differ from the regular plan price for a trial or a different billing interval.\n- `next_payment_attempt` gives the Unix timestamp of the next automatic payment attempt. It is null for manual collection, closed invoices or invoices that have reached the configured retry maximum.\n\nOn November 7, 2026, the reference described line `amount` as the contribution to the invoice total, `subtotal` as preceding all discounts and `total` as the charge after coupons (lines 132–134). On December 29, 2026, it places line `amount` before exclusive taxes and the discounts in `discount_amounts`, `subtotal` after line item discounts but before invoice-level discounts and exclusive tax, and `total` after all discounts and taxes (lines 132–134). The request example also moves from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the curl credential (both captures, lines 21–23). These edits do not establish a runtime change.\n\nEvidence — [[raw/stripe-api-invoices-retrieve-2026-12-29|Retrieve an invoice, December 29]] · Request lines 18–24, Parameters lines 123–126 and Returns lines 128–136.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `GET /v1/invoices/{id}`. Supply a valid Invoice ID to return that Invoice. An invalid ID raises an API error. The `2026-10-28.endive` request example first creates a Customer and Invoice, then reads the Invoice by ID (raw lines 5–24 and 123–130).\n\n- [[source-stripe-api-invoices-create-preview#November 2026 invoice preview guide]] — Dated invoice preview, pending items and proration scope.\n\n## Line amounts and retrieval\n\nThe `lines` hash contains applied subscription and Invoice Item entries and automatically calculated prorations. A line's `amount` reflects what it contributes to the invoice total. Invoice Item and proration lines use the corresponding item's or proration's amount. A subscription line can differ from the regular plan price if the invoice covers a trial or a different period than the usual interval. The Retrieve prose describes `subtotal` before discounts and `total` after coupons. See [[source-stripe-api-invoices-object#Amounts and retry tracking]] for the distinct balance fields, and raw lines 132–134 for the Retrieve wording.\n\n- [[source-stripe-subscriptions-invoices#Retrieve all invoice line items]] — the separate full paginated line collection.\n- [[source-stripe-subscriptions-invoices#Retrieve the full subscription from an invoice (2026-11-07)]] — subscription expansion with its API version conditions.\n\n## Next automatic attempt\n\n`next_payment_attempt` is the Unix timestamp of the next automatic payment attempt. The reference says it is null for manual collection, closed invoices, or invoices that have reached the configured retry maximum. The non-live example also illustrates an unattempted draft with `charge_automatically`, `auto_advance=false`, empty line data and a null next attempt. The fixture does not define a retry schedule or predict the status of a different invoice (raw lines 35–50, 78–90, 104–111 and 136).\n\n## Related\n\n- [[source-stripe-api-invoices]] — Invoice API family and event triggers.\n- [[stripe-subscriptions-invoices#Invoice lifecycle — renewals]] — subscription collection context.\n\n## Raw Sources\n\n- [[raw/stripe-api-invoices-retrieve-2026-12-29|December 29, 2026 · Retrieve an invoice]]\n\n- [[raw/stripe-api-invoices-retrieve-2026-11-07|Retrieve an Invoice, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Returns an invoice object if a valid invoice ID was provided. Raises [an error](https://docs.stripe.com/api/errors.md) otherwise.",
+        "location": "L130"
+      },
+      {
+        "text": "Each line on the invoice has an `amount` attribute that represents the line’s amount before exclusive taxes and before the discounts listed in its `discount_amounts`.",
+        "location": "L132"
+      },
+      {
+        "text": "The subtotal is the total after line item discounts but before invoice-level discounts and exclusive tax, while the total is the final amount after all discounts and taxes.",
+        "location": "L134"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0429-route",
+          "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-invoices-retrieve#December 29, 2026 · Retrieve an invoice|Retrieve an invoice]] — December 29, 2026 API reference for retrieving an invoice by ID and interpreting line amounts, discounts, taxes and the next automatic payment attempt.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-invoices-retrieve-2026-12-29.md",
+    "raw_sha256": "029bf552c844991f63b5b99d77e72997c6f240f9f874e47c95b1533156ce6d0f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0429",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the retrieval operation, required string ID, return and error conditions, and automatic payment attempt qualifications. The chapter and standalone answers accurately distinguish the revised amount definitions from the unchanged retrieval rules and example-only request changes. All three quotes match the current lines 130, 132 and 134. The reciprocal caption and placement are accurate. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0429-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:58:15+00:00",
+    "job": "S0429",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bc2e12f8b78ef84f6ae180b7a931f6a8bdb39bb0824a495eb51722d30f5b651a",
+    "deadline": 165,
+    "bytes": 37898,
+    "thread_sha256": "ee399d24d92fe1aeab4d273d6d510f30ba6919b9462cdab3ef94f2788c6654a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17543,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 149,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:58:33+00:00",
+    "elapsed": 17.912312041968107,
+    "answer": "34d66ef18007dfa9a46728fdfa0e0c1c0603d012749b05a5611b418a036e68ed"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:58:15+00:00",
+    "job": "S0429",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bc2e12f8b78ef84f6ae180b7a931f6a8bdb39bb0824a495eb51722d30f5b651a",
+    "deadline": 165,
+    "bytes": 37898,
+    "thread_sha256": "ee399d24d92fe1aeab4d273d6d510f30ba6919b9462cdab3ef94f2788c6654a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17543,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 149,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:58:33+00:00",
+    "elapsed": 17.912312041968107,
+    "answer": "34d66ef18007dfa9a46728fdfa0e0c1c0603d012749b05a5611b418a036e68ed"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 130,
+        "text": "Returns an invoice object if a valid invoice ID was provided. Raises [an error](https://docs.stripe.com/api/errors.md) otherwise."
+      },
+      {
+        "line": 132,
+        "text": "Each line on the invoice has an `amount` attribute that represents the line’s amount before exclusive taxes and before the discounts listed in its `discount_amounts`."
+      },
+      {
+        "line": 134,
+        "text": "The subtotal is the total after line item discounts but before invoice-level discounts and exclusive tax, while the total is the final amount after all discounts and taxes."
+      }
+    ],
+    "summary": "Call `GET /v1/invoices/{id}` with a valid invoice ID to retrieve the invoice. Read each line’s `amount` before exclusive taxes and the discounts listed in its `discount_amounts`, and use `total` for the final amount after all discounts and taxes.",
+    "details": "- `subtotal` includes line item discounts but precedes invoice-level discounts and exclusive tax. Subscription line amounts can differ from the regular plan price for a trial or a different billing interval.\n- `next_payment_attempt` gives the Unix timestamp of the next automatic payment attempt. It is null for manual collection, closed invoices or invoices that have reached the configured retry maximum.",
+    "change": "On November 7, 2026, the reference described line `amount` as the contribution to the invoice total, `subtotal` as preceding all discounts and `total` as the charge after coupons (lines 132–134). On December 29, 2026, it places line `amount` before exclusive taxes and the discounts in `discount_amounts`, `subtotal` after line item discounts but before invoice-level discounts and exclusive tax, and `total` after all discounts and taxes (lines 132–134). The request example also moves from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the curl credential (both captures, lines 21–23). These edits do not establish a runtime change.",
+    "locator": "Request lines 18–24, Parameters lines 123–126 and Returns lines 128–136.",
+    "caption": "December 29, 2026 API reference for retrieving an invoice by ID and interpreting line amounts, discounts, taxes and the next automatic payment attempt.",
+    "definition": "",
+    "answers": [
+      "Call `GET /v1/invoices/{id}` with the required string `id` of an existing invoice. Stripe returns the invoice for a valid ID and raises an error otherwise. Creating a customer and invoice sets up the `2026-12-16.endive` example only (December 29, 2026, lines 5–24 and 123–130).",
+      "For `GET /v1/invoices/{id}`, November 7, 2026 described line `amount` as the contribution to the total, `subtotal` before any discounts and `total` after coupons (lines 132–134). Follow the December 29, 2026 definitions when reconciling invoices. Read line `amount` before exclusive taxes and discounts in `discount_amounts`, `subtotal` after line item discounts but before invoice-level discounts and exclusive tax, and `total` after all discounts and taxes (lines 132–134). Both captures retain the required string `id` and valid-ID return or error rule (lines 123–130). The curl example adds a trailing colon to the credential and changes from `2026-10-28.endive` to `2026-12-16.endive` (both dates, lines 21–23). The captures do not establish a rollout or required version migration."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:57:46+00:00",
+    "job": "S0429",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "63d8d9c1b063589f0c384e6fd446c93fea56fdab861b918691dfc726f4ef7611",
+    "deadline": 165,
+    "bytes": 32075,
+    "thread_sha256": "4bd99513bf0696ccff562547701685521b97ed0d8114ab5c87fa7caba79461e4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16022,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 752,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:58:15+00:00",
+    "elapsed": 28.896758459042758,
+    "answer": "798509057a0cb66d8a8b8dbc7569bf48d902bcfa9dff7c2fd30a5be6092a4b23"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:57:46+00:00",
+    "job": "S0429",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "63d8d9c1b063589f0c384e6fd446c93fea56fdab861b918691dfc726f4ef7611",
+    "deadline": 165,
+    "bytes": 32075,
+    "thread_sha256": "4bd99513bf0696ccff562547701685521b97ed0d8114ab5c87fa7caba79461e4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16022,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 752,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:58:15+00:00",
+    "elapsed": 28.896758459042758,
+    "answer": "798509057a0cb66d8a8b8dbc7569bf48d902bcfa9dff7c2fd30a5be6092a4b23"
+  },
+  "source/approved.json": {
+    "job": "S0429",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0429",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Retrieve an Invoice\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoices/retrieve\"\nraw_files:\n  - \"stripe-api-invoices-retrieve-2026-12-29.md\"\n  - \"stripe-api-invoices-retrieve-2026-11-07.md\"\ntags: [stripe, billing, invoices, api, payment-collection]\n---\n\n## December 29, 2026 · Retrieve an invoice\n\nCall `GET /v1/invoices/{id}` with a valid invoice ID to retrieve the invoice. Read each line’s `amount` before exclusive taxes and the discounts listed in its `discount_amounts`, and use `total` for the final amount after all discounts and taxes.\n\n- `subtotal` includes line item discounts but precedes invoice-level discounts and exclusive tax. Subscription line amounts can differ from the regular plan price for a trial or a different billing interval.\n- `next_payment_attempt` gives the Unix timestamp of the next automatic payment attempt. It is null for manual collection, closed invoices or invoices that have reached the configured retry maximum.\n\nOn November 7, 2026, the reference described line `amount` as the contribution to the invoice total, `subtotal` as preceding all discounts and `total` as the charge after coupons (lines 132–134). On December 29, 2026, it places line `amount` before exclusive taxes and the discounts in `discount_amounts`, `subtotal` after line item discounts but before invoice-level discounts and exclusive tax, and `total` after all discounts and taxes (lines 132–134). The request example also moves from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the curl credential (both captures, lines 21–23). These edits do not establish a runtime change.\n\nEvidence — [[raw/stripe-api-invoices-retrieve-2026-12-29|Retrieve an invoice, December 29]] · Request lines 18–24, Parameters lines 123–126 and Returns lines 128–136.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `GET /v1/invoices/{id}`. Supply a valid Invoice ID to return that Invoice. An invalid ID raises an API error. The `2026-10-28.endive` request example first creates a Customer and Invoice, then reads the Invoice by ID (raw lines 5–24 and 123–130).\n\n- [[source-stripe-api-invoices-create-preview#November 2026 invoice preview guide]] — Dated invoice preview, pending items and proration scope.\n\n## Line amounts and retrieval\n\nThe `lines` hash contains applied subscription and Invoice Item entries and automatically calculated prorations. A line's `amount` reflects what it contributes to the invoice total. Invoice Item and proration lines use the corresponding item's or proration's amount. A subscription line can differ from the regular plan price if the invoice covers a trial or a different period than the usual interval. The Retrieve prose describes `subtotal` before discounts and `total` after coupons. See [[source-stripe-api-invoices-object#Amounts and retry tracking]] for the distinct balance fields, and raw lines 132–134 for the Retrieve wording.\n\n- [[source-stripe-subscriptions-invoices#Retrieve all invoice line items]] — the separate full paginated line collection.\n- [[source-stripe-subscriptions-invoices#Retrieve the full subscription from an invoice (2026-11-07)]] — subscription expansion with its API version conditions.\n\n## Next automatic attempt\n\n`next_payment_attempt` is the Unix timestamp of the next automatic payment attempt. The reference says it is null for manual collection, closed invoices, or invoices that have reached the configured retry maximum. The non-live example also illustrates an unattempted draft with `charge_automatically`, `auto_advance=false`, empty line data and a null next attempt. The fixture does not define a retry schedule or predict the status of a different invoice (raw lines 35–50, 78–90, 104–111 and 136).\n\n## Related\n\n- [[source-stripe-api-invoices]] — Invoice API family and event triggers.\n- [[stripe-subscriptions-invoices#Invoice lifecycle — renewals]] — subscription collection context.\n\n## Raw Sources\n\n- [[raw/stripe-api-invoices-retrieve-2026-12-29|December 29, 2026 · Retrieve an invoice]]\n\n- [[raw/stripe-api-invoices-retrieve-2026-11-07|Retrieve an Invoice, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Returns an invoice object if a valid invoice ID was provided. Raises [an error](https://docs.stripe.com/api/errors.md) otherwise.",
+          "location": "L130"
+        },
+        {
+          "text": "Each line on the invoice has an `amount` attribute that represents the line’s amount before exclusive taxes and before the discounts listed in its `discount_amounts`.",
+          "location": "L132"
+        },
+        {
+          "text": "The subtotal is the total after line item discounts but before invoice-level discounts and exclusive tax, while the total is the final amount after all discounts and taxes.",
+          "location": "L134"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0429-route",
+            "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-invoices-retrieve#December 29, 2026 · Retrieve an invoice|Retrieve an invoice]] — December 29, 2026 API reference for retrieving an invoice by ID and interpreting line amounts, discounts, taxes and the next automatic payment attempt.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-invoices-retrieve-2026-12-29.md",
+      "raw_sha256": "029bf552c844991f63b5b99d77e72997c6f240f9f874e47c95b1533156ce6d0f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 130,
+          "text": "Returns an invoice object if a valid invoice ID was provided. Raises [an error](https://docs.stripe.com/api/errors.md) otherwise."
+        },
+        {
+          "line": 132,
+          "text": "Each line on the invoice has an `amount` attribute that represents the line’s amount before exclusive taxes and before the discounts listed in its `discount_amounts`."
+        },
+        {
+          "line": 134,
+          "text": "The subtotal is the total after line item discounts but before invoice-level discounts and exclusive tax, while the total is the final amount after all discounts and taxes."
+        }
+      ],
+      "summary": "Call `GET /v1/invoices/{id}` with a valid invoice ID to retrieve the invoice. Read each line’s `amount` before exclusive taxes and the discounts listed in its `discount_amounts`, and use `total` for the final amount after all discounts and taxes.",
+      "details": "- `subtotal` includes line item discounts but precedes invoice-level discounts and exclusive tax. Subscription line amounts can differ from the regular plan price for a trial or a different billing interval.\n- `next_payment_attempt` gives the Unix timestamp of the next automatic payment attempt. It is null for manual collection, closed invoices or invoices that have reached the configured retry maximum.",
+      "change": "On November 7, 2026, the reference described line `amount` as the contribution to the invoice total, `subtotal` as preceding all discounts and `total` as the charge after coupons (lines 132–134). On December 29, 2026, it places line `amount` before exclusive taxes and the discounts in `discount_amounts`, `subtotal` after line item discounts but before invoice-level discounts and exclusive tax, and `total` after all discounts and taxes (lines 132–134). The request example also moves from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the curl credential (both captures, lines 21–23). These edits do not establish a runtime change.",
+      "locator": "Request lines 18–24, Parameters lines 123–126 and Returns lines 128–136.",
+      "caption": "December 29, 2026 API reference for retrieving an invoice by ID and interpreting line amounts, discounts, taxes and the next automatic payment attempt.",
+      "definition": "",
+      "answers": [
+        "Call `GET /v1/invoices/{id}` with the required string `id` of an existing invoice. Stripe returns the invoice for a valid ID and raises an error otherwise. Creating a customer and invoice sets up the `2026-12-16.endive` example only (December 29, 2026, lines 5–24 and 123–130).",
+        "For `GET /v1/invoices/{id}`, November 7, 2026 described line `amount` as the contribution to the total, `subtotal` before any discounts and `total` after coupons (lines 132–134). Follow the December 29, 2026 definitions when reconciling invoices. Read line `amount` before exclusive taxes and discounts in `discount_amounts`, `subtotal` after line item discounts but before invoice-level discounts and exclusive tax, and `total` after all discounts and taxes (lines 132–134). Both captures retain the required string `id` and valid-ID return or error rule (lines 123–130). The curl example adds a trailing colon to the credential and changes from `2026-10-28.endive` to `2026-12-16.endive` (both dates, lines 21–23). The captures do not establish a rollout or required version migration."
+      ]
+    },
+    "review": {
+      "job_id": "S0429",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the retrieval operation, required string ID, return and error conditions, and automatic payment attempt qualifications. The chapter and standalone answers accurately distinguish the revised amount definitions from the unchanged retrieval rules and example-only request changes. All three quotes match the current lines 130, 132 and 134. The reciprocal caption and placement are accurate. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0429-route"
+      ]
+    },
+    "review_sha256": "34d66ef18007dfa9a46728fdfa0e0c1c0603d012749b05a5611b418a036e68ed",
+    "worker_sha256": "798509057a0cb66d8a8b8dbc7569bf48d902bcfa9dff7c2fd30a5be6092a4b23",
+    "baseline": "8d6c4df496c5a7d3f8e8d081406d35550169b1f07e06c2f236c452e789dd991f"
+  }
+}

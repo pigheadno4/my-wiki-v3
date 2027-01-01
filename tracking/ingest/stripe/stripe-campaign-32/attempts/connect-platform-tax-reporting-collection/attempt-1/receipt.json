@@ -1,0 +1,104 @@
+{
+  "job_id": "connect-platform-tax-reporting-collection",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/platform-tax-reporting/collection",
+  "raw_path": "raw/stripe-connect-platform-tax-reporting-collection-2026-11-07.md",
+  "raw_sha256": "2955b5e8a0de1ee51aada535c975b70012cfdeffc67d575aa26ca0815d1011b6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 140
+    },
+    {
+      "start": 141,
+      "end": 205
+    },
+    {
+      "start": 206,
+      "end": 270
+    },
+    {
+      "start": 271,
+      "end": 338
+    },
+    {
+      "start": 339,
+      "end": 405
+    },
+    {
+      "start": 406,
+      "end": 452
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Platform tax reporting is in private preview.",
+      "location": "raw/stripe-connect-platform-tax-reporting-collection-2026-11-07.md:11"
+    },
+    {
+      "text": "Remove the Tax Reporting requirements by setting `requested` to false.",
+      "location": "raw/stripe-connect-platform-tax-reporting-collection-2026-11-07.md:80"
+    },
+    {
+      "text": "When an account’s requirements change, an `account.updated` event is emitted.",
+      "location": "raw/stripe-connect-platform-tax-reporting-collection-2026-11-07.md:108"
+    },
+    {
+      "text": "However, if only verification fails, the requirement is still satisfied.",
+      "location": "raw/stripe-connect-platform-tax-reporting-collection-2026-11-07.md:369"
+    },
+    {
+      "text": "Whichever limit triggers first enforces the requirements on the user.",
+      "location": "raw/stripe-connect-platform-tax-reporting-collection-2026-11-07.md:424"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 850, 4354, 4422, 4452–4463 and 4529",
+      "finding": "Routes indexed Connect tax reporting and generic/US additional verification. The exact non-US collection and enforcement guide lacks a source route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-additional-verifications.md",
+      "scope": "Access and separate workflows",
+      "finding": "Describes supplemental verification and points to international reporting without the international action/enforcement contracts."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax-reporting-forms.md",
+      "scope": "Related routes, lines 31–52",
+      "finding": "Existing tax reporting navigation includes US private-preview TIN and W-8/W-9 flows, which stay separately scoped."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-get-started-tax-reporting.md",
+      "scope": "Setup, outreach and filing window; Dashboard status and follow-up",
+      "finding": "Adjacent setup/status route concerns US 1099 filing and does not establish international tax collection behavior."
+    }
+  ],
+  "findings": [
+    "The private-preview non-US API adds requirements beyond onboarding. The Accounts v1 examples set `additional_verifications[tax_reporting][requested]` and action at create or update, remove via `requested=false`, and collect via a hosted Account Link. `account.updated` reports changed requirements (raw lines 5–108).",
+    "Requirements depend on account country and SPE versus entity. The table distinguishes collection, format and verification support per field. Canada's company example collects BN9/BN15, company name and address, while the table lists verification for BN15 (raw lines 110–319).",
+    "`collect` requires data only, `validate` adds format, `verify` checks association where available, and `attempt_verify` still satisfies a requirement on verification-only failure after validation passes (raw lines 321–377).",
+    "Upfront, time and volume triggers can enforce independently, whichever triggers first. The selected enforcement disables payouts alone or both payouts and payments until requirements are satisfied (raw lines 379–452)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Generic verification and US-specific tax reporting have existing routes. Non-US preview collection adds high-value retrieval for v1 request and removal controls, action-dependent failure behavior, enforcement and country/entity differences.",
+  "proposed_routing": "Propose a dated Non-US platform tax reporting collection, validation, and verification section in source-stripe-connect-platform-tax-reporting-collection at wiki/stripe-index.md#Connect tax reporting, linked from wiki/sources/source-stripe-connect-additional-verifications.md#Access and separate workflows and wiki/concepts/stripe-tax-reporting-forms.md#Related routes.",
+  "uncertainties": [
+    "Preserve the dated private-preview access and the fact that the API examples use Accounts v1; they do not establish Accounts v2 parity or live access (raw lines 9–11, 19–88).",
+    "Canada’s example collects BN9/BN15 while the matrix explicitly lists verification only for BN15. The illustrative response contains simultaneous states for company.registration_number and does not establish a universal ordering or timing of state transitions (raw lines 34–64, 146–149).",
+    "The 30-day and 300 USD limits are examples, and form completeness and verification depend on the country and business structure listed. The capture does not establish a filing obligation or live eligibility (raw lines 110–319, 395–424)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/platform-tax-reporting/collection, the November 7 capture describes private-preview non-US Platform Tax Reporting Additional Verifications beyond standard Connect onboarding. The Accounts v1 examples add requirements on account create or update via `additional_verifications[tax_reporting][requested]=true` and an action, remove them with `requested=false`, and use a hosted `account_onboarding` Account Link with `collection_options[fields]=eventually_due`. Stripe reports unsatisfied requirements as `currently_due` or `past_due`, with `pending_verification` where applicable, and emits `account.updated` on requirement changes (raw lines 5-108). Country and SPE versus entity determine fields, formats and verification support. The Canadian company example collects BN9/BN15, while the table lists verification for BN15 (raw lines 110-149, raw lines 150-319). `collect` asks only for required fields; `validate` requires their format to pass; `verify` also checks association where applicable and fails on validation or verification failure; `attempt_verify` still satisfies the requirement if only verification fails (raw lines 321-377). Enforcement may be immediate, time-based or volume-based, with the first configured threshold to trigger taking effect. It can disable payouts or both payouts and payments until the requirements are satisfied. Thirty days and USD 300 are examples. The capture supplies no current access determination, Accounts v2 parity, or universal state sequence (raw lines 379-452).",
+    "Q2": "For https://docs.stripe.com/connect/platform-tax-reporting/collection, select source_required and add a dated source-stripe-connect-platform-tax-reporting-collection section to wiki/stripe-index.md#Connect tax reporting, with cross-links from wiki/sources/source-stripe-connect-additional-verifications.md#Access and separate workflows and wiki/concepts/stripe-tax-reporting-forms.md#Related routes. Existing guides on general identity verification or US forms do not cover the non-US request and removal workflow, entity and country matrix, or action-dependent failure and enforcement (raw lines 13-108, raw lines 110-319, raw lines 321-452). Treat these as factual preview documentation. The early-access, onboarding requirements and Connect webhook links give further navigation (raw lines 9-15, raw lines 90-108). Preserve the non-US, private-preview, Accounts v1 example scope, verification-where-applicable qualifier, distinction between validation and verification failure, and example-only thresholds. Keep Canadian collection separate from BN15 verification and avoid using the example response as a state-transition contract (raw lines 34-64, raw lines 146-149, raw lines 339-424)."
+  }
+}

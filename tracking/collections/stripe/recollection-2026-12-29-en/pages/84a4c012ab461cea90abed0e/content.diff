@@ -1,0 +1,87 @@
+--- raw/stripe-payments-currencies-localize-prices-fx-quotes-api-2026-11-07.md
++++ raw/stripe-payments-currencies-localize-prices-fx-quotes-api-2026-12-29.md
+@@ -17,20 +17,17 @@
+ 
+ ## Set up to use the FX Quotes API 
+ 
+-If you’re using the SDK, refer to [SDK versioning](https://docs.stripe.com/sdks/versioning.md) to add configurations to access preview features. If you call the API endpoints directly instead of using the SDK, make sure you’re using a preview API version in the API call.
++Use the current public preview API version for both the FX quote and the PaymentIntent that uses it.
++
++Use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md) with **Write** access to **Payment Intents**. If you can’t use a restricted key, use an unrestricted secret key.
+ 
+ #### Use Stripe's SDK
+ 
+-Below is a sample for Ruby. You can run the equivalent command for [all SDKs](https://docs.stripe.com/sdks.md) in other languages.
+-
+-```bash
+-gem install stripe -v 20.1.0-beta.1
+-```
++Install the [public preview SDK](https://docs.stripe.com/sdks/versioning.md#public-preview-release-channel) version shown in the request examples for your language. For Ruby, [store your API key](https://docs.stripe.com/keys-best-practices.md) in the `STRIPE_SECRET_KEY` environment variable on your server.
+ 
+ ```ruby
+ require 'stripe'
+-# Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+-client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>', stripe_version: '2026-09-30.preview')
++client = Stripe::StripeClient.new(ENV.fetch('STRIPE_SECRET_KEY'), stripe_version: '2026-12-16.preview')
+ ```
+ 
+ #### Call the API directly
+@@ -38,8 +35,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d to_currency=gbp \
+   -d "from_currencies[]=eur" \
+   -d lock_duration=day
+@@ -107,32 +104,32 @@
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-09-30.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d to_currency=gbp \
+   -d "from_currencies[]=usd" \
+   -d lock_duration=hour
+ ```
+ 
+-If you want to show the European Central Bank’s exchange rates as a reference, the [FX Quotes](https://docs.stripe.com/api/fx_quotes/object.md?api-version=2026-09-30.preview#fx_quote_object-rates-%3Cfrom_currency%3E.rate_details-reference_rate_provider) object contains all of the rates that the [European Central Bank supports](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).
++If you want to show the European Central Bank’s exchange rates as a reference, the [FX Quotes](https://docs.stripe.com/api/fx_quotes/object.md?api-version=preview#fx_quote_object-rates-%3Cfrom_currency%3E.rate_details-reference_rate_provider) object contains all of the rates that the [European Central Bank supports](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html).
+ 
+ If the latest exchange rate for USD is, for example, 0.8, divide your price (100 GBP) by the exchange rate (0.8) to calculate your localized price: 125 USD. Because this exchange rate is locked for the next hour, you can show 125 USD to your US customers, from your site to the checkout page.
+ 
+-You can pass your US price 125 USD into the Payment Intents API to make the payment using the `fx_quote` parameter:
++To create a `PaymentIntent` with the localized price, set `fx_quote` to the `id` returned when you created the FX quote. Use the same Stripe account and mode for both requests.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-09-30.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d amount=12500 \
+   -d currency=usd \
+-  -d fx_quote=fxq_1QBck4FTKRd55CNDdboZYz9g
++  -d "fx_quote={{FX_QUOTE_ID}}"
+ ```
+ 
+ ### Handle minor units 
+ 
+ Stripe [converts disputed or refunded payments](https://docs.stripe.com/payments/currencies/localize-prices.md) back to the presentment currency at the current exchange rate, instead of at the previous rate.
+ 
+-All API requests expect `amount` values in the *currency’s minor unit* (The Stripe API expects currency values using the given denomination's smallest unit represented without decimals. For example, enter 1099 to charge 10.99 USD (or any other two-decimal currency). Enter 10 to charge 10 JPY (or any other zero-decimal currency)). After using the rates provided by the [FX Quotes API](https://docs.stripe.com/api/fx_quotes.md?api-version=2026-09-30.preview), convert the resulting converted amount into Stripe’s minor units. See [Minor units in API amounts](https://docs.stripe.com/currencies.md#minor-units) and [Zero-decimal currencies](https://docs.stripe.com/currencies.md#zero-decimal)for more details.
++After applying the exchange rate from the [FX Quotes API](https://docs.stripe.com/api/fx_quotes.md?api-version=preview), express `amount` in the charge *currency’s minor unit* (The Stripe API expects currency values using the given denomination's smallest unit represented without decimals. For example, enter 1099 to charge 10.99 USD (or any other two-decimal currency). Enter 10 to charge 10 JPY (or any other zero-decimal currency)). See [minor units in API amounts](https://docs.stripe.com/currencies.md#minor-units) and [zero-decimal currencies](https://docs.stripe.com/currencies.md#zero-decimal).
+ 
+ ## Handle quote expiration 
+ 
+@@ -154,6 +151,8 @@
+ | --- | --- | --- | --- |
+ | **Group 1:** aed, aud, awg, bbd, bhd, bmd, bsd, cad, chf, dkk, eur, gbp, hkd, idr, inr, jod, jpy, kwd, myr, nzd, omr, pab, ron, sar, sek, sgd, thb, usd, xcd, yer | 0.07% | 0.10% | 0.20% |
+ | **Group 2:** afn, all, amd, ang, aoa, azn, bam, bdt, bif, bnd, bob, brl, bwp, bzd, clp, cny, cop, crc, cve, czk, djf, dop, dzd, fkp, gel, gip, gmd, gnf, gtq, gyd, hnl, htg, huf, ils, isk, jmd, kes, kgs, khr, krw, kyd, kzt, lkr, lrd, mad, mdl, mga, mkd, mnt, mop, mur, mvr, mxn, mzn, nad, nok, npr, pen, php, pkr, pln, pyg, qar, rsd, rwf, shp, std, tjs, tnd, try, ttd, twd, tzs, uah, ugx, uyu, uzs, vnd, xaf, xof, xpf, zar, zmw | 0.12% | 0.15% | 0.30% |
++
++Rate locking for [instant currency conversion](https://docs.stripe.com/treasury/convert-funds.md) charges the standard [currency conversion fee](https://docs.stripe.com/treasury/convert-funds/availability.md#supported-currencies-and-pricing) with no additional fee, but limits locking to 5 minutes.
+ 
+ ## Availability (Preview)
+ 

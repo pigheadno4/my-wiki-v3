@@ -1,0 +1,95 @@
+{
+  "job_id": "data-query-tax-data",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/data/query-tax-data",
+  "raw_path": "raw/stripe-data-query-tax-data-2026-11-07.md",
+  "raw_sha256": "ba86e36833e7b8208c35a93da1cb150f94d60b9e139688099259846001b4b3ce",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 225
+    },
+    {
+      "start": 226,
+      "end": 300
+    },
+    {
+      "start": 301,
+      "end": 385
+    },
+    {
+      "start": 386,
+      "end": 462
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Joining to non-tax tables by `source_id` and `source_type`",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:73"
+    },
+    {
+      "text": "When `tax_behavior` is `inclusive`, it includes tax liability amounts.",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:130"
+    },
+    {
+      "text": "Summing `amount_taxable` or `amount_non_taxable` across all jurisdiction details doesn’t always equal the tax transaction item’s `amount`.",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:213"
+    },
+    {
+      "text": "Summing this across all jurisdiction details equals the transaction item’s `amount_tax`.",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:219"
+    },
+    {
+      "text": "when tax_behavior = 'inclusive' then amount - amount_tax",
+      "location": "raw/stripe-data-query-tax-data-2026-11-07.md:332"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route at line 7",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/sigma entries at 1474–1493, Tax Transaction resources at 1531–1533 and Sigma data analysis group at 4981–4990",
+      "finding": "Existing billing SQL and tax object entries leave a tax analytical schema route absent."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Related routes at 46–63",
+      "finding": "Existing result, event and reporting navigation can route to a separate tax analytics guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "Manual Tax Rates and Sources at 180–206",
+      "finding": "Existing general tax reporting navigation is focused on Dashboard exports and separate API workflows."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tax-transactions-object.md",
+      "scope": "Transaction type and fields, Tax dates and Related Pages (12–42)",
+      "finding": "Operational Tax Transaction shape and timestamp semantics leave analytical source, item and jurisdiction joins uncovered."
+    }
+  ],
+  "findings": [
+    "Tax transaction, item and jurisdiction tables have distinct grains and source joins.",
+    "Taxable and nontaxable bases can repeat across jurisdictions; item tax reconciles by summing jurisdiction taxes in the same denomination.",
+    "Integration and filing currencies are separate and the SQL examples print minor units.",
+    "Monthly and itemized examples use posted_at; the itemized fixture deliberately filters US country-level rows."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The analytical joins, currency and non-additive jurisdiction bases are consequential and absent from existing tax object and generic report routes.",
+  "proposed_routing": "Create wiki/sources/source-stripe-data-query-tax-data.md under wiki/stripe-index.md#api/sigma and the Sigma data analysis group. Route from wiki/concepts/stripe-tax.md#Sources and wiki/concepts/stripe-financial-reporting.md#Related routes, with an operational Tax Transaction object cross-link.",
+  "uncertainties": [
+    "The invoice fixture joins only on source_id while the prose describes source_id plus source_type.",
+    "Illustrative rows and configurable SQL establish no tenant totals, Dashboard export equality or filing outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/query-tax-data — The November 7 Sigma/Data Pipeline guide uses tax_transactions as the starting point for assumed or reduced liability from recorded transactions and reversals, with one row per Tax Transaction. It describes a one-to-one original-source relationship and directs using source_id plus source_type for joins to non-tax tables; the printed invoice SQL uses source_id alone. Transaction and line-item metadata are separate one-key/value-per-row tables (raw lines 9-13 and raw lines 69-108 and raw lines 193-203). Line items and shipping contribute to liability; tax_codes joins by tax_code. The guide’s inclusive amount contains tax while exclusive amount excludes it, with amount_tax supplied separately. Examples use minor units and the integration currency can differ from presentment or settlement currency (raw lines 110-134 and raw lines 146-191). Jurisdiction rows model multiple jurisdictions per item. Taxable or nontaxable bases can repeat and must not be summed to infer item amount, while summing jurisdiction amount_tax in the item's same integration currency yields the item tax. The `currency` field denominates `amount_taxable`, `amount_non_taxable` and `amount_tax`. The separate `filing_currency` field denominates `filing_amount_taxable`, `filing_amount_non_taxable` and `filing_amount_tax`. Group each field set by its own corresponding currency and keep different currencies separate (raw lines 205-223 and raw lines 271-295). The monthly sample unions line and shipping items, groups by posted_at month and integration currency and subtracts amount_tax from inclusive sales. The configurable itemized example joins jurisdiction, transaction, item and code tables, uses a previous-month posted_at range, and excludes US country-level details to resemble the Dashboard export. No query result or filing outcome was observed (raw lines 301-362 and raw lines 364-462).",
+    "Q2": "https://docs.stripe.com/data/query-tax-data — Use source_required and add the Sigma/Data Pipeline tax query guide under wiki/stripe-index.md#api/sigma and wiki/concepts/stripe-tax.md#Sources, with an adjacent route from wiki/concepts/stripe-financial-reporting.md#Related routes. The Tax Transaction object reference documents the operational object, and the billing SQL and Dashboard report routes do not provide this dataset map or liability aggregation rules. Preserve the source join prose versus example, minor units, integration versus filing currency, nonadditive repeated bases, and the exported-report template’s sample date and US filter scopes. Product and Reports links provide navigation without proving query execution, export equality or filing results (raw lines 69-87 and raw lines 110-134 and raw lines 205-223 and raw lines 364-462)."
+  }
+}

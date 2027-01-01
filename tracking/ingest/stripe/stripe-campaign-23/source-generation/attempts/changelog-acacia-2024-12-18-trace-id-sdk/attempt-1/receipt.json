@@ -1,0 +1,49 @@
+{
+  "job_id": "changelog-acacia-2024-12-18-trace-id-sdk",
+  "attempt": 1,
+  "raw_sha256": "205587d6f382b05c5f22e51609ff06748ae75b3207636b166fd5323caa1f6306",
+  "source_page": "---\ntitle: \"Stripe — Payout object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payouts/object\"\nraw_files:\n  - \"stripe-changelog-acacia-2024-12-18-trace-id-sdk-2026-11-07.md\"\n  - \"stripe-api-payouts-object-2026-11-07.md\"\ntags: [stripe, api-v1, payouts, reconciliation, balance-transactions]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference defines the [[stripe-payouts|Payout]] object. `amount` is in the smallest currency unit. `arrival_date` is expected bank arrival, accounting for weekends and bank holidays. `automatic` describes scheduled versus manually requested payouts. `method` separately distinguishes `standard` and `instant`. The expandable `destination` points to a bank account or card, while `payout_method` identifies a v2 FinancialAccount (raw lines 45–73 and 90–97).\n\n## State and balance references\n\nA payout is `pending` until submitted to the bank, when it becomes `in_transit`. The reference describes transitions to `paid`, `failed` or `canceled`, including cases initially reported `paid` that later become `failed`. The nullable `trace_id` is a beneficiary-bank reference for tracking a payout. Expected arrival and a payout status are separate from verified bank receipt (raw lines 54–55 and 120–124).\n\n`balance_transaction` describes the payout's balance impact. `failure_balance_transaction` reverses that entry for a failed or canceled payout. Failure code and message are available when supplied. The distinct `original_payout` and `reversed_by` fields point between an original payout and the payout reversing it (raw lines 60–61, 75–82, 93–94 and 111–112).\n\n- [[raw/stripe-changelog-2015-07-07-transfers-in-transit-provide-status-2026-11-07]] — 2015-07-07 historical Stripe API note. Transfers submitted to the bank that haven't arrived now provide an in_transit status.\n\n### December 2024 Acacia payout trace ID requiredness\n\nThe `2024-12-18.acacia` changelog's REST and Node.js change tables make `Payout.trace_id` required on the response object. The prose describes retrieving a payout and sharing the banking partner's trace ID with the connected account to help it track a late or missing payout. The remaining SDK change tables report no binding change, separately from the package upgrades (changelog raw lines 5–55, 59–66).\n\nRequiredness refers to the property. For when a usable trace value is available, see [[source-stripe-payouts-trace-ids#Access Methods|Payout trace ID access]] and the separately dated nullable field description above. The December note does not establish a non-null trace value or completed bank delivery for every payout.\n\n## Reconciliation\n\nComponent listing is supported for standard automatic payouts. When `reconciliation_status=completed`, use the Balance Transactions API with the payout filter to list the transactions included in that payout. `in_progress` means the entries will become queryable later. `not_applicable` means listing is unsupported. The non-live manual standard example is pending and has `reconciliation_status=not_applicable` (raw lines 9–35 and 99–109).\n\n## Related\n\n- [[source-stripe-payouts-reconciliation#API Flow]] — Balance Transaction list and expansion workflow.\n- [[source-stripe-payouts-trace-ids]] — Separate bank trace tracking and availability.\n- [[source-stripe-payouts-instant]] — Separate instant payout eligibility and destinations.\n\n- [[raw/stripe-changelog-2014-03-13-renames-statement-descriptor-field-transfers-2026-11-07]] — 2014-03-13 historical Stripe API change. Renames the statement descriptor field.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-acacia-2024-12-18-trace-id-sdk-2026-11-07|Payout trace ID response requiredness, 2024-12-18.acacia]]\n- [[raw/stripe-api-payouts-object-2026-11-07|Payout object API, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Adds SDK support for trace IDs",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-trace-id-sdk-2026-11-07.md:5"
+    },
+    {
+      "text": "Banking partners create the",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-trace-id-sdk-2026-11-07.md:11"
+    },
+    {
+      "text": "Your connected accounts can then use that ID",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-trace-id-sdk-2026-11-07.md:17"
+    },
+    {
+      "text": "`Payout.trace_id` | Changed | `optional → required`",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-trace-id-sdk-2026-11-07.md:25"
+    },
+    {
+      "text": "`Stripe-Version: 2024-12-18.acacia`",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-trace-id-sdk-2026-11-07.md:63"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-acacia-2024-12-18-trace-id-sdk-reciprocal",
+        "target_path": "wiki/concepts/stripe-payouts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Trace IDs",
+        "proposed_markdown": "- [[source-stripe-api-payouts-object#December 2024 Acacia payout trace ID requiredness|December 2024 Acacia payout trace ID requiredness]] — 2024-12-18.acacia changelog for Payout trace field requiredness, separate from trace availability.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-acacia-2024-12-18-trace-id-sdk-2026-11-07.md",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,507 @@
+{
+  "source/1/checks.json": {
+    "job": "S3780",
+    "stage": "source",
+    "raw_sha256": "102d4520b72aa5b8cb442135ecb063007609ea939c880feb6ffb362a019a0be8",
+    "result_sha256": "95b05a4af07e1c027636866fe733f8e1e31df1ff043b370a09036cecb9b89d20",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3780",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payments-checkout-client.md",
+    "canonical_url": "https://docs.stripe.com/payments/checkout/client",
+    "raw_path": "raw/stripe-payments-checkout-client-2026-12-29.md",
+    "raw_sha256": "102d4520b72aa5b8cb442135ecb063007609ea939c880feb6ffb362a019a0be8",
+    "concept": "stripe-checkout",
+    "source_baseline": "4aeab2da6be264f9a33856bae9f34945940bba3f8dfbe064cc4882634fd854e7",
+    "concept_baseline": "41ffeda0fa4e3cf2a960c7b5a4ed8c352caaf903795f032e93003ae9c26f291f"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3780",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Deprecated client-only Checkout for one-time payments\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/client\"\nraw_files:\n  - \"stripe-payments-checkout-client-2026-12-29.md\"\n  - \"stripe-payments-checkout-client-2026-11-07.md\"\ntags: [stripe, checkout]\n---\n\n## December 29, 2026 · Deprecated One-time payments with Checkout\n\nStripe’s deprecated client-only Checkout guide describes accepting one-time card payments from a website without server-side Checkout code. The December 2026 revision updates local webhook testing and leaves completion handling to the developer.\n\n- The historical flow required enabling client-only Checkout in the Dashboard, creating a Product and one-time Price, and matching Dashboard domains to the success and cancel URLs before going live. Stripe recommends client-and-server Checkout or Payment Links for a no-code workflow (lines 9–16, 20–43, 79–85).\n- A success redirect alone cannot establish payment. Anyone can visit the URL, and paying customers may close the tab before returning. The Ruby example verifies signatures and acknowledges valid events but leaves `checkout.session.completed` handling unimplemented. It shows no payment-status check or fulfillment operation (lines 174–187, 224–255).\n- The guide instructs merchants to validate client-supplied shipping countries during fulfillment and points to client-and-server Checkout for stricter upfront validation or reuse of existing Customer objects (lines 323–327, 386).\n\n> [!warning] Contradiction\n> The Stripe Checkout topic records the Clover removal of `stripe.redirectToCheckout`, while this deprecated guide still calls it. The guide also describes `shipping` and a new Customer on successful Session completion even for a returning email, whereas the topic describes `shipping_details` and guest customers. Keep the guide’s claims specific to the historical client-only integration (lines 103–113, 325, 386).\n\nOn November 7, 2026, the local forwarding example used `stripe listen --forward-to localhost:4242/webhook` without a stated CLI minimum, and the Ruby completion branch extracted `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the forwarding example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot`. The Ruby branch replaces Session extraction with a TODO to define and call a handler (lines 194–201, 245–254). Neither example implements fulfillment. The deprecation and replacement guidance remains unchanged (both captures, lines 9–16).\n\nEvidence — [[raw/stripe-payments-checkout-client-2026-12-29|Deprecated One-time payments with Checkout, December 29]] · Confirm the payment is successful → Webhooks, lines 192–255, especially 196–201 and 245–254. See lines 9–16 for replacement routes and 174–177 for redirect risks.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 capture documents a deprecated client-only Checkout integration for one-time card payments. Merchants configured products and prices and initiated hosted Checkout from the browser without server-side checkout code. Stripe says this integration is no longer actively maintained and points readers to client-and-server Checkout or Payment Links for a no-code workflow.\n\n## Key takeaways and detail locators\n\n- The guide describes enabling client-only Checkout in the Dashboard and creating a Product and one-time Price through the Dashboard or API. Each sandbox product copy creates a separate live product, and later sandbox changes do not propagate to existing copies (lines 20–65).\n- The historical HTML and React examples load Stripe.js with a publishable key and call `stripe.redirectToCheckout` with Price IDs, quantities, `mode: 'payment'` and `successUrl`. The guide describes a cancel URL for customers who click the logo before paying and requires matching Dashboard domains before going live. Both examples omit `cancelUrl` (lines 79–85, 89–172).\n- Anyone can visit the success URL directly, and a paying customer can close the tab before returning. The guide describes manual fulfillment from successful Dashboard payments, custom webhooks and third-party automation (lines 174–194, 256–262).\n- With a webhook endpoint, the guide describes redirecting after acknowledgement or 10 seconds after successful payment if the endpoint is down or acknowledgement fails. The Ruby example verifies the signature, extracts the Session on `checkout.session.completed` and returns HTTP 200. It shows no payment-status check or fulfillment operation (lines 201–254).\n- Wallet display required Dashboard enablement and a valid card registered with the relevant wallet. The guide lists Safari on macOS 10.14.1+ or iOS 12.1+ for Apple Pay and Chrome or Safari for Google Pay. These conditions belong to this deprecated integration (lines 276–299).\n- Shipping collection required `shippingAddressCollection.allowedCountries` with two-letter ISO country codes. Because the browser supplied the list, merchants needed to validate the destination during fulfillment. The guide points to client-and-server Checkout for stricter upfront validation and describes the completed Session’s `shipping` property and completion webhook payload (lines 320–343).\n- `customerEmail` prefilled the email address. The guide says successful Session completion created a new Customer even when the email matched a returning customer. It suggests client-and-server Checkout for reusing Customer objects (lines 366–385).\n\n> [!warning] Contradiction\n> The deprecated examples still call `stripe.redirectToCheckout`, which the Checkout concept records as removed in the September 2025 Clover change. The guide’s `shipping` field and automatic creation of a new Customer also differ from the concept’s `shipping_details` and guest-customer descriptions. Preserve these as historical client-only behavior. The guide identifies `/payments/accept-a-payment?integration=checkout` and `/payment-links` as replacement routes (lines 9–16).\n\n## Related\n\n- [[stripe]]\n- [[stripe-checkout]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-client-2026-12-29|December 29, 2026 · Deprecated One-time payments with Checkout]]\n\n- [[raw/stripe-payments-checkout-client-2026-11-07|payments/checkout/client · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The client-only integration of Checkout isn’t actively maintained",
+        "location": "L16"
+      },
+      {
+        "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.",
+        "location": "L196"
+      },
+      {
+        "text": "stripe listen --all-snapshot --forward-to localhost:4242/webhook",
+        "location": "L199"
+      },
+      {
+        "text": "# TODO: define and call a function to handle the event checkout.session.completed",
+        "location": "L248"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3780-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payments-checkout-client#December 29, 2026 · Deprecated One-time payments with Checkout|Deprecated One-time payments with Checkout]] — December 29, 2026 deprecated client-only Checkout guide for one-time card payments and local snapshot webhook testing with Stripe CLI v1.51.0 or later.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-checkout-client-2026-12-29.md",
+    "raw_sha256": "102d4520b72aa5b8cb442135ecb063007609ea939c880feb6ffb362a019a0be8",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3780",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The first current takeaway can mislead readers choosing a no-code replacement by applying that qualification to both integration routes. Both captures at lines 9–16 recommend Payment Links specifically for a no-code workflow. The standalone answers correctly distinguish the routes and accurately describe the CLI requirement and Ruby example changes. The remaining current claims, historical qualifications, conflict warning, quotes, locators and reciprocal route agree with the supplied evidence. Local checks reported no findings.",
+    "required_changes": [
+      "In the first December 29 takeaway, distinguish the replacement routes explicitly. State that Stripe directs readers to client-and-server Checkout and recommends Payment Links for a no-code workflow. Preserve the historical chapter."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3780-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:44:46+00:00",
+    "job": "S3780",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a7a873e40da30c0199de8813421e0a7f7aad520093ac9e73baea1cc99b6b3494",
+    "deadline": 165,
+    "bytes": 77117,
+    "thread_sha256": "afc4b6725b9165aa3fff0005671fc826e953d0b70aac6e35c60d10c53791aa25",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26137,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 250,
+      "reasoning_output_tokens": 40
+    },
+    "end": "2026-12-29T12:45:07+00:00",
+    "elapsed": 21.572686332976446,
+    "answer": "1b5c8d7d341f0c0795935a7d610e5529245e305a21faf60def8f49f3bb5be4c1"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:44:46+00:00",
+    "job": "S3780",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a7a873e40da30c0199de8813421e0a7f7aad520093ac9e73baea1cc99b6b3494",
+    "deadline": 165,
+    "bytes": 77117,
+    "thread_sha256": "afc4b6725b9165aa3fff0005671fc826e953d0b70aac6e35c60d10c53791aa25",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26137,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 250,
+      "reasoning_output_tokens": 40
+    },
+    "end": "2026-12-29T12:45:07+00:00",
+    "elapsed": 21.572686332976446,
+    "answer": "1b5c8d7d341f0c0795935a7d610e5529245e305a21faf60def8f49f3bb5be4c1"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 16,
+        "text": "The client-only integration of Checkout isn’t actively maintained"
+      },
+      {
+        "line": 196,
+        "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later."
+      },
+      {
+        "line": 199,
+        "text": "stripe listen --all-snapshot --forward-to localhost:4242/webhook"
+      },
+      {
+        "line": 248,
+        "text": "# TODO: define and call a function to handle the event checkout.session.completed"
+      }
+    ],
+    "summary": "Stripe’s deprecated client-only Checkout guide describes accepting one-time card payments from a website without server-side Checkout code. The December 2026 revision updates local webhook testing and leaves completion handling to the developer.",
+    "details": "- The historical flow required enabling client-only Checkout in the Dashboard, creating a Product and one-time Price, and matching Dashboard domains to the success and cancel URLs before going live. Stripe recommends client-and-server Checkout or Payment Links for a no-code workflow (lines 9–16, 20–43, 79–85).\n- A success redirect alone cannot establish payment. Anyone can visit the URL, and paying customers may close the tab before returning. The Ruby example verifies signatures and acknowledges valid events but leaves `checkout.session.completed` handling unimplemented. It shows no payment-status check or fulfillment operation (lines 174–187, 224–255).\n- The guide instructs merchants to validate client-supplied shipping countries during fulfillment and points to client-and-server Checkout for stricter upfront validation or reuse of existing Customer objects (lines 323–327, 386).\n\n> [!warning] Contradiction\n> The Stripe Checkout topic records the Clover removal of `stripe.redirectToCheckout`, while this deprecated guide still calls it. The guide also describes `shipping` and a new Customer on successful Session completion even for a returning email, whereas the topic describes `shipping_details` and guest customers. Keep the guide’s claims specific to the historical client-only integration (lines 103–113, 325, 386).",
+    "change": "On November 7, 2026, the local forwarding example used `stripe listen --forward-to localhost:4242/webhook` without a stated CLI minimum, and the Ruby completion branch extracted `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the forwarding example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot`. The Ruby branch replaces Session extraction with a TODO to define and call a handler (lines 194–201, 245–254). Neither example implements fulfillment. The deprecation and replacement guidance remains unchanged (both captures, lines 9–16).",
+    "locator": "Confirm the payment is successful → Webhooks, lines 192–255, especially 196–201 and 245–254. See lines 9–16 for replacement routes and 174–177 for redirect risks.",
+    "caption": "December 29, 2026 deprecated client-only Checkout guide for one-time card payments and local snapshot webhook testing with Stripe CLI v1.51.0 or later.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide describes redirecting customers from a website to Stripe Checkout for one-time card payments using a browser-side Price ID. The historical setup required enabling client-only Checkout in the Dashboard and creating a Product and one-time Price. Stripe says this integration is deprecated and no longer actively maintained. It directs readers to client-and-server Checkout and recommends Payment Links for a no-code workflow (lines 5–24, 27–43, 103–113).",
+      "On November 7, 2026, Stripe’s local webhook example used `stripe listen --forward-to localhost:4242/webhook` without a stated minimum version, and its Ruby `checkout.session.completed` branch extracted the Session from `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the example requires Stripe CLI v1.51.0 or later and uses `stripe listen --all-snapshot --forward-to localhost:4242/webhook`. The Ruby branch now leaves a TODO to define and call the handler (lines 194–201, 245–254). Developers following the revised example need the specified CLI version and must supply completion handling. Neither sample checks payment status or fulfills orders. These example changes do not establish a change in Checkout behavior or availability. Both captures retain the deprecation warning (lines 9–16)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:43:44+00:00",
+    "job": "S3780",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2245c118b4fab43c1c0c07eda9e6ebf9d266a8dbf8f357f20444c69073fe502f",
+    "deadline": 165,
+    "bytes": 70561,
+    "thread_sha256": "cf69e12c28ba51d46bfedb7275c6682e83dd8078d89b2679e4db6cd01bb5a3e6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24493,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 926,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:44:23+00:00",
+    "elapsed": 39.21105237514712,
+    "answer": "737bb15fbf5a2b3cbf188faf74ca1e275e3c76e30a18171c20f9210269d0f3d7"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:43:44+00:00",
+    "job": "S3780",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2245c118b4fab43c1c0c07eda9e6ebf9d266a8dbf8f357f20444c69073fe502f",
+    "deadline": 165,
+    "bytes": 70561,
+    "thread_sha256": "cf69e12c28ba51d46bfedb7275c6682e83dd8078d89b2679e4db6cd01bb5a3e6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24493,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 926,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:44:23+00:00",
+    "elapsed": 39.21105237514712,
+    "answer": "737bb15fbf5a2b3cbf188faf74ca1e275e3c76e30a18171c20f9210269d0f3d7"
+  },
+  "source/2/checks.json": {
+    "job": "S3780",
+    "stage": "source",
+    "raw_sha256": "102d4520b72aa5b8cb442135ecb063007609ea939c880feb6ffb362a019a0be8",
+    "result_sha256": "7b6026e2a13685c26a772a9c227a48520391cc7dd945093185012bb03912a1f2",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3780",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-payments-checkout-client.md",
+    "canonical_url": "https://docs.stripe.com/payments/checkout/client",
+    "raw_path": "raw/stripe-payments-checkout-client-2026-12-29.md",
+    "raw_sha256": "102d4520b72aa5b8cb442135ecb063007609ea939c880feb6ffb362a019a0be8",
+    "concept": "stripe-checkout",
+    "source_baseline": "4aeab2da6be264f9a33856bae9f34945940bba3f8dfbe064cc4882634fd854e7",
+    "concept_baseline": "41ffeda0fa4e3cf2a960c7b5a4ed8c352caaf903795f032e93003ae9c26f291f"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3780",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Deprecated client-only Checkout for one-time payments\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/client\"\nraw_files:\n  - \"stripe-payments-checkout-client-2026-12-29.md\"\n  - \"stripe-payments-checkout-client-2026-11-07.md\"\ntags: [stripe, checkout]\n---\n\n## December 29, 2026 · Deprecated One-time payments with Checkout\n\nStripe’s deprecated client-only Checkout guide describes accepting one-time card payments from a website without server-side Checkout code. The December 2026 revision updates local webhook testing and leaves completion handling to the developer.\n\n- The historical flow required enabling client-only Checkout in the Dashboard, creating a Product and one-time Price, and matching Dashboard domains to the success and cancel URLs before going live. Stripe directs readers to client-and-server Checkout and recommends Payment Links for a no-code workflow (lines 9–16, 20–43, 79–85).\n- A success redirect alone cannot establish payment. Anyone can visit the URL, and paying customers may close the tab before returning. The Ruby example verifies signatures and acknowledges valid events but leaves `checkout.session.completed` handling unimplemented. It shows no payment-status check or fulfillment operation (lines 174–187, 224–255).\n- The guide instructs merchants to validate client-supplied shipping countries during fulfillment and points to client-and-server Checkout for stricter upfront validation or reuse of existing Customer objects (lines 323–327, 386).\n\n> [!warning] Contradiction\n> The Stripe Checkout topic records the Clover removal of `stripe.redirectToCheckout`, while this deprecated guide still calls it. The guide also describes `shipping` and a new Customer on successful Session completion even for a returning email, whereas the topic describes `shipping_details` and guest customers. Keep the guide’s claims specific to the historical client-only integration (lines 103–113, 325, 386).\n\nOn November 7, 2026, the local forwarding example used `stripe listen --forward-to localhost:4242/webhook` without a stated CLI minimum, and the Ruby completion branch extracted `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the forwarding example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot`. The Ruby branch replaces Session extraction with a TODO to define and call a handler (lines 194–201, 245–254). Neither example implements fulfillment. The deprecation and replacement guidance remains unchanged (both captures, lines 9–16).\n\nEvidence — [[raw/stripe-payments-checkout-client-2026-12-29|Deprecated One-time payments with Checkout, December 29]] · Confirm the payment is successful → Webhooks, lines 192–255, especially 196–201 and 245–254. See lines 9–16 for replacement routes and 174–177 for redirect risks.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 capture documents a deprecated client-only Checkout integration for one-time card payments. Merchants configured products and prices and initiated hosted Checkout from the browser without server-side checkout code. Stripe says this integration is no longer actively maintained and points readers to client-and-server Checkout or Payment Links for a no-code workflow.\n\n## Key takeaways and detail locators\n\n- The guide describes enabling client-only Checkout in the Dashboard and creating a Product and one-time Price through the Dashboard or API. Each sandbox product copy creates a separate live product, and later sandbox changes do not propagate to existing copies (lines 20–65).\n- The historical HTML and React examples load Stripe.js with a publishable key and call `stripe.redirectToCheckout` with Price IDs, quantities, `mode: 'payment'` and `successUrl`. The guide describes a cancel URL for customers who click the logo before paying and requires matching Dashboard domains before going live. Both examples omit `cancelUrl` (lines 79–85, 89–172).\n- Anyone can visit the success URL directly, and a paying customer can close the tab before returning. The guide describes manual fulfillment from successful Dashboard payments, custom webhooks and third-party automation (lines 174–194, 256–262).\n- With a webhook endpoint, the guide describes redirecting after acknowledgement or 10 seconds after successful payment if the endpoint is down or acknowledgement fails. The Ruby example verifies the signature, extracts the Session on `checkout.session.completed` and returns HTTP 200. It shows no payment-status check or fulfillment operation (lines 201–254).\n- Wallet display required Dashboard enablement and a valid card registered with the relevant wallet. The guide lists Safari on macOS 10.14.1+ or iOS 12.1+ for Apple Pay and Chrome or Safari for Google Pay. These conditions belong to this deprecated integration (lines 276–299).\n- Shipping collection required `shippingAddressCollection.allowedCountries` with two-letter ISO country codes. Because the browser supplied the list, merchants needed to validate the destination during fulfillment. The guide points to client-and-server Checkout for stricter upfront validation and describes the completed Session’s `shipping` property and completion webhook payload (lines 320–343).\n- `customerEmail` prefilled the email address. The guide says successful Session completion created a new Customer even when the email matched a returning customer. It suggests client-and-server Checkout for reusing Customer objects (lines 366–385).\n\n> [!warning] Contradiction\n> The deprecated examples still call `stripe.redirectToCheckout`, which the Checkout concept records as removed in the September 2025 Clover change. The guide’s `shipping` field and automatic creation of a new Customer also differ from the concept’s `shipping_details` and guest-customer descriptions. Preserve these as historical client-only behavior. The guide identifies `/payments/accept-a-payment?integration=checkout` and `/payment-links` as replacement routes (lines 9–16).\n\n## Related\n\n- [[stripe]]\n- [[stripe-checkout]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-client-2026-12-29|December 29, 2026 · Deprecated One-time payments with Checkout]]\n\n- [[raw/stripe-payments-checkout-client-2026-11-07|payments/checkout/client · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The client-only integration of Checkout isn’t actively maintained",
+        "location": "L16"
+      },
+      {
+        "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.",
+        "location": "L196"
+      },
+      {
+        "text": "stripe listen --all-snapshot --forward-to localhost:4242/webhook",
+        "location": "L199"
+      },
+      {
+        "text": "# TODO: define and call a function to handle the event checkout.session.completed",
+        "location": "L248"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3780-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payments-checkout-client#December 29, 2026 · Deprecated One-time payments with Checkout|Deprecated One-time payments with Checkout]] — December 29, 2026 deprecated client-only Checkout guide for one-time card payments and local snapshot webhook testing with Stripe CLI v1.51.0 or later.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-checkout-client-2026-12-29.md",
+    "raw_sha256": "102d4520b72aa5b8cb442135ecb063007609ea939c880feb6ffb362a019a0be8",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3780",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the deprecated one-time card payment scope, setup prerequisites, redirect warning and historical integration conflicts. The chapter and both standalone answers accurately distinguish the revised CLI requirement and Ruby example from changes in Checkout behavior or availability. All four quotes match their stated lines. The reciprocal route identifies the correct dated chapter and limits the CLI version to local snapshot webhook testing. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3780-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:45:41+00:00",
+    "job": "S3780",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "46ce40edad37d6b9d67aa72fdf6d3703caa7fd91bf788db79b46d25a44890d9b",
+    "deadline": 165,
+    "bytes": 77137,
+    "thread_sha256": "02277f6395d056814b7bf750096b11509beacaacc32b74d60f694d0a9777d90b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26138,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:59+00:00",
+    "elapsed": 17.634837458841503,
+    "answer": "ac5c5c9b2e7b8ee3b8b193a4c59f942d5eee013113be8a5d097d8a061ee2526b"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:45:41+00:00",
+    "job": "S3780",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "46ce40edad37d6b9d67aa72fdf6d3703caa7fd91bf788db79b46d25a44890d9b",
+    "deadline": 165,
+    "bytes": 77137,
+    "thread_sha256": "02277f6395d056814b7bf750096b11509beacaacc32b74d60f694d0a9777d90b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26138,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:59+00:00",
+    "elapsed": 17.634837458841503,
+    "answer": "ac5c5c9b2e7b8ee3b8b193a4c59f942d5eee013113be8a5d097d8a061ee2526b"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 16,
+        "text": "The client-only integration of Checkout isn’t actively maintained"
+      },
+      {
+        "line": 196,
+        "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later."
+      },
+      {
+        "line": 199,
+        "text": "stripe listen --all-snapshot --forward-to localhost:4242/webhook"
+      },
+      {
+        "line": 248,
+        "text": "# TODO: define and call a function to handle the event checkout.session.completed"
+      }
+    ],
+    "summary": "Stripe’s deprecated client-only Checkout guide describes accepting one-time card payments from a website without server-side Checkout code. The December 2026 revision updates local webhook testing and leaves completion handling to the developer.",
+    "details": "- The historical flow required enabling client-only Checkout in the Dashboard, creating a Product and one-time Price, and matching Dashboard domains to the success and cancel URLs before going live. Stripe directs readers to client-and-server Checkout and recommends Payment Links for a no-code workflow (lines 9–16, 20–43, 79–85).\n- A success redirect alone cannot establish payment. Anyone can visit the URL, and paying customers may close the tab before returning. The Ruby example verifies signatures and acknowledges valid events but leaves `checkout.session.completed` handling unimplemented. It shows no payment-status check or fulfillment operation (lines 174–187, 224–255).\n- The guide instructs merchants to validate client-supplied shipping countries during fulfillment and points to client-and-server Checkout for stricter upfront validation or reuse of existing Customer objects (lines 323–327, 386).\n\n> [!warning] Contradiction\n> The Stripe Checkout topic records the Clover removal of `stripe.redirectToCheckout`, while this deprecated guide still calls it. The guide also describes `shipping` and a new Customer on successful Session completion even for a returning email, whereas the topic describes `shipping_details` and guest customers. Keep the guide’s claims specific to the historical client-only integration (lines 103–113, 325, 386).",
+    "change": "On November 7, 2026, the local forwarding example used `stripe listen --forward-to localhost:4242/webhook` without a stated CLI minimum, and the Ruby completion branch extracted `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the forwarding example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot`. The Ruby branch replaces Session extraction with a TODO to define and call a handler (lines 194–201, 245–254). Neither example implements fulfillment. The deprecation and replacement guidance remains unchanged (both captures, lines 9–16).",
+    "locator": "Confirm the payment is successful → Webhooks, lines 192–255, especially 196–201 and 245–254. See lines 9–16 for replacement routes and 174–177 for redirect risks.",
+    "caption": "December 29, 2026 deprecated client-only Checkout guide for one-time card payments and local snapshot webhook testing with Stripe CLI v1.51.0 or later.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide describes redirecting customers from a website to Stripe Checkout for one-time card payments using a browser-side Price ID. The historical setup required enabling client-only Checkout in the Dashboard and creating a Product and one-time Price. Stripe says this integration is deprecated and no longer actively maintained. It directs readers to client-and-server Checkout and recommends Payment Links for a no-code workflow (lines 5–24, 27–43, 103–113).",
+      "On November 7, 2026, Stripe’s local webhook example used `stripe listen --forward-to localhost:4242/webhook` without a stated minimum version, and its Ruby `checkout.session.completed` branch extracted the Session from `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the example requires Stripe CLI v1.51.0 or later and uses `stripe listen --all-snapshot --forward-to localhost:4242/webhook`. The Ruby branch now leaves a TODO to define and call the handler (lines 194–201, 245–254). Developers following the revised example need the specified CLI version and must supply completion handling. Neither sample checks payment status or fulfills orders. These example changes do not establish a change in Checkout behavior or availability. Both captures retain the deprecation warning (lines 9–16)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:45:07+00:00",
+    "job": "S3780",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "56697d8fcc281addc180bd406720ce19b1d78f8eeac2a80f43efb629ce516287",
+    "deadline": 165,
+    "bytes": 76176,
+    "thread_sha256": "da69e12976c0580b9e1498cf6575a0a4312a6d0e4493fa8c4cf7a7832f491330",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25703,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 996,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:41+00:00",
+    "elapsed": 33.93502308311872,
+    "answer": "ec0b55089b0058c8664adb50e68f4842904b436bb986a04959c9e20e75b7e5d3"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:45:07+00:00",
+    "job": "S3780",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "56697d8fcc281addc180bd406720ce19b1d78f8eeac2a80f43efb629ce516287",
+    "deadline": 165,
+    "bytes": 76176,
+    "thread_sha256": "da69e12976c0580b9e1498cf6575a0a4312a6d0e4493fa8c4cf7a7832f491330",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25703,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 996,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:41+00:00",
+    "elapsed": 33.93502308311872,
+    "answer": "ec0b55089b0058c8664adb50e68f4842904b436bb986a04959c9e20e75b7e5d3"
+  },
+  "source/approved.json": {
+    "job": "S3780",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3780",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Deprecated client-only Checkout for one-time payments\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/client\"\nraw_files:\n  - \"stripe-payments-checkout-client-2026-12-29.md\"\n  - \"stripe-payments-checkout-client-2026-11-07.md\"\ntags: [stripe, checkout]\n---\n\n## December 29, 2026 · Deprecated One-time payments with Checkout\n\nStripe’s deprecated client-only Checkout guide describes accepting one-time card payments from a website without server-side Checkout code. The December 2026 revision updates local webhook testing and leaves completion handling to the developer.\n\n- The historical flow required enabling client-only Checkout in the Dashboard, creating a Product and one-time Price, and matching Dashboard domains to the success and cancel URLs before going live. Stripe directs readers to client-and-server Checkout and recommends Payment Links for a no-code workflow (lines 9–16, 20–43, 79–85).\n- A success redirect alone cannot establish payment. Anyone can visit the URL, and paying customers may close the tab before returning. The Ruby example verifies signatures and acknowledges valid events but leaves `checkout.session.completed` handling unimplemented. It shows no payment-status check or fulfillment operation (lines 174–187, 224–255).\n- The guide instructs merchants to validate client-supplied shipping countries during fulfillment and points to client-and-server Checkout for stricter upfront validation or reuse of existing Customer objects (lines 323–327, 386).\n\n> [!warning] Contradiction\n> The Stripe Checkout topic records the Clover removal of `stripe.redirectToCheckout`, while this deprecated guide still calls it. The guide also describes `shipping` and a new Customer on successful Session completion even for a returning email, whereas the topic describes `shipping_details` and guest customers. Keep the guide’s claims specific to the historical client-only integration (lines 103–113, 325, 386).\n\nOn November 7, 2026, the local forwarding example used `stripe listen --forward-to localhost:4242/webhook` without a stated CLI minimum, and the Ruby completion branch extracted `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the forwarding example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot`. The Ruby branch replaces Session extraction with a TODO to define and call a handler (lines 194–201, 245–254). Neither example implements fulfillment. The deprecation and replacement guidance remains unchanged (both captures, lines 9–16).\n\nEvidence — [[raw/stripe-payments-checkout-client-2026-12-29|Deprecated One-time payments with Checkout, December 29]] · Confirm the payment is successful → Webhooks, lines 192–255, especially 196–201 and 245–254. See lines 9–16 for replacement routes and 174–177 for redirect risks.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 capture documents a deprecated client-only Checkout integration for one-time card payments. Merchants configured products and prices and initiated hosted Checkout from the browser without server-side checkout code. Stripe says this integration is no longer actively maintained and points readers to client-and-server Checkout or Payment Links for a no-code workflow.\n\n## Key takeaways and detail locators\n\n- The guide describes enabling client-only Checkout in the Dashboard and creating a Product and one-time Price through the Dashboard or API. Each sandbox product copy creates a separate live product, and later sandbox changes do not propagate to existing copies (lines 20–65).\n- The historical HTML and React examples load Stripe.js with a publishable key and call `stripe.redirectToCheckout` with Price IDs, quantities, `mode: 'payment'` and `successUrl`. The guide describes a cancel URL for customers who click the logo before paying and requires matching Dashboard domains before going live. Both examples omit `cancelUrl` (lines 79–85, 89–172).\n- Anyone can visit the success URL directly, and a paying customer can close the tab before returning. The guide describes manual fulfillment from successful Dashboard payments, custom webhooks and third-party automation (lines 174–194, 256–262).\n- With a webhook endpoint, the guide describes redirecting after acknowledgement or 10 seconds after successful payment if the endpoint is down or acknowledgement fails. The Ruby example verifies the signature, extracts the Session on `checkout.session.completed` and returns HTTP 200. It shows no payment-status check or fulfillment operation (lines 201–254).\n- Wallet display required Dashboard enablement and a valid card registered with the relevant wallet. The guide lists Safari on macOS 10.14.1+ or iOS 12.1+ for Apple Pay and Chrome or Safari for Google Pay. These conditions belong to this deprecated integration (lines 276–299).\n- Shipping collection required `shippingAddressCollection.allowedCountries` with two-letter ISO country codes. Because the browser supplied the list, merchants needed to validate the destination during fulfillment. The guide points to client-and-server Checkout for stricter upfront validation and describes the completed Session’s `shipping` property and completion webhook payload (lines 320–343).\n- `customerEmail` prefilled the email address. The guide says successful Session completion created a new Customer even when the email matched a returning customer. It suggests client-and-server Checkout for reusing Customer objects (lines 366–385).\n\n> [!warning] Contradiction\n> The deprecated examples still call `stripe.redirectToCheckout`, which the Checkout concept records as removed in the September 2025 Clover change. The guide’s `shipping` field and automatic creation of a new Customer also differ from the concept’s `shipping_details` and guest-customer descriptions. Preserve these as historical client-only behavior. The guide identifies `/payments/accept-a-payment?integration=checkout` and `/payment-links` as replacement routes (lines 9–16).\n\n## Related\n\n- [[stripe]]\n- [[stripe-checkout]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-client-2026-12-29|December 29, 2026 · Deprecated One-time payments with Checkout]]\n\n- [[raw/stripe-payments-checkout-client-2026-11-07|payments/checkout/client · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "The client-only integration of Checkout isn’t actively maintained",
+          "location": "L16"
+        },
+        {
+          "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.",
+          "location": "L196"
+        },
+        {
+          "text": "stripe listen --all-snapshot --forward-to localhost:4242/webhook",
+          "location": "L199"
+        },
+        {
+          "text": "# TODO: define and call a function to handle the event checkout.session.completed",
+          "location": "L248"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3780-route",
+            "target_path": "wiki/concepts/stripe-checkout.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payments-checkout-client#December 29, 2026 · Deprecated One-time payments with Checkout|Deprecated One-time payments with Checkout]] — December 29, 2026 deprecated client-only Checkout guide for one-time card payments and local snapshot webhook testing with Stripe CLI v1.51.0 or later.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-checkout-client-2026-12-29.md",
+      "raw_sha256": "102d4520b72aa5b8cb442135ecb063007609ea939c880feb6ffb362a019a0be8",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 16,
+          "text": "The client-only integration of Checkout isn’t actively maintained"
+        },
+        {
+          "line": 196,
+          "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later."
+        },
+        {
+          "line": 199,
+          "text": "stripe listen --all-snapshot --forward-to localhost:4242/webhook"
+        },
+        {
+          "line": 248,
+          "text": "# TODO: define and call a function to handle the event checkout.session.completed"
+        }
+      ],
+      "summary": "Stripe’s deprecated client-only Checkout guide describes accepting one-time card payments from a website without server-side Checkout code. The December 2026 revision updates local webhook testing and leaves completion handling to the developer.",
+      "details": "- The historical flow required enabling client-only Checkout in the Dashboard, creating a Product and one-time Price, and matching Dashboard domains to the success and cancel URLs before going live. Stripe directs readers to client-and-server Checkout and recommends Payment Links for a no-code workflow (lines 9–16, 20–43, 79–85).\n- A success redirect alone cannot establish payment. Anyone can visit the URL, and paying customers may close the tab before returning. The Ruby example verifies signatures and acknowledges valid events but leaves `checkout.session.completed` handling unimplemented. It shows no payment-status check or fulfillment operation (lines 174–187, 224–255).\n- The guide instructs merchants to validate client-supplied shipping countries during fulfillment and points to client-and-server Checkout for stricter upfront validation or reuse of existing Customer objects (lines 323–327, 386).\n\n> [!warning] Contradiction\n> The Stripe Checkout topic records the Clover removal of `stripe.redirectToCheckout`, while this deprecated guide still calls it. The guide also describes `shipping` and a new Customer on successful Session completion even for a returning email, whereas the topic describes `shipping_details` and guest customers. Keep the guide’s claims specific to the historical client-only integration (lines 103–113, 325, 386).",
+      "change": "On November 7, 2026, the local forwarding example used `stripe listen --forward-to localhost:4242/webhook` without a stated CLI minimum, and the Ruby completion branch extracted `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the forwarding example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot`. The Ruby branch replaces Session extraction with a TODO to define and call a handler (lines 194–201, 245–254). Neither example implements fulfillment. The deprecation and replacement guidance remains unchanged (both captures, lines 9–16).",
+      "locator": "Confirm the payment is successful → Webhooks, lines 192–255, especially 196–201 and 245–254. See lines 9–16 for replacement routes and 174–177 for redirect risks.",
+      "caption": "December 29, 2026 deprecated client-only Checkout guide for one-time card payments and local snapshot webhook testing with Stripe CLI v1.51.0 or later.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide describes redirecting customers from a website to Stripe Checkout for one-time card payments using a browser-side Price ID. The historical setup required enabling client-only Checkout in the Dashboard and creating a Product and one-time Price. Stripe says this integration is deprecated and no longer actively maintained. It directs readers to client-and-server Checkout and recommends Payment Links for a no-code workflow (lines 5–24, 27–43, 103–113).",
+        "On November 7, 2026, Stripe’s local webhook example used `stripe listen --forward-to localhost:4242/webhook` without a stated minimum version, and its Ruby `checkout.session.completed` branch extracted the Session from `event.data.object` (lines 194–199, 243–253). On December 29, 2026, the example requires Stripe CLI v1.51.0 or later and uses `stripe listen --all-snapshot --forward-to localhost:4242/webhook`. The Ruby branch now leaves a TODO to define and call the handler (lines 194–201, 245–254). Developers following the revised example need the specified CLI version and must supply completion handling. Neither sample checks payment status or fulfills orders. These example changes do not establish a change in Checkout behavior or availability. Both captures retain the deprecation warning (lines 9–16)."
+      ]
+    },
+    "review": {
+      "job_id": "S3780",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the deprecated one-time card payment scope, setup prerequisites, redirect warning and historical integration conflicts. The chapter and both standalone answers accurately distinguish the revised CLI requirement and Ruby example from changes in Checkout behavior or availability. All four quotes match their stated lines. The reciprocal route identifies the correct dated chapter and limits the CLI version to local snapshot webhook testing. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3780-route"
+      ]
+    },
+    "review_sha256": "ac5c5c9b2e7b8ee3b8b193a4c59f942d5eee013113be8a5d097d8a061ee2526b",
+    "worker_sha256": "ec0b55089b0058c8664adb50e68f4842904b436bb986a04959c9e20e75b7e5d3",
+    "baseline": "4aeab2da6be264f9a33856bae9f34945940bba3f8dfbe064cc4882634fd854e7"
+  }
+}

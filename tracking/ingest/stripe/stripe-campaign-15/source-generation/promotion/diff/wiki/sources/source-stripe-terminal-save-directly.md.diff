@@ -1,0 +1,36 @@
+--- wiki/sources/source-stripe-terminal-save-directly.md
++++ wiki/sources/source-stripe-terminal-save-directly.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Terminal: Save Directly Without Charging"
+ type: source
+ date_ingested: 2026-05-01
+-date_updated: 2026-11-24
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/terminal/features/saving-payment-details/save-directly"
+ raw_files:
++  - "stripe-api-terminal-readers-process-setup-intent-2026-11-07.md"
+   - "stripe-terminal-save-directly-2025.md"
+ tags: [stripe, stripe-terminal, saved-payment-methods, generated-card, setup-intents, allow-redisplay, compliance]
+ ---
+@@ -35,6 +36,12 @@
+ 
+ The platform sections of the 2026-05-01 guide contain their respective cancellation examples. For separately documented iOS and Android SDK 6.0.0 consent and model migrations, see [[stripe-terminal-save-payment-details]].
+ 
++### November 2026 Terminal Process SetupIntent API
++
++The [November 7 Reader reference](https://docs.stripe.com/api/terminal/readers/process_setup_intent) documents `POST /v1/terminal/readers/{id}/process_setup_intent` to initiate a SetupIntent on a Reader. The Reader ID, SetupIntent ID, and `allow_redisplay` are required. `allow_redisplay` controls saved-method display in a checkout. `always` allows display across checkout flows and `limited` restricts it. The reference describes `unspecified` as the value for payment methods whose redisplay setting was never set, while the request still requires the field. Follow the consent workflow described above (Process SetupIntent raw lines 5–7 and 58–76).
++
++Optional `process_config` supplies setup-specific overrides such as MOTO and customer cancellation. The `2026-10-28.endive` sample uses `allow_redisplay=always` and illustrates an updated, non-live simulated Reader with `action.type=process_setup_intent` and `action.status=in_progress`. The returned Reader does not demonstrate a completed setup (Process SetupIntent raw lines 9–56 and 78–83).
++
+ ## Retrieving the generated_card
+ 
+ After successful setup, the SetupIntent status is `succeeded`. Check `SetupAttempt.payment_method_details.card_present.generated_card` for the reusable `card` PaymentMethod. The value can be empty for unsupported methods. The `card_present` PaymentMethod in `SetupIntent.payment_method` represents the physically presented instrument and cannot be charged online.
+@@ -54,6 +61,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-terminal-readers-process-setup-intent-2026-11-07|Terminal Process SetupIntent API, captured 2026-11-07]]
+ - [[raw/stripe-terminal-save-directly-2025|Stripe Terminal integration guide captured 2026-05-01]] — five platform bodies
+ 
+ ## Related raw API references

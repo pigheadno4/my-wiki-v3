@@ -1,0 +1,498 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "ca88777ddc3371929329d61f38958ee68b196a9d1d3bf0b0857686a6408b2a80",
+    "contributors": {
+      "S3710": "29b9651f184518d6556e1ec5b26cd4f4216c2f00643d8850be2cb6d2d21fbc05",
+      "S4169": "f52b4cafe14d0b5c4de66ed849d92acde9d96f380556bffca9f68b3f57c0406c",
+      "S4209": "8ea04720bf24a437a6034b47eac36f976cdf563e66119de6c51d726f47369762",
+      "S3740": "4ef8eb398fc1b3d780bd0b1709d52340efb51e987da76448d51064daf324fd85",
+      "S4164": "dc4d78e46438db59661f68c0b47dacde5d00e924f7596e87e37f9fec905dc4da"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-alma.md": "82a0753bc0d64dc5db7f96b4396dd81829de63f7d04ec6aeed6dbeb5c08e0ede",
+      "wiki/sources/source-stripe-sequra.md": "d952eb830bada1eb5d4cd7aace12ae1ef82a23bbb7193a04dde52378676181d1",
+      "wiki/sources/source-stripe-zip.md": "1e4e62a4e445f70575da39ac9a9665e55b86263af6677d638a897b0d3d506f05",
+      "wiki/sources/source-stripe-billie.md": "526ba788241bc8d7de5a95d72804092dbf6bd541a9633c67cbea38260fa92618",
+      "wiki/sources/source-stripe-scalapay.md": "9c6e64bff173dc206f76324b254f4388f0df4676c613541b74bfb51efc7c11bf",
+      "wiki/concepts/stripe-bnpl.md": "52fd2a9aba9d6e42f3e426b5f1652400f88684f5e88d5732853d383d7e4e4b6d"
+    },
+    "changes": {
+      "wiki/concepts/stripe-bnpl.md": {
+        "before": "c88da2b7c564b4f0e29c508fdfef1688959247baaf655ab4d16fde5143daa1c2",
+        "after": "52fd2a9aba9d6e42f3e426b5f1652400f88684f5e88d5732853d383d7e4e4b6d",
+        "patch": "--- \n+++ \n@@ -72,17 +72,19 @@\n \n **Integration notes (2026-05-06 guide)**: After redirect, a `requires_action` Afterpay PaymentIntent with no customer action for 3 hours detaches its PaymentMethod and returns to `requires_payment_method`; the guide's separate `payment_intent_payment_attempt_expired` entry uses 3 hours after initial checkout creation for an unsuccessful authorization. In its legacy server-managed Direct API redirect, `payment_method_data.billing_details` and `return_url` are required; shipping is optional but recommended for authentication. The old Elements Payment Intents manual-capture section says 7 days, while legacy Direct API/mobile sections say 13 days and describe refund of the first installment if uncaptured. These variant-specific old statements conflict; the 2026-11-07 variant index does not resolve current timing. See [[source-stripe-afterpay-clearpay-accept-payment]].\n \n ## Alma Details\n \n+**December 29, 2026.** The [[source-stripe-alma#December 29, 2026 · Alma payments|Alma guide]] includes both Connect platforms and online marketplaces. Both must request access through the Dashboard. Activation is subject to review.\n+\n **Coverage and timing**: The 2026-11-07 Alma overview lists BE, ES, FR, IT, LU and NL for merchant and customer location, B2C domestic EUR transactions of 50–5,000 EUR, and interest-free Pay in 2, 3 or 4 (the first installment may be higher). Its property matrix says immediate confirmation, instant provisional access and settlement up to three business days (T+3), while the 2026-05-06 page labeled T+3 as payout timing. Upfront funds language does not prove instant settlement or actual payout arrival. See [[source-stripe-alma]].\n \n **Refunds**: 180-day window; async (up to 5 min).\n \n **Disputes and fraud**: Customers have 120 calendar days to file; merchants have 14 calendar days to submit evidence; Alma decides within 25 calendar days after submission. The 2026-11-07 overview says dispute fees are nonrefundable regardless of outcome. Alma covers losses from customer fraud, but may request that a merchant stop or pause shipment; rising fraud/dispute rates may cost access. A filing or evidence submission does not establish a winning decision. See [[source-stripe-alma]].\n \n-**Connect**: Alma is for eligible online marketplaces (for example Deliveroo or ManoMano), not platforms that only onboard other businesses to accept payments directly (for example Shopify). Marketplace onboarding requires a Dashboard request. The 2026-11-07 account-type and Connect charge checkmarks do not remove this same-page business-model restriction. See [[source-stripe-alma]].\n+**November 7, 2026 Connect restriction.** Alma was for eligible online marketplaces (for example Deliveroo or ManoMano), not platforms that only onboard other businesses to accept payments directly (for example Shopify). Marketplace onboarding requires a Dashboard request. The 2026-11-07 account-type and Connect charge checkmarks do not remove this same-page business-model restriction. See [[source-stripe-alma]].\n \n **Prohibited**: sole proprietorships, B2B, education, professional services, transportation, travel, telecom/utilities, veterinary.\n \n **Required customer terms**: merchants must add 4 clauses to general terms of sale (Alma T&Cs, non-approval may cancel purchase, 14-day withdrawal right).\n \n@@ -146,19 +148,23 @@\n \n - [[source-stripe-sunbit#June 2026 Dahlia Checkout Sunbit method options]] — 2026-06-24.dahlia reference. Dated Sunbit Checkout manual capture and no-future-use overrides.\n \n ## SeQura Details\n \n+**December 29, 2026.** For [[source-stripe-sequra#December 29, 2026 · SeQura payments|SeQura invoicing]], use `send_invoice` for one-off Hosted Invoice Page payments. Subscriptions are excluded.\n+\n **Location and access.** The November 2026 SeQura overview lists domestic Spain, EUR 29–3,000, B2B and B2C, and Connect with `sequra_payments` enabled for accepting connected accounts. Instant provisional access can be reviewed after activation. The Platform or marketplace account type is distinct from the prohibited MCC 5262 Marketplaces category. May lists EU buyers, Spanish Stripe accounts, three interest-free or up to twelve installments, an EUR 29 minimum and no Connect. Its Connect label conflicts with the May BNPL matrix. See [[source-stripe-sequra]].\n \n **Disputes and refunds.** November gives merchants 15 calendar days from dispute creation for one round of evidence, up from May's 12. Buyers have up to 120 calendar days from purchase for one full dispute. Full or partial refunds have a 180-day window and process asynchronously in up to five minutes. See [[source-stripe-sequra]].\n \n **Customer authorization.** The November 2026 SeQura overview gives the buyer 60 minutes to authorize on the hosted page. If the attempt expires, the PaymentIntent returns to `requires_payment_method`. See [[source-stripe-sequra]].\n \n **Integration notes**: The May 6, 2026 acceptance guide describes 7–120 day terms. The separate method overview reports installment counts. The May hosted Checkout example uses `success_url`, while the applicable Elements and PaymentIntent paths use their own `return_url`. The documented seven-day window applies to optional PaymentIntent manual capture. See [[source-stripe-sequra-accept-payment]].\n \n ## Scalapay Details\n+\n+**December 29, 2026.** The [[source-stripe-scalapay#December 29, 2026 · Scalapay payments|Scalapay guide]] lists buyers in ES, FR, IT, NL and PT. It adds HK and JP to the business locations. The explicit EUR 5.00–4,999.99 transaction range still differs from the EUR 5,000 ceiling in plan tables.\n \n **November 2026 Scalapay.** Single-use B2C Pay in 3 or 4 installments with EUR presentment, separate buyer and merchant country lists, and domestic and cross-border coverage. The guide lists 33 Stripe account locations and nine buyer markets (AT, BE, DE, ES, FI, FR, IT, NL and PT). Access is provisional and subject to category and risk checks. Connect requires `scalapay_payments` on the accepting connected account. The May method guide listed 28 merchant locations and marked Connect No while the May BNPL matrix marked Supported.\n \n **Transaction limits.** The November transaction rows state EUR 5.00–4,999.99. Country option rows display a rounded EUR 5,000 ceiling.\n \n@@ -277,9 +283,15 @@\n - [[source-stripe-zip]] — Zip payments in Australia and the US, country-specific disputes and refunds, and dated plan and eligibility details\n - [[source-stripe-zip-accept-payment]] — May 2026 Checkout and legacy Direct API guide, path-specific return fields, and November variant navigation\n \n ## December 2026 documentation\n \n+- [[source-stripe-alma#December 29, 2026 · Alma payments|Alma payments]] — December 29, 2026 Alma payments guide for domestic EUR installments and Connect platform and marketplace onboarding\n+- [[source-stripe-sequra#December 29, 2026 · SeQura payments|SeQura payments]] — SeQura payments in Spain — single-use installments, one-off invoicing, refund verification and dispute evidence\n+- [[source-stripe-zip#December 29, 2026 · Zip payments|Zip payments]] — December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review, branding and integration limits\n+- [[source-stripe-billie#December 29, 2026 · Billie payments|Billie payments]] — December 29, 2026 Billie payments guide covering domestic B2B transaction limits and `send_invoice` subscriptions\n+- [[source-stripe-scalapay#December 29, 2026 · Scalapay payments|Scalapay payments]] — December 29, 2026 Scalapay guide for Stripe account and customer markets, installment limits and single-use B2C checkout\n+\n - [[source-stripe-affirm#December 29, 2026 · Affirm payments|Affirm payments]] — December 2026 Affirm overview covering country-specific MCCs, direct and platform financing limits, and dispute evidence deadlines\n - [[source-stripe-afterpay-clearpay#December 29, 2026 · Afterpay and Clearpay payments|Afterpay and Clearpay payments]] — December 2026 Afterpay and Clearpay overview covering Australian Pay in 4 limits, domestic eligibility and off-session preview wording\n - [[source-stripe-bnpl-overview#December 29, 2026 · Buy now, pay later|Buy now, pay later]] — Stripe BNPL overview for December 29, 2026 covering SeQura invoiced subscriptions, Klarna country and option limits, and Zip’s Australian minimum.\n - [[source-stripe-mondu#December 29, 2026 · Mondu payments|Mondu payments]] — Stripe’s December 29, 2026 Mondu guide covers B2B private preview eligibility, currency limits, conflicting API and checkout support, and dispute deadlines."
+      }
+    },
+    "evidence": {
+      "S3710": "34b369fd0f7f422db99fc5dc413506e885f7178c02b5aa3287b795c82f94f97e",
+      "S4169": "a4426b48bb9ecffaca0bcf8ee68f31603eadb9192d02202ce0e7b65971eabe60",
+      "S4209": "b25a4d3ee3bfd2651b0f21fa8b100c2c11f9a118943f7cca927ae827558ab9eb",
+      "S3740": "2dec9c19297a6089562ddbff20516feb7da7596d593a1c49d84f785063dba002",
+      "S4164": "fee4934c5cb0a7cebe07789dd9cbab4b9d53367ceb667100429c9942fbb4ebf4"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "changes_requested",
+    "reason": "The December SeQura addition conflicts with the existing December BNPL overview caption, which advertises SeQura invoiced subscriptions. The method guide explicitly excludes subscriptions at line 391. The combined page leaves readers with contradictory eligibility guidance. Alma’s dated restriction, Scalapay’s market and amount distinctions, Zip’s integration limits and Billie’s send_invoice subscription qualification are consistent with their supplied evidence.",
+    "required_changes": [
+      "In wiki/concepts/stripe-bnpl.md, explicitly flag the conflict between the December BNPL overview’s SeQura invoiced-subscription wording and the December SeQura guide’s one-off Hosted Invoice Page restriction. Qualify the overview caption so readers cannot mistake it for unqualified subscription support. Preserve the distinction from Billie’s supported send_invoice Billing subscriptions."
+    ]
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T13:39:32+00:00",
+    "job": "S3710",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f57b6846ba8d0acb723bba5936a23eaa300202e66a4e0393a5e069dab2c5ee0c",
+    "deadline": 165,
+    "bytes": 46157,
+    "thread_sha256": "49b6e2e811f04e28b040608fa8efdaeb3a0e4e4477e3973d42269d9ee28297b2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19700,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 192,
+      "reasoning_output_tokens": 9
+    },
+    "end": "2026-12-29T13:39:46+00:00",
+    "elapsed": 13.731926874956116,
+    "answer": "59dff06713ff96d264f068476fb60e29aa1de3e1bc978eae6dabcf0a82f13193"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:39:32+00:00",
+    "job": "S3710",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f57b6846ba8d0acb723bba5936a23eaa300202e66a4e0393a5e069dab2c5ee0c",
+    "deadline": 165,
+    "bytes": 46157,
+    "thread_sha256": "49b6e2e811f04e28b040608fa8efdaeb3a0e4e4477e3973d42269d9ee28297b2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19700,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 192,
+      "reasoning_output_tokens": 9
+    },
+    "end": "2026-12-29T13:39:46+00:00",
+    "elapsed": 13.731926874956116,
+    "answer": "59dff06713ff96d264f068476fb60e29aa1de3e1bc978eae6dabcf0a82f13193"
+  },
+  "merge/2/packet.json": {
+    "packet_sha256": "12a5c56c687acda53dc06b2a8331b2fb46b8711604223cd5baf61bda6f5a0c4e",
+    "contributors": {
+      "S3710": "29b9651f184518d6556e1ec5b26cd4f4216c2f00643d8850be2cb6d2d21fbc05",
+      "S4169": "f52b4cafe14d0b5c4de66ed849d92acde9d96f380556bffca9f68b3f57c0406c",
+      "S4209": "8ea04720bf24a437a6034b47eac36f976cdf563e66119de6c51d726f47369762",
+      "S3740": "4ef8eb398fc1b3d780bd0b1709d52340efb51e987da76448d51064daf324fd85",
+      "S4164": "dc4d78e46438db59661f68c0b47dacde5d00e924f7596e87e37f9fec905dc4da"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-alma.md": "82a0753bc0d64dc5db7f96b4396dd81829de63f7d04ec6aeed6dbeb5c08e0ede",
+      "wiki/sources/source-stripe-sequra.md": "d952eb830bada1eb5d4cd7aace12ae1ef82a23bbb7193a04dde52378676181d1",
+      "wiki/sources/source-stripe-zip.md": "1e4e62a4e445f70575da39ac9a9665e55b86263af6677d638a897b0d3d506f05",
+      "wiki/sources/source-stripe-billie.md": "526ba788241bc8d7de5a95d72804092dbf6bd541a9633c67cbea38260fa92618",
+      "wiki/sources/source-stripe-scalapay.md": "9c6e64bff173dc206f76324b254f4388f0df4676c613541b74bfb51efc7c11bf",
+      "wiki/concepts/stripe-bnpl.md": "67fbf004b262bbca5e28bc72af106903a6a6e6f3102486e4b69aebfc3b564d46"
+    },
+    "changes": {
+      "wiki/concepts/stripe-bnpl.md": {
+        "before": "c88da2b7c564b4f0e29c508fdfef1688959247baaf655ab4d16fde5143daa1c2",
+        "after": "67fbf004b262bbca5e28bc72af106903a6a6e6f3102486e4b69aebfc3b564d46",
+        "patch": "--- \n+++ \n@@ -72,17 +72,19 @@\n \n **Integration notes (2026-05-06 guide)**: After redirect, a `requires_action` Afterpay PaymentIntent with no customer action for 3 hours detaches its PaymentMethod and returns to `requires_payment_method`; the guide's separate `payment_intent_payment_attempt_expired` entry uses 3 hours after initial checkout creation for an unsuccessful authorization. In its legacy server-managed Direct API redirect, `payment_method_data.billing_details` and `return_url` are required; shipping is optional but recommended for authentication. The old Elements Payment Intents manual-capture section says 7 days, while legacy Direct API/mobile sections say 13 days and describe refund of the first installment if uncaptured. These variant-specific old statements conflict; the 2026-11-07 variant index does not resolve current timing. See [[source-stripe-afterpay-clearpay-accept-payment]].\n \n ## Alma Details\n \n+**December 29, 2026.** The [[source-stripe-alma#December 29, 2026 · Alma payments|Alma guide]] includes both Connect platforms and online marketplaces. Both must request access through the Dashboard. Activation is subject to review.\n+\n **Coverage and timing**: The 2026-11-07 Alma overview lists BE, ES, FR, IT, LU and NL for merchant and customer location, B2C domestic EUR transactions of 50–5,000 EUR, and interest-free Pay in 2, 3 or 4 (the first installment may be higher). Its property matrix says immediate confirmation, instant provisional access and settlement up to three business days (T+3), while the 2026-05-06 page labeled T+3 as payout timing. Upfront funds language does not prove instant settlement or actual payout arrival. See [[source-stripe-alma]].\n \n **Refunds**: 180-day window; async (up to 5 min).\n \n **Disputes and fraud**: Customers have 120 calendar days to file; merchants have 14 calendar days to submit evidence; Alma decides within 25 calendar days after submission. The 2026-11-07 overview says dispute fees are nonrefundable regardless of outcome. Alma covers losses from customer fraud, but may request that a merchant stop or pause shipment; rising fraud/dispute rates may cost access. A filing or evidence submission does not establish a winning decision. See [[source-stripe-alma]].\n \n-**Connect**: Alma is for eligible online marketplaces (for example Deliveroo or ManoMano), not platforms that only onboard other businesses to accept payments directly (for example Shopify). Marketplace onboarding requires a Dashboard request. The 2026-11-07 account-type and Connect charge checkmarks do not remove this same-page business-model restriction. See [[source-stripe-alma]].\n+**November 7, 2026 Connect restriction.** Alma was for eligible online marketplaces (for example Deliveroo or ManoMano), not platforms that only onboard other businesses to accept payments directly (for example Shopify). Marketplace onboarding requires a Dashboard request. The 2026-11-07 account-type and Connect charge checkmarks do not remove this same-page business-model restriction. See [[source-stripe-alma]].\n \n **Prohibited**: sole proprietorships, B2B, education, professional services, transportation, travel, telecom/utilities, veterinary.\n \n **Required customer terms**: merchants must add 4 clauses to general terms of sale (Alma T&Cs, non-approval may cancel purchase, 14-day withdrawal right).\n \n@@ -146,19 +148,24 @@\n \n - [[source-stripe-sunbit#June 2026 Dahlia Checkout Sunbit method options]] — 2026-06-24.dahlia reference. Dated Sunbit Checkout manual capture and no-future-use overrides.\n \n ## SeQura Details\n \n+> [!warning] Contradiction\n+> The [[source-stripe-bnpl-overview#December 29, 2026 · Buy now, pay later|December 29 BNPL table]] lists SeQura subscriptions with `send_invoice`. The [[source-stripe-sequra#December 29, 2026 · SeQura payments|SeQura method guide]] excludes subscriptions and confirms one-off Hosted Invoice Page payments only. Subscription support remains unresolved. Separately, [[source-stripe-billie#December 29, 2026 · Billie payments|Billie]] explicitly supports Billing subscriptions with `send_invoice`.\n+\n **Location and access.** The November 2026 SeQura overview lists domestic Spain, EUR 29–3,000, B2B and B2C, and Connect with `sequra_payments` enabled for accepting connected accounts. Instant provisional access can be reviewed after activation. The Platform or marketplace account type is distinct from the prohibited MCC 5262 Marketplaces category. May lists EU buyers, Spanish Stripe accounts, three interest-free or up to twelve installments, an EUR 29 minimum and no Connect. Its Connect label conflicts with the May BNPL matrix. See [[source-stripe-sequra]].\n \n **Disputes and refunds.** November gives merchants 15 calendar days from dispute creation for one round of evidence, up from May's 12. Buyers have up to 120 calendar days from purchase for one full dispute. Full or partial refunds have a 180-day window and process asynchronously in up to five minutes. See [[source-stripe-sequra]].\n \n **Customer authorization.** The November 2026 SeQura overview gives the buyer 60 minutes to authorize on the hosted page. If the attempt expires, the PaymentIntent returns to `requires_payment_method`. See [[source-stripe-sequra]].\n \n **Integration notes**: The May 6, 2026 acceptance guide describes 7–120 day terms. The separate method overview reports installment counts. The May hosted Checkout example uses `success_url`, while the applicable Elements and PaymentIntent paths use their own `return_url`. The documented seven-day window applies to optional PaymentIntent manual capture. See [[source-stripe-sequra-accept-payment]].\n \n ## Scalapay Details\n+\n+**December 29, 2026.** The [[source-stripe-scalapay#December 29, 2026 · Scalapay payments|Scalapay guide]] lists buyers in ES, FR, IT, NL and PT. It adds HK and JP to the business locations. The explicit EUR 5.00–4,999.99 transaction range still differs from the EUR 5,000 ceiling in plan tables.\n \n **November 2026 Scalapay.** Single-use B2C Pay in 3 or 4 installments with EUR presentment, separate buyer and merchant country lists, and domestic and cross-border coverage. The guide lists 33 Stripe account locations and nine buyer markets (AT, BE, DE, ES, FI, FR, IT, NL and PT). Access is provisional and subject to category and risk checks. Connect requires `scalapay_payments` on the accepting connected account. The May method guide listed 28 merchant locations and marked Connect No while the May BNPL matrix marked Supported.\n \n **Transaction limits.** The November transaction rows state EUR 5.00–4,999.99. Country option rows display a rounded EUR 5,000 ceiling.\n \n@@ -277,9 +284,15 @@\n - [[source-stripe-zip]] — Zip payments in Australia and the US, country-specific disputes and refunds, and dated plan and eligibility details\n - [[source-stripe-zip-accept-payment]] — May 2026 Checkout and legacy Direct API guide, path-specific return fields, and November variant navigation\n \n ## December 2026 documentation\n \n+- [[source-stripe-alma#December 29, 2026 · Alma payments|Alma payments]] — December 29, 2026 Alma payments guide for domestic EUR installments and Connect platform and marketplace onboarding\n+- [[source-stripe-sequra#December 29, 2026 · SeQura payments|SeQura payments]] — SeQura payments in Spain — single-use installments, one-off invoicing, refund verification and dispute evidence\n+- [[source-stripe-zip#December 29, 2026 · Zip payments|Zip payments]] — December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review, branding and integration limits\n+- [[source-stripe-billie#December 29, 2026 · Billie payments|Billie payments]] — December 29, 2026 Billie payments guide covering domestic B2B transaction limits and `send_invoice` subscriptions\n+- [[source-stripe-scalapay#December 29, 2026 · Scalapay payments|Scalapay payments]] — December 29, 2026 Scalapay guide for Stripe account and customer markets, installment limits and single-use B2C checkout\n+\n - [[source-stripe-affirm#December 29, 2026 · Affirm payments|Affirm payments]] — December 2026 Affirm overview covering country-specific MCCs, direct and platform financing limits, and dispute evidence deadlines\n - [[source-stripe-afterpay-clearpay#December 29, 2026 · Afterpay and Clearpay payments|Afterpay and Clearpay payments]] — December 2026 Afterpay and Clearpay overview covering Australian Pay in 4 limits, domestic eligibility and off-session preview wording\n-- [[source-stripe-bnpl-overview#December 29, 2026 · Buy now, pay later|Buy now, pay later]] — Stripe BNPL overview for December 29, 2026 covering SeQura invoiced subscriptions, Klarna country and option limits, and Zip’s Australian minimum.\n+- [[source-stripe-bnpl-overview#December 29, 2026 · Buy now, pay later|Buy now, pay later]] — Stripe BNPL overview for December 29, 2026 covering the disputed SeQura subscription listing, Klarna country and option limits, and Zip’s Australian minimum.\n - [[source-stripe-mondu#December 29, 2026 · Mondu payments|Mondu payments]] — Stripe’s December 29, 2026 Mondu guide covers B2B private preview eligibility, currency limits, conflicting API and checkout support, and dispute deadlines."
+      }
+    },
+    "evidence": {
+      "S3710": "34b369fd0f7f422db99fc5dc413506e885f7178c02b5aa3287b795c82f94f97e",
+      "S4169": "a4426b48bb9ecffaca0bcf8ee68f31603eadb9192d02202ce0e7b65971eabe60",
+      "S4209": "b25a4d3ee3bfd2651b0f21fa8b100c2c11f9a118943f7cca927ae827558ab9eb",
+      "S3740": "2dec9c19297a6089562ddbff20516feb7da7596d593a1c49d84f785063dba002",
+      "S4164": "fee4934c5cb0a7cebe07789dd9cbab4b9d53367ceb667100429c9942fbb4ebf4"
+    }
+  },
+  "merge/2/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The new warning and revised overview caption resolve the prior finding by identifying the conflicting December SeQura subscription claims and preserving Billie’s distinct send_invoice Billing support. Alma’s historical restriction is clearly dated, Scalapay’s buyer and business markets remain distinct with the transaction-limit discrepancy preserved, and Zip’s caption accurately reflects its domestic scope and integration limits. All five reciprocal captions align with their supplied chapters. No material regression remains in the combined changes.",
+    "required_changes": []
+  },
+  "merge/2/reviewer/call.json": {
+    "start": "2026-12-29T13:42:53+00:00",
+    "job": "S3710",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "4d9239ec6670ab384e2dc20c635d0eb5ced00784854f7eb9182e6dc9877fdf1a",
+    "deadline": 165,
+    "bytes": 50198,
+    "thread_sha256": "69068a311e1a3ba51f3fc6252ee8a8ae7665497e1bd49863e5670096cff50dfe",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20586,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 103,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:43:11+00:00",
+    "elapsed": 18.319118916988373,
+    "answer": "189770ffa49d3aebb64635457fd4d88c7c75360bdd97594d2c87879a210688dc"
+  },
+  "merge/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:42:53+00:00",
+    "job": "S3710",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "4d9239ec6670ab384e2dc20c635d0eb5ced00784854f7eb9182e6dc9877fdf1a",
+    "deadline": 165,
+    "bytes": 50198,
+    "thread_sha256": "69068a311e1a3ba51f3fc6252ee8a8ae7665497e1bd49863e5670096cff50dfe",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20586,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 103,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:43:11+00:00",
+    "elapsed": 18.319118916988373,
+    "answer": "189770ffa49d3aebb64635457fd4d88c7c75360bdd97594d2c87879a210688dc"
+  },
+  "merge/approved.json": {
+    "attempt": 2,
+    "packet": "12a5c56c687acda53dc06b2a8331b2fb46b8711604223cd5baf61bda6f5a0c4e",
+    "outputs": {
+      "wiki/sources/source-stripe-alma.md": "82a0753bc0d64dc5db7f96b4396dd81829de63f7d04ec6aeed6dbeb5c08e0ede",
+      "wiki/sources/source-stripe-sequra.md": "d952eb830bada1eb5d4cd7aace12ae1ef82a23bbb7193a04dde52378676181d1",
+      "wiki/sources/source-stripe-zip.md": "1e4e62a4e445f70575da39ac9a9665e55b86263af6677d638a897b0d3d506f05",
+      "wiki/sources/source-stripe-billie.md": "526ba788241bc8d7de5a95d72804092dbf6bd541a9633c67cbea38260fa92618",
+      "wiki/sources/source-stripe-scalapay.md": "9c6e64bff173dc206f76324b254f4388f0df4676c613541b74bfb51efc7c11bf",
+      "wiki/concepts/stripe-bnpl.md": "67fbf004b262bbca5e28bc72af106903a6a6e6f3102486e4b69aebfc3b564d46"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The new warning and revised overview caption resolve the prior finding by identifying the conflicting December SeQura subscription claims and preserving Billie’s distinct send_invoice Billing support. Alma’s historical restriction is clearly dated, Scalapay’s buyer and business markets remain distinct with the transaction-limit discrepancy preserved, and Zip’s caption accurately reflects its domestic scope and integration limits. All five reciprocal captions align with their supplied chapters. No material regression remains in the combined changes.",
+      "required_changes": []
+    }
+  },
+  "merge/correction.json": {
+    "existing_approved_source": "wiki/sources/source-stripe-bnpl-overview.md",
+    "sha256": "de09e5257fd7fa04c09f33e0410e7193e8bdf0d7cf0048d9b68e9e452ab04415",
+    "evidence": [
+      "",
+      "## December 29, 2026 · Buy now, pay later",
+      "",
+      "Stripe’s December 29, 2026 overview lists SeQura Subscriptions with `send_invoice` only, adds Romania to Klarna’s customer countries and raises Zip’s documented Australian transaction minimum to 0.50 AUD. Klarna transaction limits now depend on the customer’s country and payment option.",
+      "",
+      "- SeQura supports invoiced subscriptions in the product matrix. Checkout subscription and setup modes remain excluded, and the API matrix still marks SetupIntents and `setup_future_usage` unsupported.",
+      "- Dynamic payment methods display eligible options for each customer. The customer can accept or decline repayment terms before returning to the business’s site. Return alone does not establish payment success.",
+      "- The product matrix covers eleven methods. The API matrix omits Scalapay, so its PaymentIntents and redirect entries cover only the ten listed methods.",
+      "",
+      "> [!warning] Contradiction",
+      "> The December overview marks Billie `setup_future_usage` supported. The BNPL concept records that the November Billie method guide marked PaymentIntents with `setup_future_usage` unsupported. The overview does not resolve that discrepancy or establish recurring payment support.",
+      "",
+      "On November 7, 2026, SeQura Subscriptions was unsupported. On December 29, 2026, it is supported only with `send_invoice`. Invoicing and Checkout restrictions remain unchanged (both captures, lines 41–55). November’s Klarna row omitted Romania and stated a 10 USD minimum or local equivalent, with financing above 5,000 USD possible and a customer-dependent maximum (lines 82–85). December adds Romania and directs readers to country- and option-specific limits (line 80). Zip’s Australian minimum rises from 0.01 AUD (November lines 87–89) to 0.50 AUD (December line 82). The US range remains 35–1,500 USD. Links changed at lines 9 and 59 in both captures, with no change to the API support cells or footnotes at lines 61–72.",
+      ""
+    ],
+    "scope": "The existing December 29 overview is a separate approved source. Preserve the differing claims from the overview and the method guide with a warning on the shared topic."
+  },
+  "source/1/checks.json": {
+    "job": "S3710",
+    "stage": "source",
+    "raw_sha256": "240a9d8ffd2a9acb2a77fef0789bf24504965531648a4713404d620b4a2f9569",
+    "result_sha256": "051dc27b028bbd2d87f8708926608e622bf1b79725252a1ab694d0d141651cca",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3710",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-alma.md",
+    "canonical_url": "https://docs.stripe.com/payments/alma",
+    "raw_path": "raw/stripe-payments-alma-2026-12-29.md",
+    "raw_sha256": "240a9d8ffd2a9acb2a77fef0789bf24504965531648a4713404d620b4a2f9569",
+    "concept": "stripe-bnpl",
+    "source_baseline": "5991de5aab782f531c9e4200708e429b1fddef0f999373eac2792f85aa8c8943",
+    "concept_baseline": "c88da2b7c564b4f0e29c508fdfef1688959247baaf655ab4d16fde5143daa1c2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3710",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Alma Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/alma\"\nraw_files:\n  - \"stripe-payments-alma-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-10-28-alma-2026-11-07.md\"\n  - \"stripe-payments-alma-2026-11-07.md\"\n  - \"stripe-alma-2025.md\"\ntags: [stripe, bnpl, alma, buy-now-pay-later, europe, installments, connect, disputes]\n---\n\n## December 29, 2026 · Alma payments\n\nStripe’s December 29 guide includes both Connect platforms and online marketplaces in Alma onboarding. Both must request access through the Dashboard, and activation is subject to review.\n\n- Alma covers single-use domestic B2C purchases of EUR 50–5,000 in BE, ES, FR, IT, LU and NL. Customers log in to Alma and choose 2, 3 or 4 interest-free installments. Alma can vary ranges and geographic availability, and the first installment may be higher.\n- Check business and MCC exclusions and add Alma’s required terms of sale. For Stripe front-end products, enable Alma in payment method settings. Immediate confirmation and upfront funds minus fees are distinct from settlement of up to 3 business days (T+3).\n\nOn November 7, 2026, the account table included platforms, but the Connect instructions excluded platforms that onboard businesses to accept payments directly and required marketplace onboarding requests (lines 19–22, 827–837). On December 29, 2026, the guide omits the account-type row, includes platforms alongside marketplaces and requires both to request onboarding (lines 19–22, 828–838). It replaces provisional access wording with immediate activation subject to review. Confirmation and settlement timing remain unchanged (both captures, lines 13–16).\n\nEvidence — [[raw/stripe-payments-alma-2026-12-29|Alma payments, December 29]] · December 29, 2026, lines 13–41, 635–662, 786–790, 819–838 and 862–866.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's Alma overview describes a single-use buy now, pay later method for eligible European B2C purchases. Customers are redirected to Alma to select two, three, or four installments. Stripe describes immediate payment confirmation and upfront availability of the amount minus fees, while the 2026-11-07 property matrix separately labels settlement as **up to three business days (T+3)**. The 2026-05-06 page instead labeled T+3 as **payout timing**. These date-specific terms should not be collapsed into instant settlement or a guaranteed payout arrival. See [[stripe]] and [[stripe-bnpl]]. (New raw lines 5-16, 650-653; old raw lines 4-12, 36-38, 87-91.)\n\n## Eligibility and payment choices\n\n- The November matrix lists business and customer locations BE, ES, FR, IT, LU, NL; B2C rather than B2B; domestic rather than cross-border; EUR presentment; and a EUR 50–5,000 transaction range. The old capture already listed these six countries, EUR and amount range, and prohibited B2B services. Alma determines cart ranges and geographic option availability and can vary them. Pay in 2, 3, or 4 is described as interest-free; the first installment may be higher based on customer credit factors. Country, range and configuration alone do not establish a particular merchant or buyer's approval. (New raw lines 17-23, 636-703; old raw lines 12-22, 56-65, 87-112.)\n- The November page defines **Prohibited** MCCs as unusable and **Restricted** MCCs as potentially usable with additional account information. Its visible MCC table, including many rows labeled “Software,” enumerates **Prohibited** rows only; it shows no Restricted row. Match a business to its actual MCC and account circumstances rather than generalizing a row description to all software businesses. Risk may also make an unlisted business ineligible. The older prohibited-category list includes sole proprietorships, B2B, education, professional services, transportation, travel, telecom/utilities, and veterinary services. (New raw lines 24-42, 44-634; old raw lines 101-114.)\n- The account-type checkmark for platforms/marketplaces does not mean all Connect platforms are eligible. Both captures restrict Alma to online marketplaces such as Deliveroo or ManoMano and exclude platforms that merely onboard other businesses to accept payments directly, such as Shopify or Squarespace. Online marketplaces must request onboarding in Dashboard. Destination, separate charges and transfers, direct charges, and `on_behalf_of` appear in the Connect charge table for eligible marketplace businesses. (New raw lines 19-22, 827-837; old raw lines 152-162.)\n\n## Product and transaction boundaries\n\n- The November matrix lists full-page Checkout, Payment Links, embedded form, Payment Element, and in-app payments as supported; Checkout Sessions are the recommended API and PaymentIntents are supported. It marks Express Checkout Element, Payment Method Messaging Element, Billing, Invoicing, Customer Portal, Terminal, SetupIntents, PaymentIntents with `setup_future_usage`, and off-session payments unsupported. The method is single-use with no recurring payments. The old page already listed no recurring payments, manual capture, Connect and Dashboard-enabled Checkout/Elements/Payment Links. The accept-a-payment link is a route to a separate guide, not proof of a completed integration. (New raw lines 12-16, 705-730, 793-817, 861-865; old raw lines 24-54, 72-85.)\n- Manual and partial capture are supported; multi-capture, over-capture, extended and incremental authorization variants are marked unsupported in the November matrix. The overview does not specify the separate integration guide's timing or execution steps. (New raw lines 705-719.)\n- Alma payment-method details include `transaction_id` and `installments.count`. Use `transaction_id` to cross-reference Alma records. To reference the underlying Charge, expand `latest_charge` on the PaymentIntent; these are different identifiers and objects. A redirect, installment selection or product-support checkmark does not establish payment success. (New raw lines 839-859.)\n\n- [[raw/stripe-changelog-basil-2025-08-27-alma-installments-2026-11-07]] — 2025-08-27.basil reference. Dated Alma installment selection and response scope.\n\n## October 2024 Acacia Alma API support\n\nThe `2024-10-28.acacia` release announced Alma in France with two, three or four installments. The launch note describes upfront merchant funds. See the dated payout and settlement terms in the overview above (changelog raw lines 5–13, 105–112).\n\n- The REST table adds `alma` to `payment_method_types[]` for [[source-stripe-api-payment-link-create|ordinary Payment Link Create]], [[source-stripe-payment-links#Update an existing Payment Link|Update]] and the [[source-stripe-api-payment-link-object|Payment Link object]], and to [[source-stripe-api-checkout-sessions-create|Checkout Session Create]] (changelog raw lines 24–29).\n- The release lists `alma` for Create, Update and the object of [[source-stripe-payment-method-configurations|PaymentMethodConfiguration]], and `alma_payments` for [[source-stripe-api-accounts|Accounts v1]] Create and Update capability inputs and the Account object's capabilities (changelog raw lines 19–22).\n- See the same REST table for exact PaymentIntent data and options, ConfirmationToken preview and test helper, PaymentMethod data and types, SetupIntent request fields, Charge details and Refund destination details. The SetupIntent rows list request fields. For transaction eligibility and supported uses, use the separately dated product matrix above (changelog raw lines 19–29). SDK binding coverage varies by language (lines 31–101).\n\n## Refunds, disputes, and customer terms\n\n- Full and partial refunds must be submitted within 180 days of the original payment. Processing is asynchronous and can take up to five minutes; Alma refunds cannot be canceled. Check the Refund object's `status` or `refund.updated`/`refund.failed` events for final outcome. A failed refund returns the amount to the Stripe balance and requires another way to refund the customer. The old capture already stated the window, asynchronous timing and events; the no-cancel rule and explicit retrieve route appear in November. Submission itself does not prove a refund succeeded. (New raw lines 721-741; old raw lines 125-127.)\n- Customers have up to 120 calendar days from purchase to dispute. The merchant has 14 calendar days to submit evidence; Alma decides within 25 calendar days after evidence submission. The old guide already described email, Dashboard and `charge.dispute.created` notifications, Dashboard evidence, and an API response route. November adds detailed Dashboard/Disputes API/File API submission steps, a refund-record evidence example, and says dispute fees are nonrefundable regardless of outcome. Stripe holds the disputed amount until decision. (New raw lines 743-783; old raw lines 129-148.)\n- Alma's fraud-loss coverage is specifically for **customer fraud**. Alma may ask the merchant to stop or pause shipment, and elevated fraud or dispute rates may cost access. This qualification was present in May and remains in November. It does not guarantee a merchant's outcome in a particular dispute. (New raw lines 785-791; old raw lines 131, 150.)\n- Alma requires four clauses in merchants' general terms of sale: installment availability, Alma terms, possible cancellation on non-approval, and a 14-day withdrawal period. This was already in the May page. (New raw lines 818-825; old raw lines 116-123.)\n\n## Raw Sources\n\n- [[raw/stripe-payments-alma-2026-12-29|December 29, 2026 · Alma payments]]\n\n- [[raw/stripe-changelog-acacia-2024-10-28-alma-2026-11-07|Alma launch and API additions, 2024-10-28.acacia]]\n- [[raw/stripe-payments-alma-2026-11-07|Alma payments, 2026-11-07]] — full November overview with eligibility, MCC, capability, product, refund, dispute and identifier sections.\n- [[raw/stripe-alma-2025|Alma payments, 2026-05-06]] — retained earlier overview and original historical wording.\n",
+    "quotes": [
+      {
+        "text": "Payment method activation: Immediate, subject to review",
+        "location": "L14"
+      },
+      {
+        "text": "Alma is available for online marketplaces and platforms using [Stripe Connect](https://stripe.com/connect).",
+        "location": "L830"
+      },
+      {
+        "text": "Online marketplaces and platforms need to submit an onboarding request from the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods) to get access to Alma.",
+        "location": "L832"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3710-route",
+          "target_path": "wiki/concepts/stripe-bnpl.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-alma#December 29, 2026 · Alma payments|Alma payments]] — December 29, 2026 Alma payments guide for domestic EUR installments and Connect platform and marketplace onboarding",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-alma-2026-12-29.md",
+    "raw_sha256": "240a9d8ffd2a9acb2a77fef0789bf24504965531648a4713404d620b4a2f9569",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3710",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. December explicitly includes Connect platforms alongside marketplaces and requires Dashboard onboarding for both. The comparison accurately distinguishes November’s platform exclusion and provisional access wording from December’s activation subject to review. Eligibility, installment limits, confirmation and settlement timing retain their qualifications. All three quotes match their current lines. The reciprocal link resolves to the dated chapter and accurately describes its scope. No material omissions, concealed conflicts or local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3710-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:16:48+00:00",
+    "job": "S3710",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ad3c888e44c8421560d9cfa120782b9c47b064b1f96972484156a4e5a8b6a135",
+    "deadline": 165,
+    "bytes": 84146,
+    "thread_sha256": "7348cef185d84556da6e71e415022c08ec6b4b371a3ac3e9646ca3084d59313d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30160,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 172,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:17:04+00:00",
+    "elapsed": 15.360428208019584,
+    "answer": "8039dbb9bc6cca755b7adc039cf5b3f22f8758b65460bf8218f699c2b10d9c49"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:16:48+00:00",
+    "job": "S3710",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ad3c888e44c8421560d9cfa120782b9c47b064b1f96972484156a4e5a8b6a135",
+    "deadline": 165,
+    "bytes": 84146,
+    "thread_sha256": "7348cef185d84556da6e71e415022c08ec6b4b371a3ac3e9646ca3084d59313d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30160,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 172,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:17:04+00:00",
+    "elapsed": 15.360428208019584,
+    "answer": "8039dbb9bc6cca755b7adc039cf5b3f22f8758b65460bf8218f699c2b10d9c49"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 14,
+        "text": "Payment method activation: Immediate, subject to review"
+      },
+      {
+        "line": 830,
+        "text": "Alma is available for online marketplaces and platforms using [Stripe Connect](https://stripe.com/connect)."
+      },
+      {
+        "line": 832,
+        "text": "Online marketplaces and platforms need to submit an onboarding request from the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods) to get access to Alma."
+      }
+    ],
+    "summary": "Stripe’s December 29 guide includes both Connect platforms and online marketplaces in Alma onboarding. Both must request access through the Dashboard, and activation is subject to review.",
+    "details": "- Alma covers single-use domestic B2C purchases of EUR 50–5,000 in BE, ES, FR, IT, LU and NL. Customers log in to Alma and choose 2, 3 or 4 interest-free installments. Alma can vary ranges and geographic availability, and the first installment may be higher.\n- Check business and MCC exclusions and add Alma’s required terms of sale. For Stripe front-end products, enable Alma in payment method settings. Immediate confirmation and upfront funds minus fees are distinct from settlement of up to 3 business days (T+3).",
+    "change": "On November 7, 2026, the account table included platforms, but the Connect instructions excluded platforms that onboard businesses to accept payments directly and required marketplace onboarding requests (lines 19–22, 827–837). On December 29, 2026, the guide omits the account-type row, includes platforms alongside marketplaces and requires both to request onboarding (lines 19–22, 828–838). It replaces provisional access wording with immediate activation subject to review. Confirmation and settlement timing remain unchanged (both captures, lines 13–16).",
+    "locator": "December 29, 2026, lines 13–41, 635–662, 786–790, 819–838 and 862–866.",
+    "caption": "December 29, 2026 Alma payments guide for domestic EUR installments and Connect platform and marketplace onboarding",
+    "definition": "",
+    "answers": [
+      "To offer Alma through Stripe, check domestic B2C eligibility in BE, ES, FR, IT, LU or NL, the EUR 50–5,000 range and business and MCC restrictions. Alma can vary available options and ranges. Customers authenticate with Alma and choose 2, 3 or 4 interest-free installments for a single purchase (December 29, 2026, lines 11–21, 23–41, 635–702, 786). Add the required sales terms and enable Alma in payment method settings for Stripe front-end products. Connect platforms and online marketplaces must request onboarding in the Dashboard. Immediate activation remains subject to review (lines 14, 819–832, 862–866).",
+      "On November 7, 2026, Stripe’s account table included platforms, but its Alma Connect instructions excluded platforms that onboard businesses to accept payments directly and required online marketplaces to request access (lines 19–22, 827–837). On December 29, 2026, Stripe omits that table row and exclusion, explicitly includes platforms and requires both platforms and marketplaces to request Dashboard onboarding. The same four Connect charge options remain listed (lines 19–22, 828–838). December describes immediate activation subject to review where November described instant provisional access. Both list single use, immediate payment confirmation and settlement within 3 business days (T+3) (both captures, lines 13–16). These descriptions do not establish approval for any particular platform."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:16:04+00:00",
+    "job": "S3710",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1354ebfb7c4fbbcb9cb990d77c71040c580e20d17b0e6869e0e179e14f02b62c",
+    "deadline": 165,
+    "bytes": 78620,
+    "thread_sha256": "4481ff8246f83633f73d157ec917f753035d2f1ee96a0a058be9ef89b909ef2e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28735,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 732,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:16:34+00:00",
+    "elapsed": 29.514333584113047,
+    "answer": "5d41a07c4c2e273a9124b2fa89cb9e877607b3883fadf2a5a6966831b8809b0b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:16:04+00:00",
+    "job": "S3710",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1354ebfb7c4fbbcb9cb990d77c71040c580e20d17b0e6869e0e179e14f02b62c",
+    "deadline": 165,
+    "bytes": 78620,
+    "thread_sha256": "4481ff8246f83633f73d157ec917f753035d2f1ee96a0a058be9ef89b909ef2e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28735,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 732,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:16:34+00:00",
+    "elapsed": 29.514333584113047,
+    "answer": "5d41a07c4c2e273a9124b2fa89cb9e877607b3883fadf2a5a6966831b8809b0b"
+  },
+  "source/approved.json": {
+    "job": "S3710",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3710",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Alma Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/alma\"\nraw_files:\n  - \"stripe-payments-alma-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-10-28-alma-2026-11-07.md\"\n  - \"stripe-payments-alma-2026-11-07.md\"\n  - \"stripe-alma-2025.md\"\ntags: [stripe, bnpl, alma, buy-now-pay-later, europe, installments, connect, disputes]\n---\n\n## December 29, 2026 · Alma payments\n\nStripe’s December 29 guide includes both Connect platforms and online marketplaces in Alma onboarding. Both must request access through the Dashboard, and activation is subject to review.\n\n- Alma covers single-use domestic B2C purchases of EUR 50–5,000 in BE, ES, FR, IT, LU and NL. Customers log in to Alma and choose 2, 3 or 4 interest-free installments. Alma can vary ranges and geographic availability, and the first installment may be higher.\n- Check business and MCC exclusions and add Alma’s required terms of sale. For Stripe front-end products, enable Alma in payment method settings. Immediate confirmation and upfront funds minus fees are distinct from settlement of up to 3 business days (T+3).\n\nOn November 7, 2026, the account table included platforms, but the Connect instructions excluded platforms that onboard businesses to accept payments directly and required marketplace onboarding requests (lines 19–22, 827–837). On December 29, 2026, the guide omits the account-type row, includes platforms alongside marketplaces and requires both to request onboarding (lines 19–22, 828–838). It replaces provisional access wording with immediate activation subject to review. Confirmation and settlement timing remain unchanged (both captures, lines 13–16).\n\nEvidence — [[raw/stripe-payments-alma-2026-12-29|Alma payments, December 29]] · December 29, 2026, lines 13–41, 635–662, 786–790, 819–838 and 862–866.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's Alma overview describes a single-use buy now, pay later method for eligible European B2C purchases. Customers are redirected to Alma to select two, three, or four installments. Stripe describes immediate payment confirmation and upfront availability of the amount minus fees, while the 2026-11-07 property matrix separately labels settlement as **up to three business days (T+3)**. The 2026-05-06 page instead labeled T+3 as **payout timing**. These date-specific terms should not be collapsed into instant settlement or a guaranteed payout arrival. See [[stripe]] and [[stripe-bnpl]]. (New raw lines 5-16, 650-653; old raw lines 4-12, 36-38, 87-91.)\n\n## Eligibility and payment choices\n\n- The November matrix lists business and customer locations BE, ES, FR, IT, LU, NL; B2C rather than B2B; domestic rather than cross-border; EUR presentment; and a EUR 50–5,000 transaction range. The old capture already listed these six countries, EUR and amount range, and prohibited B2B services. Alma determines cart ranges and geographic option availability and can vary them. Pay in 2, 3, or 4 is described as interest-free; the first installment may be higher based on customer credit factors. Country, range and configuration alone do not establish a particular merchant or buyer's approval. (New raw lines 17-23, 636-703; old raw lines 12-22, 56-65, 87-112.)\n- The November page defines **Prohibited** MCCs as unusable and **Restricted** MCCs as potentially usable with additional account information. Its visible MCC table, including many rows labeled “Software,” enumerates **Prohibited** rows only; it shows no Restricted row. Match a business to its actual MCC and account circumstances rather than generalizing a row description to all software businesses. Risk may also make an unlisted business ineligible. The older prohibited-category list includes sole proprietorships, B2B, education, professional services, transportation, travel, telecom/utilities, and veterinary services. (New raw lines 24-42, 44-634; old raw lines 101-114.)\n- The account-type checkmark for platforms/marketplaces does not mean all Connect platforms are eligible. Both captures restrict Alma to online marketplaces such as Deliveroo or ManoMano and exclude platforms that merely onboard other businesses to accept payments directly, such as Shopify or Squarespace. Online marketplaces must request onboarding in Dashboard. Destination, separate charges and transfers, direct charges, and `on_behalf_of` appear in the Connect charge table for eligible marketplace businesses. (New raw lines 19-22, 827-837; old raw lines 152-162.)\n\n## Product and transaction boundaries\n\n- The November matrix lists full-page Checkout, Payment Links, embedded form, Payment Element, and in-app payments as supported; Checkout Sessions are the recommended API and PaymentIntents are supported. It marks Express Checkout Element, Payment Method Messaging Element, Billing, Invoicing, Customer Portal, Terminal, SetupIntents, PaymentIntents with `setup_future_usage`, and off-session payments unsupported. The method is single-use with no recurring payments. The old page already listed no recurring payments, manual capture, Connect and Dashboard-enabled Checkout/Elements/Payment Links. The accept-a-payment link is a route to a separate guide, not proof of a completed integration. (New raw lines 12-16, 705-730, 793-817, 861-865; old raw lines 24-54, 72-85.)\n- Manual and partial capture are supported; multi-capture, over-capture, extended and incremental authorization variants are marked unsupported in the November matrix. The overview does not specify the separate integration guide's timing or execution steps. (New raw lines 705-719.)\n- Alma payment-method details include `transaction_id` and `installments.count`. Use `transaction_id` to cross-reference Alma records. To reference the underlying Charge, expand `latest_charge` on the PaymentIntent; these are different identifiers and objects. A redirect, installment selection or product-support checkmark does not establish payment success. (New raw lines 839-859.)\n\n- [[raw/stripe-changelog-basil-2025-08-27-alma-installments-2026-11-07]] — 2025-08-27.basil reference. Dated Alma installment selection and response scope.\n\n## October 2024 Acacia Alma API support\n\nThe `2024-10-28.acacia` release announced Alma in France with two, three or four installments. The launch note describes upfront merchant funds. See the dated payout and settlement terms in the overview above (changelog raw lines 5–13, 105–112).\n\n- The REST table adds `alma` to `payment_method_types[]` for [[source-stripe-api-payment-link-create|ordinary Payment Link Create]], [[source-stripe-payment-links#Update an existing Payment Link|Update]] and the [[source-stripe-api-payment-link-object|Payment Link object]], and to [[source-stripe-api-checkout-sessions-create|Checkout Session Create]] (changelog raw lines 24–29).\n- The release lists `alma` for Create, Update and the object of [[source-stripe-payment-method-configurations|PaymentMethodConfiguration]], and `alma_payments` for [[source-stripe-api-accounts|Accounts v1]] Create and Update capability inputs and the Account object's capabilities (changelog raw lines 19–22).\n- See the same REST table for exact PaymentIntent data and options, ConfirmationToken preview and test helper, PaymentMethod data and types, SetupIntent request fields, Charge details and Refund destination details. The SetupIntent rows list request fields. For transaction eligibility and supported uses, use the separately dated product matrix above (changelog raw lines 19–29). SDK binding coverage varies by language (lines 31–101).\n\n## Refunds, disputes, and customer terms\n\n- Full and partial refunds must be submitted within 180 days of the original payment. Processing is asynchronous and can take up to five minutes; Alma refunds cannot be canceled. Check the Refund object's `status` or `refund.updated`/`refund.failed` events for final outcome. A failed refund returns the amount to the Stripe balance and requires another way to refund the customer. The old capture already stated the window, asynchronous timing and events; the no-cancel rule and explicit retrieve route appear in November. Submission itself does not prove a refund succeeded. (New raw lines 721-741; old raw lines 125-127.)\n- Customers have up to 120 calendar days from purchase to dispute. The merchant has 14 calendar days to submit evidence; Alma decides within 25 calendar days after evidence submission. The old guide already described email, Dashboard and `charge.dispute.created` notifications, Dashboard evidence, and an API response route. November adds detailed Dashboard/Disputes API/File API submission steps, a refund-record evidence example, and says dispute fees are nonrefundable regardless of outcome. Stripe holds the disputed amount until decision. (New raw lines 743-783; old raw lines 129-148.)\n- Alma's fraud-loss coverage is specifically for **customer fraud**. Alma may ask the merchant to stop or pause shipment, and elevated fraud or dispute rates may cost access. This qualification was present in May and remains in November. It does not guarantee a merchant's outcome in a particular dispute. (New raw lines 785-791; old raw lines 131, 150.)\n- Alma requires four clauses in merchants' general terms of sale: installment availability, Alma terms, possible cancellation on non-approval, and a 14-day withdrawal period. This was already in the May page. (New raw lines 818-825; old raw lines 116-123.)\n\n## Raw Sources\n\n- [[raw/stripe-payments-alma-2026-12-29|December 29, 2026 · Alma payments]]\n\n- [[raw/stripe-changelog-acacia-2024-10-28-alma-2026-11-07|Alma launch and API additions, 2024-10-28.acacia]]\n- [[raw/stripe-payments-alma-2026-11-07|Alma payments, 2026-11-07]] — full November overview with eligibility, MCC, capability, product, refund, dispute and identifier sections.\n- [[raw/stripe-alma-2025|Alma payments, 2026-05-06]] — retained earlier overview and original historical wording.\n",
+      "quotes": [
+        {
+          "text": "Payment method activation: Immediate, subject to review",
+          "location": "L14"
+        },
+        {
+          "text": "Alma is available for online marketplaces and platforms using [Stripe Connect](https://stripe.com/connect).",
+          "location": "L830"
+        },
+        {
+          "text": "Online marketplaces and platforms need to submit an onboarding request from the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods) to get access to Alma.",
+          "location": "L832"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3710-route",
+            "target_path": "wiki/concepts/stripe-bnpl.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-alma#December 29, 2026 · Alma payments|Alma payments]] — December 29, 2026 Alma payments guide for domestic EUR installments and Connect platform and marketplace onboarding",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-alma-2026-12-29.md",
+      "raw_sha256": "240a9d8ffd2a9acb2a77fef0789bf24504965531648a4713404d620b4a2f9569",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 14,
+          "text": "Payment method activation: Immediate, subject to review"
+        },
+        {
+          "line": 830,
+          "text": "Alma is available for online marketplaces and platforms using [Stripe Connect](https://stripe.com/connect)."
+        },
+        {
+          "line": 832,
+          "text": "Online marketplaces and platforms need to submit an onboarding request from the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods) to get access to Alma."
+        }
+      ],
+      "summary": "Stripe’s December 29 guide includes both Connect platforms and online marketplaces in Alma onboarding. Both must request access through the Dashboard, and activation is subject to review.",
+      "details": "- Alma covers single-use domestic B2C purchases of EUR 50–5,000 in BE, ES, FR, IT, LU and NL. Customers log in to Alma and choose 2, 3 or 4 interest-free installments. Alma can vary ranges and geographic availability, and the first installment may be higher.\n- Check business and MCC exclusions and add Alma’s required terms of sale. For Stripe front-end products, enable Alma in payment method settings. Immediate confirmation and upfront funds minus fees are distinct from settlement of up to 3 business days (T+3).",
+      "change": "On November 7, 2026, the account table included platforms, but the Connect instructions excluded platforms that onboard businesses to accept payments directly and required marketplace onboarding requests (lines 19–22, 827–837). On December 29, 2026, the guide omits the account-type row, includes platforms alongside marketplaces and requires both to request onboarding (lines 19–22, 828–838). It replaces provisional access wording with immediate activation subject to review. Confirmation and settlement timing remain unchanged (both captures, lines 13–16).",
+      "locator": "December 29, 2026, lines 13–41, 635–662, 786–790, 819–838 and 862–866.",
+      "caption": "December 29, 2026 Alma payments guide for domestic EUR installments and Connect platform and marketplace onboarding",
+      "definition": "",
+      "answers": [
+        "To offer Alma through Stripe, check domestic B2C eligibility in BE, ES, FR, IT, LU or NL, the EUR 50–5,000 range and business and MCC restrictions. Alma can vary available options and ranges. Customers authenticate with Alma and choose 2, 3 or 4 interest-free installments for a single purchase (December 29, 2026, lines 11–21, 23–41, 635–702, 786). Add the required sales terms and enable Alma in payment method settings for Stripe front-end products. Connect platforms and online marketplaces must request onboarding in the Dashboard. Immediate activation remains subject to review (lines 14, 819–832, 862–866).",
+        "On November 7, 2026, Stripe’s account table included platforms, but its Alma Connect instructions excluded platforms that onboard businesses to accept payments directly and required online marketplaces to request access (lines 19–22, 827–837). On December 29, 2026, Stripe omits that table row and exclusion, explicitly includes platforms and requires both platforms and marketplaces to request Dashboard onboarding. The same four Connect charge options remain listed (lines 19–22, 828–838). December describes immediate activation subject to review where November described instant provisional access. Both list single use, immediate payment confirmation and settlement within 3 business days (T+3) (both captures, lines 13–16). These descriptions do not establish approval for any particular platform."
+      ]
+    },
+    "review": {
+      "job_id": "S3710",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. December explicitly includes Connect platforms alongside marketplaces and requires Dashboard onboarding for both. The comparison accurately distinguishes November’s platform exclusion and provisional access wording from December’s activation subject to review. Eligibility, installment limits, confirmation and settlement timing retain their qualifications. All three quotes match their current lines. The reciprocal link resolves to the dated chapter and accurately describes its scope. No material omissions, concealed conflicts or local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3710-route"
+      ]
+    },
+    "review_sha256": "8039dbb9bc6cca755b7adc039cf5b3f22f8758b65460bf8218f699c2b10d9c49",
+    "worker_sha256": "5d41a07c4c2e273a9124b2fa89cb9e877607b3883fadf2a5a6966831b8809b0b",
+    "baseline": "5991de5aab782f531c9e4200708e429b1fddef0f999373eac2792f85aa8c8943"
+  }
+}

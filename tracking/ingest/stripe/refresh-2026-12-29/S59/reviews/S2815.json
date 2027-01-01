@@ -1,0 +1,318 @@
+{
+  "source/1/checks.json": {
+    "job": "S2815",
+    "stage": "source",
+    "raw_sha256": "91ea425d57c96c175da710f777f41d0a6b17a73aa3ac5a3ed15c848cd4b22605",
+    "result_sha256": "b4114308a0507976b1e53d218d64b0535f14fa82bb7b1d7ffc268690fcbfaf55",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2815",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-supported-embedded-components-payment-details.md",
+    "canonical_url": "https://docs.stripe.com/connect/supported-embedded-components/payment-details",
+    "raw_path": "raw/stripe-connect-supported-embedded-components-payment-details-2026-12-29.md",
+    "raw_sha256": "91ea425d57c96c175da710f777f41d0a6b17a73aa3ac5a3ed15c848cd4b22605",
+    "concept": "stripe-connect-embedded-components",
+    "source_baseline": "37b3f3138978c5fe81c71b7eb31a596a03b26d2e8cbb5ee9a9908725ba2d5628",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2815",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Connect embedded payment details\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/supported-embedded-components/payment-details\"\nraw_files:\n  - \"stripe-connect-supported-embedded-components-payment-details-2026-12-29.md\"\n  - \"stripe-connect-supported-embedded-components-payment-details-2026-11-07.md\"\ntags: [stripe, connect, embedded-components, payments]\n---\n\n## December 29, 2026 · Payment details\n\nStripe’s `payment-details` component opens the Payments detail overlay from a platform’s own UI. Connected accounts see full direct charge details and can refund, manage disputes or capture payments when the platform enables the corresponding capabilities.\n\nFor destination charges and separate charges and transfers, pass the associated charge ID belonging to the connected account. Ordinarily only limited transfer information appears. For destination charges with `on_behalf_of` set to that account, enable `destination_on_behalf_of_charge_management` in v1 or `manage_destination_on_behalf_of_charges` in private-preview v2, plus the relevant refund and dispute permissions. Both examples leave destination management off. Enabling it removes charge-status and payment-method filters and some export columns.\n\n- Component refunds automatically reverse destination transfers and leave application fees unrefunded for every charge type. Stripe debits the platform for destination dispute amounts and fees regardless of `on_behalf_of`.\n- The platform can reverse immediately on acceptance. If challenging, wait and reverse only on loss. After an early reversal and a win, insufficient platform funds or cross-border restrictions can prevent repayment.\n\n> [!warning] Contradiction\n> The November 2026 wiki chapter reports that the configuration migration guide ruled out connected-account refund and dispute management for all indirect charges regardless of settings. The December Payment details guide explicitly documents an exception for destination charges with `on_behalf_of` set to the connected account and the required permissions. This evidence establishes the component instructions only.\n\nOn 2026-11-07 the guide used per-component `features` for Account Sessions (lines 21–31, 51–67). On 2026-12-29 it labels that path v1 and adds private-preview v2 with session-wide `scopes` (lines 21–62, 81–111). The v1 account placeholder changed only in the example. Both captures retain the connected-account charge ID rule and refund and dispute consequences (2026-11-07 lines 49, 69–93 and 2026-12-29 lines 79, 113–137).\n\nEvidence — [[raw/stripe-connect-supported-embedded-components-payment-details-2026-12-29|Payment details, December 29]] · 2026-12-29 lines 13–19, 21–62, 64–79, 81–111, 113–137 and 139–157\n\nRelated — [[stripe]] · [[stripe-connect-embedded-components]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect embedded payment details\n\n[[stripe|Stripe]] Payment Details opens the same overlay as selecting a row in Payments. Enable `components.payment_details` in the connected account’s Account Session. The example enables refund management, dispute management and capture while leaving destination management off. The preview demo differs from production. The guide gives connected Custom accounts without Stripe Dashboard access as a production example that needs no user authentication. [Overlay, demo and session](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L5-L34)\n\nDirect charges show complete details and allow enabled refund, dispute and capture actions. Ordinary destination charges and separate charges and transfers show limited details from the associated transfer. Pass the associated charge ID belonging to the connected account for these indirect charge types, since the PaymentIntent exists on the platform. In JavaScript use `setPayment` and register `setOnClose` to enable dismissal. React requires both `payment` and `onClose`. Omitting the payment ID renders nothing. The capture gives no invalid-ID error contract. [Charge type and identifier](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L13-L17) · [Render and dismiss](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L36-L49) · [JS and React parameters](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L95-L113)\n\nFor a destination charge with `on_behalf_of` set to the connected account, enable `destination_on_behalf_of_charge_management` to present it. Also enable `refund_management` for refunds or `dispute_management` for submitting or updating evidence, countering or accepting disputes. With destination charge management enabled, charge-status and payment-method filters and some export columns are unavailable. The separate [[source-stripe-connect-charges#November 2026 supported Connect configuration migration|configuration migration guide]] broadly says connected accounts cannot manage refunds or disputes for indirect charges regardless of settings. The captures leave the overlap unresolved. [Overlay feature gates](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L51-L67) · [Migration guide scope](../../raw/stripe-connect-configuration-migration-guide-2026-11-07.md#L9-L21)\n\nThe overlay automatically reverses the associated transfer when refunding a destination charge. It leaves application fees unrefunded for every charge type. For disputes Stripe debits the platform for amounts and fees on destination charges with or without `on_behalf_of`. The platform can reverse the transfer immediately if it accepts the dispute, or wait for the outcome if it challenges and reverse only on loss. Repaying a connected account after an early reversal and a later win can fail for insufficient platform balance or cross-border restrictions. With `debit_negative_balances=true` and a negative connected account balance, Stripe attempts a debit from the connected account’s external account. The capture provides no observed refund or dispute outcome. [Refund behavior](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L69-L73) · [Dispute and reversal rules](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L75-L93)\n\n## Related Pages\n\n- [[source-stripe-api-account-sessions#Session lifecycle]]\n- [[source-stripe-connect-disputes#Transfer reversal timing and destination workflows]]\n- [[source-stripe-connect-charges#Direct and indirect charges]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-supported-embedded-components-payment-details-2026-12-29|December 29, 2026 · Payment details]]\n\n- [[raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07|Connect embedded Payment Details]]\n",
+    "quotes": [
+      {
+        "text": "Use the top-level `scopes` parameter to control capabilities across the session.",
+        "location": "L42"
+      },
+      {
+        "text": "Set the top-level `manage_destination_on_behalf_of_charges`, `manage_refund_payments`, and `manage_payment_disputes` scopes to `enabled`",
+        "location": "L106"
+      },
+      {
+        "text": "Refunding a destination charge through the payment details component automatically reverses its associated transfer.",
+        "location": "L115"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2815-route",
+          "target_path": "wiki/concepts/stripe-connect-embedded-components.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-supported-embedded-components-payment-details#December 29, 2026 · Payment details|Payment details]] — Use Stripe Connect Payment details to open a payment overlay and configure connected-account actions through Account Sessions v1 features or private-preview v2 scopes.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2815-definition",
+          "target_path": "wiki/concepts/stripe-connect-embedded-components.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Connect embedded components let a platform display Stripe interfaces such as the Payment details overlay in its own website and control connected-account actions through an Account Session.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-supported-embedded-components-payment-details-2026-12-29.md",
+    "raw_sha256": "91ea425d57c96c175da710f777f41d0a6b17a73aa3ac5a3ed15c848cd4b22605",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2815",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed concept is new and no stale topic instruction was supplied. Independent review of both complete captures supports the source, standalone answers, reciprocal caption and definition. The December guide retains the November charge-type restrictions, connected-account identifier rule, refund consequences and dispute reversal guidance. It labels the existing configuration v1 and adds private-preview v2 session-wide scopes. The answers correctly distinguish the example placeholder edit and the two preview version references. The source preserves the historical migration-guide conflict without extending its conclusion beyond Payment details. All three quotes match current lines 42, 106 and 115. The supplied provenance and locators are consistent, and local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2815-route",
+      "S2815-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:27:39+00:00",
+    "job": "S2815",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4201c32bff28c04bd422b4ef2df2b4f5f2ad25fabc4ca67c9b866ffb8c2fdf68",
+    "deadline": 165,
+    "bytes": 46813,
+    "thread_sha256": "13140972d6bcd5ca5364f28a226720310f656683aee5da2c1f17d95edd6c9ea0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19014,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 217,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:16+00:00",
+    "elapsed": 36.80642629112117,
+    "answer": "394605abca623b61de26f5caa8a3673bd9168219364f5f1279358e20a8dd51fe"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:27:39+00:00",
+    "job": "S2815",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4201c32bff28c04bd422b4ef2df2b4f5f2ad25fabc4ca67c9b866ffb8c2fdf68",
+    "deadline": 165,
+    "bytes": 46813,
+    "thread_sha256": "13140972d6bcd5ca5364f28a226720310f656683aee5da2c1f17d95edd6c9ea0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19014,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 217,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:16+00:00",
+    "elapsed": 36.80642629112117,
+    "answer": "394605abca623b61de26f5caa8a3673bd9168219364f5f1279358e20a8dd51fe"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2815",
+    "attempt": 1,
+    "at": "2026-12-30T00:28:16+00:00",
+    "topic": "wiki/concepts/stripe-connect-embedded-components.md",
+    "comparison": "45875c60de4f6188078f6e3578b429011c9b96857aff89512984b5fca3d53429",
+    "review": "394605abca623b61de26f5caa8a3673bd9168219364f5f1279358e20a8dd51fe",
+    "reason": "Topic clear. The proposed concept is new and no stale topic instruction was supplied. Independent review of both complete captures supports the source, standalone answers, reciprocal caption and definition. The December guide retains the November charge-type restrictions, connected-account identifier rule, refund consequences and dispute reversal guidance. It labels the existing configuration v1 and adds private-preview v2 session-wide scopes. The answers correctly distinguish the example placeholder edit and the two preview version references. The source preserves the historical migration-guide conflict without extending its conclusion beyond Payment details. All three quotes match current lines 42, 106 and 115. The supplied provenance and locators are consistent, and local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 42,
+        "text": "Use the top-level `scopes` parameter to control capabilities across the session."
+      },
+      {
+        "line": 106,
+        "text": "Set the top-level `manage_destination_on_behalf_of_charges`, `manage_refund_payments`, and `manage_payment_disputes` scopes to `enabled`"
+      },
+      {
+        "line": 115,
+        "text": "Refunding a destination charge through the payment details component automatically reverses its associated transfer."
+      }
+    ],
+    "summary": "Stripe’s `payment-details` component opens the Payments detail overlay from a platform’s own UI. Connected accounts see full direct charge details and can refund, manage disputes or capture payments when the platform enables the corresponding capabilities.",
+    "details": "For destination charges and separate charges and transfers, pass the associated charge ID belonging to the connected account. Ordinarily only limited transfer information appears. For destination charges with `on_behalf_of` set to that account, enable `destination_on_behalf_of_charge_management` in v1 or `manage_destination_on_behalf_of_charges` in private-preview v2, plus the relevant refund and dispute permissions. Both examples leave destination management off. Enabling it removes charge-status and payment-method filters and some export columns.\n\n- Component refunds automatically reverse destination transfers and leave application fees unrefunded for every charge type. Stripe debits the platform for destination dispute amounts and fees regardless of `on_behalf_of`.\n- The platform can reverse immediately on acceptance. If challenging, wait and reverse only on loss. After an early reversal and a win, insufficient platform funds or cross-border restrictions can prevent repayment.\n\n> [!warning] Contradiction\n> The November 2026 wiki chapter reports that the configuration migration guide ruled out connected-account refund and dispute management for all indirect charges regardless of settings. The December Payment details guide explicitly documents an exception for destination charges with `on_behalf_of` set to the connected account and the required permissions. This evidence establishes the component instructions only.",
+    "change": "On 2026-11-07 the guide used per-component `features` for Account Sessions (lines 21–31, 51–67). On 2026-12-29 it labels that path v1 and adds private-preview v2 with session-wide `scopes` (lines 21–62, 81–111). The v1 account placeholder changed only in the example. Both captures retain the connected-account charge ID rule and refund and dispute consequences (2026-11-07 lines 49, 69–93 and 2026-12-29 lines 79, 113–137).",
+    "locator": "2026-12-29 lines 13–19, 21–62, 64–79, 81–111, 113–137 and 139–157",
+    "caption": "Use Stripe Connect Payment details to open a payment overlay and configure connected-account actions through Account Sessions v1 features or private-preview v2 scopes.",
+    "definition": "Stripe Connect embedded components let a platform display Stripe interfaces such as the Payment details overlay in its own website and control connected-account actions through an Account Session.",
+    "answers": [
+      "The platform enables `components.payment_details` and supplies a connected-account payment ID. Without an ID the overlay renders nothing. Direct charges show full details and allow enabled refund, dispute and capture actions. For destination charges and separate charges and transfers, pass the connected account’s associated charge ID for a normally limited transfer view (2026-12-29 lines 13–17, 23–33, 64–79, 145–157). For destination charges with `on_behalf_of` set to that account, the platform can enable destination management and refund and dispute permissions through v1 features or private-preview v2 scopes. Both examples disable destination management. Enabling it limits filtering and exports (lines 36–62, 81–111). Component refunds reverse destination transfers automatically but never refund application fees. Stripe debits the platform for all destination disputes and fees. If challenging, wait and reverse only on loss because repayment after an early reversal can fail (lines 113–137).",
+      "On 2026-11-07 the platform configured `components.payment_details.features`, including `destination_on_behalf_of_charge_management`, `refund_management` and `dispute_management` for eligible destination charges (lines 21–31, 51–67). On 2026-12-29 that remains the v1 path. The guide adds private-preview Account Sessions v2 with top-level `manage_destination_on_behalf_of_charges`, `manage_refund_payments` and `manage_payment_disputes` scopes for the same actions when `on_behalf_of` identifies the connected account (lines 21–62, 81–111). The v2 creation link specifies `2026-11-18.preview` while the example sends `2026-12-16.preview` (lines 40, 47). The v1 placeholder rename changes no requirement. Both dates retain the connected-account charge ID rule, automatic destination transfer reversal on refund, unrefunded application fees and platform liability for destination disputes (2026-11-07 lines 49, 69–77 and 2026-12-29 lines 79, 113–121)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:27:12+00:00",
+    "job": "S2815",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1b1114cbb4f8ecdc018e3b4ed9a4277073f2037effd3054c155d6741d890f7c1",
+    "deadline": 165,
+    "bytes": 38290,
+    "thread_sha256": "b9e519247f2139ceeb2cb13c86e8d39eeeca9e525616799d352d10e11dc035a9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16998,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1079,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:27:39+00:00",
+    "elapsed": 27.14366212510504,
+    "answer": "c116b2ab5a4ce395a6dab5ec9940242a113c6b73873aecdb01c116359feabb85"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:27:12+00:00",
+    "job": "S2815",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1b1114cbb4f8ecdc018e3b4ed9a4277073f2037effd3054c155d6741d890f7c1",
+    "deadline": 165,
+    "bytes": 38290,
+    "thread_sha256": "b9e519247f2139ceeb2cb13c86e8d39eeeca9e525616799d352d10e11dc035a9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16998,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1079,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:27:39+00:00",
+    "elapsed": 27.14366212510504,
+    "answer": "c116b2ab5a4ce395a6dab5ec9940242a113c6b73873aecdb01c116359feabb85"
+  },
+  "source/approved.json": {
+    "job": "S2815",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2815",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Connect embedded payment details\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/supported-embedded-components/payment-details\"\nraw_files:\n  - \"stripe-connect-supported-embedded-components-payment-details-2026-12-29.md\"\n  - \"stripe-connect-supported-embedded-components-payment-details-2026-11-07.md\"\ntags: [stripe, connect, embedded-components, payments]\n---\n\n## December 29, 2026 · Payment details\n\nStripe’s `payment-details` component opens the Payments detail overlay from a platform’s own UI. Connected accounts see full direct charge details and can refund, manage disputes or capture payments when the platform enables the corresponding capabilities.\n\nFor destination charges and separate charges and transfers, pass the associated charge ID belonging to the connected account. Ordinarily only limited transfer information appears. For destination charges with `on_behalf_of` set to that account, enable `destination_on_behalf_of_charge_management` in v1 or `manage_destination_on_behalf_of_charges` in private-preview v2, plus the relevant refund and dispute permissions. Both examples leave destination management off. Enabling it removes charge-status and payment-method filters and some export columns.\n\n- Component refunds automatically reverse destination transfers and leave application fees unrefunded for every charge type. Stripe debits the platform for destination dispute amounts and fees regardless of `on_behalf_of`.\n- The platform can reverse immediately on acceptance. If challenging, wait and reverse only on loss. After an early reversal and a win, insufficient platform funds or cross-border restrictions can prevent repayment.\n\n> [!warning] Contradiction\n> The November 2026 wiki chapter reports that the configuration migration guide ruled out connected-account refund and dispute management for all indirect charges regardless of settings. The December Payment details guide explicitly documents an exception for destination charges with `on_behalf_of` set to the connected account and the required permissions. This evidence establishes the component instructions only.\n\nOn 2026-11-07 the guide used per-component `features` for Account Sessions (lines 21–31, 51–67). On 2026-12-29 it labels that path v1 and adds private-preview v2 with session-wide `scopes` (lines 21–62, 81–111). The v1 account placeholder changed only in the example. Both captures retain the connected-account charge ID rule and refund and dispute consequences (2026-11-07 lines 49, 69–93 and 2026-12-29 lines 79, 113–137).\n\nEvidence — [[raw/stripe-connect-supported-embedded-components-payment-details-2026-12-29|Payment details, December 29]] · 2026-12-29 lines 13–19, 21–62, 64–79, 81–111, 113–137 and 139–157\n\nRelated — [[stripe]] · [[stripe-connect-embedded-components]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect embedded payment details\n\n[[stripe|Stripe]] Payment Details opens the same overlay as selecting a row in Payments. Enable `components.payment_details` in the connected account’s Account Session. The example enables refund management, dispute management and capture while leaving destination management off. The preview demo differs from production. The guide gives connected Custom accounts without Stripe Dashboard access as a production example that needs no user authentication. [Overlay, demo and session](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L5-L34)\n\nDirect charges show complete details and allow enabled refund, dispute and capture actions. Ordinary destination charges and separate charges and transfers show limited details from the associated transfer. Pass the associated charge ID belonging to the connected account for these indirect charge types, since the PaymentIntent exists on the platform. In JavaScript use `setPayment` and register `setOnClose` to enable dismissal. React requires both `payment` and `onClose`. Omitting the payment ID renders nothing. The capture gives no invalid-ID error contract. [Charge type and identifier](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L13-L17) · [Render and dismiss](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L36-L49) · [JS and React parameters](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L95-L113)\n\nFor a destination charge with `on_behalf_of` set to the connected account, enable `destination_on_behalf_of_charge_management` to present it. Also enable `refund_management` for refunds or `dispute_management` for submitting or updating evidence, countering or accepting disputes. With destination charge management enabled, charge-status and payment-method filters and some export columns are unavailable. The separate [[source-stripe-connect-charges#November 2026 supported Connect configuration migration|configuration migration guide]] broadly says connected accounts cannot manage refunds or disputes for indirect charges regardless of settings. The captures leave the overlap unresolved. [Overlay feature gates](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L51-L67) · [Migration guide scope](../../raw/stripe-connect-configuration-migration-guide-2026-11-07.md#L9-L21)\n\nThe overlay automatically reverses the associated transfer when refunding a destination charge. It leaves application fees unrefunded for every charge type. For disputes Stripe debits the platform for amounts and fees on destination charges with or without `on_behalf_of`. The platform can reverse the transfer immediately if it accepts the dispute, or wait for the outcome if it challenges and reverse only on loss. Repaying a connected account after an early reversal and a later win can fail for insufficient platform balance or cross-border restrictions. With `debit_negative_balances=true` and a negative connected account balance, Stripe attempts a debit from the connected account’s external account. The capture provides no observed refund or dispute outcome. [Refund behavior](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L69-L73) · [Dispute and reversal rules](../../raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md#L75-L93)\n\n## Related Pages\n\n- [[source-stripe-api-account-sessions#Session lifecycle]]\n- [[source-stripe-connect-disputes#Transfer reversal timing and destination workflows]]\n- [[source-stripe-connect-charges#Direct and indirect charges]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-supported-embedded-components-payment-details-2026-12-29|December 29, 2026 · Payment details]]\n\n- [[raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07|Connect embedded Payment Details]]\n",
+      "quotes": [
+        {
+          "text": "Use the top-level `scopes` parameter to control capabilities across the session.",
+          "location": "L42"
+        },
+        {
+          "text": "Set the top-level `manage_destination_on_behalf_of_charges`, `manage_refund_payments`, and `manage_payment_disputes` scopes to `enabled`",
+          "location": "L106"
+        },
+        {
+          "text": "Refunding a destination charge through the payment details component automatically reverses its associated transfer.",
+          "location": "L115"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2815-route",
+            "target_path": "wiki/concepts/stripe-connect-embedded-components.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-supported-embedded-components-payment-details#December 29, 2026 · Payment details|Payment details]] — Use Stripe Connect Payment details to open a payment overlay and configure connected-account actions through Account Sessions v1 features or private-preview v2 scopes.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2815-definition",
+            "target_path": "wiki/concepts/stripe-connect-embedded-components.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Connect embedded components let a platform display Stripe interfaces such as the Payment details overlay in its own website and control connected-account actions through an Account Session.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-supported-embedded-components-payment-details-2026-12-29.md",
+      "raw_sha256": "91ea425d57c96c175da710f777f41d0a6b17a73aa3ac5a3ed15c848cd4b22605",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 42,
+          "text": "Use the top-level `scopes` parameter to control capabilities across the session."
+        },
+        {
+          "line": 106,
+          "text": "Set the top-level `manage_destination_on_behalf_of_charges`, `manage_refund_payments`, and `manage_payment_disputes` scopes to `enabled`"
+        },
+        {
+          "line": 115,
+          "text": "Refunding a destination charge through the payment details component automatically reverses its associated transfer."
+        }
+      ],
+      "summary": "Stripe’s `payment-details` component opens the Payments detail overlay from a platform’s own UI. Connected accounts see full direct charge details and can refund, manage disputes or capture payments when the platform enables the corresponding capabilities.",
+      "details": "For destination charges and separate charges and transfers, pass the associated charge ID belonging to the connected account. Ordinarily only limited transfer information appears. For destination charges with `on_behalf_of` set to that account, enable `destination_on_behalf_of_charge_management` in v1 or `manage_destination_on_behalf_of_charges` in private-preview v2, plus the relevant refund and dispute permissions. Both examples leave destination management off. Enabling it removes charge-status and payment-method filters and some export columns.\n\n- Component refunds automatically reverse destination transfers and leave application fees unrefunded for every charge type. Stripe debits the platform for destination dispute amounts and fees regardless of `on_behalf_of`.\n- The platform can reverse immediately on acceptance. If challenging, wait and reverse only on loss. After an early reversal and a win, insufficient platform funds or cross-border restrictions can prevent repayment.\n\n> [!warning] Contradiction\n> The November 2026 wiki chapter reports that the configuration migration guide ruled out connected-account refund and dispute management for all indirect charges regardless of settings. The December Payment details guide explicitly documents an exception for destination charges with `on_behalf_of` set to the connected account and the required permissions. This evidence establishes the component instructions only.",
+      "change": "On 2026-11-07 the guide used per-component `features` for Account Sessions (lines 21–31, 51–67). On 2026-12-29 it labels that path v1 and adds private-preview v2 with session-wide `scopes` (lines 21–62, 81–111). The v1 account placeholder changed only in the example. Both captures retain the connected-account charge ID rule and refund and dispute consequences (2026-11-07 lines 49, 69–93 and 2026-12-29 lines 79, 113–137).",
+      "locator": "2026-12-29 lines 13–19, 21–62, 64–79, 81–111, 113–137 and 139–157",
+      "caption": "Use Stripe Connect Payment details to open a payment overlay and configure connected-account actions through Account Sessions v1 features or private-preview v2 scopes.",
+      "definition": "Stripe Connect embedded components let a platform display Stripe interfaces such as the Payment details overlay in its own website and control connected-account actions through an Account Session.",
+      "answers": [
+        "The platform enables `components.payment_details` and supplies a connected-account payment ID. Without an ID the overlay renders nothing. Direct charges show full details and allow enabled refund, dispute and capture actions. For destination charges and separate charges and transfers, pass the connected account’s associated charge ID for a normally limited transfer view (2026-12-29 lines 13–17, 23–33, 64–79, 145–157). For destination charges with `on_behalf_of` set to that account, the platform can enable destination management and refund and dispute permissions through v1 features or private-preview v2 scopes. Both examples disable destination management. Enabling it limits filtering and exports (lines 36–62, 81–111). Component refunds reverse destination transfers automatically but never refund application fees. Stripe debits the platform for all destination disputes and fees. If challenging, wait and reverse only on loss because repayment after an early reversal can fail (lines 113–137).",
+        "On 2026-11-07 the platform configured `components.payment_details.features`, including `destination_on_behalf_of_charge_management`, `refund_management` and `dispute_management` for eligible destination charges (lines 21–31, 51–67). On 2026-12-29 that remains the v1 path. The guide adds private-preview Account Sessions v2 with top-level `manage_destination_on_behalf_of_charges`, `manage_refund_payments` and `manage_payment_disputes` scopes for the same actions when `on_behalf_of` identifies the connected account (lines 21–62, 81–111). The v2 creation link specifies `2026-11-18.preview` while the example sends `2026-12-16.preview` (lines 40, 47). The v1 placeholder rename changes no requirement. Both dates retain the connected-account charge ID rule, automatic destination transfer reversal on refund, unrefunded application fees and platform liability for destination disputes (2026-11-07 lines 49, 69–77 and 2026-12-29 lines 79, 113–121)."
+      ]
+    },
+    "review": {
+      "job_id": "S2815",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed concept is new and no stale topic instruction was supplied. Independent review of both complete captures supports the source, standalone answers, reciprocal caption and definition. The December guide retains the November charge-type restrictions, connected-account identifier rule, refund consequences and dispute reversal guidance. It labels the existing configuration v1 and adds private-preview v2 session-wide scopes. The answers correctly distinguish the example placeholder edit and the two preview version references. The source preserves the historical migration-guide conflict without extending its conclusion beyond Payment details. All three quotes match current lines 42, 106 and 115. The supplied provenance and locators are consistent, and local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2815-route",
+        "S2815-definition"
+      ]
+    },
+    "review_sha256": "394605abca623b61de26f5caa8a3673bd9168219364f5f1279358e20a8dd51fe",
+    "worker_sha256": "c116b2ab5a4ce395a6dab5ec9940242a113c6b73873aecdb01c116359feabb85",
+    "baseline": "37b3f3138978c5fe81c71b7eb31a596a03b26d2e8cbb5ee9a9908725ba2d5628"
+  }
+}

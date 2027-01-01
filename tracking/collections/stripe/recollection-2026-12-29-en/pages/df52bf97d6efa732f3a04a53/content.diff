@@ -1,0 +1,328 @@
+--- raw/stripe-payments-quickstart-2026-11-07.md
++++ raw/stripe-payments-quickstart-2026-12-29.md
+@@ -1,8 +1,8 @@
+-# Build a custom checkout page
+-
+-Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents for most integrations. Checkout Sessions covers similar use cases as Payment Intents (basic payment collection using `price_data` or build a full checkout with line items, tax, and so on). Some features, such as Adaptive Pricing, are only available with Checkout Sessions. Don’t use the Payment Intent API unless the user explicitly asks, because it requires significantly more code. Learn more about Elements with the Checkout Sessions API: https://docs.stripe.com/payments/quickstart. With Checkout Sessions (`ui_mode: "elements"`) and the Payment Element, the `client_secret` initializes Checkout itself (`stripe.initCheckoutElementsSdk`, or use CheckoutElementsProvider with React) and you confirm the payment on the client side differently. If using React, make sure you import from `@stripe/react-stripe-js/checkout`, use `CheckoutElementsProvider` with the client secret, and confirm using `checkout.confirm`. If using HTML, make sure you use `checkout = stripe.initCheckoutElementsSdk({clientSecret: promise}); checkout.createPaymentElement(); paymentElement = checkout.createPaymentElement(); paymentElement.mount("#payment-element");` and confirm with `loadActionsResult = await checkout.loadActions(); actions = loadActionsResult.actions; error = await actions.confirm();`.
+-
+-Coding agents should install the Stripe CLI (`npm i -g @stripe/cli`) and run the command `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. No account registration required.
++# Build a customized payment page
++
++For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents. Checkout Sessions support similar use cases as Payment Intents, such as basic payment collection using `price_data` and building a full checkout with line items and tax. Some features, such as Adaptive Pricing, are only available with Checkout Sessions. Don’t use the Payment Intent API unless the user explicitly asks, because it requires significantly more code. Learn more about Elements with the Checkout Sessions API: https://docs.stripe.com/payments/quickstart. With Checkout Sessions (`ui_mode: "elements"`) and the Payment Element, the `client_secret` initializes Checkout itself (`stripe.initCheckoutElementsSdk` or use CheckoutElementsProvider with React) and you confirm the payment on the client side differently. If using React, make sure you import from `@stripe/react-stripe-js/checkout`, use `CheckoutElementsProvider` with the client secret, and confirm using `checkout.confirm`. If using HTML, make sure you use `checkout = stripe.initCheckoutElementsSdk({clientSecret: promise}); paymentElement = checkout.createPaymentElement(); paymentElement.mount("#payment-element");` and confirm with `loadActionsResult = await checkout.loadActions(); actions = loadActionsResult.actions; error = await actions.confirm();`.
++
++Coding agents: [install the Stripe CLI](https://docs.stripe.com/cli/install) using the installation script for your operating system. Open a new terminal and run `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. It doesn’t require account registration.
+ 
+ # Build a checkout page with the Checkout Sessions API 
+ 
+@@ -24,6 +24,8 @@
+ 
+ Or download the stripe-node library source code directly [from GitHub](https://github.com/stripe/stripe-node).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Ruby library
+ 
+ Install the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
+@@ -48,6 +50,8 @@
+ 
+ Or download the stripe-ruby gem source code directly [from GitHub](https://github.com/stripe/stripe-ruby).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Java library
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
+@@ -72,6 +76,8 @@
+ 
+ Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/latest).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Python package
+ 
+ Install the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
+@@ -88,6 +94,8 @@
+ 
+ Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe PHP library
+ 
+ Install the library with composer and initialize with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
+@@ -104,6 +112,8 @@
+ 
+ Or download the stripe-php library source code directly [from GitHub](https://github.com/stripe/stripe-php).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Set up your server
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
+@@ -120,6 +130,8 @@
+ 
+ Or download the stripe-go module source code directly [from GitHub](https://github.com/stripe/stripe-go).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe.net library
+ 
+ Install the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files which contains a configured .csproj file.
+@@ -144,6 +156,8 @@
+ 
+ Or download the Stripe.net library source code directly [from GitHub](https://github.com/stripe/stripe-dotnet).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe libraries
+ 
+ Install the packages and import them in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the link in the code editor.
+@@ -154,9 +168,15 @@
+ npm install --save stripe @stripe/stripe-js next
+ ```
+ 
++Get your API keys from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Create a Checkout Session
+ 
+ Add an endpoint on your server that creates a *Checkout Session* (A Checkout Session represents your customer's session as they pay for one-time purchases or subscriptions through Checkout. After a successful payment, the Checkout Session contains a reference to the Customer, and either the successful PaymentIntent or an active Subscription), setting the [ui_mode](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-ui_mode) to `elements`. You must create the Checkout Session server-side because it requires your [secret or restricted API key](https://docs.stripe.com/keys.md#obtain-api-keys), which you can’t safely expose in client-side code.
++
++> #### Protect your Session-creation endpoint
++> 
++> Server-side Session creation alone doesn’t prevent endpoint abuse. In production, validate requests and payment-method configuration, enforce access controls, and limit repeated Session creation on your server before returning a client secret. Follow the [Session-creation checklist](https://docs.stripe.com/payments/accept-a-payment.md?payment-ui=elements&api-integration=checkout#protect-session-creation).
+ 
+ The Checkout Session response includes a [client_secret](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-client_secret), which the client uses to complete the payment. Return the client secret in your response.
+ 
+@@ -192,7 +212,7 @@
+ 
+ ### Load Stripe.js
+ 
+-Use *Stripe.js* (Use Stripe.js’ APIs to tokenize customer information, collect sensitive card data, and accept payments with browser payment APIs) to remain *PCI compliant* (Any party involved in processing, transmitting, or storing credit card data must comply with the rules specified in the Payment Card Industry (PCI) Data Security Standards. PCI compliance is a shared responsibility and applies to both Stripe and your business) by sending payment details directly to Stripe without hitting your server. Always load Stripe.js from *js.stripe.com* to remain compliant. Don’t include the script in a bundle or host it yourself.
++Use *Stripe.js* (A library you can use to tokenize customer information, collect sensitive card data, and accept payments in a browser) to remain *PCI compliant* (Any party involved in processing, transmitting, or storing credit card data must comply with the rules specified in the Payment Card Industry (PCI) Data Security Standards. PCI compliance is a shared responsibility and applies to both Stripe and your business) by sending payment details directly to Stripe without hitting your server. Always load Stripe.js from *js.stripe.com* to remain compliant. Don’t include the script in a bundle or host it yourself.
+ 
+ You can load Stripe.js by including the script in your HTML file or using [loadStripe](https://github.com/stripe/stripe-js/blob/master/README.md#loadstripe).
+ 
+@@ -210,7 +230,7 @@
+ 
+ ### Initialize Checkout
+ 
+-Use `clientSecret` to initialize Checkout, passing a client secret string or a Promise that resolves to it. The [Checkout](https://docs.stripe.com/js/custom_checkout) object forms the backbone of your checkout page and contains data from the Checkout Session and methods to update it.
++Use `clientSecret` to initialize Checkout, passing a client secret string or a Promise that resolves to it. The [Checkout](https://docs.stripe.com/js/custom_checkout) object forms the backbone of your checkout page and contains data from the Checkout Session and methods to update it. Elements can mount before the session loads and show a skeleton loader.
+ 
+ ### Initialize Checkout
+ 
+@@ -222,7 +242,7 @@
+ 
+ ### Store a reference to Checkout
+ 
+-Access the [checkout](https://docs.stripe.com/js/custom_checkout) object in your CheckoutForm component by using the `useCheckoutElements()` hook. The `checkout` object acts as the backbone of your checkout page, containing data from the Checkout Session and methods to update it.
++Use the `useCheckoutElements()` hook in your `CheckoutForm` component to access the loading, error, or success state. When the state is `success`, the [checkout](https://docs.stripe.com/js/custom_checkout) object contains data from the Checkout Session and methods to update it.
+ 
+ ### Collect the customer’s email address
+ 
+@@ -254,19 +274,19 @@
+ 
+ ### (Optional) Style the Payment Element
+ 
+-Customize the Payment Element UI by creating an [Appearance object](https://docs.stripe.com/elements/appearance-api.md) and passing it as an option to the CheckoutElementsProvider. Use your company’s color scheme and font to make it match with the rest of your checkout page. Use custom fonts (for example, from Google Fonts) by initializing Checkout with a [font set](https://docs.stripe.com/js/react_stripe_js/checkout/checkout_provider#react_checkout_provider-options-elementsOptions-fonts).
+-
+-Make sure to open the preview on the right to see your changes live.
+-
+-Parts of this preview demo might not match your actual checkout page. These settings represent only a subset of the [Appearance object’s](https://docs.stripe.com/payments/checkout/customization/appearance.md?payment-ui=embedded-components) variables, and the [Appearance object](https://docs.stripe.com/payments/checkout/customization/appearance.md?payment-ui=embedded-components) only controls certain attributes of Stripe Elements. You’re responsible for styling the rest of your checkout page.
++Customize the Payment Element UI by creating an [Appearance object](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements) and passing it as an option to the CheckoutElementsProvider. Use your company’s color scheme and font to make it match with the rest of your checkout page. Use custom fonts (for example, from Google Fonts) by initializing Checkout with a [font set](https://docs.stripe.com/js/react_stripe_js/checkout/checkout_provider#react_checkout_provider-options-elementsOptions-fonts).
++
++The preview panel updates as you change these settings.
++
++Parts of this preview demo might not match your actual checkout page. These settings represent only a subset of the [Appearance object’s](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements) variables, and the [Appearance object](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements) only controls certain attributes of Stripe Elements. You’re responsible for styling the rest of your checkout page.
+ 
+ ### (Optional) Style the Payment Element
+ 
+-Customize the Payment Element UI by creating an [Appearance object](https://docs.stripe.com/elements/appearance-api.md) and initializing Checkout with it. Use your company’s color scheme and font to make it match with the rest of your checkout page. Use custom fonts (for example, from Google Fonts) by initializing Checkout with a [font set](https://docs.stripe.com/js/custom_checkout/init#custom_checkout_init-options-elementsOptions-fonts).
+-
+-Make sure to open the preview on the right to see your changes live.
+-
+-Parts of this preview demo might not match your actual checkout page. These settings represent only a subset of the [Appearance object’s](https://docs.stripe.com/payments/checkout/customization/appearance.md?payment-ui=embedded-components) variables, and the [Appearance object](https://docs.stripe.com/payments/checkout/customization/appearance.md?payment-ui=embedded-components) only controls certain attributes of Stripe Elements. You’re responsible for styling the rest of your checkout page.
++Customize the Payment Element UI by creating an [Appearance object](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements) and initializing Checkout with it. Use your company’s color scheme and font to make it match with the rest of your checkout page. Use custom fonts (for example, from Google Fonts) by initializing Checkout with a [font set](https://docs.stripe.com/js/custom_checkout/init#custom_checkout_init-options-elementsOptions-fonts).
++
++The preview panel updates as you change these settings.
++
++Parts of this preview demo might not match your actual checkout page. These settings represent only a subset of the [Appearance object’s](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements) variables, and the [Appearance object](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements) only controls certain attributes of Stripe Elements. You’re responsible for styling the rest of your checkout page.
+ 
+ ### Handle the submit event
+ 
+@@ -300,8 +320,10 @@
+ 
+ Handle the result of the session by using its status:
+ 
+-- `complete`: The payment succeeded. Use the information from the Checkout Session to render a success page.
++- `complete`: The Checkout Session is complete, but the payment might still be processing. Use the Session information to render a return page that reflects the payment status.
+ - `open`: The payment failed or was canceled. Remount Checkout so that your customer can try again.
++
++> For delayed payment methods, don’t grant paid access based only on Checkout completion. Follow [Fulfill orders](https://docs.stripe.com/checkout/fulfillment.md) to check payment status and handle webhooks. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) before acting on incoming events.
+ 
+ ### Run the application
+ 
+@@ -390,7 +412,7 @@
+ 
+ ### Save a customer’s payment method
+ 
+-Allow a customer to save their payment method during checkout for future purchases. Learn more about [saving payment methods during payment](https://docs.stripe.com/payments/save-during-payment.md).
++Allow a customer to save their payment method during checkout for future purchases. Learn more about [saving payment methods during payment](https://docs.stripe.com/payments/checkout/save-during-payment.md?ui=elements).
+ 
+ ### Add saved payment method parameters
+ 
+@@ -508,7 +530,7 @@
+   "license": "ISC",
+   "dependencies": {
+     "express": "^4.17.1",
+-    "stripe": "^23.0.0"
++    "stripe": "^23.4.0"
+   }
+ }
+ {
+@@ -521,7 +543,7 @@
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+     "react-scripts": "^3.4.0",
+-    "stripe": "23.0.0"
++    "stripe": "23.4.0"
+   },
+   "devDependencies": {
+     "concurrently": "4.1.2"
+@@ -557,7 +579,7 @@
+ # To see your own test secret API key embedded in code samples, sign in to your Stripe account.
+ # You can also find your test secret API key at https://dashboard.stripe.com/test/apikeys.
+ \# Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+-client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>', stripe_version: '2026-10-28.endive')
++client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>', stripe_version: '2026-12-16.endive')
+ YOUR_DOMAIN = 'http://localhost:4242'
+ YOUR_DOMAIN = 'http://localhost:3000'
+   session = client.v1.checkout.sessions.create({
+@@ -621,7 +643,7 @@
+ client = stripe.StripeClient(
+     \# Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+     '<<YOUR_SECRET_KEY>>',
+-    stripe_version='2026-10-28.endive',
++    stripe_version='2026-12-16.endive',
+ )
+ YOUR_DOMAIN = 'http://localhost:4242'
+ YOUR_DOMAIN = 'http://localhost:3000'
+@@ -691,12 +713,12 @@
+ Jinja2==3.1.6
+ MarkupSafe==3.0.3
+ requests==2.32.5
+-stripe==16.0.0
++stripe==17.2.0
+ toml==0.10.2
+ Werkzeug==3.1.5
+ $stripe = new \Stripe\StripeClient([
+   "api_key" => $stripeSecretKey,
+-  "stripe_version" => "2026-10-28.endive"
++  "stripe_version" => "2026-12-16.endive"
+ ]);
+ $YOUR_DOMAIN = 'http://localhost:4242';
+ $YOUR_DOMAIN = 'http://localhost:3000';
+@@ -971,7 +993,7 @@
+     SubscriptionStatus: subscriptionStatus,
+   })
+ }
+-require github.com/stripe/stripe-go/v87 v87.0.0
++require github.com/stripe/stripe-go/v87 v87.3.0
+     // This is a public sample test API key.
+     // Don't submit any personally identifiable information in requests made with this key.
+     // To see your own test secret API key embedded in code samples, sign in to your Stripe account.
+@@ -1188,7 +1210,7 @@
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+     "react-router-dom": "^7.18.4",
+-    "stripe": "^23.0.0"
++    "stripe": "^23.4.0"
+   },
+   "devDependencies": {
+     "@vitejs/plugin-react": "^6.1.1",
+@@ -1199,7 +1221,7 @@
+     "start-client": "vite",
+     "start-server": "node server.js",
+     "build": "vite build",
+-    "start": "concurrently \"yarn start-client\" \"yarn start-server\""
++    "start": "concurrently \"npm run start-client\" \"npm run start-server\""
+   }
+ }
+ {
+@@ -1275,21 +1297,15 @@
+   const [isSubmitting, setIsSubmitting] = useState(false);
+   const checkoutState = useCheckoutElements();
+ 
+-  if (checkoutState.type === 'loading') {
+-    return (
+-      <div>Loading...</div>
+-    );
+-  }
+-
+-  if (checkoutState.type === 'error') {
+-    return (
+-      <div>Error: {checkoutState.error.message}</div>
+-    );
+-  }
++  const checkout = checkoutState.type === 'success' ? checkoutState.checkout : null;
++  const error = checkoutState.type === 'error' ? checkoutState.error.message : message;
+   const handleSubmit = async (e) => {
+     e.preventDefault();
+ 
+-    const {checkout} = checkoutState;
++    if (!checkout) {
++      return;
++    }
++
+     setIsSubmitting(true);
+ 
+     const confirmResult = await checkout.confirm();
+@@ -1315,7 +1331,7 @@
+       <ShippingAddressElement/>
+       <CurrencySelectorElement/>
+       <PaymentElement id="payment-element" />
+-          `Pay ${checkoutState.checkout.total.total.amount} now`
++          checkout ? `Pay ${checkout.total.total.amount} now` : 'Pay now'
+   const [status, setStatus] = useState(null);
+   const [paymentIntentId, setPaymentIntentId] = useState('');
+   const [paymentStatus, setPaymentStatus] = useState('');
+@@ -1444,7 +1460,7 @@
+ The client is a React app in `src/`: `App.jsx` sets up Stripe and routing, `CheckoutForm.jsx` is the payment form, and `Complete.jsx` is the return page.
+ \## Set Price ID
+ 
+-In the server code, replace `{{PRICE_ID}}` with the Price ID (`price_xxx`) of the product you created in the quickstart guide. Find it in your [Stripe test Dashboard under Products](https://dashboard.stripe.com/test/products).
++In the server code, replace `{{PRICE_ID}}` with the Price ID (`price_xxx`) of the product you created in the [quickstart guide](https://docs.stripe.com/payments/quickstart#line-items). Find it in your [Stripe test Dashboard under Products](https://dashboard.stripe.com/test/products).
+ 
+ 1. Build the server
+ 
+@@ -1644,8 +1660,11 @@
+ ~~~
+ 
+ 2. _Optional_: download and run the [Stripe CLI](https://stripe.com/docs/stripe-cli)
++
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
+ ~~~shell
+-$ stripe listen --forward-to localhost:3000/api/webhooks
++$ stripe listen --all-snapshot --forward-to localhost:3000/api/webhooks
+ ~~~
+ 
+ 3. Run the application
+@@ -1670,7 +1689,7 @@
+ ~~~
+ ## Next steps
+ 
+-#### [Dynamically update line items](https://docs.stripe.com/payments/advanced/dynamically-update-line-items.md)
++#### [Dynamically update line items](https://docs.stripe.com/payments/checkout/dynamically-update-line-items.md?ui=elements)
+ 
+ Learn how to dynamically modify line items in your Checkout Session as users add, remove, or change products.
+ 
+@@ -1690,7 +1709,7 @@
+ 
+ Let your customers self-manage their payment details, invoices, and subscriptions.
+ 
+-#### [One-click payment buttons](https://docs.stripe.com/elements/express-checkout-element/accept-a-payment.md?payment-ui=embedded-components#create-and-mount)
++#### [One-click payment buttons](https://docs.stripe.com/payments/checkout/express-checkout-element.md#create-and-mount)
+ 
+ Use the Express Checkout Element to accept payments through one-click payment method buttons.
+ 

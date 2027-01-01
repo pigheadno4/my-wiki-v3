@@ -1,0 +1,210 @@
+{
+  "order": {
+    "job_id": "payments-checkout-migration",
+    "canonical_url": "https://docs.stripe.com/payments/checkout/migration",
+    "raw_path": "raw/stripe-payments-checkout-migration-2026-11-07.md",
+    "raw_sha256": "3363abef24f714bfb27d82cbf72c970d9c16648769d396226697cbf78604c7be",
+    "raw_lines": 525,
+    "complete_lines": [
+      1,
+      525
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-checkout",
+      "stripe-elements",
+      "stripe-saved-payment-methods",
+      "stripe-payment-intents",
+      "stripe-subscriptions",
+      "stripe-express-checkout-element",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods"
+    ],
+    "sources": [
+      "source-stripe-legacy-apis",
+      "source-stripe-build-payments-page",
+      "source-stripe-how-checkout-works",
+      "source-stripe-payments",
+      "source-stripe-express-checkout-element-migration",
+      "source-stripe-ach-migration",
+      "source-stripe-api-checkout-sessions-create",
+      "source-stripe-checkout-appearance"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts"
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "payments-checkout-migration",
+          "start": 1797854253.5361931,
+          "end": 1797854285.042355,
+          "model": "gpt-6.3-astra",
+          "kind": "triage",
+          "effort": "low",
+          "elapsed": 31.50616192817688,
+          "bytes": 102067,
+          "usage": {
+            "input_tokens": 40728,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 570,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "2f57d670918c2bfc7fd1c120602b9012fc1c18630a3365b5f890e12607752c54",
+          "session_sha256": "0ad286274fd03e2fbce5f206ef50550f5efe4e6c8b4197e3d25998c8f3d43628",
+          "answer_sha256": "fd55cf3d4b9b408e796287b1d736fddec7c54ad890214d91560cd5bfc7d67298"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "you create a Session on your server, redirect your customer to Checkout",
+              "location": 50
+            },
+            {
+              "text": "payment_intent_data[application_fee_amount]=200",
+              "location": 273
+            },
+            {
+              "text": "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}",
+              "location": 350
+            },
+            {
+              "text": "Create a [Payment Link](https://dashboard.stripe.com/payment-links/create) in the Dashboard using the Product and Price.",
+              "location": 406
+            },
+            {
+              "text": "There’s no longer a callback in JavaScript when the payment completes.",
+              "location": 519
+            }
+          ],
+          "q1": "The November 7 guide recommends upgrading Stripe SDKs if used and replacing the legacy card modal and client token or source flow according to business model (lines 10–44). For dynamic purchases and subscriptions, the server creates a Session with line items, mode and success_url, then redirects the customer to the returned URL. The subscription example includes a 30-day trial and describes return after Customer and subscription creation (lines 48–50, 89–123, 165–200). The Connect direct-charge example uses Stripe-Account and payment_intent_data[application_fee_amount] (lines 204–206, 263–278). Deferred charging uses setup mode, currency and a Session ID in the return URL, then retrieves the Session’s SetupIntent to prepare a later payment (lines 343–353). Fixed products and simple subscriptions use a Product, a one-time or recurring Price, a Dashboard Payment Link and an embedded Buy button (lines 396–424, 467–496). The conversion table replaces the JavaScript completion callback with a redirect, derives totals from line items and marks allowRememberMe unsupported, with customer_account, customer or Link as reuse options (lines 498–520). The capture leaves failure handling and fulfillment verification to other material and establishes no paid outcome from a redirect.",
+          "q2": "A new source under stripe-checkout fills the gap between the broad upgrade map in source-stripe-legacy-apis and the endpoint scope of source-stripe-api-checkout-sessions-create. The six migration paths and legacy parameter conversions provide distinct implementation guidance (lines 18–44, 46–496, 498–520). Preserve the hosted redirect scope, the distinction between setup and payment, and the direct-charge example. Destination charges and separate charges and transfers are linked only with ?platform=web&ui=stripe-hosted (line 206). The setup links use ?platform=checkout and ?payment-ui=stripe-hosted#retrieve-checkout-session (lines 282, 353). The guide specifies no SDK version or legacy shutdown date (lines 10–14).",
+          "disposition": "source_required",
+          "needs_summary": true,
+          "concept": "stripe-checkout",
+          "target": "new"
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "payments-checkout-migration",
+          "start": 1797854285.045723,
+          "end": 1797854305.397368,
+          "model": "gpt-6.3-astra",
+          "kind": "triage-review",
+          "effort": "medium",
+          "elapsed": 20.35164499282837,
+          "bytes": 107726,
+          "usage": {
+            "input_tokens": 41976,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 139,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "b09d04da337135076a4f5e7034b85b48df44343c41e05beb19fc76382429df2b",
+          "session_sha256": "c30cd798c52f94150d76864497c622663346370135d55fcd53fff18d76e9771b",
+          "answer_sha256": "f369e3e18afdd64b9951649f07bb158309333ad41f2fd82bfa13ca4e66be5262"
+        },
+        "result": {
+          "job_id": "payments-checkout-migration",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The full capture supports both triage answers and all five grounding quotes. The candidate distinguishes the six migration paths, preserves the hosted redirect and Connect scopes, and separates payment setup from payment completion. It correctly identifies the absence of failure-handling details, payment verification evidence, a specific SDK version and a shutdown date. The existing legacy upgrade map and Checkout Session creation reference do not cover the complete migration workflow and parameter conversions. A new source under stripe-checkout is justified.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": []
+        }
+      },
+      "receipt": {
+        "quotes": [
+          {
+            "text": "you create a Session on your server, redirect your customer to Checkout",
+            "location": 50
+          },
+          {
+            "text": "payment_intent_data[application_fee_amount]=200",
+            "location": 273
+          },
+          {
+            "text": "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}",
+            "location": 350
+          },
+          {
+            "text": "Create a [Payment Link](https://dashboard.stripe.com/payment-links/create) in the Dashboard using the Product and Price.",
+            "location": 406
+          },
+          {
+            "text": "There’s no longer a callback in JavaScript when the payment completes.",
+            "location": 519
+          }
+        ],
+        "q1": "The November 7 guide recommends upgrading Stripe SDKs if used and replacing the legacy card modal and client token or source flow according to business model (lines 10–44). For dynamic purchases and subscriptions, the server creates a Session with line items, mode and success_url, then redirects the customer to the returned URL. The subscription example includes a 30-day trial and describes return after Customer and subscription creation (lines 48–50, 89–123, 165–200). The Connect direct-charge example uses Stripe-Account and payment_intent_data[application_fee_amount] (lines 204–206, 263–278). Deferred charging uses setup mode, currency and a Session ID in the return URL, then retrieves the Session’s SetupIntent to prepare a later payment (lines 343–353). Fixed products and simple subscriptions use a Product, a one-time or recurring Price, a Dashboard Payment Link and an embedded Buy button (lines 396–424, 467–496). The conversion table replaces the JavaScript completion callback with a redirect, derives totals from line items and marks allowRememberMe unsupported, with customer_account, customer or Link as reuse options (lines 498–520). The capture leaves failure handling and fulfillment verification to other material and establishes no paid outcome from a redirect.",
+        "q2": "A new source under stripe-checkout fills the gap between the broad upgrade map in source-stripe-legacy-apis and the endpoint scope of source-stripe-api-checkout-sessions-create. The six migration paths and legacy parameter conversions provide distinct implementation guidance (lines 18–44, 46–496, 498–520). Preserve the hosted redirect scope, the distinction between setup and payment, and the direct-charge example. Destination charges and separate charges and transfers are linked only with ?platform=web&ui=stripe-hosted (line 206). The setup links use ?platform=checkout and ?payment-ui=stripe-hosted#retrieve-checkout-session (lines 282, 353). The guide specifies no SDK version or legacy shutdown date (lines 10–14).",
+        "disposition": "source_required",
+        "needs_summary": true,
+        "concept": "stripe-checkout",
+        "target": "new",
+        "quote_lines": [
+          {
+            "text": "you create a Session on your server, redirect your customer to Checkout",
+            "locator": "L50"
+          },
+          {
+            "text": "payment_intent_data[application_fee_amount]=200",
+            "locator": "L273"
+          },
+          {
+            "text": "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}",
+            "locator": "L350"
+          },
+          {
+            "text": "Create a [Payment Link](https://dashboard.stripe.com/payment-links/create) in the Dashboard using the Product and Price.",
+            "locator": "L406"
+          },
+          {
+            "text": "There’s no longer a callback in JavaScript when the payment completes.",
+            "locator": "L519"
+          }
+        ],
+        "job_id": "payments-checkout-migration",
+        "attempt": 1,
+        "mode": "full",
+        "raw_path": "raw/stripe-payments-checkout-migration-2026-11-07.md",
+        "raw_sha256": "3363abef24f714bfb27d82cbf72c970d9c16648769d396226697cbf78604c7be",
+        "canonical_url": "https://docs.stripe.com/payments/checkout/migration",
+        "complete_lines": [
+          1,
+          525
+        ]
+      },
+      "grounding": [
+        {
+          "text": "you create a Session on your server, redirect your customer to Checkout",
+          "line": 50
+        },
+        {
+          "text": "payment_intent_data[application_fee_amount]=200",
+          "line": 273
+        },
+        {
+          "text": "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}",
+          "line": 350
+        },
+        {
+          "text": "Create a [Payment Link](https://dashboard.stripe.com/payment-links/create) in the Dashboard using the Product and Price.",
+          "line": 406
+        },
+        {
+          "text": "There’s no longer a callback in JavaScript when the payment completes.",
+          "line": 519
+        }
+      ]
+    }
+  },
+  "accepted": 1
+}

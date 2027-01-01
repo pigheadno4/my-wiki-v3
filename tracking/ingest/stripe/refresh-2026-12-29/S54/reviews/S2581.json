@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S2581",
+    "stage": "source",
+    "raw_sha256": "0038bf4868b01fb3b348d86983e0d9dc5708fb9b4fe02caa796ed987c34b38aa",
+    "result_sha256": "42d31513c63a22e3daee51662d891401c29664e43a547892f6f1a426d9b9b095",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2581",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-cli-resources-http-commands.md",
+    "canonical_url": "https://docs.stripe.com/cli/resources_http_commands",
+    "raw_path": "raw/stripe-cli-resources-http-commands-2026-12-29.md",
+    "raw_sha256": "0038bf4868b01fb3b348d86983e0d9dc5708fb9b4fe02caa796ed987c34b38aa",
+    "concept": "stripe-cli",
+    "source_baseline": "6a32de831c9067f8d986f00ce719dcfcc7eb1015d994c484bca55228f900656c",
+    "concept_baseline": "80ca9cef9646bbb7bfb2f21d33dfc55fb488f74dce89f98e75f7ff0a09980f89"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2581",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Stripe CLI resource and HTTP commands\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/cli/resources_http_commands\"\nraw_files:\n  - \"stripe-cli-resources-http-commands-2026-12-29.md\"\n  - \"stripe-cli-resources-http-commands-2026-11-07.md\"\ntags: [stripe, cli, fixtures, api-testing, idempotency]\n---\n\n## December 29, 2026 · API resources and HTTP commands\n\nUse Stripe CLI resource commands for supported operations on a particular resource, HTTP commands for direct API requests, and JSON fixtures for ordered requests that reuse earlier responses. Skipping a named fixture step causes the fixture to fail when a later step references it.\n\n- `get` accepts an object ID or path. List requests return 1–100 objects per page, default 10, with object-ID cursors. `post` takes a create or update path and `delete` takes a deletion path. HTTP requests default to a sandbox. `--live` selects live requests and `--confirm` skips the CLI warning prompt.\n- Fixture queries use `${name:json_path}` in paths or parameters. Check dependencies before using `--skip` with a step name. With `expected_error_type` set, a matching error allows subsequent requests to run and a mismatched error fails the fixture.\n\nOn 2026-11-07, the past-due subscription example used `stripe delete /subscriptions/%`. On 2026-12-29 it uses `stripe delete /v1/subscriptions/% --confirm`, retaining `xargs -p` while bypassing the CLI prompt (both captures, lines 300–305 and 434–435). The November list example omitted the required `$` and used `#` for an index. December shows `${pi_jenny_rosen:payment_method_types.0}` for the first item and simplifies the nested Customer path to `address.country` (both, lines 495–499). December also explains failure at a later reference to a skipped step and adds running messages to the setup output (November lines 545–546 and 595–599, December lines 545–546 and 595–602). The resource and HTTP command choices and expected-error rules stayed the same (both, lines 7–24 and 525–526).\n\nEvidence — [[raw/stripe-cli-resources-http-commands-2026-12-29|API resources and HTTP commands, December 29]] · 2026-12-29 lines 7–39, 113–167, 300–305, 308–348, 419–471, 484–546 and 550–602.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe CLI resource and HTTP commands\n\nThe November 7, 2026 website reference distinguishes resource-specific operations, direct HTTP requests, and ordered JSON fixtures. It supplies no installed CLI version or observed request result.\n\n## Resource commands\n\n`stripe resources` lists resource commands. An operation such as list, retrieve, create, update, or delete uses the arguments supported by that resource. Resource help and the API Reference's Stripe CLI language option locate the relevant operations and examples. Use named flags or `--data`, which supports bracket syntax for nested parameters. The reference documents an explicit `--live` option (raw lines 7–39).\n\n## HTTP commands\n\n`get` accepts an API object ID or path. Its list options document a limit of 1–100, default 10, and object-ID cursors `--starting-after` and `--ending-before`. `post` takes a create or update path. `delete` takes a deletion path, and the example prompts for confirmation. `--confirm` skips that prompt (lines 113–167, 308–348, 419–482).\n\nThese commands document sandbox request defaults, `--live` for a live request, `--stripe-account` for its account and `--stripe-version` for its API version. The commands expose data, expansions, response headers and an idempotency key flag. Use the method- and version-specific API contract at [[source-stripe-api-v2-overview#Idempotent replay]] when judging replay behavior. The reference's generic 24-hour flag help is a description of the CLI option (lines 131–167, 321–348, 432–459). The shell example passes past-due subscription IDs from GET to Stripe DELETE to request their cancellation (lines 300–305). The separate DELETE illustration prompts for confirmation (lines 463–471). These examples show the intended requests and confirmation behavior.\n\n- [[raw/stripe-cli-delete-2026-11-07]] — Exact website HTTP DELETE reference and explicit request modes.\n\n- [[raw/stripe-cli-post-2026-11-07]] — Exact website HTTP POST command, request fields and mode controls.\n\n## Fixtures\n\nA JSON file defines an ordered series of GET, POST, or DELETE requests with `path`, `method`, and `params`. `_meta.template_version` describes the fixture format. A named step stores its response for later `${name:json_path}` queries in paths or request parameters. `${.env:VARIABLE_NAME|default}` reads environment variables with optional fallback. The documented grammar requires `${…}`; the list-index illustration at raw line 499 omits the leading `$`. This capture leaves actual acceptance of that printed syntax unverified (lines 484–532).\n\nIf set, `expected_error_type` lets later steps run after an error of the matching type and fails the fixture on a mismatched error type. The CLI exposes `--override`, `--add`, `--remove`, and `--skip`. The sample chains Customer creation, PaymentIntent creation and capture through earlier response IDs. The illustrated fixture output is setup evidence only. See [[source-github-stripe-cli#Triggers and Fixtures]] for the separate retained package evidence (lines 521–599).\n\n- [[raw/stripe-cli-fixtures-2026-11-07]] — Exact duplicate body of the fixture section in the dated HTTP command reference.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-cli#Checkout-Relevant Workflows]] — provider and CLI use cases.\n- [[source-stripe-cli-reference#Resources, HTTP commands and fixtures]] — umbrella website reference.\n- [[source-github-stripe-cli#Triggers and Fixtures]] and [[source-stripe-api-v2-overview#Idempotent replay]] — versioned fixture and API replay authorities.\n\n## Raw Sources\n\n- [[raw/stripe-cli-resources-http-commands-2026-12-29|December 29, 2026 · API resources and HTTP commands]]\n\n- [[raw/stripe-cli-resources-http-commands-2026-11-07|Stripe CLI resource and HTTP commands, 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "| xargs -I % -p stripe delete /v1/subscriptions/% --confirm",
+        "location": "L305"
+      },
+      {
+        "text": "Use `${pi_jenny_rosen:payment_method_types.0}` to access an item in a list by its index (here, the first item).",
+        "location": "L499"
+      },
+      {
+        "text": "If a later step references a skipped step, the fixture fails at that step.",
+        "location": "L546"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2581-route",
+          "target_path": "wiki/concepts/stripe-cli.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-cli-resources-http-commands#December 29, 2026 · API resources and HTTP commands|API resources and HTTP commands]] — Stripe CLI website reference for resource and HTTP commands, subscription cancellation prompts and JSON fixture dependencies.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-cli-resources-http-commands-2026-12-29.md",
+    "raw_sha256": "0038bf4868b01fb3b348d86983e0d9dc5708fb9b4fe02caa796ed987c34b38aa",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2581",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The current chapter turns the documented GET limit into a guarantee about the number of objects returned. Both captures at lines 151–152 specify the allowed limit and its default. The dated comparison, fixture dependency and error rules, confirmation distinctions, three exact quotes and reciprocal route are supported. The local checks reported no findings.",
+    "required_changes": [
+      "In the December chapter and first standalone answer, state that GET list requests accept a `--limit` value of 1–100, default 10. Avoid implying that every response contains at least one object or returns the requested number."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2581-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:41:53+00:00",
+    "job": "S2581",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "697ab308a28397906f52a6c9901aedc1c2faf6e987ce570e883df11804f65866",
+    "deadline": 165,
+    "bytes": 55549,
+    "thread_sha256": "5a6e96129e50a24ac9b59079a443b9a14bef003177bbb99c197ac0640845854e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22929,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 17
+    },
+    "end": "2026-12-29T13:42:15+00:00",
+    "elapsed": 22.334748832974583,
+    "answer": "c4fa73b90c61e5abf7ea0e126045ce2eebb92599d98e69c5fa8e29047579586a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:41:53+00:00",
+    "job": "S2581",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "697ab308a28397906f52a6c9901aedc1c2faf6e987ce570e883df11804f65866",
+    "deadline": 165,
+    "bytes": 55549,
+    "thread_sha256": "5a6e96129e50a24ac9b59079a443b9a14bef003177bbb99c197ac0640845854e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22929,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 17
+    },
+    "end": "2026-12-29T13:42:15+00:00",
+    "elapsed": 22.334748832974583,
+    "answer": "c4fa73b90c61e5abf7ea0e126045ce2eebb92599d98e69c5fa8e29047579586a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 305,
+        "text": "| xargs -I % -p stripe delete /v1/subscriptions/% --confirm"
+      },
+      {
+        "line": 499,
+        "text": "Use `${pi_jenny_rosen:payment_method_types.0}` to access an item in a list by its index (here, the first item)."
+      },
+      {
+        "line": 546,
+        "text": "If a later step references a skipped step, the fixture fails at that step."
+      }
+    ],
+    "summary": "Use Stripe CLI resource commands for supported operations on a particular resource, HTTP commands for direct API requests, and JSON fixtures for ordered requests that reuse earlier responses. Skipping a named fixture step causes the fixture to fail when a later step references it.",
+    "details": "- `get` accepts an object ID or path. List requests return 1–100 objects per page, default 10, with object-ID cursors. `post` takes a create or update path and `delete` takes a deletion path. HTTP requests default to a sandbox. `--live` selects live requests and `--confirm` skips the CLI warning prompt.\n- Fixture queries use `${name:json_path}` in paths or parameters. Check dependencies before using `--skip` with a step name. With `expected_error_type` set, a matching error allows subsequent requests to run and a mismatched error fails the fixture.",
+    "change": "On 2026-11-07, the past-due subscription example used `stripe delete /subscriptions/%`. On 2026-12-29 it uses `stripe delete /v1/subscriptions/% --confirm`, retaining `xargs -p` while bypassing the CLI prompt (both captures, lines 300–305 and 434–435). The November list example omitted the required `$` and used `#` for an index. December shows `${pi_jenny_rosen:payment_method_types.0}` for the first item and simplifies the nested Customer path to `address.country` (both, lines 495–499). December also explains failure at a later reference to a skipped step and adds running messages to the setup output (November lines 545–546 and 595–599, December lines 545–546 and 595–602). The resource and HTTP command choices and expected-error rules stayed the same (both, lines 7–24 and 525–526).",
+    "locator": "2026-12-29 lines 7–39, 113–167, 300–305, 308–348, 419–471, 484–546 and 550–602.",
+    "caption": "Stripe CLI website reference for resource and HTTP commands, subscription cancellation prompts and JSON fixture dependencies.",
+    "definition": "",
+    "answers": [
+      "Use Stripe CLI resource help to choose a supported operation, or use `get` with an ID or path, `post` with a create or update path, and `delete` with a deletion path. GET lists accept 1–100 objects per page, default 10. HTTP requests default to a sandbox, `--live` selects live requests and `--confirm` bypasses the CLI warning prompt (2026-12-29 lines 7–39, 113–167, 308–348 and 419–471). For ordered requests, pass a JSON file to `stripe fixtures`. A later reference to a skipped named step fails at that later step. With `expected_error_type` set, a matching error permits continuation and a different error type fails the fixture (lines 484–546).",
+      "The 2026-11-07 past-due subscription example used `/subscriptions/%` without `--confirm`. The 2026-12-29 example uses `/v1/subscriptions/% --confirm`, skipping Stripe CLI confirmation while retaining `xargs -p` (both dates, lines 300–305 and 434–435). December replaces November’s list illustration missing `$` with `${pi_jenny_rosen:payment_method_types.0}` for the first item, changes the nested Customer example to `address.country` and explains that a later reference to a skipped step fails there (both dates, lines 495–499 and 545–546). December adds running messages to November’s setup output, which does not establish payment success (2026-11-07 lines 595–599, 2026-12-29 lines 595–602). Resource and HTTP command choices, sandbox defaults and expected-error matching stayed the same (both dates, lines 7–24, 154–155, 338–339, 449–450 and 525–526)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:41:14+00:00",
+    "job": "S2581",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "91caf8798c9e7df1b684f5ebf462a49e3b74af58b80fffe1856555ad7da0a2f4",
+    "deadline": 165,
+    "bytes": 49786,
+    "thread_sha256": "22d56012aad2225451c34cb56195ab9a64ea62b7a94f042d3cf5197a34387c8e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21310,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 938,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:45+00:00",
+    "elapsed": 30.668088583974168,
+    "answer": "ff4674d2ad5d852b268be655fdf241c528a6444ddd3b84473534674265e8995d"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:41:14+00:00",
+    "job": "S2581",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "91caf8798c9e7df1b684f5ebf462a49e3b74af58b80fffe1856555ad7da0a2f4",
+    "deadline": 165,
+    "bytes": 49786,
+    "thread_sha256": "22d56012aad2225451c34cb56195ab9a64ea62b7a94f042d3cf5197a34387c8e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21310,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 938,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:45+00:00",
+    "elapsed": 30.668088583974168,
+    "answer": "ff4674d2ad5d852b268be655fdf241c528a6444ddd3b84473534674265e8995d"
+  },
+  "source/2/checks.json": {
+    "job": "S2581",
+    "stage": "source",
+    "raw_sha256": "0038bf4868b01fb3b348d86983e0d9dc5708fb9b4fe02caa796ed987c34b38aa",
+    "result_sha256": "0cea7f6acaa845d26d538d38309db0a7aded49a59d3e0d2036063e5ae38ca8ff",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2581",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-cli-resources-http-commands.md",
+    "canonical_url": "https://docs.stripe.com/cli/resources_http_commands",
+    "raw_path": "raw/stripe-cli-resources-http-commands-2026-12-29.md",
+    "raw_sha256": "0038bf4868b01fb3b348d86983e0d9dc5708fb9b4fe02caa796ed987c34b38aa",
+    "concept": "stripe-cli",
+    "source_baseline": "6a32de831c9067f8d986f00ce719dcfcc7eb1015d994c484bca55228f900656c",
+    "concept_baseline": "80ca9cef9646bbb7bfb2f21d33dfc55fb488f74dce89f98e75f7ff0a09980f89"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2581",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"November 2026 Stripe CLI resource and HTTP commands\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/cli/resources_http_commands\"\nraw_files:\n  - \"stripe-cli-resources-http-commands-2026-12-29.md\"\n  - \"stripe-cli-resources-http-commands-2026-11-07.md\"\ntags: [stripe, cli, fixtures, api-testing, idempotency]\n---\n\n## December 29, 2026 · API resources and HTTP commands\n\nUse Stripe CLI resource commands for supported operations on a particular resource, HTTP commands for direct API requests, and JSON fixtures for ordered requests that reuse earlier responses. Skipping a named fixture step causes the fixture to fail when a later step references it.\n\n- `get` accepts an object ID or path. GET list requests accept a `--limit` value of 1–100, default 10, and use object-ID cursors for pagination. `post` takes a create or update path and `delete` takes a deletion path. HTTP requests default to a sandbox. `--live` selects live requests and `--confirm` skips the CLI warning prompt.\n- Fixture queries use `${name:json_path}` in paths or parameters. Check dependencies before using `--skip` with a step name. With `expected_error_type` set, a matching error allows subsequent requests to run and a mismatched error fails the fixture.\n\nOn 2026-11-07, the past-due subscription example used `stripe delete /subscriptions/%`. On 2026-12-29 it uses `stripe delete /v1/subscriptions/% --confirm`, retaining `xargs -p` while bypassing the CLI prompt (both captures, lines 300–305 and 434–435). The November list example omitted the required `$` and used `#` for an index. December shows `${pi_jenny_rosen:payment_method_types.0}` for the first item and simplifies the nested Customer path to `address.country` (both, lines 495–499). December also explains failure at a later reference to a skipped step and adds running messages to the setup output (November lines 545–546 and 595–599, December lines 545–546 and 595–602). The resource and HTTP command choices and expected-error rules stayed the same (both, lines 7–24 and 525–526).\n\nEvidence — [[raw/stripe-cli-resources-http-commands-2026-12-29|API resources and HTTP commands, December 29]] · 2026-12-29 lines 7–39, 113–167, 300–305, 308–348, 419–471, 484–546 and 550–602.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe CLI resource and HTTP commands\n\nThe November 7, 2026 website reference distinguishes resource-specific operations, direct HTTP requests, and ordered JSON fixtures. It supplies no installed CLI version or observed request result.\n\n## Resource commands\n\n`stripe resources` lists resource commands. An operation such as list, retrieve, create, update, or delete uses the arguments supported by that resource. Resource help and the API Reference's Stripe CLI language option locate the relevant operations and examples. Use named flags or `--data`, which supports bracket syntax for nested parameters. The reference documents an explicit `--live` option (raw lines 7–39).\n\n## HTTP commands\n\n`get` accepts an API object ID or path. Its list options document a limit of 1–100, default 10, and object-ID cursors `--starting-after` and `--ending-before`. `post` takes a create or update path. `delete` takes a deletion path, and the example prompts for confirmation. `--confirm` skips that prompt (lines 113–167, 308–348, 419–482).\n\nThese commands document sandbox request defaults, `--live` for a live request, `--stripe-account` for its account and `--stripe-version` for its API version. The commands expose data, expansions, response headers and an idempotency key flag. Use the method- and version-specific API contract at [[source-stripe-api-v2-overview#Idempotent replay]] when judging replay behavior. The reference's generic 24-hour flag help is a description of the CLI option (lines 131–167, 321–348, 432–459). The shell example passes past-due subscription IDs from GET to Stripe DELETE to request their cancellation (lines 300–305). The separate DELETE illustration prompts for confirmation (lines 463–471). These examples show the intended requests and confirmation behavior.\n\n- [[raw/stripe-cli-delete-2026-11-07]] — Exact website HTTP DELETE reference and explicit request modes.\n\n- [[raw/stripe-cli-post-2026-11-07]] — Exact website HTTP POST command, request fields and mode controls.\n\n## Fixtures\n\nA JSON file defines an ordered series of GET, POST, or DELETE requests with `path`, `method`, and `params`. `_meta.template_version` describes the fixture format. A named step stores its response for later `${name:json_path}` queries in paths or request parameters. `${.env:VARIABLE_NAME|default}` reads environment variables with optional fallback. The documented grammar requires `${…}`; the list-index illustration at raw line 499 omits the leading `$`. This capture leaves actual acceptance of that printed syntax unverified (lines 484–532).\n\nIf set, `expected_error_type` lets later steps run after an error of the matching type and fails the fixture on a mismatched error type. The CLI exposes `--override`, `--add`, `--remove`, and `--skip`. The sample chains Customer creation, PaymentIntent creation and capture through earlier response IDs. The illustrated fixture output is setup evidence only. See [[source-github-stripe-cli#Triggers and Fixtures]] for the separate retained package evidence (lines 521–599).\n\n- [[raw/stripe-cli-fixtures-2026-11-07]] — Exact duplicate body of the fixture section in the dated HTTP command reference.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-cli#Checkout-Relevant Workflows]] — provider and CLI use cases.\n- [[source-stripe-cli-reference#Resources, HTTP commands and fixtures]] — umbrella website reference.\n- [[source-github-stripe-cli#Triggers and Fixtures]] and [[source-stripe-api-v2-overview#Idempotent replay]] — versioned fixture and API replay authorities.\n\n## Raw Sources\n\n- [[raw/stripe-cli-resources-http-commands-2026-12-29|December 29, 2026 · API resources and HTTP commands]]\n\n- [[raw/stripe-cli-resources-http-commands-2026-11-07|Stripe CLI resource and HTTP commands, 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "| xargs -I % -p stripe delete /v1/subscriptions/% --confirm",
+        "location": "L305"
+      },
+      {
+        "text": "Use `${pi_jenny_rosen:payment_method_types.0}` to access an item in a list by its index (here, the first item).",
+        "location": "L499"
+      },
+      {
+        "text": "If a later step references a skipped step, the fixture fails at that step.",
+        "location": "L546"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2581-route",
+          "target_path": "wiki/concepts/stripe-cli.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-cli-resources-http-commands#December 29, 2026 · API resources and HTTP commands|API resources and HTTP commands]] — Stripe CLI website reference for resource and HTTP commands, subscription cancellation prompts and JSON fixture dependencies.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-cli-resources-http-commands-2026-12-29.md",
+    "raw_sha256": "0038bf4868b01fb3b348d86983e0d9dc5708fb9b4fe02caa796ed987c34b38aa",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2581",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The current chapter and both standalone answers accurately reflect both dated captures. They preserve command scope, pagination bounds, sandbox defaults, confirmation behavior and fixture failure conditions. The comparison distinguishes revised examples and output from changed runtime behavior. All three quotes match their current line numbers. The reciprocal link targets the correct dated chapter and accurately describes its scope. The local checks reported no findings, and the independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2581-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:42:45+00:00",
+    "job": "S2581",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f8d42ac5867648dc7a8f819f793960d4d22c435498449ef264ca335d0f188d6b",
+    "deadline": 165,
+    "bytes": 55587,
+    "thread_sha256": "8ab4ef110b611380aac7ae5402f299a5a691191d9dcb9cc350d9d2bc761961db",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22943,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:43:03+00:00",
+    "elapsed": 17.741046416107565,
+    "answer": "e0947c15e69296cd4425416f136264f1637b7699e6294b5f96e41de6f27f45ba"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:42:45+00:00",
+    "job": "S2581",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f8d42ac5867648dc7a8f819f793960d4d22c435498449ef264ca335d0f188d6b",
+    "deadline": 165,
+    "bytes": 55587,
+    "thread_sha256": "8ab4ef110b611380aac7ae5402f299a5a691191d9dcb9cc350d9d2bc761961db",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22943,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:43:03+00:00",
+    "elapsed": 17.741046416107565,
+    "answer": "e0947c15e69296cd4425416f136264f1637b7699e6294b5f96e41de6f27f45ba"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 305,
+        "text": "| xargs -I % -p stripe delete /v1/subscriptions/% --confirm"
+      },
+      {
+        "line": 499,
+        "text": "Use `${pi_jenny_rosen:payment_method_types.0}` to access an item in a list by its index (here, the first item)."
+      },
+      {
+        "line": 546,
+        "text": "If a later step references a skipped step, the fixture fails at that step."
+      }
+    ],
+    "summary": "Use Stripe CLI resource commands for supported operations on a particular resource, HTTP commands for direct API requests, and JSON fixtures for ordered requests that reuse earlier responses. Skipping a named fixture step causes the fixture to fail when a later step references it.",
+    "details": "- `get` accepts an object ID or path. GET list requests accept a `--limit` value of 1–100, default 10, and use object-ID cursors for pagination. `post` takes a create or update path and `delete` takes a deletion path. HTTP requests default to a sandbox. `--live` selects live requests and `--confirm` skips the CLI warning prompt.\n- Fixture queries use `${name:json_path}` in paths or parameters. Check dependencies before using `--skip` with a step name. With `expected_error_type` set, a matching error allows subsequent requests to run and a mismatched error fails the fixture.",
+    "change": "On 2026-11-07, the past-due subscription example used `stripe delete /subscriptions/%`. On 2026-12-29 it uses `stripe delete /v1/subscriptions/% --confirm`, retaining `xargs -p` while bypassing the CLI prompt (both captures, lines 300–305 and 434–435). The November list example omitted the required `$` and used `#` for an index. December shows `${pi_jenny_rosen:payment_method_types.0}` for the first item and simplifies the nested Customer path to `address.country` (both, lines 495–499). December also explains failure at a later reference to a skipped step and adds running messages to the setup output (November lines 545–546 and 595–599, December lines 545–546 and 595–602). The resource and HTTP command choices and expected-error rules stayed the same (both, lines 7–24 and 525–526).",
+    "locator": "2026-12-29 lines 7–39, 113–167, 300–305, 308–348, 419–471, 484–546 and 550–602.",
+    "caption": "Stripe CLI website reference for resource and HTTP commands, subscription cancellation prompts and JSON fixture dependencies.",
+    "definition": "",
+    "answers": [
+      "Use Stripe CLI resource help to choose a supported operation, or use `get` with an ID or path, `post` with a create or update path, and `delete` with a deletion path. GET list requests accept a `--limit` value of 1–100, default 10. HTTP requests default to a sandbox, `--live` selects live requests and `--confirm` bypasses the CLI warning prompt (2026-12-29 lines 7–39, 113–167, 308–348 and 419–471). For ordered requests, pass a JSON file to `stripe fixtures`. A later reference to a skipped named step fails at that later step. With `expected_error_type` set, a matching error permits continuation and a different error type fails the fixture (lines 484–546).",
+      "The 2026-11-07 past-due subscription example used `/subscriptions/%` without `--confirm`. The 2026-12-29 example uses `/v1/subscriptions/% --confirm`, skipping Stripe CLI confirmation while retaining `xargs -p` (both dates, lines 300–305 and 434–435). December replaces November’s list illustration missing `$` with `${pi_jenny_rosen:payment_method_types.0}` for the first item, changes the nested Customer example to `address.country` and explains that a later reference to a skipped step fails there (both dates, lines 495–499 and 545–546). December adds running messages to November’s setup output, which does not establish payment success (2026-11-07 lines 595–599, 2026-12-29 lines 595–602). Resource and HTTP command choices, sandbox defaults and expected-error matching stayed the same (both dates, lines 7–24, 154–155, 338–339, 449–450 and 525–526)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:42:15+00:00",
+    "job": "S2581",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "56c4c3638400eb17661eaf6d2bb25d546362b56a795f6aff8a70bc6b4b26036e",
+    "deadline": 165,
+    "bytes": 54710,
+    "thread_sha256": "9e0cd11985cc565f4ed97da7fb00f71578fdc4779b695b8666168fb343647f77",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22505,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1008,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:42:45+00:00",
+    "elapsed": 29.811642999993637,
+    "answer": "aaee06d8d4126ed5079b022d8003d81f033600d7ded5f1ad524a9964c503e62a"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:42:15+00:00",
+    "job": "S2581",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "56c4c3638400eb17661eaf6d2bb25d546362b56a795f6aff8a70bc6b4b26036e",
+    "deadline": 165,
+    "bytes": 54710,
+    "thread_sha256": "9e0cd11985cc565f4ed97da7fb00f71578fdc4779b695b8666168fb343647f77",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22505,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1008,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:42:45+00:00",
+    "elapsed": 29.811642999993637,
+    "answer": "aaee06d8d4126ed5079b022d8003d81f033600d7ded5f1ad524a9964c503e62a"
+  },
+  "source/approved.json": {
+    "job": "S2581",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2581",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"November 2026 Stripe CLI resource and HTTP commands\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/cli/resources_http_commands\"\nraw_files:\n  - \"stripe-cli-resources-http-commands-2026-12-29.md\"\n  - \"stripe-cli-resources-http-commands-2026-11-07.md\"\ntags: [stripe, cli, fixtures, api-testing, idempotency]\n---\n\n## December 29, 2026 · API resources and HTTP commands\n\nUse Stripe CLI resource commands for supported operations on a particular resource, HTTP commands for direct API requests, and JSON fixtures for ordered requests that reuse earlier responses. Skipping a named fixture step causes the fixture to fail when a later step references it.\n\n- `get` accepts an object ID or path. GET list requests accept a `--limit` value of 1–100, default 10, and use object-ID cursors for pagination. `post` takes a create or update path and `delete` takes a deletion path. HTTP requests default to a sandbox. `--live` selects live requests and `--confirm` skips the CLI warning prompt.\n- Fixture queries use `${name:json_path}` in paths or parameters. Check dependencies before using `--skip` with a step name. With `expected_error_type` set, a matching error allows subsequent requests to run and a mismatched error fails the fixture.\n\nOn 2026-11-07, the past-due subscription example used `stripe delete /subscriptions/%`. On 2026-12-29 it uses `stripe delete /v1/subscriptions/% --confirm`, retaining `xargs -p` while bypassing the CLI prompt (both captures, lines 300–305 and 434–435). The November list example omitted the required `$` and used `#` for an index. December shows `${pi_jenny_rosen:payment_method_types.0}` for the first item and simplifies the nested Customer path to `address.country` (both, lines 495–499). December also explains failure at a later reference to a skipped step and adds running messages to the setup output (November lines 545–546 and 595–599, December lines 545–546 and 595–602). The resource and HTTP command choices and expected-error rules stayed the same (both, lines 7–24 and 525–526).\n\nEvidence — [[raw/stripe-cli-resources-http-commands-2026-12-29|API resources and HTTP commands, December 29]] · 2026-12-29 lines 7–39, 113–167, 300–305, 308–348, 419–471, 484–546 and 550–602.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe CLI resource and HTTP commands\n\nThe November 7, 2026 website reference distinguishes resource-specific operations, direct HTTP requests, and ordered JSON fixtures. It supplies no installed CLI version or observed request result.\n\n## Resource commands\n\n`stripe resources` lists resource commands. An operation such as list, retrieve, create, update, or delete uses the arguments supported by that resource. Resource help and the API Reference's Stripe CLI language option locate the relevant operations and examples. Use named flags or `--data`, which supports bracket syntax for nested parameters. The reference documents an explicit `--live` option (raw lines 7–39).\n\n## HTTP commands\n\n`get` accepts an API object ID or path. Its list options document a limit of 1–100, default 10, and object-ID cursors `--starting-after` and `--ending-before`. `post` takes a create or update path. `delete` takes a deletion path, and the example prompts for confirmation. `--confirm` skips that prompt (lines 113–167, 308–348, 419–482).\n\nThese commands document sandbox request defaults, `--live` for a live request, `--stripe-account` for its account and `--stripe-version` for its API version. The commands expose data, expansions, response headers and an idempotency key flag. Use the method- and version-specific API contract at [[source-stripe-api-v2-overview#Idempotent replay]] when judging replay behavior. The reference's generic 24-hour flag help is a description of the CLI option (lines 131–167, 321–348, 432–459). The shell example passes past-due subscription IDs from GET to Stripe DELETE to request their cancellation (lines 300–305). The separate DELETE illustration prompts for confirmation (lines 463–471). These examples show the intended requests and confirmation behavior.\n\n- [[raw/stripe-cli-delete-2026-11-07]] — Exact website HTTP DELETE reference and explicit request modes.\n\n- [[raw/stripe-cli-post-2026-11-07]] — Exact website HTTP POST command, request fields and mode controls.\n\n## Fixtures\n\nA JSON file defines an ordered series of GET, POST, or DELETE requests with `path`, `method`, and `params`. `_meta.template_version` describes the fixture format. A named step stores its response for later `${name:json_path}` queries in paths or request parameters. `${.env:VARIABLE_NAME|default}` reads environment variables with optional fallback. The documented grammar requires `${…}`; the list-index illustration at raw line 499 omits the leading `$`. This capture leaves actual acceptance of that printed syntax unverified (lines 484–532).\n\nIf set, `expected_error_type` lets later steps run after an error of the matching type and fails the fixture on a mismatched error type. The CLI exposes `--override`, `--add`, `--remove`, and `--skip`. The sample chains Customer creation, PaymentIntent creation and capture through earlier response IDs. The illustrated fixture output is setup evidence only. See [[source-github-stripe-cli#Triggers and Fixtures]] for the separate retained package evidence (lines 521–599).\n\n- [[raw/stripe-cli-fixtures-2026-11-07]] — Exact duplicate body of the fixture section in the dated HTTP command reference.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-cli#Checkout-Relevant Workflows]] — provider and CLI use cases.\n- [[source-stripe-cli-reference#Resources, HTTP commands and fixtures]] — umbrella website reference.\n- [[source-github-stripe-cli#Triggers and Fixtures]] and [[source-stripe-api-v2-overview#Idempotent replay]] — versioned fixture and API replay authorities.\n\n## Raw Sources\n\n- [[raw/stripe-cli-resources-http-commands-2026-12-29|December 29, 2026 · API resources and HTTP commands]]\n\n- [[raw/stripe-cli-resources-http-commands-2026-11-07|Stripe CLI resource and HTTP commands, 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "| xargs -I % -p stripe delete /v1/subscriptions/% --confirm",
+          "location": "L305"
+        },
+        {
+          "text": "Use `${pi_jenny_rosen:payment_method_types.0}` to access an item in a list by its index (here, the first item).",
+          "location": "L499"
+        },
+        {
+          "text": "If a later step references a skipped step, the fixture fails at that step.",
+          "location": "L546"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2581-route",
+            "target_path": "wiki/concepts/stripe-cli.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-cli-resources-http-commands#December 29, 2026 · API resources and HTTP commands|API resources and HTTP commands]] — Stripe CLI website reference for resource and HTTP commands, subscription cancellation prompts and JSON fixture dependencies.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-cli-resources-http-commands-2026-12-29.md",
+      "raw_sha256": "0038bf4868b01fb3b348d86983e0d9dc5708fb9b4fe02caa796ed987c34b38aa",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 305,
+          "text": "| xargs -I % -p stripe delete /v1/subscriptions/% --confirm"
+        },
+        {
+          "line": 499,
+          "text": "Use `${pi_jenny_rosen:payment_method_types.0}` to access an item in a list by its index (here, the first item)."
+        },
+        {
+          "line": 546,
+          "text": "If a later step references a skipped step, the fixture fails at that step."
+        }
+      ],
+      "summary": "Use Stripe CLI resource commands for supported operations on a particular resource, HTTP commands for direct API requests, and JSON fixtures for ordered requests that reuse earlier responses. Skipping a named fixture step causes the fixture to fail when a later step references it.",
+      "details": "- `get` accepts an object ID or path. GET list requests accept a `--limit` value of 1–100, default 10, and use object-ID cursors for pagination. `post` takes a create or update path and `delete` takes a deletion path. HTTP requests default to a sandbox. `--live` selects live requests and `--confirm` skips the CLI warning prompt.\n- Fixture queries use `${name:json_path}` in paths or parameters. Check dependencies before using `--skip` with a step name. With `expected_error_type` set, a matching error allows subsequent requests to run and a mismatched error fails the fixture.",
+      "change": "On 2026-11-07, the past-due subscription example used `stripe delete /subscriptions/%`. On 2026-12-29 it uses `stripe delete /v1/subscriptions/% --confirm`, retaining `xargs -p` while bypassing the CLI prompt (both captures, lines 300–305 and 434–435). The November list example omitted the required `$` and used `#` for an index. December shows `${pi_jenny_rosen:payment_method_types.0}` for the first item and simplifies the nested Customer path to `address.country` (both, lines 495–499). December also explains failure at a later reference to a skipped step and adds running messages to the setup output (November lines 545–546 and 595–599, December lines 545–546 and 595–602). The resource and HTTP command choices and expected-error rules stayed the same (both, lines 7–24 and 525–526).",
+      "locator": "2026-12-29 lines 7–39, 113–167, 300–305, 308–348, 419–471, 484–546 and 550–602.",
+      "caption": "Stripe CLI website reference for resource and HTTP commands, subscription cancellation prompts and JSON fixture dependencies.",
+      "definition": "",
+      "answers": [
+        "Use Stripe CLI resource help to choose a supported operation, or use `get` with an ID or path, `post` with a create or update path, and `delete` with a deletion path. GET list requests accept a `--limit` value of 1–100, default 10. HTTP requests default to a sandbox, `--live` selects live requests and `--confirm` bypasses the CLI warning prompt (2026-12-29 lines 7–39, 113–167, 308–348 and 419–471). For ordered requests, pass a JSON file to `stripe fixtures`. A later reference to a skipped named step fails at that later step. With `expected_error_type` set, a matching error permits continuation and a different error type fails the fixture (lines 484–546).",
+        "The 2026-11-07 past-due subscription example used `/subscriptions/%` without `--confirm`. The 2026-12-29 example uses `/v1/subscriptions/% --confirm`, skipping Stripe CLI confirmation while retaining `xargs -p` (both dates, lines 300–305 and 434–435). December replaces November’s list illustration missing `$` with `${pi_jenny_rosen:payment_method_types.0}` for the first item, changes the nested Customer example to `address.country` and explains that a later reference to a skipped step fails there (both dates, lines 495–499 and 545–546). December adds running messages to November’s setup output, which does not establish payment success (2026-11-07 lines 595–599, 2026-12-29 lines 595–602). Resource and HTTP command choices, sandbox defaults and expected-error matching stayed the same (both dates, lines 7–24, 154–155, 338–339, 449–450 and 525–526)."
+      ]
+    },
+    "review": {
+      "job_id": "S2581",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The current chapter and both standalone answers accurately reflect both dated captures. They preserve command scope, pagination bounds, sandbox defaults, confirmation behavior and fixture failure conditions. The comparison distinguishes revised examples and output from changed runtime behavior. All three quotes match their current line numbers. The reciprocal link targets the correct dated chapter and accurately describes its scope. The local checks reported no findings, and the independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2581-route"
+      ]
+    },
+    "review_sha256": "e0947c15e69296cd4425416f136264f1637b7699e6294b5f96e41de6f27f45ba",
+    "worker_sha256": "aaee06d8d4126ed5079b022d8003d81f033600d7ded5f1ad524a9964c503e62a",
+    "baseline": "6a32de831c9067f8d986f00ce719dcfcc7eb1015d994c484bca55228f900656c"
+  }
+}

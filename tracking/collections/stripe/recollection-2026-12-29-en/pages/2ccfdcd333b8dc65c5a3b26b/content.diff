@@ -1,0 +1,85 @@
+--- raw/stripe-payments-bacs-debit-save-bank-details-2026-11-07.md
++++ raw/stripe-payments-bacs-debit-save-bank-details-2026-12-29.md
+@@ -32,7 +32,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -49,7 +49,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "jenny.rosen@example.com",
+     "display_name": "Jenny Rosen",
+@@ -101,7 +101,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d currency=gbp \
+   -d mode=setup \
+   --data-urlencode "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
+ ```
+@@ -112,6 +113,7 @@
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
++  -d currency=gbp \
+   -d mode=setup \
+   --data-urlencode "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
+ ```
+@@ -129,7 +131,7 @@
+ 
+ ## Retrieve the payment method [Server-side]
+ 
+-After a customer submits their payment details, retrieve the [PaymentMethod](https://docs.stripe.com/payments/payment-methods.md) object. A *PaymentMethod* (PaymentMethods represent your customer's payment instruments, used with the Payment Intents or Setup Intents APIs) stores the customer’s bank account information for future payments. You can retrieve the PaymentMethod synchronously using the `success_url` or asynchronously using *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests).
++After a customer submits their payment details, retrieve the [PaymentMethod](https://docs.stripe.com/payments/payment-methods.md) object. A *PaymentMethod* (PaymentMethods represent your customer's payment instruments, used with the Payment Intents or Setup Intents APIs) stores the customer’s bank account information for future payments. You can retrieve the PaymentMethod synchronously using the `success_url` or asynchronously using *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination).
+ 
+ The decision to retrieve the PaymentMethod synchronously or asynchronously depends on your tolerance for dropoff, as customers might not always reach the `success_url` after a successful payment (for example, it’s possible for them to close their browser tab before the redirect occurs). Using webhooks prevents your integration from experiencing this form of dropoff.
+ 
+@@ -172,7 +174,7 @@
+ Note the value of the `setup_intent` key, which is the ID for the SetupIntent created with the Checkout Session. A [SetupIntent](https://docs.stripe.com/payments/setup-intents.md) is an object used to set up the customer bank account information for future payments. [Retrieve](https://docs.stripe.com/api/setup_intents/retrieve.md) the SetupIntent object with the ID. The returned object contains the `payment_method` ID.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/setup_intents/{{SETUPINTENT_ID}} \
++curl https://api.stripe.com/v1/setup_intents/{{SETUP_INTENT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -201,7 +203,7 @@
+ | `mandate.updated` | Occurs whenever a mandate is rejected, canceled, or reactivated by the Bacs network. Check [mandate.status](https://docs.stripe.com/api/mandates/object.md#mandate_object-status) to determine if the mandate can continue to be used. | Yes, if the new status is `active` |
+ | `payment_method.automatically_updated` | Occurs when a customer’s bank account details change. | Yes |
+ 
+-These events are available in the [Dashboard](https://dashboard.stripe.com/events), but you can set up a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to handle these programmatically.
++These events are available in the [Dashboard](https://dashboard.stripe.com/events), but you can set up a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to handle these programmatically.
+ 
+ ## Test the integration
+ 
+@@ -235,8 +237,8 @@
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d confirm=true \
+   -d amount=100 \
+@@ -249,7 +251,7 @@
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "customer={{CUSTOMER_ID}}" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d confirm=true \

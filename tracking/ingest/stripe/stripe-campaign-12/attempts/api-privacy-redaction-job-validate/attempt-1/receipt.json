@@ -1,0 +1,74 @@
+{
+  "job_id": "api-privacy-redaction-job-validate",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/privacy/redaction-job/validate",
+  "raw_path": "raw/stripe-api-privacy-redaction-job-validate-2026-11-07.md",
+  "raw_sha256": "50eae10227a6f163656bbcc6b3497ffd4bd3d9909637774c6dbc16d106d1cd1c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 41
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Validate a redaction job when it is in a `failed` status.",
+      "location": "raw/stripe-api-privacy-redaction-job-validate-2026-11-07.md:7"
+    },
+    {
+      "text": "after its validation errors are resolved or the job’s `validation_behavior` is changed.",
+      "location": "raw/stripe-api-privacy-redaction-job-validate-2026-11-07.md:9"
+    },
+    {
+      "text": "Once all of the objects are validated, the status of the job will become `ready`.",
+      "location": "raw/stripe-api-privacy-redaction-job-validate-2026-11-07.md:11"
+    },
+    {
+      "text": "If there are any validation errors preventing the job from running, the status will become `failed`.",
+      "location": "raw/stripe-api-privacy-redaction-job-validate-2026-11-07.md:11"
+    },
+    {
+      "text": "Returns the RedactionJob object if successful. Otherwise, returns an error.",
+      "location": "raw/stripe-api-privacy-redaction-job-validate-2026-11-07.md:41"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1008–1014 and Privacy RedactionJob endpoint search",
+      "finding": "Indexes Identity VerificationSession redaction; the separate Privacy RedactionJob validation lifecycle did not surface."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "Lines 14–28",
+      "finding": "Covers the separately scoped irreversible Identity VerificationSession action and its own status field. It is adjacent only."
+    },
+    {
+      "path": "raw/stripe-api-privacy-redaction-job-validation-error-list-2026-11-07.md",
+      "scope": "Full numbered raw lines 1–55, individually read on prior lane assignment",
+      "finding": "Documents the separate job-scoped GET used to list validation errors, including an example validation error. Gives a related diagnostic route."
+    }
+  ],
+  "findings": [
+    "Creating a job starts validating configured object eligibility automatically. The validate action reruns validation on a failed job after error resolution or a change to validation_behavior.",
+    "The named job moves to validating, then ready if all objects are validated or failed if validation errors prevent running.",
+    "POST `/v1/privacy/redaction_jobs/{id}/validate` requires a RedactionJob ID and returns the object on success or an unspecified error otherwise.",
+    "The 2026-10-28.endive example shows a live-marked job in validating and validation_behavior error. It does not show execution of redaction."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The failed-only retry prerequisite and three named states are necessary to recover a Privacy redaction job without mistaking validation for execution.",
+  "proposed_routing": "Add a dated Validate a redaction job source under Stripe Privacy RedactionJob. Link the separate List validation errors diagnostic and keep Identity VerificationSession redaction separate.",
+  "uncertainties": [
+    "The capture does not define validation timing, a complete validation_behavior enum, API errors by cause or the later run lifecycle.",
+    "The sample indicates only that the validation request is in progress."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/privacy/redaction-job/validate documents `POST /v1/privacy/redaction_jobs/{id}/validate` with a required RedactionJob ID. A job automatically begins validation on creation. The action revalidates a failed job after resolving validation errors or changing `validation_behavior`. It moves the job to `validating`, then `ready` when all objects have been validated or `failed` if errors prevent running (raw lines 5-19, raw lines 34-37). The endpoint returns the job on success and an error otherwise. The `2026-10-28.endive` example is marked live and shows `status: validating` and `validation_behavior: error` (raw line 18, raw lines 21-41). The capture does not give detailed errors, validation timing or redaction execution (raw lines 7-11, raw lines 34-41).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/privacy/redaction-job/validate under Privacy RedactionJob validation. The wiki’s Identity VerificationSession redaction route uses a different resource and lifecycle. This reference provides factual failed-job revalidation conditions and the validating, ready and failed transitions. Link the separately captured validation-error listing for diagnostics. Preserve automatic validation at creation and the distinction between successful request, successful validation and actual redaction. The versioned example illustrates validating only (raw lines 5-19, raw lines 21-41)."
+  }
+}

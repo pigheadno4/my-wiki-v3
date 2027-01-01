@@ -1,0 +1,700 @@
+--- raw/stripe-payments-sepa-debit-2026-11-07.md
++++ raw/stripe-payments-sepa-debit-2026-12-29.md
+@@ -2,150 +2,295 @@
+ 
+ Learn about Single Euro Payments Area (SEPA) Direct Debit, a common payment method in the European Union.
+ 
+-The [Single Euro Payments Area (SEPA)](https://en.wikipedia.org/wiki/Single_Euro_Payments_Area) is an initiative of the European Union to simplify payments within and across member countries. They established and enforced banking standards to allow for the direct debiting of every EUR-denominated bank account within the SEPA region. Stripe currently supports the [SEPA Direct Debit Core scheme](https://www.europeanpaymentscouncil.eu/what-we-do/epc-payment-schemes/sepa-direct-debit/sepa-direct-debit-core-rulebook-and-implementation) and not the SEPA Direct Debit B2B scheme. The Core scheme supports both business and personal bank accounts.
+-
+-To debit an account, businesses must collect their customer’s name and bank account number in IBAN format. For payments from IBANs outside the European Economic Area (EEA), you must also collect the customer’s billing address, including `city`, `postal_code`, `line1`, and `country`. During the payment flow, customers must accept a mandate that gives the business an authorization to debit the account. Stripe is able to generate this mandate for businesses to present to their customers. Locate the ID of the mandate used for this payment on the Charge under the [payment_method_details.sepa_debit.mandate](https://docs.stripe.com/api/charges/object.md#charge_object-payment_method_details-sepa_debit-mandate) property. Then, use the mandate ID to [retrieve the Mandate](https://docs.stripe.com/api/mandates/retrieve.md).
+-
+-For information on payment method transaction fees, refer to [pricing details](https://stripe.com/pricing/local-payment-methods#sepa-direct-debit).
+-
+-SEPA Direct Debit is a [reusable](https://docs.stripe.com/payments/payment-methods.md#usage), [delayed notification](https://docs.stripe.com/payments/payment-methods.md#payment-notification) payment method.
+-
+-SEPA Direct Debit transactions have a limit of 10,000 EUR each. For new users, there’s an additional weekly limit of 10,000 EUR, which quickly increases as you process more SEPA direct debit payments. If you need higher limits, [contact support.](https://support.stripe.com/contact)
+-
+-#### Payment method properties
+-
+-- **Customer locations**
+-
+-  EU
+-
+-- **Payment method family**
+-
+-  Bank debit
+-
+-- **Connect support**
+-
+-  [Yes](https://docs.stripe.com/payments/sepa-debit.md#connect)
+-
+-- **Presentment currency**
+-
+-  EUR
+-
+-- **Recurring Payments**
+-
+-  Yes
+-
+-- **Payout timing**
+-
+-  6 business days
+-
+-- **Dispute support**
+-
+-  [Yes](https://docs.stripe.com/payments/sepa-debit.md#disputed-payments)
+-
+-- **Manual capture support**
+-
+-  No
+-
+-- **Payment confirmation**
+-
+-  Business-initiated
+-
+-- **Refunds / Partial refunds**
+-
+-  [Yes / Yes](https://docs.stripe.com/payments/sepa-debit.md#refunds)
+-
+-#### Business locations
+-
+-Stripe accounts in the following countries can accept SEPA Direct Debit payments:
+-
+-- AT
+-- AU
+-- BE
+-- BG
+-- CA
+-- CH
+-- CY
+-- CZ
+-- DE
+-- DK
+-- EE
+-- ES
+-- FI
+-- FR
+-- GB
+-- GI
+-- GR
+-- HK
+-- HR
+-- HU
+-- IE
+-- IT
+-- JP
+-- LI
+-- LT
+-- LU
+-- LV
+-- MT
+-- MX
+-- NL
+-- NO
+-- NZ
+-- PL
+-- PT
+-- RO
+-- SE
+-- SG
+-- SI
+-- SK
+-- US
+-
+-#### Product support
+-
+-- Connect
+-- Checkout
+-- Payment Links
+-- Subscriptions
+-- Invoicing
+-- Elements1
+-
+-1Express Checkout Element doesn’t support SEPA Direct Debit.
+-
+-## Verification Requirements
+-
+-Using SEPA Direct Debit requires you to complete additional [identity verification](https://support.stripe.com/questions/common-questions-about-stripe-identity#how-verification-works) steps. We prompt you to complete these steps after you request access from the [Payment methods settings](https://dashboard.stripe.com/settings/payment_methods). If you require further assistance, please [contact support](https://support.stripe.com/contact).
+-
+-## Payment flow 
+-![](https://b.stripecdn.com/docs-statics-srv/assets/checkout.4af16ecfd4f0a3f4044c56d6100c4a42.svg)
+-
+-*Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) selects SEPA Direct Debit at checkout
+-![](https://b.stripecdn.com/docs-statics-srv/assets/account-info.6df4a503f8d05d1d9ddd20a6f15172df.svg)
+-
+-Customer provides full name, IBAN, and authorizes mandate
+-![](https://b.stripecdn.com/docs-statics-srv/assets/success.1ee3b6d34d944693e654e84f6d1be9f3.svg)
+-
+-Customer gets notification that the payment is complete
+-
+-## Get started 
+-
+-You don’t have to integrate SEPA Direct Debit and other payment methods individually. If you use our front-end products, Stripe automatically determines the most relevant payment methods to display. Go to the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods) and enable SEPA Direct Debit. To get started with one of our hosted UIs, follow a quickstart:
+-
+-- [Checkout](https://docs.stripe.com/checkout/quickstart.md): Our prebuilt, hosted checkout page.
+-- [Elements](https://docs.stripe.com/payments/quickstart.md): Our drop-in UI components.
+-
+-### Other payment products
+-
+-The following Stripe products also let you add SEPA Direct Debit from the Dashboard:
+-
+-- [Invoicing](https://docs.stripe.com/invoicing/no-code-guide.md)
+-- [Payment Links](https://docs.stripe.com/payment-links.md)
+-- [Subscriptions](https://docs.stripe.com/billing/subscriptions/overview.md)
+-
+-If you prefer to manually list payment methods or want to save SEPA Direct Debit details for future payments, see the following guides:
+-
+-- [Manually configure SEPA Direct Debit as a payment](https://docs.stripe.com/payments/sepa-debit/accept-a-payment.md)
++The [Single Euro Payments Area (SEPA)](https://en.wikipedia.org/wiki/Single_Euro_Payments_Area) is a European Union initiative that simplifies EUR-denominated bank debits within and across participating countries. Stripe supports the [SEPA Direct Debit Core scheme](https://www.europeanpaymentscouncil.eu/what-we-do/epc-payment-schemes/sepa-direct-debit/sepa-direct-debit-core-rulebook-and-implementation) for business and personal bank accounts. Stripe doesn’t support the SEPA Direct Debit B2B scheme.
++
++To debit a bank account, collect the customer’s name and IBAN. For IBANs outside the European Economic Area (EEA), also collect the customer’s billing address, including `city`, `postal_code`, `line1`, and `country`. The customer must accept a mandate that authorizes the debit.
++Payment method family: Bank debits
++Single-use or reusable: Reusable
++Payment method activation: Approval required
++Payment confirmation timing: At least 6 business days after submission
++Settlement timing: Standard payout schedule
++Pricing: https://stripe.com/en-us/pricing/local-payment-methods#sepa-direct-debit
++## Eligibility and availability 
++
++### Account eligibility
++Business location: AT, AU, BE, BG, CA, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GI, GR, HK, HR, HU, IE, IT, JP, LI, LT, LU, LV, MT, MX, NL, NO, NZ, PL, PT, RO, SE, SG, SI, SK, US
++Business model: ✓ B2B, ✓ B2C
++Business category: View list of prohibited and restricted business categories
++Stripe’s [Prohibited and restricted businesses](https://stripe.com/restricted-businesses) list applies to SEPA Direct Debit, which also has additional restrictions. [View prohibited and restricted business categories](https://docs.stripe.com/payments/sepa-debit.md#prohibited-and-restricted-business-categories).
++
++Your account might be reviewed after activation to confirm eligibility. While SEPA Direct Debit doesn’t enforce any additional website requirements, make sure that you provide a website that meets the [Stripe account activation requirements](https://support.stripe.com/questions/business-website-for-account-activation-faq). If Stripe restricts your SEPA Direct Debit capability, [contact Stripe support](https://support.stripe.com/) to appeal the decision.
++
++### Verification requirements 
++
++To use SEPA Direct Debit, you must complete additional [identity verification](https://support.stripe.com/questions/common-questions-about-stripe-identity#how-verification-works). After you request access in [Payment methods settings](https://dashboard.stripe.com/settings/payment_methods), Stripe prompts you to complete the required steps. If you need help, [contact support](https://support.stripe.com/contact).
++
++In addition to the industry and business categories listed in [Prohibited and restricted businesses](https://stripe.com/restricted-businesses), the following MCCs and business categories are prohibited or restricted from using SEPA Direct Debit.
++
++The **MCC / ToS** column shows a *merchant category code* (A Merchant Category Code (MCC) is a four-digit number that classifies the type of goods or services a business offers) or **ToS** for a business category covered by the terms of service.
++
++- **Prohibited**: You can’t use this payment method with these MCCs or business categories.
++- **Restricted**: You might be able to use this payment method with these MCCs or business categories, but you must provide additional information when you create the account.
++
++| MCC / ToS | Description | Type |
++| --- | --- | --- |
++| ToS | Sexually oriented dating websites, sexual accessories, and non-human sex toys | Prohibited |
++| ToS | Payment aggregators that aren’t integrated with Stripe Connect | Prohibited |
++| ToS | Marketing alcohol to people below the legal purchase age | Prohibited |
++| ToS | Functional firearms, harmful ammunition, weapon components and launchers, disguised or special-opening knives, machetes, swords that aren’t replicas, pepper spray, stun guns, and nunchaku | Prohibited |
++| ToS | Products intended to evade or mask drug tests, and drug purity tests or devices | Prohibited |
++| ToS | First-party non-fungible token (NFT) sales | Prohibited |
++| ToS | Concentration accounts | Prohibited |
++| ToS | Physical products intended to circumvent rights-protection mechanisms | Prohibited |
++| ToS | Non-registered nonprofit fundraising: direct accounts with a charitable purpose or with neither a charitable purpose nor a reward; connected accounts with neither a purpose nor a reward | Prohibited |
++| ToS | Political organizations | Prohibited |
++| ToS | Events or services that might include marijuana or cannabidiol (CBD) products | Prohibited |
++| ToS | Phone unlocking services | Prohibited |
++| ToS | Sale of endangered or threatened animals or plants | Prohibited |
++| ToS | Content creation platforms | Restricted |
++| ToS | Direct and connected accounts asking for donations rather than tips for content | Restricted |
++| ToS | Direct and connected accounts soliciting tips without an underlying piece of content | Restricted |
++| ToS | High-value goods, precious metals and gemstones, and cross-border sales of jewelry or low-value precious metals and gemstones | Restricted |
++
++Stripe accounts in the following countries can accept SEPA Direct Debit payments that settle in a supported currency.
++
++AMER: CA, MX, US
++
++EMEA: AT, BE, BG, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GI, GR, HR, HU, IE, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK
++
++APAC: AU, HK, JP, NZ, SG
++
++Customers in the following countries can use SEPA Direct Debit.
++
++EMEA: AT, BE, BG, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GI, GR, HR, HU, IE, IS, IT, LI, LT, LU, LV, MC, MT, NL, NO, PL, PT, RO, SE, SI, SK, SM
++
++### Payment support
++Customer location: AT, BE, BG, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GI, GR, HR, HU, IE, IS, IT, LI, LT, LU, LV, MC, MT, NL, NO, PL, PT, RO, SE, SI, SK, SM
++Presentment currency: EUR
++Cross-border payments: Supported
++### Transaction limits 
++
++Each SEPA Direct Debit transaction has a limit of 10,000 EUR. New users also have an initial weekly limit of 10,000 EUR, which increases as they process more SEPA Direct Debit payments. To request higher limits, [contact support](https://support.stripe.com/contact).
++
++## Capabilities 
++Recurring payments: ✓ Supported
++
++Payment authorizations:
++  ✗ Extended authorizations
++  ✗ Flexible extended authorizations
++  ✗ Incremental authorizations
++  ✗ Decremental authorizations
++  ✗ Reauthorizations
++
++Payment captures:
++  ✗ Manual capture
++  ✗ Partial capture
++  ✗ Multicapture
++  ✗ Overcapture
++
++Refunds:
++  ✓ Full refunds
++  ✓ Partial refunds
++  Submission window: 180 days
++  Processing time: Typically 3–4 business days
++
++Disputes:
++  ✓ Full disputes
++  ✗ Partial disputes
++### Refunds 
++
++Refunds for SEPA Direct Debit must be submitted within 180 days of the original payment. Refunds typically take 3–4 business days to process. If you accidentally debit your customer, contact them immediately to help avoid a payment dispute.
++
++You can’t cancel a SEPA Direct Debit refund. If the charge fails, Stripe cancels the pending refund because the customer’s bank account was never debited.
++
++#### Refund process 
++
++You initiate a full or partial refund through Stripe using the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md). Stripe sends it as a separate credit to the customer’s bank account, not as a reversal.
++
++The credit isn’t explicitly labeled as a refund on the customer’s bank statement. Instead, it references the original payment’s statement descriptor. Notify your customer when you issue a refund so they can identify the credit. Follow the [duplicate-credit guidelines](https://docs.stripe.com/payments/sepa-debit.md#avoid-duplicate-credits) before issuing a refund for a payment that the customer might also dispute with their bank.
++
++#### Tracking refunds 
++
++To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
++
++Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed`. If the customer was debited, Stripe returns the refund amount to your Stripe balance and you must refund the customer using another method.
++
++#### Avoid duplicate credits 
++
++To reduce the risk of a double credit:
++
++- Confirm with your customer that you’re processing the refund so they don’t independently file a dispute with their bank.
++- Tell your customer the expected three- to four-business-day processing time.
++- Issue the refund through Stripe only after the original payment has fully settled.
++
++> Issuing a refund doesn’t prevent a dispute from being processed. A customer can still file a dispute with their bank after receiving a refund, resulting in a double credit against you.
++
++You can issue multiple refunds up to the original payment amount. For refund fees, see [Stripe pricing](https://stripe.com/pricing#sepa-direct-debit). Customers generally receive the funds within 5 business days.
++
++Stripe might temporarily disable refunds for new accounts while reviewing them for fraud prevention. The review typically takes up to 2 business days.
++
++### Disputes 
++
++#### Dispute process 
++
++Customers can dispute a SEPA Direct Debit payment through their bank without providing a reason for up to 8 weeks after the debit. Banks automatically honor these disputes. From 8 weeks to 13 months after the debit, customers can dispute it only as unauthorized. Stripe provides the accepted mandate to the bank on request, but the bank can still determine that the debit was unauthorized.
++
++Stripe doesn’t publish a fixed timeframe between a customer contacting their bank and Stripe receiving or creating the dispute. When we create a dispute, we send a [charge.dispute.created](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) event and deduct the disputed amount and applicable fee from your Stripe balance. The fee varies based on your account’s default *settlement currency* (The settlement currency is the currency your bank account uses).
++
++#### Dispute notifications 
++
++To review a dispute, open the disputed payment in the [Dashboard](https://dashboard.stripe.com/disputes) and view **Dispute details**. The reported reason is also available in the `Dispute` object’s [reason](https://docs.stripe.com/api/disputes/object.md#dispute_object-reason) property, including in the object sent with the [charge.dispute.created](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) event. This property identifies the reported reason category, not necessarily a detailed explanation from the customer. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) before acting on events.
++
++Reason information varies by country. For example, disputed payments in Germany don’t provide additional reason information for privacy reasons.
++
++#### Responding to disputes 
++
++You can’t submit evidence or counter a SEPA Direct Debit dispute through the Dashboard or [Disputes API](https://docs.stripe.com/api/disputes.md). There isn’t a merchant appeal stage for these payment disputes. Contact your customer directly if you want to resolve the situation.
++
++There is no merchant evidence-response deadline because there is no merchant evidence-submission stage for disputes visible to you.
++
++#### Dispute outcomes 
++
++The bank’s dispute decision is final and non-appealable. If you reach an arrangement with your customer and they agree to return the funds, they must make a new payment. The dispute fee isn’t refunded.
++
++A dispute involving a multi-use mandate might deactivate the mandate. After a dispute, check the mandate’s status and collect new mandate acceptance if it’s inactive.
++
++> If you proactively issue a refund while the customer’s bank initiates a dispute, the customer might receive two credits for the same transaction. Follow the [refund guidelines](https://docs.stripe.com/payments/sepa-debit.md#refunds) to reduce this risk.
++
++### Mandates 
++
++Before creating a SEPA Direct Debit payment, collect the customer’s acceptance of a mandate that authorizes Stripe to debit their account on your behalf. The mandate can authorize a one-time or recurring debit.
++
++#### What customers authorize 
++
++By accepting the mandate, the customer authorizes your business and Stripe to send debit instructions to their bank. They also authorize their bank to debit the account according to those instructions. The customer’s refund rights remain subject to their agreement with their bank.
++
++#### Collect mandates 
++
++Checkout and the Payment Element automatically display the required mandate terms and record the customer’s acceptance. If you build a custom payment flow, display the current approved SEPA authorization language before confirming the payment:
++
++Display the following standard authorization text for your customer to implicitly sign the mandate.
++
++Replace *Rocket Rides* with your company name.
++
++#### de
++
++Durch Angabe Ihrer Zahlungsinformationen und der Bestätigung der vorliegenden Zahlung ermächtigen Sie (A)  und Stripe, unseren Zahlungsdienstleister, Ihrem Kreditinstitut Anweisungen zur Belastung Ihres Kontos zu erteilen, und (B) Ihr Kreditinstitut, Ihr Konto gemäß diesen Anweisungen zu belasten. Im Rahmen Ihrer Rechte haben Sie, entsprechend den Vertragsbedingungen mit Ihrem Kreditinstitut, Anspruch auf eine Rückerstattung von Ihrem Kreditinstitut. Eine Rückerstattung muss innerhalb von 8 Wochen ab dem Tag, an dem Ihr Konto belastet wurde, geltend gemacht werden. Eine Erläuterung Ihrer Rechte können Sie von Ihrem Kreditinstitut anfordern. Sie erklären sich einverstanden, Benachrichtigungen über künftige Belastungen bis spätestens 2 Tage vor dem Buchungsdatum zu erhalten.
++
++#### en
++
++By providing your payment information and confirming this payment, you authorise (A)  and Stripe, our payment service provider, to send instructions to your bank to debit your account and (B) your bank to debit your account in accordance with those instructions. As part of your rights, you’re entitled to a refund from your bank under the terms and conditions of your agreement with your bank. A refund must be claimed within 8 weeks starting from the date on which your account was debited. Your rights are explained in a statement that you can obtain from your bank. You agree to receive notifications for future debits up to 2 days before they occur.
++
++#### es
++
++Al proporcionar sus datos de pago y confirmar este pago, usted autoriza a (A)  y Stripe, nuestro proveedor de servicios de pago, a enviar instrucciones a su banco para realizar un débito en su cuenta y (B) a su banco a realizar un cargo en su cuenta de conformidad con dichas instrucciones. Como parte de sus derechos, usted tiene derecho a un reembolso de su banco conforme a los términos y condiciones del contrato con su banco. El reembolso debe reclamarse en un plazo de 8 semanas a partir de la fecha en la que se haya efectuado el cargo en su cuenta. Sus derechos se explican en un extracto que puede obtener en su banco. Usted acepta recibir notificaciones de futuros débitos hasta 2 días antes de que se produzcan.
++
++#### fi
++
++Antamalla maksutiedot ja vahvistamalla tämän maksun, valtuutat (A)  ja Stripen, maksupalveluntarjoajamme, lähettämään ohjeet pankille tilisi veloittamiseksi ja (B) pankkisi veloittamaan tiliäsi kyseisten ohjeiden mukaisesti. Oikeuksiesi mukaisesti olet oikeutettu maksun palautukseen pankilta, kuten heidän kanssaan tekemässäsi sopimuksessa ja sen ehdoissa on kuvattu. Maksun palautus on lunastettava 8 viikon aikana alkaen päivästä, jolloin tiliäsi veloitettiin. Oikeutesi on selitetty pankilta saatavissa olevassa lausunnossa. Hyväksyt vastaanottamaan ilmoituksia tulevista veloituksista jopa kaksi päivää ennen niiden tapahtumista.
++
++#### fr
++
++En fournissant vos informations de paiement et en confirmant ce paiement, vous autorisez (A)  et Stripe, notre prestataire de services de paiement et/ou PPRO, son prestataire de services local, à envoyer des instructions à votre banque pour débiter votre compte et (B) votre banque à débiter votre compte conformément à ces instructions. Vous avez, entre autres, le droit de vous faire rembourser par votre banque selon les modalités et conditions du contrat conclu avec votre banque. La demande de remboursement doit être soumise dans un délai de 8 semaines à compter de la date à laquelle votre compte a été débité. Vos droits sont expliqués dans une déclaration disponible auprès de votre banque. Vous acceptez de recevoir des notifications des débits à venir dans les 2 jours précédant leur réalisation.
++
++#### it
++
++Fornendo i dati di pagamento e confermando il pagamento, l’utente autorizza (A)  e Stripe, il fornitore del servizio di pagamento locale, a inviare alla sua banca le istruzioni per eseguire addebiti sul suo conto e (B) la sua banca a effettuare addebiti conformemente a tali istruzioni. L’utente, fra le altre cose, ha diritto a un rimborso dalla banca, in base a termini e condizioni dell’accordo sottoscritto con l’istituto. Il rimborso va richiesto entro otto settimane dalla data dell’addebito sul conto. I diritti dell’utente sono illustrati in una comunicazione riepilogativa che è possibile richiedere alla banca. L’utente accetta di ricevere notifiche per i futuri addebiti fino a due giorni prima che vengano effettuati.
++
++#### nl
++
++Door je betaalgegevens door te geven en deze betaling te bevestigen, geef je (A)  en Stripe, onze betaaldienst, toestemming om instructies naar je bank te verzenden om het bedrag van je rekening af te schrijven, en (B) geef je je bank toestemming om het bedrag van je rekening af te schrijven conform deze aanwijzingen. Als onderdeel van je rechten kom je in aanmerking voor een terugbetaling van je bank conform de voorwaarden van je overeenkomst met de bank. Je moet terugbetalingen binnen acht weken claimen vanaf de datum waarop het bedrag is afgeschreven van je rekening. Je rechten worden toegelicht in een overzicht dat je bij de bank kunt opvragen. Je gaat ermee akkoord meldingen te ontvangen voor toekomstige afschrijvingen tot twee dagen voordat deze plaatsvinden.
++
++​​Setting up a payment method or confirming a PaymentIntent creates the accepted mandate. As the customer has implicitly signed the mandate, you must communicate these terms in your form or through email.
++
++See [Accept a SEPA Direct Debit payment](https://docs.stripe.com/payments/sepa-debit/accept-a-payment.md) for collection requirements.
++
++#### Manage mandates 
++
++Retrieve the mandate ID from [Charge.payment_method_details.sepa_debit.mandate](https://docs.stripe.com/api/charges/object.md#charge_object-payment_method_details-sepa_debit-mandate), then use it to [retrieve the Mandate](https://docs.stripe.com/api/mandates/retrieve.md). Mandate details aren’t available in the Dashboard.
++
++#### Cancel mandates 
++
++Customers can revoke a mandate by contacting you or their bank. Revoking a mandate prevents future debits. Stripe learns about a bank-side revocation when a payment attempt fails. Stripe then marks the mandate as inactive and sends a `mandate.updated` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event.
++
++To prevent future use of the payment method, detach the `PaymentMethod` from the `Customer` in the Dashboard or with the [PaymentMethods API](https://docs.stripe.com/api/payment_methods/detach.md). Future payments require a new mandate.
++
++### Failed payments 
++
++SEPA Direct Debit payments can fail because of insufficient funds, closed or restricted accounts, invalid bank details, revoked or missing authorization, or bank processing errors. Most failures occur within 6 business days after initiation. In rare cases, a payment can fail later and appear as a [dispute](https://docs.stripe.com/payments/sepa-debit.md#disputed-payments).
++
++> Wait at least 6 business days before treating a SEPA Direct Debit payment as successful.
++
++Use `Charge.failure_code` and `Charge.failure_message` to determine why a payment failed. If the payment fails after a delay, Stripe immediately deducts the payment amount from your Stripe balance.
++
++| Failure code | Explanation | Next step |
++| --- | --- | --- |
++| `refer_to_customer` | The bank didn’t provide a detailed reason. | Contact the customer for more information. |
++| `insufficient_funds` | The account lacks sufficient funds. | Ask the customer to fund the account, then retry. |
++| `debit_disputed` | The customer asked their bank to refund the payment. | Resolve the dispute with the customer before retrying. |
++| `authorization_revoked` | The customer revoked authorization. | Collect a new mandate before retrying. |
++| `debit_not_authorized` | The debit has no authorized mandate. | Collect a new mandate before retrying. |
++| `account_closed` | The bank account is closed. | Collect new account details. |
++| `bank_account_restricted` | The bank or customer blocked Direct Debits. | Ask the customer to resolve the restriction before retrying. |
++| `debit_authorization_not_match` | Mandate information is missing or incorrect. | Collect a new mandate before retrying. |
++| `recipient_deceased` | The mandate might belong to a deceased account holder. | Verify the customer’s status before proceeding. |
++| `branch_does_not_exist` | The bank branch associated with the IBAN doesn’t exist. | Collect new bank details. |
++| `incorrect_account_holder_name` | Account holder information is missing or incorrect. | Collect a new mandate using the name and address on the bank account. |
++| `invalid_account_number` | The IBAN is incorrect. | Collect corrected bank details. |
++| `generic_could_not_process` | Stripe can’t identify a specific failure reason. | [Contact support](https://support.stripe.com/contact). |
++
++## Stripe product support 
++Checkout UIs:
++  ✓ Full page (Recommended)
++  ✓ Payment Links
++  ✓ Embedded form
++  ✓ Payment Element
++  ✗ Express Checkout Element
++  ✗ Payment Method Messaging Element
++  ✓ In-app payments
++
++APIs:
++  ✓ Checkout Sessions (Recommended)
++  ✓ Payment Intents
++  ✓ Payment Intents with setup_future_usage
++  ✓ Setup Intents
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✓ Subscriptions
++  ✓ Invoicing
++  ✓ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✓ Connect
++### Integration guides 
++
++Use one of these guides to integrate SEPA Direct Debit:
++
++- [Accept a SEPA Direct Debit payment](https://docs.stripe.com/payments/sepa-debit/accept-a-payment.md)
+ - [Save SEPA Direct Debit details for future payments](https://docs.stripe.com/payments/sepa-debit/set-up-payment.md)
+-
+-## Timing
++- [Use Checkout](https://docs.stripe.com/checkout/quickstart.md)
++- [Elements quickstart](https://docs.stripe.com/payments/quickstart.md)
++- [Use Invoicing](https://docs.stripe.com/invoicing/no-code-guide.md)
++- [Use Payment Links](https://docs.stripe.com/payment-links.md)
++- [Use Subscriptions](https://docs.stripe.com/billing/subscriptions/overview.md)
++
++### Fraud protection 
++
++[Stripe Radar](https://stripe.com/radar) provides fraud protection for SEPA Direct Debit without additional development. Radar screens SEPA Direct Debit transactions in real time. Radar is on by default for [supported payment methods](https://docs.stripe.com/radar/supported-payment-methods.md).
++
++### Billing retries 
++
++Enable [Direct Debit retries](https://docs.stripe.com/billing/revenue-recovery/smart-retries.md#direct-debit-retries) to have Stripe automatically retry failed Direct Debit payments caused by insufficient funds. You can turn on retries for [recurring subscription invoices](https://dashboard.stripe.com/revenue_recovery/retries), [one-off invoices](https://dashboard.stripe.com/settings/billing/invoices/general), or both.
++
++Stripe can automatically retry each failed SEPA Direct Debit payment a maximum of 2 times, no more than 30 days after the original payment attempt. These limits differ from card retries because SEPA Direct Debit payments are asynchronous and can take several business days to complete.
++
++Debit failure fees aren’t charged for retry attempts that we initiate automatically.
++
++## Timing 
+ 
+ With SEPA Direct Debit, it can take several business days for funds to become available in your Stripe balance. The number of business days it takes for funds to become available is called the settlement timing. Payments are generally submitted on the same day that they’re created, but are processed on the following business day if they’re created on a non-business day or after the cutoff time.
+ 
+@@ -157,191 +302,70 @@
+ | --- | --- | --- | --- |
+ | Standard Settlement | T+6 at 00:00 UTC | T+6 at 00:00 UTC | 10:30 CET |
+ 
+-## Debit notification emails
+-
+-The [SEPA Direct Debit rulebook](https://www.europeanpaymentscouncil.eu/index.cfm/sepa-direct-debit/sepa-direct-debit-core-scheme-sdd-core) requires that you notify your customer each time you debit their account. For this case, by default, Stripe automatically sends the customer an email.
+-
+-> When processing SEPA Direct Debit payments using the Stripe [Creditor ID](https://docs.stripe.com/payments/sepa-debit.md#creditor-identifiers-creditor-id), debit notification emails are always sent automatically by Stripe.
+-
+-If you decide to send your customer a custom notification:
+-
+-- Turn off Stripe emails in the [Stripe Dashboard email settings](https://dashboard.stripe.com/account/emails). However, if you use the Sources API, you can only control emails using [mandate.notification_method](https://docs.stripe.com/api/sources/update.md#update_source-mandate-notification_method) (for more information, see [notifying customers of recurring payments](https://docs.stripe.com/sources/sepa-debit.md#notifying-customers-of-recurring-payments)).
+-- Use the [payment_intent.processing](https://docs.stripe.com/api/events/types.md#event_types-payment_intent.processing) event to trigger debit initiation emails.
+-- The email must include:
+-  - The last 4 digits of the debtor’s bank account
+-  - The mandate reference (`sepa_debit[reference]` on the Mandate)
+-  - The amount to be debited
+-  - Your SEPA creditor identifier
+-  - Your contact information
+-- It’s standard to send notifications at least 14 calendar days before you create a payment. However, SEPA rules let you send notifications closer to the payment date—just make sure your mandate clearly states when customers can expect to receive a notification. The mandate provided by Stripe specifies this can happen up to two calendar days in advance of future payments, allowing you to send notifications at payment creation. For recurring payments of the same amount (for example, a *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) of a fixed amount), you can indicate multiple upcoming debits with corresponding dates in a single notice.
+-
+-## Connect
+-
+-To use SEPA Direct Debits in a *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) integration, you must enable SEPA Direct Debit on your platform and request the `sepa_debit_payments` capability for your connected accounts.
+-
+-### Mandates and on_behalf_of 
+-
+-You must collect a mandate for each connected account that you process destination charges [on_behalf_of](https://docs.stripe.com/connect/charges.md#on_behalf_of) because the connected account is the *merchant of record* (The legal entity responsible for facilitating the sale of products to a customer that handles any applicable regulations and liabilities, including sales taxes. In a Connect integration, it can be the platform or a connected account) for the transactions.
+-
+-You can’t clone SEPA direct debit payment methods and their mandates to connected accounts for use with destination charges. You must create a new `PaymentIntent` or `SetupIntent` with `on_behalf_of` set to the connected account to collect a new mandate authorization from the customer.
+-
+-## Creditor Identifiers (Creditor ID)
+-
+-A SEPA Creditor Identifier (Creditor ID) is an ID associated with each SEPA Direct Debit payment that identifies the company requesting the payment. While companies might have multiple creditor identifiers, each creditor identifier is unique and allows your customers to easily identify the debits on their account.
+-
+-By default, your Stripe account is configured to use a Stripe Creditor ID when collecting SEPA Direct Debit Payments. The Creditor Name that appears on bank statements is determined by the following order of priority:
+-
+-1. Your business name or legal entity name. For Connect, Stripe defaults to using the connected account’s business name if available. If not, Stripe uses the platform account’s business name.
+-2. Your Stripe account’s custom [statement descriptor](https://docs.stripe.com/get-started/account/statement-descriptors.md). For Connect accounts, Stripe defaults to the connected account’s statement descriptor if available. If not, Stripe uses the platform account’s descriptor.
+-3. A default Stripe name (for example, “Stripe Technologies Europe Ltd”)
+-
+-We recommend:
+-
+-- Configuring a recognizable statement descriptor to help customers identify payments and reduce the risk of disputes.
+-- If you’re based in the EU, use your own Creditor ID to both reduce dispute rates and improve your customer experience. You can configure your own Creditor ID on the [Payment Method Settings](https://dashboard.stripe.com/settings/payment_methods) page in the Dashboard.
+-- If you’re using the Stripe Creditor ID, use [Stripe Checkout](https://docs.stripe.com/payments/checkout.md) to collect mandates from your customers for SEPA Direct Debits.
+-
+-> After you’ve collected live SEPA Direct Debit payments on your account, you can’t change your Creditor ID in the Dashboard. If you need help with this issue, contact [Stripe support](https://support.stripe.com/contact) for information about migrating to a new Creditor ID.
+-
+-### Creditor identifiers and Connect
+-
+-The charge type of Connect payments changes the creditor identifier and name which appear on the customer’s bank statement.
+-
+-| Charge type | Creditor ID taken from |
+-| --- | --- |
+-| [Direct](https://docs.stripe.com/connect/direct-charges.md) | Connected Account |
+-| [Destination](https://docs.stripe.com/connect/destination-charges.md) | Platform |
+-| [Separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md) | Platform |
+-| Destination ([on_behalf_of](https://docs.stripe.com/connect/destination-charges.md#settlement-merchant)) | Connected Account |
+-| Separate charge and transfer ([on_behalf_of](https://docs.stripe.com/connect/separate-charges-and-transfers.md#settlement-merchant)) | Connected Account |
+-
+-## Mandates
+-
+-Before you can create a SEPA Direct Debit payment, businesses must collect a mandate that authorizes Stripe to debit the account on their behalf. Instructions for collecting mandate acceptance can be found on the [Accept a payment](https://docs.stripe.com/payments/sepa-debit/accept-a-payment.md) page.
+-
+-Customers can request the cancellation of a mandate at any time. To cancel a mandate, a customer must either reach out to the party they established the mandate with, or to their bank. Canceling a mandate invalidates any future debit requests that you issue using this mandate. If you want to accept additional payments from your customer, you need to establish a new mandate with them. Stripe only learns about a canceled SEPA mandate when a payment attempt fails, after which Stripe sets the mandate as inactive and sends a `mandate.updated` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event.
+-
+-### Mandate cancellation
+-
+-Mandate cancellation makes sure that no further debit requests can be made using the canceled mandate. When a customer requests cancellation through the party they established it with or directly through their bank, it renders any future debit requests associated with that mandate invalid. You can also cancel active mandates by detaching the payment methods and sources associated with them. You can detach a payment method by deleting it from the Customer view in the Stripe Dashboard or by using the [Detach a Payment Method method](https://docs.stripe.com/api/payment_methods/detach.md).
+-
+-## Failed payments
+-
+-SEPA Direct Debit payments can fail for various reasons, such as insufficient funds, closed accounts, or missing authorization.
+-
+-### Payment timing and failures
+-
+-Most SEPA Direct Debit payment failures occur within 6 business days of initiation. The following timeline describes how payments are processed:
+-
+-**Submission phase (1-2 business days)**
+-
+-- Your payment is submitted to the customer’s bank.
+-- Payments created before the daily cutoff time (10:30 CET) are submitted the same day.
+-- Payments made after the cutoff are submitted the following business day.
+-
+-**Refusal window (5 business days)**
+-
+-- After submission, there is a 5-business-day period (the “refusal window”) during which the customer’s bank can reject the payment. This is when most failures occur.
+-- The bank can return the payment during this period.
+-
+-**Final settlement**
+-
+-- After the refusal window, the payment appears as successful.
+-- In rare cases, payments can still fail after this point and appear as [disputes](https://docs.stripe.com/payments/sepa-debit.md#disputed-payments).
+-
+-> Wait at least 6 business days before considering a SEPA Direct Debit payment as successful.
+-
+-### Understand failure information
+-
+-When a payment fails, Stripe provides detailed information to help you understand the issue. The `failure_code` field on the `Charge` indicates the specific reason for the failure, and the `failure_message` field provides a more detailed description of why the payment failed. Stripe immediately removes funds from your Stripe balance after failures.
+-
+-The following table lists the possible SEPA Direct Debit failure codes with recommended next steps.
+-
+-| Failure code | Explanation | Next steps |
+-| --- | --- | --- |
+-| refer_to_customer | We don’t have detailed information about the payment failure because your customer’s bank didn’t provide a reason code. | Reach out to your customer for additional information. |
+-| insufficient_funds | The payment process can’t be completed because your customer’s bank account lacks the necessary funds. | Reach out to your customer to verify that they have the required funds, then retry the transaction. |
+-| debit_disputed | Your customer requested that their bank refund this payment. | Reach out to your customer to resolve any dispute, then retry the transaction. |
+-| authorization_revoked | Your customer revoked their authorization and refused this payment. | Reach out to your customer to understand the reasons for this revocation, then collect a new mandate and retry the transaction. |
+-| debit_not_authorized | The payment lacks an authorized mandate. | Collect a new mandate and retry the transaction. |
+-| account_closed | The payment can’t be processed because your customer’s bank account is closed. | Reach out to your customer for new account details, then try the transaction again. |
+-| bank_account_restricted | The payment can’t be processed because your customer’s bank has blocked Direct Debits, due to either the bank’s actions or your customer’s. | Reach out to your customer to understand the reason for the block. If the bank unblocks the account, attempt the transaction again. |
+-| debit_authorization_not_match | The transaction can’t be processed due to missing or incorrect mandate information. | Collect a new mandate from your customer, then attempt the transaction again. |
+-| recipient_deceased | The mandate was set up on the account of a possibly deceased individual. | Verify your customer’s status before proceeding further. |
+-| branch_does_not_exist | The payment can’t be processed because the bank branch associated with your customer’s IBAN doesn’t exist. | Reach out to your customer to provide new bank details, then attempt the transaction again. |
+-| incorrect_account_holder_name | The transaction can’t be processed because your customer’s account information is missing or incorrect. | Collect a new mandate and ask your customer to provide their name and address exactly as it appears on their bank account. Then, retry the transaction. |
+-| invalid_account_number | The transaction can’t be processed because the IBAN provided by your customer is incorrect. | Reach out to your customer for correct bank details, then attempt the transaction again. |
+-| generic_could_not_process | Stripe can’t identify a particular reason for the payment failure. | Contact [Support](https://stripe.com/support) for more information. |
+-
+-## Disputes 
+-
+-SEPA Direct Debit provides a dispute process for customers to dispute payments.
+-
+-Customers can dispute a payment through their bank on a “no questions asked” basis up to eight weeks after their account is debited. Any disputes within this period are automatically honored.
+-
+-After eight weeks and up to 13 months, a customer can only dispute a payment with their bank if the debit is considered unauthorized. If this occurs, we provide the bank with the mandate that the customer approved upon request. This doesn’t guarantee cancellation of the dispute. The bank can still decide that the debit was unauthorized and the customer is entitled to a refund.
+-
+-When a dispute is created, Stripe sends a `charge.dispute.created` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event, and deducts the dispute amount and fee from your Stripe balance. The dispute fee varies based on your account’s default *settlement currency* (The settlement currency is the currency your bank account uses).
+-
+-Unlike [credit card disputes](https://docs.stripe.com/disputes.md), SEPA Direct Debit disputes are final and there is no process for appeal. If a customer successfully disputes a payment, you must contact them if you want to resolve the situation. If you come to an arrangement and your customer is willing to return the funds to you, they must make a new payment.
+-
+-In general, each dispute includes the reason for its creation, but this varies from country to country. For example, disputed payments in Germany don’t provide additional information for privacy reasons.
+-
+-If a payment is disputed, and that payment is associated with a multi-use mandate, that mandate could be deactivated. Make sure to check the status of such mandates after a dispute. You have to re-collect mandate acceptance from your customers if their previous mandate is deactivated.
+-
+-> If you proactively issue your customer a refund while the customer’s bank also initiates the dispute process, your customer might receive two credits for the same transaction. Follow the [refund guidelines](https://docs.stripe.com/payments/sepa-debit.md#refunds) to avoid this.
+-
+-## Refunds
+-
+-You can refund SEPA Direct Debit payments for up to 180 days after the original payment. You can refund part of the original payment or the entire amount of the original payment. Refunds are free of charge but the processing fees for the original payment are non-refundable.
+-
+-### Refund timing and processing
+-
+-- Refunds typically take 3-4 business days to process, and funds arrive in the customer’s account within 5 business days.
+-- Refunds must be submitted within 180 days of the original payment.
+-- SEPA refunds appear as credits in the customer’s bank account with a reference to the original payment’s statement descriptor, rather than being explicitly labeled as refunds.
+-
+-### Important considerations
+-
+-Due to longer settlement time periods and extended dispute windows for direct debit transactions, there’s potential for confusion between you, your customer, your customer’s bank, and Stripe. For example, your customer might contact both you and their bank to dispute a payment. If you proactively issue your customer a refund while the customer’s bank also initiates the dispute process, your customer might receive two credits for the same transaction.
+-
+-To reduce the risk of a double refund:
+-
+-- Confirm with your customer that you’re processing the refund, so they don’t independently file a dispute with their bank.
+-- Inform your customer of the expected processing time so they don’t assume the refund failed and escalate to their bank.
+-- Use Stripe to issue the refund after the original payment has fully settled.
+-
+-> Issuing a refund does not prevent a dispute from being processed. A malicious customer can still file a dispute with their bank after receiving a refund, resulting in a double credit against you.
+-
+-New accounts attempting refunds might have refunds temporarily disabled while Stripe reviews the account for fraud prevention. This review typically takes up to 2 business days.
+-
+-## Fraud protection for SEPA with Radar
+-
+-[Stripe Radar](https://stripe.com/radar) provides fraud protection capabilities for SEPA Direct Debits without any additional development time, performing real-time evaluation using machine learning algorithms to help identify and block high-risk transactions. Our machine learning trains specifically for SEPA, so it’s effective at detecting fraud that might be unique to SEPA Direct Debit payments.
+-
+-Radar is on by default for all [supported payment methods](https://docs.stripe.com/radar/supported-payment-methods.md).
+-
+-## Billing Retries 
+-
+-Enable [Direct Debit retries](https://docs.stripe.com/billing/revenue-recovery/smart-retries.md#direct-debit-retries) to have Stripe automatically retry failed Direct Debit payments caused by insufficient funds. You can turn on retries for [recurring subscription invoices](https://dashboard.stripe.com/revenue_recovery/retries), [one-off invoices](https://dashboard.stripe.com/settings/billing/invoices/general), or both.
+-
+-Stripe can automatically retry each failed SEPA Direct Debit payment a maximum of 2 times, no more than 30 days after the original payment attempt. These limits differ from card retries because SEPA Direct Debit payments are asynchronous and can take several business days to complete.
+-
+-Debit failure fees aren’t charged for retry attempts that we initiate automatically.
+-
+-## Prohibited business categories 
+-
+-In addition to the industry and business categories listed in [Prohibited and restricted businesses](https://stripe.com/restricted-businesses), the following categories are prohibited or restricted from using SEPA Direct Debit:
+-
+-- Adult content, entertainment, and sex-related products and services
+-- Cannabis businesses, excluding cannabidiol (CBD)
+-- Non-fungible tokens (NFTs)
+-- Payment facilitators that process payments for sub-merchants
+-- Peer-to-peer money transfers
+-- Contracts for difference (CFDs)
+-- Weapons and firearms
+-- Donation-based crowdfunding
+-- Creator economy and live-streaming businesses
+-- Open-loop gaming
+-- Traders in precious metals or minerals
+-- Any business whose activities are prohibited by applicable law or regulation, including terrorist financing, human trafficking, illegal narcotics dealing, and shell banks
++## Debit notification emails 
++
++The [SEPA Direct Debit rulebook](https://www.europeanpaymentscouncil.eu/index.cfm/sepa-direct-debit/sepa-direct-debit-core-scheme-sdd-core) requires you to notify customers each time you debit their account. By default, Stripe sends these notifications automatically. If you use the Stripe [Creditor ID](https://docs.stripe.com/payments/sepa-debit.md#creditor-identifiers-creditor-id), Stripe always sends the notifications.
++
++If you send custom notifications:
++
++- Turn off Stripe emails in [Dashboard email settings](https://dashboard.stripe.com/account/emails). If you use the Sources API, configure notifications with [mandate.notification_method](https://docs.stripe.com/api/sources/update.md#update_source-mandate-notification_method).
++- Use the [payment_intent.processing](https://docs.stripe.com/api/events/types.md#event_types-payment_intent.processing) event to trigger each debit initiation email.
++- Include the bank account’s last 4 digits, mandate reference, debit amount, SEPA Creditor ID, and your contact information.
++
++The standard notification period is at least 14 calendar days before the debit. SEPA allows a shorter period if the mandate specifies the notification timing. Stripe allows you to notify customers as late as 2 calendar days before future debits, including when you create the payment. For recurring debits of the same amount, a single notification can include multiple upcoming debit dates.
++
++## Creditor identifiers 
++
++A SEPA Creditor Identifier identifies the business requesting a debit. By default, Stripe accounts use a Stripe Creditor ID. If your business is based in the EU, using your own Creditor ID can help customers recognize debits and reduce disputes. Configure your Creditor ID in [Payment methods settings](https://dashboard.stripe.com/settings/payment_methods).
++
++> After collecting live SEPA Direct Debit payments, you can’t change your Creditor ID in the Dashboard. [Contact support](https://support.stripe.com/contact) for help migrating to another Creditor ID.
++
++## Customer experience 
++
++#### 1. Select SEPA Direct Debit
++
++The customer selects SEPA Direct Debit at checkout.
++
++#### 2. Provide bank details
++
++The customer enters their name and IBAN, then accepts a mandate authorizing the debit.
++
++#### 3. Payment submitted
++
++Stripe submits the debit for processing. The business updates the customer after Stripe reports that the payment succeeded or failed.
++
++### Authorization and payment confirmation 
++
++In the standard flow on desktop and mobile browsers, customers enter their bank details and accept the SEPA Direct Debit mandate on your page with the Payment Element or on Stripe’s page with hosted Checkout. Neither flow requires a redirect to a bank’s website or app.
++
++After submission, show the payment as processing. A return to your site neither authorizes the debit nor confirms payment success. Use [webhooks](https://docs.stripe.com/payments/payment-intents/verifying-status.md#webhooks) to update the customer when Stripe [later reports](https://docs.stripe.com/payments/sepa-debit.md#timing) success or failure.
++
++Stripe sends a [debit notification email](https://docs.stripe.com/payments/sepa-debit.md#debit-notification-emails) for each debit by default, and always sends it when you use Stripe’s Creditor ID. A debit notification isn’t a payment-success receipt.
++
++### Transaction identifiers 
++
++Customers identify a SEPA Direct Debit payment on their bank statement by its Creditor Name. Stripe selects the name in the following order:
++
++1. Your business or legal entity name
++2. Your account-level [statement descriptor](https://docs.stripe.com/get-started/account/statement-descriptors.md)
++3. A default Stripe name
++
++Set a recognizable account-level statement descriptor to help customers identify payments and reduce disputes. Banks might format the displayed value differently.
++
++For Connect direct charges, the connected account’s Creditor ID and available business name or statement descriptor take precedence. Destination charges and separate charges and transfers use the platform’s values unless `on_behalf_of` designates the connected account as the settlement merchant. See [Enable SEPA Direct Debit](https://docs.stripe.com/payments/sepa-debit.md#enable-sepa-debit) for Connect setup.
++
++## Enable SEPA Direct Debit 
++
++If you use Stripe front-end products, enable SEPA Direct Debit in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). Stripe automatically determines which payment methods are most relevant to each customer.
++
++If your integration lists payment methods manually, learn how to [configure SEPA Direct Debit as a payment method](https://docs.stripe.com/payments/sepa-debit/accept-a-payment.md).
++
++### Connect integrations
++
++To use SEPA Direct Debit with Connect, enable it on your platform, then [request](https://docs.stripe.com/connect/account-capabilities.md#requesting-unrequesting) the `sepa_debit_payments` capability for each connected account.
++
++#### Mandates and on_behalf_of 
++
++Collect a separate mandate for each connected account that you process destination charges [on behalf of](https://docs.stripe.com/connect/charges.md#on_behalf_of). The connected account is the settlement merchant for these payments.
++
++You can’t clone SEPA Direct Debit payment methods or their mandates to connected accounts for destination charges. To collect new mandate acceptance from the customer, create a new `PaymentIntent` or `SetupIntent` with `on_behalf_of` set to the connected account.

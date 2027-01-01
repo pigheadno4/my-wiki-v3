@@ -1,0 +1,52 @@
+--- raw/stripe-tax-payment-intent-simplified-2026-11-07.md
++++ raw/stripe-tax-payment-intent-simplified-2026-12-29.md
+@@ -1,6 +1,6 @@
+ # Basic Stripe Tax API
+ 
+-Use the basic Stripe Tax integration with PaymentIntents for automatic tax transaction management.
++Use the basic Stripe Tax API integration with PaymentIntents for automatic tax transaction management.
+ 
+ The basic Stripe Tax API integration lets you calculate tax and link calculations to PaymentIntents. Stripe automatically manages tax transactions and reversals in the payment lifecycle. This is the recommended approach for most PaymentIntents use cases.
+ 
+@@ -72,7 +72,9 @@
+ 
+ ## Link tax calculation to the PaymentIntent
+ 
+-[Create or modify a PaymentIntent](https://docs.stripe.com/payments/quickstart-payment-intents.md) to include the Tax `Calculation` ID and set the `amount` to `tax_calculation.amount_total` from the [Tax Calculation](https://docs.stripe.com/api/tax/calculations/object.md) response.
++[Create or modify a PaymentIntent](https://docs.stripe.com/payments/quickstart-payment-intents.md) on your server. Set `hooks.inputs.tax.calculation` to the Tax `Calculation` ID and `amount` to `tax_calculation.amount_total` from the [Tax Calculation](https://docs.stripe.com/api/tax/calculations/object.md) response. Storing the calculation ID in `metadata` alone doesn’t link it or enable automatic tax transaction recording.
++
++For an existing Payment Element integration, update the PaymentIntent before confirmation and display the calculated total to your customer. If the cart or customer address changes, create a new calculation, update both `amount` and `hooks.inputs.tax.calculation`, and refresh the displayed total.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+@@ -80,7 +82,7 @@
+   -d amount=1082 \
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "hooks[inputs][tax][calculation]={{TAXCALCULATION_ID}}"
++  -d "hooks[inputs][tax][calculation]={{CALCULATION_ID}}"
+ ```
+ 
+ ### Supported endpoints
+@@ -106,9 +108,11 @@
+ - Creates a tax reversal for a reversal, if a refund has failed
+ - Includes the total tax information in `PaymentIntent` receipts
+ 
++Don’t duplicate automatic recording with `create_from_calculation`, refund-reversal calls, or a tax-recording webhook. Keep your fulfillment webhook and [verify its signature](https://docs.stripe.com/webhooks.md#verify-events).
++
+ > #### Tax transaction reporting
+ > 
+-> Tax transactions that Stripe automatically records for this integration have a `source_type` of `external` in the [Stripe Data schema](https://docs.stripe.com/data/schema.md) because Stripe creates them from the linked Tax Calculation, not directly from the PaymentIntent. The `id` column in [tax reports](https://docs.stripe.com/tax/reports.md#itemized-exports) contains the ID number of the associated PaymentIntent.
++> Stripe automatically records tax transactions for this integration. These transactions have a `source_type` of `external` in the [Stripe Data schema](https://docs.stripe.com/data/schema.md). Stripe creates them from the linked Tax Calculation, not directly from the PaymentIntent. The `id` column in [tax reports](https://docs.stripe.com/tax/reports.md#itemized-exports) contains the ID number of the associated PaymentIntent.
+ > 
+ > The `payment_intent` source type is deprecated and might appear in historical data.
+ 
+@@ -132,7 +136,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/tax/associations/find \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "payment_intent={{PAYMENTINTENT_ID}}"
++  -d "payment_intent={{PAYMENT_INTENT_ID}}"
+ ```
+ 
+ If your PaymentIntent succeeds and is refunded afterwards, you might receive the following response.

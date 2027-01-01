@@ -1,0 +1,52 @@
+{
+  "job_id": "capital-connect-integration",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — How Capital Affects Connect Integrations\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/capital/connect-integration\"\nraw_files:\n  - \"stripe-capital-connect-integration-2026-11-07.md\"\ntags: [stripe, capital, connect, payouts, financing, reconciliation]\n---\n\n## Dashboard and offer delivery\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes how [[stripe-capital|Capital]] affects Connect accounts. Stripe hosts discovery, application, reporting and servicing in the full Stripe Dashboard and Express Dashboard. For connected accounts without a hosted Dashboard, the platform first sets up Capital, then uses an embedded component or Stripe-hosted flow (raw lines 9–46).\n\nWith Stripe-managed offer email, Stripe sends the message. A platform managing its own offer emails handles `capital.financing_offer.created`, verifies the webhook signature, sends the notice and marks the offer delivered. This applies to embedded components with Custom email management and the custom API integration. After application submission, Stripe decides the application, can request more information directly, and says review can take up to 30 days (raw lines 48–80).\n\n## Capital requirements and account capabilities\n\nStarting or restarting an application requests or resets `loans` or `cash_advances` according to product and jurisdiction. Capital-specific requirements can make an account appear restricted without disabling payments or payouts. Use `charges_enabled` and `payouts_enabled` for those capabilities. Stripe collects the Capital-only requirements directly (raw lines 82–86).\n\nWhen the platform manages Account or Person information, monitor `account.updated` and `person.updated` for application-time changes and reconcile with its system of record. Account edits such as changes to TIN can separately trigger requirements affecting other capabilities. Continue handling those through the ordinary Connect integration (raw line 88).\n\n## Financing balance and payout records\n\nWhen **Stripe disburses**, it first creates a positive connected-account balance transaction with both `type` and `reporting_category` set to `financing_payout`. The separate financing source balance is unavailable to platform-initiated payouts. Stripe then initiates an independent Capital payout. The financing credit and bank payout are distinct records and can have different timing. When a **partner disburses directly**, the amount does not appear in the connected account's Stripe balance or payout activity (raw lines 90–112).\n\n## Withholding and servicing\n\n| Connect charge type | Withholding base documented by Stripe |\n| --- | --- |\n| Direct charges | The connected account's eligible charge amount, including the application fee. |\n| Destination charges | The amount transferred to the connected account, regardless of whether `on_behalf_of` is set. |\n| Separate charges and transfers | Each eligible transfer to the connected account. |\n\nThe guide separately describes manual payments and possible bank debits for periodic shortfalls. Use the dedicated reconciliation guide for transaction types and reversal rules. Stripe services financing until fully repaid. In the Express Dashboard flow, disabling Capital leaves existing offers available until expiration and existing financing active through completion (raw lines 114–158).\n\n## Related Pages\n\n- [[stripe-capital#Disbursement and servicing]] — platform disbursement and servicing routes.\n- [[source-stripe-capital-api-integration]] — custom platform email, Account Links and report access.\n- [[source-stripe-api-capital-financing-offers-mark-delivered]] — delivery acknowledgment.\n- [[stripe-connect-transfers#Transfers]] — Connect transfers.\n- [[stripe-payouts#Supported Bank Account Types]] — payout and approved direct financing destination scope.\n- [Capital reporting and reconciliation](https://docs.stripe.com/capital/reporting-and-reconciliation.md) — separate reconciliation instructions.\n\n## Raw Sources\n\n- [[raw/stripe-capital-connect-integration-2026-11-07|Stripe — How Capital Affects Connect Integrations, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Regardless of where connected accounts access Capital, the application and servicing flow is the same.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:19"
+    },
+    {
+      "text": "A Capital-specific requirement can cause the account to appear restricted, but it doesn’t disable payments or payouts.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:86"
+    },
+    {
+      "text": "When a financial partner disburses the financing directly, the funds don’t appear in the connected account’s Stripe balance or payout activity.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:92"
+    },
+    {
+      "text": "aren’t available for platform-initiated payouts",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:110"
+    },
+    {
+      "text": "existing offers remain available until they expire and active financing continues through completion.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:154"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "capital-connect-integration-connect-effects",
+        "target_path": "wiki/concepts/stripe-capital.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Disbursement and servicing",
+        "proposed_markdown": "- [[source-stripe-capital-connect-integration]] — November 2026 Connect effects by dashboard, Capital capability, disbursement actor and charge type.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-capital-connect-integration-2026-11-07.md",
+  "raw_sha256": "a3a2eb2c073673a9b1ad06dc88549bd3c541136c4f98af59ed0e7f22231f5bcd",
+  "status": "candidate_ready"
+}

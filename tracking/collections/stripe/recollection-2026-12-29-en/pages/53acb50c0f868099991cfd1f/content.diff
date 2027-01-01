@@ -1,0 +1,192 @@
+--- raw/stripe-treasury-connect-build-an-integration-2026-11-07.md
++++ raw/stripe-treasury-connect-build-an-integration-2026-12-29.md
+@@ -20,7 +20,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "include": [
+         "configuration.money_manager"
+@@ -101,7 +101,7 @@
+ 
+ ```json
+ {
+-  "id": "acct_123",
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
+   "object": "v2.core.account",
+   "applied_configurations": [
+     "merchant",
+@@ -228,7 +228,7 @@
+ 
+ 1. Retrieving the requirements populated at account creation.
+ 2. Providing a form to collect the information required from your connected account.
+-3. Updating the `Account` with the collected information.
++3. Updating the `Account` with the collected information using your platform’s API key. For your platform’s direct connected accounts, specify the connected account ID as `{id}` in `/v2/core/accounts/{id}` and omit the `Stripe-Context` header. These requests run in your platform’s context.
+ 
+ Alternatively, create an [account link](https://docs.stripe.com/connect/hosted-onboarding.md?accounts-namespace=v2&lang=curl#create-account-link) for the connected account with `use_case.type` set to `account_onboarding`. Send the returned URL to your connected account so they can provide the required information in a Stripe-hosted interface.
+ 
+@@ -240,7 +240,7 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "type": "storage",
+     "storage": {
+@@ -258,7 +258,7 @@
+ 
+ ```json
+ {
+-  "id": "fa_test_123",
++  "id": "{{FINANCIAL_ACCOUNT_ID}}",
+   "object": "v2.money_management.financial_account",
+   // The available balance shows money that can be used.
+   "balance": {
+@@ -283,7 +283,6 @@
+   },
+   "country": "US",
+   "created": "2025-06-18T11:05:27.930Z",
+-  "metadata": null,
+   "other": null,
+   // The status can be `open`, `closed` or `pending`
+   "status": "pending",
+@@ -301,15 +300,15 @@
+ }
+ ```
+ 
+-Create a financial address when you need to receive funds into a financial account or enable outbound payments to third parties. Specify the `type` corresponding to the country of the financial account to make sure we provision the correct [address credentials](https://docs.stripe.com/api/v2/money-management/financial-addresses/object.md?api-version=preview#v2_financial_address_object-credentials) (such as a US routing number, British sort code, or EU IBAN).
++Create a financial address when you need to receive funds into a financial account or enable outbound payments to third parties. Specify the `type` corresponding to the country of the financial account to make sure we provision the correct [address credentials](https://docs.stripe.com/api/v2/money-management/financial-addresses/object.md?api-version=2026-06-24.preview#v2_financial_address_object-credentials) (such as a US routing number, British sort code, or EU IBAN).
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "type": "us_bank_account"
+   }'
+ ```
+@@ -333,7 +332,7 @@
+     }
+   },
+   "status": "active",
+-  "financial_account": "fa_6504m3x1JLdhVIIIT1A16O0lef0dSQgZ0EhGyZsQCXQ28m",
++  "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+   "created": "2023-03-30T17:32:06.665Z",
+   "currency": "usd"
+ }
+@@ -399,7 +398,7 @@
+ curl -X POST https://api.stripe.com/v2/test_helpers/financial_addresses/{{FINANCIAL_ADDRESS_ID}}/credit \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "amount": {
+         "value": 25000,
+@@ -422,10 +421,10 @@
+ This creates a [ReceivedCredit](https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md#monitor-received-credits) object, which represents incoming money movements into a financial account. Use the [Retrieve Financial Account](https://docs.stripe.com/api/v2/money-management/financial-accounts/retrieve.md?api-version=preview) endpoint to verify that funds have landed in the financial account.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIALACCOUNTID_ID}} \
++curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ The response includes different types of [balances](https://docs.stripe.com/treasury/connect/account-management/financial-accounts.md#balances). The available balance shows the 250 USD you added to the 78 USD that was in the account previously.
+@@ -478,7 +477,7 @@
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "contact_email": "jenny.rosen@stripe.com",
+     "display_name": "Jenny Rosen",
+@@ -514,7 +513,7 @@
+ 
+ ```json
+ {
+-  "id": "acct_6789",
++  "id": "{{RECIPIENT_ACCOUNT_ID}}",
+   "object": "v2.core.account",
+   "applied_configurations": [
+     "recipient"
+@@ -542,7 +541,9 @@
+ 
+ ## Onboard the recipient
+ 
+-Onboard a recipient-configured account in the same way you [onboard connected accounts](https://docs.stripe.com/treasury/connect/build-an-integration.md#onboard-the-connected-account) with other types of configurations.
++Onboard a recipient-configured account in the same way you [onboard connected accounts](https://docs.stripe.com/treasury/connect/build-an-integration.md#onboard-the-connected-account) with other types of configurations. Use your platform’s API key and set the `Stripe-Context` header to the ID of the connected account that owns the recipient—the same context you used to create the recipient. When updating the recipient, specify the recipient account ID as `{id}` in `/v2/core/accounts/{id}`, not as the `Stripe-Context` header value.
++
++To create an Account Link for the recipient, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}` and the `account` parameter to `{{RECIPIENT_ACCOUNT_ID}}`.
+ 
+ ## Create a payout method
+ 
+@@ -552,7 +553,7 @@
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "payout_method_data": {
+         "type": "bank_account",
+@@ -570,7 +571,7 @@
+ 
+ ```json
+ {
+-  "id": "osi_test_64SITWA7KhLsQIGAK16QsOpAPpE97EJALhqt1U5mC4kq",
++  "id": "{{OUTBOUND_SETUP_INTENT_ID}}",
+   "object": "v2.money_management.outbound_setup_intent",
+   "created": "2025-06-19T17:52:34.829Z",
+   "payout_method": {
+@@ -592,8 +593,8 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/payout_methods \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ [Create an Outbound Payment](https://docs.stripe.com/api/v2/money-management/outbound-payments/create.md?api-version=preview) to move the money from your financial account to the recipient’s payout method banking account. The Stripe-Context header for this request identifies just your account (`{{CONNECTED_ACCOUNT_ID}}`) to request the funds from your financial account.
+@@ -602,15 +603,15 @@
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -625,7 +626,7 @@
+ 
+ ```json
+ {
+-  "id": "obp_test_65SlAavriewxesYj6PN16SiAU68AE9NQclWBzpoRJEmCR6",
++  "id": "{{OUTBOUND_PAYMENT_ID}}",
+   "object": "v2.money_management.outbound_payment",
+   "amount": {
+     "value": 1000,

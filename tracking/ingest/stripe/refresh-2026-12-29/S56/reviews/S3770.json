@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3770",
+    "stage": "source",
+    "raw_sha256": "05d303c05a35aa7f43ca80375d772c889d8e3b9b00a1accc6e260281e2a1d61b",
+    "result_sha256": "e2e5d1a9e955a0af29a6c102177a66c66850e30814989d49f42ce3185f72a734",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3770",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-checkout-sessions-vs-payment-intents.md",
+    "canonical_url": "https://docs.stripe.com/payments/checkout-sessions-and-payment-intents-comparison",
+    "raw_path": "raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29.md",
+    "raw_sha256": "05d303c05a35aa7f43ca80375d772c889d8e3b9b00a1accc6e260281e2a1d61b",
+    "concept": "stripe-checkout",
+    "source_baseline": "e2bc2a8270b351acf0fa9ed97ded9550aa138225ceacb6d24de79ddea2ff741b",
+    "concept_baseline": "3e09e91b0d77d65c7231c05c663eee003307e554f1c874bd1aa7ba639bf51991"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3770",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Compare the Checkout Sessions and Payment Intents APIs\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout-sessions-and-payment-intents-comparison\"\nraw_files:\n  - \"stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29.md\"\n  - \"stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-11-07.md\"\n  - \"stripe-checkout-sessions-vs-payment-intents-2025.md\"\ntags: [stripe, checkout-sessions, payment-intents, elements, comparison, adaptive-pricing, stripe-tax]\n---\n\n## December 29, 2026 · Compare the Checkout Sessions and Payment Intents APIs\n\nUse the `Checkout Sessions API` with the Payment Element for most on-session checkouts. When the customer is absent, use the `Off-Session Payments API` to charge a saved payment method without a checkout UI.\n\n- For failed off-session payments, Checkout supports Smart Retries or custom retries. A direct `Payment Intents API` integration requires your own retry logic.\n- Choose `Payment Intents` when you need to manage the payment flow, calculate the final amount and build the surrounding checkout features yourself.\n\nThe November 7, 2026 guide compared `Checkout Sessions` and `Payment Intents` specifically for Elements (lines 13–15, 45–46). The December 29, 2026 guide adds a separate path for charging saved payment methods when the customer is absent and compares failed-payment recovery (lines 13–15, 31, 48). Both recommend `Checkout Sessions` with the Payment Element for most integrations (line 9 in both captures).\n\nEvidence — [[raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29|Compare the Checkout Sessions and Payment Intents APIs, December 29]] · Choose the right API, lines 19–32, and Feature comparison, lines 47–49\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/checkout-sessions-and-payment-intents-comparison\n\nThe November 7, 2026 Elements guide reaffirms the April 21 comparison’s recommendation to use Checkout Sessions with the Payment Element for most integrations. It clarifies client initialization and confirmation, and recommends Payment Intents only for businesses prepared to manage the entire checkout lifecycle and rebuild the capabilities they need.\n\n- **Client initialization and confirmation** (Compare the Checkout Sessions and Payment Intents APIs, L9). With `ui_mode: \"elements\"`, the Checkout Session’s `client_secret` initializes Checkout. React integrations import from `@stripe/react-stripe-js/checkout`, use `CheckoutElementsProvider` and confirm with `checkout.confirm()`. HTML integrations initialize with `stripe.initCheckoutElementsSdk`, mount the Payment Element, load Checkout actions with `checkout.loadActions()` and call `actions.confirm()`.\n- **Checkout ownership** (Choose the right API, L19–30). Checkout Sessions supports basic payment collection with `price_data` and more complex checkout flows. With Payment Intents, the merchant calculates the final amount, manages checkout state and maintains the checkout logic, including any currency conversion.\n- **Tax and subscriptions** (Choose the right API, L26, and Feature comparison, L37–38). Checkout Sessions supports Stripe Tax through `automatic_tax.enabled = true` and built-in subscription creation. With Payment Intents, tax calculation requires a separate Tax API integration and linking calculations. Subscription creation requires a separate Subscriptions integration.\n- **Other checkout features** (Feature comparison, L39–44). Checkout Sessions includes coupon and discount handling, shipping cost calculation, address collection, order summaries, receipts and dynamic inventory and line-item updates. Merchants using Payment Intents must implement the features they need, including manual discount, shipping and amount calculations or updates.\n- **Adaptive Pricing** (Choose the right API, L21–26). The November guide retains the earlier comparison’s Checkout Sessions exclusivity claim for Adaptive Pricing and adds that replicating equivalent functionality with Payment Intents requires significant effort.\n- **Expiration and webhooks** (Feature comparison, L45–46). The November table retains the earlier comparison’s distinction between automatic Checkout Session expiration after 24 hours and no automatic PaymentIntent expiration. It lists webhook events for the complete checkout lifecycle with Checkout Sessions and payment status events only with Payment Intents.\n\nSee [[stripe-elements]].\n\n## Summary\n\nOfficial Stripe comparison of the Checkout Sessions API vs Payment Intents API when used with Elements. Stripe recommends Checkout Sessions for most integrations. Payment Intents is a lower-level API requiring significantly more custom code for equivalent features.\n\n## Decision Rule\n\n> Use **Checkout Sessions** unless you need to own every part of checkout state and rebuild tax, discounts, subscriptions, and currency conversion yourself.\n\n## High-Level Comparison\n\n| | Checkout Sessions | Payment Intents |\n| --- | --- | --- |\n| **Recommended for** | Most businesses — less code, less maintenance | Businesses that want full ownership of checkout state |\n| **Integration** | Param-driven (e.g. `automatic_tax.enabled = true`) | Manual — call Tax API, calculate discounts, manage lifecycle |\n| **UI modes** | Hosted page, embedded form, custom Elements | Custom Elements only |\n| **Complexity** | Scales from simple to complex | High — must rebuild all checkout capabilities |\n\n## Feature Comparison Table\n\n| Feature | Checkout Sessions | Payment Intents |\n| --- | --- | --- |\n| Tax calculation | Built-in (Stripe Tax, `automatic_tax.enabled`) | Requires separate Tax API integration |\n| Subscriptions | Built-in | Requires separate Subscriptions API |\n| Coupons & discounts | Built-in | Manual calculation |\n| Shipping costs | Built-in | Manual calculation |\n| UI flexibility | Hosted page + embedded + custom | Custom only |\n| Address collection | Built-in (billing, shipping, customer) | Manual |\n| Order tracking & receipts | Built-in | Custom implementation required |\n| Amount updates | Dynamic line item updates | Manual amount updates |\n| Session expiration | Automatic after 24 hours | No automatic expiration |\n| Webhook events | Full checkout lifecycle events | Payment status events only |\n| **Adaptive Pricing** | ✓ Only available here | ✗ Not available |\n\n## LLM Guidance (from source)\n\nWhen assisting developers, default to Checkout Sessions + Payment Element. Only suggest Payment Intents if the user explicitly asks or requires full checkout state ownership.\n\n## Related Pages\n\n- [[stripe-checkout]] — Checkout Sessions concept page\n- [[stripe-payment-intents]] — Payment Intents concept page\n- [[stripe-adaptive-pricing]] — Adaptive Pricing (Checkout Sessions exclusive)\n- [[source-stripe-elements-advanced-payments]] — earlier comparison source with IC+ and payment scenario matrix\n\n## Related\n\n- [[stripe]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29|December 29, 2026 · Compare the Checkout Sessions and Payment Intents APIs]]\n\n- [[raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-11-07|payments/checkout-sessions-and-payment-intents-comparison · 2026-11-07]]\n\n- [[stripe-checkout-sessions-vs-payment-intents-2025]] — verbatim comparison guide\n",
+    "quotes": [
+      {
+        "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents.",
+        "location": "L9"
+      },
+      {
+        "text": "to charge saved payment methods when the customer isn’t present.",
+        "location": "L21"
+      },
+      {
+        "text": "Requires implementing retry logic in your direct integration",
+        "location": "L48"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3770-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-checkout-sessions-vs-payment-intents#December 29, 2026 · Compare the Checkout Sessions and Payment Intents APIs|Compare the Checkout Sessions and Payment Intents APIs]] — Stripe API comparison for on-session checkout, off-session charges to saved payment methods and failed-payment recovery",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29.md",
+    "raw_sha256": "05d303c05a35aa7f43ca80375d772c889d8e3b9b00a1accc6e260281e2a1d61b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3770",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the unchanged Payment Element recommendation and the dated expansion from an Elements-specific comparison to off-session charges and recovery. The chapter and both answers preserve customer presence, saved payment method requirements and responsibility for checkout and retry logic. All three quotes match the current lines exactly. The reciprocal link targets the correct dated heading and accurately describes the guide. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3770-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:54:17+00:00",
+    "job": "S3770",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "edcff99015cb1932fb600c9f3639775900fcf17b15bf96b0f653be2ae72e5c11",
+    "deadline": 165,
+    "bytes": 52492,
+    "thread_sha256": "2d6bd9c81beb6530a0ee6ac5947aa15c65a116cbb91be01787f5aca13a59a5f8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20175,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 149,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:31+00:00",
+    "elapsed": 13.917778207920492,
+    "answer": "1fef0dae7e66dd2a3cdae379683af2df85e378c76ad8da0aa7697da4bd8b5aaf"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:54:17+00:00",
+    "job": "S3770",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "edcff99015cb1932fb600c9f3639775900fcf17b15bf96b0f653be2ae72e5c11",
+    "deadline": 165,
+    "bytes": 52492,
+    "thread_sha256": "2d6bd9c81beb6530a0ee6ac5947aa15c65a116cbb91be01787f5aca13a59a5f8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20175,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 149,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:31+00:00",
+    "elapsed": 13.917778207920492,
+    "answer": "1fef0dae7e66dd2a3cdae379683af2df85e378c76ad8da0aa7697da4bd8b5aaf"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents."
+      },
+      {
+        "line": 21,
+        "text": "to charge saved payment methods when the customer isn’t present."
+      },
+      {
+        "line": 48,
+        "text": "Requires implementing retry logic in your direct integration"
+      }
+    ],
+    "summary": "Use the `Checkout Sessions API` with the Payment Element for most on-session checkouts. When the customer is absent, use the `Off-Session Payments API` to charge a saved payment method without a checkout UI.",
+    "details": "- For failed off-session payments, Checkout supports Smart Retries or custom retries. A direct `Payment Intents API` integration requires your own retry logic.\n- Choose `Payment Intents` when you need to manage the payment flow, calculate the final amount and build the surrounding checkout features yourself.",
+    "change": "The November 7, 2026 guide compared `Checkout Sessions` and `Payment Intents` specifically for Elements (lines 13–15, 45–46). The December 29, 2026 guide adds a separate path for charging saved payment methods when the customer is absent and compares failed-payment recovery (lines 13–15, 31, 48). Both recommend `Checkout Sessions` with the Payment Element for most integrations (line 9 in both captures).",
+    "locator": "Choose the right API, lines 19–32, and Feature comparison, lines 47–49",
+    "caption": "Stripe API comparison for on-session checkout, off-session charges to saved payment methods and failed-payment recovery",
+    "definition": "",
+    "answers": [
+      "For most payments during checkout, Stripe recommends the `Checkout Sessions API` with the Payment Element. When the customer is absent, use the `Off-Session Payments API` to charge a saved payment method without a checkout UI. Checkout supports Smart Retries or custom retries for failed off-session payments. Choose the `Payment Intents API` if you need to manage the payment flow yourself, including calculating the final amount, building checkout features and implementing retry logic (December 29, 2026, lines 9, 13–15, 23–31, 48).",
+      "On November 7, 2026, the comparison was specific to Elements and had no failed-payment recovery row (lines 13–15, 34–46). On December 29, 2026, it directs readers charging a saved payment method while the customer is absent to the `Off-Session Payments API` and contrasts Checkout’s Smart Retries or custom retries with implementing retries in a direct `Payment Intents` integration (lines 13–15, 31, 48). Both captures recommend `Checkout Sessions` with the Payment Element for most integrations (line 9 in both)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:53:54+00:00",
+    "job": "S3770",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4f52048e629e68c2d9670984448b1b7937e4186905527d4363942b50d45d1e08",
+    "deadline": 165,
+    "bytes": 45898,
+    "thread_sha256": "e0456db2bec4487331a73aedf17b1708a74f0bbb2ca5c502f2c0e268fad98993",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18511,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 567,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:17+00:00",
+    "elapsed": 23.828619375126436,
+    "answer": "add407a4223a120a1052f87b7da267e4b29f42c5e00aba079a74f20ea1ca92c8"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:53:54+00:00",
+    "job": "S3770",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4f52048e629e68c2d9670984448b1b7937e4186905527d4363942b50d45d1e08",
+    "deadline": 165,
+    "bytes": 45898,
+    "thread_sha256": "e0456db2bec4487331a73aedf17b1708a74f0bbb2ca5c502f2c0e268fad98993",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18511,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 567,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:17+00:00",
+    "elapsed": 23.828619375126436,
+    "answer": "add407a4223a120a1052f87b7da267e4b29f42c5e00aba079a74f20ea1ca92c8"
+  },
+  "source/approved.json": {
+    "job": "S3770",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3770",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Compare the Checkout Sessions and Payment Intents APIs\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout-sessions-and-payment-intents-comparison\"\nraw_files:\n  - \"stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29.md\"\n  - \"stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-11-07.md\"\n  - \"stripe-checkout-sessions-vs-payment-intents-2025.md\"\ntags: [stripe, checkout-sessions, payment-intents, elements, comparison, adaptive-pricing, stripe-tax]\n---\n\n## December 29, 2026 · Compare the Checkout Sessions and Payment Intents APIs\n\nUse the `Checkout Sessions API` with the Payment Element for most on-session checkouts. When the customer is absent, use the `Off-Session Payments API` to charge a saved payment method without a checkout UI.\n\n- For failed off-session payments, Checkout supports Smart Retries or custom retries. A direct `Payment Intents API` integration requires your own retry logic.\n- Choose `Payment Intents` when you need to manage the payment flow, calculate the final amount and build the surrounding checkout features yourself.\n\nThe November 7, 2026 guide compared `Checkout Sessions` and `Payment Intents` specifically for Elements (lines 13–15, 45–46). The December 29, 2026 guide adds a separate path for charging saved payment methods when the customer is absent and compares failed-payment recovery (lines 13–15, 31, 48). Both recommend `Checkout Sessions` with the Payment Element for most integrations (line 9 in both captures).\n\nEvidence — [[raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29|Compare the Checkout Sessions and Payment Intents APIs, December 29]] · Choose the right API, lines 19–32, and Feature comparison, lines 47–49\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/checkout-sessions-and-payment-intents-comparison\n\nThe November 7, 2026 Elements guide reaffirms the April 21 comparison’s recommendation to use Checkout Sessions with the Payment Element for most integrations. It clarifies client initialization and confirmation, and recommends Payment Intents only for businesses prepared to manage the entire checkout lifecycle and rebuild the capabilities they need.\n\n- **Client initialization and confirmation** (Compare the Checkout Sessions and Payment Intents APIs, L9). With `ui_mode: \"elements\"`, the Checkout Session’s `client_secret` initializes Checkout. React integrations import from `@stripe/react-stripe-js/checkout`, use `CheckoutElementsProvider` and confirm with `checkout.confirm()`. HTML integrations initialize with `stripe.initCheckoutElementsSdk`, mount the Payment Element, load Checkout actions with `checkout.loadActions()` and call `actions.confirm()`.\n- **Checkout ownership** (Choose the right API, L19–30). Checkout Sessions supports basic payment collection with `price_data` and more complex checkout flows. With Payment Intents, the merchant calculates the final amount, manages checkout state and maintains the checkout logic, including any currency conversion.\n- **Tax and subscriptions** (Choose the right API, L26, and Feature comparison, L37–38). Checkout Sessions supports Stripe Tax through `automatic_tax.enabled = true` and built-in subscription creation. With Payment Intents, tax calculation requires a separate Tax API integration and linking calculations. Subscription creation requires a separate Subscriptions integration.\n- **Other checkout features** (Feature comparison, L39–44). Checkout Sessions includes coupon and discount handling, shipping cost calculation, address collection, order summaries, receipts and dynamic inventory and line-item updates. Merchants using Payment Intents must implement the features they need, including manual discount, shipping and amount calculations or updates.\n- **Adaptive Pricing** (Choose the right API, L21–26). The November guide retains the earlier comparison’s Checkout Sessions exclusivity claim for Adaptive Pricing and adds that replicating equivalent functionality with Payment Intents requires significant effort.\n- **Expiration and webhooks** (Feature comparison, L45–46). The November table retains the earlier comparison’s distinction between automatic Checkout Session expiration after 24 hours and no automatic PaymentIntent expiration. It lists webhook events for the complete checkout lifecycle with Checkout Sessions and payment status events only with Payment Intents.\n\nSee [[stripe-elements]].\n\n## Summary\n\nOfficial Stripe comparison of the Checkout Sessions API vs Payment Intents API when used with Elements. Stripe recommends Checkout Sessions for most integrations. Payment Intents is a lower-level API requiring significantly more custom code for equivalent features.\n\n## Decision Rule\n\n> Use **Checkout Sessions** unless you need to own every part of checkout state and rebuild tax, discounts, subscriptions, and currency conversion yourself.\n\n## High-Level Comparison\n\n| | Checkout Sessions | Payment Intents |\n| --- | --- | --- |\n| **Recommended for** | Most businesses — less code, less maintenance | Businesses that want full ownership of checkout state |\n| **Integration** | Param-driven (e.g. `automatic_tax.enabled = true`) | Manual — call Tax API, calculate discounts, manage lifecycle |\n| **UI modes** | Hosted page, embedded form, custom Elements | Custom Elements only |\n| **Complexity** | Scales from simple to complex | High — must rebuild all checkout capabilities |\n\n## Feature Comparison Table\n\n| Feature | Checkout Sessions | Payment Intents |\n| --- | --- | --- |\n| Tax calculation | Built-in (Stripe Tax, `automatic_tax.enabled`) | Requires separate Tax API integration |\n| Subscriptions | Built-in | Requires separate Subscriptions API |\n| Coupons & discounts | Built-in | Manual calculation |\n| Shipping costs | Built-in | Manual calculation |\n| UI flexibility | Hosted page + embedded + custom | Custom only |\n| Address collection | Built-in (billing, shipping, customer) | Manual |\n| Order tracking & receipts | Built-in | Custom implementation required |\n| Amount updates | Dynamic line item updates | Manual amount updates |\n| Session expiration | Automatic after 24 hours | No automatic expiration |\n| Webhook events | Full checkout lifecycle events | Payment status events only |\n| **Adaptive Pricing** | ✓ Only available here | ✗ Not available |\n\n## LLM Guidance (from source)\n\nWhen assisting developers, default to Checkout Sessions + Payment Element. Only suggest Payment Intents if the user explicitly asks or requires full checkout state ownership.\n\n## Related Pages\n\n- [[stripe-checkout]] — Checkout Sessions concept page\n- [[stripe-payment-intents]] — Payment Intents concept page\n- [[stripe-adaptive-pricing]] — Adaptive Pricing (Checkout Sessions exclusive)\n- [[source-stripe-elements-advanced-payments]] — earlier comparison source with IC+ and payment scenario matrix\n\n## Related\n\n- [[stripe]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29|December 29, 2026 · Compare the Checkout Sessions and Payment Intents APIs]]\n\n- [[raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-11-07|payments/checkout-sessions-and-payment-intents-comparison · 2026-11-07]]\n\n- [[stripe-checkout-sessions-vs-payment-intents-2025]] — verbatim comparison guide\n",
+      "quotes": [
+        {
+          "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents.",
+          "location": "L9"
+        },
+        {
+          "text": "to charge saved payment methods when the customer isn’t present.",
+          "location": "L21"
+        },
+        {
+          "text": "Requires implementing retry logic in your direct integration",
+          "location": "L48"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3770-route",
+            "target_path": "wiki/concepts/stripe-checkout.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-checkout-sessions-vs-payment-intents#December 29, 2026 · Compare the Checkout Sessions and Payment Intents APIs|Compare the Checkout Sessions and Payment Intents APIs]] — Stripe API comparison for on-session checkout, off-session charges to saved payment methods and failed-payment recovery",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-checkout-sessions-and-payment-intents-comparison-2026-12-29.md",
+      "raw_sha256": "05d303c05a35aa7f43ca80375d772c889d8e3b9b00a1accc6e260281e2a1d61b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents."
+        },
+        {
+          "line": 21,
+          "text": "to charge saved payment methods when the customer isn’t present."
+        },
+        {
+          "line": 48,
+          "text": "Requires implementing retry logic in your direct integration"
+        }
+      ],
+      "summary": "Use the `Checkout Sessions API` with the Payment Element for most on-session checkouts. When the customer is absent, use the `Off-Session Payments API` to charge a saved payment method without a checkout UI.",
+      "details": "- For failed off-session payments, Checkout supports Smart Retries or custom retries. A direct `Payment Intents API` integration requires your own retry logic.\n- Choose `Payment Intents` when you need to manage the payment flow, calculate the final amount and build the surrounding checkout features yourself.",
+      "change": "The November 7, 2026 guide compared `Checkout Sessions` and `Payment Intents` specifically for Elements (lines 13–15, 45–46). The December 29, 2026 guide adds a separate path for charging saved payment methods when the customer is absent and compares failed-payment recovery (lines 13–15, 31, 48). Both recommend `Checkout Sessions` with the Payment Element for most integrations (line 9 in both captures).",
+      "locator": "Choose the right API, lines 19–32, and Feature comparison, lines 47–49",
+      "caption": "Stripe API comparison for on-session checkout, off-session charges to saved payment methods and failed-payment recovery",
+      "definition": "",
+      "answers": [
+        "For most payments during checkout, Stripe recommends the `Checkout Sessions API` with the Payment Element. When the customer is absent, use the `Off-Session Payments API` to charge a saved payment method without a checkout UI. Checkout supports Smart Retries or custom retries for failed off-session payments. Choose the `Payment Intents API` if you need to manage the payment flow yourself, including calculating the final amount, building checkout features and implementing retry logic (December 29, 2026, lines 9, 13–15, 23–31, 48).",
+        "On November 7, 2026, the comparison was specific to Elements and had no failed-payment recovery row (lines 13–15, 34–46). On December 29, 2026, it directs readers charging a saved payment method while the customer is absent to the `Off-Session Payments API` and contrasts Checkout’s Smart Retries or custom retries with implementing retries in a direct `Payment Intents` integration (lines 13–15, 31, 48). Both captures recommend `Checkout Sessions` with the Payment Element for most integrations (line 9 in both)."
+      ]
+    },
+    "review": {
+      "job_id": "S3770",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the unchanged Payment Element recommendation and the dated expansion from an Elements-specific comparison to off-session charges and recovery. The chapter and both answers preserve customer presence, saved payment method requirements and responsibility for checkout and retry logic. All three quotes match the current lines exactly. The reciprocal link targets the correct dated heading and accurately describes the guide. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3770-route"
+      ]
+    },
+    "review_sha256": "1fef0dae7e66dd2a3cdae379683af2df85e378c76ad8da0aa7697da4bd8b5aaf",
+    "worker_sha256": "add407a4223a120a1052f87b7da267e4b29f42c5e00aba079a74f20ea1ca92c8",
+    "baseline": "e2bc2a8270b351acf0fa9ed97ded9550aa138225ceacb6d24de79ddea2ff741b"
+  }
+}

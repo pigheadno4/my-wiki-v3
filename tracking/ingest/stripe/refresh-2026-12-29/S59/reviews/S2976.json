@@ -1,0 +1,318 @@
+{
+  "source/1/checks.json": {
+    "job": "S2976",
+    "stage": "source",
+    "raw_sha256": "7ef6e651fc52152833e0705ce8877cd5a15b99464fd45107957dd0dbb41cbd97",
+    "result_sha256": "7821a0c85183d0540e54af684337826d9bb1d236b522b510a61de9f6b96b34e0",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2976",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-disputes-how-disputes-work.md",
+    "canonical_url": "https://docs.stripe.com/disputes/how-disputes-work",
+    "raw_path": "raw/stripe-disputes-how-disputes-work-2026-12-29.md",
+    "raw_sha256": "7ef6e651fc52152833e0705ce8877cd5a15b99464fd45107957dd0dbb41cbd97",
+    "concept": "stripe-disputes",
+    "source_baseline": "0b947be3678ee7845c628cb2deb418efa1e2a008fcbe07f29eb4c67109bf590d",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2976",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — How Disputes Work\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/disputes/how-disputes-work\"\nraw_files:\n  - \"stripe-disputes-how-disputes-work-2026-12-29.md\"\n  - \"stripe-api-radar-early-fraud-warnings-object-2026-11-07.md\"\n  - \"stripe-disputes-how-disputes-work-2026-11-07.md\"\n  - \"stripe-disputes-how-disputes-work-2026.md\"\ntags: [stripe, disputes, chargebacks, early-fraud-warnings, inquiries, dispute-fees, chargeback-lifecycle]\n---\n\n## December 29, 2026 · How disputes work\n\nWhen a card issuer opens a dispute, Stripe debits the disputed amount and any applicable received fee. Check the deadline and available actions before accepting or sending evidence, because acceptance closes the dispute and prevents later evidence submission.\n\n- A separate refund is unavailable while the dispute is open. If the customer reports a withdrawal, still submit evidence by the deadline to seek recovery if you can counter. Some disputes open as `lost` without a response opportunity.\n- The issuer decides the initial outcome. A win restores the disputed amount, while a loss causes no second debit. Appeals require business enablement and dispute eligibility, have a separate deadline and incur a nonrefundable Stripe fee when submitted, with possible additional network fees.\n\nOn 2026-11-07, Stripe described the decision as final and said it unsupported arbitration through its platform (lines 186–196). On 2026-12-29, Stripe describes an initial decision and conditional appeals, separate from late withdrawals and rare issuer-driven late wins (lines 136–151). The December guide also distinguishes manual and Smart Disputes fees (November lines 126–136, December lines 95–101), drops November’s approximate 40% escalation estimate and 35%-above-fee refund guidance, and says Stripe can provide liability-shift evidence where November described automatic provision (November lines 32–46, December lines 32–40).\n\nEvidence — [[raw/stripe-disputes-how-disputes-work-2026-12-29|How disputes work, December 29]] · 2026-12-29 lines 28–40, 44–66, 72–101, 105–119 and 136–155\n\nRelated — [[stripe]] · [[stripe-disputes]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's guide to the card dispute lifecycle: early fraud warnings (EFWs) and inquiries before a chargeback, formal dispute timing and fees, issuer decisions, and local payment method differences. The 2026-11-07 capture revises the EFW escalation estimate; the 2026-05-09 capture remains historical evidence.\n\n## Pre-Dispute Phase\n\n### Early Fraud Warnings (EFWs)\n\n- Issuer fraud reports from Visa, Mastercard, and JCB include Visa TC40 and Mastercard SAFE. An EFW is a fraud signal, not itself a formal dispute, and requires no response.\n- In the 2026-11-07 capture, Stripe says that **about 40% of Visa and Mastercard EFWs become fraud disputes when the charge is not refunded**; the rate varies by network and payment amount. This is an approximate observation, not an account-level prediction or a rate for all networks. The 2026-05-09 capture instead said 80% of EFWs converted if no action was taken without liability shift; retain that as the older dated statement, not the November estimate (new line 32; old line 31).\n- Liability shift does not rule out a dispute; in that case Stripe says it automatically provides some evidence, such as 3D Secure data. Automatic refunds of every EFW can refund payments that would never have been disputed.\n- Stripe's analysis suggests considering refunds for charges roughly no more than the dispute fee, with charges more than 35% above that fee likely not worth refunding, all else equal. More aggressive refunds can make sense when the dispute's account or business effect matters (new lines 34–46; old lines 33–45).\n- A proactive refund does not remove the warning. Only a refund processed as a reversal, usually within two hours of capture, can prevent the fraud *report* itself; this is not a guarantee against a later dispute (new line 38; old line 37).\n- EFWs can even arrive after a fraud dispute because reporting and dispute systems differ. The guide links [Early Fraud Warnings API](https://docs.stripe.com/api/radar/early_fraud_warnings) for webhook listening (new line 40; old line 39).\n\n- [[raw/stripe-api-radar-early-fraud-warnings-2026-11-07]] — Early Fraud Warnings API endpoint and event map.\n\n- [[raw/stripe-api-radar-early-fraud-warnings-retrieve-2026-11-07]] — Retrieve an Early Fraud Warning by its ID.\n\n- [[source-stripe-api-radar-early-fraud-warnings-list]] — List Early Fraud Warnings through the dated API reference.\n\n#### Early Fraud Warning object API\n\nThe [2026-11-07 object reference](https://docs.stripe.com/api/radar/early_fraud_warnings/object) defines `radar.early_fraud_warning`. The `actionable` flag is true when the associated payment has received no dispute and has not been fully refunded. The reference presents a proactive refund as an option. See the dated guide above for the refund decision context (lines 26–30).\n\n`charge` is an expandable Charge ID. `payment_intent` is a separate nullable, expandable PaymentIntent ID. `fraud_type` is labeled by the issuer (lines 32–45). The object illustration shows a non-live warning with `actionable: true` and no `payment_intent` field (lines 9–19). See [[source-stripe-api-radar-early-fraud-warnings-list|List Early Fraud Warnings]] for lookup by Charge or PaymentIntent.\n\n### Inquiries\n\n- An inquiry is a preliminary issuer request, not yet a formal chargeback. American Express and Discover most often use it; the guide says Visa and Mastercard no longer do, while Mexico Domestic disputed charges across brands use inquiries (new lines 48–50; old lines 47–49).\n- The guide says satisfactory evidence or a full refund can resolve an inquiry without a dispute fee. A partially refunded charge can still escalate. Failure to answer can lead to a formal, likely unwinnable chargeback; escalation is possible, not automatic (new lines 52–61; old lines 51–60).\n- The Dashboard calls these inquiries; API terminology includes `warning`. `warning_needs_response` means evidence has not been provided, `warning_under_review` means evidence awaits issuer review, and `warning_closed` means the inquiry remained open for 120 days without chargeback escalation. At that point the network will not escalate it, but inquiry closure is not a card-network win message (new lines 63–80; old lines 62–79).\n\n## Formal Dispute (Chargeback)\n\nWhen a formal dispute is filed, Stripe notifies the merchant through the Dashboard, email, webhooks and API, and debits the disputed amount plus a dispute fee from the Stripe balance. Funds remain held while the dispute is open; a refund outside the dispute process is unavailable, and the card-network dispute rate increases. The disputed amount can differ from the original payment (new lines 9–19, 82–99; old lines 8–18, 81–98). The issuer decides the outcome; Stripe facilitates the case but does not control that decision.\n\n- [[raw/stripe-disputes-2026-11-07]] — Dated Stripe dispute documentation overview and navigation.\n\n### Timing\n\n| Stage | Guide's qualified timeframe |\n| --- | --- |\n| Cardholder filing | Typically within 120 days of payment; rules allow longer in some cases, and future services can start the window on the event date |\n| Merchant response after chargeback | Usually 7–21 days, depending on card network |\n| Issuer evidence review | Usually 60–75 days, depending on card network |\n| Full lifecycle | Can take 2–3 months; accepting the dispute can shorten it |\n\nSee the 2026-11-07 guide lines 101–109 and 2026-05-09 guide lines 100–108. These are typical or possible windows, not guaranteed deadlines for a particular case.\n\n### Dispute Fees\n\n- The dispute-received fee is charged when the cardholder initiates a formal dispute. Outside Mexico it is nonrefundable unless the Stripe contract states otherwise. In Mexico it **might** be returned if the merchant wins or the cardholder withdraws. SEPA businesses incur no dispute-received fee for a card payment processed on the Cartes Bancaires network (new lines 124–130; old lines 121–127).\n- Countering a dispute incurs a separate dispute-countered fee in addition to any received fee. It is returned on a win. The guide says it does not apply to businesses in Mexico or Japan; the issuer can take up to three months to decide (new lines 132–136; old lines 129–133).\n- The guide directs readers to [Stripe's pricing details](https://support.stripe.com/questions/june-2025-pricing-updates-for-disputes#fee-details) for amounts by country; it does not establish a particular account's fee.\n\n### Response, Withdrawals, and Unchallengeable Cases\n\nFor an active challengeable dispute, submit evidence by the deadline to seek reversal. A customer saying they withdrew the dispute does not itself close the chargeback in the merchant's favor; Stripe says a response with evidence is still needed (new lines 138–149; old lines 135–146).\n\nSome disputes cannot be challenged under network rules or local regulation and are generally closed as lost immediately without an evidence opportunity. The guide names unanswered Discover inquiries, Cartes Bancaires card payments processed by SEPA businesses (not merely cards issued by Cartes Bancaires elsewhere), and Nigerian payment methods (new lines 151–167; old lines 148–164).\n\nRarely, one payment can have multiple disputes, each requiring separate acceptance or response. A disputed amount can differ due to currency conversion, bundled recurring charges, partial disputes, or full disputes after a partial refund. The guide's amounts are examples rather than a promise of the amount in a real case (new lines 169–184; old lines 166–181).\n\n### Decision and Late Wins\n\nThe issuer's decision changes the formal dispute to `won` or `lost`. On a win, the chargeback amount returns to Stripe and then the merchant; on a loss, no new merchant-side movement is needed because Stripe already credited the issuer. An ordinary lost dispute cannot be overturned by the merchant or customer, and Stripe does not support arbitration escalation. A customer can withdraw even after loss, but withdrawal is not itself a win. Rare issuer-driven credits or corrections can later change `lost` to `won` as a **late win**; Stripe says it cannot predict when or why (new lines 111–122, 186–196; old lines 110–119, 183–193).\n\n## Local Payment Method Disputes\n\nThe lifecycle above primarily describes cards. Local payment methods such as Klarna and PayPal have their own decision-makers, windows, fees, evidence deadlines and sometimes inquiries. The guide says LPMs typically allow up to 180 days to file versus the common 120-day card window, but the exact process depends on the method (new lines 198–212; old lines 195–209).\n\n## Related Pages\n\n- [[disputes]] — cross-provider dispute concept and Stripe lifecycle route\n- [[stripe-declines]] — decline types and Radar blocking\n- [[stripe-3d-secure]] — 3D Secure and liability shift\n- [[source-stripe-declines-overview]] — declines overview\n\n## Raw Sources\n\n- [[raw/stripe-disputes-how-disputes-work-2026-12-29|December 29, 2026 · How disputes work]]\n\n- [[raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07|November Early Fraud Warning object, 2026-11-07]]\n- [[raw/stripe-disputes-how-disputes-work-2026-11-07|Stripe card dispute lifecycle guide, fetched 2026-11-07]]\n- [[raw/stripe-disputes-how-disputes-work-2026|Stripe card dispute lifecycle guide, fetched 2026-05-09]]\n",
+    "quotes": [
+      {
+        "text": "If you accept the dispute, it closes without an evidence review and you can’t send evidence afterward.",
+        "location": "L86"
+      },
+      {
+        "text": "If you respond with Smart Disputes, Stripe doesn’t charge the manual dispute countered fee.",
+        "location": "L101"
+      },
+      {
+        "text": "If your business has appeals enabled and the dispute is eligible, you might be able to send evidence that addresses the card issuer’s rejection or ask the card network for a final decision.",
+        "location": "L145"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2976-route",
+          "target_path": "wiki/concepts/stripe-disputes.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-disputes-how-disputes-work#December 29, 2026 · How disputes work|How disputes work]] — Stripe card dispute guide covering when to send evidence, how acceptance closes a case and when an enabled business may appeal an eligible decision.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2976-definition",
+          "target_path": "wiki/concepts/stripe-disputes.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe facilitates card disputes by debiting the disputed amount, forwarding the business’s response and applying the card issuer’s initial decision.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-disputes-how-disputes-work-2026-12-29.md",
+    "raw_sha256": "7ef6e651fc52152833e0705ce8877cd5a15b99464fd45107957dd0dbb41cbd97",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2976",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The new topic has no prior instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. The December guide supports the response restrictions, issuer decision, conditional appeals and fee distinctions. The dated comparison correctly separates retained timing and late wins from revised guidance on appeals, evidence, fees, fraud warnings and inquiry closure. The shortened examples establish no new requirements. All three quotes match current lines 86, 101 and 145. The local checks reported no findings, and independent review found no material errors or missing qualifications.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2976-route",
+      "S2976-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:23:55+00:00",
+    "job": "S2976",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "02a069183f30c5e77678fb8cf8017f6704900ed1b07339fb77b8755a41213ee6",
+    "deadline": 165,
+    "bytes": 80435,
+    "thread_sha256": "7b8d87ab5fc6bfc4526ab00345fab4b0d08049ebcf62b96b2c63881f72bf71ff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27041,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 221,
+      "reasoning_output_tokens": 22
+    },
+    "end": "2026-12-30T00:24:05+00:00",
+    "elapsed": 10.448262582998723,
+    "answer": "dfcb40e518e578e159c066c08dce6c7f2909bb9a7410ecc159275440be966368"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:23:55+00:00",
+    "job": "S2976",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "02a069183f30c5e77678fb8cf8017f6704900ed1b07339fb77b8755a41213ee6",
+    "deadline": 165,
+    "bytes": 80435,
+    "thread_sha256": "7b8d87ab5fc6bfc4526ab00345fab4b0d08049ebcf62b96b2c63881f72bf71ff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27041,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 221,
+      "reasoning_output_tokens": 22
+    },
+    "end": "2026-12-30T00:24:05+00:00",
+    "elapsed": 10.448262582998723,
+    "answer": "dfcb40e518e578e159c066c08dce6c7f2909bb9a7410ecc159275440be966368"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2976",
+    "attempt": 1,
+    "at": "2026-12-30T00:24:05+00:00",
+    "topic": "wiki/concepts/stripe-disputes.md",
+    "comparison": "7a62f375cc109f188c78ce98799a553b19e177c7862b596c2fdec52c9bfadbe7",
+    "review": "dfcb40e518e578e159c066c08dce6c7f2909bb9a7410ecc159275440be966368",
+    "reason": "Topic clear. The new topic has no prior instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. The December guide supports the response restrictions, issuer decision, conditional appeals and fee distinctions. The dated comparison correctly separates retained timing and late wins from revised guidance on appeals, evidence, fees, fraud warnings and inquiry closure. The shortened examples establish no new requirements. All three quotes match current lines 86, 101 and 145. The local checks reported no findings, and independent review found no material errors or missing qualifications.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 86,
+        "text": "If you accept the dispute, it closes without an evidence review and you can’t send evidence afterward."
+      },
+      {
+        "line": 101,
+        "text": "If you respond with Smart Disputes, Stripe doesn’t charge the manual dispute countered fee."
+      },
+      {
+        "line": 145,
+        "text": "If your business has appeals enabled and the dispute is eligible, you might be able to send evidence that addresses the card issuer’s rejection or ask the card network for a final decision."
+      }
+    ],
+    "summary": "When a card issuer opens a dispute, Stripe debits the disputed amount and any applicable received fee. Check the deadline and available actions before accepting or sending evidence, because acceptance closes the dispute and prevents later evidence submission.",
+    "details": "- A separate refund is unavailable while the dispute is open. If the customer reports a withdrawal, still submit evidence by the deadline to seek recovery if you can counter. Some disputes open as `lost` without a response opportunity.\n- The issuer decides the initial outcome. A win restores the disputed amount, while a loss causes no second debit. Appeals require business enablement and dispute eligibility, have a separate deadline and incur a nonrefundable Stripe fee when submitted, with possible additional network fees.",
+    "change": "On 2026-11-07, Stripe described the decision as final and said it unsupported arbitration through its platform (lines 186–196). On 2026-12-29, Stripe describes an initial decision and conditional appeals, separate from late withdrawals and rare issuer-driven late wins (lines 136–151). The December guide also distinguishes manual and Smart Disputes fees (November lines 126–136, December lines 95–101), drops November’s approximate 40% escalation estimate and 35%-above-fee refund guidance, and says Stripe can provide liability-shift evidence where November described automatic provision (November lines 32–46, December lines 32–40).",
+    "locator": "2026-12-29 lines 28–40, 44–66, 72–101, 105–119 and 136–155",
+    "caption": "Stripe card dispute guide covering when to send evidence, how acceptance closes a case and when an enabled business may appeal an eligible decision.",
+    "definition": "Stripe facilitates card disputes by debiting the disputed amount, forwarding the business’s response and applying the card issuer’s initial decision.",
+    "answers": [
+      "Under the 2026-12-29 guide, a customer questions a card payment with the issuer, which can open a dispute without a prior warning or inquiry. Stripe debits the business’s balance for the disputed amount and any applicable received fee. The business can’t issue a separate refund while the dispute is open. Check the actual deadline, usually 7–21 days after opening, and either accept irrevocably or submit claim-specific evidence if permitted, even after a reported withdrawal. Some disputes can open as `lost` without a response opportunity (lines 9–22, 72–88, 105–119). The issuer decides the initial outcome. Stripe credits the disputed amount on a win and makes no second debit on a loss. Only businesses with appeals enabled and eligible disputes might pursue an appeal, subject to network and reason, a separate deadline, a nonrefundable Stripe fee and possible network fees. A late withdrawal is separate, and rare issuer-driven late wins are unpredictable (lines 136–151).",
+      "On 2026-11-07, the guide called the issuer’s decision final and ruled out arbitration through Stripe. On 2026-12-29, it describes possible appeals for enabled businesses with eligible disputes, with a separate deadline, a nonrefundable Stripe fee and possible network fees. Both describe rare issuer-driven late wins (November lines 186–196, December lines 136–151). The usual 7–21-day response and 60–75-day issuer review windows remain, but December ties 2–3 months to the initial decision and explicitly bars evidence after acceptance (November lines 103–109, December lines 80–86). November described a countered fee with Mexico and Japan exceptions. December retains those exceptions for a possible manual fee, refundable on a win, and describes Smart Disputes charging a percentage on a win instead of the manual fee. Automatic submission at the deadline requires enabled auto-respond and a qualifying dispute (November lines 126–136, December lines 90–101). Early fraud warnings still require no response, but December omits November’s approximate 40% unrefunded Visa and Mastercard escalation estimate and 35%-above-fee refund guidance, and describes liability-shift evidence as possible rather than automatic (November lines 32–46, December lines 32–40). December defines `warning_closed` by closure without escalation and omits November’s 120-day closure rule (November lines 74–80, December lines 58–64). Shortened disputed-amount examples retain the same scenarios and establish no new requirements (November lines 175–184, December lines 125–134)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:23:27+00:00",
+    "job": "S2976",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "11e7f0c2db15da6c1053859dae824967772720108dc1a522cb9e50adb56ddea4",
+    "deadline": 165,
+    "bytes": 71508,
+    "thread_sha256": "b7a0b17df179770be1a74c3a398b42e70869ad0015add53897f0ae0b213cc40b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24895,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1030,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:55+00:00",
+    "elapsed": 28.184161917073652,
+    "answer": "a24f2ea1917c0cee1e9eab8108aae6cf4a3e23131c008f403404b37084216902"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:23:27+00:00",
+    "job": "S2976",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "11e7f0c2db15da6c1053859dae824967772720108dc1a522cb9e50adb56ddea4",
+    "deadline": 165,
+    "bytes": 71508,
+    "thread_sha256": "b7a0b17df179770be1a74c3a398b42e70869ad0015add53897f0ae0b213cc40b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24895,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1030,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:55+00:00",
+    "elapsed": 28.184161917073652,
+    "answer": "a24f2ea1917c0cee1e9eab8108aae6cf4a3e23131c008f403404b37084216902"
+  },
+  "source/approved.json": {
+    "job": "S2976",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2976",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — How Disputes Work\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/disputes/how-disputes-work\"\nraw_files:\n  - \"stripe-disputes-how-disputes-work-2026-12-29.md\"\n  - \"stripe-api-radar-early-fraud-warnings-object-2026-11-07.md\"\n  - \"stripe-disputes-how-disputes-work-2026-11-07.md\"\n  - \"stripe-disputes-how-disputes-work-2026.md\"\ntags: [stripe, disputes, chargebacks, early-fraud-warnings, inquiries, dispute-fees, chargeback-lifecycle]\n---\n\n## December 29, 2026 · How disputes work\n\nWhen a card issuer opens a dispute, Stripe debits the disputed amount and any applicable received fee. Check the deadline and available actions before accepting or sending evidence, because acceptance closes the dispute and prevents later evidence submission.\n\n- A separate refund is unavailable while the dispute is open. If the customer reports a withdrawal, still submit evidence by the deadline to seek recovery if you can counter. Some disputes open as `lost` without a response opportunity.\n- The issuer decides the initial outcome. A win restores the disputed amount, while a loss causes no second debit. Appeals require business enablement and dispute eligibility, have a separate deadline and incur a nonrefundable Stripe fee when submitted, with possible additional network fees.\n\nOn 2026-11-07, Stripe described the decision as final and said it unsupported arbitration through its platform (lines 186–196). On 2026-12-29, Stripe describes an initial decision and conditional appeals, separate from late withdrawals and rare issuer-driven late wins (lines 136–151). The December guide also distinguishes manual and Smart Disputes fees (November lines 126–136, December lines 95–101), drops November’s approximate 40% escalation estimate and 35%-above-fee refund guidance, and says Stripe can provide liability-shift evidence where November described automatic provision (November lines 32–46, December lines 32–40).\n\nEvidence — [[raw/stripe-disputes-how-disputes-work-2026-12-29|How disputes work, December 29]] · 2026-12-29 lines 28–40, 44–66, 72–101, 105–119 and 136–155\n\nRelated — [[stripe]] · [[stripe-disputes]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's guide to the card dispute lifecycle: early fraud warnings (EFWs) and inquiries before a chargeback, formal dispute timing and fees, issuer decisions, and local payment method differences. The 2026-11-07 capture revises the EFW escalation estimate; the 2026-05-09 capture remains historical evidence.\n\n## Pre-Dispute Phase\n\n### Early Fraud Warnings (EFWs)\n\n- Issuer fraud reports from Visa, Mastercard, and JCB include Visa TC40 and Mastercard SAFE. An EFW is a fraud signal, not itself a formal dispute, and requires no response.\n- In the 2026-11-07 capture, Stripe says that **about 40% of Visa and Mastercard EFWs become fraud disputes when the charge is not refunded**; the rate varies by network and payment amount. This is an approximate observation, not an account-level prediction or a rate for all networks. The 2026-05-09 capture instead said 80% of EFWs converted if no action was taken without liability shift; retain that as the older dated statement, not the November estimate (new line 32; old line 31).\n- Liability shift does not rule out a dispute; in that case Stripe says it automatically provides some evidence, such as 3D Secure data. Automatic refunds of every EFW can refund payments that would never have been disputed.\n- Stripe's analysis suggests considering refunds for charges roughly no more than the dispute fee, with charges more than 35% above that fee likely not worth refunding, all else equal. More aggressive refunds can make sense when the dispute's account or business effect matters (new lines 34–46; old lines 33–45).\n- A proactive refund does not remove the warning. Only a refund processed as a reversal, usually within two hours of capture, can prevent the fraud *report* itself; this is not a guarantee against a later dispute (new line 38; old line 37).\n- EFWs can even arrive after a fraud dispute because reporting and dispute systems differ. The guide links [Early Fraud Warnings API](https://docs.stripe.com/api/radar/early_fraud_warnings) for webhook listening (new line 40; old line 39).\n\n- [[raw/stripe-api-radar-early-fraud-warnings-2026-11-07]] — Early Fraud Warnings API endpoint and event map.\n\n- [[raw/stripe-api-radar-early-fraud-warnings-retrieve-2026-11-07]] — Retrieve an Early Fraud Warning by its ID.\n\n- [[source-stripe-api-radar-early-fraud-warnings-list]] — List Early Fraud Warnings through the dated API reference.\n\n#### Early Fraud Warning object API\n\nThe [2026-11-07 object reference](https://docs.stripe.com/api/radar/early_fraud_warnings/object) defines `radar.early_fraud_warning`. The `actionable` flag is true when the associated payment has received no dispute and has not been fully refunded. The reference presents a proactive refund as an option. See the dated guide above for the refund decision context (lines 26–30).\n\n`charge` is an expandable Charge ID. `payment_intent` is a separate nullable, expandable PaymentIntent ID. `fraud_type` is labeled by the issuer (lines 32–45). The object illustration shows a non-live warning with `actionable: true` and no `payment_intent` field (lines 9–19). See [[source-stripe-api-radar-early-fraud-warnings-list|List Early Fraud Warnings]] for lookup by Charge or PaymentIntent.\n\n### Inquiries\n\n- An inquiry is a preliminary issuer request, not yet a formal chargeback. American Express and Discover most often use it; the guide says Visa and Mastercard no longer do, while Mexico Domestic disputed charges across brands use inquiries (new lines 48–50; old lines 47–49).\n- The guide says satisfactory evidence or a full refund can resolve an inquiry without a dispute fee. A partially refunded charge can still escalate. Failure to answer can lead to a formal, likely unwinnable chargeback; escalation is possible, not automatic (new lines 52–61; old lines 51–60).\n- The Dashboard calls these inquiries; API terminology includes `warning`. `warning_needs_response` means evidence has not been provided, `warning_under_review` means evidence awaits issuer review, and `warning_closed` means the inquiry remained open for 120 days without chargeback escalation. At that point the network will not escalate it, but inquiry closure is not a card-network win message (new lines 63–80; old lines 62–79).\n\n## Formal Dispute (Chargeback)\n\nWhen a formal dispute is filed, Stripe notifies the merchant through the Dashboard, email, webhooks and API, and debits the disputed amount plus a dispute fee from the Stripe balance. Funds remain held while the dispute is open; a refund outside the dispute process is unavailable, and the card-network dispute rate increases. The disputed amount can differ from the original payment (new lines 9–19, 82–99; old lines 8–18, 81–98). The issuer decides the outcome; Stripe facilitates the case but does not control that decision.\n\n- [[raw/stripe-disputes-2026-11-07]] — Dated Stripe dispute documentation overview and navigation.\n\n### Timing\n\n| Stage | Guide's qualified timeframe |\n| --- | --- |\n| Cardholder filing | Typically within 120 days of payment; rules allow longer in some cases, and future services can start the window on the event date |\n| Merchant response after chargeback | Usually 7–21 days, depending on card network |\n| Issuer evidence review | Usually 60–75 days, depending on card network |\n| Full lifecycle | Can take 2–3 months; accepting the dispute can shorten it |\n\nSee the 2026-11-07 guide lines 101–109 and 2026-05-09 guide lines 100–108. These are typical or possible windows, not guaranteed deadlines for a particular case.\n\n### Dispute Fees\n\n- The dispute-received fee is charged when the cardholder initiates a formal dispute. Outside Mexico it is nonrefundable unless the Stripe contract states otherwise. In Mexico it **might** be returned if the merchant wins or the cardholder withdraws. SEPA businesses incur no dispute-received fee for a card payment processed on the Cartes Bancaires network (new lines 124–130; old lines 121–127).\n- Countering a dispute incurs a separate dispute-countered fee in addition to any received fee. It is returned on a win. The guide says it does not apply to businesses in Mexico or Japan; the issuer can take up to three months to decide (new lines 132–136; old lines 129–133).\n- The guide directs readers to [Stripe's pricing details](https://support.stripe.com/questions/june-2025-pricing-updates-for-disputes#fee-details) for amounts by country; it does not establish a particular account's fee.\n\n### Response, Withdrawals, and Unchallengeable Cases\n\nFor an active challengeable dispute, submit evidence by the deadline to seek reversal. A customer saying they withdrew the dispute does not itself close the chargeback in the merchant's favor; Stripe says a response with evidence is still needed (new lines 138–149; old lines 135–146).\n\nSome disputes cannot be challenged under network rules or local regulation and are generally closed as lost immediately without an evidence opportunity. The guide names unanswered Discover inquiries, Cartes Bancaires card payments processed by SEPA businesses (not merely cards issued by Cartes Bancaires elsewhere), and Nigerian payment methods (new lines 151–167; old lines 148–164).\n\nRarely, one payment can have multiple disputes, each requiring separate acceptance or response. A disputed amount can differ due to currency conversion, bundled recurring charges, partial disputes, or full disputes after a partial refund. The guide's amounts are examples rather than a promise of the amount in a real case (new lines 169–184; old lines 166–181).\n\n### Decision and Late Wins\n\nThe issuer's decision changes the formal dispute to `won` or `lost`. On a win, the chargeback amount returns to Stripe and then the merchant; on a loss, no new merchant-side movement is needed because Stripe already credited the issuer. An ordinary lost dispute cannot be overturned by the merchant or customer, and Stripe does not support arbitration escalation. A customer can withdraw even after loss, but withdrawal is not itself a win. Rare issuer-driven credits or corrections can later change `lost` to `won` as a **late win**; Stripe says it cannot predict when or why (new lines 111–122, 186–196; old lines 110–119, 183–193).\n\n## Local Payment Method Disputes\n\nThe lifecycle above primarily describes cards. Local payment methods such as Klarna and PayPal have their own decision-makers, windows, fees, evidence deadlines and sometimes inquiries. The guide says LPMs typically allow up to 180 days to file versus the common 120-day card window, but the exact process depends on the method (new lines 198–212; old lines 195–209).\n\n## Related Pages\n\n- [[disputes]] — cross-provider dispute concept and Stripe lifecycle route\n- [[stripe-declines]] — decline types and Radar blocking\n- [[stripe-3d-secure]] — 3D Secure and liability shift\n- [[source-stripe-declines-overview]] — declines overview\n\n## Raw Sources\n\n- [[raw/stripe-disputes-how-disputes-work-2026-12-29|December 29, 2026 · How disputes work]]\n\n- [[raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07|November Early Fraud Warning object, 2026-11-07]]\n- [[raw/stripe-disputes-how-disputes-work-2026-11-07|Stripe card dispute lifecycle guide, fetched 2026-11-07]]\n- [[raw/stripe-disputes-how-disputes-work-2026|Stripe card dispute lifecycle guide, fetched 2026-05-09]]\n",
+      "quotes": [
+        {
+          "text": "If you accept the dispute, it closes without an evidence review and you can’t send evidence afterward.",
+          "location": "L86"
+        },
+        {
+          "text": "If you respond with Smart Disputes, Stripe doesn’t charge the manual dispute countered fee.",
+          "location": "L101"
+        },
+        {
+          "text": "If your business has appeals enabled and the dispute is eligible, you might be able to send evidence that addresses the card issuer’s rejection or ask the card network for a final decision.",
+          "location": "L145"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2976-route",
+            "target_path": "wiki/concepts/stripe-disputes.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-disputes-how-disputes-work#December 29, 2026 · How disputes work|How disputes work]] — Stripe card dispute guide covering when to send evidence, how acceptance closes a case and when an enabled business may appeal an eligible decision.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2976-definition",
+            "target_path": "wiki/concepts/stripe-disputes.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe facilitates card disputes by debiting the disputed amount, forwarding the business’s response and applying the card issuer’s initial decision.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-disputes-how-disputes-work-2026-12-29.md",
+      "raw_sha256": "7ef6e651fc52152833e0705ce8877cd5a15b99464fd45107957dd0dbb41cbd97",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 86,
+          "text": "If you accept the dispute, it closes without an evidence review and you can’t send evidence afterward."
+        },
+        {
+          "line": 101,
+          "text": "If you respond with Smart Disputes, Stripe doesn’t charge the manual dispute countered fee."
+        },
+        {
+          "line": 145,
+          "text": "If your business has appeals enabled and the dispute is eligible, you might be able to send evidence that addresses the card issuer’s rejection or ask the card network for a final decision."
+        }
+      ],
+      "summary": "When a card issuer opens a dispute, Stripe debits the disputed amount and any applicable received fee. Check the deadline and available actions before accepting or sending evidence, because acceptance closes the dispute and prevents later evidence submission.",
+      "details": "- A separate refund is unavailable while the dispute is open. If the customer reports a withdrawal, still submit evidence by the deadline to seek recovery if you can counter. Some disputes open as `lost` without a response opportunity.\n- The issuer decides the initial outcome. A win restores the disputed amount, while a loss causes no second debit. Appeals require business enablement and dispute eligibility, have a separate deadline and incur a nonrefundable Stripe fee when submitted, with possible additional network fees.",
+      "change": "On 2026-11-07, Stripe described the decision as final and said it unsupported arbitration through its platform (lines 186–196). On 2026-12-29, Stripe describes an initial decision and conditional appeals, separate from late withdrawals and rare issuer-driven late wins (lines 136–151). The December guide also distinguishes manual and Smart Disputes fees (November lines 126–136, December lines 95–101), drops November’s approximate 40% escalation estimate and 35%-above-fee refund guidance, and says Stripe can provide liability-shift evidence where November described automatic provision (November lines 32–46, December lines 32–40).",
+      "locator": "2026-12-29 lines 28–40, 44–66, 72–101, 105–119 and 136–155",
+      "caption": "Stripe card dispute guide covering when to send evidence, how acceptance closes a case and when an enabled business may appeal an eligible decision.",
+      "definition": "Stripe facilitates card disputes by debiting the disputed amount, forwarding the business’s response and applying the card issuer’s initial decision.",
+      "answers": [
+        "Under the 2026-12-29 guide, a customer questions a card payment with the issuer, which can open a dispute without a prior warning or inquiry. Stripe debits the business’s balance for the disputed amount and any applicable received fee. The business can’t issue a separate refund while the dispute is open. Check the actual deadline, usually 7–21 days after opening, and either accept irrevocably or submit claim-specific evidence if permitted, even after a reported withdrawal. Some disputes can open as `lost` without a response opportunity (lines 9–22, 72–88, 105–119). The issuer decides the initial outcome. Stripe credits the disputed amount on a win and makes no second debit on a loss. Only businesses with appeals enabled and eligible disputes might pursue an appeal, subject to network and reason, a separate deadline, a nonrefundable Stripe fee and possible network fees. A late withdrawal is separate, and rare issuer-driven late wins are unpredictable (lines 136–151).",
+        "On 2026-11-07, the guide called the issuer’s decision final and ruled out arbitration through Stripe. On 2026-12-29, it describes possible appeals for enabled businesses with eligible disputes, with a separate deadline, a nonrefundable Stripe fee and possible network fees. Both describe rare issuer-driven late wins (November lines 186–196, December lines 136–151). The usual 7–21-day response and 60–75-day issuer review windows remain, but December ties 2–3 months to the initial decision and explicitly bars evidence after acceptance (November lines 103–109, December lines 80–86). November described a countered fee with Mexico and Japan exceptions. December retains those exceptions for a possible manual fee, refundable on a win, and describes Smart Disputes charging a percentage on a win instead of the manual fee. Automatic submission at the deadline requires enabled auto-respond and a qualifying dispute (November lines 126–136, December lines 90–101). Early fraud warnings still require no response, but December omits November’s approximate 40% unrefunded Visa and Mastercard escalation estimate and 35%-above-fee refund guidance, and describes liability-shift evidence as possible rather than automatic (November lines 32–46, December lines 32–40). December defines `warning_closed` by closure without escalation and omits November’s 120-day closure rule (November lines 74–80, December lines 58–64). Shortened disputed-amount examples retain the same scenarios and establish no new requirements (November lines 175–184, December lines 125–134)."
+      ]
+    },
+    "review": {
+      "job_id": "S2976",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The new topic has no prior instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. The December guide supports the response restrictions, issuer decision, conditional appeals and fee distinctions. The dated comparison correctly separates retained timing and late wins from revised guidance on appeals, evidence, fees, fraud warnings and inquiry closure. The shortened examples establish no new requirements. All three quotes match current lines 86, 101 and 145. The local checks reported no findings, and independent review found no material errors or missing qualifications.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2976-route",
+        "S2976-definition"
+      ]
+    },
+    "review_sha256": "dfcb40e518e578e159c066c08dce6c7f2909bb9a7410ecc159275440be966368",
+    "worker_sha256": "a24f2ea1917c0cee1e9eab8108aae6cf4a3e23131c008f403404b37084216902",
+    "baseline": "0b947be3678ee7845c628cb2deb418efa1e2a008fcbe07f29eb4c67109bf590d"
+  }
+}

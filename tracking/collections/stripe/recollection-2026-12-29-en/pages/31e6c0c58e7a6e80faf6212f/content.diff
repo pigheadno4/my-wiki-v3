@@ -1,0 +1,64 @@
+--- raw/stripe-payments-cards-surcharge-2026-11-07.md
++++ raw/stripe-payments-cards-surcharge-2026-12-29.md
+@@ -64,7 +64,7 @@
+   -H "Stripe-Version: 2026-03-25.preview" \
+   -d amount=1000 \
+   -d currency=usd \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "amount_details[surcharge][enforce_validation]=enabled"
+ ```
+ 
+@@ -93,7 +93,7 @@
+   -H "Stripe-Version: 2026-03-25.preview" \
+   -d amount=1000 \
+   -d currency=usd \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "amount_details[surcharge][enforce_validation]=disabled"
+ ```
+ 
+@@ -130,7 +130,7 @@
+ > Stripe charges only the amount in the top-level `amount` field and doesn’t increment the amount with any additional values. So, you need to specify the total amount inclusive of the surcharge in the `amount` field. For example, for a 10.00 USD subtotal with a 0.20 USD surcharge, you’d pass in 10.20 USD in the top-level `amount` field. The surcharge amount of 0.20 USD would be specified separately in `amount_details[surcharge][amount]`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_intents/{{PAYMENTINTENT_ID}}/confirm \
++curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/confirm \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-03-25.preview" \
+   --data-urlencode "return_url=https://example.com/return" \
+@@ -167,7 +167,7 @@
+   -H "Stripe-Version: 2026-03-25.preview" \
+   -d amount=1020 \
+   -d currency=usd \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "amount_details[surcharge][enforce_validation]=enabled" \
+   -d "amount_details[surcharge][amount]=20"
+ ```
+@@ -180,7 +180,7 @@
+ - **Multicapture scenarios**: When performing multiple captures on a single PaymentIntent, you can specify how much to surcharge for each individual capture. The sum of each surcharge amount passed during multicapture can’t exceed the surcharge amount passed upon confirmation.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_intents/{{PAYMENTINTENT_ID}}/capture \
++curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/capture \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-03-25.preview" \
+   -d amount_to_capture=1020 \
+@@ -198,7 +198,7 @@
+ 
+ ## Reporting
+ 
+-The `amount_details_surcharge_amount` field is available in the Sigma `payment_intents` table for your convenience. This field represents the surcharge amount applied on the transaction that you send to the card network.
++The `amount_details_surcharge_amount` field is available in the Stripe Sigma `payment_intents` table for your convenience. This field represents the surcharge amount applied on the transaction that you send to the card network.
+ 
+ ## Feature interoperability
+ 
+@@ -208,6 +208,7 @@
+   - The sum of each surcharge amount passed during multicapture can’t exceed the surcharge amount passed upon confirmation.
+ - If you use surcharging with [Incremental Authorization](https://docs.stripe.com/payments/incremental-authorization.md), you can decrease the surcharge amount using the PaymentIntent capture endpoint if you capture less than you authorize. However, you can’t increase the surcharge amount regardless of how much the amount is increased during incremental authorization.
+ - Surcharging isn’t available when autocapturing with partial authorizations.
++- Surcharging isn’t available for invoices, including subscription invoices and payments on the hosted invoice page.
+ 
+ ## Migration from private preview API changes 
+ 

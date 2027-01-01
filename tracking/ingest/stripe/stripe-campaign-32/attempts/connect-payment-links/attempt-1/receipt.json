@@ -1,0 +1,91 @@
+{
+  "job_id": "connect-payment-links",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/payment-links",
+  "raw_path": "raw/stripe-connect-payment-links-2026-11-07.md",
+  "raw_sha256": "4f66a8dfe0796cc35af1a132c837b0308aab9b007d70d4ef8c2d4b435d1a3be3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 128
+    },
+    {
+      "start": 129,
+      "end": 195
+    },
+    {
+      "start": 196,
+      "end": 257
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Then [create the payment link](https://docs.stripe.com/api.md#create_payment_link), also while authenticated as the connected account.",
+      "location": "raw/stripe-connect-payment-links-2026-11-07.md:30"
+    },
+    {
+      "text": "the connected account as the settlement merchant by setting the `on_behalf_of` parameter to the connected account ID.",
+      "location": "raw/stripe-connect-payment-links-2026-11-07.md:84"
+    },
+    {
+      "text": "You can’t use the API to create payment links that use separate charges and transfers.",
+      "location": "raw/stripe-connect-payment-links-2026-11-07.md:116"
+    },
+    {
+      "text": "You can’t set a percentage as the application fee for one-time payments.",
+      "location": "raw/stripe-connect-payment-links-2026-11-07.md:209"
+    },
+    {
+      "text": "For destination charges with `on_behalf_of` and direct charges, payment links use the branding settings of the connected account.",
+      "location": "raw/stripe-connect-payment-links-2026-11-07.md:237"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 30, 4359, 4433–4450 and 4483",
+      "finding": "Routes ordinary Payment Links and Connect charge mechanics. Connect-specific Payment Links are unindexed."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-links.md",
+      "scope": "API Key Details; Key Constraints; Related Concepts",
+      "finding": "Existing ordinary Payment Links retrieval surfaces lack the Connect charge-mode and Dashboard/API distinctions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Direct and indirect charges; Settlement and payment methods",
+      "finding": "Existing Connect charge summary describes configurable direct Stripe fee payers, a scope qualification against the broad example in the primary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-fulfillment.md",
+      "scope": "Delayed vs Immediate Payment Methods",
+      "finding": "Separate existing fulfillment route for the delayed/immediate distinction beyond this capture’s Ruby example."
+    }
+  ],
+  "findings": [
+    "Direct Payment Links put Product, Price and creation under the connected account. Destination links use the platform and `transfer_data[destination]`, and using `on_behalf_of` names the connected account as settlement merchant with customer-facing and settlement effects (raw lines 13–98).",
+    "The separate-charges flow uses a platform link with split unselected and a manual transfer later. The capture explicitly excludes separate charges/transfers creation through the Payment Links API despite the general charge-type support language (raw lines 11, 100–116).",
+    "One-time-only line items support fixed `application_fee_amount`; a recurring price permits `application_fee_percent` between 0 and 100 and at most two decimal places. The Dashboard fixed amount does not vary by quantity, discounts or taxes. Branding depends on account and `on_behalf_of` (raw lines 186–253).",
+    "The Ruby example verifies event signatures, returns HTTP 400 for invalid JSON or signature, and invokes its example handler for `checkout.session.completed` with event account context. It links onward for fulfillment details (raw lines 118–184)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Ordinary Payment Links and Connect charge sources provide separate context. The exact dated integration joins resource ownership and account authentication, a separate-charge API exclusion, fixed vs recurring fee scope, and branding ownership by charge model.",
+  "proposed_routing": "Propose a dated November 2026 Connect Payment Links section in source-stripe-connect-payment-links, indexed at wiki/stripe-index.md#Connect charges, transfers and payouts and linked from wiki/concepts/stripe-payment-links.md#Key Constraints and wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges.",
+  "uncertainties": [
+    "The raw's simple direct-charge fee description deducts Stripe fees from the connected balance. The existing charge-types summary documents configurable direct Stripe fee payer, and the primary points to fee-payer behavior. Preserve the narrower fund-flow illustration and avoid a universal payer assertion (raw lines 40, 202–205).",
+    "The sample does not cover delayed-payment resolution, idempotent fulfillment, or event account context across all charge models. No live link creation, charge acceptance, transfer, or tax liability for a particular platform is established (raw lines 118–184, 255–257)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/payment-links, the November 7 capture describes three Connect charge patterns for Payment Links. Direct creation uses the connected Dashboard or creates the Product, Price and link authenticated on the connected account. Destination creation uses platform resources and `transfer_data[destination]` for automatic transfer less any application fee. Add `on_behalf_of` for connected-account settlement merchant, affecting statement descriptor, address and phone, currency and branding. The platform is the merchant of record in the destination example without that field (raw lines 13-98). For separate charges and transfers leave Split unselected in the Dashboard, then manually send funds, reducing the transfer for any fee. The Payment Links API does not create that separate-charge flow (raw lines 100-116). One-time-only line items can use fixed `application_fee_amount`, and links with a recurring price can use `application_fee_percent` from 0 through 100 with at most two decimals. Platform branding applies to destination links without `on_behalf_of`, and connected branding to direct links and destination links with it (raw lines 186-253). The signed Ruby webhook example returns 400 on invalid JSON or signature and forwards `checkout.session.completed` with `event['account']` to an example handler. No complete order fulfillment, delayed confirmation, live eligibility or actual creation outcome is documented (raw lines 118-184).",
+    "Q2": "For https://docs.stripe.com/connect/payment-links, select source_required and propose a dated source-stripe-connect-payment-links section at wiki/stripe-index.md#Connect charges, transfers and payouts, linked from wiki/concepts/stripe-payment-links.md#Key Constraints and wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges. Use account/resource placement, settlement, fee inputs, branding and the Dashboard/API exception as factual evidence (raw lines 13-116, raw lines 186-253). Preserve the general all-charge-types statement's narrower API boundary, the different fee models for one-time-only and recurring-price links, and account/Dashboard branding scope. The guide’s direct fee example shows the connected balance deduction, but its further fee behavior link and the existing charge-types summary's configurable fee payer deserve explicit scope (raw line 40, raw lines 202-205). The signed completion-handler example is factual as code, and the general fulfillment, fee behavior and separate Stripe Tax links give navigation (raw line 40, raw lines 118-184, raw lines 255-257). Link delayed handling from wiki/sources/source-stripe-checkout-fulfillment.md#Delayed vs Immediate Payment Methods. The capture does not establish production execution or general automatic fulfillment."
+  }
+}

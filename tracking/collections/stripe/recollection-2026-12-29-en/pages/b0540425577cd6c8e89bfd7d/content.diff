@@ -1,0 +1,130 @@
+--- raw/stripe-radar-rules-reference-2026-11-07.md
++++ raw/stripe-radar-rules-reference-2026-12-29.md
+@@ -8,21 +8,25 @@
+ 
+ ## Transaction rule processing and ordering
+ 
+-*Radar* (Stripe Radar helps detect and block fraud for any type of business using machine learning that trains on data across millions of global companies. It’s built into Stripe and requires no additional setup to get started) evaluates each payment against the rules you create according to their action type, using the following prioritization:
+-
+-1. **Request 3DS**: Rules that when used with the [Payment Intents API](https://docs.stripe.com/payments/payment-intents.md) or [Checkout](https://docs.stripe.com/payments/checkout.md), *request* the issuer to do *3D Secure authentication* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments) if supported. Radar evaluates these before any block, review, or allow rules.
+-2. **Allow**: Rules that *allow* a payment to be processed. Payments that fall under allow rules aren’t evaluated against any block or review rules.
+-3. **Block**: Rules that *block* a payment and reject it. Blocked payments aren’t evaluated against any review rules.
+-4. **Review**: Rules that allow payments to be processed but then place them in *review*.
++*Radar* (Stripe Radar helps detect and block fraud by using machine learning. It's built into Stripe and requires no additional setup to get started) evaluates each payment against the rules you create according to their action type, using the following prioritization:
++
++1. **Request 3DS**: Rules that when used with the [Payment Intents API](https://docs.stripe.com/payments/payment-intents.md) or [Checkout](https://docs.stripe.com/payments/checkout.md), *request* the issuer to do *3D Secure authentication* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments) if supported. Radar evaluates these before any allow, block, reroute, or review rules.
++2. **Allow**: Rules that *allow* a payment to be processed. Payments that fall under allow rules aren’t evaluated against any block, reroute, or review rules.
++3. **Block**: Rules that *block* a payment and reject it. Blocked payments aren’t evaluated against any reroute or review rules.
++4. **Reroute** (Private preview): Rules that don’t allow payments to be processed and recommend that they’re rerouted to a different payment method.
++5. **Review**: Rules that allow payments to be processed but then place them in *review*.
+ 
+ Rules of the same action type aren’t ordered.
+ 
+-If a payment matches the criteria for a rule, Radar takes the appropriate action and discontinues evaluation. For example, if a payment matches an allow rule, it’s processed normally, without evaluating any subsequent block or review rules, even if the payment would also meet their criteria. An example set of rules might be as follows:
++When a payment matches a rule, Radar takes the specified action and stops evaluating subsequent rules. For example, a payment that matches an allow rule is processed normally. Radar doesn’t evaluate subsequent block, reroute, or review rules, even if the payment would match them.
++
++Consider the following example set of rules:
+ 
+ - **Allow** payments less than `$10`
+ - **Allow** payments made within the US and with a risk level of `normal`
+ - **Block** payments where the risk level is `high`
+ - **Block** payments `greater than $1,000`
++- **Reroute** (Private preview) payments where the bank-initiated return risk level is `high`
+ - **Review** payments made with a card issued `outside the US`
+ 
+ Using the rules above:
+@@ -30,6 +34,8 @@
+ - All payments less than 10 USD are processed, regardless of their risk level or issuing location. Since the first rule allows the payment, no further rules are evaluated.
+ - A 1,500 USD payment made within the US with a normal risk level processes normally because it meets the criteria of the second rule, so isn’t evaluated against the rule to block payments over 1,000 USD.
+ - A high risk payment over 1,000 USD is blocked because it doesn’t meet the criteria of either allow rule, then triggers both block rules, regardless of the order of evaluation.
++- (Private preview) A payment of 100 USD made outside the US with low fraud risk but high bank-initiated return risk is rerouted because it doesn’t meet the criteria of either allow or block rules, then triggers the reroute rule.
++- (Private preview) A payment of 100 USD made outside the US with high fraud risk but low bank-initiated return risk is blocked because it meets the criteria for a block rule, which takes priority over a reroute rule.
+ 
+ ## Account rule processing
+ 
+@@ -50,11 +56,11 @@
+ 
+ ### Transaction actions
+ 
+-A rule performs one of the four actions described in this section when a payment meets its criteria. The order of the following action types represents the priority Radar follows when evaluating each rule.
++When a payment matches a rule’s criteria, Radar takes the specified action. The following action types are listed in the order Radar evaluates them.
+ 
+ #### Request 3D Secure
+ 
+-When used with the Payment Intents API, this rule determines if Stripe requests the issuer to attempt *3D Secure authentication* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments). Requesting 3DS alone doesn’t block all possible [3D Secure outcomes](https://docs.stripe.com/radar/rules.md#request-3d-secure). Whether or not there are matches on this rule, we evaluate rules for allow, block, and review afterward.
++With the Payment Intents API, this rule determines whether Stripe asks the issuer to attempt *3D Secure authentication* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments). Requesting 3DS alone doesn’t block payments for every possible [3D Secure outcome](https://docs.stripe.com/radar/rules.md#request-3d-secure). Radar evaluates allow, block, reroute, and review rules afterward, whether or not the payment matches this rule.
+ 
+ #### Allow
+ 
+@@ -63,6 +69,12 @@
+ #### Block
+ 
+ Block rules advise Stripe to always block a payment. If a payment matches the criteria in a block rule, Stripe rejects it and it’s not subject to further rules evaluation.
++
++#### Reroute (Private preview)
++
++A high [bank-initiated return score](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#how-scoring-works) indicates that the payment is likely to be returned. It doesn’t indicate that the customer or their bank account is fraudulent. You can’t use `bank_initiated_return_score` in a block rule. Radar rejects the rule when you try to save it.
++
++We recommend rerouting payments with a high risk of failure to prevent a debit upstream. A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried. Your customer completes the purchase by paying with a different payment method.
+ 
+ #### Review
+ 
+@@ -95,7 +107,17 @@
+ 
+ #### Review 
+ 
+-Use review rules when you want to allow certain types of Treasury transactions but examine them more closely. Stripe still processes the transaction, but you can review it and check for signs of fraud.
++Review includes an optional hold parameter that lets you hold a transaction for a specified number of days before it goes through. If you don’t specify a hold time, the transaction goes through as usual, and a review is created so you can check for signs of fraud. To dismiss the review, accept it on the review page.
++
++A hold time doesn’t make funds available sooner. For your transaction’s default availability, see [availability windows](https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md).
++
++If you specify a hold time, the review lets you accept the transaction or block it. Accepting the transaction releases the hold and allows the transaction to go through. Blocking the transaction rejects it. The review deadline is based on the rule’s hold time. If multiple rules with different hold times match, Stripe uses the longest hold time. If you don’t respond before the deadline, the hold is released and the transaction continues processing. After the deadline, you can only accept the review to dismiss it.
++
++In some cases, Stripe’s defense layer might impose a longer hold time for a review or block the transaction while it is being held. In these cases, the review page’s details reflect these changes in the deadline and available actions.
++
++If your business is in the UK or EU, you can’t hold transactions. If you have any rules with hold times, we will create a review without holding the transaction instead.
++
++You also can’t hold RTP received credits. If a review rule matches one, Stripe creates a review, but the received credit continues processing.
+ 
+ ### Conditions
+ 
+@@ -204,7 +226,7 @@
+ 
+ You could write a rule that raises accounts for review if the account’s `Internal Risk Rating` metadata field is `high`.
+ 
+-`Review if ::account:Internal Risk Rating: = 'high'`
++`Review if ::account:Internal Risk Rating:: = 'high'`
+ 
+ #### Country attributes
+ 
+@@ -212,9 +234,9 @@
+ 
+ #### State attributes
+ 
+-These use [ISO codes](https://en.wikipedia.org/wiki/ISO_3166-2) to represent the state or principal subdivision of a country, such as `CA` to represent California of the [United States](https://en.wikipedia.org/wiki/ISO_3166-2:US), `ENG` to represent England which is part of [Great Britain](https://en.wikipedia.org/wiki/ISO_3166-2:GB), or `L` to represent La Pampa which is part of [Argentina](https://en.wikipedia.org/wiki/ISO_3166-2:AR). We omit the two-letter country code from the state ISO code, so if you want to block transactions from California, compare the state attribute to `CA`.
+-
+-`Block if :ip_state: = 'CA'`
++These use [ISO codes](https://en.wikipedia.org/wiki/ISO_3166-2) to represent the state or principal subdivision of a country, such as `CA` to represent California of the [United States](https://en.wikipedia.org/wiki/ISO_3166-2:US), `ENG` to represent England which is part of [Great Britain](https://en.wikipedia.org/wiki/ISO_3166-2:GB), or `L` to represent La Pampa which is part of [Argentina](https://en.wikipedia.org/wiki/ISO_3166-2:AR). We omit the two-letter country code from the state ISO code. Different countries can share subdivision codes, so combine the state attribute with its corresponding country attribute to target a specific subdivision. For example, to block payments from IP addresses in California, require both `ip_country` to be `US` and `ip_state` to be `CA`.
++
++`Block if :ip_country: = 'US' AND :ip_state: = 'CA'`
+ 
+ State attributes operate the same as string attributes, the only difference being that the value must be an ISO code.
+ 
+@@ -387,7 +409,7 @@
+ 
+ When creating a rule, Radar provides feedback if you attempt to use an invalid condition. For reference, the following are examples of invalid conditions, where the value for an attribute or the operator used isn’t supported:
+ 
+-- `:risk_level: < 'highest'` (string values can only make use of = or != operators)
++- `:risk_level: < 'highest'` (attributes with a fixed set of values, such as `risk_level`, don’t support <, >, <=, or >=)
+ - `:ip_country: = 'Canada'` (country values must be expressed in two-letter short code)
+ - `:amount_in_usd: >= 'one thousand dollars'` (numeric values must be expressed in numbers)
+ - `:is_anonymous_ip: = 'true'` (Boolean attributes aren’t used with operators or values)
+@@ -406,7 +428,7 @@
+ - `yearly` is up to 31622400 seconds (1 day buckets)
+ - `all_time` includes 5 years of data with velocity up to 31622400 seconds (1 day buckets)
+ 
+-A common use case for these attributes is to reduce [card testing](https://docs.stripe.com/disputes/prevention/card-testing.md#prevent-card-testing) or enumeration attack scenarios, as explained in the [Radar 101 guide](https://stripe.com/guides/radar-rules-101#rules-that-help-prevent-card-testing-or-card-cashing).
++A common use case for these attributes is to reduce [card testing](https://docs.stripe.com/risk/fraud/card-testing.md#prevent-card-testing) or enumeration attack scenarios, as explained in the [Radar 101 guide](https://stripe.com/guides/radar-rules-101#rules-that-help-prevent-card-testing-or-card-cashing).
+ 
+ ## See also
+ 

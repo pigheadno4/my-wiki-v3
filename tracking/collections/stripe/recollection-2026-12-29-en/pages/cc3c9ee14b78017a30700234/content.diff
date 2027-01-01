@@ -1,0 +1,134 @@
+--- raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade-2026-12-29.md
+@@ -2,9 +2,11 @@
+ 
+ Call legacy UsageRecords APIs with RawRequest and a pinned Stripe API version.
+ 
+-The [Basil](https://docs.stripe.com/changelog/basil.md) SDK release [deprecated the UsageRecords API and meter-less metered Prices](https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-legacy-usage-based-billing.md). If you need to upgrade your SDK to adopt features unrelated to metered billing, you can continue calling the legacy UsageRecords API by pinning to a pre-Basil API version via `RawRequest`. This lets you upgrade your SDK without disrupting your metered billing integration.
+-
+-This is a temporary workaround, not a migration path. Your subscriptions remain in classic billing mode. To migrate your integration to billing meters, follow the [migration guide](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide.md).
++The [Basil](https://docs.stripe.com/changelog/basil.md) SDK release [deprecated the UsageRecords API and meter-less metered Prices](https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-legacy-usage-based-billing.md). If you need to upgrade your SDK to adopt features unrelated to metered billing, you can continue calling the legacy UsageRecords API. To do so, pin to a pre-Basil API version with `RawRequest`. This lets you upgrade your SDK without disrupting your metered billing integration.
++
++This is a temporary workaround, not a migration path. Your subscriptions remain in classic billing mode. If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). Review the [comparison with basic usage-based billing](https://docs.stripe.com/billing/subscriptions/usage-based/compare-metronome.md) to evaluate features and product compatibility.
++
++If you already use billing meters, you can continue using them. Basic usage-based billing remains fully supported for these integrations. If you choose billing meters after reviewing product compatibility, follow the [usage records to billing meters migration guide](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide.md).
+ 
+ ### Prerequisites
+ 
+@@ -206,9 +208,9 @@
+   "post",
+   "/v1/subscriptions",
+   stripe_version="2025-02-24.acacia",
+-  customer="cus_xxx",
++  customer="{{CUSTOMER_ID}}",
+   **{
+-    "items[0][price]": "price_xxx",
++    "items[0][price]": "{{PRICE_ID}}",
+     "payment_behavior": "default_incomplete",
+     "payment_settings[save_default_payment_method]": "on_subscription",
+   }
+@@ -222,8 +224,8 @@
+   'POST',
+   '/v1/subscriptions',
+   {
+-    customer: 'cus_xxx',
+-    'items[0][price]': 'price_xxx',
++    customer: '{{CUSTOMER_ID}}',
++    'items[0][price]': '{{PRICE_ID}}',
+     payment_behavior: 'default_incomplete',
+     'payment_settings[save_default_payment_method]': 'on_subscription',
+   },
+@@ -238,8 +240,8 @@
+   :post,
+   "/v1/subscriptions",
+   params: {
+-    customer: "cus_xxx",
+-    "items[0][price]" => "price_xxx",
++    customer: "{{CUSTOMER_ID}}",
++    "items[0][price]" => "{{PRICE_ID}}",
+     payment_behavior: "default_incomplete",
+     "payment_settings[save_default_payment_method]" => "on_subscription",
+   },
+@@ -259,7 +261,7 @@
+     },
+   },
+ }
+-body := "customer=cus_xxx&items[0][price]=price_xxx" +
++body := "customer={{CUSTOMER_ID}}&items[0][price]={{PRICE_ID}}" +
+   "&payment_behavior=default_incomplete" +
+   "&payment_settings[save_default_payment_method]=on_subscription"
+ result, err := stripe.RawRequest(http.MethodPost, "/v1/subscriptions", body, params)
+@@ -272,7 +274,7 @@
+   .setAdditionalHeaders(Map.of("Stripe-Version", "2025-02-24.acacia"))
+   .build();
+ 
+-String body = "customer=cus_xxx&items[0][price]=price_xxx"
++String body = "customer={{CUSTOMER_ID}}&items[0][price]={{PRICE_ID}}"
+   + "&payment_behavior=default_incomplete"
+   + "&payment_settings[save_default_payment_method]=on_subscription";
+ 
+@@ -288,8 +290,8 @@
+   'post',
+   '/v1/subscriptions',
+   [
+-    'customer' => 'cus_xxx',
+-    'items[0][price]' => 'price_xxx',
++    'customer' => '{{CUSTOMER_ID}}',
++    'items[0][price]' => '{{PRICE_ID}}',
+     'payment_behavior' => 'default_incomplete',
+     'payment_settings[save_default_payment_method]' => 'on_subscription',
+   ],
+@@ -313,7 +315,7 @@
+   f"/v1/subscriptions/{subscription_id}",
+   stripe_version="2025-02-24.acacia",
+   **{
+-    "items[0][price]": "price_xxx",
++    "items[0][price]": "{{PRICE_ID}}",
+   }
+ )
+ ```
+@@ -325,7 +327,7 @@
+   'POST',
+   `/v1/subscriptions/${subscriptionId}`,
+   {
+-    'items[0][price]': 'price_xxx',
++    'items[0][price]': '{{PRICE_ID}}',
+   },
+   { apiVersion: '2025-02-24.acacia' }
+ );
+@@ -337,7 +339,7 @@
+ stripe_client.raw_request(
+   :post,
+   "/v1/subscriptions/#{subscription_id}",
+-  params: { "items[0][price]" => "price_xxx" },
++  params: { "items[0][price]" => "{{PRICE_ID}}" },
+   opts: { stripe_version: "2025-02-24.acacia" }
+ )
+ ```
+@@ -357,7 +359,7 @@
+ result, err := stripe.RawRequest(
+   http.MethodPost,
+   fmt.Sprintf("/v1/subscriptions/%s", subscriptionID),
+-  "items[0][price]=price_xxx",
++  "items[0][price]={{PRICE_ID}}",
+   params,
+ )
+ ```
+@@ -372,7 +374,7 @@
+ StripeResponse response = client.rawRequest(
+   ApiResource.RequestMethod.POST,
+   "/v1/subscriptions/" + subscriptionId,
+-  "items[0][price]=price_xxx",
++  "items[0][price]={{PRICE_ID}}",
+   options
+ );
+ ```
+@@ -383,7 +385,7 @@
+ $response = $stripe->rawRequest(
+   'post',
+   '/v1/subscriptions/' . $subscriptionId,
+-  ['items[0][price]' => 'price_xxx'],
++  ['items[0][price]' => '{{PRICE_ID}}'],
+   ['stripe_version' => '2025-02-24.acacia']
+ );
+ ```

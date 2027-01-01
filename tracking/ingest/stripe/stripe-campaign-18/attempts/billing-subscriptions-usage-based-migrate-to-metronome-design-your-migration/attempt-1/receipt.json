@@ -1,0 +1,88 @@
+{
+  "job_id": "billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/design-your-migration",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration-2026-11-07.md",
+  "raw_sha256": "9c25f417a6e87dcfa5651fe31b6f1458efdb78de7504ba3a3a22922119978141",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 177
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Metronome separates metering (what you measure) from rating (what you charge).",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration-2026-11-07.md:25"
+    },
+    {
+      "text": "You can’t change group keys, aggregation type, and event type filter after creation.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration-2026-11-07.md:71"
+    },
+    {
+      "text": "These must be a subset of the group keys defined on the billable metric.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration-2026-11-07.md:122"
+    },
+    {
+      "text": "Metronome pushes finalized invoices to Stripe",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration-2026-11-07.md:145"
+    },
+    {
+      "text": "Both create invoices on the same Stripe Customer.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration-2026-11-07.md:167"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Both provider indexes."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 11-14, 291-301",
+      "finding": "Stripe Meter and Metronome routes."
+    },
+    {
+      "path": "wiki/metronome-index.md",
+      "scope": "lines 161-183",
+      "finding": "Separate metric and Stripe invoice implementation sources."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 8-13, 39-52",
+      "finding": "Scope of existing Billing Meters."
+    },
+    {
+      "path": "wiki/sources/metronome/source-metronome-guides-implement-metronome-core-concepts-create-billable-metrics.md",
+      "scope": "lines 13-33",
+      "finding": "Metric design and streaming/SQL authority plus separately documented endpoint enum ambiguity."
+    },
+    {
+      "path": "wiki/sources/metronome/source-metronome-integrations-invoice-integrations-stripe.md",
+      "scope": "lines 13-32",
+      "finding": "Metronome finalization vs Stripe collection and status boundaries."
+    }
+  ],
+  "findings": [
+    "Maps Stripe billing objects to a separately modeled Metronome catalog and rates, including Credit Grant to prepaid commit or credit and Stripe Subscription to Contract.",
+    "Metrics split streaming versus SQL distinct counts, with immutable group keys, aggregation and event filter; product pricing/presentation keys are downstream subsets.",
+    "Rates propagate to referencing contracts; customer-specific terms use overrides. Metronome finalizes before sending to Stripe for collection.",
+    "Standalone versus hybrid determines which platform creates which invoices; hybrid shares a Stripe Customer."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The migration-specific object/aggregation and deployment decision map bridges separate existing provider docs and warrants its own cross-route.",
+  "proposed_routing": "Add a design source to the Stripe-to-Metronome migration group, with links from Stripe Usage-Based Billing and the Metronome provider's relevant integration routes.",
+  "uncertainties": [
+    "The documented cardinality approaching 1,000 is a request to consult the provider, not an enforced ceiling. SQL distinct-count advice is design guidance, not a comprehensive endpoint enum.",
+    "The default grace period is Metronome-side and does not guarantee collection, tax outcome or migration readiness."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/design-your-migration directs teams to scope migration first, then map Stripe Meters to Billable Metrics, Meter Events to Usage Events, Prices to Rates, Subscriptions to Contracts and Credit Grants to commits or credits. Metronome separates metering from rating; commits have invoice schedules and credits are complimentary (raw lines 9-50). Streaming handles SUM, COUNT, LATEST for Stripe LAST and MAX, including Stripe's legacy MAX comparison; SQL is for distinct counts and more complex calculations. Group keys, aggregation type and event type filter cannot change after creation. A product's pricing/presentation keys are a subset of metric keys. Approaching 1,000 group values is a provider consultation point (raw lines 58-86, raw lines 88-124). A rate card uses one fiat currency; edits propagate to referencing contracts, while customer-specific rates use overrides. Metronome accumulates draft usage, waits a default 24-hour grace after period end and finalizes before pushing invoice records to Stripe, which owns collection and payment status (raw lines 126-153). Standalone Metronome handles all billing/metering; hybrid retains Stripe Subscriptions for recurring flat-rate charges while separately invoicing metered usage on the same Stripe Customer (raw lines 155-177). The design guidance establishes no cutover result, account eligibility or actual invoice/payment outcome.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/design-your-migration. Existing Stripe Billing Meters and Metronome's metric and Stripe invoice sources describe their respective systems. This design capture adds Stripe-to-Metronome mapping, immutable choices, dimensional catalog guidance and a migration-specific standalone versus hybrid decision (raw lines 19-50, raw lines 54-124 and raw lines 155-173). Add a design entry beneath Stripe-to-Metronome usage migration and link both provider scopes. The scope, setup and cross-linked API guides are navigation from this page (raw line 17, raw line 52 and raw line 177). Preserve default grace window, Stripe collection responsibility, the consultation-only cardinality guidance, and design-versus-endpoint scope around SQL distinct counts (raw lines 60-86 and raw lines 138-153)."
+  }
+}

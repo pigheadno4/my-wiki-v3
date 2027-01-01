@@ -1,0 +1,72 @@
+--- raw/stripe-capital-replacements-2026-11-07.md
++++ raw/stripe-capital-replacements-2026-12-29.md
+@@ -1,6 +1,10 @@
+ # Replacements
+ 
+ Learn how to handle financing offer replacements.
++
++> #### Availability
++> 
++> Financing offer replacements are only available in the US.
+ 
+ In certain situations, the terms of an outstanding financing offer might change (for example, in response to a user providing third-party data). In this scenario, we create a new offer to replace the previous offer. Replacement financing offers can be created in the following situations:
+ 
+@@ -13,18 +17,8 @@
+ 
+ | Replacement type | Scenario |
+ | --- | --- |
+-| pre_submission_upgrade | 1. Stripe creates an undelivered financing offer for the connected account with a maximum financing amount of 5,000 USD.
+-2. Your platform sends the connected account an offer email and marks the offer as `delivered`.
+-3. The connected account navigates to the Capital financing application and links their bank account.
+-4. Stripe determines the connected account is eligible for a new maximum financing amount of 10,000 USD.
+-5. Stripe replaces the connected account’s original 5,000 USD offer with a new 10,000 USD offer. |
+-| post_submission_counteroffer | 1. Stripe creates an undelivered financing offer for the connected account with a maximum financing amount of 5,000 USD.
+-2. Your platform sends the connected account an offer email and marks the offer as `delivered`.
+-3. The connected account navigates to the Capital financing application and submits their application.
+-4. Stripe conducts a review and determines the connected account is eligible for a revised financing amount of 4,000 USD.
+-5. Stripe creates a replacement offer of 4,000 USD, rejects the original offer, and sends the connected account a revised offer email.
+-6. The connected account navigates to the Capital financing application and submits their application.
+-7. The application is approved and the 4,000 USD is disbursed. |
++| pre_submission_upgrade | 1. Stripe creates an undelivered financing offer for the connected account with a maximum financing amount of 5,000 USD. 2. Your platform sends the connected account an offer email and marks the offer as `delivered`. 3. The connected account navigates to the Capital financing application and links their bank account. 4. Stripe determines the connected account is eligible for a new maximum financing amount of 10,000 USD. 5. Stripe replaces the connected account’s original 5,000 USD offer with a new 10,000 USD offer. |
++| post_submission_counteroffer | 1. Stripe creates an undelivered financing offer for the connected account with a maximum financing amount of 5,000 USD. 2. Your platform sends the connected account an offer email and marks the offer as `delivered`. 3. The connected account navigates to the Capital financing application and submits their application. 4. Stripe conducts a review and determines the connected account is eligible for a revised financing amount of 4,000 USD. 5. Stripe creates a replacement offer of 4,000 USD, rejects the original offer, and sends the connected account a revised offer email. 6. The connected account navigates to the Capital financing application and submits their application. 7. The application is approved and the 4,000 USD is disbursed. |
+ 
+ ## Before you begin
+ 
+@@ -64,9 +58,9 @@
+        "type": "capital.financing_offer.replacement_created",
+        "data": {
+            "object": {
+-               "id": "financingoffer_xyz456",
++               "id": "{{FINANCING_OFFER_ID}}",
+                "object": "capital.financing_offer",
+-               "account": "acct_efg678",
++               "account": "{{CONNECTED_ACCOUNT_ID}}",
+                "status": "delivered",
+                "financing_type": "flex_loan",
+                "offered_terms": {
+@@ -75,7 +69,7 @@
+                    "fee_amount": 10000,
+                    "withhold_rate": 0.15
+                },
+-               "replacement_for": "financingoffer_abc123",
++               "replacement_for": "{{REPLACED_FINANCING_OFFER_ID}}",
+                "replacement_type": "pre_submission_upgrade",
+                ...
+            }
+@@ -85,13 +79,13 @@
+ 
+    Use `replacement_type` to determine whether the replacement is a pre-submission upgrade or a post-submission counteroffer. The replacement offer has a `delivered` status. When a connected account receives a replacement offer, it becomes the current active offer.
+ 
+-3. Update your *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) integration to handle the `capital.financing_offer.replacement_created` webhook. If your internal data models store the connected account’s active financing offer ID, make sure you update the ID to the connected account’s replacement offer.
++3. Update your *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) integration to handle the `capital.financing_offer.replacement_created` webhook. If your internal data models store the connected account’s active financing offer ID, make sure you update the ID to the connected account’s replacement offer.
+ 
+ ## Retrieve the replaced offer
+ 
+-After replacing the offer, you’re redirected to a page with details about the replacement offer. The events table contains an event **Account acct\_egg678 has a replacement financing offer for financingoffer\_abc123**, providing a reference to the user’s original offer ID.
++After replacing the offer, you’re redirected to a page with details about the replacement offer. The events table contains an event **Account `{{CONNECTED_ACCOUNT_ID}}` has a replacement financing offer for `{{REPLACED_FINANCING_OFFER_ID}}`**, providing a reference to the user’s original offer ID.
+ 
+-[Retrieve](https://docs.stripe.com/api/capital/financing_offers/retrieve.md#retrieve_financing_offer) the `financingoffer_abc123` financing offer. The status is a terminal state, and the `replacement` attribute has the value `financingoffer_xyz456`, which indicates that `financingoffer_xyz456` replaced `financingoffer_abc123`.
++[Retrieve](https://docs.stripe.com/api/capital/financing_offers/retrieve.md#retrieve_financing_offer) the `{{REPLACED_FINANCING_OFFER_ID}}` financing offer. The status is a terminal state, and the `replacement` attribute has the value `{{FINANCING_OFFER_ID}}`, which indicates that `{{FINANCING_OFFER_ID}}` replaced `{{REPLACED_FINANCING_OFFER_ID}}`.
+ 
+ The original offer’s terminal status depends on the replacement type:
+ 

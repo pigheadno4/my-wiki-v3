@@ -187,6 +187,10 @@ Key: `loader: 'auto'` on Elements instance; `onChange` event fires on input and 
 
 **Page order**: Link Authentication Element → Address Element (optional) → Payment Element. Can be on different pages — show only once per checkout flow. Supported PMs for Link signup: credit card, debit card, US bank. Domain registration required.
 
+- [[raw/stripe-js-elements-object-create-contact-details-element-2026-11-07]] — November 2026 raw reference — Create the Contact Details Element.
+
+- [[raw/stripe-js-elements-object-get-contact-details-element-2026-11-07]] — November 2026 raw reference — Get a Contact Details Element.
+
 ## Link Signup Element: 9.16.0 beta declaration
 
 The retained `@stripe/stripe-js@9.16.0` adds a distinct `linkSignup` Element, not a rename of Link Authentication. Both standard Elements (`create('linkSignup')`, `getElement('linkSignup')`) and Checkout Elements SDK (`createLinkSignupElement`, `getLinkSignupElement`) explicitly require beta access. Optional defaults are string-valued `email`, `name`, and `phone`.
@@ -198,6 +202,9 @@ Its typed events are `ready`, `focus`, `blur`, `escape`, `loaderstart`, and `loa
 `@stripe/react-stripe-js@6.10.0` adds beta `LinkSignupElement` to both entrypoints. Standard Elements uses `elements.create('linkSignup', options)`; Checkout Elements calls `createLinkSignupElement(options)`. Checkout Form is explicitly unsupported. The root props use `StripeLinkSignupElementOptions`; the Checkout props substitute `StripeCheckoutLinkSignupElementOptions`. Both expose readiness, focus/blur, escape and loading callbacks, not a typed `onChange`. The existing lifecycle forwards option changes only when the underlying Element exposes `update`, so changing props does not guarantee updated defaults. This separate repository supplies the React evidence missing from the Stripe.js-only declaration record above; it does not verify enrollment or consent behavior. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
 
 ## Sources
+
+- [[source-stripe-link#November 2026 · payments/link]] — November 2026 Link wallet overview covering country restrictions, returning-customer authentication, post-enrollment options and funding availability.
+- [[source-stripe-link-payment-methods#November 2026 · payments/link/link-payment-methods]] — November 2026 US Link payment methods guide covering flat-rate funding groups, session eligibility, agreement-based fees and the disabling rule for Groups 1–3.
 
 - [[source-github-stripe-android]] - versioned native Link wallet-button visibility contract at 23.19.0, with prior contract retained
 - [[source-github-react-stripe-js]] - beta Link Signup React wrapper and provider restrictions at 6.10.0
@@ -222,3 +229,9 @@ Its typed events are `ready`, `focus`, `blur`, `escape`, `loaderstart`, and `loa
 - [[source-stripe-add-link-elements-integration]] — May and November 2026 PaymentIntent checkout guides, with dated contact and redisplay examples.
 - [[source-stripe-link-save-and-reuse]] — SetupIntent and later off-session payment guide, with dated email collection routes and a November React submit example caveat
 - [[source-stripe-link-authentication-element]] — Link Authentication Element: dual-purpose email field, onChange event, prefill behavior
+
+## December 2026 documentation
+
+- [[source-stripe-checkout-link#December 29, 2026 · Link with Checkout|Link with Checkout]] — Link in hosted and embedded Checkout — manual Session allowlists and hiding Link for one Session or an entire payment method configuration.
+
+- [[source-stripe-payment-element-link#December 29, 2026 · Link in the Payment Element|Link in the Payment Element]] — Stripe’s browser Payment Element guide for Link email collection, `defaultValues` prefill, enrollment controls and sandbox authentication

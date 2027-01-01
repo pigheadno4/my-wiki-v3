@@ -1,0 +1,74 @@
+--- raw/stripe-connect-margin-reports-2026-11-07.md
++++ raw/stripe-connect-margin-reports-2026-12-29.md
+@@ -14,7 +14,7 @@
+ 
+ ## Month-end fee adjustments
+ 
+-Month-end fees are subject to revisions. Network costs can change up to two months after the transaction occurs. For example, fees for May transactions can be revised until July 1st billing, with final amounts visible to you by July 3rd.
++Month-end fees are subject to revisions. Network costs can change up to two months after the transaction occurs. For example, fees for May transactions can be revised until July 1 billing, with final amounts visible to you by July 3.
+ 
+ As Stripe receives additional data from financial partners regarding transactions, we might make adjustments to previously deducted fees. These monthly fee adjustments help us ensure we charge accurate billing.
+ 
+@@ -47,14 +47,14 @@
+ 
+ ## Margin report data
+ 
+-Margin reports include charges based on the timestamp of the originating event, not the timestamp when a fee is assessed. For example, to view a fee assessed on February 1 for a charge created on January 31, run the report for January. These reports only support platforms that [explicitly state an application fee](https://docs.stripe.com/connect/destination-charges.md?fee-type=application-fee#collect-fees), either directly in the API or through [Platform Pricing Tools](https://docs.stripe.com/connect/platform-pricing-tools.md).
++Margin reports include charges based on the timestamp of the originating event, not the timestamp when a fee is assessed. For example, to view a fee assessed on February 1 for a charge created on January 31, run the report for January.
+ 
+ A margin report includes data for the following types of charges:
+ 
+ - [Connect direct charges](https://docs.stripe.com/connect/direct-charges.md) where the platform collects application fees
+-- [Destination charges](https://docs.stripe.com/connect/destination-charges.md) where the platform collects application fees, with or without on_behalf_of
+-
+-It also includes application fees and Stripe fees paid for [Instant Payouts](https://docs.stripe.com/connect/instant-payouts.md).
++- [Destination charges](https://docs.stripe.com/connect/destination-charges.md) where the platform collects application fees or uses [transfer_data[amount]](https://docs.stripe.com/connect/destination-charges.md?fee-type=transfer-amount), with or without on_behalf_of
++
++It also includes application fees and Stripe fees paid for [Instant Payouts](https://docs.stripe.com/connect/instant-payouts.md). The Summary and Connected Account margin reports also include [Account Debits](https://docs.stripe.com/connect/account-debits.md) from connected accounts.
+ 
+ It doesn’t include data for the following types of charges:
+ 
+@@ -97,9 +97,7 @@
+ | Application fees, Instant Payouts | Amount of application fees charged for Instant Payouts |
+ | Account Debit | Amount of account debits that were made from a connected account’s balance to the platform’s balance |
+ | Account Debit Refunds | Amount of account debits that were refunded back to the connected account’s balance |
+-| Net Earnings from Transfers {payment method} | Amount of platform earnings with `transfer_data[amount]` (as opposed to `application_fee`)
+-
+-When the platform uses `transfer_data[amount]` to monetize payments, the platform’s earnings equal the difference between the charge amount and `transfer_data[amount]` |
++| Net Earnings from Transfers {payment method} | Amount of platform earnings with `transfer_data[amount]` (as opposed to `application_fee`)  When the platform uses `transfer_data[amount]` to monetize payments, the platform’s earnings equal the difference between the charge amount and `transfer_data[amount]` |
+ | fee_monetization_amount | Costs recouped by the platform from the connected account balance (for example, recouping network costs for the Network cost passthrough feature) |
+ | Network fee (assessed by card networks) | Card payments - Transaction network costs | Interchange (or discount, for Amex) fees and transaction-level scheme fees; a single charge typically incurs one interchange fee and one or more scheme fees |
+ | Card payments - Other network costs | Non-transactional scheme fees such as FANF (Fixed Acquirer Network Fee from Visa) directly attributable to a connected account |
+@@ -138,9 +136,7 @@
+ | application_fee_amount_refunded | Total amount of the application_fee_amount that was refunded to the connected account |
+ | application_fee_instant_payouts_amount | Sum of the application fees earned by monetizing Instant Payouts to the connected account |
+ | application_fee_instant_payouts_amount_refunded | Total amount of the application_fee_instant_payouts_amount that was refunded to the connected account |
+-| net_earnings_from_transfers | Amount of platform earnings with `transfer_data[amount]` (as opposed to `application_fee`) across all charges on this connected account
+-
+-When the platform uses `transfer_data[amount]` to monetize payments, the platform’s earnings equal the difference between the charge amount and `transfer_data[amount]` |
++| net_earnings_from_transfers | Amount of platform earnings with `transfer_data[amount]` (as opposed to `application_fee`) across all charges on this connected account  When the platform uses `transfer_data[amount]` to monetize payments, the platform’s earnings equal the difference between the charge amount and `transfer_data[amount]` |
+ | account_debit_amount | Amount of [account debits](https://docs.stripe.com/connect/account-debits.md) that were made from this connected account’s balance and transferred to the platform’s balance |
+ | account_debit_amount_refunded | Amount of [account debits](https://docs.stripe.com/connect/account-debits.md) that were refunded back to this connected account’s balance |
+ | fee_monetization_amount | Costs recouped by the platform from the connected account balance (for example, recouping network costs for the Network cost passthrough feature) |
+@@ -203,17 +199,15 @@
+ | Revenue | application_fee_amount | Amount requested by the platform to be deducted from the charge amount |
+ | application_fee_amount_refunded | Application fee amount that was refunded |
+ | transfer_amount | Amount transferred to the connected account using `transfer_data[amount]` |
+-| transfer_reversal_amount | Amount transferred back to the connected account when using `transfer_data[amount]` |
+-| net_earnings_from_transfers | Amount of platform earnings with `transfer_data[amount]` (as opposed to `application_fee`) for this charge
+-
+-When the platform uses `transfer_data[amount]` to monetize payments, the platform’s earnings equal the difference between the charge amount and `transfer_data[amount]` |
++| transfer_reversal_amount | Amount reversed from the connected account back to the platform when using `transfer_data[amount]` |
++| net_earnings_from_transfers | Amount of platform earnings with `transfer_data[amount]` (as opposed to `application_fee`) for this charge  When the platform uses `transfer_data[amount]` to monetize payments, the platform’s earnings equal the difference between the charge amount and `transfer_data[amount]` |
+ | fee_monetization_amount | Costs recouped by the platform from the connected account balance (for example, recouping network costs for the Network cost passthrough feature) |
+ | Cost | stripe_processing_fees_subtotal_amount | Fees charged by Stripe for payments processing, which includes fees for using payment methods such as Affirm or AfterPay. For users with IC+ pricing, it doesn’t include Stripe card payments fees or network costs |
+ | stripe_processing_fees_tax_amount | Tax on the fees charged by Stripe for payments processing |
+ | stripe_dispute_fees_subtotal_amount | Dispute fees charged by Stripe |
+ | stripe_dispute_fees_tax_amount | Tax on the dispute fees charged by Stripe |
+-| stripe_refund_fees_subtotal_amount | Stripe processing fees that were refunded |
+-| stripe_refund_fees_tax_amount | Tax on the Stripe processing fees that were refunded |
++| stripe_refund_fees_subtotal_amount | Stripe fees attributed to refunds of this charge (refund fees), not including tax |
++| stripe_refund_fees_tax_amount | Tax on the Stripe fees attributed to refunds of this charge |
+ | network_costs_subtotal_amount | Interchange (or discount, for Amex) fees and transaction-level scheme fees; a single charge typically incurs one interchange fee and one or more scheme fees |
+ | network_costs_tax_amount | Tax on the transaction-level network costs charged to the platform |
+ | stripe_per_auth_fee_subtotal_amount | Per-authorization fees charged by Stripe for card processing with IC+ pricing |

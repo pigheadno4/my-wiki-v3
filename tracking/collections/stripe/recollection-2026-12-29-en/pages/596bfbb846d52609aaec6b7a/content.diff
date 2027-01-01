@@ -1,0 +1,133 @@
+--- raw/stripe-connect-saas-tasks-onboard-2026-11-07.md
++++ raw/stripe-connect-saas-tasks-onboard-2026-12-29.md
+@@ -17,13 +17,11 @@
+ 
+ ## Determine the information to collect
+ 
+-As the platform, you must decide if you want to collect the required information from your connected accounts *up front* (Upfront onboarding is a type of onboarding where you collect all required verification information from your users at sign-up) or *incrementally* (Incremental onboarding is a type of onboarding where you gradually collect required verification information from your users. You collect a minimum amount of information at sign-up, and you collect more information as the connected account earns more revenue). Up-front onboarding collects the `eventually_due` requirements for the account, while incremental onboarding only collects the `currently_due` requirements. You can control this behavior using the [collection_options.fields](https://docs.stripe.com/api/account_links/create.md#create_account_link-collection_options-fields) parameter.
++As the platform, you must decide if you want to collect the required information from your connected accounts *up front* (A type of onboarding where you collect all required verification information from your connected accounts at signup) or *incrementally* (Incremental onboarding is a type of onboarding where you gradually collect required verification information from your users. You collect a minimum amount of information at sign-up, and you collect more information as the connected account earns more revenue). Up-front onboarding collects the `eventually_due` requirements for the account, while incremental onboarding only collects the `currently_due` requirements. You can control this behavior using the [collection_options.fields](https://docs.stripe.com/api/account_links/create.md#create_account_link-collection_options-fields) parameter.
+ 
+ | Onboarding type | Advantages |
+ | --- | --- |
+-| **Up-front** | - Normally requires only one request for all information
+-- Avoids the possibility of payout and processing issues due to missed deadlines
+-- Exposes potential risk early when accounts refuse to provide information |
++| **Up-front** | - Normally requires only one request for all information - Avoids the possibility of payout and processing issues due to missed deadlines - Exposes potential risk early when accounts refuse to provide information |
+ | **Incremental** | - Accounts can onboard quickly because they don’t have to provide as much information |
+ 
+ To determine whether to use up-front or incremental onboarding, review the [requirements](https://docs.stripe.com/connect/required-verification-information.md) for your connected accounts’ locations and capabilities. While Stripe tries to minimize any impact to connected accounts, requirements might change over time.
+@@ -60,9 +58,9 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/account_links \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+-    "account": "{{CONNECTEDACCOUNT_ID}}",
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
+     "use_case": {
+         "type": "account_onboarding",
+         "account_onboarding": {
+@@ -82,11 +80,13 @@
+ 
+ ## Identify and address requirement updates [Server-side]
+ 
+-Set up your integration to [listen for changes](https://docs.stripe.com/connect/handling-api-verification.md#verification-process) to account requirements. You can test handling new requirements (and how they might disable charges and payouts) with the [test trigger cards](https://docs.stripe.com/connect/testing.md#trigger-cards).
++Set up your integration to [listen for changes](https://docs.stripe.com/connect/handling-api-verification.md?accounts-namespace=v2#monitor-and-handle-requirement-updates) to account requirements.
++
++You can test handling new requirements (and how they might disable charges and payouts) with the [test trigger cards](https://docs.stripe.com/connect/testing.md#trigger-cards).
+ 
+ Send a connected account back through onboarding when it has any `currently_due` or `eventually_due` requirements. You don’t need to identify the specific requirements, because the onboarding interface knows what information it needs to collect. For example, if a typo is preventing verification of the account owner’s identity, onboarding prompts them to upload an identity document.
+ 
+-Stripe notifies you about any [upcoming requirements updates](https://support.stripe.com/user/questions/onboarding-requirements-updates) that affect your connected accounts. You can proactively collect this information by reviewing your accounts’ requirements that have a [requested_reasons.code](https://docs.stripe.com/api/v2/core/accounts/retrieve.md#v2_retrieve_accounts-response-requirements-entries-requested_reasons-code) of `future_requirements`.
++Stripe notifies you about any [upcoming requirements updates](https://support.stripe.com/user/questions/onboarding-requirements-updates) that affect your connected accounts. You can proactively collect this information by reviewing your accounts’ [future_requirements](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-future_requirements) property, which you request with `include=future_requirements` when you retrieve the `Account`.
+ 
+ For connected accounts where Stripe is responsible for collecting requirements, stop receiving updates for identity information after creating an [Account Link](https://docs.stripe.com/api/v2/core/account-links.md) or [Account Session](https://docs.stripe.com/api/account_sessions.md).
+ 
+@@ -94,7 +94,7 @@
+ 
+ > #### Account v2 webhook event change
+ > 
+-> For Account v2, create an event destination to [listen for v2.core.account[requirements].updated events](https://docs.stripe.com/connect/saas/tasks/onboard.md#account-update) instead of the `account.updated` v1 event.
++> For Account v2, create an event destination to [listen for v2.core.account[requirements].updated events](https://docs.stripe.com/connect/saas/tasks/onboard.md#handle-account-initiated-updates) instead of the `account.updated` v1 event.
+ 
+ ### Handle verification errors 
+ 
+@@ -186,13 +186,11 @@
+ 
+ ## Determine whether to collect all information up front
+ 
+-As the platform, you must decide if you want to collect the required information from your connected accounts *up front* (Upfront onboarding is a type of onboarding where you collect all required verification information from your users at sign-up) or *incrementally* (Incremental onboarding is a type of onboarding where you gradually collect required verification information from your users. You collect a minimum amount of information at sign-up, and you collect more information as the connected account earns more revenue). Up-front onboarding collects the `eventually_due` requirements for the account, while incremental onboarding only collects the `currently_due` requirements. You can control this behavior using the [collection_options.fields](https://docs.stripe.com/api/account_links/create.md#create_account_link-collection_options-fields) parameter.
++As the platform, you must decide if you want to collect the required information from your connected accounts *up front* (A type of onboarding where you collect all required verification information from your connected accounts at signup) or *incrementally* (Incremental onboarding is a type of onboarding where you gradually collect required verification information from your users. You collect a minimum amount of information at sign-up, and you collect more information as the connected account earns more revenue). Up-front onboarding collects the `eventually_due` requirements for the account, while incremental onboarding only collects the `currently_due` requirements. You can control this behavior using the [collection_options.fields](https://docs.stripe.com/api/account_links/create.md#create_account_link-collection_options-fields) parameter.
+ 
+ | Onboarding type | Advantages |
+ | --- | --- |
+-| **Up-front** | - Normally requires only one request for all information
+-- Avoids the possibility of payout and processing issues due to missed deadlines
+-- Exposes potential risk early when accounts refuse to provide information |
++| **Up-front** | - Normally requires only one request for all information - Avoids the possibility of payout and processing issues due to missed deadlines - Exposes potential risk early when accounts refuse to provide information |
+ | **Incremental** | - Accounts can onboard quickly because they don’t have to provide as much information |
+ 
+ To determine whether to use up-front or incremental onboarding, review the [requirements](https://docs.stripe.com/connect/required-verification-information.md) for your connected accounts’ locations and capabilities. While Stripe tries to minimize any impact to connected accounts, requirements might change over time.
+@@ -244,13 +242,35 @@
+ 
+ ### Create an Account Session
+ 
++#### Account Sessions v1
++
+ When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable account onboarding by specifying `account_onboarding` in the `components` parameter.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[account_onboarding][enabled]=true"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++When [creating an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview), enable account onboarding by specifying `account_onboarding` in the `components` parameter.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "account_onboarding": {
++            "enabled": true
++        }
++    }
++  }'
+ ```
+ 
+ ### Render the Account onboarding component
+@@ -285,7 +305,7 @@
+ 
+ See [Account onboarding](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md) for onboarding features such as:
+ 
+-- Attaching handlers like `setOnStepChange` for analytics.
++- Attaching handlers such as `setOnStepChange` for analytics.
+ - Embedding onboarding in your mobile app with our iOS and Android SDKs.
+ - Customizing terms and privacy URLs.
+ - Specifying collection options.
+@@ -296,11 +316,13 @@
+ 
+ ## Identify and address requirement updates [Server-side]
+ 
+-Set up your integration to [listen for changes](https://docs.stripe.com/connect/handling-api-verification.md#verification-process) to account requirements. You can test handling new requirements (and how they might disable charges and payouts) with the [test trigger cards](https://docs.stripe.com/connect/testing.md#trigger-cards).
++Set up your integration to [listen for changes](https://docs.stripe.com/connect/handling-api-verification.md?accounts-namespace=v2#monitor-and-handle-requirement-updates) to account requirements.
++
++You can test handling new requirements (and how they might disable charges and payouts) with the [test trigger cards](https://docs.stripe.com/connect/testing.md#trigger-cards).
+ 
+ Send a connected account back through onboarding when it has any `currently_due` or `eventually_due` requirements. You don’t need to identify the specific requirements, because the onboarding interface knows what information it needs to collect. For example, if a typo is preventing verification of the account owner’s identity, onboarding prompts them to upload an identity document.
+ 
+-Stripe notifies you about any [upcoming requirements updates](https://support.stripe.com/user/questions/onboarding-requirements-updates) that affect your connected accounts. You can proactively collect this information by reviewing your accounts’ requirements that have a [requested_reasons.code](https://docs.stripe.com/api/v2/core/accounts/retrieve.md#v2_retrieve_accounts-response-requirements-entries-requested_reasons-code) of `future_requirements`.
++Stripe notifies you about any [upcoming requirements updates](https://support.stripe.com/user/questions/onboarding-requirements-updates) that affect your connected accounts. You can proactively collect this information by reviewing your accounts’ [future_requirements](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-future_requirements) property, which you request with `include=future_requirements` when you retrieve the `Account`.
+ 
+ For connected accounts where Stripe is responsible for collecting requirements, stop receiving updates for identity information after creating an [Account Link](https://docs.stripe.com/api/v2/core/account-links.md) or [Account Session](https://docs.stripe.com/api/account_sessions.md).
+ 

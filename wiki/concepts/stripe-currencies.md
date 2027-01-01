@@ -20,6 +20,8 @@ Stripe supports 135+ currencies for charges; settlements paid out in your prefer
 If presentment ≠ payment method currency → issuer may charge customer FX fee.
 If presentment ≠ settlement currency → Stripe converts (see Stripe pricing for conversion costs).
 
+- [[source-stripe-connect-currencies#November 2026 Connect multiple currencies]] — Dated Connect currency flow and exchange rate guide, including the separate transfer balance comparison.
+
 ## API Amount Formatting
 
 All API `amount` values must be in the **currency's smallest unit** (minor units), no decimals.
@@ -58,4 +60,15 @@ Stripe's captured EEA card-pricing inventory contains 43 country or territory en
 
 ## Sources
 
+- [[source-stripe-checkout-local-currency#November 2026 · payments/currencies/localize-prices]] — November 2026 guide comparing local currency pricing options, integration support, FX fees, rate locks and refund conversions.
+
+> [!warning] Contradiction
+> The earlier summary assigns Elements with Checkout Sessions to all three options. The November comparison lists different integration support for each option. See [[source-stripe-checkout-local-currency#November 2026 · payments/currencies/localize-prices]].
+
+- [[source-stripe-payments-currencies-settlement-payouts]] — The December 29 guide places the applicable multi-currency settlement fee at settlement in a non-primary currency, before payout. Receiving payouts in that currency requires a supported bank account in the same currency.
+
 - [[source-stripe-currencies]] — primary: API formatting, special cases (ISK/HUF/TWD/UGX), min/max charge amounts, EEA card list, Connect FX
+
+## December 2026 documentation
+
+- [[source-stripe-payments-currencies-settlement-payouts#December 29, 2026 · Settle in additional currencies|Settle in additional currencies]] — Stripe guide to multi-currency settlement fee timing, bank account requirements and manual payout conversion.

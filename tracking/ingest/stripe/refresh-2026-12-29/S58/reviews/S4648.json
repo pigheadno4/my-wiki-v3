@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4648",
+    "stage": "source",
+    "raw_sha256": "8c4e4d74a78d9c9596e98622b99ab04014c25b1911afddd640c50db6d593d05f",
+    "result_sha256": "2760647d93e1f00fa10fe9ac5f03446d476293c44324a45511b5a9bf5d999e18",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4648",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-tax-rates.md",
+    "canonical_url": "https://docs.stripe.com/tax/tax-rates",
+    "raw_path": "raw/stripe-tax-tax-rates-2026-12-29.md",
+    "raw_sha256": "8c4e4d74a78d9c9596e98622b99ab04014c25b1911afddd640c50db6d593d05f",
+    "concept": "stripe-tax",
+    "source_baseline": "460a09d57dece7174463dbbeb3058f541227e4f3403aeb7aeea3a0e9d40dda75",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4648",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Manual tax rates, reporting and legacy migration\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/tax-rates\"\nraw_files:\n  - \"stripe-tax-tax-rates-2026-12-29.md\"\n  - \"stripe-tax-tax-rates-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax rates\n\nMerchants define and apply manual tax rates to invoices, subscriptions and one-time Checkout payments. Stripe does not automatically assign them. The December 29 guide invites readers to sign up for notification when manual tax rules are ready.\n\n- Create rates with `display_name`, `inclusive` and `percentage` of up to four decimal places. For dynamic Checkout rates, some countries including the US require `state` alongside `country`. Explicit invoice line rates replace invoice defaults for that line (L41–53, L87).\n- For new invoices and subscriptions, migrate from deprecated `tax_percent` to tax rates. Stripe described automatic conversion of existing uses to `default_tax_rates`. Add missing names and jurisdictions in the Dashboard to improve invoice labels and reporting. For remittance, reconcile paid amounts in the line item tax export with refunds in the invoice totals export (L208–242, L246).\n\n> [!warning] Contradiction\n> The December guide directs readers to replace and archive rates to change `percentage`, `country` or `state` (L53). The earlier November Update Tax Rate reference listed `country` and `state` as optional update parameters. Whether those two fields can be changed remains unresolved.\n>\n> The mixed-tax discount instructions multiply the discounted amount by the inclusive rate (L183). The table instead uses `PostDiscount - PostDiscount / (1 + TaxRate)` and shows 0.21 USD included in 4.50 USD at 5% (L189–190).\n\nOn November 7, 2026, readers could submit an email to request manual tax rules preview access (L13–23). On December 29, 2026, the guide described rules as under development and offered notification when ready using the same registration identifier (L259–269). Both captures recommended manual rates for fixed rates or providers without native integrations and retained the ten-rate limit per invoice line (November L25, L99 and December L13, L87).\n\nEvidence — [[raw/stripe-tax-tax-rates-2026-12-29|Tax rates, December 29]] · Create tax rates through the API (L25–53), Use multiple tax rates (L85–95), Tax reporting and remittance (L196–211), Migrate to tax rates (L213–257), Get notified about manual tax rules (L259–269).\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how merchants defined and applied manual tax rates to invoices, subscriptions and one-time Checkout payments. It covered invoice calculations, remittance reporting and migration from deprecated tax fields. Stripe did not automatically assign these manual rates.\n\n## Key takeaways and detail locators\n\n- The guide recommended Tax Rates for fixed sets of rates or providers without a native integration. It directed merchants using providers such as Avalara or Anrok to their native integrations for automatic subscription and invoice calculations. A separate manual tax rules preview invited access requests by email (L9–27).\n- Merchants could manage a small catalog in the Dashboard or create rates through the API. The guide linked separately to [one-time Checkout payments](https://docs.stripe.com/payments/checkout/taxes.md) and [Checkout subscriptions](https://docs.stripe.com/billing/taxes/collect-taxes.md?tax-calculation=tax-rates#adding-tax-rates-to-checkout). The subscription link selected the tax-rates variant without supplying its implementation here (L31–51).\n- Creation required `display_name`, `inclusive` and `percentage`, with up to four decimal places for the percentage. Optional `country` supported dynamic Checkout rates based on billing or shipping address. Some countries, including the US, also required `state`. Customers could see `jurisdiction` on invoices but could not see `description` (L53–63).\n- To change `percentage`, `country` or `state` without affecting existing invoices and subscriptions, the guide instructed merchants to create a replacement rate and archive the old one (L65).\n\n> [!warning] Contradiction\n> L65 described country and state as creation-only. The Stripe Tax concept records that the November Update Tax Rate reference listed both as optional update parameters. Whether they could be changed remained unresolved.\n\n- Exclusive tax was added to the invoice subtotal to determine the total due, while inclusive tax was already included in the subtotal (L69–76).\n- Customers marked `exempt` or `reverse` incurred no invoice tax. For inclusive rates, Stripe deducted the tax that would otherwise have applied. Reverse-charge invoices and receipt PDFs displayed “Reverse charge”. One-time Checkout payments recorded exemption status in Session `customer_details` (L78–95).\n- An invoice line could have up to ten rates. Explicit line rates displaced invoice defaults for that line. The guide described `total_tax_amounts` as aggregating invoice tax by rate (L97–120).\n- Only manual-rate invoices offered a Dashboard rounding choice. Merchants could round each line’s tax to the smallest currency unit before summing, or group unrounded taxable amounts by rate and round after applying each rate to its subtotal. Automatic Stripe Tax invoices summed tax amounts before rounding (L124–155).\n- Discounts preceded exclusive tax. Inclusive tax was recalculated from the discounted price. In the mixed example, Stripe calculated exclusive tax on the discounted amount less included tax and added only exclusive tax to the discounted price (L157–197).\n\n> [!warning] Contradiction\n> L195 described multiplying the discounted amount by the inclusive rate to calculate included tax. The table used `PostDiscount - PostDiscount / (1 + TaxRate)` and showed 0.21 USD included in 4.50 USD at 5% (L201–204). The two methods disagree.\n\n- The guide assigned remittance to the collecting business. For reporting, it directed merchants to sum paid amounts by rate from the Billing invoice line item tax export and reconcile refunds against the invoice totals export (L208–223).\n- The guide identified `tax_percent`, `tax_info`, `tax_info_verification` and `business_vat_id` as deprecated. It reported automatic conversion of existing `tax_percent` uses into rates referenced through `default_tax_rates` on invoices and subscriptions. It described continued compatibility at capture time, including dynamic rate creation in a 15% example. Migrated rates lacking names and jurisdictions displayed “Tax” and could limit reporting. Merchants could add those details in the Dashboard (L225–254).\n- For new [invoices](https://docs.stripe.com/invoicing/taxes/tax-rates.md) and [subscriptions](https://docs.stripe.com/billing/taxes/collect-taxes.md), the guide recommended fully migrating to tax rates. It separately directed readers to [Customer Tax IDs](https://docs.stripe.com/billing/customer/tax-ids.md) and described invoice and credit note PDF display, EU VAT validation through VIES and Australian ABN validation through the Australian Business Register (L227, L239, L256–269).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-tax-rates-2026-12-29|December 29, 2026 · Tax rates]]\n\n- [[raw/stripe-tax-tax-rates-2026-11-07|tax/tax-rates · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Use Tax Rates for cases where you have a fixed set of rates or use a provider without a native integration.",
+        "location": "L13"
+      },
+      {
+        "text": "You can set up to ten tax rates per line item.",
+        "location": "L87"
+      },
+      {
+        "text": "Sign up to get notified when manual rules are ready.",
+        "location": "L261"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4648-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-tax-rates#December 29, 2026 · Tax rates|Tax rates]] — December 2026 guide to manual tax rates for invoices, subscriptions and one-time Checkout payments, remittance reporting, legacy migration and manual tax rules notifications.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-tax-rates-2026-12-29.md",
+    "raw_sha256": "8c4e4d74a78d9c9596e98622b99ab04014c25b1911afddd640c50db6d593d05f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4648",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Topic L204 lists `state` as optional without qualification. November 7 L61 and December 29 L49 require a two-letter `state` for some countries, including the US, when specifying country for dynamic Checkout rates. L204 also presents country and state immutability as settled. November L65 and December L53 instruct readers to replace and archive rates, while the November Update Tax Rate reference recorded at topic L302 lists both fields as optional update parameters. Preserve that uncertainty. The source, both standalone answers and reciprocal route are independently grounded. The dated comparison accurately distinguishes preview access requests from readiness notifications without implying launch. Both documented conflicts remain visible. All three current quotes match their stated locations. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4648-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:30:09+00:00",
+    "job": "S4648",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "256607504a7abf5a3b3f7986721d43c168fd551eb48594582bebf9c2c097fb06",
+    "deadline": 165,
+    "bytes": 70241,
+    "thread_sha256": "9556139d3898d6b2fcdb6c535f1e1f2f5c35d4b13c2cc5619451eb38767ca11e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25416,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 255,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-29T15:30:24+00:00",
+    "elapsed": 15.503483292181045,
+    "answer": "5cc2df0c1db348bbf17f56c623535d2fd5807235d77a207b885c7fda4edb2a72"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:30:09+00:00",
+    "job": "S4648",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "256607504a7abf5a3b3f7986721d43c168fd551eb48594582bebf9c2c097fb06",
+    "deadline": 165,
+    "bytes": 70241,
+    "thread_sha256": "9556139d3898d6b2fcdb6c535f1e1f2f5c35d4b13c2cc5619451eb38767ca11e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25416,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 255,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-29T15:30:24+00:00",
+    "elapsed": 15.503483292181045,
+    "answer": "5cc2df0c1db348bbf17f56c623535d2fd5807235d77a207b885c7fda4edb2a72"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4648",
+    "attempt": 1,
+    "at": "2026-12-29T15:30:24+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "ecc20ce3096d07aea8e748f2bfc6fa46ce6e0af6e4ff714402398a0fa4f69060",
+    "review": "5cc2df0c1db348bbf17f56c623535d2fd5807235d77a207b885c7fda4edb2a72",
+    "reason": "Topic change. Topic L204 lists `state` as optional without qualification. November 7 L61 and December 29 L49 require a two-letter `state` for some countries, including the US, when specifying country for dynamic Checkout rates. L204 also presents country and state immutability as settled. November L65 and December L53 instruct readers to replace and archive rates, while the November Update Tax Rate reference recorded at topic L302 lists both fields as optional update parameters. Preserve that uncertainty. The source, both standalone answers and reciprocal route are independently grounded. The dated comparison accurately distinguishes preview access requests from readiness notifications without implying launch. Both documented conflicts remain visible. All three current quotes match their stated locations. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "Use Tax Rates for cases where you have a fixed set of rates or use a provider without a native integration."
+      },
+      {
+        "line": 87,
+        "text": "You can set up to ten tax rates per line item."
+      },
+      {
+        "line": 261,
+        "text": "Sign up to get notified when manual rules are ready."
+      }
+    ],
+    "summary": "Merchants define and apply manual tax rates to invoices, subscriptions and one-time Checkout payments. Stripe does not automatically assign them. The December 29 guide invites readers to sign up for notification when manual tax rules are ready.",
+    "details": "- Create rates with `display_name`, `inclusive` and `percentage` of up to four decimal places. For dynamic Checkout rates, some countries including the US require `state` alongside `country`. Explicit invoice line rates replace invoice defaults for that line (L41–53, L87).\n- For new invoices and subscriptions, migrate from deprecated `tax_percent` to tax rates. Stripe described automatic conversion of existing uses to `default_tax_rates`. Add missing names and jurisdictions in the Dashboard to improve invoice labels and reporting. For remittance, reconcile paid amounts in the line item tax export with refunds in the invoice totals export (L208–242, L246).\n\n> [!warning] Contradiction\n> The December guide directs readers to replace and archive rates to change `percentage`, `country` or `state` (L53). The earlier November Update Tax Rate reference listed `country` and `state` as optional update parameters. Whether those two fields can be changed remains unresolved.\n>\n> The mixed-tax discount instructions multiply the discounted amount by the inclusive rate (L183). The table instead uses `PostDiscount - PostDiscount / (1 + TaxRate)` and shows 0.21 USD included in 4.50 USD at 5% (L189–190).",
+    "change": "On November 7, 2026, readers could submit an email to request manual tax rules preview access (L13–23). On December 29, 2026, the guide described rules as under development and offered notification when ready using the same registration identifier (L259–269). Both captures recommended manual rates for fixed rates or providers without native integrations and retained the ten-rate limit per invoice line (November L25, L99 and December L13, L87).",
+    "locator": "Create tax rates through the API (L25–53), Use multiple tax rates (L85–95), Tax reporting and remittance (L196–211), Migrate to tax rates (L213–257), Get notified about manual tax rules (L259–269).",
+    "caption": "December 2026 guide to manual tax rates for invoices, subscriptions and one-time Checkout payments, remittance reporting, legacy migration and manual tax rules notifications.",
+    "definition": "",
+    "answers": [
+      "Merchants create and apply manual tax rates to invoices, subscriptions and one-time Checkout payments. The December 29, 2026 guide recommends them for fixed rates or providers without native integrations. Stripe does not automatically assign them. For automatic subscription and invoice calculations with providers such as Avalara or Anrok, use their native integrations (L9–15, L21). Creation requires `display_name`, `inclusive` and `percentage` with up to four decimal places. For address-based Checkout rates, some countries including the US require a two-letter `state` alongside `country` (L41–51). Each invoice line accepts up to ten rates, and explicit line rates override invoice defaults for that line (L87). The collecting business must remit tax and account for refunds using both Billing exports (L198–211).",
+      "On November 7, 2026, the guide invited readers to enter an email to request preview access to manual tax rules (L13–23). On December 29, 2026, it described the rules as under development and invited readers to sign up for notification when ready (L259–269). Both used the same registration identifier. Neither establishes access or launch. The guidance for existing manual rates remained the same. Merchants define and apply them, with up to ten rates per invoice line and explicit line rates overriding invoice defaults (November L9, L99 and December L9, L87). Both recommended replacing `tax_percent` with tax rates for new invoices and subscriptions (November L239, L258 and December L227, L246)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:29:40+00:00",
+    "job": "S4648",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7e6797d3585c08356433b2bf97eb0914038e2ebcdedc5999d65ba5638bfe81d5",
+    "deadline": 165,
+    "bytes": 62986,
+    "thread_sha256": "7e7a07864057fb39edc1590468f4c2196700cc77f42dfbd3db78d2864d04ef6e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23612,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 905,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:09+00:00",
+    "elapsed": 28.896942457882687,
+    "answer": "38446af87751edd26d46beae6a823a82e7b66f9cdff51f736cf37231c0b08c92"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:29:40+00:00",
+    "job": "S4648",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7e6797d3585c08356433b2bf97eb0914038e2ebcdedc5999d65ba5638bfe81d5",
+    "deadline": 165,
+    "bytes": 62986,
+    "thread_sha256": "7e7a07864057fb39edc1590468f4c2196700cc77f42dfbd3db78d2864d04ef6e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23612,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 905,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:09+00:00",
+    "elapsed": 28.896942457882687,
+    "answer": "38446af87751edd26d46beae6a823a82e7b66f9cdff51f736cf37231c0b08c92"
+  },
+  "source/approved.json": {
+    "job": "S4648",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4648",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Manual tax rates, reporting and legacy migration\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/tax-rates\"\nraw_files:\n  - \"stripe-tax-tax-rates-2026-12-29.md\"\n  - \"stripe-tax-tax-rates-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax rates\n\nMerchants define and apply manual tax rates to invoices, subscriptions and one-time Checkout payments. Stripe does not automatically assign them. The December 29 guide invites readers to sign up for notification when manual tax rules are ready.\n\n- Create rates with `display_name`, `inclusive` and `percentage` of up to four decimal places. For dynamic Checkout rates, some countries including the US require `state` alongside `country`. Explicit invoice line rates replace invoice defaults for that line (L41–53, L87).\n- For new invoices and subscriptions, migrate from deprecated `tax_percent` to tax rates. Stripe described automatic conversion of existing uses to `default_tax_rates`. Add missing names and jurisdictions in the Dashboard to improve invoice labels and reporting. For remittance, reconcile paid amounts in the line item tax export with refunds in the invoice totals export (L208–242, L246).\n\n> [!warning] Contradiction\n> The December guide directs readers to replace and archive rates to change `percentage`, `country` or `state` (L53). The earlier November Update Tax Rate reference listed `country` and `state` as optional update parameters. Whether those two fields can be changed remains unresolved.\n>\n> The mixed-tax discount instructions multiply the discounted amount by the inclusive rate (L183). The table instead uses `PostDiscount - PostDiscount / (1 + TaxRate)` and shows 0.21 USD included in 4.50 USD at 5% (L189–190).\n\nOn November 7, 2026, readers could submit an email to request manual tax rules preview access (L13–23). On December 29, 2026, the guide described rules as under development and offered notification when ready using the same registration identifier (L259–269). Both captures recommended manual rates for fixed rates or providers without native integrations and retained the ten-rate limit per invoice line (November L25, L99 and December L13, L87).\n\nEvidence — [[raw/stripe-tax-tax-rates-2026-12-29|Tax rates, December 29]] · Create tax rates through the API (L25–53), Use multiple tax rates (L85–95), Tax reporting and remittance (L196–211), Migrate to tax rates (L213–257), Get notified about manual tax rules (L259–269).\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how merchants defined and applied manual tax rates to invoices, subscriptions and one-time Checkout payments. It covered invoice calculations, remittance reporting and migration from deprecated tax fields. Stripe did not automatically assign these manual rates.\n\n## Key takeaways and detail locators\n\n- The guide recommended Tax Rates for fixed sets of rates or providers without a native integration. It directed merchants using providers such as Avalara or Anrok to their native integrations for automatic subscription and invoice calculations. A separate manual tax rules preview invited access requests by email (L9–27).\n- Merchants could manage a small catalog in the Dashboard or create rates through the API. The guide linked separately to [one-time Checkout payments](https://docs.stripe.com/payments/checkout/taxes.md) and [Checkout subscriptions](https://docs.stripe.com/billing/taxes/collect-taxes.md?tax-calculation=tax-rates#adding-tax-rates-to-checkout). The subscription link selected the tax-rates variant without supplying its implementation here (L31–51).\n- Creation required `display_name`, `inclusive` and `percentage`, with up to four decimal places for the percentage. Optional `country` supported dynamic Checkout rates based on billing or shipping address. Some countries, including the US, also required `state`. Customers could see `jurisdiction` on invoices but could not see `description` (L53–63).\n- To change `percentage`, `country` or `state` without affecting existing invoices and subscriptions, the guide instructed merchants to create a replacement rate and archive the old one (L65).\n\n> [!warning] Contradiction\n> L65 described country and state as creation-only. The Stripe Tax concept records that the November Update Tax Rate reference listed both as optional update parameters. Whether they could be changed remained unresolved.\n\n- Exclusive tax was added to the invoice subtotal to determine the total due, while inclusive tax was already included in the subtotal (L69–76).\n- Customers marked `exempt` or `reverse` incurred no invoice tax. For inclusive rates, Stripe deducted the tax that would otherwise have applied. Reverse-charge invoices and receipt PDFs displayed “Reverse charge”. One-time Checkout payments recorded exemption status in Session `customer_details` (L78–95).\n- An invoice line could have up to ten rates. Explicit line rates displaced invoice defaults for that line. The guide described `total_tax_amounts` as aggregating invoice tax by rate (L97–120).\n- Only manual-rate invoices offered a Dashboard rounding choice. Merchants could round each line’s tax to the smallest currency unit before summing, or group unrounded taxable amounts by rate and round after applying each rate to its subtotal. Automatic Stripe Tax invoices summed tax amounts before rounding (L124–155).\n- Discounts preceded exclusive tax. Inclusive tax was recalculated from the discounted price. In the mixed example, Stripe calculated exclusive tax on the discounted amount less included tax and added only exclusive tax to the discounted price (L157–197).\n\n> [!warning] Contradiction\n> L195 described multiplying the discounted amount by the inclusive rate to calculate included tax. The table used `PostDiscount - PostDiscount / (1 + TaxRate)` and showed 0.21 USD included in 4.50 USD at 5% (L201–204). The two methods disagree.\n\n- The guide assigned remittance to the collecting business. For reporting, it directed merchants to sum paid amounts by rate from the Billing invoice line item tax export and reconcile refunds against the invoice totals export (L208–223).\n- The guide identified `tax_percent`, `tax_info`, `tax_info_verification` and `business_vat_id` as deprecated. It reported automatic conversion of existing `tax_percent` uses into rates referenced through `default_tax_rates` on invoices and subscriptions. It described continued compatibility at capture time, including dynamic rate creation in a 15% example. Migrated rates lacking names and jurisdictions displayed “Tax” and could limit reporting. Merchants could add those details in the Dashboard (L225–254).\n- For new [invoices](https://docs.stripe.com/invoicing/taxes/tax-rates.md) and [subscriptions](https://docs.stripe.com/billing/taxes/collect-taxes.md), the guide recommended fully migrating to tax rates. It separately directed readers to [Customer Tax IDs](https://docs.stripe.com/billing/customer/tax-ids.md) and described invoice and credit note PDF display, EU VAT validation through VIES and Australian ABN validation through the Australian Business Register (L227, L239, L256–269).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-tax-rates-2026-12-29|December 29, 2026 · Tax rates]]\n\n- [[raw/stripe-tax-tax-rates-2026-11-07|tax/tax-rates · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Use Tax Rates for cases where you have a fixed set of rates or use a provider without a native integration.",
+          "location": "L13"
+        },
+        {
+          "text": "You can set up to ten tax rates per line item.",
+          "location": "L87"
+        },
+        {
+          "text": "Sign up to get notified when manual rules are ready.",
+          "location": "L261"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4648-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-tax-rates#December 29, 2026 · Tax rates|Tax rates]] — December 2026 guide to manual tax rates for invoices, subscriptions and one-time Checkout payments, remittance reporting, legacy migration and manual tax rules notifications.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-tax-rates-2026-12-29.md",
+      "raw_sha256": "8c4e4d74a78d9c9596e98622b99ab04014c25b1911afddd640c50db6d593d05f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "Use Tax Rates for cases where you have a fixed set of rates or use a provider without a native integration."
+        },
+        {
+          "line": 87,
+          "text": "You can set up to ten tax rates per line item."
+        },
+        {
+          "line": 261,
+          "text": "Sign up to get notified when manual rules are ready."
+        }
+      ],
+      "summary": "Merchants define and apply manual tax rates to invoices, subscriptions and one-time Checkout payments. Stripe does not automatically assign them. The December 29 guide invites readers to sign up for notification when manual tax rules are ready.",
+      "details": "- Create rates with `display_name`, `inclusive` and `percentage` of up to four decimal places. For dynamic Checkout rates, some countries including the US require `state` alongside `country`. Explicit invoice line rates replace invoice defaults for that line (L41–53, L87).\n- For new invoices and subscriptions, migrate from deprecated `tax_percent` to tax rates. Stripe described automatic conversion of existing uses to `default_tax_rates`. Add missing names and jurisdictions in the Dashboard to improve invoice labels and reporting. For remittance, reconcile paid amounts in the line item tax export with refunds in the invoice totals export (L208–242, L246).\n\n> [!warning] Contradiction\n> The December guide directs readers to replace and archive rates to change `percentage`, `country` or `state` (L53). The earlier November Update Tax Rate reference listed `country` and `state` as optional update parameters. Whether those two fields can be changed remains unresolved.\n>\n> The mixed-tax discount instructions multiply the discounted amount by the inclusive rate (L183). The table instead uses `PostDiscount - PostDiscount / (1 + TaxRate)` and shows 0.21 USD included in 4.50 USD at 5% (L189–190).",
+      "change": "On November 7, 2026, readers could submit an email to request manual tax rules preview access (L13–23). On December 29, 2026, the guide described rules as under development and offered notification when ready using the same registration identifier (L259–269). Both captures recommended manual rates for fixed rates or providers without native integrations and retained the ten-rate limit per invoice line (November L25, L99 and December L13, L87).",
+      "locator": "Create tax rates through the API (L25–53), Use multiple tax rates (L85–95), Tax reporting and remittance (L196–211), Migrate to tax rates (L213–257), Get notified about manual tax rules (L259–269).",
+      "caption": "December 2026 guide to manual tax rates for invoices, subscriptions and one-time Checkout payments, remittance reporting, legacy migration and manual tax rules notifications.",
+      "definition": "",
+      "answers": [
+        "Merchants create and apply manual tax rates to invoices, subscriptions and one-time Checkout payments. The December 29, 2026 guide recommends them for fixed rates or providers without native integrations. Stripe does not automatically assign them. For automatic subscription and invoice calculations with providers such as Avalara or Anrok, use their native integrations (L9–15, L21). Creation requires `display_name`, `inclusive` and `percentage` with up to four decimal places. For address-based Checkout rates, some countries including the US require a two-letter `state` alongside `country` (L41–51). Each invoice line accepts up to ten rates, and explicit line rates override invoice defaults for that line (L87). The collecting business must remit tax and account for refunds using both Billing exports (L198–211).",
+        "On November 7, 2026, the guide invited readers to enter an email to request preview access to manual tax rules (L13–23). On December 29, 2026, it described the rules as under development and invited readers to sign up for notification when ready (L259–269). Both used the same registration identifier. Neither establishes access or launch. The guidance for existing manual rates remained the same. Merchants define and apply them, with up to ten rates per invoice line and explicit line rates overriding invoice defaults (November L9, L99 and December L9, L87). Both recommended replacing `tax_percent` with tax rates for new invoices and subscriptions (November L239, L258 and December L227, L246)."
+      ]
+    },
+    "review": {
+      "job_id": "S4648",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Topic L204 lists `state` as optional without qualification. November 7 L61 and December 29 L49 require a two-letter `state` for some countries, including the US, when specifying country for dynamic Checkout rates. L204 also presents country and state immutability as settled. November L65 and December L53 instruct readers to replace and archive rates, while the November Update Tax Rate reference recorded at topic L302 lists both fields as optional update parameters. Preserve that uncertainty. The source, both standalone answers and reciprocal route are independently grounded. The dated comparison accurately distinguishes preview access requests from readiness notifications without implying launch. Both documented conflicts remain visible. All three current quotes match their stated locations. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4648-route"
+      ]
+    },
+    "review_sha256": "5cc2df0c1db348bbf17f56c623535d2fd5807235d77a207b885c7fda4edb2a72",
+    "worker_sha256": "38446af87751edd26d46beae6a823a82e7b66f9cdff51f736cf37231c0b08c92",
+    "baseline": "460a09d57dece7174463dbbeb3058f541227e4f3403aeb7aeea3a0e9d40dda75"
+  }
+}

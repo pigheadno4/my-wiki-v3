@@ -1,0 +1,77 @@
+{
+  "job_id": "invoicing-dashboard-credit-notes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/dashboard/credit-notes",
+  "raw_path": "raw/stripe-invoicing-dashboard-credit-notes-2026-11-07.md",
+  "raw_sha256": "5b4a2dd0426195694b6a8cd580da5ddabb8312cf5e74789ef5051731694f3563",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 100
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the invoice status changes to `paid`.",
+      "location": "raw/stripe-invoicing-dashboard-credit-notes-2026-11-07.md:15"
+    },
+    {
+      "text": "You can’t combine discount types on an invoice line item.",
+      "location": "raw/stripe-invoicing-dashboard-credit-notes-2026-11-07.md:33"
+    },
+    {
+      "text": "Open invoices can’t have a credit note with a pending",
+      "location": "raw/stripe-invoicing-dashboard-credit-notes-2026-11-07.md:59"
+    },
+    {
+      "text": "You can void a credit note only if it’s on an open invoice.",
+      "location": "raw/stripe-invoicing-dashboard-credit-notes-2026-11-07.md:76"
+    },
+    {
+      "text": "You can’t add a custom line item to a credit note when automatic tax is enabled.",
+      "location": "raw/stripe-invoicing-dashboard-credit-notes-2026-11-07.md:94"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Credit Notes, lines 1139–1146",
+      "finding": "Indexes direct Create and Object sources without the Dashboard workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-create.md",
+      "scope": "Overview and Credit allocation and existing refunds, lines 12–29",
+      "finding": "Covers API inputs, allocated amounts, and existing refund limitations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-object.md",
+      "scope": "Overview and Allocation and type, lines 14–27",
+      "finding": "Provides status and amount field routes rather than Dashboard restrictions."
+    }
+  ],
+  "findings": [
+    "A credit note decreases amounts on an open or paid invoice without replacing it or recording a payment. For an open invoice it can move the status to paid at zero. A pending PaymentIntent blocks issuance on an open invoice (raw lines 9-23, raw line 59).",
+    "A line discounted by amount or quantity can only use that same basis on subsequent notes. Prior invoice discounts are allocated proportionally and available customer credit can affect refund allocation (raw lines 25-33, raw lines 64-72).",
+    "Void is open-invoice only. Negative credits have line and total constraints, and automatic tax excludes custom credit note lines (raw lines 74-96)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Credit Note API references already cover fields and financial allocation. Dashboard issuance/void gating, repeated discount-basis constraints, negative lines, and automatic-tax behavior add high-value procedural evidence.",
+  "proposed_routing": "Add wiki/sources/source-stripe-invoicing-dashboard-credit-notes.md under wiki/stripe-index.md#Credit Notes, linked from wiki/sources/source-stripe-api-credit-notes-create.md#Credit allocation and existing refunds and wiki/sources/source-stripe-api-credit-notes-object.md#Allocation and type.",
+  "uncertainties": [
+    "The paid-invoice introduction lists balance/outside-Stripe options, while detailed Dashboard steps also list card refund. Preserve the documented procedure and distinct API allocation rules.",
+    "The pending restriction is scoped to open invoices and the no-custom-line rule is scoped to automatic tax. The capture does not show an observed payment, refund, tax computation or void."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/dashboard/credit-notes documents issuing a Credit Note against a finalized open or paid invoice without replacing the original invoice. It records no payment, though an open invoice reaches paid if its balance falls to zero. Credit notes cannot sum above invoice total; paid invoice allocations must total the note. An open invoice with a pending PaymentIntent cannot receive the note (raw lines 9-23, raw lines 35-59). In the Dashboard pick a reason and credit invoice lines by amount or quantity, optionally add a custom line or set item tax, and choose card refund, customer balance credit or an outside-Stripe refund for a paid invoice. Subsequent notes must retain the same per-line amount or quantity basis (raw lines 25-59). The guide illustrates proportional discounts and refund to the original method up to the example's paid amount, with the excess going to credit balance for the next invoice (raw lines 64-72). Void applies only when the invoice is open and restores the amount due. A credit note total must stay positive; amounts credited to a negative line must be negative but cannot be less than that line's amount. Negative custom lines are unsupported. Automatic tax prevents custom credit lines. Otherwise a custom line uses unit amount or decimal amount with quantity and either tax_rates or tax_amounts (raw lines 74-96). No refund, status transition or tax treatment was executed.",
+    "Q2": "https://docs.stripe.com/invoicing/dashboard/credit-notes warrants source_required. Add wiki/sources/source-stripe-invoicing-dashboard-credit-notes.md under wiki/stripe-index.md#Credit Notes with reciprocal routes from wiki/sources/source-stripe-api-credit-notes-create.md#Credit allocation and existing refunds and wiki/sources/source-stripe-api-credit-notes-object.md#Allocation and type. Existing endpoint pages give allocation schema and state. The guide adds dashboard action selection, open/pending gating, amount-versus-quantity consistency, collateral credit balance/discount outcomes and void/custom line restrictions (raw lines 19-59, raw lines 64-96). Keep the cited programmatic guide and data link as navigation. Preserve card refund as a detailed Dashboard option and scope this guide’s exact pending and automatic-tax statements without substituting them for the full API contract (raw line 17, raw lines 53-59, raw lines 80-100)."
+  }
+}

@@ -1,0 +1,165 @@
+--- raw/stripe-payments-klarna-disputes-2026-11-07.md
++++ raw/stripe-payments-klarna-disputes-2026-12-29.md
+@@ -14,17 +14,16 @@
+ [stripe] -- notifies --> [User]
+ [User] --> [Contact your customer to find mutual resolutionand the customer withdraws their inquiry]
+ [User] --> [Accept the disputeby issuing a refund of the full dispute amount.]
+-[User] --> [Do nothingThe inquiry is escalated to a chargeback dispute after 21 calendar days if the dispute remains unresolved.]
++[User] --> [Do nothingThe inquiry escalates to a chargeback dispute after 21 calendar days if the dispute remains unresolved (Klarna doesn’t accept evidence during the inquiry stage).]
+ [Contact your customer to find mutual resolutionand the customer withdraws their inquiry] --> [The dispute is resolved with no dispute fee charged to the user.]
+ [Accept the disputeby issuing a refund of the full dispute amount.] --> [The dispute is resolved with no dispute fee charged to the user.]
+-[Do nothingThe inquiry is escalated to a chargeback dispute after 21 calendar days if the dispute remains unresolved.] -- Funds are withheld by --> [stripe]
+-[Do nothingThe inquiry is escalated to a chargeback dispute after 21 calendar days if the dispute remains unresolved.] --> [Submit evidenceKlarna evaluates your response to decide the outcome.]
+-[Do nothingThe inquiry is escalated to a chargeback dispute after 21 calendar days if the dispute remains unresolved.] --> [Do nothing, or miss submission deadlineKlarna rules the dispute in favor of the customer.]
++[Do nothingThe inquiry escalates to a chargeback dispute after 21 calendar days if the dispute remains unresolved (Klarna doesn’t accept evidence during the inquiry stage).] -- Funds are withheld by --> [stripe]
++[Do nothingThe inquiry escalates to a chargeback dispute after 21 calendar days if the dispute remains unresolved (Klarna doesn’t accept evidence during the inquiry stage).] --> [Submit evidenceKlarna evaluates your response to decide the outcome.]
++[Do nothingThe inquiry escalates to a chargeback dispute after 21 calendar days if the dispute remains unresolved (Klarna doesn’t accept evidence during the inquiry stage).] --> [Do nothing, or miss submission deadlineKlarna rules the dispute in favor of the customer.]
+ [Submit evidenceKlarna evaluates your response to decide the outcome.] --> [LOSE]
+ [Submit evidenceKlarna evaluates your response to decide the outcome.] --> [WIN]
+ [Do nothing, or miss submission deadlineKlarna rules the dispute in favor of the customer.] --> [LOSE]
+ [Actions a user can takeduring inquiry phase]
+-[Note: Klarna doesn’t accept evidence during the inquiry stage.]
+ [Actions the user can take after the inquiry has escalated to a chargeback dispute]
+ [Dispute outcomes]
+ ```
+@@ -45,13 +44,11 @@
+ 
+ |  | Card disputes | Klarna disputes |
+ | --- | --- | --- |
+-| Inquiry support | Select card networks support inquiries, also known as a “retrieval” or “request for information”. | All Klarna disputes, except for fraudulent disputes start as inquiries. *Unlike cards, businesses aren’t expected to submit evidence at this stage, and are expected to resolve the issue directly with the customer.* |
++| Inquiry support | Select card networks support inquiries, also known as a “retrieval” or “request for information.” | All Klarna disputes, except for fraudulent disputes start as inquiries. *Unlike cards, businesses aren’t expected to submit evidence at this stage, and are expected to resolve the issue directly with the customer.* |
+ | Responding to disputes | Businesses can use the [Stripe Dashboard](https://dashboard.stripe.com/dashboard) or [Disputes API](https://docs.stripe.com/api/disputes.md) to manage and respond to disputes. | Same as cards. |
+ | Dispute fees | There are [separate fees](https://support.stripe.com/questions/june-2025-pricing-updates-for-disputes#fee-details) for receiving a dispute, in addition to countering a dispute. Dispute fees are assessed when the dispute is created and apply regardless of whether you ultimately win or lose the dispute. | There is only a [single fee](https://stripe.com/pricing/local-payment-methods#klarna) for losing a dispute. Dispute fees are assessed when the dispute is created, but are reversed if you ultimately win the dispute. |
+ | Partial disputes | Partial disputes are supported. | Same as cards. |
+-| Credit not processed Stripe dispute category | This [dispute category](https://docs.stripe.com/disputes/categories.md?card-network=visa#network-code-map) can refer to several card network reason codes, although the most common reason is when a customer has made a return and hasn’t yet received a refund. | For Klarna, this dispute category refers to two distinct scenarios, although both reasons share the same reason code.
+-- **Return**: The most common scenario where a customer requests to initiate a return using the Klarna app.
+-- **Credit not processed**: The customer has already completed the return but hasn’t yet received a refund. |
++| Credit not processed Stripe dispute category | This [dispute category](https://docs.stripe.com/disputes/categories.md?card-network=visa#network-code-map) can refer to several card network reason codes, although the most common reason is when a customer has made a return and hasn’t yet received a refund. | For Klarna, this dispute category refers to two distinct scenarios, although both reasons share the same reason code. - **Return**: The most common scenario where a customer requests to initiate a return using the Klarna app. - **Credit not processed**: The customer has already completed the return but hasn’t yet received a refund. |
+ 
+ ## Inquiries
+ 
+@@ -84,14 +81,14 @@
+ If you receive an inquiry dispute with the [Return](https://docs.stripe.com/disputes/categories.md?card-network=klarna) Klarna dispute code, make sure to handle these appropriately:
+ 
+ - Click into the dispute object view in your Stripe Dashboard for details on the return dispute.
+-- Select **Issuer evidence**. This provides the return tracking details.
++- Click **Review document** under **Chargeback claim**. This provides the return tracking details.
+ - After you’ve verified that the return is in transit or has already been returned to you, process a refund within the 21-day inquiry period.
+ 
+ ## Chargeback disputes
+ 
+ If an inquiry dispute remains unresolved after the 21 calendar day timeframe, the dispute automatically escalates to a chargeback dispute. At this point, Stripe withholds the disputed funds and the associated [dispute fee](https://stripe.com/pricing/local-payment-methods#klarna) from your account for this payment until the dispute is resolved.
+ 
+-During the chargeback dispute stage, you can counter disputes by [submitting evidence](https://docs.stripe.com/payments/klarna/disputes.md#submit-evidence) to Klarna, either in the Dashboard or with the API. You need to submit evidence by the deadline displayed in the Dashboard or [evidence_due_by](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-evidence_due_by) for API users.
++During the chargeback dispute stage, you can counter disputes by [submitting evidence](https://docs.stripe.com/payments/klarna/disputes.md#submit-evidence) to Klarna, either in the Dashboard or with the API. You need to submit evidence by the deadline displayed in the Dashboard or [evidence_details.due_by](https://docs.stripe.com/api/disputes/object.md#dispute_object-evidence_details-due_by) for API users.
+ 
+ If you counter the dispute by submitting evidence, Klarna evaluates your response to decide the outcome.
+ 
+@@ -108,22 +105,11 @@
+ 
+ | Stripe dispute reason | Klarna dispute reason | Suggested evidence fields | Description |
+ | --- | --- | --- | --- |
+-| Product not received | Goods not received | - [shipping_tracking_number](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_tracking_number)
+-- [shipping_carrier](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_carrier)
+-- [shipping_date](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_date)
+-- [customer_communication](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-customer_communication) | - All shipping related information |
+-| Credit not processed | Return | - [uncategorized_file](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-uncategorized_file)
+-- [refund_refusal_explanation](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-refund_refusal_explanation) |  |
+-| Duplicate | Already paid | - [uncategorized_file](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-uncategorized_file)
+-- [customer_communication](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-customer_communication) | - Supporting evidence for your case in an attachment
+-- Any communication with the customer |
+-| Fraudulent | Unauthorized | - [customer_communication](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-customer_communication)
+-- [shipping_tracking_number](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_tracking_number)
+-- [shipping_address](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_address)
+-- [shipping_documentation](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_documentation) | - All shipping related information
+-- Communication with the customer |
+-| General | - Incorrect invoice
+-- High risk order | - [shipping_documentation](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_documentation) |  |
++| Product not received | Goods not received | - [shipping_tracking_number](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_tracking_number) - [shipping_carrier](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_carrier) - [shipping_date](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_date) - [customer_communication](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-customer_communication) | - All shipping related information |
++| Credit not processed | Return | - [uncategorized_file](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-uncategorized_file) - [refund_refusal_explanation](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-refund_refusal_explanation) |  |
++| Duplicate | Already paid | - [uncategorized_file](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-uncategorized_file) - [customer_communication](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-customer_communication) | - Supporting evidence for your case in an attachment - Any communication with the customer |
++| Fraudulent | Unauthorized purchase | - [customer_communication](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-customer_communication) - [shipping_tracking_number](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_tracking_number) - [shipping_address](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_address) - [shipping_documentation](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_documentation) | - All shipping related information - Communication with the customer |
++| General | - Incorrect invoice - High risk order | - [shipping_documentation](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-shipping_documentation) |  |
+ | Product unacceptable | Faulty goods | - [customer_communication](https://docs.stripe.com/api/disputes/evidence_object.md#dispute_evidence_object-customer_communication) |  |
+ 
+ Use the Dashboard or the API to submit evidence against a chargeback dispute. You can’t submit evidence to disputes that are still in the [inquiry](https://docs.stripe.com/payments/klarna/disputes.md#inquiries) stage.
+@@ -166,7 +152,7 @@
+   --data-urlencode "evidence[shipping_date]=6/28/2023" \
+   -d "evidence[shipping_carrier]=dhl" \
+   -d "evidence[shipping_tracking_number]=456789" \
+-  -d "evidence[customer_communication]=<file_id_from_the_upload_response>" \
++  -d "evidence[customer_communication]={{FILE_ID}}" \
+   -d submit=true
+ ```
+ 
+@@ -176,7 +162,7 @@
+ curl https://api.stripe.com/v1/disputes/{{DISPUTE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   --data-urlencode "evidence[refund_refusal_explanation]=Reason why you can't issue refund" \
+-  -d "evidence[uncategorized_file]=<file_id_from_the_upload_response>" \
++  -d "evidence[uncategorized_file]={{FILE_ID}}" \
+   -d submit=true
+ ```
+ 
+@@ -185,8 +171,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/disputes/{{DISPUTE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "evidence[customer_communication]=<file_id_from_the_upload_response>" \
+-  -d "evidence[uncategorized_file]=<file_id_from_the_upload_response>" \
++  -d "evidence[customer_communication]={{FILE_ID}}" \
++  -d "evidence[uncategorized_file]={{FILE_ID}}" \
+   -d submit=true
+ ```
+ 
+@@ -198,7 +184,7 @@
+   --data-urlencode "evidence[shipping_date]=6/28/2023" \
+   -d "evidence[shipping_carrier]=dhl" \
+   -d "evidence[shipping_tracking_number]=456789" \
+-  -d "evidence[customer_communication]=<file_id_from_the_upload_response>" \
++  -d "evidence[customer_communication]={{FILE_ID}}" \
+   -d submit=true
+ ```
+ 
+@@ -221,7 +207,7 @@
+   --data-urlencode "evidence[shipping_date]=6/28/2023" \
+   -d "evidence[shipping_carrier]=dhl" \
+   -d "evidence[shipping_tracking_number]=456789" \
+-  -d "evidence[uncategorized_file]=<file_id_from_the_upload_response>" \
++  -d "evidence[uncategorized_file]={{FILE_ID}}" \
+   -d submit=true
+ ```
+ 
+@@ -522,7 +508,7 @@
+ 
+ ## Dispute API
+ 
+-A [Dispute object](https://docs.stripe.com/api/issuing/disputes/object.md) contains a dispute type and Klarna dispute reason. These parameters are useful for countering a dispute.
++A [Dispute object](https://docs.stripe.com/api/disputes/object.md) contains a dispute type and Klarna dispute reason. These parameters are useful for countering a dispute.
+ 
+ ### Type
+ 
+@@ -564,6 +550,23 @@
+ 
+ > This field is available in the webhook only when Klarna closed the dispute. When the business didn’t counter the dispute or accept the loss, the field won’t be available in the webhook but will eventually be available in the API. The business needs to fetch the dispute object to get the field data. The value eventually displays in the Stripe Dashboard and embedded component as well.
+ 
++### Klarna dispute ID
++
++Klarna assigns its own identifier to each dispute. The Klarna dispute ID is available in the Dispute object as [payment_method_details.klarna.dispute_id](https://docs.stripe.com/api/disputes/object.md#dispute_object-payment_method_details-klarna-dispute_id). The data is available in the API and webhook.
++
++```json
++{
++  "id": "du_1234",
++  "object": "dispute",
++  "payment_method_details": {
++    "type": "klarna",
++    "klarna": {
++      "dispute_id": "krn:network:eu1:live:payment:dispute:1234567890"
++    }
++  }
++}
++```
++
+ ## See also
+ 
+ - [Respond to disputes](https://docs.stripe.com/disputes/responding.md)

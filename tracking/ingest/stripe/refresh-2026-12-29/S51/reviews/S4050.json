@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4050",
+    "stage": "source",
+    "raw_sha256": "22be45c438c99a37d2cbf0bd88fa06a2486e09577fbce654ca06cc111a55e5c7",
+    "result_sha256": "9707d117b62aae2252581044057e71975f688aeb093dc0f68367269eca6a1ba1",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4050",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-multibanco.md",
+    "canonical_url": "https://docs.stripe.com/payments/multibanco",
+    "raw_path": "raw/stripe-payments-multibanco-2026-12-29.md",
+    "raw_sha256": "22be45c438c99a37d2cbf0bd88fa06a2486e09577fbce654ca06cc111a55e5c7",
+    "concept": "stripe-vouchers",
+    "source_baseline": "665cc11c4defb8f875a30bc80661c6554f6be6e73d616022fcdfd81b9b09cf07",
+    "concept_baseline": "8b88a652453ee28a1e0639bff4ba230cb322793dcb9a44d2f237cc9328f0fb32"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4050",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Multibanco Payments\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/multibanco\"\nraw_files:\n  - \"stripe-payments-multibanco-2026-12-29.md\"\n  - \"stripe-payments-multibanco-2026-11-07.md\"\n  - \"stripe-multibanco-2025.md\"\ntags: [stripe, vouchers, multibanco, portugal, eur, online-banking, atm, connect, billing]\n---\n\n## December 29, 2026 · Multibanco payments\n\nStripe documents Multibanco subscriptions with `send_invoice` only. Customers in Portugal pay each single-use EUR voucher through online banking or an ATM, and merchants can fulfill orders once Stripe confirms the PaymentIntent as `succeeded`.\n\n- Stripe marks recurring payments and off-session payments unsupported. The off-session entry carries a private preview label. Invoicing is listed separately without the subscription footnote.\n- Vouchers expire after seven days. The PaymentIntent stays in `requires_action` while awaiting payment and can remain in `processing` for up to four days after expiry pending delayed notifications.\n- For connected accounts using the Express Dashboard or no Stripe-hosted Dashboard, platforms must request `multibanco_payments` and verify that it is `active` before accepting payments.\n\nOn November 7, 2026, Stripe listed Billing and Invoicing with a `send_invoice` footnote that had no visible marker in the product table (lines 100–116). On December 29, 2026, Stripe explicitly attached that restriction to Subscriptions and listed Invoicing separately (lines 111–122). This clarifies subscription collection without establishing a change to standalone invoice collection. Off-session payments remained marked unsupported, now with a private preview label (November line 114, December line 109).\n\nEvidence — [[raw/stripe-payments-multibanco-2026-12-29|Multibanco payments, December 29]] · December 29, 2026, lines 9–16 and 20–43 for eligibility and payment limits, 94–122 for API and Billing support, 123–143 for voucher expiry and fulfillment, and 151–157 for activation.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 7 and November 7, 2026 overviews describe Multibanco (`multibanco`) as a single-use EUR voucher for customers in Portugal. Eligible merchants are in 33 listed European and US locations, including Gibraltar. The customer pays by bank transfer outside checkout, via online banking or ATM. The documented payment range is EUR 0.50–99,999, with delayed confirmation and standard payout timing.\n\n## Customer payment and fulfillment\n\n1. The November walkthrough shows the customer choosing Multibanco and providing an email address. Stripe displays the voucher's entity, reference, amount and expiry seven days after creation. Checkout can optionally email the voucher instructions.\n2. While awaiting payment, the PaymentIntent is `requires_action`. The customer pays outside checkout and Multibanco does not redirect back after payment. The May Checkout guide's redirect to `hosted_voucher_url` displays payment instructions after the checkout form is submitted. The deprecated Sources API separately describes returning to `redirect[return_url]` even when the customer hasn't sent funds.\n3. Payment confirmation can take several days, particularly over weekends. Separately, after voucher expiry, the November overview says the PaymentIntent can remain in `processing` for up to four days while Stripe waits for delayed notifications. Stripe confirms successful payments asynchronously as `succeeded`. Fulfill after verified success. Voucher display, a customer's funds-sent confirmation, processing and standard payout are distinct.\n4. The May [[source-stripe-multibanco-accept-payment|acceptance guide]] documents `payment_intent.processing` on expiry, `requires_payment_method` with `payment_intent.payment_failed` if the payment does not complete during the buffer, and automatic initiation of a refund for funds received after the buffer. Its separate November acceptance capture links Checkout, Direct API, iOS and Android variants. Their bodies are outside that capture.\n\n## Refunds and disputes\n\n> [!warning] Contradiction\n> The legacy Sources guide specified a 180-day refund window, while the separate Multibanco guide recorded 365 days in May and 456 days in November. The evidence does not reconcile their applicability to individual charges. See [[source-stripe-sources-multibanco]] for the November 7, 2026 evidence.\n\n- **Submission window.** The May overview gives 365 days from the original payment. The November overview gives 456 days and says submission cannot be canceled. Both document full and partial refunds from the Dashboard or Refunds API, with funds typically reaching the customer's bank account within one day depending on the bank. The captures leave any retroactive application of the longer window unspecified.\n- **Final status.** Read the final status in the Dashboard refund entry, on the retrieved Refund object's `status` field, or from a `refund.updated` or `refund.failed` event after verifying the event signature. If the refund status is `succeeded`, share `destination_details.multibanco.reference` if available. If it is `failed`, Stripe returns the amount to the merchant's Stripe balance and the merchant must refund the customer another way.\n- **Dispute scope.** The overviews describe no Multibanco dispute process that can result in a chargeback withdrawing funds from the merchant's Stripe account.\n\n## Enablement, product support and Connect\n\n- The November overview describes instant provisional access and possible review after activation. Multibanco adds no extra website requirement beyond Stripe account activation. Stripe Support can receive capability appeals. Enable Multibanco in Dashboard Payment methods for Stripe front-end products; Stripe selects the relevant methods for eligible customers.\n- The November overview lists full-page and embedded Checkout, Payment Links, Payment Element, in-app payments, Billing/Invoicing, Radar and Connect. It excludes Express Checkout Element, Payment Method Messaging Element, Managed Payments, Customer Portal and Terminal. The named APIs are Checkout Sessions and PaymentIntents. It excludes SetupIntents, PaymentIntents with `setup_future_usage`, off-session payments and manual capture.\n- In the May overview and November [[source-stripe-vouchers|vouchers matrix]], invoices and subscriptions support `send_invoice` only. The November method overview separately marks recurring payments unsupported. The customer pays each voucher.\n- May describes direct charges, destination charges, and separate charges and transfers. Connected accounts using the standard Stripe Dashboard can enable the method in Payment methods. For connected accounts with Express Dashboard or no Stripe-hosted Dashboard, November directs platforms to request `multibanco_payments` and verify that it is `active` before accepting the method.\n- In November, a payment-level `statement_descriptor` can be set. Otherwise Stripe uses the account-level descriptor. For Connect, direct charges and charges using `on_behalf_of` use the connected account's descriptor. Destination and separate charges and transfers without `on_behalf_of` use the platform's descriptor. The display varies by bank.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-billing-mutlibanco-support-2026-11-07]] — Acacia Billing Multibanco support.\n\n## Related\n\n- [[stripe]]\n- [[stripe-vouchers]]\n- [[source-stripe-multibanco-accept-payment]] — dated voucher creation, display, expiry and state transitions\n\n## Raw Sources\n\n- [[raw/stripe-payments-multibanco-2026-12-29|December 29, 2026 · Multibanco payments]]\n\n- [[raw/stripe-payments-multibanco-2026-11-07|November 7, 2026 full Multibanco overview]] — 151 lines. Eligibility and limits at 9–67, refund and dispute flow at 68–88, product and API support at 90–116, customer lifecycle at 117–137, and descriptor and activation at 139–151.\n- [[raw/stripe-multibanco-2025|May 7, 2026 full Multibanco overview]] — 199 lines. Refunds at 173–179, Billing and Connect at 181–199. The original capture preparation fixed `*invoices*` ×1 and `*subscriptions*` ×1 and downloaded seven SVG flow diagrams to `raw/assets/`.\n",
+    "quotes": [
+      {
+        "text": "✗ Off-session payments (Private preview)",
+        "location": "L109"
+      },
+      {
+        "text": "✓ Subscriptions [1]",
+        "location": "L112"
+      },
+      {
+        "text": "1. Only supports send_invoice collection method.",
+        "location": "L122"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4050-route",
+          "target_path": "wiki/concepts/stripe-vouchers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-multibanco#December 29, 2026 · Multibanco payments|Multibanco payments]] — December 2026 Multibanco overview covering single-use EUR vouchers, `send_invoice` subscriptions and delayed payment confirmation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-multibanco-2026-12-29.md",
+    "raw_sha256": "22be45c438c99a37d2cbf0bd88fa06a2486e09577fbce654ca06cc111a55e5c7",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4050",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison. December explicitly limits subscriptions to `send_invoice` without establishing a change to standalone invoicing. The chapter and both answers preserve the unsupported recurring and off-session payment distinctions, private preview label, payment completion condition and applicable Connect prerequisite. The three quotes and locators match the supplied evidence. The reciprocal route identifies the correct guide and dated heading. No material conflicts or local findings require correction.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4050-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:45:00+00:00",
+    "job": "S4050",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a2894304c8bce8f476ff3c25eb359bb5ad761ce2e94aff029dc4c056db8e2d98",
+    "deadline": 165,
+    "bytes": 48918,
+    "thread_sha256": "134251aa3e8169cd2eaa25e4ef01b5ddf3b99760ee6e952de7383fa4eee14fcc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19867,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 187,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-29T12:45:19+00:00",
+    "elapsed": 19.660522375022992,
+    "answer": "dcf0c1450d0ce26f1611c4c3751ab5b483c58220f099069f9f952d78dc367de1"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:45:00+00:00",
+    "job": "S4050",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a2894304c8bce8f476ff3c25eb359bb5ad761ce2e94aff029dc4c056db8e2d98",
+    "deadline": 165,
+    "bytes": 48918,
+    "thread_sha256": "134251aa3e8169cd2eaa25e4ef01b5ddf3b99760ee6e952de7383fa4eee14fcc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19867,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 187,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-29T12:45:19+00:00",
+    "elapsed": 19.660522375022992,
+    "answer": "dcf0c1450d0ce26f1611c4c3751ab5b483c58220f099069f9f952d78dc367de1"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 109,
+        "text": "✗ Off-session payments (Private preview)"
+      },
+      {
+        "line": 112,
+        "text": "✓ Subscriptions [1]"
+      },
+      {
+        "line": 122,
+        "text": "1. Only supports send_invoice collection method."
+      }
+    ],
+    "summary": "Stripe documents Multibanco subscriptions with `send_invoice` only. Customers in Portugal pay each single-use EUR voucher through online banking or an ATM, and merchants can fulfill orders once Stripe confirms the PaymentIntent as `succeeded`.",
+    "details": "- Stripe marks recurring payments and off-session payments unsupported. The off-session entry carries a private preview label. Invoicing is listed separately without the subscription footnote.\n- Vouchers expire after seven days. The PaymentIntent stays in `requires_action` while awaiting payment and can remain in `processing` for up to four days after expiry pending delayed notifications.\n- For connected accounts using the Express Dashboard or no Stripe-hosted Dashboard, platforms must request `multibanco_payments` and verify that it is `active` before accepting payments.",
+    "change": "On November 7, 2026, Stripe listed Billing and Invoicing with a `send_invoice` footnote that had no visible marker in the product table (lines 100–116). On December 29, 2026, Stripe explicitly attached that restriction to Subscriptions and listed Invoicing separately (lines 111–122). This clarifies subscription collection without establishing a change to standalone invoice collection. Off-session payments remained marked unsupported, now with a private preview label (November line 114, December line 109).",
+    "locator": "December 29, 2026, lines 9–16 and 20–43 for eligibility and payment limits, 94–122 for API and Billing support, 123–143 for voucher expiry and fulfillment, and 151–157 for activation.",
+    "caption": "December 2026 Multibanco overview covering single-use EUR vouchers, `send_invoice` subscriptions and delayed payment confirmation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide helps businesses in the listed European and US locations accept single-use EUR vouchers from customers in Portugal for EUR 0.50–99,999. Customers pay outside checkout through online banking or an ATM. Wait for the PaymentIntent to reach `succeeded` before fulfillment (lines 9–16, 20–41 and 123–143). For connected accounts using the Express Dashboard or no Stripe-hosted Dashboard, request `multibanco_payments` and verify that it is `active` before accepting payments (line 157).",
+      "On November 7, 2026, Stripe listed Billing and Invoicing with an unassigned `send_invoice` footnote (lines 100–116). On December 29, 2026, the footnote explicitly applies to Subscriptions, while Invoicing has no marker (lines 111–122). Use `send_invoice` for Multibanco subscriptions. The revised table does not establish a change to standalone invoice collection. Recurring payments remain unsupported, and off-session payments remain marked unsupported despite the added private preview label (November lines 44 and 114, December lines 43 and 109)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:43:46+00:00",
+    "job": "S4050",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "496fe6389c152efc7e22e0a24e70f2464b2345d4057588a5ff4c3af1a4073b2f",
+    "deadline": 165,
+    "bytes": 44308,
+    "thread_sha256": "3652316531d0f575ff1d7cad54a32fa9bf7d0730486f0d5e1e41dd7e8107c2ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18616,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 655,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:44:12+00:00",
+    "elapsed": 26.1670671668835,
+    "answer": "161bbf414044752277f35c13753e8b2ebaca9f88f9e8bac40907452b4320da09"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:43:46+00:00",
+    "job": "S4050",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "496fe6389c152efc7e22e0a24e70f2464b2345d4057588a5ff4c3af1a4073b2f",
+    "deadline": 165,
+    "bytes": 44308,
+    "thread_sha256": "3652316531d0f575ff1d7cad54a32fa9bf7d0730486f0d5e1e41dd7e8107c2ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18616,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 655,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:44:12+00:00",
+    "elapsed": 26.1670671668835,
+    "answer": "161bbf414044752277f35c13753e8b2ebaca9f88f9e8bac40907452b4320da09"
+  },
+  "source/approved.json": {
+    "job": "S4050",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4050",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Multibanco Payments\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/multibanco\"\nraw_files:\n  - \"stripe-payments-multibanco-2026-12-29.md\"\n  - \"stripe-payments-multibanco-2026-11-07.md\"\n  - \"stripe-multibanco-2025.md\"\ntags: [stripe, vouchers, multibanco, portugal, eur, online-banking, atm, connect, billing]\n---\n\n## December 29, 2026 · Multibanco payments\n\nStripe documents Multibanco subscriptions with `send_invoice` only. Customers in Portugal pay each single-use EUR voucher through online banking or an ATM, and merchants can fulfill orders once Stripe confirms the PaymentIntent as `succeeded`.\n\n- Stripe marks recurring payments and off-session payments unsupported. The off-session entry carries a private preview label. Invoicing is listed separately without the subscription footnote.\n- Vouchers expire after seven days. The PaymentIntent stays in `requires_action` while awaiting payment and can remain in `processing` for up to four days after expiry pending delayed notifications.\n- For connected accounts using the Express Dashboard or no Stripe-hosted Dashboard, platforms must request `multibanco_payments` and verify that it is `active` before accepting payments.\n\nOn November 7, 2026, Stripe listed Billing and Invoicing with a `send_invoice` footnote that had no visible marker in the product table (lines 100–116). On December 29, 2026, Stripe explicitly attached that restriction to Subscriptions and listed Invoicing separately (lines 111–122). This clarifies subscription collection without establishing a change to standalone invoice collection. Off-session payments remained marked unsupported, now with a private preview label (November line 114, December line 109).\n\nEvidence — [[raw/stripe-payments-multibanco-2026-12-29|Multibanco payments, December 29]] · December 29, 2026, lines 9–16 and 20–43 for eligibility and payment limits, 94–122 for API and Billing support, 123–143 for voucher expiry and fulfillment, and 151–157 for activation.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 7 and November 7, 2026 overviews describe Multibanco (`multibanco`) as a single-use EUR voucher for customers in Portugal. Eligible merchants are in 33 listed European and US locations, including Gibraltar. The customer pays by bank transfer outside checkout, via online banking or ATM. The documented payment range is EUR 0.50–99,999, with delayed confirmation and standard payout timing.\n\n## Customer payment and fulfillment\n\n1. The November walkthrough shows the customer choosing Multibanco and providing an email address. Stripe displays the voucher's entity, reference, amount and expiry seven days after creation. Checkout can optionally email the voucher instructions.\n2. While awaiting payment, the PaymentIntent is `requires_action`. The customer pays outside checkout and Multibanco does not redirect back after payment. The May Checkout guide's redirect to `hosted_voucher_url` displays payment instructions after the checkout form is submitted. The deprecated Sources API separately describes returning to `redirect[return_url]` even when the customer hasn't sent funds.\n3. Payment confirmation can take several days, particularly over weekends. Separately, after voucher expiry, the November overview says the PaymentIntent can remain in `processing` for up to four days while Stripe waits for delayed notifications. Stripe confirms successful payments asynchronously as `succeeded`. Fulfill after verified success. Voucher display, a customer's funds-sent confirmation, processing and standard payout are distinct.\n4. The May [[source-stripe-multibanco-accept-payment|acceptance guide]] documents `payment_intent.processing` on expiry, `requires_payment_method` with `payment_intent.payment_failed` if the payment does not complete during the buffer, and automatic initiation of a refund for funds received after the buffer. Its separate November acceptance capture links Checkout, Direct API, iOS and Android variants. Their bodies are outside that capture.\n\n## Refunds and disputes\n\n> [!warning] Contradiction\n> The legacy Sources guide specified a 180-day refund window, while the separate Multibanco guide recorded 365 days in May and 456 days in November. The evidence does not reconcile their applicability to individual charges. See [[source-stripe-sources-multibanco]] for the November 7, 2026 evidence.\n\n- **Submission window.** The May overview gives 365 days from the original payment. The November overview gives 456 days and says submission cannot be canceled. Both document full and partial refunds from the Dashboard or Refunds API, with funds typically reaching the customer's bank account within one day depending on the bank. The captures leave any retroactive application of the longer window unspecified.\n- **Final status.** Read the final status in the Dashboard refund entry, on the retrieved Refund object's `status` field, or from a `refund.updated` or `refund.failed` event after verifying the event signature. If the refund status is `succeeded`, share `destination_details.multibanco.reference` if available. If it is `failed`, Stripe returns the amount to the merchant's Stripe balance and the merchant must refund the customer another way.\n- **Dispute scope.** The overviews describe no Multibanco dispute process that can result in a chargeback withdrawing funds from the merchant's Stripe account.\n\n## Enablement, product support and Connect\n\n- The November overview describes instant provisional access and possible review after activation. Multibanco adds no extra website requirement beyond Stripe account activation. Stripe Support can receive capability appeals. Enable Multibanco in Dashboard Payment methods for Stripe front-end products; Stripe selects the relevant methods for eligible customers.\n- The November overview lists full-page and embedded Checkout, Payment Links, Payment Element, in-app payments, Billing/Invoicing, Radar and Connect. It excludes Express Checkout Element, Payment Method Messaging Element, Managed Payments, Customer Portal and Terminal. The named APIs are Checkout Sessions and PaymentIntents. It excludes SetupIntents, PaymentIntents with `setup_future_usage`, off-session payments and manual capture.\n- In the May overview and November [[source-stripe-vouchers|vouchers matrix]], invoices and subscriptions support `send_invoice` only. The November method overview separately marks recurring payments unsupported. The customer pays each voucher.\n- May describes direct charges, destination charges, and separate charges and transfers. Connected accounts using the standard Stripe Dashboard can enable the method in Payment methods. For connected accounts with Express Dashboard or no Stripe-hosted Dashboard, November directs platforms to request `multibanco_payments` and verify that it is `active` before accepting the method.\n- In November, a payment-level `statement_descriptor` can be set. Otherwise Stripe uses the account-level descriptor. For Connect, direct charges and charges using `on_behalf_of` use the connected account's descriptor. Destination and separate charges and transfers without `on_behalf_of` use the platform's descriptor. The display varies by bank.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-billing-mutlibanco-support-2026-11-07]] — Acacia Billing Multibanco support.\n\n## Related\n\n- [[stripe]]\n- [[stripe-vouchers]]\n- [[source-stripe-multibanco-accept-payment]] — dated voucher creation, display, expiry and state transitions\n\n## Raw Sources\n\n- [[raw/stripe-payments-multibanco-2026-12-29|December 29, 2026 · Multibanco payments]]\n\n- [[raw/stripe-payments-multibanco-2026-11-07|November 7, 2026 full Multibanco overview]] — 151 lines. Eligibility and limits at 9–67, refund and dispute flow at 68–88, product and API support at 90–116, customer lifecycle at 117–137, and descriptor and activation at 139–151.\n- [[raw/stripe-multibanco-2025|May 7, 2026 full Multibanco overview]] — 199 lines. Refunds at 173–179, Billing and Connect at 181–199. The original capture preparation fixed `*invoices*` ×1 and `*subscriptions*` ×1 and downloaded seven SVG flow diagrams to `raw/assets/`.\n",
+      "quotes": [
+        {
+          "text": "✗ Off-session payments (Private preview)",
+          "location": "L109"
+        },
+        {
+          "text": "✓ Subscriptions [1]",
+          "location": "L112"
+        },
+        {
+          "text": "1. Only supports send_invoice collection method.",
+          "location": "L122"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4050-route",
+            "target_path": "wiki/concepts/stripe-vouchers.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-multibanco#December 29, 2026 · Multibanco payments|Multibanco payments]] — December 2026 Multibanco overview covering single-use EUR vouchers, `send_invoice` subscriptions and delayed payment confirmation.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-multibanco-2026-12-29.md",
+      "raw_sha256": "22be45c438c99a37d2cbf0bd88fa06a2486e09577fbce654ca06cc111a55e5c7",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 109,
+          "text": "✗ Off-session payments (Private preview)"
+        },
+        {
+          "line": 112,
+          "text": "✓ Subscriptions [1]"
+        },
+        {
+          "line": 122,
+          "text": "1. Only supports send_invoice collection method."
+        }
+      ],
+      "summary": "Stripe documents Multibanco subscriptions with `send_invoice` only. Customers in Portugal pay each single-use EUR voucher through online banking or an ATM, and merchants can fulfill orders once Stripe confirms the PaymentIntent as `succeeded`.",
+      "details": "- Stripe marks recurring payments and off-session payments unsupported. The off-session entry carries a private preview label. Invoicing is listed separately without the subscription footnote.\n- Vouchers expire after seven days. The PaymentIntent stays in `requires_action` while awaiting payment and can remain in `processing` for up to four days after expiry pending delayed notifications.\n- For connected accounts using the Express Dashboard or no Stripe-hosted Dashboard, platforms must request `multibanco_payments` and verify that it is `active` before accepting payments.",
+      "change": "On November 7, 2026, Stripe listed Billing and Invoicing with a `send_invoice` footnote that had no visible marker in the product table (lines 100–116). On December 29, 2026, Stripe explicitly attached that restriction to Subscriptions and listed Invoicing separately (lines 111–122). This clarifies subscription collection without establishing a change to standalone invoice collection. Off-session payments remained marked unsupported, now with a private preview label (November line 114, December line 109).",
+      "locator": "December 29, 2026, lines 9–16 and 20–43 for eligibility and payment limits, 94–122 for API and Billing support, 123–143 for voucher expiry and fulfillment, and 151–157 for activation.",
+      "caption": "December 2026 Multibanco overview covering single-use EUR vouchers, `send_invoice` subscriptions and delayed payment confirmation.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide helps businesses in the listed European and US locations accept single-use EUR vouchers from customers in Portugal for EUR 0.50–99,999. Customers pay outside checkout through online banking or an ATM. Wait for the PaymentIntent to reach `succeeded` before fulfillment (lines 9–16, 20–41 and 123–143). For connected accounts using the Express Dashboard or no Stripe-hosted Dashboard, request `multibanco_payments` and verify that it is `active` before accepting payments (line 157).",
+        "On November 7, 2026, Stripe listed Billing and Invoicing with an unassigned `send_invoice` footnote (lines 100–116). On December 29, 2026, the footnote explicitly applies to Subscriptions, while Invoicing has no marker (lines 111–122). Use `send_invoice` for Multibanco subscriptions. The revised table does not establish a change to standalone invoice collection. Recurring payments remain unsupported, and off-session payments remain marked unsupported despite the added private preview label (November lines 44 and 114, December lines 43 and 109)."
+      ]
+    },
+    "review": {
+      "job_id": "S4050",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison. December explicitly limits subscriptions to `send_invoice` without establishing a change to standalone invoicing. The chapter and both answers preserve the unsupported recurring and off-session payment distinctions, private preview label, payment completion condition and applicable Connect prerequisite. The three quotes and locators match the supplied evidence. The reciprocal route identifies the correct guide and dated heading. No material conflicts or local findings require correction.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4050-route"
+      ]
+    },
+    "review_sha256": "dcf0c1450d0ce26f1611c4c3751ab5b483c58220f099069f9f952d78dc367de1",
+    "worker_sha256": "161bbf414044752277f35c13753e8b2ebaca9f88f9e8bac40907452b4320da09",
+    "baseline": "665cc11c4defb8f875a30bc80661c6554f6be6e73d616022fcdfd81b9b09cf07"
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3262",
+    "stage": "source",
+    "raw_sha256": "d6b5fb6c8ec14fa3d96c170cbacf9c340482a4c0268c70f76b0671e5286b6580",
+    "result_sha256": "8ea1340a617920d0167beffad2bae1ea0f8a6dbbbd2cd0403aefdf2d56abefab",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3262",
+    "receipt": "0d9c9bd55b7a9b700219fcadd076a373eb24a9f3cd29cfe3583436542815e466",
+    "cues": "6ea39a237b385da79350b134b4db6038bb1f21a88bb87210257eab3bfd841bf4",
+    "findings": [],
+    "seconds": 0.0010436249431222677
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "fe2fcf718d06a42fb57002e7de8264d44d9184090e6865e4b0b137f4da5f8451",
+    "initial": {
+      "attempt": 1,
+      "job": "S3262",
+      "receipt": "0d9c9bd55b7a9b700219fcadd076a373eb24a9f3cd29cfe3583436542815e466",
+      "cues": "6ea39a237b385da79350b134b4db6038bb1f21a88bb87210257eab3bfd841bf4",
+      "findings": [],
+      "seconds": 0.0010146249551326036
+    },
+    "clock": 1821051.403441375
+  },
+  "source/1/input.json": {
+    "job_id": "S3262",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-funding-balance.md",
+    "canonical_url": "https://docs.stripe.com/issuing/funding/balance",
+    "raw_path": "raw/stripe-issuing-funding-balance-2026-12-29.md",
+    "raw_sha256": "d6b5fb6c8ec14fa3d96c170cbacf9c340482a4c0268c70f76b0671e5286b6580",
+    "concept": "stripe-issuing",
+    "source_baseline": "f8aa29279c3d7e2fd5cf9f631764952f9bfb7b06bf3de658c76af707419b93b1",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3262",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Issuing balance funding\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/funding/balance\"\nraw_files:\n  - \"stripe-issuing-funding-balance-2026-12-29.md\"\n  - \"stripe-issuing-funding-balance-2026-11-07.md\"\ntags: [stripe, issuing, funding, balance, top-ups, payouts]\n---\n\n## December 29, 2026 · Issuing balance\n\nFor fiat-funded Stripe Issuing programs, use the `issuing` object from Retrieve Balance to track funds available for card spend. To track pending top-ups, use List Top-ups with `status=pending`.\n\n- Push funds from your external bank using reusable currency-specific instructions. Funds become available on receipt. US preview wires must originate at US banks. International wires are returned to the sender’s account, which can take up to three business days. Create Funding Instructions requires an activated Euro area or UK account (lines 17–49, 61–67, 159–165).\n- Transfer up to your available Stripe balance instantly around the clock in the US or in one business day in the UK and Euro area. US-only bank pull top-ups can take up to five business days. Pending transfers and pulls are unavailable for spend. To pay out available funds, set `source_balance=issuing` (lines 244–260, 262–288, 338–348).\n\nOn November 7, 2026, Retrieve Balance prose included available and pending Issuing funds (line 307). On December 29, 2026, it describes available funds alone (line 294). Both non-live examples show only `issuing.available` within `issuing`, and both guides direct readers to List Top-ups with `status=pending` (November lines 328–349, December lines 315–336). December also makes amount entry and external-bank initiation explicit for Euro area SEPA and UK FPS, CHAPS or Bacs transfers (November lines 53–66, 157–170, December lines 53–59, 150–157). The US pull example changes only the description date from November 6 to December 29, 2026 (November lines 292–301, December lines 279–288).\n\nEvidence — [[raw/stripe-issuing-funding-balance-2026-12-29|Issuing balance, December 29]] · Push funding, lines 17–67 and 148–165. Track your Issuing balance, lines 290–336. Payouts and notifications, lines 338–357.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes fiat funding for an Issuing balance reserved for card spend, separate from earnings, payouts, and balances for other products. The guide points stablecoin-funded programs to separate wallet documentation. See [[stripe-issuing#Funding]] and the [[source-stripe-api-issuing-funding-instructions#Overview|Funding Instructions API]] (balance guide raw lines 5–21).\n\n## Push funding and regional rails\n\nThe guide describes reusable bank details unique for a currency. The push top-up becomes available when the receiving account gets the funds, so rail arrival timing is separate from when a received amount is available. The table and examples give these dated details (raw lines 17–49, 53–70, 155–174):\n\n| Region and rail | Timing in the guide | Maximum in the guide |\n| --- | --- | --- |\n| US preview domestic wire | A few minutes to one business day | Bank-dependent |\n| US ACH credit transfer | Several hours to several business days | Bank-dependent |\n| Euro area SEPA Credit Transfer | About a day | 999,999,999.99 EUR |\n| UK FPS | About one hour | 1 million GBP |\n| UK CHAPS | About one hour | No upper limit listed |\n| UK Bacs | Two to three business days | 20 million GBP |\n\nThe US preview wire instructions exclude wires from banks outside the US. A return to the sender can take up to three business days. The Euro area and UK sections describe Dashboard push funding. The guide limits its Create Funding Instructions API to activated Euro area or UK accounts. The UK guide describes CHAPS in the Dashboard, while its non-live API fixture lists only Bacs and FPS (raw lines 36–49, 53–110, 155–213).\n\n> [!warning] Contradiction\n> The separate [[source-stripe-issuing-connect-funding#Bank funding and sandbox simulation|Connect funding guide]] lists EUR as the supported SEPA currency and prints a maximum of **999,999,999.99 GBP** in its EU rows. The direct balance guide prints **999,999,999.99 EUR**. The captures leave the discrepancy unresolved (direct raw line 27 and Connect raw lines 116, 217 and 318).\n\nThe separate [[source-stripe-api-issuing-funding-instructions-fund|Fund test helper]] simulates one new transfer per call. Supply a positive integer in the smallest currency unit and its currency. The simulated funds are added to the test Issuing balance (balance guide raw lines 113–124, 215–226).\n\n## Internal transfer and US pull top-up\n\n- A transfer from main Stripe balance can use only the available amount. The guide describes instant 24×7 availability in the US, and one business day in the UK and Euro area. The Dashboard itemizes funding by `source_type`, and pending transfers remain unavailable in the Issuing balance (raw lines 257–273).\n- The US-only pull top-up debits an external bank account. The API example sets `destination_balance=issuing`. The guide states it can take up to five business days for availability, and pending top-ups are not credited to the Issuing balance (raw lines 275–301).\n\n## Readback, payout, and alerts\n\nRead the `issuing` field from Balance Retrieve. The guide says it covers available and pending Issuing funds, but the non-live fixture shows only `issuing.available`. It separately directs users to List Top-ups with `status=pending`. The [[source-stripe-api-balance-balance-object#Other balance fields|Balance object]] describes the nullable Issuing balance. Pay out available Issuing funds using `source_balance=issuing` (balance guide raw lines 303–361).\n\nThe settings described in the guide support an email alert below a fixed balance or below a configured ratio of the balance to rolling spend over the previous 24 hours (raw lines 363–370).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-funding-balance-2026-12-29|December 29, 2026 · Issuing balance]]\n\n- [[raw/stripe-issuing-funding-balance-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "The methods on this page apply to fiat-funded Issuing programs.",
+        "location": "L13"
+      },
+      {
+        "text": "This includes your available Issuing funds.",
+        "location": "L294"
+      },
+      {
+        "text": "To track your pending Issuing balance, you can use the [list top-ups](https://docs.stripe.com/api/topups/list.md) endpoint and filter on `status` of `pending`.",
+        "location": "L336"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3262-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-funding-balance#December 29, 2026 · Issuing balance|Issuing balance]] — December 2026 Stripe fiat Issuing balance guide for tracking available funds with Retrieve Balance and pending top-ups with List Top-ups.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-funding-balance-2026-12-29.md",
+    "raw_sha256": "d6b5fb6c8ec14fa3d96c170cbacf9c340482a4c0268c70f76b0671e5286b6580",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3262",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November line 307 and December line 294 establish the narrower balance-tracking wording. Both examples retain top-level pending funds and only available funds within issuing, and both guides retain the pending top-up filter. The comparison correctly distinguishes the clarified Dashboard instructions and example date edit from changes to requirements. Regional eligibility, US preview wire restrictions, test-only funding, transfer limits, availability timing and payout conditions are accurately scoped. All three quotes match their current lines and support the proposed route. Independent review found no additional material issues or stale topic instructions.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3262-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:18:30+00:00",
+    "job": "S3262",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8aa366afb4046a542ff5a29074403bd2d0e1a45e43178bb2ebefbf1959b25a6d",
+    "deadline": 165,
+    "bytes": 69278,
+    "thread_sha256": "8a475c726558e029acbc74d9f024cc3607a6d2e4cd33b0842650f4ffc91430dd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25213,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 201,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:18:45+00:00",
+    "elapsed": 14.770947457989678,
+    "answer": "336472018f513501dcfdf5458d0f21657f53f7829def7794083e88b9c7354e02"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:18:30+00:00",
+    "job": "S3262",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8aa366afb4046a542ff5a29074403bd2d0e1a45e43178bb2ebefbf1959b25a6d",
+    "deadline": 165,
+    "bytes": 69278,
+    "thread_sha256": "8a475c726558e029acbc74d9f024cc3607a6d2e4cd33b0842650f4ffc91430dd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25213,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 201,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:18:45+00:00",
+    "elapsed": 14.770947457989678,
+    "answer": "336472018f513501dcfdf5458d0f21657f53f7829def7794083e88b9c7354e02"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3262",
+    "attempt": 1,
+    "at": "2026-12-30T11:18:45+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "9a6f71999b93d8a6abd42d934d401ea987e286c3fddffd632df7601133aedf7b",
+    "review": "336472018f513501dcfdf5458d0f21657f53f7829def7794083e88b9c7354e02",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November line 307 and December line 294 establish the narrower balance-tracking wording. Both examples retain top-level pending funds and only available funds within issuing, and both guides retain the pending top-up filter. The comparison correctly distinguishes the clarified Dashboard instructions and example date edit from changes to requirements. Regional eligibility, US preview wire restrictions, test-only funding, transfer limits, availability timing and payout conditions are accurately scoped. All three quotes match their current lines and support the proposed route. Independent review found no additional material issues or stale topic instructions.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "The methods on this page apply to fiat-funded Issuing programs."
+      },
+      {
+        "line": 294,
+        "text": "This includes your available Issuing funds."
+      },
+      {
+        "line": 336,
+        "text": "To track your pending Issuing balance, you can use the [list top-ups](https://docs.stripe.com/api/topups/list.md) endpoint and filter on `status` of `pending`."
+      }
+    ],
+    "summary": "For fiat-funded Stripe Issuing programs, use the `issuing` object from Retrieve Balance to track funds available for card spend. To track pending top-ups, use List Top-ups with `status=pending`.",
+    "details": "- Push funds from your external bank using reusable currency-specific instructions. Funds become available on receipt. US preview wires must originate at US banks. International wires are returned to the sender’s account, which can take up to three business days. Create Funding Instructions requires an activated Euro area or UK account (lines 17–49, 61–67, 159–165).\n- Transfer up to your available Stripe balance instantly around the clock in the US or in one business day in the UK and Euro area. US-only bank pull top-ups can take up to five business days. Pending transfers and pulls are unavailable for spend. To pay out available funds, set `source_balance=issuing` (lines 244–260, 262–288, 338–348).",
+    "change": "On November 7, 2026, Retrieve Balance prose included available and pending Issuing funds (line 307). On December 29, 2026, it describes available funds alone (line 294). Both non-live examples show only `issuing.available` within `issuing`, and both guides direct readers to List Top-ups with `status=pending` (November lines 328–349, December lines 315–336). December also makes amount entry and external-bank initiation explicit for Euro area SEPA and UK FPS, CHAPS or Bacs transfers (November lines 53–66, 157–170, December lines 53–59, 150–157). The US pull example changes only the description date from November 6 to December 29, 2026 (November lines 292–301, December lines 279–288).",
+    "locator": "Push funding, lines 17–67 and 148–165. Track your Issuing balance, lines 290–336. Payouts and notifications, lines 338–357.",
+    "caption": "December 2026 Stripe fiat Issuing balance guide for tracking available funds with Retrieve Balance and pending top-ups with List Top-ups.",
+    "definition": "",
+    "answers": [
+      "For a fiat-funded program, you fund your account’s separate Issuing balance for card spend. Push funds from your external bank using reusable currency-specific details. Funds become available when received. US preview wires must come from US banks, and returning an international wire can take up to three business days. Only users with activated Euro area or UK accounts can create funding instructions through the API for their merchant account or individual Connect accounts. The UK Dashboard includes CHAPS, while the non-live API example lists only Bacs and FPS (December 29, 2026, lines 11–49, 53–67, 148–165, 187–200). The test-only Fund endpoint requires a positive integer in the smallest currency unit and a currency. Each call adds a new simulated transfer to the test balance (lines 106–110, 202–206). You can transfer up to your available Stripe balance instantly 24×7 in the US or in one business day in the UK and Euro area. US-only pull top-ups debit your bank and can take up to five business days. Neither route makes pending funds spendable. Check `issuing` on Retrieve Balance for available funds and List Top-ups with `status=pending` for pending top-ups. Pay out available funds with `source_balance=issuing` (lines 244–250, 262–288, 290–340).",
+      "On November 7, 2026, the guide said Retrieve Balance’s `issuing` object included available and pending funds (line 307). On December 29, 2026, it mentions only available Issuing funds (line 294). Both non-live examples put `pending` at the top level and show only `available` inside `issuing`. Both direct you to List Top-ups with `status=pending` for pending Issuing funds (November lines 328–349, December lines 315–336). The wording change does not establish an API field removal. December explicitly tells you to enter the amount and use Dashboard instructions to initiate Euro area SEPA or UK FPS, CHAPS or Bacs payments from your external bank. November already described those rails and external-bank push funding (November lines 19–32, 53–66, 157–170, December lines 19–32, 53–59, 150–157). The activated Euro area or UK account restriction on Create Funding Instructions remains (November lines 70, 174, December lines 63, 161). The US pull example’s `description` date changes from November 6 to December 29, 2026. Both examples use `destination_balance=issuing`, and both guides say the bank debit can take up to five business days to become available, with no credit while pending (November lines 275–301, December lines 262–288)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:17:59+00:00",
+    "job": "S3262",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6284cc8cd0231c5c2eeec27adc79c7b9f52d336dfa6768a7c0055c699eddbda1",
+    "deadline": 165,
+    "bytes": 61203,
+    "thread_sha256": "6edea77f5704836e62cb339182f16a2884bfa3abc31379418543eb9be3fa0c33",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23137,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1131,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:18:30+00:00",
+    "elapsed": 30.919153250055388,
+    "answer": "fe2fcf718d06a42fb57002e7de8264d44d9184090e6865e4b0b137f4da5f8451"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:17:59+00:00",
+    "job": "S3262",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6284cc8cd0231c5c2eeec27adc79c7b9f52d336dfa6768a7c0055c699eddbda1",
+    "deadline": 165,
+    "bytes": 61203,
+    "thread_sha256": "6edea77f5704836e62cb339182f16a2884bfa3abc31379418543eb9be3fa0c33",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23137,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1131,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:18:30+00:00",
+    "elapsed": 30.919153250055388,
+    "answer": "fe2fcf718d06a42fb57002e7de8264d44d9184090e6865e4b0b137f4da5f8451"
+  },
+  "source/approved.json": {
+    "job": "S3262",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3262",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Issuing balance funding\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/funding/balance\"\nraw_files:\n  - \"stripe-issuing-funding-balance-2026-12-29.md\"\n  - \"stripe-issuing-funding-balance-2026-11-07.md\"\ntags: [stripe, issuing, funding, balance, top-ups, payouts]\n---\n\n## December 29, 2026 · Issuing balance\n\nFor fiat-funded Stripe Issuing programs, use the `issuing` object from Retrieve Balance to track funds available for card spend. To track pending top-ups, use List Top-ups with `status=pending`.\n\n- Push funds from your external bank using reusable currency-specific instructions. Funds become available on receipt. US preview wires must originate at US banks. International wires are returned to the sender’s account, which can take up to three business days. Create Funding Instructions requires an activated Euro area or UK account (lines 17–49, 61–67, 159–165).\n- Transfer up to your available Stripe balance instantly around the clock in the US or in one business day in the UK and Euro area. US-only bank pull top-ups can take up to five business days. Pending transfers and pulls are unavailable for spend. To pay out available funds, set `source_balance=issuing` (lines 244–260, 262–288, 338–348).\n\nOn November 7, 2026, Retrieve Balance prose included available and pending Issuing funds (line 307). On December 29, 2026, it describes available funds alone (line 294). Both non-live examples show only `issuing.available` within `issuing`, and both guides direct readers to List Top-ups with `status=pending` (November lines 328–349, December lines 315–336). December also makes amount entry and external-bank initiation explicit for Euro area SEPA and UK FPS, CHAPS or Bacs transfers (November lines 53–66, 157–170, December lines 53–59, 150–157). The US pull example changes only the description date from November 6 to December 29, 2026 (November lines 292–301, December lines 279–288).\n\nEvidence — [[raw/stripe-issuing-funding-balance-2026-12-29|Issuing balance, December 29]] · Push funding, lines 17–67 and 148–165. Track your Issuing balance, lines 290–336. Payouts and notifications, lines 338–357.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes fiat funding for an Issuing balance reserved for card spend, separate from earnings, payouts, and balances for other products. The guide points stablecoin-funded programs to separate wallet documentation. See [[stripe-issuing#Funding]] and the [[source-stripe-api-issuing-funding-instructions#Overview|Funding Instructions API]] (balance guide raw lines 5–21).\n\n## Push funding and regional rails\n\nThe guide describes reusable bank details unique for a currency. The push top-up becomes available when the receiving account gets the funds, so rail arrival timing is separate from when a received amount is available. The table and examples give these dated details (raw lines 17–49, 53–70, 155–174):\n\n| Region and rail | Timing in the guide | Maximum in the guide |\n| --- | --- | --- |\n| US preview domestic wire | A few minutes to one business day | Bank-dependent |\n| US ACH credit transfer | Several hours to several business days | Bank-dependent |\n| Euro area SEPA Credit Transfer | About a day | 999,999,999.99 EUR |\n| UK FPS | About one hour | 1 million GBP |\n| UK CHAPS | About one hour | No upper limit listed |\n| UK Bacs | Two to three business days | 20 million GBP |\n\nThe US preview wire instructions exclude wires from banks outside the US. A return to the sender can take up to three business days. The Euro area and UK sections describe Dashboard push funding. The guide limits its Create Funding Instructions API to activated Euro area or UK accounts. The UK guide describes CHAPS in the Dashboard, while its non-live API fixture lists only Bacs and FPS (raw lines 36–49, 53–110, 155–213).\n\n> [!warning] Contradiction\n> The separate [[source-stripe-issuing-connect-funding#Bank funding and sandbox simulation|Connect funding guide]] lists EUR as the supported SEPA currency and prints a maximum of **999,999,999.99 GBP** in its EU rows. The direct balance guide prints **999,999,999.99 EUR**. The captures leave the discrepancy unresolved (direct raw line 27 and Connect raw lines 116, 217 and 318).\n\nThe separate [[source-stripe-api-issuing-funding-instructions-fund|Fund test helper]] simulates one new transfer per call. Supply a positive integer in the smallest currency unit and its currency. The simulated funds are added to the test Issuing balance (balance guide raw lines 113–124, 215–226).\n\n## Internal transfer and US pull top-up\n\n- A transfer from main Stripe balance can use only the available amount. The guide describes instant 24×7 availability in the US, and one business day in the UK and Euro area. The Dashboard itemizes funding by `source_type`, and pending transfers remain unavailable in the Issuing balance (raw lines 257–273).\n- The US-only pull top-up debits an external bank account. The API example sets `destination_balance=issuing`. The guide states it can take up to five business days for availability, and pending top-ups are not credited to the Issuing balance (raw lines 275–301).\n\n## Readback, payout, and alerts\n\nRead the `issuing` field from Balance Retrieve. The guide says it covers available and pending Issuing funds, but the non-live fixture shows only `issuing.available`. It separately directs users to List Top-ups with `status=pending`. The [[source-stripe-api-balance-balance-object#Other balance fields|Balance object]] describes the nullable Issuing balance. Pay out available Issuing funds using `source_balance=issuing` (balance guide raw lines 303–361).\n\nThe settings described in the guide support an email alert below a fixed balance or below a configured ratio of the balance to rolling spend over the previous 24 hours (raw lines 363–370).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-funding-balance-2026-12-29|December 29, 2026 · Issuing balance]]\n\n- [[raw/stripe-issuing-funding-balance-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "The methods on this page apply to fiat-funded Issuing programs.",
+          "location": "L13"
+        },
+        {
+          "text": "This includes your available Issuing funds.",
+          "location": "L294"
+        },
+        {
+          "text": "To track your pending Issuing balance, you can use the [list top-ups](https://docs.stripe.com/api/topups/list.md) endpoint and filter on `status` of `pending`.",
+          "location": "L336"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3262-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-funding-balance#December 29, 2026 · Issuing balance|Issuing balance]] — December 2026 Stripe fiat Issuing balance guide for tracking available funds with Retrieve Balance and pending top-ups with List Top-ups.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-funding-balance-2026-12-29.md",
+      "raw_sha256": "d6b5fb6c8ec14fa3d96c170cbacf9c340482a4c0268c70f76b0671e5286b6580",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "The methods on this page apply to fiat-funded Issuing programs."
+        },
+        {
+          "line": 294,
+          "text": "This includes your available Issuing funds."
+        },
+        {
+          "line": 336,
+          "text": "To track your pending Issuing balance, you can use the [list top-ups](https://docs.stripe.com/api/topups/list.md) endpoint and filter on `status` of `pending`."
+        }
+      ],
+      "summary": "For fiat-funded Stripe Issuing programs, use the `issuing` object from Retrieve Balance to track funds available for card spend. To track pending top-ups, use List Top-ups with `status=pending`.",
+      "details": "- Push funds from your external bank using reusable currency-specific instructions. Funds become available on receipt. US preview wires must originate at US banks. International wires are returned to the sender’s account, which can take up to three business days. Create Funding Instructions requires an activated Euro area or UK account (lines 17–49, 61–67, 159–165).\n- Transfer up to your available Stripe balance instantly around the clock in the US or in one business day in the UK and Euro area. US-only bank pull top-ups can take up to five business days. Pending transfers and pulls are unavailable for spend. To pay out available funds, set `source_balance=issuing` (lines 244–260, 262–288, 338–348).",
+      "change": "On November 7, 2026, Retrieve Balance prose included available and pending Issuing funds (line 307). On December 29, 2026, it describes available funds alone (line 294). Both non-live examples show only `issuing.available` within `issuing`, and both guides direct readers to List Top-ups with `status=pending` (November lines 328–349, December lines 315–336). December also makes amount entry and external-bank initiation explicit for Euro area SEPA and UK FPS, CHAPS or Bacs transfers (November lines 53–66, 157–170, December lines 53–59, 150–157). The US pull example changes only the description date from November 6 to December 29, 2026 (November lines 292–301, December lines 279–288).",
+      "locator": "Push funding, lines 17–67 and 148–165. Track your Issuing balance, lines 290–336. Payouts and notifications, lines 338–357.",
+      "caption": "December 2026 Stripe fiat Issuing balance guide for tracking available funds with Retrieve Balance and pending top-ups with List Top-ups.",
+      "definition": "",
+      "answers": [
+        "For a fiat-funded program, you fund your account’s separate Issuing balance for card spend. Push funds from your external bank using reusable currency-specific details. Funds become available when received. US preview wires must come from US banks, and returning an international wire can take up to three business days. Only users with activated Euro area or UK accounts can create funding instructions through the API for their merchant account or individual Connect accounts. The UK Dashboard includes CHAPS, while the non-live API example lists only Bacs and FPS (December 29, 2026, lines 11–49, 53–67, 148–165, 187–200). The test-only Fund endpoint requires a positive integer in the smallest currency unit and a currency. Each call adds a new simulated transfer to the test balance (lines 106–110, 202–206). You can transfer up to your available Stripe balance instantly 24×7 in the US or in one business day in the UK and Euro area. US-only pull top-ups debit your bank and can take up to five business days. Neither route makes pending funds spendable. Check `issuing` on Retrieve Balance for available funds and List Top-ups with `status=pending` for pending top-ups. Pay out available funds with `source_balance=issuing` (lines 244–250, 262–288, 290–340).",
+        "On November 7, 2026, the guide said Retrieve Balance’s `issuing` object included available and pending funds (line 307). On December 29, 2026, it mentions only available Issuing funds (line 294). Both non-live examples put `pending` at the top level and show only `available` inside `issuing`. Both direct you to List Top-ups with `status=pending` for pending Issuing funds (November lines 328–349, December lines 315–336). The wording change does not establish an API field removal. December explicitly tells you to enter the amount and use Dashboard instructions to initiate Euro area SEPA or UK FPS, CHAPS or Bacs payments from your external bank. November already described those rails and external-bank push funding (November lines 19–32, 53–66, 157–170, December lines 19–32, 53–59, 150–157). The activated Euro area or UK account restriction on Create Funding Instructions remains (November lines 70, 174, December lines 63, 161). The US pull example’s `description` date changes from November 6 to December 29, 2026. Both examples use `destination_balance=issuing`, and both guides say the bank debit can take up to five business days to become available, with no credit while pending (November lines 275–301, December lines 262–288)."
+      ]
+    },
+    "review": {
+      "job_id": "S3262",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November line 307 and December line 294 establish the narrower balance-tracking wording. Both examples retain top-level pending funds and only available funds within issuing, and both guides retain the pending top-up filter. The comparison correctly distinguishes the clarified Dashboard instructions and example date edit from changes to requirements. Regional eligibility, US preview wire restrictions, test-only funding, transfer limits, availability timing and payout conditions are accurately scoped. All three quotes match their current lines and support the proposed route. Independent review found no additional material issues or stale topic instructions.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3262-route"
+      ]
+    },
+    "review_sha256": "336472018f513501dcfdf5458d0f21657f53f7829def7794083e88b9c7354e02",
+    "worker_sha256": "fe2fcf718d06a42fb57002e7de8264d44d9184090e6865e4b0b137f4da5f8451",
+    "baseline": "f8aa29279c3d7e2fd5cf9f631764952f9bfb7b06bf3de658c76af707419b93b1"
+  }
+}

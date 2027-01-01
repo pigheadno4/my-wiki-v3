@@ -1,0 +1,232 @@
+{
+  "order": {
+    "job_id": "reports-report-types-payout-reconciliation",
+    "canonical_url": "https://docs.stripe.com/reports/report-types/payout-reconciliation",
+    "raw_path": "raw/stripe-reports-report-types-payout-reconciliation-2026-11-07.md",
+    "raw_sha256": "5ec83c595099a2a2f60b6b434c2d7766a6e66f3cc779e81c5c04df9bfd51d482",
+    "raw_lines": 1139,
+    "complete_lines": [
+      1,
+      1139
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-financial-reporting",
+      "stripe-bank-reconciliation",
+      "stripe-payouts",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2"
+    ],
+    "sources": [
+      "source-stripe-api-account-sessions-object",
+      "source-stripe-api-reporting-report-run",
+      "source-stripe-api-reporting-report-type",
+      "source-stripe-plan-integration-get-started-reporting-reconciliation",
+      "source-stripe-api-events-types",
+      "source-stripe-bank-reconciliation",
+      "source-stripe-data-api-reports",
+      "source-stripe-no-code-payout",
+      "source-stripe-payouts-reconciliation"
+    ],
+    "historical_candidates": [
+      {
+        "prior_url": "https://docs.stripe.com/connect/supported-embedded-components/payout-reconciliation-report",
+        "prior_raw": "raw/stripe-connect-supported-embedded-components-payout-reconciliation-report-2026-11-07.md",
+        "possible_sources": [
+          "wiki/sources/source-stripe-api-account-sessions-object.md"
+        ]
+      }
+    ],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "reports-report-types-payout-reconciliation",
+          "start": 1797863867.878657,
+          "end": 1797863901.0094929,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 33.13083577156067,
+          "bytes": 173649,
+          "usage": {
+            "input_tokens": 54495,
+            "cached_input_tokens": 16000,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1046,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "aec193705d30a1723da2013bf985036d057c7e9a63a92fe6d6e436c0d9997e5e",
+          "session_sha256": "a51079013792620552be09ebbd1a8933d8b1ab647fbd4798c863d252b8a29496",
+          "answer_sha256": "fb5538e22b69a3cc5217aec55370aae6e7bd643e82acfa55e519c8ecba462da1"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "| payout_reconciliation.itemized.6 | interval_start, interval_end | currency, reporting_category, decimal_separator, columns |",
+              "location": "L34"
+            },
+            {
+              "text": "| payout_reconciliation.itemized.7 | interval_start, interval_end | timezone, currency, reporting_category, decimal_separator, columns |",
+              "location": "L35"
+            },
+            {
+              "text": "The Acquirer Reference Number (ARN) for the refund, if available. Only populated for refund rows.",
+              "location": "L662"
+            },
+            {
+              "text": "A unique reference token that displays on the beneficiary's bank statement.",
+              "location": "L1103"
+            },
+            {
+              "text": "Most banks truncate this information and display it inconsistently. Some banks might not display it at all.",
+              "location": "L1104"
+            }
+          ],
+          "title": "Payout reconciliation report schemas and parameters",
+          "summary": "The November 7, 2026 reference documented version-specific API run parameters and CSV schemas for matching bank payouts to their underlying transactions. It covered itemized and summary reports for payout periods, individual payouts, failed payouts and ending balances.",
+          "details": "- The run parameter table required `interval_start` and `interval_end` for period-based payout reconciliation and failed payouts, `interval_end` alone for ending balance reconciliation, and `payout` for single-payout reports. It listed `columns` as optional throughout. The exact report IDs and other options appear at L13–36.\n- `payout_reconciliation.itemized.6` omitted `timezone` from its listed options and defaulted to `available_on_utc` and `created_utc`. `payout_reconciliation.itemized.7` listed `timezone` as optional and defaulted to `available_on` and `created` in the requested time zone or UTC if omitted. Version 7 also included `automatic_payout_id` and `automatic_payout_effective_at` by default. The ID was only populated for automatic payout schedules. The effective date represented expected bank arrival and deduction from the Stripe balance (L34–35, L958–965, L981, L1038–1047, L1066–1067).\n- `payout_reconciliation.by_id.itemized.4` required `payout` and allowed an optional `timezone`. Its nondefault `acquirer_reference_number` was populated only for refund rows when available. The schema marked `connected_account_direct_charge_id` as beta for direct charges on connected accounts (L26, L658–676).\n- In itemized versions 6 and 7, `payout_reference_token` identified a unique reference on the beneficiary’s bank statement. Most banks truncated or inconsistently displayed the separate `payout_statement_descriptor`, and some could omit it. Both fields were nondefault. The bank-generated `trace_id` had a separate status of `pending`, `unsupported` or `supported` (L1017–1018, L1031–1032, L1103–1104, L1119–1120).\n- Version 7 expressed `gross`, `fee` and `net` in major units of the reported currency. The customer-facing amount and currency could differ. `fee` already included `withheld_tax`, and `fee_net_of_withheld_tax` subtracted it. `is_managed_payments` identified processing through Stripe Managed Payments regardless of tax withholding (L1068, L1077–1078, L1090–1098, L1122).\n- Version 7 populated `regulatory_tag` only for Brazilian accounts and documented separate automatic payouts for each tag. API requests for payment, refund or transfer metadata required a key in brackets and could repeat the column for additional keys. Payment metadata fell back to related charge metadata when PaymentIntent metadata was absent (L1101, L1107–1108, L1121).\n- `failed_payouts.itemized.1` and `failed_payouts.itemized.2` included `retried_payout_id` by default to identify the subsequent payout retrying the failed transactions (L288, L347, L363, L427). The summary schemas defaulted to transaction count, currency, fees, gross and net totals by reporting category (L441–452, L715–739, L943–954, L1124–1135).\n- The Dashboard CSV link was labeled “Payment fees report” and pointed to `/reports/reconciliation`. The separate overview appeared under See also (L9, L1137–1139).",
+          "concept_note": "November 2026 payout reconciliation reference covering versioned report IDs, run parameters, CSV defaults and transaction matching fields.",
+          "warnings": [
+            "The Dashboard link label and reconciliation URL differ. The captured links do not establish live availability or account eligibility."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "reports-report-types-payout-reconciliation",
+          "start": 1797863901.0159879,
+          "end": 1797863917.971294,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 16.95530605316162,
+          "bytes": 177391,
+          "usage": {
+            "input_tokens": 56251,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 161,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "5804bade28f8f29fcbad1502b515ef7c5fa674c5b42bbb101bc22af2941c8775",
+          "session_sha256": "0211a0c6fcbae3d744e9ee05907e76d0950f7a4099c17ca785866bb21fda7e21",
+          "answer_sha256": "9fb00acfe36df33a73cf285ea0a7e82e0f3bffe5da67261cc3f7b054b52e5416"
+        },
+        "result": {
+          "job_id": "reports-report-types-payout-reconciliation",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately reflects the complete supplied reference. It preserves version-specific parameters and CSV defaults, conditional refund and Connect fields, bank statement limitations, and tax treatment. All five quotes match their cited lines. The Dashboard label discrepancy is documented without implying live availability or eligibility. The reciprocal link belongs under Sources in the financial reporting concept and correctly distinguishes this reference from the separate reconciliation workflow and embedded component.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "reports-report-types-payout-reconciliation"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "reports-report-types-payout-reconciliation",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Payout reconciliation report schemas and parameters\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/reports/report-types/payout-reconciliation\"\nraw_files:\n  - \"stripe-reports-report-types-payout-reconciliation-2026-11-07.md\"\ntags: [stripe, financial-reporting]\n---\n\n## Overview\n\nThe November 7, 2026 reference documented version-specific API run parameters and CSV schemas for matching bank payouts to their underlying transactions. It covered itemized and summary reports for payout periods, individual payouts, failed payouts and ending balances.\n\n## Key takeaways and detail locators\n\n- The run parameter table required `interval_start` and `interval_end` for period-based payout reconciliation and failed payouts, `interval_end` alone for ending balance reconciliation, and `payout` for single-payout reports. It listed `columns` as optional throughout. The exact report IDs and other options appear at L13–36.\n- `payout_reconciliation.itemized.6` omitted `timezone` from its listed options and defaulted to `available_on_utc` and `created_utc`. `payout_reconciliation.itemized.7` listed `timezone` as optional and defaulted to `available_on` and `created` in the requested time zone or UTC if omitted. Version 7 also included `automatic_payout_id` and `automatic_payout_effective_at` by default. The ID was only populated for automatic payout schedules. The effective date represented expected bank arrival and deduction from the Stripe balance (L34–35, L958–965, L981, L1038–1047, L1066–1067).\n- `payout_reconciliation.by_id.itemized.4` required `payout` and allowed an optional `timezone`. Its nondefault `acquirer_reference_number` was populated only for refund rows when available. The schema marked `connected_account_direct_charge_id` as beta for direct charges on connected accounts (L26, L658–676).\n- In itemized versions 6 and 7, `payout_reference_token` identified a unique reference on the beneficiary’s bank statement. Most banks truncated or inconsistently displayed the separate `payout_statement_descriptor`, and some could omit it. Both fields were nondefault. The bank-generated `trace_id` had a separate status of `pending`, `unsupported` or `supported` (L1017–1018, L1031–1032, L1103–1104, L1119–1120).\n- Version 7 expressed `gross`, `fee` and `net` in major units of the reported currency. The customer-facing amount and currency could differ. `fee` already included `withheld_tax`, and `fee_net_of_withheld_tax` subtracted it. `is_managed_payments` identified processing through Stripe Managed Payments regardless of tax withholding (L1068, L1077–1078, L1090–1098, L1122).\n- Version 7 populated `regulatory_tag` only for Brazilian accounts and documented separate automatic payouts for each tag. API requests for payment, refund or transfer metadata required a key in brackets and could repeat the column for additional keys. Payment metadata fell back to related charge metadata when PaymentIntent metadata was absent (L1101, L1107–1108, L1121).\n- `failed_payouts.itemized.1` and `failed_payouts.itemized.2` included `retried_payout_id` by default to identify the subsequent payout retrying the failed transactions (L288, L347, L363, L427). The summary schemas defaulted to transaction count, currency, fees, gross and net totals by reporting category (L441–452, L715–739, L943–954, L1124–1135).\n- The Dashboard CSV link was labeled “Payment fees report” and pointed to `/reports/reconciliation`. The separate overview appeared under See also (L9, L1137–1139).\n\n## Related\n\n- [[stripe]]\n- [[stripe-financial-reporting]]\n\n## Raw Sources\n\n- [[raw/stripe-reports-report-types-payout-reconciliation-2026-11-07|reports/report-types/payout-reconciliation · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "| payout_reconciliation.itemized.6 | interval_start, interval_end | currency, reporting_category, decimal_separator, columns |",
+            "location": "L34"
+          },
+          {
+            "text": "| payout_reconciliation.itemized.7 | interval_start, interval_end | timezone, currency, reporting_category, decimal_separator, columns |",
+            "location": "L35"
+          },
+          {
+            "text": "The Acquirer Reference Number (ARN) for the refund, if available. Only populated for refund rows.",
+            "location": "L662"
+          },
+          {
+            "text": "A unique reference token that displays on the beneficiary's bank statement.",
+            "location": "L1103"
+          },
+          {
+            "text": "Most banks truncate this information and display it inconsistently. Some banks might not display it at all.",
+            "location": "L1104"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "reports-report-types-payout-reconciliation",
+              "target_path": "wiki/concepts/stripe-financial-reporting.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-reports-report-types-payout-reconciliation]] — November 2026 payout reconciliation reference covering versioned report IDs, run parameters, CSV defaults and transaction matching fields.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The Dashboard link label and reconciliation URL differ. The captured links do not establish live availability or account eligibility."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-reports-report-types-payout-reconciliation-2026-11-07.md",
+        "raw_sha256": "5ec83c595099a2a2f60b6b434c2d7766a6e66f3cc779e81c5c04df9bfd51d482",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "| payout_reconciliation.itemized.6 | interval_start, interval_end | currency, reporting_category, decimal_separator, columns |",
+          "line": 34
+        },
+        {
+          "text": "| payout_reconciliation.itemized.7 | interval_start, interval_end | timezone, currency, reporting_category, decimal_separator, columns |",
+          "line": 35
+        },
+        {
+          "text": "The Acquirer Reference Number (ARN) for the refund, if available. Only populated for refund rows.",
+          "line": 662
+        },
+        {
+          "text": "A unique reference token that displays on the beneficiary's bank statement.",
+          "line": 1103
+        },
+        {
+          "text": "Most banks truncate this information and display it inconsistently. Some banks might not display it at all.",
+          "line": 1104
+        }
+      ],
+      "input": {
+        "job_id": "reports-report-types-payout-reconciliation",
+        "canonical_url": "https://docs.stripe.com/reports/report-types/payout-reconciliation",
+        "raw_path": "raw/stripe-reports-report-types-payout-reconciliation-2026-11-07.md",
+        "raw_sha256": "5ec83c595099a2a2f60b6b434c2d7766a6e66f3cc779e81c5c04df9bfd51d482",
+        "complete_lines": [
+          1,
+          1139
+        ],
+        "target": "wiki/sources/source-stripe-reports-report-types-payout-reconciliation.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-financial-reporting.md",
+        "concept_sha256": "0d28b07788f7293fd40b11840038a33a35953ffa33bc7a08d6d961aa3eca7aba",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

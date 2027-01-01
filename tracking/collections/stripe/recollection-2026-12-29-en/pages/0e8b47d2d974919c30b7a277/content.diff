@@ -1,0 +1,158 @@
+--- raw/stripe-treasury-connect-legacy-v1-account-management-financial-account-features-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-account-management-financial-account-features-2026-12-29.md
+@@ -38,7 +38,7 @@
+ 
+ Same-day ACH enables faster settlement, with funds available the same business day.
+ 
+-> Same-day ACH is currently in private preview with limited availability. To request access, email [treasury-support@stripe.com](mailto:treasury-support@stripe.com). API calls that include same-day ACH parameters return an error until access is granted.
++> Same-day ACH is in private preview with limited availability. To request access, email [treasury-support@stripe.com](mailto:treasury-support@stripe.com). API calls that include same-day ACH parameters return an error until access is granted.
+ 
+ The following features enable financial accounts to use same-day ACH functionality. You must request the corresponding `*.ach` feature on a financial account to use it. For example, to enable a financial account to send a same-day [OutboundPayment](https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-payments.md), you must request `outbound_payments.ach` and `outbound_payments.ach.same_day` on that financial account:
+ 
+@@ -48,14 +48,14 @@
+ | `outbound_transfers.ach.same_day` | Allows this financial account to send ACH transfers using `OutboundTransfer` objects that arrive in the destination account within the same business day. | `treasury`, `us_bank_account_ach_payments` |
+ | `inbound_transfers.ach.same_day` | Allows creation of `InboundTransfer` objects to fund the financial account within the same business day. | `treasury`, `us_bank_account_ach_payments` |
+ 
+-## Requesting features
++## Request features 
+ 
+ Typically, you request features on your financial account when you [create the financial account](https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-accounts.md#create-a-financialaccount). The following request creates a financial account and requests features in the same call.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/treasury/financial_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "supported_currencies[]=usd" \
+   -d "features[card_issuing][requested]=true" \
+   -d "features[financial_addresses][aba][requested]=true"
+@@ -64,9 +64,9 @@
+ If you’re working with existing financial accounts, use `POST /v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features` to request additional features.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}}/features \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "card_issuing[requested]=true" \
+   -d "deposit_insurance[requested]=true" \
+   -d "financial_addresses[aba][requested]=true" \
+@@ -80,12 +80,12 @@
+ 
+ ### Feature activation
+ 
+-After you request a feature and satisfy all verification requirements to onboard the connected account to your platform, the feature activates. For some features, activation can be instantaneous (for example, `card_issuing`). Other features, like `financial_addresses.aba`, [activate asynchronously](https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features.md#webhooks). The following API call creates a financial account and requests the ‘financial_addresses.aba’ and ‘card_issuing’ features.
++After you request a feature and satisfy all verification requirements to onboard the connected account to your platform, the feature activates. For some features, activation can be instantaneous (for example, `card_issuing`). Other features, such as `financial_addresses.aba`, [activate asynchronously](https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features.md#webhooks). The following API call creates a financial account and requests the ‘financial_addresses.aba’ and ‘card_issuing’ features.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/treasury/financial_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "supported_currencies[]=usd" \
+   -d "features[financial_addresses][aba][requested]=true" \
+   -d "features[card_issuing][requested]=true"
+@@ -97,7 +97,7 @@
+ {
+   "object": "treasury.financial_account",
+   "created": 1612927106,
+-  "id": "fa_123",
++  "id": "{{FINANCIAL_ACCOUNT_ID}}",
+   "country": "US",
+   "supported_currencies": ["usd"],
+   "active_features": ["card_issuing"],
+@@ -114,9 +114,9 @@
+ You can use `GET /v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features` to retrieve the features for the financial account created in the previous example.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}}/features \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ The response shows `financial_addresses.aba` with a `status` of `pending` and `status_details` with a `code` of `activating`.
+@@ -151,7 +151,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/financial_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "expand[]=financial_addresses.aba.account_number" \
+   -d "supported_currencies[]=usd"
+ ```
+@@ -187,27 +187,27 @@
+ 
+ The financial account can now receive credits or debits to this ABA financial address.
+ 
+-## Removing features
++## Remove features 
+ 
+ To remove a feature, use `POST /v1/treasury/financial_accounts/{{FINANCIALACCOUNT_ID}}/features` and set the value of the feature to `false`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}}/features \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "card_issuing[requested]=false"
+ ```
+ 
+ If successful, you receive the updated [Features](https://docs.stripe.com/api/treasury/financial_account_features.md) object as a response.
+ 
+-## Retrieving features
++## Retrieve features 
+ 
+ To retrieve the features of a financial account, use `GET /v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}}/features \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ The JSON response provides the feature details defined by three properties:
+@@ -243,7 +243,7 @@
+ | `pending` | `activating` |  | Stripe is currently activating the feature. |
+ | `pending` | `requirements_pending_verification` |  | The requirements for the associated capability on the connected account have been submitted but haven’t completed verification. |
+ | `restricted` | `requirements_past_due` | `provide_information` | The connected account has requirements that must be fulfilled before this feature can be enabled. |
+-| `restricted` | `rejected_unsupported_business` | `contact_stripe` | The account is rejected because this type of business isn’t currently supported. For more information, email [treasury-support@stripe.com](mailto:treasury-support@stripe.com). |
++| `restricted` | `rejected_unsupported_business` | `contact_stripe` | The account is rejected because this type of business isn’t supported. For more information, email [treasury-support@stripe.com](mailto:treasury-support@stripe.com). |
+ | `restricted` | `rejected_other` | `contact_stripe` | The account is rejected for other reasons. For more information, email [treasury-support@stripe.com](mailto:treasury-support@stripe.com). |
+ | `restricted` | `restricted_by_platform` | `remove_restriction` | The platform has restricted this feature using the [platform_restrictions](https://docs.stripe.com/api/treasury/financial_accounts/object.md#financial_account_object-platform_restrictions) hash. |
+ | `restricted` | `financial_account_closed` |  | This feature is unavailable because the financial account is closed. |
+@@ -254,9 +254,9 @@
+ You can restrict money movement in financial accounts on your platform to disallow inbound flows (`inbound_flows`), outbound flows (`outbound_flows`), or both types of flows. To do so, use the [platform_restrictions](https://docs.stripe.com/api/treasury/financial_accounts/object.md#financial_account_object-platform_restrictions) hash. Restricting a flow impacts the financial account’s features that rely completely or partially on that flow. For example, to prevent money from moving out of a financial account, call `POST /v1/treasury/financial_accounts/{{FINANCIALACCOUNT_ID}}`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "platform_restrictions[outbound_flows]=restricted"
+ ```
+ 
+@@ -287,9 +287,9 @@
+ The following request retrieves feature details for a financial account with restricted flows.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}}/features \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ The response provides the `Feature` object that includes `status_details` with a code of `restricted_by_platform`. The `restriction` property provides a reference to the `platform_restriction` applied.

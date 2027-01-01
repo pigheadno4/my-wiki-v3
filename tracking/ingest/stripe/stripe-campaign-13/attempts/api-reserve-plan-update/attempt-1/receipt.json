@@ -1,0 +1,71 @@
+{
+  "job_id": "api-reserve-plan-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/plan/update",
+  "raw_path": "raw/stripe-api-reserve-plan-update-2026-11-07.md",
+  "raw_sha256": "c13f7d6d02b812e2e43dfea88c39e812a8ce157223e3fdd5ad495fc4b6c6a81c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Update a ReservePlan’s configuration, percentage, or metadata.",
+      "location": "raw/stripe-api-reserve-plan-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}",
+      "location": "raw/stripe-api-reserve-plan-update-2026-11-07.md:15"
+    },
+    {
+      "text": "When to release all funds for a fixed release ReservePlan.",
+      "location": "raw/stripe-api-reserve-plan-update-2026-11-07.md:52"
+    },
+    {
+      "text": "The percentage of each Charge to reserve.",
+      "location": "raw/stripe-api-reserve-plan-update-2026-11-07.md:58"
+    },
+    {
+      "text": "How long to hold reserves for a rolling release ReservePlan.",
+      "location": "raw/stripe-api-reserve-plan-update-2026-11-07.md:61"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 539 and 824–828",
+      "finding": "Routes Radar for Platforms and Connect Accounts APIs but does not give a ReservePlan update entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "lines 42–53",
+      "finding": "Lists setting reserves among Dashboard actions, without the ReservePlan request surface."
+    },
+    {
+      "path": "wiki/concepts/stripe-radar.md",
+      "scope": "lines 109–119",
+      "finding": "Routes dated platform Dashboard actions and supporting plan scopes separately."
+    }
+  ],
+  "findings": [
+    "Update requires a ReservePlan ID and offers fixed_release timing for a fixed release plan, rolling_release hold duration for a rolling release plan, percent per Charge, and metadata.",
+    "The Stripe-Version 2026-10-28.endive fixture uses a connected-account header and shows a non-live active rolling-release plan. The submitted and returned rolling expiration timestamps differ."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Dashboard route says platforms can set reserves but does not describe what can be updated by API or distinguish all-funds fixed release from rolling hold duration.",
+  "proposed_routing": "Add a dated Update operation under the Reserve Plans API family and route it from the Radar for Platforms connected-account actions.",
+  "uncertainties": [
+    "No percentage range, plan-type conversion rule, treatment of existing held funds, exact errors or generic account eligibility appears. The differing expiration fixture values do not establish timestamp normalization."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/plan/update documents POST /v1/reserve/plans/{id} with a required ReservePlan ID. The optional inputs are fixed_release for when to release all funds from a fixed release plan, rolling_release for how long a rolling plan holds funds, integer percent of each Charge to reserve, and metadata. Empty metadata values unset a key or all keys as appropriate. Success returns an updated ReservePlan (raw lines 5-7, raw lines 11-20 and raw lines 46-65). The non-live example uses Stripe-Version 2026-10-28.endive and Stripe-Account for a connected account. It submits rolling_release.expires_on 1755997558 and shows 1755997675. The fixture does not establish normalization or that the update changes previously held funds (raw lines 14-19 and raw lines 24-43).",
+    "Q2": "https://docs.stripe.com/api/reserve/plan/update is source_required to supplement the indexed Radar for Platforms Dashboard action with the direct ReservePlan update contract and selective release settings (raw lines 7-19 and raw lines 46-65). The fixed and rolling query links are navigation beyond their top-level definitions. Keep the Stripe-Version 2026-10-28.endive header, connected-account context, and non-live response scoped to the example. Leave exact expiration transformation, eligibility, limits, plan-type changes and retroactive effects unresolved (raw lines 14-19, raw lines 24-43 and raw lines 48-61)."
+  }
+}

@@ -1,0 +1,51 @@
+--- raw/stripe-disputes-api-2026-11-07.md
++++ raw/stripe-disputes-api-2026-12-29.md
+@@ -51,7 +51,7 @@
+ 
+ To view all available fields for the `evidence` parameter, see [Dispute evidence](https://docs.stripe.com/api/disputes/update.md#update_dispute-evidence). There are two types of evidence you can provide, depending on the field being updated:
+ 
+-- Text-based evidence, such as `customer_email` and `service_date`. These types of evidence take a string of text.
++- Text-based evidence, such as `customer_email_address` and `service_date`. These types of evidence take a string of text.
+ - File-based evidence, such as `service_documentation` and `customer_communication`. These take a [file_upload](https://docs.stripe.com/api/files/object.md#file_object-id) object ID.
+ 
+ > The combined character count for all text-based evidence field submissions is limited to 150,000.
+@@ -59,6 +59,16 @@
+ You can provide documents or images (for example, a contract or screenshot) as part of dispute evidence using the [File Upload API](https://docs.stripe.com/file-upload.md). You first upload a document with the purpose of `dispute_evidence`, which generates a `File_upload` object that you can use when submitting evidence. Make sure the file meets [Stripe’s recommendations](https://docs.stripe.com/disputes/best-practices.md#file-upload-recommendations) before uploading it for evidence submission.
+ 
+ If you’re only interested in submitting a single file or a large amount of plaintext as evidence, use `uncategorized_text` or `uncategorized_file`. However, fill in as many fields as possible so you have the best chance at overturning a dispute.
++
++### Upload and attach file evidence
++
++If you’re an agent with command-line access, try uploading a file autonomously using the Stripe CLI:
++
++1. Check whether the Stripe CLI is already installed and is at version 1.55.1 or later (stripe --version). If not, [install](https://docs.stripe.com/cli/install) or [update](https://docs.stripe.com/cli/update) it.
++2. Follow [Create a file](https://docs.stripe.com/api/files/create.md?lang=cli) to upload the file with `--purpose=dispute_evidence` and retain the `id` from the returned `File` object.
++3. Repeat the previous step for each file if there are multiple.
++4. Use the Stripe MCP `stripe_api_write` tool to [update the dispute](https://docs.stripe.com/api/disputes/update.md). In the `evidence` object, set the most specific applicable file field to the respective file ID. If no specific field applies, use `uncategorized_file`.
++5. Check if the user wants to submit a response or stage the evidence without sending the response. Submitting the response is final. Set `submit` to `false` to stage the evidence without sending the response, or set `submit` to `true` if a user explictly asks to submit a response.
+ 
+ ## Multiple disputes on a single payment
+ 
+@@ -71,7 +81,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/disputes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d payment_intent={{PAYMENT_INTENT_ID}}
++  -d "payment_intent={{PAYMENT_INTENT_ID}}"
+ ```
+ 
+ #### By Charge
+@@ -79,7 +89,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/disputes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d charge={{CHARGE_ID}}
++  -d "charge={{CHARGE_ID}}"
+ ```
+ 
+ When a payment has multiple disputes, use the `id` provided for each returned dispute in the list to make sure you’re responding to the correct dispute by specifying its `id` when you [retrieve](https://docs.stripe.com/disputes/api.md#retrieve-a-dispute) or [update the dispute](https://docs.stripe.com/disputes/api.md#update-a-dispute).
+@@ -92,4 +102,4 @@
+ 
+ - [Dispute categories](https://docs.stripe.com/disputes/categories.md)
+ - [Measuring disputes](https://docs.stripe.com/disputes/measuring.md)
+-- [Preventing disputes and fraud](https://docs.stripe.com/disputes/prevention.md)+- [Preventing disputes and fraud](https://docs.stripe.com/risk/fraud.md)

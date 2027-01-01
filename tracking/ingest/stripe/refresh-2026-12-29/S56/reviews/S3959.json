@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3959",
+    "stage": "source",
+    "raw_sha256": "fab5c43fe233f60883314ae488b6fefe35e8baa2292757d25df3f1f722376f3b",
+    "result_sha256": "cc9417420ffa81c46c5ef837fad79ed7dcc36d2ac5338bf1c935186482528338",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3959",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-managed-payments-how-it-works.md",
+    "canonical_url": "https://docs.stripe.com/payments/managed-payments/how-it-works",
+    "raw_path": "raw/stripe-payments-managed-payments-how-it-works-2026-12-29.md",
+    "raw_sha256": "fab5c43fe233f60883314ae488b6fefe35e8baa2292757d25df3f1f722376f3b",
+    "concept": "stripe-managed-payments",
+    "source_baseline": "dc3311274b448b7623059072b83715d1f534547f7b88ccb147ca6ddb133e416d",
+    "concept_baseline": "b7c7398f194e681ea3008d1b08d86a26b21532e55ebf68a0045dc2409a358d6f"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3959",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"How Managed Payments Works\"\ntype: source\ndate_ingested: 2026-04-23\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/managed-payments/how-it-works\"\nraw_files:\n  - \"stripe-payments-managed-payments-how-it-works-2026-12-29.md\"\n  - \"stripe-payments-managed-payments-how-it-works-2026-11-07.md\"\n  - \"stripe-managed-payments-how-it-works-2025.md\"\ntags: [stripe, managed-payments, merchant-of-record, link, adaptive-pricing, payment-methods, transaction-support, data-deletion]\n---\n\n## December 29, 2026 · How Managed Payments works\n\nStripe acts as merchant of record for digital products sold through Checkout or Payment Links. Eligible refund requests receive automatic approval without contacting the seller, who can change this preference in Managed Payments settings.\n\n- Klarna and Afterpay are disabled by default. Contact Stripe support to request access. Both are US-only, one-time methods that require local currency presentment and lack Adaptive Pricing support.\n- ACH Direct Debit (US), SEPA Direct Debit (EU plus CH, GB, GI, IS, LI, MC, NO and SM) and BLIK (Poland) are in Private Preview. All three list one-time and recurring support, require local currency presentment and support Adaptive Pricing for conversion.\n\nOn November 7, 2026, the guide described conditional refunds within 60 days of the original transaction and linked to payment method settings (lines 89–91, 105–107). On December 29, 2026, it retained that refund window and documented automatic approval for eligible requests, the seller’s preference control and the support request needed for default-disabled Klarna and Afterpay (lines 89–93, 107–109). Their US one-time limits stayed the same. December added three Private Preview methods to the matrix (November lines 109–128, December lines 111–135).\n\nEvidence — [[raw/stripe-payments-managed-payments-how-it-works-2026-12-29|How Managed Payments works, December 29]] · Refund support, lines 89–93, and Payment method availability, lines 105–135\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe acts as merchant of record for eligible digital goods sold through Checkout or Payment Links. Link is the customer-facing identity at checkout, on receipts, and in transaction support. Stripe handles covered indirect tax, fraud prevention, and disputes. The seller retains product support and responsibility for out-of-coverage tax compliance. The November 7, 2026 guide adds constraints on custom domains and direct API updates to a subscription payment method, and documents changes to renewals, disputes, method support, reports, and processing.\n\nThe separate [[source-stripe-managed-payments-setup]] guide requires eligible Products, Dashboard activation, a development environment, and API version `2025-03-31.basil` or later for its Checkout build. The separate [[source-stripe-managed-payments-payment-links]] guide applies that version floor to the Payment Links API and directs merchants to the web Dashboard for the no-code creation path. The operations guide defines no additional API floor.\n\n## Checkout, tax, and Link\n\n- **Covered indirect tax.** Stripe calculates and collects sales tax, VAT, or GST on covered sales to customers in more than 80 countries, then files and remits the tax. Stripe withholds the applicable amount when payment completes. For transactions where Managed Payments does not handle compliance, the seller remains responsible and can use Stripe Tax to calculate taxes at no additional charge. See [[source-stripe-managed-payments-tax-compliance]] for scope.\n- **Checkout.** Customers see **Sold through Link** and can sign in to Link, create an account, or pay as a guest. Adaptive Pricing is on by default, subject to the method's local currency and Adaptive Pricing support. The checkout footer shows standardized payment terms and can include merchant terms of service and privacy policy links configured in Checkout settings. The November guide disallows custom domains on Managed Payments checkouts.\n- **Statements and receipts.** The statement uses `LINK.COM* [Your statement descriptor]`. Link sends receipts and invoices with PDFs, and sends refund or credit-note notifications. Dashboard receipt settings do not control these notifications.\n- **Orders and subscriptions.** Customers use [Link order tools](https://link.com) to view orders and manage subscriptions, payment methods, and billing addresses. Guests are prompted to create a Link account for these tools. The seller can also offer the Customer Portal or its own subscription management. The guide broadly permits Dashboard or API subscription updates and specifically disallows direct API updates to `subscription.default_payment_method` on subscriptions created by Managed Payments-enabled Checkout Sessions. Customers can update that field through the Customer Portal.\n\n- [[source-stripe-api-subscriptions-update]] — General Subscription Update API fields. The Managed Payments Checkout-created subscription restriction on `default_payment_method` above applies separately.\n\n- **Fraud.** Stripe uses AI and real-time [Radar](https://docs.stripe.com/radar.md) monitoring for fraud. Stripe configures the rules and maintains blocklists.\n\n## Transaction support and refunds\n\nLink handles payment and subscription support. The seller handles product support and can respond directly or issue refunds. Stripe escalates product-specific questions using the support email under Dashboard Business details. If the seller does not respond within 48 hours after escalation, Stripe may issue a refund without the seller's approval.\n\nCustomers can ask Link for a refund. Stripe can issue a refund within 60 days of the original transaction in certain cases. A refund includes the sales tax that the customer paid. Where Stripe is required to retain and remit the original tax on a refunded transaction, the seller's balance is reduced by that amount.\n\n## Subscription emails\n\nLink sends a trial-start confirmation. For trials longer than seven days, Link also sends a trial-ending reminder. The Dashboard trial-ending setting does not affect that reminder. Subscription and email settings can control renewal, expired-card, and failed-payment emails separately from Dashboard receipt settings.\n\nThe November 7 capture describes these branches:\n\n- **Upcoming renewals enabled.** Stripe sends an email before every renewal.\n- **Upcoming renewals disabled.** Stripe still sends notices before the 6- and 12-month anniversaries for customers in Australia and the United Kingdom, and before the 12-month anniversary elsewhere. The default is 15 days before the anniversary. Configure the lead time under **Subscription and email settings › Upcoming renewal events**, with at least seven days. Shorter timing options for standard renewal reminders do not apply.\n\nThe April 23 capture also sends a notice before every renewal when the setting is enabled. With it disabled, April lists the same 6- and 12-month anniversaries for Australia and the UK, and the 12-month anniversary or timing required by local law elsewhere. April also lists 30 days before the next renewal for subscriptions renewing “monthly or less frequently,” or as required by local law, and seven days for subscriptions renewing “less frequently than monthly.” Those cadence bullets overlap. The November guide gives the anniversary schedule above. The captures establish neither a legal change nor treatment of individual existing subscriptions.\n\n## Disputes\n\nThe November guide says Stripe uses automated tools and manual review. Stripe may accept a dispute if it expects the seller is unlikely to win. When Stripe counters, it submits evidence without requesting additional evidence from the seller.\n\n- A received dispute incurs a dispute-received fee. Stripe also bills the merchant account for enabled prevention tools.\n- Stripe covers the evidence-submission fee when it submits evidence to counter. If a merchant adds evidence in the Dashboard without submitting it, Stripe reviews it and may submit it without charging the evidence-submission fee.\n- The merchant can view, accept, or counter in the Dashboard. If the merchant counters directly, the merchant incurs the evidence-submission fee.\n\nThe April 23 guide said Smart Disputes automatically submitted evidence for most disputes and merchants could submit evidence manually (April raw line 19). November describes the conditional review and fee workflow at raw lines 93–101. The November wording gives no evidence-submission rate, fee amounts, or means of determining a specific dispute outcome, and does not establish that Smart Disputes was discontinued.\n\n## Payment method availability\n\nThe November 7 matrix applies to Managed Payments. Method visibility depends on payment-method settings, customer country, one-time or recurring use, and local presentment. When a method supports Adaptive Pricing, Stripe handles the applicable currency conversion for display.\n\n| Method | Customer countries | One-time | Recurring | Local currency required | Adaptive Pricing |\n| --- | --- | --- | --- | --- | --- |\n| Cards | Global | Yes | Yes | No | Yes |\n| Apple Pay | Global | Yes | Yes | No | Yes |\n| Google Pay | Global | Yes | Yes | No | Yes |\n| Link | Global | Yes | Yes | No | Yes |\n| Klarna | US | Yes | No | Yes | No |\n| Cash App Pay | US | Yes | Yes | Yes | No |\n| Afterpay | US | Yes | No | Yes | No |\n| Korean cards, Kakao Pay, Naver Pay | South Korea | Yes | Yes | Yes | Yes |\n| Samsung Pay, PAYCO | South Korea | Yes | No | Yes | Yes |\n| UPI | India | Yes | Yes | Yes | No |\n| Pix | Brazil | Yes | Yes, except daily subscriptions | Yes | No |\n| Bancontact | Belgium | Yes | No | Yes | Yes |\n\nApril lists Klarna as global and Bancontact in Belgium as supporting recurring payments (April raw lines 101 and 108). November lists US-only one-time Klarna and one-time Belgium Bancontact (November raw lines 115 and 122). The outside-Managed-Payments Klarna recurring path remains separate. The general Bancontact-to-SEPA flow is also separate from recurring support in this matrix. See [[stripe-managed-payments]] for the paired dates, [[stripe-klarna]] for its separately scoped subscription route, and [[stripe-bancontact]] for the separately scoped generated-SEPA route.\n\nApril calls Afterpay “Cash App Afterpay,” with the same documentation link and matrix values. Konbini and WeChat Pay are general local-method examples in both guides and are absent from both Managed Payments matrices. The tabulated conditions give no session-specific display or payment outcome.\n\n## Reports and reconciliation\n\nFilter Managed Payments transactions alongside other transactions in the Dashboard. The November guide says the default `fee` column combines Stripe fees and withheld tax in the **Balance Change from Activity Report**, **Payout Reconciliation Report**, and **Ending Balance Reconciliation Report**.\n\n- `withheld_tax` is an optional column for indirect tax that Stripe withheld and remitted on the seller's behalf.\n- `fee_net_of_withheld_tax` is an optional column for Stripe processing fees excluding withheld tax.\n\nFor API access, consult Stripe Reports for the fields and report versions available to the request.\n\n## Data deletion and processing\n\nCustomers can request deletion of their information for Managed Payments transactions and the associated Link account. Stripe emails the seller when it receives the request, cancels subscriptions sold to the customer through Managed Payments, and removes the customer's data from related objects, including applicable objects on the seller account. The guide names v2 Account, Customer, PaymentMethod, Invoice, PaymentIntent, Subscription, and Charge.\n\nThe November guide lists possible payment processors among Stripe's acquiring affiliates: Stripe Payments Company, Stripe Technology Europe, Limited, Stripe Payments Canada, Ltd., Stripe Payments Singapore Pte. Ltd., and Stripe Payments Australia Pty Ltd. These are processing entities. Stripe is the merchant of record and Link is the customer-facing identity. The guide gives no affiliate assignment for a specific account or transaction.\n\n## Related Pages\n\n- [[stripe]] — provider and source catalog\n- [[stripe-managed-payments]] — Managed Payments concept and dated method limits\n- [[source-stripe-managed-payments-tax-compliance]] — coverage and seller tax responsibilities\n- [[source-stripe-managed-payments-eligibility]] — Product and business location eligibility\n- [[source-stripe-managed-payments-setup]] — Checkout integration\n- [[source-stripe-managed-payments-update-checkout]] — update an existing Checkout integration\n\n## Raw Sources\n\n- [[raw/stripe-payments-managed-payments-how-it-works-2026-12-29|December 29, 2026 · How Managed Payments works]]\n\n- [[raw/stripe-payments-managed-payments-how-it-works-2026-11-07]] — complete November 7, 2026 operational guide\n- [[raw/stripe-managed-payments-how-it-works-2025]] — verbatim April 23, 2026 operational guide (133 lines, one checkout image)\n",
+    "quotes": [
+      {
+        "text": "Your eligible refund requests are automatically approved without contacting you.",
+        "location": "L91"
+      },
+      {
+        "text": "Klarna and Afterpay are disabled by default for Managed Payments.",
+        "location": "L109"
+      },
+      {
+        "text": "ACH Direct Debit, SEPA Direct Debit, and BLIK are in Private Preview.",
+        "location": "L135"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3959-route",
+          "target_path": "wiki/concepts/stripe-managed-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-managed-payments-how-it-works#December 29, 2026 · How Managed Payments works|How Managed Payments works]] — December 2026 Managed Payments guide to refund approval settings, Klarna and Afterpay access, and three Private Preview payment methods",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-managed-payments-how-it-works-2026-12-29.md",
+    "raw_sha256": "fab5c43fe233f60883314ae488b6fefe35e8baa2292757d25df3f1f722376f3b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3959",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and standalone answers. December documents automatic approval for eligible refunds, seller preference control, default-disabled Klarna and Afterpay access, and three Private Preview methods. The existing refund window, US one-time limits and currency conditions are preserved. All three quotes match their current line numbers. The reciprocal caption and destination are accurate. No material omissions, conflicts or unresolved local findings were identified.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3959-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:13:26+00:00",
+    "job": "S3959",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "39f5dd8d343857bd3e88b5cec2a91992502b33062ae536810ea3932d105b6434",
+    "deadline": 165,
+    "bytes": 58615,
+    "thread_sha256": "d5e4033e12d3d66824ab8e6d91ef5c396aa31af47343bb577cf2da45c8b4155a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21457,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 168,
+      "reasoning_output_tokens": 10
+    },
+    "end": "2026-12-29T14:13:43+00:00",
+    "elapsed": 16.978375792037696,
+    "answer": "f8e576a086e8104712cc485ddcaf187b4c60a39a0dfbd36b771066ebf4d054b0"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:13:26+00:00",
+    "job": "S3959",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "39f5dd8d343857bd3e88b5cec2a91992502b33062ae536810ea3932d105b6434",
+    "deadline": 165,
+    "bytes": 58615,
+    "thread_sha256": "d5e4033e12d3d66824ab8e6d91ef5c396aa31af47343bb577cf2da45c8b4155a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21457,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 168,
+      "reasoning_output_tokens": 10
+    },
+    "end": "2026-12-29T14:13:43+00:00",
+    "elapsed": 16.978375792037696,
+    "answer": "f8e576a086e8104712cc485ddcaf187b4c60a39a0dfbd36b771066ebf4d054b0"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 91,
+        "text": "Your eligible refund requests are automatically approved without contacting you."
+      },
+      {
+        "line": 109,
+        "text": "Klarna and Afterpay are disabled by default for Managed Payments."
+      },
+      {
+        "line": 135,
+        "text": "ACH Direct Debit, SEPA Direct Debit, and BLIK are in Private Preview."
+      }
+    ],
+    "summary": "Stripe acts as merchant of record for digital products sold through Checkout or Payment Links. Eligible refund requests receive automatic approval without contacting the seller, who can change this preference in Managed Payments settings.",
+    "details": "- Klarna and Afterpay are disabled by default. Contact Stripe support to request access. Both are US-only, one-time methods that require local currency presentment and lack Adaptive Pricing support.\n- ACH Direct Debit (US), SEPA Direct Debit (EU plus CH, GB, GI, IS, LI, MC, NO and SM) and BLIK (Poland) are in Private Preview. All three list one-time and recurring support, require local currency presentment and support Adaptive Pricing for conversion.",
+    "change": "On November 7, 2026, the guide described conditional refunds within 60 days of the original transaction and linked to payment method settings (lines 89–91, 105–107). On December 29, 2026, it retained that refund window and documented automatic approval for eligible requests, the seller’s preference control and the support request needed for default-disabled Klarna and Afterpay (lines 89–93, 107–109). Their US one-time limits stayed the same. December added three Private Preview methods to the matrix (November lines 109–128, December lines 111–135).",
+    "locator": "Refund support, lines 89–93, and Payment method availability, lines 105–135",
+    "caption": "December 2026 Managed Payments guide to refund approval settings, Klarna and Afterpay access, and three Private Preview payment methods",
+    "definition": "",
+    "answers": [
+      "Use Managed Payments with Checkout or Payment Links to sell digital products with Stripe as merchant of record. The seller remains responsible for product support and indirect tax compliance outside Stripe’s coverage (December 29, 2026, lines 9–17). Customers can request refunds through Link. Stripe can refund certain transactions within 60 days of the original transaction, and eligible requests receive automatic approval without contacting the seller unless the seller changes that preference in Managed Payments settings (lines 89–93). For US one-time payments, sellers must request access to default-disabled Klarna and Afterpay through Stripe support and present local currency without Adaptive Pricing. ACH Direct Debit, SEPA Direct Debit and BLIK are listed only in Private Preview for their respective markets, with one-time and recurring support and Adaptive Pricing for required local currency conversion (lines 107–135).",
+      "November 7, 2026 described Link refund requests and Stripe’s conditional 60-day window from the original transaction. December 29, 2026 retained both and added automatic approval for eligible requests without seller contact and a preference in Managed Payments settings (November lines 89–91, December lines 89–93). November linked to method settings. December also says Klarna and Afterpay are disabled by default and directs sellers to Stripe support to request access. Both captures limit them to US one-time payments requiring local currency without Adaptive Pricing. December newly lists ACH Direct Debit, SEPA Direct Debit and BLIK in Private Preview for one-time and recurring payments in the specified markets (November lines 105–128, December lines 107–135)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:13:03+00:00",
+    "job": "S3959",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "29fc4df35558a29a34c7208a70871f3ef6e2b9e5c18730d150a0c8ff77267815",
+    "deadline": 165,
+    "bytes": 52769,
+    "thread_sha256": "848ab8281bdd81a2ce2965c757d6881ffb93828edaf7c3473d3a7ca56d629f6c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19992,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 720,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:13:26+00:00",
+    "elapsed": 22.905270291958004,
+    "answer": "32199a0771337f6ecefbcf86802793960abe11f21fb367a8445d3a33195e89d1"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:13:03+00:00",
+    "job": "S3959",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "29fc4df35558a29a34c7208a70871f3ef6e2b9e5c18730d150a0c8ff77267815",
+    "deadline": 165,
+    "bytes": 52769,
+    "thread_sha256": "848ab8281bdd81a2ce2965c757d6881ffb93828edaf7c3473d3a7ca56d629f6c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19992,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 720,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:13:26+00:00",
+    "elapsed": 22.905270291958004,
+    "answer": "32199a0771337f6ecefbcf86802793960abe11f21fb367a8445d3a33195e89d1"
+  },
+  "source/approved.json": {
+    "job": "S3959",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3959",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"How Managed Payments Works\"\ntype: source\ndate_ingested: 2026-04-23\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/managed-payments/how-it-works\"\nraw_files:\n  - \"stripe-payments-managed-payments-how-it-works-2026-12-29.md\"\n  - \"stripe-payments-managed-payments-how-it-works-2026-11-07.md\"\n  - \"stripe-managed-payments-how-it-works-2025.md\"\ntags: [stripe, managed-payments, merchant-of-record, link, adaptive-pricing, payment-methods, transaction-support, data-deletion]\n---\n\n## December 29, 2026 · How Managed Payments works\n\nStripe acts as merchant of record for digital products sold through Checkout or Payment Links. Eligible refund requests receive automatic approval without contacting the seller, who can change this preference in Managed Payments settings.\n\n- Klarna and Afterpay are disabled by default. Contact Stripe support to request access. Both are US-only, one-time methods that require local currency presentment and lack Adaptive Pricing support.\n- ACH Direct Debit (US), SEPA Direct Debit (EU plus CH, GB, GI, IS, LI, MC, NO and SM) and BLIK (Poland) are in Private Preview. All three list one-time and recurring support, require local currency presentment and support Adaptive Pricing for conversion.\n\nOn November 7, 2026, the guide described conditional refunds within 60 days of the original transaction and linked to payment method settings (lines 89–91, 105–107). On December 29, 2026, it retained that refund window and documented automatic approval for eligible requests, the seller’s preference control and the support request needed for default-disabled Klarna and Afterpay (lines 89–93, 107–109). Their US one-time limits stayed the same. December added three Private Preview methods to the matrix (November lines 109–128, December lines 111–135).\n\nEvidence — [[raw/stripe-payments-managed-payments-how-it-works-2026-12-29|How Managed Payments works, December 29]] · Refund support, lines 89–93, and Payment method availability, lines 105–135\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe acts as merchant of record for eligible digital goods sold through Checkout or Payment Links. Link is the customer-facing identity at checkout, on receipts, and in transaction support. Stripe handles covered indirect tax, fraud prevention, and disputes. The seller retains product support and responsibility for out-of-coverage tax compliance. The November 7, 2026 guide adds constraints on custom domains and direct API updates to a subscription payment method, and documents changes to renewals, disputes, method support, reports, and processing.\n\nThe separate [[source-stripe-managed-payments-setup]] guide requires eligible Products, Dashboard activation, a development environment, and API version `2025-03-31.basil` or later for its Checkout build. The separate [[source-stripe-managed-payments-payment-links]] guide applies that version floor to the Payment Links API and directs merchants to the web Dashboard for the no-code creation path. The operations guide defines no additional API floor.\n\n## Checkout, tax, and Link\n\n- **Covered indirect tax.** Stripe calculates and collects sales tax, VAT, or GST on covered sales to customers in more than 80 countries, then files and remits the tax. Stripe withholds the applicable amount when payment completes. For transactions where Managed Payments does not handle compliance, the seller remains responsible and can use Stripe Tax to calculate taxes at no additional charge. See [[source-stripe-managed-payments-tax-compliance]] for scope.\n- **Checkout.** Customers see **Sold through Link** and can sign in to Link, create an account, or pay as a guest. Adaptive Pricing is on by default, subject to the method's local currency and Adaptive Pricing support. The checkout footer shows standardized payment terms and can include merchant terms of service and privacy policy links configured in Checkout settings. The November guide disallows custom domains on Managed Payments checkouts.\n- **Statements and receipts.** The statement uses `LINK.COM* [Your statement descriptor]`. Link sends receipts and invoices with PDFs, and sends refund or credit-note notifications. Dashboard receipt settings do not control these notifications.\n- **Orders and subscriptions.** Customers use [Link order tools](https://link.com) to view orders and manage subscriptions, payment methods, and billing addresses. Guests are prompted to create a Link account for these tools. The seller can also offer the Customer Portal or its own subscription management. The guide broadly permits Dashboard or API subscription updates and specifically disallows direct API updates to `subscription.default_payment_method` on subscriptions created by Managed Payments-enabled Checkout Sessions. Customers can update that field through the Customer Portal.\n\n- [[source-stripe-api-subscriptions-update]] — General Subscription Update API fields. The Managed Payments Checkout-created subscription restriction on `default_payment_method` above applies separately.\n\n- **Fraud.** Stripe uses AI and real-time [Radar](https://docs.stripe.com/radar.md) monitoring for fraud. Stripe configures the rules and maintains blocklists.\n\n## Transaction support and refunds\n\nLink handles payment and subscription support. The seller handles product support and can respond directly or issue refunds. Stripe escalates product-specific questions using the support email under Dashboard Business details. If the seller does not respond within 48 hours after escalation, Stripe may issue a refund without the seller's approval.\n\nCustomers can ask Link for a refund. Stripe can issue a refund within 60 days of the original transaction in certain cases. A refund includes the sales tax that the customer paid. Where Stripe is required to retain and remit the original tax on a refunded transaction, the seller's balance is reduced by that amount.\n\n## Subscription emails\n\nLink sends a trial-start confirmation. For trials longer than seven days, Link also sends a trial-ending reminder. The Dashboard trial-ending setting does not affect that reminder. Subscription and email settings can control renewal, expired-card, and failed-payment emails separately from Dashboard receipt settings.\n\nThe November 7 capture describes these branches:\n\n- **Upcoming renewals enabled.** Stripe sends an email before every renewal.\n- **Upcoming renewals disabled.** Stripe still sends notices before the 6- and 12-month anniversaries for customers in Australia and the United Kingdom, and before the 12-month anniversary elsewhere. The default is 15 days before the anniversary. Configure the lead time under **Subscription and email settings › Upcoming renewal events**, with at least seven days. Shorter timing options for standard renewal reminders do not apply.\n\nThe April 23 capture also sends a notice before every renewal when the setting is enabled. With it disabled, April lists the same 6- and 12-month anniversaries for Australia and the UK, and the 12-month anniversary or timing required by local law elsewhere. April also lists 30 days before the next renewal for subscriptions renewing “monthly or less frequently,” or as required by local law, and seven days for subscriptions renewing “less frequently than monthly.” Those cadence bullets overlap. The November guide gives the anniversary schedule above. The captures establish neither a legal change nor treatment of individual existing subscriptions.\n\n## Disputes\n\nThe November guide says Stripe uses automated tools and manual review. Stripe may accept a dispute if it expects the seller is unlikely to win. When Stripe counters, it submits evidence without requesting additional evidence from the seller.\n\n- A received dispute incurs a dispute-received fee. Stripe also bills the merchant account for enabled prevention tools.\n- Stripe covers the evidence-submission fee when it submits evidence to counter. If a merchant adds evidence in the Dashboard without submitting it, Stripe reviews it and may submit it without charging the evidence-submission fee.\n- The merchant can view, accept, or counter in the Dashboard. If the merchant counters directly, the merchant incurs the evidence-submission fee.\n\nThe April 23 guide said Smart Disputes automatically submitted evidence for most disputes and merchants could submit evidence manually (April raw line 19). November describes the conditional review and fee workflow at raw lines 93–101. The November wording gives no evidence-submission rate, fee amounts, or means of determining a specific dispute outcome, and does not establish that Smart Disputes was discontinued.\n\n## Payment method availability\n\nThe November 7 matrix applies to Managed Payments. Method visibility depends on payment-method settings, customer country, one-time or recurring use, and local presentment. When a method supports Adaptive Pricing, Stripe handles the applicable currency conversion for display.\n\n| Method | Customer countries | One-time | Recurring | Local currency required | Adaptive Pricing |\n| --- | --- | --- | --- | --- | --- |\n| Cards | Global | Yes | Yes | No | Yes |\n| Apple Pay | Global | Yes | Yes | No | Yes |\n| Google Pay | Global | Yes | Yes | No | Yes |\n| Link | Global | Yes | Yes | No | Yes |\n| Klarna | US | Yes | No | Yes | No |\n| Cash App Pay | US | Yes | Yes | Yes | No |\n| Afterpay | US | Yes | No | Yes | No |\n| Korean cards, Kakao Pay, Naver Pay | South Korea | Yes | Yes | Yes | Yes |\n| Samsung Pay, PAYCO | South Korea | Yes | No | Yes | Yes |\n| UPI | India | Yes | Yes | Yes | No |\n| Pix | Brazil | Yes | Yes, except daily subscriptions | Yes | No |\n| Bancontact | Belgium | Yes | No | Yes | Yes |\n\nApril lists Klarna as global and Bancontact in Belgium as supporting recurring payments (April raw lines 101 and 108). November lists US-only one-time Klarna and one-time Belgium Bancontact (November raw lines 115 and 122). The outside-Managed-Payments Klarna recurring path remains separate. The general Bancontact-to-SEPA flow is also separate from recurring support in this matrix. See [[stripe-managed-payments]] for the paired dates, [[stripe-klarna]] for its separately scoped subscription route, and [[stripe-bancontact]] for the separately scoped generated-SEPA route.\n\nApril calls Afterpay “Cash App Afterpay,” with the same documentation link and matrix values. Konbini and WeChat Pay are general local-method examples in both guides and are absent from both Managed Payments matrices. The tabulated conditions give no session-specific display or payment outcome.\n\n## Reports and reconciliation\n\nFilter Managed Payments transactions alongside other transactions in the Dashboard. The November guide says the default `fee` column combines Stripe fees and withheld tax in the **Balance Change from Activity Report**, **Payout Reconciliation Report**, and **Ending Balance Reconciliation Report**.\n\n- `withheld_tax` is an optional column for indirect tax that Stripe withheld and remitted on the seller's behalf.\n- `fee_net_of_withheld_tax` is an optional column for Stripe processing fees excluding withheld tax.\n\nFor API access, consult Stripe Reports for the fields and report versions available to the request.\n\n## Data deletion and processing\n\nCustomers can request deletion of their information for Managed Payments transactions and the associated Link account. Stripe emails the seller when it receives the request, cancels subscriptions sold to the customer through Managed Payments, and removes the customer's data from related objects, including applicable objects on the seller account. The guide names v2 Account, Customer, PaymentMethod, Invoice, PaymentIntent, Subscription, and Charge.\n\nThe November guide lists possible payment processors among Stripe's acquiring affiliates: Stripe Payments Company, Stripe Technology Europe, Limited, Stripe Payments Canada, Ltd., Stripe Payments Singapore Pte. Ltd., and Stripe Payments Australia Pty Ltd. These are processing entities. Stripe is the merchant of record and Link is the customer-facing identity. The guide gives no affiliate assignment for a specific account or transaction.\n\n## Related Pages\n\n- [[stripe]] — provider and source catalog\n- [[stripe-managed-payments]] — Managed Payments concept and dated method limits\n- [[source-stripe-managed-payments-tax-compliance]] — coverage and seller tax responsibilities\n- [[source-stripe-managed-payments-eligibility]] — Product and business location eligibility\n- [[source-stripe-managed-payments-setup]] — Checkout integration\n- [[source-stripe-managed-payments-update-checkout]] — update an existing Checkout integration\n\n## Raw Sources\n\n- [[raw/stripe-payments-managed-payments-how-it-works-2026-12-29|December 29, 2026 · How Managed Payments works]]\n\n- [[raw/stripe-payments-managed-payments-how-it-works-2026-11-07]] — complete November 7, 2026 operational guide\n- [[raw/stripe-managed-payments-how-it-works-2025]] — verbatim April 23, 2026 operational guide (133 lines, one checkout image)\n",
+      "quotes": [
+        {
+          "text": "Your eligible refund requests are automatically approved without contacting you.",
+          "location": "L91"
+        },
+        {
+          "text": "Klarna and Afterpay are disabled by default for Managed Payments.",
+          "location": "L109"
+        },
+        {
+          "text": "ACH Direct Debit, SEPA Direct Debit, and BLIK are in Private Preview.",
+          "location": "L135"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3959-route",
+            "target_path": "wiki/concepts/stripe-managed-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-managed-payments-how-it-works#December 29, 2026 · How Managed Payments works|How Managed Payments works]] — December 2026 Managed Payments guide to refund approval settings, Klarna and Afterpay access, and three Private Preview payment methods",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-managed-payments-how-it-works-2026-12-29.md",
+      "raw_sha256": "fab5c43fe233f60883314ae488b6fefe35e8baa2292757d25df3f1f722376f3b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 91,
+          "text": "Your eligible refund requests are automatically approved without contacting you."
+        },
+        {
+          "line": 109,
+          "text": "Klarna and Afterpay are disabled by default for Managed Payments."
+        },
+        {
+          "line": 135,
+          "text": "ACH Direct Debit, SEPA Direct Debit, and BLIK are in Private Preview."
+        }
+      ],
+      "summary": "Stripe acts as merchant of record for digital products sold through Checkout or Payment Links. Eligible refund requests receive automatic approval without contacting the seller, who can change this preference in Managed Payments settings.",
+      "details": "- Klarna and Afterpay are disabled by default. Contact Stripe support to request access. Both are US-only, one-time methods that require local currency presentment and lack Adaptive Pricing support.\n- ACH Direct Debit (US), SEPA Direct Debit (EU plus CH, GB, GI, IS, LI, MC, NO and SM) and BLIK (Poland) are in Private Preview. All three list one-time and recurring support, require local currency presentment and support Adaptive Pricing for conversion.",
+      "change": "On November 7, 2026, the guide described conditional refunds within 60 days of the original transaction and linked to payment method settings (lines 89–91, 105–107). On December 29, 2026, it retained that refund window and documented automatic approval for eligible requests, the seller’s preference control and the support request needed for default-disabled Klarna and Afterpay (lines 89–93, 107–109). Their US one-time limits stayed the same. December added three Private Preview methods to the matrix (November lines 109–128, December lines 111–135).",
+      "locator": "Refund support, lines 89–93, and Payment method availability, lines 105–135",
+      "caption": "December 2026 Managed Payments guide to refund approval settings, Klarna and Afterpay access, and three Private Preview payment methods",
+      "definition": "",
+      "answers": [
+        "Use Managed Payments with Checkout or Payment Links to sell digital products with Stripe as merchant of record. The seller remains responsible for product support and indirect tax compliance outside Stripe’s coverage (December 29, 2026, lines 9–17). Customers can request refunds through Link. Stripe can refund certain transactions within 60 days of the original transaction, and eligible requests receive automatic approval without contacting the seller unless the seller changes that preference in Managed Payments settings (lines 89–93). For US one-time payments, sellers must request access to default-disabled Klarna and Afterpay through Stripe support and present local currency without Adaptive Pricing. ACH Direct Debit, SEPA Direct Debit and BLIK are listed only in Private Preview for their respective markets, with one-time and recurring support and Adaptive Pricing for required local currency conversion (lines 107–135).",
+        "November 7, 2026 described Link refund requests and Stripe’s conditional 60-day window from the original transaction. December 29, 2026 retained both and added automatic approval for eligible requests without seller contact and a preference in Managed Payments settings (November lines 89–91, December lines 89–93). November linked to method settings. December also says Klarna and Afterpay are disabled by default and directs sellers to Stripe support to request access. Both captures limit them to US one-time payments requiring local currency without Adaptive Pricing. December newly lists ACH Direct Debit, SEPA Direct Debit and BLIK in Private Preview for one-time and recurring payments in the specified markets (November lines 105–128, December lines 107–135)."
+      ]
+    },
+    "review": {
+      "job_id": "S3959",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and standalone answers. December documents automatic approval for eligible refunds, seller preference control, default-disabled Klarna and Afterpay access, and three Private Preview methods. The existing refund window, US one-time limits and currency conditions are preserved. All three quotes match their current line numbers. The reciprocal caption and destination are accurate. No material omissions, conflicts or unresolved local findings were identified.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3959-route"
+      ]
+    },
+    "review_sha256": "f8e576a086e8104712cc485ddcaf187b4c60a39a0dfbd36b771066ebf4d054b0",
+    "worker_sha256": "32199a0771337f6ecefbcf86802793960abe11f21fb367a8445d3a33195e89d1",
+    "baseline": "dc3311274b448b7623059072b83715d1f534547f7b88ccb147ca6ddb133e416d"
+  }
+}

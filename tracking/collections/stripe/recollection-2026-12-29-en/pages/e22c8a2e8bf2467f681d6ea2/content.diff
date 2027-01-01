@@ -1,0 +1,66 @@
+--- raw/stripe-connect-supported-embedded-components-capital-financing-application-2026-11-07.md
++++ raw/stripe-connect-supported-embedded-components-capital-financing-application-2026-12-29.md
+@@ -52,14 +52,36 @@
+ 
+ ## Create an Account Session
+ 
++#### Account Sessions v1
++
+ In your [create an Account Session](https://docs.stripe.com/api/account_sessions/create.md) request, specify `capital_financing_application` in the `components` parameter.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; embedded_connect_beta=v2;" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; embedded_connect_beta=v2;" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[capital_financing_application][enabled]=true"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++In your [create an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview) request, specify `capital_financing_application` in the `components` parameter.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "capital_financing_application": {
++            "enabled": true
++        }
++    }
++  }'
+ ```
+ 
+ ## Render the application component
+@@ -81,6 +103,7 @@
+ | `setOnApplicationSubmitted` | `() => void` | The connected account has successfully submitted their application for financing. |  |
+ | `setOnApplicationStepChange` | `({step: string}) => void` | The connected account has navigated through the application. |  |
+ | `setOnApplicationInitiated` | `() => void` | The connected account clicked **Continue** on the offer selection screen and initiated the application. |  |
++| `setDefaultFinancingOffer` | `string` | ID of the [FinancingOffer](https://docs.stripe.com/api/capital/financing_offers.md) to display by default. If no matching offer is available, the component displays an error. |  |
+ | `setResumeInitiatedApplication` | `boolean` | If true, the component skips the offer selector and resumes an already-initiated application. | false |
+ | `setPrivacyPolicyUrl` | `string` | Absolute URL of a page containing your privacy policy. | `https://stripe.com/privacy` |
+ | `setHowCapitalWorksUrl` | `string` | Absolute URL of a page with information about the Capital program. | `https://docs.stripe.com/capital/how-capital-for-platforms-works` |
+@@ -92,6 +115,7 @@
+ | `onApplicationSubmitted` | `() => void` | The connected account has successfully submitted their application for financing. |  | required |
+ | `onApplicationStepChange` | `({step: string}) => void` | The connected account has navigated through the application. |  | optional |
+ | `onApplicationInitiated` | `() => void` | The connected account clicked **Continue** on the offer selection screen and initiated the application. |  | optional |
++| `defaultFinancingOffer` | `string` | ID of the [FinancingOffer](https://docs.stripe.com/api/capital/financing_offers.md) to display by default. If no matching offer is available, the component displays an error. |  | optional |
+ | `resumeInitiatedApplication` | `boolean` | If true, the component skips the offer selector and resumes an already-initiated application. | false | optional |
+ | `privacyPolicyUrl` | `string` | Absolute URL of a page containing your privacy policy. | `https://stripe.com/privacy` | optional |
+ | `howCapitalWorksUrl` | `string` | Absolute URL of a page with information about the Capital program. | `https://docs.stripe.com/capital/how-capital-for-platforms-works` | optional |
+@@ -159,7 +183,7 @@
+ 
+ | Name | Type | Example value | **Description** |
+ | --- | --- | --- | --- |
+-| `step` | `string` (must be a valid step name) | `business_type` | The unique reference to an onboarding step. |
++| `step` | `string` (must be a valid step name) | `business_details` | The unique reference to a step in the Capital application flow. |
+ 
+ ### Step Names
+ 

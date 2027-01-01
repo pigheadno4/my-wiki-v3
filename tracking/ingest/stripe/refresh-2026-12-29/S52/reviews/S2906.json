@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2906",
+    "stage": "source",
+    "raw_sha256": "73d8008592b98584e026e68d594b7b920dea65543aa0b7c151b460ddf337b996",
+    "result_sha256": "af3fa95b0b815e453286a85c1c4cc83b78403b2d62910ad3678a948764bbfa02",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2906",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage-connection.md",
+    "canonical_url": "https://docs.stripe.com/data/access-data-in-warehouse/cloud-storage/connection",
+    "raw_path": "raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29.md",
+    "raw_sha256": "73d8008592b98584e026e68d594b7b920dea65543aa0b7c151b460ddf337b996",
+    "concept": "stripe-financial-reporting",
+    "source_baseline": "99cdfbb76401154604bb0c4bdc591d77d285e6f92825cfe36d5053bd2b216145",
+    "concept_baseline": "7da427a4aee6e08b081e63c33f57fe891d56f98dd15bccc96ed3c5c463aa4ec5"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2906",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Stripe Data Pipeline Cloud Storage Connection Troubleshooting\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/access-data-in-warehouse/cloud-storage/connection\"\nraw_files:\n  - \"stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29.md\"\n  - \"stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md\"\ntags: [stripe, data-pipeline, cloud-storage]\n---\n\n## December 29, 2026 · Diagnose connection issues with cloud storage\n\nDiagnose an existing Stripe Data Pipeline cloud storage connection by checking the destination and its permissions. For Azure, choose the credential checks that match how the connection authenticates.\n\n- For Azure, verify the Dashboard container and match the resource group and subscription ID to onboarding. For an app registration, check that the Dashboard client secret still exists and hasn’t expired and that the application has both `Storage Blob Data Contributor` and `Reader and Data Access` on the storage account. For a shared access key connection, check that the key still exists.\n- For Google Cloud Storage, match the Dashboard bucket and project and verify the service account’s `Storage Object User`, `Storage Object Creator` and `Storage Insights Collector Service` roles. For Amazon S3, attach the setup permission policy to `stripe-data-pipeline-s3-role` if it’s missing.\n- A non-API-backed table may be absent from an individual load. Check for a `SUCCESS_File` or consult dataset freshness. The 24-hour example applies to `exchange_rates_from_usd` only.\n\nNovember 7, 2026 listed a shared access key check without distinguishing Azure authentication methods and gave 28 hours for `exchange_rates_from_usd` (lines 35–39, 58). December 29, 2026 adds app registration secret and role checks, limits the key check to shared access key connections and gives 24 hours for that example (lines 35–47, 66). The revised example alone does not establish a delivery schedule change.\n\nEvidence — [[raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29|Diagnose connection issues with cloud storage, December 29]] · Azure lines 27–53, especially credential and role checks at 35–47. Common issues line 66 covers missing tables. Google Cloud Storage lines 11–25 and Amazon S3 lines 55–62 cover destination permissions.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Data Pipeline cloud storage connection management\n\nThe November 7, 2026 [[stripe|Stripe]] troubleshooting guide gives provider-specific checks for an existing Data Pipeline cloud storage connection and a separate check for a table missing from a particular load. [Troubleshooting scope](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L5-L9)\n\n| Destination | Checks documented in the troubleshooting guide |\n| --- | --- |\n| Google Cloud Storage | Match the bucket and project to the Data Pipeline Dashboard. In the bucket's permissions, check that the service account has `Storage Object User`, `Storage Object Creator` and `Storage Insights Collector Service`. If unresolved, consult Google Cloud Status and Stripe Support. [GCS checks](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L11-L25) |\n| Azure Blob Storage | Confirm the container named in Data Pipeline exists, the shared access key still exists, and the Resource group and Subscription ID match onboarding. Check Azure Status and contact Stripe Support if needed. The shared access key appears here as a diagnostic check. Follow the separate Azure setup guide for onboarding inputs. [Azure checks](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L27-L45) |\n| Amazon S3 | In IAM, open the permission policy created during setup and verify that `stripe-data-pipeline-s3-role` is listed under **Attached as a permissions policy**. Attach the policy to that role if it is missing. [S3 checks](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L47-L54) |\n\n### Check whether a missing table is due in that load\n\nA non-API-backed table can be absent from a particular load. The guide's example is `exchange_rates_from_usd`, which it says appears every 28 hours. Check the matching success file or dataset freshness for that table. The 28-hour statement applies to the example. The separate file organization guide maps completion markers to table groups. [Missing-table example and checks](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L56-L58)\n\n## Related Pages\n\n- [[source-stripe-data-access-data-in-warehouse-cloud-storage-google-cloud-storage#November 2026 Data Pipeline delivery to Google Cloud Storage|Google Cloud Storage setup]]\n- [[source-stripe-data-access-data-in-warehouse-cloud-storage-azure-blob-storage#November 2026 Data Pipeline delivery to Azure Blob Storage|Azure Blob Storage setup]]\n- [[source-stripe-data-access-data-in-warehouse-cloud-storage-aws-s3-storage#November 2026 Data Pipeline delivery to Amazon S3|Amazon S3 setup]]\n- [[source-stripe-data-access-data-in-warehouse-cloud-storage-file-organization#November 2026 Data Pipeline cloud storage file organization|File organization and completion markers]]\n- [[source-stripe-data-data-pipeline-data-freshness#November 2026 Data Pipeline delivery freshness|Dataset freshness]]\n- [[stripe-financial-reporting#Related routes|Stripe financial reporting routes]]\n\n## Raw Sources\n\n- [[raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29|December 29, 2026 · Diagnose connection issues with cloud storage]]\n\n- [[raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07|November 7, 2026 diagnosing Stripe Data Pipeline cloud storage connection issues]]\n",
+    "quotes": [
+      {
+        "text": "Confirm that the client secret you entered in the Data Pipeline Dashboard still exists and hasn’t expired.",
+        "location": "L39"
+      },
+      {
+        "text": "Confirm that your application has the `Storage Blob Data Contributor` and `Reader and Data Access` roles.",
+        "location": "L45"
+      },
+      {
+        "text": "For example, you can only find your `exchange_rates_from_usd` table every 24 hours.",
+        "location": "L66"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2906-route",
+          "target_path": "wiki/concepts/stripe-financial-reporting.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-data-access-data-in-warehouse-cloud-storage-connection#December 29, 2026 · Diagnose connection issues with cloud storage|Diagnose connection issues with cloud storage]] — Stripe Data Pipeline troubleshooting guide for cloud storage connections, Azure authentication checks and missing tables.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29.md",
+    "raw_sha256": "73d8008592b98584e026e68d594b7b920dea65543aa0b7c151b460ddf337b996",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2906",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The chapter and both standalone answers accurately distinguish Azure authentication methods and preserve the provider-specific checks. The dated comparison correctly identifies the added app registration checks, the conditional shared key check and the example’s change from 28 to 24 hours without inferring a delivery schedule change. Both captures support the unchanged guidance. All three quotes match their cited lines, and the reciprocal route accurately identifies the guide and its scope. No material issues were found.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2906-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:11:28+00:00",
+    "job": "S2906",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "df7f46657f3571a7d62b9828041c7cb590748b0469b43c2ce3acae2357d96b44",
+    "deadline": 165,
+    "bytes": 40586,
+    "thread_sha256": "012839543e09203960d1659699d6c7e864deaea3af9af3726df98a59d99e10f8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17793,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 162,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:44+00:00",
+    "elapsed": 16.068960333010182,
+    "answer": "ddefc29b41597edc57ba0aa34db6ce31b183442d6e4a3ca1840c60fef911b6e8"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:11:28+00:00",
+    "job": "S2906",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "df7f46657f3571a7d62b9828041c7cb590748b0469b43c2ce3acae2357d96b44",
+    "deadline": 165,
+    "bytes": 40586,
+    "thread_sha256": "012839543e09203960d1659699d6c7e864deaea3af9af3726df98a59d99e10f8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17793,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 162,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:44+00:00",
+    "elapsed": 16.068960333010182,
+    "answer": "ddefc29b41597edc57ba0aa34db6ce31b183442d6e4a3ca1840c60fef911b6e8"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 39,
+        "text": "Confirm that the client secret you entered in the Data Pipeline Dashboard still exists and hasn’t expired."
+      },
+      {
+        "line": 45,
+        "text": "Confirm that your application has the `Storage Blob Data Contributor` and `Reader and Data Access` roles."
+      },
+      {
+        "line": 66,
+        "text": "For example, you can only find your `exchange_rates_from_usd` table every 24 hours."
+      }
+    ],
+    "summary": "Diagnose an existing Stripe Data Pipeline cloud storage connection by checking the destination and its permissions. For Azure, choose the credential checks that match how the connection authenticates.",
+    "details": "- For Azure, verify the Dashboard container and match the resource group and subscription ID to onboarding. For an app registration, check that the Dashboard client secret still exists and hasn’t expired and that the application has both `Storage Blob Data Contributor` and `Reader and Data Access` on the storage account. For a shared access key connection, check that the key still exists.\n- For Google Cloud Storage, match the Dashboard bucket and project and verify the service account’s `Storage Object User`, `Storage Object Creator` and `Storage Insights Collector Service` roles. For Amazon S3, attach the setup permission policy to `stripe-data-pipeline-s3-role` if it’s missing.\n- A non-API-backed table may be absent from an individual load. Check for a `SUCCESS_File` or consult dataset freshness. The 24-hour example applies to `exchange_rates_from_usd` only.",
+    "change": "November 7, 2026 listed a shared access key check without distinguishing Azure authentication methods and gave 28 hours for `exchange_rates_from_usd` (lines 35–39, 58). December 29, 2026 adds app registration secret and role checks, limits the key check to shared access key connections and gives 24 hours for that example (lines 35–47, 66). The revised example alone does not establish a delivery schedule change.",
+    "locator": "Azure lines 27–53, especially credential and role checks at 35–47. Common issues line 66 covers missing tables. Google Cloud Storage lines 11–25 and Amazon S3 lines 55–62 cover destination permissions.",
+    "caption": "Stripe Data Pipeline troubleshooting guide for cloud storage connections, Azure authentication checks and missing tables.",
+    "definition": "",
+    "answers": [
+      "For an existing Stripe Data Pipeline connection, check the destination’s configuration and permissions. On Google Cloud Storage, match the Dashboard bucket and project and verify the service account’s three listed roles. On Azure, match the container and onboarding identifiers. If using an app registration, verify that the Dashboard client secret exists and hasn’t expired and that the application has `Storage Blob Data Contributor` and `Reader and Data Access`. If using a shared access key, verify that it still exists. For either Google Cloud Storage or Azure, check provider status and contact Stripe Support if unresolved. On Amazon S3, attach the setup permission policy to `stripe-data-pipeline-s3-role` if missing. If only a table is missing, check `SUCCESS_File` or dataset freshness because non-API-backed tables may skip loads. The 24-hour example is specific to `exchange_rates_from_usd` (December 29, 2026, lines 11–25, 27–53, 55–66).",
+      "On November 7, 2026, the Azure instructions checked for a shared access key without distinguishing authentication methods. On December 29, 2026, they direct app registration users to verify the client secret’s existence and expiry and the application’s `Storage Blob Data Contributor` and `Reader and Data Access` roles. Only shared access key connections get the key check (November lines 35–39, December lines 35–47). The `exchange_rates_from_usd` example changed from 28 hours to 24 hours, without establishing a change in actual delivery timing. The `SUCCESS_File` and dataset freshness checks stayed the same (November line 58, December line 66). Google Cloud Storage checks, Azure container and onboarding checks, provider status and support guidance, and S3 policy attachment instructions also stayed the same (November lines 11–33, 41–54, December lines 11–33, 49–62)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:11:00+00:00",
+    "job": "S2906",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "36b646b71d777d4680d1781211af56f5b140ba0c69dfe7a7fd715ffdb5bb03df",
+    "deadline": 165,
+    "bytes": 34100,
+    "thread_sha256": "261a7afb9be103506761d554822e40a9aae936d53fe064911e80c5e8eaebbffc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16185,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 875,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:28+00:00",
+    "elapsed": 27.339291792130098,
+    "answer": "75b556e2bd4fe68fcf536054cfe4bebe1d5021f3dcd8432d31f58727942d3c28"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:11:00+00:00",
+    "job": "S2906",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "36b646b71d777d4680d1781211af56f5b140ba0c69dfe7a7fd715ffdb5bb03df",
+    "deadline": 165,
+    "bytes": 34100,
+    "thread_sha256": "261a7afb9be103506761d554822e40a9aae936d53fe064911e80c5e8eaebbffc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16185,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 875,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:28+00:00",
+    "elapsed": 27.339291792130098,
+    "answer": "75b556e2bd4fe68fcf536054cfe4bebe1d5021f3dcd8432d31f58727942d3c28"
+  },
+  "source/approved.json": {
+    "job": "S2906",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2906",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Stripe Data Pipeline Cloud Storage Connection Troubleshooting\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/access-data-in-warehouse/cloud-storage/connection\"\nraw_files:\n  - \"stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29.md\"\n  - \"stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md\"\ntags: [stripe, data-pipeline, cloud-storage]\n---\n\n## December 29, 2026 · Diagnose connection issues with cloud storage\n\nDiagnose an existing Stripe Data Pipeline cloud storage connection by checking the destination and its permissions. For Azure, choose the credential checks that match how the connection authenticates.\n\n- For Azure, verify the Dashboard container and match the resource group and subscription ID to onboarding. For an app registration, check that the Dashboard client secret still exists and hasn’t expired and that the application has both `Storage Blob Data Contributor` and `Reader and Data Access` on the storage account. For a shared access key connection, check that the key still exists.\n- For Google Cloud Storage, match the Dashboard bucket and project and verify the service account’s `Storage Object User`, `Storage Object Creator` and `Storage Insights Collector Service` roles. For Amazon S3, attach the setup permission policy to `stripe-data-pipeline-s3-role` if it’s missing.\n- A non-API-backed table may be absent from an individual load. Check for a `SUCCESS_File` or consult dataset freshness. The 24-hour example applies to `exchange_rates_from_usd` only.\n\nNovember 7, 2026 listed a shared access key check without distinguishing Azure authentication methods and gave 28 hours for `exchange_rates_from_usd` (lines 35–39, 58). December 29, 2026 adds app registration secret and role checks, limits the key check to shared access key connections and gives 24 hours for that example (lines 35–47, 66). The revised example alone does not establish a delivery schedule change.\n\nEvidence — [[raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29|Diagnose connection issues with cloud storage, December 29]] · Azure lines 27–53, especially credential and role checks at 35–47. Common issues line 66 covers missing tables. Google Cloud Storage lines 11–25 and Amazon S3 lines 55–62 cover destination permissions.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Data Pipeline cloud storage connection management\n\nThe November 7, 2026 [[stripe|Stripe]] troubleshooting guide gives provider-specific checks for an existing Data Pipeline cloud storage connection and a separate check for a table missing from a particular load. [Troubleshooting scope](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L5-L9)\n\n| Destination | Checks documented in the troubleshooting guide |\n| --- | --- |\n| Google Cloud Storage | Match the bucket and project to the Data Pipeline Dashboard. In the bucket's permissions, check that the service account has `Storage Object User`, `Storage Object Creator` and `Storage Insights Collector Service`. If unresolved, consult Google Cloud Status and Stripe Support. [GCS checks](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L11-L25) |\n| Azure Blob Storage | Confirm the container named in Data Pipeline exists, the shared access key still exists, and the Resource group and Subscription ID match onboarding. Check Azure Status and contact Stripe Support if needed. The shared access key appears here as a diagnostic check. Follow the separate Azure setup guide for onboarding inputs. [Azure checks](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L27-L45) |\n| Amazon S3 | In IAM, open the permission policy created during setup and verify that `stripe-data-pipeline-s3-role` is listed under **Attached as a permissions policy**. Attach the policy to that role if it is missing. [S3 checks](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L47-L54) |\n\n### Check whether a missing table is due in that load\n\nA non-API-backed table can be absent from a particular load. The guide's example is `exchange_rates_from_usd`, which it says appears every 28 hours. Check the matching success file or dataset freshness for that table. The 28-hour statement applies to the example. The separate file organization guide maps completion markers to table groups. [Missing-table example and checks](../../raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07.md#L56-L58)\n\n## Related Pages\n\n- [[source-stripe-data-access-data-in-warehouse-cloud-storage-google-cloud-storage#November 2026 Data Pipeline delivery to Google Cloud Storage|Google Cloud Storage setup]]\n- [[source-stripe-data-access-data-in-warehouse-cloud-storage-azure-blob-storage#November 2026 Data Pipeline delivery to Azure Blob Storage|Azure Blob Storage setup]]\n- [[source-stripe-data-access-data-in-warehouse-cloud-storage-aws-s3-storage#November 2026 Data Pipeline delivery to Amazon S3|Amazon S3 setup]]\n- [[source-stripe-data-access-data-in-warehouse-cloud-storage-file-organization#November 2026 Data Pipeline cloud storage file organization|File organization and completion markers]]\n- [[source-stripe-data-data-pipeline-data-freshness#November 2026 Data Pipeline delivery freshness|Dataset freshness]]\n- [[stripe-financial-reporting#Related routes|Stripe financial reporting routes]]\n\n## Raw Sources\n\n- [[raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29|December 29, 2026 · Diagnose connection issues with cloud storage]]\n\n- [[raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-11-07|November 7, 2026 diagnosing Stripe Data Pipeline cloud storage connection issues]]\n",
+      "quotes": [
+        {
+          "text": "Confirm that the client secret you entered in the Data Pipeline Dashboard still exists and hasn’t expired.",
+          "location": "L39"
+        },
+        {
+          "text": "Confirm that your application has the `Storage Blob Data Contributor` and `Reader and Data Access` roles.",
+          "location": "L45"
+        },
+        {
+          "text": "For example, you can only find your `exchange_rates_from_usd` table every 24 hours.",
+          "location": "L66"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2906-route",
+            "target_path": "wiki/concepts/stripe-financial-reporting.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-data-access-data-in-warehouse-cloud-storage-connection#December 29, 2026 · Diagnose connection issues with cloud storage|Diagnose connection issues with cloud storage]] — Stripe Data Pipeline troubleshooting guide for cloud storage connections, Azure authentication checks and missing tables.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-data-access-data-in-warehouse-cloud-storage-connection-2026-12-29.md",
+      "raw_sha256": "73d8008592b98584e026e68d594b7b920dea65543aa0b7c151b460ddf337b996",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 39,
+          "text": "Confirm that the client secret you entered in the Data Pipeline Dashboard still exists and hasn’t expired."
+        },
+        {
+          "line": 45,
+          "text": "Confirm that your application has the `Storage Blob Data Contributor` and `Reader and Data Access` roles."
+        },
+        {
+          "line": 66,
+          "text": "For example, you can only find your `exchange_rates_from_usd` table every 24 hours."
+        }
+      ],
+      "summary": "Diagnose an existing Stripe Data Pipeline cloud storage connection by checking the destination and its permissions. For Azure, choose the credential checks that match how the connection authenticates.",
+      "details": "- For Azure, verify the Dashboard container and match the resource group and subscription ID to onboarding. For an app registration, check that the Dashboard client secret still exists and hasn’t expired and that the application has both `Storage Blob Data Contributor` and `Reader and Data Access` on the storage account. For a shared access key connection, check that the key still exists.\n- For Google Cloud Storage, match the Dashboard bucket and project and verify the service account’s `Storage Object User`, `Storage Object Creator` and `Storage Insights Collector Service` roles. For Amazon S3, attach the setup permission policy to `stripe-data-pipeline-s3-role` if it’s missing.\n- A non-API-backed table may be absent from an individual load. Check for a `SUCCESS_File` or consult dataset freshness. The 24-hour example applies to `exchange_rates_from_usd` only.",
+      "change": "November 7, 2026 listed a shared access key check without distinguishing Azure authentication methods and gave 28 hours for `exchange_rates_from_usd` (lines 35–39, 58). December 29, 2026 adds app registration secret and role checks, limits the key check to shared access key connections and gives 24 hours for that example (lines 35–47, 66). The revised example alone does not establish a delivery schedule change.",
+      "locator": "Azure lines 27–53, especially credential and role checks at 35–47. Common issues line 66 covers missing tables. Google Cloud Storage lines 11–25 and Amazon S3 lines 55–62 cover destination permissions.",
+      "caption": "Stripe Data Pipeline troubleshooting guide for cloud storage connections, Azure authentication checks and missing tables.",
+      "definition": "",
+      "answers": [
+        "For an existing Stripe Data Pipeline connection, check the destination’s configuration and permissions. On Google Cloud Storage, match the Dashboard bucket and project and verify the service account’s three listed roles. On Azure, match the container and onboarding identifiers. If using an app registration, verify that the Dashboard client secret exists and hasn’t expired and that the application has `Storage Blob Data Contributor` and `Reader and Data Access`. If using a shared access key, verify that it still exists. For either Google Cloud Storage or Azure, check provider status and contact Stripe Support if unresolved. On Amazon S3, attach the setup permission policy to `stripe-data-pipeline-s3-role` if missing. If only a table is missing, check `SUCCESS_File` or dataset freshness because non-API-backed tables may skip loads. The 24-hour example is specific to `exchange_rates_from_usd` (December 29, 2026, lines 11–25, 27–53, 55–66).",
+        "On November 7, 2026, the Azure instructions checked for a shared access key without distinguishing authentication methods. On December 29, 2026, they direct app registration users to verify the client secret’s existence and expiry and the application’s `Storage Blob Data Contributor` and `Reader and Data Access` roles. Only shared access key connections get the key check (November lines 35–39, December lines 35–47). The `exchange_rates_from_usd` example changed from 28 hours to 24 hours, without establishing a change in actual delivery timing. The `SUCCESS_File` and dataset freshness checks stayed the same (November line 58, December line 66). Google Cloud Storage checks, Azure container and onboarding checks, provider status and support guidance, and S3 policy attachment instructions also stayed the same (November lines 11–33, 41–54, December lines 11–33, 49–62)."
+      ]
+    },
+    "review": {
+      "job_id": "S2906",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The chapter and both standalone answers accurately distinguish Azure authentication methods and preserve the provider-specific checks. The dated comparison correctly identifies the added app registration checks, the conditional shared key check and the example’s change from 28 to 24 hours without inferring a delivery schedule change. Both captures support the unchanged guidance. All three quotes match their cited lines, and the reciprocal route accurately identifies the guide and its scope. No material issues were found.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2906-route"
+      ]
+    },
+    "review_sha256": "ddefc29b41597edc57ba0aa34db6ce31b183442d6e4a3ca1840c60fef911b6e8",
+    "worker_sha256": "75b556e2bd4fe68fcf536054cfe4bebe1d5021f3dcd8432d31f58727942d3c28",
+    "baseline": "99cdfbb76401154604bb0c4bdc591d77d285e6f92825cfe36d5053bd2b216145"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "job_id": "api-identity-verification-sessions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/identity/verification_sessions/object",
+  "raw_path": "raw/stripe-api-identity-verification-sessions-object-2026-11-07.md",
+  "raw_sha256": "67de7b104d700e021a4ad7d5e90c708d5b04d00e50b8b3e4f28e5cba7185b2ea",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 61
+    },
+    {
+      "start": 62,
+      "end": 112
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This client secret expires after 24 hours and can only be used once.",
+      "location": "raw/stripe-api-identity-verification-sessions-object-2026-11-07.md:43"
+    },
+    {
+      "text": "The VerificationSession has been invalidated for future submission attempts.",
+      "location": "raw/stripe-api-identity-verification-sessions-object-2026-11-07.md:82"
+    },
+    {
+      "text": "Processing of all the verification checks are complete and successfully verified.",
+      "location": "raw/stripe-api-identity-verification-sessions-object-2026-11-07.md:91"
+    },
+    {
+      "text": "This URL expires after 48 hours and can only be used once.",
+      "location": "raw/stripe-api-identity-verification-sessions-object-2026-11-07.md:106"
+    },
+    {
+      "text": "The user’s verified data.",
+      "location": "raw/stripe-api-identity-verification-sessions-object-2026-11-07.md:112"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Root PSP index routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 535–543, 642–649 and 793–802; targeted VerificationSession/Identity locator search",
+      "finding": "Provides Radar risk, Identity SDK ledger and account document context without a dedicated Stripe Identity lifecycle/object route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acceptable-verification-documents.md",
+      "scope": "Lines 12–37",
+      "finding": "Describes Account status, submission and Connect evidence context, not VerificationSession object fields or front-end credentials."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-account-risk-signals.md",
+      "scope": "Lines 19–47",
+      "finding": "References requesting identity verification as a scoped platform response when using Stripe Identity, without describing the session object."
+    },
+    {
+      "path": "raw/stripe-api-identity-verification-sessions-2026-11-07.md",
+      "scope": "Lines 1–57 (complete)",
+      "finding": "Documents the API family operation paths, named events and general verification-resource role."
+    },
+    {
+      "path": "raw/stripe-identity-verification-sessions-2026-11-07.md",
+      "scope": "Lines 1–242 (complete in 1–83, 84–166 and 167–242)",
+      "finding": "Guide supplies safe handling, retry and redaction flows. Its line 205 says requires_action in a redaction clause while the primary object enum lists requires_input instead; the captures do not reconcile that wording."
+    }
+  ],
+  "findings": [
+    "The object distinguishes user-facing, single-use Stripe.js client_secret (24 hours, user-only, do not store/log/embed in URLs, TLS) from a single-use Stripe redirect URL (48 hours, user-only, do not store/log/email).",
+    "The enum contains canceled, processing, requires_input and verified, with canceled invalidating future attempts and verified indicating successfully completed checks. Processing is not verification. The page says most checks process in less than one minute, not all.",
+    "last_error and the expandable latest report describe processing results. provided_details and verified_outputs are nullable and includable through expand rather than returned by default. Redaction is a distinct nullable field.",
+    "Session identity references include client_reference_id, related Customer, customer-configured Account, and Person tokens. Check types are document, id_number and verification_flow, with a Dashboard token field for the latter.",
+    "The example is a test document session with requires_input and a matching-selfie option. It does not prove all verification checks or successful verification."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current Stripe index routes readers to related Account/KYC/risk material without placing the Identity object and credential lifecycle in a dedicated section. A reader implementing a retry/redirect or checking verification status needs the two different expirations and handling rules, terminal verification semantics and explicit expansion of verified data. The connected guide can supply operations and failure handling in a grouped Identity source.",
+  "proposed_routing": "Add a dedicated Stripe Identity Verification Sessions source under the Stripe provider index, with an object subsection for credentials, state meanings, related roles and expansion. Link the family API and separate lifecycle guide for methods, retries and redaction. Use account documents and Radar as contextual links only.",
+  "uncertainties": [
+    "The capture provides no API version header, rate limit, account access, retry count or full operation prerequisites.",
+    "The primary enum does not contain requires_action; a separate guide uses that wording in a redaction clause, without explaining its relationship to requires_input.",
+    "The object’s hosted/modal credentials, given timing and response sample do not establish a specific user’s eligibility, check completion time, verification or redaction completion."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/identity/verification_sessions/object defines an identity.verification_session (raw lines 31-37) and shows a test-mode document session requiring input with a matching-selfie option (raw lines 9-29). Stripe.js client_secret is single-use and expires after 24 hours. Keep it user-only, out of logs, storage and URLs, and use TLS (raw lines 42-43). The distinct redirect URL is single-use for 48 hours and must stay out of storage, logs and email and be shared only with the user (raw lines 105-106). Status can be canceled, processing, requires_input or verified; canceled invalidates future submissions and verified means all checks completed successfully (raw lines 78-91). Use last_error and the latest report for result detail; provided_details and verified_outputs require expansion. Redaction is a separate nullable field (raw lines 48-55, raw lines 63-67, raw lines 111-112). Customer, Account and Person references and document, ID-number or verification-flow check types are distinct (raw lines 69-76, raw lines 93-109). The object leaves API version, request permissions, exact retries and actual verification outcome unestablished. The Stripe index's account-document and Radar routes provide related context and leave room for a dedicated Identity route.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/identity/verification_sessions/object. Follow wiki/index.md → wiki/stripe-index.md, which routes related account-document and Radar sources but no dedicated Stripe Identity object contract. Add an Identity Verification Sessions entry covering which 24-hour versus 48-hour credential reaches the user (raw lines 42-43, raw lines 105-106), how to separate canceled, pending input, processing and verified (raw lines 78-91), and how to expand result data (raw lines 63-67, raw lines 111-112). Linked modal, lifecycle and check-type docs are navigation outside the factual field definitions (raw lines 42-43, raw lines 78-103). Preserve test fixture, actor association, optional field scope, result sensitivity and uncertainty about the separate guide's requires_action redaction wording versus the object enum. The capture gives no independent version, access or runtime guarantee."
+  }
+}

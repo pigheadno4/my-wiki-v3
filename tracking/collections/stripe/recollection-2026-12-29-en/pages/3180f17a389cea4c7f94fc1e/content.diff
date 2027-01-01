@@ -1,0 +1,69 @@
+--- raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md
+@@ -21,7 +21,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/received_debits/{{RECEIVED_DEBIT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns the `ReceivedDebit` object with the associated ID. Some of the parameters in the response have additional details that are only returned when you add them as values to the `expand[]` parameter. The fields that you can expand have an “Expandable” comment in the following response example. See [Expanding Responses](https://docs.stripe.com/api/expanding_objects.md) to learn more about expanding object responses.
+@@ -39,7 +39,7 @@
+   "amount": 1000,
+   "currency": "usd",
+   "description": "Testing",
+-  // ReceivedCredits are created with a status of either succeeded (approved) or failed
++  // ReceivedDebits are created with a status of either succeeded (approved) or failed
+   // (declined). When failed, no Transaction is created. The failure reason can be found
+   // under "failure_code".
+   "status": "succeeded" | "failed",
+@@ -47,7 +47,7 @@
+   // Can only be ach today
+   "network": "ach",
+   // Information about how the debit was created.
+-  "received_payment_method_details": {
++  "initiating_payment_method_details": {
+     "type": "us_bank_account" | "balance" | "financial_account",
+     // Only set if type is `us_bank_account`.
+     // This contains information of the source external bank account.
+@@ -59,7 +59,7 @@
+     // Only set if type is `financial_account`.
+     // This contains information of the source FinancialAccount.
+     "financial_account": nil | {
+-      "id": "{{DESTINATION_FINANCIAL_ACCOUNT_ID}}"
++      "id": "{{INITIATING_FINANCIAL_ACCOUNT_ID}}"
+     },
+     // Only set if type is `balance`.
+     // This is only set when the source is a Payout.
+@@ -88,15 +88,12 @@
+     // DebitReversals allow you to reverse a ReceivedDebit as long as it's before the reversal_details['deadline']
+     // If reversed, the ReceivedDebit will link to the DebitReversal.
+     "debit_reversal": nil | "{{DEBIT_REVERSAL_ID}}",
+-    "returns_flow": nil | "{{INBOUND_TRANSFER_ID}}",
++    "inbound_transfer": nil | "{{INBOUND_TRANSFER_ID}}",
+   },
+   // nil when status succeeded
+   "failure_code": "insufficient_funds" |
+                   "account_closed" |
+                   "account_frozen",
+-  "failure_message": "The ReceivedDebit could not be completed because the Financial Account doesn't have a sufficient balance available. Please try again using an amount less than or equal to the Financial Account's available balance." |
+-                     "Funds can't be sent or withdrawn from this Financial Account because it has been closed. Please re-open the account, or try again with another Financial Account." |
+-                     "Funds can't be sent or withdrawn from this Financial Account because it has been frozen.",
+   // Transaction created by the ReceivedDebit. Only set for succeeded ReceivedDebits.
+   "transaction": nil | "{{TRANSACTION_ID}}", // Expandable
+ }
+@@ -122,10 +119,10 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/received_debits \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d limit=1 \
+-  -d ending_before={{RECEIVED_DEBIT_ID}}
++  -d "ending_before={{RECEIVED_DEBIT_ID}}"
+ ```
+ 
+ ## Test ReceivedDebits 

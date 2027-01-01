@@ -53,3 +53,11 @@ This concept is grounded in package-qualified release `@stripe/link-cli@0.13.0` 
 - [[source-stripe-agentic-commerce-agents-link-agent-wallet]] — November 2026 product guide for Link Agent Wallet payments, financial insights and Link API authorization.
 
 - [[source-stripe-agentic-commerce-agents-link-agent-wallet-machine-payments]] — November 2026 Link Agent Wallet guide for buyer-side Stripe MPP challenges, SPT approval, retry and continuation handling.
+
+## December 2026 documentation
+
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet-ucp-checkout#December 29, 2026 · Enable in-agent shopping with Link CLI and Universal Commerce Protocol gateway|Enable in-agent shopping with Link CLI and Universal Commerce Protocol gateway]] — December 29, 2026 Stripe guide to invite-only private-preview UCP gateway shopping with Link CLI 1.7.1 or later, sample catalog searches, live checkout commands and checkout completion after customer payment approval.
+
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online#December 29, 2026 · Enable agents to spend|Enable agents to spend]] — December 2026 Link Agent Wallet guide for buyer agents choosing payment credentials, setting buffers before approval and requesting higher approved totals.
+
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet-oauth#December 29, 2026 · Authorize your agent with Link Agent Wallet|Authorize your agent with Link Agent Wallet]] — December 2026 Stripe guide to hosted-agent Link Agent Wallet OAuth registration, approval and token management.

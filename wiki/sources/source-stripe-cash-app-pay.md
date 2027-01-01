@@ -2,14 +2,30 @@
 title: "Stripe: Cash App Pay Payments"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/cash-app-pay"
 raw_files:
+  - "stripe-payments-cash-app-pay-2026-12-29.md"
   - "stripe-payments-cash-app-pay-2026-11-07.md"
   - "stripe-cash-app-pay-2025.md"
 tags: [stripe, wallets, cash-app-pay, us, usd, manual-capture, disputes, off-session-liability, connect, cloning]
 ---
+
+## December 29, 2026 · Cash App Pay payments
+
+US B2C businesses can enable Cash App Pay for domestic USD payments from US customers, including subscriptions. Activation is immediate and subject to review, and Stripe selects which enabled methods to display when you use its front-end products.
+
+- US-territory accounts are excluded. Prohibited merchant category codes are unsupported. Restricted codes require additional information at account creation and may qualify. The transaction minimum is USD 0.50. Cash App sets variable customer limits, and orders below USD 2,000 are an example of how to reduce declines.
+- Mobile checkout redirects customers to Cash App. Desktop customers scan a QR code. Customers have 10 minutes to authenticate in the app. Saved methods can be reused only for the business of record the customer authorized for off-session use. For authorized future on-file payments without customer login, Cash App assigns customer-fraud liability to you.
+
+On 2026-11-07, Stripe described instant provisional access, listed merchants and Connect platforms or marketplaces under account type, and marked Billing supported (lines 12, 20–23, 211–218). On 2026-12-29, Stripe describes immediate activation subject to review, omits the account-type row, retains Connect support and explicitly lists Subscriptions under Billing (lines 12, 18–22, 216–225). Both captures document recurring payment support (2026-11-07 line 111, 2026-12-29 line 110).
+
+Evidence — [[raw/stripe-payments-cash-app-pay-2026-12-29|Cash App Pay payments, December 29]] · 2026-12-29 lines 12–14, 18–27, 98–110, 191–199, 201–225, 230–246 and 276–280
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -34,7 +50,11 @@ Cash App Pay is a reusable US wallet method funded by a customer's Cash App bala
 - A saved Cash App Pay PaymentMethod may be reused for recurring purchases only with the business of record that received the customer's off-session authorization. It cannot be cloned across connected accounts when those accounts are different businesses of record. The May overview additionally instructed platforms to have `cashapp_payments` active on both the platform and relevant connected accounts; November lists Connect support but omits that explicit activation instruction, so the older requirement remains dated, not proven removed. (New raw lines 198-224; old raw lines 165-197.)
 - Bank statements use the `CashApp*` prefix with the merchant/company name. A dynamic `statement_descriptor` for a PaymentIntent, or `payment_intent_data.statement_descriptor` through Checkout/Payment Links, appears in Cash App but not external bank/card statements. Connect charge type and whether a payment method was saved by the platform can change the business-of-record name/descriptor; direct charges use the connected account, while destination/separate charges commonly use the platform subject to the documented `on_behalf_of` and saved-method distinctions. (New raw lines 247-273; old raw lines 157-193.)
 
+- [[source-stripe-api-charges-object#July 2025 Basil Cash App Charge transaction ID]] — 2025-07-30.basil reference. Cash App-assigned identifier on the Charge cashapp method branch.
+
 ## Raw Sources
+
+- [[raw/stripe-payments-cash-app-pay-2026-12-29|December 29, 2026 · Cash App Pay payments]]
 
 - [[raw/stripe-payments-cash-app-pay-2026-11-07|Cash App Pay overview, 2026-11-07]] — full eligibility, capability, refund, dispute, and descriptor capture.
 - [[raw/stripe-cash-app-pay-2025|Cash App Pay overview, 2026-05-07]] — retained earlier overview with traveler, Connect capability and nondelivery dispute-clock wording.

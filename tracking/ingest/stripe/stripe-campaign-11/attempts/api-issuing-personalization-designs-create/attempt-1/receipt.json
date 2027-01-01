@@ -1,0 +1,64 @@
+{
+  "job_id": "api-issuing-personalization-designs-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/personalization_designs/create",
+  "raw_path": "raw/stripe-api-issuing-personalization-designs-create-2026-11-07.md",
+  "raw_sha256": "5a27fa12db588e9df46bedca2d66ae098170ad369aa517e098e9f8975e328f6a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 77
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates a personalization design object.",
+      "location": "raw/stripe-api-issuing-personalization-designs-create-2026-11-07.md:7"
+    },
+    {
+      "text": "Must have a `purpose` value of `issuing_logo`.",
+      "location": "raw/stripe-api-issuing-personalization-designs-create-2026-11-07.md:51"
+    },
+    {
+      "text": "If set to true, will atomically remove the lookup key from the existing personalization design, and assign it to this personalization design.",
+      "location": "raw/stripe-api-issuing-personalization-designs-create-2026-11-07.md:73"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 522–525 and Issuing design search",
+      "finding": "Routes to Issuing risk, without a design creation or key-migration entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 13–20",
+      "finding": "Covers pre-authorization scoring, a separate subject from physical card design."
+    },
+    {
+      "path": "raw/stripe-api-issuing-personalization-designs-object-2026-11-07.md",
+      "scope": "full numbered lines 1–82 under earlier lane assignment",
+      "finding": "Supplies design states and logo constraints, not the create key-transfer behavior."
+    }
+  ],
+  "findings": [
+    "Create requires a physical bundle. Logo and carrier text depend on bundle support; optional logo must reference a File with purpose issuing_logo.",
+    "transfer_lookup_key=true atomically reassigns the lookup key from the old design to the new one.",
+    "Endive fixture illustrates a live-mode design in review and does not demonstrate transfer."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Atomic key migration materially changes existing design lookup, and the exact create prerequisite is absent from current Issuing context.",
+  "proposed_routing": "Add a create and lookup-key transfer subsection under a reviewed Issuing Personalization Designs family route, linked from the Issuing Card/design references.",
+  "uncertainties": [
+    "No conflict behavior without transfer, specific errors, approved or fulfilled card, or actual merchant access was verified."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture https://docs.stripe.com/api/issuing/personalization_designs/create documents authenticated POST /v1/issuing/personalization_designs with example API version 2026-10-28.endive (raw lines 5-19). It requires physical_bundle, and optional logo with issuing_logo purpose and optional carrier text require supporting bundles. Name and lookup key are optional and limited to 200 characters. Preferences concerns use when a design is omitted (raw lines 45-70). With transfer_lookup_key=true, Stripe atomically removes the key from the previous design and assigns it to this design. Returns the created design (raw lines 72-77). The fixture shows live mode and review plus a lookup key omitted by the sample request (raw lines 15-18 and raw lines 23-43). It does not show actual transfer, default key generation, validation errors or fulfillment.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/personalization_designs/create. The Stripe index's Issuing risk route does not answer how to create a physical card design or transfer an existing lookup key at creation. Add a reviewed subsection alongside the design object, retaining the required bundle, capability-qualified artwork, and atomic reassignment (raw lines 47-59 and raw lines 69-77). Nested carrier and preference links are navigation. Preserve version/example and fixture-only review state (raw line 14 and raw lines 23-43). Use the separately read design object for review/fulfillment semantics, and avoid interpreting the example as eligibility, approval or an executed transfer."
+  }
+}

@@ -24,6 +24,8 @@ The 2026-05-06 guide describes SeQura (`sequra`) as a single-use payment method 
 
 The May Checkout compatibility sections label the business location “Europe.” The May Direct API currency mapping lists EUR for ES, and the May method overview explicitly lists Spain as the Stripe account location. Treat these as distinct documented descriptions. The broader Checkout wording leaves actual country eligibility unresolved.
 
+- [[source-stripe-sequra#September 2026 Endive SeQura API support]] — 2026-09-30.endive reference. Dated SeQura API support and separate eligibility.
+
 ## Detail locators
 
 - May raw lines 8–85 cover hosted Checkout, eligibility and fulfillment. Lines 87–568 cover Checkout Sessions API with Elements.

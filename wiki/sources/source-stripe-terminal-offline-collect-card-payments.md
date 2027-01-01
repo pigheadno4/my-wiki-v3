@@ -39,6 +39,8 @@ If you clear app cache or disk storage before offline payments are forwarded, th
 - After forwarding, use `didForwardPaymentIntent`/`onPaymentIntentForwarded` callback to reconcile via custom metadata
 - `offlineDetails` populated only for PaymentIntents confirmed offline
 
+- [[source-stripe-api-payment-methods-object#September 2024 Acacia offline collection details]] — 2024-09-30.acacia reference. Acacia offline collection details on card_present PaymentMethods.
+
 ### offlineBehavior options
 
 | Value | Behavior |
@@ -73,3 +75,18 @@ Wait for `didForwardPaymentIntent`/`onPaymentIntentForwarded` callback. Capture 
 ## Raw Sources
 
 - [[stripe-terminal-offline-collect-card-payments-2025]] — verbatim offline payment collection guide (3434 lines; iOS, Android, React Native, Java, .NET)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-features-operate-offline-collect-card-payments-2026-11-07|terminal/features/operate-offline/collect-card-payments · 2026-11-07]] — Stripe Terminal offline card payment collection for mobile and smart readers on iOS, Android and React Native, Tap to Pay on iPhone, and simulated readers on iOS and Android.
+  - iOS `?terminal-card-present-integration=terminal&reader-type=bluetooth&terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-card-present-integration=terminal&reader-type=bluetooth&terminal-sdk-platform=android` (uncollected)
+  - React Native `?terminal-card-present-integration=terminal&reader-type=bluetooth&terminal-sdk-platform=react-native` (uncollected)
+  - iOS `?terminal-card-present-integration=terminal&reader-type=internet&terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-card-present-integration=terminal&reader-type=internet&terminal-sdk-platform=android` (uncollected)
+  - React Native `?terminal-card-present-integration=terminal&reader-type=internet&terminal-sdk-platform=react-native` (uncollected)
+  - iPhone `?terminal-card-present-integration=terminal&reader-type=tap-to-pay&terminal-sdk-platform=ios` (uncollected)
+  - iOS `?terminal-card-present-integration=terminal&reader-type=simulated&terminal-sdk-platform=ios` (uncollected)
+  - Android `?terminal-card-present-integration=terminal&reader-type=simulated&terminal-sdk-platform=android` (uncollected)

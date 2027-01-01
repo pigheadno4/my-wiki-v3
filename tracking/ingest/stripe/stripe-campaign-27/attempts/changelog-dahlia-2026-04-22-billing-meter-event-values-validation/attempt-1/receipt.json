@@ -1,0 +1,73 @@
+{
+  "job_id": "changelog-dahlia-2026-04-22-billing-meter-event-values-validation",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-04-22/billing-meter-event-values-validation",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md",
+  "raw_sha256": "f135cf5ee3b4bc6b751791ddc23e596b6366715eac525f24731de07588edcdbe",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 161
+    }
+  ],
+  "quotes": [
+    {
+      "text": "rejects billing meter event values with more than 15 significant digits.",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md:9"
+    },
+    {
+      "text": "For the synchronous API, requests with such values now return a 400 error.",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md:9"
+    },
+    {
+      "text": "The value in the event payload can have at most `max_digits` digits. Received `value`.",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md:11"
+    },
+    {
+      "text": "| `meter_event_value_too_many_digits` | Added |",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md:29"
+    },
+    {
+      "text": "include `Stripe-Version: 2026-04-22.preview`",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md:75"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 297-300 and 840-851",
+      "finding": "Indexes usage recording sources and v2 synchronous validation entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "lines 23-44, 67-83 and 89-97",
+      "finding": "The usage source covers pathway split, async handling and separate dimension limits but lacks this exact significant-digit rule and diagnostic code."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-events-event-types.md",
+      "scope": "lines 23-27",
+      "finding": "Maps invalid and missing-meter thin event types, without the precision-limit failure code."
+    }
+  ],
+  "findings": [
+    "The April release rejects usage values exceeding 15 significant digits to prevent precision-loss corruption. Synchronous calls return HTTP 400. Async rejection is documented through v1.billing.meter.error_report_triggered with meter_event_value_too_many_digits (raw lines 5-21).",
+    "The REST table also lists the code in both error_report_triggered and no_meter_found error_types enums; the behavioral prose names only error_report_triggered for this validation path (raw lines 9 and 25-29).",
+    "The REST upgrade uses 2026-04-22.preview. The async event link in the prose uses 2026-04-22.dahlia, while enum references use the preview (raw lines 9, 25-29 and 69-80)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This is a breaking value validation limit with different synchronous and asynchronous surfaces, which are not retrievable as an exact threshold and code in indexed usage/error guides.",
+  "proposed_routing": "Use wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md → Key takeaways for the dated precision rule and rejection split, with exact event-code cross-route under wiki/sources/source-stripe-api-v2-core-events-event-types.md → Trigger and family locators.",
+  "uncertainties": [
+    "No digit-count algorithm for zero padding or exponent forms, synchronous response body/code, delivery timing, or proof of a no_meter_found trigger for the precision violation is provided.",
+    "Preserve the preview upgrade/enum anchors and the Dahlia-versioned event link as written. Linked endpoint and neighboring release histories are navigation in this review."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-04-22/billing-meter-event-values-validation The April 22 release rejects billing meter event values with more than 15 significant digits. The synchronous API returns HTTP 400, while async rejection is reported through `v1.billing.meter.error_report_triggered` with `meter_event_value_too_many_digits` (raw lines 5-21). The table also adds that code to the `reason.error_types[]` schema for `v1.billing.meter.no_meter_found`, without saying that this precision failure triggers that event (raw lines 25-29). The direct REST upgrade is `2026-04-22.preview`, and the prose’s async event link is pinned to `2026-04-22.dahlia` (raw line 9 and raw lines 69-80). The release does not specify digit-count edge cases, a synchronous response body or async event delivery timing.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-04-22/billing-meter-event-values-validation Use `source_required` under `Key takeaways` in `wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md`, cross-routed from `Trigger and family locators` in `wiki/sources/source-stripe-api-v2-core-events-event-types.md`. The existing sources distinguish validation paths but lack the exact 15-significant-digit limit and sync-status/async-code split (raw lines 9-21). The enum placement and upgrade header are direct evidence (raw lines 25-29 and 69-80); the linked endpoint docs and Blik release are navigation (raw lines 9-15 and 159-161). Preserve significant digits, the stated preview version versus event link version, and the distinction between schema membership and documented event trigger."
+  }
+}

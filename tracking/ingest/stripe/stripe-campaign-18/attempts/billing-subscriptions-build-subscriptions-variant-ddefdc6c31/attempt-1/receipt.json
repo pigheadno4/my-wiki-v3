@@ -1,0 +1,118 @@
+{
+  "job_id": "billing-subscriptions-build-subscriptions-variant-ddefdc6c31",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=ios",
+  "raw_path": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md",
+  "raw_sha256": "29149f7611047ccf13735d0771480374b192a5b6d340f08f3ce8d4fb8e075197",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 145
+    },
+    {
+      "start": 146,
+      "end": 285
+    },
+    {
+      "start": 286,
+      "end": 425
+    },
+    {
+      "start": 426,
+      "end": 565
+    },
+    {
+      "start": 566,
+      "end": 705
+    },
+    {
+      "start": 706,
+      "end": 845
+    },
+    {
+      "start": 846,
+      "end": 985
+    },
+    {
+      "start": 986,
+      "end": 1125
+    },
+    {
+      "start": 1126,
+      "end": 1265
+    },
+    {
+      "start": 1266,
+      "end": 1395
+    },
+    {
+      "start": 1396,
+      "end": 1523
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You’ll use the [Mobile Payment Element](https://docs.stripe.com/payments/accept-a-payment.md) to create a custom payment form that you embed in your app.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:24"
+    },
+    {
+      "text": "You must use Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:428"
+    },
+    {
+      "text": "read `subscription.latest_invoice.confirmation_secret.client_secret` and return that value to the front end to confirm the payment.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:432"
+    },
+    {
+      "text": "the final payment status isn’t known when the `PaymentSheet` completes, and instead succeeds or fails later.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:948"
+    },
+    {
+      "text": "When a subscription is canceled, it can’t be reactivated.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:1276"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Build Subscriptions, iOS SDK, In-App Payments and Subscriptions at lines 615, 650, 1695 and 1710",
+      "finding": "Existing Build Subscriptions source describes three web paths. No exact iOS fixed-price subscription variant is indexed."
+    },
+    {
+      "path": "wiki/sources/source-stripe-build-subscriptions.md",
+      "scope": "Three Integration Paths and Key Implementation Notes lines 13–36",
+      "finding": "Shared flexible billing and subscription provisioning are covered with hosted/embedded/web Elements paths; native PaymentSheet, invoice confirmation secret and ephemeral customer credentials are missing."
+    },
+    {
+      "path": "wiki/concepts/stripe-ios-sdk.md",
+      "scope": "Overview, fulfillment and PaymentSheet lines 8–20 and 39–45",
+      "finding": "Documents iOS deployment minima by pinned versions, which qualifies the raw's general iOS 13 claim, and verifies existing PaymentIntent UI and delayed completion boundary at concept level."
+    },
+    {
+      "path": "wiki/concepts/stripe-inapp-payments.md",
+      "scope": "Digital goods routes lines 109–113",
+      "finding": "External app-to-web flows use Safari and Universal Links with separate geography/policy scope. The native PaymentSheet return instructions here concern a different integration."
+    }
+  ],
+  "findings": [
+    "Full native iOS fixed-price subscription guide. Model Product/Price/Customer on the server, create with default_incomplete, return latest invoice confirmation_secret.client_secret and ephemeral customer key to PaymentSheet, and save default on successful payment if configured. Flexible mode requires Basil 2025-06-30 or later.",
+    "Native return uses a custom URL scheme and forwards to SDK; this route says no Universal Links. Delayed methods can complete the sheet before final success. Verify webhook signatures and track access with subscription changes, invoice payment and product/entitlement state; cancellation cannot be reactivated.",
+    "The guide qualifies digital goods consumed in-app with Apple IAP rule and exceptions. Optional Apple Pay setup and recurring request version gates are distinct. Later preview examples have Accounts v2/customer_account and Customers v1/customer branches.",
+    "The guide's generic iOS 13 statement does not resolve pinned SDK version support. It says inactive in prose but actual create status example is incomplete; pricing and optional preview sample shapes are illustrative."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Native first-payment and customer credential handling, redirect callback, delayed-payment and App Store scope require a retrieval route beyond the existing web subscription summary.",
+  "proposed_routing": "Add a separately scoped iOS PaymentSheet variant to source-stripe-build-subscriptions and link from Stripe Subscriptions and Stripe In-App Payments. Keep Apple app-to-web and SDK version routes separate, and link exact preview/cancellation/webhook sections.",
+  "uncertainties": [
+    "No demonstrated production charge, SDK build, permanent store eligibility or invoice/entitlement outcome. The preview payload samples are not independently verified and client/server keys differ. Webhook prose requires signatures while sample includes an unsigned branch."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=ios documents fixed-price subscriptions using native iOS PaymentSheet. It models Product, Price and Customer and discusses App Store IAP restrictions for digital goods plus exceptions (raw lines 21-48). Server creates default_incomplete, expands latest_invoice.confirmation_secret and returns its client secret, with ephemeral customer credentials in the example. Saving the method on successful payment is optional configuration; flexible mode requires 2025-06-30.basil or later (raw lines 426-445 and raw lines 864-901). The prose says inactive but the response is incomplete (raw line 447 and raw line 856). PaymentSheet confirms the first PaymentIntent, handles SCA and may complete before final status with delayed methods. Native redirects use a custom scheme, SDK callback and configured returnURL (raw lines 903-958 and raw lines 1017-1022). Use verified webhooks and product/subscription status for access; a canceled subscription cannot reactivate (raw lines 1136-1230 and raw lines 1272-1276). Recurring Apple Pay and optional plan changes/preview have separate scope (raw lines 1024-1106 and raw lines 1300-1431). No production charge or specific storefront, SDK or account eligibility is proven.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=ios. The Stripe provider's Build Subscriptions source covers three web paths; the In-App Payments concept separately covers app-to-web digital-goods return. This full native guide adds factual server/create/confirmation and PaymentSheet credential and callback contracts (raw lines 426-442, raw lines 864-901 and raw lines 946-1022). Route through the existing Build Subscriptions source, Stripe Subscriptions and In-App Payments. Preserve the dated App Store exceptions, SDK minimum versus actual pinned release, incomplete versus inactive wording and delayed status/verified webhook boundary (raw line 27, raw line 154, raw line 447, raw line 856, raw line 948 and raw lines 1136-1175). The guide's linked deferred integration and outside Apple policies are navigation."
+  }
+}

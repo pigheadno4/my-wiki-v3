@@ -1,0 +1,67 @@
+{
+  "job_id": "api-payment-method-domains-validate",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_method_domains/validate",
+  "raw_path": "raw/stripe-api-payment-method-domains-validate-2026-11-07.md",
+  "raw_sha256": "9be0b52f3e98591ed9ecc7147a4b8a34070e9ec15cce31f0739dc3aee3b4e127",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 53
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The payment method doesn’t appear in Elements or Embedded Checkout for this domain until it is active.",
+      "location": "raw/stripe-api-payment-method-domains-validate-2026-11-07.md:7"
+    },
+    {
+      "text": "complete the required registration steps specific to the payment method",
+      "location": "raw/stripe-api-payment-method-domains-validate-2026-11-07.md:9"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-payment-method-domains-validate-2026-11-07.md:18"
+    },
+    {
+      "text": "\"enabled\": true,",
+      "location": "raw/stripe-api-payment-method-domains-validate-2026-11-07.md:32"
+    },
+    {
+      "text": "Returns the updated payment method domain object.",
+      "location": "raw/stripe-api-payment-method-domains-validate-2026-11-07.md:53"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 442",
+      "finding": "Indexes the existing Payment Method Domain registration guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-pmd-registration.md",
+      "scope": "lines 14-38",
+      "finding": "Provides surface, top-level/subdomain, test/live and create/disable guidance without the method validation recovery operation."
+    }
+  ],
+  "findings": [
+    "A method can stay inactive on an existing domain when additional registration requirements were unmet. It is hidden there in Elements and Embedded Checkout until active.",
+    "Complete the payment-method-specific work and validate the existing domain with a secret-key POST. The required ID identifies the domain and the updated object is returned.",
+    "The test fixture separates domain enabled from individual method status and shows active methods without documenting their prior states."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing registration routing covers creation and domain enable/disable. It lacks the remedy for individual method activation after method-specific requirements have been met.",
+  "proposed_routing": "Add the validation prerequisite and operation to wiki/sources/source-stripe-pmd-registration.md alongside domain creation and enable/disable.",
+  "uncertainties": [
+    "No per-method steps, eligibility or error/status details for unsuccessful validation are enumerated. The test fixture cannot establish live rendering, prior method state or eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_method_domains/validate says that when an additional registration requirement was unmet at domain creation, the affected method remains inactive and absent in Elements or Embedded Checkout on that domain. Complete the method-specific registration work before validating the existing domain (raw lines 5-9). Its secret-key POST /v1/payment_method_domains/{id}/validate example uses Stripe-Version 2026-10-28.endive (raw lines 13-19), requires the domain ID, and returns the updated domain object (raw lines 46-53). The test-mode fixture shows enabled=true and active Apple Pay, Google Pay, Link and PayPal statuses (raw lines 23-43). It does not show which steps are required for a given method, failure codes or actual live display.",
+    "Q2": "https://docs.stripe.com/api/payment_method_domains/validate should be source_required for wiki/sources/source-stripe-pmd-registration.md under Dashboard and API registration. The existing guide explains domain creation and toggling domain-wide enabled status. This capture gives direct evidence for individual-method inactivity, the prerequisite to complete additional steps, and the exact validate action (raw lines 5-9, 13-19 and 46-53). The guide link at raw line 11 supports navigation. A later summary should distinguish domain enabled and per-method active, keep coverage scoped to the named embedded surfaces, and leave method-specific requirements, errors and live checkout rendering unresolved."
+  }
+}

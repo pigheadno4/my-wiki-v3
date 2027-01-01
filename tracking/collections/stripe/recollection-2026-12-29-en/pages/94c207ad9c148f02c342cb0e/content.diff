@@ -1,0 +1,69 @@
+--- raw/stripe-radar-risk-settings-2026-11-07.md
++++ raw/stripe-radar-risk-settings-2026-12-29.md
+@@ -40,6 +40,18 @@
+ 
+ You can find the following controls on the [risk controls](https://dashboard.stripe.com/settings/radar/risk-controls) page in the Dashboard.
+ 
++### Roll out a risk control gradually
++
++Use traffic allocation to set the percentage of matches that a supported risk control acts on. Start with a low percentage and monitor results before increasing it. You can change the allocation at any time to expand or roll back the rollout.
++
++For example, at 5% allocation, a blocking control blocks approximately 5% of the payments that match it. At 100%, the control applies to every match.
++
++Radar assigns all attempts for the same transaction to the same allocation bucket, so retries don’t change whether the control applies. See how [Radar groups retries](https://docs.stripe.com/radar/rules.md#roll-out-a-rule-gradually).
++
++To monitor a control without enforcing it, set the allocation to 0% (shadow mode). Radar reports matches without applying the control’s action. Other rules and risk controls can still act on those matches.
++
++To change the percentage, open the control on the **Risk controls** page. Click **Adjust traffic allocation**, select a percentage, then click **Apply**.
++
+ ### Fraudulent card payments 
+ 
+ This risk control blocks payments that Stripe Radar determines are likely fraudulent, even when those payments are unlikely to result in a dispute or early fraud warning. Rather than waiting for issuer reports or chargebacks, it acts at the time of payment, stopping fraud before it completes.
+@@ -60,7 +72,7 @@
+ 
+ This risk control uses the [early fraud warning score](https://docs.stripe.com/radar/risk-settings.md#early-fraud-warning-score) and determines which payments are likely to result in an [early fraud warning](https://docs.stripe.com/disputes/measuring.md#early-fraud-warnings). Radar determines the threshold based on your risk preferences, and maximizes conversion while preventing the risk of entering [monitoring programs](https://docs.stripe.com/disputes/monitoring-programs.md).
+ 
+-This control is available on the **Balanced** and **Maximize protection** risk settings. We recommend turning on this setting if you’re in a card brand monitoring program, which counts early fraud warnings toward the [VAMP monitoring program](https://docs.stripe.com/disputes/monitoring-programs.md#VAMP).
++This control is available on the **Balance risk and revenue** and **Maximize protection** risk settings. We recommend turning on this setting if you’re in a card brand monitoring program, which counts early fraud warnings toward the [VAMP monitoring program](https://docs.stripe.com/disputes/monitoring-programs.md#VAMP).
+ 
+ ### Adaptive 3DS
+ 
+@@ -88,8 +100,6 @@
+ 
+ You can monitor performance and review information about blocked payments on the [risk controls page](https://dashboard.stripe.com/settings/radar/risk-controls) in the Dashboard. You can also simulate how this risk control would have affected past payments to better understand the impact on conversion and fraud prevention.
+ 
+-For information about refund abuse controls, see [Refund abuse prevention](https://docs.stripe.com/radar/refund-abuse.md). 
+-
+ ## Radar scores
+ 
+ Radar scores are numerical signals that represent the likelihood of fraud or abuse for a payment. You can use scores to write custom [Radar rules](https://docs.stripe.com/radar/rules.md) or to understand why a payment was blocked. Some scores also contribute to an [overall risk level](https://docs.stripe.com/radar/risk-settings.md#risk-levels), which summarizes risk as a single signal.
+@@ -122,9 +132,9 @@
+ 
+ Stripe Radar assigns each payment a numerical fraudulent dispute score between 0 and 99. This score represents the likelihood that a payment results in a fraudulent dispute, where 0 is the lowest likelihood and 99 is the highest.
+ 
+-> Fraudulent dispute scores apply to card, ACH Direct Debit, and SEPA Direct Debit payments.
+-
+-If you want to block payments based on the fraudulent dispute score, you can write custom rules on `:fraudulent_dispute_score:`.
++> Fraudulent dispute scores apply to card, ACH Direct Debit, and SEPA Direct Debit payments. For card payments, the score estimates the likelihood of a fraudulent dispute. For bank payments, it estimates the likelihood of a customer-initiated return. Bank payment scoring is in [private preview](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md).
++
++Use `:fraudulent_dispute_score:` in custom rules to block payments based on this score. Blocking payments is available for all supported payment methods. For bank payments, you can also create rules to reroute payments based on the score. Rerouting is in [private preview](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md).
+ 
+ ### Early fraud warning score 
+ 
+@@ -133,6 +143,16 @@
+ > Early fraud warning scores apply to card payments only.
+ 
+ If you want to block payments based on the early fraud warning score, you can write custom rules on `:early_fraud_warning_score:`.
++
++### Bank-initiated return score (Private preview)
++
++Stripe Radar assigns each payment a numerical bank-initiated return score between 0 and 99. This score represents the likelihood that a payment results in a bank-initiated return, where 0 is the lowest likelihood and 99 is the highest.
++
++Bank debits fail differently from cards. A card decline is immediate, but a bank debit can appear to succeed and then return days later because the account had insufficient funds, was closed, or was mistyped. These bank-initiated returns mean the account can’t fund this payment. Customer-initiated returns—where your customer tells their bank a debit was unauthorized—are a separate risk handled by Radar’s fraud tools.
++
++Bank-initiated return scores apply to ACH Direct Debit (through the `us_bank_account` payment method type) and SEPA Direct Debit payments only. SEPA is currently only available for merchants processing bank payments on Stripe. The legacy `ach_debit` payment method type isn’t supported.
++
++Use `:bank_initiated_return_score:` in custom rules to [reroute payments](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) based on their bank-initiated return score.
+ 
+ ### Risk score (Classic risk) 
+ 

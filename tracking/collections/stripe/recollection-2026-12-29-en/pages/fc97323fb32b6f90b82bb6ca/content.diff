@@ -1,0 +1,20 @@
+--- raw/stripe-sources-best-practices-2026-11-07.md
++++ raw/stripe-sources-best-practices-2026-12-29.md
+@@ -17,7 +17,7 @@
+ 
+ ## Typical flow for card payments
+ 
+-In a typical checkout flow for [card payments](https://docs.stripe.com/sources.md) (excluding 3D Secure), your integration collects the card information and creates a source, and uses it to make a charge request. Because it requires no additional action from the customer and card payments provide synchronous confirmation, we can immediately confirm if the payment is successful and that the funds are guaranteed—using *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) isn’t necessary.
++In a typical checkout flow for [card payments](https://docs.stripe.com/sources.md) (excluding 3D Secure), your integration collects the card information and creates a source, and uses it to make a charge request. Because it requires no additional action from the customer and card payments provide synchronous confirmation, we can immediately confirm if the payment is successful and that the funds are guaranteed—using *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) isn’t necessary.
+ 
+ ## The required use of webhooks
+ 
+@@ -53,7 +53,7 @@
+ 
+ Delivery of the `source.chargeable` webhook charges the Source. When receiving the webhook, retrieve your internal order representation by a look-up based on the received source ID and verify that the order is awaiting a payment.
+ 
+-When making a charge request, use your internal order ID as an [idempotency key](https://docs.stripe.com/api.md#idempotent_requests) to avoid any possible race condition. Additionally, if the source is reusable and you want to reuse it, make sure to attach it to a [Customer](https://docs.stripe.com/api.md#customers) before charging it. Refer to the [Single-use or reusable](https://docs.stripe.com/sources.md#single-use-or-reusable) and [Sources & Customers](https://docs.stripe.com/sources/customers.md) guides to learn more about how to handle single-use and reusable Sources and how they interact with *Customers* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments).
++When making a charge request, use your internal order ID as an [idempotency key](https://docs.stripe.com/api.md#idempotent_requests) to avoid any possible race condition. Additionally, if the source is reusable and you want to reuse it, make sure to attach it to a [Customer](https://docs.stripe.com/api.md#customers) before charging it. Refer to the [Single-use or reusable](https://docs.stripe.com/sources.md#single-use-or-reusable) and [Sources & Customers](https://docs.stripe.com/sources/customers.md) guides to learn more about how to handle single-use and reusable Sources and how they interact with *Customers* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments).
+ 
+ Similarly to source creation, record the charge ID on your internal order representation so that you can retrieve the order when you receive and process `charge.succeeded` webhooks.
+ 

@@ -1,0 +1,41 @@
+--- wiki/sources/source-stripe-payment-line-items.md
++++ wiki/sources/source-stripe-payment-line-items.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/payment-line-items"
+ raw_files:
++  - "stripe-changelog-clover-2025-09-30-product-data-unit-label-2026-11-07.md"
+   - "stripe-changelog-basil-2025-04-30-payment-line-items-2026-11-07.md"
+   - "stripe-payments-payment-line-items-2026-11-07.md"
+   - "stripe-payment-line-items-2026.md"
+@@ -24,12 +25,22 @@
+ - November lists Visa Product 3 for Purchasing, Corporate and Business cards, versus Mastercard Level 3 for Purchasing and Corporate cards. It retains Business, Purchasing and Corporate in the Level 2 column. May used generic card-type rows for Level 2 and Level 3/Product 3.
+ - November revises Visa exclusion codes, extends Mastercard’s `3000–3299` exclusion range to `3000–3350` for L2 and L3, and lists separate Product 3 exclusions for federal-government-issued Visa GSA T&E Corporate and Purchasing cards at specified MCCs. Read the dated network tables for the exact codes and sales-tax requirements. The industry-to-MCC examples are a separate lookup.
+ 
++- [[raw/stripe-changelog-basil-2025-07-30-increase-payment-line-items-limit-to-200-2026-11-07]] — 2025-07-30.preview reference. Dated preview PaymentIntent line-item limit of 200.
++
+ ## Minimum fields and validation
+ 
+ - **Payment Intents API, Level 2.** Send transaction tax in `amount_details[tax][total_tax_amount]` and the order reference in `payment_details[order_reference]` for the documented Level 2 program.
+ - **Payment Intents API, Level 3/Product 3.** Include order reference and per-item product name, unit cost, quantity, product code and unit of measure. November explicitly permits transaction-level tax or per-item tax for L3, although the per-item field row still labels tax required. The field notes prohibit combining those two placements. May’s minimum-field table names per-item tax, but its request examples already show how to pass transaction-level tax. Report actual sales tax, including zero when none was collected.
+ - **Checkout Sessions API.** Checkout populates Level 2 tax and order reference from line items. Its documented Level 3 inputs are Checkout line-item quantity, price unit amount and product, and product name and unit label. These are Checkout fields.
+ - **Validation versus eligibility.** Network MCC and tax requirements affect savings eligibility without causing a corresponding Stripe API rejection. Stripe returns HTTP 400 for an arithmetic mismatch by default. Set `amount_details.enforce_arithmetic_validation: false` per request to proceed with an `amount_details.error` when arithmetic fails. Stripe withholds mismatched card line-item data from the networks, removing L2/L3 qualification. Payment status and any realized savings are separate outcomes.
++
++### September 2025 Clover inline product unit labels
++
++The September 30, 2025 Clover release adds `unit_label` to inline `price_data.product_data` for a product’s unit of measurement. The REST table lists [[source-stripe-api-checkout-sessions-create|Checkout Session Create]] and Payment Link Create under `line_items[]`, Invoice Add Lines and Update Lines under `lines[]`, and Invoice Line Item Update directly under `price_data.product_data`. Checkout Session Update appears separately in the [[raw/stripe-changelog-clover-2025-09-30-add-product-data-unit-label-preview-2026-11-07|September preview table]] and has no row in this Clover table. The direct API upgrade pins `Stripe-Version: 2025-09-30.clover`.
++
++The Impact section also mentions PaymentIntent, but the REST change table supplies no corresponding `product_data.unit_label` path. The direct PaymentIntent unit-of-measure inputs in the dated guide have their own scope. The .NET table has no separately labeled Invoice Update Lines binding. Stripe cites the unit of measurement as a card-network Level 2/Level 3 program requirement. The change note provides no universal API requiredness, rejection behavior, or qualification or savings result.
++
++- [[source-stripe-products-prices#September 2025 preview inline product unit labels]] — Compare the separately versioned preview request matrix, which also lists Checkout Session Update.
+ 
+ ## PaymentIntent operations and field limits
+ 
+@@ -83,6 +94,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-clover-2025-09-30-product-data-unit-label-2026-11-07|September 30, 2025 Clover inline product unit labels changelog]]
+ - [[raw/stripe-changelog-basil-2025-04-30-payment-line-items-2026-11-07|April 30, 2025 payment line items preview changelog]]
+ - [[raw/stripe-payments-payment-line-items-2026-11-07|November 7, 2026 payment line items guide]] — full capture (717 lines).
+ - [[raw/stripe-payment-line-items-2026|May 11, 2026 payment line items guide]] — full capture (826 lines).

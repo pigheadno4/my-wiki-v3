@@ -1,0 +1,385 @@
+--- raw/stripe-js-custom-checkout-2026-11-07.md
++++ raw/stripe-js-custom-checkout-2026-12-29.md
+@@ -8,7 +8,7 @@
+ 
+ ## Initialize the Checkout Elements SDK
+ 
+-`stripe.initCheckoutElementsSdk(options?: object)`
++`stripe.initCheckoutElementsSdk(options: object)`
+ 
+ This method initializes Checkout for [Checkout elements](https://docs.stripe.com/payments/quickstart-checkout-sessions.md) integrations, where you compose individual Elements on your checkout page.
+ 
+@@ -19,7 +19,7 @@
+     - `elementsOptions`
+       A set of options to configure Elements created with Checkout.
+       - `appearance`
+-        Match the design of your site with the [appearance option](https://docs.stripe.com/elements/appearance-api.md).
++        Match the design of your site with the [appearance option](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements).
+ The layout of each Element stays consistent, but you can modify colors, fonts, borders, padding, and more.
+       - `loader`
+         Display skeleton loader UI while waiting for Elements to fully load after they're mounted.
+@@ -46,7 +46,7 @@
+         Whether Adaptive Pricing can be used with this integration. Default is `false`.
+ [Additional setup](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing.md?payment-ui=embedded-components) is required before you can use Adaptive Pricing with Checkout elements.
+     - `defaultValues`
+-      If customer details are already known, this option may be passed to prefill the Checkout Session and related elements.
++      If customer details are already known, this option may be passed to prefill the Checkout Session and related elements. For example, use `billingAddress: {name: 'Jenny Rosen'}` to prefill only the billing name.
+       - `billingAddress`
+         The Customer's billing address.
+         - `name`
+@@ -96,7 +96,7 @@
+ 
+ ## Initialize the Embedded form SDK
+ 
+-`stripe.initCheckoutFormSdk(options?: object)`
++`stripe.initCheckoutFormSdk(options: object)`
+ 
+ This method initializes Checkout for [embedded form](https://docs.stripe.com/elements/embeddable-payment-form.md) integrations, where a single form handles payment, address, and other elements.
+ 
+@@ -105,7 +105,7 @@
+     - `clientSecret`
+       The Checkout Session [client secret](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-client_secret) or a promise that resolves to the client secret.
+     - `appearance`
+-      Match the design of your site with the [appearance option](https://docs.stripe.com/elements/appearance-api.md).
++      Match the design of your site with the [appearance option](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=checkout-form).
+ The layout stays consistent, but you can modify colors, fonts, borders, padding, and more.
+ Note: `rules` are not supported in the embedded form.
+     - `loader`
+@@ -120,7 +120,7 @@
+       - `enableSave`
+         Toggle if the embedded form collects consent to save a customer's payment methods. Default is `'auto'`.
+     - `defaultValues`
+-      If customer details are already known, you can pass this option to prefill the Checkout Session and the embedded form.
++      If customer details are already known, you can pass this option to prefill the Checkout Session and the embedded form. For example, use `billingAddress: {name: 'Jenny Rosen'}` to prefill only the billing name.
+       - `billingAddress`
+         The Customer's billing address.
+         - `name`
+@@ -300,7 +300,11 @@
+ 
+ `actions.updatePhoneNumber(phoneNumber: nullable string)`
+ 
+-Use this method to update the Customer's phone number. If your integration uses the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md), the phone number is collected directly from the wallet and the value set by `updatePhoneNumber` is not used for express checkout payments.
++Updates the customer's phone number. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session.
++
++If your integration uses the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md), the phone number is collected directly from the wallet and the value set by `updatePhoneNumber` isn't used for express checkout payments.
++
++Use this method when you collect a phone number outside an Address Element. If you set a phone number with this method and an Address Element is mounted and collecting a phone number when you call [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md), confirmation fails because both sources provide a phone number. Pass `null` to clear a previously set phone number before using the Address Element's value.
+ 
+ - `phoneNumber`
+   The Customer's phone number.
+@@ -443,7 +447,9 @@
+     - `phoneNumber`
+       The Customer's phone number.
+ 
+-If provided, this value overrides any values previously set using [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md).
++Requires `phone_number_collection.enabled` to be `true` on the Checkout Session.
++
++If no Address Element is mounted and collecting a phone number, this value overrides any value previously set using [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md). Otherwise, omit this option. Checkout uses the phone number collected by the Address Element automatically.
+     - `billingAddress`
+       The Customer's billing address.
+ 
+@@ -586,9 +592,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+       - `durationInMonths`
+-        If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++        If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+     - `percentOff`
+       An integer representing the discount amount as a percentage.
++    - `amountOff`
++      The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+ 
+ - `email`
+   The Customer's email address.
+@@ -602,6 +610,8 @@
+   A list of items the customer is purchasing.
+     - `id`
+       Unique identifier for the object.
++    - `priceId`
++      The ID of the Price or Plan backing the line item.
+     - `subtotal`
+       Total before any discounts or exclusive taxes are applied.
+       - `amount`
+@@ -657,6 +667,8 @@
+       An array of image URLs for the line item. Specify [images](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data-images) on the Product when creating the Checkout Session.
+     - `quantity`
+       The quantity of products being purchased.
++    - `isRemovable`
++      Whether the customer can remove the line item.
+     - `discountAmounts`
+       The amount of discount calculated per discount for this line item.
+       - `amount`
+@@ -674,9 +686,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+         - `durationInMonths`
+-          If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++          If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+       - `percentOff`
+         An integer representing the discount amount as a percentage.
++      - `amountOff`
++        The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+     - `taxAmounts`
+       The amount of tax calculated per tax rate for this line item.
+       - `amount`
+@@ -684,7 +698,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -702,12 +716,11 @@
+ bills the quantity set when adding it to a subscription.
+ `metered` aggregates the total usage based on usage records.
+     - `adjustableQuantity`
+-      Configuration for this item's quantity to be adjusted by the
+-customer during checkout.
++      Configuration for the customer to adjust this item's quantity during Checkout. This value is `null` when the customer can't adjust the quantity.
+       - `maximum`
+-        The maximum quantity the customer can purchase for the Checkout Session.
++        The maximum quantity the customer can purchase.
+       - `minimum`
+-        The minimum quantity the customer can purchase for the Checkout Session.
++        The minimum quantity the customer can purchase.
+ 
+ - `livemode`
+   Has the value `true` if the object exists in live mode or the value `false` if the object exists in a sandbox.
+@@ -823,6 +836,58 @@
+         Four-digit number representing the card's expiration year.
+       - `last4`
+         The last four digits of the card.
++    - `usBankAccount`
++      US bank account details. Present only when `type` is `us_bank_account`; otherwise, this field is omitted.
++      - `accountHolderType`
++        The type of account holder. One of `individual` or `company`.
++      - `accountType`
++        The type of bank account. One of `checking` or `savings`.
++      - `bankName`
++        The name of the bank.
++      - `last4`
++        The last four digits of the bank account number.
++    - `sepaDebit`
++      SEPA Direct Debit details. Present only when `type` is `sepa_debit`; otherwise, this field is omitted.
++      - `bankCode`
++        The bank code of the bank account.
++      - `branchCode`
++        The branch code of the bank account.
++      - `country`
++        The two-letter country code of the bank account ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
++      - `last4`
++        The last four digits of the bank account number.
++    - `bacsDebit`
++      Bacs Direct Debit details. Present only when `type` is `bacs_debit`; otherwise, this field is omitted.
++      - `last4`
++        The last four digits of the bank account number.
++      - `sortCode`
++        The sort code of the bank account.
++    - `auBecsDebit`
++      BECS Direct Debit details. Present only when `type` is `au_becs_debit`; otherwise, this field is omitted.
++      - `bsbNumber`
++        The Bank State Branch (BSB) number of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++    - `nzBankAccount`
++      New Zealand bank account details. Present only when `type` is `nz_bank_account`; otherwise, this field is omitted.
++      - `accountHolderName`
++        The name of the account holder.
++      - `bankCode`
++        The bank code of the bank account.
++      - `bankName`
++        The name of the bank.
++      - `branchCode`
++        The branch code of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++      - `suffix`
++        The suffix of the bank account number.
++    - `cardArt`
++      Card art details. Present only when `type` is `card` and card art is available; otherwise, this field is omitted.
++      - `cardArtUrl`
++        The URL of the card art image.
++      - `programName`
++        The name of the card program associated with the card art.
+ 
+ - `shipping`
+   The selected shipping option, if any.
+@@ -859,7 +924,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -961,7 +1026,7 @@
+     - `minorUnitsAmount`
+       An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `inclusive`
+-      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+     - `displayName`
+       A user-facing description of the tax.
+     - `percentage`
+@@ -989,13 +1054,13 @@
+       - `minorUnitsAmount`
+         An integer representing the subtotal amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxExclusive`
+-      The sum of all [exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the exclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+         An integer representing the exclusive tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxInclusive`
+-      The sum of all [inclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [inclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the inclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+@@ -1148,7 +1213,7 @@
+             - `postalCode`
+               The postal code or ZIP code, also known as PIN code in India.
+     - `layout`
+-      Specify the layout for the Payment Element. If you only pass a layout type (`'accordion'` or `‘tabs’`) without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
++      Specify the layout for the Payment Element: `'auto'`, `'accordion'`, or `'tabs'`. With `'auto'`, Stripe selects the layout automatically. If you only pass a layout type without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
+ 
+ An object can also be passed to specify the layout with additional configuration.
+       - `type`
+@@ -1182,7 +1247,7 @@
+ You can override the default order in which payment methods are displayed in the Payment Element with a list of payment method types.
+ 
+ If the associated Checkout Session has payment method types not specified in `paymentMethodOrder`, they will be displayed
+-after the payment methods you specify. If you specify payment method types not on the associated PaymentIntent, they will be ignored.
++after the payment methods you specify. If you specify payment method types not on the associated Checkout Session, they will be ignored.
+     - `readOnly`
+       Applies a read-only state to the Payment Element so that payment details can’t be changed. Default is false.
+ 
+@@ -1292,6 +1357,14 @@
+         Specify your own [Google Maps API key](https://developers.google.com/maps/documentation/javascript/places#add-places-api-to-the-api-keys-api-restrictions-list) with it.
+ 
+ **Only needs to be passed in when `autocomplete.mode` is set to `google_maps_api`.**
++    - `fields`
++      Controls which fields appear in the Billing Address Element.
++      - `phone`
++        Set to `always` to display a required phone field. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session. The default is `auto`. Both `auto` and `never` hide the phone field.
++
++Only one Address Element can collect a phone number at a time. When the Element is mounted and collecting a phone number, Checkout uses its value automatically. Don't also call [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md) or pass `phoneNumber` to [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md).
++
++The phone field is required when displayed. Don't pass `validation.phone.required` when creating or updating the Element.
+ 
+ ### Example
+ 
+@@ -1351,6 +1424,14 @@
+         Specify your own [Google Maps API key](https://developers.google.com/maps/documentation/javascript/places#add-places-api-to-the-api-keys-api-restrictions-list) with it.
+ 
+ **Only needs to be passed in when `autocomplete.mode` is set to `google_maps_api`.**
++    - `fields`
++      Controls which fields appear in the Shipping Address Element.
++      - `phone`
++        Set to `always` to display a required phone field. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session. The default is `auto`. Both `auto` and `never` hide the phone field.
++
++Only one Address Element can collect a phone number at a time. When the Element is mounted and collecting a phone number, Checkout uses its value automatically. Don't also call [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md) or pass `phoneNumber` to [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md).
++
++The phone field is required when displayed. Don't pass `validation.phone.required` when creating or updating the Element.
+ 
+ ### Example
+ 
+@@ -1392,7 +1473,7 @@
+       - `maxColumns`
+         Defines the maximum number of columns the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
+       - `maxRows`
+-        Defines the maximum number of rows the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
++        Defines the maximum number of rows the Express Checkout Element can use to render before it moves the remaining buttons into the overflow menu. Default is `0`, which renders one row when `overflow` is `auto`. To render every button without an overflow menu, set `overflow: 'never'`.
+       - `overflow`
+         Specify whether or not to always hide the overflow menu or allow Elements to determine when to show the overflow menu. Default is `auto`.
+ You can't specify both `overflow: 'never'` and set `maxRows` to a number greater than 0.
+@@ -1422,6 +1503,7 @@
+ This is the `auto` behavior.
+ If you want to always show Google Pay when the customer is using a supported platform,
+ you can set its property in `paymentMethods` to `always`.
++      - `klarna`
+       - `link`
+       - `paypal`
+ 
+@@ -1612,7 +1694,7 @@
+ ### Example
+ 
+ ```title
+-Get the Express Checkout Address Element
++Get the Express Checkout Element
+ ```
+ 
+ ## Get the Currency Selector Element
+@@ -1624,7 +1706,19 @@
+ ### Example
+ 
+ ```title
+-Get the Currency Selector Address Element
++Get the Currency Selector Element
++```
++
++## Get the Tax ID Element
++
++`checkout.getTaxIdElement()`
++
++This method gets the previously created Tax ID Element instance, if it exists.
++
++### Example
++
++```title
++Get the Tax ID Element
+ ```
+ 
+ ## Change the visual customization of Elements using the Appearance API
+@@ -1632,10 +1726,10 @@
+ `checkout.changeAppearance(appearance: object)`
+ 
+ Change the visual customization of Elements created with Custom
+-Checkout using the [Appearance API](https://docs.stripe.com/elements/appearance-api.md)
++Checkout using the [Appearance API](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements)
+ 
+ - `appearance`
+-  Match the design of your site with the [appearance option](https://docs.stripe.com/elements/appearance-api.md).
++  Match the design of your site with the [appearance option](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements).
+ The layout of each Element stays consistent, but you can modify colors, fonts, borders, padding, and more.
+ 
+ ### Example
+@@ -1746,6 +1840,7 @@
+ This is the `auto` behavior.
+ If you want to always show Google Pay when the customer is using a supported platform,
+ you can set its property in `paymentMethods` to `always`.
++        - `klarna`
+         - `link`
+         - `paypal`
+ 
+@@ -1823,10 +1918,10 @@
+ Programmatically sets the active view on the embedded form. This method is only available when `options[layout]` is `'compact'`.
+ The compact layout is in private preview. [Request access](https://docs.stripe.com/checkout/form/quickstart.md#request-access-to-the-compact-layout).
+ 
+-The `viewIndex` parameter is a positive integer that corresponds to an index from the `views` array provided on the embedded form's [change event](https://docs.stripe.com/js/custom_checkout/element_events/on_change.md?type=checkoutForm). You can only set a view where `enabled` is `true`.
++The `viewIndex` parameter is a nonnegative integer that corresponds to an index from the `views` array provided on the embedded form's [change event](https://docs.stripe.com/js/custom_checkout/element_events/on_change.md?type=checkoutForm). You can only set a view where `canNavigate` is `true`.
+ 
+ - `viewIndex`
+-  A positive integer index corresponding to an entry in the `views` array provided on the embedded form's [change event](https://docs.stripe.com/js/custom_checkout/element_events/on_change.md?type=checkoutForm). The view at the specified index must have `enabled: true`.
++  A nonnegative integer index corresponding to an entry in the `views` array provided on the embedded form's [change event](https://docs.stripe.com/js/custom_checkout/element_events/on_change.md?type=checkoutForm). The view at the specified index must have `canNavigate: true`.
+ 
+ ### Example
+ 
+@@ -1986,6 +2081,13 @@
+ Handle a Checkout Element loaderstart event
+ ```
+ 
++## Available payment methods change event
++
++`element.on(event: 'availablepaymentmethodschange', handler: function)`
++
++Triggered when the set of available payment methods changes. Also fires on initial render.
++Supported by `paymentElement` and `expressCheckoutElement`.
++
+ ## Confirm event
+ 
+ `element.on(event: string, handler: function)`

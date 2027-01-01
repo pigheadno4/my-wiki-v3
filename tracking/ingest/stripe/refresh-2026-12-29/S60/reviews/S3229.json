@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3229",
+    "stage": "source",
+    "raw_sha256": "41fbbcb375420ba559afe9633376a9e5668f08255bea612b7e92b9655e53b0cb",
+    "result_sha256": "f0d160c4d1ccd307e8c0b1971d1c4dbbc8be81bb850a3721648f8f312afe0371",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3229",
+    "receipt": "03ad4d381db658c6fce4f518c3eda96317d8cc6a9d429ea4815b7ecfe455de63",
+    "cues": "ec51c7049a9e59a9e6826f92ad15166c770394f56917eb09c6cc00cb795ba3e2",
+    "findings": [],
+    "seconds": 0.002398249926045537
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "eaea4512306df891d7e374e2d14cbe6d0186b6c56c1e072a90b4ff18f724e4c2",
+    "initial": {
+      "attempt": 1,
+      "job": "S3229",
+      "receipt": "03ad4d381db658c6fce4f518c3eda96317d8cc6a9d429ea4815b7ecfe455de63",
+      "cues": "ec51c7049a9e59a9e6826f92ad15166c770394f56917eb09c6cc00cb795ba3e2",
+      "findings": [],
+      "seconds": 0.0020475410856306553
+    },
+    "clock": 1820789.883905958
+  },
+  "source/1/input.json": {
+    "job_id": "S3229",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-consumer-issuing-integrate.md",
+    "canonical_url": "https://docs.stripe.com/issuing/consumer-issuing/integrate",
+    "raw_path": "raw/stripe-issuing-consumer-issuing-integrate-2026-12-29.md",
+    "raw_sha256": "41fbbcb375420ba559afe9633376a9e5668f08255bea612b7e92b9655e53b0cb",
+    "concept": "stripe-issuing",
+    "source_baseline": "88430bded350f83b745597419b0e7c4380c0fa9292fc28b41f28d36535e58254",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3229",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Integrate Consumer Credit Issuing\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/consumer-issuing/integrate\"\nraw_files:\n  - \"stripe-issuing-consumer-issuing-integrate-2026-12-29.md\"\n  - \"stripe-issuing-consumer-issuing-integrate-2026-11-07.md\"\ntags: [stripe, issuing, consumer-credit, credit-policy, repayments]\n---\n\n## December 29, 2026 · Integrate Consumer Credit Issuing\n\nStripe’s Consumer Credit Issuing guide shows platforms how to onboard consumers, issue cards and collect ACH repayments for a bank-sponsored credit program. The December guide identifies `remaining_minimum_payment` as a repayment schedule option and locates the statement PDF’s `File` ID in its `statement_pdf` URL.\n\n- For Stripe-collected repayments, obtain ACH authorization directly or through Financial Connections, link the platform Customer to the connected account and confirm the SetupIntent. The one-off and schedule examples pass the connected account in `account`. Only `issuing.credit_repayment.succeeded` indicates settlement (lines 427–475, 722–770).\n- To generate an unauthenticated statement download link, create a file link with the `file_...` ID from the statement’s `statement_pdf` URL (lines 644–662).\n\n> [!warning] Contradiction\n> The integration guide still directs platforms to use Create Dispute for network submission (line 774). The earlier wiki chapter reports that the separate Create Dispute reference returns `unsubmitted` and describes a separate Submit operation. This capture leaves that discrepancy unresolved.\n\nOn November 7, 2026, the guide directed readers to the statement object’s `file` ID and listed `remaining_minimum_balance`. On December 29, 2026, it specifies the `File` ID in the `statement_pdf` URL and lists `remaining_minimum_payment` instead (both captures, lines 662 and 768). Both repayment examples move the connected account from the `Stripe-Account` header to the `account` body parameter (both captures, lines 731 and 757). Dated preview examples move from `2026-10-28.preview` to `2026-12-16.preview`, and the hosted underwriting test moves from `2025-01-27.acacia` to `2026-12-16.preview`. Statement tests retain `2025-03-31.basil` (both captures, lines 38, 250, 290, 669–685, 697 and 747). The examples establish no mandatory migration.\n\nEvidence — [[raw/stripe-issuing-consumer-issuing-integrate-2026-12-29|Integrate Consumer Credit Issuing, December 29]] · December 29, 2026, lines 427–475, 642–688 and 722–770.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] integration guide describes the bank-sponsored Consumer Credit Issuing flow. It covers Connect setup, consumer verification and underwriting, credit policy, cards, funding, statements and repayments. See [[stripe-issuing#Overview]] and the separate [[source-stripe-issuing-consumer-issuing|US private-preview product overview]] (integration raw lines 5–31).\n\n## Platform setup and consumer onboarding\n\n1. Set up a Connect Platform sandbox using Accounts v1 and share sandbox and live account IDs with the Stripe representative. Retrieve the platform Issuing program ID, upload the platform terms file, and set that file on the program. The dated program examples use `2026-10-28.preview` with `issuing_program_beta=v2` (raw lines 11–94).\n2. Create a US Custom connected account for the consumer and use the platform program to create a default child program. Submit KYC on the connected account. If programmatic identity verification cannot be completed, Stripe returns a government-ID upload requirement. The monthly housing payment field is required only if the consumer rents their home. See the separate [[source-stripe-issuing-consumer-issuing-onboarding|consumer onboarding guide]] (raw lines 97–165).\n3. For bring-your-own underwriting, create an application underwriting record and report the decision. The guide requires Adverse Action Notices for negative decisions and links the no-code notice route. For hosted underwriting, submit the application with the underwriting policy. Check for both `application.state: pre_approval` and a non-null `decision.credit_limit_approved` in response to the documented `issuing.credit_underwriting_record.updated` webhook before collecting terms acceptance (raw lines 167–217).\n4. Present the approved limit, APR, and final terms, and record acceptance on the account. In hosted underwriting, the hard credit pull follows acceptance and Stripe sends the same named event to confirm the result. Activate the credit policy with the approved limit and billing cycle. The guide gives separate hosted test cases for frozen files and fraud alerts, including a distinct `2025-01-27.acacia` example header (raw lines 219–322).\n\n## Credit policy, repayment setup, and card issuance\n\n- For suspected fraud pending investigation, create a supporting proactive underwriting record and suspend the policy with the corresponding platform-controlled reason. Lifting suspension requires removing the last platform-controlled suspension reason with no other platform- or Stripe-controlled reasons remaining. Create a supporting lift record first. The reactivation example omits the record ID. Permanent closure for suspected fraud or a terms violation also requires a supporting record. For closure due to suspected fraud, the guide gives `suspected_fraud` as both the `credit_line_closed` decision reason and the policy status reason. For closure due to a terms violation, it gives `terms_of_use_violation` as the decision reason and `tos_violation` as the policy status reason (raw lines 324–425).\n- If Stripe collects repayments, the guide describes collecting ACH debit authorization or using Financial Connections. It links the platform Customer and connected account through metadata and uses a confirmed SetupIntent to prepare the saved payment method (raw lines 427–475).\n- The page routes card design, issuance, activation, and replacement to their own guides. In this Consumer Credit Issuing flow, the guide says Stripe applies a **USD 500 daily spend limit** when no spend limits are configured at card creation (raw lines 477–491).\n\n## Funding and consumer records\n\n- The consumer credit ledger tracks what the consumer owes the platform. The consumer’s related Issuing Balance is described as USD 0 in steady state. A separate platform obligation records what the platform owes Stripe and its Issuing Balance receives post-funding. Stripe draws from the platform reserve only for overdue platform obligations. A draw affects credit limits and might affect authorizations (raw lines 493–501).\n- The guide names `issuing_authorization.created` for its processed-authorization notification and `issuing_transaction.created` for a capture. It names `issuing_funding_obligation.updated` for its settlement flow. `unpaid` indicates a finalized amount ready for repayment, and `unpaid` and `past_due` need payment. Use the linked [[source-stripe-api-issuing-funding-instructions-create|Funding Instructions reference]] for bank transfer instructions (raw lines 503–562).\n- For rewards, retrieve the consumer’s pending funding obligation and record a credit ledger adjustment. The guide also describes debit corrections, balance and payment-status display, and optional credit statement filtering on ledger entries. Negative finance-charge amounts indicate credits or adjustments (raw lines 564–640, 690–720).\n- The guide names `issuing_credit_statement.finalized` at statement generation and describes separate finalized and current statement retrieval. In the sandbox, backdated transactions must be created before any statement is finalized for that credit line. Re-enable statement generation afterward. The dated testing examples use `2025-03-31.basil` and name `issuing_credit_statement.created` and `issuing_credit_statement.finalized` for each backdated period (raw lines 642–688).\n\n## Repayments and disputes\n\n- The guide documents one-off and scheduled ACH repayments. It names `issuing.credit_repayment.processing` at ACH initiation, `issuing.credit_repayment.succeeded` at settlement, and `issuing.credit_repayment.failed` on failure. For failure readback, use the repayment object’s `payment_record` ID with Payment Records. Scheduled repayments use the same events, identify the next scheduled date in `next_repayment.scheduled_on`, and link the repayment back to its schedule (raw lines 722–770).\n\n> [!warning] Contradiction\n> This integration guide says to use Create Dispute to submit a cardholder dispute to the card network (integration raw line 774). The separate [[source-stripe-api-issuing-disputes-create|Create Dispute API reference]] says Create returns an `unsubmitted` dispute and describes a separate [[source-stripe-api-issuing-dispute-submit|Submit operation]] that checks evidence. The two dated captures leave the wording difference unresolved. See [[source-stripe-issuing-consumer-compliance|consumer compliance guidance]] for the separate platform intake duties.\n\nThe event names above preserve the integration guide’s dated spellings. The guide contains multiple preview and test header variants and leaves cross-version equivalence unspecified.\n\n## Raw Sources\n\n- [[raw/stripe-issuing-consumer-issuing-integrate-2026-12-29|December 29, 2026 · Integrate Consumer Credit Issuing]]\n\n- [[raw/stripe-issuing-consumer-issuing-integrate-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Create a bank-sponsored credit program that lets you onboard consumers, issue cards, manage repayments, and handle disputes.",
+        "location": "L9"
+      },
+      {
+        "text": "using the `File` ID (`file_...`) contained in the statement’s [statement_pdf]",
+        "location": "L662"
+      },
+      {
+        "text": "Supported `amount_details` types include `fixed_amount`, `current_balance`, `remaining_minimum_payment`, and `remaining_statement_balance`.",
+        "location": "L768"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3229-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-consumer-issuing-integrate#December 29, 2026 · Integrate Consumer Credit Issuing|Integrate Consumer Credit Issuing]] — December 2026 Consumer Credit Issuing integration guide for platforms setting up bank-sponsored consumer credit, statement PDF links and one-off or scheduled ACH repayments.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-consumer-issuing-integrate-2026-12-29.md",
+    "raw_sha256": "41fbbcb375420ba559afe9633376a9e5668f08255bea612b7e92b9655e53b0cb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3229",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at line 25 remains accurate for its dated scope. Both captures support the source and standalone answers, including the underwriting branches, verification exceptions, suspension conditions, daily spending default and reserve restrictions. Lines 662, 731, 757 and 768 establish the documented statement and repayment changes. The comparison correctly distinguishes example revisions from mandatory migration and preserves the unchanged settlement events and sandbox restrictions. The dispute warning accurately attributes the unresolved discrepancy to the earlier chapter. All three quotes match their current locators, and the reciprocal caption and placement are supported. Independent review found no material issues beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3229-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:14:09+00:00",
+    "job": "S3229",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f9a9b83f2c152109d75f28a65667671a7d77bcf99f47707f831f4452aae708fe",
+    "deadline": 165,
+    "bytes": 101865,
+    "thread_sha256": "a30ea442811dd8e887b17c5c2684d3bef464f6afb9b2caf987f322df262f3928",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33724,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T11:14:22+00:00",
+    "elapsed": 13.303557000122964,
+    "answer": "675b38dab8e6fe2837044dbd7be540ebcd8aa836fd6be9d00d9f091a28521325"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:14:09+00:00",
+    "job": "S3229",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f9a9b83f2c152109d75f28a65667671a7d77bcf99f47707f831f4452aae708fe",
+    "deadline": 165,
+    "bytes": 101865,
+    "thread_sha256": "a30ea442811dd8e887b17c5c2684d3bef464f6afb9b2caf987f322df262f3928",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33724,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T11:14:22+00:00",
+    "elapsed": 13.303557000122964,
+    "answer": "675b38dab8e6fe2837044dbd7be540ebcd8aa836fd6be9d00d9f091a28521325"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3229",
+    "attempt": 1,
+    "at": "2026-12-30T11:14:22+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "c1459c00b9b45d83f168bd9d375a5b9de62a01f6ff9cfa742a27a83b273eef21",
+    "review": "675b38dab8e6fe2837044dbd7be540ebcd8aa836fd6be9d00d9f091a28521325",
+    "reason": "Topic clear. The existing November route at line 25 remains accurate for its dated scope. Both captures support the source and standalone answers, including the underwriting branches, verification exceptions, suspension conditions, daily spending default and reserve restrictions. Lines 662, 731, 757 and 768 establish the documented statement and repayment changes. The comparison correctly distinguishes example revisions from mandatory migration and preserves the unchanged settlement events and sandbox restrictions. The dispute warning accurately attributes the unresolved discrepancy to the earlier chapter. All three quotes match their current locators, and the reciprocal caption and placement are supported. Independent review found no material issues beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Create a bank-sponsored credit program that lets you onboard consumers, issue cards, manage repayments, and handle disputes."
+      },
+      {
+        "line": 662,
+        "text": "using the `File` ID (`file_...`) contained in the statement’s [statement_pdf]"
+      },
+      {
+        "line": 768,
+        "text": "Supported `amount_details` types include `fixed_amount`, `current_balance`, `remaining_minimum_payment`, and `remaining_statement_balance`."
+      }
+    ],
+    "summary": "Stripe’s Consumer Credit Issuing guide shows platforms how to onboard consumers, issue cards and collect ACH repayments for a bank-sponsored credit program. The December guide identifies `remaining_minimum_payment` as a repayment schedule option and locates the statement PDF’s `File` ID in its `statement_pdf` URL.",
+    "details": "- For Stripe-collected repayments, obtain ACH authorization directly or through Financial Connections, link the platform Customer to the connected account and confirm the SetupIntent. The one-off and schedule examples pass the connected account in `account`. Only `issuing.credit_repayment.succeeded` indicates settlement (lines 427–475, 722–770).\n- To generate an unauthenticated statement download link, create a file link with the `file_...` ID from the statement’s `statement_pdf` URL (lines 644–662).\n\n> [!warning] Contradiction\n> The integration guide still directs platforms to use Create Dispute for network submission (line 774). The earlier wiki chapter reports that the separate Create Dispute reference returns `unsubmitted` and describes a separate Submit operation. This capture leaves that discrepancy unresolved.",
+    "change": "On November 7, 2026, the guide directed readers to the statement object’s `file` ID and listed `remaining_minimum_balance`. On December 29, 2026, it specifies the `File` ID in the `statement_pdf` URL and lists `remaining_minimum_payment` instead (both captures, lines 662 and 768). Both repayment examples move the connected account from the `Stripe-Account` header to the `account` body parameter (both captures, lines 731 and 757). Dated preview examples move from `2026-10-28.preview` to `2026-12-16.preview`, and the hosted underwriting test moves from `2025-01-27.acacia` to `2026-12-16.preview`. Statement tests retain `2025-03-31.basil` (both captures, lines 38, 250, 290, 669–685, 697 and 747). The examples establish no mandatory migration.",
+    "locator": "December 29, 2026, lines 427–475, 642–688 and 722–770.",
+    "caption": "December 2026 Consumer Credit Issuing integration guide for platforms setting up bank-sponsored consumer credit, statement PDF links and one-off or scheduled ACH repayments.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 guide, the platform tests Connect with Accounts v1 before production, shares sandbox and live account IDs with Stripe, sets program terms and creates a Custom account and default child program for each consumer. The US example requests `transfers`. Stripe requires a government ID upload if programmatic verification is impossible, and monthly housing payment is required only for renters (lines 11–31, 97–165). With bring-your-own underwriting, the platform reports its decision and negative decisions require Adverse Action Notices. With hosted underwriting, check `issuing.credit_underwriting_record.updated` for `application.state` equal to `pre_approval` and non-null `decision.credit_limit_approved` before collecting acceptance. Stripe performs the hard pull after acceptance and reports the result through the same event. Pre-approval can still end in rejection. Activate the policy with the approved limit and billing cycle (lines 167–277). Status changes require supporting underwriting records. Reactivation requires removal of the last platform suspension reason with no other platform or Stripe reasons remaining, so delinquency can prevent it (lines 324–378). Stripe applies a USD 500 daily limit if no spend limits are configured at card creation. It draws on the platform reserve only for overdue platform obligations, affecting credit limits and possibly authorizations (lines 489–499). For Stripe-collected ACH repayments, obtain authorization and prepare the saved payment method. For both one-off and scheduled repayments, `issuing.credit_repayment.processing` indicates initiation, `issuing.credit_repayment.succeeded` indicates settlement and `issuing.credit_repayment.failed` calls for checking the repayment’s `payment_record` through Payment Records (lines 427–475, 722–770).",
+      "On November 7, 2026, the guide told platforms to create an unauthenticated statement PDF link using the statement object’s `file` ID. On December 29, 2026, it specifies the `File` ID (`file_...`) inside the `statement_pdf` URL. Both use file-link creation (line 662 on both dates). The schedule’s supported `amount_details` list replaces `remaining_minimum_balance` with `remaining_minimum_payment`. Both retain `fixed_amount`, `current_balance`, `remaining_statement_balance` and `next_repayment.scheduled_on` for the next initiation date (line 768 on both dates). The one-off and recurring ACH examples replace the `Stripe-Account` header with the `account` body parameter. The monthly fixed payment on the 15th remains an example. Both flows still distinguish initiation, settlement and failure through the same repayment events (lines 726–770 on both dates). Preview examples advance from `2026-10-28.preview` to `2026-12-16.preview`, and the hosted underwriting test advances from `2025-01-27.acacia` to `2026-12-16.preview`. Statement tests retain `2025-03-31.basil` and still require backdating before any statement finalizes for that credit line (lines 38, 250, 290, 666–688, 697 and 747 on both dates). The example edits establish neither a required version migration nor rejection of the earlier request format."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:13:02+00:00",
+    "job": "S3229",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4336a2111f981fe77fcd03fd1fc305f643d9a338dc430d8db05553d14259bbf4",
+    "deadline": 165,
+    "bytes": 92678,
+    "thread_sha256": "21754a00f260dfa0df4bcbb514eb603be2d7358c2ef400d91b53fbcb3d5ec719",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31495,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1272,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:36+00:00",
+    "elapsed": 34.056477665901184,
+    "answer": "eaea4512306df891d7e374e2d14cbe6d0186b6c56c1e072a90b4ff18f724e4c2"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:13:02+00:00",
+    "job": "S3229",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4336a2111f981fe77fcd03fd1fc305f643d9a338dc430d8db05553d14259bbf4",
+    "deadline": 165,
+    "bytes": 92678,
+    "thread_sha256": "21754a00f260dfa0df4bcbb514eb603be2d7358c2ef400d91b53fbcb3d5ec719",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31495,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1272,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:36+00:00",
+    "elapsed": 34.056477665901184,
+    "answer": "eaea4512306df891d7e374e2d14cbe6d0186b6c56c1e072a90b4ff18f724e4c2"
+  },
+  "source/approved.json": {
+    "job": "S3229",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3229",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Integrate Consumer Credit Issuing\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/consumer-issuing/integrate\"\nraw_files:\n  - \"stripe-issuing-consumer-issuing-integrate-2026-12-29.md\"\n  - \"stripe-issuing-consumer-issuing-integrate-2026-11-07.md\"\ntags: [stripe, issuing, consumer-credit, credit-policy, repayments]\n---\n\n## December 29, 2026 · Integrate Consumer Credit Issuing\n\nStripe’s Consumer Credit Issuing guide shows platforms how to onboard consumers, issue cards and collect ACH repayments for a bank-sponsored credit program. The December guide identifies `remaining_minimum_payment` as a repayment schedule option and locates the statement PDF’s `File` ID in its `statement_pdf` URL.\n\n- For Stripe-collected repayments, obtain ACH authorization directly or through Financial Connections, link the platform Customer to the connected account and confirm the SetupIntent. The one-off and schedule examples pass the connected account in `account`. Only `issuing.credit_repayment.succeeded` indicates settlement (lines 427–475, 722–770).\n- To generate an unauthenticated statement download link, create a file link with the `file_...` ID from the statement’s `statement_pdf` URL (lines 644–662).\n\n> [!warning] Contradiction\n> The integration guide still directs platforms to use Create Dispute for network submission (line 774). The earlier wiki chapter reports that the separate Create Dispute reference returns `unsubmitted` and describes a separate Submit operation. This capture leaves that discrepancy unresolved.\n\nOn November 7, 2026, the guide directed readers to the statement object’s `file` ID and listed `remaining_minimum_balance`. On December 29, 2026, it specifies the `File` ID in the `statement_pdf` URL and lists `remaining_minimum_payment` instead (both captures, lines 662 and 768). Both repayment examples move the connected account from the `Stripe-Account` header to the `account` body parameter (both captures, lines 731 and 757). Dated preview examples move from `2026-10-28.preview` to `2026-12-16.preview`, and the hosted underwriting test moves from `2025-01-27.acacia` to `2026-12-16.preview`. Statement tests retain `2025-03-31.basil` (both captures, lines 38, 250, 290, 669–685, 697 and 747). The examples establish no mandatory migration.\n\nEvidence — [[raw/stripe-issuing-consumer-issuing-integrate-2026-12-29|Integrate Consumer Credit Issuing, December 29]] · December 29, 2026, lines 427–475, 642–688 and 722–770.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] integration guide describes the bank-sponsored Consumer Credit Issuing flow. It covers Connect setup, consumer verification and underwriting, credit policy, cards, funding, statements and repayments. See [[stripe-issuing#Overview]] and the separate [[source-stripe-issuing-consumer-issuing|US private-preview product overview]] (integration raw lines 5–31).\n\n## Platform setup and consumer onboarding\n\n1. Set up a Connect Platform sandbox using Accounts v1 and share sandbox and live account IDs with the Stripe representative. Retrieve the platform Issuing program ID, upload the platform terms file, and set that file on the program. The dated program examples use `2026-10-28.preview` with `issuing_program_beta=v2` (raw lines 11–94).\n2. Create a US Custom connected account for the consumer and use the platform program to create a default child program. Submit KYC on the connected account. If programmatic identity verification cannot be completed, Stripe returns a government-ID upload requirement. The monthly housing payment field is required only if the consumer rents their home. See the separate [[source-stripe-issuing-consumer-issuing-onboarding|consumer onboarding guide]] (raw lines 97–165).\n3. For bring-your-own underwriting, create an application underwriting record and report the decision. The guide requires Adverse Action Notices for negative decisions and links the no-code notice route. For hosted underwriting, submit the application with the underwriting policy. Check for both `application.state: pre_approval` and a non-null `decision.credit_limit_approved` in response to the documented `issuing.credit_underwriting_record.updated` webhook before collecting terms acceptance (raw lines 167–217).\n4. Present the approved limit, APR, and final terms, and record acceptance on the account. In hosted underwriting, the hard credit pull follows acceptance and Stripe sends the same named event to confirm the result. Activate the credit policy with the approved limit and billing cycle. The guide gives separate hosted test cases for frozen files and fraud alerts, including a distinct `2025-01-27.acacia` example header (raw lines 219–322).\n\n## Credit policy, repayment setup, and card issuance\n\n- For suspected fraud pending investigation, create a supporting proactive underwriting record and suspend the policy with the corresponding platform-controlled reason. Lifting suspension requires removing the last platform-controlled suspension reason with no other platform- or Stripe-controlled reasons remaining. Create a supporting lift record first. The reactivation example omits the record ID. Permanent closure for suspected fraud or a terms violation also requires a supporting record. For closure due to suspected fraud, the guide gives `suspected_fraud` as both the `credit_line_closed` decision reason and the policy status reason. For closure due to a terms violation, it gives `terms_of_use_violation` as the decision reason and `tos_violation` as the policy status reason (raw lines 324–425).\n- If Stripe collects repayments, the guide describes collecting ACH debit authorization or using Financial Connections. It links the platform Customer and connected account through metadata and uses a confirmed SetupIntent to prepare the saved payment method (raw lines 427–475).\n- The page routes card design, issuance, activation, and replacement to their own guides. In this Consumer Credit Issuing flow, the guide says Stripe applies a **USD 500 daily spend limit** when no spend limits are configured at card creation (raw lines 477–491).\n\n## Funding and consumer records\n\n- The consumer credit ledger tracks what the consumer owes the platform. The consumer’s related Issuing Balance is described as USD 0 in steady state. A separate platform obligation records what the platform owes Stripe and its Issuing Balance receives post-funding. Stripe draws from the platform reserve only for overdue platform obligations. A draw affects credit limits and might affect authorizations (raw lines 493–501).\n- The guide names `issuing_authorization.created` for its processed-authorization notification and `issuing_transaction.created` for a capture. It names `issuing_funding_obligation.updated` for its settlement flow. `unpaid` indicates a finalized amount ready for repayment, and `unpaid` and `past_due` need payment. Use the linked [[source-stripe-api-issuing-funding-instructions-create|Funding Instructions reference]] for bank transfer instructions (raw lines 503–562).\n- For rewards, retrieve the consumer’s pending funding obligation and record a credit ledger adjustment. The guide also describes debit corrections, balance and payment-status display, and optional credit statement filtering on ledger entries. Negative finance-charge amounts indicate credits or adjustments (raw lines 564–640, 690–720).\n- The guide names `issuing_credit_statement.finalized` at statement generation and describes separate finalized and current statement retrieval. In the sandbox, backdated transactions must be created before any statement is finalized for that credit line. Re-enable statement generation afterward. The dated testing examples use `2025-03-31.basil` and name `issuing_credit_statement.created` and `issuing_credit_statement.finalized` for each backdated period (raw lines 642–688).\n\n## Repayments and disputes\n\n- The guide documents one-off and scheduled ACH repayments. It names `issuing.credit_repayment.processing` at ACH initiation, `issuing.credit_repayment.succeeded` at settlement, and `issuing.credit_repayment.failed` on failure. For failure readback, use the repayment object’s `payment_record` ID with Payment Records. Scheduled repayments use the same events, identify the next scheduled date in `next_repayment.scheduled_on`, and link the repayment back to its schedule (raw lines 722–770).\n\n> [!warning] Contradiction\n> This integration guide says to use Create Dispute to submit a cardholder dispute to the card network (integration raw line 774). The separate [[source-stripe-api-issuing-disputes-create|Create Dispute API reference]] says Create returns an `unsubmitted` dispute and describes a separate [[source-stripe-api-issuing-dispute-submit|Submit operation]] that checks evidence. The two dated captures leave the wording difference unresolved. See [[source-stripe-issuing-consumer-compliance|consumer compliance guidance]] for the separate platform intake duties.\n\nThe event names above preserve the integration guide’s dated spellings. The guide contains multiple preview and test header variants and leaves cross-version equivalence unspecified.\n\n## Raw Sources\n\n- [[raw/stripe-issuing-consumer-issuing-integrate-2026-12-29|December 29, 2026 · Integrate Consumer Credit Issuing]]\n\n- [[raw/stripe-issuing-consumer-issuing-integrate-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Create a bank-sponsored credit program that lets you onboard consumers, issue cards, manage repayments, and handle disputes.",
+          "location": "L9"
+        },
+        {
+          "text": "using the `File` ID (`file_...`) contained in the statement’s [statement_pdf]",
+          "location": "L662"
+        },
+        {
+          "text": "Supported `amount_details` types include `fixed_amount`, `current_balance`, `remaining_minimum_payment`, and `remaining_statement_balance`.",
+          "location": "L768"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3229-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-consumer-issuing-integrate#December 29, 2026 · Integrate Consumer Credit Issuing|Integrate Consumer Credit Issuing]] — December 2026 Consumer Credit Issuing integration guide for platforms setting up bank-sponsored consumer credit, statement PDF links and one-off or scheduled ACH repayments.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-consumer-issuing-integrate-2026-12-29.md",
+      "raw_sha256": "41fbbcb375420ba559afe9633376a9e5668f08255bea612b7e92b9655e53b0cb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Create a bank-sponsored credit program that lets you onboard consumers, issue cards, manage repayments, and handle disputes."
+        },
+        {
+          "line": 662,
+          "text": "using the `File` ID (`file_...`) contained in the statement’s [statement_pdf]"
+        },
+        {
+          "line": 768,
+          "text": "Supported `amount_details` types include `fixed_amount`, `current_balance`, `remaining_minimum_payment`, and `remaining_statement_balance`."
+        }
+      ],
+      "summary": "Stripe’s Consumer Credit Issuing guide shows platforms how to onboard consumers, issue cards and collect ACH repayments for a bank-sponsored credit program. The December guide identifies `remaining_minimum_payment` as a repayment schedule option and locates the statement PDF’s `File` ID in its `statement_pdf` URL.",
+      "details": "- For Stripe-collected repayments, obtain ACH authorization directly or through Financial Connections, link the platform Customer to the connected account and confirm the SetupIntent. The one-off and schedule examples pass the connected account in `account`. Only `issuing.credit_repayment.succeeded` indicates settlement (lines 427–475, 722–770).\n- To generate an unauthenticated statement download link, create a file link with the `file_...` ID from the statement’s `statement_pdf` URL (lines 644–662).\n\n> [!warning] Contradiction\n> The integration guide still directs platforms to use Create Dispute for network submission (line 774). The earlier wiki chapter reports that the separate Create Dispute reference returns `unsubmitted` and describes a separate Submit operation. This capture leaves that discrepancy unresolved.",
+      "change": "On November 7, 2026, the guide directed readers to the statement object’s `file` ID and listed `remaining_minimum_balance`. On December 29, 2026, it specifies the `File` ID in the `statement_pdf` URL and lists `remaining_minimum_payment` instead (both captures, lines 662 and 768). Both repayment examples move the connected account from the `Stripe-Account` header to the `account` body parameter (both captures, lines 731 and 757). Dated preview examples move from `2026-10-28.preview` to `2026-12-16.preview`, and the hosted underwriting test moves from `2025-01-27.acacia` to `2026-12-16.preview`. Statement tests retain `2025-03-31.basil` (both captures, lines 38, 250, 290, 669–685, 697 and 747). The examples establish no mandatory migration.",
+      "locator": "December 29, 2026, lines 427–475, 642–688 and 722–770.",
+      "caption": "December 2026 Consumer Credit Issuing integration guide for platforms setting up bank-sponsored consumer credit, statement PDF links and one-off or scheduled ACH repayments.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 guide, the platform tests Connect with Accounts v1 before production, shares sandbox and live account IDs with Stripe, sets program terms and creates a Custom account and default child program for each consumer. The US example requests `transfers`. Stripe requires a government ID upload if programmatic verification is impossible, and monthly housing payment is required only for renters (lines 11–31, 97–165). With bring-your-own underwriting, the platform reports its decision and negative decisions require Adverse Action Notices. With hosted underwriting, check `issuing.credit_underwriting_record.updated` for `application.state` equal to `pre_approval` and non-null `decision.credit_limit_approved` before collecting acceptance. Stripe performs the hard pull after acceptance and reports the result through the same event. Pre-approval can still end in rejection. Activate the policy with the approved limit and billing cycle (lines 167–277). Status changes require supporting underwriting records. Reactivation requires removal of the last platform suspension reason with no other platform or Stripe reasons remaining, so delinquency can prevent it (lines 324–378). Stripe applies a USD 500 daily limit if no spend limits are configured at card creation. It draws on the platform reserve only for overdue platform obligations, affecting credit limits and possibly authorizations (lines 489–499). For Stripe-collected ACH repayments, obtain authorization and prepare the saved payment method. For both one-off and scheduled repayments, `issuing.credit_repayment.processing` indicates initiation, `issuing.credit_repayment.succeeded` indicates settlement and `issuing.credit_repayment.failed` calls for checking the repayment’s `payment_record` through Payment Records (lines 427–475, 722–770).",
+        "On November 7, 2026, the guide told platforms to create an unauthenticated statement PDF link using the statement object’s `file` ID. On December 29, 2026, it specifies the `File` ID (`file_...`) inside the `statement_pdf` URL. Both use file-link creation (line 662 on both dates). The schedule’s supported `amount_details` list replaces `remaining_minimum_balance` with `remaining_minimum_payment`. Both retain `fixed_amount`, `current_balance`, `remaining_statement_balance` and `next_repayment.scheduled_on` for the next initiation date (line 768 on both dates). The one-off and recurring ACH examples replace the `Stripe-Account` header with the `account` body parameter. The monthly fixed payment on the 15th remains an example. Both flows still distinguish initiation, settlement and failure through the same repayment events (lines 726–770 on both dates). Preview examples advance from `2026-10-28.preview` to `2026-12-16.preview`, and the hosted underwriting test advances from `2025-01-27.acacia` to `2026-12-16.preview`. Statement tests retain `2025-03-31.basil` and still require backdating before any statement finalizes for that credit line (lines 38, 250, 290, 666–688, 697 and 747 on both dates). The example edits establish neither a required version migration nor rejection of the earlier request format."
+      ]
+    },
+    "review": {
+      "job_id": "S3229",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at line 25 remains accurate for its dated scope. Both captures support the source and standalone answers, including the underwriting branches, verification exceptions, suspension conditions, daily spending default and reserve restrictions. Lines 662, 731, 757 and 768 establish the documented statement and repayment changes. The comparison correctly distinguishes example revisions from mandatory migration and preserves the unchanged settlement events and sandbox restrictions. The dispute warning accurately attributes the unresolved discrepancy to the earlier chapter. All three quotes match their current locators, and the reciprocal caption and placement are supported. Independent review found no material issues beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3229-route"
+      ]
+    },
+    "review_sha256": "675b38dab8e6fe2837044dbd7be540ebcd8aa836fd6be9d00d9f091a28521325",
+    "worker_sha256": "eaea4512306df891d7e374e2d14cbe6d0186b6c56c1e072a90b4ff18f724e4c2",
+    "baseline": "88430bded350f83b745597419b0e7c4380c0fa9292fc28b41f28d36535e58254"
+  }
+}

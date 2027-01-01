@@ -36,6 +36,8 @@ Only standalone Link offers backup payment selection. Link suggests a backup if 
 
 Receiving a compatible subset does not itself establish that Link displays or that a payment succeeds. Wallets enablement, integration, and transaction eligibility still apply.
 
+- [[raw/stripe-changelog-endive-2026-09-30-remove-elements-deferred-intent-payment-method-types-2026-11-07]] — 2026-09-30.endive Stripe.js release. Dated deferred-intent Elements payment method type option migration.
+
 ## Non-card funding in a card integration
 
 For non-card funding such as Instant Bank Payments, Stripe uses the following fixed PaymentMethod values.
@@ -54,6 +56,8 @@ For non-card funding such as Instant Bank Payments, Stripe uses the following fi
 Stripe recommends showing **Link** in the customer interface in place of these placeholder card details.
 
 The separate November US [[source-stripe-link-payment-methods|Link funding-groups guide]] describes coarse Charge metadata. Read `payment_method_details.link.funding_source_group` for standalone Link or `payment_method_details.card.wallet.link.funding_source_group` for card-specific Link. A group can contain multiple methods, such as Pix and UPI. This reporting does not identify the exact funding instrument. The US guide separately applies Link Group fees under the Stripe Pricing Agreement regardless of eligibility for any particular funding method. Use that agreement to determine the applicable fees.
+
+- [[raw/stripe-changelog-acacia-2024-11-20-link-card-brand-2026-11-07]] — 2024-11-20.acacia reference. Link card brand rendering on specified Charge and PaymentMethod card schemas.
 
 ## Confirmation and settlement
 

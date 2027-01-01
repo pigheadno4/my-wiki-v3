@@ -2,13 +2,30 @@
 title: "Stripe — Dispute Evidence Best Practices"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: https://docs.stripe.com/disputes/best-practices
+canonical_url: "https://docs.stripe.com/disputes/best-practices"
 raw_files:
+  - "stripe-disputes-best-practices-2026-12-29.md"
   - "stripe-disputes-best-practices-2026-11-07.md"
   - "stripe-disputes-best-practices-2026.md"
 tags: [stripe, disputes, chargebacks, evidence, best-practices, visa-ce-30, radar, fraud]
 ---
+
+## December 29, 2026 · Dispute evidence best practices
+
+Sellers can challenge a dispute through Stripe’s Dashboard or API with concise evidence addressing the cardholder’s claim. For a fraud dispute, include available proof of authorization such as 3DS authentication. The bank decides the outcome.
+
+- Submit one file per evidence type using PDF, JPEG or PNG. Keep uploads within 4.5 MB combined and below 50 pages combined, observing any lower applicable limit. API updates can exceed the compiled PDF limit even with `submit=false`. Handle `dispute_evidence_page_limit_exceeded` by shortening the evidence and retrying.
+- Visa fraud disputes require at least one qualifying Compelling Evidence item. When Stripe identifies qualifying prior payments for CE 3.0, review **Related prior transactions** and add missing product descriptions for the current payment and both prior payments before sending.
+
+On 2026-11-07, Stripe already described variable dispute limits and a combined count below 50 pages. On 2026-12-29, it explicitly warned that some acquirers might set lower limits (both captures, lines 115 and 160). November described many Dashboard background fields as separate from Supporting evidence. December directs sellers to categories that depend on the dispute and their answers, with revised email, purchase IP and product description labels but unchanged API parameters (both, lines 220–233). November described automatic CE 3.0 evidence assistance and recommended submission. December retains both, changes the badge to “Required for CE 3.0” and adds the prior-payment review and missing-description step (2026-11-07, lines 247–254 and 2026-12-29, lines 247–256).
+
+Evidence — [[raw/stripe-disputes-best-practices-2026-12-29|Dispute evidence best practices, December 29]] · Lines 95–115 cover API page-limit errors, 117–126 authorization proof, 150–160 upload limits, 218–233 background evidence and 235–256 Visa Compelling Evidence.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -60,6 +77,10 @@ When a page limit applies, Stripe estimates the final compiled evidence PDF from
 
 Handle `error.code` programmatically. Use `error.message` to explain the applicable limit and text/file breakdown to a human, then shorten text or reduce uploaded file pages and retry. Do not parse the message for a fixed page threshold: Stripe's example of 17 allowed pages and 36 uploaded pages is illustrative, and the limit varies by dispute.
 
+- [[raw/stripe-changelog-endive-2026-09-30-page-limit-validation-dispute-evidence-2026-11-07]] — 2026-09-30.endive reference. Dated API dispute evidence page-limit handling.
+
+- [[raw/stripe-changelog-endive-2026-09-30-page-limit-validation-for-dispute-evidence-2026-11-07]] — 2026-09-30.preview reference. Dated preview dispute evidence page-limit validation.
+
 ## Authorization and Delivery Proof
 
 For a fraudulent dispute, useful authorization evidence includes AVS matches, CVC confirmation, a signed receipt or contract, and an IP address matching the cardholder's verified billing address. Stripe includes available AVS/CVC results and purchase IP **if available from the integration**. Add other authorization proof such as 3DS authentication when available.
@@ -104,6 +125,8 @@ Visa CE 3.0 can use qualifying prior non-fraudulent cardholder history against f
 - [[stripe-3d-secure]] — 3DS as possible authorization evidence
 
 ## Raw Sources
+
+- [[raw/stripe-disputes-best-practices-2026-12-29|December 29, 2026 · Dispute evidence best practices]]
 
 - [[raw/stripe-disputes-best-practices-2026-11-07|Stripe dispute evidence best practices, 2026-11-07 capture]] — current captured guidance and API page-limit error
 - [[raw/stripe-disputes-best-practices-2026|Stripe dispute evidence best practices, 2026-05 capture]] — earlier guidance including historical 19-page Mastercard statement

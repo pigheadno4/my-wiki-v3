@@ -1,0 +1,89 @@
+--- raw/stripe-treasury-connect-legacy-v1-moving-money-payouts-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-moving-money-payouts-2026-12-29.md
+@@ -17,15 +17,15 @@
+ 
+ If the connected account doesn’t have a default external account set for the `usd` currency, the financial account becomes the account’s default payout destination. If it does have a default external account, you can make the financial account the default for a connected account by setting [default_for_currency](https://docs.stripe.com/api/external_account_bank_accounts/create.md?lang=node#account_create_bank_account-default_for_currency) to `true`, as in the following example. If you have an automatic payout schedule enabled, that changes the target of the payout to the financial account.
+ 
+-```bash
++```curl
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/external_accounts \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "external_account[object]"="bank_account" \
+-  -d "external_account[routing_number]"="{{FINANCIAL_ACCOUNT_ROUTING_NUMBER}}" \
+-  -d "external_account[account_number]"="{{FINANCIAL_ACCOUNT_ACCOUNT_NUMBER}}" \
+-  -d "external_account[country]"="US" \
+-  -d "external_account[currency]"="usd" \
+-  -d "default_for_currency"="true"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "external_account[object]=bank_account" \
++  -d "external_account[routing_number]={{FINANCIAL_ACCOUNT_ROUTING_NUMBER}}" \
++  -d "external_account[account_number]={{FINANCIAL_ACCOUNT_ACCOUNT_NUMBER}}" \
++  -d "external_account[country]=US" \
++  -d "external_account[currency]=usd" \
++  -d default_for_currency=true
+ ```
+ 
+ If successful, the response returns the newly created `BankAccount` object.
+@@ -51,18 +51,18 @@
+ 
+ You can use a Fifth Third financial account as an external account for payouts from a connected account.
+ 
+-> Access to Fifth Third is currently limited to preview users. [Email us](mailto:treasury-support@stripe.com) if you’re interested in getting access.
++> Access to Fifth Third is limited to preview users. [Email us](mailto:treasury-support@stripe.com) if you’re interested in getting access.
+ 
+ You now have the option to set up an external account by specifying the financial account `id`. You must also request the [intra_stripe_flows](https://docs.stripe.com/api/treasury/financial_accounts/object.md#financial_account_object-features-intra_stripe_flows) feature on your Financial Account.
+ 
+-```bash
++```curl
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/external_accounts \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "external_account[object]"="bank_account" \
+-  -d "external_account[financial_account]"="{{FINANCIAL_ACCOUNT_ID}}" \
+-  -d "external_account[country]"="US" \
+-  -d "external_account[currency]"="usd" \
+-  -d "default_for_currency"="true"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "external_account[object]=bank_account" \
++  -d "external_account[financial_account]={{FINANCIAL_ACCOUNT_ID}}" \
++  -d "external_account[country]=US" \
++  -d "external_account[currency]=usd" \
++  -d default_for_currency=true
+ ```
+ 
+ ## Payouts
+@@ -79,7 +79,7 @@
+ 
+ ## Automatic payout speeds
+ 
+-By default, when using automatic payouts, funds from incoming card payments become available in the financial account balance two business days after the payment is received (T+2 schedule). Other payment types, such as *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn’t rely on paper checks, credit card networks, wire transfers, or cash) payments take longer.
++By default, when using automatic payouts, funds from incoming card payments become available in the financial account balance two business days after the payment is received (T+2 schedule). Other payment types, such as *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn't rely on paper checks, credit card networks, wire transfers, or cash) payments take longer.
+ 
+ After a platform-level credit approval, you can enable T+1 faster payouts on a per-account basis for connected accounts. You can set the `interval` and `delay_days` parameters with `POST /v1/accounts` to accelerate payout schedules automatically (or you can manually trigger faster payouts as described below). Email [Treasury support](mailto:treasury-support@stripe.com) if you want to request access to faster payouts (manual, automated, or both) for the connected accounts on your platform.
+ 
+@@ -128,7 +128,7 @@
+   -d method=standard \
+   -d amount=1000 \
+   -d currency=usd \
+-  -d destination={{BANK_ACCOUNT_ID}}
++  -d "destination={{BANK_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns the newly created [Payout object](https://docs.stripe.com/api/payouts/object.md).
+@@ -157,7 +157,7 @@
+ 
+ To request an instant manual payout rather than a standard manual payout, change the `method` parameter in the payout request from `standard` to `instant`.
+ 
+-## Testing payouts
++## Test payouts 
+ 
+ You can simulate a payout to a connected account financial account using API keys from a [sandbox](https://docs.stripe.com/sandboxes.md).
+ 
+@@ -184,7 +184,7 @@
+ 
+ ```json
+ {
+-  "id": "{{TOP_UP_ID}}",
++  "id": "{{TOPUP_ID}}",
+   "object": "topup",
+   "amount": 2000,
+   "currency": "usd",

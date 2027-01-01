@@ -1,0 +1,160 @@
+--- raw/stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents-2026-11-07.md
++++ raw/stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents-2026-12-29.md
+@@ -1,10 +1,10 @@
+ # Sell through agents as a SaaS platform
+ 
+-Learn how to let your businesses sell their products through AI chat agents.
++Learn how to let your businesses sell their products through AI agents.
+ 
+ > If your platform wants to use agentic commerce to sell your businesses’ products, [join the waitlist](https://go.stripe.global/agentic-commerce-contact-sales). Agentic commerce for platforms is available to businesses in the US and requires waitlist approval.
+ 
+-Use agentic commerce to let your connected accounts sell products through AI chat agents. Your platform uploads [product feed data](https://docs.stripe.com/agentic-commerce/concepts/catalog-feed.md) and configures checkout hooks for tax and fees, and connected accounts opt in to agent channels. When a buyer makes a purchase through an agent, Stripe runs checkout and calls your platform’s hooks before completing the transaction.
++Use agentic commerce to let your connected accounts sell products through AI agents. Your platform uploads [product feed data](https://docs.stripe.com/agentic-commerce/concepts/catalog-feed.md) and configures checkout hooks for tax and fees, and connected accounts opt in to agent channels. When a buyer makes a purchase through an agent, Stripe runs checkout and calls your platform’s hooks before completing the transaction.
+ 
+ A simplified overview of the agentic commerce flow for platforms (See full diagram at https://docs.stripe.com/connect/saas/tasks/enable-in-context-selling-on-ai-agents)
+ 
+@@ -88,8 +88,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/commerce/product_catalog/imports \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   --json '{
+     "feed_type": "product",
+     "mode": "upsert",
+@@ -101,7 +101,7 @@
+ 
+ ```json
+ {
+-  "id": "pcimprt_xxx",
++  "id": "{{PRODUCT_CATALOG_IMPORT_ID}}",
+   "object": "v2.commerce.product_catalog_import",
+   "created": "2026-03-26T00:35:01.000Z",
+   "feed_type": "product",
+@@ -138,17 +138,17 @@
+ If you can’t receive webhook events, poll the [import object](https://docs.stripe.com/api/v2/commerce/product-catalog-imports/object.md) instead until it reaches a terminal state: `succeeded`, `succeeded_with_errors`, or `failed`.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/commerce/product_catalog/imports/{{PRODUCTCATALOGIMPORT_ID}} \
++curl https://api.stripe.com/v2/commerce/product_catalog/imports/{{PRODUCT_CATALOG_IMPORT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If the import completes without errors, it reaches `succeeded`. If the file is structurally valid but contains row-level validation issues, the import reaches `succeeded_with_errors`. If the import can’t complete, for example because the file was never uploaded, the file is unreadable, or an internal error occurs, it reaches `failed`.
+ 
+ If your import status is `succeeded_with_errors`, you can download the error file:
+ 
+-1. Find the `status_details.succeeded_with_errors.error_file.url` field in the response.
++1. Find the `status_details.succeeded_with_errors.error_file.download_url.url` field in the response.
+ 2. Download the CSV directly from that URL before it expires.
+ 3. The CSV contains only the rows that failed, with a leading `stripe_error_message` column describing each error.
+ 
+@@ -280,7 +280,7 @@
+     const data = event.data;
+     // Perform validation checks for order approval
+     const orderAmount = data.amount_total || 0;
+-    const lineItems = data.line_items_details || [];
++    const lineItems = data.line_item_details || [];
+     const connectedAccount = event.context;
+     const stripeCheckoutSessionId = data.checkout_session;
+ 
+@@ -433,7 +433,7 @@
+ // or your webhook endpoint's secret
+ const endpointSecret = 'whsec_...';
+ 
+-app.post('/webhook', async (request, response) => {
++app.post('/webhook', express.raw({ type: 'application/json' }), async (request, response) => {
+   const sig = request.headers['stripe-signature'];
+   let event;
+ 
+@@ -514,7 +514,7 @@
+ By default, Stripe captures payments immediately when a purchase completes. To use manual capture, enable it on the [Agentic commerce settings](https://dashboard.stripe.com/settings/connect/agentic-commerce) page in the Dashboard. After you enable manual capture, call the capture method on the `PaymentIntent` returned in the webhook described in the previous section.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/payment_intents/{{PAYMENTINTENT_ID}}/capture \
++curl -X POST https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/capture \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -558,6 +558,8 @@
+         country?: string
+       }
+     },
++    // Checkout Session ID
++    checkout_session: string,
+     currency: string,
+     email?: string,
+     line_item_details: Array<{
+@@ -584,7 +586,7 @@
+     payment_method_details?: {
+       type: "card" | ...,
+       card?: {
+-        brand: "amex" | "visa" | "master_card" | ...,
++        brand: "amex" | "visa" | "mastercard" | ...,
+         country?: string,
+         exp_month: number,
+         exp_year: number,
+@@ -807,7 +809,7 @@
+         // percentage out of 100
+         percentage: number,
+       }
+-    },
++    }>,
+   }>,
+   // will be propagated to Checkout Session metadata
+   metadata?: Map<string,string>
+@@ -956,8 +958,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/commerce/product_catalog/imports \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   --json '{
+     "feed_type": "inventory",
+     "mode": "upsert",
+@@ -974,8 +976,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/commerce/product_catalog/imports \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   --json '{
+     "feed_type": "pricing",
+     "mode": "upsert",
+@@ -1035,7 +1037,7 @@
+ 
+ ```curl
+ curl https://api.stripe.com/v1/reporting/report_types/catalog_feed.product.1 \
+-  -u <<YOUR_SECRET_KEY>>: \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+@@ -1047,7 +1049,7 @@
+ 
+ ```curl
+ curl https://api.stripe.com/v1/reporting/report_runs \
+-  -u <<YOUR_SECRET_KEY>>: \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "report_type=catalog_feed.product.1"
+ ```
+@@ -1058,7 +1060,7 @@
+ 
+ ```curl
+ curl https://api.stripe.com/v1/reporting/report_runs/{{REPORT_RUN_ID}} \
+-  -u <<YOUR_SECRET_KEY>>: \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 

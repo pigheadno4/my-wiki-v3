@@ -1,0 +1,91 @@
+--- raw/stripe-tax-standalone-tax-api-2026-11-07.md
++++ raw/stripe-tax-standalone-tax-api-2026-12-29.md
+@@ -42,14 +42,14 @@
+   -d "customer_details[address][postal_code]=98104" \
+   -d "customer_details[address][country]=US" \
+   -d "customer_details[address_source]=shipping" \
+-  -d "shipping_cost[shipping_rate]=shr_1Mlh8YI6rIcR421eUr9SJzAD"
++  -d "shipping_cost[shipping_rate]={{SHIPPING_RATE_ID}}"
+ ```
+ 
+ ## Estimate taxes with an IP address 
+ 
+ If you provide your customer’s [IP address](https://docs.stripe.com/api/tax/calculations/create.md#calculate_tax-customer_details-ip_address), we geolocate it and use that location as your customer’s location. Use this to show your customer a tax estimate before they provide their postal address.
+ 
+-> Because the location of an IP address might be some distance from the actual customer location, we recommend against using an IP address to determine the *final* amount of tax to collect.
++The location of an IP address might be some distance from the actual customer location. Don’t use a customer’s IP address to determine the *final* amount of tax to collect.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/tax/calculations \
+@@ -141,7 +141,7 @@
+ 
+ ## Use an existing Product object 
+ 
+-You can provide a [Product](https://docs.stripe.com/api/products/object.md) object for each line item. If the product has a [tax_code](https://docs.stripe.com/api/products/object.md#product_object-tax_code), we use it as the line item’s `tax_code`, if it’s not already populated. We don’t use other product values, including the `tax_behavior` and `price`, during tax calculation.
++You can provide a [Product](https://docs.stripe.com/api/products/object.md) object for each line item. If the product has a [tax_code](https://docs.stripe.com/api/products/object.md#product_object-tax_code), we use it as the line item’s `tax_code`, if it’s not already populated. The calculation uses the line item’s `amount` and `tax_behavior` parameters instead of values from a `Price` associated with the product.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/tax/calculations \
+@@ -155,6 +155,10 @@
+ ```
+ 
+ ## Use an existing Account or Customer 
++
++> #### Use v2 Account's Customer ID
++> 
++> The Tax Calculations API doesn’t support the `customer_account` parameter to identify customer-configured v2 `Account` objects. To specify an `Account`, retrieve its associated `Customer` ID by passing the `Account` ID in the [retrieve a Customer](https://docs.stripe.com/api/customers/retrieve.md) request.
+ 
+ The tax calculation automatically uses the relevant [Customer](https://docs.stripe.com/api/customers/object.md) address and tax IDs according to the availability of customer data:
+ 
+@@ -248,7 +252,7 @@
+   "tax_breakdown": [
+     {
+       "amount": 78,
+-      "inclusive": true,
++      "inclusive": false,
+       "tax_rate_details": {
+         "country": "US",
+         "percentage_decimal": "7.75",
+@@ -299,7 +303,7 @@
+   -d "line_items[0][reference]=L1" \
+   -d "line_items[0][tax_behavior]=exclusive" \
+   -d "line_items[0][tax_code]=txcd_30011000" \
+-  -d "shipping_cost[amount]=400" \
++  -d "shipping_cost[amount]=0" \
+   -d "customer_details[address][line1]=1437 Bannock St Room 451" \
+   -d "customer_details[address][city]=Springfield" \
+   -d "customer_details[address][state]=CO" \
+@@ -312,15 +316,15 @@
+ 
+ ```json
+ {
+-  "amount_total": 1068,
++  "amount_total": 1071,
+   ...
+   "shipping_cost": {
+     "amount": 0,
+-    "amount_tax": 28,
++    "amount_tax": 31,
+     "tax_behavior": "exclusive",
+     "tax_code": "txcd_92010001"
+   },
+-  "tax_amount_exclusive": 68,
++  "tax_amount_exclusive": 71,
+   ...
+   "tax_breakdown": [
+     {
+@@ -339,12 +343,12 @@
+     },
+     ...
+     {
+-      "amount": 28,
++      "amount": 31,
+       "inclusive": false,
+       "tax_rate_details": {
+         "country": "US",
+         "flat_amount": {
+-          "amount": 28,
++          "amount": 31,
+           "currency": "usd"
+         },
+         "percentage_decimal": "0.0",

@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3191",
+    "stage": "source",
+    "raw_sha256": "d5ea5a3f95491632c2134df12977826976e1d4635e262d5560aa2b2552ba7dee",
+    "result_sha256": "56abe13fdfd23c71e8bb261f10eafb82e0ad17dc0a91fc843abd7a1a3aa69154",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3191",
+    "receipt": "34f95879dfbe5cbea346104f90ef61dc62328d9ca6bb6cfb0415c94f1dbdbb16",
+    "cues": "3af3d0186ec8f01b9b6efb2e582b70996bd5b4a3f88f04b16d003cacc3653b63",
+    "findings": [],
+    "seconds": 0.0008037090301513672
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "3ea8edfbac1fd14c173fb1c76b18eedcbbcc21271078522c85ee495368a19093",
+    "initial": {
+      "attempt": 1,
+      "job": "S3191",
+      "receipt": "34f95879dfbe5cbea346104f90ef61dc62328d9ca6bb6cfb0415c94f1dbdbb16",
+      "cues": "3af3d0186ec8f01b9b6efb2e582b70996bd5b4a3f88f04b16d003cacc3653b63",
+      "findings": [],
+      "seconds": 0.0007441248744726181
+    },
+    "clock": 1821126.935205583
+  },
+  "source/1/input.json": {
+    "job_id": "S3191",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-agents-mcp.md",
+    "canonical_url": "https://docs.stripe.com/issuing/agents/mcp",
+    "raw_path": "raw/stripe-issuing-agents-mcp-2026-12-29.md",
+    "raw_sha256": "d5ea5a3f95491632c2134df12977826976e1d4635e262d5560aa2b2552ba7dee",
+    "concept": "stripe-issuing",
+    "source_baseline": "15c924b06524689caabe4794c0f9dedd0219451793746b5865ef2e9a35801700",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3191",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing card creation with MCP\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/agents/mcp\"\nraw_files:\n  - \"stripe-issuing-agents-mcp-2026-12-29.md\"\n  - \"stripe-issuing-agents-mcp-2026-11-07.md\"\ntags: [stripe, issuing, mcp, agents]\n---\n\n## December 29, 2026 · Create Issuing cards with Stripe MCP\n\nFor eligible accounts with access to Stripe MCP’s Issuing create methods, an authorized agent can create a cardholder and issue a physical or virtual card. After issuance, choose a supported payment path and configure spend controls. Card creation does not automatically approve purchases or replace real-time authorization.\n\n- Enable client tool approval to review writes before execution. Use `stripe_api_search` and `stripe_api_details` to find and inspect methods, then `stripe_api_write` to run them. Creating a cardholder requires `Issuing Cardholders: Write` and genuine terms acceptance when applicable. Creating a card for an existing cardholder requires `Issuing Cards: Write`. Review the request before activation.\n- Grant only needed permissions per account or sandbox. OAuth refresh tokens expire 14 days from initial authorization even if refreshed. Reconnect and reauthorize at expiry. Use a restricted agent API key for independent, persistent access. Session revocation affects only the account or organization and environment in view.\n\nNovember 7, 2026 tied payment setup to allowing agent purchases and described OAuth consent without an expiry interval (lines 11, 135–140). December 29, 2026 directs readers to choose a supported payment path and configure spend controls after issuance and documents a fixed 14-day OAuth session limit from initial authorization (lines 11, 153–160). Codex authentication instructions are more explicit and Muse setup is newly illustrated (November lines 71–90, 116–120, December lines 71–95, 122–136). Issuing eligibility, write permissions and purchase authorization boundaries remain unchanged (November lines 169–192, December lines 189–212).\n\nEvidence — [[raw/stripe-issuing-agents-mcp-2026-12-29|Create Issuing cards with Stripe MCP, December 29]] · December 29, 2026 lines 9–11, 71–95, 122–136, 149–185 and 189–212\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe hosted [[stripe|Stripe]] Model Context Protocol server can create an Issuing Cardholder and issue a physical or virtual Card for eligible accounts with access to Issuing create methods and the required permissions. Card creation does not itself give an agent a payment path or approve purchases. See [[stripe-issuing#Cardholders and cards|Issuing Cardholders and Cards]] and [[source-stripe-issuing-agents|supported agent payment paths and controls]] (raw lines 7–13 and 179–192).\n\n## Access and session scope\n\nOAuth delegates access on behalf of a Stripe user. Consent allows permissions for one or more live accounts or sandboxes, separately by environment. A restricted agent API key is for independent persistent access, with client-specific examples using an environment variable rather than placing the key on the command line. The capture gives setup paths for Cursor, Claude Code/Desktop, Codex, ChatGPT, VS Code and other clients. A managed network can block external MCP access, and a Team or Enterprise workspace owner must add the Claude connector for members to connect (raw lines 13–142). See [[source-stripe-building-with-ai#Key Takeaways|general Stripe AI tooling]].\n\nDashboard administrators can configure team MCP access separately for live mode and sandboxes. Users can revoke their own OAuth sessions. Administrators with team-member-management permission can revoke other users' sessions. Revocation covers only the current account or organization and environment, so it leaves unrelated account scopes active (raw lines 144–167).\n\n## Create operations and approvals\n\nDiscover the method with `stripe_api_search`, inspect inputs with `stripe_api_details`, and execute an authorized write with `stripe_api_write`. The guide exposes the create methods through those shared tools. Configure client approval for writes, supply genuine applicable Cardholder terms acceptance, configure spend controls, and review the request before activating a card (raw lines 169–188).\n\n| Method | Required permission |\n| --- | --- |\n| [[source-stripe-api-issuing-cardholders-create#Overview\\|Create a Cardholder]] | `Issuing Cardholders: Write` |\n| [[source-stripe-api-issuing-cards-create#Overview\\|Create a Card for an existing Cardholder]] | `Issuing Cards: Write` |\n\nRead methods have separate availability and permission requirements. Creating a card through MCP leaves the real-time authorization integration and its decisions to the separate Issuing flow (raw lines 183–192).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-agents-mcp-2026-12-29|December 29, 2026 · Create Issuing cards with Stripe MCP]]\n\n- [[raw/stripe-issuing-agents-mcp-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "You need access to [Issuing](https://docs.stripe.com/issuing/agents.md) and the Issuing create methods in Stripe MCP.",
+        "location": "L9"
+      },
+      {
+        "text": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization.",
+        "location": "L160"
+      },
+      {
+        "text": "Creating a card through MCP doesn’t approve purchases automatically or replace your [real-time authorization integration](https://docs.stripe.com/issuing/controls/real-time-authorizations.md).",
+        "location": "L212"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3191-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-agents-mcp#December 29, 2026 · Create Issuing cards with Stripe MCP|Create Issuing cards with Stripe MCP]] — December 2026 Stripe MCP guide to creating Issuing cardholders and cards with eligible accounts and authorized writes, including when to renew OAuth access.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-agents-mcp-2026-12-29.md",
+    "raw_sha256": "d5ea5a3f95491632c2134df12977826976e1d4635e262d5560aa2b2552ba7dee",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3191",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The November route at concept line 104 remains accurate as dated. Both captures support the eligibility, write permissions, applicable terms acceptance, activation review and purchase authorization limits (November 169–192, December 189–212). The chapter and both answers accurately distinguish the revised payment setup instruction at line 11, the newly documented 14-day OAuth session limit and reauthorization at expiry, and the Codex and Muse documentation changes. The three quotes match December lines 9, 160 and 212. The reciprocal caption and destination are grounded in the current capture. Independent review found no material omissions, misleading claims or unresolved conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3191-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:19:46+00:00",
+    "job": "S3191",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "288ea9636e7211b1bc9e38ae2144f5fc490b9597575037a49ede5a0b2025e282",
+    "deadline": 165,
+    "bytes": 61497,
+    "thread_sha256": "c548a588664417c0b5c2d205eea85ca7b3f0e2af745b24e08b54210d6e836323",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22888,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 212,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T11:20:00+00:00",
+    "elapsed": 13.42548608314246,
+    "answer": "bb0d224baf9cc25d86ad204370089427c3c60a61c2076776f16f6a20e48e350e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:19:46+00:00",
+    "job": "S3191",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "288ea9636e7211b1bc9e38ae2144f5fc490b9597575037a49ede5a0b2025e282",
+    "deadline": 165,
+    "bytes": 61497,
+    "thread_sha256": "c548a588664417c0b5c2d205eea85ca7b3f0e2af745b24e08b54210d6e836323",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22888,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 212,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T11:20:00+00:00",
+    "elapsed": 13.42548608314246,
+    "answer": "bb0d224baf9cc25d86ad204370089427c3c60a61c2076776f16f6a20e48e350e"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3191",
+    "attempt": 1,
+    "at": "2026-12-30T11:20:00+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "2f69eee8ae6080c4898554f1d6f8e6b628a58815d4fe8d8c9c0e68001936ebca",
+    "review": "bb0d224baf9cc25d86ad204370089427c3c60a61c2076776f16f6a20e48e350e",
+    "reason": "Topic clear. The November route at concept line 104 remains accurate as dated. Both captures support the eligibility, write permissions, applicable terms acceptance, activation review and purchase authorization limits (November 169–192, December 189–212). The chapter and both answers accurately distinguish the revised payment setup instruction at line 11, the newly documented 14-day OAuth session limit and reauthorization at expiry, and the Codex and Muse documentation changes. The three quotes match December lines 9, 160 and 212. The reciprocal caption and destination are grounded in the current capture. Independent review found no material omissions, misleading claims or unresolved conflicts.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "You need access to [Issuing](https://docs.stripe.com/issuing/agents.md) and the Issuing create methods in Stripe MCP."
+      },
+      {
+        "line": 160,
+        "text": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization."
+      },
+      {
+        "line": 212,
+        "text": "Creating a card through MCP doesn’t approve purchases automatically or replace your [real-time authorization integration](https://docs.stripe.com/issuing/controls/real-time-authorizations.md)."
+      }
+    ],
+    "summary": "For eligible accounts with access to Stripe MCP’s Issuing create methods, an authorized agent can create a cardholder and issue a physical or virtual card. After issuance, choose a supported payment path and configure spend controls. Card creation does not automatically approve purchases or replace real-time authorization.",
+    "details": "- Enable client tool approval to review writes before execution. Use `stripe_api_search` and `stripe_api_details` to find and inspect methods, then `stripe_api_write` to run them. Creating a cardholder requires `Issuing Cardholders: Write` and genuine terms acceptance when applicable. Creating a card for an existing cardholder requires `Issuing Cards: Write`. Review the request before activation.\n- Grant only needed permissions per account or sandbox. OAuth refresh tokens expire 14 days from initial authorization even if refreshed. Reconnect and reauthorize at expiry. Use a restricted agent API key for independent, persistent access. Session revocation affects only the account or organization and environment in view.",
+    "change": "November 7, 2026 tied payment setup to allowing agent purchases and described OAuth consent without an expiry interval (lines 11, 135–140). December 29, 2026 directs readers to choose a supported payment path and configure spend controls after issuance and documents a fixed 14-day OAuth session limit from initial authorization (lines 11, 153–160). Codex authentication instructions are more explicit and Muse setup is newly illustrated (November lines 71–90, 116–120, December lines 71–95, 122–136). Issuing eligibility, write permissions and purchase authorization boundaries remain unchanged (November lines 169–192, December lines 189–212).",
+    "locator": "December 29, 2026 lines 9–11, 71–95, 122–136, 149–185 and 189–212",
+    "caption": "December 2026 Stripe MCP guide to creating Issuing cardholders and cards with eligible accounts and authorized writes, including when to renew OAuth access.",
+    "definition": "",
+    "answers": [
+      "With an eligible Stripe account and access to Issuing and its MCP create methods, you can ask an agent to create a physical or virtual card for an existing cardholder using `stripe_api_write` with `Issuing Cards: Write`. If a new cardholder is needed, first grant `Issuing Cardholders: Write` and supply required information, including genuine terms acceptance where applicable. Enable tool approval to review writes before execution, configure task-specific spend controls and review the card request before activation. After issuance, choose a supported payment path and configure spend controls. Issuance neither automatically approves purchases nor replaces your real-time authorization integration. Read methods have separate access requirements (December 29, 2026 lines 9–11, 191–212).",
+      "On November 7, 2026, Stripe directed readers to choose a payment path and configure spend controls before allowing agent purchases. On December 29, 2026, it explicitly directs readers to do both after issuance (both captures line 11). November described OAuth consent without stating a lifetime. December specifies that refreshing cannot extend a session beyond 14 days from initial authorization and instructs users to reconnect and reauthorize at expiry (November lines 135–140, December lines 151–160). December adds `codex mcp login stripe` for OAuth without an API key and clarifies that the agent key alternative uses `bearer_token_env_var` in `~/.codex/config.toml` with the shell variable set before startup and no OAuth login. The TOML example is unchanged. Muse setup is newly documented, which does not establish a launch date (November lines 71–90, 116–120, December lines 71–95, 122–136). Both captures require Issuing eligibility and the corresponding Cardholder or Card write permission, retain applicable terms acceptance and request review, and leave purchase approval to the separate authorization flow (November lines 169–192, December lines 189–212)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:19:17+00:00",
+    "job": "S3191",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8eaf624ad37a0446cc974975f1f7ab8b7968ea26d6d2611c188318219e9b54e0",
+    "deadline": 165,
+    "bytes": 53662,
+    "thread_sha256": "8d6f429bb62edfa0ac4f29accec8b34013b193cc42638709d5d2490b5ebd4a05",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21008,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 941,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:45+00:00",
+    "elapsed": 28.831706166965887,
+    "answer": "3ea8edfbac1fd14c173fb1c76b18eedcbbcc21271078522c85ee495368a19093"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:19:17+00:00",
+    "job": "S3191",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8eaf624ad37a0446cc974975f1f7ab8b7968ea26d6d2611c188318219e9b54e0",
+    "deadline": 165,
+    "bytes": 53662,
+    "thread_sha256": "8d6f429bb62edfa0ac4f29accec8b34013b193cc42638709d5d2490b5ebd4a05",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21008,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 941,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:45+00:00",
+    "elapsed": 28.831706166965887,
+    "answer": "3ea8edfbac1fd14c173fb1c76b18eedcbbcc21271078522c85ee495368a19093"
+  },
+  "source/approved.json": {
+    "job": "S3191",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3191",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing card creation with MCP\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/agents/mcp\"\nraw_files:\n  - \"stripe-issuing-agents-mcp-2026-12-29.md\"\n  - \"stripe-issuing-agents-mcp-2026-11-07.md\"\ntags: [stripe, issuing, mcp, agents]\n---\n\n## December 29, 2026 · Create Issuing cards with Stripe MCP\n\nFor eligible accounts with access to Stripe MCP’s Issuing create methods, an authorized agent can create a cardholder and issue a physical or virtual card. After issuance, choose a supported payment path and configure spend controls. Card creation does not automatically approve purchases or replace real-time authorization.\n\n- Enable client tool approval to review writes before execution. Use `stripe_api_search` and `stripe_api_details` to find and inspect methods, then `stripe_api_write` to run them. Creating a cardholder requires `Issuing Cardholders: Write` and genuine terms acceptance when applicable. Creating a card for an existing cardholder requires `Issuing Cards: Write`. Review the request before activation.\n- Grant only needed permissions per account or sandbox. OAuth refresh tokens expire 14 days from initial authorization even if refreshed. Reconnect and reauthorize at expiry. Use a restricted agent API key for independent, persistent access. Session revocation affects only the account or organization and environment in view.\n\nNovember 7, 2026 tied payment setup to allowing agent purchases and described OAuth consent without an expiry interval (lines 11, 135–140). December 29, 2026 directs readers to choose a supported payment path and configure spend controls after issuance and documents a fixed 14-day OAuth session limit from initial authorization (lines 11, 153–160). Codex authentication instructions are more explicit and Muse setup is newly illustrated (November lines 71–90, 116–120, December lines 71–95, 122–136). Issuing eligibility, write permissions and purchase authorization boundaries remain unchanged (November lines 169–192, December lines 189–212).\n\nEvidence — [[raw/stripe-issuing-agents-mcp-2026-12-29|Create Issuing cards with Stripe MCP, December 29]] · December 29, 2026 lines 9–11, 71–95, 122–136, 149–185 and 189–212\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe hosted [[stripe|Stripe]] Model Context Protocol server can create an Issuing Cardholder and issue a physical or virtual Card for eligible accounts with access to Issuing create methods and the required permissions. Card creation does not itself give an agent a payment path or approve purchases. See [[stripe-issuing#Cardholders and cards|Issuing Cardholders and Cards]] and [[source-stripe-issuing-agents|supported agent payment paths and controls]] (raw lines 7–13 and 179–192).\n\n## Access and session scope\n\nOAuth delegates access on behalf of a Stripe user. Consent allows permissions for one or more live accounts or sandboxes, separately by environment. A restricted agent API key is for independent persistent access, with client-specific examples using an environment variable rather than placing the key on the command line. The capture gives setup paths for Cursor, Claude Code/Desktop, Codex, ChatGPT, VS Code and other clients. A managed network can block external MCP access, and a Team or Enterprise workspace owner must add the Claude connector for members to connect (raw lines 13–142). See [[source-stripe-building-with-ai#Key Takeaways|general Stripe AI tooling]].\n\nDashboard administrators can configure team MCP access separately for live mode and sandboxes. Users can revoke their own OAuth sessions. Administrators with team-member-management permission can revoke other users' sessions. Revocation covers only the current account or organization and environment, so it leaves unrelated account scopes active (raw lines 144–167).\n\n## Create operations and approvals\n\nDiscover the method with `stripe_api_search`, inspect inputs with `stripe_api_details`, and execute an authorized write with `stripe_api_write`. The guide exposes the create methods through those shared tools. Configure client approval for writes, supply genuine applicable Cardholder terms acceptance, configure spend controls, and review the request before activating a card (raw lines 169–188).\n\n| Method | Required permission |\n| --- | --- |\n| [[source-stripe-api-issuing-cardholders-create#Overview\\|Create a Cardholder]] | `Issuing Cardholders: Write` |\n| [[source-stripe-api-issuing-cards-create#Overview\\|Create a Card for an existing Cardholder]] | `Issuing Cards: Write` |\n\nRead methods have separate availability and permission requirements. Creating a card through MCP leaves the real-time authorization integration and its decisions to the separate Issuing flow (raw lines 183–192).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-agents-mcp-2026-12-29|December 29, 2026 · Create Issuing cards with Stripe MCP]]\n\n- [[raw/stripe-issuing-agents-mcp-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "You need access to [Issuing](https://docs.stripe.com/issuing/agents.md) and the Issuing create methods in Stripe MCP.",
+          "location": "L9"
+        },
+        {
+          "text": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization.",
+          "location": "L160"
+        },
+        {
+          "text": "Creating a card through MCP doesn’t approve purchases automatically or replace your [real-time authorization integration](https://docs.stripe.com/issuing/controls/real-time-authorizations.md).",
+          "location": "L212"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3191-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-agents-mcp#December 29, 2026 · Create Issuing cards with Stripe MCP|Create Issuing cards with Stripe MCP]] — December 2026 Stripe MCP guide to creating Issuing cardholders and cards with eligible accounts and authorized writes, including when to renew OAuth access.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-agents-mcp-2026-12-29.md",
+      "raw_sha256": "d5ea5a3f95491632c2134df12977826976e1d4635e262d5560aa2b2552ba7dee",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "You need access to [Issuing](https://docs.stripe.com/issuing/agents.md) and the Issuing create methods in Stripe MCP."
+        },
+        {
+          "line": 160,
+          "text": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization."
+        },
+        {
+          "line": 212,
+          "text": "Creating a card through MCP doesn’t approve purchases automatically or replace your [real-time authorization integration](https://docs.stripe.com/issuing/controls/real-time-authorizations.md)."
+        }
+      ],
+      "summary": "For eligible accounts with access to Stripe MCP’s Issuing create methods, an authorized agent can create a cardholder and issue a physical or virtual card. After issuance, choose a supported payment path and configure spend controls. Card creation does not automatically approve purchases or replace real-time authorization.",
+      "details": "- Enable client tool approval to review writes before execution. Use `stripe_api_search` and `stripe_api_details` to find and inspect methods, then `stripe_api_write` to run them. Creating a cardholder requires `Issuing Cardholders: Write` and genuine terms acceptance when applicable. Creating a card for an existing cardholder requires `Issuing Cards: Write`. Review the request before activation.\n- Grant only needed permissions per account or sandbox. OAuth refresh tokens expire 14 days from initial authorization even if refreshed. Reconnect and reauthorize at expiry. Use a restricted agent API key for independent, persistent access. Session revocation affects only the account or organization and environment in view.",
+      "change": "November 7, 2026 tied payment setup to allowing agent purchases and described OAuth consent without an expiry interval (lines 11, 135–140). December 29, 2026 directs readers to choose a supported payment path and configure spend controls after issuance and documents a fixed 14-day OAuth session limit from initial authorization (lines 11, 153–160). Codex authentication instructions are more explicit and Muse setup is newly illustrated (November lines 71–90, 116–120, December lines 71–95, 122–136). Issuing eligibility, write permissions and purchase authorization boundaries remain unchanged (November lines 169–192, December lines 189–212).",
+      "locator": "December 29, 2026 lines 9–11, 71–95, 122–136, 149–185 and 189–212",
+      "caption": "December 2026 Stripe MCP guide to creating Issuing cardholders and cards with eligible accounts and authorized writes, including when to renew OAuth access.",
+      "definition": "",
+      "answers": [
+        "With an eligible Stripe account and access to Issuing and its MCP create methods, you can ask an agent to create a physical or virtual card for an existing cardholder using `stripe_api_write` with `Issuing Cards: Write`. If a new cardholder is needed, first grant `Issuing Cardholders: Write` and supply required information, including genuine terms acceptance where applicable. Enable tool approval to review writes before execution, configure task-specific spend controls and review the card request before activation. After issuance, choose a supported payment path and configure spend controls. Issuance neither automatically approves purchases nor replaces your real-time authorization integration. Read methods have separate access requirements (December 29, 2026 lines 9–11, 191–212).",
+        "On November 7, 2026, Stripe directed readers to choose a payment path and configure spend controls before allowing agent purchases. On December 29, 2026, it explicitly directs readers to do both after issuance (both captures line 11). November described OAuth consent without stating a lifetime. December specifies that refreshing cannot extend a session beyond 14 days from initial authorization and instructs users to reconnect and reauthorize at expiry (November lines 135–140, December lines 151–160). December adds `codex mcp login stripe` for OAuth without an API key and clarifies that the agent key alternative uses `bearer_token_env_var` in `~/.codex/config.toml` with the shell variable set before startup and no OAuth login. The TOML example is unchanged. Muse setup is newly documented, which does not establish a launch date (November lines 71–90, 116–120, December lines 71–95, 122–136). Both captures require Issuing eligibility and the corresponding Cardholder or Card write permission, retain applicable terms acceptance and request review, and leave purchase approval to the separate authorization flow (November lines 169–192, December lines 189–212)."
+      ]
+    },
+    "review": {
+      "job_id": "S3191",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The November route at concept line 104 remains accurate as dated. Both captures support the eligibility, write permissions, applicable terms acceptance, activation review and purchase authorization limits (November 169–192, December 189–212). The chapter and both answers accurately distinguish the revised payment setup instruction at line 11, the newly documented 14-day OAuth session limit and reauthorization at expiry, and the Codex and Muse documentation changes. The three quotes match December lines 9, 160 and 212. The reciprocal caption and destination are grounded in the current capture. Independent review found no material omissions, misleading claims or unresolved conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3191-route"
+      ]
+    },
+    "review_sha256": "bb0d224baf9cc25d86ad204370089427c3c60a61c2076776f16f6a20e48e350e",
+    "worker_sha256": "3ea8edfbac1fd14c173fb1c76b18eedcbbcc21271078522c85ee495368a19093",
+    "baseline": "15c924b06524689caabe4794c0f9dedd0219451793746b5865ef2e9a35801700"
+  }
+}

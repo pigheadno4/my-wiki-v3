@@ -1,0 +1,67 @@
+{
+  "job_id": "issuing-integration-guides-embedded-finance",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Embedded Finance integration guide\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/integration-guides/embedded-finance\"\nraw_files:\n  - \"stripe-issuing-integration-guides-embedded-finance-2026-11-07.md\"\ntags: [stripe, issuing, treasury, connect, sandbox]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] walkthrough combines US Connect, [[stripe-issuing#Cardholders and cards|Issuing]] and legacy Treasury for platforms v1. Issuing creates business customer cards and Treasury holds the balance that funds spend. The guide starts with a Stripe account, Dashboard sandbox activation for Issuing and Treasury, and Connect branding settings with an icon (raw lines 7–23).\n\n## Connected account setup and verification\n\nThe program uses connected accounts without a Stripe-hosted Dashboard and with platform responsibility for requirements and payment losses. The guide directs platforms to recreate accounts outside that configuration. Its US Create request sets Dashboard type to `none`, uses the application for fee payment, payment losses and requirements collection, and requests `transfers`, `card_issuing`, `treasury` and `us_bank_account_ach_payments`. The separate existing-account request illustrates adding capability requests to a matching account. Use the connected account ID in `Stripe-Account` for the scoped requests described in the guide (raw lines 25–91).\n\nThe hosted onboarding option uses an Account Link and directs platforms to deliver it in their authenticated application. The [[raw/stripe-connect-supported-embedded-components-account-onboarding-2026-11-07|embedded onboarding component]] reads account requirements inside a platform application. The API option uses Accounts and Persons, displays the requisite Issuing agreements and records acceptance through the Card Issuing terms acceptance hash. The walkthrough continues after verification and activation of relevant capabilities (raw lines 93–191).\n\n## Financial Account features and funds\n\nA connected account’s legacy v1 Financial Account and its Payments balance are separate. The walkthrough scopes the USD Financial Account Create to that connected account after `treasury` is active and requests selected Features. The response lists `active_features`, `pending_features` and `restricted_features`. Card issuing can activate immediately. The guide describes ABA financial addresses as potentially pending for up to 30 minutes and names `treasury.financial_account.features_status_updated` for confirmation. See [[stripe-treasury-financial-accounts#Feature activation and restrictions|Financial Account feature activation]]. The Financial Account example shows `livemode: true` inside the sandbox-oriented guide (raw lines 193–241).\n\nThe bank-link example uses a scoped SetupIntent with `attach_to_self=true`, inbound and outbound directions, and a US bank account owned by the connected account. It requires verification by microdeposits or Financial Connections before use. The [[raw/stripe-connect-supported-embedded-components-financial-account-2026-11-07|Financial Account component]] enables a connected account to initiate a transfer in the UI. The separate [[source-stripe-api-treasury-inbound-transfers-create#Create and initially process an InboundTransfer|InboundTransfer API example]] uses a `Stripe-Account` that owns both the Financial Account and the payment method. Its receipt URL accompanies a non-live response in `processing`. The walkthrough later describes funds as available, but the response shows an initial state (raw lines 243–375).\n\n## Embedded and API card creation\n\nThe [[source-stripe-connect-supported-embedded-components-issuing-cards-list#November 2026 Connect embedded Issuing cards list|embedded Issuing cards list]] uses an Account Session scoped to the connected account. The example enables card, cardholder, spend dispute and spend control management. The capture distinguishes the preview demo from production, including a Custom-account authentication example. Refer to the component source for account-wide access and authentication controls (raw lines 377–420).\n\nThe API example creates an active individual Cardholder with the connected-account header and documents `issuing_cardholder.created`. The prose describes attaching the Card to the Cardholder and the Financial Account. The USD virtual Card request shows the Cardholder ID but omits both the explicit Financial Account link and the connected-account header. It documents `issuing_card.created` and shows an `inactive` Card before the separate activation example. Virtual Cards can be activated at creation, while physical Cards require separate activation. The guide describes physical shipping in live mode (raw lines 422–506).\n\n## Test authorization, pending hold, and capture\n\nThe walkthrough uses the connected account’s Issuing Dashboard or [[source-stripe-api-issuing-authorizations-test-mode-create#Amount and test inputs|test authorization Create]]. The approved fixture shows `pending` and an empty `transactions` array. Financial Account readback shows USD 190 cash available and USD 10 in `outbound_pending` (raw lines 508–565).\n\nThe guide then uses [[source-stripe-api-issuing-authorizations-test-mode-capture#Capture amount and multiple captures|test capture]] for that Authorization. It describes creation of an Issuing Transaction, closure of the Authorization and a [[source-stripe-api-treasury-received-debits#Debits initiated outside the FinancialAccount|ReceivedDebit]] webhook. The following Financial Account fixture shows USD 190 cash and USD 0 `outbound_pending`. This sequence presents the sandbox workflow and illustrative readbacks (raw lines 567–589).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "Use Issuing to create cards, and Treasury for platforms to store balances and fund card spend.",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:11"
+    },
+    {
+      "text": "Issuing only supports connected accounts that don’t use a Stripe-hosted Dashboard",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:33"
+    },
+    {
+      "text": "After Stripe adds the `treasury` capability to an account and it’s marked `active`, you can create a `FinancialAccount` object for the connected account.",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:203"
+    },
+    {
+      "text": "The `Stripe-Account` header value identifies the Stripe account that owns both the financial account and the payment method:",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:328"
+    },
+    {
+      "text": "the `status` of the authorization is set to `closed`, and a `ReceivedDebit` webhook is created with these details.",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:576"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-integration-guides-embedded-finance-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Cardholders and cards",
+        "proposed_markdown": "- [[source-stripe-issuing-integration-guides-embedded-finance]] — November 2026 US embedded finance sandbox for connected-account cards and Financial Account-backed authorization and capture.",
+        "quote_indexes": [
+          0,
+          1,
+          4
+        ],
+        "warnings": [
+          "The illustrated card request omits the explicit Financial Account association and connected-account header."
+        ]
+      },
+      {
+        "update_id": "issuing-integration-guides-embedded-finance-route-2",
+        "target_path": "wiki/concepts/stripe-treasury-financial-accounts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Feature activation and restrictions",
+        "proposed_markdown": "- [[source-stripe-issuing-integration-guides-embedded-finance]] — November 2026 US Issuing and legacy Treasury walkthrough for active capability, requested features, owned-bank funding and card-spend balance effects.",
+        "quote_indexes": [
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The sandbox-oriented guide includes different object mode flags, and its non-live InboundTransfer response shows processing."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md",
+  "raw_sha256": "f2f07727f377e58370179fb450fd1e78ae01613bf65461119aeb5b70013a2f7c",
+  "status": "candidate_ready"
+}

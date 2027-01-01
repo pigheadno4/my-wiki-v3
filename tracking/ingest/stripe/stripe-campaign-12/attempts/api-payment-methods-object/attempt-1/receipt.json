@@ -1,0 +1,112 @@
+{
+  "job_id": "api-payment-methods-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_methods/object",
+  "raw_path": "raw/stripe-api-payment-methods-object-2026-11-07.md",
+  "raw_sha256": "84cc23a5e22b882a5638a9c309c3c459d67b31833325777e991eff3cd94bf910",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 200
+    },
+    {
+      "start": 201,
+      "end": 250
+    },
+    {
+      "start": 251,
+      "end": 300
+    },
+    {
+      "start": 301,
+      "end": 350
+    },
+    {
+      "start": 351,
+      "end": 400
+    },
+    {
+      "start": 401,
+      "end": 450
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The field defaults to “unspecified”.",
+      "location": "raw/stripe-api-payment-methods-object-2026-11-07.md:72"
+    },
+    {
+      "text": "For example, it can only be shown in the context of a specific subscription.",
+      "location": "raw/stripe-api-payment-methods-object-2026-11-07.md:78"
+    },
+    {
+      "text": "This will not be set when the PaymentMethod has not been saved to a Customer.",
+      "location": "raw/stripe-api-payment-methods-object-2026-11-07.md:132"
+    },
+    {
+      "text": "An additional hash is included on the PaymentMethod with a name matching this value.",
+      "location": "raw/stripe-api-payment-methods-object-2026-11-07.md:255"
+    },
+    {
+      "text": "You can’t use them in PaymentIntents or SetupIntents.",
+      "location": "raw/stripe-api-payment-methods-object-2026-11-07.md:309"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 735–743 and 1119–1122",
+      "finding": "Routes to payment methods, dynamic method selection and saved payment methods."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-methods.md",
+      "scope": "Lines 41–56",
+      "finding": "Explains setup and reusable methods and illustrates the matching object hash using SEPA. It does not supply the exact canonical object schema or its custom type restriction."
+    },
+    {
+      "path": "wiki/concepts/stripe-saved-payment-methods.md",
+      "scope": "Lines 19–27 and 83–88",
+      "finding": "Covers allow_redisplay alongside product-specific consent, prefill and filters. The API object reference describes the field itself."
+    },
+    {
+      "path": "wiki/sources/source-stripe-custom-payment-methods.md",
+      "scope": "Line 16 and Summary context",
+      "finding": "Covers externally processed custom methods and optional Stripe reporting. The object reference adds its own explicit Intent compatibility limit."
+    }
+  ],
+  "findings": [
+    "The enum `type` and same-named hash identify method-specific details, which are distinct from shared billing fields.",
+    "The nullable Customer ID is expandable and is absent when the method has not been saved to a Customer.",
+    "Nullable `allow_redisplay` is used by Checkout and Elements, defaults to unspecified when unset and offers always and limited semantics.",
+    "Custom PaymentMethods are user-defined and processed outside Stripe. The object reference explicitly prohibits use with PaymentIntents and SetupIntents.",
+    "The example is a non-live unsaved US bank account PaymentMethod. Detailed subtype links are navigation where the nested schema is absent."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A generic object source would consolidate the factual response contract and explicit custom type exclusion alongside existing saved-method and method-availability routes.",
+  "proposed_routing": "Add a dated PaymentMethod object API source linked from Supported Payment Methods and the existing PaymentMethod object-structure section, with reciprocal references to Saved Payment Methods and Custom Payment Methods.",
+  "uncertainties": [
+    "The object enum and sample do not establish current merchant or integration availability. The subtype links need their own checked evidence for nested schema.",
+    "The capture does not cover request mutability, ordinary attach/detach lifecycle, consent, or payment success."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_methods/object defines the `payment_method` response object, with shared billing information, creation time, live mode and optional metadata. `type` identifies a same-named hash containing method-specific details (raw lines 51-57, raw lines 101-129, raw lines 170-177, raw lines 251-256). The expandable nullable Customer ID is unset if the PaymentMethod has not been saved to a Customer (raw lines 131-132). Checkout and Elements use nullable `allow_redisplay` to determine whether the saved method can be shown. It defaults to `unspecified` when unset, and the field describes `always` and context-dependent `limited` eligibility (raw lines 71-81). User-defined `custom` methods are externally processed and cannot be used in PaymentIntents or SetupIntents (raw lines 305-312). The example shows an unsaved test-mode US bank account with `allow_redisplay: unspecified` (raw lines 9-49). The documented enum and additional subtype links do not establish account eligibility, nested fields absent from the capture, mutation behavior or payment success (raw lines 251-450).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/payment_methods/object under the Stripe PaymentMethods route. The existing object-structure explanation illustrates a matching SEPA hash, the Saved Payment Methods concept explains product-specific redisplay, and the Custom Payment Methods source describes external processing. The canonical object gives durable factual scope for the expandable saved Customer field, allow_redisplay default and limited meaning, matching subtype hash, and explicit exclusion of the `custom` type from PaymentIntents and SetupIntents (raw lines 71-81, raw lines 131-132, raw lines 254-255, raw lines 308-309). Preserve product consent and actual suitability as separate from these fields. The subtype query links are navigation beyond the captured top-level descriptions. The non-live sample and enum do not establish production support or passage from a stored method to a successful charge (raw lines 9-49, raw lines 254-450)."
+  }
+}

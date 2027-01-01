@@ -1,0 +1,216 @@
+--- raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-analytics-2026-12-29.md
+@@ -22,7 +22,9 @@
+ 
+ The Meter Usage Analytics API  returns aggregated usage data for a customer within a specified time interval. You can query for data by time periods, filter by meter dimensions, and query across multiple meters simultaneously.
+ 
+-> The API parameters were updated in the 2025-09-30.preview release. See the [changelog](https://docs.stripe.com/changelog/clover/2025-09-30/update-meter-usage-fields.md) to understand how the request and response shapes changed.
++> #### Breaking API changes
++> 
++> API version `2025-09-30.preview` changes the Meter Usage Analytics API’s request parameters and response format. These are breaking changes. If you’re upgrading from an earlier version, you must update your code to use the new field names and paginated response. The examples on this page use the new format. For the full list of changes, see the [changelog](https://docs.stripe.com/changelog/clover/2025-09-30/update-meter-usage-fields.md).
+ 
+ ### Fetch usage for a single meter
+ 
+@@ -31,9 +33,9 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/billing/analytics/meter_usage \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d starts_at=1735689600 \
+-  -d ends_at=1738368000 \
+-  -d customer={{CUSTOMER_ID}} \
++  -d starts_at=1735707600 \
++  -d ends_at=1738386000 \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "meters[0][meter]={{METER_ID}}" \
+   -d value_grouping_window=day \
+   --data-urlencode "timezone=America/New_York"
+@@ -48,7 +50,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d starts_at=1735689600 \
+   -d ends_at=1738368000 \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "meters[0][meter]={{METER_ID}}" \
+   -d "meters[0][dimension_group_by_keys][0]=model" \
+   -d "meters[0][dimension_filters][tier]=premium" \
+@@ -57,14 +59,14 @@
+ 
+ ### Fetch usage for a meter filtered by tenant
+ 
+-Query usage data that’s filtered by premium tier and grouped by model:
+-
+-```curl
+-curl -G https://api.stripe.com/v1/billing/analytics/meter_usage \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d starts_at=1735689600 \
+-  -d ends_at=1738368000 \
+-  -d customer={{CUSTOMER_ID}} \
++Query usage data that’s filtered by a tenant user ID:
++
++```curl
++curl -G https://api.stripe.com/v1/billing/analytics/meter_usage \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d starts_at=1735689600 \
++  -d ends_at=1738368000 \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "meters[0][meter]={{METER_ID}}" \
+   -d "meters[0][tenant_filters][user_id]=a8238bf39a1" \
+   -d value_grouping_window=day
+@@ -79,11 +81,11 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d starts_at=1735689600 \
+   -d ends_at=1738368000 \
+-  -d customer={{CUSTOMER_ID}} \
+-  -d "meters[0][meter]={{METER_ID_1}}" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "meters[0][meter]={{FIRST_METER_ID}}" \
+   -d "meters[0][dimension_group_by_keys][0]=model" \
+   -d "meters[0][dimension_group_by_keys][1]=tier" \
+-  -d "meters[1][meter]={{METER_ID_2}}" \
++  -d "meters[1][meter]={{SECOND_METER_ID}}" \
+   -d "meters[1][dimension_filters][region]=us-east" \
+   -d value_grouping_window=day
+ ```
+@@ -97,7 +99,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d starts_at=1735689600 \
+   -d ends_at=1738368000 \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "meters[0][meter]={{METER_ID}}" \
+   -d "meters[0][dimension_group_by_keys][0]=model" \
+   -d value_grouping_window=day
+@@ -109,44 +111,56 @@
+ 
+ ```json
+ {
+-  "data": [
+-    {
+-      "starts_at": 1735689600,
+-      "ends_at": 1735776000,
+-      "value": 1500,
+-      "meter": "mtr_1234567890",
+-      "dimensions": {
+-        "model": "gpt-4"
++  "object": "billing.analytics.meter_usage",
++  "refreshed_at": 1738367400,
++  "livemode": false,
++  "rows": {
++    "url": "/v1/billing/analytics/meter_usage",
++    "has_more": false,
++    "total": 4,
++    "data": [
++      {
++        "object": "billing.analytics.meter_usage_row",
++        "starts_at": 1735689600,
++        "ends_at": 1735776000,
++        "value": 1500,
++        "meter": "mtr_1234567890",
++        "dimensions": {
++          "model": "gpt-4"
++        }
++      },
++      {
++        "object": "billing.analytics.meter_usage_row",
++        "starts_at": 1735689600,
++        "ends_at": 1735776000,
++        "value": 800,
++        "meter": "mtr_1234567890",
++        "dimensions": {
++          "model": "gpt-3.5-turbo"
++        }
++      },
++      {
++        "object": "billing.analytics.meter_usage_row",
++        "starts_at": 1735776000,
++        "ends_at": 1735862400,
++        "value": 2100,
++        "meter": "mtr_1234567890",
++        "dimensions": {
++          "model": "gpt-4"
++        }
++      },
++      {
++        "object": "billing.analytics.meter_usage_row",
++        "starts_at": 1735776000,
++        "ends_at": 1735862400,
++        "value": 950,
++        "meter": "mtr_1234567890",
++        "dimensions": {
++          "model": "gpt-3.5-turbo"
++        }
+       }
+-    },
+-    {
+-      "starts_at": 1735689600,
+-      "ends_at": 1735776000,
+-      "value": 800,
+-      "meter": "mtr_1234567890",
+-      "dimensions": {
+-        "model": "gpt-3.5-turbo"
+-      }
+-    },
+-    {
+-      "starts_at": 1735776000,
+-      "ends_at": 1735862400,
+-      "value": 2100,
+-      "meter": "mtr_1234567890",
+-      "dimensions": {
+-        "model": "gpt-4"
+-      }
+-    },
+-    {
+-      "starts_at": 1735776000,
+-      "ends_at": 1735862400,
+-      "value": 950,
+-      "meter": "mtr_1234567890",
+-      "dimensions": {
+-        "model": "gpt-3.5-turbo"
+-      }
+-    }
+-  ]
++    ]
++  }
+ }
+ ```
+ 
+@@ -156,16 +170,16 @@
+ 
+ ```javascript
+ // Step 1: Extract the data from the Stripe API response
+-const data = stripeApiResponse.data;
++const data = stripeApiResponse.rows.data;
+ 
+ // Step 2: Create a dictionary to store the processed data
+ const processedData = {};
+ 
+ // Step 3: Iterate through the data and organize it by date and model
+ data.forEach(point => {
+-  const date = new Date(point.bucket_start_time * 1000).toISOString().split('T')[0];
++  const date = new Date(point.starts_at * 1000).toISOString().split('T')[0];
+   const model = point.dimensions.model;
+-  const value = point.bucket_value;
++  const value = point.value;
+ 
+   if (!processedData[date]) {
+     processedData[date] = {};
+@@ -235,7 +249,7 @@
+ 
+ ### Handle data freshness
+ 
+-Usage data might have a slight delay. You can use the `data_refreshed_at` field in the response to understand data freshness. Also consider this latency when building real-time dashboards or alerts.
++Usage data might have a slight delay. You can use the `refreshed_at` field in the response to understand data freshness. Also consider this latency when building real-time dashboards or alerts.
+ 
+ ### Customize your queries
+ 
+@@ -262,8 +276,8 @@
+ {
+   "error": {
+     "type": "invalid_request_error",
+-    "code": "invalid_time_range",
+-    "message": "Param start_time should not be greater than end_time"
++    "param": "starts_at",
++    "message": "Invalid time range. ends_at (1735689600) must be later than starts_at (1738368000)."
+   }
+ }
+ ```

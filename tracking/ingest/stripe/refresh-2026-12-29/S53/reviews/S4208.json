@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4208",
+    "stage": "source",
+    "raw_sha256": "ac92d957af38ef47c7d7b3dbd8188821534210fa30dd78c07326b488b4421882",
+    "result_sha256": "97d2bf00b52760f9a492572c6b52cb454a62fc4a2b7cd212a14440c49f0678f1",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4208",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payments-without-auth.md",
+    "canonical_url": "https://docs.stripe.com/payments/without-card-authentication",
+    "raw_path": "raw/stripe-payments-without-card-authentication-2026-12-29.md",
+    "raw_sha256": "ac92d957af38ef47c7d7b3dbd8188821534210fa30dd78c07326b488b4421882",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "4f6f445fd1cbec9be24ed2d88cc302de2fd7d2914dcea1862325e28a93bbae62",
+    "concept_baseline": "80e1af8852a3bcd189a6801bbb51675ec1f5ce0302daf457ec406c6fe34459b8"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4208",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Card Payments Without Bank Authentication\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/without-card-authentication\"\nraw_files:\n  - \"stripe-payments-without-card-authentication-2026-12-29.md\"\n  - \"stripe-payments-without-card-authentication-2026-11-07.md\"\n  - \"stripe-payments-without-auth-2026.md\"\ntags: [stripe, payment-intent, card-element, us-canada, error-on-requires-action]\n---\n\n## December 29, 2026 · Card payments without bank authentication\n\nFor businesses accepting only US and Canadian cards, Stripe’s synchronous checkout declines payments that require bank authentication. Restrict the PaymentIntent to cards with `allowed_payment_method_types[]=card` because `error_on_requires_action` is incompatible with Dashboard-managed payment methods.\n\n- Serve Elements over HTTPS and send the PaymentMethod ID from the client to the server. Set the amount on the server and confirm the card-only PaymentIntent with `confirm=true` and `error_on_requires_action=true`.\n- Check for `succeeded` before fulfillment. If authentication is required, prompt for a new payment method. Stripe directs readers who start seeing `Failed` payments in the Dashboard to upgrade to the global integration to handle authentication.\n\nThe November 7, 2026 request used `error_on_requires_action=true` without specifying allowed payment methods (lines 303–321). December 29, 2026 adds `allowed_payment_method_types[]=card` and explicitly rules out Dashboard-managed payment methods with that flag (lines 303–316). The success example replaces the embedded `charges` list with `latest_charge` while retaining `succeeded` (November lines 325–348, December lines 320–332).\n\nEvidence — [[raw/stripe-payments-without-card-authentication-2026-12-29|Card payments without bank authentication, December 29]] · Lines 9–31 cover regional limits and the global alternative. Lines 290–320 cover server confirmation and the card restriction, 335–354 show the authentication decline, and 374–378 give the upgrade trigger.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's May 11 and November 7, 2026 guides describe synchronous card payments for businesses accepting only cards issued in the US or Canada. Stripe says issuers in those two markets can accept payments without bank authentication. When a bank requires authentication, this integration declines the payment. After the merchant server observes a successful result, it can handle immediate post-payment tasks without a webhook in this synchronous flow. Stripe recommends webhooks for its global integration, which handles bank-requested authentication and accommodates additional payment methods.\n\n## Client and server flow\n\n1. Serve the page containing Elements over HTTPS in either the HTML/JavaScript or React variant. For HTML/JavaScript, load Stripe.js directly from `js.stripe.com` without bundling or self-hosting it. Stripe-hosted Elements uses an iframe to collect and send card details to Stripe without exposing the details to merchant code.\n2. Use the Card Element and `stripe.createPaymentMethod` in the browser. Send the resulting PaymentMethod ID to the merchant server.\n3. Calculate the authoritative amount on the merchant server. Create and confirm the PaymentIntent with that PaymentMethod ID, `confirm=true`, and `error_on_requires_action=true`.\n4. Require `succeeded` before fulfilling the order. Invalid card details and insufficient funds can still cause ordinary declines. The authentication-required example returns API error code `authentication_required`, decline code `authentication_not_handled`, and a PaymentIntent in `requires_payment_method`. The November flow diagram simplifies the success branch. See [[source-stripe-migrate-basic-card-integration]] to add handling for bank-requested actions.\n\nThe client requirements are in the May capture at lines 35–53 and 148–152, and the November capture at lines 49–67 and 160–164. For the server decision and payment outcomes, see May lines 272–345 and 375–410 and November lines 290–325 and 351–386.\n\n## Dated examples\n\nThe May 11 capture shows the Dahlia Stripe.js script, Node.js setup, and an Express handler that checks for `succeeded` and treats other statuses as unexpected. The November 7 capture shows the Endive Stripe.js script, Ruby SDK installation, a cURL creation request, React links with `?ui=elements`, and a text diagram. Both captures document the same success condition and authentication-required outcome. The examples document integration behavior and prerequisites without establishing account eligibility, merchant PCI compliance, or runtime results.\n\nBoth captures list the same sandbox cards. Use `4242424242424242` for a successful payment, `4000000000009995` for insufficient funds, and `4000002500003155` for an authentication-required decline with the documented flag set. See May lines 404–410 and November lines 380–386.\n\n## Related Pages\n\n- [[stripe]] — provider overview\n- [[stripe-payment-intents]] — PaymentIntent confirmation and outcomes\n- [[source-stripe-migrate-basic-card-integration]] — upgrade the server-confirmed card integration to handle bank-requested actions\n\n## Raw Sources\n\n- [[raw/stripe-payments-without-card-authentication-2026-12-29|December 29, 2026 · Card payments without bank authentication]]\n\n- [[raw/stripe-payments-without-card-authentication-2026-11-07]] — full November 7, 2026 guide, including updated sample references and the same documented flow.\n- [[raw/stripe-payments-without-auth-2026]] — full May 11, 2026 guide with the earlier Stripe.js and Node/Express examples.\n",
+    "quotes": [
+      {
+        "text": "This integration supports businesses accepting only US and Canadian cards.",
+        "location": "L9"
+      },
+      {
+        "text": "-d \"allowed_payment_method_types[]\"=card",
+        "location": "L310"
+      },
+      {
+        "text": "You can’t use `error_on_requires_action` with payment methods managed in the Dashboard",
+        "location": "L316"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4208-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payments-without-auth#December 29, 2026 · Card payments without bank authentication|Card payments without bank authentication]] — Stripe’s December 2026 guide to synchronous US and Canadian card payments explains the card-only PaymentIntent restriction for `error_on_requires_action`.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-without-card-authentication-2026-12-29.md",
+    "raw_sha256": "ac92d957af38ef47c7d7b3dbd8188821534210fa30dd78c07326b488b4421882",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4208",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The chapter and both standalone answers accurately distinguish the December 29 card-only restriction and Dashboard incompatibility from the November 7 example. They preserve the regional scope, server confirmation, success condition and authentication decline. The response example change is correctly presented as an example. All three quotes match the current capture, the locators support the claims, and the reciprocal link identifies the correct dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4208-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:21:41+00:00",
+    "job": "S4208",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6210cbafa8007c8d4d0714225bc89c4192da4eb0963651d8b085023c2dea8a74",
+    "deadline": 165,
+    "bytes": 54046,
+    "thread_sha256": "07a7f7b1761c4cae5338640212b777682c9c99dcadfd0410de10431664862b54",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21248,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:58+00:00",
+    "elapsed": 17.656565750017762,
+    "answer": "30207489619a6c502af8fdab96cb4f8a0033c177b3ac224540b420499a8a2379"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:21:41+00:00",
+    "job": "S4208",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6210cbafa8007c8d4d0714225bc89c4192da4eb0963651d8b085023c2dea8a74",
+    "deadline": 165,
+    "bytes": 54046,
+    "thread_sha256": "07a7f7b1761c4cae5338640212b777682c9c99dcadfd0410de10431664862b54",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21248,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:58+00:00",
+    "elapsed": 17.656565750017762,
+    "answer": "30207489619a6c502af8fdab96cb4f8a0033c177b3ac224540b420499a8a2379"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "This integration supports businesses accepting only US and Canadian cards."
+      },
+      {
+        "line": 310,
+        "text": "-d \"allowed_payment_method_types[]\"=card"
+      },
+      {
+        "line": 316,
+        "text": "You can’t use `error_on_requires_action` with payment methods managed in the Dashboard"
+      }
+    ],
+    "summary": "For businesses accepting only US and Canadian cards, Stripe’s synchronous checkout declines payments that require bank authentication. Restrict the PaymentIntent to cards with `allowed_payment_method_types[]=card` because `error_on_requires_action` is incompatible with Dashboard-managed payment methods.",
+    "details": "- Serve Elements over HTTPS and send the PaymentMethod ID from the client to the server. Set the amount on the server and confirm the card-only PaymentIntent with `confirm=true` and `error_on_requires_action=true`.\n- Check for `succeeded` before fulfillment. If authentication is required, prompt for a new payment method. Stripe directs readers who start seeing `Failed` payments in the Dashboard to upgrade to the global integration to handle authentication.",
+    "change": "The November 7, 2026 request used `error_on_requires_action=true` without specifying allowed payment methods (lines 303–321). December 29, 2026 adds `allowed_payment_method_types[]=card` and explicitly rules out Dashboard-managed payment methods with that flag (lines 303–316). The success example replaces the embedded `charges` list with `latest_charge` while retaining `succeeded` (November lines 325–348, December lines 320–332).",
+    "locator": "Lines 9–31 cover regional limits and the global alternative. Lines 290–320 cover server confirmation and the card restriction, 335–354 show the authentication decline, and 374–378 give the upgrade trigger.",
+    "caption": "Stripe’s December 2026 guide to synchronous US and Canadian card payments explains the card-only PaymentIntent restriction for `error_on_requires_action`.",
+    "definition": "",
+    "answers": [
+      "For businesses accepting only US and Canadian cards, collect card details with Elements over HTTPS and send the PaymentMethod ID to the server. Decide the amount there and create the PaymentIntent with `allowed_payment_method_types[]=card`, `confirm=true` and `error_on_requires_action=true`. The flag cannot be used with Dashboard-managed payment methods. Check for `succeeded` before fulfillment. If the bank requires authentication, the payment fails and the customer needs to provide another payment method. Choose Stripe’s global integration to handle authentication requests (December 29, 2026, lines 9–31, 61–67, 93, 160–164, 197, 290–320 and 335–354).",
+      "On November 7, 2026, the confirmation example omitted a payment method restriction (lines 303–321). On December 29, 2026, Stripe explicitly instructs readers to set `allowed_payment_method_types[]=card` because `error_on_requires_action` cannot be used with Dashboard-managed payment methods (lines 303–316). The success example now shows `latest_charge` in place of a `charges` list. Both captures limit the flow to US and Canadian cards, identify success by `succeeded` and show an authentication-required decline leaving the PaymentIntent in `requires_payment_method` (November lines 9–15, 325–348 and 351–366, December lines 9–15, 320–332 and 335–350)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:21:08+00:00",
+    "job": "S4208",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "69876cfa325a51013aeb575a57445a1efd21b0f5125e755d941818268058f76f",
+    "deadline": 165,
+    "bytes": 48364,
+    "thread_sha256": "65e4f54866fee04ad8a7e011ddd222f736bfd4cba068240403627b5c4e3d456d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19823,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 704,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:36+00:00",
+    "elapsed": 28.139849457889795,
+    "answer": "d43813317f1a941d86ebe07c256ebc4e0091f4cccaac9c50f17f43606e8902dd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:21:08+00:00",
+    "job": "S4208",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "69876cfa325a51013aeb575a57445a1efd21b0f5125e755d941818268058f76f",
+    "deadline": 165,
+    "bytes": 48364,
+    "thread_sha256": "65e4f54866fee04ad8a7e011ddd222f736bfd4cba068240403627b5c4e3d456d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19823,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 704,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:36+00:00",
+    "elapsed": 28.139849457889795,
+    "answer": "d43813317f1a941d86ebe07c256ebc4e0091f4cccaac9c50f17f43606e8902dd"
+  },
+  "source/approved.json": {
+    "job": "S4208",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4208",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Card Payments Without Bank Authentication\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/without-card-authentication\"\nraw_files:\n  - \"stripe-payments-without-card-authentication-2026-12-29.md\"\n  - \"stripe-payments-without-card-authentication-2026-11-07.md\"\n  - \"stripe-payments-without-auth-2026.md\"\ntags: [stripe, payment-intent, card-element, us-canada, error-on-requires-action]\n---\n\n## December 29, 2026 · Card payments without bank authentication\n\nFor businesses accepting only US and Canadian cards, Stripe’s synchronous checkout declines payments that require bank authentication. Restrict the PaymentIntent to cards with `allowed_payment_method_types[]=card` because `error_on_requires_action` is incompatible with Dashboard-managed payment methods.\n\n- Serve Elements over HTTPS and send the PaymentMethod ID from the client to the server. Set the amount on the server and confirm the card-only PaymentIntent with `confirm=true` and `error_on_requires_action=true`.\n- Check for `succeeded` before fulfillment. If authentication is required, prompt for a new payment method. Stripe directs readers who start seeing `Failed` payments in the Dashboard to upgrade to the global integration to handle authentication.\n\nThe November 7, 2026 request used `error_on_requires_action=true` without specifying allowed payment methods (lines 303–321). December 29, 2026 adds `allowed_payment_method_types[]=card` and explicitly rules out Dashboard-managed payment methods with that flag (lines 303–316). The success example replaces the embedded `charges` list with `latest_charge` while retaining `succeeded` (November lines 325–348, December lines 320–332).\n\nEvidence — [[raw/stripe-payments-without-card-authentication-2026-12-29|Card payments without bank authentication, December 29]] · Lines 9–31 cover regional limits and the global alternative. Lines 290–320 cover server confirmation and the card restriction, 335–354 show the authentication decline, and 374–378 give the upgrade trigger.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's May 11 and November 7, 2026 guides describe synchronous card payments for businesses accepting only cards issued in the US or Canada. Stripe says issuers in those two markets can accept payments without bank authentication. When a bank requires authentication, this integration declines the payment. After the merchant server observes a successful result, it can handle immediate post-payment tasks without a webhook in this synchronous flow. Stripe recommends webhooks for its global integration, which handles bank-requested authentication and accommodates additional payment methods.\n\n## Client and server flow\n\n1. Serve the page containing Elements over HTTPS in either the HTML/JavaScript or React variant. For HTML/JavaScript, load Stripe.js directly from `js.stripe.com` without bundling or self-hosting it. Stripe-hosted Elements uses an iframe to collect and send card details to Stripe without exposing the details to merchant code.\n2. Use the Card Element and `stripe.createPaymentMethod` in the browser. Send the resulting PaymentMethod ID to the merchant server.\n3. Calculate the authoritative amount on the merchant server. Create and confirm the PaymentIntent with that PaymentMethod ID, `confirm=true`, and `error_on_requires_action=true`.\n4. Require `succeeded` before fulfilling the order. Invalid card details and insufficient funds can still cause ordinary declines. The authentication-required example returns API error code `authentication_required`, decline code `authentication_not_handled`, and a PaymentIntent in `requires_payment_method`. The November flow diagram simplifies the success branch. See [[source-stripe-migrate-basic-card-integration]] to add handling for bank-requested actions.\n\nThe client requirements are in the May capture at lines 35–53 and 148–152, and the November capture at lines 49–67 and 160–164. For the server decision and payment outcomes, see May lines 272–345 and 375–410 and November lines 290–325 and 351–386.\n\n## Dated examples\n\nThe May 11 capture shows the Dahlia Stripe.js script, Node.js setup, and an Express handler that checks for `succeeded` and treats other statuses as unexpected. The November 7 capture shows the Endive Stripe.js script, Ruby SDK installation, a cURL creation request, React links with `?ui=elements`, and a text diagram. Both captures document the same success condition and authentication-required outcome. The examples document integration behavior and prerequisites without establishing account eligibility, merchant PCI compliance, or runtime results.\n\nBoth captures list the same sandbox cards. Use `4242424242424242` for a successful payment, `4000000000009995` for insufficient funds, and `4000002500003155` for an authentication-required decline with the documented flag set. See May lines 404–410 and November lines 380–386.\n\n## Related Pages\n\n- [[stripe]] — provider overview\n- [[stripe-payment-intents]] — PaymentIntent confirmation and outcomes\n- [[source-stripe-migrate-basic-card-integration]] — upgrade the server-confirmed card integration to handle bank-requested actions\n\n## Raw Sources\n\n- [[raw/stripe-payments-without-card-authentication-2026-12-29|December 29, 2026 · Card payments without bank authentication]]\n\n- [[raw/stripe-payments-without-card-authentication-2026-11-07]] — full November 7, 2026 guide, including updated sample references and the same documented flow.\n- [[raw/stripe-payments-without-auth-2026]] — full May 11, 2026 guide with the earlier Stripe.js and Node/Express examples.\n",
+      "quotes": [
+        {
+          "text": "This integration supports businesses accepting only US and Canadian cards.",
+          "location": "L9"
+        },
+        {
+          "text": "-d \"allowed_payment_method_types[]\"=card",
+          "location": "L310"
+        },
+        {
+          "text": "You can’t use `error_on_requires_action` with payment methods managed in the Dashboard",
+          "location": "L316"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4208-route",
+            "target_path": "wiki/concepts/stripe-payment-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payments-without-auth#December 29, 2026 · Card payments without bank authentication|Card payments without bank authentication]] — Stripe’s December 2026 guide to synchronous US and Canadian card payments explains the card-only PaymentIntent restriction for `error_on_requires_action`.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-without-card-authentication-2026-12-29.md",
+      "raw_sha256": "ac92d957af38ef47c7d7b3dbd8188821534210fa30dd78c07326b488b4421882",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "This integration supports businesses accepting only US and Canadian cards."
+        },
+        {
+          "line": 310,
+          "text": "-d \"allowed_payment_method_types[]\"=card"
+        },
+        {
+          "line": 316,
+          "text": "You can’t use `error_on_requires_action` with payment methods managed in the Dashboard"
+        }
+      ],
+      "summary": "For businesses accepting only US and Canadian cards, Stripe’s synchronous checkout declines payments that require bank authentication. Restrict the PaymentIntent to cards with `allowed_payment_method_types[]=card` because `error_on_requires_action` is incompatible with Dashboard-managed payment methods.",
+      "details": "- Serve Elements over HTTPS and send the PaymentMethod ID from the client to the server. Set the amount on the server and confirm the card-only PaymentIntent with `confirm=true` and `error_on_requires_action=true`.\n- Check for `succeeded` before fulfillment. If authentication is required, prompt for a new payment method. Stripe directs readers who start seeing `Failed` payments in the Dashboard to upgrade to the global integration to handle authentication.",
+      "change": "The November 7, 2026 request used `error_on_requires_action=true` without specifying allowed payment methods (lines 303–321). December 29, 2026 adds `allowed_payment_method_types[]=card` and explicitly rules out Dashboard-managed payment methods with that flag (lines 303–316). The success example replaces the embedded `charges` list with `latest_charge` while retaining `succeeded` (November lines 325–348, December lines 320–332).",
+      "locator": "Lines 9–31 cover regional limits and the global alternative. Lines 290–320 cover server confirmation and the card restriction, 335–354 show the authentication decline, and 374–378 give the upgrade trigger.",
+      "caption": "Stripe’s December 2026 guide to synchronous US and Canadian card payments explains the card-only PaymentIntent restriction for `error_on_requires_action`.",
+      "definition": "",
+      "answers": [
+        "For businesses accepting only US and Canadian cards, collect card details with Elements over HTTPS and send the PaymentMethod ID to the server. Decide the amount there and create the PaymentIntent with `allowed_payment_method_types[]=card`, `confirm=true` and `error_on_requires_action=true`. The flag cannot be used with Dashboard-managed payment methods. Check for `succeeded` before fulfillment. If the bank requires authentication, the payment fails and the customer needs to provide another payment method. Choose Stripe’s global integration to handle authentication requests (December 29, 2026, lines 9–31, 61–67, 93, 160–164, 197, 290–320 and 335–354).",
+        "On November 7, 2026, the confirmation example omitted a payment method restriction (lines 303–321). On December 29, 2026, Stripe explicitly instructs readers to set `allowed_payment_method_types[]=card` because `error_on_requires_action` cannot be used with Dashboard-managed payment methods (lines 303–316). The success example now shows `latest_charge` in place of a `charges` list. Both captures limit the flow to US and Canadian cards, identify success by `succeeded` and show an authentication-required decline leaving the PaymentIntent in `requires_payment_method` (November lines 9–15, 325–348 and 351–366, December lines 9–15, 320–332 and 335–350)."
+      ]
+    },
+    "review": {
+      "job_id": "S4208",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The chapter and both standalone answers accurately distinguish the December 29 card-only restriction and Dashboard incompatibility from the November 7 example. They preserve the regional scope, server confirmation, success condition and authentication decline. The response example change is correctly presented as an example. All three quotes match the current capture, the locators support the claims, and the reciprocal link identifies the correct dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4208-route"
+      ]
+    },
+    "review_sha256": "30207489619a6c502af8fdab96cb4f8a0033c177b3ac224540b420499a8a2379",
+    "worker_sha256": "d43813317f1a941d86ebe07c256ebc4e0091f4cccaac9c50f17f43606e8902dd",
+    "baseline": "4f6f445fd1cbec9be24ed2d88cc302de2fd7d2914dcea1862325e28a93bbae62"
+  }
+}

@@ -2,14 +2,30 @@
 title: "Stripe — Save a Card Without Bank Authentication"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/save-card-without-authentication"
 raw_files:
+  - "stripe-payments-save-card-without-authentication-2026-12-29.md"
   - "stripe-payments-save-card-without-authentication-2026-11-07.md"
   - "stripe-save-card-without-auth-2026.md"
 tags: [stripe, saved-payment-methods, us-canada, error-on-requires-action, card-element, customer, setup-future-usage]
 ---
+
+## December 29, 2026 · Save a card without bank authentication
+
+Save a card for later charges by attaching the PaymentMethod to a Stripe Customer. For server-side confirmation with `error_on_requires_action=true`, restrict the PaymentIntent to cards using `allowed_payment_method_types` because the flag is incompatible with Dashboard-managed payment methods.
+
+- Stripe directs this basic web integration to businesses operating primarily in the US and Canada. It is noncompliant where saving cards requires authentication, including India. Obtain opt-in and retain the customer’s written agreement, including the applicable terms for offline charges.
+- Payments requiring customer action are declined. On failure, inspect the HTTP 402 error, notify the customer and collect and attach a replacement PaymentMethod before retrying. Upgrade to handle authentication if these failures become frequent.
+
+November 7, 2026 showed `error_on_requires_action=true` without an explicit card restriction in either server-side PaymentIntent example (lines 157–169 and 178–192). December 29, 2026 explains the incompatibility with Dashboard-managed payment methods and adds `allowed_payment_method_types[]=card` to both examples (lines 157–170 and 180–194). Both retain `confirm=true` and use `setup_future_usage=on_session` for combined saving and charging.
+
+Evidence — [[raw/stripe-payments-save-card-without-authentication-2026-12-29|Save a card without bank authentication, December 29]] · December 29, 2026, lines 11–22, 115–133, 157–194 and 240–242
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Scope and customer agreement
 
@@ -47,6 +63,8 @@ May uses the Dahlia Stripe.js CDN path and Node.js for SDK installation and serv
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-save-card-without-authentication-2026-12-29|December 29, 2026 · Save a card without bank authentication]]
 
 - [[raw/stripe-payments-save-card-without-authentication-2026-11-07|November 7, 2026 basic card-saving guide]] — complete web guide with Endive, Ruby installation and cURL samples.
 - [[raw/stripe-save-card-without-auth-2026|May 11, 2026 basic card-saving guide]] — complete web guide with Dahlia and Node examples.

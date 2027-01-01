@@ -1,0 +1,557 @@
+{
+  "source/1/checks.json": {
+    "job": "S1283",
+    "stage": "source",
+    "raw_sha256": "6a77a3e18f576c7fc4a0b442f25ae07ea823a091d28c64db9359fb1bd91864c1",
+    "result_sha256": "f9f2854101ad023aef65ce70b104e6fb12c84d9aef48b5b7f50d8bdf2cf4c028",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S1283",
+    "receipt": "08883d32c618db5f67dfdedda89cccd491a48e3b719c56274d3ca236fd2e2510",
+    "cues": "cfb73aad66a761dea54622a6665902a51c2425342cc4614e6e97e8cb91909c70",
+    "findings": [],
+    "seconds": 0.002227500081062317
+  },
+  "source/1/handoff.json": {
+    "ready": 1833434.242609291,
+    "suffix": "f3f4228fff68660b9f0e479f6575d32fccc3f12a14bab4f6ebf0c873f05b2510",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "08883d32c618db5f67dfdedda89cccd491a48e3b719c56274d3ca236fd2e2510",
+    "input": "6450b14589549c0bac1ab53c125f0ea1243cd988bb2ffb76e9271c96a05fe12d"
+  },
+  "source/1/input.json": {
+    "job_id": "S1283",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-thresholds-setup.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/thresholds",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-thresholds-2026-12-29.md",
+    "raw_sha256": "6a77a3e18f576c7fc4a0b442f25ae07ea823a091d28c64db9359fb1bd91864c1",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "98e722d33ab0e931e887a37717720308b7c13294b6f6473a210899403ff36727",
+    "concept_baseline": "b4aa38da99730e1662896019a0b9c655dd1882e420164ab01aa3d2d242ef5189"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1283",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Set Up Thresholds\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/thresholds\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-thresholds-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-thresholds-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-07-30-billing-thresholds-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md\"\n  - \"stripe-usage-based-billing-thresholds-setup-2025.md\"\ntags: [stripe, billing, usage-based, thresholds, invoicing, tiered-pricing]\n---\n\n## December 29, 2026 · Set up thresholds\n\nStripe excludes a meter event reported after threshold invoice creation from that invoice and every later invoice if its timestamp falls within the interval already covered. The finalization grace period gives no extra reporting time, even when the billing cycle anchor stays unchanged.\n\n- Set a subscription’s monetary threshold through the Dashboard or API using `billing_thresholds[amount_gte]`. Use a positive integer of at least 50 in the smallest currency unit and a multiple of the product’s unit cost. A threshold below the unit cost results in an invoice for every unit.\n- Set a subscription item’s `billing_thresholds[usage_gte]` through the API. Stripe advises exceeding one unit to avoid frequent invoices. The Dashboard does not support this setting.\n- By default, the billing cycle anchor stays unchanged and tiers carry across threshold invoices until the period ends. Set `billing_thresholds[reset_billing_cycle_anchor]=true` to reset the cycle and tiers at the threshold.\n- If a lower volume rate reprices all usage after a threshold invoice, a later invoice can include a negative line for the amount previously billed. Stripe credits any remaining overpayment to the customer’s balance at period end for future invoices.\n\nNovember 7, 2026, line 17 excluded grace-period usage from the threshold invoice and described the cutoff at creation. December 29, 2026, lines 17–19 retain that cutoff and explicitly exclude a late meter event timestamped within the covered interval from every later invoice too, even with an unchanged anchor. The guide now resolves whether that usage carries forward. It does not establish when Stripe began applying this rule. The subscription item ID placeholder changed spelling in the API example, with the same endpoint and `usage_gte` value (November lines 39–41, December lines 41–43).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-thresholds-2026-12-29|Set up thresholds, December 29]] · December 29, 2026, Create billing thresholds, lines 13–19. Monetary and usage settings appear at lines 21–44, anchor and tier resets at lines 46–71, and volume pricing adjustments at lines 73–114.\n\nRelated — [[stripe]] · [[stripe-usage-based-billing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nImplementation guide for billing thresholds: monetary (subscription-level) and usage (item-level) thresholds, billing cycle anchor reset, how tiers behave across threshold invoices, and the negative line item edge case with volume tiers.\n\n## Key Details\n\n**Monetary threshold** — set on a subscription:\n- `billing_thresholds[amount_gte]=10000` (smallest currency unit; min 50 units)\n- `billing_thresholds[reset_billing_cycle_anchor]=false|true`\n- Configurable via Dashboard or API\n\n**Usage threshold** — set on a subscription item:\n- `billing_thresholds[usage_gte]=2000`\n- **API only** — Dashboard not supported\n\n**Billing cycle anchor behavior**: by default unchanged at threshold (subscription resets at natural period end). Set `reset_billing_cycle_anchor=true` to reset the cycle when the threshold is reached.\n\n**Tiers across threshold invoices**: tiers are maintained across threshold invoices — they only reset at end of billing period. To reset tiers at threshold, must set `reset_billing_cycle_anchor=true`.\n\n**Volume tiers + thresholds = negative line items**: volume tiers reprice *all* usage when a tier boundary is crossed. If a threshold invoice was already issued at the higher tier rate, the next invoice may include a negative \"amount previously billed\" line item to correct for the lower rate. Excess credit goes to customer balance for future invoices.\n\n**Threshold invoices don't include grace period usage** — only usage accrued up to the invoice creation moment.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy]] — Separate legacy Usage Records and threshold billing scope.\n\n### May 2025 Basil billing thresholds restoration\n\nThe May 28, 2025 changelog says `billing_thresholds` is no longer deprecated after the March 31 Basil legacy usage-based billing change. Its Impact prose says threshold use is available again “as of version `2025-03-31.basil`.” The REST rows and direct upgrade header specify `2025-05-28.basil`. These are the two documented version scopes. `aggregate_usage`, legacy Usage Records endpoints, and legacy usage-based prices remain unavailable on newer API endpoints. See the [[source-stripe-billing-subscriptions-usage-based-legacy|legacy Usage Records guide]] for the separate older integration. (May raw lines 7–21 and 65–74.)\n\nThe May REST row adds `billing_thresholds` to the following paths and resources (line 21).\n\n- The Subscription object and [[source-stripe-api-subscription-items-object|SubscriptionItem object]], Subscription Create and Update and their `items[]`, and rows labeled Subscription Item Create and Update. The latter two REST links point to the parent Subscription Create or Update `items` anchors. The Ruby binding row links to separate Subscription Item Create and Update URLs, while the PHP row lists only the Subscription and Subscription Item objects (raw lines 27 and 39). The SDK links provide navigation. The May changelog leaves standalone REST request behavior unresolved.\n- Invoice Create Preview under `schedule_details.phases[]`, `schedule_details.phases[].items[]`, and `subscription_details.items[]`.\n- Quote Preview Subscription Schedule under `default_settings`, `phases[]`, and `phases[].items[]`.\n- Subscription Schedule Create and Update and the Subscription Schedule object under `default_settings`, `phases[]`, and `phases[].items[]`. See [[source-stripe-subscriptions-schedules#Phase attribute inheritance and tax|Subscription Schedule inheritance]] for separate schedule behavior.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy#March 2025 Basil legacy usage billing retirement]] — Separate March Basil REST removals, legacy Price restrictions and pinned pre-Basil RawRequest route.\n\n- [[source-stripe-subscriptions-billing-mode#June 2025 Basil flexible billing launch and migration]] — The June flexible subscription launch separately lists a billing-threshold incompatibility for its Create and Update route.\n\n### July 2025 Basil flexible-billing thresholds\n\nThe July 30, 2025 Basil changelog makes usage-based billing thresholds compatible with flexible billing mode. It says flexible Subscription Create and Update no longer return HTTP 400 for this incompatibility. The direct REST upgrade header is `Stripe-Version: 2025-07-30.basil`. The note gives no threshold request example or invoice result. It leaves other validation and API surfaces outside this change. (Changelog raw lines 7–24.)\n\nSee the [[source-stripe-subscriptions-billing-mode#June 2025 Basil flexible billing launch and migration|June flexible billing launch]] for the earlier release conditions and the [[source-stripe-api-changelog#Named release families and preview companions|Stripe changelog]] for version navigation.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-thresholds-2026-12-29|December 29, 2026 · Set up thresholds]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-thresholds-2026-11-07|Previous capture for comparison]]\n\n- [[raw/stripe-changelog-basil-2025-07-30-billing-thresholds-2026-11-07|July 30, 2025 Basil flexible-billing thresholds changelog]]\n- [[raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07|May 28, 2025 Basil billing thresholds restoration changelog]]\n- [[stripe-usage-based-billing-thresholds-setup-2025]] — verbatim webpage content (112 lines); fixed 4× `_italic_` → `*italic*`\n",
+    "quotes": [
+      {
+        "text": "If you report a meter event after Stripe creates a threshold invoice and the event’s timestamp falls within the time that invoice covers, Stripe doesn’t add the usage to that invoice or to any later invoice. This applies even if the billing cycle anchor stays the same.",
+        "location": "L19"
+      },
+      {
+        "text": "You can set monetary thresholds for a subscription using the Stripe [Dashboard](https://dashboard.stripe.com/test/subscriptions) or the API.",
+        "location": "L27"
+      },
+      {
+        "text": "When you add a usage threshold to a subscription item, set the value to exceed one unit of usage to prevent frequent invoicing. Stripe doesn’t support setting usage thresholds in the Dashboard.",
+        "location": "L38"
+      },
+      {
+        "text": "By default, the [billing cycle anchor](https://docs.stripe.com/billing/subscriptions/billing-cycle.md) of a subscription remains unchanged after a customer reaches the usage threshold.",
+        "location": "L48"
+      },
+      {
+        "text": "To reset tiers after reaching a threshold, you must configure the subscription to reset the billing cycle anchor after the usage reaches the thresholds that you set.",
+        "location": "L71"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1283-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-thresholds-setup#December 29, 2026 · Set up thresholds|Set up thresholds]] — Stripe’s December 29, 2026 threshold setup guide covers subscription and item thresholds and when late meter events are permanently excluded from invoicing.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-thresholds-2026-12-29.md",
+    "raw_sha256": "6a77a3e18f576c7fc4a0b442f25ae07ea823a091d28c64db9359fb1bd91864c1",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1283",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Concept line 311 states that threshold invoices use usage recorded before invoice creation. November 7 line 17 supports that cutoff. December 29 lines 17–19 clarify that when a business reports a meter event after Stripe creates a threshold invoice and its timestamp falls within the covered interval, Stripe excludes the usage from that invoice and every later invoice, even if the billing cycle anchor stays unchanged. Add this consequence to the threshold-specific guidance. The proposed source and both standalone answers are independently grounded in the dated captures. They preserve the subscription and item distinction, configuration channels, monetary units, usage guidance, anchor default and tier reset requirement. The source accurately describes volume repricing and customer balance credits. The comparison correctly distinguishes the reporting clarification and placeholder spelling change from a service rollout or new API requirement. All five quotes match their current line references. The dated reciprocal caption and placement are accurate, and the historical chapters remain separate. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1283-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:44:53+00:00",
+    "job": "S1283",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e01142c8edc74daf79bd989373a104d3cf6df622262db170168e8325c9dd2adc",
+    "deadline": 165,
+    "bytes": 70803,
+    "thread_sha256": "9fbccd958d49c678e0472822956e60853f5fc3e7bc2dad5a4a6f7c314f6d56cd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24841,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 281,
+      "reasoning_output_tokens": 11
+    },
+    "end": "2026-12-30T14:45:09+00:00",
+    "elapsed": 15.89208716689609,
+    "answer": "be602e6f86b9b8bd82546cd034e1b03da029b56bfe8cd76f395b4a9030eed4df"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:44:53+00:00",
+    "job": "S1283",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e01142c8edc74daf79bd989373a104d3cf6df622262db170168e8325c9dd2adc",
+    "deadline": 165,
+    "bytes": 70803,
+    "thread_sha256": "9fbccd958d49c678e0472822956e60853f5fc3e7bc2dad5a4a6f7c314f6d56cd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24841,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 281,
+      "reasoning_output_tokens": 11
+    },
+    "end": "2026-12-30T14:45:09+00:00",
+    "elapsed": 15.89208716689609,
+    "answer": "be602e6f86b9b8bd82546cd034e1b03da029b56bfe8cd76f395b4a9030eed4df"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1283",
+    "attempt": 1,
+    "at": "2026-12-30T14:45:09+00:00",
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "comparison": "43392b4745ce1270623e5c52233d6608c442f79f60aa2655857680838cac036e",
+    "review": "be602e6f86b9b8bd82546cd034e1b03da029b56bfe8cd76f395b4a9030eed4df",
+    "reason": "Topic change. Concept line 311 states that threshold invoices use usage recorded before invoice creation. November 7 line 17 supports that cutoff. December 29 lines 17–19 clarify that when a business reports a meter event after Stripe creates a threshold invoice and its timestamp falls within the covered interval, Stripe excludes the usage from that invoice and every later invoice, even if the billing cycle anchor stays unchanged. Add this consequence to the threshold-specific guidance. The proposed source and both standalone answers are independently grounded in the dated captures. They preserve the subscription and item distinction, configuration channels, monetary units, usage guidance, anchor default and tier reset requirement. The source accurately describes volume repricing and customer balance credits. The comparison correctly distinguishes the reporting clarification and placeholder spelling change from a service rollout or new API requirement. All five quotes match their current line references. The dated reciprocal caption and placement are accurate, and the historical chapters remain separate. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "If you report a meter event after Stripe creates a threshold invoice and the event’s timestamp falls within the time that invoice covers, Stripe doesn’t add the usage to that invoice or to any later invoice. This applies even if the billing cycle anchor stays the same."
+      },
+      {
+        "line": 27,
+        "text": "You can set monetary thresholds for a subscription using the Stripe [Dashboard](https://dashboard.stripe.com/test/subscriptions) or the API."
+      },
+      {
+        "line": 38,
+        "text": "When you add a usage threshold to a subscription item, set the value to exceed one unit of usage to prevent frequent invoicing. Stripe doesn’t support setting usage thresholds in the Dashboard."
+      },
+      {
+        "line": 48,
+        "text": "By default, the [billing cycle anchor](https://docs.stripe.com/billing/subscriptions/billing-cycle.md) of a subscription remains unchanged after a customer reaches the usage threshold."
+      },
+      {
+        "line": 71,
+        "text": "To reset tiers after reaching a threshold, you must configure the subscription to reset the billing cycle anchor after the usage reaches the thresholds that you set."
+      }
+    ],
+    "summary": "Stripe excludes a meter event reported after threshold invoice creation from that invoice and every later invoice if its timestamp falls within the interval already covered. The finalization grace period gives no extra reporting time, even when the billing cycle anchor stays unchanged.",
+    "details": "- Set a subscription’s monetary threshold through the Dashboard or API using `billing_thresholds[amount_gte]`. Use a positive integer of at least 50 in the smallest currency unit and a multiple of the product’s unit cost. A threshold below the unit cost results in an invoice for every unit.\n- Set a subscription item’s `billing_thresholds[usage_gte]` through the API. Stripe advises exceeding one unit to avoid frequent invoices. The Dashboard does not support this setting.\n- By default, the billing cycle anchor stays unchanged and tiers carry across threshold invoices until the period ends. Set `billing_thresholds[reset_billing_cycle_anchor]=true` to reset the cycle and tiers at the threshold.\n- If a lower volume rate reprices all usage after a threshold invoice, a later invoice can include a negative line for the amount previously billed. Stripe credits any remaining overpayment to the customer’s balance at period end for future invoices.",
+    "change": "November 7, 2026, line 17 excluded grace-period usage from the threshold invoice and described the cutoff at creation. December 29, 2026, lines 17–19 retain that cutoff and explicitly exclude a late meter event timestamped within the covered interval from every later invoice too, even with an unchanged anchor. The guide now resolves whether that usage carries forward. It does not establish when Stripe began applying this rule. The subscription item ID placeholder changed spelling in the API example, with the same endpoint and `usage_gte` value (November lines 39–41, December lines 41–43).",
+    "locator": "December 29, 2026, Create billing thresholds, lines 13–19. Monetary and usage settings appear at lines 21–44, anchor and tier resets at lines 46–71, and volume pricing adjustments at lines 73–114.",
+    "caption": "Stripe’s December 29, 2026 threshold setup guide covers subscription and item thresholds and when late meter events are permanently excluded from invoicing.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide tells businesses billing customers for metered subscriptions to report usage before Stripe creates a threshold invoice. If a meter event arrives afterward and its timestamp falls within the covered interval, Stripe excludes it from that invoice and all later invoices, even if the anchor stays unchanged. The finalization grace period gives no extra reporting time (lines 13–19). Businesses can set a subscription spending threshold through the Dashboard or API using a positive integer of at least 50 in the smallest currency unit, in multiples of the product’s unit cost (lines 21–34). For a subscription item’s usage threshold, use the API. Stripe recommends more than one unit to avoid frequent invoices and does not support this setting in the Dashboard (lines 36–44). The anchor normally stays unchanged and tiers reset at period end. Set `billing_thresholds[reset_billing_cycle_anchor]=true` to reset both at the threshold (lines 46–60 and 71).",
+      "On November 7, 2026, Stripe said threshold invoices exclude usage reported during the finalization grace period and cover usage only up to invoice creation (line 17). On December 29, 2026, Stripe retained that cutoff and clarified that if you report a meter event after Stripe creates a threshold invoice and its timestamp falls within the interval covered, Stripe excludes the usage from that invoice and every later invoice, even if the billing cycle anchor stays unchanged (lines 17–19). Report those events before invoice creation because they will not carry forward. The default unchanged anchor and the requirement to enable anchor reset to reset tiers at the threshold remained the same (November lines 46–53, 58 and 69, December lines 48–55, 60 and 71). The subscription item example changed the ID placeholder’s spelling while retaining the same endpoint and example `usage_gte` value of 2000 (November lines 39–41, December lines 41–43). These edits establish clearer reporting guidance without dating a service change or introducing a new API requirement."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:44:21+00:00",
+    "job": "S1283",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "faa3f0260ac60def794ea28edd7a9ec10e206fbcb90b8ce65d2c51896ccedf1d",
+    "deadline": 165,
+    "bytes": 55391,
+    "thread_sha256": "0289badcab5c6e9564191028b28072e9c7748177cd2aedb727e5c604db094bfc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21277,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1111,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:44:53+00:00",
+    "elapsed": 32.104402791010216,
+    "answer": "495b53eda3e01650f899333a96349baad813584dfb5f228391aa14f79aff2111"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:44:21+00:00",
+    "job": "S1283",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "faa3f0260ac60def794ea28edd7a9ec10e206fbcb90b8ce65d2c51896ccedf1d",
+    "deadline": 165,
+    "bytes": 55391,
+    "thread_sha256": "0289badcab5c6e9564191028b28072e9c7748177cd2aedb727e5c604db094bfc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21277,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1111,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:44:53+00:00",
+    "elapsed": 32.104402791010216,
+    "answer": "495b53eda3e01650f899333a96349baad813584dfb5f228391aa14f79aff2111"
+  },
+  "source/approved.json": {
+    "job": "S1283",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1283",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Set Up Thresholds\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/thresholds\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-thresholds-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-thresholds-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-07-30-billing-thresholds-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md\"\n  - \"stripe-usage-based-billing-thresholds-setup-2025.md\"\ntags: [stripe, billing, usage-based, thresholds, invoicing, tiered-pricing]\n---\n\n## December 29, 2026 · Set up thresholds\n\nStripe excludes a meter event reported after threshold invoice creation from that invoice and every later invoice if its timestamp falls within the interval already covered. The finalization grace period gives no extra reporting time, even when the billing cycle anchor stays unchanged.\n\n- Set a subscription’s monetary threshold through the Dashboard or API using `billing_thresholds[amount_gte]`. Use a positive integer of at least 50 in the smallest currency unit and a multiple of the product’s unit cost. A threshold below the unit cost results in an invoice for every unit.\n- Set a subscription item’s `billing_thresholds[usage_gte]` through the API. Stripe advises exceeding one unit to avoid frequent invoices. The Dashboard does not support this setting.\n- By default, the billing cycle anchor stays unchanged and tiers carry across threshold invoices until the period ends. Set `billing_thresholds[reset_billing_cycle_anchor]=true` to reset the cycle and tiers at the threshold.\n- If a lower volume rate reprices all usage after a threshold invoice, a later invoice can include a negative line for the amount previously billed. Stripe credits any remaining overpayment to the customer’s balance at period end for future invoices.\n\nNovember 7, 2026, line 17 excluded grace-period usage from the threshold invoice and described the cutoff at creation. December 29, 2026, lines 17–19 retain that cutoff and explicitly exclude a late meter event timestamped within the covered interval from every later invoice too, even with an unchanged anchor. The guide now resolves whether that usage carries forward. It does not establish when Stripe began applying this rule. The subscription item ID placeholder changed spelling in the API example, with the same endpoint and `usage_gte` value (November lines 39–41, December lines 41–43).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-thresholds-2026-12-29|Set up thresholds, December 29]] · December 29, 2026, Create billing thresholds, lines 13–19. Monetary and usage settings appear at lines 21–44, anchor and tier resets at lines 46–71, and volume pricing adjustments at lines 73–114.\n\nRelated — [[stripe]] · [[stripe-usage-based-billing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nImplementation guide for billing thresholds: monetary (subscription-level) and usage (item-level) thresholds, billing cycle anchor reset, how tiers behave across threshold invoices, and the negative line item edge case with volume tiers.\n\n## Key Details\n\n**Monetary threshold** — set on a subscription:\n- `billing_thresholds[amount_gte]=10000` (smallest currency unit; min 50 units)\n- `billing_thresholds[reset_billing_cycle_anchor]=false|true`\n- Configurable via Dashboard or API\n\n**Usage threshold** — set on a subscription item:\n- `billing_thresholds[usage_gte]=2000`\n- **API only** — Dashboard not supported\n\n**Billing cycle anchor behavior**: by default unchanged at threshold (subscription resets at natural period end). Set `reset_billing_cycle_anchor=true` to reset the cycle when the threshold is reached.\n\n**Tiers across threshold invoices**: tiers are maintained across threshold invoices — they only reset at end of billing period. To reset tiers at threshold, must set `reset_billing_cycle_anchor=true`.\n\n**Volume tiers + thresholds = negative line items**: volume tiers reprice *all* usage when a tier boundary is crossed. If a threshold invoice was already issued at the higher tier rate, the next invoice may include a negative \"amount previously billed\" line item to correct for the lower rate. Excess credit goes to customer balance for future invoices.\n\n**Threshold invoices don't include grace period usage** — only usage accrued up to the invoice creation moment.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy]] — Separate legacy Usage Records and threshold billing scope.\n\n### May 2025 Basil billing thresholds restoration\n\nThe May 28, 2025 changelog says `billing_thresholds` is no longer deprecated after the March 31 Basil legacy usage-based billing change. Its Impact prose says threshold use is available again “as of version `2025-03-31.basil`.” The REST rows and direct upgrade header specify `2025-05-28.basil`. These are the two documented version scopes. `aggregate_usage`, legacy Usage Records endpoints, and legacy usage-based prices remain unavailable on newer API endpoints. See the [[source-stripe-billing-subscriptions-usage-based-legacy|legacy Usage Records guide]] for the separate older integration. (May raw lines 7–21 and 65–74.)\n\nThe May REST row adds `billing_thresholds` to the following paths and resources (line 21).\n\n- The Subscription object and [[source-stripe-api-subscription-items-object|SubscriptionItem object]], Subscription Create and Update and their `items[]`, and rows labeled Subscription Item Create and Update. The latter two REST links point to the parent Subscription Create or Update `items` anchors. The Ruby binding row links to separate Subscription Item Create and Update URLs, while the PHP row lists only the Subscription and Subscription Item objects (raw lines 27 and 39). The SDK links provide navigation. The May changelog leaves standalone REST request behavior unresolved.\n- Invoice Create Preview under `schedule_details.phases[]`, `schedule_details.phases[].items[]`, and `subscription_details.items[]`.\n- Quote Preview Subscription Schedule under `default_settings`, `phases[]`, and `phases[].items[]`.\n- Subscription Schedule Create and Update and the Subscription Schedule object under `default_settings`, `phases[]`, and `phases[].items[]`. See [[source-stripe-subscriptions-schedules#Phase attribute inheritance and tax|Subscription Schedule inheritance]] for separate schedule behavior.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy#March 2025 Basil legacy usage billing retirement]] — Separate March Basil REST removals, legacy Price restrictions and pinned pre-Basil RawRequest route.\n\n- [[source-stripe-subscriptions-billing-mode#June 2025 Basil flexible billing launch and migration]] — The June flexible subscription launch separately lists a billing-threshold incompatibility for its Create and Update route.\n\n### July 2025 Basil flexible-billing thresholds\n\nThe July 30, 2025 Basil changelog makes usage-based billing thresholds compatible with flexible billing mode. It says flexible Subscription Create and Update no longer return HTTP 400 for this incompatibility. The direct REST upgrade header is `Stripe-Version: 2025-07-30.basil`. The note gives no threshold request example or invoice result. It leaves other validation and API surfaces outside this change. (Changelog raw lines 7–24.)\n\nSee the [[source-stripe-subscriptions-billing-mode#June 2025 Basil flexible billing launch and migration|June flexible billing launch]] for the earlier release conditions and the [[source-stripe-api-changelog#Named release families and preview companions|Stripe changelog]] for version navigation.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-thresholds-2026-12-29|December 29, 2026 · Set up thresholds]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-thresholds-2026-11-07|Previous capture for comparison]]\n\n- [[raw/stripe-changelog-basil-2025-07-30-billing-thresholds-2026-11-07|July 30, 2025 Basil flexible-billing thresholds changelog]]\n- [[raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07|May 28, 2025 Basil billing thresholds restoration changelog]]\n- [[stripe-usage-based-billing-thresholds-setup-2025]] — verbatim webpage content (112 lines); fixed 4× `_italic_` → `*italic*`\n",
+      "quotes": [
+        {
+          "text": "If you report a meter event after Stripe creates a threshold invoice and the event’s timestamp falls within the time that invoice covers, Stripe doesn’t add the usage to that invoice or to any later invoice. This applies even if the billing cycle anchor stays the same.",
+          "location": "L19"
+        },
+        {
+          "text": "You can set monetary thresholds for a subscription using the Stripe [Dashboard](https://dashboard.stripe.com/test/subscriptions) or the API.",
+          "location": "L27"
+        },
+        {
+          "text": "When you add a usage threshold to a subscription item, set the value to exceed one unit of usage to prevent frequent invoicing. Stripe doesn’t support setting usage thresholds in the Dashboard.",
+          "location": "L38"
+        },
+        {
+          "text": "By default, the [billing cycle anchor](https://docs.stripe.com/billing/subscriptions/billing-cycle.md) of a subscription remains unchanged after a customer reaches the usage threshold.",
+          "location": "L48"
+        },
+        {
+          "text": "To reset tiers after reaching a threshold, you must configure the subscription to reset the billing cycle anchor after the usage reaches the thresholds that you set.",
+          "location": "L71"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1283-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-usage-based-billing-thresholds-setup#December 29, 2026 · Set up thresholds|Set up thresholds]] — Stripe’s December 29, 2026 threshold setup guide covers subscription and item thresholds and when late meter events are permanently excluded from invoicing.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-thresholds-2026-12-29.md",
+      "raw_sha256": "6a77a3e18f576c7fc4a0b442f25ae07ea823a091d28c64db9359fb1bd91864c1",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "If you report a meter event after Stripe creates a threshold invoice and the event’s timestamp falls within the time that invoice covers, Stripe doesn’t add the usage to that invoice or to any later invoice. This applies even if the billing cycle anchor stays the same."
+        },
+        {
+          "line": 27,
+          "text": "You can set monetary thresholds for a subscription using the Stripe [Dashboard](https://dashboard.stripe.com/test/subscriptions) or the API."
+        },
+        {
+          "line": 38,
+          "text": "When you add a usage threshold to a subscription item, set the value to exceed one unit of usage to prevent frequent invoicing. Stripe doesn’t support setting usage thresholds in the Dashboard."
+        },
+        {
+          "line": 48,
+          "text": "By default, the [billing cycle anchor](https://docs.stripe.com/billing/subscriptions/billing-cycle.md) of a subscription remains unchanged after a customer reaches the usage threshold."
+        },
+        {
+          "line": 71,
+          "text": "To reset tiers after reaching a threshold, you must configure the subscription to reset the billing cycle anchor after the usage reaches the thresholds that you set."
+        }
+      ],
+      "summary": "Stripe excludes a meter event reported after threshold invoice creation from that invoice and every later invoice if its timestamp falls within the interval already covered. The finalization grace period gives no extra reporting time, even when the billing cycle anchor stays unchanged.",
+      "details": "- Set a subscription’s monetary threshold through the Dashboard or API using `billing_thresholds[amount_gte]`. Use a positive integer of at least 50 in the smallest currency unit and a multiple of the product’s unit cost. A threshold below the unit cost results in an invoice for every unit.\n- Set a subscription item’s `billing_thresholds[usage_gte]` through the API. Stripe advises exceeding one unit to avoid frequent invoices. The Dashboard does not support this setting.\n- By default, the billing cycle anchor stays unchanged and tiers carry across threshold invoices until the period ends. Set `billing_thresholds[reset_billing_cycle_anchor]=true` to reset the cycle and tiers at the threshold.\n- If a lower volume rate reprices all usage after a threshold invoice, a later invoice can include a negative line for the amount previously billed. Stripe credits any remaining overpayment to the customer’s balance at period end for future invoices.",
+      "change": "November 7, 2026, line 17 excluded grace-period usage from the threshold invoice and described the cutoff at creation. December 29, 2026, lines 17–19 retain that cutoff and explicitly exclude a late meter event timestamped within the covered interval from every later invoice too, even with an unchanged anchor. The guide now resolves whether that usage carries forward. It does not establish when Stripe began applying this rule. The subscription item ID placeholder changed spelling in the API example, with the same endpoint and `usage_gte` value (November lines 39–41, December lines 41–43).",
+      "locator": "December 29, 2026, Create billing thresholds, lines 13–19. Monetary and usage settings appear at lines 21–44, anchor and tier resets at lines 46–71, and volume pricing adjustments at lines 73–114.",
+      "caption": "Stripe’s December 29, 2026 threshold setup guide covers subscription and item thresholds and when late meter events are permanently excluded from invoicing.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide tells businesses billing customers for metered subscriptions to report usage before Stripe creates a threshold invoice. If a meter event arrives afterward and its timestamp falls within the covered interval, Stripe excludes it from that invoice and all later invoices, even if the anchor stays unchanged. The finalization grace period gives no extra reporting time (lines 13–19). Businesses can set a subscription spending threshold through the Dashboard or API using a positive integer of at least 50 in the smallest currency unit, in multiples of the product’s unit cost (lines 21–34). For a subscription item’s usage threshold, use the API. Stripe recommends more than one unit to avoid frequent invoices and does not support this setting in the Dashboard (lines 36–44). The anchor normally stays unchanged and tiers reset at period end. Set `billing_thresholds[reset_billing_cycle_anchor]=true` to reset both at the threshold (lines 46–60 and 71).",
+        "On November 7, 2026, Stripe said threshold invoices exclude usage reported during the finalization grace period and cover usage only up to invoice creation (line 17). On December 29, 2026, Stripe retained that cutoff and clarified that if you report a meter event after Stripe creates a threshold invoice and its timestamp falls within the interval covered, Stripe excludes the usage from that invoice and every later invoice, even if the billing cycle anchor stays unchanged (lines 17–19). Report those events before invoice creation because they will not carry forward. The default unchanged anchor and the requirement to enable anchor reset to reset tiers at the threshold remained the same (November lines 46–53, 58 and 69, December lines 48–55, 60 and 71). The subscription item example changed the ID placeholder’s spelling while retaining the same endpoint and example `usage_gte` value of 2000 (November lines 39–41, December lines 41–43). These edits establish clearer reporting guidance without dating a service change or introducing a new API requirement."
+      ]
+    },
+    "review": {
+      "job_id": "S1283",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Concept line 311 states that threshold invoices use usage recorded before invoice creation. November 7 line 17 supports that cutoff. December 29 lines 17–19 clarify that when a business reports a meter event after Stripe creates a threshold invoice and its timestamp falls within the covered interval, Stripe excludes the usage from that invoice and every later invoice, even if the billing cycle anchor stays unchanged. Add this consequence to the threshold-specific guidance. The proposed source and both standalone answers are independently grounded in the dated captures. They preserve the subscription and item distinction, configuration channels, monetary units, usage guidance, anchor default and tier reset requirement. The source accurately describes volume repricing and customer balance credits. The comparison correctly distinguishes the reporting clarification and placeholder spelling change from a service rollout or new API requirement. All five quotes match their current line references. The dated reciprocal caption and placement are accurate, and the historical chapters remain separate. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1283-route"
+      ]
+    },
+    "review_sha256": "be602e6f86b9b8bd82546cd034e1b03da029b56bfe8cd76f395b4a9030eed4df",
+    "worker_sha256": "495b53eda3e01650f899333a96349baad813584dfb5f228391aa14f79aff2111",
+    "baseline": "98e722d33ab0e931e887a37717720308b7c13294b6f6473a210899403ff36727"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S1283",
+      "stage": "classification",
+      "raw_sha256": "6a77a3e18f576c7fc4a0b442f25ae07ea823a091d28c64db9359fb1bd91864c1",
+      "result_sha256": "0f654ba8d3fce85bf402e85afe45b53735a4f96908b1f5733ad780ad143527ac",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S1283",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Guides and other docs",
+    "section": "billing",
+    "title": "Set up thresholds",
+    "reason": "Guide prose, table or implementation changes beyond repeated definitions and formatting. Compare the dated instructions.",
+    "source_match": "No exact match in source scan",
+    "review_step": "Check related sources and prior routing before adding any evidence.",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/thresholds",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-thresholds-2026-12-29.md",
+    "current_line": "17",
+    "prior_raw": "raw/stripe-billing-subscriptions-usage-based-thresholds-2026-11-07.md",
+    "prior_line": "17",
+    "source_paths": "wiki/sources/source-stripe-usage-based-billing-thresholds-setup.md",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/7ba36352176bd8fac289e7ac/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "6a77a3e18f576c7fc4a0b442f25ae07ea823a091d28c64db9359fb1bd91864c1",
+    "prior_sha256": "11fdabc035cfb47bc28c4fc58ede8bcda57525202b8d499a14be35a4506d0aaf",
+    "diff_sha256": "20f16912c79c28f79d8b09a2bec8d64e9925cbc57c4dd35df8ae6050d7e04de8",
+    "source_sha256": "98e722d33ab0e931e887a37717720308b7c13294b6f6473a210899403ff36727",
+    "older_evidence_sha256": "",
+    "response_sha256": "e2f5ad39bfa2097f2d751b5961793e14c10ea775852a6899ea6c46f206bd2cd7",
+    "job_id": "S1283",
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-thresholds-setup.md",
+    "concept": "stripe-usage-based-billing",
+    "concept_path": "wiki/concepts/stripe-usage-based-billing.md",
+    "questions": [
+      "For “Set up thresholds”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Set up thresholds”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 72,
+    "routing_basis": "Older factual owner with matching subject. Review the full November and December pair separately from the original owner. Verify scope and retain each dated identity. No redirect assumed.",
+    "possible_parents": [],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The source_required classification and existing threshold setup source and usage-based billing concept route are appropriate. December 29 lines 17–19 explicitly document exclusion from all later invoices for late meter events within the covered interval, even with an unchanged anchor. The existing coverage omits that consequence. Both answers preserve the relevant conditions and distinguish the documentation change from runtime behavior and the example placeholder edit. All three quotes match the current capture at the stated lines. No material omissions or unresolved findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-30T14:35:16+00:00",
+    "job": "S1283",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b06cdded16d8e3b7ca4a34c5dcec93907a23abd4ab8624df5b7b5362f13a288a",
+    "deadline": 165,
+    "bytes": 56184,
+    "thread_sha256": "e9bae97909a0bfebabb9cded90d7414fd83401b627c3f88e018e113c090c5a0e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21388,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 112,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:27+00:00",
+    "elapsed": 11.244638750096783,
+    "answer": "ca596405c2cdb7f746d995cb5a882bd9af77d7bcaf412ee4c011d9db04d69b30"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:35:16+00:00",
+    "job": "S1283",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b06cdded16d8e3b7ca4a34c5dcec93907a23abd4ab8624df5b7b5362f13a288a",
+    "deadline": 165,
+    "bytes": 56184,
+    "thread_sha256": "e9bae97909a0bfebabb9cded90d7414fd83401b627c3f88e018e113c090c5a0e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21388,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 112,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:27+00:00",
+    "elapsed": 11.244638750096783,
+    "answer": "ca596405c2cdb7f746d995cb5a882bd9af77d7bcaf412ee4c011d9db04d69b30"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The existing source under Key Details and the concept under Invoice Finalization Grace Period at line 311 describe the threshold invoice creation cutoff. Neither explains that a late meter event timestamped within the covered interval is excluded from all later invoices even when the billing cycle anchor stays unchanged. December 29 lines 17–19 supply this consequential reporting warning. The existing threshold setup source and usage-based billing concept are the appropriate owners.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 19,
+        "text": "Stripe doesn’t add the usage to that invoice or to any later invoice."
+      },
+      {
+        "line": 19,
+        "text": "This applies even if the billing cycle anchor stays the same."
+      },
+      {
+        "line": 38,
+        "text": "Stripe doesn’t support setting usage thresholds in the Dashboard."
+      }
+    ],
+    "q1": "The December 29, 2026 guide describes how businesses using Stripe usage-based subscriptions can trigger invoices as customers accrue usage. Set a subscription monetary threshold through the Dashboard or API using a positive integer of at least 50 in the smallest currency unit, in multiples of the unit cost. Set a subscription item usage threshold through the API and choose more than one unit to avoid frequent invoicing (lines 13–15 and 21–44). The billing cycle anchor stays unchanged by default. Configure an anchor reset at the threshold to reset tiers there instead of at the normal period end (lines 46–71). With volume pricing, a lower rate applied to all usage after a threshold invoice can produce negative line items and a customer balance credit (lines 73–95). Report meter events before Stripe creates the threshold invoice. Events reported afterward with timestamps inside its covered interval are excluded from that invoice and every later invoice, even with an unchanged anchor. The finalization grace period gives no extra reporting time (lines 17–19).",
+    "q2": "November 7, 2026 line 17 said threshold invoices excluded usage reported during the finalization grace period and reflected usage accrued up to invoice creation. December 29, 2026 lines 17–19 explicitly say that if you report a meter event after Stripe creates a threshold invoice and its timestamp falls within the interval that invoice covers, Stripe excludes it from both that invoice and every later invoice, even if the billing cycle anchor stays unchanged. Report covered usage before invoice creation because a later invoice will not recover it. The edit clarifies the documented consequence without establishing when Stripe’s runtime behavior began or changed. The subscription item example also changes `{{SUBSCRIPTIONITEM_ID}}` on November 7 line 39 to `{{SUBSCRIPTION_ITEM_ID}}` on December 29 line 41. The endpoint and `billing_thresholds[usage_gte]` parameter remain the same (November 7 lines 39–41 and December 29 lines 41–43)."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-30T14:34:53+00:00",
+    "job": "S1283",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8c0c52a007e3f48919da4b4303dc0459ac931ce80401b6e3cfe52f14b43289a9",
+    "deadline": 165,
+    "bytes": 52077,
+    "thread_sha256": "86febffa50d6e30a37e96d8fedd05db660592c955136e4a8b4f64479b60b4246",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20501,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 578,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:15+00:00",
+    "elapsed": 22.650767625076696,
+    "answer": "0f654ba8d3fce85bf402e85afe45b53735a4f96908b1f5733ad780ad143527ac"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-30T14:34:53+00:00",
+    "job": "S1283",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8c0c52a007e3f48919da4b4303dc0459ac931ce80401b6e3cfe52f14b43289a9",
+    "deadline": 165,
+    "bytes": 52077,
+    "thread_sha256": "86febffa50d6e30a37e96d8fedd05db660592c955136e4a8b4f64479b60b4246",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20501,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 578,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:15+00:00",
+    "elapsed": 22.650767625076696,
+    "answer": "0f654ba8d3fce85bf402e85afe45b53735a4f96908b1f5733ad780ad143527ac"
+  },
+  "triage/approved.json": {
+    "id": "S1283",
+    "attempt": 1,
+    "worker": "0f654ba8d3fce85bf402e85afe45b53735a4f96908b1f5733ad780ad143527ac",
+    "reviewer": "ca596405c2cdb7f746d995cb5a882bd9af77d7bcaf412ee4c011d9db04d69b30",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The existing source under Key Details and the concept under Invoice Finalization Grace Period at line 311 describe the threshold invoice creation cutoff. Neither explains that a late meter event timestamped within the covered interval is excluded from all later invoices even when the billing cycle anchor stays unchanged. December 29 lines 17–19 supply this consequential reporting warning. The existing threshold setup source and usage-based billing concept are the appropriate owners.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 19,
+          "text": "Stripe doesn’t add the usage to that invoice or to any later invoice."
+        },
+        {
+          "line": 19,
+          "text": "This applies even if the billing cycle anchor stays the same."
+        },
+        {
+          "line": 38,
+          "text": "Stripe doesn’t support setting usage thresholds in the Dashboard."
+        }
+      ],
+      "q1": "The December 29, 2026 guide describes how businesses using Stripe usage-based subscriptions can trigger invoices as customers accrue usage. Set a subscription monetary threshold through the Dashboard or API using a positive integer of at least 50 in the smallest currency unit, in multiples of the unit cost. Set a subscription item usage threshold through the API and choose more than one unit to avoid frequent invoicing (lines 13–15 and 21–44). The billing cycle anchor stays unchanged by default. Configure an anchor reset at the threshold to reset tiers there instead of at the normal period end (lines 46–71). With volume pricing, a lower rate applied to all usage after a threshold invoice can produce negative line items and a customer balance credit (lines 73–95). Report meter events before Stripe creates the threshold invoice. Events reported afterward with timestamps inside its covered interval are excluded from that invoice and every later invoice, even with an unchanged anchor. The finalization grace period gives no extra reporting time (lines 17–19).",
+      "q2": "November 7, 2026 line 17 said threshold invoices excluded usage reported during the finalization grace period and reflected usage accrued up to invoice creation. December 29, 2026 lines 17–19 explicitly say that if you report a meter event after Stripe creates a threshold invoice and its timestamp falls within the interval that invoice covers, Stripe excludes it from both that invoice and every later invoice, even if the billing cycle anchor stays unchanged. Report covered usage before invoice creation because a later invoice will not recover it. The edit clarifies the documented consequence without establishing when Stripe’s runtime behavior began or changed. The subscription item example also changes `{{SUBSCRIPTIONITEM_ID}}` on November 7 line 39 to `{{SUBSCRIPTION_ITEM_ID}}` on December 29 line 41. The endpoint and `billing_thresholds[usage_gte]` parameter remain the same (November 7 lines 39–41 and December 29 lines 41–43)."
+    }
+  }
+}

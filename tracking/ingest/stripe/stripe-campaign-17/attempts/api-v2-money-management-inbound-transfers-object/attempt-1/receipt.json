@@ -1,0 +1,67 @@
+{
+  "job_id": "api-v2-money-management-inbound-transfers-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/money-management/inbound-transfers/object",
+  "raw_path": "raw/stripe-api-v2-money-management-inbound-transfers-object-2026-11-07.md",
+  "raw_sha256": "01757f2eebd5179b23fc7df900f2183d32485cd58b55371852a4226b7732d62b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 93
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The amount in specified currency that will land in the FinancialAccount balance.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-object-2026-11-07.md:75"
+    },
+    {
+      "text": "A nested object containing information about the origin of the InboundTransfer.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-object-2026-11-07.md:84"
+    },
+    {
+      "text": "A nested object containing information about the destination of the InboundTransfer.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-object-2026-11-07.md:90"
+    },
+    {
+      "text": "The most recent entry’s type indicates the current status of the InboundTransfer.",
+      "location": "raw/stripe-api-v2-money-management-inbound-transfers-object-2026-11-07.md:93"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Inbound Transfer search, lines 819, 1424–1437 and 1564",
+      "finding": "Routes to v1 InboundTransfer family and general v2 API."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-inbound-transfers-object.md",
+      "scope": "lines 12–23",
+      "finding": "V1 status enum, returned flag and failure details are separate from v2 transfer history."
+    },
+    {
+      "path": "wiki/concepts/stripe-treasury-money-movement.md",
+      "scope": "lines 10–16",
+      "finding": "Introduces legacy Treasury v1 and points new builds to v2."
+    }
+  ],
+  "findings": [
+    "Current status comes from the latest transfer history entry’s type. The capture’s example records queued, processing and succeeded bank-debit steps.",
+    "The v2 schema gives distinct origin and destination plus amount landing in the FinancialAccount balance."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A v1 field-based status reader cannot infer the v2 history-based state contract. This object provides the missing durable version-specific retrieval rule.",
+  "proposed_routing": "Add a v2 Inbound Transfer object link adjacent to Treasury Money Movement’s existing v1 route.",
+  "uncertainties": [
+    "The capture lacks a full history enum, failure/return reason contract and live processing timeline."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/money-management/inbound-transfers/object defines `v2.money_management.inbound_transfer` with amount landing in the FinancialAccount balance and nested origin and destination. It says the latest `transfer_history` entry’s type indicates current status (raw lines 66-93). The example shows a US bank payment method, debit and credit amounts, destination account, and canonical `bank_debit_queued`, `bank_debit_processing` and `bank_debit_succeeded` entries with creation/effective times (raw lines 9-64). Those are illustrative transitions. The capture does not enumerate all history types, prescribe failure handling or establish actual rail timing or eligibility.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/v2/money-management/inbound-transfers/object. Stripe’s index routes to the v1 object and Treasury Inbound Transfers concept, which use a v1 status enum and separate returned flag. The v2 capture is factual for determining status from the history type (raw lines 83-93) and illustrates the relevant fields (raw lines 19-62). Put a separately versioned entry beside the legacy route to answer how to read current state. Nested query links are navigation. Preserve the history-versus-v1 distinction and leave failure codes and settlement timing unverified."
+  }
+}

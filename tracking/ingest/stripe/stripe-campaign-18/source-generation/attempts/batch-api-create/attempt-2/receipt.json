@@ -1,0 +1,52 @@
+{
+  "job_id": "batch-api-create",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe Running a Batch Job Guide\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/batch-api/create\"\nraw_files:\n  - \"stripe-batch-api-create-2026-11-07.md\"\ntags: [stripe, batch-jobs, bulk-operations, api, webhooks]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes running [[stripe-batch-jobs|Batch Jobs]] with API v2. Send `POST /v2/core/batch_jobs` to create a job for one supported endpoint and a `post` or `delete` target method. The example uses `2026-10-28.preview`. The request's `Stripe-Version` is the default for underlying calls. A top-level `api_version` on an input line replaces the whole version string, including beta flags, and normal access requirements apply (raw lines 18–67 and 106–121).\n\n## Upload the input file\n\nThe `ready_for_upload` status exposes a presigned URL in `status_details`. Upload UTF-8 JSONL via HTTP `PUT` with `Content-Type: application/jsonlines` before the five-minute deadline. An expired upload window changes the job to `upload_timeout` and requires a new job. An HTTP 200 from storage confirms the upload. Stripe checks file content asynchronously when validation is enabled (raw lines 37–57 and 69–104).\n\nUse a unique `id` for each request and supply matching `path_params` when the endpoint has placeholders. With default `skip_validation=false`, Stripe validates the entire file before execution, including row syntax, IDs, required path parameters and per-line API versions. For `/v1` targets it also checks each request’s parameters and rejects unknown or invalid values. A validation failure prevents all requests from running. Errors that depend on resource state appear during execution as per-request failures in the results. The input section gives a two-million-line cap and describes `validation_failed` for over-cap files, while the terminal status table limits that status to validation-enabled jobs. The guide leaves the over-cap outcome with validation skipped unresolved. With validation skipped, the job moves directly to `in_progress`, and individual request errors appear in the results, including HTTP 400 for an invalid per-line API version (raw lines 90–104, 588, and 620–656).\n\n## Monitor and cancel\n\nPoll the retrieve endpoint for status and progress counts, or receive lifecycle events through a v2 Event Destination. Batch events are thin and require v2 delivery. Suppressing underlying operation webhooks with `notification_suppression.scope=all` leaves batch-level events enabled. An unfinished job may be canceled asynchronously. In-flight requests finish while `cancelling` before the job reaches `cancelled`. The guide gives a seven-day maximum processing duration before `timeout` and documents possible partial results (raw lines 590–681 and 819–829).\n\n## Download the results\n\nThe guide lists an output file for `complete`, `cancelled`, `timeout` and `validation_failed`. For a completed job, get the presigned URL from `status_details.complete.output_file.download_url.url` and its deadline from `status_details.complete.output_file.download_url.expires_at` (raw lines 683–718). On cancellation, any results from requests processed before cancellation are available. The terminal table says partial results might be available on timeout (raw lines 638–640 and 819–829).\n\nSuccessful and failed requests share one JSONL results file. Inspect each line's HTTP status and match by `id` because the output and processing order are independent of line order. Run dependent requests as separate batches. Use successful results to map the input IDs to created Stripe object IDs for the next batch (raw lines 683–731 and 795–817).\n\nFor Connect, create the job with the platform credentials and set a connected account ID in each affected row's `context`. Rows without it run as the platform, and the same file may contain both contexts (raw lines 831–855).\n\n## Related Pages\n\n- [[stripe-batch-jobs]] — Batch Job lifecycle and inputs.\n- [[source-stripe-batch-api]] — Overview and time limits.\n- [[source-stripe-batch-api-best-practices]] — Validation and troubleshooting.\n- [[source-stripe-api-v2-overview]] — API v2 reference and version context.\n- [[stripe-event-destinations]] — Core v2 event delivery.\n\n## Related raw API references\n\n- [[raw/stripe-batch-api-supported-endpoints-2026-11-07|Supported endpoint list]]\n\n## Raw Sources\n\n- [[raw/stripe-batch-api-create-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "The `Stripe-Version` header on this request sets the default API version for input requests.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:20"
+    },
+    {
+      "text": "It confirms only that the upload succeeded and that the `Content-Type` header was correct.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:82"
+    },
+    {
+      "text": "This is only applicable when `skip_validation: false`.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:636"
+    },
+    {
+      "text": "Batch job events require v2 event destinations.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:662"
+    },
+    {
+      "text": "Always use the `id` field to match each result to its request.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:795"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "batch-api-create-source",
+        "target_path": "wiki/concepts/stripe-batch-jobs.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Batch job lifecycle",
+        "proposed_markdown": "- [[source-stripe-batch-api-create]] — November 2026 execution guide for creation, upload, validation, v2 event monitoring, cancellation, results and Connect.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-batch-api-create-2026-11-07.md",
+  "raw_sha256": "cb8bce14e0659b39916a58a6be07ee31e7d05af1c6b05b91b48f34a455ffd232",
+  "status": "candidate_ready"
+}

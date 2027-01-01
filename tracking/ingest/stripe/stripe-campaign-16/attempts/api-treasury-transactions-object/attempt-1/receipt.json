@@ -1,0 +1,81 @@
+{
+  "job_id": "api-treasury-transactions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/transactions/object",
+  "raw_path": "raw/stripe-api-treasury-transactions-object-2026-11-07.md",
+  "raw_sha256": "d193d829f54ece6082abc8db8cfb8550d9cb68e31050761c28a882dae54bd79e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 115
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Amount (in cents) transferred.",
+      "location": "raw/stripe-api-treasury-transactions-object-2026-11-07.md:43"
+    },
+    {
+      "text": "This cannot be expanded in any list endpoints.",
+      "location": "raw/stripe-api-treasury-transactions-object-2026-11-07.md:58"
+    },
+    {
+      "text": "the current balance is not affected until the Transaction posts.",
+      "location": "raw/stripe-api-treasury-transactions-object-2026-11-07.md:106"
+    },
+    {
+      "text": "Funds have successfully entered or left the account.",
+      "location": "raw/stripe-api-treasury-transactions-object-2026-11-07.md:109"
+    },
+    {
+      "text": "The Transaction never impacted the balance.",
+      "location": "raw/stripe-api-treasury-transactions-object-2026-11-07.md:112"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Postman source at line 642, disclosure at line 489 and Financial Reporting at line 1379",
+      "finding": "Existing Treasury group mention and separate feature routes do not describe ledger states."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Endpoint groups at lines 29–33",
+      "finding": "Catalog names Treasury Transactions but does not explain their ledger fields."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-account-disclosures.md",
+      "scope": "Scope, lines 8–14",
+      "finding": "UI disclosure rendering is a separate Financial Account surface."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Overview, lines 8–12",
+      "finding": "Reports are a distinct API family."
+    }
+  ],
+  "findings": [
+    "An open Transaction updates sub-balances without affecting current balance. Posted affects current balance. Void never affected balance.",
+    "Entries and flow details are nullable and omitted by default. Entries expansion is blocked in all list endpoints.",
+    "Non-live open outbound-transfer fixture shows signs and null transition times only as examples."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The balance-state distinction and list expansion boundary affect reconciliation and retrieval.",
+  "proposed_routing": "Create a dated Treasury Transaction object source under the Stripe index’s Treasury transaction route and cross-link the TransactionEntry object reference.",
+  "uncertainties": [
+    "Nested schemas are linked. The sample does not determine general amount signs, live movement, settlement timing or status transition order beyond documented state meanings."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/transactions/object defines `treasury.transaction`, an amount in cents, FinancialAccount sub-balance impact and the generating flow (raw lines 34-70). Nullable `entries` and `flow_details` are omitted by default and requestable through `expand`, but `entries` cannot be expanded on any list endpoint (raw lines 57-67). `open` is initial and changes sub-balances while leaving current balance untouched until posting. `posted` means funds entered or left the account and affected current balance. `void` means the Transaction never impacted balance. `status_transitions` holds transition timestamps (raw lines 102-115). The non-live example is an open outbound transfer with null post and void times; it demonstrates no live movement or settlement (raw lines 9-32).",
+    "Q2": "https://docs.stripe.com/api/treasury/transactions/object should receive `source_required` on a Treasury Transaction and Entry route from the provider index. The Postman listing names the family and the existing disclosure/reporting guides have other scopes. This capture adds exact `entries` expansion boundaries and state-dependent ledger semantics (raw lines 42-70, raw lines 102-115). Keep linked nested schemas as navigation and the non-live example separate from general sign rules or observed balance changes (raw lines 9-32)."
+  }
+}

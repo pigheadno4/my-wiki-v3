@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4225",
+    "stage": "source",
+    "raw_sha256": "f69f6cb0e4496d7d888a320f4d0d5a88b2f691dd2d03d665b52b0ac02f72077b",
+    "result_sha256": "74391a244e97b2db25efa53ea992401b7e9bdb47e48f1c53bd650b7f0554e8a8",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4225",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-privacy-redaction.md",
+    "canonical_url": "https://docs.stripe.com/privacy/redaction",
+    "raw_path": "raw/stripe-privacy-redaction-2026-12-29.md",
+    "raw_sha256": "f69f6cb0e4496d7d888a320f4d0d5a88b2f691dd2d03d665b52b0ac02f72077b",
+    "concept": "stripe-privacy-redaction-jobs",
+    "source_baseline": "c096ad1a619373860a55e6de57b3ffb7ec74f93b8dadbc82cfbc6743ae9589fd",
+    "concept_baseline": "7678914c3866ac4323543f478d97c188505eb0ebe5b48952aff2a36e4d7cc1b6"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4225",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Redact personal data\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/privacy/redaction\"\nraw_files:\n  - \"stripe-privacy-redaction-2026-12-29.md\"\n  - \"stripe-privacy-redaction-2026-11-07.md\"\ntags: [stripe, privacy-redaction-jobs]\n---\n\n## December 29, 2026 · Redact personal data\n\nStripe’s public-preview Redaction Jobs remove access to personal data in the Dashboard and API across the selected objects and their related records. Sign in to request access and verify the integration in a sandbox before using live mode.\n\n- Creation starts validation. Resolve all errors under the default `error` behavior. With `fix`, resolve remaining errors manually and review automatic actions such as Customer deletion or PaymentIntent cancellation before running. Revalidate a `failed` job. Run only when `ready`, or cancel when `ready` or `failed`. Cancellation leaves objects unchanged and requires a new job to try again.\n- Transactions must be terminal. Most require 90 days from creation, while failed and sandbox transactions qualify immediately and refunded transactions qualify upon refund completion. Refund first if requested. Redaction is irreversible, prevents reuse and refunds, and causes automatic dispute losses. Guest Customer redaction requires a separate Support request.\n\n> [!warning] Contradiction\n> The November 2026 Redaction Jobs API overview described selected objects as permanently inaccessible. The December 29 guide says inoperable objects can still show masked values in the Dashboard and API (L29–33).\n\n> [!warning] Contradiction\n> The November 7 deletion guide stated a 90-day transaction wait and the private-preview individual redaction guide described a 90-day dispute window. The December 29 public-preview Jobs guide specifies exceptions (L122–130). These passages do not establish precedence.\n\nOn November 7, 2026, the overview required successful validation before Run, but the action section listed Run and Cancel together after either `ready` or `failed` (L19–21, L94–101). On December 29, 2026, Stripe explicitly directed readers to resolve errors and revalidate a `failed` job, limited Run to `ready`, and allowed Cancel in either state (L94–105). The validation options and transaction waiting periods stayed the same (November 7 L56–65, L118–126, December 29 L56–65, L122–130).\n\nEvidence — [[raw/stripe-privacy-redaction-2026-12-29|Redact personal data, December 29]] · Run or cancel a redaction job, L94–105. See supported roots and exceptions at L37–50, automatic fixes at L107–120, transaction limits at L122–137 and guest requests and processing times at L143–151.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to use public-preview Redaction Jobs to remove access to personal data from the Dashboard and API for consumer deletion requests. It directed users to sign in to request access and to verify their integration in a sandbox before redacting live-mode objects.\n\n## Key takeaways and detail locators\n\n- The guide covered both sandbox and live-mode objects. Guest Customer redaction required a separate request to Support and was unavailable through the API or Dashboard. (L11–27, L139–141)\n- Redaction extended to all related objects, including events and request logs. Choosing a narrower root could limit the scope. Supported roots were Customers, Payment Intents, Checkout Sessions, Setup Intents, Issuing Cards, Fraud Value List Items, Identity Verification Sessions and Charges. The guide included Identity Verification Sessions as job roots, distinct from the separate Identity redaction API. Related local payment methods were supported except vault and forward payment methods such as Adyen Pay. (L9, L37–50)\n- Creating a job started validation without redacting data. The default `error` behavior required resolving every error before Run. With `fix`, automatic changes took effect at Run, and errors that could not be fixed automatically still required resolution beforehand. Depending on object state, fixes could delete a Customer or Radar value list item, cancel a PaymentIntent or VerificationSession, detach a card, or close a dispute or Issuing card. (L52–65, L103–116)\n- Charges and other transactions needed a terminal state. The guide named `succeeded` and `canceled` for PaymentIntents. Most transactions had a 90-day wait from creation. Failed and sandbox transactions were eligible immediately, and refunded transactions were eligible once the refund completed. The guide advised deleting a Customer first to prevent new transactions from delaying redaction. (L63–65, L118–126)\n- After successful validation, running the job irreversibly redacted the objects. Canceling left them unchanged and required a new job to try again. Redacted objects could no longer be updated or reused. Disputes on redacted transactions were automatically lost because evidence was inaccessible. Refunds were impossible after redaction, so the guide advised refunding first when both actions were requested. (L19–21, L29–33, L94–101, L128–133)\n- Most jobs processed within minutes, but identifying and redacting all associated data asynchronously could take up to 30 days. The guide reported `validating` or `redacting` during that period. (L143–147)\n\n> [!warning] Contradiction\n> The Redaction Jobs API overview described selected objects as permanently inaccessible in the Dashboard and API. This guide said redacted objects were inoperable but could still display `[redacted]` or similar placeholders for personal data in both interfaces. (L29–33)\n\n> [!warning] Contradiction\n> The November 7, 2026 [[source-stripe-privacy-deletion-requests|deletion guide]] stated a 90-day wait for transactions (L25). The public-preview Redaction Jobs guide gave 90 days from creation for most transactions, with immediate eligibility for failed and sandbox transactions and eligibility after refund completion for refunded transactions (L118–126). The [[source-stripe-privacy-redaction-integration|private-preview individual redaction guide]] described a 90-day dispute window (L146). The captures do not establish which rule takes precedence.\n\n## Related\n\n- [[stripe]]\n- [[stripe-privacy-redaction-jobs]]\n\n## Raw Sources\n\n- [[raw/stripe-privacy-redaction-2026-12-29|December 29, 2026 · Redact personal data]]\n\n- [[raw/stripe-privacy-redaction-2026-11-07|privacy/redaction · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Creating a job doesn’t immediately redact data.",
+        "location": "L52"
+      },
+      {
+        "text": "If the status is `failed`, resolve the validation errors and validate the job again",
+        "location": "L98"
+      },
+      {
+        "text": "only when its status is `ready`.",
+        "location": "L100"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4225-route",
+          "target_path": "wiki/concepts/stripe-privacy-redaction-jobs.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-privacy-redaction#December 29, 2026 · Redact personal data|Redact personal data]] — December 2026 public-preview Redaction Jobs guide covering validation retries, Run and Cancel eligibility, and irreversible transaction effects.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-privacy-redaction-2026-12-29.md",
+    "raw_sha256": "f69f6cb0e4496d7d888a320f4d0d5a88b2f691dd2d03d665b52b0ac02f72077b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4225",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The first standalone answer gives an unconditional instruction to refund first. December 29 L137 limits that instruction to customers requesting both a refund and redaction. The chapter preserves this condition. The dated comparison accurately distinguishes clarified action eligibility from a runtime change. The remaining claims, historical conflicts, three quotes, locators and reciprocal route are supported. Local checks reported no findings.",
+    "required_changes": [
+      "In the first standalone answer, replace “Refund first” with “If the customer requests both a refund and redaction, refund the payment first” to preserve the condition at December 29 L137."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4225-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:45:21+00:00",
+    "job": "S4225",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "975624643fb9b4e312867b93a42aa45779ba2ec052e8a63e3629b6f054035f61",
+    "deadline": 165,
+    "bytes": 47253,
+    "thread_sha256": "94e7e91b99f14cca4eab3442466faebbd049ce9181d3bde1366b597e429d1dd2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19360,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 205,
+      "reasoning_output_tokens": 9
+    },
+    "end": "2026-12-29T13:45:49+00:00",
+    "elapsed": 27.944119666935876,
+    "answer": "1e0e1455886ab9feeddb5314e858cf6612635eb286a6508bc3b40e190fea4cfc"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:45:21+00:00",
+    "job": "S4225",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "975624643fb9b4e312867b93a42aa45779ba2ec052e8a63e3629b6f054035f61",
+    "deadline": 165,
+    "bytes": 47253,
+    "thread_sha256": "94e7e91b99f14cca4eab3442466faebbd049ce9181d3bde1366b597e429d1dd2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19360,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 205,
+      "reasoning_output_tokens": 9
+    },
+    "end": "2026-12-29T13:45:49+00:00",
+    "elapsed": 27.944119666935876,
+    "answer": "1e0e1455886ab9feeddb5314e858cf6612635eb286a6508bc3b40e190fea4cfc"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 52,
+        "text": "Creating a job doesn’t immediately redact data."
+      },
+      {
+        "line": 98,
+        "text": "If the status is `failed`, resolve the validation errors and validate the job again"
+      },
+      {
+        "line": 100,
+        "text": "only when its status is `ready`."
+      }
+    ],
+    "summary": "Stripe’s public-preview Redaction Jobs remove access to personal data in the Dashboard and API across the selected objects and their related records. Sign in to request access and verify the integration in a sandbox before using live mode.",
+    "details": "- Creation starts validation. Resolve all errors under the default `error` behavior. With `fix`, resolve remaining errors manually and review automatic actions such as Customer deletion or PaymentIntent cancellation before running. Revalidate a `failed` job. Run only when `ready`, or cancel when `ready` or `failed`. Cancellation leaves objects unchanged and requires a new job to try again.\n- Transactions must be terminal. Most require 90 days from creation, while failed and sandbox transactions qualify immediately and refunded transactions qualify upon refund completion. Refund first if requested. Redaction is irreversible, prevents reuse and refunds, and causes automatic dispute losses. Guest Customer redaction requires a separate Support request.\n\n> [!warning] Contradiction\n> The November 2026 Redaction Jobs API overview described selected objects as permanently inaccessible. The December 29 guide says inoperable objects can still show masked values in the Dashboard and API (L29–33).\n\n> [!warning] Contradiction\n> The November 7 deletion guide stated a 90-day transaction wait and the private-preview individual redaction guide described a 90-day dispute window. The December 29 public-preview Jobs guide specifies exceptions (L122–130). These passages do not establish precedence.",
+    "change": "On November 7, 2026, the overview required successful validation before Run, but the action section listed Run and Cancel together after either `ready` or `failed` (L19–21, L94–101). On December 29, 2026, Stripe explicitly directed readers to resolve errors and revalidate a `failed` job, limited Run to `ready`, and allowed Cancel in either state (L94–105). The validation options and transaction waiting periods stayed the same (November 7 L56–65, L118–126, December 29 L56–65, L122–130).",
+    "locator": "Run or cancel a redaction job, L94–105. See supported roots and exceptions at L37–50, automatic fixes at L107–120, transaction limits at L122–137 and guest requests and processing times at L143–151.",
+    "caption": "December 2026 public-preview Redaction Jobs guide covering validation retries, Run and Cancel eligibility, and irreversible transaction effects.",
+    "definition": "",
+    "answers": [
+      "Stripe’s December 29, 2026 public-preview guide explains how to remove personal data from Dashboard and API access for consumer deletion requests. Sign in to request access, test in a sandbox before live mode and choose a supported root carefully because redaction cascades to related objects (L9–23, L37–50). Creation validates without redacting. Resolve all default `error` failures or review `fix` actions applied at Run and resolve anything Stripe cannot fix. Revalidate after `failed`, run only from `ready`, or cancel from either state without redacting (L52–65, L94–120). Transactions must be terminal and generally wait 90 days from creation. Failed and sandbox transactions qualify immediately and refunded transactions upon refund completion. Refund first because redaction is irreversible, bars refunds and causes automatic dispute losses (L29–33, L63, L122–137). Guest Customers require Support. Identifying and redacting all associated data can take up to 30 days (L143–151).",
+      "On November 7, 2026, Stripe’s public-preview guide required passing validation before Run but grouped Run and Cancel after both `ready` and `failed` without specifying each action’s eligible states (L19–21, L94–101). On December 29, 2026, it explicitly instructed readers to correct errors and revalidate after `failed`, run only from `ready`, and cancel from `ready` or `failed` (L94–105). This clarifies the instructions without establishing a runtime change. Both captures retain default `error` validation, automatic `fix` actions at Run, and the usual 90-day wait from transaction creation with immediate eligibility for failed and sandbox transactions and eligibility after refund completion for refunded transactions (November 7 L56–65, L118–126, December 29 L56–65, L122–130)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:44:49+00:00",
+    "job": "S4225",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "84472cc2f3a606eed19ad9a2e9762ca674be4be5df28c5a821bf4e3d8013c8c7",
+    "deadline": 165,
+    "bytes": 40510,
+    "thread_sha256": "1b5fecde96345840878456a5c758e31b1e40ab92888afca8151f1d72c6999b80",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17644,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 966,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:45:21+00:00",
+    "elapsed": 32.20015504094772,
+    "answer": "7199ec8e5c18a0f320f25516a7bfb34ab5f68913d06880312354dedf0a2223e8"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:44:49+00:00",
+    "job": "S4225",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "84472cc2f3a606eed19ad9a2e9762ca674be4be5df28c5a821bf4e3d8013c8c7",
+    "deadline": 165,
+    "bytes": 40510,
+    "thread_sha256": "1b5fecde96345840878456a5c758e31b1e40ab92888afca8151f1d72c6999b80",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17644,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 966,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:45:21+00:00",
+    "elapsed": 32.20015504094772,
+    "answer": "7199ec8e5c18a0f320f25516a7bfb34ab5f68913d06880312354dedf0a2223e8"
+  },
+  "source/2/checks.json": {
+    "job": "S4225",
+    "stage": "source",
+    "raw_sha256": "f69f6cb0e4496d7d888a320f4d0d5a88b2f691dd2d03d665b52b0ac02f72077b",
+    "result_sha256": "07c9096f6e1982b30bbb90952c9b7101388dbb15ac70aff128c0935a834cd453",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4225",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-privacy-redaction.md",
+    "canonical_url": "https://docs.stripe.com/privacy/redaction",
+    "raw_path": "raw/stripe-privacy-redaction-2026-12-29.md",
+    "raw_sha256": "f69f6cb0e4496d7d888a320f4d0d5a88b2f691dd2d03d665b52b0ac02f72077b",
+    "concept": "stripe-privacy-redaction-jobs",
+    "source_baseline": "c096ad1a619373860a55e6de57b3ffb7ec74f93b8dadbc82cfbc6743ae9589fd",
+    "concept_baseline": "7678914c3866ac4323543f478d97c188505eb0ebe5b48952aff2a36e4d7cc1b6"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4225",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Redact personal data\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/privacy/redaction\"\nraw_files:\n  - \"stripe-privacy-redaction-2026-12-29.md\"\n  - \"stripe-privacy-redaction-2026-11-07.md\"\ntags: [stripe, privacy-redaction-jobs]\n---\n\n## December 29, 2026 · Redact personal data\n\nStripe’s public-preview Redaction Jobs remove access to personal data in the Dashboard and API across the selected objects and their related records. Sign in to request access and verify the integration in a sandbox before using live mode.\n\n- Creation starts validation. Resolve all errors under the default `error` behavior. With `fix`, resolve remaining errors manually and review automatic actions such as Customer deletion or PaymentIntent cancellation before running. Revalidate a `failed` job. Run only when `ready`, or cancel when `ready` or `failed`. Cancellation leaves objects unchanged and requires a new job to try again.\n- Transactions must be terminal. Most require 90 days from creation, while failed and sandbox transactions qualify immediately and refunded transactions qualify upon refund completion. If the customer requests both a refund and redaction, refund the payment first. Redaction is irreversible, prevents reuse and refunds, and causes automatic dispute losses. Guest Customer redaction requires a separate Support request.\n\n> [!warning] Contradiction\n> The November 2026 Redaction Jobs API overview described selected objects as permanently inaccessible. The December 29 guide says inoperable objects can still show masked values in the Dashboard and API (L29–33).\n\n> [!warning] Contradiction\n> The November 7 deletion guide stated a 90-day transaction wait and the private-preview individual redaction guide described a 90-day dispute window. The December 29 public-preview Jobs guide specifies exceptions (L122–130). These passages do not establish precedence.\n\nOn November 7, 2026, the overview required successful validation before Run, but the action section listed Run and Cancel together after either `ready` or `failed` (L19–21, L94–101). On December 29, 2026, Stripe explicitly directed readers to resolve errors and revalidate a `failed` job, limited Run to `ready`, and allowed Cancel in either state (L94–105). The validation options and transaction waiting periods stayed the same (November 7 L56–65, L118–126, December 29 L56–65, L122–130).\n\nEvidence — [[raw/stripe-privacy-redaction-2026-12-29|Redact personal data, December 29]] · Run or cancel a redaction job, L94–105. See supported roots and exceptions at L37–50, automatic fixes at L107–120, transaction limits at L122–137 and guest requests and processing times at L143–151.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to use public-preview Redaction Jobs to remove access to personal data from the Dashboard and API for consumer deletion requests. It directed users to sign in to request access and to verify their integration in a sandbox before redacting live-mode objects.\n\n## Key takeaways and detail locators\n\n- The guide covered both sandbox and live-mode objects. Guest Customer redaction required a separate request to Support and was unavailable through the API or Dashboard. (L11–27, L139–141)\n- Redaction extended to all related objects, including events and request logs. Choosing a narrower root could limit the scope. Supported roots were Customers, Payment Intents, Checkout Sessions, Setup Intents, Issuing Cards, Fraud Value List Items, Identity Verification Sessions and Charges. The guide included Identity Verification Sessions as job roots, distinct from the separate Identity redaction API. Related local payment methods were supported except vault and forward payment methods such as Adyen Pay. (L9, L37–50)\n- Creating a job started validation without redacting data. The default `error` behavior required resolving every error before Run. With `fix`, automatic changes took effect at Run, and errors that could not be fixed automatically still required resolution beforehand. Depending on object state, fixes could delete a Customer or Radar value list item, cancel a PaymentIntent or VerificationSession, detach a card, or close a dispute or Issuing card. (L52–65, L103–116)\n- Charges and other transactions needed a terminal state. The guide named `succeeded` and `canceled` for PaymentIntents. Most transactions had a 90-day wait from creation. Failed and sandbox transactions were eligible immediately, and refunded transactions were eligible once the refund completed. The guide advised deleting a Customer first to prevent new transactions from delaying redaction. (L63–65, L118–126)\n- After successful validation, running the job irreversibly redacted the objects. Canceling left them unchanged and required a new job to try again. Redacted objects could no longer be updated or reused. Disputes on redacted transactions were automatically lost because evidence was inaccessible. Refunds were impossible after redaction, so the guide advised refunding first when both actions were requested. (L19–21, L29–33, L94–101, L128–133)\n- Most jobs processed within minutes, but identifying and redacting all associated data asynchronously could take up to 30 days. The guide reported `validating` or `redacting` during that period. (L143–147)\n\n> [!warning] Contradiction\n> The Redaction Jobs API overview described selected objects as permanently inaccessible in the Dashboard and API. This guide said redacted objects were inoperable but could still display `[redacted]` or similar placeholders for personal data in both interfaces. (L29–33)\n\n> [!warning] Contradiction\n> The November 7, 2026 [[source-stripe-privacy-deletion-requests|deletion guide]] stated a 90-day wait for transactions (L25). The public-preview Redaction Jobs guide gave 90 days from creation for most transactions, with immediate eligibility for failed and sandbox transactions and eligibility after refund completion for refunded transactions (L118–126). The [[source-stripe-privacy-redaction-integration|private-preview individual redaction guide]] described a 90-day dispute window (L146). The captures do not establish which rule takes precedence.\n\n## Related\n\n- [[stripe]]\n- [[stripe-privacy-redaction-jobs]]\n\n## Raw Sources\n\n- [[raw/stripe-privacy-redaction-2026-12-29|December 29, 2026 · Redact personal data]]\n\n- [[raw/stripe-privacy-redaction-2026-11-07|privacy/redaction · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Creating a job doesn’t immediately redact data.",
+        "location": "L52"
+      },
+      {
+        "text": "If the status is `failed`, resolve the validation errors and validate the job again",
+        "location": "L98"
+      },
+      {
+        "text": "only when its status is `ready`.",
+        "location": "L100"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4225-route",
+          "target_path": "wiki/concepts/stripe-privacy-redaction-jobs.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-privacy-redaction#December 29, 2026 · Redact personal data|Redact personal data]] — December 2026 public-preview Redaction Jobs guide covering validation retries, Run and Cancel eligibility, and irreversible transaction effects.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-privacy-redaction-2026-12-29.md",
+    "raw_sha256": "f69f6cb0e4496d7d888a320f4d0d5a88b2f691dd2d03d665b52b0ac02f72077b",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4225",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison. December 29 L94–105 clarifies failed-job revalidation and Run and Cancel eligibility without establishing a runtime change. The chapter and both answers preserve the applicable validation rules, transaction exceptions and irreversible consequences. The historical conflicts remain qualified. All three quotes match their current locators, and the reciprocal route accurately identifies the public-preview guide. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4225-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:46:26+00:00",
+    "job": "S4225",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "4ebacd3ef93693507c57a7efb7542816b36564a244e49cb039bc55615f3f5e06",
+    "deadline": 165,
+    "bytes": 47372,
+    "thread_sha256": "a2e3c728f4302b9010430d7869e05ad8f1f77bcda57a6fb3f32bf8945cb1dd82",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19379,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 156,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:46:47+00:00",
+    "elapsed": 20.73503241688013,
+    "answer": "be10b562383adf3402b3cd0adaa2ae6ed833ed5b98de03dede343d127fd1ff26"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:46:26+00:00",
+    "job": "S4225",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "4ebacd3ef93693507c57a7efb7542816b36564a244e49cb039bc55615f3f5e06",
+    "deadline": 165,
+    "bytes": 47372,
+    "thread_sha256": "a2e3c728f4302b9010430d7869e05ad8f1f77bcda57a6fb3f32bf8945cb1dd82",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19379,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 156,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:46:47+00:00",
+    "elapsed": 20.73503241688013,
+    "answer": "be10b562383adf3402b3cd0adaa2ae6ed833ed5b98de03dede343d127fd1ff26"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 52,
+        "text": "Creating a job doesn’t immediately redact data."
+      },
+      {
+        "line": 98,
+        "text": "If the status is `failed`, resolve the validation errors and validate the job again"
+      },
+      {
+        "line": 100,
+        "text": "only when its status is `ready`."
+      }
+    ],
+    "summary": "Stripe’s public-preview Redaction Jobs remove access to personal data in the Dashboard and API across the selected objects and their related records. Sign in to request access and verify the integration in a sandbox before using live mode.",
+    "details": "- Creation starts validation. Resolve all errors under the default `error` behavior. With `fix`, resolve remaining errors manually and review automatic actions such as Customer deletion or PaymentIntent cancellation before running. Revalidate a `failed` job. Run only when `ready`, or cancel when `ready` or `failed`. Cancellation leaves objects unchanged and requires a new job to try again.\n- Transactions must be terminal. Most require 90 days from creation, while failed and sandbox transactions qualify immediately and refunded transactions qualify upon refund completion. If the customer requests both a refund and redaction, refund the payment first. Redaction is irreversible, prevents reuse and refunds, and causes automatic dispute losses. Guest Customer redaction requires a separate Support request.\n\n> [!warning] Contradiction\n> The November 2026 Redaction Jobs API overview described selected objects as permanently inaccessible. The December 29 guide says inoperable objects can still show masked values in the Dashboard and API (L29–33).\n\n> [!warning] Contradiction\n> The November 7 deletion guide stated a 90-day transaction wait and the private-preview individual redaction guide described a 90-day dispute window. The December 29 public-preview Jobs guide specifies exceptions (L122–130). These passages do not establish precedence.",
+    "change": "On November 7, 2026, the overview required successful validation before Run, but the action section listed Run and Cancel together after either `ready` or `failed` (L19–21, L94–101). On December 29, 2026, Stripe explicitly directed readers to resolve errors and revalidate a `failed` job, limited Run to `ready`, and allowed Cancel in either state (L94–105). The validation options and transaction waiting periods stayed the same (November 7 L56–65, L118–126, December 29 L56–65, L122–130).",
+    "locator": "Run or cancel a redaction job, L94–105. See supported roots and exceptions at L37–50, automatic fixes at L107–120, transaction limits at L122–137 and guest requests and processing times at L143–151.",
+    "caption": "December 2026 public-preview Redaction Jobs guide covering validation retries, Run and Cancel eligibility, and irreversible transaction effects.",
+    "definition": "",
+    "answers": [
+      "Stripe’s December 29, 2026 public-preview guide explains how to remove personal data from Dashboard and API access for consumer deletion requests. Sign in to request access, test in a sandbox before live mode and choose a supported root carefully because redaction cascades to related objects (L9–23, L37–50). Creation validates without redacting. Resolve all default `error` failures or review `fix` actions applied at Run and resolve anything Stripe cannot fix. Revalidate after `failed`, run only from `ready`, or cancel from either state without redacting (L52–65, L94–120). Transactions must be terminal and generally wait 90 days from creation. Failed and sandbox transactions qualify immediately and refunded transactions upon refund completion. If the customer requests both a refund and redaction, refund the payment first because redaction is irreversible, bars refunds and causes automatic dispute losses (L29–33, L63, L122–137). Guest Customers require Support. Identifying and redacting all associated data can take up to 30 days (L143–151).",
+      "On November 7, 2026, Stripe’s public-preview guide required passing validation before Run but grouped Run and Cancel after both `ready` and `failed` without specifying each action’s eligible states (L19–21, L94–101). On December 29, 2026, it explicitly instructed readers to correct errors and revalidate after `failed`, run only from `ready`, and cancel from `ready` or `failed` (L94–105). This clarifies the instructions without establishing a runtime change. Both captures retain default `error` validation, automatic `fix` actions at Run, and the usual 90-day wait from transaction creation with immediate eligibility for failed and sandbox transactions and eligibility after refund completion for refunded transactions (November 7 L56–65, L118–126, December 29 L56–65, L122–130)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:45:49+00:00",
+    "job": "S4225",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e9d11135548820decfa8d3d894b33acaf15fdfb3be57dd3c3c8d0fce7ef9af1a",
+    "deadline": 165,
+    "bytes": 46208,
+    "thread_sha256": "b01fe154d277b9c4a4fa4cf1e0c7a6629aacd282caa8b0513950c85d5a3c0aac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18870,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1047,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:46:26+00:00",
+    "elapsed": 36.801975790876895,
+    "answer": "497f7f701fa9285bfb902d718cda1dc11e0425a59c02a134d9987776b32773d5"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:45:49+00:00",
+    "job": "S4225",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e9d11135548820decfa8d3d894b33acaf15fdfb3be57dd3c3c8d0fce7ef9af1a",
+    "deadline": 165,
+    "bytes": 46208,
+    "thread_sha256": "b01fe154d277b9c4a4fa4cf1e0c7a6629aacd282caa8b0513950c85d5a3c0aac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18870,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1047,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:46:26+00:00",
+    "elapsed": 36.801975790876895,
+    "answer": "497f7f701fa9285bfb902d718cda1dc11e0425a59c02a134d9987776b32773d5"
+  },
+  "source/approved.json": {
+    "job": "S4225",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4225",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Redact personal data\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/privacy/redaction\"\nraw_files:\n  - \"stripe-privacy-redaction-2026-12-29.md\"\n  - \"stripe-privacy-redaction-2026-11-07.md\"\ntags: [stripe, privacy-redaction-jobs]\n---\n\n## December 29, 2026 · Redact personal data\n\nStripe’s public-preview Redaction Jobs remove access to personal data in the Dashboard and API across the selected objects and their related records. Sign in to request access and verify the integration in a sandbox before using live mode.\n\n- Creation starts validation. Resolve all errors under the default `error` behavior. With `fix`, resolve remaining errors manually and review automatic actions such as Customer deletion or PaymentIntent cancellation before running. Revalidate a `failed` job. Run only when `ready`, or cancel when `ready` or `failed`. Cancellation leaves objects unchanged and requires a new job to try again.\n- Transactions must be terminal. Most require 90 days from creation, while failed and sandbox transactions qualify immediately and refunded transactions qualify upon refund completion. If the customer requests both a refund and redaction, refund the payment first. Redaction is irreversible, prevents reuse and refunds, and causes automatic dispute losses. Guest Customer redaction requires a separate Support request.\n\n> [!warning] Contradiction\n> The November 2026 Redaction Jobs API overview described selected objects as permanently inaccessible. The December 29 guide says inoperable objects can still show masked values in the Dashboard and API (L29–33).\n\n> [!warning] Contradiction\n> The November 7 deletion guide stated a 90-day transaction wait and the private-preview individual redaction guide described a 90-day dispute window. The December 29 public-preview Jobs guide specifies exceptions (L122–130). These passages do not establish precedence.\n\nOn November 7, 2026, the overview required successful validation before Run, but the action section listed Run and Cancel together after either `ready` or `failed` (L19–21, L94–101). On December 29, 2026, Stripe explicitly directed readers to resolve errors and revalidate a `failed` job, limited Run to `ready`, and allowed Cancel in either state (L94–105). The validation options and transaction waiting periods stayed the same (November 7 L56–65, L118–126, December 29 L56–65, L122–130).\n\nEvidence — [[raw/stripe-privacy-redaction-2026-12-29|Redact personal data, December 29]] · Run or cancel a redaction job, L94–105. See supported roots and exceptions at L37–50, automatic fixes at L107–120, transaction limits at L122–137 and guest requests and processing times at L143–151.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to use public-preview Redaction Jobs to remove access to personal data from the Dashboard and API for consumer deletion requests. It directed users to sign in to request access and to verify their integration in a sandbox before redacting live-mode objects.\n\n## Key takeaways and detail locators\n\n- The guide covered both sandbox and live-mode objects. Guest Customer redaction required a separate request to Support and was unavailable through the API or Dashboard. (L11–27, L139–141)\n- Redaction extended to all related objects, including events and request logs. Choosing a narrower root could limit the scope. Supported roots were Customers, Payment Intents, Checkout Sessions, Setup Intents, Issuing Cards, Fraud Value List Items, Identity Verification Sessions and Charges. The guide included Identity Verification Sessions as job roots, distinct from the separate Identity redaction API. Related local payment methods were supported except vault and forward payment methods such as Adyen Pay. (L9, L37–50)\n- Creating a job started validation without redacting data. The default `error` behavior required resolving every error before Run. With `fix`, automatic changes took effect at Run, and errors that could not be fixed automatically still required resolution beforehand. Depending on object state, fixes could delete a Customer or Radar value list item, cancel a PaymentIntent or VerificationSession, detach a card, or close a dispute or Issuing card. (L52–65, L103–116)\n- Charges and other transactions needed a terminal state. The guide named `succeeded` and `canceled` for PaymentIntents. Most transactions had a 90-day wait from creation. Failed and sandbox transactions were eligible immediately, and refunded transactions were eligible once the refund completed. The guide advised deleting a Customer first to prevent new transactions from delaying redaction. (L63–65, L118–126)\n- After successful validation, running the job irreversibly redacted the objects. Canceling left them unchanged and required a new job to try again. Redacted objects could no longer be updated or reused. Disputes on redacted transactions were automatically lost because evidence was inaccessible. Refunds were impossible after redaction, so the guide advised refunding first when both actions were requested. (L19–21, L29–33, L94–101, L128–133)\n- Most jobs processed within minutes, but identifying and redacting all associated data asynchronously could take up to 30 days. The guide reported `validating` or `redacting` during that period. (L143–147)\n\n> [!warning] Contradiction\n> The Redaction Jobs API overview described selected objects as permanently inaccessible in the Dashboard and API. This guide said redacted objects were inoperable but could still display `[redacted]` or similar placeholders for personal data in both interfaces. (L29–33)\n\n> [!warning] Contradiction\n> The November 7, 2026 [[source-stripe-privacy-deletion-requests|deletion guide]] stated a 90-day wait for transactions (L25). The public-preview Redaction Jobs guide gave 90 days from creation for most transactions, with immediate eligibility for failed and sandbox transactions and eligibility after refund completion for refunded transactions (L118–126). The [[source-stripe-privacy-redaction-integration|private-preview individual redaction guide]] described a 90-day dispute window (L146). The captures do not establish which rule takes precedence.\n\n## Related\n\n- [[stripe]]\n- [[stripe-privacy-redaction-jobs]]\n\n## Raw Sources\n\n- [[raw/stripe-privacy-redaction-2026-12-29|December 29, 2026 · Redact personal data]]\n\n- [[raw/stripe-privacy-redaction-2026-11-07|privacy/redaction · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Creating a job doesn’t immediately redact data.",
+          "location": "L52"
+        },
+        {
+          "text": "If the status is `failed`, resolve the validation errors and validate the job again",
+          "location": "L98"
+        },
+        {
+          "text": "only when its status is `ready`.",
+          "location": "L100"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4225-route",
+            "target_path": "wiki/concepts/stripe-privacy-redaction-jobs.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-privacy-redaction#December 29, 2026 · Redact personal data|Redact personal data]] — December 2026 public-preview Redaction Jobs guide covering validation retries, Run and Cancel eligibility, and irreversible transaction effects.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-privacy-redaction-2026-12-29.md",
+      "raw_sha256": "f69f6cb0e4496d7d888a320f4d0d5a88b2f691dd2d03d665b52b0ac02f72077b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 52,
+          "text": "Creating a job doesn’t immediately redact data."
+        },
+        {
+          "line": 98,
+          "text": "If the status is `failed`, resolve the validation errors and validate the job again"
+        },
+        {
+          "line": 100,
+          "text": "only when its status is `ready`."
+        }
+      ],
+      "summary": "Stripe’s public-preview Redaction Jobs remove access to personal data in the Dashboard and API across the selected objects and their related records. Sign in to request access and verify the integration in a sandbox before using live mode.",
+      "details": "- Creation starts validation. Resolve all errors under the default `error` behavior. With `fix`, resolve remaining errors manually and review automatic actions such as Customer deletion or PaymentIntent cancellation before running. Revalidate a `failed` job. Run only when `ready`, or cancel when `ready` or `failed`. Cancellation leaves objects unchanged and requires a new job to try again.\n- Transactions must be terminal. Most require 90 days from creation, while failed and sandbox transactions qualify immediately and refunded transactions qualify upon refund completion. If the customer requests both a refund and redaction, refund the payment first. Redaction is irreversible, prevents reuse and refunds, and causes automatic dispute losses. Guest Customer redaction requires a separate Support request.\n\n> [!warning] Contradiction\n> The November 2026 Redaction Jobs API overview described selected objects as permanently inaccessible. The December 29 guide says inoperable objects can still show masked values in the Dashboard and API (L29–33).\n\n> [!warning] Contradiction\n> The November 7 deletion guide stated a 90-day transaction wait and the private-preview individual redaction guide described a 90-day dispute window. The December 29 public-preview Jobs guide specifies exceptions (L122–130). These passages do not establish precedence.",
+      "change": "On November 7, 2026, the overview required successful validation before Run, but the action section listed Run and Cancel together after either `ready` or `failed` (L19–21, L94–101). On December 29, 2026, Stripe explicitly directed readers to resolve errors and revalidate a `failed` job, limited Run to `ready`, and allowed Cancel in either state (L94–105). The validation options and transaction waiting periods stayed the same (November 7 L56–65, L118–126, December 29 L56–65, L122–130).",
+      "locator": "Run or cancel a redaction job, L94–105. See supported roots and exceptions at L37–50, automatic fixes at L107–120, transaction limits at L122–137 and guest requests and processing times at L143–151.",
+      "caption": "December 2026 public-preview Redaction Jobs guide covering validation retries, Run and Cancel eligibility, and irreversible transaction effects.",
+      "definition": "",
+      "answers": [
+        "Stripe’s December 29, 2026 public-preview guide explains how to remove personal data from Dashboard and API access for consumer deletion requests. Sign in to request access, test in a sandbox before live mode and choose a supported root carefully because redaction cascades to related objects (L9–23, L37–50). Creation validates without redacting. Resolve all default `error` failures or review `fix` actions applied at Run and resolve anything Stripe cannot fix. Revalidate after `failed`, run only from `ready`, or cancel from either state without redacting (L52–65, L94–120). Transactions must be terminal and generally wait 90 days from creation. Failed and sandbox transactions qualify immediately and refunded transactions upon refund completion. If the customer requests both a refund and redaction, refund the payment first because redaction is irreversible, bars refunds and causes automatic dispute losses (L29–33, L63, L122–137). Guest Customers require Support. Identifying and redacting all associated data can take up to 30 days (L143–151).",
+        "On November 7, 2026, Stripe’s public-preview guide required passing validation before Run but grouped Run and Cancel after both `ready` and `failed` without specifying each action’s eligible states (L19–21, L94–101). On December 29, 2026, it explicitly instructed readers to correct errors and revalidate after `failed`, run only from `ready`, and cancel from `ready` or `failed` (L94–105). This clarifies the instructions without establishing a runtime change. Both captures retain default `error` validation, automatic `fix` actions at Run, and the usual 90-day wait from transaction creation with immediate eligibility for failed and sandbox transactions and eligibility after refund completion for refunded transactions (November 7 L56–65, L118–126, December 29 L56–65, L122–130)."
+      ]
+    },
+    "review": {
+      "job_id": "S4225",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison. December 29 L94–105 clarifies failed-job revalidation and Run and Cancel eligibility without establishing a runtime change. The chapter and both answers preserve the applicable validation rules, transaction exceptions and irreversible consequences. The historical conflicts remain qualified. All three quotes match their current locators, and the reciprocal route accurately identifies the public-preview guide. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4225-route"
+      ]
+    },
+    "review_sha256": "be10b562383adf3402b3cd0adaa2ae6ed833ed5b98de03dede343d127fd1ff26",
+    "worker_sha256": "497f7f701fa9285bfb902d718cda1dc11e0425a59c02a134d9987776b32773d5",
+    "baseline": "c096ad1a619373860a55e6de57b3ffb7ec74f93b8dadbc82cfbc6743ae9589fd"
+  }
+}

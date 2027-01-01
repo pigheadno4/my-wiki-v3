@@ -1,0 +1,73 @@
+{
+  "job_id": "api-reserve-hold-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/hold/update",
+  "raw_path": "raw/stripe-api-reserve-hold-update-2026-11-07.md",
+  "raw_sha256": "3f4f3e6028cec59efd26f0a5af88012f15d422c0961e843ca65d89f11918df44",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Update a ReserveHold’s release schedule or metadata.",
+      "location": "raw/stripe-api-reserve-hold-update-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Account: {{CONNECTED_ACCOUNT_ID}}\"",
+      "location": "raw/stripe-api-reserve-hold-update-2026-11-07.md:15"
+    },
+    {
+      "text": "The identifier of the ReserveHold to update.",
+      "location": "raw/stripe-api-reserve-hold-update-2026-11-07.md:50"
+    },
+    {
+      "text": "Configure when to release the ReserveHold.",
+      "location": "raw/stripe-api-reserve-hold-update-2026-11-07.md:56"
+    },
+    {
+      "text": "Returns the updated ReserveHold object.",
+      "location": "raw/stripe-api-reserve-hold-update-2026-11-07.md:60"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 537–541 and 822–828 plus exact hold route search",
+      "finding": "Indexes Radar for Platforms and Connect Accounts without a Stripe ReserveHold update route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "Lines 46–53",
+      "finding": "Mentions setting reserves on connected accounts as a Dashboard action. It does not describe hold release schedule edits."
+    },
+    {
+      "path": "raw/stripe-api-reserve-release-object-2026-11-07.md",
+      "scope": "Full numbered raw lines 1–89, read for prior lane assignment",
+      "finding": "Records a release and its separate release timestamp and reason. It is a distinct object from an updated hold schedule."
+    }
+  ],
+  "findings": [
+    "POST `/v1/reserve/holds/{id}` changes release schedule or metadata of a named ReserveHold and returns the updated object.",
+    "The versioned test fixture sets `release_after` and shows a different `scheduled_release`, using a Stripe-Account connected-account header.",
+    "Optional metadata can clear individual keys or all keys. The capture does not define schedule conversion, permissible changes by hold state, or release execution."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The endpoint fills a gap for rescheduling a financial hold with connected-account context. Distinguishing requested and returned schedule fields matters operationally.",
+  "proposed_routing": "Add a dated Update a ReserveHold source under Stripe Reserve Holds and cross-link the distinct ReserveRelease object in the same family.",
+  "uncertainties": [
+    "The sample’s timestamps differ, but the capture does not specify rounding, units for nested values, bounds or eligibility rules.",
+    "The presence of a connected-account header in the test example does not establish universal credential requirements or production access."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/hold/update documents `POST /v1/reserve/holds/{id}` with a required ReserveHold ID, optional release schedule and metadata, and updated ReserveHold return. Metadata supports clearing a key or the entire map using empty values (raw lines 5-18, raw lines 47-60). The `2026-10-28.endive` example sets `Stripe-Account` to the connected-account placeholder and sets `release_schedule[release_after]` and metadata. The non-live standalone hold fixture shows `release_after` and a different `scheduled_release` (raw lines 11-18, raw lines 20-45). The reference does not specify how the schedule is computed, which states allow the edit, error details or actual release behavior (raw lines 37-45, raw lines 47-60).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/reserve/hold/update in the Stripe ReserveHold API route. Radar for Platforms covers a Dashboard reserve action. This capture explains factual hold rescheduling and metadata edits with a concrete connected-account fixture. Preserve the exact two schedule fields without deriving a conversion and distinguish scheduling from released funds. The nested schedule query link is navigation for additional detail, and the versioned non-live example establishes neither live access nor release execution (raw lines 5-18, raw lines 20-45, raw lines 47-60)."
+  }
+}

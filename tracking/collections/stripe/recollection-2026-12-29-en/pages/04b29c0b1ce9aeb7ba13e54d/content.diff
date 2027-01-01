@@ -1,0 +1,71 @@
+--- raw/stripe-connect-supported-embedded-components-account-management-2026-11-07.md
++++ raw/stripe-connect-supported-embedded-components-account-management-2026-12-29.md
+@@ -58,23 +58,47 @@
+ 
+ - By default, `disable_stripe_user_authentication` is the opposite of the [external_account_collection](https://docs.stripe.com/api/account_sessions/create.md#create_account_session-components-account_management-features-external_account_collection) value.
+ - If you leave `external_account_collection` unset, it defaults to true, so `disable_stripe_user_authentication` defaults to false.
++- When `defaults.responsibilities.requirements_collector` (for Accounts v2) or `controller.requirement_collection` (for Accounts v1) is `stripe`, `disable_stripe_user_authentication` defaults to false regardless of the `external_account_collection` value.
+ 
+-- When `controller.requirement_collection` is `stripe`, both values default to false.
+-
+-This value can only be true for accounts where `controller.requirement_collection` is `application`.
++This value can only be true for accounts where `defaults.responsibilities.requirements_collector` (for Accounts v2) or `controller.requirement_collection` (for Accounts v1) is `application`.
+ 
+ We recommend implementing 2FA or equivalent security measures as a [best practice](https://docs.stripe.com/connect/risk-management/best-practices.md#prevent-account-take-overs). For account configurations that support this feature, such as Custom accounts, you assume liability for connected accounts if they can’t pay back [negative balances](https://docs.stripe.com/connect/risk-management/best-practices.md#decide-your-approach-to-negative-balance-liability).
+ 
+ ### Create an Account Session
++
++#### Account Sessions v1
+ 
+ When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable account management by specifying `account_management` in the `components` parameter.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[account_management][enabled]=true" \
+   -d "components[account_management][features][external_account_collection]=true"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++When [creating an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview), enable account management by specifying `account_management` in the `components` parameter.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "account_management": {
++            "enabled": true
++        }
++    },
++    "scopes": {
++        "manage_payout_methods": "enabled"
++    }
++  }'
+ ```
+ 
+ ### Render the account management component
+@@ -97,14 +121,14 @@
+ 
+ | Method | Type | Description | Default |
+ | --- | --- | --- | --- |
+-| `setCollectionOptions` | `{fields: 'currently_due' | 'eventually_due', future_requirements: 'omit' | 'include', requirements: { exclude: string[] } | { only: string[] }}` | Specifies whether to collect `eventually_due` requirements and whether to include `future_requirements`. Specifying `eventually_due` collects both `eventually_due` and `currently_due` requirements. | `{fields: 'currently_due', futureRequirements: 'omit'}` |
++| `setCollectionOptions` | `{fields: 'currently_due' \| 'eventually_due', futureRequirements?: 'omit' \| 'include', requirements?: { exclude: string[] } \| { only: string[] }}` | Specifies whether to collect `eventually_due` requirements and whether to include `future_requirements`. Specifying `eventually_due` collects both `eventually_due` and `currently_due` requirements. | `{fields: 'currently_due', futureRequirements: 'omit'}` |
+ | `setOnSectionOpen` | `({sectionName}: SectionOpenEvent) => void` | The connected account has opened a section within account management. Use `SectionOpenEvent` to identify the current section, as described below. |  |
+ 
+ #### React
+ 
+ | React prop | Type | Description | Default | Required or Optional |
+ | --- | --- | --- | --- | --- |
+-| `collectionOptions` | `{fields: 'currently_due' | 'eventually_due', futureRequirements?: 'omit' | 'include', requirements?: { exclude: string[] } | { only: string[] }}` | Specifies whether to collect `eventually_due` requirements and whether to include `future_requirements`. Specifying `eventually_due` collects both `eventually_due` and `currently_due` requirements. You can’t update this parameter after the component has initially rendered. | `{fields: 'currently_due', futureRequirements: 'omit'}` | optional |
++| `collectionOptions` | `{fields: 'currently_due' \| 'eventually_due', futureRequirements?: 'omit' \| 'include', requirements?: { exclude: string[] } \| { only: string[] }}` | Specifies whether to collect `eventually_due` requirements and whether to include `future_requirements`. Specifying `eventually_due` collects both `eventually_due` and `currently_due` requirements. You can’t update this parameter after the component has initially rendered. | `{fields: 'currently_due', futureRequirements: 'omit'}` | optional |
+ | `onSectionOpen` | `({sectionName}: SectionOpenEvent) => void` | The component executes this callback function when the connected account opens a section within account management. Use `SectionOpenEvent` to identify the current section, as described below. |  | optional |
+ 
+ ### The SectionOpenEvent object

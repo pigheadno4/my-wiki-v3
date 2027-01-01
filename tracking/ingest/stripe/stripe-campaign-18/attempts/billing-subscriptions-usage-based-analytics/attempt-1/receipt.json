@@ -1,0 +1,79 @@
+{
+  "job_id": "billing-subscriptions-usage-based-analytics",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/analytics",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md",
+  "raw_sha256": "29a8104d297ce3246fcb3eab79c9d605eed308e8a95340e35d9d2f7bb47b1991",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 273
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This API is available in public preview.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:11"
+    },
+    {
+      "text": "You can query for data by time periods, filter by meter dimensions, and query across multiple meters simultaneously.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:27"
+    },
+    {
+      "text": "point.bucket_start_time",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:170"
+    },
+    {
+      "text": "100 requests per second per account",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:232"
+    },
+    {
+      "text": "You can use the `data_refreshed_at` field in the response to understand data freshness.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-analytics-2026-11-07.md:242"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Usage analytics/API and Billing Analytics routes, lines 689–690 and 770",
+      "finding": "Routes to general billing metrics and usage-based billing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-analytics.md",
+      "scope": "lines 15–19 and 90",
+      "finding": "Dashboard Usage MRR and aggregate usage are distinct."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "lines 188–192",
+      "finding": "Earlier preview invite and different alert flow."
+    }
+  ],
+  "findings": [
+    "Public-preview API aggregates customer usage with time windows, dimensions, tenants and multiple meters. Its rate limit and timestamp truncation constrain dashboards.",
+    "Chart code consumes older-looking bucket fields while the shown response uses starts_at and value. The capture alone does not settle compatible field mappings across versions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A dedicated query route records request filters, limits, freshness and mismatched examples beyond existing Dashboard and ingestion routes.",
+  "proposed_routing": "Add Meter Usage Analytics to the usage-based billing concept and cross-link general Billing Analytics as a separate surface.",
+  "uncertainties": [
+    "Account acceptance and the exact API version for the snippets are unverified. The scope of the five-meter limit sentence is awkwardly grouped under per-meter limits."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based/analytics documents the public-preview `GET /v1/billing/analytics/meter_usage` for a customer and time interval. It illustrates grouping by time, timezone and meter dimensions, dimension filter, tenant filter and multiple meters. It notes request/response changes in `2025-09-30.preview` without explicit version headers in these examples (raw lines 9-29 and raw lines 31-93). The endpoint has its own 100 requests/second/account limit with 429, truncates event timestamps to 15 minutes and may lag. Use `data_refreshed_at` to interpret freshness (raw lines 230-242). It lists maxima of five meters, two grouping keys, ten dimension filters and three tenant filters (raw lines 252-259). The response uses `starts_at`/`value` while chart code reads `bucket_start_time`/`bucket_value`. It illustrates `invalid_time_range` and leaves exact version-specific compatibility and access unverified (raw lines 110-173 and raw lines 261-273).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/billing/subscriptions/usage-based/analytics. Stripe index’s Billing Analytics route covers Dashboard metrics, and the usage-based billing concept currently points to a preview invite. The pinned capture is factual for the query examples, freshness, independent rate limit and dimensional limits (raw lines 25-93 and raw lines 230-259). Link a Usage Analytics API entry from the existing usage-based Billing concept. Highlight the response-versus-chart field mismatch and keep the changelog as navigation for the separate version history (raw line 29 and raw lines 110-173). Do not infer invoice inclusion or confirmed access from the response example."
+  }
+}

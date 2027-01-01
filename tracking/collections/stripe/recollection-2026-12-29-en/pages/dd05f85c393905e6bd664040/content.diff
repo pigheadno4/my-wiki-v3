@@ -1,0 +1,128 @@
+--- raw/stripe-tax-subscriptions-rate-cards-2026-11-07.md
++++ raw/stripe-tax-subscriptions-rate-cards-2026-12-29.md
+@@ -4,9 +4,9 @@
+ 
+ ## Metronome versus basic usage-based billing
+ 
+-This page describes the lifecycle and concepts for basic usage-based billing, which is built on the Billing Meters API. Unless you’re maintaining an existing Billing Meters integration, use [Metronome](https://docs.stripe.com/billing/usage-based.md) (Stripe’s primary usage-based billing platform) for any new integration, including adding usage-based pricing to existing flat-rate subscriptions.
+-
+-The core architectural difference is where billing logic lives. In basic usage-based billing, you ingest meter events through the Stripe API and the Billing Meters API aggregates usage at the end of the billing period before generating an invoice. In Metronome, a dedicated billing engine handles event ingestion, real-time metering, rating, and contract management, then passes finalized charges to Stripe for payment collection and invoicing.
++This page describes the lifecycle and concepts for basic usage-based billing, which is built on the Billing Meters API. Unless you’re maintaining an existing Billing Meters integration, use [Metronome](https://docs.stripe.com/billing/usage-based.md) for any new integration. This includes adding usage-based pricing to existing flat-rate subscriptions.
++
++The core architectural difference is the location of the billing logic. In basic usage-based billing, you ingest meter events through the Stripe API. The Billing Meters API aggregates usage at the end of the billing period before generating an invoice. In Metronome, a dedicated billing engine handles event ingestion, real-time metering, rating, and contract management, then passes finalized charges to Stripe for payment collection and invoicing.
+ 
+ This difference matters for several common requirements:
+ 
+@@ -120,6 +120,85 @@
+ ```
+ 
+ ## Save customer details [Server-side]
++
++#### Accounts v2
++
++Update your Account object using the details you’ve collected from your customer, so that Stripe Tax can determine their precise location for accurate results.
++
++> If your customer is in the United States, provide a full address if possible. We use the term **rooftop-accurate** to mean that we can attribute your customer’s location to a specific house or building. This provides greater accuracy, where two houses located side-by-side on the same street might be subject to different tax rates, because of complex jurisdiction boundaries.
++
++If you haven’t already created an Account object (for example, when your customer first signs up on your website), you can [create](https://docs.stripe.com/api/v2/core/accounts/create.md) one now.
++
++#### Update account
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMER_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2025-11-17.preview" \
++  --json '{
++    "identity": {
++        "individual": {
++            "address": {
++                "line1": "{{LINE1}}",
++                "line2": "{{LINE2}}",
++                "city": "{{CITY}}",
++                "state": "{{STATE}}",
++                "postal_code": "{{POSTAL_CODE}}",
++                "country": "{{COUNTRY}}"
++            }
++        }
++    },
++    "configuration": {
++        "customer": {
++            "automatic_indirect_tax": {
++                "validate_location": "immediately"
++            }
++        }
++    }
++  }'
++```
++
++> If your customer has other existing subscriptions with automatic tax enabled and you update their address information, the tax and total amounts on their future invoices might be different. This is because tax rates vary depending on customer location.
++
++#### Create account
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/accounts \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2025-11-17.preview" \
++  --json '{
++    "identity": {
++        "country": "{{COUNTRY}}",
++        "individual": {
++            "given_name": "{{GIVEN_NAME}}",
++            "address": {
++                "line1": "{{LINE1}}",
++                "line2": "{{LINE2}}",
++                "city": "{{CITY}}",
++                "state": "{{STATE}}",
++                "postal_code": "{{POSTAL_CODE}}",
++                "country": "{{COUNTRY}}"
++            }
++        }
++    },
++    "configuration": {
++        "customer": {
++            "capabilities": {
++                "automatic_indirect_tax": {
++                    "requested": true
++                }
++            }
++        }
++    },
++    "include": [
++        "configuration.customer"
++    ]
++  }'
++```
++
++When creating an account, request the `automatic_indirect_tax` capability and check the response. If the address is invalid, `configuration.customer.automatic_indirect_tax.status` is `restricted` with status details indicating a validation issue. You can’t create an automatic-tax-enabled subscription for an account with an invalid tax location.
++
++When updating an account, set [configuration.customer.automatic_indirect_tax.validate_location](https://docs.stripe.com/api/v2/core/accounts/update.md#v2_update_accounts-configuration-customer-automatic_indirect_tax-validate_location) to `immediately` to validate the address. If validation fails, Stripe fails your request with the [customer_tax_location_invalid](https://docs.stripe.com/error-codes.md#customer-tax-location-invalid) error code. Checking the [automatic_tax.status](https://docs.stripe.com/api/invoices/object.md#invoice_object-automatic_tax-status) of your preview invoices helps avoid this failure.
+ 
+ #### Customer v1
+ 
+@@ -190,7 +269,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/billing/bill_settings \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "display_name": "Re-selling configuration",
+     "calculation": {
+@@ -206,7 +285,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/billing/cadences \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "payer": {
+         "type": "customer",
+@@ -234,7 +313,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/billing/rate_card_subscriptions \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "rate_card": "rcd_A",
+     "billing_cadence": "bc_1"

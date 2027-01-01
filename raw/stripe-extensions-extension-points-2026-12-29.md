@@ -1,0 +1,26 @@
+<!-- Source URL: https://docs.stripe.com/extensions/extension-points -->
+<!-- Fetched: 2026-12-29 -->
+<!-- Discovery: reconciled llms.txt,sitemap.xml -->
+
+# Extension points
+
+Find the extension point that matches your use case.
+
+Extension points are designated places in Stripe where you can run custom logic.
+
+> You can use extension points in public preview without requesting access. For features in private preview, check the extension point’s guide for access requirements.
+
+Each extension point specifies:
+
+- **Input**: The data Stripe sends to your extension
+- **Output**: The data your extension must return to Stripe
+- **Allowed implementation types**: Whether the extension point supports scripts, remote functions, or both
+
+## Available extension points
+
+| Name | Extension point&nbsp;ID | Implementation types | **Description** |
+| --- | --- | --- | --- |
+| [Customer balance application](https://docs.stripe.com/extensions/customer-balance-application-extension.md) | `billing.customer_balance_application` | Script | Control how much of a customer’s credit balance Stripe applies to an invoice. |
+| [Recurring billing item handling](https://docs.stripe.com/extensions/recurring-billing-item-handling-extension.md) | `billing.recurring_billing_item_handling` | Script | Decide whether each recurring billing item is invoiced or skipped before Stripe creates it. |
+| [Discount calculation](https://docs.stripe.com/extensions/discount-calculation-extension.md) | `commerce.discount_calculation` | Script | Compute custom discount amounts that Stripe applies when finalizing invoices. |
+| [Custom action](https://docs.stripe.com/extensions/custom-action.md) | `extend.workflows.custom_action` | Remote function, Script | Define actions which can be triggered by Stripe Workflows. |

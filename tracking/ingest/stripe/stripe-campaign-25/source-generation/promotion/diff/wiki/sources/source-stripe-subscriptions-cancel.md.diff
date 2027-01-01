@@ -1,0 +1,31 @@
+--- wiki/sources/source-stripe-subscriptions-cancel.md
++++ wiki/sources/source-stripe-subscriptions-cancel.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/cancel"
+ raw_files:
++  - "stripe-changelog-basil-2025-07-30-cancel-at-enums-2026-11-07.md"
+   - "stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07.md"
+   - "stripe-api-subscriptions-cancel-2026-11-07.md"
+   - "stripe-billing-subscriptions-cancel-2026-11-07.md"
+@@ -47,6 +48,12 @@
+ 
+ The REST row retained the DateTime input and added the two enum values to Subscription Create and Update `cancel_at` and Invoice Create Preview `subscription_details.cancel_at`. The upgrade header was `Stripe-Version: 2025-05-28.preview`. (May raw lines 34–38 and 80–89.)
+ 
++### July 2025 Basil flexible billing cancellation enums
++
++The July Basil changelog adds `min_period_end` and `max_period_end` to `cancel_at` for mixed-interval flexible billing. They select the earliest and latest `items.data.current_period_end` across subscription items. If the same request changes an item period end, the helper uses the updated value and can reset an existing cancellation timestamp. The helpers resolve immediately and subsequent item-period changes leave the timestamp fixed. The existing `cancel_at_period_end` resolves to the earliest item end for mixed intervals. It is incompatible with these helpers. An explicit integer `cancel_at` remains an alternative. (Changelog raw lines 9–33.)
++
++The REST table adds the enum alternatives to Subscription Create and Update `cancel_at` and [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]] `subscription_details.cancel_at`, retaining the timestamp input. The direct header is `Stripe-Version: 2025-07-30.basil`. The change gives no error payload or sample cancellation outcome. The Impact note says typed Java support starts at `30.0.0` and .NET at `49.0.0`, and points to undocumented parameters until then. The generic SDK upgrade blocks name lower package versions and PHP has no binding change in this release table. (Changelog raw lines 35–59, 61–94, 131–138 and 164–171.)
++
+ ## Invoice items and existing invoices
+ 
+ Pending invoice items can still be billed if cancellation includes a final invoice or the customer has another active subscription. The guide's manual route deletes the pending items to avoid that billing. The November capture adds an optional **Workflows** template that runs **when the subscription ends** and deletes **only its pending invoice items**. The template's presence does not establish that it was installed or run, that earlier items were retroactively deleted, or that existing invoices were erased. Metered usage can bill at period end unless `clear_usage` is used on an update; `invoice_now` can create a final invoice.
+@@ -87,6 +94,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-07-30-cancel-at-enums-2026-11-07|July 30, 2025 Basil flexible billing cancellation enums changelog]]
+ - [[raw/stripe-changelog-basil-2025-05-28-cancel-at-enums-2026-11-07|May 28, 2025 flexible billing cancellation preview changelog]]
+ - [[raw/stripe-api-subscriptions-cancel-2026-11-07|Cancel a Subscription API, captured 2026-11-07]]
+ - [[raw/stripe-billing-subscriptions-cancel-2026-11-07|Cancellation guide — captured 2026-11-07]]

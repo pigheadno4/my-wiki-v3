@@ -1,0 +1,253 @@
+{
+  "hashes": {
+    "concept": "7b4c957a01e8e4a58a54db13f1057d5e51f6b4e1454486d5802868ff2cbb6815",
+    "previous": "474d3f0b9c7be5d30369afa5fb4031d3d38c0ceaa1625332fb3a9a8036cb6c9c",
+    "current": "849a7da513339d0c5a3cef26fd455aafcbd829f1bca8e9cba3b7bc8a990d9f91"
+  },
+  "title": "Migrate from Payment Intents to the Off-Session Payments API",
+  "aliases": [
+    "migrate-from-payment-intents"
+  ],
+  "matches": [
+    {
+      "line": 30,
+      "heading": "## API (v2 namespace)",
+      "text": "  retry_details: { retry_strategy: 'best_available' },",
+      "previous": {
+        "line": 117,
+        "heading": "### Off-Session Payments API",
+        "text": "- (Optional) `retry_details`: Configures the retry strategy for failed authorizations. If omitted, the default strategy is `none`, meaning no automatic retries are enabled. Set `retry_strategy` to `best_available` to let Stripe retry using the optimal schedule for the payment method.",
+        "changed": true
+      },
+      "current": {
+        "line": 156,
+        "heading": "### Off-Session Payments events",
+        "text": "| `payment_intent.payment_failed`. The `PaymentIntent` moves to `requires_payment_method` status. Automatic retries aren’t available. You must implement retry logic yourself. | `v2.payments.off_session_payment.attempt_failed` | A single authorization attempt failed. Stripe might retry automatically based on your retry strategy. |",
+        "changed": true
+      }
+    },
+    {
+      "line": 34,
+      "heading": "## API (v2 namespace)",
+      "text": "The May guide links the [preview API reference](https://docs.stripe.com/api/v2/payments/off-session-payments/object.md?api-version=preview). The [[source-stripe-off-session-payments-api#Create an off-session payment|dated request examples]] distinguish the November overview's `2026-04-22.preview` from the integration guide's `2026-08-26.preview` payment request and `2026-10-28.preview` event destination example.",
+      "previous": {
+        "line": 13,
+        "heading": "# Migrate from Payment Intents to the Off-Session Payments API",
+        "text": "> The Off-Session Payments API is a v2 API. Requests require a `Stripe-Version: 2026-04-22.preview` header and follow the v2 request and response format. See the [v2 API overview](https://docs.stripe.com/api-v2-overview.md) for details about v2 conventions.",
+        "changed": true
+      },
+      "current": {
+        "line": 215,
+        "heading": "## Next steps",
+        "text": "- [Off-Session Payments API reference](https://docs.stripe.com/api/v2/payments/off-session-payments/object.md?api-version=preview) — complete parameter and response reference",
+        "changed": true
+      }
+    },
+    {
+      "line": 64,
+      "heading": "## December 2026 documentation",
+      "text": "- [[source-stripe-off-session-payments-api#December 29, 2026 · The Off-Session Payments API|The Off-Session Payments API]] — Stripe Off-Session Payments overview covering consent to save and charge a payment method off-session and the `2026-12-16.preview` recurring card request example.",
+      "previous": {
+        "line": 13,
+        "heading": "# Migrate from Payment Intents to the Off-Session Payments API",
+        "text": "> The Off-Session Payments API is a v2 API. Requests require a `Stripe-Version: 2026-04-22.preview` header and follow the v2 request and response format. See the [v2 API overview](https://docs.stripe.com/api-v2-overview.md) for details about v2 conventions.",
+        "changed": true
+      },
+      "current": {
+        "line": 13,
+        "heading": "# Migrate from Payment Intents to the Off-Session Payments API",
+        "text": "> The Off-Session Payments API is a v2 API. Use API version `2026-12-16.preview` or later. Requests follow the v2 request and response format. See the [v2 API overview](https://docs.stripe.com/api-v2-overview.md) for details about v2 conventions.",
+        "changed": true
+      }
+    },
+    {
+      "line": 14,
+      "heading": "## Key Features",
+      "text": "**November 2026 retry guidance.** `retry_details.retry_strategy=best_available` requests an eligible retry strategy. The response can show `smart` for AI-based Smart Retries, `scheduled` for a custom schedule, or `heuristic` for Direct Debit. A payment can enter `pending_retry`. Hard declines such as `authentication_required` prevent automatic retry. See [[source-stripe-off-session-payments-api#Retry strategy|the dated strategy comparison]].",
+      "previous": {
+        "line": 180,
+        "heading": "## Parameter mapping",
+        "text": "| Not applicable | `retry_details.retry_strategy` | Optional. Defaults to `none` (no retries). Set to `best_available` to enable automatic retries. |",
+        "changed": true
+      },
+      "current": {
+        "line": 156,
+        "heading": "### Off-Session Payments events",
+        "text": "| `payment_intent.payment_failed`. The `PaymentIntent` moves to `requires_payment_method` status. Automatic retries aren’t available. You must implement retry logic yourself. | `v2.payments.off_session_payment.attempt_failed` | A single authorization attempt failed. Stripe might retry automatically based on your retry strategy. |",
+        "changed": true
+      }
+    },
+    {
+      "line": 38,
+      "heading": "## Workflow",
+      "text": "1. Obtain explicit consent to save the customer’s payment method and charge it off-session. Record and retain the written agreement covering the transactions, timing, frequency, amount calculation and, for subscriptions, the cancellation policy. Charge only within the agreed terms. Save the method using Checkout Sessions, Payment Intents or Setup Intents. See [[stripe-saved-payment-methods]] and the [[source-stripe-off-session-payments-api#December 29, 2026 · The Off-Session Payments API|December 29 guide]].",
+      "previous": {
+        "line": 19,
+        "heading": "## What stays the same",
+        "text": "- Use the [Setup Intents API](https://docs.stripe.com/api/setup_intents.md) with `usage=off_session` to save a payment method without an initial charge. For example, use it to collect a payment method for future use without charging the customer.",
+        "changed": false
+      },
+      "current": {
+        "line": 17,
+        "heading": "## What stays the same",
+        "text": "Use [Checkout Sessions](https://docs.stripe.com/payments/checkout.md) to collect and save payment methods while the customer is present. If you manage the payment flow directly, you can continue using Payment Intents or Setup Intents.",
+        "changed": true
+      }
+    },
+    {
+      "line": 62,
+      "heading": "## December 2026 documentation",
+      "text": "- [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|Process off-session payments in bulk]] — Stripe Batch Jobs API private-preview guide for bulk off-session payments, including Connect account selection, `2026-12-16.preview` or later for job creation, final payment tracking and duplicate prevention.",
+      "previous": {
+        "line": 13,
+        "heading": "# Migrate from Payment Intents to the Off-Session Payments API",
+        "text": "> The Off-Session Payments API is a v2 API. Requests require a `Stripe-Version: 2026-04-22.preview` header and follow the v2 request and response format. See the [v2 API overview](https://docs.stripe.com/api-v2-overview.md) for details about v2 conventions.",
+        "changed": true
+      },
+      "current": {
+        "line": 13,
+        "heading": "# Migrate from Payment Intents to the Off-Session Payments API",
+        "text": "> The Off-Session Payments API is a v2 API. Use API version `2026-12-16.preview` or later. Requests follow the v2 request and response format. See the [v2 API overview](https://docs.stripe.com/api-v2-overview.md) for details about v2 conventions.",
+        "changed": true
+      }
+    },
+    {
+      "line": 44,
+      "heading": "## Relationship to Orchestration",
+      "text": "The November companion describes [[stripe-orchestration|Orchestration]] for Off-Session Payments as a separate card-only routing path with access to both previews, an onboarded processor, an active configuration and per-request opt-in. It excludes Connect, raw card data and Smart Retries. A routing rule can name an optional retry processor. See [[source-stripe-off-session-payments-api#Separate Orchestration path|the dated routing scope]].",
+      "previous": {
+        "line": 9,
+        "heading": "# Migrate from Payment Intents to the Off-Session Payments API",
+        "text": "The Off-Session Payments API replaces the pattern of creating off-session `PaymentIntent` objects with `off_session=true` for recurring and unscheduled business-initiated transactions. It provides built-in smart retries, asynchronous authorization, and a dedicated payment lifecycle with granular event notifications.",
+        "changed": true
+      },
+      "current": {
+        "line": 185,
+        "heading": "## Parameter mapping",
+        "text": "| `transfer_data` | `transfer_data` | Parameter name unchanged. Requires separate Off-Session Payments private preview access. Not supported with `items`. |",
+        "changed": true
+      }
+    },
+    {
+      "line": 20,
+      "heading": "## API (v2 namespace)",
+      "text": "The December 29 HTTP example for `2026-12-16.preview` nests the value and currency under `raw_amount.amount` and sets `payment_method_options.card.stored_credential_usage` to `recurring` and `retries.enabled` to `true`. This documents a different example. It does not establish an SDK change or required migration. See [[source-stripe-off-session-payments-api#December 29, 2026 · The Off-Session Payments API|December 29 guide]].",
+      "previous": {
+        "line": 117,
+        "heading": "### Off-Session Payments API",
+        "text": "- (Optional) `retry_details`: Configures the retry strategy for failed authorizations. If omitted, the default strategy is `none`, meaning no automatic retries are enabled. Set `retry_strategy` to `best_available` to let Stripe retry using the optimal schedule for the payment method.",
+        "changed": true
+      },
+      "current": {
+        "line": 126,
+        "heading": "### Off-Session Payments API",
+        "text": "- For saved cards, set `payment_method_options.card.stored_credential_usage` to `recurring` for regular payments or `unscheduled` for payments without a fixed schedule.",
+        "changed": true
+      }
+    },
+    {
+      "line": 10,
+      "heading": "## Overview",
+      "text": "The Off-Session Payments API lets you initiate recurring and unscheduled payments using saved payment methods, with retries for eligible payments. The November 7 overview described a private preview and an access request. The [[source-stripe-off-session-payments-api#December 29, 2026 · The Off-Session Payments API|December 29 guide]] omits that wording and shows a preview API version. Access and rollout remain unconfirmed. See also the separate Orchestration route.",
+      "previous": {
+        "line": 13,
+        "heading": "# Migrate from Payment Intents to the Off-Session Payments API",
+        "text": "> The Off-Session Payments API is a v2 API. Requests require a `Stripe-Version: 2026-04-22.preview` header and follow the v2 request and response format. See the [v2 API overview](https://docs.stripe.com/api-v2-overview.md) for details about v2 conventions.",
+        "changed": true
+      },
+      "current": {
+        "line": 184,
+        "heading": "## Parameter mapping",
+        "text": "| `on_behalf_of` | `on_behalf_of` | Parameter name unchanged. Requires separate Off-Session Payments private preview access. Not supported with `items`. |",
+        "changed": true
+      }
+    },
+    {
+      "line": 54,
+      "heading": "## Sources",
+      "text": "> The November migration guide required `2026-04-22.preview` for payment requests, while the integration guide specified `2026-08-26.preview`. The captures do not reconcile the difference. See [[source-stripe-off-session-payments-api#November 2026 · payments/off-session-payments/migrate-from-payment-intents]].",
+      "previous": {
+        "line": 13,
+        "heading": "# Migrate from Payment Intents to the Off-Session Payments API",
+        "text": "> The Off-Session Payments API is a v2 API. Requests require a `Stripe-Version: 2026-04-22.preview` header and follow the v2 request and response format. See the [v2 API overview](https://docs.stripe.com/api-v2-overview.md) for details about v2 conventions.",
+        "changed": true
+      },
+      "current": {
+        "line": 208,
+        "heading": "### Cut over production traffic",
+        "text": "4. Track each obligation’s `PaymentIntent` or `OffSessionPayment` ID, and reconcile its outcome before creating another payment for it. An idempotency key doesn’t deduplicate requests across the two APIs.",
+        "changed": true
+      }
+    }
+  ],
+  "compared": 24,
+  "covered_lines": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64
+  ],
+  "owner": "wiki/sources/source-stripe-off-session-payments-api.md",
+  "path": "wiki/concepts/stripe-off-session-payments.md",
+  "job": "S4067"
+}

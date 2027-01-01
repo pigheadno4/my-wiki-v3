@@ -1,0 +1,86 @@
+{
+  "job_id": "financial-connections-ownership",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/ownership",
+  "raw_path": "raw/stripe-financial-connections-ownership-2026-11-07.md",
+  "raw_sha256": "43cc489b3979d912f0d6ce55deac549199b35ca94b691b9a5d22914db858cfa1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    },
+    {
+      "start": 67,
+      "end": 133
+    },
+    {
+      "start": 134,
+      "end": 200
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You must have a completed Financial Connections registration to access ownership in live mode.",
+      "location": "raw/stripe-financial-connections-ownership-2026-11-07.md:13"
+    },
+    {
+      "text": "Refreshes aren’t allowed on inactive accounts.",
+      "location": "raw/stripe-financial-connections-ownership-2026-11-07.md:132"
+    },
+    {
+      "text": "check the `ownership_refresh.status` field while handling the webhook.",
+      "location": "raw/stripe-financial-connections-ownership-2026-11-07.md:136"
+    },
+    {
+      "text": "expand[]=ownership",
+      "location": "raw/stripe-financial-connections-ownership-2026-11-07.md:160"
+    },
+    {
+      "text": "the availability of ownership details varies.",
+      "location": "raw/stripe-financial-connections-ownership-2026-11-07.md:198"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/financial_connections lines 1180–1191",
+      "finding": "Lists Account, Refresh and Owners List references but no integrated ownership access guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts.md",
+      "scope": "Account and refresh events",
+      "finding": "Has the completion event and recommendation to check its status."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-object.md",
+      "scope": "Data refresh",
+      "finding": "Covers nullable latest attempt fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-ownership-list.md",
+      "scope": "Overview; Pagination and response",
+      "finding": "Separate owner List API, with both path account and ownership IDs and an unresolved fixture shape."
+    }
+  ],
+  "findings": [
+    "Live registration, account collection and user-shown permission are prerequisites. Custom Connect onboarding can configure data access in Dashboard (raw lines 11-34).",
+    "Prefetch at connection and on-demand request after collection converge on async success/failure and the same completion event. Null/future next-refresh availability prevents another request (raw lines 102-151).",
+    "Retrieve Account with ownership expanded after refresh. Available owner fields and owners depend on bank data. Match scoring and richer refresh failure details are preview features (raw lines 151-200)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Consent, cross-path prefetch, next-refresh gating and expanded ownership retrieval form a distinct integration workflow beyond the existing ownership List and Account object routes.",
+  "proposed_routing": "Add dated source-stripe-financial-connections-ownership under wiki/stripe-index.md#api/financial_connections and cross-route from wiki/sources/source-stripe-api-financial-connections-accounts.md#Account and refresh events and wiki/sources/source-stripe-api-financial-connections-ownership-list.md#Related.",
+  "uncertainties": [
+    "Expanded Account ownership fixture does not settle the separate Owners List response discrepancies. Bank-provided ownership fields depend on institution.",
+    "Ownership Match and refresh error details are both preview and separately offered. The capture does not establish match accuracy, per-bank attribute coverage or refresh latency."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/financial-connections/ownership, the November 7 guide requires completed registration for live data, an already collected account and ownership permission. Test data is separately available. Custom-account Connect Onboarding can set access in Dashboard; API integrations use user-visible `permissions` with placement varying by API. Creating a Customer with email and phone is recommended, and enabling US bank account is the documented intent setup (raw lines 11-34). The examples show ownership on SetupIntent, PaymentIntent, Session, Checkout, Invoice and Subscription (raw lines 36-100). Prefetch is configured before collection and initiates retrieval on linking. Alternatively use the account ID and `features[]=ownership` on Refresh after collecting. Inactive accounts cannot refresh (raw lines 102-132). `ownership_refresh` is initially null until permission and refresh initiation, then pending, then succeeded or failed. `financial_connections.account.refreshed_ownership` fires on either completion, so inspect `ownership_refresh.status`. After completion, a null or future `next_refresh_available_at` blocks another refresh, and detailed errors are preview (raw lines 134-151). After a successful refresh, retrieve the Account with `expand[]=ownership`. Name, address, email, phone and owner coverage vary by institution (raw lines 153-198). Ownership Match scoring is a separate preview, with no result or accuracy demonstrated in this capture (raw line 200).",
+    "Q2": "For https://docs.stripe.com/financial-connections/ownership, recommend source_required. Index a dated source-stripe-financial-connections-ownership under wiki/stripe-index.md#api/financial_connections and route from wiki/sources/source-stripe-api-financial-connections-accounts.md#Account and refresh events and wiki/sources/source-stripe-api-financial-connections-ownership-list.md#Related. Those adjacent references cover event/endpoint fields and the separate owners path. This guide adds documented live and consent prerequisites, collection-time prefetch and subsequent gating, expansion-based Account retrieval and bank-dependent data completeness (raw lines 11-34, raw lines 102-151, raw lines 153-198). ACH, Connect and Sessions links are navigation for account collection and ID discovery (raw line 28, raw line 124). Preserve the two completion outcomes, availability checks, institution variability and the separate previews for detailed refresh errors and Ownership Match (raw lines 134-151, raw lines 198-200). The Account-expansion example does not resolve the standalone Owners List fixture."
+  }
+}

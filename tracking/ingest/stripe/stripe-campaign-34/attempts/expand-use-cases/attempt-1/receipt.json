@@ -1,0 +1,82 @@
+{
+  "job_id": "expand-use-cases",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/expand/use-cases",
+  "raw_path": "raw/stripe-expand-use-cases-2026-11-07.md",
+  "raw_sha256": "d8de81863d3b7492dc121ee79605cc3f1cc10657e984b52fd13497e9d2e69205",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-expand-use-cases-2026-11-07.md:17",
+      "text": "Use the Payment fees report instead."
+    },
+    {
+      "location": "raw/stripe-expand-use-cases-2026-11-07.md:24",
+      "text": "latest_charge.balance_transaction"
+    },
+    {
+      "location": "raw/stripe-expand-use-cases-2026-11-07.md:35",
+      "text": "charges.data.balance_transaction"
+    },
+    {
+      "location": "raw/stripe-expand-use-cases-2026-11-07.md:45",
+      "text": "You can listen for the `charge.updated` event to know when the balance transaction becomes available."
+    },
+    {
+      "location": "raw/stripe-expand-use-cases-2026-11-07.md:77",
+      "text": "data.source.source_transfer.source_transaction"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/expanding_objects",
+      "finding": "Existing v1 expansion reference indexes the general mechanism, without this pair of workflow use cases."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-expanding-objects.md",
+      "scope": "Paths and limits",
+      "finding": "Existing v1 mechanics cover dotted paths, data prefix and depth limit."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-intents-object.md",
+      "scope": "November 2022 PaymentIntent charges field removal; Confirmation, capture and ownership",
+      "finding": "Preserves the exact November removal date and automatic_async defaults separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "API Flow",
+      "finding": "Existing standard automatic payout identifier and expansion guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payouts-object.md",
+      "scope": "Reconciliation",
+      "finding": "Lists exact completed-state condition for component listing."
+    }
+  ],
+  "findings": [
+    "Payment Fee expansion readiness, IC+ reporting carve-out and use-case version wording.",
+    "Connected-account destination-charge payout recovery uses a distinct type, account header and nested source expansion."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The general expand and payout pages cover many mechanics. They leave a distinct cross-resource workflow and pricing/timing route gap for IC+ and connected destination-charge origin reconstruction.",
+  "proposed_routing": "Add a dated use-case source or scoped section on the existing v1 expansion source, indexed under wiki/stripe-index.md#api/expanding_objects with payout cross-links.",
+  "uncertainties": [
+    "The old-path example's stated cutoff is not the exact charges field removal version. Keep the dated API changelog independent.",
+    "Expansion cannot create an asynchronously missing balance transaction. The examples establish no timing, API outcome or all-rows reconciliation guarantee."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/expand/use-cases — The November 7, 2026 guide uses v1 `expand` to retrieve a captured, succeeded PaymentIntent's fee-bearing Balance Transaction once ready. It sends `latest_charge.balance_transaction`, with `charges.data.balance_transaction` shown for users at `2022-08-01` or older. IC+ readers use the Payment fees report instead. With `automatic_async` (default since `2024-04-10`), the Balance Transaction can be null immediately after confirmation even when expanded. Watch `charge.updated` with a populated balance transaction reference (raw lines 9-47). For ordinary automatic payouts, list Balance Transactions with `payout=<id>`, `type=charge` and `expand[]=data.source`. The capture excludes manual payout attribution. In Connect destination-charge payouts, the connected account's balance entry relates to the transfer's linked payment, so use `type=payment`, connected `Stripe-Account` and `data.source.source_transfer.source_transaction` to reach the originating Charge (raw lines 49-80). The examples do not prove an observed result, exact async availability time, or the precise removal version of `charges`.",
+    "Q2": "https://docs.stripe.com/expand/use-cases — Use `source_required` for the dated examples under `wiki/stripe-index.md#api/expanding_objects`, cross-linked from `wiki/sources/source-stripe-api-expanding-objects.md#Paths and limits` and `wiki/sources/source-stripe-payouts-reconciliation.md#API Flow`. Durable additions are IC+ report selection, missing-object async readiness and the connected destination-charge expansion chain (raw lines 13-47, raw lines 64-80). Keep the guide's example-era cutoff distinct from `wiki/sources/source-stripe-api-payment-intents-object.md#November 2022 PaymentIntent charges field removal`. Preserve the payout-type and connected-account request scope, and retain the separate `wiki/sources/source-stripe-api-payouts-object.md#Reconciliation` readiness condition. References to capture, events and broader reconciliation navigate to separate contracts (raw line 13, raw line 39, raw line 66)."
+  }
+}

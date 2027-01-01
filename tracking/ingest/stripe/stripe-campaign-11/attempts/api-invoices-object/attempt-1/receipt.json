@@ -1,0 +1,104 @@
+{
+  "job_id": "api-invoices-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/object",
+  "raw_path": "raw/stripe-api-invoices-object-2026-11-07.md",
+  "raw_sha256": "cfe292dc1c35c117c029fc4ce4163ae36a7675c56cbb1612bcf86b1b9f3f7eaa",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 152
+    },
+    {
+      "start": 153,
+      "end": 216
+    },
+    {
+      "start": 217,
+      "end": 279
+    },
+    {
+      "start": 280,
+      "end": 337
+    },
+    {
+      "start": 338,
+      "end": 384
+    }
+  ],
+  "quotes": [
+    {
+      "text": "manual payment attempts after the first attempt do not affect the retry schedule.",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:152"
+    },
+    {
+      "text": "If `false`, the invoice’s state doesn’t automatically advance without an explicit action.",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:158"
+    },
+    {
+      "text": "If the invoice is not in the draft state, this field will always be `null`",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:164"
+    },
+    {
+      "text": "this contains the client_secret of the PaymentIntent that Stripe creates during invoice finalization.",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:197"
+    },
+    {
+      "text": "This field is cleared when the invoice is successfully finalized.",
+      "location": "raw/stripe-api-invoices-object-2026-11-07.md:279"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 460, 611, 660, 697 and 1021–1025",
+      "finding": "Routes hosted invoice Link, Billing objects, subscription invoices and InvoicePayment."
+    },
+    {
+      "path": "wiki/sources/source-stripe-invoicing-link.md",
+      "scope": "lines 26–37 and 51–55",
+      "finding": "Already links this exact raw for hosted URL availability before finalization and Invoice statuses."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 17–26, 36–38",
+      "finding": "Separates Billing object examples from formation guarantees and flags inconsistent PaymentIntent creation wording in the web guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 23–60",
+      "finding": "Covers renewal transitions, collection fallback, InvoicePayment links and draft flow. It does not document the attempt counter and draft scheduling fields in the object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-payment-list.md",
+      "scope": "lines 12–29",
+      "finding": "Documents the initial included payments and separate paginated collection."
+    }
+  ],
+  "findings": [
+    "The Invoice object distinguishes total due, paid, off-Stripe paid, overpaid credit and remaining amount. A zero amount_due can occur before any payment or when account credit or minimum charge constraints apply. The preview ID prefix is upcoming_in for Create Preview invoices.",
+    "attempt_count tracks the retry schedule: any payment attempt can be first, and subsequent increases are associated with automatic retries. A non-retryable code can still leave attempts scheduled and counted while execution requires a new payment method. attempted separately records whether a payment attempt occurred.",
+    "auto_advance=false disables unattended state advancement; automatically_finalizes_at describes a future scheduled finalization for drafts, not the actual finalized_at transition. Customer details described in the object snapshot at finalization. The hosted URL and PDF are null before finalization. last_finalization_error tracks finalization rather than payment failure and clears on successful finalization.",
+    "The object describes confirmation_secret, payments and amount_paid_off_stripe as includable via v1 expand. payments represents InvoicePayments, line entries have a specific three-group order, and Invoice status is separate from allocation status. The shown non-live draft has a payments collection even though the field schema says it is absent by default; the example establishes no default expansion."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Link source uses this primary only to retrieve hosted URL and status. The object’s attempt-count versus execution boundary, finalization scheduling and field freezing, and expansion-based payment evidence have high retrieval value across integrations and do not have a common canonical object route.",
+  "proposed_routing": "Add an Invoice REST object source under Stripe Invoices API, cross-linked from Subscription Invoices draft and renewal sections, Billing object chain and hosted invoice status. Link line collections and InvoicePayment sources for their own scopes.",
+  "uncertainties": [
+    "The object describes the current contents of confirmation_secret when present without resolving the existing Billing-guide scope conflict about when PaymentIntents are created. Do not generalize one-hour wording in individual attributes to all collection workflows.",
+    "The fixture shows non-live draft fields, including payments, while its attribute is documented as includable rather than returned by default. It establishes no exact request version, scheduled attempt execution or live payment."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoices/object defines preview IDs (`upcoming_in`), due/paid/remaining amounts and overpayment credit (raw lines 115-143). Retry-schedule attempt_count can increment without execution following a non-retryable code until a new payment method is obtained (raw lines 151-158). auto_advance=false prevents automatic state advancement, and automatically_finalizes_at is for scheduled future draft finalization (raw lines 157-164). Customer details documented at raw lines 214-237 stop following the customer at finalization. Hosted/PDF links are null until finalization and successful finalization clears last_finalization_error (raw lines 269-279). The nullable status enum and transition timestamps are at raw lines 341-354. Payments and confirmation_secret are includable via expand (raw lines 196-197 and 305-309), while the non-live draft fixture illustrates an empty payments list (raw lines 60-74 and 94-110). Object descriptions do not establish a universal PaymentIntent-creation rule, definitive collection timing or a live result.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/object. source-stripe-invoicing-link already uses the raw as a hosted URL/status reference, and Stripe Subscription Invoices and InvoicePayment entries cover lifecycle and payment allocation. The retry-count versus execution rule and draft scheduling (raw lines 151-164), finalized customer snapshots and error/URL states (raw lines 214-237 and 269-279), and expandable payment evidence and line ordering (raw lines 196-197 and 284-309) warrant a cited Invoice object route in the Stripe index, reciprocal with those existing sections. Nested parameter, workflow and InvoicePayment links are navigation. Preserve the existing Billing object-chain conflict over broad versus amount-due PaymentIntent creation and distinguish the documented includable payments field (raw lines 308-309) from a visible field in the test fixture (raw lines 67-74)."
+  }
+}

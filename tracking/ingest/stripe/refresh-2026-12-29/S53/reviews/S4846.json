@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4846",
+    "stage": "source",
+    "raw_sha256": "70dc4240230b439d0355b36e4be58f31ee7e86dfc76da986302a486d9e3a9e90",
+    "result_sha256": "6c3dd02ceb2c9418b5cc0848dbc7357b3bad2e2b2808c0593f1222bdaf347e69",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4846",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-prebuilt-embedded-finance.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/prebuilt-embedded-finance",
+    "raw_path": "raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md",
+    "raw_sha256": "70dc4240230b439d0355b36e4be58f31ee7e86dfc76da986302a486d9e3a9e90",
+    "concept": "stripe-treasury-for-platforms",
+    "source_baseline": "0a4668dd1cc234f10be631ac74ccba9d2376347f2c7133d061047e5d547609d9",
+    "concept_baseline": "0327913b00f801c6f5de904a6556165f81e1744174c3a40b01ae17c2f83233f0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4846",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Prebuilt embedded finance\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/prebuilt-embedded-finance\"\nraw_files:\n  - \"stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md\"\n  - \"stripe-treasury-connect-prebuilt-embedded-finance-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Prebuilt embedded finance\n\nStripe’s December 29, 2026 US private preview guide shows Connect platforms how to embed branded Treasury and Issuing components for connected accounts. Update the account using the card program Stripe enabled for the platform, collect verification requirements and check that the required capabilities are active before rendering each component.\n\n- Use Accounts v2 and API version `2026-06-24.preview` or later. Sandbox secret keys work. Live requests from the platform and connected accounts require a limited-permission secret key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L13–23).\n- Align shared features across components in an Account Session. Handle creation errors on the server before returning the client secret. After onboarding exits, check capability status before changing what renders. Standard balances can appear during onboarding (L29–39, L291–301, L347–349, L397–410).\n\n> [!warning] Contradiction\n> The Issuing card list requires active `money_manager` capabilities before requesting `card_creator`. The setup step and both update examples request both together without specifying prior activation. The guide leaves the sequence unresolved (L37, L70–86, L132–144, L150–161, L207–219).\n\nOn November 7, 2026, Stripe described creating or updating accounts, illustrated creation with `2026-10-28.preview` and passed `collectionOptions.only` at onboarding creation (L90–103, L166–178, L251–260, L405–413). On December 29, 2026, both examples update an existing account by ID with `2026-12-16.preview`, include `requirements` and direct new account creation to a separate guide. Both onboarding examples now call `setCollectionOptions` with `fields` set to `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example also updates the version, expands shared feature settings and changes Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). The minimum API version and live key permissions remain unchanged despite revised key wording (both L13–23).\n\nEvidence — [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29|Prebuilt embedded finance, December 29]] · Enable capabilities L57–247, Set up an AccountSession L249–301, Render components L347–377 and Handle events L379–410.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a US private preview combining Treasury and Issuing for Connect platforms. Its embeddable components offered branded financial accounts, transaction history, bill payments, recipient management and card issuing. Platforms could request preview access through a waitlist (L5–L11, L25–L59, L416–L428).\n\n## Key takeaways and detail locators\n\n- The guide required a Connect platform using Accounts v2 and API version `2026-06-24.preview` or later. A platform could specify a v1 Account in a v2 endpoint to enable Treasury for platforms (L13–L17).\n- Sandbox secret keys worked with the documented APIs. Live requests from the platform and connected accounts required a restricted API key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access. Full-access secret keys did not work in live mode (L19–L23).\n- Shared features such as `send_money` had to use the same setting across all components rendered in one Account Session. The component table required `money_manager` capabilities for financial accounts, a `payments` financial account for transaction history, and both `money_manager` and `card_creator` capabilities for the Issuing card list. Bills required a `storage` financial account and `money_manager` capabilities. Recipients required a `payments` financial account and `money_manager` capabilities (L25–L59).\n- The demos differed from live components and showed less functionality. The guide said connected accounts without Stripe Dashboard access required no user authentication in production (L61–L75).\n- Platforms had to choose the card program Stripe enabled for them. The account creation examples used `2026-10-28.preview` and illustrated a Celtic Bank spend card or a Cross River Bank prepaid card (L90–L103, L151–L178, L225–L238).\n\n> [!warning] Contradiction\n> The Issuing card list prerequisites required active `money_manager` capabilities before requesting `card_creator` capabilities (L47–L52). The setup instructions and both account creation examples requested the two configurations’ capabilities together (L90–L105, L151–L164, L166–L179, L225–L238). The guide did not resolve the request order.\n\n- Stripe returned verification requirements after capability requests. Platforms had to collect the requested information from connected accounts and could use embedded onboarding with `collectionOptions.only` to limit collection to those requirements (L77–L88, L240–L263).\n- The server created an AccountSession with the desired components and features. The example used `/v1/account_sessions` with `2026-10-28.preview` and `embedded_connect_beta=v2`. The front end initialized ConnectJS with a publishable key, the session client secret and appearance settings (L265–L295, L321–L351).\n- Unmet component requirements produced an HTTP `400` during session creation. The guide directed servers to handle errors before returning the client secret, add missing account configurations or request missing capabilities, and contact support for a missing v2 `payments` financial account because it indicated a provisioning issue (L297–L307).\n- For a missing `send_money` capability, the error table listed `outbound_payments.bank_accounts` or `outbound_payments.cards`, or both (L305). The account examples instead requested `outbound_payments.bank_accounts` and `outbound_payments.financial_accounts` (L123–L130, L197–L204).\n- Platforms could render each finance component only after its required capabilities became active. They could show the standard balances component while capabilities were absent or onboarding was underway. The onboarding exit handler checked activation before updating which components to render. A financial account modal could trigger its exit handler on completion or exit (L353–L383, L385–L414).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29|December 29, 2026 · Prebuilt embedded finance]]\n\n- [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-11-07|treasury/connect/prebuilt-embedded-finance · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "`money_manager` capabilities (must be active before requesting `card_creator` capabilities)",
+        "location": "L37"
+      },
+      {
+        "text": "Update the connected account to add the `money_manager` and `card_creator` configurations and request their capabilities.",
+        "location": "L70"
+      },
+      {
+        "text": "Use `setCollectionOptions` with `requirements.only` to specify collecting only the requirements you extracted from the capabilities request.",
+        "location": "L233"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4846-route",
+          "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-prebuilt-embedded-finance#December 29, 2026 · Prebuilt embedded finance|Prebuilt embedded finance]] — US private preview guide to embedding Stripe Treasury and Issuing with Connect Accounts v2, connected account updates and capability onboarding.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md",
+    "raw_sha256": "70dc4240230b439d0355b36e4be58f31ee7e86dfc76da986302a486d9e3a9e90",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4846",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Both captures support the dated comparison, capability sequencing warning, API minimum, live key permissions and shared-feature rules. The three current quotes match their locators, the reciprocal route is accurate and the local checks found no issues. The first standalone answer makes the optional balances fallback sound mandatory. December L349 explicitly permits this fallback, and the chapter correctly preserves that distinction.",
+    "required_changes": [
+      "In the first answer, replace “and use standard balances while onboarding is pending” with “You can show standard balances while onboarding is pending” as a separate sentence."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4846-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:20:05+00:00",
+    "job": "S4846",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "50d96deb4cacfafda1d6ca3c5550c6a3b756904780b0a385a1bdfe663bccba16",
+    "deadline": 165,
+    "bytes": 62990,
+    "thread_sha256": "4a747be009edd204f83af6040341ab95d8ce8ee431366823cb038636d176258e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22773,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 207,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T13:20:20+00:00",
+    "elapsed": 14.953680207952857,
+    "answer": "9f03a082cdf45ba3bdae36154de2ebb145614858fc956f8d739d27654b0c57ba"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:20:05+00:00",
+    "job": "S4846",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "50d96deb4cacfafda1d6ca3c5550c6a3b756904780b0a385a1bdfe663bccba16",
+    "deadline": 165,
+    "bytes": 62990,
+    "thread_sha256": "4a747be009edd204f83af6040341ab95d8ce8ee431366823cb038636d176258e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22773,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 207,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T13:20:20+00:00",
+    "elapsed": 14.953680207952857,
+    "answer": "9f03a082cdf45ba3bdae36154de2ebb145614858fc956f8d739d27654b0c57ba"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 37,
+        "text": "`money_manager` capabilities (must be active before requesting `card_creator` capabilities)"
+      },
+      {
+        "line": 70,
+        "text": "Update the connected account to add the `money_manager` and `card_creator` configurations and request their capabilities."
+      },
+      {
+        "line": 233,
+        "text": "Use `setCollectionOptions` with `requirements.only` to specify collecting only the requirements you extracted from the capabilities request."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 US private preview guide shows Connect platforms how to embed branded Treasury and Issuing components for connected accounts. Update the account using the card program Stripe enabled for the platform, collect verification requirements and check that the required capabilities are active before rendering each component.",
+    "details": "- Use Accounts v2 and API version `2026-06-24.preview` or later. Sandbox secret keys work. Live requests from the platform and connected accounts require a limited-permission secret key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L13–23).\n- Align shared features across components in an Account Session. Handle creation errors on the server before returning the client secret. After onboarding exits, check capability status before changing what renders. Standard balances can appear during onboarding (L29–39, L291–301, L347–349, L397–410).\n\n> [!warning] Contradiction\n> The Issuing card list requires active `money_manager` capabilities before requesting `card_creator`. The setup step and both update examples request both together without specifying prior activation. The guide leaves the sequence unresolved (L37, L70–86, L132–144, L150–161, L207–219).",
+    "change": "On November 7, 2026, Stripe described creating or updating accounts, illustrated creation with `2026-10-28.preview` and passed `collectionOptions.only` at onboarding creation (L90–103, L166–178, L251–260, L405–413). On December 29, 2026, both examples update an existing account by ID with `2026-12-16.preview`, include `requirements` and direct new account creation to a separate guide. Both onboarding examples now call `setCollectionOptions` with `fields` set to `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example also updates the version, expands shared feature settings and changes Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). The minimum API version and live key permissions remain unchanged despite revised key wording (both L13–23).",
+    "locator": "Enable capabilities L57–247, Set up an AccountSession L249–301, Render components L347–377 and Handle events L379–410.",
+    "caption": "US private preview guide to embedding Stripe Treasury and Issuing with Connect Accounts v2, connected account updates and capability onboarding.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 US private preview guide shows Connect platforms how to embed financial accounts, transaction history, bills, recipients and Issuing cards. Request preview access, use Accounts v2 with API version `2026-06-24.preview` or later and use a limited-permission secret key for live platform and connected account requests. Grant Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L5–23, L33–39, L412–424). Choose the Stripe-enabled card program, update the connected account and collect Stripe’s verification requirements. The Issuing table requires active `money_manager` capabilities before requesting `card_creator`, although both update examples request them together without stating prior activation (L37, L57–86, L132–144, L147–161, L207–219). Align shared features within each server-created Account Session and render each component only after its prerequisites are met. Check activation after onboarding exits and use standard balances while onboarding is pending (L29–39, L249–251, L291–301, L347–349, L397–410).",
+      "For Stripe’s US Connect private preview, November 7, 2026 showed account creation with `2026-10-28.preview` and inline `collectionOptions.only` (L90–103, L166–178, L251–260, L405–413). December 29, 2026 shows updates by connected account ID with `2026-12-16.preview`, adds `requirements` to `include`, routes creation to a separate guide and uses `setCollectionOptions` with `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example expands feature settings and switches Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). These example changes leave the Accounts v2 requirement, `2026-06-24.preview` minimum, live key permissions and shared-feature alignment unchanged (both L13–31). Both captures require capability activation before rendering and leave the Issuing request order unresolved because the table requires prior `money_manager` activation while the examples request both configurations’ capabilities together (November L47–52, L90–105, L151–179, L225–238, L353–355, December L37, L70–86, L132–161, L207–219, L347–349)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:18:43+00:00",
+    "job": "S4846",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ac090294e337e68a639dfff9e012607f1da9b05e004d6d64bd6906e0ad2ee56c",
+    "deadline": 165,
+    "bytes": 55106,
+    "thread_sha256": "2ac00d2434ce5b3c32047a8a9a44fd9bccf7c7d431cc933fd6ab723eb99d4b8d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20800,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1167,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:19:21+00:00",
+    "elapsed": 38.00650670891628,
+    "answer": "7dcd60097762b8774879797f9c521caee0360500d2b882fab0f23bb1cc59be3c"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:18:43+00:00",
+    "job": "S4846",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ac090294e337e68a639dfff9e012607f1da9b05e004d6d64bd6906e0ad2ee56c",
+    "deadline": 165,
+    "bytes": 55106,
+    "thread_sha256": "2ac00d2434ce5b3c32047a8a9a44fd9bccf7c7d431cc933fd6ab723eb99d4b8d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20800,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1167,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:19:21+00:00",
+    "elapsed": 38.00650670891628,
+    "answer": "7dcd60097762b8774879797f9c521caee0360500d2b882fab0f23bb1cc59be3c"
+  },
+  "source/2/checks.json": {
+    "job": "S4846",
+    "stage": "source",
+    "raw_sha256": "70dc4240230b439d0355b36e4be58f31ee7e86dfc76da986302a486d9e3a9e90",
+    "result_sha256": "6c3dd02ceb2c9418b5cc0848dbc7357b3bad2e2b2808c0593f1222bdaf347e69",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4846",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-prebuilt-embedded-finance.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/prebuilt-embedded-finance",
+    "raw_path": "raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md",
+    "raw_sha256": "70dc4240230b439d0355b36e4be58f31ee7e86dfc76da986302a486d9e3a9e90",
+    "concept": "stripe-treasury-for-platforms",
+    "source_baseline": "0a4668dd1cc234f10be631ac74ccba9d2376347f2c7133d061047e5d547609d9",
+    "concept_baseline": "0327913b00f801c6f5de904a6556165f81e1744174c3a40b01ae17c2f83233f0"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4846",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Prebuilt embedded finance\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/prebuilt-embedded-finance\"\nraw_files:\n  - \"stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md\"\n  - \"stripe-treasury-connect-prebuilt-embedded-finance-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Prebuilt embedded finance\n\nStripe’s December 29, 2026 US private preview guide shows Connect platforms how to embed branded Treasury and Issuing components for connected accounts. Update the account using the card program Stripe enabled for the platform, collect verification requirements and check that the required capabilities are active before rendering each component.\n\n- Use Accounts v2 and API version `2026-06-24.preview` or later. Sandbox secret keys work. Live requests from the platform and connected accounts require a limited-permission secret key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L13–23).\n- Align shared features across components in an Account Session. Handle creation errors on the server before returning the client secret. After onboarding exits, check capability status before changing what renders. Standard balances can appear during onboarding (L29–39, L291–301, L347–349, L397–410).\n\n> [!warning] Contradiction\n> The Issuing card list requires active `money_manager` capabilities before requesting `card_creator`. The setup step and both update examples request both together without specifying prior activation. The guide leaves the sequence unresolved (L37, L70–86, L132–144, L150–161, L207–219).\n\nOn November 7, 2026, Stripe described creating or updating accounts, illustrated creation with `2026-10-28.preview` and passed `collectionOptions.only` at onboarding creation (L90–103, L166–178, L251–260, L405–413). On December 29, 2026, both examples update an existing account by ID with `2026-12-16.preview`, include `requirements` and direct new account creation to a separate guide. Both onboarding examples now call `setCollectionOptions` with `fields` set to `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example also updates the version, expands shared feature settings and changes Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). The minimum API version and live key permissions remain unchanged despite revised key wording (both L13–23).\n\nEvidence — [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29|Prebuilt embedded finance, December 29]] · Enable capabilities L57–247, Set up an AccountSession L249–301, Render components L347–377 and Handle events L379–410.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a US private preview combining Treasury and Issuing for Connect platforms. Its embeddable components offered branded financial accounts, transaction history, bill payments, recipient management and card issuing. Platforms could request preview access through a waitlist (L5–L11, L25–L59, L416–L428).\n\n## Key takeaways and detail locators\n\n- The guide required a Connect platform using Accounts v2 and API version `2026-06-24.preview` or later. A platform could specify a v1 Account in a v2 endpoint to enable Treasury for platforms (L13–L17).\n- Sandbox secret keys worked with the documented APIs. Live requests from the platform and connected accounts required a restricted API key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access. Full-access secret keys did not work in live mode (L19–L23).\n- Shared features such as `send_money` had to use the same setting across all components rendered in one Account Session. The component table required `money_manager` capabilities for financial accounts, a `payments` financial account for transaction history, and both `money_manager` and `card_creator` capabilities for the Issuing card list. Bills required a `storage` financial account and `money_manager` capabilities. Recipients required a `payments` financial account and `money_manager` capabilities (L25–L59).\n- The demos differed from live components and showed less functionality. The guide said connected accounts without Stripe Dashboard access required no user authentication in production (L61–L75).\n- Platforms had to choose the card program Stripe enabled for them. The account creation examples used `2026-10-28.preview` and illustrated a Celtic Bank spend card or a Cross River Bank prepaid card (L90–L103, L151–L178, L225–L238).\n\n> [!warning] Contradiction\n> The Issuing card list prerequisites required active `money_manager` capabilities before requesting `card_creator` capabilities (L47–L52). The setup instructions and both account creation examples requested the two configurations’ capabilities together (L90–L105, L151–L164, L166–L179, L225–L238). The guide did not resolve the request order.\n\n- Stripe returned verification requirements after capability requests. Platforms had to collect the requested information from connected accounts and could use embedded onboarding with `collectionOptions.only` to limit collection to those requirements (L77–L88, L240–L263).\n- The server created an AccountSession with the desired components and features. The example used `/v1/account_sessions` with `2026-10-28.preview` and `embedded_connect_beta=v2`. The front end initialized ConnectJS with a publishable key, the session client secret and appearance settings (L265–L295, L321–L351).\n- Unmet component requirements produced an HTTP `400` during session creation. The guide directed servers to handle errors before returning the client secret, add missing account configurations or request missing capabilities, and contact support for a missing v2 `payments` financial account because it indicated a provisioning issue (L297–L307).\n- For a missing `send_money` capability, the error table listed `outbound_payments.bank_accounts` or `outbound_payments.cards`, or both (L305). The account examples instead requested `outbound_payments.bank_accounts` and `outbound_payments.financial_accounts` (L123–L130, L197–L204).\n- Platforms could render each finance component only after its required capabilities became active. They could show the standard balances component while capabilities were absent or onboarding was underway. The onboarding exit handler checked activation before updating which components to render. A financial account modal could trigger its exit handler on completion or exit (L353–L383, L385–L414).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29|December 29, 2026 · Prebuilt embedded finance]]\n\n- [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-11-07|treasury/connect/prebuilt-embedded-finance · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "`money_manager` capabilities (must be active before requesting `card_creator` capabilities)",
+        "location": "L37"
+      },
+      {
+        "text": "Update the connected account to add the `money_manager` and `card_creator` configurations and request their capabilities.",
+        "location": "L70"
+      },
+      {
+        "text": "Use `setCollectionOptions` with `requirements.only` to specify collecting only the requirements you extracted from the capabilities request.",
+        "location": "L233"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4846-route",
+          "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-prebuilt-embedded-finance#December 29, 2026 · Prebuilt embedded finance|Prebuilt embedded finance]] — US private preview guide to embedding Stripe Treasury and Issuing with Connect Accounts v2, connected account updates and capability onboarding.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md",
+    "raw_sha256": "70dc4240230b439d0355b36e4be58f31ee7e86dfc76da986302a486d9e3a9e90",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4846",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes revised account updates, onboarding calls and Account Session examples from unchanged prerequisites and permissions. The unresolved Issuing capability order remains explicit. All three current quotes match their stated lines, and the reciprocal link identifies the correct dated chapter and US private preview scope. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4846-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:21:51+00:00",
+    "job": "S4846",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "51afb68747a2d9e1ec709bd11e12668163a0177d240e6970362e047d021708e5",
+    "deadline": 165,
+    "bytes": 62996,
+    "thread_sha256": "32e0860494fdd12969d29cbc1e343739edba431b9333e75c3c412a3988eee073",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22775,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:22:11+00:00",
+    "elapsed": 20.379670458147302,
+    "answer": "459135df27fba5d437f617cad2da7f47f2d246c12eecbac2dee38d1bf4e74cd0"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:21:51+00:00",
+    "job": "S4846",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "51afb68747a2d9e1ec709bd11e12668163a0177d240e6970362e047d021708e5",
+    "deadline": 165,
+    "bytes": 62996,
+    "thread_sha256": "32e0860494fdd12969d29cbc1e343739edba431b9333e75c3c412a3988eee073",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22775,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:22:11+00:00",
+    "elapsed": 20.379670458147302,
+    "answer": "459135df27fba5d437f617cad2da7f47f2d246c12eecbac2dee38d1bf4e74cd0"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 37,
+        "text": "`money_manager` capabilities (must be active before requesting `card_creator` capabilities)"
+      },
+      {
+        "line": 70,
+        "text": "Update the connected account to add the `money_manager` and `card_creator` configurations and request their capabilities."
+      },
+      {
+        "line": 233,
+        "text": "Use `setCollectionOptions` with `requirements.only` to specify collecting only the requirements you extracted from the capabilities request."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 US private preview guide shows Connect platforms how to embed branded Treasury and Issuing components for connected accounts. Update the account using the card program Stripe enabled for the platform, collect verification requirements and check that the required capabilities are active before rendering each component.",
+    "details": "- Use Accounts v2 and API version `2026-06-24.preview` or later. Sandbox secret keys work. Live requests from the platform and connected accounts require a limited-permission secret key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L13–23).\n- Align shared features across components in an Account Session. Handle creation errors on the server before returning the client secret. After onboarding exits, check capability status before changing what renders. Standard balances can appear during onboarding (L29–39, L291–301, L347–349, L397–410).\n\n> [!warning] Contradiction\n> The Issuing card list requires active `money_manager` capabilities before requesting `card_creator`. The setup step and both update examples request both together without specifying prior activation. The guide leaves the sequence unresolved (L37, L70–86, L132–144, L150–161, L207–219).",
+    "change": "On November 7, 2026, Stripe described creating or updating accounts, illustrated creation with `2026-10-28.preview` and passed `collectionOptions.only` at onboarding creation (L90–103, L166–178, L251–260, L405–413). On December 29, 2026, both examples update an existing account by ID with `2026-12-16.preview`, include `requirements` and direct new account creation to a separate guide. Both onboarding examples now call `setCollectionOptions` with `fields` set to `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example also updates the version, expands shared feature settings and changes Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). The minimum API version and live key permissions remain unchanged despite revised key wording (both L13–23).",
+    "locator": "Enable capabilities L57–247, Set up an AccountSession L249–301, Render components L347–377 and Handle events L379–410.",
+    "caption": "US private preview guide to embedding Stripe Treasury and Issuing with Connect Accounts v2, connected account updates and capability onboarding.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 US private preview guide shows Connect platforms how to embed financial accounts, transaction history, bills, recipients and Issuing cards. Request preview access, use Accounts v2 with API version `2026-06-24.preview` or later and use a limited-permission secret key for live platform and connected account requests. Grant Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L5–23, L33–39, L412–424). Choose the Stripe-enabled card program, update the connected account and collect Stripe’s verification requirements. The Issuing table requires active `money_manager` capabilities before requesting `card_creator`, although both update examples request them together without stating prior activation (L37, L57–86, L132–144, L147–161, L207–219). Align shared features within each server-created Account Session and render each component only after its prerequisites are met. Check activation after onboarding exits. You can show standard balances while onboarding is pending (L29–39, L249–251, L291–301, L347–349, L397–410).",
+      "For Stripe’s US Connect private preview, November 7, 2026 showed account creation with `2026-10-28.preview` and inline `collectionOptions.only` (L90–103, L166–178, L251–260, L405–413). December 29, 2026 shows updates by connected account ID with `2026-12-16.preview`, adds `requirements` to `include`, routes creation to a separate guide and uses `setCollectionOptions` with `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example expands feature settings and switches Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). These example changes leave the Accounts v2 requirement, `2026-06-24.preview` minimum, live key permissions and shared-feature alignment unchanged (both L13–31). Both captures require capability activation before rendering and leave the Issuing request order unresolved because the table requires prior `money_manager` activation while the examples request both configurations’ capabilities together (November L47–52, L90–105, L151–179, L225–238, L353–355, December L37, L70–86, L132–161, L207–219, L347–349)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:21:06+00:00",
+    "job": "S4846",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "78411d81e2cf19020b13d8e60f7433a5d6fafbd921ae0ff66ad32bdc7f211555",
+    "deadline": 165,
+    "bytes": 61521,
+    "thread_sha256": "15c29a45426b7ac336a686f505f5f8b37809834f996caf1b1869f67b13d5ac7f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22217,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1224,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:41+00:00",
+    "elapsed": 34.93483208399266,
+    "answer": "90f6272ab7adabc69c61a16d2f03445f1a77177cba59c1af563b561539d811b4"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:21:06+00:00",
+    "job": "S4846",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "78411d81e2cf19020b13d8e60f7433a5d6fafbd921ae0ff66ad32bdc7f211555",
+    "deadline": 165,
+    "bytes": 61521,
+    "thread_sha256": "15c29a45426b7ac336a686f505f5f8b37809834f996caf1b1869f67b13d5ac7f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22217,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1224,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:41+00:00",
+    "elapsed": 34.93483208399266,
+    "answer": "90f6272ab7adabc69c61a16d2f03445f1a77177cba59c1af563b561539d811b4"
+  },
+  "source/approved.json": {
+    "job": "S4846",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4846",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Prebuilt embedded finance\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/prebuilt-embedded-finance\"\nraw_files:\n  - \"stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md\"\n  - \"stripe-treasury-connect-prebuilt-embedded-finance-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Prebuilt embedded finance\n\nStripe’s December 29, 2026 US private preview guide shows Connect platforms how to embed branded Treasury and Issuing components for connected accounts. Update the account using the card program Stripe enabled for the platform, collect verification requirements and check that the required capabilities are active before rendering each component.\n\n- Use Accounts v2 and API version `2026-06-24.preview` or later. Sandbox secret keys work. Live requests from the platform and connected accounts require a limited-permission secret key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L13–23).\n- Align shared features across components in an Account Session. Handle creation errors on the server before returning the client secret. After onboarding exits, check capability status before changing what renders. Standard balances can appear during onboarding (L29–39, L291–301, L347–349, L397–410).\n\n> [!warning] Contradiction\n> The Issuing card list requires active `money_manager` capabilities before requesting `card_creator`. The setup step and both update examples request both together without specifying prior activation. The guide leaves the sequence unresolved (L37, L70–86, L132–144, L150–161, L207–219).\n\nOn November 7, 2026, Stripe described creating or updating accounts, illustrated creation with `2026-10-28.preview` and passed `collectionOptions.only` at onboarding creation (L90–103, L166–178, L251–260, L405–413). On December 29, 2026, both examples update an existing account by ID with `2026-12-16.preview`, include `requirements` and direct new account creation to a separate guide. Both onboarding examples now call `setCollectionOptions` with `fields` set to `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example also updates the version, expands shared feature settings and changes Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). The minimum API version and live key permissions remain unchanged despite revised key wording (both L13–23).\n\nEvidence — [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29|Prebuilt embedded finance, December 29]] · Enable capabilities L57–247, Set up an AccountSession L249–301, Render components L347–377 and Handle events L379–410.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a US private preview combining Treasury and Issuing for Connect platforms. Its embeddable components offered branded financial accounts, transaction history, bill payments, recipient management and card issuing. Platforms could request preview access through a waitlist (L5–L11, L25–L59, L416–L428).\n\n## Key takeaways and detail locators\n\n- The guide required a Connect platform using Accounts v2 and API version `2026-06-24.preview` or later. A platform could specify a v1 Account in a v2 endpoint to enable Treasury for platforms (L13–L17).\n- Sandbox secret keys worked with the documented APIs. Live requests from the platform and connected accounts required a restricted API key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access. Full-access secret keys did not work in live mode (L19–L23).\n- Shared features such as `send_money` had to use the same setting across all components rendered in one Account Session. The component table required `money_manager` capabilities for financial accounts, a `payments` financial account for transaction history, and both `money_manager` and `card_creator` capabilities for the Issuing card list. Bills required a `storage` financial account and `money_manager` capabilities. Recipients required a `payments` financial account and `money_manager` capabilities (L25–L59).\n- The demos differed from live components and showed less functionality. The guide said connected accounts without Stripe Dashboard access required no user authentication in production (L61–L75).\n- Platforms had to choose the card program Stripe enabled for them. The account creation examples used `2026-10-28.preview` and illustrated a Celtic Bank spend card or a Cross River Bank prepaid card (L90–L103, L151–L178, L225–L238).\n\n> [!warning] Contradiction\n> The Issuing card list prerequisites required active `money_manager` capabilities before requesting `card_creator` capabilities (L47–L52). The setup instructions and both account creation examples requested the two configurations’ capabilities together (L90–L105, L151–L164, L166–L179, L225–L238). The guide did not resolve the request order.\n\n- Stripe returned verification requirements after capability requests. Platforms had to collect the requested information from connected accounts and could use embedded onboarding with `collectionOptions.only` to limit collection to those requirements (L77–L88, L240–L263).\n- The server created an AccountSession with the desired components and features. The example used `/v1/account_sessions` with `2026-10-28.preview` and `embedded_connect_beta=v2`. The front end initialized ConnectJS with a publishable key, the session client secret and appearance settings (L265–L295, L321–L351).\n- Unmet component requirements produced an HTTP `400` during session creation. The guide directed servers to handle errors before returning the client secret, add missing account configurations or request missing capabilities, and contact support for a missing v2 `payments` financial account because it indicated a provisioning issue (L297–L307).\n- For a missing `send_money` capability, the error table listed `outbound_payments.bank_accounts` or `outbound_payments.cards`, or both (L305). The account examples instead requested `outbound_payments.bank_accounts` and `outbound_payments.financial_accounts` (L123–L130, L197–L204).\n- Platforms could render each finance component only after its required capabilities became active. They could show the standard balances component while capabilities were absent or onboarding was underway. The onboarding exit handler checked activation before updating which components to render. A financial account modal could trigger its exit handler on completion or exit (L353–L383, L385–L414).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29|December 29, 2026 · Prebuilt embedded finance]]\n\n- [[raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-11-07|treasury/connect/prebuilt-embedded-finance · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "`money_manager` capabilities (must be active before requesting `card_creator` capabilities)",
+          "location": "L37"
+        },
+        {
+          "text": "Update the connected account to add the `money_manager` and `card_creator` configurations and request their capabilities.",
+          "location": "L70"
+        },
+        {
+          "text": "Use `setCollectionOptions` with `requirements.only` to specify collecting only the requirements you extracted from the capabilities request.",
+          "location": "L233"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4846-route",
+            "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-prebuilt-embedded-finance#December 29, 2026 · Prebuilt embedded finance|Prebuilt embedded finance]] — US private preview guide to embedding Stripe Treasury and Issuing with Connect Accounts v2, connected account updates and capability onboarding.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-prebuilt-embedded-finance-2026-12-29.md",
+      "raw_sha256": "70dc4240230b439d0355b36e4be58f31ee7e86dfc76da986302a486d9e3a9e90",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 37,
+          "text": "`money_manager` capabilities (must be active before requesting `card_creator` capabilities)"
+        },
+        {
+          "line": 70,
+          "text": "Update the connected account to add the `money_manager` and `card_creator` configurations and request their capabilities."
+        },
+        {
+          "line": 233,
+          "text": "Use `setCollectionOptions` with `requirements.only` to specify collecting only the requirements you extracted from the capabilities request."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 US private preview guide shows Connect platforms how to embed branded Treasury and Issuing components for connected accounts. Update the account using the card program Stripe enabled for the platform, collect verification requirements and check that the required capabilities are active before rendering each component.",
+      "details": "- Use Accounts v2 and API version `2026-06-24.preview` or later. Sandbox secret keys work. Live requests from the platform and connected accounts require a limited-permission secret key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L13–23).\n- Align shared features across components in an Account Session. Handle creation errors on the server before returning the client secret. After onboarding exits, check capability status before changing what renders. Standard balances can appear during onboarding (L29–39, L291–301, L347–349, L397–410).\n\n> [!warning] Contradiction\n> The Issuing card list requires active `money_manager` capabilities before requesting `card_creator`. The setup step and both update examples request both together without specifying prior activation. The guide leaves the sequence unresolved (L37, L70–86, L132–144, L150–161, L207–219).",
+      "change": "On November 7, 2026, Stripe described creating or updating accounts, illustrated creation with `2026-10-28.preview` and passed `collectionOptions.only` at onboarding creation (L90–103, L166–178, L251–260, L405–413). On December 29, 2026, both examples update an existing account by ID with `2026-12-16.preview`, include `requirements` and direct new account creation to a separate guide. Both onboarding examples now call `setCollectionOptions` with `fields` set to `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example also updates the version, expands shared feature settings and changes Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). The minimum API version and live key permissions remain unchanged despite revised key wording (both L13–23).",
+      "locator": "Enable capabilities L57–247, Set up an AccountSession L249–301, Render components L347–377 and Handle events L379–410.",
+      "caption": "US private preview guide to embedding Stripe Treasury and Issuing with Connect Accounts v2, connected account updates and capability onboarding.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 US private preview guide shows Connect platforms how to embed financial accounts, transaction history, bills, recipients and Issuing cards. Request preview access, use Accounts v2 with API version `2026-06-24.preview` or later and use a limited-permission secret key for live platform and connected account requests. Grant Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L5–23, L33–39, L412–424). Choose the Stripe-enabled card program, update the connected account and collect Stripe’s verification requirements. The Issuing table requires active `money_manager` capabilities before requesting `card_creator`, although both update examples request them together without stating prior activation (L37, L57–86, L132–144, L147–161, L207–219). Align shared features within each server-created Account Session and render each component only after its prerequisites are met. Check activation after onboarding exits. You can show standard balances while onboarding is pending (L29–39, L249–251, L291–301, L347–349, L397–410).",
+        "For Stripe’s US Connect private preview, November 7, 2026 showed account creation with `2026-10-28.preview` and inline `collectionOptions.only` (L90–103, L166–178, L251–260, L405–413). December 29, 2026 shows updates by connected account ID with `2026-12-16.preview`, adds `requirements` to `include`, routes creation to a separate guide and uses `setCollectionOptions` with `currently_due` and `requirements.only` (L70–85, L147–160, L233–244, L397–409). The finance Account Session example expands feature settings and switches Issuing’s `disable_stripe_user_authentication` from `true` to `false` (November L265–295, December L249–289). These example changes leave the Accounts v2 requirement, `2026-06-24.preview` minimum, live key permissions and shared-feature alignment unchanged (both L13–31). Both captures require capability activation before rendering and leave the Issuing request order unresolved because the table requires prior `money_manager` activation while the examples request both configurations’ capabilities together (November L47–52, L90–105, L151–179, L225–238, L353–355, December L37, L70–86, L132–161, L207–219, L347–349)."
+      ]
+    },
+    "review": {
+      "job_id": "S4846",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes revised account updates, onboarding calls and Account Session examples from unchanged prerequisites and permissions. The unresolved Issuing capability order remains explicit. All three current quotes match their stated lines, and the reciprocal link identifies the correct dated chapter and US private preview scope. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4846-route"
+      ]
+    },
+    "review_sha256": "459135df27fba5d437f617cad2da7f47f2d246c12eecbac2dee38d1bf4e74cd0",
+    "worker_sha256": "90f6272ab7adabc69c61a16d2f03445f1a77177cba59c1af563b561539d811b4",
+    "baseline": "0a4668dd1cc234f10be631ac74ccba9d2376347f2c7133d061047e5d547609d9"
+  }
+}

@@ -1,0 +1,71 @@
+--- raw/stripe-payments-checkout-migrating-prices-2026-11-07.md
++++ raw/stripe-payments-checkout-migrating-prices-2026-12-29.md
+@@ -35,10 +35,8 @@
+ | --- | --- |
+ | `line_items.name` | `product.name` |
+ | `line_items.description` | `product.description` |
+-| `line_items.amount` | - `price.unit_amount`
+-- `price_data.unit_amount` (if defined when the Checkout Session is created) |
+-| `line_items.currency` | - `price.currency`
+-- `price_data.currency` (if defined when the Checkout Session is created) |
++| `line_items.amount` | - `price.unit_amount` - `price_data.unit_amount` (if defined when the Checkout Session is created) |
++| `line_items.currency` | - `price.currency` - `price_data.currency` (if defined when the Checkout Session is created) |
+ | `line_items.images` | `product.images` (displays the first image supplied) |
+ 
+ ### Server-side code for inline items
+@@ -73,13 +71,13 @@
+ ```bash
+ 
+ curl https://api.stripe.com/v1/products \
+-  -u<<YOUR_SECRET_KEY>>: \
++  -u <<YOUR_SECRET_KEY>>: \
+   -d name=T-shirt \
+   -d description="Comfortable cotton t-shirt" \
+   -d "images[]"="https://example.com/t-shirt.png"
+ 
+ curl https://api.stripe.com/v1/prices \
+-  -u<<YOUR_SECRET_KEY>>: \
++  -u <<YOUR_SECRET_KEY>>: \
+   -d product="{{PRODUCT_ID}}" \
+   -d unit_amount=2000 \
+   -d currency=usd
+@@ -137,28 +135,24 @@
+ 
+ Instead of listing items with `display_items`, the Checkout Session object uses `line_items`. The `line_items` field doesn’t render by default as `display_items` did, but you can include it using [expand](https://docs.stripe.com/api/expanding_objects.md) when creating a Checkout Session:
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "payment_method_types[]"="card" \
+-  -d "mode"="payment" \
+-  -d "line_items[0][price]"="{{PRICE_ID}}" \
+-  -d "line_items[0][quantity]"=1 \
+-  -d "success_url"="https://example.com/success" \
+-  -d "expand[]"="line_items"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "allowed_payment_method_types[0]=card" \
++  -d mode=payment \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  --data-urlencode "success_url=https://example.com/success" \
++  -d "expand[0]=line_items"
+ ```
+ 
+ ## Webhook changes 
+ 
+-Since `line_items` is includable, the `checkout.session.completed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) response doesn’t list items by default. The smaller response object enables you to receive your Checkout webhooks faster. You can retrieve items with the `line_items` endpoint:
++Since `line_items` is includable, the `checkout.session.completed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) response doesn’t list items by default. The smaller response object enables you to receive your Checkout webhooks faster. You can retrieve items with the `line_items` endpoint:
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/checkout/sessions/{{CHECKOUT_SESSION_ID}}/line_items \
+-  -u <<YOUR_SECRET_KEY>>:
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ For more details, see [fulfilling orders with Checkout](https://docs.stripe.com/checkout/fulfillment.md).

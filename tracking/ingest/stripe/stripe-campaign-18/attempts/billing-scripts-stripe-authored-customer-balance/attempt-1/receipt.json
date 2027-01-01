@@ -1,0 +1,86 @@
+{
+  "job_id": "billing-scripts-stripe-authored-customer-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/scripts/stripe-authored/customer-balance",
+  "raw_path": "raw/stripe-billing-scripts-stripe-authored-customer-balance-2026-11-07.md",
+  "raw_sha256": "1b0763e428450f96d40c153957ca97d406d8616ac45122df784e870668e38c50",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 29
+    },
+    {
+      "start": 30,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 78
+    },
+    {
+      "start": 79,
+      "end": 101
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Scripts don’t affect standalone invoices that aren’t associated with a subscription.",
+      "location": "raw/stripe-billing-scripts-stripe-authored-customer-balance-2026-11-07.md:9"
+    },
+    {
+      "text": "default to standard functionality and/or pause subscription processing.",
+      "location": "raw/stripe-billing-scripts-stripe-authored-customer-balance-2026-11-07.md:13"
+    },
+    {
+      "text": "When the total meets or exceeds the threshold, Stripe applies the full balance and collects payment.",
+      "location": "raw/stripe-billing-scripts-stripe-authored-customer-balance-2026-11-07.md:17"
+    },
+    {
+      "text": "in the currency’s minor unit",
+      "location": "raw/stripe-billing-scripts-stripe-authored-customer-balance-2026-11-07.md:29"
+    },
+    {
+      "text": "Any remaining credit stays on the customer’s balance for future invoices.",
+      "location": "raw/stripe-billing-scripts-stripe-authored-customer-balance-2026-11-07.md:58"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 310–313 and 757",
+      "finding": "Indexes standard customer balance and bank-transfer reconciliation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "Lines 22–30",
+      "finding": "Distinguishes the invoice balance that offsets invoices from bank-transfer cash balance."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "Lines 23–37",
+      "finding": "Covers cash balance and reconciliation, outside the new script-specific invoice scope."
+    }
+  ],
+  "findings": [
+    "The dated preview guide is limited to subscription-associated invoices. Stripe reserves the right to fall back to standard behavior and/or pause subscription processing when customization fails or causes harm. Merchant owns configuration correctness.",
+    "Minimum amount before collection evaluates invoice plus customer balance. Below threshold the invoice totals zero due and the amount moves to the balance for a later cycle. At or above threshold it applies the full balance and collects in the guide's description.",
+    "Maximum credit per invoice caps the amount of customer credit applied and retains excess for future invoices.",
+    "Both are configured under Billing customizations in currency minor units with Save and activate. The guide routes verification to invoice details and associated balance transaction."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Normal invoice balance routing does not surface these Stripe-authored preview scripts, minor-unit inputs, standalone invoice exclusion or fallback boundary.",
+  "proposed_routing": "Add Stripe-authored subscription invoice balance scripts under Billing Customizations and link from the Customer Balance invoice-ledger route.",
+  "uncertainties": [
+    "The guide does not define co-activation, precedence, account access, or detailed behavior if a customization is paused or falls back.",
+    "GitHub examples are source-code navigation. The illustrated balances do not establish a completed collection or production behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/scripts/stripe-authored/customer-balance documents two Stripe-authored customer balance customizations for subscription invoices, with standalone invoices outside scope. Minimum amount before collection compares invoice amount plus balance to the configured threshold. Below it, the invoice has zero due and the amount carries to the next cycle. At or above it, Stripe applies the full balance and collects in the guide's described flow. Maximum credit per invoice caps credit usage and retains excess for future invoices. Configure and activate each from Billing customizations using currency minor units, then review line items or the customer balance transaction. The merchant owns configuration correctness. In preview, Stripe reserves the right to fall back to standard behavior and/or pause subscription processing if customization fails or causes harm. The guide does not establish account eligibility, co-activation order or a verified payment outcome (raw lines 7-30, 32-54, 56-95, 97-101).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/billing/scripts/stripe-authored/customer-balance under Stripe Billing Customizations → Customer balance and link from the existing Customer Balance invoice-ledger route. The wiki distinguishes invoice and cash balances but does not cover the two subscription-only controls and their fallback. Limit behavior, setup and carry-forward are factual. Linked GitHub and setup guides are navigation. Preserve the threshold equality rule, distinct debt deferral versus credit cap, application only to subscription invoices, preview fallback and the absence of precedence or verified payment outcomes (raw lines 9-30, 32-54, 56-95, 97-101)."
+  }
+}

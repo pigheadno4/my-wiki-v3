@@ -1,0 +1,61 @@
+--- raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-11-07.md
++++ raw/stripe-issuing-funding-post-fund-with-dynamic-reserves-2026-12-29.md
+@@ -217,7 +217,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
+   -d funding_obligation_for_account=ifo_123
+ ```
+ 
+@@ -257,8 +257,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d funding_obligation_for_platform=ifo_123
+ ```
+ 
+@@ -490,17 +490,16 @@
+ 
+ ### Pay out funds from your reserve balance
+ 
+-Stripe supports paying out funds from your reserve balance. You might do this to lower your `current_exposure_limit_amount` ahead of decreased spend to be more capital efficient. You can use the `v1/payout` endpoint with `source_type` set to `issuing_credit_reserved`.
++Stripe supports paying out funds from your reserve balance. You might do this to lower your `current_exposure_limit_amount` ahead of decreased spend to be more capital efficient. You can use the `/v1/payouts` endpoint with `source_balance` set to `issuing_credit_reserved`.
+ 
+ > This is a different set of instructions than what Stripe uses to fund your Issuing balance. The `destination_balance` for your reserve funding instructions are set as `issuing_credit_reserved`.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/payouts \
+-  -u "sk_**:" \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=100000000 \
+   -d currency=usd \
+-  -d source_type=issuing_credit_reserved
+-
++  -d source_balance=issuing_credit_reserved
+ ```
+ 
+ After you create a payout, Stripe immediately sends a webhook indicating that the issuing credit reserve balance reflects the payout created.
+@@ -616,7 +615,7 @@
+ ```json
+ {
+  "id": "iauth_123",
+- "object": "issuing_authorization",
++ "object": "issuing.authorization",
+  "approved": false,
+  ...,
+  "status": "closed",
+@@ -640,7 +639,7 @@
+ ```json
+ {
+  "id": "iauth_123",
+- "object": "issuing_authorization",
++ "object": "issuing.authorization",
+  "approved": false,
+  ...,
+  "status": "closed",

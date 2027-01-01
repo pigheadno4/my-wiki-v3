@@ -1,0 +1,76 @@
+{
+  "job_id": "api-subscription-schedules-release",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscription_schedules/release",
+  "raw_path": "raw/stripe-api-subscription-schedules-release-2026-11-07.md",
+  "raw_sha256": "d133fbb4ae02cd319fe0c7867f551ad6c6efe5aff72438a7379b7bb27e676d5d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 111
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A schedule can only be released if its status is `not_started` or `active`.",
+      "location": "raw/stripe-api-subscription-schedules-release-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-subscription-schedules-release-2026-11-07.md:25"
+    },
+    {
+      "text": "\"released_subscription\": null,",
+      "location": "raw/stripe-api-subscription-schedules-release-2026-11-07.md:93"
+    },
+    {
+      "text": "Keep any cancellation on the subscription that the schedule has set",
+      "location": "raw/stripe-api-subscription-schedules-release-2026-11-07.md:107"
+    },
+    {
+      "text": "Its status will be `released`, `released_at` will be the current time",
+      "location": "raw/stripe-api-subscription-schedules-release-2026-11-07.md:111"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 686-687",
+      "finding": "Indexes the Schedule source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-schedules.md",
+      "scope": "lines 17-21",
+      "finding": "Describes eligible release states and preservation of an existing Subscription."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-schedules.md",
+      "scope": "lines 89-96",
+      "finding": "Separates release from cancellation and qualifies pre-start release."
+    }
+  ],
+  "findings": [
+    "Release immediately stops scheduling phases, preserves any existing subscription and admits not_started and active schedules.",
+    "For an existing association, its ID moves from subscription to released_subscription. The illustrated test result has both fields null.",
+    "The optionally supplied preserve_cancel_date keeps a subscription cancellation that the schedule set."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing material already describes release versus cancel. The direct API adds the cancellation-preservation switch and a read pattern for reconciling the formerly managed subscription.",
+  "proposed_routing": "Extend the existing release subsection in wiki/sources/source-stripe-subscriptions-schedules.md with the option, pointer and sample caveat.",
+  "uncertainties": [
+    "The leaf does not state an omitted preserve_cancel_date default, precise errors, or the handling of separately set cancellation dates."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscription_schedules/release immediately stops scheduling a Schedule's phases without ending any existing Subscription. Status must be not_started or active. If there is a managed Subscription, its ID moves from subscription to released_subscription (raw lines 5-7). The secret-key POST /v1/subscription_schedules/{id}/release uses Stripe-Version 2026-10-28.endive (raw lines 20-26). The Schedule ID is required. preserve_cancel_date optionally keeps a cancellation set on the Subscription by the Schedule (raw lines 101-107). The returned Schedule has released status and the release timestamp, and the conditional inner ID follows the prior association. The non-live fixture shows both Subscription pointers null (raw lines 59-60, 92-97 and 109-111). Exact errors and the option's omission behavior are not given.",
+    "Q2": "https://docs.stripe.com/api/subscription_schedules/release should be source_required in wiki/sources/source-stripe-subscriptions-schedules.md. The current source already explains eligible states and keeping a Subscription after release; the dated operation adds the factual preserve_cancel_date input and pointer transfer needed to preserve cancellation and reconcile associations (raw line 7 and raw lines 103-111). Keep the return wording conditioned on a formerly managed Subscription, consistent with the null specimen (raw lines 92-97). Preserve that the capture covers schedule-set cancellation and gives no omission default."
+  }
+}

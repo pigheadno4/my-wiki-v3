@@ -2,13 +2,30 @@
 title: "Stripe Subscriptions — Pause Payment Collection"
 type: source
 date_ingested: 2026-11-08
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/subscriptions/pause-payment"
 raw_files:
+  - "stripe-billing-subscriptions-pause-payment-2026-12-29.md"
   - "stripe-billing-subscriptions-pause-payment-2026-11-07.md"
   - "stripe-subscriptions-pause-payment-2026.md"
 tags: [stripe, billing, subscriptions, pause-payment, pause-collection, grace-period, invoices]
 ---
+
+## December 29, 2026 · Pause payment collection
+
+Pausing payment collection keeps the subscription `active`, preserves customer access and continues invoice generation. Choose how Stripe handles new invoices and whether to resume collection manually or at a future time.
+
+- Earlier invoices remain subject to retries unless you void them. For new invoices, `void` leaves no record of charges, `keep_as_draft` sets `auto_advance=false`, and `mark_uncollectible` still applies customer balance, marking the invoice `paid` if fully covered and `uncollectible` otherwise.
+- After resuming subscription collection, enable `auto_advance` on each retained draft you want to collect. Use the Workflows template with the subscription ID only if you chose **Keep invoices as drafts** and want to charge for every paused period.
+
+On 2026-11-07, the guide described Dashboard and API steps to enable `auto_advance` on each draft after resuming subscription collection (lines 107–136). On 2026-12-29, it retained those steps and added a no-code Workflows template for charging all paused periods when invoices were kept as drafts (lines 102–135).
+
+Evidence — [[raw/stripe-billing-subscriptions-pause-payment-2026-12-29|Pause payment collection, December 29]] · Lines 13–30, 55–77 and 83–135, especially “Use Workflows to resume automatic collection on draft invoices” at lines 133–135.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -70,6 +87,8 @@ Scheduled updates still take effect during a collection pause. A schedule phase 
 - [[source-stripe-subscriptions-pause]] — separate true-pause evidence
 
 ## Raw Sources
+
+- [[raw/stripe-billing-subscriptions-pause-payment-2026-12-29|December 29, 2026 · Pause payment collection]]
 
 - [[raw/stripe-billing-subscriptions-pause-payment-2026-11-07|2026-11-07 pause payment collection guide]]
 - [[raw/stripe-subscriptions-pause-payment-2026|2026-05-13 pause payment collection guide]]

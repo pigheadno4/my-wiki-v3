@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4164",
+    "stage": "source",
+    "raw_sha256": "8b1a2741ac6326117b705ddf48f30985306bc211f08711883c4d244a633967eb",
+    "result_sha256": "c0e993a3afdcdbd54d8a2485238b46a500ea13fadbb6d21db5118cae84a56bd8",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4164",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-scalapay.md",
+    "canonical_url": "https://docs.stripe.com/payments/scalapay",
+    "raw_path": "raw/stripe-payments-scalapay-2026-12-29.md",
+    "raw_sha256": "8b1a2741ac6326117b705ddf48f30985306bc211f08711883c4d244a633967eb",
+    "concept": "stripe-bnpl",
+    "source_baseline": "0779d23b343a299e969a02ee3c17bfa59d8c94fc5cd54b551d4667a0ccd1aa1b",
+    "concept_baseline": "c88da2b7c564b4f0e29c508fdfef1688959247baaf655ab4d16fde5143daa1c2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4164",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Scalapay Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/scalapay\"\nraw_files:\n  - \"stripe-payments-scalapay-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md\"\n  - \"stripe-payments-scalapay-2026-11-07.md\"\n  - \"stripe-scalapay-2025.md\"\ntags: [stripe, bnpl, scalapay, buy-now-pay-later, consumer, installments, europe, eur]\n---\n\n## December 29, 2026 · Scalapay payments\n\nThe December 29, 2026 Stripe guide lists Scalapay for single-use B2C purchases by customers in ES, FR, IT, NL and PT. Stripe redirects the customer to Scalapay to choose three or four installments and authorize payment, then immediately reports success or failure when the customer returns.\n\n- Activation is immediate, subject to review. Check business location, category and risk eligibility. Connected accounts need `scalapay_payments` enabled.\n- Stripe recommends full-page Checkout and Checkout Sessions. Recurring payments, Checkout subscription and setup modes, `PaymentIntent` requests with `setup_future_usage` and `SetupIntent` requests are unsupported.\n\n> [!warning] Contradiction\n> The country plan tables show EUR 5–5,000, but the explicit transaction limits are EUR 5.00–4,999.99. Use the explicit maximum when checking an order.\n\nOn November 7, 2026, Stripe listed AU and SG for APAC accounts and nine customer countries, including AT, BE, DE and FI. On December 29, 2026, it added HK and JP to the account list and omitted those four customer countries and their plan tables. “Instant provisional access” became “Immediate, subject to review.” Both captures specify single-use B2C payments, EUR presentment, cross-border support and the same transaction limits (November lines 11–12, 19–21, 43–62, 65–127 and December lines 11–12, 19–20, 42–61, 64–98).\n\nEvidence — [[raw/stripe-payments-scalapay-2026-12-29|Scalapay payments, December 29]] · December 29 lines 9–14, 18–61 and 64–98 cover activation, eligibility and limits. Lines 100–125, 177–211 and 213–239 cover capabilities, integration choices, Connect, payment confirmation and enablement.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes Scalapay as single-use B2C buy now, pay later in three or four installments. At checkout the customer selects Scalapay, follows the hosted redirect, chooses a plan and authorizes the payment. At the depicted payment-complete step the customer sees confirmation and returns, and Stripe immediately reports success or failure. Verify the completed payment before fulfillment. After success, expand the PaymentIntent’s `latest_charge` and read `latest_charge.payment_method_details.scalapay.transaction_id` for the customer’s Scalapay support reference. The guide separately lists the standard payout schedule. See November lines 9–14 and 240–260.\n\n## November eligibility and limits\n\n- **Buyers.** AT, BE, DE, ES, FI, FR, IT, NL and PT. The matrix shows EUR presentment for domestic and cross-border payments.\n- **Stripe accounts.** AT, AU, BE, CA, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, IE, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SG, SI, SK and US. Compared with May's 28-country account list, November adds CY, EE, HR, LI, LV and MT and omits HU.\n- **Access and Connect.** The guide labels access “Instant provisional access” and lists merchants and Connect platforms or marketplaces. A connected account accepting Scalapay must have `scalapay_payments` enabled. The business still has to meet the category and risk requirements.\n- **Amount.** The November transaction rows specify EUR 5.00–4,999.99. Country plan rows display EUR 5–5,000, while the explicit eligibility maximum is EUR 4,999.99. The method’s introductory wording refers to country currencies, and its payment support matrix specifies EUR presentment.\n- **Categories.** The November method guide lists prohibited categories in addition to Stripe's restrictions. Examples include automotive dealers, financial services, telecommunications and digital goods, and gambling. An unlisted activity can still be ineligible for risk reasons.\n\nMay labeled buyer location EU and listed EUR for its 28 Stripe account locations. The separate May acceptance guide lists IT, FR, ES, DE, NL, BE, IE and FI for its Checkout compatibility. Those eight business locations belong to that integration and capture date. See November lines 18–62 and 68–127, May lines 12–18, 52–83 and 115–170, and [[source-stripe-scalapay-accept-payment]].\n\n## Integration and capture\n\nNovember recommends full-page Checkout and Checkout Sessions. It also lists Payment Links, embedded checkout, Payment Element, in-app payments, Connect and PaymentIntents. It excludes recurring, Checkout subscription and setup, Express Checkout Element, PaymentIntents with `setup_future_usage` and SetupIntents. The dedicated guide distinguishes Dashboard-managed display from manual integration. See November lines 129–143 and 206–238 and 262–266.\n\nNovember lists manual and partial capture and excludes multicapture, overcapture and the extended, flexible extended, incremental, decremental and re-authorization modes shown in its table. The separate May PaymentIntents acceptance example leaves successful authorization in `requires_capture` until explicit capture and documents automatic cancellation with `payment_intent.canceled` after seven days if uncaptured. Use that dated guide for the capture window and check the payment outcome separately from browser return. See November lines 129–143 and May acceptance lines 1094–1103 and 1122–1138.\n\nThe May method overview marks Connect No, while its aggregate BNPL product matrix marks Supported. The November aggregate matrix and dedicated method both mark Connect supported, with the dedicated capability requirement above. The aggregate matrices change the Mobile Payment Element cell from May Unsupported to November Supported. The dedicated November in-app label and the versioned Android PaymentSheet 23.18.0 announcement cover separate surfaces, with SDK implementation and specific account enablement outside the scope of those labels. Scalapay has no row in either aggregate BNPL API table. See [[source-stripe-bnpl-overview]] and [[stripe-bnpl#Android SDK `23.18.0` Evidence|Android SDK evidence]].\n\n### May 2026 Dahlia Scalapay API support\n\nThe May 27, 2026 Dahlia release describes Scalapay as single-use buy now, pay later for European customers, with a redirect and authorization for each transaction and three or four monthly installments. It names PaymentIntents, Checkout Sessions and Payment Links. The REST table lists no dedicated Payment Link parameter change. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`.\n\nThe REST table adds `scalapay_payments` to Account Create and Update capability requests and Account object readback. The separate `scalapay` rows cover selected payment-method options, data and type enums, exclusions, payment-method configuration and payment/refund detail fields. See the changelog raw lines 21–30 for exact requests and response objects and lines 32–99 for SDK bindings. The SetupIntent schema entries leave saved, recurring, and off-session product support unestablished. The November product restrictions remain documented above. See [[source-stripe-scalapay-accept-payment#May integration paths|Scalapay integration paths]] and [[stripe-bnpl#Scalapay Details]].\n\n## Refunds and disputes\n\nFull and partial refunds can be requested through Dashboard or API within 90 days of the original payment. The guides describe asynchronous processing of about five minutes. A full refund cancels the buyer's unpaid installments and returns amounts already paid. A partial refund adjusts the installment plan for the reduced total. Check the Refund object's `succeeded` or `failed` status and final `refund.updated` or `refund.failed` event. Failure returns the amount to the Stripe balance, and the merchant must issue the refund another way. See November lines 145–167 and May lines 151–158.\n\nThe November guide allows one full dispute per payment within 210 calendar days of purchase. Stripe immediately holds the disputed amount and notifies the merchant by email, Dashboard and `charge.dispute.created` webhook. The deadline is seven calendar days from dispute creation. Submit evidence once through the Dashboard or Disputes API. Scalapay states it issues a final decision within 30 calendar days of creation. A merchant win restores the held amount to the Stripe balance. A customer win makes the balance charge permanent. The May guide gave 12 calendar days for evidence and described category approval at Scalapay's discretion. See November lines 169–204 and May lines 121–149.\n\n## Related Pages\n\n- [[stripe-bnpl]] — BNPL product and API matrix context\n- [[source-stripe-scalapay-accept-payment]] — Dated integration variants and PaymentIntent manual capture\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-scalapay-2026-12-29|December 29, 2026 · Scalapay payments]]\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07|May 2026 Scalapay payments changelog]]\n- [[raw/stripe-payments-scalapay-2026-11-07|November 7, 2026 Scalapay payments]] — Full method guide\n- [[raw/stripe-scalapay-2025|May 6, 2026 Scalapay payments]] — Earlier full guide, including the original video URL\n",
+    "quotes": [
+      {
+        "text": "Payment method activation: Immediate, subject to review",
+        "location": "L12"
+      },
+      {
+        "text": "APAC: AU, HK, JP, SG",
+        "location": "L48"
+      },
+      {
+        "text": "Customer location: ES, FR, IT, NL, PT",
+        "location": "L55"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4164-route",
+          "target_path": "wiki/concepts/stripe-bnpl.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-scalapay#December 29, 2026 · Scalapay payments|Scalapay payments]] — December 29, 2026 Scalapay guide for Stripe account and customer markets, installment limits and single-use B2C checkout",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-scalapay-2026-12-29.md",
+    "raw_sha256": "8b1a2741ac6326117b705ddf48f30985306bc211f08711883c4d244a633967eb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4164",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated account and customer market changes, revised activation wording and unchanged payment restrictions. The chapter and both answers preserve the distinction between account and customer eligibility, the Connect capability requirement and the discrepancy between explicit transaction limits and installment tables. The three quotes match the current lines exactly. The reciprocal link identifies the correct dated chapter and scope. Independent review found no material issues, consistent with the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4164-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:25:56+00:00",
+    "job": "S4164",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "875cf357708b46dfe62557513a1651e1cdd884cec2e158f171c2409c539f2faf",
+    "deadline": 165,
+    "bytes": 50832,
+    "thread_sha256": "56be62ce345c2c609caa6d07b6116f5a5b8e10d9e7cdc9a993c07a35335ace11",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20858,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 179,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T13:26:17+00:00",
+    "elapsed": 20.303113457979634,
+    "answer": "9eb603cd559d711abdc7a92216a2bd3ad69e453da75b0c86733ba93181a4e899"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:25:56+00:00",
+    "job": "S4164",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "875cf357708b46dfe62557513a1651e1cdd884cec2e158f171c2409c539f2faf",
+    "deadline": 165,
+    "bytes": 50832,
+    "thread_sha256": "56be62ce345c2c609caa6d07b6116f5a5b8e10d9e7cdc9a993c07a35335ace11",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20858,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 179,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T13:26:17+00:00",
+    "elapsed": 20.303113457979634,
+    "answer": "9eb603cd559d711abdc7a92216a2bd3ad69e453da75b0c86733ba93181a4e899"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 12,
+        "text": "Payment method activation: Immediate, subject to review"
+      },
+      {
+        "line": 48,
+        "text": "APAC: AU, HK, JP, SG"
+      },
+      {
+        "line": 55,
+        "text": "Customer location: ES, FR, IT, NL, PT"
+      }
+    ],
+    "summary": "The December 29, 2026 Stripe guide lists Scalapay for single-use B2C purchases by customers in ES, FR, IT, NL and PT. Stripe redirects the customer to Scalapay to choose three or four installments and authorize payment, then immediately reports success or failure when the customer returns.",
+    "details": "- Activation is immediate, subject to review. Check business location, category and risk eligibility. Connected accounts need `scalapay_payments` enabled.\n- Stripe recommends full-page Checkout and Checkout Sessions. Recurring payments, Checkout subscription and setup modes, `PaymentIntent` requests with `setup_future_usage` and `SetupIntent` requests are unsupported.\n\n> [!warning] Contradiction\n> The country plan tables show EUR 5–5,000, but the explicit transaction limits are EUR 5.00–4,999.99. Use the explicit maximum when checking an order.",
+    "change": "On November 7, 2026, Stripe listed AU and SG for APAC accounts and nine customer countries, including AT, BE, DE and FI. On December 29, 2026, it added HK and JP to the account list and omitted those four customer countries and their plan tables. “Instant provisional access” became “Immediate, subject to review.” Both captures specify single-use B2C payments, EUR presentment, cross-border support and the same transaction limits (November lines 11–12, 19–21, 43–62, 65–127 and December lines 11–12, 19–20, 42–61, 64–98).",
+    "locator": "December 29 lines 9–14, 18–61 and 64–98 cover activation, eligibility and limits. Lines 100–125, 177–211 and 213–239 cover capabilities, integration choices, Connect, payment confirmation and enablement.",
+    "caption": "December 29, 2026 Scalapay guide for Stripe account and customer markets, installment limits and single-use B2C checkout",
+    "definition": "",
+    "answers": [
+      "To accept a single-use Scalapay B2C payment, check the business location and restrictions, then enable Scalapay in Stripe payment method settings for Stripe front-end products or configure it manually. Activation is subject to review, and connected accounts need `scalapay_payments` enabled. The December 29, 2026 guide lists customers in ES, FR, IT, NL and PT and specifies EUR 5.00–4,999.99 despite the EUR 5,000 plan-table endpoint (lines 11–12, 18–61, 64–98, 209–211, 235–239). Stripe recommends full-page Checkout and Checkout Sessions and excludes recurring payments and Checkout subscription or setup modes. The customer chooses three or four installments and authorizes on Scalapay’s hosted page. Check Stripe’s immediate success or failure notification before fulfillment (lines 100–101, 177–207, 213–229).",
+      "The November 7, 2026 guide listed AU and SG for APAC Stripe accounts and AT, BE, DE, ES, FI, FR, IT, NL and PT for customers. The December 29, 2026 guide adds HK and JP for accounts and lists only ES, FR, IT, NL and PT for customers. It describes activation as immediate subject to review where November said “Instant provisional access.” These are documented eligibility and wording changes. Both guides retain single-use B2C payments, EUR presentment, cross-border support, three or four installments and an explicit EUR 5.00–4,999.99 transaction range despite plan tables ending at EUR 5,000 (November lines 9–12, 19–21, 43–62, 65–127 and December lines 9–12, 19–20, 42–61, 64–98). Both require `scalapay_payments` enabled for connected accounts (November line 238 and December line 211)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:25:27+00:00",
+    "job": "S4164",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cfc095f8e111706219c286716642e9cf1ccd6cacbb6607cb5fc13f5c5e30c8c0",
+    "deadline": 165,
+    "bytes": 45621,
+    "thread_sha256": "c06c97b104dc4845f17a2a98f808b28c506b15565d22b92527bbf1fd737cf392",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19379,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 886,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:56+00:00",
+    "elapsed": 28.405556792160496,
+    "answer": "223353747f44344bc7feead81b499a2a8cad7ebb323b4b26dffc6f56cbe098f3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:25:27+00:00",
+    "job": "S4164",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cfc095f8e111706219c286716642e9cf1ccd6cacbb6607cb5fc13f5c5e30c8c0",
+    "deadline": 165,
+    "bytes": 45621,
+    "thread_sha256": "c06c97b104dc4845f17a2a98f808b28c506b15565d22b92527bbf1fd737cf392",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19379,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 886,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:56+00:00",
+    "elapsed": 28.405556792160496,
+    "answer": "223353747f44344bc7feead81b499a2a8cad7ebb323b4b26dffc6f56cbe098f3"
+  },
+  "source/approved.json": {
+    "job": "S4164",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4164",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Scalapay Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/scalapay\"\nraw_files:\n  - \"stripe-payments-scalapay-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07.md\"\n  - \"stripe-payments-scalapay-2026-11-07.md\"\n  - \"stripe-scalapay-2025.md\"\ntags: [stripe, bnpl, scalapay, buy-now-pay-later, consumer, installments, europe, eur]\n---\n\n## December 29, 2026 · Scalapay payments\n\nThe December 29, 2026 Stripe guide lists Scalapay for single-use B2C purchases by customers in ES, FR, IT, NL and PT. Stripe redirects the customer to Scalapay to choose three or four installments and authorize payment, then immediately reports success or failure when the customer returns.\n\n- Activation is immediate, subject to review. Check business location, category and risk eligibility. Connected accounts need `scalapay_payments` enabled.\n- Stripe recommends full-page Checkout and Checkout Sessions. Recurring payments, Checkout subscription and setup modes, `PaymentIntent` requests with `setup_future_usage` and `SetupIntent` requests are unsupported.\n\n> [!warning] Contradiction\n> The country plan tables show EUR 5–5,000, but the explicit transaction limits are EUR 5.00–4,999.99. Use the explicit maximum when checking an order.\n\nOn November 7, 2026, Stripe listed AU and SG for APAC accounts and nine customer countries, including AT, BE, DE and FI. On December 29, 2026, it added HK and JP to the account list and omitted those four customer countries and their plan tables. “Instant provisional access” became “Immediate, subject to review.” Both captures specify single-use B2C payments, EUR presentment, cross-border support and the same transaction limits (November lines 11–12, 19–21, 43–62, 65–127 and December lines 11–12, 19–20, 42–61, 64–98).\n\nEvidence — [[raw/stripe-payments-scalapay-2026-12-29|Scalapay payments, December 29]] · December 29 lines 9–14, 18–61 and 64–98 cover activation, eligibility and limits. Lines 100–125, 177–211 and 213–239 cover capabilities, integration choices, Connect, payment confirmation and enablement.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes Scalapay as single-use B2C buy now, pay later in three or four installments. At checkout the customer selects Scalapay, follows the hosted redirect, chooses a plan and authorizes the payment. At the depicted payment-complete step the customer sees confirmation and returns, and Stripe immediately reports success or failure. Verify the completed payment before fulfillment. After success, expand the PaymentIntent’s `latest_charge` and read `latest_charge.payment_method_details.scalapay.transaction_id` for the customer’s Scalapay support reference. The guide separately lists the standard payout schedule. See November lines 9–14 and 240–260.\n\n## November eligibility and limits\n\n- **Buyers.** AT, BE, DE, ES, FI, FR, IT, NL and PT. The matrix shows EUR presentment for domestic and cross-border payments.\n- **Stripe accounts.** AT, AU, BE, CA, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, IE, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SG, SI, SK and US. Compared with May's 28-country account list, November adds CY, EE, HR, LI, LV and MT and omits HU.\n- **Access and Connect.** The guide labels access “Instant provisional access” and lists merchants and Connect platforms or marketplaces. A connected account accepting Scalapay must have `scalapay_payments` enabled. The business still has to meet the category and risk requirements.\n- **Amount.** The November transaction rows specify EUR 5.00–4,999.99. Country plan rows display EUR 5–5,000, while the explicit eligibility maximum is EUR 4,999.99. The method’s introductory wording refers to country currencies, and its payment support matrix specifies EUR presentment.\n- **Categories.** The November method guide lists prohibited categories in addition to Stripe's restrictions. Examples include automotive dealers, financial services, telecommunications and digital goods, and gambling. An unlisted activity can still be ineligible for risk reasons.\n\nMay labeled buyer location EU and listed EUR for its 28 Stripe account locations. The separate May acceptance guide lists IT, FR, ES, DE, NL, BE, IE and FI for its Checkout compatibility. Those eight business locations belong to that integration and capture date. See November lines 18–62 and 68–127, May lines 12–18, 52–83 and 115–170, and [[source-stripe-scalapay-accept-payment]].\n\n## Integration and capture\n\nNovember recommends full-page Checkout and Checkout Sessions. It also lists Payment Links, embedded checkout, Payment Element, in-app payments, Connect and PaymentIntents. It excludes recurring, Checkout subscription and setup, Express Checkout Element, PaymentIntents with `setup_future_usage` and SetupIntents. The dedicated guide distinguishes Dashboard-managed display from manual integration. See November lines 129–143 and 206–238 and 262–266.\n\nNovember lists manual and partial capture and excludes multicapture, overcapture and the extended, flexible extended, incremental, decremental and re-authorization modes shown in its table. The separate May PaymentIntents acceptance example leaves successful authorization in `requires_capture` until explicit capture and documents automatic cancellation with `payment_intent.canceled` after seven days if uncaptured. Use that dated guide for the capture window and check the payment outcome separately from browser return. See November lines 129–143 and May acceptance lines 1094–1103 and 1122–1138.\n\nThe May method overview marks Connect No, while its aggregate BNPL product matrix marks Supported. The November aggregate matrix and dedicated method both mark Connect supported, with the dedicated capability requirement above. The aggregate matrices change the Mobile Payment Element cell from May Unsupported to November Supported. The dedicated November in-app label and the versioned Android PaymentSheet 23.18.0 announcement cover separate surfaces, with SDK implementation and specific account enablement outside the scope of those labels. Scalapay has no row in either aggregate BNPL API table. See [[source-stripe-bnpl-overview]] and [[stripe-bnpl#Android SDK `23.18.0` Evidence|Android SDK evidence]].\n\n### May 2026 Dahlia Scalapay API support\n\nThe May 27, 2026 Dahlia release describes Scalapay as single-use buy now, pay later for European customers, with a redirect and authorization for each transaction and three or four monthly installments. It names PaymentIntents, Checkout Sessions and Payment Links. The REST table lists no dedicated Payment Link parameter change. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`.\n\nThe REST table adds `scalapay_payments` to Account Create and Update capability requests and Account object readback. The separate `scalapay` rows cover selected payment-method options, data and type enums, exclusions, payment-method configuration and payment/refund detail fields. See the changelog raw lines 21–30 for exact requests and response objects and lines 32–99 for SDK bindings. The SetupIntent schema entries leave saved, recurring, and off-session product support unestablished. The November product restrictions remain documented above. See [[source-stripe-scalapay-accept-payment#May integration paths|Scalapay integration paths]] and [[stripe-bnpl#Scalapay Details]].\n\n## Refunds and disputes\n\nFull and partial refunds can be requested through Dashboard or API within 90 days of the original payment. The guides describe asynchronous processing of about five minutes. A full refund cancels the buyer's unpaid installments and returns amounts already paid. A partial refund adjusts the installment plan for the reduced total. Check the Refund object's `succeeded` or `failed` status and final `refund.updated` or `refund.failed` event. Failure returns the amount to the Stripe balance, and the merchant must issue the refund another way. See November lines 145–167 and May lines 151–158.\n\nThe November guide allows one full dispute per payment within 210 calendar days of purchase. Stripe immediately holds the disputed amount and notifies the merchant by email, Dashboard and `charge.dispute.created` webhook. The deadline is seven calendar days from dispute creation. Submit evidence once through the Dashboard or Disputes API. Scalapay states it issues a final decision within 30 calendar days of creation. A merchant win restores the held amount to the Stripe balance. A customer win makes the balance charge permanent. The May guide gave 12 calendar days for evidence and described category approval at Scalapay's discretion. See November lines 169–204 and May lines 121–149.\n\n## Related Pages\n\n- [[stripe-bnpl]] — BNPL product and API matrix context\n- [[source-stripe-scalapay-accept-payment]] — Dated integration variants and PaymentIntent manual capture\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-scalapay-2026-12-29|December 29, 2026 · Scalapay payments]]\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-scalapay-payments-2026-11-07|May 2026 Scalapay payments changelog]]\n- [[raw/stripe-payments-scalapay-2026-11-07|November 7, 2026 Scalapay payments]] — Full method guide\n- [[raw/stripe-scalapay-2025|May 6, 2026 Scalapay payments]] — Earlier full guide, including the original video URL\n",
+      "quotes": [
+        {
+          "text": "Payment method activation: Immediate, subject to review",
+          "location": "L12"
+        },
+        {
+          "text": "APAC: AU, HK, JP, SG",
+          "location": "L48"
+        },
+        {
+          "text": "Customer location: ES, FR, IT, NL, PT",
+          "location": "L55"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4164-route",
+            "target_path": "wiki/concepts/stripe-bnpl.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-scalapay#December 29, 2026 · Scalapay payments|Scalapay payments]] — December 29, 2026 Scalapay guide for Stripe account and customer markets, installment limits and single-use B2C checkout",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-scalapay-2026-12-29.md",
+      "raw_sha256": "8b1a2741ac6326117b705ddf48f30985306bc211f08711883c4d244a633967eb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 12,
+          "text": "Payment method activation: Immediate, subject to review"
+        },
+        {
+          "line": 48,
+          "text": "APAC: AU, HK, JP, SG"
+        },
+        {
+          "line": 55,
+          "text": "Customer location: ES, FR, IT, NL, PT"
+        }
+      ],
+      "summary": "The December 29, 2026 Stripe guide lists Scalapay for single-use B2C purchases by customers in ES, FR, IT, NL and PT. Stripe redirects the customer to Scalapay to choose three or four installments and authorize payment, then immediately reports success or failure when the customer returns.",
+      "details": "- Activation is immediate, subject to review. Check business location, category and risk eligibility. Connected accounts need `scalapay_payments` enabled.\n- Stripe recommends full-page Checkout and Checkout Sessions. Recurring payments, Checkout subscription and setup modes, `PaymentIntent` requests with `setup_future_usage` and `SetupIntent` requests are unsupported.\n\n> [!warning] Contradiction\n> The country plan tables show EUR 5–5,000, but the explicit transaction limits are EUR 5.00–4,999.99. Use the explicit maximum when checking an order.",
+      "change": "On November 7, 2026, Stripe listed AU and SG for APAC accounts and nine customer countries, including AT, BE, DE and FI. On December 29, 2026, it added HK and JP to the account list and omitted those four customer countries and their plan tables. “Instant provisional access” became “Immediate, subject to review.” Both captures specify single-use B2C payments, EUR presentment, cross-border support and the same transaction limits (November lines 11–12, 19–21, 43–62, 65–127 and December lines 11–12, 19–20, 42–61, 64–98).",
+      "locator": "December 29 lines 9–14, 18–61 and 64–98 cover activation, eligibility and limits. Lines 100–125, 177–211 and 213–239 cover capabilities, integration choices, Connect, payment confirmation and enablement.",
+      "caption": "December 29, 2026 Scalapay guide for Stripe account and customer markets, installment limits and single-use B2C checkout",
+      "definition": "",
+      "answers": [
+        "To accept a single-use Scalapay B2C payment, check the business location and restrictions, then enable Scalapay in Stripe payment method settings for Stripe front-end products or configure it manually. Activation is subject to review, and connected accounts need `scalapay_payments` enabled. The December 29, 2026 guide lists customers in ES, FR, IT, NL and PT and specifies EUR 5.00–4,999.99 despite the EUR 5,000 plan-table endpoint (lines 11–12, 18–61, 64–98, 209–211, 235–239). Stripe recommends full-page Checkout and Checkout Sessions and excludes recurring payments and Checkout subscription or setup modes. The customer chooses three or four installments and authorizes on Scalapay’s hosted page. Check Stripe’s immediate success or failure notification before fulfillment (lines 100–101, 177–207, 213–229).",
+        "The November 7, 2026 guide listed AU and SG for APAC Stripe accounts and AT, BE, DE, ES, FI, FR, IT, NL and PT for customers. The December 29, 2026 guide adds HK and JP for accounts and lists only ES, FR, IT, NL and PT for customers. It describes activation as immediate subject to review where November said “Instant provisional access.” These are documented eligibility and wording changes. Both guides retain single-use B2C payments, EUR presentment, cross-border support, three or four installments and an explicit EUR 5.00–4,999.99 transaction range despite plan tables ending at EUR 5,000 (November lines 9–12, 19–21, 43–62, 65–127 and December lines 9–12, 19–20, 42–61, 64–98). Both require `scalapay_payments` enabled for connected accounts (November line 238 and December line 211)."
+      ]
+    },
+    "review": {
+      "job_id": "S4164",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated account and customer market changes, revised activation wording and unchanged payment restrictions. The chapter and both answers preserve the distinction between account and customer eligibility, the Connect capability requirement and the discrepancy between explicit transaction limits and installment tables. The three quotes match the current lines exactly. The reciprocal link identifies the correct dated chapter and scope. Independent review found no material issues, consistent with the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4164-route"
+      ]
+    },
+    "review_sha256": "9eb603cd559d711abdc7a92216a2bd3ad69e453da75b0c86733ba93181a4e899",
+    "worker_sha256": "223353747f44344bc7feead81b499a2a8cad7ebb323b4b26dffc6f56cbe098f3",
+    "baseline": "0779d23b343a299e969a02ee3c17bfa59d8c94fc5cd54b551d4667a0ccd1aa1b"
+  }
+}

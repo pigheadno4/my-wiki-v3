@@ -1,0 +1,30 @@
+--- wiki/concepts/stripe-payment-links.md
++++ wiki/concepts/stripe-payment-links.md
+@@ -66,6 +66,10 @@
+ - **Override payment methods**: ordinary Payment Links can specify `payment_method_types`. Managed Payments links use Stripe’s dynamic selection. [[source-stripe-managed-payments-payment-links]]
+ - **Pricing models (November 7, 2026 create guide)**: Flat rate or tiered for recurring products, and flat rate or package for one-off products. The April and November catalog overviews mark tiered, usage-based, and decimal amounts Disallowed for Payment Links. The flat-rate API examples do not resolve the tiered mismatch or establish compatibility for all price subtypes. See [[source-stripe-products-prices]].
+ 
++- [[source-stripe-api-payment-link-create]] — November 2026 Create API reference for line-item limits, application fees and resulting Checkout Session settings.
++- [[source-stripe-api-payment-link-object]] — November 2026 object reference for URL and active state, response expansion and Checkout settings.
++- [[source-stripe-payment-links#Retrieve the full list of line items]] — November 2026 API reference for full, paginated line-item retrieval.
++
+ ## PHP 21.3.0 Update Surface
+ 
+ The PHP SDK's Payment Link update parameters add `application_fee_amount`, `application_fee_percent`, `on_behalf_of` and `transfer_data` (destination plus optional amount). The `2026-08-26.dahlia` changelog applies ordinary Payment Link Connect updates to future Checkout Sessions and preserves existing active Sessions. Connect eligibility still depends on the account and flow. The separate Managed Payments path excludes Connect and fixes its Managed Payments setting at creation. [[source-github-stripe-php]] · [[source-stripe-managed-payments-payment-links]]
+@@ -124,12 +128,16 @@
+ - **Buy button**: embed on website via Dashboard → copy/paste code
+ - **Deactivate**: set `active: false` (API) or Dashboard overflow menu → Deactivate; **cannot delete**, only deactivate/reactivate
+ 
++- [[source-stripe-payment-links#Update an existing Payment Link]] — November 2026 Update API reference for link state, metadata and the effect of `submit_type` on the returned URL hostname.
++
+ ## Promotions, Upsells, and Optional Items
+ 
+ - **Promotion codes**: `allow_promotion_codes: true`; create coupon → promo code in Dashboard; use `prefilled_promo_code` URL param to prefill; **caveat**: one-time Payment Links create guest customers by default, so promotion codes restricted to first-time orders won’t work as expected. See [[source-stripe-payment-links]].
+ - **Subscription upsells**: the guide documents setup on the Dashboard Price detail page; selecting an upsell immediately applies it to eligible Payment Links using that price, such as a monthly-to-yearly option during checkout. The guide does not establish that Dashboard setup is the only channel. See [[source-stripe-payment-links]].
+ - **Optional items**: up to 10; `optional_items: [{ price, quantity, adjustable_quantity? }]`; supports min/max quantity
+ - **Cross-sells**: product-level config in Dashboard; auto-adds optional item across all eligible payment links for that product; **cross-sells won't appear if `optional_items` is set on the payment link directly**
++
++- The November 2026 Create API supports up to 20 combined line items and optional items, with at most 10 optional items. [[source-stripe-api-payment-link-create]]
+ 
+ ## Shipping Rates
+ 

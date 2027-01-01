@@ -32,6 +32,8 @@ A completed setup saves a Customer-linked PaymentMethod; charging later is a sep
 
 The May sandbox email patterns simulate unsupported banks, mandate rejection or timeout, later mandate inactivation, and off-session declines. The timing and outcomes in those patterns are sandbox examples, not proof of a live bank's support or a completed charge. [May raw lines 74-111, 660-697]
 
+- [[source-stripe-blik#September 2026 Endive BLIK recurring off-session payments]] — 2026-09-30.endive reference. Dated BLIK mandate and off-session readback and input boundaries.
+
 ## Related
 
 - [[stripe]] — Stripe company context.
@@ -44,3 +46,6 @@ The May sandbox email patterns simulate unsupported banks, mandate rejection or 
 ## Related raw API references
 
 - [[raw/stripe-payments-blik-set-up-payment-2026-11-07|November 7, 2026 BLIK setup variant index]] — navigation-only capture linking Checkout, Elements and Direct API variants; their current content was not fetched here.
+
+- [[raw/stripe-js-setup-intents-confirm-blik-setup-2026-11-07]] — November 2026 raw reference — Confirm BLIK setup.
+

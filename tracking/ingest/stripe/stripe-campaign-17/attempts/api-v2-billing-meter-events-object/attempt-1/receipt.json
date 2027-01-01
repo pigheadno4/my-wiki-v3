@@ -1,0 +1,72 @@
+{
+  "job_id": "api-v2-billing-meter-events-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/billing/meter-events/object",
+  "raw_path": "raw/stripe-api-v2-billing-meter-events-object-2026-11-07.md",
+  "raw_sha256": "c880975c4d94cdd92001149cb60070e053c7b5901a77def279af51411ab40be2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The creation time of this meter event.",
+      "location": "raw/stripe-api-v2-billing-meter-events-object-2026-11-07.md:30"
+    },
+    {
+      "text": "Corresponds with the `event_name` field on a meter.",
+      "location": "raw/stripe-api-v2-billing-meter-events-object-2026-11-07.md:33"
+    },
+    {
+      "text": "We’ll enforce uniqueness within a rolling 24 hour period.",
+      "location": "raw/stripe-api-v2-billing-meter-events-object-2026-11-07.md:36"
+    },
+    {
+      "text": "This must contain the fields corresponding to a meter’s `customer_mapping.event_payload_key`",
+      "location": "raw/stripe-api-v2-billing-meter-events-object-2026-11-07.md:42"
+    },
+    {
+      "text": "Must be within the past 35 calendar days or up to 5 minutes in the future.",
+      "location": "raw/stripe-api-v2-billing-meter-events-object-2026-11-07.md:45"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Recording Usage API and Usage-Based Billing links at lines 298 and 770",
+      "finding": "Provider has usage ingestion and v1 field semantics with v2 stream links, but no matched v2 event object."
+    },
+    {
+      "path": "wiki/concepts/stripe-usage-based-billing.md",
+      "scope": "Recording usage and idempotency findings lines 74–80",
+      "finding": "Separates v2 streams and retained v1 rolling at-least-24-hour and timestamp behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "API guide and Create a Billing Meter Event lines 21–33",
+      "finding": "The guide already covers matching, payload keys, asynchronous interpretation and v1 acceptance bounds. The v1 timestamp example is Unix and the identifier rule says at least 24 hours."
+    }
+  ],
+  "findings": [
+    "v2.billing.meter_event contains created and event timestamp; event_name corresponds to a meter. Payload fields must match configured customer and value keys, whose defaults are stripe_customer_id and value.",
+    "Identifier is generated if omitted and uniqueness is enforced within a rolling 24 hour period. Event timestamp defaults to current if omitted and is bounded to past 35 calendar days or up to 5 minutes future.",
+    "The non-live fixture illustrates ISO date-time strings for created/timestamp and a string usage value."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The v2 identifier wording and distinct v2 object timestamp evidence fill the version-specific schema retrieval gap and help prevent extending the v1 at-least language across versions.",
+  "proposed_routing": "Add a v2 Meter Event Object subsection under the existing Recording Usage API source and link from Usage-Based Billing beside v1 Create and v2 stream sections.",
+  "uncertainties": [
+    "The capture supplies no exact ISO format requirements beyond the fixture, errors, endpoint execution, aggregation/invoice inclusion or uniqueness beyond the stated window. The payload override link is navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/billing/meter-events/object defines the v2.billing.meter_event object. created records object creation and event_name matches the meter. If identifier is omitted Stripe generates it, and the reference enforces uniqueness within a rolling 24 hour period. Payload must supply the meter's configured customer and value keys, default stripe_customer_id and value (raw lines 24-42). Event timestamp defaults to now if omitted and must be within the last 35 calendar days or up to five minutes ahead (raw lines 44-45). The test fixture uses distinct ISO timestamps and a string payload value (raw lines 9-22), with no ingestion or invoice effect contract.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/v2/billing/meter-events/object. The Stripe index's Usage-Based Billing concept and API recording source cover v1 ingestion and v2 streams, leaving version-specific event object semantics. Preserve v2's rolling 24 hour wording versus the existing v1 at-least-24-hour wording, separate created/time of usage and required configured keys (raw lines 29-45). Route alongside the current Recording Usage API entry and treat payload override navigation and ISO fixture formatting as scoped evidence (raw lines 9-22 and raw line 42)."
+  }
+}

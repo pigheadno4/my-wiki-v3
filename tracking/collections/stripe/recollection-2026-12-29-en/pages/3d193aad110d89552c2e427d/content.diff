@@ -1,0 +1,47 @@
+--- raw/stripe-event-destinations-eventgrid-2026-11-07.md
++++ raw/stripe-event-destinations-eventgrid-2026-12-29.md
+@@ -67,7 +67,7 @@
+ 3. Enter the following information: 
+    - [Azure subscription ID](https://learn.microsoft.com/en-us/microsoft-365/enterprise/subscriptions-licenses-accounts-and-tenants-for-microsoft-cloud-offerings?view=o365-worldwide): The subscription where your Stripe partner topic is created to receive events.
+    - [Azure resource group](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview#resource-groups): The resource group that will contain the Stripe partner topic.
+-   - [Azure region](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/): The regions where the Stripe partner topic will be deployed.
++   - [Azure region](https://learn.microsoft.com/en-us/azure/reliability/regions-list): The regions where the Stripe partner topic will be deployed.
+    - (Optional) **Destination name**: A unique name of this event destination resource in Stripe. If you don’t provide one, we generate a random name for you. You can change it later.
+    - (Optional) **Description**: A description that distinguishes your event destination instance. You can modify this later.
+ 4. Click **Create destination**.
+@@ -77,6 +77,26 @@
+ Create an [EventDestination](https://docs.stripe.com/api/v2/event-destinations.md) for Event Grid. In the example below, Stripe notifies you when a [usage-based billing](https://docs.stripe.com/billing/subscriptions/usage-based.md) validation error is triggered.
+ 
+ If you’ve created a [Connect application](https://docs.stripe.com/connect.md) and want to listen to your connected accounts, use the [events_from](https://docs.stripe.com/api/v2/core/event-destinations/create.md#v2_create_event_destinations-events_from) parameter and set its value to `@accounts`. For [Organization](https://docs.stripe.com/get-started/account/orgs.md) event destinations, use `@organization_members` for events from accounts in your organization, or `@organization_members/@accounts` for events from connected accounts across your organization.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/event_destinations \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "name": "My Event Destination",
++    "description": "This is my event destination, I like it a lot",
++    "type": "azure_event_grid",
++    "event_payload": "thin",
++    "enabled_events": [
++        "v1.billing.meter.error_report_triggered"
++    ],
++    "azure_event_grid": {
++        "azure_subscription_id": "12345678-90ab-cdef-1234-567890abcdef",
++        "azure_resource_group_name": "my-resource-group",
++        "azure_region": "eastus"
++    }
++  }'
++```
+ 
+ ## Activate the partner topic [Azure portal]
+ 
+@@ -219,7 +239,7 @@
+ Event Grid destinations provide limited support for event types that require a response:
+ 
+ - You can’t subscribe to the `issuing_authorization.request` event type for Event Grid destinations. Instead, set up a [webhook endpoint](https://docs.stripe.com/webhooks.md) to subscribe to this event type. Use `issuing_authorization.request` to authorize purchase requests in real-time. This requires your destination to approve or decline requests by responding to the event. Event Grid handles the response to Stripe before sending it to your consumers. As a result, this destination type can’t use this event type to authorize any payments.
+-- You can subscribe to `checkout_sessions.completed` when using Event Grid. However, this doesn’t [handle redirect behavior](https://docs.stripe.com/checkout/fulfillment.md#redirect-hosted-checkout) when you embed [Checkout](https://docs.stripe.com/payments/checkout.md) directly in your website or redirect customers to a Stripe-hosted payment page. Delivering a `checkout_sessions.completed` event to Event Grid won’t affect redirect behavior. To change Checkout redirect behavior, process this event type with a [webhook endpoint](https://docs.stripe.com/webhooks.md).
++- You can subscribe to `checkout.session.completed` when using Event Grid. However, this doesn’t [handle redirect behavior](https://docs.stripe.com/checkout/fulfillment.md#redirect-hosted-checkout) when you embed [Checkout](https://docs.stripe.com/payments/checkout.md) directly in your website or redirect customers to a Stripe-hosted payment page. Delivering a `checkout.session.completed` event to Event Grid won’t affect redirect behavior. To change Checkout redirect behavior, process this event type with a [webhook endpoint](https://docs.stripe.com/webhooks.md).
+ 
+ ## See also
+ 

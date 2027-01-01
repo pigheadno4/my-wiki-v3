@@ -1,0 +1,67 @@
+{
+  "job_id": "api-quotes-line-items-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/quotes/line_items/list",
+  "raw_path": "raw/stripe-api-quotes-line-items-list-2026-11-07.md",
+  "raw_sha256": "bce670290627cbfd43ff833a1ceaa247d721b37b1e31a3bfc9dfeca76b7c5df3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 88
+    }
+  ],
+  "quotes": [
+    {
+      "text": "There is also a URL where you can retrieve the full (paginated) list of line items.",
+      "location": "raw/stripe-api-quotes-line-items-list-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-quotes-line-items-list-2026-11-07.md:25"
+    },
+    {
+      "text": "\"type\": \"one_time\",",
+      "location": "raw/stripe-api-quotes-line-items-list-2026-11-07.md:62"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-quotes-line-items-list-2026-11-07.md:81"
+    },
+    {
+      "text": "If no more line items are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-quotes-line-items-list-2026-11-07.md:88"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 94, 611, 900-901 and 1209",
+      "finding": "Distinguishes Billing from FX and Crypto Onramp Quotes, with no Billing Quote list-items route found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 36-47",
+      "finding": "Current Products, Prices, Subscriptions and Invoices route omits enumerating full Billing Quote items."
+    }
+  ],
+  "findings": [
+    "The includable Quote line_items property has only an initial subset; use a separate GET for the full paginated list.",
+    "The Quote ID is required; forward and backward item cursors use object IDs and page limits range from 1 to 100, default 10.",
+    "The sample setup creates a recurring Gold Plan Price while the sample response shows a one-time T-shirt Price in test mode."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing Billing routing cannot resolve how to obtain all items on a Quote versus a partial embedded view.",
+  "proposed_routing": "Add a short full line-items retrieval section to the Billing Quotes route from wiki/sources/source-stripe-billing-apis.md.",
+  "uncertainties": [
+    "The raw does not specify the exact size of the embedded subset, ordering guarantees, or endpoint-specific errors. Preserve the differing setup and response specimen."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/quotes/line_items/list says a retrieved Quote's includable line_items holds an initial subset; the separate URL provides the paginated complete list (raw lines 5-7). The sample creates a Customer, monthly Price and Quote, then uses a secret-key GET /v1/quotes/{id}/line_items at Stripe-Version 2026-10-28.endive (raw lines 9-26). Its ID is required, ending_before retrieves the previous page and starting_after the next, and limit is 1-100, default 10 (raw lines 72-84). The result's data contains up to the limit of separate Line Item objects and is empty when exhausted (raw lines 86-88). The example's one-time T-shirt Price in test mode differs from the recurring setup (raw lines 15-18 and 37-66). Exact embedded count, ordering and errors are unspecified.",
+    "Q2": "https://docs.stripe.com/api/quotes/line_items/list is source_required for the Billing Quotes route via wiki/sources/source-stripe-billing-apis.md. The existing Billing catalog and other Quote products do not answer how to retrieve every item. The subset versus full-list distinction, GET and pagination contract are factual (raw lines 5-7, 20-26 and 72-88). The fixture's url shows the list endpoint for navigation (raw lines 32-34). Preserve the illustrative recurring/one-time mismatch, unknown embedded count and absence of error and ordering guarantees."
+  }
+}

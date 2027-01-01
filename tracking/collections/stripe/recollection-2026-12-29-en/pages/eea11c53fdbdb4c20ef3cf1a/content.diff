@@ -1,0 +1,169 @@
+--- raw/stripe-events-set-up-events-2026-11-07.md
++++ raw/stripe-events-set-up-events-2026-12-29.md
+@@ -47,7 +47,7 @@
+   let eventNotification;
+ 
+   try {
+-    eventNotification = client.parseEventNotification(request.body, sig, endpointSecret);
++    eventNotification = stripe.parseEventNotification(request.body, sig, endpointSecret);
+   } catch (err) {
+     response.status(400).send(`Webhook Error: ${err.message}`);
+     return;
+@@ -74,76 +74,80 @@
+ 
+ Use `constructEvent()` to verify the webhook signature, then check the `type` field to determine which event occurred. Each event’s `data.object` contains a snapshot of the affected resource as it was when the event was generated. Because this snapshot can be stale, fetch the latest resource from the API before taking any critical action.
+ 
+-#### Node.js
+-
+-```javascript
+-
+-// Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+-// Find your keys at https://dashboard.stripe.com/apikeys.
+-const stripe = require('stripe')('<<YOUR_SECRET_KEY>>');
+-
+-// This example uses Express to receive webhooks
+-const express = require('express');
+-const app = express();
+-const endpointSecret = 'whsec_...';
+-
+-app.post('/webhook', express.raw({type: 'application/json'}), (request, response) => {
+-  const sig = request.headers['stripe-signature'];
+-  let event;
+-
+-  try {
+-    event = stripe.webhooks.constructEvent(request.body, sig, endpointSecret);
+-  } catch (err) {
+-    response.status(400).send(`Webhook Error: ${err.message}`);
+-    return;
+-  }
+-
+-  // Handle the event
+-  switch (event.type) {
+-    case 'payment_intent.succeeded':
+-      const paymentIntent = event.data.object;
+-      console.log('PaymentIntent was successful!');
+-      break;
+-    case 'payment_method.attached':
+-      const paymentMethod = event.data.object;
+-      console.log('PaymentMethod was attached to a Customer!');
+-      break;
+-    // ... handle other event types
+-    default:
+-      console.log(`Unhandled event type ${event.type}`);
+-  }
+-
+-  // Return a 200 response to acknowledge receipt of the event
+-  response.json({received: true});
+-});
+-
+-app.listen(4242, () => console.log('Running on port 4242'));
++```ruby
++
++require 'json'
++require 'sinatra'
++require 'stripe'
++
++# Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
++# Find your keys at https://dashboard.stripe.com/apikeys.
++client = Stripe::StripeClient.new('$$TEST_KEY_REPLACE_ME$$')
++
++# If you are testing your webhook locally with the Stripe CLI, you can find the
++# endpoint's secret by running `stripe listen`. Otherwise, find your
++# endpoint's secret in your webhook settings in the Developer Dashboard
++endpoint_secret = 'whsec_...'
++
++set :port, 4242
++
++post '/webhook' do
++  payload = request.body.read
++  event = nil
++
++  # Verify webhook signature and extract the event
++  # See https://stripe.com/docs/webhooks#verify-events for more information.
++  sig_header = request.env['HTTP_STRIPE_SIGNATURE']
++  begin
++    event = Stripe::Webhook.construct_event(
++      payload, sig_header, endpoint_secret
++    )
++  rescue JSON::ParserError => e
++    # Invalid payload
++    status 400
++    return
++  rescue Stripe::SignatureVerificationError => e
++    # Invalid signature
++    status 400
++    return
++  end
++
++  # Handle the event
++  case event.type
++  when 'payment_intent.succeeded'
++    # TODO: define and call a function to handle the event payment_intent.succeeded
++  when 'payment_method.attached'
++    # TODO: define and call a function to handle the event payment_method.attached
++  else
++    puts "Unhandled event type: #{event.type}"
++  end
++
++  status 200
++end
+ ```
+ 
+ Start your server after adding the new endpoint.
+ 
+ ## Install and set up the Stripe CLI
+ 
+-Install the Stripe CLI with [npm](https://www.npmjs.com/):
+-
+-```bash
+-npm install -g @stripe/cli@latest
+-```
+-
+-After installation, log in to your Stripe account:
++Install the Stripe CLI by running the script for your operating system:
++
++#### macOS or Linux
++
++```bash
++curl -fsSL https://cli.stripe.com/install.sh | sh
++export PATH="$HOME/.stripe/bin:$PATH"
++```
++
++After the installation finishes, log in to your Stripe account:
+ 
+ ```bash
+ stripe login
+ ```
+ 
+-After you install the CLI, you can also install [agent tooling](https://docs.stripe.com/cli/agent/setup), or set up [autocompletion](https://docs.stripe.com/cli/completion).
+-
+-> For more installation options for Windows, macOS, Linux, and Docker, see the [Stripe CLI readme](https://github.com/stripe/stripe-cli#installation) on GitHub.
+-
+-After you have the Stripe CLI installed, run `stripe login` in the command line to generate a pairing code and link to your Stripe account. Press **Enter** to launch your browser and log in.
+-
+-```bash
+-stripe login
++The `stripe login` command generates a pairing code to link the Stripe CLI to your Stripe account. Press **Enter** to launch your browser and log in.
++
++```text
+ Your pairing code is: humour-nifty-finer-magic
+ Press Enter to open up the browser (^C to quit)
+ ```
+@@ -159,7 +163,7 @@
+ Assuming your application is running on port 4242:
+ 
+ ```bash
+-stripe listen --forward-to http://localhost:4242/webhook
++stripe listen --all-thin --forward-to http://localhost:4242/webhook
+ ```
+ 
+ In a separate terminal tab, trigger a mock event:
+@@ -176,7 +180,7 @@
+ 
+ Your server logs `Meter error for:` followed by the meter’s display name in the terminal where it’s running.
+ 
+-If you’re following the snapshot events example instead, trigger `payment_intent.succeeded` and your server logs `PaymentIntent was successful!`.
++If you’re following the snapshot events example instead, forward snapshot events with `stripe listen --all-snapshot --forward-to http://localhost:4242/webhook`, then trigger `payment_intent.succeeded`. Your server logs `PaymentIntent was successful!`.
+ 
+ ## Optional: Check webhook signatures
+ 

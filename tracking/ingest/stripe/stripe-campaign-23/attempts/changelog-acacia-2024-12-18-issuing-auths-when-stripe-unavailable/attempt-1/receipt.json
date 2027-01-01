@@ -1,0 +1,80 @@
+{
+  "job_id": "changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/acacia/2024-12-18/issuing-auths-when-stripe-unavailable",
+  "raw_path": "raw/stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07.md",
+  "raw_sha256": "b88c79e365aaaf10e043cbedbc55c05d422fc46b58acd90d6e59e7a8a79a525f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 54
+    },
+    {
+      "start": 55,
+      "end": 107
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates Issuing authorizations when Stripe is unavailable",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07.md:5"
+    },
+    {
+      "text": "network-approved authorizations have a",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07.md:9"
+    },
+    {
+      "text": "value of `card_active`, while network-declined authorizations have a `webhook_error` value.",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07.md:9"
+    },
+    {
+      "text": "These authorizations trigger `issuing_authorization.created` webhook events.",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07.md:9"
+    },
+    {
+      "text": "Depending on the failure mode, Stripe might also send an `issuing_authorization.request` webhook event.",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07.md:9"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "navigation",
+      "finding": "Routes Stripe sources and concepts."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "navigation",
+      "finding": "Indexes the Authorization object and v1 Event Types."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "navigation and retrieval gap",
+      "finding": "Separates request history and approval/lifecycle status but lacks network fallback and the compatibility reason mapping."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "navigation",
+      "finding": "Selection and preview scope and Trigger distinctions route existing event taxonomy."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "navigation",
+      "finding": "Authorizations and transactions gives the related objects and operational references."
+    }
+  ],
+  "findings": [
+    "2024-12-18.acacia documents creation when the card network responds on Stripe's behalf because Stripe is unavailable; for compatibility the request_history.reason is card_active for network approvals and webhook_error for network declines.",
+    "Such authorizations trigger issuing_authorization.created; issuing_authorization.request may also be sent depending on failure mode."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The source adds a practical, narrowly scoped outage diagnosis spanning object history and event expectations absent from current wiki summaries.",
+  "proposed_routing": "wiki/sources/source-stripe-api-issuing-authorizations-object.md under `## Pending request and verification history` at `### December 2024 Acacia Issuing network fallback authorizations`; reciprocal links from `stripe-issuing` `## Authorizations and transactions` and v1 Event Types `## Trigger distinctions`.",
+  "uncertainties": [
+    "No breakdown of failure modes, event ordering, delivery guarantee, timing, network decision rules, or proof that the reason values exclusively indicate an outage."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/acacia/2024-12-18/issuing-auths-when-stripe-unavailable records the 2024-12-18.acacia behavior for Stripe unavailability: when the card network responds on Stripe's behalf, an Issuing Authorization is created. For backward compatibility the request_history.reason is card_active for network approvals and webhook_error for network declines. The creation triggers issuing_authorization.created and Stripe might also send issuing_authorization.request depending on the failure mode (raw lines 5-13, 17-24). The note gives no network decision algorithm, exhaustive failure modes, timing, order or event delivery guarantee, and its related merchant tax ID link is a separate change (raw lines 105-107).",
+    "Q2": "Use source_required for https://docs.stripe.com/changelog/acacia/2024-12-18/issuing-auths-when-stripe-unavailable. Land the dated network fallback lookup at wiki/sources/source-stripe-api-issuing-authorizations-object.md under `## Pending request and verification history` at `### December 2024 Acacia Issuing network fallback authorizations` and route from Issuing Authorizations and transactions and the v1 event taxonomy. Raw lines 5-13 and 17-24 provide the exact compatibility mapping and created-versus-conditional-request distinction; current object and event sources provide navigation. Preserve the specific network-on-Stripe's-behalf condition and leave ordinary issuer-webhook errors, event order and reason exclusivity unresolved."
+  }
+}

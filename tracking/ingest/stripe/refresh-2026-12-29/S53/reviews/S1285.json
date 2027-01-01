@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1285",
+    "stage": "source",
+    "raw_sha256": "9d01e3bfe032886af45f60558e3526b64e17cfd3cd75d7039fdec9087a60e807",
+    "result_sha256": "179e547c2864a8568748fbc668fa24b4d146e91b82684165ff2a88d453630e95",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1285",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/webhooks",
+    "raw_path": "raw/stripe-billing-subscriptions-webhooks-2026-12-29.md",
+    "raw_sha256": "9d01e3bfe032886af45f60558e3526b64e17cfd3cd75d7039fdec9087a60e807",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "4643a8e522f30c270f3e7e43bf0e632c5676d86ecf8c329d622c768d72754875",
+    "concept_baseline": "b15a0cd1b54162577cfe12a46c63e9c2378518000457f3862f3c71aa9785c38c"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1285",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Using Webhooks with Subscriptions\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/webhooks\"\nraw_files:\n  - \"stripe-billing-subscriptions-webhooks-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-webhooks-2026-11-07.md\"\n  - \"stripe-subscriptions-webhooks-2026.md\"\ntags: [stripe, subscriptions, webhooks, events, invoice, eventbridge, event-grid]\n---\n\n## December 29, 2026 · Using webhooks with subscriptions\n\nUse Stripe subscription webhooks to distinguish payment failures that need a new payment method from those that need customer authentication. After `invoice.paid`, retrieve the associated subscription and confirm `active` before extending access.\n\n- On `invoice.payment_failed`, collect a payment method for `requires_payment_method` or notify the customer to authenticate for `requires_action`. With `charge_automatically`, a failed first invoice leaves the subscription `incomplete` and a failed renewal makes it `past_due`. With `send_invoice`, an invoice unpaid by its due date makes the subscription `past_due`.\n- Inspect the Invoice in the webhook event’s `data.object` using the endpoint’s API version. From `2025-03-31.basil`, require a non-null `parent` with `parent.type=subscription_details` and read `parent.subscription_details.subscription`. Earlier versions use a non-null `subscription`.\n\nOn 2026-11-07, the failure rows disagreed on PaymentIntent and subscription states, and the finalization guide used `subscription` without an API version (lines 55, 94, 112, 219). On 2026-12-29, the rows direct readers to conditional failure handling and the guide distinguishes invoice payloads by endpoint API version (lines 48, 82, 91, 182–185). Accounts v2 general availability wording expanded from Connect to Connect and Global Payouts, with other users still in public preview (both captures, line 28). The `invoice.updated` row retains `paid` and `open` statuses but drops the boolean `paid` description (November line 62, December line 50). The active-status access check remains unchanged (November line 158, December line 132).\n\nEvidence — [[raw/stripe-billing-subscriptions-webhooks-2026-12-29|Using webhooks with subscriptions, December 29]] · 2026-12-29 lines 9–18, 28–30, 46–50, 76–92, 126–132, 149–154, 163–166, 180–185, 193–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's May 12 and November 7, 2026 captures explain subscription event handling, payment and status monitoring, access decisions, invoice finalization, and optional Amazon EventBridge or Azure Event Grid delivery. Most subscription activity is asynchronous, so the integration needs an event destination and must verify incoming Stripe events. See [[stripe]] and [[stripe-subscriptions]].\n\n## Key takeaways\n\n- The main subscription-event table names **26 distinct events in both captures**: 2 Customer/Account creation, 6 subscription lifecycle, 1 entitlement, 8 invoice, 2 PaymentIntent, and 7 subscription-schedule events. Use `customer.subscription.*` for subscription tracking whether customers are represented by Customer objects or Accounts v2. The November capture says Accounts v2 is GA for Connect users and public preview for other Stripe users; it does not establish account-specific eligibility.\n- The November capture adds a **separate four-row risk/customer-data table**: `charge.refunded`, `charge.dispute.created`, `radar.early_fraud_warning.created`, and `customer.updated`. It directs production integrations that accept payments to handle the three risk events, and integrations storing Customer data locally or depending on Customer fields to handle `customer.updated`. For Accounts v2 customer representation, it names `v2.core.account[configuration.customer].updated` and `v2.core.account[identity].updated` for the distinct configuration and identity changes. Subscribe to the events the integration requires.\n- For a risk event associated with a subscription, the November guide gives an **API-version-dependent lookup**, not an unconditional event-to-subscription mapping. On `2025-03-31.basil` or later, obtain a PaymentIntent ID from the event object or its Charge; list `paid` InvoicePayments filtered by `payment.type=payment_intent` and `payment.payment_intent`; paginate all results; retrieve each Invoice and require `parent.type=subscription_details` before reading `parent.subscription_details.subscription`. A null PaymentIntent, no matching paid InvoicePayments, or an Invoice with another parent type leaves that route unresolved. Earlier versions use the Charge's nullable `invoice`, then the Invoice's `subscription`. The captured guide supplies no universal fallback for an unresolved route. See [[source-stripe-api-invoice-payment]] for Invoice Payments access routes. See [[source-stripe-api-invoice-payment-object]] for InvoicePayment allocation fields.\n- For the access-expiration pattern, the May capture advanced the timestamp after `invoice.paid`. The November capture adds a required check: retrieve the associated subscription and confirm `status=active` **before** extending access. One paid invoice can leave the subscription non-active under all-invoices status resolution. `invoice.upcoming` can precede an automatically charged renewal, but Stripe says it is not sent with `collection_method=send_invoice`.\n- The November status table makes `past_due` and `unpaid` recovery depend on Dashboard status resolution. With most-recent-invoice resolution, settling the most recent non-voided invoice or marking it uncollectible can reactivate; with all-invoices resolution, settle all applicable outstanding invoices. `past_due` does not guarantee another retry. `active` does not prove every associated historical invoice is paid. Continue monitoring `customer.subscription.trial_will_end`, `past_due`, `canceled` and `unpaid` transitions; the guide suggests verifying a payment method before trial end, notifying on `past_due`, and revoking access on `canceled` or `unpaid`.\n\n> [!warning] Contradiction\n> The November capture repeats `invoice.payment_failed` with incompatible blanket PaymentIntent and subscription states: `requires_action` and first-invoice-only `incomplete` in its main table, `requires_payment_method` and unqualified `incomplete` in its payment-failure table, then `requires_action` and unqualified `incomplete` in its additional-action table. These rows do not establish one universal transition. Keep first-invoice and actual payment-state conditions when handling failures. Its invoice-finalization section also refers to an invoice `subscription` property without an API-version qualification, while its new post-Basil risk lookup specifies `parent.subscription_details.subscription`; use the version-qualified route above.\n\n- [[source-stripe-subscriptions-setup-intents#November 2026 deferred subscription payment]] — Dated pending SetupIntent cleanup for deferred subscription payment after cancellation.\n\n## Invoice finalization and delivery\n\nAn unsuccessful response to `invoice.created` can delay automatic finalization of **all invoices with automatic collection for up to 72 hours**, except invoices with a custom scheduled finalization time. Stripe includes account endpoints and connected platforms' endpoints in this response condition, but excludes organization endpoints; a successful organization-level response does not affect automatic finalization. Subscription updates that synchronously attempt payment, including initial invoices and some updates, do not incur this delay. The guide says Stripe waits one hour after a successful `invoice.created` response before attempting payment and otherwise attempts finalization and sending after 72 hours. In live mode it describes retries for up to three days, versus three retries over a few hours in a sandbox. These are captured guide statements, not a test of a particular endpoint.\n\n`invoice.finalization_failed` prevents collection on an unfinalized invoice even while a subscription may remain active and the customer may retain access. Inspect `last_finalization_error`; for Stripe Tax, `automatic_tax.status=requires_location_inputs` calls for customer location details, while `failed` calls for retry later. Listen for the failure event and act on the failed invoice.\n\nStripe also documents AWS EventBridge and Azure Event Grid destinations. Test a webhook or destination with sandbox actions that trigger events, Stripe CLI, or Stripe for Visual Studio Code.\n\n- [[source-stripe-invoicing-integration-workflow-transitions#Automatic finalization and acknowledgment timing]] — Dated invoice acknowledgment timing and its separately scoped subscription exceptions.\n\n- [[source-stripe-api-invoices-create#November 2026 scheduled invoice finalization]] — Scheduled invoice finalization, send and charge controls and webhook exceptions.\n\n## Detail locators\n\n- November 2026 main event table and Customer/Accounts v2 boundary: [[raw/stripe-billing-subscriptions-webhooks-2026-11-07|November guide]], lines 20–71; separate risk/customer-data table, lines 73–86.\n- November risk-event subscription lookup: same raw, lines 120–142; access gate, lines 144–158; status table, lines 160–185.\n- November automatic finalization, endpoint boundary, failure, and testing: same raw, lines 187–243.\n- May 2026 main table, access pattern, status table, and finalization: [[raw/stripe-subscriptions-webhooks-2026|May guide]], lines 19–71, 106–189.\n\n## Related\n\n- [[stripe-subscriptions]] — subscription lifecycle and access context.\n\n- [[source-stripe-api-events-types]] — Public v1 snapshot trigger taxonomy and explicit subscription scope.\n\n- [[source-stripe-api-events-object]] — v1 Event object and payload version context.\n\n- [[source-stripe-api-events-retrieve]] — Retrieve a preserved v1 Event snapshot.\n\n- [[source-stripe-api-events-list]] — List retained v1 Event snapshots for webhook troubleshooting.\n\n- [[source-stripe-api-v2-core-event-destinations-object]] — Separate v2 Event Destination object and delivery settings.\n\n- [[source-stripe-api-v2-core-event-destinations#Destination transports and payloads]] — Core API v2 Event Destination family and its separate delivery transports and payload modes.\n\n- [[source-stripe-billing-automations]] — Billing automations.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-webhooks-2026-12-29|December 29, 2026 · Using webhooks with subscriptions]]\n\n- [[raw/stripe-billing-subscriptions-webhooks-2026-11-07|Stripe subscription webhooks guide, 2026-11-07]]\n- [[raw/stripe-subscriptions-webhooks-2026|Stripe subscription webhooks guide, 2026-05-12]]\n",
+    "quotes": [
+      {
+        "text": "`requires_payment_method` means you need to collect a payment method, while `requires_action` means the customer must complete authentication.",
+        "location": "L82"
+      },
+      {
+        "text": "After receiving `invoice.paid`, retrieve the associated subscription and confirm that its status is `active` before extending the customer’s access expiration date.",
+        "location": "L132"
+      },
+      {
+        "text": "For 2025-03-31.basil or later, a non-null `parent` with `parent.type` set to `subscription_details` identifies a subscription invoice.",
+        "location": "L184"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1285-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-subscriptions-webhooks#December 29, 2026 · Using webhooks with subscriptions|Using webhooks with subscriptions]] — Stripe’s December 2026 subscription webhook guide covers payment failures, access decisions and invoice identification by endpoint API version.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-webhooks-2026-12-29.md",
+    "raw_sha256": "9d01e3bfe032886af45f60558e3526b64e17cfd3cd75d7039fdec9087a60e807",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1285",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. December resolves November’s conflicting payment-failure instructions and specifies invoice identification by webhook endpoint API version. The comparison accurately preserves the access check, versioned risk lookup and customer representation rules. The answers retain the relevant collection, acknowledgment and finalization exceptions. All three quotes match the current lines, and the reciprocal link identifies the correct dated chapter. No material issues were found.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1285-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:17:04+00:00",
+    "job": "S1285",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "75317c1e605fa32af953314b86aaad56c141dbb6ca649c67728d3088b03452f6",
+    "deadline": 165,
+    "bytes": 88085,
+    "thread_sha256": "f03c9ce3cfc6954ec2052f2f768b10ab26adf46718a12a438e3cc8435ded7e56",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27920,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:17:19+00:00",
+    "elapsed": 14.734075207961723,
+    "answer": "7b2751f44b9cd00562e8892ebf4dc4285f85955f7ae4b6d96997f64d647a6344"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:17:04+00:00",
+    "job": "S1285",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "75317c1e605fa32af953314b86aaad56c141dbb6ca649c67728d3088b03452f6",
+    "deadline": 165,
+    "bytes": 88085,
+    "thread_sha256": "f03c9ce3cfc6954ec2052f2f768b10ab26adf46718a12a438e3cc8435ded7e56",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27920,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:17:19+00:00",
+    "elapsed": 14.734075207961723,
+    "answer": "7b2751f44b9cd00562e8892ebf4dc4285f85955f7ae4b6d96997f64d647a6344"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 82,
+        "text": "`requires_payment_method` means you need to collect a payment method, while `requires_action` means the customer must complete authentication."
+      },
+      {
+        "line": 132,
+        "text": "After receiving `invoice.paid`, retrieve the associated subscription and confirm that its status is `active` before extending the customer’s access expiration date."
+      },
+      {
+        "line": 184,
+        "text": "For 2025-03-31.basil or later, a non-null `parent` with `parent.type` set to `subscription_details` identifies a subscription invoice."
+      }
+    ],
+    "summary": "Use Stripe subscription webhooks to distinguish payment failures that need a new payment method from those that need customer authentication. After `invoice.paid`, retrieve the associated subscription and confirm `active` before extending access.",
+    "details": "- On `invoice.payment_failed`, collect a payment method for `requires_payment_method` or notify the customer to authenticate for `requires_action`. With `charge_automatically`, a failed first invoice leaves the subscription `incomplete` and a failed renewal makes it `past_due`. With `send_invoice`, an invoice unpaid by its due date makes the subscription `past_due`.\n- Inspect the Invoice in the webhook event’s `data.object` using the endpoint’s API version. From `2025-03-31.basil`, require a non-null `parent` with `parent.type=subscription_details` and read `parent.subscription_details.subscription`. Earlier versions use a non-null `subscription`.",
+    "change": "On 2026-11-07, the failure rows disagreed on PaymentIntent and subscription states, and the finalization guide used `subscription` without an API version (lines 55, 94, 112, 219). On 2026-12-29, the rows direct readers to conditional failure handling and the guide distinguishes invoice payloads by endpoint API version (lines 48, 82, 91, 182–185). Accounts v2 general availability wording expanded from Connect to Connect and Global Payouts, with other users still in public preview (both captures, line 28). The `invoice.updated` row retains `paid` and `open` statuses but drops the boolean `paid` description (November line 62, December line 50). The active-status access check remains unchanged (November line 158, December line 132).",
+    "locator": "2026-12-29 lines 9–18, 28–30, 46–50, 76–92, 126–132, 149–154, 163–166, 180–185, 193–197.",
+    "caption": "Stripe’s December 2026 subscription webhook guide covers payment failures, access decisions and invoice identification by endpoint API version.",
+    "definition": "",
+    "answers": [
+      "Configure a destination for asynchronous Stripe subscription events. For an app webhook, register the endpoint in Workbench, verify incoming events and test delivery. Stripe also describes Amazon EventBridge and Azure Event Grid destinations. Use `customer.subscription` events for both Customer and Accounts v2 representations (2026-12-29, lines 9–18, 28–30). On `invoice.payment_failed`, inspect the PaymentIntent. Collect a payment method for `requires_payment_method` or notify the customer to authenticate for `requires_action`. With `charge_automatically`, first-invoice failure leaves the subscription `incomplete` and renewal failure makes it `past_due`. With `send_invoice`, `past_due` applies when the invoice remains unpaid by its due date. Another retry is not guaranteed (lines 82–86, 152). After `invoice.paid`, retrieve the subscription and confirm `active` before extending access because all-invoices resolution can leave other invoices outstanding (lines 126–132). A failed `invoice.created` acknowledgment can delay finalization of all automatic-collection invoices for up to 72 hours. Account and connected-platform endpoints count, organization endpoints are excluded, and custom scheduled finalization and synchronous payment attempts are exceptions. Handle `invoice.finalization_failed` because access can continue while collection is blocked (lines 163–166, 193–197).",
+      "On 2026-11-07, `invoice.payment_failed` rows disagreed between `requires_action` and `requires_payment_method` and applied `incomplete` inconsistently (lines 55, 94, 112). On 2026-12-29, Stripe directs readers to inspect the PaymentIntent, collect a payment method for `requires_payment_method` or prompt authentication for `requires_action`. Automatic collection distinguishes first-invoice `incomplete` from renewal `past_due`, while `send_invoice` becomes `past_due` when unpaid by the due date (lines 48, 82, 91). The November finalization section used `subscription` without qualification (line 219). December tells webhook handlers to inspect the Invoice in `data.object` using the endpoint’s API version. From `2025-03-31.basil`, check for a non-null `parent` with `parent.type=subscription_details` and read `parent.subscription_details.subscription`. Earlier versions use a non-null `subscription` (lines 182–185). Both captures already distinguished API versions for risk-event lookup and required confirming `active` after `invoice.paid` before extending access (November lines 128–142, 158 and December lines 102–116, 132). Both use `customer.subscription` events for either customer representation. December adds Global Payouts alongside Connect to the Accounts v2 general availability statement and retains public preview for other Stripe users (both captures, lines 28–30)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:16:03+00:00",
+    "job": "S1285",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d1252ba19940caf975bb7422b8064c9e2b6c4ee5e5957171b6a15341e005db17",
+    "deadline": 165,
+    "bytes": 79383,
+    "thread_sha256": "73e714d7592ba334d291b12d1d93d21c3bd3538688addc6389d2b21ab2156ec4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25808,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:16:37+00:00",
+    "elapsed": 34.44869845802896,
+    "answer": "f5a448156eae2b0e5fb2cb1b3a1b0f5890d3958177b4f76eea8b544cb9eaafe4"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:16:03+00:00",
+    "job": "S1285",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d1252ba19940caf975bb7422b8064c9e2b6c4ee5e5957171b6a15341e005db17",
+    "deadline": 165,
+    "bytes": 79383,
+    "thread_sha256": "73e714d7592ba334d291b12d1d93d21c3bd3538688addc6389d2b21ab2156ec4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25808,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:16:37+00:00",
+    "elapsed": 34.44869845802896,
+    "answer": "f5a448156eae2b0e5fb2cb1b3a1b0f5890d3958177b4f76eea8b544cb9eaafe4"
+  },
+  "source/approved.json": {
+    "job": "S1285",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1285",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Using Webhooks with Subscriptions\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/webhooks\"\nraw_files:\n  - \"stripe-billing-subscriptions-webhooks-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-webhooks-2026-11-07.md\"\n  - \"stripe-subscriptions-webhooks-2026.md\"\ntags: [stripe, subscriptions, webhooks, events, invoice, eventbridge, event-grid]\n---\n\n## December 29, 2026 · Using webhooks with subscriptions\n\nUse Stripe subscription webhooks to distinguish payment failures that need a new payment method from those that need customer authentication. After `invoice.paid`, retrieve the associated subscription and confirm `active` before extending access.\n\n- On `invoice.payment_failed`, collect a payment method for `requires_payment_method` or notify the customer to authenticate for `requires_action`. With `charge_automatically`, a failed first invoice leaves the subscription `incomplete` and a failed renewal makes it `past_due`. With `send_invoice`, an invoice unpaid by its due date makes the subscription `past_due`.\n- Inspect the Invoice in the webhook event’s `data.object` using the endpoint’s API version. From `2025-03-31.basil`, require a non-null `parent` with `parent.type=subscription_details` and read `parent.subscription_details.subscription`. Earlier versions use a non-null `subscription`.\n\nOn 2026-11-07, the failure rows disagreed on PaymentIntent and subscription states, and the finalization guide used `subscription` without an API version (lines 55, 94, 112, 219). On 2026-12-29, the rows direct readers to conditional failure handling and the guide distinguishes invoice payloads by endpoint API version (lines 48, 82, 91, 182–185). Accounts v2 general availability wording expanded from Connect to Connect and Global Payouts, with other users still in public preview (both captures, line 28). The `invoice.updated` row retains `paid` and `open` statuses but drops the boolean `paid` description (November line 62, December line 50). The active-status access check remains unchanged (November line 158, December line 132).\n\nEvidence — [[raw/stripe-billing-subscriptions-webhooks-2026-12-29|Using webhooks with subscriptions, December 29]] · 2026-12-29 lines 9–18, 28–30, 46–50, 76–92, 126–132, 149–154, 163–166, 180–185, 193–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's May 12 and November 7, 2026 captures explain subscription event handling, payment and status monitoring, access decisions, invoice finalization, and optional Amazon EventBridge or Azure Event Grid delivery. Most subscription activity is asynchronous, so the integration needs an event destination and must verify incoming Stripe events. See [[stripe]] and [[stripe-subscriptions]].\n\n## Key takeaways\n\n- The main subscription-event table names **26 distinct events in both captures**: 2 Customer/Account creation, 6 subscription lifecycle, 1 entitlement, 8 invoice, 2 PaymentIntent, and 7 subscription-schedule events. Use `customer.subscription.*` for subscription tracking whether customers are represented by Customer objects or Accounts v2. The November capture says Accounts v2 is GA for Connect users and public preview for other Stripe users; it does not establish account-specific eligibility.\n- The November capture adds a **separate four-row risk/customer-data table**: `charge.refunded`, `charge.dispute.created`, `radar.early_fraud_warning.created`, and `customer.updated`. It directs production integrations that accept payments to handle the three risk events, and integrations storing Customer data locally or depending on Customer fields to handle `customer.updated`. For Accounts v2 customer representation, it names `v2.core.account[configuration.customer].updated` and `v2.core.account[identity].updated` for the distinct configuration and identity changes. Subscribe to the events the integration requires.\n- For a risk event associated with a subscription, the November guide gives an **API-version-dependent lookup**, not an unconditional event-to-subscription mapping. On `2025-03-31.basil` or later, obtain a PaymentIntent ID from the event object or its Charge; list `paid` InvoicePayments filtered by `payment.type=payment_intent` and `payment.payment_intent`; paginate all results; retrieve each Invoice and require `parent.type=subscription_details` before reading `parent.subscription_details.subscription`. A null PaymentIntent, no matching paid InvoicePayments, or an Invoice with another parent type leaves that route unresolved. Earlier versions use the Charge's nullable `invoice`, then the Invoice's `subscription`. The captured guide supplies no universal fallback for an unresolved route. See [[source-stripe-api-invoice-payment]] for Invoice Payments access routes. See [[source-stripe-api-invoice-payment-object]] for InvoicePayment allocation fields.\n- For the access-expiration pattern, the May capture advanced the timestamp after `invoice.paid`. The November capture adds a required check: retrieve the associated subscription and confirm `status=active` **before** extending access. One paid invoice can leave the subscription non-active under all-invoices status resolution. `invoice.upcoming` can precede an automatically charged renewal, but Stripe says it is not sent with `collection_method=send_invoice`.\n- The November status table makes `past_due` and `unpaid` recovery depend on Dashboard status resolution. With most-recent-invoice resolution, settling the most recent non-voided invoice or marking it uncollectible can reactivate; with all-invoices resolution, settle all applicable outstanding invoices. `past_due` does not guarantee another retry. `active` does not prove every associated historical invoice is paid. Continue monitoring `customer.subscription.trial_will_end`, `past_due`, `canceled` and `unpaid` transitions; the guide suggests verifying a payment method before trial end, notifying on `past_due`, and revoking access on `canceled` or `unpaid`.\n\n> [!warning] Contradiction\n> The November capture repeats `invoice.payment_failed` with incompatible blanket PaymentIntent and subscription states: `requires_action` and first-invoice-only `incomplete` in its main table, `requires_payment_method` and unqualified `incomplete` in its payment-failure table, then `requires_action` and unqualified `incomplete` in its additional-action table. These rows do not establish one universal transition. Keep first-invoice and actual payment-state conditions when handling failures. Its invoice-finalization section also refers to an invoice `subscription` property without an API-version qualification, while its new post-Basil risk lookup specifies `parent.subscription_details.subscription`; use the version-qualified route above.\n\n- [[source-stripe-subscriptions-setup-intents#November 2026 deferred subscription payment]] — Dated pending SetupIntent cleanup for deferred subscription payment after cancellation.\n\n## Invoice finalization and delivery\n\nAn unsuccessful response to `invoice.created` can delay automatic finalization of **all invoices with automatic collection for up to 72 hours**, except invoices with a custom scheduled finalization time. Stripe includes account endpoints and connected platforms' endpoints in this response condition, but excludes organization endpoints; a successful organization-level response does not affect automatic finalization. Subscription updates that synchronously attempt payment, including initial invoices and some updates, do not incur this delay. The guide says Stripe waits one hour after a successful `invoice.created` response before attempting payment and otherwise attempts finalization and sending after 72 hours. In live mode it describes retries for up to three days, versus three retries over a few hours in a sandbox. These are captured guide statements, not a test of a particular endpoint.\n\n`invoice.finalization_failed` prevents collection on an unfinalized invoice even while a subscription may remain active and the customer may retain access. Inspect `last_finalization_error`; for Stripe Tax, `automatic_tax.status=requires_location_inputs` calls for customer location details, while `failed` calls for retry later. Listen for the failure event and act on the failed invoice.\n\nStripe also documents AWS EventBridge and Azure Event Grid destinations. Test a webhook or destination with sandbox actions that trigger events, Stripe CLI, or Stripe for Visual Studio Code.\n\n- [[source-stripe-invoicing-integration-workflow-transitions#Automatic finalization and acknowledgment timing]] — Dated invoice acknowledgment timing and its separately scoped subscription exceptions.\n\n- [[source-stripe-api-invoices-create#November 2026 scheduled invoice finalization]] — Scheduled invoice finalization, send and charge controls and webhook exceptions.\n\n## Detail locators\n\n- November 2026 main event table and Customer/Accounts v2 boundary: [[raw/stripe-billing-subscriptions-webhooks-2026-11-07|November guide]], lines 20–71; separate risk/customer-data table, lines 73–86.\n- November risk-event subscription lookup: same raw, lines 120–142; access gate, lines 144–158; status table, lines 160–185.\n- November automatic finalization, endpoint boundary, failure, and testing: same raw, lines 187–243.\n- May 2026 main table, access pattern, status table, and finalization: [[raw/stripe-subscriptions-webhooks-2026|May guide]], lines 19–71, 106–189.\n\n## Related\n\n- [[stripe-subscriptions]] — subscription lifecycle and access context.\n\n- [[source-stripe-api-events-types]] — Public v1 snapshot trigger taxonomy and explicit subscription scope.\n\n- [[source-stripe-api-events-object]] — v1 Event object and payload version context.\n\n- [[source-stripe-api-events-retrieve]] — Retrieve a preserved v1 Event snapshot.\n\n- [[source-stripe-api-events-list]] — List retained v1 Event snapshots for webhook troubleshooting.\n\n- [[source-stripe-api-v2-core-event-destinations-object]] — Separate v2 Event Destination object and delivery settings.\n\n- [[source-stripe-api-v2-core-event-destinations#Destination transports and payloads]] — Core API v2 Event Destination family and its separate delivery transports and payload modes.\n\n- [[source-stripe-billing-automations]] — Billing automations.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-webhooks-2026-12-29|December 29, 2026 · Using webhooks with subscriptions]]\n\n- [[raw/stripe-billing-subscriptions-webhooks-2026-11-07|Stripe subscription webhooks guide, 2026-11-07]]\n- [[raw/stripe-subscriptions-webhooks-2026|Stripe subscription webhooks guide, 2026-05-12]]\n",
+      "quotes": [
+        {
+          "text": "`requires_payment_method` means you need to collect a payment method, while `requires_action` means the customer must complete authentication.",
+          "location": "L82"
+        },
+        {
+          "text": "After receiving `invoice.paid`, retrieve the associated subscription and confirm that its status is `active` before extending the customer’s access expiration date.",
+          "location": "L132"
+        },
+        {
+          "text": "For 2025-03-31.basil or later, a non-null `parent` with `parent.type` set to `subscription_details` identifies a subscription invoice.",
+          "location": "L184"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1285-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-subscriptions-webhooks#December 29, 2026 · Using webhooks with subscriptions|Using webhooks with subscriptions]] — Stripe’s December 2026 subscription webhook guide covers payment failures, access decisions and invoice identification by endpoint API version.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-webhooks-2026-12-29.md",
+      "raw_sha256": "9d01e3bfe032886af45f60558e3526b64e17cfd3cd75d7039fdec9087a60e807",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 82,
+          "text": "`requires_payment_method` means you need to collect a payment method, while `requires_action` means the customer must complete authentication."
+        },
+        {
+          "line": 132,
+          "text": "After receiving `invoice.paid`, retrieve the associated subscription and confirm that its status is `active` before extending the customer’s access expiration date."
+        },
+        {
+          "line": 184,
+          "text": "For 2025-03-31.basil or later, a non-null `parent` with `parent.type` set to `subscription_details` identifies a subscription invoice."
+        }
+      ],
+      "summary": "Use Stripe subscription webhooks to distinguish payment failures that need a new payment method from those that need customer authentication. After `invoice.paid`, retrieve the associated subscription and confirm `active` before extending access.",
+      "details": "- On `invoice.payment_failed`, collect a payment method for `requires_payment_method` or notify the customer to authenticate for `requires_action`. With `charge_automatically`, a failed first invoice leaves the subscription `incomplete` and a failed renewal makes it `past_due`. With `send_invoice`, an invoice unpaid by its due date makes the subscription `past_due`.\n- Inspect the Invoice in the webhook event’s `data.object` using the endpoint’s API version. From `2025-03-31.basil`, require a non-null `parent` with `parent.type=subscription_details` and read `parent.subscription_details.subscription`. Earlier versions use a non-null `subscription`.",
+      "change": "On 2026-11-07, the failure rows disagreed on PaymentIntent and subscription states, and the finalization guide used `subscription` without an API version (lines 55, 94, 112, 219). On 2026-12-29, the rows direct readers to conditional failure handling and the guide distinguishes invoice payloads by endpoint API version (lines 48, 82, 91, 182–185). Accounts v2 general availability wording expanded from Connect to Connect and Global Payouts, with other users still in public preview (both captures, line 28). The `invoice.updated` row retains `paid` and `open` statuses but drops the boolean `paid` description (November line 62, December line 50). The active-status access check remains unchanged (November line 158, December line 132).",
+      "locator": "2026-12-29 lines 9–18, 28–30, 46–50, 76–92, 126–132, 149–154, 163–166, 180–185, 193–197.",
+      "caption": "Stripe’s December 2026 subscription webhook guide covers payment failures, access decisions and invoice identification by endpoint API version.",
+      "definition": "",
+      "answers": [
+        "Configure a destination for asynchronous Stripe subscription events. For an app webhook, register the endpoint in Workbench, verify incoming events and test delivery. Stripe also describes Amazon EventBridge and Azure Event Grid destinations. Use `customer.subscription` events for both Customer and Accounts v2 representations (2026-12-29, lines 9–18, 28–30). On `invoice.payment_failed`, inspect the PaymentIntent. Collect a payment method for `requires_payment_method` or notify the customer to authenticate for `requires_action`. With `charge_automatically`, first-invoice failure leaves the subscription `incomplete` and renewal failure makes it `past_due`. With `send_invoice`, `past_due` applies when the invoice remains unpaid by its due date. Another retry is not guaranteed (lines 82–86, 152). After `invoice.paid`, retrieve the subscription and confirm `active` before extending access because all-invoices resolution can leave other invoices outstanding (lines 126–132). A failed `invoice.created` acknowledgment can delay finalization of all automatic-collection invoices for up to 72 hours. Account and connected-platform endpoints count, organization endpoints are excluded, and custom scheduled finalization and synchronous payment attempts are exceptions. Handle `invoice.finalization_failed` because access can continue while collection is blocked (lines 163–166, 193–197).",
+        "On 2026-11-07, `invoice.payment_failed` rows disagreed between `requires_action` and `requires_payment_method` and applied `incomplete` inconsistently (lines 55, 94, 112). On 2026-12-29, Stripe directs readers to inspect the PaymentIntent, collect a payment method for `requires_payment_method` or prompt authentication for `requires_action`. Automatic collection distinguishes first-invoice `incomplete` from renewal `past_due`, while `send_invoice` becomes `past_due` when unpaid by the due date (lines 48, 82, 91). The November finalization section used `subscription` without qualification (line 219). December tells webhook handlers to inspect the Invoice in `data.object` using the endpoint’s API version. From `2025-03-31.basil`, check for a non-null `parent` with `parent.type=subscription_details` and read `parent.subscription_details.subscription`. Earlier versions use a non-null `subscription` (lines 182–185). Both captures already distinguished API versions for risk-event lookup and required confirming `active` after `invoice.paid` before extending access (November lines 128–142, 158 and December lines 102–116, 132). Both use `customer.subscription` events for either customer representation. December adds Global Payouts alongside Connect to the Accounts v2 general availability statement and retains public preview for other Stripe users (both captures, lines 28–30)."
+      ]
+    },
+    "review": {
+      "job_id": "S1285",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. December resolves November’s conflicting payment-failure instructions and specifies invoice identification by webhook endpoint API version. The comparison accurately preserves the access check, versioned risk lookup and customer representation rules. The answers retain the relevant collection, acknowledgment and finalization exceptions. All three quotes match the current lines, and the reciprocal link identifies the correct dated chapter. No material issues were found.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1285-route"
+      ]
+    },
+    "review_sha256": "7b2751f44b9cd00562e8892ebf4dc4285f85955f7ae4b6d96997f64d647a6344",
+    "worker_sha256": "f5a448156eae2b0e5fb2cb1b3a1b0f5890d3958177b4f76eea8b544cb9eaafe4",
+    "baseline": "4643a8e522f30c270f3e7e43bf0e632c5676d86ecf8c329d622c768d72754875"
+  }
+}

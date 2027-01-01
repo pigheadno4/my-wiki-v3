@@ -1,0 +1,92 @@
+{
+  "job_id": "data-analytics",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/analytics",
+  "raw_path": "raw/stripe-data-analytics-2026-11-07.md",
+  "raw_sha256": "825f5eea5834bbd2bddd652280e94b3af1f58021fa3303d3d0adc3921cb4469e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 200
+    },
+    {
+      "start": 201,
+      "end": 250
+    },
+    {
+      "start": 251,
+      "end": 290
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns Stripe-defined metrics synchronously, as JSON.",
+      "location": "raw/stripe-data-analytics-2026-11-07.md:13"
+    },
+    {
+      "text": "All metrics in a single `metric_query` request must belong to the same namespace.",
+      "location": "raw/stripe-data-analytics-2026-11-07.md:43"
+    },
+    {
+      "text": "If a time bucket in the requested range has no data, the API adds a zero-valued row for it.",
+      "location": "raw/stripe-data-analytics-2026-11-07.md:61"
+    },
+    {
+      "text": "the API doesn’t create dimension groups, so the response is empty",
+      "location": "raw/stripe-data-analytics-2026-11-07.md:90"
+    },
+    {
+      "text": "The `limit` parameter caps the number of rows returned but doesn’t trigger pagination.",
+      "location": "raw/stripe-data-analytics-2026-11-07.md:276"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 4238-4242",
+      "finding": "Existing April Reporting Query Runs preview route."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "lines 27-48",
+      "finding": "Separate Report Runs, result files and Query Runs indexed in Related routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-reporting-query-runs.md",
+      "scope": "lines 12-24",
+      "finding": "Related SQL Query Run resource and async lifecycle with separately versioned result handling."
+    }
+  ],
+  "findings": [
+    "Analytics queries synchronously return Stripe-defined metrics, distinct from asynchronous Reports and SQL Query Runs (raw lines 9-26).",
+    "Metric IDs are mode- and definition-version-specific, common names are stable across modes and move to updated definitions, and a query only combines metrics in one namespace (raw lines 31-45, 98-118).",
+    "Buckets are gap-filled with zero for known groups, but empty grouped results create no groups. Row limit truncates deterministic order without pagination; preserve errors and caps (raw lines 47-96, 274-290)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A distinct programmatic product has durable query, zero-fill, version, authorization and truncation semantics not covered by existing async reporting sources.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-data-analytics.md with a reciprocal link under wiki/concepts/stripe-financial-reporting.md ## Related routes and a dated Stripe index Analytics API entry alongside other reporting APIs.",
+  "uncertainties": [
+    "The response illustration is partial relative to the price groups and requested buckets. It does not override prose gap-fill rules or establish an observed query. The guide lists rate-limit types, not numerical rate quotas (raw lines 59-96, 124-207, 287-290)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/analytics documents the Analytics API preview as a synchronous Stripe-defined metrics query returning JSON, separate from asynchronous Reports CSV and freeform SQL Query Runs. A restricted key needs Data > Metrics > Read, the request is `POST /v2/data/analytics/metric_query` with JSON and `Stripe-Version`, and the example pins `2026-04-22.preview`. The guide also routes the MCP `execute_analytics` tool to that endpoint (raw lines 9-26, 110-149, 207-211). Metric IDs are mode-specific; common names work across modes, change target when definitions version, and must match any ID supplied. Previous versions remain accessible by ID. Each query uses one namespace and metric-specific dimensions. Monetary values use minor units and percentages basis points (raw lines 31-45, 98-108). Day and week allow 92 and 397 days, month/year have no fixed limit, non-day boundaries snap, and weeks start Sunday. Empty time buckets are zero-filled for known groups or ungrouped rows; a grouped query with no groups returns none. `limit` truncates by timestamp then group values and does not paginate (raw lines 47-96, 274-276). The listed failures distinguish inaccessible or live-only metrics, invalid namespace/dimensions/values/range and rate or concurrency. The value constraints include one group dimension, two filter dimensions, ten values per filter and limit 1,000. The shortened illustration, preview request and named 429 errors do not establish actual query results or numerical rate quotas (raw lines 152-207, 278-290).",
+    "Q2": "Use source_required for https://docs.stripe.com/data/analytics. Create a dated Analytics API source linked from `Related routes` in `wiki/concepts/stripe-financial-reporting.md` and a Stripe index reporting entry. The existing Report Run and Query Run pages cover adjacent asynchronous products. This capture supplies factual metrics/read permission, namespace, versioned ID, gap-filling and no-pagination semantics for a different product (raw lines 9-15, 29-118, 274-290). Supported metrics and the full object schema links are navigation. Preserve the preview scope, mode and unit distinctions, empty-group exception, versioned metric names and result limit, and lack of observed quotas or runtime results (raw lines 17-26, 31-45, 59-104, 124-207, 274-290)."
+  }
+}

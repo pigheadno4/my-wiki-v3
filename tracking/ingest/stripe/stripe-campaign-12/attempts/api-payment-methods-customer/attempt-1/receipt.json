@@ -1,0 +1,72 @@
+{
+  "job_id": "api-payment-methods-customer",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_methods/customer",
+  "raw_path": "raw/stripe-api-payment-methods-customer-2026-11-07.md",
+  "raw_sha256": "0fa1ff7c91af7f02fe17d832faccc89db14790eec000c8aaf908fd136d21ab4e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 44
+    },
+    {
+      "start": 45,
+      "end": 87
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves a PaymentMethod object for a given Customer.",
+      "location": "raw/stripe-api-payment-methods-customer-2026-11-07.md:7"
+    },
+    {
+      "text": "/v1/customers/{{CUSTOMER_ID}}/payment_methods/{{PAYMENT_METHOD_ID}}",
+      "location": "raw/stripe-api-payment-methods-customer-2026-11-07.md:21"
+    },
+    {
+      "text": "\"type\": \"card\"",
+      "location": "raw/stripe-api-payment-methods-customer-2026-11-07.md:75"
+    },
+    {
+      "text": "`customer_id` (string, required)",
+      "location": "raw/stripe-api-payment-methods-customer-2026-11-07.md:81"
+    },
+    {
+      "text": "Returns a PaymentMethod object.",
+      "location": "raw/stripe-api-payment-methods-customer-2026-11-07.md:87"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1118–1122 and Customer PaymentMethod endpoint search",
+      "finding": "Routes to the Saved Payment Methods concept. No dedicated Customer PaymentMethod lookup route was surfaced."
+    },
+    {
+      "path": "wiki/concepts/stripe-saved-payment-methods.md",
+      "scope": "Lines 12–48 and 67–69",
+      "finding": "Covers consent, customer identity, redisplay, and CustomerSession for client-side flows. The server-side Customer-scoped lookup is distinct."
+    }
+  ],
+  "findings": [
+    "The endpoint retrieves a PaymentMethod for a particular Customer using both Customer and PaymentMethod IDs.",
+    "The example uses API version 2026-10-28.endive and a secret-key placeholder.",
+    "The setup creates a US bank account PaymentMethod but the response fixture is a non-live card associated with a Customer. The visible setup lists no attach step."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "A bounded Customer-scoped object lookup is retrievable through a dated reference. Preserve its two-ID scope and the inconsistent snippet fixture without importing attachment or redisplay semantics.",
+  "proposed_routing": "Add a dated retrieve-by-Customer raw API reference under the Stripe PaymentMethods route, with Saved Payment Methods as adjacent context.",
+  "uncertainties": [
+    "The fixture does not demonstrate attachment or explain the mismatch between the US bank-account setup and card response.",
+    "The capture gives no specific behavior for ID mismatch or other errors and no Accounts v2 route."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_methods/customer documents `GET /v1/customers/{customer_id}/payment_methods/{id}` with both IDs required. It returns a PaymentMethod object for the given Customer (raw line 7, raw lines 18-24, raw lines 79-87). The setup creates a Customer and US bank account PaymentMethod. The versioned response fixture instead shows a non-live card PaymentMethod with a Customer reference, and the setup has no visible attachment step (raw lines 9-16, raw lines 45-77). The capture does not resolve that discrepancy or describe wrong-Customer ID and other errors (raw lines 79-87).",
+    "Q2": "Recommend `raw_reference` for https://docs.stripe.com/api/payment_methods/customer under the Stripe PaymentMethods API with a Customer-scoped retrieval label. The Saved Payment Methods wiki route focuses on consent, redisplay and CustomerSession and does not provide this server-side read by two IDs. The endpoint and return type are factual. The dated snippet is illustrative and internally inconsistent, so preserve its bank-account setup versus card response without implying an attachment workflow or Accounts v2 support (raw lines 9-24, raw lines 45-87)."
+  }
+}

@@ -1,0 +1,133 @@
+--- raw/stripe-treasury-connect-legacy-v1-fifth-third-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-fifth-third-2026-12-29.md
+@@ -93,10 +93,10 @@
+ When you request the `treasury_fifth_third` capability for your platform’s connected accounts, you must provide a URL or a product description to establish the supportability of your connected account using Fifth Third Bank. If you submit a URL, you might encounter error codes.
+ 
+ - `invalid_url_format`: The format of the URL you submitted is incorrect or a string. Update the URL to a valid format (for example, `.com` or `.org`).
+-- `invalid_url_denylisted`: This indicates that the submitted URL is on a Stripe “denylist.” [Reach out to us](mailto:treasury-support@stripe.com) for support.
++- `invalid_url_denylisted`: This indicates that the submitted URL is on a Stripe “denylist.” [Contact us](mailto:treasury-support@stripe.com) for support.
+ - `invalid_url_website_inaccessible`: The URL you submitted might be password protected. Your connected account’s website must be accessible to allow supportability assessments.
+-- `invalid_url_website_incomplete`: The URL you submitted returns a `404` status error code.
+-- `Invalid_url_website_other`: If Stripe returns this error, [reach out to us](mailto:treasury-support@stripe.com) for support.
++- `invalid_url_website_incomplete`: The website at the URL you submitted is missing required information, such as a business name or a clear description of the goods and services offered.
++- `Invalid_url_website_other`: If Stripe returns this error, [contact us](mailto:treasury-support@stripe.com) for support.
+ 
+ If the URL field continues to return errors or you can’t remediate it with your connected account, submit a product description instead.
+ 
+@@ -117,7 +117,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/financial_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "supported_currencies[]=usd" \
+   -d "features[card_issuing][requested]=true" \
+   -d "features[deposit_insurance][requested]=true" \
+@@ -146,7 +146,7 @@
+ - `treasury.financial_account.features_status_updated`
+   - Indicates that one or more Features have changed status. This is reflected in changes to the `active_features`, `pending_features` or `restricted_features` arrays.
+ 
+-## Moving money with Fifth Third financial accounts
++## Move money with Fifth Third financial accounts 
+ 
+ ### Overview of money movement
+ 
+@@ -259,11 +259,11 @@
+ - **Connected accounts**: Use `POST /v1/accounts/{{CONNECTED_ACCOUNT_ID}}/external_accounts` to specify the new financial account `id` in the `financial_account` parameter to create a `BankAccount` object you can use for payouts from a connected account
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/acct_xxx/external_accounts \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/external_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "external_account[country]=us" \
+   -d "external_account[currency]=usd" \
+-  -d "external_account[financial_account]=fa_xxx" \
++  -d "external_account[financial_account]={{FINANCIAL_ACCOUNT_ID}}" \
+   -d "external_account[object]=bank_account"
+ ```
+ 
+@@ -271,7 +271,7 @@
+ 
+ ```json
+ {
+- "id": "ba_xxx",
++ "id": "{{BANK_ACCOUNT_ID}}",
+   ...
+ }
+ ```
+@@ -285,7 +285,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=1000 \
+   -d currency=usd \
+-  -d destination=ba_xxx \
++  -d "destination={{BANK_ACCOUNT_ID}}" \
+   -d method=instant
+ ```
+ 
+@@ -306,12 +306,12 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/outbound_transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d financial_account=treasuryFinancialAccount \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{SOURCE_FINANCIAL_ACCOUNT_ID}}" \
+   -d amount=1000 \
+   -d currency=usd \
+   -d "destination_payment_method_data[type]=financial_account" \
+-  -d "destination_payment_method_data[financial_account]=destinationFifthThirdFinancialAccount" \
++  -d "destination_payment_method_data[financial_account]={{FINANCIAL_ACCOUNT_ID}}" \
+   -d "destination_payment_method_data[statement_descriptor]=Test xfer" \
+   -d "destination_payment_method_data[description]=OutboundTransfer to my Fifth Third financial account"
+ ```
+@@ -335,18 +335,18 @@
+ You can migrate a card by updating it with a new financial account ID:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/cards/ic_xxx \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d financial_account=fa_xxx
++curl https://api.stripe.com/v1/issuing/cards/{{CARD_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}"
+ ```
+ 
+ Stripe returns the following response:
+ 
+ ```json
+ {
+-  "id": <card Id>,
++  "id": "{{CARD_ID}}",
+   "object": "issuing.card",
+-  "financial_account": <new Financial Account Id>,
++  "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+   ...
+ }
+ ```
+@@ -360,7 +360,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/financial_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "supported_currencies[]=usd" \
+   -d "features[card_issuing][requested]=true" \
+   -d "features[deposit_insurance][requested]=true" \
+@@ -378,7 +378,7 @@
+ 
+ ```json
+ {
+-  "id": "fa_123",
++  "id": "{{FINANCIAL_ACCOUNT_ID}}",
+   ...
+ }
+ ```
+@@ -388,7 +388,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d financial_account=fa_xxx \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d currency=usd \
+   -d type=virtual
+ ```

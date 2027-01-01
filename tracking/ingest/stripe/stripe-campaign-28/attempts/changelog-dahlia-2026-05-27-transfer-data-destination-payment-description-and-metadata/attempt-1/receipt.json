@@ -1,0 +1,76 @@
+{
+  "job_id": "changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-05-27/transfer-data-destination-payment-description-and-metadata",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07.md",
+  "raw_sha256": "eb3f637fc66917ddaf900bd1bcbb03be4833189ea75f44eec33d9201825b8fca",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 172
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07.md:9",
+      "text": "set these properties specifically for the destination payment, separate from the transfer itself."
+    },
+    {
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07.md:11",
+      "text": "maintains full backward compatibility with existing integrations."
+    },
+    {
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07.md:17",
+      "text": "The description can be up to 5,000 characters, and metadata follows Stripe’s standard key-value pair format with values up to 500 characters each."
+    },
+    {
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07.md:26",
+      "text": "| `metadata`, `payment_data` | Added |"
+    },
+    {
+      "location": "raw/stripe-changelog-dahlia-2026-05-27-transfer-data-destination-payment-description-and-metadata-2026-11-07.md:83",
+      "text": "`Stripe-Version: 2026-05-27.dahlia`"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The PSP index routes readers to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 23 and 3762",
+      "finding": "Indexes PaymentIntent and Connect Transfer sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "Create a PaymentIntent API, Update a PaymentIntent API, Descriptor and metadata boundaries, and Dated implementation changes, lines 41–63 and 87–115",
+      "finding": "Existing API and metadata summaries cover transfer locators and ordinary Intent-to-Charge metadata, leaving the destination-payment field and limits unindexed."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "Transfers, lines 12–20",
+      "finding": "Separates Transfer fields from the destination payment object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-intents-object.md",
+      "scope": "Related section, lines 64–69",
+      "finding": "Object source offers reciprocal navigation to the payments implementation and API routes."
+    }
+  ],
+  "findings": [
+    "May Dahlia introduces optional destination-payment-specific fields through PaymentIntent `transfer_data.payment_data`, preserving separate Transfer description and metadata.",
+    "REST identifies PaymentIntent Create/Update/object coverage for all three names and a separate description-only row scope at Charge Create."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing API and metadata routes leave a versioned retrieval gap for destination-payment scoped fields, field limits, and the Charge versus PaymentIntent REST surface.",
+  "proposed_routing": "Add a dated subsection under Dated implementation changes in wiki/sources/source-stripe-payment-intents.md, referenced from Descriptor and metadata boundaries and Transfers in wiki/concepts/stripe-connect-transfers.md.",
+  "uncertainties": [
+    "REST lists only `description` for Charge Create under `transfer_data`. The prose broadly names Charge and PaymentIntent, so it does not establish the `payment_data` wrapper or metadata there. The note leaves propagation to an existing destination payment, clearing, errors and live outcomes unspecified; linked endpoint references serve as navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-05-27/transfer-data-destination-payment-description-and-metadata — In `2026-05-27.dahlia`, set destination-payment description and key-value metadata separately from the Transfer by passing `transfer_data.payment_data` when creating a PaymentIntent. The description allows up to 5,000 characters and each metadata value up to 500. Stripe describes the change as backward compatible and useful for Connect reconciliation/support (raw lines 9-17, raw line 83). REST lists description, metadata and `payment_data` for PaymentIntent Create, Update and object; only the description row also lists Charge Create under `transfer_data` (raw lines 21-26). The note does not give a full Charge nested schema or say whether Update changes an already-created destination payment.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-05-27/transfer-data-destination-payment-description-and-metadata — Use `source_required` for a dated subsection under `Dated implementation changes` in `wiki/sources/source-stripe-payment-intents.md` (lines 99–115), linked from `Descriptor and metadata boundaries` (lines 87–95) and `Transfers` in `wiki/concepts/stripe-connect-transfers.md` (lines 12–20). The primary adds the destination-specific `payment_data` path, limits and field-by-surface REST distinction (raw lines 9-26, raw line 83). Preserve the limits of the Charge Create prose and REST rows and the absence of a preexisting destination-payment mutation guarantee. Keep separate Transfer metadata and ordinary Intent-to-Charge metadata attribution intact. Linked references serve as navigation only."
+  }
+}

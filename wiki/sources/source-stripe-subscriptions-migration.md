@@ -23,6 +23,12 @@ Overview and decision matrix for migrating subscriptions to Stripe Billing from 
 2. Migrate customer + payment data (PAN import from external processor, or PAN copy for Stripe-to-Stripe)
 3. Import subscriptions via toolkit
 
+- [[raw/stripe-get-started-data-migrations-pan-copy-self-serve-2026-11-07]] — Dated self-serve payment-data copy navigation.
+
+- [[source-stripe-get-started-data-migrations-pan-import#November 2026 Stripe PAN data import]] — Stripe migration intake, transfer process and mapping scope.
+
+- [[source-stripe-get-started-data-migrations-supplementary-data#Encrypt PCI supplementary data]] — Supplementary migration data protection and authorized status workflow.
+
 ## Decision Matrix
 
 | Data location | Source | Steps |
@@ -35,6 +41,14 @@ Overview and decision matrix for migrating subscriptions to Stripe Billing from 
 ## Related Pages
 
 - [[stripe-subscriptions]] — concept page
+
+- [[raw/stripe-billing-subscriptions-migrate-subscriptions-2026-11-07]] — November migration hub for the distinct Stripe and external migration flows.
+
+- [[source-stripe-connect-migrate-to-stripe#November 2026 Connect migration to Stripe]] — Dated platform and connected-account migration guide.
+
+- [[source-stripe-get-started-data-migrations-overview#November 2026 Stripe data migration planning]] — Cross-flow data migration sequencing, mapping and shared responsibility.
+
+- [[source-stripe-get-started-data-migrations-payment-method-imports#November 2026 Stripe payment method imports]] — Managed payment-method import requirements and method-specific mappings.
 
 ## Raw Sources
 

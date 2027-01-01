@@ -46,3 +46,6 @@ The canonical root capture lists Checkout, Direct API, and mobile iOS, Android, 
 ## Related raw API references
 
 - [[raw/stripe-payments-grabpay-accept-a-payment-2026-11-07|stripe-payments-grabpay-accept-a-payment-2026-11-07]] — 2026-11-07 canonical variant index only; navigation reference, not factual payment-behavior evidence.
+
+- [[raw/stripe-js-payment-intents-confirm-grabpay-payment-2026-11-07]] — November 2026 raw reference — Confirm a GrabPay payment.
+

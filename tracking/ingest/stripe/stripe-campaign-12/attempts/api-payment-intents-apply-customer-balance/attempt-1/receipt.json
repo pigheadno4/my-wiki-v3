@@ -1,0 +1,81 @@
+{
+  "job_id": "api-payment-intents-apply-customer-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/apply_customer_balance",
+  "raw_path": "raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07.md",
+  "raw_sha256": "443932feb1b53d766f31f98c791dd05dae4b12ff44a84c63b926b4058666e5fc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    },
+    {
+      "start": 50,
+      "end": 97
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Manually reconcile the remaining amount for a `customer_balance` PaymentIntent.",
+      "location": "raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07.md:7"
+    },
+    {
+      "text": "If the PaymentIntent was created by an Invoice, the full amount of the PaymentIntent is applied regardless of this parameter.",
+      "location": "raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07.md:86"
+    },
+    {
+      "text": "The maximum amount is the amount of the PaymentIntent.",
+      "location": "raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07.md:88"
+    },
+    {
+      "text": "When you omit the amount, it defaults to the remaining amount requested on the PaymentIntent.",
+      "location": "raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07.md:90"
+    },
+    {
+      "text": "Returns a PaymentIntent object.",
+      "location": "raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07.md:97"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root routing for the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 21-24 and 306-312",
+      "finding": "Routes Payment Intents and bank-transfer reconciliation, including the cash-balance layer."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "lines 15-49",
+      "finding": "Existing placement for manual API flow, omitted amount, example currency, identity and event distinctions. Carefully separates Dashboard partial invoice funding."
+    },
+    {
+      "path": "wiki/sources/source-stripe-bank-transfers-accept-payment.md",
+      "scope": "lines 18-22 and 38-41",
+      "finding": "Covers cash funding and partial/success outcome states, while its November capture only indexes variants."
+    },
+    {
+      "path": "wiki/concepts/stripe-bank-transfers.md",
+      "scope": "lines 115-124",
+      "finding": "Routes manual cash-balance reconciliation and distinguishes an actual succeeded intent from partial funding."
+    }
+  ],
+  "findings": [
+    "POST /v1/payment_intents/:id/apply_customer_balance manually applies cash balance to an existing customer_balance PaymentIntent and returns a PaymentIntent. The object ID is required. Currency is marked optional and, when supplied, must be a supported lowercase ISO code.",
+    "Optional amount is a positive integer in smallest units, capped at the amount of the PaymentIntent, and defaults to the remaining requested amount. For an Invoice-created PaymentIntent, the full Intent amount is applied regardless of the amount parameter.",
+    "The Endive snippet shows automatic methods and 2000 USD minor units in the prerequisite, but the response shows a 1000 USD minor-unit card-only test Intent with null Customer, zero received and requires_payment_method. It cannot demonstrate manual cash application."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing cash-balance reconciliation source already points to the endpoint and omitted amount. The Invoice-created Intent override is actionable and absent from the existing API route, which separately describes partial invoice funding in Dashboard.",
+  "proposed_routing": "Update the existing Customer Balance Reconciliation source under Manual reconciliation and identities with the Invoice-created Intent amount override, optional currency as documented by this endpoint, and test fixture qualification. Cross-link from Payment Intents and Bank Transfers only as needed.",
+  "uncertainties": [
+    "The capture does not specify insufficient-balance errors, caller access, valid states, or actual amount applied under a low-balance Invoice scenario. The response fixture does not match the purpose or setup. The documented invoice-parent rule does not answer how Dashboard partial funding works."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/apply_customer_balance documents manual cash-balance reconciliation of a customer_balance PaymentIntent through POST /v1/payment_intents/:id/apply_customer_balance (raw lines 5-21). It requires the Intent ID and returns a PaymentIntent. A supplied amount is positive in smallest currency units, capped by the PaymentIntent amount. If omitted, it defaults to the remaining requested amount. For an Invoice-created Intent the full Intent amount is applied irrespective of that parameter. Supported lowercase ISO currency is labeled optional (raw lines 80-97). The Endive fixture is test-mode and card-only with zero received and requires_payment_method, differing from the creation prerequisite and documenting no successful reconciliation (raw lines 13-21, 26-50 and 63-78). Insufficient-balance errors, state constraints and actual application in a low-balance case are unspecified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment_intents/apply_customer_balance. The existing Customer Balance Reconciliation source already identifies this API and omitted-amount default alongside a distinct Dashboard partial invoice path. Add the endpoint's factual Invoice-created override and amount cap, and scope the guide's example currency separately from the optional currency label (raw lines 82-97). Route from Bank Transfers and Payment Intents. The currency links navigate to supported values rather than proving availability. Preserve the scope of the Invoice-created Intent branch and the unproven outcome of the mismatched test fixture (raw lines 13-21, 26-50 and 63-78)."
+  }
+}

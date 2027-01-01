@@ -96,6 +96,15 @@ The `Stripe` entry point supports asynchronous and synchronous access to:
 | `payment-method-messaging` | Compose BNPL promotional messaging for Affirm, Afterpay/Clearpay, and Klarna | Public preview; amount and currency are required, and configuration can return `NoContent` |
 | `stripecardscan` | Card scan implementation used by Stripe UI surfaces | Direct retained classes are library-group restricted; v23.6 restored card scanning in public preview through Stripe UI |
 
+- [[source-stripe-api-ephemeral-keys-create]] — November 2026 REST API reference for resource-scoped ephemeral key creation, including Identity VerificationSessions.
+- [[source-stripe-api-identity-verification-sessions-create]] — November 2026 backend Identity Session creation reference. Use the Android SDK credential requirements for native presentation.
+
+- [[source-stripe-api-identity-verification-sessions-cancel]] — Server-side VerificationSession cancellation and its lifecycle restrictions.
+
+- [[source-stripe-api-identity-verification-sessions-list]] — Server-side VerificationSession listing for reconciliation, with status filters.
+
+- [[source-stripe-api-identity-verification-sessions-update]] — Server-side VerificationSession update and the states eligible for modification.
+
 ## Migration Landmarks
 
 - `23.0.0` raises the minimum Android API level to 23 and the compile/target SDK to 36. It also updates Kotlin, Compose, Gradle, and Android dependencies.
@@ -266,6 +275,9 @@ The Connect notification banner leaves private preview. Financial Connections an
 - Supporting concepts: [[stripe-inapp-payments]], [[stripe-payment-intents]], [[stripe-3d-secure]], [[stripe-payment-method-messaging-element]], [[stripe-crypto-onramp]]
 
 ## Sources
+
+- [[source-stripe-mobile-android-sources]] — November 2026 guide to the deprecated Android Sources API, covering mandatory migration for existing users, the exclusion of new integrations, threading, redirect handling and webhook-based charge creation.
+
 
 - `raw/github/stripe/stripe-android/snapshots/2026-07-31-dc874ce/manifest.json` - exact-SHA `23.13.1` source capsule
 - `raw/github/stripe/stripe-android/snapshots/2026-07-31-dc874ce/files/README.md` - purpose, capabilities, requirements, installation, and security boundary

@@ -1,0 +1,90 @@
+{
+  "job_id": "api-files-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/files/object",
+  "raw_path": "raw/stripe-api-files-object-2026-11-07.md",
+  "raw_sha256": "0df6b088e856785d0ecc4c0df057d316d6caaf4f43c889b4b1e476af2517da48",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    },
+    {
+      "start": 67,
+      "end": 124
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The file expires and isn’t available at this time in epoch seconds.",
+      "location": "raw/stripe-api-files-object-2026-11-07.md:42"
+    },
+    {
+      "text": "Evidence to submit with a dispute response.",
+      "location": "raw/stripe-api-files-object-2026-11-07.md:69"
+    },
+    {
+      "text": "The size of the file object in bytes.",
+      "location": "raw/stripe-api-files-object-2026-11-07.md:115"
+    },
+    {
+      "text": "Use your live secret API key to download the file from this URL.",
+      "location": "raw/stripe-api-files-object-2026-11-07.md:124"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes PSP-specific sources to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 496–504 and 793–802 with targeted Files search",
+      "finding": "Lists purpose-specific dispute and account verification sources, with no dedicated File object or contents download route."
+    },
+    {
+      "path": "wiki/concepts/disputes.md",
+      "scope": "Lines 110–122",
+      "finding": "Explains how File Upload IDs serve as dispute evidence, without content download/expiry semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "Lines 25–39 and 48–81",
+      "finding": "Evidence types explain dispute_evidence upload and reuse as an ID reference, not the File lifecycle or URL distinctions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acceptable-verification-documents.md",
+      "scope": "Lines 14–24",
+      "finding": "A separate account verification document intake workflow; it does not establish generic File access or who may create public links."
+    },
+    {
+      "path": "raw/stripe-file-upload-2026-11-07.md",
+      "scope": "Lines 1–124 (complete in 1–64 and 65–124)",
+      "finding": "Distinguishes retrieving the File resource from downloading its authorized contents; URL can be non-null only where purpose permits download, with authenticated URL and separately created anonymous File Link guidance."
+    },
+    {
+      "path": "raw/stripe-api-file-links-object-2026-11-07.md",
+      "scope": "Lines 1–50 (complete)",
+      "finding": "Separate File Link object has its own expires_at/expired and publicly accessible download URL."
+    }
+  ],
+  "findings": [
+    "The File object is metadata for an uploaded file, with purpose, size in bytes, nullable type, names, list of links and content URL. The fixture shows dispute_evidence, empty links and a files.stripe.com contents URL.",
+    "The nullable expires_at field gives the epoch-second time the File expires and is unavailable. The primary directs use of a live secret API key for a nullable File contents URL. Its URL is separate from File Link URLs, whose availability and expiry are independently documented.",
+    "The File purpose enum spans dispute evidence, account verification, Stripe Identity artifacts, reporting and Terminal provisioning. Purpose enumeration does not supply an upload size/format/downloadability matrix or imply link eligibility.",
+    "The primary has no operation contract, specific errors, expiry default or post-expiry retention rule. The linked field/purpose docs are further navigation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current wiki gives purpose-specific upload routes but does not let a reader distinguish File resource metadata, a protected contents URL, and public File Links or reason about expiry. The object capture supplies durable access and expiry semantics relevant beyond disputes, and belongs in a grouped Files and File Links source with the separate guide and operation policies.",
+  "proposed_routing": "Add a Files and File Links section or source indexed under Stripe API references. Put File expiry and authenticated contents URL in its object subsection, link the existing Disputes API evidence and Account verification routes, and link the File Link object separately for public access and link expiry.",
+  "uncertainties": [
+    "The object says live secret key, while the guide’s contents section uses broader Stripe API keys wording without resolving test-mode download scope. Do not inherit browser-upload or File retrieval credentials for contents access.",
+    "The object does not enumerate which purposes permit contents downloads or public links, expiry defaults, URL availability per mode or status codes.",
+    "The example does not establish that this particular File or contents URL is currently available or that an upload, download or dispute submission succeeded."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/files/object defines an uploaded file's resource metadata and identity (raw lines 30-39), and shows a dispute_evidence PNG with an empty links collection and a contents URL (raw lines 9-28). The nullable expires_at gives when the File becomes unavailable in epoch seconds, and nullable links points to File Links associated with it (raw lines 41-48). The purpose enum covers evidence, verification, reporting and Terminal use cases (raw lines 50-112). Size is in bytes; type and content URL are nullable, and the reference directs using a live secret key to download contents from that URL (raw lines 114-124). The separate upload guide describes authenticated content download only for eligible purposes and distinguishes publicly accessible File Links. The primary provides no per-purpose permissions, allowed formats, expiry defaults, version, failure contract or successful runtime download. The Stripe Disputes API is the existing use-case route for evidence upload IDs, with a separate Files coverage gap.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/files/object. Follow wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-disputes-api.md for evidence-file context. Add a general Files and File Links entry for the distinct File expiry, secret-key content URL and separate links list (raw lines 41-48, raw lines 120-124), because dispute/account document workflows do not cover those access decisions. Linked purpose and File Link docs are navigation beyond the object attributes (raw lines 47-51). Keep raw policy locators for the purpose enum (raw lines 50-112) and avoid extrapolating enumeration to file-size or download eligibility. The separate guide and File Link capture qualify the title and distinction between resource retrieval, authenticated contents and public links. Test-mode credentials, per-purpose current download eligibility, status/error outcomes and any executed download remain unverified."
+  }
+}

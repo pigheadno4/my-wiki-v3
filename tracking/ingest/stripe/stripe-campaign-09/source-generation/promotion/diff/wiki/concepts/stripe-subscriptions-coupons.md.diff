@@ -1,0 +1,30 @@
+--- wiki/concepts/stripe-subscriptions-coupons.md
++++ wiki/concepts/stripe-subscriptions-coupons.md
+@@ -15,7 +15,7 @@
+ stripe.coupons.create({ duration: 'once'|'forever'|'repeating', percent_off|amount_off, ... })
+ ```
+ 
+-- Only `name` editable after creation
++- The subscription guide describes `name` as the editable field. The 2026-11-07 [Update Coupon API reference](https://docs.stripe.com/api/coupons/update) also lists `metadata` and amount-based `currency_options`; its prose calls base `currency`, `duration`, and `amount_off` immutable. See [[source-stripe-subscriptions-coupons#Update a coupon API]].
+ - `applies_to`: restrict to specific product IDs
+ - `max_redemptions`: coupon limit across all customers; direct coupon applications and promotion-code redemptions both consume that coupon's counter. `redeem_by`: expiration. See [[source-stripe-subscriptions-coupons]] (2026-11-07 lines 209–215).
+ - Deleting prevents future use but doesn't remove existing discounts
+@@ -25,6 +25,8 @@
+ - `repeating` — `duration_in_months` months
+ - `forever` — all invoices indefinitely
+ - Backdating: duration counts from backdate start date, not API call time
++
++- [[source-stripe-subscriptions-coupons#Create a coupon API]] — 2026-11-07 Create API reference for amount and currency inputs, duration, and redemption deadline.
+ 
+ ## Promotion Codes
+ 
+@@ -44,6 +46,9 @@
+ - `discounts: ""` clears all
+ - Updating discounts alone creates neither prorations nor an invoice. A separate billable current-cycle change, such as a quantity or price change, can trigger proration; if combined in the same call, the proration uses the updated discount state. See [[source-stripe-subscriptions-coupons]] (2026-05-13 lines 583–587; 2026-11-07 lines 499–503).
+ 
++- [[source-stripe-subscriptions-coupons#Delete a Customer's applied discount]] — 2026-11-07 REST reference for Customer-level discount removal and the no-discount error.
++- [[source-stripe-api-discounts-object]] — 2026-11-07 Discount object reference for array expansion and the distinct Checkout, invoice, and subscription fields.
++
+ ## Apply via Checkout
+ 
+ ```js

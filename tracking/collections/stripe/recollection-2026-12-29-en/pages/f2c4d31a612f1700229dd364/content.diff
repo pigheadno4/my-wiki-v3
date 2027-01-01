@@ -1,0 +1,94 @@
+--- raw/stripe-connect-multi-currency-settlement-2026-11-07.md
++++ raw/stripe-connect-multi-currency-settlement-2026-12-29.md
+@@ -4,7 +4,11 @@
+ Available in: EU, GB, CH, NO, LI, SG, HK, AU, US
+ If you’re a direct Stripe Dashboard user, [configure multi-currency settlement](https://docs.stripe.com/payouts/multi-currency-settlement.md) capabilities on your own account.
+ 
+-Enable your connected accounts to receive and pay out funds in up to 18 currencies instead of automatically converting funds to their default currency.
++Enable connected accounts to withdraw funds to an external bank account in the currency they were settled in, or use the [instant currency conversion API](https://docs.stripe.com/api/v2/money-management/currency-conversions/create.md?api-version=preview) to enable them to convert money directly on your platform.
++
++> #### Connected accounts in different regions
++> 
++> If you want to pay out funds to connected accounts that aren’t in the same region as your platform, you must use *cross-border payouts* (Lets Connect platforms in certain regions transfer funds to a connected account in a different region using the account's local currency) or [Global Payouts](https://docs.stripe.com/global-payouts.md).
+ 
+ ## Enable multi-currency settlement for your connected accounts
+ 
+@@ -16,18 +20,27 @@
+ 
+ 2. After you enable access to multi-currency settlement, a connected account can settle in a non-primary currency by adding a balance or external account in that currency:
+ 
+-   - A connected account with access to the full Stripe Dashboard or Express Dashboard can add a non-primary currency balance by clicking **Add settlement currency** on the [Balances page](https://dashboard.stripe.com/balance/overview).
++   - Your connected accounts with access to the full Stripe Dashboard can add a non-primary currency balance by clicking **Add settlement currency** on the [Balances page](https://dashboard.stripe.com/balance/overview).
++   - Your connected accounts with access to the [balances embedded component](https://docs.stripe.com/connect/supported-embedded-components/balances.md#currency-management) or the Express Dashboard can select **Manage currencies** to choose supported settlement currencies. [Request access](https://docs.stripe.com/connect/supported-embedded-components/balances.md#request-currency-management-access) to enable settlement currency management for your platform.
+    - A connected account can add a non-primary currency external account in the following ways:
+      - During onboarding
+      - In their Dashboard [Payout settings](https://dashboard.stripe.com/settings/payouts)
+      - In the [Account Management embedded component](https://docs.stripe.com/connect/supported-embedded-components/account-management.md)
+ 
+-   For connected accounts without access to a Stripe-hosted Dashboard, the platform can add a non-primary settlement currency on their behalf:
++   You can also add a non-primary settlement currency on behalf of your connected accounts:
+ 
+    - Add a non-primary currency external account using the API by [creating an ExternalBankAccount object](https://docs.stripe.com/api/external_account_bank_accounts/create.md).
+-   - Add a non-primary currency external account from the [Connected account details page](https://dashboard.stripe.com/test/connect/accounts/overview).
++   - From the [Connected accounts](https://dashboard.stripe.com/connect/accounts) page of the Dashboard, select the account, then add an external account in a non-primary currency.
+    - Add and remove settlement currencies programmatically with the [settlement_currencies](https://docs.stripe.com/api/balance-settings/update.md?api-version=2026-10-28.preview#update_balance_settings-payments-settlement_currencies) parameter on the Balance Settings API.
+    - Inspect `settlement_currencies` on the [Balance Settings object](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview) to see which currencies are currently enabled on that account.
++
++### View or change the default settlement currency
++
++Adding a settlement currency doesn’t change the account’s default currency. To view the account’s current default currency, retrieve the [Balance Settings object](https://docs.stripe.com/api/balance-settings/retrieve.md) and inspect `payments.default_settlement_currency`.
++
++You can use the Accounts API to [update the default_currency](https://docs.stripe.com/api/accounts/update.md#update_account-default_currency) for your connected accounts without access to a Stripe-hosted Dashboard.
++
++Connected accounts with access to the Express Dashboard or full Stripe Dashboard can change their default currency in their Dashboard.
+ 
+ ## Monetize multi-currency settlement for your connected accounts
+ 
+@@ -42,7 +55,7 @@
+ 
+ If you include costs in payment application fees, each `PaymentIntent` supports one application fee. Setting `application_fee_amount` through the API overrides application-fee pricing configured in the platform pricing tool.
+ 
+-### Pass costs to connected accounts (Private preview)
++### Pass costs to connected accounts  (Private preview)
+ 
+ Use the [platform pricing tool](https://docs.stripe.com/connect/platform-pricing-tools.md) to configure cost passthrough. [Request access](https://docs.stripe.com/connect/cost-passthrough.md#request-access) to the private preview.
+ 
+@@ -74,26 +87,10 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=10000 \
+   -d currency=eur \
+   -d application_fee_amount=400
+-```
+-
+-## Embedded currency management (Private preview)
+-
+-You can allow connected accounts to receive, settle, and convert currencies, including [instant currency conversion](https://docs.stripe.com/treasury/convert-funds.md#instant-currency-conversion-for-connect), through the [Express Dashboard](https://docs.stripe.com/connect/express-dashboard.md#balance) or [Balances embedded component](https://docs.stripe.com/connect/supported-embedded-components/balances.md).
+-
+-### Get access to embedded currency management
+-
+-Enter your email to request access to the private preview.
+-
+-```bash
+-curl https://docs.stripe.com/preview/register \
+-  -X POST \
+-  -H "Content-Type: application/json" \
+-  -H "Referer: https://docs.stripe.com/connect/multi-currency-settlement" \
+-  -d '{"email": "EMAIL", "preview": "connect_currency_management_preview"}'
+ ```
+ 
+ ## Disable multi-currency settlement for your connected accounts
+@@ -112,7 +109,9 @@
+ 
+ While your platform has multi-currency settlement enabled, eligible connected accounts can configure settlement in all [currencies that are supported in their region](https://docs.stripe.com/payouts/multi-currency-settlement.md#multicurrency-settlement-fees).
+ 
+-An account must be in the same region as your platform to use this feature, but it doesn’t need to be in the same country. For example, if your platform is in Australia, the connected account must also be in Australia. If your platform is in the EEA, the connected account can be in any EEA country.
++A connected account must be in the same region as your platform to use multi-currency settlement, but it doesn’t need to be in the same country. For example, a platform in the United Kingdom can support a connected account in Switzerland. However, a platform in Australia can’t support a connected account in Switzerland.
++
++For multi-currency settlement, Stripe treats EU countries, the United Kingdom, Switzerland, Norway, Liechtenstein, and Gibraltar as one region.
+ 
+ ## See also
+ 

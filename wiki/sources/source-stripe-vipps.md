@@ -2,14 +2,33 @@
 title: "Stripe: Vipps Payments"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/vipps"
 raw_files:
+  - "stripe-payments-vipps-2026-12-29.md"
   - "stripe-payments-vipps-2026-11-07.md"
   - "stripe-vipps-2025.md"
 tags: [stripe, wallets, vipps, norway, nok, card-wallet, private-preview, connect, disputes, refunds]
 ---
+
+## December 29, 2026 · Vipps payments
+
+Stripe’s December 29, 2026 overview describes a public preview for B2C businesses accepting customer-authorized, one-time Vipps payments from customers in Norway. Customers approve each payment in the Vipps app, and Stripe immediately reports success or failure.
+
+- Check account eligibility, prohibited business categories and merchant category codes before enabling Vipps. Presentment supports DKK, EUR, GBP, NOK, SEK and USD. The payout bank account’s settlement currency determines the minimum, including after conversion. NOK settlement requires at least 3.00 NOK.
+- Checkout excludes subscription and setup modes. One-time Payment Links can be created in the Dashboard or through the API. Manual and partial capture are supported. Multiple captures against one authorization require separate private-preview access through Stripe support.
+
+> [!warning] Contradiction
+> The overview excludes subscriptions from the public preview, but the Billing table marks subscriptions supported only with `send_invoice`. The guide explicitly documents one-off Hosted Invoice Page payments with customer approval for each invoice. It excludes automatic off-session collection and the Customer Portal. The table alone does not establish subscription eligibility.
+
+On November 7, 2026, Stripe described a private preview requiring `vipps_preview=v1`, listed 29 business locations and NOK presentment, and limited Payment Links to API creation (lines 13–23, 57–109). On December 29, 2026, it describes a public preview for one-time payments, lists 37 business locations and six presentment currencies, and includes Dashboard-created one-time links (lines 9–22, 27–29, 66–83, 182–183). Both captures retain Norwegian customer scope, app approval, immediate outcome reporting, manual capture and Checkout’s subscription and setup exclusions (November lines 9–19, 49–51, 98, 114 and December lines 11, 74–80, 95–98, 183).
+
+Evidence — [[raw/stripe-payments-vipps-2026-12-29|Vipps payments, December 29]] · December 29, 2026 lines 9–22, 27–83, 85–106, 154–183 and 209–241 cover preview scope, eligibility, currencies, capture, product limits, authorization and activation.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -45,6 +64,8 @@ Stripe processes BankAxept-branded cards through Visa or Mastercard because the 
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-vipps-2026-12-29|December 29, 2026 · Vipps payments]]
 
 - [[raw/stripe-payments-vipps-2026-11-07|November 7, 2026 Vipps product overview]] — full capture with the access request and revised demo pointer.
 - [[raw/stripe-vipps-2025|May 8, 2026 Vipps product overview]] — full prior capture with the original local MP4 pointer in **Payment flow**.

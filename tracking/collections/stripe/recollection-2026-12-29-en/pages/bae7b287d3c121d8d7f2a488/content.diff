@@ -1,0 +1,54 @@
+--- raw/stripe-data-access-data-in-warehouse-2026-11-07.md
++++ raw/stripe-data-access-data-in-warehouse-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Learn what you can do with Data Pipeline.
+ 
+-[Data Pipeline](https://dashboard.stripe.com/settings/stripe-data-pipeline) allows you to send all your Stripe data to a variety of data storage destinations without writing code. This lets you centralize your Stripe data with other business data to help close your books and get more detailed business insights. If you have questions regarding support for your data destination, contact [Stripe support](https://support.stripe.com/contact/email?topic=third_party_integrations&subject=Stripe%20Data%20Pipeline%20%28SDP%29).
++[Stripe Data Pipeline](https://dashboard.stripe.com/settings/stripe-data-pipeline) syncs Stripe data to Postgres, a data warehouse, or cloud storage without writing code. Use it to query API-resource data for your application or combine reporting data with other business data for financial analysis. The available datasets, schema, and update timing depend on the sync model you choose. If you have questions about support for your data destination, contact [Stripe support](https://support.stripe.com/contact/email?topic=third_party_integrations&subject=Stripe%20Data%20Pipeline%20%28SDP%29).
+ 
+ With Data Pipeline, you can:
+ 
+@@ -37,7 +37,7 @@
+ 
+ | Schema name | Description |
+ | --- | --- |
+-| `STRIPE` | Data populated from *live mode* (Use this mode when you’re ready to launch your app. Card networks or payment providers process payments) |
++| `STRIPE` | Data populated from *live mode* (Use this mode when you're ready to launch your app in production. Live mode processes real payments) |
+ | `STRIPE_TESTMODE` | Data populated from *sandboxes* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes) |
+ 
+ If you share data from multiple Stripe accounts with the same data warehouse, you can identify these separately. Every table has a `merchant_id` column, which allows you to filter the data by account.
+@@ -59,13 +59,13 @@
+ 
+ | date | order_no | stripe_txn_no | customer_name | price | items |
+ | --- | --- | --- | --- | --- | --- |
+-| 11/6/2026 | 1 | bt_xcVXgHcBfi83m94 | Jenny Rosen | 5 | 1 book |
++| 12/29/2026 | 1 | bt_xcVXgHcBfi83m94 | Jenny Rosen | 5 | 1 book |
+ 
+ In Stripe, the `balance_transactions` table contains the following information, but lacks proprietary data regarding customer names and items purchased:
+ 
+ | id | amount | available_on | fee | net | automatic_transfer_id |
+ | --- | --- | --- | --- | --- | --- |
+-| bt_xcVXgHcBfi83m94 | 500 | 11/6/2026 | 50 | 450 | po_rC4ocAkjGy8zl3j |
++| bt_xcVXgHcBfi83m94 | 500 | 12/29/2026 | 50 | 450 | po_rC4ocAkjGy8zl3j |
+ 
+ To access your proprietary data alongside your Stripe data, combine the `orders` table with Stripe’s `balance_transactions` table:
+ 
+@@ -85,7 +85,7 @@
+ 
+ | date | order_no | Stripe_txn_no | amount | fee | automatic_transfer_id |
+ | --- | --- | --- | --- | --- | --- |
+-| 11/6/2026 | 1 | bt_xcVXgHcBfi83m94 | 500 | 50 | po_rC4ocAkjGy8zl3j |
++| 12/29/2026 | 1 | bt_xcVXgHcBfi83m94 | 500 | 50 | po_rC4ocAkjGy8zl3j |
+ 
+ ## Datasets 
+ 
+@@ -97,7 +97,7 @@
+ 
+ You can use a sandbox, which is a risk-free environment, to test Data Pipeline functionality. With a sandbox, you can assess data synchronization without affecting your live production data. During testing, any free trial of Data Pipeline remains unaffected, ensuring you’re never billed for sandbox activities.
+ 
+-To view sandbox data, access the `TESTMODE` schema, and filter by your specific sandbox merchant ID. This setup allows you to analyze your test data alongside your existing analytics without financial implications. For more information on setting up and managing sandboxes, see [Sandboxes](https://docs.stripe.com/sandboxes.md).
++To view sandbox data, access the `STRIPE_TESTMODE` schema, and filter by your specific sandbox merchant ID. This setup allows you to analyze your test data alongside your existing analytics without financial implications. For more information on setting up and managing sandboxes, see [Sandboxes](https://docs.stripe.com/sandboxes.md).
+ 
+ ## Turn off Data Pipeline 
+ 

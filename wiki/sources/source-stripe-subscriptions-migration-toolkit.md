@@ -2,13 +2,33 @@
 title: "Stripe — Billing Migration Toolkit"
 type: source
 date_ingested: 2026-11-08
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit"
 raw_files:
+  - "stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29.md"
   - "stripe-billing-subscriptions-import-subscriptions-toolkit-2026-11-07.md"
   - "stripe-subscriptions-migration-toolkit-2026.md"
 tags: [stripe, subscriptions, migration, billing-toolkit, csv, subscription-schedule, pan-import]
 ---
+
+## December 29, 2026 · Migrate subscriptions to Stripe Billing using toolkit
+
+The Stripe Dashboard Billing migration toolkit schedules subscriptions from a third-party system, a home-grown system or another Stripe account using a validated CSV. For backdated service, you can suppress prorations or bill them on the initial invoice when the schedule starts.
+
+- Set `start_date` at least 24 hours after upload, or 1 hour in a sandbox. Keep `backdate_start_date` in the past. To bill historical service, set it to the beginning of the period to charge and use `create_prorations`. The toolkit excludes `always_invoice`. With `none`, other invoice charges can still apply.
+- Automatic collection requires a customer default payment source by the first billing date even if you bypass upload validation. `send_invoice` requires a customer email and `days_until_due` instead.
+
+> [!warning] Contradiction
+> The Basic add-on example describes 20 USD but puts 50 in `add_invoice_items.0.amount` (lines 301–308). Verify the intended one-time amount in major currency units. For recurring charges alone, omit or leave blank all three `add_invoice_items.0.*` fields (lines 484–488).
+
+On 2026-11-07, all three templates and the full specification required `none` with `backdate_start_date`, although the past-due example paired a backdate with `create_prorations` (lines 60, 92, 130, 377–383, 500). On 2026-12-29, the field definitions retain the past-date requirement and refer readers to billing options. The paid mid-cycle example now explains how to charge for backdated time or suppress those prorations, while its CSV row still uses `none` (lines 60, 92, 130, 348–357, 480). The omitted or blank toolkit default remains `none` (November line 497, December line 477).
+
+Evidence — [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29|Migrate subscriptions to Stripe Billing using toolkit, December 29]] · Lines 147–190 cover validation and scheduling. Lines 348–371 cover paid and past-due mid-cycle migrations. Lines 449–454 and 477–488 give CSV prerequisites and billing fields.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -62,6 +82,8 @@ Validation errors include invalid dates, too-early `start_date`, missing require
 - [[source-stripe-subscriptions-migration]] — migration overview
 
 ## Raw Sources
+
+- [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29|December 29, 2026 · Migrate subscriptions to Stripe Billing using toolkit]]
 
 - [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-11-07|Billing migration toolkit, captured 2026-11-07]]
 - [[raw/stripe-subscriptions-migration-toolkit-2026|Billing migration toolkit, captured 2026-05-12]]

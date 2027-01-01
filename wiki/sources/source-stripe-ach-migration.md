@@ -2,13 +2,30 @@
 title: "Stripe: Migrating to New ACH Direct Debit APIs"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/ach-direct-debit/migrating-to-new-apis"
 raw_files:
+  - "stripe-payments-ach-direct-debit-migrating-to-new-apis-2026-12-29.md"
   - "stripe-payments-ach-direct-debit-migrating-to-new-apis-2026-11-07.md"
   - "stripe-ach-migration-2025.md"
 tags: [stripe, ach, us-bank-account, migration, legacy, payment-intents, checkout-sessions, mandates, webhooks]
 ---
+
+## December 29, 2026 · Migrating to new ACH Direct Debit APIs
+
+Stripe requires integrations creating legacy ACH Direct Debit payments to migrate to `Payment Intents` or `Checkout Sessions`. For Checkout, use the asynchronous payment events to determine the debit outcome because `checkout.session.completed` records authorization while `payment_status` is `unpaid`.
+
+- Stripe recommends `Checkout Sessions` for common workflows. Choose `Payment Intents` for a custom flow or to reuse saved Tokens API `BankAccount` objects as `PaymentMethod` objects. Create mandates before reuse. Both APIs require an active mandate to initiate payment.
+- Enable ACH Direct Debit, integrate and test, gradually move payments, then remove the legacy integration. Update manually specified payout or Connect transfer balance types to `source_type=card`. For separate charges and transfers using `source_transaction`, wait for `charge.updated` before creating the transfer.
+
+On 2026-11-07, Stripe mapped Checkout success to `checkout.session.completed` and listed no failure equivalent, describing retries on the same Session until expiry (lines 88–89). On 2026-12-29, it maps success and failure to `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, clarifies that completion means authorization with `payment_status` still `unpaid`, and specifies `checkout.session.expired` instead if the customer does not complete the Session before expiry (lines 73–74). The Payment Intents mappings and continued delivery of both Charge outcome events are unchanged.
+
+Evidence — [[raw/stripe-payments-ach-direct-debit-migrating-to-new-apis-2026-12-29|Migrating to new ACH Direct Debit APIs, December 29]] · 2026-12-29 lines 9–11, 27–51, 59–63, 65–76 and 78–86. See Webhook differences, especially lines 73–74.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -59,6 +76,8 @@ The guide identifies legacy ACH on a Charge by `payment_method_details.type: ach
 - [[source-stripe-ach-migrate-bank-accounts]] — saved BankAccount reuse and mandate acknowledgment
 
 ## Raw Sources
+
+- [[raw/stripe-payments-ach-direct-debit-migrating-to-new-apis-2026-12-29|December 29, 2026 · Migrating to new ACH Direct Debit APIs]]
 
 - [[raw/stripe-payments-ach-direct-debit-migrating-to-new-apis-2026-11-07|2026-11-07 migration guide]]
 - [[raw/stripe-ach-migration-2025|2026-05-02 earlier migration guide]]

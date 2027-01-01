@@ -1,0 +1,90 @@
+{
+  "job_id": "api-invoices-attach-payment",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/attach_payment",
+  "raw_path": "raw/stripe-api-invoices-attach-payment-2026-11-07.md",
+  "raw_sha256": "6b0f65efed7f90bab1e2bff53f0e90c1def8a83a467b5b629570a6633db16397",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    },
+    {
+      "start": 58,
+      "end": 112
+    },
+    {
+      "start": 113,
+      "end": 166
+    },
+    {
+      "start": 167,
+      "end": 214
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Attaches a PaymentIntent or an Out of Band Payment to the invoice, adding it to the list of `payments`.",
+      "location": "raw/stripe-api-invoices-attach-payment-2026-11-07.md:7"
+    },
+    {
+      "text": "When the invoice is fully paid, the invoice’s status becomes `paid`.",
+      "location": "raw/stripe-api-invoices-attach-payment-2026-11-07.md:9"
+    },
+    {
+      "text": "If the PaymentIntent’s status is already `succeeded` when it’s attached, it’s credited to the invoice immediately.",
+      "location": "raw/stripe-api-invoices-attach-payment-2026-11-07.md:11"
+    },
+    {
+      "text": "The ID of the PaymentRecord to attach to the invoice.",
+      "location": "raw/stripe-api-invoices-attach-payment-2026-11-07.md:210"
+    },
+    {
+      "text": "Returns the invoice object that the payment was attached to.",
+      "location": "raw/stripe-api-invoices-attach-payment-2026-11-07.md:214"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe providers through stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1018–1027 and attachment search",
+      "finding": "Routes invoice payment read, object and list references but no attachment contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-payment.md",
+      "scope": "Lines 13–36",
+      "finding": "Covers mappings and read routes plus allocation-event scope; it does not establish when an attached existing PaymentIntent credits the invoice."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-payment-list.md",
+      "scope": "Lines 13–28",
+      "finding": "Preserves allocation status versus invoice state and how to read the full collection."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "Lines 14–35",
+      "finding": "Out-of-band invoice payments are a use case and distinct from on-Stripe payment execution. The source does not specify this attachment call."
+    }
+  ],
+  "findings": [
+    "The Invoice attach operation documents adding a PaymentIntent or out-of-band payment. Request lists a required invoice ID and optional payment_intent and payment_record IDs.",
+    "Credit is applied when an attached PaymentIntent succeeds, or immediately if already succeeded. Only full Invoice payment makes the Invoice paid.",
+    "The test fixture shows a paid allocation with 2000 paid but an open Invoice with zero amount_paid and 1299 remaining. This does not demonstrate application of the prose timing or whole-Invoice transition."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Invoice Payments sources cover reading allocated payments and separate states. This mutation supplies when attached PaymentIntent amounts increase invoice payment totals, and the separate PaymentRecord target and inconsistent example need explicit scope.",
+  "proposed_routing": "Add a dated Attach a payment to an Invoice source under the grouped Invoice API routes, linked from source-stripe-api-invoice-payment and source-stripe-payment-records. Surface the conditional transition and sample tension beside the existing allocation-state guidance.",
+  "uncertainties": [
+    "No allowed invoice pre-state, exact failure contract, selector combination rule, PaymentRecord credit timing or overpayment handling is specified by this capture.",
+    "Partial payments is a navigation target. The fixture does not reconcile allocation and Invoice amounts and is not execution proof."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoices/attach_payment documents adding a PaymentIntent or out-of-band payment to an Invoice's payments list. An attached PaymentIntent credits the Invoice and increases amount_paid on success, immediately if already succeeded when attached. The Invoice is paid once fully paid (raw lines 5-13). An authenticated Endive POST example passes the PaymentIntent ID and expands payments (raw lines 15-34). The Invoice ID is required; both the payment_intent and payment_record selectors are individually labeled optional. The return is the Invoice (raw lines 201-214). The test fixture shows a paid InvoicePayment with 2000 paid while the Invoice shows open, amount_paid zero and 1299 remaining (raw lines 43-48, raw line 134, raw lines 145-170 and raw lines 178-188). It does not reconcile those figures or document allowed pre-states, failure cases, selector combinations or PaymentRecord timing.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/attach_payment. wiki/index.md → wiki/stripe-index.md reaches the Invoice Payments overview, list and object sources and the Payment Records route. Those give read, allocation and out-of-band tracking context. The factual gap is the explicit attachment mutation and its immediate or later credit timing for a PaymentIntent, followed by a whole-Invoice paid transition only when fully paid (raw lines 5-11 and raw lines 201-214). Preserve the separate selectors and the inconsistent test fixture without deriving application or settlement guarantees (raw lines 43-48 and raw lines 145-188). The Partial payments link is navigation at raw line 13."
+  }
+}

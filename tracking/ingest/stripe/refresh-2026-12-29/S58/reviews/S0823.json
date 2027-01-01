@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S0823",
+    "stage": "source",
+    "raw_sha256": "d0878d63b472a9c2c5cae9cffd04aa3ab977f9f30fc0baeac5a52e34a54780b1",
+    "result_sha256": "8703879ac5631a592cdbf297e77baafb83aa0425583e4f46572c9d33990b316f",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0823",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-tax-rates-object.md",
+    "canonical_url": "https://docs.stripe.com/api/tax_rates/object",
+    "raw_path": "raw/stripe-api-tax-rates-object-2026-12-29.md",
+    "raw_sha256": "d0878d63b472a9c2c5cae9cffd04aa3ab977f9f30fc0baeac5a52e34a54780b1",
+    "concept": "stripe-tax",
+    "source_baseline": "4b57320d595d309423c8aae410447816645bd13cdfe92c40960f568e3174a85b",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0823",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Tax Rate Object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/tax_rates/object\"\nraw_files:\n  - \"stripe-api-tax-rates-object-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-stripe-tax-new-tax-types-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-10-28-tax-retail-delivery-fee-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-11-20-service-tax-2026-11-07.md\"\n  - \"stripe-api-tax-rates-object-2026-11-07.md\"\ntags: [stripe, tax, tax-rates, api]\n---\n\n## December 29, 2026 · The Tax Rate object\n\nRead `rate_type` as `percentage` for every Tax Rate created outside Stripe Tax. For rates created by Stripe Tax, it can be `null` when no tax applies to the location.\n\n- `active` defaults to `true`. Inactive rates cannot be used for new applications or Checkout Sessions, but subscriptions and invoices already using them retain them.\n- With `automatic_tax[enabled]=true`, `effective_percentage` reflects product taxability and the user’s registration to collect tax in the jurisdiction. `percentage` includes the statutory rate of non-taxable jurisdictions.\n\nOn November 7, 2026, `livemode` described live and test modes, and `rate_type` was documented as present only on rates created by Stripe Tax (lines 73–74, 82–89). On December 29, 2026, `livemode` remains `true` for live objects and explicitly covers all other environments, including sandboxes, with `false`. The same `flat_amount` and `percentage` values remain, but the location-based null case is scoped to Stripe Tax rates and all other rates always have `percentage` (lines 73–74, 82–89).\n\nEvidence — [[raw/stripe-api-tax-rates-object-2026-12-29|The Tax Rate object, December 29]] · Attributes, lines 36–37, 51–58, 63–64, 73–74 and 79–89. The `tax_type` enum is at lines 94–179.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] Tax Rate object describes inclusive or exclusive tax and whether the rate is active. `active` defaults to true. When false, the rate is unavailable for new applications and Checkout Sessions. It still works for subscriptions and invoices that already use it (raw lines 28–40 and 57–58).\n\n## Automatic tax fields\n\nWith `automatic_tax[enabled]=true`, nullable `effective_percentage` represents the rate actually used given product taxability and whether the user is registered to collect in the jurisdiction. The separate `percentage` field includes the statutory percentage of non-taxable jurisdictions under automatic tax (raw lines 51–52 and 79–80).\n\n`rate_type` appears only on rates created by Stripe Tax. It distinguishes fixed `flat_amount` and `percentage`, and can be null if no tax applies to the location. The nullable `flat_amount` carries the amount and currency for a flat rate. `jurisdiction_level` is null for manually defined rates (raw lines 54–55, 63–71, and 82–89).\n\n### October 2024 Acacia retail delivery fee tax type\n\nThe `2024-10-28.acacia` changelog describes representing retail delivery fees for tangible personal property in Minnesota and Colorado. The REST table adds `retail_delivery_fee` to `tax_type` on Tax Rate Create, Update and the Tax Rate object, on Invoice Add Lines and Update Lines `lines[].tax_amounts[].tax_rate_data`, and in Tax Calculation summary, shipping and calculation-line-item tax breakdown details (changelog raw lines 5–30, 95–102).\n\nThe separate field row adds `flat_amount` and `rate_type` to the Tax Rate object and to [[source-stripe-api-tax-calculations-object#Overview|Tax Calculation]] `tax_breakdown[].tax_rate_details`. The flat-rate addition is scoped to those response fields. The Python enum row also names an individual Invoice Line Item Update input, outside the REST change table's listed operations (changelog raw lines 24–30 and 36–45). See the release's linked jurisdiction guidance for rules beyond the API representation.\n\n### November 2024 Acacia service tax type\n\nThe `2024-11-20.acacia` changelog adds `service_tax` as a `tax_type` value and describes its use for digital products in Malaysia. The REST table lists Tax Rate Create, Update and the object, Invoice Add Lines and Update Lines `lines[].tax_amounts[].tax_rate_data.tax_type`, and the shipping, summary and line-item breakdowns on the [[source-stripe-api-tax-calculations-object#Overview|Tax Calculation]] side (changelog raw lines 5–21, 63–70).\n\nThe REST table also labels a `Tax.Transaction.shipping_cost.tax_breakdown[].tax_rate_details.tax_type` entry. Its link goes to the Tax Calculation object and anchors to the top-level `tax_breakdown`, so it does not independently resolve transaction schema behavior. See the separate [[source-stripe-api-tax-transactions-object#Transaction type and fields|Tax Transaction object]] for navigation. The Python binding additionally lists individual Invoice Line Item Update. The November note gives no new flat-rate fields or jurisdiction-specific eligibility rule (changelog raw lines 21–59).\n\n### September 2026 Endive new Stripe Tax types\n\nThe September 30, 2026 Endive changelog adds three types for US Stripe Tax. The REST table lists two distinct enum changes (raw lines 9–22).\n\n- `digital_excise_tax`, `utility_users_tax`, and `recycling_fee` are added to `tax_rate_details.tax_type` in [[source-stripe-api-tax-calculations-object#Overview|Tax Calculation]] summary, shipping, and line-item tax breakdowns. On the [[source-stripe-api-tax-transactions-object#Transaction type and fields|Tax Transaction]] side, the listed change covers the shipping breakdown.\n- `digital_excise_tax` and `utility_users_tax` are added to Tax Rate Create, Update, and object `tax_type` and to `tax_rate_data.tax_type` for Invoice Add Lines, Invoice Update Lines, and individual Invoice Line Item Update. The row omits `recycling_fee`.\n\nSDK tables vary by language and surface. Direct REST uses `Stripe-Version: 2026-09-30.endive` for the upgrade. The capture gives no jurisdiction-specific collection or reporting obligation, registration eligibility, or Dashboard behavior (raw lines 24–75).\n\n## Display fields and example\n\nThe rate’s `display_name` appears on the customer’s receipt email, PDF, and hosted invoice page. The `jurisdiction` label is used for reporting and can appear on the customer’s invoice. `description` is internal. The object fixture is non-live and leaves `country` and `state` null (raw lines 9–26 and 45–61). See raw lines 94–179 for the full tax-type enum.\n\n## Related Pages\n\n- [[stripe-tax#Manual Tax Rates (Legacy Alternative)]] — automatic and manual rate routes.\n- [[source-stripe-checkout-manual-tax-rates#TaxRate Object]] — manual Checkout rates and their dedicated API sections.\n\n## Related raw API references\n\n- [[raw/stripe-api-tax-rates-2026-11-07|Tax Rates API family]] — operation and event map.\n\n## Raw Sources\n\n- [[raw/stripe-api-tax-rates-object-2026-12-29|December 29, 2026 · The Tax Rate object]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-stripe-tax-new-tax-types-2026-11-07|September 30, 2026 Endive new Stripe Tax types changelog]]\n- [[raw/stripe-changelog-acacia-2024-10-28-tax-retail-delivery-fee-2026-11-07|Retail delivery fee tax type and flat rates, 2024-10-28.acacia]]\n- [[raw/stripe-changelog-acacia-2024-11-20-service-tax-2026-11-07|Service Tax type, 2024-11-20.acacia]]\n- [[raw/stripe-api-tax-rates-object-2026-11-07|Tax Rate object reference, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "When set to `false`, this tax rate cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set.",
+        "location": "L37"
+      },
+      {
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+        "location": "L74"
+      },
+      {
+        "text": "For tax rates created by Stripe Tax, this value can be `null` when no tax applies to the location. For all other tax rates, the value is always `percentage`.",
+        "location": "L83"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0823-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-tax-rates-object#December 29, 2026 · The Tax Rate object|The Tax Rate object]] — December 2026 Stripe Tax Rate object reference for `rate_type` by creator, non-live environments and inactive-rate restrictions.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-tax-rates-object-2026-12-29.md",
+    "raw_sha256": "d0878d63b472a9c2c5cae9cffd04aa3ab977f9f30fc0baeac5a52e34a54780b1",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0823",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The supplied concept contains no stale actionable instruction established by these captures. The source and both standalone answers accurately distinguish the Tax Rate response object from a request operation, preserve inactive-rate exceptions and automatic tax conditions, and correctly compare November 7 and December 29, 2026. Lines 73–74 and 82–89 support the revised non-live environment and creator-specific rate_type semantics without establishing rollout. All three quotes match their current locators. The reciprocal caption accurately identifies the dated chapter and its scope. The local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0823-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:33:30+00:00",
+    "job": "S0823",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a9118670f91088e713a7efcb0a1f2bddee5ae909715e57710a692ab885c03d16",
+    "deadline": 165,
+    "bytes": 55494,
+    "thread_sha256": "a9beefc10b0664aaf5f058b4fb4e981373fac57f44f68c919cb69a6f05c6455d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21616,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 195,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:46+00:00",
+    "elapsed": 15.485387333901599,
+    "answer": "35a9204ad35b56d27ac557d34684faf5903408a65ddc44fd390d38fd4186c332"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:33:30+00:00",
+    "job": "S0823",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a9118670f91088e713a7efcb0a1f2bddee5ae909715e57710a692ab885c03d16",
+    "deadline": 165,
+    "bytes": 55494,
+    "thread_sha256": "a9beefc10b0664aaf5f058b4fb4e981373fac57f44f68c919cb69a6f05c6455d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21616,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 195,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:46+00:00",
+    "elapsed": 15.485387333901599,
+    "answer": "35a9204ad35b56d27ac557d34684faf5903408a65ddc44fd390d38fd4186c332"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0823",
+    "attempt": 1,
+    "at": "2026-12-29T15:33:46+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "a90fbfeb61bcf6e96bd7b473cdaa11130b74c52dc5e5e0dcdfa509484d2e298c",
+    "review": "35a9204ad35b56d27ac557d34684faf5903408a65ddc44fd390d38fd4186c332",
+    "reason": "Topic clear. The supplied concept contains no stale actionable instruction established by these captures. The source and both standalone answers accurately distinguish the Tax Rate response object from a request operation, preserve inactive-rate exceptions and automatic tax conditions, and correctly compare November 7 and December 29, 2026. Lines 73–74 and 82–89 support the revised non-live environment and creator-specific rate_type semantics without establishing rollout. All three quotes match their current locators. The reciprocal caption accurately identifies the dated chapter and its scope. The local checks reported no findings, and independent review found no material issues.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 37,
+        "text": "When set to `false`, this tax rate cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set."
+      },
+      {
+        "line": 74,
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+      },
+      {
+        "line": 83,
+        "text": "For tax rates created by Stripe Tax, this value can be `null` when no tax applies to the location. For all other tax rates, the value is always `percentage`."
+      }
+    ],
+    "summary": "Read `rate_type` as `percentage` for every Tax Rate created outside Stripe Tax. For rates created by Stripe Tax, it can be `null` when no tax applies to the location.",
+    "details": "- `active` defaults to `true`. Inactive rates cannot be used for new applications or Checkout Sessions, but subscriptions and invoices already using them retain them.\n- With `automatic_tax[enabled]=true`, `effective_percentage` reflects product taxability and the user’s registration to collect tax in the jurisdiction. `percentage` includes the statutory rate of non-taxable jurisdictions.",
+    "change": "On November 7, 2026, `livemode` described live and test modes, and `rate_type` was documented as present only on rates created by Stripe Tax (lines 73–74, 82–89). On December 29, 2026, `livemode` remains `true` for live objects and explicitly covers all other environments, including sandboxes, with `false`. The same `flat_amount` and `percentage` values remain, but the location-based null case is scoped to Stripe Tax rates and all other rates always have `percentage` (lines 73–74, 82–89).",
+    "locator": "Attributes, lines 36–37, 51–58, 63–64, 73–74 and 79–89. The `tax_type` enum is at lines 94–179.",
+    "caption": "December 2026 Stripe Tax Rate object reference for `rate_type` by creator, non-live environments and inactive-rate restrictions.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference defines the `tax_rate` response object without specifying a request operation. Callers checking whether they can apply a rate should read `active`, which defaults to `true`. A false value bars new applications and Checkout Sessions while preserving use on subscriptions and invoices that already have the rate (lines 28–37). The example shows a non-live, exclusive rate of 16%, while the schema also covers inclusive and fixed-amount rates (lines 9–26, 54–58, 82–89).",
+      "On November 7, 2026, `livemode` mapped live to `true` and test to `false`, and only Stripe Tax rates were documented as having `rate_type` (lines 73–74, 82–89). On December 29, 2026, read `false` as any non-live environment, including a sandbox. Expect `percentage` for rates created outside Stripe Tax. Stripe Tax rates retain the `flat_amount` and `percentage` options and can have `null` when no tax applies to the location (lines 73–74, 82–89). These captures document field semantics without establishing a rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:32:48+00:00",
+    "job": "S0823",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6db0191a17d8fe83dbbbff99a8e5d19c1d6da276f0e60005df20064a7e51faf6",
+    "deadline": 165,
+    "bytes": 49628,
+    "thread_sha256": "b77824c100236532b9ddb487e08480f625bbfa9bf20c0d560e3c992340d305a0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20044,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 689,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:30+00:00",
+    "elapsed": 42.4352602919098,
+    "answer": "f4458068cf15da8385b1381dc3494c33a9eb90d967cfcf7f13dcffc6bc78d23b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:32:48+00:00",
+    "job": "S0823",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6db0191a17d8fe83dbbbff99a8e5d19c1d6da276f0e60005df20064a7e51faf6",
+    "deadline": 165,
+    "bytes": 49628,
+    "thread_sha256": "b77824c100236532b9ddb487e08480f625bbfa9bf20c0d560e3c992340d305a0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20044,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 689,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:30+00:00",
+    "elapsed": 42.4352602919098,
+    "answer": "f4458068cf15da8385b1381dc3494c33a9eb90d967cfcf7f13dcffc6bc78d23b"
+  },
+  "source/approved.json": {
+    "job": "S0823",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0823",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Tax Rate Object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/tax_rates/object\"\nraw_files:\n  - \"stripe-api-tax-rates-object-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-stripe-tax-new-tax-types-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-10-28-tax-retail-delivery-fee-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-11-20-service-tax-2026-11-07.md\"\n  - \"stripe-api-tax-rates-object-2026-11-07.md\"\ntags: [stripe, tax, tax-rates, api]\n---\n\n## December 29, 2026 · The Tax Rate object\n\nRead `rate_type` as `percentage` for every Tax Rate created outside Stripe Tax. For rates created by Stripe Tax, it can be `null` when no tax applies to the location.\n\n- `active` defaults to `true`. Inactive rates cannot be used for new applications or Checkout Sessions, but subscriptions and invoices already using them retain them.\n- With `automatic_tax[enabled]=true`, `effective_percentage` reflects product taxability and the user’s registration to collect tax in the jurisdiction. `percentage` includes the statutory rate of non-taxable jurisdictions.\n\nOn November 7, 2026, `livemode` described live and test modes, and `rate_type` was documented as present only on rates created by Stripe Tax (lines 73–74, 82–89). On December 29, 2026, `livemode` remains `true` for live objects and explicitly covers all other environments, including sandboxes, with `false`. The same `flat_amount` and `percentage` values remain, but the location-based null case is scoped to Stripe Tax rates and all other rates always have `percentage` (lines 73–74, 82–89).\n\nEvidence — [[raw/stripe-api-tax-rates-object-2026-12-29|The Tax Rate object, December 29]] · Attributes, lines 36–37, 51–58, 63–64, 73–74 and 79–89. The `tax_type` enum is at lines 94–179.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] Tax Rate object describes inclusive or exclusive tax and whether the rate is active. `active` defaults to true. When false, the rate is unavailable for new applications and Checkout Sessions. It still works for subscriptions and invoices that already use it (raw lines 28–40 and 57–58).\n\n## Automatic tax fields\n\nWith `automatic_tax[enabled]=true`, nullable `effective_percentage` represents the rate actually used given product taxability and whether the user is registered to collect in the jurisdiction. The separate `percentage` field includes the statutory percentage of non-taxable jurisdictions under automatic tax (raw lines 51–52 and 79–80).\n\n`rate_type` appears only on rates created by Stripe Tax. It distinguishes fixed `flat_amount` and `percentage`, and can be null if no tax applies to the location. The nullable `flat_amount` carries the amount and currency for a flat rate. `jurisdiction_level` is null for manually defined rates (raw lines 54–55, 63–71, and 82–89).\n\n### October 2024 Acacia retail delivery fee tax type\n\nThe `2024-10-28.acacia` changelog describes representing retail delivery fees for tangible personal property in Minnesota and Colorado. The REST table adds `retail_delivery_fee` to `tax_type` on Tax Rate Create, Update and the Tax Rate object, on Invoice Add Lines and Update Lines `lines[].tax_amounts[].tax_rate_data`, and in Tax Calculation summary, shipping and calculation-line-item tax breakdown details (changelog raw lines 5–30, 95–102).\n\nThe separate field row adds `flat_amount` and `rate_type` to the Tax Rate object and to [[source-stripe-api-tax-calculations-object#Overview|Tax Calculation]] `tax_breakdown[].tax_rate_details`. The flat-rate addition is scoped to those response fields. The Python enum row also names an individual Invoice Line Item Update input, outside the REST change table's listed operations (changelog raw lines 24–30 and 36–45). See the release's linked jurisdiction guidance for rules beyond the API representation.\n\n### November 2024 Acacia service tax type\n\nThe `2024-11-20.acacia` changelog adds `service_tax` as a `tax_type` value and describes its use for digital products in Malaysia. The REST table lists Tax Rate Create, Update and the object, Invoice Add Lines and Update Lines `lines[].tax_amounts[].tax_rate_data.tax_type`, and the shipping, summary and line-item breakdowns on the [[source-stripe-api-tax-calculations-object#Overview|Tax Calculation]] side (changelog raw lines 5–21, 63–70).\n\nThe REST table also labels a `Tax.Transaction.shipping_cost.tax_breakdown[].tax_rate_details.tax_type` entry. Its link goes to the Tax Calculation object and anchors to the top-level `tax_breakdown`, so it does not independently resolve transaction schema behavior. See the separate [[source-stripe-api-tax-transactions-object#Transaction type and fields|Tax Transaction object]] for navigation. The Python binding additionally lists individual Invoice Line Item Update. The November note gives no new flat-rate fields or jurisdiction-specific eligibility rule (changelog raw lines 21–59).\n\n### September 2026 Endive new Stripe Tax types\n\nThe September 30, 2026 Endive changelog adds three types for US Stripe Tax. The REST table lists two distinct enum changes (raw lines 9–22).\n\n- `digital_excise_tax`, `utility_users_tax`, and `recycling_fee` are added to `tax_rate_details.tax_type` in [[source-stripe-api-tax-calculations-object#Overview|Tax Calculation]] summary, shipping, and line-item tax breakdowns. On the [[source-stripe-api-tax-transactions-object#Transaction type and fields|Tax Transaction]] side, the listed change covers the shipping breakdown.\n- `digital_excise_tax` and `utility_users_tax` are added to Tax Rate Create, Update, and object `tax_type` and to `tax_rate_data.tax_type` for Invoice Add Lines, Invoice Update Lines, and individual Invoice Line Item Update. The row omits `recycling_fee`.\n\nSDK tables vary by language and surface. Direct REST uses `Stripe-Version: 2026-09-30.endive` for the upgrade. The capture gives no jurisdiction-specific collection or reporting obligation, registration eligibility, or Dashboard behavior (raw lines 24–75).\n\n## Display fields and example\n\nThe rate’s `display_name` appears on the customer’s receipt email, PDF, and hosted invoice page. The `jurisdiction` label is used for reporting and can appear on the customer’s invoice. `description` is internal. The object fixture is non-live and leaves `country` and `state` null (raw lines 9–26 and 45–61). See raw lines 94–179 for the full tax-type enum.\n\n## Related Pages\n\n- [[stripe-tax#Manual Tax Rates (Legacy Alternative)]] — automatic and manual rate routes.\n- [[source-stripe-checkout-manual-tax-rates#TaxRate Object]] — manual Checkout rates and their dedicated API sections.\n\n## Related raw API references\n\n- [[raw/stripe-api-tax-rates-2026-11-07|Tax Rates API family]] — operation and event map.\n\n## Raw Sources\n\n- [[raw/stripe-api-tax-rates-object-2026-12-29|December 29, 2026 · The Tax Rate object]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-stripe-tax-new-tax-types-2026-11-07|September 30, 2026 Endive new Stripe Tax types changelog]]\n- [[raw/stripe-changelog-acacia-2024-10-28-tax-retail-delivery-fee-2026-11-07|Retail delivery fee tax type and flat rates, 2024-10-28.acacia]]\n- [[raw/stripe-changelog-acacia-2024-11-20-service-tax-2026-11-07|Service Tax type, 2024-11-20.acacia]]\n- [[raw/stripe-api-tax-rates-object-2026-11-07|Tax Rate object reference, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "When set to `false`, this tax rate cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set.",
+          "location": "L37"
+        },
+        {
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+          "location": "L74"
+        },
+        {
+          "text": "For tax rates created by Stripe Tax, this value can be `null` when no tax applies to the location. For all other tax rates, the value is always `percentage`.",
+          "location": "L83"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0823-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-tax-rates-object#December 29, 2026 · The Tax Rate object|The Tax Rate object]] — December 2026 Stripe Tax Rate object reference for `rate_type` by creator, non-live environments and inactive-rate restrictions.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-tax-rates-object-2026-12-29.md",
+      "raw_sha256": "d0878d63b472a9c2c5cae9cffd04aa3ab977f9f30fc0baeac5a52e34a54780b1",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 37,
+          "text": "When set to `false`, this tax rate cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set."
+        },
+        {
+          "line": 74,
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+        },
+        {
+          "line": 83,
+          "text": "For tax rates created by Stripe Tax, this value can be `null` when no tax applies to the location. For all other tax rates, the value is always `percentage`."
+        }
+      ],
+      "summary": "Read `rate_type` as `percentage` for every Tax Rate created outside Stripe Tax. For rates created by Stripe Tax, it can be `null` when no tax applies to the location.",
+      "details": "- `active` defaults to `true`. Inactive rates cannot be used for new applications or Checkout Sessions, but subscriptions and invoices already using them retain them.\n- With `automatic_tax[enabled]=true`, `effective_percentage` reflects product taxability and the user’s registration to collect tax in the jurisdiction. `percentage` includes the statutory rate of non-taxable jurisdictions.",
+      "change": "On November 7, 2026, `livemode` described live and test modes, and `rate_type` was documented as present only on rates created by Stripe Tax (lines 73–74, 82–89). On December 29, 2026, `livemode` remains `true` for live objects and explicitly covers all other environments, including sandboxes, with `false`. The same `flat_amount` and `percentage` values remain, but the location-based null case is scoped to Stripe Tax rates and all other rates always have `percentage` (lines 73–74, 82–89).",
+      "locator": "Attributes, lines 36–37, 51–58, 63–64, 73–74 and 79–89. The `tax_type` enum is at lines 94–179.",
+      "caption": "December 2026 Stripe Tax Rate object reference for `rate_type` by creator, non-live environments and inactive-rate restrictions.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference defines the `tax_rate` response object without specifying a request operation. Callers checking whether they can apply a rate should read `active`, which defaults to `true`. A false value bars new applications and Checkout Sessions while preserving use on subscriptions and invoices that already have the rate (lines 28–37). The example shows a non-live, exclusive rate of 16%, while the schema also covers inclusive and fixed-amount rates (lines 9–26, 54–58, 82–89).",
+        "On November 7, 2026, `livemode` mapped live to `true` and test to `false`, and only Stripe Tax rates were documented as having `rate_type` (lines 73–74, 82–89). On December 29, 2026, read `false` as any non-live environment, including a sandbox. Expect `percentage` for rates created outside Stripe Tax. Stripe Tax rates retain the `flat_amount` and `percentage` options and can have `null` when no tax applies to the location (lines 73–74, 82–89). These captures document field semantics without establishing a rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S0823",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The supplied concept contains no stale actionable instruction established by these captures. The source and both standalone answers accurately distinguish the Tax Rate response object from a request operation, preserve inactive-rate exceptions and automatic tax conditions, and correctly compare November 7 and December 29, 2026. Lines 73–74 and 82–89 support the revised non-live environment and creator-specific rate_type semantics without establishing rollout. All three quotes match their current locators. The reciprocal caption accurately identifies the dated chapter and its scope. The local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0823-route"
+      ]
+    },
+    "review_sha256": "35a9204ad35b56d27ac557d34684faf5903408a65ddc44fd390d38fd4186c332",
+    "worker_sha256": "f4458068cf15da8385b1381dc3494c33a9eb90d967cfcf7f13dcffc6bc78d23b",
+    "baseline": "4b57320d595d309423c8aae410447816645bd13cdfe92c40960f568e3174a85b"
+  }
+}

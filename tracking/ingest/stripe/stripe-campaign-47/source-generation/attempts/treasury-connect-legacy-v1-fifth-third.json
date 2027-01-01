@@ -1,0 +1,226 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-fifth-third",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/fifth-third",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-fifth-third-2026-11-07.md",
+    "raw_sha256": "8a9813a69073b930b785124b4e10c32ac5e040c45eb0ea14c64a6e4f45746c2b",
+    "raw_lines": 418,
+    "complete_lines": [
+      1,
+      418
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-money-movement",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers",
+      "stripe-billing-third-party"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-api-treasury-outbound-payments",
+      "source-stripe-api-treasury-outbound-payments-create",
+      "source-stripe-api-treasury-transactions",
+      "source-stripe-api-treasury-transactions-list",
+      "source-stripe-connect-1099-k"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-fifth-third",
+          "start": 1798261848.164623,
+          "end": 1798261909.3933172,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 61.22869420051575,
+          "bytes": 53176,
+          "usage": {
+            "input_tokens": 25663,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1539,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "b0a7a2cfe35ed40d967ae6cdf52ccbee5d957b2eff49f59db146b8c5074bfdd4",
+          "session_sha256": "cfd1c4f27ca3af3524e50e4f9bdac14ce7d3e32702200764ab63e84c876f44d2",
+          "answer_sha256": "ebf7c987ef26fd29fa83f58d4773ce441b2dc60b58f7c701dea38c3b6aeaa7ed"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "After you create the financial account, you can’t change its bank partner.",
+              "location": "L113"
+            },
+            {
+              "text": "This won’t accelerate access to pending funds from ACH or other payment methods, only cards.",
+              "location": "L216"
+            },
+            {
+              "text": "We don’t currently support late reversals.",
+              "location": "L331"
+            },
+            {
+              "text": "This is new functionality, and currently isn’t possible.",
+              "location": "L335"
+            }
+          ],
+          "title": "Integrate with Fifth Third Bank",
+          "summary": "The November 7, 2026 guide described adding Fifth Third Bank to an existing legacy Treasury for platforms v1 integration, including connected-account approval, financial account creation, money movement, payouts and card migration. Stripe warned against building new v1 integrations because v1 lacked many Treasury for platforms v2 features (L5–L17).",
+          "details": "- Each connected account could hold up to three financial accounts across bank partners unless Stripe approved a higher limit. Each financial account belonged to one bank partner. Existing Connect identity and compliance information could be reused (L21–L26).\n- New connected accounts required `transfers`, `treasury` and `treasury_fifth_third` alongside their usual capabilities. Existing Treasury-enabled accounts needed a request for `treasury_fifth_third`. The guide said Accounts v2 did not support Treasury workflows and directed platforms to Accounts v1 to manage `treasury` and `card_issuing` for accounts created with Accounts v2 (L60–L73).\n- Fifth Third required a US-based account representative and either a URL or a product description of at least 10 characters. Stripe expected a URL when available and recommended descriptions of at least 30 characters. Platforms could preview requirements on each live connected account. Stripe could request further evidence, decline support or reassess approval after a URL or description change (L75–L93). URL errors and remedies appear at L95–L105.\n- With the required capabilities active, platforms created a financial account through `POST /v1/treasury/financial_accounts` using the connected account ID in `Stripe-Account` and `features[financial_addresses][aba][bank]=fifth_third` in the request body. The bank choice was permanent. All existing financial accounts for that connected account needed balances of at least 0 USD to avoid a `404`. Requesting an externally addressable account and routing number required `features[financial_addresses][aba][requested]=true`, although the creation example set it to `false` (L111–L135).\n- The guide described eligibility for FDIC pass-through insurance and listed remote check deposit as a private preview (L42–L50). Financial account updates, closure, retrieval and feature-status webhooks appear at L138–L151.\n- `OutboundTransfer` moved funds between accounts with the same owner. `OutboundPayment` sent funds to a different holder. `InboundTransfer` pulled funds by ACH from an account the connected account owned. Received credits brought funds in, while received ACH debits took funds out (L47–L49, L168–L175, L181–L185, L203–L205). The guide illustrated moving existing funds into Fifth Third using the destination financial account ID over the Stripe network (L308–L321).\n- Fifth Third's published cutoffs were 5 pm ET for wires, 8:30 pm ET for ACH and 1 pm ET for same-day ACH. Processing shortly after cutoff was possible but unguaranteed. Fifth Third used CHIPS when the receiving bank accepted it and the wire was sent during operating hours, otherwise FedWire. Evolve used FedWire (L185–L199).\n- Payouts from the Payments balance and top-ups from a financial account required an external `BankAccount` and a request for `intra_stripe_flows`. Platforms used the Dashboard for their own account and the external accounts API for connected accounts. Manual payouts used the bank account ID as `destination`. Automatic payouts used `default_for_currency=true` on the new external account. Payout reversals required an active ABA feature on the destination financial account (L256–L302).\n- Standard manual payouts drew only on settled funds. The Fifth Third table estimated arrival within two hours for settled funds, including weekends and holidays. Stripe did not guarantee precise timing. Instant manual payouts could include pending and settled funds in `instant_available` (L224–L237). For US businesses on daily automatic schedules, the guide estimated 1–2 business days after capture with `delay_days=2` and about one business day with `delay_days=1` (L243–L254).\n- Accelerated access carried fees and could increase platform risk. Platforms without accelerated or instant payouts already enabled needed one-time platform credit risk approval (L216–L218).\n- For external transactions, a `DebitReversal` had to be created within 24 hours. Stripe directed users to email support for credit reversals and said late reversals were unsupported. An extension of the debit reversal window was only planned (L323–L331).\n- The guide described issuing new cards against a Fifth Third financial account using `card_issuing` and the financial account ID. It said existing authorizations remained tied to the original financial account after redirection, with subsequent events affecting its balance. Incremental authorizations could occur up to 30 days later depending on spend category (L358–L398).\n- Fifth Third introduced additional `complaint_channel` values. Stripe said no action was required until it supplied an updated complaints tracker (L400–L414).\n- The platform's own financial account remained at Evolve. A second platform account at Fifth Third was only planned. The guide described Stripe network transfers from that Evolve platform account to connected accounts at Fifth Third as instant, while its general instructions for transfers to another platform-owned financial account stated arrival within an hour (L183, L416–L418).\n\n> [!warning] Contradiction\n> The guide claimed feature parity with Evolve but also mentioned possible interim received-debit limits and errors for unreleased Fifth Third features (L34–L38, L119). It listed and illustrated redirecting existing Issuing cards without reissue while also saying redirection was currently impossible (L55–L56, L335–L358). It restricted acceleration to pending card funds yet referred readers to sales for cards or ACH (L216–L218). The instant manual payout table said within one hour, while the prose expected a few hours (L226–L237). The capture did not resolve these differences.",
+          "concept_note": "Legacy Treasury for platforms v1 guide to adding Fifth Third Bank for existing platforms, covering connected-account onboarding, migration, payouts and reversals.",
+          "warnings": [
+            "The capture did not establish individual account approval, later extension of reversal windows or subsequent availability of a Fifth Third platform financial account."
+          ],
+          "concept_warning": "The guide gave conflicting descriptions of bank feature parity, existing-card redirection, ACH acceleration and instant manual payout timing."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-fifth-third",
+          "start": 1798261909.397546,
+          "end": 1798261947.901058,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 38.503511905670166,
+          "bytes": 58508,
+          "usage": {
+            "input_tokens": 26943,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 109,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "054035287f2c377a0a441b7fe99027fed637eb0761371997992843c9e50fa83a",
+          "session_sha256": "3a822785e25719ff74d42876f12e58fea3faace0f7ccf02329e9063cf27555f0",
+          "answer_sha256": "fe5cee45ad0e3878cd30854f74b30a11f5a60403d821b7939b72512ed02b88a8"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-fifth-third",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the complete capture, preserves the legacy v1 scope and material qualifications, and identifies the unresolved contradictions. The five quotes match the raw. The proposed concept update provides an accurate reciprocal route and retains the relevant warnings.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-fifth-third"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-fifth-third",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Integrate with Fifth Third Bank\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/fifth-third\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-fifth-third-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## Overview\n\nThe November 7, 2026 guide described adding Fifth Third Bank to an existing legacy Treasury for platforms v1 integration, including connected-account approval, financial account creation, money movement, payouts and card migration. Stripe warned against building new v1 integrations because v1 lacked many Treasury for platforms v2 features (L5–L17).\n\n## Key takeaways and detail locators\n\n- Each connected account could hold up to three financial accounts across bank partners unless Stripe approved a higher limit. Each financial account belonged to one bank partner. Existing Connect identity and compliance information could be reused (L21–L26).\n- New connected accounts required `transfers`, `treasury` and `treasury_fifth_third` alongside their usual capabilities. Existing Treasury-enabled accounts needed a request for `treasury_fifth_third`. The guide said Accounts v2 did not support Treasury workflows and directed platforms to Accounts v1 to manage `treasury` and `card_issuing` for accounts created with Accounts v2 (L60–L73).\n- Fifth Third required a US-based account representative and either a URL or a product description of at least 10 characters. Stripe expected a URL when available and recommended descriptions of at least 30 characters. Platforms could preview requirements on each live connected account. Stripe could request further evidence, decline support or reassess approval after a URL or description change (L75–L93). URL errors and remedies appear at L95–L105.\n- With the required capabilities active, platforms created a financial account through `POST /v1/treasury/financial_accounts` using the connected account ID in `Stripe-Account` and `features[financial_addresses][aba][bank]=fifth_third` in the request body. The bank choice was permanent. All existing financial accounts for that connected account needed balances of at least 0 USD to avoid a `404`. Requesting an externally addressable account and routing number required `features[financial_addresses][aba][requested]=true`, although the creation example set it to `false` (L111–L135).\n- The guide described eligibility for FDIC pass-through insurance and listed remote check deposit as a private preview (L42–L50). Financial account updates, closure, retrieval and feature-status webhooks appear at L138–L151.\n- `OutboundTransfer` moved funds between accounts with the same owner. `OutboundPayment` sent funds to a different holder. `InboundTransfer` pulled funds by ACH from an account the connected account owned. Received credits brought funds in, while received ACH debits took funds out (L47–L49, L168–L175, L181–L185, L203–L205). The guide illustrated moving existing funds into Fifth Third using the destination financial account ID over the Stripe network (L308–L321).\n- Fifth Third's published cutoffs were 5 pm ET for wires, 8:30 pm ET for ACH and 1 pm ET for same-day ACH. Processing shortly after cutoff was possible but unguaranteed. Fifth Third used CHIPS when the receiving bank accepted it and the wire was sent during operating hours, otherwise FedWire. Evolve used FedWire (L185–L199).\n- Payouts from the Payments balance and top-ups from a financial account required an external `BankAccount` and a request for `intra_stripe_flows`. Platforms used the Dashboard for their own account and the external accounts API for connected accounts. Manual payouts used the bank account ID as `destination`. Automatic payouts used `default_for_currency=true` on the new external account. Payout reversals required an active ABA feature on the destination financial account (L256–L302).\n- Standard manual payouts drew only on settled funds. The Fifth Third table estimated arrival within two hours for settled funds, including weekends and holidays. Stripe did not guarantee precise timing. Instant manual payouts could include pending and settled funds in `instant_available` (L224–L237). For US businesses on daily automatic schedules, the guide estimated 1–2 business days after capture with `delay_days=2` and about one business day with `delay_days=1` (L243–L254).\n- Accelerated access carried fees and could increase platform risk. Platforms without accelerated or instant payouts already enabled needed one-time platform credit risk approval (L216–L218).\n- For external transactions, a `DebitReversal` had to be created within 24 hours. Stripe directed users to email support for credit reversals and said late reversals were unsupported. An extension of the debit reversal window was only planned (L323–L331).\n- The guide described issuing new cards against a Fifth Third financial account using `card_issuing` and the financial account ID. It said existing authorizations remained tied to the original financial account after redirection, with subsequent events affecting its balance. Incremental authorizations could occur up to 30 days later depending on spend category (L358–L398).\n- Fifth Third introduced additional `complaint_channel` values. Stripe said no action was required until it supplied an updated complaints tracker (L400–L414).\n- The platform's own financial account remained at Evolve. A second platform account at Fifth Third was only planned. The guide described Stripe network transfers from that Evolve platform account to connected accounts at Fifth Third as instant, while its general instructions for transfers to another platform-owned financial account stated arrival within an hour (L183, L416–L418).\n\n> [!warning] Contradiction\n> The guide claimed feature parity with Evolve but also mentioned possible interim received-debit limits and errors for unreleased Fifth Third features (L34–L38, L119). It listed and illustrated redirecting existing Issuing cards without reissue while also saying redirection was currently impossible (L55–L56, L335–L358). It restricted acceleration to pending card funds yet referred readers to sales for cards or ACH (L216–L218). The instant manual payout table said within one hour, while the prose expected a few hours (L226–L237). The capture did not resolve these differences.\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-fifth-third-2026-11-07|treasury/connect/legacy/v1/fifth-third · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "After you create the financial account, you can’t change its bank partner.",
+            "location": "L113"
+          },
+          {
+            "text": "This won’t accelerate access to pending funds from ACH or other payment methods, only cards.",
+            "location": "L216"
+          },
+          {
+            "text": "We don’t currently support late reversals.",
+            "location": "L331"
+          },
+          {
+            "text": "This is new functionality, and currently isn’t possible.",
+            "location": "L335"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-fifth-third",
+              "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-fifth-third]] — Legacy Treasury for platforms v1 guide to adding Fifth Third Bank for existing platforms, covering connected-account onboarding, migration, payouts and reversals.\n\n> [!warning] Contradiction\n> The guide gave conflicting descriptions of bank feature parity, existing-card redirection, ACH acceleration and instant manual payout timing. See [[source-stripe-treasury-connect-legacy-v1-fifth-third]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The capture did not establish individual account approval, later extension of reversal windows or subsequent availability of a Fifth Third platform financial account."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-fifth-third-2026-11-07.md",
+        "raw_sha256": "8a9813a69073b930b785124b4e10c32ac5e040c45eb0ea14c64a6e4f45746c2b",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "After you create the financial account, you can’t change its bank partner.",
+          "line": 113
+        },
+        {
+          "text": "This won’t accelerate access to pending funds from ACH or other payment methods, only cards.",
+          "line": 216
+        },
+        {
+          "text": "We don’t currently support late reversals.",
+          "line": 331
+        },
+        {
+          "text": "This is new functionality, and currently isn’t possible.",
+          "line": 335
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-fifth-third",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/fifth-third",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-fifth-third-2026-11-07.md",
+        "raw_sha256": "8a9813a69073b930b785124b4e10c32ac5e040c45eb0ea14c64a6e4f45746c2b",
+        "complete_lines": [
+          1,
+          418
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-fifth-third.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-for-platforms.md",
+        "concept_sha256": "c126da16352aa6a850cbb011d100d21717eeed3a0aa09cec114ba36395655968",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

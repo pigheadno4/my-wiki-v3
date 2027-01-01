@@ -1,0 +1,220 @@
+{
+  "order": {
+    "job_id": "reports-report-types-connect",
+    "canonical_url": "https://docs.stripe.com/reports/report-types/connect",
+    "raw_path": "raw/stripe-reports-report-types-connect-2026-11-07.md",
+    "raw_sha256": "4d73f235c4e404387e81a4caa2b60351612648cbf37f7e6c379f0b5dbd92c27b",
+    "raw_lines": 1849,
+    "complete_lines": [
+      1,
+      1849
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-financial-reporting",
+      "stripe-bank-reconciliation",
+      "stripe-payouts",
+      "stripe-connect-transfers",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2"
+    ],
+    "sources": [
+      "source-stripe-api-reporting-report-run",
+      "source-stripe-api-reporting-report-type",
+      "source-stripe-plan-integration-get-started-reporting-reconciliation",
+      "source-stripe-connect-margin-reports",
+      "source-stripe-connect-platform-earnings-report",
+      "source-stripe-connect-platform-tax-reporting-generate-reports",
+      "source-stripe-api-events-types",
+      "source-stripe-connect-1099-k"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "reports-report-types-connect",
+          "start": 1797863835.594848,
+          "end": 1797863877.8312058,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 42.23635792732239,
+          "bytes": 250182,
+          "usage": {
+            "input_tokens": 73460,
+            "cached_input_tokens": 16768,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1236,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "379d80ca3bf168ef894b38c5778099a0369aa342259c025e2cd83627e665ef8a",
+          "session_sha256": "b326aec70076ff4ce40aa1bc870faa1efe7fe5103932b51e69b56181f719c39d",
+          "answer_sha256": "5052959e3fe3a9c33ee3c1d4aae8a981feab7f01df9b126cc6ed64881ba232aa"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "By default, the API returns report data for your platform account activity.",
+              "location": "L9"
+            },
+            {
+              "text": "Accounts with automatic payouts enabled receive a separate payout for each regulatory tag.",
+              "location": "L336"
+            },
+            {
+              "text": "The ID of the subsequent payout that retries the transactions from the failed payout.",
+              "location": "L1383"
+            },
+            {
+              "text": "Multiple sales taxes rates may be applied to a single line item, so you may see several rows with the same line item ID.",
+              "location": "L1769"
+            },
+            {
+              "text": "Invoice number of the multiparty invoice that settled this fee (gross settlement only). Null for net-settled rows.",
+              "location": "L1840"
+            }
+          ],
+          "title": "Connect financial report types and CSV reconciliation",
+          "summary": "The November 7, 2026 Connect report reference documented how platforms could retrieve financial reports for connected accounts. The API defaulted to platform activity, while the Dashboard used a report setting to select account data. The reference listed Connect-specific report IDs, versioned run parameters and CSV schemas for balances, payouts, fees, negative balances and tax transactions.",
+          "details": "- The report type table specified each version’s required and optional inputs. Most reports required `interval_start` and `interval_end`. Ending balance reconciliation and the negative balance overview required only `interval_end`. Single-payout reconciliation required `connected_account` and `payout`. Support for `connected_accounts`, `timezone`, currency and other filters varied by report ID (L9–60).\n- CSV defaults also varied by version. For `connected_account_balance_change_from_activity.itemized.1`, automatic payout fields and customer-facing amounts and currencies were default columns. Version 2 made those columns optional. Version 3 defaulted to `available_on` and `created` in the requested timezone or UTC if omitted, with separate optional UTC columns (L64–83, L109–140, L178–203).\n- The balance summary calculated ending balance from starting balance plus activity excluding payouts, less payouts. Activity summaries grouped transaction counts and gross, fee and net amounts by reporting category, with amounts in major units of the indicated currency. Itemized activity distinguished the customer-facing currency and amount from the balance transaction currency (L464–474, L515–535).\n- In `connected_account_payouts.itemized.3`, `effective_at` meant expected bank arrival for automatic payouts and initiation for manual payouts. Both marked deduction from the Stripe balance. The separate scheduled arrival date accounted for weekends and bank holidays. `payout_reversed_at` recorded entry into `failed` or `canceled`. Only Brazilian accounts populated `regulatory_tag`, with a separate automatic payout per tag when automatic payouts were enabled (L315–336).\n- Date-ranged payout reconciliation versions 5 and 7 included the automatic payout ID and effective date by default, while version 6 made both optional. The ID was set only for accounts on automatic payout schedules. Version 7 also distinguished the platform’s `source_payment_intent_id` from the related payment’s `payment_intent_id` and identified source transactions for separate charges and transfers and destination charges (L1413–1422, L1487–1494, L1559–1568, L1612, L1628–1630).\n- Both itemized failed-payout versions included `retried_payout_id` by default to identify the subsequent payout retrying the failed transactions. Version 2 also included the automatic payout ID and effective date by default, while version 1 made them optional (L1253–1260, L1307, L1324–1333, L1383).\n- The four `connected_account_stripe_fees` report IDs offered itemized and summary views by `balance_transaction_created`, when the fee affected the balance, or `incurred_at`, when the originating event incurred it. Itemized reports separately identified the fee transaction and containing balance transaction. Summaries totaled fees by category and product or feature, with fee and tax amounts in major currency units (L53–56, L1650–1720).\n- `connect.negative_balance_refunds_disputes_overview.1` distinguished available plus pending funds from balance excluding pending debits. It included 24-hour balance changes and compared seven-day refund and dispute amounts with the preceding seven days (L1722–1744).\n- `connected_account_tax.transactions.itemized.2` distinguished buyer transaction currency from filing currency and included the filing exchange rate. Multiple tax rates could produce several rows for one `line_item_id`. For credit notes, `transaction_date` recorded issuance and `tax_date` referred to the original tax calculation. Refund tax dates could differ from transaction dates (L1746–1788).\n- The card payments plan report calculated `fee_amount` as `variable_rate × variable_volume_amount + fixed_rate × count`. The transaction report distinguished billing, captured and fee currencies. `captured_amount` could be nonzero only on `platform_fee` rows (L1791–1810, L1812–1838).\n- In `connect_card_payments_fees.transaction_level.1`, `invoice_id` identified the gross-settlement multiparty invoice. Both `invoice_id` and `invoice_created` were null for net settlement. `platform_transfer_id` identified the platform balance movement and `transfer_id` the connected account movement. `source_transaction_id` matched `charge_id` for direct charges and identified the underlying platform charge for destination charges (L1839–1849).",
+          "concept_note": "November 2026 Connect report reference covering account selection, versioned run parameters, CSV defaults and reconciliation fields.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "reports-report-types-connect",
+          "start": 1797863877.837022,
+          "end": 1797863897.620001,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 19.782979011535645,
+          "bytes": 255150,
+          "usage": {
+            "input_tokens": 73774,
+            "cached_input_tokens": 16000,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 122,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "b7f8e2654a30c1a364851935ab176301915ab24246fed6e8661597d36b5797f1",
+          "session_sha256": "391fc84975db761ca6d53887507b2ad406716b757950e0eb53828dac5be57cb4",
+          "answer_sha256": "a95389fba33b485636a44bfea8f6ae8baa7f221d154b32dc5ba5c0fee0494855"
+        },
+        "result": {
+          "job_id": "reports-report-types-connect",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately reflects the complete snapshot, including account selection, version-specific parameters and CSV defaults, payout timing and retries, fee date bases, tax row multiplicity and settlement-dependent identifiers. All five quotes match their cited lines. The reciprocal link points to the assigned source and belongs under Sources in the financial reporting concept. No material omissions or conflicts were found.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "reports-report-types-connect"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "reports-report-types-connect",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Connect financial report types and CSV reconciliation\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/reports/report-types/connect\"\nraw_files:\n  - \"stripe-reports-report-types-connect-2026-11-07.md\"\ntags: [stripe, financial-reporting]\n---\n\n## Overview\n\nThe November 7, 2026 Connect report reference documented how platforms could retrieve financial reports for connected accounts. The API defaulted to platform activity, while the Dashboard used a report setting to select account data. The reference listed Connect-specific report IDs, versioned run parameters and CSV schemas for balances, payouts, fees, negative balances and tax transactions.\n\n## Key takeaways and detail locators\n\n- The report type table specified each version’s required and optional inputs. Most reports required `interval_start` and `interval_end`. Ending balance reconciliation and the negative balance overview required only `interval_end`. Single-payout reconciliation required `connected_account` and `payout`. Support for `connected_accounts`, `timezone`, currency and other filters varied by report ID (L9–60).\n- CSV defaults also varied by version. For `connected_account_balance_change_from_activity.itemized.1`, automatic payout fields and customer-facing amounts and currencies were default columns. Version 2 made those columns optional. Version 3 defaulted to `available_on` and `created` in the requested timezone or UTC if omitted, with separate optional UTC columns (L64–83, L109–140, L178–203).\n- The balance summary calculated ending balance from starting balance plus activity excluding payouts, less payouts. Activity summaries grouped transaction counts and gross, fee and net amounts by reporting category, with amounts in major units of the indicated currency. Itemized activity distinguished the customer-facing currency and amount from the balance transaction currency (L464–474, L515–535).\n- In `connected_account_payouts.itemized.3`, `effective_at` meant expected bank arrival for automatic payouts and initiation for manual payouts. Both marked deduction from the Stripe balance. The separate scheduled arrival date accounted for weekends and bank holidays. `payout_reversed_at` recorded entry into `failed` or `canceled`. Only Brazilian accounts populated `regulatory_tag`, with a separate automatic payout per tag when automatic payouts were enabled (L315–336).\n- Date-ranged payout reconciliation versions 5 and 7 included the automatic payout ID and effective date by default, while version 6 made both optional. The ID was set only for accounts on automatic payout schedules. Version 7 also distinguished the platform’s `source_payment_intent_id` from the related payment’s `payment_intent_id` and identified source transactions for separate charges and transfers and destination charges (L1413–1422, L1487–1494, L1559–1568, L1612, L1628–1630).\n- Both itemized failed-payout versions included `retried_payout_id` by default to identify the subsequent payout retrying the failed transactions. Version 2 also included the automatic payout ID and effective date by default, while version 1 made them optional (L1253–1260, L1307, L1324–1333, L1383).\n- The four `connected_account_stripe_fees` report IDs offered itemized and summary views by `balance_transaction_created`, when the fee affected the balance, or `incurred_at`, when the originating event incurred it. Itemized reports separately identified the fee transaction and containing balance transaction. Summaries totaled fees by category and product or feature, with fee and tax amounts in major currency units (L53–56, L1650–1720).\n- `connect.negative_balance_refunds_disputes_overview.1` distinguished available plus pending funds from balance excluding pending debits. It included 24-hour balance changes and compared seven-day refund and dispute amounts with the preceding seven days (L1722–1744).\n- `connected_account_tax.transactions.itemized.2` distinguished buyer transaction currency from filing currency and included the filing exchange rate. Multiple tax rates could produce several rows for one `line_item_id`. For credit notes, `transaction_date` recorded issuance and `tax_date` referred to the original tax calculation. Refund tax dates could differ from transaction dates (L1746–1788).\n- The card payments plan report calculated `fee_amount` as `variable_rate × variable_volume_amount + fixed_rate × count`. The transaction report distinguished billing, captured and fee currencies. `captured_amount` could be nonzero only on `platform_fee` rows (L1791–1810, L1812–1838).\n- In `connect_card_payments_fees.transaction_level.1`, `invoice_id` identified the gross-settlement multiparty invoice. Both `invoice_id` and `invoice_created` were null for net settlement. `platform_transfer_id` identified the platform balance movement and `transfer_id` the connected account movement. `source_transaction_id` matched `charge_id` for direct charges and identified the underlying platform charge for destination charges (L1839–1849).\n\n## Related\n\n- [[stripe]]\n- [[stripe-financial-reporting]]\n\n## Raw Sources\n\n- [[raw/stripe-reports-report-types-connect-2026-11-07|reports/report-types/connect · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "By default, the API returns report data for your platform account activity.",
+            "location": "L9"
+          },
+          {
+            "text": "Accounts with automatic payouts enabled receive a separate payout for each regulatory tag.",
+            "location": "L336"
+          },
+          {
+            "text": "The ID of the subsequent payout that retries the transactions from the failed payout.",
+            "location": "L1383"
+          },
+          {
+            "text": "Multiple sales taxes rates may be applied to a single line item, so you may see several rows with the same line item ID.",
+            "location": "L1769"
+          },
+          {
+            "text": "Invoice number of the multiparty invoice that settled this fee (gross settlement only). Null for net-settled rows.",
+            "location": "L1840"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "reports-report-types-connect",
+              "target_path": "wiki/concepts/stripe-financial-reporting.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-reports-report-types-connect]] — November 2026 Connect report reference covering account selection, versioned run parameters, CSV defaults and reconciliation fields.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-reports-report-types-connect-2026-11-07.md",
+        "raw_sha256": "4d73f235c4e404387e81a4caa2b60351612648cbf37f7e6c379f0b5dbd92c27b",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "By default, the API returns report data for your platform account activity.",
+          "line": 9
+        },
+        {
+          "text": "Accounts with automatic payouts enabled receive a separate payout for each regulatory tag.",
+          "line": 336
+        },
+        {
+          "text": "The ID of the subsequent payout that retries the transactions from the failed payout.",
+          "line": 1383
+        },
+        {
+          "text": "Multiple sales taxes rates may be applied to a single line item, so you may see several rows with the same line item ID.",
+          "line": 1769
+        },
+        {
+          "text": "Invoice number of the multiparty invoice that settled this fee (gross settlement only). Null for net-settled rows.",
+          "line": 1840
+        }
+      ],
+      "input": {
+        "job_id": "reports-report-types-connect",
+        "canonical_url": "https://docs.stripe.com/reports/report-types/connect",
+        "raw_path": "raw/stripe-reports-report-types-connect-2026-11-07.md",
+        "raw_sha256": "4d73f235c4e404387e81a4caa2b60351612648cbf37f7e6c379f0b5dbd92c27b",
+        "complete_lines": [
+          1,
+          1849
+        ],
+        "target": "wiki/sources/source-stripe-reports-report-types-connect.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-financial-reporting.md",
+        "concept_sha256": "0d28b07788f7293fd40b11840038a33a35953ffa33bc7a08d6d961aa3eca7aba",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

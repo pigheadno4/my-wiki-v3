@@ -1,0 +1,137 @@
+--- raw/stripe-radar-fraudulent-merchant-2026-11-07.md
++++ raw/stripe-radar-fraudulent-merchant-2026-12-29.md
+@@ -4,11 +4,11 @@
+ 
+ > #### Availability
+ > 
+-> The fraudulent merchant signal is available on Radar Standard and higher plans, but what information is available depends on your Radar plan. See [Account risk prevention](https://docs.stripe.com/radar/how-radar-works.md#account-risk-prevention) for plan details.
++> The fraudulent merchant signal is available on Radar Standard and higher plans, but what information is available depends on your Radar plan.
+ 
+-The fraudulent merchant signal identifies whether a new or existing account poses a fraud risk. The Stripe machine learning models analyze patterns across the Stripe network, including bank account information, business details, transaction activity, disputes, and relationships with other accounts.
++Use the fraudulent merchant signal to assess fraud risk for connected accounts on your [Stripe Connect](https://docs.stripe.com/connect.md) platform or marketplace. This signal is available for connected accounts where your platform is responsible for losses. Connected accounts where Stripe is responsible for losses aren’t eligible.
+ 
+-You can retrieve account signals for up to 90 days after creation. List requests omit account signals created more than 90 days ago.
++To generate the signal, Stripe machine learning models analyze patterns across the Stripe network, including bank account information, business details, transaction activity, disputes, and relationships with other accounts.
+ 
+ ## Risk levels 
+ 
+@@ -16,14 +16,21 @@
+ 
+ | Risk level | Description |
+ | --- | --- |
+-| `highest` | Approximately a 90% probability that the account is fraudulent. |
+-| `elevated` | Approximately a 50% probability that the account is fraudulent. |
++| `highest` | At least a 90% probability that the account is fraudulent. |
++| `elevated` | At least a 50% probability that the account is fraudulent. |
+ | `normal` | A low probability that the account is fraudulent. |
+ | `unknown` | The risk level couldn’t be determined. |
+ 
+ ## Indicators 
+ 
+-Indicators are available on Radar Plus and Radar Pro. The following indicators explain the factors that contributed to the risk assessment. Each indicator also includes an `impact` (`decrease`, `neutral`, `slight_increase`, or `strong_increase`) and an `explanation` of how it contributed to the risk assessment.
++Indicators are available on Radar Plus and Radar Pro. Each indicator includes an `explanation` of its contribution to the risk assessment and an `impact`.
++
++| Impact | Contribution to the probability that the account is fraudulent |
++| --- | --- |
++| `decrease` | Lowers the probability. |
++| `neutral` | Doesn’t change the probability. |
++| `slight_increase` | Slightly raises the probability. |
++| `strong_increase` | Significantly raises the probability. |
+ 
+ | Indicator | Description |
+ | --- | --- |
+@@ -37,14 +44,24 @@
+ | `other_transaction_activity` | We detect unusual transaction patterns, such as spikes in volume or order value. |
+ | `owner_email` | The email address uses a suspicious domain or doesn’t match the business URL. |
+ 
++## When Stripe evaluates accounts 
++
++Stripe starts evaluating a connected account after you create it and it completes onboarding. Expect the first signal within a couple of minutes after that.
++
++Stripe continues to assess the account as activity occurs. Various account activity can lead to a new evaluation. Stripe creates a new signal only when an evaluation changes the risk assessment enough to warrant an update. Signals don’t arrive on a fixed schedule.
++
++Retrieving or listing signals returns the stored signal and doesn’t trigger a new evaluation. To find out when a new signal is available, listen for the event described in the next section.
++
+ ## Listen for a new fraudulent merchant signal 
+ 
+-Stripe evaluates the fraudulent merchant signal automatically. You don’t request it on demand. Listen for [v2.signals.account_signal.fraudulent_merchant_ready](https://docs.stripe.com/api/v2/signals/account-signals/event-types.md?api-version=preview#v2_account_signals_event_types-v2.signals.account_signal.fraudulent_merchant_ready) event notifications when a fraud signal is created. This is a thin event: `data` is always `{}`. Use `related_object.id` to fetch the related signal.
++Stripe evaluates the fraudulent merchant signal automatically. You don’t request it on demand. Listen for [v2.signals.account_signal.fraudulent_merchant_ready](https://docs.stripe.com/api/v2/signals/account-signals/event-types.md?api-version=preview#v2_account_signals_event_types-v2.signals.account_signal.fraudulent_merchant_ready) event notifications on your [event destination](https://docs.stripe.com/events/how-events-work.md) when a fraud signal is created. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) before processing each event.
++
++This is a thin event. Use the signal ID from the event’s `related_object.id` to retrieve the related signal. Replace `{{ACCOUNT_SIGNAL_ID}}` with that ID before running the request.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/signals/account_signals/acctsig_61UDQe5wRb3w1JgCP16UDQb80xSQmM6vEqeUAlKES \
++curl https://api.stripe.com/v2/signals/account_signals/{{ACCOUNT_SIGNAL_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ ```json
+@@ -78,17 +95,21 @@
+ }
+ ```
+ 
+-`probability` and `additional_details.indicators` are only present on Radar Plus and Radar Pro; they’re absent when the risk level is `unknown`.
++`probability` and `additional_details.indicators` are only present on Radar Plus and Radar Pro, and they’re absent when the risk level is `unknown`. Indicators are only available when `risk_level` is `elevated` or `highest`.
+ 
+ ## List signals for an account 
+ 
+ Use the [Account Signals API](https://docs.stripe.com/api/v2/signals/account-signals.md?api-version=preview) to list the latest signals for an account. This returns only the most recent signal per requested type.
+ 
++You can retrieve a signal for up to 180 days after the signal was created. List requests omit signals outside this retention window.
++
++Before running the example, replace `{{CONNECTED_ACCOUNT_ID}}` with a real connected account ID that your API key can access in the same sandbox or live environment. If you run the example in Workbench, edit the placeholder before executing the request.
++
+ ```curl
+ curl -G https://api.stripe.com/v2/signals/account_signals \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -d "account_details[account]={{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "account_details[account]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "type[0]=fraudulent_merchant"
+ ```
+ 
+@@ -126,7 +147,7 @@
+ 
+ ## Test in a sandbox 
+ 
+-In a sandbox, you can trigger a `fraudulent_merchant` signal without waiting for a real risk evaluation. Append a suffix to the connected account’s `business_profile.name`; Stripe detects the suffix, creates the signal, and sends the webhook.
++In a sandbox, you can trigger a `fraudulent_merchant` signal without waiting for a real risk evaluation. Use a connected account where your platform is responsible for losses. Append a suffix to the account’s business name. The field depends on whether you use Accounts v1 or Accounts v2. Stripe detects the suffix, creates the signal, and sends the webhook.
+ 
+ | Suffix | `risk_level` result |
+ | --- | --- |
+@@ -134,10 +155,31 @@
+ | `_fraudulent_merchant:elevated` | `elevated` |
+ | `_fraudulent_merchant:highest` | `highest` |
+ 
++#### Accounts v1
++
++Append the suffix to [business_profile.name](https://docs.stripe.com/api/accounts/update.md#update_account-business_profile-name).
++
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   --data-urlencode "business_profile[name]=My Test Business_fraudulent_merchant:highest"
++```
++
++#### Accounts v2
++
++Append the suffix to [defaults.profile.doing_business_as](https://docs.stripe.com/api/v2/core/accounts/update.md?api-version=preview#v2_update_accounts-defaults-profile-doing_business_as).
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "defaults": {
++        "profile": {
++            "doing_business_as": "My Test Business_fraudulent_merchant:highest"
++        }
++    }
++  }'
+ ```
+ 
+ > Suffixes only work in a sandbox, and only one can be active on an account at a time.

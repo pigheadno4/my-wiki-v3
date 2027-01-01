@@ -1,0 +1,58 @@
+--- raw/stripe-keys-best-practices-2026-11-07.md
++++ raw/stripe-keys-best-practices-2026-12-29.md
+@@ -21,13 +21,13 @@
+   - Maintain up-to-date documentation about how to handle secret API keys within your organization. Host regular training sessions to reinforce best practices.
+ - **Handle secret API keys carefully**: When you create a secret API key in the Stripe Dashboard, you see it one time. Immediately store the key in your platform’s [secrets vault](https://docs.stripe.com/keys-best-practices.md#use-a-secrets-vault) and don’t store it anywhere else. If your platform doesn’t provide a secrets vault, you can store the key in an environment variable.
+   - Share secret API keys through your platform’s secret-management tools—not in emails, chat messages, or customer support messages. **Stripe never asks you for your secret API key.**
+-  - Use [restricted API keys](https://docs.stripe.com/keys-best-practices.md#limit-access) with limited permissions instead of unrestricted secret API keys.
++  - Assign each key [only the permissions it needs](https://docs.stripe.com/keys-best-practices.md#limit-access) instead of using a full-access secret key.
+ - **Rotate secret API keys periodically**: Define and practice a process for [rotating your Stripe API keys](https://docs.stripe.com/keys.md#rolling-keys). Periodic rotation confirms that you know where each key is used and that your team can replace a key on short notice. Write down a contingency plan so that if a key is exposed or compromised, your team can respond with minimum impact on your business.
+ - **Audit API request logs to monitor suspicious activities**: Regularly audit or monitor API [request logs](https://docs.stripe.com/development/dashboard/request-logs.md) to proactively identify misused API keys. Make sure your developers aren’t using live keys when a *Sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes) key is appropriate. See [Sandbox versus live mode](https://docs.stripe.com/keys.md#test-live-modes).
+ 
+ ## Store API keys securely 
+ 
+-Don’t put restricted or secret API keys in your code, even code that stays on your servers. Fraudulent actors continuously scan public codebases to find accidentally exposed API keys. If your developers have code containing keys in their development environments, any compromise of a developer can lead to key exposure.
++Don’t put secret API keys in your code, even code that stays on your servers. Fraudulent actors continuously scan public codebases to find accidentally exposed API keys. If your developers have code containing keys in their development environments, any compromise of a developer can lead to key exposure.
+ 
+ Some Stripe code examples include sandbox keys to make them easy to run immediately. If you copy example code, remove these keys and store them in a [secrets vault](https://docs.stripe.com/keys-best-practices.md#use-a-secrets-vault). If your platform doesn’t provide a secrets vault, you can store the keys in environment variables.
+ 
+@@ -68,32 +68,32 @@
+ 
+ If you put Stripe API keys in environment variables, be careful not to expose these variables to your users. For example, don’t show environment variables on error pages, and don’t make diagnostic modes available to a broad audience.
+ 
+-## Customize API access with restricted API keys 
++## Customize API key permissions 
+ 
+-Instead of using secret API keys with broad access, create [restricted API keys](https://docs.stripe.com/keys/restricted-api-keys.md) to assign specific privileges to the components of your applications. For example, you can give your invoicing system the ability to manage invoices and nothing else.
++Instead of using a full-access secret key, create secret keys that grant only the permissions each component of your application needs. For example, you can give your invoicing system the ability to manage invoices and nothing else. Learn more about [customizing API key permissions](https://docs.stripe.com/keys.md#assign-permissions).
+ 
+-Restricted API keys help you limit the potential impact of a compromise. For example, if you need to give a Stripe API key to a third party that monitors disputes, you can create a restricted API key that grants read-only access to dispute-related resources in your Stripe account and blocks everything else. If the third party were compromised, an attacker who stole your restricted API key would be limited to those API calls.
++Limiting a key’s permissions limits the potential impact of a compromise. For example, if you need to give a Stripe API key to a third party that monitors disputes, you can create a secret key that grants read-only access to dispute-related resources in your Stripe account and blocks everything else. If the third party were compromised, an attacker who stole your key would be limited to those API calls.
+ 
+ ## Limit the IP addresses that can send API requests 
+ 
+-If your service sends API requests from stable IP addresses, you can restrict your secret or restricted API keys to those addresses. For example, if your platform offers a dedicated NAT gateway or another way to reserve an IP address or range, you can configure Stripe to block API requests with your keys from anywhere else.
++If your service sends API requests from stable IP addresses, you can restrict your secret API keys to those addresses. For example, if your platform offers a dedicated NAT gateway or another way to reserve an IP address or range, you can configure Stripe to block API requests with your keys from anywhere else.
+ 
+ You can also block API requests based on the Autonomous System Number (ASN), country, or common threat categories. For detailed instructions, see [Access policies](https://docs.stripe.com/keys.md#access-policies).
+ 
+ ## Handle compromised API keys 
+ 
+-If a restricted or secret API key is exposed or compromised, rotate it immediately even if you aren’t sure anyone saw it. Treat any exposure as a potential compromise.
++If a secret API key is exposed or compromised, rotate it immediately even if you aren’t sure anyone saw it. Treat any exposure as a potential compromise.
+ 
+ - *Exposure* means the key became visible somewhere it shouldn’t have been, such as a public repository, a log file, or an email.
+ - *Compromise* means there’s evidence of unauthorized use of the key.
+ 
+ ### Respond to a key exposure or compromise
+ 
+-If you discover that a restricted or secret API key has been exposed or compromised, follow the instructions on [this support page](https://support.stripe.com/questions/protecting-against-compromised-api-keys) to minimize the potential damage to your business.
++If you discover that a secret API key has been exposed or compromised, follow the instructions on [this support page](https://support.stripe.com/questions/protecting-against-compromised-api-keys) to minimize the potential damage to your business.
+ 
+ ### Proactive protection for Stripe keys
+ 
+-If Stripe detects an exposed secret or restricted API key, we notify you and request that you rotate the key. In some cases, Stripe deactivates the key proactively and notifies you about any actions we take.
++If Stripe detects an exposed secret API key, we notify you and request that you rotate the key. In some cases, Stripe deactivates the key proactively and notifies you about any actions we take.
+ 
+ Stripe doesn’t guarantee detection of all exposed or compromised keys. Following these best practices helps you prevent key exposure and keep your integration with Stripe secure.
+ 

@@ -1,0 +1,81 @@
+{
+  "job_id": "extensions-scripts-define-config-and-schemas",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/extensions/scripts/define-config-and-schemas",
+  "raw_path": "raw/stripe-extensions-scripts-define-config-and-schemas-2026-11-07.md",
+  "raw_sha256": "c6846b3ec6f0c7aabf64cbb2e6a2769c645396c32e147cbe4d0d04c793e7a431",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 154
+    },
+    {
+      "start": 155,
+      "end": 256
+    }
+  ],
+  "quotes": [
+    {
+      "text": "in the `config` argument",
+      "location": "raw/stripe-extensions-scripts-define-config-and-schemas-2026-11-07.md:27"
+    },
+    {
+      "text": "Billing extension points don’t use custom input.",
+      "location": "raw/stripe-extensions-scripts-define-config-and-schemas-2026-11-07.md:82"
+    },
+    {
+      "text": "The `input_schema` is required.",
+      "location": "raw/stripe-extensions-scripts-define-config-and-schemas-2026-11-07.md:138"
+    },
+    {
+      "text": "Extra fields are dropped.",
+      "location": "raw/stripe-extensions-scripts-define-config-and-schemas-2026-11-07.md:245"
+    },
+    {
+      "text": "fails the action with a non-retryable error.",
+      "location": "raw/stripe-extensions-scripts-define-config-and-schemas-2026-11-07.md:248"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 489–490, 898–906, 4863–4867 and 4994",
+      "finding": "Indexes Stripe Apps, adjacent Custom Objects Workflows, and the proposed Additional Stripe documentation placement."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model and Evidence Boundaries",
+      "finding": "Identifies the separate YAML manifest in the repository snapshot, without specifying this scripting data contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-custom-objects-apps-and-workflows.md",
+      "scope": "November 2026 Stripe custom objects in apps and workflows; Workflow triggers, steps and versions",
+      "finding": "Covers custom object workflow steps and version pins, not custom action script I/O schemas."
+    }
+  ],
+  "findings": [
+    "Activation-time configuration comes from TypeScript into generated schema at build/upload, then the Dashboard form passes values as config (raw lines 20-41).",
+    "Custom action step input and output are both Workflows-specific, and Billing extension points do not use them (raw lines 76-87 and 176-184).",
+    "Downstream values depend on the output result mode, schema fields and type compatibility. A mismatched type is a non-retryable action failure (raw lines 219-249)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Script configuration versus per-action input and the explicit downstream output failure contract are high-value integration facts beyond the existing Apps manifest and custom-object Workflow routes.",
+  "proposed_routing": "Add a dated source-stripe-extensions-scripts-define-config-and-schemas route under wiki/stripe-index.md#Additional Stripe documentation and cross-route from wiki/concepts/stripe-apps.md#Application Model.",
+  "uncertainties": [
+    "The guide documents behavior of the described script interfaces without showing a deployed run or defining the separate remote-function contract.",
+    "The output type list and null/type mismatch rules apply to custom output, distinct from configuration types and validators."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/extensions/scripts/define-config-and-schemas, the November 7 capture distinguishes values set at activation, step-specific inputs and downstream outputs (raw lines 9-18). Stripe generates `generated/config.schema.json` from the configuration interface in `src/index.ts` at build or upload. Dashboard setup captures static values and sends them to methods as `config`, with type controls and TSDoc form validation (raw lines 20-41). For Workflows custom actions only, per-step fields require `src/custom_input.schema.json`. The optional UI schema uses Control per displayed field and `dynamic_select` with `get_form_state`. Register the required input and optional UI schema at `methods.execute.custom_input` in `stripe-app.yaml`; `execute` receives `request.customInput` (raw lines 76-91, raw lines 114-174). Billing extension points use neither custom input nor custom output. For downstream output add `custom_output.schema.json`, reference it at `methods.execute.custom_output` and return a `customOutput` object with `result: \"customOutput\"`. Supported types are string, boolean, integer, object and array, with string, boolean or integer array items (raw lines 176-221). Extra fields are dropped, absent declared values become null, null is accepted for any declared type, and mismatched types fail non-retryably. Returning an empty object or omitting the output schema configuration is valid and yields no output values (raw lines 243-249). The snapshot supplies the contract without showing a deployed script execution.",
+    "Q2": "For https://docs.stripe.com/extensions/scripts/define-config-and-schemas, recommend source_required. Add a dated source-stripe-extensions-scripts-define-config-and-schemas under wiki/stripe-index.md#Additional Stripe documentation and cross-route from wiki/concepts/stripe-apps.md#Application Model. The existing Apps route distinguishes manifest formats and the adjacent Custom Objects workflow source covers another feature. This page establishes generated activation configuration, Workflow-only per-step input and output, and downstream field projection and non-retryable type failures (raw lines 20-41, raw lines 76-87, raw lines 176-221, raw lines 243-249). Preserve the distinct scopes of the two input paths, exact schema and manifest paths, output result flag, and nullable versus wrong-typed output. The related script, monitoring and remote-function links provide navigation (raw lines 251-256)."
+  }
+}

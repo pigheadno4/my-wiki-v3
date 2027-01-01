@@ -1,0 +1,70 @@
+--- raw/stripe-issuing-cards-pin-management-2026-11-07.md
++++ raw/stripe-issuing-cards-pin-management-2026-12-29.md
+@@ -12,13 +12,13 @@
+ 
+ To pre-set a PIN when issuing a new card, pass it in encrypted form as the `pin.encrypted_number` parameter to the Create Card API method:
+ 
+-```bash
++```curl
+ curl https://api.stripe.com/v1/issuing/cards \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "cardholder"="{{CARDHOLDER_ID}}" \
+-  -d "pin[encrypted_number]"="eyJhbGciOiJSU0..." \
+-  -d "type"="virtual" \
+-  -d "currency"="usd"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "cardholder={{CARDHOLDER_ID}}" \
++  -d "pin[encrypted_number]=eyJhbGciOiJSU0..." \
++  -d type=virtual \
++  -d currency=usd
+ ```
+ 
+ See [Encrypting PINs](https://docs.stripe.com/issuing/cards/pin-management.md#encrypting-pins) for more information about how to encrypt a PIN before passing it to the Stripe API or your own servers.
+@@ -85,7 +85,7 @@
+ 
+ After unblocking a card’s offline PIN with the Cards API, the next offline PIN transaction might still fail once. When this happens, the cardholder needs to retry the transaction. After the retry, the card’s offline PIN is unblocked.
+ 
+-## Encrypting PINs
++## Encrypt PINs 
+ 
+ To enable you to set a card’s PIN in a way that doesn’t require it to pass through your servers in plain text, the Stripe API expects you to provide PINs in an encrypted form.
+ 
+@@ -161,34 +161,10 @@
+ 
+ | Country | PIN change behavior |
+ | --- | --- |
+-| - IE
+-- MX
+-- AE
+-- GB | - PIN verifications generally happen offline
+-- After changing a card’s PIN using the Stripe API, the card must complete one transaction using the card’s previous PIN. After that, the new PIN takes effect
+-- PIN changes at ATMs take effect immediately for all PIN verifications |
+-| - FR | - PIN verifications generally happen offline
+-- After changing a card’s PIN using the Stripe API, the card must complete one transaction using the card’s previous PIN. After that, the new PIN takes effect
+-- PINs can’t be changed at ATMs, so can only be changed using the Stripe API |
+-| - ES | - PIN verifications generally happen online
+-- Changes to a card’s PIN made with the Stripe API take effect immediately for online PIN verifications
+-- PINs can’t be changed at ATMs, so can only be changed using the Stripe API |
+-| - BE
+-- BR
+-- CY
+-- FI
+-- DE
+-- GR
+-- IT
+-- NE
+-- PL
+-- PT
+-- RO
+-- CH
+-- TR
+-- US | - PIN verifications generally happen online
+-- Changes to a card’s PIN made with the Stripe API take effect immediately for online PIN verifications
+-- ATMs in these countries generally support PIN changes, which take effect immediately for all PIN verifications (though Stripe can’t guarantee that every ATM supports PIN changes in these countries) |
++| - IE - MX - AE - GB | - PIN verifications generally happen offline - After changing a card’s PIN using the Stripe API, the card must complete one transaction using the card’s previous PIN. After that, the new PIN takes effect - PIN changes at ATMs take effect immediately for all PIN verifications |
++| - FR | - PIN verifications generally happen offline - After changing a card’s PIN using the Stripe API, the card must complete one transaction using the card’s previous PIN. After that, the new PIN takes effect - PINs can’t be changed at ATMs, so can only be changed using the Stripe API |
++| - ES | - PIN verifications generally happen online - Changes to a card’s PIN made with the Stripe API take effect immediately for online PIN verifications - PINs can’t be changed at ATMs, so can only be changed using the Stripe API |
++| - BE - BR - CY - FI - DE - GR - IT - NL - PL - PT - RO - CH - TR - US | - PIN verifications generally happen online - Changes to a card’s PIN made with the Stripe API take effect immediately for online PIN verifications - ATMs in these countries generally support PIN changes, which take effect immediately for all PIN verifications (though Stripe can’t guarantee that every ATM supports PIN changes in these countries) |
+ 
+ If the country your cardholders want to use cards in isn’t listed above, [contact Issuing support](mailto:support-issuing@stripe.com) for PIN guidance in your region.
+ 

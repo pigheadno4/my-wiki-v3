@@ -69,8 +69,16 @@ Stripe recommends persisting entitlements locally for faster resolution.
 | Remove from product | Detaches; existing subscriber entitlements change at next billing period |
 | Archive | In the 2026-05-13 Dashboard guide, archived features cannot be edited, attached to new products, or unarchived. Existing product attachments still create entitlements; the lookup key can be reused. |
 
+- [[source-stripe-billing-entitlements#Feature object and list visibility]] — 2026-11-07 Feature object and List filter evidence, with inactive and archive coverage kept source-scoped.
+- [[source-stripe-billing-entitlements#Update or deactivate a Feature API]] — 2026-11-07 Feature Update REST reference for name, metadata and permanent deactivation, with List filter scope.
+
 ## Sources
 
 - [[source-stripe-billing-entitlements]] — Stripe Entitlements guide, captured in full on 2026-05-13; the 2026-11-07 capture is a Dashboard/API variant index.
 - [[source-stripe-checkout-subscriptions-quickstart]] — Hosted subscription sample using active-entitlement summary events and list API for access
 - [[source-stripe-billing-ios-sdk]] — BillingSDK for iOS: entitlement checking via hasEntitlement/getActiveEntitlements, change listener, unauthenticated behavior
+
+## December 2026 documentation
+
+- [[source-stripe-billing-entitlements#December 29, 2026 · The Feature object|The Feature object]] — 2026-12-29 Feature object API reference covering default inclusion of inactive Features, the `archived=false` exclusion and sandbox `livemode`.
+- [[source-stripe-billing-entitlements#December 29, 2026 · Updates a feature|Updates a feature]] — December 29, 2026 Feature Update API reference covering editable attributes, permanent deactivation and default list visibility for inactive Features.

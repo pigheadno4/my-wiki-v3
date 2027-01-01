@@ -15,7 +15,7 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 | Method | API enum | Customer region | Redirect | SetupIntents | setup_future_usage | Mobile |
 | --- | --- | --- | --- | --- | --- | --- |
-| Pay by Bank (UK/Europe) | `pay_by_bank` | UK, Finland and Ireland generally available. Belgium, France and Germany private preview (2026-11-07 customer bank-account scope) | Yes | No | No | May matrix: No. November matrix: Yes |
+| Pay by Bank (UK/Europe) | `pay_by_bank` | UK, Finland and Ireland generally available. Belgium, France and Germany private preview (2026-11-07 customer bank-account scope) | Yes | No for standard payments, see recurring preview | No for standard payments | May matrix: No. November matrix: Yes |
 | PayNow | `paynow` | Singapore | No | No | No | Yes |
 | PayTo | `payto` | Australia | No | Yes | Yes | No |
 | Pix | `pix` | Brazil | Bank app has no return redirect. Checkout/Elements can redirect at a terminal intent state. | Yes in the November Pix matrix. See Pix Automático mandate scope. | Yes in the November Pix matrix. See Pix Automático mandate scope. | Yes |
@@ -33,7 +33,7 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 **Redirect required.** The November 7, 2026 API support matrix marks Pay by Bank, Swish and UPI as requiring redirect. The direct UPI overview describes customers scanning a QR code in their UPI app on desktop and being redirected to the UPI app on mobile.
 
-**Subscriptions/Invoicing**: Pay by Bank, PayNow, and PromptPay support subscriptions/invoicing only via `send_invoice` (not `charge_automatically`). For Swish, the May and November real-time matrices label Subscriptions `send_invoice` only and Invoicing unsupported, while the November method page lists Billing and Invoicing as unsupported. For Pay by Bank, this Billing scope is separate from the Bacs-backed Elements/Payment Intents private preview described below. **Pix** supports automatic recurring via **Pix Automático** (mandate-based, charge_automatically). **PayTo**. The November PayTo profile lists Billing and recurring payments as supported and marks off-session payments unsupported. The separate November payment-method matrix marks future usage supported and footnotes `off_session`-only support for eligible non-card and non-bank-debit methods. Billing `charge_automatically` remains unresolved. See [[source-stripe-payto]] for the dated evidence. The November acceptance capture only indexes variants.
+**Subscriptions/Invoicing.** Standard Pay by Bank, PayNow and PromptPay support subscriptions/invoicing only via `send_invoice` (not `charge_automatically`). For Swish, the May and November real-time matrices label Subscriptions `send_invoice` only and Invoicing unsupported, while the November method page lists Billing and Invoicing as unsupported. For Pay by Bank, this Billing scope is separate from the Bacs-backed Elements/Payment Intents private preview described below. **Pix** supports automatic recurring via **Pix Automático** (mandate-based, charge_automatically). **PayTo**. The November PayTo profile lists Billing and recurring payments as supported and marks off-session payments unsupported. The separate November payment-method matrix marks future usage supported and footnotes `off_session`-only support for eligible non-card and non-bank-debit methods. Billing `charge_automatically` remains unresolved. See [[source-stripe-payto]] for the dated evidence. The November acceptance capture only indexes variants.
 
 > [!info] Evolving
 > PayTo’s Billing collection method (`send_invoice` or `charge_automatically`) remains unresolved. See [[source-stripe-payto]] for the dated PayTo profile and payment-method matrix. The November acceptance selector supplies variant navigation only.
@@ -80,6 +80,12 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 **Connect**. The May 6, 2026 PayTo overview lists direct charges, destination charges, and separate charges and transfers. Both dated overviews say the platform requests `payto_payments` for connected accounts using Express or a non-Stripe-hosted Dashboard. The November 7, 2026 overview says that for destination charges the statement uses the platform identity when `on_behalf_of` is omitted and the connected-account identity when it is set.
 
+- [[source-stripe-billing-subscriptions-payto-hosted-checkout]] — Future bank authorization and mandate amount in hosted subscription Checkout, plus separate sandbox PaymentIntent and mandate states.
+
+The dated [[source-stripe-billing-subscriptions-payto-setup-intents]] shows a specific mandate-authorized subscription flow with `usage=off_session` on SetupIntent and `off_session=true` on Subscription create. The [[source-stripe-payto#Product support and off-session qualification|separate November PayTo profile]] marks off-session payments unsupported, so the example leaves general eligibility unresolved.
+
+- [[source-stripe-payto#December 2025 Clover PayTo API support|December 2025 Clover PayTo API support]] — The dated release documents the Australian buyer and business scope and the Accounts v1 capability and payment schema coverage.
+
 ## Pay by Bank (UK/Europe) Details
 
 **Open banking availability**. The November overview lists UK, Finland and Ireland bank accounts as generally available and Belgium, France and Germany in private preview. May listed France, Germany and Ireland in private preview. Merchant eligibility is separate, with 35 Stripe account locations in both overviews. UK accounts use GBP and listed European accounts use EUR.
@@ -90,7 +96,7 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 **Connect**. Direct charges, destination charges, and separate charges and transfers. Use Dashboard Payment methods where available or request `pay_by_bank_payments` for Express and non-Stripe dashboards. Check `active` through Accounts API or webhooks.
 
-**Product support**. The overviews list Connect, Payment Links, Checkout and Elements, with Checkout subscription mode and Express Checkout Element excluded. The separate May real-time matrix excludes Mobile Payment Element and the November matrix lists it, while the November method overview drops the original mobile exclusion. The Bacs-backed recurring flow is a separate Elements and Payment Intents private preview. See [[source-stripe-pay-by-bank]].
+**Product support**. The overviews list Connect, Payment Links, Checkout and Elements, with Checkout subscription mode and Express Checkout Element excluded. The separate May real-time matrix excludes Mobile Payment Element and the November matrix lists it, while the November method overview drops the original mobile exclusion. November described a separate Bacs-backed recurring private preview for Elements and Payment Intents. The [[source-stripe-pay-by-bank#December 29, 2026 · Pay by Bank payments|December 29 Pay by Bank guide]] includes Setup Intents in that preview. Separate Checkout and Subscriptions listings do not establish support for Checkout subscription mode. See [[source-stripe-pay-by-bank]].
 
 **Integration**. The 2026-05-06 [[source-stripe-pay-by-bank-accept-payment|acceptance guide]] details Checkout and web Elements with Payment Intents. Its manual Checkout flow specifies a statement descriptor. Its Checkout business location table and manual currency examples have dated qualifications. The 2026-11-07 acceptance capture indexes Checkout, both Elements API routes, iOS and Android. May describes immediate success/failure notification, while the April [[source-stripe-checkout-dashboard-payment-methods|Dashboard-managed Checkout guide]] lists Pay by Bank under delayed notification. Bank authorization and browser return are separate from verified payment success, available funds and payout. See the acceptance source for the scope of each statement.
 
@@ -104,7 +110,7 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 **Billing and UI**: Invoices and subscriptions use `send_invoice`. November lists the Payment Element at product level. Terminal is public preview and requires manual listing.
 
-**Connect and references**: PayNow supports direct, destination and separate charges and transfers. Enable it on the platform, request `paynow_payments` for connected accounts accepting it, and set the correct MCC for accounts without the full Stripe Dashboard under the November guidance. Connect charge type controls the merchant name shown in the app flow. The bank statement has Stripe’s fixed name, amount and Stripe-generated reference. See [[source-stripe-paynow]] for the separate statement field, eligibility and capability rules.
+**Connect and references**: PayNow supports direct, destination and separate charges and transfers. Enable it on the platform, request `paynow_payments` for connected accounts accepting it, and set the correct MCC for accounts without the full Stripe Dashboard under the November guidance. The November guide tied the displayed name to the charge type. The [[source-stripe-paynow#December 29, 2026 · PayNow payments|December 29 PayNow guide]] distinguishes the merchant of record, determined by charge type, from the displayed payee. The bank or app may show neither account name. `PaymentIntent.statement_descriptor` cannot customize that payee per payment. The bank statement has Stripe’s fixed name, amount and Stripe-generated reference. See [[source-stripe-paynow]] for the separate statement field, eligibility and capability rules.
 
 **Integration**. The May 6, 2026 acceptance guide covers Checkout and Direct API. Its Direct API example displays an inline QR using `stripe.confirmPayNowPayment` and verifies successful payment on the server. November links both variants. The separate [[source-stripe-paynow|PayNow method overview]] lists Payment Element and excludes Express Checkout Element. See [[source-stripe-paynow-accept-payment]] for the May return and payment-state boundaries.
 
@@ -116,7 +122,7 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 **UPI refunds.** The two 2026 method captures specify a 60-day window and asynchronous processing up to seven business days. Stripe returns a failed refund to the merchant's Stripe balance, and the merchant arranges an alternative refund.
 
-**Disputes**: Supported but **non-contestable** — funds removed from Stripe balance immediately on acceptance.
+**UPI disputes on December 29, 2026.** Stripe withholds funds when the dispute opens. Submit evidence once within seven calendar days of dispute creation. The bank decides the outcome. Earlier guidance described disputes as non-contestable. See [[source-stripe-upi#December 29, 2026 · UPI payments|UPI payments]].
 
 **Recurring.** UPI AutoPay uses a customer-authorized e-mandate. The May and November direct overviews list Invoicing, Payment Links and Subscriptions without specifying a Billing collection mode.
 
@@ -130,23 +136,25 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 **UPI AutoPay (May and November 2026 guides)**: The customer authorizes setup with a UPI PIN. Stripe handles the initial charge window of up to five minutes. A SetupIntent debits and immediately refunds the customer to avoid AFA on the intended later charge. The guides attribute to RBI a requirement that customers receive an SMS or app notice with the exact amount and cancellation option at least 24 hours before each recurring charge. After merchant confirmation of the recurring PaymentIntent, Stripe sends the notice and waits at least 24 hours before attempting the charge. Sending alone leaves delivery and compliance unverified. The default and automatic charge maximum are 15,000 INR. `amount_type` defaults to `maximum`, and expiration defaults to 10 years from creation, with a 40-year scheme maximum from now. For a customer-initiated Adaptive Pricing subscription, automatic creation uses a supported selected currency. Explicit Checkout Session mandate parameters take precedence. See [[source-stripe-upi-autopay]].
 
+- [[source-stripe-upi-autopay#July 2025 preview UPI mandates on Invoices and Subscriptions|July 2025 preview UPI mandates on Invoices and Subscriptions]] — July 2025 Preview changelog for UPI mandate options and method selection on Invoice and Subscription.
+
 ## PromptPay Details
 
 **PromptPay QR payments.** Thailand customers in THB, with instant Stripe confirmation on completion. May and November list TH as the standard Stripe account location. November separately describes a US-based Stripe-account private-preview waitlist, with Stripe review and contact for eligible applicants. See [[source-stripe-promptpay]].
 
 **Statement descriptor**: ignored — `STRIPE PAYMENTS (THAILAND) LTD` shown with unique reference code.
 
-**Refunds.** Stripe writes to the email provided at PaymentIntent confirmation for the number of the account that originally funded the payment, then processes the refund automatically after receiving it. Without that information the refund might fail. See [[source-stripe-promptpay]].
+**PromptPay refunds.** For hosted redirects, track asynchronous refunds through signed webhooks and the Refund status. For `promptpay_display_qr_code`, Stripe emails the customer for the number of the bank account that funded the payment. See [[source-stripe-promptpay#December 29, 2026 · PromptPay payments|December 29 PromptPay guidance]].
 
 **Duplicate QR risk**: re-scanning a completed QR **can deduct funds again** (unlike PayNow which rejects duplicate scans). Stripe reimburses excess to merchant balance; merchant must refund customer outside Stripe.
 
 **Disputes**: "Not applicable" — Stripe reviews irregularities directly.
 
-**Billing**: `send_invoice` only. Mobile Payment Element: iOS only (not Android).
+**Billing.** Use `send_invoice`. The earlier Mobile Payment Element listing specified iOS only. The December 29 overview lists one-time in-app payments without specifying an operating system.
 
-**Connect**: Yes. No payout timing specified.
+**Connect and payouts.** The December 29 overview lists Connect and the standard payout schedule.
 
-**Integration**: The May 2026 [[source-stripe-promptpay-accept-payment|acceptance guide]] describes Checkout and Direct API. Its Direct API example uses a server-created THB PaymentIntent, client secret and `stripe.confirmPromptPayPayment()`. Email is the only billing-detail field in the new-method example. Confirm completion server-side through `payment_intent.succeeded`. The November acceptance selector links Checkout and Direct API. The separate method overviews list Elements at product level, exclude Express Checkout Element and limit Mobile Payment Element to iOS.
+**Integration**: The May 2026 [[source-stripe-promptpay-accept-payment|acceptance guide]] describes Checkout and Direct API. Its Direct API example uses a server-created THB PaymentIntent, client secret and `stripe.confirmPromptPayPayment()`. Email is the only billing-detail field in the new-method example. Confirm completion server-side through `payment_intent.succeeded`. The November acceptance selector links Checkout and Direct API. The earlier method overviews listed Elements at product level, excluded Express Checkout Element and limited Mobile Payment Element to iOS. The December 29 guide lists one-time in-app payments without specifying an operating system.
 
 ## Swish Details
 
@@ -182,6 +190,12 @@ Real-time payment methods let customers directly transfer money from their bank 
 
 ## Sources
 
+- [[source-stripe-payments-payto-use-au-becs-customer-details-to-set-up-payto-agreements]] — November 2026 REST guide to obtaining fresh PayTo authorization using existing AU BECS details, including advance notice, bulk requests and PaymentMethod retrieval.
+- [[source-stripe-real-time-payments#November 2026 · payments/real-time]] — May and November 2026 real-time payments overview and support matrices, including November’s UPI beta entry, Checkout restrictions and collection-method footnotes.
+
+> [!warning] Contradiction
+> Both product matrices marked PayTo Express Checkout Element unsupported and applied the `send_invoice` restriction only to marked cells, contrary to the earlier source summary. See [[source-stripe-real-time-payments#November 2026 · payments/real-time]].
+
 - [[source-stripe-real-time-payments]] — overview: 5 methods, product/API support matrices, PayTo standout
 - [[source-stripe-upi]] — May and November direct UPI overviews with 35 account locations, app authorization, AutoPay limits, refund outcomes and non-contestable disputes after bank or provider acceptance
 - [[source-stripe-upi-accept-payment]] — May 2026 UPI acceptance guide covering Checkout and two Elements APIs, with November variant navigation
@@ -202,3 +216,16 @@ Real-time payment methods let customers directly transfer money from their bank 
 - [[source-stripe-paynow-accept-payment]] — May 2026 Checkout and Direct API guide with dated return, inline QR and verified payment outcome details. November links the two variants.
 - [[source-stripe-bizum]] — Bizum overview, May and November 2026 full captures: Spain customer/EUR scope, identity onboarding, disputes/refunds, and dated Connect No-to-Yes change with platform and connected-account `bizum_payments` capability and charge-type descriptor rules; pending capability is not active acceptance.
 - [[source-stripe-bizum-accept-payment]] — Bizum acceptance: 2026-05-06 detailed Checkout, Elements, Direct API and mobile guide; 2026-11-07 web-variant navigation index only
+
+## December 2026 documentation
+
+- [[source-stripe-payto#December 29, 2026 · PayTo payments|PayTo payments]] — December 29, 2026 Stripe PayTo guide for Australian AUD payments, business eligibility, mandate limits and optional Billing retries.
+- [[source-stripe-upi#December 29, 2026 · UPI payments|UPI payments]] — December 29, 2026 Stripe UPI guide for India customer payments in INR, business eligibility, AutoPay mandates and dispute responses
+- [[source-stripe-swish#December 29, 2026 · Swish payments|Swish payments]] — Swish payments overview for December 2026 covering Swedish B2C eligibility, authorization, refund webhook verification and product limits.
+- [[source-stripe-paynow#December 29, 2026 · PayNow payments|PayNow payments]] — December 2026 Stripe PayNow overview for Singapore SGD QR payments, customer-paid subscription invoices, Radar and Connect payee names.
+- [[source-stripe-pay-by-bank#December 29, 2026 · Pay by Bank payments|Pay by Bank payments]] — December 2026 Stripe Pay by Bank overview covering business locations, customer bank eligibility and Bacs-backed recurring private-preview integrations.
+- [[source-stripe-pix-automatico#December 29, 2026 · Pix Automático|Pix Automático]] — Stripe Pix Automático guide covering recurring mandates, pre-debit notices, retries and IOF when Brazilian customers pay businesses outside Brazil (2026-12-29).
+- [[source-stripe-promptpay#December 29, 2026 · PromptPay payments|PromptPay payments]] — Stripe PromptPay overview for Thai customers paying in THB, including transaction limits, refund paths and repeat QR debits
+- [[source-stripe-upi-autopay#December 29, 2026 · Recurring payments (UPI AutoPay)|Recurring payments (UPI AutoPay)]] — UPI AutoPay guide covering INR mandates for Adaptive Pricing subscriptions, setup authorization, recurring debit notices and mandate limits
+
+- [[source-stripe-bizum#December 29, 2026 · Bizum payments|Bizum payments]] — Stripe Bizum overview, December 29, 2026 — B2C eligibility, onboarding approval, Spanish buyer checkout and dispute handling.

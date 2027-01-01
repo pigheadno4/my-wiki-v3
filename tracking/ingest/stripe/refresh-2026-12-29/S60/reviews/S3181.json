@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3181",
+    "stage": "source",
+    "raw_sha256": "f4d8f5d40df7df2ceff5449ba34a7ce1568c87c3cd6de8f461bdfb76ee8880a4",
+    "result_sha256": "03f54d80915b6020e722a79e59da6e2be16ee9ddaca50bf17638d2eaad5ee927",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3181",
+    "receipt": "3af9073f8bb1a4e38a3a74b24103f6e435f29a292cc715b9dc2c2077d8b6deff",
+    "cues": "a57008c00043fb6579f9b6f54048d56dc77b164b2779dda58ac12412a9e58f39",
+    "findings": [],
+    "seconds": 0.0012072499375790358
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "1539777610fcf340451a64aa94b5169898deef7dd1603928c65d3431981f4e8b",
+    "initial": {
+      "attempt": 1,
+      "job": "S3181",
+      "receipt": "3af9073f8bb1a4e38a3a74b24103f6e435f29a292cc715b9dc2c2077d8b6deff",
+      "cues": "a57008c00043fb6579f9b6f54048d56dc77b164b2779dda58ac12412a9e58f39",
+      "findings": [],
+      "seconds": 0.0009703750256448984
+    },
+    "clock": 1821082.81969125
+  },
+  "source/1/input.json": {
+    "job_id": "S3181",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-invoicing-send-email.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/send-email",
+    "raw_path": "raw/stripe-invoicing-send-email-2026-12-29.md",
+    "raw_sha256": "f4d8f5d40df7df2ceff5449ba34a7ce1568c87c3cd6de8f461bdfb76ee8880a4",
+    "concept": "stripe-invoicing",
+    "source_baseline": "ecc1fd2864758cd5b4288dd6b6979e397a9ffce94b41e5a802ee72e8d230a881",
+    "concept_baseline": "ee6bce35d139cd0fcc084abb8c51f6544dcd41d6cb9771ad70b2c2cc50d23a31"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3181",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Send customer emails\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/send-email\"\nraw_files:\n  - \"stripe-invoicing-send-email-2026-12-29.md\"\n  - stripe-invoicing-send-email-2026-11-07.md\ntags: [stripe, billing, invoicing, customer-emails]\n---\n\n## December 29, 2026 · Send customer emails\n\nStripe’s Send endpoint accepts one-off email reminders only for invoices with `collection_method=send_invoice`. API invoice creation defaults to `charge_automatically`, which charges the payment method on file and precludes using Send.\n\n- For customer-initiated payment, set `collection_method=send_invoice` and specify `days_until_due` or `due_date`. Use `POST /v1/invoices/{id}/send` for a reminder. The Dashboard also offers **Send invoice**.\n- Configure customer notifications under **Subscriptions and emails**. You can’t mix Stripe-hosted and custom self-service URLs across emails. Enable **Subscription Management** to include subscription management links and avoid the compliance risks Stripe identifies.\n\nOn November 7, 2026, the guide directed API users to Send without stating a collection-method restriction and described automatic charging broadly as an API default (lines 86–95). On December 29, 2026, it specifies that the default applies at invoice creation and explicitly excludes automatically charged invoices from Send. The curl example and the requirement to supply `days_until_due` or `due_date` with `send_invoice` remain unchanged (lines 86–95 in both captures).\n\nEvidence — [[raw/stripe-invoicing-send-email-2026-12-29|Send customer emails, December 29]] · December 29, 2026, Configure email reminders and notifications, lines 42–55. Email reminders, Dashboard and API, lines 69–95.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\nThe November 7, 2026 [[stripe]] Invoicing guide covers Dashboard settings for customer notifications, manual reminders, recipient lists, and custom email delivery.\n\n## November 2026 invoicing emails and recipients\n\nChoose the notifications and self-service links under **Settings > Billing > Subscriptions and emails**. For payment-method updates and optional subscription management, choose a Stripe-hosted portal or your own URL. The guide disallows mixing those hosted and custom self-service links by email type. On custom URLs, Stripe appends `stripe_source` with one of `free_trial_ending`, `upcoming_invoice`, `invoice_receipt`, or `failed_payment`. The guide calls for enabling **Subscription management** to include manage-subscription links. A verified custom email domain is used for outgoing invoicing emails. [Guide raw lines 15–55](../../raw/stripe-invoicing-send-email-2026-11-07.md#L15-L55) [Guide raw lines 57–65](../../raw/stripe-invoicing-send-email-2026-11-07.md#L57-L65)\n\nOn the customer's Dashboard record, edit **Billing information** and clear **Same as account email**. Enter comma-separated **To** and **Emails to CC** addresses. Leaving **To** blank uses the account email. Added recipients prepopulate invoices sent from the Dashboard. The guide describes this recipient configuration as Dashboard-only, including for payment receipts. [Guide raw lines 115–128](../../raw/stripe-invoicing-send-email-2026-11-07.md#L115-L128)\n\n## Automatic notifications and one-off reminders\n\nThe unpaid recurring invoice setting lets you schedule reminders before, on, or after the due date using predefined offsets. For a one-off reminder, choose **Send invoice** on its Dashboard record or call `POST /v1/invoices/{id}/send`. The [[source-stripe-api-invoices-send#Overview|Send API reference]] covers that operation, and its [[source-stripe-api-invoices-send#Test-mode event and email|test-mode section]] documents `invoice.sent` without email delivery. [Guide raw lines 57–95](../../raw/stripe-invoicing-send-email-2026-11-07.md#L57-L95)\n\nThe guide's collection paragraph links to [[source-stripe-api-invoices-create#Automatic advancement and collection|Invoice Create]] for the `charge_automatically` default. It scopes automatic retries after a failed charge to Invoicing Plus and the configured retry settings, and otherwise says Stripe marks the payment failed. For customer-initiated collection, use `send_invoice` with `days_until_due` or `due_date`. These are collection settings, with manual Send covered by the separate endpoint reference. [Guide raw lines 84–97](../../raw/stripe-invoicing-send-email-2026-11-07.md#L84-L97)\n\nSeparate Dashboard settings cover failed card payments, unpaid one-time invoice reminders, finalized invoices, and successful-payment receipts. The credit-note setting applies even when the original invoice is never emailed. For a card on file requiring 3D Secure, enabling the Stripe-hosted authentication link setting allows Stripe to email the customer a hosted confirmation link when required. [Guide raw lines 99–113](../../raw/stripe-invoicing-send-email-2026-11-07.md#L99-L113)\n\n## Custom delivery, PDFs and email logs\n\nA configured custom email template applies to new invoices. Disabling **Successful payments** stops email receipts for automatically charged customers. Disabling finalized-invoice emails leaves invoice webhooks available so an integration can send its own email. [Guide raw lines 130–145](../../raw/stripe-invoicing-send-email-2026-11-07.md#L130-L145)\n\nStripe's invoice emails include the invoice PDF. Receipt emails include both the original invoice and receipt PDFs when successful-payment emails are enabled and the invoice is set to charge automatically, subject to Invoice settings. Look up customer email logs for the last 60 days on the **Customers** page. The guide documents the lookup and provides no evidence of receipt by a customer. See [[source-stripe-billing-revenue-recovery-customer-emails#Hosted links, sandbox and email logs|Revenue Recovery email settings]] for the separate recovery and sandbox guidance. [Guide raw lines 147–153](../../raw/stripe-invoicing-send-email-2026-11-07.md#L147-L153)\n\n## Related\n\n- [[stripe-index#api/invoices|Stripe Invoice API sources]]\n- [[source-stripe-billing-revenue-recovery-customer-emails]]\n- [[source-stripe-api-invoices-send]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-send-email-2026-12-29|December 29, 2026 · Send customer emails]]\n\n- [[raw/stripe-invoicing-send-email-2026-11-07|Send customer emails, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "You can only send reminders for invoices whose `collection_method` is `send_invoice`",
+        "location": "L86"
+      },
+      {
+        "text": "defaults to `charge_automatically`. This means that Stripe automatically charges the customer’s payment method on file, and you can’t send the invoice with the Send endpoint.",
+        "location": "L93"
+      },
+      {
+        "text": "This sends an email to the customer so they can initiate payment.",
+        "location": "L95"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3181-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-send-email#December 29, 2026 · Send customer emails|Send customer emails]] — Stripe Invoicing guide to sending one-off API email reminders only for invoices with `collection_method=send_invoice`.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-send-email-2026-12-29.md",
+    "raw_sha256": "f4d8f5d40df7df2ceff5449ba34a7ce1568c87c3cd6de8f461bdfb76ee8880a4",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3181",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December 29 lines 86–95 explicitly restrict API reminders to `send_invoice` and clarify the invoice creation default. November 7 lines 86–95 lack that explicit restriction. Both retain the same curl example and due-date requirement. The comparison correctly avoids inferring when enforcement began. The source preserves the self-service URL restriction and subscription management warning. All three quotes match their current locators, and the reciprocal route resolves to the dated chapter. Independent review found no material issues beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3181-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:19:02+00:00",
+    "job": "S3181",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5831fdcf55c7cdd6c35c8df1af69ddf2aac56152ee0b4fc9c7e20e1bdd8aef61",
+    "deadline": 165,
+    "bytes": 56621,
+    "thread_sha256": "a11ada3dfda5b0d5ba1b9b3dceec1ad35a4a771a60c42fbdb9440c8c031c0458",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21480,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 196,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:17+00:00",
+    "elapsed": 14.690082665998489,
+    "answer": "28e179c48306acc95fe8948047f29c872da1c5d71e691f24b0bed6875901dbe1"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:19:02+00:00",
+    "job": "S3181",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5831fdcf55c7cdd6c35c8df1af69ddf2aac56152ee0b4fc9c7e20e1bdd8aef61",
+    "deadline": 165,
+    "bytes": 56621,
+    "thread_sha256": "a11ada3dfda5b0d5ba1b9b3dceec1ad35a4a771a60c42fbdb9440c8c031c0458",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21480,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 196,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:17+00:00",
+    "elapsed": 14.690082665998489,
+    "answer": "28e179c48306acc95fe8948047f29c872da1c5d71e691f24b0bed6875901dbe1"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3181",
+    "attempt": 1,
+    "at": "2026-12-30T11:19:17+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "ae3f4937154981947221ed55ca718646f770e6f0add44c9c5429b8b90159c1ca",
+    "review": "28e179c48306acc95fe8948047f29c872da1c5d71e691f24b0bed6875901dbe1",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December 29 lines 86–95 explicitly restrict API reminders to `send_invoice` and clarify the invoice creation default. November 7 lines 86–95 lack that explicit restriction. Both retain the same curl example and due-date requirement. The comparison correctly avoids inferring when enforcement began. The source preserves the self-service URL restriction and subscription management warning. All three quotes match their current locators, and the reciprocal route resolves to the dated chapter. Independent review found no material issues beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 86,
+        "text": "You can only send reminders for invoices whose `collection_method` is `send_invoice`"
+      },
+      {
+        "line": 93,
+        "text": "defaults to `charge_automatically`. This means that Stripe automatically charges the customer’s payment method on file, and you can’t send the invoice with the Send endpoint."
+      },
+      {
+        "line": 95,
+        "text": "This sends an email to the customer so they can initiate payment."
+      }
+    ],
+    "summary": "Stripe’s Send endpoint accepts one-off email reminders only for invoices with `collection_method=send_invoice`. API invoice creation defaults to `charge_automatically`, which charges the payment method on file and precludes using Send.",
+    "details": "- For customer-initiated payment, set `collection_method=send_invoice` and specify `days_until_due` or `due_date`. Use `POST /v1/invoices/{id}/send` for a reminder. The Dashboard also offers **Send invoice**.\n- Configure customer notifications under **Subscriptions and emails**. You can’t mix Stripe-hosted and custom self-service URLs across emails. Enable **Subscription Management** to include subscription management links and avoid the compliance risks Stripe identifies.",
+    "change": "On November 7, 2026, the guide directed API users to Send without stating a collection-method restriction and described automatic charging broadly as an API default (lines 86–95). On December 29, 2026, it specifies that the default applies at invoice creation and explicitly excludes automatically charged invoices from Send. The curl example and the requirement to supply `days_until_due` or `due_date` with `send_invoice` remain unchanged (lines 86–95 in both captures).",
+    "locator": "December 29, 2026, Configure email reminders and notifications, lines 42–55. Email reminders, Dashboard and API, lines 69–95.",
+    "caption": "Stripe Invoicing guide to sending one-off API email reminders only for invoices with `collection_method=send_invoice`.",
+    "definition": "",
+    "answers": [
+      "You configure Stripe’s customer notifications in the Dashboard. For a one-off reminder, select **Send invoice** on the customer’s invoice or call `POST /v1/invoices/{id}/send`. The API reminder requires `collection_method=send_invoice` and that collection method requires `days_until_due` or `due_date`. Stripe emails the customer so they can initiate payment. API invoice creation defaults to `charge_automatically`, which charges the payment method on file and prevents use of Send. An email does not establish payment completion (December 29, 2026, lines 48–51, 69–76 and 86–97).",
+      "On November 7, 2026, the guide recommended Send for one-off API reminders without specifying which invoices qualified. It described `charge_automatically` as the API default (lines 86–95). On December 29, 2026, it ties that default to invoice creation and explicitly limits Send to `send_invoice` invoices, excluding automatic charges (lines 86–95). Both captures use the same curl example and require `days_until_due` or `due_date` for `send_invoice` so the customer can initiate payment (lines 88–95 in both). The revised instructions establish a documentation clarification, with no evidence of when enforcement began."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:18:38+00:00",
+    "job": "S3181",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "faad6bb35db95f8f5dd07cdba8b1d4932a7b0cb3481bc0a8bc5ce763257bb832",
+    "deadline": 165,
+    "bytes": 49778,
+    "thread_sha256": "ea0faf165965875dcdec917dc402c9dc05cffce3ac6d2608c47d1a4698d29480",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19765,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 735,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:01+00:00",
+    "elapsed": 23.4302998338826,
+    "answer": "1539777610fcf340451a64aa94b5169898deef7dd1603928c65d3431981f4e8b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:18:38+00:00",
+    "job": "S3181",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "faad6bb35db95f8f5dd07cdba8b1d4932a7b0cb3481bc0a8bc5ce763257bb832",
+    "deadline": 165,
+    "bytes": 49778,
+    "thread_sha256": "ea0faf165965875dcdec917dc402c9dc05cffce3ac6d2608c47d1a4698d29480",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19765,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 735,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:01+00:00",
+    "elapsed": 23.4302998338826,
+    "answer": "1539777610fcf340451a64aa94b5169898deef7dd1603928c65d3431981f4e8b"
+  },
+  "source/approved.json": {
+    "job": "S3181",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3181",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Send customer emails\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/send-email\"\nraw_files:\n  - \"stripe-invoicing-send-email-2026-12-29.md\"\n  - stripe-invoicing-send-email-2026-11-07.md\ntags: [stripe, billing, invoicing, customer-emails]\n---\n\n## December 29, 2026 · Send customer emails\n\nStripe’s Send endpoint accepts one-off email reminders only for invoices with `collection_method=send_invoice`. API invoice creation defaults to `charge_automatically`, which charges the payment method on file and precludes using Send.\n\n- For customer-initiated payment, set `collection_method=send_invoice` and specify `days_until_due` or `due_date`. Use `POST /v1/invoices/{id}/send` for a reminder. The Dashboard also offers **Send invoice**.\n- Configure customer notifications under **Subscriptions and emails**. You can’t mix Stripe-hosted and custom self-service URLs across emails. Enable **Subscription Management** to include subscription management links and avoid the compliance risks Stripe identifies.\n\nOn November 7, 2026, the guide directed API users to Send without stating a collection-method restriction and described automatic charging broadly as an API default (lines 86–95). On December 29, 2026, it specifies that the default applies at invoice creation and explicitly excludes automatically charged invoices from Send. The curl example and the requirement to supply `days_until_due` or `due_date` with `send_invoice` remain unchanged (lines 86–95 in both captures).\n\nEvidence — [[raw/stripe-invoicing-send-email-2026-12-29|Send customer emails, December 29]] · December 29, 2026, Configure email reminders and notifications, lines 42–55. Email reminders, Dashboard and API, lines 69–95.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\nThe November 7, 2026 [[stripe]] Invoicing guide covers Dashboard settings for customer notifications, manual reminders, recipient lists, and custom email delivery.\n\n## November 2026 invoicing emails and recipients\n\nChoose the notifications and self-service links under **Settings > Billing > Subscriptions and emails**. For payment-method updates and optional subscription management, choose a Stripe-hosted portal or your own URL. The guide disallows mixing those hosted and custom self-service links by email type. On custom URLs, Stripe appends `stripe_source` with one of `free_trial_ending`, `upcoming_invoice`, `invoice_receipt`, or `failed_payment`. The guide calls for enabling **Subscription management** to include manage-subscription links. A verified custom email domain is used for outgoing invoicing emails. [Guide raw lines 15–55](../../raw/stripe-invoicing-send-email-2026-11-07.md#L15-L55) [Guide raw lines 57–65](../../raw/stripe-invoicing-send-email-2026-11-07.md#L57-L65)\n\nOn the customer's Dashboard record, edit **Billing information** and clear **Same as account email**. Enter comma-separated **To** and **Emails to CC** addresses. Leaving **To** blank uses the account email. Added recipients prepopulate invoices sent from the Dashboard. The guide describes this recipient configuration as Dashboard-only, including for payment receipts. [Guide raw lines 115–128](../../raw/stripe-invoicing-send-email-2026-11-07.md#L115-L128)\n\n## Automatic notifications and one-off reminders\n\nThe unpaid recurring invoice setting lets you schedule reminders before, on, or after the due date using predefined offsets. For a one-off reminder, choose **Send invoice** on its Dashboard record or call `POST /v1/invoices/{id}/send`. The [[source-stripe-api-invoices-send#Overview|Send API reference]] covers that operation, and its [[source-stripe-api-invoices-send#Test-mode event and email|test-mode section]] documents `invoice.sent` without email delivery. [Guide raw lines 57–95](../../raw/stripe-invoicing-send-email-2026-11-07.md#L57-L95)\n\nThe guide's collection paragraph links to [[source-stripe-api-invoices-create#Automatic advancement and collection|Invoice Create]] for the `charge_automatically` default. It scopes automatic retries after a failed charge to Invoicing Plus and the configured retry settings, and otherwise says Stripe marks the payment failed. For customer-initiated collection, use `send_invoice` with `days_until_due` or `due_date`. These are collection settings, with manual Send covered by the separate endpoint reference. [Guide raw lines 84–97](../../raw/stripe-invoicing-send-email-2026-11-07.md#L84-L97)\n\nSeparate Dashboard settings cover failed card payments, unpaid one-time invoice reminders, finalized invoices, and successful-payment receipts. The credit-note setting applies even when the original invoice is never emailed. For a card on file requiring 3D Secure, enabling the Stripe-hosted authentication link setting allows Stripe to email the customer a hosted confirmation link when required. [Guide raw lines 99–113](../../raw/stripe-invoicing-send-email-2026-11-07.md#L99-L113)\n\n## Custom delivery, PDFs and email logs\n\nA configured custom email template applies to new invoices. Disabling **Successful payments** stops email receipts for automatically charged customers. Disabling finalized-invoice emails leaves invoice webhooks available so an integration can send its own email. [Guide raw lines 130–145](../../raw/stripe-invoicing-send-email-2026-11-07.md#L130-L145)\n\nStripe's invoice emails include the invoice PDF. Receipt emails include both the original invoice and receipt PDFs when successful-payment emails are enabled and the invoice is set to charge automatically, subject to Invoice settings. Look up customer email logs for the last 60 days on the **Customers** page. The guide documents the lookup and provides no evidence of receipt by a customer. See [[source-stripe-billing-revenue-recovery-customer-emails#Hosted links, sandbox and email logs|Revenue Recovery email settings]] for the separate recovery and sandbox guidance. [Guide raw lines 147–153](../../raw/stripe-invoicing-send-email-2026-11-07.md#L147-L153)\n\n## Related\n\n- [[stripe-index#api/invoices|Stripe Invoice API sources]]\n- [[source-stripe-billing-revenue-recovery-customer-emails]]\n- [[source-stripe-api-invoices-send]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-send-email-2026-12-29|December 29, 2026 · Send customer emails]]\n\n- [[raw/stripe-invoicing-send-email-2026-11-07|Send customer emails, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "You can only send reminders for invoices whose `collection_method` is `send_invoice`",
+          "location": "L86"
+        },
+        {
+          "text": "defaults to `charge_automatically`. This means that Stripe automatically charges the customer’s payment method on file, and you can’t send the invoice with the Send endpoint.",
+          "location": "L93"
+        },
+        {
+          "text": "This sends an email to the customer so they can initiate payment.",
+          "location": "L95"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3181-route",
+            "target_path": "wiki/concepts/stripe-invoicing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-invoicing-send-email#December 29, 2026 · Send customer emails|Send customer emails]] — Stripe Invoicing guide to sending one-off API email reminders only for invoices with `collection_method=send_invoice`.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-invoicing-send-email-2026-12-29.md",
+      "raw_sha256": "f4d8f5d40df7df2ceff5449ba34a7ce1568c87c3cd6de8f461bdfb76ee8880a4",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 86,
+          "text": "You can only send reminders for invoices whose `collection_method` is `send_invoice`"
+        },
+        {
+          "line": 93,
+          "text": "defaults to `charge_automatically`. This means that Stripe automatically charges the customer’s payment method on file, and you can’t send the invoice with the Send endpoint."
+        },
+        {
+          "line": 95,
+          "text": "This sends an email to the customer so they can initiate payment."
+        }
+      ],
+      "summary": "Stripe’s Send endpoint accepts one-off email reminders only for invoices with `collection_method=send_invoice`. API invoice creation defaults to `charge_automatically`, which charges the payment method on file and precludes using Send.",
+      "details": "- For customer-initiated payment, set `collection_method=send_invoice` and specify `days_until_due` or `due_date`. Use `POST /v1/invoices/{id}/send` for a reminder. The Dashboard also offers **Send invoice**.\n- Configure customer notifications under **Subscriptions and emails**. You can’t mix Stripe-hosted and custom self-service URLs across emails. Enable **Subscription Management** to include subscription management links and avoid the compliance risks Stripe identifies.",
+      "change": "On November 7, 2026, the guide directed API users to Send without stating a collection-method restriction and described automatic charging broadly as an API default (lines 86–95). On December 29, 2026, it specifies that the default applies at invoice creation and explicitly excludes automatically charged invoices from Send. The curl example and the requirement to supply `days_until_due` or `due_date` with `send_invoice` remain unchanged (lines 86–95 in both captures).",
+      "locator": "December 29, 2026, Configure email reminders and notifications, lines 42–55. Email reminders, Dashboard and API, lines 69–95.",
+      "caption": "Stripe Invoicing guide to sending one-off API email reminders only for invoices with `collection_method=send_invoice`.",
+      "definition": "",
+      "answers": [
+        "You configure Stripe’s customer notifications in the Dashboard. For a one-off reminder, select **Send invoice** on the customer’s invoice or call `POST /v1/invoices/{id}/send`. The API reminder requires `collection_method=send_invoice` and that collection method requires `days_until_due` or `due_date`. Stripe emails the customer so they can initiate payment. API invoice creation defaults to `charge_automatically`, which charges the payment method on file and prevents use of Send. An email does not establish payment completion (December 29, 2026, lines 48–51, 69–76 and 86–97).",
+        "On November 7, 2026, the guide recommended Send for one-off API reminders without specifying which invoices qualified. It described `charge_automatically` as the API default (lines 86–95). On December 29, 2026, it ties that default to invoice creation and explicitly limits Send to `send_invoice` invoices, excluding automatic charges (lines 86–95). Both captures use the same curl example and require `days_until_due` or `due_date` for `send_invoice` so the customer can initiate payment (lines 88–95 in both). The revised instructions establish a documentation clarification, with no evidence of when enforcement began."
+      ]
+    },
+    "review": {
+      "job_id": "S3181",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December 29 lines 86–95 explicitly restrict API reminders to `send_invoice` and clarify the invoice creation default. November 7 lines 86–95 lack that explicit restriction. Both retain the same curl example and due-date requirement. The comparison correctly avoids inferring when enforcement began. The source preserves the self-service URL restriction and subscription management warning. All three quotes match their current locators, and the reciprocal route resolves to the dated chapter. Independent review found no material issues beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3181-route"
+      ]
+    },
+    "review_sha256": "28e179c48306acc95fe8948047f29c872da1c5d71e691f24b0bed6875901dbe1",
+    "worker_sha256": "1539777610fcf340451a64aa94b5169898deef7dd1603928c65d3431981f4e8b",
+    "baseline": "ecc1fd2864758cd5b4288dd6b6979e397a9ffce94b41e5a802ee72e8d230a881"
+  }
+}

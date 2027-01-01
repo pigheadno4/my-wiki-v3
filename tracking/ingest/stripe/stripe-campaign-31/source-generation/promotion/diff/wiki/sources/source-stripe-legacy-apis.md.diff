@@ -1,0 +1,42 @@
+--- wiki/sources/source-stripe-legacy-apis.md
++++ wiki/sources/source-stripe-legacy-apis.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Legacy APIs"
+ type: source
+ date_ingested: 2026-04-20
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ canonical_url: "https://docs.stripe.com/payments/charges-api"
+ original_format: webpage
+ raw_files:
++  - "stripe-connect-cloning-customers-across-accounts-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-03-25-remove-legacy-stripejs-methods-2026-11-07.md"
+   - "stripe-api-tokens-2026-11-07.md"
+   - "stripe-api-tokens-create-card-2026-11-07.md"
+@@ -68,6 +69,18 @@
+ 
+ - [[source-stripe-api-tokens-create-account]] — Create an Account Token with the documented key and environment scope.
+ 
++- [[source-stripe-legacy-apis#November 2026 legacy Connect customer cloning with Tokens]] — Dated legacy Connect shared-customer cloning and direct-charge scope.
++
++#### November 2026 legacy Connect customer cloning with Tokens
++
++The [November 7, 2026 Connect guide](https://docs.stripe.com/connect/cloning-customers-across-accounts) documents a deprecated way for multiple connected accounts to make direct charges using payment information saved on the platform. The guide warns that support might end without notice and sends existing integrations to [Share payment methods across multiple accounts for direct charges](https://docs.stripe.com/connect/direct-charges-multiple-accounts.md#clone-and-create-direct-charges). The legacy cloning procedure is unnecessary for charges on the platform itself (raw lines 5–27). See [[source-stripe-connect-charges#Direct and indirect charges]] for the separate charge-type guide.
++
++The historical flow stores the original Customer and payment data with the platform's keys. For a direct charge, the platform creates a new token with `POST /v1/tokens`, naming the connected account in `Stripe-Account` and passing the platform Customer ID. The guide also describes supplying a stored card or bank account ID to choose a specific instrument instead of the default. It illustrates using the token as `source` when creating a separate Customer on the connected account. Charges on that Customer do not appear on the original platform Customer (raw lines 27–59 and 61–66).
++
++The guide routes Sources integrations to Source creation and Payment Methods integrations to PaymentMethod cloning instead of the token step. It tells Payment Methods users to pass `payment_method` in place of `source`. The final historical example shows a connected-scoped PaymentIntent creation request with the Customer and instrument IDs returned by Customer creation. It supplies no confirmation, payment outcome or present compatibility evidence for the illustrated legacy Card identifier (raw lines 38–40 and 55–78). See [[#Sources → Payment Methods Migration]] for separately dated migration guidance.
++
++- [[source-stripe-connect-charges#November 2026 Connect direct-charge PaymentMethod cloning]] — The separate November guide describes PaymentMethod cloning for connected-account direct charges.
++
+ ### November 2026 Create a Card Token API
+ 
+ The [November 7 Card Token reference](https://docs.stripe.com/api/tokens/create_card) documents `POST /v1/tokens` for a single-use token representing a credit card’s details in the v1 API. The reference describes one use through Charge creation or Customer attachment. It requires access to raw card data APIs and points most integrations to Stripe's recommended payment integrations. The separate legacy payment migration notices above still apply within their stated scope (Card Token raw lines 5–9).
+@@ -354,6 +367,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-connect-cloning-customers-across-accounts-2026-11-07|Connect legacy customer cloning with Tokens, captured 2026-11-07]]
+ - [[raw/stripe-changelog-dahlia-2026-03-25-remove-legacy-stripejs-methods-2026-11-07|March 2026 Dahlia Stripe.js legacy method removals changelog]]
+ - [[raw/stripe-api-tokens-2026-11-07|Tokens API family, captured 2026-11-07]]
+ - [[raw/stripe-api-tokens-create-card-2026-11-07|Create a Card Token API, captured 2026-11-07]]

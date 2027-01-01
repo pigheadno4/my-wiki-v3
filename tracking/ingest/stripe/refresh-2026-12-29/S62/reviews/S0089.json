@@ -1,0 +1,704 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "78b864d51b336568ee295fbbe1811b5cad7dc1d5d5d9cf8a8a29487f13cfe7cf",
+    "decision_checks": {
+      "baseline": "2add787e933df64453e283c66cf34e1c6c5417b004fc69ab0ce7d3e752cc94e3",
+      "candidate": "b747fe34417c585d28b602d77cdc33252602b9f580463c2228977d64d984fd12",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "List all balance transactions"
+        ],
+        [
+          "list"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "list": [
+          [
+            14,
+            "## December 2026 documentation"
+          ]
+        ],
+        "list all balance transactions": [
+          [
+            14,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S0089": {
+          "operation": "List all balance transactions",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 reference tells Stripe API callers to use at most one of `payout` and `source` when listing transactions that contributed to the Stripe account balance. `payout` selects transactions paid out under a specified automatic Stripe payout ID. `source` selects transactions associated with a given object (lines 7, 63–67). The `GET /v1/balance_transactions` example uses a secret key and `2026-12-16.endive` (lines 13–17). Results appear most recent first. The `data` array contains up to `limit` transactions, with a default of 10 and an allowed range of 1–100, and is empty when no more transactions are available (lines 7, 60–61, 75–77).",
+          "limitation_or_failure": "On November 7, 2026, Stripe described the optional `payout` filter for automatic Stripe payouts only and `source` for transactions associated with a given object. It did not say whether callers could combine them (lines 63–67). On December 29, 2026, Stripe retained both scopes and explicitly prohibited combining the filters in either parameter description (lines 63–67). Callers should omit one or both from each `GET /v1/balance_transactions` request. The curl example adds a trailing colon to the secret-key argument and moves from `2026-10-28.endive` to `2026-12-16.endive` (both dates, lines 14–17). These edits do not establish that combined requests previously worked, when enforcement began or that callers must upgrade to the example version.",
+          "review": "Topic clear. The source and both standalone answers are independently grounded in the supplied captures. December 29 lines 63–67 explicitly prohibit combining `payout` and `source` while retaining November 7’s automatic-payout restriction and object association scope. Both answers preserve the practical request constraint. The comparison correctly distinguishes the curl example changes at lines 14–17 from required upgrades, prior acceptance and enforcement timing. Lines 7, 60–61 and 77 support ordering, limits and response semantics. All five quotes match their stated locations. The dated evidence links and reciprocal caption identify the correct operation and owner. Existing concept lines 10 and 14 concern object interpretation and require no change. No material conflict, omitted warning or unresolved local finding remains."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S0089": "fe6390f260ea43e4871381e732f4e27dfed74b29cefa11f930dcbe77403656c8"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-api-balance-transactions-list.md": "52c1efb0ba3615bf49f9042c385d42cfd543e18f465ad593adc49df0e2b429ca",
+      "wiki/concepts/stripe-balance-transactions.md": "b747fe34417c585d28b602d77cdc33252602b9f580463c2228977d64d984fd12"
+    },
+    "changes": {
+      "wiki/concepts/stripe-balance-transactions.md": {
+        "before": "2add787e933df64453e283c66cf34e1c6c5417b004fc69ab0ce7d3e752cc94e3",
+        "after": "b747fe34417c585d28b602d77cdc33252602b9f580463c2228977d64d984fd12",
+        "patch": "--- \n+++ \n@@ -9,6 +9,8 @@\n \n Stripe Balance Transactions record how individual transactions affect a Stripe balance, including the gross amount, fees, net impact and availability of net funds. See [[source-stripe-api-balance-transactions-object#December 29, 2026 · The Balance Transaction object|The Balance Transaction object]].\n \n ## December 2026 documentation\n \n+- [[source-stripe-api-balance-transactions-list#December 29, 2026 · List all balance transactions|List all balance transactions]] — Stripe API v1 list reference for `GET /v1/balance_transactions` and the restriction on combining `payout` and `source` filters.\n+\n - [[source-stripe-api-balance-transactions-object#December 29, 2026 · The Balance Transaction object|The Balance Transaction object]] — Stripe Balance Transaction object reference for interpreting `exchange_rate` in each currency’s smallest unit when reconciling converted amounts."
+      }
+    },
+    "evidence": {
+      "S0089": "8c8d96f421954e160386d2dbe227566c6d322b01dd07183b50290d160ff7c77c"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "c6c2819dc17f8e6f016c04942f6e1fb5333a7a151a0fcebebc768e5dd7060459",
+    "checksum": "75647233d48b991d043509c5633b614f40e7a3805fe1e937277a3d33be16d69d",
+    "packet": "78b864d51b336568ee295fbbe1811b5cad7dc1d5d5d9cf8a8a29487f13cfe7cf",
+    "index": "27f359ce97c4860b074a5c7ef2d3f9aa097024a9d09193ba257009fed841566a",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 16,
+    "owners": [
+      "S0089"
+    ],
+    "start": 1833835.544893583,
+    "ready": 1833835.566789625
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S0089 links to the exact December 29 chapter under the correct documentation heading. The caption accurately identifies the v1 list endpoint and the prohibition on combining `payout` and `source`. The chapter preserves the automatic-payout restriction, object association scope, ordering, limits and response semantics. It distinguishes November’s silence from December’s explicit prohibition without inferring prior acceptance, enforcement timing or a mandatory version upgrade. The existing overview and object-reference caption concern transaction interpretation and introduce no conflicting workflow or scope.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T14:51:35+00:00",
+    "job": "S0089",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d05668b7cc63bd04b78a4a613cec37f11b7d3686bf161ac7aa2ef37d6181f88f",
+    "deadline": 165,
+    "bytes": 33049,
+    "thread_sha256": "36f2a7e386d6c40c887c03a15a3114ba8cbde5c8f6c7280e5a3f4ad6f6543941",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16306,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 126,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:51:48+00:00",
+    "elapsed": 13.341575250029564,
+    "answer": "b9a092ee604d0d6c6eec69e4ce8cb1c01d4128dc9b6d1632208a7ebdfa174549"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:51:35+00:00",
+    "job": "S0089",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d05668b7cc63bd04b78a4a613cec37f11b7d3686bf161ac7aa2ef37d6181f88f",
+    "deadline": 165,
+    "bytes": 33049,
+    "thread_sha256": "36f2a7e386d6c40c887c03a15a3114ba8cbde5c8f6c7280e5a3f4ad6f6543941",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16306,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 126,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:51:48+00:00",
+    "elapsed": 13.341575250029564,
+    "answer": "b9a092ee604d0d6c6eec69e4ce8cb1c01d4128dc9b6d1632208a7ebdfa174549"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "78b864d51b336568ee295fbbe1811b5cad7dc1d5d5d9cf8a8a29487f13cfe7cf",
+    "outputs": {
+      "wiki/sources/source-stripe-api-balance-transactions-list.md": "52c1efb0ba3615bf49f9042c385d42cfd543e18f465ad593adc49df0e2b429ca",
+      "wiki/concepts/stripe-balance-transactions.md": "b747fe34417c585d28b602d77cdc33252602b9f580463c2228977d64d984fd12"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S0089 links to the exact December 29 chapter under the correct documentation heading. The caption accurately identifies the v1 list endpoint and the prohibition on combining `payout` and `source`. The chapter preserves the automatic-payout restriction, object association scope, ordering, limits and response semantics. It distinguishes November’s silence from December’s explicit prohibition without inferring prior acceptance, enforcement timing or a mandatory version upgrade. The existing overview and object-reference caption concern transaction interpretation and introduce no conflicting workflow or scope.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S0089",
+    "stage": "source",
+    "raw_sha256": "ad7aa111ec6566877853ebf7b3666b45beffa13b3c56e6e43e29d74eedbe8ff8",
+    "result_sha256": "c0dc812fd9e437ef7a471216d879552c75cbcc40eac14220e77636dbe5af20dc",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S0089",
+    "receipt": "4f78296b4886efbe0f0f9cf4bf5c40be1f950ec50e4014c2ff119b0b4e6fbf4b",
+    "cues": "1a179d5b62cfa29c358ff994b04bc8f6fe6643f34916178387b0f11b3fcfdbcc",
+    "findings": [],
+    "seconds": 0.0009713328909128904
+  },
+  "source/1/handoff.json": {
+    "ready": 1833528.727970291,
+    "suffix": "9bde615e2b4c0f6f14fc1de85222902c2b8919925856219266dfc0d760babc37",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "4f78296b4886efbe0f0f9cf4bf5c40be1f950ec50e4014c2ff119b0b4e6fbf4b",
+    "input": "c206c72cf89f9b109a58e3d79041615909e4d9b7f9312c47f0b4ba70fba03853"
+  },
+  "source/1/input.json": {
+    "job_id": "S0089",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-balance-transactions-list.md",
+    "canonical_url": "https://docs.stripe.com/api/balance_transactions/list",
+    "raw_path": "raw/stripe-api-balance-transactions-list-2026-12-29.md",
+    "raw_sha256": "ad7aa111ec6566877853ebf7b3666b45beffa13b3c56e6e43e29d74eedbe8ff8",
+    "concept": "stripe-balance-transactions",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "2add787e933df64453e283c66cf34e1c6c5417b004fc69ab0ce7d3e752cc94e3"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0089",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — List all balance transactions\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-balance-transactions]\ncanonical_url: \"https://docs.stripe.com/api/balance_transactions/list\"\nraw_files:\n  - \"stripe-api-balance-transactions-list-2026-12-29.md\"\n  - \"stripe-api-balance-transactions-list-2026-11-07.md\"\n---\n\n## December 29, 2026 · List all balance transactions\n\nCallers of `GET /v1/balance_transactions` cannot combine the optional `payout` and `source` filters. The endpoint lists transactions that contributed to the Stripe account balance, most recent first.\n\nUse `payout` only for automatic Stripe payouts to find transactions paid out under a specified payout ID. Use `source` to find transactions associated with a given object. The optional `limit` ranges from 1 to 100 and defaults to 10. The response contains up to `limit` transactions in `data`, which is empty when no more transactions are available.\n\nOn November 7, 2026, the reference described `payout` for automatic Stripe payouts only and `source` for transactions associated with a given object, without addressing whether callers could combine them (lines 63–67). On December 29, 2026, both descriptions retain those scopes and explicitly prohibit using the two filters together (lines 63–67). The curl example also adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive` (both captures, lines 14–17). The edits establish neither prior acceptance of combined filters nor when enforcement began.\n\nEvidence — [[raw/stripe-api-balance-transactions-list-2026-12-29|List all balance transactions, December 29]] · December 29, 2026, lines 7–9 for scope and ordering, Request lines 13–17 for the curl example, Parameters lines 51–73 for filters and pagination, especially lines 63–67 for mutual exclusion, and Returns line 77 for the result.\n\n## Related\n\n[[stripe]] · [[stripe-balance-transactions]]\n\n## Raw Sources\n\n- [[raw/stripe-api-balance-transactions-list-2026-12-29|December 29, 2026 · List all balance transactions]]\n\n- [[raw/stripe-api-balance-transactions-list-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+    "quotes": [
+      {
+        "text": "Returns a list of transactions that have contributed to the Stripe account balance (for example, charges, transfers, and so on). The transactions return in sorted order, with the most recent transactions appearing first.",
+        "location": "L7"
+      },
+      {
+        "text": "Limit can range between 1 and 100, and the default is 10.",
+        "location": "L61"
+      },
+      {
+        "text": "For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID. You can’t combine this parameter with `source`.",
+        "location": "L64"
+      },
+      {
+        "text": "Only returns transactions associated with the given object. You can’t combine this parameter with `payout`.",
+        "location": "L67"
+      },
+      {
+        "text": "If no more transactions are available, the resulting array will be empty.",
+        "location": "L77"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0089-route",
+          "target_path": "wiki/concepts/stripe-balance-transactions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-balance-transactions-list#December 29, 2026 · List all balance transactions|List all balance transactions]] — Stripe API v1 list reference for `GET /v1/balance_transactions` and the restriction on combining `payout` and `source` filters.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-balance-transactions-list-2026-12-29.md",
+    "raw_sha256": "ad7aa111ec6566877853ebf7b3666b45beffa13b3c56e6e43e29d74eedbe8ff8",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0089",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source and both standalone answers are independently grounded in the supplied captures. December 29 lines 63–67 explicitly prohibit combining `payout` and `source` while retaining November 7’s automatic-payout restriction and object association scope. Both answers preserve the practical request constraint. The comparison correctly distinguishes the curl example changes at lines 14–17 from required upgrades, prior acceptance and enforcement timing. Lines 7, 60–61 and 77 support ordering, limits and response semantics. All five quotes match their stated locations. The dated evidence links and reciprocal caption identify the correct operation and owner. Existing concept lines 10 and 14 concern object interpretation and require no change. No material conflict, omitted warning or unresolved local finding remains.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0089-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:46:28+00:00",
+    "job": "S0089",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6ff25c3cd856f65f18faafe7287a66f75cb017cacbee27d5a8d973ed9f5e2e17",
+    "deadline": 165,
+    "bytes": 47946,
+    "thread_sha256": "7c5be21c4a59ad35f52106194e74dd8b39546c140657386eeb45ec8e79d39563",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19973,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 227,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:46:43+00:00",
+    "elapsed": 15.216354791773483,
+    "answer": "3ac3fed6c989901871e5b3ec0dd78415f1c54d455fa156bd1c78db700c99a7c2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:46:28+00:00",
+    "job": "S0089",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6ff25c3cd856f65f18faafe7287a66f75cb017cacbee27d5a8d973ed9f5e2e17",
+    "deadline": 165,
+    "bytes": 47946,
+    "thread_sha256": "7c5be21c4a59ad35f52106194e74dd8b39546c140657386eeb45ec8e79d39563",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19973,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 227,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:46:43+00:00",
+    "elapsed": 15.216354791773483,
+    "answer": "3ac3fed6c989901871e5b3ec0dd78415f1c54d455fa156bd1c78db700c99a7c2"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0089",
+    "attempt": 1,
+    "at": "2026-12-30T14:46:43+00:00",
+    "topic": "wiki/concepts/stripe-balance-transactions.md",
+    "comparison": "997d25f7a5ce39562bb5b7dc3ed646676de490ffe170af07fd8d9ff1e9dc6002",
+    "review": "3ac3fed6c989901871e5b3ec0dd78415f1c54d455fa156bd1c78db700c99a7c2",
+    "reason": "Topic clear. The source and both standalone answers are independently grounded in the supplied captures. December 29 lines 63–67 explicitly prohibit combining `payout` and `source` while retaining November 7’s automatic-payout restriction and object association scope. Both answers preserve the practical request constraint. The comparison correctly distinguishes the curl example changes at lines 14–17 from required upgrades, prior acceptance and enforcement timing. Lines 7, 60–61 and 77 support ordering, limits and response semantics. All five quotes match their stated locations. The dated evidence links and reciprocal caption identify the correct operation and owner. Existing concept lines 10 and 14 concern object interpretation and require no change. No material conflict, omitted warning or unresolved local finding remains.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Returns a list of transactions that have contributed to the Stripe account balance (for example, charges, transfers, and so on). The transactions return in sorted order, with the most recent transactions appearing first."
+      },
+      {
+        "line": 61,
+        "text": "Limit can range between 1 and 100, and the default is 10."
+      },
+      {
+        "line": 64,
+        "text": "For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID. You can’t combine this parameter with `source`."
+      },
+      {
+        "line": 67,
+        "text": "Only returns transactions associated with the given object. You can’t combine this parameter with `payout`."
+      },
+      {
+        "line": 77,
+        "text": "If no more transactions are available, the resulting array will be empty."
+      }
+    ],
+    "summary": "Callers of `GET /v1/balance_transactions` cannot combine the optional `payout` and `source` filters. The endpoint lists transactions that contributed to the Stripe account balance, most recent first.",
+    "details": "Use `payout` only for automatic Stripe payouts to find transactions paid out under a specified payout ID. Use `source` to find transactions associated with a given object. The optional `limit` ranges from 1 to 100 and defaults to 10. The response contains up to `limit` transactions in `data`, which is empty when no more transactions are available.",
+    "change": "On November 7, 2026, the reference described `payout` for automatic Stripe payouts only and `source` for transactions associated with a given object, without addressing whether callers could combine them (lines 63–67). On December 29, 2026, both descriptions retain those scopes and explicitly prohibit using the two filters together (lines 63–67). The curl example also adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive` (both captures, lines 14–17). The edits establish neither prior acceptance of combined filters nor when enforcement began.",
+    "locator": "December 29, 2026, lines 7–9 for scope and ordering, Request lines 13–17 for the curl example, Parameters lines 51–73 for filters and pagination, especially lines 63–67 for mutual exclusion, and Returns line 77 for the result.",
+    "caption": "Stripe API v1 list reference for `GET /v1/balance_transactions` and the restriction on combining `payout` and `source` filters.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference tells Stripe API callers to use at most one of `payout` and `source` when listing transactions that contributed to the Stripe account balance. `payout` selects transactions paid out under a specified automatic Stripe payout ID. `source` selects transactions associated with a given object (lines 7, 63–67). The `GET /v1/balance_transactions` example uses a secret key and `2026-12-16.endive` (lines 13–17). Results appear most recent first. The `data` array contains up to `limit` transactions, with a default of 10 and an allowed range of 1–100, and is empty when no more transactions are available (lines 7, 60–61, 75–77).",
+      "On November 7, 2026, Stripe described the optional `payout` filter for automatic Stripe payouts only and `source` for transactions associated with a given object. It did not say whether callers could combine them (lines 63–67). On December 29, 2026, Stripe retained both scopes and explicitly prohibited combining the filters in either parameter description (lines 63–67). Callers should omit one or both from each `GET /v1/balance_transactions` request. The curl example adds a trailing colon to the secret-key argument and moves from `2026-10-28.endive` to `2026-12-16.endive` (both dates, lines 14–17). These edits do not establish that combined requests previously worked, when enforcement began or that callers must upgrade to the example version."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:45:58+00:00",
+    "job": "S0089",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "355dd14fc0932d75e688d032cba9a4144d46e77c30663c8d70e205468ae040fa",
+    "deadline": 165,
+    "bytes": 40101,
+    "thread_sha256": "1aa7c70974352639810e95fe1d0304abb7d6e7ac8e8371446e21ea281c6eea02",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18005,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 942,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:46:28+00:00",
+    "elapsed": 30.06611841614358,
+    "answer": "316ec45415c27c908736ce0b5ad227046e702955cb541dcaeca3c6e5de0f662e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:45:58+00:00",
+    "job": "S0089",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "355dd14fc0932d75e688d032cba9a4144d46e77c30663c8d70e205468ae040fa",
+    "deadline": 165,
+    "bytes": 40101,
+    "thread_sha256": "1aa7c70974352639810e95fe1d0304abb7d6e7ac8e8371446e21ea281c6eea02",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18005,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 942,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:46:28+00:00",
+    "elapsed": 30.06611841614358,
+    "answer": "316ec45415c27c908736ce0b5ad227046e702955cb541dcaeca3c6e5de0f662e"
+  },
+  "source/approved.json": {
+    "job": "S0089",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0089",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — List all balance transactions\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-balance-transactions]\ncanonical_url: \"https://docs.stripe.com/api/balance_transactions/list\"\nraw_files:\n  - \"stripe-api-balance-transactions-list-2026-12-29.md\"\n  - \"stripe-api-balance-transactions-list-2026-11-07.md\"\n---\n\n## December 29, 2026 · List all balance transactions\n\nCallers of `GET /v1/balance_transactions` cannot combine the optional `payout` and `source` filters. The endpoint lists transactions that contributed to the Stripe account balance, most recent first.\n\nUse `payout` only for automatic Stripe payouts to find transactions paid out under a specified payout ID. Use `source` to find transactions associated with a given object. The optional `limit` ranges from 1 to 100 and defaults to 10. The response contains up to `limit` transactions in `data`, which is empty when no more transactions are available.\n\nOn November 7, 2026, the reference described `payout` for automatic Stripe payouts only and `source` for transactions associated with a given object, without addressing whether callers could combine them (lines 63–67). On December 29, 2026, both descriptions retain those scopes and explicitly prohibit using the two filters together (lines 63–67). The curl example also adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive` (both captures, lines 14–17). The edits establish neither prior acceptance of combined filters nor when enforcement began.\n\nEvidence — [[raw/stripe-api-balance-transactions-list-2026-12-29|List all balance transactions, December 29]] · December 29, 2026, lines 7–9 for scope and ordering, Request lines 13–17 for the curl example, Parameters lines 51–73 for filters and pagination, especially lines 63–67 for mutual exclusion, and Returns line 77 for the result.\n\n## Related\n\n[[stripe]] · [[stripe-balance-transactions]]\n\n## Raw Sources\n\n- [[raw/stripe-api-balance-transactions-list-2026-12-29|December 29, 2026 · List all balance transactions]]\n\n- [[raw/stripe-api-balance-transactions-list-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+      "quotes": [
+        {
+          "text": "Returns a list of transactions that have contributed to the Stripe account balance (for example, charges, transfers, and so on). The transactions return in sorted order, with the most recent transactions appearing first.",
+          "location": "L7"
+        },
+        {
+          "text": "Limit can range between 1 and 100, and the default is 10.",
+          "location": "L61"
+        },
+        {
+          "text": "For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID. You can’t combine this parameter with `source`.",
+          "location": "L64"
+        },
+        {
+          "text": "Only returns transactions associated with the given object. You can’t combine this parameter with `payout`.",
+          "location": "L67"
+        },
+        {
+          "text": "If no more transactions are available, the resulting array will be empty.",
+          "location": "L77"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0089-route",
+            "target_path": "wiki/concepts/stripe-balance-transactions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-balance-transactions-list#December 29, 2026 · List all balance transactions|List all balance transactions]] — Stripe API v1 list reference for `GET /v1/balance_transactions` and the restriction on combining `payout` and `source` filters.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-balance-transactions-list-2026-12-29.md",
+      "raw_sha256": "ad7aa111ec6566877853ebf7b3666b45beffa13b3c56e6e43e29d74eedbe8ff8",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Returns a list of transactions that have contributed to the Stripe account balance (for example, charges, transfers, and so on). The transactions return in sorted order, with the most recent transactions appearing first."
+        },
+        {
+          "line": 61,
+          "text": "Limit can range between 1 and 100, and the default is 10."
+        },
+        {
+          "line": 64,
+          "text": "For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID. You can’t combine this parameter with `source`."
+        },
+        {
+          "line": 67,
+          "text": "Only returns transactions associated with the given object. You can’t combine this parameter with `payout`."
+        },
+        {
+          "line": 77,
+          "text": "If no more transactions are available, the resulting array will be empty."
+        }
+      ],
+      "summary": "Callers of `GET /v1/balance_transactions` cannot combine the optional `payout` and `source` filters. The endpoint lists transactions that contributed to the Stripe account balance, most recent first.",
+      "details": "Use `payout` only for automatic Stripe payouts to find transactions paid out under a specified payout ID. Use `source` to find transactions associated with a given object. The optional `limit` ranges from 1 to 100 and defaults to 10. The response contains up to `limit` transactions in `data`, which is empty when no more transactions are available.",
+      "change": "On November 7, 2026, the reference described `payout` for automatic Stripe payouts only and `source` for transactions associated with a given object, without addressing whether callers could combine them (lines 63–67). On December 29, 2026, both descriptions retain those scopes and explicitly prohibit using the two filters together (lines 63–67). The curl example also adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive` (both captures, lines 14–17). The edits establish neither prior acceptance of combined filters nor when enforcement began.",
+      "locator": "December 29, 2026, lines 7–9 for scope and ordering, Request lines 13–17 for the curl example, Parameters lines 51–73 for filters and pagination, especially lines 63–67 for mutual exclusion, and Returns line 77 for the result.",
+      "caption": "Stripe API v1 list reference for `GET /v1/balance_transactions` and the restriction on combining `payout` and `source` filters.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference tells Stripe API callers to use at most one of `payout` and `source` when listing transactions that contributed to the Stripe account balance. `payout` selects transactions paid out under a specified automatic Stripe payout ID. `source` selects transactions associated with a given object (lines 7, 63–67). The `GET /v1/balance_transactions` example uses a secret key and `2026-12-16.endive` (lines 13–17). Results appear most recent first. The `data` array contains up to `limit` transactions, with a default of 10 and an allowed range of 1–100, and is empty when no more transactions are available (lines 7, 60–61, 75–77).",
+        "On November 7, 2026, Stripe described the optional `payout` filter for automatic Stripe payouts only and `source` for transactions associated with a given object. It did not say whether callers could combine them (lines 63–67). On December 29, 2026, Stripe retained both scopes and explicitly prohibited combining the filters in either parameter description (lines 63–67). Callers should omit one or both from each `GET /v1/balance_transactions` request. The curl example adds a trailing colon to the secret-key argument and moves from `2026-10-28.endive` to `2026-12-16.endive` (both dates, lines 14–17). These edits do not establish that combined requests previously worked, when enforcement began or that callers must upgrade to the example version."
+      ]
+    },
+    "review": {
+      "job_id": "S0089",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source and both standalone answers are independently grounded in the supplied captures. December 29 lines 63–67 explicitly prohibit combining `payout` and `source` while retaining November 7’s automatic-payout restriction and object association scope. Both answers preserve the practical request constraint. The comparison correctly distinguishes the curl example changes at lines 14–17 from required upgrades, prior acceptance and enforcement timing. Lines 7, 60–61 and 77 support ordering, limits and response semantics. All five quotes match their stated locations. The dated evidence links and reciprocal caption identify the correct operation and owner. Existing concept lines 10 and 14 concern object interpretation and require no change. No material conflict, omitted warning or unresolved local finding remains.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0089-route"
+      ]
+    },
+    "review_sha256": "3ac3fed6c989901871e5b3ec0dd78415f1c54d455fa156bd1c78db700c99a7c2",
+    "worker_sha256": "316ec45415c27c908736ce0b5ad227046e702955cb541dcaeca3c6e5de0f662e",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S0089",
+      "stage": "classification",
+      "raw_sha256": "ad7aa111ec6566877853ebf7b3666b45beffa13b3c56e6e43e29d74eedbe8ff8",
+      "result_sha256": "5245be9b42cf89a6afef0be5c10f0c1a9a96ee3281409741dcee03001eb6122e",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S0089",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "API reference",
+    "section": "api",
+    "title": "List all balance transactions",
+    "reason": "Check changed request scope, validation, field semantics, supported values or lifecycle in this specific REST reference.",
+    "source_match": "Link only",
+    "review_step": "Check whether this navigation item now warrants a factual source.",
+    "canonical_url": "https://docs.stripe.com/api/balance_transactions/list",
+    "raw_path": "raw/stripe-api-balance-transactions-list-2026-12-29.md",
+    "current_line": "64",
+    "prior_raw": "raw/stripe-api-balance-transactions-list-2026-11-07.md",
+    "prior_line": "64",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/0f7926c66c9359e0ee157ab3/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "wiki/sources/source-stripe-api-balance-transactions-object.md",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "ad7aa111ec6566877853ebf7b3666b45beffa13b3c56e6e43e29d74eedbe8ff8",
+    "prior_sha256": "e55c391b19dec8eeb8a61f74ffa995104a6b8e43b584f1055ca6a87216ddb80b",
+    "diff_sha256": "31b108e2b405bfa5dee68395ee77b2fe7f95b4bd50ad8a4dd3670fda0375aa14",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "af8a6ace4554cd3e9b76f22b950f5b9da61d67200e8bfe609a6c12ce4f005b7a",
+    "job_id": "S0089",
+    "source_target": "wiki/sources/source-stripe-api-balance-transactions-list.md",
+    "concept": "stripe-balance-transactions",
+    "concept_path": "wiki/concepts/stripe-balance-transactions.md",
+    "questions": [
+      "For “List all balance transactions”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “List all balance transactions”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 2,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [
+      "wiki/sources/source-stripe-api-balance-transactions-object.md"
+    ],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December 29 restriction on combining payout and source is material and absent from the existing object source. The Stripe Balance Transactions concept is the correct route. Both answers accurately preserve the automatic payout condition, distinguish documentation changes from runtime enforcement, and qualify the request examples. All three quotes match the current capture at the cited lines. No material omissions or local findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-30T14:37:01+00:00",
+    "job": "S0089",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c168de3172e1af087933f0528e8603294f26c107a7c398df4244383d5a096597",
+    "deadline": 165,
+    "bytes": 40327,
+    "thread_sha256": "ad3093807b220af6ffcf53e81fa0861c61dff98d3d4c74b57e5cb8deba917f03",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18016,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 88,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:37:15+00:00",
+    "elapsed": 13.42563229217194,
+    "answer": "1b04f904bb9887f65f971a2b0ad8717cd03d12c41b41c422640f5eadc7eb554a"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:37:01+00:00",
+    "job": "S0089",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c168de3172e1af087933f0528e8603294f26c107a7c398df4244383d5a096597",
+    "deadline": 165,
+    "bytes": 40327,
+    "thread_sha256": "ad3093807b220af6ffcf53e81fa0861c61dff98d3d4c74b57e5cb8deba917f03",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18016,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 88,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:37:15+00:00",
+    "elapsed": 13.42563229217194,
+    "answer": "1b04f904bb9887f65f971a2b0ad8717cd03d12c41b41c422640f5eadc7eb554a"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December 29 reference explicitly prohibits combining payout and source filters. This materially affects how callers construct reconciliation requests. The existing Balance Transaction object source covers source expansion under Accounting and source objects, line 52, and links the November list reference at line 104. Neither covers the new filter restriction. The Stripe Balance Transactions concept is the appropriate owner.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 7,
+        "text": "The transactions return in sorted order, with the most recent transactions appearing first."
+      },
+      {
+        "line": 64,
+        "text": "For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID. You can’t combine this parameter with `source`."
+      },
+      {
+        "line": 67,
+        "text": "Only returns transactions associated with the given object. You can’t combine this parameter with `payout`."
+      }
+    ],
+    "q1": "The December 29, 2026 reference documents GET /v1/balance_transactions for API callers listing transactions that contributed to a Stripe account’s balance, newest first. The request example uses a secret key (lines 7–17). Callers can filter by payout ID for automatic Stripe payouts only or by source object, but cannot combine those filters (lines 63–67). The page size defaults to 10 and ranges from 1 to 100. The data array is empty when no more transactions are available (lines 60–61 and 75–77).",
+    "q2": "On November 7, 2026, the payout filter already applied only to automatic Stripe payouts and source selected transactions associated with a given object. Neither description addressed combining them (lines 63–67). On December 29, 2026, both descriptions explicitly prohibit combining payout and source (lines 63–67). Callers should select one of those filters per request. The earlier silence does not establish that Stripe previously allowed the combination or when enforcement began. The curl example also adds a trailing colon after the secret key placeholder and changes Stripe-Version from 2026-10-28.endive to 2026-12-16.endive (lines 15–16 in both captures). Those example edits establish no new authentication or minimum version requirement."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-30T14:36:43+00:00",
+    "job": "S0089",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b9d3efcd16edad94036fac384096eca77fc08796e5d38a0761721322e703c899",
+    "deadline": 165,
+    "bytes": 36887,
+    "thread_sha256": "0f378d7709a8da45583880ff9eab8c93795f6d473cacbb0e9293285d46160519",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17253,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 454,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:37:01+00:00",
+    "elapsed": 17.837637084070593,
+    "answer": "5245be9b42cf89a6afef0be5c10f0c1a9a96ee3281409741dcee03001eb6122e"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-30T14:36:43+00:00",
+    "job": "S0089",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b9d3efcd16edad94036fac384096eca77fc08796e5d38a0761721322e703c899",
+    "deadline": 165,
+    "bytes": 36887,
+    "thread_sha256": "0f378d7709a8da45583880ff9eab8c93795f6d473cacbb0e9293285d46160519",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17253,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 454,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:37:01+00:00",
+    "elapsed": 17.837637084070593,
+    "answer": "5245be9b42cf89a6afef0be5c10f0c1a9a96ee3281409741dcee03001eb6122e"
+  },
+  "triage/approved.json": {
+    "id": "S0089",
+    "attempt": 1,
+    "worker": "5245be9b42cf89a6afef0be5c10f0c1a9a96ee3281409741dcee03001eb6122e",
+    "reviewer": "1b04f904bb9887f65f971a2b0ad8717cd03d12c41b41c422640f5eadc7eb554a",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The December 29 reference explicitly prohibits combining payout and source filters. This materially affects how callers construct reconciliation requests. The existing Balance Transaction object source covers source expansion under Accounting and source objects, line 52, and links the November list reference at line 104. Neither covers the new filter restriction. The Stripe Balance Transactions concept is the appropriate owner.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 7,
+          "text": "The transactions return in sorted order, with the most recent transactions appearing first."
+        },
+        {
+          "line": 64,
+          "text": "For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID. You can’t combine this parameter with `source`."
+        },
+        {
+          "line": 67,
+          "text": "Only returns transactions associated with the given object. You can’t combine this parameter with `payout`."
+        }
+      ],
+      "q1": "The December 29, 2026 reference documents GET /v1/balance_transactions for API callers listing transactions that contributed to a Stripe account’s balance, newest first. The request example uses a secret key (lines 7–17). Callers can filter by payout ID for automatic Stripe payouts only or by source object, but cannot combine those filters (lines 63–67). The page size defaults to 10 and ranges from 1 to 100. The data array is empty when no more transactions are available (lines 60–61 and 75–77).",
+      "q2": "On November 7, 2026, the payout filter already applied only to automatic Stripe payouts and source selected transactions associated with a given object. Neither description addressed combining them (lines 63–67). On December 29, 2026, both descriptions explicitly prohibit combining payout and source (lines 63–67). Callers should select one of those filters per request. The earlier silence does not establish that Stripe previously allowed the combination or when enforcement began. The curl example also adds a trailing colon after the secret key placeholder and changes Stripe-Version from 2026-10-28.endive to 2026-12-16.endive (lines 15–16 in both captures). Those example edits establish no new authentication or minimum version requirement."
+    }
+  }
+}

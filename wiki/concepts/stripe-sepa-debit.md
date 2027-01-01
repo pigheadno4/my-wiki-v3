@@ -30,9 +30,11 @@ SEPA Direct Debit lets businesses in the SEPA region (and 40 global Stripe marke
 
 Collect the customer's name and IBAN and obtain mandate acceptance before debit. The November 2026 method overview adds billing `city`, `postal_code`, `line1` and `country` for payments from an IBAN outside the EEA. The Charge exposes the Mandate ID at `payment_method_details.sepa_debit.mandate`. See [[source-stripe-sepa-debit]].
 
-Customers can cancel at any time via merchant or bank. Stripe only learns of cancellation when a payment attempt fails → sets `inactive` + `mandate.updated` webhook.
+Customers can revoke a mandate through the business or their bank. For a bank-side revocation, Stripe learns of it on a failed payment attempt, marks the mandate `inactive` and sends `mandate.updated`. For a request made directly to the business, detach the `PaymentMethod` from the `Customer` to prevent future use. Future payments require a new mandate. See [[source-stripe-sepa-debit#December 29, 2026 · SEPA Direct Debit payments|December 29 mandate guidance]].
 
 If a multi-use mandate is associated with a disputed payment, it may be deactivated — check and re-collect if needed.
+
+- [[source-stripe-api-mandates-object]] — November 2026 API object reference for Mandate use and statuses, with a SEPA example.
 
 ## Creditor ID
 
@@ -62,7 +64,7 @@ Default: Stripe Creditor ID. Creditor Name priority:
 
 Required by SEPA rulebook before each debit. Stripe sends automatically (when using Stripe Creditor ID, always auto). Custom emails must include: last 4 digits of account, mandate reference (`sepa_debit[reference]`), amount, Creditor ID, your contact info.
 
-Standard notice is at least 14 calendar days before payment creation. State any shorter timing in the mandate. The Stripe mandate quoted by both overviews allows notice up to two calendar days before a future payment, including at payment creation. See [[source-stripe-sepa-debit]].
+November 2026 measured notice from payment creation. The [[source-stripe-sepa-debit#December 29, 2026 · SEPA Direct Debit payments|December 29 SEPA guide]] requires standard notice at least 14 calendar days before the debit. The mandate can specify a shorter period. The Stripe mandate quoted by both overviews allows notice up to two calendar days before a future payment, including at payment creation. See [[source-stripe-sepa-debit]].
 
 ## Connect
 
@@ -100,6 +102,8 @@ Real-time ML fraud protection for SEPA, trained specifically for SEPA Direct Deb
 
 **Test IBANs**: 19 countries (AT, BE, HR, EE, FI, FR, DE, GI, IE, LI, LT, LU, NL, NO, PT, ES, SE, CH, GB), 8 tokens per country (`pm_success_{cc}`, `pm_successDelayed_{cc}`, `pm_failed_{cc}`, `pm_failedDelayed_{cc}`, `pm_disputed_{cc}`, `pm_exceedsWeeklyVolumeLimit_{cc}`, `pm_exceedsWeeklyTransactionLimit_{cc}`, `pm_insufficientFunds_{cc}`).
 
+- [[raw/stripe-js-react-stripe-js-elements-other-iban-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other iban element.
+
 ## SEPA Subscriptions
 
 The May 2026 guide has a hosted Checkout subscription example (`payment_method_types=['sepa_debit']`, `mode='subscription'`) and an advanced web example (`default_incomplete` + `save_default_payment_method='on_subscription'`). The advanced page recommends a separate Payment Element build guide for new users, while its own mixed sample mounts a Payment Element and uses SEPA-specific `confirmSepaDebitPayment` or `confirmSepaDebitSetup` calls according to whether payment is due up front. The November 2026 unparameterized capture is only a variant index. [[source-stripe-subscriptions-sepa-debit]]
@@ -116,3 +120,9 @@ Checkout supports: setup fee, inline pricing, existing customer, trials, fixed/d
 - [[source-stripe-subscriptions-sepa-debit]] — May subscription guide: hosted Checkout and advanced web example, delayed notification, 19 country headings in each IBAN test table (8 scenarios each); November capture is a variant index
 - [[source-stripe-subscriptions-ideal]] — 2026-05-13 iDEAL→SEPA subscription variants: hosted Checkout and Direct API setup with generated_sepa_debit retrieval; setup success differs from the later SEPA payment outcome. 2026-11-07 capture is a variant index only.
 - [[source-stripe-ideal-save-during-payment]] — 2026-05-03 initial iDEAL payment to generated SEPA method and distinct later SEPA intent; mobile mandate examples and asynchronous outcome caveat. 2026-11-07 capture is variant navigation only.
+
+## December 2026 documentation
+
+- [[source-stripe-js-payment-intents-confirm-sepa-debit-payment#December 29, 2026 · Confirm a SEPA Debit payment|Confirm a SEPA Debit payment]] — December 29, 2026 Stripe.js browser reference for `stripe.confirmSepaDebitPayment`, PaymentMethod inputs and off-session reuse.
+
+- [[source-stripe-sepa-debit#December 29, 2026 · SEPA Direct Debit payments|SEPA Direct Debit payments]] — Stripe SEPA Direct Debit overview covering activation approval, eligibility, mandate collection, delayed confirmation, refunds and Connect destination charges.

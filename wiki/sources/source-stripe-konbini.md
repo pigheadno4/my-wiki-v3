@@ -2,14 +2,34 @@
 title: "Stripe: Konbini Payments"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-15
-canonical_url: https://docs.stripe.com/payments/konbini
+date_updated: 2026-12-29
+canonical_url: "https://docs.stripe.com/payments/konbini"
 original_format: webpage
 raw_files:
+  - "stripe-payments-konbini-2026-12-29.md"
   - "stripe-payments-konbini-2026-11-07.md"
   - "stripe-konbini-2025.md"
 tags: [stripe, vouchers, konbini, japan, jpy, cash, convenience-store, connect, billing, prohibited-categories]
 ---
+
+## December 29, 2026 · Konbini payments
+
+Stripe’s December 29, 2026 guide covers approval-required, single-use Konbini cash payments for domestic Japanese purchases of 120–300,000 JPY. Fulfill after Stripe confirms the in-store payment through `payment_intent.succeeded` or, for Checkout, `checkout.session.async_payment_succeeded`.
+
+- Customers have 3 calendar days by default, until 23:59:59 JST on the expiration date. Configure 1–60 days with `payment_method_options[konbini][expires_after_days]`. `checkout.session.completed` confirms voucher generation only.
+- Hosted invoices, including subscriptions, require `collection_method=send_invoice` and a separate cash payment for each invoice. Automatic charging and Checkout subscription mode remain unsupported.
+- Submit full or partial refunds within 730 days of payment. Cancel only during `requires_action` before the customer supplies bank details. Stripe needs valid details and available original funds before sending the transfer. Bank processing typically takes 3–10 days after dispatch. Customers may receive funds while the refund is `pending`. Stripe marks it `succeeded` after the bank’s failure-reporting window closes. A failed refund returns funds to your Stripe balance and requires another refund method.
+
+> [!warning] Contradiction
+> The December product matrix marks Connect unsupported, while the connected-account notice requires the private-preview `konbini_payments` capability for direct charges or `on_behalf_of`. Contact Stripe support to request access. December omits November’s Japanese platform own-account settlement instructions and does not establish whether that route remains available.
+
+November 7, 2026 described provisional access and delayed confirmation, while already promising confirmation immediately after store payment (lines 11–18, 206–208). December 29 explicitly requires activation approval, labels confirmation real time after store payment and names the fulfillment events and voucher-only Checkout event (lines 11–22, 214–222). November marked recurring payments unsupported and Connect supported, with a Japanese platform own-account route (lines 116, 174, 183–190). December reverses both matrix labels, retains manual invoice collection and separately documents connected-account private preview (lines 19–21, 119, 184–198). December also specifies expiry settings and refund deadlines, cancellation and transfer timing previously absent from November’s instructions (November lines 131–151, 198–204, December lines 134–161, 206–212).
+
+Evidence — [[raw/stripe-payments-konbini-2026-12-29|Konbini payments, December 29]] · December 29, 2026 lines 14–28 and 103–119 for approval and payment scope, 29–101 for business restrictions, 134–161 for refunds, 167–198 for product and invoice limits, and 206–222 for expiry and fulfillment.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -31,6 +51,8 @@ Konbini is a single-use, Japan-domestic JPY cash voucher method for Japan-based 
 
 The November guide describes a Japanese platform settling destination charges or separate charges and transfers on its **own account** using its own Konbini activation. For this path, do not set `on_behalf_of`; the connected account need not activate Konbini. The May guide described partial Connect support with an invite to create charges **on behalf of** other accounts. These are different charge/account configurations. The November own-account path does not prove that the dated invite requirement disappeared or that any specific platform is eligible.
 
+- [[source-stripe-api-v2-core-accounts-update#November 2025 preview Accounts v2 Konbini and Japanese descriptors]] — 2025-11-17.preview reference. Dated Konbini capability and Japanese descriptor operations.
+
 ## Customer, payment, and refund states
 
 The customer supplies name and email and may use a phone number as confirmation number. Stripe shows a payment code, confirmation number, and expiration for each supported chain; the customer presents the appropriate details and pays cash before expiry. The codes are instruction data at `PaymentIntent.next_action.konbini_display_details.stores.<store>.payment_code` and `.confirmation_number`, not transaction IDs or proof of payment. No card or bank statement descriptor appears for the cash payment. Fulfill only after the asynchronous payment confirmation and `PaymentIntent.status=succeeded`; code creation, provisional access, or store visit alone is not success.
@@ -44,6 +66,8 @@ Full and partial refunds are supported through Dashboard or Refunds API, but cas
 - Integration: [[source-stripe-konbini-accept-payment]]
 
 ## Raw Sources
+
+- [[raw/stripe-payments-konbini-2026-12-29|December 29, 2026 · Konbini payments]]
 
 - [[raw/stripe-payments-konbini-2026-11-07|November 7, 2026 Konbini guide]] — eligibility, states, product matrix, Connect path, refunds and instruction fields.
 - [[raw/stripe-konbini-2025|May 7, 2026 Konbini guide]] — prior properties, invite-scoped Connect note, Billing, and dated prohibited categories.

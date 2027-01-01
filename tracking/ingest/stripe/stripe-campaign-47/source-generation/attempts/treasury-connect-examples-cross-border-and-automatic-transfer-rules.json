@@ -1,0 +1,229 @@
+{
+  "order": {
+    "job_id": "treasury-connect-examples-cross-border-and-automatic-transfer-rules",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/examples/cross-border-and-automatic-transfer-rules",
+    "raw_path": "raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07.md",
+    "raw_sha256": "733d1cc16446a23cbb61a668652a8f4b8d60f79040fa8fd4f91feb860669d4a2",
+    "raw_lines": 528,
+    "complete_lines": [
+      1,
+      528
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-money-movement",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers",
+      "stripe-payment-method-rules"
+    ],
+    "sources": [
+      "source-stripe-treasury-connect",
+      "source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts",
+      "source-stripe-api-transfer-reversals",
+      "source-stripe-api-transfer-reversals-create",
+      "source-stripe-api-transfer-reversals-list",
+      "source-stripe-api-treasury-outbound-payments"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-examples-cross-border-and-automatic-transfer-rules",
+          "start": 1798261533.430617,
+          "end": 1798261593.0118809,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 59.58126378059387,
+          "bytes": 35634,
+          "usage": {
+            "input_tokens": 22576,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1042,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "f855f2a74ce3b28b9d42cae4f5509640b8a627fd043ba9f74f7403c8e8171af0",
+          "session_sha256": "a60c97b9046ef0721418469fade33679721fb86068209264d7accedbf253334a",
+          "answer_sha256": "325429f84aca22f68cb8d05b6ab1aed583fb29343e2816dd8cf09ccb1757c542"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Begin in a [sandbox](https://docs.stripe.com/sandboxes.md) with access to Treasury for platforms and use that sandbox’s test API keys for all requests.",
+              "location": "L20"
+            },
+            {
+              "text": "Automatic transfer rules require scheduled payouts (not `manual`).",
+              "location": "L182"
+            },
+            {
+              "text": "It specifies the property manager’s account ID in the `Stripe-Context` header to identify the landlord as an account of the property manager rather than a direct account of the platform.",
+              "location": "L241"
+            },
+            {
+              "text": "After submitting required information, the platform confirms the recipient’s capabilities are `active` before proceeding.",
+              "location": "L321"
+            },
+            {
+              "text": "Cross-border OutboundPayments require the quote, and it provides estimated fees and exchange rates.",
+              "location": "L397"
+            }
+          ],
+          "title": "Cross-border payouts and automatic transfer rules",
+          "summary": "The November 7, 2026 Treasury for platforms sandbox example showed how a Connect platform could automate transfers of rental income into a property manager’s financial account and initiate a GBP-to-NOK payment to a Norwegian landlord. It used v2 preview APIs alongside v1 PaymentIntents and balance settings. The example required a sandbox with Treasury for platforms access and its test API keys for all requests (L7–L20, L127–L140, L165–L194, L465–L488).",
+          "details": "- The platform requested `merchant` and `money_manager` configurations for the property manager. The initial response showed restricted GBP storage capabilities. The platform could collect onboarding information itself or use a Stripe-hosted account link, then confirm capability activation through the money manager capability status webhook (L22–L29, L95–L109, L113–L123).\n- The platform used the manager’s `Stripe-Context` to create the storage financial account and simulated rental income with a confirmed test PaymentIntent. Automatic transfers required scheduled payouts. The example selected daily payouts and `transfer_all` for GBP from the manager’s payments balance to the financial account. The `v2.money_management.received_credit.created` event indicated movement had started. The platform then listed financial accounts to verify balances (L125–L140, L165–L177, L180–L203).\n- The platform created the Norwegian landlord as a recipient account under the property manager. It used both account IDs in `Stripe-Context` for recipient onboarding and payout method setup, checked that recipient capabilities were active, and used an `OutboundSetupIntent` to add the Norwegian bank account (L229–L247, L313–L329, L357–L391).\n- The cross-border `OutboundPayment` required an `OutboundPaymentQuote` with estimated fees and exchange rates. The platform supplied the manager’s financial account, the recipient, the payout method and the quote in the payment request. The quote and payment requests used `2026-10-28.preview`. The sandbox payment response showed `processing` with no posting timestamp (L395–L418, L463–L489, L513–L526).\n\n> [!warning] Contradiction\n> The UK/GBP scenario conflicted with the US identity and USD default in the manager request and the US/USD storage account creation example. The later balance showed GB/GBP (L9, L37, L86, L127–L161, L210–L221). The PaymentIntent prose specified `Stripe-Context`, while the command used `Stripe-Account` (L167–L174). The recipient’s local bank capability appeared active with no requirement entries, yet the deadline summary remained `past_due` (L338–L352).\n>\n> The September 9, 2025 quote showed a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1 payment response showed 10000 GBP and 131129 NOK. The request described rental remittance, while the response said “Streamer earnings” (L431–L456, L487–L509, L520–L526). These samples did not establish one completed payment, guaranteed pricing or live eligibility.",
+          "concept_note": "Treasury for platforms sandbox guide to scheduled GBP funding and a v2 preview cross-border payment to a property manager’s Norwegian recipient.",
+          "warnings": [
+            "The account country, storage currency and PaymentIntent header differ across the examples.",
+            "The active recipient capability appears alongside a past_due requirements summary.",
+            "The quote and payment samples disagree on dates and amounts, and the payment descriptions differ. The payment remained in processing."
+          ],
+          "concept_warning": "The sandbox guide contains conflicting country, currency, header and onboarding details. Its quote and payment samples do not establish a single completed transaction."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-examples-cross-border-and-automatic-transfer-rules",
+          "start": 1798261593.015664,
+          "end": 1798261649.904841,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 56.88917684555054,
+          "bytes": 38721,
+          "usage": {
+            "input_tokens": 23384,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 168,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "de27c747a1cc9faadc88e3570e3447545a7306ac174db8c23d35b084c110917a",
+          "session_sha256": "8d475e390e685c3ce70cc85ef932ad237fb92de0e89bf30c24117ce81274201a",
+          "answer_sha256": "5204a868f7cadfe9ddba2b3022ebe19b30b369a9783f34b361c0494249be7865"
+        },
+        "result": {
+          "job_id": "treasury-connect-examples-cross-border-and-automatic-transfer-rules",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately covers the sandbox prerequisites, preview API scope, scheduled funding, nested recipient onboarding, payout method setup and required cross-border quote. It preserves the material discrepancies in the examples and correctly limits the payment outcome to processing. All five quotes match the supplied raw. The source and reciprocal concept link use the approved destinations, and the shared warning preserves the relevant qualifications.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-examples-cross-border-and-automatic-transfer-rules"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-examples-cross-border-and-automatic-transfer-rules",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Cross-border payouts and automatic transfer rules\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/examples/cross-border-and-automatic-transfer-rules\"\nraw_files:\n  - \"stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms sandbox example showed how a Connect platform could automate transfers of rental income into a property manager’s financial account and initiate a GBP-to-NOK payment to a Norwegian landlord. It used v2 preview APIs alongside v1 PaymentIntents and balance settings. The example required a sandbox with Treasury for platforms access and its test API keys for all requests (L7–L20, L127–L140, L165–L194, L465–L488).\n\n## Key takeaways and detail locators\n\n- The platform requested `merchant` and `money_manager` configurations for the property manager. The initial response showed restricted GBP storage capabilities. The platform could collect onboarding information itself or use a Stripe-hosted account link, then confirm capability activation through the money manager capability status webhook (L22–L29, L95–L109, L113–L123).\n- The platform used the manager’s `Stripe-Context` to create the storage financial account and simulated rental income with a confirmed test PaymentIntent. Automatic transfers required scheduled payouts. The example selected daily payouts and `transfer_all` for GBP from the manager’s payments balance to the financial account. The `v2.money_management.received_credit.created` event indicated movement had started. The platform then listed financial accounts to verify balances (L125–L140, L165–L177, L180–L203).\n- The platform created the Norwegian landlord as a recipient account under the property manager. It used both account IDs in `Stripe-Context` for recipient onboarding and payout method setup, checked that recipient capabilities were active, and used an `OutboundSetupIntent` to add the Norwegian bank account (L229–L247, L313–L329, L357–L391).\n- The cross-border `OutboundPayment` required an `OutboundPaymentQuote` with estimated fees and exchange rates. The platform supplied the manager’s financial account, the recipient, the payout method and the quote in the payment request. The quote and payment requests used `2026-10-28.preview`. The sandbox payment response showed `processing` with no posting timestamp (L395–L418, L463–L489, L513–L526).\n\n> [!warning] Contradiction\n> The UK/GBP scenario conflicted with the US identity and USD default in the manager request and the US/USD storage account creation example. The later balance showed GB/GBP (L9, L37, L86, L127–L161, L210–L221). The PaymentIntent prose specified `Stripe-Context`, while the command used `Stripe-Account` (L167–L174). The recipient’s local bank capability appeared active with no requirement entries, yet the deadline summary remained `past_due` (L338–L352).\n>\n> The September 9, 2025 quote showed a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1 payment response showed 10000 GBP and 131129 NOK. The request described rental remittance, while the response said “Streamer earnings” (L431–L456, L487–L509, L520–L526). These samples did not establish one completed payment, guaranteed pricing or live eligibility.\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07|treasury/connect/examples/cross-border-and-automatic-transfer-rules · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Begin in a [sandbox](https://docs.stripe.com/sandboxes.md) with access to Treasury for platforms and use that sandbox’s test API keys for all requests.",
+            "location": "L20"
+          },
+          {
+            "text": "Automatic transfer rules require scheduled payouts (not `manual`).",
+            "location": "L182"
+          },
+          {
+            "text": "It specifies the property manager’s account ID in the `Stripe-Context` header to identify the landlord as an account of the property manager rather than a direct account of the platform.",
+            "location": "L241"
+          },
+          {
+            "text": "After submitting required information, the platform confirms the recipient’s capabilities are `active` before proceeding.",
+            "location": "L321"
+          },
+          {
+            "text": "Cross-border OutboundPayments require the quote, and it provides estimated fees and exchange rates.",
+            "location": "L397"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-examples-cross-border-and-automatic-transfer-rules",
+              "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules]] — Treasury for platforms sandbox guide to scheduled GBP funding and a v2 preview cross-border payment to a property manager’s Norwegian recipient.\n\n> [!warning] Contradiction\n> The sandbox guide contains conflicting country, currency, header and onboarding details. Its quote and payment samples do not establish a single completed transaction. See [[source-stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The account country, storage currency and PaymentIntent header differ across the examples.",
+                "The active recipient capability appears alongside a past_due requirements summary.",
+                "The quote and payment samples disagree on dates and amounts, and the payment descriptions differ. The payment remained in processing."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07.md",
+        "raw_sha256": "733d1cc16446a23cbb61a668652a8f4b8d60f79040fa8fd4f91feb860669d4a2",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Begin in a [sandbox](https://docs.stripe.com/sandboxes.md) with access to Treasury for platforms and use that sandbox’s test API keys for all requests.",
+          "line": 20
+        },
+        {
+          "text": "Automatic transfer rules require scheduled payouts (not `manual`).",
+          "line": 182
+        },
+        {
+          "text": "It specifies the property manager’s account ID in the `Stripe-Context` header to identify the landlord as an account of the property manager rather than a direct account of the platform.",
+          "line": 241
+        },
+        {
+          "text": "After submitting required information, the platform confirms the recipient’s capabilities are `active` before proceeding.",
+          "line": 321
+        },
+        {
+          "text": "Cross-border OutboundPayments require the quote, and it provides estimated fees and exchange rates.",
+          "line": 397
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-examples-cross-border-and-automatic-transfer-rules",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/examples/cross-border-and-automatic-transfer-rules",
+        "raw_path": "raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07.md",
+        "raw_sha256": "733d1cc16446a23cbb61a668652a8f4b8d60f79040fa8fd4f91feb860669d4a2",
+        "complete_lines": [
+          1,
+          528
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-for-platforms.md",
+        "concept_sha256": "c126da16352aa6a850cbb011d100d21717eeed3a0aa09cec114ba36395655968",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

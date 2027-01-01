@@ -1,0 +1,81 @@
+{
+  "job_id": "api-treasury-transaction-entries-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/transaction_entries/object",
+  "raw_path": "raw/stripe-api-treasury-transaction-entries-object-2026-11-07.md",
+  "raw_sha256": "8423abc287dd347634b6a4468e985f1618629f42f2da40ff97e7d47f75a73e20",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 156
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The current impact of the TransactionEntry on the FinancialAccount’s balance.",
+      "location": "raw/stripe-api-treasury-transaction-entries-object-2026-11-07.md:39"
+    },
+    {
+      "text": "When the TransactionEntry will impact the FinancialAccount’s balance.",
+      "location": "raw/stripe-api-treasury-transaction-entries-object-2026-11-07.md:48"
+    },
+    {
+      "text": "includable (not returned by default; request it with the `expand` request parameter)",
+      "location": "raw/stripe-api-treasury-transaction-entries-object-2026-11-07.md:56"
+    },
+    {
+      "text": "The Transaction associated with this object.",
+      "location": "raw/stripe-api-treasury-transaction-entries-object-2026-11-07.md:93"
+    },
+    {
+      "text": "The specific money movement that generated the TransactionEntry.",
+      "location": "raw/stripe-api-treasury-transaction-entries-object-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Postman source at line 642, disclosure at line 489 and financial reporting at line 1379",
+      "finding": "Existing Treasury navigation is broad and separate from reporting and UI disclosures."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Endpoint groups at lines 29–33",
+      "finding": "Provides a Treasury transaction catalog pointer without entry semantics."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-account-disclosures.md",
+      "scope": "Scope and React Wrapper, lines 8–14",
+      "finding": "Existing Financial Account page covers disclosure UI."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Overview and Report Types, lines 8–17",
+      "finding": "Financial report definitions are a separate API surface."
+    }
+  ],
+  "findings": [
+    "TransactionEntry records current FinancialAccount balance impact and when the impact takes effect; created is separate.",
+    "It links a FinancialAccount and expandable parent Transaction. Associated flow token and details are nullable; flow_details is omitted by default and uses expand.",
+    "flow_type classifies the associated flow, while type identifies the money movement that generated the entry, e.g. failed or posted OutboundPayment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Treasury entry object fills a reconciliation gap about effective balance impact, parent versus flow relationships and movement subtype.",
+  "proposed_routing": "Add a dated Treasury TransactionEntry object source to the Stripe provider index under a Treasury/Financial Accounts transaction route, with a separate Transaction source and organization-level report/disclosure navigation.",
+  "uncertainties": [
+    "The test fixture shows negative outbound_pending. Exact nested value semantics, movement sequencing, settlement, ledger policy and live behavior are outside the capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/transaction_entries/object defines `treasury.transaction_entry`. `balance_impact` is its current impact on the FinancialAccount balance, `effective_at` is when it will affect that balance, and `created` is object creation in Unix seconds (raw lines 30-51). It links an expandable parent `transaction`, nullable `flow`, and nullable `flow_details` omitted by default and requested via `expand`. `flow_type` describes the associated flow and `type` the specific movement generating the entry, with separate OutboundPayment cancellation, failure, posting and return types (raw lines 53-96, raw lines 122-150). The test fixture shows an outbound transfer with `outbound_pending=-1000`. It demonstrates neither settlement nor a movement sequence (raw lines 9-28).",
+    "Q2": "https://docs.stripe.com/api/treasury/transaction_entries/object should receive `source_required` on a Treasury transactions route reachable from the Stripe index. The Postman catalog lists Treasury groups, while the disclosure and Financial Reporting routes cover different surfaces. This capture supplies factual object semantics for created/effective time, balance impact, parent Transaction, expansion and movement classification (raw lines 38-60, raw lines 92-96, raw lines 122-150). The nested impact and flow links are navigation. Preserve non-live fixture scope and keep identifying the generating movement separate from predicting a live balance or settlement (raw lines 9-28)."
+  }
+}

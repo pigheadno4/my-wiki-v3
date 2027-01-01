@@ -1,0 +1,64 @@
+{
+  "job_id": "billing-subscriptions-build-subscriptions-variant-bd83b80120",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Build a Subscriptions Integration\"\ntype: source\ndate_ingested: 2026-05-12\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md\"\n  - \"stripe-build-subscriptions-2026.md\"\ntags: [stripe, subscriptions, billing, checkout, elements, customer-portal, billing-mode, webhooks]\n---\n\n## Summary\n\nFull step-by-step integration guide for subscriptions across three UI paths: Stripe-hosted Checkout, Embedded Checkout, and Custom Elements form. 10,049 lines; 10 CDN images not downloaded.\n\n## Three Integration Paths\n\n| Path | Key API |\n| --- | --- |\n| Stripe-hosted page | `checkout.sessions.create({ mode: 'subscription', line_items, success_url })` |\n| Embedded page | `checkout.sessions.create({ ui_mode: 'embedded_page', return_url })` → `stripe.createEmbeddedCheckoutPage({ fetchClientSecret })` |\n| Custom Elements | SetupIntent → PaymentElement → `stripe.preparePaymentMethod()` → `subscriptions.create()` |\n\n## Key Implementation Notes\n\n**`billing_mode: { type: 'flexible' }`** in `subscription_data`: more predictable subscription behavior; requires Stripe API version `2025-06-30.basil`.\n\n**Provision access**: listen to `customer.subscription.created/updated/deleted`; check `subscription.status`; store `product.id` + `subscription.id` + `customer.id` in DB. Use entitlements to gate features.\n\n**Minimum webhook events**:\n- `checkout.session.completed` — new subscription created\n- `invoice.paid` — recurring payment succeeded\n- `invoice.payment_failed` — payment failed; notify customer\n\n**Customer portal**: `stripe.billingPortal.sessions.create({ customer_account: acct_xxx })` (v2) OR `{ customer: cus_xxx }` (v1); pass `return_url`.\n\n**Test payment methods**: BECS (900123456 / BSB 000000), Credit cards (4242/3155/9995), SEPA (AT321904300235473204).\n\n## November 2026 React Native Mobile Payment Element\n\nThe [November 7, 2026 React Native capture](https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=react-native) uses Mobile Payment Element in a React Native app. It creates a Product and a recurring Price for each fixed-price tier and uses a Customers API `Customer` to associate payment methods. The guide mentions customer-configured Accounts in its resource definitions and shows a separate Accounts v2 preview branch. The actual subscription create request uses `customer` (raw lines 21–48, 123–150, 227–247 and 353–480).\n\nThe guide initializes Stripe with `StripeProvider` or `initStripe` and a publishable key. Its React Native package installation is unpinned, with a separate iOS native dependency installation step. Use [[stripe-react-native-sdk#Platform requirements]] for the selected version’s platform scope. The November guide calls for Apple’s in-app purchase APIs for digital goods or services consumed in-app, with examples of exceptions for one-to-one personal services and apps based in specific regions. It points to the App Store guidelines. See [[source-stripe-inapp-digital-goods-checkout#Universal Links setup]] for the separate app-to-web route (raw lines 27 and 152–205).\n\n### First invoice and PaymentSheet\n\nThe app sends the selected Price and Customer IDs. The server creates with `payment_behavior=default_incomplete`, expands `latest_invoice.confirmation_secret`, and supplies its `client_secret` for first-payment confirmation. The narrative labels the awaiting-payment Subscription “inactive,” while the create instructions and response use `incomplete`. Flexible billing requires `2025-06-30.basil` or later. The Subscription request sets `payment_settings.save_default_payment_method=on_subscription` to save the method after payment success (raw lines 434–484 and 893).\n\nThe server’s ephemeral-key example separately pins `2025-06-30.basil`. It returns Subscription ID, first-invoice client secret, ephemeral key secret and Customer ID. The app uses `paymentIntentClientSecret`, `customerId` and `customerEphemeralKeySecret` with `initPaymentSheet`, then calls `presentPaymentSheet` to collect and confirm the first PaymentIntent. The Mobile Payment Element handles required SCA. For iOS redirect methods, register a custom scheme, pass `returnURL` to `initPaymentSheet`, and forward initial and subsequent URLs to the SDK’s `handleURLCallback`. The guide excludes Universal Links from this native return flow and says payment methods that require a return URL are hidden when it is missing (raw lines 901–1086).\n\nOptional recurring Apple Pay sets `merchantCountryCode` to the business country and includes a recurring summary item. The prose calls the array `cardItems`, while the adjacent example uses `cartItems`. The recurring merchant-token request is optional. The separate Apple Pay order-tracking callback is scoped to iOS 16 or later (raw lines 1088–1198).\n\n### Verified payment and access\n\nThe sample’s no-error presentation branch is labeled “Payment succeeded,” while the guide warns that `allowsDelayedPaymentMethods` lets the sheet complete before payment succeeds or fails. Fulfill only after verified final success. The guide calls for signature-verified webhooks, while its Ruby fixture contains a conditional unsigned branch. Use verified events for invoice payment and failure and for Subscription lifecycle changes. The guide checks Subscription status together with the subscribed Product for access and stores their IDs, the Customer ID, and status. A completed sheet or an `active` Subscription alone is insufficient evidence of invoice payment. For feature access, retrieve verified active Entitlements or use the verified Active Entitlement Summary event. The creation example does not resolve entitlement timing. See [[source-stripe-subscriptions-webhooks#Key takeaways]] and [[stripe-subscriptions#Extensions]] (raw lines 123–150, 985–1008 and 1200–1294).\n\n### Cancellation and plan changes\n\nThe immediate cancellation example uses the deletion event to update the stored record and limit access. The guide says a canceled Subscription cannot reactivate and calls for a new subscription on the existing Customer record after updating billing details. The optional plan change updates the item and emits `customer.subscription.updated`. The separate invoice preview estimates proration using a proposed replacement item. Its app sends `priceId` and `newPriceId` with the Subscription ID but sends neither customer identity expected by the server examples. The Accounts v2 branch reads `customerAccountId` as `customer_account`, while the Customers v1 branch reads `customerId` as `customer`. See [[source-stripe-subscriptions-cancel#Cancellation events and historical qualifications]] and [[source-stripe-api-invoices-create-preview#Tax identity and proration]] (raw lines 1296–1349 and 1373–1521).\n\n## Related Pages\n\n- [[stripe-subscriptions]] — concept page (updated with billing_mode, provision access pattern)\n- [[source-stripe-checkout-subscriptions-quickstart]] — simpler Checkout quickstart\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07|November 2026 React Native Mobile Payment Element subscription guide (1,623 lines)]]\n- [[stripe-build-subscriptions-2026]] — verbatim full integration guide (10,049 lines, 3 paths, 10 CDN images not downloaded)\n",
+  "quotes": [
+    {
+      "text": "create the subscription with status `incomplete` using `payment_behavior=default_incomplete`.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:463"
+    },
+    {
+      "text": "stripe_version: '2025-06-30.basil'",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:910"
+    },
+    {
+      "text": "customerEphemeralKeySecret: ephemeralKey,",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:940"
+    },
+    {
+      "text": "the final payment status isn’t known when the `PaymentSheet` completes",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:1008"
+    },
+    {
+      "text": "Universal links aren’t supported.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md:1022"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-build-subscriptions-variant-bd83b80120-subscriptions-route",
+        "target_path": "wiki/concepts/stripe-subscriptions.md",
+        "anchor": "## Integration Paths",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-build-subscriptions#November 2026 React Native Mobile Payment Element]] — React Native fixed-price subscriptions with a Customer, first-invoice confirmation secret and a Basil-versioned ephemeral key. Delayed PaymentSheet completion can precede the payment result.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "billing-subscriptions-build-subscriptions-variant-bd83b80120-sdk-route",
+        "target_path": "wiki/concepts/stripe-react-native-sdk.md",
+        "anchor": "## PaymentSheet",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-build-subscriptions#November 2026 React Native Mobile Payment Element]] — First-invoice PaymentSheet confirmation for recurring subscriptions, with Customer credentials and iOS custom-scheme return.",
+        "quote_indexes": [
+          0,
+          2,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md",
+  "raw_sha256": "700deb45ee07e49cd4b809e06c9d2bfdacb191cd0f76c265edca4a2a7808359a",
+  "status": "candidate_ready"
+}

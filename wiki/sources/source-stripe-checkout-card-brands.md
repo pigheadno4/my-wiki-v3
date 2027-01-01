@@ -33,6 +33,10 @@ payment_method_options: {
 
 Hosted: use with `success_url`. Embedded: use with `return_url` + `ui_mode: 'embedded_page'`. Logic is identical across both modes.
 
+- [[raw/stripe-changelog-acacia-2025-02-24-checkout-add-brands-blocked-2026-11-07]] — 2025-02-24.acacia reference. Checkout Session Create card brand restriction array and object scope.
+
+- [[source-stripe-payment-links#May 2026 Dahlia Payment Link card brand restrictions]] — 2026-05-27.dahlia reference. Dated Payment Link card brand restriction inputs and readback.
+
 ## Related Pages
 
 - [[stripe-checkout]] — Stripe Checkout concept page

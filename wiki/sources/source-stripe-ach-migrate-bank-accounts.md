@@ -51,6 +51,8 @@ The guide says `Charge.payment_method_details.type` is `ach_debit` for a legacy 
 - [[source-stripe-ach-direct-debit]] — payment-method timing, mandates, disputes, and refunds
 - [[source-stripe-ach-migration]] — broader legacy ACH migration
 
+- [[source-stripe-api-customer-bank-accounts-object]] — Customer Bank Account validation and verification fields.
+
 ## Related raw API references
 
 - [[raw/stripe-payments-ach-direct-debit-migrating-from-charges-2026-11-07|2026-11-07 migration variant index]] — links to Checkout Sessions and Payment Intents variants; no instructions captured in this base-page snapshot.

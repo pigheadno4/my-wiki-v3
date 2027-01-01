@@ -1,0 +1,103 @@
+--- wiki/concepts/stripe-tax.md
++++ wiki/concepts/stripe-tax.md
+@@ -14,9 +14,16 @@
+ - **Enable**: `automatic_tax: { enabled: true }` on a Checkout Session, Invoice, or Payment Intent
+ - **Location**: Stripe uses the customer's address to determine applicable tax jurisdiction
+   - Priority: shipping address > billing address (fallback)
++
++  For a performance venue, the November Tax Location object describes sourcing tax from the performance or event location. See [[source-stripe-api-tax-location-object]] and the [[source-stripe-api-tax-calculations-line-items-object|Calculation Line Item object]] for the separately documented conditions.
++
+ - **Rates**: Stripe maintains and updates tax rates; no manual rate management needed
+ - **Tax codes**: product/price-level `tax_code` field categorizes goods/services for correct rates; defaults to Tax Settings dashboard default if unset
+ - **Tax behavior**: `inclusive` (price includes tax) or `exclusive` (tax added on top)
++
++A Tax Registration records regional registration in Stripe for automatic tax collection. Creating it does not register the business with the relevant tax authorities.
++
++`tax.settings.status` describes whether configuration is sufficient for calculation. `pending` means a setting is missing and calculations fail until intervention. `active` alone does not establish readiness to collect tax.
+ 
+ ## Checkout Integration
+ 
+@@ -44,6 +51,20 @@
+ - **Tax behavior**: `exclusive` = tax added on top of price; `inclusive` = tax embedded in price
+ - **Stripe-managed rates**: Stripe maintains rate database across jurisdictions; no manual updates required
+ 
++- [[source-stripe-api-tax-registrations]] — Tax Registrations API family and operation map.
++
++- [[source-stripe-api-tax-registrations-create]] — Create a Tax Registration through the dated endpoint.
++
++- [[source-stripe-api-tax-registrations-object]] — Tax Registration object and status fields.
++
++- [[source-stripe-api-tax-registrations-update]] — Update a Tax Registration through the dated endpoint.
++
++- [[source-stripe-api-tax-settings-object]] — Stripe Tax Settings object and its defaults.
++
++- [[source-stripe-api-tax-settings]] — Tax Settings API family, independent operation map and event context.
++
++- [[source-stripe-api-tax-settings-update]] — Update Tax Settings and consult the separately documented Checkout defaults.
++
+ ## Metronome invoice integration
+ 
+ Avalara AvaTax is a separate tax engine for Metronome-created Stripe invoices. It runs through Stripe's third-party tax-app framework, uses `invoiceitem.metadata.TaxCode`, and requires the invoice to remain in draft while Avalara calculates tax. Stripe's **Use automatic tax** setting is enabled for that framework, but this wording does not make Avalara a Stripe Tax calculation. The native Stripe Tax setup instead maps a Stripe product ID and derives classification from that Stripe product's tax code.
+@@ -57,6 +78,8 @@
+ A Metronome integration guide documents a separate mode in which Stripe Tax performs the tax calculation while Anrok picks up Stripe transaction data for compliance, filing, and reporting. This differs from selecting Anrok as Stripe's third-party automatic-tax calculation provider. The guide does not establish that both engines calculate one invoice, nor does it define transaction-transfer timing, completeness, reconciliation, corrections, filing cadence, remittance, or failure handling.
+ 
+ ## Payment Intents: Full Tax API
++
++The April 2026 guide uses the standalone custom Tax API for this Calculate, Record and Reverse workflow. The November PaymentIntent Tax Association references below cover a separate lookup and linkage workflow.
+ 
+ For maximum control — especially line-item level reversals:
+ 
+@@ -81,9 +104,35 @@
+ });
+ ```
+ 
+-**Choose PI Tax API over `automatic_tax`** when: you need line-item level reversals, work with multiple payment processors, or need full control over recording timing.
++**Choose PI Tax API over `automatic_tax`** when: you need line-item level reversals, work with multiple payment processors, or need full control over recording timing. See [[source-stripe-checkout-collect-taxes#Choose PI Tax Integration]] for the April 2026 guide’s separate custom Tax API decision and PaymentIntent attachment context.
+ 
+ Supports: IP-based initial estimate, quantity-based exemptions (e.g. NY clothing), EU inclusive pricing, ship-from address (beta for Illinois-origin rules).
++
++
++- [[source-stripe-api-tax-calculations-create]] — Create API, customer input alternatives, item limits and tax date caveats.
++- [[source-stripe-api-tax-calculations-object]] — Calculation totals, expiry, and line-item expansion.
++- [[source-stripe-checkout-collect-taxes#November 2026 Create Tax Transaction from Calculation API]] — Recording API, unique references and liability posting time.
++- [[source-stripe-api-tax-transactions-create-reversal]] — Tax Transaction reversal API, full and partial inputs and response fixture qualification.
++- [[source-stripe-api-tax-transactions-line-items-object|Tax Transaction line item fields]] covers tax-inclusive and exclusive amounts, and reversal line quantity and details.
++- [[source-stripe-api-tax-transactions-object|Tax Transaction object]] explains the liability timestamp and tax-rule date, line-item expansion, and the sale and reversal types.
++
++- [[raw/stripe-api-tax-calculations-2026-11-07]] — Tax Calculations v1 operation map for Calculate, Retrieve and List lines.
++
++- [[raw/stripe-api-tax-location-2026-11-07]] — Tax Locations operation map for creating, retrieving and listing performance venues.
++
++- [[raw/stripe-api-tax-transactions-retrieve-2026-11-07]] — Retrieve a recorded Tax Transaction by ID. List its transaction line items through the separate operation.
++
++- [[source-stripe-api-tax-calculations-line-items-object]] — Tax Calculation Line Item object, distinct from a recorded Tax Transaction Line Item.
++
++### PaymentIntent Tax Association (November 2026)
++
++The November API exposes the Tax Association linked to a PaymentIntent. Use the exact object and Find references for the associated Calculation and transaction-attempt scope.
++
++- [[source-stripe-api-tax-associations-object]] — November 2026 Tax Association, linking the tracked PaymentIntent, its calculation and transaction attempts.
++
++- [[raw/stripe-api-tax-associations-2026-11-07]] — Tax Associations family map for PaymentIntent tax integration.
++
++- [[source-stripe-api-tax-associations-find]] — Find a Tax Association through the dated lookup endpoint.
+ 
+ ## Checkout Sessions: Display Tax Amounts
+ 
+@@ -123,3 +172,16 @@
+ - [[source-stripe-billing-customer-tax-ids]] — Stripe Billing Customer Tax IDs guide (2026-05-13 and 2026-11-07 captures): dated type tables, qualified tax-impact footnote, AU ABN/EU VAT/GB VAT government checks, and object-specific validation events
+ - [[source-stripe-billing-taxes-migration]] — May and November 2026 subscription migration guide: live-mode automated tool, conditional inferred-location eligibility, manual tax-rate clearing, immutable price `tax_behavior`, schedules and preview checks
+ - [[source-metronome-integrations-tax-integrations-stripe-tax]] — Metronome customer/product mapping, finalization-time calculation, and threshold override
++
++- [[source-stripe-api-tax-associations-find]] — Find API keyed by PaymentIntent ID, with versioned beta fixture.
++- [[source-stripe-api-tax-calculations-line-items-object]] — Calculation line amounts, venue sourcing and tax breakdown expansion.
++- [[source-stripe-api-tax-calculations-retrieve]] — Calculation lookup, required ID, expiry and the not-found response.
++- [[source-stripe-api-tax-location-create]] — Tax Location Create API for performance addresses and venue sourcing.
++- [[source-stripe-api-tax-location-object]] — November 2026 performance venue location schema and related Product field.
++- [[source-stripe-api-tax-registrations]] — Registration API family, regional scope and the separate legal registration step.
++- [[source-stripe-api-tax-registrations-create]] — Create API, effective date and expiry for a registration record.
++- [[source-stripe-api-tax-registrations-object]] — Tax Registration object, activation, expiry and derived status.
++- [[source-stripe-api-tax-registrations-update]] — Update API, expiration and the prohibition on deletion.
++- [[source-stripe-api-tax-settings]] — Tax Settings API family and the `tax.settings.updated` event trigger.
++- [[source-stripe-api-tax-settings-object]] — Tax Settings object, calculation readiness and `status_details`.
++- [[source-stripe-api-tax-settings-update]] — Tax Settings Update API, parameter editability and returned status validation.

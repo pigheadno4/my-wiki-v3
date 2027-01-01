@@ -1,0 +1,72 @@
+--- wiki/sources/source-stripe-payment-records.md
++++ wiki/sources/source-stripe-payment-records.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/payment-records"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-reporting-canceled-payments-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-07-29-list-payment-records-2026-11-07.md"
+   - "stripe-changelog-basil-2025-08-27-payment-records-2026-11-07.md"
+   - "stripe-api-payment-record-list-2026-11-07.md"
+@@ -68,12 +69,20 @@
+ 
+ The `2026-10-28.endive` request illustrates initialization without an explicit outcome, using inline custom method and processor details. Its response is labeled live mode, with zero guaranteed and a latest-attempt ID. The fixture does not establish account availability, external execution or settlement. The separate [[source-stripe-payment-element-custom-payment-methods|custom payment method integration]] gives the web integration context (raw lines 11–76).
+ 
++See [[#September 2026 Endive canceled payment reporting|the dated Endive canceled outcome change]].
++
++- [[source-stripe-payment-records#September 2026 Endive canceled payment reporting]] — 2026-09-30.endive reference. Dated cancellation reporting scopes and nested canceled timestamp.
++
+ ### Report cancellation of the latest payment attempt
+ 
+ The November 7, 2026 [Report payment attempt canceled reference](https://docs.stripe.com/api/payment-record/report-payment-attempt-canceled/report) documents `POST /v1/payment_records/{id}/report_payment_attempt_canceled`. Supply the Payment Record ID to report that its most recent attempt was canceled. The optional `canceled_at` is in Unix seconds. Optional metadata supports empty-value unsets for a key or the whole map (raw lines 5–16 and 70–79).
+ 
+ Success returns the updated Payment Record with its latest attempt marked canceled. The reference gives an already-guaranteed latest attempt as an example error (raw lines 81–83). The `2026-10-28.endive` example response labels itself live mode and shows a canceled amount with zero refunded. It describes reported history without establishing an external cancellation or refund action. See [[source-stripe-api-payment-attempt-record-object]] for the separate attempt fields (raw lines 11–68).
+ 
++See [[#September 2026 Endive canceled payment reporting|the dated Endive canceled outcome change]].
++
++- [[source-stripe-payment-records#September 2026 Endive canceled payment reporting]] — 2026-09-30.endive reference. Dated cancellation reporting scopes and nested canceled timestamp.
++
+ ### Report failure of the latest payment attempt
+ 
+ The November 7, 2026 [Report payment attempt failed reference](https://docs.stripe.com/api/payment-record/report-payment-attempt-failed/report) documents `POST /v1/payment_records/{id}/report_payment_attempt_failed`. Supply the Payment Record ID to report that its most recent attempt failed or errored. The optional `failed_at` uses Unix seconds. Optional metadata supports clearing a key or the whole map with an empty value (raw lines 5–16 and 70–79).
+@@ -96,6 +105,10 @@
+ 
+ The `2026-10-28.endive` request shows a new attempt with only `initiated_at` in its body. The response fixture is labeled live mode and shows zero guaranteed. The capture leaves omitted-outcome defaults, replay behavior and actual funds movement unresolved (raw lines 11–68).
+ 
++See [[#September 2026 Endive canceled payment reporting|the dated Endive canceled outcome change]].
++
++- [[source-stripe-payment-records#September 2026 Endive canceled payment reporting]] — 2026-09-30.endive reference. Dated cancellation reporting scopes and nested canceled timestamp.
++
+ ### Report a refund for the latest payment attempt
+ 
+ The November 7, 2026 [Report a refund API reference](https://docs.stripe.com/api/payment-record/report-refund/report) documents `POST /v1/payment_records/{id}/report_refund`. It records a refund against the most recent attempt and returns the updated Payment Record. Supply the Payment Record ID and `processor_details` (raw lines 5–7, 11–22 and 76–104).
+@@ -103,6 +116,12 @@
+ If specified, the amount value is a positive integer in the smallest currency unit and cannot exceed the payment's remaining unrefunded amount. `initiated_at` is optional and uses Unix seconds. The only listed `outcome` value is `refunded` (raw lines 84–100). The guides above describe the omitted-amount path. This endpoint does not specify the result of omitting `amount` after a partial refund report (April guide lines 113–143, November guide lines 172–187 and endpoint raw lines 84–85).
+ 
+ The `2026-10-28.endive` example specifies a custom processor's refund reference and timestamps. The response fixture labels itself live mode and includes a refunded amount. It illustrates the returned record, without establishing movement of funds at the processor (raw lines 11–74).
++
++### September 2026 Endive canceled payment reporting
++
++The September 30, 2026 Endive changelog adds `outcome=canceled` to [[#Report a new Payment Record|Report Payment]] and [[#Report a new attempt on an existing Payment Record|Report Payment Attempt]], alongside the previous `guaranteed` and `failed` outcomes. When reporting `canceled`, include `canceled.canceled_at` with the cancellation timestamp. Report Payment creates a canceled Payment Record in one call. Report Payment Attempt records a canceled attempt on an existing Payment Record without a separate cancellation report. The REST table adds both the details parameter and outcome enum on each operation (changelog raw lines 9–27).
++
++The [[#Report cancellation of the latest payment attempt|separate latest-attempt cancellation operation]] has its own request contract. Use the nested timestamp for the new canceled outcome on the two reporting operations. The direct REST upgrade uses `Stripe-Version: 2026-09-30.endive`. The release describes reporting an existing outcome and leaves timestamp format, omission errors, retry or eligibility rules, and processor execution unspecified (changelog raw lines 9–15 and 83–92).
+ 
+ ### August 2025 preview Payment Records field migration
+ 
+@@ -131,6 +150,8 @@
+ - [[source-stripe-subscriptions-third-party]] — Separate third-party processor guidance for marking an Invoice paid and a Subscription active.
+ 
+ - [[raw/stripe-changelog-clover-2025-10-29-payment-records-updates-2026-11-07]] — 2025-10-29.preview reference. Dated Payment Records preview operation and readback updates.
++
++- [[raw/stripe-changelog-endive-2026-09-30-payment-records-on-payment-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent Payment Record response reference.
+ 
+ ### List Payment Records for a merchant
+ 
+@@ -184,6 +205,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-reporting-canceled-payments-2026-11-07|September 30, 2026 Endive canceled payment reporting changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-07-29-list-payment-records-2026-11-07|July 29, 2026 Dahlia Payment Records merchant listing changelog]]
+ - [[raw/stripe-changelog-basil-2025-08-27-payment-records-2026-11-07|August 27, 2025 preview Payment Records field migration changelog]]
+ - [[raw/stripe-api-payment-record-list-2026-11-07|List Payment Records API, 2026-11-07]]

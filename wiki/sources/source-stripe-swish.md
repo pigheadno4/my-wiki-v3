@@ -2,14 +2,30 @@
 title: "Stripe: Swish Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: https://docs.stripe.com/payments/swish
+canonical_url: "https://docs.stripe.com/payments/swish"
 raw_files:
+  - "stripe-payments-swish-2026-12-29.md"
   - "stripe-payments-swish-2026-11-07.md"
   - "stripe-swish-2025.md"
 tags: [stripe, real-time-payments, swish, sweden, sek, redirect, qr-code, connect, merchant-of-record]
 ---
+
+## December 29, 2026 · Swish payments
+
+Stripe documents Swish for single-use B2C payments of 3.00–150,000.00 SEK by customers in Sweden. Check account eligibility in Dashboard before enabling Swish. Activation is described as immediate, subject to review.
+
+- Customers follow a mobile redirect or scan a desktop QR code with Swish and authorize using Swedish BankID within three minutes. Expiry returns the PaymentIntent to `requires_payment_method`. Success moves it to `succeeded`.
+- Full and partial refunds are asynchronous and limited to the original payment amount in total within 365 days of completion. Verify signatures on `refund.updated` or `refund.failed` events and check the Refund object's `status`. If it is `failed`, Stripe returns the amount to your Stripe balance and you must refund the customer another way.
+
+On 2026-11-07, Stripe described instant provisional access, listed merchant and Connect account types and explicitly included domestic and cross-border payments (lines 14, 38–39, 88–94). On 2026-12-29, it describes immediate activation subject to review, omits the account-type row and explicitly lists cross-border support while retaining Connect (lines 14, 36–39, 87–93, 185–201). December adds refund webhook signature verification and optional IP allowlisting, and explicitly marks Payment Method Messaging Element, off-session payments labeled private preview and Billing subscriptions unsupported (November lines 145–149, 159–183, December lines 144–153, 159–191).
+
+Evidence — [[raw/stripe-payments-swish-2026-12-29|Swish payments, December 29]] · 2026-12-29 lines 14–31, 36–109, 111–157, 159–201, 209–235, 237–257
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -26,6 +42,8 @@ The May 6 and November 7, 2026 overviews describe Swish as a single-use real-tim
 ## Authorization and outcome
 
 The November overview gives customers three minutes to authorize. On expiration the PaymentIntent returns to `requires_payment_method`. A successful payment reaches `succeeded`. The May acceptance guide uses server-side payment events for fulfillment. `payment_intent.succeeded` reports completion. The browser return serves customer navigation. Separately, if the three-minute window expires while the PaymentIntent is in `requires_action`, Stripe detaches the PaymentMethod and returns the PaymentIntent to `requires_payment_method`. The allowance of up to 20 QR refreshes belongs to the May Elements desktop flow. See [[source-stripe-swish-accept-payment|May acceptance guide, raw lines 665–681, 914–926 and 984–988]].
+
+- [[source-stripe-swish-accept-payment#September 2026 Endive Swish QR expiry timestamp]] — 2026-09-30.endive reference. Dated Swish PaymentIntent QR display expiry and separate payment state.
 
 ## Merchant of record and identifiers
 
@@ -56,6 +74,8 @@ The May and November cross-method tables instead mark Payment Links unsupported 
 - [[source-stripe-real-time-payments]]
 
 ## Raw Sources
+
+- [[raw/stripe-payments-swish-2026-12-29|December 29, 2026 · Swish payments]]
 
 - [[raw/stripe-payments-swish-2026-11-07]] — November 7, 2026 method overview (249 lines). Flow diagrams use CDN links.
 - [[raw/stripe-swish-2025]] — May 6, 2026 method overview (164 lines). No italic fixes. Both PNG flow diagrams were downloaded from CloudFront to `assets/`.

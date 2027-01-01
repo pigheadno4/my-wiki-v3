@@ -1,0 +1,76 @@
+{
+  "job_id": "changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-08-26/adds-connect-parameters-to-the-payment-link-update-method",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07.md",
+  "raw_sha256": "1e580b48eb1d5df8fe851c4bc4a70f967d425320e0f680028ba34a3bedb1ff9a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 44
+    },
+    {
+      "start": 45,
+      "end": 103
+    },
+    {
+      "start": 104,
+      "end": 163
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can also pass an empty string to unset any of these parameters.",
+      "location": "raw/stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07.md:9"
+    },
+    {
+      "text": "Existing, active sessions aren’t affected.",
+      "location": "raw/stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07.md:11"
+    },
+    {
+      "text": "`application_fee_amount`, `application_fee_percent`, `on_behalf_of`, `transfer_data`",
+      "location": "raw/stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07.md:23"
+    },
+    {
+      "text": "`Stripe-Version: 2026-08-26.dahlia`",
+      "location": "raw/stripe-changelog-dahlia-2026-08-26-adds-connect-parameters-to-the-payment-link-update-method-2026-11-07.md:73"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 30, 1128-1131 and 3704",
+      "finding": "Routes to Payment Links source, API and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-links.md",
+      "scope": "Lines 95-115",
+      "finding": "Update section explains operation, metadata and some fee rules but lacks the four-field unset and Connect propagation boundary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-link-create.md",
+      "scope": "Lines 18-28 and 42-44",
+      "finding": "Create has its own fee rules and separately scoped Managed Payments route."
+    }
+  ],
+  "findings": [
+    "August Dahlia makes `application_fee_amount`, `application_fee_percent`, `on_behalf_of` and `transfer_data` mutable on an existing Payment Link and allows empty-string unsets.",
+    "Updated configuration affects new Checkout Sessions from the link and leaves existing active Sessions unaffected."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Update source names fees but misses the precise Connect fields, empty-string clearing behavior and non-retroactive session boundary.",
+  "proposed_routing": "Add a dated `August 2026 Dahlia Payment Link Connect settings update` subsection in `wiki/sources/source-stripe-payment-links.md#Update an existing Payment Link`.",
+  "uncertainties": [
+    "The capture supplies no SDK-specific empty-string serialization rules, fee combinations, validation errors, pending-session race guarantee or transaction outcome.",
+    "The transition applies to Sessions created after the link update. This does not imply retroactive reallocation or a charge action."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/changelog/dahlia/2026-08-26/adds-connect-parameters-to-the-payment-link-update-method, Payment Link Update gains `application_fee_amount`, `application_fee_percent`, `on_behalf_of` and `transfer_data`, formerly Create-only. Send an empty string to unset any of the four. Updated money movement settings apply to Checkout Sessions newly created from the link after the update. Existing active Sessions are unaffected (raw lines 7-23). Direct REST upgrades use `Stripe-Version: 2026-08-26.dahlia` (raw lines 67-76). The capture gives no invalid-combination rules, exact error responses, timing of concurrent Sessions or actual transfer outcome.",
+    "Q2": "For https://docs.stripe.com/changelog/dahlia/2026-08-26/adds-connect-parameters-to-the-payment-link-update-method, choose source_required within `wiki/sources/source-stripe-payment-links.md#Update an existing Payment Link`. The November route already identifies the Update operation and some fee constraints, while this changelog adds the clear operation and exact new-Session versus active-Session boundary (raw lines 9-23). Preserve all four settings, empty-string unsetting, the August Dahlia version and the session timing limit (raw lines 9-11 and raw lines 67-76). The linked API references and neighboring release pages are navigation (raw lines 19-23 and raw lines 157-163). Leave rule combinations and actual movement of money to separately verified evidence."
+  }
+}

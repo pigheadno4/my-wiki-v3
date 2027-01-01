@@ -1,0 +1,71 @@
+{
+  "job_id": "api-treasury-inbound-transfers-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/inbound_transfers/cancel",
+  "raw_path": "raw/stripe-api-treasury-inbound-transfers-cancel-2026-11-07.md",
+  "raw_sha256": "cc1e1bb5628a2a37ff6766b5d879744155850ed02cc4be8d6dacbf98b286bcc0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 81
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Cancels an InboundTransfer.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "\"cancelable\": false",
+      "location": "raw/stripe-api-treasury-inbound-transfers-cancel-2026-11-07.md:24"
+    },
+    {
+      "text": "\"status\": \"canceled\"",
+      "location": "raw/stripe-api-treasury-inbound-transfers-cancel-2026-11-07.md:63"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-treasury-inbound-transfers-cancel-2026-11-07.md:76"
+    },
+    {
+      "text": "Returns an error if the InboundTransfer has already been canceled or cannot be canceled.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-cancel-2026-11-07.md:81"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Postman at line 642 and Payouts at lines 549 and 726",
+      "finding": "Routes Treasury group discovery and a separate payout product."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Endpoint groups, lines 29–33",
+      "finding": "Names Treasury InboundTransfers without the cancellation contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Definition at line 10",
+      "finding": "Payout out of the Stripe balance is not an InboundTransfer."
+    }
+  ],
+  "findings": [
+    "Cancel InboundTransfer is a Treasury operation by required ID. It returns an InboundTransfer on cancellation and errors if already canceled or not cancelable.",
+    "The non-live response shows canceled, cancelable=false, a canceled timestamp, and a separate Transaction ID."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This money-movement mutation adds the exact cancellation return and nonrepeatable error semantics missing from the current catalog, with no inferred pre-state eligibility.",
+  "proposed_routing": "Add a dated Cancel InboundTransfer API source or scoped section in the proposed Treasury InboundTransfers group, alongside the object’s cancelable field.",
+  "uncertainties": [
+    "No exact state eligibility predicate, network timing, error code or effect on the attached Transaction is established by this cancellation fixture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/inbound_transfers/cancel cancels an InboundTransfer via POST `/v1/treasury/inbound_transfers/{id}/cancel`, with the ID required. It returns the InboundTransfer if successful and errors if already canceled or otherwise cannot be canceled (raw lines 5-15, raw lines 74-81). The `2026-10-28.endive` non-live response illustrates `status=canceled`, `cancelable=false`, a `canceled_at` timestamp, and an associated Transaction ID (raw lines 19-36, raw lines 61-72). It gives no exhaustive eligible pre-state list, error code, or ledger effect.",
+    "Q2": "https://docs.stripe.com/api/treasury/inbound_transfers/cancel should receive `source_required` on a proposed Treasury InboundTransfers lifecycle route. The indexed Postman family only names the group. This API adds the cancellation action, the existing-object return and precise error qualifier on duplicate and ineligible requests (raw lines 5-15, raw lines 74-81). Preserve the separate status and cancelability indicator in the fixture without assuming production cancellation timing or Transaction changes (raw lines 19-36, raw lines 61-72)."
+  }
+}

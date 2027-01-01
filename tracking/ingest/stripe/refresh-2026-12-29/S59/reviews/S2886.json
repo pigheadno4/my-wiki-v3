@@ -1,0 +1,456 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "bb505dac42a4eb5b13d229420c742943e5f4074e45adf6fb98e6e448061dae5a",
+    "decision_checks": {
+      "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate": "c54c974e959c4082571edada42af885d6adf086027b1a0d57e0c6ef815e26fbd",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Create and manage records"
+        ],
+        [
+          "records"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "create and manage records": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            14,
+            "## December 2026 documentation"
+          ]
+        ],
+        "records": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            14,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2886": {
+          "operation": "Create and manage records",
+          "actor_conditions_exceptions_outcome": "Callers can create, retrieve, update, list and permanently delete Stripe custom object records through the API or generated SDK. Search uses the API. Restricted keys need Object Records Read for retrieval, listing and search, or Write for mutations. Direct requests require `Stripe-Version` of `2026-10-28.preview` or later and, except for Delete, `Stripe-Custom-Object-Versions` (December 29, 2026, lines 9–24). Set `apiVersion` on every generated Node.js SDK call, including `del`. Send a key for Create, Update and Delete even though the curl examples omit it. Retry with the same key, identical parameters and the same definition version for the object in the path if originally supplied. The SDK handles automatic key reuse. Application code managing retries must pass the same `idempotencyKey` from the first call onward. A same-key Delete retry returns the original response with `id` and `object`. New requests for the deleted record return `not_found` (lines 30–45, 89–110, 115, 146–151).",
+          "dated_comparison": "On November 7, 2026, Stripe said Create lacked idempotency support and warned of duplicates. It described later requests for deleted records as returning `not_found` (lines 100, 145). On December 29, 2026, Stripe directs callers to key Create, Update and Delete and retry with identical parameters, the same key and the same object definition version if supplied. It distinguishes same-key Delete replay from new requests that return `not_found` and explains automatic SDK key reuse versus caller-supplied `idempotencyKey` for application retries (lines 105, 151). November's Node.js example set `apiVersion` on the client and `maxNetworkRetries` to zero. December explicitly requires per-call `apiVersion` and extends the empty parameters instruction from `retrieve` and `list` to `del`. Removing the retry setting from the example establishes no new retry limit (November lines 110–120, 142–145 and December lines 115–125, 144–151). Both retain the direct API minimum `2026-10-28.preview` and exempt only Delete from the definition header (line 24 in both). The revised curl syntax and customer ID placeholder are example edits (November lines 30–43 and December lines 30–46).",
+          "review": "Topic clear. The proposed topic is new. The source and both answers are grounded in the supplied captures. November 7 lines 100 and 110–145 and December 29 lines 105 and 115–151 support the revised idempotency guidance, Delete replay exception and generated Node.js SDK instructions. Both captures retain the direct API version floor, definition header exception and restricted-key permissions at line 24. The comparison distinguishes example edits from documented requirements and preserves the historical duplicate-record warning in its dated context. All three quotes match their current lines. The reciprocal caption accurately scopes the guide, and line 9 supports the proposed definition. The local checks reported no findings."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2886": "5d2b25a89f017c35dd7dc5307f838fdfaae1527a1eaf12d0c9efeeaa370f4139"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-custom-objects-records.md": "b7e2d19f8c0824b99d9f2389ca893e37c470245ab46606d9605f21dab617368f",
+      "wiki/concepts/stripe-custom-objects.md": "c54c974e959c4082571edada42af885d6adf086027b1a0d57e0c6ef815e26fbd"
+    },
+    "changes": {
+      "wiki/concepts/stripe-custom-objects.md": {
+        "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "c54c974e959c4082571edada42af885d6adf086027b1a0d57e0c6ef815e26fbd",
+        "patch": "--- \n+++ \n@@ -0,0 +1,14 @@\n+---\n+title: \"Stripe Custom Objects\"\n+type: concept\n+category: technology\n+tags: [stripe, stripe-custom-objects]\n+---\n+\n+## Overview\n+\n+A Stripe custom object record is an instance of an object definition that callers can manage through the `/v2/extend/objects/<plural_name>` API or an SDK generated from their definitions. See [[source-stripe-custom-objects-records#December 29, 2026 · Create and manage records|Create and manage records]].\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-custom-objects-records#December 29, 2026 · Create and manage records|Create and manage records]] — Stripe custom object records guide for direct API requests from `2026-10-28.preview` and the generated Node.js SDK, covering version selection and safe retries of Create, Update and Delete."
+      }
+    },
+    "evidence": {
+      "S2886": "86d805b68e58dd29f71bc5a6e5bc5f5eab0b94b78cb872f1b1914ae0f5ab81e9"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The overview accurately defines a custom object record and its API and generated SDK management routes without implying SDK search support (line 9). The dated caption correctly scopes the direct API version floor and generated Node.js SDK guidance (lines 24 and 115). The linked chapter preserves the deletion header exception, permanent deletion, same-key replay versus new requests, and automatic versus application-managed retry requirements (lines 105 and 151). November's duplicate-record warning remains explicitly historical. Both links resolve to the supplied December 29 chapter. No material conflicts or misleading scope were found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T00:33:30+00:00",
+    "job": "S2886",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ae85207fe0fa3f830356fb59e320f7ba6702637ec0f7575151de6a3be0e4676e",
+    "deadline": 165,
+    "bytes": 37070,
+    "thread_sha256": "db45eec34f4e6f9e9fe2b8b9aeb532cb6ee93429ecbd52ac82882df2de6ce5ee",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17601,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 129,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:40+00:00",
+    "elapsed": 10.098776458995417,
+    "answer": "7c1df849135474a9cd799bd75d7fe6f18a0bdf41b01736de340b176a60904449"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:33:30+00:00",
+    "job": "S2886",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ae85207fe0fa3f830356fb59e320f7ba6702637ec0f7575151de6a3be0e4676e",
+    "deadline": 165,
+    "bytes": 37070,
+    "thread_sha256": "db45eec34f4e6f9e9fe2b8b9aeb532cb6ee93429ecbd52ac82882df2de6ce5ee",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17601,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 129,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:40+00:00",
+    "elapsed": 10.098776458995417,
+    "answer": "7c1df849135474a9cd799bd75d7fe6f18a0bdf41b01736de340b176a60904449"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "bb505dac42a4eb5b13d229420c742943e5f4074e45adf6fb98e6e448061dae5a",
+    "outputs": {
+      "wiki/sources/source-stripe-custom-objects-records.md": "b7e2d19f8c0824b99d9f2389ca893e37c470245ab46606d9605f21dab617368f",
+      "wiki/concepts/stripe-custom-objects.md": "c54c974e959c4082571edada42af885d6adf086027b1a0d57e0c6ef815e26fbd"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The overview accurately defines a custom object record and its API and generated SDK management routes without implying SDK search support (line 9). The dated caption correctly scopes the direct API version floor and generated Node.js SDK guidance (lines 24 and 115). The linked chapter preserves the deletion header exception, permanent deletion, same-key replay versus new requests, and automatic versus application-managed retry requirements (lines 105 and 151). November's duplicate-record warning remains explicitly historical. Both links resolve to the supplied December 29 chapter. No material conflicts or misleading scope were found.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S2886",
+    "stage": "source",
+    "raw_sha256": "107f59094f6045d880822f3b9fd3dd637b2d7de453291dbc4736abaa343bf5d3",
+    "result_sha256": "dce78eb5fcccce7a46fe20090fab025f18c97040e86ae0845ad23b78868bc34a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2886",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-custom-objects-records.md",
+    "canonical_url": "https://docs.stripe.com/custom-objects/records",
+    "raw_path": "raw/stripe-custom-objects-records-2026-12-29.md",
+    "raw_sha256": "107f59094f6045d880822f3b9fd3dd637b2d7de453291dbc4736abaa343bf5d3",
+    "concept": "stripe-custom-objects",
+    "source_baseline": "b210dd96f7450394305338a4e6faad94a1e090c49e55726ced3b98c1c92acf13",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2886",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Custom Object Records\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/custom-objects/records\"\nraw_files:\n  - \"stripe-custom-objects-records-2026-12-29.md\"\n  - \"stripe-custom-objects-records-2026-11-07.md\"\ntags: [stripe, custom-objects, api-v2, private-preview]\n---\n\n## December 29, 2026 · Create and manage records\n\nStripe instructs callers to send an idempotency key when creating, updating or deleting custom object records. Retrying a deletion with the same key returns the original response, while new requests for the permanently deleted record return `not_found`.\n\n- Direct requests require `Stripe-Version` of `2026-10-28.preview` or later. Except for deletion, also send `Stripe-Custom-Object-Versions` or the request fails with `version_required`. On retry, reuse the key and identical parameters and preserve the requested object's definition version if originally supplied.\n- In the generated Node.js SDK, set `apiVersion` on every call and pass `{}` before request options for `retrieve`, `list` and `del`. The SDK reuses its key for automatic retries. For application-managed retries, supply the same `idempotencyKey` on the initial call and every retry.\n\nOn November 7, 2026, Stripe warned that Create lacked idempotency support and retries could duplicate records. The SDK example set the API version on the client and disabled configurable retries, though one retry remained possible after certain closed-connection errors (lines 110–120, 142–145). On December 29, 2026, Stripe directs callers to key Create, Update and Delete, explains Delete replay and specifies per-call SDK version options (lines 105, 115–125, 146–151). Both captures retain the same API version floor and deletion exception for the definition header (line 24 in both).\n\nEvidence — [[raw/stripe-custom-objects-records-2026-12-29|Create and manage records, December 29]] · Headers, line 24. Delete a record, line 105. Use the generated SDK, lines 115–146. Idempotency and retries, line 151.\n\nRelated — [[stripe]] · [[stripe-custom-objects]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe custom object records\n\nThe November 7 [[stripe|Stripe]] reference puts record operations under `/v2/extend/objects/<plural_name>`. Create, retrieve, update, list and delete are available through the API and generated SDK. Search uses the API. Every request needs `Stripe-Version: 2026-10-28.preview` or later. Every record request except Delete also needs `Stripe-Custom-Object-Versions` for the desired definition version. Omitting that required header returns `version_required`. Restricted-key **Object Records** Read permits Retrieve, List, Search and reading definitions. Write adds Create, Update and Delete. [Endpoints and headers](../../raw/stripe-custom-objects-records-2026-11-07.md#L9-L24)\n\n### Record data and operations\n\n| Operation | Behavior in the capture |\n| --- | --- |\n| Create | Send `fields`; the response gives the record, `objrec_` ID, singular object type, definition ID, creation time, live mode, and field values. Unset fields return `null`; references include a lookup URL in responses, including within arrays. |\n| Retrieve and List | Retrieve by ID or list newest first. Lists default to 10, with `limit` up to 100. Follow `next_page_url` with the same headers; a null URL ends pagination. Use Search for filtering or sorting. |\n| Update | Set provided values, clear optional fields with `null`, and omit unchanged fields. Required fields cannot be cleared. Undeclared version fields return `invalid_fields`, including when set to `null`. Array updates replace the whole array. |\n| Delete | Permanently removes the record, returning its ID and object type. Later requests return `not_found`. The Delete request still uses `Stripe-Version`. |\n\nDatetimes use UTC ISO 8601 with exactly three fractional digits. For reference writes, send `type` and `id`; the lookup URL is a read field. The generated Node.js client uses camelCase object names and shows an empty params object before request options for Retrieve and List. [Create, list and mutation](../../raw/stripe-custom-objects-records-2026-11-07.md#L26-L105) · [SDK and field formats](../../raw/stripe-custom-objects-records-2026-11-07.md#L108-L158)\n\n### Create and SDK retry exception\n\nCustom record Create lacks idempotency-key support. A retry can produce duplicate records. The fixture sets `maxNetworkRetries: 0` to disable configurable retry, and the generated SDK can still retry once after certain closed-connection errors. The guide suggests storing your own identifier in a field to reconcile an uncertain result. This exact preview operation is an exception to the broader API v2 replay guidance. [Create retry scope](../../raw/stripe-custom-objects-records-2026-11-07.md#L108-L145)\n\n## Related Pages\n\n- [[source-stripe-api-v2-overview#Idempotent replay]]\n- [[source-stripe-api-v2-overview#Lists and response shaping]]\n- [[source-stripe-custom-objects-search#November 2026 Stripe custom object Search v2]]\n- [[source-stripe-custom-objects-versioning#November 2026 Stripe custom object schema versioning]]\n- [[source-stripe-custom-objects-limitations#November 2026 Stripe custom object limits and limitations]]\n\n## Raw Sources\n\n- [[raw/stripe-custom-objects-records-2026-12-29|December 29, 2026 · Create and manage records]]\n\n- [[raw/stripe-custom-objects-records-2026-11-07|Create and manage custom object records guide]]\n",
+    "quotes": [
+      {
+        "text": "If you retry the delete request with the same idempotency key, Stripe returns the original response.",
+        "location": "L105"
+      },
+      {
+        "text": "Set `apiVersion` in the request options for every call, including deletion.",
+        "location": "L115"
+      },
+      {
+        "text": "When you retry a request, reuse the same key and send identical parameters.",
+        "location": "L151"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2886-route",
+          "target_path": "wiki/concepts/stripe-custom-objects.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-custom-objects-records#December 29, 2026 · Create and manage records|Create and manage records]] — Stripe custom object records guide for direct API requests from `2026-10-28.preview` and the generated Node.js SDK, covering version selection and safe retries of Create, Update and Delete.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2886-definition",
+          "target_path": "wiki/concepts/stripe-custom-objects.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "A Stripe custom object record is an instance of an object definition that callers can manage through the `/v2/extend/objects/<plural_name>` API or an SDK generated from their definitions.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-custom-objects-records-2026-12-29.md",
+    "raw_sha256": "107f59094f6045d880822f3b9fd3dd637b2d7de453291dbc4736abaa343bf5d3",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2886",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new. The source and both answers are grounded in the supplied captures. November 7 lines 100 and 110–145 and December 29 lines 105 and 115–151 support the revised idempotency guidance, Delete replay exception and generated Node.js SDK instructions. Both captures retain the direct API version floor, definition header exception and restricted-key permissions at line 24. The comparison distinguishes example edits from documented requirements and preserves the historical duplicate-record warning in its dated context. All three quotes match their current lines. The reciprocal caption accurately scopes the guide, and line 9 supports the proposed definition. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2886-route",
+      "S2886-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:28:43+00:00",
+    "job": "S2886",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ded5008f12b1517e5aaa708049351c437a864746c11cec7e54217c9d27e0eab3",
+    "deadline": 165,
+    "bytes": 46881,
+    "thread_sha256": "f9071f5594e8daa6c527ff2a465e83022d312eadfb7be9b9ce9a95af8ab323af",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19843,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 217,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:29:15+00:00",
+    "elapsed": 31.540582624962553,
+    "answer": "ee866c6c095dee6fc6d211c8394e35689b134794154b7ff344fee3d2dd7d8664"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:28:43+00:00",
+    "job": "S2886",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ded5008f12b1517e5aaa708049351c437a864746c11cec7e54217c9d27e0eab3",
+    "deadline": 165,
+    "bytes": 46881,
+    "thread_sha256": "f9071f5594e8daa6c527ff2a465e83022d312eadfb7be9b9ce9a95af8ab323af",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19843,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 217,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:29:15+00:00",
+    "elapsed": 31.540582624962553,
+    "answer": "ee866c6c095dee6fc6d211c8394e35689b134794154b7ff344fee3d2dd7d8664"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2886",
+    "attempt": 1,
+    "at": "2026-12-30T00:29:15+00:00",
+    "topic": "wiki/concepts/stripe-custom-objects.md",
+    "comparison": "6812f867c5e0de8406221ecb1e8bbf29e4ff04f496d498e28644c0fe2d9f47e3",
+    "review": "ee866c6c095dee6fc6d211c8394e35689b134794154b7ff344fee3d2dd7d8664",
+    "reason": "Topic clear. The proposed topic is new. The source and both answers are grounded in the supplied captures. November 7 lines 100 and 110–145 and December 29 lines 105 and 115–151 support the revised idempotency guidance, Delete replay exception and generated Node.js SDK instructions. Both captures retain the direct API version floor, definition header exception and restricted-key permissions at line 24. The comparison distinguishes example edits from documented requirements and preserves the historical duplicate-record warning in its dated context. All three quotes match their current lines. The reciprocal caption accurately scopes the guide, and line 9 supports the proposed definition. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 105,
+        "text": "If you retry the delete request with the same idempotency key, Stripe returns the original response."
+      },
+      {
+        "line": 115,
+        "text": "Set `apiVersion` in the request options for every call, including deletion."
+      },
+      {
+        "line": 151,
+        "text": "When you retry a request, reuse the same key and send identical parameters."
+      }
+    ],
+    "summary": "Stripe instructs callers to send an idempotency key when creating, updating or deleting custom object records. Retrying a deletion with the same key returns the original response, while new requests for the permanently deleted record return `not_found`.",
+    "details": "- Direct requests require `Stripe-Version` of `2026-10-28.preview` or later. Except for deletion, also send `Stripe-Custom-Object-Versions` or the request fails with `version_required`. On retry, reuse the key and identical parameters and preserve the requested object's definition version if originally supplied.\n- In the generated Node.js SDK, set `apiVersion` on every call and pass `{}` before request options for `retrieve`, `list` and `del`. The SDK reuses its key for automatic retries. For application-managed retries, supply the same `idempotencyKey` on the initial call and every retry.",
+    "change": "On November 7, 2026, Stripe warned that Create lacked idempotency support and retries could duplicate records. The SDK example set the API version on the client and disabled configurable retries, though one retry remained possible after certain closed-connection errors (lines 110–120, 142–145). On December 29, 2026, Stripe directs callers to key Create, Update and Delete, explains Delete replay and specifies per-call SDK version options (lines 105, 115–125, 146–151). Both captures retain the same API version floor and deletion exception for the definition header (line 24 in both).",
+    "locator": "Headers, line 24. Delete a record, line 105. Use the generated SDK, lines 115–146. Idempotency and retries, line 151.",
+    "caption": "Stripe custom object records guide for direct API requests from `2026-10-28.preview` and the generated Node.js SDK, covering version selection and safe retries of Create, Update and Delete.",
+    "definition": "A Stripe custom object record is an instance of an object definition that callers can manage through the `/v2/extend/objects/<plural_name>` API or an SDK generated from their definitions.",
+    "answers": [
+      "Callers can create, retrieve, update, list and permanently delete Stripe custom object records through the API or generated SDK. Search uses the API. Restricted keys need Object Records Read for retrieval, listing and search, or Write for mutations. Direct requests require `Stripe-Version` of `2026-10-28.preview` or later and, except for Delete, `Stripe-Custom-Object-Versions` (December 29, 2026, lines 9–24). Set `apiVersion` on every generated Node.js SDK call, including `del`. Send a key for Create, Update and Delete even though the curl examples omit it. Retry with the same key, identical parameters and the same definition version for the object in the path if originally supplied. The SDK handles automatic key reuse. Application code managing retries must pass the same `idempotencyKey` from the first call onward. A same-key Delete retry returns the original response with `id` and `object`. New requests for the deleted record return `not_found` (lines 30–45, 89–110, 115, 146–151).",
+      "On November 7, 2026, Stripe said Create lacked idempotency support and warned of duplicates. It described later requests for deleted records as returning `not_found` (lines 100, 145). On December 29, 2026, Stripe directs callers to key Create, Update and Delete and retry with identical parameters, the same key and the same object definition version if supplied. It distinguishes same-key Delete replay from new requests that return `not_found` and explains automatic SDK key reuse versus caller-supplied `idempotencyKey` for application retries (lines 105, 151). November's Node.js example set `apiVersion` on the client and `maxNetworkRetries` to zero. December explicitly requires per-call `apiVersion` and extends the empty parameters instruction from `retrieve` and `list` to `del`. Removing the retry setting from the example establishes no new retry limit (November lines 110–120, 142–145 and December lines 115–125, 144–151). Both retain the direct API minimum `2026-10-28.preview` and exempt only Delete from the definition header (line 24 in both). The revised curl syntax and customer ID placeholder are example edits (November lines 30–43 and December lines 30–46)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:28:16+00:00",
+    "job": "S2886",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9721552dcbd6a8a2e7675eba98fb7281b6393987ed20d0a5fd4001add2cb63e3",
+    "deadline": 165,
+    "bytes": 38133,
+    "thread_sha256": "be0d05c346d6405e979e9f7351cecedfa2a4b20359503fc201135f6641713442",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17686,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1015,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:43+00:00",
+    "elapsed": 27.260985292028636,
+    "answer": "6d6a60964c944fdb40b9b98d26c33c81fb126e08db2626fd566b75836f0d7683"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:28:16+00:00",
+    "job": "S2886",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9721552dcbd6a8a2e7675eba98fb7281b6393987ed20d0a5fd4001add2cb63e3",
+    "deadline": 165,
+    "bytes": 38133,
+    "thread_sha256": "be0d05c346d6405e979e9f7351cecedfa2a4b20359503fc201135f6641713442",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17686,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1015,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:43+00:00",
+    "elapsed": 27.260985292028636,
+    "answer": "6d6a60964c944fdb40b9b98d26c33c81fb126e08db2626fd566b75836f0d7683"
+  },
+  "source/approved.json": {
+    "job": "S2886",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2886",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Custom Object Records\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/custom-objects/records\"\nraw_files:\n  - \"stripe-custom-objects-records-2026-12-29.md\"\n  - \"stripe-custom-objects-records-2026-11-07.md\"\ntags: [stripe, custom-objects, api-v2, private-preview]\n---\n\n## December 29, 2026 · Create and manage records\n\nStripe instructs callers to send an idempotency key when creating, updating or deleting custom object records. Retrying a deletion with the same key returns the original response, while new requests for the permanently deleted record return `not_found`.\n\n- Direct requests require `Stripe-Version` of `2026-10-28.preview` or later. Except for deletion, also send `Stripe-Custom-Object-Versions` or the request fails with `version_required`. On retry, reuse the key and identical parameters and preserve the requested object's definition version if originally supplied.\n- In the generated Node.js SDK, set `apiVersion` on every call and pass `{}` before request options for `retrieve`, `list` and `del`. The SDK reuses its key for automatic retries. For application-managed retries, supply the same `idempotencyKey` on the initial call and every retry.\n\nOn November 7, 2026, Stripe warned that Create lacked idempotency support and retries could duplicate records. The SDK example set the API version on the client and disabled configurable retries, though one retry remained possible after certain closed-connection errors (lines 110–120, 142–145). On December 29, 2026, Stripe directs callers to key Create, Update and Delete, explains Delete replay and specifies per-call SDK version options (lines 105, 115–125, 146–151). Both captures retain the same API version floor and deletion exception for the definition header (line 24 in both).\n\nEvidence — [[raw/stripe-custom-objects-records-2026-12-29|Create and manage records, December 29]] · Headers, line 24. Delete a record, line 105. Use the generated SDK, lines 115–146. Idempotency and retries, line 151.\n\nRelated — [[stripe]] · [[stripe-custom-objects]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe custom object records\n\nThe November 7 [[stripe|Stripe]] reference puts record operations under `/v2/extend/objects/<plural_name>`. Create, retrieve, update, list and delete are available through the API and generated SDK. Search uses the API. Every request needs `Stripe-Version: 2026-10-28.preview` or later. Every record request except Delete also needs `Stripe-Custom-Object-Versions` for the desired definition version. Omitting that required header returns `version_required`. Restricted-key **Object Records** Read permits Retrieve, List, Search and reading definitions. Write adds Create, Update and Delete. [Endpoints and headers](../../raw/stripe-custom-objects-records-2026-11-07.md#L9-L24)\n\n### Record data and operations\n\n| Operation | Behavior in the capture |\n| --- | --- |\n| Create | Send `fields`; the response gives the record, `objrec_` ID, singular object type, definition ID, creation time, live mode, and field values. Unset fields return `null`; references include a lookup URL in responses, including within arrays. |\n| Retrieve and List | Retrieve by ID or list newest first. Lists default to 10, with `limit` up to 100. Follow `next_page_url` with the same headers; a null URL ends pagination. Use Search for filtering or sorting. |\n| Update | Set provided values, clear optional fields with `null`, and omit unchanged fields. Required fields cannot be cleared. Undeclared version fields return `invalid_fields`, including when set to `null`. Array updates replace the whole array. |\n| Delete | Permanently removes the record, returning its ID and object type. Later requests return `not_found`. The Delete request still uses `Stripe-Version`. |\n\nDatetimes use UTC ISO 8601 with exactly three fractional digits. For reference writes, send `type` and `id`; the lookup URL is a read field. The generated Node.js client uses camelCase object names and shows an empty params object before request options for Retrieve and List. [Create, list and mutation](../../raw/stripe-custom-objects-records-2026-11-07.md#L26-L105) · [SDK and field formats](../../raw/stripe-custom-objects-records-2026-11-07.md#L108-L158)\n\n### Create and SDK retry exception\n\nCustom record Create lacks idempotency-key support. A retry can produce duplicate records. The fixture sets `maxNetworkRetries: 0` to disable configurable retry, and the generated SDK can still retry once after certain closed-connection errors. The guide suggests storing your own identifier in a field to reconcile an uncertain result. This exact preview operation is an exception to the broader API v2 replay guidance. [Create retry scope](../../raw/stripe-custom-objects-records-2026-11-07.md#L108-L145)\n\n## Related Pages\n\n- [[source-stripe-api-v2-overview#Idempotent replay]]\n- [[source-stripe-api-v2-overview#Lists and response shaping]]\n- [[source-stripe-custom-objects-search#November 2026 Stripe custom object Search v2]]\n- [[source-stripe-custom-objects-versioning#November 2026 Stripe custom object schema versioning]]\n- [[source-stripe-custom-objects-limitations#November 2026 Stripe custom object limits and limitations]]\n\n## Raw Sources\n\n- [[raw/stripe-custom-objects-records-2026-12-29|December 29, 2026 · Create and manage records]]\n\n- [[raw/stripe-custom-objects-records-2026-11-07|Create and manage custom object records guide]]\n",
+      "quotes": [
+        {
+          "text": "If you retry the delete request with the same idempotency key, Stripe returns the original response.",
+          "location": "L105"
+        },
+        {
+          "text": "Set `apiVersion` in the request options for every call, including deletion.",
+          "location": "L115"
+        },
+        {
+          "text": "When you retry a request, reuse the same key and send identical parameters.",
+          "location": "L151"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2886-route",
+            "target_path": "wiki/concepts/stripe-custom-objects.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-custom-objects-records#December 29, 2026 · Create and manage records|Create and manage records]] — Stripe custom object records guide for direct API requests from `2026-10-28.preview` and the generated Node.js SDK, covering version selection and safe retries of Create, Update and Delete.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2886-definition",
+            "target_path": "wiki/concepts/stripe-custom-objects.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "A Stripe custom object record is an instance of an object definition that callers can manage through the `/v2/extend/objects/<plural_name>` API or an SDK generated from their definitions.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-custom-objects-records-2026-12-29.md",
+      "raw_sha256": "107f59094f6045d880822f3b9fd3dd637b2d7de453291dbc4736abaa343bf5d3",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 105,
+          "text": "If you retry the delete request with the same idempotency key, Stripe returns the original response."
+        },
+        {
+          "line": 115,
+          "text": "Set `apiVersion` in the request options for every call, including deletion."
+        },
+        {
+          "line": 151,
+          "text": "When you retry a request, reuse the same key and send identical parameters."
+        }
+      ],
+      "summary": "Stripe instructs callers to send an idempotency key when creating, updating or deleting custom object records. Retrying a deletion with the same key returns the original response, while new requests for the permanently deleted record return `not_found`.",
+      "details": "- Direct requests require `Stripe-Version` of `2026-10-28.preview` or later. Except for deletion, also send `Stripe-Custom-Object-Versions` or the request fails with `version_required`. On retry, reuse the key and identical parameters and preserve the requested object's definition version if originally supplied.\n- In the generated Node.js SDK, set `apiVersion` on every call and pass `{}` before request options for `retrieve`, `list` and `del`. The SDK reuses its key for automatic retries. For application-managed retries, supply the same `idempotencyKey` on the initial call and every retry.",
+      "change": "On November 7, 2026, Stripe warned that Create lacked idempotency support and retries could duplicate records. The SDK example set the API version on the client and disabled configurable retries, though one retry remained possible after certain closed-connection errors (lines 110–120, 142–145). On December 29, 2026, Stripe directs callers to key Create, Update and Delete, explains Delete replay and specifies per-call SDK version options (lines 105, 115–125, 146–151). Both captures retain the same API version floor and deletion exception for the definition header (line 24 in both).",
+      "locator": "Headers, line 24. Delete a record, line 105. Use the generated SDK, lines 115–146. Idempotency and retries, line 151.",
+      "caption": "Stripe custom object records guide for direct API requests from `2026-10-28.preview` and the generated Node.js SDK, covering version selection and safe retries of Create, Update and Delete.",
+      "definition": "A Stripe custom object record is an instance of an object definition that callers can manage through the `/v2/extend/objects/<plural_name>` API or an SDK generated from their definitions.",
+      "answers": [
+        "Callers can create, retrieve, update, list and permanently delete Stripe custom object records through the API or generated SDK. Search uses the API. Restricted keys need Object Records Read for retrieval, listing and search, or Write for mutations. Direct requests require `Stripe-Version` of `2026-10-28.preview` or later and, except for Delete, `Stripe-Custom-Object-Versions` (December 29, 2026, lines 9–24). Set `apiVersion` on every generated Node.js SDK call, including `del`. Send a key for Create, Update and Delete even though the curl examples omit it. Retry with the same key, identical parameters and the same definition version for the object in the path if originally supplied. The SDK handles automatic key reuse. Application code managing retries must pass the same `idempotencyKey` from the first call onward. A same-key Delete retry returns the original response with `id` and `object`. New requests for the deleted record return `not_found` (lines 30–45, 89–110, 115, 146–151).",
+        "On November 7, 2026, Stripe said Create lacked idempotency support and warned of duplicates. It described later requests for deleted records as returning `not_found` (lines 100, 145). On December 29, 2026, Stripe directs callers to key Create, Update and Delete and retry with identical parameters, the same key and the same object definition version if supplied. It distinguishes same-key Delete replay from new requests that return `not_found` and explains automatic SDK key reuse versus caller-supplied `idempotencyKey` for application retries (lines 105, 151). November's Node.js example set `apiVersion` on the client and `maxNetworkRetries` to zero. December explicitly requires per-call `apiVersion` and extends the empty parameters instruction from `retrieve` and `list` to `del`. Removing the retry setting from the example establishes no new retry limit (November lines 110–120, 142–145 and December lines 115–125, 144–151). Both retain the direct API minimum `2026-10-28.preview` and exempt only Delete from the definition header (line 24 in both). The revised curl syntax and customer ID placeholder are example edits (November lines 30–43 and December lines 30–46)."
+      ]
+    },
+    "review": {
+      "job_id": "S2886",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new. The source and both answers are grounded in the supplied captures. November 7 lines 100 and 110–145 and December 29 lines 105 and 115–151 support the revised idempotency guidance, Delete replay exception and generated Node.js SDK instructions. Both captures retain the direct API version floor, definition header exception and restricted-key permissions at line 24. The comparison distinguishes example edits from documented requirements and preserves the historical duplicate-record warning in its dated context. All three quotes match their current lines. The reciprocal caption accurately scopes the guide, and line 9 supports the proposed definition. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2886-route",
+        "S2886-definition"
+      ]
+    },
+    "review_sha256": "ee866c6c095dee6fc6d211c8394e35689b134794154b7ff344fee3d2dd7d8664",
+    "worker_sha256": "6d6a60964c944fdb40b9b98d26c33c81fb126e08db2626fd566b75836f0d7683",
+    "baseline": "b210dd96f7450394305338a4e6faad94a1e090c49e55726ced3b98c1c92acf13"
+  }
+}

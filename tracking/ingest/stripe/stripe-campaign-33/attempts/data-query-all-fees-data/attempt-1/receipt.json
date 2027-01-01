@@ -1,0 +1,76 @@
+{
+  "job_id": "data-query-all-fees-data",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/query-all-fees-data",
+  "raw_path": "raw/stripe-data-query-all-fees-data-2026-11-07.md",
+  "raw_sha256": "1bc6c63b2ea482a3db8e3df9b178651549c1e719dc16da8ada02ccc57d38b78b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 89
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This workflow isn’t compatible with",
+      "location": "raw/stripe-data-query-all-fees-data-2026-11-07.md:9"
+    },
+    {
+      "text": "The amount excludes the tax amount.",
+      "location": "raw/stripe-data-query-all-fees-data-2026-11-07.md:22"
+    },
+    {
+      "text": "by the date of its originating event.",
+      "location": "raw/stripe-data-query-all-fees-data-2026-11-07.md:25"
+    },
+    {
+      "text": "itemized_fees on balance_transactions.id = itemized_fees.balance_transaction_id",
+      "location": "raw/stripe-data-query-all-fees-data-2026-11-07.md:60"
+    },
+    {
+      "text": "the `connected_account_itemized_fees` dataset has an additional `account` column.",
+      "location": "raw/stripe-data-query-all-fees-data-2026-11-07.md:70"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 4728-4734",
+      "finding": "Financial Reporting and Sigma routes are directly adjacent."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "lines 44-57",
+      "finding": "Existing Connect fee reporting routes concern adjacent workflows."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-network-cost-passthrough-platforms.md",
+      "scope": "lines 24-30",
+      "finding": "Separate report types and joins for network costs, not a replacement for the itemized fee tables."
+    }
+  ],
+  "findings": [
+    "Itemized fee tables are retrievable via Sigma or Data Pipeline, excluding real-time Postgres sync (raw lines 5-13).",
+    "Fee amount and tax in major currency units, event incurred time and balance impact time are distinct. Join on balance transaction ID (raw lines 15-28, 46-64).",
+    "Connect scope adds dedicated `connected_account_itemized_fees` with `account`; top-ten example groups by account and does not group currencies or add tax (raw lines 66-89)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact availability exclusion, fee units, two operational tables and join semantics are durable and differ from existing network-cost and Reporting APIs.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-data-query-all-fees-data.md with links from wiki/concepts/stripe-financial-reporting.md ## Related routes and the Stripe index reporting area.",
+  "uncertainties": [
+    "The guide gives example SQL and does not define exact refresh rates or safe cross-currency aggregation. The sample sums `amount` by account with no currency filter or tax addition (raw lines 22-25, 72-89)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/query-all-fees-data documents retrieving granular Stripe fees via Sigma or Data Pipeline, excluding real-time Postgres sync for this workflow. `itemized_fees` provides fees that affect the Stripe balance. `amount` excludes tax and both it and separate `tax` are in major units of the row’s currency. `incurred_at` is the originating event UTC time, `balance_transaction_created` is when the transaction hit the balance, and period fees expose separate activity bounds. `incurred_by` can be absent and its type identifies the linked object when present (raw lines 5-28). Join `balance_transactions.id` to `itemized_fees.balance_transaction_id` for reporting category and line amounts (raw lines 46-64). Connect platforms use separate `connected_account_itemized_fees` with the extra `account` column. The ranking example uses `incurred_at`, sums fee amount and groups accounts; it supplies no currency grouping or tax addition, and the guide gives no observed output or refresh guarantees (raw lines 66-89).",
+    "Q2": "Use source_required for https://docs.stripe.com/data/query-all-fees-data. Create a dated fee-data source linked under `Related routes` in `wiki/concepts/stripe-financial-reporting.md` and the Stripe index reporting area. The adjacent IC+ fee report and Sigma APIs do not cover the itemized table join, fee/tax/time units, connected-account table and real-time Postgres exclusion (raw lines 7-28, 46-89). Linked product and object pages are separate navigation. Preserve the dated compatibility scope, amount and tax split, row currency, charge-origin versus balance times and example aggregation limits (raw lines 9-28, 72-89)."
+  }
+}

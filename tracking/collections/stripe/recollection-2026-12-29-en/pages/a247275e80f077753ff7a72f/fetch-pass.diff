@@ -1,0 +1,131 @@
+--- raw/stripe-connect-accounts-v2-migrate-integration-2026-11-07.md
++++ raw/stripe-connect-accounts-v2-migrate-integration-2026-12-29.md
+@@ -31,9 +31,9 @@
+ 1. Update the `Account` to add the `customer` configuration.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/acct_1abc \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMER_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "configuration": {
+         "customer": {
+@@ -54,9 +54,9 @@
+ 1. Retrieve the connected account to confirm it has the `card_payments` capability in the merchant configuration. This capability must be active in order to use the Stripe balance as a payment method.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/acct_1abc \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMER_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "include": [
+         "configuration.merchant",
+@@ -71,7 +71,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer_account=acct_1abc \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "allowed_payment_method_types[]=stripe_balance" \
+   -d confirm=true \
+   -d usage=off_session
+@@ -82,7 +82,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer_account=acct_1abc \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d payment_behavior=default_incomplete \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "payment_settings[save_default_payment_method]=on_subscription"
+@@ -108,7 +108,7 @@
+ 3. Change your `Account` and `Customer` `update` calls to use `/v2/core accounts`.
+ 4. Change your `Account` and `Customer` `retrieve` calls to use `/v2/core/accounts`.
+ 
+-### Use v2 Accounts in v1 endpoints
++### Use v2 Accounts in v1 endpoints 
+ 
+ If you reference v2 objects in v1 endpoints, the response returns the v2 data in the v1 object structure. For example,
+ 
+@@ -116,18 +116,31 @@
+ - Referencing a v2 `Account` in a `/v1/customers` endpoint returns the data in the structure of a v1 `Customer`, and includes both the `customer` ID and `customer_account` ID.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/customers/acct_1abc \
++curl https://api.stripe.com/v1/customers/{{CUSTOMER_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "business_name=Furever Plus"
+ ```
+ 
+ You can use customer-configured `Accounts` in the Customers v1 API, but you can’t reference v1 `Customers` in the Accounts v2 API. You must either migrate customer data into a new customer-configured `Account`, or update an existing connected account to add the `customer` configuration.
+ 
++The Accounts v1 support API policy only controls whether your platform can create `Accounts` with `POST /v1/accounts`. When you disable it, you can continue to use other v1 endpoints with v2 `Accounts`, such as `/v1/accounts/{id}/external_accounts`. Your v2 `Accounts` also continue to send v1 events, such as `account.updated`.
++
++To close a v2 `Account`, use [Close an Account](https://docs.stripe.com/api/v2/core/accounts/close.md) (`POST /v2/core/accounts/{id}/close`). You can also [delete the account](https://docs.stripe.com/api/accounts/delete.md) with `DELETE /v1/accounts/{id}`, which closes the v2 `Account`. However, if the `Account` has the `customer` configuration or Global Payouts capabilities, the v1 request returns a `v2_account_deletion_only` error, and you must use `POST /v2/core/accounts/{id}/close` instead.
++
+ ## Webhook events
+ 
+ v2 `Accounts` send both [v1 (snapshot) Events and v2 (thin) Events](https://docs.stripe.com/events/how-events-work.md#event-formats). The v1 events depend on the updated configuration. For example, updating properties of the `merchant` configuration emits v1 `account.updated` events, while updating properties of the `customer` configuration emits v1 `customer.updated` events.
+ 
+ We recommend setting up new endpoints to listen to v2 events.
++
++Each event destination sends a single payload format. To receive both v1 and v2 events, create two event destinations:
++
++- **Snapshot destination**: Receives v1 events, such as `account.updated` and `checkout.session.completed`. Verify these events with `constructEvent()`.
++- **Thin destination**: Receives v2 events, such as `v2.core.account.updated`. Verify these events with `parseEventNotification()`.
++
++Each destination has its own `whsec_` signing secret. Verify every request with the signing secret and verification method for the destination that sent it. If you use the same secret or method for both destinations, your handler rejects events from the other destination.
++
++Learn more about [signature verification](https://docs.stripe.com/events/manage-webhook-endpoints.md#signature-errors).
+ 
+ Webhooks for Connect users listen for events in different scopes, depending on the source of the event:
+ 
+@@ -152,14 +165,11 @@
+ | Event source | Event scope |
+ | --- | --- |
+ | Updates to v1 `Account` objects representing connected accounts | Connected accounts |
+-| Updates to v2 `Account` objects representing connected accounts | - v2 events: Your account (scope changed from API v1)
+-- v1 events: Connected accounts |
++| Updates to v2 `Account` objects representing connected accounts | - v2 events: Your account (scope changed from API v1) - v1 events: Connected accounts |
+ | Updates to `Customer` objects representing connected accounts | Your account |
+-| Updates to v2 `Account` objects representing customers of connected accounts that pay direct charges | - v2 events: Connected accounts
+-- v1 events: Connected accounts |
++| Updates to v2 `Account` objects representing customers of connected accounts that pay direct charges | - v2 events: Connected accounts - v1 events: Connected accounts |
+ | Updates to `Customer` objects representing customers of connected accounts that pay direct charges | Connected accounts |
+-| Updates to v2 `Account` objects representing customers of connected accounts that pay indirect charges created on the platform | - v2 events: Your account
+-- v1 events: Your account |
++| Updates to v2 `Account` objects representing customers of connected accounts that pay indirect charges created on the platform | - v2 events: Your account - v1 events: Your account |
+ | Updates to `Customer` objects representing customers of connected accounts that pay indirect charges created on the platform | Your account |
+ | Direct charges paid to connected accounts | Connected accounts |
+ | Updates to `Invoices` and `Subscriptions` that connected accounts charge their customers using direct charges | Connected accounts |
+@@ -178,7 +188,7 @@
+ 
+ ### Account version differences in the Events v2 API
+ 
+-Most `v2.core.account` event types don’t correspond directly to `v1.account` event types. For example, changing any property on an `Account` triggers a `v1.account.updated` event. However, the same action might trigger property-specific events for v2, such as `v2.core.account[identity].updated` or `v2.core.account[configuration.recipient].updated`.
++Most `v2.core.account` event types don’t correspond directly to v1 `account` event types. For example, changing any property of an `Account`’s `merchant` configuration triggers a v1 `account.updated` event. However, the same action might trigger property-specific events for v2, such as `v2.core.account[configuration.merchant].updated` or `v2.core.account[configuration.merchant].capability_status_updated`.
+ 
+ We send the `v2.core.account.updated` event only for updates to top-level properties, such as `dashboard` or `display_name`, that don’t trigger one of the more specific update events.
+ 
+@@ -186,7 +196,7 @@
+ 
+ You must use Accounts v1 in the following cases:
+ 
+-- Using [OAuth to authenticate connected accounts](https://docs.stripe.com/stripe-apps/api-authentication/oauth.md)
++- Using [OAuth to authenticate connected accounts](https://docs.stripe.com/connect/oauth-standard-accounts.md)
+ - Signing connected accounts to a [recipient service agreement](https://docs.stripe.com/connect/service-agreement-types.md#recipient)
+ - To request or manage the following capabilities:
+   - `treasury`
+@@ -195,6 +205,8 @@
+   - deprecated payment methods
+   - certain payment methods in public or private preview
+ 
++New Connect integrations might need to [enable Accounts v1 support](https://docs.stripe.com/connect/accounts-v2/account-creation.md) before they can use the Accounts v1 API.
++
+ > #### Cross-border payouts
+ > 
+-> Use [Global payouts](https://docs.stripe.com/global-payouts.md) to send cross-border payouts.+> To transfer funds to connected accounts in other countries, use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md). To pay recipients that aren’t connected accounts, or that are in countries that don’t support Connect cross-border payouts, use [Global Payouts](https://docs.stripe.com/global-payouts.md). For a comparison, see [Global Payouts and Connect cross-border payouts](https://docs.stripe.com/connect/cross-border-payouts-to-recipients/compare-global-payouts.md).

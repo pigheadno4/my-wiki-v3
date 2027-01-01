@@ -1,0 +1,46 @@
+---
+title: "Stripe Running a Batch Job Guide"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/batch-api/create"
+raw_files:
+  - "stripe-batch-api-create-2026-11-07.md"
+tags: [stripe, batch-jobs, bulk-operations, api, webhooks]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] guide describes running [[stripe-batch-jobs|Batch Jobs]] with API v2. Send `POST /v2/core/batch_jobs` to create a job for one supported endpoint and a `post` or `delete` target method. The example uses `2026-10-28.preview`. The request's `Stripe-Version` is the default for underlying calls. A top-level `api_version` on an input line replaces the whole version string, including beta flags, and normal access requirements apply (raw lines 18–67 and 106–121).
+
+## Upload the input file
+
+The `ready_for_upload` status exposes a presigned URL in `status_details`. Upload UTF-8 JSONL via HTTP `PUT` with `Content-Type: application/jsonlines` before the five-minute deadline. An expired upload window changes the job to `upload_timeout` and requires a new job. An HTTP 200 from storage confirms the upload. Stripe checks file content asynchronously when validation is enabled (raw lines 37–57 and 69–104).
+
+Use a unique `id` for each request and supply matching `path_params` when the endpoint has placeholders. With default `skip_validation=false`, a validation failure prevents all requests from running. The input section gives a two-million-line cap and describes `validation_failed` for over-cap files, while the terminal status table limits that status to validation-enabled jobs. The guide leaves the over-cap outcome with validation skipped unresolved. With validation skipped, the job moves directly to `in_progress`, and individual request errors appear in the results, including HTTP 400 for an invalid per-line API version (raw lines 90–104, 588, and 620–656).
+
+## Monitor and cancel
+
+Poll the retrieve endpoint for status and progress counts, or receive lifecycle events through a v2 Event Destination. Batch events are thin and require v2 delivery. Suppressing underlying operation webhooks with `notification_suppression.scope=all` leaves batch-level events enabled. An unfinished job may be canceled asynchronously. In-flight requests finish while `cancelling` before the job reaches `cancelled`. The guide gives a seven-day maximum processing duration before `timeout` and documents possible partial results (raw lines 590–681 and 819–829).
+
+## Download the results
+
+The guide lists an output file for `complete`, `cancelled`, `timeout` and `validation_failed`. Check the presigned download URL's expiry. Successful and failed requests share one JSONL results file. Inspect each line's HTTP status and match by `id` because the output and processing order are independent of line order. Run dependent requests as separate batches. Use successful results to map the input IDs to created Stripe object IDs for the next batch (raw lines 683–731 and 795–817).
+
+For Connect, create the job with the platform credentials and set a connected account ID in each affected row's `context`. Rows without it run as the platform, and the same file may contain both contexts (raw lines 831–855).
+
+## Related Pages
+
+- [[stripe-batch-jobs]] — Batch Job lifecycle and inputs.
+- [[source-stripe-batch-api]] — Overview and time limits.
+- [[source-stripe-batch-api-best-practices]] — Validation and troubleshooting.
+- [[source-stripe-api-v2-overview]] — API v2 reference and version context.
+- [[stripe-event-destinations]] — Core v2 event delivery.
+
+## Related raw API references
+
+- [[raw/stripe-batch-api-supported-endpoints-2026-11-07|Supported endpoint list]]
+
+## Raw Sources
+
+- [[raw/stripe-batch-api-create-2026-11-07|Stripe guide captured November 7, 2026]]

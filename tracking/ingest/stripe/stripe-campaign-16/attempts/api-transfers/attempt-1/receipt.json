@@ -1,0 +1,73 @@
+{
+  "job_id": "api-transfers",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/transfers",
+  "raw_path": "raw/stripe-api-transfers-2026-11-07.md",
+  "raw_sha256": "bee6c123faff798362f065f41d99a1324939d2903a614276a641499825c1c4ef",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    }
+  ],
+  "quotes": [
+    {
+      "text": "POST /v1/transfers/:id",
+      "location": "raw/stripe-api-transfers-2026-11-07.md:15"
+    },
+    {
+      "text": "Occurs whenever a transfer is reversed, including partial reversals.",
+      "location": "raw/stripe-api-transfers-2026-11-07.md:31"
+    },
+    {
+      "text": "Occurs whenever a transfer’s description or metadata is updated.",
+      "location": "raw/stripe-api-transfers-2026-11-07.md:34"
+    },
+    {
+      "text": "A `Transfer` object is created when you move funds between Stripe accounts as part of Connect.",
+      "location": "raw/stripe-api-transfers-2026-11-07.md:36"
+    },
+    {
+      "text": "Before April 6, 2017, transfers also represented movement of funds from a Stripe account to a card or bank account.",
+      "location": "raw/stripe-api-transfers-2026-11-07.md:38"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 724–728 and 1140–1145",
+      "finding": "Indexes refund and payout concepts and separate Payout API references."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 12–26",
+      "finding": "Covers balance and payout scheduling rather than the Connect Transfer definition."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "Lines 116–123",
+      "finding": "Routes Connect reversal in refunds but does not give the Transfer object's family or event map."
+    }
+  ],
+  "findings": [
+    "The family describes Connect Transfer as movement between Stripe accounts, with the former Stripe-to-bank/card usage split into the Payout object after the historical April 6, 2017 boundary.",
+    "It lists create, update, retrieve and list. It states when transfer.created, transfer.reversed and transfer.updated occur, including partial reversals and description or metadata updates.",
+    "The endpoint and guide links are navigational. The page supplies no per-operation prerequisites, fields or failure semantics."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing payouts and refunds routes cover separate rails and workflows but lack a definitional Connect Transfer route tying the dated split, REST family and events together.",
+  "proposed_routing": "Add a Stripe Connect Transfers API family source. Cross-link the Stripe Payouts and refunds routes for the distinct Payout resource and reversal workflow.",
+  "uncertainties": [
+    "The event scope for description updates does not specify how to update the field. The operation links must be consulted separately.",
+    "The capture supplies no event delivery behavior, fund availability, supported permissions or endpoint-specific validation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/transfers defines a Connect `Transfer` as movement between Stripe accounts. Before April 6, 2017 the Transfer also represented movement from Stripe to a card or bank account. That usage was split into the Payout object and endpoints. The family lists POST create and update, GET retrieve and list, and a related separate-charges-and-transfers guide. It documents `transfer.created` on creation, `transfer.reversed` for full or partial reversals, and `transfer.updated` when description or metadata is updated. The overview omits operation inputs and failure behavior, and gives no description update procedure or webhook delivery guarantee (raw lines 5-40).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/transfers as the Stripe Connect Transfers API family route, cross-linked from the Stripe Payouts and Connect refund/reversal routes. Existing wiki pages address payouts and reversal consequences without defining this Transfer family and its webhook event scope. The Connect definition, historical boundary and event descriptions are factual. The four endpoint links and the separate-charges guide are navigation. Preserve the April 6, 2017 boundary and partial reversal scope, and avoid deriving endpoint mutation support or webhook delivery from an event description (raw lines 7-40)."
+  }
+}

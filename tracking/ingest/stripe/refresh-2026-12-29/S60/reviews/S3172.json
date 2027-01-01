@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3172",
+    "stage": "source",
+    "raw_sha256": "1db2cde5b2629d280ffc57ed14596b0a9a07784b975fde0ccbb7a9c2e259ea91",
+    "result_sha256": "81a54aeedfb94ae2100c4cc3e0446c8e4386f2cefd3b792ca10793f0b8e4a963",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3172",
+    "receipt": "48bd46ffa3a875bc030bd5a4dc6cae03aeb8ae5285e4201bd98954f8bedfdff8",
+    "cues": "75b624f45c2ed2bbc79be9739861a33551b1f18854db21f0be975bcff2b1d568",
+    "findings": [],
+    "seconds": 0.0003634158056229353
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "7689f01fea2c226adf394de7785798111ca00168eb2eb9fd20604174bcd049de",
+    "initial": {
+      "attempt": 1,
+      "job": "S3172",
+      "receipt": "48bd46ffa3a875bc030bd5a4dc6cae03aeb8ae5285e4201bd98954f8bedfdff8",
+      "cues": "75b624f45c2ed2bbc79be9739861a33551b1f18854db21f0be975bcff2b1d568",
+      "findings": [],
+      "seconds": 0.0003803749568760395
+    },
+    "clock": 1821271.182467916
+  },
+  "source/1/input.json": {
+    "job_id": "S3172",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-invoicing-multi-currency-customers.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/multi-currency-customers",
+    "raw_path": "raw/stripe-invoicing-multi-currency-customers-2026-12-29.md",
+    "raw_sha256": "1db2cde5b2629d280ffc57ed14596b0a9a07784b975fde0ccbb7a9c2e259ea91",
+    "concept": "stripe-invoicing",
+    "source_baseline": "5fa3fe7ee97436bf069584475a04c2d2954d4455c017fd6d33cea1663d115ca4",
+    "concept_baseline": "ee6bce35d139cd0fcc084abb8c51f6544dcd41d6cb9771ad70b2c2cc50d23a31"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3172",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Multi-Currency Invoicing\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/multi-currency-customers\"\nraw_files:\n  - \"stripe-invoicing-multi-currency-customers-2026-12-29.md\"\n  - \"stripe-invoicing-multi-currency-customers-2026-11-07.md\"\ntags: [stripe, invoicing, invoices, customers, currencies]\n---\n\n## December 29, 2026 · Multi-currency customers\n\nYou can use Stripe’s Invoicing API to bill the same customer in a currency different from their default. Set `currency` explicitly to select matching invoice items.\n\n- Create items for one customer at a time using their ID, `amount` and `currency`. In the guide’s pending-item workflow, an invoice includes up to 250 items and the remainder goes to the next invoice. A CAD invoice excludes non-CAD invoice balance adjustments and amount-off coupons. Invoice balance adjustments are separate from billing credit grants.\n- Changing prices cannot change an existing subscription’s currency. Cancel existing subscriptions before creating one in another currency because the customer cannot have active subscriptions in different currencies.\n\nOn November 7, 2026, the guide described Customer objects and excluded non-CAD customer credit balances from CAD invoices. On December 29, 2026, it also identified some v2 Account objects as customers and clarified that customer credit balance means invoice balance adjustments, separate from billing credit grants (both captures, lines 11 and 23). The currency selection and subscription rules stayed the same (both, lines 13 and 45). The Accounts v2 placeholder spelling and credit note argument quoting changed only in examples (both, lines 30, 52 and 78).\n\nEvidence — [[raw/stripe-invoicing-multi-currency-customers-2026-12-29|Multi-currency customers, December 29]] · Lines 9–15 cover customer and subscription scope. Create an invoice, lines 19–68, covers pending items, currency restrictions and both API examples. Create a credit note and Inspect the credit balance, lines 73–94, cover CAD credit allocation, Customers v1 balance retrieval and subsequent use.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 multi-currency invoicing\n\nThe November 2026 [[stripe]] guide describes issuing an invoice in a currency different from a customer's default. It distinguishes this workflow from [multi-currency Prices](https://docs.stripe.com/products-prices/how-products-and-prices-work.md#multiple-currencies) for sales where each customer uses a single currency.\n\n### Pending items and currency selection\n\nCreate pending invoice items with the individual customer ID, amount and currency. The guide recommends adding items for one customer at a time. An invoice can include up to 250 pending items, and the remainder goes to the next invoice in the described workflow. Review pending items on **Customer details** or list invoice items with `pending=true`.\n\nSet `currency` explicitly on a multi-currency invoice. It selects pending items in that currency. The CAD examples set `pending_invoice_items_behavior=include`, `collection_method=send_invoice` and `days_until_due=30`, using `customer_account` for Accounts v2 or `customer` for Customers v1. A CAD invoice pulls CAD items and skips USD items. It also excludes credit balances and amount-off coupons in other currencies. See the separate [[source-stripe-api-invoices-create#Pending items and Connect|Invoice Create pending-item contract]] for general request behavior.\n\n### Subscription currency changes\n\nThe guide says a price change cannot change an existing subscription's currency. To create a subscription in a different currency for the same customer, it directs you to cancel existing subscriptions first because the customer cannot have two active subscriptions with different currencies.\n\n### Credit notes and same-currency credit\n\nWhen a credit note allocates the credit to the customer's credit balance, the CAD example puts it in the CAD-specific balance. The example uses `invoice` and `credit_amount` on Credit Note creation. A later CAD invoice for that customer uses the credit. Invoices in other currencies leave that CAD balance untouched.\n\nThe only balance readback example is Customers v1. It retrieves the Customer with `expand[]=invoice_credit_balance` to inspect credit by currency. The separate [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events|Accounts v2 interoperability guide]] covers its own invoice balance route.\n\n## Related Pages\n\n- [[stripe-index#api/invoices|Invoices API index]]\n- [[source-stripe-api-invoices-create#Pending items and Connect|Invoice Create pending-item settings]]\n- [[source-stripe-customer-balance#Balance types and permitted uses|Customer credit and cash balances]]\n- [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note allocation]]\n- [[source-stripe-api-customers-object#Invoice balance representations|Customer invoice balance fields]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-multi-currency-customers-2026-12-29|December 29, 2026 · Multi-currency customers]]\n\n- [[raw/stripe-invoicing-multi-currency-customers-2026-11-07|November 2026 multi-currency customers guide]]\n",
+    "quotes": [
+      {
+        "text": "Use the Invoicing API to issue an invoice to a customer in a different currency.",
+        "location": "L11"
+      },
+      {
+        "text": "A CAD invoice only applies customer invoice balance adjustments (also called customer credit balance) denominated in CAD. These adjustments are separate from billing credit grants.",
+        "location": "L23"
+      },
+      {
+        "text": "You must pass in the `currency` parameter when you issue a multi-currency invoice. The `currency` parameter dictates which invoice items get pulled into the invoice.",
+        "location": "L45"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3172-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-multi-currency-customers#December 29, 2026 · Multi-currency customers|Multi-currency customers]] — Stripe Invoicing API guide to setting `currency` when billing an existing customer in a currency different from their default.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-multi-currency-customers-2026-12-29.md",
+    "raw_sha256": "1db2cde5b2629d280ffc57ed14596b0a9a07784b975fde0ccbb7a9c2e259ea91",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3172",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. Both captures support the source, both standalone answers and the reciprocal caption. Lines 13, 19–23 and 45 preserve the subscription restrictions, customer-specific item creation, 250-item limit, carryover and explicit currency selection. December 29 lines 11 and 23 clarify customer representation and distinguish invoice balance adjustments from billing credit grants. Both captures already illustrate Accounts v2 and Customers v1. The edits at lines 30, 52 and 78 affect examples only. Lines 73–94 support the conditional CAD credit allocation, subsequent drawdown and Customers v1 retrieval example. All three quotes match their current locators. The proposed route resolves to the dated chapter under the existing concept heading. No material omissions, conflicts or unresolved local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3172-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:22:13+00:00",
+    "job": "S3172",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bb32ab8d3a6c7f3cf233a58f17e1dc30c6479558e578d1f5d01f14dce35051cf",
+    "deadline": 165,
+    "bytes": 47141,
+    "thread_sha256": "75948dd45e8962a49936a3163f3b474912c3766736a76ab827b14e08092a266e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19250,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 231,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:27+00:00",
+    "elapsed": 14.088736917125061,
+    "answer": "22715b95f92d04292dc54966bcfa23614982026254f6813b01a78632f0fc06d9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:22:13+00:00",
+    "job": "S3172",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bb32ab8d3a6c7f3cf233a58f17e1dc30c6479558e578d1f5d01f14dce35051cf",
+    "deadline": 165,
+    "bytes": 47141,
+    "thread_sha256": "75948dd45e8962a49936a3163f3b474912c3766736a76ab827b14e08092a266e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19250,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 231,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:27+00:00",
+    "elapsed": 14.088736917125061,
+    "answer": "22715b95f92d04292dc54966bcfa23614982026254f6813b01a78632f0fc06d9"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3172",
+    "attempt": 1,
+    "at": "2026-12-30T11:22:27+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "6934833750a19940c23e6432a91b2dd0c5577cc9f324acea3515175d18411a16",
+    "review": "22715b95f92d04292dc54966bcfa23614982026254f6813b01a78632f0fc06d9",
+    "reason": "Topic clear. Both captures support the source, both standalone answers and the reciprocal caption. Lines 13, 19–23 and 45 preserve the subscription restrictions, customer-specific item creation, 250-item limit, carryover and explicit currency selection. December 29 lines 11 and 23 clarify customer representation and distinguish invoice balance adjustments from billing credit grants. Both captures already illustrate Accounts v2 and Customers v1. The edits at lines 30, 52 and 78 affect examples only. Lines 73–94 support the conditional CAD credit allocation, subsequent drawdown and Customers v1 retrieval example. All three quotes match their current locators. The proposed route resolves to the dated chapter under the existing concept heading. No material omissions, conflicts or unresolved local findings remain.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Use the Invoicing API to issue an invoice to a customer in a different currency."
+      },
+      {
+        "line": 23,
+        "text": "A CAD invoice only applies customer invoice balance adjustments (also called customer credit balance) denominated in CAD. These adjustments are separate from billing credit grants."
+      },
+      {
+        "line": 45,
+        "text": "You must pass in the `currency` parameter when you issue a multi-currency invoice. The `currency` parameter dictates which invoice items get pulled into the invoice."
+      }
+    ],
+    "summary": "You can use Stripe’s Invoicing API to bill the same customer in a currency different from their default. Set `currency` explicitly to select matching invoice items.",
+    "details": "- Create items for one customer at a time using their ID, `amount` and `currency`. In the guide’s pending-item workflow, an invoice includes up to 250 items and the remainder goes to the next invoice. A CAD invoice excludes non-CAD invoice balance adjustments and amount-off coupons. Invoice balance adjustments are separate from billing credit grants.\n- Changing prices cannot change an existing subscription’s currency. Cancel existing subscriptions before creating one in another currency because the customer cannot have active subscriptions in different currencies.",
+    "change": "On November 7, 2026, the guide described Customer objects and excluded non-CAD customer credit balances from CAD invoices. On December 29, 2026, it also identified some v2 Account objects as customers and clarified that customer credit balance means invoice balance adjustments, separate from billing credit grants (both captures, lines 11 and 23). The currency selection and subscription rules stayed the same (both, lines 13 and 45). The Accounts v2 placeholder spelling and credit note argument quoting changed only in examples (both, lines 30, 52 and 78).",
+    "locator": "Lines 9–15 cover customer and subscription scope. Create an invoice, lines 19–68, covers pending items, currency restrictions and both API examples. Create a credit note and Inspect the credit balance, lines 73–94, cover CAD credit allocation, Customers v1 balance retrieval and subsequent use.",
+    "caption": "Stripe Invoicing API guide to setting `currency` when billing an existing customer in a currency different from their default.",
+    "definition": "",
+    "answers": [
+      "Using Stripe’s Invoicing API, you can bill an existing customer in a currency different from their default. Create invoice items for one customer at a time with their ID, `amount` and `currency`, then explicitly set the invoice’s `currency`. The examples use `customer_account` for Accounts v2 or `customer` for Customers v1 and set `pending_invoice_items_behavior=include`. Only matching items are selected, up to 250 per invoice, with the remainder going to the next invoice (December 29, 2026, lines 9–11, 19–21 and 25–68). A CAD invoice ignores non-CAD invoice balance adjustments and amount-off coupons. Billing credit grants are separate. If you direct a CAD credit note to the customer’s balance, the next CAD invoice draws down that credit, while other currencies leave it untouched. Only Customers v1 balance retrieval is illustrated (lines 23 and 73–94). For subscriptions, changing prices cannot change currency. Cancel existing subscriptions before creating one in another currency because the customer cannot have active subscriptions in different currencies (line 13).",
+      "On November 7, 2026, the customer definition mentioned Customer objects, and the CAD warning excluded credit balances in other currencies. On December 29, 2026, the definition also mentioned some v2 Account objects, and the warning identified customer credit balance as invoice balance adjustments distinct from billing credit grants. Both dates exclude non-CAD amount-off coupons from CAD invoices (both captures, lines 11 and 23). Both already showed Accounts v2 and Customers v1. The revised Accounts v2 ID placeholder and quotation marks around the credit note’s `invoice` argument are example edits, with no documented change to the API fields (both, lines 25–42, 47–68 and 75–82). Both guides direct you to create items for one customer at a time, require explicit invoice `currency` to select matching items and carry pending items beyond 250 to the next invoice. Both require cancellation before creating a subscription in another currency because changing prices cannot switch currency and active subscriptions cannot span currencies for that customer (both, lines 13, 19–21 and 45)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:21:38+00:00",
+    "job": "S3172",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6362df9d44892fbcb43283dc3132cc4a4547b02f64317db1db2620af770ec05c",
+    "deadline": 165,
+    "bytes": 38907,
+    "thread_sha256": "613f316faa48a2b8136bde05147061677b59db9b0618750f1fdb5db1a7500d83",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17307,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 975,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:10+00:00",
+    "elapsed": 31.67328970809467,
+    "answer": "7689f01fea2c226adf394de7785798111ca00168eb2eb9fd20604174bcd049de"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:21:38+00:00",
+    "job": "S3172",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6362df9d44892fbcb43283dc3132cc4a4547b02f64317db1db2620af770ec05c",
+    "deadline": 165,
+    "bytes": 38907,
+    "thread_sha256": "613f316faa48a2b8136bde05147061677b59db9b0618750f1fdb5db1a7500d83",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17307,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 975,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:10+00:00",
+    "elapsed": 31.67328970809467,
+    "answer": "7689f01fea2c226adf394de7785798111ca00168eb2eb9fd20604174bcd049de"
+  },
+  "source/approved.json": {
+    "job": "S3172",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3172",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Multi-Currency Invoicing\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/multi-currency-customers\"\nraw_files:\n  - \"stripe-invoicing-multi-currency-customers-2026-12-29.md\"\n  - \"stripe-invoicing-multi-currency-customers-2026-11-07.md\"\ntags: [stripe, invoicing, invoices, customers, currencies]\n---\n\n## December 29, 2026 · Multi-currency customers\n\nYou can use Stripe’s Invoicing API to bill the same customer in a currency different from their default. Set `currency` explicitly to select matching invoice items.\n\n- Create items for one customer at a time using their ID, `amount` and `currency`. In the guide’s pending-item workflow, an invoice includes up to 250 items and the remainder goes to the next invoice. A CAD invoice excludes non-CAD invoice balance adjustments and amount-off coupons. Invoice balance adjustments are separate from billing credit grants.\n- Changing prices cannot change an existing subscription’s currency. Cancel existing subscriptions before creating one in another currency because the customer cannot have active subscriptions in different currencies.\n\nOn November 7, 2026, the guide described Customer objects and excluded non-CAD customer credit balances from CAD invoices. On December 29, 2026, it also identified some v2 Account objects as customers and clarified that customer credit balance means invoice balance adjustments, separate from billing credit grants (both captures, lines 11 and 23). The currency selection and subscription rules stayed the same (both, lines 13 and 45). The Accounts v2 placeholder spelling and credit note argument quoting changed only in examples (both, lines 30, 52 and 78).\n\nEvidence — [[raw/stripe-invoicing-multi-currency-customers-2026-12-29|Multi-currency customers, December 29]] · Lines 9–15 cover customer and subscription scope. Create an invoice, lines 19–68, covers pending items, currency restrictions and both API examples. Create a credit note and Inspect the credit balance, lines 73–94, cover CAD credit allocation, Customers v1 balance retrieval and subsequent use.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 multi-currency invoicing\n\nThe November 2026 [[stripe]] guide describes issuing an invoice in a currency different from a customer's default. It distinguishes this workflow from [multi-currency Prices](https://docs.stripe.com/products-prices/how-products-and-prices-work.md#multiple-currencies) for sales where each customer uses a single currency.\n\n### Pending items and currency selection\n\nCreate pending invoice items with the individual customer ID, amount and currency. The guide recommends adding items for one customer at a time. An invoice can include up to 250 pending items, and the remainder goes to the next invoice in the described workflow. Review pending items on **Customer details** or list invoice items with `pending=true`.\n\nSet `currency` explicitly on a multi-currency invoice. It selects pending items in that currency. The CAD examples set `pending_invoice_items_behavior=include`, `collection_method=send_invoice` and `days_until_due=30`, using `customer_account` for Accounts v2 or `customer` for Customers v1. A CAD invoice pulls CAD items and skips USD items. It also excludes credit balances and amount-off coupons in other currencies. See the separate [[source-stripe-api-invoices-create#Pending items and Connect|Invoice Create pending-item contract]] for general request behavior.\n\n### Subscription currency changes\n\nThe guide says a price change cannot change an existing subscription's currency. To create a subscription in a different currency for the same customer, it directs you to cancel existing subscriptions first because the customer cannot have two active subscriptions with different currencies.\n\n### Credit notes and same-currency credit\n\nWhen a credit note allocates the credit to the customer's credit balance, the CAD example puts it in the CAD-specific balance. The example uses `invoice` and `credit_amount` on Credit Note creation. A later CAD invoice for that customer uses the credit. Invoices in other currencies leave that CAD balance untouched.\n\nThe only balance readback example is Customers v1. It retrieves the Customer with `expand[]=invoice_credit_balance` to inspect credit by currency. The separate [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events|Accounts v2 interoperability guide]] covers its own invoice balance route.\n\n## Related Pages\n\n- [[stripe-index#api/invoices|Invoices API index]]\n- [[source-stripe-api-invoices-create#Pending items and Connect|Invoice Create pending-item settings]]\n- [[source-stripe-customer-balance#Balance types and permitted uses|Customer credit and cash balances]]\n- [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note allocation]]\n- [[source-stripe-api-customers-object#Invoice balance representations|Customer invoice balance fields]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-multi-currency-customers-2026-12-29|December 29, 2026 · Multi-currency customers]]\n\n- [[raw/stripe-invoicing-multi-currency-customers-2026-11-07|November 2026 multi-currency customers guide]]\n",
+      "quotes": [
+        {
+          "text": "Use the Invoicing API to issue an invoice to a customer in a different currency.",
+          "location": "L11"
+        },
+        {
+          "text": "A CAD invoice only applies customer invoice balance adjustments (also called customer credit balance) denominated in CAD. These adjustments are separate from billing credit grants.",
+          "location": "L23"
+        },
+        {
+          "text": "You must pass in the `currency` parameter when you issue a multi-currency invoice. The `currency` parameter dictates which invoice items get pulled into the invoice.",
+          "location": "L45"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3172-route",
+            "target_path": "wiki/concepts/stripe-invoicing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-invoicing-multi-currency-customers#December 29, 2026 · Multi-currency customers|Multi-currency customers]] — Stripe Invoicing API guide to setting `currency` when billing an existing customer in a currency different from their default.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-invoicing-multi-currency-customers-2026-12-29.md",
+      "raw_sha256": "1db2cde5b2629d280ffc57ed14596b0a9a07784b975fde0ccbb7a9c2e259ea91",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Use the Invoicing API to issue an invoice to a customer in a different currency."
+        },
+        {
+          "line": 23,
+          "text": "A CAD invoice only applies customer invoice balance adjustments (also called customer credit balance) denominated in CAD. These adjustments are separate from billing credit grants."
+        },
+        {
+          "line": 45,
+          "text": "You must pass in the `currency` parameter when you issue a multi-currency invoice. The `currency` parameter dictates which invoice items get pulled into the invoice."
+        }
+      ],
+      "summary": "You can use Stripe’s Invoicing API to bill the same customer in a currency different from their default. Set `currency` explicitly to select matching invoice items.",
+      "details": "- Create items for one customer at a time using their ID, `amount` and `currency`. In the guide’s pending-item workflow, an invoice includes up to 250 items and the remainder goes to the next invoice. A CAD invoice excludes non-CAD invoice balance adjustments and amount-off coupons. Invoice balance adjustments are separate from billing credit grants.\n- Changing prices cannot change an existing subscription’s currency. Cancel existing subscriptions before creating one in another currency because the customer cannot have active subscriptions in different currencies.",
+      "change": "On November 7, 2026, the guide described Customer objects and excluded non-CAD customer credit balances from CAD invoices. On December 29, 2026, it also identified some v2 Account objects as customers and clarified that customer credit balance means invoice balance adjustments, separate from billing credit grants (both captures, lines 11 and 23). The currency selection and subscription rules stayed the same (both, lines 13 and 45). The Accounts v2 placeholder spelling and credit note argument quoting changed only in examples (both, lines 30, 52 and 78).",
+      "locator": "Lines 9–15 cover customer and subscription scope. Create an invoice, lines 19–68, covers pending items, currency restrictions and both API examples. Create a credit note and Inspect the credit balance, lines 73–94, cover CAD credit allocation, Customers v1 balance retrieval and subsequent use.",
+      "caption": "Stripe Invoicing API guide to setting `currency` when billing an existing customer in a currency different from their default.",
+      "definition": "",
+      "answers": [
+        "Using Stripe’s Invoicing API, you can bill an existing customer in a currency different from their default. Create invoice items for one customer at a time with their ID, `amount` and `currency`, then explicitly set the invoice’s `currency`. The examples use `customer_account` for Accounts v2 or `customer` for Customers v1 and set `pending_invoice_items_behavior=include`. Only matching items are selected, up to 250 per invoice, with the remainder going to the next invoice (December 29, 2026, lines 9–11, 19–21 and 25–68). A CAD invoice ignores non-CAD invoice balance adjustments and amount-off coupons. Billing credit grants are separate. If you direct a CAD credit note to the customer’s balance, the next CAD invoice draws down that credit, while other currencies leave it untouched. Only Customers v1 balance retrieval is illustrated (lines 23 and 73–94). For subscriptions, changing prices cannot change currency. Cancel existing subscriptions before creating one in another currency because the customer cannot have active subscriptions in different currencies (line 13).",
+        "On November 7, 2026, the customer definition mentioned Customer objects, and the CAD warning excluded credit balances in other currencies. On December 29, 2026, the definition also mentioned some v2 Account objects, and the warning identified customer credit balance as invoice balance adjustments distinct from billing credit grants. Both dates exclude non-CAD amount-off coupons from CAD invoices (both captures, lines 11 and 23). Both already showed Accounts v2 and Customers v1. The revised Accounts v2 ID placeholder and quotation marks around the credit note’s `invoice` argument are example edits, with no documented change to the API fields (both, lines 25–42, 47–68 and 75–82). Both guides direct you to create items for one customer at a time, require explicit invoice `currency` to select matching items and carry pending items beyond 250 to the next invoice. Both require cancellation before creating a subscription in another currency because changing prices cannot switch currency and active subscriptions cannot span currencies for that customer (both, lines 13, 19–21 and 45)."
+      ]
+    },
+    "review": {
+      "job_id": "S3172",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. Both captures support the source, both standalone answers and the reciprocal caption. Lines 13, 19–23 and 45 preserve the subscription restrictions, customer-specific item creation, 250-item limit, carryover and explicit currency selection. December 29 lines 11 and 23 clarify customer representation and distinguish invoice balance adjustments from billing credit grants. Both captures already illustrate Accounts v2 and Customers v1. The edits at lines 30, 52 and 78 affect examples only. Lines 73–94 support the conditional CAD credit allocation, subsequent drawdown and Customers v1 retrieval example. All three quotes match their current locators. The proposed route resolves to the dated chapter under the existing concept heading. No material omissions, conflicts or unresolved local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3172-route"
+      ]
+    },
+    "review_sha256": "22715b95f92d04292dc54966bcfa23614982026254f6813b01a78632f0fc06d9",
+    "worker_sha256": "7689f01fea2c226adf394de7785798111ca00168eb2eb9fd20604174bcd049de",
+    "baseline": "5fa3fe7ee97436bf069584475a04c2d2954d4455c017fd6d33cea1663d115ca4"
+  }
+}

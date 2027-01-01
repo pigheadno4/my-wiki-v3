@@ -1,0 +1,82 @@
+{
+  "job_id": "billing-subscriptions-manage-fraud",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/manage-fraud",
+  "raw_path": "raw/stripe-billing-subscriptions-manage-fraud-2026-11-07.md",
+  "raw_sha256": "a4033ab4acd49d4a9a00bc2df1e788c69e5d8bf1790c4c1801ef691c66adb8dc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    }
+  ],
+  "quotes": [
+    {
+      "text": "when your application receives an `invoice.paid` event, we recommend checking that the subscription is `active` before restoring access.",
+      "location": "raw/stripe-billing-subscriptions-manage-fraud-2026-11-07.md:19"
+    },
+    {
+      "text": "Verify webhook signatures before acting on events",
+      "location": "raw/stripe-billing-subscriptions-manage-fraud-2026-11-07.md:21"
+    },
+    {
+      "text": "Stripe holds credit proration invoice items in a pending state until the original debit invoice is paid.",
+      "location": "raw/stripe-billing-subscriptions-manage-fraud-2026-11-07.md:33"
+    },
+    {
+      "text": "pause eligible flexible-mode subscriptions after the first renewal payment failure or after retries finish.",
+      "location": "raw/stripe-billing-subscriptions-manage-fraud-2026-11-07.md:45"
+    },
+    {
+      "text": "evaluates Radar’s `non_payment_abuse` signal and applies your chosen response before the retry window ends.",
+      "location": "raw/stripe-billing-subscriptions-manage-fraud-2026-11-07.md:51"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Radar PAYG, subscription overview, proration, cancellation and pending updates lines 521, 612, 641, 658 and 704",
+      "finding": "Component coverage spans several routes; no combined subscription abuse and nonpayment policy entry found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-overview.md",
+      "scope": "Lifecycle and status resolution lines 27–33",
+      "finding": "Details governing invoice scope and settlement, eight statuses and failed-payment outcomes. Applicable settled invoices can include voided or manually marked uncollectible invoices."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-pending-updates.md",
+      "scope": "Summary and activation lines 15 and 30–32",
+      "finding": "Documents supported payment and collection setup and paused-resumption exception separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "Unpaid invoices lines 38–40",
+      "finding": "Covers unpaid-service credit risk and a per-update alternative to the account-level deferral linked in this capture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-payg-abuse.md",
+      "scope": "Summary and preview signal lines 16 and 30",
+      "finding": "Covers pre-payment evaluations and merchant-selected actions with dated preview scope."
+    }
+  ],
+  "findings": [
+    "All invoices gates activation on settlement of applicable outstanding invoices. A later payment can reactivate a subscription under default Most recent invoice while older invoices remain unpaid. After a signature-verified invoice.paid, Stripe recommends checking active before restoring access. The application owns grace and access decisions.",
+    "For supported invoice-generating updates, pending_if_incomplete keeps a change pending on failure, and always_invoice invoices and immediately attempts payment for prorations. Account-level credit deferral holds eligible credits against unpaid original debit invoices and releases them for the next invoice after payment. For delinquent cancellation Stripe recommends prorate=false.",
+    "Coordinate retry duration and final status with access policy. Eligible flexible-mode subscriptions can pause upon the first renewal failure or after retries. Assess expected invoice amount before end of cycle for services billed after use. A Workflows custom action can act on Radar non_payment_abuse after failure, and separate free-trial controls act at signup."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed sources cover components individually. This capture integrates them into merchant access and payment risk policy with distinct controls before charge failure, after failure and while settling unpaid invoices.",
+  "proposed_routing": "Add a Subscription Fraud and Nonpayment Risk source under Billing Subscriptions with links from Subscription Overview, Pending Updates, Prorations and Radar Pay-as-you-go Abuse.",
+  "uncertainties": [
+    "This capture leaves exact qualifying invoice rules, pending-update support and expiration exceptions, deferral limitations, pause eligibility and resumption, and Radar/Workflows setup to the linked guides. It gives no automatic platform access enforcement or observed outcomes."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/manage-fraud recommends All invoices to gate activation on settlement of applicable outstanding invoices and signature verification plus checking active after invoice.paid before restoring application access. Under default Most recent invoice, a later payment can restore active while older invoices remain unpaid. Revocation for unpaid/canceled and past_due grace remain application choices (raw lines 15-21). Use pending_if_incomplete for supported invoice-generating updates and always_invoice for immediate invoicing and a payment attempt on proration changes. Wait until application of the update to grant upgraded access (raw lines 23-29). Account-level credit deferral holds credit invoice items until the original debit invoice is paid, then includes them on the next invoice. Stripe recommends prorate=false for delinquent cancellation (raw lines 31-37). Align retry duration and final status with access policy, or pause eligible flexible-mode subscriptions on first failed renewal or after retries (raw lines 39-45). Assess expected amount before a postpaid cycle closes and optionally use Workflows on non_payment_abuse after a failed invoice payment. Free-trial checks act at signup (raw lines 47-55). The capture leaves qualification, configuration and resumption details to separate guides.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/manage-fraud. Indexed Subscription Overview, Pending Updates, Prorations and Radar Pay-as-you-go Abuse routes cover the individual components. Add a cross-linked Billing Subscriptions source for the missing combined retrieval route on when to gate access, defer credits and act before or after failed payment (raw lines 15-51). Preserve settlement of applicable invoices, supported-update and flexible-mode gates, and application ownership of access policy. Workflows cancellation is an example based on a configured response, and the linked implementation, eligibility and resumption details remain separate authority (raw lines 21-29, raw lines 33-45 and raw lines 49-55)."
+  }
+}

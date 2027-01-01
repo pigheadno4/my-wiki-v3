@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3290",
+    "stage": "source",
+    "raw_sha256": "3c265a7149bfbbc627ad466936e5089cf5bbbca5ed64e46c30961d602a867597",
+    "result_sha256": "0cd233ee620f29bd612e456087da47ba0d05d70c4f1c404399fa6b27d2fe2008",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3290",
+    "receipt": "0f686677b988c659cdf5d4de92eb111ef78811858c4c33f46cb37caef0206204",
+    "cues": "69ef2fb71f3d7ac2dcc8e7cf63b16825d6a95175afc7d8b924b78d30524e10f0",
+    "findings": [],
+    "seconds": 0.0006722500547766685
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "9e570bd06032436571804f05ac068817f5e564a6f54b7583c2482c96c1770d40",
+    "initial": {
+      "attempt": 1,
+      "job": "S3290",
+      "receipt": "0f686677b988c659cdf5d4de92eb111ef78811858c4c33f46cb37caef0206204",
+      "cues": "69ef2fb71f3d7ac2dcc8e7cf63b16825d6a95175afc7d8b924b78d30524e10f0",
+      "findings": [],
+      "seconds": 0.0006964169442653656
+    },
+    "clock": 1821220.709135583
+  },
+  "source/1/input.json": {
+    "job_id": "S3290",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-settlements.md",
+    "canonical_url": "https://docs.stripe.com/issuing/settlements",
+    "raw_path": "raw/stripe-issuing-settlements-2026-12-29.md",
+    "raw_sha256": "3c265a7149bfbbc627ad466936e5089cf5bbbca5ed64e46c30961d602a867597",
+    "concept": "stripe-issuing",
+    "source_baseline": "07f23b1e3770e4145682dc08e8f061ee063b271e2cbc9572728546b1a7a9f91d",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3290",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Direct network settlement and reconciliation\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/settlements\"\nraw_files:\n  - \"stripe-issuing-settlements-2026-12-29.md\"\n  - \"stripe-issuing-settlements-2026-11-07.md\"\ntags: [stripe, issuing, settlements, reconciliation, disputes]\n---\n\n## December 29, 2026 · Settlements\n\nStripe normally reconciles transactions and settles funds for Issuing platforms. When a network requires an issuer to settle directly, Stripe provides daily reports showing the amount owed, contributing transactions, disputes and fees.\n\n- Eligible Issuing platforms can contact their Stripe account manager or Stripe Support to request access. Using your own BIN is an example of when a network may require direct settlement.\n- Stripe creates a `pending` Settlement when it receives the network report and sends `issuing_settlement.created`. Attaching the settlement ID to each transaction triggers `issuing_transaction.updated`. Once Stripe reconciles every transaction in the clearing file, it sets the Settlement to `complete` and sends `issuing_settlement.updated`. This establishes reconciliation completion without confirming funds movement.\n\nOn November 7, 2026, line 55 described setting `transactions_reconciled=true` after reconciliation. On December 29, 2026, line 55 instead explicitly ties reconciliation completion to `status` changing from `pending` to `complete`. Both guides already associated that transition with `issuing_settlement.updated` (lines 59–61). In both Settlement examples, `settlement_date` became `clearing_date` (both dates, lines 47 and 105). The revised Visa example fixes the displayed component sum and changes the dispute ID prefix, object label and event type (both dates, lines 109, 130, 146, 178–180, 187 and 195). These example edits establish no API migration requirement.\n\nEvidence — [[raw/stripe-issuing-settlements-2026-12-29|Settlements, December 29]] · Availability and direct settlement, lines 9–26. Settlement lifecycle and webhooks, lines 47–63. Visa VSS-110 mapping, list filters and reconciliation calculations, lines 65–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Availability and direct settlement\n\nThe November 7, 2026 [[stripe|Stripe]] [[stripe-issuing#Authorizations and transactions|Issuing]] guide says Stripe normally reconciles and settles for platforms, except where the network requires direct settlement, such as when the issuer uses its own BIN. The network moves funds each business day for cleared transactions since the last cycle. Eligible Issuing platforms can request access through their Stripe account manager or Stripe Support. Stripe provides settlement amounts, constituent transactions and disputes, and fees for the direct-settlement flow. [November guide, lines 9–26](../../raw/stripe-issuing-settlements-2026-11-07.md#L9-L26)\n\n## Settlement lifecycle\n\nAfter receiving the network’s settlement report, Stripe creates a `pending` Settlement and sends `issuing_settlement.created`. Stripe reconciles the file, links the settlement ID on each constituent Transaction with `issuing_transaction.updated`, and sets `transactions_reconciled=true` once it reconciles all transactions in the file. Stripe sends `issuing_settlement.updated` when status changes from `pending` to `complete`. The Dashboard **Settlements** tab shows records and their constituent activity. The guide gives these record, flag and event triggers without a webhook delivery order or funds-movement proof. [November guide, lines 55–63](../../raw/stripe-issuing-settlements-2026-11-07.md#L55-L63)\n\n## List and reconcile components\n\nUse the `settlement` filter on the Issuing Transactions and Dispute Settlement Details list APIs. Stripe gives these relationships for the signed fields:\n\n- `transaction_amount` equals the sum of Issuing Transaction amounts plus the sum of Dispute Settlement Detail amounts for the settlement.\n- `net_total_amount` equals `transaction_amount + other_fees_amount + interchange_fees_amount + network_fees_amount`.\n\nSee [[source-stripe-issuing-dispute-settlement-details#Settlement reconciliation and availability|dispute settlement detail reconciliation]] for the separate detail workflow, and [[source-stripe-api-issuing-settlements-object#May 2026 preview Issuing Settlement Mastercard network|the separately scoped Mastercard preview]]. [List filters and calculations, lines 113–119 and 163–197](../../raw/stripe-issuing-settlements-2026-11-07.md#L113-L197)\n\n## Visa example limits\n\nThe guide maps a sample Visa VSS-110 report into a Settlement. Its Settlement fields satisfy the documented net total relationship, but the displayed transaction and dispute amounts sum to −347,647,577 versus the Settlement’s `transaction_amount` of −347,649,577. The Settlement fixture says `livemode=false`, while the displayed constituent entries say `livemode=true`. The dispute example uses the object label `issuing.dispute_financial`. The capture leaves those differences unresolved. Use the sample for field mapping rather than as a complete reconciled ledger or object schema. [VSS-110 mapping and examples, lines 65–193](../../raw/stripe-issuing-settlements-2026-11-07.md#L65-L193)\n\n## Raw Sources\n\n- [[raw/stripe-issuing-settlements-2026-12-29|December 29, 2026 · Settlements]]\n\n- [[raw/stripe-issuing-settlements-2026-11-07|November 7, 2026 Issuing settlements guide]]\n",
+    "quotes": [
+      {
+        "text": "We reconcile transactions and settle funds for you on your behalf unless the network requires you to settle with them directly (for example, if you use your own BIN).",
+        "location": "L13"
+      },
+      {
+        "text": "Finally, when all transactions have been reconciled, we update the settlement’s `status` from `pending` to `complete`.",
+        "location": "L55"
+      },
+      {
+        "text": "We send the `issuing_settlement.updated` event when the settlement `status` switches from `pending` to `complete`.",
+        "location": "L61"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3290-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-settlements#December 29, 2026 · Settlements|Settlements]] — December 2026 Stripe Issuing guide to direct settlement when the network requires it and the `complete` status that marks transaction reconciliation.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-settlements-2026-12-29.md",
+    "raw_sha256": "3c265a7149bfbbc627ad466936e5089cf5bbbca5ed64e46c30961d602a867597",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3290",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the two captures. Lines 9–26 preserve eligibility and the network-required exception. December 29 line 55 ties reconciliation completion to the status transition already documented for the webhook on both dates at line 61. The revised Visa amounts reconcile, while the mixed livemode values remain. The answers correctly limit the example edits and distinguish reconciliation from funds movement. All three quotes match their current locators. The local checks raised no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3290-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:21:19+00:00",
+    "job": "S3290",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1ab174e5199cd03de816ed75ee41dfe24b1306b780cfc020fdba6d521fff5f7d",
+    "deadline": 165,
+    "bytes": 59958,
+    "thread_sha256": "87fa5739751ccfa874217ba8f6140d7ce2d6599f1249c39bdf4f29e670c68dd7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22681,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 47
+    },
+    "end": "2026-12-30T11:21:32+00:00",
+    "elapsed": 13.183893207926303,
+    "answer": "8ef7ddabff29f93894cd0c40060e8945ccd1f70e82c31f4250c35e37fab09752"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:21:19+00:00",
+    "job": "S3290",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1ab174e5199cd03de816ed75ee41dfe24b1306b780cfc020fdba6d521fff5f7d",
+    "deadline": 165,
+    "bytes": 59958,
+    "thread_sha256": "87fa5739751ccfa874217ba8f6140d7ce2d6599f1249c39bdf4f29e670c68dd7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22681,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 47
+    },
+    "end": "2026-12-30T11:21:32+00:00",
+    "elapsed": 13.183893207926303,
+    "answer": "8ef7ddabff29f93894cd0c40060e8945ccd1f70e82c31f4250c35e37fab09752"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3290",
+    "attempt": 1,
+    "at": "2026-12-30T11:21:32+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "0559929705a5a8b052ba6f7d290a048f66abc395c3207173fbafefb0e6e17645",
+    "review": "8ef7ddabff29f93894cd0c40060e8945ccd1f70e82c31f4250c35e37fab09752",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the two captures. Lines 9–26 preserve eligibility and the network-required exception. December 29 line 55 ties reconciliation completion to the status transition already documented for the webhook on both dates at line 61. The revised Visa amounts reconcile, while the mixed livemode values remain. The answers correctly limit the example edits and distinguish reconciliation from funds movement. All three quotes match their current locators. The local checks raised no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "We reconcile transactions and settle funds for you on your behalf unless the network requires you to settle with them directly (for example, if you use your own BIN)."
+      },
+      {
+        "line": 55,
+        "text": "Finally, when all transactions have been reconciled, we update the settlement’s `status` from `pending` to `complete`."
+      },
+      {
+        "line": 61,
+        "text": "We send the `issuing_settlement.updated` event when the settlement `status` switches from `pending` to `complete`."
+      }
+    ],
+    "summary": "Stripe normally reconciles transactions and settles funds for Issuing platforms. When a network requires an issuer to settle directly, Stripe provides daily reports showing the amount owed, contributing transactions, disputes and fees.",
+    "details": "- Eligible Issuing platforms can contact their Stripe account manager or Stripe Support to request access. Using your own BIN is an example of when a network may require direct settlement.\n- Stripe creates a `pending` Settlement when it receives the network report and sends `issuing_settlement.created`. Attaching the settlement ID to each transaction triggers `issuing_transaction.updated`. Once Stripe reconciles every transaction in the clearing file, it sets the Settlement to `complete` and sends `issuing_settlement.updated`. This establishes reconciliation completion without confirming funds movement.",
+    "change": "On November 7, 2026, line 55 described setting `transactions_reconciled=true` after reconciliation. On December 29, 2026, line 55 instead explicitly ties reconciliation completion to `status` changing from `pending` to `complete`. Both guides already associated that transition with `issuing_settlement.updated` (lines 59–61). In both Settlement examples, `settlement_date` became `clearing_date` (both dates, lines 47 and 105). The revised Visa example fixes the displayed component sum and changes the dispute ID prefix, object label and event type (both dates, lines 109, 130, 146, 178–180, 187 and 195). These example edits establish no API migration requirement.",
+    "locator": "Availability and direct settlement, lines 9–26. Settlement lifecycle and webhooks, lines 47–63. Visa VSS-110 mapping, list filters and reconciliation calculations, lines 65–197.",
+    "caption": "December 2026 Stripe Issuing guide to direct settlement when the network requires it and the `complete` status that marks transaction reconciliation.",
+    "definition": "",
+    "answers": [
+      "Stripe normally reconciles transactions and settles on the issuer’s behalf unless the network requires direct settlement, for example when the issuer uses its own BIN. Eligible Issuing platforms can request access through their Stripe account manager or Stripe Support. The network moves funds each business day for transactions cleared since the previous cycle, and Stripe provides daily settlement reports and component details (December 29, 2026, lines 9–26). Stripe creates a `pending` Settlement on receipt of the network report and sends `issuing_settlement.created`. Linking its ID to transactions triggers `issuing_transaction.updated`. Once Stripe reconciles all transactions in the clearing file, it changes the Settlement to `complete` and sends `issuing_settlement.updated`. That event identifies reconciliation completion without proving funds moved (lines 55–63). Use the `settlement` filter on both list APIs to reconcile transaction and dispute amounts. The Visa example mixes a test-mode Settlement with live-mode components, so it illustrates the calculation without demonstrating a single-mode ledger (lines 96, 113–118, 137, 153, 163–168, 185 and 195–197).",
+      "Both November 7 and December 29, 2026 retain eligible-platform access, Stripe’s default settlement role, the network-required direct settlement exception and daily reporting (both captures, lines 9–26). November 7 described Stripe setting `transactions_reconciled=true` after reconciling every transaction. December 29 explicitly identifies the `pending` to `complete` status change as that step. Both already documented `issuing_settlement.updated` for this transition (both captures, lines 55–61). The examples replace `settlement_date` with `clearing_date` and change the dispute ID prefix from `idsd_` to `idpsd_`, the object from `issuing.dispute_financial` to `issuing.dispute_settlement_detail` and `event_type` from `arbitration` to `win` (both captures, lines 47, 105, 178–179 and 187). The first transaction amount changes from −347,647,577 to −347,649,577. With the unchanged −1,000 transaction and +1,000 dispute, the displayed sum now matches `transaction_amount` of −347,649,577. The calculation rules and mixed `livemode` values remain unchanged (both captures, lines 96, 109, 130–153, 180–185 and 195–197). The guide establishes neither a required schema migration nor removal of the earlier flag."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:20:48+00:00",
+    "job": "S3290",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0cd6f6a3f11e13c40fb5529fec37f0a3fc079e26881f8ce9bff1baf63d287cf3",
+    "deadline": 165,
+    "bytes": 51983,
+    "thread_sha256": "4f79f68f41d2a624c2ee607d702b8f870353d24f9f89c51a035a0dfeee462d0d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20755,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1038,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:19+00:00",
+    "elapsed": 31.377617040881887,
+    "answer": "9e570bd06032436571804f05ac068817f5e564a6f54b7583c2482c96c1770d40"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:20:48+00:00",
+    "job": "S3290",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0cd6f6a3f11e13c40fb5529fec37f0a3fc079e26881f8ce9bff1baf63d287cf3",
+    "deadline": 165,
+    "bytes": 51983,
+    "thread_sha256": "4f79f68f41d2a624c2ee607d702b8f870353d24f9f89c51a035a0dfeee462d0d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20755,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1038,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:19+00:00",
+    "elapsed": 31.377617040881887,
+    "answer": "9e570bd06032436571804f05ac068817f5e564a6f54b7583c2482c96c1770d40"
+  },
+  "source/approved.json": {
+    "job": "S3290",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3290",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Direct network settlement and reconciliation\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/settlements\"\nraw_files:\n  - \"stripe-issuing-settlements-2026-12-29.md\"\n  - \"stripe-issuing-settlements-2026-11-07.md\"\ntags: [stripe, issuing, settlements, reconciliation, disputes]\n---\n\n## December 29, 2026 · Settlements\n\nStripe normally reconciles transactions and settles funds for Issuing platforms. When a network requires an issuer to settle directly, Stripe provides daily reports showing the amount owed, contributing transactions, disputes and fees.\n\n- Eligible Issuing platforms can contact their Stripe account manager or Stripe Support to request access. Using your own BIN is an example of when a network may require direct settlement.\n- Stripe creates a `pending` Settlement when it receives the network report and sends `issuing_settlement.created`. Attaching the settlement ID to each transaction triggers `issuing_transaction.updated`. Once Stripe reconciles every transaction in the clearing file, it sets the Settlement to `complete` and sends `issuing_settlement.updated`. This establishes reconciliation completion without confirming funds movement.\n\nOn November 7, 2026, line 55 described setting `transactions_reconciled=true` after reconciliation. On December 29, 2026, line 55 instead explicitly ties reconciliation completion to `status` changing from `pending` to `complete`. Both guides already associated that transition with `issuing_settlement.updated` (lines 59–61). In both Settlement examples, `settlement_date` became `clearing_date` (both dates, lines 47 and 105). The revised Visa example fixes the displayed component sum and changes the dispute ID prefix, object label and event type (both dates, lines 109, 130, 146, 178–180, 187 and 195). These example edits establish no API migration requirement.\n\nEvidence — [[raw/stripe-issuing-settlements-2026-12-29|Settlements, December 29]] · Availability and direct settlement, lines 9–26. Settlement lifecycle and webhooks, lines 47–63. Visa VSS-110 mapping, list filters and reconciliation calculations, lines 65–197.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Availability and direct settlement\n\nThe November 7, 2026 [[stripe|Stripe]] [[stripe-issuing#Authorizations and transactions|Issuing]] guide says Stripe normally reconciles and settles for platforms, except where the network requires direct settlement, such as when the issuer uses its own BIN. The network moves funds each business day for cleared transactions since the last cycle. Eligible Issuing platforms can request access through their Stripe account manager or Stripe Support. Stripe provides settlement amounts, constituent transactions and disputes, and fees for the direct-settlement flow. [November guide, lines 9–26](../../raw/stripe-issuing-settlements-2026-11-07.md#L9-L26)\n\n## Settlement lifecycle\n\nAfter receiving the network’s settlement report, Stripe creates a `pending` Settlement and sends `issuing_settlement.created`. Stripe reconciles the file, links the settlement ID on each constituent Transaction with `issuing_transaction.updated`, and sets `transactions_reconciled=true` once it reconciles all transactions in the file. Stripe sends `issuing_settlement.updated` when status changes from `pending` to `complete`. The Dashboard **Settlements** tab shows records and their constituent activity. The guide gives these record, flag and event triggers without a webhook delivery order or funds-movement proof. [November guide, lines 55–63](../../raw/stripe-issuing-settlements-2026-11-07.md#L55-L63)\n\n## List and reconcile components\n\nUse the `settlement` filter on the Issuing Transactions and Dispute Settlement Details list APIs. Stripe gives these relationships for the signed fields:\n\n- `transaction_amount` equals the sum of Issuing Transaction amounts plus the sum of Dispute Settlement Detail amounts for the settlement.\n- `net_total_amount` equals `transaction_amount + other_fees_amount + interchange_fees_amount + network_fees_amount`.\n\nSee [[source-stripe-issuing-dispute-settlement-details#Settlement reconciliation and availability|dispute settlement detail reconciliation]] for the separate detail workflow, and [[source-stripe-api-issuing-settlements-object#May 2026 preview Issuing Settlement Mastercard network|the separately scoped Mastercard preview]]. [List filters and calculations, lines 113–119 and 163–197](../../raw/stripe-issuing-settlements-2026-11-07.md#L113-L197)\n\n## Visa example limits\n\nThe guide maps a sample Visa VSS-110 report into a Settlement. Its Settlement fields satisfy the documented net total relationship, but the displayed transaction and dispute amounts sum to −347,647,577 versus the Settlement’s `transaction_amount` of −347,649,577. The Settlement fixture says `livemode=false`, while the displayed constituent entries say `livemode=true`. The dispute example uses the object label `issuing.dispute_financial`. The capture leaves those differences unresolved. Use the sample for field mapping rather than as a complete reconciled ledger or object schema. [VSS-110 mapping and examples, lines 65–193](../../raw/stripe-issuing-settlements-2026-11-07.md#L65-L193)\n\n## Raw Sources\n\n- [[raw/stripe-issuing-settlements-2026-12-29|December 29, 2026 · Settlements]]\n\n- [[raw/stripe-issuing-settlements-2026-11-07|November 7, 2026 Issuing settlements guide]]\n",
+      "quotes": [
+        {
+          "text": "We reconcile transactions and settle funds for you on your behalf unless the network requires you to settle with them directly (for example, if you use your own BIN).",
+          "location": "L13"
+        },
+        {
+          "text": "Finally, when all transactions have been reconciled, we update the settlement’s `status` from `pending` to `complete`.",
+          "location": "L55"
+        },
+        {
+          "text": "We send the `issuing_settlement.updated` event when the settlement `status` switches from `pending` to `complete`.",
+          "location": "L61"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3290-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-settlements#December 29, 2026 · Settlements|Settlements]] — December 2026 Stripe Issuing guide to direct settlement when the network requires it and the `complete` status that marks transaction reconciliation.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-settlements-2026-12-29.md",
+      "raw_sha256": "3c265a7149bfbbc627ad466936e5089cf5bbbca5ed64e46c30961d602a867597",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "We reconcile transactions and settle funds for you on your behalf unless the network requires you to settle with them directly (for example, if you use your own BIN)."
+        },
+        {
+          "line": 55,
+          "text": "Finally, when all transactions have been reconciled, we update the settlement’s `status` from `pending` to `complete`."
+        },
+        {
+          "line": 61,
+          "text": "We send the `issuing_settlement.updated` event when the settlement `status` switches from `pending` to `complete`."
+        }
+      ],
+      "summary": "Stripe normally reconciles transactions and settles funds for Issuing platforms. When a network requires an issuer to settle directly, Stripe provides daily reports showing the amount owed, contributing transactions, disputes and fees.",
+      "details": "- Eligible Issuing platforms can contact their Stripe account manager or Stripe Support to request access. Using your own BIN is an example of when a network may require direct settlement.\n- Stripe creates a `pending` Settlement when it receives the network report and sends `issuing_settlement.created`. Attaching the settlement ID to each transaction triggers `issuing_transaction.updated`. Once Stripe reconciles every transaction in the clearing file, it sets the Settlement to `complete` and sends `issuing_settlement.updated`. This establishes reconciliation completion without confirming funds movement.",
+      "change": "On November 7, 2026, line 55 described setting `transactions_reconciled=true` after reconciliation. On December 29, 2026, line 55 instead explicitly ties reconciliation completion to `status` changing from `pending` to `complete`. Both guides already associated that transition with `issuing_settlement.updated` (lines 59–61). In both Settlement examples, `settlement_date` became `clearing_date` (both dates, lines 47 and 105). The revised Visa example fixes the displayed component sum and changes the dispute ID prefix, object label and event type (both dates, lines 109, 130, 146, 178–180, 187 and 195). These example edits establish no API migration requirement.",
+      "locator": "Availability and direct settlement, lines 9–26. Settlement lifecycle and webhooks, lines 47–63. Visa VSS-110 mapping, list filters and reconciliation calculations, lines 65–197.",
+      "caption": "December 2026 Stripe Issuing guide to direct settlement when the network requires it and the `complete` status that marks transaction reconciliation.",
+      "definition": "",
+      "answers": [
+        "Stripe normally reconciles transactions and settles on the issuer’s behalf unless the network requires direct settlement, for example when the issuer uses its own BIN. Eligible Issuing platforms can request access through their Stripe account manager or Stripe Support. The network moves funds each business day for transactions cleared since the previous cycle, and Stripe provides daily settlement reports and component details (December 29, 2026, lines 9–26). Stripe creates a `pending` Settlement on receipt of the network report and sends `issuing_settlement.created`. Linking its ID to transactions triggers `issuing_transaction.updated`. Once Stripe reconciles all transactions in the clearing file, it changes the Settlement to `complete` and sends `issuing_settlement.updated`. That event identifies reconciliation completion without proving funds moved (lines 55–63). Use the `settlement` filter on both list APIs to reconcile transaction and dispute amounts. The Visa example mixes a test-mode Settlement with live-mode components, so it illustrates the calculation without demonstrating a single-mode ledger (lines 96, 113–118, 137, 153, 163–168, 185 and 195–197).",
+        "Both November 7 and December 29, 2026 retain eligible-platform access, Stripe’s default settlement role, the network-required direct settlement exception and daily reporting (both captures, lines 9–26). November 7 described Stripe setting `transactions_reconciled=true` after reconciling every transaction. December 29 explicitly identifies the `pending` to `complete` status change as that step. Both already documented `issuing_settlement.updated` for this transition (both captures, lines 55–61). The examples replace `settlement_date` with `clearing_date` and change the dispute ID prefix from `idsd_` to `idpsd_`, the object from `issuing.dispute_financial` to `issuing.dispute_settlement_detail` and `event_type` from `arbitration` to `win` (both captures, lines 47, 105, 178–179 and 187). The first transaction amount changes from −347,647,577 to −347,649,577. With the unchanged −1,000 transaction and +1,000 dispute, the displayed sum now matches `transaction_amount` of −347,649,577. The calculation rules and mixed `livemode` values remain unchanged (both captures, lines 96, 109, 130–153, 180–185 and 195–197). The guide establishes neither a required schema migration nor removal of the earlier flag."
+      ]
+    },
+    "review": {
+      "job_id": "S3290",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the two captures. Lines 9–26 preserve eligibility and the network-required exception. December 29 line 55 ties reconciliation completion to the status transition already documented for the webhook on both dates at line 61. The revised Visa amounts reconcile, while the mixed livemode values remain. The answers correctly limit the example edits and distinguish reconciliation from funds movement. All three quotes match their current locators. The local checks raised no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3290-route"
+      ]
+    },
+    "review_sha256": "8ef7ddabff29f93894cd0c40060e8945ccd1f70e82c31f4250c35e37fab09752",
+    "worker_sha256": "9e570bd06032436571804f05ac068817f5e564a6f54b7583c2482c96c1770d40",
+    "baseline": "07f23b1e3770e4145682dc08e8f061ee063b271e2cbc9572728546b1a7a9f91d"
+  }
+}

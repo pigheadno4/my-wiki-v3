@@ -1,0 +1,53 @@
+--- raw/stripe-payments-checkout-embedded-analytics-2026-11-07.md
++++ raw/stripe-payments-checkout-embedded-analytics-2026-12-29.md
+@@ -180,21 +180,17 @@
+ 
+    When creating your Checkout Session, include `client_metadata` to link events to specific funnels or campaigns:
+ 
+-   ```javascript
+-   const session = await stripe.checkout.sessions.create({
+-     ui_mode: 'embedded_page',
+-     line_items: [{
+-       price: '{{PRICE_ID}}',
+-       quantity: 1,
+-     }],
+-     mode: 'payment',
+-     return_url: 'https://example.com/return?session_id={CHECKOUT_SESSION_ID}',
+-     client_metadata: {
+-       funnel_id: 'summer_sale_2025',
+-       campaign: 'email_promo',
+-       variant: 'version_A'
+-     },
+-   });
++   ```curl
++   curl https://api.stripe.com/v1/checkout/sessions \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d ui_mode=embedded_page \
++     -d "line_items[0][price]={{PRICE_ID}}" \
++     -d "line_items[0][quantity]=1" \
++     -d mode=payment \
++     --data-urlencode "return_url=https://example.com/return?session_id={CHECKOUT_SESSION_ID}" \
++     -d "client_metadata[funnel_id]=summer_sale_2025" \
++     -d "client_metadata[campaign]=email_promo" \
++     -d "client_metadata[variant]=version_A"
+    ```
+ 
+    > Any data included in `client_metadata` is accessible on the client. Avoid sharing sensitive or confidential information through these fields.
+@@ -206,7 +202,7 @@
+    ```javascript
+    const checkout = await stripe.createEmbeddedCheckoutPage({
+      clientSecret: session.client_secret,
+-     onAnalyticsEvent: (event: StripeCheckoutAnalyticsEvent) => {
++     onAnalyticsEvent: (event) => {
+        // Handle the event here
+        console.log('Received event:', event);
+      },
+@@ -382,7 +378,7 @@
+     });
+   }
+ 
+-  res.status(200);
++  res.sendStatus(200);
+ });
+ ```
+ 

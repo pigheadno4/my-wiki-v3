@@ -1,0 +1,77 @@
+{
+  "job_id": "issuing-processor-only-integration-guide",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Integrate processor-only Issuing\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/processor-only-integration-guide\"\nraw_files:\n  - \"stripe-issuing-processor-only-integration-guide-2026-11-07.md\"\ntags: [stripe, issuing, processor-only, cards, webhooks]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] integration guide requires cardholder KYC before proceeding with [[source-stripe-issuing-processor-only-issuing|processor-only Issuing]]. Each end customer is represented by a Cardholder, which can be the individual or business entity authorized to use the card. The Cardholder Create response supplies the ID used to issue a card. Card Create requires that ID, currency and physical or virtual type. The guide illustrates a USD physical card with US shipping details. See [[stripe-issuing#Cardholders and cards|Cardholders and cards]] for the underlying resources (raw lines 9–46).\n\n## Carrier tracking and activation\n\nTrack a physical card using its shipping `tracking_url` or `tracking_number`, or monitor `issuing_card.updated` for `shipping.status` changes. Carrier support for tracking is a prerequisite for the updates. Cards start inactive by default. The guide illustrates activation once the webhook indicates `shipping.status=delivered`, with a separate Card status update. The same API can temporarily deactivate a Card. Only the activation fixture shows a connected-account `Stripe-Account` header, leaving the general request context outside this walkthrough. See [[source-stripe-api-issuing-cards#Card routes and events|Card endpoints]] and [[stripe-issuing#Testing and shipping|shipping references]] (raw lines 48–61).\n\n## Authorization, holds, and clearing\n\nThe synchronous `issuing_authorization.request` webhook lets the integrator approve or decline before the transaction completes. The separate authorization-created notification supports handling approved and declined outcomes, including a later network decline after approval, and placing a hold on the cardholder balance. At clearing, the guide uses the transaction-created notification to track finalized spend and update cardholder balances. The clearing record cannot be declined. A transaction can still be disputed. A force capture may lack a linked authorization, and partial capture or over-capture can differ from the authorized amount (raw lines 63–75).\n\nThe guide prints `issuing_authorization.create` and `issuing_transaction.create` for those two notifications. The separately dated [[source-stripe-api-events-types#Selection and preview scope|v1 event catalog]] and [[source-stripe-api-issuing-transactions#Transaction events|Transaction reference]] use `issuing_authorization.created` and `issuing_transaction.created`, respectively. Keep the synchronous event and outcome notifications distinct when reading the [[stripe-issuing#Authorizations and transactions|authorization and transaction references]] (raw lines 63–75).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-processor-only-integration-guide-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "you must conduct Know Your Customer (KYC) on cardholders.",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:9"
+    },
+    {
+      "text": "For you to receive updates, the shipping carrier must support tracking.",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:50"
+    },
+    {
+      "text": "By default, cards are inactive when you create them.",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:54"
+    },
+    {
+      "text": "You can’t decline the clearing record, but you can dispute the transaction if needed.",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:73"
+    },
+    {
+      "text": "A transaction doesn’t necessarily need to be associated with an authorization",
+      "location": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md:75"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-processor-only-integration-guide-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Cardholders and cards",
+        "proposed_markdown": "- [[source-stripe-issuing-processor-only-integration-guide]] — November 2026 processor-only integration with cardholder KYC and supported Cardholder-to-Card sequence.",
+        "quote_indexes": [
+          0,
+          2
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "issuing-processor-only-integration-guide-route-2",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Testing and shipping",
+        "proposed_markdown": "- [[source-stripe-issuing-processor-only-integration-guide]] — November 2026 processor-only physical shipment tracking and delivered-card activation workflow.",
+        "quote_indexes": [
+          1,
+          2
+        ],
+        "warnings": [
+          "The carrier must support tracking for the shipping status updates."
+        ]
+      },
+      {
+        "update_id": "issuing-processor-only-integration-guide-route-3",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-issuing-processor-only-integration-guide]] — November 2026 processor-only authorization decisions, cardholder holds, clearing updates and capture relationships.",
+        "quote_indexes": [
+          3,
+          4
+        ],
+        "warnings": [
+          "The guide prints .create for two notifications that the separate November v1 API references spell .created."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-processor-only-integration-guide-2026-11-07.md",
+  "raw_sha256": "c2945d5fdc3b007dbe4abf80787a2e362046097fc98f7374e12d0e33a703d23b",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,78 @@
+{
+  "job_id": "api-test-clocks-advance",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/test_clocks/advance",
+  "raw_path": "raw/stripe-api-test-clocks-advance-2026-11-07.md",
+  "raw_sha256": "1a621256b85f7467a25243fae2b5f9ff2ce738b3f571c374e6379ecc745ed00d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Advancement is done when status changes to `Ready`.",
+      "location": "raw/stripe-api-test-clocks-advance-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"advancing\"",
+      "location": "raw/stripe-api-test-clocks-advance-2026-11-07.md:36"
+    },
+    {
+      "text": "Must be after the test clock’s current frozen time.",
+      "location": "raw/stripe-api-test-clocks-advance-2026-11-07.md:43"
+    },
+    {
+      "text": "If there are no subscriptions in this test clock, it cannot be more than two years in the future.",
+      "location": "raw/stripe-api-test-clocks-advance-2026-11-07.md:43"
+    },
+    {
+      "text": "A `TestClock` object with status `Advancing` is returned upon success.",
+      "location": "raw/stripe-api-test-clocks-advance-2026-11-07.md:50"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Postman group at line 642, List Subscriptions at line 1270 and Stripe Subscriptions at line 1322",
+      "finding": "Routes billing and general Test Clock catalog but not clock advancement."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Endpoint group catalog, lines 29–33",
+      "finding": "Names the Test Clocks API group as navigation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-subscriptions-list.md",
+      "scope": "Filters and pagination, lines 16–22",
+      "finding": "Subscription filtering by existing test clock is documented separately."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Billing lifecycle definition and object chain, lines 8–14",
+      "finding": "Provides the billing lifecycle route but leaves simulated time transitions uncovered."
+    }
+  ],
+  "findings": [
+    "Advance starts asynchronous advancement and returns Advancing; Ready marks completion.",
+    "The target frozen_time must be after the current value and no more than two intervals of the shortest subscription, or two years if no subscriptions are present.",
+    "The sample POST uses the endive version and shows the prior frozen_time on a non-live advancing clock."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The advance horizon and asynchronous readiness boundary are unique integration facts for repeatable billing simulation.",
+  "proposed_routing": "Create a dated Test Clock Advance API source via Stripe Subscriptions and the test-clock API family; cross-route lifecycle operations once separately approved.",
+  "uncertainties": [
+    "Setup and response share 1577836800 while the target 1680199613 is more than two years later. The visible setup shows no subscription attachment; whether the depicted request complies with the written cap remains unresolved.",
+    "No specific error code, completed transition timing, generated invoice outcome or webhook sequence is established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/test_clocks/advance starts asynchronous advancement via the test helpers namespace. The example first creates a clock and posts to `.../{id}/advance` with `Stripe-Version: 2026-10-28.endive` (raw lines 5-23). The clock ID and `frozen_time` are required. The requested time must be after current frozen time and at most two intervals of the shortest attached subscription ahead. Without subscriptions the cap is two years (raw lines 40-46). Success returns a clock in `Advancing`; `Ready` marks completion, and a failed call raises an error (raw line 7, raw lines 48-50). The setup and the non-live advancing response use `frozen_time=1577836800`, while the request targets `1680199613`, more than two years later. No subscription attachment step is shown. The fixture leaves that discrepancy with the documented no-subscription limit unresolved and supplies no completed advance or billing outcome (raw lines 9-22, raw lines 29-36, raw line 43).",
+    "Q2": "https://docs.stripe.com/api/test_clocks/advance should receive `source_required` via the Stripe Subscriptions billing-test route. Subscription List already filters by existing clock and Postman only catalogs the family. This capture specifies a consequential advance limit and when asynchronous advancement is complete (raw line 7, raw lines 40-50). Keep example version and status scoped to the sample. The shown setup and advancing response use `1577836800`, whereas the request targets `1680199613`, more than two years later, with no subscription attachment step shown. Preserve the documented no-subscription limit and leave the fixture unreconciled, without inferring an exception or successful execution (raw lines 9-22, raw lines 29-36, raw line 43). The generic error link does not give a specific code (raw line 50)."
+  }
+}

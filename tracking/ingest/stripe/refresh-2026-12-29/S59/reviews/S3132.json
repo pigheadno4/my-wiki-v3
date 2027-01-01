@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S3132",
+    "stage": "source",
+    "raw_sha256": "33c8d8cdad28ca1351d55501a748d3fd07746a8c3535101d316d148ea4242089",
+    "result_sha256": "e52e957335c68d93f94c35f7b896db4372e8a18da0926487406c683de1709674",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3132",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-identity-verification-sessions.md",
+    "canonical_url": "https://docs.stripe.com/identity/verification-sessions",
+    "raw_path": "raw/stripe-identity-verification-sessions-2026-12-29.md",
+    "raw_sha256": "33c8d8cdad28ca1351d55501a748d3fd07746a8c3535101d316d148ea4242089",
+    "concept": "stripe-identity",
+    "source_baseline": "83059f1ad0b939a6c74dcf7b7bf3620506e3592ce04f5f1dba2de87eca09d86a",
+    "concept_baseline": "b8cdd4e5e0bb61cc3cd145ec45c2be70b04115a19fcf00635a1520b8be505192"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3132",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Identity VerificationSession lifecycle\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/identity/verification-sessions\"\nraw_files:\n  - \"stripe-identity-verification-sessions-2026-12-29.md\"\n  - \"stripe-identity-verification-sessions-2026-11-07.md\"\ntags: [stripe, identity, verification-sessions, webhooks]\n---\n\n## December 29, 2026 · The Verification Sessions API\n\nRedacting a Stripe Identity `VerificationSession` in `requires_input` automatically cancels it and sends only `identity.verification_session.redacted`. Redaction can take up to 7 days.\n\n- Wait for `processing` to finish before requesting redaction through the Dashboard or API. Track `redaction.status` or explicitly subscribe a webhook endpoint to `identity.verification_session.redacted`. All-events subscriptions exclude it.\n- Stripe deletes personal information, removes session metadata and redacts associated reports, events and request logs. Redacted sessions remain retrievable with placeholders and cannot be updated. Deleted file contents can no longer be downloaded.\n\nNovember 7, 2026 documented up to 4 days for redaction, named `requires_action` for automatic cancellation and associated the `.canceled` event with both cancellation and redaction (lines 161, 205, 233). December 29, 2026 documents up to 7 days, identifies `requires_input` and clarifies that redacting a session in that state sends only `.redacted` despite the transition to `canceled` (lines 161, 205, 233). Both captures require waiting for processing to finish and explicitly subscribing to `.redacted` (lines 205, 234).\n\nEvidence — [[raw/stripe-identity-verification-sessions-2026-12-29|The Verification Sessions API, December 29]] · Redacting a VerificationSession, lines 154–163 and 203–205. Session events, lines 229–234.\n\nRelated — [[stripe]] · [[stripe-identity]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Identity VerificationSession lifecycle\n\n### Create, present and retry a session\n\nThe November 7, 2026 guide walks through document and ID-number checks. Save the VerificationSession ID and try to reuse it if the user resumes an interrupted verification. The guide recommends a creation idempotency key, typically based on an application reference, to avoid duplicates. Retrieve the session-specific `client_secret` on the server and expose it only to the intended user over TLS. Keep the secret out of logs and URLs (raw lines 5–78).\n\nSubmission and processing update the status and create a VerificationReport. The guide says this usually takes a few minutes. When all checks pass, the session becomes `verified` and you can expand `verified_outputs`. If a check fails, the guide describes `requires_input`, with `last_error.code` for application handling and `last_error.reason` for a user-facing description. Retrieve the same VerificationSession for a fresh URL or client secret before retrying (raw lines 80–141).\n\n### Cancel and redact\n\nCancellation permanently disables further submissions and sets `status=canceled`. The guide says to cancel before `processing` or `verified`. The separate [[source-stripe-api-identity-verification-sessions-cancel#Overview|Cancel API reference]] specifically describes cancellation from `requires_input` (primary raw lines 143–150 and [[raw/stripe-api-identity-verification-sessions-cancel-2026-11-07|Cancel API capture]] raw lines 5–9).\n\nRedact a session from the Dashboard or API. Wait if the session is processing. The guide says redaction can take up to four days and tracks completion in the separate `redaction.status` field. A redacted session remains retrievable with placeholders where personal values were removed and can no longer be updated. Redaction removes Session metadata, redacts associated VerificationReports, Events and Request Logs, and prevents File downloads once the contents have been deleted. Before redaction, metadata can associate internal application references with the Session. It is visible in Dashboard and common reports and is excluded from customer display and check decisions. The guide recommends keeping sensitive information such as PII and ID numbers out of Session metadata (raw lines 152–221).\n\nThe guide names `requires_action` for automatic cancellation on redaction. The REST Session Object lists `requires_input`, `processing`, `verified` and `canceled`, leaving that wording unresolved (primary raw line 205 and [[raw/stripe-api-identity-verification-sessions-object-2026-11-07|Session Object capture]] raw lines 78–91). The guide's redacted example shows `status=verified` and `redaction.status=redacted` together. It illustrates some placeholder values and leaves the exact shape of other redacted responses open (raw lines 161–201).\n\n### Session events\n\nThe table lists the `identity.verification_session` events ending in `.created`, `.processing`, `.verified`, `.requires_input`, `.canceled` and `.redacted`. It associates `.canceled` with cancel or redact, while the fixture shown above keeps a verified Session status after redaction. The guide requires an explicit webhook subscription to the exact `.redacted` event. An all-events endpoint does not include it (raw lines 171–181 and 223–238).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#api/identity|Identity API index]]\n- [[source-stripe-api-identity-verification-sessions-object#Status and results|VerificationSession status and results]]\n- [[source-stripe-api-identity-verification-sessions-retrieve#Overview|Retrieve fresh Session credentials]]\n- [[source-stripe-api-identity-verification-sessions-redact#Eligibility and completion|Redaction eligibility and completion]]\n- [[source-stripe-identity-access-verification-results#November 2026 accessing Stripe Identity verification results|Sensitive verification results]] and [[source-stripe-identity-handle-verification-outcomes#Verification events and result handling|Webhook outcome handling]]\n- [Verify identity documents](https://docs.stripe.com/identity/verify-identity-documents.md)\n\n## Raw Sources\n\n- [[raw/stripe-identity-verification-sessions-2026-12-29|December 29, 2026 · The Verification Sessions API]]\n\n- [[raw/stripe-identity-verification-sessions-2026-11-07|November 2026 Stripe VerificationSession lifecycle guide]]\n",
+    "quotes": [
+      {
+        "text": "Redaction can take up to 7 days.",
+        "location": "L161"
+      },
+      {
+        "text": "Redacting a VerificationSession with `requires_input` status automatically cancels it.",
+        "location": "L205"
+      },
+      {
+        "text": "a session that’s in `requires_input` also moves it to `canceled`, but only `identity.verification_session.redacted` is sent.",
+        "location": "L233"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3132-route",
+          "target_path": "wiki/concepts/stripe-identity.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-identity-verification-sessions#December 29, 2026 · The Verification Sessions API|The Verification Sessions API]] — Stripe Identity Verification Sessions API guide covering verification outcomes, retries and which webhook to expect when redacting a session in `requires_input`.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-identity-verification-sessions-2026-12-29.md",
+    "raw_sha256": "33c8d8cdad28ca1351d55501a748d3fd07746a8c3535101d316d148ea4242089",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3132",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept contains no stale actionable instruction. Both captures support the source, standalone answers and reciprocal caption. Lines 161, 205 and 233 establish the revised redaction duration, automatic cancellation condition and webhook exception. Lines 205 and 234 retain the processing restriction and explicit subscription requirement. The comparison correctly separates example and navigation edits from substantive guidance. All three current quotes match their locators, the historical material is clearly distinguished and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3132-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:25:38+00:00",
+    "job": "S3132",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fdf1d54925724b210f4e92a3abe05e956f2e967ef5b46f2e741eb5996498a47f",
+    "deadline": 165,
+    "bytes": 54895,
+    "thread_sha256": "4eac41c59d8418f11fa634322775375b10d39b02d8e4d28c3da083d7baaea350",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21161,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 172,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:10+00:00",
+    "elapsed": 31.701227540848777,
+    "answer": "b2b4b610b8071cbac99b8c0c27cc2b44b086980d9a19d23900329c4a61b1c8a4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:25:38+00:00",
+    "job": "S3132",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fdf1d54925724b210f4e92a3abe05e956f2e967ef5b46f2e741eb5996498a47f",
+    "deadline": 165,
+    "bytes": 54895,
+    "thread_sha256": "4eac41c59d8418f11fa634322775375b10d39b02d8e4d28c3da083d7baaea350",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21161,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 172,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:10+00:00",
+    "elapsed": 31.701227540848777,
+    "answer": "b2b4b610b8071cbac99b8c0c27cc2b44b086980d9a19d23900329c4a61b1c8a4"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3132",
+    "attempt": 1,
+    "at": "2026-12-30T00:26:10+00:00",
+    "topic": "wiki/concepts/stripe-identity.md",
+    "comparison": "57db4fe090309c838e0bd5e1c53fd1c731ee4f63945f06f0098ff9eeec83d906",
+    "review": "b2b4b610b8071cbac99b8c0c27cc2b44b086980d9a19d23900329c4a61b1c8a4",
+    "reason": "Topic clear. The existing concept contains no stale actionable instruction. Both captures support the source, standalone answers and reciprocal caption. Lines 161, 205 and 233 establish the revised redaction duration, automatic cancellation condition and webhook exception. Lines 205 and 234 retain the processing restriction and explicit subscription requirement. The comparison correctly separates example and navigation edits from substantive guidance. All three current quotes match their locators, the historical material is clearly distinguished and the local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 161,
+        "text": "Redaction can take up to 7 days."
+      },
+      {
+        "line": 205,
+        "text": "Redacting a VerificationSession with `requires_input` status automatically cancels it."
+      },
+      {
+        "line": 233,
+        "text": "a session that’s in `requires_input` also moves it to `canceled`, but only `identity.verification_session.redacted` is sent."
+      }
+    ],
+    "summary": "Redacting a Stripe Identity `VerificationSession` in `requires_input` automatically cancels it and sends only `identity.verification_session.redacted`. Redaction can take up to 7 days.",
+    "details": "- Wait for `processing` to finish before requesting redaction through the Dashboard or API. Track `redaction.status` or explicitly subscribe a webhook endpoint to `identity.verification_session.redacted`. All-events subscriptions exclude it.\n- Stripe deletes personal information, removes session metadata and redacts associated reports, events and request logs. Redacted sessions remain retrievable with placeholders and cannot be updated. Deleted file contents can no longer be downloaded.",
+    "change": "November 7, 2026 documented up to 4 days for redaction, named `requires_action` for automatic cancellation and associated the `.canceled` event with both cancellation and redaction (lines 161, 205, 233). December 29, 2026 documents up to 7 days, identifies `requires_input` and clarifies that redacting a session in that state sends only `.redacted` despite the transition to `canceled` (lines 161, 205, 233). Both captures require waiting for processing to finish and explicitly subscribing to `.redacted` (lines 205, 234).",
+    "locator": "Redacting a VerificationSession, lines 154–163 and 203–205. Session events, lines 229–234.",
+    "caption": "Stripe Identity Verification Sessions API guide covering verification outcomes, retries and which webhook to expect when redacting a session in `requires_input`.",
+    "definition": "",
+    "answers": [
+      "Your integration creates a Stripe Identity `VerificationSession` for a `document` or `id_number` check and passes the server-obtained client secret only to the intended user over TLS. Keep it out of logs and URLs. After the user submits information, Stripe processes the checks and creates a `VerificationReport`. All checks passing yields `verified`. Any failed check yields `requires_input`, and a retry requires retrieving the session for a fresh URL or client secret (December 29, 2026, lines 15–18, 36–38, 78–84, 117, 139, 230–232). You can permanently cancel before `processing` or `verified`. To redact through the Dashboard or API, wait for processing to finish. Redaction can take up to 7 days and leaves the session retrievable but uneditable. Redacting in `requires_input` moves the session to `canceled` but sends only `identity.verification_session.redacted`. Track `redaction.status` or explicitly subscribe a webhook endpoint to that event because all-events subscriptions exclude it (lines 145, 154–163, 205, 233–234).",
+      "On November 7, 2026, Stripe documented up to 4 days for redaction, named `requires_action` for automatic cancellation and said cancellation or redaction sent `.canceled` (lines 161, 205, 233). On December 29, 2026, the guide gives up to 7 days and clarifies that redacting in `requires_input` moves the session to `canceled` but sends only `identity.verification_session.redacted` (lines 161, 205, 233). Both captures require waiting for `processing` to finish and explicitly subscribing a webhook endpoint to `.redacted`, which all-events subscriptions exclude (both dates, lines 205, 234). The corrected `last_error.reason` link, JSON punctuation and renamed session ID placeholders in the cancel and redact examples leave the documented handling and operations unchanged (both dates, lines 96, 117, 148, 157)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:25:16+00:00",
+    "job": "S3132",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "812b613d3c2935d14068bc9c955879bbd5d3ca78421259aa3ff2390939b8991e",
+    "deadline": 165,
+    "bytes": 47377,
+    "thread_sha256": "72a35fad0e8dad7cf45608a0f1631fd35bef04415c45b1291ff1fd77829fba0c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19299,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 842,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:38+00:00",
+    "elapsed": 22.586146207991987,
+    "answer": "c238048e3732aa75e790d66668f08c315cbd970779a7fb56cc38f04cc995b963"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:25:16+00:00",
+    "job": "S3132",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "812b613d3c2935d14068bc9c955879bbd5d3ca78421259aa3ff2390939b8991e",
+    "deadline": 165,
+    "bytes": 47377,
+    "thread_sha256": "72a35fad0e8dad7cf45608a0f1631fd35bef04415c45b1291ff1fd77829fba0c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19299,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 842,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:38+00:00",
+    "elapsed": 22.586146207991987,
+    "answer": "c238048e3732aa75e790d66668f08c315cbd970779a7fb56cc38f04cc995b963"
+  },
+  "source/approved.json": {
+    "job": "S3132",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3132",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Identity VerificationSession lifecycle\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/identity/verification-sessions\"\nraw_files:\n  - \"stripe-identity-verification-sessions-2026-12-29.md\"\n  - \"stripe-identity-verification-sessions-2026-11-07.md\"\ntags: [stripe, identity, verification-sessions, webhooks]\n---\n\n## December 29, 2026 · The Verification Sessions API\n\nRedacting a Stripe Identity `VerificationSession` in `requires_input` automatically cancels it and sends only `identity.verification_session.redacted`. Redaction can take up to 7 days.\n\n- Wait for `processing` to finish before requesting redaction through the Dashboard or API. Track `redaction.status` or explicitly subscribe a webhook endpoint to `identity.verification_session.redacted`. All-events subscriptions exclude it.\n- Stripe deletes personal information, removes session metadata and redacts associated reports, events and request logs. Redacted sessions remain retrievable with placeholders and cannot be updated. Deleted file contents can no longer be downloaded.\n\nNovember 7, 2026 documented up to 4 days for redaction, named `requires_action` for automatic cancellation and associated the `.canceled` event with both cancellation and redaction (lines 161, 205, 233). December 29, 2026 documents up to 7 days, identifies `requires_input` and clarifies that redacting a session in that state sends only `.redacted` despite the transition to `canceled` (lines 161, 205, 233). Both captures require waiting for processing to finish and explicitly subscribing to `.redacted` (lines 205, 234).\n\nEvidence — [[raw/stripe-identity-verification-sessions-2026-12-29|The Verification Sessions API, December 29]] · Redacting a VerificationSession, lines 154–163 and 203–205. Session events, lines 229–234.\n\nRelated — [[stripe]] · [[stripe-identity]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Identity VerificationSession lifecycle\n\n### Create, present and retry a session\n\nThe November 7, 2026 guide walks through document and ID-number checks. Save the VerificationSession ID and try to reuse it if the user resumes an interrupted verification. The guide recommends a creation idempotency key, typically based on an application reference, to avoid duplicates. Retrieve the session-specific `client_secret` on the server and expose it only to the intended user over TLS. Keep the secret out of logs and URLs (raw lines 5–78).\n\nSubmission and processing update the status and create a VerificationReport. The guide says this usually takes a few minutes. When all checks pass, the session becomes `verified` and you can expand `verified_outputs`. If a check fails, the guide describes `requires_input`, with `last_error.code` for application handling and `last_error.reason` for a user-facing description. Retrieve the same VerificationSession for a fresh URL or client secret before retrying (raw lines 80–141).\n\n### Cancel and redact\n\nCancellation permanently disables further submissions and sets `status=canceled`. The guide says to cancel before `processing` or `verified`. The separate [[source-stripe-api-identity-verification-sessions-cancel#Overview|Cancel API reference]] specifically describes cancellation from `requires_input` (primary raw lines 143–150 and [[raw/stripe-api-identity-verification-sessions-cancel-2026-11-07|Cancel API capture]] raw lines 5–9).\n\nRedact a session from the Dashboard or API. Wait if the session is processing. The guide says redaction can take up to four days and tracks completion in the separate `redaction.status` field. A redacted session remains retrievable with placeholders where personal values were removed and can no longer be updated. Redaction removes Session metadata, redacts associated VerificationReports, Events and Request Logs, and prevents File downloads once the contents have been deleted. Before redaction, metadata can associate internal application references with the Session. It is visible in Dashboard and common reports and is excluded from customer display and check decisions. The guide recommends keeping sensitive information such as PII and ID numbers out of Session metadata (raw lines 152–221).\n\nThe guide names `requires_action` for automatic cancellation on redaction. The REST Session Object lists `requires_input`, `processing`, `verified` and `canceled`, leaving that wording unresolved (primary raw line 205 and [[raw/stripe-api-identity-verification-sessions-object-2026-11-07|Session Object capture]] raw lines 78–91). The guide's redacted example shows `status=verified` and `redaction.status=redacted` together. It illustrates some placeholder values and leaves the exact shape of other redacted responses open (raw lines 161–201).\n\n### Session events\n\nThe table lists the `identity.verification_session` events ending in `.created`, `.processing`, `.verified`, `.requires_input`, `.canceled` and `.redacted`. It associates `.canceled` with cancel or redact, while the fixture shown above keeps a verified Session status after redaction. The guide requires an explicit webhook subscription to the exact `.redacted` event. An all-events endpoint does not include it (raw lines 171–181 and 223–238).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#api/identity|Identity API index]]\n- [[source-stripe-api-identity-verification-sessions-object#Status and results|VerificationSession status and results]]\n- [[source-stripe-api-identity-verification-sessions-retrieve#Overview|Retrieve fresh Session credentials]]\n- [[source-stripe-api-identity-verification-sessions-redact#Eligibility and completion|Redaction eligibility and completion]]\n- [[source-stripe-identity-access-verification-results#November 2026 accessing Stripe Identity verification results|Sensitive verification results]] and [[source-stripe-identity-handle-verification-outcomes#Verification events and result handling|Webhook outcome handling]]\n- [Verify identity documents](https://docs.stripe.com/identity/verify-identity-documents.md)\n\n## Raw Sources\n\n- [[raw/stripe-identity-verification-sessions-2026-12-29|December 29, 2026 · The Verification Sessions API]]\n\n- [[raw/stripe-identity-verification-sessions-2026-11-07|November 2026 Stripe VerificationSession lifecycle guide]]\n",
+      "quotes": [
+        {
+          "text": "Redaction can take up to 7 days.",
+          "location": "L161"
+        },
+        {
+          "text": "Redacting a VerificationSession with `requires_input` status automatically cancels it.",
+          "location": "L205"
+        },
+        {
+          "text": "a session that’s in `requires_input` also moves it to `canceled`, but only `identity.verification_session.redacted` is sent.",
+          "location": "L233"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3132-route",
+            "target_path": "wiki/concepts/stripe-identity.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-identity-verification-sessions#December 29, 2026 · The Verification Sessions API|The Verification Sessions API]] — Stripe Identity Verification Sessions API guide covering verification outcomes, retries and which webhook to expect when redacting a session in `requires_input`.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-identity-verification-sessions-2026-12-29.md",
+      "raw_sha256": "33c8d8cdad28ca1351d55501a748d3fd07746a8c3535101d316d148ea4242089",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 161,
+          "text": "Redaction can take up to 7 days."
+        },
+        {
+          "line": 205,
+          "text": "Redacting a VerificationSession with `requires_input` status automatically cancels it."
+        },
+        {
+          "line": 233,
+          "text": "a session that’s in `requires_input` also moves it to `canceled`, but only `identity.verification_session.redacted` is sent."
+        }
+      ],
+      "summary": "Redacting a Stripe Identity `VerificationSession` in `requires_input` automatically cancels it and sends only `identity.verification_session.redacted`. Redaction can take up to 7 days.",
+      "details": "- Wait for `processing` to finish before requesting redaction through the Dashboard or API. Track `redaction.status` or explicitly subscribe a webhook endpoint to `identity.verification_session.redacted`. All-events subscriptions exclude it.\n- Stripe deletes personal information, removes session metadata and redacts associated reports, events and request logs. Redacted sessions remain retrievable with placeholders and cannot be updated. Deleted file contents can no longer be downloaded.",
+      "change": "November 7, 2026 documented up to 4 days for redaction, named `requires_action` for automatic cancellation and associated the `.canceled` event with both cancellation and redaction (lines 161, 205, 233). December 29, 2026 documents up to 7 days, identifies `requires_input` and clarifies that redacting a session in that state sends only `.redacted` despite the transition to `canceled` (lines 161, 205, 233). Both captures require waiting for processing to finish and explicitly subscribing to `.redacted` (lines 205, 234).",
+      "locator": "Redacting a VerificationSession, lines 154–163 and 203–205. Session events, lines 229–234.",
+      "caption": "Stripe Identity Verification Sessions API guide covering verification outcomes, retries and which webhook to expect when redacting a session in `requires_input`.",
+      "definition": "",
+      "answers": [
+        "Your integration creates a Stripe Identity `VerificationSession` for a `document` or `id_number` check and passes the server-obtained client secret only to the intended user over TLS. Keep it out of logs and URLs. After the user submits information, Stripe processes the checks and creates a `VerificationReport`. All checks passing yields `verified`. Any failed check yields `requires_input`, and a retry requires retrieving the session for a fresh URL or client secret (December 29, 2026, lines 15–18, 36–38, 78–84, 117, 139, 230–232). You can permanently cancel before `processing` or `verified`. To redact through the Dashboard or API, wait for processing to finish. Redaction can take up to 7 days and leaves the session retrievable but uneditable. Redacting in `requires_input` moves the session to `canceled` but sends only `identity.verification_session.redacted`. Track `redaction.status` or explicitly subscribe a webhook endpoint to that event because all-events subscriptions exclude it (lines 145, 154–163, 205, 233–234).",
+        "On November 7, 2026, Stripe documented up to 4 days for redaction, named `requires_action` for automatic cancellation and said cancellation or redaction sent `.canceled` (lines 161, 205, 233). On December 29, 2026, the guide gives up to 7 days and clarifies that redacting in `requires_input` moves the session to `canceled` but sends only `identity.verification_session.redacted` (lines 161, 205, 233). Both captures require waiting for `processing` to finish and explicitly subscribing a webhook endpoint to `.redacted`, which all-events subscriptions exclude (both dates, lines 205, 234). The corrected `last_error.reason` link, JSON punctuation and renamed session ID placeholders in the cancel and redact examples leave the documented handling and operations unchanged (both dates, lines 96, 117, 148, 157)."
+      ]
+    },
+    "review": {
+      "job_id": "S3132",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept contains no stale actionable instruction. Both captures support the source, standalone answers and reciprocal caption. Lines 161, 205 and 233 establish the revised redaction duration, automatic cancellation condition and webhook exception. Lines 205 and 234 retain the processing restriction and explicit subscription requirement. The comparison correctly separates example and navigation edits from substantive guidance. All three current quotes match their locators, the historical material is clearly distinguished and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3132-route"
+      ]
+    },
+    "review_sha256": "b2b4b610b8071cbac99b8c0c27cc2b44b086980d9a19d23900329c4a61b1c8a4",
+    "worker_sha256": "c238048e3732aa75e790d66668f08c315cbd970779a7fb56cc38f04cc995b963",
+    "baseline": "83059f1ad0b939a6c74dcf7b7bf3620506e3592ce04f5f1dba2de87eca09d86a"
+  }
+}

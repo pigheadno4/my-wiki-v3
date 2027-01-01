@@ -2,14 +2,30 @@
 title: "Stripe — Receipts and Paid Invoices"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/receipts"
 raw_files:
+  - "stripe-receipts-2026-12-29.md"
   - "stripe-receipts-2026-11-07.md"
   - "stripe-receipts-2026.md"
 tags: [stripe, receipts, refunds, invoices, connect, payment-links, checkout]
 ---
+
+## December 29, 2026 · Receipts and paid invoices
+
+Stripe creates receipts for successful payments and refunds, but email delivery depends on the recipient, payment mode and settings. For a paid invoice, the PDF shows the payment date as the due date. Send the customer the receipt to show payment.
+
+- For Connect direct charges, platforms sending their own receipts must omit the payment’s receipt email and ensure **Successful payments** is off on the connected account. Dashboard users on that account can change the setting themselves.
+- Stripe adds a donation disclosure by default to emailed payment receipts for US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal business name and EIN. Only eligible accounts see the opt-out under **Customer emails**. Changes leave previously emailed receipts intact, while Dashboard **View receipt** uses current details and settings even for earlier payments.
+
+On 2026-11-07, the guide described paid invoice creation, required business details and Connect settings ownership (lines 73–90, 185–194, 209–221). On 2026-12-29, it added the invoice PDF date explanation, nonprofit disclosure rules and instructions to prevent duplicate direct-charge emails (lines 81, 194–209, 238–250). The branding table was reformatted without changing image requirements (November lines 165–174, December lines 167–174).
+
+Evidence — [[raw/stripe-receipts-2026-12-29|Receipts and paid invoices, December 29]] · Paid invoice receipts, lines 73–116. Donation disclosure, lines 194–209. Connect receipts and Stop Stripe receipt emails for direct charges, lines 226–250.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -66,6 +82,8 @@ The November guide shows a platform passing `receipt_email` at PaymentIntent cre
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-receipts-2026-12-29|December 29, 2026 · Receipts and paid invoices]]
 
 - [[raw/stripe-receipts-2026-11-07|2026-11-07 Stripe receipts and paid invoices guide]] — full capture with receipt eligibility, paid invoices, language and settings
 - [[raw/stripe-receipts-2026|2026-05-11 Stripe receipts and paid invoices guide]] — full earlier capture with Charge, invoice, refund, test and Connect guidance

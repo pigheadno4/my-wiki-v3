@@ -1,0 +1,40 @@
+--- raw/stripe-connect-top-ups-with-payment-method-2026-11-07.md
++++ raw/stripe-connect-top-ups-with-payment-method-2026-12-29.md
+@@ -1,10 +1,6 @@
+ # Adding funds to your platform balance with payment method
+ 
+-## Overview
+-
+-We provide platforms with several money movement APIs to manage users’ funds. To fund a merchant balance, platforms can create a top-up to pull funds from a user’s external bank account by providing a payment method.
+-
+-This guide describes how to create a payment method with an external bank account and add funds to the merchant balance with the payment method.
++Create a payment method with an external US bank account, then use it to create a top-up that pulls funds from that account into your merchant balance.
+ 
+ ## SetupIntents and PaymentMethods 
+ 
+@@ -64,7 +60,7 @@
+   -d attach_to_self=true \
+   -d "flow_directions[]=inbound" \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d payment_method={{DEFAULT_BANK_ACCOUNT_ID}} \
++  -d "payment_method={{DEFAULT_BANK_ACCOUNT_ID}}" \
+   -d "mandate_data[customer_acceptance][type]=offline" \
+   -d confirm=true \
+   --data-urlencode "return_url=https://example.com/return"
+@@ -92,14 +88,14 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=2000 \
+   -d currency=usd \
+-  -d payment_method=pm_123 \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "description=Top-up for week of May 31" \
+   -d "statement_descriptor=Weekly top-up"
+ ```
+ 
+ When you transfer funds, a statement descriptor appears on your banking statement for the transaction. The default statement descriptor is “top-up.” You can customize the statement descriptor and internal description for the top-up.
+ 
+-### Testing top-ups 
++### Test top-ups 
+ 
+ To test your integration end-to-end, we recommend using the [SetupIntents API](https://docs.stripe.com/connect/top-ups-with-payment-method.md#setup-intents-payment-methods) in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes) environment to create a PaymentMethod, then passing that PaymentMethod into a top-up creation request. Valid PaymentMethods result in `succeeded` top-ups, while invalid PaymentMethods (for example, PaymentMethods of unsupported types, or PaymentMethods that aren’t set up for inbound flows) display the same errors in live mode.
+ 

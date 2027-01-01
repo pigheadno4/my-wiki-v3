@@ -1,0 +1,77 @@
+{
+  "job_id": "data-query-connect-data",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/query-connect-data",
+  "raw_path": "raw/stripe-data-query-connect-data-2026-11-07.md",
+  "raw_sha256": "029ff9f9cc1dfa43783b060a62983c9470914117631dea9eef5cd1dd20106b32",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 164
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Use Sigma and Data Pipeline to retrieve platform-controlled connected account information.",
+      "location": "raw/stripe-data-query-connect-data-2026-11-07.md:7"
+    },
+    {
+      "text": "requirements_currently_due != ''",
+      "location": "raw/stripe-data-query-connect-data-2026-11-07.md:69"
+    },
+    {
+      "text": "are comma-separated lists of requirements on the account.",
+      "location": "raw/stripe-data-query-connect-data-2026-11-07.md:79"
+    },
+    {
+      "text": "Each Connect-specific table has an additional `account` column containing the identifier of a connected account.",
+      "location": "raw/stripe-data-query-connect-data-2026-11-07.md:94"
+    },
+    {
+      "text": "Both the `charges` and `transfers` table include a `transfer_group` column.",
+      "location": "raw/stripe-data-query-connect-data-2026-11-07.md:164"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23, PSP Indexes and Companies",
+      "finding": "The root catalog routes Stripe documentation through the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1383–1386, 4405 and 4730–4734",
+      "finding": "Routes Sigma Scheduled Query Runs, Connect charge types and Financial Reporting, with no dedicated Connect Sigma schema route in those entries."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "lines 38–46, Related routes",
+      "finding": "Points to Sigma Scheduled Query Run as a distinct resource, without a platform-controlled query schema guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "lines 25–42, Direct and indirect charges",
+      "finding": "Explains charge ownership and transfer structure, without the Sigma/Data Pipeline joins."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-handle-verification-updates.md",
+      "scope": "lines 12–25, lifecycle and collection",
+      "finding": "Provides verification operational context, distinct from reporting columns."
+    }
+  ],
+  "findings": [
+    "Platform-wide Sigma/Data Pipeline Connect tables, account key, requirement lists and charge-flow joins form a durable lookup.",
+    "Some examples diverge from surrounding prose or rows; preserve printed filters/limits as samples and distinguish reporting from API disable diagnosis."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Current charge ownership, verification and scheduled-run routes lack the distinct Connect dataset and join choices.",
+  "proposed_routing": "Create wiki/sources/source-stripe-data-query-connect-data.md indexed alongside Connect payment and payout operations and cross-linked from wiki/concepts/stripe-financial-reporting.md#Related routes and wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges.",
+  "uncertainties": [
+    "The five-account query filters payouts_enabled but no disabled reason. The requirements sample filters nonempty current requirements yet shows blank current values; it neither proves a future-only selection nor a disablement diagnosis.",
+    "The across-account balance transaction prose says ten while SQL says LIMIT 5; destination prose mentions resulting payment while the displayed SELECT omits a separate payment column."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/query-connect-data describes platform-wide Sigma and Data Pipeline reporting and says Connect-specific schema groups are displayed for Connect platforms. connected_accounts contains account-level attributes and current/future requirement columns, including comma-separated past due, currently due, eventually due and pending-verification lists. The payout-disabled sample filters US individuals and payouts_enabled=false without checking a disable reason. The upcoming-requirements example selects both current and future columns, filters nonempty current requirement text, and nevertheless shows blank current values in sample rows (raw lines 5-17, 19-56, 58-86). Connected-account transaction and subscription tables use connected_account_ and have an account ID column useful in joins. The balance-transaction example's prose says ten but its SQL limits five (raw lines 88-118). Direct charges live on the connected account and use Connect-specific tables. Destination charges live on the platform and create a transfer and a payment on the connected account. The SQL matches charges.transfer_id with transfers.id; the sample SELECT lacks a distinct payment column mentioned by prose. Separate charges and transfers remain on the platform side and can use transfer_group, with resulting payment, transfer and group information in connected_account_charges (raw lines 122-164). The capture does not establish actual query results or verification or transfer outcome.",
+    "Q2": "Select source_required for https://docs.stripe.com/data/query-connect-data. Index a dated platform-controlled Connect data entry under Connect payment and payout operations, cross-linked from Financial Reporting #Related routes and Connect Charge Types #Direct and indirect charges. Existing pages cover charge ownership, lifecycle and report resources, while this primary adds reporting schema, exact charge joins and current/future column shape (raw lines 54-94, 126-164). The API documentation, transaction/subscription guides and query template links provide navigation (raw lines 15, 56, 88-92, 120-134). Preserve the printed SQL and result/prose mismatches, and reporting versus operational account state (raw lines 17-42, 58-86, 96-118, 134-158)."
+  }
+}

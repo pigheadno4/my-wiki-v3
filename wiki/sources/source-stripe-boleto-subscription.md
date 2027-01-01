@@ -2,14 +2,31 @@
 title: "Stripe: Use Boleto with Subscriptions"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/boleto/set-up-subscription"
 raw_files:
+  - "stripe-payments-boleto-set-up-subscription-2026-12-29.md"
   - "stripe-payments-boleto-set-up-subscription-2026-11-07.md"
   - "stripe-boleto-subscription-2025.md"
 tags: [stripe, vouchers, boleto, brazil, brl, subscriptions, recurring, send-invoice, charge-automatically, tax-id]
 ---
+
+## December 29, 2026 · Use Boleto with subscriptions
+
+Stripe documents how to bill subscriptions with Boleto in Brazil. With `charge_automatically`, Stripe emails a voucher each cycle and the customer still has to pay it.
+
+- Enable Boleto and the Stripe-hosted confirmation link before integration. With `send_invoice`, the customer reenters their full name, address and tax ID each period. The invoice requires a due date. Voucher expiration defaults to three days and can fall before or after that date (2026-12-29 lines 11–25).
+- Choose `charge_automatically` when the customer has already chosen Boleto and your business has their full name, address and tax ID. Attach the Boleto PaymentMethod and set it as the billing default. Use `customer_account` and `configuration.customer.billing.default_payment_method` for customer-configured Accounts v2, or `customer` and `invoice_settings.default_payment_method` for Customers v1. The invoice has no due date. The customer must pay each voucher (2026-12-29 lines 23–25, 75, 152–217).
+- The subscription examples use a recurring price. The generic USD price example omits a recurring interval and does not establish USD support for Boleto. The generic cancellation menu likewise does not establish Boleto refund support (2026-12-29 lines 258–276, 308, 332–382).
+
+On 2026-11-07, Stripe described Accounts v2 as generally available for Connect users and in public preview for others. The account examples used `2026-10-28.preview` (lines 81–85, 102, 133, 203). On 2026-12-29, Stripe also listed Global Payouts under general availability and showed `2026-12-16.preview` (lines 77–81, 98, 129, 199). Preview users still need to specify a preview version. The collection choices and subscription request parameters remain unchanged (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382).
+
+Evidence — [[raw/stripe-payments-boleto-set-up-subscription-2026-12-29|Use Boleto with subscriptions, December 29]] · 2026-12-29 lines 11–25 cover enablement and collection, 71–109 and 152–217 cover Accounts v2 access and payment method setup, 258–276 cover pricing, 300–320 cover cancellation, and 322–433 cover subscriptions, Checkout and schedules.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -41,6 +58,8 @@ The May 2026 `send_invoice` Node example explicitly set `payment_settings.paymen
 - [[source-stripe-boleto-invoices]] — invoice collection and active voucher payment
 
 ## Raw Sources
+
+- [[raw/stripe-payments-boleto-set-up-subscription-2026-12-29|December 29, 2026 · Use Boleto with subscriptions]]
 
 - [[raw/stripe-payments-boleto-set-up-subscription-2026-11-07|2026-11-07 full Boleto subscription guide]] — current captured page, 441 lines
 - [[raw/stripe-boleto-subscription-2025|2026-05-07 Boleto subscription guide]] — earlier captured page, 417 lines; preserves the Customer v1 Node examples and explicit card/Boleto method list

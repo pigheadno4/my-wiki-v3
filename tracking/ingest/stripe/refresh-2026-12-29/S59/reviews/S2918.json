@@ -1,0 +1,318 @@
+{
+  "source/1/checks.json": {
+    "job": "S2918",
+    "stage": "source",
+    "raw_sha256": "3c3a69992042b9eb3bd3576f1eb09d2718152d85d4f5d196ee40ae106969c767",
+    "result_sha256": "8872ccf9dc1456c92908f22598e30d94e98ce1d1095c1066b307f89e38eef0f2",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2918",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-data-connect-analytical-data-merchants.md",
+    "canonical_url": "https://docs.stripe.com/data/connect-analytical-data/merchants",
+    "raw_path": "raw/stripe-data-connect-analytical-data-merchants-2026-12-29.md",
+    "raw_sha256": "3c3a69992042b9eb3bd3576f1eb09d2718152d85d4f5d196ee40ae106969c767",
+    "concept": "stripe-connect-analytics",
+    "source_baseline": "3c9ab7d45db1144e46f4413ac25f20f55ea72499efdf47e41120cc9a6ceaf1f0",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2918",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Stripe Connect Analytical Merchants Data\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/connect-analytical-data/merchants\"\nraw_files:\n  - \"stripe-data-connect-analytical-data-merchants-2026-12-29.md\"\n  - \"stripe-data-connect-analytical-data-merchants-2026-11-07.md\"\ntags: [stripe, connect, merchants, sigma]\n---\n\n## December 29, 2026 · Query connected account data\n\nPlatforms can query `connect_merchants` for connected accounts’ current configuration, connection status, onboarding milestones and first financial activity. The December segmentation example now uses the same four behavior column names as the schema, which restricts those columns to controlling platforms.\n\n- The table covers active and disconnected relationships for all v1 `Accounts` and v2 `Accounts` with the `merchant` configuration. It has one row per `connected_account_merchant_id` and approximately T-1 day freshness. Only controlling platforms can also see `identity__legal_entity_type`.\n- Compare milestones from the latest applicable coverage start. Coverage begins in May 2025 for `completed_onboarding_at`, December 2025 for `capabilities_fully_enabled_at` and April 2026 for `last_visited_onboarding_step_at`. Earlier `NULL` values mean Stripe didn’t capture the event. The starter query’s December 2025 start filter excludes null starts, so its `NOT_STARTED` branch cannot appear in the results.\n\nOn November 7, 2026, the schema used `connect_controller_losses_payments` and `connect_controller_requirement_collection`. The segmentation example used those names but differed from the schema on fees and Dashboard access (lines 84–103, 189–207). On December 29, 2026, the schema and example both use `responsibilities_losses_collector` and `responsibilities_requirement_collector`. The example also replaces `connect_controller_fees_payer` and `connect_controller_dashboard_type` with the existing schema names `responsibilities_fee_collector` and `dashboard` (lines 84–93, 179–197). Controlling-platform access and the example’s active-connection filter are unchanged. The captures establish documentation changes only.\n\nEvidence — [[raw/stripe-data-connect-analytical-data-merchants-2026-12-29|Query connected account data, December 29]] · Before you begin, lines 19–31. Account behavior configuration columns, lines 84–93. Segment accounts by configured behavior, lines 179–197.\n\nRelated — [[stripe]] · [[stripe-connect-analytics]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect analytical merchants data\n\nThe November 7, 2026 [[stripe|Stripe]] guide defines `connect_merchants` as a wide current-state dimension for active and disconnected platform relationships. It includes all v1 Accounts and v2 Accounts with the `merchant` configuration. The documented grain is one row per `connected_account_merchant_id`, with approximately T−1 day freshness. [Account scope, grain and freshness](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L7-L23) · [Current-state dimension](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L60-L62)\n\n### Interpret connection and milestone fields\n\nThe table records platform and connected-account IDs, connection and disconnection timestamps, and current active status. A null `connected_at` can represent onboarding started before the relationship completed. `capability_summary_status` can be undetermined. Legal entity type and the behavior fields are visible to controlling platforms only. The behavior fields document fee, loss and requirement-collection responsibilities and, separately, which Stripe Dashboard the account can access. [Identity and visibility](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L64-L103)\n\nFor milestone comparisons, use the latest coverage start among the milestones involved. `completed_onboarding_at` is available from May 2025, `capabilities_fully_enabled_at` from December 2025, and `last_visited_onboarding_step_at` from April 2026. Before coverage, null can indicate that the event was not captured. The table describes first occurrences for onboarding milestones and their device and surface data, with `last_visited_onboarding_step_at` expressly giving the most recent step event. Activation fields record the first card payment, first non-card payment and first payout through the platform. [Historical coverage](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L25-L31) · [Onboarding and activation fields](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L105-L134)\n\n### Read the sample cohorts and joins at their actual scope\n\n- The starter derives `NOT_STARTED`, but the printed `WHERE started_onboarding_at >= TIMESTAMP '2025-12-01 00:00:00'` excludes rows with a null start. The later funnel and activation examples add active-connection filters and use the December 2025 cohort boundary for milestone comparisons. [Starter SQL](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L33-L58) · [Funnel and activation examples](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L136-L187)\n- In the segmentation example, the query uses `connect_controller_fees_payer` and `connect_controller_dashboard_type`. The schema table instead prints `responsibilities_fee_collector` and `dashboard`. Keep both as captured and check the available schema before using the sample. The guide leaves their alias relationship unspecified. [Behavior column names](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L84-L103) · [Segmentation SQL](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L189-L207)\n- The financial-summary example joins `connect_merchants` to `account_financial_summary_hourly` on both `platform_merchant_id` and `connected_account_merchant_id`. That join expresses the relationship scope separately from the merchant table's stated row grain. [Joined account and monthly financial example](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L209-L232)\n\n## Related Pages\n\n- [[source-stripe-data-connect-analytical-data#November 2026 Connect analytical data overview|Connect analytical datasets]]\n- [[source-stripe-data-connect-analytical-data-financial-summary#November 2026 Connect analytical financial summary|Connect analytical financial summary]]\n- [[source-stripe-connect-dashboard-onboarding-insights#Cohort and data freshness|Dashboard onboarding cohort and freshness]]\n\n## Raw Sources\n\n- [[raw/stripe-data-connect-analytical-data-merchants-2026-12-29|December 29, 2026 · Query connected account data]]\n\n- [[raw/stripe-data-connect-analytical-data-merchants-2026-11-07|November 7, 2026 Stripe Connect analytical merchants data]]\n",
+    "quotes": [
+      {
+        "text": "One row per `connected_account_merchant_id`",
+        "location": "L21"
+      },
+      {
+        "text": "Only controlling platforms can access them.",
+        "location": "L86"
+      },
+      {
+        "text": "    responsibilities_losses_collector,",
+        "location": "L186"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2918-route",
+          "target_path": "wiki/concepts/stripe-connect-analytics.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-data-connect-analytical-data-merchants#December 29, 2026 · Query connected account data|Query connected account data]] — Query Stripe’s `connect_merchants` table for connected account milestones and status, or segment active connections by configured behavior as a controlling platform.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2918-definition",
+          "target_path": "wiki/concepts/stripe-connect-analytics.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Connect analytical data lets platforms query connected account attributes and lifecycle milestones in `connect_merchants` and join them to financial metrics using both platform and connected account IDs.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-data-connect-analytical-data-merchants-2026-12-29.md",
+    "raw_sha256": "3c3a69992042b9eb3bd3576f1eb09d2718152d85d4f5d196ee40ae106969c767",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2918",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new and has no prior instructions to correct. Both captures support the source and standalone answers, including account scope, controlling-platform visibility, freshness, milestone coverage and the distinction between onboarding completion and payment readiness. November 7 lines 84–103 and 189–207 and December 29 lines 84–93 and 179–197 establish the two schema identifier changes and the correction of the fee and Dashboard example identifiers. Access restrictions and active-connection filtering remain unchanged. The starter query excludes null starts as described. All three quotes match their current locators. The reciprocal caption preserves the example scope, and December 29 lines 199–218 support the definition’s two-ID join. The local checks reported no findings. No live availability or migration is inferred.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2918-route",
+      "S2918-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:26:22+00:00",
+    "job": "S2918",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c6263aca559c937edc3774d1483a4518bc53c348fb2bdfd5acae72a01c3cbf40",
+    "deadline": 165,
+    "bytes": 51531,
+    "thread_sha256": "9b9cf1a80383de05694ff8f9422d6bb939891d6f68151fc16ee250ef14197ae1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20245,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 241,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:34+00:00",
+    "elapsed": 11.67146766697988,
+    "answer": "7e58a2f6c9c7bf9a1f264a808c81f5d6534c18103869254301fe30982b5e376b"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:26:22+00:00",
+    "job": "S2918",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c6263aca559c937edc3774d1483a4518bc53c348fb2bdfd5acae72a01c3cbf40",
+    "deadline": 165,
+    "bytes": 51531,
+    "thread_sha256": "9b9cf1a80383de05694ff8f9422d6bb939891d6f68151fc16ee250ef14197ae1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20245,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 241,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:34+00:00",
+    "elapsed": 11.67146766697988,
+    "answer": "7e58a2f6c9c7bf9a1f264a808c81f5d6534c18103869254301fe30982b5e376b"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2918",
+    "attempt": 1,
+    "at": "2026-12-30T00:26:34+00:00",
+    "topic": "wiki/concepts/stripe-connect-analytics.md",
+    "comparison": "6c25fdec82ee0f93749cb669275007a7955ea1c2c13f8ccff302b5eaea8070e2",
+    "review": "7e58a2f6c9c7bf9a1f264a808c81f5d6534c18103869254301fe30982b5e376b",
+    "reason": "Topic clear. The proposed topic is new and has no prior instructions to correct. Both captures support the source and standalone answers, including account scope, controlling-platform visibility, freshness, milestone coverage and the distinction between onboarding completion and payment readiness. November 7 lines 84–103 and 189–207 and December 29 lines 84–93 and 179–197 establish the two schema identifier changes and the correction of the fee and Dashboard example identifiers. Access restrictions and active-connection filtering remain unchanged. The starter query excludes null starts as described. All three quotes match their current locators. The reciprocal caption preserves the example scope, and December 29 lines 199–218 support the definition’s two-ID join. The local checks reported no findings. No live availability or migration is inferred.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 21,
+        "text": "One row per `connected_account_merchant_id`"
+      },
+      {
+        "line": 86,
+        "text": "Only controlling platforms can access them."
+      },
+      {
+        "line": 186,
+        "text": "    responsibilities_losses_collector,"
+      }
+    ],
+    "summary": "Platforms can query `connect_merchants` for connected accounts’ current configuration, connection status, onboarding milestones and first financial activity. The December segmentation example now uses the same four behavior column names as the schema, which restricts those columns to controlling platforms.",
+    "details": "- The table covers active and disconnected relationships for all v1 `Accounts` and v2 `Accounts` with the `merchant` configuration. It has one row per `connected_account_merchant_id` and approximately T-1 day freshness. Only controlling platforms can also see `identity__legal_entity_type`.\n- Compare milestones from the latest applicable coverage start. Coverage begins in May 2025 for `completed_onboarding_at`, December 2025 for `capabilities_fully_enabled_at` and April 2026 for `last_visited_onboarding_step_at`. Earlier `NULL` values mean Stripe didn’t capture the event. The starter query’s December 2025 start filter excludes null starts, so its `NOT_STARTED` branch cannot appear in the results.",
+    "change": "On November 7, 2026, the schema used `connect_controller_losses_payments` and `connect_controller_requirement_collection`. The segmentation example used those names but differed from the schema on fees and Dashboard access (lines 84–103, 189–207). On December 29, 2026, the schema and example both use `responsibilities_losses_collector` and `responsibilities_requirement_collector`. The example also replaces `connect_controller_fees_payer` and `connect_controller_dashboard_type` with the existing schema names `responsibilities_fee_collector` and `dashboard` (lines 84–93, 179–197). Controlling-platform access and the example’s active-connection filter are unchanged. The captures establish documentation changes only.",
+    "locator": "Before you begin, lines 19–31. Account behavior configuration columns, lines 84–93. Segment accounts by configured behavior, lines 179–197.",
+    "caption": "Query Stripe’s `connect_merchants` table for connected account milestones and status, or segment active connections by configured behavior as a controlling platform.",
+    "definition": "Stripe Connect analytical data lets platforms query connected account attributes and lifecycle milestones in `connect_merchants` and join them to financial metrics using both platform and connected account IDs.",
+    "answers": [
+      "A platform can query `connect_merchants` for current status and lifecycle dates across active and disconnected relationships involving all v1 `Accounts` and v2 `Accounts` with the `merchant` configuration. Stripe documents one row per `connected_account_merchant_id` and approximately T-1 day freshness. Only controlling platforms can see legal entity type and behavior fields, and the segmentation example selects active connections only (December 29, 2026, lines 7–23, 60–62, 81–93, 179–197). For milestone comparisons, use the latest applicable coverage start because earlier `NULL` values indicate missing history. Onboarding completion starts in May 2025, full payment capability enablement in December 2025 and most recent onboarding step in April 2026. Completing onboarding alone doesn’t establish payment readiness (lines 25–31, 111–114).",
+      "On November 7, 2026, the `connect_merchants` schema and segmentation SQL used `connect_controller_losses_payments` and `connect_controller_requirement_collection`, but the SQL used `connect_controller_fees_payer` and `connect_controller_dashboard_type` where the schema listed `responsibilities_fee_collector` and `dashboard` (lines 84–103, 189–207). On December 29, 2026, both schema and SQL use `responsibilities_losses_collector` and `responsibilities_requirement_collector`, and the SQL now matches the existing fee and Dashboard names (lines 84–93, 179–197). Both captures limit behavior fields to controlling platforms and filter the example to active connections. These edits resolve the documented mismatch without establishing a live migration or a new access requirement."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:25:39+00:00",
+    "job": "S2918",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "feee5152e99d2ca8c7415e48f8ca76fb933139d5c9b630f7e122fac6b7439c0e",
+    "deadline": 165,
+    "bytes": 43832,
+    "thread_sha256": "8c0a218e02242ae7afe2396f12d545aa1b7c870dea7ef1871774ecd7805e2cae",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18410,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 868,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:22+00:00",
+    "elapsed": 43.74357633292675,
+    "answer": "8af3ec938d8b136e6f9337ababa27a02cc5b178e75fc903724bf0472ba691721"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:25:39+00:00",
+    "job": "S2918",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "feee5152e99d2ca8c7415e48f8ca76fb933139d5c9b630f7e122fac6b7439c0e",
+    "deadline": 165,
+    "bytes": 43832,
+    "thread_sha256": "8c0a218e02242ae7afe2396f12d545aa1b7c870dea7ef1871774ecd7805e2cae",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18410,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 868,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:22+00:00",
+    "elapsed": 43.74357633292675,
+    "answer": "8af3ec938d8b136e6f9337ababa27a02cc5b178e75fc903724bf0472ba691721"
+  },
+  "source/approved.json": {
+    "job": "S2918",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2918",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Stripe Connect Analytical Merchants Data\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/connect-analytical-data/merchants\"\nraw_files:\n  - \"stripe-data-connect-analytical-data-merchants-2026-12-29.md\"\n  - \"stripe-data-connect-analytical-data-merchants-2026-11-07.md\"\ntags: [stripe, connect, merchants, sigma]\n---\n\n## December 29, 2026 · Query connected account data\n\nPlatforms can query `connect_merchants` for connected accounts’ current configuration, connection status, onboarding milestones and first financial activity. The December segmentation example now uses the same four behavior column names as the schema, which restricts those columns to controlling platforms.\n\n- The table covers active and disconnected relationships for all v1 `Accounts` and v2 `Accounts` with the `merchant` configuration. It has one row per `connected_account_merchant_id` and approximately T-1 day freshness. Only controlling platforms can also see `identity__legal_entity_type`.\n- Compare milestones from the latest applicable coverage start. Coverage begins in May 2025 for `completed_onboarding_at`, December 2025 for `capabilities_fully_enabled_at` and April 2026 for `last_visited_onboarding_step_at`. Earlier `NULL` values mean Stripe didn’t capture the event. The starter query’s December 2025 start filter excludes null starts, so its `NOT_STARTED` branch cannot appear in the results.\n\nOn November 7, 2026, the schema used `connect_controller_losses_payments` and `connect_controller_requirement_collection`. The segmentation example used those names but differed from the schema on fees and Dashboard access (lines 84–103, 189–207). On December 29, 2026, the schema and example both use `responsibilities_losses_collector` and `responsibilities_requirement_collector`. The example also replaces `connect_controller_fees_payer` and `connect_controller_dashboard_type` with the existing schema names `responsibilities_fee_collector` and `dashboard` (lines 84–93, 179–197). Controlling-platform access and the example’s active-connection filter are unchanged. The captures establish documentation changes only.\n\nEvidence — [[raw/stripe-data-connect-analytical-data-merchants-2026-12-29|Query connected account data, December 29]] · Before you begin, lines 19–31. Account behavior configuration columns, lines 84–93. Segment accounts by configured behavior, lines 179–197.\n\nRelated — [[stripe]] · [[stripe-connect-analytics]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect analytical merchants data\n\nThe November 7, 2026 [[stripe|Stripe]] guide defines `connect_merchants` as a wide current-state dimension for active and disconnected platform relationships. It includes all v1 Accounts and v2 Accounts with the `merchant` configuration. The documented grain is one row per `connected_account_merchant_id`, with approximately T−1 day freshness. [Account scope, grain and freshness](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L7-L23) · [Current-state dimension](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L60-L62)\n\n### Interpret connection and milestone fields\n\nThe table records platform and connected-account IDs, connection and disconnection timestamps, and current active status. A null `connected_at` can represent onboarding started before the relationship completed. `capability_summary_status` can be undetermined. Legal entity type and the behavior fields are visible to controlling platforms only. The behavior fields document fee, loss and requirement-collection responsibilities and, separately, which Stripe Dashboard the account can access. [Identity and visibility](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L64-L103)\n\nFor milestone comparisons, use the latest coverage start among the milestones involved. `completed_onboarding_at` is available from May 2025, `capabilities_fully_enabled_at` from December 2025, and `last_visited_onboarding_step_at` from April 2026. Before coverage, null can indicate that the event was not captured. The table describes first occurrences for onboarding milestones and their device and surface data, with `last_visited_onboarding_step_at` expressly giving the most recent step event. Activation fields record the first card payment, first non-card payment and first payout through the platform. [Historical coverage](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L25-L31) · [Onboarding and activation fields](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L105-L134)\n\n### Read the sample cohorts and joins at their actual scope\n\n- The starter derives `NOT_STARTED`, but the printed `WHERE started_onboarding_at >= TIMESTAMP '2025-12-01 00:00:00'` excludes rows with a null start. The later funnel and activation examples add active-connection filters and use the December 2025 cohort boundary for milestone comparisons. [Starter SQL](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L33-L58) · [Funnel and activation examples](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L136-L187)\n- In the segmentation example, the query uses `connect_controller_fees_payer` and `connect_controller_dashboard_type`. The schema table instead prints `responsibilities_fee_collector` and `dashboard`. Keep both as captured and check the available schema before using the sample. The guide leaves their alias relationship unspecified. [Behavior column names](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L84-L103) · [Segmentation SQL](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L189-L207)\n- The financial-summary example joins `connect_merchants` to `account_financial_summary_hourly` on both `platform_merchant_id` and `connected_account_merchant_id`. That join expresses the relationship scope separately from the merchant table's stated row grain. [Joined account and monthly financial example](../../raw/stripe-data-connect-analytical-data-merchants-2026-11-07.md#L209-L232)\n\n## Related Pages\n\n- [[source-stripe-data-connect-analytical-data#November 2026 Connect analytical data overview|Connect analytical datasets]]\n- [[source-stripe-data-connect-analytical-data-financial-summary#November 2026 Connect analytical financial summary|Connect analytical financial summary]]\n- [[source-stripe-connect-dashboard-onboarding-insights#Cohort and data freshness|Dashboard onboarding cohort and freshness]]\n\n## Raw Sources\n\n- [[raw/stripe-data-connect-analytical-data-merchants-2026-12-29|December 29, 2026 · Query connected account data]]\n\n- [[raw/stripe-data-connect-analytical-data-merchants-2026-11-07|November 7, 2026 Stripe Connect analytical merchants data]]\n",
+      "quotes": [
+        {
+          "text": "One row per `connected_account_merchant_id`",
+          "location": "L21"
+        },
+        {
+          "text": "Only controlling platforms can access them.",
+          "location": "L86"
+        },
+        {
+          "text": "    responsibilities_losses_collector,",
+          "location": "L186"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2918-route",
+            "target_path": "wiki/concepts/stripe-connect-analytics.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-data-connect-analytical-data-merchants#December 29, 2026 · Query connected account data|Query connected account data]] — Query Stripe’s `connect_merchants` table for connected account milestones and status, or segment active connections by configured behavior as a controlling platform.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2918-definition",
+            "target_path": "wiki/concepts/stripe-connect-analytics.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Connect analytical data lets platforms query connected account attributes and lifecycle milestones in `connect_merchants` and join them to financial metrics using both platform and connected account IDs.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-data-connect-analytical-data-merchants-2026-12-29.md",
+      "raw_sha256": "3c3a69992042b9eb3bd3576f1eb09d2718152d85d4f5d196ee40ae106969c767",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 21,
+          "text": "One row per `connected_account_merchant_id`"
+        },
+        {
+          "line": 86,
+          "text": "Only controlling platforms can access them."
+        },
+        {
+          "line": 186,
+          "text": "    responsibilities_losses_collector,"
+        }
+      ],
+      "summary": "Platforms can query `connect_merchants` for connected accounts’ current configuration, connection status, onboarding milestones and first financial activity. The December segmentation example now uses the same four behavior column names as the schema, which restricts those columns to controlling platforms.",
+      "details": "- The table covers active and disconnected relationships for all v1 `Accounts` and v2 `Accounts` with the `merchant` configuration. It has one row per `connected_account_merchant_id` and approximately T-1 day freshness. Only controlling platforms can also see `identity__legal_entity_type`.\n- Compare milestones from the latest applicable coverage start. Coverage begins in May 2025 for `completed_onboarding_at`, December 2025 for `capabilities_fully_enabled_at` and April 2026 for `last_visited_onboarding_step_at`. Earlier `NULL` values mean Stripe didn’t capture the event. The starter query’s December 2025 start filter excludes null starts, so its `NOT_STARTED` branch cannot appear in the results.",
+      "change": "On November 7, 2026, the schema used `connect_controller_losses_payments` and `connect_controller_requirement_collection`. The segmentation example used those names but differed from the schema on fees and Dashboard access (lines 84–103, 189–207). On December 29, 2026, the schema and example both use `responsibilities_losses_collector` and `responsibilities_requirement_collector`. The example also replaces `connect_controller_fees_payer` and `connect_controller_dashboard_type` with the existing schema names `responsibilities_fee_collector` and `dashboard` (lines 84–93, 179–197). Controlling-platform access and the example’s active-connection filter are unchanged. The captures establish documentation changes only.",
+      "locator": "Before you begin, lines 19–31. Account behavior configuration columns, lines 84–93. Segment accounts by configured behavior, lines 179–197.",
+      "caption": "Query Stripe’s `connect_merchants` table for connected account milestones and status, or segment active connections by configured behavior as a controlling platform.",
+      "definition": "Stripe Connect analytical data lets platforms query connected account attributes and lifecycle milestones in `connect_merchants` and join them to financial metrics using both platform and connected account IDs.",
+      "answers": [
+        "A platform can query `connect_merchants` for current status and lifecycle dates across active and disconnected relationships involving all v1 `Accounts` and v2 `Accounts` with the `merchant` configuration. Stripe documents one row per `connected_account_merchant_id` and approximately T-1 day freshness. Only controlling platforms can see legal entity type and behavior fields, and the segmentation example selects active connections only (December 29, 2026, lines 7–23, 60–62, 81–93, 179–197). For milestone comparisons, use the latest applicable coverage start because earlier `NULL` values indicate missing history. Onboarding completion starts in May 2025, full payment capability enablement in December 2025 and most recent onboarding step in April 2026. Completing onboarding alone doesn’t establish payment readiness (lines 25–31, 111–114).",
+        "On November 7, 2026, the `connect_merchants` schema and segmentation SQL used `connect_controller_losses_payments` and `connect_controller_requirement_collection`, but the SQL used `connect_controller_fees_payer` and `connect_controller_dashboard_type` where the schema listed `responsibilities_fee_collector` and `dashboard` (lines 84–103, 189–207). On December 29, 2026, both schema and SQL use `responsibilities_losses_collector` and `responsibilities_requirement_collector`, and the SQL now matches the existing fee and Dashboard names (lines 84–93, 179–197). Both captures limit behavior fields to controlling platforms and filter the example to active connections. These edits resolve the documented mismatch without establishing a live migration or a new access requirement."
+      ]
+    },
+    "review": {
+      "job_id": "S2918",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new and has no prior instructions to correct. Both captures support the source and standalone answers, including account scope, controlling-platform visibility, freshness, milestone coverage and the distinction between onboarding completion and payment readiness. November 7 lines 84–103 and 189–207 and December 29 lines 84–93 and 179–197 establish the two schema identifier changes and the correction of the fee and Dashboard example identifiers. Access restrictions and active-connection filtering remain unchanged. The starter query excludes null starts as described. All three quotes match their current locators. The reciprocal caption preserves the example scope, and December 29 lines 199–218 support the definition’s two-ID join. The local checks reported no findings. No live availability or migration is inferred.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2918-route",
+        "S2918-definition"
+      ]
+    },
+    "review_sha256": "7e58a2f6c9c7bf9a1f264a808c81f5d6534c18103869254301fe30982b5e376b",
+    "worker_sha256": "8af3ec938d8b136e6f9337ababa27a02cc5b178e75fc903724bf0472ba691721",
+    "baseline": "3c9ab7d45db1144e46f4413ac25f20f55ea72499efdf47e41120cc9a6ceaf1f0"
+  }
+}

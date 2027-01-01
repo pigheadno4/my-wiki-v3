@@ -1,0 +1,81 @@
+{
+  "job_id": "api-issuing-cards-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cards/update",
+  "raw_path": "raw/stripe-api-issuing-cards-update-2026-11-07.md",
+  "raw_sha256": "894fe6d0612293e13c551b4d11f8028572793502775be038200bff1aad6361ed",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 143
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided will be left unchanged.",
+      "location": "raw/stripe-api-issuing-cards-update-2026-11-07.md:7"
+    },
+    {
+      "text": "This field allows a card to be reassigned to a different financial account.",
+      "location": "raw/stripe-api-issuing-cards-update-2026-11-07.md:115"
+    },
+    {
+      "text": "If this card is being canceled because it was lost or stolen, this information should be provided as `cancellation_reason`.",
+      "location": "raw/stripe-api-issuing-cards-update-2026-11-07.md:130"
+    },
+    {
+      "text": "This status is permanent.",
+      "location": "raw/stripe-api-issuing-cards-update-2026-11-07.md:136"
+    },
+    {
+      "text": "Returns an updated Issuing `Card` object if a valid identifier was provided.",
+      "location": "raw/stripe-api-issuing-cards-update-2026-11-07.md:143"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing/Card Object matches at 524 and 859, and Treasury search",
+      "finding": "Routes risk evaluation and legacy/Connect cards without this Issuing Card mutation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 13–20",
+      "finding": "Covers issuer-side pre-authorization fraud decisions, not updating card state."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-cards-object.md",
+      "scope": "lines 15–30",
+      "finding": "Describes Card and external-account roles and a separate Connect destination deletion. This does not apply to issued-card cancellation."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cards-object-2026-11-07.md",
+      "scope": "full numbered lines 1–331 read in earlier assignment",
+      "finding": "Card object repeats status effects at 309–319 and includes a wider response cancellation_reason enum than the update input. Object schema alone does not show Financial Account reassignment."
+    }
+  ],
+  "findings": [
+    "Existing Issuing Card update changes passed values and preserves omitted fields. It documents Financial Account reassignment, spending controls, PIN and shipping as optional inputs.",
+    "Card status can be blocked from activation depending on past-due Cardholder requirements. Canceled is permanent and declines card_canceled; inactive declines card_inactive. If canceling for lost/stolen, Stripe says to provide cancellation_reason as advice.",
+    "The status field's inactive default wording must be read beside the update's unchanged-on-omission rule and metadata-only active test fixture. Do not imply omission deactivates an existing card."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The state-change consequences and Financial Account reassignment are material in an update path. Current Issuing risk and Connect Cards sources cannot answer either question for the issued card.",
+  "proposed_routing": "Add a reviewed Issuing Card update subsection under a distinct Stripe Issuing Cards route, linked from the Card status object and optionally from the index's Issuing risk route.",
+  "uncertainties": [
+    "No invalid-ID error details, account-type/reassignment availability, payout impact or runtime update tested. Nested input docs are navigation."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/issuing/cards/update documents setting provided fields on an existing Issuing Card, leaving omitted fields unchanged (raw lines 5-7). The authenticated POST /v1/issuing/cards/{id} example uses 2026-10-28.endive and updates metadata; its non-live response remains active (raw lines 9-16 and raw lines 65-85). The ID is required. Optional financial_account can reassign the card; other fields include cancellation_reason with lost/stolen, metadata, PIN, shipping and spending controls (raw lines 100-127). Activation may be blocked by past-due Cardholder requirements. Inactive and canceled decline with distinct reasons, and canceled is permanent. If canceling due to loss or theft, the page says cancellation_reason should be provided (raw lines 129-139). Keep the status field's inactive default wording separate from update omission. Returns an updated Issuing Card on valid ID (raw lines 141-143); no detailed failure code or reassignment result is shown.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/cards/update. The Stripe index links Issuing risk scoring and the separate legacy and Connect destination Card source. Neither covers how to reassign an Issuing Card's Financial Account or the irreversible card cancellation path (raw lines 114-115 and raw lines 129-139). Link a reviewed Issuing Card update route from the Issuing Card object. Preserve the difference between offered update cancellation reasons (raw lines 105-112) and response schema, the inactive-default wording versus omitted parameters (raw line 7 and raw line 130), and the shown version and metadata-only active fixture (raw lines 12-15 and raw lines 70-85). The nested update links are navigation for details and do not establish live access or a PIN/shipping update."
+  }
+}

@@ -2,14 +2,30 @@
 title: "Stripe Terminal: Apps on Devices"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/features/apps-on-devices/overview"
 raw_files:
+  - "stripe-terminal-features-apps-on-devices-overview-2026-12-29.md"
   - "stripe-terminal-features-apps-on-devices-overview-2026-11-07.md"
   - "stripe-terminal-apps-on-devices-2025.md"
 tags: [stripe, stripe-terminal, apps-on-devices, android, smartpos, aosp, connect]
 ---
+
+## December 29, 2026 · Apps on Devices
+
+Deploy an Android POS app directly to a Stripe smart reader or run a customer-facing payment app on the reader paired with a separate POS over TCP/IP. Enable Apps on Devices in the Dashboard before ordering a DevKit or uploading and deploying apps.
+
+- You need an Android POS app or resources to build one. In Terminal → Software, select **Create app**. If disabled, request access from your account manager. Connect platforms enable the feature on their platform account and can deploy only to connected accounts with `controller.is_controller` set to `true`.
+- Development and testing require a DevKit. Contact Stripe Support for orders beyond the unspecified account limit. Standard API uploads are limited to 200 MB. Uploads up to 300 MB require private-preview access, which the request form does not grant immediately. Keep app storage at 8 GB or less.
+
+November 7, 2026 directed readers to their sales representative for eligibility and pricing assessment or to the Stripe Support form for enablement if they had no sales representative. It allowed orders of up to five DevKits per user (lines 9–11, 86). December 29, 2026 gives Dashboard enablement steps, directs accounts without access to their account manager and specifies an unnumbered per-account DevKit limit (lines 25–38, 100). December names supported readers individually and adds `android.permission.MODIFY_AUDIO_SETTINGS` to the allowlist (November lines 66–72, 121–122, December lines 40–47, 137–139). Both retain the APK limits and Connect deployment test (November lines 52–56, 152, December lines 74–78, 169).
+
+Evidence — [[raw/stripe-terminal-features-apps-on-devices-overview-2026-12-29|Apps on Devices, December 29]] · December 29, 2026 lines 25–47 for enablement and readers, 56–65 for integration modes, 72–90 for uploads and storage, 92–110 for Android and DevKit constraints, 112–169 for permissions and Connect.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -46,6 +62,8 @@ Build and test, prepare for app review, submit, deploy to selected devices, then
 - [[source-stripe-terminal-apps-on-devices-submit]] — app submission route
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-features-apps-on-devices-overview-2026-12-29|December 29, 2026 · Apps on Devices]]
 
 - [[raw/stripe-terminal-features-apps-on-devices-overview-2026-11-07|November 7, 2026 Apps on Devices overview]]
 - [[stripe-terminal-apps-on-devices-2025]] — May 1, 2026 verbatim overview

@@ -1,0 +1,601 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/connected-accounts",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md",
+    "raw_sha256": "4ae1a04c843e03d10c2d7f07046b3995738d1ae648ae1cfe12ea89134c60ce7c",
+    "raw_lines": 279,
+    "complete_lines": [
+      1,
+      279
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-money-movement",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-connect-accounts-v2-connected-account-configuration",
+      "source-stripe-connect-connected-account-reserves",
+      "source-stripe-connect-manage-connected-account-payouts",
+      "source-stripe-issuing-connect-inactive-accounts-management",
+      "source-stripe-connect-dashboard-change-connected-account-owner"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "start": 1798261632.781524,
+          "end": 1798261698.19056,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 65.40903615951538,
+          "bytes": 29794,
+          "usage": {
+            "input_tokens": 19772,
+            "cached_input_tokens": 7552,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1111,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "993851ffba712fe1a3d6d7cdb4cc1e62426b775462934a14a05d1abdf38ec4d5",
+          "session_sha256": "b208fca79111439ae8f3bb1d6ce4361a63da0fb968d20b79ca20ac831f548054",
+          "answer_sha256": "4c43f0238324ac31314b78e4facef7678c2599a3cb933b7d9b424e1c918326db"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "Treasury for platforms only supports connected accounts that don’t use a Stripe-hosted dashboard and where your platform is responsible for requirements collection and loss liability, including Custom connected accounts.",
+              "location": "L15"
+            },
+            {
+              "text": "If you want to use ACH to transfer funds to or from an external account, you must also request the `us_bank_account_ach_payments` capability.",
+              "location": "L78"
+            },
+            {
+              "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+              "location": "L167"
+            },
+            {
+              "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+              "location": "L275"
+            }
+          ],
+          "title": "Working with connected accounts in Treasury for platforms legacy v1",
+          "summary": "The November 7, 2026 guide described connected account eligibility, capability requests and owner onboarding for legacy Treasury for platforms v1. Stripe warned against building a new v1 integration because it lacked many features introduced in Treasury for platforms v2 (L5–L15).",
+          "details": "- The platform needed a Connect integration. Eligible connected accounts, including qualifying Custom accounts, had no Stripe-hosted dashboard. The platform was responsible for collecting requirements, covering losses, vetting accounts for fraud, maintaining a minimum API version, communicating terms updates, handling information requests and providing support (L13–L17).\n- Stripe recommended creating sandbox accounts before live accounts. Test accounts could neither move real money nor be used in live mode. The guide showed how to supply test values to satisfy onboarding requirements for testing (L21, L137–L157).\n- Platforms could inspect existing accounts in the Dashboard or with `GET /v1/accounts`. They could request `transfers` and `treasury` at creation with `POST /v1/accounts` or later by updating the account. Requesting `treasury` added required fields. Issuing cards also required `card_issuing`, and ACH transfers to or from external accounts required `us_bank_account_ach_payments` (L19, L23–L61, L69–L78, L117–L129).\n\n> [!warning] Contradiction\n> The guide described the creation example as including all options, but the request omitted `us_bank_account_ach_payments`. The sample response showed that capability as inactive and omitted `transfers`, which the request included (L69–L110). The onboarding introduction listed only hosted and custom onboarding, while a separate section also described embedded onboarding (L135, L189–L193).\n\n- The seller or service provider had to supply the identity information in `requirements.currently_due` to enable charges, payouts and all requested financial account features. Stripe recommended hosted onboarding. Embedded onboarding used the Accounts API to generate a validated form inside the platform’s application (L131–L135, L189–L193).\n- Hosted onboarding required the platform’s brand name, color and icon. The platform created an `AccountLink` with `POST /v1/account_links` and had to redirect the authenticated user from within its application. Stripe warned against emailing, texting or otherwise sending the URL directly to the user (L159–L167).\n- For custom onboarding, the platform had to update the relevant `Account` and `Person` objects, confirm that the owner had read and accepted the Treasury for platforms Agreement, and monitor compliance changes (L161, L195–L199).\n- Both entity groups required business details and acceptance of Stripe and Treasury for platforms terms. Individuals and sole proprietorships could supply an SSN, ITIN or EIN as the entity tax ID. Companies required an EIN and the owner’s or representative’s ownership percentage. Both groups required personal details and a full SSN, or an ID document scan for non-US persons or when the SSN could not be verified (L212–L254).\n- Completion required an `account.updated` webhook confirming `treasury` was active. The example showed active `card_issuing` and `us_bank_account_ach_payments` fields only when each was requested. The guide reported onboarding in under five minutes specifically for platforms partnered with Evolve Bank & Trust (L256–L275).\n- Subsequent information requirements arising from regulatory changes appeared in `Account.requirements.eventually_due` (L277–L279).",
+          "concept_note": "Legacy Treasury for platforms v1 guide to connected account eligibility, capability requests, owner verification and onboarding completion.",
+          "warnings": [
+            "The creation request and sample response showed different capability sets (L69–L110).",
+            "The introduction listed two onboarding options, but the guide separately documented embedded onboarding (L135, L189–L193)."
+          ],
+          "concept_warning": "The legacy v1 creation examples disagreed on the capability set, and the two-option onboarding introduction omitted the separately documented embedded flow."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "start": 1798261698.194463,
+          "end": 1798261761.616829,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 63.42236590385437,
+          "bytes": 33347,
+          "usage": {
+            "input_tokens": 21136,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 251,
+            "reasoning_output_tokens": 32
+          },
+          "prompt_sha256": "9d21adba653e60e2d46adcdad5154e9e622bd8dd3611364878104c9570ba6d7a",
+          "session_sha256": "ed76a933a8185c92c38de42eda4c828dee36edf2cf393c2203214444d21bd713",
+          "answer_sha256": "e3e7fe0b4fc3051ac37ed571d210b2920b56273769b8866560819de1a0c8c2ea"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "attempt": 1,
+          "verdict": "changes_requested",
+          "reason": "The source describes when platforms could request `transfers` and `treasury` without stating that both were required for Treasury for platforms and that `transfers` was required for all connected accounts (L69–L74). A reader asking whether `transfers` could be omitted might conclude it was optional, especially because the sample response omitted it. The raw locator alone does not resolve that ambiguity in the summary. The remaining claims, warnings, quotes and proposed concept update are supported.",
+          "required_changes": [
+            "State that legacy Treasury for platforms required both `transfers` and `treasury`, with `transfers` required for all connected accounts. Preserve the distinction between mandatory capabilities and the option to request them at creation or later (L69–L74)."
+          ],
+          "review_scope": "full",
+          "retry_review_scope": "targeted",
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-account-management-connected-accounts"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Working with connected accounts in Treasury for platforms legacy v1\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/account-management/connected-accounts\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## Overview\n\nThe November 7, 2026 guide described connected account eligibility, capability requests and owner onboarding for legacy Treasury for platforms v1. Stripe warned against building a new v1 integration because it lacked many features introduced in Treasury for platforms v2 (L5–L15).\n\n## Key takeaways and detail locators\n\n- The platform needed a Connect integration. Eligible connected accounts, including qualifying Custom accounts, had no Stripe-hosted dashboard. The platform was responsible for collecting requirements, covering losses, vetting accounts for fraud, maintaining a minimum API version, communicating terms updates, handling information requests and providing support (L13–L17).\n- Stripe recommended creating sandbox accounts before live accounts. Test accounts could neither move real money nor be used in live mode. The guide showed how to supply test values to satisfy onboarding requirements for testing (L21, L137–L157).\n- Platforms could inspect existing accounts in the Dashboard or with `GET /v1/accounts`. They could request `transfers` and `treasury` at creation with `POST /v1/accounts` or later by updating the account. Requesting `treasury` added required fields. Issuing cards also required `card_issuing`, and ACH transfers to or from external accounts required `us_bank_account_ach_payments` (L19, L23–L61, L69–L78, L117–L129).\n\n> [!warning] Contradiction\n> The guide described the creation example as including all options, but the request omitted `us_bank_account_ach_payments`. The sample response showed that capability as inactive and omitted `transfers`, which the request included (L69–L110). The onboarding introduction listed only hosted and custom onboarding, while a separate section also described embedded onboarding (L135, L189–L193).\n\n- The seller or service provider had to supply the identity information in `requirements.currently_due` to enable charges, payouts and all requested financial account features. Stripe recommended hosted onboarding. Embedded onboarding used the Accounts API to generate a validated form inside the platform’s application (L131–L135, L189–L193).\n- Hosted onboarding required the platform’s brand name, color and icon. The platform created an `AccountLink` with `POST /v1/account_links` and had to redirect the authenticated user from within its application. Stripe warned against emailing, texting or otherwise sending the URL directly to the user (L159–L167).\n- For custom onboarding, the platform had to update the relevant `Account` and `Person` objects, confirm that the owner had read and accepted the Treasury for platforms Agreement, and monitor compliance changes (L161, L195–L199).\n- Both entity groups required business details and acceptance of Stripe and Treasury for platforms terms. Individuals and sole proprietorships could supply an SSN, ITIN or EIN as the entity tax ID. Companies required an EIN and the owner’s or representative’s ownership percentage. Both groups required personal details and a full SSN, or an ID document scan for non-US persons or when the SSN could not be verified (L212–L254).\n- Completion required an `account.updated` webhook confirming `treasury` was active. The example showed active `card_issuing` and `us_bank_account_ach_payments` fields only when each was requested. The guide reported onboarding in under five minutes specifically for platforms partnered with Evolve Bank & Trust (L256–L275).\n- Subsequent information requirements arising from regulatory changes appeared in `Account.requirements.eventually_due` (L277–L279).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07|treasury/connect/legacy/v1/account-management/connected-accounts · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "Treasury for platforms only supports connected accounts that don’t use a Stripe-hosted dashboard and where your platform is responsible for requirements collection and loss liability, including Custom connected accounts.",
+            "location": "L15"
+          },
+          {
+            "text": "If you want to use ACH to transfer funds to or from an external account, you must also request the `us_bank_account_ach_payments` capability.",
+            "location": "L78"
+          },
+          {
+            "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+            "location": "L167"
+          },
+          {
+            "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+            "location": "L275"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+              "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts]] — Legacy Treasury for platforms v1 guide to connected account eligibility, capability requests, owner verification and onboarding completion.\n\n> [!warning] Contradiction\n> The legacy v1 creation examples disagreed on the capability set, and the two-option onboarding introduction omitted the separately documented embedded flow. See [[source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The creation request and sample response showed different capability sets (L69–L110).",
+                "The introduction listed two onboarding options, but the guide separately documented embedded onboarding (L135, L189–L193)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md",
+        "raw_sha256": "4ae1a04c843e03d10c2d7f07046b3995738d1ae648ae1cfe12ea89134c60ce7c",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "Treasury for platforms only supports connected accounts that don’t use a Stripe-hosted dashboard and where your platform is responsible for requirements collection and loss liability, including Custom connected accounts.",
+          "line": 15
+        },
+        {
+          "text": "If you want to use ACH to transfer funds to or from an external account, you must also request the `us_bank_account_ach_payments` capability.",
+          "line": 78
+        },
+        {
+          "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+          "line": 167
+        },
+        {
+          "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+          "line": 275
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/connected-accounts",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md",
+        "raw_sha256": "4ae1a04c843e03d10c2d7f07046b3995738d1ae648ae1cfe12ea89134c60ce7c",
+        "complete_lines": [
+          1,
+          279
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-for-platforms.md",
+        "concept_sha256": "c126da16352aa6a850cbb011d100d21717eeed3a0aa09cec114ba36395655968",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    },
+    "2": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "start": 1798261761.618985,
+          "end": 1798261812.6597278,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 51.04074287414551,
+          "bytes": 35240,
+          "usage": {
+            "input_tokens": 20899,
+            "cached_input_tokens": 7552,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1042,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "951847d9497aee56c3ebda103a1bd3565700a8dfc0b570ecadb93497ffeef934",
+          "session_sha256": "141ccfcc2b078949fcfc2ce56fee0df9780fab298f5c34e13875fca8eb7a8076",
+          "answer_sha256": "50e38721367fc344fef507405d278a35c6ab95fc0c6731aaa6d42b51d4eabfe2"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "`transfers` (required for all connected accounts)",
+              "location": "L71"
+            },
+            {
+              "text": "You can update the account later to request these capabilities if you don’t do so when creating the account.",
+              "location": "L74"
+            },
+            {
+              "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+              "location": "L167"
+            },
+            {
+              "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+              "location": "L275"
+            }
+          ],
+          "title": "Working with connected accounts in Treasury for platforms legacy v1",
+          "summary": "The November 7, 2026 guide described connected account eligibility, required capabilities and owner onboarding for legacy Treasury for platforms v1. Stripe warned against building a new v1 integration because it lacked many features introduced in Treasury for platforms v2 (L5–L15).",
+          "details": "- The platform needed a Connect integration. Eligible connected accounts, including qualifying Custom accounts, had no Stripe-hosted dashboard. The platform was responsible for collecting requirements, covering losses, vetting accounts for fraud, maintaining a minimum API version, communicating terms updates, handling information requests and providing support (L13–L17).\n- Stripe recommended creating sandbox accounts before live accounts. Test accounts could neither move real money nor be used in live mode. The guide showed how to supply test values to satisfy onboarding requirements for testing (L21, L137–L157).\n- Platforms could check existing account types in the Dashboard or with `GET /v1/accounts` (L23–L61).\n- Legacy Treasury for platforms required both `transfers` and `treasury`. All connected accounts required `transfers`. Platforms could request both capabilities at creation with `POST /v1/accounts` or later by updating the account. Requesting `treasury` added required fields (L19, L69–L74, L117–L129).\n- Issuing cards also required `card_issuing`. ACH transfers to or from an external account also required `us_bank_account_ach_payments` (L76–L78).\n\n> [!warning] Contradiction\n> The guide described the creation request as including all options, but it omitted `us_bank_account_ach_payments`. The sample response showed that capability as inactive and omitted `transfers`, which the request included (L69–L110). The onboarding introduction listed only hosted and custom onboarding, while a separate section also described embedded onboarding (L135, L189–L193).\n\n- The seller or service provider had to supply the identity information in `requirements.currently_due` to enable charges, payouts and all requested financial account features. Stripe recommended hosted onboarding. Embedded onboarding used the Accounts API to generate a validated form inside the platform’s application (L131–L135, L189–L193).\n- Hosted onboarding required the platform’s brand name, color and icon. The platform created an `AccountLink` with `POST /v1/account_links` and had to redirect the authenticated user to its URL from within the platform’s application. Stripe warned against emailing, texting or otherwise sending the URL directly to the user (L159–L167).\n- For custom onboarding, the platform had to update the relevant `Account` and `Person` objects, confirm that the owner had read and accepted the Treasury for platforms Agreement, and monitor compliance changes (L161, L195–L199).\n- Both entity groups required business details and acceptance of Stripe and Treasury for platforms terms. Individuals and sole proprietorships could supply an SSN, ITIN or EIN as the entity tax ID. Companies required an EIN and the owner’s or representative’s ownership percentage. Both groups required personal details and a full SSN, or an ID document scan for non-US persons or when the SSN could not be verified (L212–L254).\n- Onboarding was complete when the platform received an `account.updated` webhook confirming that `treasury` was active. The example showed active `card_issuing` and `us_bank_account_ach_payments` fields only when each was requested. The guide reported onboarding in under five minutes specifically for platforms partnered with Evolve Bank & Trust (L256–L275).\n- Subsequent information requirements arising from regulatory changes appeared in `Account.requirements.eventually_due` (L277–L279).",
+          "concept_note": "Legacy Treasury for platforms v1 guide to connected account eligibility, required capabilities, owner verification and onboarding completion.",
+          "warnings": [
+            "The creation request and sample response showed different capability sets (L69–L110).",
+            "The introduction listed two onboarding options, but the guide separately documented embedded onboarding (L135, L189–L193)."
+          ],
+          "concept_warning": "The legacy v1 creation examples disagreed on the capability set, and the two-option onboarding introduction omitted the separately documented embedded flow."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "start": 1798261812.6634948,
+          "end": 1798261848.160148,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 35.49665307998657,
+          "bytes": 33336,
+          "usage": {
+            "input_tokens": 20653,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 176,
+            "reasoning_output_tokens": 45
+          },
+          "prompt_sha256": "13bafb1082f4581d9567ee9a65e4ac528846e1c8f0674ce76afc0d08c6dc57fa",
+          "session_sha256": "03d2f50fcabce4068915b48b4fc5d0b7368bc43c25944fd6d726af4d734df278",
+          "answer_sha256": "c193fdf49d27cda38d7b74a915559df243bb5f0432cb88e829c0fe1399ee2ba7"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "attempt": 2,
+          "verdict": "approved",
+          "reason": "The November contribution accurately reflects the complete pinned guide, preserves the legacy v1 warning and platform responsibilities, identifies both documentation discrepancies, and retains the onboarding, verification, conditional capability and bank-specific timing qualifications. The grounding quotes match the supplied evidence. The proposed concept update accurately describes the source and provides the correct reciprocal route.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-account-management-connected-accounts"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+        "attempt": 2,
+        "source_page": "---\ntitle: \"Stripe — Working with connected accounts in Treasury for platforms legacy v1\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/account-management/connected-accounts\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## Overview\n\nThe November 7, 2026 guide described connected account eligibility, required capabilities and owner onboarding for legacy Treasury for platforms v1. Stripe warned against building a new v1 integration because it lacked many features introduced in Treasury for platforms v2 (L5–L15).\n\n## Key takeaways and detail locators\n\n- The platform needed a Connect integration. Eligible connected accounts, including qualifying Custom accounts, had no Stripe-hosted dashboard. The platform was responsible for collecting requirements, covering losses, vetting accounts for fraud, maintaining a minimum API version, communicating terms updates, handling information requests and providing support (L13–L17).\n- Stripe recommended creating sandbox accounts before live accounts. Test accounts could neither move real money nor be used in live mode. The guide showed how to supply test values to satisfy onboarding requirements for testing (L21, L137–L157).\n- Platforms could check existing account types in the Dashboard or with `GET /v1/accounts` (L23–L61).\n- Legacy Treasury for platforms required both `transfers` and `treasury`. All connected accounts required `transfers`. Platforms could request both capabilities at creation with `POST /v1/accounts` or later by updating the account. Requesting `treasury` added required fields (L19, L69–L74, L117–L129).\n- Issuing cards also required `card_issuing`. ACH transfers to or from an external account also required `us_bank_account_ach_payments` (L76–L78).\n\n> [!warning] Contradiction\n> The guide described the creation request as including all options, but it omitted `us_bank_account_ach_payments`. The sample response showed that capability as inactive and omitted `transfers`, which the request included (L69–L110). The onboarding introduction listed only hosted and custom onboarding, while a separate section also described embedded onboarding (L135, L189–L193).\n\n- The seller or service provider had to supply the identity information in `requirements.currently_due` to enable charges, payouts and all requested financial account features. Stripe recommended hosted onboarding. Embedded onboarding used the Accounts API to generate a validated form inside the platform’s application (L131–L135, L189–L193).\n- Hosted onboarding required the platform’s brand name, color and icon. The platform created an `AccountLink` with `POST /v1/account_links` and had to redirect the authenticated user to its URL from within the platform’s application. Stripe warned against emailing, texting or otherwise sending the URL directly to the user (L159–L167).\n- For custom onboarding, the platform had to update the relevant `Account` and `Person` objects, confirm that the owner had read and accepted the Treasury for platforms Agreement, and monitor compliance changes (L161, L195–L199).\n- Both entity groups required business details and acceptance of Stripe and Treasury for platforms terms. Individuals and sole proprietorships could supply an SSN, ITIN or EIN as the entity tax ID. Companies required an EIN and the owner’s or representative’s ownership percentage. Both groups required personal details and a full SSN, or an ID document scan for non-US persons or when the SSN could not be verified (L212–L254).\n- Onboarding was complete when the platform received an `account.updated` webhook confirming that `treasury` was active. The example showed active `card_issuing` and `us_bank_account_ach_payments` fields only when each was requested. The guide reported onboarding in under five minutes specifically for platforms partnered with Evolve Bank & Trust (L256–L275).\n- Subsequent information requirements arising from regulatory changes appeared in `Account.requirements.eventually_due` (L277–L279).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07|treasury/connect/legacy/v1/account-management/connected-accounts · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "`transfers` (required for all connected accounts)",
+            "location": "L71"
+          },
+          {
+            "text": "You can update the account later to request these capabilities if you don’t do so when creating the account.",
+            "location": "L74"
+          },
+          {
+            "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+            "location": "L167"
+          },
+          {
+            "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+            "location": "L275"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+              "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts]] — Legacy Treasury for platforms v1 guide to connected account eligibility, required capabilities, owner verification and onboarding completion.\n\n> [!warning] Contradiction\n> The legacy v1 creation examples disagreed on the capability set, and the two-option onboarding introduction omitted the separately documented embedded flow. See [[source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The creation request and sample response showed different capability sets (L69–L110).",
+                "The introduction listed two onboarding options, but the guide separately documented embedded onboarding (L135, L189–L193)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md",
+        "raw_sha256": "4ae1a04c843e03d10c2d7f07046b3995738d1ae648ae1cfe12ea89134c60ce7c",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "`transfers` (required for all connected accounts)",
+          "line": 71
+        },
+        {
+          "text": "You can update the account later to request these capabilities if you don’t do so when creating the account.",
+          "line": 74
+        },
+        {
+          "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+          "line": 167
+        },
+        {
+          "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+          "line": 275
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/connected-accounts",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md",
+        "raw_sha256": "4ae1a04c843e03d10c2d7f07046b3995738d1ae648ae1cfe12ea89134c60ce7c",
+        "complete_lines": [
+          1,
+          279
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-for-platforms.md",
+        "concept_sha256": "c126da16352aa6a850cbb011d100d21717eeed3a0aa09cec114ba36395655968",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 2
+      }
+    },
+    "3": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "start": 1798262878.262513,
+          "end": 1798262948.306554,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 70.0440411567688,
+          "bytes": 32201,
+          "usage": {
+            "input_tokens": 20836,
+            "cached_input_tokens": 7552,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1041,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "a6fb6654bbbf43491f9b0ac4b71662e048a8f4d04f8d264cd27e6e41fb8e93fe",
+          "session_sha256": "8353ccfb84f08f42ec67178ecb9ae041b8362e670546370fde0c72b893041027",
+          "answer_sha256": "885e5e009b3be7c00977b8e5f66d25d4a0481a7adeb5436ca88c5db128d7ba04"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "`transfers` (required for all connected accounts)",
+              "location": "L71"
+            },
+            {
+              "text": "You can update the account later to request these capabilities if you don’t do so when creating the account.",
+              "location": "L74"
+            },
+            {
+              "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+              "location": "L167"
+            },
+            {
+              "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+              "location": "L275"
+            }
+          ],
+          "title": "Working with connected accounts in Treasury for platforms legacy v1",
+          "summary": "The November 7, 2026 guide described connected account eligibility, required capabilities and owner onboarding for legacy Treasury for platforms v1. Stripe warned against building a new v1 integration because it lacked many features introduced in Treasury for platforms v2 (L5–L15).",
+          "details": "- The platform needed a Connect integration. Eligible connected accounts, including qualifying Custom accounts, had no Stripe-hosted dashboard. The platform was responsible for collecting requirements, covering losses, vetting accounts for fraud, maintaining a minimum API version, communicating terms updates, handling information requests and providing support (L13–L17).\n- Stripe recommended creating sandbox accounts before live accounts. Test accounts could neither move real money nor be used in live mode. The guide showed how to supply test values to satisfy onboarding requirements for testing (L21, L137–L157).\n- Platforms could check existing account types in the Dashboard or with `GET /v1/accounts` (L23–L61).\n- Legacy Treasury for platforms required both `transfers` and `treasury`. All connected accounts required `transfers`. Platforms could request both capabilities at creation with `POST /v1/accounts` or later by updating the account. Requesting `treasury` added required fields (L19, L69–L74, L117–L129).\n- Issuing cards also required `card_issuing`. ACH transfers to or from an external account also required `us_bank_account_ach_payments` (L76–L78).\n\n> [!warning] Contradiction\n> The guide described the creation request as including all options, but it omitted `us_bank_account_ach_payments`. The sample response showed that capability as inactive and omitted `transfers`, which the request included (L69–L110). The onboarding introduction listed only hosted and custom onboarding, while a separate section also described embedded onboarding (L135, L189–L193).\n\n- The seller or service provider had to supply the identity information in `requirements.currently_due` to enable charges, payouts and all requested financial account features. Stripe recommended hosted onboarding. Embedded onboarding used the Accounts API to generate a validated form inside the platform’s application (L131–L135, L189–L193).\n- Hosted onboarding required the platform’s brand name, color and icon. The platform created an `AccountLink` with `POST /v1/account_links` and had to redirect the authenticated user to its URL from within the platform’s application. Stripe warned against emailing, texting or otherwise sending the URL directly to the user (L159–L167).\n- For custom onboarding, the platform had to update the relevant `Account` and `Person` objects, confirm that the owner had read and accepted the Treasury for platforms Agreement, and monitor compliance changes (L161, L195–L199).\n- Both entity groups required business details and acceptance of Stripe and Treasury for platforms terms. Individuals and sole proprietorships could supply an SSN, ITIN or EIN as the entity tax ID. Companies required an EIN and the owner’s or representative’s ownership percentage. Both groups required personal details and a full SSN, or an ID document scan for non-US persons or when the SSN could not be verified (L212–L254).\n- For onboarding to be complete, the platform had to receive an `account.updated` webhook confirming that `treasury` and each additionally requested capability (`card_issuing`, `us_bank_account_ach_payments`, or both) were active. The guide reported onboarding in under five minutes specifically for platforms partnered with Evolve Bank & Trust (L256–L275).\n- Subsequent information requirements arising from regulatory changes appeared in `Account.requirements.eventually_due` (L277–L279).",
+          "concept_note": "Legacy Treasury for platforms v1 guide to connected account eligibility, required capabilities, owner verification and onboarding completion.",
+          "warnings": [
+            "The creation request and sample response showed different capability sets (L69–L110).",
+            "The introduction listed two onboarding options, but the guide separately documented embedded onboarding (L135, L189–L193)."
+          ],
+          "concept_warning": "The legacy v1 creation examples disagreed on the capability set, and the two-option onboarding introduction omitted the separately documented embedded flow."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "start": 1798262948.321758,
+          "end": 1798262997.382365,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 49.060606956481934,
+          "bytes": 33395,
+          "usage": {
+            "input_tokens": 21149,
+            "cached_input_tokens": 7552,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 187,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "511fe8110c34ffde09616de400bd397013ab5940f1b67089ed9db1c5204ed2ce",
+          "session_sha256": "e28c6a037f305c1a053145e5b5e7d02dc114393758ac9bee3421de45788c2bc8",
+          "answer_sha256": "b1eeedaee9abcb4bb8016542b1a4107a53754ff0ae3680c58ccfbea6da385de8"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+          "attempt": 3,
+          "verdict": "approved",
+          "reason": "The corrected completion summary resolves the earlier finding. It explicitly requires an account.updated webhook confirming that treasury and each requested card issuing or ACH capability are active, consistent with L256–L273. The source preserves the legacy v1 warning, eligibility restrictions, platform duties, onboarding security guidance, entity-specific requirements, bank-specific timing and subsequent information requirements. Both documented discrepancies are accurately described. The grounding quotes match the supplied raw, and the proposed concept update provides an accurate reciprocal route.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-account-management-connected-accounts"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+        "attempt": 3,
+        "source_page": "---\ntitle: \"Stripe — Working with connected accounts in Treasury for platforms legacy v1\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/account-management/connected-accounts\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## Overview\n\nThe November 7, 2026 guide described connected account eligibility, required capabilities and owner onboarding for legacy Treasury for platforms v1. Stripe warned against building a new v1 integration because it lacked many features introduced in Treasury for platforms v2 (L5–L15).\n\n## Key takeaways and detail locators\n\n- The platform needed a Connect integration. Eligible connected accounts, including qualifying Custom accounts, had no Stripe-hosted dashboard. The platform was responsible for collecting requirements, covering losses, vetting accounts for fraud, maintaining a minimum API version, communicating terms updates, handling information requests and providing support (L13–L17).\n- Stripe recommended creating sandbox accounts before live accounts. Test accounts could neither move real money nor be used in live mode. The guide showed how to supply test values to satisfy onboarding requirements for testing (L21, L137–L157).\n- Platforms could check existing account types in the Dashboard or with `GET /v1/accounts` (L23–L61).\n- Legacy Treasury for platforms required both `transfers` and `treasury`. All connected accounts required `transfers`. Platforms could request both capabilities at creation with `POST /v1/accounts` or later by updating the account. Requesting `treasury` added required fields (L19, L69–L74, L117–L129).\n- Issuing cards also required `card_issuing`. ACH transfers to or from an external account also required `us_bank_account_ach_payments` (L76–L78).\n\n> [!warning] Contradiction\n> The guide described the creation request as including all options, but it omitted `us_bank_account_ach_payments`. The sample response showed that capability as inactive and omitted `transfers`, which the request included (L69–L110). The onboarding introduction listed only hosted and custom onboarding, while a separate section also described embedded onboarding (L135, L189–L193).\n\n- The seller or service provider had to supply the identity information in `requirements.currently_due` to enable charges, payouts and all requested financial account features. Stripe recommended hosted onboarding. Embedded onboarding used the Accounts API to generate a validated form inside the platform’s application (L131–L135, L189–L193).\n- Hosted onboarding required the platform’s brand name, color and icon. The platform created an `AccountLink` with `POST /v1/account_links` and had to redirect the authenticated user to its URL from within the platform’s application. Stripe warned against emailing, texting or otherwise sending the URL directly to the user (L159–L167).\n- For custom onboarding, the platform had to update the relevant `Account` and `Person` objects, confirm that the owner had read and accepted the Treasury for platforms Agreement, and monitor compliance changes (L161, L195–L199).\n- Both entity groups required business details and acceptance of Stripe and Treasury for platforms terms. Individuals and sole proprietorships could supply an SSN, ITIN or EIN as the entity tax ID. Companies required an EIN and the owner’s or representative’s ownership percentage. Both groups required personal details and a full SSN, or an ID document scan for non-US persons or when the SSN could not be verified (L212–L254).\n- For onboarding to be complete, the platform had to receive an `account.updated` webhook confirming that `treasury` and each additionally requested capability (`card_issuing`, `us_bank_account_ach_payments`, or both) were active. The guide reported onboarding in under five minutes specifically for platforms partnered with Evolve Bank & Trust (L256–L275).\n- Subsequent information requirements arising from regulatory changes appeared in `Account.requirements.eventually_due` (L277–L279).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07|treasury/connect/legacy/v1/account-management/connected-accounts · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "`transfers` (required for all connected accounts)",
+            "location": "L71"
+          },
+          {
+            "text": "You can update the account later to request these capabilities if you don’t do so when creating the account.",
+            "location": "L74"
+          },
+          {
+            "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+            "location": "L167"
+          },
+          {
+            "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+            "location": "L275"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+              "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+              "update_kind": "durable_fact",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts]] — Legacy Treasury for platforms v1 guide to connected account eligibility, required capabilities, owner verification and onboarding completion.\n\n> [!warning] Contradiction\n> The legacy v1 creation examples disagreed on the capability set, and the two-option onboarding introduction omitted the separately documented embedded flow. See [[source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The creation request and sample response showed different capability sets (L69–L110).",
+                "The introduction listed two onboarding options, but the guide separately documented embedded onboarding (L135, L189–L193)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md",
+        "raw_sha256": "4ae1a04c843e03d10c2d7f07046b3995738d1ae648ae1cfe12ea89134c60ce7c",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "`transfers` (required for all connected accounts)",
+          "line": 71
+        },
+        {
+          "text": "You can update the account later to request these capabilities if you don’t do so when creating the account.",
+          "line": 74
+        },
+        {
+          "text": "For security, don’t email, text, or otherwise send account link URLs directly to your user. Instead, redirect the authenticated user to the account link URL from within your platform’s application.",
+          "line": 167
+        },
+        {
+          "text": "Account onboarding latency when your platform’s bank partner is Evolve Bank & Trust is less than 5 minutes.",
+          "line": 275
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-account-management-connected-accounts",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/connected-accounts",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md",
+        "raw_sha256": "4ae1a04c843e03d10c2d7f07046b3995738d1ae648ae1cfe12ea89134c60ce7c",
+        "complete_lines": [
+          1,
+          279
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-account-management-connected-accounts.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-for-platforms.md",
+        "concept_sha256": "c126da16352aa6a850cbb011d100d21717eeed3a0aa09cec114ba36395655968",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 3
+      }
+    }
+  },
+  "accepted": 3
+}

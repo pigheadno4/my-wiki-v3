@@ -1,0 +1,80 @@
+{
+  "job_id": "issuing-3d-secure",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/3d-secure",
+  "raw_path": "raw/stripe-issuing-3d-secure-2026-11-07.md",
+  "raw_sha256": "f2e1ba2d472a97cab62339bbc80f5b048b465d6845c03fc1c0be7e2aa9fd6759",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 191
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This applies whether or not your Issuing cards are enrolled in 3DS, meaning issuers can take on increased liability without any additional verification.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:27"
+    },
+    {
+      "text": "Cardholders without a phone number or email on file aren’t enrolled in 3DS.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:39"
+    },
+    {
+      "text": "if a cardholder can’t complete three consecutive 3DS attempts in a short period of time, it disables 3DS on their cards for 60 minutes.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:83"
+    },
+    {
+      "text": "An authorization can’t contain both `three_d_secure` and `authentication_exemption`.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:138"
+    },
+    {
+      "text": "3DS testing is only available in livemode.",
+      "location": "raw/stripe-issuing-3d-secure-2026-11-07.md:156"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route",
+      "finding": "Directs relevant documentation to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "3DS guide and Issuing API routes",
+      "finding": "Existing 3DS merchant integration and Issuing Authorization routes are distinct."
+    },
+    {
+      "path": "wiki/concepts/stripe-3d-secure.md",
+      "scope": "When 3DS Triggers, Liability Shift, SCA Exemptions and Test Cards",
+      "finding": "Merchant-side guidance discusses payment eligibility, sandbox test cards and conditional liability. Does not provide Issuing card enrollment, cardholder contact or issuer readback."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cardholders-object.md",
+      "scope": "Contact, locale and cardholder type",
+      "finding": "Documents EU phone requirement and ordered locale options in the separate Cardholder schema."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards and Authorizations and transactions",
+      "finding": "Routes Issuing object and lifecycle references but lacks dedicated enrollment and authentication behavior."
+    }
+  ],
+  "findings": [
+    "Issuer program enrollment depends on region and valid cardholder contact. Merchant request and actual enrollment/challenge are separate.",
+    "The dated guide says liability usually shifts when the merchant requests 3DS even with cards not enrolled, and distinguishes acquirer-claimed exemptions.",
+    "The issuer observation model distinguishes verified, attempted and required results, disjoint exemption versus 3DS object fields, and automatic denial after authentication failure.",
+    "The Issuing test flow described is live-mode-only and a requested challenge is not guaranteed. This scope does not replace merchant-side sandbox tests."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The issuer-side program enrollment and contact lifecycle, failure lockout, exemption readback and live-only test scope fill a gap alongside existing merchant integration and Issuing object material.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-3d-secure.md under wiki/stripe-index.md#api/issuing. Link wiki/concepts/stripe-issuing.md#Cardholders and cards, wiki/concepts/stripe-3d-secure.md#When 3DS Triggers and the Cardholder Object Contact, locale and cardholder type section. Keep merchant-side guidance contextual.",
+  "uncertainties": [
+    "The exact short period before the 60-minute suspension is unspecified.",
+    "The dated guide does not establish current eligibility, actual exemption approval, exact liability for a specific dispute, or a successful live test.",
+    "The return table describes recommended responses and guide-specific examples. Authentication success does not provide general transaction authorization or fraud guarantees."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/3d-secure is the issuer-side guide for merchant/acquirer-triggered online 3DS. A cardholder completes the challenge if the card is enrolled. The guide says most merchant-triggered cases shift fraud liability to the issuer even for cards not enrolled, separate from actual additional verification (raw lines 9-27). US enrollment is optional via support; existing active and future cards enroll after the request, except cardholders with no phone or email. Removing contact unenrolls, and updating contact automatically reenrolls. UK/EU cards enroll by default and require a valid phone. For OTP, UK/EU uses phone and may show an additional transaction knowledge question; US uses available phone or email with phone prioritization. Ordered preferred_locales govern the language with English default. The guide also describes US native mobile authentication via support and a 60-minute disablement after three consecutive incomplete attempts in an unspecified short period (raw lines 29-83). Stripe might claim US-only risk analysis or a low-value exemption under the guide's 30 GBP/EUR threshold, repeated-use and cumulative limits. Acquirer requests might be honored, with liability remaining at the acquirer. Authorization objects identify issuer or acquirer as claiming the exemption. UK/EU virtual-only programs can discuss a possible SCP exemption with support (raw lines 85-132). In Issuing Authorization verification_data, absent 3DS attempt leaves three_d_secure null. An exemption sets authentication_exemption and also leaves three_d_secure null; both cannot be present together. Failed authentication leads to automatic denial. The result table distinguishes attempted, authenticated and required outcomes and recommendations (raw lines 134-148). The documented Checkout test is live-mode only, can request challenge or any, and does not guarantee a challenge (raw lines 150-191).",
+    "Q2": "https://docs.stripe.com/issuing/3d-secure is source_required as a dedicated Issuing 3DS route alongside wiki/concepts/stripe-issuing.md and wiki/concepts/stripe-3d-secure.md. Existing merchant-trigger, sandbox and liability material and the Issuing Cardholder schema leave a gap for issuer program enrollment, contact-state changes, cardholder lockout, exemption readback and live-only Issuing test scope (raw lines 25-83, raw lines 85-148, raw lines 150-191). Preserve that the merchant triggers the attempt, enrollment and actual authentication are separate, liability wording is conditional, and acquirer exemptions have their own scope. Route linked SCA and Checkout references as related sources (raw lines 21-27, raw lines 94-132, raw lines 158-160)."
+  }
+}

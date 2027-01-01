@@ -1,0 +1,85 @@
+{
+  "job_id": "invoicing-multi-currency-customers",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/invoicing/multi-currency-customers",
+  "raw_path": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md",
+  "raw_sha256": "13a9994ac8fc88d6e80ed67ff2f9818563e80930d555abb4df54ee41e1a2323f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:13",
+      "text": "you can’t have two active subscriptions with different currencies."
+    },
+    {
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:21",
+      "text": "The maximum number of invoice items is 250."
+    },
+    {
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:23",
+      "text": "it ignores any amount-off coupons you applied to the customer that are denominated in non-CAD currency."
+    },
+    {
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:45",
+      "text": "The `currency` parameter dictates which invoice items get pulled into the invoice."
+    },
+    {
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:94",
+      "text": "It won’t, however, be drawn down for invoices created in different currencies."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoices",
+      "finding": "Generic Create and customer balance routes without multi-currency workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-create.md",
+      "scope": "Pending items and Connect",
+      "finding": "Existing pending include option and empty draft conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "Balance types and permitted uses",
+      "finding": "Invoice credit and cash balances differ."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-create.md",
+      "scope": "Credit allocation and existing refunds",
+      "finding": "Existing customer credit allocation contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-object.md",
+      "scope": "Invoice balance representations",
+      "finding": "Existing matching-currency and expanded map semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Interoperability and events",
+      "finding": "Accounts v2 and finalized Invoice ending_balance context."
+    }
+  ],
+  "findings": [
+    "Currency-specific selection of pending items, fixed discounts and customer credit, with distinct subscription replacement restriction."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture adds substantive same-currency accounting controls and subscription currency limits absent from endpoint and balance summaries.",
+  "proposed_routing": "Add wiki/sources/source-stripe-invoicing-multi-currency-customers.md#November 2026 multi-currency invoicing under wiki/stripe-index.md#api/invoices and link from Invoice Create Pending items and Connect and customer balance Balance types and permitted uses.",
+  "uncertainties": [
+    "The credit balance readback example is Customers v1 only. No parallel Accounts v2 call, automatic FX or successful invoice outcome is shown."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/multi-currency-customers — The November 7, 2026 guide allows invoices in a different currency from a customer's default. It says pricing changes cannot switch an existing subscription's currency and directs canceling existing subscriptions before creating one with another currency because two active subscriptions with different currencies are not allowed. This differs from multi-currency Prices for customers who each use one currency (raw lines 9-15). Prepare pending Invoice Items with the customer ID, amount and currency. Invoice creation can take up to 250 pending items, leaving the remainder for the next invoice. `currency` is required for a multi-currency invoice and selects matching items. The examples use `customer_account` or `customer`, `send_invoice`, `pending_invoice_items_behavior=include`, `days_until_due=30` and CAD. The example inclusion setting is distinct from the general Invoice Create default (`exclude`). The CAD invoice excludes both credit balances and amount-off coupons in other currencies (raw lines 17-69). A Credit Note allocated to customer credit goes to the CAD-specific balance. Expand `invoice_credit_balance` on Customers v1, and use the credit only on a later invoice in the same currency (raw lines 71-94). The capture does not establish a parallel v2 credit-balance request, conversion or settlement.",
+    "Q2": "https://docs.stripe.com/invoicing/multi-currency-customers — Use `source_required` at `wiki/sources/source-stripe-invoicing-multi-currency-customers.md#November 2026 multi-currency invoicing`, indexed in `wiki/stripe-index.md#api/invoices`. Add reciprocal links in `wiki/sources/source-stripe-api-invoices-create.md#Pending items and Connect` and `wiki/sources/source-stripe-customer-balance.md#Balance types and permitted uses`. Add currency and active-subscription limits, pending quota and isolation of unmatched discounts and credit (raw lines 9-23, raw lines 45-69, raw lines 71-94). `wiki/sources/source-stripe-api-customers-object.md#Invoice balance representations` already covers the expanded per-currency credit map and matching-currency use. This capture adds the concrete CAD credit-note/readback and pending-item/coupon workflow alongside the active-subscription constraint (raw lines 11-23, raw lines 45-94). Keep the shown Customers v1 readback separate from `wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md#Interoperability and events`, which describes the most recently finalized Invoice's `ending_balance` for Accounts in its own scope. The `wiki/sources/source-stripe-api-credit-notes-create.md#Credit allocation and existing refunds` route covers broader credit allocations and the linked Prices and integration guides are navigation (raw line 9, raw lines 96-100)."
+  }
+}

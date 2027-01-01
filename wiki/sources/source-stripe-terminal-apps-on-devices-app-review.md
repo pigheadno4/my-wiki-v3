@@ -2,14 +2,32 @@
 title: "Stripe Terminal: Apps on Devices — Prepare for App Review"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 canonical_url: "https://docs.stripe.com/terminal/features/apps-on-devices/app-review"
 original_format: webpage
 raw_files:
+  - "stripe-terminal-features-apps-on-devices-app-review-2026-12-29.md"
   - "stripe-terminal-features-apps-on-devices-app-review-2026-11-07.md"
   - "stripe-terminal-apps-on-devices-app-review-2025.md"
 tags: [stripe, stripe-terminal, apps-on-devices, app-review, p2pe, verifone]
 ---
+
+## December 29, 2026 · Prepare for app review
+
+Build and test your Stripe Terminal app on a DevKit and confirm it accepts sandbox payments before submitting it for review. Stripe requires review before deployment for apps from users of its P2PE solution and all apps intended for Verifone devices.
+
+- Automated approval applies to apps used on Stripe readers without P2PE, apps intended exclusively for DevKit development and testing, or re-uploads of APKs Stripe previously reviewed and approved. All deployed apps must follow the review guidelines.
+- Collect sensitive card and PIN information through the reader. Omit manual entry of PINs, authentication values and payment information. Provide self-contained review instructions with login information if applicable and a fixed authentication code valid indefinitely if applicable. Reviewer credentials must prevent sensitive access and side effects. Allowlist `65.87.144.8/32–65.87.144.11/32` for the app.
+
+On November 7, 2026, Stripe already directed developers to test on a DevKit and accept sandbox payments, and described the Terminal SDK payment prompt (lines 37–49). On December 29, 2026, it added an upfront DevKit checklist and explicitly placed the SDK prompt after reader discovery and connection (lines 17–20, 42–54). Review eligibility and timing remained unchanged (November lines 9–15, 19–25, December lines 9–15, 24–30).
+
+Evidence — [[raw/stripe-terminal-features-apps-on-devices-app-review-2026-12-29|Prepare for app review, December 29]] · Lines 9–20, 24–30, 40–54 and 62–81 cover approval paths, preparation, review timing, payment collection and reviewer access.
+
+Related — [[stripe]] · [[stripe-terminal-apps-on-devices]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -52,6 +70,8 @@ These guidelines apply to all apps deployed on Stripe Terminal devices regardles
 - [[source-stripe-terminal-apps-on-devices-deploy-api]] — API deployment after approval
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-features-apps-on-devices-app-review-2026-12-29|December 29, 2026 · Prepare for app review]]
 
 - [[raw/stripe-terminal-features-apps-on-devices-app-review-2026-11-07]] — full guide captured November 7, 2026
 - [[stripe-terminal-apps-on-devices-app-review-2025]] — full guide captured May 1, 2026

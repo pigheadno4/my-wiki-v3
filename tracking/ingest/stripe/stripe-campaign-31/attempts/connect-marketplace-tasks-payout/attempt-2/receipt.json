@@ -1,0 +1,76 @@
+{
+  "job_id": "connect-marketplace-tasks-payout",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/payout",
+  "raw_path": "raw/stripe-connect-marketplace-tasks-payout-2026-11-07.md",
+  "raw_sha256": "cb8029ea0296b0ad036d2fc1bc8b8ac090f2bd01fc608a984b948db48a7e31e7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "paid out on a daily rolling basis.",
+      "location": "raw/stripe-connect-marketplace-tasks-payout-2026-11-07.md:21"
+    },
+    {
+      "text": "the platform must configure [Platform controls]",
+      "location": "raw/stripe-connect-marketplace-tasks-payout-2026-11-07.md:48"
+    },
+    {
+      "text": "When using v2, use `/v1/accounts` endpoints to manage `external_accounts`.",
+      "location": "raw/stripe-connect-marketplace-tasks-payout-2026-11-07.md:54"
+    },
+    {
+      "text": "Payouts don’t trigger v2 events.",
+      "location": "raw/stripe-connect-marketplace-tasks-payout-2026-11-07.md:75"
+    },
+    {
+      "text": "A failed payout also disables the external account involved in that payout",
+      "location": "raw/stripe-connect-marketplace-tasks-payout-2026-11-07.md:79"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "552, 4392, 4398",
+      "finding": "Index routes general Payouts, Connect Transfers and Accounts v2."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "21-35, 85-105, 123-128",
+      "finding": "Existing general schedule, destination and failures page defers to separate Connect management."
+    },
+    {
+      "path": "wiki/concepts/stripe-accounts-v2.md",
+      "scope": "100-104",
+      "finding": "Separate account thin events and payout capability scope."
+    }
+  ],
+  "findings": [
+    "Dashboard access determines external payout account owner; the platform can schedule payouts, but full Dashboard access requires Platform controls. Accounts v2 still uses v1 for external_accounts and payout events.",
+    "The daily rolling default is within marketplace guide. Dashboard or Balance Settings schedules payouts. Instant timing is typical for eligible use, not guaranteed.",
+    "Payout failure exposes failure_code and triggers account.external_account.updated by disabling the involved destination. Payouts cannot use that account until external account data is updated."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Connected-account ownership, Platform controls, v1/v2 boundaries and failed-destination behavior warrant a source linked to both payout and account context.",
+  "proposed_routing": "Link a dated marketplace payout source from wiki/sources/source-stripe-payouts.md → ## Related Pages and cross-link wiki/concepts/stripe-accounts-v2.md → ## Requirements and events.",
+  "uncertainties": [
+    "The settlement country dropdown is absent. No duration guarantee, error list, effective platform-specific controls or confirmation of live payouts."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/marketplace/tasks/payout documents connected-account marketplace payouts. Transferred funds accumulate in the connected Stripe balance, with a daily rolling default in the guide. Dashboard or Balance Settings configures frequency. The weekly Balance Settings example sets the connected account `Stripe-Account` header, `payments[payouts][schedule][interval]=weekly`, and Monday and Wednesday using `weekly_payout_days` (raw lines 23-34). Instant Payout funds typically settle in the associated bank account within 30 minutes (raw line 44). With full or Express Dashboard access the holder manages bank or debit card destinations, while the platform can schedule payouts, subject to Platform controls for full Dashboard accounts. Without hosted Dashboard access the platform manages destinations and schedules. Use v1 `/v1/accounts` endpoints for `external_accounts` with Accounts v2 (raw lines 9-54). The only documented payout events are v1 `payout.created`, `payout.updated`, `payout.paid`, and `payout.failed`, even for Accounts v2. For most payouts the notifications occur over several days. Instant Payouts typically emit `payout.paid` within 30 minutes, which is separate from the typical settlement timing (raw line 77). Failure exposes `failure_code`, disables the involved destination and triggers `account.external_account.updated`. Payouts to that destination remain unavailable until the platform updates the connected account's external accounts (raw lines 64-79). The capture lacks the country currency table and offers no arrival guarantee (raw lines 44 and 56-62).",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/marketplace/tasks/payout. Add a dated marketplace payout source from `wiki/sources/source-stripe-payouts.md` → `## Related Pages`, cross-linked from `wiki/concepts/stripe-accounts-v2.md` → `## Requirements and events`. The role split, exact v1 outcome events, disabled destination and actor update condition are factual (raw lines 46-54 and 64-79). Preserve general payout timing versus marketplace defaults, eligibility-qualified Instant behavior, v1 operations alongside v2 accounts, and the missing dropdown data. Linked currencies, alternate payout modes and refund docs are navigation (raw lines 9-17, 56-62 and 81-83)."
+  }
+}

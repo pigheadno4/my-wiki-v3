@@ -30,11 +30,21 @@ Both captures say “all of your customers” can pay faster after enabling Link
 
 The hosted enablement and API compatibility describe these integration surfaces. They leave API version, PaymentMethod representation, automatic renewal and outcomes to separate evidence.
 
+- [[source-stripe-affirm#April 2025 Basil Affirm on the Hosted Invoice Page]] — 2025-04-30.basil reference. Historical Affirm send_invoice support and later product-scope differences.
+
+- [[source-stripe-invoicing-payment-methods#November 2026 Invoicing payment method support]] — Invoice payment method support, Dashboard and Connect defaults and finalization errors.
+
 ## Hosted URL and Invoice Status
 
 The November Invoice object reference says `Invoice.hosted_invoice_url` is null before finalization. The November hosted invoice guide says an issued URL expires 30 days after the due date or, without a due date, 30 days after finalization. The expiration window is at most 120 days. The guide separately guarantees at least 10 days of validity for URLs displayed in Dashboard or retrieved through the API, including after expiration.
 
 The Invoice object has a separate `status` field with `draft`, `open`, `paid`, `uncollectible` and `void`. A reachable hosted URL, Link display, autofill or a payment attempt leaves paid status and settlement to their own evidence. See the hosted invoice and Invoice object references below.
+
+- [[source-stripe-api-invoices-object]] — Invoice object reference for pre-finalization URL availability and separate status.
+
+- [[source-stripe-invoicing-hosted-invoice-page#November 2026 Stripe Hosted Invoice Page]] — Hosted Invoice Page access, status and payment options.
+
+- [[source-stripe-invoicing-hosted-invoice-page-scheduled-payments#November 2026 Hosted Invoice Page scheduled payments]] — Hosted Invoice Page scheduling, eligibility and editing scope.
 
 ## CDN Assets
 
@@ -47,6 +57,8 @@ The Invoice object has a separate `status` field with `draft`, `open`, `paid`, `
 - [[source-stripe-link-payment-integrations]] — Wallets enablement, integration scope and eligible display
 - [[source-stripe-link-payment-methods]] — transaction and funding eligibility
 - [[stripe]] — Stripe company page
+
+- [[source-stripe-api-accounts-update#March 2025 Basil Hosted Invoice Page payment method saving]] — Dated Accounts v1 setting for saving after one-time Hosted Invoice Page payment.
 
 ## Related raw API references
 

@@ -1,0 +1,75 @@
+{
+  "job_id": "issuing-credit-manage-account-obligations-obligations-transactions-adjustments",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/credit/manage-account-obligations/obligations-transactions-adjustments",
+  "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md",
+  "raw_sha256": "5cd4fe88a923ef1966f0db0018406c3d19f5a9e0aaf97c1c9cd40eb325e9feb3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 251
+    }
+  ],
+  "quotes": [
+    {
+      "text": "at most a single currently pending `FundingObligation`",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:9"
+    },
+    {
+      "text": "No real funds are moved during this process.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:72"
+    },
+    {
+      "text": "retrieve the FundingObligation or listen to the `issuing_funding_obligation.updated` webhook.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:149"
+    },
+    {
+      "text": "Card-based transactions will be marked with type `issuing_transaction`",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:204"
+    },
+    {
+      "text": "Triggers whenever a new adjustment to a `FundingObligation` is created.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md:251"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Root to provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing Transactions API around lines 1591–1595 and Stripe Issuing concept at 5630",
+      "finding": "Provider routes ordinary Issuing transactions and concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions, lines 52–73",
+      "finding": "Current concept covers ordinary card authorization/transaction separation and API records but lacks the beta obligation-adjustment flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions-object.md",
+      "scope": "Links and optional fields heading and content around lines 28–38",
+      "finding": "Existing nearby ordinary Transaction readback is separate from optional beta ledger aggregation."
+    }
+  ],
+  "findings": [
+    "The dated beta uses connected-account v1 requests with 2026-10-28.preview and issuing_credit_beta=v1. The guide describes at most one pending FundingObligation per connected account and status-filtered listing. The latest list example contains an unpaid, finalized obligation, so it does not establish limit=1 always implies a pending status. See raw lines 9-50.",
+    "An off-card credit decreases owed amount and increases available credit. A debit has the opposite documented effect. These entries are accounting adjustments, not cash transfers. The illustrative debit row shows available credit climbing from 950 to 970 despite the stated decrease, so directional prose and example must remain separately attributed. See raw lines 52-85.",
+    "Create an adjustment against a selected obligation in connected-account context. Retrieve the obligation or use its updated event to check amount_outstanding. List ledger entries by obligation with pagination for statements combining card activity, repayments and off-card entries, or use the ordinary Issuing Transactions list filter when not making adjustments. See raw lines 85-214.",
+    "Monitor separate obligation created and updated events and adjustment-created. See raw lines 245-251."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The preview transaction and non-cash adjustment workflow has its own semantics and discrepancies that are not covered by ordinary Issuing transaction sources.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-credit-obligation-adjustments.md and link from the Stripe provider index and wiki/concepts/stripe-issuing.md#Authorizations and transactions, adjacent to ordinary Issuing transaction references.",
+  "uncertainties": [
+    "Example debit row arithmetic conflicts with the stated directions for available credit; no runtime result adjudicates it.",
+    "The current-period example shows an unpaid finalized object while prose describes a single pending obligation. Treat the displayed status as a fixture rather than universal readback.",
+    "Mixed livemode examples and the beta header establish only the documented dated preview, not live entitlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/credit/manage-account-obligations/obligations-transactions-adjustments describes the connected-account credit beta and lists FundingObligations with preview header and account scope. It says a connected account has at most one current pending obligation alongside past periods, while the limit-one response fixture itself shows an unpaid, finalized item (raw lines 9-50). The credit ledger records off-card adjustments as book entries without cash movement. Credit lowers the obligation and increases available credit, while debit raises the obligation and reduces availability according to the stated table. The numerical illustration for a debit instead shows available credit rising from 950 to 970, which the capture does not reconcile (raw lines 52-85). Create and list adjustments with an obligation ID, then verify outstanding amount through retrieve or the updated event. Paginated ledger entries summarize authorizations, cleared transactions, repayments and adjustments across source types, while ordinary Issuing Transaction listing can filter by funding_obligation_for_account when adjustments are not used (raw lines 85-214). The guide lists separate obligation-created, obligation-updated and adjustment-created webhooks (raw lines 245-251).",
+    "Q2": "https://docs.stripe.com/issuing/credit/manage-account-obligations/obligations-transactions-adjustments warrants source_required because the beta FundingObligation, book adjustment and statement composition workflow is a distinct factual retrieval need alongside existing ordinary Issuing transactions (raw lines 52-85, raw lines 149-213, raw lines 245-251). Add wiki/sources/source-stripe-issuing-credit-obligation-adjustments.md with links from wiki/concepts/stripe-issuing.md#Authorizations and transactions and the Stripe Issuing catalog. Keep the exact beta and connected-account context, the prose-versus-example debit arithmetic conflict and the current-period fixture status separate. Route the separate available-credit guide and ordinary List transactions operation as navigation (raw lines 9-50, raw lines 54-81, raw lines 204-214)."
+  }
+}

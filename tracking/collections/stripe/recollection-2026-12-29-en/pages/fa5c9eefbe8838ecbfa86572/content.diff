@@ -1,0 +1,176 @@
+--- raw/stripe-billing-subscriptions-acss-debit-2026-11-07.md
++++ raw/stripe-billing-subscriptions-acss-debit-2026-12-29.md
+@@ -37,10 +37,11 @@
+ ```bash
+ curl https://api.stripe.com/v1/subscriptions \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer_account"="{{CUSTOMER_ACCOUNT_ID}}" \
+-  -d "items[0][price]"="price_F52b2UdntfQsfR" \
+-  -d "payment_behavior"="default_incomplete" \
+-  -d "expand[0]"="latest_invoice.payment_intent"
++  -d customer_account={{CUSTOMER_ACCOUNT_ID}} \
++  -d "items[0][price]"={{PRICE_ID}} \
++  -d payment_behavior=default_incomplete \
++  -d "expand[0]"=latest_invoice.payments \
++  -d "expand[1]"=latest_invoice.confirmation_secret
+ ```
+ 
+ #### Customers v1
+@@ -50,10 +51,11 @@
+ ```bash
+ curl https://api.stripe.com/v1/subscriptions \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer"="{{CUSTOMER_ID}}" \
+-  -d "items[0][price]"="price_F52b2UdntfQsfR" \
+-  -d "payment_behavior"="default_incomplete" \
+-  -d "expand[0]"="latest_invoice.payment_intent"
++  -d customer={{CUSTOMER_ID}} \
++  -d "items[0][price]"={{PRICE_ID}} \
++  -d payment_behavior=default_incomplete \
++  -d "expand[0]"=latest_invoice.payments \
++  -d "expand[1]"=latest_invoice.confirmation_secret
+ ```
+ 
+ The response includes the *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis)’s first [Invoice](https://docs.stripe.com/api/invoices.md). This contains the invoice’s payments, which includes a default PaymentIntent that Stripe generated for this invoice and the confirmation secret which you can use on the client side to securely complete the payment process instead of passing the entire PaymentIntent object. Return the `latest_invoice.confirmation_secret.client_secret` to the front end to complete payment.
+@@ -130,17 +132,17 @@
+ 
+ ## Verify bank account with micro-deposits [Client-side]
+ 
+-> Customers have 10 days to successfully verify micro-deposits for a subscription, instead of the 23 hours normally given in the [subscription lifecycle](https://docs.stripe.com/billing/subscriptions/overview.md#subscription-lifecycle). However, this expiration can’t be later than the [billing period date](https://docs.stripe.com/billing/subscriptions/acss-debit.md#billing-cycle).
+-
+-Not all customers can verify the bank account instantly. This step only applies if your customer has elected to opt out of the instant verification flow in the previous step.
+-
+-In this case, Stripe automatically sends two micro-deposits to the customer’s bank account. These deposits take 1–2 business days to appear on the customer’s online statement and have statement descriptors that include `ACCTVERIFY`.
++> Customers have 10 days to successfully verify microdeposits for a subscription, instead of the 23 hours normally given in the [subscription lifecycle](https://docs.stripe.com/billing/subscriptions/overview.md#subscription-lifecycle). However, this expiration can’t be later than the [billing period date](https://docs.stripe.com/billing/subscriptions/acss-debit.md#billing-cycle).
++
++Not all customers can verify their bank account instantly. Follow this step if your customer skips instant verification or if it’s unavailable or unsuccessful for their bank account.
++
++In this case, Stripe automatically sends two microdeposits to the customer’s bank account. These deposits take 1–2 business days to appear on the customer’s online statement and have statement descriptors that include `ACCTVERIFY`.
+ 
+ The result of the `stripe.confirmAcssDebitPayment` method call in the previous step is a PaymentIntent in the `requires_action` state. The PaymentIntent contains a `next_action` field that contains some useful information for completing the verification.
+ 
+ Stripe notifies your customer at the [billing email](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-billing_details-email) when the deposits are expected to arrive. The email includes a link to a Stripe-hosted verification page where they can confirm the amounts of the deposits and complete verification.
+ 
+-There is a limit of three failed verification attempts. If this limit is exceeded, the bank account can no longer be verified. In addition, there is a timeout for microdeposit verifications of 10 days. If micro-deposits aren’t verified in that time, the PaymentIntent reverts to requiring new payment method details. Clear messaging about what these micro-deposits are and how you use them can help your customers avoid verification issues.
++There is a limit of three failed verification attempts. If this limit is exceeded, the bank account can no longer be verified. In addition, there is a timeout for microdeposit verifications of 10 days. If microdeposits aren’t verified in that time, the PaymentIntent reverts to requiring new payment method details. Clear messaging about what these microdeposits are and how you use them can help your customers avoid verification issues.
+ 
+ ### Optional: Custom email and verification page
+ 
+@@ -156,7 +158,7 @@
+ 
+ ## Set the default payment method [Server]
+ 
+-You now have an active *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) belonging to a customer with a payment method, but this payment method isn’t automatically used for future payments. To automatically bill this payment method in the future, use a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) consumer to listen to the `invoice.payment_succeeded` event for new subscriptions and set the default payment method.
++You now have an active *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) belonging to a customer with a payment method, but this payment method isn’t automatically used for future payments. To automatically bill this payment method in the future, use a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) consumer to listen to the `invoice.payment_succeeded` event for new subscriptions and set the default payment method.
+ 
+ #### Ruby
+ 
+@@ -216,15 +218,15 @@
+ 
+ | Institution Number | Transit Number | Account Number | Scenario |
+ | --- | --- | --- | --- |
+-| `000` | `11000` | `000123456789` | Succeeds the payment immediately after micro-deposits are verified. |
+-| `000` | `11000` | `900123456789` | Succeeds the payment with a three-minute delay after micro-deposits are verified. |
+-| `000` | `11000` | `000222222227` | Fails the payment immediately after micro-deposits are verified. |
+-| `000` | `11000` | `900222222227` | Fails the payment with a three-minute delay after micro-deposits are verified. |
+-| `000` | `11000` | `000666666661` | Fails to send verification micro-deposits. |
++| `000` | `11000` | `000123456789` | Succeeds the payment immediately after microdeposits are verified. |
++| `000` | `11000` | `900123456789` | Succeeds the payment with a three-minute delay after microdeposits are verified. |
++| `000` | `11000` | `000222222227` | Fails the payment immediately after microdeposits are verified. |
++| `000` | `11000` | `900222222227` | Fails the payment with a three-minute delay after microdeposits are verified. |
++| `000` | `11000` | `000666666661` | Fails to send verification microdeposits. |
+ | `000` | `11000` | `000777777771` | Fails the payment due to the payment amount causing the account to exceed its weekly payment volume limit. |
+ | `000` | `11000` | `000888888881` | Fails the payment due to the payment amount exceeding the account’s transaction limit. |
+ 
+-To mimic successful or failed bank account verifications in a sandbox, use these meaningful amounts for micro-deposits:
++To mimic successful or failed bank account verifications in a sandbox, use these meaningful amounts for microdeposits:
+ 
+ | Microdeposit Values | Scenario |
+ | --- | --- |
+@@ -232,7 +234,7 @@
+ | `10` and `11` | Simulates exceeding the number of allowed verification attempts. |
+ | Any other number combinations | Fails account verification. |
+ 
+-## Optional: Setting the billing period
++## Optional: Set the billing period
+ 
+ When you create a subscription, it automatically sets the billing cycle by default. For example, if a customer subscribes to a monthly plan on September 7, they’re billed on the 7th of every month after that. Some businesses prefer to set the billing cycle manually so that they can charge their customers at the same time each cycle. The [billing cycle anchor](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-billing_cycle_anchor) argument allows you to do this.
+ 
+@@ -241,7 +243,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d billing_cycle_anchor=1611008505
+ ```
+@@ -260,7 +262,7 @@
+ 
+ ## Optional: Subscription trials
+ 
+-Free trials allow customers access to your product for a period of time without charging them. To set a trial period, pass a timestamp in [trial_end](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-trial_end) .
++Free trials allow customers access to your product for a period of time without charging them. To set a trial period, pass a future Unix timestamp in [trial_end](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-trial_end) .
+ 
+ > Using free trials is different from setting [proration_behavior](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-proration_behavior) to `none` because you can customize how long the free period lasts.
+ 
+@@ -273,10 +275,10 @@
+ ```bash
+ curl https://api.stripe.com/v1/subscriptions \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer_account"="acct_4fdAW5ftNQow1a" \
+-  -d "items[0][price]"="price_CBb6IXqvTLXp3f" \
++  -d "customer_account"="{{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][price]"="{{PRICE_ID}}" \
+   -d "payment_behavior"="default_incomplete" \
+-  -d "trial_end"=1610403705 \
++  -d "trial_end"="{{TRIAL_END}}" \
+   -d "expand[0]"="pending_setup_intent"
+ ```
+ 
+@@ -287,22 +289,22 @@
+ ```bash
+ curl https://api.stripe.com/v1/subscriptions \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer"="cus_4fdAW5ftNQow1a" \
+-  -d "items[0][price]"="price_CBb6IXqvTLXp3f" \
++  -d "customer"="{{CUSTOMER_ID}}" \
++  -d "items[0][price]"="{{PRICE_ID}}" \
+   -d "payment_behavior"="default_incomplete" \
+-  -d "trial_end"=1610403705 \
++  -d "trial_end"="{{TRIAL_END}}" \
+   -d "expand[0]"="pending_setup_intent"
+ ```
+ 
+ Return the `client_secret` from the subscription’s `pending_setup_intent` to the front end to complete the setup. This step is required to successfully initiate a charge for the first billing cycle.
+ 
+-Follow the instructions in [Collect payment method details and mandate acknowledgment](https://docs.stripe.com/billing/subscriptions/acss-debit.md#collect-payment-and-mandate) and [Verify bank account with micro-deposits](https://docs.stripe.com/billing/subscriptions/acss-debit.md#verify-with-microdeposits), but use `stripe.confirmAcssDebitSetup` instead of `stripe.confirmAcssDebitPayment`. If your customer chooses microdeposit verification, use `stripe.verifyMicrodepositsForSetup` instead of `stripe.verifyMicrodepositsForPayment`.
++Follow the instructions in [Collect payment method details and mandate acknowledgment](https://docs.stripe.com/billing/subscriptions/acss-debit.md#collect-payment-and-mandate) and [Verify bank account with microdeposits](https://docs.stripe.com/billing/subscriptions/acss-debit.md#verify-with-microdeposits), but use `stripe.confirmAcssDebitSetup` instead of `stripe.confirmAcssDebitPayment`. If your customer chooses microdeposit verification, use `stripe.verifyMicrodepositsForSetup` instead of `stripe.verifyMicrodepositsForPayment`.
+ 
+ The SetupIntent immediately transitions to `succeeded` status upon verification, and Stripe automatically sets the subscription’s `default_payment_method` to the newly created *PaymentMethod* (PaymentMethods represent your customer's payment instruments, used with the Payment Intents or Setup Intents APIs).
+ 
+ You can also combine a [billing cycle anchor](https://docs.stripe.com/billing/subscriptions/acss-debit.md#billing-cycle) with a free trial. For example, on September 15 you want to give your customer a free trial for seven days and then start the normal billing period on October 1. You can set the free trial to end on September 22 and the billing cycle anchor to October 1. This gives the customer a free trial for seven days and then charges a prorated amount for the time between the trial ending and October 1. On October 1, you charge them the normal subscription amount for their first full billing period.
+ 
+-## Optional: Saving payment method details for future use
++## Optional: Save payment method details for future use
+ 
+ You might also want to save your customer’s PAD payment method for automatic use with invoices, subscriptions, or subscription schedules that you create later.
+ 
+@@ -316,7 +318,7 @@
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "payment_method_options[acss_debit][currency]=cad" \
+   -d "payment_method_options[acss_debit][mandate_options][default_for][]=invoice" \
+   -d "payment_method_options[acss_debit][mandate_options][default_for][]=subscription"
+@@ -328,7 +330,7 @@
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "payment_method_options[acss_debit][currency]=cad" \
+   -d "payment_method_options[acss_debit][mandate_options][default_for][]=invoice" \
+   -d "payment_method_options[acss_debit][mandate_options][default_for][]=subscription"

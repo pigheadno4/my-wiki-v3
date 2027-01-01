@@ -2,14 +2,34 @@
 title: "Stripe: Bacs Direct Debit Payments"
 type: source
 date_ingested: 2026-05-02
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/bacs-debit"
 raw_files:
+  - "stripe-payments-bacs-debit-2026-12-29.md"
   - "stripe-payments-bacs-debit-2026-11-07.md"
   - "stripe-bacs-direct-debit-2025.md"
 tags: [stripe, bacs, bank-debit, uk, gbp, mandates, disputes, connect, custom-branding]
 ---
+
+## December 29, 2026 · Bacs Direct Debit payments
+
+Stripe’s Bacs Direct Debit guide explains how approved businesses can collect one-time and recurring GBP payments from customers with UK bank accounts. Businesses must collect a Direct Debit Instruction mandate and wait for the asynchronous payment outcome before confirming success.
+
+- Request access and complete additional identity verification. The default limit is 10,000 GBP per transaction, with a separate 10,000 GBP weekly limit for new users that increases with processing. Custom API mandate collection requires Stripe approval and the prescribed form and checkbox wording.
+- Standard browser flows using Payment Element or hosted Checkout require no bank redirect. Show processing after submission. For Checkout, `checkout.session.completed` confirms form authorization. Wait for `checkout.session.async_payment_succeeded` or `checkout.session.async_payment_failed` for the Checkout outcome. For PaymentIntents, `payment_intent.processing` indicates submission and `payment_intent.succeeded` or `payment_intent.payment_failed` reports the outcome. Confirmation typically takes four business days with an existing mandate or up to seven with a new one.
+- Submit refunds within 180 days of the original payment. You cannot cancel them, although Stripe cancels a pending refund if the charge fails. Wait for full settlement and notify the customer to reduce double-credit risk. A refund cannot prevent a subsequent dispute. If a refund fails after the customer was debited, Stripe returns the refund amount to your balance and you must use another refund method.
+
+> [!warning] Contradiction
+> The December API matrix marks SetupIntents unsupported and marks off-session payments with a cross and a private preview label. The guide also supports recurring payments and Subscriptions and directs users to Checkout setup mode because Payment Element cannot create Bacs SetupIntents. Preserve these integration distinctions when selecting a flow. The in-app support checkmark does not establish support for any particular native SDK.
+
+On 2026-11-07, the business list omitted CH, HK and JP, the matrix excluded in-app payments and off-session payments, and the statement guidance described branding for new mandates without a Connect charge-type mapping (lines 23, 65–80, 210–234, 336–342). On 2026-12-29, Stripe lists all three additional business locations, retains GB customers and GBP presentment, marks in-app payments supported and adds a private preview label to the crossed-out off-session entry (lines 23–32, 63–78, 214–240). The revised guide clarifies browser authorization and assigns branding for new mandates to the connected account for direct charges and destination charges with `on_behalf_of`, or to the platform for destination charges without it. Existing mandates retain their original branding (lines 340–362). November already warned about duplicate credits and pending refund cancellation on charge failure (lines 114–134). December expressly rules out user cancellation, explains how customers can identify the separate credit and specifies recovery after a failed refund when the customer was debited (lines 112–138).
+
+Evidence — [[raw/stripe-payments-bacs-debit-2026-12-29|Bacs Direct Debit payments, December 29]] · 2026-12-29 lines 22–83 for eligibility, MCCs and limits, 110–158 for refunds and disputes, 160–199 for mandates, 214–263 for integration and Connect requirements, 265–290 for settlement, 292–302 for integration-specific payment events, and 340–370 for browser authorization, branding and Checkout deadlines.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -29,6 +49,10 @@ A debit needs customer mandate acceptance with sort code, account number, name, 
 Checkout collects bank details and mandate acceptance; Payment Element cannot create Bacs SetupIntents, for which the guide gives Checkout setup mode as an alternative. **Custom API mandate collection separately requires Stripe approval** and compliance with the exact prescribed checkbox and form requirements, including advance notice and Direct Debit Guarantee content. A mandate/setup confirmation authorizes future debits; it is not payment success.
 
 Bacs requires customer notice when details are collected and confirmed and before each debit. May says Stripe sends both email types by default. November expressly excepts **enterprise accounts with a custom service user number (SUN)** from Stripe's default sending; merchant-sent notices need eligibility and approval. The exception does not remove notification duties or imply every Stripe email is suppressed. Mandate and advance-debit notices are not payment-success receipts.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-error-code-invalid-mandate-reference-prefix-2026-11-07]] — Acacia archived mandate-prefix diagnostic for Bacs and SEPA.
+
+- [[source-stripe-api-mandates-object#February 2026 Clover Bacs mandate display name and service user number]] — 2026-02-25.clover reference. Dated Bacs mandate display details and their object scope.
 
 ## Payment processing and outcome
 
@@ -55,6 +79,8 @@ Custom Branding shows a business name on bank statements, Checkout and customer 
 The **May** Billing retries section was labeled private preview. The **November** section has no preview label and describes automatic insufficient-funds retries for subscription and/or one-off invoices: at most **two retries within 30 days** of the original attempt, with no debit-failure fee for Stripe-initiated retries. Omission of the old preview label does not prove access for an account. The separate **Pay by Bank Recurring** initial Pay by Bank payment plus Bacs mandate is explicitly **private preview** for Elements/PaymentIntents users; its claimed instant first payment does not change ordinary Bacs confirmation timing.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-bacs-debit-2026-12-29|December 29, 2026 · Bacs Direct Debit payments]]
 
 - [[raw/stripe-payments-bacs-debit-2026-11-07|2026-11-07 Bacs overview]] — full newer guide capture (364 lines).
 - [[raw/stripe-bacs-direct-debit-2025|2026-05-02 Bacs overview]] — prior full guide capture (218 lines); historical limit, location, Connect, branding and retry claims retained.

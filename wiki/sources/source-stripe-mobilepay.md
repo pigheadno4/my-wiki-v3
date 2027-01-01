@@ -2,14 +2,34 @@
 title: "Stripe: MobilePay Payments"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/mobilepay"
 raw_files:
+  - "stripe-payments-mobilepay-2026-12-29.md"
   - "stripe-payments-mobilepay-2026-11-07.md"
   - "stripe-mobilepay-2025.md"
 tags: [stripe, wallets, mobilepay, denmark, finland, dkk, eur, card-wallet, 3ds, manual-capture, dankort, fees]
 ---
+
+## December 29, 2026 · MobilePay payments
+
+Stripe’s December 29, 2026 overview documents single-use MobilePay card payments for customers in Denmark and Finland and adds Greenland for DKK presentment only. It announces a rename to Vipps from January 12, 2027 and gives customers 10 minutes from payment initiation to authorize in the app.
+
+- Follow the MobilePay Payment Terms and branding guidelines and display the approved logo at checkout. MobilePay can withdraw access directly or through Stripe for policy reasons, with no standard appeal process. For connected accounts without full Dashboard access, request `mobilepay_payments` through the Capabilities API. Verify that `capabilities.mobilepay_payments` is `active` through the Accounts API or webhooks.
+- Recurring payments remain unsupported. The matrix marks off-session payments unsupported with a private preview label. Partial capture remains final. Stripe releases the remainder and prohibits a second capture. Show order confirmation only after Stripe confirms success. A customer’s return alone does not establish success.
+- On `refund.updated`, check the Refund object’s `status`. A `succeeded` refund can precede a visible credit. Respond separately to each dispute using its own `evidence_details.due_by` deadline. Usage records alone do not prove authorization. Winning generally leaves the initial dispute fee in place, while Stripe returns a separate countering fee if charged.
+
+> [!warning] Contradiction
+> The December overview’s customer lists still show only DK and FI, but its introduction and payment support text explicitly include Greenland for DKK presentment (lines 9, 62–71). The May 7, 2026 acceptance guide summarized in the earlier wiki gives five minutes while the PaymentIntent is in `requires_action`. December gives 10 minutes from payment initiation (line 216). The starting points differ, and the overview does not establish a revised `requires_action` timeout for individual integrations.
+
+On November 7, 2026, the overview listed Denmark and Finland, gave no authorization window in the customer flow and warned that returning alone did not prove success (lines 9, 55–64, 181–201). On December 29, 2026, it adds Greenland for DKK presentment, announces the January 12, 2027 rename, describes expiry after 10 minutes without authorization and directs businesses to wait for Stripe confirmation before showing order confirmation (lines 9, 62–73, 216–220). December adds checkout logo and policy offboarding rules (November lines 23–38 and 177–179, December lines 22–45 and 200–202) and expands refund status and dispute handling guidance (November lines 98–122, December lines 107–143). Off-session payments retain the unsupported mark and gain a private preview label (November lines 143–148, December lines 155–160).
+
+Evidence — [[raw/stripe-payments-mobilepay-2026-12-29|MobilePay payments, December 29]] · December 29, 2026 lines 9–14, 18–73 and 75–101 cover identity, eligibility, policy and capture. Lines 107–143 cover refunds and disputes, 145–174 cover product support and Connect, and 204–224 and 232–236 cover authorization, confirmation and enablement.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -51,6 +71,8 @@ The May 7 and November 7, 2026 overviews describe MobilePay (`mobilepay`) as a s
 - [[source-stripe-mobilepay-accept-payment]] — MobilePay acceptance guide and its separate navigation capture.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-mobilepay-2026-12-29|December 29, 2026 · MobilePay payments]]
 
 - [[raw/stripe-payments-mobilepay-2026-11-07|MobilePay overview captured 2026-11-07]] — full overview with eligibility, capture, refunds, disputes, capability, descriptors and dated limitations.
 - [[raw/stripe-mobilepay-2025|MobilePay overview captured 2026-05-07]] — verbatim webpage content (217 lines); fixed `*card authentication*` ×1, `*3D Secure challenge*` ×1, `*3D Secure authentication*` ×1; 1 PNG downloaded, 2 CloudFront .mp4 not downloaded

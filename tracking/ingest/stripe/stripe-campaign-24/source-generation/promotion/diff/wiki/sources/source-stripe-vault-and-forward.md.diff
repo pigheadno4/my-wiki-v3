@@ -1,0 +1,36 @@
+--- wiki/sources/source-stripe-vault-and-forward.md
++++ wiki/sources/source-stripe-vault-and-forward.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Vault and Forward API"
+ type: source
+ date_ingested: 2026-05-11
+-date_updated: 2026-11-30
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/vault-and-forward"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-vault-forward-api-returns-402-2026-11-07.md"
+   - "stripe-api-forwarding-forwarding-requests-create-2026-11-07.md"
+   - "stripe-api-forwarding-request-2026-11-07.md"
+   - "stripe-api-forwarding-request-object-2026-11-07.md"
+@@ -42,6 +43,12 @@
+ Stripe documents a synchronous third-party response wait of less than one minute. It redacts identified PCI-sensitive data, stores the redacted response and returns a ForwardingRequest. Both general guides show forwarding HTTP 200 when a destination response is received, including a destination 400 whose code and message are in the forwarded response body. The illustrative object includes `response_details.status`; the specialist third-party example checks it and handles request errors separately. Both own-vault captures say the status code is passed through and give an example with upstream 400 and forwarding HTTP 200. The exact interpretation of that specialist wording remains unresolved.
+ 
+ Use the destination’s own result for tokenization and payment outcomes. Forwarding itself does not confirm or capture a Stripe PaymentIntent. A separate Stripe capture after a processor capture can charge twice. For a third-party authorization, handle refunds and disputes with the processor.
++
++### March 2025 Basil Vault and Forward preconnection timeouts
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil`. Stripe’s Vault and Forward API returns HTTP 402 when a request times out before Stripe establishes a connection to the upstream endpoint. Stripe describes that preconnection timeout as safe to retry. Previously, upstream errors returned HTTP 502 or 504 regardless of connection status. Other upstream errors continue to use 502 or 504 at this release (changelog raw lines 9–17, 21–28).
++
++This is the forwarding API’s HTTP response for the stated failure, separate from a received destination status and any payment result. The release does not define retry safety for other failures, how to choose an idempotency key for the retry, the timeout duration or the exact error payload. See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
+ ### Forwarding Requests API family and retained data
+ 
+@@ -92,6 +99,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-vault-forward-api-returns-402-2026-11-07|March 31, 2025 Basil Vault and Forward preconnection timeout changelog]]
+ - [[raw/stripe-api-forwarding-forwarding-requests-create-2026-11-07|Create a ForwardingRequest, captured 2026-11-07]]
+ - [[raw/stripe-api-forwarding-request-2026-11-07|Forwarding Requests API family, captured 2026-11-07]]
+ - [[raw/stripe-api-forwarding-request-object-2026-11-07|ForwardingRequest object, captured 2026-11-07]]

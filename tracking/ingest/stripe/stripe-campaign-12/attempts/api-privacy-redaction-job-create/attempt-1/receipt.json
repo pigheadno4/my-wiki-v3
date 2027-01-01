@@ -1,0 +1,67 @@
+{
+  "job_id": "api-privacy-redaction-job-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/privacy/redaction-job/create",
+  "raw_path": "raw/stripe-api-privacy-redaction-job-create-2026-11-07.md",
+  "raw_sha256": "b3f0a5e1b4ca7b4a8cd7ae9ad04a9ff449da73ce60a2c103566dbe9afcb5d27f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When a job is created, it will start to validate.",
+      "location": "raw/stripe-api-privacy-redaction-job-create-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-privacy-redaction-job-create-2026-11-07.md:14"
+    },
+    {
+      "text": "-d \"objects[customers][]=cus_123\"",
+      "location": "raw/stripe-api-privacy-redaction-job-create-2026-11-07.md:16"
+    },
+    {
+      "text": "These root objects and their related ones will be validated for redaction.",
+      "location": "raw/stripe-api-privacy-redaction-job-create-2026-11-07.md:35"
+    },
+    {
+      "text": "Returns the newly created RedactionJob object.",
+      "location": "raw/stripe-api-privacy-redaction-job-create-2026-11-07.md:48"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 1012 and scoped privacy/redaction search",
+      "finding": "Indexes the separate Identity redaction route; no dedicated Privacy Redaction Job entry in the scoped search."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-redact.md",
+      "scope": "lines 14-20",
+      "finding": "Describes the separate VerificationSession redaction action with different status and completion semantics."
+    }
+  ],
+  "findings": [
+    "Creating a job starts validation. The example sends customer IDs in a required objects hash; selected roots and related objects are checked.",
+    "The optional validation_behavior defaults to error, requiring all validation errors to be resolved. fix attempts automated remediation where possible before unresolved problems are addressed.",
+    "The returned live-mode fixture is a newly created job in validating state."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A separate Identity VerificationSession route exists. There is a retrieval gap for the job creation target shape, automatic validation start and validation modes for Privacy Redaction Jobs.",
+  "proposed_routing": "Add creation and validation behavior to a Stripe Privacy Redaction Job source route, grouped with independently supported lifecycle references.",
+  "uncertainties": [
+    "The capture does not enumerate all root types, related-object scope, limits, eligibility, permission or error codes, how or when each fix acts, or processing timing. Creation does not establish completed redaction."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/privacy/redaction-job/create creates a Redaction Job and immediately starts validation (raw lines 5-7). The secret-key POST /v1/privacy/redaction_jobs uses Stripe-Version 2026-10-28.endive, validation_behavior=error and objects[customers][]=cus_123 (raw lines 9-17). objects is required and covers root objects, with both the roots and related objects subject to validation (raw lines 32-35). The default error behavior generates a validation error for every ineligible object and requires resolving all errors to run. fix attempts automatic repairs where possible, with remaining cases to resolve before running (raw lines 37-44). The newly created RedactionJob is returned, illustrated by a live-mode validating fixture (raw lines 21-29 and 46-48). The page leaves root types and relation limits, repair mechanics, permissions and error codes unspecified.",
+    "Q2": "https://docs.stripe.com/api/privacy/redaction-job/create should receive source_required for the Privacy Redaction Job route in the Stripe index. The existing Identity VerificationSession redact route addresses a separate entity and workflow. The job creation endpoint, root-object requirement, validation start and two behaviors are direct operational evidence (raw lines 5-17 and 32-48). The capture contains no separate execution route; related operations need their own evidence. Preserve the automatic validation boundary, unresolved eligibility/automatic-fix scope, and the absence of a completed redaction result in the fixture (raw lines 21-29)."
+  }
+}

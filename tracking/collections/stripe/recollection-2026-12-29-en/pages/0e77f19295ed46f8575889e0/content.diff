@@ -1,0 +1,67 @@
+--- raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers-2026-12-29.md
+@@ -64,11 +64,11 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/outbound_transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d amount=1000 \
+   -d currency=usd \
+-  -d "destination_payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "destination_payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "statement_descriptor=Test xfer" \
+   -d "destination_payment_method_options[us_bank_account][network]=ach"
+ ```
+@@ -152,7 +152,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/outbound_transfers/{{OUTBOUND_TRANSFER_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "expand[]=transaction"
+ ```
+ 
+@@ -197,7 +197,7 @@
+   // A unique, Stripe-hosted direct link to the regulatory receipt for this OutboundTransfer
+   "hosted_regulatory_receipt_url": Url,
+   "destination_payment_method_details": nil | {
+-    "type": "us_bank_acount",
++    "type": "us_bank_account",
+     "billing_details": {
+       "name": nil | String,
+       "phone": nil | String,
+@@ -213,7 +213,7 @@
+     }
+   },
+   // If the OutboundTransfer hasn't yet been sent, this field is `true`, indicating
+-  // that the user may still cancel through the cancel endpoint (POST v1/outbound_transfers/obt_123/cancel)
++  // that the user may still cancel through the cancel endpoint (POST v1/outbound_transfers/{{OUTBOUND_TRANSFER_ID}}/cancel)
+   "cancelable": Boolean,
+   // If the OutboundTransfer has been returned, this field will be included with more
+   // information about the return, including the transaction that returns the funds
+@@ -271,7 +271,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v1/treasury/outbound_transfers/{{OUTBOUND_TRANSFER_ID}}/cancel \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns the `OutboundTransfer` object with a status of `canceled`.
+@@ -316,10 +316,10 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/outbound_transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d limit=3 \
+-  -d starting_after={{OUTBOUND_TRANSFER_ID}}
++  -d "starting_after={{OUTBOUND_TRANSFER_ID}}"
+ ```
+ 
+ If successful, the response returns a list of [OutboundTransfer objects](https://docs.stripe.com/api/treasury/outbound_transfers/object.md) that satisfy any filtering conditions.

@@ -1,0 +1,66 @@
+{
+  "job_id": "custom-objects-how-it-works",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/custom-objects/how-it-works",
+  "raw_path": "raw/stripe-custom-objects-how-it-works-2026-11-07.md",
+  "raw_sha256": "d0c647b143d1da98dfa8fa9b9b1e90e941bd85eaaee9c1d9a3a246d4a81d8d36",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    }
+  ],
+  "quotes": [
+    {
+      "text": "API paths use the plural name",
+      "location": "raw/stripe-custom-objects-how-it-works-2026-11-07.md:17"
+    },
+    {
+      "text": "Stripe doesn’t check that the target exists, and deleting the target doesn’t change the reference.",
+      "location": "raw/stripe-custom-objects-how-it-works-2026-11-07.md:25"
+    },
+    {
+      "text": "Uploading your app is the only way to create or change object definitions during private preview.",
+      "location": "raw/stripe-custom-objects-how-it-works-2026-11-07.md:29"
+    },
+    {
+      "text": "All the custom object definitions in your app share one semantic version.",
+      "location": "raw/stripe-custom-objects-how-it-works-2026-11-07.md:37"
+    },
+    {
+      "text": "except a delete, which removes the record for every version.",
+      "location": "raw/stripe-custom-objects-how-it-works-2026-11-07.md:37"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 484–487 and 4689–4692",
+      "finding": "Indexes Apps repo and concept, not Stripe Custom Objects schema/API internals."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Definition and Application Model, lines 8–18; Evidence Boundaries, lines 42–50",
+      "finding": "Describes the Apps substrate with mock and manifest evidence boundaries, without custom-record identity, versioning, or reference semantics."
+    }
+  ],
+  "findings": [
+    "The conceptual guide explains why API path and object/event names differ, the record envelope, validation and lack of referential integrity.",
+    "All definitions in one app share one version, clients use the same stored records, and deletion addresses all versions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "There is a concrete gap in Custom Objects retrieval for stored record identity, version behavior and dangling references, beyond the Stripe Apps substrate and overview links.",
+  "proposed_routing": "Add an architecture and record-version section to a dated Custom Objects source discoverable through wiki/stripe-index.md and wiki/concepts/stripe-apps.md#Application Model.",
+  "uncertainties": [
+    "The capture does not establish event delivery, migration atomicity or current access. Its general versioning goal does not override the explicit all-version impact of deletion or reference constraints."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/custom-objects/how-it-works The November 7 guide distinguishes a typed definition from an `objrec_` record with `fields` and Stripe-managed `object`, `object_definition`, `created` and `livemode`. Definitions have singular and plural snake-case API names derived from class name or set by `@apiName`; paths use the plural and object/event types use the singular. Write validation checks the declared field type and its validation rules (raw lines 11-21). References can target a native Stripe object or a custom object in the same app and return `{ type, id, url }`. Stripe does not check existence or update the reference when the target is deleted (raw lines 23-25). Uploading the app is the only documented private-preview route to create/change definitions; upload registers them and creates endpoints and Dashboard visibility. Use the record endpoints directly or generate a typed Node.js SDK. All definitions in one app share a semantic version. Reads return fields that the requested version declares and writes are validated against it; clients on different versions share the same stored record. Delete is the version-independent exception and removes the record for every version (raw lines 27-37). Events identify the changed record and use the singular definition name. Workflows can start on create/update and write records, and installed Apps can provide record UI (raw lines 39-49). Exact event delivery and schema mutation outcomes are outside this overview.",
+    "Q2": "https://docs.stripe.com/custom-objects/how-it-works Use source_required. Add a dated Custom Objects architecture route through wiki/stripe-index.md and wiki/concepts/stripe-apps.md#Application Model. The app model already covers packaging and UI context but does not explain record identity, example plural path versus singular event/object spelling, unchecked references, shared-version reads/writes and all-version deletes. Setup and detailed schema/event guidance are navigation. Retain the explicit preview upload boundary and shared-record identity; do not infer cross-app references, event delivery guarantees or separate version storage (raw lines 11-25, raw lines 27-45)."
+  }
+}

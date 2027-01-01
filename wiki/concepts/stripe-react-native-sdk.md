@@ -82,6 +82,8 @@ await initPaymentSheet({ paymentIntentClientSecret: secret, merchantDisplayName:
 const { error } = await presentPaymentSheet();
 ```
 
+- [[source-stripe-build-subscriptions#November 2026 React Native Mobile Payment Element]] — First-invoice PaymentSheet confirmation for recurring subscriptions, with Customer credentials and iOS custom-scheme return.
+
 ## Apple Pay / Google Pay
 
 Use `usePlatformPay()` — the legacy `useApplePay` / `useGooglePay` hooks were removed in v0.29.0.
@@ -264,6 +266,8 @@ The package root now exports `useCheckout`, `createCheckout` and `CheckoutPaymen
 - Mobile apps still need a backend to create Intents, Customer Sessions, Checkout Sessions, Connect sessions, and other client-secret-bearing objects.
 
 ## Sources
+
+- [[source-stripe-sdks-react-native]] — React Native SDK overview of Android and iOS checkout UI choices, including recommended, beta and legacy options.
 
 - [[source-github-stripe-react-native]] - cumulative GitHub evidence through 0.88.1, including deferred payments, Checkout Elements, Connect and iOS Apple Pay request handling
 - [[changelog-github-stripe-react-native]] — package-qualified release history and migration impact

@@ -1,0 +1,95 @@
+--- raw/stripe-payments-analytics-optimization-a-b-testing-2026-11-07.md
++++ raw/stripe-payments-analytics-optimization-a-b-testing-2026-12-29.md
+@@ -43,8 +43,9 @@
+ | Payments | The total number of attempted payments in your A/B test. |
+ | Accepted payments | The number of attempted payments authorized by the card networks. |
+ | Payment success rate | The number of accepted payments divided by the total number of payments. |
++| Cost savings | Estimated network cost savings from optimization features, available to businesses on *IC+ pricing* (A pricing plan where businesses pay the variable network cost for each transaction plus the Stripe fee rather than a flat rate for all transactions. This pricing model provides more visibility into payments costs). |
+ 
+-All metrics are [deduplicated](https://docs.stripe.com/payments/analytics/acceptance.md?payment-attempt=deduplicated-rate) and might take up to 12 hours to update throughout the test. Because the metrics are deduplicated, data in the first week might fluctuate as retries occur. When the A/B test begins, you might see a pronounced difference between the A/B test payment success rate and the payment success rates on the [Acceptance](https://dashboard.stripe.com/acceptance) page of the Dashboard. After a few days, as associated payment retries occur, these two rates match more closely.
++Payment counts and payment success rates are [deduplicated](https://docs.stripe.com/payments/analytics/acceptance.md?payment-attempt=deduplicated-rate) and might take up to 12 hours to update throughout the test. Because these metrics are deduplicated, data in the first week might fluctuate as retries occur. When the A/B test begins, you might see a pronounced difference between the A/B test payment success rate and the payment success rates on the [Acceptance](https://dashboard.stripe.com/acceptance) page of the Dashboard. After a few days, as associated payment retries occur, these two rates match more closely.
+ 
+ ## Interpret your results
+ 
+@@ -52,7 +53,7 @@
+ 
+ Stripe notifies you about the final results through email. You can see a results summary that includes the estimated impact of the test on the [Optimization](https://dashboard.stripe.com/optimization) page in the Dashboard. After 37 days, Stripe compares the payment success rate between the two groups and calculates the estimated impact of enabling Authorization Boost on your total eligible volume during the test period. This impact is incremental, only considering the Authorization Boost features you don’t already use.
+ 
+-Statistically significant changes in payment success rate appear highlighted in green with the associated percentage change. Non-statistically significant changes in payment success rate appear in grey. Stripe considers results statistically significant when the probability of observing them by chance alone is less than 5%.
++Statistically significant changes in payment success rate appear in green with the percentage change. Changes that aren’t statistically significant appear in gray. Stripe considers a result statistically significant when the probability of observing a difference at least this large (assuming no true difference exists) is less than 5%.
+ 
+ ### How Stripe calculates results
+ 
+@@ -71,9 +72,9 @@
+ | --- | --- |
+ | Treatment payment success rate | 93.5% |
+ | Control payment success rate | 91% |
+-| Difference in payment success rate | 2.5% |
++| Difference in payment success rate | 2.5 percentage points |
+ | Attempted payment volume | 100,000 USD |
+-| Estimated impact | 100,000 USD × 2.5% = 2,500 USD |
++| Estimated impact | 100,000 USD × 0.025 = 2,500 USD |
+ 
+ #### Estimated impact (without CAU)
+ 
+@@ -81,27 +82,44 @@
+ | --- | --- |
+ | Treatment payment success rate | 93.5% |
+ | Control payment success rate | 91% |
+-| Difference in payment success rate | 2.5% |
++| Difference in payment success rate | 2.5 percentage points |
+ | Attempted payment volume | 100,000 USD |
+ | Recovered revenue from Card account updater | 1,000 USD |
+-| Estimated impact | 100,000 USD × 2.5% = 2,500 USD + 1,000 USD = 3,500 USD |
++| Estimated impact | 100,000 USD × 0.025 = 2,500 USD + 1,000 USD = 3,500 USD |
++
++- **Cost savings (IC+ pricing)**: Stripe doubles the difference in estimated cost savings between the treatment and control groups to estimate the incremental savings across all eligible volume during the test period. Each group receives 50% of eligible traffic.
++
++These estimates aren’t reconciled directly with account fees and exclude some network token fees. For the methodology and limitations, see [How Stripe calculates cost savings from optimizations](https://docs.stripe.com/payments/analytics/optimization.md#cost-savings-from-optimizations).
++
++| Calculation component | Value |
++| --- | --- |
++| Treatment cost savings | 500 USD |
++| Control cost savings | 100 USD |
++| Difference in cost savings | 400 USD |
++| Estimated cost savings impact | 400 USD × 2 = 800 USD |
+ 
+ > Stripe doesn’t guarantee outcomes from Authorization Boost features. The calculations we provide are estimates to help with your decision. For the most current data, see the [Optimization](https://dashboard.stripe.com/optimization) page in the Dashboard.
+ 
++## Download itemized payment data
++
++In addition to the results summary, you can download itemized, charge-level data for every payment included in your A/B test. Use this data to run your own analysis of Authorization Boost’s return on investment.
++
++You can download itemized test data in the following ways:
++
++- **Export from the Dashboard**: Go to the [Optimization](https://dashboard.stripe.com/optimization) page, click **Export**, and select **Authorization Boost variant** to download a CSV of the itemized data.
++
++- **Query in Stripe Sigma**: If you use [Stripe Sigma](https://docs.stripe.com/data/sigma.md), query the `experiment_exposures` table.
++
++  ```sql
++  SELECT *
++  FROM experiment_exposures
++  WHERE experiment_name = 'authboost_user_level_experiment'
++  ```
++
++> #### Itemized row counts don't match reported payment counts
++> 
++> Stripe calculates payment success rate using the [deduplicated](https://docs.stripe.com/payments/analytics/acceptance.md?payment-attempt=deduplicated-rate#specify-raw-rate-deduplicated-rate) rate, which groups together retried payment attempts. The itemized dataset reports every attempt separately, at the charge level, so a payment that Stripe retried and ultimately accepted can appear as multiple rows.
++
+ ## Next steps
+ 
+-Any optimizations that were enabled for your Stripe account before the test remain enabled after the test ends. You can purchase Authorization Boost by clicking **Enable Authorization Boost** on the results summary. Learn more about [pricing](https://stripe.com/authorization-boost#pricing). For custom pricing, contact your Stripe account team.
+-
+-## Request early access 
+-
+-### Interested in getting early access to A/B testing for Authorization Boost?
+-
+-Provide your email address below and our team will contact you soon.
+-
+-```bash
+-curl https://docs.stripe.com/preview/register \
+-  -X POST \
+-  -H "Content-Type: application/json" \
+-  -H "Referer: https://docs.stripe.com/payments/analytics/optimization/a-b-testing" \
+-  -d '{"email": "EMAIL", "preview": "authboost_ab_testing_preview"}'
+-```+Any optimizations that were enabled for your Stripe account before the test remain enabled after the test ends. You can purchase Authorization Boost by clicking **Enable Authorization Boost** on the results summary. Learn more about [pricing](https://stripe.com/authorization-boost#pricing). For custom pricing, contact your Stripe account team.

@@ -1,0 +1,76 @@
+{
+  "job_id": "api-quotes-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/quotes/list",
+  "raw_path": "raw/stripe-api-quotes-list-2026-11-07.md",
+  "raw_sha256": "364b0cde35bdbf444a799b258e561c0d0a3b81822d002a96b90442d7ceb7b2b6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 76
+    },
+    {
+      "start": 77,
+      "end": 128
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The ID of the customer whose quotes you’re retrieving.",
+      "location": "raw/stripe-api-quotes-list-2026-11-07.md:101"
+    },
+    {
+      "text": "The ID of the account representing the customer whose quotes you’re retrieving.",
+      "location": "raw/stripe-api-quotes-list-2026-11-07.md:104"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-quotes-list-2026-11-07.md:110"
+    },
+    {
+      "text": "The response will not include quotes with test clocks if this and the customer parameter is not set.",
+      "location": "raw/stripe-api-quotes-list-2026-11-07.md:124"
+    },
+    {
+      "text": "If no more quotes are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-quotes-list-2026-11-07.md:128"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Billing routes at lines 611–642 and exact Quote-title search",
+      "finding": "The provider index routes Billing APIs. FX and Crypto Onramp Quote entries describe different resources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 15–24 and 36–50",
+      "finding": "Distinguishes Customer and Accounts v2 identities, but omits Quote retrieval and Quote-specific test-clock behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-list.md",
+      "scope": "line 18 and surrounding endpoint description",
+      "finding": "Describes a different object's test-clock visibility; cannot substitute for the Quote list inclusion rule."
+    }
+  ],
+  "findings": [
+    "List Quotes accepts optional Customer and customer-account selectors and optional status accepted, canceled, draft, or open.",
+    "Without test_clock and customer, the documented response omits Quote objects associated with test clocks. The note does not describe whether customer_account is also sufficient or how multiple customer filters interact.",
+    "The endpoint returns a paginated data array. The Endive example shows a single non-live open Quote and has_more false."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The test-clock visibility exception can make a full cursor traversal incomplete for a test account and is absent from the indexed Billing and catalog routes.",
+  "proposed_routing": "Route the list filter and visibility rules from the Billing API index alongside the Quote object and other independently accepted Quote references.",
+  "uncertainties": [
+    "No precedence for simultaneous customer and customer_account filters is stated. The test-clock note names customer and leaves the standalone customer_account case unresolved."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/quotes/list documents GET /v1/quotes, optionally filtered by customer ID, customer-account ID, or status (accepted, canceled, draft, open). Use ending_before for the previous page or starting_after for the next page; limit ranges from 1 to 100 and defaults to 10 (raw lines 9-16 and raw lines 98-121). test_clock selects Quotes associated with a clock, and the capture says Quotes with test clocks are omitted when both test_clock and customer are absent. It leaves customer_account under the omission note unresolved and gives no filter precedence (raw lines 100-104 and raw lines 123-124). The return is a data array of up to limit Quote objects, empty when no more are available; the versioned test example shows one open Quote and has_more false (raw lines 11-16, raw lines 20-27, raw lines 69-85 and raw lines 126-128).",
+    "Q2": "https://docs.stripe.com/api/quotes/list merits source_required for the Quote collection visibility gap. The indexed Billing API overview discusses customer models, and the separate Customer List route documents its own test-clock rule. Neither tells readers whether Quote enumeration includes test-clock Quotes or which recipient selectors are available. Preserve the exact customer and test_clock wording, avoid extending it to customer_account, and route routine paging to the precise capture (raw lines 98-128). The Endive fixture is evidence of the illustrated response shape and state only (raw lines 11-16 and raw lines 20-95)."
+  }
+}

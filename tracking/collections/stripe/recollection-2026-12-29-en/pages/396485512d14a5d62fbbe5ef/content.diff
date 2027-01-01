@@ -1,0 +1,96 @@
+--- raw/stripe-data-api-reports-2026-11-07.md
++++ raw/stripe-data-api-reports-2026-12-29.md
+@@ -4,7 +4,9 @@
+ 
+ You can generate Stripe defined reports and SQL query templates from your own systems. List the reports your account can run, inspect the parameters a report accepts, then create a `ReportRun`. You can scope a run to one account or to multiple accounts in a [Stripe Organization](https://docs.stripe.com/get-started/account/orgs.md).
+ 
+-A `ReportRun` is an asynchronous job: you pass a report name and parameters, Stripe starts the report, and you [retrieve the ReportRun](https://docs.stripe.com/data/api/reports.md#retrieve-report-run) later for a download link or inline rows. Learn more about [runs](https://docs.stripe.com/data/api.md#concepts). You don’t supply SQL for a report. Use a [query run](https://docs.stripe.com/data/api/query-runs.md) instead when you want to send your own SQL.
++A `ReportRun` is an asynchronous job: you pass a report name and parameters, Stripe starts the report, and you [retrieve the report run](https://docs.stripe.com/data/api/reports.md#retrieve-report-run) later for a download link or inline rows. Learn more about [runs](https://docs.stripe.com/data/api.md#concepts). You don’t supply SQL for a report. Use a [query run](https://docs.stripe.com/data/api/queries.md) instead when you want to send your own SQL.
++
++For the full request and response schemas, see the API reference for [Report](https://docs.stripe.com/api/v2/data/reports/object.md?api-version=2026-10-28.preview) and [ReportRun](https://docs.stripe.com/api/v2/data/report-runs/object.md?api-version=2026-10-28.preview).
+ 
+ ## Required permissions 
+ 
+@@ -12,7 +14,7 @@
+ 
+ ## List available reports
+ 
+-Use this endpoint to list the Stripe-defined reports and SQL query templates available to your account. The response includes each report’s `id`, `name`, and `description`. It also includes `parameters`, which is `null` unless you include it (see below).
++[List the Stripe-defined reports and SQL query templates](https://docs.stripe.com/api/v2/data/reports/list.md?api-version=2026-10-28.preview) available to your account. The response includes each report’s `id`, `name`, and `description`. It also includes `parameters`, which is `null` unless you include it.
+ 
+ Use the `include` parameter to return additional report fields:
+ 
+@@ -55,7 +57,7 @@
+ 
+ ## Retrieve a report template
+ 
+-Retrieve a report to see its name, description, and the required and optional parameters it accepts, including field-level validations. Inspect the template before you create a `ReportRun`.
++[Retrieve a report](https://docs.stripe.com/api/v2/data/reports/retrieve.md?api-version=2026-10-28.preview) to see its name, description, and the required and optional parameters it accepts, including field-level validations. Inspect the template before you create a `ReportRun`.
+ 
+ Unlike the list endpoint, the retrieve endpoint returns a report’s parameter definitions by default. You don’t need to set `include[0]=parameters`.
+ 
+@@ -93,7 +95,7 @@
+ 
+ ## Create a ReportRun
+ 
+-Create a `ReportRun` with a report reference and the parameters that report accepts. You can identify the report by `id` or by `name`. Stripe starts the report and returns a `ReportRun` immediately. A new run has `status=running` and no file yet. If an identical run already exists, Stripe returns that run instead (see [Understand cached runs](https://docs.stripe.com/data/api/reports.md#cached-runs)). The returned run might already have `status=succeeded` with a file you can download right away. Check `status` in the create response before you poll or wait for a webhook. Save the `id`, then [retrieve the ReportRun](https://docs.stripe.com/data/api/reports.md#retrieve-report-run) after it completes.
++[Create a report run](https://docs.stripe.com/api/v2/data/report-runs/create.md?api-version=2026-10-28.preview) with a report reference and the parameters that report accepts. You can identify the report by `id` or by `name`. Stripe starts the report and returns a `ReportRun` immediately. A new run has `status=running` and no file yet. If an identical run already exists, Stripe returns that run instead (see [Understand cached runs](https://docs.stripe.com/data/api/reports.md#cached-runs)). The returned run might already have `status=succeeded` with a file you can download right away. Check `status` in the create response before you poll or wait for a webhook. Save the `id`, then [retrieve the ReportRun](https://docs.stripe.com/data/api/reports.md#retrieve-report-run) after it completes.
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/data/report_runs \
+@@ -115,7 +117,7 @@
+ 
+ ## Access results after the ReportRun completes
+ 
+-When the run succeeds, Stripe sends a `v2.data.report_run.succeeded` event. When it fails, Stripe sends a `v2.data.report_run.failed` event. After receiving the event, retrieve the `ReportRun`. If `status` is `succeeded`, read `result.file.download_url.url`. If `status` is `failed`, read `status_details`. If you poll instead of listening for events, continue until `status` is `succeeded`, `failed`, or `canceled`. Stripe might add new statuses, so don’t assume this set of values is fixed.
++When the run succeeds, Stripe sends a `v2.data.report_run.succeeded` event. When it fails, Stripe sends a `v2.data.report_run.failed` event. See [Report Run event types](https://docs.stripe.com/api/v2/data/report-runs/event-types.md?api-version=2026-10-28.preview). After receiving the event, [retrieve the report run](https://docs.stripe.com/api/v2/data/report-runs/retrieve.md?api-version=2026-10-28.preview). If `status` is `succeeded`, read `result.file.download_url.url`. If `status` is `failed`, read `status_details`. If you poll instead of listening for events, continue until `status` is `succeeded`, `failed`, or `canceled`. Stripe might add new statuses, so don’t assume this set of values is fixed.
+ 
+ The `file_size_above_limit` code indicates that the result exceeded 5 GB. The `internal_error` code indicates another failure. Read `status_details.message` for details.
+ 
+@@ -224,7 +226,7 @@
+ curl -X POST https://api.stripe.com/v2/data/report_runs \
+   -H "Authorization: Bearer sk_org_123" \
+   -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "report": {
+         "name": "balance.summary"
+@@ -245,13 +247,13 @@
+ curl -X POST https://api.stripe.com/v2/data/report_runs \
+   -H "Authorization: Bearer sk_org_123" \
+   -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "report": {
+-        "name": "balance.summary"
+-    },
+-    "parameters": {
+-        "connected_account": "acct_123",
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "report": {
++        "name": "balance.summary"
++    },
++    "parameters": {
++        "connected_account": "{{CONNECTED_ACCOUNT_ID}}",
+         "interval_start": "2026-06-01T00:00:00.000Z",
+         "interval_end": "2026-07-01T00:00:00.000Z"
+     },
+@@ -290,13 +292,14 @@
+ | Report run creation rate | You can create 5 `ReportRun` objects per second in live mode, and 1 per second in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes). This limit applies per account or organization. Retry with exponential backoff. |
+ | Concurrent report runs | You can have 50 `ReportRun` objects in the `running` state at the same time in live mode, and 10 in a sandbox. This limit applies per account or organization. Wait for in-progress report runs to finish before creating new ones. |
+ | File size | 5 GB per result file. If the result exceeds this limit, the run fails with `status_details.code` set to `file_size_above_limit`. Set `result_options.compression` to `zip` if you reach this limit. See [Access results after the ReportRun completes](https://docs.stripe.com/data/api/reports.md#retrieve-report-run). |
++| Result data | You can receive up to 50 GB of results per day and 100 GB per week, shared with query runs. After you reach a limit, creating a `ReportRun` returns a `429` status code with the code `report_run_egress_limit_exceeded` until the limit resets. The error message includes the reset time. See [Limits](https://docs.stripe.com/data/api.md#limits). |
+ | File retention | Stripe retains a `ReportRun` and its results for 90 days after the run completes. After 90 days, the results expire. To regenerate the results, create a new `ReportRun`. |
+ | Download URL lifetime | File download URLs expire after 5 minutes. |
+ 
+-Requests that exceed the report run creation rate or concurrent report run limits return a `429` status code. Stripe also limits report runs across all accounts. This means you can receive a `429` even when you’re within your own limits. Retry with exponential backoff.
++Requests that exceed the report run creation rate or concurrent report run limits return a `429` status code. Stripe also limits report runs across all accounts. This means you can receive a `429` even when you’re within your own limits. Retry with exponential backoff. Requests that exceed the result data limits also return a `429`, but retries fail until the reset time in the error message.
+ 
+ ## See also
+ 
+ - [Access Stripe data with the API](https://docs.stripe.com/data/api.md)
+ - [Browse table schemas](https://docs.stripe.com/data/api/schemas.md)
+-- [Run a SQL query](https://docs.stripe.com/data/api/query-runs.md)
++- [Run a SQL query](https://docs.stripe.com/data/api/queries.md)

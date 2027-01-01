@@ -1,0 +1,83 @@
+--- raw/stripe-billing-subscriptions-pause-2026-11-07.md
++++ raw/stripe-billing-subscriptions-pause-2026-12-29.md
+@@ -33,12 +33,12 @@
+ 
+ #### API
+ 
+-The [bill_for.unused_time_from](https://docs.stripe.com/api/subscriptions/pause.md?api-version=2026-07-29.preview#pause_subscription-bill_for-unused_time_from) and [bill_for.outstanding_usage_through](https://docs.stripe.com/api/subscriptions/pause.md?api-version=2026-07-29.preview#pause_subscription-bill_for-outstanding_usage_through) parameters control billing behavior at pause time. To learn about each parameter, see [How pausing affects billing](https://docs.stripe.com/billing/subscriptions/pause.md#how-pausing-affects-billing).
++The [bill_for.unused_time_from](https://docs.stripe.com/api/subscriptions/pause.md#pause_subscription-bill_for-unused_time_from) and [bill_for.outstanding_usage_through](https://docs.stripe.com/api/subscriptions/pause.md#pause_subscription-bill_for-outstanding_usage_through) parameters control billing behavior at pause time. To learn about each parameter, see [How pausing affects billing](https://docs.stripe.com/billing/subscriptions/pause.md#how-pausing-affects-billing).
+ 
+ To pause an active subscription using the API:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscriptions/sub_1234567890/pause \
++curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}}/pause \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "bill_for[unused_time_from][type]=now" \
+   -d "bill_for[outstanding_usage_through][type]=now" \
+@@ -49,6 +49,7 @@
+ 
+ - The subscription status changes to `paused`.
+ - The [current_period_end](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-items-data-current_period_end) updates to the time you paused the subscription.
++  - Cancellation scheduled with `cancel_at_period_end` also moves to this time. See [schedule cancellation with pausing](https://docs.stripe.com/billing/revenue-recovery/smart-retries/pause-on-payment-failure.md#schedule-cancellation).
+ - Stripe pauses invoice generation until you resume the subscription. Existing invoices continue to advance without affecting the subscription’s paused status.
+ - Stripe sends the [customer.subscription.paused](https://docs.stripe.com/api/events/types.md#event_types-customer.subscription.paused), [customer.subscription.updated](https://docs.stripe.com/api/events/types.md#event_types-customer.subscription.updated), and [entitlements.active_entitlement_summary.updated](https://docs.stripe.com/api/events/types.md#event_types-entitlements.active_entitlement_summary.updated) webhooks so you can de-provision service access.
+ 
+@@ -126,7 +127,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoices/create_preview \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d subscription=sub_1234567890 \
++  -d "subscription={{SUBSCRIPTION_ID}}" \
+   -d "subscription_details[pause][invoicing_behavior]=invoice" \
+   -d "subscription_details[pause][bill_for][unused_time_from][type]=now" \
+   -d "subscription_details[pause][bill_for][outstanding_usage_through][type]=now" \
+@@ -152,7 +153,7 @@
+ To resume a paused subscription:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscriptions/sub_1234567890/resume \
++curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}}/resume \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d payment_behavior=resume_on_payment_success \
+   -d "billing_cycle_anchor[type]=now" \
+@@ -192,7 +193,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoices/create_preview \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d subscription=sub_1234567890 \
++  -d "subscription={{SUBSCRIPTION_ID}}" \
+   -d "subscription_details[resume_at]=now" \
+   -d "subscription_details[billing_cycle_anchor][type]=now" \
+   -d "subscription_details[proration_behavior]=create_prorations"
+@@ -248,7 +249,7 @@
+ - The subscription transitions to `paused`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscriptions/sub_1234567890/pause \
++curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}}/pause \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "bill_for[unused_time_from][type]=now" \
+   -d invoicing_behavior=pending_invoice_item
+@@ -262,7 +263,7 @@
+ - When paid, the subscription transitions to `active` and a new 30-day billing cycle begins.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscriptions/sub_1234567890/resume \
++curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}}/resume \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d payment_behavior=resume_on_payment_success \
+   -d "billing_cycle_anchor[type]=now" \
+@@ -282,9 +283,9 @@
+ - Test coupon expiration behavior across a pause period.
+ - Confirm that your entitlement revocation and re-provisioning logic fires correctly.
+ 
+-## Query paused subscriptions in Sigma
+-
+-The `subscriptions` table in [Sigma](https://dashboard.stripe.com/sigma/queries) has a `status` column and a `status_details` JSON column for identifying and analyzing paused subscriptions.
++## Query paused subscriptions in Stripe Sigma 
++
++The `subscriptions` table in [Stripe Sigma](https://dashboard.stripe.com/sigma/queries) has a `status` column and a `status_details` JSON column for identifying and analyzing paused subscriptions.
+ 
+ Use this query to find all paused subscriptions with their pause reason and timestamp:
+ 

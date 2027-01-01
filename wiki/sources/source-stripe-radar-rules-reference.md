@@ -2,14 +2,31 @@
 title: "Stripe — Radar Rules Reference"
 type: source
 date_ingested: 2026-05-10
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/radar/rules/reference"
 raw_files:
+  - "stripe-radar-rules-reference-2026-12-29.md"
   - "stripe-radar-rules-reference-2026-11-07.md"
   - "stripe-radar-rules-reference-2026.md"
 tags: [stripe, radar, rules, reference, attributes, operators, metadata, velocity, avs, cvc, boolean]
 ---
+
+## December 29, 2026 · Rules reference
+
+Stripe Radar rules pair an action with a condition. The December 29, 2026 reference adds private-preview payment rerouting and documents optional holds for private-preview Treasury reviews on connected accounts.
+
+- Radar evaluates Request 3DS, Allow, Block, Reroute and Review in that order. With Payment Intents or Checkout, Request 3DS asks the issuer to attempt authentication where supported. Evaluation continues whether or not that rule matches. Allow skips later rules but the issuer can still decline. Block rejects the payment. Payment Review permits processing and charging the customer.
+- A high bank-initiated return score signals likely return and does not establish fraud. Radar rejects a Block rule using `bank_initiated_return_score` when saved. Stripe recommends Reroute for high failure risk. The payment never reaches the bank, no funds move and the charge cannot be retried. The customer must use another payment method to complete the purchase.
+- For connected-account Treasury inbound transfers and received credits, Review normally allows processing. An optional hold in days lets the platform accept and release the transaction or block and reject it before the deadline. The longest matching hold applies. Inaction releases the hold and processing continues. Afterward, acceptance only dismisses the review. Stripe can extend a hold or block the transaction. Holds cannot accelerate funds availability. UK and EU businesses cannot hold transactions, and RTP received credits cannot be held. These cases receive review without a hold.
+
+November 7, 2026 listed four payment actions and described Treasury Review as allowing processing. December 29, 2026 inserts private-preview Reroute between Block and Review and describes optional Treasury holds. Both retain continued evaluation after Request 3DS and plan-dependent connected-account review with optional payout pauses (November lines 13–24, 38–40, 55–102 and December lines 13–25, 44–46, 61–124). November’s account metadata example closed with one colon despite the double-colon template. December uses `::account:Internal Risk Rating::` consistently. December also pairs `ip_country` with `ip_state` for California because subdivision codes can repeat across countries. It replaces November’s equality-only explanation for strings with a prohibition on `<`, `>`, `<=` and `>=` for fixed-value attributes such as `risk_level`. The general operator matrix is unchanged (November lines 197–223, 285–299, 390–397 and December lines 219–245, 307–321, 412–419).
+
+Evidence — [[raw/stripe-radar-rules-reference-2026-12-29|Rules reference, December 29]] · December 29, 2026 lines 13–46 and 61–124 cover action priority, preview restrictions and hold deadlines. Lines 219–245 and 412–419 cover corrected condition examples. Lines 347–381 and 421–433 cover missing values and velocity bounds.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -117,6 +134,8 @@ Count excludes current payment. Bounded attributes cap at a maximum value.
 - [[source-stripe-radar-lists]] — list management
 
 ## Raw Sources
+
+- [[raw/stripe-radar-rules-reference-2026-12-29|December 29, 2026 · Rules reference]]
 
 - [[raw/stripe-radar-rules-reference-2026-11-07|November 7, 2026 Radar Rules reference]]
 - [[stripe-radar-rules-reference-2026]] — May 10, 2026 verbatim Radar rules reference (408 lines)

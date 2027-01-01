@@ -1,0 +1,251 @@
+--- raw/stripe-treasury-connect-account-management-connected-accounts-2026-11-07.md
++++ raw/stripe-treasury-connect-account-management-connected-accounts-2026-12-29.md
+@@ -44,7 +44,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "include": [
+         "configuration.money_manager"
+@@ -125,7 +125,7 @@
+ 
+ ```json
+ {
+-  "id": "acct_123",
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
+   "object": "v2.core.account",
+   "applied_configurations": [
+     "merchant",
+@@ -251,9 +251,9 @@
+ If you already have an eligible connected account, you can request to add `money_manager` capabilities:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "include": [
+         "configuration.money_manager"
+@@ -289,15 +289,15 @@
+ | --- | --- | --- |
+ | `card_payments` | Allows the user to accept card payments. | `merchant` |
+ | `received_credits.bank_accounts` | Allows you to create a [Financial Address](https://docs.stripe.com/api/v2/money-management/financial-addresses.md?api-version=preview) for financial accounts to receive inbound credits. | `money_manager` |
+-| `business_storage.inbound.{currency}` / `business_storage.outbound.{currency}` | List of the currencies which can be held in the financial accounts of the connected account. You must request both inbound and outbound for each currency. | `money_manager` |
++| `business_storage.inbound.{currency}` | Allows the connected account’s financial accounts to hold and receive funds in this currency, including through [Inbound Transfers](https://docs.stripe.com/api/v2/money-management/inbound-transfers.md?api-version=preview) and [Received Credits](https://docs.stripe.com/api/v2/money-management/received-credits.md?api-version=preview). | `money_manager` |
++| `business_storage.outbound.{currency}` | Allows the connected account’s financial accounts to hold and send funds in this currency, including through [Outbound Transfers](https://docs.stripe.com/api/v2/money-management/outbound-transfers.md?api-version=preview), [Outbound Payments](https://docs.stripe.com/api/v2/money-management/outbound-payments.md?api-version=preview), and [Received Debits](https://docs.stripe.com/api/v2/money-management/received-debits.md?api-version=preview). | `money_manager` |
+ | `outbound_payments.bank_accounts` | Send funds from a financial account to a bank account owned by a different entity. | `money_manager` |
+ | `outbound_payments.financial_accounts` | Send funds from a financial account to a financial account owned by a different entity. | `money_manager` |
+ | `outbound_transfers.bank_accounts` | Transfer funds from a financial account to a bank account owned by the same entity. | `money_manager` |
+ | `outbound_transfers.financial_accounts` | Transfer funds from a financial account to another financial account owned by the same entity. | `money_manager` |
+ | `inbound_transfers.bank_accounts` | Pull funds into a financial account from an external bank account owned by the same entity. | `money_manager` |
+ | `received_debits.bank_accounts` | Allow a financial account to be debited from an external bank account. | `money_manager` |
+-| `stripe_balance` | Allows a recipient to manage their Stripe balance. | `recipient` |
+-| `stripe_transfers` | Allows a recipient to receive transfers into their Stripe balance. | `recipient` |
++| `stripe_balance.stripe_transfers` | Allows a recipient to receive transfers into their Stripe balance. | `recipient` |
+ | `commercial` | Allows creation of issuing cards for commercial purchases. | `card_creator` |
+ | `consumer` | Allows creation of issuing cards for consumer purchases. | `card_creator` |
+ 
+@@ -351,9 +351,9 @@
+ 1. [Retrieve the connected account](https://docs.stripe.com/api/v2/core/accounts/retrieve.md?api-version=preview).
+ 
+    ```curl
+-   curl -G https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++   curl -G https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
++     -H "Stripe-Version: 2026-12-16.preview" \
+      -d "include[0]=configuration.money_manager" \
+      -d "include[1]=requirements"
+    ```
+@@ -362,7 +362,7 @@
+ 
+    - `active`: The connected account has no outstanding requirements and can access Treasury for platforms features.
+    - `pending`: We’re still evaluating the connected account and it can’t access Treasury for platforms features yet.
+-   - `restricted`: The connected account doesn’t meet the requirements and can’t access Treasury for platforms features. The status includes the `status_details.code` of `rejected.unsupported_business`.
++   - `restricted`: The connected account doesn’t meet the requirements and can’t access Treasury for platforms features. The `status_details.code` gives the reason, for example `unsupported_business`.
+ 
+ #### URL errors
+ 
+@@ -371,7 +371,7 @@
+ - `invalid_url_format`: Update the URL to a valid format (for example, `.com` or `.org`).
+ - `invalid_url_denylisted`: The URL is on a denylist. Contact [Treasury support](mailto:treasury-support@stripe.com).
+ - `invalid_url_website_inaccessible`: The URL might require a password. The connected account’s website must be publicly accessible.
+-- `invalid_url_website_incomplete`: The URL returns a `404` error.
++- `invalid_url_website_incomplete`: The website at the URL is missing required information, such as a business name or a clear description of the goods and services offered.
+ - `invalid_url_website_other`: Contact [Treasury support](mailto:treasury-support@stripe.com).
+ 
+ If the URL continues to return errors or you can’t resolve the issue, submit a product description instead.
+@@ -382,7 +382,7 @@
+ 
+ 1. Retrieving the requirements populated at account creation.
+ 2. Providing a form to collect the information required from your connected account.
+-3. Updating the `Account` with the collected information.
++3. Updating the `Account` with the collected information using your platform’s API key. For your platform’s direct connected accounts, specify the connected account ID as `{id}` in `/v2/core/accounts/{id}` and omit the `Stripe-Context` header. These requests run in your platform’s context.
+ 
+ Alternatively, create an [account link](https://docs.stripe.com/connect/hosted-onboarding.md?accounts-namespace=v2&lang=curl#create-account-link) for the connected account with `use_case.type` set to `account_onboarding`. Send the returned URL to your connected account so they can provide the required information in a Stripe-hosted interface.
+ 
+@@ -408,8 +408,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/vault/gb_bank_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "sort_code": "108800",
+     "account_number": "00012345",
+@@ -435,15 +435,15 @@
+ ```curl
+ curl https://api.stripe.com/v2/core/vault/gb_bank_accounts/{{PAYOUT_METHOD_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/vault/gb_bank_accounts/{{PAYOUT_METHOD_ID}}/acknowledge_confirmation_of_payee \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ #### US bank account
+@@ -453,8 +453,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/vault/us_bank_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "routing_number": "110000000",
+     "account_number": "000123456789",
+@@ -476,10 +476,10 @@
+ Optionally, you can add a Fedwire routing number if you want to support wires.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/vault/us_bank_accounts/{{BANKACCOUNT_ID}} \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++curl -X POST https://api.stripe.com/v2/core/vault/us_bank_accounts/{{BANK_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "fedwire_routing_number": "110000000"
+   }'
+@@ -492,8 +492,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "payout_method_data": {
+         "type": "bank_account",
+@@ -510,7 +510,7 @@
+ 
+ ```json
+ {
+-  "id": "osi_test_61Uo1MjgIZUEjAHYm16Uo0zj0KE9m04eAZihENE5YR8i",
++  "id": "{{OUTBOUND_SETUP_INTENT_ID}}",
+   "object": "v2.money_management.outbound_setup_intent",
+   "created": "2026-06-04T15:42:13.000Z",
+   "next_action": {
+@@ -521,7 +521,7 @@
+     "type": "confirmation_of_payee"
+   },
+   "payout_method": {
+-    "id": "gbba_test_61Uo1MizBMc75kr8s16Uo0zj0KE9m04eAZihENE5YJA8",
++    "id": "{{PAYOUT_METHOD_ID}}",
+     "object": "v2.money_management.payout_method",
+     "available_payout_speeds": [
+       "standard"
+@@ -530,7 +530,7 @@
+       ...
+     },
+     "created": "2026-06-04T15:42:12.945Z",
+-    "latest_outbound_setup_intent": "osi_test_61Uo1MjgIZUEjAHYm16Uo0zj0KE9m04eAZihENE5YR8i",
++    "latest_outbound_setup_intent": "{{OUTBOUND_SETUP_INTENT_ID}}",
+     "type": "bank_account",
+     "usage_status": {
+       "payments": "requires_action",
+@@ -544,6 +544,44 @@
+ }
+ ```
+ 
++### Test Confirmation of Payee 
++
++In a sandbox, Confirmation of Payee (CoP) checks return simulated results instead of contacting the recipient’s bank. The result depends on the name and business type that you check against the bank account. Names must match exactly, including capitalization and spacing. Select the recipient’s country to see its test bank account details and results.
++
++#### Recipient country - United Kingdom
++
++Use the following test details with sort code `108800` to simulate the corresponding result:
++
++| Test type | Account number | Name and business type | Result |
++| --- | --- | --- | --- |
++| Successful check | `00012345` | - `Jenny Rosen` - `individual` | Match |
++| - `Best Cookie Co` - `company` | Match |
++| - `Jennifer Rosen` - `individual` | Partial match: the name is close to the bank’s records, which return `Jenny Rosen` as the matched name. |
++| - `Jenny Rosen` - `company` | Partial match: the name matches, but the business type doesn’t. |
++| - `Best Cookie Co` - `individual` | Partial match: the name matches, but the business type doesn’t. |
++| Any other name | No match |
++| Unsuccessful check | - `90012345` - `33333335` - `93333335` - `22222227` - `92222227` | Any name | Unavailable: Stripe couldn’t complete the check with the recipient’s bank. |
++| Generic match | Any unlisted sort code and account number | Any name | Match |
++| Error (don’t use) | `55555559` | Any name | Internal error |
++
++A [GB bank account](https://docs.stripe.com/api/v2/core/vault/gb-bank-accounts/object.md?api-version=preview) reports the results in `confirmation_of_payee.result.match_result` as `match`, `partial_match`, `mismatch`, and `unavailable`. Some test bank account numbers that simulate payout failures, such as `22222227` and `33333335`, also return an unavailable CoP result. Acknowledge the result before you send a payout to these bank accounts.
++
++#### Recipient country - Australia
++
++Use any valid Australian bank account details, such as BSB `110000` and account number `000123456`. The BSB and account number don’t change the result.
++
++| Name and business type | Result |
++| --- | --- |
++| - `Jenny Rosen` - `individual` | Match |
++| - `Best Cookie Co` - `company` | Match |
++| - `Jennifer Rosen` - `individual` | Close match: the matched name is `Jenny Rosen`. |
++| `Verification Unavailable`, individual or company | Unavailable: for an individual, enter `Verification` as the first name and `Unavailable` as the last name. |
++| Any other name, including `Jenny Rosen` for a company or `Best Cookie Co` for an individual | No match |
++
++The Australian test bank account numbers that simulate payout failures don’t affect the CoP result.
++
++A [RecipientVerification](https://docs.stripe.com/api/v2/money-management/recipient-verifications/object.md) reports these results in `match_result` as `match`, `close_match`, `no_match`, and `unavailable`. To create a RecipientVerification with a specific `match_result`, use the [test helper](https://docs.stripe.com/api/v2/money-management/recipient-verifications/test-helper-create.md).
++
+ ### List payout methods
+ 
+ You can list all payout methods for a connected account using the [Payout Methods v2 API](https://docs.stripe.com/api/v2/money-management/payout-methods/list.md?api-version=preview). Review properties such as `available_payout_speeds`, `enabled_delivery_options`, and `usage_status` to help you determine how to use them.
+@@ -551,8 +589,8 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/payout_methods \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ## Webhooks
+@@ -562,7 +600,7 @@
+ ```json
+ {
+   "created": "2025-06-18T02:08:15.025Z",
+-  "id": "evt_test_321",
++  "id": "{{EVENT_ID}}",
+   "object": "v2.core.event",
+   "type": "v2.core.account[configuration.money_manager].capability_status_updated",
+   "data": {

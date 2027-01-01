@@ -1,0 +1,77 @@
+{
+  "job_id": "data-query-issuing-data",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/query-issuing-data",
+  "raw_path": "raw/stripe-data-query-issuing-data-2026-11-07.md",
+  "raw_sha256": "86f90e70e441ce6a6f0408a46e0279e8fa090779a715b0707f6d64e8c217cef5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 165
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:11",
+      "text": "`connected_account_issuing_authorizations`"
+    },
+    {
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:15",
+      "text": "The [request history](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-request_history) field isn’t currently available."
+    },
+    {
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:48",
+      "text": "The `authorization_id` column on an Issuing transaction can be empty"
+    },
+    {
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:66",
+      "text": "-1 * it.amount > ia.amount"
+    },
+    {
+      "location": "raw/stripe-data-query-issuing-data-2026-11-07.md:143",
+      "text": "map_agg(key, value) metadata_dictionary"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Sigma and Dashboard data analysis",
+      "finding": "Contains general Sigma and Connect SQL retrieval but has no dedicated Issuing schema route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-data-query-connect-data.md",
+      "scope": "Find connected-account transactions by charge flow",
+      "finding": "Provides general connected_account_ prefix context without the Issuing-specific joins."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions-object.md",
+      "scope": "Capture, refund and reversal signs; Links and optional fields",
+      "finding": "API signs and nullable linked objects are distinct from analytical fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Pending request and verification history",
+      "finding": "API retains request_history. It is unavailable in the captured analytical table."
+    }
+  ],
+  "findings": [
+    "Issuing tables and Connect prefix, analytical field exclusions, nullable links and fee and metadata join paths.",
+    "SQL examples for authorization counts, captured amounts exceeding matched authorization, fee aggregation, and active cardholders, with explicit fixture discrepancies."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Separate API objects, general Connect table conventions and existing Sigma sources do not cover the exact analytical schema joins and absent fields for Issuing.",
+  "proposed_routing": "Add a dated Issuing analytics route under wiki/stripe-index.md#Sigma and Dashboard data analysis with Connect and Issuing API cross-links.",
+  "uncertainties": [
+    "Authorization and over-capture examples have inconsistent result tables. The active cardholder example has no sort. Repeated IDs are illustrative.",
+    "Inner fee joins can omit rows without matches or repeat transaction amounts across multiple fee detail rows. The capture supplies no deduplication or executed validation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/query-issuing-data — The November 7, 2026 guide covers Sigma and Data Pipeline tables `issuing_authorizations`, `issuing_transactions`, `issuing_cards` and `issuing_cardholders`; connected-account Issuing data uses `connected_account_`. Authorization `request_history` is absent from this analytical source. `card_id` links to cards, and the transaction `authorization_id` links to authorizations (raw lines 5-19). Join transactions to `balance_transactions.id` via `balance_transaction_id` and to card or cardholder tables via their IDs. The authorization link can be empty for force captures and some refunds. The over-capture example uses an inner join, `type='capture'` and `-1 * it.amount > ia.amount`. Its 1,450 authorized/1,050 captured fixture row fails the printed predicate. The month/approval fixture also differs from the authorization SQL, which emits monthly approved and total counts (raw lines 22-50, raw lines 53-75). Fee aggregation joins through `balance_transaction_fee_details`, so missing matches or multiple detail rows affect its coverage and summed amount (raw lines 77-98). Card and Cardholder analytical records omit `spending_controls`, and `cardholder_id` links an issued card to its holder. The active Cardholder query applies `LIMIT 3` without the sort its prose implies (raw lines 100-131). Metadata lives in `_metadata` tables with object foreign keys; the sample builds a `map_agg` dictionary and filters for the specified non-null key (raw lines 133-165). No executed verification or general freshness guarantee is shown.",
+    "Q2": "https://docs.stripe.com/data/query-issuing-data — Use `source_required` under `wiki/stripe-index.md#Sigma and Dashboard data analysis`. `wiki/sources/source-stripe-data-query-connect-data.md#Find connected-account transactions by charge flow` supplies general Connect table context, and `wiki/sources/source-stripe-api-issuing-authorizations-object.md#Pending request and verification history` and `wiki/sources/source-stripe-api-issuing-transactions-object.md#Links and optional fields` are separate API references. The missing analytical route covers the Issuing-specific tables, absent columns, nullable joins and metadata/fee query keys (raw lines 9-19, raw lines 42-50, raw lines 77-111, raw lines 133-159). Preserve the fixture conflicts, scope of the inner join and lack of ordering for active cardholders (raw lines 22-40, raw lines 53-75, raw lines 114-131). Image and API links serve navigation for their separate contracts (raw lines 9-11, raw line 20, raw lines 44-51, raw lines 100-112)."
+  }
+}

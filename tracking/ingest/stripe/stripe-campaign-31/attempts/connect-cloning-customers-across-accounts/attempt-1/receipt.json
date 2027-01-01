@@ -1,0 +1,76 @@
+{
+  "job_id": "connect-cloning-customers-across-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/cloning-customers-across-accounts",
+  "raw_path": "raw/stripe-connect-cloning-customers-across-accounts-2026-11-07.md",
+  "raw_sha256": "a190d2d46e6514de77853b6a6df7bc76539dad04c25ef011e0e71874bda89c23",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Support for it might end without notice",
+      "location": "raw/stripe-connect-cloning-customers-across-accounts-2026-11-07.md:11"
+    },
+    {
+      "text": "It’s not necessary when making charges on your platform account.",
+      "location": "raw/stripe-connect-cloning-customers-across-accounts-2026-11-07.md:25"
+    },
+    {
+      "text": "you instead save them on the platform Stripe account.",
+      "location": "raw/stripe-connect-cloning-customers-across-accounts-2026-11-07.md:27"
+    },
+    {
+      "text": "rather than the default",
+      "location": "raw/stripe-connect-cloning-customers-across-accounts-2026-11-07.md:46"
+    },
+    {
+      "text": "Charges that are made on the cloned customer aren’t reflected on the original customer",
+      "location": "raw/stripe-connect-cloning-customers-across-accounts-2026-11-07.md:59"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "24, 4329",
+      "finding": "Provider routes to legacy APIs and Connect charge types."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "48-75",
+      "finding": "Existing versioned legacy deprecation and token API scopes, without this cross-account workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "16-28",
+      "finding": "General direct-charge and modern scope, without the deprecated clone behavior."
+    }
+  ],
+  "findings": [
+    "Legacy cloning applies to direct charges on connected accounts. Save the customer/payment data in platform context, then create a token from that platform Customer in connected account context, optionally selecting a specific stored card or bank account.",
+    "Attach token to a separate connected account Customer and use returned identifiers in a connected-scoped PaymentIntent. Charges are not reflected on the original Customer. Sources and PaymentMethods use distinct branches rather than a token.",
+    "The page is deprecated, support may end without notice, and it points to a newer share-payment-methods process whose body is not captured."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The deprecation and distinct ownership, token scope and duplicate Customer history boundaries matter for maintaining and migrating existing Connect flows.",
+  "proposed_routing": "Link a dated legacy source under wiki/sources/source-stripe-legacy-apis.md → ### November 2026 Tokens API overview and cross-link from wiki/sources/source-stripe-connect-charges.md → ### Direct and indirect charges.",
+  "uncertainties": [
+    "No actual removal date, method-by-method modern cloning rules, authorization/failure status, synchronization contract beyond charges being separate, or live access. The new process link is navigation only."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/cloning-customers-across-accounts documents a deprecated token-based clone path for direct charges on connected accounts, with support that might end without notice. The workflow is unnecessary for platform charges (raw lines 9-27). Store the original Customer and payment data on the platform using platform keys. Create a new `/v1/tokens` token in the destination connected context via `Stripe-Account`, with the platform Customer ID and an optional stored card or bank account ID if selecting a nondefault method (raw lines 29-53). Attach the token as `source` to a separate connected Customer and use its returned customer and payment method IDs to create a connected-account PaymentIntent. That account’s charges do not appear on the source Customer. Legacy Sources users create a Source instead, and Payment Methods users create/use a PaymentMethod ID as `payment_method` instead of token or `source` (raw lines 38-40 and 55-78). The capture gives no retirement date or full modern workflow.",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/cloning-customers-across-accounts. Add a dated legacy source under `wiki/sources/source-stripe-legacy-apis.md` → `### November 2026 Tokens API overview`, cross-linked from `wiki/sources/source-stripe-connect-charges.md` → `### Direct and indirect charges`. The account ownership and separate charge history, deprecation, and token-versus-Source/PaymentMethod branches are factual (raw lines 9-27, 38-53 and 55-78). Preserve the existing-direct-charge scope, lack of guaranteed support and the illustrative PaymentIntent creation boundary. The recommended share-payment-methods and charge-type links are navigation to separate guidance (raw line 11 and raw lines 80-83)."
+  }
+}

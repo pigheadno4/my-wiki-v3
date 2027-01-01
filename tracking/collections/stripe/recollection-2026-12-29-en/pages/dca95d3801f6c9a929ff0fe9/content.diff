@@ -1,0 +1,181 @@
+--- raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07.md
++++ raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-12-29.md
+@@ -80,7 +80,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -100,7 +100,7 @@
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d confirm=true \
+-  -d customer_account=acct_1234 \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "mandate_data[customer_acceptance][accepted_at]=1678942624" \
+   -d "mandate_data[customer_acceptance][type]=offline" \
+   -d "payment_method_data[billing_details][address][line1]=234 Oak Street" \
+@@ -120,14 +120,14 @@
+ Next, update the customer-configured `Account` and provide the `PaymentMethod` ID as the [default_payment_method](https://docs.stripe.com/api/v2/core/accounts/update.md#v2_update_accounts-configuration-customer-billing-default_payment_method) parameter:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/acct_1234 \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMER_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-04-22.preview" \
+   --json '{
+     "configuration": {
+         "customer": {
+             "billing": {
+-                "default_payment_method": "pm_1234"
++                "default_payment_method": "{{PAYMENT_METHOD_ID}}"
+             }
+         }
+     },
+@@ -146,8 +146,8 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   --data-urlencode "email=jenny.rosen@example.com" \
+   -d test_clock={{CLOCK_ID}} \
+-  -d payment_method=pm_1234 \
+-  -d "invoice_settings[default_payment_method]=pm_1234"
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "invoice_settings[default_payment_method]={{PAYMENT_METHOD_ID}}"
+ ```
+ 
+ The [List all customers](https://docs.stripe.com/api/customers/list.md) endpoint doesn’t return customers associated with test clocks unless you specify a test clock ID in the [test_clock](https://docs.stripe.com/api/customers/list.md#list_customers-test_clock) parameter.
+@@ -159,7 +159,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{RECURRING_PRICE_ID}}"
+ ```
+ 
+@@ -178,7 +178,7 @@
+ 
+ After you’ve created a simulation and set up your test case, advance the simulated time. The first time you do this, you’ll advance the time from the initial frozen time you set at the start. As you advance time, you can see how your integration works when subscriptions end, renew, or undergo other changes (like upgrading from a free trial to a paid subscription).
+ 
+-Advance time in intervals of up to two. The length of the interval is based on the shortest service period associated with the subscription, which is determined by the recurring price. For example, if you have a monthly subscription, you can only advance up to two months at a time. If you haven’t set any subscriptions or subscription schedules, you can advance up to two years from the initial frozen time.
++Advance time in intervals of up to two. The length of the interval is based on the shortest service period associated with the subscription, which is determined by the recurring price. For example, if you have a monthly subscription, you can only advance up to two months at a time. If the simulation has no subscriptions, subscription schedules, or other objects that bill on a recurring interval, you can advance up to 6 years (72 months) from the current frozen time.
+ 
+ #### Dashboard
+ 
+@@ -197,7 +197,7 @@
+ To advance time through the API, update the `frozen_time` parameter. For example, to advance it to November 1, 2022 to test an annual renewal:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/test_helpers/test_clocks/{{CLOCK_ID}}/advance \
++curl https://api.stripe.com/v1/test_helpers/test_clocks/{{TEST_CLOCK_ID}}/advance \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d frozen_time=1667286000
+ ```
+@@ -218,7 +218,7 @@
+ To poll the status of the clock, [retrieve](https://docs.stripe.com/api/test_clocks/retrieve.md) it by ID to examine its `status`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/test_helpers/test_clocks/{{CLOCK_ID}} \
++curl https://api.stripe.com/v1/test_helpers/test_clocks/{{TEST_CLOCK_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -249,7 +249,7 @@
+ To delete the clock and all of its associated test objects through the API:
+ 
+ ```curl
+-curl -X DELETE https://api.stripe.com/v1/test_helpers/test_clocks/{{CLOCK_ID}} \
++curl -X DELETE https://api.stripe.com/v1/test_helpers/test_clocks/{{TEST_CLOCK_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -294,7 +294,7 @@
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d confirm=true \
+-  -d customer_account=acct_1234 \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "mandate_data[customer_acceptance][accepted_at]=1678942624" \
+   -d "mandate_data[customer_acceptance][type]=offline" \
+   -d "payment_method_data[billing_details][address][line1]=234 Oak Street" \
+@@ -314,14 +314,14 @@
+ Next, update the customer-configured `Account` and provide the `PaymentMethod` ID as the [default_payment_method](https://docs.stripe.com/api/v2/core/accounts/update.md#v2_update_accounts-configuration-customer-billing-default_payment_method) parameter:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/acct_1234 \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMER_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-04-22.preview" \
+   --json '{
+     "configuration": {
+         "customer": {
+             "billing": {
+-                "default_payment_method": "pm_1234"
++                "default_payment_method": "{{PAYMENT_METHOD_ID}}"
+             }
+         }
+     },
+@@ -340,8 +340,8 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   --data-urlencode "email=jenny.rosen@example.com" \
+   -d test_clock={{CLOCK_ID}} \
+-  -d payment_method=pm_1234 \
+-  -d "invoice_settings[default_payment_method]=pm_1234"
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "invoice_settings[default_payment_method]={{PAYMENT_METHOD_ID}}"
+ ```
+ 
+ The [List all customers](https://docs.stripe.com/api/customers/list.md) endpoint doesn’t return customers associated with test clocks unless you specify a test clock ID in the [test_clock](https://docs.stripe.com/api/customers/list.md#list_customers-test_clock) parameter.
+@@ -375,19 +375,19 @@
+ You can use pending updates with the [update subscription](https://docs.stripe.com/api/subscriptions/update.md), [create subscription item](https://docs.stripe.com/api/subscription_items/create.md), and [update subscription item](https://docs.stripe.com/api/subscription_items/update.md) calls. When you make the update, set `payment_behavior=pending_if_incomplete`. The example below adds a new price to a subscription. Because `proration_behavior=always_invoice`, an invoice is created and payment is attempted when the update is made.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscriptions/sub_49ty4767H20z6a \
++curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d payment_behavior=pending_if_incomplete \
+   -d proration_behavior=always_invoice \
+-  -d "items[0][id]=si_09IkI4u3ZypJUk5onGUZpe8O" \
+-  -d "items[0][price]=price_CBb6IXqvTLXp3f"
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}"
+ ```
+ 
+ - After upgrading the subscription, the [customer.subscription.updated](https://docs.stripe.com/api/events/types.md#event_types-customer.subscription.updated) webhook event is created.
+ 
+ - Pending invoice items are also created for the prorations. You’ll see a negative proration of -25 USD for the unused time with the ‘basic plan’ and a positive proration of 50 USD for using the ‘premium plan’ for half of the remaining month. At this point, no invoice has been generated.
+ 
+-- Advance the date by two weeks. In this case, set the date to February 1. You’ll see that the subscription has cycled. An invoice has been generated in a `draft` status and has incorporated the pending invoice items, including a negative proration, a positive proration, and the total payment for the month of February, resulting in 125 USD. By default, the invoice appears in a `draft` status for approximately [one hour](https://docs.stripe.com/billing/invoices/subscription.md#adding-draft-invoice-items).
++- Advance the date by two weeks. In this case, set the date to February 1. You’ll see that the subscription has cycled. An invoice has been generated in a `draft` status. It incorporates the pending invoice items: a negative proration, a positive proration, and the total payment for the month of February. The resulting total is 125 USD. By default, the invoice appears in a `draft` status for approximately [one hour](https://docs.stripe.com/billing/invoices/subscription.md#adding-draft-invoice-items).
+ 
+ - To finalize the invoice, advance the time by one hour.
+ 
+@@ -420,7 +420,7 @@
+    ```curl
+    curl https://api.stripe.com/v1/subscriptions \
+      -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+      -d "items[0][price]={{PRICE_ID}}" \
+      -d trial_end=1610403705
+    ```
+@@ -469,7 +469,7 @@
+ 
+ For example, `GET /v1/invoices` doesn’t return test clock-generated invoices, but `GET /v1/invoices` with a query clause such as `customer:"cus_123"` returns all invoices for that customer, including those generated by test clocks.
+ 
+-Similarly, you can specify a test clock ID in this example to get all invoices related to that test clock, or you can specify a subscription ID to return all invoices billed for that subscription, including test clock generated invoices.
++Similarly, you can specify a test clock ID in this example to get all invoices related to that test clock. Or you can specify a subscription ID to return all invoices billed for that subscription, including test clock generated invoices.
+ 
+ ### Rate limit errors
+ 
+@@ -485,7 +485,7 @@
+ 
+ ### Caveats with payment processing
+ 
+-Test clock advancement currently doesn’t support collecting payments through bank debits (for example, `us_bank_account` payment method types). Stripe collects payments after the test clock advances. To test payment failures:
++Test clock advancement doesn’t support collecting payments through bank debits (for example, `us_bank_account` payment method types). Stripe collects payments after the test clock advances. To test payment failures:
+ 
+ 1. Choose the **Cancel subscription after all payment retries fail** setting.
+ 

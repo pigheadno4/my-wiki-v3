@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4266",
+    "stage": "source",
+    "raw_sha256": "ede3b1c38b7017a7ce3fc12a98b7a867074d19f768dfa69e82e405d9ec77a94d",
+    "result_sha256": "bb5b31759c80fb0b65179db353c4e0fc9729983302c832086ea4d2789d0afba3",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4266",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-multiprocessor.md",
+    "canonical_url": "https://docs.stripe.com/radar/multiprocessor",
+    "raw_path": "raw/stripe-radar-multiprocessor-2026-12-29.md",
+    "raw_sha256": "ede3b1c38b7017a7ce3fc12a98b7a867074d19f768dfa69e82e405d9ec77a94d",
+    "concept": "stripe-radar",
+    "source_baseline": "637551e436b80eb661477159a5f856960b1541bb776bb047de22af47c4876bb7",
+    "concept_baseline": "e1fe73718babd385e529774b138ed9b6250fca6f142a873742242ea4c12e5c20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4266",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Radar Risk Signals for Multiple Payment Processors\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/multiprocessor\"\nraw_files:\n  - \"stripe-radar-multiprocessor-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-payment-evaluations-nullable-score-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-payment-evaluations-optional-radar-session-2026-11-07.md\"\n  - \"stripe-radar-multiprocessor-2026-11-07.md\"\n  - \"stripe-radar-multiprocessor-2026.md\"\ntags: [stripe, radar, multiprocessor, payment-evaluation, external-processor, fraudulent-payment, early-fraud-warning]\n---\n\n## December 29, 2026 · Radar risk signals for any payment processor\n\nThe business server can request a Stripe Radar `PaymentEvaluation` at any point in the payment lifecycle, regardless of processor. Only `fraudulent_payment` returns by default. Explicitly request additional signals and include `fraudulent_payment` in `requested_signals`.\n\n- For non-Stripe payments, collect customer email and provide a Radar Session or separately approved direct device details. Use a tokenized card or private-preview `us_bank_account` collected through Financial Connections. Masked and raw card details each require separate approval. Masked cards return only `fraudulent_payment`. Raw cards require PCI DSS compliance. The guide specifies SAQ D for API creation of a `PaymentMethod`.\n- Request access to the API and additional capabilities. The `2026-11-18.preview` card example requests five signals. `bot` requires Radar Pro and a Radar Session. Private-preview `bank_initiated_return` predicts a funding failure, without establishing customer or account fraud. Radar Pro card evaluations can include optional `additional_details.name_verification.outcome` without extra parameters. Handle omitted fields and distinguish `not_provided` from `unavailable`. A verification error returns `unavailable` without failing the evaluation or recommending acceptance or blocking.\n- For `fraudulent_payment`, elevated risk starts at 65 and high risk at 75. Stripe recommends blocking at 75 or above. If Stripe processes a separately evaluated payment, both evaluations are billed by default and results can differ. To avoid reevaluation, confirm the `PaymentIntent` with `radar_options.payment_evaluation_options.skip_radar=true` and the same payment’s evaluation IDs. The `2026-07-29.preview` example illustrates this option. Complex flows can include up to five evaluations or set `skip_radar=false`. Never reuse an evaluation associated with another payment.\n\nOn 2026-11-07, the guide described three signals, listed tokenized cards and placed elevated and high risk above 65 and above 75 respectively (lines 11–21, 41–48, 121–127). On 2026-12-29, it explicitly requires selection of additional signals, adds bank-return, bot and card-testing predictions, documents optional Radar Pro cardholder name verification and adds private-preview US bank accounts. It now includes 65 and 75 in the respective risk categories, resolving the earlier endpoint ambiguity for this guide (lines 11–55, 73–82, 155–185). The blocking recommendation remains 75 or above. Approval conditions for card alternatives and the Stripe reevaluation and billing rules are unchanged (2026-11-07 lines 45–47, 125, 135–150 and 2026-12-29 lines 79–81, 183, 193–208).\n\nEvidence — [[raw/stripe-radar-multiprocessor-2026-12-29|Radar risk signals for any payment processor, December 29]] · 2026-12-29 lines 11–55 cover signals and name verification, 57–92 cover access and prerequisites, 113–177 cover card alternatives and signal selection, 179–208 cover scoring and evaluation reuse, and 210–220 cover sandbox testing, retries and separate Payment Records access.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 10, 2026 [[stripe|Stripe]] guide describes real-time Radar evaluation for externally processed payments. The November 7 guide describes evaluation for any processor and adds a path for a separately evaluated payment later processed on Stripe. The business server calls `POST /v1/radar/payment_evaluations` to receive a PaymentEvaluation. The November diagram shows the server then transacting separately with the third-party processor. Evaluation provides risk information at any point in the payment lifecycle. The processor separately determines the transaction outcome.\n\n## Signals and access\n\n| Signal | Documented scope |\n| --- | --- |\n| `fraudulent_payment` | Default signal for payments likely to result in a fraud-coded dispute or early fraud warning. |\n| `fraudulent_dispute` | Both captures describe predicting a dispute and blocking such payments with a fraudulent reason code. May labels this private preview. |\n| `early_fraud_warning` | Predicts an early fraud warning. May labels this private preview. |\n\nNovember omits the private-preview labels in the two signal headings and provides a form to request API access or additional capabilities. Approval and availability depend on the scope Stripe grants. The assessment response carries `recommended_action` and separate scores. The guide’s blocking language for `fraudulent_dispute` does not establish automatic blocking by the evaluation API at a third-party processor. See May lines 6–20 and November lines 7–37, 50–59 and 121–127.\n\n- [[raw/stripe-changelog-endive-2026-09-30-new-radar-signals-for-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Radar signals for Payment Evaluations.\n\n## Evaluation inputs for non-Stripe payments\n\nThe May guide required a tokenized card PaymentMethod, a Radar Session and customer email. The November prerequisite section is specifically for non-Stripe payments and describes these routes.\n\n- **Tokenized card.** The minimum PaymentEvaluation example supplies a card PaymentMethod, amount, currency, customer email and Radar Session. It omits a Stripe-Version header. The separately worded SAQ D condition concerns creating a PaymentMethod through the API.\n- **Masked card.** The November guide requires separate approval and accepts the first six and last four digits with expiration details. Using these details instead of a tokenized PaymentMethod returns only `fraudulent_payment`. Its sample uses `2026-07-29.preview`.\n- **Raw card.** The November guide requires both separate approval and PCI DSS compliance. It documents card number and expiry, with optional CVC, in the card details object. Its sample also uses `2026-07-29.preview`.\n- **Device details and email.** Stripe recommends a Radar Session where possible. Direct device metadata in lieu of a Radar Session requires separate approval. Collect email using the PaymentMethod's `billing_details.email` or a Customer or customer-configured Account. The examples set `customer_details.email` on the evaluation. The guide also documents optional billing and shipping addresses.\n\nSee May lines 22–28 and November lines 39–48 and 61–133. The approval and version conditions belong to their specific routes.\n\n- [[#April 2026 preview optional Radar Session for payment evaluations]] — Dated response nullability for the Radar Session field.\n\n- [[source-stripe-radar-multiprocessor#April 2026 preview optional Radar Session for payment evaluations]] — 2026-04-22.preview reference. Dated optional Radar Session and exact payment evaluation scope.\n\n## Result and score boundaries\n\nStripe returns `recommended_action` and a `signals` object containing each signal name, `evaluated_at`, `risk_level` and `score`. Predictions are scored independently. In the November multiprocessor guide, the fraudulent-payment categories are written as above 65 for elevated and above 75 for high. The blocking recommendation is 75 or above. The same-day [[raw/stripe-radar-transaction-risk-prevention-2026-11-07|Transaction Risk Prevention capture]] uses inclusive thresholds of 65 and 75 for the categories. Classification at the endpoints remains unresolved across these two guides (multiprocessor lines 121–127, transaction risk line 40).\n\n- [[raw/stripe-changelog-endive-2026-09-30-adds-a-new-outcome-type-for-rerouted-bank-payments-to-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Payment Evaluation rerouted outcome for bank payments.\n\n- [[raw/stripe-changelog-endive-2026-09-30-new-radar-signals-for-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Radar signals for Payment Evaluations.\n\n### April 2026 preview optional Radar Session for payment evaluations\n\nThe April 22, 2026 preview changes the returned Payment Evaluation `radar_session` field from string to nullable string. Stripe calls this breaking for callers that assume the field always has a value. Check for `null` before using it. The note says that supplying `radar_session` on evaluation creation still populates the response.\n\nThe prose and linked field fragment use `client_device_metadata`, while the REST change table names `Radar.PaymentEvaluation.client_device_metadata_details.radar_session`. The release leaves the exact wire-name discrepancy, omission, and the complete set of null conditions unresolved. The existing [[#Evaluation inputs for non-Stripe payments|evaluation inputs]] describe the separately scoped request and approval rules.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### September 2026 Endive nullable Payment Evaluation scores\n\nThe September 30, 2026 Endive release makes returned Payment Evaluation signal scores nullable. The REST table covers `fraudulent_payment`, `fraudulent_dispute`, `early_fraud_warning`, `stolen_card`, `non_fraud_dispute` and `bot`. Where an unavailable score previously used `-1`, it now returns `null`. Use the corresponding `risk_level` when no score is available. Radar Standard gets `null` scores and still gets risk levels. Other eligible Radar plans continue to receive rounded numeric scores (changelog raw lines 9–31).\n\nRadar Standard now requires `2026-09-30.endive` or later for all Payment Evaluation requests. Earlier versions return HTTP 403 with `payment_evaluation_on_api_version_not_supported`. The REST table also lists the code on `StripeError`, `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `SetupAttempt.setup_error`, `SetupIntent.last_setup_error` and `Terminal.Reader.action.api_error`. Those are schema locations. The prose specifies the Standard request failure (raw lines 11–23 and 33–35).\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 91–98). The notice gives no revised thresholds, full plan matrix or payment outcome. See [[stripe-radar#Multiprocessor Payment Evaluation|Multiprocessor Payment Evaluation]].\n\n## Stripe processing after a separate evaluation\n\nNovember says Radar evaluates again by default when Stripe processes a payment that already had a separate PaymentEvaluation. Signals can change between evaluations, and both evaluations are billed. To avoid duplicate evaluations, the guide's `2026-07-29.preview` PaymentIntent confirm example sets `radar_options.payment_evaluation_options.skip_radar=true` and sends the prior evaluation IDs for the same payment. The guide describes including up to five evaluations or setting `skip_radar=false`. An evaluation ID already associated with another payment cannot be reused. The separate [[raw/stripe-api-payment-intents-confirm-2026-11-07|captured Confirm API reference]] lists optional `radar_options` at lines 627–631. The nested reuse options above are documented by the preview example (November multiprocessor lines 135–150). See [[source-stripe-api-payment-intents-confirm]] for the separate general Confirm API parameters.\n\nNovember also documents sandbox keys and Radar test cards, idempotency keys for retries and expansion of related resources. Payment lifecycle reporting through the Payment Records API requires separate integration access (November lines 152–162).\n\n## Related Pages\n\n- [[stripe]] — provider overview\n- [[stripe-radar]] — Radar concept and evaluation routes\n- [[source-stripe-radar-sessions]] — collecting device signals in Radar Sessions\n- [[source-stripe-radar-payg-abuse]] — separate PAYG abuse signal\n- [[source-stripe-payment-records]] — separate payment lifecycle reporting integration\n\n## Raw Sources\n\n- [[raw/stripe-radar-multiprocessor-2026-12-29|December 29, 2026 · Radar risk signals for any payment processor]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-payment-evaluations-nullable-score-2026-11-07|September 2026 Endive nullable Payment Evaluation scores]]\n- [[raw/stripe-changelog-dahlia-2026-04-22-payment-evaluations-optional-radar-session-2026-11-07|April 2026 preview Payment Evaluation Radar Session nullability changelog]]\n- [[raw/stripe-radar-multiprocessor-2026-11-07]] — November 7, 2026 full guide to evaluation, approval and payment reuse\n- [[raw/stripe-radar-multiprocessor-2026]] — May 10, 2026 full guide to external payment evaluations\n",
+    "quotes": [
+      {
+        "text": "Set `requested_signals` to the signals you want to receive. You must include `fraudulent_payment`.",
+        "location": "L157"
+      },
+      {
+        "text": "Don’t interpret `unavailable` as a recommendation to accept or block the payment.",
+        "location": "L55"
+      },
+      {
+        "text": "A score of 65 or above indicates elevated risk and a score of 75 or above indicates high risk.",
+        "location": "L183"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4266-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-multiprocessor#December 29, 2026 · Radar risk signals for any payment processor|Radar risk signals for any payment processor]] — Stripe Radar Payment Evaluation guide for any processor, including explicit signal selection, private-preview US bank accounts, risk thresholds and Stripe evaluation reuse.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-multiprocessor-2026-12-29.md",
+    "raw_sha256": "ede3b1c38b7017a7ce3fc12a98b7a867074d19f768dfa69e82e405d9ec77a94d",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4266",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and standalone answers. December clarifies explicit signal selection and inclusive risk thresholds while retaining the blocking recommendation, approval conditions and evaluation reuse rules. The chapter preserves preview scope, plan requirements, name verification warnings and billing consequences. All three quotes match their locations. The reciprocal link identifies the correct chapter and scope. Local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4266-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:02:30+00:00",
+    "job": "S4266",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2b68ef7c86483ef6188f55f89dc6193dfa9b59daf2b863e2f256a0e27f9ea2f5",
+    "deadline": 165,
+    "bytes": 71505,
+    "thread_sha256": "6a310f5dcbd74a8ebd09c8bc862e4701b73f981df09d740130efac97da796a92",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24934,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 172,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T13:02:47+00:00",
+    "elapsed": 17.064330334076658,
+    "answer": "f1121377db4adef24efb7f52b75c69ffa685c71bc807e78faf91653625742e24"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:02:30+00:00",
+    "job": "S4266",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2b68ef7c86483ef6188f55f89dc6193dfa9b59daf2b863e2f256a0e27f9ea2f5",
+    "deadline": 165,
+    "bytes": 71505,
+    "thread_sha256": "6a310f5dcbd74a8ebd09c8bc862e4701b73f981df09d740130efac97da796a92",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24934,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 172,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T13:02:47+00:00",
+    "elapsed": 17.064330334076658,
+    "answer": "f1121377db4adef24efb7f52b75c69ffa685c71bc807e78faf91653625742e24"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 157,
+        "text": "Set `requested_signals` to the signals you want to receive. You must include `fraudulent_payment`."
+      },
+      {
+        "line": 55,
+        "text": "Don’t interpret `unavailable` as a recommendation to accept or block the payment."
+      },
+      {
+        "line": 183,
+        "text": "A score of 65 or above indicates elevated risk and a score of 75 or above indicates high risk."
+      }
+    ],
+    "summary": "The business server can request a Stripe Radar `PaymentEvaluation` at any point in the payment lifecycle, regardless of processor. Only `fraudulent_payment` returns by default. Explicitly request additional signals and include `fraudulent_payment` in `requested_signals`.",
+    "details": "- For non-Stripe payments, collect customer email and provide a Radar Session or separately approved direct device details. Use a tokenized card or private-preview `us_bank_account` collected through Financial Connections. Masked and raw card details each require separate approval. Masked cards return only `fraudulent_payment`. Raw cards require PCI DSS compliance. The guide specifies SAQ D for API creation of a `PaymentMethod`.\n- Request access to the API and additional capabilities. The `2026-11-18.preview` card example requests five signals. `bot` requires Radar Pro and a Radar Session. Private-preview `bank_initiated_return` predicts a funding failure, without establishing customer or account fraud. Radar Pro card evaluations can include optional `additional_details.name_verification.outcome` without extra parameters. Handle omitted fields and distinguish `not_provided` from `unavailable`. A verification error returns `unavailable` without failing the evaluation or recommending acceptance or blocking.\n- For `fraudulent_payment`, elevated risk starts at 65 and high risk at 75. Stripe recommends blocking at 75 or above. If Stripe processes a separately evaluated payment, both evaluations are billed by default and results can differ. To avoid reevaluation, confirm the `PaymentIntent` with `radar_options.payment_evaluation_options.skip_radar=true` and the same payment’s evaluation IDs. The `2026-07-29.preview` example illustrates this option. Complex flows can include up to five evaluations or set `skip_radar=false`. Never reuse an evaluation associated with another payment.",
+    "change": "On 2026-11-07, the guide described three signals, listed tokenized cards and placed elevated and high risk above 65 and above 75 respectively (lines 11–21, 41–48, 121–127). On 2026-12-29, it explicitly requires selection of additional signals, adds bank-return, bot and card-testing predictions, documents optional Radar Pro cardholder name verification and adds private-preview US bank accounts. It now includes 65 and 75 in the respective risk categories, resolving the earlier endpoint ambiguity for this guide (lines 11–55, 73–82, 155–185). The blocking recommendation remains 75 or above. Approval conditions for card alternatives and the Stripe reevaluation and billing rules are unchanged (2026-11-07 lines 45–47, 125, 135–150 and 2026-12-29 lines 79–81, 183, 193–208).",
+    "locator": "2026-12-29 lines 11–55 cover signals and name verification, 57–92 cover access and prerequisites, 113–177 cover card alternatives and signal selection, 179–208 cover scoring and evaluation reuse, and 210–220 cover sandbox testing, retries and separate Payment Records access.",
+    "caption": "Stripe Radar Payment Evaluation guide for any processor, including explicit signal selection, private-preview US bank accounts, risk thresholds and Stripe evaluation reuse.",
+    "definition": "",
+    "answers": [
+      "Use `POST /v1/radar/payment_evaluations` to obtain risk signals and `recommended_action` at any payment stage. The business server separately transacts with the third-party processor. Request API access and additional capabilities as needed. For non-Stripe payments, supply customer email, a Radar Session or separately approved direct device details, and payment method details. Tokenized methods include cards and private-preview `us_bank_account` through Financial Connections. Masked and raw cards require separate approval. Masked cards return only `fraudulent_payment`, and raw cards require PCI DSS compliance. The guide specifies SAQ D for API creation of a `PaymentMethod` (2026-12-29 lines 7–9, 57–92, 99–139). Only `fraudulent_payment` returns by default. Include it when selecting additional `requested_signals` as illustrated by the `2026-11-18.preview` card example. `bot` requires Radar Pro and a Radar Session. Private-preview `bank_initiated_return` predicts payment return without establishing fraud. Optional Radar Pro card name verification can be absent or `unavailable`. Neither a verification error nor `unavailable` supplies a payment decision. Elevated and high `fraudulent_payment` risk start at 65 and 75 respectively. Stripe recommends blocking at 75 or above (lines 11–55, 155–185). If Stripe subsequently processes the payment, both evaluations are billed by default and can differ. To avoid the second evaluation, set `skip_radar=true` under `radar_options.payment_evaluation_options` at `PaymentIntent` confirmation and supply the prior evaluation IDs for that payment. The `2026-07-29.preview` example shows this route. Complex flows allow up to five evaluations or `skip_radar=false`. IDs associated with another payment cannot be reused (lines 193–208).",
+      "The 2026-11-07 guide described `fraudulent_payment` as the default alongside `fraudulent_dispute` and `early_fraud_warning`, listed tokenized cards and used above 65 and above 75 for elevated and high risk (lines 11–21, 41–48, 121–127). The 2026-12-29 guide explicitly says only `fraudulent_payment` returns by default and requires it in `requested_signals` when requesting more. Its `2026-11-18.preview` card example adds `bot` and `card_testing`. `bot` requires Radar Pro and a Radar Session. The guide also documents private-preview `us_bank_account` through Financial Connections and private-preview `bank_initiated_return`, which predicts a return without establishing fraud. Radar Pro card evaluations can include optional name verification without extra parameters. Verification errors return `unavailable` without failing evaluation or recommending a payment decision (lines 11–55, 73–82, 155–177). December explicitly includes 65 and 75 in the respective risk categories. Both dates recommend blocking at 75 or above, require separate approval for masked cards, raw cards and direct client signals, limit masked cards to `fraudulent_payment`, and describe two billed evaluations by default when Stripe later processes the payment. Both retain the `2026-07-29.preview` confirmation example for same-payment reuse and the five-evaluation limit (2026-11-07 lines 45–47, 125, 135–150 and 2026-12-29 lines 79–81, 183, 193–208)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:01:48+00:00",
+    "job": "S4266",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dae3e00ebedac87acf31e13c78416ee3df00a9e69492ce4da69b683b1d9553fd",
+    "deadline": 165,
+    "bytes": 62384,
+    "thread_sha256": "9103ca2db4545851ffe54cd3c7f8b158eb0443ec3f538921dd0cb1c342b2eeed",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22668,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1557,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:30+00:00",
+    "elapsed": 41.777677041944116,
+    "answer": "79ccff64227fc377b6ee10241eda3f5c405ddd2fc9fbb5676a2549961ab7aa15"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:01:48+00:00",
+    "job": "S4266",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dae3e00ebedac87acf31e13c78416ee3df00a9e69492ce4da69b683b1d9553fd",
+    "deadline": 165,
+    "bytes": 62384,
+    "thread_sha256": "9103ca2db4545851ffe54cd3c7f8b158eb0443ec3f538921dd0cb1c342b2eeed",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22668,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1557,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:30+00:00",
+    "elapsed": 41.777677041944116,
+    "answer": "79ccff64227fc377b6ee10241eda3f5c405ddd2fc9fbb5676a2549961ab7aa15"
+  },
+  "source/approved.json": {
+    "job": "S4266",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4266",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Radar Risk Signals for Multiple Payment Processors\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/multiprocessor\"\nraw_files:\n  - \"stripe-radar-multiprocessor-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-payment-evaluations-nullable-score-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-payment-evaluations-optional-radar-session-2026-11-07.md\"\n  - \"stripe-radar-multiprocessor-2026-11-07.md\"\n  - \"stripe-radar-multiprocessor-2026.md\"\ntags: [stripe, radar, multiprocessor, payment-evaluation, external-processor, fraudulent-payment, early-fraud-warning]\n---\n\n## December 29, 2026 · Radar risk signals for any payment processor\n\nThe business server can request a Stripe Radar `PaymentEvaluation` at any point in the payment lifecycle, regardless of processor. Only `fraudulent_payment` returns by default. Explicitly request additional signals and include `fraudulent_payment` in `requested_signals`.\n\n- For non-Stripe payments, collect customer email and provide a Radar Session or separately approved direct device details. Use a tokenized card or private-preview `us_bank_account` collected through Financial Connections. Masked and raw card details each require separate approval. Masked cards return only `fraudulent_payment`. Raw cards require PCI DSS compliance. The guide specifies SAQ D for API creation of a `PaymentMethod`.\n- Request access to the API and additional capabilities. The `2026-11-18.preview` card example requests five signals. `bot` requires Radar Pro and a Radar Session. Private-preview `bank_initiated_return` predicts a funding failure, without establishing customer or account fraud. Radar Pro card evaluations can include optional `additional_details.name_verification.outcome` without extra parameters. Handle omitted fields and distinguish `not_provided` from `unavailable`. A verification error returns `unavailable` without failing the evaluation or recommending acceptance or blocking.\n- For `fraudulent_payment`, elevated risk starts at 65 and high risk at 75. Stripe recommends blocking at 75 or above. If Stripe processes a separately evaluated payment, both evaluations are billed by default and results can differ. To avoid reevaluation, confirm the `PaymentIntent` with `radar_options.payment_evaluation_options.skip_radar=true` and the same payment’s evaluation IDs. The `2026-07-29.preview` example illustrates this option. Complex flows can include up to five evaluations or set `skip_radar=false`. Never reuse an evaluation associated with another payment.\n\nOn 2026-11-07, the guide described three signals, listed tokenized cards and placed elevated and high risk above 65 and above 75 respectively (lines 11–21, 41–48, 121–127). On 2026-12-29, it explicitly requires selection of additional signals, adds bank-return, bot and card-testing predictions, documents optional Radar Pro cardholder name verification and adds private-preview US bank accounts. It now includes 65 and 75 in the respective risk categories, resolving the earlier endpoint ambiguity for this guide (lines 11–55, 73–82, 155–185). The blocking recommendation remains 75 or above. Approval conditions for card alternatives and the Stripe reevaluation and billing rules are unchanged (2026-11-07 lines 45–47, 125, 135–150 and 2026-12-29 lines 79–81, 183, 193–208).\n\nEvidence — [[raw/stripe-radar-multiprocessor-2026-12-29|Radar risk signals for any payment processor, December 29]] · 2026-12-29 lines 11–55 cover signals and name verification, 57–92 cover access and prerequisites, 113–177 cover card alternatives and signal selection, 179–208 cover scoring and evaluation reuse, and 210–220 cover sandbox testing, retries and separate Payment Records access.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 10, 2026 [[stripe|Stripe]] guide describes real-time Radar evaluation for externally processed payments. The November 7 guide describes evaluation for any processor and adds a path for a separately evaluated payment later processed on Stripe. The business server calls `POST /v1/radar/payment_evaluations` to receive a PaymentEvaluation. The November diagram shows the server then transacting separately with the third-party processor. Evaluation provides risk information at any point in the payment lifecycle. The processor separately determines the transaction outcome.\n\n## Signals and access\n\n| Signal | Documented scope |\n| --- | --- |\n| `fraudulent_payment` | Default signal for payments likely to result in a fraud-coded dispute or early fraud warning. |\n| `fraudulent_dispute` | Both captures describe predicting a dispute and blocking such payments with a fraudulent reason code. May labels this private preview. |\n| `early_fraud_warning` | Predicts an early fraud warning. May labels this private preview. |\n\nNovember omits the private-preview labels in the two signal headings and provides a form to request API access or additional capabilities. Approval and availability depend on the scope Stripe grants. The assessment response carries `recommended_action` and separate scores. The guide’s blocking language for `fraudulent_dispute` does not establish automatic blocking by the evaluation API at a third-party processor. See May lines 6–20 and November lines 7–37, 50–59 and 121–127.\n\n- [[raw/stripe-changelog-endive-2026-09-30-new-radar-signals-for-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Radar signals for Payment Evaluations.\n\n## Evaluation inputs for non-Stripe payments\n\nThe May guide required a tokenized card PaymentMethod, a Radar Session and customer email. The November prerequisite section is specifically for non-Stripe payments and describes these routes.\n\n- **Tokenized card.** The minimum PaymentEvaluation example supplies a card PaymentMethod, amount, currency, customer email and Radar Session. It omits a Stripe-Version header. The separately worded SAQ D condition concerns creating a PaymentMethod through the API.\n- **Masked card.** The November guide requires separate approval and accepts the first six and last four digits with expiration details. Using these details instead of a tokenized PaymentMethod returns only `fraudulent_payment`. Its sample uses `2026-07-29.preview`.\n- **Raw card.** The November guide requires both separate approval and PCI DSS compliance. It documents card number and expiry, with optional CVC, in the card details object. Its sample also uses `2026-07-29.preview`.\n- **Device details and email.** Stripe recommends a Radar Session where possible. Direct device metadata in lieu of a Radar Session requires separate approval. Collect email using the PaymentMethod's `billing_details.email` or a Customer or customer-configured Account. The examples set `customer_details.email` on the evaluation. The guide also documents optional billing and shipping addresses.\n\nSee May lines 22–28 and November lines 39–48 and 61–133. The approval and version conditions belong to their specific routes.\n\n- [[#April 2026 preview optional Radar Session for payment evaluations]] — Dated response nullability for the Radar Session field.\n\n- [[source-stripe-radar-multiprocessor#April 2026 preview optional Radar Session for payment evaluations]] — 2026-04-22.preview reference. Dated optional Radar Session and exact payment evaluation scope.\n\n## Result and score boundaries\n\nStripe returns `recommended_action` and a `signals` object containing each signal name, `evaluated_at`, `risk_level` and `score`. Predictions are scored independently. In the November multiprocessor guide, the fraudulent-payment categories are written as above 65 for elevated and above 75 for high. The blocking recommendation is 75 or above. The same-day [[raw/stripe-radar-transaction-risk-prevention-2026-11-07|Transaction Risk Prevention capture]] uses inclusive thresholds of 65 and 75 for the categories. Classification at the endpoints remains unresolved across these two guides (multiprocessor lines 121–127, transaction risk line 40).\n\n- [[raw/stripe-changelog-endive-2026-09-30-adds-a-new-outcome-type-for-rerouted-bank-payments-to-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Payment Evaluation rerouted outcome for bank payments.\n\n- [[raw/stripe-changelog-endive-2026-09-30-new-radar-signals-for-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Radar signals for Payment Evaluations.\n\n### April 2026 preview optional Radar Session for payment evaluations\n\nThe April 22, 2026 preview changes the returned Payment Evaluation `radar_session` field from string to nullable string. Stripe calls this breaking for callers that assume the field always has a value. Check for `null` before using it. The note says that supplying `radar_session` on evaluation creation still populates the response.\n\nThe prose and linked field fragment use `client_device_metadata`, while the REST change table names `Radar.PaymentEvaluation.client_device_metadata_details.radar_session`. The release leaves the exact wire-name discrepancy, omission, and the complete set of null conditions unresolved. The existing [[#Evaluation inputs for non-Stripe payments|evaluation inputs]] describe the separately scoped request and approval rules.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### September 2026 Endive nullable Payment Evaluation scores\n\nThe September 30, 2026 Endive release makes returned Payment Evaluation signal scores nullable. The REST table covers `fraudulent_payment`, `fraudulent_dispute`, `early_fraud_warning`, `stolen_card`, `non_fraud_dispute` and `bot`. Where an unavailable score previously used `-1`, it now returns `null`. Use the corresponding `risk_level` when no score is available. Radar Standard gets `null` scores and still gets risk levels. Other eligible Radar plans continue to receive rounded numeric scores (changelog raw lines 9–31).\n\nRadar Standard now requires `2026-09-30.endive` or later for all Payment Evaluation requests. Earlier versions return HTTP 403 with `payment_evaluation_on_api_version_not_supported`. The REST table also lists the code on `StripeError`, `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `SetupAttempt.setup_error`, `SetupIntent.last_setup_error` and `Terminal.Reader.action.api_error`. Those are schema locations. The prose specifies the Standard request failure (raw lines 11–23 and 33–35).\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 91–98). The notice gives no revised thresholds, full plan matrix or payment outcome. See [[stripe-radar#Multiprocessor Payment Evaluation|Multiprocessor Payment Evaluation]].\n\n## Stripe processing after a separate evaluation\n\nNovember says Radar evaluates again by default when Stripe processes a payment that already had a separate PaymentEvaluation. Signals can change between evaluations, and both evaluations are billed. To avoid duplicate evaluations, the guide's `2026-07-29.preview` PaymentIntent confirm example sets `radar_options.payment_evaluation_options.skip_radar=true` and sends the prior evaluation IDs for the same payment. The guide describes including up to five evaluations or setting `skip_radar=false`. An evaluation ID already associated with another payment cannot be reused. The separate [[raw/stripe-api-payment-intents-confirm-2026-11-07|captured Confirm API reference]] lists optional `radar_options` at lines 627–631. The nested reuse options above are documented by the preview example (November multiprocessor lines 135–150). See [[source-stripe-api-payment-intents-confirm]] for the separate general Confirm API parameters.\n\nNovember also documents sandbox keys and Radar test cards, idempotency keys for retries and expansion of related resources. Payment lifecycle reporting through the Payment Records API requires separate integration access (November lines 152–162).\n\n## Related Pages\n\n- [[stripe]] — provider overview\n- [[stripe-radar]] — Radar concept and evaluation routes\n- [[source-stripe-radar-sessions]] — collecting device signals in Radar Sessions\n- [[source-stripe-radar-payg-abuse]] — separate PAYG abuse signal\n- [[source-stripe-payment-records]] — separate payment lifecycle reporting integration\n\n## Raw Sources\n\n- [[raw/stripe-radar-multiprocessor-2026-12-29|December 29, 2026 · Radar risk signals for any payment processor]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-payment-evaluations-nullable-score-2026-11-07|September 2026 Endive nullable Payment Evaluation scores]]\n- [[raw/stripe-changelog-dahlia-2026-04-22-payment-evaluations-optional-radar-session-2026-11-07|April 2026 preview Payment Evaluation Radar Session nullability changelog]]\n- [[raw/stripe-radar-multiprocessor-2026-11-07]] — November 7, 2026 full guide to evaluation, approval and payment reuse\n- [[raw/stripe-radar-multiprocessor-2026]] — May 10, 2026 full guide to external payment evaluations\n",
+      "quotes": [
+        {
+          "text": "Set `requested_signals` to the signals you want to receive. You must include `fraudulent_payment`.",
+          "location": "L157"
+        },
+        {
+          "text": "Don’t interpret `unavailable` as a recommendation to accept or block the payment.",
+          "location": "L55"
+        },
+        {
+          "text": "A score of 65 or above indicates elevated risk and a score of 75 or above indicates high risk.",
+          "location": "L183"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4266-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-multiprocessor#December 29, 2026 · Radar risk signals for any payment processor|Radar risk signals for any payment processor]] — Stripe Radar Payment Evaluation guide for any processor, including explicit signal selection, private-preview US bank accounts, risk thresholds and Stripe evaluation reuse.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-multiprocessor-2026-12-29.md",
+      "raw_sha256": "ede3b1c38b7017a7ce3fc12a98b7a867074d19f768dfa69e82e405d9ec77a94d",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 157,
+          "text": "Set `requested_signals` to the signals you want to receive. You must include `fraudulent_payment`."
+        },
+        {
+          "line": 55,
+          "text": "Don’t interpret `unavailable` as a recommendation to accept or block the payment."
+        },
+        {
+          "line": 183,
+          "text": "A score of 65 or above indicates elevated risk and a score of 75 or above indicates high risk."
+        }
+      ],
+      "summary": "The business server can request a Stripe Radar `PaymentEvaluation` at any point in the payment lifecycle, regardless of processor. Only `fraudulent_payment` returns by default. Explicitly request additional signals and include `fraudulent_payment` in `requested_signals`.",
+      "details": "- For non-Stripe payments, collect customer email and provide a Radar Session or separately approved direct device details. Use a tokenized card or private-preview `us_bank_account` collected through Financial Connections. Masked and raw card details each require separate approval. Masked cards return only `fraudulent_payment`. Raw cards require PCI DSS compliance. The guide specifies SAQ D for API creation of a `PaymentMethod`.\n- Request access to the API and additional capabilities. The `2026-11-18.preview` card example requests five signals. `bot` requires Radar Pro and a Radar Session. Private-preview `bank_initiated_return` predicts a funding failure, without establishing customer or account fraud. Radar Pro card evaluations can include optional `additional_details.name_verification.outcome` without extra parameters. Handle omitted fields and distinguish `not_provided` from `unavailable`. A verification error returns `unavailable` without failing the evaluation or recommending acceptance or blocking.\n- For `fraudulent_payment`, elevated risk starts at 65 and high risk at 75. Stripe recommends blocking at 75 or above. If Stripe processes a separately evaluated payment, both evaluations are billed by default and results can differ. To avoid reevaluation, confirm the `PaymentIntent` with `radar_options.payment_evaluation_options.skip_radar=true` and the same payment’s evaluation IDs. The `2026-07-29.preview` example illustrates this option. Complex flows can include up to five evaluations or set `skip_radar=false`. Never reuse an evaluation associated with another payment.",
+      "change": "On 2026-11-07, the guide described three signals, listed tokenized cards and placed elevated and high risk above 65 and above 75 respectively (lines 11–21, 41–48, 121–127). On 2026-12-29, it explicitly requires selection of additional signals, adds bank-return, bot and card-testing predictions, documents optional Radar Pro cardholder name verification and adds private-preview US bank accounts. It now includes 65 and 75 in the respective risk categories, resolving the earlier endpoint ambiguity for this guide (lines 11–55, 73–82, 155–185). The blocking recommendation remains 75 or above. Approval conditions for card alternatives and the Stripe reevaluation and billing rules are unchanged (2026-11-07 lines 45–47, 125, 135–150 and 2026-12-29 lines 79–81, 183, 193–208).",
+      "locator": "2026-12-29 lines 11–55 cover signals and name verification, 57–92 cover access and prerequisites, 113–177 cover card alternatives and signal selection, 179–208 cover scoring and evaluation reuse, and 210–220 cover sandbox testing, retries and separate Payment Records access.",
+      "caption": "Stripe Radar Payment Evaluation guide for any processor, including explicit signal selection, private-preview US bank accounts, risk thresholds and Stripe evaluation reuse.",
+      "definition": "",
+      "answers": [
+        "Use `POST /v1/radar/payment_evaluations` to obtain risk signals and `recommended_action` at any payment stage. The business server separately transacts with the third-party processor. Request API access and additional capabilities as needed. For non-Stripe payments, supply customer email, a Radar Session or separately approved direct device details, and payment method details. Tokenized methods include cards and private-preview `us_bank_account` through Financial Connections. Masked and raw cards require separate approval. Masked cards return only `fraudulent_payment`, and raw cards require PCI DSS compliance. The guide specifies SAQ D for API creation of a `PaymentMethod` (2026-12-29 lines 7–9, 57–92, 99–139). Only `fraudulent_payment` returns by default. Include it when selecting additional `requested_signals` as illustrated by the `2026-11-18.preview` card example. `bot` requires Radar Pro and a Radar Session. Private-preview `bank_initiated_return` predicts payment return without establishing fraud. Optional Radar Pro card name verification can be absent or `unavailable`. Neither a verification error nor `unavailable` supplies a payment decision. Elevated and high `fraudulent_payment` risk start at 65 and 75 respectively. Stripe recommends blocking at 75 or above (lines 11–55, 155–185). If Stripe subsequently processes the payment, both evaluations are billed by default and can differ. To avoid the second evaluation, set `skip_radar=true` under `radar_options.payment_evaluation_options` at `PaymentIntent` confirmation and supply the prior evaluation IDs for that payment. The `2026-07-29.preview` example shows this route. Complex flows allow up to five evaluations or `skip_radar=false`. IDs associated with another payment cannot be reused (lines 193–208).",
+        "The 2026-11-07 guide described `fraudulent_payment` as the default alongside `fraudulent_dispute` and `early_fraud_warning`, listed tokenized cards and used above 65 and above 75 for elevated and high risk (lines 11–21, 41–48, 121–127). The 2026-12-29 guide explicitly says only `fraudulent_payment` returns by default and requires it in `requested_signals` when requesting more. Its `2026-11-18.preview` card example adds `bot` and `card_testing`. `bot` requires Radar Pro and a Radar Session. The guide also documents private-preview `us_bank_account` through Financial Connections and private-preview `bank_initiated_return`, which predicts a return without establishing fraud. Radar Pro card evaluations can include optional name verification without extra parameters. Verification errors return `unavailable` without failing evaluation or recommending a payment decision (lines 11–55, 73–82, 155–177). December explicitly includes 65 and 75 in the respective risk categories. Both dates recommend blocking at 75 or above, require separate approval for masked cards, raw cards and direct client signals, limit masked cards to `fraudulent_payment`, and describe two billed evaluations by default when Stripe later processes the payment. Both retain the `2026-07-29.preview` confirmation example for same-payment reuse and the five-evaluation limit (2026-11-07 lines 45–47, 125, 135–150 and 2026-12-29 lines 79–81, 183, 193–208)."
+      ]
+    },
+    "review": {
+      "job_id": "S4266",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and standalone answers. December clarifies explicit signal selection and inclusive risk thresholds while retaining the blocking recommendation, approval conditions and evaluation reuse rules. The chapter preserves preview scope, plan requirements, name verification warnings and billing consequences. All three quotes match their locations. The reciprocal link identifies the correct chapter and scope. Local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4266-route"
+      ]
+    },
+    "review_sha256": "f1121377db4adef24efb7f52b75c69ffa685c71bc807e78faf91653625742e24",
+    "worker_sha256": "79ccff64227fc377b6ee10241eda3f5c405ddd2fc9fbb5676a2549961ab7aa15",
+    "baseline": "637551e436b80eb661477159a5f856960b1541bb776bb047de22af47c4876bb7"
+  }
+}

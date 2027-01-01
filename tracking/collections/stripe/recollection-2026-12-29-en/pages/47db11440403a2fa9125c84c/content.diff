@@ -1,0 +1,262 @@
+--- raw/stripe-connect-connect-embedded-components-quickstart-2026-11-07.md
++++ raw/stripe-connect-connect-embedded-components-quickstart-2026-12-29.md
+@@ -5,11 +5,11 @@
+ > To create an account session, you can use the Stripe SDKs:
+ > 
+ > - [Ruby](https://github.com/stripe/stripe-ruby) `>=15.4.0`
+-> - [Python](https://github.com/stripe/stripe-python) `>=12.4.0`
++> - [Python](https://github.com/stripe/stripe-python) `>=12.5.0`
+ > - [PHP](https://github.com/stripe/stripe-php) `>=17.5.0`
+ > - [Node](https://github.com/stripe/stripe-node) `>=18.4.0`
+ > - [.NET](https://github.com/stripe/stripe-dotnet) `>=48.4.0`
+-> - [Java](https://github.com/stripe/stripe-java) `>=29.4.0`
++> - [Java](https://github.com/stripe/stripe-java) `>=29.5.0`
+ > - [Go](https://github.com/stripe/stripe-go) `>=82.4.0`
+ 
+ Build a full, working integration using [Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components.md). Use Connect embedded components to add connected account dashboard functionality to your website in minutes. These libraries and their supporting API help you to get up and running with almost no code, giving your users access to Stripe products directly in your dashboard.
+@@ -133,20 +133,26 @@
+       response.type("application/json");
+ 
+       try {
+-        Map<String, Object> params = new HashMap<>();
+-        params.put("account", "{{CONNECTED_ACCOUNT_ID}}");
+-        Map<String, Object> payments = new HashMap<>();
+-        payments.put("enabled", true);
+-
+-        Map<String, Object> features = new HashMap<>();
+-        features.put("refund_management", true);
+-        features.put("dispute_management", true);
+-        features.put("capture_payments", true);
+-        payments.put("features", features);
+-
+-        Map<String, Object> components = new HashMap<>();
+-        components.put("payments", payments);
+-        params.put("components", components);
++        AccountSessionCreateParams params =
++          AccountSessionCreateParams.builder()
++            .setAccount("{{CONNECTED_ACCOUNT_ID}}")
++            .setComponents(
++              AccountSessionCreateParams.Components.builder()
++                .setPayments(
++                  AccountSessionCreateParams.Components.Payments.builder()
++                    .setEnabled(true)
++                    .setFeatures(
++                      AccountSessionCreateParams.Components.Payments.Features.builder()
++                        .setRefundManagement(true)
++                        .setDisputeManagement(true)
++                        .setCapturePayments(true)
++                        .build()
++                    )
++                    .build()
++                )
++                .build()
++            )
++            .build();
+         AccountSession accountSession = client.v1().accountSessions().create(params);
+         CreateAccountSessionResponse accountSessionResponse = new CreateAccountSessionResponse(accountSession.getClientSecret());
+         return gson.toJson(accountSessionResponse);
+@@ -281,7 +287,7 @@
+ Jinja2==3.1.6
+ MarkupSafe==3.0.3
+ requests==2.32.5
+-stripe==12.4.0
++stripe==12.5.0
+ toml==0.10.2
+ Werkzeug==3.1.5
+ source 'https://rubygems.org/'
+@@ -323,7 +329,7 @@
+     <dependency>
+         <groupId>com.stripe</groupId>
+         <artifactId>stripe-java</artifactId>
+-        <version>29.4.0</version>
++        <version>29.5.0</version>
+     </dependency>
+ </dependencies>
+ <build>
+@@ -355,7 +361,7 @@
+             </descriptorRefs>
+             <archive>
+                 <manifest>
+-                <mainClass>Server</mainClass>
++                <mainClass>com.stripe.sample.Server</mainClass>
+                 </manifest>
+             </archive>
+             </configuration>
+@@ -432,7 +438,7 @@
+   "scripts": {
+     "start-client": "parcel watch",
+     "start-server": "node server.js",
+-    "start": "concurrently \"yarn start-client\" \"yarn start-server\"",
++    "start": "concurrently \"npm run start-client\" \"npm run start-server\"",
+     "build": "parcel build"
+   },
+   "author": "",
+@@ -444,7 +450,7 @@
+   "source": "public/index.html",
+   "dependencies": {
+     "express": "^4.17.1",
+-    "stripe": "17.6.0",
++    "stripe": "18.4.0",
+     "@stripe/connect-js": "3.3.38"
+   }
+ }
+@@ -458,7 +464,7 @@
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+     "react-scripts": "^3.4.0",
+-    "stripe": "17.6.0"
++    "stripe": "18.4.0"
+   },
+   "devDependencies": {
+     "concurrently": "4.1.2",
+@@ -473,7 +479,7 @@
+     "build": "parcel build",
+     "test": "react-scripts test",
+     "eject": "react-scripts eject",
+-    "start": "concurrently \"yarn start-client\" \"yarn start-server\""
++    "start": "concurrently \"npm run start-client\" \"npm run start-server\""
+   },
+   "eslintConfig": {
+     "extends": "react-app"
+@@ -619,9 +625,9 @@
+           <ConnectComponentsProvider connectInstance={stripeConnectInstance}>
+             <ConnectPayments />
+           </ConnectComponentsProvider>
+-\# This is a public sample test API key.
++\# This is a placeholder - it should be replaced with your secret API key.
++# Sign in to see your own test API key embedded in code samples.
+ # Don't submit any personally identifiable information in requests made with this key.
+-# Sign in to see your own test API key embedded in code samples.
+ STRIPE_SECRET_KEY=sk_INSERT_YOUR_SECRET_KEY
+ {
+   "name": "stripe-sample",
+@@ -637,7 +643,7 @@
+     "next": "^13.0.0",
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+-    "stripe": "17.6.0"
++    "stripe": "18.4.0"
+   }
+ }
+ {
+@@ -649,12 +655,12 @@
+     "start-client": "parcel watch",
+     "start-server": "node server.js",
+     "build": "parcel build",
+-    "start": "concurrently \"yarn start-client\" \"yarn start-server\""
++    "start": "concurrently \"npm run start-client\" \"npm run start-server\""
+   },
+   "dependencies": {
+     "@stripe/connect-js": "3.3.38",
+     "express": "^4.17.1",
+-    "stripe": "17.6.0",
++    "stripe": "18.4.0",
+     "vue": "^3.2.38"
+   },
+   "devDependencies": {
+@@ -781,9 +787,9 @@
+ ~~~
+ 1. Install the dependencies
+ 
+-~~
++~~~
+ go mod download github.com/stripe/stripe-go/v82
+-~~
++~~~
+ 
+ 2. Run the server
+ 
+@@ -879,7 +885,7 @@
+ Add the following dependency to your POM.
+ 
+ ```bash
+-<dependency>\n<groupId>com.stripe</groupId>\n<artifactId>stripe-java</artifactId>\n<version>29.4.0</version>\n</dependency>
++<dependency>\n<groupId>com.stripe</groupId>\n<artifactId>stripe-java</artifactId>\n<version>29.5.0</version>\n</dependency>
+ ```
+ 
+ #### Gradle
+@@ -887,12 +893,12 @@
+ Add the dependency to your `build.gradle` file.
+ 
+ ```bash
+-implementation "com.stripe:stripe-java:29.4.0"
+-```
+-
+-#### GitHub
+-
+-Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/tag/v29.4.0).
++implementation "com.stripe:stripe-java:29.5.0"
++```
++
++#### GitHub
++
++Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/tag/v29.5.0).
+ 
+ ### Install the Stripe Python package
+ 
+@@ -903,12 +909,12 @@
+ Install the package through pip:
+ 
+ ```bash
+-pip3 install stripe==12.4.0
+-```
+-
+-#### GitHub
+-
+-Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python/releases/tag/v12.4.0).
++pip3 install stripe==12.5.0
++```
++
++#### GitHub
++
++Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python/releases/tag/v12.5.0).
+ 
+ ### Install the Stripe PHP library
+ 
+@@ -1025,7 +1031,7 @@
+ Add the following dependency to your POM.
+ 
+ ```bash
+-<dependency>\n<groupId>com.stripe</groupId>\n<artifactId>stripe-java</artifactId>\n<version>29.4.0</version>\n</dependency>
++<dependency>\n<groupId>com.stripe</groupId>\n<artifactId>stripe-java</artifactId>\n<version>29.5.0</version>\n</dependency>
+ ```
+ 
+ #### Gradle
+@@ -1033,12 +1039,12 @@
+ Add the dependency to your `build.gradle` file.
+ 
+ ```bash
+-implementation "com.stripe:stripe-java:29.4.0"
+-```
+-
+-#### GitHub
+-
+-Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/tag/v29.4.0).
++implementation "com.stripe:stripe-java:29.5.0"
++```
++
++#### GitHub
++
++Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/tag/v29.5.0).
+ 
+ ### Install the Stripe Python package
+ 
+@@ -1049,12 +1055,12 @@
+ Install the package through pip:
+ 
+ ```bash
+-pip3 install stripe==12.4.0
+-```
+-
+-#### GitHub
+-
+-Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python/releases/tag/v12.4.0).
++pip3 install stripe==12.5.0
++```
++
++#### GitHub
++
++Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python/releases/tag/v12.5.0).
+ 
+ ### Install the Stripe PHP library
+ 

@@ -1,0 +1,154 @@
+--- raw/stripe-payments-payment-intents-migration-2026-11-07.md
++++ raw/stripe-payments-payment-intents-migration-2026-12-29.md
+@@ -16,7 +16,7 @@
+ 
+ ## Update your API version and your client library 
+ 
+-While the Payment Intents API works on all API versions, we recommend that you [upgrade to the latest API version](https://docs.stripe.com/upgrades.md). If you decide to use an API version older than [2019-02-11](https://docs.stripe.com/upgrades.md#2019-02-11), note the following two changes as you go through the code examples:
++While the Payment Intents API works on all API versions, we recommend that you [upgrade to the latest API version](https://docs.stripe.com/upgrades.md). If you decide to use an API version older than [2019-02-11](https://docs.stripe.com/changelog/2019-02-11/renames-several-statuses-payment-intents.md), note the following two changes as you go through the code examples:
+ 
+ - `requires_source` has been renamed to `requires_payment_method`
+ - `requires_source_action` has been renamed to `requires_action`
+@@ -38,6 +38,19 @@
+ 
+ [Create a PaymentIntent](https://docs.stripe.com/payments/payment-intents.md) on your server and make it [accessible on the client side](https://docs.stripe.com/payments/payment-intents.md#passing-to-client).
+ 
++### Before
++
++Not possible before
++
++### After
++
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=1099 \
++  -d currency=usd
++```
++
+ ### Step 2: Collect payment details on the client side 
+ 
+ Use the [confirmCardPayment](https://docs.stripe.com/js.md#stripe-confirm-card-payment) function, which collects the payment information and submits it directly to Stripe.
+@@ -45,6 +58,20 @@
+ ### Step 3: Initiate creation of the payment 
+ 
+ In your existing integration, the final step is using tokenized payment information to create a charge on your server. This is no longer necessary, as the `confirmCardPayment` function—called in the previous step—initiates creation of the charge.
++
++### Before
++
++```curl
++curl https://api.stripe.com/v1/charges \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d source={{FROM_PREVIOUS_STEP}} \
++  -d amount=1099 \
++  -d currency=usd
++```
++
++### After
++
++Completed in previous step
+ 
+ ### Step 4: Fulfill the customer’s order 
+ 
+@@ -77,6 +104,19 @@
+ 
+ [Create a PaymentIntent](https://docs.stripe.com/payments/payment-intents.md) on your server and make it [accessible on the client side](https://docs.stripe.com/payments/payment-intents.md#passing-to-client).
+ 
++### Before
++
++Not possible before
++
++### After
++
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=1099 \
++  -d currency=usd
++```
++
+ ### Step 2: Collect payment details on the client side 
+ 
+ Listen for the `PaymentRequest` object’s `token` event, which provides a token and a callback function that you can use to indicate when the payment process is complete.
+@@ -86,6 +126,20 @@
+ ### Step 3: Initiate creation of the payment 
+ 
+ In your existing integration, the final step is using tokenized payment information to create a charge on your server. This is no longer necessary, as the `confirmCardPayment` function—called in the previous step—initiates creation of the charge.
++
++### Before
++
++```curl
++curl https://api.stripe.com/v1/charges \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d source={{FROM_PREVIOUS_STEP}} \
++  -d amount=1099 \
++  -d currency=usd
++```
++
++### After
++
++Completed in previous step
+ 
+ ### Step 4: Fulfill the customer’s order 
+ 
+@@ -128,6 +182,20 @@
+ 
+ [Create a PaymentIntent](https://docs.stripe.com/payments/payment-intents.md) on your server. Set [setup_future_usage](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-setup_future_usage) to `off_session` if you primarily intend to charge users when they’re outside of your application, or `on_session` if you plan to charge them in the application. If you plan to use the card for both on and off session payments use `off_session`. Providing the `setup_future_usage` parameter along with a Customer ID will save the resulting PaymentMethod to that Customer after the PaymentIntent has been confirmed and any required actions from the customer are complete. Next, make the PaymentIntent [accessible on the client side](https://docs.stripe.com/payments/payment-intents.md#passing-to-client).
+ 
++### Before
++
++Not possible before
++
++### After
++
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d setup_future_usage=off_session \
++  -d amount=1099 \
++  -d currency=usd
++```
++
+ ### Step 2: Collect payment details on the client side 
+ 
+ Use the [confirmCardPayment](https://docs.stripe.com/js.md#stripe-confirm-card-payment) function, which collects the payment information and submits it directly to Stripe.
+@@ -138,6 +206,21 @@
+ 
+ In your existing integration, the final step is using tokenized payment information to create a charge on your server. This is no longer necessary, as the `confirmCardPayment` function—called in the previous step—initiates creation of the charge.
+ 
++### Before
++
++```curl
++curl https://api.stripe.com/v1/charges \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d source={{FROM_PREVIOUS_STEP}} \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d amount=1099 \
++  -d currency=usd
++```
++
++### After
++
++Completed in previous step
++
+ ### Step 4: Fulfill the customer’s order 
+ 
+ With automatic confirmation, the charge is created for you asynchronously based on customer action on the client side, so you must [monitor webhooks](https://docs.stripe.com/payments/payment-intents/verifying-status.md) to determine when the payment completes successfully. To perform steps like order fulfillment after a customer’s payment is successful, implement support for webhooks and monitor the `payment_intent.succeeded` event.
+@@ -155,6 +238,17 @@
+ #### Saving cards outside checkout flow
+ 
+ There are a couple of changes you’ll need to make to your existing integration that saves card details outside of a checkout flow. First, create a [SetupIntent](https://docs.stripe.com/api/setup_intents.md) on your server. A SetupIntent authenticates the card without making an initial payment.
++
++### Before
++
++No server code previously required
++
++### After
++
++```curl
++curl -X POST https://api.stripe.com/v1/setup_intents \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
+ 
+ Pass the SetupIntent’s [client secret](https://docs.stripe.com/api/setup_intents/object.md#setup_intent_object-client_secret) to your client and use the [confirmCardSetup](https://docs.stripe.com/js.md#stripe-confirm-card-setup) function instead of [createToken](https://docs.stripe.com/js.md#stripe-create-token) or [createSource](https://docs.stripe.com/js.md#stripe-create-source) after your customer enters their card details.
+ 

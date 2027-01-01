@@ -1,0 +1,82 @@
+{
+  "job_id": "crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/crypto/onramp/embedded-components-error-handling-guide?platform=react-native",
+  "raw_path": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f-2026-11-07.md",
+  "raw_sha256": "15c61286b2b15844d6c5c222994178ec3b679d8d31cf8429943ee077137786ce",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Token creation doesn’t reopen the wallet sheet automatically.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f-2026-11-07.md:27"
+    },
+    {
+      "text": "this recovery error only applies when no crypto customer ID existed at collection time.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f-2026-11-07.md:29"
+    },
+    {
+      "text": "The general `error.code` is `Failed`",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f-2026-11-07.md:31"
+    },
+    {
+      "text": "For compliance reasons, Stripe can’t provide additional details about why a specific transaction was blocked.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f-2026-11-07.md:55"
+    },
+    {
+      "text": "Restart the full challenge and signing flow. Don’t resubmit the same signature.",
+      "location": "raw/stripe-crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f-2026-11-07.md:73"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 595–598 and 716",
+      "finding": "Indexes headless integration/identity routes and Stripe Crypto Onramp concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md",
+      "scope": "Key takeaways from the May guide; Detail locators in the May capture",
+      "finding": "Prior references for the differently dated React Native checkout and exception handling."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Embedded Components (Headless) Mode; iOS `26.14.0` Apple Pay Region Revalidation",
+      "finding": "Existing KYC and versioned native code coverage, and separate SDK wallet challenge error enums. This primary adds exact frontend error field and remedies."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "Payment-token and session errors",
+      "finding": "Adjacent verification errors are distinct from Platform Pay merchant and wallet ownership failures."
+    }
+  ],
+  "findings": [
+    "Platform Pay collection before authentication can cause merchant of record mismatch during token creation. React Native `stripeErrorCode` carries platform-specific iOS/Android values. Keep authenticated SDK, recollect payment method, then retry; countryHint cannot override KYC region (raw lines 18–49).",
+    "The iOS 26.14.0 qualification distinguishes pre-crypto-customer collection from post-authentication Apple Pay affected by a later KYC region change. The latter can instead be invalid parameter for payment method (raw line 29).",
+    "Compliance/risk blocking surfaces a generic message and Support escalation. EU Travel Rule wallet errors distinguish missing registration, unsupported network, expired/used challenge and invalid signature; remediation depends on error (raw lines 51–74)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The historical guides and first-party SDK change notes do not supply these exact platform-to-code mappings together with same-instance recovery and specific wallet challenge remedies.",
+  "proposed_routing": "Propose dated November 2026 React Native Onramp error handling in wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md, linked from wiki/concepts/stripe-crypto-onramp.md#Embedded Components (Headless) Mode and the existing Stripe index integration route.",
+  "uncertainties": [
+    "Scope the native iOS 26.14.0 footnote to that native version; React Native guide labels only exact native underlying reasons, and does not show successful recovery or bridge versions that implement them (raw lines 20–31).",
+    "Wallet ownership text supports EVM-compatible networks and Solana only at that verification surface and links EU Travel Rule details. It does not establish eligibility or describe all signatures, region gates or API outcomes (raw lines 63–73)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/crypto/onramp/embedded-components-error-handling-guide?platform=react-native, the November 7 React Native guide documents a pre-authentication Platform Pay merchant-of-record mismatch when the later KYC region differs. Inspect `error.stripeErrorCode` because the general code is `Failed`. The scoped platform codes are iOS `payment_method_kyc_region_changed` and Android `platform_pay_account_changed`. Keep the authenticated SDK instance, collect Platform Pay again and retry token creation only after successful recollection. The wallet sheet does not reopen automatically, and `countryHint` cannot override established KYC region. Native iOS 26.14.0 restricts the recovery error to collection without a crypto customer ID. If Apple Pay was collected after auth and later KYC changes the region, the guide says `crypto_onramp_invalid_parameter` on `payment_method` can occur (raw lines 16-49). For `crypto_onramp_transaction_blocked`, show a generic error and contact Stripe if incorrect; Stripe does not provide the specific risk/compliance cause (raw lines 51-61). EU wallet ownership methods return the named `stripeErrorCode`: register missing wallets then request a new challenge, do not retry unsupported networks (only EVM-compatible and Solana supported for verification), renew and sign again after expiry, request a fresh challenge if invalid or used, and restart challenge and signing without reusing an invalid signature (raw lines 63-73). No completed token or proof of ownership is observed.",
+    "Q2": "For https://docs.stripe.com/crypto/onramp/embedded-components-error-handling-guide?platform=react-native, select source_required. Add a dated React Native-specific error handling section to wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md and route from wiki/concepts/stripe-crypto-onramp.md#Embedded Components (Headless) Mode and the existing Stripe index integration route. Existing May and SDK material supplies different historical scopes. This primary’s error field, code mapping, same-instance recollection, native iOS exception and wallet remedies are factual behavior (raw lines 16-49, raw lines 51-73). General error guide, exact error reference, iOS detail, Android test values and EU KYC links are navigation (raw lines 9-11, raw line 29, raw line 61, raw line 65). Preserve pre- versus post-authentication, native iOS version, verification-network scope and absence of runtime results or eligibility proof."
+  }
+}

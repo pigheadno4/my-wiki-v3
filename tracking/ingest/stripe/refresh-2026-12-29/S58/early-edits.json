@@ -1,0 +1,751 @@
+{
+  "stripe-subscriptions:367": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "944071062250ca94fe16da79e28b4b6af2c7efd607bbb50efe3156bd62eca862",
+    "line": 367,
+    "old": "> **Canceled subscriptions cannot be reactivated.** Collect new billing info and create a new subscription on the existing customer record.",
+    "new": "> **Canceled subscriptions cannot be reactivated.** Collect updated billing information, update the customer’s default payment method, then create a new subscription on the existing customer record. See [[source-stripe-billing-subscriptions-build-subscriptions-android-payment-element#December 29, 2026 · Build a subscriptions integration|the December subscription guide]].",
+    "evidence": {
+      "S1183": {
+        "1058": "When a subscription is canceled, it can’t be reactivated. Instead, collect updated billing information from your customer, update their default payment method, and create a new subscription with their existing customer record."
+      }
+    },
+    "prepared": "2026-12-29T15:29:03+00:00"
+  },
+  "stripe-treasury-money-movement:169": {
+    "topic": "wiki/concepts/stripe-treasury-money-movement.md",
+    "topic_baseline": "e78cacee13b0bf39ef2c84977fef01e92d852ae0c6402ff6c68d1b8872f0acde",
+    "line": 169,
+    "old": "> The guide gives conflicting financial-account request formats (L541–L601) and uses `pending` in a US sandbox example where the general payout table starts at `processing` (L186, L1756). See [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments]].",
+    "new": "> The November 7 guide’s US sandbox example used `pending` where the general table started at `processing`. The [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments#December 29, 2026 · Moving money using OutboundPayment v2 objects|December 29 guide]] shows `processing` for OutboundPayments and OutboundTransfers to test account `000666666662`. The conflicting financial-account request formats remain unresolved (November lines 541–601 and December lines 611–671).",
+    "evidence": {
+      "S4838": {
+        "222": "| processing | The starting state of the payout. Funds allocate to a pending transaction and remain part of the current `outbound_pending` balance. If the value of the cancelable parameters is set to `true`, you can cancel the payout. |",
+        "1969": "| `110000000` | `000666666662` | Creates a US bank account with local and instant outbound flows enabled (ACH and RTP). `OutboundPayments` or `OutboundTransfers` to this account remain in `processing` state, and PayoutIntents to this account remain in `processing` state. |",
+        "611": "To move money between financial accounts, call [POST /v2/money_management/outbound_payments](https://docs.stripe.com/api/v2/money-management/outbound-payments/create.md?api-version=preview&rds=1) on the origin account and specify the destination account in the `destination_payment_method_data` parameter. Both financial accounts must be associated with the same platform, but can’t be associated with the same connected account. To transfer money between financial accounts associated with the same connected account, use an [OutboundTransfer](https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-transfers.md).",
+        "671": "}"
+      }
+    },
+    "prepared": "2026-12-29T15:29:03+00:00"
+  },
+  "stripe-tax:149": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 149,
+    "old": "**Choose PI Tax API over `automatic_tax`** when: you need line-item level reversals, work with multiple payment processors, or need full control over recording timing. See [[source-stripe-checkout-collect-taxes#Choose PI Tax Integration]] for the April 2026 guide’s separate custom Tax API decision and PaymentIntent attachment context.",
+    "new": "**PaymentIntents and the Tax API.** Choose the [[source-stripe-tax-payment-intent-custom#December 29, 2026 · Custom Stripe Tax API|custom integration]] for control over transaction recording and line-item reversals. The basic integration handles transaction recording automatically. Both use a separate tax calculation. See [[source-stripe-checkout-collect-taxes#Choose PI Tax Integration]] for the April 2026 decision guide.",
+    "evidence": {
+      "S4604": {
+        "9": "The Stripe Tax API gives you control over tax calculations, transactions, and reversals when using PaymentIntents. Unlike the [basic Stripe Tax API integration](https://docs.stripe.com/tax/payment-intent/simplified.md), you manually record tax transactions and handle reversals, giving you line-item level control.",
+        "19": "> The Tax API with PaymentIntents is for custom payment flows that need control over tax transaction recording and reversals."
+      }
+    },
+    "prepared": "2026-12-29T15:29:03+00:00"
+  },
+  "stripe-payment-intents:93": {
+    "topic": "wiki/concepts/stripe-payment-intents.md",
+    "topic_baseline": "e441bc4e1104d2fc1c995fb0ca9393f42e4e6b6b43a1cb6ec1df55470c3c8de8",
+    "line": 93,
+    "old": "| `requires_payment_method` | No PM attached or payment failed |",
+    "new": "| `requires_payment_method` | Attach a payment method. A payment failure alone does not identify this state. |",
+    "evidence": {
+      "S0542": {
+        "736": "  - `requires_payment_method`",
+        "737": "    The PaymentIntent requires a payment method to be attached."
+      }
+    },
+    "prepared": "2026-12-29T15:29:38+00:00"
+  },
+  "stripe-payment-intents:95": {
+    "topic": "wiki/concepts/stripe-payment-intents.md",
+    "topic_baseline": "e441bc4e1104d2fc1c995fb0ca9393f42e4e6b6b43a1cb6ec1df55470c3c8de8",
+    "line": 95,
+    "old": "| `requires_action` | 3DS or redirect needed |",
+    "new": "| `requires_action` | The customer must take an additional step. Examples include 3DS and redirects. |",
+    "evidence": {
+      "S0542": {
+        "727": "  - `requires_action`",
+        "728": "    The PaymentIntent requires additional action from the customer."
+      }
+    },
+    "prepared": "2026-12-29T15:29:38+00:00"
+  },
+  "stripe-tax:29": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 29,
+    "old": "- **Tax codes**: product/price-level `tax_code` field categorizes goods/services for correct rates; defaults to Tax Settings dashboard default if unset",
+    "new": "- **Tax codes.** Set `tax_code` on the Product or inline `price_data.product_data`. Prices carry `tax_behavior`. For automatic tax on Checkout, Payment Links, subscriptions and invoices, the liable account supplies separate default product and shipping codes where missing. See [[source-stripe-tax-products-prices-tax-codes-tax-behavior#December 29, 2026 · Specify product tax codes and tax behavior|product and price settings]], [[source-stripe-tax-tax-for-platforms#December 29, 2026 · Tax for software platforms|connected account liability]] and [[source-stripe-tax-tax-for-marketplaces#December 29, 2026 · Tax for marketplaces|marketplace liability]].",
+    "evidence": {
+      "S4609": {
+        "27": "We use the preset if you don’t explicitly specify a `tax_code` on your *products* (Products represent what your business sells—whether that's a good or a service) or in [product_data](https://docs.stripe.com/api/prices/create.md#create_price-product_data) on your transactions. As you process payments, we also use the preset tax code to display the tax thresholds you might be approaching or have exceeded. You can see these under the **Threshold monitoring** section in your tax settings.",
+        "107": "curl https://api.stripe.com/v1/products \\",
+        "110": "  -d \"tax_code=txcd_10000000\"",
+        "115": "```curl"
+      },
+      "S4646": {
+        "111": "- **Tax codes**: Each line item needs a [product tax code](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#product-tax-code), set as `tax_code` on an existing product or as `price_data.product_data.tax_code` for an inline product. If a product doesn’t have a tax code, the account’s `defaults.tax_code` applies. If neither is set, Checkout Sessions and subscriptions that enable `automatic_tax` return an error.",
+        "132": "For Checkout, payment links, subscriptions, and invoices that use automatic tax, the connected account that’s liable for tax supplies the default product and shipping tax codes. Stripe uses these defaults when the product or shipping input doesn’t specify a tax code.",
+        "134": "The default tax behavior comes from the account that owns the product and price catalog. Stripe uses this default when the price or applicable currency option has `unspecified` tax behavior. An explicit `inclusive` or `exclusive` value takes precedence."
+      },
+      "S4645": {
+        "58": "For Checkout, payment links, subscriptions, and invoices that use automatic tax, Stripe uses your platform’s default product tax code when the product doesn’t specify one. Shipping uses your platform’s separate default shipping tax code when the shipping input doesn’t specify one.",
+        "60": "When you create the product and price catalog on your platform account, Stripe uses your platform’s default tax behavior if the price or applicable currency option has `unspecified` tax behavior. An explicit `inclusive` or `exclusive` value takes precedence."
+      }
+    },
+    "prepared": "2026-12-29T15:29:38+00:00"
+  },
+  "stripe-tax:30": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 30,
+    "old": "- **Tax behavior**: `inclusive` (price includes tax) or `exclusive` (tax added on top)",
+    "new": "- **Tax behavior.** An explicit `inclusive` (tax included) or `exclusive` (tax added) value takes precedence. With `unspecified` on the price or applicable currency option, Stripe uses the catalog owner’s default tax behavior. Catalog ownership and tax liability can differ. See [[source-stripe-tax-tax-for-platforms#December 29, 2026 · Tax for software platforms|charge-specific defaults]].",
+    "evidence": {
+      "S4646": {
+        "132": "For Checkout, payment links, subscriptions, and invoices that use automatic tax, the connected account that’s liable for tax supplies the default product and shipping tax codes. Stripe uses these defaults when the product or shipping input doesn’t specify a tax code.",
+        "134": "The default tax behavior comes from the account that owns the product and price catalog. Stripe uses this default when the price or applicable currency option has `unspecified` tax behavior. An explicit `inclusive` or `exclusive` value takes precedence.",
+        "138": "| Charge type | Default product and shipping tax codes | Default tax behavior |",
+        "140": "| Direct charges created for the connected account | Connected account | Connected account |",
+        "141": "| Destination charges created on your platform | Connected account | Platform |",
+        "142": "| Separate charges and transfers created on your platform | Connected account | Platform |"
+      }
+    },
+    "prepared": "2026-12-29T15:29:38+00:00"
+  },
+  "stripe-tax:34": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 34,
+    "old": "`tax.settings.status` describes whether configuration is sufficient for calculation. `pending` means a setting is missing and calculations fail until intervention. `active` alone does not establish readiness to collect tax.",
+    "new": "For a connected account liable for tax, `tax.settings.status=active` confirms a head office address only. Check that every item has an explicit or fallback product tax code and confirm active registrations for the relevant jurisdictions. Without a code, automatic tax on Checkout Sessions and subscriptions returns an error. Without a registration, Stripe Tax returns zero tax for that jurisdiction. See [[source-stripe-tax-tax-for-platforms#December 29, 2026 · Tax for software platforms|connected account prerequisites]].",
+    "evidence": {
+      "S4646": {
+        "107": "> Before setting `automatic_tax[enabled]: true` on a payment, use the [Tax Settings API](https://docs.stripe.com/tax/settings-api.md#checking-settings) to confirm that the connected account’s tax settings `status` is `active`. An `active` status means only that the account has a head office address. It doesn’t confirm that the account has a preset tax code or any tax registrations.",
+        "111": "- **Tax codes**: Each line item needs a [product tax code](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#product-tax-code), set as `tax_code` on an existing product or as `price_data.product_data.tax_code` for an inline product. If a product doesn’t have a tax code, the account’s `defaults.tax_code` applies. If neither is set, Checkout Sessions and subscriptions that enable `automatic_tax` return an error.",
+        "112": "- **Tax registrations**: The account has an active [tax registration](https://docs.stripe.com/tax/registering.md) in each jurisdiction where you want to collect tax. Without one, Stripe Tax returns a tax amount of `0.00` for that jurisdiction."
+      }
+    },
+    "prepared": "2026-12-29T15:29:38+00:00"
+  },
+  "stripe-tax:233": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 233,
+    "old": "> The concept describes tax_code as a Product or Price field. The guide documented it on Products or inline product_data and assigned tax_behavior to Prices (L27, L74–81, L107–110, L115–125). See [[source-stripe-tax-products-prices-tax-codes-tax-behavior]].",
+    "new": "> Earlier wiki wording placed `tax_code` on either a Product or a Price. The November and December guides place it on the Product or inline product data. Prices carry `tax_behavior`. See [[source-stripe-tax-products-prices-tax-codes-tax-behavior#December 29, 2026 · Specify product tax codes and tax behavior|the December product and price guide]].",
+    "evidence": {
+      "S4609": {
+        "27": "We use the preset if you don’t explicitly specify a `tax_code` on your *products* (Products represent what your business sells—whether that's a good or a service) or in [product_data](https://docs.stripe.com/api/prices/create.md#create_price-product_data) on your transactions. As you process payments, we also use the preset tax code to display the tax thresholds you might be approaching or have exceeded. You can see these under the **Threshold monitoring** section in your tax settings.",
+        "107": "curl https://api.stripe.com/v1/products \\",
+        "110": "  -d \"tax_code=txcd_10000000\""
+      }
+    },
+    "prepared": "2026-12-29T15:29:38+00:00"
+  },
+  "stripe-subscriptions:12": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "944071062250ca94fe16da79e28b4b6af2c7efd607bbb50efe3156bd62eca862",
+    "line": 12,
+    "old": "**Design decisions**: (1) Pricing model: flat rate, per-seat, tiered (volume or graduated), usage-based (fixed+overage / pay-as-you-go / credit burndown). (2) Checkout interface: Stripe-hosted, embedded, custom form, pricing table, one-click buttons (Express Checkout Element: Link/Apple Pay/Google Pay/PayPal/Klarna/Amazon Pay), payment link (not for usage-based), mobile app. (3) Billing timing: pay up front, free trial (PM collected), freemium (PM collected before trial ends).",
+    "new": "**Design decisions**: (1) Pricing model: flat rate, per-seat, tiered (volume or graduated), usage-based (fixed+overage / pay-as-you-go / credit burndown). (2) Checkout interface: Stripe-hosted, embedded, custom form, pricing table, one-click buttons (Express Checkout Element: Link/Apple Pay/Google Pay/PayPal/Klarna/Amazon Pay), payment link (not for usage-based), mobile app. (3) Billing timing: pay up front, free trial (signup can omit a payment method), freemium. See [[source-stripe-subscriptions-free-trials#December 29, 2026 · Use free trial periods on subscriptions|trial end behavior]].",
+    "evidence": {
+      "S1250": {
+        "47": "When creating a subscription with a trial period, you don’t need to add a payment method. An immediate *invoice* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice) is still created, but the amount is 0 and the [Invoice Line descriptions](https://docs.stripe.com/api/invoices/object.md#invoice_object-lines-data-description) include “Free trial” verbiage.",
+        "85": "> Starting a free trial without a payment method lets your potential customers try your product or service faster. However, it can also allow spammers to create lots of fake customers, usage, and subscriptions. We recommend carefully considering the signup flow here to balance making it easy for real customers and difficult for spam bots to abuse. For example, the flow might require customers to create a user account and complete a captcha before starting their free trial subscription.",
+        "92": "Alternatively, set `missing_payment_method=create_invoice` to invoice at the end of the trial if no payment method is present. If a payment method isn’t provided when the invoice finalizes, the subscription moves into `past_due`."
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-subscriptions:326": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "944071062250ca94fe16da79e28b4b6af2c7efd607bbb50efe3156bd62eca862",
+    "line": 326,
+    "old": "- `subscription_data.trial_period_days` or `subscription_data.trial_end` (Unix timestamp)",
+    "new": "- At Checkout creation use `subscription_data.trial_period_days` or a future Unix timestamp in `subscription_data.trial_end`. For an existing subscription, `trial_end=now` ends the trial immediately. See [[source-stripe-subscriptions-free-trials#December 29, 2026 · Use free trial periods on subscriptions|subscription trial timing]].",
+    "evidence": {
+      "S1250": {
+        "15": "You can start a customer’s *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) with a free trial period by providing a `trial_end` argument when [creating the subscription](https://docs.stripe.com/api.md#create_subscription). The `trial_end` value must be a future Unix timestamp, so replace the example timestamp in the following code with your own value:",
+        "51": "To end a trial early, make an [update subscription](https://docs.stripe.com/api.md#update_subscription) API call, setting the `trial_end` value to a new timestamp, or **now** to end immediately:",
+        "55": "  -u \"<<YOUR_SECRET_KEY>>:\" \\",
+        "230": "  - The `trial_period_days` field set to the length (in days) of your free trial. In this example, the trial period is 30 days."
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-subscriptions:340": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "944071062250ca94fe16da79e28b4b6af2c7efd607bbb50efe3156bd62eca862",
+    "line": 340,
+    "old": "- **Free trials**: `trial_period_days` on Price or `subscription_data.trial_settings`",
+    "new": "- **Free trials.** Use `trial_period_days` or `trial_end` on subscription creation. In Checkout, `subscription_data.trial_period_days` sets the duration. Use `subscription_data.trial_settings` to choose what happens if the payment method is missing. See [[source-stripe-subscriptions-free-trials#December 29, 2026 · Use free trial periods on subscriptions|legacy subscription trials]].",
+    "evidence": {
+      "S1250": {
+        "15": "You can start a customer’s *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) with a free trial period by providing a `trial_end` argument when [creating the subscription](https://docs.stripe.com/api.md#create_subscription). The `trial_end` value must be a future Unix timestamp, so replace the example timestamp in the following code with your own value:",
+        "153": "- A `subscription_data` dictionary with:",
+        "229": "- A `subscription_data` dictionary with:",
+        "230": "  - The `trial_period_days` field set to the length (in days) of your free trial. In this example, the trial period is 30 days.",
+        "231": "  - The `trial_settings[end_behavior]` parameter set to `pause` to make sure that the subscription pauses if the free trial ends without a payment method attached.",
+        "232": "- The `payment_method_collection` field with a value of `if_required`. This tells Stripe that collecting payment information at checkout is optional."
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-dynamic-payment-methods:17": {
+    "topic": "wiki/concepts/stripe-dynamic-payment-methods.md",
+    "topic_baseline": "dde0eac0d4982ca9ebb63a6c085fd21dd200105478b8b3631daed8287c4ff2df",
+    "line": 17,
+    "old": "- **Checkout**: just omit the parameter",
+    "new": "- **Checkout Session creation.** Omit `payment_method_types` on eligible calls. Do not add `automatic_payment_methods`.",
+    "evidence": {
+      "S4112": {
+        "96": "If the flow needs a per-request restriction, verify that the endpoint supports the parameter on the effective API version. If no supported control preserves a required restriction, leave the call site unchanged and report the limitation.",
+        "104": "Remove `payment_method_types` from Checkout Session creation. Don’t add `automatic_payment_methods`; Checkout dynamically determines eligible methods when `payment_method_types` is omitted."
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-dynamic-payment-methods:18": {
+    "topic": "wiki/concepts/stripe-dynamic-payment-methods.md",
+    "topic_baseline": "dde0eac0d4982ca9ebb63a6c085fd21dd200105478b8b3631daed8287c4ff2df",
+    "line": 18,
+    "old": "- **Advanced Payment Element, API on or after 2023-08-16** omits `payment_method_types`.",
+    "new": "- **Intent creation from 2023-08-16.** On eligible PaymentIntent and SetupIntent creates, omit both settings for dynamic methods. Stop on explicit disablement. Only remove a list from PaymentIntent updates or confirmations and SetupIntent updates after verifying dynamic creation.",
+    "evidence": {
+      "S4112": {
+        "81": "Don’t upgrade the Stripe API version as part of this procedure. For `PaymentIntent` or `SetupIntent` create requests before `2023-08-16`, enable `automatic_payment_methods` explicitly. Treat an API-version upgrade as a separate change.",
+        "83": "Preserve the request’s account context, `on_behalf_of`, `payment_method_configuration`, and unrelated parameters. Don’t move a payment to a different Payment Method Configuration as part of this migration.",
+        "85": "#### PaymentIntents and SetupIntents",
+        "87": "For create calls:",
+        "89": "- With an effective API version before `2023-08-16`, remove `payment_method_types` or replace `automatic_payment_methods.enabled=false`, then set `automatic_payment_methods.enabled=true`.",
+        "91": "",
+        "93": "",
+        "95": ""
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-dynamic-payment-methods:19": {
+    "topic": "wiki/concepts/stripe-dynamic-payment-methods.md",
+    "topic_baseline": "dde0eac0d4982ca9ebb63a6c085fd21dd200105478b8b3631daed8287c4ff2df",
+    "line": 19,
+    "old": "- **Advanced Payment Element, API before 2023-08-16** replaces the explicit list with `automatic_payment_methods[enabled]=true`.",
+    "new": "- **Intent creation before 2023-08-16.** On eligible calls replace the static list with `automatic_payment_methods[enabled]=true`.",
+    "evidence": {
+      "S4112": {
+        "81": "Don’t upgrade the Stripe API version as part of this procedure. For `PaymentIntent` or `SetupIntent` create requests before `2023-08-16`, enable `automatic_payment_methods` explicitly. Treat an API-version upgrade as a separate change.",
+        "82": "",
+        "83": "Preserve the request’s account context, `on_behalf_of`, `payment_method_configuration`, and unrelated parameters. Don’t move a payment to a different Payment Method Configuration as part of this migration.",
+        "84": ""
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-dynamic-payment-methods:25": {
+    "topic": "wiki/concepts/stripe-dynamic-payment-methods.md",
+    "topic_baseline": "dde0eac0d4982ca9ebb63a6c085fd21dd200105478b8b3631daed8287c4ff2df",
+    "line": 25,
+    "old": "Use `excluded_payment_method_types` on PaymentIntent/SetupIntent/Checkout/Payment Element:",
+    "new": "Check endpoint support on the effective API version before using `excluded_payment_method_types` with PaymentIntents, SetupIntents, Checkout or the Payment Element. Stop if no supported control preserves the required restriction. See [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|December migration guidance]].",
+    "evidence": {
+      "S4112": {
+        "96": "If the flow needs a per-request restriction, verify that the endpoint supports the parameter on the effective API version. If no supported control preserves a required restriction, leave the call site unchanged and report the limitation.",
+        "98": "- Use `excluded_payment_method_types` to remove methods from the dynamically eligible set.",
+        "280": "Today, `excluded_payment_method_types` is available using PaymentIntents, [SetupIntents](https://docs.stripe.com/payments/setup-intents.md), [Checkout](https://docs.stripe.com/payments/checkout.md), and [Payment Element](https://docs.stripe.com/payments/payment-element.md). To exclude payment methods for a specific PaymentIntent:",
+        "292": "> To disallow the Apple Pay, Google Pay, or Link payment methods from being used in a particular PaymentIntent, use the wallets hash parameters that are specified per integration type. For example, see the [PaymentElements wallets parameter](https://docs.stripe.com/js/elements_object/create_payment_element#payment_element_create-options-wallets). If you exclude `apple_pay`, `google_pay`, or `link` using `excluded_payment_method_types` rather than the wallets hash, it generates an error."
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-dynamic-payment-methods:44": {
+    "topic": "wiki/concepts/stripe-dynamic-payment-methods.md",
+    "topic_baseline": "dde0eac0d4982ca9ebb63a6c085fd21dd200105478b8b3631daed8287c4ff2df",
+    "line": 44,
+    "old": "5. **API support** filters incompatible methods when `setup_future_usage` or `capture_method: manual` is set. The dynamic guides use TWINT as an example of a method without future setup. The November TWINT overview and support matrix list PaymentIntent future setup as supported, and the November matrix footnote limits supported TWINT future setup to `off_session`. The May saving guide shows one `off_session` request. See [[source-stripe-dynamic-payment-methods]] for the dated evidence.",
+    "new": "5. **API support** filters incompatible methods when `setup_future_usage` or `capture_method: manual` is set. The November 7, 2026 dynamic guide used TWINT as an example of a method without future setup. The November TWINT overview and support matrix list PaymentIntent future setup as supported, and the November matrix footnote limits supported TWINT future setup to `off_session`. The May saving guide shows one `off_session` request. See [[source-stripe-dynamic-payment-methods]] for the dated evidence. The [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|December guide]] retains the general filter and omits that specific example.",
+    "evidence": {
+      "S4112": {
+        "316": "Some payment methods can’t be set up for future usage. When you set `setup_future_usage`, those payment methods are automatically filtered out."
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-tax:20": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 20,
+    "old": "  - Priority: shipping address > billing address (fallback)",
+    "new": "  - Checkout and Payment Links use the address collected during the session. For Invoicing, Subscriptions and custom payment integrations, Customers v1 checks shipping then billing. Accounts v2 checks shipping then identity. An address present but invalid at either step stops fallback. The Tax API uses the address supplied directly in the request. See [[source-stripe-tax-customer-locations#December 29, 2026 · Collect customer addresses|address precedence by integration]].",
+    "evidence": {
+      "S4585": {
+        "24": "Checkout and Payment Links use the address collected during the session.",
+        "32": "1. We use the account’s [shipping address](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-shipping), if present.",
+        "34": "- If a shipping address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list.",
+        "36": "1. We use the account’s [identity address](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity-individual-address), if present.",
+        "38": "- If an identity address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list.",
+        "109": "1. We use your customer’s [shipping address](https://docs.stripe.com/api/customers/object.md#customer_object-shipping), if present.",
+        "111": "- If a shipping address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list.",
+        "113": "1. We use your customer’s [billing address](https://docs.stripe.com/api/customers/object.md#customer_object-address), if present.",
+        "115": "- If a billing address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in the list.",
+        "189": "- The address provided in the API request is used directly for tax calculations."
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-tax:23": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 23,
+    "old": "> The general shipping-to-billing fallback omits the Customer v1 invalid-address stopping condition and does not describe the separate Checkout, Payment Links and Tax API rules. See [[source-stripe-tax-customer-locations]].",
+    "new": "> The earlier shipping-to-billing shortcut missed the invalid-address stop for both Customers v1 and Accounts v2. The second address differs by API. See [[source-stripe-tax-customer-locations#December 29, 2026 · Collect customer addresses|December address rules]].",
+    "evidence": {
+      "S4585": {
+        "32": "1. We use the account’s [shipping address](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-shipping), if present.",
+        "34": "- If a shipping address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list.",
+        "36": "1. We use the account’s [identity address](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity-individual-address), if present.",
+        "38": "- If an identity address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list.",
+        "109": "1. We use your customer’s [shipping address](https://docs.stripe.com/api/customers/object.md#customer_object-shipping), if present.",
+        "111": "- If a shipping address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list.",
+        "113": "1. We use your customer’s [billing address](https://docs.stripe.com/api/customers/object.md#customer_object-address), if present.",
+        "115": "- If a billing address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in the list."
+      }
+    },
+    "prepared": "2026-12-29T15:30:17+00:00"
+  },
+  "stripe-pricing-table:40": {
+    "topic": "wiki/concepts/stripe-pricing-table.md",
+    "topic_baseline": "abde320ad11ce0eee1c4c45551afc9f4e50f1c8636ff6590f79d29d30f396846",
+    "line": 40,
+    "old": "One product per table can have a custom call-to-action URL. Supports absolute, relative, mailto, tel, `{PRODUCT_ID}`, `{CUSTOMER_EMAIL}` template vars.",
+    "new": "One product per table can have a custom call-to-action URL. Supports absolute, relative, mailto, tel, `{PRODUCT_ID}`, `{CUSTOMER_EMAIL}` template vars. Pass the customer email for `{CUSTOMER_EMAIL}` to work. See [[source-stripe-pricing-table#December 29, 2026 · Embeddable pricing table for subscriptions|pricing table variables]].",
+    "evidence": {
+      "S3820": {
+        "100": "- Links that include two variables,`{PRODUCT_ID}` and `{CUSTOMER_EMAIL}`. Stripe populates the relevant product ID and the customer email when a customer clicks the call-to-action. You must pass in the customer email for the `{CUSTOMER_EMAIL}` parameter to work."
+      }
+    },
+    "prepared": "2026-12-29T15:31:05+00:00"
+  },
+  "stripe-pricing-table:44": {
+    "topic": "wiki/concepts/stripe-pricing-table.md",
+    "topic_baseline": "abde320ad11ce0eee1c4c45551afc9f4e50f1c8636ff6590f79d29d30f396846",
+    "line": 44,
+    "old": "Set `customer-email=\"test+location_FR@email.com\"` to test pricing display in France's currency.",
+    "new": "Configure multi-currency prices first. Then set `customer-email=\"test+location_FR@email.com\"` to test the France pricing display. See [[source-stripe-pricing-table#December 29, 2026 · Embeddable pricing table for subscriptions|testing local currency]].",
+    "evidence": {
+      "S3820": {
+        "127": "Automatically display prices in your pricing table or checkout flow in your customers’ local currency by configuring [multi-currency prices](https://docs.stripe.com/payments/checkout/localize-prices/manual-currency-prices.md). Use the [customer-email](https://docs.stripe.com/payments/checkout/pricing-table.md#customer-email) attribute to test how your pricing table and payment page appear to customers in different countries.",
+        "129": "In the `stripe-pricing-table`, set the [customer_email](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-customer_email) property and include a suffix of the form `+location_XX` in the local part of the email. `XX` must be a valid [two-letter ISO country code](https://www.nationsonline.org/oneworld/country_code_list.htm)."
+      }
+    },
+    "prepared": "2026-12-29T15:31:05+00:00"
+  },
+  "stripe-tax:44": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 44,
+    "old": "- **New customers**: Checkout auto-creates customer + saves collected address; no extra config needed",
+    "new": "- **New customers.** Set `customer_creation=always` in the Checkout Session to create a Customer or customer-configured Account with the collected addresses. Without creating that record, read any collected tax IDs from `customer_details.tax_ids`. See [[source-stripe-tax-checkout-page#December 29, 2026 · Automatically collect tax with the Checkout page|Checkout page configuration]] and [[source-stripe-tax-checkout-tax-ids#December 29, 2026 · Collect customer tax IDs with Checkout|tax ID storage]].",
+    "evidence": {
+      "S4582": {
+        "63": "Set `customer_creation=always` in the Checkout Session to create a customer-configured [Account](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) or [Customer](https://docs.stripe.com/api/customers.md) with their billing and shipping addresses. Checkout calculates taxes based on the shipping address (if provided) or the billing address if no shipping address has been provided."
+      },
+      "S4583": {
+        "33": "You can additionally configure Checkout to create a new [customer-configured Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer) or [Customer](https://docs.stripe.com/api/customers/object.md) for you using [customer_creation](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-customer_creation). If you do, Checkout saves any tax ID information collected during a session to that new Account or Customer. If not, the tax ID information is still available at [customer_details.tax_ids](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-customer_details-tax_ids)."
+      }
+    },
+    "prepared": "2026-12-29T15:31:05+00:00"
+  },
+  "stripe-tax:47": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 47,
+    "old": "> The concept describes automatic new customer creation without configuration, while the November Checkout page guide specifies customer_creation=always to create the customer record with collected addresses. See [[source-stripe-tax-checkout-page]].",
+    "new": "> The older summary assumed Checkout always created a record. The November Checkout guide and the [[source-stripe-tax-checkout-page#December 29, 2026 · Automatically collect tax with the Checkout page|December guide]] specify `customer_creation=always` for this path.",
+    "evidence": {
+      "S4582": {
+        "63": "Set `customer_creation=always` in the Checkout Session to create a customer-configured [Account](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) or [Customer](https://docs.stripe.com/api/customers.md) with their billing and shipping addresses. Checkout calculates taxes based on the shipping address (if provided) or the billing address if no shipping address has been provided."
+      }
+    },
+    "prepared": "2026-12-29T15:31:05+00:00"
+  },
+  "stripe-tax:52": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 52,
+    "old": "- **Existing customers — use checkout-entered address**: `customer_update.shipping: 'auto'` or `customer_update.address: 'auto'` to propagate address to customer record",
+    "new": "- **Existing customers.** For [[source-stripe-tax-checkout-page#December 29, 2026 · Automatically collect tax with the Checkout page|Checkout tax calculation]], use the collected shipping address first and set `customer_update.shipping=auto` when collecting it. Otherwise Checkout uses a saved shipping address when available. Without shipping, use billing. When collecting billing, `customer_update.address=auto` uses the entered address and `never` uses the existing address. The [[source-stripe-tax-checkout-tax-ids#December 29, 2026 · Collect customer tax IDs with Checkout|tax ID guide]] describes how updates replace saved addresses.",
+    "evidence": {
+      "S4582": {
+        "98": "1. If specified, Checkout uses the [collected shipping address](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-shipping_address_collection) to calculate taxes. If you collect the shipping address, you must also set `customer_update.shipping` to `auto` to add the collected shipping address to the `Account`, or update the `Account`’s existing shipping address.",
+        "131": "2. If you don’t collect the shipping address, Checkout uses the `Account`’s [existing shipping address](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-shipping-address) to calculate taxes, if available.",
+        "133": "3. If the shipping address isn’t available, Checkout uses the billing address to calculate taxes. Set `billing_address_collection` to `required` to always collect a billing address, or `auto` (default) to collect it when needed. If Checkout collects the billing address, set `customer_update.address` to `auto` to calculate taxes using the collected billing address, or to `never` to use the `Account`’s existing address to calculate taxes.",
+        "172": "1. If specified, Checkout uses the [collected shipping address](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-shipping_address_collection) to calculate taxes. If you collect the shipping address, you must also set `customer_update.shipping` to `auto` to add the collected shipping address to the `Customer` or update the `Customer`’s existing shipping address.",
+        "205": "2. If you don’t collect the shipping address, Checkout uses the Customer’s [existing shipping address](https://docs.stripe.com/api/customers/object.md#customer_object-shipping-address) to calculate taxes, if available.",
+        "207": "3. If the shipping address isn’t available, Checkout uses the billing address to calculate taxes. Set `billing_address_collection` to `required` to always collect a billing address, or `auto` (default) to collect when needed. If Checkout collects the billing address, set `customer_update.address` to `auto` to calculate taxes using the collected billing address, or to `never` to use the Customer’s existing address to calculate taxes."
+      },
+      "S4583": {
+        "45": "| [customer_update.address](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-customer_update-address) = `auto` | Uses the billing address entered during checkout. Replaces the customer’s previously saved addresses. |",
+        "46": "| [customer_update.shipping](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-customer_update-shipping) = `auto` | Uses the shipping address entered during checkout. Replaces the customer’s previously saved shipping addresses. Requires [shipping_address_collection](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-shipping_address_collection). |"
+      }
+    },
+    "prepared": "2026-12-29T15:39:50+00:00"
+  },
+  "stripe-tax:260": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 260,
+    "old": "> The Illinois example reported exclusive tax but marked it inclusive in the breakdown (L230, L248–255). The Colorado example changed shipping from 400 in the request to zero in the response (L306, L319–323). Both discrepancies remain unresolved. See [[source-stripe-tax-standalone-tax-api]].",
+    "new": "> The November Illinois example marked exclusive tax as inclusive in its breakdown. The Colorado request and response disagreed on shipping (400 versus zero). The [[source-stripe-tax-standalone-tax-api#December 29, 2026 · Standalone Tax APIs|December 29 examples]] now show `inclusive=false` for exclusive tax and zero shipping in both places. The separate sourcing question above remains open.",
+    "evidence": {
+      "S4619": {
+        "234": "  -d \"line_items[0][tax_behavior]=exclusive\" \\",
+        "259": "      \"inclusive\": false,",
+        "310": "  -d \"shipping_cost[amount]=0\" \\",
+        "325": "  \"shipping_cost\": {",
+        "326": "    \"amount\": 0,"
+      }
+    },
+    "prepared": "2026-12-29T15:31:05+00:00"
+  },
+  "stripe-tax:14": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 14,
+    "old": "- **Enable**: `automatic_tax: { enabled: true }` on a Checkout Session, Invoice, or Payment Intent",
+    "new": "- **Enablement.** Set `automatic_tax.enabled=true` on the [[source-stripe-tax-checkout-page#December 29, 2026 · Automatically collect tax with the Checkout page|Checkout Session]]. For PaymentIntents, calculate tax separately. In the [[source-stripe-tax-payment-intent#December 29, 2026 · Stripe Tax with PaymentIntents|basic integration]], attach the calculation for Stripe to record transactions and reversals. In the [[source-stripe-tax-payment-intent-custom#December 29, 2026 · Custom Stripe Tax API|custom integration]], record transactions and manage reversals yourself.",
+    "evidence": {
+      "S4603": {
+        "15": "> - [Basic Stripe Tax API](https://docs.stripe.com/tax/payment-intent/simplified.md): Stripe automatically manages tax transactions and reversals. Refund reversals use flat-amount distribution. Best for most use cases.",
+        "16": "> - [Custom Stripe Tax API](https://docs.stripe.com/tax/payment-intent/custom.md): You manually record tax transactions and control reversals at the line-item level. Use this if you need fine-grained control.",
+        "196": "- [Basic Stripe Tax API](https://docs.stripe.com/tax/payment-intent/simplified.md): Attach the calculation to a PaymentIntent and Stripe automatically creates tax transactions on payment success, and records reversals on refunds.",
+        "197": "- [Custom Stripe Tax API](https://docs.stripe.com/tax/payment-intent/custom.md): Manually create tax transactions from calculations, with line-item level control over reversals."
+      },
+      "S4604": {
+        "9": "The Stripe Tax API gives you control over tax calculations, transactions, and reversals when using PaymentIntents. Unlike the [basic Stripe Tax API integration](https://docs.stripe.com/tax/payment-intent/simplified.md), you manually record tax transactions and handle reversals, giving you line-item level control.",
+        "19": "> The Tax API with PaymentIntents is for custom payment flows that need control over tax transaction recording and reversals."
+      },
+      "S4582": {
+        "51": "Setting `automatic_tax.enabled` to `true` applies automatic tax to the entire Checkout Session. You don’t need to enable automatic tax separately for cards, stablecoins, or other eligible payment methods. The selected payment method doesn’t change the inputs that Stripe Tax uses. Those inputs are your Tax settings and registrations, the [product tax code and price tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md), the Checkout Session’s taxable amount, and the customer location that Checkout resolves using the address hierarchy above."
+      }
+    },
+    "prepared": "2026-12-29T15:31:05+00:00"
+  },
+  "stripe-tax:17": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 17,
+    "old": "> The concept’s PaymentIntent automatic_tax enablement claim is unsupported by this guide, which documents a separate Tax API calculation and simplified or custom transaction handling. See [[source-stripe-tax-payment-intent]].",
+    "new": "> The previous summary applied the Checkout flag to PaymentIntents. The [[source-stripe-tax-payment-intent#December 29, 2026 · Stripe Tax with PaymentIntents|December PaymentIntents guide]] documents a separate Tax API calculation for both integrations.",
+    "evidence": {
+      "S4603": {
+        "196": "- [Basic Stripe Tax API](https://docs.stripe.com/tax/payment-intent/simplified.md): Attach the calculation to a PaymentIntent and Stripe automatically creates tax transactions on payment success, and records reversals on refunds.",
+        "197": "- [Custom Stripe Tax API](https://docs.stripe.com/tax/payment-intent/custom.md): Manually create tax transactions from calculations, with line-item level control over reversals."
+      }
+    },
+    "prepared": "2026-12-29T15:31:05+00:00"
+  },
+  "stripe-subscriptions:206": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "944071062250ca94fe16da79e28b4b6af2c7efd607bbb50efe3156bd62eca862",
+    "line": 206,
+    "old": "- **Non-billing updates** — apply immediately with no prorations: metadata, payment methods, tax settings, discount-only changes.",
+    "new": "- **Non-billing updates** generally take effect immediately without prorations. An `incomplete` subscription with automatic collection permits only `metadata` and `default_source` updates. See [[source-stripe-api-subscriptions-object#December 29, 2026 · The Subscription object|subscription status restrictions]].",
+    "evidence": {
+      "S0767": {
+        "280": "  For `collection_method=charge_automatically` a subscription moves into `incomplete` if the initial payment attempt fails. A subscription in this status can only have metadata and default_source updated. Once the first invoice is paid, the subscription moves into an `active` status. If the first invoice is not paid within 23 hours, the subscription transitions to `incomplete_expired`. This is a terminal status, the open invoice will be voided and no further invoices will be generated."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-subscriptions:283": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "944071062250ca94fe16da79e28b4b6af2c7efd607bbb50efe3156bd62eca862",
+    "line": 283,
+    "old": "`active` → `past_due` (payment failure) → `canceled` or `unpaid`. Also: `trialing`, `incomplete`, `incomplete_expired`, `paused`.",
+    "new": "With automatic collection, an initial failed payment produces `incomplete`. Paying the first invoice moves it to `active`. After 23 hours without payment it becomes `incomplete_expired`, the open invoice is voided and invoicing stops. A later failure or required customer action can make a subscription `past_due`. Once retries run out, settings determine `canceled` or `unpaid`. With `send_invoice`, missing the due date produces `past_due` and missing the additional deadline produces `canceled` or `unpaid`. A `trialing` subscription can also enter `paused` under the configured trial-end policy. See [[source-stripe-api-subscriptions-object#December 29, 2026 · The Subscription object|collection and status]].",
+    "evidence": {
+      "S0767": {
+        "280": "  For `collection_method=charge_automatically` a subscription moves into `incomplete` if the initial payment attempt fails. A subscription in this status can only have metadata and default_source updated. Once the first invoice is paid, the subscription moves into an `active` status. If the first invoice is not paid within 23 hours, the subscription transitions to `incomplete_expired`. This is a terminal status, the open invoice will be voided and no further invoices will be generated.",
+        "282": "  A subscription that is currently in a trial period is `trialing` and moves to `active` when the trial period is over.",
+        "284": "  A subscription can enter a `paused` status in several ways, including [when a trial ends without a payment method](https://docs.stripe.com/billing/subscriptions/trials/free-trials.md#create-free-trials-without-payment) or when you pause it using the [pause endpoint](https://docs.stripe.com/api/subscriptions/pause.md). A `paused` subscription doesn’t advance to a new billing period or generate invoices until it resumes. The `paused` status is different from [pausing collection](https://docs.stripe.com/billing/subscriptions/pause-payment.md), which still generates invoices and leaves the subscription’s status unchanged.",
+        "286": "  If subscription `collection_method=charge_automatically`, it becomes `past_due` when payment is required but cannot be paid (due to failed payment or awaiting additional user actions). Once Stripe has exhausted all payment retry attempts, the subscription will become `canceled` or `unpaid` (depending on your subscriptions settings).",
+        "288": "  If subscription `collection_method=send_invoice` it becomes `past_due` when its invoice is not paid by the due date, and `canceled` or `unpaid` if it is still not paid by an additional deadline after that. Note that when a subscription has a status of `unpaid`, no subsequent invoices will be attempted (invoices will be created, but then immediately automatically closed). After receiving updated payment information from a customer, you may choose to reopen and pay their closed invoices."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-billing-scripts:38": {
+    "topic": "wiki/concepts/stripe-billing-scripts.md",
+    "topic_baseline": "97a0390c0acc428289ed1cfb191368c019b163e37178dc4a385c9bbcd0706ee3",
+    "line": 38,
+    "old": "A user-authored Billing Script targets a typed extension point. CLI upload makes it available for sandbox testing. Stripe review precedes production execution and Dashboard activation follows approval. Version changes immediately affect future operations. On script failure Stripe uses standard functionality for the affected operation. See [[source-stripe-billing-scripts-author-your-own]].",
+    "new": "A user-authored Billing Script targets a typed extension point. After CLI upload, wait for Stripe processing and review before installing through the Dashboard or the App Install API. With sandbox approval, install the private app, activate in the Dashboard and test. Wait for production approval before live installation and activation. Version changes immediately affect future operations. On script failure Stripe uses standard functionality for the affected operation. See [[source-stripe-billing-scripts-author-your-own#December 29, 2026 · Author your own scripts|authoring and approving a script]] and [[source-stripe-billing-scripts-configure#December 29, 2026 · Configure a script in the Dashboard|configuration]].",
+    "evidence": {
+      "S1151": {
+        "76": "4. Upload the app using the Stripe CLI.",
+        "78": "5. Wait for Stripe to finish processing and reviewing your script before installing the app, including for sandbox testing. Stripe starts with an automated review. If your script extension requires additional review, Stripe completes the initial review within two business days. Approval can take longer if Stripe requests changes or your script requires further review, including review for production traffic.",
+        "86": "   To install your own private app programmatically instead, use the [App Install API](https://docs.stripe.com/api/apps/installs/create.md). Set `channel` to `private_test` for a sandbox or `private_live` for live mode, matching the mode of your API key. Script review requirements apply to API installation as well as Dashboard installation.",
+        "88": "7. Follow the steps to [configure a script in the Dashboard](https://docs.stripe.com/billing/scripts/configure.md) to activate it, then test your script in the sandbox.",
+        "90": "8. Wait for Stripe to approve your script for production traffic, then install the app in live mode and configure the script in the Dashboard to activate it. Approval for sandbox testing doesn’t necessarily include live mode."
+      },
+      "S1152": {
+        "11": "- **Stripe-authored scripts**: Select a script on the **Billing customizations** page. The first time you set up a Stripe-authored script, Stripe automatically installs the **Stripe Billing Extensions** app in the background. You don’t need to install it from the Stripe App Marketplace.",
+        "12": "- **Your own scripts**: Package your script in a private Stripe app and install it before configuring the script. Follow the [app and script authoring walkthrough](https://docs.stripe.com/extensions/scripts/build-prorations-extension.md) to create, upload, and install your app after review."
+      }
+    },
+    "prepared": "2026-12-29T15:39:50+00:00"
+  },
+  "stripe-surcharge:43": {
+    "topic": "wiki/concepts/stripe-surcharge.md",
+    "topic_baseline": "c35ed001be439d845947335bd718752f701ecc228db6c4beffcd961b5c4722f1",
+    "line": 43,
+    "old": "- Disclose surcharge amount before purchase; show separately on receipt",
+    "new": "- Depending on the rules that apply, disclose the surcharge and total before purchase and itemize the surcharge on the receipt.",
+    "evidence": {
+      "S3762": {
+        "13": "If you impose a surcharge on your card payments, you must comply with all applicable laws, regulations, and card network rules. Surcharging requirements vary across regions and card types and might include obligations to:",
+        "18": "- Conspicuously disclose surcharge amounts that apply to each transaction and the total costs to the cardholder ahead of purchase, and reflect the surcharge separately on the transaction receipt."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-surcharge:45": {
+    "topic": "wiki/concepts/stripe-surcharge.md",
+    "topic_baseline": "c35ed001be439d845947335bd718752f701ecc228db6c4beffcd961b5c4722f1",
+    "line": 45,
+    "old": "- Surcharge consistently across networks",
+    "new": "- Applicable rules may require consistent surcharging across card networks or card products.",
+    "evidence": {
+      "S3762": {
+        "13": "If you impose a surcharge on your card payments, you must comply with all applicable laws, regulations, and card network rules. Surcharging requirements vary across regions and card types and might include obligations to:",
+        "17": "- Surcharge consistently across card networks or card products."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-surcharge:46": {
+    "topic": "wiki/concepts/stripe-surcharge.md",
+    "topic_baseline": "c35ed001be439d845947335bd718752f701ecc228db6c4beffcd961b5c4722f1",
+    "line": 46,
+    "old": "- Allow customer to cancel or choose different PM after disclosure",
+    "new": "- The customer may need the option to cancel or choose another payment method after disclosure.",
+    "evidence": {
+      "S3762": {
+        "13": "If you impose a surcharge on your card payments, you must comply with all applicable laws, regulations, and card network rules. Surcharging requirements vary across regions and card types and might include obligations to:",
+        "19": "- Provide the ability to cancel the transaction, or choose a different payment method after the surcharge amount is disclosed to the cardholder."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-surcharge:58": {
+    "topic": "wiki/concepts/stripe-surcharge.md",
+    "topic_baseline": "c35ed001be439d845947335bd718752f701ecc228db6c4beffcd961b5c4722f1",
+    "line": 58,
+    "old": "- ✓ Incremental Authorization (can only decrease surcharge at capture)",
+    "new": "- ✓ Incremental authorization. A smaller capture can reduce the surcharge. Increasing the authorization never permits a higher surcharge.",
+    "evidence": {
+      "S3762": {
+        "213": "- If you use surcharging with [Incremental Authorization](https://docs.stripe.com/payments/incremental-authorization.md), you can decrease the surcharge amount using the PaymentIntent capture endpoint if you capture less than you authorize. However, you can’t increase the surcharge amount regardless of how much the amount is increased during incremental authorization.",
+        "214": "- Surcharging isn’t available when autocapturing with partial authorizations."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-surcharge:59": {
+    "topic": "wiki/concepts/stripe-surcharge.md",
+    "topic_baseline": "c35ed001be439d845947335bd718752f701ecc228db6c4beffcd961b5c4722f1",
+    "line": 59,
+    "old": "- ✗ Autocapture with partial authorizations",
+    "new": "- ✗ Autocapture with partial authorizations. The [[source-stripe-surcharge#December 29, 2026 · Collect surcharges|December 29 guide]] also excludes invoices, including subscription invoices and payments on the hosted invoice page.",
+    "evidence": {
+      "S3762": {
+        "215": "- Surcharging isn’t available for invoices, including subscription invoices and payments on the hosted invoice page.",
+        "214": "- Surcharging isn’t available when autocapturing with partial authorizations."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-wero:10": {
+    "topic": "wiki/concepts/stripe-wero.md",
+    "topic_baseline": "0b20b59a9fd193ac38660d073d6debdf8f243fdda5d741cad387f3a0ccff7392",
+    "line": 10,
+    "old": "Wero (`wero`) is a standalone pan-European authenticated bank transfer method. Customers connect a bank account to their Wero wallet and approve in the app. The May 5, 2026 method overview listed German customers. November 7 lists Belgium, France, Germany, Luxembourg and the Netherlands, separately from the unchanged 30 listed Stripe account countries. The cross-method overview labels Wero public preview. The separately documented [[stripe-ideal|iDEAL/Wero]] route uses `ideal` and has its own dated migration guidance.",
+    "new": "Wero (`wero`) is a single-use, real-time B2C payment from a bank account. Customers authorize in the Wero app or a Wero-enabled banking app. Activation is immediate subject to review. Confirmation is immediate and the standard payout schedule applies. The May 5, 2026 overview listed German customers. November 7 and [[source-stripe-wero#December 29, 2026 · Wero payments|December 29]] list Belgium, France, Germany, Luxembourg and the Netherlands. December marks 30 Stripe account countries as preview and excludes B2B. The separate [[stripe-ideal|iDEAL/Wero]] route uses `ideal` and has its own migration guidance.",
+    "evidence": {
+      "S4206": {
+        "9": "Wero is a pan-European payment method that lets customers make secure payments from their bank account. Customers authorize payments using the Wero app or a Wero-enabled banking app.",
+        "10": "Payment method family: Real-time payments",
+        "11": "Single-use or reusable: Single-use",
+        "12": "Payment method activation: Immediate, subject to review",
+        "13": "Payment confirmation timing: Immediate",
+        "14": "Settlement timing: Standard payout schedule",
+        "18": "Business location: AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IS, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK",
+        "19": "Business model: ✗ B2B, ✓ B2C",
+        "40": "EMEA: [Preview] AT, [Preview] BE, [Preview] BG, [Preview] CY, [Preview] CZ, [Preview] DE, [Preview] DK, [Preview] EE, [Preview] ES, [Preview] FI, [Preview] FR, [Preview] GR, [Preview] HR, [Preview] HU, [Preview] IE, [Preview] IS, [Preview] IT, [Preview] LI, [Preview] LT, [Preview] LU, [Preview] LV, [Preview] MT, [Preview] NL, [Preview] NO, [Preview] PL, [Preview] PT, [Preview] RO, [Preview] SE, [Preview] SI, [Preview] SK",
+        "44": "EMEA: BE, DE, FR, LU, NL"
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-terminal-extended-authorizations:21": {
+    "topic": "wiki/concepts/stripe-terminal-extended-authorizations.md",
+    "topic_baseline": "5316409649de1dfccf0d5b3757e1910e1c13a6752f8ac49c79010da2706f587d",
+    "line": 21,
+    "old": "| Visa | Aircraft/bicycle/boat/clothing/DVD/equipment/furniture/motor home/motorcycle rental, trailer parks & campgrounds | 10 days (actual: 9d 18h) |",
+    "new": "| Visa | Rentals of aircraft, bicycles (including electric scooters), boats, clothing and costumes, DVDs and videos, equipment and tools, furniture, motor homes and motorcycles, plus trailer parks and campgrounds | 10 days (actual 9d 18h) |",
+    "evidence": {
+      "S4680": {
+        "121": "| **Visa** | Aircraft rental, bicycle rental (including electric scooters), boat rental, clothing and costume rental, DVD and video rental, equipment and tool rental, furniture rental, motor home rental, motorcycle rental, and trailer parks and campgrounds | 10 days** |",
+        "126": "\\* The exact extended authorization window is 29 days and 18 hours, to allow time for clearing processes.\\** The exact extended authorization window is 9 days and 18 hours, to allow time for clearing processes.\\*** While your validity window is extended to 30 days, you must capture the authorized funds no later than the end of the duration of your customer’s stay or rental."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-terminal-extended-authorizations:24": {
+    "topic": "wiki/concepts/stripe-terminal-extended-authorizations.md",
+    "topic_baseline": "5316409649de1dfccf0d5b3757e1910e1c13a6752f8ac49c79010da2706f587d",
+    "line": 24,
+    "old": "| Discover | Airline, bus/tour, car rental, cruise, local transport (incl. ferries), hotel, lodging, passenger railway | 30 days |",
+    "new": "| Discover | Airline, bus charter/tour, car rental, cruise line, local/suburban commuter, passenger transportation including ferries, hotel, lodging and passenger railway | 30 days |",
+    "evidence": {
+      "S4680": {
+        "124": "| **Discover** | Airline, bus charter/tour, car rental, cruise line, local/suburban commuter, passenger transportation including ferries, hotel, lodging, and passenger railway | 30 days |"
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-terminal-incremental-authorizations:20": {
+    "topic": "wiki/concepts/stripe-terminal-incremental-authorizations.md",
+    "topic_baseline": "7e6abdae52298f7e37f99d36e5419e91300e6a80692e2cf8bcc0a9b7030721ce",
+    "line": 20,
+    "old": "| China UnionPay (November 2026 private preview) | Car rental and automobile rental agencies, hotels, motels, resorts and steamship or cruise lines. Selected Asia-Pacific and European markets. Request access through Stripe Sales. |",
+    "new": "| China UnionPay | Car rental and automobile rental agencies, hotels, motels, resorts and steamship or cruise lines. November 2026 described private preview in selected Asia-Pacific and European markets through Stripe Sales. December 29 directs readers to verify country and reader availability without confirming broader access. |",
+    "evidence": {
+      "S4682": {
+        "34": "| **UnionPay**\\* | Car rental, automobile rental agency, hotels, motels, resorts, steamship/cruise lines |",
+        "36": "\\* For China UnionPay availability by country and reader type, see [supported card brands](https://docs.stripe.com/terminal/payments/collect-card-payment/supported-card-brands.md#payment-method-availability)."
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-terminal-incremental-authorizations:37": {
+    "topic": "wiki/concepts/stripe-terminal-incremental-authorizations.md",
+    "topic_baseline": "7e6abdae52298f7e37f99d36e5419e91300e6a80692e2cf8bcc0a9b7030721ce",
+    "line": 37,
+    "old": "The November 2026 guide also requires explicit `captureMethod: 'manual'` for React Native SDK `0.0.1-beta.34` and later. The Swift and Kotlin creation snippets and the Swift confirmation setup omit the manual setting. Set it explicitly alongside the incremental authorization request flag. The Node example below is from the May 2026 capture. November’s server example uses `allowed_payment_method_types[]=card_present`. See [[stripe-payment-intents]] for the separate versioned Node request boundary.",
+    "new": "The November 2026 guide also requires explicit `captureMethod: 'manual'` for React Native SDK `0.0.1-beta.34` and later. In November the Swift and Kotlin creation snippets and the Swift confirmation setup omit the manual setting. The [[source-stripe-terminal-incremental-authorizations#December 29, 2026 · Incremental authorizations|December examples]] set manual capture on creation in Swift and Kotlin. Check the separate Swift confirmation setup as well. Set it explicitly alongside the incremental authorization request flag. The Node example below is from the May 2026 capture. November’s server example uses `allowed_payment_method_types[]=card_present`. See [[stripe-payment-intents]] for the separate versioned Node request boundary.",
+    "evidence": {
+      "S4682": {
+        "40": "When you create a `PaymentIntent`, you can request the ability to capture increments of the payment. Set the [request_incremental_authorization_support](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card_present-request_incremental_authorization_support) field to `true` and the [capture_method](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-capture_method) to `manual`. This updates the text from `Total` to `Pre-authorization` in the payment collection screen.",
+        "44": "> For React Native SDK `0.0.1-beta.34` and later, explicitly set `captureMethod: 'manual'` for the same reason.",
+        "63": "let cardPresentParams = try CardPresentParametersBuilder().setRequestIncrementalAuthorizationSupport(true).build()",
+        "64": "let paymentMethodOptionsParams = try PaymentMethodOptionsParametersBuilder(cardPresentParameters: cardPresentParams).build()",
+        "65": "let params = try PaymentIntentParametersBuilder(amount: 1000, currency: \"usd\")",
+        "66": "    .setCaptureMethod(.manual)",
+        "67": "    .setPaymentMethodOptionsParameters(paymentMethodOptionsParams)",
+        "68": "    .build()",
+        "92": "val params = PaymentIntentParameters.Builder()",
+        "93": "    .setAmount(1000)",
+        "94": "    .setCurrency(\"usd\")",
+        "95": "    .setCaptureMethod(CaptureMethod.Manual)",
+        "96": "    .setPaymentMethodOptionsParameters(paymentMethodOptionsParams)",
+        "97": "    .build()"
+      }
+    },
+    "prepared": "2026-12-29T15:34:14+00:00"
+  },
+  "stripe-tax:19": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 19,
+    "old": "- **Location**: Stripe uses the customer's address to determine applicable tax jurisdiction",
+    "new": "- **Location.** The customer’s address gives the destination. Shipped goods can follow origin or destination rules depending on the jurisdictions, product and shipment. A supplied performance location determines the place of taxation for physical goods, services and events. Business and customer addresses still matter for reverse charges. See [[source-stripe-tax-calculating#December 29, 2026 · Calculate tax|places of taxation]].",
+    "evidence": {
+      "S4576": {
+        "28": "Stripe uses a single address as the customer’s location, or transaction destination, when calculating taxes. For more information, see [which customer address we use](https://docs.stripe.com/tax/customer-locations.md#address-hierarchy).",
+        "30": "In certain scenarios, it’s important to identify the origin of a transaction. Stripe generally uses the address where your business is located as the origin of a transaction. This address is defined as your head office address in the Dashboard or as `head_office` if using the tax settings object.",
+        "36": "For goods you ship, Stripe Tax can apply the tax rules of the place you ship from or the place where your customer receives the goods. Which rules apply depends on the jurisdictions involved, what you sell, and factors such as whether the shipment crosses a state or national border.",
+        "55": "You can calculate taxes based on [performance location addresses](https://docs.stripe.com/tax/location-sales.md) that differ from your business address and your customer’s address. If you provide a performance location, Stripe Tax uses its address as the place of taxation for physical goods, services, and events. To use performance locations:",
+        "61": "- Some [product tax codes](https://docs.stripe.com/tax/tax-codes.md?type=events) **require** the performance location.",
+        "63": "Even if you provide a performance location, the business address and the customer address remain relevant in determining whether reverse charges might apply."
+      }
+    },
+    "prepared": "2026-12-29T15:34:29+00:00"
+  },
+  "stripe-tax:28": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 28,
+    "old": "- **Rates**: Stripe maintains and updates tax rates; no manual rate management needed",
+    "new": "- **Rates.** Stripe updates standard rates. Businesses maintain overridden taxability and custom rates until they remove the override. See [[source-stripe-tax-tax-customizations#December 29, 2026 · Tax customizations|tax overrides]].",
+    "evidence": {
+      "S4644": {
+        "17": "After you create a tax customization, you’re responsible for keeping the rate and taxability up to date with any changes in tax law. When you remove a tax customizations, Stripe manages the updates.",
+        "42": "     - **Standard rate**: Your rule always applies the standard rate Stripe has determined for that jurisdiction. If the standard rate changes, the update also applies to your products.",
+        "43": "     - **Custom rate**: Your rule uses the tax rate you set. If the standard rate changes, your custom rate still applies.",
+        "60": "If you have a customization in place, Stripe won’t automatically update the taxability or custom rate of your product if something changes. It’s your responsibility to maintain your tax customizations to make sure they reflect what’s needed for your business."
+      }
+    },
+    "prepared": "2026-12-29T15:34:29+00:00"
+  },
+  "stripe-tax:204": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 204,
+    "old": "- **TaxRate object**: `display_name`, `inclusive`, `percentage` (required); `country`, `state`, `jurisdiction` (optional); `percentage`/`country`/`state` are **immutable** — archive + create new to change",
+    "new": "- **TaxRate object.** Required fields include `display_name`, `inclusive` and `percentage`. For dynamic Checkout rates, `country` is optional but some countries, including the US, also require a two-letter `state`. The [[source-stripe-tax-tax-rates#December 29, 2026 · Tax rates|manual rates guide]] instructs you to create a new rate and archive the old one to change percentage, country or state. Its country and state restriction conflicts with the November Update Tax Rate parameter list discussed below. Verify the applicable API version before relying on updates.",
+    "evidence": {
+      "S4648": {
+        "49": "- The optional `country` property is a valid [two-letter ISO country code](https://www.nationsonline.org/oneworld/country_code_list.htm). Some countries (for example, United States) require an additional two-letter `state` property. Use these properties to apply dynamic tax rates based on your customer’s billing or shipping address in Checkout Sessions.",
+        "53": "You can’t change the percentage, country, or state properties after you set them, and you can only set them when you create the tax rate. This ensures that existing subscriptions and invoices using tax rates aren’t affected. If you need to update these properties, create a new tax rate and archive the old object."
+      }
+    },
+    "prepared": "2026-12-29T15:34:29+00:00"
+  },
+  "stripe-tax:327": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 327,
+    "old": "> [!warning] Contradiction",
+    "new": "> [!note] German example corrected on December 29, 2026",
+    "evidence": {
+      "S4577": {
+        "43": "| **Tax in presentment currency** | 18.00 EUR (19 x 0.9476) |",
+        "44": "| **Total customer pays** | 112.76 EUR (product + tax in EUR) |"
+      }
+    },
+    "prepared": "2026-12-29T15:34:29+00:00"
+  },
+  "stripe-tax:328": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086",
+    "line": 328,
+    "old": "> The German tax-exclusive example lists 17.90 EUR in tax and a 112.66 EUR total, while the stated rate yields 18.00 EUR and 112.76 EUR after rounding (L39–44). See [[source-stripe-tax-calculating-adaptive-pricing]].",
+    "new": "> The November 7 German tax-exclusive example showed 17.90 EUR VAT and a 112.66 EUR total. The [[source-stripe-tax-calculating-adaptive-pricing#December 29, 2026 · Adaptive Pricing and Stripe Tax|December 29 example]] shows 19 USD × 0.9476 rounded to 18.00 EUR VAT and 94.76 + 18.00 = 112.76 EUR in total.",
+    "evidence": {
+      "S4577": {
+        "39": "| **Presentment price (using Adaptive Pricing)** | 94.76 EUR (100 x 0.9476) |",
+        "42": "| **Tax amount** | 19 USD |",
+        "43": "| **Tax in presentment currency** | 18.00 EUR (19 x 0.9476) |",
+        "44": "| **Total customer pays** | 112.76 EUR (product + tax in EUR) |"
+      }
+    },
+    "prepared": "2026-12-29T15:34:29+00:00"
+  },
+  "stripe-accounts-v2:74": {
+    "topic": "wiki/concepts/stripe-accounts-v2.md",
+    "topic_baseline": "683fcbf378a943893de2d96e3204cb4e4711db64cd6ec065721b69e2dc638343",
+    "line": 74,
+    "old": "- [[source-stripe-api-v2-core-account-tokens-create|Create an Accounts v2 Account Token]] documents live creation with the application's publishable key and test creation with a secret or publishable key. Its example's secret-key and live-mode pairing conflicts with the documented rule.",
+    "new": "- [[source-stripe-api-v2-core-account-tokens-create#December 29, 2026 · Create an account token|Create an Accounts v2 Account Token]] requires a live publishable key in live mode. In a sandbox, a secret or publishable key is allowed. The example still pairs a secret-key placeholder with a live response, in conflict with the stated live rule.",
+    "evidence": {
+      "S1016": {
+        "7": "Create an account token with a publishable key and pass it to the Accounts v2 API to create or update an account without its data touching your server. Learn more about [account tokens](https://docs.stripe.com/connect/account-tokens.md). In live mode, you must create account tokens using a live publishable key. In a sandbox, you can create account tokens with secret or publishable keys.",
+        "13": "  -H \"Authorization: Bearer <<YOUR_SECRET_KEY>>\" \\",
+        "42": "  \"livemode\": true,"
+      }
+    },
+    "prepared": "2026-12-29T15:42:12+00:00"
+  }
+}

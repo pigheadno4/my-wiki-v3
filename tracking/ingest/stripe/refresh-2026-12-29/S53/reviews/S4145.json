@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4145",
+    "stage": "source",
+    "raw_sha256": "65b14436324a1b086c8018a12397281f680337ae5759dd997a0f1c0f217e0407",
+    "result_sha256": "8da1f95c93286307890c44a096d930f8ebac331a9975e9515f8f47594ea1cd19",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4145",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-promptpay.md",
+    "canonical_url": "https://docs.stripe.com/payments/promptpay",
+    "raw_path": "raw/stripe-payments-promptpay-2026-12-29.md",
+    "raw_sha256": "65b14436324a1b086c8018a12397281f680337ae5759dd997a0f1c0f217e0407",
+    "concept": "stripe-real-time-payments",
+    "source_baseline": "2ee2fa2645a705afd74eae2a32f119c0a14d34ef176f0babfe5d1ac23f6c95ca",
+    "concept_baseline": "08ee303e4ec5156ead342541c53575fec4fa67e07fb31d8e939328140d903c59"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4145",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: PromptPay Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/promptpay\"\nraw_files:\n  - \"stripe-payments-promptpay-2026-12-29.md\"\n  - \"stripe-payments-promptpay-2026-11-07.md\"\n  - \"stripe-promptpay-2025.md\"\ntags: [stripe, real-time-payments, promptpay, thailand, thb, qr-code, connect, billing]\n---\n\n## December 29, 2026 · PromptPay payments\n\nAccept single-use PromptPay payments in THB from customers in Thailand. Customers scan a QR code and authorize in a participating bank app. Stripe confirms completion immediately, captures automatically and settles on the standard payout schedule.\n\n- Stripe lists Thai B2B and B2C businesses, activation subject to review, no cross-border payments and a separate US private-preview waitlist. Default limits are 10.00–999,999.99 THB for Thai businesses and 20–699,999 THB outside Thailand. The latter limits do not establish eligibility. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply.\n- For hosted redirects, track asynchronous refunds through signed webhook events and the Refund status. For `promptpay_display_qr_code`, Stripe emails the customer for the original bank account number. Reusing a paid QR code can cause another debit. If Stripe credits excess funds to your balance and notifies you, refund the customer outside Stripe.\n\nNovember 7, 2026 described email collection of bank details for refunds generally and limited Mobile Payment Element support to iOS (lines 69, 116–118). December 29, 2026 distinguishes hosted redirects from `promptpay_display_qr_code`, lists in-app payments as one-time only without specifying an OS, and adds transaction limits and settlement timing (lines 9–14, 41–52, 81–97, 111–132). Both retain the US private-preview waitlist, `send_invoice` restriction and warning about repeat QR debits (November lines 69–73, 124–126 and December lines 21–23, 135–139, 163–165).\n\nEvidence — [[raw/stripe-payments-promptpay-2026-12-29|PromptPay payments, December 29]] · December 29, 2026 lines 9–52 for eligibility and limits, 77–101 for capture, refunds and disputes, 103–139 for product restrictions and 159–171 for descriptors, repeat debits and enablement.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview and eligibility\n\nPromptPay (`promptpay`) is a customer-initiated real-time QR payment for customers in Thailand, with THB presentment. The May 6, 2026 and November 7, 2026 method overviews list TH as the standard Stripe account location. The November cross-method support matrix also lists TH for the merchant and customer. Separately, November documents a private-preview waitlist for US-based Stripe accounts. An applicant submits their email, Stripe reviews the application and contacts eligible applicants. This is an application route with eligibility and activation pending. See May lines 6–28 and 50–54, November lines 7–29, 51–55 and 71–81, and [[source-stripe-payment-method-support]].\n\n## Payment and product support\n\nThe customer selects PromptPay, scans the displayed QR with a participating Thai bank app, authorizes and receives confirmation. Stripe immediately confirms to the merchant when the payment completes. Payout timing is unspecified in these overviews. The payment statement and bank app show `STRIPE PAYMENTS (THAILAND) LTD` in place of a custom statement descriptor. The statement also includes the amount and a unique reference. See May lines 8–10, 70–83 and 108–110 and November lines 9–11, 83–95 and 120–122.\n\nBoth captures list Connect, Checkout in payment mode, Payment Links, Elements, and Invoicing and Subscriptions with `send_invoice`. Checkout setup and subscription modes and Express Checkout Element are excluded. The Mobile Payment Element is iOS-only for PromptPay. Manual capture is unsupported. Stripe's front-end products can select eligible methods after Dashboard enablement. The separate November acceptance index lists Checkout and Direct API and serves as navigation for that guide. See May lines 34–68 and 85–102, November lines 35–69 and 97–114, and [[source-stripe-promptpay-accept-payment]].\n\n## Refunds, repeated payments and irregularities\n\nFor a full or partial refund initiated through the Stripe Dashboard or API, Stripe emails the address supplied at PaymentIntent confirmation and requests the number of the bank account that originally funded the payment. Stripe automatically processes the refund after receiving that information. If the customer cannot provide the original account number, the refund might fail. See May lines 46–48 and 104–106 and November lines 47–49 and 116–118.\n\nReusing a completed PromptPay QR can debit the buyer again. If Stripe receives excess funds, it credits the merchant's Stripe balance and notifies the merchant. The merchant refunds that excess to the customer outside Stripe, for example by check, cash or store credit. The separate November PayNow overview describes rejection of further attempts to use a completed PayNow QR. See May lines 112–114, November lines 124–126 and [[source-stripe-paynow]].\n\nThe overview marks dispute support “Not applicable” and describes lower fraud risk due to customer authorization. Stripe can still review irregular, unexpected or repeated payments, contact the merchant or take other action if required. See May lines 38–40 and 116–118 and November lines 39–41 and 128–130.\n\n## Related Pages\n\n- [[stripe-real-time-payments#PromptPay Details|PromptPay in Stripe Real-Time Payments]]\n- [[source-stripe-promptpay-accept-payment]] — Acceptance guide and variant navigation\n- [[source-stripe-payment-method-support]] — Country, currency and product matrices\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-promptpay-2026-12-29|December 29, 2026 · PromptPay payments]]\n\n- [[raw/stripe-payments-promptpay-2026-11-07|November 7, 2026 PromptPay payments]] — Full overview with the US private-preview application\n- [[raw/stripe-promptpay-2025|May 6, 2026 PromptPay payments]] — Earlier full guide, including four captured flow illustrations\n",
+    "quotes": [
+      {
+        "text": "For businesses outside Thailand, the default limits are 20 THB to 699,999 THB.",
+        "location": "L50"
+      },
+      {
+        "text": "Stripe processes refunds asynchronously for payments completed through a hosted redirect.",
+        "location": "L93"
+      },
+      {
+        "text": "The customer must provide the account number they paid from, or the refund might fail.",
+        "location": "L97"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4145-route",
+          "target_path": "wiki/concepts/stripe-real-time-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-promptpay#December 29, 2026 · PromptPay payments|PromptPay payments]] — Stripe PromptPay overview for Thai customers paying in THB, including transaction limits, refund paths and repeat QR debits",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-promptpay-2026-12-29.md",
+    "raw_sha256": "65b14436324a1b086c8018a12397281f680337ae5759dd997a0f1c0f217e0407",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4145",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. December distinguishes refund paths, adds qualified transaction limits and settlement timing, and leaves OS coverage unspecified. The comparison accurately preserves unchanged restrictions and repeat-payment guidance. The answers distinguish confirmation from settlement, preserve preview eligibility and explain refund verification and failure handling. All three quotes match the current lines exactly. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4145-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:31:03+00:00",
+    "job": "S4145",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b19eea91555816eeb74259a40fa4c9e71927b8d83d6a009ee076c9e79b679489",
+    "deadline": 165,
+    "bytes": 49355,
+    "thread_sha256": "dfb61012f4432c3783cbc270b172049d8efe10ec1ac27e55db2409e394a01ba7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19900,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 191,
+      "reasoning_output_tokens": 33
+    },
+    "end": "2026-12-29T13:31:24+00:00",
+    "elapsed": 20.803974916925654,
+    "answer": "0994469c8f5a5bbce41ea2624bb3fd69591924e449096a51080a764e801377a0"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:31:03+00:00",
+    "job": "S4145",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b19eea91555816eeb74259a40fa4c9e71927b8d83d6a009ee076c9e79b679489",
+    "deadline": 165,
+    "bytes": 49355,
+    "thread_sha256": "dfb61012f4432c3783cbc270b172049d8efe10ec1ac27e55db2409e394a01ba7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19900,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 191,
+      "reasoning_output_tokens": 33
+    },
+    "end": "2026-12-29T13:31:24+00:00",
+    "elapsed": 20.803974916925654,
+    "answer": "0994469c8f5a5bbce41ea2624bb3fd69591924e449096a51080a764e801377a0"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 50,
+        "text": "For businesses outside Thailand, the default limits are 20 THB to 699,999 THB."
+      },
+      {
+        "line": 93,
+        "text": "Stripe processes refunds asynchronously for payments completed through a hosted redirect."
+      },
+      {
+        "line": 97,
+        "text": "The customer must provide the account number they paid from, or the refund might fail."
+      }
+    ],
+    "summary": "Accept single-use PromptPay payments in THB from customers in Thailand. Customers scan a QR code and authorize in a participating bank app. Stripe confirms completion immediately, captures automatically and settles on the standard payout schedule.",
+    "details": "- Stripe lists Thai B2B and B2C businesses, activation subject to review, no cross-border payments and a separate US private-preview waitlist. Default limits are 10.00–999,999.99 THB for Thai businesses and 20–699,999 THB outside Thailand. The latter limits do not establish eligibility. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply.\n- For hosted redirects, track asynchronous refunds through signed webhook events and the Refund status. For `promptpay_display_qr_code`, Stripe emails the customer for the original bank account number. Reusing a paid QR code can cause another debit. If Stripe credits excess funds to your balance and notifies you, refund the customer outside Stripe.",
+    "change": "November 7, 2026 described email collection of bank details for refunds generally and limited Mobile Payment Element support to iOS (lines 69, 116–118). December 29, 2026 distinguishes hosted redirects from `promptpay_display_qr_code`, lists in-app payments as one-time only without specifying an OS, and adds transaction limits and settlement timing (lines 9–14, 41–52, 81–97, 111–132). Both retain the US private-preview waitlist, `send_invoice` restriction and warning about repeat QR debits (November lines 69–73, 124–126 and December lines 21–23, 135–139, 163–165).",
+    "locator": "December 29, 2026 lines 9–52 for eligibility and limits, 77–101 for capture, refunds and disputes, 103–139 for product restrictions and 159–171 for descriptors, repeat debits and enablement.",
+    "caption": "Stripe PromptPay overview for Thai customers paying in THB, including transaction limits, refund paths and repeat QR debits",
+    "definition": "",
+    "answers": [
+      "Enable PromptPay in Stripe payment method settings for front-end products or configure it manually. Thai customers scan and authorize a single-use THB QR payment in a participating bank app. Stripe confirms completion immediately, captures automatically and settles on the standard payout schedule (December 29, 2026 lines 9–14, 41–44, 77–79, 143–157, 167–171). Stripe lists Thai B2B and B2C businesses, immediate activation subject to review and no cross-border support. US-based accounts can apply by email for private preview, with Stripe contacting eligible applicants after review. Default limits are 10.00–999,999.99 THB in Thailand and 20–699,999 THB for businesses outside Thailand, without implying eligibility. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply (lines 12, 18–52). Use Checkout payment mode or Elements. In-app payments are one-time only. Invoices and subscriptions require `send_invoice` and customers must pay each invoice themselves (lines 103–139). For full or partial refunds through the Dashboard or Refunds API, distinguish hosted redirects from `promptpay_display_qr_code`. For hosted redirects, verify webhook signatures before processing `refund.updated` or `refund.failed` and check the Refund status for `succeeded` or `failed`. Allow Stripe’s public IP addresses if filtering inbound traffic. Failed refunds return funds to your Stripe balance. For the QR next action, Stripe emails the PaymentIntent confirmation address for the original bank account number and processes the refund after receiving it. Without that number the refund might fail. If QR reuse causes an excess debit that Stripe credits to your balance and reports to you, refund the customer outside Stripe (lines 81–97, 163–165).",
+      "November 7, 2026 described Stripe emailing customers for bank details for PromptPay refunds generally. December 29, 2026 scopes that instruction to `promptpay_display_qr_code` and separately documents asynchronous hosted-redirect refunds. Verify signatures before processing `refund.updated` or `refund.failed` and check the Refund status for `succeeded` or `failed`. Stripe returns failed refund amounts to your Stripe balance (November lines 116–118 and December lines 81–97). December adds standard payout timing and default business limits of 10.00–999,999.99 THB in Thailand and 20–699,999 THB outside Thailand. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply. The outside-Thailand figures do not establish access. Both list TH for standard accounts and customers, THB presentment, immediate confirmation on completion and a separate US private-preview waitlist. December explicitly excludes cross-border payments (November lines 9–29, 51–55, 71–73 and December lines 9–52). November specified iOS-only Mobile Payment Element support. December lists one-time in-app payments without stating OS coverage, which does not establish Android support. Both exclude manual capture, require `send_invoice` for invoices and subscriptions and direct merchants to refund excess QR payments outside Stripe after Stripe credits their balance and notifies them (November lines 43–45, 57–69, 124–126 and December lines 77–79, 103–139, 163–165)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:30:25+00:00",
+    "job": "S4145",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "132e7c3585ce6d86c9d761c5ff24929fc107215c4cf24e755625b2ed06385443",
+    "deadline": 165,
+    "bytes": 41393,
+    "thread_sha256": "57324688f6ba3458a00f1ccb2ce3dacfdbd4f6f32eae179a41a2648cbb0cbf66",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17985,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1218,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:03+00:00",
+    "elapsed": 37.31126162502915,
+    "answer": "bf1258cab243557763465c10e7b6d31868fb89cc2a3023ceb5cf00c6d30da85e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:30:25+00:00",
+    "job": "S4145",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "132e7c3585ce6d86c9d761c5ff24929fc107215c4cf24e755625b2ed06385443",
+    "deadline": 165,
+    "bytes": 41393,
+    "thread_sha256": "57324688f6ba3458a00f1ccb2ce3dacfdbd4f6f32eae179a41a2648cbb0cbf66",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17985,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1218,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:03+00:00",
+    "elapsed": 37.31126162502915,
+    "answer": "bf1258cab243557763465c10e7b6d31868fb89cc2a3023ceb5cf00c6d30da85e"
+  },
+  "source/approved.json": {
+    "job": "S4145",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4145",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: PromptPay Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/promptpay\"\nraw_files:\n  - \"stripe-payments-promptpay-2026-12-29.md\"\n  - \"stripe-payments-promptpay-2026-11-07.md\"\n  - \"stripe-promptpay-2025.md\"\ntags: [stripe, real-time-payments, promptpay, thailand, thb, qr-code, connect, billing]\n---\n\n## December 29, 2026 · PromptPay payments\n\nAccept single-use PromptPay payments in THB from customers in Thailand. Customers scan a QR code and authorize in a participating bank app. Stripe confirms completion immediately, captures automatically and settles on the standard payout schedule.\n\n- Stripe lists Thai B2B and B2C businesses, activation subject to review, no cross-border payments and a separate US private-preview waitlist. Default limits are 10.00–999,999.99 THB for Thai businesses and 20–699,999 THB outside Thailand. The latter limits do not establish eligibility. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply.\n- For hosted redirects, track asynchronous refunds through signed webhook events and the Refund status. For `promptpay_display_qr_code`, Stripe emails the customer for the original bank account number. Reusing a paid QR code can cause another debit. If Stripe credits excess funds to your balance and notifies you, refund the customer outside Stripe.\n\nNovember 7, 2026 described email collection of bank details for refunds generally and limited Mobile Payment Element support to iOS (lines 69, 116–118). December 29, 2026 distinguishes hosted redirects from `promptpay_display_qr_code`, lists in-app payments as one-time only without specifying an OS, and adds transaction limits and settlement timing (lines 9–14, 41–52, 81–97, 111–132). Both retain the US private-preview waitlist, `send_invoice` restriction and warning about repeat QR debits (November lines 69–73, 124–126 and December lines 21–23, 135–139, 163–165).\n\nEvidence — [[raw/stripe-payments-promptpay-2026-12-29|PromptPay payments, December 29]] · December 29, 2026 lines 9–52 for eligibility and limits, 77–101 for capture, refunds and disputes, 103–139 for product restrictions and 159–171 for descriptors, repeat debits and enablement.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview and eligibility\n\nPromptPay (`promptpay`) is a customer-initiated real-time QR payment for customers in Thailand, with THB presentment. The May 6, 2026 and November 7, 2026 method overviews list TH as the standard Stripe account location. The November cross-method support matrix also lists TH for the merchant and customer. Separately, November documents a private-preview waitlist for US-based Stripe accounts. An applicant submits their email, Stripe reviews the application and contacts eligible applicants. This is an application route with eligibility and activation pending. See May lines 6–28 and 50–54, November lines 7–29, 51–55 and 71–81, and [[source-stripe-payment-method-support]].\n\n## Payment and product support\n\nThe customer selects PromptPay, scans the displayed QR with a participating Thai bank app, authorizes and receives confirmation. Stripe immediately confirms to the merchant when the payment completes. Payout timing is unspecified in these overviews. The payment statement and bank app show `STRIPE PAYMENTS (THAILAND) LTD` in place of a custom statement descriptor. The statement also includes the amount and a unique reference. See May lines 8–10, 70–83 and 108–110 and November lines 9–11, 83–95 and 120–122.\n\nBoth captures list Connect, Checkout in payment mode, Payment Links, Elements, and Invoicing and Subscriptions with `send_invoice`. Checkout setup and subscription modes and Express Checkout Element are excluded. The Mobile Payment Element is iOS-only for PromptPay. Manual capture is unsupported. Stripe's front-end products can select eligible methods after Dashboard enablement. The separate November acceptance index lists Checkout and Direct API and serves as navigation for that guide. See May lines 34–68 and 85–102, November lines 35–69 and 97–114, and [[source-stripe-promptpay-accept-payment]].\n\n## Refunds, repeated payments and irregularities\n\nFor a full or partial refund initiated through the Stripe Dashboard or API, Stripe emails the address supplied at PaymentIntent confirmation and requests the number of the bank account that originally funded the payment. Stripe automatically processes the refund after receiving that information. If the customer cannot provide the original account number, the refund might fail. See May lines 46–48 and 104–106 and November lines 47–49 and 116–118.\n\nReusing a completed PromptPay QR can debit the buyer again. If Stripe receives excess funds, it credits the merchant's Stripe balance and notifies the merchant. The merchant refunds that excess to the customer outside Stripe, for example by check, cash or store credit. The separate November PayNow overview describes rejection of further attempts to use a completed PayNow QR. See May lines 112–114, November lines 124–126 and [[source-stripe-paynow]].\n\nThe overview marks dispute support “Not applicable” and describes lower fraud risk due to customer authorization. Stripe can still review irregular, unexpected or repeated payments, contact the merchant or take other action if required. See May lines 38–40 and 116–118 and November lines 39–41 and 128–130.\n\n## Related Pages\n\n- [[stripe-real-time-payments#PromptPay Details|PromptPay in Stripe Real-Time Payments]]\n- [[source-stripe-promptpay-accept-payment]] — Acceptance guide and variant navigation\n- [[source-stripe-payment-method-support]] — Country, currency and product matrices\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-promptpay-2026-12-29|December 29, 2026 · PromptPay payments]]\n\n- [[raw/stripe-payments-promptpay-2026-11-07|November 7, 2026 PromptPay payments]] — Full overview with the US private-preview application\n- [[raw/stripe-promptpay-2025|May 6, 2026 PromptPay payments]] — Earlier full guide, including four captured flow illustrations\n",
+      "quotes": [
+        {
+          "text": "For businesses outside Thailand, the default limits are 20 THB to 699,999 THB.",
+          "location": "L50"
+        },
+        {
+          "text": "Stripe processes refunds asynchronously for payments completed through a hosted redirect.",
+          "location": "L93"
+        },
+        {
+          "text": "The customer must provide the account number they paid from, or the refund might fail.",
+          "location": "L97"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4145-route",
+            "target_path": "wiki/concepts/stripe-real-time-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-promptpay#December 29, 2026 · PromptPay payments|PromptPay payments]] — Stripe PromptPay overview for Thai customers paying in THB, including transaction limits, refund paths and repeat QR debits",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-promptpay-2026-12-29.md",
+      "raw_sha256": "65b14436324a1b086c8018a12397281f680337ae5759dd997a0f1c0f217e0407",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 50,
+          "text": "For businesses outside Thailand, the default limits are 20 THB to 699,999 THB."
+        },
+        {
+          "line": 93,
+          "text": "Stripe processes refunds asynchronously for payments completed through a hosted redirect."
+        },
+        {
+          "line": 97,
+          "text": "The customer must provide the account number they paid from, or the refund might fail."
+        }
+      ],
+      "summary": "Accept single-use PromptPay payments in THB from customers in Thailand. Customers scan a QR code and authorize in a participating bank app. Stripe confirms completion immediately, captures automatically and settles on the standard payout schedule.",
+      "details": "- Stripe lists Thai B2B and B2C businesses, activation subject to review, no cross-border payments and a separate US private-preview waitlist. Default limits are 10.00–999,999.99 THB for Thai businesses and 20–699,999 THB outside Thailand. The latter limits do not establish eligibility. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply.\n- For hosted redirects, track asynchronous refunds through signed webhook events and the Refund status. For `promptpay_display_qr_code`, Stripe emails the customer for the original bank account number. Reusing a paid QR code can cause another debit. If Stripe credits excess funds to your balance and notifies you, refund the customer outside Stripe.",
+      "change": "November 7, 2026 described email collection of bank details for refunds generally and limited Mobile Payment Element support to iOS (lines 69, 116–118). December 29, 2026 distinguishes hosted redirects from `promptpay_display_qr_code`, lists in-app payments as one-time only without specifying an OS, and adds transaction limits and settlement timing (lines 9–14, 41–52, 81–97, 111–132). Both retain the US private-preview waitlist, `send_invoice` restriction and warning about repeat QR debits (November lines 69–73, 124–126 and December lines 21–23, 135–139, 163–165).",
+      "locator": "December 29, 2026 lines 9–52 for eligibility and limits, 77–101 for capture, refunds and disputes, 103–139 for product restrictions and 159–171 for descriptors, repeat debits and enablement.",
+      "caption": "Stripe PromptPay overview for Thai customers paying in THB, including transaction limits, refund paths and repeat QR debits",
+      "definition": "",
+      "answers": [
+        "Enable PromptPay in Stripe payment method settings for front-end products or configure it manually. Thai customers scan and authorize a single-use THB QR payment in a participating bank app. Stripe confirms completion immediately, captures automatically and settles on the standard payout schedule (December 29, 2026 lines 9–14, 41–44, 77–79, 143–157, 167–171). Stripe lists Thai B2B and B2C businesses, immediate activation subject to review and no cross-border support. US-based accounts can apply by email for private preview, with Stripe contacting eligible applicants after review. Default limits are 10.00–999,999.99 THB in Thailand and 20–699,999 THB for businesses outside Thailand, without implying eligibility. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply (lines 12, 18–52). Use Checkout payment mode or Elements. In-app payments are one-time only. Invoices and subscriptions require `send_invoice` and customers must pay each invoice themselves (lines 103–139). For full or partial refunds through the Dashboard or Refunds API, distinguish hosted redirects from `promptpay_display_qr_code`. For hosted redirects, verify webhook signatures before processing `refund.updated` or `refund.failed` and check the Refund status for `succeeded` or `failed`. Allow Stripe’s public IP addresses if filtering inbound traffic. Failed refunds return funds to your Stripe balance. For the QR next action, Stripe emails the PaymentIntent confirmation address for the original bank account number and processes the refund after receiving it. Without that number the refund might fail. If QR reuse causes an excess debit that Stripe credits to your balance and reports to you, refund the customer outside Stripe (lines 81–97, 163–165).",
+        "November 7, 2026 described Stripe emailing customers for bank details for PromptPay refunds generally. December 29, 2026 scopes that instruction to `promptpay_display_qr_code` and separately documents asynchronous hosted-redirect refunds. Verify signatures before processing `refund.updated` or `refund.failed` and check the Refund status for `succeeded` or `failed`. Stripe returns failed refund amounts to your Stripe balance (November lines 116–118 and December lines 81–97). December adds standard payout timing and default business limits of 10.00–999,999.99 THB in Thailand and 20–699,999 THB outside Thailand. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply. The outside-Thailand figures do not establish access. Both list TH for standard accounts and customers, THB presentment, immediate confirmation on completion and a separate US private-preview waitlist. December explicitly excludes cross-border payments (November lines 9–29, 51–55, 71–73 and December lines 9–52). November specified iOS-only Mobile Payment Element support. December lists one-time in-app payments without stating OS coverage, which does not establish Android support. Both exclude manual capture, require `send_invoice` for invoices and subscriptions and direct merchants to refund excess QR payments outside Stripe after Stripe credits their balance and notifies them (November lines 43–45, 57–69, 124–126 and December lines 77–79, 103–139, 163–165)."
+      ]
+    },
+    "review": {
+      "job_id": "S4145",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. December distinguishes refund paths, adds qualified transaction limits and settlement timing, and leaves OS coverage unspecified. The comparison accurately preserves unchanged restrictions and repeat-payment guidance. The answers distinguish confirmation from settlement, preserve preview eligibility and explain refund verification and failure handling. All three quotes match the current lines exactly. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4145-route"
+      ]
+    },
+    "review_sha256": "0994469c8f5a5bbce41ea2624bb3fd69591924e449096a51080a764e801377a0",
+    "worker_sha256": "bf1258cab243557763465c10e7b6d31868fb89cc2a3023ceb5cf00c6d30da85e",
+    "baseline": "2ee2fa2645a705afd74eae2a32f119c0a14d34ef176f0babfe5d1ac23f6c95ca"
+  }
+}

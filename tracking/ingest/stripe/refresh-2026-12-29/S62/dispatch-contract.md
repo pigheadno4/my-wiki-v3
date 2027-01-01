@@ -1,0 +1,3 @@
+# S62 · December 29 Stripe refresh
+
+Use the [selected 100 captures](manifest.json) and [authorization](../authorization.json). Work within ten shared model calls, fallback to eight. Read each dated pair completely with independent review. Compare ambiguous overviews and linked evidence before drafting. Immediately queue coverage checks for proposed raw references. Require full review of factual candidates, source changes and substantive combined changes. Preserve earlier evidence, all attempts, the fixed three audits and expansion on a material miss. Only the coordinator writes after final validation. No collection, commit or publication.

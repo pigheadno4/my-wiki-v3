@@ -1,0 +1,318 @@
+{
+  "source/1/checks.json": {
+    "job": "S3034",
+    "stage": "source",
+    "raw_sha256": "fde0bc23d861291733aa4d9f37c8e8fbb9e56f430d2ab25f3425f5c57f4ff5a6",
+    "result_sha256": "4b4930312f7b1ba2317b8079741fd3d3ac3d690a3f2b838ee9686e717f055498",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3034",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-financial-connections-inactive-accounts.md",
+    "canonical_url": "https://docs.stripe.com/financial-connections/inactive-accounts",
+    "raw_path": "raw/stripe-financial-connections-inactive-accounts-2026-12-29.md",
+    "raw_sha256": "fde0bc23d861291733aa4d9f37c8e8fbb9e56f430d2ab25f3425f5c57f4ff5a6",
+    "concept": "stripe-financial-connections",
+    "source_baseline": "f4159c5332d8060405a57e0d54c9ea254c5cdf69e0ce172a06b77817f4c79a0b",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3034",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Financial Connections Inactive Accounts\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/financial-connections/inactive-accounts\"\nraw_files:\n  - \"stripe-financial-connections-inactive-accounts-2026-12-29.md\"\n  - \"stripe-financial-connections-inactive-accounts-2026-11-07.md\"\ntags: [stripe, financial-connections, webhooks]\n---\n\n## December 29, 2026 · Manage inactive Financial Connections accounts\n\nUse the Dashboard’s **Deactivation date** filter to find linked Financial Connections accounts by estimated deactivation date. Tokenized account numbers have a separate `expected_expiry_date`.\n\n- After `financial_connections.account.deactivated`, check `status_details.inactive.action`. Prompt the customer to authenticate again for `relink_required`. An action of `none` means the account cannot currently be repaired. A closed account must first be reopened by the customer.\n- An empty `status_details.active` means Stripe has no forecast. Stripe sets the active action to `relink_required` when relinking is expected to meaningfully change the estimate. The `financial_connections.account.upcoming_deactivation` webhook gives 30 days’ notice to suggest relinking or connecting a new account. For institution-wide prompts, use the Authorization’s active metadata and `financial_connections.authorization.upcoming_deactivation` instead.\n\nThe 2026-11-07 guide went directly from forecast fields to advance notification (lines 116–124). The 2026-12-29 guide adds the Dashboard filter and distinguishes account deactivation from tokenized account number expiry (lines 118–128). The Python client and retrieval examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 48, 91–93 and December lines 48, 93–95). The relink conditions and 30-day guidance remain unchanged.\n\nEvidence — [[raw/stripe-financial-connections-inactive-accounts-2026-12-29|Manage inactive Financial Connections accounts, December 29]] · Lines 22–23 for Bank of America reauthentication and migration, 27–36 and 71–85 for inactive accounts, 118–128 for forecasts, Dashboard filtering and notification scope.\n\nRelated — [[stripe]] · [[stripe-financial-connections]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Financial Connections inactive accounts\n\nThis guide covers recovering access to linked accounts and acting on forecasts before access is interrupted. An account can become inactive after OAuth token expiry, changed institution or customer authentication, revoked access or account closure.\n\n### Responding after deactivation\n\nThe `financial_connections.account.deactivated` webhook reports that the account became inactive. You can also retrieve the Account and inspect `status` and `status_details.inactive`. The `cause` field gives a high-level reason. The preview retrieval example uses `status: inactive` and `cause: access_expired`. When `action` is `relink_required`, prompt the customer to complete the authentication flow. An action of `none` means there is no repair action for that account under its current conditions.\n\nThe sample retrieval and client specify `2026-10-28.preview`. The sample handler suggests checking that the event destination uses the most recent public preview API version when `status_details` is missing.\n\n### Acting on a forecast\n\nAn empty `status_details.active` subhash means Stripe has no future-deactivation information for that account. When present, `expected_deactivation_date` is an estimate and `cause` describes why Stripe expects inactivity. Stripe sets the active `action` to `relink_required` when it expects completing relink to change the estimate meaningfully. For time-based OAuth expiry, the guide gives a 30-day relink-prompt window.\n\nThe `financial_connections.account.upcoming_deactivation` webhook is described as notifying 30 days before expected deactivation, giving users time to relink or connect a new account. An integration prompting at the institution level can instead inspect the Authorization’s `status_details.active` and listen for `financial_connections.authorization.upcoming_deactivation`.\n\n### Bank of America examples in this capture\n\nThe bank table lists one-year authentication expiration for all Bank of America accounts. A separate row describes that bank’s API migration. It says accounts linked before July 1, 2025 would be affected on August 1, 2026, those linked from July 1, 2025 through April 17, 2026 on a rolling basis, and connections linked after April 17, 2026 would be unaffected by the migration.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-financial-connections-accounts#July 2026 Dahlia Financial Connections deactivation notifications]]\n- [[source-stripe-api-financial-connections-accounts-object#June 2026 Dahlia upcoming Financial Connections deactivations]]\n- [[source-stripe-api-financial-connections-sessions-create#January 2026 preview Financial Connections relinking]]\n\n## Raw Sources\n\n- [[raw/stripe-financial-connections-inactive-accounts-2026-12-29|December 29, 2026 · Manage inactive Financial Connections accounts]]\n\n- [[raw/stripe-financial-connections-inactive-accounts-2026-11-07|November 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Accounts that you can’t repair have a `status_details.inactive.action` of `none`.",
+        "location": "L29"
+      },
+      {
+        "text": "When `status_details.inactive.action` is `relink_required`, prompt your customer to complete the authentication flow to reactivate the account.",
+        "location": "L36"
+      },
+      {
+        "text": "In the Dashboard’s Financial Connections Accounts list, the **Deactivation date** filter filters accounts by `status_details.active.expected_deactivation_date`.",
+        "location": "L124"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3034-route",
+          "target_path": "wiki/concepts/stripe-financial-connections.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-financial-connections-inactive-accounts#December 29, 2026 · Manage inactive Financial Connections accounts|Manage inactive Financial Connections accounts]] — Stripe Financial Connections guide to filtering accounts by estimated deactivation date and prompting customers to relink when `status_details.inactive.action` is `relink_required`.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S3034-definition",
+          "target_path": "wiki/concepts/stripe-financial-connections.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Financial Connections provides status information for customers’ linked financial accounts and can notify integrations of actual or expected loss of access.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-financial-connections-inactive-accounts-2026-12-29.md",
+    "raw_sha256": "fde0bc23d861291733aa4d9f37c8e8fbb9e56f430d2ab25f3425f5c57f4ff5a6",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3034",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new and has no existing instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 27–36 and 71–85 support the customer relink conditions and repair exceptions. November lines 116–124 and December lines 118–128 confirm unchanged forecast and notification guidance, including the institution-level alternative. December line 124 adds the Dashboard filter and distinguishes tokenized account number expiry. The preview version and Python changes are correctly identified as example edits. All three quotes match their current locators. Independent review found no material issue beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3034-route",
+      "S3034-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:28:39+00:00",
+    "job": "S3034",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dc87342ffd513e6fc428b7d06d589423216443d82bcde248cdbb808cb9aaff94",
+    "deadline": 165,
+    "bytes": 43697,
+    "thread_sha256": "ec6ab7da964f04c82cae3b0d6f1f93f2724f9e9248e8b532e438342d86cd3a76",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18362,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 221,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T00:28:50+00:00",
+    "elapsed": 10.545220416039228,
+    "answer": "54aac87bbfc7b4b4b4eb9895453d37fd8844cdd6e8a79ce780363b9cf2350ef3"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:28:39+00:00",
+    "job": "S3034",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dc87342ffd513e6fc428b7d06d589423216443d82bcde248cdbb808cb9aaff94",
+    "deadline": 165,
+    "bytes": 43697,
+    "thread_sha256": "ec6ab7da964f04c82cae3b0d6f1f93f2724f9e9248e8b532e438342d86cd3a76",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18362,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 221,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T00:28:50+00:00",
+    "elapsed": 10.545220416039228,
+    "answer": "54aac87bbfc7b4b4b4eb9895453d37fd8844cdd6e8a79ce780363b9cf2350ef3"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3034",
+    "attempt": 1,
+    "at": "2026-12-30T00:28:50+00:00",
+    "topic": "wiki/concepts/stripe-financial-connections.md",
+    "comparison": "9bf2cfe6e4faf0a5169b513b9c3d55453b52d73447154cbf52c64ff1545026e7",
+    "review": "54aac87bbfc7b4b4b4eb9895453d37fd8844cdd6e8a79ce780363b9cf2350ef3",
+    "reason": "Topic clear. The proposed topic is new and has no existing instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 27–36 and 71–85 support the customer relink conditions and repair exceptions. November lines 116–124 and December lines 118–128 confirm unchanged forecast and notification guidance, including the institution-level alternative. December line 124 adds the Dashboard filter and distinguishes tokenized account number expiry. The preview version and Python changes are correctly identified as example edits. All three quotes match their current locators. Independent review found no material issue beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 29,
+        "text": "Accounts that you can’t repair have a `status_details.inactive.action` of `none`."
+      },
+      {
+        "line": 36,
+        "text": "When `status_details.inactive.action` is `relink_required`, prompt your customer to complete the authentication flow to reactivate the account."
+      },
+      {
+        "line": 124,
+        "text": "In the Dashboard’s Financial Connections Accounts list, the **Deactivation date** filter filters accounts by `status_details.active.expected_deactivation_date`."
+      }
+    ],
+    "summary": "Use the Dashboard’s **Deactivation date** filter to find linked Financial Connections accounts by estimated deactivation date. Tokenized account numbers have a separate `expected_expiry_date`.",
+    "details": "- After `financial_connections.account.deactivated`, check `status_details.inactive.action`. Prompt the customer to authenticate again for `relink_required`. An action of `none` means the account cannot currently be repaired. A closed account must first be reopened by the customer.\n- An empty `status_details.active` means Stripe has no forecast. Stripe sets the active action to `relink_required` when relinking is expected to meaningfully change the estimate. The `financial_connections.account.upcoming_deactivation` webhook gives 30 days’ notice to suggest relinking or connecting a new account. For institution-wide prompts, use the Authorization’s active metadata and `financial_connections.authorization.upcoming_deactivation` instead.",
+    "change": "The 2026-11-07 guide went directly from forecast fields to advance notification (lines 116–124). The 2026-12-29 guide adds the Dashboard filter and distinguishes account deactivation from tokenized account number expiry (lines 118–128). The Python client and retrieval examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 48, 91–93 and December lines 48, 93–95). The relink conditions and 30-day guidance remain unchanged.",
+    "locator": "Lines 22–23 for Bank of America reauthentication and migration, 27–36 and 71–85 for inactive accounts, 118–128 for forecasts, Dashboard filtering and notification scope.",
+    "caption": "Stripe Financial Connections guide to filtering accounts by estimated deactivation date and prompting customers to relink when `status_details.inactive.action` is `relink_required`.",
+    "definition": "Stripe Financial Connections provides status information for customers’ linked financial accounts and can notify integrations of actual or expected loss of access.",
+    "answers": [
+      "Your integration can retrieve the Financial Connections Account or inspect the account object in the guide’s `financial_connections.account.deactivated` webhook example. For an inactive account, prompt the customer to authenticate again when `status_details.inactive.action` is `relink_required`. An action of `none` means no repair is currently possible, and a closed account requires the customer to reopen it first (2026-12-29, lines 27–36, 71–85, 90–112). For active accounts, the Dashboard filter uses an estimated deactivation date. An empty `status_details.active` means no forecast. Stripe describes 30 days’ advance notice via `financial_connections.account.upcoming_deactivation`, when you can suggest relinking or connecting another account. Integrations prompting across the same institution can use the Authorization metadata and `financial_connections.authorization.upcoming_deactivation` instead (lines 118–128).",
+      "On 2026-11-07, Stripe described the estimated account deactivation date, relink conditions and 30-day notification without explaining Dashboard filtering (lines 116–124). On 2026-12-29, it retained those instructions and added that **Deactivation date** filters by `status_details.active.expected_deactivation_date`, distinct from a tokenized account number’s `expected_expiry_date` (lines 118–128). Both captures direct you to prompt the customer when the inactive action is `relink_required` (lines 29–36 in both). The Python and curl examples changed from `2026-10-28.preview` to `2026-12-16.preview` and the Python example added `pass` statements. Neither capture establishes a new required API version. Both suggest checking the event destination’s public preview API version if `status_details` is missing (November lines 48, 74–83, 91–93 and December lines 48, 74–85, 93–95)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:28:14+00:00",
+    "job": "S3034",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9b82257e7f1174cfa783de55ea509d57552bfbea4608fcc79a93a97c2f06352d",
+    "deadline": 165,
+    "bytes": 35576,
+    "thread_sha256": "9d8d9d20738c1a79ae8d552ac64015ad3c29c47546e840f2e7907a251e86d64c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16419,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 909,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:39+00:00",
+    "elapsed": 25.698159624822438,
+    "answer": "efaee3f3fc38bb01fc576e9ec536ff2727621d76b04d2e819d87e0c7bb751e51"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:28:14+00:00",
+    "job": "S3034",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9b82257e7f1174cfa783de55ea509d57552bfbea4608fcc79a93a97c2f06352d",
+    "deadline": 165,
+    "bytes": 35576,
+    "thread_sha256": "9d8d9d20738c1a79ae8d552ac64015ad3c29c47546e840f2e7907a251e86d64c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16419,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 909,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:39+00:00",
+    "elapsed": 25.698159624822438,
+    "answer": "efaee3f3fc38bb01fc576e9ec536ff2727621d76b04d2e819d87e0c7bb751e51"
+  },
+  "source/approved.json": {
+    "job": "S3034",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3034",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Financial Connections Inactive Accounts\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/financial-connections/inactive-accounts\"\nraw_files:\n  - \"stripe-financial-connections-inactive-accounts-2026-12-29.md\"\n  - \"stripe-financial-connections-inactive-accounts-2026-11-07.md\"\ntags: [stripe, financial-connections, webhooks]\n---\n\n## December 29, 2026 · Manage inactive Financial Connections accounts\n\nUse the Dashboard’s **Deactivation date** filter to find linked Financial Connections accounts by estimated deactivation date. Tokenized account numbers have a separate `expected_expiry_date`.\n\n- After `financial_connections.account.deactivated`, check `status_details.inactive.action`. Prompt the customer to authenticate again for `relink_required`. An action of `none` means the account cannot currently be repaired. A closed account must first be reopened by the customer.\n- An empty `status_details.active` means Stripe has no forecast. Stripe sets the active action to `relink_required` when relinking is expected to meaningfully change the estimate. The `financial_connections.account.upcoming_deactivation` webhook gives 30 days’ notice to suggest relinking or connecting a new account. For institution-wide prompts, use the Authorization’s active metadata and `financial_connections.authorization.upcoming_deactivation` instead.\n\nThe 2026-11-07 guide went directly from forecast fields to advance notification (lines 116–124). The 2026-12-29 guide adds the Dashboard filter and distinguishes account deactivation from tokenized account number expiry (lines 118–128). The Python client and retrieval examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 48, 91–93 and December lines 48, 93–95). The relink conditions and 30-day guidance remain unchanged.\n\nEvidence — [[raw/stripe-financial-connections-inactive-accounts-2026-12-29|Manage inactive Financial Connections accounts, December 29]] · Lines 22–23 for Bank of America reauthentication and migration, 27–36 and 71–85 for inactive accounts, 118–128 for forecasts, Dashboard filtering and notification scope.\n\nRelated — [[stripe]] · [[stripe-financial-connections]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Financial Connections inactive accounts\n\nThis guide covers recovering access to linked accounts and acting on forecasts before access is interrupted. An account can become inactive after OAuth token expiry, changed institution or customer authentication, revoked access or account closure.\n\n### Responding after deactivation\n\nThe `financial_connections.account.deactivated` webhook reports that the account became inactive. You can also retrieve the Account and inspect `status` and `status_details.inactive`. The `cause` field gives a high-level reason. The preview retrieval example uses `status: inactive` and `cause: access_expired`. When `action` is `relink_required`, prompt the customer to complete the authentication flow. An action of `none` means there is no repair action for that account under its current conditions.\n\nThe sample retrieval and client specify `2026-10-28.preview`. The sample handler suggests checking that the event destination uses the most recent public preview API version when `status_details` is missing.\n\n### Acting on a forecast\n\nAn empty `status_details.active` subhash means Stripe has no future-deactivation information for that account. When present, `expected_deactivation_date` is an estimate and `cause` describes why Stripe expects inactivity. Stripe sets the active `action` to `relink_required` when it expects completing relink to change the estimate meaningfully. For time-based OAuth expiry, the guide gives a 30-day relink-prompt window.\n\nThe `financial_connections.account.upcoming_deactivation` webhook is described as notifying 30 days before expected deactivation, giving users time to relink or connect a new account. An integration prompting at the institution level can instead inspect the Authorization’s `status_details.active` and listen for `financial_connections.authorization.upcoming_deactivation`.\n\n### Bank of America examples in this capture\n\nThe bank table lists one-year authentication expiration for all Bank of America accounts. A separate row describes that bank’s API migration. It says accounts linked before July 1, 2025 would be affected on August 1, 2026, those linked from July 1, 2025 through April 17, 2026 on a rolling basis, and connections linked after April 17, 2026 would be unaffected by the migration.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-financial-connections-accounts#July 2026 Dahlia Financial Connections deactivation notifications]]\n- [[source-stripe-api-financial-connections-accounts-object#June 2026 Dahlia upcoming Financial Connections deactivations]]\n- [[source-stripe-api-financial-connections-sessions-create#January 2026 preview Financial Connections relinking]]\n\n## Raw Sources\n\n- [[raw/stripe-financial-connections-inactive-accounts-2026-12-29|December 29, 2026 · Manage inactive Financial Connections accounts]]\n\n- [[raw/stripe-financial-connections-inactive-accounts-2026-11-07|November 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Accounts that you can’t repair have a `status_details.inactive.action` of `none`.",
+          "location": "L29"
+        },
+        {
+          "text": "When `status_details.inactive.action` is `relink_required`, prompt your customer to complete the authentication flow to reactivate the account.",
+          "location": "L36"
+        },
+        {
+          "text": "In the Dashboard’s Financial Connections Accounts list, the **Deactivation date** filter filters accounts by `status_details.active.expected_deactivation_date`.",
+          "location": "L124"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3034-route",
+            "target_path": "wiki/concepts/stripe-financial-connections.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-financial-connections-inactive-accounts#December 29, 2026 · Manage inactive Financial Connections accounts|Manage inactive Financial Connections accounts]] — Stripe Financial Connections guide to filtering accounts by estimated deactivation date and prompting customers to relink when `status_details.inactive.action` is `relink_required`.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S3034-definition",
+            "target_path": "wiki/concepts/stripe-financial-connections.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Financial Connections provides status information for customers’ linked financial accounts and can notify integrations of actual or expected loss of access.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-financial-connections-inactive-accounts-2026-12-29.md",
+      "raw_sha256": "fde0bc23d861291733aa4d9f37c8e8fbb9e56f430d2ab25f3425f5c57f4ff5a6",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 29,
+          "text": "Accounts that you can’t repair have a `status_details.inactive.action` of `none`."
+        },
+        {
+          "line": 36,
+          "text": "When `status_details.inactive.action` is `relink_required`, prompt your customer to complete the authentication flow to reactivate the account."
+        },
+        {
+          "line": 124,
+          "text": "In the Dashboard’s Financial Connections Accounts list, the **Deactivation date** filter filters accounts by `status_details.active.expected_deactivation_date`."
+        }
+      ],
+      "summary": "Use the Dashboard’s **Deactivation date** filter to find linked Financial Connections accounts by estimated deactivation date. Tokenized account numbers have a separate `expected_expiry_date`.",
+      "details": "- After `financial_connections.account.deactivated`, check `status_details.inactive.action`. Prompt the customer to authenticate again for `relink_required`. An action of `none` means the account cannot currently be repaired. A closed account must first be reopened by the customer.\n- An empty `status_details.active` means Stripe has no forecast. Stripe sets the active action to `relink_required` when relinking is expected to meaningfully change the estimate. The `financial_connections.account.upcoming_deactivation` webhook gives 30 days’ notice to suggest relinking or connecting a new account. For institution-wide prompts, use the Authorization’s active metadata and `financial_connections.authorization.upcoming_deactivation` instead.",
+      "change": "The 2026-11-07 guide went directly from forecast fields to advance notification (lines 116–124). The 2026-12-29 guide adds the Dashboard filter and distinguishes account deactivation from tokenized account number expiry (lines 118–128). The Python client and retrieval examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 48, 91–93 and December lines 48, 93–95). The relink conditions and 30-day guidance remain unchanged.",
+      "locator": "Lines 22–23 for Bank of America reauthentication and migration, 27–36 and 71–85 for inactive accounts, 118–128 for forecasts, Dashboard filtering and notification scope.",
+      "caption": "Stripe Financial Connections guide to filtering accounts by estimated deactivation date and prompting customers to relink when `status_details.inactive.action` is `relink_required`.",
+      "definition": "Stripe Financial Connections provides status information for customers’ linked financial accounts and can notify integrations of actual or expected loss of access.",
+      "answers": [
+        "Your integration can retrieve the Financial Connections Account or inspect the account object in the guide’s `financial_connections.account.deactivated` webhook example. For an inactive account, prompt the customer to authenticate again when `status_details.inactive.action` is `relink_required`. An action of `none` means no repair is currently possible, and a closed account requires the customer to reopen it first (2026-12-29, lines 27–36, 71–85, 90–112). For active accounts, the Dashboard filter uses an estimated deactivation date. An empty `status_details.active` means no forecast. Stripe describes 30 days’ advance notice via `financial_connections.account.upcoming_deactivation`, when you can suggest relinking or connecting another account. Integrations prompting across the same institution can use the Authorization metadata and `financial_connections.authorization.upcoming_deactivation` instead (lines 118–128).",
+        "On 2026-11-07, Stripe described the estimated account deactivation date, relink conditions and 30-day notification without explaining Dashboard filtering (lines 116–124). On 2026-12-29, it retained those instructions and added that **Deactivation date** filters by `status_details.active.expected_deactivation_date`, distinct from a tokenized account number’s `expected_expiry_date` (lines 118–128). Both captures direct you to prompt the customer when the inactive action is `relink_required` (lines 29–36 in both). The Python and curl examples changed from `2026-10-28.preview` to `2026-12-16.preview` and the Python example added `pass` statements. Neither capture establishes a new required API version. Both suggest checking the event destination’s public preview API version if `status_details` is missing (November lines 48, 74–83, 91–93 and December lines 48, 74–85, 93–95)."
+      ]
+    },
+    "review": {
+      "job_id": "S3034",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new and has no existing instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 27–36 and 71–85 support the customer relink conditions and repair exceptions. November lines 116–124 and December lines 118–128 confirm unchanged forecast and notification guidance, including the institution-level alternative. December line 124 adds the Dashboard filter and distinguishes tokenized account number expiry. The preview version and Python changes are correctly identified as example edits. All three quotes match their current locators. Independent review found no material issue beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3034-route",
+        "S3034-definition"
+      ]
+    },
+    "review_sha256": "54aac87bbfc7b4b4b4eb9895453d37fd8844cdd6e8a79ce780363b9cf2350ef3",
+    "worker_sha256": "efaee3f3fc38bb01fc576e9ec536ff2727621d76b04d2e819d87e0c7bb751e51",
+    "baseline": "f4159c5332d8060405a57e0d54c9ea254c5cdf69e0ce172a06b77817f4c79a0b"
+  }
+}

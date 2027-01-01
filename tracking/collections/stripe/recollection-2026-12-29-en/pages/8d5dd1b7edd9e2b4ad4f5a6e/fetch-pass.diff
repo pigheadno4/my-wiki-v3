@@ -1,0 +1,141 @@
+--- raw/stripe-treasury-transfer-2026-11-07.md
++++ raw/stripe-treasury-transfer-2026-12-29.md
+@@ -2,23 +2,24 @@
+ 
+ Move money between accounts you own.
+ 
+-A transfer moves money between your *financial account* (You can use a financial account to store, transfer, convert, or spend funds) and other accounts you own. You can:
++A transfer moves money between a *financial account* (You can use a financial account to store, transfer, convert, or spend funds) and another account you own, including another financial account. You can:
+ 
+ - [Transfer funds to your other Stripe balances](https://docs.stripe.com/treasury/transfer.md#transfer-to-other-balance)
++- [Transfer between financial accounts](https://docs.stripe.com/treasury/transfer.md#transfer-between-financial-accounts)
+ - [Transfer money to your external bank account](https://docs.stripe.com/treasury/transfer.md#transfer-money)
+ - [Move money from a stablecoin balance](https://docs.stripe.com/treasury/transfer.md#stablecoin-payouts) to a bank account or a [crypto wallet you own](https://docs.stripe.com/treasury/transfer.md#transfer-crypto-wallet)
+-- [Set up recurring transfers](https://docs.stripe.com/treasury/transfer.md#recurring-transfers) from your payments balance to your financial account
++- [Set up recurring transfers](https://docs.stripe.com/treasury/transfer.md#recurring-transfers) from your payments balance to a financial account
+ 
+ To pay a third party, such as a contractor, supplier, or another business, see [Send money with Global Payouts](https://docs.stripe.com/global-payouts.md).
+ 
+ ## Transfer funds to your other Stripe balances 
+ 
+-You can transfer funds from your financial account to your Stripe payments balance. This lets you use funds stored in your financial account to fund refunds, disputes, and transfers to connected accounts.
++You can transfer funds from a financial account to your Stripe payments balance. This lets you use funds stored in your financial accounts to fund refunds, disputes, and transfers to connected accounts.
+ 
+ #### Dashboard
+ 
+ 1. On the [Treasury](https://dashboard.stripe.com/treasury) page, click **Transfer**.
+-2. For **From**, choose your financial account.
++2. For **From**, choose the financial account to transfer from.
+ 3. For **To**, select **Payments balance**.
+ 4. Enter the amount to transfer.
+ 5. Click **Continue** to review your selections, then click **Transfer**.
+@@ -29,22 +30,27 @@
+ 
+ > For US accounts, a single USD transfer from a financial account to a Stripe balance can’t exceed 99,999,999 USD. To transfer a larger amount, split it across multiple requests.
+ 
+-```bash
++```curl
+ curl https://api.stripe.com/v1/topups \
+-  -u "{{SECRET_KEY}}:" \
+-  -H "Stripe-Version: 2026-10-28.endive" \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=1000 \
+   -d currency=usd \
+-  -d financial_account_source="{{FINANCIAL_ACCOUNT_ID}}" \
+-  -d description="Top-up to cover negative balance" \
+-  -d statement_descriptor="Top-up"
++  -d "financial_account_source={{FINANCIAL_ACCOUNT_ID}}" \
++  -d "description=Top-up to cover negative balance" \
++  -d statement_descriptor=Top-up
+ ```
+ 
+ The top-up object tracks the status of the transfer. You can retrieve it using the [Top-ups API](https://docs.stripe.com/api/topups/retrieve.md).
+ 
++## Transfer between financial accounts 
++
++If you have [more than one financial account](https://docs.stripe.com/treasury.md#multiple-accounts), you can transfer funds between them in the same currency or between different currencies. For example, you can transfer USD from one financial account to a EUR balance in another financial account.
++
++Use **Transfer** to move funds between financial accounts, including when the transfer converts currencies. To exchange currencies within the same financial account, [convert the funds](https://docs.stripe.com/treasury/convert-funds.md).
++
+ ## Transfer money to your external bank account 
+ 
+-If you have funds in your financial account that you don’t want to send as payouts, you can transfer them to your linked bank account. Transfers to your own linked bank account in the same currency are free and typically take 1–2 business days. If the transfer involves a currency conversion, Stripe applies the current exchange rate.
++If you have funds in a financial account that you don’t want to send as payouts, you can transfer them to your linked bank account. Transfers to your own linked bank account in the same currency are free and typically take 1–2 business days. If the transfer involves a currency conversion, Stripe applies the current exchange rate.
+ 
+ #### Dashboard
+ 
+@@ -61,14 +67,14 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+-        "payout_method": "{{PAYOUTMETHODID_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -104,7 +110,7 @@
+ 
+ Moving money from a stablecoin balance is in [public preview](https://docs.stripe.com/release-phases.md) in the United States, and in [private preview](https://docs.stripe.com/release-phases.md) in the other [eligible countries](https://docs.stripe.com/treasury/stablecoins.md#availability).
+ 
+-If your financial account holds a [stablecoin balance](https://docs.stripe.com/treasury/store-funds.md#stablecoin-balances), you can transfer from it to:
++If a financial account holds a [stablecoin balance](https://docs.stripe.com/treasury/store-funds.md#stablecoin-balances), you can transfer funds from it to:
+ 
+ - **A bank account**: Stripe converts your stablecoin balance to the payout currency and sends it over a local bank rail. See [Payout currencies and bank rails](https://docs.stripe.com/treasury/transfer.md#stablecoin-payout-currencies).
+ - **A crypto wallet**: The recipient receives a stablecoin asset over a blockchain network. See [Stablecoin assets and networks](https://docs.stripe.com/treasury/transfer.md#stablecoin-assets).
+@@ -127,7 +133,7 @@
+ 
+ ### Stablecoin assets and networks 
+ 
+-Stripe supports the following stablecoin assets and blockchain networks. The same networks and assets apply to adding funds to a stablecoin balance, paying out or transferring from one, and sending [Global Payouts](https://docs.stripe.com/global-payouts.md) with stablecoins.
++Stripe supports the following stablecoin assets and blockchain networks for adding funds to a stablecoin balance and for paying out or transferring from one. For the stablecoins and networks you can use to send [Global Payouts](https://docs.stripe.com/global-payouts.md) to recipients’ crypto wallets, see [Send payouts to crypto wallets](https://docs.stripe.com/global-payouts/send-money/stablecoins.md#send-payouts-to-crypto-wallets).
+ 
+ | Network | Supported asset |
+ | --- | --- |
+@@ -147,8 +153,7 @@
+ 
+ | Payout currency | Bank rail |
+ | --- | --- |
+-| USD | - *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn’t rely on paper checks, credit card networks, wire transfers, or cash)
+-- *Wire transfer* (Also called a bank transfer or credit transfer, wire transfers are a method of electronic funds transfers that move money from a payer to a payee) |
++| USD | - *ACH* (Automated Clearing House (ACH) is a US financial network used for electronic payments and money transfers that doesn't rely on paper checks, credit card networks, wire transfers, or cash) - *Wire transfer* (Also called a bank transfer or credit transfer, wire transfers are a method of electronic funds transfers that move money from a payer to a payee) |
+ | EUR | - *SEPA* (Single Euro Payments Area (SEPA) is a payment-integration initiative to simplify bank transfers involving euros. Several dozen countries comprise SEPA. Most of the participating countries are in the European Union and have euro-based economies, but this is not a requirement) |
+ | MXN | - *SPEI* (Sistema de Pagos Electrónicos Interbancarios (SPEI) is Mexico's interbank electronic payment system for domestic bank transfers) |
+ | BRL (Private preview) | - *PIX* (PIX is an instant payment platform created and managed by the Central Bank of Brazil) |
+@@ -198,13 +203,17 @@
+ 
+ ### Transfer to a crypto wallet you own 
+ 
++Transfer funds from your stablecoin balance to a crypto wallet that you own.
++
++Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable.
++
+ 1. On the [Treasury](https://dashboard.stripe.com/treasury) page, click **Transfer**.
+ 2. Select the external account to transfer to or create a new one.
+ 3. Click **Review** to check the details and cost breakdown of the transfer, then click **Transfer**.
+ 
+ ## Set up recurring transfers 
+ 
+-You can set up automatic recurring transfers from your [payments balance](https://docs.stripe.com/payments/balances.md#balance-types) to your financial account, on a daily, weekly, or monthly basis.
++You can set up automatic recurring transfers from your [payments balance](https://docs.stripe.com/payments/balances.md#balance-types) to a financial account, on a daily, weekly, or monthly basis.
+ 
+ 1. On the [Treasury](https://dashboard.stripe.com/treasury) page, click the financial account you want to receive the funds.
+ 
+@@ -216,8 +225,8 @@
+ 
+ 5. Under **Payout destinations**, select **Transfer all revenue to your financial account**.
+ 
+-   You can opt to **Transfer a target amount to your financial account** instead. If you select this option, enter a recurring amount to transfer. Any remaining funds in your payments balance are sent to an external account, if linked.
++   You can opt to **Transfer a percentage to your financial account** instead. If you select this option, enter the percentage of each payout to transfer. Stripe sends the rest to your external bank account.
+ 
+ 6. Click **Save**.
+ 
+-In your financial account, the **Recurring transfers** status changes to **On**. It takes 1-2 business days for the changes to take effect.+In that financial account, the **Recurring transfers** status changes to **On**. It takes 1-2 business days for the changes to take effect.

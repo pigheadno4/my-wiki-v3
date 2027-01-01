@@ -1,0 +1,72 @@
+{
+  "job_id": "api-idempotent-requests",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/idempotent_requests",
+  "raw_path": "raw/stripe-api-idempotent-requests-2026-11-07.md",
+  "raw_sha256": "3a14082777785d7e8da363b9032a39bfb4476050a5bd7e289f33ecebb547d523",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 26
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retries with the same key return the saved response, including `500` errors.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:18"
+    },
+    {
+      "text": "Idempotency keys are up to 255 characters long.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:20"
+    },
+    {
+      "text": "We generate a new request if a key is reused after the original is pruned.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:22"
+    },
+    {
+      "text": "If incoming parameters fail validation, or the request conflicts with another request that’s executing concurrently, we don’t save the idempotent result because no API endpoint initiates the execution.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:24"
+    },
+    {
+      "text": "For API v1, all `POST` requests accept idempotency keys.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:26"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 726–731 and 817–821",
+      "finding": "Routes to Stripe API v2 overview and Stripe Node.js SDK. No distinct API v1 idempotency source appeared."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "Lines 19–27",
+      "finding": "Idempotent replay covers v2 recovery and a short v1 first-response and retention comparison, not v1 validation/concurrency, key format or parameter mismatch."
+    },
+    {
+      "path": "wiki/concepts/stripe-node-sdk.md",
+      "scope": "Lines 46–78",
+      "finding": "Covers version-specific automatic key generation and transport retry behavior. Those SDK details do not replace API replay rules."
+    }
+  ],
+  "findings": [
+    "API v1 replays the saved first post-execution status/body including 500; validation failures and concurrent execution conflicts before endpoint execution are not saved and can be retried.",
+    "v1 detects parameter mismatch, allows automatic pruning once a key is at least 24 hours old, and treats an already-pruned key as a new request. All v1 POSTs accept keys; keys have no effect on v1 GET/DELETE.",
+    "Client keys are at most 255 characters; high-entropy keys are suggested and sensitive data discouraged. v2 retries failed work where possible rather than replaying the cached v1 response."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The API v2 and Node routes cover separate semantics, leaving actionable v1 recovery distinctions uncovered. Persisted 500s, pre-execution non-caching, change detection and pruned-key behavior affect how to retry without creating a second operation.",
+  "proposed_routing": "Index a dedicated Stripe Idempotent Requests source with an API v1 scope and a link to the distinct v2 Idempotent replay section. Cross-route the Node SDK retry section for package behavior.",
+  "uncertainties": [
+    "Automatic pruning is possible from at least 24 hours, not guaranteed at 24 hours. The capture does not give exact error payloads or establish behavior of a particular operation or account."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/idempotent_requests describes an Idempotency-Key in a v1 Customer POST example and specifies an extra request-options key (raw lines 7-16). v1 stores status/body after execution begins and returns it on retry, including a 500; v2 skips already successful work and retries failed portions where possible, with a fresh response or explanatory error (raw line 18). Client keys are up to 255 characters, with high entropy suggested and sensitive data discouraged (raw line 20). v1 keys can be pruned at 24 hours old or later; a pruned key creates a new request when reused, and different parameters produce an error (raw line 22). Validation and concurrent-request conflicts before execution are not stored and may be retried. v1 POSTs accept keys and they have no effect for v1 GET/DELETE (raw lines 24-26). The capture specifies no exact error codes, actual pruning instant or operation-specific outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/idempotent_requests. The Stripe API v2 overview routes to v2 replay behavior and compares v1 briefly, while the Node SDK route describes client retry machinery. They do not cover the API v1 cache boundary on validation or concurrency failures, parameter mismatch, pruned-key behavior, and key constraints together (raw lines 18-26). Index a dated API v1-focused source, preserving the v2 distinction, the retention boundary and the raw request example (raw lines 7-12). The v2 and low-level retries links are navigation for their detailed contracts (raw line 18, raw line 24)."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "job_id": "issuing-dispute-settlement-details",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/dispute-settlement-details",
+  "raw_path": "raw/stripe-issuing-dispute-settlement-details-2026-11-07.md",
+  "raw_sha256": "310a858f30172e15da3c5f073699f063cafbc8bfc163cbc8933efa49ab3674a8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 110
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This feature is available to eligible Issuing platforms.",
+      "location": "raw/stripe-issuing-dispute-settlement-details-2026-11-07.md:11"
+    },
+    {
+      "text": "the initial object with no settlement",
+      "location": "raw/stripe-issuing-dispute-settlement-details-2026-11-07.md:23"
+    },
+    {
+      "text": "when the DisputeSettlementDetail’s settlement is set during reconciliation.",
+      "location": "raw/stripe-issuing-dispute-settlement-details-2026-11-07.md:24"
+    },
+    {
+      "text": "you could receive multiple updates with the same `event_type`",
+      "location": "raw/stripe-issuing-dispute-settlement-details-2026-11-07.md:62"
+    },
+    {
+      "text": "`DisputeSettlementDetails` aren’t available in test mode.",
+      "location": "raw/stripe-issuing-dispute-settlement-details-2026-11-07.md:110"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–11",
+      "finding": "Provider catalog route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing lines 1558–1595",
+      "finding": "Issuer dispute and transaction API route."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Disputes lines 87–97",
+      "finding": "Existing dispute concept covers submission, state and evidence boundaries."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-disputes-object.md",
+      "scope": "Evidence, status and outcomes",
+      "finding": "Issuing Dispute statuses and expandable Balance Transactions are separate from these clearing records."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-settlements-object.md",
+      "scope": "May 2026 preview Issuing Settlement Mastercard network",
+      "finding": "Settlement reporting context is dated and independently scoped; its sandbox enum statement does not establish availability of DisputeSettlementDetails in test mode."
+    }
+  ],
+  "findings": [
+    "Eligible Issuing platforms can request access. Network clearing records drive DisputeSettlementDetail creation, initial settlement is absent, then reconciliation attaches Settlement and emits the updated event.",
+    "Signed amount is issuer-perspective money movement; filing/win generally credits, representment/loss generally debits. Signs can flip, repeated event stages can occur and final outcomes can have no distinct financial event.",
+    "Settlement net total includes dispute movements; settlement transaction_amount is reconciled from associated transaction amounts and dispute detail amounts. The guide names the List endpoint and shows a fixture, but does not show a settlement filter in the example; no test mode."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture adds durable signed clearing movements, webhook lifecycle, exceptions and reconciliation arithmetic distinct from adjudication statuses and the broader Settlement report.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-dispute-settlement-details.md under wiki/stripe-index.md#api/issuing and link from wiki/concepts/stripe-issuing.md#Disputes and the Issuing Dispute and Settlement object sources.",
+  "uncertainties": [
+    "The linked List reference is separate. The sample request gives no settlement filter parameter, pagination contract or proof that the captured output was observed.",
+    "The amount sign prose uses issuing_dispute_settlement.amount while the example object is issuing.dispute_settlement_detail. Preserve the wording difference without creating an additional resource or inferring amount units from the fixture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/dispute-settlement-details is for eligible Issuing platforms who request access from a Stripe account manager or Support. The settlement net_total_amount includes dispute money movement in the settlement-period aggregate. Stripe constructs one DisputeSettlementDetail per received network clearing record for filing, representment or pre-arbitration and outcomes, emits issuing_dispute_settlement_detail.created initially without Settlement, then issuing_dispute_settlement_detail.updated when reconciliation links the Settlement; the example shows a Visa USD win detail with a settlement and processing date (raw lines 9-43). Positive amount credits the issuer and negative debits it, separate from which dispute stage triggered movement. Filing/win generally credit and representment/loss generally debit; event types can repeat or carry the reverse sign, and no extra win credit/event follows an initial filing credit without a subsequent representment debit. No extra loss debit/event follows an earlier representment debit when the issuer ultimately loses (raw lines 47-68). Reconcile settlement.transaction_amount by summing associated Issuing Transaction and dispute detail amount fields. The guide shows a GET list route and response example, without a settlement filter in the request. These details are unavailable in test mode (raw lines 70-110). The guide does not establish eligibility criteria, amount units or a live observed reconciliation.",
+    "Q2": "https://docs.stripe.com/issuing/dispute-settlement-details warrants source_required under api/issuing with the Issuing concept’s Disputes section and separate Issuing Dispute and Settlement object cross-links. Keep eligible-platform access, no test detail support, clearing and reconciliation triggers, the net_total_amount aggregate versus transaction_amount sum, and actual signed amount with event-stage exceptions (raw lines 9-24, raw lines 47-72, raw line 110). Preserve the sign prose’s object-label difference from the fixture (raw lines 30-42, raw line 51). The linked List reference is navigation for schema/filter details; the sample only demonstrates the path and a document fixture, with no settlement filter input or observed run (raw lines 74-106)."
+  }
+}

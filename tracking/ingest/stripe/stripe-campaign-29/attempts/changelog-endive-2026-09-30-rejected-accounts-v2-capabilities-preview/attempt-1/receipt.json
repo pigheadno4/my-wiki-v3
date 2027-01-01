@@ -1,0 +1,73 @@
+{
+  "job_id": "changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/endive/2026-09-30/rejected-accounts-v2-capabilities-preview",
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview-2026-11-07.md",
+  "raw_sha256": "311221d9f2f563e26a96d686d27edb4bc854a7497fd6d14993195abb71792439",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 164
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This status appears alongside the existing values `active`, `pending`, `restricted`, and `unsupported`.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview-2026-11-07.md:9"
+    },
+    {
+      "text": "On API versions before `2026-09-30.preview`, the `rejected` status falls back to `restricted`, and the `rejected_*` `status_details` codes fall back to `restricted_other`.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview-2026-11-07.md:13"
+    },
+    {
+      "text": "Previously, rejected accounts returned a `status` of `restricted` with a `status_details` code of `requirements_past_due`.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview-2026-11-07.md:17"
+    },
+    {
+      "text": "This also affects the `v2.core.account[configuration.*.capability_status_updated]` and `v2.core.account[requirements].updated` events, which now emit the `rejected` status for rejected accounts.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview-2026-11-07.md:21"
+    },
+    {
+      "text": "`Stripe-Version: 2026-09-30.preview`",
+      "location": "raw/stripe-changelog-endive-2026-09-30-rejected-accounts-v2-capabilities-preview-2026-11-07.md:78"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1553–1555 and 3419",
+      "finding": "Indexes the Account object, thin-event catalog, and earlier status-reading migration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts-object.md",
+      "scope": "lines 27, 70–76",
+      "finding": "Identity, configurations, and access contains the December 2025 capability requested-field removal and its older status list."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts-event-types.md",
+      "scope": "lines 12–25",
+      "finding": "Account events and follow-up retrieval supplies the named status and requirements events and thin-event retrieval context."
+    }
+  ],
+  "findings": [
+    "The API preview adds a capability status and eight rejection reason codes on Accounts v2 Account responses. Existing integrations using restricted status as a rejection signal must also handle rejected and its reason codes (raw lines 9–21).",
+    "Release prose names merchant, recipient and money_manager. The REST field matrix enumerates only recipient and money_manager. The Ruby, Java and .NET sections state no SDK change (raw lines 11 and 25–70).",
+    "Two descriptions of pre-preview detail values coexist. The version-fallback paragraph says restricted_other, and the breaking-change explanation reports requirements_past_due for previously rejected accounts (raw lines 13 and 17)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The versioned capability-status parser contract and impact on two v2 event families are absent from the earlier status-reading migration and the event catalog. Existing Account object is the natural home for documenting both supported values and qualifications.",
+  "proposed_routing": "wiki/sources/source-stripe-api-v2-core-accounts-object.md#Identity, configurations, and access, with cross-navigation to wiki/sources/source-stripe-api-v2-core-accounts-event-types.md#Account events and follow-up retrieval.",
+  "uncertainties": [
+    "The prose and REST matrix leave Merchant field-level coverage unspecified. The raw gives no fixture or rule that resolves how the two old detail-code descriptions apply.",
+    "The changelog names affected events and signals rejected status but supplies no example event payload, event ordering, live account eligibility, or independently observed behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/endive/2026-09-30/rejected-accounts-v2-capabilities-preview The September 30 Endive `2026-09-30.preview` note adds `rejected` to Accounts v2 Account capability `status`, alongside `active`, `pending`, `restricted`, and `unsupported`. The eight `status_details` reasons are `rejected_fraud`, `rejected_incomplete_verification`, `rejected_listed`, `rejected_other`, `rejected_platform_fraud`, `rejected_platform_other`, `rejected_platform_terms_of_service`, and `rejected_terms_of_service`. Prose names Merchant, Recipient and Money Manager. The REST enum rows enumerate only Recipient and Money Manager paths (raw lines 9–13 and 25–30). The earlier-version fallback is described as `rejected` → `restricted` and `rejected_*` → `restricted_other`, while the breaking-change explanation describes previously rejected accounts as `restricted` with `requirements_past_due`; applicability of these old detail values remains unresolved. Stripe says to update readers that previously recognized rejection by `restricted`, and names impact to `v2.core.account[configuration.*.capability_status_updated]` and `v2.core.account[requirements].updated` (raw lines 13–21). The raw REST upgrade specifies the version header for direct requests, webhook endpoint version review, and integration testing (raw lines 72–81). Field-level Merchant coverage, event payload details and live behavior remain unverified.",
+    "Q2": "https://docs.stripe.com/changelog/endive/2026-09-30/rejected-accounts-v2-capabilities-preview Use `source_required` to extend `wiki/sources/source-stripe-api-v2-core-accounts-object.md#Identity, configurations, and access` with the dated preview response contract, linked from `wiki/sources/source-stripe-api-v2-core-accounts-event-types.md#Account events and follow-up retrieval`. The Account object already houses the December 2025 capability-status migration, whose status list predates this addition, and the event catalog provides existing event navigation. This capture supplies the new API decoder inputs and event impact (raw lines 9–30 and 72–81). Keep the conflicting old detail-code descriptions, the Merchant prose versus table gap, and absence of event fixtures or broker/delivery guarantees. The related Payout Methods link is navigation only (raw lines 162–164)."
+  }
+}

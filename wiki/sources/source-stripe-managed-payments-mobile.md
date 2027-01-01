@@ -2,14 +2,32 @@
 title: "iOS Digital Products with Managed Payments (MoR)"
 type: source
 date_ingested: 2026-04-23
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/managed-payments/set-up-mobile"
 raw_files:
+  - "stripe-payments-managed-payments-set-up-mobile-2026-12-29.md"
   - "stripe-payments-managed-payments-set-up-mobile-2026-11-07.md"
   - "stripe-managed-payments-mobile-2025.md"
 tags: [stripe, managed-payments, merchant-of-record, mobile, ios, digital-goods, checkout, universal-links, origin-context]
 ---
+
+## December 29, 2026 · Accept payments for digital products on iOS with Stripe as your merchant of record
+
+In countries that permit external payment links, iOS apps can open Stripe Checkout in Safari for eligible one-time digital purchases or new subscriptions with Stripe as merchant of record. One ineligible item rules out Managed Payments for the entire cart, and existing subscriptions cannot be converted.
+
+Activate Managed Payments in the Dashboard, configure the development environment and use API version `2025-03-31.basil` or later. Choose an eligible tax code for each Product. Supply app authentication separately and store the user’s Stripe Customer ID on the server so purchases can be recovered.
+
+- Create the Session on the server with `customer`, `managed_payments[enabled]` set to `true`, `origin_context` set to `mobile_app` and a Universal Link `success_url` with a fallback page. The examples use a Price ID in `line_items` and choose `payment` for one-time purchases or `subscription` for recurring prices.
+- In the successful coin purchase example, the server credits the mapped user on `checkout.session.completed`. Checkout redirects on acknowledgement or 10 seconds after successful payment if acknowledgement fails. The redirect alone does not confirm fulfillment. Obtain appropriate customer consent before charging a subscription payment method outside Managed Payments.
+
+On 2026-11-07, the guide required every product to qualify but gave no rule for existing subscriptions (lines 36–50, 288–323). On 2026-12-29, it explicitly excludes existing subscriptions and limits eligibility to new subscriptions purchased through a Managed Payments Checkout Session. The whole-cart rule remains (lines 611–620). The Swift Session request now checks for a login token and explicitly uses `POST`, and the Node.js fulfillment example reads `data.object` instead of the out-of-scope `event.data.object` (2026-11-07 lines 390–394, 450–477 and 2026-12-29 lines 365–374, 430–457).
+
+Evidence — [[raw/stripe-payments-managed-payments-set-up-mobile-2026-12-29|Accept payments for digital products on iOS with Stripe as your merchant of record, December 29]] · Lines 19–29, 117–148, 204–214, 310–316, 365–374, 409–461, 495–497 and 604–620.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -72,6 +90,8 @@ The 2026-11-07 guide adds optional controls in Dashboard Checkout and Payment Li
 - 2026-04-23 raw lines 8–10 retain the explicit terms instruction. 2026-11-07 raw lines 601–603 describe the display settings.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-managed-payments-set-up-mobile-2026-12-29|December 29, 2026 · Accept payments for digital products on iOS with Stripe as your merchant of record]]
 
 - [[raw/stripe-payments-managed-payments-set-up-mobile-2026-11-07|2026-11-07 iOS Managed Payments guide]]
 - [[raw/stripe-managed-payments-mobile-2025|2026-04-23 iOS Managed Payments guide]]

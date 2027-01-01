@@ -1,0 +1,41 @@
+--- wiki/sources/source-stripe-api-invoiceitems-object.md
++++ wiki/sources/source-stripe-api-invoiceitems-object.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Invoice Item object"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/invoiceitems/object"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-08-26-adds-frozen-fields-property-to-invoice-items-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md"
+   - "stripe-changelog-clover-2025-12-15-expandable-price-details-price-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md"
+@@ -19,9 +20,17 @@
+ 
+ - [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration]] — 2025-03-31.basil reference. Typed parent relationships on Invoice, Invoice Item and Invoice Line Item.
+ 
++- [[raw/stripe-changelog-dahlia-2026-05-27-invoice-item-proration-credited-items-2026-11-07]] — 2026-05-27.dahlia reference. Dated read-only credit proration attribution for Invoice Item readback.
++
+ ## Eligibility and frozen fields
+ 
+ Every `invoicing_rules` entry must be satisfied before the item is eligible for invoicing. An update to a field named in `frozen_fields` returns an error. The listed potential frozen fields are `discounts`, `pricing` and `quantity`. See raw lines 76–87 and the linked rules query for further field details.
++
++### August 2026 Dahlia Invoice Item frozen fields
++
++The August 26, 2026 Dahlia changelog adds read-only `frozen_fields` on the Invoice Item object. Only items with derived values such as prorations have entries in the array. Stripe gives `discounts`, `pricing`, and `quantity` as possible values. Check the array before writing. Modifying a listed field returns HTTP 400 on [[source-stripe-subscriptions-invoices#Update an Invoice Item|Invoice Item Update]], [[source-stripe-subscriptions-invoices#Update a single draft invoice line item|Invoice Line Item Update]], and [[source-stripe-subscriptions-invoices#Bulk update draft invoice line items|bulk line-item Update]]. The REST addition is on the Invoice Item object. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. (Changelog raw lines 9–23 and 67–76.)
++
++Stripe’s documented path to change a frozen value is to [[raw/stripe-api-invoiceitems-delete-2026-11-07|delete the Invoice Item]] and then [[source-stripe-subscriptions-invoices#Create an Invoice Item|recreate it]] with the new values. The capture gives no delete eligibility, invoice-state rules, exact error code, batch atomicity or replacement outcome. (Changelog raw lines 9–23.)
+ 
+ ## Amount, discounts and quantity
+ 
+@@ -67,6 +76,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-08-26-adds-frozen-fields-property-to-invoice-items-2026-11-07|August 26, 2026 Dahlia Invoice Item frozen fields changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07|March 2026 Dahlia Invoice Item decimal quantity changelog]]
+ - [[raw/stripe-changelog-clover-2025-12-15-expandable-price-details-price-2026-11-07|December 15, 2025 Clover expandable invoice Price details changelog]]
+ - [[raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07|March 31, 2025 Basil invoice item pricing changelog]]

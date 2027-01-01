@@ -1,0 +1,74 @@
+{
+  "job_id": "api-customer-balance-transactions-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_balance_transactions/update",
+  "raw_path": "raw/stripe-api-customer-balance-transactions-update-2026-11-07.md",
+  "raw_sha256": "7457aadee6b4ce50a5e5a1e8c082d2b5c8a8448375668166fb66de438122853c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Most credit balance transaction fields are immutable, but you may update its `description` and `metadata`.",
+      "location": "raw/stripe-api-customer-balance-transactions-update-2026-11-07.md:7"
+    },
+    {
+      "text": "The maximum length is 350 characters.",
+      "location": "raw/stripe-api-customer-balance-transactions-update-2026-11-07.md:58"
+    },
+    {
+      "text": "Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.",
+      "location": "raw/stripe-api-customer-balance-transactions-update-2026-11-07.md:61"
+    },
+    {
+      "text": "Returns a customer balance transaction object if the call succeeded.",
+      "location": "raw/stripe-api-customer-balance-transactions-update-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe documentation through stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 307–313 and 753–759, plus immutability/metadata search",
+      "finding": "Routes Customer Balance concept and guide with no discrete credit-balance transaction update semantics found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "Lines 18–25 and 60–68",
+      "finding": "Distinguishes adjustments to invoice balance from the Cash Balance Transaction object, without describing edits to an existing invoice credit balance transaction."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "Lines 53–72",
+      "finding": "Identifies Customer Balance Transactions for invoice-balance adjustments and lists the separate cash balance transaction types."
+    },
+    {
+      "path": "raw/stripe-api-customer-balance-transactions-2026-11-07.md",
+      "scope": "Full numbered read, lines 1–27",
+      "finding": "The related overview links the update operation and explains applying debits or credits to the next invoice and changing balance by creation or direct Customer update. It does not explain the existing transaction's editable fields."
+    }
+  ],
+  "findings": [
+    "This endpoint updates an already existing invoice credit balance transaction using required Customer and transaction IDs.",
+    "The two documented mutable fields are description and metadata. Most fields are immutable, and the update surface supplies no amount or currency edit. The metadata entry explains clearing single keys or all keys.",
+    "The Endive test example sets order_id metadata and returns an adjustment object with amount and ending balance shown. It does not show any request editing monetary fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing balance routes do not answer whether an existing ledger adjustment can have its financial fields edited. This endpoint adds a consequential qualification to the adjustment's immutability and belongs with the creation and object references under one source route.",
+  "proposed_routing": "Add a dated subsection on invoice credit balance transaction updates to wiki/sources/source-stripe-customer-balance.md, near the creation/object subsections and connected to stripe-customer-balance#Invoice Balance (Credit Balance). Route routine description and metadata syntax to raw.",
+  "uncertainties": [
+    "No concrete error responses for missing ownership or unsupported monetary edits are supplied. The example is a test response pinned to Endive, without a live ledger outcome.",
+    "The metadata guide is navigation within this capture. The transaction overview was fully read as separate context and does not establish the field-level rules."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_balance_transactions/update describes editing the description and metadata of an existing customer credit balance transaction while most fields are immutable (raw lines 5-7). The snippet first creates a Customer and a transaction, then makes an authenticated POST using both IDs, with the example pinned to 2026-10-28.endive (raw lines 9-25). The response illustrates a test-mode adjustment returned after an order_id metadata update (raw lines 27-47). Both customer_id and id are required. Optional description is capped at 350 characters, and empty metadata values can unset an individual key or the metadata map as described (raw lines 49-61). Success returns a transaction object (raw lines 63-65). No supported edit to the amount or currency, failure-code contract, or live ledger or invoice outcome is shown.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_balance_transactions/update. Follow wiki/index.md through wiki/stripe-index.md to stripe-customer-balance's Invoice Balance (Credit Balance) and source-stripe-customer-balance. These routes and the separate API overview identify adjustments and the endpoint but leave a gap for whether the same transaction can change monetary fields versus its descriptive fields. Preserve the factual immutability exception, both path identifiers and the tested example boundary (raw line 7, raw lines 20-47 and raw lines 49-65). The metadata guide link in raw line 61 is navigation. Add this evidence to a shared dated invoice-credit transaction source route, separate from cash transaction coverage, and leave failed edits and live behavior unverified."
+  }
+}

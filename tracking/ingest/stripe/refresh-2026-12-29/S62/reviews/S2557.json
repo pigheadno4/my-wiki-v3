@@ -1,0 +1,559 @@
+{
+  "source/1/checks.json": {
+    "job": "S2557",
+    "stage": "source",
+    "raw_sha256": "2cd2584efe9932614f29fae1ab434fbae848b68ebb3f1c43bcc94f0273a9359a",
+    "result_sha256": "3d99778e3e14a00a545bbf46affa63441bb80913d19557e2ba824319e28710b3",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2557",
+    "receipt": "ed3eb13761e821987890f29e77648c3a17d1abe1ff2557669f19707a210b8b19",
+    "cues": "b741155180b05a298e3307836e603743476a68ad79c7e045c36b8fd9ebb92ecb",
+    "findings": [],
+    "seconds": 0.0015370841138064861
+  },
+  "source/1/handoff.json": {
+    "ready": 1833445.46504375,
+    "suffix": "40eda7d44d00a44f27f66d61b1da76f3cac95626e9ae921fc416d583394d6848",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "ed3eb13761e821987890f29e77648c3a17d1abe1ff2557669f19707a210b8b19",
+    "input": "ebc65bfe0155e0c5d683ccb39e31f5374a020c9661552b2fa9c6d135ca4284a8"
+  },
+  "source/1/input.json": {
+    "job_id": "S2557",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-cli-pay-send-transfer.md",
+    "canonical_url": "https://docs.stripe.com/cli/pay/send-transfer",
+    "raw_path": "raw/stripe-cli-pay-send-transfer-2026-12-29.md",
+    "raw_sha256": "2cd2584efe9932614f29fae1ab434fbae848b68ebb3f1c43bcc94f0273a9359a",
+    "concept": "stripe-cli",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "a8765e523c74a34735a4d6851e28b920095944f345dd4af11a2dfeba5cb02467"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2557",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — pay\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-cli]\ncanonical_url: \"https://docs.stripe.com/cli/pay/send-transfer\"\nraw_files:\n  - \"stripe-cli-pay-send-transfer-2026-12-29.md\"\n  - \"stripe-cli-pay-send-transfer-2026-11-07.md\"\n---\n\n## December 29, 2026 · pay\n\n`stripe pay` prioritizes financial-account transfers to another business and can return a Checkout payment link without sending money. Agents can complete a JSON dry run without `-y` and must obtain user confirmation before submitting a transfer.\n\n- Install the plugin with `stripe plugin install pay`. Identify the recipient by Stripe profile handle or network ID. Fees and delivery timing depend on the route (lines 7–11).\n- A new JSON transfer requires the recipient, amount and currency. Interactive users can enter them in the form. The source account must be open, eligible for network transfers and support the selected currency of `usd`, `gbp` or `usdc`. If several accounts qualify, ask the user to choose and rerun JSON with `--financial-account` (lines 19–21, 39–52, 62–63).\n- Agents should verify the active account with `stripe whoami`, ask the user to log in if authentication fails and review with `--format json --dry-run`. Confirm the source account, recipient, amount, currency, fee, delivery timing, internal note and memo with the user. Remove `--dry-run`, explicitly pass the selected account and preserve the exact transfer details. If `confirmation_required` returns, review again before rerunning with `-y` (lines 23–28, 37).\n- For `approval_required` with `approval_url` and `next_step.command`, wait for user confirmation of approval and run the exact returned command. A resume checks once. If pending, return the link and wait. Resumable requests expire after five minutes. Rejection or expiry sends nothing. Never reuse the approval ID and restart review only on explicit user request. With `approvals_dashboard_url` and no `next_step`, Stripe sends automatically after approval. Do not rerun or poll (lines 30–35).\n- If the sender lacks an eligible account or the recipient lacks transfer setup, the recipient's configured payment link can be returned when available. Insufficient funds or currency errors alone do not qualify. Only the recipient is needed. JSON returns `status: payment_link_available`, `payment_link_url` and `transfer_sent: false`. A dry run can return the same URL. Neither opening it nor using `-y` pays. The user must enter the amount, check the currency and complete Checkout because transfer arguments do not carry over (lines 11–15).\n\nNovember 7, 2026 described an instant transfer, required all three arguments with `--agent` or `--json` and instructed agents to review `confirmation_required` before rerunning with `--yes`. Completing an agent dry run also used `--yes` (lines 7–19, 28, 37–44, 57–64). December 29, 2026 makes fees and timing route-dependent, documents the recipient-only Checkout fallback and distinguishes its no-transfer JSON result from a submitted transfer (lines 7–15, 46–52). Agents now review with `--format json --dry-run` without `-y`, obtain user confirmation and remove `--dry-run` to submit. They add `-y` only if `confirmation_required` returns. JSON runs with multiple eligible source accounts require the user's choice and an explicit account on rerun (lines 19–28, 37, 65–72). The two approval paths and five-minute resumable expiry remain unchanged (November lines 21–26, December lines 30–35). The revised reference does not establish removal of the earlier flags or a particular installed version's behavior.\n\nEvidence — [[raw/stripe-cli-pay-send-transfer-2026-12-29|pay, December 29]] · December 29, 2026, `pay` lines 7–41, `Arguments` lines 43–52, `Flags` lines 54–87 and `Examples` lines 89–126.\n\n## Related\n\n[[stripe]] · [[stripe-cli]]\n\n## Raw Sources\n\n- [[raw/stripe-cli-pay-send-transfer-2026-12-29|December 29, 2026 · pay]]\n\n- [[raw/stripe-cli-pay-send-transfer-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+    "quotes": [
+      {
+        "text": "Financial-account transfers, including transfers to bank accounts, take priority. If the sender has no eligible financial account or the recipient isn't configured for transfers, the command returns the recipient's configured payment link, if available. Insufficient funds and currency errors alone don't trigger this fallback.",
+        "location": "L11"
+      },
+      {
+        "text": "The payment link fallback requires only a recipient. With `--format json`, the result has `status: payment_link_available`, `payment_link_url`, and `transfer_sent: false`.",
+        "location": "L13"
+      },
+      {
+        "text": "For a new financial-account transfer with `--format json`, you must provide all three arguments.",
+        "location": "L19"
+      },
+      {
+        "text": "After the user confirms those details, remove `--dry-run` to submit the transfer. If the command returns `confirmation_required`, review the returned details with the user and rerun the same command with `-y`.",
+        "location": "L28"
+      },
+      {
+        "text": "JSON dry runs complete without `-y`. They resolve the profile, source financial account, recipient, transfer rail, and confirmation details, but don't create a profile, recipient, approval request, or outbound payment.",
+        "location": "L37"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2557-route",
+          "target_path": "wiki/concepts/stripe-cli.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-cli-pay-send-transfer#December 29, 2026 · pay|pay]] — December 29, 2026 Stripe CLI `pay` command reference for financial-account transfer review, approval and recipient-only Checkout fallback.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-cli-pay-send-transfer-2026-12-29.md",
+    "raw_sha256": "2cd2584efe9932614f29fae1ab434fbae848b68ebb3f1c43bcc94f0273a9359a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2557",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. Concept line 65 is explicitly dated November 7 and remains accurate as historical navigation. The proposed December route resolves to the correct command chapter. Independent review of both complete captures supports the source and both standalone answers. December lines 7–21 distinguish transfer priority, recipient-only fallback, its exceptions and the JSON result indicating no transfer. Lines 23–37 establish user confirmation before submission, conditional use of `-y`, JSON dry runs without confirmation flags and the two approval paths. November lines 7–28 and 57–64 support the earlier instructions and unchanged approval safeguards. The account and currency conditions match December lines 39–52 and 62–63. All five quotes match their stated locations. The separate CLI reference retains broader preview and eligibility context without conflict. No installed version, flag removal, live availability or payment outcome is inferred. The empty local findings are consistent with this review. No durable concept change is needed.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2557-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:45:05+00:00",
+    "job": "S2557",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b105af42c20e62a6e2cd3b38537c90c344d21cac3d83bb82431f30104b4cfcba",
+    "deadline": 165,
+    "bytes": 80028,
+    "thread_sha256": "bd369910d7c8e935ea1c2edc74652928b9f778780cc17ca82010aed66cf0bf87",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26918,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 265,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:21+00:00",
+    "elapsed": 16.471731125144288,
+    "answer": "23df2818da8d5bcfd8853cef360fd96600c280d42921ca5f083af600f7d772d1"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:45:05+00:00",
+    "job": "S2557",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b105af42c20e62a6e2cd3b38537c90c344d21cac3d83bb82431f30104b4cfcba",
+    "deadline": 165,
+    "bytes": 80028,
+    "thread_sha256": "bd369910d7c8e935ea1c2edc74652928b9f778780cc17ca82010aed66cf0bf87",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26918,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 265,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:21+00:00",
+    "elapsed": 16.471731125144288,
+    "answer": "23df2818da8d5bcfd8853cef360fd96600c280d42921ca5f083af600f7d772d1"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2557",
+    "attempt": 1,
+    "at": "2026-12-30T14:45:21+00:00",
+    "topic": "wiki/concepts/stripe-cli.md",
+    "comparison": "231fc179c24eb90c532340d0ff71640f71b8bb9a80ead4ed49f4a5c21ac9fce1",
+    "review": "23df2818da8d5bcfd8853cef360fd96600c280d42921ca5f083af600f7d772d1",
+    "reason": "Topic clear. Concept line 65 is explicitly dated November 7 and remains accurate as historical navigation. The proposed December route resolves to the correct command chapter. Independent review of both complete captures supports the source and both standalone answers. December lines 7–21 distinguish transfer priority, recipient-only fallback, its exceptions and the JSON result indicating no transfer. Lines 23–37 establish user confirmation before submission, conditional use of `-y`, JSON dry runs without confirmation flags and the two approval paths. November lines 7–28 and 57–64 support the earlier instructions and unchanged approval safeguards. The account and currency conditions match December lines 39–52 and 62–63. All five quotes match their stated locations. The separate CLI reference retains broader preview and eligibility context without conflict. No installed version, flag removal, live availability or payment outcome is inferred. The empty local findings are consistent with this review. No durable concept change is needed.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Financial-account transfers, including transfers to bank accounts, take priority. If the sender has no eligible financial account or the recipient isn't configured for transfers, the command returns the recipient's configured payment link, if available. Insufficient funds and currency errors alone don't trigger this fallback."
+      },
+      {
+        "line": 13,
+        "text": "The payment link fallback requires only a recipient. With `--format json`, the result has `status: payment_link_available`, `payment_link_url`, and `transfer_sent: false`."
+      },
+      {
+        "line": 19,
+        "text": "For a new financial-account transfer with `--format json`, you must provide all three arguments."
+      },
+      {
+        "line": 28,
+        "text": "After the user confirms those details, remove `--dry-run` to submit the transfer. If the command returns `confirmation_required`, review the returned details with the user and rerun the same command with `-y`."
+      },
+      {
+        "line": 37,
+        "text": "JSON dry runs complete without `-y`. They resolve the profile, source financial account, recipient, transfer rail, and confirmation details, but don't create a profile, recipient, approval request, or outbound payment."
+      }
+    ],
+    "summary": "`stripe pay` prioritizes financial-account transfers to another business and can return a Checkout payment link without sending money. Agents can complete a JSON dry run without `-y` and must obtain user confirmation before submitting a transfer.",
+    "details": "- Install the plugin with `stripe plugin install pay`. Identify the recipient by Stripe profile handle or network ID. Fees and delivery timing depend on the route (lines 7–11).\n- A new JSON transfer requires the recipient, amount and currency. Interactive users can enter them in the form. The source account must be open, eligible for network transfers and support the selected currency of `usd`, `gbp` or `usdc`. If several accounts qualify, ask the user to choose and rerun JSON with `--financial-account` (lines 19–21, 39–52, 62–63).\n- Agents should verify the active account with `stripe whoami`, ask the user to log in if authentication fails and review with `--format json --dry-run`. Confirm the source account, recipient, amount, currency, fee, delivery timing, internal note and memo with the user. Remove `--dry-run`, explicitly pass the selected account and preserve the exact transfer details. If `confirmation_required` returns, review again before rerunning with `-y` (lines 23–28, 37).\n- For `approval_required` with `approval_url` and `next_step.command`, wait for user confirmation of approval and run the exact returned command. A resume checks once. If pending, return the link and wait. Resumable requests expire after five minutes. Rejection or expiry sends nothing. Never reuse the approval ID and restart review only on explicit user request. With `approvals_dashboard_url` and no `next_step`, Stripe sends automatically after approval. Do not rerun or poll (lines 30–35).\n- If the sender lacks an eligible account or the recipient lacks transfer setup, the recipient's configured payment link can be returned when available. Insufficient funds or currency errors alone do not qualify. Only the recipient is needed. JSON returns `status: payment_link_available`, `payment_link_url` and `transfer_sent: false`. A dry run can return the same URL. Neither opening it nor using `-y` pays. The user must enter the amount, check the currency and complete Checkout because transfer arguments do not carry over (lines 11–15).",
+    "change": "November 7, 2026 described an instant transfer, required all three arguments with `--agent` or `--json` and instructed agents to review `confirmation_required` before rerunning with `--yes`. Completing an agent dry run also used `--yes` (lines 7–19, 28, 37–44, 57–64). December 29, 2026 makes fees and timing route-dependent, documents the recipient-only Checkout fallback and distinguishes its no-transfer JSON result from a submitted transfer (lines 7–15, 46–52). Agents now review with `--format json --dry-run` without `-y`, obtain user confirmation and remove `--dry-run` to submit. They add `-y` only if `confirmation_required` returns. JSON runs with multiple eligible source accounts require the user's choice and an explicit account on rerun (lines 19–28, 37, 65–72). The two approval paths and five-minute resumable expiry remain unchanged (November lines 21–26, December lines 30–35). The revised reference does not establish removal of the earlier flags or a particular installed version's behavior.",
+    "locator": "December 29, 2026, `pay` lines 7–41, `Arguments` lines 43–52, `Flags` lines 54–87 and `Examples` lines 89–126.",
+    "caption": "December 29, 2026 Stripe CLI `pay` command reference for financial-account transfer review, approval and recipient-only Checkout fallback.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 `stripe pay` guide documents sending money to another business by Stripe profile handle or network ID. Install the pay plugin. For a transfer, the sender needs an open financial account eligible for network transfers that supports the selected currency of `usd`, `gbp` or `usdc`. Interactive users can enter details in the form. A new `--format json` transfer requires recipient, amount and currency. One eligible account is selected automatically. With several, JSON callers must ask the user to choose and rerun with `--financial-account` (lines 7–11, 19–21, 39–52, 62–63). Agents verify the active account with `stripe whoami`, request login if authentication fails and review the exact transfer details, fees, timing, note and memo with the user using `--format json --dry-run`. This creates no approval request or outbound payment and needs no `-y`. After user confirmation, explicitly pass the selected account and remove `--dry-run` to submit. Review again and rerun with `-y` if `confirmation_required` returns (lines 23–28, 37). For `approval_required`, follow the exact returned resume command after confirmed approval or, for a Dashboard URL without `next_step`, let Stripe send automatically after approval without rerunning or polling. Resumable approvals expire after five minutes. Rejection or expiry sends nothing and the approval ID cannot be reused (lines 30–35). If the sender lacks an eligible account or the recipient lacks transfer setup, only a recipient is needed to return an available configured payment link. Insufficient funds or currency errors alone do not trigger it. `status: payment_link_available`, `payment_link_url` and `transfer_sent: false` mean no transfer was sent. Returning or opening the URL or using `-y` does not pay. The user enters the amount, checks the currency and completes Checkout (lines 11–15). The command page does not establish live eligibility or a CLI version.",
+      "On November 7, 2026, `pay` described an instant financial-account transfer. `--agent` or `--json` required recipient, amount and currency and returned `confirmation_required` before sending. Agents reviewed the details with the user before rerunning with `--yes` and the exact source account. Completing an agent dry run also used `--yes` (lines 7–19, 28, 37–44, 57–64). On December 29, 2026, fees and timing depend on the route. Financial-account transfers take priority. If the sender lacks an eligible account or the recipient lacks transfer setup, a configured payment link can be returned using only the recipient. Insufficient funds or currency errors alone do not trigger fallback. JSON reports `payment_link_available` and `transfer_sent: false` with the URL. Transfer arguments do not carry over. The user must enter the amount, verify the currency and complete Checkout. Opening the URL or passing `-y` does not pay (lines 7–15). New JSON transfers still require all three arguments. With several eligible accounts, ask the user to choose and rerun with the selected account. `--format json --dry-run` completes without `-y` and creates no approval request or outbound payment. After user review and confirmation, explicitly pass the selected source account and remove `--dry-run` to submit. Review again and add `-y` only if `confirmation_required` returns (lines 19–28, 37, 46–52, 65–72). Both dates distinguish exact-command resumption after confirmed approval from automatic sending after Dashboard approval without `next_step`. Resumable requests still expire after five minutes, and rejection or expiry sends nothing (November lines 21–26, December lines 30–35). The edits do not establish that earlier flags stopped working, identify a release version or confirm live rollout."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:44:19+00:00",
+    "job": "S2557",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "55251566bf9c8be069ec42cb8b39ef65c86e95ef8ebbebac874579954d0ad187",
+    "deadline": 165,
+    "bytes": 67038,
+    "thread_sha256": "625dd904a99ae3396b4646589d8b2e6dc456f375bad0747cc3f5b75e272c056c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23876,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1874,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:05+00:00",
+    "elapsed": 45.20412995899096,
+    "answer": "344b2329c986dfac02d6a16f43c8e5e28604ba307c7fb53babe9681e4acad493"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:44:19+00:00",
+    "job": "S2557",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "55251566bf9c8be069ec42cb8b39ef65c86e95ef8ebbebac874579954d0ad187",
+    "deadline": 165,
+    "bytes": 67038,
+    "thread_sha256": "625dd904a99ae3396b4646589d8b2e6dc456f375bad0747cc3f5b75e272c056c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23876,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1874,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:05+00:00",
+    "elapsed": 45.20412995899096,
+    "answer": "344b2329c986dfac02d6a16f43c8e5e28604ba307c7fb53babe9681e4acad493"
+  },
+  "source/approved.json": {
+    "job": "S2557",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2557",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — pay\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-cli]\ncanonical_url: \"https://docs.stripe.com/cli/pay/send-transfer\"\nraw_files:\n  - \"stripe-cli-pay-send-transfer-2026-12-29.md\"\n  - \"stripe-cli-pay-send-transfer-2026-11-07.md\"\n---\n\n## December 29, 2026 · pay\n\n`stripe pay` prioritizes financial-account transfers to another business and can return a Checkout payment link without sending money. Agents can complete a JSON dry run without `-y` and must obtain user confirmation before submitting a transfer.\n\n- Install the plugin with `stripe plugin install pay`. Identify the recipient by Stripe profile handle or network ID. Fees and delivery timing depend on the route (lines 7–11).\n- A new JSON transfer requires the recipient, amount and currency. Interactive users can enter them in the form. The source account must be open, eligible for network transfers and support the selected currency of `usd`, `gbp` or `usdc`. If several accounts qualify, ask the user to choose and rerun JSON with `--financial-account` (lines 19–21, 39–52, 62–63).\n- Agents should verify the active account with `stripe whoami`, ask the user to log in if authentication fails and review with `--format json --dry-run`. Confirm the source account, recipient, amount, currency, fee, delivery timing, internal note and memo with the user. Remove `--dry-run`, explicitly pass the selected account and preserve the exact transfer details. If `confirmation_required` returns, review again before rerunning with `-y` (lines 23–28, 37).\n- For `approval_required` with `approval_url` and `next_step.command`, wait for user confirmation of approval and run the exact returned command. A resume checks once. If pending, return the link and wait. Resumable requests expire after five minutes. Rejection or expiry sends nothing. Never reuse the approval ID and restart review only on explicit user request. With `approvals_dashboard_url` and no `next_step`, Stripe sends automatically after approval. Do not rerun or poll (lines 30–35).\n- If the sender lacks an eligible account or the recipient lacks transfer setup, the recipient's configured payment link can be returned when available. Insufficient funds or currency errors alone do not qualify. Only the recipient is needed. JSON returns `status: payment_link_available`, `payment_link_url` and `transfer_sent: false`. A dry run can return the same URL. Neither opening it nor using `-y` pays. The user must enter the amount, check the currency and complete Checkout because transfer arguments do not carry over (lines 11–15).\n\nNovember 7, 2026 described an instant transfer, required all three arguments with `--agent` or `--json` and instructed agents to review `confirmation_required` before rerunning with `--yes`. Completing an agent dry run also used `--yes` (lines 7–19, 28, 37–44, 57–64). December 29, 2026 makes fees and timing route-dependent, documents the recipient-only Checkout fallback and distinguishes its no-transfer JSON result from a submitted transfer (lines 7–15, 46–52). Agents now review with `--format json --dry-run` without `-y`, obtain user confirmation and remove `--dry-run` to submit. They add `-y` only if `confirmation_required` returns. JSON runs with multiple eligible source accounts require the user's choice and an explicit account on rerun (lines 19–28, 37, 65–72). The two approval paths and five-minute resumable expiry remain unchanged (November lines 21–26, December lines 30–35). The revised reference does not establish removal of the earlier flags or a particular installed version's behavior.\n\nEvidence — [[raw/stripe-cli-pay-send-transfer-2026-12-29|pay, December 29]] · December 29, 2026, `pay` lines 7–41, `Arguments` lines 43–52, `Flags` lines 54–87 and `Examples` lines 89–126.\n\n## Related\n\n[[stripe]] · [[stripe-cli]]\n\n## Raw Sources\n\n- [[raw/stripe-cli-pay-send-transfer-2026-12-29|December 29, 2026 · pay]]\n\n- [[raw/stripe-cli-pay-send-transfer-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+      "quotes": [
+        {
+          "text": "Financial-account transfers, including transfers to bank accounts, take priority. If the sender has no eligible financial account or the recipient isn't configured for transfers, the command returns the recipient's configured payment link, if available. Insufficient funds and currency errors alone don't trigger this fallback.",
+          "location": "L11"
+        },
+        {
+          "text": "The payment link fallback requires only a recipient. With `--format json`, the result has `status: payment_link_available`, `payment_link_url`, and `transfer_sent: false`.",
+          "location": "L13"
+        },
+        {
+          "text": "For a new financial-account transfer with `--format json`, you must provide all three arguments.",
+          "location": "L19"
+        },
+        {
+          "text": "After the user confirms those details, remove `--dry-run` to submit the transfer. If the command returns `confirmation_required`, review the returned details with the user and rerun the same command with `-y`.",
+          "location": "L28"
+        },
+        {
+          "text": "JSON dry runs complete without `-y`. They resolve the profile, source financial account, recipient, transfer rail, and confirmation details, but don't create a profile, recipient, approval request, or outbound payment.",
+          "location": "L37"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2557-route",
+            "target_path": "wiki/concepts/stripe-cli.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-cli-pay-send-transfer#December 29, 2026 · pay|pay]] — December 29, 2026 Stripe CLI `pay` command reference for financial-account transfer review, approval and recipient-only Checkout fallback.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-cli-pay-send-transfer-2026-12-29.md",
+      "raw_sha256": "2cd2584efe9932614f29fae1ab434fbae848b68ebb3f1c43bcc94f0273a9359a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Financial-account transfers, including transfers to bank accounts, take priority. If the sender has no eligible financial account or the recipient isn't configured for transfers, the command returns the recipient's configured payment link, if available. Insufficient funds and currency errors alone don't trigger this fallback."
+        },
+        {
+          "line": 13,
+          "text": "The payment link fallback requires only a recipient. With `--format json`, the result has `status: payment_link_available`, `payment_link_url`, and `transfer_sent: false`."
+        },
+        {
+          "line": 19,
+          "text": "For a new financial-account transfer with `--format json`, you must provide all three arguments."
+        },
+        {
+          "line": 28,
+          "text": "After the user confirms those details, remove `--dry-run` to submit the transfer. If the command returns `confirmation_required`, review the returned details with the user and rerun the same command with `-y`."
+        },
+        {
+          "line": 37,
+          "text": "JSON dry runs complete without `-y`. They resolve the profile, source financial account, recipient, transfer rail, and confirmation details, but don't create a profile, recipient, approval request, or outbound payment."
+        }
+      ],
+      "summary": "`stripe pay` prioritizes financial-account transfers to another business and can return a Checkout payment link without sending money. Agents can complete a JSON dry run without `-y` and must obtain user confirmation before submitting a transfer.",
+      "details": "- Install the plugin with `stripe plugin install pay`. Identify the recipient by Stripe profile handle or network ID. Fees and delivery timing depend on the route (lines 7–11).\n- A new JSON transfer requires the recipient, amount and currency. Interactive users can enter them in the form. The source account must be open, eligible for network transfers and support the selected currency of `usd`, `gbp` or `usdc`. If several accounts qualify, ask the user to choose and rerun JSON with `--financial-account` (lines 19–21, 39–52, 62–63).\n- Agents should verify the active account with `stripe whoami`, ask the user to log in if authentication fails and review with `--format json --dry-run`. Confirm the source account, recipient, amount, currency, fee, delivery timing, internal note and memo with the user. Remove `--dry-run`, explicitly pass the selected account and preserve the exact transfer details. If `confirmation_required` returns, review again before rerunning with `-y` (lines 23–28, 37).\n- For `approval_required` with `approval_url` and `next_step.command`, wait for user confirmation of approval and run the exact returned command. A resume checks once. If pending, return the link and wait. Resumable requests expire after five minutes. Rejection or expiry sends nothing. Never reuse the approval ID and restart review only on explicit user request. With `approvals_dashboard_url` and no `next_step`, Stripe sends automatically after approval. Do not rerun or poll (lines 30–35).\n- If the sender lacks an eligible account or the recipient lacks transfer setup, the recipient's configured payment link can be returned when available. Insufficient funds or currency errors alone do not qualify. Only the recipient is needed. JSON returns `status: payment_link_available`, `payment_link_url` and `transfer_sent: false`. A dry run can return the same URL. Neither opening it nor using `-y` pays. The user must enter the amount, check the currency and complete Checkout because transfer arguments do not carry over (lines 11–15).",
+      "change": "November 7, 2026 described an instant transfer, required all three arguments with `--agent` or `--json` and instructed agents to review `confirmation_required` before rerunning with `--yes`. Completing an agent dry run also used `--yes` (lines 7–19, 28, 37–44, 57–64). December 29, 2026 makes fees and timing route-dependent, documents the recipient-only Checkout fallback and distinguishes its no-transfer JSON result from a submitted transfer (lines 7–15, 46–52). Agents now review with `--format json --dry-run` without `-y`, obtain user confirmation and remove `--dry-run` to submit. They add `-y` only if `confirmation_required` returns. JSON runs with multiple eligible source accounts require the user's choice and an explicit account on rerun (lines 19–28, 37, 65–72). The two approval paths and five-minute resumable expiry remain unchanged (November lines 21–26, December lines 30–35). The revised reference does not establish removal of the earlier flags or a particular installed version's behavior.",
+      "locator": "December 29, 2026, `pay` lines 7–41, `Arguments` lines 43–52, `Flags` lines 54–87 and `Examples` lines 89–126.",
+      "caption": "December 29, 2026 Stripe CLI `pay` command reference for financial-account transfer review, approval and recipient-only Checkout fallback.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 `stripe pay` guide documents sending money to another business by Stripe profile handle or network ID. Install the pay plugin. For a transfer, the sender needs an open financial account eligible for network transfers that supports the selected currency of `usd`, `gbp` or `usdc`. Interactive users can enter details in the form. A new `--format json` transfer requires recipient, amount and currency. One eligible account is selected automatically. With several, JSON callers must ask the user to choose and rerun with `--financial-account` (lines 7–11, 19–21, 39–52, 62–63). Agents verify the active account with `stripe whoami`, request login if authentication fails and review the exact transfer details, fees, timing, note and memo with the user using `--format json --dry-run`. This creates no approval request or outbound payment and needs no `-y`. After user confirmation, explicitly pass the selected account and remove `--dry-run` to submit. Review again and rerun with `-y` if `confirmation_required` returns (lines 23–28, 37). For `approval_required`, follow the exact returned resume command after confirmed approval or, for a Dashboard URL without `next_step`, let Stripe send automatically after approval without rerunning or polling. Resumable approvals expire after five minutes. Rejection or expiry sends nothing and the approval ID cannot be reused (lines 30–35). If the sender lacks an eligible account or the recipient lacks transfer setup, only a recipient is needed to return an available configured payment link. Insufficient funds or currency errors alone do not trigger it. `status: payment_link_available`, `payment_link_url` and `transfer_sent: false` mean no transfer was sent. Returning or opening the URL or using `-y` does not pay. The user enters the amount, checks the currency and completes Checkout (lines 11–15). The command page does not establish live eligibility or a CLI version.",
+        "On November 7, 2026, `pay` described an instant financial-account transfer. `--agent` or `--json` required recipient, amount and currency and returned `confirmation_required` before sending. Agents reviewed the details with the user before rerunning with `--yes` and the exact source account. Completing an agent dry run also used `--yes` (lines 7–19, 28, 37–44, 57–64). On December 29, 2026, fees and timing depend on the route. Financial-account transfers take priority. If the sender lacks an eligible account or the recipient lacks transfer setup, a configured payment link can be returned using only the recipient. Insufficient funds or currency errors alone do not trigger fallback. JSON reports `payment_link_available` and `transfer_sent: false` with the URL. Transfer arguments do not carry over. The user must enter the amount, verify the currency and complete Checkout. Opening the URL or passing `-y` does not pay (lines 7–15). New JSON transfers still require all three arguments. With several eligible accounts, ask the user to choose and rerun with the selected account. `--format json --dry-run` completes without `-y` and creates no approval request or outbound payment. After user review and confirmation, explicitly pass the selected source account and remove `--dry-run` to submit. Review again and add `-y` only if `confirmation_required` returns (lines 19–28, 37, 46–52, 65–72). Both dates distinguish exact-command resumption after confirmed approval from automatic sending after Dashboard approval without `next_step`. Resumable requests still expire after five minutes, and rejection or expiry sends nothing (November lines 21–26, December lines 30–35). The edits do not establish that earlier flags stopped working, identify a release version or confirm live rollout."
+      ]
+    },
+    "review": {
+      "job_id": "S2557",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. Concept line 65 is explicitly dated November 7 and remains accurate as historical navigation. The proposed December route resolves to the correct command chapter. Independent review of both complete captures supports the source and both standalone answers. December lines 7–21 distinguish transfer priority, recipient-only fallback, its exceptions and the JSON result indicating no transfer. Lines 23–37 establish user confirmation before submission, conditional use of `-y`, JSON dry runs without confirmation flags and the two approval paths. November lines 7–28 and 57–64 support the earlier instructions and unchanged approval safeguards. The account and currency conditions match December lines 39–52 and 62–63. All five quotes match their stated locations. The separate CLI reference retains broader preview and eligibility context without conflict. No installed version, flag removal, live availability or payment outcome is inferred. The empty local findings are consistent with this review. No durable concept change is needed.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2557-route"
+      ]
+    },
+    "review_sha256": "23df2818da8d5bcfd8853cef360fd96600c280d42921ca5f083af600f7d772d1",
+    "worker_sha256": "344b2329c986dfac02d6a16f43c8e5e28604ba307c7fb53babe9681e4acad493",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S2557",
+      "stage": "classification",
+      "raw_sha256": "2cd2584efe9932614f29fae1ab434fbae848b68ebb3f1c43bcc94f0273a9359a",
+      "result_sha256": "46fb620fc7155727f54e1ba15613b762a508de0c7e66fc33790cbfe9377f2cfe",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S2557",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Guides and other docs",
+    "section": "cli",
+    "title": "pay",
+    "reason": "Guide prose, table or implementation changes beyond repeated definitions and formatting. Compare the dated instructions.",
+    "source_match": "Link only",
+    "review_step": "Check whether this navigation item now warrants a factual source.",
+    "canonical_url": "https://docs.stripe.com/cli/pay/send-transfer",
+    "raw_path": "raw/stripe-cli-pay-send-transfer-2026-12-29.md",
+    "current_line": "7",
+    "prior_raw": "raw/stripe-cli-pay-send-transfer-2026-11-07.md",
+    "prior_line": "7",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/909952c69becc512441ca1ea/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "wiki/stripe-index.md | wiki/sources/source-stripe-cli-reference.md",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "2cd2584efe9932614f29fae1ab434fbae848b68ebb3f1c43bcc94f0273a9359a",
+    "prior_sha256": "10d481ba72ac9724d273dabc2b12f1e6fd2de9dc9f219df640245eb33e610b96",
+    "diff_sha256": "e5f87c5292310af143b56edbb606b8e67d225d7700b278f8321d925c75c411fa",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "b001b9a3f93e7695c477d42d3f7bb2c8353f9d3c19f9ae66fc32689463eb72eb",
+    "job_id": "S2557",
+    "source_target": "wiki/sources/source-stripe-cli-pay-send-transfer.md",
+    "concept": "stripe-cli",
+    "concept_path": "wiki/concepts/stripe-cli.md",
+    "questions": [
+      "For “pay”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “pay”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 88,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [
+      "wiki/sources/source-stripe-cli-reference.md"
+    ],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The dedicated source and Stripe CLI concept are appropriate. The existing December 29 reference covers the general workflow but omits consequential recipient-only fallback, JSON result and dry-run instructions. Both answers accurately distinguish the dated guidance, preserve the transfer and Checkout conditions, and avoid inferring installed behavior or payment success. All three quotes match the current capture at the stated lines. No local findings or material conflicts remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-30T14:36:58+00:00",
+    "job": "S2557",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "828ee7dbcb8a0167484bb97bbe5a9ad68c34efbd5bdf96c12d22d7c64f506a25",
+    "deadline": 165,
+    "bytes": 69752,
+    "thread_sha256": "ec9b1df589109621cd404fddf4c7d95c221a12f193f12a67c8e6f7bb1b62d247",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24412,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 130,
+      "reasoning_output_tokens": 32
+    },
+    "end": "2026-12-30T14:37:09+00:00",
+    "elapsed": 11.172987000085413,
+    "answer": "a883350c0768336aad364af593fe17bff9f3d88313acffba80e9f9649b6369f3"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:36:58+00:00",
+    "job": "S2557",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "828ee7dbcb8a0167484bb97bbe5a9ad68c34efbd5bdf96c12d22d7c64f506a25",
+    "deadline": 165,
+    "bytes": 69752,
+    "thread_sha256": "ec9b1df589109621cd404fddf4c7d95c221a12f193f12a67c8e6f7bb1b62d247",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24412,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 130,
+      "reasoning_output_tokens": 32
+    },
+    "end": "2026-12-30T14:37:09+00:00",
+    "elapsed": 11.172987000085413,
+    "answer": "a883350c0768336aad364af593fe17bff9f3d88313acffba80e9f9649b6369f3"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December 29 chapter of wiki/sources/source-stripe-cli-reference.md, lines 20–23 and 29, already covers transfer eligibility, review, approval and Checkout fallback. It omits the recipient-only fallback input, the JSON result that explicitly reports no transfer, and the distinction between completing a JSON dry run without confirmation and submitting a transfer. These affect how scripts interpret results and avoid unintended payments. The November 7 raw link in wiki/concepts/stripe-cli.md under Checkout-Relevant Workflows, line 65, cannot supply the revised instructions. The proposed dedicated source and Stripe CLI concept are suitable.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 13,
+        "text": "The payment link fallback requires only a recipient."
+      },
+      {
+        "line": 15,
+        "text": "A `--dry-run` can return the same URL without sending money."
+      },
+      {
+        "line": 37,
+        "text": "JSON dry runs complete without `-y`."
+      }
+    ],
+    "q1": "The December 29, 2026 command guide documents installing the pay plugin and sending money to another business by Stripe profile handle or network ID. Fees and timing depend on the route. Financial-account transfers, including transfers to bank accounts, take priority (lines 7–11). The sender needs an open account eligible for network transfers that supports the selected currency, `usd`, `gbp` or `usdc` (lines 39, 52 and 62–63). Interactive users can enter the recipient, amount and currency in the form. A new JSON transfer requires all three. A single eligible account is selected automatically. With multiple accounts, ask the user to choose and rerun JSON with `--financial-account` (lines 19–21). Agents and scripts should verify the active account with `stripe whoami`, ask the user to log in if authentication fails, and review with `--format json --dry-run`. Review the source, recipient, amount, currency, fee, timing, internal note and memo with the user. After confirmation, remove `--dry-run`, explicitly pass the selected source and preserve the exact transfer details. If `confirmation_required` returns, review again before rerunning with `-y` (lines 25–28). For `approval_url` with `next_step.command`, wait for the user to confirm approval and run that exact command. A resume checks once. If pending, return the link and wait. Resumable requests expire after five minutes. Expiry or rejection sends nothing. Never reuse the approval ID and restart review only on explicit request. With `approvals_dashboard_url` and no `next_step`, Stripe sends automatically after approval. Do not rerun or poll (lines 30–35). If the sender lacks an eligible account or the recipient lacks transfer setup, the command can return the recipient’s configured payment link when available. Insufficient funds or currency errors alone do not trigger fallback. Only the recipient is needed. JSON reports `payment_link_available`, `payment_link_url` and `transfer_sent: false`. Give the user the URL to enter the amount, check currency and complete Checkout. Transfer arguments do not carry over. Opening or returning the URL does not confirm payment, and `-y` cannot pay the link (lines 11–15).",
+    "q2": "On November 7, 2026, the guide described an instant financial-account transfer. It required recipient, amount and currency with `--agent` or `--json`, described `confirmation_required` before sending and directed agents to rerun with `--yes` after user review. Completing an agent dry run also involved a second run with `--yes` (lines 7–19, 28 and 60–64). On December 29, 2026, the guide adds plugin installation, makes fees and timing route-dependent and prioritizes financial-account transfers, including bank destinations. If the sender lacks an eligible account or the recipient lacks transfer setup, an available configured payment link needs only the recipient. Insufficient funds or currency errors alone do not qualify. Even a dry run can return the URL with no money sent. The user must enter the amount, check currency and complete Checkout separately. Neither opening the URL nor using `-y` establishes payment (lines 7–15). For new financial-account transfers, `--format json` still requires all three arguments. Multiple eligible accounts require user selection and a rerun with the chosen source (lines 19–21). JSON review now uses `--dry-run` without `-y` and creates no profile, recipient, approval request or outbound payment. After user confirmation, submit by removing `--dry-run` and explicitly passing the reviewed source. Review again and rerun with `-y` only if `confirmation_required` returns (lines 25–28, 37 and 65–72). The two approval paths and five-minute resumable expiry remain unchanged (November 7 lines 21–26 and December 29 lines 30–35). The revised instructions do not establish that older flags stopped working, that any installed version implements the changes or that a payment succeeded."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-30T14:36:02+00:00",
+    "job": "S2557",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "446a5d695edb32c752baced0c821e28aa188290607a04393596fc546f2370cbd",
+    "deadline": 165,
+    "bytes": 63616,
+    "thread_sha256": "c088dfefa4bdd97f44fcf32f146e741ea4adf52a69b59542104062700ada0652",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23060,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1054,
+      "reasoning_output_tokens": 4
+    },
+    "end": "2026-12-30T14:36:58+00:00",
+    "elapsed": 56.296116416109726,
+    "answer": "46fb620fc7155727f54e1ba15613b762a508de0c7e66fc33790cbfe9377f2cfe"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-30T14:36:02+00:00",
+    "job": "S2557",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "446a5d695edb32c752baced0c821e28aa188290607a04393596fc546f2370cbd",
+    "deadline": 165,
+    "bytes": 63616,
+    "thread_sha256": "c088dfefa4bdd97f44fcf32f146e741ea4adf52a69b59542104062700ada0652",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23060,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1054,
+      "reasoning_output_tokens": 4
+    },
+    "end": "2026-12-30T14:36:58+00:00",
+    "elapsed": 56.296116416109726,
+    "answer": "46fb620fc7155727f54e1ba15613b762a508de0c7e66fc33790cbfe9377f2cfe"
+  },
+  "triage/approved.json": {
+    "id": "S2557",
+    "attempt": 1,
+    "worker": "46fb620fc7155727f54e1ba15613b762a508de0c7e66fc33790cbfe9377f2cfe",
+    "reviewer": "a883350c0768336aad364af593fe17bff9f3d88313acffba80e9f9649b6369f3",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The December 29 chapter of wiki/sources/source-stripe-cli-reference.md, lines 20–23 and 29, already covers transfer eligibility, review, approval and Checkout fallback. It omits the recipient-only fallback input, the JSON result that explicitly reports no transfer, and the distinction between completing a JSON dry run without confirmation and submitting a transfer. These affect how scripts interpret results and avoid unintended payments. The November 7 raw link in wiki/concepts/stripe-cli.md under Checkout-Relevant Workflows, line 65, cannot supply the revised instructions. The proposed dedicated source and Stripe CLI concept are suitable.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 13,
+          "text": "The payment link fallback requires only a recipient."
+        },
+        {
+          "line": 15,
+          "text": "A `--dry-run` can return the same URL without sending money."
+        },
+        {
+          "line": 37,
+          "text": "JSON dry runs complete without `-y`."
+        }
+      ],
+      "q1": "The December 29, 2026 command guide documents installing the pay plugin and sending money to another business by Stripe profile handle or network ID. Fees and timing depend on the route. Financial-account transfers, including transfers to bank accounts, take priority (lines 7–11). The sender needs an open account eligible for network transfers that supports the selected currency, `usd`, `gbp` or `usdc` (lines 39, 52 and 62–63). Interactive users can enter the recipient, amount and currency in the form. A new JSON transfer requires all three. A single eligible account is selected automatically. With multiple accounts, ask the user to choose and rerun JSON with `--financial-account` (lines 19–21). Agents and scripts should verify the active account with `stripe whoami`, ask the user to log in if authentication fails, and review with `--format json --dry-run`. Review the source, recipient, amount, currency, fee, timing, internal note and memo with the user. After confirmation, remove `--dry-run`, explicitly pass the selected source and preserve the exact transfer details. If `confirmation_required` returns, review again before rerunning with `-y` (lines 25–28). For `approval_url` with `next_step.command`, wait for the user to confirm approval and run that exact command. A resume checks once. If pending, return the link and wait. Resumable requests expire after five minutes. Expiry or rejection sends nothing. Never reuse the approval ID and restart review only on explicit request. With `approvals_dashboard_url` and no `next_step`, Stripe sends automatically after approval. Do not rerun or poll (lines 30–35). If the sender lacks an eligible account or the recipient lacks transfer setup, the command can return the recipient’s configured payment link when available. Insufficient funds or currency errors alone do not trigger fallback. Only the recipient is needed. JSON reports `payment_link_available`, `payment_link_url` and `transfer_sent: false`. Give the user the URL to enter the amount, check currency and complete Checkout. Transfer arguments do not carry over. Opening or returning the URL does not confirm payment, and `-y` cannot pay the link (lines 11–15).",
+      "q2": "On November 7, 2026, the guide described an instant financial-account transfer. It required recipient, amount and currency with `--agent` or `--json`, described `confirmation_required` before sending and directed agents to rerun with `--yes` after user review. Completing an agent dry run also involved a second run with `--yes` (lines 7–19, 28 and 60–64). On December 29, 2026, the guide adds plugin installation, makes fees and timing route-dependent and prioritizes financial-account transfers, including bank destinations. If the sender lacks an eligible account or the recipient lacks transfer setup, an available configured payment link needs only the recipient. Insufficient funds or currency errors alone do not qualify. Even a dry run can return the URL with no money sent. The user must enter the amount, check currency and complete Checkout separately. Neither opening the URL nor using `-y` establishes payment (lines 7–15). For new financial-account transfers, `--format json` still requires all three arguments. Multiple eligible accounts require user selection and a rerun with the chosen source (lines 19–21). JSON review now uses `--dry-run` without `-y` and creates no profile, recipient, approval request or outbound payment. After user confirmation, submit by removing `--dry-run` and explicitly passing the reviewed source. Review again and rerun with `-y` only if `confirmation_required` returns (lines 25–28, 37 and 65–72). The two approval paths and five-minute resumable expiry remain unchanged (November 7 lines 21–26 and December 29 lines 30–35). The revised instructions do not establish that older flags stopped working, that any installed version implements the changes or that a payment succeeded."
+    }
+  }
+}

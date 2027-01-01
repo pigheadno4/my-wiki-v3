@@ -1,0 +1,65 @@
+--- raw/stripe-payments-gift-cards-2026-11-07.md
++++ raw/stripe-payments-gift-cards-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Learn about closed-loop gift cards, a stored-value payment method.
+ 
+-> Request access to the Gift card private preview by contacting your Account Executive or by sending an email to [terminal-gift-cards@stripe.com](mailto:terminal-gift-cards@stripe.com) with the following information:
++> You must have an existing relationship with a supported third-party gift card provider to use this integration. Contact your Account Executive or email [terminal-gift-cards@stripe.com](mailto:terminal-gift-cards@stripe.com) to discuss eligibility for the gift card private preview. Include the following information:
+ > 
+ > - Use case for in-person and/or online gift card acceptance
+ > - Terminal device and integration type
+@@ -30,7 +30,7 @@
+ 
+ - **Supported gift card providers**
+ 
+-  [SVS](https://www.storedvalue.com/) (Stored Value Solutions)
++  [SVS](https://www.storedvalue.com/) (Stored Value Solutions) and [Fiserv ValueLink](https://merchants.fiserv.com/)
+ 
+ - **Recurring payments**
+ 
+@@ -106,15 +106,16 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d amount=3000 \
+   -d currency=usd \
+   -d "allowed_payment_method_types[]=gift_card" \
+-  -d "on_behalf_of=acct_..." \
+-  -d "transfer_data[destination]=acct_..." \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d application_fee_amount=100 \
+   -d "payment_method_options[gift_card][ignore_transfer_data]=yes" \
+-  -d "payment_method_options[gift_card][ignore_application_fee]=yes"
++  -d "payment_method_options[gift_card][ignore_application_fee]=yes" \
++  -d "payment_method_options[gift_card][request_partial_authorization]=if_available"
+ ```
+ 
+ ## Disputes 
+@@ -143,9 +144,16 @@
+ ### SVS (Stored Value Solutions)
+ 
+ - Balance checks on inactive cards return a successful operation with a zero balance. All other operations on inactive cards fail with the `card_not_activated` decline code.
+-- Payments will always authorize for the available balance on the card if the amount of the payment is greater than the remaining balance. Always set [payment_method_options.gift_card.request_partial_authorization](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-gift_card-request_partial_authorization) to `if_available` when accepting SVS gift cards.
++
++- Payments will always authorize for the available balance on the card if the amount of the payment is greater than the remaining balance. Always set `payment_method_options.gift_card.request_partial_authorization` to `if_available` when accepting SVS gift cards.
++
+ - SVS returns `previous_balance` only for `cashout` operations.
+-- In a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes), the [payment_reference](https://docs.stripe.com/api/payment-record/object.md#payment_record_object-processor_details-svs-payment_reference) on the `PaymentRecord` isn’t unique per transaction.
++
++- In a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes), the `payment_reference` on the `PaymentRecord` isn’t unique per transaction.
++
++### Fiserv ValueLink
++
++- Fiserv ValueLink gift cards don’t support PINs.
+ 
+ ## Error handling 
+ 
+@@ -188,4 +196,4 @@
+ - [Non-payment operations](https://docs.stripe.com/payments/gift-cards/operations.md)
+ - [Accept gift card payments on Terminal](https://docs.stripe.com/terminal/features/gift-cards.md)
+ - [Payment Intents API reference](https://docs.stripe.com/api/payment_intents.md)
+-- [Payment Records API reference](https://docs.stripe.com/api/payment_records.md)+- [Payment Records API reference](https://docs.stripe.com/api/payment-record.md)

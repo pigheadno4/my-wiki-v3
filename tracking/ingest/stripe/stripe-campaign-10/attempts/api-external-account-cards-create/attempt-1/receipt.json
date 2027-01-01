@@ -1,0 +1,78 @@
+{
+  "job_id": "api-external-account-cards-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/external_account_cards/create",
+  "raw_path": "raw/stripe-api-external-account-cards-create-2026-11-07.md",
+  "raw_sha256": "bb3ec27e8be90962aa83655eb9834297b27f5f4a4343a69a79beceef35dacda1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can only specify connected accounts where",
+      "location": "raw/stripe-api-external-account-cards-create-2026-11-07.md:7"
+    },
+    {
+      "text": "To change the default, you should set `default_for_currency` to `true`.",
+      "location": "raw/stripe-api-external-account-cards-create-2026-11-07.md:9"
+    },
+    {
+      "text": "\"funding\": \"credit\",",
+      "location": "raw/stripe-api-external-account-cards-create-2026-11-07.md:41"
+    },
+    {
+      "text": "Stripe will automatically validate the card.",
+      "location": "raw/stripe-api-external-account-cards-create-2026-11-07.md:54"
+    },
+    {
+      "text": "Returns the card object",
+      "location": "raw/stripe-api-external-account-cards-create-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe lookup through provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 549–555, 725–727, and entries at 828 and 859",
+      "finding": "Payouts, Accounts v1 Update, and Card object routes provide context for the distinct external card-create action."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "lines 37–48",
+      "finding": "Explains eligible debit card destinations and points to separate card creation without existing default replacement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "lines 16–24",
+      "finding": "Documents separate external_account attach/replace behavior on Account update."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-cards-object.md",
+      "scope": "lines 16–19",
+      "finding": "Covers external-account card field visibility, available payout methods and failure, but not dedicated creation."
+    }
+  ],
+  "findings": [
+    "Dedicated creation uses /v1/accounts/{id}/external_accounts for connected accounts where requirement_collection=application. Stripe validates the provided token or card details.",
+    "The prose preserves an existing default unless explicitly switched, and the parameter specifies true or first external account in that currency. It does not state deletion of the existing destination.",
+    "The debit-card description and example token differ from the sample response funding=credit. Retain this gap without inferring that credit cards are payout-eligible."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing payout route signals a separate creation API, but choosing the safe dedicated operation and predicting default behavior requires its exact account role and per-currency contract.",
+  "proposed_routing": "Add a reviewed External Account card-creation route beside the separate Accounts update and External-account Card links in Stripe Payouts → Supported Bank Account Types.",
+  "uncertainties": [
+    "The overview speaks of a default destination card, while the parameter describes the first external account for its currency. The capture does not settle mixed bank/card default precedence or credit-card eligibility.",
+    "No specific validation errors or real payout outcome are shown."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/external_account_cards/create describes creating a connected-account debit-card destination only where account.controller.requirement_collection=application, including Custom (raw lines 5-7). The authenticated POST /v1/accounts/{id}/external_accounts example sends a debit token with Stripe-Version 2026-10-28.endive (raw lines 11-18). The required account ID and external_account token or card-details object are documented, with automatic card validation (raw lines 51-56). The overview says an existing destination-card default is unchanged unless default_for_currency is set true. The parameter says true or the first external account in that currency becomes the currency default (raw line 9 and raw lines 57-58). The result is a Card object. The example nonetheless shows funding=credit (raw lines 22-48 and raw lines 63-65). The capture does not resolve that inconsistency, mixed card/bank precedence, exact errors or payout eligibility.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/external_account_cards/create. The Stripe index’s Payouts concept explains that a separate creation path avoids Accounts v1 update's default replacement behavior, and its Card object route explains payout methods/failures. Link a reviewed create source from that exact section for the connected-account eligibility and currency-default contract (raw lines 5-9 and raw lines 51-58). The nested input and linked account docs are navigation. Preserve the distinction between the debit description/token and the illustrative credit funding field (raw lines 13-18 and raw line 41), the API version shown and any unresolved eligibility/default precedence. This capture does not establish that this create call deletes the earlier destination or that a payout can execute."
+  }
+}

@@ -1,0 +1,164 @@
+--- raw/stripe-js-custom-checkout-session-object-2026-11-07.md
++++ raw/stripe-js-custom-checkout-session-object-2026-12-29.md
+@@ -72,9 +72,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+       - `durationInMonths`
+-        If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++        If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+     - `percentOff`
+       An integer representing the discount amount as a percentage.
++    - `amountOff`
++      The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+ 
+ - `email`
+   The Customer's email address.
+@@ -88,6 +90,8 @@
+   A list of items the customer is purchasing.
+     - `id`
+       Unique identifier for the object.
++    - `priceId`
++      The ID of the Price or Plan backing the line item.
+     - `subtotal`
+       Total before any discounts or exclusive taxes are applied.
+       - `amount`
+@@ -143,6 +147,8 @@
+       An array of image URLs for the line item. Specify [images](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data-images) on the Product when creating the Checkout Session.
+     - `quantity`
+       The quantity of products being purchased.
++    - `isRemovable`
++      Whether the customer can remove the line item.
+     - `discountAmounts`
+       The amount of discount calculated per discount for this line item.
+       - `amount`
+@@ -160,9 +166,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+         - `durationInMonths`
+-          If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++          If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+       - `percentOff`
+         An integer representing the discount amount as a percentage.
++      - `amountOff`
++        The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+     - `taxAmounts`
+       The amount of tax calculated per tax rate for this line item.
+       - `amount`
+@@ -170,7 +178,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -188,12 +196,11 @@
+ bills the quantity set when adding it to a subscription.
+ `metered` aggregates the total usage based on usage records.
+     - `adjustableQuantity`
+-      Configuration for this item's quantity to be adjusted by the
+-customer during checkout.
++      Configuration for the customer to adjust this item's quantity during Checkout. This value is `null` when the customer can't adjust the quantity.
+       - `maximum`
+-        The maximum quantity the customer can purchase for the Checkout Session.
++        The maximum quantity the customer can purchase.
+       - `minimum`
+-        The minimum quantity the customer can purchase for the Checkout Session.
++        The minimum quantity the customer can purchase.
+ 
+ - `livemode`
+   Has the value `true` if the object exists in live mode or the value `false` if the object exists in a sandbox.
+@@ -309,6 +316,58 @@
+         Four-digit number representing the card's expiration year.
+       - `last4`
+         The last four digits of the card.
++    - `usBankAccount`
++      US bank account details. Present only when `type` is `us_bank_account`; otherwise, this field is omitted.
++      - `accountHolderType`
++        The type of account holder. One of `individual` or `company`.
++      - `accountType`
++        The type of bank account. One of `checking` or `savings`.
++      - `bankName`
++        The name of the bank.
++      - `last4`
++        The last four digits of the bank account number.
++    - `sepaDebit`
++      SEPA Direct Debit details. Present only when `type` is `sepa_debit`; otherwise, this field is omitted.
++      - `bankCode`
++        The bank code of the bank account.
++      - `branchCode`
++        The branch code of the bank account.
++      - `country`
++        The two-letter country code of the bank account ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
++      - `last4`
++        The last four digits of the bank account number.
++    - `bacsDebit`
++      Bacs Direct Debit details. Present only when `type` is `bacs_debit`; otherwise, this field is omitted.
++      - `last4`
++        The last four digits of the bank account number.
++      - `sortCode`
++        The sort code of the bank account.
++    - `auBecsDebit`
++      BECS Direct Debit details. Present only when `type` is `au_becs_debit`; otherwise, this field is omitted.
++      - `bsbNumber`
++        The Bank State Branch (BSB) number of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++    - `nzBankAccount`
++      New Zealand bank account details. Present only when `type` is `nz_bank_account`; otherwise, this field is omitted.
++      - `accountHolderName`
++        The name of the account holder.
++      - `bankCode`
++        The bank code of the bank account.
++      - `bankName`
++        The name of the bank.
++      - `branchCode`
++        The branch code of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++      - `suffix`
++        The suffix of the bank account number.
++    - `cardArt`
++      Card art details. Present only when `type` is `card` and card art is available; otherwise, this field is omitted.
++      - `cardArtUrl`
++        The URL of the card art image.
++      - `programName`
++        The name of the card program associated with the card art.
+ 
+ - `shipping`
+   The selected shipping option, if any.
+@@ -345,7 +404,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -447,7 +506,7 @@
+     - `minorUnitsAmount`
+       An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `inclusive`
+-      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+     - `displayName`
+       A user-facing description of the tax.
+     - `percentage`
+@@ -475,13 +534,13 @@
+       - `minorUnitsAmount`
+         An integer representing the subtotal amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxExclusive`
+-      The sum of all [exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the exclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+         An integer representing the exclusive tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxInclusive`
+-      The sum of all [inclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [inclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the inclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`

@@ -1,0 +1,542 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "3cf28f47d3db7f777f9fc3a35ffa7241777876183c8352dddc3a1b7f8139f733",
+    "decision_checks": {
+      "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate": "2a1c01affae36b070b8a7bd576fdd7247fd081d1e0b00b2ead9b5c1576cb8101",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "application fee",
+          "application_fee_amount"
+        ],
+        [
+          "destination charge",
+          "transfer_data"
+        ],
+        [
+          "refund",
+          "reverse_transfer"
+        ],
+        [
+          "Accept a payment using destination charges"
+        ],
+        [
+          "destination-charges",
+          "destination charges"
+        ],
+        [
+          "Collect application fees"
+        ],
+        [
+          "app-fees",
+          "app fees"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "accept a payment using destination charges": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            18,
+            "## December 2026 documentation"
+          ]
+        ],
+        "destination charge": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            18,
+            "## December 2026 documentation"
+          ]
+        ],
+        "destination-charges": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            18,
+            "## December 2026 documentation"
+          ]
+        ],
+        "application fee": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "collect application fees": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "saas": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2707": {
+          "operation": "Accept a payment using destination charges",
+          "actor_conditions_exceptions_outcome": "The marketplace platform creates a Stripe-hosted Checkout Session server-side in `payment` mode and redirects the customer to the returned URL. It specifies the connected account as the transfer destination, supplies up to 100 line items and a success URL, and may take an application fee. In the illustrated fee flow, the full amount transfers after capture to the connected account’s pending balance before the fee returns to the platform (2026-12-29, lines 19–45). The platform is the default merchant of record and bears Stripe fees, refunds and chargebacks. Subject to stated exceptions, cross-region payments require PaymentIntent `on_behalf_of` to designate the connected account as settlement merchant. Using it requires both `recipient` and `merchant` configurations, although the example omits it (lines 9–17, 27–38). The event table treats `checkout.session.completed` as authorization despite broader prose. Some methods take 2–14 days to confirm. Use server-side webhooks and fulfill delayed payments on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed` (lines 63–77).",
+          "dated_comparison": "For marketplace destination charges through Stripe-hosted Checkout, the 2026-11-07 table called `payment_intent_data[application_fee_amount]` `Required for Connect` and described an embedded form (lines 19, 43–45). The 2026-12-29 table marks the fee optional and says items appear on the Stripe-hosted checkout page (lines 19, 43–45). Both captures require a transfer destination, line items capped at 100 and a success URL, and describe the same post-capture fee flow (both dates, lines 42–45). The `payment` mode example changes only the destination placeholder from `{{CONNECTEDACCOUNT_ID}}` to `{{CONNECTED_ACCOUNT_ID}}`. The field and sample fee of `123` remain unchanged (both dates, lines 34–37).",
+          "review": "Topic clear. The proposed topic is new, with no existing instructions to correct. The source and both standalone answers are grounded in the paired captures. Lines 9–19 support the platform’s responsibilities, cross-region exceptions and configuration requirements. Lines 34–45 establish the changed fee requirement and hosted display wording while preserving the destination field, item limit, success URL and illustrated fee flow. The placeholder edit is correctly confined to the example. Lines 63–77 support the warning about conflicting completion guidance and the delayed-payment actions. All four current quotes match their locators. The reciprocal caption and definition accurately scope marketplace destination charges. Local checks reported no findings."
+        },
+        "S2772": {
+          "operation": "Collect application fees",
+          "actor_conditions_exceptions_outcome": "A SaaS platform can charge its connected accounts per transaction. Only platforms responsible for Stripe fees can use the Dashboard Platform Pricing Tool. A fee on a `PaymentIntent` overrides its rules. Set `application_fee_amount` above zero and below the charge amount. Stripe caps collection at the captured amount and charges no additional fee on the application fee itself. Platforms outside Brazil cannot collect these fees through Stripe from Brazilian connected accounts. Direct-charge collection and reporting depend on pricing and fee responsibility. Stripe creates direct-charge `ApplicationFee` objects asynchronously by default and emits `application_fee.created`. Expanding `application_fee` at charge creation makes creation synchronous and adds latency (December 29, 2026, lines 9–31). Stripe normally deducts fees before settlement. In the gross settlement private preview, Stripe settles the full amount and bills later, risking nonpayment. Both parties must be in the US or Canada, the connected account must use Accounts v2 with merchant and customer configurations, and the platform must charge application fees, network cost passthrough fees or Stripe passthrough fees (lines 33–55). Schedule Dashboard activation at least one day ahead for midnight UTC. For a `FeeConfigScheme`, set `collection_timing=end_of_billing_window`. `starts_at` must be a future midnight UTC except on first enabling this timing for an account without network cost passthrough. Automatic debit uses US ACH or Canadian ACSS. Stripe invoices if the bank account is missing or debit fails. Billing follows UTC calendar months regardless of start date (lines 65–118, 124–126).",
+          "dated_comparison": "The November 7, 2026 guide linked to unversioned FeeConfigScheme references and showed `2026-10-28.preview` in the Accounts v2 automatic-debit example (lines 67, 82, 99–109). The December 29, 2026 guide adds `api-version=preview` to both links and shows `2026-12-16.preview` in that example (lines 67, 82, 99–109). The examples replace `{{CONNECTEDACCOUNT_ID}}` with `{{CONNECTED_ACCOUNT_ID}}` and `pm_xxxx` with `{{PAYMENT_METHOD_ID}}` (both dates, lines 91, 109). These edits establish no new version requirement or rollout. Both guides restrict the pricing tool to platforms responsible for Stripe fees and require a positive fee below the charge amount, capped at capture. Both retain the US or Canada, qualifying platform fee and dual-configuration Accounts v2 requirements for the gross settlement private preview, along with the future-midnight UTC API rule and its first-use exception for accounts without network cost passthrough (both dates, lines 11–22, 39–51, 78–86).",
+          "review": "Topic clear. The proposed definition and reciprocal caption accurately scope Stripe Connect SaaS application fees and the gross settlement private preview. The source and both standalone answers are grounded in the complete dated captures. Both retain the pricing restrictions, fee bounds, captured amount cap, Brazil restriction, settlement eligibility, nonpayment risk and activation exception. The comparison correctly separates the changed preview links, example version and identifiers from unchanged requirements. All three current quotes match lines 20, 43 and 104. The historical chapter remains supported by the November capture. No material conflicts or unresolved local findings were identified."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2707": "3ac9a26f522e9abffb9ab3eaa433a41cfc596ed4ddcfc96921fcea8a0ae04586",
+      "S2772": "6694e82f82a18848e71d34325e85c5046689494869904a91baf4ff4ea6662b27"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-connect-marketplace-tasks-accept-payment-destination-charges.md": "a949ae8a42ee4f6bed45ca0eee9d973afb861fc773b114e8d8b31ee465dfff3e",
+      "wiki/sources/source-stripe-connect-saas-tasks-app-fees.md": "548ac4f3f7fca21e9f41102117565a5ae2d37d268daa7ed246cf4a1f76b514e4",
+      "wiki/concepts/stripe-connect-payments.md": "2a1c01affae36b070b8a7bd576fdd7247fd081d1e0b00b2ead9b5c1576cb8101"
+    },
+    "changes": {
+      "wiki/concepts/stripe-connect-payments.md": {
+        "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "2a1c01affae36b070b8a7bd576fdd7247fd081d1e0b00b2ead9b5c1576cb8101",
+        "patch": "--- \n+++ \n@@ -0,0 +1,18 @@\n+---\n+title: \"Stripe Connect Payments\"\n+type: concept\n+category: technology\n+tags: [stripe, stripe-connect-payments]\n+---\n+\n+## Overview\n+\n+For marketplace destination charges, Stripe Connect lets a platform create a charge on its own account and direct some or all of the funds to a connected account. See [[source-stripe-connect-marketplace-tasks-accept-payment-destination-charges#December 29, 2026 · Accept a payment using destination charges|Accept a payment using destination charges]].\n+\n+Stripe Connect lets SaaS platforms charge connected accounts a share of each payment as an application fee. See [[source-stripe-connect-saas-tasks-app-fees#December 29, 2026 · Collect application fees|Collect application fees]].\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-connect-saas-tasks-app-fees#December 29, 2026 · Collect application fees|Collect application fees]] — Collect Stripe Connect SaaS application fees per transaction and check eligibility before deferring collection under the gross settlement private preview.\n+\n+- [[source-stripe-connect-marketplace-tasks-accept-payment-destination-charges#December 29, 2026 · Accept a payment using destination charges|Accept a payment using destination charges]] — Use Stripe-hosted Checkout for marketplace destination charges and check when the platform must set `on_behalf_of` for a connected account."
+      }
+    },
+    "evidence": {
+      "S2707": "28e0d61ccfc1563475cd6adddc354350b8caddaa05bb93ee632d5ec02b4acb26",
+      "S2772": "3ea88cfb0dc8a17aa4612bdead9c6597ad97853809e1866224c1bf2619bfbb63"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "Both definitions and dated reciprocal captions match their December 29 evidence. Marketplace destination charges correctly identify the platform as charge creator and preserve conditional use of `on_behalf_of`. SaaS application fees remain distinct from marketplace transfers, and deferred collection is explicitly scoped to the gross settlement private preview. The linked chapters preserve the respective configuration requirements, fee restrictions, settlement risks and payment-outcome warning. Historical comparisons introduce no conflicting current requirements. Both routes resolve to the intended dated chapters. No material issues remain.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T00:33:22+00:00",
+    "job": "S2707",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5d7f1871e73ca1e265e658cd002f01911f720856f3ce6c4d13fd5a74103a2ecf",
+    "deadline": 165,
+    "bytes": 58658,
+    "thread_sha256": "f4d325ba8baad2453d35b8ac05d899a3e0d1bdba9126b307243f347bf137299e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21889,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 124,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:30+00:00",
+    "elapsed": 8.841005333000794,
+    "answer": "d48cc53480cd7303606b88f764a52c06134fd9fb8e9f024bd56551ddcfa562da"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:33:22+00:00",
+    "job": "S2707",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5d7f1871e73ca1e265e658cd002f01911f720856f3ce6c4d13fd5a74103a2ecf",
+    "deadline": 165,
+    "bytes": 58658,
+    "thread_sha256": "f4d325ba8baad2453d35b8ac05d899a3e0d1bdba9126b307243f347bf137299e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21889,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 124,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:30+00:00",
+    "elapsed": 8.841005333000794,
+    "answer": "d48cc53480cd7303606b88f764a52c06134fd9fb8e9f024bd56551ddcfa562da"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "3cf28f47d3db7f777f9fc3a35ffa7241777876183c8352dddc3a1b7f8139f733",
+    "outputs": {
+      "wiki/sources/source-stripe-connect-marketplace-tasks-accept-payment-destination-charges.md": "a949ae8a42ee4f6bed45ca0eee9d973afb861fc773b114e8d8b31ee465dfff3e",
+      "wiki/sources/source-stripe-connect-saas-tasks-app-fees.md": "548ac4f3f7fca21e9f41102117565a5ae2d37d268daa7ed246cf4a1f76b514e4",
+      "wiki/concepts/stripe-connect-payments.md": "2a1c01affae36b070b8a7bd576fdd7247fd081d1e0b00b2ead9b5c1576cb8101"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "Both definitions and dated reciprocal captions match their December 29 evidence. Marketplace destination charges correctly identify the platform as charge creator and preserve conditional use of `on_behalf_of`. SaaS application fees remain distinct from marketplace transfers, and deferred collection is explicitly scoped to the gross settlement private preview. The linked chapters preserve the respective configuration requirements, fee restrictions, settlement risks and payment-outcome warning. Historical comparisons introduce no conflicting current requirements. Both routes resolve to the intended dated chapters. No material issues remain.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S2707",
+    "stage": "source",
+    "raw_sha256": "ced03cbcc6d3256dcd38af8d9f406588208f6b867e27a91d5b785798477372a4",
+    "result_sha256": "355c339fd46f7c480f366eadceb1b8a74f14156e720f0ed526df49117e195e98",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2707",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-marketplace-tasks-accept-payment-destination-charges.md",
+    "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/accept-payment/destination-charges",
+    "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29.md",
+    "raw_sha256": "ced03cbcc6d3256dcd38af8d9f406588208f6b867e27a91d5b785798477372a4",
+    "concept": "stripe-connect-payments",
+    "source_baseline": "bad8ef17e7fe636f6ffd8bac3f3b8443de66565b4e7127f7d3d5d47fc0c2f0c2",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2707",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Marketplace destination charges\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/accept-payment/destination-charges\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07.md\"\ntags: [stripe, connect, marketplace, checkout]\n---\n\n## December 29, 2026 · Accept a payment using destination charges\n\nThe marketplace platform creates a destination charge through Stripe-hosted Checkout and directs funds to a connected account. The guide now marks `payment_intent_data[application_fee_amount]` as optional.\n\nThe platform is the default merchant of record and bears Stripe fees, refunds and chargebacks. Subject to the stated exceptions, cross-region payments require the platform to designate the connected account as settlement merchant using PaymentIntent `on_behalf_of`. Using it requires both `recipient` and `merchant` configurations on the connected account. The example omits `on_behalf_of`.\n\nCreate the Session server-side in `payment` mode with up to 100 line items, a transfer destination and a `success_url`, then redirect the customer to the returned URL. In the illustrated fee flow, the full charge transfers to the connected account’s pending balance after capture, the application fee returns to the platform and Stripe deducts its fee from the platform’s amount.\n\n> [!warning] Contradiction\n> The prose describes `checkout.session.completed` as payment completion, but the event table identifies customer authorization and says to wait for the outcome. The final sentence also allows a failure status under an after-success lead-in. Use server-side webhooks for payment outcomes. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` and email the customer to request a new order on `checkout.session.async_payment_failed`.\n\nOn 2026-11-07, the table marked `payment_intent_data[application_fee_amount]` as `Required for Connect` and described an embedded form despite introducing hosted Checkout (lines 19, 43–45). On 2026-12-29, it marks the fee optional and identifies the Stripe-hosted checkout page (lines 19, 43–45). Both captures require a destination, up to 100 line items and a success URL. The example alone changes `{{CONNECTEDACCOUNT_ID}}` to `{{CONNECTED_ACCOUNT_ID}}` while retaining the same destination field and sample fee (both dates, lines 34–37, 42–45).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29|Accept a payment using destination charges, December 29]] · Lines 9–19 cover platform liability and settlement exceptions, lines 21–45 cover hosted Checkout and fee optionality, and lines 63–77 cover webhook outcomes.\n\nRelated — [[stripe]] · [[stripe-connect-payments]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace destination charges\n\nThis [[stripe|Stripe]] Connect task illustrates accepting a marketplace payment through a Stripe-hosted Checkout Session. The platform creates the charge and controls how much to route to the connected account. The baseline branch names the platform as merchant of record and debits its balance for Stripe fees, refunds and chargebacks.\n\n### Settlement and Account configuration\n\nSubject to the stated cross-region exceptions, a platform and connected account in different regions must designate the connected account as settlement merchant with PaymentIntent `on_behalf_of`. The guide requires both Accounts v2 Recipient to receive transfers and Merchant to enable merchant-of-record status in that branch. The shown Checkout request omits `on_behalf_of`.\n\n### Hosted Checkout request and funds flow\n\nCreate the Session on the server with `mode=payment`, line items, `payment_intent_data.transfer_data.destination` and a `success_url` carrying the Session ID placeholder, then redirect to the returned URL. The guide calls this a hosted Session. Its line-items table nevertheless describes an embedded form and labels `payment_intent_data.application_fee_amount` **Required for Connect** in this workflow.\n\nIn the illustrated application-fee flow, after capture the full amount transfers to the connected account’s pending balance, then the application fee transfers back to the platform. Stripe fees come from the platform’s amount. The illustrated USD 10 charge, USD 1.23 application fee and USD 0.59 Stripe fee are sample values.\n\n### Payment events\n\nThe prose describes `checkout.session.completed` broadly as payment completion. The event table describes it as customer authorization and instructs waiting for success or failure. It assigns fulfillment to `checkout.session.async_payment_succeeded` and a request to place a new order to `checkout.session.async_payment_failed`. The guide recommends webhooks because the client may exit and some methods confirm later. Its final sentence describes a move from `processing` to either `succeeded` or a failure status under an after-success lead-in. These statements document the captured guidance and no observed payment or settlement outcome.\n\nThe separate [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods|Checkout fulfillment discussion]] distinguishes an immediately successful Checkout Session, which can complete with `payment_status=paid`, from a delayed payment, which can complete `unpaid` and later report `checkout.session.async_payment_succeeded` if the payment succeeds. Keep that distinction alongside the marketplace table’s wait instruction.\n\n## Related Pages\n\n- [[source-stripe-connect-charges#Direct and indirect charges]]\n- [[source-stripe-connect-charges#Settlement and payment methods]]\n- [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods]]\n- [[source-stripe-connect-marketplace-quickstart#November 2026 Connect Marketplace quickstart]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29|December 29, 2026 · Accept a payment using destination charges]]\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07|Accept a payment using destination charges]]\n",
+    "quotes": [
+      {
+        "text": "You create a charge on your platform’s account.",
+        "location": "L11"
+      },
+      {
+        "text": "The items are displayed on the Stripe-hosted checkout page.",
+        "location": "L43"
+      },
+      {
+        "text": "| An amount of money | No | The amount your platform plans to take from the transaction.",
+        "location": "L45"
+      },
+      {
+        "text": "Wait for the payment to succeed or fail.",
+        "location": "L73"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2707-route",
+          "target_path": "wiki/concepts/stripe-connect-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-accept-payment-destination-charges#December 29, 2026 · Accept a payment using destination charges|Accept a payment using destination charges]] — Use Stripe-hosted Checkout for marketplace destination charges and check when the platform must set `on_behalf_of` for a connected account.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2707-definition",
+          "target_path": "wiki/concepts/stripe-connect-payments.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "For marketplace destination charges, Stripe Connect lets a platform create a charge on its own account and direct some or all of the funds to a connected account.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29.md",
+    "raw_sha256": "ced03cbcc6d3256dcd38af8d9f406588208f6b867e27a91d5b785798477372a4",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2707",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new, with no existing instructions to correct. The source and both standalone answers are grounded in the paired captures. Lines 9–19 support the platform’s responsibilities, cross-region exceptions and configuration requirements. Lines 34–45 establish the changed fee requirement and hosted display wording while preserving the destination field, item limit, success URL and illustrated fee flow. The placeholder edit is correctly confined to the example. Lines 63–77 support the warning about conflicting completion guidance and the delayed-payment actions. All four current quotes match their locators. The reciprocal caption and definition accurately scope marketplace destination charges. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2707-route",
+      "S2707-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:28:44+00:00",
+    "job": "S2707",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d139d035b946668f04cbdfdcf0086f3032bffd64cfac7c93e945738d4e751eab",
+    "deadline": 165,
+    "bytes": 44726,
+    "thread_sha256": "330030eb8cc3db6653f506933630e480697e88cd119b232292aad622a62c2826",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18524,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 213,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:29:15+00:00",
+    "elapsed": 30.961721083847806,
+    "answer": "ba5ce4e701c4c9fa038f1ca1f2ce18024224a1138b60fab9bee373f8e5c5182c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:28:44+00:00",
+    "job": "S2707",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d139d035b946668f04cbdfdcf0086f3032bffd64cfac7c93e945738d4e751eab",
+    "deadline": 165,
+    "bytes": 44726,
+    "thread_sha256": "330030eb8cc3db6653f506933630e480697e88cd119b232292aad622a62c2826",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18524,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 213,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:29:15+00:00",
+    "elapsed": 30.961721083847806,
+    "answer": "ba5ce4e701c4c9fa038f1ca1f2ce18024224a1138b60fab9bee373f8e5c5182c"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2707",
+    "attempt": 1,
+    "at": "2026-12-30T00:29:15+00:00",
+    "topic": "wiki/concepts/stripe-connect-payments.md",
+    "comparison": "039efbd51eec35de880c3cf3efe038c2a82af64ca37473a9ae32d2c1f018b664",
+    "review": "ba5ce4e701c4c9fa038f1ca1f2ce18024224a1138b60fab9bee373f8e5c5182c",
+    "reason": "Topic clear. The proposed topic is new, with no existing instructions to correct. The source and both standalone answers are grounded in the paired captures. Lines 9–19 support the platform’s responsibilities, cross-region exceptions and configuration requirements. Lines 34–45 establish the changed fee requirement and hosted display wording while preserving the destination field, item limit, success URL and illustrated fee flow. The placeholder edit is correctly confined to the example. Lines 63–77 support the warning about conflicting completion guidance and the delayed-payment actions. All four current quotes match their locators. The reciprocal caption and definition accurately scope marketplace destination charges. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "You create a charge on your platform’s account."
+      },
+      {
+        "line": 43,
+        "text": "The items are displayed on the Stripe-hosted checkout page."
+      },
+      {
+        "line": 45,
+        "text": "| An amount of money | No | The amount your platform plans to take from the transaction."
+      },
+      {
+        "line": 73,
+        "text": "Wait for the payment to succeed or fail."
+      }
+    ],
+    "summary": "The marketplace platform creates a destination charge through Stripe-hosted Checkout and directs funds to a connected account. The guide now marks `payment_intent_data[application_fee_amount]` as optional.",
+    "details": "The platform is the default merchant of record and bears Stripe fees, refunds and chargebacks. Subject to the stated exceptions, cross-region payments require the platform to designate the connected account as settlement merchant using PaymentIntent `on_behalf_of`. Using it requires both `recipient` and `merchant` configurations on the connected account. The example omits `on_behalf_of`.\n\nCreate the Session server-side in `payment` mode with up to 100 line items, a transfer destination and a `success_url`, then redirect the customer to the returned URL. In the illustrated fee flow, the full charge transfers to the connected account’s pending balance after capture, the application fee returns to the platform and Stripe deducts its fee from the platform’s amount.\n\n> [!warning] Contradiction\n> The prose describes `checkout.session.completed` as payment completion, but the event table identifies customer authorization and says to wait for the outcome. The final sentence also allows a failure status under an after-success lead-in. Use server-side webhooks for payment outcomes. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` and email the customer to request a new order on `checkout.session.async_payment_failed`.",
+    "change": "On 2026-11-07, the table marked `payment_intent_data[application_fee_amount]` as `Required for Connect` and described an embedded form despite introducing hosted Checkout (lines 19, 43–45). On 2026-12-29, it marks the fee optional and identifies the Stripe-hosted checkout page (lines 19, 43–45). Both captures require a destination, up to 100 line items and a success URL. The example alone changes `{{CONNECTEDACCOUNT_ID}}` to `{{CONNECTED_ACCOUNT_ID}}` while retaining the same destination field and sample fee (both dates, lines 34–37, 42–45).",
+    "locator": "Lines 9–19 cover platform liability and settlement exceptions, lines 21–45 cover hosted Checkout and fee optionality, and lines 63–77 cover webhook outcomes.",
+    "caption": "Use Stripe-hosted Checkout for marketplace destination charges and check when the platform must set `on_behalf_of` for a connected account.",
+    "definition": "For marketplace destination charges, Stripe Connect lets a platform create a charge on its own account and direct some or all of the funds to a connected account.",
+    "answers": [
+      "The marketplace platform creates a Stripe-hosted Checkout Session server-side in `payment` mode and redirects the customer to the returned URL. It specifies the connected account as the transfer destination, supplies up to 100 line items and a success URL, and may take an application fee. In the illustrated fee flow, the full amount transfers after capture to the connected account’s pending balance before the fee returns to the platform (2026-12-29, lines 19–45). The platform is the default merchant of record and bears Stripe fees, refunds and chargebacks. Subject to stated exceptions, cross-region payments require PaymentIntent `on_behalf_of` to designate the connected account as settlement merchant. Using it requires both `recipient` and `merchant` configurations, although the example omits it (lines 9–17, 27–38). The event table treats `checkout.session.completed` as authorization despite broader prose. Some methods take 2–14 days to confirm. Use server-side webhooks and fulfill delayed payments on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed` (lines 63–77).",
+      "For marketplace destination charges through Stripe-hosted Checkout, the 2026-11-07 table called `payment_intent_data[application_fee_amount]` `Required for Connect` and described an embedded form (lines 19, 43–45). The 2026-12-29 table marks the fee optional and says items appear on the Stripe-hosted checkout page (lines 19, 43–45). Both captures require a transfer destination, line items capped at 100 and a success URL, and describe the same post-capture fee flow (both dates, lines 42–45). The `payment` mode example changes only the destination placeholder from `{{CONNECTEDACCOUNT_ID}}` to `{{CONNECTED_ACCOUNT_ID}}`. The field and sample fee of `123` remain unchanged (both dates, lines 34–37)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:28:17+00:00",
+    "job": "S2707",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dd8fc548dc091e2499dbce3c191f027234007682cd09f532b5212aad691f0bc9",
+    "deadline": 165,
+    "bytes": 35627,
+    "thread_sha256": "a48d8e77008ec25256ff6fc9b24cebe732c7cf3f6f115a06125ac37481673831",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16357,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1030,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:44+00:00",
+    "elapsed": 27.275545709067956,
+    "answer": "1a416209f5ad9fafbe77dbaf601c2695b52af4b41bbb2cebe779732a64cff787"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:28:17+00:00",
+    "job": "S2707",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dd8fc548dc091e2499dbce3c191f027234007682cd09f532b5212aad691f0bc9",
+    "deadline": 165,
+    "bytes": 35627,
+    "thread_sha256": "a48d8e77008ec25256ff6fc9b24cebe732c7cf3f6f115a06125ac37481673831",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16357,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1030,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:44+00:00",
+    "elapsed": 27.275545709067956,
+    "answer": "1a416209f5ad9fafbe77dbaf601c2695b52af4b41bbb2cebe779732a64cff787"
+  },
+  "source/approved.json": {
+    "job": "S2707",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2707",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Marketplace destination charges\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/marketplace/tasks/accept-payment/destination-charges\"\nraw_files:\n  - \"stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29.md\"\n  - \"stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07.md\"\ntags: [stripe, connect, marketplace, checkout]\n---\n\n## December 29, 2026 · Accept a payment using destination charges\n\nThe marketplace platform creates a destination charge through Stripe-hosted Checkout and directs funds to a connected account. The guide now marks `payment_intent_data[application_fee_amount]` as optional.\n\nThe platform is the default merchant of record and bears Stripe fees, refunds and chargebacks. Subject to the stated exceptions, cross-region payments require the platform to designate the connected account as settlement merchant using PaymentIntent `on_behalf_of`. Using it requires both `recipient` and `merchant` configurations on the connected account. The example omits `on_behalf_of`.\n\nCreate the Session server-side in `payment` mode with up to 100 line items, a transfer destination and a `success_url`, then redirect the customer to the returned URL. In the illustrated fee flow, the full charge transfers to the connected account’s pending balance after capture, the application fee returns to the platform and Stripe deducts its fee from the platform’s amount.\n\n> [!warning] Contradiction\n> The prose describes `checkout.session.completed` as payment completion, but the event table identifies customer authorization and says to wait for the outcome. The final sentence also allows a failure status under an after-success lead-in. Use server-side webhooks for payment outcomes. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` and email the customer to request a new order on `checkout.session.async_payment_failed`.\n\nOn 2026-11-07, the table marked `payment_intent_data[application_fee_amount]` as `Required for Connect` and described an embedded form despite introducing hosted Checkout (lines 19, 43–45). On 2026-12-29, it marks the fee optional and identifies the Stripe-hosted checkout page (lines 19, 43–45). Both captures require a destination, up to 100 line items and a success URL. The example alone changes `{{CONNECTEDACCOUNT_ID}}` to `{{CONNECTED_ACCOUNT_ID}}` while retaining the same destination field and sample fee (both dates, lines 34–37, 42–45).\n\nEvidence — [[raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29|Accept a payment using destination charges, December 29]] · Lines 9–19 cover platform liability and settlement exceptions, lines 21–45 cover hosted Checkout and fee optionality, and lines 63–77 cover webhook outcomes.\n\nRelated — [[stripe]] · [[stripe-connect-payments]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Marketplace destination charges\n\nThis [[stripe|Stripe]] Connect task illustrates accepting a marketplace payment through a Stripe-hosted Checkout Session. The platform creates the charge and controls how much to route to the connected account. The baseline branch names the platform as merchant of record and debits its balance for Stripe fees, refunds and chargebacks.\n\n### Settlement and Account configuration\n\nSubject to the stated cross-region exceptions, a platform and connected account in different regions must designate the connected account as settlement merchant with PaymentIntent `on_behalf_of`. The guide requires both Accounts v2 Recipient to receive transfers and Merchant to enable merchant-of-record status in that branch. The shown Checkout request omits `on_behalf_of`.\n\n### Hosted Checkout request and funds flow\n\nCreate the Session on the server with `mode=payment`, line items, `payment_intent_data.transfer_data.destination` and a `success_url` carrying the Session ID placeholder, then redirect to the returned URL. The guide calls this a hosted Session. Its line-items table nevertheless describes an embedded form and labels `payment_intent_data.application_fee_amount` **Required for Connect** in this workflow.\n\nIn the illustrated application-fee flow, after capture the full amount transfers to the connected account’s pending balance, then the application fee transfers back to the platform. Stripe fees come from the platform’s amount. The illustrated USD 10 charge, USD 1.23 application fee and USD 0.59 Stripe fee are sample values.\n\n### Payment events\n\nThe prose describes `checkout.session.completed` broadly as payment completion. The event table describes it as customer authorization and instructs waiting for success or failure. It assigns fulfillment to `checkout.session.async_payment_succeeded` and a request to place a new order to `checkout.session.async_payment_failed`. The guide recommends webhooks because the client may exit and some methods confirm later. Its final sentence describes a move from `processing` to either `succeeded` or a failure status under an after-success lead-in. These statements document the captured guidance and no observed payment or settlement outcome.\n\nThe separate [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods|Checkout fulfillment discussion]] distinguishes an immediately successful Checkout Session, which can complete with `payment_status=paid`, from a delayed payment, which can complete `unpaid` and later report `checkout.session.async_payment_succeeded` if the payment succeeds. Keep that distinction alongside the marketplace table’s wait instruction.\n\n## Related Pages\n\n- [[source-stripe-connect-charges#Direct and indirect charges]]\n- [[source-stripe-connect-charges#Settlement and payment methods]]\n- [[source-stripe-checkout-fulfillment#Delayed vs Immediate Payment Methods]]\n- [[source-stripe-connect-marketplace-quickstart#November 2026 Connect Marketplace quickstart]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29|December 29, 2026 · Accept a payment using destination charges]]\n\n- [[raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-11-07|Accept a payment using destination charges]]\n",
+      "quotes": [
+        {
+          "text": "You create a charge on your platform’s account.",
+          "location": "L11"
+        },
+        {
+          "text": "The items are displayed on the Stripe-hosted checkout page.",
+          "location": "L43"
+        },
+        {
+          "text": "| An amount of money | No | The amount your platform plans to take from the transaction.",
+          "location": "L45"
+        },
+        {
+          "text": "Wait for the payment to succeed or fail.",
+          "location": "L73"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2707-route",
+            "target_path": "wiki/concepts/stripe-connect-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-marketplace-tasks-accept-payment-destination-charges#December 29, 2026 · Accept a payment using destination charges|Accept a payment using destination charges]] — Use Stripe-hosted Checkout for marketplace destination charges and check when the platform must set `on_behalf_of` for a connected account.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2707-definition",
+            "target_path": "wiki/concepts/stripe-connect-payments.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "For marketplace destination charges, Stripe Connect lets a platform create a charge on its own account and direct some or all of the funds to a connected account.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-destination-charges-2026-12-29.md",
+      "raw_sha256": "ced03cbcc6d3256dcd38af8d9f406588208f6b867e27a91d5b785798477372a4",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "You create a charge on your platform’s account."
+        },
+        {
+          "line": 43,
+          "text": "The items are displayed on the Stripe-hosted checkout page."
+        },
+        {
+          "line": 45,
+          "text": "| An amount of money | No | The amount your platform plans to take from the transaction."
+        },
+        {
+          "line": 73,
+          "text": "Wait for the payment to succeed or fail."
+        }
+      ],
+      "summary": "The marketplace platform creates a destination charge through Stripe-hosted Checkout and directs funds to a connected account. The guide now marks `payment_intent_data[application_fee_amount]` as optional.",
+      "details": "The platform is the default merchant of record and bears Stripe fees, refunds and chargebacks. Subject to the stated exceptions, cross-region payments require the platform to designate the connected account as settlement merchant using PaymentIntent `on_behalf_of`. Using it requires both `recipient` and `merchant` configurations on the connected account. The example omits `on_behalf_of`.\n\nCreate the Session server-side in `payment` mode with up to 100 line items, a transfer destination and a `success_url`, then redirect the customer to the returned URL. In the illustrated fee flow, the full charge transfers to the connected account’s pending balance after capture, the application fee returns to the platform and Stripe deducts its fee from the platform’s amount.\n\n> [!warning] Contradiction\n> The prose describes `checkout.session.completed` as payment completion, but the event table identifies customer authorization and says to wait for the outcome. The final sentence also allows a failure status under an after-success lead-in. Use server-side webhooks for payment outcomes. For delayed payments, fulfill on `checkout.session.async_payment_succeeded` and email the customer to request a new order on `checkout.session.async_payment_failed`.",
+      "change": "On 2026-11-07, the table marked `payment_intent_data[application_fee_amount]` as `Required for Connect` and described an embedded form despite introducing hosted Checkout (lines 19, 43–45). On 2026-12-29, it marks the fee optional and identifies the Stripe-hosted checkout page (lines 19, 43–45). Both captures require a destination, up to 100 line items and a success URL. The example alone changes `{{CONNECTEDACCOUNT_ID}}` to `{{CONNECTED_ACCOUNT_ID}}` while retaining the same destination field and sample fee (both dates, lines 34–37, 42–45).",
+      "locator": "Lines 9–19 cover platform liability and settlement exceptions, lines 21–45 cover hosted Checkout and fee optionality, and lines 63–77 cover webhook outcomes.",
+      "caption": "Use Stripe-hosted Checkout for marketplace destination charges and check when the platform must set `on_behalf_of` for a connected account.",
+      "definition": "For marketplace destination charges, Stripe Connect lets a platform create a charge on its own account and direct some or all of the funds to a connected account.",
+      "answers": [
+        "The marketplace platform creates a Stripe-hosted Checkout Session server-side in `payment` mode and redirects the customer to the returned URL. It specifies the connected account as the transfer destination, supplies up to 100 line items and a success URL, and may take an application fee. In the illustrated fee flow, the full amount transfers after capture to the connected account’s pending balance before the fee returns to the platform (2026-12-29, lines 19–45). The platform is the default merchant of record and bears Stripe fees, refunds and chargebacks. Subject to stated exceptions, cross-region payments require PaymentIntent `on_behalf_of` to designate the connected account as settlement merchant. Using it requires both `recipient` and `merchant` configurations, although the example omits it (lines 9–17, 27–38). The event table treats `checkout.session.completed` as authorization despite broader prose. Some methods take 2–14 days to confirm. Use server-side webhooks and fulfill delayed payments on `checkout.session.async_payment_succeeded` or email the customer to request a new order on `checkout.session.async_payment_failed` (lines 63–77).",
+        "For marketplace destination charges through Stripe-hosted Checkout, the 2026-11-07 table called `payment_intent_data[application_fee_amount]` `Required for Connect` and described an embedded form (lines 19, 43–45). The 2026-12-29 table marks the fee optional and says items appear on the Stripe-hosted checkout page (lines 19, 43–45). Both captures require a transfer destination, line items capped at 100 and a success URL, and describe the same post-capture fee flow (both dates, lines 42–45). The `payment` mode example changes only the destination placeholder from `{{CONNECTEDACCOUNT_ID}}` to `{{CONNECTED_ACCOUNT_ID}}`. The field and sample fee of `123` remain unchanged (both dates, lines 34–37)."
+      ]
+    },
+    "review": {
+      "job_id": "S2707",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new, with no existing instructions to correct. The source and both standalone answers are grounded in the paired captures. Lines 9–19 support the platform’s responsibilities, cross-region exceptions and configuration requirements. Lines 34–45 establish the changed fee requirement and hosted display wording while preserving the destination field, item limit, success URL and illustrated fee flow. The placeholder edit is correctly confined to the example. Lines 63–77 support the warning about conflicting completion guidance and the delayed-payment actions. All four current quotes match their locators. The reciprocal caption and definition accurately scope marketplace destination charges. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2707-route",
+        "S2707-definition"
+      ]
+    },
+    "review_sha256": "ba5ce4e701c4c9fa038f1ca1f2ce18024224a1138b60fab9bee373f8e5c5182c",
+    "worker_sha256": "1a416209f5ad9fafbe77dbaf601c2695b52af4b41bbb2cebe779732a64cff787",
+    "baseline": "bad8ef17e7fe636f6ffd8bac3f3b8443de66565b4e7127f7d3d5d47fc0c2f0c2"
+  }
+}

@@ -1,0 +1,510 @@
+{
+  "merge/1/follow-up.json": {
+    "earlier_review": "b9452e6d1cb9c641b0c7285cbe50871f24621fa0da66b255713cfbde288b2631",
+    "direction": "Review the entire assembled page again. The targeted edits are in the resulting context. The original evidence and both earlier and new reference points are retained. No approved source chapter changed.",
+    "updated": [
+      "stripe-dynamic-payment-methods:18",
+      "stripe-dynamic-payment-methods:19"
+    ],
+    "evidence": {
+      "raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29.md": {
+        "sha256": "d2079e769b9bb65c8e245135fadb8a95305323b780172f6b2e845b08c450609f",
+        "positions": [
+          42,
+          43,
+          81,
+          89,
+          90,
+          92,
+          114,
+          116,
+          117,
+          118
+        ]
+      }
+    }
+  },
+  "merge/1/packet.json": {
+    "packet_sha256": "a7b9f05d2172dc5946c45f5f677e4ec589d626ee9f1964ca9ca1b7e866541803",
+    "contributors": {
+      "S4112": "4ec24472daad8181636dd1b9175be9fd1f58f5e52b4743bb2719b20226287762"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-dynamic-payment-methods.md": "baf7447ae4f1c15e4cb414fe11867ad7a7ef3c01e15e660fc9b899627cf6f53a",
+      "wiki/concepts/stripe-dynamic-payment-methods.md": "3740e9d43598e5701494e4131a9703615b4d221243f1b4759514e65e6216649a"
+    },
+    "changes": {
+      "wiki/concepts/stripe-dynamic-payment-methods.md": {
+        "before": "dde0eac0d4982ca9ebb63a6c085fd21dd200105478b8b3631daed8287c4ff2df",
+        "after": "3740e9d43598e5701494e4131a9703615b4d221243f1b4759514e65e6216649a",
+        "patch": "--- \n+++ \n@@ -11,20 +11,20 @@\n \n Works with: Payment Element, Checkout, Payment Links, Hosted Invoice Page.\n \n ## Migration from Manual (`payment_method_types`)\n \n-Remove `payment_method_types` from code:\n-- **Checkout**: just omit the parameter\n-- **Advanced Payment Element, API on or after 2023-08-16** omits `payment_method_types`.\n-- **Advanced Payment Element, API before 2023-08-16** replaces the explicit list with `automatic_payment_methods[enabled]=true`.\n+First check the [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|December 29 migration stop conditions]] for each operation. Preserve intentional static lists and disabled configurations. Leave an affected flow unchanged if it relies on immediate results without handling delayed outcomes, or if another stop condition applies. The following changes apply only to eligible creation calls.\n+- **Checkout Session creation.** Omit `payment_method_types` on eligible calls. Do not add `automatic_payment_methods`.\n+- **Intent creation from 2023-08-16.** On eligible PaymentIntent and SetupIntent creates, omit both settings for dynamic methods. Stop on explicit disablement. Only remove a list from PaymentIntent updates or confirmations and SetupIntent updates after verifying dynamic creation.\n+- **Intent creation before 2023-08-16.** On eligible calls replace the static list with `automatic_payment_methods[enabled]=true`.\n \n - [[source-stripe-automatic-payment-methods#August 16, 2023 automatic payment methods changelog|August 16, 2023 automatic payment methods changelog]] — Dated Intent defaults, confirmation differences and redirect filtering.\n \n ## Excluding Payment Methods Per-Transaction\n \n-Use `excluded_payment_method_types` on PaymentIntent/SetupIntent/Checkout/Payment Element:\n+Check endpoint support on the effective API version before using `excluded_payment_method_types` with PaymentIntents, SetupIntents, Checkout or the Payment Element. Stop if no supported control preserves the required restriction. See [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|December migration guidance]].\n \n ```js\n stripe.paymentIntents.create({\n   automatic_payment_methods: { enabled: true },\n   excluded_payment_method_types: ['affirm', 'acss_debit'],\n@@ -39,11 +39,11 @@\n \n 1. **Dashboard enabled**: must be turned on per account\n 2. **Product support** varies by method. The May and November dynamic guides cite Bacs as unavailable in Mobile Payment Element. The November support matrix marks mobile UI support and separately excludes Payment Element creation of Bacs SetupIntents. See [[source-stripe-dynamic-payment-methods]] for the dated discrepancy.\n 3. **Presentment currency**: most PMs support only a subset of Stripe's 135+ currencies\n 4. **Charge amount**: some PMs have min/max limits; final amount (incl. tax + discounts) is used\n-5. **API support** filters incompatible methods when `setup_future_usage` or `capture_method: manual` is set. The dynamic guides use TWINT as an example of a method without future setup. The November TWINT overview and support matrix list PaymentIntent future setup as supported, and the November matrix footnote limits supported TWINT future setup to `off_session`. The May saving guide shows one `off_session` request. See [[source-stripe-dynamic-payment-methods]] for the dated evidence.\n+5. **API support** filters incompatible methods when `setup_future_usage` or `capture_method: manual` is set. The November 7, 2026 dynamic guide used TWINT as an example of a method without future setup. The November TWINT overview and support matrix list PaymentIntent future setup as supported, and the November matrix footnote limits supported TWINT future setup to `off_session`. The May saving guide shows one `off_session` request. See [[source-stripe-dynamic-payment-methods]] for the dated evidence. The [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|December guide]] retains the general filter and omits that specific example.\n 6. **Customer's country**: most PMs are country-specific (e.g., BLIK Poland-only)\n \n > Apple Pay and Google Pay use different eligibility criteria — see wallet-specific docs.\n \n > With Connect direct charges or `on_behalf_of`, the connected account's settings determine available PMs.\n@@ -75,5 +75,9 @@\n > [!warning] Contradiction\n > The May guide used `payment_method_types` for the explicit-list confirmation alternative. The November guide used `allowed_payment_method_types` there and retained `payment_method_types` for creation defaults. See [[source-stripe-automatic-payment-methods#November 2026 · upgrades/manage-payment-methods]].\n \n - [[source-stripe-dynamic-payment-methods]] covers the May and November 2026 guides for advanced migration, transaction exclusions, eligibility and ranking, including dated Bacs, TWINT and Swish qualifications.\n - [[source-stripe-automatic-payment-methods]] — Aug 2023 API change: omit payment_method_types → Dashboard methods; allow_redirects: never option; Elements migration\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|Dynamic payment methods]] — Stripe’s December 2026 guide to migrating static payment method lists across Intents, Checkout, Billing and Payment Links, including stop conditions and `2026-09-30.endive` restrictions."
+      }
+    },
+    "evidence": {
+      "S4112": "cfb55135b12bbfaed0f755c8b561b128d0390e968b4f1c61a283fae38148f2a6"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "changes_requested",
+    "reason": "The revised topic addresses the earlier migration finding, qualifies exclusions by endpoint and API version, correctly dates the TWINT example, and provides an accurate December reciprocal route. However, the new Intent migration instructions omit a consequential redirect exception and incorrectly place the update and confirmation safeguard under a version-specific creation heading.",
+    "required_changes": [
+      "In wiki/concepts/stripe-dynamic-payment-methods.md under Migration from Manual, qualify the instruction to omit both settings from 2023-08-16 onward. Preserve intentionally configured automatic_payment_methods.allow_redirects, particularly never. Removing it can enable redirect-based methods and change return_url requirements (December lines 90 and 112–118).",
+      "In the same section, separate the PaymentIntent update/confirmation and SetupIntent update safeguard from the 2023-08-16-or-later creation bullet. Require verification of dynamic creation before removing those lists regardless of API version, as documented in December lines 42–43 and 92."
+    ]
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T15:43:24+00:00",
+    "job": "S4112",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6f0d4f1ff2041a6306e6040b8df02de92f63f097c4e6438ebcdb7075104bb28f",
+    "deadline": 165,
+    "bytes": 63937,
+    "thread_sha256": "3836b775bf5c27e0df24d67c511be84f34e674d174415d8ca94dd9c3dd4a4f8c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22738,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 242,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T15:43:41+00:00",
+    "elapsed": 17.166353041073307,
+    "answer": "b9452e6d1cb9c641b0c7285cbe50871f24621fa0da66b255713cfbde288b2631"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:43:24+00:00",
+    "job": "S4112",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6f0d4f1ff2041a6306e6040b8df02de92f63f097c4e6438ebcdb7075104bb28f",
+    "deadline": 165,
+    "bytes": 63937,
+    "thread_sha256": "3836b775bf5c27e0df24d67c511be84f34e674d174415d8ca94dd9c3dd4a4f8c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22738,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 242,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T15:43:41+00:00",
+    "elapsed": 17.166353041073307,
+    "answer": "b9452e6d1cb9c641b0c7285cbe50871f24621fa0da66b255713cfbde288b2631"
+  },
+  "merge/2/packet.json": {
+    "packet_sha256": "28076999e71ca2d7510686857a1db8468afdd71e894f44a3afed444c7a4f9662",
+    "contributors": {
+      "S4112": "4ec24472daad8181636dd1b9175be9fd1f58f5e52b4743bb2719b20226287762"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-dynamic-payment-methods.md": "baf7447ae4f1c15e4cb414fe11867ad7a7ef3c01e15e660fc9b899627cf6f53a",
+      "wiki/concepts/stripe-dynamic-payment-methods.md": "3b8504088c721330d5bada6ad00e7c7522e59ca1d4c4d6e41603c55cc56c34e4"
+    },
+    "changes": {
+      "wiki/concepts/stripe-dynamic-payment-methods.md": {
+        "before": "dde0eac0d4982ca9ebb63a6c085fd21dd200105478b8b3631daed8287c4ff2df",
+        "after": "3b8504088c721330d5bada6ad00e7c7522e59ca1d4c4d6e41603c55cc56c34e4",
+        "patch": "--- \n+++ \n@@ -11,20 +11,21 @@\n \n Works with: Payment Element, Checkout, Payment Links, Hosted Invoice Page.\n \n ## Migration from Manual (`payment_method_types`)\n \n-Remove `payment_method_types` from code:\n-- **Checkout**: just omit the parameter\n-- **Advanced Payment Element, API on or after 2023-08-16** omits `payment_method_types`.\n-- **Advanced Payment Element, API before 2023-08-16** replaces the explicit list with `automatic_payment_methods[enabled]=true`.\n+First check the [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|December 29 migration stop conditions]] for each operation. Preserve intentional static lists and disabled configurations. Leave an affected flow unchanged if it relies on immediate results without handling delayed outcomes, or if another stop condition applies. The following changes apply only to eligible creation calls.\n+- **Checkout Session creation.** Omit `payment_method_types` on eligible calls. Do not add `automatic_payment_methods`.\n+- **Intent creation from 2023-08-16.** For eligible PaymentIntent and SetupIntent creates, remove `payment_method_types`. Omit `automatic_payment_methods` unless intentionally configuring `allow_redirects`. Preserve `allow_redirects=never` when redirects must stay excluded. Keep or add `return_url` only if a redirect method can be selected and the API or SDK requires it. Under the 2023-08-16 behavior, confirming a PaymentIntent with `off_session=true` does not require it.\n+- **Intent creation before 2023-08-16.** On eligible calls replace the static list with `automatic_payment_methods[enabled]=true`.\n+- **Updates and confirmations on any API version.** Before removing `payment_method_types` from PaymentIntent updates or confirmations or SetupIntent updates, verify the Intent was created with dynamic payment methods.\n \n - [[source-stripe-automatic-payment-methods#August 16, 2023 automatic payment methods changelog|August 16, 2023 automatic payment methods changelog]] — Dated Intent defaults, confirmation differences and redirect filtering.\n \n ## Excluding Payment Methods Per-Transaction\n \n-Use `excluded_payment_method_types` on PaymentIntent/SetupIntent/Checkout/Payment Element:\n+Check endpoint support on the effective API version before using `excluded_payment_method_types` with PaymentIntents, SetupIntents, Checkout or the Payment Element. Stop if no supported control preserves the required restriction. See [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|December migration guidance]].\n \n ```js\n stripe.paymentIntents.create({\n   automatic_payment_methods: { enabled: true },\n   excluded_payment_method_types: ['affirm', 'acss_debit'],\n@@ -39,11 +40,11 @@\n \n 1. **Dashboard enabled**: must be turned on per account\n 2. **Product support** varies by method. The May and November dynamic guides cite Bacs as unavailable in Mobile Payment Element. The November support matrix marks mobile UI support and separately excludes Payment Element creation of Bacs SetupIntents. See [[source-stripe-dynamic-payment-methods]] for the dated discrepancy.\n 3. **Presentment currency**: most PMs support only a subset of Stripe's 135+ currencies\n 4. **Charge amount**: some PMs have min/max limits; final amount (incl. tax + discounts) is used\n-5. **API support** filters incompatible methods when `setup_future_usage` or `capture_method: manual` is set. The dynamic guides use TWINT as an example of a method without future setup. The November TWINT overview and support matrix list PaymentIntent future setup as supported, and the November matrix footnote limits supported TWINT future setup to `off_session`. The May saving guide shows one `off_session` request. See [[source-stripe-dynamic-payment-methods]] for the dated evidence.\n+5. **API support** filters incompatible methods when `setup_future_usage` or `capture_method: manual` is set. The November 7, 2026 dynamic guide used TWINT as an example of a method without future setup. The November TWINT overview and support matrix list PaymentIntent future setup as supported, and the November matrix footnote limits supported TWINT future setup to `off_session`. The May saving guide shows one `off_session` request. See [[source-stripe-dynamic-payment-methods]] for the dated evidence. The [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|December guide]] retains the general filter and omits that specific example.\n 6. **Customer's country**: most PMs are country-specific (e.g., BLIK Poland-only)\n \n > Apple Pay and Google Pay use different eligibility criteria — see wallet-specific docs.\n \n > With Connect direct charges or `on_behalf_of`, the connected account's settings determine available PMs.\n@@ -75,5 +76,9 @@\n > [!warning] Contradiction\n > The May guide used `payment_method_types` for the explicit-list confirmation alternative. The November guide used `allowed_payment_method_types` there and retained `payment_method_types` for creation defaults. See [[source-stripe-automatic-payment-methods#November 2026 · upgrades/manage-payment-methods]].\n \n - [[source-stripe-dynamic-payment-methods]] covers the May and November 2026 guides for advanced migration, transaction exclusions, eligibility and ranking, including dated Bacs, TWINT and Swish qualifications.\n - [[source-stripe-automatic-payment-methods]] — Aug 2023 API change: omit payment_method_types → Dashboard methods; allow_redirects: never option; Elements migration\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|Dynamic payment methods]] — Stripe’s December 2026 guide to migrating static payment method lists across Intents, Checkout, Billing and Payment Links, including stop conditions and `2026-09-30.endive` restrictions."
+      }
+    },
+    "evidence": {
+      "S4112": "f475112e6325f7087ae599f8c4af138ac797dab600713c1a263858926c78b905"
+    }
+  },
+  "merge/2/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The assembled topic resolves both prior findings. It preserves intentional redirect settings and the applicable return_url exceptions, and independently requires verification of dynamic Intent creation before removing lists from covered updates or confirmations on any API version. The migration stop conditions, endpoint-specific exclusion guidance, dated TWINT comparison and December reciprocal caption agree with the supplied evidence. Historical qualifications remain distinguishable from December guidance. No material regression or navigation error remains.",
+    "required_changes": []
+  },
+  "merge/2/reviewer/call.json": {
+    "start": "2026-12-29T15:53:13+00:00",
+    "job": "S4112",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f4b9cdfbaedf266f7c3d37eae266e3c984e498d4b29d059550d9eb057a4f1e93",
+    "deadline": 165,
+    "bytes": 67954,
+    "thread_sha256": "f009e561b80bc25acc82728bf3ff3e14a3cf369de3637114a74864261c87a8fa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26860,
+      "cached_input_tokens": 8576,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 116,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T15:53:24+00:00",
+    "elapsed": 11.40352562488988,
+    "answer": "7039c5780f0235b591c5977d7356da45acc30da1ef354c0a0bf710f8216a17e9"
+  },
+  "merge/2/reviewer/transport1.json": {
+    "start": "2026-12-29T15:53:13+00:00",
+    "job": "S4112",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f4b9cdfbaedf266f7c3d37eae266e3c984e498d4b29d059550d9eb057a4f1e93",
+    "deadline": 165,
+    "bytes": 67954,
+    "thread_sha256": "f009e561b80bc25acc82728bf3ff3e14a3cf369de3637114a74864261c87a8fa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26860,
+      "cached_input_tokens": 8576,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 116,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T15:53:24+00:00",
+    "elapsed": 11.40352562488988,
+    "answer": "7039c5780f0235b591c5977d7356da45acc30da1ef354c0a0bf710f8216a17e9"
+  },
+  "merge/approved.json": {
+    "attempt": 2,
+    "packet": "28076999e71ca2d7510686857a1db8468afdd71e894f44a3afed444c7a4f9662",
+    "outputs": {
+      "wiki/sources/source-stripe-dynamic-payment-methods.md": "baf7447ae4f1c15e4cb414fe11867ad7a7ef3c01e15e660fc9b899627cf6f53a",
+      "wiki/concepts/stripe-dynamic-payment-methods.md": "3b8504088c721330d5bada6ad00e7c7522e59ca1d4c4d6e41603c55cc56c34e4"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The assembled topic resolves both prior findings. It preserves intentional redirect settings and the applicable return_url exceptions, and independently requires verification of dynamic Intent creation before removing lists from covered updates or confirmations on any API version. The migration stop conditions, endpoint-specific exclusion guidance, dated TWINT comparison and December reciprocal caption agree with the supplied evidence. Historical qualifications remain distinguishable from December guidance. No material regression or navigation error remains.",
+      "required_changes": []
+    }
+  },
+  "merge/correction.json": {
+    "earlier_review": "b9452e6d1cb9c641b0c7285cbe50871f24621fa0da66b255713cfbde288b2631",
+    "direction": "Review the entire assembled page again. The targeted edits are in the resulting context. The original evidence and both earlier and new reference points are retained. No approved source chapter changed.",
+    "updated": [
+      "stripe-dynamic-payment-methods:18",
+      "stripe-dynamic-payment-methods:19"
+    ],
+    "evidence": {
+      "raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29.md": {
+        "sha256": "d2079e769b9bb65c8e245135fadb8a95305323b780172f6b2e845b08c450609f",
+        "positions": [
+          42,
+          43,
+          81,
+          89,
+          90,
+          92,
+          114,
+          116,
+          117,
+          118
+        ]
+      }
+    }
+  },
+  "source/2/checks.json": {
+    "job": "S4112",
+    "stage": "source",
+    "raw_sha256": "d2079e769b9bb65c8e245135fadb8a95305323b780172f6b2e845b08c450609f",
+    "result_sha256": "b6d02fc582358529e73641c99d575ddd1f507d3fddca3d85efbbb4c0738d14c9",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4112",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-dynamic-payment-methods.md",
+    "canonical_url": "https://docs.stripe.com/payments/payment-methods/dynamic-payment-methods",
+    "raw_path": "raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29.md",
+    "raw_sha256": "d2079e769b9bb65c8e245135fadb8a95305323b780172f6b2e845b08c450609f",
+    "concept": "stripe-dynamic-payment-methods",
+    "source_baseline": "29f53df5fdcfd6011a27b633db886b99b20dbc145a312edd59812ca91ac1ae9b",
+    "concept_baseline": "dde0eac0d4982ca9ebb63a6c085fd21dd200105478b8b3631daed8287c4ff2df"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4112",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Docs — Dynamic payment methods\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-methods/dynamic-payment-methods\"\nraw_files:\n  - \"stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29.md\"\n  - \"stripe-payments-payment-methods-dynamic-payment-methods-2026-11-07.md\"\n  - \"stripe-dynamic-payment-methods-2025.md\"\ntags: [stripe, dynamic-payment-methods, payment-element, checkout, ai-models, optimized-checkout, automatic-payment-methods]\n---\n\n## December 29, 2026 · Dynamic payment methods\n\nManage most payment methods in the Dashboard and let Stripe select and order eligible methods for each customer. Assess each static configuration against its effective API version, account context, confirmation and fulfillment logic before migrating.\n\nLeave affected flows unchanged when a stop condition applies and continue with independent eligible calls. Preserve intentional static lists or disablement. Stop if code acts on immediate results without handling delayed outcomes through webhooks, or if server confirmation lacks a required `return_url` when redirects could become eligible and confirmation isn’t `off_session=true` (2026-12-29 lines 46, 53–77, 112–120).\n\n- For eligible `PaymentIntent` and `SetupIntent` creates, remove static lists and set `automatic_payment_methods.enabled=true` before `2023-08-16`. From that version onward, omission of both settings enables dynamic methods by default and explicit disablement requires stopping. Verify dynamic creation before removing lists from `PaymentIntent` updates or confirmations and `SetupIntent` updates. On Checkout Session creation, omit `payment_method_types` without adding `automatic_payment_methods`.\n- On Subscription and Invoice creation omit `payment_settings.payment_method_types`, and on Payment Link creation omit `payment_method_types`. To clear a stored list on update, send an empty string for the corresponding field using the SDK’s supported syntax. Preserve other settings and the effective API version.\n\nOn 2026-11-07, migration focused on Checkout and advanced Payment Element integrations (lines 24–60). On 2026-12-29, Stripe added operation-specific classification, stop conditions, stored-list clearing, Endive restrictions and verification steps (lines 24–120, 233–241). December drops November’s Bacs, Swish and TWINT examples while retaining the general product, recurring-payment and future-use limits (November lines 109, 129, December lines 296, 316). Removing those examples establishes no change in method support.\n\nEvidence — [[raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29|Dynamic payment methods, December 29]] · 2026-12-29 lines 28–51 for classification, 53–77 for stop conditions, 79–120 for migration and redirects, 233–241 for verification, 260–340 for eligibility and ordering.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 8 and November 7, 2026 guides describe dynamic payment methods as part of the default [[stripe]] integration. Merchants manage most payment methods in the Dashboard. Stripe selects and orders eligible methods for each customer or checkout session across Payment Element, Checkout, Payment Links and the hosted invoice page.\n\n## Integration and transaction exclusions\n\n- To migrate manually configured Checkout or advanced Payment Element, remove `payment_method_types`. For advanced Payment Element with an API version before August 16, 2023, replace the explicit list with `automatic_payment_methods[enabled]=true`. The November capture corrects the May cURL continuation around the currency and automatic-payment-method arguments. See [[source-stripe-automatic-payment-methods]] for the separate API-version context.\n- For Connect direct charges and charges using `on_behalf_of`, the connected account's settings determine available methods. May links to the dynamic payment methods migration page for platforms. November points to managing payment methods for connected accounts. The target change establishes a navigation update.\n- The exclusion field `excluded_payment_method_types` is listed for PaymentIntents, SetupIntents, Checkout and Payment Element. The May Node example and equivalent November cURL example use enabled automatic methods and exclude `affirm` and `acss_debit` on one PaymentIntent, even if enabled in the Dashboard.\n- For the particular PaymentIntent exclusion flow, use the integration-specific `wallets` settings to control Apple Pay, Google Pay or Link. Passing those wallet types to `excluded_payment_method_types` in this flow produces an error (May lines 87–108, November lines 89–105).\n\n- [[source-stripe-payment-intents#August 2025 Basil PaymentIntent payment method exclusions]] — 2025-08-27.basil reference. Dated PaymentIntent exclusions and separate Checkout coverage.\n\n- [[raw/stripe-changelog-clover-2025-09-30-exclude-payment-methods-checkout-sessions-2026-11-07]] — 2025-09-30.clover reference. Excluded payment method types on Checkout Session Create and object and PaymentIntent Update and Confirm.\n\n- [[raw/stripe-changelog-clover-2025-10-29-exclude-payment-methods-setup-intents-2026-11-07]] — 2025-10-29.clover reference. Dated SetupIntent payment method exclusion input and readback scope.\n\n- [[raw/stripe-changelog-endive-2026-09-30-remove-payment-method-types-checkout-sessions-2026-11-07]] — 2026-09-30.endive reference. Dated Checkout Session payment method types migration.\n\n- [[raw/stripe-changelog-endive-2026-09-30-removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent and SetupIntent payment method types migration.\n\n## Eligibility, customization and order\n\nEligibility depends on Dashboard enablement and Stripe account location, product, currency, final amount including discounts and tax, API compatibility, and the customer's country. Incompatible methods can be filtered by settings such as `setup_future_usage` or `capture_method: manual`. Apple Pay and Google Pay use separate criteria.\n\n[[stripe-payment-method-configurations|Payment method configurations]], [[stripe-payment-method-rules|display rules]] such as amount and currency conditions, and [[stripe-ab-testing-payment-methods|A/B tests]] can also affect availability. The guides also describe embedding the payment method settings component for connected-account users. The Optimized Checkout Suite uses more than 100 on-session signals and broader network signals to select and order eligible methods alongside Dashboard rules and code-based logic. Stripe describes using an exploration-exploitation approach to refine ordering. Eligibility, checkout display and payment completion are distinct.\n\n- [[raw/stripe-connect-marketplace-tasks-enable-payment-methods-2026-11-07]] — Exact Marketplace payment method guidance and handoff.\n\n## Dated differences between product examples and support tables\n\n- **Bacs Direct Debit.** Both dynamic guides give Bacs as a Mobile Payment Element exclusion example (May lines 110–114, November lines 107–111). The November support matrix marks the mobile UI supported. A separate footnote excludes creating Bacs SetupIntents with Payment Element and directs readers to Checkout setup mode. The documents differ on mobile UI support, apart from the SetupIntent constraint. [[raw/stripe-payments-payment-methods-payment-method-support-2026-11-07|November support matrix, lines 86–97]]\n- **TWINT.** Both dynamic guides give TWINT as an example of a method without future setup (May lines 132–136, November lines 129–133). The November TWINT method page and the November support matrix list PaymentIntent future setup as supported. The matrix limits supported methods outside the listed card and bank-debit exceptions to `off_session`, which the May TWINT saving example uses. [[raw/stripe-payments-twint-2026-11-07|November TWINT overview, lines 231–236]] · [[raw/stripe-payments-payment-methods-payment-method-support-2026-11-07|November support matrix, lines 320–323 and 339–343]] · [[raw/stripe-twint-save-during-payment-2025|May TWINT saving guide, lines 400–419]]\n- **Swish.** Both dynamic guides cite Swish for no recurring payments (May lines 110–114, November lines 107–111). The November support matrix excludes Checkout subscription/setup modes and lists a Subscriptions cell with the `send_invoice` qualification. November's Swish method overview excludes Billing, Invoicing and `setup_future_usage`. The Subscriptions cell is a dated table label for the `send_invoice` collection method. Automatic recurring collection remains unsupported in the two dynamic guides. [[raw/stripe-payments-payment-methods-payment-method-support-2026-11-07|November support matrix, lines 154–165]] · [[raw/stripe-payments-swish-2026-11-07|November Swish overview, lines 155–182]]\n\n## Related Pages\n\n- [[stripe-dynamic-payment-methods]] — durable concept\n- [[stripe-payment-methods]] — payment methods overview\n- [[source-stripe-automatic-payment-methods]] — August 2023 API change context\n- [[source-stripe-payment-method-support]] — product and API support matrices\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29|December 29, 2026 · Dynamic payment methods]]\n\n- [[raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-11-07|Dynamic payment methods, captured 2026-11-07]] — full guide (153 lines), cURL exclusion example and updated Connect navigation.\n- [[raw/stripe-dynamic-payment-methods-2025|Dynamic payment methods, captured 2026-05-08]] — full guide (156 lines), with the historical Node exclusion example and Connect route.\n",
+    "quotes": [
+      {
+        "text": "A populated `payment_method_types` response property doesn’t prove that the request used static configuration.",
+        "location": "L38"
+      },
+      {
+        "text": "If a stop condition makes those calls incompatible with the change, leave the affected flow unchanged. Continue migrating independent call sites.",
+        "location": "L55"
+      },
+      {
+        "text": "For `PaymentIntent` update or confirm calls and `SetupIntent` update calls, remove `payment_method_types` only after verifying that the object was created with dynamic payment methods.",
+        "location": "L92"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4112-route",
+          "target_path": "wiki/concepts/stripe-dynamic-payment-methods.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|Dynamic payment methods]] — Stripe’s December 2026 guide to migrating static payment method lists across Intents, Checkout, Billing and Payment Links, including stop conditions and `2026-09-30.endive` restrictions.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29.md",
+    "raw_sha256": "d2079e769b9bb65c8e245135fadb8a95305323b780172f6b2e845b08c450609f",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4112",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Topic lines 16–19 give unconditional removal instructions based on the November 7 migration guidance (lines 24–60). December 29 lines 26–68 and 81–108 require per-call classification, stop checks, preservation of intentional restrictions and verification of dynamic creation before removing lists from covered Intent updates or confirmations. Explicit disablement on Intent creation requires stopping from API version 2023-08-16 onward. Topic line 25 should qualify exclusions by endpoint and effective API version (November lines 91–105, December lines 96–110 and 278–292). Topic line 44 should date the TWINT example to the earlier guides. November line 129 names TWINT, while December line 316 retains only the general future-use filter. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes newly documented Endive restrictions from a product launch and removed examples from changes in support. All three quotes match current lines 38, 55 and 92. Provenance and the proposed route match the order. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4112-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T15:28:54+00:00",
+    "job": "S4112",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b9f07ab116c9f833009f6128dcb6cf091560b311a613260940a9d417eba6d16c",
+    "deadline": 165,
+    "bytes": 75404,
+    "thread_sha256": "adb8edafd9bc68fe6be49d9805a44ba3deb1daef46e8151cffce849f1b63f2d6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25355,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 314,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T15:29:35+00:00",
+    "elapsed": 41.08423191704787,
+    "answer": "95109e8be7ac117e4d357eb28299e913cae43816b6d327a5b38e924840c3b379"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T15:28:54+00:00",
+    "job": "S4112",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b9f07ab116c9f833009f6128dcb6cf091560b311a613260940a9d417eba6d16c",
+    "deadline": 165,
+    "bytes": 75404,
+    "thread_sha256": "adb8edafd9bc68fe6be49d9805a44ba3deb1daef46e8151cffce849f1b63f2d6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25355,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 314,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T15:29:35+00:00",
+    "elapsed": 41.08423191704787,
+    "answer": "95109e8be7ac117e4d357eb28299e913cae43816b6d327a5b38e924840c3b379"
+  },
+  "source/2/topic-review.json": {
+    "job": "S4112",
+    "attempt": 2,
+    "at": "2026-12-29T15:29:35+00:00",
+    "topic": "wiki/concepts/stripe-dynamic-payment-methods.md",
+    "comparison": "9934ca061bb9a1e2d38afce9bd8279a778f49a7291b6576c59491a77d45dbaa8",
+    "review": "95109e8be7ac117e4d357eb28299e913cae43816b6d327a5b38e924840c3b379",
+    "reason": "Topic change. Topic lines 16–19 give unconditional removal instructions based on the November 7 migration guidance (lines 24–60). December 29 lines 26–68 and 81–108 require per-call classification, stop checks, preservation of intentional restrictions and verification of dynamic creation before removing lists from covered Intent updates or confirmations. Explicit disablement on Intent creation requires stopping from API version 2023-08-16 onward. Topic line 25 should qualify exclusions by endpoint and effective API version (November lines 91–105, December lines 96–110 and 278–292). Topic line 44 should date the TWINT example to the earlier guides. November line 129 names TWINT, while December line 316 retains only the general future-use filter. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes newly documented Endive restrictions from a product launch and removed examples from changes in support. All three quotes match current lines 38, 55 and 92. Provenance and the proposed route match the order. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 38,
+        "text": "A populated `payment_method_types` response property doesn’t prove that the request used static configuration."
+      },
+      {
+        "line": 55,
+        "text": "If a stop condition makes those calls incompatible with the change, leave the affected flow unchanged. Continue migrating independent call sites."
+      },
+      {
+        "line": 92,
+        "text": "For `PaymentIntent` update or confirm calls and `SetupIntent` update calls, remove `payment_method_types` only after verifying that the object was created with dynamic payment methods."
+      }
+    ],
+    "summary": "Manage most payment methods in the Dashboard and let Stripe select and order eligible methods for each customer. Assess each static configuration against its effective API version, account context, confirmation and fulfillment logic before migrating.",
+    "details": "Leave affected flows unchanged when a stop condition applies and continue with independent eligible calls. Preserve intentional static lists or disablement. Stop if code acts on immediate results without handling delayed outcomes through webhooks, or if server confirmation lacks a required `return_url` when redirects could become eligible and confirmation isn’t `off_session=true` (2026-12-29 lines 46, 53–77, 112–120).\n\n- For eligible `PaymentIntent` and `SetupIntent` creates, remove static lists and set `automatic_payment_methods.enabled=true` before `2023-08-16`. From that version onward, omission of both settings enables dynamic methods by default and explicit disablement requires stopping. Verify dynamic creation before removing lists from `PaymentIntent` updates or confirmations and `SetupIntent` updates. On Checkout Session creation, omit `payment_method_types` without adding `automatic_payment_methods`.\n- On Subscription and Invoice creation omit `payment_settings.payment_method_types`, and on Payment Link creation omit `payment_method_types`. To clear a stored list on update, send an empty string for the corresponding field using the SDK’s supported syntax. Preserve other settings and the effective API version.",
+    "change": "On 2026-11-07, migration focused on Checkout and advanced Payment Element integrations (lines 24–60). On 2026-12-29, Stripe added operation-specific classification, stop conditions, stored-list clearing, Endive restrictions and verification steps (lines 24–120, 233–241). December drops November’s Bacs, Swish and TWINT examples while retaining the general product, recurring-payment and future-use limits (November lines 109, 129, December lines 296, 316). Removing those examples establishes no change in method support.",
+    "locator": "2026-12-29 lines 28–51 for classification, 53–77 for stop conditions, 79–120 for migration and redirects, 233–241 for verification, 260–340 for eligibility and ordering.",
+    "caption": "Stripe’s December 2026 guide to migrating static payment method lists across Intents, Checkout, Billing and Payment Links, including stop conditions and `2026-09-30.endive` restrictions.",
+    "definition": "",
+    "answers": [
+      "Inspect source code or outgoing requests to identify static payment method lists and determine each call’s effective API version. Leave affected flows unchanged when a stop condition applies and continue with independent eligible calls. Preserve intentional lists or disablement. Skip unsupported or Terminal flows, uncertain versions or Connect contexts, and `PaymentIntent` flows using `confirmation_method=manual` or `error_on_requires_action`. Stop if code acts on immediate results without handling delayed outcomes through webhooks, or if server confirmation lacks a required `return_url` when redirects could become eligible and confirmation isn’t `off_session=true` (2026-12-29 lines 28–77, 112–120). For eligible `PaymentIntent` and `SetupIntent` creates before `2023-08-16`, remove static lists and set `automatic_payment_methods.enabled=true`. From that version onward, omission of both settings enables dynamic methods by default and explicit disablement requires stopping. Verify dynamic creation before removing lists from `PaymentIntent` updates or confirmations and `SetupIntent` updates. Omit the list on Checkout Session creation without adding `automatic_payment_methods`. Clear stored Subscription, Invoice or Payment Link lists with an empty string on update (lines 42–51, 81–106). Preserve required restrictions with endpoint- and version-supported controls or leave the call unchanged. Test immediate, redirect and asynchronous outcomes (lines 96–120, 233–241).",
+      "On 2026-11-07, Stripe instructed Checkout and advanced Payment Element integrations to remove `payment_method_types`, with explicit automatic enablement for advanced integrations before `2023-08-16` (lines 24–60). On 2026-12-29, Stripe retained those migration principles and added per-call checks, stop conditions and separate create and update instructions for Billing and Payment Links (lines 24–92). The December guide explicitly says `2026-09-30.endive` and later reject writable `payment_method_types` on `PaymentIntent` create, update and confirm, `SetupIntent` create and update, and Checkout Session create. Computed response lists can remain populated (lines 94–108). Both captures retain transaction exclusions, wallet-specific controls for Apple Pay, Google Pay and Link, and ranking using more than 100 on-session signals (November lines 89–105, 151, December lines 276–292, 338). December removes the named Bacs, Swish and TWINT examples without establishing a support change (November lines 109, 129, December lines 296, 316)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:59:50+00:00",
+    "job": "S4112",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "1c0cf069f967d909229076a548a494ee262a1e0d70c9c728a0657e13970ccf1f",
+    "deadline": 165,
+    "bytes": 66219,
+    "thread_sha256": "1320b19084e26fc4390b186e98de11b0d83328a011228719f552bf1982d79160",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23164,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1130,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:00:27+00:00",
+    "elapsed": 36.80644554202445,
+    "answer": "fd11d81c6027ed37739e2fb6a69aba8c1230c1cdb5a35cf5afdb3c9131b45b02"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:59:50+00:00",
+    "job": "S4112",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "1c0cf069f967d909229076a548a494ee262a1e0d70c9c728a0657e13970ccf1f",
+    "deadline": 165,
+    "bytes": 66219,
+    "thread_sha256": "1320b19084e26fc4390b186e98de11b0d83328a011228719f552bf1982d79160",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23164,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1130,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:00:27+00:00",
+    "elapsed": 36.80644554202445,
+    "answer": "fd11d81c6027ed37739e2fb6a69aba8c1230c1cdb5a35cf5afdb3c9131b45b02"
+  },
+  "source/approved.json": {
+    "job": "S4112",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4112",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Docs — Dynamic payment methods\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-methods/dynamic-payment-methods\"\nraw_files:\n  - \"stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29.md\"\n  - \"stripe-payments-payment-methods-dynamic-payment-methods-2026-11-07.md\"\n  - \"stripe-dynamic-payment-methods-2025.md\"\ntags: [stripe, dynamic-payment-methods, payment-element, checkout, ai-models, optimized-checkout, automatic-payment-methods]\n---\n\n## December 29, 2026 · Dynamic payment methods\n\nManage most payment methods in the Dashboard and let Stripe select and order eligible methods for each customer. Assess each static configuration against its effective API version, account context, confirmation and fulfillment logic before migrating.\n\nLeave affected flows unchanged when a stop condition applies and continue with independent eligible calls. Preserve intentional static lists or disablement. Stop if code acts on immediate results without handling delayed outcomes through webhooks, or if server confirmation lacks a required `return_url` when redirects could become eligible and confirmation isn’t `off_session=true` (2026-12-29 lines 46, 53–77, 112–120).\n\n- For eligible `PaymentIntent` and `SetupIntent` creates, remove static lists and set `automatic_payment_methods.enabled=true` before `2023-08-16`. From that version onward, omission of both settings enables dynamic methods by default and explicit disablement requires stopping. Verify dynamic creation before removing lists from `PaymentIntent` updates or confirmations and `SetupIntent` updates. On Checkout Session creation, omit `payment_method_types` without adding `automatic_payment_methods`.\n- On Subscription and Invoice creation omit `payment_settings.payment_method_types`, and on Payment Link creation omit `payment_method_types`. To clear a stored list on update, send an empty string for the corresponding field using the SDK’s supported syntax. Preserve other settings and the effective API version.\n\nOn 2026-11-07, migration focused on Checkout and advanced Payment Element integrations (lines 24–60). On 2026-12-29, Stripe added operation-specific classification, stop conditions, stored-list clearing, Endive restrictions and verification steps (lines 24–120, 233–241). December drops November’s Bacs, Swish and TWINT examples while retaining the general product, recurring-payment and future-use limits (November lines 109, 129, December lines 296, 316). Removing those examples establishes no change in method support.\n\nEvidence — [[raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29|Dynamic payment methods, December 29]] · 2026-12-29 lines 28–51 for classification, 53–77 for stop conditions, 79–120 for migration and redirects, 233–241 for verification, 260–340 for eligibility and ordering.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 8 and November 7, 2026 guides describe dynamic payment methods as part of the default [[stripe]] integration. Merchants manage most payment methods in the Dashboard. Stripe selects and orders eligible methods for each customer or checkout session across Payment Element, Checkout, Payment Links and the hosted invoice page.\n\n## Integration and transaction exclusions\n\n- To migrate manually configured Checkout or advanced Payment Element, remove `payment_method_types`. For advanced Payment Element with an API version before August 16, 2023, replace the explicit list with `automatic_payment_methods[enabled]=true`. The November capture corrects the May cURL continuation around the currency and automatic-payment-method arguments. See [[source-stripe-automatic-payment-methods]] for the separate API-version context.\n- For Connect direct charges and charges using `on_behalf_of`, the connected account's settings determine available methods. May links to the dynamic payment methods migration page for platforms. November points to managing payment methods for connected accounts. The target change establishes a navigation update.\n- The exclusion field `excluded_payment_method_types` is listed for PaymentIntents, SetupIntents, Checkout and Payment Element. The May Node example and equivalent November cURL example use enabled automatic methods and exclude `affirm` and `acss_debit` on one PaymentIntent, even if enabled in the Dashboard.\n- For the particular PaymentIntent exclusion flow, use the integration-specific `wallets` settings to control Apple Pay, Google Pay or Link. Passing those wallet types to `excluded_payment_method_types` in this flow produces an error (May lines 87–108, November lines 89–105).\n\n- [[source-stripe-payment-intents#August 2025 Basil PaymentIntent payment method exclusions]] — 2025-08-27.basil reference. Dated PaymentIntent exclusions and separate Checkout coverage.\n\n- [[raw/stripe-changelog-clover-2025-09-30-exclude-payment-methods-checkout-sessions-2026-11-07]] — 2025-09-30.clover reference. Excluded payment method types on Checkout Session Create and object and PaymentIntent Update and Confirm.\n\n- [[raw/stripe-changelog-clover-2025-10-29-exclude-payment-methods-setup-intents-2026-11-07]] — 2025-10-29.clover reference. Dated SetupIntent payment method exclusion input and readback scope.\n\n- [[raw/stripe-changelog-endive-2026-09-30-remove-payment-method-types-checkout-sessions-2026-11-07]] — 2026-09-30.endive reference. Dated Checkout Session payment method types migration.\n\n- [[raw/stripe-changelog-endive-2026-09-30-removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent and SetupIntent payment method types migration.\n\n## Eligibility, customization and order\n\nEligibility depends on Dashboard enablement and Stripe account location, product, currency, final amount including discounts and tax, API compatibility, and the customer's country. Incompatible methods can be filtered by settings such as `setup_future_usage` or `capture_method: manual`. Apple Pay and Google Pay use separate criteria.\n\n[[stripe-payment-method-configurations|Payment method configurations]], [[stripe-payment-method-rules|display rules]] such as amount and currency conditions, and [[stripe-ab-testing-payment-methods|A/B tests]] can also affect availability. The guides also describe embedding the payment method settings component for connected-account users. The Optimized Checkout Suite uses more than 100 on-session signals and broader network signals to select and order eligible methods alongside Dashboard rules and code-based logic. Stripe describes using an exploration-exploitation approach to refine ordering. Eligibility, checkout display and payment completion are distinct.\n\n- [[raw/stripe-connect-marketplace-tasks-enable-payment-methods-2026-11-07]] — Exact Marketplace payment method guidance and handoff.\n\n## Dated differences between product examples and support tables\n\n- **Bacs Direct Debit.** Both dynamic guides give Bacs as a Mobile Payment Element exclusion example (May lines 110–114, November lines 107–111). The November support matrix marks the mobile UI supported. A separate footnote excludes creating Bacs SetupIntents with Payment Element and directs readers to Checkout setup mode. The documents differ on mobile UI support, apart from the SetupIntent constraint. [[raw/stripe-payments-payment-methods-payment-method-support-2026-11-07|November support matrix, lines 86–97]]\n- **TWINT.** Both dynamic guides give TWINT as an example of a method without future setup (May lines 132–136, November lines 129–133). The November TWINT method page and the November support matrix list PaymentIntent future setup as supported. The matrix limits supported methods outside the listed card and bank-debit exceptions to `off_session`, which the May TWINT saving example uses. [[raw/stripe-payments-twint-2026-11-07|November TWINT overview, lines 231–236]] · [[raw/stripe-payments-payment-methods-payment-method-support-2026-11-07|November support matrix, lines 320–323 and 339–343]] · [[raw/stripe-twint-save-during-payment-2025|May TWINT saving guide, lines 400–419]]\n- **Swish.** Both dynamic guides cite Swish for no recurring payments (May lines 110–114, November lines 107–111). The November support matrix excludes Checkout subscription/setup modes and lists a Subscriptions cell with the `send_invoice` qualification. November's Swish method overview excludes Billing, Invoicing and `setup_future_usage`. The Subscriptions cell is a dated table label for the `send_invoice` collection method. Automatic recurring collection remains unsupported in the two dynamic guides. [[raw/stripe-payments-payment-methods-payment-method-support-2026-11-07|November support matrix, lines 154–165]] · [[raw/stripe-payments-swish-2026-11-07|November Swish overview, lines 155–182]]\n\n## Related Pages\n\n- [[stripe-dynamic-payment-methods]] — durable concept\n- [[stripe-payment-methods]] — payment methods overview\n- [[source-stripe-automatic-payment-methods]] — August 2023 API change context\n- [[source-stripe-payment-method-support]] — product and API support matrices\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29|December 29, 2026 · Dynamic payment methods]]\n\n- [[raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-11-07|Dynamic payment methods, captured 2026-11-07]] — full guide (153 lines), cURL exclusion example and updated Connect navigation.\n- [[raw/stripe-dynamic-payment-methods-2025|Dynamic payment methods, captured 2026-05-08]] — full guide (156 lines), with the historical Node exclusion example and Connect route.\n",
+      "quotes": [
+        {
+          "text": "A populated `payment_method_types` response property doesn’t prove that the request used static configuration.",
+          "location": "L38"
+        },
+        {
+          "text": "If a stop condition makes those calls incompatible with the change, leave the affected flow unchanged. Continue migrating independent call sites.",
+          "location": "L55"
+        },
+        {
+          "text": "For `PaymentIntent` update or confirm calls and `SetupIntent` update calls, remove `payment_method_types` only after verifying that the object was created with dynamic payment methods.",
+          "location": "L92"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4112-route",
+            "target_path": "wiki/concepts/stripe-dynamic-payment-methods.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-dynamic-payment-methods#December 29, 2026 · Dynamic payment methods|Dynamic payment methods]] — Stripe’s December 2026 guide to migrating static payment method lists across Intents, Checkout, Billing and Payment Links, including stop conditions and `2026-09-30.endive` restrictions.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-payment-methods-dynamic-payment-methods-2026-12-29.md",
+      "raw_sha256": "d2079e769b9bb65c8e245135fadb8a95305323b780172f6b2e845b08c450609f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 38,
+          "text": "A populated `payment_method_types` response property doesn’t prove that the request used static configuration."
+        },
+        {
+          "line": 55,
+          "text": "If a stop condition makes those calls incompatible with the change, leave the affected flow unchanged. Continue migrating independent call sites."
+        },
+        {
+          "line": 92,
+          "text": "For `PaymentIntent` update or confirm calls and `SetupIntent` update calls, remove `payment_method_types` only after verifying that the object was created with dynamic payment methods."
+        }
+      ],
+      "summary": "Manage most payment methods in the Dashboard and let Stripe select and order eligible methods for each customer. Assess each static configuration against its effective API version, account context, confirmation and fulfillment logic before migrating.",
+      "details": "Leave affected flows unchanged when a stop condition applies and continue with independent eligible calls. Preserve intentional static lists or disablement. Stop if code acts on immediate results without handling delayed outcomes through webhooks, or if server confirmation lacks a required `return_url` when redirects could become eligible and confirmation isn’t `off_session=true` (2026-12-29 lines 46, 53–77, 112–120).\n\n- For eligible `PaymentIntent` and `SetupIntent` creates, remove static lists and set `automatic_payment_methods.enabled=true` before `2023-08-16`. From that version onward, omission of both settings enables dynamic methods by default and explicit disablement requires stopping. Verify dynamic creation before removing lists from `PaymentIntent` updates or confirmations and `SetupIntent` updates. On Checkout Session creation, omit `payment_method_types` without adding `automatic_payment_methods`.\n- On Subscription and Invoice creation omit `payment_settings.payment_method_types`, and on Payment Link creation omit `payment_method_types`. To clear a stored list on update, send an empty string for the corresponding field using the SDK’s supported syntax. Preserve other settings and the effective API version.",
+      "change": "On 2026-11-07, migration focused on Checkout and advanced Payment Element integrations (lines 24–60). On 2026-12-29, Stripe added operation-specific classification, stop conditions, stored-list clearing, Endive restrictions and verification steps (lines 24–120, 233–241). December drops November’s Bacs, Swish and TWINT examples while retaining the general product, recurring-payment and future-use limits (November lines 109, 129, December lines 296, 316). Removing those examples establishes no change in method support.",
+      "locator": "2026-12-29 lines 28–51 for classification, 53–77 for stop conditions, 79–120 for migration and redirects, 233–241 for verification, 260–340 for eligibility and ordering.",
+      "caption": "Stripe’s December 2026 guide to migrating static payment method lists across Intents, Checkout, Billing and Payment Links, including stop conditions and `2026-09-30.endive` restrictions.",
+      "definition": "",
+      "answers": [
+        "Inspect source code or outgoing requests to identify static payment method lists and determine each call’s effective API version. Leave affected flows unchanged when a stop condition applies and continue with independent eligible calls. Preserve intentional lists or disablement. Skip unsupported or Terminal flows, uncertain versions or Connect contexts, and `PaymentIntent` flows using `confirmation_method=manual` or `error_on_requires_action`. Stop if code acts on immediate results without handling delayed outcomes through webhooks, or if server confirmation lacks a required `return_url` when redirects could become eligible and confirmation isn’t `off_session=true` (2026-12-29 lines 28–77, 112–120). For eligible `PaymentIntent` and `SetupIntent` creates before `2023-08-16`, remove static lists and set `automatic_payment_methods.enabled=true`. From that version onward, omission of both settings enables dynamic methods by default and explicit disablement requires stopping. Verify dynamic creation before removing lists from `PaymentIntent` updates or confirmations and `SetupIntent` updates. Omit the list on Checkout Session creation without adding `automatic_payment_methods`. Clear stored Subscription, Invoice or Payment Link lists with an empty string on update (lines 42–51, 81–106). Preserve required restrictions with endpoint- and version-supported controls or leave the call unchanged. Test immediate, redirect and asynchronous outcomes (lines 96–120, 233–241).",
+        "On 2026-11-07, Stripe instructed Checkout and advanced Payment Element integrations to remove `payment_method_types`, with explicit automatic enablement for advanced integrations before `2023-08-16` (lines 24–60). On 2026-12-29, Stripe retained those migration principles and added per-call checks, stop conditions and separate create and update instructions for Billing and Payment Links (lines 24–92). The December guide explicitly says `2026-09-30.endive` and later reject writable `payment_method_types` on `PaymentIntent` create, update and confirm, `SetupIntent` create and update, and Checkout Session create. Computed response lists can remain populated (lines 94–108). Both captures retain transaction exclusions, wallet-specific controls for Apple Pay, Google Pay and Link, and ranking using more than 100 on-session signals (November lines 89–105, 151, December lines 276–292, 338). December removes the named Bacs, Swish and TWINT examples without establishing a support change (November lines 109, 129, December lines 296, 316)."
+      ]
+    },
+    "review": {
+      "job_id": "S4112",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Topic lines 16–19 give unconditional removal instructions based on the November 7 migration guidance (lines 24–60). December 29 lines 26–68 and 81–108 require per-call classification, stop checks, preservation of intentional restrictions and verification of dynamic creation before removing lists from covered Intent updates or confirmations. Explicit disablement on Intent creation requires stopping from API version 2023-08-16 onward. Topic line 25 should qualify exclusions by endpoint and effective API version (November lines 91–105, December lines 96–110 and 278–292). Topic line 44 should date the TWINT example to the earlier guides. November line 129 names TWINT, while December line 316 retains only the general future-use filter. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes newly documented Endive restrictions from a product launch and removed examples from changes in support. All three quotes match current lines 38, 55 and 92. Provenance and the proposed route match the order. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4112-route"
+      ]
+    },
+    "review_sha256": "95109e8be7ac117e4d357eb28299e913cae43816b6d327a5b38e924840c3b379",
+    "worker_sha256": "fd11d81c6027ed37739e2fb6a69aba8c1230c1cdb5a35cf5afdb3c9131b45b02",
+    "baseline": "29f53df5fdcfd6011a27b633db886b99b20dbc145a312edd59812ca91ac1ae9b"
+  }
+}

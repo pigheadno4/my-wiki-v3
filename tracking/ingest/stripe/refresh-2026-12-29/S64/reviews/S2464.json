@@ -1,0 +1,748 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "fceede0af5b34a94be5d586bad07a540c0421590ca015984d861e69eef9c9e73",
+    "decision_checks": {
+      "baseline": "174b7f3b99873a61eddffc782ee6c71638889023ae7f71a3663d012409613a2b",
+      "candidate": "9d08e1bd840c29d6c9cffc8b654a31ff4ff93decdd10e21b0edba51a20d87fe8",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Adds support for manually applying a customer balance to an open invoice"
+        ],
+        [
+          "manually-apply-customer-balance-to-open-invoices",
+          "manually apply customer balance to open invoices"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "adds support for manually applying a customer balance to an open invoice": [
+          [
+            128,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2464": {
+          "operation": "Adds support for manually applying a customer balance to an open invoice",
+          "actor_conditions_exceptions_outcome": "The November 18, 2026 Stripe release note captured December 29, 2026 documents how an integration using `2026-11-18.preview` can direct a customer’s available invoice credit to a specific open invoice. Create a customer balance transaction with `type` set to `applied_to_invoice` and the invoice ID in `applied_to_invoice.invoice`. Credit received after finalization can cover all or part of the outstanding amount without reissuing the invoice. `Invoice.customer_balance` reports automatic, manual and total applications (lines 1–2, 9–13, 21–22, 77–79).",
+          "limitation_or_failure": "The November 18, 2026 Stripe release note captured December 29, 2026 scopes manual application to available invoice credit and an open invoice. Credit may cover only part of the outstanding amount. Check `Invoice.customer_balance` for the amounts actually applied before assuming full coverage (lines 1–2, 9–13). For `2026-11-18.preview`, integration developers should upgrade to the corresponding SDK or send `Stripe-Version: 2026-11-18.preview` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used. The SDK instructions give 72 hours to roll back the Workbench version upgrade (lines 73–82, 86–159).",
+          "review": "Topic clear. The existing concept at lines 15, 81 and 130 preserves the ordinary automatic application rule and the preview option for eligible open invoices. The source and both standalone answers are independently grounded in the December 29 capture of the November 18 preview release. Raw lines 9–13 and 21–22 support the transaction parameters, available invoice credit, partial or full coverage after finalization and reported balance breakdown. Lines 73–161 support the version selection, webhook upgrades, conditional Connect testing and SDK-specific Workbench rollback window. Neither answer assumes successful payment or live availability. All five quotes match their stated locations. The reciprocal caption accurately identifies the operation and preview version under the existing December 2026 documentation heading. No additional durable concept change is needed. The local checks reported no findings, and independent review found no material issues."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2464": "764eadeb6a54b61797c0ea35fb854f1b507de041a66cb2b78020d3f820ec918b"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices.md": "c061ebdf6c4d6b8ac7a63692469d826d8fc10f2ed401349e1e8b968683e0d40b",
+      "wiki/concepts/stripe-customer-balance.md": "9d08e1bd840c29d6c9cffc8b654a31ff4ff93decdd10e21b0edba51a20d87fe8"
+    },
+    "changes": {
+      "wiki/concepts/stripe-customer-balance.md": {
+        "before": "174b7f3b99873a61eddffc782ee6c71638889023ae7f71a3663d012409613a2b",
+        "after": "9d08e1bd840c29d6c9cffc8b654a31ff4ff93decdd10e21b0edba51a20d87fe8",
+        "patch": "--- \n+++ \n@@ -123,10 +123,12 @@\n - [[source-stripe-customer-balance-funding-instructions]] — May/November 2026 funding-instructions guide: Customer/API address shapes, UK CHAPS table addition, Accounts v2 customer-configured Account route, SEPA VBAN limit, and dated ownership-letter route\n - [[source-stripe-bank-transfers-refunds]] — bank-transfer payment refunds, available cash-balance returns, cancellation boundaries, and captured 45-day wording conflict\n \n ## December 2026 documentation\n \n+- [[source-stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices#December 29, 2026 · Adds support for manually applying a customer balance to an open invoice|Adds support for manually applying a customer balance to an open invoice]] — Stripe Endive `2026-11-18.preview` release note on creating a customer balance transaction to apply invoice credit to a specific open invoice.\n+\n - [[source-stripe-customer-balance#December 29, 2026 · The Cash balance object|The Cash balance object]] — December 29, 2026 Stripe Cash balance object API reference for per-currency funds, Customer deletion at zero and sandbox mode.\n - [[source-stripe-customer-balance-reconciliation#December 29, 2026 · Reconcile a customer_balance PaymentIntent|Reconcile a customer_balance PaymentIntent]] — December 29, 2026 Stripe REST reference for manually applying customer cash balance to a PaymentIntent, including the remaining-amount limit and Invoice-created exception.\n - [[source-stripe-customer-balance#December 29, 2026 · Customer invoice balance|Customer invoice balance]] — December 29, 2026 Stripe Billing guide to default invoice adjustments, credit-note destinations and manual application of existing credit to eligible open invoices with `2026-11-18.preview`.\n \n - [[source-stripe-payments-customer-balance-move-balance#December 29, 2026 · Move funds between customer cash balances|Move funds between customer cash balances]] — December 29, 2026 Stripe Dashboard-only private preview guide for Admins or Operators with customer edit permission to move available misdirected bank transfer funds between same-account, same-currency customer cash balances."
+      }
+    },
+    "evidence": {
+      "S2464": "dfd68f84e615f42c7a56564447eb68641708711552e64bac35709b81f6b0ea88"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "bdd01803202c299869e28f53072b97ccd63bb4800153c1793cd2ea6b5ae88d72",
+    "checksum": "091c069ef4bdc7f1679bb03cf0a2f316153f429ee39a2c9a1f81840aa19c250f",
+    "packet": "fceede0af5b34a94be5d586bad07a540c0421590ca015984d861e69eef9c9e73",
+    "index": "da3db26afb80414c26a65c1289306a688336a7f345d47def7c35154bf3427e82",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 91,
+    "owners": [
+      "S2464"
+    ],
+    "start": 1906405.742823791,
+    "ready": 1906405.789334625
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S2464’s dated link resolves to the specified chapter and accurately scopes manual invoice-credit application to `2026-11-18.preview`. The December 29 evidence supports selecting an open invoice, applying available credit through a customer balance transaction, partial or full coverage, and checking the amounts applied. The combined topic preserves ordinary automatic application at finalization and distinguishes invoice credit from bank-transfer cash reconciliation, Connect funding restrictions and Accounts v2 access. Historical statements remain appropriately dated. No material contradiction or navigation error was found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2027-01-01T02:34:06+00:00",
+    "job": "S2464",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "71c9f6ddfc9c1d5a20dacc7d7f05e4f091f2c04af74e3700d21fde950d493969",
+    "deadline": 165,
+    "bytes": 62487,
+    "thread_sha256": "0c3f247ce1f245a27bb612411af1a7d3f1da74929c795fa65d0187bd25083aeb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22962,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 128,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:34:15+00:00",
+    "elapsed": 9.275381583953276,
+    "answer": "babfd563ffac9778629d831a34e7c18295bc214f045ffc8cb800d573addfe024"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:34:06+00:00",
+    "job": "S2464",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "71c9f6ddfc9c1d5a20dacc7d7f05e4f091f2c04af74e3700d21fde950d493969",
+    "deadline": 165,
+    "bytes": 62487,
+    "thread_sha256": "0c3f247ce1f245a27bb612411af1a7d3f1da74929c795fa65d0187bd25083aeb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22962,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 128,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:34:15+00:00",
+    "elapsed": 9.275381583953276,
+    "answer": "babfd563ffac9778629d831a34e7c18295bc214f045ffc8cb800d573addfe024"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "fceede0af5b34a94be5d586bad07a540c0421590ca015984d861e69eef9c9e73",
+    "outputs": {
+      "wiki/sources/source-stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices.md": "c061ebdf6c4d6b8ac7a63692469d826d8fc10f2ed401349e1e8b968683e0d40b",
+      "wiki/concepts/stripe-customer-balance.md": "9d08e1bd840c29d6c9cffc8b654a31ff4ff93decdd10e21b0edba51a20d87fe8"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S2464’s dated link resolves to the specified chapter and accurately scopes manual invoice-credit application to `2026-11-18.preview`. The December 29 evidence supports selecting an open invoice, applying available credit through a customer balance transaction, partial or full coverage, and checking the amounts applied. The combined topic preserves ordinary automatic application at finalization and distinguishes invoice credit from bank-transfer cash reconciliation, Connect funding restrictions and Accounts v2 access. Historical statements remain appropriately dated. No material contradiction or navigation error was found.",
+      "required_changes": []
+    }
+  },
+  "source/1/chapter-preflight.json": {
+    "title": "December 29, 2026 · Adds support for manually applying a customer balance to an open invoice",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "7791a6b371424c388ec6dc472ee14adf13012707390cc28e6c469125b831253e",
+    "at": "2027-01-01T02:28:34+00:00"
+  },
+  "source/1/checks.json": {
+    "job": "S2464",
+    "stage": "source",
+    "raw_sha256": "4e0f1242389efd699dd3dcce522e655898db060bb2da6a361636b4113e04620a",
+    "result_sha256": "ceb34915957150f89c994a95c7b984449db2f4fad01673bf821973fec3f92b4f",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2464",
+    "receipt": "997886ff191d27ad0b750184dfd3be3ea880f99679891cdaa26713529b7b87fc",
+    "cues": "e3b890283cb5362deb8c046751051408105b1c48282232d35076cbd5daf86a71",
+    "findings": [],
+    "seconds": 0.0017895419150590897
+  },
+  "source/1/handoff.json": {
+    "ready": 1906109.772813708,
+    "suffix": "367466a721106019cc992b721b9b5e16d14ed29d2b90c350ce2143ee12fe23f6",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "997886ff191d27ad0b750184dfd3be3ea880f99679891cdaa26713529b7b87fc",
+    "input": "ab2ac22afbaa5ab33fc578ae1e63d998744612d957c878835918732ce0d15835"
+  },
+  "source/1/input.json": {
+    "job_id": "S2464",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices.md",
+    "canonical_url": "https://docs.stripe.com/changelog/endive/2026-11-18/manually-apply-customer-balance-to-open-invoices",
+    "raw_path": "raw/stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29.md",
+    "raw_sha256": "4e0f1242389efd699dd3dcce522e655898db060bb2da6a361636b4113e04620a",
+    "concept": "stripe-customer-balance",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "174b7f3b99873a61eddffc782ee6c71638889023ae7f71a3663d012409613a2b"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "0a9506d0513e431089b2ca8dc6c7651cbf235c81164bf684f788c732be29322e",
+      "worker": "e0a86bdf9b0a07f3a1300674da1f34c9fadde58f8c8bc39c55557621b98fa511",
+      "reviewer": "fc905fa0f5b615378381bb166f4d47b90c36707490a74086c4f4e5ee2e845cc5",
+      "time": 1906073.798804916,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "0a9506d0513e431089b2ca8dc6c7651cbf235c81164bf684f788c732be29322e",
+      "worker": "e0a86bdf9b0a07f3a1300674da1f34c9fadde58f8c8bc39c55557621b98fa511",
+      "reviewer": "fc905fa0f5b615378381bb166f4d47b90c36707490a74086c4f4e5ee2e845cc5",
+      "time": 1906109.76461275,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "0a9506d0513e431089b2ca8dc6c7651cbf235c81164bf684f788c732be29322e",
+      "worker": "e0a86bdf9b0a07f3a1300674da1f34c9fadde58f8c8bc39c55557621b98fa511",
+      "reviewer": "f0f59c1ed69d99b87f503548663ef09f4163cb084ab94a72837f4082e43854c2",
+      "time": 1906109.776879583,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "0a9506d0513e431089b2ca8dc6c7651cbf235c81164bf684f788c732be29322e",
+      "worker": "e0a86bdf9b0a07f3a1300674da1f34c9fadde58f8c8bc39c55557621b98fa511",
+      "reviewer": "f0f59c1ed69d99b87f503548663ef09f4163cb084ab94a72837f4082e43854c2",
+      "time": 1906120.6026725,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S2464",
+      "target": "wiki/concepts/stripe-customer-balance.md",
+      "version": "174b7f3b99873a61eddffc782ee6c71638889023ae7f71a3663d012409613a2b",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.003774625016376376
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2464",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Adds support for manually applying a customer balance to an open invoice\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-customer-balance]\ncanonical_url: \"https://docs.stripe.com/changelog/endive/2026-11-18/manually-apply-customer-balance-to-open-invoices\"\nraw_files:\n  - \"stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29.md\"\n---\n\n## December 29, 2026 · Adds support for manually applying a customer balance to an open invoice\n\nStripe’s `2026-11-18.preview` release note documents how an integration can apply a customer’s available invoice credit to a chosen open invoice. Credit received after finalization can cover all or part of the outstanding amount without voiding and reissuing the invoice.\n\n- When creating a customer balance transaction, set `type` to `applied_to_invoice` and supply the invoice ID in `applied_to_invoice.invoice`.\n- Read `Invoice.customer_balance` for the amounts applied automatically at finalization, manually afterward and in total.\n- Check the API version in Workbench. Upgrade to the corresponding preview SDK or, without an SDK, send `Stripe-Version: 2026-11-18.preview`. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions include a Workbench upgrade with a 72-hour rollback window.\n\nEvidence — [[raw/stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29|Adds support for manually applying a customer balance to an open invoice, December 29]] · What’s new and Impact, lines 7–13. Changes, lines 15–71, lists REST and SDK fields. Upgrade, lines 73–161, gives REST instructions and individual SDK versions.\n\n## Related\n\n[[stripe]] · [[stripe-customer-balance]]\n\n## Raw Sources\n\n- [[raw/stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29|December 29, 2026 · Adds support for manually applying a customer balance to an open invoice]]\n\n",
+    "quotes": [
+      {
+        "text": "Adds support for manually applying a customer’s available invoice credit balance to a specific open invoice.",
+        "location": "L9"
+      },
+      {
+        "text": "property on the `Invoice` object shows the balance applied automatically at finalization, applied manually afterward, and applied in total.",
+        "location": "L9"
+      },
+      {
+        "text": "You can use credit received after an invoice is finalized to cover all or part of its outstanding amount without voiding and reissuing the invoice.",
+        "location": "L13"
+      },
+      {
+        "text": "`applied_to_invoice`, `type` | Added | [CustomerCustomerBalanceTransaction#create](/api/customer_balance_transactions/create?api-version=2026-11-18.preview#create_customer_balance_transaction)",
+        "location": "L21"
+      },
+      {
+        "text": "to include `Stripe-Version: 2026-11-18.preview`",
+        "location": "L79"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2464-route",
+          "target_path": "wiki/concepts/stripe-customer-balance.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices#December 29, 2026 · Adds support for manually applying a customer balance to an open invoice|Adds support for manually applying a customer balance to an open invoice]] — Stripe Endive `2026-11-18.preview` release note on creating a customer balance transaction to apply invoice credit to a specific open invoice.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29.md",
+    "raw_sha256": "4e0f1242389efd699dd3dcce522e655898db060bb2da6a361636b4113e04620a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2464",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept at lines 15, 81 and 130 preserves the ordinary automatic application rule and the preview option for eligible open invoices. The source and both standalone answers are independently grounded in the December 29 capture of the November 18 preview release. Raw lines 9–13 and 21–22 support the transaction parameters, available invoice credit, partial or full coverage after finalization and reported balance breakdown. Lines 73–161 support the version selection, webhook upgrades, conditional Connect testing and SDK-specific Workbench rollback window. Neither answer assumes successful payment or live availability. All five quotes match their stated locations. The reciprocal caption accurately identifies the operation and preview version under the existing December 2026 documentation heading. No additional durable concept change is needed. The local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2464-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2027-01-01T02:29:10+00:00",
+    "job": "S2464",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f0f59c1ed69d99b87f503548663ef09f4163cb084ab94a72837f4082e43854c2",
+    "deadline": 165,
+    "bytes": 69181,
+    "thread_sha256": "11905d5340d42c64179726bf6fd11f80a1b15a35a1e4059706a989839e58390c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24516,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 245,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:29:21+00:00",
+    "elapsed": 10.815844499971718,
+    "answer": "f295d53d5562c378a801101cacafe107b7d437f129398ee95cbe2a5bc6fa6f7d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:29:10+00:00",
+    "job": "S2464",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f0f59c1ed69d99b87f503548663ef09f4163cb084ab94a72837f4082e43854c2",
+    "deadline": 165,
+    "bytes": 69181,
+    "thread_sha256": "11905d5340d42c64179726bf6fd11f80a1b15a35a1e4059706a989839e58390c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24516,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 245,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:29:21+00:00",
+    "elapsed": 10.815844499971718,
+    "answer": "f295d53d5562c378a801101cacafe107b7d437f129398ee95cbe2a5bc6fa6f7d"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2464",
+    "attempt": 1,
+    "at": "2027-01-01T02:29:21+00:00",
+    "topic": "wiki/concepts/stripe-customer-balance.md",
+    "comparison": "793e4673e15c0d4c9e1286bf3f53d6ca60a168f025f651e3283ffcc4810369f2",
+    "review": "f295d53d5562c378a801101cacafe107b7d437f129398ee95cbe2a5bc6fa6f7d",
+    "reason": "Topic clear. The existing concept at lines 15, 81 and 130 preserves the ordinary automatic application rule and the preview option for eligible open invoices. The source and both standalone answers are independently grounded in the December 29 capture of the November 18 preview release. Raw lines 9–13 and 21–22 support the transaction parameters, available invoice credit, partial or full coverage after finalization and reported balance breakdown. Lines 73–161 support the version selection, webhook upgrades, conditional Connect testing and SDK-specific Workbench rollback window. Neither answer assumes successful payment or live availability. All five quotes match their stated locations. The reciprocal caption accurately identifies the operation and preview version under the existing December 2026 documentation heading. No additional durable concept change is needed. The local checks reported no findings, and independent review found no material issues.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Adds support for manually applying a customer’s available invoice credit balance to a specific open invoice."
+      },
+      {
+        "line": 9,
+        "text": "property on the `Invoice` object shows the balance applied automatically at finalization, applied manually afterward, and applied in total."
+      },
+      {
+        "line": 13,
+        "text": "You can use credit received after an invoice is finalized to cover all or part of its outstanding amount without voiding and reissuing the invoice."
+      },
+      {
+        "line": 21,
+        "text": "`applied_to_invoice`, `type` | Added | [CustomerCustomerBalanceTransaction#create](/api/customer_balance_transactions/create?api-version=2026-11-18.preview#create_customer_balance_transaction)"
+      },
+      {
+        "line": 79,
+        "text": "to include `Stripe-Version: 2026-11-18.preview`"
+      }
+    ],
+    "summary": "Stripe’s `2026-11-18.preview` release note documents how an integration can apply a customer’s available invoice credit to a chosen open invoice. Credit received after finalization can cover all or part of the outstanding amount without voiding and reissuing the invoice.",
+    "details": "- When creating a customer balance transaction, set `type` to `applied_to_invoice` and supply the invoice ID in `applied_to_invoice.invoice`.\n- Read `Invoice.customer_balance` for the amounts applied automatically at finalization, manually afterward and in total.\n- Check the API version in Workbench. Upgrade to the corresponding preview SDK or, without an SDK, send `Stripe-Version: 2026-11-18.preview`. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions include a Workbench upgrade with a 72-hour rollback window.",
+    "change": "",
+    "locator": "What’s new and Impact, lines 7–13. Changes, lines 15–71, lists REST and SDK fields. Upgrade, lines 73–161, gives REST instructions and individual SDK versions.",
+    "caption": "Stripe Endive `2026-11-18.preview` release note on creating a customer balance transaction to apply invoice credit to a specific open invoice.",
+    "definition": "",
+    "answers": [
+      "The November 18, 2026 Stripe release note captured December 29, 2026 documents how an integration using `2026-11-18.preview` can direct a customer’s available invoice credit to a specific open invoice. Create a customer balance transaction with `type` set to `applied_to_invoice` and the invoice ID in `applied_to_invoice.invoice`. Credit received after finalization can cover all or part of the outstanding amount without reissuing the invoice. `Invoice.customer_balance` reports automatic, manual and total applications (lines 1–2, 9–13, 21–22, 77–79).",
+      "The November 18, 2026 Stripe release note captured December 29, 2026 scopes manual application to available invoice credit and an open invoice. Credit may cover only part of the outstanding amount. Check `Invoice.customer_balance` for the amounts actually applied before assuming full coverage (lines 1–2, 9–13). For `2026-11-18.preview`, integration developers should upgrade to the corresponding SDK or send `Stripe-Version: 2026-11-18.preview` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used. The SDK instructions give 72 hours to roll back the Workbench version upgrade (lines 73–82, 86–159)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2027-01-01T02:28:34+00:00",
+    "job": "S2464",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e0a86bdf9b0a07f3a1300674da1f34c9fadde58f8c8bc39c55557621b98fa511",
+    "deadline": 165,
+    "bytes": 59756,
+    "thread_sha256": "641b67d42772134a6a161c65a7ecf15c12bd574da81c485564f0685db068d69d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22215,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 719,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:29:10+00:00",
+    "elapsed": 35.95195229188539,
+    "answer": "8354a71ff341803f077ad400ec62b0004142c9f09431648c8b115a7944d8ad12"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2027-01-01T02:28:34+00:00",
+    "job": "S2464",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e0a86bdf9b0a07f3a1300674da1f34c9fadde58f8c8bc39c55557621b98fa511",
+    "deadline": 165,
+    "bytes": 59756,
+    "thread_sha256": "641b67d42772134a6a161c65a7ecf15c12bd574da81c485564f0685db068d69d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22215,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 719,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:29:10+00:00",
+    "elapsed": 35.95195229188539,
+    "answer": "8354a71ff341803f077ad400ec62b0004142c9f09431648c8b115a7944d8ad12"
+  },
+  "source/approved.json": {
+    "job": "S2464",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2464",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Adds support for manually applying a customer balance to an open invoice\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-customer-balance]\ncanonical_url: \"https://docs.stripe.com/changelog/endive/2026-11-18/manually-apply-customer-balance-to-open-invoices\"\nraw_files:\n  - \"stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29.md\"\n---\n\n## December 29, 2026 · Adds support for manually applying a customer balance to an open invoice\n\nStripe’s `2026-11-18.preview` release note documents how an integration can apply a customer’s available invoice credit to a chosen open invoice. Credit received after finalization can cover all or part of the outstanding amount without voiding and reissuing the invoice.\n\n- When creating a customer balance transaction, set `type` to `applied_to_invoice` and supply the invoice ID in `applied_to_invoice.invoice`.\n- Read `Invoice.customer_balance` for the amounts applied automatically at finalization, manually afterward and in total.\n- Check the API version in Workbench. Upgrade to the corresponding preview SDK or, without an SDK, send `Stripe-Version: 2026-11-18.preview`. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions include a Workbench upgrade with a 72-hour rollback window.\n\nEvidence — [[raw/stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29|Adds support for manually applying a customer balance to an open invoice, December 29]] · What’s new and Impact, lines 7–13. Changes, lines 15–71, lists REST and SDK fields. Upgrade, lines 73–161, gives REST instructions and individual SDK versions.\n\n## Related\n\n[[stripe]] · [[stripe-customer-balance]]\n\n## Raw Sources\n\n- [[raw/stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29|December 29, 2026 · Adds support for manually applying a customer balance to an open invoice]]\n\n",
+      "quotes": [
+        {
+          "text": "Adds support for manually applying a customer’s available invoice credit balance to a specific open invoice.",
+          "location": "L9"
+        },
+        {
+          "text": "property on the `Invoice` object shows the balance applied automatically at finalization, applied manually afterward, and applied in total.",
+          "location": "L9"
+        },
+        {
+          "text": "You can use credit received after an invoice is finalized to cover all or part of its outstanding amount without voiding and reissuing the invoice.",
+          "location": "L13"
+        },
+        {
+          "text": "`applied_to_invoice`, `type` | Added | [CustomerCustomerBalanceTransaction#create](/api/customer_balance_transactions/create?api-version=2026-11-18.preview#create_customer_balance_transaction)",
+          "location": "L21"
+        },
+        {
+          "text": "to include `Stripe-Version: 2026-11-18.preview`",
+          "location": "L79"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2464-route",
+            "target_path": "wiki/concepts/stripe-customer-balance.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices#December 29, 2026 · Adds support for manually applying a customer balance to an open invoice|Adds support for manually applying a customer balance to an open invoice]] — Stripe Endive `2026-11-18.preview` release note on creating a customer balance transaction to apply invoice credit to a specific open invoice.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29.md",
+      "raw_sha256": "4e0f1242389efd699dd3dcce522e655898db060bb2da6a361636b4113e04620a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Adds support for manually applying a customer’s available invoice credit balance to a specific open invoice."
+        },
+        {
+          "line": 9,
+          "text": "property on the `Invoice` object shows the balance applied automatically at finalization, applied manually afterward, and applied in total."
+        },
+        {
+          "line": 13,
+          "text": "You can use credit received after an invoice is finalized to cover all or part of its outstanding amount without voiding and reissuing the invoice."
+        },
+        {
+          "line": 21,
+          "text": "`applied_to_invoice`, `type` | Added | [CustomerCustomerBalanceTransaction#create](/api/customer_balance_transactions/create?api-version=2026-11-18.preview#create_customer_balance_transaction)"
+        },
+        {
+          "line": 79,
+          "text": "to include `Stripe-Version: 2026-11-18.preview`"
+        }
+      ],
+      "summary": "Stripe’s `2026-11-18.preview` release note documents how an integration can apply a customer’s available invoice credit to a chosen open invoice. Credit received after finalization can cover all or part of the outstanding amount without voiding and reissuing the invoice.",
+      "details": "- When creating a customer balance transaction, set `type` to `applied_to_invoice` and supply the invoice ID in `applied_to_invoice.invoice`.\n- Read `Invoice.customer_balance` for the amounts applied automatically at finalization, manually afterward and in total.\n- Check the API version in Workbench. Upgrade to the corresponding preview SDK or, without an SDK, send `Stripe-Version: 2026-11-18.preview`. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions include a Workbench upgrade with a 72-hour rollback window.",
+      "change": "",
+      "locator": "What’s new and Impact, lines 7–13. Changes, lines 15–71, lists REST and SDK fields. Upgrade, lines 73–161, gives REST instructions and individual SDK versions.",
+      "caption": "Stripe Endive `2026-11-18.preview` release note on creating a customer balance transaction to apply invoice credit to a specific open invoice.",
+      "definition": "",
+      "answers": [
+        "The November 18, 2026 Stripe release note captured December 29, 2026 documents how an integration using `2026-11-18.preview` can direct a customer’s available invoice credit to a specific open invoice. Create a customer balance transaction with `type` set to `applied_to_invoice` and the invoice ID in `applied_to_invoice.invoice`. Credit received after finalization can cover all or part of the outstanding amount without reissuing the invoice. `Invoice.customer_balance` reports automatic, manual and total applications (lines 1–2, 9–13, 21–22, 77–79).",
+        "The November 18, 2026 Stripe release note captured December 29, 2026 scopes manual application to available invoice credit and an open invoice. Credit may cover only part of the outstanding amount. Check `Invoice.customer_balance` for the amounts actually applied before assuming full coverage (lines 1–2, 9–13). For `2026-11-18.preview`, integration developers should upgrade to the corresponding SDK or send `Stripe-Version: 2026-11-18.preview` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used. The SDK instructions give 72 hours to roll back the Workbench version upgrade (lines 73–82, 86–159)."
+      ]
+    },
+    "review": {
+      "job_id": "S2464",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept at lines 15, 81 and 130 preserves the ordinary automatic application rule and the preview option for eligible open invoices. The source and both standalone answers are independently grounded in the December 29 capture of the November 18 preview release. Raw lines 9–13 and 21–22 support the transaction parameters, available invoice credit, partial or full coverage after finalization and reported balance breakdown. Lines 73–161 support the version selection, webhook upgrades, conditional Connect testing and SDK-specific Workbench rollback window. Neither answer assumes successful payment or live availability. All five quotes match their stated locations. The reciprocal caption accurately identifies the operation and preview version under the existing December 2026 documentation heading. No additional durable concept change is needed. The local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2464-route"
+      ]
+    },
+    "review_sha256": "f295d53d5562c378a801101cacafe107b7d437f129398ee95cbe2a5bc6fa6f7d",
+    "worker_sha256": "8354a71ff341803f077ad400ec62b0004142c9f09431648c8b115a7944d8ad12",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S2464",
+      "stage": "classification",
+      "raw_sha256": "4e0f1242389efd699dd3dcce522e655898db060bb2da6a361636b4113e04620a",
+      "result_sha256": "6c4f2a202e0aa34cb9a479a6aa94c7bb9cbadc5aa135c3530ef024339135653b",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S2464",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "new",
+    "category": "Release notes",
+    "section": "changelog",
+    "title": "Adds support for manually applying a customer balance to an open invoice",
+    "reason": "Dated release note with an integration, availability, lifecycle or migration decision. Preserve its version and preview scope.",
+    "source_match": "New catalog URL",
+    "review_step": "Check existing coverage and new URL scope.",
+    "canonical_url": "https://docs.stripe.com/changelog/endive/2026-11-18/manually-apply-customer-balance-to-open-invoices",
+    "raw_path": "raw/stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices-2026-12-29.md",
+    "current_line": "5",
+    "prior_raw": "",
+    "prior_line": "",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "new",
+    "screen": "new",
+    "raw_sha256": "4e0f1242389efd699dd3dcce522e655898db060bb2da6a361636b4113e04620a",
+    "prior_sha256": "",
+    "diff_sha256": "",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "33300d9f62b6bcc189c87a804fa9bc888f068f68c065a22d3ae5a13350525e04",
+    "job_id": "S2464",
+    "source_target": "wiki/sources/source-stripe-changelog-endive-2026-11-18-manually-apply-customer-balance-to-open-invoices.md",
+    "concept": "stripe-customer-balance",
+    "concept_path": "wiki/concepts/stripe-customer-balance.md",
+    "questions": [
+      "For “Adds support for manually applying a customer balance to an open invoice”, which action or information is documented, who can use it and under what conditions?",
+      "What is a consequential limit or exception in “Adds support for manually applying a customer balance to an open invoice” and how should the reader handle it? If none is documented, state a practical prerequisite or boundary."
+    ],
+    "queue_position": 95,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The release note warrants factual coverage for its transaction parameters, Invoice balance breakdown and preview upgrade guidance. The proposed December 2026 documentation section in stripe-customer-balance is appropriate. Both answers accurately distinguish the November 18, 2026 preview from the December 29 capture and preserve the invoice credit scope, upgrade conditions and SDK rollback qualification. All three quotes match the cited lines. No material omissions or local findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2027-01-01T02:20:53+00:00",
+    "job": "S2464",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cf62fb016b17c5874ef695b12492f430fae923579ad4b866791f5366c1d38789",
+    "deadline": 165,
+    "bytes": 59782,
+    "thread_sha256": "b17e37b24a146390a0d08dc64918e3ddeb4b35d0cac894d5d18c37a8aab8729d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22160,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 101,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:21:01+00:00",
+    "elapsed": 8.049871625145897,
+    "answer": "880a8f24e39359a034b0c6126c898562a5dc973903393cde6cce401971022b6a"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:20:53+00:00",
+    "job": "S2464",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cf62fb016b17c5874ef695b12492f430fae923579ad4b866791f5366c1d38789",
+    "deadline": 165,
+    "bytes": 59782,
+    "thread_sha256": "b17e37b24a146390a0d08dc64918e3ddeb4b35d0cac894d5d18c37a8aab8729d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22160,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 101,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:21:01+00:00",
+    "elapsed": 8.049871625145897,
+    "answer": "880a8f24e39359a034b0c6126c898562a5dc973903393cde6cce401971022b6a"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December 29, 2026 capture documents the November 18, 2026 preview operation and upgrade path. The existing stripe-customer-balance concept covers manual invoice credit in Definition line 15, Invoice Balance (Credit Balance) line 81 and December 2026 documentation line 130. The release note adds the transaction parameters, the Invoice balance breakdown and version-specific migration instructions. The proposed December 2026 documentation section is appropriate for the reciprocal link.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 9,
+        "text": "a customer’s available invoice credit balance to a specific open invoice"
+      },
+      {
+        "line": 13,
+        "text": "cover all or part of its outstanding amount without voiding and reissuing the invoice"
+      },
+      {
+        "line": 79,
+        "text": "`Stripe-Version: 2026-11-18.preview`"
+      }
+    ],
+    "q1": "The November 18, 2026 preview release note captured December 29, 2026 documents how an integration using `2026-11-18.preview` can apply a customer’s available invoice credit to a specific open invoice. Create a customer balance transaction with `type` set to `applied_to_invoice` and the invoice ID in `applied_to_invoice.invoice`. Credit received after finalization can cover all or part of the outstanding amount without voiding and reissuing the invoice. The Invoice `customer_balance` property reports automatic credit at finalization, subsequent manual credit and the total applied (lines 9–13, 75–82).",
+    "q2": "The November 18, 2026 release note captured December 29, 2026 documents this operation for available invoice credit on an open invoice under `2026-11-18.preview` (lines 9–13, 75–79). Check your API version in Workbench. Upgrade to the corresponding SDK version or, without an SDK, send `Stripe-Version: 2026-11-18.preview`. Upgrade webhook endpoint versions and test the integration, including Connect if used (lines 77–82). The SDK upgrade instructions give a 72-hour rollback window after the Workbench upgrade (lines 86–159)."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2027-01-01T02:20:08+00:00",
+    "job": "S2464",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c5d5e2e4a26bbfd7889b3a0e33733541fed074f93a56f0fa09c98630b2bb7378",
+    "deadline": 165,
+    "bytes": 56559,
+    "thread_sha256": "45ed2ef86b912a5c47df085bafd9abd1df2c07ed657e076c5540eced934a07a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21405,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 448,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:20:53+00:00",
+    "elapsed": 45.40376437501982,
+    "answer": "6c4f2a202e0aa34cb9a479a6aa94c7bb9cbadc5aa135c3530ef024339135653b"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2027-01-01T02:20:08+00:00",
+    "job": "S2464",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c5d5e2e4a26bbfd7889b3a0e33733541fed074f93a56f0fa09c98630b2bb7378",
+    "deadline": 165,
+    "bytes": 56559,
+    "thread_sha256": "45ed2ef86b912a5c47df085bafd9abd1df2c07ed657e076c5540eced934a07a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21405,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 448,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:20:53+00:00",
+    "elapsed": 45.40376437501982,
+    "answer": "6c4f2a202e0aa34cb9a479a6aa94c7bb9cbadc5aa135c3530ef024339135653b"
+  },
+  "triage/approved.json": {
+    "id": "S2464",
+    "attempt": 1,
+    "worker": "6c4f2a202e0aa34cb9a479a6aa94c7bb9cbadc5aa135c3530ef024339135653b",
+    "reviewer": "880a8f24e39359a034b0c6126c898562a5dc973903393cde6cce401971022b6a",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The December 29, 2026 capture documents the November 18, 2026 preview operation and upgrade path. The existing stripe-customer-balance concept covers manual invoice credit in Definition line 15, Invoice Balance (Credit Balance) line 81 and December 2026 documentation line 130. The release note adds the transaction parameters, the Invoice balance breakdown and version-specific migration instructions. The proposed December 2026 documentation section is appropriate for the reciprocal link.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 9,
+          "text": "a customer’s available invoice credit balance to a specific open invoice"
+        },
+        {
+          "line": 13,
+          "text": "cover all or part of its outstanding amount without voiding and reissuing the invoice"
+        },
+        {
+          "line": 79,
+          "text": "`Stripe-Version: 2026-11-18.preview`"
+        }
+      ],
+      "q1": "The November 18, 2026 preview release note captured December 29, 2026 documents how an integration using `2026-11-18.preview` can apply a customer’s available invoice credit to a specific open invoice. Create a customer balance transaction with `type` set to `applied_to_invoice` and the invoice ID in `applied_to_invoice.invoice`. Credit received after finalization can cover all or part of the outstanding amount without voiding and reissuing the invoice. The Invoice `customer_balance` property reports automatic credit at finalization, subsequent manual credit and the total applied (lines 9–13, 75–82).",
+      "q2": "The November 18, 2026 release note captured December 29, 2026 documents this operation for available invoice credit on an open invoice under `2026-11-18.preview` (lines 9–13, 75–79). Check your API version in Workbench. Upgrade to the corresponding SDK version or, without an SDK, send `Stripe-Version: 2026-11-18.preview`. Upgrade webhook endpoint versions and test the integration, including Connect if used (lines 77–82). The SDK upgrade instructions give a 72-hour rollback window after the Workbench upgrade (lines 86–159)."
+    }
+  }
+}

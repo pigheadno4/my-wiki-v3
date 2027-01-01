@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4543",
+    "stage": "source",
+    "raw_sha256": "45ce882d879c8184c2083e0bc4a047d79d393b0d413995cdd42d653d31b3c65e",
+    "result_sha256": "cb7fafb4b541b441c71f0bf0ab550178899801e47e61aa727bd402c60ee487d9",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4543",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-apps-reference-app-manifest.md",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/reference/app-manifest",
+    "raw_path": "raw/stripe-stripe-apps-reference-app-manifest-2026-12-29.md",
+    "raw_sha256": "45ce882d879c8184c2083e0bc4a047d79d393b0d413995cdd42d653d31b3c65e",
+    "concept": "stripe-apps",
+    "source_baseline": "1649fcba1d2320df36e547c0d2a412cd85093e4cd5e0b635f307a2cc8e57d474",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4543",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — App manifest reference\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/reference/app-manifest\"\nraw_files:\n  - \"stripe-stripe-apps-reference-app-manifest-2026-12-29.md\"\n  - \"stripe-stripe-apps-reference-app-manifest-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · App manifest reference\n\nAfter the first upload, editing a Stripe app’s manifest `id` leaves its registered `public_id` unchanged. Change the registered ID in the Dashboard or with `stripe apps update-public-id`, then submit the current ID on every subsequent upload.\n\n- Every app needs a project-root manifest. Use `stripe-app.json` for v1 or `stripe-app.yaml` for v2. Run `stripe apps migrate` to migrate from v1 to v2.\n- Both versions require a globally unique app ID. In v2 it must start and end with an alphanumeric character. The required `extensions` array may be empty, and declaring an extension does not activate it.\n\n> [!warning] Contradiction\n> The v1 CSP rules allow only HTTPS (L129), but the local development example uses `http://localhost:8888/v1` in `connect-src` (L411–415). The reference does not explain whether localhost qualifies for an exception.\n\nOn November 7, 2026, both schemas described initial ID validation without explaining later changes (L9–11, L76, L188). On December 29, 2026, Stripe documented how to change the registered ID after the first upload and required subsequent uploads to submit the current ID (L13, L78, L190). The migration command and required v2 fields stayed the same (November 7 L140, L184, L194 and December 29 L142, L186, L196).\n\nEvidence — [[raw/stripe-stripe-apps-reference-app-manifest-2026-12-29|App manifest reference, December 29]] · L9–19, L78, L129, L140–142, L184–196, L249–251, L407–426\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Stripe Apps reference documented the project-root manifest required for every app, the v1 JSON and v2 YAML schemas, migration, extension configuration and local development overrides. Its examples illustrated configuration without establishing successful execution or live availability.\n\n## Key takeaways and detail locators\n\n- The v1 manifest used `stripe-app.json`. Developers could edit it directly or use the Stripe Apps CLI. The schema covered identity, distribution, sandbox compatibility, API access, redirect URLs, permissions, Dashboard views, post-install actions and constants. Permission requests distinguished the installer-facing `purpose` from the reviewer-facing `name` (L9–17, L70–115).\n- The reference directed developers to run `stripe apps migrate` to move from v1 to v2. The v2 `stripe-app.yaml` required `id`, `name`, `version` and `extensions`, with an empty extension array permitted. The globally unique app ID had to start and end with an alphanumeric character (L138–140, L182–195).\n- In v2, `declarations.stripe_api_access` contained `permissions` and optionally `connect_permissions`. The v2 access-type table included `default` alongside `restricted_api_key`, `oauth` and `platform`. Both versions used `allowed_redirect_uris` and required a post-install URL only for `external` actions. The v2 action list also included `modal` (L80–87, L129–136, L197–214, L238–243).\n- Both UI extension schemas distinguished third-party API URLs in `connect-src` from image URLs in `image-src`. A trailing slash extended permission to child paths. The `purpose` explained external communication to installers (L117–127, L230–236).\n- A v2 app could declare multiple extensions for the same or different extension points. Each entry needed an app-unique `id`, an `interface_id` and `methods`. Declaration did not activate an extension or override a point’s single-active-extension limit. The schema distinguished the extension’s semantic version from its Stripe API version (L245–249, L283–295).\n- Script methods could specify custom input using JSON Schema and JSONForms files. Remote functions identified an endpoint and listed separate managed resource fields for regular and sandbox use. Both implementations supported structured errors with a method-unique snake_case code, a message template and a `retryable` flag that defaulted to `false` (L297–339).\n- Endpoint IDs were unique within an extension. The reference listed `stripe_function` and `custom_http` endpoints with separate `live`, `managed_sandbox` and `test` configurations. Endpoint definitions specified HTTPS URLs and authentication by bearer token or header. `secret_name` identified the credential secret, and header authentication required `header_name` (L341–365).\n- Each custom object definition required an ID and a TypeScript specification with a file path. The published definitions used a `major.minor.patch` version separate from the app version. With custom object versioning enabled and that version omitted, the CLI selected a version and wrote it to `stripe-app.yaml` after a successful upload (L367–372).\n- The local development example extended `stripe-app.json`, overrode `connect-src` and `API_BASE`, and loaded the override with `stripe apps start --manifest stripe-app.dev.json`. The example view read `environment.constants.API_BASE` through context props (L374–445).\n\n> [!warning] Contradiction\n> The v1 CSP rules allowed only HTTPS (L127), but the development override used `http://localhost:8888/v1` in `connect-src` (L409–413). The reference did not explain whether localhost qualified for an exception.\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-reference-app-manifest-2026-12-29|December 29, 2026 · App manifest reference]]\n\n- [[raw/stripe-stripe-apps-reference-app-manifest-2026-11-07|stripe-apps/reference/app-manifest · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "After your first upload, editing the manifest’s `id` doesn’t change the app ID (`public_id`) registered with Stripe.",
+        "location": "L13"
+      },
+      {
+        "text": "To migrate an existing app from v1 to v2, run `stripe apps migrate`.",
+        "location": "L142"
+      },
+      {
+        "text": "Required fields are `id`, `name`, `version`, and `extensions`.",
+        "location": "L186"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4543-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-apps-reference-app-manifest#December 29, 2026 · App manifest reference|App manifest reference]] — Stripe Apps v1 JSON and v2 YAML manifest reference covering registered ID changes, subsequent uploads and migration.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-stripe-apps-reference-app-manifest-2026-12-29.md",
+    "raw_sha256": "45ce882d879c8184c2083e0bc4a047d79d393b0d413995cdd42d653d31b3c65e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4543",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. December 29 L13 adds the registered ID change procedure and subsequent upload requirement. Migration and v2 field requirements remain unchanged. The HTTPS and localhost discrepancy is preserved accurately. All three quotes match their current line numbers, the reciprocal link identifies the correct dated chapter, and local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4543-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:39:49+00:00",
+    "job": "S4543",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9982e313c5a1508f1631f6b032cd7faa89588715e58a8ba5be523d2718cd1680",
+    "deadline": 165,
+    "bytes": 63679,
+    "thread_sha256": "6aa5c5eed32aa61fe8941aa1016385562956cac029a5e6fc6e9edfbd09ef5011",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24016,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 187,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-29T13:40:05+00:00",
+    "elapsed": 16.34940474992618,
+    "answer": "abb4b0b4cd6859fc93463ebf986316ee8754ec0f3df16147c273791e040e13f7"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:39:49+00:00",
+    "job": "S4543",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9982e313c5a1508f1631f6b032cd7faa89588715e58a8ba5be523d2718cd1680",
+    "deadline": 165,
+    "bytes": 63679,
+    "thread_sha256": "6aa5c5eed32aa61fe8941aa1016385562956cac029a5e6fc6e9edfbd09ef5011",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24016,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 187,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-29T13:40:05+00:00",
+    "elapsed": 16.34940474992618,
+    "answer": "abb4b0b4cd6859fc93463ebf986316ee8754ec0f3df16147c273791e040e13f7"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "After your first upload, editing the manifest’s `id` doesn’t change the app ID (`public_id`) registered with Stripe."
+      },
+      {
+        "line": 142,
+        "text": "To migrate an existing app from v1 to v2, run `stripe apps migrate`."
+      },
+      {
+        "line": 186,
+        "text": "Required fields are `id`, `name`, `version`, and `extensions`."
+      }
+    ],
+    "summary": "After the first upload, editing a Stripe app’s manifest `id` leaves its registered `public_id` unchanged. Change the registered ID in the Dashboard or with `stripe apps update-public-id`, then submit the current ID on every subsequent upload.",
+    "details": "- Every app needs a project-root manifest. Use `stripe-app.json` for v1 or `stripe-app.yaml` for v2. Run `stripe apps migrate` to migrate from v1 to v2.\n- Both versions require a globally unique app ID. In v2 it must start and end with an alphanumeric character. The required `extensions` array may be empty, and declaring an extension does not activate it.\n\n> [!warning] Contradiction\n> The v1 CSP rules allow only HTTPS (L129), but the local development example uses `http://localhost:8888/v1` in `connect-src` (L411–415). The reference does not explain whether localhost qualifies for an exception.",
+    "change": "On November 7, 2026, both schemas described initial ID validation without explaining later changes (L9–11, L76, L188). On December 29, 2026, Stripe documented how to change the registered ID after the first upload and required subsequent uploads to submit the current ID (L13, L78, L190). The migration command and required v2 fields stayed the same (November 7 L140, L184, L194 and December 29 L142, L186, L196).",
+    "locator": "L9–19, L78, L129, L140–142, L184–196, L249–251, L407–426",
+    "caption": "Stripe Apps v1 JSON and v2 YAML manifest reference covering registered ID changes, subsequent uploads and migration.",
+    "definition": "",
+    "answers": [
+      "Configure the Stripe app’s project-root `stripe-app.json` (v1) or `stripe-app.yaml` (v2) directly or through the CLI. To migrate, run `stripe apps migrate`. Both schemas specify a globally unique ID. V2 requires `id`, `name`, `version` and `extensions`, permits an empty extension array and requires the ID to start and end with an alphanumeric character. After the first upload, change the registered `public_id` in the Dashboard or with `stripe apps update-public-id`. Editing the manifest alone leaves it unchanged, and later uploads must submit the current ID (December 29, 2026, L9–19, L78, L142, L186–196).",
+      "On November 7, 2026, Stripe described initial ID validation for v1 and v2 but gave no post-upload ID change instructions (L9–11, L76, L188). On December 29, 2026, Stripe clarified that after the first upload, editing manifest `id` does not change registered `public_id`. Developers must use the Dashboard or `stripe apps update-public-id` to change it and submit the current ID on subsequent uploads (L13, L78, L190). Both captures directed developers to run `stripe apps migrate` for v1 to v2 and required v2 `id`, `name`, `version` and `extensions`, allowing an empty array (November 7 L140, L184, L194 and December 29 L142, L186, L196)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:38:59+00:00",
+    "job": "S4543",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d3ead37341d02e350a31d101547b66fe9cb6003133e455f79aa20fb56b7da5a2",
+    "deadline": 165,
+    "bytes": 58265,
+    "thread_sha256": "6f68dbd0adca5ad57979370f3051448c84d7bb88c467d14cb38ecb4483d3771e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22481,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 784,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:39:34+00:00",
+    "elapsed": 35.07500704098493,
+    "answer": "aaf018f48b8a64e8b36dfd4438932f638835cf314fde9edafcdb1883ebdd288e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:38:59+00:00",
+    "job": "S4543",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d3ead37341d02e350a31d101547b66fe9cb6003133e455f79aa20fb56b7da5a2",
+    "deadline": 165,
+    "bytes": 58265,
+    "thread_sha256": "6f68dbd0adca5ad57979370f3051448c84d7bb88c467d14cb38ecb4483d3771e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22481,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 784,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:39:34+00:00",
+    "elapsed": 35.07500704098493,
+    "answer": "aaf018f48b8a64e8b36dfd4438932f638835cf314fde9edafcdb1883ebdd288e"
+  },
+  "source/approved.json": {
+    "job": "S4543",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4543",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — App manifest reference\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/reference/app-manifest\"\nraw_files:\n  - \"stripe-stripe-apps-reference-app-manifest-2026-12-29.md\"\n  - \"stripe-stripe-apps-reference-app-manifest-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · App manifest reference\n\nAfter the first upload, editing a Stripe app’s manifest `id` leaves its registered `public_id` unchanged. Change the registered ID in the Dashboard or with `stripe apps update-public-id`, then submit the current ID on every subsequent upload.\n\n- Every app needs a project-root manifest. Use `stripe-app.json` for v1 or `stripe-app.yaml` for v2. Run `stripe apps migrate` to migrate from v1 to v2.\n- Both versions require a globally unique app ID. In v2 it must start and end with an alphanumeric character. The required `extensions` array may be empty, and declaring an extension does not activate it.\n\n> [!warning] Contradiction\n> The v1 CSP rules allow only HTTPS (L129), but the local development example uses `http://localhost:8888/v1` in `connect-src` (L411–415). The reference does not explain whether localhost qualifies for an exception.\n\nOn November 7, 2026, both schemas described initial ID validation without explaining later changes (L9–11, L76, L188). On December 29, 2026, Stripe documented how to change the registered ID after the first upload and required subsequent uploads to submit the current ID (L13, L78, L190). The migration command and required v2 fields stayed the same (November 7 L140, L184, L194 and December 29 L142, L186, L196).\n\nEvidence — [[raw/stripe-stripe-apps-reference-app-manifest-2026-12-29|App manifest reference, December 29]] · L9–19, L78, L129, L140–142, L184–196, L249–251, L407–426\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Stripe Apps reference documented the project-root manifest required for every app, the v1 JSON and v2 YAML schemas, migration, extension configuration and local development overrides. Its examples illustrated configuration without establishing successful execution or live availability.\n\n## Key takeaways and detail locators\n\n- The v1 manifest used `stripe-app.json`. Developers could edit it directly or use the Stripe Apps CLI. The schema covered identity, distribution, sandbox compatibility, API access, redirect URLs, permissions, Dashboard views, post-install actions and constants. Permission requests distinguished the installer-facing `purpose` from the reviewer-facing `name` (L9–17, L70–115).\n- The reference directed developers to run `stripe apps migrate` to move from v1 to v2. The v2 `stripe-app.yaml` required `id`, `name`, `version` and `extensions`, with an empty extension array permitted. The globally unique app ID had to start and end with an alphanumeric character (L138–140, L182–195).\n- In v2, `declarations.stripe_api_access` contained `permissions` and optionally `connect_permissions`. The v2 access-type table included `default` alongside `restricted_api_key`, `oauth` and `platform`. Both versions used `allowed_redirect_uris` and required a post-install URL only for `external` actions. The v2 action list also included `modal` (L80–87, L129–136, L197–214, L238–243).\n- Both UI extension schemas distinguished third-party API URLs in `connect-src` from image URLs in `image-src`. A trailing slash extended permission to child paths. The `purpose` explained external communication to installers (L117–127, L230–236).\n- A v2 app could declare multiple extensions for the same or different extension points. Each entry needed an app-unique `id`, an `interface_id` and `methods`. Declaration did not activate an extension or override a point’s single-active-extension limit. The schema distinguished the extension’s semantic version from its Stripe API version (L245–249, L283–295).\n- Script methods could specify custom input using JSON Schema and JSONForms files. Remote functions identified an endpoint and listed separate managed resource fields for regular and sandbox use. Both implementations supported structured errors with a method-unique snake_case code, a message template and a `retryable` flag that defaulted to `false` (L297–339).\n- Endpoint IDs were unique within an extension. The reference listed `stripe_function` and `custom_http` endpoints with separate `live`, `managed_sandbox` and `test` configurations. Endpoint definitions specified HTTPS URLs and authentication by bearer token or header. `secret_name` identified the credential secret, and header authentication required `header_name` (L341–365).\n- Each custom object definition required an ID and a TypeScript specification with a file path. The published definitions used a `major.minor.patch` version separate from the app version. With custom object versioning enabled and that version omitted, the CLI selected a version and wrote it to `stripe-app.yaml` after a successful upload (L367–372).\n- The local development example extended `stripe-app.json`, overrode `connect-src` and `API_BASE`, and loaded the override with `stripe apps start --manifest stripe-app.dev.json`. The example view read `environment.constants.API_BASE` through context props (L374–445).\n\n> [!warning] Contradiction\n> The v1 CSP rules allowed only HTTPS (L127), but the development override used `http://localhost:8888/v1` in `connect-src` (L409–413). The reference did not explain whether localhost qualified for an exception.\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-reference-app-manifest-2026-12-29|December 29, 2026 · App manifest reference]]\n\n- [[raw/stripe-stripe-apps-reference-app-manifest-2026-11-07|stripe-apps/reference/app-manifest · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "After your first upload, editing the manifest’s `id` doesn’t change the app ID (`public_id`) registered with Stripe.",
+          "location": "L13"
+        },
+        {
+          "text": "To migrate an existing app from v1 to v2, run `stripe apps migrate`.",
+          "location": "L142"
+        },
+        {
+          "text": "Required fields are `id`, `name`, `version`, and `extensions`.",
+          "location": "L186"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4543-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-apps-reference-app-manifest#December 29, 2026 · App manifest reference|App manifest reference]] — Stripe Apps v1 JSON and v2 YAML manifest reference covering registered ID changes, subsequent uploads and migration.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-stripe-apps-reference-app-manifest-2026-12-29.md",
+      "raw_sha256": "45ce882d879c8184c2083e0bc4a047d79d393b0d413995cdd42d653d31b3c65e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "After your first upload, editing the manifest’s `id` doesn’t change the app ID (`public_id`) registered with Stripe."
+        },
+        {
+          "line": 142,
+          "text": "To migrate an existing app from v1 to v2, run `stripe apps migrate`."
+        },
+        {
+          "line": 186,
+          "text": "Required fields are `id`, `name`, `version`, and `extensions`."
+        }
+      ],
+      "summary": "After the first upload, editing a Stripe app’s manifest `id` leaves its registered `public_id` unchanged. Change the registered ID in the Dashboard or with `stripe apps update-public-id`, then submit the current ID on every subsequent upload.",
+      "details": "- Every app needs a project-root manifest. Use `stripe-app.json` for v1 or `stripe-app.yaml` for v2. Run `stripe apps migrate` to migrate from v1 to v2.\n- Both versions require a globally unique app ID. In v2 it must start and end with an alphanumeric character. The required `extensions` array may be empty, and declaring an extension does not activate it.\n\n> [!warning] Contradiction\n> The v1 CSP rules allow only HTTPS (L129), but the local development example uses `http://localhost:8888/v1` in `connect-src` (L411–415). The reference does not explain whether localhost qualifies for an exception.",
+      "change": "On November 7, 2026, both schemas described initial ID validation without explaining later changes (L9–11, L76, L188). On December 29, 2026, Stripe documented how to change the registered ID after the first upload and required subsequent uploads to submit the current ID (L13, L78, L190). The migration command and required v2 fields stayed the same (November 7 L140, L184, L194 and December 29 L142, L186, L196).",
+      "locator": "L9–19, L78, L129, L140–142, L184–196, L249–251, L407–426",
+      "caption": "Stripe Apps v1 JSON and v2 YAML manifest reference covering registered ID changes, subsequent uploads and migration.",
+      "definition": "",
+      "answers": [
+        "Configure the Stripe app’s project-root `stripe-app.json` (v1) or `stripe-app.yaml` (v2) directly or through the CLI. To migrate, run `stripe apps migrate`. Both schemas specify a globally unique ID. V2 requires `id`, `name`, `version` and `extensions`, permits an empty extension array and requires the ID to start and end with an alphanumeric character. After the first upload, change the registered `public_id` in the Dashboard or with `stripe apps update-public-id`. Editing the manifest alone leaves it unchanged, and later uploads must submit the current ID (December 29, 2026, L9–19, L78, L142, L186–196).",
+        "On November 7, 2026, Stripe described initial ID validation for v1 and v2 but gave no post-upload ID change instructions (L9–11, L76, L188). On December 29, 2026, Stripe clarified that after the first upload, editing manifest `id` does not change registered `public_id`. Developers must use the Dashboard or `stripe apps update-public-id` to change it and submit the current ID on subsequent uploads (L13, L78, L190). Both captures directed developers to run `stripe apps migrate` for v1 to v2 and required v2 `id`, `name`, `version` and `extensions`, allowing an empty array (November 7 L140, L184, L194 and December 29 L142, L186, L196)."
+      ]
+    },
+    "review": {
+      "job_id": "S4543",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. December 29 L13 adds the registered ID change procedure and subsequent upload requirement. Migration and v2 field requirements remain unchanged. The HTTPS and localhost discrepancy is preserved accurately. All three quotes match their current line numbers, the reciprocal link identifies the correct dated chapter, and local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4543-route"
+      ]
+    },
+    "review_sha256": "abb4b0b4cd6859fc93463ebf986316ee8754ec0f3df16147c273791e040e13f7",
+    "worker_sha256": "aaf018f48b8a64e8b36dfd4438932f638835cf314fde9edafcdb1883ebdd288e",
+    "baseline": "1649fcba1d2320df36e547c0d2a412cd85093e4cd5e0b635f307a2cc8e57d474"
+  }
+}

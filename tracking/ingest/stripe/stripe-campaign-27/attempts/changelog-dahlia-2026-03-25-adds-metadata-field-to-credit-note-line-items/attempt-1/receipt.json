@@ -1,0 +1,74 @@
+{
+  "job_id": "changelog-dahlia-2026-03-25-adds-metadata-field-to-credit-note-line-items",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-03-25/adds-metadata-field-to-credit-note-line-items",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-03-25-adds-metadata-field-to-credit-note-line-items-2026-11-07.md",
+  "raw_sha256": "0a6f77aa9baad3088dab362a16a79a99a74167c9884c7305d7a21a4a4cc5aa27",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 157
+    }
+  ],
+  "quotes": [
+    {
+      "text": "attach key-value pairs to individual line items",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-adds-metadata-field-to-credit-note-line-items-2026-11-07.md:9"
+    },
+    {
+      "text": "The API stores this metadata as part of the resulting Credit Note Line Item object and returns it when you retrieve the credit note or its line items.",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-adds-metadata-field-to-credit-note-line-items-2026-11-07.md:11"
+    },
+    {
+      "text": "The metadata property can contain up to 50 keys, with key names of up to 40 characters and values of up to 500 characters.",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-adds-metadata-field-to-credit-note-line-items-2026-11-07.md:13"
+    },
+    {
+      "text": "include `Stripe-Version: 2026-03-25.dahlia`",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-adds-metadata-field-to-credit-note-line-items-2026-11-07.md:75"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 903-910",
+      "finding": "Indexes Credit Note Create, preview, line item object and separate full line retrieval routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-line-item.md",
+      "scope": "lines 12-34",
+      "finding": "The Overview and amount/tax sections cover object identity and numeric fields, with no per-line metadata route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-create.md",
+      "scope": "lines 12-29",
+      "finding": "The Create source covers input basis and allocation but omits line-level metadata."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-preview-lines.md",
+      "scope": "lines 12-24",
+      "finding": "The preview lines route scopes behavior to proposed inputs and distinguishes retrieval of existing note lines. It does not explain line metadata."
+    }
+  ],
+  "findings": [
+    "The 2026-03-25.dahlia changelog adds per-line key/value metadata with limits of 50 keys, 40 characters per key and 500 per value (raw lines 5-17).",
+    "The prose says metadata can be supplied on create and preview lines and is stored on the resulting Credit Note Line Item, with readback on a credit note or its line items. The REST change row also lists the preview_lines input and line item object (raw lines 9-25).",
+    "Direct REST upgrade uses 2026-03-25.dahlia. The SDK binding inventory is separate (raw lines 27-80)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The distinct per-line write and readback behavior with bounded limits is absent across the existing Credit Note object and operation summaries, which can otherwise leave clients using or expecting note-level metadata.",
+  "proposed_routing": "Use wiki/sources/source-stripe-api-credit-notes-line-item.md → Overview for the dated metadata addition and limits, with a cross-route from wiki/sources/source-stripe-api-credit-notes-create.md → Request and response locators and the existing preview lines source.",
+  "uncertainties": [
+    "The release does not give exact validation errors, update or unset behavior, or establish durable persistence or issuance through preview.",
+    "Linked Create/Preview and metadata documentation targets are navigation only in this receipt."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-03-25/adds-metadata-field-to-credit-note-line-items `2026-03-25.dahlia` adds per-line `metadata` key/value pairs through `lines` when creating or previewing a Credit Note. It says metadata is stored on the resulting Credit Note Line Item and returned when retrieving the note or its lines. The REST matrix names `CreditNote#create.lines[]`, `CreditNote#preview.lines[]`, `CreditNote#preview_lines.lines[]` and `CreditNoteLineItem`. The limit is 50 keys, 40 characters per key and 500 per value (raw lines 5-25). Direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia` (raw lines 69-80). The capture does not establish post-creation update/unset behavior, a validation error payload, or durable persistence from preview.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-03-25/adds-metadata-field-to-credit-note-line-items Use `source_required` in `wiki/sources/source-stripe-api-credit-notes-line-item.md` under `Overview`, with a cross-route through `Request and response locators` in the existing Credit Note Create source. The indexed object and operation routes omit the precise per-line metadata behavior. This release provides submission surfaces, stored line-object readback and explicit key/value limits (raw lines 9-25 and 69-80). Linked endpoint docs serve as navigation. Preserve line-level scope, the difference between a preview and an issued note, and the absence of any documented update or unset operation for the line field."
+  }
+}

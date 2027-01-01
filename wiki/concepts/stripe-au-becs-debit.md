@@ -106,3 +106,9 @@ Flow: server SetupIntent → `auBankAccount` Element or React `AuBankAccountElem
 - [[source-stripe-au-becs-accept-payment]] — 2026-05-02 full accept-payment guide: Checkout, Elements via Checkout Sessions or Payment Intents, iOS, Android, React Native, test accounts and target_date; 2026-11-07 capture provides variant navigation only
 - [[source-stripe-au-becs-set-up-payment]] — 2026-05-02 full save-for-future guide: SetupIntent with DDR, Elements, iOS, Android and React Native; a later separate PaymentIntent attempts a debit. The 2026-11-07 capture adds Direct API navigation without inspected instructions.
 - [[source-stripe-subscriptions-becs-debit]] — May and November 2026 AU BECS subscription guide: SetupIntent and DDR, first-payment check, conditional insufficient-funds retry, anchor and trial
+
+## December 2026 documentation
+
+- [[source-stripe-subscriptions-becs-debit#December 29, 2026 · Set up a subscription with BECS Direct Debit in Australia|Set up a subscription with BECS Direct Debit in Australia]] — December 2026 Australian BECS Direct Debit subscription guide covering DDR setup, Accounts v2 and Customers v1, first-payment verification and trial timing
+
+- [[source-stripe-au-becs-debit#December 29, 2026 · Australia BECS Direct Debit payments|Australia BECS Direct Debit payments]] — December 29, 2026 Stripe AU BECS Direct Debit overview covering AUD eligibility, DDR acceptance, delayed confirmation, refund cancellation and dispute risk.

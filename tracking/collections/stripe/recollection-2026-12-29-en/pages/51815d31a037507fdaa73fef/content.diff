@@ -1,0 +1,3003 @@
+--- raw/stripe-js-2026-11-07.md
++++ raw/stripe-js-2026-12-29.md
+@@ -15,7 +15,7 @@
+ Include the Stripe.js script on each page of your site—it should always be loaded directly from `https://js.stripe.com`, rather than included in a bundle or hosted yourself.
+ 
+ To best leverage Stripe’s advanced fraud functionality, include this script on every page, not just the checkout page.
+-This [allows Stripe to detect suspicious behavior](https://docs.stripe.com/disputes/prevention/advanced-fraud-detection.md) that may be indicative of fraud as customers browse your website.
++This [allows Stripe to detect suspicious behavior](https://docs.stripe.com/risk/fraud/advanced-fraud-detection.md) that may be indicative of fraud as customers browse your website.
+ 
+ **Using Stripe.js as a module**
+ 
+@@ -226,7 +226,7 @@
+ 
+ Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://docs.stripe.com/currencies.md).
+     - `amount`
+-      Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md) and [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md). Required when `mode` is `payment` or `subscription`.
++      Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md) and [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md). Required when `mode` is `payment` or `subscription`. Not supported when `mode` is `setup`.
+ 
+ Shown in Apple Pay, Google Pay, or Buy now, pay later UIs. The amount intended to be collected from the customer right now. A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge 1.00 USD or 100 to charge 100 JPY, a zero-decimal currency).
+ 
+@@ -512,8 +512,6 @@
+             Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+       - `paypal`
+         If this is a `paypal` PaymentMethod, this sub-hash contains details about the PayPal payment method options.
+-        - `capture_method`
+-          Controls when the funds will be captured.
+         - `setup_future_usage`
+           Indicates that you intend to make future payments with the payment details collected by the Payment Element.
+           - `none`
+@@ -714,8 +712,10 @@
+ 
+ This method updates options on an existing instance of `Elements`. Note that not all options are updatable.
+ 
+-**Starting in Stripe.js `dahlia`**, this method returns a `Promise` that resolves when the update has been applied to all rendered Elements.
++**Starting in Stripe.js `dahlia`**, this method returns a `Promise` that resolves with a result object when the update is complete.
+ You can also listen for the `update-end` event as an alternative to awaiting the `Promise`.
++
++Returns an `error` property in the result object when an update fails. Existing Elements remain mounted, but some options might already have changed.
+ 
+ - `options`
+   A set of options to update this `Elements` instance with.
+@@ -752,7 +752,7 @@
+     - `captureMethod`
+       Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md) and the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md).
+ 
+-Influences available payment methods. This should match the [capture method](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-capture_method) provided on the PaymentIntent or SetupIntent used when confirming payment.
++Influences available payment methods. This should match the [capture method](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-capture_method) provided on the PaymentIntent used when confirming payment.
+     - `onBehalfOf`
+       Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md) and the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md). This property can't be updated when used with the [Card Element](https://docs.stripe.com/payments/card-element.md).
+ 
+@@ -795,12 +795,6 @@
+             Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+           - `off_session`
+             Use `off_session` if your customer may or may not be present in your checkout flow.
+-      - `alma`
+-        If this is an `alma` PaymentMethod, this sub-hash contains details about the Alma payment method options.
+-        - `setup_future_usage`
+-          Indicates that you intend to make future payments with the payment details collected by the Payment Element.
+-          - `none`
+-            Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+       - `amazon_pay`
+         If this is an `amazon_pay` PaymentMethod, this sub-hash contains details about the Amazon Pay payment method options.
+         - `setup_future_usage`
+@@ -837,12 +831,6 @@
+             Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+           - `off_session`
+             Use `off_session` if your customer may or may not be present in your checkout flow.
+-      - `billie`
+-        If this is a `billie` PaymentMethod, this sub-hash contains details about the Billie payment method options.
+-        - `setup_future_usage`
+-          Indicates that you intend to make future payments with the payment details collected by the Payment Element.
+-          - `none`
+-            Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+       - `blik`
+         If this is a `blik` PaymentMethod, this sub-hash contains details about the BLIK payment method options.
+         - `setup_future_usage`
+@@ -954,12 +942,6 @@
+           Indicates that you intend to make future payments with the payment details collected by the Payment Element.
+           - `none`
+             Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+-      - `netbanking`
+-        If this is a `netbanking` PaymentMethod, this sub-hash contains details about the NetBanking payment method options.
+-        - `setup_future_usage`
+-          Indicates that you intend to make future payments with the payment details collected by the Payment Element.
+-          - `none`
+-            Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+       - `oxxo`
+         If this is an `oxxo` PaymentMethod, this sub-hash contains details about the OXXO payment method options.
+         - `setup_future_usage`
+@@ -980,8 +962,6 @@
+             Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+       - `paypal`
+         If this is a `paypal` PaymentMethod, this sub-hash contains details about the PayPal payment method options.
+-        - `capture_method`
+-          Controls when the funds will be captured.
+         - `setup_future_usage`
+           Indicates that you intend to make future payments with the payment details collected by the Payment Element.
+           - `none`
+@@ -1108,7 +1088,7 @@
+     - `customerSessionClientSecret`
+       Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md) and [Address Element](https://docs.stripe.com/elements/address-element.md).
+ 
+-The client_secret returned from create a [CustomerSession](https://docs.stripe.com/api/customer_sessions.md) associated with the [Customer ID](https://docs.stripe.com/api/customers/object.md#customer_object-id). When the `customerSessionClientSecret` is used with `element.update()`, saved payment methods associated with the previous session are cleared, and the payment element is re-rendered with any saved payment methods associated with the updated secret.
++The client_secret returned from create a [CustomerSession](https://docs.stripe.com/api/customer_sessions.md) associated with the [Customer ID](https://docs.stripe.com/api/customers/object.md#customer_object-id). When the `customerSessionClientSecret` is used with `elements.update()`, saved payment methods associated with the previous session are cleared, and the payment element is re-rendered with any saved payment methods associated with the updated secret.
+     - `allowedPaymentMethodTypes`
+       Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md) and the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md).
+ 
+@@ -1148,32 +1128,21 @@
+ `elements.on(event: 'update-end', handler: function)`
+ 
+ Triggered when the call to `elements.update()` is complete.
++If the update succeeds, the event object is empty. If the update fails, the event object contains an `error` property with Stripe error properties, including `type`, `message`, and `code` when available.
++
++Existing Elements remain mounted when an update fails, but some options might already have changed.
+ 
+ - `event`
+   The name of the event.
+ In this case, `update-end`.
+ 
+ - `handler`
+-  `handler() => void` is a **callback function** that you provide that will be called when the event is fired.
++  `handler(event) => void` is a **callback function** that you provide that will be called when the event is fired. The event object contains an `error` property if the update fails.
+ 
+ ### Example
+ 
+ ```title
+ Handle an Elements update-end event
+-```
+-
+-## Fetch Server Updates
+-
+-`elements.fetchUpdates()`
+-
+-Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md).
+-
+-This method fetches updates from the associated [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) or [SetupIntent](https://docs.stripe.com/api/setup_intents.md) on an existing instance of `Elements`, and reflects these updates in the Payment Element.
+-
+-### Example
+-
+-```title
+-Fetch Server Updates
+ ```
+ 
+ ## Submit 
+@@ -1212,7 +1181,7 @@
+ - `options`
+   Options for creating the Payment Element.
+     - `layout`
+-      Specify the layout for the Payment Element. If you only pass a layout type (`'accordion'` or `‘tabs’`) without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
++      Specify the layout for the Payment Element: `'auto'`, `'accordion'`, or `'tabs'`. With `'auto'`, Stripe selects the layout automatically. If you only pass a layout type without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
+ 
+ An object can also be passed to specify the layout with additional configuration.
+       - `type`
+@@ -1454,9 +1423,11 @@
+           - `deferredPaymentDate`
+         - `billingAgreement`
+         - `freeCancellationDate`
+-          If set, you must also supply a freeCancellationDateTimeZone.,
++          If set, you must also supply a freeCancellationDateTimeZone.
+         - `freeCancellationDateTimeZone`
+-          "If set, you must also supply a freeCancellationDate.,
++          If set, you must also supply a freeCancellationDate.
++
++These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) time zones, such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+       - `automaticReloadPaymentRequest`
+         Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+         - `paymentDescription`
+@@ -1583,7 +1554,7 @@
+ - `options`
+   Options for updating the Payment Element.
+     - `layout`
+-      Specify the layout for the Payment Element. If you only pass a layout type (`'accordion'` or `‘tabs’`) without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
++      Specify the layout for the Payment Element: `'auto'`, `'accordion'`, or `'tabs'`. With `'auto'`, Stripe selects the layout automatically. If you only pass a layout type without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
+ 
+ An object can also be passed to specify the layout with additional configuration.
+       - `type`
+@@ -1773,7 +1744,7 @@
+     - `applePay`
+       Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+       - `recurringPaymentRequest`
+-        Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++        Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `regularBilling`
+@@ -1792,7 +1763,7 @@
+           - `recurringPaymentIntervalCount`
+         - `billingAgreement`
+       - `deferredPaymentRequest`
+-        Specify a request to set up a deferred payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++        Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `deferredBilling`
+@@ -1809,7 +1780,7 @@
+ 
+ These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+       - `automaticReloadPaymentRequest`
+-        Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++        Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `automaticReloadBilling`
+@@ -1898,7 +1869,7 @@
+     - `applePay`
+       Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+       - `recurringPaymentRequest`
+-        Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++        Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `regularBilling`
+@@ -1917,7 +1888,7 @@
+           - `recurringPaymentIntervalCount`
+         - `billingAgreement`
+       - `deferredPaymentRequest`
+-        Specify a request to set up a deferred payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++        Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `deferredBilling`
+@@ -1934,7 +1905,7 @@
+ 
+ These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+       - `automaticReloadPaymentRequest`
+-        Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++        Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `automaticReloadBilling`
+@@ -1945,7 +1916,7 @@
+     - `billingAddressRequired`
+       Controls whether the Express Checkout Element collects the billing address. The default value depends on your integration:
+ 
+-- If you pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `emailRequired`, `applePay`, `lineItems`, or `business` when creating the Express Checkout Element, `billingAddressRequired` defaults to false.
++- If you pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `shippingRates`, `emailRequired`, `applePay`, `lineItems`, or `business` when creating the Express Checkout Element, or later update the element with `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, or `emailRequired`, `billingAddressRequired` defaults to false.
+ - Otherwise, `billingAddressRequired` defaults to true.
+ 
+ You can explicitly set `billingAddressRequired` to true or false to override the default behavior.
+@@ -1986,7 +1957,7 @@
+       - `maxColumns`
+         Defines the maximum number of columns the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
+       - `maxRows`
+-        Defines the maximum number of rows the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
++        Defines the maximum number of rows the Express Checkout Element can use to render before it moves the remaining buttons into the overflow menu. Default is `0`, which renders one row when `overflow` is `auto`. To render every button without an overflow menu, set `overflow: 'never'`.
+       - `overflow`
+         Specify whether or not to always hide the overflow menu or allow Elements to determine when to show the overflow menu. Default is `auto`.
+ You can't specify both `overflow: 'never'` and set `maxRows` to a number greater than 0.
+@@ -2106,7 +2077,7 @@
+     - `billingAddressRequired`
+       Controls whether the Express Checkout Element collects the billing address. The default value depends on your integration:
+ 
+-- If you pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `emailRequired`, `applePay`, `lineItems`, or `business` when creating the Express Checkout Element, `billingAddressRequired` defaults to false.
++- If you pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `shippingRates`, `emailRequired`, `applePay`, `lineItems`, or `business` when creating the Express Checkout Element, or later update the element with `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, or `emailRequired`, `billingAddressRequired` defaults to false.
+ - Otherwise, `billingAddressRequired` defaults to true.
+ 
+ You can explicitly set `billingAddressRequired` to true or false to override the default behavior.
+@@ -2120,7 +2091,7 @@
+       - `maxColumns`
+         Defines the maximum number of columns the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
+       - `maxRows`
+-        Defines the maximum number of rows the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
++        Defines the maximum number of rows the Express Checkout Element can use to render before it moves the remaining buttons into the overflow menu. Default is `0`, which renders one row when `overflow` is `auto`. To render every button without an overflow menu, set `overflow: 'never'`.
+       - `overflow`
+         Specify whether or not to always hide the overflow menu or allow Elements to determine when to show the overflow menu. Default is `auto`.
+ You can't specify both `overflow: 'never'` and set `maxRows` to a number greater than 0.
+@@ -2177,7 +2148,7 @@
+       - `applePay`
+         Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+         - `recurringPaymentRequest`
+-          Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++          Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+           - `paymentDescription`
+           - `managementURL`
+           - `regularBilling`
+@@ -2196,7 +2167,7 @@
+             - `recurringPaymentIntervalCount`
+           - `billingAgreement`
+         - `deferredPaymentRequest`
+-          Specify a request to set up a deferred payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++          Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
+           - `paymentDescription`
+           - `managementURL`
+           - `deferredBilling`
+@@ -2213,7 +2184,7 @@
+ 
+ These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+         - `automaticReloadPaymentRequest`
+-          Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++          Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+           - `paymentDescription`
+           - `managementURL`
+           - `automaticReloadBilling`
+@@ -2463,7 +2434,7 @@
+       - `applePay`
+         Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+         - `recurringPaymentRequest`
+-          Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++          Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+           - `paymentDescription`
+           - `managementURL`
+           - `regularBilling`
+@@ -2480,8 +2451,24 @@
+             - `recurringPaymentEndDate`
+             - `recurringPaymentIntervalUnit`
+             - `recurringPaymentIntervalCount`
++        - `deferredPaymentRequest`
++          Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++          - `paymentDescription`
++          - `managementURL`
++          - `deferredBilling`
++            - `amount`
++            - `amountType`
++              Indicates whether the billing amount is known at request time. When set to 'final', the Apple Pay payment sheet shows the configured amount.
++            - `label`
++            - `deferredPaymentDate`
++          - `freeCancellationDate`
++            If set, you must also supply a freeCancellationDateTimeZone.
++          - `freeCancellationDateTimeZone`
++            If set, you must also supply a freeCancellationDate.
++
++These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+         - `automaticReloadPaymentRequest`
+-          Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++          Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+           - `paymentDescription`
+           - `managementURL`
+           - `automaticReloadBilling`
+@@ -2564,7 +2551,7 @@
+       - `applePay`
+         Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+         - `recurringPaymentRequest`
+-          Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++          Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+           - `paymentDescription`
+           - `managementURL`
+           - `regularBilling`
+@@ -2581,8 +2568,24 @@
+             - `recurringPaymentEndDate`
+             - `recurringPaymentIntervalUnit`
+             - `recurringPaymentIntervalCount`
++        - `deferredPaymentRequest`
++          Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++          - `paymentDescription`
++          - `managementURL`
++          - `deferredBilling`
++            - `amount`
++            - `amountType`
++              Indicates whether the billing amount is known at request time. When set to 'final', the Apple Pay payment sheet shows the configured amount.
++            - `label`
++            - `deferredPaymentDate`
++          - `freeCancellationDate`
++            If set, you must also supply a freeCancellationDateTimeZone.
++          - `freeCancellationDateTimeZone`
++            If set, you must also supply a freeCancellationDate.
++
++These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+         - `automaticReloadPaymentRequest`
+-          Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++          Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+           - `paymentDescription`
+           - `managementURL`
+           - `automaticReloadBilling`
+@@ -2835,11 +2838,10 @@
+   The type of Element being retrieved, which is `address` in this case.
+ 
+ - `options`
+-  Options for retrieving the Address Element.
++  Options for retrieving the Address Element. You can omit this object when retrieving a single Address Element.
++If you provide options, you must specify `mode` to identify which Address Element to retrieve.
+     - `mode`
+-      Required when using multiple Address Elements.
+-
+-Specify which mode of the Address Element you would like to retrieve.
++      The mode of the Address Element to retrieve.
+ 
+ ### Example
+ 
+@@ -3296,7 +3298,7 @@
+ Handle an Element loaderror event
+ ```
+ 
+-## LoadStart event
++## LoaderStart event
+ 
+ `element.on(event: 'loaderstart', handler: function)`
+ 
+@@ -3328,7 +3330,7 @@
+ Triggered when there is a change to the available networks the provided card can run on.
+ If the list of available networks is still loading, an event with `networks: null` and `loading: true` is triggered.
+ When the list of available networks loads, Stripe triggers an additional event that contains the list of these networks and shows `loading: false`.
+-Refer to our [card brand choice guide](https://docs.stripe.com/card-brand-choice.md#identifying-the-available-card-networks) for further details.
++Refer to our [card brand choice guide](https://docs.stripe.com/co-badged-cards-compliance?type=web-elements&ui=card-element.md#interaction-with-the-networkschange-event) for further details.
+ 
+ ## Checkout
+ 
+@@ -3345,13 +3347,17 @@
+ - `options`
+   Embedded Checkout create options.
+     - `fetchClientSecret`
+-      A callback function `fetchClientSecret() => Promise<string>` that resolves with the [client secret](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-client_secret) for the [Checkout Session](docs/api/checkout/sessions/object).
++      A callback function `fetchClientSecret() => Promise<string>` that resolves with the [client secret](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-client_secret) for the [Checkout Session](https://docs.stripe.com/api/checkout/sessions/object.md).
++
++Required unless you pass `clientSecret`. Pass only one of `fetchClientSecret` or `clientSecret`.
+     - `clientSecret (deprecated)`
+       _This param has been deprecated in favor of the `fetchClientSecret` param, which offers a faster loading experience._
+ 
+-The [client secret](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-client_secret) for the [Checkout Session](docs/api/checkout/sessions/object).
++The [client secret](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-client_secret) for the [Checkout Session](https://docs.stripe.com/api/checkout/sessions/object.md).
++
++Pass this instead of `fetchClientSecret`, not in addition to it.
+     - `onComplete`
+-      An optional callback function `onComplete() => void` that is called on completion for Checkout Sessions with `redirect_on_completion: if_required`.
++      An optional callback function `onComplete() => void` that is called on completion for Checkout Sessions with `redirect_on_completion` set to `if_required` or `never`.
+ 
+ ### Example
+ 
+@@ -3396,7 +3402,7 @@
+ Removes Checkout from the DOM and destroys it. Once destroyed, an embedded
+ Checkout instance cannot be reattached to the DOM.
+ 
+-Call `checkout.createEmbeddedCheckoutPage` to create a new embedded Checkout instance
++Call `stripe.createEmbeddedCheckoutPage` to create a new embedded Checkout instance
+ after unmounting the previous instance from the DOM.
+ 
+ ### Example
+@@ -3415,7 +3421,7 @@
+ 
+ ## Initialize the Checkout Elements SDK
+ 
+-`stripe.initCheckoutElementsSdk(options?: object)`
++`stripe.initCheckoutElementsSdk(options: object)`
+ 
+ This method initializes Checkout for [Checkout elements](https://docs.stripe.com/payments/quickstart-checkout-sessions.md) integrations, where you compose individual Elements on your checkout page.
+ 
+@@ -3426,7 +3432,7 @@
+     - `elementsOptions`
+       A set of options to configure Elements created with Checkout.
+       - `appearance`
+-        Match the design of your site with the [appearance option](https://docs.stripe.com/elements/appearance-api.md).
++        Match the design of your site with the [appearance option](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements).
+ The layout of each Element stays consistent, but you can modify colors, fonts, borders, padding, and more.
+       - `loader`
+         Display skeleton loader UI while waiting for Elements to fully load after they're mounted.
+@@ -3453,7 +3459,7 @@
+         Whether Adaptive Pricing can be used with this integration. Default is `false`.
+ [Additional setup](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing.md?payment-ui=embedded-components) is required before you can use Adaptive Pricing with Checkout elements.
+     - `defaultValues`
+-      If customer details are already known, this option may be passed to prefill the Checkout Session and related elements.
++      If customer details are already known, this option may be passed to prefill the Checkout Session and related elements. For example, use `billingAddress: {name: 'Jenny Rosen'}` to prefill only the billing name.
+       - `billingAddress`
+         The Customer's billing address.
+         - `name`
+@@ -3503,7 +3509,7 @@
+ 
+ ## Initialize the Embedded form SDK
+ 
+-`stripe.initCheckoutFormSdk(options?: object)`
++`stripe.initCheckoutFormSdk(options: object)`
+ 
+ This method initializes Checkout for [embedded form](https://docs.stripe.com/elements/embeddable-payment-form.md) integrations, where a single form handles payment, address, and other elements.
+ 
+@@ -3512,7 +3518,7 @@
+     - `clientSecret`
+       The Checkout Session [client secret](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-client_secret) or a promise that resolves to the client secret.
+     - `appearance`
+-      Match the design of your site with the [appearance option](https://docs.stripe.com/elements/appearance-api.md).
++      Match the design of your site with the [appearance option](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=checkout-form).
+ The layout stays consistent, but you can modify colors, fonts, borders, padding, and more.
+ Note: `rules` are not supported in the embedded form.
+     - `loader`
+@@ -3527,7 +3533,7 @@
+       - `enableSave`
+         Toggle if the embedded form collects consent to save a customer's payment methods. Default is `'auto'`.
+     - `defaultValues`
+-      If customer details are already known, you can pass this option to prefill the Checkout Session and the embedded form.
++      If customer details are already known, you can pass this option to prefill the Checkout Session and the embedded form. For example, use `billingAddress: {name: 'Jenny Rosen'}` to prefill only the billing name.
+       - `billingAddress`
+         The Customer's billing address.
+         - `name`
+@@ -3707,7 +3713,11 @@
+ 
+ `actions.updatePhoneNumber(phoneNumber: nullable string)`
+ 
+-Use this method to update the Customer's phone number. If your integration uses the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md), the phone number is collected directly from the wallet and the value set by `updatePhoneNumber` is not used for express checkout payments.
++Updates the customer's phone number. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session.
++
++If your integration uses the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md), the phone number is collected directly from the wallet and the value set by `updatePhoneNumber` isn't used for express checkout payments.
++
++Use this method when you collect a phone number outside an Address Element. If you set a phone number with this method and an Address Element is mounted and collecting a phone number when you call [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md), confirmation fails because both sources provide a phone number. Pass `null` to clear a previously set phone number before using the Address Element's value.
+ 
+ - `phoneNumber`
+   The Customer's phone number.
+@@ -3850,7 +3860,9 @@
+     - `phoneNumber`
+       The Customer's phone number.
+ 
+-If provided, this value overrides any values previously set using [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md).
++Requires `phone_number_collection.enabled` to be `true` on the Checkout Session.
++
++If no Address Element is mounted and collecting a phone number, this value overrides any value previously set using [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md). Otherwise, omit this option. Checkout uses the phone number collected by the Address Element automatically.
+     - `billingAddress`
+       The Customer's billing address.
+ 
+@@ -3993,9 +4005,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+       - `durationInMonths`
+-        If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++        If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+     - `percentOff`
+       An integer representing the discount amount as a percentage.
++    - `amountOff`
++      The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+ 
+ - `email`
+   The Customer's email address.
+@@ -4009,6 +4023,8 @@
+   A list of items the customer is purchasing.
+     - `id`
+       Unique identifier for the object.
++    - `priceId`
++      The ID of the Price or Plan backing the line item.
+     - `subtotal`
+       Total before any discounts or exclusive taxes are applied.
+       - `amount`
+@@ -4064,6 +4080,8 @@
+       An array of image URLs for the line item. Specify [images](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data-images) on the Product when creating the Checkout Session.
+     - `quantity`
+       The quantity of products being purchased.
++    - `isRemovable`
++      Whether the customer can remove the line item.
+     - `discountAmounts`
+       The amount of discount calculated per discount for this line item.
+       - `amount`
+@@ -4081,9 +4099,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+         - `durationInMonths`
+-          If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++          If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+       - `percentOff`
+         An integer representing the discount amount as a percentage.
++      - `amountOff`
++        The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+     - `taxAmounts`
+       The amount of tax calculated per tax rate for this line item.
+       - `amount`
+@@ -4091,7 +4111,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -4109,12 +4129,11 @@
+ bills the quantity set when adding it to a subscription.
+ `metered` aggregates the total usage based on usage records.
+     - `adjustableQuantity`
+-      Configuration for this item's quantity to be adjusted by the
+-customer during checkout.
++      Configuration for the customer to adjust this item's quantity during Checkout. This value is `null` when the customer can't adjust the quantity.
+       - `maximum`
+-        The maximum quantity the customer can purchase for the Checkout Session.
++        The maximum quantity the customer can purchase.
+       - `minimum`
+-        The minimum quantity the customer can purchase for the Checkout Session.
++        The minimum quantity the customer can purchase.
+ 
+ - `livemode`
+   Has the value `true` if the object exists in live mode or the value `false` if the object exists in a sandbox.
+@@ -4230,6 +4249,58 @@
+         Four-digit number representing the card's expiration year.
+       - `last4`
+         The last four digits of the card.
++    - `usBankAccount`
++      US bank account details. Present only when `type` is `us_bank_account`; otherwise, this field is omitted.
++      - `accountHolderType`
++        The type of account holder. One of `individual` or `company`.
++      - `accountType`
++        The type of bank account. One of `checking` or `savings`.
++      - `bankName`
++        The name of the bank.
++      - `last4`
++        The last four digits of the bank account number.
++    - `sepaDebit`
++      SEPA Direct Debit details. Present only when `type` is `sepa_debit`; otherwise, this field is omitted.
++      - `bankCode`
++        The bank code of the bank account.
++      - `branchCode`
++        The branch code of the bank account.
++      - `country`
++        The two-letter country code of the bank account ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
++      - `last4`
++        The last four digits of the bank account number.
++    - `bacsDebit`
++      Bacs Direct Debit details. Present only when `type` is `bacs_debit`; otherwise, this field is omitted.
++      - `last4`
++        The last four digits of the bank account number.
++      - `sortCode`
++        The sort code of the bank account.
++    - `auBecsDebit`
++      BECS Direct Debit details. Present only when `type` is `au_becs_debit`; otherwise, this field is omitted.
++      - `bsbNumber`
++        The Bank State Branch (BSB) number of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++    - `nzBankAccount`
++      New Zealand bank account details. Present only when `type` is `nz_bank_account`; otherwise, this field is omitted.
++      - `accountHolderName`
++        The name of the account holder.
++      - `bankCode`
++        The bank code of the bank account.
++      - `bankName`
++        The name of the bank.
++      - `branchCode`
++        The branch code of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++      - `suffix`
++        The suffix of the bank account number.
++    - `cardArt`
++      Card art details. Present only when `type` is `card` and card art is available; otherwise, this field is omitted.
++      - `cardArtUrl`
++        The URL of the card art image.
++      - `programName`
++        The name of the card program associated with the card art.
+ 
+ - `shipping`
+   The selected shipping option, if any.
+@@ -4266,7 +4337,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -4368,7 +4439,7 @@
+     - `minorUnitsAmount`
+       An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `inclusive`
+-      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+     - `displayName`
+       A user-facing description of the tax.
+     - `percentage`
+@@ -4396,13 +4467,13 @@
+       - `minorUnitsAmount`
+         An integer representing the subtotal amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxExclusive`
+-      The sum of all [exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the exclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+         An integer representing the exclusive tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxInclusive`
+-      The sum of all [inclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [inclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the inclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+@@ -4555,7 +4626,7 @@
+             - `postalCode`
+               The postal code or ZIP code, also known as PIN code in India.
+     - `layout`
+-      Specify the layout for the Payment Element. If you only pass a layout type (`'accordion'` or `‘tabs’`) without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
++      Specify the layout for the Payment Element: `'auto'`, `'accordion'`, or `'tabs'`. With `'auto'`, Stripe selects the layout automatically. If you only pass a layout type without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
+ 
+ An object can also be passed to specify the layout with additional configuration.
+       - `type`
+@@ -4589,7 +4660,7 @@
+ You can override the default order in which payment methods are displayed in the Payment Element with a list of payment method types.
+ 
+ If the associated Checkout Session has payment method types not specified in `paymentMethodOrder`, they will be displayed
+-after the payment methods you specify. If you specify payment method types not on the associated PaymentIntent, they will be ignored.
++after the payment methods you specify. If you specify payment method types not on the associated Checkout Session, they will be ignored.
+     - `readOnly`
+       Applies a read-only state to the Payment Element so that payment details can’t be changed. Default is false.
+ 
+@@ -4699,6 +4770,14 @@
+         Specify your own [Google Maps API key](https://developers.google.com/maps/documentation/javascript/places#add-places-api-to-the-api-keys-api-restrictions-list) with it.
+ 
+ **Only needs to be passed in when `autocomplete.mode` is set to `google_maps_api`.**
++    - `fields`
++      Controls which fields appear in the Billing Address Element.
++      - `phone`
++        Set to `always` to display a required phone field. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session. The default is `auto`. Both `auto` and `never` hide the phone field.
++
++Only one Address Element can collect a phone number at a time. When the Element is mounted and collecting a phone number, Checkout uses its value automatically. Don't also call [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md) or pass `phoneNumber` to [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md).
++
++The phone field is required when displayed. Don't pass `validation.phone.required` when creating or updating the Element.
+ 
+ ### Example
+ 
+@@ -4758,6 +4837,14 @@
+         Specify your own [Google Maps API key](https://developers.google.com/maps/documentation/javascript/places#add-places-api-to-the-api-keys-api-restrictions-list) with it.
+ 
+ **Only needs to be passed in when `autocomplete.mode` is set to `google_maps_api`.**
++    - `fields`
++      Controls which fields appear in the Shipping Address Element.
++      - `phone`
++        Set to `always` to display a required phone field. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session. The default is `auto`. Both `auto` and `never` hide the phone field.
++
++Only one Address Element can collect a phone number at a time. When the Element is mounted and collecting a phone number, Checkout uses its value automatically. Don't also call [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md) or pass `phoneNumber` to [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md).
++
++The phone field is required when displayed. Don't pass `validation.phone.required` when creating or updating the Element.
+ 
+ ### Example
+ 
+@@ -4799,7 +4886,7 @@
+       - `maxColumns`
+         Defines the maximum number of columns the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
+       - `maxRows`
+-        Defines the maximum number of rows the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
++        Defines the maximum number of rows the Express Checkout Element can use to render before it moves the remaining buttons into the overflow menu. Default is `0`, which renders one row when `overflow` is `auto`. To render every button without an overflow menu, set `overflow: 'never'`.
+       - `overflow`
+         Specify whether or not to always hide the overflow menu or allow Elements to determine when to show the overflow menu. Default is `auto`.
+ You can't specify both `overflow: 'never'` and set `maxRows` to a number greater than 0.
+@@ -4829,6 +4916,7 @@
+ This is the `auto` behavior.
+ If you want to always show Google Pay when the customer is using a supported platform,
+ you can set its property in `paymentMethods` to `always`.
++      - `klarna`
+       - `link`
+       - `paypal`
+ 
+@@ -5019,7 +5107,7 @@
+ ### Example
+ 
+ ```title
+-Get the Express Checkout Address Element
++Get the Express Checkout Element
+ ```
+ 
+ ## Get the Currency Selector Element
+@@ -5031,7 +5119,19 @@
+ ### Example
+ 
+ ```title
+-Get the Currency Selector Address Element
++Get the Currency Selector Element
++```
++
++## Get the Tax ID Element
++
++`checkout.getTaxIdElement()`
++
++This method gets the previously created Tax ID Element instance, if it exists.
++
++### Example
++
++```title
++Get the Tax ID Element
+ ```
+ 
+ ## Change the visual customization of Elements using the Appearance API
+@@ -5039,10 +5139,10 @@
+ `checkout.changeAppearance(appearance: object)`
+ 
+ Change the visual customization of Elements created with Custom
+-Checkout using the [Appearance API](https://docs.stripe.com/elements/appearance-api.md)
++Checkout using the [Appearance API](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements)
+ 
+ - `appearance`
+-  Match the design of your site with the [appearance option](https://docs.stripe.com/elements/appearance-api.md).
++  Match the design of your site with the [appearance option](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements).
+ The layout of each Element stays consistent, but you can modify colors, fonts, borders, padding, and more.
+ 
+ ### Example
+@@ -5153,6 +5253,7 @@
+ This is the `auto` behavior.
+ If you want to always show Google Pay when the customer is using a supported platform,
+ you can set its property in `paymentMethods` to `always`.
++        - `klarna`
+         - `link`
+         - `paypal`
+ 
+@@ -5230,10 +5331,10 @@
+ Programmatically sets the active view on the embedded form. This method is only available when `options[layout]` is `'compact'`.
+ The compact layout is in private preview. [Request access](https://docs.stripe.com/checkout/form/quickstart.md#request-access-to-the-compact-layout).
+ 
+-The `viewIndex` parameter is a positive integer that corresponds to an index from the `views` array provided on the embedded form's [change event](https://docs.stripe.com/js/custom_checkout/element_events/on_change.md?type=checkoutForm). You can only set a view where `enabled` is `true`.
++The `viewIndex` parameter is a nonnegative integer that corresponds to an index from the `views` array provided on the embedded form's [change event](https://docs.stripe.com/js/custom_checkout/element_events/on_change.md?type=checkoutForm). You can only set a view where `canNavigate` is `true`.
+ 
+ - `viewIndex`
+-  A positive integer index corresponding to an entry in the `views` array provided on the embedded form's [change event](https://docs.stripe.com/js/custom_checkout/element_events/on_change.md?type=checkoutForm). The view at the specified index must have `enabled: true`.
++  A nonnegative integer index corresponding to an entry in the `views` array provided on the embedded form's [change event](https://docs.stripe.com/js/custom_checkout/element_events/on_change.md?type=checkoutForm). The view at the specified index must have `canNavigate: true`.
+ 
+ ### Example
+ 
+@@ -5393,6 +5494,13 @@
+ Handle a Checkout Element loaderstart event
+ ```
+ 
++## Available payment methods change event
++
++`element.on(event: 'availablepaymentmethodschange', handler: function)`
++
++Triggered when the set of available payment methods changes. Also fires on initial render.
++Supported by `paymentElement` and `expressCheckoutElement`.
++
+ ## Confirm event
+ 
+ `element.on(event: string, handler: function)`
+@@ -5444,7 +5552,7 @@
+ ### Props
+ 
+ - `stripe`
+-  A [Stripe object](https://docs.stripe.com/js/initializing.md) or a `Promise` resolving to a Stripe object. The easiest way to initialize a Stripe object is with the [Stripe.js wrapper module](https://github.com/stripe/stripe-js/blob/master/README.md#readme). After this prop has been set, it can not be changed.
++  A [Stripe object](https://docs.stripe.com/js/initializing.md), `null`, or a `Promise` resolving to a Stripe object or `null`. The easiest way to initialize a Stripe object is with the [Stripe.js wrapper module](https://github.com/stripe/stripe-js/blob/master/README.md#readme). After this prop has been set, it can not be changed.
+ 
+ - `options`
+   Options for `CheckoutElementsProvider`.
+@@ -5453,7 +5561,7 @@
+     - `elementsOptions`
+       A set of options to configure Elements created with [Checkout Sessions](https://docs.stripe.com/api/checkout/sessions.md).
+       - `appearance`
+-        Match the design of your site with the [appearance option](https://docs.stripe.com/elements/appearance-api.md).
++        Match the design of your site with the [appearance option](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements).
+ The layout of each Element stays consistent, but you can modify colors, fonts, borders, padding, and more.
+       - `loader`
+         Display skeleton loader UI while waiting for Elements to fully load after they're mounted.
+@@ -5564,9 +5672,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+       - `durationInMonths`
+-        If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++        If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+     - `percentOff`
+       An integer representing the discount amount as a percentage.
++    - `amountOff`
++      The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+ 
+ - `email`
+   The Customer's email address.
+@@ -5580,6 +5690,8 @@
+   A list of items the customer is purchasing.
+     - `id`
+       Unique identifier for the object.
++    - `priceId`
++      The ID of the Price or Plan backing the line item.
+     - `subtotal`
+       Total before any discounts or exclusive taxes are applied.
+       - `amount`
+@@ -5635,6 +5747,8 @@
+       An array of image URLs for the line item. Specify [images](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data-images) on the Product when creating the Checkout Session.
+     - `quantity`
+       The quantity of products being purchased.
++    - `isRemovable`
++      Whether the customer can remove the line item.
+     - `discountAmounts`
+       The amount of discount calculated per discount for this line item.
+       - `amount`
+@@ -5652,9 +5766,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+         - `durationInMonths`
+-          If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++          If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+       - `percentOff`
+         An integer representing the discount amount as a percentage.
++      - `amountOff`
++        The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+     - `taxAmounts`
+       The amount of tax calculated per tax rate for this line item.
+       - `amount`
+@@ -5662,7 +5778,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -5680,12 +5796,11 @@
+ bills the quantity set when adding it to a subscription.
+ `metered` aggregates the total usage based on usage records.
+     - `adjustableQuantity`
+-      Configuration for this item's quantity to be adjusted by the
+-customer during checkout.
++      Configuration for the customer to adjust this item's quantity during Checkout. This value is `null` when the customer can't adjust the quantity.
+       - `maximum`
+-        The maximum quantity the customer can purchase for the Checkout Session.
++        The maximum quantity the customer can purchase.
+       - `minimum`
+-        The minimum quantity the customer can purchase for the Checkout Session.
++        The minimum quantity the customer can purchase.
+ 
+ - `livemode`
+   Has the value `true` if the object exists in live mode or the value `false` if the object exists in a sandbox.
+@@ -5801,6 +5916,58 @@
+         Four-digit number representing the card's expiration year.
+       - `last4`
+         The last four digits of the card.
++    - `usBankAccount`
++      US bank account details. Present only when `type` is `us_bank_account`; otherwise, this field is omitted.
++      - `accountHolderType`
++        The type of account holder. One of `individual` or `company`.
++      - `accountType`
++        The type of bank account. One of `checking` or `savings`.
++      - `bankName`
++        The name of the bank.
++      - `last4`
++        The last four digits of the bank account number.
++    - `sepaDebit`
++      SEPA Direct Debit details. Present only when `type` is `sepa_debit`; otherwise, this field is omitted.
++      - `bankCode`
++        The bank code of the bank account.
++      - `branchCode`
++        The branch code of the bank account.
++      - `country`
++        The two-letter country code of the bank account ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
++      - `last4`
++        The last four digits of the bank account number.
++    - `bacsDebit`
++      Bacs Direct Debit details. Present only when `type` is `bacs_debit`; otherwise, this field is omitted.
++      - `last4`
++        The last four digits of the bank account number.
++      - `sortCode`
++        The sort code of the bank account.
++    - `auBecsDebit`
++      BECS Direct Debit details. Present only when `type` is `au_becs_debit`; otherwise, this field is omitted.
++      - `bsbNumber`
++        The Bank State Branch (BSB) number of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++    - `nzBankAccount`
++      New Zealand bank account details. Present only when `type` is `nz_bank_account`; otherwise, this field is omitted.
++      - `accountHolderName`
++        The name of the account holder.
++      - `bankCode`
++        The bank code of the bank account.
++      - `bankName`
++        The name of the bank.
++      - `branchCode`
++        The branch code of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++      - `suffix`
++        The suffix of the bank account number.
++    - `cardArt`
++      Card art details. Present only when `type` is `card` and card art is available; otherwise, this field is omitted.
++      - `cardArtUrl`
++        The URL of the card art image.
++      - `programName`
++        The name of the card program associated with the card art.
+ 
+ - `shipping`
+   The selected shipping option, if any.
+@@ -5837,7 +6004,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -5939,7 +6106,7 @@
+     - `minorUnitsAmount`
+       An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `inclusive`
+-      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+     - `displayName`
+       A user-facing description of the tax.
+     - `percentage`
+@@ -5967,13 +6134,13 @@
+       - `minorUnitsAmount`
+         An integer representing the subtotal amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxExclusive`
+-      The sum of all [exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the exclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+         An integer representing the exclusive tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxInclusive`
+-      The sum of all [inclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [inclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the inclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+@@ -6089,9 +6256,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+       - `durationInMonths`
+-        If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++        If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+     - `percentOff`
+       An integer representing the discount amount as a percentage.
++    - `amountOff`
++      The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+ 
+ - `email`
+   The Customer's email address.
+@@ -6105,6 +6274,8 @@
+   A list of items the customer is purchasing.
+     - `id`
+       Unique identifier for the object.
++    - `priceId`
++      The ID of the Price or Plan backing the line item.
+     - `subtotal`
+       Total before any discounts or exclusive taxes are applied.
+       - `amount`
+@@ -6160,6 +6331,8 @@
+       An array of image URLs for the line item. Specify [images](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data-images) on the Product when creating the Checkout Session.
+     - `quantity`
+       The quantity of products being purchased.
++    - `isRemovable`
++      Whether the customer can remove the line item.
+     - `discountAmounts`
+       The amount of discount calculated per discount for this line item.
+       - `amount`
+@@ -6177,9 +6350,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+         - `durationInMonths`
+-          If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++          If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+       - `percentOff`
+         An integer representing the discount amount as a percentage.
++      - `amountOff`
++        The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+     - `taxAmounts`
+       The amount of tax calculated per tax rate for this line item.
+       - `amount`
+@@ -6187,7 +6362,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -6205,12 +6380,11 @@
+ bills the quantity set when adding it to a subscription.
+ `metered` aggregates the total usage based on usage records.
+     - `adjustableQuantity`
+-      Configuration for this item's quantity to be adjusted by the
+-customer during checkout.
++      Configuration for the customer to adjust this item's quantity during Checkout. This value is `null` when the customer can't adjust the quantity.
+       - `maximum`
+-        The maximum quantity the customer can purchase for the Checkout Session.
++        The maximum quantity the customer can purchase.
+       - `minimum`
+-        The minimum quantity the customer can purchase for the Checkout Session.
++        The minimum quantity the customer can purchase.
+ 
+ - `livemode`
+   Has the value `true` if the object exists in live mode or the value `false` if the object exists in a sandbox.
+@@ -6326,6 +6500,58 @@
+         Four-digit number representing the card's expiration year.
+       - `last4`
+         The last four digits of the card.
++    - `usBankAccount`
++      US bank account details. Present only when `type` is `us_bank_account`; otherwise, this field is omitted.
++      - `accountHolderType`
++        The type of account holder. One of `individual` or `company`.
++      - `accountType`
++        The type of bank account. One of `checking` or `savings`.
++      - `bankName`
++        The name of the bank.
++      - `last4`
++        The last four digits of the bank account number.
++    - `sepaDebit`
++      SEPA Direct Debit details. Present only when `type` is `sepa_debit`; otherwise, this field is omitted.
++      - `bankCode`
++        The bank code of the bank account.
++      - `branchCode`
++        The branch code of the bank account.
++      - `country`
++        The two-letter country code of the bank account ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
++      - `last4`
++        The last four digits of the bank account number.
++    - `bacsDebit`
++      Bacs Direct Debit details. Present only when `type` is `bacs_debit`; otherwise, this field is omitted.
++      - `last4`
++        The last four digits of the bank account number.
++      - `sortCode`
++        The sort code of the bank account.
++    - `auBecsDebit`
++      BECS Direct Debit details. Present only when `type` is `au_becs_debit`; otherwise, this field is omitted.
++      - `bsbNumber`
++        The Bank State Branch (BSB) number of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++    - `nzBankAccount`
++      New Zealand bank account details. Present only when `type` is `nz_bank_account`; otherwise, this field is omitted.
++      - `accountHolderName`
++        The name of the account holder.
++      - `bankCode`
++        The bank code of the bank account.
++      - `bankName`
++        The name of the bank.
++      - `branchCode`
++        The branch code of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++      - `suffix`
++        The suffix of the bank account number.
++    - `cardArt`
++      Card art details. Present only when `type` is `card` and card art is available; otherwise, this field is omitted.
++      - `cardArtUrl`
++        The URL of the card art image.
++      - `programName`
++        The name of the card program associated with the card art.
+ 
+ - `shipping`
+   The selected shipping option, if any.
+@@ -6362,7 +6588,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -6464,7 +6690,7 @@
+     - `minorUnitsAmount`
+       An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `inclusive`
+-      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+     - `displayName`
+       A user-facing description of the tax.
+     - `percentage`
+@@ -6492,13 +6718,13 @@
+       - `minorUnitsAmount`
+         An integer representing the subtotal amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxExclusive`
+-      The sum of all [exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the exclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+         An integer representing the exclusive tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxInclusive`
+-      The sum of all [inclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [inclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the inclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+@@ -6644,7 +6870,11 @@
+ 
+ `updatePhoneNumber(phoneNumber: nullable string)`
+ 
+-Use this method to update the Customer's phone number. If your integration uses the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md), the phone number is collected directly from the wallet and the value set by `updatePhoneNumber` is not used for express checkout payments.
++Updates the customer's phone number. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session.
++
++If your integration uses the [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md), the phone number is collected directly from the wallet and the value set by `updatePhoneNumber` isn't used for express checkout payments.
++
++Use this method when you collect a phone number outside an Address Element. If you set a phone number with this method and an Address Element is mounted and collecting a phone number when you call [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md), confirmation fails because both sources provide a phone number. Pass `null` to clear a previously set phone number before using the Address Element's value.
+ 
+ - `phoneNumber`
+   The Customer's phone number.
+@@ -6771,7 +7001,9 @@
+     - `phoneNumber`
+       The Customer's phone number.
+ 
+-If provided, this value overrides any values previously set using [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md).
++Requires `phone_number_collection.enabled` to be `true` on the Checkout Session.
++
++If no Address Element is mounted and collecting a phone number, this value overrides any value previously set using [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md). Otherwise, omit this option. Checkout uses the phone number collected by the Address Element automatically.
+     - `billingAddress`
+       The Customer's billing address.
+ 
+@@ -6952,7 +7184,7 @@
+             - `postalCode`
+               The postal code or ZIP code, also known as PIN code in India.
+     - `layout`
+-      Specify the layout for the Payment Element. If you only pass a layout type (`'accordion'` or `‘tabs’`) without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
++      Specify the layout for the Payment Element: `'auto'`, `'accordion'`, or `'tabs'`. With `'auto'`, Stripe selects the layout automatically. If you only pass a layout type without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
+ 
+ An object can also be passed to specify the layout with additional configuration.
+       - `type`
+@@ -6986,7 +7218,7 @@
+ You can override the default order in which payment methods are displayed in the Payment Element with a list of payment method types.
+ 
+ If the associated Checkout Session has payment method types not specified in `paymentMethodOrder`, they will be displayed
+-after the payment methods you specify. If you specify payment method types not on the associated PaymentIntent, they will be ignored.
++after the payment methods you specify. If you specify payment method types not on the associated Checkout Session, they will be ignored.
+     - `readOnly`
+       Applies a read-only state to the Payment Element so that payment details can’t be changed. Default is false.
+ 
+@@ -7043,7 +7275,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -7056,7 +7288,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -7110,7 +7342,7 @@
+       - `maxColumns`
+         Defines the maximum number of columns the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
+       - `maxRows`
+-        Defines the maximum number of rows the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
++        Defines the maximum number of rows the Express Checkout Element can use to render before it moves the remaining buttons into the overflow menu. Default is `0`, which renders one row when `overflow` is `auto`. To render every button without an overflow menu, set `overflow: 'never'`.
+       - `overflow`
+         Specify whether or not to always hide the overflow menu or allow Elements to determine when to show the overflow menu. Default is `auto`.
+ You can't specify both `overflow: 'never'` and set `maxRows` to a number greater than 0.
+@@ -7140,6 +7372,7 @@
+ This is the `auto` behavior.
+ If you want to always show Google Pay when the customer is using a supported platform,
+ you can set its property in `paymentMethods` to `always`.
++      - `klarna`
+       - `link`
+       - `paypal`
+ 
+@@ -7158,7 +7391,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -7199,7 +7432,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -7212,7 +7445,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -7285,13 +7518,21 @@
+         Specify your own [Google Maps API key](https://developers.google.com/maps/documentation/javascript/places#add-places-api-to-the-api-keys-api-restrictions-list) with it.
+ 
+ **Only needs to be passed in when `autocomplete.mode` is set to `google_maps_api`.**
++    - `fields`
++      Controls which fields appear in the Billing Address Element.
++      - `phone`
++        Set to `always` to display a required phone field. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session. The default is `auto`. Both `auto` and `never` hide the phone field.
++
++Only one Address Element can collect a phone number at a time. When the Element is mounted and collecting a phone number, Checkout uses its value automatically. Don't also call [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md) or pass `phoneNumber` to [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md).
++
++The phone field is required when displayed. Don't pass `validation.phone.required` when creating or updating the Element.
+ 
+ - `onChange`
+   Callback called when any value in the [change event payload](https://docs.stripe.com/js/element/events/on_change?type=addressElement.md#element_on_change-handler) changes.
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -7304,7 +7545,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -7377,13 +7618,21 @@
+         Specify your own [Google Maps API key](https://developers.google.com/maps/documentation/javascript/places#add-places-api-to-the-api-keys-api-restrictions-list) with it.
+ 
+ **Only needs to be passed in when `autocomplete.mode` is set to `google_maps_api`.**
++    - `fields`
++      Controls which fields appear in the Shipping Address Element.
++      - `phone`
++        Set to `always` to display a required phone field. Requires `phone_number_collection.enabled` to be `true` on the Checkout Session. The default is `auto`. Both `auto` and `never` hide the phone field.
++
++Only one Address Element can collect a phone number at a time. When the Element is mounted and collecting a phone number, Checkout uses its value automatically. Don't also call [updatePhoneNumber](https://docs.stripe.com/js/custom_checkout/update_phone_number.md) or pass `phoneNumber` to [confirm](https://docs.stripe.com/js/custom_checkout/confirm.md).
++
++The phone field is required when displayed. Don't pass `validation.phone.required` when creating or updating the Element.
+ 
+ - `onChange`
+   Callback called when any value in the [change event payload](https://docs.stripe.com/js/element/events/on_change?type=addressElement.md#element_on_change-handler) changes.
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -7396,7 +7645,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -7425,7 +7674,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -7438,7 +7687,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -7512,7 +7761,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -7525,7 +7774,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -7554,14 +7803,14 @@
+ ### Props
+ 
+ - `stripe`
+-  A [Stripe object](https://docs.stripe.com/js/initializing.md) or a `Promise` resolving to a Stripe object. The easiest way to initialize a Stripe object is with the [Stripe.js wrapper module](https://github.com/stripe/stripe-js/blob/master/README.md#readme). After this prop has been set, it can not be changed.
++  A [Stripe object](https://docs.stripe.com/js/initializing.md), `null`, or a `Promise` resolving to a Stripe object or `null`. The easiest way to initialize a Stripe object is with the [Stripe.js wrapper module](https://github.com/stripe/stripe-js/blob/master/README.md#readme). After this prop has been set, it can not be changed.
+ 
+ - `options`
+   Options for `CheckoutFormProvider`.
+     - `clientSecret`
+       The Checkout Session [client secret](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-client_secret) or a promise that resolves to the client secret.
+     - `appearance`
+-      Match the design of your site with the [appearance option](https://docs.stripe.com/elements/appearance-api.md).
++      Match the design of your site with the [appearance option](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=checkout-form).
+ The layout stays consistent, but you can modify colors, fonts, borders, padding, and more.
+ Note: the embedded form doesn't support `rules`.
+     - `loader`
+@@ -7660,9 +7909,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+       - `durationInMonths`
+-        If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++        If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+     - `percentOff`
+       An integer representing the discount amount as a percentage.
++    - `amountOff`
++      The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+ 
+ - `email`
+   The Customer's email address.
+@@ -7676,6 +7927,8 @@
+   A list of items the customer is purchasing.
+     - `id`
+       Unique identifier for the object.
++    - `priceId`
++      The ID of the Price or Plan backing the line item.
+     - `subtotal`
+       Total before any discounts or exclusive taxes are applied.
+       - `amount`
+@@ -7731,6 +7984,8 @@
+       An array of image URLs for the line item. Specify [images](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data-images) on the Product when creating the Checkout Session.
+     - `quantity`
+       The quantity of products being purchased.
++    - `isRemovable`
++      Whether the customer can remove the line item.
+     - `discountAmounts`
+       The amount of discount calculated per discount for this line item.
+       - `amount`
+@@ -7748,9 +8003,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+         - `durationInMonths`
+-          If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++          If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+       - `percentOff`
+         An integer representing the discount amount as a percentage.
++      - `amountOff`
++        The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+     - `taxAmounts`
+       The amount of tax calculated per tax rate for this line item.
+       - `amount`
+@@ -7758,7 +8015,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -7776,12 +8033,11 @@
+ bills the quantity set when adding it to a subscription.
+ `metered` aggregates the total usage based on usage records.
+     - `adjustableQuantity`
+-      Configuration for this item's quantity to be adjusted by the
+-customer during checkout.
++      Configuration for the customer to adjust this item's quantity during Checkout. This value is `null` when the customer can't adjust the quantity.
+       - `maximum`
+-        The maximum quantity the customer can purchase for the Checkout Session.
++        The maximum quantity the customer can purchase.
+       - `minimum`
+-        The minimum quantity the customer can purchase for the Checkout Session.
++        The minimum quantity the customer can purchase.
+ 
+ - `livemode`
+   Has the value `true` if the object exists in live mode or the value `false` if the object exists in a sandbox.
+@@ -7897,6 +8153,58 @@
+         Four-digit number representing the card's expiration year.
+       - `last4`
+         The last four digits of the card.
++    - `usBankAccount`
++      US bank account details. Present only when `type` is `us_bank_account`; otherwise, this field is omitted.
++      - `accountHolderType`
++        The type of account holder. One of `individual` or `company`.
++      - `accountType`
++        The type of bank account. One of `checking` or `savings`.
++      - `bankName`
++        The name of the bank.
++      - `last4`
++        The last four digits of the bank account number.
++    - `sepaDebit`
++      SEPA Direct Debit details. Present only when `type` is `sepa_debit`; otherwise, this field is omitted.
++      - `bankCode`
++        The bank code of the bank account.
++      - `branchCode`
++        The branch code of the bank account.
++      - `country`
++        The two-letter country code of the bank account ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
++      - `last4`
++        The last four digits of the bank account number.
++    - `bacsDebit`
++      Bacs Direct Debit details. Present only when `type` is `bacs_debit`; otherwise, this field is omitted.
++      - `last4`
++        The last four digits of the bank account number.
++      - `sortCode`
++        The sort code of the bank account.
++    - `auBecsDebit`
++      BECS Direct Debit details. Present only when `type` is `au_becs_debit`; otherwise, this field is omitted.
++      - `bsbNumber`
++        The Bank State Branch (BSB) number of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++    - `nzBankAccount`
++      New Zealand bank account details. Present only when `type` is `nz_bank_account`; otherwise, this field is omitted.
++      - `accountHolderName`
++        The name of the account holder.
++      - `bankCode`
++        The bank code of the bank account.
++      - `bankName`
++        The name of the bank.
++      - `branchCode`
++        The branch code of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++      - `suffix`
++        The suffix of the bank account number.
++    - `cardArt`
++      Card art details. Present only when `type` is `card` and card art is available; otherwise, this field is omitted.
++      - `cardArtUrl`
++        The URL of the card art image.
++      - `programName`
++        The name of the card program associated with the card art.
+ 
+ - `shipping`
+   The selected shipping option, if any.
+@@ -7933,7 +8241,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -8035,7 +8343,7 @@
+     - `minorUnitsAmount`
+       An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `inclusive`
+-      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+     - `displayName`
+       A user-facing description of the tax.
+     - `percentage`
+@@ -8063,13 +8371,13 @@
+       - `minorUnitsAmount`
+         An integer representing the subtotal amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxExclusive`
+-      The sum of all [exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the exclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+         An integer representing the exclusive tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxInclusive`
+-      The sum of all [inclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [inclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the inclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+@@ -8185,9 +8493,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+       - `durationInMonths`
+-        If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++        If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+     - `percentOff`
+       An integer representing the discount amount as a percentage.
++    - `amountOff`
++      The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+ 
+ - `email`
+   The Customer's email address.
+@@ -8201,6 +8511,8 @@
+   A list of items the customer is purchasing.
+     - `id`
+       Unique identifier for the object.
++    - `priceId`
++      The ID of the Price or Plan backing the line item.
+     - `subtotal`
+       Total before any discounts or exclusive taxes are applied.
+       - `amount`
+@@ -8256,6 +8568,8 @@
+       An array of image URLs for the line item. Specify [images](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data-images) on the Product when creating the Checkout Session.
+     - `quantity`
+       The quantity of products being purchased.
++    - `isRemovable`
++      Whether the customer can remove the line item.
+     - `discountAmounts`
+       The amount of discount calculated per discount for this line item.
+       - `amount`
+@@ -8273,9 +8587,11 @@
+ * `forever`: Applies to all charges from a subscription with this coupon applied.
+ * `repeating`: Applies to charges in the first `durationInMonths` months from a subscription with this coupon applied.
+         - `durationInMonths`
+-          If `duration` is `repeating`, the number of months the coupon applies. Null otherwise.
++          If `type` is `repeating`, the number of months the coupon applies. Omitted otherwise.
+       - `percentOff`
+         An integer representing the discount amount as a percentage.
++      - `amountOff`
++        The configured fixed discount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal), in the active currency when a corresponding configured amount is available. This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total. For example, a fixed coupon can retain `amountOff` while the applied discount is zero during a free trial. This field is omitted when no configured fixed amount is available.
+     - `taxAmounts`
+       The amount of tax calculated per tax rate for this line item.
+       - `amount`
+@@ -8283,7 +8599,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -8301,12 +8617,11 @@
+ bills the quantity set when adding it to a subscription.
+ `metered` aggregates the total usage based on usage records.
+     - `adjustableQuantity`
+-      Configuration for this item's quantity to be adjusted by the
+-customer during checkout.
++      Configuration for the customer to adjust this item's quantity during Checkout. This value is `null` when the customer can't adjust the quantity.
+       - `maximum`
+-        The maximum quantity the customer can purchase for the Checkout Session.
++        The maximum quantity the customer can purchase.
+       - `minimum`
+-        The minimum quantity the customer can purchase for the Checkout Session.
++        The minimum quantity the customer can purchase.
+ 
+ - `livemode`
+   Has the value `true` if the object exists in live mode or the value `false` if the object exists in a sandbox.
+@@ -8422,6 +8737,58 @@
+         Four-digit number representing the card's expiration year.
+       - `last4`
+         The last four digits of the card.
++    - `usBankAccount`
++      US bank account details. Present only when `type` is `us_bank_account`; otherwise, this field is omitted.
++      - `accountHolderType`
++        The type of account holder. One of `individual` or `company`.
++      - `accountType`
++        The type of bank account. One of `checking` or `savings`.
++      - `bankName`
++        The name of the bank.
++      - `last4`
++        The last four digits of the bank account number.
++    - `sepaDebit`
++      SEPA Direct Debit details. Present only when `type` is `sepa_debit`; otherwise, this field is omitted.
++      - `bankCode`
++        The bank code of the bank account.
++      - `branchCode`
++        The branch code of the bank account.
++      - `country`
++        The two-letter country code of the bank account ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
++      - `last4`
++        The last four digits of the bank account number.
++    - `bacsDebit`
++      Bacs Direct Debit details. Present only when `type` is `bacs_debit`; otherwise, this field is omitted.
++      - `last4`
++        The last four digits of the bank account number.
++      - `sortCode`
++        The sort code of the bank account.
++    - `auBecsDebit`
++      BECS Direct Debit details. Present only when `type` is `au_becs_debit`; otherwise, this field is omitted.
++      - `bsbNumber`
++        The Bank State Branch (BSB) number of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++    - `nzBankAccount`
++      New Zealand bank account details. Present only when `type` is `nz_bank_account`; otherwise, this field is omitted.
++      - `accountHolderName`
++        The name of the account holder.
++      - `bankCode`
++        The bank code of the bank account.
++      - `bankName`
++        The name of the bank.
++      - `branchCode`
++        The branch code of the bank account.
++      - `last4`
++        The last four digits of the bank account number.
++      - `suffix`
++        The suffix of the bank account number.
++    - `cardArt`
++      Card art details. Present only when `type` is `card` and card art is available; otherwise, this field is omitted.
++      - `cardArtUrl`
++        The URL of the card art image.
++      - `programName`
++        The name of the card program associated with the card art.
+ 
+ - `shipping`
+   The selected shipping option, if any.
+@@ -8458,7 +8825,7 @@
+       - `minorUnitsAmount`
+         An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+       - `inclusive`
+-        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++        Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+       - `displayName`
+         A user-facing description of the tax.
+       - `percentage`
+@@ -8560,7 +8927,7 @@
+     - `minorUnitsAmount`
+       An integer representing the tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `inclusive`
+-      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax).
++      Whether this tax amount is [inclusive or exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
+     - `displayName`
+       A user-facing description of the tax.
+     - `percentage`
+@@ -8588,13 +8955,13 @@
+       - `minorUnitsAmount`
+         An integer representing the subtotal amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxExclusive`
+-      The sum of all [exclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [exclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the exclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+         An integer representing the exclusive tax amount in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency).
+     - `taxInclusive`
+-      The sum of all [inclusive](https://docs.stripe.com/tax/faq.md#what-is-the-difference-between-inclusive-and-exclusive-tax) tax amounts
++      The sum of all [inclusive](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior) tax amounts
+       - `amount`
+         A formatted string representing the inclusive tax amount, including currency symbols.
+       - `minorUnitsAmount`
+@@ -8636,7 +9003,7 @@
+ 
+ Use the `CheckoutForm` from `@stripe/react-stripe-js/checkout` to render the embedded form; a single form that handles payment, address, and other elements.
+ 
+-The component must be rendered inside a [CheckoutFormProvider](https://docs.stripe.com/js/react_stripe_js/checkout/checkout_form_provider.md).
++The component must be rendered inside a [CheckoutFormProvider](https://docs.stripe.com/js/react_stripe_js/checkout_form/checkout_form_provider.md).
+ 
+ ### Props
+ 
+@@ -8720,6 +9087,7 @@
+ This is the `auto` behavior.
+ If you want to always show Google Pay when the customer is using a supported platform,
+ you can set its property in `paymentMethods` to `always`.
++        - `klarna`
+         - `link`
+         - `paypal`
+ 
+@@ -8731,7 +9099,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -8771,7 +9139,7 @@
+ ### Props
+ 
+ - `stripe`
+-  A [Stripe object](https://docs.stripe.com/js/initializing.md) or a `Promise` that resolves to one. The value returned from
++  A [Stripe object](https://docs.stripe.com/js/initializing.md), `null`, or a `Promise` that resolves to a Stripe object or `null`. The value returned from
+ `loadStripe` is the recommended way to initialize this prop.
+ 
+ - `options`
+@@ -8870,7 +9238,7 @@
+ The Payment Element applies this option as client-side validation. It isn't server-side enforcement of your payment policy. See [Enforce card restrictions](https://docs.stripe.com/payments/customize-payment-methods.md#enforce-card-restrictions) for server-side enforcement options.
+ 
+ - `children`
+-  `Elements` renders its children once the Stripe object and Elements instance are ready.
++  `Elements` renders its children immediately. Until the Stripe object and Elements instance are ready, `useStripe` and `useElements` return `null` inside them.
+ 
+ ### Example
+ 
+@@ -8915,7 +9283,7 @@
+ 
+ Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://docs.stripe.com/currencies.md).
+     - `amount`
+-      Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md) and [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md). Required when `mode` is `payment` or `subscription`.
++      Used with the [Payment Element](https://docs.stripe.com/payments/payment-element.md) and [Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element.md). Required when `mode` is `payment` or `subscription`. Not supported when `mode` is `setup`.
+ 
+ Shown in Apple Pay, Google Pay, or Buy now, pay later UIs. The amount intended to be collected from the customer right now. A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal) (e.g., 100 cents to charge 1.00 USD or 100 to charge 100 JPY, a zero-decimal currency).
+ 
+@@ -9201,8 +9569,6 @@
+             Use `none` if you do not intend to reuse this payment method and want to override the top-level setup_future_usage value for this payment method.
+       - `paypal`
+         If this is a `paypal` PaymentMethod, this sub-hash contains details about the PayPal payment method options.
+-        - `capture_method`
+-          Controls when the funds will be captured.
+         - `setup_future_usage`
+           Indicates that you intend to make future payments with the payment details collected by the Payment Element.
+           - `none`
+@@ -9392,7 +9758,7 @@
+ The Payment Element applies this option as client-side validation. It isn't server-side enforcement of your payment policy. See [Enforce card restrictions](https://docs.stripe.com/payments/customize-payment-methods.md#enforce-card-restrictions) for server-side enforcement options.
+ 
+ - `children`
+-  `Elements` renders its children once the Stripe object and Elements instance are ready.
++  `Elements` renders its children immediately. Until the Stripe object and Elements instance are ready, `useStripe` and `useElements` return `null` inside them.
+ 
+ ### Example
+ 
+@@ -9406,12 +9772,12 @@
+ Use it to [confirm payments](https://docs.stripe.com/js/payment_intents/confirm_payment.md) and call other Stripe.js methods from inside
+ your React components.
+ 
+-If you need to access the Stripe object from a class component, use [ElementsConsumer](https://docs.stripe.com/react_stripe_js/elements/elements_consumer.md) instead.
++If you need to access the Stripe object from a class component, use [ElementsConsumer](https://docs.stripe.com/js/react_stripe_js/elements/elements_consumer.md) instead.
+ 
+ ### Return value
+ 
+ - `result`
+-  Returns the `Stripe` instance configured on the [provider](https://docs.stripe.com/js/elements/elements_provider.md), or `null` while it is still loading.
++  Returns the `Stripe` instance configured on the [provider](https://docs.stripe.com/js/react_stripe_js/elements/elements_provider.md), or `null` while it is still loading.
+ 
+ ### Example
+ 
+@@ -9424,7 +9790,7 @@
+ To safely pass the payment information collected by the Payment Element to the Stripe API,
+ access the `Elements` instance so that you can use it with `stripe.confirmPayment`.
+ 
+-If you need to access an Element from a class component, use [ElementsConsumer](https://docs.stripe.com/react_stripe_js/elements/elements_consumer.md) instead.
++If you need to access an Element from a class component, use [ElementsConsumer](https://docs.stripe.com/js/react_stripe_js/elements/elements_consumer.md) instead.
+ 
+ ### Return value
+ 
+@@ -9439,7 +9805,7 @@
+ 
+ ## ElementsConsumer
+ 
+-`ElementsConsumer` exposes the same `Stripe` and `Elements` instances as the [hooks](https://docs.stripe.com/js/elements/use_stripe.md), but uses a render
++`ElementsConsumer` exposes the same `Stripe` and `Elements` instances as the [hooks](https://docs.stripe.com/js/react_stripe_js/elements/use_stripe.md), but uses a render
+ prop instead of React hooks. This is useful when building class components or when you prefer the
+ render-prop pattern.
+ 
+@@ -9473,7 +9839,7 @@
+ - `options`
+   Options for creating the Payment Element.
+     - `layout`
+-      Specify the layout for the Payment Element. If you only pass a layout type (`'accordion'` or `‘tabs’`) without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
++      Specify the layout for the Payment Element: `'auto'`, `'accordion'`, or `'tabs'`. With `'auto'`, Stripe selects the layout automatically. If you only pass a layout type without any additional parameters, the Payment Element renders using that layout and the default values associated with it.
+ 
+ An object can also be passed to specify the layout with additional configuration.
+       - `type`
+@@ -9715,9 +10081,11 @@
+           - `deferredPaymentDate`
+         - `billingAgreement`
+         - `freeCancellationDate`
+-          If set, you must also supply a freeCancellationDateTimeZone.,
++          If set, you must also supply a freeCancellationDateTimeZone.
+         - `freeCancellationDateTimeZone`
+-          "If set, you must also supply a freeCancellationDate.,
++          If set, you must also supply a freeCancellationDate.
++
++These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) time zones, such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+       - `automaticReloadPaymentRequest`
+         Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+         - `paymentDescription`
+@@ -9733,7 +10101,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -9746,7 +10114,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -9781,7 +10149,7 @@
+     - `applePay`
+       Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+       - `recurringPaymentRequest`
+-        Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++        Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `regularBilling`
+@@ -9800,7 +10168,7 @@
+           - `recurringPaymentIntervalCount`
+         - `billingAgreement`
+       - `deferredPaymentRequest`
+-        Specify a request to set up a deferred payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++        Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `deferredBilling`
+@@ -9817,7 +10185,7 @@
+ 
+ These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+       - `automaticReloadPaymentRequest`
+-        Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++        Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `automaticReloadBilling`
+@@ -9828,7 +10196,7 @@
+     - `billingAddressRequired`
+       Controls whether the Express Checkout Element collects the billing address. The default value depends on your integration:
+ 
+-- If you pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `emailRequired`, `applePay`, `lineItems`, or `business` when creating the Express Checkout Element, `billingAddressRequired` defaults to false.
++- If you pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `shippingRates`, `emailRequired`, `applePay`, `lineItems`, or `business` when creating the Express Checkout Element, or later update the element with `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, or `emailRequired`, `billingAddressRequired` defaults to false.
+ - Otherwise, `billingAddressRequired` defaults to true.
+ 
+ You can explicitly set `billingAddressRequired` to true or false to override the default behavior.
+@@ -9869,7 +10237,7 @@
+       - `maxColumns`
+         Defines the maximum number of columns the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
+       - `maxRows`
+-        Defines the maximum number of rows the Express Checkout Element can use to render. Default is `0`, meaning unlimited.
++        Defines the maximum number of rows the Express Checkout Element can use to render before it moves the remaining buttons into the overflow menu. Default is `0`, which renders one row when `overflow` is `auto`. To render every button without an overflow menu, set `overflow: 'never'`.
+       - `overflow`
+         Specify whether or not to always hide the overflow menu or allow Elements to determine when to show the overflow menu. Default is `auto`.
+ You can't specify both `overflow: 'never'` and set `maxRows` to a number greater than 0.
+@@ -9973,7 +10341,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10118,7 +10486,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10131,7 +10499,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -10171,7 +10539,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10184,7 +10552,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -10252,7 +10620,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10265,7 +10633,7 @@
+ 
+ - `onLoaderStart`
+   Callback called right before Stripe displays the Element skeleton loader.
+-Receives the Element instance as its only argument.
++Receives an event object containing `elementType`, the type of Element that started loading.
+ 
+ - `onLoadError`
+   Callback called when the Element fails to load.
+@@ -10334,7 +10702,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10427,7 +10795,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10449,7 +10817,7 @@
+ 
+ ## CardCvcElement
+ 
+-Use the `CardCvcElement` from `@stripe/react-stripe-js` to collect the card's expiration date
++Use the `CardCvcElement` from `@stripe/react-stripe-js` to collect the card's security code (CVC)
+ independently from other card fields.
+ 
+ ### Props
+@@ -10496,7 +10864,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10562,7 +10930,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10653,7 +11021,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10716,7 +11084,7 @@
+ Must be `['SEPA']`.
+     - `placeholderCountry`
+       Customize the country and format of the placeholder IBAN.
+-Default is `DE`.
++If not set, the placeholder country is based on the Elements `locale` for some locales (for example, `FR` for `fr`), and is `DE` for all other locales.
+     - `iconStyle`
+       Appearance of the icon in the Element.
+ Either `solid` or `default`.
+@@ -10732,7 +11100,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10784,7 +11152,7 @@
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.
+@@ -10860,7 +11228,7 @@
+ to the PaymentIntents [confirm endpoint](https://docs.stripe.com/api/payment_intents/confirm.md) as the [billing_details](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details)
+ parameter. The values collected from the Address Element will take precedence.
+         - `allow_redisplay`
+-          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](docs/api/payment_methods/object#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
++          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
+       - `expand`
+         An array of pass through [PaymentIntent](https://docs.stripe.com/api/payment_intents/object.md) expansion parameters ([learn more](https://docs.stripe.com/api/expanding_objects.md)).
+     - `redirect`
+@@ -10887,7 +11255,7 @@
+ Use `stripe.confirmCardPayment` when the customer submits your payment form.
+ When called, it will confirm the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) with `data` you provide and carry out 3DS or other next actions if they are required.
+ 
+-If you are using [Dynamic 3D Secure](https://docs.stripe.com/payments/3d-secure.md#three-ds-radar), `stripe.confirmCardPayment` will trigger your Radar rules to execute and may open a dialog for your customer to authenticate their payment.
++If you are using [Dynamic 3D Secure](https://docs.stripe.com/payments/3d-secure/authentication-flow.md#three-ds-radar), `stripe.confirmCardPayment` will trigger your Radar rules to execute and may open a dialog for your customer to authenticate their payment.
+ 
+ When you confirm a `PaymentIntent`, it needs to have an attached [PaymentMethod](https://docs.stripe.com/api/payment_methods.md).
+ In addition to confirming the `PaymentIntent`, this method can automatically create and attach a new `PaymentMethod` for you.
+@@ -10925,11 +11293,11 @@
+ 
+ Use `on_session` if you intend to only reuse the payment method when your customer is present in your checkout flow.
+ Use `off_session` if your customer may or may not be in your checkout flow.
+-See [saving card details during payment](https://docs.stripe.com/payments/save-during-payment.md) to learn more.
++See [saving card details during payment](https://docs.stripe.com/payments/advanced/save-during-payment.md) to learn more.
+ 
+ Stripe uses `setup_future_usage` to dynamically optimize your payment flow and comply with regional legislation and network rules.
+ For example, if your customer is impacted by [SCA](https://docs.stripe.com/strong-customer-authentication.md), using `off_session` will ensure that they are authenticated while processing this PaymentIntent.
+-You will then be able to collect [off-session payments](https://docs.stripe.com/payments/cards/charging-saved-cards.md#off-session-payments-with-saved-cards) for this customer.
++You will then be able to collect [off-session payments](https://docs.stripe.com/payments/advanced/save-during-payment.md#charge-saved-payment-method) for this customer.
+     - `payment_method_options`
+       An object containing payment-method-specific configuration to confirm the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) with.
+       - `card`
+@@ -10937,12 +11305,12 @@
+         - `cvc`
+           Use the provided `cardCvc` [Element](https://docs.stripe.com/js/element.md) when confirming the PaymentIntent with an existing PaymentMethod.
+         - `network`
+-          Selected network to process this PaymentIntent on. Depends on the [available networks](https://docs.stripe.com/card-brand-choice.md#identifying-the-available-card-networks) of the card attached to the PaymentIntent. Can only be set at confirm-time.
++          Selected network to process this PaymentIntent on. Depends on the [available networks](https://docs.stripe.com/co-badged-cards-compliance.md) of the card attached to the PaymentIntent. Can only be set at confirm-time.
+ 
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions), or if you want to defer next action handling until later (e.g. for use in the [PaymentRequest API](https://docs.stripe.com/stripe-js/elements/payment-request-button.md#complete-payment-intents)).
++      Set this to `false` if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions), or if you want to defer next action handling until later (e.g. for use in the [PaymentRequest API](https://docs.stripe.com/stripe-js/elements/payment-request-button.md#complete-payment)).
+ Default is `true`.
+ 
+ ### with payment data from an Element
+@@ -11070,7 +11438,7 @@
+       - `account_holder_type`
+         Account holder type: individual or company.
+       - `account_type`
+-        Account type: checkings or savings. Defaults to checking if omitted.
++        Account type: `checking` or `savings`. Defaults to `checking` if omitted.
+ 
+ ### Example
+ 
+@@ -11238,7 +11606,7 @@
+       Either the `id` of an existing [PaymentMethod](https://docs.stripe.com/api/payment_methods.md), or an object containing data to create a `PaymentMethod` with.
+ See the use case sections below for details.
+     - `shipping`
+-      The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment.
++      The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment. Some accounts must provide shipping details. For those accounts, confirming without `shipping` fails with a `missing_required_parameter` error.
+       - `name`
+       - `address`
+     - `return_url`
+@@ -11263,7 +11631,7 @@
+       - `address`
+ 
+ - `shipping`
+-  The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment.
++  The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment. Some accounts must provide shipping details. For those accounts, confirming without `shipping` fails with a `missing_required_parameter` error.
+     - `name`
+     - `address`
+ 
+@@ -11284,7 +11652,7 @@
+   The `id` of an existing `PaymentMethod`.
+ 
+ - `shipping`
+-  The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment.
++  The [shipping details](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-shipping) for the payment. Some accounts must provide shipping details. For those accounts, confirming without `shipping` fails with a `missing_required_parameter` error.
+     - `name`
+     - `address`
+ 
+@@ -11432,7 +11800,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/ideal.md#handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/alipay/accept-a-payment?payment-ui=direct-api.md#handle-redirect).
+ Default is `true`.
+ 
+ ### Without an existing payment method
+@@ -11692,8 +12060,10 @@
+ Refer to the [Payment Intents API](https://docs.stripe.com/api/payment_intents/confirm.md) for a full list of parameters.
+     - `payment_method_options`
+       An object that contains transaction specific data.
+-      - `code`
+-        Your customer's 6-digit BLIK code.
++      - `blik`
++        Options specific to BLIK.
++        - `code`
++          Your customer's 6-digit BLIK code.
+     - `payment_method`
+       Use this parameter to supply additional data relevant to the transaction, such as billing details.
+       - `billing_details`
+@@ -11741,8 +12111,9 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set to `false`.
+-The Boleto private beta does not handle the next actions for you automatically (e.g. display Boleto details). Please refer to our [Stripe Boleto integration guide](https://docs.stripe.com/payments/boleto.md) for more info.
++      Set this to `false` if you want to handle next actions yourself, for example, to [display the Boleto voucher yourself](https://docs.stripe.com/payments/boleto/accept-a-payment?payment-ui=direct-api.md#web-build-voucher).
++For more information, see the [Boleto integration guide](https://docs.stripe.com/payments/boleto.md).
++Default is `true`, which displays the Boleto voucher for you.
+ 
+ ### with collected data
+ 
+@@ -11821,7 +12192,7 @@
+ 
+ The confirmation attempt will finish in one of the following result states:
+ 1. If the customer balance is greater than or equal to the amount, the PaymentIntent response will have a `status` of `succeeded`. The `funding_type` will be ignored.
+-2. If the customer balance is less than the amount, and you do not set the `funding_type`, the PaymentIntent response will have a `status` of `requires_payment_method`.
++2. If the customer balance is less than the amount, and you do not set the `funding_type`, the confirmation fails with an error whose `decline_code` is `payment_intent_customer_balance_insufficient_funds`. The PaymentIntent in `error.payment_intent` has a `status` of `requires_payment_method`.
+ 3. If the customer balance is less than the amount, and you set the `funding_type`, the PaymentIntent response will have a `status` of `requires_action`. The `paymentIntent.next_action.display_bank_transfer_instructions` hash will contain bank transfer details for funding the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md).
+ 
+ > Note that `stripe.confirmCustomerBalancePayment` may take several seconds to complete.
+@@ -11858,24 +12229,26 @@
+ 
+ - `payment_method_options`
+   Additional payment-specific configuration options.
+-    - `funding_type`
+-      The funding method type to be used when there are not enough funds in the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md). Permitted values include: `bank_transfer`.
+-    - `bank_transfer`
+-      The customer's chosen bank transfer method.
+-      - `type`
+-        The list of bank transfer types allowed to use for funding. Permitted values include: `us_bank_account`, `eu_bank_account`, `id_bank_account`, `gb_bank_account`, `jp_bank_account`, or `mx_bank_account`.
+-      - `eu_bank_account`
+-        Details for the customer's EU bank account transfer.
+-Required if the type is `eu_bank_account`.
+-        - `country`
+-          The desired country code of the bank account information. Permitted values include: `DE`, `ES`, `FR`, `IE`, `NL`.
+-      - `id_bank_account`
+-        Details for the customer's Indonesian bank account transfer.
++    - `customer_balance`
++      Configuration for the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md) payment method.
++      - `funding_type`
++        The funding method type to be used when there are not enough funds in the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md). Permitted values include: `bank_transfer`.
++      - `bank_transfer`
++        The customer's chosen bank transfer method.
++        - `type`
++          The list of bank transfer types allowed to use for funding. Permitted values include: `us_bank_transfer`, `eu_bank_transfer`, `gb_bank_transfer`, `jp_bank_transfer`, or `mx_bank_transfer`.
++        - `eu_bank_transfer`
++          Details for the customer's EU bank account transfer.
++Required if the type is `eu_bank_transfer`.
++          - `country`
++            The desired country code of the bank account information. Permitted values include: `DE`, `ES`, `FR`, `IE`, `NL`.
++        - `id_bank_account`
++          Details for the customer's Indonesian bank account transfer.
+ Required if the type is `id_bank_account`.
+-        - `bank`
+-          Bank where the account is held. One of `bca`, `bni`.
+-      - `requested_address_types`
+-        List of address types that should be returned in the financial_addresses response. If not specified, all valid types will be returned. Permitted values include: `aba`, `swift`, `sort_code`, `zengin`, `iban`, `spei`, `id_bban`, or `sepa`.
++          - `bank`
++            Bank where the account is held. One of `bca`, `bni`.
++        - `requested_address_types`
++          List of address types that should be returned in the financial_addresses response. If not specified, all valid types will be returned. Permitted values include: `aba`, `swift`, `sort_code`, `zengin`, `iban`, `spei`, `id_bban`, or `sepa`.
+ 
+ ### Example
+ 
+@@ -12124,7 +12497,7 @@
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an object to confirm using data collected by an `fpxBank` [Element](https://docs.stripe.com/js/element.md).
++  Pass an object to confirm with the customer's bank code.
+     - `fpx`
+       An object detailing the customer's FPX bank.
+       - `bank`
+@@ -12184,7 +12557,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/fpx/accept-a-payment.md#handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/giropay/accept-a-payment?web-or-mobile=web&payment-ui=direct-api.md#handle-redirect).
+ Default is `true`.
+ 
+ ### with an existing payment method
+@@ -12269,7 +12642,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/grabpay.md#handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/grabpay/accept-a-payment?payment-ui=direct-api.md#handle-redirect).
+ Default is `true`.
+ 
+ ### with a new PaymentMethod
+@@ -12360,21 +12733,12 @@
+       Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/ideal/accept-a-payment?platform=web.md#web-handle-redirect).
+ Default is `true`.
+ 
+-### with payment data from an Element
++### with an existing payment method
+ 
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an object to confirm using data collected by an `idealBank` [Element](https://docs.stripe.com/js/element.md).
+-    - `ideal`
+-      An `idealBank` [Element](https://docs.stripe.com/js/element.md).
+-    - `billing_details`
+-      The customer's [billing_details](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details).
+-Required when `setup_future_usage` is set to `off_session`.
+-      - `name`
+-        The customer's name.
+-      - `email`
+-        The customer's email.
++  The `id` of an existing `PaymentMethod`.
+ 
+ - `return_url`
+   The url your customer will be directed to after they complete authentication.
+@@ -12388,37 +12752,15 @@
+ ### Example
+ 
+ ```title
+-Confirm with an Element
+-```
+-
+-### with an existing payment method
++Confirm with existing payment method
++```
++
++### with self collected data
+ 
+ ### Data argument properties
+ 
+ - `payment_method`
+-  The `id` of an existing `PaymentMethod`.
+-
+-- `return_url`
+-  The url your customer will be directed to after they complete authentication.
+-
+-- `setup_future_usage`
+-  To set up a SEPA Direct Debit payment method using the bank details from this iDEAL payment,
+-set this parameter to `off_session`. When using this parameter, a `customer` will need
+-to be set on the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md). The newly created SEPA Direct Debit
+-[PaymentMethod](https://docs.stripe.com/api/payment_methods.md) will be attached to this customer.
+-
+-### Example
+-
+-```title
+-Confirm with existing payment method
+-```
+-
+-### with self collected data
+-
+-### Data argument properties
+-
+-- `payment_method`
+-  Pass an object to confirm using data collected by an `idealBank` [Element](https://docs.stripe.com/js/element.md).
++  Pass an object to confirm using data collected without an `Element`.
+     - `ideal`
+       An object detailing the customer's iDEAL bank.
+       - `bank`
+@@ -12757,7 +13099,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/ideal/accept-a-payment?platform=web.md#web-handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/mobilepay/accept-a-payment?payment-ui=direct-api.md#confirm-payment-intent).
+ Default is `true`.
+ 
+ ### with an existing payment method
+@@ -13070,7 +13412,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/pay-by-bank/accept-a-payment?platform=web.md#handle-redirect).
++      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/pay-by-bank/accept-a-payment.md?payment-ui=elements&api-integration=paymentintents).
+ Default is `true`.
+ 
+ ### with an existing PaymentMethod
+@@ -13115,7 +13457,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Default is `true`. Set this to `false` if you would like to [handle displaying the PayNow QR code yourself](https://docs.stripe.com/payments/paynow.md#confirm-payment-intent).
++      Default is `true`. Set this to `false` if you would like to [handle displaying the PayNow QR code yourself](https://docs.stripe.com/payments/paynow/accept-a-payment?payment-ui=direct-api.md#confirm-payment-intent).
+ 
+ ### Without an existing payment method
+ 
+@@ -13341,14 +13683,14 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Default to be `true`. Set this to `false` if you would like to [handle displaying the Pix QR code yourself](https://docs.stripe.com/payments/pix/accept-a-payment.md#confirm-payment-intent).
++      Default to be `true`. Set this to `false` if you would like to [handle displaying the Pix QR code yourself](https://docs.stripe.com/payments/pix/accept-a-payment?payment-ui=direct-api.md#display-qr-code-yourself).
+ 
+ ### without an existing payment method
+ 
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass payment method paramters or and empty payment method object.
++  Pass payment method parameters or an empty payment method object.
+ 
+ ### Example
+ 
+@@ -13484,8 +13826,8 @@
+ See use cases below for details.
+     - `setup_future_usage`
+       To set up the SEPA Direct Debit account for reuse, set
+-this parameter to `off_session`. SEPA Direct Debit only
+-accepts an `off_session` value for this parameter. If a
++this parameter to `off_session` to accept future
++payments without the customer present. If a
+ `customer` is provided on this
+ [PaymentIntent](https://docs.stripe.com/api/payment_intents.md), the
+ [PaymentMethod](https://docs.stripe.com/api/payment_methods.md) will be attached to
+@@ -13601,7 +13943,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/sofort/accept-a-payment?platform=web.md#handle-redirect).
++      Set this to `false` if you want to manually handle the authorization redirect.
+ Default is `true`.
+ 
+ ### with an existing payment method
+@@ -13631,7 +13973,7 @@
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an object to confirm with the customer's name.
++  Pass an object to confirm with the country of the customer's bank.
+     - `sofort`
+       An object detailing SOFORT specific parameters.
+       - `country`
+@@ -13846,7 +14188,7 @@
+ ### Example
+ 
+ ```title
+-Confirm an TWINT payment
++Confirm a TWINT payment
+ ```
+ 
+ ## Confirm a UPI payment
+@@ -13915,7 +14257,7 @@
+ When called, it will confirm the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) with `data` you provide and handle the [NextAction](https://docs.stripe.com/api/payment_intents/object.md#payment_intent_object-next_action) for the customer to authorize the payment.
+ When you confirm a `PaymentIntent`, it needs to have an attached [PaymentMethod](https://docs.stripe.com/api/payment_methods.md).
+ In addition to confirming the `PaymentIntent`, this method can automatically create and attach a new `PaymentMethod` for you.
+-If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.
++If you have already attached a `PaymentMethod`, pass its ID as `payment_method` along with `payment_method_options.wechat_pay.client`.
+ These use cases are detailed in the sections that follow.
+ 
+ > Note that `stripe.confirmWechatPayPayment` may take several seconds to complete and display the QR code.
+@@ -13931,6 +14273,12 @@
+     - `payment_method`
+       Either the `id` of an existing [PaymentMethod](https://docs.stripe.com/api/payment_methods.md), or an object containing data to create a `PaymentMethod` with.
+ See the use case sections below for details.
++    - `payment_method_options`
++      Payment method-specific configuration for this confirmation.
++      - `wechat_pay`
++        Configuration for the WeChat Pay payment.
++        - `client`
++          The client type the customer pays from. Set this to `web`.
+ 
+ - `options`
+   An options object to control the behavior of this method.
+@@ -13979,7 +14327,7 @@
+ Confirm a WeChat Pay payment
+ ```
+ 
+-## Confirm an Zip payment
++## Confirm a Zip payment
+ 
+ `stripe.confirmZipPayment(clientSecret: string, data?: object, options?: object)`
+ 
+@@ -14066,7 +14414,7 @@
+ ### Example
+ 
+ ```title
+-Confirm an Zip payment
++Confirm a Zip payment
+ ```
+ 
+ ## Retrieve a PaymentIntent
+@@ -14116,7 +14464,27 @@
+ 
+ `stripe.createRadarSession()`
+ 
++To collect browser fraud signals without loading Stripe.js, use [Radar.js](https://docs.stripe.com/radar/radar-session.md). If your page already loads Stripe.js, use this method instead.
++
+ Use `stripe.createRadarSession()` to associate client browser information with a Radar Session ID. This ID can then be passed to Stripe when [creating charges and payment methods](https://docs.stripe.com/radar/radar-session.md) to associate client browser information with those charges and improve Radar's ability to identify fraud.
++
++To create Radar Sessions without loading Stripe.js, load Radar.js and initialize it with your publishable key:
++
++```html
++<script src="https://js.stripe.com/endive/radar.js"></script>
++<script>
++  const radar = Radar('pk_test_TYooMQauvdEDq54NiTphI7jx');
++  radar.createRadarSession().then(function(result) {
++    if (result.error) {
++      // Continue without a Radar Session ID.
++      return;
++    }
++    // Send result.radarSession.id to your server.
++  });
++</script>
++```
++
++See the [server-side integration steps](https://docs.stripe.com/radar/radar-session.md#submit-payment-info). Load only one of Radar.js or Stripe.js on each page.
+ 
+ We've prefilled the example with a sample [test API key](https://docs.stripe.com/keys.md). Don’t submit any personally identifiable information in requests made with this key.
+ To create a Stripe object using your account, replace the sample API key with your actual API key or [sign in](https://docs.stripe.com/login.md?redirect=%2Fdocs%2Fjs%2Finitializing).
+@@ -14270,7 +14638,7 @@
+ Details collected by Elements will override values passed here.
+ If you set any billing fields to `never` in the Payment Element's `fields` option, you must pass those values here.
+         - `allow_redisplay`
+-          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](docs/api/payment_methods/object#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
++          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
+       - `expand`
+         An array of pass through [SetupIntent](https://docs.stripe.com/api/setup_intents/object.md) expansion parameters ([learn more](https://docs.stripe.com/api/expanding_objects.md)).
+     - `redirect`
+@@ -14326,7 +14694,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions), or if you want to defer next action handling until later (e.g. for use in the [PaymentRequest API](https://docs.stripe.com/stripe-js/elements/payment-request-button.md#complete-payment-intents)).
++      Set this to `false` if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions), or if you want to defer next action handling until later (e.g. for use in the [PaymentRequest API](https://docs.stripe.com/stripe-js/elements/payment-request-button.md#complete-payment)).
+ Default is `true`.
+ 
+ ### with payment data from an Element
+@@ -14454,7 +14822,7 @@
+       - `account_holder_type`
+         Account holder type: individual or company.
+       - `account_type`
+-        Account type: checkings or savings. Defaults to checking if omitted.
++        Account type: `checking` or `savings`. Defaults to `checking` if omitted.
+ 
+ ### Example
+ 
+@@ -14816,7 +15184,7 @@
+ Confirm BLIK setup
+ ```
+ 
+-## Confirm an Cash App Pay setup
++## Confirm a Cash App Pay setup
+ 
+ `stripe.confirmCashappSetup(clientSecret: string, data?: object, options?: object)`
+ 
+@@ -14847,7 +15215,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you would like to [handle displaying the Cash App Pay QR code or handle the authorization redirect](docs/payments/cash-app-pay/set-up-payment?platform=web&ui=API#web-create-setup-intent) yourself.
++      Set this to `false` if you would like to [handle displaying the Cash App Pay QR code or handle the authorization redirect](https://docs.stripe.com/payments/cash-app-pay/set-up-payment?payment-ui=direct-api.md#web-create-setup-intent) yourself.
+ 
+ ### Without an existing payment method
+ 
+@@ -14929,22 +15297,12 @@
+       Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/ideal/accept-a-payment?platform=web.md#web-handle-redirect).
+ Default is `true`.
+ 
+-### with payment data from an Element
++### with an existing payment method
+ 
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an object to confirm using data collected by an `idealBank`
+-Element.
+-    - `ideal`
+-      An `idealBank` [Element](https://docs.stripe.com/js/element.md).
+-    - `billing_details`
+-      The customer's [billing_details](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details).
+-`name` and `email` are required.
+-      - `name`
+-        The customer's name.
+-      - `email`
+-        The customer's email.
++  The `id` of an existing `PaymentMethod`.
+ 
+ - `return_url`
+   The url your customer will be directed to after they complete authentication.
+@@ -14952,32 +15310,15 @@
+ ### Example
+ 
+ ```title
+-Confirm with an Element
+-```
+-
+-### with an existing payment method
++Confirm with existing payment method
++```
++
++### with self collected data
+ 
+ ### Data argument properties
+ 
+ - `payment_method`
+-  The `id` of an existing `PaymentMethod`.
+-
+-- `return_url`
+-  The url your customer will be directed to after they complete authentication.
+-
+-### Example
+-
+-```title
+-Confirm with existing payment method
+-```
+-
+-### with self collected data
+-
+-### Data argument properties
+-
+-- `payment_method`
+-  Pass an object to confirm using data collected by an `idealBank`
+-Element.
++  Pass an object to confirm using data collected without an `Element`.
+     - `ideal`
+       An object detailing the customer's iDEAL bank.
+       - `bank`
+@@ -15009,7 +15350,7 @@
+ 
+ `stripe.confirmKlarnaSetup(clientSecret: string, data?: object)`
+ 
+-Use `stripe.confirmKlarnaSetup` in the [Klarna Payments with Setup Intents](https://docs.stripe.com/payments/klarna/set-up-payment.md) flow when the customer submits your setup form.
++Use `stripe.confirmKlarnaSetup` in the [Klarna Payments with Setup Intents](https://docs.stripe.com/payments/klarna/set-up-future-payments.md) flow when the customer submits your setup form.
+ When called, it will confirm the `SetupIntent` with `data` you provide, and it will automatically redirect the customer to authorize the setup.
+ Once authorization is complete, the customer will be redirected back to your specified `return_url`.
+ 
+@@ -15088,7 +15429,7 @@
+ 
+ `stripe.confirmPayPalSetup(clientSecret: string, data?: object)`
+ 
+-Use `stripe.confirmPayPalSetup` in the [PayPal Payments with Setup Intents](https://docs.stripe.com/payments/paypal/set-up-payment.md) flow when the customer submits your setup form.
++Use `stripe.confirmPayPalSetup` in the [PayPal Payments with Setup Intents](https://docs.stripe.com/payments/paypal/set-up-future-payments.md) flow when the customer submits your setup form.
+ When called, it will confirm the `SetupIntent`, and it will automatically redirect the customer to authorize the setup.
+ Once authorization is complete, the customer will be redirected back to your specified `return_url`.
+ 
+@@ -15301,8 +15642,7 @@
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an `object` to confirm using data collected by an `iban`
+-Element.
++  Pass an `object` to confirm using data collected without an `Element`.
+     - `sepa_debit`
+       An object of self-collected IBAN data.
+       - `iban`
+@@ -15361,7 +15701,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/sofort/accept-a-payment?platform=web.md#handle-redirect).
++      Set this to `false` if you want to manually handle the authorization redirect.
+ Default is `true`.
+ 
+ ### with an existing payment method
+@@ -15386,8 +15726,10 @@
+ 
+ - `payment_method`
+   Pass an object to confirm with the customer's name and email.
+-    - `country`
+-      The country code where customer's bank is located.
++    - `sofort`
++      An object detailing SOFORT specific parameters.
++      - `country`
++        The country code where customer's bank is located.
+     - `billing_details`
+       The customer's [billing_details](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details).
+ `name` and `email` are required.
+@@ -15518,8 +15860,8 @@
+ It should be only called when [SetupIntent](https://docs.stripe.com/api/setup_intents.md) is in the `requires_action` state, and contains a `next_action` field that has a `type` equal to `verify_with_microdeposits`.
+ Refer to our [integration guide](https://docs.stripe.com/payments/acss-debit/set-up-payment.md) for more details.
+ 
+-> Verification can fail for several reasons. The failure may happen synchronously as a direct error response, or asynchronously through a `payment_intent.payment_failed` webhook event.
+-> Refer to our [integration guide](https://docs.stripe.com/payments/acss-debit/accept-a-payment.md) for more details.
++> Verification can fail for several reasons. The failure may happen synchronously as a direct error response, or asynchronously through a `setup_intent.setup_failed` webhook event.
++> Refer to our [integration guide](https://docs.stripe.com/payments/acss-debit/set-up-payment.md) for more details.
+ 
+ - `clientSecret`
+   The [client secret](https://docs.stripe.com/api/setup_intents/object.md#setup_intent_object-client_secret) of the `SetupIntent`.
+@@ -15647,7 +15989,7 @@
+     - `requestPayerName`
+       By default, the browser‘s payment interface only asks the customer for actual payment information.
+ A customer name can be collected by setting this option to `true`.
+-This collected name will appears in the [PaymentResponse](https://docs.stripe.com/js/appendix/payment_response.md) object.
++This collected name appears in the [PaymentResponse](https://docs.stripe.com/js/appendix/payment_response.md) object.
+ 
+ We highly recommend you collect name as this also results in collection of billing address for Apple Pay.
+ The billing address can be used to perform address verification and block fraudulent payments.
+@@ -15660,7 +16002,7 @@
+       Collect shipping address by setting this option to `true`.
+ The address appears in the [PaymentResponse](https://docs.stripe.com/js/appendix/payment_response.md).
+ 
+-You must also supply a valid [ShippingOptions] to the `shippingOptions` property.
++You must also supply a valid array of [ShippingOption](https://docs.stripe.com/js/appendix/shipping_option.md) objects to the `shippingOptions` property.
+ This can be up front at the time `stripe.paymentRequest` is called, or in response to a `shippingaddresschange` event using the `updateWith` callback.
+     - `shippingOptions`
+       An array of [ShippingOption](https://docs.stripe.com/js/appendix/shipping_option.md) objects.
+@@ -15672,7 +16014,7 @@
+     - `applePay`
+       Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+       - `recurringPaymentRequest`
+-        Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++        Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `regularBilling`
+@@ -15691,7 +16033,7 @@
+           - `recurringPaymentIntervalCount`
+         - `billingAgreement`
+       - `deferredPaymentRequest`
+-        Specify a request to set up a deferred payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++        Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `deferredBilling`
+@@ -15708,7 +16050,7 @@
+ 
+ These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+       - `automaticReloadPaymentRequest`
+-        Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++        Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `automaticReloadBilling`
+@@ -15810,7 +16152,7 @@
+     - `applePay`
+       Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+       - `recurringPaymentRequest`
+-        Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++        Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `regularBilling`
+@@ -15829,7 +16171,7 @@
+           - `recurringPaymentIntervalCount`
+         - `billingAgreement`
+       - `deferredPaymentRequest`
+-        Specify a request to set up a deferred payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++        Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `deferredBilling`
+@@ -15846,7 +16188,7 @@
+ 
+ These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+       - `automaticReloadPaymentRequest`
+-        Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++        Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+         - `paymentDescription`
+         - `managementURL`
+         - `automaticReloadBilling`
+@@ -16049,7 +16391,7 @@
+         - `billing_details`
+           [Billing information](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details) associated with the PaymentMethod that may be used or required by particular types of payment methods.
+         - `allow_redisplay`
+-          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](docs/api/payment_methods/object#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
++          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
+       - `shipping`
+         The [shipping details](https://docs.stripe.com/api/payment_intents/object.md#payment_intent_object-shipping) for the payment, if collected. You can't specify `shipping` if `mode: 'setup'` is specified on the `elements` object.
+ 
+@@ -16092,14 +16434,10 @@
+       A `card` or `cardNumber` Element.
+     - `au_becs_debit`
+       An `auBankAccount` Element.
+-    - `fpx`
+-      An `fpx` Element.
+     - `fpx[bank]`
+       The customer's [bank](https://docs.stripe.com/payments/fpx/accept-a-payment.md#bank-reference).
+     - `netbanking[bank]`
+       The customer's bank.
+-    - `ideal`
+-      An `idealBank` Element.
+     - `ideal[bank]`
+       The customer's [bank](https://docs.stripe.com/sources/ideal.md#specifying-customer-bank).
+     - `sepa_debit`
+@@ -16187,7 +16525,7 @@
+ 
+ Use `stripe.retrieveIssuingCard` in the [Issuing Elements](https://docs.stripe.com/issuing/elements.md) flow to retrieve an Issuing card.
+ Note that once you retrieve the card, you still need to display the card details in Elements.
+-You need to pass in the `issuing_elements_2` beta to the Stripe instance to access this method.
++You don't need a beta flag to use this method. If you initialize Stripe.js with any `betas` (for example, for Connect as described in the integration guide), include the `issuing_elements_2` beta flag in that list too.
+ Refer to our [integration guide](https://docs.stripe.com/issuing/elements.md#web-api-integration) for more details.
+ 
+ - `issuingCard`
+@@ -16261,7 +16599,7 @@
+ 
+ In order to comply with [co-badged cards compliance](https://docs.stripe.com/co-badged-cards-compliance), eligible businesses must honor customers’ card brand choice for co-badged cards.
+ 
+-Stripe-hosted UIs, such as [Checkout](https://docs.stripe.com/payments/checkout), [Payment Links](https://docs.stripe.com/payment-links), and [Elements](https://docs.stripe.com/payments/elements), can automatically display a network selector when you meet the elgibility criteria. You can migrate to a Stripe-hosted UI to use these features.
++Stripe-hosted UIs, such as [Checkout](https://docs.stripe.com/payments/checkout), [Payment Links](https://docs.stripe.com/payment-links), and [Elements](https://docs.stripe.com/payments/elements), can automatically display a network selector when you meet the eligibility criteria. You can migrate to a Stripe-hosted UI to use these features.
+ 
+ If you instead maintain a [custom checkout integration](https://docs.stripe.com/co-badged-cards-compliance?type=custom-integration#integration-guides) and [have access to raw card data APIs](https://support.stripe.com/questions/enabling-access-to-raw-card-data-apis), Stripe provides the following method to identify available networks for customer card numbers.
+ 
+@@ -16333,12 +16671,12 @@
+   A name that the browser shows the customer in the payment interface.
+ 
+ - `pending`
+-  If you might change this amount later (for example, after you have calcluated shipping costs), set this to `true`.
++  If you might change this amount later (for example, after you have calculated shipping costs), set this to `true`.
+ Note that browsers treat this as a hint for how to display things, and not necessarily as something that will prevent submission.
+ 
+ ## The PaymentResponse object
+ 
+-This object is returned as the payload of the `PaymentRequest` object's [`token`](https://docs.stripe.com/js/payment_request/events/on_token.md), [`paymentmethod`](https://docs.stripe.com/js/payment_request/events/on_payment_method.md), or [`source`](https://docs.stripe.com/js/payment_request/events/on_source.md) event handlers.
++This object is returned as the payload of the `PaymentRequest` object's [`token`](https://docs.stripe.com/js/payment_request/events/on_token.md), [`paymentmethod`](https://docs.stripe.com/js/payment_request/events/on_paymentmethod.md), or [`source`](https://docs.stripe.com/js/payment_request/events/on_source.md) event handlers.
+ 
+ - `token`
+   A [Token](https://docs.stripe.com/api/tokens.md) object.
+@@ -16355,7 +16693,7 @@
+ - `complete`
+   `complete(status) => void` is a Stripe.js provided function.
+ Call this when you have processed the token data provided by the API.
+-Note that you must must call `complete` within 30 seconds.
++Note that you must call `complete` within 30 seconds.
+ 
+ Accepts one of the following values:
+     - `'success'`
+@@ -16553,7 +16891,7 @@
+ - `applePay`
+   Specify Apple Pay specific options. These are passed through to the Apple Pay API.
+     - `recurringPaymentRequest`
+-      Specify a request to set up a recurring payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
++      Specify a recurring payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayrecurringpaymentrequest) for more details.
+       - `paymentDescription`
+       - `managementURL`
+       - `regularBilling`
+@@ -16570,8 +16908,24 @@
+         - `recurringPaymentEndDate`
+         - `recurringPaymentIntervalUnit`
+         - `recurringPaymentIntervalCount`
++    - `deferredPaymentRequest`
++      Specify a deferred payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepaydeferredpaymentrequest) for more details.
++      - `paymentDescription`
++      - `managementURL`
++      - `deferredBilling`
++        - `amount`
++        - `amountType`
++          Indicates whether the billing amount is known at request time. When set to 'final', the Apple Pay payment sheet shows the configured amount.
++        - `label`
++        - `deferredPaymentDate`
++      - `freeCancellationDate`
++        If set, you must also supply a freeCancellationDateTimeZone.
++      - `freeCancellationDateTimeZone`
++        If set, you must also supply a freeCancellationDate.
++
++These are [tz](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) timezones such as `America/Los_Angeles`, `Europe/Dublin`, and `Asia/Singapore`.
+     - `automaticReloadPaymentRequest`
+-      Specify a request to set up an automatic reload payment. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
++      Specify an automatic reload payment request. See the [Apple Pay documentation](https://developer.apple.com/documentation/applepayontheweb/applepayautomaticreloadpaymentrequest) for more details.
+       - `paymentDescription`
+       - `managementURL`
+       - `automaticReloadBilling`
+@@ -16617,7 +16971,7 @@
+ Value   | Locale                                   | Elements | Checkout
+ --------|------------------------------------------|----------|----------
+ `auto`  | Stripe detects the locale of the browser | ✔        | ✔
+-`ar`    | Arabic                                   | ✔        |
++`ar`    | Arabic                                   | ✔        | ✔
+ `bg`    | Bulgarian (Bulgaria)                     | ✔        | ✔
+ `cs`    | Czech (Czech Republic)                   | ✔        | ✔
+ `da`    | Danish (Denmark)                         | ✔        | ✔
+@@ -16629,10 +16983,10 @@
+ `es-419`| Spanish (Latin America)                  | ✔        | ✔
+ `et`    | Estonian (Estonia)                       | ✔        | ✔
+ `fi`    | Finnish (Finland)                        | ✔        | ✔
+-`fil`   | Filipino (Philipines)                    | ✔        | ✔
++`fil`   | Filipino (Philippines)                   | ✔        | ✔
+ `fr`    | French (France)                          | ✔        | ✔
+ `fr-CA` | French (Canada)                          | ✔        | ✔
+-`he`    | Hebrew (Israel)                          | ✔        |
++`he`    | Hebrew (Israel)                          | ✔        | ✔
+ `hr`    | Croatian (Croatia)                       | ✔        | ✔
+ `hu`    | Hungarian (Hungary)                      | ✔        | ✔
+ `id`    | Indonesian (Indonesia)                   | ✔        | ✔
+@@ -16647,7 +17001,7 @@
+ `nl`    | Dutch (Netherlands)                      | ✔        | ✔
+ `pl`    | Polish (Poland)                          | ✔        | ✔
+ `pt-BR` | Portuguese (Brazil)                      | ✔        | ✔
+-`pt`    | Portuguese (Brazil)                      | ✔        | ✔
++`pt`    | Portuguese                               | ✔        | ✔
+ `ro`    | Romanian (Romania)                       | ✔        | ✔
+ `ru`    | Russian (Russia)                         | ✔        | ✔
+ `sk`    | Slovak (Slovakia)                        | ✔        | ✔
+@@ -16660,6 +17014,8 @@
+ `zh-HK` | Chinese Traditional (Hong Kong)          | ✔        | ✔
+ `zh-TW` | Chinese Traditional (Taiwan)             | ✔        | ✔
+ 
++In Checkout, `pt` displays Brazilian Portuguese. In Elements, `pt` displays European Portuguese, so use `pt-BR` for Brazilian Portuguese.
++
+ ## Cookies
+ 
+ 
+@@ -16673,7 +17029,7 @@
+ 
+ In order to provide a great user experience for 3D Secure on all devices,
+ you should set your page's viewport `width` to `device-width` with the
+-[viewport meta tag](https://developer.mozilla.org/en-US/docs/Mozilla/Mobile/Viewport_meta_tag).
++[viewport meta tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport).
+ 
+ There are several other viewport settings, and you can configure those
+ based on your needs. Just make sure you include `width=device-width`
+@@ -16686,13 +17042,13 @@
+ *`handleCardPayment` has been renamed to [confirmCardPayment](#stripe_confirm_card_payment).
+ In addition to the rename, we have slightly modified the arguments.
+ These changes do not affect the behavior of the method.
+-While we have no plans to ever remove support for `handleCardPayment`, we think the new name and arguments are easier to understand and better convey what the method is doing.*
++**Starting in Stripe.js `dahlia`**, calling `handleCardPayment` throws an error.*
+ 
+ Use `stripe.handleCardPayment(clientSecret, element, data?)` when the customer submits your payment form.
+ It will gather payment information from the element, which can be a `card` or `cardNumber` element, along with any other data you provide.
+ It will then confirm the `PaymentIntent` and carry out 3DS or other `next_action`s if they are required.
+ 
+-If you are using [Dynamic 3D Secure](https://docs.stripe.com/payments/3d-secure.md#three-ds-radar), `handleCardPayment` will trigger your Radar rules to execute and may open a dialog for your customer to authenticate their payment.
++If you are using [Dynamic 3D Secure](https://docs.stripe.com/payments/3d-secure/authentication-flow.md#three-ds-radar), `handleCardPayment` will trigger your Radar rules to execute and may open a dialog for your customer to authenticate their payment.
+ 
+ > Note that `stripe.handleCardPayment` may take several seconds to complete.
+ > During that time, you should disable your form from being resubmitted and show a waiting indicator like a spinner.
+@@ -16729,7 +17085,7 @@
+ 
+ Stripe uses `setup_future_usage` to dynamically optimize your payment flow and comply with regional legislation and network rules.
+ For example, if your customer is impacted by SCA, using `off_session` will ensure that they are authenticated while processing this PaymentIntent.
+-You will then be able to collect [off-session payments](https://docs.stripe.com/payments/cards/charging-saved-cards.md#off-session-payments-with-saved-cards) for this customer.
++You will then be able to collect [off-session payments](https://docs.stripe.com/payments/advanced/save-during-payment.md#charge-saved-payment-method) for this customer.
+ 
+ ### Example
+ 
+@@ -16741,7 +17097,7 @@
+ 
+ `stripe.handleCardPayment(clientSecret: string, data?: object)`
+ 
+-*`handleCardPayment` has been renamed to [confirmCardPayment](#stripe_confirm_card_payment). In addition to the rename, we have slightly modified the arguments. These changes do not affect the behavior of the method. While we have no plans to ever remove support for `handleCardPayment`, we think the new name and arguments are easier to understand and better convey what the method is doing.*
++*`handleCardPayment` has been renamed to [confirmCardPayment](#stripe_confirm_card_payment). In addition to the rename, we have slightly modified the arguments. These changes do not affect the behavior of the method. **Starting in Stripe.js `dahlia`**, calling `handleCardPayment` throws an error.*
+ 
+ Use `stripe.handleCardPayment(clientSecret, data?)` to advance the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) towards completion when you are not gathering payment method information from an [Element](https://docs.stripe.com/js/elements_object/create_element.md).
+ 
+@@ -16785,7 +17141,7 @@
+ 
+ Stripe uses `setup_future_usage` to dynamically optimize your payment flow and comply with regional legislation and network rules.
+ For example, if your customer is impacted by SCA, using `off_session` will ensure that they are authenticated while processing this PaymentIntent.
+-You will then be able to collect [off-session payments](https://docs.stripe.com/payments/cards/charging-saved-cards.md#off-session-payments-with-saved-cards) for this customer.
++You will then be able to collect [off-session payments](https://docs.stripe.com/payments/advanced/save-during-payment.md#charge-saved-payment-method) for this customer.
+ 
+ ### Example
+ 
+@@ -16797,7 +17153,7 @@
+ 
+ `stripe.confirmPaymentIntent(clientSecret: string, element: Element, data?: object)`
+ 
+-*`confirmPaymentIntent` has been deprecated. Going forward, if you wish to confirm on the client without handling next actions, simply pass `{handleActions: false}` as a third argument to [confirmCardPayment](#stripe_confirm_card_payment). While we have no plans to ever remove support for `confirmPaymentIntent`, we think that explicitly opting out of next action handling is easier to understand and will better convey what the method is doing.*
++*`confirmPaymentIntent` has been deprecated. Going forward, if you wish to confirm on the client without handling next actions, simply pass `{handleActions: false}` as a third argument to [confirmCardPayment](#stripe_confirm_card_payment). **Starting in Stripe.js `dahlia`**, calling `confirmPaymentIntent` throws an error.*
+ 
+ Use `stripe.confirmPaymentIntent(clientSecret, element, data)` when the customer submits your payment form. It will gather payment information from element, along with any other data you provide, and confirm the `PaymentIntent`.
+ 
+@@ -16837,7 +17193,7 @@
+ 
+ Stripe uses `setup_future_usage` to dynamically optimize your payment flow and comply with regional legislation and network rules.
+ For example, if your customer is impacted by SCA, using `off_session` will ensure that they are authenticated while processing this PaymentIntent.
+-You will then be able to collect [off-session payments](https://docs.stripe.com/payments/cards/charging-saved-cards.md#off-session-payments-with-saved-cards) for this customer.
++You will then be able to collect [off-session payments](https://docs.stripe.com/payments/advanced/save-during-payment.md#charge-saved-payment-method) for this customer.
+ 
+ ### Example
+ 
+@@ -16851,7 +17207,7 @@
+ 
+ *`confirmPaymentIntent` has been deprecated.
+ Going forward, if you wish to confirm on the client without handling next actions, simply pass `{handleActions: false}` as a third argument to [confirmCardPayment](#stripe_confirm_card_payment).
+-While we have no plans to ever remove support for `confirmPaymentIntent`, we think that explicitly opting out of next action handling is easier to understand and will better convey what the method is doing.*
++**Starting in Stripe.js `dahlia`**, calling `confirmPaymentIntent` throws an error.*
+ 
+ Use `stripe.confirmPaymentIntent(clientSecret, data)` to confirm the `PaymentIntent` when you are not gathering payment information from an `Element`.
+ Call this variation when you have already attached a payment method to this `PaymentIntent`, or if you want to attach an existing card, token, or `PaymentMethod` to it.
+@@ -16896,7 +17252,7 @@
+ 
+ Stripe uses `setup_future_usage` to dynamically optimize your payment flow and comply with regional legislation and network rules.
+ For example, if your customer is impacted by SCA, using `off_session` will ensure that they are authenticated while processing this PaymentIntent.
+-You will then be able to collect [off-session payments](https://docs.stripe.com/payments/cards/charging-saved-cards.md#off-session-payments-with-saved-cards) for this customer.
++You will then be able to collect [off-session payments](https://docs.stripe.com/payments/advanced/save-during-payment.md#charge-saved-payment-method) for this customer.
+ 
+ ### Example
+ 
+@@ -16908,7 +17264,7 @@
+ 
+ `stripe.handleCardSetup(clientSecret: string, element: Element, data?: object)`
+ 
+-*`handleCardSetup` has been renamed to [confirmCardSetup](#stripe_confirm_card_setup). In addition to the rename, we have slightly modified the arguments. These changes do not affect the behavior of the method. While we have no plans to ever remove support for `handleCardSetup`, we think the new name and arguments are easier to understand and better convey what the method is doing.*
++*`handleCardSetup` has been renamed to [confirmCardSetup](#stripe_confirm_card_setup). In addition to the rename, we have slightly modified the arguments. These changes do not affect the behavior of the method. **Starting in Stripe.js `dahlia`**, calling `handleCardSetup` throws an error.*
+ 
+ Use `stripe.handleCardSetup(clientSecret, element, data?)` in the [Setup Intents API flow](https://docs.stripe.com/payments/save-and-reuse.md) when the customer submits your payment form.
+ It will gather payment information from the `element`, which can be a `card` or `cardNumber` element, along with any other data you provide.
+@@ -16945,7 +17301,7 @@
+ 
+ `stripe.handleCardSetup(clientSecret: string, data?: object)`
+ 
+-*`handleCardSetup` has been renamed to [confirmCardSetup](#stripe_confirm_card_setup). In addition to the rename, we have slightly modified the arguments. These changes do not affect the behavior of the method. While we have no plans to ever remove support for `handleCardSetup`, we think the new name and arguments are easier to understand and better convey what the method is doing.*
++*`handleCardSetup` has been renamed to [confirmCardSetup](#stripe_confirm_card_setup). In addition to the rename, we have slightly modified the arguments. These changes do not affect the behavior of the method. **Starting in Stripe.js `dahlia`**, calling `handleCardSetup` throws an error.*
+ 
+ Use `stripe.handleCardSetup(clientSecret, data)` to advance the `SetupIntent` towards completion when you are not gathering payment method information from an `Element`.
+ 
+@@ -16985,11 +17341,11 @@
+ 
+ `stripe.confirmSetupIntent(clientSecret: string, element: Element, data?: object)`
+ 
+-*`confirmSetupIntent` has been deprecated. Going forward, if you wish to confirm on the client without handling next actions, simply pass `{handleActions: false}` as a third argument to [confirmCardSetup](#stripe_confirm_card_setup). While we have no plans to ever remove support for `confirmSetupIntent`, we think that explicitly opting out of next action handling is easier to understand and will better convey what the method is doing.*
++*`confirmSetupIntent` has been deprecated. Going forward, if you wish to confirm on the client without handling next actions, simply pass `{handleActions: false}` as a third argument to [confirmCardSetup](#stripe_confirm_card_setup). **Starting in Stripe.js `dahlia`**, calling `confirmSetupIntent` throws an error.*
+ 
+ Use `stripe.confirmSetupIntent(clientSecret, element, data)` when the customer submits your save payment method form. It will gather payment information from `element`, along with any other `data` you provide, and confirm the `SetupIntent`.
+ 
+-Only use this method if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions). Otherwise, use [stripe.handleCardSetup](#stripe_handle_card_payment).
++Only use this method if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions). Otherwise, use [stripe.handleCardSetup](#stripe_handle_card_setup_element).
+ 
+ > Note that `stripe.confirmSetupIntent` may take several seconds to complete.
+ > During that time, you should disable your form from being resubmitted and show a waiting indicator like a spinner.
+@@ -17020,7 +17376,7 @@
+ 
+ *`confirmSetupIntent` has been deprecated.
+ Going forward, if you wish to confirm on the client without handling next actions, simply pass `{handleActions: false}` as a third argument to [confirmCardSetup](#stripe_confirm_card_setup).
+-While we have no plans to ever remove support for `confirmSetupIntent`, we think that explicitly opting out of next action handling is easier to understand and will better convey what the method is doing.*
++**Starting in Stripe.js `dahlia`**, calling `confirmSetupIntent` throws an error.*
+ 
+ Use `stripe.confirmSetupIntent(clientSecret, data)` to confirm the `SetupIntent` when you are not gathering payment information from an `Element`.
+ Call this variation when you have already attached a payment method to this `SetupIntent`, or if you want to attach an existing card, token, or `PaymentMethod` to it.
+@@ -17061,7 +17417,7 @@
+ 
+ `stripe.handleFpxPayment(clientSecret: string, element: Element, data?: object)`
+ 
+-*`handleFpxPayment` has been renamed to [confirmFpxPayment](#stripe_confirm_fpx_payment). In addition to the rename, we have slightly modified the arguments. These changes do not affect the behavior of the method. While we will continue to support `handleFpxPayment` for the duration of the beta, we think the new name and arguments are easier to understand and better convey what the method is doing.*
++*`handleFpxPayment` has been renamed to [confirmFpxPayment](#stripe_confirm_fpx_payment). In addition to the rename, we have slightly modified the arguments. These changes do not affect the behavior of the method. **Starting in Stripe.js `dahlia`**, calling `handleFpxPayment` throws an error.*
+ 
+ Use `stripe.handleFpxPayment` in the [FPX payment method creation](https://docs.stripe.com/stripe-js/elements/fpx-bank.md) flow when the customer selects a bank from the dropdown. It will gather the [bank code](https://docs.stripe.com/payments/fpx/accept-a-payment.md#bank-reference) from the element, along with any other `PaymentIntent` `data` you provide. It will then create an FPX payment method and confirm the `PaymentIntent`.
+ 
+@@ -17078,17 +17434,17 @@
+ - `data`
+   A data object to be sent with the request.
+     - `return_url`
+-      The url your customer will be directed to after they complete authentication. Be sure to review the [payment confirmation page requirements](https://docs.stripe.com/payments/fpx/accept-a-payment.md#payment-confirmation-page).
+-
+-### Example
+-
+-```title
+-Handle a FPX payment
++      The url your customer will be directed to after they complete authentication. Be sure to review the [payment confirmation page requirements](https://docs.stripe.com/payments/fpx/accept-a-payment?payment-ui=elements.md#fpx-requirements).
++
++### Example
++
++```title
++Handle an FPX payment
+ ```
+ 
+ ## PaymentRequestButtonElement
+ 
+-*The `PaymentRequestButtonElement` is deprecated. [Migrate to the Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element/migration.md).*
++*The `PaymentRequestButtonElement` is deprecated and isn't supported in Stripe.js `endive` or later, or in `@stripe/react-stripe-js` 7.0.0 or later. It continues to work with Stripe.js `dahlia` and earlier and `@stripe/react-stripe-js` 6.x. [Migrate to the Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element/migration.md).*
+ 
+ Use the `PaymentRequestButtonElement` from `@stripe/react-stripe-js` to display Apple Pay, Google Pay,
+ Link (also known as Onelink in the UK), and browser-based payment request buttons powered by the Payment Request API.
+@@ -17149,11 +17505,11 @@
+ 
+ - `onClick`
+   Callback called when the customer clicks the Element.
+-Receives the [click event payload](https://docs.stripe.com/js/element/events/on_click?type=expressCheckoutElement.md#element_on_click-handler).
++Receives the [click event payload](https://docs.stripe.com/js/element/events/on_click?type=paymentRequestButton.md#element_on_click-handler).
+ 
+ - `onReady`
+   Callback called once the Element is fully rendered.
+-Recieves the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler).
++Receives the Element instance as its only argument. For `ExpressCheckoutElement`, receives the [ready event payload](https://docs.stripe.com/js/element/events/on_ready.md#element_on_ready-handler) instead.
+ 
+ - `onBlur`
+   Callback called when the Element loses focus.

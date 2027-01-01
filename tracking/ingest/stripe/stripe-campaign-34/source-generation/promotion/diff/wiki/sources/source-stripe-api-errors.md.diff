@@ -1,0 +1,52 @@
+--- wiki/sources/source-stripe-api-errors.md
++++ wiki/sources/source-stripe-api-errors.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — REST API Errors"
+ type: source
+ date_ingested: 2026-11-30
+-date_updated: 2026-12-03
++date_updated: 2026-12-06
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/errors"
+ raw_files:
++  - "stripe-error-codes-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-08-26-adds-payment-method-error-codes-2026-11-07.md"
+   - "stripe-changelog-endive-2026-09-30-failed-tax-calculation-error-2026-11-07.md"
+   - "stripe-changelog-clover-2025-09-30-financial-connections-payment-method-error-codes-2026-11-07.md"
+@@ -33,6 +34,10 @@
+ 
+ - [[raw/stripe-changelog-2016-10-19-insufficient-permissions-throw-403-error-2026-11-07]] — 2016-10-19 historical Stripe API note. Using insufficient permissions to make API requests now throws an HTTP 403 error.
+ 
++- [[raw/stripe-error-handling-2026-11-07]] — Stripe SDK error-handling language selector.
++
++- [[source-stripe-api-idempotent-requests#November 2026 Stripe advanced HTTP error handling]] — Dated retry, idempotency and low-level HTTP failure guidance.
++
+ ## Declines and diagnostic fields
+ 
+ Use `code` for the short programmatic error identifier when present. For a card issuer decline, `decline_code` gives the reason and `advice_code` gives next-step guidance when provided. The nullable network fields have separate meanings. This REST error reference describes `network_advice_code` as two digits and `network_decline_code` as alphanumeric. The separate November [Card declines guide](https://docs.stripe.com/declines/card) describes two-to-four-digit network response codes in its declined-charge discussion. Keep the descriptions scoped to their respective sources when interpreting codes (Errors raw lines 37–59, Card declines capture lines 27–33). See [[stripe-declines]] for payment outcome and retry context.
+@@ -48,6 +53,16 @@
+ - [[source-stripe-api-charges-object#January 2025 Acacia Charge outcome and error advice codes]] — 2025-01-27.acacia reference. Charge outcome advice_code and versioned error response hashes.
+ 
+ - [[source-stripe-api-changelog#January 2026 preview Outbound Setup Intent errors]] — 2026-01-28.preview reference. Dated preview Outbound Setup Intent error codes and separate operation scope.
++
++### November 2026 Stripe API error code catalog
++
++The November 7 catalog points to Workbench for logged requests. Some API errors include a short `code`. When present, the catalog says `doc_url` links to that code's entry. For an issuer-declined card charge returning an API error, inspect the separate `decline_code` (catalog raw lines 5–17, 48–49).
++
++- For `charge_already_captured` or `charge_already_refunded`, inspect the charge or its refunds to see whether the intended action is already complete. `capability_not_active` points to the response's capabilities array. `billing_invalid_mandate` calls for first confirming the PaymentMethod on-session with a PaymentIntent or SetupIntent (catalog raw lines 45–55).
++- For Vault and Forward, the catalog advises retrying `forwarding_api_retryable_upstream_error` later. With `forwarding_api_upstream_error`, bytes might already have been sent and remote state can be indeterminate, so check the destination. `idempotency_key_in_use` describes simultaneous use. The catalog advises retrying intermittent `lock_timeout` and reducing concurrency on the same object if frequent (catalog raw lines 73–80 and 109–110).
++- For the listed expired or failed PaymentIntent and SetupIntent attempts, check `last_payment_error` or `last_setup_error` and supply a new payment method as described. `token_already_used` requires a new token before retrying. `token_in_use` is concurrent token use (catalog raw lines 122–132, 148–149, 173–178 and 198–201).
++
++The catalog includes a `rate_limit` row recommending exponential backoff (catalog raw line 164). The September 2015 archived change above describes historical removal of that code for its documented transition. The catalog is a dated code lookup. Use the relevant operation reference and request context to determine how a code applies.
+ 
+ ### November 2022 PaymentIntent and PaymentMethod failure codes
+ 
+@@ -110,6 +125,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-error-codes-2026-11-07|November 2026 capture]]
++
+ - [[raw/stripe-changelog-dahlia-2026-08-26-adds-payment-method-error-codes-2026-11-07|August 26, 2026 Dahlia payment method error codes changelog]]
+ - [[raw/stripe-changelog-endive-2026-09-30-failed-tax-calculation-error-2026-11-07|September 2026 Endive failed Tax Calculation error]]
+ - [[raw/stripe-changelog-clover-2025-09-30-financial-connections-payment-method-error-codes-2026-11-07|September 30, 2025 Clover Financial Connections payment method errors changelog]]

@@ -1,0 +1,2275 @@
+--- raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md
++++ raw/stripe-connect-upcoming-requirements-updates-2026-12-29.md
+@@ -135,7 +135,7 @@
+ 
+ In the [countries affected by this update](https://docs.stripe.com/connect/upcoming-requirements-updates.md#affected-countries), you can improve verification of a connected account representative by providing their national ID number in addition to their name, birthdate, address, and nationality.
+ 
+-Verification currently supports the following national ID numbers.
++Verification supports the following national ID numbers.
+ 
+ | Country | National ID type |
+ | --- | --- |
+@@ -173,19 +173,21 @@
+ 
+ After you create the account, you see a new requirement string `representative.nationality`. This indicates you can create an account representative and pass nationality.
+ 
+-```shell
+-// Creating a connected account in Spain
+-> curl https://api.stripe.com/v1/accounts \
+-  -u sk_test_123 \
+-  -H "Stripe-Version: 2025-08-27.basil;experimental_onboarding_preview=v2" \
+-  -d 'type'='custom' \
+-  -d 'country'='ES' \
+-  -d 'capabilities[card_payments][requested]'='true' \
+-  -d 'capabilities[card_payments][preview]'='true' \
+-  -d 'capabilities[transfers][requested]'='true'
+-
+-{
+-  "id": "acct_1Nv0FGQ9RKHgCVdB",
++```curl
++# Creating a connected account in Spain
++curl https://api.stripe.com/v1/accounts \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2025-08-27.basil; experimental_onboarding_preview=v2" \
++  -d type=custom \
++  -d country=ES \
++  -d "capabilities[card_payments][requested]=true" \
++  -d "capabilities[card_payments][preview]=true" \
++  -d "capabilities[transfers][requested]=true"
++```
++
++```json
++{
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
+   ...
+   "requirements": {
+     "past_due": [
+@@ -202,14 +204,16 @@
+ 
+ After you create the connected account, create an account representative.
+ 
+-```shell
+-> curl https://api.stripe.com/v1/accounts/acct_1Nv0FGQ9RKHgCVdB/persons \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d first_name=John \
+   -d last_name=Doe
+-
+-{
+-  "id": "person_1N9XNb2eZvKYlo2CjPX7xF6B",
++```
++
++```json
++{
++  "id": "{{PERSON_ID}}",
+   ...
+ }
+ ```
+@@ -218,16 +222,19 @@
+ 
+ After you create an account representative, `nationality` appears in `past_due`. Collect this field so Stripe can determine if the representative is eligible for `id_number` collection.
+ 
+-```shell
+-> curl https://api.stripe.com/v1/accounts/acct_1Nv0FGQ9RKHgCVdB -u sk_test_123:
+-
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
+ {
+   ...
+   "requirements": {
+     "past_due": [
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.dob.year",
++      "{{PERSON_ID}}.dob.year",
+       ...other person requirements...
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.nationality"
++      "{{PERSON_ID}}.nationality"
+     ]
+   }
+  ...
+@@ -238,27 +245,32 @@
+ 
+ In this example, `alternatives` contains `id_number` as an alternative for the past due `dob.year` requirement. That means you can provide the person’s national ID number instead of their birth year. If you provide their birth year, you don’t have to provide their ID number.
+ 
+-```shell
+-> curl https://api.stripe.com/v1/accounts/acct_1Nv0FGQ9RKHgCVdB/persons/person_1N9XNb2eZvKYlo2CjPX7xF6B \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons/{{PERSON_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d nationality=ES
+-
+-> curl https://api.stripe.com/v1/accounts/acct_1Nv0FGQ9RKHgCVdB -u sk_test_123:
+-
++```
++
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
+ {
+   "requirements": {
+     "past_due": [
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.dob.year",
++      "{{PERSON_ID}}.dob.year",
+       ...other person fields...
+     ],
+     "alternatives": [
+       {
+         "original_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.dob.year",
++          "{{PERSON_ID}}.dob.year",
+           ...other person fields...
+         ],
+         "alternative_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.id_number"
++          "{{PERSON_ID}}.id_number"
+         ]
+       }
+     ]
+@@ -270,11 +282,11 @@
+ 
+ Collect additional person attributes, including a national ID number, to start programmatic KYC verification.
+ 
+-```shell
+-> curl https://api.stripe.com/v1/accounts/acct_1Nv0FGQ9RKHgCVdB/persons/person_1N9XNb2eZvKYlo2CjPX7xF6B \
+-  -u sk_test_123: \
+-  -d 'id_number'='74362315-A' \
+-  ...other person fields...
++```curl
++# Pass the remaining person fields as well
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons/{{PERSON_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d id_number=74362315-A
+ ```
+ 
+ #### Step 5: Keyed-in fields go into pending verification
+@@ -284,21 +296,24 @@
+ - Keyed-in fields go into `pending_verification` rather than `verification.document` and `verification.additional_document`. This indicates the keyed-in fields are being verified.
+ - The `id_number` requirement can go into `pending_verification` if provided, even if it appears only in `alternative_fields_due` and never in `past_due` or `currently_due`.
+ 
+-```shell
+-> curl https://api.stripe.com/v1/accounts/acct_1Nv0FGQ9RKHgCVdB/ -u sk_test_123:
+-
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
+ {
+   "requirements": {
+     "pending_verification": [
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.address.city",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.address.line1",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.address.postal_code",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.dob.day",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.dob.month",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.dob.year",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.first_name",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.id_number",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.last_name"
++      "{{PERSON_ID}}.address.city",
++      "{{PERSON_ID}}.address.line1",
++      "{{PERSON_ID}}.address.postal_code",
++      "{{PERSON_ID}}.dob.day",
++      "{{PERSON_ID}}.dob.month",
++      "{{PERSON_ID}}.dob.year",
++      "{{PERSON_ID}}.first_name",
++      "{{PERSON_ID}}.id_number",
++      "{{PERSON_ID}}.last_name"
+     ]
+   }
+ }
+@@ -325,49 +340,52 @@
+ 
+ These four paths appear as `past_due` fields and `alternatives`:
+ 
+-```shell
+-> curl https://api.stripe.com/v1/accounts/acct_1Nv0FGQ9RKHgCVdB -u sk_test_123:
+-
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
+ {
+   "requirements": {
+     // 1. They can check the information they've entered for dob, name, and address, and re-enter the correct information.
+     "past_due": [
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.first_name",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.last_name",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.address.*"
++      "{{PERSON_ID}}.first_name",
++      "{{PERSON_ID}}.last_name",
++      "{{PERSON_ID}}.address.*"
+     ],
+     "alternatives": [
+       // 2. They can check the information they entered for dob, name, address and id_number and re-key correct information.
+       {
+         "original_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.first_name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.last_name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.address.*"
++          "{{PERSON_ID}}.first_name",
++          "{{PERSON_ID}}.last_name",
++          "{{PERSON_ID}}.address.*"
+         ],
+         "alternative_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.id_number"
++          "{{PERSON_ID}}.id_number"
+         ]
+       },
+       // 3. They can upload document that matches their name and address
+       {
+         "original_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.first_name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.last_name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.address.*"
++          "{{PERSON_ID}}.first_name",
++          "{{PERSON_ID}}.last_name",
++          "{{PERSON_ID}}.address.*"
+         ],
+         "alternative_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.verification.additional_document"
++          "{{PERSON_ID}}.verification.additional_document"
+         ]
+       },
+       // 4. They can complete Stripe Identity
+       {
+         "original_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.first_name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.last_name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.address.*"
++          "{{PERSON_ID}}.first_name",
++          "{{PERSON_ID}}.last_name",
++          "{{PERSON_ID}}.address.*"
+         ],
+         "alternative_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.proof_of_liveness"
++          "{{PERSON_ID}}.proof_of_liveness"
+         ]
+       }
+     ]
+@@ -381,41 +399,44 @@
+ 
+ In this situation, errors appear on fields in `past_due` and `alternative_fields_due`.
+ 
+-```shell
+-
+-> curl https://api.stripe.com/v1/accounts/acct_1Nv0FGQ9RKHgCVdB -u sk_test_123:
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
+ {
+   "requirements": {
+     "past_due": [
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.name",
+-      "person_1N9XNb2eZvKYlo2CjPX7xF6B.address"
++      "{{PERSON_ID}}.name",
++      "{{PERSON_ID}}.address"
+     ],
+     "alternatives": [
+       {
+         "original_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.address"
++          "{{PERSON_ID}}.name",
++          "{{PERSON_ID}}.address"
+         ],
+         "alternative_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.id_number"
++          "{{PERSON_ID}}.id_number"
+         ]
+       },
+       {
+         "original_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.address"
++          "{{PERSON_ID}}.name",
++          "{{PERSON_ID}}.address"
+         ],
+         "alternative_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.proof_of_liveness"
++          "{{PERSON_ID}}.proof_of_liveness"
+         ]
+       },
+       {
+         "original_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.name",
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.address"
++          "{{PERSON_ID}}.name",
++          "{{PERSON_ID}}.address"
+         ],
+         "alternative_fields_due": [
+-          "person_1N9XNb2eZvKYlo2CjPX7xF6B.verification.additional_document"
++          "{{PERSON_ID}}.verification.additional_document"
+         ]
+       }
+     ],
+@@ -423,17 +444,17 @@
+       {
+         "code": "verification_failed_keyed_identity",
+         "reason": "Identity information could not be verified.",
+-        "requirement": "person_1N9XNb2eZvKYlo2CjPX7xF6B.name"
++        "requirement": "{{PERSON_ID}}.name"
+       },
+       {
+         "code": "verification_failed_keyed_identity",
+         "reason": "Identity information could not be verified.",
+-        "requirement": "person_1N9XNb2eZvKYlo2CjPX7xF6B.address"
++        "requirement": "{{PERSON_ID}}.address"
+       },
+       {
+         "code": "verification_failed_keyed_identity",
+         "reason": "Identity information could not be verified.",
+-        "requirement": "person_1N9XNb2eZvKYlo2CjPX7xF6B.id_number"
++        "requirement": "{{PERSON_ID}}.id_number"
+       }
+     ]
+   }
+@@ -447,50 +468,46 @@
+ This example shows how to create a high-risk test account and add owners:
+ 
+ ```curl
+-// Creating a connected account in Spain
++# Creating a connected account in Spain
+ curl https://api.stripe.com/v1/accounts \
+-  -u sk_test_123: \
+-  -H "Stripe-Version: 2025-08-27.basil;experimental_onboarding_preview=v2" \
+-  -d 'type'='custom' \
+-  -d 'country'='ES' \
+-  -d 'capabilities[card_payments][requested]'='true' \
+-  -d 'capabilities[card_payments][preview]'='true' \
+-  -d 'capabilities[transfers][requested]'='true'
+-{
+-  "id": "acct_123",
+-  ...
+-  "requirements": {...}
+- ...
+-}
+-
+-// Set the business name to enforce the account to be high risk
+-curl https://api.stripe.com/v1/accounts/acct_123 \
+-  -u sk_test_123: \
+-  -d "business_profile[name]"="example_high_risk"
+-```
+-
+-```curl
+-curl https://api.stripe.com/v1/accounts/acct_123/persons \
+-  -u sk_test_123: \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2025-08-27.basil; experimental_onboarding_preview=v2" \
++  -d type=custom \
++  -d country=ES \
++  -d "capabilities[card_payments][requested]=true" \
++  -d "capabilities[card_payments][preview]=true" \
++  -d "capabilities[transfers][requested]=true"
++```
++
++The response includes the new account’s ID, for example `acct_123`, and its `requirements`. Set the business name to make the account high risk:
++
++```curl
++# Set the business name to enforce the account to be high risk
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "business_profile[name]=example_high_risk"
++```
++
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d first_name=Marie \
+   -d last_name=Dupont \
+-  -d "dob[day]"=1 \
+-  -d "dob[month]"=1 \
+-  -d "dob[year]"=1901 \
++  -d "dob[day]=1" \
++  -d "dob[month]=1" \
++  -d "dob[year]=1901" \
+   -d "relationship[owner]=true" \
+-  -d "address[line1]"="address_no_match" \
+-  -d "address[city]"="Madrid" \
+-  -d "address[postal_code]"="28001"
+-{
+-  "id": "person_123",
+-  ...
+-}
+-```
+-
+-```curl
+-curl https://api.stripe.com/v1/accounts/acct_123 \
+-  -u sk_test_123: \
+-  -d "company[owners_provided]"="true"
++  -d "address[line1]=address_no_match" \
++  -d "address[city]=Madrid" \
++  -d "address[postal_code]=28001"
++```
++
++The response includes the new person’s ID, for example `person_123`.
++
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "company[owners_provided]=true"
+ ```
+ 
+ After Stripe runs KYC verification on the owner, the account requirements reflect the result. When the owner’s name matches but their address doesn’t (triggered by using the `address_no_match` test address), the requirements include `verification_failed_keyed_identity` errors on the owner’s fields:
+@@ -590,14 +607,8 @@
+ 
+ | Entity | Key properties |
+ | --- | --- |
+-| Person | - First name
+-- Last name
+-- (If provided) ID number |
+-| Legal entity | - Name
+-- Address
+-- Tax ID
+-- VAT ID
+-- Registration number |
++| Person | - First name - Last name - (If provided) ID number |
++| Legal entity | - Name - Address - Tax ID - VAT ID - Registration number |
+ 
+ A successful verification might require only a subset of the properties to match.
+ 
+@@ -605,22 +616,9 @@
+ 
+ | Method | Description | Sample requirements |
+ | --- | --- | --- |
+-| Third-party provider | If a third-party provider is available, Stripe automatically attempts to verify all relationships on the account. | - `owners.first_name`
+-- `owners.last_name`
+-- `company.tax_id` |
+-| Official document | You can provide a “Proof of UBO” document for owners and a “Proof of Registration” document for directors. [Acceptable documents](https://docs.stripe.com/acceptable-verification-documents.md) vary by country. | - `owners.first_name`
+-- `owners.last_name`
+-- `company.name`
+-- `company.address.line1`
+-- `company.address.city`
+-- `company.address.state`
+-- `documents.proof_of_ultimate_beneficial_ownership` |
+-| Digital attestation | You can use the following PDF templates to provide digital attestations for your relationships:
+-- [UBO digital attestation template](https://docs.stripecdn.com/6e82842bfc01bd0b1c46d77f7d46b69673a9ca965ed2ad9ef53139f98abdbbaf.pdf)
+-- [Director digital attestation template](https://docs.stripecdn.com/715ffef45157ff700bc368a4011659ee23bc8ba3c68746c5c15948a6eee1591f.pdf) | - `owners.id_number`
+-- `company.tax_id`
+-- `documents.proof_of_ultimate_beneficial_ownership`
+-- `documents.proof_of_ultimate_beneficial_ownership.signer` |
++| Third-party provider | If a third-party provider is available, Stripe automatically attempts to verify all relationships on the account. | - `owners.first_name` - `owners.last_name` - `company.tax_id` |
++| Official document | You can provide a “Proof of UBO” document for owners and a “Proof of Registration” document for directors. [Acceptable documents](https://docs.stripe.com/acceptable-verification-documents.md) vary by country. | - `owners.first_name` - `owners.last_name` - `company.name` - `company.address.line1` - `company.address.city` - `company.address.state` - `documents.proof_of_ultimate_beneficial_ownership` |
++| Digital attestation | You can use the following PDF templates to provide digital attestations for your relationships: - [UBO digital attestation template](https://docs.stripecdn.com/6e82842bfc01bd0b1c46d77f7d46b69673a9ca965ed2ad9ef53139f98abdbbaf.pdf) - [Director digital attestation template](https://docs.stripecdn.com/715ffef45157ff700bc368a4011659ee23bc8ba3c68746c5c15948a6eee1591f.pdf) | - `owners.id_number` - `company.tax_id` - `documents.proof_of_ultimate_beneficial_ownership` - `documents.proof_of_ultimate_beneficial_ownership.signer` |
+ 
+ ### Identify relationship verification requirements using the API
+ 
+@@ -628,14 +626,16 @@
+ 
+ The following code shows an example of a connected account with owner requirements. Particular options, and the order in which they appear, can vary between accounts.
+ 
+-```shell
+-// Example with owner requirements
+-> curl https://api.stripe.com/v1/accounts/acct_1234 \
+-  -u sk_test_123:
+-
+-{
+-  "id": "acct_1234",
+-  "past_due": {
++```curl
++# Example with owner requirements
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
++{
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
++  "requirements": {
+     // third-party provider option
+     "currently_due": [
+       "owners.first_name",
+@@ -694,14 +694,16 @@
+ 
+ The following example shows a connected account that’s eligible to verify directors instead of owners:
+ 
+-```shell
+-// Example with owner requirements
+-> curl https://api.stripe.com/v1/accounts/acct_1234 \
+-  -u sk_test_123:
+-
+-{
+-  "id": "acct_1234",
+-  "past_due": {
++```curl
++# Example with owner requirements
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
++{
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
++  "requirements": {
+     // third-party provider option for owners
+     "currently_due": [
+       "owners.first_name",
+@@ -736,14 +738,16 @@
+ 
+ The following example shows a connected account with 0 UBO attestation:
+ 
+-```shell
+-// Example with owner requirements
+-> curl https://api.stripe.com/v1/accounts/acct_1234 \
+-  -u sk_test_123:
+-
+-{
+-  "id": "acct_1234",
+-  "past_due": {
++```curl
++# Example with owner requirements
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
++{
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
++  "requirements": {
+     // third-party provider option for owners
+     "currently_due": [
+       "owners.first_name",
+@@ -792,14 +796,16 @@
+ 
+ 1. Retrieve the account to identify which attestation documents are required.
+ 
+-   ```shell
+-   // Check for UBO attestation requirement
+-   > curl https://api.stripe.com/v1/accounts/acct_1234 \
+-     -u sk_test_123:
+-   
++   ```curl
++   # Check for UBO attestation requirement
++   curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++     -u "<<YOUR_SECRET_KEY>>:"
++   ```
++
++   ```json
+    // Response showing UBO attestation
+    {
+-     "id": "acct_1234",
++     "id": "{{CONNECTED_ACCOUNT_ID}}",
+      "requirements": {
+        "past_due": [
+          "documents.proof_of_ultimate_beneficial_ownership.files",
+@@ -811,7 +817,7 @@
+    
+    // Or for directors & officers requirement
+    {
+-     "id": "acct_1234",
++     "id": "{{CONNECTED_ACCOUNT_ID}}",
+      "requirements": {
+        "past_due": [
+          "documents.proof_of_registration.files",
+@@ -822,11 +828,11 @@
+    }
+    ```
+ 
+-The digital attestation requirements option can appear as the primary option or as an alternative to a different option. Particular options, and the order in which they appear, can vary between accounts.
+-
+-1. Generate a PDF using the template, and have an authorized person digitally sign it.
+-
+-2. Upload the signed attestation document using the File API.
++   The digital attestation requirements option can appear as the primary option or as an alternative to a different option. Particular options, and the order in which they appear, can vary between accounts.
++
++2. Generate a PDF using the template, and have an authorized person digitally sign it.
++
++3. Upload the signed attestation document using the File API.
+ 
+    ```shell
+    curl -X POST https://files.stripe.com/v1/files \
+@@ -836,26 +842,28 @@
+    
+    // Response
+    {
+-     "id": "file_1234567890",
++     "id": "{{FILE_ID}}",
+      "object": "file",
+      "purpose": "account_requirement"
+    }
+    ```
+ 
+-3. Submit the document with the ID of the `Person` that represents the signer.
+-
+-   ```shell
+-   // For UBO attestation
+-   curl -X POST https://api.stripe.com/v1/accounts/acct_1234 \
+-     -u sk_test_123: \
+-     -d "documents[proof_of_ultimate_beneficial_ownership][files][]=file_1234567890" \
+-     -d "documents[proof_of_ultimate_beneficial_ownership][signer][person]=person_xyz"
+-   
+-   // For D&O attestation
+-   curl -X POST https://api.stripe.com/v1/accounts/acct_1234 \
+-     -u sk_test_123: \
+-     -d "documents[proof_of_registration][files][]=file_1234567890" \
+-     -d "documents[proof_of_registration][signer][person]=person_xyz"
++4. Submit the document with the ID of the `Person` that represents the signer.
++
++   ```curl
++   # For UBO attestation
++   curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d "documents[proof_of_ultimate_beneficial_ownership][files][]={{FILE_ID}}" \
++     -d "documents[proof_of_ultimate_beneficial_ownership][signer][person]={{PERSON_ID}}"
++   ```
++
++   ```curl
++   # For D&O attestation
++   curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d "documents[proof_of_registration][files][]={{FILE_ID}}" \
++     -d "documents[proof_of_registration][signer][person]={{PERSON_ID}}"
+    ```
+ 
+ ### Signer validation requirements
+@@ -1016,16 +1024,16 @@
+ 
+ To access the new requirements before they’re released to non-test accounts, set a header enabling a preview version of the API, enable the experimental onboarding preview feature, and enable the preview version when requesting a capability. For example:
+ 
+-```shell
++```curl
+ curl https://api.stripe.com/v1/accounts \
+-  -u sk_test_123: \
+-  -H "Stripe-Version: 2026-01-28.preview;experimental_onboarding_preview=v2" \
+-  -d 'type'='custom' \
+-  -d 'country'='ES' \
+-  -d 'capabilities[card_payments][requested]'='true' \
+-  -d 'capabilities[card_payments][preview]'='true' \
+-  -d 'capabilities[transfers][requested]'='true' \
+-  -d 'capabilities[transfers][preview]'='true'
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview; experimental_onboarding_preview=v2" \
++  -d type=custom \
++  -d country=ES \
++  -d "capabilities[card_payments][requested]=true" \
++  -d "capabilities[card_payments][preview]=true" \
++  -d "capabilities[transfers][requested]=true" \
++  -d "capabilities[transfers][preview]=true"
+ ```
+ 
+ The examples below demonstrate how to simulate different situations by using values that trigger specific responses for test accounts.
+@@ -1036,21 +1044,21 @@
+ 
+ Create a test account following [the earlier instructions](https://docs.stripe.com/connect/upcoming-requirements-updates.md#create-a-test-account), then set the basic business details:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=individual \
+-  -d "business_profile[mcc]"=5995 \
+-  -d "business_profile[url]"="https://accessible.stripe.com"
++  -d "business_profile[mcc]=5995" \
++  --data-urlencode "business_profile[url]=https://accessible.stripe.com"
+ ```
+ 
+ The response includes the basic requirements for an individual. You can meet these requirements by creating a representative:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123/persons \
+-  -u sk_test_123: \
+-  -d "first_name=Marie" \
+-  -d "last_name=Dupont" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Marie \
++  -d last_name=Dupont \
+   -d "dob[year]=1901" \
+   -d "dob[month]=1" \
+   -d "dob[day]=1" \
+@@ -1058,9 +1066,9 @@
+   -d "address[city]=Madrid" \
+   -d "address[postal_code]=28009" \
+   -d "address[country]=ES" \
+-  -d "email=test@example.com" \
+-  -d "phone=%2B35366666666" \
+-  -d "nationality=ES" \
++  --data-urlencode "email=test@example.com" \
++  --data-urlencode "phone=+35366666666" \
++  -d nationality=ES \
+   -d "relationship[representative]=true"
+ ```
+ 
+@@ -1068,25 +1076,25 @@
+ 
+ The response shows that the individual’s requirements have become pending. If you wait a few moments and retrieve the `Account`, you can see that those requirements have been cleared:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ The only remaining requirements are for the bank account (`external_account`) and terms of service (TOS). To clear the terms of service requirements, set the `Account`’s `tos_acceptance` hash:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "tos_acceptance[date]=1540248693" \
+   -d "tos_acceptance[ip]=10.0.0.1"
+ ```
+ 
+ To clear the bank account requirements, create a test bank account for the `Account`. Specify [a test bank account number according to its country](https://docs.stripe.com/connect/testing.md#account-numbers):
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123/external_accounts \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/external_accounts \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "external_account[object]=bank_account" \
+   -d "external_account[account_number]=ES0700120345030000067890" \
+   -d "external_account[country]=ES" \
+@@ -1101,12 +1109,12 @@
+ 
+ Create a test account following [the earlier instructions](https://docs.stripe.com/connect/upcoming-requirements-updates.md#create-a-test-account), then set the basic business details:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+-  -d "business_profile[mcc]"=5995 \
+-  -d "business_profile[url]"="https://accessible.stripe.com" \
++  -d "business_profile[mcc]=5995" \
++  --data-urlencode "business_profile[url]=https://accessible.stripe.com" \
+   -d "company[name]=Test company" \
+   -d "company[phone]=628123456787" \
+   -d "company[address][line1]=address_full_match" \
+@@ -1120,11 +1128,11 @@
+ 
+ Next, provide a representative.
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123/persons \
+-  -u sk_test_123: \
+-  -d "first_name=Adam" \
+-  -d "last_name=" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Adam \
++  -d last_name= \
+   -d "dob[year]=1901" \
+   -d "dob[month]=1" \
+   -d "dob[day]=1" \
+@@ -1132,18 +1140,18 @@
+   -d "address[city]=Madrid" \
+   -d "address[postal_code]=28009" \
+   -d "address[country]=ES" \
+-  -d "email=test@example.com" \
+-  -d "phone=%2B35366666666" \
+-  -d "nationality=ES" \
++  --data-urlencode "email=test@example.com" \
++  --data-urlencode "phone=+35366666666" \
++  -d nationality=ES \
+   -d "relationship[representative]=true" \
+   -d "relationship[title]=CEO"
+ ```
+ 
+ After the verification process for the representative completes, you can see the remaining requirements with a GET request:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123:
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ The requirements in the `requirements.currently_due` array list the details we need about the owners on the `Account`. The `requirements.alternatives` array can include optional information that you can provide to fulfill certain requirements. For example:
+@@ -1168,11 +1176,11 @@
+ 
+ To meet the owner requirements, create two persons and mark them as owners. The names in this example are hard-coded values for test accounts that use the tax ID number `000000000`.
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123/persons \
+-  -u sk_test_123: \
+-  -d "first_name=Marie" \
+-  -d "last_name=Dupont" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Marie \
++  -d last_name=Dupont \
+   -d "dob[year]=1901" \
+   -d "dob[month]=1" \
+   -d "dob[day]=1" \
+@@ -1180,13 +1188,15 @@
+   -d "address[city]=Madrid" \
+   -d "address[postal_code]=28009" \
+   -d "address[country]=ES" \
+-  -d "email=owner@example.com" \
++  --data-urlencode "email=owner@example.com" \
+   -d "relationship[owner]=true"
+-
+-curl https://api.stripe.com/v1/accounts/acct_test_123/persons \
+-  -u sk_test_123: \
+-  -d "first_name=Louis" \
+-  -d "last_name=Martin" \
++```
++
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Louis \
++  -d last_name=Martin \
+   -d "dob[year]=1901" \
+   -d "dob[month]=1" \
+   -d "dob[day]=1" \
+@@ -1194,15 +1204,15 @@
+   -d "address[city]=Madrid" \
+   -d "address[postal_code]=28009" \
+   -d "address[country]=ES" \
+-  -d "email=owner@example.com" \
++  --data-urlencode "email=owner@example.com" \
+   -d "relationship[owner]=true"
+ ```
+ 
+ Indicate that you’ve created all of the `Account`’s owners by setting `company.owners_provided` to true:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[owners_provided]=true"
+ ```
+ 
+@@ -1216,12 +1226,12 @@
+ 
+ Create a test account following [the earlier instructions](https://docs.stripe.com/connect/upcoming-requirements-updates.md#create-a-test-account), then set the basic business details. Set the tax ID number to `222221001`, which triggers owner verification failure. For other result triggers, see [Test business tax IDs](https://docs.stripe.com/connect/testing.md#test-business-tax-ids).
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+-  -d "business_profile[mcc]"=5995 \
+-  -d "business_profile[url]"="https://accessible.stripe.com" \
++  -d "business_profile[mcc]=5995" \
++  --data-urlencode "business_profile[url]=https://accessible.stripe.com" \
+   -d "company[name]=Test company" \
+   -d "company[phone]=628123456787" \
+   -d "company[address][line1]=address_full_match" \
+@@ -1233,11 +1243,11 @@
+ 
+ Next, provide a representative:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123/persons \
+-  -u sk_test_123: \
+-  -d "first_name=Marie" \
+-  -d "last_name=Dupont" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Marie \
++  -d last_name=Dupont \
+   -d "dob[year]=1901" \
+   -d "dob[month]=1" \
+   -d "dob[day]=1" \
+@@ -1245,20 +1255,20 @@
+   -d "address[city]=Madrid" \
+   -d "address[postal_code]=28009" \
+   -d "address[country]=ES" \
+-  -d "email=test@example.com" \
+-  -d "phone=%2B35366666666" \
+-  -d "nationality=ES" \
++  --data-urlencode "email=test@example.com" \
++  --data-urlencode "phone=+35366666666" \
++  -d nationality=ES \
+   -d "relationship[representative]=true" \
+   -d "relationship[title]=CEO"
+ ```
+ 
+ Then, create an owner:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123/persons \
+-  -u sk_test_123: \
+-  -d "first_name=Adam" \
+-  -d "last_name=Smith" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Adam \
++  -d last_name=Smith \
+   -d "dob[year]=1901" \
+   -d "dob[month]=1" \
+   -d "dob[day]=1" \
+@@ -1266,15 +1276,15 @@
+   -d "address[city]=Madrid" \
+   -d "address[postal_code]=28009" \
+   -d "address[country]=ES" \
+-  -d "email=owner@example.com" \
++  --data-urlencode "email=owner@example.com" \
+   -d "relationship[owner]=true"
+ ```
+ 
+ Indicate that you’re done creating owners by setting `company.owners_provided` to true:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[owners_provided]=true"
+ ```
+ 
+@@ -1286,17 +1296,17 @@
+ 
+ For a real `Account`, [use the Files API to upload a document](https://docs.stripe.com/file-upload.md), then update the `Account` using the token returned in the response. For this example, use the test token `file_relationship_document_success`. For other result triggers, see [Test relationship document tokens](https://docs.stripe.com/connect/testing.md#test-relationship-document-tokens).
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
+-  -d "documents[proof_of_ultimate_beneficial_ownership][files][]"=file_relationship_document_success
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "documents[proof_of_ultimate_beneficial_ownership][files][]=file_relationship_document_success"
+ ```
+ 
+ A few moments after updating the `Account`, you can get the current requirements and see that the owner requirements have been cleared.
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123:
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ ### Test a company with no applicable owners
+@@ -1305,12 +1315,12 @@
+ 
+ Create a test account following [the earlier instructions](https://docs.stripe.com/connect/upcoming-requirements-updates.md#create-a-test-account), then set the basic business details. Set the tax ID number to `000000000`, which triggers company verification success.
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+-  -d "business_profile[mcc]"=5995 \
+-  -d "business_profile[url]"="https://accessible.stripe.com" \
++  -d "business_profile[mcc]=5995" \
++  --data-urlencode "business_profile[url]=https://accessible.stripe.com" \
+   -d "company[name]=Test company" \
+   -d "company[phone]=628123456787" \
+   -d "company[address][line1]=address_full_match" \
+@@ -1322,11 +1332,11 @@
+ 
+ Next, provide a representative:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123/persons \
+-  -u sk_test_123: \
+-  -d "first_name=Marie" \
+-  -d "last_name=Dupont" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Marie \
++  -d last_name=Dupont \
+   -d "dob[year]=1901" \
+   -d "dob[month]=1" \
+   -d "dob[day]=1" \
+@@ -1334,28 +1344,28 @@
+   -d "address[city]=Madrid" \
+   -d "address[postal_code]=28009" \
+   -d "address[country]=ES" \
+-  -d "email=test@example.com" \
+-  -d "phone=%2B35366666666" \
+-  -d "nationality=ES" \
++  --data-urlencode "email=test@example.com" \
++  --data-urlencode "phone=+35366666666" \
++  -d nationality=ES \
+   -d "relationship[representative]=true" \
+   -d "relationship[title]=CEO"
+ ```
+ 
+ To indicate that the business has no relevant owners, set `company.owners_provided` to true without creating any owners. To reuse an existing test `Account` that has owners, you can remove all the existing owners.
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[owners_provided]=true"
+ ```
+ 
+ The `requirements.alternatives` array contains a set of director properties as an alternative to the owner properties. The process for creating a director is very similar to the process for creating an owner:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123/persons \
+-  -u sk_test_123: \
+-  -d "first_name=Adam" \
+-  -d "last_name=Smith" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Adam \
++  -d last_name=Smith \
+   -d "dob[year]=1901" \
+   -d "dob[month]=1" \
+   -d "dob[day]=1" \
+@@ -1363,24 +1373,24 @@
+   -d "address[city]=Madrid" \
+   -d "address[postal_code]=28009" \
+   -d "address[country]=ES" \
+-  -d "email=owner@example.com" \
++  --data-urlencode "email=owner@example.com" \
+   -d "relationship[director]=true" \
+   -d "relationship[title]=President"
+ ```
+ 
+ Indicate that you’re done creating directors by setting `company.directors_provided` to true:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[directors_provided]=true"
+ ```
+ 
+ To simulate a successful relationship verification, set `company.name` to the string `match_name_relationships`:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/acct_test_123 \
+-  -u sk_test_123: \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[name]=match_name_relationships"
+ ```
+ 
+@@ -1496,16 +1506,16 @@
+ 
+ Use the Persons API to submit individual fields:
+ 
+-```shell
++```curl
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons/{{PERSON_ID}} \
+-  -u "{{PLATFORM_SECRET_KEY}}:" \
+-  -d "first_name=Maria" \
+-  -d "last_name=Silva" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Maria \
++  -d last_name=Silva \
+   -d "id_number=123.456.789-09" \
+   -d "dob[day]=15" \
+   -d "dob[month]=6" \
+   -d "dob[year]=1985" \
+-  -d "address[line1]=Rua das Flores, 123" \
++  --data-urlencode "address[line1]=Rua das Flores, 123" \
+   -d "address[city]=São Paulo" \
+   -d "address[state]=SP" \
+   -d "address[postal_code]=01310-100" \
+@@ -1516,7 +1526,7 @@
+ 
+ | Error code | Trigger | Remediation |
+ | --- | --- | --- |
+-| `verification_failed_id_number_inactive` | CPF found but the status is inactive (for example, suspended, canceled, deceased). | Users must resolve CPF status with the Brazilian Federal Revenue (Receita Federal). For accounts with canceled, null, or deceased CPF status, Stripe might disable their capabilities. |
++| `verification_document_id_number_mismatch` | CPF found but the status is inactive (for example, suspended, canceled, deceased). | Users must resolve CPF status with the Brazilian Federal Revenue (Receita Federal). For accounts with canceled, null, or deceased CPF status, Stripe might disable their capabilities. |
+ | `verification_failed_keyed_match` | Both programmatic lookup and manual review failed to verify the CPF. | The user re-submits CPF and ID document; account enters MVR queue. |
+ | `verification_document_type_not_supported` | The uploaded document is the wrong type, from the wrong country, or unreadable. | User re-uploads an acceptable Brazilian government-issued ID. |
+ 
+@@ -1582,12 +1592,12 @@
+ 
+ ### Collecting company data
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+-  -u "{{PLATFORM_SECRET_KEY}}:" \
+-  -d "company[tax_id]=12.345.678/0001-99" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  --data-urlencode "company[tax_id]=12.345.678/0001-99" \
+   -d "company[name]=Empresa Exemplo Ltda" \
+-  -d "company[address][line1]=Avenida Paulista, 1000" \
++  --data-urlencode "company[address][line1]=Avenida Paulista, 1000" \
+   -d "company[address][city]=São Paulo" \
+   -d "company[address][postal_code]=01310-100" \
+   -d "company[address][country]=BR" \
+@@ -1636,11 +1646,10 @@
+ | Error code | Trigger | Remediation |
+ | --- | --- | --- |
+ | `verification_failed_keyed_match` | CNPJ not found, or the business name or the address didn’t match CNPJ registry. | Re-enter the correct legal name and registered address; or upload `company.verification.document`. |
+-| `verification_failed_id_number_status_not_found` | CNPJ found but tax status couldn’t be retrieved. | Re-submit or upload a company verification document. |
+-| `verification_failed_id_number_inactive` | CNPJ found but the status is inactive (for example, suspended, dissolved). | For suspended status, the account has a grace period to resolve with Receita Federal. For dissolved, canceled, inapt, or null statuses, the account will be offboarded—you can’t resolve this through document upload. |
++| `verification_failed_other` | CNPJ found but tax status couldn’t be retrieved. | Re-submit or upload a company verification document. |
+ | `verification_document_type_not_supported` | The company document uploaded is unreadable or the wrong type. | Re-upload an acceptable company verification document. |
+ | `verification_document_name_mismatch` | The business name in the document doesn’t match the name entered. | Re-enter the legal name exactly as it appears on the CNPJ certificate. |
+-| `verification_document_id_number_mismatch` | The tax ID in document doesn’t match CNPJ that was entered, or the tax ID status isn’t found or is inactive. | Re-upload a current CNPJ certificate from Receita Federal. |
++| `verification_document_id_number_mismatch` | The tax ID in document doesn’t match CNPJ that was entered, or the tax ID status isn’t found or is inactive (for example, suspended, dissolved). | If the tax ID doesn’t match or its status isn’t found, re-upload a current CNPJ certificate from Receita Federal. For suspended status, the account has a grace period to resolve with Receita Federal. For dissolved, canceled, inapt, or null statuses, the account will be offboarded—you can’t resolve this through document upload. |
+ | `verification_document_address_mismatch` | The address in the document doesn’t match the entered address. | Re-enter the address to match the registered address on the CNPJ certificate. |
+ 
+ ## Proof of Authorization
+@@ -1730,10 +1739,11 @@
+ 
+ To resolve a failed programmatic PoA verification, provide the representative declaration attestation:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+-  -u "{{PLATFORM_SECRET_KEY}}:" \
+-  -d "company[representative_declaration][date]={{UNIX_TIMESTAMP}}" \
++```curl
++# company[representative_declaration][date]: Unix timestamp of when the representative agreed to the declaration
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "company[representative_declaration][date]=1772226508" \
+   -d "company[representative_declaration][ip]={{USER_IP_ADDRESS}}" \
+   -d "company[representative_declaration][user_agent]={{USER_AGENT}}"
+ ```
+@@ -1871,28 +1881,30 @@
+ 
+ Create owner persons with names matching the CNPJ registry, then confirm owners are provided. If the owner’s name matches, verification clears programmatically. You can optionally use the [prefill API](https://docs.stripe.com/connect/upcoming-requirements-updates.md#prefill-owner-and-director-information) (Private preview) to retrieve suggested names before creating persons.
+ 
+-```shell
++```curl
+ # Create owner with matching name
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
+-  -u "{{PLATFORM_SECRET_KEY}}:" \
+-  -d "first_name=Maria" \
+-  -d "last_name=Santos" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Maria \
++  -d last_name=Santos \
+   -d "id_number=123.456.789-09" \
+   -d "dob[day]=15" \
+   -d "dob[month]=6" \
+   -d "dob[year]=1985" \
+-  -d "address[line1]=Rua das Flores, 123" \
++  --data-urlencode "address[line1]=Rua das Flores, 123" \
+   -d "address[city]=São Paulo" \
+   -d "address[state]=SP" \
+   -d "address[postal_code]=01310-100" \
+-  -d "email=maria@example.com" \
+-  -d "political_exposure=none" \
++  --data-urlencode "email=maria@example.com" \
++  -d political_exposure=none \
+   -d "relationship[owner]=true" \
+   -d "relationship[percent_ownership]=26"
+-
++```
++
++```curl
+ # Confirm owners provided
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+-  -u "{{PLATFORM_SECRET_KEY}}:" \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[owners_provided]=true"
+ ```
+ 
+@@ -1903,43 +1915,47 @@
+ If the owner’s name doesn’t match the CNPJ registry (or programmatic verification isn’t enabled), a `verification_missing_owners` error appears. Upload a proof of UBO document to resolve:
+ 
+ ```shell
+-# 1. Upload the relationship document
++# Upload the relationship document
+ curl https://files.stripe.com/v1/files \
+   -u "{{PLATFORM_SECRET_KEY}}:" \
+   -F "file=@/path/to/ownership_document.pdf" \
+   -F "purpose=account_requirement"
+-
+-# 2. Attach to account
+-curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+-  -u "{{PLATFORM_SECRET_KEY}}:" \
+-  -d "documents[proof_of_ultimate_beneficial_ownership][files][0]={{FILE_ID}}"
++```
++
++```curl
++# Attach to account
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "documents[proof_of_ultimate_beneficial_ownership][files][]={{FILE_ID}}"
+ ```
+ 
+ ### Director waterfall
+ 
+ If the owner can’t be verified (for example, all shareholders are legal entities), resolve by providing directors instead:
+ 
+-```shell
++```curl
+ # Create director person
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
+-  -u "{{PLATFORM_SECRET_KEY}}:" \
+-  -d "first_name=Carlos" \
+-  -d "last_name=Oliveira" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Carlos \
++  -d last_name=Oliveira \
+   -d "id_number=987.654.321-00" \
+   -d "dob[day]=20" \
+   -d "dob[month]=3" \
+   -d "dob[year]=1978" \
+-  -d "address[line1]=Av Brasil, 500" \
++  --data-urlencode "address[line1]=Av Brasil, 500" \
+   -d "address[city]=Rio de Janeiro" \
+   -d "address[state]=RJ" \
+   -d "address[postal_code]=20040-020" \
+-  -d "email=carlos@example.com" \
+-  -d "political_exposure=none" \
++  --data-urlencode "email=carlos@example.com" \
++  -d political_exposure=none \
+   -d "relationship[director]=true"
+-
++```
++
++```curl
+ # Confirm directors and owners provided
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+-  -u "{{PLATFORM_SECRET_KEY}}:" \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[directors_provided]=true" \
+   -d "company[owners_provided]=true"
+ ```
+@@ -1977,25 +1993,27 @@
+ 
+ ### Test: Successful KYC (individual)
+ 
+-```shell
++```curl
+ # Create test account
+ curl https://api.stripe.com/v1/accounts \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -H "Stripe-Version: 2026-03-25.dahlia;experimental_onboarding_preview=v2" \
+-  -d "type=custom" \
+-  -d "country=BR" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-03-25.dahlia; experimental_onboarding_preview=v2" \
++  -d type=custom \
++  -d country=BR \
+   -d "capabilities[transfers][requested]=true"
+-
++```
++
++```curl
+ # Submit person data (use test CPF: 000.000.001-91 for success)
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}}/persons/{{PERSON_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "first_name=Maria" \
+-  -d "last_name=Silva" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons/{{PERSON_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Maria \
++  -d last_name=Silva \
+   -d "id_number=000.000.001-91" \
+   -d "dob[day]=15" \
+   -d "dob[month]=6" \
+   -d "dob[year]=1985" \
+-  -d "address[line1]=Rua das Flores, 123" \
++  --data-urlencode "address[line1]=Rua das Flores, 123" \
+   -d "address[city]=São Paulo" \
+   -d "address[state]=SP" \
+   -d "address[postal_code]=01310-100" \
+@@ -2006,9 +2024,9 @@
+ 
+ ### Test: CPF inactive (verification_document_id_number_mismatch) 
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}}/persons/{{PERSON_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons/{{PERSON_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "id_number=000.000.002-00"
+ ```
+ 
+@@ -2024,22 +2042,24 @@
+ 
+ ### Test: Successful KYB (legal entity)
+ 
+-```shell
++```curl
+ # Create test company account
+ curl https://api.stripe.com/v1/accounts \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -H "Stripe-Version: 2026-03-25.dahlia;experimental_onboarding_preview=v2" \
+-  -d "type=custom" \
+-  -d "country=BR" \
+-  -d "business_type=company" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-03-25.dahlia; experimental_onboarding_preview=v2" \
++  -d type=custom \
++  -d country=BR \
++  -d business_type=company \
+   -d "capabilities[transfers][requested]=true"
+-
++```
++
++```curl
+ # Submit company data (use test CNPJ: 00.000.000/0001-91 for success)
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "company[tax_id]=00.000.000/0001-91" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  --data-urlencode "company[tax_id]=00.000.000/0001-91" \
+   -d "company[name]=Empresa Teste Ltda" \
+-  -d "company[address][line1]=Avenida Paulista, 1000" \
++  --data-urlencode "company[address][line1]=Avenida Paulista, 1000" \
+   -d "company[address][city]=São Paulo" \
+   -d "company[address][postal_code]=01310-100" \
+   -d "company[address][country]=BR" \
+@@ -2049,10 +2069,10 @@
+ 
+ ### Test: CNPJ keyed match failure (verification_failed_keyed_match) 
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "company[tax_id]=00.000.000/0002-00" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  --data-urlencode "company[tax_id]=00.000.000/0002-00" \
+   -d "company[name]=Wrong Name Ltda"
+ ```
+ 
+@@ -2069,15 +2089,17 @@
+ Resolve by uploading a company verification document:
+ 
+ ```shell
+-# 1. Upload CNPJ certificate PDF
++# Upload CNPJ certificate PDF
+ curl https://files.stripe.com/v1/files \
+   -u "{{TEST_SECRET_KEY}}:" \
+   -F "file=@/path/to/cnpj_certificate.pdf" \
+   -F "purpose=account_requirement"
+-
+-# 2. Attach to account
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
++```
++
++```curl
++# Attach to account
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[verification][document][front]={{FILE_ID}}"
+ ```
+ 
+@@ -2085,13 +2107,13 @@
+ 
+ Use `match_representative` as the representative’s first name, with a non-magic CNPJ. The test provider returns a successful match, and no attestation is needed.
+ 
+-```shell
++```curl
+ # Create company account
+ curl https://api.stripe.com/v1/accounts \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "type=custom" \
+-  -d "country=BR" \
+-  -d "business_type=company" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d type=custom \
++  -d country=BR \
++  -d business_type=company \
+   -d "company[structure]=private_company" \
+   -d "company[tax_id]=123456789" \
+   -d "company[name]=Empresa Teste Ltda" \
+@@ -2100,13 +2122,15 @@
+   -d "company[address][state]=SP" \
+   -d "company[address][postal_code]=01310-100" \
+   -d "capabilities[card_payments][requested]=true"
+-
++```
++
++```curl
+ # Create representative with magic first_name
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}}/persons \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "first_name=match_representative" \
+-  -d "last_name=Silva" \
+-  -d "id_number=000000000" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=match_representative \
++  -d last_name=Silva \
++  -d id_number=000000000 \
+   -d "dob[day]=1" \
+   -d "dob[month]=1" \
+   -d "dob[year]=1901" \
+@@ -2114,8 +2138,8 @@
+   -d "address[city]=São Paulo" \
+   -d "address[state]=SP" \
+   -d "address[postal_code]=01310-100" \
+-  -d "email=rep@example.com" \
+-  -d "political_exposure=none" \
++  --data-urlencode "email=rep@example.com" \
++  -d political_exposure=none \
+   -d "relationship[representative]=true" \
+   -d "relationship[title]=CEO"
+ ```
+@@ -2126,13 +2150,13 @@
+ 
+ Use `mismatch_representative` as the representative’s first name. The programmatic check fails and the person’s name fields have `verification_failed_representative_authority` errors.
+ 
+-```shell
++```curl
+ # Create company account
+ curl https://api.stripe.com/v1/accounts \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "type=custom" \
+-  -d "country=BR" \
+-  -d "business_type=company" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d type=custom \
++  -d country=BR \
++  -d business_type=company \
+   -d "company[structure]=private_company" \
+   -d "company[tax_id]=000000000" \
+   -d "company[name]=Empresa Teste Ltda" \
+@@ -2141,13 +2165,15 @@
+   -d "company[address][state]=SP" \
+   -d "company[address][postal_code]=01310-100" \
+   -d "capabilities[card_payments][requested]=true"
+-
++```
++
++```curl
+ # Create representative with mismatch magic first_name
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}}/persons \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "first_name=mismatch_representative" \
+-  -d "last_name=Silva" \
+-  -d "id_number=000000000" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=mismatch_representative \
++  -d last_name=Silva \
++  -d id_number=000000000 \
+   -d "dob[day]=1" \
+   -d "dob[month]=1" \
+   -d "dob[year]=1901" \
+@@ -2155,8 +2181,8 @@
+   -d "address[city]=São Paulo" \
+   -d "address[state]=SP" \
+   -d "address[postal_code]=01310-100" \
+-  -d "email=rep@example.com" \
+-  -d "political_exposure=none" \
++  --data-urlencode "email=rep@example.com" \
++  -d political_exposure=none \
+   -d "relationship[representative]=true" \
+   -d "relationship[title]=CEO"
+ ```
+@@ -2176,9 +2202,9 @@
+ 
+ The `verification_data_not_found` errors appear because the CNPJ registry returned no UBO data for the test CNPJ. Resolve by submitting the representative declaration:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[representative_declaration][date]=1772226508" \
+   -d "company[representative_declaration][ip]=162.211.155.69"
+ ```
+@@ -2189,13 +2215,13 @@
+ 
+ Use CNPJ `222221003` to trigger the `verification_missing_owners` error. Create an owner with a name matching the CNPJ registry to resolve. You can optionally use the [prefill API](https://docs.stripe.com/connect/upcoming-requirements-updates.md#prefill-owner-and-director-information) (Private preview) to retrieve the expected names.
+ 
+-```shell
++```curl
+ # Create company with magic CNPJ for missing owners
+ curl https://api.stripe.com/v1/accounts \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "type=custom" \
+-  -d "country=BR" \
+-  -d "business_type=company" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d type=custom \
++  -d country=BR \
++  -d business_type=company \
+   -d "company[structure]=private_company" \
+   -d "company[tax_id]=222221003" \
+   -d "company[name]=Empresa Teste Ltda" \
+@@ -2204,13 +2230,15 @@
+   -d "company[address][state]=SP" \
+   -d "company[address][postal_code]=01310-100" \
+   -d "capabilities[card_payments][requested]=true"
+-
++```
++
++```curl
+ # Create owner with name matching the CNPJ registry
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}}/persons \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "first_name=match_representative" \
+-  -d "last_name=match_representative" \
+-  -d "id_number=000000000" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=match_representative \
++  -d last_name=match_representative \
++  -d id_number=000000000 \
+   -d "dob[day]=1" \
+   -d "dob[month]=1" \
+   -d "dob[year]=1901" \
+@@ -2218,14 +2246,16 @@
+   -d "address[city]=São Paulo" \
+   -d "address[state]=SP" \
+   -d "address[postal_code]=01310-100" \
+-  -d "email=owner@example.com" \
+-  -d "political_exposure=none" \
++  --data-urlencode "email=owner@example.com" \
++  -d political_exposure=none \
+   -d "relationship[owner]=true" \
+   -d "relationship[percent_ownership]=26"
+-
++```
++
++```curl
+ # Confirm owners provided
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[owners_provided]=true"
+ ```
+ 
+@@ -2235,13 +2265,13 @@
+ 
+ Use CNPJ `222221003` and create an owner with a non-matching name. After `verification_missing_owners` errors appear, upload a proof of UBO document to resolve.
+ 
+-```shell
++```curl
+ # Create non-matching owner
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}}/persons \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "first_name=Carlos" \
+-  -d "last_name=NonMatch" \
+-  -d "id_number=000000000" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=Carlos \
++  -d last_name=NonMatch \
++  -d id_number=000000000 \
+   -d "dob[day]=1" \
+   -d "dob[month]=1" \
+   -d "dob[year]=1901" \
+@@ -2249,13 +2279,15 @@
+   -d "address[city]=São Paulo" \
+   -d "address[state]=SP" \
+   -d "address[postal_code]=01310-100" \
+-  -d "email=carlos@example.com" \
+-  -d "political_exposure=none" \
++  --data-urlencode "email=carlos@example.com" \
++  -d political_exposure=none \
+   -d "relationship[owner]=true"
+-
++```
++
++```curl
+ # Set owners_provided
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[owners_provided]=true"
+ ```
+ 
+@@ -2276,24 +2308,26 @@
+   -u "{{TEST_SECRET_KEY}}:" \
+   -F "file=@/path/to/ownership_doc.pdf" \
+   -F "purpose=account_requirement"
+-
++```
++
++```curl
+ # Attach to account
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "documents[proof_of_ultimate_beneficial_ownership][files][0]={{FILE_ID}}"
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "documents[proof_of_ultimate_beneficial_ownership][files][]={{FILE_ID}}"
+ ```
+ 
+ ### Test: Fulfill requirements through director waterfall
+ 
+ Use CNPJ `222221004` to trigger the director verification path. Create director persons with names matching the CNPJ registry. You can optionally use the [prefill API](https://docs.stripe.com/connect/upcoming-requirements-updates.md#prefill-owner-and-director-information) (Private preview) to retrieve the expected names.
+ 
+-```shell
++```curl
+ # Create company with magic CNPJ for missing directors
+ curl https://api.stripe.com/v1/accounts \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "type=custom" \
+-  -d "country=BR" \
+-  -d "business_type=company" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d type=custom \
++  -d country=BR \
++  -d business_type=company \
+   -d "company[structure]=private_company" \
+   -d "company[tax_id]=222221004" \
+   -d "company[name]=Empresa Teste Ltda" \
+@@ -2302,13 +2336,15 @@
+   -d "company[address][state]=SP" \
+   -d "company[address][postal_code]=01310-100" \
+   -d "capabilities[card_payments][requested]=true"
+-
++```
++
++```curl
+ # Create director with name matching the CNPJ registry
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}}/persons \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "first_name=match_representative" \
+-  -d "last_name=match_representative" \
+-  -d "id_number=000000000" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d first_name=match_representative \
++  -d last_name=match_representative \
++  -d id_number=000000000 \
+   -d "dob[day]=1" \
+   -d "dob[month]=1" \
+   -d "dob[year]=1901" \
+@@ -2316,13 +2352,15 @@
+   -d "address[city]=São Paulo" \
+   -d "address[state]=SP" \
+   -d "address[postal_code]=01310-100" \
+-  -d "email=director@example.com" \
+-  -d "political_exposure=none" \
++  --data-urlencode "email=director@example.com" \
++  -d political_exposure=none \
+   -d "relationship[director]=true"
+-
++```
++
++```curl
+ # Confirm directors and owners provided
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[directors_provided]=true" \
+   -d "company[owners_provided]=true"
+ ```
+@@ -2333,11 +2371,11 @@
+ 
+ Upload an invalid relationship document to trigger the `verification_document_type_not_supported` error. Then upload a valid document to resolve.
+ 
+-```shell
++```curl
+ # Upload invalid document (use file_relationship_document_invalid magic value)
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "documents[proof_of_ultimate_beneficial_ownership][files][0]=file_relationship_document_invalid"
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "documents[proof_of_ultimate_beneficial_ownership][files][]=file_relationship_document_invalid"
+ ```
+ 
+ Expected errors after evaluation:
+@@ -2352,10 +2390,10 @@
+ 
+ The `verification_missing_owners` errors persist because uploading an invalid document doesn’t resolve the name mismatch. Resolve by uploading a valid document:
+ 
+-```shell
+-curl https://api.stripe.com/v1/accounts/{{ACCT_ID}} \
+-  -u "{{TEST_SECRET_KEY}}:" \
+-  -d "documents[proof_of_ultimate_beneficial_ownership][files][0]=file_relationship_document_success"
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "documents[proof_of_ultimate_beneficial_ownership][files][]=file_relationship_document_success"
+ ```
+ 
+ #### Program - Singapore
+@@ -2465,7 +2503,7 @@
+ The following example shows how to submit the new requirements:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[registration_date][day]=20" \
+   -d "company[registration_date][month]=3" \
+@@ -2536,7 +2574,7 @@
+ Attach company verification document to account.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[verification][document][front]={{FILE_ID}}"
+ ```
+@@ -2587,7 +2625,7 @@
+ Attach constitution document to account.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "documents[company_memorandum_of_association][files][]={{FILE_ID}}"
+ ```
+@@ -2655,7 +2693,7 @@
+ If Stripe has already created or prefilled the [Person](https://docs.stripe.com/api/persons/object.md), update that [Person](https://docs.stripe.com/api/persons/object.md) with the missing fields.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/persons/{{PERSON_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons/{{PERSON_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d nationality=SG \
+   -d "dob[day]=15" \
+@@ -2674,14 +2712,14 @@
+ For private companies, Stripe attempts to identify individuals who own 25% or more of the company from government records. When Stripe identifies owners, list the account’s persons to find the prefilled owner records.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/persons \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ Update each owner with any missing fields returned in the account’s requirements.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/persons/{{PERSON_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons/{{PERSON_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d nationality=SG \
+   -d "dob[day]=15" \
+@@ -2696,7 +2734,7 @@
+ After all required owners are added or updated, set `company.owners_provided=true` if that field appears in the account’s requirements.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[owners_provided]=true"
+ ```
+@@ -2721,7 +2759,7 @@
+ Stripe returns `verification_missing_owners` on `documents.proof_of_ultimate_beneficial_ownership.files`. It can also request missing owner information.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+   -d "company[structure]=private_company" \
+@@ -2752,7 +2790,7 @@
+ Stripe returns `verification_missing_owners` because it couldn’t match the submitted owner to the owners in the sample profile.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+   -d "company[structure]=private_company" \
+@@ -2760,7 +2798,7 @@
+ ```
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/persons \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d first_name=Mismatch \
+   -d last_name=Owner \
+@@ -2778,7 +2816,7 @@
+ ```
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[owners_provided]=true"
+ ```
+@@ -2801,7 +2839,7 @@
+ Use [R01SS0001A](https://docs.stripe.com/connect/testing.md?accounts-namespace=v1#singapore-r01ss0001a) to test director-prefixed requirements for a non-profit.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=non_profit \
+   -d "company[tax_id]=R01SS0001A"
+@@ -2829,7 +2867,7 @@
+ Stripe returns `verification_missing_directors` on `company.directorship_declaration.date` and `company.directorship_declaration.ip`. It can also request missing director information.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+   -d "company[structure]=private_company" \
+@@ -2862,7 +2900,7 @@
+ This returns `verification_directors_mismatch`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+   -d "company[structure]=private_company" \
+@@ -2872,7 +2910,7 @@
+ Create the first non-matching director, then repeat this request two more times with different non-matching director details.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/persons \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d first_name=Mismatch \
+   -d last_name=Director \
+@@ -2888,7 +2926,7 @@
+ ```
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[directors_provided]=true"
+ ```
+@@ -2918,7 +2956,7 @@
+ Stripe requires directors as UBOs when no applicable owners exist. If those directors are missing, UBO verification returns `verification_missing_directors` on `documents.proof_of_ultimate_beneficial_ownership.files`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+   -d "company[structure]=private_company" \
+@@ -2946,7 +2984,7 @@
+ This produces the `documents.proof_of_ultimate_beneficial_ownership.files` requirement and the `information_missing` error.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+   -d "company[structure]=private_company" \
+@@ -2969,7 +3007,7 @@
+ Resolve by uploading a proof of ultimate beneficial ownership document and attaching it to the account:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "documents[proof_of_ultimate_beneficial_ownership][files][]={{FILE_ID}}"
+ ```
+@@ -2981,7 +3019,7 @@
+ This adds `documents.company_memorandum_of_association.files` to `currently_due`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d business_type=company \
+   -d "company[structure]=private_company" \
+@@ -3001,7 +3039,7 @@
+ Resolve by uploading a constitution document and attaching it to the account:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "documents[company_memorandum_of_association][files][]={{FILE_ID}}"
+ ```
+@@ -3042,6 +3080,7 @@
+ - PK
+ - PR
+ - PY
++- SE
+ - UG
+ 
+ ## Choose an integration approach
+@@ -3095,6 +3134,350 @@
+ - For questions about these requirement changes, contact [Stripe Support](https://support.stripe.com).
+ - For API integration questions, see the [Connect documentation](https://docs.stripe.com/connect.md).
+ - To monitor your accounts’ compliance status, use the [Accounts to Review](https://dashboard.stripe.com/connect/accounts/overview) page in your Dashboard.
++
++#### Program - Common Reporting Standard (CRS)
++
++*Last updated: December 21, 2026*
++
++## Collect CRS self-certification for connected accounts
++
++To comply with the [CRS](https://www.oecd.org/en/publications/consolidated-text-of-the-common-reporting-standard-2025_055664b1-en.html), Stripe requires certain tax information from connected accounts with qualifying *Financial Account* (You can use a financial account to store, transfer, convert, or spend funds) or [v1 Issuing](https://docs.stripe.com/issuing/how-issuing-works.md) balances. This update allows eligible connected accounts to self-certify their tax information.
++
++> #### Other verification requirements
++> 
++> CRS self-certification is separate from FATCA certification and other account verification requirements. It doesn’t replace any of them.
++
++CRS requirements affect new and existing accounts in the following countries:
++
++- AU
++- CA
++- EU
++- GB
++
++Use this guide to identify affected accounts, choose how to collect certification, and handle deadlines or corrections. Stripe requests self-certification from eligible connected accounts based on their qualifying stored balances.
++
++Depending on your account configuration, account holders can certify their information in the full or Express Stripe Dashboard, in a supported embedded component, or through a Stripe-hosted form. Stripe plans to provide the ability to build a custom form using the Accounts v2 API.
++
++> #### Platforms using the Accounts v1 API
++> 
++> If you use the Accounts v1 API, you can enable the v2 API and use it with your v1 Accounts. For more information, see [Use the Accounts v2 API in your existing integration](https://docs.stripe.com/connect/accounts-v2/migrate-integration.md).
++
++The following timeline explains the key milestones for these changes. Make sure to update and test your integration early to avoid any issues when the new requirements take effect.
++
++| Date | Milestone |
++| --- | --- |
++| February 2027 | Stripe rolls out [API support for custom integrations](https://docs.stripe.com/connect/upcoming-requirements-updates.md#crs-api). |
++| March 1, 2027 | Affected connected accounts receive updated requirements and can begin providing information. |
++| June 3, 2027 | The deadline to provide the required information for connected accounts that were eligible on March 1. This initial deadline is longer than the standard 90-day deadline. |
++| Ongoing | The deadline to provide the required information for connected accounts that become eligible after March 1 is 90 days after they become eligible. |
++
++We’ll email you reminders about each of the initial milestone dates as they approach.
++
++## Understand which accounts are affected
++
++Stripe requires tax information from accounts whose combined 90-day average of all qualifying balances equals or exceeds 10,000 USD.
++
++This requirement can trigger in less than 90 days based on a theoretical 90 day average. For example, if the daily balance is 20,000 USD, it triggers the requirement after 45 days because the average of 45 days at 0 USD and 45 days at 20,000 USD meets the 10,000 USD threshold. Similarly, a single day with a 900,000 USD balance also meets the threshold.
++
++The following table shows which balances are considered for each product, based on the account country.
++
++| Balance product | Balances included | Regional scope |
++| --- | --- | --- |
++| Financial Accounts | Qualifying storage and savings balances | Eligible accounts in supported markets, including the European Union, the United Kingdom, Canada, and Australia. |
++| v1 Issuing | Available and pending Issuing balances | Eligible accounts in supported European markets, including the United Kingdom. |
++
++The 10,000 USD threshold considers only held balances, not payment or card-spend volume. It doesn’t include payments balances.
++
++When Stripe requires CRS information from an account, we add an `inquiry` requirement to its [requirements](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-requirements) array. The deadline also appears in the [Required actions list](https://docs.stripe.com/connect/dashboard/managing-individual-accounts.md#actions-required) on the connected account’s Details page in your Dashboard.
++
++After the deadline passes, incoming funds pause until the account certifies their information. It doesn’t affect payouts or card spending.
++
++## Identify your integration
++
++The interface you provide to your connected accounts determines whether you need to take action.
++
++- If your connected accounts use the full Stripe Dashboard, Express Dashboard, or [Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components.md), they can receive and respond to notifications of CRS requirements through that interface.
++- For accounts using embedded components, the [notification banner](https://docs.stripe.com/connect/supported-embedded-components/notification-banner.md) component displays any CRS information requests, and the [account onboarding](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md) component allows them to provide and certify requested information. Make sure that your connected accounts can access the account onboarding component after they complete the initial onboarding flow. Test your integration to verify that it’s available to respond to CRS requests.
++- If your connected accounts don’t use any Stripe-hosted Dashboard or supported embedded components, we recommend that you handle CRS information requests with [remediation links](https://docs.stripe.com/connect/upcoming-requirements-updates.md#crs-hosted-link). They provide an account with access to a Stripe-hosted form for providing and certifying the required information. You only need to share the link with the connected account. You can use remediation links for CRS information requests even if you build custom flows to address other account requirements.
++- If your connected accounts don’t use any supported interfaces, and you can’t use remediation links, you can fulfill a CRS information request [using the Accounts v2 API](https://docs.stripe.com/connect/upcoming-requirements-updates.md#crs-api).
++
++The following table summarizes the division of responsibilities for each integration type.
++
++| Your integration | Stripe responsibility | Platform responsibility |
++| --- | --- | --- |
++| Connected accounts use the full Stripe Dashboard or Express Dashboard. | Display the CRS task to eligible accounts; collect the information and certification. | No platform action needed. |
++| Connected accounts use the notification banner and account onboarding embedded components. | Display the CRS task to eligible accounts; collect the information and certification. | Make these components accessible by onboarded connected accounts. |
++| No connected account access to a Stripe Dashboard or embedded components; platform can use remediation links. | Presents a hosted form to collect CRS information and certification. | Identify eligible accounts and share their account-specific links to access the hosted form. |
++| No connected account access to a Stripe Dashboard or embedded components; platform cannot use remediation links. | Validate the information and certification submitted by the platform through the API. | Identify eligible accounts, collect required CRS information and certification, update `Accounts` and `Persons` as needed, and handle any errors or other issues. |
++
++## Identify and track affected connected accounts 
++
++If your connected accounts handle CRS requirements through a Stripe-hosted Dashboard or embedded component, you don’t need to identify and keep track of them. However, you can do so in order to remind affected accounts that might not access those interfaces regularly, or if your application uses or displays their CRS status.
++
++If your connected accounts need to use remediation links or a custom interface to handle CRS requirements, then your platform must manage the process. You need to actively identify affected accounts and prompt them to provide the requested information by the deadline.
++
++### Identify affected connected accounts
++
++You can identify affected connected accounts manually, programmatically, or by listening for events:
++
++- **Manual**: Check the **Actions required** section of their details pages in your Dashboard.
++- **Programmatic**: Retrieve the `Account` and check its `requirements.entries` array using the API.
++- **Webhook**: [Set up a webhook](https://docs.stripe.com/connect/webhooks.md) to listen for `Account` update events. You can listen for [snapshot or thin events](https://docs.stripe.com/events/how-events-work.md#event-formats).
++
++When Stripe requires CRS information from a connected account, we add a requirement to its `Account` object’s `requirements.entries` array. That triggers the following events:
++
++- [account.updated](https://docs.stripe.com/api/events/types.md#event_types-account.updated) (v1 snapshot event)
++- [v1.account.requirements_changed](https://docs.stripe.com/api/v2/core/events/event-types.md#v2_event_types-v1.account.requirements_changed) (v2 thin event)
++- [v2.core.account[requirements].updated](https://docs.stripe.com/api/v2/core/events/event-types.md#v2_event_types-v2.core.account%5Brequirements%5D.updated) (v2 thin event)
++
++### Track connected account responses
++
++Sharing a remediation link or sending an account holder to a custom flow doesn’t guarantee that the account fulfills the requirements. To track their progress, use the same processes as for identifying them.
++
++An account has fulfilled its CRS requirement when the requirement is no longer listed in its **Actions required** section or in its `Account` object’s `requirements.entries` array. Removing the requirement triggers the same events as adding it does.
++
++## Direct connected accounts to a Stripe-hosted form for collecting account information 
++
++If your connected accounts don’t use any Stripe-hosted Dashboard or supported embedded components, you can handle CRS information requests by [providing them with remediation links](https://docs.stripe.com/connect/dashboard/remediation-links.md#generate-remediation-links). Connected accounts can use them to access a Stripe-hosted form for providing and certifying the required information. Stripe handles the collection and certification of information through the form.
++
++Each remediation link is specific to a connected account. To generate one, follow these steps:
++
++1. Open an account’s details page in your platform’s Stripe Dashboard. Any open CRS requirement appears in the **Actions required** section.
++2. Click the CRS requirement to open its details page.
++3. Available remediation paths appear as a button or dropdown menu. Select **Request information** or **Request from account**. If you don’t see one of these options, contact [Stripe support](https://support.stripe.com/).
++4. Copy the generated URL and share it with the connected account.
++
++You can share the URL with the connected account in any way, such as by sending email or including a **Certify tax information** link in your application interface.
++
++If you generate a remediation link for an account that has access to a Stripe-hosted Dashboard, the link takes them to their Dashboard. For accounts with access to embedded components, if they’re logged in and your Connect settings include the notification banner URL, a remediation link takes them to their Notification banner. Otherwise, it takes them to the form for accounts without embedded component access.
++![Stripe-hosted CRS self-certification form in a test account](https://docs.stripecdn.com/1ae4a436182ee3d5377e86d26d42ddd72b46741308350b48f0f644f8b89917d4.png)
++
++Example of the form a connected account sees after opening its remediation link.
++
++## Collect account information using the API 
++
++> #### API availability
++> 
++> Stripe will notify you when we add the CRS self-certification properties to the Accounts v2 API. To access them, you need to use a preview API version.
++
++If your connected accounts don’t use any Stripe-hosted Dashboard or supported embedded components, and you can’t use remediation links, collect CRS information using a custom self-certification form. You need to build and maintain the form using the API.
++
++### Before you begin
++
++Confirm that you can retrieve and update your connected accounts using the [Accounts v2](https://docs.stripe.com/api/v2/core/accounts.md) and [Persons v2](https://docs.stripe.com/api/v2/core/persons.md) APIs, including accounts with v1 Issuing balances.
++
++Update your integration to identify and track affected accounts, as described in [Identify and track affected connected accounts](https://docs.stripe.com/connect/upcoming-requirements-updates.md#identify-and-track).
++
++### Retrieve outstanding requirements
++
++When you identify an affected connected account, [retrieve the Account](https://docs.stripe.com/api/v2/core/accounts/retrieve.md) with `identity` and `requirements` [included](https://docs.stripe.com/api/include_dependent_response_values.md). Check the CRS requirement in the `requirements.entries` array to identify outstanding information, validation errors, who needs to act, deadlines, and affected capabilities.
++
++Keep a connected account’s status current by retrieving the `Account` and checking its requirements when the connected account user accesses your CRS self-certification flow and when you receive `Account` update events.
++
++### Collect CRS self-certification information
++
++Build a custom form to collect the connected account’s CRS information and save it to their `Account` or `Person` objects. Start by collecting its classification, identity, and location information, because certain other information is only required for certain classifications. We recommend prefilling most available information so the account holder can confirm it instead of entering it again. Let them correct prefilled answers and add any missing information.
++
++> #### Protect connected account information
++> 
++> Never include sensitive information such as full TINs, dates and places of birth, and signer IP addresses in application logs.
++
++#### Step 1: Confirm or collect CRS classification
++
++Ask the account holder to confirm or update their CRS classification, then store it in the `identity.tax_forms.crs.crs_status` property of the `Account` object. Update the property even if they confirm the existing value.
++
++Stripe prefills `crs_status` when we can reasonably infer the account’s classification using existing information. If `identity.tax_forms.crs.classification_source` is `inferred_sae`, the account holder hasn’t confirmed the Stripe-prefilled classification.
++
++| Classification | `crs_status` value |
++| --- | --- |
++| Individual | `individual` |
++| Active non-financial entity | `active_nfe_other` |
++| Financial institution | `financial_institution` |
++| Passive non-financial entity | `passive_nfe` |
++| Investment entity managed by another financial institution | `investment_entity_managed_by_another_fi` |
++
++To help account holders choose their classification, refer to the [CRS self-certification support article](https://support.stripe.com/questions/common-reporting-standard-%28crs%29-self-certification).
++![CRS self-certification form showing the tax classification selector](https://docs.stripecdn.com/dee0e5de0e5384534b08f1257a8f6ea7ff0193dc47614536183b31242b223d8d.png)
++
++Example of how to display the tax classification question.
++
++#### Step 2: Confirm or collect identity and tax information
++
++You can prefill the legal name and address values, if available. Don’t prefill the tax residence and tax identification values.
++
++| Information | `Account` properties | Form instructions |
++| --- | --- | --- |
++| Business legal name and address | - `identity.business_details.registered_name` - `identity.business_details.address` | Show the registered name, not the display name. |
++| Individual legal name and residential address | - `identity.individual.given_name` - `identity.individual.surname` - `identity.individual.address` |  |
++| Mailing address (optional) | One of the following: - `identity.business_details.address` - `identity.individual.address` - Entry in `identity.business_details.additional_addresses` - Entry in `identity.individual.additional_addresses` | If the `additional_addresses` array includes an entry with the `purpose` set to `mailing`, you can prefill that address. Otherwise, you can prefill the legal address. If the account holder enters a mailing address that differs from the legal address, store it in the appropriate `additional_addresses` array with a `purpose` of `mailing`. |
++| Countries of tax residence | `country` in `identity.tax_residencies` (for an `Account`) or `tax_residencies` (for a `Person`) array entries | Don’t prefill any values, regardless of existing information or its sources. Ask the account holder to select every country where they’re a tax resident. Require at least one country and let them add every country that applies. |
++| Tax identification number (TIN) or reason for not having one | One of the following in each `identity.tax_residencies` or `tax_residencies` array entry: - `tin` - `no_tin_reason` and (if `no_tin_reason` is `unable_to_obtain`) `no_tin_reason_explanation` | Don’t prefill any values, regardless of existing information or its sources. For each country the account holder selected, ask them to enter their TIN or select the reason they don’t have one. If they choose `unable_to_obtain`, ask them to enter an explanation (up to 500 characters) and store it in `no_tin_reason_explanation`. |
++
++Each entry in `identity.tax_residencies` or `tax_residencies` must have a `country` and either a `tin` or a `no_tin_reason`, whether for a business or an individual. Valid values for `no_tin_reason` are `jurisdiction_does_not_issue`, `not_required_to_obtain`, and `unable_to_obtain`. If `no_tin_reason` is `unable_to_obtain`, the entry must also have a non-null `no_tin_reason_explanation`.
++
++To help your connected accounts provide the right information, see the OECD’s jurisdiction-specific guidance on [tax residency rules](https://www.oecd.org/en/networks/global-forum-tax-transparency/resources/aeoi-implementation-portal/tax-residency.html) and [TIN rules](https://www.oecd.org/en/networks/global-forum-tax-transparency/resources/aeoi-implementation-portal/tax-identification-numbers.html).
++
++When you update the [Account](https://docs.stripe.com/api/v2/core/accounts/update.md) or [Person](https://docs.stripe.com/api/v2/core/persons/update.md), providing `identity.tax_residencies` or `tax_residencies` replaces any existing entries. If you include it, include all current entries and all of their values. If there are no changes, you can omit the tax residencies array from the update request.
++
++The following example illustrates updating the account holder’s CRS classification and tax residence. This company confirmed its classification as an active non-financial entity, selected the UK as its only country of tax residence, and entered its UK TIN as a 10-digit [Unique Taxpayer Reference](https://www.gov.uk/find-utr-number). (The value shown here is an example, not a test trigger).
++
++```bash
++curl --request POST "https://api.stripe.com/v2/core/accounts/${CONNECTED_ACCOUNT_ID}" \
++  --header "Authorization: Bearer ${STRIPE_SECRET_KEY}" \
++  --header "Stripe-Version: ${CRS_PREVIEW_VERSION}" \
++  --header 'Content-Type: application/json' \
++  --data '{
++    "identity": {
++      "tax_forms": {
++        "crs": {
++          "crs_status": "active_nfe_other"
++        }
++      },
++      "tax_residencies": [
++        {
++          "country": "GB",
++          "tin": "1234567890"
++        }
++      ]
++    },
++    "include": ["requirements"]
++  }'
++```
++![Tax residence form with a country selector and a question about a tax identification number](https://docs.stripecdn.com/ea0b3e3538b6a46317aa7938fb3d59175c0aa203068483a4287998260350b98a.png)
++
++Example of how to collect multiple tax residences and tax identification numbers.
++
++#### Step 3: Classification-specific information
++
++The following table describes the additional information that you need to collect or confirm for connected accounts that have certain classifications.
++
++| Classification | Additional required information |
++| --- | --- |
++| Individual (`individual`) for an `Account` object | - `identity.individual.date_of_birth` - `country` and either `city` or `town` from the `identity.individual.additional_addresses` entry with `purpose` set to `birthplace` (not required when the individual’s only tax residence is Australia, Canada, or the UK) |
++| Individual (`individual`) for a `Person` object | - `date_of_birth` - `country` and either `city` or `town` from the `additional_addresses` entry with `purpose` set to `birthplace` (not required when the individual’s only tax residence is Australia, Canada, or the UK) |
++| Active non-financial entity (`active_nfe_other`) | N/A |
++| Financial institution (`financial_institution`) | N/A |
++| Passive non-financial entity (`passive_nfe`) | Details of all controlling persons, as described below. |
++| Investment entity managed by another financial institution (`investment_entity_managed_by_another_fi`) | Details of all controlling persons, as described below. |
++
++When the classification requires controlling person information, collect every applicable controlling person. You must include at least one. Each controlling person requires all relevant CRS information on the associated `Person` object (not the `Account` object):
++
++- `given_name`
++- `surname`
++- `address`
++- `additional_addresses` entry with the `purpose` set to `mailing` (if different from the legal address)
++- `relationship`
++- `tax_residencies`
++- `date_of_birth`
++- `country` and either `city` or `town` in the `additional_addresses` entry with `purpose` set to `birthplace` (not required when the individual’s only tax residence is Australia, Canada, or the UK)
++
++Where appropriate, you can reuse an attached `Person` and prefill available name, address, date of birth, and birthplace information. Always ask the account holder to enter each person’s role and all of their tax residences.
++
++Always include a person’s birthplace or ask the account holder to confirm that that person doesn’t require it.
++
++For owners, use `relationship.owner` and `relationship.percent_ownership`. CRS also adds a number of new relationship types:
++
++- For companies:
++  - `senior_managing_official`
++  - `control_by_other_means`
++- For trusts:
++  - `settlor`
++  - `trustee`
++  - `protector`
++  - `beneficiary`
++  - `other_trust_controller`
++
++The following example illustrates updating a `Person` to record control by other means and one declared tax residence.
++
++```json
++{
++  "relationship": {
++    "control_by_other_means": true
++  },
++  "tax_residencies": [
++    {
++      "country": "GB",
++      "tin": "QQ123456C"
++    }
++  ]
++}
++```
++
++#### Step 4: Collect CRS attestation
++
++Before presenting the certification, verify that all required information has been provided.
++
++Show the signer the connected account’s complete CRS information and the approved certification text. Let them correct any information before signing. Update the `Account` with the attestation only after the signer confirms the information and signs the certification.
++
++Make a single update request, providing `signature_name`, `date`, and `ip` in the `identity.attestations.tax_forms.crs` parameter. Use the name the signer provided, and get the date and their IP address from the signing event metadata. If you don’t provide all three values, the update returns an error.
++
++The following payload example illustrates a CRS attestation.
++
++```json
++{
++  "identity": {
++    "attestations": {
++      "tax_forms": {
++        "crs": {
++          "signature_name": "Jenny Rosen",
++          "date": "2026-11-12T19:00:00Z",
++          "ip": "192.0.2.1"
++        }
++      }
++    }
++  },
++  "include": ["requirements"]
++}
++```
++![CRS self-certification form showing the tax classification selector](https://docs.stripecdn.com/2cce844d16a11f403bcfb4e1ca92b6e4d90e020c35c1174798675aff1786626e.png)
++
++Example of how to display the crs attestation.
++
++### Handle validation and completion
++
++If the update includes any invalid values, Stripe returns a 400 error that includes each invalid property. However, the response doesn’t identify missing CRS information. If the update doesn’t remove the connected account’s open CRS requirement, and no information is invalid, you need to determine which, if any, information is missing.
++
++A successful update or a saved classification doesn’t mean certification is complete. To verify that certification is complete, check that the requirement is gone from the `requirements.entries` array on the `Account`.
++
++Other reviews requested by Stripe can have similar `inquiry` requirements, so make sure to track the specific requirement associated with the CRS request.
++
++### Test your API integration
++
++Use a test account enrolled in the preview to test the following cases for each account configuration you support. You can send and update CRS information at any time, even if Stripe hasn’t requested certification for the account:
++
++- Every classification, including confirmation or correction of an inferred classification.
++- Multiple tax residences, TIN submission, each no-TIN reason, and missing explanations.
++- Retrieval of completed tax residences without exposing TINs or incorrectly requesting them again.
++- Individual birth information and applicable exemptions.
++- Controlling-person relationships, identity information, and tax residences.
++- Partial information saved without attestation, complete attestation metadata, and rejected incomplete metadata.
++- Outstanding and resolved requirements, account-specific deadlines, and confirmed product-specific restrictions and recovery.
++
++## Deadlines and account restrictions
++
++The deadline for each CRS information requirement is 90 days after Stripe initially requests it. Always use the deadline on the requirement rather than trying to calculate it from an account’s onboarding date or balances.
++
++The following table describes the restrictions on connected accounts that fail to meet a CRS information requirement deadline.
++
++| Product | Restrictions after deadline |
++| --- | --- |
++| Financial Accounts | Incoming money into the Financial Account pauses. Existing funds can still be paid out or transferred out. |
++| v1 Issuing balances | Top-ups and transfers from the Payments balance into the Issuing balance pause. Cards can still be used for purchases. |
++
++CRS-related restrictions don’t affect charges or payouts from Payments balances. However, other restrictions can still apply.
++
++Regardless of how your platform handles CRS requirements, make sure that you allow connected accounts to complete certification after their deadline. Completing certification removes the associated restrictions.
++
++If your platform sends reminders or explains restrictions, refer to each account’s requested information and confirmed product-specific consequences.
++
++## Correct certified information
++
++If an account holder reports incorrect information or changed circumstances, confirm their information, then contact [Stripe support](https://support.stripe.com/) for help with the correction. Updating the information doesn’t automatically replace the certification.
++
++Changing certified information through the API has the following effects:
++
++- Changing the CRS classification from Passive NFE or Investment Entity clears all affected Persons’ CRS roles and tax residences, while preserving ordinary ownership properties.
++- Changes to attested CRS information for a connected account invalidates the CRS attestations on all `Accounts` that share its identity information.
+ 
+ #### Program - US
+ 
+@@ -3174,7 +3557,7 @@
+ 
+ ### How we prefill statement descriptors and statement descriptor prefixes
+ 
+-If not provided, the statement descriptor is prefilled using the following supplied fields (in this order): [business_profile.name](https://docs.stripe.com/api/accounts/object.md#account_object-business_profile-name) (“doing business as”), [business_profile.url](https://docs.stripe.com/api/accounts/object.md#account_object-business_profile-url), the legal entity name (either [individual.first_name](https://docs.stripe.com/api/accounts/object.md#account_object-individual-first_name) + [individual.last_name](https://docs.stripe.com/api/accounts/object.md#account_object-individual-last_name) or [company.name](https://docs.stripe.com/api/accounts/object.md#account_object-company-name))`. In addition, if the statement descriptor prefix isn’t provided, it’s prefilled from the first 10 characters of the statement descriptor.
++If not provided, the statement descriptor is prefilled using the following supplied fields (in this order): [business_profile.name](https://docs.stripe.com/api/accounts/object.md#account_object-business_profile-name) (“doing business as”), [business_profile.url](https://docs.stripe.com/api/accounts/object.md#account_object-business_profile-url), the legal entity name (either [individual.first_name](https://docs.stripe.com/api/accounts/object.md#account_object-individual-first_name) + [individual.last_name](https://docs.stripe.com/api/accounts/object.md#account_object-individual-last_name) or [company.name](https://docs.stripe.com/api/accounts/object.md#account_object-company-name)). In addition, if the statement descriptor prefix isn’t provided, it’s prefilled from the first 10 characters of the statement descriptor.
+ 
+ ## See also
+ 

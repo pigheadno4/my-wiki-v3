@@ -1,0 +1,355 @@
+{
+  "source/1/checks.json": {
+    "job": "S3252",
+    "stage": "source",
+    "raw_sha256": "8fad2c778073dd554429ecca8bf1809290c39aaf9986ec5eba36e9b7677b6362",
+    "result_sha256": "c62570bdeb2648d7099e4829f6d8d707bd6f3d12f8cd64544b87a845c997ef71",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3252",
+    "receipt": "ab663d20a9722eb3d76249fb3ae9ce39a5e3afe583d160767909e9c9887d5c2c",
+    "cues": "0ebb07dcc566f6bfc674a7b234b82a24a083a7526c268e4b3fe4d027ef17a7bd",
+    "findings": [],
+    "seconds": 0.0007147081196308136
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "1087e702da23c268348ed68e8b0dce97960255482aa1294f3566900802f3abbd",
+    "initial": {
+      "attempt": 1,
+      "job": "S3252",
+      "receipt": "ab663d20a9722eb3d76249fb3ae9ce39a5e3afe583d160767909e9c9887d5c2c",
+      "cues": "0ebb07dcc566f6bfc674a7b234b82a24a083a7526c268e4b3fe4d027ef17a7bd",
+      "findings": [],
+      "seconds": 0.0007607911247760057
+    },
+    "clock": 1821126.799120875
+  },
+  "source/1/input.json": {
+    "job_id": "S3252",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-credit-obligation-adjustments.md",
+    "canonical_url": "https://docs.stripe.com/issuing/credit/manage-account-obligations/obligations-transactions-adjustments",
+    "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29.md",
+    "raw_sha256": "8fad2c778073dd554429ecca8bf1809290c39aaf9986ec5eba36e9b7677b6362",
+    "concept": "stripe-issuing",
+    "source_baseline": "2b27ae4aa332ee109c72edf3ac62c9355a6bfcb2a93a09b32dabb8a7b879208f",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3252",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Obligation amounts, transactions, and adjustments\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/manage-account-obligations/obligations-transactions-adjustments\"\nraw_files:\n  - \"stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29.md\"\n  - \"stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, funding-obligations, credit-ledger]\n---\n\n## December 29, 2026 · Obligation amounts, transactions, and adjustments\n\nA platform can record off-card adjustments against a connected account’s `FundingObligation` without moving funds. Credits reduce the amount owed and increase available credit, while debits increase the amount owed and decrease available credit.\n\nStripe automatically creates a credit ledger for users onboarded to Charge Card. The December examples use `2026-12-16.preview` with `issuing_credit_beta=v1` and the connected account’s `Stripe-Account` header.\n\n- Confirm a credit adjustment by checking `amount_outstanding` through retrieval or `issuing_funding_obligation.updated`.\n- Use `credit_ledger_entries` filtered by `funding_obligation` for a consolidated statement. If you make no ledger adjustments, you can list Issuing transactions using `funding_obligation_for_account`.\n\nOn November 7, 2026, the example showed a 20 USD debit raising available credit from 950 USD to 970 USD, contrary to the debit rule (lines 62–68, 72, 80–81). On December 29, 2026, the example shows 930 USD, resolving that discrepancy. Both examples raise the obligation from 50 USD to 70 USD and describe book transfers only (December lines 62, 66, 74–75). The example API version changed from `2026-10-28.preview` to `2026-12-16.preview`, and account and obligation placeholders were reformatted. The beta flag and request fields stayed the same (November lines 90–97, 110 and December lines 84–91, 104).\n\nEvidence — [[raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29|Obligation amounts, transactions, and adjustments, December 29]] · Lines 9–49 for obligation lookup, 62–91 for adjustment effects and creation, 109–143 for adjustment listing and confirmation, 145–207 for statement options and 239–245 for webhook triggers.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes FundingObligation readback and off-card ledger adjustments for connected accounts using the Issuing Credit beta. Its v1 examples send the connected account’s `Stripe-Account` header and `2026-10-28.preview` with `issuing_credit_beta=v1`. It says there is at most one pending obligation per connected account. Its current-period List example uses `limit=1` and shows a finalized `unpaid` item, and its separate past-due example sends `status=past_due`. See [[source-stripe-issuing-credit-manage-account-obligations#Status and lookup|obligation lifecycle and lookup]] (adjustments guide raw lines 5–50).\n\n## Record off-card adjustments\n\nCredit adjustments reduce what the connected account owes and increase available credit. The guide’s general debit description says debits increase the amount owed and decrease available credit. These adjustments are book entries with no funds moved by recording them. The example’s debit correction increases the obligation from USD 50 to USD 70 and also shows available credit rising from USD 950 to USD 970. The capture leaves this difference from the stated debit direction unresolved (raw lines 52–85).\n\nThe example creates an adjustment on `/v1/issuing/credit_ledger_adjustments` with `amount_type`, amount, currency, reason, and the obligation ID. List adjustments in the connected-account context and filter by `funding_obligation`. Confirm `amount_outstanding` on the related FundingObligation through Retrieve or `issuing_funding_obligation.updated`. See [[source-stripe-issuing-credit-available-credit|the separate Credit Ledger available-credit readback]] (adjustments guide raw lines 83–149).\n\n## Statement activity and events\n\nUse `credit_ledger_entries` with the obligation ID and pagination to assemble a statement spanning authorizations, cleared card transactions, repayments, and off-card entries. The example distinguishes source types `issuing_transaction` and `issuing_credit_ledger_adjustment`. If no ledger adjustments are used, the guide also shows the ordinary [[raw/stripe-api-issuing-transactions-list-2026-11-07|Issuing Transaction List]] filtered by `funding_obligation_for_account`. See [[source-stripe-api-issuing-transactions-object#Links and optional fields|generic Transaction object links]] and [[stripe-issuing#Authorizations and transactions]] (adjustments guide raw lines 151–243).\n\nThe guide names `issuing_funding_obligation.created` for new period obligations, `issuing_funding_obligation.updated` for obligation status, amount, or repayment changes, and `issuing_credit_ledger_adjustment.created` for new adjustments (raw lines 245–251).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29|December 29, 2026 · Obligation amounts, transactions, and adjustments]]\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Debit adjustments *increase* the amount owed to you by a connected account. They *decrease* the connected account’s available credit.",
+        "location": "L62"
+      },
+      {
+        "text": "All amounts and value changes reflected in this table are book transfers only. No real funds are moved during this process.",
+        "location": "L66"
+      },
+      {
+        "text": "To correct the statement credit, Gymbox reports a 20 USD debit adjustment to Barbell’s obligations. | 0 USD | 70 USD | 930 USD | 9,890 USD |",
+        "location": "L75"
+      },
+      {
+        "text": "To confirm that the `amount_outstanding` on the corresponding `FundingObligation` was reduced by the amount of the credit adjustment, retrieve the FundingObligation or listen to the `issuing_funding_obligation.updated` webhook.",
+        "location": "L143"
+      },
+      {
+        "text": "into a single statement, call the `credit_ledger_entries` endpoint.",
+        "location": "L147"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3252-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-credit-obligation-adjustments#December 29, 2026 · Obligation amounts, transactions, and adjustments|Obligation amounts, transactions, and adjustments]] — December 2026 Stripe Issuing Credit preview guide for platforms recording connected-account obligation adjustments and combining card and off-card activity in a statement.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29.md",
+    "raw_sha256": "8fad2c778073dd554429ecca8bf1809290c39aaf9986ec5eba36e9b7677b6362",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3252",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing dated route at line 178 remains accurate. Both captures support the source and standalone answers. November lines 62–68, 72 and 80–81 and December lines 62, 66 and 74–75 establish the unchanged debit rule and book-transfer limitation. December corrects the example’s available credit from 970 USD to 930 USD while retaining the 70 USD obligation. The preview version and placeholder edits establish no new requirement. The platform role, Charge Card onboarding, credit confirmation and conditional transaction-list alternative are correctly scoped. All five quotes match their current locators. The proposed reciprocal caption and destination are grounded. Independent review found no material issues beyond the historical discrepancy already addressed.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3252-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:19:45+00:00",
+    "job": "S3252",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8671cc0f0011448fc09afc946db3c4319163640f98773f8d1d9f1744b32db627",
+    "deadline": 165,
+    "bytes": 64702,
+    "thread_sha256": "2bf62fd7a3feb93cea4c3a5d0f833fa1795dd816585efe2bfca95b8af7d50b4f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23950,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 220,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:59+00:00",
+    "elapsed": 13.627176709007472,
+    "answer": "3dbfb20b9b274b85fa93b1f54f9cf4c51ae5c10c882a612031bc814e5e27fea7"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:19:45+00:00",
+    "job": "S3252",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8671cc0f0011448fc09afc946db3c4319163640f98773f8d1d9f1744b32db627",
+    "deadline": 165,
+    "bytes": 64702,
+    "thread_sha256": "2bf62fd7a3feb93cea4c3a5d0f833fa1795dd816585efe2bfca95b8af7d50b4f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23950,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 220,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:59+00:00",
+    "elapsed": 13.627176709007472,
+    "answer": "3dbfb20b9b274b85fa93b1f54f9cf4c51ae5c10c882a612031bc814e5e27fea7"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3252",
+    "attempt": 1,
+    "at": "2026-12-30T11:19:59+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "47e591a4d96eca792daad0274e3c39f3574f24a8350adc725e4d9bdad54f56c7",
+    "review": "3dbfb20b9b274b85fa93b1f54f9cf4c51ae5c10c882a612031bc814e5e27fea7",
+    "reason": "Topic clear. The existing dated route at line 178 remains accurate. Both captures support the source and standalone answers. November lines 62–68, 72 and 80–81 and December lines 62, 66 and 74–75 establish the unchanged debit rule and book-transfer limitation. December corrects the example’s available credit from 970 USD to 930 USD while retaining the 70 USD obligation. The preview version and placeholder edits establish no new requirement. The platform role, Charge Card onboarding, credit confirmation and conditional transaction-list alternative are correctly scoped. All five quotes match their current locators. The proposed reciprocal caption and destination are grounded. Independent review found no material issues beyond the historical discrepancy already addressed.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 62,
+        "text": "Debit adjustments *increase* the amount owed to you by a connected account. They *decrease* the connected account’s available credit."
+      },
+      {
+        "line": 66,
+        "text": "All amounts and value changes reflected in this table are book transfers only. No real funds are moved during this process."
+      },
+      {
+        "line": 75,
+        "text": "To correct the statement credit, Gymbox reports a 20 USD debit adjustment to Barbell’s obligations. | 0 USD | 70 USD | 930 USD | 9,890 USD |"
+      },
+      {
+        "line": 143,
+        "text": "To confirm that the `amount_outstanding` on the corresponding `FundingObligation` was reduced by the amount of the credit adjustment, retrieve the FundingObligation or listen to the `issuing_funding_obligation.updated` webhook."
+      },
+      {
+        "line": 147,
+        "text": "into a single statement, call the `credit_ledger_entries` endpoint."
+      }
+    ],
+    "summary": "A platform can record off-card adjustments against a connected account’s `FundingObligation` without moving funds. Credits reduce the amount owed and increase available credit, while debits increase the amount owed and decrease available credit.",
+    "details": "Stripe automatically creates a credit ledger for users onboarded to Charge Card. The December examples use `2026-12-16.preview` with `issuing_credit_beta=v1` and the connected account’s `Stripe-Account` header.\n\n- Confirm a credit adjustment by checking `amount_outstanding` through retrieval or `issuing_funding_obligation.updated`.\n- Use `credit_ledger_entries` filtered by `funding_obligation` for a consolidated statement. If you make no ledger adjustments, you can list Issuing transactions using `funding_obligation_for_account`.",
+    "change": "On November 7, 2026, the example showed a 20 USD debit raising available credit from 950 USD to 970 USD, contrary to the debit rule (lines 62–68, 72, 80–81). On December 29, 2026, the example shows 930 USD, resolving that discrepancy. Both examples raise the obligation from 50 USD to 70 USD and describe book transfers only (December lines 62, 66, 74–75). The example API version changed from `2026-10-28.preview` to `2026-12-16.preview`, and account and obligation placeholders were reformatted. The beta flag and request fields stayed the same (November lines 90–97, 110 and December lines 84–91, 104).",
+    "locator": "Lines 9–49 for obligation lookup, 62–91 for adjustment effects and creation, 109–143 for adjustment listing and confirmation, 145–207 for statement options and 239–245 for webhook triggers.",
+    "caption": "December 2026 Stripe Issuing Credit preview guide for platforms recording connected-account obligation adjustments and combining card and off-card activity in a statement.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 Issuing Credit guide, Stripe automatically creates a ledger for users onboarded to Charge Card. The platform records an off-card adjustment against the connected account’s `FundingObligation` using `credit_ledger_adjustments`. The examples use `2026-12-16.preview` with `issuing_credit_beta=v1` and `Stripe-Account` (lines 79–91). A credit reduces debt and increases available credit, while a debit does the reverse. The illustrated entries move no real funds (lines 62–75). Confirm the credit reduction in `amount_outstanding` by retrieving the obligation or monitoring `issuing_funding_obligation.updated` (line 143). For combined activity use `credit_ledger_entries` with `funding_obligation`. The transaction-list alternative using `funding_obligation_for_account` applies when the platform makes no ledger adjustments (lines 147–156, 198–207).",
+      "On November 7, 2026, the platform’s 20 USD debit correction showed the connected account’s available credit rising from 950 USD to 970 USD, despite the stated rule that a debit decreases it (lines 62–68, 80–81). On December 29, 2026, the example instead shows a decrease to 930 USD (lines 62, 74–75). Both captures show the obligation increasing from 50 USD to 70 USD and describe book transfers with no real funds moved (November lines 72, 80–81 and December lines 66, 74–75). The request examples changed from `2026-10-28.preview` to `2026-12-16.preview` and revised identifier placeholders, retaining `issuing_credit_beta=v1`, the connected-account header and the same adjustment fields (November lines 90–97, 110 and December lines 84–91, 104). These edits resolve the example discrepancy without documenting a new debit rule or a mandatory version migration."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:19:09+00:00",
+    "job": "S3252",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "86945227d239341f4b07faab87720fbf0db243da140e19e76bb56e7e713ca24f",
+    "deadline": 165,
+    "bytes": 55613,
+    "thread_sha256": "fb279243b1ac7e394bbb1678377729426b3d818853b22a4669ace3c1f7c0fbf5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21725,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1025,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:45+00:00",
+    "elapsed": 36.60822308296338,
+    "answer": "1087e702da23c268348ed68e8b0dce97960255482aa1294f3566900802f3abbd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:19:09+00:00",
+    "job": "S3252",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "86945227d239341f4b07faab87720fbf0db243da140e19e76bb56e7e713ca24f",
+    "deadline": 165,
+    "bytes": 55613,
+    "thread_sha256": "fb279243b1ac7e394bbb1678377729426b3d818853b22a4669ace3c1f7c0fbf5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21725,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1025,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:45+00:00",
+    "elapsed": 36.60822308296338,
+    "answer": "1087e702da23c268348ed68e8b0dce97960255482aa1294f3566900802f3abbd"
+  },
+  "source/approved.json": {
+    "job": "S3252",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3252",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Obligation amounts, transactions, and adjustments\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/manage-account-obligations/obligations-transactions-adjustments\"\nraw_files:\n  - \"stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29.md\"\n  - \"stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, funding-obligations, credit-ledger]\n---\n\n## December 29, 2026 · Obligation amounts, transactions, and adjustments\n\nA platform can record off-card adjustments against a connected account’s `FundingObligation` without moving funds. Credits reduce the amount owed and increase available credit, while debits increase the amount owed and decrease available credit.\n\nStripe automatically creates a credit ledger for users onboarded to Charge Card. The December examples use `2026-12-16.preview` with `issuing_credit_beta=v1` and the connected account’s `Stripe-Account` header.\n\n- Confirm a credit adjustment by checking `amount_outstanding` through retrieval or `issuing_funding_obligation.updated`.\n- Use `credit_ledger_entries` filtered by `funding_obligation` for a consolidated statement. If you make no ledger adjustments, you can list Issuing transactions using `funding_obligation_for_account`.\n\nOn November 7, 2026, the example showed a 20 USD debit raising available credit from 950 USD to 970 USD, contrary to the debit rule (lines 62–68, 72, 80–81). On December 29, 2026, the example shows 930 USD, resolving that discrepancy. Both examples raise the obligation from 50 USD to 70 USD and describe book transfers only (December lines 62, 66, 74–75). The example API version changed from `2026-10-28.preview` to `2026-12-16.preview`, and account and obligation placeholders were reformatted. The beta flag and request fields stayed the same (November lines 90–97, 110 and December lines 84–91, 104).\n\nEvidence — [[raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29|Obligation amounts, transactions, and adjustments, December 29]] · Lines 9–49 for obligation lookup, 62–91 for adjustment effects and creation, 109–143 for adjustment listing and confirmation, 145–207 for statement options and 239–245 for webhook triggers.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes FundingObligation readback and off-card ledger adjustments for connected accounts using the Issuing Credit beta. Its v1 examples send the connected account’s `Stripe-Account` header and `2026-10-28.preview` with `issuing_credit_beta=v1`. It says there is at most one pending obligation per connected account. Its current-period List example uses `limit=1` and shows a finalized `unpaid` item, and its separate past-due example sends `status=past_due`. See [[source-stripe-issuing-credit-manage-account-obligations#Status and lookup|obligation lifecycle and lookup]] (adjustments guide raw lines 5–50).\n\n## Record off-card adjustments\n\nCredit adjustments reduce what the connected account owes and increase available credit. The guide’s general debit description says debits increase the amount owed and decrease available credit. These adjustments are book entries with no funds moved by recording them. The example’s debit correction increases the obligation from USD 50 to USD 70 and also shows available credit rising from USD 950 to USD 970. The capture leaves this difference from the stated debit direction unresolved (raw lines 52–85).\n\nThe example creates an adjustment on `/v1/issuing/credit_ledger_adjustments` with `amount_type`, amount, currency, reason, and the obligation ID. List adjustments in the connected-account context and filter by `funding_obligation`. Confirm `amount_outstanding` on the related FundingObligation through Retrieve or `issuing_funding_obligation.updated`. See [[source-stripe-issuing-credit-available-credit|the separate Credit Ledger available-credit readback]] (adjustments guide raw lines 83–149).\n\n## Statement activity and events\n\nUse `credit_ledger_entries` with the obligation ID and pagination to assemble a statement spanning authorizations, cleared card transactions, repayments, and off-card entries. The example distinguishes source types `issuing_transaction` and `issuing_credit_ledger_adjustment`. If no ledger adjustments are used, the guide also shows the ordinary [[raw/stripe-api-issuing-transactions-list-2026-11-07|Issuing Transaction List]] filtered by `funding_obligation_for_account`. See [[source-stripe-api-issuing-transactions-object#Links and optional fields|generic Transaction object links]] and [[stripe-issuing#Authorizations and transactions]] (adjustments guide raw lines 151–243).\n\nThe guide names `issuing_funding_obligation.created` for new period obligations, `issuing_funding_obligation.updated` for obligation status, amount, or repayment changes, and `issuing_credit_ledger_adjustment.created` for new adjustments (raw lines 245–251).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29|December 29, 2026 · Obligation amounts, transactions, and adjustments]]\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Debit adjustments *increase* the amount owed to you by a connected account. They *decrease* the connected account’s available credit.",
+          "location": "L62"
+        },
+        {
+          "text": "All amounts and value changes reflected in this table are book transfers only. No real funds are moved during this process.",
+          "location": "L66"
+        },
+        {
+          "text": "To correct the statement credit, Gymbox reports a 20 USD debit adjustment to Barbell’s obligations. | 0 USD | 70 USD | 930 USD | 9,890 USD |",
+          "location": "L75"
+        },
+        {
+          "text": "To confirm that the `amount_outstanding` on the corresponding `FundingObligation` was reduced by the amount of the credit adjustment, retrieve the FundingObligation or listen to the `issuing_funding_obligation.updated` webhook.",
+          "location": "L143"
+        },
+        {
+          "text": "into a single statement, call the `credit_ledger_entries` endpoint.",
+          "location": "L147"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3252-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-credit-obligation-adjustments#December 29, 2026 · Obligation amounts, transactions, and adjustments|Obligation amounts, transactions, and adjustments]] — December 2026 Stripe Issuing Credit preview guide for platforms recording connected-account obligation adjustments and combining card and off-card activity in a statement.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-obligations-transactions-adjustments-2026-12-29.md",
+      "raw_sha256": "8fad2c778073dd554429ecca8bf1809290c39aaf9986ec5eba36e9b7677b6362",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 62,
+          "text": "Debit adjustments *increase* the amount owed to you by a connected account. They *decrease* the connected account’s available credit."
+        },
+        {
+          "line": 66,
+          "text": "All amounts and value changes reflected in this table are book transfers only. No real funds are moved during this process."
+        },
+        {
+          "line": 75,
+          "text": "To correct the statement credit, Gymbox reports a 20 USD debit adjustment to Barbell’s obligations. | 0 USD | 70 USD | 930 USD | 9,890 USD |"
+        },
+        {
+          "line": 143,
+          "text": "To confirm that the `amount_outstanding` on the corresponding `FundingObligation` was reduced by the amount of the credit adjustment, retrieve the FundingObligation or listen to the `issuing_funding_obligation.updated` webhook."
+        },
+        {
+          "line": 147,
+          "text": "into a single statement, call the `credit_ledger_entries` endpoint."
+        }
+      ],
+      "summary": "A platform can record off-card adjustments against a connected account’s `FundingObligation` without moving funds. Credits reduce the amount owed and increase available credit, while debits increase the amount owed and decrease available credit.",
+      "details": "Stripe automatically creates a credit ledger for users onboarded to Charge Card. The December examples use `2026-12-16.preview` with `issuing_credit_beta=v1` and the connected account’s `Stripe-Account` header.\n\n- Confirm a credit adjustment by checking `amount_outstanding` through retrieval or `issuing_funding_obligation.updated`.\n- Use `credit_ledger_entries` filtered by `funding_obligation` for a consolidated statement. If you make no ledger adjustments, you can list Issuing transactions using `funding_obligation_for_account`.",
+      "change": "On November 7, 2026, the example showed a 20 USD debit raising available credit from 950 USD to 970 USD, contrary to the debit rule (lines 62–68, 72, 80–81). On December 29, 2026, the example shows 930 USD, resolving that discrepancy. Both examples raise the obligation from 50 USD to 70 USD and describe book transfers only (December lines 62, 66, 74–75). The example API version changed from `2026-10-28.preview` to `2026-12-16.preview`, and account and obligation placeholders were reformatted. The beta flag and request fields stayed the same (November lines 90–97, 110 and December lines 84–91, 104).",
+      "locator": "Lines 9–49 for obligation lookup, 62–91 for adjustment effects and creation, 109–143 for adjustment listing and confirmation, 145–207 for statement options and 239–245 for webhook triggers.",
+      "caption": "December 2026 Stripe Issuing Credit preview guide for platforms recording connected-account obligation adjustments and combining card and off-card activity in a statement.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 Issuing Credit guide, Stripe automatically creates a ledger for users onboarded to Charge Card. The platform records an off-card adjustment against the connected account’s `FundingObligation` using `credit_ledger_adjustments`. The examples use `2026-12-16.preview` with `issuing_credit_beta=v1` and `Stripe-Account` (lines 79–91). A credit reduces debt and increases available credit, while a debit does the reverse. The illustrated entries move no real funds (lines 62–75). Confirm the credit reduction in `amount_outstanding` by retrieving the obligation or monitoring `issuing_funding_obligation.updated` (line 143). For combined activity use `credit_ledger_entries` with `funding_obligation`. The transaction-list alternative using `funding_obligation_for_account` applies when the platform makes no ledger adjustments (lines 147–156, 198–207).",
+        "On November 7, 2026, the platform’s 20 USD debit correction showed the connected account’s available credit rising from 950 USD to 970 USD, despite the stated rule that a debit decreases it (lines 62–68, 80–81). On December 29, 2026, the example instead shows a decrease to 930 USD (lines 62, 74–75). Both captures show the obligation increasing from 50 USD to 70 USD and describe book transfers with no real funds moved (November lines 72, 80–81 and December lines 66, 74–75). The request examples changed from `2026-10-28.preview` to `2026-12-16.preview` and revised identifier placeholders, retaining `issuing_credit_beta=v1`, the connected-account header and the same adjustment fields (November lines 90–97, 110 and December lines 84–91, 104). These edits resolve the example discrepancy without documenting a new debit rule or a mandatory version migration."
+      ]
+    },
+    "review": {
+      "job_id": "S3252",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing dated route at line 178 remains accurate. Both captures support the source and standalone answers. November lines 62–68, 72 and 80–81 and December lines 62, 66 and 74–75 establish the unchanged debit rule and book-transfer limitation. December corrects the example’s available credit from 970 USD to 930 USD while retaining the 70 USD obligation. The preview version and placeholder edits establish no new requirement. The platform role, Charge Card onboarding, credit confirmation and conditional transaction-list alternative are correctly scoped. All five quotes match their current locators. The proposed reciprocal caption and destination are grounded. Independent review found no material issues beyond the historical discrepancy already addressed.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3252-route"
+      ]
+    },
+    "review_sha256": "3dbfb20b9b274b85fa93b1f54f9cf4c51ae5c10c882a612031bc814e5e27fea7",
+    "worker_sha256": "1087e702da23c268348ed68e8b0dce97960255482aa1294f3566900802f3abbd",
+    "baseline": "2b27ae4aa332ee109c72edf3ac62c9355a6bfcb2a93a09b32dabb8a7b879208f"
+  }
+}

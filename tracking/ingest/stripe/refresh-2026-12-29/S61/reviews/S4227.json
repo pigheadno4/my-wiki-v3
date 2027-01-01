@@ -1,0 +1,525 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "429c4321837da784eee89fcbd58cb6591e0902568c6d21ddd301a1dd27aed7ba",
+    "decision_checks": {
+      "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate": "ab15b82b1f6dfe2feeaaf972ee84041580edcfe0e0d482b4ffef80ba1dbb2a32",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Processing external network tokens"
+        ],
+        [
+          "processing-external-network-tokens",
+          "processing external network tokens"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "processing-external-network-tokens": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            14,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S4227": {
+          "operation": "Processing external network tokens",
+          "actor_conditions_exceptions_outcome": "Stripe’s December 29, 2026 guide covers server integrations with an external Visa or Mastercard network token vault. Request American Express or Discover access through Stripe Support. The Stripe account must have raw card data API access even for a token plus the underlying card’s last four digits, or Stripe rejects the request with HTTP 402 (lines 7–15, 325). For a one-time payment, create the PaymentIntent with `confirm=true`, the full token number and token expiration, and the underlying card’s `last4` if omitting its number. The example uses `2026-12-16.preview` (lines 17–38, 43–53). Include a fresh cryptogram for on-session payments and first recurring use. Subsequent transactions with a network transaction ID omit it. Set Visa ECI to `05`, `06` or `07` with the cryptogram and omit ECI for Mastercard (lines 51–53, 61–73, 329–330). Stripe creates and returns a PaymentMethod during processing. That response alone does not establish payment success. To save the token without charging the customer, confirm a SetupIntent with the Customer ID and an on-session cryptogram when applicable. Successful setup returns a reusable PaymentMethod ID attached to the Customer (lines 19, 99–116, 138, 180–196, 335–345).",
+          "limitation_or_failure": "For a server integration processing externally vaulted Visa or Mastercard tokens, Stripe’s December 29, 2026 guide requires raw card data API access and shows the retry using `2026-12-16.preview` (lines 9–15, 347–350). If a payment using a cryptogram returns `authentication_required`, the PaymentIntent moves to `requires_payment_method`. The network has consumed the original cryptogram. Reconfirm the same PaymentIntent with a fresh `payment_method_options.card.network_token.cryptogram`, set `payment_method_options.card.request_three_d_secure` to `any` and handle 3DS before authorization. Apply the same retry to a SetupIntent returning `authentication_required`. For transactions without a cryptogram, Stripe handles 3DS internally and returns the final authorization outcome on the first confirmation (lines 335–345, 365–377). In the dedicated Visa sandbox test with token `4000098400030108` and a cryptogram, reconfirmation leads to `requires_action`. Complete the challenge and retrieve the PaymentIntent to verify `succeeded`. This is a test outcome, not a guarantee for other payments (lines 88–97).",
+          "review": "Topic clear. No existing topic claim was supplied that requires correction. The December 29, 2026 capture supports a distinct operational source for externally vaulted network tokens. The chapter and both standalone answers accurately distinguish account access, network eligibility, preview examples, confirmation requirements, cryptogram rules, reusable PaymentMethods, soft decline recovery and sandbox outcomes. The chapter preserves the access exception alongside the validation table and correctly limits card-number fallback. All five quotes match their stated lines. The evidence locators, reciprocal caption and Stripe-specific definition are grounded in the capture. Independent review found no material omissions or misleading claims, consistent with the empty local findings."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S4227": "d96417638131887edf23f5870c403ced9e05b5e6f4d67ceedb87c6bc0356ddb2"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-processing-external-network-tokens.md": "8be6a7ab80f624076cca9383ec75690f9dd3e6fa365d0a008593daba11585218",
+      "wiki/concepts/stripe-network-tokens.md": "ab15b82b1f6dfe2feeaaf972ee84041580edcfe0e0d482b4ffef80ba1dbb2a32"
+    },
+    "changes": {
+      "wiki/concepts/stripe-network-tokens.md": {
+        "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "ab15b82b1f6dfe2feeaaf972ee84041580edcfe0e0d482b4ffef80ba1dbb2a32",
+        "patch": "--- \n+++ \n@@ -0,0 +1,14 @@\n+---\n+title: \"Stripe Network Tokens\"\n+type: concept\n+category: technology\n+tags: [stripe, stripe-network-tokens]\n+---\n+\n+## Overview\n+\n+Stripe describes a network token as a non-sensitive 16-digit substitute for a card’s primary account number that can be paired with a cryptogram for authorization. See [[source-stripe-processing-external-network-tokens#December 29, 2026 · Processing external network tokens|Processing external network tokens]].\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-processing-external-network-tokens#December 29, 2026 · Processing external network tokens|Processing external network tokens]] — Stripe server integration guide with `2026-12-16.preview` examples for externally vaulted Visa and Mastercard tokens, raw card data API access, cryptogram retries and optional same-brand card fallback."
+      }
+    },
+    "evidence": {
+      "S4227": "9558e45b01fe0313b914f9933f1dd8e147ee137dc758bb90ad1186f4e6820248"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "c7a3271f9d7e41e03b307d337cdf771b95387a308047028f00f338b2946526ed",
+    "checksum": "391611d995bbdcccc80c8c15ae3430d6d8552103d15a69f13fa545cc7585718b",
+    "packet": "429c4321837da784eee89fcbd58cb6591e0902568c6d21ddd301a1dd27aed7ba",
+    "index": "6bdf9d8f418b1298e69f4413f1398140bdbaf09f3d9cec824c3b08e3b527d542",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 19,
+    "owners": [
+      "S4227"
+    ],
+    "start": 1830123.556289666,
+    "ready": 1830123.586114791
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The overview matches Stripe’s definition and accurately describes cryptogram pairing. The dated link correctly scopes the guide to server integrations with externally vaulted Visa and Mastercard tokens and identifies the preview version as an example. The linked chapter preserves raw card data API access requirements, additional-network access exceptions, cryptogram conditions, sandbox differences and limited same-brand fallback. The combined wording introduces no contradictory workflow, eligibility claim or navigation error.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T13:49:43+00:00",
+    "job": "S4227",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0e3726fe52981b30425838e58cacc7196bc731e22676e47cfc14255339e61de2",
+    "deadline": 165,
+    "bytes": 59894,
+    "thread_sha256": "3fa7ef85a2f80b78013ed10dbdc36285fc53a762c23617f3d558e6a1b295b4d6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23087,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 97,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:49:54+00:00",
+    "elapsed": 11.130677500041202,
+    "answer": "52ca454adc027c3e793caeaef51e3bfc830e2257ea720ab9801d6cc549156622"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:49:43+00:00",
+    "job": "S4227",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0e3726fe52981b30425838e58cacc7196bc731e22676e47cfc14255339e61de2",
+    "deadline": 165,
+    "bytes": 59894,
+    "thread_sha256": "3fa7ef85a2f80b78013ed10dbdc36285fc53a762c23617f3d558e6a1b295b4d6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23087,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 97,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:49:54+00:00",
+    "elapsed": 11.130677500041202,
+    "answer": "52ca454adc027c3e793caeaef51e3bfc830e2257ea720ab9801d6cc549156622"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "429c4321837da784eee89fcbd58cb6591e0902568c6d21ddd301a1dd27aed7ba",
+    "outputs": {
+      "wiki/sources/source-stripe-processing-external-network-tokens.md": "8be6a7ab80f624076cca9383ec75690f9dd3e6fa365d0a008593daba11585218",
+      "wiki/concepts/stripe-network-tokens.md": "ab15b82b1f6dfe2feeaaf972ee84041580edcfe0e0d482b4ffef80ba1dbb2a32"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The overview matches Stripe’s definition and accurately describes cryptogram pairing. The dated link correctly scopes the guide to server integrations with externally vaulted Visa and Mastercard tokens and identifies the preview version as an example. The linked chapter preserves raw card data API access requirements, additional-network access exceptions, cryptogram conditions, sandbox differences and limited same-brand fallback. The combined wording introduces no contradictory workflow, eligibility claim or navigation error.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S4227",
+    "stage": "source",
+    "raw_sha256": "291f4548322f3c33eaa7f8f30f93f6ed2bd9679c50ef8a507131ef476b105a54",
+    "result_sha256": "6625b5cadfcbfa09622589a6b8b4d66d6188ec5becd97f87fa295c5b1fbbc327",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S4227",
+    "receipt": "6d400c3398abafdb91ef5f6ba6c3bf8622d3185c34a86a1344dd857165f8452b",
+    "cues": "117f723cbb7bfd421c2e3b10c24453f4ff1a4d57a95bfc2807745feb8849493b",
+    "findings": [],
+    "seconds": 0.0019255410879850388
+  },
+  "source/1/handoff.json": {
+    "ready": 1829366.115878375,
+    "suffix": "db6c54a85d3eaf5b203ae0a522910e5998d10adcdb8293f4b826327f1c45a005",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "6d400c3398abafdb91ef5f6ba6c3bf8622d3185c34a86a1344dd857165f8452b",
+    "input": "f7a71fa6f25928207cb8c9f0bb0a196fc731e78f114996ac789ad806848878d3"
+  },
+  "source/1/input.json": {
+    "job_id": "S4227",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-processing-external-network-tokens.md",
+    "canonical_url": "https://docs.stripe.com/processing-external-network-tokens",
+    "raw_path": "raw/stripe-processing-external-network-tokens-2026-12-29.md",
+    "raw_sha256": "291f4548322f3c33eaa7f8f30f93f6ed2bd9679c50ef8a507131ef476b105a54",
+    "concept": "stripe-network-tokens",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4227",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Processing external network tokens\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-network-tokens]\ncanonical_url: \"https://docs.stripe.com/processing-external-network-tokens\"\nraw_files:\n  - \"stripe-processing-external-network-tokens-2026-12-29.md\"\n---\n\n## December 29, 2026 · Processing external network tokens\n\nStripe documents how server integrations with an external network token vault can process Visa and Mastercard payments and save tokens for future use. The Stripe account needs raw card data API access even when the integration sends only a token and the card’s last four digits.\n\n- Request access through Stripe Support for American Express or Discover. The validation table lists non-Visa and non-Mastercard tokens as a 400 error. The examples use `2026-12-16.preview`.\n- For a one-time payment, submit token details when creating the PaymentIntent with `confirm=true`. Supply the token’s own number and expiration. Use the underlying card’s expiration for display, falling back to the token’s expiration if necessary. Supply the card’s `last4` if omitting its number. Sending both card fields fails with `invalid_request_error`.\n- Visa and Mastercard require fresh cryptograms for on-session payments and first recurring use. Subsequent transactions with a network transaction ID omit the cryptogram. Stripe reports inconsistent network enforcement and recommends following these rules. Use Visa ECI `05`, `06` or `07` with a cryptogram and omit ECI for Mastercard.\n- To save a token without charging the customer, confirm a SetupIntent with the Customer ID and include a cryptogram when on session. Creation with `confirm=false` is also allowed, with validation at confirmation. A PaymentIntent with `setup_future_usage` or direct PaymentMethod creation also supports reuse. The Payment Methods API accepts no cryptograms. Supply them at Intent confirmation. A changed token number requires a new PaymentMethod.\n- Providing full underlying card details alongside a same-brand token enables card-number fallback. Stripe automatically retries only a limited set of decline codes without Adaptive Acceptance. Check `payment_method_details.card.network_token.used` on the charge to see whether Stripe used the token.\n- The standard Visa and Mastercard sandbox tokens accept previously submitted cryptograms and require one unless `off_session=true`. A missing required cryptogram produces `do_not_honor`. These tests cannot fully simulate subsequent transactions.\n\nEvidence — [[raw/stripe-processing-external-network-tokens-2026-12-29|Processing external network tokens, December 29]] · Lines 7–38 cover network access, server prerequisites and one-time confirmation. Lines 41–73 cover card and token fields, response differences, ECI and cryptogram rules. Lines 75–97 cover sandbox behavior and 3DS testing. Lines 99–218 cover SetupIntents and inspecting `latest_attempt`. Lines 220–317 cover reusable PaymentMethods, retries and updates. Lines 319–377 cover validation and soft declines. Lines 379–424 cover card-number fallback and retry scope.\n\n## Related\n\n[[stripe]] · [[stripe-network-tokens]]\n\n## Raw Sources\n\n- [[raw/stripe-processing-external-network-tokens-2026-12-29|December 29, 2026 · Processing external network tokens]]\n\n",
+    "quotes": [
+      {
+        "text": "A network token is a non-sensitive, 16-digit numeric substitute for a “front-of-card” number (a primary account number, or PAN).",
+        "location": "L11"
+      },
+      {
+        "text": "This applies even if you send only the network token and the last four digits of the card. Without access, Stripe rejects the request with a 402 status code.",
+        "location": "L15"
+      },
+      {
+        "text": "While processing this request, Stripe creates a PaymentMethod for you and returns it in the response.",
+        "location": "L19"
+      },
+      {
+        "text": "Visa and Mastercard require that you include a cryptogram for all on-session transactions. The cryptogram is also required on recurring transactions that use the network token for the first time.",
+        "location": "L69"
+      },
+      {
+        "text": "For external network token transactions that use a cryptogram and are soft declined, Stripe requires a new network token cryptogram to be supplied, since cryptograms are one-time-use and the original cryptogram has already been consumed by the card networks.",
+        "location": "L339"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4227-route",
+          "target_path": "wiki/concepts/stripe-network-tokens.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-processing-external-network-tokens#December 29, 2026 · Processing external network tokens|Processing external network tokens]] — Stripe server integration guide with `2026-12-16.preview` examples for externally vaulted Visa and Mastercard tokens, raw card data API access, cryptogram retries and optional same-brand card fallback.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S4227-definition",
+          "target_path": "wiki/concepts/stripe-network-tokens.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe describes a network token as a non-sensitive 16-digit substitute for a card’s primary account number that can be paired with a cryptogram for authorization.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-processing-external-network-tokens-2026-12-29.md",
+    "raw_sha256": "291f4548322f3c33eaa7f8f30f93f6ed2bd9679c50ef8a507131ef476b105a54",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4227",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. No existing topic claim was supplied that requires correction. The December 29, 2026 capture supports a distinct operational source for externally vaulted network tokens. The chapter and both standalone answers accurately distinguish account access, network eligibility, preview examples, confirmation requirements, cryptogram rules, reusable PaymentMethods, soft decline recovery and sandbox outcomes. The chapter preserves the access exception alongside the validation table and correctly limits card-number fallback. All five quotes match their stated lines. The evidence locators, reciprocal caption and Stripe-specific definition are grounded in the capture. Independent review found no material omissions or misleading claims, consistent with the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4227-route",
+      "S4227-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T13:37:14+00:00",
+    "job": "S4227",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c38b08fc2552c073a517f079ace2b661cd2d943c298251e34fd8dc2813376f0d",
+    "deadline": 165,
+    "bytes": 60734,
+    "thread_sha256": "15f50d3e7c2bc309f3e9ed91429d7edceeaeb6e9a91351ee277e581747dc400a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22971,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 217,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T13:37:29+00:00",
+    "elapsed": 15.046376750105992,
+    "answer": "506099b033c36fe1be89eb897f9c960133bc2e74819a051bd11855481b8730c7"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:37:14+00:00",
+    "job": "S4227",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c38b08fc2552c073a517f079ace2b661cd2d943c298251e34fd8dc2813376f0d",
+    "deadline": 165,
+    "bytes": 60734,
+    "thread_sha256": "15f50d3e7c2bc309f3e9ed91429d7edceeaeb6e9a91351ee277e581747dc400a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22971,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 217,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T13:37:29+00:00",
+    "elapsed": 15.046376750105992,
+    "answer": "506099b033c36fe1be89eb897f9c960133bc2e74819a051bd11855481b8730c7"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4227",
+    "attempt": 1,
+    "at": "2026-12-30T13:37:29+00:00",
+    "topic": "wiki/concepts/stripe-network-tokens.md",
+    "comparison": "ccdb7b4532e18ca5803fbd36daa0489cf1d65eb16d4c28460cf44f31f49f8ee1",
+    "review": "506099b033c36fe1be89eb897f9c960133bc2e74819a051bd11855481b8730c7",
+    "reason": "Topic clear. No existing topic claim was supplied that requires correction. The December 29, 2026 capture supports a distinct operational source for externally vaulted network tokens. The chapter and both standalone answers accurately distinguish account access, network eligibility, preview examples, confirmation requirements, cryptogram rules, reusable PaymentMethods, soft decline recovery and sandbox outcomes. The chapter preserves the access exception alongside the validation table and correctly limits card-number fallback. All five quotes match their stated lines. The evidence locators, reciprocal caption and Stripe-specific definition are grounded in the capture. Independent review found no material omissions or misleading claims, consistent with the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "A network token is a non-sensitive, 16-digit numeric substitute for a “front-of-card” number (a primary account number, or PAN)."
+      },
+      {
+        "line": 15,
+        "text": "This applies even if you send only the network token and the last four digits of the card. Without access, Stripe rejects the request with a 402 status code."
+      },
+      {
+        "line": 19,
+        "text": "While processing this request, Stripe creates a PaymentMethod for you and returns it in the response."
+      },
+      {
+        "line": 69,
+        "text": "Visa and Mastercard require that you include a cryptogram for all on-session transactions. The cryptogram is also required on recurring transactions that use the network token for the first time."
+      },
+      {
+        "line": 339,
+        "text": "For external network token transactions that use a cryptogram and are soft declined, Stripe requires a new network token cryptogram to be supplied, since cryptograms are one-time-use and the original cryptogram has already been consumed by the card networks."
+      }
+    ],
+    "summary": "Stripe documents how server integrations with an external network token vault can process Visa and Mastercard payments and save tokens for future use. The Stripe account needs raw card data API access even when the integration sends only a token and the card’s last four digits.",
+    "details": "- Request access through Stripe Support for American Express or Discover. The validation table lists non-Visa and non-Mastercard tokens as a 400 error. The examples use `2026-12-16.preview`.\n- For a one-time payment, submit token details when creating the PaymentIntent with `confirm=true`. Supply the token’s own number and expiration. Use the underlying card’s expiration for display, falling back to the token’s expiration if necessary. Supply the card’s `last4` if omitting its number. Sending both card fields fails with `invalid_request_error`.\n- Visa and Mastercard require fresh cryptograms for on-session payments and first recurring use. Subsequent transactions with a network transaction ID omit the cryptogram. Stripe reports inconsistent network enforcement and recommends following these rules. Use Visa ECI `05`, `06` or `07` with a cryptogram and omit ECI for Mastercard.\n- To save a token without charging the customer, confirm a SetupIntent with the Customer ID and include a cryptogram when on session. Creation with `confirm=false` is also allowed, with validation at confirmation. A PaymentIntent with `setup_future_usage` or direct PaymentMethod creation also supports reuse. The Payment Methods API accepts no cryptograms. Supply them at Intent confirmation. A changed token number requires a new PaymentMethod.\n- Providing full underlying card details alongside a same-brand token enables card-number fallback. Stripe automatically retries only a limited set of decline codes without Adaptive Acceptance. Check `payment_method_details.card.network_token.used` on the charge to see whether Stripe used the token.\n- The standard Visa and Mastercard sandbox tokens accept previously submitted cryptograms and require one unless `off_session=true`. A missing required cryptogram produces `do_not_honor`. These tests cannot fully simulate subsequent transactions.",
+    "change": "",
+    "locator": "Lines 7–38 cover network access, server prerequisites and one-time confirmation. Lines 41–73 cover card and token fields, response differences, ECI and cryptogram rules. Lines 75–97 cover sandbox behavior and 3DS testing. Lines 99–218 cover SetupIntents and inspecting `latest_attempt`. Lines 220–317 cover reusable PaymentMethods, retries and updates. Lines 319–377 cover validation and soft declines. Lines 379–424 cover card-number fallback and retry scope.",
+    "caption": "Stripe server integration guide with `2026-12-16.preview` examples for externally vaulted Visa and Mastercard tokens, raw card data API access, cryptogram retries and optional same-brand card fallback.",
+    "definition": "Stripe describes a network token as a non-sensitive 16-digit substitute for a card’s primary account number that can be paired with a cryptogram for authorization.",
+    "answers": [
+      "Stripe’s December 29, 2026 guide covers server integrations with an external Visa or Mastercard network token vault. Request American Express or Discover access through Stripe Support. The Stripe account must have raw card data API access even for a token plus the underlying card’s last four digits, or Stripe rejects the request with HTTP 402 (lines 7–15, 325). For a one-time payment, create the PaymentIntent with `confirm=true`, the full token number and token expiration, and the underlying card’s `last4` if omitting its number. The example uses `2026-12-16.preview` (lines 17–38, 43–53). Include a fresh cryptogram for on-session payments and first recurring use. Subsequent transactions with a network transaction ID omit it. Set Visa ECI to `05`, `06` or `07` with the cryptogram and omit ECI for Mastercard (lines 51–53, 61–73, 329–330). Stripe creates and returns a PaymentMethod during processing. That response alone does not establish payment success. To save the token without charging the customer, confirm a SetupIntent with the Customer ID and an on-session cryptogram when applicable. Successful setup returns a reusable PaymentMethod ID attached to the Customer (lines 19, 99–116, 138, 180–196, 335–345).",
+      "For a server integration processing externally vaulted Visa or Mastercard tokens, Stripe’s December 29, 2026 guide requires raw card data API access and shows the retry using `2026-12-16.preview` (lines 9–15, 347–350). If a payment using a cryptogram returns `authentication_required`, the PaymentIntent moves to `requires_payment_method`. The network has consumed the original cryptogram. Reconfirm the same PaymentIntent with a fresh `payment_method_options.card.network_token.cryptogram`, set `payment_method_options.card.request_three_d_secure` to `any` and handle 3DS before authorization. Apply the same retry to a SetupIntent returning `authentication_required`. For transactions without a cryptogram, Stripe handles 3DS internally and returns the final authorization outcome on the first confirmation (lines 335–345, 365–377). In the dedicated Visa sandbox test with token `4000098400030108` and a cryptogram, reconfirmation leads to `requires_action`. Complete the challenge and retrieve the PaymentIntent to verify `succeeded`. This is a test outcome, not a guarantee for other payments (lines 88–97)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T13:36:25+00:00",
+    "job": "S4227",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2754b52441da4f546f482d8754155d986a8ea4f16a9bdef9cff5c1ea31ef7ada",
+    "deadline": 165,
+    "bytes": 48463,
+    "thread_sha256": "ae21f923dfc8995be5b77a46652822b2e5a3bb3b125c675f7b15d7ed82afcb31",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20202,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1339,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:37:05+00:00",
+    "elapsed": 40.24734991695732,
+    "answer": "2c2a69e57d7acae747fcf9474c4960af4984dd2829bae75073a25156b6b00e9b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T13:36:25+00:00",
+    "job": "S4227",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2754b52441da4f546f482d8754155d986a8ea4f16a9bdef9cff5c1ea31ef7ada",
+    "deadline": 165,
+    "bytes": 48463,
+    "thread_sha256": "ae21f923dfc8995be5b77a46652822b2e5a3bb3b125c675f7b15d7ed82afcb31",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20202,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1339,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:37:05+00:00",
+    "elapsed": 40.24734991695732,
+    "answer": "2c2a69e57d7acae747fcf9474c4960af4984dd2829bae75073a25156b6b00e9b"
+  },
+  "source/approved.json": {
+    "job": "S4227",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4227",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Processing external network tokens\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-network-tokens]\ncanonical_url: \"https://docs.stripe.com/processing-external-network-tokens\"\nraw_files:\n  - \"stripe-processing-external-network-tokens-2026-12-29.md\"\n---\n\n## December 29, 2026 · Processing external network tokens\n\nStripe documents how server integrations with an external network token vault can process Visa and Mastercard payments and save tokens for future use. The Stripe account needs raw card data API access even when the integration sends only a token and the card’s last four digits.\n\n- Request access through Stripe Support for American Express or Discover. The validation table lists non-Visa and non-Mastercard tokens as a 400 error. The examples use `2026-12-16.preview`.\n- For a one-time payment, submit token details when creating the PaymentIntent with `confirm=true`. Supply the token’s own number and expiration. Use the underlying card’s expiration for display, falling back to the token’s expiration if necessary. Supply the card’s `last4` if omitting its number. Sending both card fields fails with `invalid_request_error`.\n- Visa and Mastercard require fresh cryptograms for on-session payments and first recurring use. Subsequent transactions with a network transaction ID omit the cryptogram. Stripe reports inconsistent network enforcement and recommends following these rules. Use Visa ECI `05`, `06` or `07` with a cryptogram and omit ECI for Mastercard.\n- To save a token without charging the customer, confirm a SetupIntent with the Customer ID and include a cryptogram when on session. Creation with `confirm=false` is also allowed, with validation at confirmation. A PaymentIntent with `setup_future_usage` or direct PaymentMethod creation also supports reuse. The Payment Methods API accepts no cryptograms. Supply them at Intent confirmation. A changed token number requires a new PaymentMethod.\n- Providing full underlying card details alongside a same-brand token enables card-number fallback. Stripe automatically retries only a limited set of decline codes without Adaptive Acceptance. Check `payment_method_details.card.network_token.used` on the charge to see whether Stripe used the token.\n- The standard Visa and Mastercard sandbox tokens accept previously submitted cryptograms and require one unless `off_session=true`. A missing required cryptogram produces `do_not_honor`. These tests cannot fully simulate subsequent transactions.\n\nEvidence — [[raw/stripe-processing-external-network-tokens-2026-12-29|Processing external network tokens, December 29]] · Lines 7–38 cover network access, server prerequisites and one-time confirmation. Lines 41–73 cover card and token fields, response differences, ECI and cryptogram rules. Lines 75–97 cover sandbox behavior and 3DS testing. Lines 99–218 cover SetupIntents and inspecting `latest_attempt`. Lines 220–317 cover reusable PaymentMethods, retries and updates. Lines 319–377 cover validation and soft declines. Lines 379–424 cover card-number fallback and retry scope.\n\n## Related\n\n[[stripe]] · [[stripe-network-tokens]]\n\n## Raw Sources\n\n- [[raw/stripe-processing-external-network-tokens-2026-12-29|December 29, 2026 · Processing external network tokens]]\n\n",
+      "quotes": [
+        {
+          "text": "A network token is a non-sensitive, 16-digit numeric substitute for a “front-of-card” number (a primary account number, or PAN).",
+          "location": "L11"
+        },
+        {
+          "text": "This applies even if you send only the network token and the last four digits of the card. Without access, Stripe rejects the request with a 402 status code.",
+          "location": "L15"
+        },
+        {
+          "text": "While processing this request, Stripe creates a PaymentMethod for you and returns it in the response.",
+          "location": "L19"
+        },
+        {
+          "text": "Visa and Mastercard require that you include a cryptogram for all on-session transactions. The cryptogram is also required on recurring transactions that use the network token for the first time.",
+          "location": "L69"
+        },
+        {
+          "text": "For external network token transactions that use a cryptogram and are soft declined, Stripe requires a new network token cryptogram to be supplied, since cryptograms are one-time-use and the original cryptogram has already been consumed by the card networks.",
+          "location": "L339"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4227-route",
+            "target_path": "wiki/concepts/stripe-network-tokens.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-processing-external-network-tokens#December 29, 2026 · Processing external network tokens|Processing external network tokens]] — Stripe server integration guide with `2026-12-16.preview` examples for externally vaulted Visa and Mastercard tokens, raw card data API access, cryptogram retries and optional same-brand card fallback.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S4227-definition",
+            "target_path": "wiki/concepts/stripe-network-tokens.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe describes a network token as a non-sensitive 16-digit substitute for a card’s primary account number that can be paired with a cryptogram for authorization.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-processing-external-network-tokens-2026-12-29.md",
+      "raw_sha256": "291f4548322f3c33eaa7f8f30f93f6ed2bd9679c50ef8a507131ef476b105a54",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "A network token is a non-sensitive, 16-digit numeric substitute for a “front-of-card” number (a primary account number, or PAN)."
+        },
+        {
+          "line": 15,
+          "text": "This applies even if you send only the network token and the last four digits of the card. Without access, Stripe rejects the request with a 402 status code."
+        },
+        {
+          "line": 19,
+          "text": "While processing this request, Stripe creates a PaymentMethod for you and returns it in the response."
+        },
+        {
+          "line": 69,
+          "text": "Visa and Mastercard require that you include a cryptogram for all on-session transactions. The cryptogram is also required on recurring transactions that use the network token for the first time."
+        },
+        {
+          "line": 339,
+          "text": "For external network token transactions that use a cryptogram and are soft declined, Stripe requires a new network token cryptogram to be supplied, since cryptograms are one-time-use and the original cryptogram has already been consumed by the card networks."
+        }
+      ],
+      "summary": "Stripe documents how server integrations with an external network token vault can process Visa and Mastercard payments and save tokens for future use. The Stripe account needs raw card data API access even when the integration sends only a token and the card’s last four digits.",
+      "details": "- Request access through Stripe Support for American Express or Discover. The validation table lists non-Visa and non-Mastercard tokens as a 400 error. The examples use `2026-12-16.preview`.\n- For a one-time payment, submit token details when creating the PaymentIntent with `confirm=true`. Supply the token’s own number and expiration. Use the underlying card’s expiration for display, falling back to the token’s expiration if necessary. Supply the card’s `last4` if omitting its number. Sending both card fields fails with `invalid_request_error`.\n- Visa and Mastercard require fresh cryptograms for on-session payments and first recurring use. Subsequent transactions with a network transaction ID omit the cryptogram. Stripe reports inconsistent network enforcement and recommends following these rules. Use Visa ECI `05`, `06` or `07` with a cryptogram and omit ECI for Mastercard.\n- To save a token without charging the customer, confirm a SetupIntent with the Customer ID and include a cryptogram when on session. Creation with `confirm=false` is also allowed, with validation at confirmation. A PaymentIntent with `setup_future_usage` or direct PaymentMethod creation also supports reuse. The Payment Methods API accepts no cryptograms. Supply them at Intent confirmation. A changed token number requires a new PaymentMethod.\n- Providing full underlying card details alongside a same-brand token enables card-number fallback. Stripe automatically retries only a limited set of decline codes without Adaptive Acceptance. Check `payment_method_details.card.network_token.used` on the charge to see whether Stripe used the token.\n- The standard Visa and Mastercard sandbox tokens accept previously submitted cryptograms and require one unless `off_session=true`. A missing required cryptogram produces `do_not_honor`. These tests cannot fully simulate subsequent transactions.",
+      "change": "",
+      "locator": "Lines 7–38 cover network access, server prerequisites and one-time confirmation. Lines 41–73 cover card and token fields, response differences, ECI and cryptogram rules. Lines 75–97 cover sandbox behavior and 3DS testing. Lines 99–218 cover SetupIntents and inspecting `latest_attempt`. Lines 220–317 cover reusable PaymentMethods, retries and updates. Lines 319–377 cover validation and soft declines. Lines 379–424 cover card-number fallback and retry scope.",
+      "caption": "Stripe server integration guide with `2026-12-16.preview` examples for externally vaulted Visa and Mastercard tokens, raw card data API access, cryptogram retries and optional same-brand card fallback.",
+      "definition": "Stripe describes a network token as a non-sensitive 16-digit substitute for a card’s primary account number that can be paired with a cryptogram for authorization.",
+      "answers": [
+        "Stripe’s December 29, 2026 guide covers server integrations with an external Visa or Mastercard network token vault. Request American Express or Discover access through Stripe Support. The Stripe account must have raw card data API access even for a token plus the underlying card’s last four digits, or Stripe rejects the request with HTTP 402 (lines 7–15, 325). For a one-time payment, create the PaymentIntent with `confirm=true`, the full token number and token expiration, and the underlying card’s `last4` if omitting its number. The example uses `2026-12-16.preview` (lines 17–38, 43–53). Include a fresh cryptogram for on-session payments and first recurring use. Subsequent transactions with a network transaction ID omit it. Set Visa ECI to `05`, `06` or `07` with the cryptogram and omit ECI for Mastercard (lines 51–53, 61–73, 329–330). Stripe creates and returns a PaymentMethod during processing. That response alone does not establish payment success. To save the token without charging the customer, confirm a SetupIntent with the Customer ID and an on-session cryptogram when applicable. Successful setup returns a reusable PaymentMethod ID attached to the Customer (lines 19, 99–116, 138, 180–196, 335–345).",
+        "For a server integration processing externally vaulted Visa or Mastercard tokens, Stripe’s December 29, 2026 guide requires raw card data API access and shows the retry using `2026-12-16.preview` (lines 9–15, 347–350). If a payment using a cryptogram returns `authentication_required`, the PaymentIntent moves to `requires_payment_method`. The network has consumed the original cryptogram. Reconfirm the same PaymentIntent with a fresh `payment_method_options.card.network_token.cryptogram`, set `payment_method_options.card.request_three_d_secure` to `any` and handle 3DS before authorization. Apply the same retry to a SetupIntent returning `authentication_required`. For transactions without a cryptogram, Stripe handles 3DS internally and returns the final authorization outcome on the first confirmation (lines 335–345, 365–377). In the dedicated Visa sandbox test with token `4000098400030108` and a cryptogram, reconfirmation leads to `requires_action`. Complete the challenge and retrieve the PaymentIntent to verify `succeeded`. This is a test outcome, not a guarantee for other payments (lines 88–97)."
+      ]
+    },
+    "review": {
+      "job_id": "S4227",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. No existing topic claim was supplied that requires correction. The December 29, 2026 capture supports a distinct operational source for externally vaulted network tokens. The chapter and both standalone answers accurately distinguish account access, network eligibility, preview examples, confirmation requirements, cryptogram rules, reusable PaymentMethods, soft decline recovery and sandbox outcomes. The chapter preserves the access exception alongside the validation table and correctly limits card-number fallback. All five quotes match their stated lines. The evidence locators, reciprocal caption and Stripe-specific definition are grounded in the capture. Independent review found no material omissions or misleading claims, consistent with the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4227-route",
+        "S4227-definition"
+      ]
+    },
+    "review_sha256": "506099b033c36fe1be89eb897f9c960133bc2e74819a051bd11855481b8730c7",
+    "worker_sha256": "2c2a69e57d7acae747fcf9474c4960af4984dd2829bae75073a25156b6b00e9b",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

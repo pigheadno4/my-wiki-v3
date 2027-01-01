@@ -1,0 +1,66 @@
+{
+  "job_id": "api-topups-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/topups/update",
+  "raw_path": "raw/stripe-api-topups-update-2026-11-07.md",
+  "raw_sha256": "c91f8b11fe485663fbafca3bf54279d1879c44daee014604a4634cdfce850efa",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 63
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates the metadata of a top-up. Other top-up details are not editable by design.",
+      "location": "raw/stripe-api-topups-update-2026-11-07.md:7"
+    },
+    {
+      "text": "-d \"metadata[order_id]=6735\"",
+      "location": "raw/stripe-api-topups-update-2026-11-07.md:22"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-topups-update-2026-11-07.md:52"
+    },
+    {
+      "text": "`description` (string, optional)",
+      "location": "raw/stripe-api-topups-update-2026-11-07.md:55"
+    },
+    {
+      "text": "The newly updated top-up object if the call succeeded.",
+      "location": "raw/stripe-api-topups-update-2026-11-07.md:63"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Balances API at line 792 and Issuing simulation at line 1077",
+      "finding": "Existing routes cover reading current account balance and a separate Issuing test helper."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance.md",
+      "scope": "Summary and Balance events, lines 12–18",
+      "finding": "Provides the nearest current-account balance route without Top-up update guidance."
+    }
+  ],
+  "findings": [
+    "Update Top-up requires an ID and documents optional metadata with standard key/map clearing.",
+    "The lead calls Update metadata-only, but the parameter table also lists optional description. The sample sends only metadata and returns a pending non-live object."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Conflicting writable-field documentation is consequential for integrations updating descriptors. A localized, dated source warning can keep the two statements searchable without assuming mutability.",
+  "proposed_routing": "Add a dated Top-up Update API subsection or dedicated leaf under the proposed Stripe Balance Top-ups route, with a warning about the unresolved `description` parameter.",
+  "uncertainties": [
+    "The capture does not reconcile metadata-only prose with the optional description parameter. Accepting changes to description is unverified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/topups/update documents POST `/v1/topups/{id}` to update an existing top-up. The prose says metadata can be updated and other details are non-editable. The parameter table requires `id` and lists both `metadata` and `description` as optional. Metadata keys or the full map can be cleared by an empty value at the corresponding level (raw lines 5-7, raw lines 50-59). The `2026-10-28.endive` request changes only metadata and shows a pending non-live response. The endpoint returns an updated Top-up or raises an error; the capture leaves `description` mutability unresolved (raw lines 9-48, raw lines 61-63).",
+    "Q2": "https://docs.stripe.com/api/topups/update should receive `source_required` through a proposed Top-ups group reachable from the existing Balance source. The central contrast is the metadata-only introduction versus the optional `description` listing, with no description update tested by the example (raw line 7, raw lines 18-23, raw lines 50-59). Preserve both authorities and the pending non-live fixture. The error and metadata links are navigation beyond their shown descriptions (raw lines 25-48, raw lines 58-63)."
+  }
+}

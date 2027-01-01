@@ -1,0 +1,143 @@
+--- raw/stripe-connect-oauth-reference-2026-11-07.md
++++ raw/stripe-connect-oauth-reference-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ This reference lists available public methods for our OAuth endpoints for Connect.
+ 
+-The OAuth *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) flow allows you to customize the user’s experience by passing additional parameters to Stripe. Some common examples are explained below, and the rest of the reference lists every possible option.
++The OAuth *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) flow allows you to customize the user’s experience by passing additional parameters to Stripe. The following sections explain common examples, and the rest of the reference lists every possible option.
+ 
+ > As a platform, remember that&nbsp;data&nbsp;you create for a Standard account&nbsp;(that is, charges, customers, *invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice), and so on)&nbsp;will&nbsp;be visible on their Stripe account. This also means if they connect other platforms, those platforms will have access to&nbsp;that&nbsp;data too.
+ > 
+@@ -14,7 +14,7 @@
+ 
+ ### Prefill fields
+ 
+-Provide the best possible user experience for users who need to create a new Stripe account by prefilling the account form fields with information you already have, like the user’s email and name. Prefilling has no effect if your user already has a Stripe account. You can’t prefill certain fields, including terms of service acceptance and RISA acceptance in Japan.
++Provide the best possible user experience for users who need to create a new Stripe account by prefilling the account form fields with information you already have, such as the user’s email and name. Prefilling has no effect if your user already has a Stripe account. You can’t prefill certain fields, including terms of service acceptance and RISA acceptance in Japan.
+ 
+ ### Dynamically set the redirect URI 
+ 
+@@ -44,7 +44,7 @@
+ | `client_id` | The unique identifier provided to your application, found in your [application settings](https://dashboard.stripe.com/settings/connect/onboarding-options/oauth). |
+ | `response_type` | The only option at the moment is **code**. |
+ | `redirect_uri`(Optional) | The URL for the authorize [response](https://docs.stripe.com/connect/oauth-reference.md#get-authorize-response) redirect. If provided, this must exactly match one of the comma-separated `redirect_uri` values in your [application settings](https://dashboard.stripe.com/settings/connect/onboarding-options/oauth). To protect yourself from certain forms of man-in-the-middle attacks, the live mode `redirect_uri` must use a secure HTTPS connection. Defaults to the `redirect_uri` in your application settings if not provided. |
+-| `scope`(Optional) | **read\_write** or **read\_only**, depending on the level of access you need. Defaults to **read\_only**. Note **read\_only** [can only be specified for extensions](https://docs.stripe.com/connect/oauth-changes-for-standard-platforms.md). |
++| `scope`(Optional) | **read\_write** or **read\_only**. The default is **read\_only**, but platforms must explicitly set `scope` to **read\_write**. Only applications registered as [extensions](https://docs.stripe.com/connect/oauth-changes-for-standard-platforms.md) can use **read\_only**. If a platform requests **read\_only** or omits `scope`, Stripe displays an error directing you to use **read\_write** or contact [Stripe support](https://support.stripe.com/contact). For read-only access to another account’s data, build a [Stripe App](https://docs.stripe.com/stripe-apps.md), which replaces Connect extensions. |
+ | `state`(Optional) | An arbitrary string value we’ll pass back to you, useful for CSRF protection. |
+ 
+ The following query string parameters are all optional—we use them to prefill details in the account form for new users. Some prefilled fields (for example, URL or product category) might be automatically hidden. Any parameters with invalid values are silently ignored.
+@@ -55,7 +55,7 @@
+ | --- | --- |
+ | `stripe_user[email]`(Recommended) | The user’s email address. Must be a valid email format. |
+ | `stripe_user[url]`(Recommended) | The URL for the user’s business. This can be the user’s website, a profile page within your application, or another publicly available profile for the business, such as a LinkedIn or Facebook profile. It must be URL-encoded and include a scheme (**http** or **https**). If you prefill this field, include a description of the user’s products or services and their contact information in the linked page. If we don’t have enough information, we’ll have to reach out to the user directly before initiating payouts. |
+-| `stripe_user[country]` | Two-letter country code (for example, **US** or **CA**). Must be a country that Stripe currently supports. |
++| `stripe_user[country]` | Two-letter country code (for example, **US** or **CA**). Must be a country that Stripe supports. |
+ | `stripe_user[phone_number]` | The business phone number. Must be 10 digits only. Must also prefill `stripe_user[country]` with the corresponding country. |
+ | `stripe_user[business_name]` | The legal name of the business. |
+ | `stripe_user[business_type]` | The type of the business. The value must be **sole\_prop**, **corporation**, **non\_profit**, **partnership**, or **llc**. |
+@@ -107,7 +107,7 @@
+ | `invalid_scope` | Invalid `scope` parameter provided. |
+ | `invalid_redirect_uri` | Provided `redirect_uri` parameter is an invalid URL or isn’t allowed by your [application settings](https://dashboard.stripe.com/settings/connect/onboarding-options/oauth). |
+ | `invalid_request` | Missing `response_type` parameter. |
+-| `unsupported_response_type` | Unsupported `response_type` parameter. Currently the only supported `response_type` is **code**. |
++| `unsupported_response_type` | Unsupported `response_type` parameter. The only supported `response_type` is **code**. |
+ 
+ ## Complete the connection and get the account ID 
+ 
+@@ -117,16 +117,18 @@
+ 
+ ### Request 
+ 
+-Make this call using your secret API key as a `client_secret` POST parameter:
++Make this call with your secret API key or a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md) as a `client_secret` POST parameter:
+ 
+ #### curl
+ 
+ ```bash
+ curl https://connect.stripe.com/oauth/token \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -d "code"="ac_123456789" \
++  -d "code"="{{OAUTH_AUTHORIZATION_CODE}}" \
+   -d "grant_type"="authorization_code"
+ ```
++
++A restricted API key needs the **Write** permission for the **Connect OAuth** resource. Without this permission, the request fails with an `invalid_client` error.
+ 
+ When converting an authorization code to an access token, you must use an API key that matches the mode—live or test—of the authorization code (which depends on whether the `client_id` used was production or development).
+ 
+@@ -139,6 +141,21 @@
+ | `grant_type` | **authorization\_code** when turning an authorization code into an access token, or **refresh\_token** when using a refresh token to get a new access token. |
+ | `code` or `refresh_token` | The value of the `code` or `refresh_token`, depending on the `grant_type`. |
+ | `scope`(Optional) | When requesting a new access token from a refresh token, any scope that has an equal or lesser scope as the refresh token. Has no effect when requesting an access token from an authorization code. Defaults to the scope of the refresh token. |
++
++### Rotate an access token 
++
++If an access token is exposed or otherwise compromised, you can rotate it with the `refresh_token` returned when the connection was completed. Make a request with `grant_type` set to **refresh\_token** and the saved `refresh_token` from the first call to `POST /oauth/token`. Use an API key in the same mode as the exposed access token. If the exposed access token has a narrower scope than the refresh token, set `scope` to match it:
++
++```bash
++curl https://connect.stripe.com/oauth/token \
++  -u <<YOUR_SECRET_KEY>>: \
++  -d "refresh_token"="{{REFRESH_TOKEN}}" \
++  -d "grant_type"="refresh_token"
++```
++
++Stripe immediately revokes the previous access token with the same scope and mode. Store the `access_token` and `refresh_token` from the [response](https://docs.stripe.com/connect/oauth-reference.md#post-token-response), and use them for all future requests.
++
++If you didn’t save the `refresh_token`, you can’t rotate the access token. To expire it, [revoke the account’s access](https://docs.stripe.com/connect/oauth-reference.md#post-deauthorize).
+ 
+ ### Response 
+ 
+@@ -164,13 +181,10 @@
+ | Parameter | Description |
+ | --- | --- |
+ | `invalid_request` | No `code`, `refresh_token`, or `grant_type` parameter provided (where required). |
+-| `invalid_grant` | A variety of things can prompt this error:
+-- `code` doesn’t exist, is expired, has been used, or doesn’t belong to you
+-- `refresh_token` doesn’t exist or doesn’t belong to you
+-- API key mode (live or test key) doesn’t match the `code` or `refresh_token` mode |
+-| `unsupported_grant_type` | Unsupported `grant_type` parameter specified. The only currently supported types are **authorization\_code** and **refresh\_token**. |
++| `invalid_grant` | A variety of things can prompt this error: - `code` doesn’t exist, is expired, has been used, or doesn’t belong to you - `refresh_token` doesn’t exist or doesn’t belong to you - API key mode (live or test key) doesn’t match the `code` or `refresh_token` mode |
++| `unsupported_grant_type` | Unsupported `grant_type` parameter specified. The only supported types are **authorization\_code** and **refresh\_token**. |
+ | `invalid_scope` | Invalid `scope` parameter provided. |
+-| `unsupported_response_type` | Unsupported `response_type` parameter. Currently the only supported `response_type` is **code**. |
++| `unsupported_response_type` | Unsupported `response_type` parameter. The only supported `response_type` is **code**. |
+ 
+ #### API
+ 
+@@ -184,7 +198,7 @@
+ 
+ ### Request 
+ 
+-Make this call using your secret API key as an Authorization header.
++Make this call with your secret API key or a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md) in the Authorization header. A restricted API key needs the **Write** permission for the **Connect OAuth** resource. Without this permission, the request fails with an `invalid_client` error.
+ 
+ #### curl
+ 
+@@ -192,7 +206,7 @@
+ curl https://connect.stripe.com/oauth/deauthorize \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d client_id="ca_FkyHCg7X8mlvCUdMDao4mMxagUfhIwXb" \
+-  -d stripe_user_id=acct_ON3nXtRQkhmUIQ
++  -d stripe_user_id={{CONNECTED_ACCOUNT_ID}}
+ ```
+ 
+ When revoking access to an account, you must use an API key that matches the mode (live or test) used to connect to the account. Use a live mode API key if a production `client_id` created the connection, or a test API key if a development `client_id` created it.
+@@ -220,15 +234,11 @@
+ | Parameter | Description |
+ | --- | --- |
+ | `invalid_request` | No `client_id` or `stripe_user_id` parameter provided (where required). |
+-| `invalid_client` | A variety of things can prompt this error:
+-- `client_id` doesn’t belong to you
+-- `stripe_user_id` doesn’t exist or isn’t connected to your application
+-- API key mode (live or test key) doesn’t match the `client_id` mode
+-- `no_deauth_on_controlled_account` the account can’t be disconnected and instead use the [rejection API](https://docs.stripe.com/api/account/reject.md). |
++| `invalid_client` | A variety of things can prompt this error: - `client_id` doesn’t belong to you - `stripe_user_id` doesn’t exist or isn’t connected to your application - API key mode (live or test key) doesn’t match the `client_id` mode - `no_deauth_on_controlled_account` the account can’t be disconnected and instead use the [rejection API](https://docs.stripe.com/api/account/reject.md). |
+ 
+ #### Dashboard
+ 
+-### Removing accounts through the Dashboard
++### Remove accounts through the Dashboard 
+ 
+ You can disconnect a connected account from its account details page in your Dashboard. Click the overflow menu (⋯) on the top right of the page, then select **Remove account**.
+ 

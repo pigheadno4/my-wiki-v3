@@ -1,0 +1,3 @@
+# S55 · December 29 refresh
+
+Use the [frozen manifest](manifest.json) and [campaign authorization](../authorization.json). Each existing factual owner gets its own full dated read, three to five exact quotes, independent source review and two answer checks. Verify the fixed sample again through the actual topic route and expand on material findings. Keep the shared eight-job fallback and at most three Metronome jobs across all rounds. Only the coordinator can install approved content. Recheck the catalogs against any earlier completed round before installation. Preserve prior captures and all attempts. No publication.

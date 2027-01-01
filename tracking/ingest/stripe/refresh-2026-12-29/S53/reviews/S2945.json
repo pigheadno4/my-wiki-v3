@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2945",
+    "stage": "source",
+    "raw_sha256": "e6e675764ef321e2f8a58ae3edc7f7b099b959a2a80d965bf107eb6a0f598a55",
+    "result_sha256": "67625bbc6f3a943bab4a07562e76790f3a7a4d79d4e0b62aa26b6dc840d0f083",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2945",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-data-query-transactions.md",
+    "canonical_url": "https://docs.stripe.com/data/query-transactions",
+    "raw_path": "raw/stripe-data-query-transactions-2026-12-29.md",
+    "raw_sha256": "e6e675764ef321e2f8a58ae3edc7f7b099b959a2a80d965bf107eb6a0f598a55",
+    "concept": "stripe-connect-transfers",
+    "source_baseline": "f4920021270280c4493c79fa8559504bb552cd0c8a52566fe103cdd0313f1c92",
+    "concept_baseline": "7c92499cf06adf76418430e9202eb7d8fda145530a7cb107089660864addc8f5"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2945",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Query transactional data\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/query-transactions\"\nraw_files:\n  - \"stripe-data-query-transactions-2026-12-29.md\"\n  - \"stripe-data-query-transactions-2026-11-07.md\"\ntags: [stripe, sigma, reconciliation, balance-transactions, payouts]\n---\n\n## December 29, 2026 · Query transactional data\n\nStart Stripe accounting reports with `balance_transactions` and join specialized tables for fees, charges, customers and refunds. For partial captures, the API version used at capture determines which ledger entries appear.\n\n- Authorization alone creates no balance transaction. From `2025-03-31.basil`, partial capture records only the captured amount and releases the remainder without a refund. Earlier versions record the full authorized amount at capture and a separate `partial_capture` refund for the remainder. Exclude that reason from customer refund counts while retaining null reasons.\n- Match automatic bank payouts through `balance_transactions.automatic_transfer_id = transfers.id`. Manual payouts cannot be attributed to specific ledger entries. For Connect platforms, `transfers` also includes transfers to connected Stripe accounts.\n\n> [!warning] Contradiction\n> The fee example promises a description, but its SQL selects the fee and fee type without a description (lines 53–66).\n\nOn November 7, 2026, the guide placed the full ledger entry at authorization and described a partial capture refund without a version limit. On December 29, 2026, it places the entry at capture, distinguishes versions before and from `2025-03-31.basil`, and retains null refund reasons in the filter (both captures, lines 159–175). December also replaces plural transaction type examples with singular values and removes unsupported claims about a refund date cutoff and refunds in the payout sample. The refund query still has no date cutoff and the payout query still selects only charges (November 7, lines 13–18, 135–148, 187–203 and December 29, lines 13–18, 135–148, 187–202).\n\nEvidence — [[raw/stripe-data-query-transactions-2026-12-29|Query transactional data, December 29]] · Lines 9–45 cover the ledger, 48–125 fees and charge details, 128–175 refunds and partial capture, and 178–219 transfers, payouts and reversal reporting.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe transactional data queries\n\nThe November 7 [[stripe]] guide starts accounting queries with the `balance_transactions` ledger. It describes a refund as a separate ledger row that leaves the original charge entry intact. Use the specialized tables to add details about charges, customers, refunds and fees (raw lines 5–50).\n\n### Fees, charges and refunds\n\n- Join `balance_transaction_fee_details.balance_transaction_id` to the ledger's `id`. The fee example's prose mentions a description, while the SQL selects the fee and its type without a description (raw lines 48–75).\n- The failed-charge sample selects brand, failure code and failure message. Its separate Customer example adds email with an inner join on `customers.id = charges.customer_id` (raw lines 77–125).\n- Join `refunds.balance_transaction_id` to the ledger's `id` and use `refunds.charge_id` to relate the refund to its charge. The refund example's prose describes a creation-date cutoff, but the SQL filters by ledger type and has no date predicate (raw lines 128–157).\n- In this guide's account of partial capture, the uncaptured amount is released and recorded with refund reason `partial_capture` and an associated ledger row. The customer refund rate example joins `refunds.id` to ledger `source_id` and excludes that reason (raw lines 159–175).\n\n### Automatic payout attribution and historical reversal wording\n\nThe `transfers` table includes bank payouts and, on Connect, transfers to connected Stripe accounts. For automatic bank payouts, the guide describes attributing component ledger rows via `balance_transactions.automatic_transfer_id = transfers.id`. The prose says the example shows charges and refunds, but the printed SQL returns charges only. A manual bank payout reflects the requested amount and has no automatic attribution to specific balance transactions (raw lines 178–212).\n\nThe guide records legacy `tr_` payout identifiers before April 6, 2017. Its dated reporting text describes reversing a still-unpaid manual payout or transfer using funds returned to the available balance, places the reversal in `transfer_reversals` and excludes automatic payouts. Use the separate operation references below for cancellation or reversal eligibility (raw lines 214–220).\n\n## Related Pages\n\n- [[source-stripe-api-balance-transactions-object#Accounting and source objects|Balance Transaction API object and accounting scope]]\n- [[source-stripe-payouts-reconciliation#API Flow|Payout reconciliation API workflow]]\n- [[source-stripe-payouts#Cancel a pending payout|Cancel a pending Payout]]\n- [[source-stripe-payouts#Reverse an eligible payout|Reverse an eligible Payout]]\n- [[stripe-connect-transfers#Transfer Reversals|Connect Transfer reversals]]\n\n## Raw Sources\n\n- [[raw/stripe-data-query-transactions-2026-12-29|December 29, 2026 · Query transactional data]]\n\n- [[raw/stripe-data-query-transactions-2026-11-07|November 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "An authorized charge doesn’t have a balance transaction until you capture it.",
+        "location": "L161"
+      },
+      {
+        "text": "where refunds.reason is null or refunds.reason != 'partial_capture'",
+        "location": "L174"
+      },
+      {
+        "text": "you can’t reconcile it to specific balance transactions and it only reflects the amount you requested to pay out to your bank account.",
+        "location": "L185"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2945-route",
+          "target_path": "wiki/concepts/stripe-connect-transfers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-data-query-transactions#December 29, 2026 · Query transactional data|Query transactional data]] — Stripe transactional reporting guide covering partial capture across `2025-03-31.basil`, automatic payout reconciliation and Connect transfers.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-data-query-transactions-2026-12-29.md",
+    "raw_sha256": "e6e675764ef321e2f8a58ae3edc7f7b099b959a2a80d965bf107eb6a0f598a55",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2945",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and standalone answers. The chapter preserves capture timing, the API version boundary, null refund reasons, automatic payout attribution and Connect scope. It correctly identifies the fee description discrepancy and distinguishes revised example wording from unchanged query behavior. All three quotes match the current lines, the reciprocal route is accurate and local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2945-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:26:14+00:00",
+    "job": "S2945",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4b8aa9451c1af6bc872de26cc1385a4c92b382c8c053c5c9f17d233a5451e487",
+    "deadline": 165,
+    "bytes": 50192,
+    "thread_sha256": "6d23bff08bfffd829d219e5d5baff18f898a6328b029302dff99d74e9f0dc5c6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21152,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:26:27+00:00",
+    "elapsed": 12.975807209033519,
+    "answer": "c058c12e576d2806c511f4715950f74042b30293e7d655af601fb6d45f4efd3c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:26:14+00:00",
+    "job": "S2945",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4b8aa9451c1af6bc872de26cc1385a4c92b382c8c053c5c9f17d233a5451e487",
+    "deadline": 165,
+    "bytes": 50192,
+    "thread_sha256": "6d23bff08bfffd829d219e5d5baff18f898a6328b029302dff99d74e9f0dc5c6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21152,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:26:27+00:00",
+    "elapsed": 12.975807209033519,
+    "answer": "c058c12e576d2806c511f4715950f74042b30293e7d655af601fb6d45f4efd3c"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 161,
+        "text": "An authorized charge doesn’t have a balance transaction until you capture it."
+      },
+      {
+        "line": 174,
+        "text": "where refunds.reason is null or refunds.reason != 'partial_capture'"
+      },
+      {
+        "line": 185,
+        "text": "you can’t reconcile it to specific balance transactions and it only reflects the amount you requested to pay out to your bank account."
+      }
+    ],
+    "summary": "Start Stripe accounting reports with `balance_transactions` and join specialized tables for fees, charges, customers and refunds. For partial captures, the API version used at capture determines which ledger entries appear.",
+    "details": "- Authorization alone creates no balance transaction. From `2025-03-31.basil`, partial capture records only the captured amount and releases the remainder without a refund. Earlier versions record the full authorized amount at capture and a separate `partial_capture` refund for the remainder. Exclude that reason from customer refund counts while retaining null reasons.\n- Match automatic bank payouts through `balance_transactions.automatic_transfer_id = transfers.id`. Manual payouts cannot be attributed to specific ledger entries. For Connect platforms, `transfers` also includes transfers to connected Stripe accounts.\n\n> [!warning] Contradiction\n> The fee example promises a description, but its SQL selects the fee and fee type without a description (lines 53–66).",
+    "change": "On November 7, 2026, the guide placed the full ledger entry at authorization and described a partial capture refund without a version limit. On December 29, 2026, it places the entry at capture, distinguishes versions before and from `2025-03-31.basil`, and retains null refund reasons in the filter (both captures, lines 159–175). December also replaces plural transaction type examples with singular values and removes unsupported claims about a refund date cutoff and refunds in the payout sample. The refund query still has no date cutoff and the payout query still selects only charges (November 7, lines 13–18, 135–148, 187–203 and December 29, lines 13–18, 135–148, 187–202).",
+    "locator": "Lines 9–45 cover the ledger, 48–125 fees and charge details, 128–175 refunds and partial capture, and 178–219 transfers, payouts and reversal reporting.",
+    "caption": "Stripe transactional reporting guide covering partial capture across `2025-03-31.basil`, automatic payout reconciliation and Connect transfers.",
+    "definition": "",
+    "answers": [
+      "Build Stripe balance reports from `balance_transactions`, joining specialized tables for transaction details. Authorization creates no ledger row until capture. With `2025-03-31.basil` or later, partial capture records only the captured amount and releases the remainder without a refund. Earlier capture versions record the full authorized amount plus a refund for the remainder. Exclude `partial_capture` from customer refund counts while preserving null reasons. Only automatic bank payouts support attribution to specific ledger rows through `balance_transactions.automatic_transfer_id = transfers.id` (December 29, 2026, lines 9–20, 45–50, 159–175, 178–200).",
+      "November 7, 2026 described a full balance transaction at authorization and a refund for every partial capture. December 29, 2026 places the ledger entry at capture and limits that full-amount entry plus `partial_capture` refund to capture API versions before `2025-03-31.basil`. From that version, only the captured amount is recorded and the remainder is released without a refund. The revised refund filter also keeps null reasons (both captures, lines 159–175). December uses singular transaction types and corrects the example descriptions. Both captures show a refund query without a date cutoff, a charges-only payout query and attribution limited to automatic bank payouts (November 7, lines 13–18, 135–148, 178–203 and December 29, lines 13–18, 135–148, 178–202)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:25:44+00:00",
+    "job": "S2945",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "93e2dde9cb95a1bc080cfe4d38845081e8cceac20f7e149fa09b784de79bf67d",
+    "deadline": 165,
+    "bytes": 43559,
+    "thread_sha256": "df50c0b32a0881e9e58b1fd8027adc3dd435f3ee4e128ea0d90a0c69b45713aa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19502,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 825,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:26:14+00:00",
+    "elapsed": 30.13071412499994,
+    "answer": "aeac5c9ad2b1515eec9c15bd2feb33725a0989c03c9d25f9ed9bf51b1a650f3a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:25:44+00:00",
+    "job": "S2945",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "93e2dde9cb95a1bc080cfe4d38845081e8cceac20f7e149fa09b784de79bf67d",
+    "deadline": 165,
+    "bytes": 43559,
+    "thread_sha256": "df50c0b32a0881e9e58b1fd8027adc3dd435f3ee4e128ea0d90a0c69b45713aa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19502,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 825,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:26:14+00:00",
+    "elapsed": 30.13071412499994,
+    "answer": "aeac5c9ad2b1515eec9c15bd2feb33725a0989c03c9d25f9ed9bf51b1a650f3a"
+  },
+  "source/approved.json": {
+    "job": "S2945",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2945",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Query transactional data\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/query-transactions\"\nraw_files:\n  - \"stripe-data-query-transactions-2026-12-29.md\"\n  - \"stripe-data-query-transactions-2026-11-07.md\"\ntags: [stripe, sigma, reconciliation, balance-transactions, payouts]\n---\n\n## December 29, 2026 · Query transactional data\n\nStart Stripe accounting reports with `balance_transactions` and join specialized tables for fees, charges, customers and refunds. For partial captures, the API version used at capture determines which ledger entries appear.\n\n- Authorization alone creates no balance transaction. From `2025-03-31.basil`, partial capture records only the captured amount and releases the remainder without a refund. Earlier versions record the full authorized amount at capture and a separate `partial_capture` refund for the remainder. Exclude that reason from customer refund counts while retaining null reasons.\n- Match automatic bank payouts through `balance_transactions.automatic_transfer_id = transfers.id`. Manual payouts cannot be attributed to specific ledger entries. For Connect platforms, `transfers` also includes transfers to connected Stripe accounts.\n\n> [!warning] Contradiction\n> The fee example promises a description, but its SQL selects the fee and fee type without a description (lines 53–66).\n\nOn November 7, 2026, the guide placed the full ledger entry at authorization and described a partial capture refund without a version limit. On December 29, 2026, it places the entry at capture, distinguishes versions before and from `2025-03-31.basil`, and retains null refund reasons in the filter (both captures, lines 159–175). December also replaces plural transaction type examples with singular values and removes unsupported claims about a refund date cutoff and refunds in the payout sample. The refund query still has no date cutoff and the payout query still selects only charges (November 7, lines 13–18, 135–148, 187–203 and December 29, lines 13–18, 135–148, 187–202).\n\nEvidence — [[raw/stripe-data-query-transactions-2026-12-29|Query transactional data, December 29]] · Lines 9–45 cover the ledger, 48–125 fees and charge details, 128–175 refunds and partial capture, and 178–219 transfers, payouts and reversal reporting.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe transactional data queries\n\nThe November 7 [[stripe]] guide starts accounting queries with the `balance_transactions` ledger. It describes a refund as a separate ledger row that leaves the original charge entry intact. Use the specialized tables to add details about charges, customers, refunds and fees (raw lines 5–50).\n\n### Fees, charges and refunds\n\n- Join `balance_transaction_fee_details.balance_transaction_id` to the ledger's `id`. The fee example's prose mentions a description, while the SQL selects the fee and its type without a description (raw lines 48–75).\n- The failed-charge sample selects brand, failure code and failure message. Its separate Customer example adds email with an inner join on `customers.id = charges.customer_id` (raw lines 77–125).\n- Join `refunds.balance_transaction_id` to the ledger's `id` and use `refunds.charge_id` to relate the refund to its charge. The refund example's prose describes a creation-date cutoff, but the SQL filters by ledger type and has no date predicate (raw lines 128–157).\n- In this guide's account of partial capture, the uncaptured amount is released and recorded with refund reason `partial_capture` and an associated ledger row. The customer refund rate example joins `refunds.id` to ledger `source_id` and excludes that reason (raw lines 159–175).\n\n### Automatic payout attribution and historical reversal wording\n\nThe `transfers` table includes bank payouts and, on Connect, transfers to connected Stripe accounts. For automatic bank payouts, the guide describes attributing component ledger rows via `balance_transactions.automatic_transfer_id = transfers.id`. The prose says the example shows charges and refunds, but the printed SQL returns charges only. A manual bank payout reflects the requested amount and has no automatic attribution to specific balance transactions (raw lines 178–212).\n\nThe guide records legacy `tr_` payout identifiers before April 6, 2017. Its dated reporting text describes reversing a still-unpaid manual payout or transfer using funds returned to the available balance, places the reversal in `transfer_reversals` and excludes automatic payouts. Use the separate operation references below for cancellation or reversal eligibility (raw lines 214–220).\n\n## Related Pages\n\n- [[source-stripe-api-balance-transactions-object#Accounting and source objects|Balance Transaction API object and accounting scope]]\n- [[source-stripe-payouts-reconciliation#API Flow|Payout reconciliation API workflow]]\n- [[source-stripe-payouts#Cancel a pending payout|Cancel a pending Payout]]\n- [[source-stripe-payouts#Reverse an eligible payout|Reverse an eligible Payout]]\n- [[stripe-connect-transfers#Transfer Reversals|Connect Transfer reversals]]\n\n## Raw Sources\n\n- [[raw/stripe-data-query-transactions-2026-12-29|December 29, 2026 · Query transactional data]]\n\n- [[raw/stripe-data-query-transactions-2026-11-07|November 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "An authorized charge doesn’t have a balance transaction until you capture it.",
+          "location": "L161"
+        },
+        {
+          "text": "where refunds.reason is null or refunds.reason != 'partial_capture'",
+          "location": "L174"
+        },
+        {
+          "text": "you can’t reconcile it to specific balance transactions and it only reflects the amount you requested to pay out to your bank account.",
+          "location": "L185"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2945-route",
+            "target_path": "wiki/concepts/stripe-connect-transfers.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-data-query-transactions#December 29, 2026 · Query transactional data|Query transactional data]] — Stripe transactional reporting guide covering partial capture across `2025-03-31.basil`, automatic payout reconciliation and Connect transfers.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-data-query-transactions-2026-12-29.md",
+      "raw_sha256": "e6e675764ef321e2f8a58ae3edc7f7b099b959a2a80d965bf107eb6a0f598a55",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 161,
+          "text": "An authorized charge doesn’t have a balance transaction until you capture it."
+        },
+        {
+          "line": 174,
+          "text": "where refunds.reason is null or refunds.reason != 'partial_capture'"
+        },
+        {
+          "line": 185,
+          "text": "you can’t reconcile it to specific balance transactions and it only reflects the amount you requested to pay out to your bank account."
+        }
+      ],
+      "summary": "Start Stripe accounting reports with `balance_transactions` and join specialized tables for fees, charges, customers and refunds. For partial captures, the API version used at capture determines which ledger entries appear.",
+      "details": "- Authorization alone creates no balance transaction. From `2025-03-31.basil`, partial capture records only the captured amount and releases the remainder without a refund. Earlier versions record the full authorized amount at capture and a separate `partial_capture` refund for the remainder. Exclude that reason from customer refund counts while retaining null reasons.\n- Match automatic bank payouts through `balance_transactions.automatic_transfer_id = transfers.id`. Manual payouts cannot be attributed to specific ledger entries. For Connect platforms, `transfers` also includes transfers to connected Stripe accounts.\n\n> [!warning] Contradiction\n> The fee example promises a description, but its SQL selects the fee and fee type without a description (lines 53–66).",
+      "change": "On November 7, 2026, the guide placed the full ledger entry at authorization and described a partial capture refund without a version limit. On December 29, 2026, it places the entry at capture, distinguishes versions before and from `2025-03-31.basil`, and retains null refund reasons in the filter (both captures, lines 159–175). December also replaces plural transaction type examples with singular values and removes unsupported claims about a refund date cutoff and refunds in the payout sample. The refund query still has no date cutoff and the payout query still selects only charges (November 7, lines 13–18, 135–148, 187–203 and December 29, lines 13–18, 135–148, 187–202).",
+      "locator": "Lines 9–45 cover the ledger, 48–125 fees and charge details, 128–175 refunds and partial capture, and 178–219 transfers, payouts and reversal reporting.",
+      "caption": "Stripe transactional reporting guide covering partial capture across `2025-03-31.basil`, automatic payout reconciliation and Connect transfers.",
+      "definition": "",
+      "answers": [
+        "Build Stripe balance reports from `balance_transactions`, joining specialized tables for transaction details. Authorization creates no ledger row until capture. With `2025-03-31.basil` or later, partial capture records only the captured amount and releases the remainder without a refund. Earlier capture versions record the full authorized amount plus a refund for the remainder. Exclude `partial_capture` from customer refund counts while preserving null reasons. Only automatic bank payouts support attribution to specific ledger rows through `balance_transactions.automatic_transfer_id = transfers.id` (December 29, 2026, lines 9–20, 45–50, 159–175, 178–200).",
+        "November 7, 2026 described a full balance transaction at authorization and a refund for every partial capture. December 29, 2026 places the ledger entry at capture and limits that full-amount entry plus `partial_capture` refund to capture API versions before `2025-03-31.basil`. From that version, only the captured amount is recorded and the remainder is released without a refund. The revised refund filter also keeps null reasons (both captures, lines 159–175). December uses singular transaction types and corrects the example descriptions. Both captures show a refund query without a date cutoff, a charges-only payout query and attribution limited to automatic bank payouts (November 7, lines 13–18, 135–148, 178–203 and December 29, lines 13–18, 135–148, 178–202)."
+      ]
+    },
+    "review": {
+      "job_id": "S2945",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and standalone answers. The chapter preserves capture timing, the API version boundary, null refund reasons, automatic payout attribution and Connect scope. It correctly identifies the fee description discrepancy and distinguishes revised example wording from unchanged query behavior. All three quotes match the current lines, the reciprocal route is accurate and local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2945-route"
+      ]
+    },
+    "review_sha256": "c058c12e576d2806c511f4715950f74042b30293e7d655af601fb6d45f4efd3c",
+    "worker_sha256": "aeac5c9ad2b1515eec9c15bd2feb33725a0989c03c9d25f9ed9bf51b1a650f3a",
+    "baseline": "f4920021270280c4493c79fa8559504bb552cd0c8a52566fe103cdd0313f1c92"
+  }
+}

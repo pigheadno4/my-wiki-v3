@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2925",
+    "stage": "source",
+    "raw_sha256": "65a31fb4ddaac6268b757a856c4838a7f1bfd22b0c19f114c020d240c44e676f",
+    "result_sha256": "c72f2d144623938bdc400ecd6af941d3591a8f3eef3e05373b591b876877dfed",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2925",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-data-data-pipeline-real-time-sync-to-postgres-configure.md",
+    "canonical_url": "https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres/configure",
+    "raw_path": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29.md",
+    "raw_sha256": "65a31fb4ddaac6268b757a856c4838a7f1bfd22b0c19f114c020d240c44e676f",
+    "concept": "stripe-financial-reporting",
+    "source_baseline": "774e98184a90d2c35e45762fb6a28261abfb947aee781eeb797a265198f77f9f",
+    "concept_baseline": "7da427a4aee6e08b081e63c33f57fe891d56f98dd15bccc96ed3c5c463aa4ec5"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2925",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Configuring Stripe Data Pipeline PostgreSQL Sync\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres/configure\"\nraw_files:\n  - \"stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29.md\"\n  - \"stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md\"\ntags: [stripe, data-pipeline, postgresql, configuration]\n---\n\n## December 29, 2026 · Configure Postgres for real-time syncing\n\nConnect a PostgreSQL database you own or manage to Stripe Data Pipeline for backfill and near-real-time sync. The December 29, 2026 guide specifies PostgreSQL 17 or later for Supabase and 13 or later for all other providers.\n\n- Supabase OAuth requires no database password entry or pooler selection. If prompted, choose a new or existing project. Stripe enables SSL enforcement and temporary access on an existing project. Keep `stripe_sdp_data` or change only the suffix after `stripe_sdp_`. For manual Supabase setup, select **Postgres** and use the Supabase connection string. Neon also offers Dashboard OAuth.\n- For manual setup, use a dedicated non-administrator account with `CONNECT` and `CREATE`, username and password authentication, and a separate schema per pipeline. IAM database authentication is unsupported. Lakebase requires a long-lived native role password because its one-hour OAuth passwords are unsupported.\n- For live sync, allow every listed Stripe address and range. Stripe uses SSL and recommends hostname and certificate verification. After confirming connectivity, Stripe creates and manages the schema and tables. Keep access read-only because external writes can cause sync errors and inconsistent data. Don’t modify or drop managed objects.\n\nNovember 7, 2026 gave a general PostgreSQL 13 minimum and a short Supabase OAuth procedure (lines 19–24 and 89–95). December 29, 2026 specifies 17 or later for Supabase and retains 13 or later elsewhere. It details Supabase authorization, existing-project settings, schema naming and the manual connection option (lines 19–27 and 92–104). Both captures describe the same backfill followed by near-real-time sync and warn against modifying managed objects (November 7 lines 153–161 and December 29 lines 162–170).\n\nEvidence — [[raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29|Configure Postgres for real-time syncing, December 29]] · Use a supported PostgreSQL version, lines 22–27. Connect your database in the Dashboard, Supabase, lines 92–104. What Stripe configures, lines 162–170.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 configuring hosted PostgreSQL Data Pipeline sync\n\nThe November 7, 2026 [[stripe|Stripe]] Data Pipeline guide describes configuring a PostgreSQL destination you own or manage for Stripe's managed sync. Supabase and Neon can connect through Dashboard OAuth using an existing project or a new project provisioned during setup. For providers using manual setup, the capture specifies PostgreSQL 13 or later, username and password authentication and a dedicated Stripe database user with `CONNECT` and `CREATE` on the database. The manual workflow has no IAM database authentication. If syncing every available table, the guide estimates about 1 GB of storage per 100,000 charges, with actual use varying by account and table selection. [Provider choice and manual prerequisites](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L7-L48) · [OAuth provider setup](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L87-L103)\n\n- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres-common-errors#November 2026 hosted Data Pipeline PostgreSQL troubleshooting]] — PostgreSQL connection and replication errors surfaced by Data Pipeline.\n\n### Separate schemas and secure the connection\n\n- Use a dedicated schema for each pipeline. When syncing several Stripe accounts to one database, use Advanced setup for distinct schema names. In the documented live setup, permit inbound connections from every address and range in the dated Stripe source list because the service can use any of them. [Schema isolation and documented network ranges](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L50-L81)\n- Stripe connects over SSL. For other PostgreSQL vendors, the connection string with `sslmode=require` requires encryption. To verify the server name and certificate, select that option in Advanced setup and supply the CA certificate. [SSL and verification guidance](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L83-L85) · [Manual vendor setup](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L135-L151)\n- For Lakebase, the one-hour OAuth passwords are unsupported for this workflow. Enable native PostgreSQL password connections and use a dedicated role with a long-lived password. The guide says Stripe always uses `sslmode=verify-full` with Lakebase's publicly trusted certificate. [Lakebase authentication and verification](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L105-L133)\n\n### Leave sync tables under Stripe management\n\nAfter connectivity is confirmed, Stripe creates the specified schema, using `stripe` when a connection string is supplied, and creates and manages a table for each enabled object. It backfills the selected tables and then syncs changes on a near-real-time basis. Read-only queries and analytics tools can use the managed tables. External writes or dropping managed objects can cause sync errors or inconsistent data. [Managed schema, backfill and access](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L153-L161)\n\n## Related Pages\n\n- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#November 2026 hosted Data Pipeline real-time PostgreSQL sync|Managed sync scope and preview timing]]\n- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres-schema#November 2026 hosted Data Pipeline PostgreSQL schema|Managed PostgreSQL schema]]\n- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres-common-errors#November 2026 hosted Data Pipeline PostgreSQL troubleshooting|Managed PostgreSQL troubleshooting]]\n- [[stripe-financial-reporting#Related routes|Stripe financial reporting routes]]\n\n## Raw Sources\n\n- [[raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29|December 29, 2026 · Configure Postgres for real-time syncing]]\n\n- [[raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07|November 7, 2026 configuring Stripe Data Pipeline PostgreSQL sync]]\n",
+    "quotes": [
+      {
+        "text": "The Supabase connector requires PostgreSQL 17 or later.",
+        "location": "L94"
+      },
+      {
+        "text": "Under **Schema**, keep the default `stripe_sdp_data` or change the suffix after `stripe_sdp_`.",
+        "location": "L103"
+      },
+      {
+        "text": "Don’t modify or drop Stripe-managed schemas or tables.",
+        "location": "L170"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2925-route",
+          "target_path": "wiki/concepts/stripe-financial-reporting.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres-configure#December 29, 2026 · Configure Postgres for real-time syncing|Configure Postgres for real-time syncing]] — December 2026 Stripe Data Pipeline PostgreSQL setup guide covering provider version requirements, Supabase connection choices and managed schemas.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29.md",
+    "raw_sha256": "65a31fb4ddaac6268b757a856c4838a7f1bfd22b0c19f114c020d240c44e676f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2925",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison. December 29 specifies PostgreSQL 17 or later for Supabase, retains 13 or later elsewhere and expands Supabase setup guidance. The chapter and both standalone answers accurately preserve provider-specific authentication, schema choices, connectivity requirements and managed-object warnings. All three quotes match their stated lines. The reciprocal route identifies the correct guide and dated heading. The local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2925-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:06:37+00:00",
+    "job": "S2925",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "81e24caf29a64516b90a39b6339ebc103e5900ba5e847ce642d72fd315cc8c6d",
+    "deadline": 165,
+    "bytes": 52352,
+    "thread_sha256": "6986dae5afb439d7a4359f937102b43d730097f5d69a3a0b38c20758ae074c47",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20504,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 173,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:06:53+00:00",
+    "elapsed": 16.32699037506245,
+    "answer": "8c8a3afbf7460fd4fb0bf1eefe28547eac7aa1a57f4b8a2648fd7708c2cedc4f"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:06:37+00:00",
+    "job": "S2925",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "81e24caf29a64516b90a39b6339ebc103e5900ba5e847ce642d72fd315cc8c6d",
+    "deadline": 165,
+    "bytes": 52352,
+    "thread_sha256": "6986dae5afb439d7a4359f937102b43d730097f5d69a3a0b38c20758ae074c47",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20504,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 173,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:06:53+00:00",
+    "elapsed": 16.32699037506245,
+    "answer": "8c8a3afbf7460fd4fb0bf1eefe28547eac7aa1a57f4b8a2648fd7708c2cedc4f"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 94,
+        "text": "The Supabase connector requires PostgreSQL 17 or later."
+      },
+      {
+        "line": 103,
+        "text": "Under **Schema**, keep the default `stripe_sdp_data` or change the suffix after `stripe_sdp_`."
+      },
+      {
+        "line": 170,
+        "text": "Don’t modify or drop Stripe-managed schemas or tables."
+      }
+    ],
+    "summary": "Connect a PostgreSQL database you own or manage to Stripe Data Pipeline for backfill and near-real-time sync. The December 29, 2026 guide specifies PostgreSQL 17 or later for Supabase and 13 or later for all other providers.",
+    "details": "- Supabase OAuth requires no database password entry or pooler selection. If prompted, choose a new or existing project. Stripe enables SSL enforcement and temporary access on an existing project. Keep `stripe_sdp_data` or change only the suffix after `stripe_sdp_`. For manual Supabase setup, select **Postgres** and use the Supabase connection string. Neon also offers Dashboard OAuth.\n- For manual setup, use a dedicated non-administrator account with `CONNECT` and `CREATE`, username and password authentication, and a separate schema per pipeline. IAM database authentication is unsupported. Lakebase requires a long-lived native role password because its one-hour OAuth passwords are unsupported.\n- For live sync, allow every listed Stripe address and range. Stripe uses SSL and recommends hostname and certificate verification. After confirming connectivity, Stripe creates and manages the schema and tables. Keep access read-only because external writes can cause sync errors and inconsistent data. Don’t modify or drop managed objects.",
+    "change": "November 7, 2026 gave a general PostgreSQL 13 minimum and a short Supabase OAuth procedure (lines 19–24 and 89–95). December 29, 2026 specifies 17 or later for Supabase and retains 13 or later elsewhere. It details Supabase authorization, existing-project settings, schema naming and the manual connection option (lines 19–27 and 92–104). Both captures describe the same backfill followed by near-real-time sync and warn against modifying managed objects (November 7 lines 153–161 and December 29 lines 162–170).",
+    "locator": "Use a supported PostgreSQL version, lines 22–27. Connect your database in the Dashboard, Supabase, lines 92–104. What Stripe configures, lines 162–170.",
+    "caption": "December 2026 Stripe Data Pipeline PostgreSQL setup guide covering provider version requirements, Supabase connection choices and managed schemas.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide explains how to connect a PostgreSQL database you own or manage to Stripe Data Pipeline. Use PostgreSQL 17 or later for Supabase and 13 or later elsewhere. Supabase and Neon offer Dashboard OAuth. Supabase also documents manual connection through **Postgres**. Supabase OAuth uses `stripe_sdp_data` by default and lets you change the suffix after `stripe_sdp_` (lines 7–27 and 92–112). For manual setup, use a dedicated user with `CONNECT` and `CREATE` and password authentication. IAM authentication and Lakebase’s one-hour OAuth passwords are unsupported (lines 35–50 and 114–124). Isolate each pipeline’s schema, allow all listed addresses and ranges for live sync, and use SSL. Stripe recommends hostname and certificate verification (lines 53–88). Select tables and create the pipeline. After confirming connectivity, Stripe backfills the tables and syncs changes on a near-real-time basis. Don’t modify or drop managed schemas or tables (lines 103–104 and 162–170).",
+      "On November 7, 2026, the guide gave a general PostgreSQL 13 minimum and described Supabase OAuth with a choice of existing or new project (lines 19–24 and 89–95). On December 29, 2026, it specifies PostgreSQL 17 or later for Supabase and 13 or later for other providers. It now explains that Supabase OAuth needs no database password entry or pooler choice, that Stripe enables SSL enforcement and temporary access for an existing project, and that the default `stripe_sdp_data` schema has an editable suffix. It also describes manual Supabase connection through **Postgres** (lines 22–27 and 92–104). Both captures retain Neon OAuth, the `stripe` default schema for connection strings, backfill followed by near-real-time sync and the warning against modifying or dropping managed objects (November 7 lines 97–103 and 153–161, December 29 lines 106–112 and 162–170)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:06:05+00:00",
+    "job": "S2925",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8c1891c80f0b774da7cd4f682ea0045fecbbdda712a2ea1e7e7dc0ee04d2202a",
+    "deadline": 165,
+    "bytes": 45544,
+    "thread_sha256": "0ebed573a7f34ff4873ea9f5c8ca929438b511c41501b7a94151515efb044b95",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18776,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 963,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:06:37+00:00",
+    "elapsed": 31.72685099998489,
+    "answer": "e473b5285fd6439ba6008834d85060af507fc5c778edfbe7fc861dd12d6596c7"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:06:05+00:00",
+    "job": "S2925",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8c1891c80f0b774da7cd4f682ea0045fecbbdda712a2ea1e7e7dc0ee04d2202a",
+    "deadline": 165,
+    "bytes": 45544,
+    "thread_sha256": "0ebed573a7f34ff4873ea9f5c8ca929438b511c41501b7a94151515efb044b95",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18776,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 963,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:06:37+00:00",
+    "elapsed": 31.72685099998489,
+    "answer": "e473b5285fd6439ba6008834d85060af507fc5c778edfbe7fc861dd12d6596c7"
+  },
+  "source/approved.json": {
+    "job": "S2925",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2925",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Configuring Stripe Data Pipeline PostgreSQL Sync\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres/configure\"\nraw_files:\n  - \"stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29.md\"\n  - \"stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md\"\ntags: [stripe, data-pipeline, postgresql, configuration]\n---\n\n## December 29, 2026 · Configure Postgres for real-time syncing\n\nConnect a PostgreSQL database you own or manage to Stripe Data Pipeline for backfill and near-real-time sync. The December 29, 2026 guide specifies PostgreSQL 17 or later for Supabase and 13 or later for all other providers.\n\n- Supabase OAuth requires no database password entry or pooler selection. If prompted, choose a new or existing project. Stripe enables SSL enforcement and temporary access on an existing project. Keep `stripe_sdp_data` or change only the suffix after `stripe_sdp_`. For manual Supabase setup, select **Postgres** and use the Supabase connection string. Neon also offers Dashboard OAuth.\n- For manual setup, use a dedicated non-administrator account with `CONNECT` and `CREATE`, username and password authentication, and a separate schema per pipeline. IAM database authentication is unsupported. Lakebase requires a long-lived native role password because its one-hour OAuth passwords are unsupported.\n- For live sync, allow every listed Stripe address and range. Stripe uses SSL and recommends hostname and certificate verification. After confirming connectivity, Stripe creates and manages the schema and tables. Keep access read-only because external writes can cause sync errors and inconsistent data. Don’t modify or drop managed objects.\n\nNovember 7, 2026 gave a general PostgreSQL 13 minimum and a short Supabase OAuth procedure (lines 19–24 and 89–95). December 29, 2026 specifies 17 or later for Supabase and retains 13 or later elsewhere. It details Supabase authorization, existing-project settings, schema naming and the manual connection option (lines 19–27 and 92–104). Both captures describe the same backfill followed by near-real-time sync and warn against modifying managed objects (November 7 lines 153–161 and December 29 lines 162–170).\n\nEvidence — [[raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29|Configure Postgres for real-time syncing, December 29]] · Use a supported PostgreSQL version, lines 22–27. Connect your database in the Dashboard, Supabase, lines 92–104. What Stripe configures, lines 162–170.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 configuring hosted PostgreSQL Data Pipeline sync\n\nThe November 7, 2026 [[stripe|Stripe]] Data Pipeline guide describes configuring a PostgreSQL destination you own or manage for Stripe's managed sync. Supabase and Neon can connect through Dashboard OAuth using an existing project or a new project provisioned during setup. For providers using manual setup, the capture specifies PostgreSQL 13 or later, username and password authentication and a dedicated Stripe database user with `CONNECT` and `CREATE` on the database. The manual workflow has no IAM database authentication. If syncing every available table, the guide estimates about 1 GB of storage per 100,000 charges, with actual use varying by account and table selection. [Provider choice and manual prerequisites](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L7-L48) · [OAuth provider setup](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L87-L103)\n\n- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres-common-errors#November 2026 hosted Data Pipeline PostgreSQL troubleshooting]] — PostgreSQL connection and replication errors surfaced by Data Pipeline.\n\n### Separate schemas and secure the connection\n\n- Use a dedicated schema for each pipeline. When syncing several Stripe accounts to one database, use Advanced setup for distinct schema names. In the documented live setup, permit inbound connections from every address and range in the dated Stripe source list because the service can use any of them. [Schema isolation and documented network ranges](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L50-L81)\n- Stripe connects over SSL. For other PostgreSQL vendors, the connection string with `sslmode=require` requires encryption. To verify the server name and certificate, select that option in Advanced setup and supply the CA certificate. [SSL and verification guidance](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L83-L85) · [Manual vendor setup](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L135-L151)\n- For Lakebase, the one-hour OAuth passwords are unsupported for this workflow. Enable native PostgreSQL password connections and use a dedicated role with a long-lived password. The guide says Stripe always uses `sslmode=verify-full` with Lakebase's publicly trusted certificate. [Lakebase authentication and verification](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L105-L133)\n\n### Leave sync tables under Stripe management\n\nAfter connectivity is confirmed, Stripe creates the specified schema, using `stripe` when a connection string is supplied, and creates and manages a table for each enabled object. It backfills the selected tables and then syncs changes on a near-real-time basis. Read-only queries and analytics tools can use the managed tables. External writes or dropping managed objects can cause sync errors or inconsistent data. [Managed schema, backfill and access](../../raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md#L153-L161)\n\n## Related Pages\n\n- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#November 2026 hosted Data Pipeline real-time PostgreSQL sync|Managed sync scope and preview timing]]\n- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres-schema#November 2026 hosted Data Pipeline PostgreSQL schema|Managed PostgreSQL schema]]\n- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres-common-errors#November 2026 hosted Data Pipeline PostgreSQL troubleshooting|Managed PostgreSQL troubleshooting]]\n- [[stripe-financial-reporting#Related routes|Stripe financial reporting routes]]\n\n## Raw Sources\n\n- [[raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29|December 29, 2026 · Configure Postgres for real-time syncing]]\n\n- [[raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07|November 7, 2026 configuring Stripe Data Pipeline PostgreSQL sync]]\n",
+      "quotes": [
+        {
+          "text": "The Supabase connector requires PostgreSQL 17 or later.",
+          "location": "L94"
+        },
+        {
+          "text": "Under **Schema**, keep the default `stripe_sdp_data` or change the suffix after `stripe_sdp_`.",
+          "location": "L103"
+        },
+        {
+          "text": "Don’t modify or drop Stripe-managed schemas or tables.",
+          "location": "L170"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2925-route",
+            "target_path": "wiki/concepts/stripe-financial-reporting.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-data-data-pipeline-real-time-sync-to-postgres-configure#December 29, 2026 · Configure Postgres for real-time syncing|Configure Postgres for real-time syncing]] — December 2026 Stripe Data Pipeline PostgreSQL setup guide covering provider version requirements, Supabase connection choices and managed schemas.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-12-29.md",
+      "raw_sha256": "65a31fb4ddaac6268b757a856c4838a7f1bfd22b0c19f114c020d240c44e676f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 94,
+          "text": "The Supabase connector requires PostgreSQL 17 or later."
+        },
+        {
+          "line": 103,
+          "text": "Under **Schema**, keep the default `stripe_sdp_data` or change the suffix after `stripe_sdp_`."
+        },
+        {
+          "line": 170,
+          "text": "Don’t modify or drop Stripe-managed schemas or tables."
+        }
+      ],
+      "summary": "Connect a PostgreSQL database you own or manage to Stripe Data Pipeline for backfill and near-real-time sync. The December 29, 2026 guide specifies PostgreSQL 17 or later for Supabase and 13 or later for all other providers.",
+      "details": "- Supabase OAuth requires no database password entry or pooler selection. If prompted, choose a new or existing project. Stripe enables SSL enforcement and temporary access on an existing project. Keep `stripe_sdp_data` or change only the suffix after `stripe_sdp_`. For manual Supabase setup, select **Postgres** and use the Supabase connection string. Neon also offers Dashboard OAuth.\n- For manual setup, use a dedicated non-administrator account with `CONNECT` and `CREATE`, username and password authentication, and a separate schema per pipeline. IAM database authentication is unsupported. Lakebase requires a long-lived native role password because its one-hour OAuth passwords are unsupported.\n- For live sync, allow every listed Stripe address and range. Stripe uses SSL and recommends hostname and certificate verification. After confirming connectivity, Stripe creates and manages the schema and tables. Keep access read-only because external writes can cause sync errors and inconsistent data. Don’t modify or drop managed objects.",
+      "change": "November 7, 2026 gave a general PostgreSQL 13 minimum and a short Supabase OAuth procedure (lines 19–24 and 89–95). December 29, 2026 specifies 17 or later for Supabase and retains 13 or later elsewhere. It details Supabase authorization, existing-project settings, schema naming and the manual connection option (lines 19–27 and 92–104). Both captures describe the same backfill followed by near-real-time sync and warn against modifying managed objects (November 7 lines 153–161 and December 29 lines 162–170).",
+      "locator": "Use a supported PostgreSQL version, lines 22–27. Connect your database in the Dashboard, Supabase, lines 92–104. What Stripe configures, lines 162–170.",
+      "caption": "December 2026 Stripe Data Pipeline PostgreSQL setup guide covering provider version requirements, Supabase connection choices and managed schemas.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide explains how to connect a PostgreSQL database you own or manage to Stripe Data Pipeline. Use PostgreSQL 17 or later for Supabase and 13 or later elsewhere. Supabase and Neon offer Dashboard OAuth. Supabase also documents manual connection through **Postgres**. Supabase OAuth uses `stripe_sdp_data` by default and lets you change the suffix after `stripe_sdp_` (lines 7–27 and 92–112). For manual setup, use a dedicated user with `CONNECT` and `CREATE` and password authentication. IAM authentication and Lakebase’s one-hour OAuth passwords are unsupported (lines 35–50 and 114–124). Isolate each pipeline’s schema, allow all listed addresses and ranges for live sync, and use SSL. Stripe recommends hostname and certificate verification (lines 53–88). Select tables and create the pipeline. After confirming connectivity, Stripe backfills the tables and syncs changes on a near-real-time basis. Don’t modify or drop managed schemas or tables (lines 103–104 and 162–170).",
+        "On November 7, 2026, the guide gave a general PostgreSQL 13 minimum and described Supabase OAuth with a choice of existing or new project (lines 19–24 and 89–95). On December 29, 2026, it specifies PostgreSQL 17 or later for Supabase and 13 or later for other providers. It now explains that Supabase OAuth needs no database password entry or pooler choice, that Stripe enables SSL enforcement and temporary access for an existing project, and that the default `stripe_sdp_data` schema has an editable suffix. It also describes manual Supabase connection through **Postgres** (lines 22–27 and 92–104). Both captures retain Neon OAuth, the `stripe` default schema for connection strings, backfill followed by near-real-time sync and the warning against modifying or dropping managed objects (November 7 lines 97–103 and 153–161, December 29 lines 106–112 and 162–170)."
+      ]
+    },
+    "review": {
+      "job_id": "S2925",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison. December 29 specifies PostgreSQL 17 or later for Supabase, retains 13 or later elsewhere and expands Supabase setup guidance. The chapter and both standalone answers accurately preserve provider-specific authentication, schema choices, connectivity requirements and managed-object warnings. All three quotes match their stated lines. The reciprocal route identifies the correct guide and dated heading. The local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2925-route"
+      ]
+    },
+    "review_sha256": "8c8a3afbf7460fd4fb0bf1eefe28547eac7aa1a57f4b8a2648fd7708c2cedc4f",
+    "worker_sha256": "e473b5285fd6439ba6008834d85060af507fc5c778edfbe7fc861dd12d6596c7",
+    "baseline": "774e98184a90d2c35e45762fb6a28261abfb947aee781eeb797a265198f77f9f"
+  }
+}

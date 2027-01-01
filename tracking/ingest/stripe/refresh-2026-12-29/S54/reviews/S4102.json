@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4102",
+    "stage": "source",
+    "raw_sha256": "120dfbeca1b21f7cfbe916e364842115b60acac5570942de12bf9de7535fd9cd",
+    "result_sha256": "972b4601845eb050c81de04a95df34c111dd1638a6313c7d59aa0f55575c1f68",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4102",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-3ds-import.md",
+    "canonical_url": "https://docs.stripe.com/payments/payment-intents/three-d-secure-import",
+    "raw_path": "raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29.md",
+    "raw_sha256": "120dfbeca1b21f7cfbe916e364842115b60acac5570942de12bf9de7535fd9cd",
+    "concept": "stripe-3d-secure",
+    "source_baseline": "63dd35d3def648ad8a863382bc4ee8529281638b71f4e65d3dd929c643635d0a",
+    "concept_baseline": "6f70e9edc88a2afbd4814fffef6d17a46a6fd58469f05f4535bca17da3312524"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4102",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Docs — Import 3D Secure results\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-intents/three-d-secure-import\"\nraw_files:\n  - \"stripe-payments-payment-intents-three-d-secure-import-2026-12-29.md\"\n  - \"stripe-changelog-clover-2026-01-28-3d-secure-version-support-2026-11-07.md\"\n  - \"stripe-payments-payment-intents-three-d-secure-import-2026-11-07.md\"\n  - \"stripe-3ds-import-2025.md\"\ntags: [stripe, 3d-secure, 3ds-import, travel, cryptogram, cartes-bancaires, pci-dss, exemption]\n---\n\n## December 29, 2026 · Import 3D Secure results\n\nImport external 3DS authentication into a Stripe `PaymentIntent` for a payment or a `SetupIntent` for future payments. Before importing, review the card network rules and your 3DS provider’s documentation. You are responsible for compliance and may reuse a cryptogram only when the applicable network rules allow it.\n\n- Match `three_d_secure` values exactly to the provider’s results. Create and confirm a `PaymentIntent` in one call with card details or a PaymentMethod ID. Set `confirm=true` and `error_on_requires_action=true` to prevent another 3DS request during a soft decline. For payment shortly after tokenization, use raw card data, subject to Stripe’s PCI DSS validation, review and additional controls.\n- For future payments, create and confirm a `SetupIntent` with a non-payment authentication cryptogram and card details or a PaymentMethod ID. For Cartes Bancaires processing, explicitly specify `network=cartes_bancaires` and supply `cb_avalgo` for cryptogram imports.\n\nThe November 7, 2026 guide went directly from provider-value matching to payment instructions (lines 37–45). The December 29, 2026 guide adds an explicit cryptogram reuse restriction and assigns compliance responsibility to the importer (lines 37–49). Both PaymentIntent `confirm` links now point to PaymentIntent creation instead of SetupIntent creation. The confirmation and soft-decline instructions stayed the same (November 7 lines 43–45, 70–72 and December 29 lines 47–49, 74–76).\n\nEvidence — [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29|Import 3D Secure results, December 29]] · December 29, 2026 lines 16–41 cover markets, matching and reuse, 43–117 cover payment and setup, 119–220 cover exemptions and Cartes Bancaires, and 279–291 cover raw card access and pricing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 8 and November 7, 2026 guides cover importing external 3DS results into Stripe from a travel aggregator or third-party 3DS provider. Importing authentication and confirming an Intent do not establish authorization or payment success.\n\n## Availability and access\n\n- Both captures list AU, CA, CH, EU, GB, HK, MX, NZ, SG and US as available and exclude IN, MY and TH. The May 8 capture labels other Stripe card-payment locations **Beta**. The November 7 capture labels them **Private preview**.\n- Raw-card API access requires validation of PCI DSS compliance, submission to Stripe review and agreement to maintain additional controls on top of Stripe's default security settings. For accounts with custom pricing, naming Stripe as acquirer in the 3DS request triggers applicable network-cost pass-through per the account agreement.\n\n## Import paths\n\n1. **PaymentIntent with raw card data.** The merchant server creates and confirms a PaymentIntent in one call with card details and external 3DS data.\n2. **PaymentIntent with a PaymentMethod ID.** The merchant server creates and confirms in one call with the existing PaymentMethod ID and external 3DS data. Use raw card data instead if the payment is shortly after tokenization, subject to the raw-card access requirements above.\n3. **SetupIntent for future payments.** Create and confirm a SetupIntent with a non-payment authentication cryptogram and either card details or a PaymentMethod ID. Both captures show `confirm=true` on this setup path.\n\nThe `three_d_secure` parameters must exactly match the external provider's values. The examples use `payment_method_options.card.three_d_secure` with version, ECI, cryptogram and transaction ID. The two PaymentIntent import directions specify `confirm=true` and `error_on_requires_action=true` to prevent Stripe from attempting 3DS during a soft decline. Both captures' PaymentIntent instructions link the `confirm` label to a SetupIntent reference, while the prose and examples identify PaymentIntent create-and-confirm. The SetupIntent example does not use the soft-decline flag. November changes example language from Node.js to cURL and includes sample return URLs, with no general parameter or payment-method-default change established by those examples.\n\n### January 2026 Clover 3D Secure version support\n\nThe January 28, 2026 Clover release lets external 3D Secure Import accept `2.3.0` and `2.3.1` at `payment_method_options.card.three_d_secure.version` for PaymentIntents and SetupIntents. It retains `1.0.2`, `2.1.0` and `2.2.0`. Stripe says importing the two newer versions previously failed validation. The notice gives no exact error code, provider or account entitlement, evidence of an authorization outcome, or native or [[source-stripe-standalone-3ds|Standalone 3DS]] version negotiation contract. (January changelog lines 9–15.)\n\nThe REST row labels PaymentIntent and SetupIntent Create, Update and Confirm inputs, plus Charge and SetupAttempt `payment_method_details.card.three_d_secure` readback. All its hyperlinks go to Charge object anchors, so operation coverage comes from the labels and the import prose. PHP lists the two readback bindings, Java lists the Intent input bindings, and Python and Node.js list both groups. Ruby, Go and .NET are marked unaffected in their change tables. The direct REST upgrade uses `Stripe-Version: 2026-01-28.clover`. See [[stripe-3d-secure#Import 3DS Results (External Auth)|external 3DS import]] and [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]]. (Lines 19–70.)\n\n## Exemption import\n\nFor an externally obtained low-risk SCA exemption, pass `exemption_indicator=low_risk`. Stripe requests the exemption from the issuer if its real-time transaction risk analysis determines it is appropriate. In the expanded `latest_charge`, inspect `payment_method_details.card.three_d_secure.exemption_indicator_applied` to learn whether Stripe requested the exemption. That signal does not establish issuer approval.\n\n## Cartes Bancaires\n\nFor transactions that process on Cartes Bancaires, explicitly set the authenticated network to `cartes_bancaires`. The cryptogram guidance applies to PaymentIntent and SetupIntent imports. It requires `cb_avalgo` and recommends including ECI, `cb_exemption`, `cb_score`, `ares_trans_status` and `requestor_challenge_indicator` when available.\n\nFor an SCA exemption granted over 3DS, supply `cb_exemption`, `exemption_indicator` or both. Prefer `cb_exemption` alone if available. Stripe infers the exemption indicator from it. If both are supplied, they must agree on the exempted status. Stripe rejects the documented mismatch where `exemption_indicator=none` and the `cb_exemption` bitmap indicates low risk. If either indicates low risk due to acquirer transaction risk analysis, Stripe reassesses the transaction.\n\n## Sandbox tests\n\n- Authentication-required fixtures include `4000002760003184` and `pm_card_authenticationRequired`. The sandbox accepts correctly formatted 3DS results. The dated raw captures provide the v2.1.0 and v2.2.0 samples.\n- The standard low-risk negative fixture uses card `4000000000016123` with `exemption_indicator=low_risk` to return `exemption_indicator_applied=false`. The same card is listed in the Cartes Bancaires tests, where the negative case is scoped to a low-risk `cb_exemption`.\n- The Cartes Bancaires co-badged card fixtures also include `4000002500001001` (Visa) and `5555552500001001` (Mastercard). The raw guides have separate token and PaymentMethod tables.\n\n## Detail locators\n\n| Topic | May 8 raw lines | November 7 raw lines |\n| --- | --- | --- |\n| Availability and exclusions | 15–34 | 16–35 |\n| PaymentIntent and SetupIntent examples, field matching and tokenization | 36–146 | 37–113 |\n| Low-risk issuer request and Charge signal | 148–213 | 115–170 |\n| Cartes Bancaires fields and exemption consistency | 215–279 | 172–222 |\n| Sandbox fixtures and negative cases | 281–336 | 224–279 |\n| Raw card access and pricing | 338–350 | 281–293 |\n\n## Related Pages\n\n- [[stripe-3d-secure]] — 3D Secure concept and external import route\n- [[source-stripe-standalone-3ds]] — Standalone 3DS authentication on Stripe\n- [[stripe]] — Stripe company page\n- [PaymentIntent 3D Secure options](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure) — API reference linked by both guides\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29|December 29, 2026 · Import 3D Secure results]]\n\n- [[raw/stripe-changelog-clover-2026-01-28-3d-secure-version-support-2026-11-07|January 28, 2026 Clover external 3D Secure version support changelog]]\n- [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-11-07|November 7, 2026 full guide]]\n- [[raw/stripe-3ds-import-2025|May 8, 2026 full guide]]\n",
+    "quotes": [
+      {
+        "text": "the parameters set in the `three_d_secure` object must identically match the values returned by your 3DS provider.",
+        "location": "L37"
+      },
+      {
+        "text": "Reuse a 3DS cryptogram only if the applicable network rules allow it.",
+        "location": "L41"
+      },
+      {
+        "text": "include the non-payment authentication cryptogram and either the card details or PaymentMethod ID",
+        "location": "L103"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4102-route",
+          "target_path": "wiki/concepts/stripe-3d-secure.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-3ds-import#December 29, 2026 · Import 3D Secure results|Import 3D Secure results]] — December 2026 Stripe guide to importing external 3DS results into PaymentIntents and SetupIntents, including card network restrictions on cryptogram reuse.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29.md",
+    "raw_sha256": "120dfbeca1b21f7cfbe916e364842115b60acac5570942de12bf9de7535fd9cd",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4102",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both complete captures support the chapter and standalone answers. December 29 adds explicit cryptogram reuse restrictions and importer responsibility, and corrects both PaymentIntent confirmation links. The payment and setup instructions remain unchanged. The market exclusions, private preview scope, raw card access requirements and Cartes Bancaires conditions are accurate. All three quotes match the current lines, and the reciprocal link identifies the correct dated chapter. Local checks reported no findings. The evidence establishes documented guidance only.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4102-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:41:33+00:00",
+    "job": "S4102",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ff32df0ad6a93199beee971554f5a1b026510cb1dd9c1b7c7982b153afb31ba9",
+    "deadline": 165,
+    "bytes": 58369,
+    "thread_sha256": "631b8f4fa67cb7add9e78183dbfbc1b8084e08c31ea5796c004ea51cd5319d20",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22965,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 167,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:47+00:00",
+    "elapsed": 14.278483125148341,
+    "answer": "1314f2648b2de62399a9872a290bf25aa3157d012bb452c5ce8135d0d9f139f7"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:41:33+00:00",
+    "job": "S4102",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ff32df0ad6a93199beee971554f5a1b026510cb1dd9c1b7c7982b153afb31ba9",
+    "deadline": 165,
+    "bytes": 58369,
+    "thread_sha256": "631b8f4fa67cb7add9e78183dbfbc1b8084e08c31ea5796c004ea51cd5319d20",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22965,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 167,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:47+00:00",
+    "elapsed": 14.278483125148341,
+    "answer": "1314f2648b2de62399a9872a290bf25aa3157d012bb452c5ce8135d0d9f139f7"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 37,
+        "text": "the parameters set in the `three_d_secure` object must identically match the values returned by your 3DS provider."
+      },
+      {
+        "line": 41,
+        "text": "Reuse a 3DS cryptogram only if the applicable network rules allow it."
+      },
+      {
+        "line": 103,
+        "text": "include the non-payment authentication cryptogram and either the card details or PaymentMethod ID"
+      }
+    ],
+    "summary": "Import external 3DS authentication into a Stripe `PaymentIntent` for a payment or a `SetupIntent` for future payments. Before importing, review the card network rules and your 3DS provider’s documentation. You are responsible for compliance and may reuse a cryptogram only when the applicable network rules allow it.",
+    "details": "- Match `three_d_secure` values exactly to the provider’s results. Create and confirm a `PaymentIntent` in one call with card details or a PaymentMethod ID. Set `confirm=true` and `error_on_requires_action=true` to prevent another 3DS request during a soft decline. For payment shortly after tokenization, use raw card data, subject to Stripe’s PCI DSS validation, review and additional controls.\n- For future payments, create and confirm a `SetupIntent` with a non-payment authentication cryptogram and card details or a PaymentMethod ID. For Cartes Bancaires processing, explicitly specify `network=cartes_bancaires` and supply `cb_avalgo` for cryptogram imports.",
+    "change": "The November 7, 2026 guide went directly from provider-value matching to payment instructions (lines 37–45). The December 29, 2026 guide adds an explicit cryptogram reuse restriction and assigns compliance responsibility to the importer (lines 37–49). Both PaymentIntent `confirm` links now point to PaymentIntent creation instead of SetupIntent creation. The confirmation and soft-decline instructions stayed the same (November 7 lines 43–45, 70–72 and December 29 lines 47–49, 74–76).",
+    "locator": "December 29, 2026 lines 16–41 cover markets, matching and reuse, 43–117 cover payment and setup, 119–220 cover exemptions and Cartes Bancaires, and 279–291 cover raw card access and pricing.",
+    "caption": "December 2026 Stripe guide to importing external 3DS results into PaymentIntents and SetupIntents, including card network restrictions on cryptogram reuse.",
+    "definition": "",
+    "answers": [
+      "Import external 3DS results from a travel aggregator or third-party provider. The December 29, 2026 guide lists AU, CA, CH, EU, GB, HK, MX, NZ, SG and US, excludes IN, MY and TH, and labels other Stripe card-payment markets private preview. Match the provider’s values exactly, review its documentation and the applicable network rules, and reuse cryptograms only where those rules permit it (lines 9–41). For payments, create and confirm a `PaymentIntent` in one call with card details or a PaymentMethod ID, setting `confirm=true` and `error_on_requires_action=true` to prevent a 3DS request during a soft decline. Use raw card data for payment shortly after tokenization, subject to PCI DSS validation, Stripe review and additional controls (lines 43–94, 279–289). For future payments, create and confirm a `SetupIntent` with a non-payment authentication cryptogram and either form of card identification (lines 96–117). Cartes Bancaires processing requires the authenticated network and `cb_avalgo` for cryptogram imports (lines 176–185, 199–206).",
+      "On November 7, 2026, Stripe required exact provider-value matching and then described payment processing (lines 37–45). On December 29, 2026, Stripe also explicitly directs importers to review network rules and provider documentation, permits cryptogram reuse only when network rules allow it and makes the importer responsible for compliance (lines 37–49). Both PaymentIntent `confirm` links changed from SetupIntent to PaymentIntent creation. The one-call payment flow, `confirm=true`, soft-decline protection with `error_on_requires_action=true` and non-payment cryptogram for future setup remained unchanged (November 7 lines 43–45, 70–72, 92–110 and December 29 lines 47–49, 74–76, 96–114)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:40:50+00:00",
+    "job": "S4102",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dcc37b050b0c6d7386c7c63b36a536e85b982506e4dcf1c2c26ae349f3aad537",
+    "deadline": 165,
+    "bytes": 52012,
+    "thread_sha256": "8de4aa4df9c88dd4c27e8f90383e1071212ca4e6412fcd26a4379bc2e6ee0adc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21300,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 912,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:18+00:00",
+    "elapsed": 28.65222604200244,
+    "answer": "2a5455ff6a7ee406678b5e7bd36117b4da1d17c0c7ead74cd697ea02b39fe735"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:40:50+00:00",
+    "job": "S4102",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dcc37b050b0c6d7386c7c63b36a536e85b982506e4dcf1c2c26ae349f3aad537",
+    "deadline": 165,
+    "bytes": 52012,
+    "thread_sha256": "8de4aa4df9c88dd4c27e8f90383e1071212ca4e6412fcd26a4379bc2e6ee0adc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21300,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 912,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:18+00:00",
+    "elapsed": 28.65222604200244,
+    "answer": "2a5455ff6a7ee406678b5e7bd36117b4da1d17c0c7ead74cd697ea02b39fe735"
+  },
+  "source/approved.json": {
+    "job": "S4102",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4102",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Docs — Import 3D Secure results\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-intents/three-d-secure-import\"\nraw_files:\n  - \"stripe-payments-payment-intents-three-d-secure-import-2026-12-29.md\"\n  - \"stripe-changelog-clover-2026-01-28-3d-secure-version-support-2026-11-07.md\"\n  - \"stripe-payments-payment-intents-three-d-secure-import-2026-11-07.md\"\n  - \"stripe-3ds-import-2025.md\"\ntags: [stripe, 3d-secure, 3ds-import, travel, cryptogram, cartes-bancaires, pci-dss, exemption]\n---\n\n## December 29, 2026 · Import 3D Secure results\n\nImport external 3DS authentication into a Stripe `PaymentIntent` for a payment or a `SetupIntent` for future payments. Before importing, review the card network rules and your 3DS provider’s documentation. You are responsible for compliance and may reuse a cryptogram only when the applicable network rules allow it.\n\n- Match `three_d_secure` values exactly to the provider’s results. Create and confirm a `PaymentIntent` in one call with card details or a PaymentMethod ID. Set `confirm=true` and `error_on_requires_action=true` to prevent another 3DS request during a soft decline. For payment shortly after tokenization, use raw card data, subject to Stripe’s PCI DSS validation, review and additional controls.\n- For future payments, create and confirm a `SetupIntent` with a non-payment authentication cryptogram and card details or a PaymentMethod ID. For Cartes Bancaires processing, explicitly specify `network=cartes_bancaires` and supply `cb_avalgo` for cryptogram imports.\n\nThe November 7, 2026 guide went directly from provider-value matching to payment instructions (lines 37–45). The December 29, 2026 guide adds an explicit cryptogram reuse restriction and assigns compliance responsibility to the importer (lines 37–49). Both PaymentIntent `confirm` links now point to PaymentIntent creation instead of SetupIntent creation. The confirmation and soft-decline instructions stayed the same (November 7 lines 43–45, 70–72 and December 29 lines 47–49, 74–76).\n\nEvidence — [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29|Import 3D Secure results, December 29]] · December 29, 2026 lines 16–41 cover markets, matching and reuse, 43–117 cover payment and setup, 119–220 cover exemptions and Cartes Bancaires, and 279–291 cover raw card access and pricing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 8 and November 7, 2026 guides cover importing external 3DS results into Stripe from a travel aggregator or third-party 3DS provider. Importing authentication and confirming an Intent do not establish authorization or payment success.\n\n## Availability and access\n\n- Both captures list AU, CA, CH, EU, GB, HK, MX, NZ, SG and US as available and exclude IN, MY and TH. The May 8 capture labels other Stripe card-payment locations **Beta**. The November 7 capture labels them **Private preview**.\n- Raw-card API access requires validation of PCI DSS compliance, submission to Stripe review and agreement to maintain additional controls on top of Stripe's default security settings. For accounts with custom pricing, naming Stripe as acquirer in the 3DS request triggers applicable network-cost pass-through per the account agreement.\n\n## Import paths\n\n1. **PaymentIntent with raw card data.** The merchant server creates and confirms a PaymentIntent in one call with card details and external 3DS data.\n2. **PaymentIntent with a PaymentMethod ID.** The merchant server creates and confirms in one call with the existing PaymentMethod ID and external 3DS data. Use raw card data instead if the payment is shortly after tokenization, subject to the raw-card access requirements above.\n3. **SetupIntent for future payments.** Create and confirm a SetupIntent with a non-payment authentication cryptogram and either card details or a PaymentMethod ID. Both captures show `confirm=true` on this setup path.\n\nThe `three_d_secure` parameters must exactly match the external provider's values. The examples use `payment_method_options.card.three_d_secure` with version, ECI, cryptogram and transaction ID. The two PaymentIntent import directions specify `confirm=true` and `error_on_requires_action=true` to prevent Stripe from attempting 3DS during a soft decline. Both captures' PaymentIntent instructions link the `confirm` label to a SetupIntent reference, while the prose and examples identify PaymentIntent create-and-confirm. The SetupIntent example does not use the soft-decline flag. November changes example language from Node.js to cURL and includes sample return URLs, with no general parameter or payment-method-default change established by those examples.\n\n### January 2026 Clover 3D Secure version support\n\nThe January 28, 2026 Clover release lets external 3D Secure Import accept `2.3.0` and `2.3.1` at `payment_method_options.card.three_d_secure.version` for PaymentIntents and SetupIntents. It retains `1.0.2`, `2.1.0` and `2.2.0`. Stripe says importing the two newer versions previously failed validation. The notice gives no exact error code, provider or account entitlement, evidence of an authorization outcome, or native or [[source-stripe-standalone-3ds|Standalone 3DS]] version negotiation contract. (January changelog lines 9–15.)\n\nThe REST row labels PaymentIntent and SetupIntent Create, Update and Confirm inputs, plus Charge and SetupAttempt `payment_method_details.card.three_d_secure` readback. All its hyperlinks go to Charge object anchors, so operation coverage comes from the labels and the import prose. PHP lists the two readback bindings, Java lists the Intent input bindings, and Python and Node.js list both groups. Ruby, Go and .NET are marked unaffected in their change tables. The direct REST upgrade uses `Stripe-Version: 2026-01-28.clover`. See [[stripe-3d-secure#Import 3DS Results (External Auth)|external 3DS import]] and [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]]. (Lines 19–70.)\n\n## Exemption import\n\nFor an externally obtained low-risk SCA exemption, pass `exemption_indicator=low_risk`. Stripe requests the exemption from the issuer if its real-time transaction risk analysis determines it is appropriate. In the expanded `latest_charge`, inspect `payment_method_details.card.three_d_secure.exemption_indicator_applied` to learn whether Stripe requested the exemption. That signal does not establish issuer approval.\n\n## Cartes Bancaires\n\nFor transactions that process on Cartes Bancaires, explicitly set the authenticated network to `cartes_bancaires`. The cryptogram guidance applies to PaymentIntent and SetupIntent imports. It requires `cb_avalgo` and recommends including ECI, `cb_exemption`, `cb_score`, `ares_trans_status` and `requestor_challenge_indicator` when available.\n\nFor an SCA exemption granted over 3DS, supply `cb_exemption`, `exemption_indicator` or both. Prefer `cb_exemption` alone if available. Stripe infers the exemption indicator from it. If both are supplied, they must agree on the exempted status. Stripe rejects the documented mismatch where `exemption_indicator=none` and the `cb_exemption` bitmap indicates low risk. If either indicates low risk due to acquirer transaction risk analysis, Stripe reassesses the transaction.\n\n## Sandbox tests\n\n- Authentication-required fixtures include `4000002760003184` and `pm_card_authenticationRequired`. The sandbox accepts correctly formatted 3DS results. The dated raw captures provide the v2.1.0 and v2.2.0 samples.\n- The standard low-risk negative fixture uses card `4000000000016123` with `exemption_indicator=low_risk` to return `exemption_indicator_applied=false`. The same card is listed in the Cartes Bancaires tests, where the negative case is scoped to a low-risk `cb_exemption`.\n- The Cartes Bancaires co-badged card fixtures also include `4000002500001001` (Visa) and `5555552500001001` (Mastercard). The raw guides have separate token and PaymentMethod tables.\n\n## Detail locators\n\n| Topic | May 8 raw lines | November 7 raw lines |\n| --- | --- | --- |\n| Availability and exclusions | 15–34 | 16–35 |\n| PaymentIntent and SetupIntent examples, field matching and tokenization | 36–146 | 37–113 |\n| Low-risk issuer request and Charge signal | 148–213 | 115–170 |\n| Cartes Bancaires fields and exemption consistency | 215–279 | 172–222 |\n| Sandbox fixtures and negative cases | 281–336 | 224–279 |\n| Raw card access and pricing | 338–350 | 281–293 |\n\n## Related Pages\n\n- [[stripe-3d-secure]] — 3D Secure concept and external import route\n- [[source-stripe-standalone-3ds]] — Standalone 3DS authentication on Stripe\n- [[stripe]] — Stripe company page\n- [PaymentIntent 3D Secure options](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure) — API reference linked by both guides\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29|December 29, 2026 · Import 3D Secure results]]\n\n- [[raw/stripe-changelog-clover-2026-01-28-3d-secure-version-support-2026-11-07|January 28, 2026 Clover external 3D Secure version support changelog]]\n- [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-11-07|November 7, 2026 full guide]]\n- [[raw/stripe-3ds-import-2025|May 8, 2026 full guide]]\n",
+      "quotes": [
+        {
+          "text": "the parameters set in the `three_d_secure` object must identically match the values returned by your 3DS provider.",
+          "location": "L37"
+        },
+        {
+          "text": "Reuse a 3DS cryptogram only if the applicable network rules allow it.",
+          "location": "L41"
+        },
+        {
+          "text": "include the non-payment authentication cryptogram and either the card details or PaymentMethod ID",
+          "location": "L103"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4102-route",
+            "target_path": "wiki/concepts/stripe-3d-secure.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-3ds-import#December 29, 2026 · Import 3D Secure results|Import 3D Secure results]] — December 2026 Stripe guide to importing external 3DS results into PaymentIntents and SetupIntents, including card network restrictions on cryptogram reuse.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29.md",
+      "raw_sha256": "120dfbeca1b21f7cfbe916e364842115b60acac5570942de12bf9de7535fd9cd",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 37,
+          "text": "the parameters set in the `three_d_secure` object must identically match the values returned by your 3DS provider."
+        },
+        {
+          "line": 41,
+          "text": "Reuse a 3DS cryptogram only if the applicable network rules allow it."
+        },
+        {
+          "line": 103,
+          "text": "include the non-payment authentication cryptogram and either the card details or PaymentMethod ID"
+        }
+      ],
+      "summary": "Import external 3DS authentication into a Stripe `PaymentIntent` for a payment or a `SetupIntent` for future payments. Before importing, review the card network rules and your 3DS provider’s documentation. You are responsible for compliance and may reuse a cryptogram only when the applicable network rules allow it.",
+      "details": "- Match `three_d_secure` values exactly to the provider’s results. Create and confirm a `PaymentIntent` in one call with card details or a PaymentMethod ID. Set `confirm=true` and `error_on_requires_action=true` to prevent another 3DS request during a soft decline. For payment shortly after tokenization, use raw card data, subject to Stripe’s PCI DSS validation, review and additional controls.\n- For future payments, create and confirm a `SetupIntent` with a non-payment authentication cryptogram and card details or a PaymentMethod ID. For Cartes Bancaires processing, explicitly specify `network=cartes_bancaires` and supply `cb_avalgo` for cryptogram imports.",
+      "change": "The November 7, 2026 guide went directly from provider-value matching to payment instructions (lines 37–45). The December 29, 2026 guide adds an explicit cryptogram reuse restriction and assigns compliance responsibility to the importer (lines 37–49). Both PaymentIntent `confirm` links now point to PaymentIntent creation instead of SetupIntent creation. The confirmation and soft-decline instructions stayed the same (November 7 lines 43–45, 70–72 and December 29 lines 47–49, 74–76).",
+      "locator": "December 29, 2026 lines 16–41 cover markets, matching and reuse, 43–117 cover payment and setup, 119–220 cover exemptions and Cartes Bancaires, and 279–291 cover raw card access and pricing.",
+      "caption": "December 2026 Stripe guide to importing external 3DS results into PaymentIntents and SetupIntents, including card network restrictions on cryptogram reuse.",
+      "definition": "",
+      "answers": [
+        "Import external 3DS results from a travel aggregator or third-party provider. The December 29, 2026 guide lists AU, CA, CH, EU, GB, HK, MX, NZ, SG and US, excludes IN, MY and TH, and labels other Stripe card-payment markets private preview. Match the provider’s values exactly, review its documentation and the applicable network rules, and reuse cryptograms only where those rules permit it (lines 9–41). For payments, create and confirm a `PaymentIntent` in one call with card details or a PaymentMethod ID, setting `confirm=true` and `error_on_requires_action=true` to prevent a 3DS request during a soft decline. Use raw card data for payment shortly after tokenization, subject to PCI DSS validation, Stripe review and additional controls (lines 43–94, 279–289). For future payments, create and confirm a `SetupIntent` with a non-payment authentication cryptogram and either form of card identification (lines 96–117). Cartes Bancaires processing requires the authenticated network and `cb_avalgo` for cryptogram imports (lines 176–185, 199–206).",
+        "On November 7, 2026, Stripe required exact provider-value matching and then described payment processing (lines 37–45). On December 29, 2026, Stripe also explicitly directs importers to review network rules and provider documentation, permits cryptogram reuse only when network rules allow it and makes the importer responsible for compliance (lines 37–49). Both PaymentIntent `confirm` links changed from SetupIntent to PaymentIntent creation. The one-call payment flow, `confirm=true`, soft-decline protection with `error_on_requires_action=true` and non-payment cryptogram for future setup remained unchanged (November 7 lines 43–45, 70–72, 92–110 and December 29 lines 47–49, 74–76, 96–114)."
+      ]
+    },
+    "review": {
+      "job_id": "S4102",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both complete captures support the chapter and standalone answers. December 29 adds explicit cryptogram reuse restrictions and importer responsibility, and corrects both PaymentIntent confirmation links. The payment and setup instructions remain unchanged. The market exclusions, private preview scope, raw card access requirements and Cartes Bancaires conditions are accurate. All three quotes match the current lines, and the reciprocal link identifies the correct dated chapter. Local checks reported no findings. The evidence establishes documented guidance only.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4102-route"
+      ]
+    },
+    "review_sha256": "1314f2648b2de62399a9872a290bf25aa3157d012bb452c5ce8135d0d9f139f7",
+    "worker_sha256": "2a5455ff6a7ee406678b5e7bd36117b4da1d17c0c7ead74cd697ea02b39fe735",
+    "baseline": "63dd35d3def648ad8a863382bc4ee8529281638b71f4e65d3dd929c643635d0a"
+  }
+}

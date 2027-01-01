@@ -1,0 +1,57 @@
+--- raw/stripe-connect-supported-embedded-components-payment-method-settings-2026-11-07.md
++++ raw/stripe-connect-supported-embedded-components-payment-method-settings-2026-12-29.md
+@@ -68,7 +68,7 @@
+ 
+ By default, this parameter is false.
+ 
+-This value can only be true for accounts where `controller.requirement_collection` is `application`.
++This value can only be true for accounts where `defaults.responsibilities.requirements_collector` (for Accounts v2) or `controller.requirement_collection` (for Accounts v1) is `application`.
+ 
+ We recommend implementing 2FA or equivalent security measures as a [best practice](https://docs.stripe.com/connect/risk-management/best-practices.md#prevent-account-take-overs). For account configurations that support this feature, such as Custom accounts, you assume liability for connected accounts if they can’t pay back [negative balances](https://docs.stripe.com/connect/risk-management/best-practices.md#decide-your-approach-to-negative-balance-liability).
+ 
+@@ -76,13 +76,35 @@
+ 
+ ## Integrate the component 
+ 
++#### Account Sessions v1
++
+ When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable payment method settings by specifying `payment_method_settings` in the `components` parameter.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[payment_method_settings][enabled]=true"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++When [creating an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview), enable payment method settings by specifying `payment_method_settings` in the `components` parameter.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "payment_method_settings": {
++            "enabled": true
++        }
++    }
++  }'
+ ```
+ 
+ After creating the account session and [initializing ConnectJS](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions), you can render the payment method settings component in the front end:
+@@ -97,7 +119,7 @@
+ 
+ ### Platform-level controls
+ 
+-The embedded payment method settings component respects the platform-level defaults that you configure in the [Dashboard](https://docs.stripe.com/connect/manage-payment-methods.md) or the [Payment Method Configurations API](https://docs.stripe.com/connect/multiple-payment-method-configurations.md).
++The embedded payment method settings component respects the platform-level defaults that you configure in the [Dashboard](https://docs.stripe.com/connect/manage-payment-methods.md).
+ 
+ For payment methods that you configure as **On by default** or **Off by default**, the connected account can override that preference in the component. If you’ve set a payment method to **Blocked**, it’s completely hidden in the component.
+ 

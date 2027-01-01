@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4613",
+    "stage": "source",
+    "raw_sha256": "d60fb51a241775f0a4f716f881114b240024116a2cfa52d22f0912cb9e2b6d4c",
+    "result_sha256": "912ff9b6a1c3fd0b1c3c8268d312a83ccedf27db5b5bbbde710013142c0aafd6",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4613",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-reports.md",
+    "canonical_url": "https://docs.stripe.com/tax/reports",
+    "raw_path": "raw/stripe-tax-reports-2026-12-29.md",
+    "raw_sha256": "d60fb51a241775f0a4f716f881114b240024116a2cfa52d22f0912cb9e2b6d4c",
+    "concept": "stripe-tax",
+    "source_baseline": "f064ee2004773fe51f4beca4dbe2711e57182b3c2721e40644dfcc8e2f9bec09",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4613",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Tax reporting\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/reports\"\nraw_files:\n  - \"stripe-tax-reports-2026-12-29.md\"\n  - \"stripe-tax-reports-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax reporting\n\nThe December 29, 2026 guide assigns reversals to the period when they occur in US and Canadian location reports, subject to exceptions for older reports. It also explains how to choose CSV exports, reconcile reported tax and review California software purchases.\n\nActivate Stripe Tax before accessing reports. Completed transactions usually appear within 24 hours but can take up to 3 days. Use **Quick actions** > **Export transactions** for either CSV format. An OSS location’s itemized export covers all EU transactions, so select a country through **Quick actions** for a single-country export (L19–25, L275–290).\n\n- US and Canadian location reports cover sales or use tax only. They include imports and tax customizations and place reversals in the period they occur. Periods starting before January 1, 2026 and some 2026 reports, depending on creation time, instead exclude both categories and place reversals in the original transaction’s period. Refunds cannot be reassigned. Disproportionate partial Tax API refunds can make reporting unreliable. Stripe recommends a full reversal and corrected transaction (L222–248).\n- For California software sales, retain non-taxable transactions when investigating zero tax, allow additional `taxability_reason` values and avoid counting jurisdiction rows as purchases. The customer volume export tracks recorded purchases toward the 5 million USD buyer direct-payment threshold. The separate private-preview address-change CSV checks the same customer’s preceding 12 months of California transactions without determining liability or recalculating tax (L56–74, L263–271).\n\nNovember 7, 2026 described a delay of up to 24 hours and placed location-report refunds in the original transaction’s period (L19, L208). December 29, 2026 gives a usual 24-hour delay with some transactions taking up to 3 days and documents occurrence-period reversals plus inclusion of imports and tax customizations, with the previous treatment retained for periods starting before January 1, 2026 and potentially some 2026 reports depending on creation time (L19, L228–238). Both captures prohibit refund reassignment. December also adds California software taxability reasons and separate customer review exports (November L84, L220–233, December L56–74, L110, L263–271).\n\nEvidence — [[raw/stripe-tax-reports-2026-12-29|Tax reporting, December 29]] · L19–25, L44–78, L163–173, L222–248, L263–308, L347–373\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to choose and reconcile Stripe Tax CSV exports and US and Canadian location reports, determine which filing period included a refund, and identify operations that changed the reported tax balance.\n\n## Key takeaways and detail locators\n\n- Completed transactions could take up to 24 hours to appear. In May 2024, Stripe split some jurisdictions and renamed others across all three reports, so jurisdiction names could differ across that date (L13–28).\n- **Itemized exports** could contain several rows per line item when multiple jurisdictions imposed tax. They included non-taxable transactions unless excluded. The guide recommended them for US sub-state reporting and advised filtering domestic transactions out of an EU One Stop Shop export. Both CSV formats preselected a sole registered jurisdiction, and clearing that filter broadened the geographic scope (L38–52, L145).\n- **Summarized exports** grouped transactions by jurisdiction, sometimes with separate rows for different currencies or rates. They excluded non-taxable transactions and accounted for negative subscription prorations and unused-time credits across all columns. The guide suggested them for country-level filings, VAT OSS and simpler US states (L137–147).\n- **Reconciliation** depended on currency and transaction type. Stripe recorded calculations in the integration currency, which could differ from presentment, settlement and filing currencies. It used available transaction-time exchange rates for filing conversion. The itemized schema distinguished liability dates, tax-rule dates and creation times, and linked reversals to original transactions. The summarized schema separated sales from reversals and defined `filing_tax_payable` as tax collected less tax refunded in filing currency (L32–36, L56–135, L151–182).\n- **Location reports** covered sales or use tax for US and Canadian registrations. They were viewable only in the Dashboard, followed local filing periods and formats, and could differ from final filings because they omitted adjustments beyond transaction data, such as prepayments. Coverage began January 1, 2023, with fiscal annual periods from 2024 onward. The guide directed readers to CSV exports for 2022 and itemized exports for other tax types (L17, L196–204, L214–218). State-specific links appear at L220–231.\n- Location reports assigned refunds to the original transaction’s period regardless of refund date and disallowed reassignment. A partial Tax API refund that left tax disproportionate to the subtotal could make reporting unreliable. Taxable and non-taxable amounts would not adjust automatically, and the reversal reason would be absent. Stripe recommended fully reversing the transaction and creating a corrected one (L206–212).\n- **Access** began on the Dashboard’s Locations page. Export controls included date range, time zone and jurisdiction. Daily, weekly or monthly emails notified users when exports were ready for Dashboard download. Location reports could neither be scheduled nor downloaded. The Reports API offered programmatic retrieval of both CSV formats. Stripe recommended least privilege and the View Only role for trusted third parties accessing reports (L200, L233–298).\n- **Reported tax increases** included completed Checkout payments, including through Payment Links, and finalization of one-off or subscription invoices from `draft` to `open` before payment. Moving an `uncollectible` invoice to `paid` through the Pay Invoices API, voiding a credit note and creating a Tax API transaction also increased the balance. The guide covered Tax API transactions and operations on Stripe objects with `automatic_tax[enabled]=true`. It treated transactions as effective at finalization without later recalculation (L300–312).\n- **Reported tax decreases** included voiding an invoice, marking it uncollectible, creating a credit note, refunding an invoice or Checkout Session charge, and creating a Tax API reversal. A linked credit note and refund counted once. The decrease persisted if the linked refund failed or was canceled. Without a credit note, Stripe reversed the decrease on refund failure or cancellation (L314–320).\n- Failed or canceled payments on finalized invoices, disputes upheld by the cardholder’s bank and refunds of uncaptured amounts did not reduce reported tax. This included the uncaptured difference after a partial manual Checkout capture (L322–326).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-reports-2026-12-29|December 29, 2026 · Tax reporting]]\n\n- [[raw/stripe-tax-reports-2026-11-07|tax/reports · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Completed transactions usually appear in reports within 24 hours, but some take up to 3 days.",
+        "location": "L19"
+      },
+      {
+        "text": "Some reports for 2026 periods might also follow the previous behavior, depending on when they were created.",
+        "location": "L230"
+      },
+      {
+        "text": "Location reports include reversals, such as refunds, credit notes, and voids, in the reporting period when they occur rather than the period of the original transaction.",
+        "location": "L238"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4613-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-reports#December 29, 2026 · Tax reporting|Tax reporting]] — December 2026 Stripe Tax reporting guide to CSV selection, US and Canadian reversal periods, California software exports and reported tax balances.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-reports-2026-12-29.md",
+    "raw_sha256": "d60fb51a241775f0a4f716f881114b240024116a2cfa52d22f0912cb9e2b6d4c",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4613",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route is historically accurate. Both captures support the source and standalone answers. November L19 and L208 and December L19 and L228–238 establish the revised reporting delay and reversal timing, including the period and creation-time exceptions. Refund reassignment remains prohibited. December L56–74, L110 and L263–271 support the California distinctions and preview limits. All three quotes match their current locators. The reciprocal caption and destination are accurate. Independent review found no material omissions, conflicts or additional issues beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4613-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:28:05+00:00",
+    "job": "S4613",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7718a070beab29b704cccedcfc75828c6a09fc84415869ea638b8d8b23c5141b",
+    "deadline": 165,
+    "bytes": 102509,
+    "thread_sha256": "ca25e4a640a7d72cc9115175f91441a71549ebc4b7324c5d6ab0efae03839f7e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32114,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 208,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T15:28:20+00:00",
+    "elapsed": 14.985587625065818,
+    "answer": "99fdca8ce5e3c99dccf373b26d57d3a867e0ce96fa0fbf05900440881c7ba4dc"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:28:05+00:00",
+    "job": "S4613",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7718a070beab29b704cccedcfc75828c6a09fc84415869ea638b8d8b23c5141b",
+    "deadline": 165,
+    "bytes": 102509,
+    "thread_sha256": "ca25e4a640a7d72cc9115175f91441a71549ebc4b7324c5d6ab0efae03839f7e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32114,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 208,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T15:28:20+00:00",
+    "elapsed": 14.985587625065818,
+    "answer": "99fdca8ce5e3c99dccf373b26d57d3a867e0ce96fa0fbf05900440881c7ba4dc"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4613",
+    "attempt": 1,
+    "at": "2026-12-29T15:28:20+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "2c6c8367806ca6967877faa7f8ffbdd68af2b87164f736480bd11d2b78fc80cd",
+    "review": "99fdca8ce5e3c99dccf373b26d57d3a867e0ce96fa0fbf05900440881c7ba4dc",
+    "reason": "Topic clear. The existing November route is historically accurate. Both captures support the source and standalone answers. November L19 and L208 and December L19 and L228–238 establish the revised reporting delay and reversal timing, including the period and creation-time exceptions. Refund reassignment remains prohibited. December L56–74, L110 and L263–271 support the California distinctions and preview limits. All three quotes match their current locators. The reciprocal caption and destination are accurate. Independent review found no material omissions, conflicts or additional issues beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "Completed transactions usually appear in reports within 24 hours, but some take up to 3 days."
+      },
+      {
+        "line": 230,
+        "text": "Some reports for 2026 periods might also follow the previous behavior, depending on when they were created."
+      },
+      {
+        "line": 238,
+        "text": "Location reports include reversals, such as refunds, credit notes, and voids, in the reporting period when they occur rather than the period of the original transaction."
+      }
+    ],
+    "summary": "The December 29, 2026 guide assigns reversals to the period when they occur in US and Canadian location reports, subject to exceptions for older reports. It also explains how to choose CSV exports, reconcile reported tax and review California software purchases.",
+    "details": "Activate Stripe Tax before accessing reports. Completed transactions usually appear within 24 hours but can take up to 3 days. Use **Quick actions** > **Export transactions** for either CSV format. An OSS location’s itemized export covers all EU transactions, so select a country through **Quick actions** for a single-country export (L19–25, L275–290).\n\n- US and Canadian location reports cover sales or use tax only. They include imports and tax customizations and place reversals in the period they occur. Periods starting before January 1, 2026 and some 2026 reports, depending on creation time, instead exclude both categories and place reversals in the original transaction’s period. Refunds cannot be reassigned. Disproportionate partial Tax API refunds can make reporting unreliable. Stripe recommends a full reversal and corrected transaction (L222–248).\n- For California software sales, retain non-taxable transactions when investigating zero tax, allow additional `taxability_reason` values and avoid counting jurisdiction rows as purchases. The customer volume export tracks recorded purchases toward the 5 million USD buyer direct-payment threshold. The separate private-preview address-change CSV checks the same customer’s preceding 12 months of California transactions without determining liability or recalculating tax (L56–74, L263–271).",
+    "change": "November 7, 2026 described a delay of up to 24 hours and placed location-report refunds in the original transaction’s period (L19, L208). December 29, 2026 gives a usual 24-hour delay with some transactions taking up to 3 days and documents occurrence-period reversals plus inclusion of imports and tax customizations, with the previous treatment retained for periods starting before January 1, 2026 and potentially some 2026 reports depending on creation time (L19, L228–238). Both captures prohibit refund reassignment. December also adds California software taxability reasons and separate customer review exports (November L84, L220–233, December L56–74, L110, L263–271).",
+    "locator": "L19–25, L44–78, L163–173, L222–248, L263–308, L347–373",
+    "caption": "December 2026 Stripe Tax reporting guide to CSV selection, US and Canadian reversal periods, California software exports and reported tax balances.",
+    "definition": "",
+    "answers": [
+      "Activate Stripe Tax and use **Quick actions** > **Export transactions** to select an itemized CSV for line-level or US sub-state reporting, or a summarized CSV for jurisdiction totals excluding non-taxable transactions. Completed transactions usually appear within 24 hours but can take up to 3 days (December 29, 2026 L19–25, L44–54, L163–173). For US or Canadian sales or use tax, check **Locations** > **Collecting and filing** > **View report** after the registration is active and its start date has passed. These Dashboard-only reports generally include imports and tax customizations and record reversals when they occur. Periods starting before January 1, 2026 and some 2026 reports depending on creation time exclude both categories and use the original transaction’s period. Refunds cannot be reassigned. Use an itemized export if the report section offers no report, or either CSV if the section is absent (L222–238, L244–248, L300–308).",
+      "November 7, 2026 gave a maximum reporting delay of 24 hours and assigned location-report refunds to the original transaction’s period (L19, L196–208). December 29, 2026 says most completed transactions appear within 24 hours but some take up to 3 days. US and Canadian location reports generally include imports and tax customizations and assign refunds, credit notes and voids to the period they occur. Periods starting before January 1, 2026 and potentially some 2026 reports depending on creation time retain original-period reversals and exclude imports and customized transactions (L19, L222–238). Both guides prohibit refund reassignment and keep location reports Dashboard-only (November L200, L208, December L226, L238). December also documents four additional California software `taxability_reason` values, a customer volume export for the 5 million USD buyer direct-payment threshold and a separate private-preview address-change CSV that checks the preceding 12 months without determining liability or recalculating tax (November L84, L220–233, December L56–74, L110, L263–271)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:27:34+00:00",
+    "job": "S4613",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "31fcbc5b26080678c77eb07e2f2a6079e9d8fe90a0f34cf4f26b0eccd840a376",
+    "deadline": 165,
+    "bytes": 94049,
+    "thread_sha256": "2efc3f1d23408df0ab69df40c3b54f2e79644d99e7bf36bc60bb29601c7071c2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30102,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1095,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:28:05+00:00",
+    "elapsed": 30.83528883312829,
+    "answer": "09b1d24f0d948eb5c72f90cb3577c7a9dc16c0fa4764d2c4809e2de99bd39104"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:27:34+00:00",
+    "job": "S4613",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "31fcbc5b26080678c77eb07e2f2a6079e9d8fe90a0f34cf4f26b0eccd840a376",
+    "deadline": 165,
+    "bytes": 94049,
+    "thread_sha256": "2efc3f1d23408df0ab69df40c3b54f2e79644d99e7bf36bc60bb29601c7071c2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30102,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1095,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:28:05+00:00",
+    "elapsed": 30.83528883312829,
+    "answer": "09b1d24f0d948eb5c72f90cb3577c7a9dc16c0fa4764d2c4809e2de99bd39104"
+  },
+  "source/approved.json": {
+    "job": "S4613",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4613",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Tax reporting\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/reports\"\nraw_files:\n  - \"stripe-tax-reports-2026-12-29.md\"\n  - \"stripe-tax-reports-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax reporting\n\nThe December 29, 2026 guide assigns reversals to the period when they occur in US and Canadian location reports, subject to exceptions for older reports. It also explains how to choose CSV exports, reconcile reported tax and review California software purchases.\n\nActivate Stripe Tax before accessing reports. Completed transactions usually appear within 24 hours but can take up to 3 days. Use **Quick actions** > **Export transactions** for either CSV format. An OSS location’s itemized export covers all EU transactions, so select a country through **Quick actions** for a single-country export (L19–25, L275–290).\n\n- US and Canadian location reports cover sales or use tax only. They include imports and tax customizations and place reversals in the period they occur. Periods starting before January 1, 2026 and some 2026 reports, depending on creation time, instead exclude both categories and place reversals in the original transaction’s period. Refunds cannot be reassigned. Disproportionate partial Tax API refunds can make reporting unreliable. Stripe recommends a full reversal and corrected transaction (L222–248).\n- For California software sales, retain non-taxable transactions when investigating zero tax, allow additional `taxability_reason` values and avoid counting jurisdiction rows as purchases. The customer volume export tracks recorded purchases toward the 5 million USD buyer direct-payment threshold. The separate private-preview address-change CSV checks the same customer’s preceding 12 months of California transactions without determining liability or recalculating tax (L56–74, L263–271).\n\nNovember 7, 2026 described a delay of up to 24 hours and placed location-report refunds in the original transaction’s period (L19, L208). December 29, 2026 gives a usual 24-hour delay with some transactions taking up to 3 days and documents occurrence-period reversals plus inclusion of imports and tax customizations, with the previous treatment retained for periods starting before January 1, 2026 and potentially some 2026 reports depending on creation time (L19, L228–238). Both captures prohibit refund reassignment. December also adds California software taxability reasons and separate customer review exports (November L84, L220–233, December L56–74, L110, L263–271).\n\nEvidence — [[raw/stripe-tax-reports-2026-12-29|Tax reporting, December 29]] · L19–25, L44–78, L163–173, L222–248, L263–308, L347–373\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to choose and reconcile Stripe Tax CSV exports and US and Canadian location reports, determine which filing period included a refund, and identify operations that changed the reported tax balance.\n\n## Key takeaways and detail locators\n\n- Completed transactions could take up to 24 hours to appear. In May 2024, Stripe split some jurisdictions and renamed others across all three reports, so jurisdiction names could differ across that date (L13–28).\n- **Itemized exports** could contain several rows per line item when multiple jurisdictions imposed tax. They included non-taxable transactions unless excluded. The guide recommended them for US sub-state reporting and advised filtering domestic transactions out of an EU One Stop Shop export. Both CSV formats preselected a sole registered jurisdiction, and clearing that filter broadened the geographic scope (L38–52, L145).\n- **Summarized exports** grouped transactions by jurisdiction, sometimes with separate rows for different currencies or rates. They excluded non-taxable transactions and accounted for negative subscription prorations and unused-time credits across all columns. The guide suggested them for country-level filings, VAT OSS and simpler US states (L137–147).\n- **Reconciliation** depended on currency and transaction type. Stripe recorded calculations in the integration currency, which could differ from presentment, settlement and filing currencies. It used available transaction-time exchange rates for filing conversion. The itemized schema distinguished liability dates, tax-rule dates and creation times, and linked reversals to original transactions. The summarized schema separated sales from reversals and defined `filing_tax_payable` as tax collected less tax refunded in filing currency (L32–36, L56–135, L151–182).\n- **Location reports** covered sales or use tax for US and Canadian registrations. They were viewable only in the Dashboard, followed local filing periods and formats, and could differ from final filings because they omitted adjustments beyond transaction data, such as prepayments. Coverage began January 1, 2023, with fiscal annual periods from 2024 onward. The guide directed readers to CSV exports for 2022 and itemized exports for other tax types (L17, L196–204, L214–218). State-specific links appear at L220–231.\n- Location reports assigned refunds to the original transaction’s period regardless of refund date and disallowed reassignment. A partial Tax API refund that left tax disproportionate to the subtotal could make reporting unreliable. Taxable and non-taxable amounts would not adjust automatically, and the reversal reason would be absent. Stripe recommended fully reversing the transaction and creating a corrected one (L206–212).\n- **Access** began on the Dashboard’s Locations page. Export controls included date range, time zone and jurisdiction. Daily, weekly or monthly emails notified users when exports were ready for Dashboard download. Location reports could neither be scheduled nor downloaded. The Reports API offered programmatic retrieval of both CSV formats. Stripe recommended least privilege and the View Only role for trusted third parties accessing reports (L200, L233–298).\n- **Reported tax increases** included completed Checkout payments, including through Payment Links, and finalization of one-off or subscription invoices from `draft` to `open` before payment. Moving an `uncollectible` invoice to `paid` through the Pay Invoices API, voiding a credit note and creating a Tax API transaction also increased the balance. The guide covered Tax API transactions and operations on Stripe objects with `automatic_tax[enabled]=true`. It treated transactions as effective at finalization without later recalculation (L300–312).\n- **Reported tax decreases** included voiding an invoice, marking it uncollectible, creating a credit note, refunding an invoice or Checkout Session charge, and creating a Tax API reversal. A linked credit note and refund counted once. The decrease persisted if the linked refund failed or was canceled. Without a credit note, Stripe reversed the decrease on refund failure or cancellation (L314–320).\n- Failed or canceled payments on finalized invoices, disputes upheld by the cardholder’s bank and refunds of uncaptured amounts did not reduce reported tax. This included the uncaptured difference after a partial manual Checkout capture (L322–326).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-reports-2026-12-29|December 29, 2026 · Tax reporting]]\n\n- [[raw/stripe-tax-reports-2026-11-07|tax/reports · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Completed transactions usually appear in reports within 24 hours, but some take up to 3 days.",
+          "location": "L19"
+        },
+        {
+          "text": "Some reports for 2026 periods might also follow the previous behavior, depending on when they were created.",
+          "location": "L230"
+        },
+        {
+          "text": "Location reports include reversals, such as refunds, credit notes, and voids, in the reporting period when they occur rather than the period of the original transaction.",
+          "location": "L238"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4613-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-reports#December 29, 2026 · Tax reporting|Tax reporting]] — December 2026 Stripe Tax reporting guide to CSV selection, US and Canadian reversal periods, California software exports and reported tax balances.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-reports-2026-12-29.md",
+      "raw_sha256": "d60fb51a241775f0a4f716f881114b240024116a2cfa52d22f0912cb9e2b6d4c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "Completed transactions usually appear in reports within 24 hours, but some take up to 3 days."
+        },
+        {
+          "line": 230,
+          "text": "Some reports for 2026 periods might also follow the previous behavior, depending on when they were created."
+        },
+        {
+          "line": 238,
+          "text": "Location reports include reversals, such as refunds, credit notes, and voids, in the reporting period when they occur rather than the period of the original transaction."
+        }
+      ],
+      "summary": "The December 29, 2026 guide assigns reversals to the period when they occur in US and Canadian location reports, subject to exceptions for older reports. It also explains how to choose CSV exports, reconcile reported tax and review California software purchases.",
+      "details": "Activate Stripe Tax before accessing reports. Completed transactions usually appear within 24 hours but can take up to 3 days. Use **Quick actions** > **Export transactions** for either CSV format. An OSS location’s itemized export covers all EU transactions, so select a country through **Quick actions** for a single-country export (L19–25, L275–290).\n\n- US and Canadian location reports cover sales or use tax only. They include imports and tax customizations and place reversals in the period they occur. Periods starting before January 1, 2026 and some 2026 reports, depending on creation time, instead exclude both categories and place reversals in the original transaction’s period. Refunds cannot be reassigned. Disproportionate partial Tax API refunds can make reporting unreliable. Stripe recommends a full reversal and corrected transaction (L222–248).\n- For California software sales, retain non-taxable transactions when investigating zero tax, allow additional `taxability_reason` values and avoid counting jurisdiction rows as purchases. The customer volume export tracks recorded purchases toward the 5 million USD buyer direct-payment threshold. The separate private-preview address-change CSV checks the same customer’s preceding 12 months of California transactions without determining liability or recalculating tax (L56–74, L263–271).",
+      "change": "November 7, 2026 described a delay of up to 24 hours and placed location-report refunds in the original transaction’s period (L19, L208). December 29, 2026 gives a usual 24-hour delay with some transactions taking up to 3 days and documents occurrence-period reversals plus inclusion of imports and tax customizations, with the previous treatment retained for periods starting before January 1, 2026 and potentially some 2026 reports depending on creation time (L19, L228–238). Both captures prohibit refund reassignment. December also adds California software taxability reasons and separate customer review exports (November L84, L220–233, December L56–74, L110, L263–271).",
+      "locator": "L19–25, L44–78, L163–173, L222–248, L263–308, L347–373",
+      "caption": "December 2026 Stripe Tax reporting guide to CSV selection, US and Canadian reversal periods, California software exports and reported tax balances.",
+      "definition": "",
+      "answers": [
+        "Activate Stripe Tax and use **Quick actions** > **Export transactions** to select an itemized CSV for line-level or US sub-state reporting, or a summarized CSV for jurisdiction totals excluding non-taxable transactions. Completed transactions usually appear within 24 hours but can take up to 3 days (December 29, 2026 L19–25, L44–54, L163–173). For US or Canadian sales or use tax, check **Locations** > **Collecting and filing** > **View report** after the registration is active and its start date has passed. These Dashboard-only reports generally include imports and tax customizations and record reversals when they occur. Periods starting before January 1, 2026 and some 2026 reports depending on creation time exclude both categories and use the original transaction’s period. Refunds cannot be reassigned. Use an itemized export if the report section offers no report, or either CSV if the section is absent (L222–238, L244–248, L300–308).",
+        "November 7, 2026 gave a maximum reporting delay of 24 hours and assigned location-report refunds to the original transaction’s period (L19, L196–208). December 29, 2026 says most completed transactions appear within 24 hours but some take up to 3 days. US and Canadian location reports generally include imports and tax customizations and assign refunds, credit notes and voids to the period they occur. Periods starting before January 1, 2026 and potentially some 2026 reports depending on creation time retain original-period reversals and exclude imports and customized transactions (L19, L222–238). Both guides prohibit refund reassignment and keep location reports Dashboard-only (November L200, L208, December L226, L238). December also documents four additional California software `taxability_reason` values, a customer volume export for the 5 million USD buyer direct-payment threshold and a separate private-preview address-change CSV that checks the preceding 12 months without determining liability or recalculating tax (November L84, L220–233, December L56–74, L110, L263–271)."
+      ]
+    },
+    "review": {
+      "job_id": "S4613",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route is historically accurate. Both captures support the source and standalone answers. November L19 and L208 and December L19 and L228–238 establish the revised reporting delay and reversal timing, including the period and creation-time exceptions. Refund reassignment remains prohibited. December L56–74, L110 and L263–271 support the California distinctions and preview limits. All three quotes match their current locators. The reciprocal caption and destination are accurate. Independent review found no material omissions, conflicts or additional issues beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4613-route"
+      ]
+    },
+    "review_sha256": "99fdca8ce5e3c99dccf373b26d57d3a867e0ce96fa0fbf05900440881c7ba4dc",
+    "worker_sha256": "09b1d24f0d948eb5c72f90cb3577c7a9dc16c0fa4764d2c4809e2de99bd39104",
+    "baseline": "f064ee2004773fe51f4beca4dbe2711e57182b3c2721e40644dfcc8e2f9bec09"
+  }
+}

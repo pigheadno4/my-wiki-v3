@@ -1,0 +1,62 @@
+--- raw/stripe-connect-saas-tasks-app-fees-2026-11-07.md
++++ raw/stripe-connect-saas-tasks-app-fees-2026-12-29.md
+@@ -4,7 +4,7 @@
+ 
+ As a platform, you can charge your connected accounts a portion of each transaction in the form of application fees. You can set application fee pricing in the following ways:
+ 
+-- Use the [Platform Pricing Tool](https://docs.stripe.com/connect/platform-pricing-tools.md) to set and test pricing rules. This no-code feature in the Stripe Dashboard is currently only available for platforms responsible for paying Stripe fees.
++- Use the [Platform Pricing Tool](https://docs.stripe.com/connect/platform-pricing-tools.md) to set and test pricing rules. This no-code feature in the Stripe Dashboard is only available for platforms responsible for paying Stripe fees.
+ - Specify application fees directly in a [PaymentIntent](https://docs.stripe.com/api/payment_intents/object.md). Fees set with this method override the pricing logic specified in the Platform Pricing Tool.
+ 
+ > #### Review fee collector settings
+@@ -13,7 +13,7 @@
+ 
+ Your platform can take an application fee with the following limitations:
+ 
+-- The value of `application_fee_amount` must be positive and less than the amount of the charge. The application fee collected is capped at the captured amount of the charge.
++- Set `application_fee_amount` to a positive value less than the charge amount. Stripe caps the application fee at the captured amount.
+ - There are no additional Stripe fees on the application fee itself.
+ - In line with Brazilian regulatory and compliance requirements, platforms based outside of Brazil with Brazilian connected accounts can’t collect application fees through Stripe.
+ - The currency of `application_fee_amount` depends upon a few [multiple currency](https://docs.stripe.com/connect/currencies.md) factors.
+@@ -60,7 +60,7 @@
+ 
+ ### Enable gross settlement
+ 
+-You can turn on gross settlement for a connected account either from the [connected account’s details page](https://dashboard.stripe.com/connect/accounts) in your Dashboard or by creating a [Fee Config Scheme](https://docs.stripe.com/api/fee-config-scheme.md).
++You can turn on gross settlement for a connected account either from the [connected account’s details page](https://dashboard.stripe.com/connect/accounts) in your Dashboard or by creating a [Fee Config Scheme](https://docs.stripe.com/api/fee-config-scheme.md?api-version=preview).
+ 
+ #### Dashboard
+ 
+@@ -75,7 +75,7 @@
+ 
+ #### API
+ 
+-To turn on gross settlement programmatically, create a [FeeConfigScheme](https://docs.stripe.com/api/fee-config-scheme/create.md). Set the `collection_timing` parameter to `end_of_billing_window` and specify values for the parameters in the `end_of_billing_window` hash.
++To turn on gross settlement programmatically, create a [FeeConfigScheme](https://docs.stripe.com/api/fee-config-scheme/create.md?api-version=preview). Set the `collection_timing` parameter to `end_of_billing_window` and specify values for the parameters in the `end_of_billing_window` hash.
+ 
+ > #### Start time
+ > 
+@@ -84,7 +84,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/fee_configs/collection/schemes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d starts_at=1738454400 \
+   -d collection_timing=end_of_billing_window \
+   -d "end_of_billing_window[billing_delay_days]=3" \
+@@ -97,12 +97,12 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "configuration": {
+         "merchant": {
+             "gross_settlement": {
+-                "payment_method": "pm_xxxx"
++                "payment_method": "{{PAYMENT_METHOD_ID}}"
+             }
+         }
+     }

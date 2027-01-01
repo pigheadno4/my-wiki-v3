@@ -1,0 +1,219 @@
+{
+  "order": {
+    "job_id": "webhooks-versioning",
+    "canonical_url": "https://docs.stripe.com/webhooks/versioning",
+    "raw_path": "raw/stripe-webhooks-versioning-2026-11-07.md",
+    "raw_sha256": "3660044d0fa8ec75fd0d6ad73b66dbdd5a2a80755c53588b6a152666f404a567",
+    "raw_lines": 73,
+    "complete_lines": [
+      1,
+      73
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-webhooks",
+      "stripe-event-destinations",
+      "stripe-thin-events",
+      "stripe-webhook-endpoints",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-webhooks",
+      "source-stripe-api-versioning",
+      "source-stripe-cli-webhooks",
+      "source-stripe-connect-webhooks",
+      "source-stripe-sdks-versioning",
+      "source-stripe-subscriptions-webhooks"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "webhooks-versioning",
+          "start": 1798277260.484082,
+          "end": 1798277286.7791822,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 26.295100212097168,
+          "bytes": 17875,
+          "usage": {
+            "input_tokens": 17518,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 654,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "0f84b497c84b464f854d029ce74acf5f9216bbee69cad7d3bdd0ca479813ce65",
+          "session_sha256": "2fdb3fb29fa28d132f82c65cd7b82a08baa8c70b866a26dac5a630cb39693f8e",
+          "answer_sha256": "3199a80b5cb0cdd8e6e7ddc91831762591781af38264f99a9f139e18c1d0906a"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "If you use snapshot events, use this guide to safely upgrade your webhook endpoints to a new API version, including versions with breaking changes.",
+              "location": "L13"
+            },
+            {
+              "text": "If you use the .NET, Java, or Go SDK, your webhook endpoint’s API version must match your SDK’s API version so the SDK can deserialize events.",
+              "location": "L17"
+            },
+            {
+              "text": "If the query parameter is for the newer API version, ignore the event and return a 200 response to prevent delivery retries.",
+              "location": "L43"
+            },
+            {
+              "text": "We recommend returning a 400 status to let Stripe automatically retry the event.",
+              "location": "L54"
+            },
+            {
+              "text": "After you disable the old webhook endpoint, Stripe won’t re-deliver events that returned a `400`.",
+              "location": "L72"
+            }
+          ],
+          "title": "Handle webhook versioning",
+          "summary": "The November 7, 2026 guide described how to upgrade snapshot webhook endpoints by running two API versions in parallel, switching which deliveries the server processes and retaining a rollback option. Thin event notifications were unversioned and required no destination configuration change for an API or SDK upgrade (L9–L13, L42–L66).",
+          "details": "- Stripe used each snapshot endpoint’s API version to structure its payloads. For .NET, Java and Go, the endpoint and SDK API versions had to match for event deserialization (L9–L17).\n- The guide identified breaking changes in every version before `2024-09-30.acacia`. From that release onward, monthly updates within a major release required no integration changes. Each twice-yearly major release began with breaking changes that could require code updates (L21–L25).\n- Create a second endpoint with the same event subscriptions and URL, adding a URL query parameter to distinguish deliveries. Set `api_version` to the target version. The guide allowed the Dashboard or API for the latest version and specified the API for other versions. Disable the new endpoint after creation (L27–L35).\n- Initially, process old-version deliveries as usual. Ignore new-version deliveries and return `200` to prevent retries. Then enable the new endpoint so Stripe sends each event once per version (L38–L45).\n- Before switching processing to the new version, match the Stripe library to the new endpoint and address breaking changes in the changelog. Process new-version deliveries and ignore old ones. Stripe recommended temporarily returning `400` for old-version deliveries to preserve automatic retries for rollback (L48–L55).\n- If processing fails, revert the code, temporarily disable the new endpoint and process failed events. The guide said Stripe would automatically resend them if the server had returned `400`. Fix the issue, re-enable the new endpoint and resume monitoring (L58–L66).\n- After a successful upgrade, disable the old endpoint. Continued `400` responses could disrupt integrations that depend on `200`. Once the old endpoint was disabled, Stripe would no longer redeliver events that had received `400` there (L68–L72).",
+          "concept_note": "Guide to staged API version upgrades, retries and rollback for snapshot webhook endpoints.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "webhooks-versioning",
+          "start": 1798277286.782947,
+          "end": 1798277308.234439,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 21.451491832733154,
+          "bytes": 19595,
+          "usage": {
+            "input_tokens": 18019,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 189,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "f7522d09627bd6824ac2d451d2f7ac18e7fc18192c0e4aec347da35397bfa124",
+          "session_sha256": "11852649db882abde9642ffb4cadd918f4ea0fcdedb7db704329786cf2d2544c",
+          "answer_sha256": "4fcb862debb11d630d17191a83a420c514268b39019962c9cdbde28607364d6e"
+        },
+        "result": {
+          "job_id": "webhooks-versioning",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The full November capture supports the candidate and the separate source under stripe-webhooks. The candidate correctly distinguishes the integration operator’s configuration and server responses from Stripe’s delivery and retry behavior. It preserves the snapshot scope, thin-event exception, SDK matching requirement, release boundaries, and Dashboard versus API access for selecting versions. The staged upgrade, initial 200 response, recommended temporary 400 response, rollback conditions, and consequences of disabling the old endpoint are accurately described. All five quotes match the cited passages. The reciprocal link resolves to the assigned source and accurately describes its scope.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "webhooks-versioning"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "webhooks-versioning",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Handle webhook versioning\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/webhooks/versioning\"\nraw_files:\n  - \"stripe-webhooks-versioning-2026-11-07.md\"\ntags: [stripe, webhooks]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how to upgrade snapshot webhook endpoints by running two API versions in parallel, switching which deliveries the server processes and retaining a rollback option. Thin event notifications were unversioned and required no destination configuration change for an API or SDK upgrade (L9–L13, L42–L66).\n\n## Key takeaways and detail locators\n\n- Stripe used each snapshot endpoint’s API version to structure its payloads. For .NET, Java and Go, the endpoint and SDK API versions had to match for event deserialization (L9–L17).\n- The guide identified breaking changes in every version before `2024-09-30.acacia`. From that release onward, monthly updates within a major release required no integration changes. Each twice-yearly major release began with breaking changes that could require code updates (L21–L25).\n- Create a second endpoint with the same event subscriptions and URL, adding a URL query parameter to distinguish deliveries. Set `api_version` to the target version. The guide allowed the Dashboard or API for the latest version and specified the API for other versions. Disable the new endpoint after creation (L27–L35).\n- Initially, process old-version deliveries as usual. Ignore new-version deliveries and return `200` to prevent retries. Then enable the new endpoint so Stripe sends each event once per version (L38–L45).\n- Before switching processing to the new version, match the Stripe library to the new endpoint and address breaking changes in the changelog. Process new-version deliveries and ignore old ones. Stripe recommended temporarily returning `400` for old-version deliveries to preserve automatic retries for rollback (L48–L55).\n- If processing fails, revert the code, temporarily disable the new endpoint and process failed events. The guide said Stripe would automatically resend them if the server had returned `400`. Fix the issue, re-enable the new endpoint and resume monitoring (L58–L66).\n- After a successful upgrade, disable the old endpoint. Continued `400` responses could disrupt integrations that depend on `200`. Once the old endpoint was disabled, Stripe would no longer redeliver events that had received `400` there (L68–L72).\n\n## Related\n\n- [[stripe]]\n- [[stripe-webhooks]]\n\n## Raw Sources\n\n- [[raw/stripe-webhooks-versioning-2026-11-07|webhooks/versioning · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "If you use snapshot events, use this guide to safely upgrade your webhook endpoints to a new API version, including versions with breaking changes.",
+            "location": "L13"
+          },
+          {
+            "text": "If you use the .NET, Java, or Go SDK, your webhook endpoint’s API version must match your SDK’s API version so the SDK can deserialize events.",
+            "location": "L17"
+          },
+          {
+            "text": "If the query parameter is for the newer API version, ignore the event and return a 200 response to prevent delivery retries.",
+            "location": "L43"
+          },
+          {
+            "text": "We recommend returning a 400 status to let Stripe automatically retry the event.",
+            "location": "L54"
+          },
+          {
+            "text": "After you disable the old webhook endpoint, Stripe won’t re-deliver events that returned a `400`.",
+            "location": "L72"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "webhooks-versioning",
+              "target_path": "wiki/concepts/stripe-webhooks.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-webhooks-versioning]] — Guide to staged API version upgrades, retries and rollback for snapshot webhook endpoints.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-webhooks-versioning-2026-11-07.md",
+        "raw_sha256": "3660044d0fa8ec75fd0d6ad73b66dbdd5a2a80755c53588b6a152666f404a567",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "If you use snapshot events, use this guide to safely upgrade your webhook endpoints to a new API version, including versions with breaking changes.",
+          "line": 13
+        },
+        {
+          "text": "If you use the .NET, Java, or Go SDK, your webhook endpoint’s API version must match your SDK’s API version so the SDK can deserialize events.",
+          "line": 17
+        },
+        {
+          "text": "If the query parameter is for the newer API version, ignore the event and return a 200 response to prevent delivery retries.",
+          "line": 43
+        },
+        {
+          "text": "We recommend returning a 400 status to let Stripe automatically retry the event.",
+          "line": 54
+        },
+        {
+          "text": "After you disable the old webhook endpoint, Stripe won’t re-deliver events that returned a `400`.",
+          "line": 72
+        }
+      ],
+      "input": {
+        "job_id": "webhooks-versioning",
+        "canonical_url": "https://docs.stripe.com/webhooks/versioning",
+        "raw_path": "raw/stripe-webhooks-versioning-2026-11-07.md",
+        "raw_sha256": "3660044d0fa8ec75fd0d6ad73b66dbdd5a2a80755c53588b6a152666f404a567",
+        "complete_lines": [
+          1,
+          73
+        ],
+        "target": "wiki/sources/source-stripe-webhooks-versioning.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-webhooks.md",
+        "concept_sha256": "879dc788b01b3179e999bf8ac6898d382f2330768bb67c895d385a0c7ff10182",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

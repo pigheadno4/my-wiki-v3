@@ -1,0 +1,169 @@
+--- raw/stripe-expand-2026-11-07.md
++++ raw/stripe-expand-2026-12-29.md
+@@ -13,14 +13,18 @@
+ 
+ The Stripe API is organized into resources represented by objects with state, configuration, and contextual properties. These objects all have unique IDs that you can use to retrieve, update, and delete them. The API also uses these IDs to link related objects together. A [Checkout Session](https://docs.stripe.com/api/checkout/sessions/object.md), for example, links to a [Customer](https://docs.stripe.com/api/customers/object.md) by the [Customer ID](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-customer).
+ 
+-> If you represent your customers as customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md) objects instead of [Customer](https://docs.stripe.com/api/customers/object.md) objects, use the [include](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-include) parameter instead of `expand`.
+-
+-```json
+-{
+-  "id": "cs_test_KdjLtDPfAjT1gq374DMZ3rHmZ9OoSlGRhyz8yTypH76KpN4JXkQpD2G0",
++> #### Expansion in API v2
++> 
++> v2 APIs use the [include](https://docs.stripe.com/api-includable-response-values.md) parameter instead of `expand`. Unlike v1 semantics, which omit [includable properties](https://docs.stripe.com/expand.md#includable-properties) unless requested, some v2 endpoints return includable properties as `null` unless you request them.
++> 
++> Learn more about the [differences between v1 and v2](https://docs.stripe.com/api-v2-overview.md#key-differences-between-the-v1-and-v2-namespace).
++
++```json
++{
++  "id": "{{SESSION_ID}}",
+   "object": "checkout.session",
+   ...
+-  "customer": "cus_HQmikpKnGHkNwW",
++  "customer": "{{CUSTOMER_ID}}",
+   ...
+ }
+ ```
+@@ -30,7 +34,7 @@
+ The API has an Expand feature that allows you to retrieve linked objects in a single call, effectively replacing the object ID with all its properties and values. For example, say you wanted to access details on a customer tied to a given Checkout Session. You would retrieve the Checkout Session and pass the `customer` property to the `expand` array, which tells Stripe to include the entire Customer object in the response:
+ 
+ ```curl
+-curl -G https://api.stripe.com/v1/checkout/sessions/{{CHECKOUTSESSION_ID}} \
++curl -G https://api.stripe.com/v1/checkout/sessions/{{SESSION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "expand[]=customer"
+ ```
+@@ -39,11 +43,11 @@
+ 
+ ```json
+ {
+-  "id": "cs_test_KdjLtDPfAjT1gq374DMZ3rHmZ9OoSlGRhyz8yTypH76KpN4JXkQpD2G0",
++  "id": "{{SESSION_ID}}",
+   "object": "checkout.session",
+   ...
+   "customer": {
+-    "id": "cus_HQmikpKnGHkNwW",
++    "id": "{{CUSTOMER_ID}}",
+     "object": "customer",
+     ...
+     "metadata": {
+@@ -61,7 +65,7 @@
+ To expand multiple properties in one call, add additional items to the expand array. For example, if you want to expand both the [customer](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-customer) and the [payment_intent](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-payment_intent) for a given Checkout Session, you would pass `expand` an array with both the `customer` and `payment_intent` strings:
+ 
+ ```curl
+-curl -G https://api.stripe.com/v1/checkout/sessions/{{CHECKOUTSESSION_ID}} \
++curl -G https://api.stripe.com/v1/checkout/sessions/{{SESSION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "expand[]=customer" \
+   -d "expand[]=payment_intent"
+@@ -72,7 +76,7 @@
+ If the value you want is nested deeply across multiple linked resources, you can reach it by recursively expanding using dot notation. For instance, if you needed to know the type of payment method that was used for a given Checkout Session, you would first retrieve the Checkout Session’s payment intent, then retrieve the payment intent’s linked payment method to get its type. With `expand`, you can do this in one call:
+ 
+ ```curl
+-curl -G https://api.stripe.com/v1/checkout/sessions/{{CHECKOUTSESSION_ID}} \
++curl -G https://api.stripe.com/v1/checkout/sessions/{{SESSION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "expand[]=payment_intent.payment_method"
+ ```
+@@ -81,7 +85,7 @@
+ 
+ ```json
+ {
+-  "id": "cs_test_KdjLtDPfAjT1gq374DMZ3rHmZ9OoSlGRhyz8yTypH76KpN4JXkQpD2G0",
++  "id": "{{SESSION_ID}}",
+   "object": "checkout.session",
+   ...
+   "mode": "payment",
+@@ -99,7 +103,7 @@
+       "billing_details": {...},
+       "card": {...},
+       "created": 1589902798,
+-      "customer": "cus_HQmikpKnGHkNwW",
++      "customer": "{{CUSTOMER_ID}}",
+       "livemode": false,
+       "metadata": {},
+       "type": "card"
+@@ -201,7 +205,7 @@
+           ...
+         },
+         "created": 1591661989,
+-        "customer": "cus_HQmikpKnGHkNwW",
++        "customer": "{{CUSTOMER_ID}}",
+         "livemode": false,
+         "metadata": {...},
+         "type": "card"
+@@ -231,7 +235,7 @@
+           "wallet": null
+         },
+         "created": 1591661989,
+-        "customer": "cus_HQmikpKnGHkNwW",
++        "customer": "{{CUSTOMER_ID}}",
+         "livemode": false,
+         "metadata": {...},
+         "type": "card"
+@@ -246,19 +250,48 @@
+ 
+ > Expanding responses has performance implications. To keep requests fast, try to limit many nested expansions on list requests.
+ 
+-## Using expansion to request includable properties
+-
+-In some cases, resources have properties that aren’t included by default. One example is the Checkout Session’s [line_items](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-line_items) property, which is only included in responses if requested using the `expand` parameter, for example:
+-
+-```curl
+-curl -G https://api.stripe.com/v1/checkout/sessions/{{CHECKOUTSESSION_ID}} \
++## Using expansion to request includable properties 
++
++The API omits some properties from responses by default. Use the `expand` parameter to include them. These properties have an **Includable** label in their API reference entry.
++
++For example, a Checkout Session’s [line_items](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-line_items) property is includable. To add it to the response, pass `line_items` in the `expand` array when you retrieve the Checkout Session.
++
++```curl
++curl -G https://api.stripe.com/v1/checkout/sessions/{{SESSION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "expand[]=line_items"
+ ```
+ 
++The response now includes the `line_items` field.
++
++```json
++{
++  "id": "{{SESSION_ID}}",
++  "object": "checkout.session",
++  ...
++  "line_items": {
++    "object": "list",
++    "data": [
++      {
++        "id": "li_1GkXXDLHughnNhxyTmXjVqwn",
++        "object": "item",
++        "amount_total": 2000,
++        "currency": "usd",
++        "description": "T-shirt",
++        "price": {...},
++        "quantity": 1
++      }
++    ],
++    "has_more": false,
++    "url": "/v1/checkout/sessions/{{SESSION_ID}}/line_items"
++  },
++  ...
++}
++```
++
+ ## Expansion with webhooks 
+ 
+-You can’t receive *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) events with properties auto-expanded. Objects sent in events are always in their minimal form. To access nested values in expandable properties, you must retrieve the object in a separate call within your webhook handler.
++You can’t receive *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) events with properties auto-expanded. Objects sent in events are always in their minimal form. To access nested values in expandable properties, you must retrieve the object in a separate call within your webhook handler.
+ 
+ ## Expansion with TypeScript 
+ 
+@@ -268,7 +301,7 @@
+ 
+ ```typescript
+ const paymentIntent = await stripe.paymentIntents.retrieve(
+-  'pi_123456789',
++  '{{PAYMENT_INTENT_ID}}',
+   {
+     expand: ['customer'],
+   }

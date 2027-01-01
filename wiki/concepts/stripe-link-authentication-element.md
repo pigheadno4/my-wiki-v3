@@ -9,6 +9,8 @@ tags: [stripe, elements, link, link-authentication-element, autofill, email, app
 
 Contact Details Element, previously Link Authentication Element, collects an email address and starts Link authentication from one field. In the dated standard Elements flow, a recognized Link email triggers a one-time code to the customer’s phone. Successful authentication allows Stripe to display saved addresses and payment methods. See [[source-stripe-elements-link]].
 
+- [[raw/stripe-js-element-contact-details-element-2026-11-07]] — November 2026 raw reference — The Contact Details Element.
+
 ## How It Works
 
 1. Customer types their email into the Link Authentication Element
@@ -84,6 +86,8 @@ In [[source-stripe-add-link-elements-integration|the dated custom PaymentIntent 
 - [[stripe]] — the sole provider of this element
 
 ## Sources
+
+- [[source-stripe-elements-link#November 2026 · payments/elements/contact-details-element]] — November 7, 2026 Contact Details Element guide for standard Web Elements, covering email events, authentication on arrival and Payment Element prefill.
 
 - [[source-stripe-link-authentication-element]] — primary reference: dual-purpose email/auth, onChange, prefill patterns, combining elements
 - [[source-stripe-express-checkout-link]] — May 2026 navigation uses Link Authentication Element and the November capture points to Contact Details Element. The May 27 Dahlia rename keeps both standard creation strings. The separate contact field is outside the Express Checkout mount sample.

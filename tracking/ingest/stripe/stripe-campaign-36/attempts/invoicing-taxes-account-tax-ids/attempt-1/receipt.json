@@ -1,0 +1,74 @@
+{
+  "job_id": "invoicing-taxes-account-tax-ids",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/taxes/account-tax-ids",
+  "raw_path": "raw/stripe-invoicing-taxes-account-tax-ids-2026-11-07.md",
+  "raw_sha256": "b830bcc7b00392071e00f8075d3bc7daf79e482978ef67f4e832eeefdc7b3370",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 331
+    }
+  ],
+  "quotes": [
+    {
+      "text": "With Stripe, you can add up to 100 tax IDs to your account.",
+      "location": "raw/stripe-invoicing-taxes-account-tax-ids-2026-11-07.md:11"
+    },
+    {
+      "text": "You can’t add, change, or remove account tax IDs after an invoice is finalized.",
+      "location": "raw/stripe-invoicing-taxes-account-tax-ids-2026-11-07.md:19"
+    },
+    {
+      "text": "To update a tax ID, delete the old ID",
+      "location": "raw/stripe-invoicing-taxes-account-tax-ids-2026-11-07.md:40"
+    },
+    {
+      "text": "If you don’t have matching tax IDs for the taxable location, we display the tax IDs of your head office location.",
+      "location": "raw/stripe-invoicing-taxes-account-tax-ids-2026-11-07.md:80"
+    },
+    {
+      "text": "This feature isn’t available in the Dashboard Invoice Editor.",
+      "location": "raw/stripe-invoicing-taxes-account-tax-ids-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Root links to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoices and Stripe Tax pointers, lines 1484 and 5623",
+      "finding": "Relevant Invoicing catalog and Stripe Tax concept lookup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-invoicing-customize.md",
+      "scope": "Tax IDs, customer language and addresses, lines 32–36",
+      "finding": "Existing customization source recognizes default and per-invoice IDs, with delete/recreate changes. It does not set out manual/automatic/default precedence and finalization-time fallback."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tax-ids.md",
+      "scope": "Overview and Customer-nested and top-level routes, lines 12–35",
+      "finding": "Separate API family already handles customer versus account scope and invoices/credit notes."
+    }
+  ],
+  "findings": [
+    "Up to 100 account tax IDs, with both account and customer IDs appearing in invoice and credit note PDF headers. Saved country and value are immutable and changed via deletion and recreation. An invoice's account tax IDs cannot change after finalization. See raw lines 7-40.",
+    "Manual account_tax_ids wins over automatic location-based display, which in turn beats defaults. Automatic selection requires automatic_tax[enabled]=true, uses taxable location at finalization, falls back to head-office IDs when no matching IDs exist and is unavailable in the Dashboard Invoice Editor. Manual selection does work in the editor. See raw lines 70-105.",
+    "Separate Accounts v2 customer_account and Customers v1 customer examples use v1 invoice/subscription routes and lists of tax ID object IDs up to 100. Create/update routes include invoices, subscriptions and subscription schedules. See raw lines 106-156.",
+    "The support matrix supplies dated country/type examples and a Stripe Tax calculation-impact footnote. It does not establish a current or independent jurisdictional obligation. See raw lines 158-331."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The account-side guide uniquely combines selection precedence, automatic-display gating and fallback, and finalization immutability beyond the adjacent API and invoice customization entries.",
+  "proposed_routing": "Create wiki/sources/source-stripe-invoicing-taxes-account-tax-ids.md under wiki/stripe-index.md#api/invoices. Cross-link wiki/sources/source-stripe-invoicing-customize.md#Tax IDs, customer language and addresses and wiki/sources/source-stripe-api-tax-ids.md#Customer-nested and top-level routes.",
+  "uncertainties": [
+    "The dated tax-ID calculation-impact matrix is specific to Stripe Invoicing/Tax and does not verify a current jurisdictional obligation or prove a tax amount for a particular invoice.",
+    "Connected-account ownership specifics belong to the separate linked Connect Invoices guide. The priority table mentions payment links and Checkout, while the examples here focus on invoices and subscriptions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/taxes/account-tax-ids documents storing up to 100 account tax IDs and displaying account and customer tax IDs in invoice and credit note PDF headers. The saved country and ID cannot be edited, and the guide prescribes delete/recreate. Account IDs cannot be changed on a finalized invoice (raw lines 7-40). Selection priority is manual account_tax_ids, then automatic tax-ID display, then defaults. Automatic display selects at finalization based on taxable location, uses the head-office tax IDs when no location match exists, requires automatic_tax[enabled]=true, and is unavailable in the Dashboard Invoice Editor, where manual selection is available (raw lines 70-105). The v1 endpoint examples distinguish Accounts v2 customer_account and Customers v1 customer inputs, and the account_tax_ids values are lists of up to 100 object IDs with create/update lifecycles on invoices, subscriptions and schedules (raw lines 106-156). The dated country/type table has a Stripe Tax calculation column and footnote but does not validate a specific tax result (raw lines 158-327).",
+    "Q2": "https://docs.stripe.com/invoicing/taxes/account-tax-ids warrants source_required for the account-side display priority, finalization boundary, location fallback and prerequisite that are more specific than the existing customization and Tax IDs API pages (raw lines 11-25, raw lines 70-110, raw lines 122-147). Create wiki/sources/source-stripe-invoicing-taxes-account-tax-ids.md under the Stripe Invoicing index. Cross-link the Tax IDs section in wiki/sources/source-stripe-invoicing-customize.md and the API ownership route in wiki/sources/source-stripe-api-tax-ids.md. Preserve the separate Customer ID scope, manual and automatic editor boundaries, both exact identifier inputs, and the dated limits of the matrix. Keep the Connect invoices link as navigation (raw lines 99-156, raw lines 158-331)."
+  }
+}

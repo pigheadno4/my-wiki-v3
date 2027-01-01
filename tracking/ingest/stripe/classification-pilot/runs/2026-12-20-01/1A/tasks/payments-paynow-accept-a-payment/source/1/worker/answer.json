@@ -1,0 +1,30 @@
+{
+  "quotes": [
+    {
+      "text": "Accept online payments with PayNow, a funds transfer service popular in Singapore.",
+      "location": "# Accept a PayNow payment, L7"
+    },
+    {
+      "text": "This article has multiple variants.",
+      "location": "## Index, L11"
+    },
+    {
+      "text": "- [Checkout](https://docs.stripe.com/payments/paynow/accept-a-payment.md?payment-ui=checkout)",
+      "location": "## Index, L13"
+    },
+    {
+      "text": "- [Direct API](https://docs.stripe.com/payments/paynow/accept-a-payment.md?payment-ui=direct-api)",
+      "location": "## Index, L14"
+    }
+  ],
+  "title": "Accept a PayNow Payment",
+  "summary": "The 2026-11-07 capture introduces PayNow as a funds transfer service popular in Singapore and links to Checkout and Direct API variants. It supplies navigation only. The retained 2026-05-06 guide documents single-use QR payments, Checkout compatibility, PaymentIntent confirmation, testing and server-side fulfillment. The November capture establishes no change to those implementation details.",
+  "details": "- **2026-11-07 — `## Index`**. The base page replaces both implementation sections with links to Checkout and Direct API. Neither linked variant is included in this capture.\n- **2026-05-06 — `# Checkout` and `## Determine compatibility`**. PayNow is single-use. The guide lists Singapore business locations and SGD for both payment and presentment. Checkout requires `payment` mode and one-time line items with all prices in SGD. Setup and subscription modes are unsupported.\n- **2026-05-06 — `# Checkout` and `### Enable PayNow as a payment method`**. Stripe can present eligible methods dynamically. For manual configuration, add `paynow` to the Checkout Session’s `payment_method_types`. Customers scan a QR code during Checkout. Completing payment redirects them back to the merchant’s website.\n- **2026-05-06 — `## Create a PaymentIntent [Server-side]` and `### Retrieve the client secret`**. Create the PaymentIntent on the server with the amount and currency, then pass its client secret to the client. The guide directs existing Payment Intents integrations to add `paynow` to `payment_method_types`. The example also sets `payment_method_data.type` to `paynow`, but the accompanying instructions do not require both fields together.\n- **2026-05-06 — `## Display the PayNow QR Code [Client-side]`**. Call `stripe.confirmPayNowPayment(clientSecret)` with Stripe.js. The webpage displays a QR code for the customer to scan and authenticate payment in a supported banking or payment app. The guide advises remaining on the QR page until fulfillment and the payment outcome are known.\n- **2026-05-06 — `## Fulfill the order [Server-side]`**. When the customer completes payment, the PaymentIntent transitions to `succeeded` and emits `payment_intent.succeeded`. Handle fulfillment on the server using a method such as webhooks instead of relying on the customer returning to the status page.\n- **2026-05-06 — `## Test your integration` under both `# Checkout` and `# Direct API`**. In Checkout, select PayNow and click **Generate QR code**. In both flows, scanning the test QR code opens a Stripe-hosted page where the tester can authorize or fail the payment. The live-mode instructions describe scanning with a supported banking or payment app.\n\n> [!WARNING]\n> **Correction to the 2026-05-06 summary and key details.** The two documented variants do not establish that these are the only integration paths or that Elements is unavailable. The Direct API guide describes a QR code on the webpage without guaranteeing inline placement or excluding redirects. Checkout explicitly redirects after payment. The Direct API example’s comments about scanning and closing the modal do not establish exhaustive promise outcomes, cancellation semantics or payment success from scanning alone. Use the documented PaymentIntent status for fulfillment.",
+  "concept_note": "Under stripe-payment-methods → Sources, route to the 2026-05-06 PayNow Checkout and Direct API guide with its 2026-11-07 variant index. Distinguish Checkout’s return redirect from Direct API QR display. Omit the blanket no-redirect claim and any claim that the two variants exhaust integration options.",
+  "warnings": [
+    "The November index cannot establish current implementation requirements or support changes. Keep the May guide as dated implementation evidence.",
+    "The existing source overstates integration exclusivity, excludes Elements without sufficient evidence and treats both example PaymentIntent fields as mandatory.",
+    "The existing source overstates QR placement, redirect behavior and promise outcomes. The May guide ties successful payment to the PaymentIntent reaching `succeeded`.",
+    "The historical payment-methods concept lists PayNow under both Bank Redirects and Real-Time Payments. The supplied captures do not resolve that classification overlap."
+  ]
+}

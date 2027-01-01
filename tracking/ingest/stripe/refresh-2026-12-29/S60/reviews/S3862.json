@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3862",
+    "stage": "source",
+    "raw_sha256": "d061161e8b5697644bb823e51f1b820ea7dd88e9fae8a778faf0d37ef6ead371",
+    "result_sha256": "156d2b6404187205388117e566747f2717255392aef1fa37f4018fd39df4b30c",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3862",
+    "receipt": "a3451b639f6017ddaa3df93220f034fbec8ea7de8bb419d69724f25a175d385a",
+    "cues": "0bc8873a63bcfc1269fbc2bd30565e16e0388e9c04fedacc7de48e219ef4078a",
+    "findings": [],
+    "seconds": 0.0009501669555902481
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "08e224ae42c5ab221e935b8f790add367d55c870e928f5b1eeed5ae6fc0d9706",
+    "initial": {
+      "attempt": 1,
+      "job": "S3862",
+      "receipt": "a3451b639f6017ddaa3df93220f034fbec8ea7de8bb419d69724f25a175d385a",
+      "cues": "0bc8873a63bcfc1269fbc2bd30565e16e0388e9c04fedacc7de48e219ef4078a",
+      "findings": [],
+      "seconds": 0.0010735420510172844
+    },
+    "clock": 1820998.862312125
+  },
+  "source/1/input.json": {
+    "job_id": "S3862",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+    "canonical_url": "https://docs.stripe.com/payments/customer-balance/reconciliation",
+    "raw_path": "raw/stripe-payments-customer-balance-reconciliation-2026-12-29.md",
+    "raw_sha256": "d061161e8b5697644bb823e51f1b820ea7dd88e9fae8a778faf0d37ef6ead371",
+    "concept": "stripe-customer-balance",
+    "source_baseline": "384655b760f0bec73777b42bac949f8c421336f9aaf38f4dafe16a51a3f3e24c",
+    "concept_baseline": "c0423ce56224dd968549a929ad43c552dc10e440419767d04243c48c04aad0a8"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3862",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Customer Balance Reconciliation\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/customer-balance/reconciliation\"\nraw_files:\n  - \"stripe-payments-customer-balance-reconciliation-2026-12-29.md\"\n  - \"stripe-api-payment-intents-apply-customer-balance-2026-11-07.md\"\n  - \"stripe-api-cash-balance-2026-11-07.md\"\n  - \"stripe-payments-customer-balance-reconciliation-2026-11-07.md\"\n  - \"stripe-customer-balance-reconciliation-2025.md\"\ntags: [stripe, customer-balance, bank-transfers, reconciliation, webhooks, invoicing]\n---\n\n## December 29, 2026 · Reconciliation\n\nStripe requires the customer’s cash balance to cover the full remaining amount of a Connect invoice before applying funds. For other invoices, the Dashboard supports partial or full funding when the invoice accepts bank transfers and the customer has a cash balance in the invoice currency.\n\n- Stripe reconciles automatically by default. For non-Connect invoices, automatic partial payment requires you to enable automatic partial reconciliation and the customer to include the invoice number in the transfer memo. At finalization, Stripe leaves existing funds unapplied unless they cover the invoice after the configured underpayment threshold. The guide gives no threshold exception to the Connect full-coverage rule.\n- In manual mode, Stripe leaves funds unapplied until you act. Select the open invoice in the Dashboard, choose **Charge customer**, then **Cash Balance**. If a transfer reached the wrong customer’s balance, you can request access to move it in the Dashboard. The request alone does not move funds.\n\nOn November 7, 2026, the guide described automatic and Dashboard partial invoice payments without distinguishing Connect invoices (lines 50–52, 102–104). On December 29, 2026, it explicitly required full remaining coverage for Connect invoices and documented when the Dashboard offers **Cash Balance** (lines 50–52, 102–106). Both captures retain the automatic partial-payment setting and memo conditions for eligible invoices. December also adds Global Payouts to the Accounts v2 general-availability wording, updates the Ruby retrieval example and adds a wrong-customer access request (November lines 71, 185–197, December lines 71, 187–201).\n\nEvidence — [[raw/stripe-payments-customer-balance-reconciliation-2026-12-29|Reconciliation, December 29]] · December 29, 2026 lines 18–52 for automatic matching and partial payments, 67–81 for customer overrides, 85–119 for manual funding, 123–199 for the webhook example and transfer correction, 205–211 for aged funds and 220–222 for invoice credits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe documents how incoming bank transfer funds in a customer's cash balance are applied to incomplete PaymentIntents and open invoices. The November 7, 2026 capture describes automatic reconciliation, manual application through the Dashboard or API, a transaction-level webhook example, and the separate aging of unreconciled funds. This is documentation of reconciliation behavior, not evidence that a particular payment succeeded or that funds settled. See [[stripe]] and [[stripe-customer-balance]].\n\n## Automatic reconciliation\n\nThe default is `automatic` for all customers; the merchant can change the Bank Transfers reconciliation setting and override an individual customer's mode in the Dashboard or Customers API. Set `reconciliation_mode: manual` to override, or `merchant_default` to return to the merchant setting. Automatic reconciliation considers the entire available cash balance in the payment currency, including earlier unreconciled transfers. It considers incomplete PaymentIntents and `open` invoices that are current or became overdue within the last **365 days**. These eligibility and application rules are from the November 7, 2026 capture; the May 5, 2026 capture said **30 days**.\n\n- [[source-stripe-invoicing-bank-transfer#Automatic invoice matching]] — The dated invoice-only guide describes a direct transfer-memo reference match that bypasses the 365-day limit. That guide leaves reference support for JPY unresolved.\n\nFor bank transfers in the US, UK, EU, and MX, Stripe applies funds in this order:\n\n1. Match the transfer reference to one invoice number. Reference matching can apply no more than the amount of the triggering transfer.\n2. Otherwise match it to one incomplete PaymentIntent's `display_bank_transfer_instructions.reference`, with the same transfer-amount cap.\n3. If there is no single reference match, find a group of one to five invoices and PaymentIntents for the **exact available cash balance**, preferring the smallest group, then the most invoices, then the oldest PaymentIntents.\n4. Fully fund eligible invoices, beginning with the oldest **due** invoices.\n5. Apply remaining funds to incomplete PaymentIntents, beginning with the oldest.\n\nThe later steps consider remaining available cash balance, including older funds. In JPY, Stripe does not use reference matching: it finds an exact-balance group with the same tie breaks, then fully funds invoices by oldest **finalization** time, then applies remaining funds to incomplete PaymentIntents by oldest **confirmation** time. The older capture described exact matching against the amount the customer sent, and described US/UK/EU/MX invoice fallback by oldest finalization time. Keep those as dated historical descriptions rather than current rules.\n\nWhen funds arrive, automatic reconciliation can partially fund an incomplete PaymentIntent. It applies an incoming transfer as a **partial invoice payment** only when automatic partial reconciliation is enabled and the customer includes the invoice number in the transfer memo. At invoice finalization, existing cash balance is applied only if it can fully pay the invoice after the configured underpayment threshold; otherwise Stripe leaves it unapplied. These automatic invoice conditions do not prohibit manual partial invoice funding in the Dashboard.\n\n- [[raw/stripe-invoicing-automated-collections-2026-11-07]] — Dated navigation to invoice collection and reconciliation guides.\n\n- [[source-stripe-invoicing-automatic-collection#November 2026 one-off invoice recovery]] — Standalone invoice retry settings, communications and collection constraints.\n\n- [[source-stripe-legacy-apis#November 2026 deprecated Sources invoice reconciliation]] — Historical ACH Credit Transfer Sources invoice reconciliation and current guide handoff.\n\n- [[source-stripe-invoicing-no-code-guide#November 2026 no-code Stripe Invoicing]] — No-code invoice setup and separate collection, retries and reconciliation paths.\n\n## Manual reconciliation and identities\n\nIn `manual` mode, Stripe does not automatically apply the cash balance. The Dashboard or API can apply funds to an incomplete or partially funded PaymentIntent or an open invoice, including an overdue open invoice. In the Dashboard, use **Fund from cash balance** on a payment, or **Charge customer** then **Cash Balance** on an invoice; the invoice flow can fund it partially or fully. The payment button does not appear without available cash balance. For a PaymentIntent, the API is `POST /v1/payment_intents/{id}/apply_customer_balance` with `currency` and optional `amount`; omitted `amount` defaults to its remaining requested amount. The page's API example addresses a PaymentIntent, while the described invoice partial-payment control is in the Dashboard.\n\nThe November reconciliation guide includes `currency` in its cURL example (guide lines 108–117). The exact endpoint marks `currency` optional. See [[#Apply cash balance to a PaymentIntent]] for that request contract and the separate Invoice-created PaymentIntent rule.\n\nFor a customer-configured Account under Accounts v2, manage cash balance settings through the Customers API with the **Account ID** as the path parameter, for example `v1/customers/acct_xxxxx`. The November capture says Accounts v2 is generally available for Connect users and in public preview for other Stripe users; preview participants need to specify a preview version. In the webhook example, expand the event's Customer to obtain its `customer_account` property when an Account ID is needed to retrieve cash balance. Do not substitute the Customer ID for that Account ID.\n\n### Apply cash balance to a PaymentIntent\n\nThe November 7, 2026 [Reconcile a customer_balance PaymentIntent API reference](https://docs.stripe.com/api/payment_intents/apply_customer_balance) documents `POST /v1/payment_intents/{id}/apply_customer_balance` for manual reconciliation of a `customer_balance` PaymentIntent. The ID is required. The endpoint marks supported lowercase `currency` as optional. The optional positive `amount` uses the smallest currency unit, with the PaymentIntent amount as its maximum. Omission defaults to the remaining requested amount. For an Invoice-created PaymentIntent, the reference says it applies the full PaymentIntent amount regardless of the supplied `amount` (raw lines 5–7 and 80–97). This rule concerns that endpoint; see the separate Dashboard invoice controls above for partial invoice funding.\n\nThe `2026-10-28.endive` cURL fixture supplies the ID without a body. Its separate response shows a non-live, card-only PaymentIntent with zero received, so it does not demonstrate successful cash-balance application (raw lines 9–78).\n\n## Manual webhook example\n\nThe November page's **Ruby example** receives `customer_cash_balance_transaction.created`. Its event contains one `CustomerCashBalanceTransaction`, with that transaction's `customer` and `currency`; the handler verifies the signature and processes only `type: funded`. It lists that customer's PaymentIntents, filters to the same currency, `customer_balance` payment method, and `requires_payment_method` or `requires_action` status, applies balance to the oldest first, and retrieves cash balance again after each application. The oldest-first choice is an example policy, not a mandatory manual priority rule. A funded-transaction event records incoming funds; it is not a paid-PaymentIntent or invoice outcome.\n\nThe May 5, 2026 page instead showed a **Node.js example** using `cash_balance.funds_available`, whose event object represented the entire current CashBalance, including older funds. The November page's use of a different event and language does not establish that the older event was removed or deprecated. Implementations must preserve the distinction between transaction-level detail and an aggregate balance snapshot.\n\n### Cash Balance API funds-available trigger\n\nThe [November 7, 2026 Cash Balances API overview](https://docs.stripe.com/api/cash_balance) documents `cash_balance.funds_available` for both reconciliation modes. In automatic mode, it occurs when a positive cash balance remains after Stripe automatically reconciles new funds. In manual mode, it fires whenever new funds enter the cash balance (raw lines 17–22). See the webhook examples above for the separate transaction-event and aggregate balance payloads.\n\n## Unreconciled funds and credit balance\n\nThe merchant remains responsible for timely reconciliation. At **75 days** Stripe attempts to return the **aged portion** of unreconciled funds to the customer's bank account; a bank return can fail. Newer funds retain their own 75-day timeline. If Stripe lacks bank details it may contact the customer. At **90 days**, any still-unreconciled aged portion is transferred to the merchant's Stripe balance; this is not a second return attempt or proof that the customer received money. The May 5, 2026 capture described these dates for a customer balance more generally; the November capture makes the per-portion aging explicit.\n\nCustomer **credit balance** is distinct from cash balance. It is an invoices-only merchant/customer liability applied when an invoice is finalized to reduce the amount due.\n\n## Related raw API references\n\nThe family overview routes to the customer cash-balance subresource (raw lines 7–15).\n\n- [[raw/stripe-api-cash-balance-retrieve-2026-11-07|GET /v1/customers/:id/cash_balance]]\n- [[raw/stripe-api-cash-balance-update-2026-11-07|POST /v1/customers/:id/cash_balance]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-customer-balance-reconciliation-2026-12-29|December 29, 2026 · Reconciliation]]\n\n- [[raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07|Apply customer balance API, 2026-11-07]]\n- [[raw/stripe-api-cash-balance-2026-11-07|Cash Balances API overview, 2026-11-07]]\n- [[raw/stripe-payments-customer-balance-reconciliation-2026-11-07|Stripe customer balance reconciliation — November 7, 2026 full capture]]\n- [[raw/stripe-customer-balance-reconciliation-2025|Stripe customer balance reconciliation — May 5, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "For Connect invoices, Stripe doesn’t apply cash balance funds as partial payments. The customer’s available cash balance must cover the invoice’s full remaining amount before Stripe applies the funds.",
+        "location": "L50"
+      },
+      {
+        "text": "**Cash Balance** appears as a payment method only if the invoice accepts bank transfers and the customer has a cash balance in the invoice’s currency.",
+        "location": "L104"
+      },
+      {
+        "text": "For invoices that aren’t Connect invoices, you can partially or fully fund an invoice using the Dashboard.",
+        "location": "L106"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3862-route",
+          "target_path": "wiki/concepts/stripe-customer-balance.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-customer-balance-reconciliation#December 29, 2026 · Reconciliation|Reconciliation]] — December 2026 Stripe reconciliation guide for checking Dashboard cash-balance eligibility and full remaining coverage before funding a Connect invoice.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-customer-balance-reconciliation-2026-12-29.md",
+    "raw_sha256": "d061161e8b5697644bb823e51f1b820ea7dd88e9fae8a778faf0d37ef6ead371",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3862",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Concept lines 53, 55 and 57 describe partial invoice funding without the Connect exclusion. November 7 lines 50–52 and 102–104 lacked that distinction. December 29 lines 50–52 and 102–106 require full remaining coverage for Connect invoices and limit Dashboard partial funding to non-Connect invoices. Dashboard Cash Balance also requires an invoice accepting bank transfers and a customer cash balance in its currency. Concept line 61 ties the 90-day transfer to missing bank information. November lines 205–207 and December lines 209–211 specify that any remaining aged portion transfers at 90 days. Missing account information concerns possible customer outreach. The new source, both standalone answers and reciprocal caption are independently grounded. The comparison distinguishes retained conditions from newly documented restrictions and Ruby example changes. All three current quotes match their stated locations. The supplied checks found no additional issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3862-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:17:37+00:00",
+    "job": "S3862",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3519abe02edd6f74b6fc136b48bc536068db4008df078f50cd8bf82220a23a94",
+    "deadline": 165,
+    "bytes": 83334,
+    "thread_sha256": "288c68e51be259fef911a854e1cfe835aa6d2a1d1e248b49271b6dd571e9d7ac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26811,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 306,
+      "reasoning_output_tokens": 47
+    },
+    "end": "2026-12-30T11:17:53+00:00",
+    "elapsed": 15.564237583894283,
+    "answer": "45c0484a8c550513d297106977ba39151000865481b095f038ed0ffda27d8018"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:17:37+00:00",
+    "job": "S3862",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3519abe02edd6f74b6fc136b48bc536068db4008df078f50cd8bf82220a23a94",
+    "deadline": 165,
+    "bytes": 83334,
+    "thread_sha256": "288c68e51be259fef911a854e1cfe835aa6d2a1d1e248b49271b6dd571e9d7ac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26811,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 306,
+      "reasoning_output_tokens": 47
+    },
+    "end": "2026-12-30T11:17:53+00:00",
+    "elapsed": 15.564237583894283,
+    "answer": "45c0484a8c550513d297106977ba39151000865481b095f038ed0ffda27d8018"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3862",
+    "attempt": 1,
+    "at": "2026-12-30T11:17:53+00:00",
+    "topic": "wiki/concepts/stripe-customer-balance.md",
+    "comparison": "28b6c44420be26e0af4599aa3901e534bf4ddb6778239d6be95665d63f39e7b2",
+    "review": "45c0484a8c550513d297106977ba39151000865481b095f038ed0ffda27d8018",
+    "reason": "Topic change. Concept lines 53, 55 and 57 describe partial invoice funding without the Connect exclusion. November 7 lines 50–52 and 102–104 lacked that distinction. December 29 lines 50–52 and 102–106 require full remaining coverage for Connect invoices and limit Dashboard partial funding to non-Connect invoices. Dashboard Cash Balance also requires an invoice accepting bank transfers and a customer cash balance in its currency. Concept line 61 ties the 90-day transfer to missing bank information. November lines 205–207 and December lines 209–211 specify that any remaining aged portion transfers at 90 days. Missing account information concerns possible customer outreach. The new source, both standalone answers and reciprocal caption are independently grounded. The comparison distinguishes retained conditions from newly documented restrictions and Ruby example changes. All three current quotes match their stated locations. The supplied checks found no additional issues.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 50,
+        "text": "For Connect invoices, Stripe doesn’t apply cash balance funds as partial payments. The customer’s available cash balance must cover the invoice’s full remaining amount before Stripe applies the funds."
+      },
+      {
+        "line": 104,
+        "text": "**Cash Balance** appears as a payment method only if the invoice accepts bank transfers and the customer has a cash balance in the invoice’s currency."
+      },
+      {
+        "line": 106,
+        "text": "For invoices that aren’t Connect invoices, you can partially or fully fund an invoice using the Dashboard."
+      }
+    ],
+    "summary": "Stripe requires the customer’s cash balance to cover the full remaining amount of a Connect invoice before applying funds. For other invoices, the Dashboard supports partial or full funding when the invoice accepts bank transfers and the customer has a cash balance in the invoice currency.",
+    "details": "- Stripe reconciles automatically by default. For non-Connect invoices, automatic partial payment requires you to enable automatic partial reconciliation and the customer to include the invoice number in the transfer memo. At finalization, Stripe leaves existing funds unapplied unless they cover the invoice after the configured underpayment threshold. The guide gives no threshold exception to the Connect full-coverage rule.\n- In manual mode, Stripe leaves funds unapplied until you act. Select the open invoice in the Dashboard, choose **Charge customer**, then **Cash Balance**. If a transfer reached the wrong customer’s balance, you can request access to move it in the Dashboard. The request alone does not move funds.",
+    "change": "On November 7, 2026, the guide described automatic and Dashboard partial invoice payments without distinguishing Connect invoices (lines 50–52, 102–104). On December 29, 2026, it explicitly required full remaining coverage for Connect invoices and documented when the Dashboard offers **Cash Balance** (lines 50–52, 102–106). Both captures retain the automatic partial-payment setting and memo conditions for eligible invoices. December also adds Global Payouts to the Accounts v2 general-availability wording, updates the Ruby retrieval example and adds a wrong-customer access request (November lines 71, 185–197, December lines 71, 187–201).",
+    "locator": "December 29, 2026 lines 18–52 for automatic matching and partial payments, 67–81 for customer overrides, 85–119 for manual funding, 123–199 for the webhook example and transfer correction, 205–211 for aged funds and 220–222 for invoice credits.",
+    "caption": "December 2026 Stripe reconciliation guide for checking Dashboard cash-balance eligibility and full remaining coverage before funding a Connect invoice.",
+    "definition": "",
+    "answers": [
+      "Stripe automatically applies available same-currency cash, including earlier transfers, to incomplete PaymentIntents and open invoices that are current or became overdue within 365 days. You can change the account default or override a customer. In manual mode you apply funds through the Dashboard or API to incomplete or partially funded PaymentIntents or open invoices, including overdue ones (December 29, 2026, lines 11–20, 56–89). Stripe can partially fund an incomplete PaymentIntent on arrival. Automatic partial payment of a non-Connect invoice requires you to enable automatic partial reconciliation and the customer to put the invoice number in the transfer memo. At finalization, existing funds stay unapplied unless sufficient after the configured underpayment threshold. Connect invoices require the full remaining amount. Dashboard **Cash Balance** requires bank-transfer acceptance and a customer cash balance in the invoice currency. Only non-Connect invoices support partial Dashboard funding (lines 50–52, 102–106). The Ruby example verifies `customer_cash_balance_transaction.created` and processes a single `funded` transaction for eligible same-currency `customer_balance` PaymentIntents. Its oldest-first order is optional. Receipt establishes incoming funds, not payment completion. For a customer-configured Accounts v2 Account, expand the event Customer and use `customer_account` for balance retrieval (lines 123–193). You remain responsible for reconciliation. Stripe attempts a bank return at 75 days for each aged portion, which can fail. At 90 days it transfers any remaining aged portion to your Stripe balance. Coordinate directly with the customer to ensure receipt (lines 205–211).",
+      "On November 7, 2026, Stripe described partial invoice funding without a Connect distinction or explicit Dashboard visibility conditions (lines 50–52, 102–104). On December 29, 2026, Stripe explicitly requires full remaining coverage for Connect invoices. Dashboard **Cash Balance** requires an invoice accepting bank transfers and a customer cash balance in its currency. Partial Dashboard funding is limited to non-Connect invoices (lines 50–52, 102–106). Both dates retain automatic reconciliation by default, the 365-day overdue window for open invoices, the same currency-specific matching priorities, automatic partial-payment setting and invoice-number memo requirement for eligible invoices, and the finalization threshold check (both lines 11–52). December adds Global Payouts alongside Connect to the Accounts v2 general-availability description. Other users remain in public preview and preview participants must specify a preview version. Customer-configured Accounts still use the Account ID through the Customers API (both lines 71–81). The Ruby example changes `client.v1.customers.retrieve_cash_balance(customer_id)` to `client.v1.customers.cash_balance.retrieve(customer_id)` before and after funding. The transaction-level `funded` check and balance recheck remain unchanged. No SDK migration requirement is stated (November lines 121–195, December lines 123–197). December adds a Dashboard access request for misdirected transfers and identifies credit balance and invoice balance as the same invoice-offset ledger, separate from payment cash balance and billing credit grants. November described invoice credits at finalization (November lines 195–199, 216–218, December lines 199–203, 220–222). These documentation changes establish no rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:17:05+00:00",
+    "job": "S3862",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4feb78d78519eaef9b03fe7fbc23e8438e4f7b42d8c33182ba49f6510fd5fd94",
+    "deadline": 165,
+    "bytes": 73584,
+    "thread_sha256": "b5e321e844f2a31ca0e0ef8b974ee31ae4bf5975b9e4f91b6d9372fc52ac78fc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24629,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1220,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:17:37+00:00",
+    "elapsed": 32.40405033295974,
+    "answer": "08e224ae42c5ab221e935b8f790add367d55c870e928f5b1eeed5ae6fc0d9706"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:17:05+00:00",
+    "job": "S3862",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4feb78d78519eaef9b03fe7fbc23e8438e4f7b42d8c33182ba49f6510fd5fd94",
+    "deadline": 165,
+    "bytes": 73584,
+    "thread_sha256": "b5e321e844f2a31ca0e0ef8b974ee31ae4bf5975b9e4f91b6d9372fc52ac78fc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24629,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1220,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:17:37+00:00",
+    "elapsed": 32.40405033295974,
+    "answer": "08e224ae42c5ab221e935b8f790add367d55c870e928f5b1eeed5ae6fc0d9706"
+  },
+  "source/approved.json": {
+    "job": "S3862",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3862",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Customer Balance Reconciliation\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/customer-balance/reconciliation\"\nraw_files:\n  - \"stripe-payments-customer-balance-reconciliation-2026-12-29.md\"\n  - \"stripe-api-payment-intents-apply-customer-balance-2026-11-07.md\"\n  - \"stripe-api-cash-balance-2026-11-07.md\"\n  - \"stripe-payments-customer-balance-reconciliation-2026-11-07.md\"\n  - \"stripe-customer-balance-reconciliation-2025.md\"\ntags: [stripe, customer-balance, bank-transfers, reconciliation, webhooks, invoicing]\n---\n\n## December 29, 2026 · Reconciliation\n\nStripe requires the customer’s cash balance to cover the full remaining amount of a Connect invoice before applying funds. For other invoices, the Dashboard supports partial or full funding when the invoice accepts bank transfers and the customer has a cash balance in the invoice currency.\n\n- Stripe reconciles automatically by default. For non-Connect invoices, automatic partial payment requires you to enable automatic partial reconciliation and the customer to include the invoice number in the transfer memo. At finalization, Stripe leaves existing funds unapplied unless they cover the invoice after the configured underpayment threshold. The guide gives no threshold exception to the Connect full-coverage rule.\n- In manual mode, Stripe leaves funds unapplied until you act. Select the open invoice in the Dashboard, choose **Charge customer**, then **Cash Balance**. If a transfer reached the wrong customer’s balance, you can request access to move it in the Dashboard. The request alone does not move funds.\n\nOn November 7, 2026, the guide described automatic and Dashboard partial invoice payments without distinguishing Connect invoices (lines 50–52, 102–104). On December 29, 2026, it explicitly required full remaining coverage for Connect invoices and documented when the Dashboard offers **Cash Balance** (lines 50–52, 102–106). Both captures retain the automatic partial-payment setting and memo conditions for eligible invoices. December also adds Global Payouts to the Accounts v2 general-availability wording, updates the Ruby retrieval example and adds a wrong-customer access request (November lines 71, 185–197, December lines 71, 187–201).\n\nEvidence — [[raw/stripe-payments-customer-balance-reconciliation-2026-12-29|Reconciliation, December 29]] · December 29, 2026 lines 18–52 for automatic matching and partial payments, 67–81 for customer overrides, 85–119 for manual funding, 123–199 for the webhook example and transfer correction, 205–211 for aged funds and 220–222 for invoice credits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe documents how incoming bank transfer funds in a customer's cash balance are applied to incomplete PaymentIntents and open invoices. The November 7, 2026 capture describes automatic reconciliation, manual application through the Dashboard or API, a transaction-level webhook example, and the separate aging of unreconciled funds. This is documentation of reconciliation behavior, not evidence that a particular payment succeeded or that funds settled. See [[stripe]] and [[stripe-customer-balance]].\n\n## Automatic reconciliation\n\nThe default is `automatic` for all customers; the merchant can change the Bank Transfers reconciliation setting and override an individual customer's mode in the Dashboard or Customers API. Set `reconciliation_mode: manual` to override, or `merchant_default` to return to the merchant setting. Automatic reconciliation considers the entire available cash balance in the payment currency, including earlier unreconciled transfers. It considers incomplete PaymentIntents and `open` invoices that are current or became overdue within the last **365 days**. These eligibility and application rules are from the November 7, 2026 capture; the May 5, 2026 capture said **30 days**.\n\n- [[source-stripe-invoicing-bank-transfer#Automatic invoice matching]] — The dated invoice-only guide describes a direct transfer-memo reference match that bypasses the 365-day limit. That guide leaves reference support for JPY unresolved.\n\nFor bank transfers in the US, UK, EU, and MX, Stripe applies funds in this order:\n\n1. Match the transfer reference to one invoice number. Reference matching can apply no more than the amount of the triggering transfer.\n2. Otherwise match it to one incomplete PaymentIntent's `display_bank_transfer_instructions.reference`, with the same transfer-amount cap.\n3. If there is no single reference match, find a group of one to five invoices and PaymentIntents for the **exact available cash balance**, preferring the smallest group, then the most invoices, then the oldest PaymentIntents.\n4. Fully fund eligible invoices, beginning with the oldest **due** invoices.\n5. Apply remaining funds to incomplete PaymentIntents, beginning with the oldest.\n\nThe later steps consider remaining available cash balance, including older funds. In JPY, Stripe does not use reference matching: it finds an exact-balance group with the same tie breaks, then fully funds invoices by oldest **finalization** time, then applies remaining funds to incomplete PaymentIntents by oldest **confirmation** time. The older capture described exact matching against the amount the customer sent, and described US/UK/EU/MX invoice fallback by oldest finalization time. Keep those as dated historical descriptions rather than current rules.\n\nWhen funds arrive, automatic reconciliation can partially fund an incomplete PaymentIntent. It applies an incoming transfer as a **partial invoice payment** only when automatic partial reconciliation is enabled and the customer includes the invoice number in the transfer memo. At invoice finalization, existing cash balance is applied only if it can fully pay the invoice after the configured underpayment threshold; otherwise Stripe leaves it unapplied. These automatic invoice conditions do not prohibit manual partial invoice funding in the Dashboard.\n\n- [[raw/stripe-invoicing-automated-collections-2026-11-07]] — Dated navigation to invoice collection and reconciliation guides.\n\n- [[source-stripe-invoicing-automatic-collection#November 2026 one-off invoice recovery]] — Standalone invoice retry settings, communications and collection constraints.\n\n- [[source-stripe-legacy-apis#November 2026 deprecated Sources invoice reconciliation]] — Historical ACH Credit Transfer Sources invoice reconciliation and current guide handoff.\n\n- [[source-stripe-invoicing-no-code-guide#November 2026 no-code Stripe Invoicing]] — No-code invoice setup and separate collection, retries and reconciliation paths.\n\n## Manual reconciliation and identities\n\nIn `manual` mode, Stripe does not automatically apply the cash balance. The Dashboard or API can apply funds to an incomplete or partially funded PaymentIntent or an open invoice, including an overdue open invoice. In the Dashboard, use **Fund from cash balance** on a payment, or **Charge customer** then **Cash Balance** on an invoice; the invoice flow can fund it partially or fully. The payment button does not appear without available cash balance. For a PaymentIntent, the API is `POST /v1/payment_intents/{id}/apply_customer_balance` with `currency` and optional `amount`; omitted `amount` defaults to its remaining requested amount. The page's API example addresses a PaymentIntent, while the described invoice partial-payment control is in the Dashboard.\n\nThe November reconciliation guide includes `currency` in its cURL example (guide lines 108–117). The exact endpoint marks `currency` optional. See [[#Apply cash balance to a PaymentIntent]] for that request contract and the separate Invoice-created PaymentIntent rule.\n\nFor a customer-configured Account under Accounts v2, manage cash balance settings through the Customers API with the **Account ID** as the path parameter, for example `v1/customers/acct_xxxxx`. The November capture says Accounts v2 is generally available for Connect users and in public preview for other Stripe users; preview participants need to specify a preview version. In the webhook example, expand the event's Customer to obtain its `customer_account` property when an Account ID is needed to retrieve cash balance. Do not substitute the Customer ID for that Account ID.\n\n### Apply cash balance to a PaymentIntent\n\nThe November 7, 2026 [Reconcile a customer_balance PaymentIntent API reference](https://docs.stripe.com/api/payment_intents/apply_customer_balance) documents `POST /v1/payment_intents/{id}/apply_customer_balance` for manual reconciliation of a `customer_balance` PaymentIntent. The ID is required. The endpoint marks supported lowercase `currency` as optional. The optional positive `amount` uses the smallest currency unit, with the PaymentIntent amount as its maximum. Omission defaults to the remaining requested amount. For an Invoice-created PaymentIntent, the reference says it applies the full PaymentIntent amount regardless of the supplied `amount` (raw lines 5–7 and 80–97). This rule concerns that endpoint; see the separate Dashboard invoice controls above for partial invoice funding.\n\nThe `2026-10-28.endive` cURL fixture supplies the ID without a body. Its separate response shows a non-live, card-only PaymentIntent with zero received, so it does not demonstrate successful cash-balance application (raw lines 9–78).\n\n## Manual webhook example\n\nThe November page's **Ruby example** receives `customer_cash_balance_transaction.created`. Its event contains one `CustomerCashBalanceTransaction`, with that transaction's `customer` and `currency`; the handler verifies the signature and processes only `type: funded`. It lists that customer's PaymentIntents, filters to the same currency, `customer_balance` payment method, and `requires_payment_method` or `requires_action` status, applies balance to the oldest first, and retrieves cash balance again after each application. The oldest-first choice is an example policy, not a mandatory manual priority rule. A funded-transaction event records incoming funds; it is not a paid-PaymentIntent or invoice outcome.\n\nThe May 5, 2026 page instead showed a **Node.js example** using `cash_balance.funds_available`, whose event object represented the entire current CashBalance, including older funds. The November page's use of a different event and language does not establish that the older event was removed or deprecated. Implementations must preserve the distinction between transaction-level detail and an aggregate balance snapshot.\n\n### Cash Balance API funds-available trigger\n\nThe [November 7, 2026 Cash Balances API overview](https://docs.stripe.com/api/cash_balance) documents `cash_balance.funds_available` for both reconciliation modes. In automatic mode, it occurs when a positive cash balance remains after Stripe automatically reconciles new funds. In manual mode, it fires whenever new funds enter the cash balance (raw lines 17–22). See the webhook examples above for the separate transaction-event and aggregate balance payloads.\n\n## Unreconciled funds and credit balance\n\nThe merchant remains responsible for timely reconciliation. At **75 days** Stripe attempts to return the **aged portion** of unreconciled funds to the customer's bank account; a bank return can fail. Newer funds retain their own 75-day timeline. If Stripe lacks bank details it may contact the customer. At **90 days**, any still-unreconciled aged portion is transferred to the merchant's Stripe balance; this is not a second return attempt or proof that the customer received money. The May 5, 2026 capture described these dates for a customer balance more generally; the November capture makes the per-portion aging explicit.\n\nCustomer **credit balance** is distinct from cash balance. It is an invoices-only merchant/customer liability applied when an invoice is finalized to reduce the amount due.\n\n## Related raw API references\n\nThe family overview routes to the customer cash-balance subresource (raw lines 7–15).\n\n- [[raw/stripe-api-cash-balance-retrieve-2026-11-07|GET /v1/customers/:id/cash_balance]]\n- [[raw/stripe-api-cash-balance-update-2026-11-07|POST /v1/customers/:id/cash_balance]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-customer-balance-reconciliation-2026-12-29|December 29, 2026 · Reconciliation]]\n\n- [[raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07|Apply customer balance API, 2026-11-07]]\n- [[raw/stripe-api-cash-balance-2026-11-07|Cash Balances API overview, 2026-11-07]]\n- [[raw/stripe-payments-customer-balance-reconciliation-2026-11-07|Stripe customer balance reconciliation — November 7, 2026 full capture]]\n- [[raw/stripe-customer-balance-reconciliation-2025|Stripe customer balance reconciliation — May 5, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "For Connect invoices, Stripe doesn’t apply cash balance funds as partial payments. The customer’s available cash balance must cover the invoice’s full remaining amount before Stripe applies the funds.",
+          "location": "L50"
+        },
+        {
+          "text": "**Cash Balance** appears as a payment method only if the invoice accepts bank transfers and the customer has a cash balance in the invoice’s currency.",
+          "location": "L104"
+        },
+        {
+          "text": "For invoices that aren’t Connect invoices, you can partially or fully fund an invoice using the Dashboard.",
+          "location": "L106"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3862-route",
+            "target_path": "wiki/concepts/stripe-customer-balance.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-customer-balance-reconciliation#December 29, 2026 · Reconciliation|Reconciliation]] — December 2026 Stripe reconciliation guide for checking Dashboard cash-balance eligibility and full remaining coverage before funding a Connect invoice.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-customer-balance-reconciliation-2026-12-29.md",
+      "raw_sha256": "d061161e8b5697644bb823e51f1b820ea7dd88e9fae8a778faf0d37ef6ead371",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 50,
+          "text": "For Connect invoices, Stripe doesn’t apply cash balance funds as partial payments. The customer’s available cash balance must cover the invoice’s full remaining amount before Stripe applies the funds."
+        },
+        {
+          "line": 104,
+          "text": "**Cash Balance** appears as a payment method only if the invoice accepts bank transfers and the customer has a cash balance in the invoice’s currency."
+        },
+        {
+          "line": 106,
+          "text": "For invoices that aren’t Connect invoices, you can partially or fully fund an invoice using the Dashboard."
+        }
+      ],
+      "summary": "Stripe requires the customer’s cash balance to cover the full remaining amount of a Connect invoice before applying funds. For other invoices, the Dashboard supports partial or full funding when the invoice accepts bank transfers and the customer has a cash balance in the invoice currency.",
+      "details": "- Stripe reconciles automatically by default. For non-Connect invoices, automatic partial payment requires you to enable automatic partial reconciliation and the customer to include the invoice number in the transfer memo. At finalization, Stripe leaves existing funds unapplied unless they cover the invoice after the configured underpayment threshold. The guide gives no threshold exception to the Connect full-coverage rule.\n- In manual mode, Stripe leaves funds unapplied until you act. Select the open invoice in the Dashboard, choose **Charge customer**, then **Cash Balance**. If a transfer reached the wrong customer’s balance, you can request access to move it in the Dashboard. The request alone does not move funds.",
+      "change": "On November 7, 2026, the guide described automatic and Dashboard partial invoice payments without distinguishing Connect invoices (lines 50–52, 102–104). On December 29, 2026, it explicitly required full remaining coverage for Connect invoices and documented when the Dashboard offers **Cash Balance** (lines 50–52, 102–106). Both captures retain the automatic partial-payment setting and memo conditions for eligible invoices. December also adds Global Payouts to the Accounts v2 general-availability wording, updates the Ruby retrieval example and adds a wrong-customer access request (November lines 71, 185–197, December lines 71, 187–201).",
+      "locator": "December 29, 2026 lines 18–52 for automatic matching and partial payments, 67–81 for customer overrides, 85–119 for manual funding, 123–199 for the webhook example and transfer correction, 205–211 for aged funds and 220–222 for invoice credits.",
+      "caption": "December 2026 Stripe reconciliation guide for checking Dashboard cash-balance eligibility and full remaining coverage before funding a Connect invoice.",
+      "definition": "",
+      "answers": [
+        "Stripe automatically applies available same-currency cash, including earlier transfers, to incomplete PaymentIntents and open invoices that are current or became overdue within 365 days. You can change the account default or override a customer. In manual mode you apply funds through the Dashboard or API to incomplete or partially funded PaymentIntents or open invoices, including overdue ones (December 29, 2026, lines 11–20, 56–89). Stripe can partially fund an incomplete PaymentIntent on arrival. Automatic partial payment of a non-Connect invoice requires you to enable automatic partial reconciliation and the customer to put the invoice number in the transfer memo. At finalization, existing funds stay unapplied unless sufficient after the configured underpayment threshold. Connect invoices require the full remaining amount. Dashboard **Cash Balance** requires bank-transfer acceptance and a customer cash balance in the invoice currency. Only non-Connect invoices support partial Dashboard funding (lines 50–52, 102–106). The Ruby example verifies `customer_cash_balance_transaction.created` and processes a single `funded` transaction for eligible same-currency `customer_balance` PaymentIntents. Its oldest-first order is optional. Receipt establishes incoming funds, not payment completion. For a customer-configured Accounts v2 Account, expand the event Customer and use `customer_account` for balance retrieval (lines 123–193). You remain responsible for reconciliation. Stripe attempts a bank return at 75 days for each aged portion, which can fail. At 90 days it transfers any remaining aged portion to your Stripe balance. Coordinate directly with the customer to ensure receipt (lines 205–211).",
+        "On November 7, 2026, Stripe described partial invoice funding without a Connect distinction or explicit Dashboard visibility conditions (lines 50–52, 102–104). On December 29, 2026, Stripe explicitly requires full remaining coverage for Connect invoices. Dashboard **Cash Balance** requires an invoice accepting bank transfers and a customer cash balance in its currency. Partial Dashboard funding is limited to non-Connect invoices (lines 50–52, 102–106). Both dates retain automatic reconciliation by default, the 365-day overdue window for open invoices, the same currency-specific matching priorities, automatic partial-payment setting and invoice-number memo requirement for eligible invoices, and the finalization threshold check (both lines 11–52). December adds Global Payouts alongside Connect to the Accounts v2 general-availability description. Other users remain in public preview and preview participants must specify a preview version. Customer-configured Accounts still use the Account ID through the Customers API (both lines 71–81). The Ruby example changes `client.v1.customers.retrieve_cash_balance(customer_id)` to `client.v1.customers.cash_balance.retrieve(customer_id)` before and after funding. The transaction-level `funded` check and balance recheck remain unchanged. No SDK migration requirement is stated (November lines 121–195, December lines 123–197). December adds a Dashboard access request for misdirected transfers and identifies credit balance and invoice balance as the same invoice-offset ledger, separate from payment cash balance and billing credit grants. November described invoice credits at finalization (November lines 195–199, 216–218, December lines 199–203, 220–222). These documentation changes establish no rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S3862",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Concept lines 53, 55 and 57 describe partial invoice funding without the Connect exclusion. November 7 lines 50–52 and 102–104 lacked that distinction. December 29 lines 50–52 and 102–106 require full remaining coverage for Connect invoices and limit Dashboard partial funding to non-Connect invoices. Dashboard Cash Balance also requires an invoice accepting bank transfers and a customer cash balance in its currency. Concept line 61 ties the 90-day transfer to missing bank information. November lines 205–207 and December lines 209–211 specify that any remaining aged portion transfers at 90 days. Missing account information concerns possible customer outreach. The new source, both standalone answers and reciprocal caption are independently grounded. The comparison distinguishes retained conditions from newly documented restrictions and Ruby example changes. All three current quotes match their stated locations. The supplied checks found no additional issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3862-route"
+      ]
+    },
+    "review_sha256": "45c0484a8c550513d297106977ba39151000865481b095f038ed0ffda27d8018",
+    "worker_sha256": "08e224ae42c5ab221e935b8f790add367d55c870e928f5b1eeed5ae6fc0d9706",
+    "baseline": "384655b760f0bec73777b42bac949f8c421336f9aaf38f4dafe16a51a3f3e24c"
+  }
+}

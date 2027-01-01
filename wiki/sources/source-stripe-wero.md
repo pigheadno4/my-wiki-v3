@@ -2,14 +2,32 @@
 title: "Stripe: Wero Payments"
 type: source
 date_ingested: 2026-05-05
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/wero"
 raw_files:
+  - "stripe-payments-wero-2026-12-29.md"
   - "stripe-payments-wero-2026-11-07.md"
   - "stripe-wero-2025.md"
 tags: [stripe, wero, germany, eur, bank-redirect, authenticated]
 ---
+
+## December 29, 2026 · Wero payments
+
+Stripe’s December 29, 2026 guide describes single-use Wero bank payments for B2C businesses in 30 preview account countries. Customers in Belgium, France, Germany, Luxembourg and the Netherlands can authorize EUR 0.50–100,000.00 payments through Wero or a Wero-enabled banking app.
+
+Enable Wero in payment method settings for Stripe front-end products or configure it manually. Activation is immediate subject to review. Connect support excludes payment facilitators processing for sub-merchants. Desktop customers scan a QR code, while mobile customers select an app. Wero confirms immediately after authorization and the customer returns to see the result.
+
+- Manual and partial capture are supported. Multicapture, overcapture, recurring payments and setup for future use are unsupported.
+- Refunds are available up to 730 days after payment and cannot be canceled once submitted. If a refund fails, Stripe returns the amount to your balance and you must refund another way. Handle each bank-supported dispute separately. Evidence cannot be supplemented after submission at either stage. Chargebacks incur a fee regardless of outcome, and lost disputes cannot be appealed or arbitrated.
+
+November 7, 2026 described an authenticated bank transfer, a bank-dependent maximum, no disputes and categories that were prohibited or restricted (lines 25–27, 41–43, 122–143). December 29, 2026 classifies Wero as real-time, specifies B2C eligibility and preview markets, prohibits the listed categories, sets a EUR 100,000.00 maximum and documents bank-dependent full and partial disputes (lines 9–40, 46–52, 75–77, 94–102). Both retain the same five customer countries, 30 account countries, EUR 0.50 minimum, manual capture, no recurring payments and 730-day refund window (November lines 13–31, 45–86, 118–124 and December lines 18–19, 38–54, 63–80).
+
+Evidence — [[raw/stripe-payments-wero-2026-12-29|Wero payments, December 29]] · December 29, 2026 lines 9–52 for eligibility and limits, 53–90 for capture and refunds, 92–124 for disputes, 126–165 for product support and authorization, 175–179 for enablement.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -39,6 +57,8 @@ The May guide states a window of up to two years after the original payment. Nov
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-wero-2026-12-29|December 29, 2026 · Wero payments]]
 
 - [[raw/stripe-payments-wero-2026-11-07|November 7, 2026 Wero payments]] — Full standalone method overview
 - [[raw/stripe-wero-2025|May 5, 2026 Wero payments]] — Earlier full method overview (125 lines)

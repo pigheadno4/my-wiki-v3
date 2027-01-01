@@ -1,0 +1,99 @@
+--- raw/stripe-workflows-triggers-2026-11-07.md
++++ raw/stripe-workflows-triggers-2026-12-29.md
+@@ -159,16 +159,14 @@
+ 
+ #### Create a workflow run
+ 
+-```bash
+-curl https://api.stripe.com/v2/extend/workflows/{id}/invoke \
+-  -X POST \
+-  -H "Authorization: Bearer {{API_SECRET_KEY}}" \
+-  -H "Stripe-Version: {{API_VERSION}}" \
+-  -H "Content-Type: application/json" \
+-  -d '{
++```curl
++curl -X POST https://api.stripe.com/v2/extend/workflows/{{WORKFLOW_ID}}/invoke \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: {{STRIPE_API_VERSION}}" \
++  --json '{
+     "input_parameters": {
+-      "charge_id": "ch_1234567890",
+-      "reason": "customer_request"
++        "charge_id": "{{CHARGE_ID}}",
++        "reason": "customer_request"
+     }
+   }'
+ ```
+@@ -188,7 +186,7 @@
+     "type": "manual",
+     "manual": {
+       "input_parameters": {
+-        "charge_id": "ch_1234567890",
++        "charge_id": "{{CHARGE_ID}}",
+         "reason": "customer_request"
+       }
+     }
+@@ -207,10 +205,10 @@
+ 
+ Use the run ID from the invoke response to check the status of a run.
+ 
+-```bash
+-curl https://api.stripe.com/v2/extend/workflow_runs/{id} \
+-  -H "Authorization: Bearer {{API_SECRET_KEY}}" \
+-  -H "Stripe-Version: {{API_VERSION}}"
++```curl
++curl https://api.stripe.com/v2/extend/workflow_runs/{{WORKFLOW_RUN_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: {{STRIPE_API_VERSION}}"
+ ```
+ 
+ The response includes the current status (`started`, `succeeded`, or `failed`) and details about the outcome.
+@@ -226,7 +224,7 @@
+     "type": "manual",
+     "manual": {
+       "input_parameters": {
+-        "charge_id": "ch_1234567890",
++        "charge_id": "{{CHARGE_ID}}",
+         "reason": "customer_request"
+       }
+     }
+@@ -263,10 +261,12 @@
+ 
+ List runs across all workflows, or filter by workflow ID or status.
+ 
+-```bash
+-curl "https://api.stripe.com/v2/extend/workflow_runs?workflow=wf_XYZ789&status=failed" \
+-  -H "Authorization: Bearer {{API_SECRET_KEY}}" \
+-  -H "Stripe-Version: {{API_VERSION}}"
++```curl
++curl -G https://api.stripe.com/v2/extend/workflow_runs \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: {{STRIPE_API_VERSION}}" \
++  -d "workflow[0]=wf_XYZ789" \
++  -d "status[0]=failed"
+ ```
+ 
+ The list endpoint returns runs in descending creation order. You can filter by:
+@@ -285,11 +285,11 @@
+   -X POST \
+   -H "Authorization: Bearer {{API_SECRET_KEY}}" \
+   -H "Stripe-Version: {{API_VERSION}}" \
+-  -H "Idempotency-Key: refund-ch_1234567890-20260308" \
++  -H "Idempotency-Key: refund-{{CHARGE_ID}}-20260308" \
+   -H "Content-Type: application/json" \
+   -d '{
+     "input_parameters": {
+-      "charge_id": "ch_1234567890"
++      "charge_id": "{{CHARGE_ID}}"
+     }
+   }'
+ ```
+@@ -301,7 +301,7 @@
+ | 400 | `invalid_workflow_input_parameters` | One or more input field values failed validation. |
+ | 400 | `workflow_not_invokable` | The workflow doesn’t have a manual trigger, or isn’t in an active state. |
+ | 401 | — | Invalid or expired API key. |
+-| 404 | `not_found` | Workflow ID not found. |
++| 404 | `not_found` or `invalid_object_id` | Workflow ID not found or invalid. |
+ 
+ ### Input fields
+ 

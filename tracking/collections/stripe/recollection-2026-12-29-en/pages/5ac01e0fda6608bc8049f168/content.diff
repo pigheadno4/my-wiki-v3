@@ -1,0 +1,151 @@
+--- raw/stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions-2026-12-29.md
+@@ -19,9 +19,9 @@
+ Use `GET /v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}` to retrieve the balance details of a financial account with the associated ID. Provide the `Stripe-Account` header if the financial account is attached to one of your connected accounts. If the financial account is attached to your platform account, don’t include the `Stripe-Account` header.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}} \
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response is a [FinancialAccount](https://docs.stripe.com/api/treasury/financial_accounts.md) object with a `balance` hash that details the funds and their availability.
+@@ -51,7 +51,7 @@
+ 
+ ## Transactions
+ 
+-All changes to a balance have a corresponding [Transaction](https://docs.stripe.com/api/treasury/transactions.md) object that details money movements. Transactions affect only one balance and are in only one currency (currently, Stripe Treasury for platforms supports only USD).
++All changes to a balance have a corresponding [Transaction](https://docs.stripe.com/api/treasury/transactions.md) object that details money movements. Transactions affect only one balance and are in only one currency (Stripe Treasury for platforms supports only USD).
+ 
+ Each transaction points to the balance-affecting money movement object, such as an [OutboundTransfer](https://docs.stripe.com/api/treasury/outbound_transfers.md), [ReceivedCredit](https://docs.stripe.com/api/treasury/received_credits.md), or [ReceivedDebit](https://docs.stripe.com/api/treasury/received_debits.md).
+ 
+@@ -70,9 +70,9 @@
+ Use `GET/v1/treasury/transactions/{{TRANSACTION_ID}}` to retrieve the transaction with the associated ID.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/transactions/txn_123 \
++curl https://api.stripe.com/v1/treasury/transactions/{{TRANSACTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns the `Transaction` object.
+@@ -96,11 +96,10 @@
+              "outbound_transfer" |
+              "received_credit" |
+              "received_debit" |
+-             "received_hold" |
+-             "issuing_dispute" |
++             "issuing_authorization" |
+              "credit_reversal" |
+              "debit_reversal" |
+-             "other"
++             "other",
+   "flow_details": null, // Includable, see user_expandable polymorphic object
+   // Transaction state machine: open → posted | void
+   // Transactions transition to posted when the amount is non-zero.
+@@ -114,7 +113,7 @@
+   // void are terminal
+   "status_transitions": {
+     "posted_at": "{{?Timestamp}}",
+-    "voided_at": "{{?Timestamp}}"
++    "void_at": "{{?Timestamp}}"
+   },
+   // Transactions impact a single currency.
+   "currency": "usd",
+@@ -139,7 +138,7 @@
+     // in `currency`.
+     //
+     // [DEPRECATION WARNING]: this field will be removed in the future.
+-    // Please avoid using it in new integrations.
++    // Don't use it in new integrations.
+     "current_balance_amount": "{{?Integer}}",
+   },
+   "entries": { // includable
+@@ -194,8 +193,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d limit=3 \
+   -d status=posted \
+   -d order_by=created
+@@ -243,7 +242,7 @@
+     ],
+     "has_more": false,
+     "object": "list",
+-    "url": "/v1/treasury/transaction_entries?financial_account=fa_123&transaction=trxn_123"
++    "url": "/v1/treasury/transaction_entries?financial_account={{FINANCIAL_ACCOUNT_ID}}&transaction={{TRANSACTION_ID}}"
+   }
+ }
+ ```
+@@ -313,7 +312,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/transaction_entries/{{TRANSACTION_ENTRY_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns a `TransactionEntry` object with the following form.
+@@ -335,8 +334,7 @@
+              "outbound_transfer" |
+              "received_credit" |
+              "received_debit" |
+-             "received_hold" |
+-             "issuing_dispute" |
++             "issuing_authorization" |
+              "credit_reversal" |
+              "debit_reversal" |
+              "other",
+@@ -354,18 +352,16 @@
+         "outbound_transfer_return" |
+         "received_credit" |
+         "received_debit" |
+-        "received_hold" |
+-        "received_hold_release" |
+         "credit_reversal" |
+         "credit_reversal_posting" |
+         "debit_reversal" |
+-        "stripe_fee" |
+         "inbound_transfer" |
++        "inbound_transfer_return" |
++        "issuing_authorization_hold" |
++        "issuing_authorization_release" |
+         "other",
+   // effective_at describes when the transaction entry impacted, or will impact, the FinancialAccount's balance.
+   "effective_at": "{{Timestamp}}",
+-  // `effective` if `effective`_at` is in the past, otherwise `scheduled`.`
+-  "status": "effective" | "scheduled",
+   // Transaction entries impact a single currency.
+   "currency": "usd",
+   // balance_impact describes the change to each sub-balance for this transaction entry.
+@@ -391,9 +387,9 @@
+   // Standard list parameters
+   limit, starting_after, ending_before,
+   // Filter by FinancialAccount, required
+-  financial_account: "fa_123"
++  financial_account: "{{FINANCIAL_ACCOUNT_ID}}"
+   // Filter by transaction
+-  transaction: 'trxn_123',
++  transaction: '{{TRANSACTION_ID}}',
+   // Order the results by the created or effective_at timestamps, default is `created`.
+   order_by: "created" | "effective_at",
+   // created can only be specified with order_by = 'created'
+@@ -408,8 +404,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/transaction_entries \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d order_by=created \
+   -d "created[lt]=1234567890"
+ ```

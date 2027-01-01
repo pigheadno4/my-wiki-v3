@@ -24,6 +24,8 @@ stripe.subscriptions.create({
 })
 ```
 
+- [[source-stripe-billing-subscriptions-quantities#Licensed quantity, tiers and transformation]] — November per-seat quantity and transformation scope.
+
 ## Dashboard Start and Scheduling
 
 Both captures illustrate creating a Product and recurring monthly Price, then selecting the customer and Price under **Billing → Subscriptions**. The Product description and Stripe Tax collection are optional in the illustrated flow.

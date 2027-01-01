@@ -1,0 +1,93 @@
+{
+  "job_id": "api-customer-sessions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_sessions/object",
+  "raw_path": "raw/stripe-api-customer-sessions-object-2026-11-07.md",
+  "raw_sha256": "3c1a892f683fe11b0f8f0a3d1ed5683d35717248c5d399d6acef9827576f7550",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 53
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Used on the client to set up secure access to the given `customer`.",
+      "location": "raw/stripe-api-customer-sessions-object-2026-11-07.md:33"
+    },
+    {
+      "text": "It should not be stored, logged, or exposed to anyone other than the relevant customer. Make sure that you have TLS enabled on any page that includes the client secret.",
+      "location": "raw/stripe-api-customer-sessions-object-2026-11-07.md:35"
+    },
+    {
+      "text": "This hash defines which component is enabled and the features it supports.",
+      "location": "raw/stripe-api-customer-sessions-object-2026-11-07.md:38"
+    },
+    {
+      "text": "The Account that the Customer Session was created for.",
+      "location": "raw/stripe-api-customer-sessions-object-2026-11-07.md:47"
+    },
+    {
+      "text": "The timestamp at which this Customer Session will expire.",
+      "location": "raw/stripe-api-customer-sessions-object-2026-11-07.md:50"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–13",
+      "finding": "Root PSP catalog directs Stripe questions to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 94–98, 619–624 and 890–895 and Customer Session search matches at lines 107, 125, 462 and 698–699",
+      "finding": "Provider has several distinct Customer Session consumers, including Pricing Table, saved methods, native flows and BillingSDK."
+    },
+    {
+      "path": "wiki/concepts/stripe-pricing-table.md",
+      "scope": "Lines 25–49",
+      "finding": "Pass Existing Customer covers passing a server-created Customer Session secret, the two identities and pricing-table-specific time windows and expiry behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-pricing-table.md",
+      "scope": "Lines 23–39",
+      "finding": "Describes authenticated customer, creation and delivery of the secret and the dated component-specific timing, not the object's general no-store/no-log/TLS rule."
+    },
+    {
+      "path": "wiki/concepts/stripe-saved-payment-methods.md",
+      "scope": "Lines 43–77",
+      "finding": "Payment Intents path separates Customer Session and PaymentIntent credentials and configures saved method features."
+    },
+    {
+      "path": "wiki/sources/source-stripe-inapp-finalize-payments-server.md",
+      "scope": "Lines 93–110",
+      "finding": "Native April example distinguishes Customer Session credentials from the Intent secret and notes platform example shape differences."
+    },
+    {
+      "path": "raw/stripe-api-customer-sessions-2026-11-07.md",
+      "scope": "Fully read lines 1–15",
+      "finding": "Family overview gives purpose and links creation and integration guides, with no explicit credential handling restrictions."
+    },
+    {
+      "path": "raw/stripe-api-customer-sessions-create-2026-11-07.md",
+      "scope": "Fully read lines 1–59",
+      "finding": "Create reference explicitly describes its secret as single-use and documents request component and identity inputs. Its example repeats several fields without stating the object's no-store/no-log/TLS handling rules."
+    }
+  ],
+  "findings": [
+    "Customer Session grants client-side access to the relevant Customer. Stripe tells integrators not to store or log the client secret or disclose it beyond that customer, and to use TLS on any page that includes it.",
+    "`components` defines enabled components and features. `customer` is expandable, `customer_account` is nullable, and `expires_at` is the expiry timestamp. The sample is test mode with pricing table enabled.",
+    "The object page does not supply a complete nested component schema, universal TTL or use-once/expired-secret failure contract."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Pricing Table and saved-methods routes describe using this client secret and give scenario-specific setup or timing, while the general object uniquely supplies explicit no-storage, no-logging, relevant-customer and TLS conditions paired with `expires_at`. A scoped object route makes those credential handling rules retrievable across components.",
+  "proposed_routing": "Add a dated Customer Session API object source, linked from the existing Stripe Pricing Table and Stripe Saved Payment Methods concept sections that use its credential. Link the sibling create reference for single-use and request requirements. Keep distinct from Account Session and Intent credential scopes.",
+  "uncertainties": [
+    "The object page names no API revision and does not specify a universal TTL, errors after expiry or reuse, or how identity fields and nested components behave on every integration path.",
+    "The component query link supplies navigation beyond the top-level definition. The component settings in the example are illustrative."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/customer_sessions/object defines the customer_session response object (raw lines 27-30). Its client secret sets up secure frontend access for the relevant Customer. Stripe says to avoid storing or logging it, expose it only to that customer, and enable TLS on every page containing it (raw lines 32-35). The components hash defines enabled components and their features (raw lines 37-38), customer is expandable and customer_account is nullable (raw lines 43-47), and expires_at is when the session expires (raw lines 49-50). The JSON shows one test-mode pricing-table session (raw lines 9-25, raw lines 52-53). The capture has no named API version, universal lifetime, full nested component schema, create prerequisites or failure behavior.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_sessions/object. The provider's Pricing Table and Saved Payment Methods routes describe Customer Session integration, scoped expiration examples and how its secret differs from the Intent secret, but do not answer the shared credential handling question. The object page gives factual no-store/no-log, relevant-customer disclosure and TLS guidance (raw lines 32-35), plus component, identity and expiration scope (raw lines 37-50). Add a dated object source and links from those existing routes. Preserve the component subfield link as navigation (raw lines 37-38), the test example (raw lines 9-25), and scope timing/reuse rules to the source that documents them. The sibling create reference, not this object text, describes a single-use secret. Do not infer account eligibility or expiry handling across all consumers."
+  }
+}

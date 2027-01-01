@@ -1,0 +1,39 @@
+--- wiki/sources/source-stripe-api-payment-methods-object.md
++++ wiki/sources/source-stripe-api-payment-methods-object.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/payment_methods/object"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-03-25-stripe-balance-payment-method-source-type-2026-11-07.md"
+   - "stripe-changelog-clover-2026-01-28-stripe-balance-remove-source-type-2026-11-07.md"
+   - "stripe-changelog-basil-2025-04-30-add-tax-id-to-billing-details-2026-11-07.md"
+   - "stripe-changelog-2023-08-16-platform-scope-rendering-payment-method-2026-11-07.md"
+@@ -60,6 +61,20 @@
+ 
+ The changelog links the previous field in `2025-12-15.preview` and gives `Stripe-Version: 2026-01-28.preview` for the new REST behavior. See [[source-stripe-payment-methods#Create a PaymentMethod directly|PaymentMethod creation]] and [[stripe-payment-methods#Sources|PaymentMethod source routes]].
+ 
++### March 2026 preview Stripe Balance PaymentMethod source type
++
++The March 25, 2026 preview changelog removes `source_type` from the listed API branches for the `stripe_balance` payment method. Remove the field from affected requests and parsing logic. Affected requests that supply it fail with `parameter_unknown`, and affected responses omit it. The January preview above separately documents nullable readback for its earlier change.
++
++| REST surface | Branch that loses `source_type` |
++| --- | --- |
++| PaymentMethod Create and object | `stripe_balance` |
++| PaymentIntent and SetupIntent Create, Update, and Confirm | `payment_method_data.stripe_balance` |
++| ConfirmationToken test-helper Create | `payment_method_data.stripe_balance` |
++| ConfirmationToken object | `payment_method_preview.stripe_balance` |
++| Charge, PaymentAttemptRecord, and PaymentRecord objects | `payment_method_details.stripe_balance` |
++
++The prose links the earlier field examples at `2026-02-25.preview`; the direct REST upgrade uses `Stripe-Version: 2026-03-25.preview`. The SDK tables have their own operation coverage. For example, Go lists Intent Create and Confirm bindings and .NET lists Create. The release gives no replacement field or HTTP status and scopes the removal to Stripe balance payments. See [[source-stripe-balance-pay#Key Details|Pay with Stripe Balance]] and [[source-stripe-api-changelog#Named release families and preview companions|API changelog preview navigation]].
++
+ ## Redisplay and custom methods
+ 
+ Checkout and Elements use the nullable `allow_redisplay` field to decide whether the method can be shown as saved. The documented value when the field was not set is `unspecified`. `always` allows redisplay and `limited` restricts it to an applicable context, such as a particular subscription. See [[stripe-saved-payment-methods]] for the separate product and consent rules (raw lines 71–81).
+@@ -77,6 +92,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-03-25-stripe-balance-payment-method-source-type-2026-11-07|March 2026 preview Stripe Balance PaymentMethod source type removal changelog]]
+ - [[raw/stripe-changelog-clover-2026-01-28-stripe-balance-remove-source-type-2026-11-07|January 2026 preview Stripe Balance PaymentMethod source type changelog]]
+ - [[raw/stripe-changelog-basil-2025-04-30-add-tax-id-to-billing-details-2026-11-07|April 30, 2025 Basil PaymentMethod billing tax ID changelog]]
+ - [[raw/stripe-changelog-2023-08-16-platform-scope-rendering-payment-method-2026-11-07|Platform-scoped fingerprints for five bank PaymentMethods, API 2023-08-16]]

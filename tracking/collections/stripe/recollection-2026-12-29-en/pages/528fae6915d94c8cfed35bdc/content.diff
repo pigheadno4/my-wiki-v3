@@ -1,0 +1,88 @@
+--- raw/stripe-stripe-apps-reference-app-manifest-2026-11-07.md
++++ raw/stripe-stripe-apps-reference-app-manifest-2026-12-29.md
+@@ -5,6 +5,8 @@
+ An app manifest describes how your app integrates with the Stripe platform. Every Stripe app needs an app manifest file at the root of the project directory structure.
+ 
+ You can update the app manifest using the [Stripe Apps CLI](https://docs.stripe.com/stripe-apps/reference/cli.md), or you can edit it directly. For instance, you can [add a permission](https://docs.stripe.com/stripe-apps/reference/permissions.md) using the command `stripe apps grant permission`, or by adding a permission request to the app manifest directly.
++
++After your first upload, editing the manifest’s `id` doesn’t change the app ID (`public_id`) registered with Stripe. Change it in the Dashboard or with `stripe apps update-public-id`. See [Change your app’s ID](https://docs.stripe.com/stripe-apps/change-app-id.md). Subsequent uploads must submit the current ID. See [Uploading after an ID change](https://docs.stripe.com/stripe-apps/upload-install-app.md#uploading-after-an-id-change) for manifest synchronization and upload errors.
+ 
+ App manifest files follow a [schema](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#schema) described on this page.
+ 
+@@ -69,13 +71,13 @@
+ 
+ | Field name | Type | Examples | **Description** |
+ | --- | --- | --- | --- |
+-| id | slug | com.invoicing.myapp | A globally unique identifier for your app, defined by you. Stripe validates upon initial submission. |
++| id | slug | com.invoicing.myapp | A globally unique identifier for your app, defined by you. Stripe validates it upon initial submission. To change it later, see [Change your app’s ID](https://docs.stripe.com/stripe-apps/change-app-id.md). |
+ | version | string | 1.2.4 | An app version that you define. You can use whatever format you want for version identifiers. |
+ | name | string | My App | The name shown in the UI when referring to your app. Public distribution apps shouldn’t include the words “Stripe”, “app”, “free” or “paid”. |
+ | icon | string | ./favicon.png | The relative path within the app bundle to a 300x300 pixel PNG icon to show alongside attribution. |
+-| distribution_type | “public” | “private” | “public” | The [distribution type](https://docs.stripe.com/stripe-apps/distribution-options.md) for the app. |
+-| sandbox_install_compatible | true | false | true | Enable [sandbox installs](https://docs.stripe.com/stripe-apps/enable-sandbox-support.md) for the app. |
+-| stripe_api_access_type | “platform” | “oauth” | “restricted_api_key” | oauth | The [API authentication method](https://docs.stripe.com/stripe-apps/api-authentication.md) of your app. |
++| distribution_type | “public” \| “private” | “public” | The [distribution type](https://docs.stripe.com/stripe-apps/distribution-options.md) for the app. |
++| sandbox_install_compatible | true \| false | true | Enable [sandbox installs](https://docs.stripe.com/stripe-apps/enable-sandbox-support.md) for the app. |
++| stripe_api_access_type | “platform” \| “oauth” \| “restricted_api_key” | oauth | The [API authentication method](https://docs.stripe.com/stripe-apps/api-authentication.md) of your app. |
+ | allowed_redirect_uris | Array<String> |  | The URLs that users are redirected to after installing your app with OAuth or with an install link. |
+ | permissions | Array<[PermissionRequest](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#permissionrequest)\> |  | The permissions required by the app to function. |
+ | ui_extension | [UIExtensionManifest](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#uiextensionmanifest) |  | Configuration specific to the “UI Extension” capability. |
+@@ -89,7 +91,7 @@
+ | Field name | Type | Example | **Description** |
+ | --- | --- | --- | --- |
+ | permission | string | customer_write | Permissions that the app is requesting. [Learn more about permissions](https://docs.stripe.com/stripe-apps/reference/permissions.md). |
+-| purpose | string | Map<locale, string> | “This app loads images from images.example.com.” | A user-facing explanation that tells people installing your app why it needs these permissions. |
++| purpose | string \| Map<locale, string> | “This app loads images from images.example.com.” | A user-facing explanation that tells people installing your app why it needs these permissions. |
+ | name | string | “Necessary for [YOUR APP] to update invoices with selected shipping charges” | A Stripe-facing explanation that tells app reviewers why your app needs these permissions. |
+ 
+ ### UiExtensionManifest 
+@@ -118,7 +120,7 @@
+ | --- | --- | --- | --- |
+ | connect-src | Array<string> | https://o0.ingest.sentry.io/api/ | URLs of permitted third-party APIs. If the URL ends in a slash, all of its children also receive permission. See [Use third-party APIs](https://docs.stripe.com/stripe-apps/build-ui.md#use-third-party-apis) for details. |
+ | image-src | Array<string> | https://images.example.com/ | URLs the [Img](https://docs.stripe.com/stripe-apps/components/img.md) component can load from. If the URL ends in a slash, all of its children also receive permission. |
+-| purpose | string | Map<locale, string> | “This app loads images from https://images.example.com and sends anonymous error reports to our partner Sentry for debugging purposes.” | An explanation to show users when the app is installed that explains why the plugin needs to communicate directly with these URLs. |
++| purpose | string \| Map<locale, string> | “This app loads images from https://images.example.com and sends anonymous error reports to our partner Sentry for debugging purposes.” | An explanation to show users when the app is installed that explains why the plugin needs to communicate directly with these URLs. |
+ 
+ URLs must conform to the [CSP spec](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP). We only allow HTTPS schemes. See [Use third-party APIs](https://docs.stripe.com/stripe-apps/build-ui.md#use-third-party-apis) for usage and troubleshooting information.
+ 
+@@ -181,7 +183,7 @@
+ 
+ | Field name | Type | Examples | **Description** |
+ | --- | --- | --- | --- |
+-| id | string | com.invoicing.myapp | A globally unique identifier for your app, defined by you. Must start and end with an alphanumeric character. Stripe validates upon initial submission. |
++| id | string | com.invoicing.myapp | A globally unique identifier for your app, defined by you. Must start and end with an alphanumeric character. Stripe validates it upon initial submission. To change it later, see [Change your app’s ID](https://docs.stripe.com/stripe-apps/change-app-id.md). |
+ | version | string | 1.2.4 | An app version that you define. You can use whatever format you want for version identifiers. |
+ | name | string | My App | The name shown in the UI when referring to your app. |
+ | icon | string | icons/icon.png | Path to a 300x300 pixel PNG image for your app in the App marketplace. |
+@@ -194,10 +196,10 @@
+ 
+ | Field name | Type | Example | **Description** |
+ | --- | --- | --- | --- |
+-| distribution_type | “public” | “private” | “public” | The [distribution type](https://docs.stripe.com/stripe-apps/distribution-options.md) for the app. |
++| distribution_type | “public” \| “private” | “public” | The [distribution type](https://docs.stripe.com/stripe-apps/distribution-options.md) for the app. |
+ | stripe_api_access | object |  | Permissions for the app. Contains `permissions` and optionally `connect_permissions`, each an array of [Permission](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#v2-permission). |
+-| stripe_api_access_type | “default” | “restricted_api_key” | “oauth” | “platform” | “oauth” | The [API authentication method](https://docs.stripe.com/stripe-apps/api-authentication.md) of your app. |
+-| sandbox_install_compatible | true | false | true | Enable [sandbox installs](https://docs.stripe.com/stripe-apps/enable-sandbox-support.md) for the app. |
++| stripe_api_access_type | “default” \| “restricted_api_key” \| “oauth” \| “platform” | “oauth” | The [API authentication method](https://docs.stripe.com/stripe-apps/api-authentication.md) of your app. |
++| sandbox_install_compatible | true \| false | true | Enable [sandbox installs](https://docs.stripe.com/stripe-apps/enable-sandbox-support.md) for the app. |
+ | post_install_action | [PostInstallAction](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#v2-postinstallaction) |  | An optional configuration to direct users to a custom location after an app is installed. |
+ | constants | Object | `{API_BASE: https://api.example.com/v1}` | Custom values passed through to your views via context props. |
+ | allowed_redirect_uris | Array<string> |  | A list of allowed URLs to which the user can be redirected upon successful install. |
+@@ -339,7 +341,7 @@
+ | Field name | Type | Example | **Description** |
+ | --- | --- | --- | --- |
+ | id | string | my-endpoint | A unique identifier for the endpoint within the extension. |
+-| type | “stripe_function” | “custom_http” | “custom_http” | The type of endpoint. |
++| type | “stripe_function” \| “custom_http” | “custom_http” | The type of endpoint. |
+ | live | [EndpointDefinition](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#v2-endpointdefinition) |  | Configuration for the live environment. |
+ | managed_sandbox | [EndpointDefinition](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#v2-endpointdefinition) |  | Configuration for the managed sandbox environment. |
+ | test | [EndpointDefinition](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#v2-endpointdefinition) |  | Configuration for the test environment. |
+@@ -356,7 +358,7 @@
+ 
+ | Field name | Type | Example | **Description** |
+ | --- | --- | --- | --- |
+-| type | “bearer_token” | “header” | “bearer_token” | The type of authentication. |
++| type | “bearer_token” \| “header” | “bearer_token” | The type of authentication. |
+ | secret_name | string | my-api-key | The name of the secret containing the authentication credential. |
+ | header_name | string | X-Api-Key | The name of the header to use for authentication. Required when `type` is `"header"`. |
+ 

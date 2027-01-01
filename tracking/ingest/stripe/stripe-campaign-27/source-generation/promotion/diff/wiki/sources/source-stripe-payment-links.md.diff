@@ -1,0 +1,49 @@
+--- wiki/sources/source-stripe-payment-links.md
++++ wiki/sources/source-stripe-payment-links.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payment-links"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-05-27-adds-card-brand-restrictions-to-payment-links-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-12-18-add-trial-days-update-payment-links-api-2026-11-07.md"
+   - "stripe-changelog-acacia-2025-01-27-add-phone-number-collection-update-payment-links-api-2026-11-07.md"
+   - "stripe-changelog-basil-2025-03-31-default-value-payment-links-custom-fields-2026-11-07.md"
+@@ -56,6 +57,8 @@
+ 
+ - [[source-stripe-mb-way#October 2025 Clover MB WAY Checkout and Payment Links]] — 2025-10-29.clover reference. Dated MB WAY Checkout and Payment Link support and related availability context.
+ 
++- [[source-stripe-managed-payments-changelog#April 2026 Dahlia Managed Payments API surface]] — 2026-04-22.dahlia reference. Dated Managed Payments Checkout and Payment Link activation and object surfaces.
++
+ ## Creation, pricing, and payment state
+ 
+ The create guide distinguishes fixed-price products or subscriptions from customer-chosen amounts for tips, donations, or pay-what-you-want sales. Its Dashboard flow supports an optional suggested amount and minimum/maximum for the latter. For fixed products, the API can use a Price ID in `line_items` or inline fixed `price_data`; a subscription can use a recurring Price and `subscription_data.trial_period_days`. The older fixed inline `price_data.unit_amount` sample is not the variable-price handoff. For customer-chosen pricing, first create a Price with `custom_unit_amount[enabled]=true`, then use that Price ID as the sole Payment Link line item with `quantity=1`. The guide allows up to 20 flat-rate line items, while the customer-chosen path has one item with quantity one. These example paths do not establish a new universal ban on fixed inline prices. [Create capture](../../raw/stripe-payment-links-create-2026-11-07.md#L39-L113).
+@@ -90,6 +93,8 @@
+ - [[raw/stripe-api-payment-link-list-2026-11-07]] — List Payment Links and optionally filter on active status.
+ 
+ ### Update an existing Payment Link
++
++- [[source-stripe-payment-links#May 2026 Dahlia Payment Link card brand restrictions|May 2026 Dahlia card brand restrictions]] — Dated Update inputs for blocking specific card brands.
+ 
+ The November 7, 2026 [Update API reference](https://docs.stripe.com/api/payment-link/update) documents `POST /v1/payment_links/{id}` and returns the updated link. The required ID identifies the link. The `2026-10-28.endive` example sets a metadata key and shows it on the returned non-live link (raw lines 9–25, 68–71, 99–102 and 282–284).
+ 
+@@ -139,6 +144,12 @@
+ 
+ - [[raw/stripe-changelog-clover-2025-10-29-payment-links-name-collection-2026-11-07]] — 2025-10-29.clover reference. Dated individual and business name collection on Payment Links.
+ 
++### May 2026 Dahlia Payment Link card brand restrictions
++
++The May 27, 2026 Dahlia release adds `payment_method_options[card][restrictions][brands_blocked]` to ordinary Payment Link Create and Update. This array accepts brand strings including `visa`, `mastercard`, `american_express`, and `discover_global_network`. If a customer enters or selects a card from a blocked brand, that card cannot complete the payment and the customer must choose a different payment method. Stripe says a Payment Link cannot block every supported card brand.
++
++The REST table lists `payment_method_options` on the PaymentLink object and both requests. The upgrade uses `Stripe-Version: 2026-05-27.dahlia`. The changelog leaves validation errors, clearing semantics, already-created Checkout Sessions, wallets and co-badged card behavior unspecified. See [[source-stripe-checkout-card-brands#API|Checkout Sessions card brand configuration]] for the separate Checkout route and [[stripe-payment-links#Checkout Customization|Payment Links customization]].
++
+ ## Promotions, upsells, and optional items
+ 
+ Enable customer-entered promotion codes with `allow_promotion_codes=true`; `prefilled_promo_code` can prefill a shared URL. One-time Payment Links create guest customers by default, so first-time-order-only codes **may not work as expected**; the guide does not say every such code fails. The November guide documents subscription upsell setup on the Dashboard **Price detail** page: selecting an eligible upsell price immediately applies it to eligible links using that price. It does not establish Dashboard exclusivity. A link can offer up to **10 optional items** with initial or adjustable quantities. Product-associated cross-sells appear across eligible links containing that product, but do not appear when the link specifies additional optional items directly. The Node-to-curl promotion-code example and other presentation edits do not establish changed runtime behavior. [New promotion guide](../../raw/stripe-payment-links-promotions-2026-11-07.md#L15-L91), [old promotion guide](../../raw/stripe-payment-links-promotions-2025.md#L16-L99).
+@@ -166,6 +177,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-05-27-adds-card-brand-restrictions-to-payment-links-2026-11-07|May 2026 Payment Link card brand restrictions changelog]]
+ - [[raw/stripe-changelog-acacia-2024-12-18-add-trial-days-update-payment-links-api-2026-11-07|Payment Link trial-period update, 2024-12-18.acacia]]
+ - [[raw/stripe-changelog-acacia-2025-01-27-add-phone-number-collection-update-payment-links-api-2026-11-07|Payment Link phone collection update, 2025-01-27.acacia]]
+ - [[raw/stripe-changelog-basil-2025-03-31-default-value-payment-links-custom-fields-2026-11-07|March 2025 Basil Payment Link custom field defaults changelog]]

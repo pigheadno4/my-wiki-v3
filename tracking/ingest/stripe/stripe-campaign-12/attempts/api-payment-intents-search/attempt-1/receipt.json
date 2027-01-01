@@ -1,0 +1,73 @@
+{
+  "job_id": "api-payment-intents-search",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/search",
+  "raw_path": "raw/stripe-api-payment-intents-search-2026-11-07.md",
+  "raw_sha256": "e2a81997f617720321d2106c89662e944bae6c5baf49e585aa4306e556c31d53",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 100
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Don’t use search in read-after-write flows where strict consistency is necessary.",
+      "location": "raw/stripe-api-payment-intents-search-2026-11-07.md:7"
+    },
+    {
+      "text": "Search functionality is not available to merchants in India.",
+      "location": "raw/stripe-api-payment-intents-search-2026-11-07.md:7"
+    },
+    {
+      "text": "`query` (string, required)",
+      "location": "raw/stripe-api-payment-intents-search-2026-11-07.md:89"
+    },
+    {
+      "text": "Use the next_page value returned in a previous response to request subsequent results.",
+      "location": "raw/stripe-api-payment-intents-search-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Routes provider content to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "matching lines 23, 737 and 927–931",
+      "finding": "Indexes PaymentIntents lifecycle and analogous Customers Search guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-search.md",
+      "scope": "lines 12–26",
+      "finding": "Separately documents the same strict-consistency warning, indexing latency, India exclusion and page token pattern for the Customers Search API."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 26–32",
+      "finding": "Describes ID retention, server retrieval and verified outcome monitoring, independently from Search."
+    },
+    {
+      "path": "raw/stripe-api-payment-intents-2026-11-07.md",
+      "scope": "complete, lines 1–87; SHA-256 8aea81230eb704f290a94bcfdf8e61f47f8a39ab0c8d4c290565f6ba6945ff7d",
+      "finding": "Maps distinct retrieve, list and search endpoints. Provides the broader PaymentIntent lifecycle context."
+    }
+  ],
+  "findings": [
+    "Search uses GET /v1/payment_intents/search and requires a string Search Query Language query. Search previously created PaymentIntents only, and avoid it for strict read-after-write. Typical indexing is under one minute, occasionally up to one hour behind in outages. Unavailable to India merchants.",
+    "The first request omits page; later requests use the prior next_page. Limit is 1–100 with default 10; no matches return an empty data array.",
+    "The test fixture pins 2026-10-28.endive and demonstrates amount>1000 only, with no full query field list or exact failure responses."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The family provides the exact resource route and the indexed Customers search source gives the analogous shared search constraints. A labelled PaymentIntent-specific pointer can preserve strict-consistency and availability cautions without duplicating the generic search explanation.",
+  "proposed_routing": "Add a labelled PaymentIntent Search raw pointer under the PaymentIntent family/lifecycle API references with short labels for the strict-consistency and India caveats at raw line 7 and Search cursor/query at lines 87–100. Keep retrieval and verified webhook outcome routes separate.",
+  "uncertainties": [
+    "Indexing times are dated operational descriptions. The example cannot verify a search index, merchant eligibility, exact errors, supported field inventory or successful payment."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/search searches previously created PaymentIntents via GET /v1/payment_intents/search and Stripe Search Query Language. Stripe says to avoid it for strict read-after-write. Typical indexing takes under a minute, with delays occasionally up to an hour in outages. It says search is unavailable to merchants in India (raw line 7, raw lines 11-16). A string query is required; limit is 1–100, default 10. Omit page on the first call and use a prior response's next_page subsequently. No matches yield empty data (raw lines 87-100). The pinned 2026-10-28.endive fixture demonstrates amount>1000 and a test-mode result, while full supported fields and exact errors are outside this capture (raw lines 11-16, raw lines 22-34, raw line 51, raw lines 89-90).",
+    "Q2": "Use raw_reference for https://docs.stripe.com/api/payment_intents/search. The PaymentIntent family overview already maps GET /v1/payment_intents/search at line 51, while the indexed Customers Search reference independently documents the same search consistency, latency, India and pagination issues in its own resource scope. The existing PaymentIntents lifecycle guide covers ID retrieval and verified outcomes. Add a direct labelled PaymentIntent Search pointer preserving the dated consistency and merchant limits and the local query and cursor contract (raw line 7, raw lines 87-100). The linked list of supported query fields and expansion guide are navigation beyond the content shown. Preserve the example's pinned version and test scope and the absence of an exact error contract or guaranteed indexing deadline (raw lines 11-16, raw line 51, raw lines 87-100)."
+  }
+}

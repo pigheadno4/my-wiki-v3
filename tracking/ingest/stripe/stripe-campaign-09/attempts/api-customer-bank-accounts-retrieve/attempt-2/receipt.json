@@ -1,0 +1,96 @@
+{
+  "job_id": "api-customer-bank-accounts-retrieve",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/customer_bank_accounts/retrieve",
+  "raw_path": "raw/stripe-api-customer-bank-accounts-retrieve-2026-11-07.md",
+  "raw_sha256": "ee43557239916f2ed3653078a97ec835f3d7ae2735d1740d2018848c5840a7b2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    }
+  ],
+  "quotes": [
+    {
+      "text": "By default, you can see the 10 most recent sources stored on a Customer directly on the object",
+      "location": "raw/stripe-api-customer-bank-accounts-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/bank_accounts/{{BANK_ACCOUNT_ID}}",
+      "location": "raw/stripe-api-customer-bank-accounts-retrieve-2026-11-07.md:12"
+    },
+    {
+      "text": "\"object\": \"bank_account\"",
+      "location": "raw/stripe-api-customer-bank-accounts-retrieve-2026-11-07.md:22"
+    },
+    {
+      "text": "Returns the bank account object.",
+      "location": "raw/stripe-api-customer-bank-accounts-retrieve-2026-11-07.md:40"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 17–26, 240–249, 741–748 and 797–803",
+      "finding": "Routes Legacy APIs, ACH concept, migration, saved BankAccount migration and deprecated ACH with Charges."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "Lines 8–39 and 126–139",
+      "finding": "Routes verified saved-bank migration and separates current ACH authorization/verification."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-migrate-bank-accounts.md",
+      "scope": "Lines 13–60",
+      "finding": "Explains legacy BankAccount reuse, optional PaymentMethod view access, and dated mandates and verification, separate from direct BankAccount lookup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "Lines 31–44 and 203–223",
+      "finding": "Groups legacy API paths and repeats the ten-most-recent-sources wording for the distinct Cards list; it does not resolve the Customer object reference's contradictory default."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-deprecated.md",
+      "scope": "Lines 12–40",
+      "finding": "Covers historical Charges onboarding and payment rules, not this lookup's runtime enforcement."
+    },
+    {
+      "path": "raw/stripe-api-customer-bank-accounts-2026-11-07.md",
+      "scope": "Lines 1–57 (complete)",
+      "finding": "Gives exact per-customer BankAccount GET and separates customer payment methods from Connect external-account transfer destinations."
+    },
+    {
+      "path": "raw/stripe-api-customers-object-2026-11-07.md",
+      "scope": "Lines 1–150 (complete in 1–90 and 91–150; SHA-256 94f2f9b810f6f250e1f413fcb65c839d38fc84e1f5e28bd03552a0b1268ef441)",
+      "finding": "Lines 130–131 mark sources nullable and includable through expand, not returned by default. The normal Customer example at lines 9–38 omits sources."
+    },
+    {
+      "path": "raw/stripe-api-customer-bank-accounts-list-2026-11-07.md",
+      "scope": "Lines 1–59 (complete)",
+      "finding": "Line 7 repeats the default ten-source wording; lines 9–15 and 46–59 establish the independent paginated bank-account inventory route."
+    }
+  ],
+  "findings": [
+    "The Retrieve capture at raw line 7 says ten recent stored Customer sources are visible by default, whereas raw/stripe-api-customers-object-2026-11-07.md lines 130–131 says sources is omitted by default and can be requested with expand. The default remains unresolved. The separate per-Customer BankAccount GET uses the Customer and BankAccount IDs.",
+    "The secret-key example pins 2026-10-28.endive and returns a bank_account object. The example uses STRIPE TEST BANK and status new. The page does not supply a livemode field, status definitions, or a verification operation.",
+    "The Retrieve capture’s ten-source wording refers to stored sources generally. The two-ID GET is for a Customer payment source, distinct from a Connect transfer destination or PaymentMethod lookup."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The direct two-ID BankAccount GET and response type are clear. The family overview gives the exact lookup route and Bank Accounts List supplies the separate inventory and paging route. Use a labeled raw locator for the individual lookup in the saved BankAccount material and keep the contradictory default Customer source preview beside the inventory route.",
+  "proposed_routing": "Add the Retrieve a stored Customer BankAccount raw locator to wiki/sources/source-stripe-legacy-apis.md and cross-reference wiki/sources/source-stripe-ach-migrate-bank-accounts.md. Link Bank Accounts List for inventory and flag the contradictory Customer sources default beside it. Keep the single-record lookup, verification and Connect transfer destination separate.",
+  "uncertainties": [
+    "The Retrieve and List captures' default ten-source language conflicts with the same-date Customer object reference's expand-only inclusion statement. The actual default remains unresolved.",
+    "The response shows a test-bank name and new status, with no explicit livemode flag or status semantics.",
+    "The example pin does not establish minimum version, permissions, or account eligibility. No invalid-ID or not-found behavior is specified.",
+    "The page documents a read and does not establish payment readiness, mandate validity, new legacy onboarding or current migration policy."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_bank_accounts/retrieve documents retrieving a specific stored bank account (raw lines 5-7). The Retrieve capture says ten recent sources are available by default (raw line 7), while raw/stripe-api-customers-object-2026-11-07.md lines 130–131 says the Customer sources field is omitted by default and must be requested with expand. The default preview remains unresolved. The displayed secret-key GET is /v1/customers/{CUSTOMER_ID}/bank_accounts/{BANK_ACCOUNT_ID}, with Stripe-Version 2026-10-28.endive in the example (raw lines 9-15). It returns a bank_account object (raw lines 38-40). The illustration contains a Customer-linked BankAccount, STRIPE TEST BANK and status new, plus location and masked-account details (raw lines 17-36). The page gives no explicit livemode field, status-transition or verification rules, error responses, minimum version or account eligibility. Use the legacy API and ACH migration routes for the distinct BankAccount and PaymentMethod contexts; the family overview separates Customer payment methods from Connect external transfer destinations.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/customer_bank_accounts/retrieve. Follow wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-legacy-apis.md and the indexed ACH migration source wiki/sources/source-stripe-ach-migrate-bank-accounts.md. The Bank Accounts family index routes to the per-Customer two-ID GET, and the distinct Bank Accounts List is the inventory route. Add a labeled locator for the precise path and returned resource type (raw lines 9-15, raw lines 38-40). Preserve the unresolved default preview: this leaf describes ten recent sources available by default (raw line 7), while raw/stripe-api-customers-object-2026-11-07.md lines 130–131 says sources is omitted by default and must be requested with expand. The leaf provides factual retrieval details; the family endpoint links route neighboring operations. Preserve the example version, test-bank/status context, and the difference between retrieval, verification and permission to debit (raw lines 12-15, raw lines 21-35). The capture leaves not-found behavior, current access and live bank readiness unresolved."
+  }
+}

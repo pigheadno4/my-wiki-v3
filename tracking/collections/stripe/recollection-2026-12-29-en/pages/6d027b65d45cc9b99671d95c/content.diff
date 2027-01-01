@@ -1,0 +1,75 @@
+--- raw/stripe-workflows-define-workflows-2026-11-07.md
++++ raw/stripe-workflows-define-workflows-2026-12-29.md
+@@ -102,7 +102,7 @@
+ Some common actions include:
+ 
+ - [Update a customer](https://docs.stripe.com/api/customers/update.md): Modify an existing customer’s details, such as adding custom data using the metadata field for tracking or reporting purposes.
+-- [Retrieve an invoice](https://docs.stripe.com/api/invoice-payment/retrieve.md): Fetch the latest details for a specific invoice including its status. This is typically used to gather data that will be used in a later step, such as updating the invoice or making a decision based on its current state.
++- [Retrieve an invoice](https://docs.stripe.com/api/invoices/retrieve.md): Get the invoice’s latest details, including its status. Use these details in later steps to update the invoice or make a decision based on its current state.
+ - [Retrieve a subscription](https://docs.stripe.com/api/subscriptions/retrieve.md): Fetch the latest details of a customer’s subscription, including their plan and billing cycle. This is typically used to gather subscription data for use in later steps such as updating the subscription or applying condition logic.
+ - [Update a subscription](https://docs.stripe.com/api/subscriptions/update.md): Modify an active subscription such as changing the plan, updating the billing cycle, or applying a discount.
+ 
+@@ -114,7 +114,7 @@
+ 
+ Workflows supports most API actions for both Stripe [v1](https://docs.stripe.com/api.md) and [v2](https://docs.stripe.com/api/v2/core/events.md). Unsupported actions aren’t available in the Dashboard.
+ 
+-List actions (for example, list customers, list subscriptions, list invoices) are available within loops. A list action returns a collection that the loop iterates over. See [Loop over collections](https://docs.stripe.com/workflows/loops.md) for details.
++List actions (for example, list customers, list subscriptions, list invoices) are regular steps you can add anywhere in a workflow. You can use the returned collection directly in later steps or conditions, for example, to check whether a matching transfer already exists. You can also pass the collection to a loop to act on each item. See [Loop over collections](https://docs.stripe.com/workflows/loops.md) for details.
+ 
+ ### Actions on connected accounts
+ 
+@@ -185,9 +185,7 @@
+ 
+ | **Trigger** | Customer created |
+ | --- | --- |
+-| **Action** | Add a condition:
+-- If the condition is true (the customer’s address has their country as `US` or `CA`).
+-- If the condition is false (the customer’s address is anything other than `US` or `CA`). |
++| **Action** | Add a condition: - If the condition is true (the customer’s address has their country as `US` or `CA`). - If the condition is false (the customer’s address is anything other than `US` or `CA`). |
+ | **Action** | If the following condition is true: We update the customer’s metadata to assign them a location of North America (metadata key: `Location` and value: `North America`). |
+ | **Action** | If the following condition is false: We update the customer’s metadata to assign them a location of Global (metadata key: `Location` and value: `Global`). |
+ | **Result** | This workflow uses a condition step to check the customer’s country and route them down different paths. Each path includes an action to update the customer’s metadata with a region-specific label, which might be used downstream such as for reporting or logic. |
+@@ -198,9 +196,7 @@
+ 
+ | **Trigger** | Customer created |
+ | --- | --- |
+-| **Action** | Add a condition:
+-- If the customer’s address has their country as `US` or `CA`.
+-- If the customer’s address has their country as `FR`, `DE`, or `IT`. |
++| **Action** | Add a condition: - If the customer’s address has their country as `US` or `CA`. - If the customer’s address has their country as `FR`, `DE`, or `IT`. |
+ | **Action** | If the following condition is true: We update the customer’s metadata to assign them a location of North America (metadata key: `Location` and value: `North America`). |
+ | **Action** | If the following condition is true: We update the customer’s metadata to assign them a location of Europe (metadata key: `Location` and value: `Europe`). |
+ | **Action** | If neither condition is true: We update the customer’s metadata to assign them a location of Global (metadata key: `Location` and value: `Global`). |
+@@ -220,20 +216,29 @@
+ 
+ ## Wait
+ 
+-Use a **Wait** step to pause a workflow run for a set duration or until a specific date and time. The run continues with the next step shortly after the wait ends. Waits work the same way in sandboxes.
++Use a **Wait** step to pause a workflow run for a set duration, until a specific date and time, or until an event occurs for an object. Wait steps work the same way in sandboxes.
+ 
+ In the workflow builder, select **Add wait**. In the configuration drawer, choose a **Wait type**:
+ 
+ - **Duration**: Under **Wait for**, enter a whole number and choose **Minutes**, **Hours**, **Days**, or **Weeks**. The duration starts when the run reaches the step and must be at least 5 minutes and at most 90 days.
+ - **Target time**: Under **Wait until**, choose a date and time in the future, no more than 90 days ahead. Select a **Timezone**, which defaults to your account’s time zone.
++- **Trigger**: Under **Wait until**, open **Select trigger**, select an object under **Select object**, then choose one trigger for that object. Set the required **Timeout** by entering a whole number and selecting **Minutes**, **Hours**, **Days**, or **Weeks**. The timeout must be between 5 minutes and 90 days.
++
++The trigger list shows events for the selected object. It excludes creation events because the object already exists when the wait starts. If the object has specific events, such as **Invoice is paid**, the list omits its generic update event, such as **Invoice is updated**. Select the specific event instead.
++
++The **Timeout** determines how long the step waits for the selected event for the matched object. If the event doesn’t arrive before the timeout ends, the step and the run fail. Later steps don’t run.
++
++When the event arrives, the wait continues and outputs the event’s data. Use dynamic fields to reference this data in later steps.
+ 
+ The combined configured wait time across all **Wait** steps in a workflow can’t be more than 365 days. A wait can’t be the last step of a workflow. You can place a wait at the end of a loop body to pace each iteration.
+ 
+-While a run is paused, the **Wait** step shows **Waiting** in the run details, along with the elapsed time. Deactivating a workflow doesn’t stop runs that are already waiting. They continue when the wait ends. To stop a waiting run, open the run in the Dashboard, select **Cancel run**, and confirm in the **Cancel run?** dialog. The run stops immediately, and any incomplete steps don’t run.
++For **Trigger** waits, the configured **Timeout** counts toward the 365-day total.
++
++While a run is paused, the **Wait** step displays **Waiting** and the elapsed time in the run details. Deactivating a workflow doesn’t stop runs that are already waiting. To stop a waiting run, open it in the Dashboard, select **Cancel run**, and confirm in the **Cancel run?** dialog. The run stops immediately, and incomplete steps don’t run.
+ 
+ ### Retrieve updated data
+ 
+-Objects retrieved before a wait might change before the run resumes. In the wait’s configuration drawer, use **Retrieve updated data** to select data to refresh. This adds retrieval steps after the wait. Use the results of those retrieval steps in later steps to work with current values.
++A **Trigger** wait outputs the event’s data, but other values can change during any wait. To refresh data after a wait, select it under **Retrieve updated data** in the wait’s configuration drawer. This adds retrieval steps after the wait. Reference their results in later steps to use current values.
+ 
+ For example, to notify a team member about an invoice that remains unpaid after 3 days:
+ 

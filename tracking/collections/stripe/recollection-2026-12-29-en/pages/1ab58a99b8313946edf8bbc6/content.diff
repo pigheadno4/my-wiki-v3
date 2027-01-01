@@ -1,0 +1,38 @@
+--- raw/stripe-financial-connections-ownership-2026-11-07.md
++++ raw/stripe-financial-connections-ownership-2026-12-29.md
+@@ -10,7 +10,7 @@
+ 
+ ## Create a customer [Recommended] [Server-side]
+ 
+-We recommend that you create a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) with an email address and phone number to represent your user, that you then attach to your payment. Attaching a `Customer` object allows you to [list previously linked accounts ](https://docs.stripe.com/api/financial_connections/accounts/list.md) later. By providing the email address and phone number on the `Customer` object, Financial Connections can improve the authentication flow by simplifying sign-in or sign-up for your user, depending on whether they’re a returning [Link](https://support.stripe.com/questions/link-for-financial-connections-support-for-businesses) user.
++We recommend that you create a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) with an email address and phone number to represent your user, that you then attach to your payment. Attaching a `Customer` object allows you to [list previously linked accounts ](https://docs.stripe.com/api/financial_connections/accounts/list.md) later. By providing the email address and phone number on the `Customer` object, Financial Connections can improve the authentication flow by simplifying sign-in or sign-up for your user, depending on whether they’re a returning [Link](https://support.stripe.com/questions/link-for-financial-connections-support-for-businesses) user.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/customers \
+@@ -88,7 +88,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "payment_settings[payment_method_options][us_bank_account][financial_connections][permissions][]=ownership" \
+   -d "payment_settings[payment_method_options][us_bank_account][financial_connections][permissions][]=payment_method"
+ ```
+@@ -120,7 +120,7 @@
+ Use the Financial Connections account ID to initiate a refresh. If you’re integrating through a payments flow, find the account ID [on the associated Payment Method](https://docs.stripe.com/financial-connections/ach-direct-debit-payments.md#finding-the-financial-connections-account-id). When using a Financial Connections Session, retrieve it [through the session](https://docs.stripe.com/financial-connections/other-data-powered-products.md?platform=web#collect-an-account).
+ 
+ ```curl
+-curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIALCONNECTIONSACCOUNT_ID}}/refresh \
++curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}/refresh \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "features[]=ownership"
+ ```
+@@ -151,7 +151,7 @@
+ After the ownership refresh completes, retrieve the Financial Connections account from the API and expand the [ownership](https://docs.stripe.com/api/financial_connections/accounts/object.md#financial_connections_account_object-ownership) field to see ownership details.
+ 
+ ```curl
+-curl -G https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIALCONNECTIONSACCOUNT_ID}} \
++curl -G https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIAL_CONNECTIONS_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "expand[]=ownership"
+ ```

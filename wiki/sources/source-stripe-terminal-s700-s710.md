@@ -2,14 +2,33 @@
 title: "Stripe Terminal: Stripe Reader S700/S710"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/readers/stripe-reader-s700-s710"
 raw_files:
+  - "stripe-terminal-readers-stripe-reader-s700-s710-2026-12-29.md"
   - "stripe-terminal-readers-stripe-reader-s700-s710-2026-11-07.md"
   - "stripe-terminal-s700-s710-2025.md"
 tags: [stripe, stripe-terminal, s700, s710, smart-readers, firmware, android]
 ---
+
+## December 29, 2026 · Stripe Reader S700/S710
+
+Stripe Reader S700/S710 app `2.47.4.0` fits long payment amounts on one line, corrects update progress reporting and fixes a splash-screen loading error that could crash the app. The December regional table lists firmware `1.00.09.00` across all listed regions.
+
+- Stripe recommends server-driven integration when the POS runs on a separate device and offline card collection is unnecessary. The reader also supports the JavaScript, iOS, Android and React Native SDKs. Only the S710 lists 4G/LTE.
+- Check installed versions in Diagnostics. Stripe says the Stripe connectivity test must pass for payments and updates. Leave the reader on, idle and connected to power for automatic updates at midnight in its assigned location’s time zone. Missing a required update can prevent payment acceptance.
+- The separate firmware history ends at `1.00.07.00` dated 2026-09-08. Neither capture establishes release dates for firmware `1.00.08.01` or `1.00.09.00`.
+
+The 2026-11-07 regional table listed app `2.46.4.0` and firmware `1.00.08.01` (L108–119). The 2026-12-29 table lists app `2.47.4.0` and firmware `1.00.09.00` with unchanged regional configurations and ROM `2.2.24.1002` (L108–119). The new app entry dated 2026-11-16 documents the amount display, update progress and splash-screen fixes (2026-12-29 L123–128). Integration and update instructions remain unchanged (both captures L12–16, L94–102).
+
+Evidence — [[raw/stripe-terminal-readers-stripe-reader-s700-s710-2026-12-29|Stripe Reader S700/S710, December 29]] · Reader software version L100–119, Changelog L123–128 and Firmware versions L364–380. See Run diagnostics L49–68 and Stripe reader software L94–98 for update checks.
+
+Related — [[stripe]] · [[stripe-terminal]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -73,6 +92,8 @@ Stripe sends software updates automatically when the reader is idle. Leave the r
 The May capture routes software-acceptance users to the [Terminal bundle release notes](https://docs.stripe.com/terminal/fleet/software-acceptance/release-notes.md). November omits that pointer. The two captures leave the status of that separate process unresolved.
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-readers-stripe-reader-s700-s710-2026-12-29|December 29, 2026 · Stripe Reader S700/S710]]
 
 - [[raw/stripe-terminal-readers-stripe-reader-s700-s710-2026-11-07|2026-11-07 reader reference]]
 - [[raw/stripe-terminal-s700-s710-2025|2026-05-01 reader reference]]

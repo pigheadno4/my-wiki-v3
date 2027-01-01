@@ -18,6 +18,8 @@ The 2026-05-13 combined guide describes one subscription with items on different
 
 Each subscription item has its own `current_period_start`/`current_period_end`. The subscription-level period = latest item `current_period_start` + earliest item `current_period_end`.
 
+- [[source-stripe-subscriptions-mixed-interval#July 2025 Basil mixed interval subscriptions|July 2025 Basil mixed interval subscriptions]] — July 2025 Basil release for mixed intervals and its separately attributed older-read period cutoff.
+
 ## Interval Alignment Rules
 
 Every interval must be a multiple of the shortest interval in the subscription.
@@ -35,6 +37,8 @@ Every interval must be a multiple of the shortest interval in the subscription.
 - The May 2026 guide said mixed interval subscriptions could not be created through Checkout Sessions.
 - The May 2026 guide said a customer-portal retention coupon could not be applied to mixed interval subscriptions.
 - The 2026-11-07 base capture is only a Dashboard/API variant index; the current status of these limits is unverified without the variant bodies.
+
+- [[source-stripe-subscriptions-schedules#July 2025 Basil schedule phase duration|July 2025 Basil schedule phase duration]] — See the July 2025 Basil schedule phase duration for the mixed-interval `duration` recommendation, `iterations` deprecation, and request surfaces.
 
 ## Sources
 

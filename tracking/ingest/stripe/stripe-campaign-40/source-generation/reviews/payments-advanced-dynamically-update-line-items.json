@@ -1,0 +1,108 @@
+{
+  "1/grounding.json": [
+    {
+      "text": "To use this feature, make sure your SDK version is `2025-03-31.basil` or later.",
+      "locator": "L36"
+    },
+    {
+      "text": "When updating line items, you must retransmit the entire array of line items.",
+      "locator": "L142"
+    },
+    {
+      "text": "To remove an existing line item, omit the line item’s ID from the retransmitted array.",
+      "locator": "L147"
+    },
+    {
+      "text": "`runServerUpdate` enforces a 20-second timeout for your update function.",
+      "locator": "L175"
+    },
+    {
+      "text": "Check `response.ok` inside your update function and throw on failure so that the `catch` block is reached.",
+      "locator": "L177"
+    }
+  ],
+  "1/receipt.json": {
+    "job_id": "payments-advanced-dynamically-update-line-items",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Dynamically Update Line Items\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-20\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/dynamically-update-line-items\"\nraw_files:\n  - \"stripe-payments-advanced-dynamically-update-line-items-2026-11-07.md\"\n  - \"stripe-checkout-dynamic-line-items-2025.md\"\ntags: [stripe, checkout-sessions, line-items, dynamic-updates, runServerUpdate, beta, subscription, payment-intents]\n---\n\n## November 2026 · payments/advanced/dynamically-update-line-items\n\nThe November 7, 2026 advanced guide demonstrates switching between monthly and yearly subscriptions in an Elements Checkout Session. A Ruby server replaces the full line-item array, and an HTML/JavaScript or React client uses `runServerUpdate` to refresh the Session. Omitting an existing item’s ID removes that item.\n\n- **Server version and Session setup** — `Set up the SDK [Server-side]`, `Update the server SDK [Server-side]` and `Create a Checkout Session [Server-side]`. The guide specifies `2025-03-31.basil` or later. Its Ruby example installs gem `15.1.0` and sets `stripe_version` to `2025-03-31.basil`. The Session creation example uses `ui_mode=elements` and `mode=subscription`.\n- **Server authority** — `Dynamically update line items [Server-side]`. Stripe recommends endpoints tailored to specific customer interactions. Because customers can alter client requests, pass the Session ID and retrieve trusted Session data from Stripe on the server. The Ruby example checks for a missing Session ID, accepts only `monthly` or `yearly`, and selects the corresponding price on the server. It returns HTTP 400 for those validation failures or Stripe errors and 500 for unexpected errors caught during the update.\n- **Full-array updates** — `Dynamically update line items [Server-side]`, lines 142–148. Retransmit the entire `line_items` array. Include an existing item’s `id` to retain it, supply changed fields alongside its `id` to update it, or place its `id` at the desired position to reorder it. Add an item with `price` and `quantity` and no `id`. **Omitting an existing ID removes its item.**\n- **Client refresh and failures** — `Request server updates [Client-side]`, HTML + JS and React. Wrap the update function in `runServerUpdate`. Success refreshes the Session with the new items. The function has 20 seconds to resolve. Check Fetch `response.ok` and throw on HTTP failure because Fetch resolves even for completed 4xx and 5xx responses. Use `try`/`catch` for rejections and timeouts. Separately handle a returned `response.type === 'error'` when Stripe fails to retrieve the updated Session. Stripe recommends recording metrics to diagnose failures.\n- **Payment Intents** — `Use cases` > `Payment Intents API`. Integrations using Payment Intents must track line-item changes manually and adjust the payment amount or create a new PaymentIntent with the adjusted amount.\n\n> [!info] Earlier evidence\n> The sections below retain the 2026-04-21 guide and its original scope. The November update above comes from [a separate URL](https://docs.stripe.com/payments/advanced/dynamically-update-line-items).\n\n## Summary\n\nThe 2026-04-21 full guide demonstrates a subscription interval toggle in Checkout Sessions with `ui_mode: \"elements\"`: the client requests a server update, the server changes the Session's line items, and `runServerUpdate` refreshes the client Session. The 2026-11-07 capture at this URL is only an index for Full page and Embedded form variants. It does not confirm their implementation steps, UI support, mode scope, or current version requirements.\n\n## Dated scope and prerequisites\n\n- The existing source labels this feature beta, but the pinned April guide does not establish a beta gate. That guide says to use `2025-03-31.basil` or later as an SDK version; its Node sample sets `apiVersion: \"2025-03-31.basil\"`. The capture does not identify a server SDK package version by that string. Check the relevant API and SDK compatibility before implementation (old raw lines 23-45).\n- The concrete April Session uses `ui_mode: \"elements\"`, `mode: \"subscription\"`, a Price and quantity in `line_items`, and a `return_url` (old raw lines 47-63). This example demonstrates subscription mode; neither it nor the November variant labels proves payment-mode support.\n- The separate April 20 shipping source describes an `embedded_page` shipping callback and records a dated hosted/embedded line-item limitation. Its UI and `onShippingDetailsChange` callback are distinct from this Elements `runServerUpdate` example. The November “Embedded form” label alone does not resolve that scope (old raw lines 47-63; new raw lines 9-14).\n- For the Payment Intents API, the April guide says to track line-item updates manually and either modify an existing PaymentIntent amount or create a new PaymentIntent with adjusted amounts (old raw lines 19-21). A new Intent is not mandatory in the cited wording.\n\n## Server update and trust boundary\n\nThe April guide recommends action-specific endpoints, such as changing a subscription interval. It warns that client data can be modified; pass a Session ID and retrieve authoritative Session state from Stripe instead of trusting client-passed Session data (old raw lines 65-75). Validate the caller's authority over the target Session.\n\nThe illustrative endpoint checks for a nonempty client-supplied `checkout_session_id` and a `monthly` or `yearly` interval, selects a trusted server-side Price ID, and calls `stripe.checkout.sessions.update(checkout_session_id, { line_items })`. It handles Stripe invalid-request and unexpected errors (old raw lines 93-140). The sample does **not** show the recommended Session retrieval or an ownership/authorization check before updating the named Session. Its `{type: \"success\"}` response therefore proves neither target authorization nor a completed payment or subscription.\n\n- [[raw/stripe-changelog-clover-2025-12-15-update-line-items-2026-11-07]] — 2025-12-15.clover reference. Dated Checkout Session line-item updates and separate dynamic guide.\n\n## Complete line-item array rule\n\nThe April update operation requires retransmitting the entire `line_items` array. Keep an item by its ID; update it by ID plus changed fields; add with `price` and `quantity` but no ID; remove by omitting its ID; reorder by putting its ID at the desired position (old raw lines 143-149).\n\n## Client `runServerUpdate` pattern\n\nThe dated HTML/JS example sends `actions.getSession().id` and the selected interval to its endpoint inside `checkout.runServerUpdate`; React uses `checkoutState.checkout.runServerUpdate` and the checkout ID (old raw lines 170-174, 184-223, 226-287). The method gives the update function 20 seconds; catch rejected promises/timeouts and handle non-OK responses. The samples change the local toggle only after an OK response. A successful response refreshes the client Session object with new line items; it is not payment or subscription completion (old raw lines 174-176, 205-223, 228-230, 260-274).\n\n- [[raw/stripe-js-custom-checkout-run-server-update-2026-11-07]] — November 2026 raw reference — Run server update.\n\n- [[raw/stripe-js-custom-checkout-session-2026-11-07]] — November 2026 raw reference — Read session data.\n\n## Dated use cases\n\nThe April guide illustrates a monthly/yearly subscription price toggle and lists inventory checks on quantity changes, complimentary products at an order threshold, shipping-rate recalculation combined with separate shipping guidance, and tax-rate updates when Stripe Tax is not used (old raw lines 10-17). These examples do not establish November Full page or Embedded form support.\n\n## Related Pages\n\n- [[source-stripe-checkout-custom-shipping-options]] — separate April Embedded Checkout shipping callback and dated line-item limitation\n- [[source-stripe-checkout-dynamic-shipping]] — related dynamic shipping pattern with its own UI scope\n- [[stripe-checkout]] — Checkout concept and dated UI boundaries\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n- [[raw/stripe-payments-advanced-dynamically-update-line-items-2026-11-07|payments/advanced/dynamically-update-line-items · 2026-11-07]]\n\n- [[raw/stripe-checkout-dynamic-line-items-2025|Dynamic line-items full guide, captured 2026-04-21]] — dated Elements subscription example, server update, and client refresh\n\n## Related raw API references\n\n- [[raw/stripe-payments-checkout-dynamically-update-line-items-2026-11-07|Dynamic line-items variant index, captured 2026-11-07]] — navigation only; Full page and Embedded form links\n\n- [[raw/stripe-js-custom-checkout-run-server-update-2026-11-07]] — November 2026 raw reference — Run server update.\n\n- [[raw/stripe-js-custom-checkout-session-2026-11-07]] — November 2026 raw reference — Read session data.\n\n",
+    "quotes": [
+      {
+        "text": "To use this feature, make sure your SDK version is `2025-03-31.basil` or later.",
+        "location": "Update the server SDK [Server-side]"
+      },
+      {
+        "text": "When updating line items, you must retransmit the entire array of line items.",
+        "location": "Dynamically update line items [Server-side]"
+      },
+      {
+        "text": "To remove an existing line item, omit the line item’s ID from the retransmitted array.",
+        "location": "Dynamically update line items [Server-side]"
+      },
+      {
+        "text": "`runServerUpdate` enforces a 20-second timeout for your update function.",
+        "location": "Request server updates [Client-side] > HTML + JS"
+      },
+      {
+        "text": "Check `response.ok` inside your update function and throw on failure so that the `catch` block is reached.",
+        "location": "Request server updates [Client-side] > React"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "payments-advanced-dynamically-update-line-items",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "Sources",
+          "proposed_markdown": "- [[source-stripe-checkout-dynamic-line-items#November 2026 · payments/advanced/dynamically-update-line-items]] — November 7, 2026 advanced Checkout Elements guide covering subscription price changes, full-array line-item updates, removal by ID omission and `runServerUpdate` failure handling.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": [
+            "The separate November 7, 2026 Full page/Embedded form selector provides navigation only. This advanced guide documents an Elements subscription example and does not establish hosted, embedded-form or payment-mode support. The April 2026 guidance retains its original dated scope."
+          ]
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-advanced-dynamically-update-line-items-2026-11-07.md",
+    "raw_sha256": "637aabfe3b411db809c650e7214c06234e0f5fb1e794752b5cba75d76ddd9039",
+    "status": "candidate_ready"
+  },
+  "1/reviewer/call.json": {
+    "kind": "source-review",
+    "model": "gpt-6.3-astra",
+    "job": "payments-advanced-dynamically-update-line-items",
+    "effort": "medium",
+    "prompt_sha256": "ca592c41b1dd9e72ee5b78ce3ba08cb5ca6b8a8a83a74a3990f73f226b8ea794",
+    "start": 1797773929.545503,
+    "end": 1797773951.8845718,
+    "elapsed": 22.33906888961792,
+    "usage": {
+      "input_tokens": 39690,
+      "cached_input_tokens": 11008,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 160,
+      "reasoning_output_tokens": 0
+    },
+    "session_sha256": "fbbf36983e002b0aeb9d0bff7efe7baa7090cc8a0dcbbf10a3dd1baddb769a1a"
+  },
+  "1/reviewer/answer.json": {
+    "job_id": "payments-advanced-dynamically-update-line-items",
+    "attempt": 1,
+    "verdict": "approved",
+    "reason": "The dedicated dynamic line-items source is the correct destination. The November contribution accurately covers the Elements subscription example, server-side validation and trusted pricing, full-array replacement and removal by ID omission, client timeout and failure handling, and manual PaymentIntent adjustments. All five quotes match the pinned guide and their stated sections. The April guidance remains dated, and the separate November selector retains its navigation-only scope. The reciprocal Checkout link resolves to the new section and makes the changed guidance discoverable without extending its documented scope.",
+    "required_changes": [],
+    "review_scope": "full",
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "payments-advanced-dynamically-update-line-items"
+    ]
+  }
+}

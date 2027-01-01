@@ -1,0 +1,52 @@
+{
+  "job_id": "billing-scripts-item-handling",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Billing Scripts for Subscription Invoice Item Handling\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/item-handling\"\nraw_files:\n  - \"stripe-billing-scripts-item-handling-2026-11-07.md\"\ntags: [stripe, billing, scripts, subscription-invoices, pending-updates]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide documents the account-level [[stripe-billing-scripts|recurring item-handling extension]]. Its methods run in order (raw lines 25–33 and 229–235).\n\n1. `beforeItemCreation` chooses whether to create or skip each keyed item.\n2. `filterItems` selects which remaining items to invoice and leaves omitted items pending.\n3. `groupItems` groups selected items across invoices and is skipped for preview invoices.\n\nAn invalid result, exception or timeout defaults to standard functionality for the affected operation. Individual customers and subscriptions cannot have different scripts. `filterItems` excludes one-off invoices with `pending_invoice_items_behavior=include`. Eligible Checkout Sessions creating v1 Subscriptions invoke only `beforeItemCreation`. Sessions with an attached billing cadence or any v2 subscription action invoke none of the item-handling methods (raw lines 19–23 and 58–65).\n\n## Validation and example differences\n\n`beforeItemCreation` and `groupItems` must cover every input key. The cap is four supplementary invoices (raw lines 811–817).\n\n> [!warning] Contradiction\n> The TypeScript type and examples use `doNotCreate` and `invoice`; the type also gives an `other` fallback (raw lines 393–408 and 410–425). The separate validation section lists only `do_not_create` or `invoice` (raw line 816). The capture leaves the exact accepted enum and `other` behavior unresolved.\n>\n> The grouping example asks for exactly one `setsLatestInvoice=true` group (raw lines 220–227), while the output field description permits up to one and creates an empty latest invoice if none is selected (raw line 775). Use the separate descriptions for example and output contract. None establish a tested result.\n\n## Grouping and subscription status\n\nThe guide documents a setting to resolve Subscription status from the latest invoice or from all invoices. For updates using `payment_behavior=pending_if_incomplete`, paying the latest-group invoice applies the update. With the most-recent-invoice setting, additional invoices do not affect Subscription status after application. With the all-invoices setting, the updated Subscription remains `past_due` until every invoice created by the update is paid (raw lines 833–847).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Script execution and extension types.\n- [[stripe-subscriptions-invoices]] — Standard Subscription invoicing.\n- [[stripe-subscriptions-prorations]] — Standard proration behavior.\n- [[source-stripe-subscriptions-pending-updates]] — Pending Subscription update conditions.\n- [[source-stripe-billing-scripts-stripe-authored-invoice-item-creation-and-routing]] — Prebuilt supplementary invoices and related scripts.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-item-handling-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "This extension doesn’t run for preview invoices.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:31"
+    },
+    {
+      "text": "the `beforeItemCreation` method runs.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:62"
+    },
+    {
+      "text": "If no group is set to `true`, an empty invoice is created and used as the latest invoice.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:775"
+    },
+    {
+      "text": "`CreationStrategy` must be one of `do_not_create` or `invoice`.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:816"
+    },
+    {
+      "text": "are applied as soon as the invoice created from the `setsLatestInvoice` group is paid.",
+      "location": "raw/stripe-billing-scripts-item-handling-2026-11-07.md:843"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-scripts-item-handling-source",
+        "target_path": "wiki/concepts/stripe-billing-scripts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Invoice items and prorations",
+        "proposed_markdown": "- [[source-stripe-billing-scripts-item-handling]] — November 2026 methods for item creation, filtering and invoice grouping, with Checkout exclusions and latest-invoice conditions.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-scripts-item-handling-2026-11-07.md",
+  "raw_sha256": "2caf0958657302cc2e757aca43b7b92d8b4eb75b54417b5156bb0f21fd0d4337",
+  "status": "candidate_ready"
+}

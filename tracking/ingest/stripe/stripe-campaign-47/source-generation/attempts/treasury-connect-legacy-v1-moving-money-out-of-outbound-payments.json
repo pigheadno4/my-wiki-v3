@@ -1,0 +1,221 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-payments",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-payments",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments-2026-11-07.md",
+    "raw_sha256": "f39d072ec2e7c263f14d6df1431a328e64580c7283a99e3bfd302cae42fe5f79",
+    "raw_lines": 510,
+    "complete_lines": [
+      1,
+      510
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-money-movement",
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-payments",
+      "source-stripe-api-treasury-outbound-payments",
+      "source-stripe-api-treasury-outbound-payments-create",
+      "source-stripe-api-treasury-outbound-payments-cancel",
+      "source-stripe-api-treasury-outbound-payments-object"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-outbound-payments",
+          "start": 1798261969.249923,
+          "end": 1798262021.8211122,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 52.571189165115356,
+          "bytes": 56484,
+          "usage": {
+            "input_tokens": 26346,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1180,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "1f4bd43e75eec6cd97ba824eee59b0b5d27ec57d8bc9535967a856af7ef87da7",
+          "session_sha256": "abbf5d048c33fa22340e7b99e0e09daabd7b06dcd027ff389e984a780d02fb23",
+          "answer_sha256": "3f0e32341eccb893efcfef08ff3ceb94fbde91716e714cc41e5f09a5d586af7a"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+              "location": "L137"
+            },
+            {
+              "text": "Attempting to send a wire with incomplete fields on the `billing_details.address` results in an error.",
+              "location": "L149"
+            },
+            {
+              "text": "Both financial accounts must be associated with the same platform, but can’t be associated with the same connected account.",
+              "location": "L159"
+            },
+            {
+              "text": "If not provided, the transfer defaults to the `declined` return code.",
+              "location": "L476"
+            }
+          ],
+          "title": "Moving money using OutboundPayment objects in legacy Treasury for platforms v1",
+          "summary": "The November 7, 2026 guide described how legacy Treasury for platforms v1 used `OutboundPayment` to push funds from a financial account to a third party’s external bank account over ACH or wire, or to another financial account on the same platform over the Stripe network. It warned against new v1 integrations and pointed to Treasury for platforms v2 (L5–L15).",
+          "details": "- Creation used `POST /v1/treasury/outbound_payments` with the amount in cents, `usd` as the only supported currency, the funding `financial_account` and either a saved destination or inline destination data. A saved `PaymentMethod` required outbound setup through a `SetupIntent` and the matching Customer ID. A legacy BankAccount attached to the Customer was an alternative. The Customer was optional with inline data (L19–L26, L103–L107).\n- Stripe-network payments required inline `destination_payment_method_data` identifying the receiving financial account and a form-urlencoded request body. Both accounts had to belong to the same platform and different connected accounts. The guide directed transfers within one connected account to `OutboundTransfer` (L157–L173, L184–L191).\n- The guide required collecting the transfer creator’s IP address for risk and compliance. Requests on a user’s behalf set `end_user_details.present=true` and supplied that user’s IP address. For transfers on the requester’s own behalf, the guide advised setting `present=false`. Metadata could only be set at creation (L116–L129, L197–L210).\n- Same-day ACH was a limited preview. Access requests went to treasury-support@stripe.com, and calls containing same-day parameters returned an error until access was granted. Same-business-day arrival depended on successful completion before a linked cutoff whose time the guide did not specify. The US bank account options required `network=ach` and `ach.submission=same_day` (L133–L139).\n- A bank could use different ACH and wire routing numbers. If an unsupported routing number caused a wire creation error, the guide required a new payment method with the bank’s wire routing number (L141–L143).\n- Wires required ACH metadata, the recipient’s name and every billing address field for the receiving account holder. An incomplete address caused an error. The fallback to the primary Stripe account holder’s legal entity when all address fields were omitted applied separately to `OutboundTransfer` wires (L145–L151).\n- NACHA required originators to identify ACH payroll payments explicitly. The guide specified `purpose=payroll` (L153–L155).\n- Creation immediately held funds in a pending Transaction while they remained in the current balance. A `processing` payment could be canceled while `cancelable=true`. Network submission changed that flag to `false`, after which cancellation returned an error. Failure or cancellation voided the pending Transaction and restored the funds (L337–L344, L353–L363, L420–L422).\n- In the ordinary lifecycle, `posted` meant funds had left the account. If delivery subsequently failed, the payment became `returned`. The original Transaction remained posted and a separate `returned_details.transaction` credited the balance (L342–L344, L423–L424).\n- The retrieval example documented a changeable expected arrival date and network tracking details that could appear after cancellation became unavailable. The list query required `financial_account` and allowed status and Customer filters. Webhooks covered creation, status changes, revised arrival dates and tracking updates (L287–L292, L321–L335, L387–L412, L499–L510).\n- For end-to-end testing, the guide recommended a test `SetupIntent`. Direct ACH or wire test tokens still required a Customer ID, but any existing test Customer qualified. Live mode required the Customer attached to the existing PaymentMethod. Other test inputs included bank routing and account numbers or an existing test financial account on the platform (L426–L435).\n- Test creation returned `processing`. The fixture table included returns after posting, while test helpers could move a payment directly from `processing` to `posted`, `failed` or `returned`. The return helper accepted an optional `returned_details.code` in the request body and defaulted to `declined`. The tracking update helper was limited to test objects. Webhooks and subsequent retrieval exposed simulated transitions (L437–L456, L458–L476, L495–L497).",
+          "concept_note": "November 2026 legacy Treasury for platforms v1 implementation guide for third-party outbound payments, network prerequisites, balance changes and test workflows.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-outbound-payments",
+          "start": 1798262021.825973,
+          "end": 1798262067.443085,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 45.617111921310425,
+          "bytes": 60198,
+          "usage": {
+            "input_tokens": 27774,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 169,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "d2e43475ee5db2f3e4463545c3669becfd89ed2e97f6bb3eb48275d22860b84f",
+          "session_sha256": "2a88e5788b1b88543011efb693ff27298adbd3a57240892b8d51b02663acbaa2",
+          "answer_sha256": "04157a26042fec21aa1d0811cce7e8a64ab682ca914b8034ce163199b542cb30"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-payments",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately reflects the complete pinned guide, including its legacy scope, network prerequisites, preview restrictions, wire requirements, payroll compliance, balance effects and distinctions between ordinary and simulated returns. It preserves the test and live Customer requirements. All five quotations match the supplied raw. The reciprocal link uses the approved source destination and concept anchor and accurately describes the guide.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-moving-money-out-of-outbound-payments"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-payments",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Moving money using OutboundPayment objects in legacy Treasury for platforms v1\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-payments\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how legacy Treasury for platforms v1 used `OutboundPayment` to push funds from a financial account to a third party’s external bank account over ACH or wire, or to another financial account on the same platform over the Stripe network. It warned against new v1 integrations and pointed to Treasury for platforms v2 (L5–L15).\n\n## Key takeaways and detail locators\n\n- Creation used `POST /v1/treasury/outbound_payments` with the amount in cents, `usd` as the only supported currency, the funding `financial_account` and either a saved destination or inline destination data. A saved `PaymentMethod` required outbound setup through a `SetupIntent` and the matching Customer ID. A legacy BankAccount attached to the Customer was an alternative. The Customer was optional with inline data (L19–L26, L103–L107).\n- Stripe-network payments required inline `destination_payment_method_data` identifying the receiving financial account and a form-urlencoded request body. Both accounts had to belong to the same platform and different connected accounts. The guide directed transfers within one connected account to `OutboundTransfer` (L157–L173, L184–L191).\n- The guide required collecting the transfer creator’s IP address for risk and compliance. Requests on a user’s behalf set `end_user_details.present=true` and supplied that user’s IP address. For transfers on the requester’s own behalf, the guide advised setting `present=false`. Metadata could only be set at creation (L116–L129, L197–L210).\n- Same-day ACH was a limited preview. Access requests went to treasury-support@stripe.com, and calls containing same-day parameters returned an error until access was granted. Same-business-day arrival depended on successful completion before a linked cutoff whose time the guide did not specify. The US bank account options required `network=ach` and `ach.submission=same_day` (L133–L139).\n- A bank could use different ACH and wire routing numbers. If an unsupported routing number caused a wire creation error, the guide required a new payment method with the bank’s wire routing number (L141–L143).\n- Wires required ACH metadata, the recipient’s name and every billing address field for the receiving account holder. An incomplete address caused an error. The fallback to the primary Stripe account holder’s legal entity when all address fields were omitted applied separately to `OutboundTransfer` wires (L145–L151).\n- NACHA required originators to identify ACH payroll payments explicitly. The guide specified `purpose=payroll` (L153–L155).\n- Creation immediately held funds in a pending Transaction while they remained in the current balance. A `processing` payment could be canceled while `cancelable=true`. Network submission changed that flag to `false`, after which cancellation returned an error. Failure or cancellation voided the pending Transaction and restored the funds (L337–L344, L353–L363, L420–L422).\n- In the ordinary lifecycle, `posted` meant funds had left the account. If delivery subsequently failed, the payment became `returned`. The original Transaction remained posted and a separate `returned_details.transaction` credited the balance (L342–L344, L423–L424).\n- The retrieval example documented a changeable expected arrival date and network tracking details that could appear after cancellation became unavailable. The list query required `financial_account` and allowed status and Customer filters. Webhooks covered creation, status changes, revised arrival dates and tracking updates (L287–L292, L321–L335, L387–L412, L499–L510).\n- For end-to-end testing, the guide recommended a test `SetupIntent`. Direct ACH or wire test tokens still required a Customer ID, but any existing test Customer qualified. Live mode required the Customer attached to the existing PaymentMethod. Other test inputs included bank routing and account numbers or an existing test financial account on the platform (L426–L435).\n- Test creation returned `processing`. The fixture table included returns after posting, while test helpers could move a payment directly from `processing` to `posted`, `failed` or `returned`. The return helper accepted an optional `returned_details.code` in the request body and defaulted to `declined`. The tracking update helper was limited to test objects. Webhooks and subsequent retrieval exposed simulated transitions (L437–L456, L458–L476, L495–L497).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments-2026-11-07|treasury/connect/legacy/v1/moving-money/out-of/outbound-payments · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+            "location": "L137"
+          },
+          {
+            "text": "Attempting to send a wire with incomplete fields on the `billing_details.address` results in an error.",
+            "location": "L149"
+          },
+          {
+            "text": "Both financial accounts must be associated with the same platform, but can’t be associated with the same connected account.",
+            "location": "L159"
+          },
+          {
+            "text": "If not provided, the transfer defaults to the `declined` return code.",
+            "location": "L476"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-payments",
+              "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments]] — November 2026 legacy Treasury for platforms v1 implementation guide for third-party outbound payments, network prerequisites, balance changes and test workflows.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments-2026-11-07.md",
+        "raw_sha256": "f39d072ec2e7c263f14d6df1431a328e64580c7283a99e3bfd302cae42fe5f79",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+          "line": 137
+        },
+        {
+          "text": "Attempting to send a wire with incomplete fields on the `billing_details.address` results in an error.",
+          "line": 149
+        },
+        {
+          "text": "Both financial accounts must be associated with the same platform, but can’t be associated with the same connected account.",
+          "line": 159
+        },
+        {
+          "text": "If not provided, the transfer defaults to the `declined` return code.",
+          "line": 476
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-payments",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-payments",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments-2026-11-07.md",
+        "raw_sha256": "f39d072ec2e7c263f14d6df1431a328e64580c7283a99e3bfd302cae42fe5f79",
+        "complete_lines": [
+          1,
+          510
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-money-movement.md",
+        "concept_sha256": "24d42c18666919ece543eb52ef402092624e2b308cf2dd8876aea0bb29095798",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

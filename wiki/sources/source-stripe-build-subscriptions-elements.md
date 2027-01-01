@@ -2,12 +2,39 @@
 title: "Build a Subscriptions Integration with Elements"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/advanced/build-subscriptions"
 raw_files:
+  - "stripe-payments-advanced-build-subscriptions-2026-12-29.md"
+  - "stripe-payments-advanced-build-subscriptions-2026-11-07.md"
   - "stripe-build-subscriptions-elements-2025.md"
 tags: [stripe, subscriptions, checkout-sessions, payment-intents, elements, entitlements, billing, plan-change, proration, cancel, accounts-v2]
 ---
+
+## December 29, 2026 · Build a subscriptions integration with Elements
+
+The December 29, 2026 web guide shows developers how to create a fixed-price Subscription before collecting payment through Elements and confirming its first PaymentIntent. Stripe recommends Checkout Sessions with the Payment Element for most integrations because the documented Payment Intents path requires more custom code and maintenance.
+
+- Create a Product and recurring Price for each plan. The Product examples require `tax_code` for Managed Payments and make it optional otherwise. Confirm whether the business collects sales tax, VAT or GST before omitting `automatic_tax[enabled]=true` from Subscription creation. Stripe Tax returns zero without an active registration in the customer’s jurisdiction (lines 68–74, 99–115, 307–315).
+- Save the customer record ID and use `customer` for Customers v1 or `customer_account` for a customer-configured Account. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants need a preview API version. `2026-04-22.preview` is the example. The Account example requests `configuration.customer.capabilities.automatic_indirect_tax` without establishing that Stripe granted it (lines 231–284, 363–387).
+- The server creates the Subscription with `payment_behavior=default_incomplete`, expands `latest_invoice.confirmation_secret` and returns `subscription.latest_invoice.confirmation_secret.client_secret`. Flexible billing requires API `2025-06-30.basil` or later. With `payment_settings[save_default_payment_method]=on_subscription`, a successful payment saves the method as the subscription default. A multi-currency Price uses its default currency unless the request specifies another supported currency (lines 355–389).
+- Load Stripe.js directly from `js.stripe.com` without bundling or self-hosting it. Initialize `stripe.elements` with the invoice secret and call `stripe.confirmPayment` with a `return_url`. The Payment Element handles required authentication. Checkout Sessions instead initializes Checkout with the Session secret and uses `actions.confirm()` in HTML or `checkout.confirm()` in React (lines 9, 1235–1241, 1271–1319).
+- Verify webhook signatures. Handle `invoice.paid` for provisioning or renewal and `invoice.payment_failed` for payment recovery. Track `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted` to synchronize status and product access. Store the product, subscription and customer identifiers and subscription status (lines 1393–1405, 1477–1487).
+
+> [!warning] Contradiction
+> The guide describes the awaiting-payment Subscription as `inactive` at line 391, but the creation instructions and both response examples use `incomplete` (lines 355, 802, 1219). It also equates `active` with payment at line 1483. Delayed methods can still be `processing` and later fail. Check payment success as well as subscription status and product before granting paid access. A redirect or creation event alone cannot establish payment (lines 1335–1384, 1479–1485, 1550–1556).
+
+- On `customer.subscription.deleted`, revoke access and remove the stored subscription ID. A set `request.id` identifies cancellation by your API request. Skip handling already completed during that request. A null value indicates automatic cancellation under subscription settings. A canceled subscription cannot be reactivated. Collect updated billing information, update the default payment method and create a new subscription on the existing customer record (lines 1403, 1526–1540).
+- The optional plan change updates the existing item with a new Price and triggers `customer.subscription.updated`. An invoice preview can show possible prorations. The business must disclose Stripe’s use of Elements interaction data, including cookies and IP addresses, and obtain necessary rights and consents (lines 1564–1622, 1684–1748, 1844–1846).
+
+On November 7, 2026, the page described recurring payments with Elements and linked to the Checkout Sessions API and Payment Intents API web variants without implementation instructions or a recommendation (lines 5–14). On December 29, 2026, the same purpose remains, but the page recommends Checkout Sessions for most integrations and supplies a fixed-price Payment Intents walkthrough covering customer models, conditional tax setup, first-payment confirmation, webhooks, cancellation and disclosures (lines 5–33, 231–246, 307–389, 1271–1384, 1393–1540, 1844–1846). Developers can now identify the relevant secret and confirmation call from this capture. The change establishes neither a new API default nor a rollout, deprecation or removal of either variant.
+
+Evidence — [[raw/stripe-payments-advanced-build-subscriptions-2026-12-29|Build a subscriptions integration with Elements, December 29]] · December 29, 2026 lines 9–33 for API choice and scope, 68–195 for pricing, 198–315 for customer models and tax, 317–391 and 802–1219 for Subscription creation and response states, 1227–1391 for Elements confirmation and return status, 1393–1540 for webhooks, access and cancellation, 1542–1562 for payment tests, 1564–1842 for plan changes, proration previews and payment method display, and 1844–1846 for disclosures.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -51,13 +78,13 @@ if (loadActionsResult.type === "success") {
 }
 ```
 
-The April React variant instead uses `CheckoutElementsProvider` and `useCheckout()` from `@stripe/react-stripe-js/checkout`, with `checkoutState.checkout.confirm()` (old lines 467–518, 620–660). These are Checkout calls, not the Payment Intents `stripe.confirmPayment()` call.
+The April React variant instead uses `CheckoutElementsProvider` and `useCheckout()` from `@stripe/react-stripe-js/checkout`, with `checkoutState.checkout.confirm()` (old lines 467–518, 620–660). These are Checkout calls, not the Payment Intents `stripe.confirmPayment()` call. See [[source-stripe-billing-subscriptions-build-subscriptions-elements-checkout-sessions]] for the November Elements with Checkout Sessions example using `useCheckoutElements()`.
 
 ## Payment Intents Path — April 2026 Capture
 
 After the customer chooses a Price, the server creates a subscription with `payment_behavior: "default_incomplete"`, `save_default_payment_method: "on_subscription"`, and an expanded `latest_invoice.confirmation_secret` (old lines 1465–1558). The guide's `billing_mode: { type: "flexible" }` sample says that feature needs API version `2025-06-30.basil` or later (old lines 1503–1509). Its response examples show `status: "incomplete"` before the first payment (old lines 1563–1972, 1975–2383); creating that subscription is **not** proof of paid access.
 
-The client passes the invoice PaymentIntent secret to `stripe.elements({ clientSecret })`, mounts a Payment Element, and calls `stripe.confirmPayment({ elements, confirmParams: { return_url } })` (old lines 2385–2492). The return flow checks the PaymentIntent status: `succeeded`, `processing`, or `requires_payment_method` require different customer messages and follow-up (old lines 2494–2551). A redirect, created Subscription, or `processing` state alone does not establish settled payment or access.
+The client passes the invoice PaymentIntent secret to `stripe.elements({ clientSecret })`, mounts a Payment Element, and calls `stripe.confirmPayment({ elements, confirmParams: { return_url } })` (old lines 2385–2492). The return flow checks the PaymentIntent status: `succeeded`, `processing`, or `requires_payment_method` require different customer messages and follow-up (old lines 2494–2551). A redirect, created Subscription, or `processing` state alone does not establish settled payment or access. See [[source-stripe-billing-subscriptions-build-subscriptions-elements-paymentintents]] for the separate November Elements with Payment Intents example and dated Customer model scope.
 
 ## Provisioning, Changes, and Cancellation
 
@@ -88,5 +115,9 @@ The April capture provides card, BECS, and SEPA sandbox test values, including a
 - [[raw/stripe-payments-advanced-build-subscriptions-2026-11-07|2026-11-07 variant index only]] — names the Checkout Sessions and Payment Intents URLs; contains no variant-body payment instructions
 
 ## Raw Sources
+
+- [[raw/stripe-payments-advanced-build-subscriptions-2026-12-29|December 29, 2026 · Build a subscriptions integration with Elements]]
+
+- [[raw/stripe-payments-advanced-build-subscriptions-2026-11-07|Previous capture for comparison]]
 
 - [[raw/stripe-build-subscriptions-elements-2025|Full two-variant guide, fetched 2026-04-21]] — dated factual evidence for the flows above

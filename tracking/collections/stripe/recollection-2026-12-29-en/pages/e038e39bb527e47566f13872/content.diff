@@ -1,0 +1,135 @@
+--- raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-account-management-connected-accounts-2026-12-29.md
+@@ -16,7 +16,7 @@
+ 
+ Before you create connected accounts in live mode for your Treasury for platforms integration, we recommend you first create test connected accounts in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes) environment. Test connected accounts can’t receive or send real money and can’t be used in live mode, but are otherwise identical in configuration and functionality.
+ 
+-## Checking current connected account types
++## Check current connected account types 
+ 
+ If your platform already has a Connect integration with connected accounts but are unsure of their type, you can use the Dashboard or API to retrieve this information.
+ 
+@@ -35,7 +35,7 @@
+   "object": "list",
+   "data": [
+     {
+-      "id": "acct_1KUbgB2E0Hr5XQiY",
++      "id": "{{CONNECTED_ACCOUNT_ID}}",
+       "object": "account",
+       "controller": {
+         "type": "application",
+@@ -97,7 +97,7 @@
+ 
+ ```json
+ {
+-  "id": "acct_1234",
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
+   "object": "account",
+   "capabilities": {
+     "card_issuing": "inactive", // Should be requested only for Stripe Issuing users.
+@@ -115,7 +115,7 @@
+ If you already have a connected account with `card_payments` enabled, use `POST /v1/accounts/{{CONNECTED_ACCOUNT_ID}}` to update the account with the associated ID with a request for the `treasury` capability. The following request updates a connected account with a request for the `treasury` capability, and includes the optional capabilities of `card_issuing` and `us_bank_account_ach_payments`:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "capabilities[treasury][requested]=true" \
+   -d "capabilities[card_issuing][requested]=true" \
+@@ -133,7 +133,7 @@
+ If you create a test `Account` object and want to bypass onboarding requirements to test functionality, use `POST /v1/accounts/{{CONNECTED_ACCOUNT_ID}}` to [provide test values](https://docs.stripe.com/connect/testing-verification.md) that fulfill all the requirements. The following request uses a previously created connected account to apply the required account details.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "tos_acceptance[date]=1547923073" \
+   -d "tos_acceptance[ip]=172.18.80.19" \
+@@ -152,7 +152,7 @@
+   -d "individual[last_name]=Rosen"
+ ```
+ 
+-### Using hosted onboarding
++### Use hosted onboarding 
+ 
+ Use Connect Onboarding to efficiently collect required information. That offloads the verification complexity from your platform to Stripe and collects the terms of the service agreement. Alternatively, you can write your own API requests for initial integration, but must monitor for changes to compliance requirements to keep your onboarding workflow current. Learn how to [create connected accounts](https://docs.stripe.com/connect/interactive-platform-guide.md?connect-charge-type=direct&connect-loss-liability-owner=platform) that work with Treasury for platforms.
+ 
+@@ -165,7 +165,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_links \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   --data-urlencode "refresh_url=https://example.com/reauth" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d type=account_onboarding
+@@ -182,20 +182,20 @@
+ }
+ ```
+ 
+-### Using embedded onboarding
++### Use embedded onboarding 
+ 
+ Embedded onboarding is a themeable onboarding UI with limited Stripe branding. It gives you more UX control than Stripe’s hosted onboarding solution. With embedded onboarding, you get a customized onboarding flow without the complexity and maintenance associated with updating your onboarding integration as compliance requirements change.
+ 
+ Your platform embeds the [Account onboarding component](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md) in your application, and your connected accounts interact with the embedded component without leaving your application. Embedded onboarding uses the [Accounts API](https://docs.stripe.com/api/accounts.md) to read the requirements and generate an onboarding form with robust data validation that’s localized for all Stripe-supported countries.
+ 
+-### Using custom onboarding
++### Use custom onboarding 
+ 
+ If you prefer to build custom onboarding for your users, use `POST /v1/accounts/{{CONNECTED_ACCOUNT_ID}}` and `POST /v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons/{{PERSON_ID}}` to update the relevant `Account` and `Person` objects with the required information.
+ 
+ You must also confirm that the connected account owner has read and agreed to the [Treasury for platforms Agreement](https://stripe.com/treasury-connect-account/legal). See [Handling verification with the API](https://docs.stripe.com/connect/handling-api-verification.md) for additional details on fulfilling onboarding requirements.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "company[name]=Homebox" \
+   -d "company[address][line1]=123 Market St." \
+@@ -211,43 +211,8 @@
+ 
+ | Entity type | At onboarding |
+ | --- | --- |
+-| Individual, Sole proprietorship | Entity details:
+-- Business names (customer facing and legal)
+-- Legal entity type
+-- Business address
+-- Business phone number
+-- Product or service description
+-- Industry or Merchant category code
+-- Tax ID Number (SSN, ITIN, or EIN)
+-- Treasury for platforms TOS acceptance
+-- Stripe TOS acceptance
+-Owner details:
+-- Legal name
+-- Date of birth
+-- Email address
+-- Residential address
+-- Full SSN, or ID document scan for non-US persons or if SSN can’t be verified
+-- Title
+-- Phone number |
+-| Companies (LLCs, corporations, non-profits, partnerships, and so on) | Entity details:
+-- Business names (customer facing and legal)
+-- Legal entity type
+-- Business address
+-- Business phone number
+-- Product or service description
+-- Industry or Merchant category code
+-- Tax ID Number (EIN)
+-- Treasury for platforms TOS acceptance
+-- Stripe TOS acceptance
+-Owner/representative details:
+-- Legal name
+-- Date of birth
+-- Email address
+-- Residential address
+-- Phone number
+-- Title
+-- Percent ownership of company
+-- Full SSN, or ID document scan for non-US persons or if SSN can’t be verified |
++| Individual, Sole proprietorship | Entity details: - Business names (customer facing and legal) - Legal entity type - Business address - Business phone number - Product or service description - Industry or Merchant category code - Tax ID Number (SSN, ITIN, or EIN) - Treasury for platforms TOS acceptance - Stripe TOS acceptance Owner details: - Legal name - Date of birth - Email address - Residential address - Full SSN, or ID document scan for non-US persons or if SSN can’t be verified - Title - Phone number |
++| Companies (LLCs, corporations, non-profits, partnerships, and so on) | Entity details: - Business names (customer facing and legal) - Legal entity type - Business address - Business phone number - Product or service description - Industry or Merchant category code - Tax ID Number (EIN) - Treasury for platforms TOS acceptance - Stripe TOS acceptance Owner/representative details: - Legal name - Date of birth - Email address - Residential address - Phone number - Title - Percent ownership of company - Full SSN, or ID document scan for non-US persons or if SSN can’t be verified |
+ 
+ ### Completion
+ 

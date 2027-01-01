@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4276",
+    "stage": "source",
+    "raw_sha256": "16c67450565623f555f43204e24dc1b201c00e2876851e434550cc4a8f9f4106",
+    "result_sha256": "4aafaa0e9df21d329956c4680c026baee11485a8f552f8fe2743dec2c3dabdd2",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4276",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-rules-disputes.md",
+    "canonical_url": "https://docs.stripe.com/radar/rules/disputes",
+    "raw_path": "raw/stripe-radar-rules-disputes-2026-12-29.md",
+    "raw_sha256": "16c67450565623f555f43204e24dc1b201c00e2876851e434550cc4a8f9f4106",
+    "concept": "stripe-radar",
+    "source_baseline": "b0cc1880e9a5739c832bc2b0f63a4eb091f0fed0cae150f0f94db8186ffaa280",
+    "concept_baseline": "e1fe73718babd385e529774b138ed9b6250fca6f142a873742242ea4c12e5c20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4276",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Dispute Resolution Rules\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/rules/disputes\"\nraw_files:\n  - \"stripe-radar-rules-disputes-2026-12-29.md\"\n  - \"stripe-radar-rules-disputes-2026-11-07.md\"\n  - \"stripe-radar-rules-disputes-2026.md\"\ntags: [stripe, radar, rules, disputes, dispute-resolution, dispute-prevention]\n---\n\n## December 29, 2026 · Dispute resolution rules\n\nStripe Radar automatically refunds an incoming dispute if it matches any configured dispute resolution rule. You can write these rules if your plan supports dispute prevention.\n\n- Use `Resolve dispute if {condition}`. The December example includes disputes of exactly 10 USD.\n- `amount_in_xyz` converts the disputed amount, which can differ from the payment amount, into a supported currency. Decimal currencies use base units such as dollars. `currency` identifies the customer's payment currency by its three-letter ISO code.\n- `card_brand` supports `visa` and `mc`, but `network_reason_code` supports only Visa dispute codes. For Connect destination charges with `on_behalf_of` set, that account takes precedence for `account`.\n\nOn 2026-11-07, the USD 10 example used `<=` in the rule but `<` in the condition breakdown. On 2026-12-29, both use `<=`, consistent with the prose in both captures (lines 17–22). The `currency` description changed from “3-digit” to “three-letter ISO” (both line 37). The dispute prevention links moved from `prevention-preview.md` to `prevention.md` (both lines 9 and 45). Plan support and automatic resolution on any match stayed the same (both line 9). These edits establish no change in runtime behavior or availability.\n\nEvidence — [[raw/stripe-radar-rules-disputes-2026-12-29|Dispute resolution rules, December 29]] · 2026-12-29 line 9 for eligibility and matching, Rule structure lines 13–24 for the inclusive example, and Supported attributes lines 32–40 for field limits and conversion currencies.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nA merchant configures dispute resolution rules in [[stripe-radar|Radar]]. Radar evaluates each incoming dispute and automatically resolves it by refund if any configured rule matches. These rules share the transaction rule syntax and use a dispute-specific attribute set.\n\n## Eligibility and Enrollment\n\n- **2026-05-10 rules guide** — Merchants using Stripe Radar or Radar for Fraud Teams could write resolution rules after signing up for dispute prevention.\n- **2026-11-07 rules guide** — Merchants can write these rules if their [plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports [dispute prevention](https://docs.stripe.com/disputes/prevention-preview.md). The capture leaves the tier mapping open. The separately captured November [Dispute prevention preview](https://docs.stripe.com/disputes/prevention-preview) directs merchants to sign up in [Dispute settings](https://dashboard.stripe.com/settings/disputes).\n\n## Rule Structure\n\n```\nResolve dispute if {condition}\n```\n\nThe action is always `Resolve dispute`. See [[source-stripe-radar-rules-reference|Rules reference]] for the shared syntax.\n\n> [!warning] USD 10 example in both captures\n> The May and November guides describe a disputed amount of 10 USD or less and show `Resolve dispute if :amount_in_usd: <= 10.00`. The explanation below the example gives `:amount_in_usd: < 10.00`. The guides therefore give conflicting conditions at exactly 10 USD.\n\n## Dispute-Specific Attributes\n\n| Attribute | Type | Notes |\n| --- | --- | --- |\n| `amount_in_xyz` | Numeric | Converts the disputed amount, which can differ from the payment amount, to the specified supported currency. For decimal currencies, use base units such as dollars instead of cents. |\n| `card_brand` | String (case-insensitive) | `visa` or `mc` only |\n| `card_bin` | String (case-insensitive) | First 6 digits of card |\n| `card_country` | Country (case-insensitive) | Two-letter code of the card's issuing country |\n| `currency` | String (case-insensitive) | Three-character code for the currency in which the customer paid |\n| `is_fraudulent` | Boolean | `true` for a dispute filed as fraudulent. `false` covers non-fraud disputes, such as product not received, product unacceptable or subscription canceled. |\n| `network_reason_code` | String (case-insensitive) | Visa dispute network reason codes only in both captures |\n| `statement_descriptor` | String (case-insensitive) | Statement descriptor on payment |\n| `account` | String (case-sensitive) | Connect account on whose behalf a destination or `on_behalf_of` charge is made. If a destination charge sets `on_behalf_of`, that account takes precedence. |\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with dispute resolution rules)\n- [[source-stripe-disputes-prevention]] — dispute prevention overview (RDR/Ethoca)\n- [[source-stripe-radar-rules]] — transaction rule structure\n- [[source-stripe-radar-rules-reference]] — shared Radar rule syntax\n\n## Raw Sources\n\n- [[raw/stripe-radar-rules-disputes-2026-12-29|December 29, 2026 · Dispute resolution rules]]\n\n- [[raw/stripe-radar-rules-disputes-2026-11-07|2026-11-07 Stripe dispute resolution rules]] — full capture with the plan-support condition, incoming dispute handling and attribute scope\n- [[stripe-radar-rules-disputes-2026]] — verbatim dispute resolution rules reference\n",
+    "quotes": [
+      {
+        "text": "If a dispute matches the criteria for any rule, we automatically resolve it.",
+        "location": "L9"
+      },
+      {
+        "text": "The *condition* is `:amount_in_usd: <= 10.00`",
+        "location": "L22"
+      },
+      {
+        "text": "The three-letter ISO currency code representing the currency in which the customer paid for the transaction.",
+        "location": "L37"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4276-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-rules-disputes#December 29, 2026 · Dispute resolution rules|Dispute resolution rules]] — Stripe Radar dispute resolution rules, plan eligibility, automatic refunds and the December 2026 clarification that the example includes exactly 10 USD",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-rules-disputes-2026-12-29.md",
+    "raw_sha256": "16c67450565623f555f43204e24dc1b201c00e2876851e434550cc4a8f9f4106",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4276",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the plan prerequisite, automatic refunds on any matching rule, disputed-amount units, card and network restrictions, and Connect account precedence. The chapter and both standalone answers accurately describe the December correction to the inclusive USD 10 example, the currency description and the prevention link changes without inferring a rollout or execution change. All three quotes match their cited lines. The reciprocal route accurately identifies the dated chapter and clarification. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4276-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:11:29+00:00",
+    "job": "S4276",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2839792a6e637b8786838db844dbccfec7fa800a56c50e97871c3f91b954a384",
+    "deadline": 165,
+    "bytes": 40566,
+    "thread_sha256": "0d9318e594345f820efabbda8c3a36c99f661b4f98fe6042922425948839f77c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18260,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:56+00:00",
+    "elapsed": 26.61916616698727,
+    "answer": "3a7cbe06219109e172f51fd3c84a18ce25145ba6ace9127ba68f5e8ef58f5248"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:11:29+00:00",
+    "job": "S4276",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2839792a6e637b8786838db844dbccfec7fa800a56c50e97871c3f91b954a384",
+    "deadline": 165,
+    "bytes": 40566,
+    "thread_sha256": "0d9318e594345f820efabbda8c3a36c99f661b4f98fe6042922425948839f77c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18260,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:56+00:00",
+    "elapsed": 26.61916616698727,
+    "answer": "3a7cbe06219109e172f51fd3c84a18ce25145ba6ace9127ba68f5e8ef58f5248"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "If a dispute matches the criteria for any rule, we automatically resolve it."
+      },
+      {
+        "line": 22,
+        "text": "The *condition* is `:amount_in_usd: <= 10.00`"
+      },
+      {
+        "line": 37,
+        "text": "The three-letter ISO currency code representing the currency in which the customer paid for the transaction."
+      }
+    ],
+    "summary": "Stripe Radar automatically refunds an incoming dispute if it matches any configured dispute resolution rule. You can write these rules if your plan supports dispute prevention.",
+    "details": "- Use `Resolve dispute if {condition}`. The December example includes disputes of exactly 10 USD.\n- `amount_in_xyz` converts the disputed amount, which can differ from the payment amount, into a supported currency. Decimal currencies use base units such as dollars. `currency` identifies the customer's payment currency by its three-letter ISO code.\n- `card_brand` supports `visa` and `mc`, but `network_reason_code` supports only Visa dispute codes. For Connect destination charges with `on_behalf_of` set, that account takes precedence for `account`.",
+    "change": "On 2026-11-07, the USD 10 example used `<=` in the rule but `<` in the condition breakdown. On 2026-12-29, both use `<=`, consistent with the prose in both captures (lines 17–22). The `currency` description changed from “3-digit” to “three-letter ISO” (both line 37). The dispute prevention links moved from `prevention-preview.md` to `prevention.md` (both lines 9 and 45). Plan support and automatic resolution on any match stayed the same (both line 9). These edits establish no change in runtime behavior or availability.",
+    "locator": "2026-12-29 line 9 for eligibility and matching, Rule structure lines 13–24 for the inclusive example, and Supported attributes lines 32–40 for field limits and conversion currencies.",
+    "caption": "Stripe Radar dispute resolution rules, plan eligibility, automatic refunds and the December 2026 clarification that the example includes exactly 10 USD",
+    "definition": "",
+    "answers": [
+      "If your plan supports dispute prevention, write `Resolve dispute if {condition}` to have Stripe Radar automatically refund each incoming dispute that matches any rule. The 2026-12-29 example includes exactly 10 USD (lines 9 and 17–24). Use the disputed amount in supported currency units such as dollars, which can differ from the original payment amount. `currency` is the three-letter ISO code for the customer's payment currency. `card_brand` accepts `visa` or `mc`, while `network_reason_code` supports only Visa dispute codes. For Connect destination charges, a specified `on_behalf_of` takes precedence for `account` (lines 32–39).",
+      "On 2026-11-07, the example said 10 USD or less and showed `<= 10.00`, but its breakdown used `< 10.00` (lines 17–22). On 2026-12-29, the breakdown also uses `<= 10.00`, explicitly including exactly 10 USD (lines 17–22). The payment `currency` description changed from “3-digit” to “three-letter ISO” and the prevention links moved from `prevention-preview.md` to `prevention.md` (2026-11-07 and 2026-12-29, lines 9, 37 and 45). Both guides require plan support for dispute prevention and describe automatic refunds when any rule matches (line 9 in each). The documentation edits do not establish a rollout or a change in rule execution."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:10:59+00:00",
+    "job": "S4276",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fdd27a2e08f07f4c97832494349631f8f173f4e822b98fdeaaf34e51bd6412cc",
+    "deadline": 165,
+    "bytes": 35202,
+    "thread_sha256": "f7688fa30ff73b8a57233ac6484ab123328a19abff3cd94643e71a7fc9919ef9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16789,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 762,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:29+00:00",
+    "elapsed": 29.931326624937356,
+    "answer": "b023e3cad5720af2419ce66fe8ab11f277d43737c166d6ed85cb0b1303446397"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:10:59+00:00",
+    "job": "S4276",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fdd27a2e08f07f4c97832494349631f8f173f4e822b98fdeaaf34e51bd6412cc",
+    "deadline": 165,
+    "bytes": 35202,
+    "thread_sha256": "f7688fa30ff73b8a57233ac6484ab123328a19abff3cd94643e71a7fc9919ef9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16789,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 762,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:29+00:00",
+    "elapsed": 29.931326624937356,
+    "answer": "b023e3cad5720af2419ce66fe8ab11f277d43737c166d6ed85cb0b1303446397"
+  },
+  "source/approved.json": {
+    "job": "S4276",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4276",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Dispute Resolution Rules\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/rules/disputes\"\nraw_files:\n  - \"stripe-radar-rules-disputes-2026-12-29.md\"\n  - \"stripe-radar-rules-disputes-2026-11-07.md\"\n  - \"stripe-radar-rules-disputes-2026.md\"\ntags: [stripe, radar, rules, disputes, dispute-resolution, dispute-prevention]\n---\n\n## December 29, 2026 · Dispute resolution rules\n\nStripe Radar automatically refunds an incoming dispute if it matches any configured dispute resolution rule. You can write these rules if your plan supports dispute prevention.\n\n- Use `Resolve dispute if {condition}`. The December example includes disputes of exactly 10 USD.\n- `amount_in_xyz` converts the disputed amount, which can differ from the payment amount, into a supported currency. Decimal currencies use base units such as dollars. `currency` identifies the customer's payment currency by its three-letter ISO code.\n- `card_brand` supports `visa` and `mc`, but `network_reason_code` supports only Visa dispute codes. For Connect destination charges with `on_behalf_of` set, that account takes precedence for `account`.\n\nOn 2026-11-07, the USD 10 example used `<=` in the rule but `<` in the condition breakdown. On 2026-12-29, both use `<=`, consistent with the prose in both captures (lines 17–22). The `currency` description changed from “3-digit” to “three-letter ISO” (both line 37). The dispute prevention links moved from `prevention-preview.md` to `prevention.md` (both lines 9 and 45). Plan support and automatic resolution on any match stayed the same (both line 9). These edits establish no change in runtime behavior or availability.\n\nEvidence — [[raw/stripe-radar-rules-disputes-2026-12-29|Dispute resolution rules, December 29]] · 2026-12-29 line 9 for eligibility and matching, Rule structure lines 13–24 for the inclusive example, and Supported attributes lines 32–40 for field limits and conversion currencies.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nA merchant configures dispute resolution rules in [[stripe-radar|Radar]]. Radar evaluates each incoming dispute and automatically resolves it by refund if any configured rule matches. These rules share the transaction rule syntax and use a dispute-specific attribute set.\n\n## Eligibility and Enrollment\n\n- **2026-05-10 rules guide** — Merchants using Stripe Radar or Radar for Fraud Teams could write resolution rules after signing up for dispute prevention.\n- **2026-11-07 rules guide** — Merchants can write these rules if their [plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports [dispute prevention](https://docs.stripe.com/disputes/prevention-preview.md). The capture leaves the tier mapping open. The separately captured November [Dispute prevention preview](https://docs.stripe.com/disputes/prevention-preview) directs merchants to sign up in [Dispute settings](https://dashboard.stripe.com/settings/disputes).\n\n## Rule Structure\n\n```\nResolve dispute if {condition}\n```\n\nThe action is always `Resolve dispute`. See [[source-stripe-radar-rules-reference|Rules reference]] for the shared syntax.\n\n> [!warning] USD 10 example in both captures\n> The May and November guides describe a disputed amount of 10 USD or less and show `Resolve dispute if :amount_in_usd: <= 10.00`. The explanation below the example gives `:amount_in_usd: < 10.00`. The guides therefore give conflicting conditions at exactly 10 USD.\n\n## Dispute-Specific Attributes\n\n| Attribute | Type | Notes |\n| --- | --- | --- |\n| `amount_in_xyz` | Numeric | Converts the disputed amount, which can differ from the payment amount, to the specified supported currency. For decimal currencies, use base units such as dollars instead of cents. |\n| `card_brand` | String (case-insensitive) | `visa` or `mc` only |\n| `card_bin` | String (case-insensitive) | First 6 digits of card |\n| `card_country` | Country (case-insensitive) | Two-letter code of the card's issuing country |\n| `currency` | String (case-insensitive) | Three-character code for the currency in which the customer paid |\n| `is_fraudulent` | Boolean | `true` for a dispute filed as fraudulent. `false` covers non-fraud disputes, such as product not received, product unacceptable or subscription canceled. |\n| `network_reason_code` | String (case-insensitive) | Visa dispute network reason codes only in both captures |\n| `statement_descriptor` | String (case-insensitive) | Statement descriptor on payment |\n| `account` | String (case-sensitive) | Connect account on whose behalf a destination or `on_behalf_of` charge is made. If a destination charge sets `on_behalf_of`, that account takes precedence. |\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with dispute resolution rules)\n- [[source-stripe-disputes-prevention]] — dispute prevention overview (RDR/Ethoca)\n- [[source-stripe-radar-rules]] — transaction rule structure\n- [[source-stripe-radar-rules-reference]] — shared Radar rule syntax\n\n## Raw Sources\n\n- [[raw/stripe-radar-rules-disputes-2026-12-29|December 29, 2026 · Dispute resolution rules]]\n\n- [[raw/stripe-radar-rules-disputes-2026-11-07|2026-11-07 Stripe dispute resolution rules]] — full capture with the plan-support condition, incoming dispute handling and attribute scope\n- [[stripe-radar-rules-disputes-2026]] — verbatim dispute resolution rules reference\n",
+      "quotes": [
+        {
+          "text": "If a dispute matches the criteria for any rule, we automatically resolve it.",
+          "location": "L9"
+        },
+        {
+          "text": "The *condition* is `:amount_in_usd: <= 10.00`",
+          "location": "L22"
+        },
+        {
+          "text": "The three-letter ISO currency code representing the currency in which the customer paid for the transaction.",
+          "location": "L37"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4276-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-rules-disputes#December 29, 2026 · Dispute resolution rules|Dispute resolution rules]] — Stripe Radar dispute resolution rules, plan eligibility, automatic refunds and the December 2026 clarification that the example includes exactly 10 USD",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-rules-disputes-2026-12-29.md",
+      "raw_sha256": "16c67450565623f555f43204e24dc1b201c00e2876851e434550cc4a8f9f4106",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "If a dispute matches the criteria for any rule, we automatically resolve it."
+        },
+        {
+          "line": 22,
+          "text": "The *condition* is `:amount_in_usd: <= 10.00`"
+        },
+        {
+          "line": 37,
+          "text": "The three-letter ISO currency code representing the currency in which the customer paid for the transaction."
+        }
+      ],
+      "summary": "Stripe Radar automatically refunds an incoming dispute if it matches any configured dispute resolution rule. You can write these rules if your plan supports dispute prevention.",
+      "details": "- Use `Resolve dispute if {condition}`. The December example includes disputes of exactly 10 USD.\n- `amount_in_xyz` converts the disputed amount, which can differ from the payment amount, into a supported currency. Decimal currencies use base units such as dollars. `currency` identifies the customer's payment currency by its three-letter ISO code.\n- `card_brand` supports `visa` and `mc`, but `network_reason_code` supports only Visa dispute codes. For Connect destination charges with `on_behalf_of` set, that account takes precedence for `account`.",
+      "change": "On 2026-11-07, the USD 10 example used `<=` in the rule but `<` in the condition breakdown. On 2026-12-29, both use `<=`, consistent with the prose in both captures (lines 17–22). The `currency` description changed from “3-digit” to “three-letter ISO” (both line 37). The dispute prevention links moved from `prevention-preview.md` to `prevention.md` (both lines 9 and 45). Plan support and automatic resolution on any match stayed the same (both line 9). These edits establish no change in runtime behavior or availability.",
+      "locator": "2026-12-29 line 9 for eligibility and matching, Rule structure lines 13–24 for the inclusive example, and Supported attributes lines 32–40 for field limits and conversion currencies.",
+      "caption": "Stripe Radar dispute resolution rules, plan eligibility, automatic refunds and the December 2026 clarification that the example includes exactly 10 USD",
+      "definition": "",
+      "answers": [
+        "If your plan supports dispute prevention, write `Resolve dispute if {condition}` to have Stripe Radar automatically refund each incoming dispute that matches any rule. The 2026-12-29 example includes exactly 10 USD (lines 9 and 17–24). Use the disputed amount in supported currency units such as dollars, which can differ from the original payment amount. `currency` is the three-letter ISO code for the customer's payment currency. `card_brand` accepts `visa` or `mc`, while `network_reason_code` supports only Visa dispute codes. For Connect destination charges, a specified `on_behalf_of` takes precedence for `account` (lines 32–39).",
+        "On 2026-11-07, the example said 10 USD or less and showed `<= 10.00`, but its breakdown used `< 10.00` (lines 17–22). On 2026-12-29, the breakdown also uses `<= 10.00`, explicitly including exactly 10 USD (lines 17–22). The payment `currency` description changed from “3-digit” to “three-letter ISO” and the prevention links moved from `prevention-preview.md` to `prevention.md` (2026-11-07 and 2026-12-29, lines 9, 37 and 45). Both guides require plan support for dispute prevention and describe automatic refunds when any rule matches (line 9 in each). The documentation edits do not establish a rollout or a change in rule execution."
+      ]
+    },
+    "review": {
+      "job_id": "S4276",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the plan prerequisite, automatic refunds on any matching rule, disputed-amount units, card and network restrictions, and Connect account precedence. The chapter and both standalone answers accurately describe the December correction to the inclusive USD 10 example, the currency description and the prevention link changes without inferring a rollout or execution change. All three quotes match their cited lines. The reciprocal route accurately identifies the dated chapter and clarification. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4276-route"
+      ]
+    },
+    "review_sha256": "3a7cbe06219109e172f51fd3c84a18ce25145ba6ace9127ba68f5e8ef58f5248",
+    "worker_sha256": "b023e3cad5720af2419ce66fe8ab11f277d43737c166d6ed85cb0b1303446397",
+    "baseline": "b0cc1880e9a5739c832bc2b0f63a4eb091f0fed0cae150f0f94db8186ffaa280"
+  }
+}

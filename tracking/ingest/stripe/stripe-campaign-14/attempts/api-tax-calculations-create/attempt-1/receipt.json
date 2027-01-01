@@ -1,0 +1,84 @@
+{
+  "job_id": "api-tax-calculations-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/calculations/create",
+  "raw_path": "raw/stripe-api-tax-calculations-create-2026-11-07.md",
+  "raw_sha256": "27d2ffaaf99a135ac01b45c2cf283c0e33dc11e35fdb12b1b897801c4fdf7fea",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 128
+    },
+    {
+      "start": 129,
+      "end": 192
+    },
+    {
+      "start": 193,
+      "end": 233
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Calculates tax based on the input and returns a Tax `Calculation` object.",
+      "location": "raw/stripe-api-tax-calculations-create-2026-11-07.md:7"
+    },
+    {
+      "text": "You can pass up to 100 line items, or 1,000 if your account has an increased limit.",
+      "location": "raw/stripe-api-tax-calculations-create-2026-11-07.md:214"
+    },
+    {
+      "text": "the customer’s address and tax IDs are copied to `customer_details`.",
+      "location": "raw/stripe-api-tax-calculations-create-2026-11-07.md:217"
+    },
+    {
+      "text": "You can use a date up to 31 days in the past or up to 31 days in the future.",
+      "location": "raw/stripe-api-tax-calculations-create-2026-11-07.md:229"
+    },
+    {
+      "text": "A Tax `Calculation` object containing the first 100 input `line_items` if the calculation succeeds.",
+      "location": "raw/stripe-api-tax-calculations-create-2026-11-07.md:233"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 683 and 1258",
+      "finding": "Routes the Stripe Tax concept and a distinct subscription tax collection guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "lines 59–84",
+      "finding": "Already demonstrates calculate, collect payment, and record or reverse tax as separate steps, without request limits, customer alternatives or future-date scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-taxes-collect.md",
+      "scope": "lines 18–22",
+      "finding": "Documents the separate Billing automatic-tax workflow."
+    }
+  ],
+  "findings": [
+    "Create requires currency and line_items plus customer or customer_details. An existing Customer supplies copied address and tax IDs.",
+    "Input allows up to 100 items or 1,000 with an increased account limit. The successful response contains the first 100 input items. Invalid customer address is one example error.",
+    "tax_date spans 31 days in either direction. Future calculation uses available rates and rules, with no guarantee they match the effective future rules."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Tax concept routes the endpoint but omits input and output caps, conditional customer inputs, and the future-date qualification.",
+  "proposed_routing": "Index a dated Calculate Tax API source under Stripe Tax and link separate calculation line items and transaction recording routes.",
+  "uncertainties": [
+    "The versioned performance-location and default fixtures do not establish location precedence, applicable tax rates, or account-specific eligibility. The capture does not define behavior when both customer inputs are sent."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/calculations/create documents POST /v1/tax/calculations. It requires a supported lowercase currency, line_items, and customer or customer_details under their conditional labels. A Customer ID causes address and tax IDs to be copied to customer_details. Input accepts at most 100 items, or 1,000 with an increased account limit, while a successful Calculation contains the first 100 input items. An invalid address is one possible failure (raw lines 208-233). Optional ship_from_details and shipping_cost are separate. tax_date may be up to 31 days past or future. Stripe does not guarantee future-rate or rule accuracy (raw lines 222-229). The Stripe-Version 2026-10-28.endive test fixtures illustrate separate shipping and performance_location inputs without establishing general jurisdiction precedence, live tax rates, or collection (raw lines 15-30, raw lines 77-114 and raw lines 117-206).",
+    "Q2": "https://docs.stripe.com/api/tax/calculations/create is source_required beside the Stripe Tax concept's existing three-step example. It adds consequential input/response limits, the existing-Customer alternative, and the tax_date window and future-date caveat (raw lines 210-233). Link the exact nested fields for navigation and keep performance location scoped to the Stripe-Version 2026-10-28.endive test illustration rather than treating its reported tax as a prediction (raw lines 117-138 and raw lines 143-206). Preserve calculation as distinct from billing, collection, or transaction recording (raw line 7 and raw lines 231-233)."
+  }
+}

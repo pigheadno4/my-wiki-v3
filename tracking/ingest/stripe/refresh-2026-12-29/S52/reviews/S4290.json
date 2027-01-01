@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4290",
+    "stage": "source",
+    "raw_sha256": "12d9e0265839ee7d04b36f714c99b05f4cc824f343a0ea6f3b371816e187e03c",
+    "result_sha256": "3221a33f826ce2556adafbf95e4016b1f863b9021b309ef1bb40b620807ca1a7",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4290",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-reports-all-fees.md",
+    "canonical_url": "https://docs.stripe.com/reports/all-fees",
+    "raw_path": "raw/stripe-reports-all-fees-2026-12-29.md",
+    "raw_sha256": "12d9e0265839ee7d04b36f714c99b05f4cc824f343a0ea6f3b371816e187e03c",
+    "concept": "stripe-financial-reporting",
+    "source_baseline": "175c3bbb0abf9771fa6e3c7e0c951a6a67c25422770b4225005190a3e273586d",
+    "concept_baseline": "7da427a4aee6e08b081e63c33f57fe891d56f98dd15bccc96ed3c5c463aa4ec5"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4290",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Fees report\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/reports/all-fees\"\nraw_files:\n  - \"stripe-reports-all-fees-2026-12-29.md\"\n  - \"stripe-reports-all-fees-2026-11-07.md\"\ntags: [stripe, financial-reporting]\n---\n\n## December 29, 2026 · Fees report\n\nThe December 29, 2026 Stripe guide directs readers to the **Invoice** view to reconcile a Stripe-issued tax invoice. A calendar-month report can give a different total because the invoice groups fees by accounting period and balance-based reports use the date fees affected the balance.\n\n- In **Reports** > **All fees**, choose **Date** > **Invoice** and select the tax invoice. Use **Download** > **Itemized** for transaction details. The CSV is neither a PDF invoice nor a receipt. If Stripe issues tax invoices for the account, download them from **Invoice history** (L38–40, L46–52).\n- For transaction attribution, use **Incurred at date** covering the transaction date to include later standalone fees. Filter the itemized CSV by `incurred_by`, check `currency` and sum pretax `amount` plus `tax` across matching rows. For Balance summary or Balance activity comparisons, use **Balance transaction date** and matching ranges. Balance summary might omit the revenue-share deduction (L19–34, L42–44).\n- Stripe documented fee data within 96 hours after a fee affected the balance. Coverage excluded Terminal device purchases, Stripe Capital fees, Atlas fees and fees Stripe invoiced after service use (L9–11).\n\n> [!warning] Contradiction\n> The guide excludes fees invoiced after service use but says the **Invoice** view displays all fees associated with the selected Stripe tax invoice. Both itemized schemas also list `invoice` under `settled_via` and define invoice `settled_at` as the date sent. The guide does not explain how the exclusion applies to those settlements. An invoice can separately be the object that incurred a fee (L11, L48, L121–126, L165–170).\n\nOn November 7, 2026, Stripe directed tax invoice downloads to the Documents page, described balance reconciliation and listed **Reports** > **All Fees** for organization access (L38–48). On December 29, 2026, it named **Invoice history**, added invoice-specific reconciliation and documented a second organization route through **Organization settings** > **Plans and fees** > **Fees** (L38–59). Transaction attribution, balance reconciliation, organization export formats and the four version 2 report schemas stayed the same (November 7 L19–34, L42–44, L56–62, L79–165 and December 29 L19–34, L42–44, L67–73, L90–176).\n\nEvidence — [[raw/stripe-reports-all-fees-2026-12-29|Fees report, December 29]] · December 29, 2026, “Reconcile a Stripe tax invoice” (L46–52), “Fees report for organizations” (L54–73) and “Available columns” (L86–176).\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to review fees deducted by Stripe, card networks and other partners from Stripe balances and financial accounts. It covered product totals, transaction-level attribution, balance reconciliation, organization exports and four versioned Reporting API schemas. The guide stated that fee data became available within 96 hours after a fee affected the balance.\n\n## Key takeaways and detail locators\n\n- The report covered most fees paid from a Stripe balance. It excluded Terminal device purchases, Stripe Capital fees, Atlas fees and fees Stripe invoiced after service use (L9–11).\n- To identify fees for a charge, refund, payout, transfer or invoice, the guide used **Incurred at date** with a range covering the transaction date. This captured standalone fees applied later. In the itemized CSV, filter `incurred_by` by transaction ID and sum the pretax `amount` and `tax` across matching rows, checking the fee currency. With **Balance transaction date**, extend the range through the date the fee affected the balance (L19–34).\n- For comparison with Balance summary or Balance activity, the guide used **Balance transaction date** and matching date ranges. Totals could still differ because Balance summary might omit the revenue-share deduction (L42–44).\n- The Fees report CSV was neither a PDF invoice nor a receipt. The guide directed accounts receiving Stripe tax invoices to the Documents page (L38–40).\n- The organization view aggregated all accounts by default, with account, time and currency filters. Downloads offered merged totals, a concatenated CSV with account-level data or a ZIP of individual account CSVs. All four schemas restricted `account_id` to concatenated and individual organization reports (L46–62, L91, L121, L135, L165).\n- The balance transaction date schemas were `all_fees.balance_transaction_created.summary.2` and `all_fees.balance_transaction_created.itemized.2` (L79–121). The incurred date schemas were `all_fees.incurred_at.summary.2` and `all_fees.incurred_at.itemized.2` (L123–165). The tables documented available and default columns for customizable exports (L75–77).\n- Both itemized schemas deprecated `balance_transaction_description` in favor of `fee_description`. They also deprecated `fee_category`, which was no longer maintained and could be incomplete, in favor of `product` and `suite` (L103, L113, L147, L157).\n\n> [!warning] Contradiction\n> The coverage statement excluded fees invoiced after service use, yet the itemized schemas listed `invoice` as a possible `settled_via` value and defined `settled_at` for invoices as the date sent. The guide did not explain which invoice settlements fell within report coverage. An invoice could also be the object that incurred a fee (L11, L110–115, L154–159).\n\n## Related\n\n- [[stripe]]\n- [[stripe-financial-reporting]]\n\n## Raw Sources\n\n- [[raw/stripe-reports-all-fees-2026-12-29|December 29, 2026 · Fees report]]\n\n- [[raw/stripe-reports-all-fees-2026-11-07|reports/all-fees · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "If Stripe issues tax invoices for your account, download them from **Invoice history** in the Dashboard.",
+        "location": "L40"
+      },
+      {
+        "text": "Click **Date**, select **Invoice**, and choose the invoice you want to review.",
+        "location": "L48"
+      },
+      {
+        "text": "A tax invoice groups fees by accounting period, while balance-based reports group them by the date they affected your Stripe balance.",
+        "location": "L52"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4290-route",
+          "target_path": "wiki/concepts/stripe-financial-reporting.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-reports-all-fees#December 29, 2026 · Fees report|Fees report]] — December 2026 Stripe Fees report guide to tax invoice reconciliation, transaction attribution, organization exports and version 2 report schemas.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-reports-all-fees-2026-12-29.md",
+    "raw_sha256": "12d9e0265839ee7d04b36f714c99b05f4cc824f343a0ea6f3b371816e187e03c",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4290",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. December adds tax invoice reconciliation, names Invoice history and documents a second organization route. Transaction attribution, balance reconciliation, export formats and all four version 2 schemas remain unchanged. The chapter preserves the coverage exclusions and unresolved invoice settlement scope. All three quotes match their cited lines, and the reciprocal route accurately identifies the dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4290-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:03:50+00:00",
+    "job": "S4290",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "313daedc64538a0df30e599bf306a0bacdb7f0c43087b70d846b9eb14244051a",
+    "deadline": 165,
+    "bytes": 61690,
+    "thread_sha256": "15085f37eee4b77dcc77ec68342d923f1cccab806b7791acdeda1f5c7c6cf8a7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22854,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 43
+    },
+    "end": "2026-12-29T13:04:12+00:00",
+    "elapsed": 21.999234833056107,
+    "answer": "15be546a5cc464a55a6899e704c386184d9f9923f7f9daa04167ccd2d077f89b"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:03:50+00:00",
+    "job": "S4290",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "313daedc64538a0df30e599bf306a0bacdb7f0c43087b70d846b9eb14244051a",
+    "deadline": 165,
+    "bytes": 61690,
+    "thread_sha256": "15085f37eee4b77dcc77ec68342d923f1cccab806b7791acdeda1f5c7c6cf8a7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22854,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 43
+    },
+    "end": "2026-12-29T13:04:12+00:00",
+    "elapsed": 21.999234833056107,
+    "answer": "15be546a5cc464a55a6899e704c386184d9f9923f7f9daa04167ccd2d077f89b"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 40,
+        "text": "If Stripe issues tax invoices for your account, download them from **Invoice history** in the Dashboard."
+      },
+      {
+        "line": 48,
+        "text": "Click **Date**, select **Invoice**, and choose the invoice you want to review."
+      },
+      {
+        "line": 52,
+        "text": "A tax invoice groups fees by accounting period, while balance-based reports group them by the date they affected your Stripe balance."
+      }
+    ],
+    "summary": "The December 29, 2026 Stripe guide directs readers to the **Invoice** view to reconcile a Stripe-issued tax invoice. A calendar-month report can give a different total because the invoice groups fees by accounting period and balance-based reports use the date fees affected the balance.",
+    "details": "- In **Reports** > **All fees**, choose **Date** > **Invoice** and select the tax invoice. Use **Download** > **Itemized** for transaction details. The CSV is neither a PDF invoice nor a receipt. If Stripe issues tax invoices for the account, download them from **Invoice history** (L38–40, L46–52).\n- For transaction attribution, use **Incurred at date** covering the transaction date to include later standalone fees. Filter the itemized CSV by `incurred_by`, check `currency` and sum pretax `amount` plus `tax` across matching rows. For Balance summary or Balance activity comparisons, use **Balance transaction date** and matching ranges. Balance summary might omit the revenue-share deduction (L19–34, L42–44).\n- Stripe documented fee data within 96 hours after a fee affected the balance. Coverage excluded Terminal device purchases, Stripe Capital fees, Atlas fees and fees Stripe invoiced after service use (L9–11).\n\n> [!warning] Contradiction\n> The guide excludes fees invoiced after service use but says the **Invoice** view displays all fees associated with the selected Stripe tax invoice. Both itemized schemas also list `invoice` under `settled_via` and define invoice `settled_at` as the date sent. The guide does not explain how the exclusion applies to those settlements. An invoice can separately be the object that incurred a fee (L11, L48, L121–126, L165–170).",
+    "change": "On November 7, 2026, Stripe directed tax invoice downloads to the Documents page, described balance reconciliation and listed **Reports** > **All Fees** for organization access (L38–48). On December 29, 2026, it named **Invoice history**, added invoice-specific reconciliation and documented a second organization route through **Organization settings** > **Plans and fees** > **Fees** (L38–59). Transaction attribution, balance reconciliation, organization export formats and the four version 2 report schemas stayed the same (November 7 L19–34, L42–44, L56–62, L79–165 and December 29 L19–34, L42–44, L67–73, L90–176).",
+    "locator": "December 29, 2026, “Reconcile a Stripe tax invoice” (L46–52), “Fees report for organizations” (L54–73) and “Available columns” (L86–176).",
+    "caption": "December 2026 Stripe Fees report guide to tax invoice reconciliation, transaction attribution, organization exports and version 2 report schemas.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide uses **Reports** > **All fees** to review product totals or download transaction-level fees. Data appears within 96 hours after a fee affects the balance. The guide excludes Terminal device purchases, Stripe Capital fees, Atlas fees and fees invoiced after service use (L9–17). To include later standalone fees, choose **Incurred at date** covering the transaction date, filter the itemized CSV by `incurred_by`, check `currency` and sum `amount` plus `tax` across matching rows (L19–34). For balance comparisons, use **Balance transaction date** with matching ranges. Balance summary might omit the revenue-share deduction (L42–44). For a Stripe-issued tax invoice, choose **Date** > **Invoice** and select the invoice because its accounting period can differ from the month of balance impact. Download the invoice itself from **Invoice history** if Stripe issues one for the account (L38–40, L46–52). The guide does not reconcile its exclusion with the invoice settlement fields (L11, L125–126, L169–170).",
+      "On November 7, 2026, Stripe pointed readers to the Documents page for tax invoices and described how to compare fees with balance reports (L38–44). On December 29, 2026, Stripe named **Invoice history** for downloads and added **Reports** > **All fees** > **Date** > **Invoice** for reconciling a selected Stripe tax invoice by accounting period. A calendar-month balance total can differ because it uses the date fees affected the balance (L38–52). The organization Dashboard gained a second documented route through **Organization settings** > **Plans and fees** > **Fees** alongside **Reports** > **All fees** (November 7 L46–48 and December 29 L54–59). Both captures retained **Incurred at date** for transaction attribution, **Balance transaction date** with matching ranges for balance comparisons, three organization export formats and four version 2 report schemas (November 7 L19–34, L42–44, L56–62, L79–165 and December 29 L19–34, L42–44, L67–73, L90–176)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:03:09+00:00",
+    "job": "S4290",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "12d8be5b098cf74d57eb12302a8780167dac13f028fe971f3e0b810920a404e6",
+    "deadline": 165,
+    "bytes": 54268,
+    "thread_sha256": "1b5d965c7e81dfdb5bbd158bc3020413f6b3a668ead8d62e166ac15078733f69",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20939,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1178,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:03:50+00:00",
+    "elapsed": 40.974120541941375,
+    "answer": "1bdec4fd8f5df587d64dc22b4e836a83c6696c4e15b35790cec7f8e3fd8021e4"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:03:09+00:00",
+    "job": "S4290",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "12d8be5b098cf74d57eb12302a8780167dac13f028fe971f3e0b810920a404e6",
+    "deadline": 165,
+    "bytes": 54268,
+    "thread_sha256": "1b5d965c7e81dfdb5bbd158bc3020413f6b3a668ead8d62e166ac15078733f69",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20939,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1178,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:03:50+00:00",
+    "elapsed": 40.974120541941375,
+    "answer": "1bdec4fd8f5df587d64dc22b4e836a83c6696c4e15b35790cec7f8e3fd8021e4"
+  },
+  "source/approved.json": {
+    "job": "S4290",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4290",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Fees report\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/reports/all-fees\"\nraw_files:\n  - \"stripe-reports-all-fees-2026-12-29.md\"\n  - \"stripe-reports-all-fees-2026-11-07.md\"\ntags: [stripe, financial-reporting]\n---\n\n## December 29, 2026 · Fees report\n\nThe December 29, 2026 Stripe guide directs readers to the **Invoice** view to reconcile a Stripe-issued tax invoice. A calendar-month report can give a different total because the invoice groups fees by accounting period and balance-based reports use the date fees affected the balance.\n\n- In **Reports** > **All fees**, choose **Date** > **Invoice** and select the tax invoice. Use **Download** > **Itemized** for transaction details. The CSV is neither a PDF invoice nor a receipt. If Stripe issues tax invoices for the account, download them from **Invoice history** (L38–40, L46–52).\n- For transaction attribution, use **Incurred at date** covering the transaction date to include later standalone fees. Filter the itemized CSV by `incurred_by`, check `currency` and sum pretax `amount` plus `tax` across matching rows. For Balance summary or Balance activity comparisons, use **Balance transaction date** and matching ranges. Balance summary might omit the revenue-share deduction (L19–34, L42–44).\n- Stripe documented fee data within 96 hours after a fee affected the balance. Coverage excluded Terminal device purchases, Stripe Capital fees, Atlas fees and fees Stripe invoiced after service use (L9–11).\n\n> [!warning] Contradiction\n> The guide excludes fees invoiced after service use but says the **Invoice** view displays all fees associated with the selected Stripe tax invoice. Both itemized schemas also list `invoice` under `settled_via` and define invoice `settled_at` as the date sent. The guide does not explain how the exclusion applies to those settlements. An invoice can separately be the object that incurred a fee (L11, L48, L121–126, L165–170).\n\nOn November 7, 2026, Stripe directed tax invoice downloads to the Documents page, described balance reconciliation and listed **Reports** > **All Fees** for organization access (L38–48). On December 29, 2026, it named **Invoice history**, added invoice-specific reconciliation and documented a second organization route through **Organization settings** > **Plans and fees** > **Fees** (L38–59). Transaction attribution, balance reconciliation, organization export formats and the four version 2 report schemas stayed the same (November 7 L19–34, L42–44, L56–62, L79–165 and December 29 L19–34, L42–44, L67–73, L90–176).\n\nEvidence — [[raw/stripe-reports-all-fees-2026-12-29|Fees report, December 29]] · December 29, 2026, “Reconcile a Stripe tax invoice” (L46–52), “Fees report for organizations” (L54–73) and “Available columns” (L86–176).\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to review fees deducted by Stripe, card networks and other partners from Stripe balances and financial accounts. It covered product totals, transaction-level attribution, balance reconciliation, organization exports and four versioned Reporting API schemas. The guide stated that fee data became available within 96 hours after a fee affected the balance.\n\n## Key takeaways and detail locators\n\n- The report covered most fees paid from a Stripe balance. It excluded Terminal device purchases, Stripe Capital fees, Atlas fees and fees Stripe invoiced after service use (L9–11).\n- To identify fees for a charge, refund, payout, transfer or invoice, the guide used **Incurred at date** with a range covering the transaction date. This captured standalone fees applied later. In the itemized CSV, filter `incurred_by` by transaction ID and sum the pretax `amount` and `tax` across matching rows, checking the fee currency. With **Balance transaction date**, extend the range through the date the fee affected the balance (L19–34).\n- For comparison with Balance summary or Balance activity, the guide used **Balance transaction date** and matching date ranges. Totals could still differ because Balance summary might omit the revenue-share deduction (L42–44).\n- The Fees report CSV was neither a PDF invoice nor a receipt. The guide directed accounts receiving Stripe tax invoices to the Documents page (L38–40).\n- The organization view aggregated all accounts by default, with account, time and currency filters. Downloads offered merged totals, a concatenated CSV with account-level data or a ZIP of individual account CSVs. All four schemas restricted `account_id` to concatenated and individual organization reports (L46–62, L91, L121, L135, L165).\n- The balance transaction date schemas were `all_fees.balance_transaction_created.summary.2` and `all_fees.balance_transaction_created.itemized.2` (L79–121). The incurred date schemas were `all_fees.incurred_at.summary.2` and `all_fees.incurred_at.itemized.2` (L123–165). The tables documented available and default columns for customizable exports (L75–77).\n- Both itemized schemas deprecated `balance_transaction_description` in favor of `fee_description`. They also deprecated `fee_category`, which was no longer maintained and could be incomplete, in favor of `product` and `suite` (L103, L113, L147, L157).\n\n> [!warning] Contradiction\n> The coverage statement excluded fees invoiced after service use, yet the itemized schemas listed `invoice` as a possible `settled_via` value and defined `settled_at` for invoices as the date sent. The guide did not explain which invoice settlements fell within report coverage. An invoice could also be the object that incurred a fee (L11, L110–115, L154–159).\n\n## Related\n\n- [[stripe]]\n- [[stripe-financial-reporting]]\n\n## Raw Sources\n\n- [[raw/stripe-reports-all-fees-2026-12-29|December 29, 2026 · Fees report]]\n\n- [[raw/stripe-reports-all-fees-2026-11-07|reports/all-fees · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "If Stripe issues tax invoices for your account, download them from **Invoice history** in the Dashboard.",
+          "location": "L40"
+        },
+        {
+          "text": "Click **Date**, select **Invoice**, and choose the invoice you want to review.",
+          "location": "L48"
+        },
+        {
+          "text": "A tax invoice groups fees by accounting period, while balance-based reports group them by the date they affected your Stripe balance.",
+          "location": "L52"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4290-route",
+            "target_path": "wiki/concepts/stripe-financial-reporting.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-reports-all-fees#December 29, 2026 · Fees report|Fees report]] — December 2026 Stripe Fees report guide to tax invoice reconciliation, transaction attribution, organization exports and version 2 report schemas.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-reports-all-fees-2026-12-29.md",
+      "raw_sha256": "12d9e0265839ee7d04b36f714c99b05f4cc824f343a0ea6f3b371816e187e03c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 40,
+          "text": "If Stripe issues tax invoices for your account, download them from **Invoice history** in the Dashboard."
+        },
+        {
+          "line": 48,
+          "text": "Click **Date**, select **Invoice**, and choose the invoice you want to review."
+        },
+        {
+          "line": 52,
+          "text": "A tax invoice groups fees by accounting period, while balance-based reports group them by the date they affected your Stripe balance."
+        }
+      ],
+      "summary": "The December 29, 2026 Stripe guide directs readers to the **Invoice** view to reconcile a Stripe-issued tax invoice. A calendar-month report can give a different total because the invoice groups fees by accounting period and balance-based reports use the date fees affected the balance.",
+      "details": "- In **Reports** > **All fees**, choose **Date** > **Invoice** and select the tax invoice. Use **Download** > **Itemized** for transaction details. The CSV is neither a PDF invoice nor a receipt. If Stripe issues tax invoices for the account, download them from **Invoice history** (L38–40, L46–52).\n- For transaction attribution, use **Incurred at date** covering the transaction date to include later standalone fees. Filter the itemized CSV by `incurred_by`, check `currency` and sum pretax `amount` plus `tax` across matching rows. For Balance summary or Balance activity comparisons, use **Balance transaction date** and matching ranges. Balance summary might omit the revenue-share deduction (L19–34, L42–44).\n- Stripe documented fee data within 96 hours after a fee affected the balance. Coverage excluded Terminal device purchases, Stripe Capital fees, Atlas fees and fees Stripe invoiced after service use (L9–11).\n\n> [!warning] Contradiction\n> The guide excludes fees invoiced after service use but says the **Invoice** view displays all fees associated with the selected Stripe tax invoice. Both itemized schemas also list `invoice` under `settled_via` and define invoice `settled_at` as the date sent. The guide does not explain how the exclusion applies to those settlements. An invoice can separately be the object that incurred a fee (L11, L48, L121–126, L165–170).",
+      "change": "On November 7, 2026, Stripe directed tax invoice downloads to the Documents page, described balance reconciliation and listed **Reports** > **All Fees** for organization access (L38–48). On December 29, 2026, it named **Invoice history**, added invoice-specific reconciliation and documented a second organization route through **Organization settings** > **Plans and fees** > **Fees** (L38–59). Transaction attribution, balance reconciliation, organization export formats and the four version 2 report schemas stayed the same (November 7 L19–34, L42–44, L56–62, L79–165 and December 29 L19–34, L42–44, L67–73, L90–176).",
+      "locator": "December 29, 2026, “Reconcile a Stripe tax invoice” (L46–52), “Fees report for organizations” (L54–73) and “Available columns” (L86–176).",
+      "caption": "December 2026 Stripe Fees report guide to tax invoice reconciliation, transaction attribution, organization exports and version 2 report schemas.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide uses **Reports** > **All fees** to review product totals or download transaction-level fees. Data appears within 96 hours after a fee affects the balance. The guide excludes Terminal device purchases, Stripe Capital fees, Atlas fees and fees invoiced after service use (L9–17). To include later standalone fees, choose **Incurred at date** covering the transaction date, filter the itemized CSV by `incurred_by`, check `currency` and sum `amount` plus `tax` across matching rows (L19–34). For balance comparisons, use **Balance transaction date** with matching ranges. Balance summary might omit the revenue-share deduction (L42–44). For a Stripe-issued tax invoice, choose **Date** > **Invoice** and select the invoice because its accounting period can differ from the month of balance impact. Download the invoice itself from **Invoice history** if Stripe issues one for the account (L38–40, L46–52). The guide does not reconcile its exclusion with the invoice settlement fields (L11, L125–126, L169–170).",
+        "On November 7, 2026, Stripe pointed readers to the Documents page for tax invoices and described how to compare fees with balance reports (L38–44). On December 29, 2026, Stripe named **Invoice history** for downloads and added **Reports** > **All fees** > **Date** > **Invoice** for reconciling a selected Stripe tax invoice by accounting period. A calendar-month balance total can differ because it uses the date fees affected the balance (L38–52). The organization Dashboard gained a second documented route through **Organization settings** > **Plans and fees** > **Fees** alongside **Reports** > **All fees** (November 7 L46–48 and December 29 L54–59). Both captures retained **Incurred at date** for transaction attribution, **Balance transaction date** with matching ranges for balance comparisons, three organization export formats and four version 2 report schemas (November 7 L19–34, L42–44, L56–62, L79–165 and December 29 L19–34, L42–44, L67–73, L90–176)."
+      ]
+    },
+    "review": {
+      "job_id": "S4290",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. December adds tax invoice reconciliation, names Invoice history and documents a second organization route. Transaction attribution, balance reconciliation, export formats and all four version 2 schemas remain unchanged. The chapter preserves the coverage exclusions and unresolved invoice settlement scope. All three quotes match their cited lines, and the reciprocal route accurately identifies the dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4290-route"
+      ]
+    },
+    "review_sha256": "15be546a5cc464a55a6899e704c386184d9f9923f7f9daa04167ccd2d077f89b",
+    "worker_sha256": "1bdec4fd8f5df587d64dc22b4e836a83c6696c4e15b35790cec7f8e3fd8021e4",
+    "baseline": "175c3bbb0abf9771fa6e3c7e0c951a6a67c25422770b4225005190a3e273586d"
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4277",
+    "stage": "source",
+    "raw_sha256": "8e5d533ee7d1ec5cbb5524f1ad44e5c498ebc72e221782acbf3a388a45e14c5b",
+    "result_sha256": "29c3510ca3a6fb5cc9c6f98222a3431e8e0c7927875aa1bb70ce5e4551be88a6",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4277",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-rules-reference.md",
+    "canonical_url": "https://docs.stripe.com/radar/rules/reference",
+    "raw_path": "raw/stripe-radar-rules-reference-2026-12-29.md",
+    "raw_sha256": "8e5d533ee7d1ec5cbb5524f1ad44e5c498ebc72e221782acbf3a388a45e14c5b",
+    "concept": "stripe-radar",
+    "source_baseline": "9f90460ddfe9a130643b1a9724ba4d9a5060660b0c54b08485146a47ee220b8c",
+    "concept_baseline": "e1fe73718babd385e529774b138ed9b6250fca6f142a873742242ea4c12e5c20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4277",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Radar Rules Reference\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/rules/reference\"\nraw_files:\n  - \"stripe-radar-rules-reference-2026-12-29.md\"\n  - \"stripe-radar-rules-reference-2026-11-07.md\"\n  - \"stripe-radar-rules-reference-2026.md\"\ntags: [stripe, radar, rules, reference, attributes, operators, metadata, velocity, avs, cvc, boolean]\n---\n\n## December 29, 2026 · Rules reference\n\nStripe Radar rules pair an action with a condition. The December 29, 2026 reference adds private-preview payment rerouting and documents optional holds for private-preview Treasury reviews on connected accounts.\n\n- Radar evaluates Request 3DS, Allow, Block, Reroute and Review in that order. With Payment Intents or Checkout, Request 3DS asks the issuer to attempt authentication where supported. Evaluation continues whether or not that rule matches. Allow skips later rules but the issuer can still decline. Block rejects the payment. Payment Review permits processing and charging the customer.\n- A high bank-initiated return score signals likely return and does not establish fraud. Radar rejects a Block rule using `bank_initiated_return_score` when saved. Stripe recommends Reroute for high failure risk. The payment never reaches the bank, no funds move and the charge cannot be retried. The customer must use another payment method to complete the purchase.\n- For connected-account Treasury inbound transfers and received credits, Review normally allows processing. An optional hold in days lets the platform accept and release the transaction or block and reject it before the deadline. The longest matching hold applies. Inaction releases the hold and processing continues. Afterward, acceptance only dismisses the review. Stripe can extend a hold or block the transaction. Holds cannot accelerate funds availability. UK and EU businesses cannot hold transactions, and RTP received credits cannot be held. These cases receive review without a hold.\n\nNovember 7, 2026 listed four payment actions and described Treasury Review as allowing processing. December 29, 2026 inserts private-preview Reroute between Block and Review and describes optional Treasury holds. Both retain continued evaluation after Request 3DS and plan-dependent connected-account review with optional payout pauses (November lines 13–24, 38–40, 55–102 and December lines 13–25, 44–46, 61–124). November’s account metadata example closed with one colon despite the double-colon template. December uses `::account:Internal Risk Rating::` consistently. December also pairs `ip_country` with `ip_state` for California because subdivision codes can repeat across countries. It replaces November’s equality-only explanation for strings with a prohibition on `<`, `>`, `<=` and `>=` for fixed-value attributes such as `risk_level`. The general operator matrix is unchanged (November lines 197–223, 285–299, 390–397 and December lines 219–245, 307–321, 412–419).\n\nEvidence — [[raw/stripe-radar-rules-reference-2026-12-29|Rules reference, December 29]] · December 29, 2026 lines 13–46 and 61–124 cover action priority, preview restrictions and hold deadlines. Lines 219–245 and 412–419 cover corrected condition examples. Lines 347–381 and 421–433 cover missing values and velocity bounds.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 10 and November 7, 2026 captures describe how Stripe evaluates merchant-configured Radar rules for payments and eligible Connect accounts. The November capture also documents a separate private preview for connected-account Treasury transactions.\n\n## Rule Processing Order\n\n1. **Request 3DS.** Request issuer authentication where supported with Payment Intents API or Checkout. Radar still evaluates later Allow, Block and Review stages whether or not the 3DS request rule matches.\n2. **Allow.** Proceed with normal payment processing and skip later Radar Block and Review rules. The issuer can still decline.\n3. **Block.** Stripe rejects a matching payment and skips further evaluation.\n4. **Review.** Stripe processes the payment and charges the customer, then places the payment in review.\n\nRules within each action type are unordered. Both captures use broad wording about stopping after a match and separately spell out that evaluation continues after Request 3DS (May raw lines 54–74, November lines 55–75). The earlier wiki summary of the Rules overview described Allow as overriding all other rules and Request 3DS as triggering authentication. The May 2026 Rules overview capture states that the issuer might not perform the requested authentication (line 88). See [[source-stripe-radar-rules]].\n\n## Connected Account Actions\n\nAn eligible platform can raise a connected account for review or raise a review and pause its payouts while under review. Reviews appear in the Radar review queue in Connected accounts. Stripe recommends starting with review before enabling automatic payout pauses. May names Radar for Platforms. November conditions access on a Radar plan that supports the platform feature and links to the plan comparison. See May raw lines 37–39 and 76–89 and November lines 38–40 and 77–90.\n\n## Treasury Transaction Actions (Private Preview)\n\nThe November capture covers inbound transfers and received credits on connected accounts. **Block** rejects a matching Treasury transaction and stops rule evaluation. **Review** lets Stripe process the transaction and gives the platform an opportunity to examine it. See November raw lines 92–102.\n\n## Attribute Types\n\n| Type | Syntax | Operators | Notes |\n| --- | --- | --- | --- |\n| String | `:attribute:` | `=`, `!=`, `IN`, `INCLUDES`, `LIKE` | Case sensitivity depends on the attribute. |\n| Metadata | `::field::` | String or numeric operators according to use | Case-sensitive when used as a string. |\n| Country | `:attribute:` | `=`, `!=`, `IN`, `INCLUDES`, `LIKE` | Must be 2-letter ISO code |\n| State | `:attribute:` | `=`, `!=`, `IN`, `INCLUDES`, `LIKE` | ISO without country prefix (e.g. `CA` not `US-CA`) |\n| Numeric | `:attribute:` | `=`, `!=`, `<`, `>`, `<=`, `>=`, `IN` | — |\n| Boolean | `:attribute:` | None (no operator/value) | False (not missing) when attribute absent |\n\n## Metadata Syntax\n\n| Scope | Syntax |\n| --- | --- |\n| Payment metadata | `::field::` |\n| Customer metadata | `::customer:field::` |\n| Destination metadata | `::destination:field::` |\n| Account metadata (Platforms) | `::account:field::` |\n\nMetadata is case-sensitive when used as a string. Supports `IN ('a', 'b')` and `INCLUDES 'substring'`.\n\n> **Account metadata delimiter (2026-05-10 and 2026-11-07).** Both captures show a closing double colon in the generic account-metadata syntax and a single closing colon in the worked example. The captures leave acceptance of the single-colon form unresolved. See May raw lines 184–198 and November lines 197–211.\n\n## Operators Table\n\n| Operator | String/Country/State | Numeric | Metadata |\n| --- | --- | --- | --- |\n| `=` / `!=` | ✓ | ✓ | ✓ |\n| `<` / `>` / `<=` / `>=` | ✗ | ✓ | ✓ |\n| `IN` | ✓ | ✓ | ✓ |\n| `INCLUDES` | ✓ | ✗ | ✓ |\n| `LIKE` (% wildcard) | ✓ | ✗ | ✓ |\n\n> **String operators (2026-05-10 and 2026-11-07).** Both matrices list `IN`, `INCLUDES` and `LIKE` for String, and both prose sections describe `INCLUDES` for string attributes. The invalid-condition example correctly flags `:risk_level: < 'highest'`, but its equality-only gloss conflicts with that general matrix. Other operators on `risk_level` individually remain unresolved. The paired [[source-stripe-radar-rules-supported-attributes]] captures document `customer` as case-sensitive and `risk_level` as case-insensitive.\n\n## Missing Attributes\n\n- Any comparison with a missing attribute returns **false** (including `!=`)\n- `NOT` of a missing attribute comparison also returns **false**\n- Use `is_missing(:attr:)` to explicitly check\n- Boolean attributes are **false** (not missing) when absent\n- Example: `Review if is_missing(:email_domain:) OR :email_domain: IN ('yopmail.net')`\n\n## AVS/CVC Post-Authorization Attributes\n\nIssuer AVS and CVC checks return `pass`, `fail`, `unavailable`, `unchecked` or `not_provided`. Radar evaluates rules using these checks after rules without them. A customer can see a temporary card authorization even if the charge is ultimately blocked. Stripe cautions that requiring `pass` can exclude legitimate payments when verification is unavailable, such as wallet payments that omit CVC.\n\n## Velocity Attributes\n\n| Interval | Documented velocity upper bound | Bucket size |\n| --- | --- | --- |\n| `hourly` | 3,900 seconds | 5 minutes |\n| `daily` | 90,000 seconds | 1 hour |\n| `weekly` | 608,400 seconds | 1 hour |\n| `yearly` | 31,622,400 seconds | 1 day |\n| `all_time` | 31,622,400 seconds | 1 day |\n\nBoth captures say `all_time` includes five years of data and separately describe the velocity upper bound above. See May raw lines 386–398 and November lines 399–411.\n\nCount excludes current payment. Bounded attributes cap at a maximum value.\n\n## Currency Conversion\n\n`amount_in_xyz` auto-converts: 900 GBP blocked by a `> 1000 USD` rule if converted value exceeds threshold.\n\n## Complex Conditions\n\n`AND`/`OR`/`NOT` (or `&&`/`||`/`!`) with standard C/Python precedence. Use parentheses to group. Example:\n\n`Block if :card_country: != 'US' and :risk_level: = 'elevated'`\n\n## Lists Reference\n\n`{action} if :attribute: in @list_alias` — list alias must start with `@`. Stripe cautions EU businesses about the Geo-blocking Regulation’s prohibitions on blocking payments from customers based in EU member states.\n\n## Related Pages\n\n- [[stripe]] — company page\n- [[stripe-radar]] — Radar concept\n- [[source-stripe-radar-rules-supported-attributes]] — attribute catalog and dated applicability\n- [[source-stripe-radar-rules]] — rules overview (actions, built-in rules, Radar Assistant)\n- [[source-stripe-radar-lists]] — list management\n\n## Raw Sources\n\n- [[raw/stripe-radar-rules-reference-2026-12-29|December 29, 2026 · Rules reference]]\n\n- [[raw/stripe-radar-rules-reference-2026-11-07|November 7, 2026 Radar Rules reference]]\n- [[stripe-radar-rules-reference-2026]] — May 10, 2026 verbatim Radar rules reference (408 lines)\n",
+    "quotes": [
+      {
+        "text": "A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried.",
+        "location": "L81"
+      },
+      {
+        "text": "If multiple rules with different hold times match, Stripe uses the longest hold time.",
+        "location": "L118"
+      },
+      {
+        "text": "Different countries can share subdivision codes, so combine the state attribute with its corresponding country attribute to target a specific subdivision.",
+        "location": "L241"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4277-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-rules-reference#December 29, 2026 · Rules reference|Rules reference]] — Stripe Radar rules reference for December 2026 covering payment priority, private-preview Reroute and Treasury review holds, and condition syntax.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-rules-reference-2026-12-29.md",
+    "raw_sha256": "8e5d533ee7d1ec5cbb5524f1ad44e5c498ebc72e221782acbf3a388a45e14c5b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4277",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The review preserves payment priority, continued evaluation after Request 3DS, Reroute finality, the return-score restriction and private-preview Treasury hold exceptions. The metadata, subdivision and operator comparisons accurately distinguish documentation corrections from runtime changes. All three quotes match their supplied lines. The reciprocal route identifies the correct dated chapter and preview scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4277-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:58:20+00:00",
+    "job": "S4277",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "07d9b4687f4b42f33ea7f0bbdeed0ce85a5e4741b4015e1ed32b87cb744c462a",
+    "deadline": 165,
+    "bytes": 108709,
+    "thread_sha256": "9a94e397c5fb8fcac1d29be950c6551d7ab9941a57a58df1ec5ceb479c09239d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33361,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 165,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T12:58:46+00:00",
+    "elapsed": 25.55383045808412,
+    "answer": "20443da04a7a2b5b1879af58c86f2fe08074fa2d2019e20b70ea2cd7e04bed8e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:58:20+00:00",
+    "job": "S4277",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "07d9b4687f4b42f33ea7f0bbdeed0ce85a5e4741b4015e1ed32b87cb744c462a",
+    "deadline": 165,
+    "bytes": 108709,
+    "thread_sha256": "9a94e397c5fb8fcac1d29be950c6551d7ab9941a57a58df1ec5ceb479c09239d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33361,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 165,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T12:58:46+00:00",
+    "elapsed": 25.55383045808412,
+    "answer": "20443da04a7a2b5b1879af58c86f2fe08074fa2d2019e20b70ea2cd7e04bed8e"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 81,
+        "text": "A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried."
+      },
+      {
+        "line": 118,
+        "text": "If multiple rules with different hold times match, Stripe uses the longest hold time."
+      },
+      {
+        "line": 241,
+        "text": "Different countries can share subdivision codes, so combine the state attribute with its corresponding country attribute to target a specific subdivision."
+      }
+    ],
+    "summary": "Stripe Radar rules pair an action with a condition. The December 29, 2026 reference adds private-preview payment rerouting and documents optional holds for private-preview Treasury reviews on connected accounts.",
+    "details": "- Radar evaluates Request 3DS, Allow, Block, Reroute and Review in that order. With Payment Intents or Checkout, Request 3DS asks the issuer to attempt authentication where supported. Evaluation continues whether or not that rule matches. Allow skips later rules but the issuer can still decline. Block rejects the payment. Payment Review permits processing and charging the customer.\n- A high bank-initiated return score signals likely return and does not establish fraud. Radar rejects a Block rule using `bank_initiated_return_score` when saved. Stripe recommends Reroute for high failure risk. The payment never reaches the bank, no funds move and the charge cannot be retried. The customer must use another payment method to complete the purchase.\n- For connected-account Treasury inbound transfers and received credits, Review normally allows processing. An optional hold in days lets the platform accept and release the transaction or block and reject it before the deadline. The longest matching hold applies. Inaction releases the hold and processing continues. Afterward, acceptance only dismisses the review. Stripe can extend a hold or block the transaction. Holds cannot accelerate funds availability. UK and EU businesses cannot hold transactions, and RTP received credits cannot be held. These cases receive review without a hold.",
+    "change": "November 7, 2026 listed four payment actions and described Treasury Review as allowing processing. December 29, 2026 inserts private-preview Reroute between Block and Review and describes optional Treasury holds. Both retain continued evaluation after Request 3DS and plan-dependent connected-account review with optional payout pauses (November lines 13–24, 38–40, 55–102 and December lines 13–25, 44–46, 61–124). November’s account metadata example closed with one colon despite the double-colon template. December uses `::account:Internal Risk Rating::` consistently. December also pairs `ip_country` with `ip_state` for California because subdivision codes can repeat across countries. It replaces November’s equality-only explanation for strings with a prohibition on `<`, `>`, `<=` and `>=` for fixed-value attributes such as `risk_level`. The general operator matrix is unchanged (November lines 197–223, 285–299, 390–397 and December lines 219–245, 307–321, 412–419).",
+    "locator": "December 29, 2026 lines 13–46 and 61–124 cover action priority, preview restrictions and hold deadlines. Lines 219–245 and 412–419 cover corrected condition examples. Lines 347–381 and 421–433 cover missing values and velocity bounds.",
+    "caption": "Stripe Radar rules reference for December 2026 covering payment priority, private-preview Reroute and Treasury review holds, and condition syntax.",
+    "definition": "",
+    "answers": [
+      "Write `{action} if {condition}` using supported attributes and choose the action for the affected payment or account. On December 29, 2026, Stripe documents Request 3DS where supported with Payment Intents or Checkout, followed regardless of match by Allow, Block, private-preview Reroute and Review. Allow skips later rules but cannot guarantee issuer approval. Block rejects the payment. Radar rejects Block rules using `bank_initiated_return_score` at save time. A high score indicates return risk and does not establish fraud. Reroute prevents bank submission and funds movement, ends the charge without retry and requires the customer to use another payment method. Payment Review permits charging the customer (lines 13–25, 48–87). A supporting Radar plan lets platforms review connected accounts with or without pausing payouts (lines 44–46, 89–102). Separate private-preview Treasury rules cover connected-account inbound transfers and received credits. Review allows processing unless an eligible hold in days applies. The longest matching hold sets the deadline, subject to Stripe extending the hold or blocking the transaction. Accept to release or block to reject before expiry. Inaction releases the hold, after which acceptance only dismisses the review. Holds cannot speed availability. UK and EU businesses and RTP received credits receive review without a hold (lines 104–124).",
+      "On November 7, 2026, Stripe listed Request 3DS, Allow, Block and Review and described private-preview Treasury Review as permitting processing (lines 13–24, 55–75, 92–102). On December 29, 2026, it inserts private-preview Reroute after Block and before Review. The rerouted charge is final, moves no funds and requires a different payment method. `bank_initiated_return_score` cannot be used in Block rules (lines 13–25, 65–85). December also documents optional holds in days for connected-account Treasury inbound transfers and received credits. The longest matching hold applies, with acceptance or blocking before expiry and automatic release on inaction. Stripe can extend or block. UK and EU businesses and RTP received credits get review without a hold (lines 104–124). Both captures retain continued evaluation after Request 3DS and plan-dependent connected-account review with optional payout pauses (November lines 38–40, 61, 77–90 and December lines 44–46, 67, 89–102). December aligns the account metadata example with the double-colon template, pairs country and state to avoid ambiguous subdivision codes and explains that fixed-value attributes such as `risk_level` reject ordering comparisons. November showed a single closing colon in the example, California by state alone and an equality-only gloss for strings. The general operator matrix stayed the same. These edits clarify the documented examples without establishing a runtime change (November lines 197–223, 285–299, 390–397 and December lines 219–245, 307–321, 412–419)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:57:39+00:00",
+    "job": "S4277",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "228bf49e4458d88f9a552648230909a7d38485c51cb0323605edddbda69c05b2",
+    "deadline": 165,
+    "bytes": 99177,
+    "thread_sha256": "10f5a8707129636320d0751458aa3e2180e1d3ffe79dc9483568b9d55ce4d5e7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31060,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1329,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:58:20+00:00",
+    "elapsed": 40.667957458877936,
+    "answer": "db41536ae5c59a5c9acafdb7e0f703a35c2cf3a0c0b5c08822c9ec92d8a19f8c"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:57:39+00:00",
+    "job": "S4277",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "228bf49e4458d88f9a552648230909a7d38485c51cb0323605edddbda69c05b2",
+    "deadline": 165,
+    "bytes": 99177,
+    "thread_sha256": "10f5a8707129636320d0751458aa3e2180e1d3ffe79dc9483568b9d55ce4d5e7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31060,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1329,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:58:20+00:00",
+    "elapsed": 40.667957458877936,
+    "answer": "db41536ae5c59a5c9acafdb7e0f703a35c2cf3a0c0b5c08822c9ec92d8a19f8c"
+  },
+  "source/approved.json": {
+    "job": "S4277",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4277",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Radar Rules Reference\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/rules/reference\"\nraw_files:\n  - \"stripe-radar-rules-reference-2026-12-29.md\"\n  - \"stripe-radar-rules-reference-2026-11-07.md\"\n  - \"stripe-radar-rules-reference-2026.md\"\ntags: [stripe, radar, rules, reference, attributes, operators, metadata, velocity, avs, cvc, boolean]\n---\n\n## December 29, 2026 · Rules reference\n\nStripe Radar rules pair an action with a condition. The December 29, 2026 reference adds private-preview payment rerouting and documents optional holds for private-preview Treasury reviews on connected accounts.\n\n- Radar evaluates Request 3DS, Allow, Block, Reroute and Review in that order. With Payment Intents or Checkout, Request 3DS asks the issuer to attempt authentication where supported. Evaluation continues whether or not that rule matches. Allow skips later rules but the issuer can still decline. Block rejects the payment. Payment Review permits processing and charging the customer.\n- A high bank-initiated return score signals likely return and does not establish fraud. Radar rejects a Block rule using `bank_initiated_return_score` when saved. Stripe recommends Reroute for high failure risk. The payment never reaches the bank, no funds move and the charge cannot be retried. The customer must use another payment method to complete the purchase.\n- For connected-account Treasury inbound transfers and received credits, Review normally allows processing. An optional hold in days lets the platform accept and release the transaction or block and reject it before the deadline. The longest matching hold applies. Inaction releases the hold and processing continues. Afterward, acceptance only dismisses the review. Stripe can extend a hold or block the transaction. Holds cannot accelerate funds availability. UK and EU businesses cannot hold transactions, and RTP received credits cannot be held. These cases receive review without a hold.\n\nNovember 7, 2026 listed four payment actions and described Treasury Review as allowing processing. December 29, 2026 inserts private-preview Reroute between Block and Review and describes optional Treasury holds. Both retain continued evaluation after Request 3DS and plan-dependent connected-account review with optional payout pauses (November lines 13–24, 38–40, 55–102 and December lines 13–25, 44–46, 61–124). November’s account metadata example closed with one colon despite the double-colon template. December uses `::account:Internal Risk Rating::` consistently. December also pairs `ip_country` with `ip_state` for California because subdivision codes can repeat across countries. It replaces November’s equality-only explanation for strings with a prohibition on `<`, `>`, `<=` and `>=` for fixed-value attributes such as `risk_level`. The general operator matrix is unchanged (November lines 197–223, 285–299, 390–397 and December lines 219–245, 307–321, 412–419).\n\nEvidence — [[raw/stripe-radar-rules-reference-2026-12-29|Rules reference, December 29]] · December 29, 2026 lines 13–46 and 61–124 cover action priority, preview restrictions and hold deadlines. Lines 219–245 and 412–419 cover corrected condition examples. Lines 347–381 and 421–433 cover missing values and velocity bounds.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 10 and November 7, 2026 captures describe how Stripe evaluates merchant-configured Radar rules for payments and eligible Connect accounts. The November capture also documents a separate private preview for connected-account Treasury transactions.\n\n## Rule Processing Order\n\n1. **Request 3DS.** Request issuer authentication where supported with Payment Intents API or Checkout. Radar still evaluates later Allow, Block and Review stages whether or not the 3DS request rule matches.\n2. **Allow.** Proceed with normal payment processing and skip later Radar Block and Review rules. The issuer can still decline.\n3. **Block.** Stripe rejects a matching payment and skips further evaluation.\n4. **Review.** Stripe processes the payment and charges the customer, then places the payment in review.\n\nRules within each action type are unordered. Both captures use broad wording about stopping after a match and separately spell out that evaluation continues after Request 3DS (May raw lines 54–74, November lines 55–75). The earlier wiki summary of the Rules overview described Allow as overriding all other rules and Request 3DS as triggering authentication. The May 2026 Rules overview capture states that the issuer might not perform the requested authentication (line 88). See [[source-stripe-radar-rules]].\n\n## Connected Account Actions\n\nAn eligible platform can raise a connected account for review or raise a review and pause its payouts while under review. Reviews appear in the Radar review queue in Connected accounts. Stripe recommends starting with review before enabling automatic payout pauses. May names Radar for Platforms. November conditions access on a Radar plan that supports the platform feature and links to the plan comparison. See May raw lines 37–39 and 76–89 and November lines 38–40 and 77–90.\n\n## Treasury Transaction Actions (Private Preview)\n\nThe November capture covers inbound transfers and received credits on connected accounts. **Block** rejects a matching Treasury transaction and stops rule evaluation. **Review** lets Stripe process the transaction and gives the platform an opportunity to examine it. See November raw lines 92–102.\n\n## Attribute Types\n\n| Type | Syntax | Operators | Notes |\n| --- | --- | --- | --- |\n| String | `:attribute:` | `=`, `!=`, `IN`, `INCLUDES`, `LIKE` | Case sensitivity depends on the attribute. |\n| Metadata | `::field::` | String or numeric operators according to use | Case-sensitive when used as a string. |\n| Country | `:attribute:` | `=`, `!=`, `IN`, `INCLUDES`, `LIKE` | Must be 2-letter ISO code |\n| State | `:attribute:` | `=`, `!=`, `IN`, `INCLUDES`, `LIKE` | ISO without country prefix (e.g. `CA` not `US-CA`) |\n| Numeric | `:attribute:` | `=`, `!=`, `<`, `>`, `<=`, `>=`, `IN` | — |\n| Boolean | `:attribute:` | None (no operator/value) | False (not missing) when attribute absent |\n\n## Metadata Syntax\n\n| Scope | Syntax |\n| --- | --- |\n| Payment metadata | `::field::` |\n| Customer metadata | `::customer:field::` |\n| Destination metadata | `::destination:field::` |\n| Account metadata (Platforms) | `::account:field::` |\n\nMetadata is case-sensitive when used as a string. Supports `IN ('a', 'b')` and `INCLUDES 'substring'`.\n\n> **Account metadata delimiter (2026-05-10 and 2026-11-07).** Both captures show a closing double colon in the generic account-metadata syntax and a single closing colon in the worked example. The captures leave acceptance of the single-colon form unresolved. See May raw lines 184–198 and November lines 197–211.\n\n## Operators Table\n\n| Operator | String/Country/State | Numeric | Metadata |\n| --- | --- | --- | --- |\n| `=` / `!=` | ✓ | ✓ | ✓ |\n| `<` / `>` / `<=` / `>=` | ✗ | ✓ | ✓ |\n| `IN` | ✓ | ✓ | ✓ |\n| `INCLUDES` | ✓ | ✗ | ✓ |\n| `LIKE` (% wildcard) | ✓ | ✗ | ✓ |\n\n> **String operators (2026-05-10 and 2026-11-07).** Both matrices list `IN`, `INCLUDES` and `LIKE` for String, and both prose sections describe `INCLUDES` for string attributes. The invalid-condition example correctly flags `:risk_level: < 'highest'`, but its equality-only gloss conflicts with that general matrix. Other operators on `risk_level` individually remain unresolved. The paired [[source-stripe-radar-rules-supported-attributes]] captures document `customer` as case-sensitive and `risk_level` as case-insensitive.\n\n## Missing Attributes\n\n- Any comparison with a missing attribute returns **false** (including `!=`)\n- `NOT` of a missing attribute comparison also returns **false**\n- Use `is_missing(:attr:)` to explicitly check\n- Boolean attributes are **false** (not missing) when absent\n- Example: `Review if is_missing(:email_domain:) OR :email_domain: IN ('yopmail.net')`\n\n## AVS/CVC Post-Authorization Attributes\n\nIssuer AVS and CVC checks return `pass`, `fail`, `unavailable`, `unchecked` or `not_provided`. Radar evaluates rules using these checks after rules without them. A customer can see a temporary card authorization even if the charge is ultimately blocked. Stripe cautions that requiring `pass` can exclude legitimate payments when verification is unavailable, such as wallet payments that omit CVC.\n\n## Velocity Attributes\n\n| Interval | Documented velocity upper bound | Bucket size |\n| --- | --- | --- |\n| `hourly` | 3,900 seconds | 5 minutes |\n| `daily` | 90,000 seconds | 1 hour |\n| `weekly` | 608,400 seconds | 1 hour |\n| `yearly` | 31,622,400 seconds | 1 day |\n| `all_time` | 31,622,400 seconds | 1 day |\n\nBoth captures say `all_time` includes five years of data and separately describe the velocity upper bound above. See May raw lines 386–398 and November lines 399–411.\n\nCount excludes current payment. Bounded attributes cap at a maximum value.\n\n## Currency Conversion\n\n`amount_in_xyz` auto-converts: 900 GBP blocked by a `> 1000 USD` rule if converted value exceeds threshold.\n\n## Complex Conditions\n\n`AND`/`OR`/`NOT` (or `&&`/`||`/`!`) with standard C/Python precedence. Use parentheses to group. Example:\n\n`Block if :card_country: != 'US' and :risk_level: = 'elevated'`\n\n## Lists Reference\n\n`{action} if :attribute: in @list_alias` — list alias must start with `@`. Stripe cautions EU businesses about the Geo-blocking Regulation’s prohibitions on blocking payments from customers based in EU member states.\n\n## Related Pages\n\n- [[stripe]] — company page\n- [[stripe-radar]] — Radar concept\n- [[source-stripe-radar-rules-supported-attributes]] — attribute catalog and dated applicability\n- [[source-stripe-radar-rules]] — rules overview (actions, built-in rules, Radar Assistant)\n- [[source-stripe-radar-lists]] — list management\n\n## Raw Sources\n\n- [[raw/stripe-radar-rules-reference-2026-12-29|December 29, 2026 · Rules reference]]\n\n- [[raw/stripe-radar-rules-reference-2026-11-07|November 7, 2026 Radar Rules reference]]\n- [[stripe-radar-rules-reference-2026]] — May 10, 2026 verbatim Radar rules reference (408 lines)\n",
+      "quotes": [
+        {
+          "text": "A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried.",
+          "location": "L81"
+        },
+        {
+          "text": "If multiple rules with different hold times match, Stripe uses the longest hold time.",
+          "location": "L118"
+        },
+        {
+          "text": "Different countries can share subdivision codes, so combine the state attribute with its corresponding country attribute to target a specific subdivision.",
+          "location": "L241"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4277-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-rules-reference#December 29, 2026 · Rules reference|Rules reference]] — Stripe Radar rules reference for December 2026 covering payment priority, private-preview Reroute and Treasury review holds, and condition syntax.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-rules-reference-2026-12-29.md",
+      "raw_sha256": "8e5d533ee7d1ec5cbb5524f1ad44e5c498ebc72e221782acbf3a388a45e14c5b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 81,
+          "text": "A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried."
+        },
+        {
+          "line": 118,
+          "text": "If multiple rules with different hold times match, Stripe uses the longest hold time."
+        },
+        {
+          "line": 241,
+          "text": "Different countries can share subdivision codes, so combine the state attribute with its corresponding country attribute to target a specific subdivision."
+        }
+      ],
+      "summary": "Stripe Radar rules pair an action with a condition. The December 29, 2026 reference adds private-preview payment rerouting and documents optional holds for private-preview Treasury reviews on connected accounts.",
+      "details": "- Radar evaluates Request 3DS, Allow, Block, Reroute and Review in that order. With Payment Intents or Checkout, Request 3DS asks the issuer to attempt authentication where supported. Evaluation continues whether or not that rule matches. Allow skips later rules but the issuer can still decline. Block rejects the payment. Payment Review permits processing and charging the customer.\n- A high bank-initiated return score signals likely return and does not establish fraud. Radar rejects a Block rule using `bank_initiated_return_score` when saved. Stripe recommends Reroute for high failure risk. The payment never reaches the bank, no funds move and the charge cannot be retried. The customer must use another payment method to complete the purchase.\n- For connected-account Treasury inbound transfers and received credits, Review normally allows processing. An optional hold in days lets the platform accept and release the transaction or block and reject it before the deadline. The longest matching hold applies. Inaction releases the hold and processing continues. Afterward, acceptance only dismisses the review. Stripe can extend a hold or block the transaction. Holds cannot accelerate funds availability. UK and EU businesses cannot hold transactions, and RTP received credits cannot be held. These cases receive review without a hold.",
+      "change": "November 7, 2026 listed four payment actions and described Treasury Review as allowing processing. December 29, 2026 inserts private-preview Reroute between Block and Review and describes optional Treasury holds. Both retain continued evaluation after Request 3DS and plan-dependent connected-account review with optional payout pauses (November lines 13–24, 38–40, 55–102 and December lines 13–25, 44–46, 61–124). November’s account metadata example closed with one colon despite the double-colon template. December uses `::account:Internal Risk Rating::` consistently. December also pairs `ip_country` with `ip_state` for California because subdivision codes can repeat across countries. It replaces November’s equality-only explanation for strings with a prohibition on `<`, `>`, `<=` and `>=` for fixed-value attributes such as `risk_level`. The general operator matrix is unchanged (November lines 197–223, 285–299, 390–397 and December lines 219–245, 307–321, 412–419).",
+      "locator": "December 29, 2026 lines 13–46 and 61–124 cover action priority, preview restrictions and hold deadlines. Lines 219–245 and 412–419 cover corrected condition examples. Lines 347–381 and 421–433 cover missing values and velocity bounds.",
+      "caption": "Stripe Radar rules reference for December 2026 covering payment priority, private-preview Reroute and Treasury review holds, and condition syntax.",
+      "definition": "",
+      "answers": [
+        "Write `{action} if {condition}` using supported attributes and choose the action for the affected payment or account. On December 29, 2026, Stripe documents Request 3DS where supported with Payment Intents or Checkout, followed regardless of match by Allow, Block, private-preview Reroute and Review. Allow skips later rules but cannot guarantee issuer approval. Block rejects the payment. Radar rejects Block rules using `bank_initiated_return_score` at save time. A high score indicates return risk and does not establish fraud. Reroute prevents bank submission and funds movement, ends the charge without retry and requires the customer to use another payment method. Payment Review permits charging the customer (lines 13–25, 48–87). A supporting Radar plan lets platforms review connected accounts with or without pausing payouts (lines 44–46, 89–102). Separate private-preview Treasury rules cover connected-account inbound transfers and received credits. Review allows processing unless an eligible hold in days applies. The longest matching hold sets the deadline, subject to Stripe extending the hold or blocking the transaction. Accept to release or block to reject before expiry. Inaction releases the hold, after which acceptance only dismisses the review. Holds cannot speed availability. UK and EU businesses and RTP received credits receive review without a hold (lines 104–124).",
+        "On November 7, 2026, Stripe listed Request 3DS, Allow, Block and Review and described private-preview Treasury Review as permitting processing (lines 13–24, 55–75, 92–102). On December 29, 2026, it inserts private-preview Reroute after Block and before Review. The rerouted charge is final, moves no funds and requires a different payment method. `bank_initiated_return_score` cannot be used in Block rules (lines 13–25, 65–85). December also documents optional holds in days for connected-account Treasury inbound transfers and received credits. The longest matching hold applies, with acceptance or blocking before expiry and automatic release on inaction. Stripe can extend or block. UK and EU businesses and RTP received credits get review without a hold (lines 104–124). Both captures retain continued evaluation after Request 3DS and plan-dependent connected-account review with optional payout pauses (November lines 38–40, 61, 77–90 and December lines 44–46, 67, 89–102). December aligns the account metadata example with the double-colon template, pairs country and state to avoid ambiguous subdivision codes and explains that fixed-value attributes such as `risk_level` reject ordering comparisons. November showed a single closing colon in the example, California by state alone and an equality-only gloss for strings. The general operator matrix stayed the same. These edits clarify the documented examples without establishing a runtime change (November lines 197–223, 285–299, 390–397 and December lines 219–245, 307–321, 412–419)."
+      ]
+    },
+    "review": {
+      "job_id": "S4277",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The review preserves payment priority, continued evaluation after Request 3DS, Reroute finality, the return-score restriction and private-preview Treasury hold exceptions. The metadata, subdivision and operator comparisons accurately distinguish documentation corrections from runtime changes. All three quotes match their supplied lines. The reciprocal route identifies the correct dated chapter and preview scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4277-route"
+      ]
+    },
+    "review_sha256": "20443da04a7a2b5b1879af58c86f2fe08074fa2d2019e20b70ea2cd7e04bed8e",
+    "worker_sha256": "db41536ae5c59a5c9acafdb7e0f703a35c2cf3a0c0b5c08822c9ec92d8a19f8c",
+    "baseline": "9f90460ddfe9a130643b1a9724ba4d9a5060660b0c54b08485146a47ee220b8c"
+  }
+}

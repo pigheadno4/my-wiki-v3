@@ -1,0 +1,83 @@
+{
+  "job_id": "changelog-dahlia-2026-04-22-issuing-card-presence-spending-control",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-04-22/issuing-card-presence-spending-control",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07.md",
+  "raw_sha256": "7dfbd64c49dc30322b2af677306de254a94571393a87b691053fddd0591389ab",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 163
+    }
+  ],
+  "quotes": [
+    {
+      "text": "These new spending controls for Issuing let you restrict transactions based on whether or not a card is present.",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07.md:11"
+    },
+    {
+      "text": "You can now allow or block Issuing authorizations based on whether or not the card was present during the transaction.",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07.md:15"
+    },
+    {
+      "text": "| `card_presence` | Added |",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07.md:23"
+    },
+    {
+      "text": "| `allowed_card_presences`, `blocked_card_presences` | Added |",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07.md:24"
+    },
+    {
+      "text": "include `Stripe-Version: 2026-04-22.dahlia`",
+      "location": "raw/stripe-changelog-dahlia-2026-04-22-issuing-card-presence-spending-control-2026-11-07.md:81"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1072-1080 and 3526",
+      "finding": "Indexes the Card, Cardholder and Authorization objects plus Issuing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "lines 14-28 and 44-52",
+      "finding": "The concept separates Card and Cardholder status from authorization and capture, but does not provide a card-presence rule-to-readback route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-object.md",
+      "scope": "lines 15-19",
+      "finding": "The overview acknowledges card-level spending controls generally."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cardholders-object.md",
+      "scope": "lines 12-16",
+      "finding": "The overview scopes Cardholder controls across its cards."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "lines 20-26",
+      "finding": "The overview summarizes the authorization object without a card_presence locator."
+    }
+  ],
+  "findings": [
+    "The 2026-04-22.dahlia release adds allowed_card_presences and blocked_card_presences to Issuing spending controls and card_presence as an Authorization readback for understanding which authorizations the controls will decline (raw lines 5-24).",
+    "The REST table lists both controls in Card and Cardholder Create/Update requests and object readbacks. Ruby, Python, PHP, Java, Node, Go and .NET have their own binding tables, with Go and .NET tables listing object/Create bindings for spending controls (raw lines 19-73).",
+    "The REST upgrade uses Stripe-Version 2026-04-22.dahlia for direct requests, with webhook version updates and testing including Connect when applicable (raw lines 75-86)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This release adds a configurable authorization restriction and the observable field used to diagnose its impact. The existing object and concept routes discuss generic spending controls and unrelated status without the precise card-presence inputs/readback mapping.",
+  "proposed_routing": "Use wiki/sources/source-stripe-api-issuing-cards-object.md → Overview for the dated card and cardholder spending controls. Cross-route from wiki/sources/source-stripe-api-issuing-authorizations-object.md → Overview for card_presence readback and wiki/concepts/stripe-issuing.md → Cardholders and cards for discoverability.",
+  "uncertainties": [
+    "The capture gives no accepted enum list, precedence between Card and Cardholder controls or allow and block lists, card-presence classification rules, decline reason/status example, or account/network eligibility.",
+    "Linked object, input and spending-control guide targets are navigation only in this review."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-04-22/issuing-card-presence-spending-control In `2026-04-22.dahlia`, Issuing can allow or block authorizations by card presence. The Card and Cardholder Create and Update requests expose `spending_controls.allowed_card_presences` and `spending_controls.blocked_card_presences`. Card and Cardholder objects show those settings, while the Authorization object adds `card_presence` to identify the assessed presence for an authorization and understand which authorizations the controls will decline (raw lines 5-24). Bindings are documented by SDK, and the direct REST upgrade header is `Stripe-Version: 2026-04-22.dahlia` (raw lines 26-86). The capture does not specify value enums, how Card and Cardholder controls combine, rule precedence, or a decline payload.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-04-22/issuing-card-presence-spending-control Use `source_required` in `wiki/sources/source-stripe-api-issuing-cards-object.md` under `Overview`, with a readback cross-route in `wiki/sources/source-stripe-api-issuing-authorizations-object.md` under `Overview` and discovery from `wiki/concepts/stripe-issuing.md` under `Cardholders and cards`. Existing pages identify spending controls generally, leaving the presence-based authorization decision and the precise configuration-to-readback relation uncovered. The release directly supports those facts and the API version (raw lines 9-24 and 75-86). Links to the versioned objects and spending-controls guide are navigation (raw lines 9 and 15). Preserve the card and cardholder scope, separate request/response roles and unresolved enum, precedence and decline payload details."
+  }
+}

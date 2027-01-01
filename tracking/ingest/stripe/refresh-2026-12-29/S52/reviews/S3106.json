@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3106",
+    "stage": "source",
+    "raw_sha256": "3d403aac3743c76547439fdf322880d41cb8eb3f4d030ef023ef8562b02037fa",
+    "result_sha256": "8bcd4b8d3043e570766adb35d21febf7088591557470db504d609384e7e5bef8",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3106",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-global-payouts-manage-payouts.md",
+    "canonical_url": "https://docs.stripe.com/global-payouts/manage-payouts",
+    "raw_path": "raw/stripe-global-payouts-manage-payouts-2026-12-29.md",
+    "raw_sha256": "3d403aac3743c76547439fdf322880d41cb8eb3f4d030ef023ef8562b02037fa",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "c4827e708255a296672cb2a7a044efcc251135f3b11627a6b911ec9a6a3eb4b7",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3106",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Managing Stripe Global Payouts\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/manage-payouts\"\nraw_files:\n  - \"stripe-global-payouts-manage-payouts-2026-12-29.md\"\n  - \"stripe-global-payouts-manage-payouts-2026-11-07.md\"\ntags: [stripe, global-payouts, treasury, outbound-payments]\n---\n\n## December 29, 2026 · Manage payouts\n\nMonitor a Stripe Global Payout through its `PayoutIntent` and inspect individual attempts through `OutboundPayment`. A `posted` payout has left the financial account but might still be awaiting release by the recipient’s bank.\n\n- Sandbox secret keys work. Live requests require a limited-permission secret key. Choose **Money movement** → **Send payouts to recipients** or build a custom key. Before creation, check for Recipient Configuration Write, Money Management Financial Accounts Read and Money Management Write access for Payout Methods, Outbound Payments and Payout Intents (lines 11–21).\n- A scheduled `pending` intent reserves no funds. A held attempt remains `processing` with funds reserved and no `expected_arrival_date`. Reviews typically take up to 2 business days. Contact Stripe Support before retrying a `review_rejected` failure. For other failures or returns, check the reason and destination before retrying (lines 62–78, 113–125, 248–254).\n- Cancel a `pending` or `requires_action` intent, or a `processing` intent while its attempt remains cancelable. Direct attempts require `processing` and `cancelable=true`. Eligibility can lapse before Stripe handles the request. After posting, Support can attempt reversal for US domestic ACH or Fedwire within 24 hours of creation without guaranteeing success. US domestic RTP, UK domestic FPS, cross-border and crypto payouts are excluded (lines 219–246).\n\nOn November 7, 2026, Stripe directed live integrations to create a restricted key, described Transaction filters by movement type and created or posted date, and used `2026-10-28.preview` examples (lines 11–19, 163–175). On December 29, 2026, it adds a key template and permission check, lists `financial_account`, `flow` for a specific movement ID and `created`, and uses `2026-12-16.preview` examples (lines 11–21, 161–175). The revised list omits posted date without establishing API removal. The reversal table adds explicit exclusions for US domestic RTP and crypto while retaining the other eligibility rules (November 7 lines 238–245, December 29 lines 237–246).\n\nEvidence — [[raw/stripe-global-payouts-manage-payouts-2026-12-29|Manage payouts, December 29]] · December 29, 2026 — Use API keys, lines 11–21. View payout status and state changes, lines 25–111. Risk review and tracing, lines 113–147. Reports and Transaction filters, lines 149–191. Cancellation, reversal and recovery, lines 207–254. Optional defaults, lines 256–275.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 managing Stripe Global Payouts\n\nUse Dashboard Payouts to view status, the timeline and receipts. Through the API, retrieve the PayoutIntent for the payout as a whole, and its latest OutboundPayment ID via `latest_payout.outbound_payment` for the most recent attempt. The OutboundPayment holds `receipt_url` and, if available for tracing, `tracking_details.bank_account.trace_id` (raw lines 21–52 and 131–149).\n\nSandbox secret keys work. Live Global Payouts requires a restricted key. The guide's standard key has Recipient Configuration Write, Financial Accounts Read, and Write for Money Management Payout Methods, Outbound Payments and Payout Intents. Its versioned management examples use `2026-10-28.preview` (raw lines 11–19 and 34–50).\n\n### Intent, attempt and balance effects\n\n| State or condition | Scope |\n| --- | --- |\n| Scheduled intent | Scheduled PayoutIntents are `pending` with `schedule_options.execute_on`. Stripe does not hold funds and moves the payout to `processing` on the send date. |\n| Processing attempt | Funds are reserved while the related Transaction is pending. A held review keeps the attempt in `processing`. |\n| Intent requires action | Inspect `next_action` for confirmation or recovery after a failed or returned attempt. |\n| Posted | Funds leave the financial account. Recipient receipt remains unconfirmed. If the bank has not released them, check the trace ID if available. |\n| Attempt failed or canceled | Stripe voids the pending Transaction and releases the reserved funds. |\n| Attempt returned | Funds did not arrive. Stripe returns them in a separate Transaction. The typical return timing is two to three business days and can vary by recipient country. |\n\nThe tables and Timeline are described in raw lines 54–90. PayoutIntent webhook events and OutboundPayment attempt events are distinct. The `v2.money_management.outbound_payment.under_review` event leaves the attempt `processing`. Verify signatures before acting on received events (raw lines 92–113).\n\n### Risk rejection and holds\n\nA rejection before attempt creation returns `outbound_payment_cannot_be_processed` without creating an OutboundPayment. A held attempt remains `processing` with `status_details.processing.reason=under_review`, reserved funds and no `expected_arrival_date` during review. Reviews typically take up to two business days. Approval resumes processing. Review rejection fails with `status_details.failed.reason=review_rejected`, voids the pending Transaction and returns funds. Contact Stripe Support before retrying after that review rejection. If conversion is required, excessive rate drift after approval can fail with `status_details.failed.reason=fx_rate_drift_exceeded_after_review` and funds return (raw lines 115–129).\n\n### Cancellation, reversal and retry\n\nCancel a `pending` or `requires_action` PayoutIntent, or a processing Intent only while the attempt remains cancelable. Direct OutboundPayment cancellation requires `processing` and `cancelable=true`. Eligibility can change between inspection and handling. After posting, the guide lists a Support reversal request for US domestic ACH or Fedwire within 24 hours of payout creation. UK domestic FPS and cross-border payouts are excluded. Stripe does not guarantee a reversal (raw lines 206–245).\n\nFor ordinary failures or returns, inspect the PayoutIntent's `next_action.handle_failure.failure_reason`, the OutboundPayment's `status_details.returned`, or the Dashboard Timeline as applicable. Confirm or correct the destination and retry using the relevant Intent or direct OutboundPayment flow. Escalate recurring or unclear failures to Stripe Support (raw lines 247–253).\n\n### Reports and defaults\n\nIn Dashboard **Payouts**, use **Export** for the historical payout CSV. For reports downloaded from **Balances**, fees can take up to 96 hours and other activity up to 24 hours to appear. The separate **Reports > Financial account balance summary** view offers **Balance summary** and **Balance change from activity** downloads. Transactions can be filtered by money movement type and created or posted date. TransactionEntries describe more detailed balance changes. Individual entries are immutable and a pending Transaction can gain entries until posting or voiding. Sigma or Data Pipeline reporting for Global Payouts is in private preview (raw lines 151–204).\n\nGlobal payout method defaults apply to new payouts and new recipients. The separate communication preference controls whether Stripe can email recipients on your behalf. Both settings can be overridden through the API or Dashboard (raw lines 255–274).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-global-payouts#November 2026 Stripe Global Payouts overview]]\n- [[source-stripe-global-payouts-send-money#November 2026 sending Stripe Global Payouts]]\n- [[source-stripe-global-payouts-testing#November 2026 Stripe Global Payouts testing]]\n- [[source-stripe-api-v2-money-management-outbound-payments-cancel#Cancel a processing Outbound Payment]]\n- [[source-stripe-api-changelog#June 2026 preview outbound internal review]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-manage-payouts-2026-12-29|December 29, 2026 · Manage payouts]]\n\n- [[raw/stripe-global-payouts-manage-payouts-2026-11-07|November 2026 Global Payout management guide]]\n",
+    "quotes": [
+      {
+        "text": "For live requests, use a secret key with limited permissions.",
+        "location": "L13"
+      },
+      {
+        "text": "The ID of a specific money movement object, such as an OutboundPayment (`obp_123`) or a ReceivedCredit.",
+        "location": "L164"
+      },
+      {
+        "text": "| US domestic payouts (RTP) | No |",
+        "location": "L243"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3106-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-global-payouts-manage-payouts#December 29, 2026 · Manage payouts|Manage payouts]] — December 2026 Stripe Global Payouts guide to monitoring attempts, risk review, transaction reporting, cancellation and reversal eligibility.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-global-payouts-manage-payouts-2026-12-29.md",
+    "raw_sha256": "3d403aac3743c76547439fdf322880d41cb8eb3f4d030ef023ef8562b02037fa",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3106",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes revised key setup, Transaction filter descriptions, preview examples and explicit reversal exclusions from unchanged requirements. It avoids inferring runtime changes. The review, cancellation, posting and reversal qualifications are preserved. All three quotes match their current line locations. The reciprocal link identifies the correct guide and dated heading. Local checks reported no findings, and independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3106-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:05:53+00:00",
+    "job": "S3106",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "398aa81417d45033441ef313eb134f1c88d88c2a4cb54b51310d3a7a186e52de",
+    "deadline": 165,
+    "bytes": 72670,
+    "thread_sha256": "6178fbeab0fc2ddb6e2e62f82ec39d5ee5f67234df53fe918a0fdf3f73926d6c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25396,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 162,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:06:12+00:00",
+    "elapsed": 19.099008874967694,
+    "answer": "6056770f245d45c3bcd574763693727d0c714833b2123a2ed1883c5245a6b36b"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:05:53+00:00",
+    "job": "S3106",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "398aa81417d45033441ef313eb134f1c88d88c2a4cb54b51310d3a7a186e52de",
+    "deadline": 165,
+    "bytes": 72670,
+    "thread_sha256": "6178fbeab0fc2ddb6e2e62f82ec39d5ee5f67234df53fe918a0fdf3f73926d6c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25396,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 162,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:06:12+00:00",
+    "elapsed": 19.099008874967694,
+    "answer": "6056770f245d45c3bcd574763693727d0c714833b2123a2ed1883c5245a6b36b"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "For live requests, use a secret key with limited permissions."
+      },
+      {
+        "line": 164,
+        "text": "The ID of a specific money movement object, such as an OutboundPayment (`obp_123`) or a ReceivedCredit."
+      },
+      {
+        "line": 243,
+        "text": "| US domestic payouts (RTP) | No |"
+      }
+    ],
+    "summary": "Monitor a Stripe Global Payout through its `PayoutIntent` and inspect individual attempts through `OutboundPayment`. A `posted` payout has left the financial account but might still be awaiting release by the recipient’s bank.",
+    "details": "- Sandbox secret keys work. Live requests require a limited-permission secret key. Choose **Money movement** → **Send payouts to recipients** or build a custom key. Before creation, check for Recipient Configuration Write, Money Management Financial Accounts Read and Money Management Write access for Payout Methods, Outbound Payments and Payout Intents (lines 11–21).\n- A scheduled `pending` intent reserves no funds. A held attempt remains `processing` with funds reserved and no `expected_arrival_date`. Reviews typically take up to 2 business days. Contact Stripe Support before retrying a `review_rejected` failure. For other failures or returns, check the reason and destination before retrying (lines 62–78, 113–125, 248–254).\n- Cancel a `pending` or `requires_action` intent, or a `processing` intent while its attempt remains cancelable. Direct attempts require `processing` and `cancelable=true`. Eligibility can lapse before Stripe handles the request. After posting, Support can attempt reversal for US domestic ACH or Fedwire within 24 hours of creation without guaranteeing success. US domestic RTP, UK domestic FPS, cross-border and crypto payouts are excluded (lines 219–246).",
+    "change": "On November 7, 2026, Stripe directed live integrations to create a restricted key, described Transaction filters by movement type and created or posted date, and used `2026-10-28.preview` examples (lines 11–19, 163–175). On December 29, 2026, it adds a key template and permission check, lists `financial_account`, `flow` for a specific movement ID and `created`, and uses `2026-12-16.preview` examples (lines 11–21, 161–175). The revised list omits posted date without establishing API removal. The reversal table adds explicit exclusions for US domestic RTP and crypto while retaining the other eligibility rules (November 7 lines 238–245, December 29 lines 237–246).",
+    "locator": "December 29, 2026 — Use API keys, lines 11–21. View payout status and state changes, lines 25–111. Risk review and tracing, lines 113–147. Reports and Transaction filters, lines 149–191. Cancellation, reversal and recovery, lines 207–254. Optional defaults, lines 256–275.",
+    "caption": "December 2026 Stripe Global Payouts guide to monitoring attempts, risk review, transaction reporting, cancellation and reversal eligibility.",
+    "definition": "",
+    "answers": [
+      "Use Dashboard Payouts or retrieve the `PayoutIntent` and follow `latest_payout.outbound_payment` to inspect the latest attempt. Sandbox secret keys work. Live requests require a limited-permission key with all five listed permissions. The December 29, 2026 examples use `2026-12-16.preview` (lines 11–54). A held attempt remains `processing` with funds reserved, typically for up to 2 business days of review. Contact Support before retrying after review rejection (lines 113–125). Cancel a `pending` or `requires_action` intent, or a processing intent only while its attempt remains cancelable. A directly created `OutboundPayment` requires `processing` and `cancelable=true`. Eligibility can lapse, and `canceled` confirms success (lines 219–235). Posting does not confirm recipient receipt. Share an available trace ID for the recipient’s bank to investigate (lines 65, 129–147). After posting, request Support reversal for US domestic ACH or Fedwire within 24 hours of creation. Success is uncertain. US domestic RTP, UK domestic FPS, cross-border and crypto payouts are ineligible (lines 237–246).",
+      "On November 7, 2026, Stripe specified a restricted live key and described Transaction filters by movement type and created or posted date. The example already used `financial_account` and specified `2026-10-28.preview` (lines 11–19, 163–175). On December 29, 2026, Stripe directs readers to the **Send payouts to recipients** template or a custom limited-permission key and to add missing permissions before creation. Sandbox key support, the live full-access key exclusion and the five permissions remain unchanged (lines 11–21). The revised Transaction list names `financial_account`, `flow` for a specific movement ID and `created`. It omits posted date, and examples use `2026-12-16.preview`. These edits do not establish a runtime change (lines 161–175). December explicitly excludes US domestic RTP and crypto from reversal. Both captures allow a nonguaranteed Support reversal request for posted US domestic ACH or Fedwire within 24 hours of creation and exclude UK domestic FPS and cross-border payouts (November 7 lines 238–245, December 29 lines 237–246)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:05:09+00:00",
+    "job": "S3106",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "627774923eb4b2c5bbefab6209721104292ffec37acbd846ee0c2393d16eee74",
+    "deadline": 165,
+    "bytes": 65505,
+    "thread_sha256": "9360d5cde5d7228142fedf6eebe794b9c08314fdbf5e53bff30f883343618713",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23541,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1138,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:05:53+00:00",
+    "elapsed": 44.776515250094235,
+    "answer": "d52084166bcdfac5a9a2e9ab39f693d445ba77d66b141e9d838e4258d552e68e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:05:09+00:00",
+    "job": "S3106",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "627774923eb4b2c5bbefab6209721104292ffec37acbd846ee0c2393d16eee74",
+    "deadline": 165,
+    "bytes": 65505,
+    "thread_sha256": "9360d5cde5d7228142fedf6eebe794b9c08314fdbf5e53bff30f883343618713",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23541,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1138,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:05:53+00:00",
+    "elapsed": 44.776515250094235,
+    "answer": "d52084166bcdfac5a9a2e9ab39f693d445ba77d66b141e9d838e4258d552e68e"
+  },
+  "source/approved.json": {
+    "job": "S3106",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3106",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Managing Stripe Global Payouts\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/manage-payouts\"\nraw_files:\n  - \"stripe-global-payouts-manage-payouts-2026-12-29.md\"\n  - \"stripe-global-payouts-manage-payouts-2026-11-07.md\"\ntags: [stripe, global-payouts, treasury, outbound-payments]\n---\n\n## December 29, 2026 · Manage payouts\n\nMonitor a Stripe Global Payout through its `PayoutIntent` and inspect individual attempts through `OutboundPayment`. A `posted` payout has left the financial account but might still be awaiting release by the recipient’s bank.\n\n- Sandbox secret keys work. Live requests require a limited-permission secret key. Choose **Money movement** → **Send payouts to recipients** or build a custom key. Before creation, check for Recipient Configuration Write, Money Management Financial Accounts Read and Money Management Write access for Payout Methods, Outbound Payments and Payout Intents (lines 11–21).\n- A scheduled `pending` intent reserves no funds. A held attempt remains `processing` with funds reserved and no `expected_arrival_date`. Reviews typically take up to 2 business days. Contact Stripe Support before retrying a `review_rejected` failure. For other failures or returns, check the reason and destination before retrying (lines 62–78, 113–125, 248–254).\n- Cancel a `pending` or `requires_action` intent, or a `processing` intent while its attempt remains cancelable. Direct attempts require `processing` and `cancelable=true`. Eligibility can lapse before Stripe handles the request. After posting, Support can attempt reversal for US domestic ACH or Fedwire within 24 hours of creation without guaranteeing success. US domestic RTP, UK domestic FPS, cross-border and crypto payouts are excluded (lines 219–246).\n\nOn November 7, 2026, Stripe directed live integrations to create a restricted key, described Transaction filters by movement type and created or posted date, and used `2026-10-28.preview` examples (lines 11–19, 163–175). On December 29, 2026, it adds a key template and permission check, lists `financial_account`, `flow` for a specific movement ID and `created`, and uses `2026-12-16.preview` examples (lines 11–21, 161–175). The revised list omits posted date without establishing API removal. The reversal table adds explicit exclusions for US domestic RTP and crypto while retaining the other eligibility rules (November 7 lines 238–245, December 29 lines 237–246).\n\nEvidence — [[raw/stripe-global-payouts-manage-payouts-2026-12-29|Manage payouts, December 29]] · December 29, 2026 — Use API keys, lines 11–21. View payout status and state changes, lines 25–111. Risk review and tracing, lines 113–147. Reports and Transaction filters, lines 149–191. Cancellation, reversal and recovery, lines 207–254. Optional defaults, lines 256–275.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 managing Stripe Global Payouts\n\nUse Dashboard Payouts to view status, the timeline and receipts. Through the API, retrieve the PayoutIntent for the payout as a whole, and its latest OutboundPayment ID via `latest_payout.outbound_payment` for the most recent attempt. The OutboundPayment holds `receipt_url` and, if available for tracing, `tracking_details.bank_account.trace_id` (raw lines 21–52 and 131–149).\n\nSandbox secret keys work. Live Global Payouts requires a restricted key. The guide's standard key has Recipient Configuration Write, Financial Accounts Read, and Write for Money Management Payout Methods, Outbound Payments and Payout Intents. Its versioned management examples use `2026-10-28.preview` (raw lines 11–19 and 34–50).\n\n### Intent, attempt and balance effects\n\n| State or condition | Scope |\n| --- | --- |\n| Scheduled intent | Scheduled PayoutIntents are `pending` with `schedule_options.execute_on`. Stripe does not hold funds and moves the payout to `processing` on the send date. |\n| Processing attempt | Funds are reserved while the related Transaction is pending. A held review keeps the attempt in `processing`. |\n| Intent requires action | Inspect `next_action` for confirmation or recovery after a failed or returned attempt. |\n| Posted | Funds leave the financial account. Recipient receipt remains unconfirmed. If the bank has not released them, check the trace ID if available. |\n| Attempt failed or canceled | Stripe voids the pending Transaction and releases the reserved funds. |\n| Attempt returned | Funds did not arrive. Stripe returns them in a separate Transaction. The typical return timing is two to three business days and can vary by recipient country. |\n\nThe tables and Timeline are described in raw lines 54–90. PayoutIntent webhook events and OutboundPayment attempt events are distinct. The `v2.money_management.outbound_payment.under_review` event leaves the attempt `processing`. Verify signatures before acting on received events (raw lines 92–113).\n\n### Risk rejection and holds\n\nA rejection before attempt creation returns `outbound_payment_cannot_be_processed` without creating an OutboundPayment. A held attempt remains `processing` with `status_details.processing.reason=under_review`, reserved funds and no `expected_arrival_date` during review. Reviews typically take up to two business days. Approval resumes processing. Review rejection fails with `status_details.failed.reason=review_rejected`, voids the pending Transaction and returns funds. Contact Stripe Support before retrying after that review rejection. If conversion is required, excessive rate drift after approval can fail with `status_details.failed.reason=fx_rate_drift_exceeded_after_review` and funds return (raw lines 115–129).\n\n### Cancellation, reversal and retry\n\nCancel a `pending` or `requires_action` PayoutIntent, or a processing Intent only while the attempt remains cancelable. Direct OutboundPayment cancellation requires `processing` and `cancelable=true`. Eligibility can change between inspection and handling. After posting, the guide lists a Support reversal request for US domestic ACH or Fedwire within 24 hours of payout creation. UK domestic FPS and cross-border payouts are excluded. Stripe does not guarantee a reversal (raw lines 206–245).\n\nFor ordinary failures or returns, inspect the PayoutIntent's `next_action.handle_failure.failure_reason`, the OutboundPayment's `status_details.returned`, or the Dashboard Timeline as applicable. Confirm or correct the destination and retry using the relevant Intent or direct OutboundPayment flow. Escalate recurring or unclear failures to Stripe Support (raw lines 247–253).\n\n### Reports and defaults\n\nIn Dashboard **Payouts**, use **Export** for the historical payout CSV. For reports downloaded from **Balances**, fees can take up to 96 hours and other activity up to 24 hours to appear. The separate **Reports > Financial account balance summary** view offers **Balance summary** and **Balance change from activity** downloads. Transactions can be filtered by money movement type and created or posted date. TransactionEntries describe more detailed balance changes. Individual entries are immutable and a pending Transaction can gain entries until posting or voiding. Sigma or Data Pipeline reporting for Global Payouts is in private preview (raw lines 151–204).\n\nGlobal payout method defaults apply to new payouts and new recipients. The separate communication preference controls whether Stripe can email recipients on your behalf. Both settings can be overridden through the API or Dashboard (raw lines 255–274).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-global-payouts#November 2026 Stripe Global Payouts overview]]\n- [[source-stripe-global-payouts-send-money#November 2026 sending Stripe Global Payouts]]\n- [[source-stripe-global-payouts-testing#November 2026 Stripe Global Payouts testing]]\n- [[source-stripe-api-v2-money-management-outbound-payments-cancel#Cancel a processing Outbound Payment]]\n- [[source-stripe-api-changelog#June 2026 preview outbound internal review]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-manage-payouts-2026-12-29|December 29, 2026 · Manage payouts]]\n\n- [[raw/stripe-global-payouts-manage-payouts-2026-11-07|November 2026 Global Payout management guide]]\n",
+      "quotes": [
+        {
+          "text": "For live requests, use a secret key with limited permissions.",
+          "location": "L13"
+        },
+        {
+          "text": "The ID of a specific money movement object, such as an OutboundPayment (`obp_123`) or a ReceivedCredit.",
+          "location": "L164"
+        },
+        {
+          "text": "| US domestic payouts (RTP) | No |",
+          "location": "L243"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3106-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-global-payouts-manage-payouts#December 29, 2026 · Manage payouts|Manage payouts]] — December 2026 Stripe Global Payouts guide to monitoring attempts, risk review, transaction reporting, cancellation and reversal eligibility.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-global-payouts-manage-payouts-2026-12-29.md",
+      "raw_sha256": "3d403aac3743c76547439fdf322880d41cb8eb3f4d030ef023ef8562b02037fa",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "For live requests, use a secret key with limited permissions."
+        },
+        {
+          "line": 164,
+          "text": "The ID of a specific money movement object, such as an OutboundPayment (`obp_123`) or a ReceivedCredit."
+        },
+        {
+          "line": 243,
+          "text": "| US domestic payouts (RTP) | No |"
+        }
+      ],
+      "summary": "Monitor a Stripe Global Payout through its `PayoutIntent` and inspect individual attempts through `OutboundPayment`. A `posted` payout has left the financial account but might still be awaiting release by the recipient’s bank.",
+      "details": "- Sandbox secret keys work. Live requests require a limited-permission secret key. Choose **Money movement** → **Send payouts to recipients** or build a custom key. Before creation, check for Recipient Configuration Write, Money Management Financial Accounts Read and Money Management Write access for Payout Methods, Outbound Payments and Payout Intents (lines 11–21).\n- A scheduled `pending` intent reserves no funds. A held attempt remains `processing` with funds reserved and no `expected_arrival_date`. Reviews typically take up to 2 business days. Contact Stripe Support before retrying a `review_rejected` failure. For other failures or returns, check the reason and destination before retrying (lines 62–78, 113–125, 248–254).\n- Cancel a `pending` or `requires_action` intent, or a `processing` intent while its attempt remains cancelable. Direct attempts require `processing` and `cancelable=true`. Eligibility can lapse before Stripe handles the request. After posting, Support can attempt reversal for US domestic ACH or Fedwire within 24 hours of creation without guaranteeing success. US domestic RTP, UK domestic FPS, cross-border and crypto payouts are excluded (lines 219–246).",
+      "change": "On November 7, 2026, Stripe directed live integrations to create a restricted key, described Transaction filters by movement type and created or posted date, and used `2026-10-28.preview` examples (lines 11–19, 163–175). On December 29, 2026, it adds a key template and permission check, lists `financial_account`, `flow` for a specific movement ID and `created`, and uses `2026-12-16.preview` examples (lines 11–21, 161–175). The revised list omits posted date without establishing API removal. The reversal table adds explicit exclusions for US domestic RTP and crypto while retaining the other eligibility rules (November 7 lines 238–245, December 29 lines 237–246).",
+      "locator": "December 29, 2026 — Use API keys, lines 11–21. View payout status and state changes, lines 25–111. Risk review and tracing, lines 113–147. Reports and Transaction filters, lines 149–191. Cancellation, reversal and recovery, lines 207–254. Optional defaults, lines 256–275.",
+      "caption": "December 2026 Stripe Global Payouts guide to monitoring attempts, risk review, transaction reporting, cancellation and reversal eligibility.",
+      "definition": "",
+      "answers": [
+        "Use Dashboard Payouts or retrieve the `PayoutIntent` and follow `latest_payout.outbound_payment` to inspect the latest attempt. Sandbox secret keys work. Live requests require a limited-permission key with all five listed permissions. The December 29, 2026 examples use `2026-12-16.preview` (lines 11–54). A held attempt remains `processing` with funds reserved, typically for up to 2 business days of review. Contact Support before retrying after review rejection (lines 113–125). Cancel a `pending` or `requires_action` intent, or a processing intent only while its attempt remains cancelable. A directly created `OutboundPayment` requires `processing` and `cancelable=true`. Eligibility can lapse, and `canceled` confirms success (lines 219–235). Posting does not confirm recipient receipt. Share an available trace ID for the recipient’s bank to investigate (lines 65, 129–147). After posting, request Support reversal for US domestic ACH or Fedwire within 24 hours of creation. Success is uncertain. US domestic RTP, UK domestic FPS, cross-border and crypto payouts are ineligible (lines 237–246).",
+        "On November 7, 2026, Stripe specified a restricted live key and described Transaction filters by movement type and created or posted date. The example already used `financial_account` and specified `2026-10-28.preview` (lines 11–19, 163–175). On December 29, 2026, Stripe directs readers to the **Send payouts to recipients** template or a custom limited-permission key and to add missing permissions before creation. Sandbox key support, the live full-access key exclusion and the five permissions remain unchanged (lines 11–21). The revised Transaction list names `financial_account`, `flow` for a specific movement ID and `created`. It omits posted date, and examples use `2026-12-16.preview`. These edits do not establish a runtime change (lines 161–175). December explicitly excludes US domestic RTP and crypto from reversal. Both captures allow a nonguaranteed Support reversal request for posted US domestic ACH or Fedwire within 24 hours of creation and exclude UK domestic FPS and cross-border payouts (November 7 lines 238–245, December 29 lines 237–246)."
+      ]
+    },
+    "review": {
+      "job_id": "S3106",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes revised key setup, Transaction filter descriptions, preview examples and explicit reversal exclusions from unchanged requirements. It avoids inferring runtime changes. The review, cancellation, posting and reversal qualifications are preserved. All three quotes match their current line locations. The reciprocal link identifies the correct guide and dated heading. Local checks reported no findings, and independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3106-route"
+      ]
+    },
+    "review_sha256": "6056770f245d45c3bcd574763693727d0c714833b2123a2ed1883c5245a6b36b",
+    "worker_sha256": "d52084166bcdfac5a9a2e9ab39f693d445ba77d66b141e9d838e4258d552e68e",
+    "baseline": "c4827e708255a296672cb2a7a044efcc251135f3b11627a6b911ec9a6a3eb4b7"
+  }
+}

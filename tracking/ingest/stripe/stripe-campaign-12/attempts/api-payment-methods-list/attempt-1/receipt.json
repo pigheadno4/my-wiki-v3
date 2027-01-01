@@ -1,0 +1,68 @@
+{
+  "job_id": "api-payment-methods-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_methods/list",
+  "raw_path": "raw/stripe-api-payment-methods-list-2026-11-07.md",
+  "raw_sha256": "e05cc4aa10e09653c3a129e8312faf64a4cab85f4b10133d2dbde3bc90e69420",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 179
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The ID of the customer whose PaymentMethods will be retrieved.",
+      "location": "raw/stripe-api-payment-methods-list-2026-11-07.md:101"
+    },
+    {
+      "text": "The ID of the Account whose PaymentMethods will be retrieved.",
+      "location": "raw/stripe-api-payment-methods-list-2026-11-07.md:104"
+    },
+    {
+      "text": "Unfiltered, the list returns all payment method types except `custom`.",
+      "location": "raw/stripe-api-payment-methods-list-2026-11-07.md:116"
+    },
+    {
+      "text": "If no more PaymentMethods are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-payment-methods-list-2026-11-07.md:179"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Routes Stripe content through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 17–23, 94–98 and 735–741",
+      "finding": "Existing routes explain PaymentMethod object roles and reuse and the UI display controls; the generic list contract is absent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-methods.md",
+      "scope": "lines 22–43",
+      "finding": "Explains persistence and reuse, not the API filters and custom-method omission."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-element-saved-pms.md",
+      "scope": "lines 11–34",
+      "finding": "Documents allow_redisplay interpretation in the Payment Element UI rather than its use as a listing parameter."
+    }
+  ],
+  "findings": [
+    "GET /v1/payment_methods supports optional customer, customer_account, allow_redisplay, type and cursor pagination parameters. The example creates a customer and lists cards with that ID, but customer is optional in the endpoint table.",
+    "The unfiltered type selection excludes custom even though custom is an accepted explicit type. A limit of 1–100 is allowed, default 10; output includes an array of PaymentMethod objects and an empty array when there are no more.",
+    "The capture does not define combined customer and customer_account behavior, permission boundaries, or endpoint-specific errors."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The default exclusion of custom methods and two customer identity parameters create concrete retrieval and correctness gaps that ordinary paging and Payment Element display guidance do not address.",
+  "proposed_routing": "Add a List PaymentMethods entry in a Stripe PaymentMethods API group and link it from the existing Payment Methods source without conflating generic list and nested resource routes.",
+  "uncertainties": [
+    "The documented scope of listing with both or neither identity parameter is incomplete beyond the general list description. The example's Customer setup and no-more flag are sample-specific, and no exact error or presentation eligibility follows from retrieval."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_methods/list documents GET /v1/payment_methods. The 2026-10-28.endive example first creates a Customer and lists card methods with that ID, but customer and customer_account are each optional query fields for a Customer and an Account ID, respectively (raw lines 9-25, raw lines 100-104). An optional allow_redisplay enum supports always, limited and unspecified; unspecified is the default for methods where it was unset. Omit type to list every type except custom; custom is a possible explicit filter value (raw lines 88-98, raw lines 115-134). Cursor pagination uses starting_after or ending_before and limit defaults to 10 within 1–100. The returned data array holds separate PaymentMethod objects and is empty when no further results are available (raw lines 106-113, raw line 179). The capture does not give exact errors, permission boundaries or behavior when both identity parameters are supplied.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment_methods/list. The Stripe Payment Methods source and saved-method Payment Element route cover how methods can be reused and redisplayed, but cannot answer why a custom method is absent from an unfiltered API list or whether Customer versus Account ID filters are documented. Route a scoped List entry from the PaymentMethods API group and the existing Payment Methods source (raw lines 88-104, raw lines 115-134). The filter descriptions and exception are factual. The test card and list response are illustrative (raw lines 27-37, raw lines 76-80). Preserve fixture versus parameter requiredness, the context-specific limited meaning, and the gaps on combined identity parameters and exact failure behavior (raw lines 18-25, raw lines 88-104, raw line 179)."
+  }
+}

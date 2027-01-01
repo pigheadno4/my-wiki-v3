@@ -1,0 +1,45 @@
+--- raw/stripe-treasury-connect-fraud-guide-2026-11-07.md
++++ raw/stripe-treasury-connect-fraud-guide-2026-12-29.md
+@@ -24,7 +24,7 @@
+ 
+ Stripe monitors Treasury money movement activity and can block transactions that its risk models evaluate as the highest risk. For example, Stripe can block activity that appears consistent with small deposit verification abuse, such as repeated attempts to verify or use bank accounts in a way that indicates suspicious account-linking behavior.
+ 
+-If Stripe detects inbound transfer risk, we can block the inbound transfer and restrict the financial account’s `inbound_transfers` capability. In rare cases involving serious suspected fraud (typically for a new account), Stripe can also restrict additional financial account capabilities, such as `outbound_transfers`, `outbound_payments`, `spend_card`, and `charge_card`.
++If Stripe detects inbound transfer risk, we can block or hold the inbound transfer and restrict the financial account’s `inbound_transfers` capability. In rare cases involving serious suspected fraud (typically for a new account), Stripe can also restrict additional financial account capabilities, such as `outbound_transfers`, `outbound_payments`, `spend_card`, and `charge_card`.
+ 
+ ### Issuing defense layer controls
+ 
+@@ -129,13 +129,13 @@
+ 
+ #### Review rules
+ 
+-##### Review accounts where inbound transfer transaction risk level is elevated
++##### Review accounts where inbound transaction risk level is elevated
+ 
+ ```
+ Raise for review if :treasury_transaction_risk_level: = 'elevated'
+ ```
+ 
+-##### Review accounts where inbound transfer transaction risk level is elevated and account risk level is elevated
++##### Review accounts where inbound transaction risk level is elevated and account risk level is elevated
+ 
+ ```
+ Raise for review if :treasury_transaction_risk_level: = 'elevated' and :account_risk_level: = 'elevated'
+@@ -147,7 +147,7 @@
+ Raise for review if :unauthorized_return_count_for_account_daily: > 5
+ ```
+ 
+-##### Review new accounts with high-value inbound transfers
++##### Review new accounts with high-value inbound transactions
+ 
+ ```
+ Raise for review if amount_in_usd > 10000 and :days_since_account_was_created: < 2
+@@ -161,7 +161,7 @@
+ Pause outbound money movement if :account_risk_level: = 'highest'
+ ```
+ 
+-##### Pause outbound money movement where inbound transfer transaction risk level is high and account risk level is high
++##### Pause outbound money movement where inbound transaction risk level is high and account risk level is high
+ 
+ ```
+ Pause outbound money movement if :treasury_transaction_risk_level: = 'highest' and :account_risk_level: = 'highest'

@@ -1,0 +1,822 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "b1fbbbf2ede0e85466f03f493a880e3d09fabf477316a3689f0fff99802958ee",
+    "decision_checks": {
+      "baseline": "f0397a5f52a5985c43524787dfa5b089e01cc344dacd8e307c7b332c76ddccea",
+      "candidate": "7d401866811c9be3a0f36a08c674c05d8e10db07f72000594a793ad639bfbbfc",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Save a customer's payment method when they use it for a payment"
+        ],
+        [
+          "save-during-payment",
+          "save during payment"
+        ]
+      ],
+      "previous_locations": {
+        "off_session": [
+          [
+            150,
+            "## Save Payment Method"
+          ],
+          [
+            151,
+            "## Save Payment Method"
+          ],
+          [
+            154,
+            "## Save Payment Method"
+          ]
+        ]
+      },
+      "locations": {
+        "setup_future_usage": [
+          [
+            151,
+            "## Save Payment Method"
+          ],
+          [
+            153,
+            "## Save Payment Method"
+          ],
+          [
+            154,
+            "## Save Payment Method"
+          ]
+        ],
+        "off_session": [
+          [
+            154,
+            "## Save Payment Method"
+          ],
+          [
+            155,
+            "## Save Payment Method"
+          ],
+          [
+            159,
+            "## Save Payment Method"
+          ]
+        ],
+        "save a customer's payment method when they use it for a payment": [
+          [
+            256,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S3698": {
+          "operation": "Save a customer's payment method when they use it for a payment",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide shows merchants already accepting web payments with the Payment Intents API how to save a supported method during a purchase for the same customer. Obtain explicit consent for the specified use and retain the written agreement. Card-present payments use a separate process (lines 7–35, 193–199). On the server, create a `PaymentIntent` and `CustomerSession` for the same Customers v1 `customer` or customer-configured Accounts v2 `customer_account`. Enable `payment_element` and `payment_method_save`, then initialize Elements with both client secrets. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who must specify a preview version when participating (lines 52–64, 76–100, 114–146). Unless overridden by explicit `setup_future_usage`, Stripe.js uses the checkbox choice at confirmation to set `PaymentIntent.setup_future_usage` and `PaymentMethod.allow_redisplay` (lines 56, 175).",
+          "limitation_or_failure": "The December 29, 2026 guide warns that explicitly setting `setup_future_usage` can save a method even when the customer leaves the checkbox unchecked. Merchants still need explicit consent for the intended use and must retain the written agreement. Omit `payment_method_save_usage` when explicitly setting `setup_future_usage` for the same transaction. If the customer declines, disable `setup_future_usage` on the `PaymentIntent` server-side. Stripe does not support that adjustment on the client (lines 21–30, 56, 175, 199). The setting cannot make every method reusable. For example, the guide scopes `setup_future_usage=off_session` to `payment_method_options[card]` when offering cards alongside non-reusable Giropay (lines 193–197, 216–228).",
+          "review": "Topic change. Concept line 150 presents `setup_future_usage: 'off_session'` as the creation step without qualifying its effect. December 29, 2026 raw lines 21–30, 54–56, 175 and 193–199 establish that explicit configuration overrides checkbox saving, requires consent for the intended use, must not be combined with `payment_method_save_usage` and must be disabled server-side if the customer declines. Limit the setting to compatible methods. Line 151 describes a confirmation attempt that can fail when authentication is required and no exemption applies, as documented at lines 262–267. The proposed source and both standalone answers are independently grounded. They preserve the customer identity, server and client responsibilities, Accounts v2 preview boundary, consent requirements and reuse restrictions. The chapter correctly distinguishes optional card CVC recollection, saved-method selection and delayed SEPA outcomes. All five quotes match their cited lines. The dated evidence link and reciprocal caption identify the advanced Payment Intents web guide and resolve to the approved placement. Earlier documentation remains separately dated. The supplied evidence establishes no historical change or live availability. Local checks reported no findings."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-payment-intents.md",
+          "line": 150,
+          "old": "// On create: setup_future_usage: 'off_session'",
+          "new": "// Save a compatible method for agreed off-session use only.\n// Explicit setup_future_usage overrides checkbox saving.\n// Do not combine it with payment_method_save_usage.\n// If the customer declines, disable setup_future_usage on the server.\n// With recorded consent for this use, set setup_future_usage to 'off_session'.",
+          "evidence": {
+            "S3698": {
+              "21": "You’re responsible for your compliance with all applicable laws, regulations, and network rules when saving a customer’s payment details for future use, such as displaying a customer’s payment method to them in the checkout flow for a future purchase or charging them when they’re not actively using your website or app. Before saving or charging a customer’s payment method, make sure you:",
+              "22": "",
+              "23": "- Add terms to your website or app that state how you plan to save payment method details, such as:",
+              "24": "  - The customer’s agreement allowing you to initiate a payment or a series of payments on their behalf for specified transactions.",
+              "30": "- Keep a record of your customer’s written agreement to your terms.",
+              "54": "When creating a [PaymentIntent](https://docs.stripe.com/api/payment_intents/.md) on your server, also create a [CustomerSession](https://docs.stripe.com/api/customer_sessions/.md) providing the customer’s ID (using either `customer` for a `Customer` object or `customer_account` for a customer-configured `Account` object) and enabling the [payment_element](https://docs.stripe.com/api/customer_sessions/object.md#customer_session_object-components-payment_element) component for your session. Configure which saved payment method [features](https://docs.stripe.com/api/customer_sessions/create.md#create_customer_session-components-payment_element-features) you want to enable. For instance, enabling [payment_method_save](https://docs.stripe.com/api/customer_sessions/create.md#create_customer_session-components-payment_element-features-payment_method_save) displays a checkbox offering customers to save their payment details for future use.",
+              "56": "You can specify `setup_future_usage` on a PaymentIntent or Checkout Session to override the default behavior for saving payment methods. This ensures that you automatically save the payment method for future use, even if the customer doesn’t explicitly choose to save it. If you intend to specify `setup_future_usage`, don’t set `payment_method_save_usage` in the same payment transaction because `setup_future_usage` controls the save behavior.",
+              "175": "When confirming the PaymentIntent, Stripe.js automatically controls setting [setup_future_usage](https://docs.stripe.com/api/payment_intents/object.md#payment_intent_object-setup_future_usage) on the PaymentIntent and [allow_redisplay](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-allow_redisplay) on the PaymentMethod, depending on whether the customer checked the box to save their payment details.",
+              "195": "You can’t make all payment methods [reusable](https://docs.stripe.com/payments/accept-a-payment.md#save-payment-method-details) by enabling `setup_future_usage` in the Payment Intent. See [Payment method support](https://docs.stripe.com/payments/payment-methods/payment-method-support.md#additional-api-supportability) to learn more about which payment methods are compatible with `setup_future_usage`.",
+              "197": "Instead, you can save payment method details only when a customer selects a payment method that supports it. For example, if you accept both card payments and Giropay (which you can’t reuse), configure `setup_future_usage=off_session` on the `payment_method_options[card]` object.",
+              "199": "If the customer declines to have their payment details saved, disable `setup_future_usage` in the PaymentIntent on the server-side. We don’t support making this adjustment on the client-side."
+            }
+          }
+        },
+        {
+          "topic": "wiki/concepts/stripe-payment-intents.md",
+          "line": 151,
+          "old": "// To charge later: off_session: true, confirm: true",
+          "new": "// Later, set off_session and confirm to true to attempt a new payment.\n// Authentication without an applicable exemption can make the attempt fail.",
+          "evidence": {
+            "S3698": {
+              "262": "When you’re ready to charge your customer *off-session* (A payment is described as off-session if it occurs without the direct involvement of the customer, using previously-collected payment information), use the ID of the `Customer` or customer-configured `Account` and the `PaymentMethod` ID to create a `PaymentIntent` with the amount and currency of the payment. Set a few other parameters to make the off-session payment:",
+              "264": "- Set [off_session](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-off_session) to true to indicate that the customer isn’t in your checkout flow to respond to any authentication requests. If, during your checkout flow, a partner (such as a card issuer or bank) requests authentication, Stripe requests exemptions using customer information from a previous *on-session* (A payment is described as on-session if it occurs while the customer is actively in your checkout flow and able to authenticate the payment method) transaction. If the conditions for exemption aren’t met, the `PaymentIntent` might throw an error.",
+              "265": "- Set [confirm](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-confirm) to true to trigger confirmation immediately when the `PaymentIntent` is created.",
+              "266": "- Set [payment_method](https://docs.stripe.com/api.md#create_payment_intent-payment_method) to the `PaymentMethod`’s ID.",
+              "267": "- Depending on how you represent customers in your integration, set either [customer_account](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-customer_account) to the ID of the customer-configured `Account` or [customer](https://docs.stripe.com/api.md#create_payment_intent-customer) to the ID of the `Customer`."
+            }
+          }
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S3698": "3849f87cb047cb6999adafa7976e6fa1f82658147af204a5e4a5d65381f58278"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-save-during-payment-elements.md": "4dd6a36c6a4e4226a913d1b66c8f2cb5daf905045db247faa80d5b6d49eb515a",
+      "wiki/concepts/stripe-payment-intents.md": "7d401866811c9be3a0f36a08c674c05d8e10db07f72000594a793ad639bfbbfc"
+    },
+    "changes": {
+      "wiki/concepts/stripe-payment-intents.md": {
+        "before": "f0397a5f52a5985c43524787dfa5b089e01cc344dacd8e307c7b332c76ddccea",
+        "after": "7d401866811c9be3a0f36a08c674c05d8e10db07f72000594a793ad639bfbbfc",
+        "patch": "--- \n+++ \n@@ -145,12 +145,17 @@\n Pass `AmountDetailsParameters` at creation and inspect `amountDetails.lineItems` on the created or retrieved Intent. The inline list can be incomplete; see [[stripe-payment-line-items]]. The Android model now documents nullable `hooks` and `paymentDetails`. These declarations alone do not establish which account features are enabled. See [[source-github-stripe-terminal-android#PaymentIntent items and error handling]].\n \n ## Save Payment Method\n \n ```js\n-// On create: setup_future_usage: 'off_session'\n-// To charge later: off_session: true, confirm: true\n+// Save a compatible method for agreed off-session use only.\n+// Explicit setup_future_usage overrides checkbox saving.\n+// Do not combine it with payment_method_save_usage.\n+// If the customer declines, disable setup_future_usage on the server.\n+// With recorded consent for this use, set setup_future_usage to 'off_session'.\n+// Later, set off_session and confirm to true to attempt a new payment.\n+// Authentication without an applicable exemption can make the attempt fail.\n ```\n \n The April and November 2026 Setup Intents guides separately describe no-charge setup. `SetupIntent.usage` uses `on_session` for customer-present-only reuse and `off_session` for off-session or mixed use. It defaults to `off_session`. Get an agreement for off-session charging and bring the customer back online if the issuer requires authentication on a later off-session card payment. See [[source-stripe-payment-intents#Saving a payment method|the Setup Intents guide summary]].\n \n - [[stripe-setup-intents]] — Separate SetupIntent and SetupAttempt API references for payment-method setup.\n@@ -246,10 +251,12 @@\n \n - [[source-stripe-get-started-account-statement-descriptors#Card, non-card and subscription overrides]] — November 2026 guide to card suffixes and non-card statement descriptor overrides.\n \n ## December 2026 documentation\n \n+- [[source-stripe-save-during-payment-elements#December 29, 2026 · Save a customer's payment method when they use it for a payment|Save a customer's payment method when they use it for a payment]] — December 29, 2026 Stripe web guide to saving a payment method during a Payment Intents purchase with the Payment Element and charging it later.\n+\n - [[source-stripe-api-confirmation-tokens#December 29, 2026 · Confirmation Tokens|Confirmation Tokens]] — December 29, 2026 Stripe REST overview of `ConfirmationToken` use for server-side Intent confirmation and the 12-hour lifetime of unused tokens.\n - [[source-stripe-api-confirmation-tokens-object#December 29, 2026 · The Confirmation Token object|The Confirmation Token object]] — December 29, 2026 Stripe REST object reference for the 12-hour expiry of unused `ConfirmationToken` objects used for PaymentIntent or SetupIntent confirmation.\n - [[source-stripe-payment-intents#December 29, 2026 · Create a PaymentIntent|Create a PaymentIntent]] — December 29, 2026 Stripe PaymentIntent Create REST reference for combined confirmation, Vipps exclusions and card statement descriptor overflow, with a `2026-12-16.endive` example.\n - [[source-stripe-payment-intents#December 29, 2026 · Retrieve a PaymentIntent|Retrieve a PaymentIntent]] — December 29, 2026 Stripe Retrieve a PaymentIntent REST reference for secret-key retrieval and restricted client-side reads with a publishable key.\n - [[source-stripe-payment-intents#December 29, 2026 · Update a PaymentIntent|Update a PaymentIntent]] — December 29, 2026 Stripe PaymentIntent Update REST reference for reconfirmation, Vipps exclusions and card statement descriptor limits."
+      }
+    },
+    "evidence": {
+      "S3698": "a7661e13497be7236d94362320efd6c54334472fc10e76846d0f0375c506aff8"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "b5b0f9ef4245a1a0856fa1234ca46b383bb49ec695016d9a00dfc4d8892e55c4",
+    "checksum": "d7317cc37d2f6d97b76e4b4f8cdb31d760faaf17d67a775eb07c83578b71e137",
+    "packet": "b1fbbbf2ede0e85466f03f493a880e3d09fabf477316a3689f0fff99802958ee",
+    "index": "91444aa89ec427b9f0317f67b8a7a3824b23572f276bf8a110859a7ee475e581",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 202,
+    "owners": [
+      "S3698"
+    ],
+    "start": 1884494.326940125,
+    "ready": 1884494.375102291
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S3698’s dated link resolves to the correct web Payment Intents and Payment Element chapter. Both repairs address the original findings. The saving instructions preserve compatible-method scope, recorded consent, checkbox override, exclusion of payment_method_save_usage and server-side handling of refusal. Later off-session confirmation is correctly described as an attempt that can fail without an applicable authentication exemption. The linked chapter preserves customer identity, Accounts v2 preview qualifications, separate Terminal handling and delayed SEPA outcomes. Historical SetupIntent guidance, mobile variants and other confirmation workflows remain independently scoped. No material conflict or navigation error remains in the combined topic.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-31T10:08:35+00:00",
+    "job": "S3698",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7de94d88bf9cd425152121196551ea92ecde228a6cd2292eebae8bb18eb1eb91",
+    "deadline": 165,
+    "bytes": 104409,
+    "thread_sha256": "35a21371c231a5f7a2b78f36c2a18c9a1fbf968d3629d70d344833f20ec472fd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31759,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 137,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:08:45+00:00",
+    "elapsed": 9.57975724991411,
+    "answer": "b0848dab9a464b8425a05f2a2abb6e07c7f6a0a3530c8463789095510bd40cbb"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-31T10:08:35+00:00",
+    "job": "S3698",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7de94d88bf9cd425152121196551ea92ecde228a6cd2292eebae8bb18eb1eb91",
+    "deadline": 165,
+    "bytes": 104409,
+    "thread_sha256": "35a21371c231a5f7a2b78f36c2a18c9a1fbf968d3629d70d344833f20ec472fd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31759,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 137,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:08:45+00:00",
+    "elapsed": 9.57975724991411,
+    "answer": "b0848dab9a464b8425a05f2a2abb6e07c7f6a0a3530c8463789095510bd40cbb"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "b1fbbbf2ede0e85466f03f493a880e3d09fabf477316a3689f0fff99802958ee",
+    "outputs": {
+      "wiki/sources/source-stripe-save-during-payment-elements.md": "4dd6a36c6a4e4226a913d1b66c8f2cb5daf905045db247faa80d5b6d49eb515a",
+      "wiki/concepts/stripe-payment-intents.md": "7d401866811c9be3a0f36a08c674c05d8e10db07f72000594a793ad639bfbbfc"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S3698’s dated link resolves to the correct web Payment Intents and Payment Element chapter. Both repairs address the original findings. The saving instructions preserve compatible-method scope, recorded consent, checkbox override, exclusion of payment_method_save_usage and server-side handling of refusal. Later off-session confirmation is correctly described as an attempt that can fail without an applicable authentication exemption. The linked chapter preserves customer identity, Accounts v2 preview qualifications, separate Terminal handling and delayed SEPA outcomes. Historical SetupIntent guidance, mobile variants and other confirmation workflows remain independently scoped. No material conflict or navigation error remains in the combined topic.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S3698",
+    "stage": "source",
+    "raw_sha256": "19e9fad9f97ef3172cda8386b36bb1d01196d7ea2db47e37c27c42c1d4381aff",
+    "result_sha256": "323692a50f8453eeaa8361cac83933d78711605dde3d528e2f046f334b618dfd",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3698",
+    "receipt": "1ebca74e9049aa0f1c6db7a94a5cca964332a0a17d67498027ce22d05105e922",
+    "cues": "3ace05f3ab439497a80e04caf1cbf37348fa75a3c244c76e07c37aebc5a9dc07",
+    "findings": [],
+    "seconds": 0.001976541941985488
+  },
+  "source/1/handoff.json": {
+    "ready": 1883897.681049916,
+    "suffix": "84b90f7a0375f08a9f34a5545074350d88f7410fe797f4270ece7a7a5af298cf",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "1ebca74e9049aa0f1c6db7a94a5cca964332a0a17d67498027ce22d05105e922",
+    "input": "3bab98d412f5c322dd45a228c3c2b6cea8d1280d832e7a209d7e6c1bf19126cf"
+  },
+  "source/1/input.json": {
+    "job_id": "S3698",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-save-during-payment-elements.md",
+    "canonical_url": "https://docs.stripe.com/payments/advanced/save-during-payment",
+    "raw_path": "raw/stripe-payments-advanced-save-during-payment-2026-12-29.md",
+    "raw_sha256": "19e9fad9f97ef3172cda8386b36bb1d01196d7ea2db47e37c27c42c1d4381aff",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "7d9317e457660bda762830f407ee4c8731a4f67295326e5a14d4568ae0ce2c95",
+    "concept_baseline": "f0397a5f52a5985c43524787dfa5b089e01cc344dacd8e307c7b332c76ddccea"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "0d8d16d81404accb56f4dc1228b452d221869d6f500a5a85fc72cbf2a131676c",
+      "worker": "c7bcb8347d2957d45bf7f3f3398bde693fb31957cf1c20a2599ae0c89de7a4c0",
+      "reviewer": "7153752909a766fdb6d5b2b24d03175209b61742f3c60d0d8d50d7b1f5d5468f",
+      "time": 1883863.597277875,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "0d8d16d81404accb56f4dc1228b452d221869d6f500a5a85fc72cbf2a131676c",
+      "worker": "c7bcb8347d2957d45bf7f3f3398bde693fb31957cf1c20a2599ae0c89de7a4c0",
+      "reviewer": "7153752909a766fdb6d5b2b24d03175209b61742f3c60d0d8d50d7b1f5d5468f",
+      "time": 1883897.674158125,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "0d8d16d81404accb56f4dc1228b452d221869d6f500a5a85fc72cbf2a131676c",
+      "worker": "c7bcb8347d2957d45bf7f3f3398bde693fb31957cf1c20a2599ae0c89de7a4c0",
+      "reviewer": "d2a5ba596b81a043385352c9d77ca89e399a7b1afbb3ef0ca57bbc257cb5949f",
+      "time": 1883897.684534541,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "0d8d16d81404accb56f4dc1228b452d221869d6f500a5a85fc72cbf2a131676c",
+      "worker": "c7bcb8347d2957d45bf7f3f3398bde693fb31957cf1c20a2599ae0c89de7a4c0",
+      "reviewer": "d2a5ba596b81a043385352c9d77ca89e399a7b1afbb3ef0ca57bbc257cb5949f",
+      "time": 1883911.412900041,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S3698",
+      "target": "wiki/concepts/stripe-payment-intents.md",
+      "version": "f0397a5f52a5985c43524787dfa5b089e01cc344dacd8e307c7b332c76ddccea",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.0062827919609844685
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3698",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Save a Customer's Payment Method During Payment\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/save-during-payment\"\nraw_files:\n  - \"stripe-payments-advanced-save-during-payment-2026-12-29.md\"\n  - \"stripe-changelog-clover-2025-09-30-custom-checkout-saved-payment-method-defaults-2026-11-07.md\"\n  - \"stripe-save-during-payment-elements-2025.md\"\ntags: [stripe, checkout-sessions, payment-intents, save-payment-method, customer-session, allow-redisplay, off-session, sepa-debit]\n---\n\n## December 29, 2026 · Save a customer's payment method when they use it for a payment\n\nThe December 29, 2026 Payment Intents guide shows merchants how to save a supported payment method during a web purchase for later use by the same customer. The Payment Element can collect consent and redisplay saved methods, while an explicit `setup_future_usage` setting overrides the save checkbox.\n\n- Obtain explicit consent for the intended use, retain the written agreement and use the method only as agreed. Explain payment timing, frequency, amount calculation and any subscription cancellation policy. Card-present payments follow a separate Terminal process.\n- Create a `PaymentIntent` and `CustomerSession` on the server for the same `customer` or `customer_account`. Enable `payment_element` and `payment_method_save` for the checkbox. Pass both client secrets to Elements. If session creation fails, handle the error and omit the optional CustomerSession secret used to access saved methods.\n- The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in code.\n- At confirmation, Stripe.js uses the checkbox selection to set `PaymentIntent.setup_future_usage` and `PaymentMethod.allow_redisplay`. If explicitly setting `setup_future_usage`, omit `payment_method_save_usage` for that transaction. Disable the Intent setting on the server if the customer declines. Scope it to compatible methods when necessary.\n- For cards, optionally set `payment_method_options.card.require_cvc_recollection` when creating the Intent. Listen for the Payment Element `change` event and inspect `event.value.payment_method` to detect a saved selection.\n- For an authorized off-session charge, create another `PaymentIntent` with the customer identity, saved method ID, amount, currency, `off_session=true` and `confirm=true`. Confirmation can fail if authentication is requested and no exemption applies. For iDEAL or Sofort set up for reuse, query `sepa_debit`. A SEPA debit can remain in `processing` for several days before reaching `succeeded` or `requires_payment_method`.\n\nEvidence — [[raw/stripe-payments-advanced-save-during-payment-2026-12-29|Save a customer's payment method when they use it for a payment, December 29]] · Lines 15–35 cover consent and prerequisites, 52–175 cover CustomerSession setup and confirmation, 177–191 cover CVC recollection and selection events, 193–228 cover reuse limits, 230–297 cover later charges and 299–358 cover testing and delayed SEPA outcomes.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe April 21, 2026 guide covers saving a payment method during a web payment using Elements with Checkout Sessions or Payment Intents. The November 7, 2026 capture links to the two implementations.\n\nFor later redisplay or charging, the April guide tells merchants to obtain explicit consent for that purpose and retain the written agreement. Explain the intended payments, timing and frequency, how the amount is determined, and the cancellation policy for subscriptions. Use the payment details only for the agreed purpose. Saving card-present payment methods uses the separate Terminal process.\n\n## Checkout Sessions API with Elements\n\nThe April guide limits saved methods in this integration to cards and ACH Direct Debit. Its new-customer example sets `ui_mode: elements`, `saved_payment_method_options.payment_method_save: enabled` and `customer_creation: always` on the Session. For an existing customer, authenticate them before passing the Customers v1 ID as `customer` or the customer-configured Accounts v2 ID as `customer_account`. The April guide describes Accounts v2 as generally available for Connect and in public preview for other Stripe users, with a preview API version required for the latter.\n\nThe April guide says that with saved payment methods enabled on the Session, the then-latest Stripe.js defaulted `enableSave` and `enableRedisplay` to `auto`. In the custom UI examples, set both options to `never` and collect consent explicitly. Pass `savePaymentMethod` when confirming a new method or `paymentMethod` with the selected saved ID. The guide’s `savedPaymentMethods` list exposes methods with `allow_redisplay: always` in this route. Show only methods the customer authorized for this use.\n\n### September 2025 Clover Stripe.js saved payment method defaults\n\nThe September 30, 2025 Clover note documents separate defaults for the Payment Element used with Checkout Sessions. Passing a customer ID to the Session enables automatic redisplay. Enabling `saved_payment_method_options.payment_method_save` enables collection. Previously each behavior also needed an explicit client-side setting in `initCheckout()`. Omitting that setting no longer suppresses the UI when the corresponding Session-side condition is met.\n\nIn the release’s `initCheckout()` configuration, set `elementsOptions.savedPaymentMethod.enableSave` and `enableRedisplay` to `never` to disable the corresponding behaviors. See the [[source-stripe-checkout-elements-beta-changelog#Clover migration history — key breaking changes|Checkout Elements Clover migration]] and the [[source-stripe-api-changelog#Named release families and preview companions|API changelog]] for separate release navigation. The dated note gives no eligibility or consent rule, later initializer compatibility, or example of a method actually saved, redisplayed, or charged.\n\n- [[source-stripe-checkout-elements-quickstart#November 2026 Stripe.js Checkout Elements SDK initialization]] — November 2026 Stripe guide — Initialize the Checkout Elements SDK.\n\n## Payment Intents API with the Payment Element\n\nFor the April saved-method UI, create the PaymentIntent and a CustomerSession on the server using the same customer identity, enable the CustomerSession’s `payment_element` component and pass both client secrets when creating Elements. The CustomerSession secret grants access to the customer’s saved methods. If CustomerSession creation fails, the guide says to handle the error and omit that secret. This fallback does not supply the saved-method UI.\n\nAt confirmation, Stripe.js uses the customer’s save-checkbox selection to set `setup_future_usage` on the PaymentIntent and `allow_redisplay` on the PaymentMethod. Do not explicitly set both the Intent’s `setup_future_usage` and the CustomerSession’s `payment_method_save_usage` for the same transaction. A server-set `setup_future_usage` overrides the built-in checkbox behavior. The merchant still needs consent, and the guide instructs the merchant to disable the Intent setting on the server if the customer declines. Its per-method example sets `payment_method_options.card.setup_future_usage` for cards when only some offered methods can be saved.\n\n> [!warning] Subscription removal\n> The April CustomerSession examples enable `payment_method_remove`. The separate April 21 [[source-stripe-payment-element-saved-pms#Subscription Removal Warning|Payment Element saved-methods guide]] says removing a method through **Saved** also removes it from an ongoing subscription that uses it. Stripe recommends disabling removal there and managing changes on an account settings page that shows subscriptions.\n\n## Later payments and testing\n\nA later off-session attempt uses a separate PaymentIntent with the saved PaymentMethod ID and the corresponding `customer` or `customer_account`. The April examples set `off_session: true` and `confirm: true`. Confirmation can fail if a payment partner requests authentication and the exemption is unavailable.\n\nWhen set up for reuse, the April guide says Bancontact, iDEAL and Sofort generate a reusable `sepa_debit` PaymentMethod. Use that type when listing saved methods. The documented SEPA Debit payment can enter `processing` before it reaches `succeeded` or `requires_payment_method`. The email and token fixtures in the April guide’s **Test charging a saved SEPA Debit PaymentMethod** section simulate those outcomes, including delayed and insufficient-funds cases.\n\n## Related\n\n- [[stripe-saved-payment-methods]] — Stripe saved-payment methods\n- [[source-stripe-checkout-save-during-payment]] — Checkout-specific save-during-payment guide\n- [[source-stripe-payment-element-saved-pms]] — Payment Element display and management\n- [[stripe-payment-intents]] — PaymentIntent lifecycle\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-advanced-save-during-payment-2026-12-29|December 29, 2026 · Save a customer's payment method when they use it for a payment]]\n\n- [[raw/stripe-changelog-clover-2025-09-30-custom-checkout-saved-payment-method-defaults-2026-11-07|September 30, 2025 Clover Stripe.js saved payment method defaults changelog]]\n- [[raw/stripe-save-during-payment-elements-2025|April 21, 2026 save-during-payment guide]] — full Checkout Sessions and Payment Intents implementations.\n\n## Related raw API references\n\n- [[raw/stripe-payments-save-during-payment-2026-11-07|November 7, 2026 save-during-payment variant index]] — navigation to Checkout Sessions API and Payment Intents API.\n",
+    "quotes": [
+      {
+        "text": "Use a saved payment method for only the purpose stated in your terms.",
+        "location": "L28"
+      },
+      {
+        "text": "If you intend to specify `setup_future_usage`, don’t set `payment_method_save_usage` in the same payment transaction because `setup_future_usage` controls the save behavior.",
+        "location": "L56"
+      },
+      {
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+        "location": "L60"
+      },
+      {
+        "text": "If the customer declines to have their payment details saved, disable `setup_future_usage` in the PaymentIntent on the server-side. We don’t support making this adjustment on the client-side.",
+        "location": "L199"
+      },
+      {
+        "text": "When set up for future usage, they generate a `sepa_debit` reusable payment method type so you need to use `sepa_debit` to query for saved payment methods.",
+        "location": "L232"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3698-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-save-during-payment-elements#December 29, 2026 · Save a customer's payment method when they use it for a payment|Save a customer's payment method when they use it for a payment]] — December 29, 2026 Stripe web guide to saving a payment method during a Payment Intents purchase with the Payment Element and charging it later.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-advanced-save-during-payment-2026-12-29.md",
+    "raw_sha256": "19e9fad9f97ef3172cda8386b36bb1d01196d7ea2db47e37c27c42c1d4381aff",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3698",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Concept line 150 presents `setup_future_usage: 'off_session'` as the creation step without qualifying its effect. December 29, 2026 raw lines 21–30, 54–56, 175 and 193–199 establish that explicit configuration overrides checkbox saving, requires consent for the intended use, must not be combined with `payment_method_save_usage` and must be disabled server-side if the customer declines. Limit the setting to compatible methods. Line 151 describes a confirmation attempt that can fail when authentication is required and no exemption applies, as documented at lines 262–267. The proposed source and both standalone answers are independently grounded. They preserve the customer identity, server and client responsibilities, Accounts v2 preview boundary, consent requirements and reuse restrictions. The chapter correctly distinguishes optional card CVC recollection, saved-method selection and delayed SEPA outcomes. All five quotes match their cited lines. The dated evidence link and reciprocal caption identify the advanced Payment Intents web guide and resolve to the approved placement. Earlier documentation remains separately dated. The supplied evidence establishes no historical change or live availability. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3698-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-31T09:58:39+00:00",
+    "job": "S3698",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d2a5ba596b81a043385352c9d77ca89e399a7b1afbb3ef0ca57bbc257cb5949f",
+    "deadline": 165,
+    "bytes": 79893,
+    "thread_sha256": "85fc1586d64cb02055d7cc7013ffb99f830335047750c0558f23e09edb59d707",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26553,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 319,
+      "reasoning_output_tokens": 10
+    },
+    "end": "2026-12-31T09:58:53+00:00",
+    "elapsed": 13.456849209032953,
+    "answer": "2f6dffb882aafec227b24249123d387ed403f8066a6cd622e3eb05122b353db9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-31T09:58:39+00:00",
+    "job": "S3698",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d2a5ba596b81a043385352c9d77ca89e399a7b1afbb3ef0ca57bbc257cb5949f",
+    "deadline": 165,
+    "bytes": 79893,
+    "thread_sha256": "85fc1586d64cb02055d7cc7013ffb99f830335047750c0558f23e09edb59d707",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26553,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 319,
+      "reasoning_output_tokens": 10
+    },
+    "end": "2026-12-31T09:58:53+00:00",
+    "elapsed": 13.456849209032953,
+    "answer": "2f6dffb882aafec227b24249123d387ed403f8066a6cd622e3eb05122b353db9"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3698",
+    "attempt": 1,
+    "at": "2026-12-31T09:58:53+00:00",
+    "topic": "wiki/concepts/stripe-payment-intents.md",
+    "comparison": "5fd15cb2520a6e18d0c05ca2b7158077ae1ab58ae92acf03cfbe9858699094ee",
+    "review": "2f6dffb882aafec227b24249123d387ed403f8066a6cd622e3eb05122b353db9",
+    "reason": "Topic change. Concept line 150 presents `setup_future_usage: 'off_session'` as the creation step without qualifying its effect. December 29, 2026 raw lines 21–30, 54–56, 175 and 193–199 establish that explicit configuration overrides checkbox saving, requires consent for the intended use, must not be combined with `payment_method_save_usage` and must be disabled server-side if the customer declines. Limit the setting to compatible methods. Line 151 describes a confirmation attempt that can fail when authentication is required and no exemption applies, as documented at lines 262–267. The proposed source and both standalone answers are independently grounded. They preserve the customer identity, server and client responsibilities, Accounts v2 preview boundary, consent requirements and reuse restrictions. The chapter correctly distinguishes optional card CVC recollection, saved-method selection and delayed SEPA outcomes. All five quotes match their cited lines. The dated evidence link and reciprocal caption identify the advanced Payment Intents web guide and resolve to the approved placement. Earlier documentation remains separately dated. The supplied evidence establishes no historical change or live availability. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 28,
+        "text": "Use a saved payment method for only the purpose stated in your terms."
+      },
+      {
+        "line": 56,
+        "text": "If you intend to specify `setup_future_usage`, don’t set `payment_method_save_usage` in the same payment transaction because `setup_future_usage` controls the save behavior."
+      },
+      {
+        "line": 60,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      },
+      {
+        "line": 199,
+        "text": "If the customer declines to have their payment details saved, disable `setup_future_usage` in the PaymentIntent on the server-side. We don’t support making this adjustment on the client-side."
+      },
+      {
+        "line": 232,
+        "text": "When set up for future usage, they generate a `sepa_debit` reusable payment method type so you need to use `sepa_debit` to query for saved payment methods."
+      }
+    ],
+    "summary": "The December 29, 2026 Payment Intents guide shows merchants how to save a supported payment method during a web purchase for later use by the same customer. The Payment Element can collect consent and redisplay saved methods, while an explicit `setup_future_usage` setting overrides the save checkbox.",
+    "details": "- Obtain explicit consent for the intended use, retain the written agreement and use the method only as agreed. Explain payment timing, frequency, amount calculation and any subscription cancellation policy. Card-present payments follow a separate Terminal process.\n- Create a `PaymentIntent` and `CustomerSession` on the server for the same `customer` or `customer_account`. Enable `payment_element` and `payment_method_save` for the checkbox. Pass both client secrets to Elements. If session creation fails, handle the error and omit the optional CustomerSession secret used to access saved methods.\n- The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in code.\n- At confirmation, Stripe.js uses the checkbox selection to set `PaymentIntent.setup_future_usage` and `PaymentMethod.allow_redisplay`. If explicitly setting `setup_future_usage`, omit `payment_method_save_usage` for that transaction. Disable the Intent setting on the server if the customer declines. Scope it to compatible methods when necessary.\n- For cards, optionally set `payment_method_options.card.require_cvc_recollection` when creating the Intent. Listen for the Payment Element `change` event and inspect `event.value.payment_method` to detect a saved selection.\n- For an authorized off-session charge, create another `PaymentIntent` with the customer identity, saved method ID, amount, currency, `off_session=true` and `confirm=true`. Confirmation can fail if authentication is requested and no exemption applies. For iDEAL or Sofort set up for reuse, query `sepa_debit`. A SEPA debit can remain in `processing` for several days before reaching `succeeded` or `requires_payment_method`.",
+    "change": "",
+    "locator": "Lines 15–35 cover consent and prerequisites, 52–175 cover CustomerSession setup and confirmation, 177–191 cover CVC recollection and selection events, 193–228 cover reuse limits, 230–297 cover later charges and 299–358 cover testing and delayed SEPA outcomes.",
+    "caption": "December 29, 2026 Stripe web guide to saving a payment method during a Payment Intents purchase with the Payment Element and charging it later.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide shows merchants already accepting web payments with the Payment Intents API how to save a supported method during a purchase for the same customer. Obtain explicit consent for the specified use and retain the written agreement. Card-present payments use a separate process (lines 7–35, 193–199). On the server, create a `PaymentIntent` and `CustomerSession` for the same Customers v1 `customer` or customer-configured Accounts v2 `customer_account`. Enable `payment_element` and `payment_method_save`, then initialize Elements with both client secrets. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who must specify a preview version when participating (lines 52–64, 76–100, 114–146). Unless overridden by explicit `setup_future_usage`, Stripe.js uses the checkbox choice at confirmation to set `PaymentIntent.setup_future_usage` and `PaymentMethod.allow_redisplay` (lines 56, 175).",
+      "The December 29, 2026 guide warns that explicitly setting `setup_future_usage` can save a method even when the customer leaves the checkbox unchecked. Merchants still need explicit consent for the intended use and must retain the written agreement. Omit `payment_method_save_usage` when explicitly setting `setup_future_usage` for the same transaction. If the customer declines, disable `setup_future_usage` on the `PaymentIntent` server-side. Stripe does not support that adjustment on the client (lines 21–30, 56, 175, 199). The setting cannot make every method reusable. For example, the guide scopes `setup_future_usage=off_session` to `payment_method_options[card]` when offering cards alongside non-reusable Giropay (lines 193–197, 216–228)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-31T09:58:05+00:00",
+    "job": "S3698",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c7bcb8347d2957d45bf7f3f3398bde693fb31957cf1c20a2599ae0c89de7a4c0",
+    "deadline": 165,
+    "bytes": 63490,
+    "thread_sha256": "b90e5a988755544826fa97eaf947bd1685050626c9d8d855b9b485ac866e28d9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22863,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1103,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:58:39+00:00",
+    "elapsed": 34.064626834122464,
+    "answer": "ccc98eb45458c4b1a598cc09f4d38c171b9325cede2975041d530b24566527a5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-31T09:58:05+00:00",
+    "job": "S3698",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c7bcb8347d2957d45bf7f3f3398bde693fb31957cf1c20a2599ae0c89de7a4c0",
+    "deadline": 165,
+    "bytes": 63490,
+    "thread_sha256": "b90e5a988755544826fa97eaf947bd1685050626c9d8d855b9b485ac866e28d9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22863,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1103,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:58:39+00:00",
+    "elapsed": 34.064626834122464,
+    "answer": "ccc98eb45458c4b1a598cc09f4d38c171b9325cede2975041d530b24566527a5"
+  },
+  "source/approved.json": {
+    "job": "S3698",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3698",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Save a Customer's Payment Method During Payment\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/save-during-payment\"\nraw_files:\n  - \"stripe-payments-advanced-save-during-payment-2026-12-29.md\"\n  - \"stripe-changelog-clover-2025-09-30-custom-checkout-saved-payment-method-defaults-2026-11-07.md\"\n  - \"stripe-save-during-payment-elements-2025.md\"\ntags: [stripe, checkout-sessions, payment-intents, save-payment-method, customer-session, allow-redisplay, off-session, sepa-debit]\n---\n\n## December 29, 2026 · Save a customer's payment method when they use it for a payment\n\nThe December 29, 2026 Payment Intents guide shows merchants how to save a supported payment method during a web purchase for later use by the same customer. The Payment Element can collect consent and redisplay saved methods, while an explicit `setup_future_usage` setting overrides the save checkbox.\n\n- Obtain explicit consent for the intended use, retain the written agreement and use the method only as agreed. Explain payment timing, frequency, amount calculation and any subscription cancellation policy. Card-present payments follow a separate Terminal process.\n- Create a `PaymentIntent` and `CustomerSession` on the server for the same `customer` or `customer_account`. Enable `payment_element` and `payment_method_save` for the checkbox. Pass both client secrets to Elements. If session creation fails, handle the error and omit the optional CustomerSession secret used to access saved methods.\n- The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in code.\n- At confirmation, Stripe.js uses the checkbox selection to set `PaymentIntent.setup_future_usage` and `PaymentMethod.allow_redisplay`. If explicitly setting `setup_future_usage`, omit `payment_method_save_usage` for that transaction. Disable the Intent setting on the server if the customer declines. Scope it to compatible methods when necessary.\n- For cards, optionally set `payment_method_options.card.require_cvc_recollection` when creating the Intent. Listen for the Payment Element `change` event and inspect `event.value.payment_method` to detect a saved selection.\n- For an authorized off-session charge, create another `PaymentIntent` with the customer identity, saved method ID, amount, currency, `off_session=true` and `confirm=true`. Confirmation can fail if authentication is requested and no exemption applies. For iDEAL or Sofort set up for reuse, query `sepa_debit`. A SEPA debit can remain in `processing` for several days before reaching `succeeded` or `requires_payment_method`.\n\nEvidence — [[raw/stripe-payments-advanced-save-during-payment-2026-12-29|Save a customer's payment method when they use it for a payment, December 29]] · Lines 15–35 cover consent and prerequisites, 52–175 cover CustomerSession setup and confirmation, 177–191 cover CVC recollection and selection events, 193–228 cover reuse limits, 230–297 cover later charges and 299–358 cover testing and delayed SEPA outcomes.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe April 21, 2026 guide covers saving a payment method during a web payment using Elements with Checkout Sessions or Payment Intents. The November 7, 2026 capture links to the two implementations.\n\nFor later redisplay or charging, the April guide tells merchants to obtain explicit consent for that purpose and retain the written agreement. Explain the intended payments, timing and frequency, how the amount is determined, and the cancellation policy for subscriptions. Use the payment details only for the agreed purpose. Saving card-present payment methods uses the separate Terminal process.\n\n## Checkout Sessions API with Elements\n\nThe April guide limits saved methods in this integration to cards and ACH Direct Debit. Its new-customer example sets `ui_mode: elements`, `saved_payment_method_options.payment_method_save: enabled` and `customer_creation: always` on the Session. For an existing customer, authenticate them before passing the Customers v1 ID as `customer` or the customer-configured Accounts v2 ID as `customer_account`. The April guide describes Accounts v2 as generally available for Connect and in public preview for other Stripe users, with a preview API version required for the latter.\n\nThe April guide says that with saved payment methods enabled on the Session, the then-latest Stripe.js defaulted `enableSave` and `enableRedisplay` to `auto`. In the custom UI examples, set both options to `never` and collect consent explicitly. Pass `savePaymentMethod` when confirming a new method or `paymentMethod` with the selected saved ID. The guide’s `savedPaymentMethods` list exposes methods with `allow_redisplay: always` in this route. Show only methods the customer authorized for this use.\n\n### September 2025 Clover Stripe.js saved payment method defaults\n\nThe September 30, 2025 Clover note documents separate defaults for the Payment Element used with Checkout Sessions. Passing a customer ID to the Session enables automatic redisplay. Enabling `saved_payment_method_options.payment_method_save` enables collection. Previously each behavior also needed an explicit client-side setting in `initCheckout()`. Omitting that setting no longer suppresses the UI when the corresponding Session-side condition is met.\n\nIn the release’s `initCheckout()` configuration, set `elementsOptions.savedPaymentMethod.enableSave` and `enableRedisplay` to `never` to disable the corresponding behaviors. See the [[source-stripe-checkout-elements-beta-changelog#Clover migration history — key breaking changes|Checkout Elements Clover migration]] and the [[source-stripe-api-changelog#Named release families and preview companions|API changelog]] for separate release navigation. The dated note gives no eligibility or consent rule, later initializer compatibility, or example of a method actually saved, redisplayed, or charged.\n\n- [[source-stripe-checkout-elements-quickstart#November 2026 Stripe.js Checkout Elements SDK initialization]] — November 2026 Stripe guide — Initialize the Checkout Elements SDK.\n\n## Payment Intents API with the Payment Element\n\nFor the April saved-method UI, create the PaymentIntent and a CustomerSession on the server using the same customer identity, enable the CustomerSession’s `payment_element` component and pass both client secrets when creating Elements. The CustomerSession secret grants access to the customer’s saved methods. If CustomerSession creation fails, the guide says to handle the error and omit that secret. This fallback does not supply the saved-method UI.\n\nAt confirmation, Stripe.js uses the customer’s save-checkbox selection to set `setup_future_usage` on the PaymentIntent and `allow_redisplay` on the PaymentMethod. Do not explicitly set both the Intent’s `setup_future_usage` and the CustomerSession’s `payment_method_save_usage` for the same transaction. A server-set `setup_future_usage` overrides the built-in checkbox behavior. The merchant still needs consent, and the guide instructs the merchant to disable the Intent setting on the server if the customer declines. Its per-method example sets `payment_method_options.card.setup_future_usage` for cards when only some offered methods can be saved.\n\n> [!warning] Subscription removal\n> The April CustomerSession examples enable `payment_method_remove`. The separate April 21 [[source-stripe-payment-element-saved-pms#Subscription Removal Warning|Payment Element saved-methods guide]] says removing a method through **Saved** also removes it from an ongoing subscription that uses it. Stripe recommends disabling removal there and managing changes on an account settings page that shows subscriptions.\n\n## Later payments and testing\n\nA later off-session attempt uses a separate PaymentIntent with the saved PaymentMethod ID and the corresponding `customer` or `customer_account`. The April examples set `off_session: true` and `confirm: true`. Confirmation can fail if a payment partner requests authentication and the exemption is unavailable.\n\nWhen set up for reuse, the April guide says Bancontact, iDEAL and Sofort generate a reusable `sepa_debit` PaymentMethod. Use that type when listing saved methods. The documented SEPA Debit payment can enter `processing` before it reaches `succeeded` or `requires_payment_method`. The email and token fixtures in the April guide’s **Test charging a saved SEPA Debit PaymentMethod** section simulate those outcomes, including delayed and insufficient-funds cases.\n\n## Related\n\n- [[stripe-saved-payment-methods]] — Stripe saved-payment methods\n- [[source-stripe-checkout-save-during-payment]] — Checkout-specific save-during-payment guide\n- [[source-stripe-payment-element-saved-pms]] — Payment Element display and management\n- [[stripe-payment-intents]] — PaymentIntent lifecycle\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-advanced-save-during-payment-2026-12-29|December 29, 2026 · Save a customer's payment method when they use it for a payment]]\n\n- [[raw/stripe-changelog-clover-2025-09-30-custom-checkout-saved-payment-method-defaults-2026-11-07|September 30, 2025 Clover Stripe.js saved payment method defaults changelog]]\n- [[raw/stripe-save-during-payment-elements-2025|April 21, 2026 save-during-payment guide]] — full Checkout Sessions and Payment Intents implementations.\n\n## Related raw API references\n\n- [[raw/stripe-payments-save-during-payment-2026-11-07|November 7, 2026 save-during-payment variant index]] — navigation to Checkout Sessions API and Payment Intents API.\n",
+      "quotes": [
+        {
+          "text": "Use a saved payment method for only the purpose stated in your terms.",
+          "location": "L28"
+        },
+        {
+          "text": "If you intend to specify `setup_future_usage`, don’t set `payment_method_save_usage` in the same payment transaction because `setup_future_usage` controls the save behavior.",
+          "location": "L56"
+        },
+        {
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+          "location": "L60"
+        },
+        {
+          "text": "If the customer declines to have their payment details saved, disable `setup_future_usage` in the PaymentIntent on the server-side. We don’t support making this adjustment on the client-side.",
+          "location": "L199"
+        },
+        {
+          "text": "When set up for future usage, they generate a `sepa_debit` reusable payment method type so you need to use `sepa_debit` to query for saved payment methods.",
+          "location": "L232"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3698-route",
+            "target_path": "wiki/concepts/stripe-payment-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-save-during-payment-elements#December 29, 2026 · Save a customer's payment method when they use it for a payment|Save a customer's payment method when they use it for a payment]] — December 29, 2026 Stripe web guide to saving a payment method during a Payment Intents purchase with the Payment Element and charging it later.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-advanced-save-during-payment-2026-12-29.md",
+      "raw_sha256": "19e9fad9f97ef3172cda8386b36bb1d01196d7ea2db47e37c27c42c1d4381aff",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 28,
+          "text": "Use a saved payment method for only the purpose stated in your terms."
+        },
+        {
+          "line": 56,
+          "text": "If you intend to specify `setup_future_usage`, don’t set `payment_method_save_usage` in the same payment transaction because `setup_future_usage` controls the save behavior."
+        },
+        {
+          "line": 60,
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+        },
+        {
+          "line": 199,
+          "text": "If the customer declines to have their payment details saved, disable `setup_future_usage` in the PaymentIntent on the server-side. We don’t support making this adjustment on the client-side."
+        },
+        {
+          "line": 232,
+          "text": "When set up for future usage, they generate a `sepa_debit` reusable payment method type so you need to use `sepa_debit` to query for saved payment methods."
+        }
+      ],
+      "summary": "The December 29, 2026 Payment Intents guide shows merchants how to save a supported payment method during a web purchase for later use by the same customer. The Payment Element can collect consent and redisplay saved methods, while an explicit `setup_future_usage` setting overrides the save checkbox.",
+      "details": "- Obtain explicit consent for the intended use, retain the written agreement and use the method only as agreed. Explain payment timing, frequency, amount calculation and any subscription cancellation policy. Card-present payments follow a separate Terminal process.\n- Create a `PaymentIntent` and `CustomerSession` on the server for the same `customer` or `customer_account`. Enable `payment_element` and `payment_method_save` for the checkbox. Pass both client secrets to Elements. If session creation fails, handle the error and omit the optional CustomerSession secret used to access saved methods.\n- The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version in code.\n- At confirmation, Stripe.js uses the checkbox selection to set `PaymentIntent.setup_future_usage` and `PaymentMethod.allow_redisplay`. If explicitly setting `setup_future_usage`, omit `payment_method_save_usage` for that transaction. Disable the Intent setting on the server if the customer declines. Scope it to compatible methods when necessary.\n- For cards, optionally set `payment_method_options.card.require_cvc_recollection` when creating the Intent. Listen for the Payment Element `change` event and inspect `event.value.payment_method` to detect a saved selection.\n- For an authorized off-session charge, create another `PaymentIntent` with the customer identity, saved method ID, amount, currency, `off_session=true` and `confirm=true`. Confirmation can fail if authentication is requested and no exemption applies. For iDEAL or Sofort set up for reuse, query `sepa_debit`. A SEPA debit can remain in `processing` for several days before reaching `succeeded` or `requires_payment_method`.",
+      "change": "",
+      "locator": "Lines 15–35 cover consent and prerequisites, 52–175 cover CustomerSession setup and confirmation, 177–191 cover CVC recollection and selection events, 193–228 cover reuse limits, 230–297 cover later charges and 299–358 cover testing and delayed SEPA outcomes.",
+      "caption": "December 29, 2026 Stripe web guide to saving a payment method during a Payment Intents purchase with the Payment Element and charging it later.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide shows merchants already accepting web payments with the Payment Intents API how to save a supported method during a purchase for the same customer. Obtain explicit consent for the specified use and retain the written agreement. Card-present payments use a separate process (lines 7–35, 193–199). On the server, create a `PaymentIntent` and `CustomerSession` for the same Customers v1 `customer` or customer-configured Accounts v2 `customer_account`. Enable `payment_element` and `payment_method_save`, then initialize Elements with both client secrets. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who must specify a preview version when participating (lines 52–64, 76–100, 114–146). Unless overridden by explicit `setup_future_usage`, Stripe.js uses the checkbox choice at confirmation to set `PaymentIntent.setup_future_usage` and `PaymentMethod.allow_redisplay` (lines 56, 175).",
+        "The December 29, 2026 guide warns that explicitly setting `setup_future_usage` can save a method even when the customer leaves the checkbox unchecked. Merchants still need explicit consent for the intended use and must retain the written agreement. Omit `payment_method_save_usage` when explicitly setting `setup_future_usage` for the same transaction. If the customer declines, disable `setup_future_usage` on the `PaymentIntent` server-side. Stripe does not support that adjustment on the client (lines 21–30, 56, 175, 199). The setting cannot make every method reusable. For example, the guide scopes `setup_future_usage=off_session` to `payment_method_options[card]` when offering cards alongside non-reusable Giropay (lines 193–197, 216–228)."
+      ]
+    },
+    "review": {
+      "job_id": "S3698",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Concept line 150 presents `setup_future_usage: 'off_session'` as the creation step without qualifying its effect. December 29, 2026 raw lines 21–30, 54–56, 175 and 193–199 establish that explicit configuration overrides checkbox saving, requires consent for the intended use, must not be combined with `payment_method_save_usage` and must be disabled server-side if the customer declines. Limit the setting to compatible methods. Line 151 describes a confirmation attempt that can fail when authentication is required and no exemption applies, as documented at lines 262–267. The proposed source and both standalone answers are independently grounded. They preserve the customer identity, server and client responsibilities, Accounts v2 preview boundary, consent requirements and reuse restrictions. The chapter correctly distinguishes optional card CVC recollection, saved-method selection and delayed SEPA outcomes. All five quotes match their cited lines. The dated evidence link and reciprocal caption identify the advanced Payment Intents web guide and resolve to the approved placement. Earlier documentation remains separately dated. The supplied evidence establishes no historical change or live availability. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3698-route"
+      ]
+    },
+    "review_sha256": "2f6dffb882aafec227b24249123d387ed403f8066a6cd622e3eb05122b353db9",
+    "worker_sha256": "ccc98eb45458c4b1a598cc09f4d38c171b9325cede2975041d530b24566527a5",
+    "baseline": "7d9317e457660bda762830f407ee4c8731a4f67295326e5a14d4568ae0ce2c95"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S3698",
+      "stage": "classification",
+      "raw_sha256": "19e9fad9f97ef3172cda8386b36bb1d01196d7ea2db47e37c27c42c1d4381aff",
+      "result_sha256": "825486388dc2d7df3dba95fd6678439d90be3732340cb45372e4895c4d7dd5ba",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S3698",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "new",
+    "category": "Guides and other docs",
+    "section": "payments",
+    "title": "Save a customer's payment method when they use it for a payment",
+    "reason": "New guide, integration or platform variant with independent operational content.",
+    "source_match": "New catalog URL",
+    "review_step": "Check existing coverage and new URL scope.",
+    "canonical_url": "https://docs.stripe.com/payments/advanced/save-during-payment",
+    "raw_path": "raw/stripe-payments-advanced-save-during-payment-2026-12-29.md",
+    "current_line": "5",
+    "prior_raw": "",
+    "prior_line": "",
+    "source_paths": "wiki/sources/source-stripe-save-during-payment-elements.md",
+    "first_source_line": "",
+    "diff_path": "",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "",
+    "related_old_raw_to_check": "raw/stripe-save-during-payment-elements-2025.md | raw/stripe-payments-save-during-payment-2026-11-07.md",
+    "same_response_as": "",
+    "comparison": "new",
+    "screen": "new",
+    "raw_sha256": "19e9fad9f97ef3172cda8386b36bb1d01196d7ea2db47e37c27c42c1d4381aff",
+    "prior_sha256": "",
+    "diff_sha256": "",
+    "source_sha256": "7d9317e457660bda762830f407ee4c8731a4f67295326e5a14d4568ae0ce2c95",
+    "older_evidence_sha256": "",
+    "response_sha256": "258e697e6590c59e5b8bc1d37c6b28d5c552d0a8105154d7b7e1ba3e5e1f5af9",
+    "job_id": "S3698",
+    "source_target": "wiki/sources/source-stripe-save-during-payment-elements.md",
+    "concept": "stripe-payment-intents",
+    "concept_path": "wiki/concepts/stripe-payment-intents.md",
+    "questions": [
+      "For “Save a customer's payment method when they use it for a payment”, which action or information is documented, who can use it and under what conditions?",
+      "What is a consequential limit or exception in “Save a customer's payment method when they use it for a payment” and how should the reader handle it? If none is documented, state a practical prerequisite or boundary."
+    ],
+    "queue_position": 96,
+    "routing_basis": "Older factual owner with matching subject. Review the full supplied raw and check older scope separately. A missing comparison capture does not establish any change. Verify scope and retain each dated identity. No redirect assumed.",
+    "possible_parents": [],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December 29, 2026 guide fills material gaps in the existing Elements source, including Accounts v2 scope for Global Payouts, optional card CVC recollection and saved-method selection detection. The proposed source owner and the December 2026 documentation heading in stripe-payment-intents are appropriate. Both answers preserve the relevant consent, customer identity, preview and server-side conditions. All three quotes match their cited lines. No historical change or live availability is inferred.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-31T09:50:05+00:00",
+    "job": "S3698",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c5a0bd6f3a46a89805582cf5b470aa7db7784f30b27117b3b16746a938e05bfd",
+    "deadline": 165,
+    "bytes": 64130,
+    "thread_sha256": "80f811f88500c0dca5fa94bec72e7c0e6fe140b62403c48aaa648fc92a04f9ed",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22925,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 110,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:50:22+00:00",
+    "elapsed": 17.289633166976273,
+    "answer": "8c06700352e7258c6b3f2a72f07e7bfab7a7fca9bd2f28f938b44705587374b9"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-31T09:50:05+00:00",
+    "job": "S3698",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c5a0bd6f3a46a89805582cf5b470aa7db7784f30b27117b3b16746a938e05bfd",
+    "deadline": 165,
+    "bytes": 64130,
+    "thread_sha256": "80f811f88500c0dca5fa94bec72e7c0e6fe140b62403c48aaa648fc92a04f9ed",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22925,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 110,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:50:22+00:00",
+    "elapsed": 17.289633166976273,
+    "answer": "8c06700352e7258c6b3f2a72f07e7bfab7a7fca9bd2f28f938b44705587374b9"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The existing source’s Payment Intents API with the Payment Element section covers consent, CustomerSession setup and the server override. Its Checkout Sessions section gives the April Accounts v2 scope. The December 29 advanced Payment Intents guide explicitly includes Global Payouts alongside Connect in its general availability statement and requires a preview version for other users in the preview. It also documents optional card CVC recollection and how to detect a saved method selection. These are actionable gaps. The earlier raw was not supplied, so this establishes dated guidance only. The existing Elements source and the December 2026 documentation section of stripe-payment-intents fit this distinct guide.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 60,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      },
+      {
+        "line": 179,
+        "text": "Optionally, specify `require_cvc_recollection`"
+      },
+      {
+        "line": 199,
+        "text": "If the customer declines to have their payment details saved, disable `setup_future_usage` in the PaymentIntent on the server-side."
+      }
+    ],
+    "q1": "The December 29, 2026 guide shows merchants accepting online payments with Payment Intents how to save a reusable method for the same customer. Obtain explicit consent for the stated use and retain the written agreement. Card-present payments follow a separate process (lines 15–35, 193–197). On the server, create a PaymentIntent and a CustomerSession for the same `customer` or `customer_account`, enable `payment_element` and turn on `payment_method_save` for the checkbox. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for others, with a preview version required for preview participants (lines 54–64, 76–100, 114–140). Pass both client secrets to Elements. In the default checkbox flow, Stripe.js sets the Intent’s `setup_future_usage` and the PaymentMethod’s `allow_redisplay` at confirmation according to the customer’s choice (lines 144–175).",
+    "q2": "The December 29, 2026 guide warns that explicitly setting `setup_future_usage` on a PaymentIntent overrides the save checkbox and can save details without the customer choosing to do so. Obtain explicit consent for the intended use, retain the written agreement and avoid setting `payment_method_save_usage` in the same transaction (lines 21–30, 54–56). If the customer declines, disable `setup_future_usage` on the PaymentIntent on the server. Stripe says the client cannot make that adjustment. Where only some methods support reuse, scope the setting to compatible methods (lines 193–199)."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-31T09:49:18+00:00",
+    "job": "S3698",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f00c0d8fba82f6a80ac1f16e62fa25cf9ce731b9959aae6b11a4e3516ac8e2f6",
+    "deadline": 165,
+    "bytes": 60190,
+    "thread_sha256": "1be1a0fd96eebb3abffce6f5d4dfdacabc29b5ff0c333e287b98b49b4e22708c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22051,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 564,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:50:05+00:00",
+    "elapsed": 46.51047949981876,
+    "answer": "825486388dc2d7df3dba95fd6678439d90be3732340cb45372e4895c4d7dd5ba"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-31T09:49:18+00:00",
+    "job": "S3698",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f00c0d8fba82f6a80ac1f16e62fa25cf9ce731b9959aae6b11a4e3516ac8e2f6",
+    "deadline": 165,
+    "bytes": 60190,
+    "thread_sha256": "1be1a0fd96eebb3abffce6f5d4dfdacabc29b5ff0c333e287b98b49b4e22708c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22051,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 564,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:50:05+00:00",
+    "elapsed": 46.51047949981876,
+    "answer": "825486388dc2d7df3dba95fd6678439d90be3732340cb45372e4895c4d7dd5ba"
+  },
+  "triage/approved.json": {
+    "id": "S3698",
+    "attempt": 1,
+    "worker": "825486388dc2d7df3dba95fd6678439d90be3732340cb45372e4895c4d7dd5ba",
+    "reviewer": "8c06700352e7258c6b3f2a72f07e7bfab7a7fca9bd2f28f938b44705587374b9",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The existing source’s Payment Intents API with the Payment Element section covers consent, CustomerSession setup and the server override. Its Checkout Sessions section gives the April Accounts v2 scope. The December 29 advanced Payment Intents guide explicitly includes Global Payouts alongside Connect in its general availability statement and requires a preview version for other users in the preview. It also documents optional card CVC recollection and how to detect a saved method selection. These are actionable gaps. The earlier raw was not supplied, so this establishes dated guidance only. The existing Elements source and the December 2026 documentation section of stripe-payment-intents fit this distinct guide.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 60,
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+        },
+        {
+          "line": 179,
+          "text": "Optionally, specify `require_cvc_recollection`"
+        },
+        {
+          "line": 199,
+          "text": "If the customer declines to have their payment details saved, disable `setup_future_usage` in the PaymentIntent on the server-side."
+        }
+      ],
+      "q1": "The December 29, 2026 guide shows merchants accepting online payments with Payment Intents how to save a reusable method for the same customer. Obtain explicit consent for the stated use and retain the written agreement. Card-present payments follow a separate process (lines 15–35, 193–197). On the server, create a PaymentIntent and a CustomerSession for the same `customer` or `customer_account`, enable `payment_element` and turn on `payment_method_save` for the checkbox. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for others, with a preview version required for preview participants (lines 54–64, 76–100, 114–140). Pass both client secrets to Elements. In the default checkbox flow, Stripe.js sets the Intent’s `setup_future_usage` and the PaymentMethod’s `allow_redisplay` at confirmation according to the customer’s choice (lines 144–175).",
+      "q2": "The December 29, 2026 guide warns that explicitly setting `setup_future_usage` on a PaymentIntent overrides the save checkbox and can save details without the customer choosing to do so. Obtain explicit consent for the intended use, retain the written agreement and avoid setting `payment_method_save_usage` in the same transaction (lines 21–30, 54–56). If the customer declines, disable `setup_future_usage` on the PaymentIntent on the server. Stripe says the client cannot make that adjustment. Where only some methods support reuse, scope the setting to compatible methods (lines 193–199)."
+    }
+  }
+}

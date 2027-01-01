@@ -1,0 +1,88 @@
+--- raw/stripe-connect-file-tax-forms-2026-11-07.md
++++ raw/stripe-connect-file-tax-forms-2026-12-29.md
+@@ -24,7 +24,7 @@
+ 
+ Forms with federal filing status or state filing status of `Will not file` are below either the IRS or State thresholds. When a form doesn’t meet the threshold set at the federal or state level it’s not filed with that respective tax authority. You can file tax forms that are below the threshold or are incomplete by specifying [filing requirements](https://docs.stripe.com/connect/modify-tax-forms.md?method=csv#tax-form-status) in a CSV import. You can also use filing requirements to omit a tax form from filing.
+ 
+-## “Ready” or “Needs Attention” forms that appear to be below threshold 
++## Ready or Needs Attention forms that appear below threshold 
+ 
+ Some forms with totals that might seem below the [federal threshold](https://docs.stripe.com/connect/tax-reporting.md#1099-nec) can also show up as `Ready` or `Needs Attention` for two reasons:
+ 
+@@ -39,8 +39,7 @@
+ 
+ Stripe files each form separately, regardless of whether it shares a TIN with other forms.
+ 
+-If an account is grouped, you’ll see this in the Dashboard:
+-![Tooltip showing a message about aggregating forms that use the same TIN](https://b.stripecdn.com/docs-statics-srv/assets/tax-forms-tin-aggregation.071bd2d810202ff9fc51490a8e9cd95e.png)
++If an account is grouped, a **Grouped** label appears in the Dashboard.
+ 
+ To determine which forms share the same TIN, enter the ID of the form in the **Forms grouped with** filter and apply the filter.
+ 
+@@ -54,29 +53,25 @@
+ 
+ ## File your tax forms
+ 
+-When you’re ready to file, perform one final check of the forms that are in a `Ready` state. Clicking the **File** button automatically pulls forms in a `Ready` state (or `Ready!` If you applied filing requirements) into the filing process.
++When you’re ready to file, perform one final check of the forms that are in a `Ready` state. Clicking **File** automatically pulls forms in a `Ready` state (or `Ready!` if you applied filing requirements) into the filing process.
+ 
+-If needed, you can complete the filing process more than once and file forms in batches as they become `Ready`. The forms for the IRS and the States will be filed at the same time. Currently, there’s no option to file forms with the IRS and States separately.
++If needed, you can complete the filing process more than once and file forms in batches as they become `Ready`. The forms for the IRS and the States will be filed at the same time. There’s no option to file forms with the IRS and States separately.
+ 
+-> If you have forms in a `Needs Attention` state and want to file them as they’re, you can override the form status by [explicitly updating the filing requirement](https://docs.stripe.com/connect/modify-tax-forms.md?method=csv#tax-form-status).
++> If you have forms in a `Needs Attention` state and want to file them as they are, you can override the form status by [explicitly updating the filing requirement](https://docs.stripe.com/connect/modify-tax-forms.md?method=csv#tax-form-status).
+ 
+-From the [Tax reporting](https://dashboard.stripe.com/connect/taxes/forms) view in the Dashboard, click the **File** button to begin the filing process.
++1. From the [Tax reporting](https://dashboard.stripe.com/connect/taxes/forms) view in the Dashboard, click **File** to begin the filing process.
+ 
+-Confirm your payer information. To change any payer information, close the filing process and go to your tax form settings. If you file forms with incorrect payer information, the IRS requires you to mail a letter with the corrections.
+-![Confirm payer information](https://b.stripecdn.com/docs-statics-srv/assets/file_confirm_payer_information_2022.19cfdfa5e374ca6b01578335169fd11a.png)
++2. Confirm your payer information. To change any payer information, close the filing process and go to your tax form settings. If you file forms with incorrect payer information, the IRS requires you to mail a letter with the corrections.
+ 
+-Next, confirm the settings for specific tax form types. To change the settings, close the filing process and go to your tax form settings.
+-![Confirm settings for tax form types](https://b.stripecdn.com/docs-statics-srv/assets/file_confirm_filing_details_2022.df239dbc219060ae9b125c98c8da27ce.png)
++3. Confirm the settings for specific tax form types. To change the settings, close the filing process and go to your tax form settings.
+ 
+-Finally, accept a standard IRS penalty of perjury statement. Click the **File tax forms** button to queue your tax forms for automatic filing with the IRS.
++4. Accept a standard IRS penalty of perjury statement.
+ 
+-If you aren’t filing any 1099 tax form corrections, you can disregard delivery preferences for form corrections. Choose either **Mail** or **None** and proceed with filing your forms. Tax forms will be delivered according to your [delivery settings](https://dashboard.stripe.com/settings/connect/tax_forms).
+-![Accept an IRS penalty of perjury statement](https://b.stripecdn.com/docs-statics-srv/assets/review_and_file_corrections.ee91133e774d4310dcd1593071260f21.png)
++   If you aren’t filing any 1099 tax form corrections, you can disregard delivery preferences for form corrections. Choose either **Mail** or **None** and proceed with filing your forms. Stripe delivers tax forms according to your [delivery settings](https://dashboard.stripe.com/settings/connect/tax_forms).
+ 
+-Accept an IRS penalty of perjury statement
++5. Click **File tax forms** to queue your tax forms for automatic filing with the IRS.
+ 
+-After you click **File tax forms**, a **Success** message displays.
+-![Accept an IRS penalty of perjury statement](https://b.stripecdn.com/docs-statics-srv/assets/file_success_2022.ff8bfe09b578986397dcd9b3a6cbd690.png)
++After you click **File tax forms**, a **Success** message appears.
+ 
+ ## After filing your 1099 tax forms
+ 
+@@ -92,13 +87,25 @@
+ 
+ ### Federal filing status
+ 
+-The IRS typically responds to us within 5 business days. At that point, you can expect to see the **Federal filing status** change from `Filed` to either `Accepted` or `Rejected`. Learn more about common [rejection reasons](https://docs.stripe.com/connect/correct-tax-forms.md#rejection-reasons).
++The IRS typically responds within 5 business days. After the IRS processes your filing, the Federal filing status changes from `Filed` to `Accepted`, `Accepted with errors`, or `Rejected`. Learn more about common [rejection reasons](https://docs.stripe.com/connect/correct-tax-forms.md#rejection-reasons). In a sandbox, the status usually updates within a few minutes. See [Test 1099 integrations](https://docs.stripe.com/connect/test-tax-reporting.md#file-tax-forms-in-a-sandbox).
++
++For tax year 2026 and later, Stripe displays `Accepted with errors` when the IRS accepts a form but reports an issue that requires followup. The form isn’t rejected, but you need to resolve the reported issue.
++
++Review the warning on the form and take the recommended action:
++
++- **Name and TIN don’t match IRS records**: Verify the payee’s legal name and taxpayer identification number (TIN), then file a correction.
++- **Missing TIN**: Add the payee’s TIN and file a correction.
++- **Other errors**: [Contact Stripe support](https://support.stripe.com/) for help.
++
++An `Accepted with errors` form is an accepted filing, not a rejected filing. To resolve the reported issue, follow the instructions to [correct a tax form](https://docs.stripe.com/connect/correct-tax-forms.md). For tax years before 2026, accepted forms continue to display `Accepted`, including when the IRS reported an error.
+ 
+ ### State filing status
+ 
+ States have varied timelines for submission results. In most cases, state filings can take up to 14 days for the **State filing status** to move from `Filed` to either `Accepted` or `Rejected`. Learn more about common [rejection reasons](https://docs.stripe.com/connect/correct-tax-forms.md#rejection-reasons).
+ 
+ > The `Rejected` status implies that the form was either rejected by the State after submission, or that the State refused to accept the information during submission.
++
++For applicable forms filed through the Combined Federal/State Filing (CF/SF) program, the State filing status can also display `Accepted with errors`. This status mirrors the IRS response; it doesn’t represent a separate error response from the state. Review the warning on the form for the recommended action.
+ 
+ ### Delivery status
+ 

@@ -1,0 +1,924 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "2c7d8ff5a694e13b5e842005b382839069ac2f86b13e9327616d761a2ed8e168",
+    "decision_checks": {
+      "baseline": "bec8835e312817b275ccf9ad033011c840d67157081b1157dffa23c54455f678",
+      "candidate": "057ca390ea46f8cd4972c084a1d594810ccd479f2deb0e388dc4750c10259b12",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Confirm an iDEAL payment"
+        ],
+        [
+          "confirm_ideal_payment"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "confirm an ideal payment": [
+          [
+            53,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S3480": {
+          "operation": "Confirm an iDEAL payment",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Stripe.js reference tells developers to call `stripe.confirmIdealPayment` with the `PaymentIntent` client secret when the customer submits the iDEAL payment form. Confirmation requires an attached `PaymentMethod`. Developers can pass an existing ID or data to create and attach a method, or omit additional data if a method is already attached (lines 7–15, 22–30). For self-collected data, collect the bank without an `Element` and pass `payment_method.ideal.bank`. To create a SEPA Direct Debit method from those bank details, set `setup_future_usage` to `off_session`, set `customer` on the `PaymentIntent` and include `payment_method.billing_details` in the self-collected object. The new SEPA method attaches to that customer (lines 67–92). Stripe.js redirects the customer for authorization by default. Set `options.handleActions` to `false` to handle that redirect manually. The customer returns to `return_url` after authorization, which alone does not establish payment success (lines 9–11, 31–32, 39–43). While waiting, Stripe recommends blocking resubmission and showing an indicator. On error, show the customer the error, restore the form and hide the indicator (lines 18–20).",
+          "limitation_or_failure": "On November 7, 2026, the Stripe.js `stripe.confirmIdealPayment` reference described a dedicated `idealBank` Element path and repeated the Element instruction under self-collected data, where it also described a bank object (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly directs developers to collect data without an `Element` and supply the bank through `payment_method.ideal.bank` (lines 39–50, 67–83). This resolves which input to use for self-collected confirmation. Both dates retain the existing-ID and already-attached `PaymentMethod` options and automatic authorization redirect unless developers set `handleActions` to `false` (both captures, lines 9–15, 28–43). For SEPA Direct Debit setup with `setup_future_usage` set to `off_session`, both still require a `customer` on the `PaymentIntent` and `billing_details` for the self-collected object. The new SEPA method attaches to that customer (November lines 108–123, December lines 77–92). The documentation change establishes no SDK version cutoff, deprecation or runtime removal of `idealBank`.",
+          "review": "Topic clear. The existing concept contains no conflicting Stripe.js confirmation instruction. The source and both standalone answers are grounded in the dated captures. November lines 45–74 and 98–114 document the separate Element path and inconsistent self-collected instruction. December lines 45–50 and 67–83 show the omission and clarified collection without an Element. The comparison correctly avoids inferring SDK removal or deprecation. Both answers preserve the PaymentMethod prerequisites, redirect default and manual option, and conditional SEPA setup requirements, including billing details for self-collected data. The chapter and first answer retain the waiting and error guidance. All five quotes match their current lines and governing fields. Both dated attachments match the operation. The reciprocal caption accurately identifies the Stripe.js method and resolves to the proposed chapter under the existing concept heading at line 51. Independent review found no material omissions or conflicts, consistent with the local checks."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S3480": "acf074e27946b4a6dc45b81dee07e353ed5c9312d48ac8b53152abc77bf95808"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-js-payment-intents-confirm-ideal-payment.md": "910f495665361efe8c7e2987c683ced0adeaa326d6ab689d9d187f3d5e7fc380",
+      "wiki/concepts/stripe-ideal.md": "057ca390ea46f8cd4972c084a1d594810ccd479f2deb0e388dc4750c10259b12"
+    },
+    "changes": {
+      "wiki/concepts/stripe-ideal.md": {
+        "before": "bec8835e312817b275ccf9ad033011c840d67157081b1157dffa23c54455f678",
+        "after": "057ca390ea46f8cd4972c084a1d594810ccd479f2deb0e388dc4750c10259b12",
+        "patch": "--- \n+++ \n@@ -48,6 +48,8 @@\n - [[source-stripe-ideal-set-up-payment]] — 2026-05-03 SetupIntent guide: an authenticated 0.01 EUR iDEAL setup payment is refunded, yielding a SEPA Direct Debit method for a separate later charge; explicit merchant mandate-text instructions are in its mobile variants. The 2026-11-07 canonical capture is a variant index only.\n - [[source-stripe-subscriptions-ideal]] — 2026-05-13 subscription variants: hosted Checkout first iDEAL charge or refunded trial setup, Direct API refunded 0.01 EUR setup and generated SEPA method; Direct API off_session update guidance and test cases. 2026-11-07 capture is a variant index only.\n \n ## December 2026 documentation\n \n+- [[source-stripe-js-payment-intents-confirm-ideal-payment#December 29, 2026 · Confirm an iDEAL payment|Confirm an iDEAL payment]] — December 2026 Stripe.js reference for `stripe.confirmIdealPayment`, self-collected iDEAL bank data, authorization redirects and optional SEPA Direct Debit setup\n+\n - [[source-stripe-ideal#December 29, 2026 · iDEAL - Wero payments|iDEAL - Wero payments]] — December 2026 iDEAL | Wero overview of Dutch bank redirects, the 0.01 EUR minimum, account review, SEPA reuse, off-session private preview and refunds"
+      }
+    },
+    "evidence": {
+      "S3480": "29b8c2cdb83ae01846149df10383e473b897291a2265932bc4ce8711612a8fb6"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "e0c963c550b1fbc0429db0bd5af8f655c4b203f01fbae89987a38c57c57ef667",
+    "checksum": "b84e889f6a0f4ef7d8f0ae31984270c1b6b7f5045acfb4dced33ebf494cdf0e3",
+    "packet": "2c7d8ff5a694e13b5e842005b382839069ac2f86b13e9327616d761a2ed8e168",
+    "index": "c158294c97880c2dbb52650636321c7499669dd91c578b2138f63036bb579b51",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 44,
+    "owners": [
+      "S3480"
+    ],
+    "start": 1927476.044108,
+    "ready": 1927476.076124708
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S3480 links to the exact December 29 Stripe.js confirmation chapter under the required heading. The caption accurately scopes self-collected bank data, authorization redirects and optional SEPA Direct Debit setup. The chapter preserves PaymentMethod prerequisites, manual redirect handling, conditional customer and billing requirements, and error guidance. The historical Element comparison does not imply runtime removal or deprecation. Existing Checkout, mobile, subscription, SetupIntent and Wero guidance remains distinct, with no material conflict or misleading workflow introduced.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2027-01-01T08:25:16+00:00",
+    "job": "S3480",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "30a12d84a458112ff65b95b52a372ccd4f1d8491809b14bc12b3f3d55f9de28e",
+    "deadline": 165,
+    "bytes": 42263,
+    "thread_sha256": "5fb04c51693ba5298f38fd44d55442f010aaac6806d15b8feccf97e27eaf4a12",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18425,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 123,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:25:26+00:00",
+    "elapsed": 9.571016708854586,
+    "answer": "425d95284d7cc0c8043a10a74e3f3ecda94309c8d537f19159e6b1011a795f5b"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:25:16+00:00",
+    "job": "S3480",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "30a12d84a458112ff65b95b52a372ccd4f1d8491809b14bc12b3f3d55f9de28e",
+    "deadline": 165,
+    "bytes": 42263,
+    "thread_sha256": "5fb04c51693ba5298f38fd44d55442f010aaac6806d15b8feccf97e27eaf4a12",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18425,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 123,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:25:26+00:00",
+    "elapsed": 9.571016708854586,
+    "answer": "425d95284d7cc0c8043a10a74e3f3ecda94309c8d537f19159e6b1011a795f5b"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "2c7d8ff5a694e13b5e842005b382839069ac2f86b13e9327616d761a2ed8e168",
+    "outputs": {
+      "wiki/sources/source-stripe-js-payment-intents-confirm-ideal-payment.md": "910f495665361efe8c7e2987c683ced0adeaa326d6ab689d9d187f3d5e7fc380",
+      "wiki/concepts/stripe-ideal.md": "057ca390ea46f8cd4972c084a1d594810ccd479f2deb0e388dc4750c10259b12"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S3480 links to the exact December 29 Stripe.js confirmation chapter under the required heading. The caption accurately scopes self-collected bank data, authorization redirects and optional SEPA Direct Debit setup. The chapter preserves PaymentMethod prerequisites, manual redirect handling, conditional customer and billing requirements, and error guidance. The historical Element comparison does not imply runtime removal or deprecation. Existing Checkout, mobile, subscription, SetupIntent and Wero guidance remains distinct, with no material conflict or misleading workflow introduced.",
+      "required_changes": []
+    }
+  },
+  "merge/rechecked-after-expansion.json": {
+    "packet": "2c7d8ff5a694e13b5e842005b382839069ac2f86b13e9327616d761a2ed8e168",
+    "topic_inputs": "7a587c7b31af4d19a3bd2160742231fffb7cbf338aac786bc1f117f6fad6c143",
+    "sources": {
+      "S3480": "acf074e27946b4a6dc45b81dee07e353ed5c9312d48ac8b53152abc77bf95808"
+    },
+    "audits": {
+      "S3480": "7a21e87ebb02ab018e81a414ece4f11f79f42acededed04178205da1526e440e"
+    },
+    "time": 1928099.072069375
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "Both answers and the dated chapter match the pinned captures. All five quotes are exact. The reciprocal link under December 2026 documentation resolves to the correct Stripe.js chapter in the assigned source. No durable concept change is needed.",
+    "checks": [
+      "Pass. December 29 lines 7–43 and 67–92 support the developer action, customer submission trigger, PaymentMethod prerequisites, redirect default and manual override, error handling and conditional SEPA setup. The answer correctly avoids treating the return redirect as proof of payment success.",
+      "Pass. November 7 lines 45–74 and 98–123 establish the separate idealBank Element path and conflicting self-collected instruction. December 29 lines 39–50 and 67–92 show the omitted section and explicit collection without an Element. Both captures retain the bank field, conditional billing details, Customer requirement and redirect options. The edit establishes no runtime removal, deprecation or SDK cutoff."
+    ],
+    "changes": []
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2027-01-01T08:31:51+00:00",
+    "job": "S3480",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6f3ba0d0151822e7d2aa0e029974829811203e99d90fa4fba106ad730c4411ce",
+    "deadline": 165,
+    "bytes": 94654,
+    "thread_sha256": "2e58be1077a7e28339937d3de43e6d4be33ea0f43931d9e2d44bf9df6bc0ea4b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31028,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 202,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:32:26+00:00",
+    "elapsed": 34.57676212489605,
+    "answer": "8e29c33b97fa2638bb5678af66ccb1540d057db6f5f5ae81c04c783aeaa8cc10"
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2027-01-01T08:31:51+00:00",
+    "job": "S3480",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6f3ba0d0151822e7d2aa0e029974829811203e99d90fa4fba106ad730c4411ce",
+    "deadline": 165,
+    "bytes": 94654,
+    "thread_sha256": "2e58be1077a7e28339937d3de43e6d4be33ea0f43931d9e2d44bf9df6bc0ea4b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31028,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 202,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:32:26+00:00",
+    "elapsed": 34.57676212489605,
+    "answer": "8e29c33b97fa2638bb5678af66ccb1540d057db6f5f5ae81c04c783aeaa8cc10"
+  },
+  "route-audit/1/route.json": {
+    "catalog": "wiki/stripe-index.md",
+    "concept": "wiki/concepts/stripe-ideal.md",
+    "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-stripe-js-payment-intents-confirm-ideal-payment#December 29, 2026 · Confirm an iDEAL payment|Confirm an iDEAL payment]] — December 2026 Stripe.js reference for `stripe.confirmIdealPayment`, self-collected iDEAL bank data, authorization redirects and optional SEPA Direct Debit setup",
+    "destination": "wiki/sources/source-stripe-js-payment-intents-confirm-ideal-payment.md",
+    "chapter": "## December 29, 2026 · Confirm an iDEAL payment\n\nThe December 29, 2026 Stripe.js reference explicitly directs developers to collect self-collected iDEAL bank data without an `Element`. When the customer submits the payment form, `stripe.confirmIdealPayment` confirms the `PaymentIntent` and by default redirects the customer for authorization.\n\n- Pass the `PaymentIntent` client secret. Confirmation requires an attached `PaymentMethod`. Supply an existing ID or creation data so Stripe.js can create and attach a method, or omit additional data if one is already attached (lines 7–16, 22–30).\n- `options.handleActions` defaults to `true`. Set it to `false` to handle the authorization redirect manually. After authorization, the customer returns to `return_url` (lines 9–11, 31–32, 39–43).\n- For self-collected data, specify the bank in `payment_method.ideal.bank`. To set up SEPA Direct Debit from the iDEAL bank details, set `setup_future_usage` to `off_session` and set `customer` on the `PaymentIntent`. The self-collected object then requires `payment_method.billing_details`. The new SEPA Direct Debit `PaymentMethod` attaches to that customer (lines 67–92).\n- Confirmation may take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator (lines 18–20).\n\nOn November 7, 2026, the reference documented a separate `idealBank` Element path and also told developers to use an `idealBank` Element in the self-collected path despite describing a bank object there (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly says to collect data without an `Element`, retaining `payment_method.ideal.bank` (lines 39–50, 67–83). Both captures require `billing_details` for self-collected data when `setup_future_usage` is `off_session` and require a `customer` on the `PaymentIntent` for that SEPA setup (November lines 108–123, December lines 77–92). The edit clarifies the documented input without establishing runtime removal or deprecation of `idealBank`.\n\nEvidence — [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29|Confirm an iDEAL payment, December 29]] · December 29, 2026, lines 7–43 for confirmation, error handling and redirect options, 45–65 for an existing method, 67–92 for self-collected data and SEPA setup, and 100–106 for an attached method.\n",
+    "questions": [
+      "For “Confirm an iDEAL payment”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Confirm an iDEAL payment”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "answers": [
+      "The December 29, 2026 Stripe.js reference tells developers to call `stripe.confirmIdealPayment` with the `PaymentIntent` client secret when the customer submits the iDEAL payment form. Confirmation requires an attached `PaymentMethod`. Developers can pass an existing ID or data to create and attach a method, or omit additional data if a method is already attached (lines 7–15, 22–30). For self-collected data, collect the bank without an `Element` and pass `payment_method.ideal.bank`. To create a SEPA Direct Debit method from those bank details, set `setup_future_usage` to `off_session`, set `customer` on the `PaymentIntent` and include `payment_method.billing_details` in the self-collected object. The new SEPA method attaches to that customer (lines 67–92). Stripe.js redirects the customer for authorization by default. Set `options.handleActions` to `false` to handle that redirect manually. The customer returns to `return_url` after authorization, which alone does not establish payment success (lines 9–11, 31–32, 39–43). While waiting, Stripe recommends blocking resubmission and showing an indicator. On error, show the customer the error, restore the form and hide the indicator (lines 18–20).",
+      "On November 7, 2026, the Stripe.js `stripe.confirmIdealPayment` reference described a dedicated `idealBank` Element path and repeated the Element instruction under self-collected data, where it also described a bank object (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly directs developers to collect data without an `Element` and supply the bank through `payment_method.ideal.bank` (lines 39–50, 67–83). This resolves which input to use for self-collected confirmation. Both dates retain the existing-ID and already-attached `PaymentMethod` options and automatic authorization redirect unless developers set `handleActions` to `false` (both captures, lines 9–15, 28–43). For SEPA Direct Debit setup with `setup_future_usage` set to `off_session`, both still require a `customer` on the `PaymentIntent` and `billing_details` for the self-collected object. The new SEPA method attaches to that customer (November lines 108–123, December lines 77–92). The documentation change establishes no SDK version cutoff, deprecation or runtime removal of `idealBank`."
+    ],
+    "quotes": [
+      {
+        "text": "When called, it will confirm the `PaymentIntent` with `data` you provide, and it will automatically redirect the customer to authorize the transaction.",
+        "location": "L10"
+      },
+      {
+        "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.",
+        "location": "L15"
+      },
+      {
+        "text": "Default is `true`.",
+        "location": "L43"
+      },
+      {
+        "text": "Pass an object to confirm using data collected without an `Element`.",
+        "location": "L72"
+      },
+      {
+        "text": "Required when `setup_future_usage` is set to `off_session`.",
+        "location": "L79"
+      }
+    ]
+  },
+  "route-audit/1/scope.json": {
+    "approved": "acf074e27946b4a6dc45b81dee07e353ed5c9312d48ac8b53152abc77bf95808",
+    "route": "abb865a7d6cf303df167c0951ec11b04053b329e90dba508f8b0abb514e096a3",
+    "companion": null,
+    "prompt": "6f3ba0d0151822e7d2aa0e029974829811203e99d90fa4fba106ad730c4411ce",
+    "expanded": "0f8a66694e37b65c2d566a6e616b10e09ddcf587cc82e449f755e99b2f259bc0"
+  },
+  "route-audit/approved.json": {
+    "approval": "acf074e27946b4a6dc45b81dee07e353ed5c9312d48ac8b53152abc77bf95808",
+    "route": "abb865a7d6cf303df167c0951ec11b04053b329e90dba508f8b0abb514e096a3",
+    "result": {
+      "verdict": "pass",
+      "reason": "Both answers and the dated chapter match the pinned captures. All five quotes are exact. The reciprocal link under December 2026 documentation resolves to the correct Stripe.js chapter in the assigned source. No durable concept change is needed.",
+      "checks": [
+        "Pass. December 29 lines 7–43 and 67–92 support the developer action, customer submission trigger, PaymentMethod prerequisites, redirect default and manual override, error handling and conditional SEPA setup. The answer correctly avoids treating the return redirect as proof of payment success.",
+        "Pass. November 7 lines 45–74 and 98–123 establish the separate idealBank Element path and conflicting self-collected instruction. December 29 lines 39–50 and 67–92 show the omitted section and explicit collection without an Element. Both captures retain the bank field, conditional billing details, Customer requirement and redirect options. The edit establishes no runtime removal, deprecation or SDK cutoff."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/1/chapter-preflight.json": {
+    "title": "December 29, 2026 · Confirm an iDEAL payment",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "9fa02ca5dcea2f6a3534f111d55a3836993e075f7602bedd4f98bd8460c40895",
+    "at": "2027-01-01T08:20:42+00:00"
+  },
+  "source/1/checks.json": {
+    "job": "S3480",
+    "stage": "source",
+    "raw_sha256": "d4cdebe6cf20654f162844027102eed4762805832aadfd6492c828c40917d20a",
+    "result_sha256": "b2bb7c09df0e158b5673afda46c8858b4df3841f252f909ca42d19269df8a629",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3480",
+    "receipt": "309d447d0ff46b7c06fedea2043b9d3606af913bbc2646ce1d14828840647458",
+    "cues": "4ffcf872162687993c7478e74b872865cd0bb85247e383321495e80784230acf",
+    "findings": [],
+    "seconds": 0.0009450830984860659
+  },
+  "source/1/handoff.json": {
+    "ready": 1927246.274813958,
+    "suffix": "d6c7353d4c53b73acba3235c794927d85656dd1cbf0e36efd2f011882edcd99d",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "309d447d0ff46b7c06fedea2043b9d3606af913bbc2646ce1d14828840647458",
+    "input": "db3f09712ce3f3a0d5c1d49d8eaf55ed8412ed92fde3cd76579f6ee5863683b1"
+  },
+  "source/1/identity-accepted.json": {
+    "approval": "acf074e27946b4a6dc45b81dee07e353ed5c9312d48ac8b53152abc77bf95808",
+    "version": "b50edcebc42af45250ec2d31c8a6e003b0313fc2b3120912440973560151ef87",
+    "chapter": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "url": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "at": "2027-01-01T08:21:40+00:00"
+  },
+  "source/1/identity-final.json": {
+    "at": "2027-01-01T08:21:40+00:00",
+    "time": 1927259.846433458,
+    "seconds": 0.020404959097504616,
+    "owner": "wiki/sources/source-stripe-js-payment-intents-confirm-ideal-payment.md",
+    "version": "b50edcebc42af45250ec2d31c8a6e003b0313fc2b3120912440973560151ef87",
+    "url": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "chapter": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "db3f09712ce3f3a0d5c1d49d8eaf55ed8412ed92fde3cd76579f6ee5863683b1",
+    "candidate": "910f495665361efe8c7e2987c683ced0adeaa326d6ab689d9d187f3d5e7fc380",
+    "predecessor": null
+  },
+  "source/1/identity-review.json": {
+    "at": "2027-01-01T08:21:26+00:00",
+    "time": 1927246.271789791,
+    "seconds": 0.025275292107835412,
+    "owner": "wiki/sources/source-stripe-js-payment-intents-confirm-ideal-payment.md",
+    "version": "b50edcebc42af45250ec2d31c8a6e003b0313fc2b3120912440973560151ef87",
+    "url": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "chapter": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "db3f09712ce3f3a0d5c1d49d8eaf55ed8412ed92fde3cd76579f6ee5863683b1",
+    "candidate": "910f495665361efe8c7e2987c683ced0adeaa326d6ab689d9d187f3d5e7fc380",
+    "predecessor": null
+  },
+  "source/1/identity-worker.json": {
+    "at": "2027-01-01T08:20:42+00:00",
+    "time": 1927202.315536541,
+    "seconds": 0.020171042066067457,
+    "owner": "wiki/sources/source-stripe-js-payment-intents-confirm-ideal-payment.md",
+    "version": "b50edcebc42af45250ec2d31c8a6e003b0313fc2b3120912440973560151ef87",
+    "url": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "chapter": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "db3f09712ce3f3a0d5c1d49d8eaf55ed8412ed92fde3cd76579f6ee5863683b1",
+    "candidate": null,
+    "predecessor": null
+  },
+  "source/1/input.json": {
+    "job_id": "S3480",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-js-payment-intents-confirm-ideal-payment.md",
+    "canonical_url": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "raw_path": "raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29.md",
+    "raw_sha256": "d4cdebe6cf20654f162844027102eed4762805832aadfd6492c828c40917d20a",
+    "concept": "stripe-ideal",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "bec8835e312817b275ccf9ad033011c840d67157081b1157dffa23c54455f678"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "4c3b972b45da541184210fa7969c234bd755800ee49c26ac21ad8b742fa5d03a",
+      "worker": "7de8646e83279857243b04fc90ebbdd4929064c7df3ebb92557919c052d57d79",
+      "reviewer": "a21e895c1ab731f036beece475a32d8c3673102edb74db4e0d45c097dc386850",
+      "time": 1927202.321547625,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "4c3b972b45da541184210fa7969c234bd755800ee49c26ac21ad8b742fa5d03a",
+      "worker": "7de8646e83279857243b04fc90ebbdd4929064c7df3ebb92557919c052d57d79",
+      "reviewer": "a21e895c1ab731f036beece475a32d8c3673102edb74db4e0d45c097dc386850",
+      "time": 1927246.243540416,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "4c3b972b45da541184210fa7969c234bd755800ee49c26ac21ad8b742fa5d03a",
+      "worker": "7de8646e83279857243b04fc90ebbdd4929064c7df3ebb92557919c052d57d79",
+      "reviewer": "6fb8f85fd5939554aa2d803c5171d7f59ae09e1f75a511ad52af9b071d847688",
+      "time": 1927246.278030791,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "4c3b972b45da541184210fa7969c234bd755800ee49c26ac21ad8b742fa5d03a",
+      "worker": "7de8646e83279857243b04fc90ebbdd4929064c7df3ebb92557919c052d57d79",
+      "reviewer": "6fb8f85fd5939554aa2d803c5171d7f59ae09e1f75a511ad52af9b071d847688",
+      "time": 1927259.825246791,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S3480",
+      "target": "wiki/concepts/stripe-ideal.md",
+      "version": "bec8835e312817b275ccf9ad033011c840d67157081b1157dffa23c54455f678",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.005751375108957291
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3480",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Confirm an iDEAL payment\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-ideal]\ncanonical_url: \"https://docs.stripe.com/js/payment_intents/confirm_ideal_payment\"\nraw_files:\n  - \"stripe-js-payment-intents-confirm-ideal-payment-2026-12-29.md\"\n  - \"stripe-js-payment-intents-confirm-ideal-payment-2026-11-07.md\"\n---\n\n## December 29, 2026 · Confirm an iDEAL payment\n\nThe December 29, 2026 Stripe.js reference explicitly directs developers to collect self-collected iDEAL bank data without an `Element`. When the customer submits the payment form, `stripe.confirmIdealPayment` confirms the `PaymentIntent` and by default redirects the customer for authorization.\n\n- Pass the `PaymentIntent` client secret. Confirmation requires an attached `PaymentMethod`. Supply an existing ID or creation data so Stripe.js can create and attach a method, or omit additional data if one is already attached (lines 7–16, 22–30).\n- `options.handleActions` defaults to `true`. Set it to `false` to handle the authorization redirect manually. After authorization, the customer returns to `return_url` (lines 9–11, 31–32, 39–43).\n- For self-collected data, specify the bank in `payment_method.ideal.bank`. To set up SEPA Direct Debit from the iDEAL bank details, set `setup_future_usage` to `off_session` and set `customer` on the `PaymentIntent`. The self-collected object then requires `payment_method.billing_details`. The new SEPA Direct Debit `PaymentMethod` attaches to that customer (lines 67–92).\n- Confirmation may take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator (lines 18–20).\n\nOn November 7, 2026, the reference documented a separate `idealBank` Element path and also told developers to use an `idealBank` Element in the self-collected path despite describing a bank object there (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly says to collect data without an `Element`, retaining `payment_method.ideal.bank` (lines 39–50, 67–83). Both captures require `billing_details` for self-collected data when `setup_future_usage` is `off_session` and require a `customer` on the `PaymentIntent` for that SEPA setup (November lines 108–123, December lines 77–92). The edit clarifies the documented input without establishing runtime removal or deprecation of `idealBank`.\n\nEvidence — [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29|Confirm an iDEAL payment, December 29]] · December 29, 2026, lines 7–43 for confirmation, error handling and redirect options, 45–65 for an existing method, 67–92 for self-collected data and SEPA setup, and 100–106 for an attached method.\n\n## Related\n\n[[stripe]] · [[stripe-ideal]]\n\n## Raw Sources\n\n- [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29|December 29, 2026 · Confirm an iDEAL payment]]\n\n- [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+    "quotes": [
+      {
+        "text": "When called, it will confirm the `PaymentIntent` with `data` you provide, and it will automatically redirect the customer to authorize the transaction.",
+        "location": "L10"
+      },
+      {
+        "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.",
+        "location": "L15"
+      },
+      {
+        "text": "Default is `true`.",
+        "location": "L43"
+      },
+      {
+        "text": "Pass an object to confirm using data collected without an `Element`.",
+        "location": "L72"
+      },
+      {
+        "text": "Required when `setup_future_usage` is set to `off_session`.",
+        "location": "L79"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3480-route",
+          "target_path": "wiki/concepts/stripe-ideal.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-js-payment-intents-confirm-ideal-payment#December 29, 2026 · Confirm an iDEAL payment|Confirm an iDEAL payment]] — December 2026 Stripe.js reference for `stripe.confirmIdealPayment`, self-collected iDEAL bank data, authorization redirects and optional SEPA Direct Debit setup",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29.md",
+    "raw_sha256": "d4cdebe6cf20654f162844027102eed4762805832aadfd6492c828c40917d20a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3480",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept contains no conflicting Stripe.js confirmation instruction. The source and both standalone answers are grounded in the dated captures. November lines 45–74 and 98–114 document the separate Element path and inconsistent self-collected instruction. December lines 45–50 and 67–83 show the omission and clarified collection without an Element. The comparison correctly avoids inferring SDK removal or deprecation. Both answers preserve the PaymentMethod prerequisites, redirect default and manual option, and conditional SEPA setup requirements, including billing details for self-collected data. The chapter and first answer retain the waiting and error guidance. All five quotes match their current lines and governing fields. Both dated attachments match the operation. The reciprocal caption accurately identifies the Stripe.js method and resolves to the proposed chapter under the existing concept heading at line 51. Independent review found no material omissions or conflicts, consistent with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3480-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2027-01-01T08:21:26+00:00",
+    "job": "S3480",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6fb8f85fd5939554aa2d803c5171d7f59ae09e1f75a511ad52af9b071d847688",
+    "deadline": 165,
+    "bytes": 102903,
+    "thread_sha256": "84e523f7f14020e2bf1960f1c2b88afca15a5c40a34f8e0a664dc26cfde0459a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33059,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 258,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:21:40+00:00",
+    "elapsed": 13.536710374988616,
+    "answer": "41304a4f01d1111145edb6537c74b059ab55ddf73b45cc953f0c56669026e6d2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:21:26+00:00",
+    "job": "S3480",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6fb8f85fd5939554aa2d803c5171d7f59ae09e1f75a511ad52af9b071d847688",
+    "deadline": 165,
+    "bytes": 102903,
+    "thread_sha256": "84e523f7f14020e2bf1960f1c2b88afca15a5c40a34f8e0a664dc26cfde0459a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33059,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 258,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:21:40+00:00",
+    "elapsed": 13.536710374988616,
+    "answer": "41304a4f01d1111145edb6537c74b059ab55ddf73b45cc953f0c56669026e6d2"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3480",
+    "attempt": 1,
+    "at": "2027-01-01T08:21:40+00:00",
+    "topic": "wiki/concepts/stripe-ideal.md",
+    "comparison": "8f4000c001f45494b3783ab7ea8f7f009ff1da51d78016ba0b0c458df85ddb90",
+    "review": "41304a4f01d1111145edb6537c74b059ab55ddf73b45cc953f0c56669026e6d2",
+    "reason": "Topic clear. The existing concept contains no conflicting Stripe.js confirmation instruction. The source and both standalone answers are grounded in the dated captures. November lines 45–74 and 98–114 document the separate Element path and inconsistent self-collected instruction. December lines 45–50 and 67–83 show the omission and clarified collection without an Element. The comparison correctly avoids inferring SDK removal or deprecation. Both answers preserve the PaymentMethod prerequisites, redirect default and manual option, and conditional SEPA setup requirements, including billing details for self-collected data. The chapter and first answer retain the waiting and error guidance. All five quotes match their current lines and governing fields. Both dated attachments match the operation. The reciprocal caption accurately identifies the Stripe.js method and resolves to the proposed chapter under the existing concept heading at line 51. Independent review found no material omissions or conflicts, consistent with the local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 10,
+        "text": "When called, it will confirm the `PaymentIntent` with `data` you provide, and it will automatically redirect the customer to authorize the transaction."
+      },
+      {
+        "line": 15,
+        "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data."
+      },
+      {
+        "line": 43,
+        "text": "Default is `true`."
+      },
+      {
+        "line": 72,
+        "text": "Pass an object to confirm using data collected without an `Element`."
+      },
+      {
+        "line": 79,
+        "text": "Required when `setup_future_usage` is set to `off_session`."
+      }
+    ],
+    "summary": "The December 29, 2026 Stripe.js reference explicitly directs developers to collect self-collected iDEAL bank data without an `Element`. When the customer submits the payment form, `stripe.confirmIdealPayment` confirms the `PaymentIntent` and by default redirects the customer for authorization.",
+    "details": "- Pass the `PaymentIntent` client secret. Confirmation requires an attached `PaymentMethod`. Supply an existing ID or creation data so Stripe.js can create and attach a method, or omit additional data if one is already attached (lines 7–16, 22–30).\n- `options.handleActions` defaults to `true`. Set it to `false` to handle the authorization redirect manually. After authorization, the customer returns to `return_url` (lines 9–11, 31–32, 39–43).\n- For self-collected data, specify the bank in `payment_method.ideal.bank`. To set up SEPA Direct Debit from the iDEAL bank details, set `setup_future_usage` to `off_session` and set `customer` on the `PaymentIntent`. The self-collected object then requires `payment_method.billing_details`. The new SEPA Direct Debit `PaymentMethod` attaches to that customer (lines 67–92).\n- Confirmation may take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator (lines 18–20).",
+    "change": "On November 7, 2026, the reference documented a separate `idealBank` Element path and also told developers to use an `idealBank` Element in the self-collected path despite describing a bank object there (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly says to collect data without an `Element`, retaining `payment_method.ideal.bank` (lines 39–50, 67–83). Both captures require `billing_details` for self-collected data when `setup_future_usage` is `off_session` and require a `customer` on the `PaymentIntent` for that SEPA setup (November lines 108–123, December lines 77–92). The edit clarifies the documented input without establishing runtime removal or deprecation of `idealBank`.",
+    "locator": "December 29, 2026, lines 7–43 for confirmation, error handling and redirect options, 45–65 for an existing method, 67–92 for self-collected data and SEPA setup, and 100–106 for an attached method.",
+    "caption": "December 2026 Stripe.js reference for `stripe.confirmIdealPayment`, self-collected iDEAL bank data, authorization redirects and optional SEPA Direct Debit setup",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe.js reference tells developers to call `stripe.confirmIdealPayment` with the `PaymentIntent` client secret when the customer submits the iDEAL payment form. Confirmation requires an attached `PaymentMethod`. Developers can pass an existing ID or data to create and attach a method, or omit additional data if a method is already attached (lines 7–15, 22–30). For self-collected data, collect the bank without an `Element` and pass `payment_method.ideal.bank`. To create a SEPA Direct Debit method from those bank details, set `setup_future_usage` to `off_session`, set `customer` on the `PaymentIntent` and include `payment_method.billing_details` in the self-collected object. The new SEPA method attaches to that customer (lines 67–92). Stripe.js redirects the customer for authorization by default. Set `options.handleActions` to `false` to handle that redirect manually. The customer returns to `return_url` after authorization, which alone does not establish payment success (lines 9–11, 31–32, 39–43). While waiting, Stripe recommends blocking resubmission and showing an indicator. On error, show the customer the error, restore the form and hide the indicator (lines 18–20).",
+      "On November 7, 2026, the Stripe.js `stripe.confirmIdealPayment` reference described a dedicated `idealBank` Element path and repeated the Element instruction under self-collected data, where it also described a bank object (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly directs developers to collect data without an `Element` and supply the bank through `payment_method.ideal.bank` (lines 39–50, 67–83). This resolves which input to use for self-collected confirmation. Both dates retain the existing-ID and already-attached `PaymentMethod` options and automatic authorization redirect unless developers set `handleActions` to `false` (both captures, lines 9–15, 28–43). For SEPA Direct Debit setup with `setup_future_usage` set to `off_session`, both still require a `customer` on the `PaymentIntent` and `billing_details` for the self-collected object. The new SEPA method attaches to that customer (November lines 108–123, December lines 77–92). The documentation change establishes no SDK version cutoff, deprecation or runtime removal of `idealBank`."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2027-01-01T08:20:55+00:00",
+    "job": "S3480",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7de8646e83279857243b04fc90ebbdd4929064c7df3ebb92557919c052d57d79",
+    "deadline": 165,
+    "bytes": 93649,
+    "thread_sha256": "b564500b3db2b51fca3847c96a3ddd137a9646d1df86e63c22c39db07d04b07f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30753,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1252,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:21:26+00:00",
+    "elapsed": 31.50609354209155,
+    "answer": "16d8b10cd5ea96cf6b0c7ea2c0549dba2a4d0d11d91e6eb3ba357c83ffe72a3b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2027-01-01T08:20:55+00:00",
+    "job": "S3480",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7de8646e83279857243b04fc90ebbdd4929064c7df3ebb92557919c052d57d79",
+    "deadline": 165,
+    "bytes": 93649,
+    "thread_sha256": "b564500b3db2b51fca3847c96a3ddd137a9646d1df86e63c22c39db07d04b07f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30753,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1252,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:21:26+00:00",
+    "elapsed": 31.50609354209155,
+    "answer": "16d8b10cd5ea96cf6b0c7ea2c0549dba2a4d0d11d91e6eb3ba357c83ffe72a3b"
+  },
+  "source/approved.json": {
+    "job": "S3480",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3480",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Confirm an iDEAL payment\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-ideal]\ncanonical_url: \"https://docs.stripe.com/js/payment_intents/confirm_ideal_payment\"\nraw_files:\n  - \"stripe-js-payment-intents-confirm-ideal-payment-2026-12-29.md\"\n  - \"stripe-js-payment-intents-confirm-ideal-payment-2026-11-07.md\"\n---\n\n## December 29, 2026 · Confirm an iDEAL payment\n\nThe December 29, 2026 Stripe.js reference explicitly directs developers to collect self-collected iDEAL bank data without an `Element`. When the customer submits the payment form, `stripe.confirmIdealPayment` confirms the `PaymentIntent` and by default redirects the customer for authorization.\n\n- Pass the `PaymentIntent` client secret. Confirmation requires an attached `PaymentMethod`. Supply an existing ID or creation data so Stripe.js can create and attach a method, or omit additional data if one is already attached (lines 7–16, 22–30).\n- `options.handleActions` defaults to `true`. Set it to `false` to handle the authorization redirect manually. After authorization, the customer returns to `return_url` (lines 9–11, 31–32, 39–43).\n- For self-collected data, specify the bank in `payment_method.ideal.bank`. To set up SEPA Direct Debit from the iDEAL bank details, set `setup_future_usage` to `off_session` and set `customer` on the `PaymentIntent`. The self-collected object then requires `payment_method.billing_details`. The new SEPA Direct Debit `PaymentMethod` attaches to that customer (lines 67–92).\n- Confirmation may take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator (lines 18–20).\n\nOn November 7, 2026, the reference documented a separate `idealBank` Element path and also told developers to use an `idealBank` Element in the self-collected path despite describing a bank object there (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly says to collect data without an `Element`, retaining `payment_method.ideal.bank` (lines 39–50, 67–83). Both captures require `billing_details` for self-collected data when `setup_future_usage` is `off_session` and require a `customer` on the `PaymentIntent` for that SEPA setup (November lines 108–123, December lines 77–92). The edit clarifies the documented input without establishing runtime removal or deprecation of `idealBank`.\n\nEvidence — [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29|Confirm an iDEAL payment, December 29]] · December 29, 2026, lines 7–43 for confirmation, error handling and redirect options, 45–65 for an existing method, 67–92 for self-collected data and SEPA setup, and 100–106 for an attached method.\n\n## Related\n\n[[stripe]] · [[stripe-ideal]]\n\n## Raw Sources\n\n- [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29|December 29, 2026 · Confirm an iDEAL payment]]\n\n- [[raw/stripe-js-payment-intents-confirm-ideal-payment-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+      "quotes": [
+        {
+          "text": "When called, it will confirm the `PaymentIntent` with `data` you provide, and it will automatically redirect the customer to authorize the transaction.",
+          "location": "L10"
+        },
+        {
+          "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.",
+          "location": "L15"
+        },
+        {
+          "text": "Default is `true`.",
+          "location": "L43"
+        },
+        {
+          "text": "Pass an object to confirm using data collected without an `Element`.",
+          "location": "L72"
+        },
+        {
+          "text": "Required when `setup_future_usage` is set to `off_session`.",
+          "location": "L79"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3480-route",
+            "target_path": "wiki/concepts/stripe-ideal.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-js-payment-intents-confirm-ideal-payment#December 29, 2026 · Confirm an iDEAL payment|Confirm an iDEAL payment]] — December 2026 Stripe.js reference for `stripe.confirmIdealPayment`, self-collected iDEAL bank data, authorization redirects and optional SEPA Direct Debit setup",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29.md",
+      "raw_sha256": "d4cdebe6cf20654f162844027102eed4762805832aadfd6492c828c40917d20a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 10,
+          "text": "When called, it will confirm the `PaymentIntent` with `data` you provide, and it will automatically redirect the customer to authorize the transaction."
+        },
+        {
+          "line": 15,
+          "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data."
+        },
+        {
+          "line": 43,
+          "text": "Default is `true`."
+        },
+        {
+          "line": 72,
+          "text": "Pass an object to confirm using data collected without an `Element`."
+        },
+        {
+          "line": 79,
+          "text": "Required when `setup_future_usage` is set to `off_session`."
+        }
+      ],
+      "summary": "The December 29, 2026 Stripe.js reference explicitly directs developers to collect self-collected iDEAL bank data without an `Element`. When the customer submits the payment form, `stripe.confirmIdealPayment` confirms the `PaymentIntent` and by default redirects the customer for authorization.",
+      "details": "- Pass the `PaymentIntent` client secret. Confirmation requires an attached `PaymentMethod`. Supply an existing ID or creation data so Stripe.js can create and attach a method, or omit additional data if one is already attached (lines 7–16, 22–30).\n- `options.handleActions` defaults to `true`. Set it to `false` to handle the authorization redirect manually. After authorization, the customer returns to `return_url` (lines 9–11, 31–32, 39–43).\n- For self-collected data, specify the bank in `payment_method.ideal.bank`. To set up SEPA Direct Debit from the iDEAL bank details, set `setup_future_usage` to `off_session` and set `customer` on the `PaymentIntent`. The self-collected object then requires `payment_method.billing_details`. The new SEPA Direct Debit `PaymentMethod` attaches to that customer (lines 67–92).\n- Confirmation may take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator (lines 18–20).",
+      "change": "On November 7, 2026, the reference documented a separate `idealBank` Element path and also told developers to use an `idealBank` Element in the self-collected path despite describing a bank object there (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly says to collect data without an `Element`, retaining `payment_method.ideal.bank` (lines 39–50, 67–83). Both captures require `billing_details` for self-collected data when `setup_future_usage` is `off_session` and require a `customer` on the `PaymentIntent` for that SEPA setup (November lines 108–123, December lines 77–92). The edit clarifies the documented input without establishing runtime removal or deprecation of `idealBank`.",
+      "locator": "December 29, 2026, lines 7–43 for confirmation, error handling and redirect options, 45–65 for an existing method, 67–92 for self-collected data and SEPA setup, and 100–106 for an attached method.",
+      "caption": "December 2026 Stripe.js reference for `stripe.confirmIdealPayment`, self-collected iDEAL bank data, authorization redirects and optional SEPA Direct Debit setup",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe.js reference tells developers to call `stripe.confirmIdealPayment` with the `PaymentIntent` client secret when the customer submits the iDEAL payment form. Confirmation requires an attached `PaymentMethod`. Developers can pass an existing ID or data to create and attach a method, or omit additional data if a method is already attached (lines 7–15, 22–30). For self-collected data, collect the bank without an `Element` and pass `payment_method.ideal.bank`. To create a SEPA Direct Debit method from those bank details, set `setup_future_usage` to `off_session`, set `customer` on the `PaymentIntent` and include `payment_method.billing_details` in the self-collected object. The new SEPA method attaches to that customer (lines 67–92). Stripe.js redirects the customer for authorization by default. Set `options.handleActions` to `false` to handle that redirect manually. The customer returns to `return_url` after authorization, which alone does not establish payment success (lines 9–11, 31–32, 39–43). While waiting, Stripe recommends blocking resubmission and showing an indicator. On error, show the customer the error, restore the form and hide the indicator (lines 18–20).",
+        "On November 7, 2026, the Stripe.js `stripe.confirmIdealPayment` reference described a dedicated `idealBank` Element path and repeated the Element instruction under self-collected data, where it also described a bank object (lines 45–74, 98–114). On December 29, 2026, the separate Element section is absent and the self-collected path explicitly directs developers to collect data without an `Element` and supply the bank through `payment_method.ideal.bank` (lines 39–50, 67–83). This resolves which input to use for self-collected confirmation. Both dates retain the existing-ID and already-attached `PaymentMethod` options and automatic authorization redirect unless developers set `handleActions` to `false` (both captures, lines 9–15, 28–43). For SEPA Direct Debit setup with `setup_future_usage` set to `off_session`, both still require a `customer` on the `PaymentIntent` and `billing_details` for the self-collected object. The new SEPA method attaches to that customer (November lines 108–123, December lines 77–92). The documentation change establishes no SDK version cutoff, deprecation or runtime removal of `idealBank`."
+      ]
+    },
+    "review": {
+      "job_id": "S3480",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept contains no conflicting Stripe.js confirmation instruction. The source and both standalone answers are grounded in the dated captures. November lines 45–74 and 98–114 document the separate Element path and inconsistent self-collected instruction. December lines 45–50 and 67–83 show the omission and clarified collection without an Element. The comparison correctly avoids inferring SDK removal or deprecation. Both answers preserve the PaymentMethod prerequisites, redirect default and manual option, and conditional SEPA setup requirements, including billing details for self-collected data. The chapter and first answer retain the waiting and error guidance. All five quotes match their current lines and governing fields. Both dated attachments match the operation. The reciprocal caption accurately identifies the Stripe.js method and resolves to the proposed chapter under the existing concept heading at line 51. Independent review found no material omissions or conflicts, consistent with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3480-route"
+      ]
+    },
+    "review_sha256": "41304a4f01d1111145edb6537c74b059ab55ddf73b45cc953f0c56669026e6d2",
+    "worker_sha256": "16d8b10cd5ea96cf6b0c7ea2c0549dba2a4d0d11d91e6eb3ba357c83ffe72a3b",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S3480",
+      "stage": "classification",
+      "raw_sha256": "d4cdebe6cf20654f162844027102eed4762805832aadfd6492c828c40917d20a",
+      "result_sha256": "1e4c5cfd31aabfcebfd01ab469ef48864408946a3e242367bd64a2acfcab2d17",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S3480",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Stripe.js",
+    "section": "js",
+    "title": "Confirm an iDEAL payment",
+    "reason": "Check the SDK-specific option, method, event, default, return type or error semantics.",
+    "source_match": "Link only",
+    "review_step": "Check whether this navigation item now warrants a factual source.",
+    "canonical_url": "https://docs.stripe.com/js/payment_intents/confirm_ideal_payment",
+    "raw_path": "raw/stripe-js-payment-intents-confirm-ideal-payment-2026-12-29.md",
+    "current_line": "72",
+    "prior_raw": "raw/stripe-js-payment-intents-confirm-ideal-payment-2026-11-07.md",
+    "prior_line": "45",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/e0b96a4cbca9a7cada4d8715/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "wiki/stripe-index.md | wiki/sources/source-stripe-ideal-accept-payment.md | wiki/sources/source-stripe-js.md",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "d4cdebe6cf20654f162844027102eed4762805832aadfd6492c828c40917d20a",
+    "prior_sha256": "60779a5c4934c4f7560c41c80476d5928a1cf01cf4b06bdeb31aeb486671b4f5",
+    "diff_sha256": "ff682c8709009f64169a376e3e35f153b8e03624662dcccd1de7dedc33818c80",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "0107a8109d42e22f106a7106baf31996263d91a7fda38f1dd0788667db7f0db7",
+    "job_id": "S3480",
+    "source_target": "wiki/sources/source-stripe-js-payment-intents-confirm-ideal-payment.md",
+    "concept": "stripe-ideal",
+    "concept_path": "wiki/concepts/stripe-ideal.md",
+    "questions": [
+      "For “Confirm an iDEAL payment”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Confirm an iDEAL payment”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 76,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [
+      "wiki/sources/source-stripe-ideal-accept-payment.md",
+      "wiki/sources/source-stripe-js.md"
+    ],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December 29 reference warrants factual coverage because it clarifies self-collection without an Element and omits November’s separate idealBank Element section. Existing summaries leave this method-specific guidance uncovered. Both answers preserve the confirmation conditions, redirect controls and conditional SEPA setup requirements without inferring runtime removal or payment success. All three quotes and dated locators match the captures. The proposed append under December 2026 documentation in wiki/concepts/stripe-ideal.md is appropriate. No local findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2027-01-01T08:05:55+00:00",
+    "job": "S3480",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9358ca70cddab93470ba64f22ed6bcfbe988d393bc1cec371c62a46c6c77ebd1",
+    "deadline": 165,
+    "bytes": 94132,
+    "thread_sha256": "10661396e147fc70bc92a332c290c79c583974399c384a34f2526142e0abf07a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30775,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 115,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:06:22+00:00",
+    "elapsed": 26.279666041955352,
+    "answer": "c16ad7616fee3b22a2af2814e5e4e918b2c584af6918af5b509c8616c485efa5"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:05:55+00:00",
+    "job": "S3480",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9358ca70cddab93470ba64f22ed6bcfbe988d393bc1cec371c62a46c6c77ebd1",
+    "deadline": 165,
+    "bytes": 94132,
+    "thread_sha256": "10661396e147fc70bc92a332c290c79c583974399c384a34f2526142e0abf07a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30775,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 115,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:06:22+00:00",
+    "elapsed": 26.279666041955352,
+    "answer": "c16ad7616fee3b22a2af2814e5e4e918b2c584af6918af5b509c8616c485efa5"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December reference resolves conflicting instructions about collecting iDEAL bank data and removes the separate Element-based confirmation section. The existing source-stripe-js.md under Direct PaymentIntent and SetupIntent browser methods, lines 190–214, provides only general confirmation guidance and a November raw link. The archived source-stripe-ideal-accept-payment.md under Web Elements and outcomes, lines 34–39, covers a different Payment Element flow and mentions confirmIdealPayment without documenting its input choices, redirect default or conditional SEPA setup requirements. The proposed stripe-ideal concept heading December 2026 documentation exists at line 51 and fits this method-specific reference.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 10,
+        "text": "it will automatically redirect the customer to authorize the transaction."
+      },
+      {
+        "line": 72,
+        "text": "Pass an object to confirm using data collected without an `Element`."
+      },
+      {
+        "line": 79,
+        "text": "Required when `setup_future_usage` is set to `off_session`."
+      }
+    ],
+    "q1": "The December 29, 2026 Stripe.js reference directs browser integrations to call stripe.confirmIdealPayment with the PaymentIntent client secret when the customer submits the iDEAL payment form. Confirmation needs an attached PaymentMethod. The integration can supply an existing ID or self-collected data to create and attach a method, or omit additional data if a method is already attached (lines 7–15, 22–32, 45–53, 67–83). Stripe.js redirects the customer for authorization by default and returns them to the specified return_url after authorization. Set options.handleActions to false to handle the authorization redirect manually (lines 9–11, 39–43). For SEPA Direct Debit setup from the iDEAL bank details, set setup_future_usage to off_session and set customer on the PaymentIntent. The new SEPA method attaches to that customer. Self-collected data also requires payment_method.billing_details in this case (lines 33–37, 71–92). Stripe recommends preventing resubmission and showing a waiting indicator during confirmation. On error, show the customer the error, re-enable the form and hide the indicator (lines 18–20). A return redirect alone establishes no successful payment outcome.",
+    "q2": "On November 7, 2026, the reference described a separate idealBank Element input path (lines 45–74) and also told readers in the self-collected section to use data from an idealBank Element, despite describing an iDEAL bank object there (lines 98–110). On December 29, 2026, the separate Element section is absent and the self-collected section explicitly says to collect data without an Element, retaining payment_method.ideal.bank (lines 45–77). This clarifies which input to supply for self-collection. It does not establish that Stripe removed runtime support for idealBank or changed the separate Payment Element integration. Both captures retain the existing-ID and already-attached options, automatic redirects unless handleActions is false, and the requirement for a PaymentIntent customer when setting setup_future_usage to off_session to generate an attached SEPA Direct Debit method. Self-collected billing_details remains required for that setting (November 7 lines 9–15, 28–43, 76–90, 108–123, 131–136 and December 29 lines 9–15, 28–43, 45–59, 77–92, 100–105)."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2027-01-01T08:05:35+00:00",
+    "job": "S3480",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cfcdac4a8d6cf7c313a8bd89fc52b7fdd591c0adc5ae9ae9fc7052df207d158a",
+    "deadline": 165,
+    "bytes": 89507,
+    "thread_sha256": "300d71b303bf5284dd8cfb79e73986b2659e36d10606b57f2093437cc1e9bf43",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29752,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 721,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:05:55+00:00",
+    "elapsed": 20.922374374931678,
+    "answer": "1e4c5cfd31aabfcebfd01ab469ef48864408946a3e242367bd64a2acfcab2d17"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2027-01-01T08:05:35+00:00",
+    "job": "S3480",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cfcdac4a8d6cf7c313a8bd89fc52b7fdd591c0adc5ae9ae9fc7052df207d158a",
+    "deadline": 165,
+    "bytes": 89507,
+    "thread_sha256": "300d71b303bf5284dd8cfb79e73986b2659e36d10606b57f2093437cc1e9bf43",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29752,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 721,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:05:55+00:00",
+    "elapsed": 20.922374374931678,
+    "answer": "1e4c5cfd31aabfcebfd01ab469ef48864408946a3e242367bd64a2acfcab2d17"
+  },
+  "triage/approved.json": {
+    "id": "S3480",
+    "attempt": 1,
+    "worker": "1e4c5cfd31aabfcebfd01ab469ef48864408946a3e242367bd64a2acfcab2d17",
+    "reviewer": "c16ad7616fee3b22a2af2814e5e4e918b2c584af6918af5b509c8616c485efa5",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The December reference resolves conflicting instructions about collecting iDEAL bank data and removes the separate Element-based confirmation section. The existing source-stripe-js.md under Direct PaymentIntent and SetupIntent browser methods, lines 190–214, provides only general confirmation guidance and a November raw link. The archived source-stripe-ideal-accept-payment.md under Web Elements and outcomes, lines 34–39, covers a different Payment Element flow and mentions confirmIdealPayment without documenting its input choices, redirect default or conditional SEPA setup requirements. The proposed stripe-ideal concept heading December 2026 documentation exists at line 51 and fits this method-specific reference.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 10,
+          "text": "it will automatically redirect the customer to authorize the transaction."
+        },
+        {
+          "line": 72,
+          "text": "Pass an object to confirm using data collected without an `Element`."
+        },
+        {
+          "line": 79,
+          "text": "Required when `setup_future_usage` is set to `off_session`."
+        }
+      ],
+      "q1": "The December 29, 2026 Stripe.js reference directs browser integrations to call stripe.confirmIdealPayment with the PaymentIntent client secret when the customer submits the iDEAL payment form. Confirmation needs an attached PaymentMethod. The integration can supply an existing ID or self-collected data to create and attach a method, or omit additional data if a method is already attached (lines 7–15, 22–32, 45–53, 67–83). Stripe.js redirects the customer for authorization by default and returns them to the specified return_url after authorization. Set options.handleActions to false to handle the authorization redirect manually (lines 9–11, 39–43). For SEPA Direct Debit setup from the iDEAL bank details, set setup_future_usage to off_session and set customer on the PaymentIntent. The new SEPA method attaches to that customer. Self-collected data also requires payment_method.billing_details in this case (lines 33–37, 71–92). Stripe recommends preventing resubmission and showing a waiting indicator during confirmation. On error, show the customer the error, re-enable the form and hide the indicator (lines 18–20). A return redirect alone establishes no successful payment outcome.",
+      "q2": "On November 7, 2026, the reference described a separate idealBank Element input path (lines 45–74) and also told readers in the self-collected section to use data from an idealBank Element, despite describing an iDEAL bank object there (lines 98–110). On December 29, 2026, the separate Element section is absent and the self-collected section explicitly says to collect data without an Element, retaining payment_method.ideal.bank (lines 45–77). This clarifies which input to supply for self-collection. It does not establish that Stripe removed runtime support for idealBank or changed the separate Payment Element integration. Both captures retain the existing-ID and already-attached options, automatic redirects unless handleActions is false, and the requirement for a PaymentIntent customer when setting setup_future_usage to off_session to generate an attached SEPA Direct Debit method. Self-collected billing_details remains required for that setting (November 7 lines 9–15, 28–43, 76–90, 108–123, 131–136 and December 29 lines 9–15, 28–43, 45–59, 77–92, 100–105)."
+    }
+  }
+}

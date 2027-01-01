@@ -1,0 +1,36 @@
+{
+  "job_id": "invoicing-multi-currency-customers",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Multi-Currency Invoicing\"\ntype: source\ndate_ingested: 2026-12-12\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/multi-currency-customers\"\nraw_files:\n  - \"stripe-invoicing-multi-currency-customers-2026-11-07.md\"\ntags: [stripe, invoicing, invoices, customers, currencies]\n---\n\n## November 2026 multi-currency invoicing\n\nThe November 2026 [[stripe]] guide describes issuing an invoice in a currency different from a customer's default. It distinguishes this workflow from [multi-currency Prices](https://docs.stripe.com/products-prices/how-products-and-prices-work.md#multiple-currencies) for sales where each customer uses a single currency.\n\n### Pending items and currency selection\n\nCreate pending invoice items with the individual customer ID, amount and currency. The guide recommends adding items for one customer at a time. An invoice can include up to 250 pending items, and the remainder goes to the next invoice in the described workflow. Review pending items on **Customer details** or list invoice items with `pending=true`.\n\nSet `currency` explicitly on a multi-currency invoice. It selects pending items in that currency. The CAD examples set `pending_invoice_items_behavior=include`, `collection_method=send_invoice` and `days_until_due=30`, using `customer_account` for Accounts v2 or `customer` for Customers v1. A CAD invoice pulls CAD items and skips USD items. It also excludes credit balances and amount-off coupons in other currencies. See the separate [[source-stripe-api-invoices-create#Pending items and Connect|Invoice Create pending-item contract]] for general request behavior.\n\n### Subscription currency changes\n\nThe guide says a price change cannot change an existing subscription's currency. To create a subscription in a different currency for the same customer, it directs you to cancel existing subscriptions first because the customer cannot have two active subscriptions with different currencies.\n\n### Credit notes and same-currency credit\n\nWhen a credit note allocates the credit to the customer's credit balance, the CAD example puts it in the CAD-specific balance. The example uses `invoice` and `credit_amount` on Credit Note creation. A later CAD invoice for that customer uses the credit. Invoices in other currencies leave that CAD balance untouched.\n\nThe only balance readback example is Customers v1. It retrieves the Customer with `expand[]=invoice_credit_balance` to inspect credit by currency. The separate [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events|Accounts v2 interoperability guide]] covers its own invoice balance route.\n\n## Related Pages\n\n- [[stripe-index#api/invoices|Invoices API index]]\n- [[source-stripe-api-invoices-create#Pending items and Connect|Invoice Create pending-item settings]]\n- [[source-stripe-customer-balance#Balance types and permitted uses|Customer credit and cash balances]]\n- [[source-stripe-api-credit-notes-create#Credit allocation and existing refunds|Credit Note allocation]]\n- [[source-stripe-api-customers-object#Invoice balance representations|Customer invoice balance fields]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-multi-currency-customers-2026-11-07|November 2026 multi-currency customers guide]]\n",
+  "quotes": [
+    {
+      "text": "you can’t have two active subscriptions with different currencies.",
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:13"
+    },
+    {
+      "text": "The maximum number of invoice items is 250.",
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:21"
+    },
+    {
+      "text": "it ignores any amount-off coupons you applied to the customer that are denominated in non-CAD currency.",
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:23"
+    },
+    {
+      "text": "The `currency` parameter dictates which invoice items get pulled into the invoice.",
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:45"
+    },
+    {
+      "text": "It won’t, however, be drawn down for invoices created in different currencies.",
+      "location": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md:94"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-invoicing-multi-currency-customers-2026-11-07.md",
+  "raw_sha256": "13a9994ac8fc88d6e80ed67ff2f9818563e80930d555abb4df54ee41e1a2323f",
+  "status": "candidate_ready"
+}

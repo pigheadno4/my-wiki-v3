@@ -2,14 +2,31 @@
 title: "Stripe — Fraud Prevention Rules"
 type: source
 date_ingested: 2026-05-10
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/radar/rules"
 raw_files:
+  - "stripe-radar-rules-2026-12-29.md"
   - "stripe-radar-rules-2026-11-07.md"
   - "stripe-radar-rules-2026.md"
 tags: [stripe, radar, rules, fraud, block, allow, review, 3ds, cvc, avs, metadata, radar-assistant]
 ---
+
+## December 29, 2026 · Fraud prevention rules
+
+Stripe Radar rules can request 3DS, allow, block or flag payments for review. Platforms can also review connected accounts or pause their payouts and raise a review.
+
+- Custom rules require a supporting Radar plan. Only account owners, administrators and developers can create rules. The limits are 200 transaction rules and 100 account rules. Contact Stripe for Allow access. Allow overrides matching rules and Stripe risk assessment after Request 3DS evaluation.
+- Select **Payment is attempted** for future payments or **Connected account is reassessed** for platform account rules. Choose the action separately and enter `{attribute} {operator} {value}`. Test payment rules against six months of charges. Check which accounts match today before activating for existing and future accounts. Stripe recommends testing review before payout pauses.
+- Supported built-in rules and custom transaction rules default to 100% allocation. At 0% Radar reports hypothetical outcomes without enforcement. Retries retain rollout inclusion. Stripe’s MCP server lets an agent create, enable or disable rules and change rollout percentages. Enabling a rule or changing allocation affects live evaluations.
+
+On 2026-11-07, allocation was limited to custom transaction rules and the editor used a rule type with a prefilled action (lines 211–244, 440–454). On 2026-12-29, the guide includes supported built-in rules, separates trigger, action and condition, and adds MCP agent management with a live-evaluation warning (lines 11–15, 215–246, 343–345, 447–461). December removes the amount qualification from the Request 3DS and Block descriptions in the edge-case example. Neither capture included an amount condition in those predicates. December also defines Block risk scores using blocked payments, resolving November’s reference to allowed payments (2026-11-07 lines 175–177, 381–392 and 2026-12-29 lines 179–181, 388–399).
+
+Evidence — [[raw/stripe-radar-rules-2026-12-29|Fraud prevention rules, December 29]] · 2026-12-29 lines 183–246 cover permissions, transaction setup and rollout. Lines 343–345 cover agent updates and lines 443–461 cover connected account activation.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -86,6 +103,8 @@ The rule editor's LLM assistant drafts a transaction rule from natural language.
 - [[source-stripe-radar-rules-reference]] — rule evaluation and syntax reference
 
 ## Raw Sources
+
+- [[raw/stripe-radar-rules-2026-12-29|December 29, 2026 · Fraud prevention rules]]
 
 - [[raw/stripe-radar-rules-2026-11-07|2026-11-07 fraud prevention rules]]
 - [[raw/stripe-radar-rules-2026|2026-05-10 fraud prevention rules]] — includes five historical screenshot references

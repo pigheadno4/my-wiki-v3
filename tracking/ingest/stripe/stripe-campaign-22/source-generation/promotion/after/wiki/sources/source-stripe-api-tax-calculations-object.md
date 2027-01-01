@@ -1,0 +1,34 @@
+---
+title: "Stripe — Tax Calculation object"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/tax/calculations/object"
+raw_files:
+  - "stripe-api-tax-calculations-object-2026-11-07.md"
+tags: [stripe, api-v1, stripe-tax, tax-calculations]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference defines the `tax.calculation` object. `amount_total` is after tax in the smallest currency unit. `tax_amount_exclusive` is added on top of line prices, while `tax_amount_inclusive` is already included. `tax_breakdown` gives individual amounts. The Calculation can identify a Customer and shows customer details, with separate ship-from and shipping-cost fields (raw lines 91–109 and 120–133).
+
+## Expiry and line items
+
+`id` and `expires_at` are nullable. The latter is the Calculation's expiration time. The nullable `line_items` list is omitted by default and can be requested with `expand`. For the separate paginated read, see [[raw/stripe-api-tax-calculations-line-items-2026-11-07|List an unexpired Calculation's line items]]. Calculation lookup expiry and eligibility for recording a transaction are documented in their respective operations (raw lines 93–94 and 111–118).
+
+`tax_date` selects the rules and rates at the timestamp, up to 31 days in the past or future. Future planned rates and rules can differ from those ultimately in effect, with no fixed tax-change deployment window. The non-live fixture shows an after-tax amount, shipping and jurisdiction entries. The example supplies neither a request API version nor evidence of current rates or payment (raw lines 9–89 and 135–136).
+
+- [[source-stripe-api-tax-calculations-retrieve#September 2024 Acacia Tax Calculation retrieval window]] — September 2024 Acacia archival lookup and retrieval-life statement. The current expiry field and transaction creation have separate scopes.
+
+## Related Pages
+
+- [[stripe-tax#Payment Intents: Full Tax API]] — Calculation and recording context.
+- [[source-stripe-api-tax-calculations-create]] and [[source-stripe-api-tax-calculations-retrieve]] — Calculation creation and lookup.
+- [[source-stripe-api-tax-calculations-line-items-object]] — Calculation Line Item fields.
+- [[source-stripe-checkout-collect-taxes#Record Transaction]] — Separate recording after payment.
+- [[source-stripe-api-tax-transactions-create-reversal]] — Separate Tax Transaction reversal.
+
+## Raw Sources
+
+- [[raw/stripe-api-tax-calculations-object-2026-11-07|Tax Calculation object API, captured 2026-11-07]]

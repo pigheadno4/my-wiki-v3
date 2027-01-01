@@ -1,0 +1,54 @@
+---
+title: "November 2026 Connect v1 verification requirement programs"
+type: source
+date_ingested: 2026-12-06
+original_format: webpage
+canonical_url: "https://docs.stripe.com/connect/upcoming-requirements-updates"
+raw_files:
+  - "stripe-connect-upcoming-requirements-updates-2026-11-07.md"
+tags: [stripe, connect, verification, accounts]
+---
+
+## November 2026 Connect v1 verification requirement programs
+
+This [[stripe|Stripe]] capture documents Accounts v1 changes with separate program dates and rollout phases. The [[source-stripe-connect-required-verification-information#Validate the setup in dependency order|required verification information selector]] covers exhaustive requirements and their v2 equivalents. API-based onboarding needs integration updates for the cited changes. The regional guides distinguish Stripe-hosted and embedded collection, which Stripe updates automatically, and keep separate remediation routes. [Accounts version and scope](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L5-L15) · [Channel comparison](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L69-L89)
+
+### Europe and Netherlands
+
+The European timetable describes March–April 2026 future requirements, rollout beginning April 1 for individual-only platforms and May 1 for platforms with companies, June–August rollout to existing accounts as currently due, and account-specific deadlines from July to October. Monitor the affected-country list. For supported representative nationality and connected-account location, national ID can appear as an alternative to keyed fields. Read each requirement set because fields may overlap. Keyed data moves into `pending_verification`; verification failure can return keyed fields to `past_due` and leave ID in the alternative list. Identity and documents offer additional routes. The sandbox examples use separate API version fixtures. [Countries and rollout](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L19-L112) · [National ID eligibility and beta](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L138-L178) · [Alternatives and error states](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L221-L289) · [Keyed-field failure](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L311-L386) · [Test setup](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L1011-L1035)
+
+Separate UBO/director relationship verification from high-risk UBO identity verification. Europe describes UBOs as owning or controlling more than 25%. The UK company route verifies both owners and directors. Eligible director substitution requires an attestation that zero UBOs were provided. Depending on the account, use registry verification, official documents or digital attestation. For attestation, submit an uploaded file and an authorized existing Person as signer. Signer-only submission errors. Private-preview prefill leaves manual fallback necessary for some accounts. The public-preview `verification_data_not_found` case directs users to fix entity details or use manual verification. [Identity versus relationship](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L447-L449) · [Relationship scope](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L566-L633) · [Director fallback](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L695-L741) · [Attestation and errors](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L793-L942) · [Preview code](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L983-L1009)
+
+Effective May 14, 2026, the guide says affected Netherlands individuals and unincorporated entities without a Stripe-hosted Dashboard no longer need a KvK number. Those with full or Express Dashboard access still need it. The guide says no platform action is needed and Stripe automatically clears relevant errors and restrictions on affected existing accounts. [Dutch KvK rules](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L958-L981)
+
+### Brazil
+
+The July 2026 program uses CPF for individual verification and requires liveness. Hosted and embedded flows handle liveness; an API onboarding integration uses Stripe-hosted verification or the embedded KYC details component. Representatives must live in Brazil and provide a Brazilian address. Representatives, owners, directors and officers must be at least 18. New users who fail this gate cannot enable capabilities, and existing accounts with an under-18 representative are offboarded immediately when the platform migrates. [KYC and age gates](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L1399-L1467)
+
+For KYB, submit CNPJ, legal name and registered address. Use a matching company document if registry verification fails, and monitor `account.updated` while fields are pending. All Brazilian accounts need estimated financial capacity before charges and payouts, with the illustrated BRL amount in centavos. The tax ID cannot change once set. The registration table marks suspended CPF/CNPJ as failing statuses; the prose treats them as valid at onboarding with about 30 days to resolve before payment capabilities degrade. Offboarding statuses immediately disable all capabilities without document remediation. The general inactive CPF row names `verification_failed_id_number_inactive`; the inactive CPF sandbox case expects `verification_document_id_number_mismatch`. [KYC errors](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L1519-L1525) · [KYB and transitions](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L1527-L1546) · [Tax ID and financial capacity](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L1602-L1648) · [Sandbox CPF error](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L2011-L2025)
+
+For non-individual accounts, Stripe first tries to verify the representative’s authority against the CNPJ registry. If matching fails, submit `company.representative_declaration` with acceptance timestamp and IP. User agent is optional and recommended. Ownership requirements are separate. The guide describes registry match, owner or director documentation, private-preview prefill, and director fallback where the owner path cannot be used. [Proof of authorization](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L1650-L1753) · [Relationship scope and fallbacks](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L1755-L1858) · [Documents and errors](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L1874-L1976)
+
+### Singapore
+
+The October 28, 2026 program describes September `future_requirements` rollout and new requirements starting November 1. After activation, use `requirements` and `account.updated`. Non-individual accounts collect registration date, registered address, principal place of business and administrative address. Submit each address even when identical. Registered-address errors can be resolved through corrected data or a company verification document uploaded with `additional_verification`. [Timeline and collection](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L2365-L2431) · [Address remediation](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L2485-L2547)
+
+Private and public companies need a constitution unless ACRA confirms a Model Constitution. Non-profits and partnerships submit it when returned in requirements. Sole proprietorships and individuals are excluded. Upload a custom constitution with `account_requirement` and add persons identified through the document as having significant control, authority or powers. The guide verifies legal name and ID for UBO owners and directors. Required aliases, nationality, birth date and residential address do not trigger separate identity verification. Private-company registry lookup is for owners of **25% or more**. Non-profits add directors and key executives. The guide describes some possible exemptions. [Constitution scope](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L2548-L2602) · [UBO details and threshold](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L2603-L2708) · [Asynchronous sandbox results](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L2710-L2716)
+
+### Recipient address requirements
+
+The October 20, 2026 program covers new and existing recipient accounts in its listed countries. Stripe collects structured physical beneficiary addresses to grant the `payouts` capability. PO boxes, Highway Contract boxes and private mailboxes or Commercial Mail Receiving Agencies do not satisfy it. Use Dashboard remediation links for hosted integrations, embedded onboarding for embedded flows, or detect, collect, correct and monitor the address through an API integration. [Country, address and remediation scope](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L3019-L3095)
+
+### US
+
+The September 23, 2025 program covers US accounts with requested `card_payments`. It adds representative email, business addresses for listed structures and a legal guardian relationship and Terms acceptance for an underage representative before activation. US-resident representatives provide the last four digits of SSN or ITIN at onboarding and US-resident owners do so above USD 500,000 in payments volume. Non-US-resident representatives or owners provide national ID or a verification document at the corresponding onboarding or owner-volume point. Full SSN is required if Stripe cannot obtain it programmatically. The guide separately describes the change to Custom/Express TIN verification at USD 600 in payment volume or within 30 days of the first charge, whichever comes first. Synchronous and asynchronous verification errors have separate tables. Descriptor prefill uses DBA, then business URL, then legal entity name. A missing prefix uses the first ten descriptor characters. [US account and person requirements](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L3103-L3137) · [Errors, TIN and descriptor](../../raw/stripe-connect-upcoming-requirements-updates-2026-11-07.md#L3139-L3181)
+
+## Related Pages
+
+- [[source-stripe-connect-handle-verification-updates#Verification and versions]]
+- [[source-stripe-connect-required-verification-information#Validate the setup in dependency order]]
+- [[source-stripe-connect-testing#November 2026 Connect sandbox testing]]
+
+## Raw Sources
+
+- [[raw/stripe-connect-upcoming-requirements-updates-2026-11-07|Connect v1 verification requirement programs, captured 2026-11-07]]

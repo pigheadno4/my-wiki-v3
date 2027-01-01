@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3254",
+    "stage": "source",
+    "raw_sha256": "d1f98c781ddbd26dade7f056a321af90fbf22cacd304c506f478793ea44e7f14",
+    "result_sha256": "755d986d06d5ab588ab06e3303ed7036e2a52bd005bf7656f264035ff54412fb",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3254",
+    "receipt": "c0fa474b6654ed20be2e66d590b3e7400daa4e5e8930218e193b3ef436eec181",
+    "cues": "dfd48cc968565544ab4450b3be5aac175b5d90167299b3f6b78186cd9720d4df",
+    "findings": [],
+    "seconds": 0.0019829580560326576
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "e10acda0ed2ee7115ca57ac6a67a775caa0c7e1d826d17b67055f2e9a8aa6e22",
+    "initial": {
+      "attempt": 1,
+      "job": "S3254",
+      "receipt": "c0fa474b6654ed20be2e66d590b3e7400daa4e5e8930218e193b3ef436eec181",
+      "cues": "dfd48cc968565544ab4450b3be5aac175b5d90167299b3f6b78186cd9720d4df",
+      "findings": [],
+      "seconds": 0.0028056250885128975
+    },
+    "clock": 1820885.821572333
+  },
+  "source/1/input.json": {
+    "job_id": "S3254",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-credit-report-credit-decisions-and-manage-aans.md",
+    "canonical_url": "https://docs.stripe.com/issuing/credit/report-credit-decisions-and-manage-aans",
+    "raw_path": "raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29.md",
+    "raw_sha256": "d1f98c781ddbd26dade7f056a321af90fbf22cacd304c506f478793ea44e7f14",
+    "concept": "stripe-issuing",
+    "source_baseline": "02bed08605e48d7f6c5f99360e1e93a4de1c4491bd2f8ae314f9cb31f29914a9",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3254",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Report credit decisions and manage adverse action notices\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/report-credit-decisions-and-manage-aans\"\nraw_files:\n  - \"stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29.md\"\n  - \"stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-11-07.md\"\ntags: [stripe, issuing, credit-underwriting, adverse-action-notices, charge-cards]\n---\n\n## December 29, 2026 · Report other credit decisions and manage adverse action notices\n\nStripe directs Issuing platforms to record completed credit applications through `create_from_application` and report decisions within 30 days through `report_decision`. Rejections require an adverse action notice (AAN) with the principal reasons, while approvals also require setting `credit_limit_amount` in CreditPolicy.\n\n- After `additional_information_requested`, report a new record for the same connected account if the application becomes complete within 30 days. Set `submitted_at` to completion and report the new decision within 30 days. Otherwise reject the original record with `incomplete_application` and send an AAN. Stripe Compliance might flag inaction.\n- Report proactive decisions in one `create_from_proactive_review` call without a `decision_deadline`. Update CreditPolicy separately for limit changes or closure. Reductions and closures require AANs. Consult Stripe Compliance before rare policy exceptions, record the original decision and rationale, and resolve application exceptions before reporting. Use `/correct` for reporting mistakes and update CreditPolicy if the correction changes the limit or status.\n\n> [!warning] Contradiction\n> The guide and response comment specify 30 days, but the example’s `submitted_at` and `decision_deadline` are 28.5 days apart (lines 22, 63–66).\n\nOn November 7, 2026, the incomplete-application example used `debt_to_cash_balance_ratio_too_high`, the warning said `rejected`, and the proactive exception prose said `no action`. On December 29, 2026, these read `incomplete_application`, `application_rejected`, and `no_changes`, matching the existing instructions or requests (both captures, lines 117–130, 152–161, 192–203). The 30-day rules and AAN triggers stayed the same. Revised example IDs and `decided_at` values introduce no new requirement (both captures, lines 22–24, 43–80, 113–117, 136–144).\n\nEvidence — [[raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29|Report other credit decisions and manage adverse action notices, December 29]] · December 29, 2026, lines 20–87 for application decisions, 89–130 for withdrawals and incomplete applications, 132–210 for proactive reviews, exceptions and corrections, and 212–250 for notice senders and Charge Card templates.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide documents CreditUnderwritingRecord application and proactive decisions, corrections, and Charge Card adverse action notices (AANs). See [[stripe-issuing#Overview]], [[source-stripe-issuing-credit-manage-credit-terms|the companion CreditPolicy guide]], and [[source-stripe-issuing-credit-report-required-regulatory-data-for-credit-decisions|separate regulatory decision data]] (decision guide raw lines 5–24).\n\n## Applications and incomplete records\n\n- For a submitted application, the guide directs the platform to `create_from_application`, then `report_decision` within 30 days. Approval also requires setting the CreditPolicy `credit_limit_amount`. Rejection for a new line or increase uses `application_rejected`, one to four principal reasons consistent with bank-approved policy, and a written explanation for `other`. Reported reasons go into the AAN. The example’s `submitted_at` and `decision_deadline` are 28.5 days apart, although the prose and fixture comment say 30 days (raw lines 20–87).\n- Record a withdrawal as `withdrawn_by_applicant`. For an incomplete application, use `additional_information_requested`. If the extra information arrives within 30 days and completes the application, create a new record for the same connected account with `submitted_at` reflecting completion, and decide within 30 days of that completed application. If it remains incomplete after 30 days, use the original record to report `application_rejected` and send an AAN. The prose says to use `incomplete_application`, and the adjacent fixture uses `debt_to_cash_balance_ratio_too_high`. The capture leaves these example differences unresolved (raw lines 89–130).\n\n## Proactive review, exceptions, and correction\n\n- Proactive review uses `create_from_proactive_review` to submit the decision in one step with no `decision_deadline`. The guide separately calls for updating the CreditPolicy for a changed limit or setting `status=inactive` for a closed credit line. It marks proactive reduction and closure as requiring AANs. The no-action request uses `no_changes`, including the exception example whose prose says “no action” (raw lines 132–162, 190–204).\n- The guide requires Stripe Compliance consultation before a rare exception to written bank-approved credit policy. Record the original policy decision type and exception rationale. It says to resolve the exception before reporting the final application decision. Use the separate `/correct` endpoint to override an existing erroneous application or decision, and update the CreditPolicy if the correction changes its limit or status (raw lines 164–210).\n\n## Notice sender and templates\n\nStripe describes a managed no-code notice route that sends when a reported trigger is received, with Dashboard previews and sender-specific text when using its default domain. A platform sending its own notices submits templates for approval and retains the legal disclosures and critical information in the templates. See the [[raw/stripe-issuing-commercial-compliance-issuing-regulated-customer-notices-2026-11-07|related regulated notices navigation]] and [[source-stripe-get-started-account-email-domain#November 2026 Stripe customer email domain setup|custom email domain guidance]] (decision guide raw lines 212–226).\n\nThe four Charge Card templates cover rejection for a new account, rejection of a requested increase, platform-initiated reduction, and credit line closure. They show sponsor-specific ECOA disclosures and reason descriptions drawn from API documentation. The capture provides the templates and trigger guidance, with delivery and any individual compliance outcome outside the examples (raw lines 228–334).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29|December 29, 2026 · Report other credit decisions and manage adverse action notices]]\n\n- [[raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "You can provide up to four reasons, and these must be the “principal” reasons for rejecting the application.",
+        "location": "L72"
+      },
+      {
+        "text": "If you report an incomplete application as “additional_information_requested”, you have 30 days to either report a new application for the same connected account or update your decision on the original application to `application_rejected`.",
+        "location": "L130"
+      },
+      {
+        "text": "If a proactive review would have resulted in a policy decision that you decide to override, use an exception and set the decision type to `no_changes`.",
+        "location": "L192"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3254-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-credit-report-credit-decisions-and-manage-aans#December 29, 2026 · Report other credit decisions and manage adverse action notices|Report other credit decisions and manage adverse action notices]] — December 2026 Stripe Issuing guide to reporting credit decisions, handling incomplete applications within 30 days and sending Charge Card adverse action notices.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29.md",
+    "raw_sha256": "d1f98c781ddbd26dade7f056a321af90fbf22cacd304c506f478793ea44e7f14",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3254",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at line 27 remains accurate as dated navigation. The December source, both standalone answers and reciprocal caption are grounded in the paired captures. Lines 113–130 and 192–203 distinguish corrected examples and decision wording from unchanged obligations. Both captures retain the 28.5-day example discrepancy against the stated 30-day rule. The application, exception, correction and notice guidance preserves the relevant actors and conditions. All three quotes match their current locators. The local checks raised no findings, and independent review found no material blocker.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3254-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:15:44+00:00",
+    "job": "S3254",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9ec79913345684b749bacd19a7ae84e0b3ef1427d0784b0ef7813bef32c016a0",
+    "deadline": 165,
+    "bytes": 93097,
+    "thread_sha256": "c47687558e6e494240af55de0552834d22ff98809a218a0d56c59a58d8678ad7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29598,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 224,
+      "reasoning_output_tokens": 34
+    },
+    "end": "2026-12-30T11:16:02+00:00",
+    "elapsed": 17.57253545895219,
+    "answer": "17f48968bc8c5260cdb76e2a5767b6f04d6c9f1482d42a809f49bb063ebe3485"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:15:44+00:00",
+    "job": "S3254",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9ec79913345684b749bacd19a7ae84e0b3ef1427d0784b0ef7813bef32c016a0",
+    "deadline": 165,
+    "bytes": 93097,
+    "thread_sha256": "c47687558e6e494240af55de0552834d22ff98809a218a0d56c59a58d8678ad7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29598,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 224,
+      "reasoning_output_tokens": 34
+    },
+    "end": "2026-12-30T11:16:02+00:00",
+    "elapsed": 17.57253545895219,
+    "answer": "17f48968bc8c5260cdb76e2a5767b6f04d6c9f1482d42a809f49bb063ebe3485"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3254",
+    "attempt": 1,
+    "at": "2026-12-30T11:16:02+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "edd39529c57de175cc81ed3e32280472f7a32c6c2d8f859a56230e2c35fead91",
+    "review": "17f48968bc8c5260cdb76e2a5767b6f04d6c9f1482d42a809f49bb063ebe3485",
+    "reason": "Topic clear. The existing November route at line 27 remains accurate as dated navigation. The December source, both standalone answers and reciprocal caption are grounded in the paired captures. Lines 113–130 and 192–203 distinguish corrected examples and decision wording from unchanged obligations. Both captures retain the 28.5-day example discrepancy against the stated 30-day rule. The application, exception, correction and notice guidance preserves the relevant actors and conditions. All three quotes match their current locators. The local checks raised no findings, and independent review found no material blocker.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 72,
+        "text": "You can provide up to four reasons, and these must be the “principal” reasons for rejecting the application."
+      },
+      {
+        "line": 130,
+        "text": "If you report an incomplete application as “additional_information_requested”, you have 30 days to either report a new application for the same connected account or update your decision on the original application to `application_rejected`."
+      },
+      {
+        "line": 192,
+        "text": "If a proactive review would have resulted in a policy decision that you decide to override, use an exception and set the decision type to `no_changes`."
+      }
+    ],
+    "summary": "Stripe directs Issuing platforms to record completed credit applications through `create_from_application` and report decisions within 30 days through `report_decision`. Rejections require an adverse action notice (AAN) with the principal reasons, while approvals also require setting `credit_limit_amount` in CreditPolicy.",
+    "details": "- After `additional_information_requested`, report a new record for the same connected account if the application becomes complete within 30 days. Set `submitted_at` to completion and report the new decision within 30 days. Otherwise reject the original record with `incomplete_application` and send an AAN. Stripe Compliance might flag inaction.\n- Report proactive decisions in one `create_from_proactive_review` call without a `decision_deadline`. Update CreditPolicy separately for limit changes or closure. Reductions and closures require AANs. Consult Stripe Compliance before rare policy exceptions, record the original decision and rationale, and resolve application exceptions before reporting. Use `/correct` for reporting mistakes and update CreditPolicy if the correction changes the limit or status.\n\n> [!warning] Contradiction\n> The guide and response comment specify 30 days, but the example’s `submitted_at` and `decision_deadline` are 28.5 days apart (lines 22, 63–66).",
+    "change": "On November 7, 2026, the incomplete-application example used `debt_to_cash_balance_ratio_too_high`, the warning said `rejected`, and the proactive exception prose said `no action`. On December 29, 2026, these read `incomplete_application`, `application_rejected`, and `no_changes`, matching the existing instructions or requests (both captures, lines 117–130, 152–161, 192–203). The 30-day rules and AAN triggers stayed the same. Revised example IDs and `decided_at` values introduce no new requirement (both captures, lines 22–24, 43–80, 113–117, 136–144).",
+    "locator": "December 29, 2026, lines 20–87 for application decisions, 89–130 for withdrawals and incomplete applications, 132–210 for proactive reviews, exceptions and corrections, and 212–250 for notice senders and Charge Card templates.",
+    "caption": "December 2026 Stripe Issuing guide to reporting credit decisions, handling incomplete applications within 30 days and sending Charge Card adverse action notices.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide directs Issuing platforms to record completed customer credit applications with `create_from_application` and report decisions within 30 days using `report_decision`. Approval also requires setting CreditPolicy `credit_limit_amount`. For a rejected new line or requested increase, report `application_rejected` with one to four principal reasons consistent with bank-approved policy, explain `other`, and include the reasons in an AAN (lines 22–24, 70–87). After `additional_information_requested`, the platform has 30 days to report a completed application on a new record for the same connected account or reject the original with `incomplete_application` and send an AAN. A completed application starts a new 30-day decision period. Inaction may prompt a compliance notification (lines 101–130). Proactive reviews use one `create_from_proactive_review` call without a deadline. Update CreditPolicy separately for a changed limit or set `status` to `inactive` for closure. Reductions and closures require AANs (lines 134–152). Consult Stripe Compliance before rare exceptions, record the policy decision and rationale, and settle an application exception before reporting the final decision. Use `/correct` for an existing reporting error and align CreditPolicy if necessary (lines 166–176, 192–210). When configured to send notices, Stripe sends immediately after the platform reports a trigger. Platforms sending their own can submit templates for approval and must retain legal disclosures and critical information (lines 214–226). The example deadline spans 28.5 days despite the stated 30-day rule (lines 22, 63–66).",
+      "On November 7, 2026, the incomplete-application rejection example used `debt_to_cash_balance_ratio_too_high` and the warning said `rejected`. On December 29, 2026, the example uses `incomplete_application` and the warning specifies `application_rejected`. Both captures already instructed the platform to reject the original record with that reason and send an AAN if the application remained incomplete after 30 days, or create a new record for the same connected account if completed within that period and decide within 30 days of completion (both dates, lines 113–130). December’s proactive exception prose replaces November’s `no action` with `no_changes`, matching both dates’ requests for an override that leaves the limit unchanged. Prior Stripe Compliance consultation and recording the original policy decision and rationale remain applicable (both dates, lines 152–166, 192–203). The correction link now points to the correction section, and example identifiers and timestamps changed without altering the reporting requirements (both dates, lines 16, 22–24, 43–80, 176–182, 206–210). Both retain the 28.5-day example interval despite the stated 30 days, and the same Charge Card notice triggers and sender options (both dates, lines 22, 63–66, 87, 143–144, 214–226)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:15:00+00:00",
+    "job": "S3254",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7d84fa08fc185552a5eb90a2187ee7f1c4a18134042f91b3241a4a2604bd0591",
+    "deadline": 165,
+    "bytes": 82878,
+    "thread_sha256": "550d4d6f5ddf57e983ec6721b0e1e9285f09267b4db25895b3a32652069d0661",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27242,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1258,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:44+00:00",
+    "elapsed": 44.62789383297786,
+    "answer": "e10acda0ed2ee7115ca57ac6a67a775caa0c7e1d826d17b67055f2e9a8aa6e22"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:15:00+00:00",
+    "job": "S3254",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7d84fa08fc185552a5eb90a2187ee7f1c4a18134042f91b3241a4a2604bd0591",
+    "deadline": 165,
+    "bytes": 82878,
+    "thread_sha256": "550d4d6f5ddf57e983ec6721b0e1e9285f09267b4db25895b3a32652069d0661",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27242,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1258,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:44+00:00",
+    "elapsed": 44.62789383297786,
+    "answer": "e10acda0ed2ee7115ca57ac6a67a775caa0c7e1d826d17b67055f2e9a8aa6e22"
+  },
+  "source/approved.json": {
+    "job": "S3254",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3254",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Report credit decisions and manage adverse action notices\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/report-credit-decisions-and-manage-aans\"\nraw_files:\n  - \"stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29.md\"\n  - \"stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-11-07.md\"\ntags: [stripe, issuing, credit-underwriting, adverse-action-notices, charge-cards]\n---\n\n## December 29, 2026 · Report other credit decisions and manage adverse action notices\n\nStripe directs Issuing platforms to record completed credit applications through `create_from_application` and report decisions within 30 days through `report_decision`. Rejections require an adverse action notice (AAN) with the principal reasons, while approvals also require setting `credit_limit_amount` in CreditPolicy.\n\n- After `additional_information_requested`, report a new record for the same connected account if the application becomes complete within 30 days. Set `submitted_at` to completion and report the new decision within 30 days. Otherwise reject the original record with `incomplete_application` and send an AAN. Stripe Compliance might flag inaction.\n- Report proactive decisions in one `create_from_proactive_review` call without a `decision_deadline`. Update CreditPolicy separately for limit changes or closure. Reductions and closures require AANs. Consult Stripe Compliance before rare policy exceptions, record the original decision and rationale, and resolve application exceptions before reporting. Use `/correct` for reporting mistakes and update CreditPolicy if the correction changes the limit or status.\n\n> [!warning] Contradiction\n> The guide and response comment specify 30 days, but the example’s `submitted_at` and `decision_deadline` are 28.5 days apart (lines 22, 63–66).\n\nOn November 7, 2026, the incomplete-application example used `debt_to_cash_balance_ratio_too_high`, the warning said `rejected`, and the proactive exception prose said `no action`. On December 29, 2026, these read `incomplete_application`, `application_rejected`, and `no_changes`, matching the existing instructions or requests (both captures, lines 117–130, 152–161, 192–203). The 30-day rules and AAN triggers stayed the same. Revised example IDs and `decided_at` values introduce no new requirement (both captures, lines 22–24, 43–80, 113–117, 136–144).\n\nEvidence — [[raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29|Report other credit decisions and manage adverse action notices, December 29]] · December 29, 2026, lines 20–87 for application decisions, 89–130 for withdrawals and incomplete applications, 132–210 for proactive reviews, exceptions and corrections, and 212–250 for notice senders and Charge Card templates.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide documents CreditUnderwritingRecord application and proactive decisions, corrections, and Charge Card adverse action notices (AANs). See [[stripe-issuing#Overview]], [[source-stripe-issuing-credit-manage-credit-terms|the companion CreditPolicy guide]], and [[source-stripe-issuing-credit-report-required-regulatory-data-for-credit-decisions|separate regulatory decision data]] (decision guide raw lines 5–24).\n\n## Applications and incomplete records\n\n- For a submitted application, the guide directs the platform to `create_from_application`, then `report_decision` within 30 days. Approval also requires setting the CreditPolicy `credit_limit_amount`. Rejection for a new line or increase uses `application_rejected`, one to four principal reasons consistent with bank-approved policy, and a written explanation for `other`. Reported reasons go into the AAN. The example’s `submitted_at` and `decision_deadline` are 28.5 days apart, although the prose and fixture comment say 30 days (raw lines 20–87).\n- Record a withdrawal as `withdrawn_by_applicant`. For an incomplete application, use `additional_information_requested`. If the extra information arrives within 30 days and completes the application, create a new record for the same connected account with `submitted_at` reflecting completion, and decide within 30 days of that completed application. If it remains incomplete after 30 days, use the original record to report `application_rejected` and send an AAN. The prose says to use `incomplete_application`, and the adjacent fixture uses `debt_to_cash_balance_ratio_too_high`. The capture leaves these example differences unresolved (raw lines 89–130).\n\n## Proactive review, exceptions, and correction\n\n- Proactive review uses `create_from_proactive_review` to submit the decision in one step with no `decision_deadline`. The guide separately calls for updating the CreditPolicy for a changed limit or setting `status=inactive` for a closed credit line. It marks proactive reduction and closure as requiring AANs. The no-action request uses `no_changes`, including the exception example whose prose says “no action” (raw lines 132–162, 190–204).\n- The guide requires Stripe Compliance consultation before a rare exception to written bank-approved credit policy. Record the original policy decision type and exception rationale. It says to resolve the exception before reporting the final application decision. Use the separate `/correct` endpoint to override an existing erroneous application or decision, and update the CreditPolicy if the correction changes its limit or status (raw lines 164–210).\n\n## Notice sender and templates\n\nStripe describes a managed no-code notice route that sends when a reported trigger is received, with Dashboard previews and sender-specific text when using its default domain. A platform sending its own notices submits templates for approval and retains the legal disclosures and critical information in the templates. See the [[raw/stripe-issuing-commercial-compliance-issuing-regulated-customer-notices-2026-11-07|related regulated notices navigation]] and [[source-stripe-get-started-account-email-domain#November 2026 Stripe customer email domain setup|custom email domain guidance]] (decision guide raw lines 212–226).\n\nThe four Charge Card templates cover rejection for a new account, rejection of a requested increase, platform-initiated reduction, and credit line closure. They show sponsor-specific ECOA disclosures and reason descriptions drawn from API documentation. The capture provides the templates and trigger guidance, with delivery and any individual compliance outcome outside the examples (raw lines 228–334).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29|December 29, 2026 · Report other credit decisions and manage adverse action notices]]\n\n- [[raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "You can provide up to four reasons, and these must be the “principal” reasons for rejecting the application.",
+          "location": "L72"
+        },
+        {
+          "text": "If you report an incomplete application as “additional_information_requested”, you have 30 days to either report a new application for the same connected account or update your decision on the original application to `application_rejected`.",
+          "location": "L130"
+        },
+        {
+          "text": "If a proactive review would have resulted in a policy decision that you decide to override, use an exception and set the decision type to `no_changes`.",
+          "location": "L192"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3254-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-credit-report-credit-decisions-and-manage-aans#December 29, 2026 · Report other credit decisions and manage adverse action notices|Report other credit decisions and manage adverse action notices]] — December 2026 Stripe Issuing guide to reporting credit decisions, handling incomplete applications within 30 days and sending Charge Card adverse action notices.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29.md",
+      "raw_sha256": "d1f98c781ddbd26dade7f056a321af90fbf22cacd304c506f478793ea44e7f14",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 72,
+          "text": "You can provide up to four reasons, and these must be the “principal” reasons for rejecting the application."
+        },
+        {
+          "line": 130,
+          "text": "If you report an incomplete application as “additional_information_requested”, you have 30 days to either report a new application for the same connected account or update your decision on the original application to `application_rejected`."
+        },
+        {
+          "line": 192,
+          "text": "If a proactive review would have resulted in a policy decision that you decide to override, use an exception and set the decision type to `no_changes`."
+        }
+      ],
+      "summary": "Stripe directs Issuing platforms to record completed credit applications through `create_from_application` and report decisions within 30 days through `report_decision`. Rejections require an adverse action notice (AAN) with the principal reasons, while approvals also require setting `credit_limit_amount` in CreditPolicy.",
+      "details": "- After `additional_information_requested`, report a new record for the same connected account if the application becomes complete within 30 days. Set `submitted_at` to completion and report the new decision within 30 days. Otherwise reject the original record with `incomplete_application` and send an AAN. Stripe Compliance might flag inaction.\n- Report proactive decisions in one `create_from_proactive_review` call without a `decision_deadline`. Update CreditPolicy separately for limit changes or closure. Reductions and closures require AANs. Consult Stripe Compliance before rare policy exceptions, record the original decision and rationale, and resolve application exceptions before reporting. Use `/correct` for reporting mistakes and update CreditPolicy if the correction changes the limit or status.\n\n> [!warning] Contradiction\n> The guide and response comment specify 30 days, but the example’s `submitted_at` and `decision_deadline` are 28.5 days apart (lines 22, 63–66).",
+      "change": "On November 7, 2026, the incomplete-application example used `debt_to_cash_balance_ratio_too_high`, the warning said `rejected`, and the proactive exception prose said `no action`. On December 29, 2026, these read `incomplete_application`, `application_rejected`, and `no_changes`, matching the existing instructions or requests (both captures, lines 117–130, 152–161, 192–203). The 30-day rules and AAN triggers stayed the same. Revised example IDs and `decided_at` values introduce no new requirement (both captures, lines 22–24, 43–80, 113–117, 136–144).",
+      "locator": "December 29, 2026, lines 20–87 for application decisions, 89–130 for withdrawals and incomplete applications, 132–210 for proactive reviews, exceptions and corrections, and 212–250 for notice senders and Charge Card templates.",
+      "caption": "December 2026 Stripe Issuing guide to reporting credit decisions, handling incomplete applications within 30 days and sending Charge Card adverse action notices.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide directs Issuing platforms to record completed customer credit applications with `create_from_application` and report decisions within 30 days using `report_decision`. Approval also requires setting CreditPolicy `credit_limit_amount`. For a rejected new line or requested increase, report `application_rejected` with one to four principal reasons consistent with bank-approved policy, explain `other`, and include the reasons in an AAN (lines 22–24, 70–87). After `additional_information_requested`, the platform has 30 days to report a completed application on a new record for the same connected account or reject the original with `incomplete_application` and send an AAN. A completed application starts a new 30-day decision period. Inaction may prompt a compliance notification (lines 101–130). Proactive reviews use one `create_from_proactive_review` call without a deadline. Update CreditPolicy separately for a changed limit or set `status` to `inactive` for closure. Reductions and closures require AANs (lines 134–152). Consult Stripe Compliance before rare exceptions, record the policy decision and rationale, and settle an application exception before reporting the final decision. Use `/correct` for an existing reporting error and align CreditPolicy if necessary (lines 166–176, 192–210). When configured to send notices, Stripe sends immediately after the platform reports a trigger. Platforms sending their own can submit templates for approval and must retain legal disclosures and critical information (lines 214–226). The example deadline spans 28.5 days despite the stated 30-day rule (lines 22, 63–66).",
+        "On November 7, 2026, the incomplete-application rejection example used `debt_to_cash_balance_ratio_too_high` and the warning said `rejected`. On December 29, 2026, the example uses `incomplete_application` and the warning specifies `application_rejected`. Both captures already instructed the platform to reject the original record with that reason and send an AAN if the application remained incomplete after 30 days, or create a new record for the same connected account if completed within that period and decide within 30 days of completion (both dates, lines 113–130). December’s proactive exception prose replaces November’s `no action` with `no_changes`, matching both dates’ requests for an override that leaves the limit unchanged. Prior Stripe Compliance consultation and recording the original policy decision and rationale remain applicable (both dates, lines 152–166, 192–203). The correction link now points to the correction section, and example identifiers and timestamps changed without altering the reporting requirements (both dates, lines 16, 22–24, 43–80, 176–182, 206–210). Both retain the 28.5-day example interval despite the stated 30 days, and the same Charge Card notice triggers and sender options (both dates, lines 22, 63–66, 87, 143–144, 214–226)."
+      ]
+    },
+    "review": {
+      "job_id": "S3254",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at line 27 remains accurate as dated navigation. The December source, both standalone answers and reciprocal caption are grounded in the paired captures. Lines 113–130 and 192–203 distinguish corrected examples and decision wording from unchanged obligations. Both captures retain the 28.5-day example discrepancy against the stated 30-day rule. The application, exception, correction and notice guidance preserves the relevant actors and conditions. All three quotes match their current locators. The local checks raised no findings, and independent review found no material blocker.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3254-route"
+      ]
+    },
+    "review_sha256": "17f48968bc8c5260cdb76e2a5767b6f04d6c9f1482d42a809f49bb063ebe3485",
+    "worker_sha256": "e10acda0ed2ee7115ca57ac6a67a775caa0c7e1d826d17b67055f2e9a8aa6e22",
+    "baseline": "02bed08605e48d7f6c5f99360e1e93a4de1c4491bd2f8ae314f9cb31f29914a9"
+  }
+}

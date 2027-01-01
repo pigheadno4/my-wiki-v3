@@ -1,0 +1,63 @@
+---
+title: "Stripe Issuing — Authorization object"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/issuing/authorizations/object"
+raw_files:
+  - "stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07.md"
+  - "stripe-changelog-acacia-2024-12-18-issuing-merchant-tax-id-2026-11-07.md"
+  - "stripe-api-issuing-authorizations-object-2026-11-07.md"
+tags: [stripe, issuing, authorizations, api, webhooks, transactions]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference describes `issuing.authorization`. It relates a card authorization to its Card, cardholder, request history, balance transactions and captured transactions where present. `amount` and `currency` use the cardholder's currency. `merchant_amount` and `merchant_currency` use the currency presented at authorization. Both amounts use the respective smallest currency unit and should match unless the currencies differ (raw lines 149–162, 182–204, 218–225 and 257–258).
+
+- [[raw/stripe-changelog-2024-06-20-renames-fuel-attribute-authorization-object-2026-11-07]] — June 2024 archived Issuing Authorization fuel attribute rename.
+
+- [[raw/stripe-changelog-2024-06-20-deprecates-alphanumeric-id-issuing-2026-11-07]] — June 2024 archived Issuing Authorization `alphanumeric_id` deprecation and alternative identifier fields.
+
+### December 2024 Acacia Issuing merchant tax ID
+
+The `2024-12-18.acacia` changelog adds `merchant_data.tax_id` for the seller's tax ID. The Authorization prose says the field is populated only for French sellers at that release. Separately, the REST table lists the field on both the Issuing Authorization and [[source-stripe-api-issuing-transactions-object#Links and optional fields|Issuing Transaction]] objects. The Transaction row specifies schema coverage and provides no separate population criteria (changelog raw lines 5–21, 63–70).
+
+## Approval and lifecycle status
+
+| Status | Meaning |
+| --- | --- |
+| `pending` | Awaiting approval, or approved and awaiting capture. |
+| `closed` | Declined or captured through one or more transactions. |
+| `expired` | Expired without capture. |
+| `reversed` | Reversed by the merchant. |
+
+Read `approved` separately from the lifecycle status. A closed authorization alone does not tell you it was captured. See [[source-stripe-api-issuing-transactions]] for the separate Transaction family and [[source-stripe-api-issuing-authorizations-list]] for List filters (raw lines 161–162 and 239–258).
+
+## Pending request and verification history
+
+The object schema says `pending_request` is non-null only during an `issuing_authorization.request` webhook. The [[source-stripe-api-issuing-authorizations-approve|deprecated Approve response example]] shows the field populated outside that documented webhook scope. That example does not establish general REST availability (object raw lines 233–234, Approve capture lines 123–134). See [[source-stripe-api-events-types#Selection and preview scope]] for the event selection requirement.
+
+`request_history` retains decisions for pending authorization requests and earlier requests if the merchant made an incremental authorization. `fraud_challenges` is nullable and includable with `expand` when declined for fraud risk reasons. `verified_by_fraud_challenge` separately records whether risk checks were bypassed after a prior challenge on a similar high-risk authorization from the same merchant. See the nested parameter links for field-specific details (raw lines 209–210, 236–237 and 260–267).
+
+- [[raw/stripe-changelog-2024-06-20-adds-enum-request-history-reasons-issuing-2026-11-07]] — June 2024 archived Issuing Authorization request_history reason enum.
+
+- [[raw/stripe-changelog-acacia-2024-11-20-issuing-fraud-challenges-2026-11-07]] — 2024-11-20.acacia reference. Two Issuing Authorization fraud challenge evidence fields.
+
+### December 2024 Acacia Issuing network fallback authorizations
+
+The `2024-12-18.acacia` changelog says an Issuing Authorization is created when the card network responds on Stripe's behalf because Stripe is unavailable. For backward compatibility, `request_history.reason` is `card_active` on network approval and `webhook_error` on network decline. These mappings apply to the documented network fallback (changelog raw lines 5–13, 17–24).
+
+The new authorization triggers `issuing_authorization.created`. Stripe might also send `issuing_authorization.request` depending on the failure mode. The changelog does not specify which failure modes send it or an event order. See the [[source-stripe-api-events-types#Trigger distinctions|v1 event taxonomy]] for general event navigation (changelog raw lines 9–13).
+
+## Related
+
+- [[stripe-issuing#Authorizations and transactions]] — Issuing lifecycle.
+- [[source-stripe-radar-issuing]] — separate issuer-side risk scoring.
+
+## Raw Sources
+
+- [[raw/stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07|Issuing authorizations during Stripe unavailability, 2024-12-18.acacia]]
+- [[raw/stripe-changelog-acacia-2024-12-18-issuing-merchant-tax-id-2026-11-07|Issuing merchant tax ID, 2024-12-18.acacia]]
+- [[raw/stripe-api-issuing-authorizations-object-2026-11-07|Issuing Authorization object, captured 2026-11-07]]

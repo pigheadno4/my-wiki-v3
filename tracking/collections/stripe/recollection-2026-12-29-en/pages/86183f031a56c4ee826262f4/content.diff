@@ -1,0 +1,133 @@
+--- raw/stripe-connect-legacy-transfers-2026-11-07.md
++++ raw/stripe-connect-legacy-transfers-2026-12-29.md
+@@ -17,7 +17,7 @@
+ - Perform [manual transfers](https://docs.stripe.com/connect/legacy-transfers.md#using-manual-transfers)
+ - Send funds [instantly](https://docs.stripe.com/connect/legacy-transfers.md#instant-payouts)
+ 
+-## Managing bank accounts and debit cards 
++## Manage bank accounts and debit cards 
+ 
+ Custom accounts have an `external_accounts` property: a list of all bank accounts and debit cards associated with the Stripe account. Any external account is a possible destination for funds.
+ 
+@@ -28,12 +28,12 @@
+   "external_accounts": {
+     "object": "list",
+     "has_more": false,
+-    "url": "/v1/accounts/acct_14qyt6Alijdnw0EA/external_accounts",
++    "url": "/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/external_accounts",
+     "data": [
+       {
+         "id": ""{{BANK_ACCOUNT_ID}}"",
+         "object": "bank_account",
+-        "account": "acct_14qyt6Alijdnw0EA",
++        "account": "{{CONNECTED_ACCOUNT_ID}}",
+         "account_holder_name": "Jane Austen",
+         "account_holder_type": "individual",
+         "bank_name": "STRIPE TEST BANK",
+@@ -63,16 +63,18 @@
+ - Limited to 9,999 USD per transfer on [Instant Payouts](https://docs.stripe.com/connect/legacy-transfers.md#instant-payouts)
+ - Generally limited to 3,000 USD per transfer otherwise
+ 
+-## Managing multiple bank and debit accounts 
++## Manage multiple bank and debit accounts 
+ 
+ By default, providing a new value for `external_accounts` while updating a Custom account *replaces* the existing account with the new one. To *add* additional bank accounts or debit cards to a connected account, use the [Bank Account](https://docs.stripe.com/api.md#account_create_bank_account) and [Card](https://docs.stripe.com/api.md#account_create_card) creation API endpoints.
+ 
+ 
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/external_accounts \
++curl https://api.stripe.com/v1/external_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "external_account={{BANKACCOUNTTOKEN_ID}}"
++  -H "Stripe-Version: 2025-04-30.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "external_account={{BANK_ACCOUNT_TOKEN_ID}}"
+ ```
+ 
+ When working with multiple currencies, Stripe automatically sends transfers to an associated bank account or debit card for its currency, thereby avoiding exchange fees. When there are multiple accounts available for a given currency, Stripe uses the one set as `default_for_currency`.
+@@ -103,7 +105,7 @@
+ - **weekly** automatically pays out the balance once a week, specified by the `weekly_anchor` parameter (a lower-case weekday such as **monday**).
+ - **monthly** automatically pays out the balance once a month, specified by the `monthly_anchor` parameter (a number from 1 to 31).
+ 
+-## Using manual transfers
++## Use manual transfers 
+ 
+ If you set `transfer_schedule[interval]` to `manual` using the [Accounts API](https://docs.stripe.com/api.md#account_object-transfer_schedule), Stripe will hold funds in the account holder’s balance until told to pay them out (or until a maximum of 90 days have passed). To trigger a payout of these funds, use the [Transfers API](https://docs.stripe.com/api.md#create_transfer).
+ 
+@@ -122,7 +124,7 @@
+ ```bash
+ curl https://api.stripe.com/v1/transfers \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Account: {{CONNECTED_STRIPE_ACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "amount"=1000 \
+   -d "currency"="usd" \
+   -d "destination"="default_for_currency"
+@@ -134,31 +136,29 @@
+ 
+ Stripe tracks balance contributions from different payment sources in separate balances. The retrieve balance response breaks down the components of each balance by source type. For example, if you want to create a transfer specifically for a non-credit-card balance, specify the `source_type` in your request.
+ 
++```curl
++curl https://api.stripe.com/v1/transfers \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=24784 \
++  -d currency=usd \
++  -d destination=default_for_currency \
++  -d source_type=bank_account
++```
++
++Any source’s balance component can go negative (through refunds or chargebacks), and you can’t create transfers for greater than the aggregate available balance.
++
++### Use Instant Payouts 
++
++With Instant Payouts, you can immediately send funds to a Custom account’s debit card. Funds typically appear in the associated bank account within 30 minutes, making it possible to go from charge to payout in mere moments.
++
++To use Instant Payouts, specify **instant** for the `method` property when creating the transfer:
++
+ #### curl
+ 
+ ```bash
+ curl https://api.stripe.com/v1/transfers \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -d "amount"=24784 \
+-  -d "currency"="usd" \
+-  -d "destination"="default_for_currency" \
+-  -d "source_type"="bank_account"
+-```
+-
+-Note that it’s possible for any source’s balance component to go negative (through refunds or chargebacks), and transfers can’t be created for greater than the aggregate available balance.
+-
+-### Using Instant Payouts 
+-
+-With Instant Payouts, you can immediately send funds to a Custom account’s debit card. Funds typically appear in the associated bank account within 30 minutes, making it possible to go from charge to payout in mere moments.
+-
+-To use Instant Payouts, specify **instant** for the `method` property when creating the transfer:
+-
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/transfers \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Account: {{CONNECTED_STRIPE_ACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "amount"=1000 \
+   -d "currency"="usd" \
+   -d "method"="instant"
+@@ -180,14 +180,14 @@
+   "id": ""{{CARD_ID}}"",
+   "object": "card",
+   ...
+-  "account": "acct_1032D82eZvKYlo2C",
++  "account": "{{CONNECTED_ACCOUNT_ID}}",
+   "available_payout_methods": ["standard", "instant"]
+ }
+ ```
+ 
+ If a Custom account’s card doesn’t support Instant Payouts, you should clearly communicate to the owner of that account that they won’t receive their payouts instantly.
+ 
+-### Using webhooks with transfers 
++### Use webhooks with transfers 
+ 
+ All transfer activity on connected accounts can be tracked using [webhooks](https://docs.stripe.com/webhooks.md). (When using Connect, you should always be using webhooks.) Specific to transfers, you’ll see these events:
+ 

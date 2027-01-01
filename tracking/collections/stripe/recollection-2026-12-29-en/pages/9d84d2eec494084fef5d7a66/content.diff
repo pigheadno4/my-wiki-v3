@@ -1,0 +1,70 @@
+--- raw/stripe-connect-custom-onboarding-2026-11-07.md
++++ raw/stripe-connect-custom-onboarding-2026-12-29.md
+@@ -14,16 +14,9 @@
+ 
+ | Method | Pros | Cons |
+ | --- | --- | --- |
+-| [Stripe-hosted onboarding](https://docs.stripe.com/connect/custom/onboarding.md#stripe-hosted-onboarding) | - Lowest effort integration | - Stripe-branded with limited platform branding
+-- Limited control over the flow logic
+-- Connected accounts redirect to Stripe instead of completing the process without leaving your site |
+-| [Embedded onboarding](https://docs.stripe.com/connect/custom/onboarding.md#embedded-onboarding) | - [Highly themeable](https://docs.stripe.com/connect/customize-connect-embedded-components.md)
+-- Limited or no Stripe branding
+-- Connected accounts remain in the flow of your site
+-- Low effort integration | - Limited control over the flow logic |
+-| [API-based onboarding](https://docs.stripe.com/connect/custom/onboarding.md#api-based-onboarding) | - Exercise full control over your own UI | - Expensive and time-consuming to build
+-- Continuing high maintenance, especially to keep in compliance with changing global requirements
+-- Can’t resolve Stripe risk reviews |
++| [Stripe-hosted onboarding](https://docs.stripe.com/connect/custom/onboarding.md#stripe-hosted-onboarding) | - Lowest effort integration | - Stripe-branded with limited platform branding - Limited control over the flow logic - Connected accounts redirect to Stripe instead of completing the process without leaving your site |
++| [Embedded onboarding](https://docs.stripe.com/connect/custom/onboarding.md#embedded-onboarding) | - [Highly themeable](https://docs.stripe.com/connect/customize-connect-embedded-components.md) - Limited or no Stripe branding - Connected accounts remain in the flow of your site - Low effort integration | - Limited control over the flow logic |
++| [API-based onboarding](https://docs.stripe.com/connect/custom/onboarding.md#api-based-onboarding) | - Exercise full control over your own UI | - Expensive and time-consuming to build - Continuing high maintenance, especially to keep in compliance with changing global requirements - Can’t resolve Stripe risk reviews |
+ 
+ ## Stripe hosted onboarding
+ 
+@@ -106,9 +99,9 @@
+ 
+ It’s important to architect your application logic to account for the possibility of additional parameters in the future. For example, Stripe might introduce new parameters, new verifications, or new thresholds that you must incorporate into your onboarding flows over time.
+ 
+-Changing any of the factors that determine your connected accounts requirements means you must also adjust your collection forms. [Country](https://docs.stripe.com/api/accounts/object.md#account_object-country) and [service agreement type](https://docs.stripe.com/api/accounts/object.md#account_object-tos_acceptance-service_agreement) are immutable, while [capabilities](https://docs.stripe.com/api/accounts/object.md#account_object-capabilities) and [business type](https://docs.stripe.com/api/accounts/object.md#account_object-business_type) are mutable.
+-
+-- To change an immutable field such as country or service agreement type, create a new connected account with the new values. Doing so produces new requirements for you to incorporate in your collection flows.
++Changing any of the factors that determine your connected accounts requirements means you must also adjust your collection forms. [Country](https://docs.stripe.com/api/accounts/object.md#account_object-country) is immutable, and the [service agreement type](https://docs.stripe.com/api/accounts/object.md#account_object-tos_acceptance-service_agreement) becomes immutable after the connected account accepts the service agreement. [Capabilities](https://docs.stripe.com/api/accounts/object.md#account_object-capabilities) and [business type](https://docs.stripe.com/api/accounts/object.md#account_object-business_type) are mutable.
++
++- To change an immutable field, such as country or an accepted service agreement type, create a new connected account with the new values. Doing so produces new requirements for you to incorporate in your collection flows.
+ - To change a mutable field such as capabilities or business type, update the connected account. Doing so produces new requirements for you to incorporate in your collection flows.
+ 
+ ### Include Stripe Terms of Service Agreement
+@@ -185,7 +178,7 @@
+ Update the connected account object with new information as it progresses through your onboarding flow. Perform an [Update Account](https://docs.stripe.com/api/accounts/update.md) call, identifying the connected account by the `id` value you stored earlier.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   --data-urlencode "business_profile[url]=https://furever.dev" \
+   -d "tos_acceptance[date]=1609798905" \
+@@ -231,10 +224,10 @@
+   if reqs.disabled_reason && reqs.disabled_reason.include?("rejected")
+     "rejected"
+   elsif account.payouts_enabled && account.charges_enabled
+-    if reqs.pending_verification
++    if reqs.pending_verification&.any?
+       "pending enablement"
+-    elsif !reqs.disabled_reason && !reqs.currently_due
+-      if !reqs.eventually_due
++    elsif !reqs.disabled_reason && reqs.currently_due.to_a.empty?
++      if reqs.eventually_due.to_a.empty?
+         "complete"
+       else
+         "enabled"
+@@ -246,9 +239,9 @@
+     "restricted (payouts disabled)"
+   elsif !account.charges_enabled && account.payouts_enabled
+     "restricted (charges disabled)"
+-  elsif reqs.past_due
++  elsif reqs.past_due&.any?
+     "restricted (past due)"
+-  elsif reqs.pending_verification
++  elsif reqs.pending_verification&.any?
+     "pending (disabled)"
+   else
+     "restricted"

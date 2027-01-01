@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4178",
+    "stage": "source",
+    "raw_sha256": "adf9a03b979e19d0b7ed43b4a85ecea8aff4025ce863cdb0413155e27e9ac5af",
+    "result_sha256": "a5663249e2b211b1d04d2b7f08ea648daf354e0a58dba4e19352384c3a0aa7f5",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4178",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-swish.md",
+    "canonical_url": "https://docs.stripe.com/payments/swish",
+    "raw_path": "raw/stripe-payments-swish-2026-12-29.md",
+    "raw_sha256": "adf9a03b979e19d0b7ed43b4a85ecea8aff4025ce863cdb0413155e27e9ac5af",
+    "concept": "stripe-real-time-payments",
+    "source_baseline": "4c820e9e430ea5ad85d99e798fe4b97c5b5caee94db842dea161315abcec4fbc",
+    "concept_baseline": "08ee303e4ec5156ead342541c53575fec4fa67e07fb31d8e939328140d903c59"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4178",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Swish Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/swish\"\nraw_files:\n  - \"stripe-payments-swish-2026-12-29.md\"\n  - \"stripe-payments-swish-2026-11-07.md\"\n  - \"stripe-swish-2025.md\"\ntags: [stripe, real-time-payments, swish, sweden, sek, redirect, qr-code, connect, merchant-of-record]\n---\n\n## December 29, 2026 · Swish payments\n\nStripe documents Swish for single-use B2C payments of 3.00–150,000.00 SEK by customers in Sweden. Check account eligibility in Dashboard before enabling Swish. Activation is described as immediate, subject to review.\n\n- Customers follow a mobile redirect or scan a desktop QR code with Swish and authorize using Swedish BankID within three minutes. Expiry returns the PaymentIntent to `requires_payment_method`. Success moves it to `succeeded`.\n- Full and partial refunds are asynchronous and limited to the original payment amount in total within 365 days of completion. Verify signatures on `refund.updated` or `refund.failed` events and check the Refund object's `status`. If it is `failed`, Stripe returns the amount to your Stripe balance and you must refund the customer another way.\n\nOn 2026-11-07, Stripe described instant provisional access, listed merchant and Connect account types and explicitly included domestic and cross-border payments (lines 14, 38–39, 88–94). On 2026-12-29, it describes immediate activation subject to review, omits the account-type row and explicitly lists cross-border support while retaining Connect (lines 14, 36–39, 87–93, 185–201). December adds refund webhook signature verification and optional IP allowlisting, and explicitly marks Payment Method Messaging Element, off-session payments labeled private preview and Billing subscriptions unsupported (November lines 145–149, 159–183, December lines 144–153, 159–191).\n\nEvidence — [[raw/stripe-payments-swish-2026-12-29|Swish payments, December 29]] · 2026-12-29 lines 14–31, 36–109, 111–157, 159–201, 209–235, 237–257\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 6 and November 7, 2026 overviews describe Swish as a single-use real-time method for Swedish customers paying in SEK. Customers open the Swish app through a mobile redirect or scan a desktop QR code, then approve using Swedish BankID. Stripe reports payment success or failure immediately and follows its standard payout schedule. Stripe acts as merchant of record under the factoring addendum. The November overview adds explicit eligibility, authorization, refund tracking and transaction identifier details.\n\n## Access and eligibility\n\n**API enum** is `swish`, as shown in the May acceptance guide's Checkout and PaymentIntent examples. [[source-stripe-swish-accept-payment|May acceptance guide, raw lines 55–60 and 748–764]]\n\n- The November overview lists merchant and Connect platform or marketplace accounts, B2C only, and domestic and cross-border customer payments in the documented locations. The customer must be in Sweden and the amount must be SEK 3.00–150,000.00. Both captures list the same 27 business-account countries: AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, IE, IS, IT, LI, LT, LU, LV, NL, NO, PL, RO, SE, SI, SK.\n- The November overview labels access “Instant provisional access” and also shows an email access request and the identifier `swish_beta_preview`. It directs merchants to Dashboard Payment methods settings for account eligibility. Merchants using Stripe front-end products enable Swish there and Stripe selects relevant methods. See [[source-stripe-swish-accept-payment]] for manual configuration.\n- The November MCC table distinguishes prohibited codes from restricted codes that require more information at account creation (new raw lines 41–78). Both captures also list prohibited categories in addition to Stripe's general restricted-business rules (old raw lines 137–152, new raw lines 95–110). These include wine and Champagne producers, alcoholic beverage wholesalers and package stores, pawn shops and salvage yards, art dealers and galleries, real estate rental agents and managers, legal services and attorneys, precious stones and metals, watches and jewelry, and digital wallet top-ups. The broader category list still applies where a category does not appear by name in the MCC table.\n\n## Authorization and outcome\n\nThe November overview gives customers three minutes to authorize. On expiration the PaymentIntent returns to `requires_payment_method`. A successful payment reaches `succeeded`. The May acceptance guide uses server-side payment events for fulfillment. `payment_intent.succeeded` reports completion. The browser return serves customer navigation. Separately, if the three-minute window expires while the PaymentIntent is in `requires_action`, Stripe detaches the PaymentMethod and returns the PaymentIntent to `requires_payment_method`. The allowance of up to 20 QR refreshes belongs to the May Elements desktop flow. See [[source-stripe-swish-accept-payment|May acceptance guide, raw lines 665–681, 914–926 and 984–988]].\n\n- [[source-stripe-swish-accept-payment#September 2026 Endive Swish QR expiry timestamp]] — 2026-09-30.endive reference. Dated Swish PaymentIntent QR display expiry and separate payment state.\n\n## Merchant of record and identifiers\n\nBoth captures say Stripe is the payment recipient shown in the Swish app and describe Stripe's name as the bank statement descriptor under the [Swish factoring terms](https://stripe.com/legal/swish). The November overview also documents the following distinct mappings (new raw lines 229–243).\n\n- The Swish **Message** field uses the merchant's legal entity name, falling back to the displayable business name. For destination charges with `on_behalf_of`, it uses the connected account's business name. Stripe removes unsupported characters and truncates the value to 50 characters.\n- Set a custom reference via `payment_method_options[swish][reference]` with 1–35 letters, numbers or hyphens. The May acceptance guide describes an order reference shown in the Swish app. For payments processed through PPRO, the November overview says Stripe sends this custom reference as the statement descriptor. PPRO or the customer's bank may display a different value.\n- On completed payments, the provider returns a distinct bank reference at `latest_charge.payment_method_details.swish.payment_reference` when the PaymentIntent's `latest_charge` is expanded.\n- Both captures list Connect direct charges, destination charges, and separate charges and transfers. November describes general descriptor ownership as connected-account for direct charges. Destination charges and separate charges and transfers use the connected account with `on_behalf_of` and the platform otherwise. Those general settings do not control the Swish Message or PPRO reference mapping.\n\n## Refunds and disputes\n\nBoth overviews document full and partial refunds up to 365 days after payment completes, with multiple partial refunds capped at the original amount. A refund usually takes a few minutes. The November matrix labels the window “1 year” and leaves processing time blank. Its prose retains the precise 365-day window and the usual timing estimate.\n\nNovember describes asynchronous refunds. Stripe tracks the provider outcome, which merchants can inspect in the Dashboard or the Refund object's `status`. Stripe reports the final status through `refund.updated` or `refund.failed`. On failure the amount returns to the merchant's Stripe balance and the merchant must refund through another method. Swish lacks standard disputes, so customers with concerns contact the merchant.\n\n## Product and API scope\n\nBoth Swish overviews list Payment Links alongside Checkout and Elements, and both exclude Checkout subscription/setup modes and Express Checkout Element. The November method matrix lists full-page Checkout, Payment Links, embedded form, Payment Element, in-app payments and Connect, with Checkout Sessions recommended and PaymentIntents supported. It excludes Managed Payments, Billing, Invoicing, Customer Portal, Radar, Terminal, PaymentIntents with `setup_future_usage`, and SetupIntents. November also lists no recurring payments, manual or partial capture, multi-capture, over-capture or the listed authorization adjustments.\n\nThe May and November cross-method tables instead mark Payment Links unsupported and list Subscriptions as supported only with `send_invoice`, while listing Invoicing as unsupported. The November Swish method page explicitly excludes Billing and Invoicing. Treat the subscription cell as a dated cross-method label. Both method captures exclude recurring payments. See [[source-stripe-real-time-payments]] for the separate comparison and the Swish cells at [[raw/stripe-real-time-payments-2025|May raw lines 24–32]] and [[raw/stripe-payments-real-time-2026-11-07|November raw lines 25–34]].\n\n## Related\n\n- [[stripe]]\n- [[stripe-real-time-payments]]\n- [[source-stripe-swish-accept-payment]]\n- [[source-stripe-real-time-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-swish-2026-12-29|December 29, 2026 · Swish payments]]\n\n- [[raw/stripe-payments-swish-2026-11-07]] — November 7, 2026 method overview (249 lines). Flow diagrams use CDN links.\n- [[raw/stripe-swish-2025]] — May 6, 2026 method overview (164 lines). No italic fixes. Both PNG flow diagrams were downloaded from CloudFront to `assets/`.\n",
+    "quotes": [
+      {
+        "text": "Payment method activation: Immediate, subject to review",
+        "location": "L14"
+      },
+      {
+        "text": "[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe.",
+        "location": "L153"
+      },
+      {
+        "text": "Customers must authorize the payment within three minutes. If authorization expires, the PaymentIntent returns to `requires_payment_method`. Successful PaymentIntents transition to `succeeded`.",
+        "location": "L235"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4178-route",
+          "target_path": "wiki/concepts/stripe-real-time-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-swish#December 29, 2026 · Swish payments|Swish payments]] — Swish payments overview for December 2026 covering Swedish B2C eligibility, authorization, refund webhook verification and product limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-swish-2026-12-29.md",
+    "raw_sha256": "adf9a03b979e19d0b7ed43b4a85ecea8aff4025ce863cdb0413155e27e9ac5af",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4178",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The dated comparison accurately distinguishes revised activation and eligibility wording, added refund webhook guidance and explicit product exclusions from unchanged payment limits, authorization outcomes and refund obligations. All three quotes match their current line locations. The reciprocal link resolves to the correct dated chapter and accurately describes its scope. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4178-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:24:44+00:00",
+    "job": "S4178",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "783db2d37824354264e7887daf52ba0e6324d5a586f2ade3f0dc87a19a59ff7e",
+    "deadline": 165,
+    "bytes": 52381,
+    "thread_sha256": "d61bf96ab4effebf3599feda1d0eff5d493db1f6683216d37a4cb3f326b9f25a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20792,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 145,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:00+00:00",
+    "elapsed": 15.39936558296904,
+    "answer": "7a8cc1f6c2c21cf457938e3973a9043d3bfaecbd9efed192bc391119b847240a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:24:44+00:00",
+    "job": "S4178",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "783db2d37824354264e7887daf52ba0e6324d5a586f2ade3f0dc87a19a59ff7e",
+    "deadline": 165,
+    "bytes": 52381,
+    "thread_sha256": "d61bf96ab4effebf3599feda1d0eff5d493db1f6683216d37a4cb3f326b9f25a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20792,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 145,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:00+00:00",
+    "elapsed": 15.39936558296904,
+    "answer": "7a8cc1f6c2c21cf457938e3973a9043d3bfaecbd9efed192bc391119b847240a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 14,
+        "text": "Payment method activation: Immediate, subject to review"
+      },
+      {
+        "line": 153,
+        "text": "[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe."
+      },
+      {
+        "line": 235,
+        "text": "Customers must authorize the payment within three minutes. If authorization expires, the PaymentIntent returns to `requires_payment_method`. Successful PaymentIntents transition to `succeeded`."
+      }
+    ],
+    "summary": "Stripe documents Swish for single-use B2C payments of 3.00–150,000.00 SEK by customers in Sweden. Check account eligibility in Dashboard before enabling Swish. Activation is described as immediate, subject to review.",
+    "details": "- Customers follow a mobile redirect or scan a desktop QR code with Swish and authorize using Swedish BankID within three minutes. Expiry returns the PaymentIntent to `requires_payment_method`. Success moves it to `succeeded`.\n- Full and partial refunds are asynchronous and limited to the original payment amount in total within 365 days of completion. Verify signatures on `refund.updated` or `refund.failed` events and check the Refund object's `status`. If it is `failed`, Stripe returns the amount to your Stripe balance and you must refund the customer another way.",
+    "change": "On 2026-11-07, Stripe described instant provisional access, listed merchant and Connect account types and explicitly included domestic and cross-border payments (lines 14, 38–39, 88–94). On 2026-12-29, it describes immediate activation subject to review, omits the account-type row and explicitly lists cross-border support while retaining Connect (lines 14, 36–39, 87–93, 185–201). December adds refund webhook signature verification and optional IP allowlisting, and explicitly marks Payment Method Messaging Element, off-session payments labeled private preview and Billing subscriptions unsupported (November lines 145–149, 159–183, December lines 144–153, 159–191).",
+    "locator": "2026-12-29 lines 14–31, 36–109, 111–157, 159–201, 209–235, 237–257",
+    "caption": "Swish payments overview for December 2026 covering Swedish B2C eligibility, authorization, refund webhook verification and product limits.",
+    "definition": "",
+    "answers": [
+      "For a single-use Swish payment, check your business location, category and account eligibility in Dashboard. Prohibited MCCs cannot use Swish, and restricted MCCs require additional information at account creation. Stripe describes immediate activation subject to review and retains an email access request. The customer must be in Sweden, the payment must be B2C and the amount must be 3.00–150,000.00 SEK (2026-12-29 lines 9–31, 36–109). Enable Swish in payment method settings for Stripe front-end products or configure it manually if you list methods yourself. Recurring payments and manual capture are unsupported. The customer authorizes with Swedish BankID through a mobile redirect or desktop QR code within three minutes. Check for `succeeded` on the PaymentIntent. Expiry returns it to `requires_payment_method` (lines 111–125, 209–235, 253–257).",
+      "On 2026-11-07, Stripe called access provisional and explicitly listed merchant and Connect accounts and domestic and cross-border payments. On 2026-12-29, it describes immediate activation subject to review, omits the account-type row and names cross-border support. Both retain the email request, Connect, Swedish B2C customers and the 3.00–150,000.00 SEK limits (November lines 14–39, 80–94, 185–193, December lines 14–38, 79–93, 193–201). December adds instructions to verify refund webhook signatures and optionally allowlist Stripe IP addresses. Both describe `refund.updated` or `refund.failed` as final-status notifications and require another refund method if the Refund object's `status` is `failed` (November lines 141–149, December lines 140–153). December explicitly excludes Payment Method Messaging Element, off-session payments labeled private preview and Billing subscriptions. Both exclude Checkout subscription and setup modes and retain the three-minute authorization window (November lines 159–183, 227, December lines 159–191, 235)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:24:06+00:00",
+    "job": "S4178",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ba97d8f44ddb8947486da537b6f6ad4fc80db154124b71112214244c572b710a",
+    "deadline": 165,
+    "bytes": 46303,
+    "thread_sha256": "c610f05b8fcdb2c5b17eb2466ef74c53e9001b0f7a7cff9a2d6288a9e22504bb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19198,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 916,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:24:43+00:00",
+    "elapsed": 36.919409500202164,
+    "answer": "554a140c1edd8bc16ea9bd51a9d0b9ba859ec64a707b022db1a6713dc6e3298f"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:24:06+00:00",
+    "job": "S4178",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ba97d8f44ddb8947486da537b6f6ad4fc80db154124b71112214244c572b710a",
+    "deadline": 165,
+    "bytes": 46303,
+    "thread_sha256": "c610f05b8fcdb2c5b17eb2466ef74c53e9001b0f7a7cff9a2d6288a9e22504bb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19198,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 916,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:24:43+00:00",
+    "elapsed": 36.919409500202164,
+    "answer": "554a140c1edd8bc16ea9bd51a9d0b9ba859ec64a707b022db1a6713dc6e3298f"
+  },
+  "source/approved.json": {
+    "job": "S4178",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4178",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Swish Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/swish\"\nraw_files:\n  - \"stripe-payments-swish-2026-12-29.md\"\n  - \"stripe-payments-swish-2026-11-07.md\"\n  - \"stripe-swish-2025.md\"\ntags: [stripe, real-time-payments, swish, sweden, sek, redirect, qr-code, connect, merchant-of-record]\n---\n\n## December 29, 2026 · Swish payments\n\nStripe documents Swish for single-use B2C payments of 3.00–150,000.00 SEK by customers in Sweden. Check account eligibility in Dashboard before enabling Swish. Activation is described as immediate, subject to review.\n\n- Customers follow a mobile redirect or scan a desktop QR code with Swish and authorize using Swedish BankID within three minutes. Expiry returns the PaymentIntent to `requires_payment_method`. Success moves it to `succeeded`.\n- Full and partial refunds are asynchronous and limited to the original payment amount in total within 365 days of completion. Verify signatures on `refund.updated` or `refund.failed` events and check the Refund object's `status`. If it is `failed`, Stripe returns the amount to your Stripe balance and you must refund the customer another way.\n\nOn 2026-11-07, Stripe described instant provisional access, listed merchant and Connect account types and explicitly included domestic and cross-border payments (lines 14, 38–39, 88–94). On 2026-12-29, it describes immediate activation subject to review, omits the account-type row and explicitly lists cross-border support while retaining Connect (lines 14, 36–39, 87–93, 185–201). December adds refund webhook signature verification and optional IP allowlisting, and explicitly marks Payment Method Messaging Element, off-session payments labeled private preview and Billing subscriptions unsupported (November lines 145–149, 159–183, December lines 144–153, 159–191).\n\nEvidence — [[raw/stripe-payments-swish-2026-12-29|Swish payments, December 29]] · 2026-12-29 lines 14–31, 36–109, 111–157, 159–201, 209–235, 237–257\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 6 and November 7, 2026 overviews describe Swish as a single-use real-time method for Swedish customers paying in SEK. Customers open the Swish app through a mobile redirect or scan a desktop QR code, then approve using Swedish BankID. Stripe reports payment success or failure immediately and follows its standard payout schedule. Stripe acts as merchant of record under the factoring addendum. The November overview adds explicit eligibility, authorization, refund tracking and transaction identifier details.\n\n## Access and eligibility\n\n**API enum** is `swish`, as shown in the May acceptance guide's Checkout and PaymentIntent examples. [[source-stripe-swish-accept-payment|May acceptance guide, raw lines 55–60 and 748–764]]\n\n- The November overview lists merchant and Connect platform or marketplace accounts, B2C only, and domestic and cross-border customer payments in the documented locations. The customer must be in Sweden and the amount must be SEK 3.00–150,000.00. Both captures list the same 27 business-account countries: AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, IE, IS, IT, LI, LT, LU, LV, NL, NO, PL, RO, SE, SI, SK.\n- The November overview labels access “Instant provisional access” and also shows an email access request and the identifier `swish_beta_preview`. It directs merchants to Dashboard Payment methods settings for account eligibility. Merchants using Stripe front-end products enable Swish there and Stripe selects relevant methods. See [[source-stripe-swish-accept-payment]] for manual configuration.\n- The November MCC table distinguishes prohibited codes from restricted codes that require more information at account creation (new raw lines 41–78). Both captures also list prohibited categories in addition to Stripe's general restricted-business rules (old raw lines 137–152, new raw lines 95–110). These include wine and Champagne producers, alcoholic beverage wholesalers and package stores, pawn shops and salvage yards, art dealers and galleries, real estate rental agents and managers, legal services and attorneys, precious stones and metals, watches and jewelry, and digital wallet top-ups. The broader category list still applies where a category does not appear by name in the MCC table.\n\n## Authorization and outcome\n\nThe November overview gives customers three minutes to authorize. On expiration the PaymentIntent returns to `requires_payment_method`. A successful payment reaches `succeeded`. The May acceptance guide uses server-side payment events for fulfillment. `payment_intent.succeeded` reports completion. The browser return serves customer navigation. Separately, if the three-minute window expires while the PaymentIntent is in `requires_action`, Stripe detaches the PaymentMethod and returns the PaymentIntent to `requires_payment_method`. The allowance of up to 20 QR refreshes belongs to the May Elements desktop flow. See [[source-stripe-swish-accept-payment|May acceptance guide, raw lines 665–681, 914–926 and 984–988]].\n\n- [[source-stripe-swish-accept-payment#September 2026 Endive Swish QR expiry timestamp]] — 2026-09-30.endive reference. Dated Swish PaymentIntent QR display expiry and separate payment state.\n\n## Merchant of record and identifiers\n\nBoth captures say Stripe is the payment recipient shown in the Swish app and describe Stripe's name as the bank statement descriptor under the [Swish factoring terms](https://stripe.com/legal/swish). The November overview also documents the following distinct mappings (new raw lines 229–243).\n\n- The Swish **Message** field uses the merchant's legal entity name, falling back to the displayable business name. For destination charges with `on_behalf_of`, it uses the connected account's business name. Stripe removes unsupported characters and truncates the value to 50 characters.\n- Set a custom reference via `payment_method_options[swish][reference]` with 1–35 letters, numbers or hyphens. The May acceptance guide describes an order reference shown in the Swish app. For payments processed through PPRO, the November overview says Stripe sends this custom reference as the statement descriptor. PPRO or the customer's bank may display a different value.\n- On completed payments, the provider returns a distinct bank reference at `latest_charge.payment_method_details.swish.payment_reference` when the PaymentIntent's `latest_charge` is expanded.\n- Both captures list Connect direct charges, destination charges, and separate charges and transfers. November describes general descriptor ownership as connected-account for direct charges. Destination charges and separate charges and transfers use the connected account with `on_behalf_of` and the platform otherwise. Those general settings do not control the Swish Message or PPRO reference mapping.\n\n## Refunds and disputes\n\nBoth overviews document full and partial refunds up to 365 days after payment completes, with multiple partial refunds capped at the original amount. A refund usually takes a few minutes. The November matrix labels the window “1 year” and leaves processing time blank. Its prose retains the precise 365-day window and the usual timing estimate.\n\nNovember describes asynchronous refunds. Stripe tracks the provider outcome, which merchants can inspect in the Dashboard or the Refund object's `status`. Stripe reports the final status through `refund.updated` or `refund.failed`. On failure the amount returns to the merchant's Stripe balance and the merchant must refund through another method. Swish lacks standard disputes, so customers with concerns contact the merchant.\n\n## Product and API scope\n\nBoth Swish overviews list Payment Links alongside Checkout and Elements, and both exclude Checkout subscription/setup modes and Express Checkout Element. The November method matrix lists full-page Checkout, Payment Links, embedded form, Payment Element, in-app payments and Connect, with Checkout Sessions recommended and PaymentIntents supported. It excludes Managed Payments, Billing, Invoicing, Customer Portal, Radar, Terminal, PaymentIntents with `setup_future_usage`, and SetupIntents. November also lists no recurring payments, manual or partial capture, multi-capture, over-capture or the listed authorization adjustments.\n\nThe May and November cross-method tables instead mark Payment Links unsupported and list Subscriptions as supported only with `send_invoice`, while listing Invoicing as unsupported. The November Swish method page explicitly excludes Billing and Invoicing. Treat the subscription cell as a dated cross-method label. Both method captures exclude recurring payments. See [[source-stripe-real-time-payments]] for the separate comparison and the Swish cells at [[raw/stripe-real-time-payments-2025|May raw lines 24–32]] and [[raw/stripe-payments-real-time-2026-11-07|November raw lines 25–34]].\n\n## Related\n\n- [[stripe]]\n- [[stripe-real-time-payments]]\n- [[source-stripe-swish-accept-payment]]\n- [[source-stripe-real-time-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-swish-2026-12-29|December 29, 2026 · Swish payments]]\n\n- [[raw/stripe-payments-swish-2026-11-07]] — November 7, 2026 method overview (249 lines). Flow diagrams use CDN links.\n- [[raw/stripe-swish-2025]] — May 6, 2026 method overview (164 lines). No italic fixes. Both PNG flow diagrams were downloaded from CloudFront to `assets/`.\n",
+      "quotes": [
+        {
+          "text": "Payment method activation: Immediate, subject to review",
+          "location": "L14"
+        },
+        {
+          "text": "[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe.",
+          "location": "L153"
+        },
+        {
+          "text": "Customers must authorize the payment within three minutes. If authorization expires, the PaymentIntent returns to `requires_payment_method`. Successful PaymentIntents transition to `succeeded`.",
+          "location": "L235"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4178-route",
+            "target_path": "wiki/concepts/stripe-real-time-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-swish#December 29, 2026 · Swish payments|Swish payments]] — Swish payments overview for December 2026 covering Swedish B2C eligibility, authorization, refund webhook verification and product limits.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-swish-2026-12-29.md",
+      "raw_sha256": "adf9a03b979e19d0b7ed43b4a85ecea8aff4025ce863cdb0413155e27e9ac5af",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 14,
+          "text": "Payment method activation: Immediate, subject to review"
+        },
+        {
+          "line": 153,
+          "text": "[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe."
+        },
+        {
+          "line": 235,
+          "text": "Customers must authorize the payment within three minutes. If authorization expires, the PaymentIntent returns to `requires_payment_method`. Successful PaymentIntents transition to `succeeded`."
+        }
+      ],
+      "summary": "Stripe documents Swish for single-use B2C payments of 3.00–150,000.00 SEK by customers in Sweden. Check account eligibility in Dashboard before enabling Swish. Activation is described as immediate, subject to review.",
+      "details": "- Customers follow a mobile redirect or scan a desktop QR code with Swish and authorize using Swedish BankID within three minutes. Expiry returns the PaymentIntent to `requires_payment_method`. Success moves it to `succeeded`.\n- Full and partial refunds are asynchronous and limited to the original payment amount in total within 365 days of completion. Verify signatures on `refund.updated` or `refund.failed` events and check the Refund object's `status`. If it is `failed`, Stripe returns the amount to your Stripe balance and you must refund the customer another way.",
+      "change": "On 2026-11-07, Stripe described instant provisional access, listed merchant and Connect account types and explicitly included domestic and cross-border payments (lines 14, 38–39, 88–94). On 2026-12-29, it describes immediate activation subject to review, omits the account-type row and explicitly lists cross-border support while retaining Connect (lines 14, 36–39, 87–93, 185–201). December adds refund webhook signature verification and optional IP allowlisting, and explicitly marks Payment Method Messaging Element, off-session payments labeled private preview and Billing subscriptions unsupported (November lines 145–149, 159–183, December lines 144–153, 159–191).",
+      "locator": "2026-12-29 lines 14–31, 36–109, 111–157, 159–201, 209–235, 237–257",
+      "caption": "Swish payments overview for December 2026 covering Swedish B2C eligibility, authorization, refund webhook verification and product limits.",
+      "definition": "",
+      "answers": [
+        "For a single-use Swish payment, check your business location, category and account eligibility in Dashboard. Prohibited MCCs cannot use Swish, and restricted MCCs require additional information at account creation. Stripe describes immediate activation subject to review and retains an email access request. The customer must be in Sweden, the payment must be B2C and the amount must be 3.00–150,000.00 SEK (2026-12-29 lines 9–31, 36–109). Enable Swish in payment method settings for Stripe front-end products or configure it manually if you list methods yourself. Recurring payments and manual capture are unsupported. The customer authorizes with Swedish BankID through a mobile redirect or desktop QR code within three minutes. Check for `succeeded` on the PaymentIntent. Expiry returns it to `requires_payment_method` (lines 111–125, 209–235, 253–257).",
+        "On 2026-11-07, Stripe called access provisional and explicitly listed merchant and Connect accounts and domestic and cross-border payments. On 2026-12-29, it describes immediate activation subject to review, omits the account-type row and names cross-border support. Both retain the email request, Connect, Swedish B2C customers and the 3.00–150,000.00 SEK limits (November lines 14–39, 80–94, 185–193, December lines 14–38, 79–93, 193–201). December adds instructions to verify refund webhook signatures and optionally allowlist Stripe IP addresses. Both describe `refund.updated` or `refund.failed` as final-status notifications and require another refund method if the Refund object's `status` is `failed` (November lines 141–149, December lines 140–153). December explicitly excludes Payment Method Messaging Element, off-session payments labeled private preview and Billing subscriptions. Both exclude Checkout subscription and setup modes and retain the three-minute authorization window (November lines 159–183, 227, December lines 159–191, 235)."
+      ]
+    },
+    "review": {
+      "job_id": "S4178",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The dated comparison accurately distinguishes revised activation and eligibility wording, added refund webhook guidance and explicit product exclusions from unchanged payment limits, authorization outcomes and refund obligations. All three quotes match their current line locations. The reciprocal link resolves to the correct dated chapter and accurately describes its scope. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4178-route"
+      ]
+    },
+    "review_sha256": "7a8cc1f6c2c21cf457938e3973a9043d3bfaecbd9efed192bc391119b847240a",
+    "worker_sha256": "554a140c1edd8bc16ea9bd51a9d0b9ba859ec64a707b022db1a6713dc6e3298f",
+    "baseline": "4c820e9e430ea5ad85d99e798fe4b97c5b5caee94db842dea161315abcec4fbc"
+  }
+}

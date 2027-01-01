@@ -1,0 +1,86 @@
+{
+  "job_id": "crypto-onramp-kyc-integration-best-practices",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/crypto/onramp/kyc-integration-best-practices",
+  "raw_path": "raw/stripe-crypto-onramp-kyc-integration-best-practices-2026-11-07.md",
+  "raw_sha256": "f342cdfb6663cc5cbf219ac12ff5aa35aaa8758ef7b00bd738e8fcc6220cbc64",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 143
+    },
+    {
+      "start": 144,
+      "end": 221
+    },
+    {
+      "start": 222,
+      "end": 291
+    }
+  ],
+  "quotes": [
+    {
+      "text": "available after L1 is verified",
+      "location": "raw/stripe-crypto-onramp-kyc-integration-best-practices-2026-11-07.md:33"
+    },
+    {
+      "text": "Payment token creation, verification, and checkout still happen afterward.",
+      "location": "raw/stripe-crypto-onramp-kyc-integration-best-practices-2026-11-07.md:47"
+    },
+    {
+      "text": "is the authoritative source for a customer’s current remaining limits.",
+      "location": "raw/stripe-crypto-onramp-kyc-integration-best-practices-2026-11-07.md:67"
+    },
+    {
+      "text": "Don’t treat this error as a request for more KYC.",
+      "location": "raw/stripe-crypto-onramp-kyc-integration-best-practices-2026-11-07.md:76"
+    },
+    {
+      "text": "The customer can’t fall back to transacting within L0 limits.",
+      "location": "raw/stripe-crypto-onramp-kyc-integration-best-practices-2026-11-07.md:248"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 595–598 and 716",
+      "finding": "Indexes headless onramp guides, current tier API guide and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "KYC tiers and API boundaries; Payment-token and session errors; Status interpretation",
+      "finding": "Already covers base tiers, mobile wallet contact split, async status and missing identity errors. The primary adds the actionable limits check and asymmetric step-up fallback."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Embedded Components (Headless) Mode, lines 89–113",
+      "finding": "Existing scope and evidence boundaries by mode, platform and KYC status."
+    }
+  ],
+  "findings": [
+    "Typical Login/KYC/Wallet/Payment/Buy flow uses L0 name/address, L1 adds DOB and SSN fields, L2 hosted document verification after verified L1. L0/L1 fields may be collected together (raw lines 13–43).",
+    "Native Apple Pay/Google Pay can collect contact before Link auth; continue with normalized phone, consent and server tokens, submit name/address for L0 and poll before transaction. For region revalidation recollect Platform Pay and retry token creation with the same authenticated SDK context (raw lines 45–61).",
+    "Check limits before confirmation and again after step-up, by currency, payment method and settlement speed. Overall limit HTTP 400 is separate from missing L0/L1/L2 or risk challenges. Poll terminal status for the relevant tier (raw lines 63–90).",
+    "After L1 submission no fallback to L0 if rejected. L2 rejection with verified L1 permits L1 transactions. L0 rejection can progress by passing L1. Correct/resubmit L1 or restart L2 flow as applicable (raw lines 239–291)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing KYC route covers foundational status, tier and error semantics. The primary adds consequential asymmetric failure fallback, authoritative per-transaction limit refresh and concrete pre-Link wallet flow recovery boundaries.",
+  "proposed_routing": "Propose a dated November 2026 Onramp KYC step-up and failure recovery section in wiki/sources/source-stripe-crypto-onramp-kyc-integration.md, linked from wiki/concepts/stripe-crypto-onramp.md#Embedded Components (Headless) Mode and the KYC entry at wiki/stripe-index.md.",
+  "uncertainties": [
+    "The primary calls L0/L1 verification typically a few seconds; no guarantee or account-specific limit follows. Higher verified tiers do not guarantee amounts and low-risk range (raw lines 63–90).",
+    "L2 failure fallback to L1 is only when L1 was already verified; L1 submission triggers the one-way transition described here. SDK names and wallet collection scope differ by platform, and the EU link alone does not establish broad regional availability (raw lines 45–61, 239–291)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/crypto/onramp/kyc-integration-best-practices, the November 7 guide illustrates onramp KYC and step-up workflows. Collect name/address for L0, DOB/identity number/type for L1 or both sets together, and use hosted identity document verification only after L1 is verified (raw lines 13-43). Native iOS, Android and React Native Apple Pay/Google Pay can collect wallet contact before Link registration or auth. Review missing contact, normalize phone before registration, exchange OAuth after consent server-side, attach name/address for L0 and poll; contact email/phone are registration inputs and no token is created merely by collecting the method. On payment-account or KYC-region mismatch, recollect Platform Pay and retry token creation using the same authenticated SDK instance (raw lines 45-61). Check transaction limits before confirmation by currency, method and settlement speed, and recheck after verified step-up. `crypto_onramp_limit_exceeded` means reduce amount or wait for reset as directed, while missing minimum identity, L1 or L2 have distinct remediation; L2 can also be a risk challenge below the current tier limit. Poll the relevant tier until `verified` or `rejected` (raw lines 63-90). A failed L0 can be superseded by verified L1. Once L1 info is submitted, rejection blocks returning to L0 and requires correction/resubmission. Failed L2 can fall back to verified L1’s limits and retry in a new identity session. The guide’s scenarios do not guarantee a verification time, allowance or observed purchase (raw lines 239-291).",
+    "Q2": "For https://docs.stripe.com/crypto/onramp/kyc-integration-best-practices, select source_required and add a dated KYC step-up and failure recovery section to wiki/sources/source-stripe-crypto-onramp-kyc-integration.md. Link from wiki/concepts/stripe-crypto-onramp.md#Embedded Components (Headless) Mode and its Stripe index source route. The existing `Payment-token and session errors` section anchors terminology. The primary’s authoritative limit retrieval, distinction between limit exceeded and verification errors, verification polling and asymmetric fallback are factual operational guidance (raw lines 63-90, raw lines 239-291). The Web sample wizard, named platform variants and EU KYC guide are navigation (raw lines 35-41, raw line 49, raw line 61). Preserve mobile wallet precollect scope, the separation of registration/contact/token/identity, the pending versus terminal statuses, one-way L1 step-up and verified-L1 fallback, and limits recheck even after verification. Mention the EU link without claiming regional access and preserve timing as typical."
+  }
+}

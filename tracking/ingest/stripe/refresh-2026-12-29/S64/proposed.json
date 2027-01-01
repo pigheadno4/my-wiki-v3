@@ -1,0 +1,615 @@
+{
+  "fx-preview": {
+    "topic": "wiki/concepts/stripe-fx-quotes-api.md",
+    "line": 87,
+    "old": "- Preview access and versioned examples: Ruby beta SDK shows `2025-07-30.preview`; direct secret-key curl sends `Stripe-Version: 2025-03-31.preview`. These are distinct integration examples, not proof of cross-surface version interchangeability or beta SDK requirement for direct curl.",
+    "new": "- Earlier examples showed Ruby `2025-07-30.preview` and curl `2025-03-31.preview`. The [[source-stripe-fx-quotes-api#December 29, 2026 · The FX Quotes API|December 29 guide]] uses `2026-12-16.preview` in both examples. Use the current public preview API version for both the quote and the PaymentIntent, on the same Stripe account and in the same mode. Use a restricted key with Payment Intents write access, or an unrestricted secret key if a restricted key cannot be used. The examples do not establish when an earlier version stops working.",
+    "evidence": {
+      "S3845": {
+        "24": "Use the current public preview API version for both the FX quote and the PaymentIntent that uses it.",
+        "26": "Use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md) with **Write** access to **Payment Intents**. If you can’t use a restricted key, use an unrestricted secret key.",
+        "30": "Install the [public preview SDK](https://docs.stripe.com/sdks/versioning.md#public-preview-release-channel) version shown in the request examples for your language. For Ruby, [store your API key](https://docs.stripe.com/keys-best-practices.md) in the `STRIPE_SECRET_KEY` environment variable on your server.",
+        "34": "client = Stripe::StripeClient.new(ENV.fetch('STRIPE_SECRET_KEY'), stripe_version: '2026-12-16.preview')",
+        "42": "  -H \"Stripe-Version: 2026-12-16.preview\" \\",
+        "111": "  -H \"Stripe-Version: 2026-12-16.preview\" \\",
+        "121": "To create a `PaymentIntent` with the localized price, set `fx_quote` to the `id` returned when you created the FX quote. Use the same Stripe account and mode for both requests.",
+        "126": "  -H \"Stripe-Version: 2026-12-16.preview\" \\"
+      }
+    }
+  },
+  "off-session-events": {
+    "topic": "wiki/concepts/stripe-off-session-payments.md",
+    "line": 40,
+    "old": "3. For direct creation, Stripe attempts authorization after returning the create response. For [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|bulk payments]], Stripe attempts authorization while processing each batch line. The result is a snapshot after the initial attempt. Eligible retries can continue after batch completion. A separate v2 event destination reports authorization attempts and outcomes. See [[source-stripe-off-session-payments-api#Asynchronous attempts and outcomes|the event and capture distinctions]].",
+    "new": "3. For direct creation, Stripe attempts authorization after returning the create response. For [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|bulk payments]], Stripe attempts authorization while processing each batch line. The result is a snapshot after the initial attempt. Eligible retries can continue after batch completion. A separate v2 event destination reports authorization attempts and outcomes. The [[source-stripe-off-session-payments-api#December 29, 2026 · How Off-Session Payments work|December 29 integration guide]] ties fulfillment to `v2.payments.off_session_payment.succeeded`. For ACH and SEPA Direct Debit, submission to the network is not success. Stripe sends the event once the debit is guaranteed. A later return or dispute is still possible. The [[source-stripe-off-session-payments-api#December 29, 2026 · Migrate from Payment Intents to the Off-Session Payments API|December 29 migration guide]] rules out manual capture. For delayed capture use Payment Intents with `capture_method=manual`. See [[source-stripe-off-session-payments-api#Asynchronous attempts and outcomes|the November event and capture guidance]] for historical context.",
+    "evidence": {
+      "S4066": {
+        "57": "| `v2.payments.off_session_payment.succeeded` | Sent when the payment succeeds. |",
+        "174": "Stripe authorizes the payment asynchronously after responding to your create request. The timing depends on the payment method and any deferred-payment configuration. Stripe sends events to your event destination as the payment progresses.",
+        "176": "Bank-debit payments have an asynchronous lifecycle. An ACH or SEPA Direct Debit payment can remain in `pending_initial_attempt` until Stripe submits it to the payment network, then move to `processing`. Submission doesn’t mean the payment succeeded. Stripe sends `v2.payments.off_session_payment.succeeded` after the bank-debit payment is guaranteed, or handles a failure according to its retry policy. Processing times differ by payment method, and a successful payment can still be returned or disputed later.",
+        "180": "You receive a `v2.payments.off_session_payment.succeeded` event. The payload contains the ID of the `OffSessionPayment` object, which you can retrieve with the API.",
+        "241": "After you receive this event, you can move forward with fulfilling the customer’s order."
+      },
+      "S4067": {
+        "35": "- **Automatic capture**: Off-Session Payments doesn’t support manual capture. If you need to authorize a payment and capture it later, use Payment Intents with `capture_method=manual`."
+      }
+    }
+  },
+  "shipping-tax": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "line": 384,
+    "old": "- [[source-stripe-checkout-shipping]] — Shipping tax: `tax_code: 'txcd_92010001'` for ShippingRate objects",
+    "new": "- [[source-stripe-checkout-shipping]] — For a ShippingRate, use `txcd_92010001` only for delivery associated with the sale of physical goods when the customer had another way to obtain them. Standalone transportation is excluded. See the [[source-stripe-tax-tax-codes#December 29, 2026 · Product tax codes|December 29 product tax codes]].",
+    "evidence": {
+      "S4643": {
+        "728": "| txcd_92010001 | Shipping | A shipping charge for the delivery of physical goods in conjunction with the sale of these goods. The shipping charge is optional, meaning the customer had other means of obtaining the goods purchased and delivered via this charge. This tax category is not appropriate for stand alone transportation charges that are not associated with the sale of the goods being delivered. | Physical goods | optional | 10/1/2023 |"
+      }
+    }
+  },
+  "tax-status": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "line": 65,
+    "old": "| Validate address | `automatic_indirect_tax.status = 'active'` | `tax.automatic_tax = 'supported'/'not_collecting'` |",
+    "new": "| Tax location and readiness | Include `configuration.customer`. Check `configuration.customer.automatic_indirect_tax.location` for location and `configuration.customer.capabilities.automatic_indirect_tax.status` for readiness. An `active` capability supports automatic tax. For `restricted`, check `status_details` and `requirements`. | Expand `tax` and check `tax.automatic_tax`. With `supported`, automatic tax is supported. With `not_collecting`, the location is recognized but collection is not configured there. Stripe Tax assesses no tax if you proceed. |",
+    "evidence": {
+      "S4626": {
+        "84": "To check an account’s tax location status using the API, retrieve the [v2 Account object](https://docs.stripe.com/api/v2/core/accounts/object.md) and [include](https://docs.stripe.com/api/include_dependent_response_values.md) the customer configuration by adding `include[0]=configuration.customer` to your request. You must use `include` because the default response doesn’t include the customer configuration.",
+        "99": "  \"configuration\": {",
+        "100": "    \"customer\": {",
+        "101": "      \"automatic_indirect_tax\": {",
+        "104": "        \"location\": {",
+        "108": "        \"location_source\": \"identity_address\"",
+        "110": "      \"capabilities\": {",
+        "111": "        \"automatic_indirect_tax\": {",
+        "112": "          \"status\": \"active\",",
+        "128": "| `active` | Automatic tax is fully supported. | No further action required. |",
+        "130": "| `restricted` | The Capability requires further action before it can be activated. | Review the [status_details](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-capabilities-automatic_indirect_tax-status_details) array for specific error codes. You may need to update the account’s address in the [identity](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity) object or [register](https://docs.stripe.com/tax/registering.md) for tax collection in the appropriate jurisdiction. |",
+        "133": "If the status is `restricted`, review the [status_details](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-capabilities-automatic_indirect_tax-status_details) array and the [requirements](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-requirements) object to determine what action is needed. Often, the account needs [a valid address](https://docs.stripe.com/tax/customer-locations.md) for Stripe Tax to determine the tax location.",
+        "159": "To check a customer’s tax location status using the API, retrieve the [Customer object](https://docs.stripe.com/api/customers/object.md) and [expand](https://docs.stripe.com/api/expanding_objects.md) the response by adding `expand: ['tax']` to your request. You must use `expand` because the default response doesn’t include the [tax](https://docs.stripe.com/api/customers/object.md#customer_object-tax) field.",
+        "167": "The response includes expanded tax fields that indicate the computed tax location, and whether you can use automatic tax calculation with the given customer.",
+        "172": "    \"automatic_tax\": \"supported\",",
+        "174": "    \"location\": {\"country\": \"US\", \"state\": \"CA\", \"source\": \"billing_address\"}",
+        "206": "The value of `automatic_tax` (**Tax location status** in the Dashboard) has four possible statuses:",
+        "210": "| Valid (`supported`) | Automatic tax fully supported. | No further action required. |",
+        "212": "| Not registered (`not_collecting`) | The address is recognized and resolved to a location that you haven’t set up a collection location for. | The action to take depends on your [tax obligations](https://docs.stripe.com/tax/monitoring.md). If you proceed, Stripe Tax doesn’t assess any taxes. If you want it to assess tax, [add an active registration](https://docs.stripe.com/tax/registering.md) for the jurisdiction the customer is based in. |"
+      }
+    }
+  },
+  "custom-static": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "line": 64,
+    "old": "Button-only — clicking routes customer to merchant's own payment flow or redirect.",
+    "new": "The [[source-stripe-payment-element-custom-payment-methods#December 29, 2026 · Add custom payment methods|December 29 Payment Element guide]] sets `payment.type` to `static`. On form submission, call `elements.submit()`, handle any error and check `selectedPaymentMethod`. For the matching custom method, process payment on your server or redirect to the external provider. The April 21 example below uses `options.type`.",
+    "evidence": {
+      "S4092": {
+        "34": "## Add the custom payment method type [Client-side]",
+        "36": "Next, add the custom payment method type to your Stripe Elements configuration. In your `checkout.js` file where you initialize Stripe Elements, specify the [customPaymentMethods](https://docs.stripe.com/js/elements_object/create#stripe_elements-options-customPaymentMethods) to add to the Payment Element. Provide the custom payment method ID from the previous step, the `payment.type`, and an optional subtitle.",
+        "43": "      id: '{{CUSTOM_PAYMENT_METHOD_TYPE_ID}}', // Identifier of the custom payment method type created in the Dashboard.",
+        "44": "      payment: {",
+        "45": "        type: 'static',",
+        "150": "To process custom payment method transactions outside of Stripe, update the `handleSubmit` function that’s called when users click the pay button on your website.",
+        "152": "The [elements.submit()](https://docs.stripe.com/js/elements/submit) function retrieves the selected payment method type. For example, you might show a modal, and then either process the payment on your own server or redirect your customer to an external payment page.",
+        "155": "",
+        "156": "async function handleSubmit(e) {",
+        "157": "  const { error: submitError, selectedPaymentMethod } = await elements.submit();",
+        "159": "  if (selectedPaymentMethod === '{{CUSTOM_PAYMENT_METHOD_TYPE_ID}}') { // Identifier of the custom payment method type created in the Dashboard.",
+        "160": "    // Process CPM payment on merchant server and handle redirect"
+      }
+    }
+  },
+  "custom-embedded": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "line": 74,
+    "old": "Renders merchant's custom HTML/UI inside the Payment Element container.",
+    "new": "The December 29 Payment Element example sets `payment.type` to `embedded` to render custom UI inside the Payment Element. The April 21 example below uses `options.type`. These examples alone establish no migration requirement.",
+    "evidence": {
+      "S4092": {
+        "58": "Use the `embedded` type to display the content for your custom payment method in the Payment Element.",
+        "74": "      payment: {",
+        "75": "        type: 'embedded',",
+        "76": "        subtitle: 'Embedded payment method',"
+      }
+    }
+  },
+  "custom-trusted": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "line": 85,
+    "old": "> **XSS warning**: only render trusted content in the embedded container. User-supplied or unsanitized markup creates a cross-site scripting vulnerability.",
+    "new": "> **XSS warning.** Render only trusted content in each container supplied by `handleRender`. Uncontrolled markup, especially from users or unsanitized sources, can introduce cross-site scripting.",
+    "evidence": {
+      "S4092": {
+        "66": "> Only render trusted content within the `container` that’s provided by `handleRender`. Rendering markup that you don’t control, especially from a user or an unsanitized source, can introduce a [cross-site scripting vulnerability (XSS)](https://developer.mozilla.org/en-US/docs/Glossary/Cross-site_scripting).",
+        "295": "> Only render trusted content within the `container` that’s provided by `handleRender`. Rendering markup that you don’t control, especially from a user or an unsanitized source, can introduce a [cross-site scripting vulnerability (XSS)](https://developer.mozilla.org/en-US/docs/Glossary/Cross-site_scripting)."
+      }
+    }
+  },
+  "quote-recipient": {
+    "topic": "wiki/concepts/stripe-billing-quotes.md",
+    "line": 22,
+    "old": "- The [[source-stripe-api-quotes-object#Recipients and line items|Quote object reference]] says in the `customer` field’s description that a Customer is required before finalization. The `customer_account` field’s description says a Customer or account is required. Each supplied value cannot change once specified. Account-only finalization and precedence when both are supplied remain unresolved.",
+    "new": "- The November 7 [[source-stripe-api-quotes-object#Recipients and line items|Quote object reference]] says in the `customer` field’s description that a Customer is required before finalization. The `customer_account` field’s description says a Customer or account is required. Each supplied value cannot change once specified. That reference alone leaves Account-only finalization unclear. The [[source-stripe-quotes-create#December 29, 2026 · Create and send a quote|December 29 quote guide]] allows a customer-configured Account or a Customer. A draft can omit the recipient and line items, but finalization requires the recipient and at least one line item. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version. Precedence when both recipient fields are supplied remains unspecified.",
+    "evidence": {
+      "S4243": {
+        "56": "> #### Use the Accounts v2 API to represent customers",
+        "58": "> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.",
+        "60": "> To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.",
+        "62": "> For most use cases, we recommend [modeling your customers as customer-configured Account objects](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) instead of using [Customer](https://docs.stripe.com/api/customers.md) objects.",
+        "64": "Before finalizing a quote, attach an object that represents your customer: either a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer) or a [Customer](https://docs.stripe.com/api/customers/object.md). Use an existing customer or create one and store its ID for later use.",
+        "68": "Create a draft quote with [customer_account](https://docs.stripe.com/api/quotes/create.md#create_quote-customer_account) or [customer](https://docs.stripe.com/api/quotes/create.md#create_quote-customer), and [line_items](https://docs.stripe.com/api/quotes/create.md#create_quote-line_items). You can omit these when creating a draft, but you must add a customer and at least one line item before finalizing. Learn how to [set up your product catalog](https://docs.stripe.com/products-prices.md) to use prices with quotes."
+      }
+    }
+  },
+  "settlement-currency": {
+    "topic": "wiki/concepts/stripe-payouts.md",
+    "line": 48,
+    "old": "- In supported countries, add one bank account per supported settlement currency to enable additional currencies.",
+    "new": "- In the bank-account setup workflow, add one bank account per supported settlement currency in supported countries. Under the [[source-stripe-changelog-endive-2026-10-28-settlement-currency-management-balance-settings#December 29, 2026 · Adds settlement currency management to Balance Settings|Balance Settings preview]] (`2026-10-28.preview`), Connect platforms can enable or disable settlement currencies for connected accounts without an external bank account for each currency. Read the default currency from `payments.default_settlement_currency`. For `payments.settlement_currencies`, only `enabled` and `disabled` are writable. A response may also show `restricted_by_application`. Non-platforms can manage their own accounts. Currency configuration alone does not establish payout eligibility.",
+    "evidence": {
+      "S2423": {
+        "9": "Adds two properties to the [payments](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview#balance_settings_object-payments) hash on the [Balance Settings](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview) object:",
+        "11": "- [settlement_currencies](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview#balance_settings_object-payments-settlement_currencies): A hash of settlement currencies and their states. Each key is an ISO 4217 currency code, and each value is `enabled`, `disabled`, or `restricted_by_application`. When updating Balance Settings, you can set currencies to `enabled` or `disabled`.",
+        "12": "- [default_settlement_currency](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview#balance_settings_object-payments-default_settlement_currency): The account’s default settlement currency. This property is always present in the response.",
+        "14": "These properties let [Connect](https://docs.stripe.com/connect.md) platforms manage [multi-currency settlement](https://docs.stripe.com/connect/multi-currency-settlement.md) for connected accounts through the API, without requiring an external bank account for each currency.",
+        "16": "If you’re not a Connect platform, use these properties to manage [multi-currency settlement](https://docs.stripe.com/payouts/multi-currency-settlement.md) for your own account.",
+        "20": "If you’re a Connect platform, use the `settlement_currencies` and `default_settlement_currency` properties on the Balance Settings object to manage [multi-currency settlement](https://docs.stripe.com/connect/multi-currency-settlement.md) for connected accounts. You can enable or disable settlement currencies and view an account’s default settlement currency.",
+        "22": "If you’re not a Connect platform, use the same properties to manage [multi-currency settlement](https://docs.stripe.com/payouts/multi-currency-settlement.md) for your own account."
+      }
+    }
+  },
+  "dispute-submission": {
+    "topic": "wiki/concepts/stripe-disputes.md",
+    "line": 17,
+    "old": "> The December 29 [[source-stripe-disputes-prevention#December 29, 2026 · Dispute prevention|prevention guide]] describes automatic submission before the deadline. The [[source-stripe-disputes-use-smart-disputes#December 29, 2026 · Use Smart Disputes|usage guide]] says auto-respond can submit a qualifying packet **before** the deadline. The same day’s [[source-stripe-smart-disputes#December 29, 2026 · Smart Disputes|overview]], [[source-stripe-smart-disputes-auto-respond#December 29, 2026 · Configure auto-respond settings for Smart Disputes|auto-respond settings guide]] and [[source-stripe-smart-disputes-setup#December 29, 2026 · Set up and configure Smart Disputes|setup guide]] describe sending an available response **at** the deadline. The overview requires auto-respond to be enabled and excludes disputes already answered or accepted. For **Needs evidence**, add evidence to meet the threshold. Check the Dashboard early and avoid relying on a final editing window. If auto-respond is off, you can send an available Smart Disputes response yourself or submit your own evidence by the deadline. If no packet is available, send a manual response before the deadline to contest the dispute.",
+    "new": "> The December 29 [[source-stripe-disputes-prevention#December 29, 2026 · Dispute prevention|prevention guide]] describes automatic submission before the deadline. The [[source-stripe-disputes-use-smart-disputes#December 29, 2026 · Use Smart Disputes|usage guide]] says auto-respond can submit a qualifying packet **before** the deadline. The same day’s [[source-stripe-smart-disputes#December 29, 2026 · Smart Disputes|overview]], [[source-stripe-smart-disputes-auto-respond#December 29, 2026 · Configure auto-respond settings for Smart Disputes|auto-respond settings guide]] and [[source-stripe-smart-disputes-setup#December 29, 2026 · Set up and configure Smart Disputes|setup guide]] describe sending an available response **at** the deadline. The overview requires auto-respond to be enabled and excludes disputes already answered or accepted. For **Needs evidence**, add evidence to meet the threshold. Check the Dashboard early and avoid relying on a final editing window. When the submission method permits manual evidence, submit your own response before the deadline if no packet is available. With auto-respond off, you can also send an available packet yourself. For `2026-10-28.endive`, check [[source-stripe-changelog-endive-2026-10-28-adds-intended-submission-method-for-disputes#December 29, 2026 · Adds the ability to specify the intended submission method for Disputes|`intended_submission_method`]] first. With `manual` you submit the evidence. With `prefer_manual` you submit it if you provide evidence, otherwise Smart Disputes responds. With `prefer_smart_disputes`, Smart Disputes responds if it detects Stripe evidence and you submit manually otherwise. With `smart_disputes`, it responds if it detects Stripe evidence and you cannot submit manually. The property is null without access. If the saved or requested method is `smart_disputes` and `submit=true`, Stripe [[source-stripe-changelog-endive-2026-10-28-smart-disputes-availability-validation#December 29, 2026 · Adds validation for Smart Disputes availability when submitting a dispute|checks availability including new evidence]]. HTTP 400 `smart_disputes_not_available` leaves the evidence and intended method unchanged. To see how the original chargeback was actually handled, read [[source-stripe-changelog-endive-2026-10-28-evidence-submission-method-property-disputes#December 29, 2026 · Adds the evidence submission method property to Disputes|`evidence_details.submission_method`]] (`manual`, `smart_disputes` or `not_submitted`).",
+    "evidence": {
+      "S2388": {
+        "9": "Adds the [intended_submission_method](https://docs.stripe.com/api/disputes/object.md?api-version=2026-10-28.endive#dispute_object-intended_submission_method) property to the [Dispute](https://docs.stripe.com/api/disputes/object.md?api-version=2026-10-28.endive) object and a corresponding parameter to [update a dispute](https://docs.stripe.com/api/disputes/update.md?api-version=2026-10-28.endive). Use `intended_submission_method` to control whether you submit evidence manually or [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) submits a response.",
+        "13": "- `manual`: You submit any evidence manually. Smart Disputes doesn’t respond to the dispute.",
+        "14": "- `prefer_manual`: If you provide evidence, you submit it manually. Otherwise, Smart Disputes responds to the dispute.",
+        "15": "- `prefer_smart_disputes`: If Smart Disputes detects Stripe evidence, it submits the response. Otherwise, you submit evidence manually.",
+        "16": "- `smart_disputes`: If Smart Disputes detects Stripe evidence, it submits the response. You don’t submit evidence manually.",
+        "18": "For accounts without access to Smart Disputes, `intended_submission_method` is `null`.",
+        "22": "Set `intended_submission_method` on a [Dispute](https://docs.stripe.com/api/disputes/object.md?api-version=2026-10-28.endive) to control whether you submit evidence manually or [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) submits a response."
+      },
+      "S2424": {
+        "9": "When you [update a dispute](https://docs.stripe.com/api/disputes/update.md?api-version=2026-10-28.endive) with [intended_submission_method](https://docs.stripe.com/api/disputes/update.md?api-version=2026-10-28.endive#update_dispute-intended_submission_method) set to `smart_disputes` and [submit](https://docs.stripe.com/api/disputes/update.md?api-version=2026-10-28.endive#update_dispute-submit) set to `true`, the API verifies that [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) is available for the dispute. If it isn’t available, the API returns an HTTP 400 error with the `smart_disputes_not_available` code.",
+        "11": "This validation applies whether you set `intended_submission_method` in the submission request or saved it previously. The availability check includes evidence provided in the same request. If validation fails, the API doesn’t save the evidence or update the dispute’s intended submission method.",
+        "13": "Validation occurs only when `submit` is `true`. You can save `intended_submission_method` as `smart_disputes` without triggering this error when `submit` is `false` or omitted.",
+        "17": "If your integration sets `intended_submission_method` to `smart_disputes` and `submit` to `true` when updating a dispute, the API now returns a 400 error with the `smart_disputes_not_available` code when Smart Disputes isn’t available. Update your error handling to support the new code."
+      },
+      "S2400": {
+        "9": "Adds the [submission_method](https://docs.stripe.com/api/disputes/object.md?api-version=2026-10-28.endive#dispute_object-evidence_details-submission_method) property to the [evidence_details](https://docs.stripe.com/api/disputes/object.md?api-version=2026-10-28.endive#dispute_object-evidence_details) hash on the [Dispute](https://docs.stripe.com/api/disputes/object.md?api-version=2026-10-28.endive) object. This read-only property indicates how evidence for the original chargeback was submitted:",
+        "11": "- `manual`: The evidence was submitted manually.",
+        "12": "- `smart_disputes`: The evidence was submitted through [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md).",
+        "13": "- `not_submitted`: The evidence hasn’t been submitted.",
+        "15": "The `submission_method` property is always present in `evidence_details`. It also appears in all `charge.dispute.*` webhook events, including [charge.dispute.created](https://docs.stripe.com/api/events/types.md?api-version=2026-10-28.endive#event_types-charge.dispute.created), `charge.dispute.updated`, `charge.dispute.closed`, `charge.dispute.funds_reinstated`, and `charge.dispute.funds_withdrawn`."
+      }
+    }
+  },
+  "bank-network": {
+    "topic": "wiki/concepts/stripe-bank-transfers.md",
+    "line": 69,
+    "old": "| US | `sender_name`, `network` (`ach` or `domestic_wire_us`) |",
+    "new": "| US | `sender_name`, `network` (open response enum). Previously `ach`, `domestic_wire_us` or `swift`. [[source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types#December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions\\|`2026-10-28.endive`]] adds `rtp` and `fednow` only when the upstream bank classifies the transfer accordingly. Existing transactions are unaffected. Handle unknown values. |",
+    "evidence": {
+      "S2417": {
+        "9": "Adds `rtp` and `fednow` to the [network](https://docs.stripe.com/api/cash_balance_transactions/object.md?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer-network) property under [funded.bank_transfer.us_bank_transfer](https://docs.stripe.com/api/cash_balance_transactions/object.md?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer) on the [Cash Balance Transaction](https://docs.stripe.com/api/cash_balance_transactions/object.md?api-version=2026-10-28.endive) object. These values represent The Clearing House Real-Time Payments (RTP) network and the Federal Reserve’s FedNow instant payment service. Previously, `network` returned only `ach`, `domestic_wire_us`, or `swift`.",
+        "11": "This additive change extends an open enum on a response property. The new values appear only when the upstream banking partner classifies the transfer as an RTP or FedNow payment. Existing transactions aren’t affected.",
+        "15": "If your integration reads the `funded.bank_transfer.us_bank_transfer.network` property on [Cash Balance Transactions](https://docs.stripe.com/api/cash_balance_transactions/object.md?api-version=2026-10-28.endive) and doesn’t handle unknown enum values, update it to accept `rtp` and `fednow`. For more information about funding with bank transfers, see [Customer balance payments](https://docs.stripe.com/payments/customer-balance.md).",
+        "23": "| `fednow`, `rtp` | Added | [CustomerCashBalanceTransaction.funded.bank_transfer.us_bank_transfer.network](/api/cash_balance_transactions/object?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer-network) |"
+      }
+    }
+  },
+  "contact-details": {
+    "topic": "wiki/concepts/stripe-elements.md",
+    "line": 22,
+    "old": "| **Link Authentication Element** | Single email field for email collection + Link auth; autofills saved payment/shipping for returning users — see [[stripe-link-authentication-element]] | Both APIs |",
+    "new": "| **Contact Details Element** (formerly Link Authentication) | Collect email with or without Link. Without Link there is no authentication. With Link, put Contact Details first. Returning customers authenticate there, then Address prefills shipping and Payment prefills the payment method. Payment handles new signups. See [[source-stripe-elements-link#December 29, 2026 · Contact Details Element\\|December 29 guide]] and [[stripe-link-authentication-element]]. | Both APIs |",
+    "evidence": {
+      "S3877": {
+        "7": "Use the Contact Details Element to collect email addresses and integrate Link.",
+        "9": "Use the [Contact Details Element](https://docs.stripe.com/js/element/contact_details_element) to collect your customer’s email address in a single input field. You can use it on its own for email collection or to integrate [Link](https://stripe.com/payments/link). The Contact Details Element was previously called the Link Authentication Element.",
+        "11": "Link saves and autofills your customers’ payment and shipping details. If you accept Link, the Contact Details Element is the recommended way to add it to a Payment Element integration. If you don’t accept Link, the Contact Details Element collects email addresses without Link authentication.",
+        "89": "When you use the Contact Details Element with other Elements and accept Link, customers see one of the following flows, depending on their Link status. The Contact Details Element handles authentication, the Payment Element handles signup, and the other Elements use the customer’s saved Link details.",
+        "91": "- **Customers with a Link account**: Customers with an associated Link account see an authentication prompt. After they authenticate, the Payment Element and the Address Element prefill their saved payment method and shipping address.",
+        "92": "- **Customers new to Link**: Customers can use the Payment Element to save their information for faster checkout.",
+        "161": "Combine the Contact Details Element with other Elements to build your checkout page. Place it before the Address Element and the Payment Element so Link can autofill them with a returning customer’s saved details."
+      }
+    }
+  },
+  "contact-order": {
+    "topic": "wiki/concepts/stripe-elements.md",
+    "line": 203,
+    "old": "- **Combining**: Link Authentication (contact/autofill) + Address (shipping) + Payment Element work together; when combined with Express Checkout, wallets only appear in Express Checkout",
+    "new": "- **Combining** — To use saved Link details, place Contact Details before Address and Payment. Once returning customers authenticate, Address and Payment prefill the respective saved details. [[source-stripe-elements-link#December 29, 2026 · Contact Details Element|See the December 29 integration sequence]]. When combined with Express Checkout, wallets only appear in Express Checkout",
+    "evidence": {
+      "S3877": {
+        "89": "When you use the Contact Details Element with other Elements and accept Link, customers see one of the following flows, depending on their Link status. The Contact Details Element handles authentication, the Payment Element handles signup, and the other Elements use the customer’s saved Link details.",
+        "91": "- **Customers with a Link account**: Customers with an associated Link account see an authentication prompt. After they authenticate, the Payment Element and the Address Element prefill their saved payment method and shipping address.",
+        "161": "Combine the Contact Details Element with other Elements to build your checkout page. Place it before the Address Element and the Payment Element so Link can autofill them with a returning customer’s saved details."
+      }
+    }
+  },
+  "checkout-web": {
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "line": 19,
+    "old": "Stripe's low/no-code hosted or embedded payment form, built on the Checkout Sessions API. Peer product to [[stripe-payment-links]] — Checkout requires a website but offers deeper integration and customization; Payment Links work without a website at all.",
+    "new": "Stripe Checkout uses the Checkout Sessions API. Choose a full page, an embedded form or a custom page with Elements for web checkout. Checkout Studio offers Dashboard configuration and monitoring without code. Account for Session creation and webhook setup when implementing Full page or Embedded form. The [[source-stripe-accept-a-payment#December 29, 2026 · Online payments|December 29 online payments guide]] lists native Mobile Checkout Elements separately in private preview. For a no-code route or a business without a website, the [[source-stripe-payments-use-cases-get-started#December 29, 2026 · Find your use case|use case guide]] recommends [[stripe-payment-links]].",
+    "evidence": {
+      "S4071": {
+        "11": "Use [Checkout](https://docs.stripe.com/payments/checkout.md) to redirect customers to a prebuilt, Stripe-hosted payment page.",
+        "15": "Use Payment Links to accept payments without a website, or choose a Stripe Checkout payment UI: full page, embedded form, or Elements. These integrations use the [Checkout Sessions API](https://docs.stripe.com/payments/checkout-sessions.md) and support [dynamic payment methods](https://docs.stripe.com/payments/online-payments.md#payment-methods) and [faster checkout with Link](https://docs.stripe.com/payments/online-payments.md#link).",
+        "17": "Use [Checkout studio](https://docs.stripe.com/payments/checkout-studio.md) to launch, configure, and monitor Checkout integrations from the Dashboard without writing code.",
+        "21": "[Shareable payment links (No code)](https://docs.stripe.com/payment-links.md): Use Payment Links to embed or share a link to a Stripe payment page to accept payments without a website.",
+        "23": "[Full page (Recommended)](https://docs.stripe.com/payments/accept-a-payment.md?payment-ui=checkout): Embed or redirect to a prebuilt payment page on your website.",
+        "25": "[Embedded form](https://docs.stripe.com/checkout/form/quickstart.md): Embed a prebuilt payment form on your website.",
+        "27": "[Elements](https://docs.stripe.com/payments/quickstart.md): Build a custom page to accept payments with built-in support for tax calculation, discounts, shipping, and currency conversion.",
+        "31": "[Mobile Checkout Elements (Private preview)](https://docs.stripe.com/payments/mobile/checkout-sessions.md): Build a native checkout flow in your mobile app with built-in support for tax calculation, shipping, and currency conversion."
+      },
+      "S4196": {
+        "17": "- **You don’t have a website, or you don’t want to write code**: Use Payment Links to create a Stripe-hosted payment page. Share it as a link or QR code, or add a buy button to your site. See [Create a payment link](https://docs.stripe.com/payment-links/create.md).",
+        "18": "- **You have a website and can write code**: Use Checkout to build a full-page integration. Redirect customers to a Stripe-hosted page or embed the full page on your site. See [Build a payments page](https://docs.stripe.com/payments/checkout.md). If you need a fully custom checkout, use [Elements with the Checkout Sessions API](https://docs.stripe.com/payments/quickstart.md)."
+      }
+    }
+  },
+  "checkout-options": {
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "line": 45,
+    "old": "> [!info] LLM instruction (embedded in Stripe docs): Use Checkout Sessions + Checkout Page over Payment Intents for most integrations. Checkout Elements only if you need full CSS control and can maintain it yourself.",
+    "new": "> [!info] The earlier documentation suggested Checkout Sessions and Checkout Page for most integrations and reserved Checkout Elements for teams needing full CSS control. The November 7 overview recommended Checkout Sessions for most integrations. The [[source-stripe-accept-a-payment#December 29, 2026 · Online payments|December 29 overview]] recommends the full page, lists custom Elements with Checkout Sessions and separately describes Elements with Payment Intents. It does not make full CSS control a prerequisite.",
+    "evidence": {
+      "S4071": {
+        "11": "Use [Checkout](https://docs.stripe.com/payments/checkout.md) to redirect customers to a prebuilt, Stripe-hosted payment page.",
+        "15": "Use Payment Links to accept payments without a website, or choose a Stripe Checkout payment UI: full page, embedded form, or Elements. These integrations use the [Checkout Sessions API](https://docs.stripe.com/payments/checkout-sessions.md) and support [dynamic payment methods](https://docs.stripe.com/payments/online-payments.md#payment-methods) and [faster checkout with Link](https://docs.stripe.com/payments/online-payments.md#link).",
+        "23": "[Full page (Recommended)](https://docs.stripe.com/payments/accept-a-payment.md?payment-ui=checkout): Embed or redirect to a prebuilt payment page on your website.",
+        "27": "[Elements](https://docs.stripe.com/payments/quickstart.md): Build a custom page to accept payments with built-in support for tax calculation, discounts, shipping, and currency conversion.",
+        "57": "## Advanced integrations",
+        "59": "These integrations use the [Payment Intents API](https://docs.stripe.com/payments/payment-intents.md), a lower-level API for building your own checkout flow. You build and maintain checkout features yourself, including tax, discounts, shipping, and currency conversion.",
+        "61": "[Elements](https://docs.stripe.com/payments/quickstart-payment-intents.md): Use Stripe Elements with the Payment Intents API to design a custom page to collect payments.",
+        "63": "[Mobile app payments](https://docs.stripe.com/payments/mobile/quickstart.md): Use the Mobile Payment Element to accept payments in your iOS, Android, or React Native app."
+      }
+    }
+  },
+  "checkout-web-table": {
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "line": 377,
+    "old": "| Requires website | Yes | No |",
+    "new": "| Requires website | Yes for the web integration. Native Mobile Checkout Elements are in private preview. | No |",
+    "evidence": {
+      "S4071": {
+        "15": "Use Payment Links to accept payments without a website, or choose a Stripe Checkout payment UI: full page, embedded form, or Elements. These integrations use the [Checkout Sessions API](https://docs.stripe.com/payments/checkout-sessions.md) and support [dynamic payment methods](https://docs.stripe.com/payments/online-payments.md#payment-methods) and [faster checkout with Link](https://docs.stripe.com/payments/online-payments.md#link).",
+        "21": "[Shareable payment links (No code)](https://docs.stripe.com/payment-links.md): Use Payment Links to embed or share a link to a Stripe payment page to accept payments without a website.",
+        "23": "[Full page (Recommended)](https://docs.stripe.com/payments/accept-a-payment.md?payment-ui=checkout): Embed or redirect to a prebuilt payment page on your website.",
+        "25": "[Embedded form](https://docs.stripe.com/checkout/form/quickstart.md): Embed a prebuilt payment form on your website.",
+        "27": "[Elements](https://docs.stripe.com/payments/quickstart.md): Build a custom page to accept payments with built-in support for tax calculation, discounts, shipping, and currency conversion.",
+        "31": "[Mobile Checkout Elements (Private preview)](https://docs.stripe.com/payments/mobile/checkout-sessions.md): Build a native checkout flow in your mobile app with built-in support for tax calculation, shipping, and currency conversion."
+      }
+    }
+  },
+  "checkout-studio": {
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "line": 378,
+    "old": "| Integration | Code (Checkout Sessions API) | No code |",
+    "new": "| Integration | Checkout Sessions API. Studio supports no-code Dashboard configuration. The November launch checklist still includes Session creation and webhook setup for Full page and Embedded form. | No code |",
+    "evidence": {
+      "S4071": {
+        "15": "Use Payment Links to accept payments without a website, or choose a Stripe Checkout payment UI: full page, embedded form, or Elements. These integrations use the [Checkout Sessions API](https://docs.stripe.com/payments/checkout-sessions.md) and support [dynamic payment methods](https://docs.stripe.com/payments/online-payments.md#payment-methods) and [faster checkout with Link](https://docs.stripe.com/payments/online-payments.md#link).",
+        "17": "Use [Checkout studio](https://docs.stripe.com/payments/checkout-studio.md) to launch, configure, and monitor Checkout integrations from the Dashboard without writing code.",
+        "21": "[Shareable payment links (No code)](https://docs.stripe.com/payment-links.md): Use Payment Links to embed or share a link to a Stripe payment page to accept payments without a website."
+      },
+      "S4196": {
+        "17": "- **You don’t have a website, or you don’t want to write code**: Use Payment Links to create a Stripe-hosted payment page. Share it as a link or QR code, or add a buy button to your site. See [Create a payment link](https://docs.stripe.com/payment-links/create.md).",
+        "18": "- **You have a website and can write code**: Use Checkout to build a full-page integration. Redirect customers to a Stripe-hosted page or embed the full page on your site. See [Build a payments page](https://docs.stripe.com/payments/checkout.md). If you need a fully custom checkout, use [Elements with the Checkout Sessions API](https://docs.stripe.com/payments/quickstart.md)."
+      }
+    }
+  },
+  "apk-release": {
+    "topic": "wiki/concepts/stripe-terminal-apps-on-devices.md",
+    "line": 62,
+    "old": "3. **Submit** — upload the APK in the Dashboard and submit it to Stripe for review. Standard Stripe API uploads have a 200 MB limit. See the separate private-preview size limit above.",
+    "new": "3. **Submit** — enable Apps on Devices for the account if needed, check the app review guidelines and confirm the APK is a release build within the applicable size limit. Upload it in the Dashboard and submit it to Stripe for review. Standard Stripe API uploads have a 200 MB limit. See the separate private-preview size limit above.",
+    "evidence": {
+      "S4669": {
+        "9": "Before uploading or submitting apps, [enable Apps on Devices](https://docs.stripe.com/terminal/features/apps-on-devices/overview.md#enable-apps-on-devices) for your account if you haven’t already.",
+        "13": "- Verify your app meets the [app review guidelines](https://docs.stripe.com/terminal/features/apps-on-devices/app-review.md#app-review-guidelines).",
+        "14": "- Confirm your APK is a release build, not a debug build, and meets the [APK size limit](https://docs.stripe.com/terminal/features/apps-on-devices/overview.md#apk-size-limit).",
+        "16": "After you finalize your app, you must submit it to Stripe. You can upload your app using the Stripe Dashboard.",
+        "18": "If your app requires a review, follow the [app review guidelines](https://docs.stripe.com/terminal/features/apps-on-devices/app-review.md#app-review-guidelines) to help with a timely and successful review. For example, verify the instructions you provide for the Stripe reviewer to make sure they’re complete."
+      }
+    }
+  },
+  "apk-dashboard": {
+    "topic": "wiki/concepts/stripe-terminal-apps-on-devices.md",
+    "line": 132,
+    "old": "**Submit via Dashboard**. In Terminal → Software, create the app, choose compatible devices, upload the APK, add reviewer instructions if review is required, enter notification email addresses and submit for review. Monitor by email, Dashboard or webhook. `terminal.device_asset_version.app_review_approved` permits deployment. `terminal.device_asset_version.app_review_rejected` requires fixing the issue and resubmitting. See [[source-stripe-terminal-apps-on-devices-submit]].",
+    "new": "**Submit via Dashboard**. Before upload or submission, enable Apps on Devices if needed, verify compliance with the review guidelines and check the release APK against the applicable size limit. Debug builds are unsuitable. See the [[source-stripe-terminal-apps-on-devices-submit#December 29, 2026 · Submit your app|December 29 submission guide]]. In Terminal → Software, create the app, choose compatible devices, upload the APK, add reviewer instructions if review is required, enter notification email addresses and submit for review. Monitor by email, Dashboard or webhook. `terminal.device_asset_version.app_review_approved` permits deployment. `terminal.device_asset_version.app_review_rejected` requires fixing the issue and resubmitting. See [[source-stripe-terminal-apps-on-devices-submit]].",
+    "evidence": {
+      "S4669": {
+        "9": "Before uploading or submitting apps, [enable Apps on Devices](https://docs.stripe.com/terminal/features/apps-on-devices/overview.md#enable-apps-on-devices) for your account if you haven’t already.",
+        "13": "- Verify your app meets the [app review guidelines](https://docs.stripe.com/terminal/features/apps-on-devices/app-review.md#app-review-guidelines).",
+        "14": "- Confirm your APK is a release build, not a debug build, and meets the [APK size limit](https://docs.stripe.com/terminal/features/apps-on-devices/overview.md#apk-size-limit).",
+        "16": "After you finalize your app, you must submit it to Stripe. You can upload your app using the Stripe Dashboard.",
+        "18": "If your app requires a review, follow the [app review guidelines](https://docs.stripe.com/terminal/features/apps-on-devices/app-review.md#app-review-guidelines) to help with a timely and successful review. For example, verify the instructions you provide for the Stripe reviewer to make sure they’re complete."
+      }
+    }
+  },
+  "account-existing": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "line": 50,
+    "old": "  - Accounts v2: check `automatic_indirect_tax.status = 'active'`",
+    "new": "  - For an existing Accounts v2 customer, retrieve the account with `configuration.customer` included. Check the computed location separately from capability readiness. See [[#Accounts v2 vs Customers v1]] and [[source-stripe-billing-taxes-migration#December 29, 2026 · Update existing subscriptions|the December 29 account example]]. An active capability alone does not identify the address.",
+    "evidence": {
+      "S4626": {
+        "84": "To check an account’s tax location status using the API, retrieve the [v2 Account object](https://docs.stripe.com/api/v2/core/accounts/object.md) and [include](https://docs.stripe.com/api/include_dependent_response_values.md) the customer configuration by adding `include[0]=configuration.customer` to your request. You must use `include` because the default response doesn’t include the customer configuration.",
+        "101": "      \"automatic_indirect_tax\": {",
+        "104": "        \"location\": {",
+        "105": "          \"country\": \"US\",",
+        "106": "          \"state\": \"CA\"",
+        "110": "      \"capabilities\": {",
+        "111": "        \"automatic_indirect_tax\": {",
+        "112": "          \"status\": \"active\",",
+        "128": "| `active` | Automatic tax is fully supported. | No further action required. |",
+        "130": "| `restricted` | The Capability requires further action before it can be activated. | Review the [status_details](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-capabilities-automatic_indirect_tax-status_details) array for specific error codes. You may need to update the account’s address in the [identity](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity) object or [register](https://docs.stripe.com/tax/registering.md) for tax collection in the appropriate jurisdiction. |",
+        "133": "If the status is `restricted`, review the [status_details](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-capabilities-automatic_indirect_tax-status_details) array and the [requirements](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-requirements) object to determine what action is needed. Often, the account needs [a valid address](https://docs.stripe.com/tax/customer-locations.md) for Stripe Tax to determine the tax location."
+      }
+    }
+  },
+  "account-check": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "line": 49,
+    "old": "- **Existing customers — use saved address**: verify address validity first",
+    "new": "- **Existing customers using a saved address** — Check the tax location and whether automatic tax is supported before proceeding.",
+    "evidence": {
+      "S4626": {
+        "84": "To check an account’s tax location status using the API, retrieve the [v2 Account object](https://docs.stripe.com/api/v2/core/accounts/object.md) and [include](https://docs.stripe.com/api/include_dependent_response_values.md) the customer configuration by adding `include[0]=configuration.customer` to your request. You must use `include` because the default response doesn’t include the customer configuration.",
+        "101": "      \"automatic_indirect_tax\": {",
+        "104": "        \"location\": {",
+        "110": "      \"capabilities\": {",
+        "111": "        \"automatic_indirect_tax\": {",
+        "112": "          \"status\": \"active\",",
+        "128": "| `active` | Automatic tax is fully supported. | No further action required. |",
+        "130": "| `restricted` | The Capability requires further action before it can be activated. | Review the [status_details](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-capabilities-automatic_indirect_tax-status_details) array for specific error codes. You may need to update the account’s address in the [identity](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity) object or [register](https://docs.stripe.com/tax/registering.md) for tax collection in the appropriate jurisdiction. |",
+        "133": "If the status is `restricted`, review the [status_details](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-capabilities-automatic_indirect_tax-status_details) array and the [requirements](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-requirements) object to determine what action is needed. Often, the account needs [a valid address](https://docs.stripe.com/tax/customer-locations.md) for Stripe Tax to determine the tax location."
+      }
+    }
+  },
+  "mobile-save": {
+    "topic": "wiki/concepts/stripe-inapp-payments.md",
+    "line": 60,
+    "old": "Supported: **card**, **US Bank Account**, **SEPA Debit**",
+    "new": "For purchases that also save a payment method, the December 29 Payment Sheet guides for [[source-stripe-payments-mobile-save-during-payment-variant-48618a550f#December 29, 2026 · Save payment details during an in-app payment (Android)|Android]], [[source-stripe-payments-mobile-save-during-payment-variant-fd597f397d#December 29, 2026 · Save payment details during an in-app payment (iOS)|iOS]] and [[source-stripe-payments-mobile-save-during-payment-variant-dac5c9962b#December 29, 2026 · Save payment details during an in-app payment (React Native)|React Native]] limit `setup_future_usage` to **cards and US bank accounts**. Each method must support the PaymentIntent currency and the country where the business is based. The separate [[source-stripe-inapp-customer-sheet|CustomerSheet settings guide]] lists **SEPA Debit** for saved-method management on iOS only.",
+    "evidence": {
+      "S4036": {
+        "111": "> The mobile Payment Element only supports `setup_future_usage` with cards and US bank accounts.",
+        "113": "The payment methods shown to customers during the checkout process are also included on the PaymentIntent. You can let Stripe pull payment methods from your Dashboard settings or you can list them manually. Regardless of the option you choose, know that the currency passed in the PaymentIntent filters the payment methods shown to the customer. For example, if you pass `eur` on the PaymentIntent and have OXXO enabled in the Dashboard, OXXO won’t be shown to the customer because OXXO doesn’t support `eur` payments.",
+        "182": "> Each payment method needs to support the currency passed in the PaymentIntent and your business needs to be based in one of the countries each payment method supports. See the [Payment method integration options](https://docs.stripe.com/payments/payment-methods/integration-options.md) page for more details about what’s supported."
+      },
+      "S4037": {
+        "118": "> The mobile Payment Element only supports `setup_future_usage` with cards and US bank accounts.",
+        "120": "The payment methods shown to customers during the checkout process are also included on the PaymentIntent. You can let Stripe pull payment methods from your Dashboard settings or you can list them manually. Regardless of the option you choose, know that the currency passed in the PaymentIntent filters the payment methods shown to the customer. For example, if you pass `eur` on the PaymentIntent and have OXXO enabled in the Dashboard, OXXO won’t be shown to the customer because OXXO doesn’t support `eur` payments.",
+        "189": "> Each payment method needs to support the currency passed in the PaymentIntent and your business needs to be based in one of the countries each payment method supports. See the [Payment method integration options](https://docs.stripe.com/payments/payment-methods/integration-options.md) page for more details about what’s supported."
+      },
+      "S4038": {
+        "141": "> The mobile Payment Element only supports `setup_future_usage` with cards and US bank accounts.",
+        "143": "The payment methods shown to customers during the checkout process are also included on the PaymentIntent. You can let Stripe pull payment methods from your Dashboard settings or you can list them manually. Regardless of the option you choose, know that the currency passed in the PaymentIntent filters the payment methods shown to the customer. For example, if you pass `eur` on the PaymentIntent and have OXXO enabled in the Dashboard, OXXO won’t be shown to the customer because OXXO doesn’t support `eur` payments.",
+        "212": "> Each payment method needs to support the currency passed in the PaymentIntent and your business needs to be based in one of the countries each payment method supports. See the [Payment method integration options](https://docs.stripe.com/payments/payment-methods/integration-options.md) page for more details about what’s supported."
+      }
+    }
+  },
+  "review-instructions": {
+    "topic": "wiki/concepts/stripe-terminal-apps-on-devices.md",
+    "line": 128,
+    "old": "- Provide self-contained instructions with applicable login information, a fixed authentication code valid indefinitely if applicable, the route to the payment UI, and a test walkthrough. Reviewer credentials must prevent access to sensitive information and functionality with side effects.",
+    "new": "- If the app requires review, provide self-contained instructions with applicable login information, a fixed authentication code valid indefinitely if applicable, the route to the payment UI, and a test walkthrough. Reviewer credentials must prevent access to sensitive information and functionality with side effects.",
+    "evidence": {
+      "S4669": {
+        "18": "If your app requires a review, follow the [app review guidelines](https://docs.stripe.com/terminal/features/apps-on-devices/app-review.md#app-review-guidelines) to help with a timely and successful review. For example, verify the instructions you provide for the Stripe reviewer to make sure they’re complete.",
+        "28": "   - If your app requires an app review, add [instructions](https://docs.stripe.com/terminal/features/apps-on-devices/app-review.md#instructions) for the Stripe reviewer."
+      }
+    }
+  },
+  "checkout-alert": {
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "line": 16,
+    "old": "> The integration comparison describes the API path. The November 7 Checkout studio guide also describes a no-code Dashboard workflow. See [[source-stripe-payments-checkout-studio]].",
+    "new": "> The [[source-stripe-accept-a-payment#December 29, 2026 · Online payments|December 29 overview]] describes no-code launch, configuration and monitoring from the Dashboard. The [[source-stripe-payments-checkout-studio|November 7 Studio guide]] still includes Session creation and webhook setup in the Full page and Embedded form launch checklist. Do not assume that Dashboard configuration satisfies those requirements. The [[source-stripe-payments-use-cases-get-started#December 29, 2026 · Find your use case|December 29 use case guide]] directs businesses without a website or coding resources to Payment Links.",
+    "evidence": {
+      "S4071": {
+        "15": "Use Payment Links to accept payments without a website, or choose a Stripe Checkout payment UI: full page, embedded form, or Elements. These integrations use the [Checkout Sessions API](https://docs.stripe.com/payments/checkout-sessions.md) and support [dynamic payment methods](https://docs.stripe.com/payments/online-payments.md#payment-methods) and [faster checkout with Link](https://docs.stripe.com/payments/online-payments.md#link).",
+        "17": "Use [Checkout studio](https://docs.stripe.com/payments/checkout-studio.md) to launch, configure, and monitor Checkout integrations from the Dashboard without writing code.",
+        "21": "[Shareable payment links (No code)](https://docs.stripe.com/payment-links.md): Use Payment Links to embed or share a link to a Stripe payment page to accept payments without a website.",
+        "23": "[Full page (Recommended)](https://docs.stripe.com/payments/accept-a-payment.md?payment-ui=checkout): Embed or redirect to a prebuilt payment page on your website.",
+        "25": "[Embedded form](https://docs.stripe.com/checkout/form/quickstart.md): Embed a prebuilt payment form on your website."
+      },
+      "S4196": {
+        "17": "- **You don’t have a website, or you don’t want to write code**: Use Payment Links to create a Stripe-hosted payment page. Share it as a link or QR code, or add a buy button to your site. See [Create a payment link](https://docs.stripe.com/payment-links/create.md).",
+        "18": "- **You have a website and can write code**: Use Checkout to build a full-page integration. Redirect customers to a Stripe-hosted page or embed the full page on your site. See [Build a payments page](https://docs.stripe.com/payments/checkout.md). If you need a fully custom checkout, use [Elements with the Checkout Sessions API](https://docs.stripe.com/payments/quickstart.md)."
+      }
+    }
+  },
+  "checkout-native": {
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "line": 220,
+    "old": "- **Mobile**: iOS (PaymentSheet), Android (PaymentSheet), React Native (`useStripe`)",
+    "new": "- **Mobile** — For Checkout Sessions, the [[source-stripe-accept-a-payment#December 29, 2026 · Online payments|December 29 overview]] lists Mobile Checkout Elements in private preview. The advanced route with Payment Intents uses the Mobile Payment Element for iOS, Android and React Native. PaymentSheet examples on that route do not establish native Checkout Sessions support.",
+    "evidence": {
+      "S4071": {
+        "15": "Use Payment Links to accept payments without a website, or choose a Stripe Checkout payment UI: full page, embedded form, or Elements. These integrations use the [Checkout Sessions API](https://docs.stripe.com/payments/checkout-sessions.md) and support [dynamic payment methods](https://docs.stripe.com/payments/online-payments.md#payment-methods) and [faster checkout with Link](https://docs.stripe.com/payments/online-payments.md#link).",
+        "31": "[Mobile Checkout Elements (Private preview)](https://docs.stripe.com/payments/mobile/checkout-sessions.md): Build a native checkout flow in your mobile app with built-in support for tax calculation, shipping, and currency conversion.",
+        "57": "## Advanced integrations",
+        "59": "These integrations use the [Payment Intents API](https://docs.stripe.com/payments/payment-intents.md), a lower-level API for building your own checkout flow. You build and maintain checkout features yourself, including tax, discounts, shipping, and currency conversion.",
+        "61": "[Elements](https://docs.stripe.com/payments/quickstart-payment-intents.md): Use Stripe Elements with the Payment Intents API to design a custom page to collect payments.",
+        "63": "[Mobile app payments](https://docs.stripe.com/payments/mobile/quickstart.md): Use the Mobile Payment Element to accept payments in your iOS, Android, or React Native app."
+      }
+    }
+  },
+  "customer-check": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "line": 51,
+    "old": "  - Customers v1: check `tax.automatic_tax = 'supported'` or `'not_collecting'`",
+    "new": "  - For Customers v1, expand `tax` and check `tax.automatic_tax`. With `supported`, automatic tax is supported. With `not_collecting`, Stripe recognizes the location but has no collection location configured there. Proceeding assesses no tax. Add an active registration for that jurisdiction if collection is required.",
+    "evidence": {
+      "S4626": {
+        "159": "To check a customer’s tax location status using the API, retrieve the [Customer object](https://docs.stripe.com/api/customers/object.md) and [expand](https://docs.stripe.com/api/expanding_objects.md) the response by adding `expand: ['tax']` to your request. You must use `expand` because the default response doesn’t include the [tax](https://docs.stripe.com/api/customers/object.md#customer_object-tax) field.",
+        "206": "The value of `automatic_tax` (**Tax location status** in the Dashboard) has four possible statuses:",
+        "210": "| Valid (`supported`) | Automatic tax fully supported. | No further action required. |",
+        "212": "| Not registered (`not_collecting`) | The address is recognized and resolved to a location that you haven’t set up a collection location for. | The action to take depends on your [tax obligations](https://docs.stripe.com/tax/monitoring.md). If you proceed, Stripe Tax doesn’t assess any taxes. If you want it to assess tax, [add an active registration](https://docs.stripe.com/tax/registering.md) for the jurisdiction the customer is based in. |"
+      }
+    }
+  },
+  "terminal-token": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 536,
+    "old": "- Pass `location` ID to scope reader access",
+    "new": "- Pass `location` to scope access to internet-connected readers at that Location. This does not restrict Bluetooth discovery. See the [[source-stripe-terminal-locations-and-zones#November 2026 Terminal Connection Token Object|November object reference]] and [[source-stripe-terminal-quickstart#December 29, 2026 · Accept in-person payments|December quickstart]].",
+    "evidence": {
+      "S4745": {
+        "408": "To connect to a reader, your back end needs to give the SDK permission to use it with your Stripe account by providing it with the secret from a [ConnectionToken](https://docs.stripe.com/api/terminal/connection_tokens.md). Create connection tokens only for trusted clients, and [pass a location ID](https://docs.stripe.com/terminal/fleet/locations-and-zones.md?dashboard-or-api=api#connection-tokens) when creating a connection token to control access to readers. ​​If you’re using Connect, [scope the connection token](https://docs.stripe.com/terminal/features/connect.md) to the relevant connected accounts."
+      }
+    }
+  },
+  "terminal-p630": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 256,
+    "old": "| Verifone P630 | sPOS | Public preview US/CA; private preview GB/IE/SG; 3.5\"; no battery; power cable connects to back (remove cover); Ethernet via D0 Orange Dongle (2M cable, **included in box**); **WiFi-first** network priority (unlike other smart readers); wall/flat-surface mount supported |",
+    "new": "| Verifone P630 | sPOS | December 29 [[source-stripe-terminal-quickstart#December 29, 2026 · Accept in-person payments\\|quickstart]] — US generally available. Public preview in BE, CA, IT, NL, NZ, NO, PL, ES and SE. Private preview in IE, GB, FR, SG and AU. Contact Sales to order or join a preview. 3.5\"; no battery; power cable connects to back (remove cover); Ethernet via D0 Orange Dongle (2M cable, **included in box**); **WiFi-first** network priority (unlike other smart readers); wall/flat-surface mount supported |",
+    "evidence": {
+      "S4745": {
+        "13": "> #### Verifone reader support",
+        "15": "> Verifone P630 and UX700 are **generally available** in the United States. Verifone V660p and M425 are in **public preview** for the United States and Canada, with V660p, P630, and UX700 also in **public preview** for Belgium, Canada, Italy, the Netherlands, New Zealand, Norway, Poland, Spain, and Sweden. V660p, UX700, and P630 are in **private preview** for Ireland and the United Kingdom, France, Singapore (V660p, P630), and Australia.",
+        "17": "> To order a Verifone reader or join a preview, you must [contact the Sales team](https://stripe.com/contact/sales)."
+      }
+    }
+  },
+  "terminal-ux700": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 255,
+    "old": "| Verifone UX700 | sPOS | Public preview US/CA; private preview GB/IE only (no SG); 5.5\" 450-nit; no battery; 4-pin cable into 6-pin port; built-in Ethernet (no accessory needed) |",
+    "new": "| Verifone UX700 | sPOS | December 29 [[source-stripe-terminal-quickstart#December 29, 2026 · Accept in-person payments\\|quickstart]] — US generally available. Public preview in BE, CA, IT, NL, NZ, NO, PL, ES and SE. Private preview in IE, GB, FR and AU. Contact Sales to order or join a preview. 5.5\" 450-nit; no battery; 4-pin cable into 6-pin port; built-in Ethernet (no accessory needed) |",
+    "evidence": {
+      "S4745": {
+        "13": "> #### Verifone reader support",
+        "15": "> Verifone P630 and UX700 are **generally available** in the United States. Verifone V660p and M425 are in **public preview** for the United States and Canada, with V660p, P630, and UX700 also in **public preview** for Belgium, Canada, Italy, the Netherlands, New Zealand, Norway, Poland, Spain, and Sweden. V660p, UX700, and P630 are in **private preview** for Ireland and the United Kingdom, France, Singapore (V660p, P630), and Australia.",
+        "17": "> To order a Verifone reader or join a preview, you must [contact the Sales team](https://stripe.com/contact/sales)."
+      }
+    }
+  },
+  "terminal-m425": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 257,
+    "old": "| Verifone M425 | sPOS | Public preview **US/CA only** (no private preview anywhere); 3.5\" tablet form; no battery; USB-C via dongle into back; power button on back left (hold 2s on, 5s off); Ethernet via D0 Orange Dongle (1M cable, **included in box**) |",
+    "new": "| Verifone M425 | sPOS | December 29 [[source-stripe-terminal-quickstart#December 29, 2026 · Accept in-person payments\\|quickstart]] — US and Canada in public preview. The earlier table’s worldwide exclusion of private previews is unverified. Contact Sales to order or join a preview. 3.5\" tablet form; no battery; USB-C via dongle into back; power button on back left (hold 2s on, 5s off); Ethernet via D0 Orange Dongle (1M cable, **included in box**) |",
+    "evidence": {
+      "S4745": {
+        "13": "> #### Verifone reader support",
+        "15": "> Verifone P630 and UX700 are **generally available** in the United States. Verifone V660p and M425 are in **public preview** for the United States and Canada, with V660p, P630, and UX700 also in **public preview** for Belgium, Canada, Italy, the Netherlands, New Zealand, Norway, Poland, Spain, and Sweden. V660p, UX700, and P630 are in **private preview** for Ireland and the United Kingdom, France, Singapore (V660p, P630), and Australia.",
+        "17": "> To order a Verifone reader or join a preview, you must [contact the Sales team](https://stripe.com/contact/sales)."
+      }
+    }
+  },
+  "terminal-summary": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 792,
+    "old": "- [[source-stripe-terminal-setup-m425]] — M425 setup: US/CA only, power button on back left, USB-C via dongle, Orange Dongle for Ethernet, no network priority stated",
+    "new": "- [[source-stripe-terminal-setup-m425]] — M425 setup: US and Canada listed in public preview, no worldwide exclusion established, power button on back left, USB-C via dongle, Orange Dongle for Ethernet, no network priority stated",
+    "evidence": {
+      "S4745": {
+        "15": "> Verifone P630 and UX700 are **generally available** in the United States. Verifone V660p and M425 are in **public preview** for the United States and Canada, with V660p, P630, and UX700 also in **public preview** for Belgium, Canada, Italy, the Netherlands, New Zealand, Norway, Poland, Spain, and Sweden. V660p, UX700, and P630 are in **private preview** for Ireland and the United Kingdom, France, Singapore (V660p, P630), and Australia."
+      }
+    }
+  },
+  "terminal-v660p": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 254,
+    "old": "| Verifone V660p | sPOS | Public preview US/CA; private preview GB/IE/SG; 5.5\" 580-nit; **battery** (10h active, 72h standby); 11W power; charge 8h before first use; don't go below 10%; Ethernet via Full Feature Base (optional, request separately) |",
+    "new": "| Verifone V660p | sPOS | December 29 [[source-stripe-terminal-quickstart#December 29, 2026 · Accept in-person payments\\|quickstart]] — public preview in the US, BE, CA, IT, NL, NZ, NO, PL, ES and SE. Private preview in IE, GB, FR, SG and AU. US status remains unresolved because the [[source-stripe-terminal-setup-v660p\\|November setup guide]] reports general availability. Contact Sales to order or join a preview. 5.5\" 580-nit; **battery** (10h active, 72h standby); 11W power; charge 8h before first use; don't go below 10%; Ethernet via Full Feature Base (optional, request separately) |",
+    "evidence": {
+      "S4745": {
+        "13": "> #### Verifone reader support",
+        "15": "> Verifone P630 and UX700 are **generally available** in the United States. Verifone V660p and M425 are in **public preview** for the United States and Canada, with V660p, P630, and UX700 also in **public preview** for Belgium, Canada, Italy, the Netherlands, New Zealand, Norway, Poland, Spain, and Sweden. V660p, UX700, and P630 are in **private preview** for Ireland and the United Kingdom, France, Singapore (V660p, P630), and Australia.",
+        "17": "> To order a Verifone reader or join a preview, you must [contact the Sales team](https://stripe.com/contact/sales)."
+      }
+    }
+  },
+  "terminal-scope": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 534,
+    "old": "- Authenticate the `/connection_token` endpoint — the secret grants access to all your readers",
+    "new": "- Authenticate the `/connection_token` endpoint. Issue tokens only to trusted clients. The secret authorizes reader connections and payment activity for the account. For Connect, scope tokens to the relevant connected accounts.",
+    "evidence": {
+      "S4745": {
+        "408": "To connect to a reader, your back end needs to give the SDK permission to use it with your Stripe account by providing it with the secret from a [ConnectionToken](https://docs.stripe.com/api/terminal/connection_tokens.md). Create connection tokens only for trusted clients, and [pass a location ID](https://docs.stripe.com/terminal/fleet/locations-and-zones.md?dashboard-or-api=api#connection-tokens) when creating a connection token to control access to readers. ​​If you’re using Connect, [scope the connection token](https://docs.stripe.com/terminal/features/connect.md) to the relevant connected accounts.",
+        "1397": "// The ConnectionToken's secret lets you connect to any Stripe Terminal reader",
+        "1398": "// and take payments with your Stripe account.",
+        "1399": "// Be sure to authenticate the endpoint for creating connection tokens."
+      }
+    }
+  },
+  "terminal-mock": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 444,
+    "old": "Every Terminal reader — **including the simulated reader** — requires a Location object before connecting. Create Locations via Dashboard or API. Locations represent physical places; mobile businesses can use a primary address.",
+    "new": "Assign a Location when registering a reader. Create Locations via Dashboard or API for physical places. Mobile businesses can use a primary address. An SDK-simulated reader needs no persisted reader record. For simulated Bluetooth connections, the [[source-stripe-terminal-quickstart#December 29, 2026 · Accept in-person payments|December quickstart]] recommends the existing mock Location. Keep any persisted test resources and PaymentIntents in the same sandbox and account as the token. See [[source-stripe-terminal-example-applications#December 29, 2026 · Example applications|the example applications]].",
+    "evidence": {
+      "S4661": {
+        "22": "Use the sandbox’s key to create connection tokens. Create `PaymentIntent` objects and any persisted reader or location resources in the same sandbox and account context. An SDK-simulated reader doesn’t require a persisted reader record."
+      },
+      "S4745": {
+        "183": "[Create Locations](https://docs.stripe.com/terminal/fleet/locations-and-zones.md) to organize your readers. Locations group readers and allow them to automatically download the reader configuration needed for their region of use. You must assign a Location to each reader when you [register it](https://docs.stripe.com/terminal/fleet/register-readers.md), which you can do using the API or the Dashboard.",
+        "1208": "[Create Locations](https://docs.stripe.com/terminal/fleet/locations-and-zones.md) to organize your readers. Locations group readers and allow them to automatically download the reader configuration needed for their region of use. You must assign a Location to each reader when you [register it](https://docs.stripe.com/terminal/fleet/register-readers.md), which you can do using the API or the Dashboard.",
+        "3247": "                // When connecting to a physical reader, your integration should specify either the",
+        "3248": "                // same location as the last connection (selectedReader.locationId) or a new location",
+        "3249": "                // of your user's choosing.",
+        "3251": "                // Since the simulated reader is not associated with a real location, we recommend",
+        "3252": "                // specifying its existing mock location.",
+        "3253": "                locationId: selectedReader.locationId!",
+        "3849": "        // When connecting to a physical reader, your integration should specify either the",
+        "3850": "        // same location as the last connection (reader.locationId) or a new location",
+        "3851": "        // of your user's choosing.",
+        "3853": "        // Since the simulated reader is not associated with a real location, we recommend",
+        "3854": "        // specifying its existing mock location.",
+        "3858": "              locationId = reader.location!!.id!!,"
+      }
+    }
+  },
+  "terminal-design": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 794,
+    "old": "- [[source-stripe-terminal-design-custom-pos]] — Integration architecture types, Locations required (incl. simulated), development workflow, SDK × reader matrix",
+    "new": "- [[source-stripe-terminal-design-custom-pos]] — Integration architecture types, Location setup for reader registration, with the existing mock Location available for SDK Bluetooth simulations, development workflow, SDK × reader matrix",
+    "evidence": {
+      "S4661": {
+        "22": "Use the sandbox’s key to create connection tokens. Create `PaymentIntent` objects and any persisted reader or location resources in the same sandbox and account context. An SDK-simulated reader doesn’t require a persisted reader record."
+      },
+      "S4745": {
+        "183": "[Create Locations](https://docs.stripe.com/terminal/fleet/locations-and-zones.md) to organize your readers. Locations group readers and allow them to automatically download the reader configuration needed for their region of use. You must assign a Location to each reader when you [register it](https://docs.stripe.com/terminal/fleet/register-readers.md), which you can do using the API or the Dashboard.",
+        "3251": "                // Since the simulated reader is not associated with a real location, we recommend",
+        "3252": "                // specifying its existing mock location.",
+        "3853": "        // Since the simulated reader is not associated with a real location, we recommend",
+        "3854": "        // specifying its existing mock location."
+      }
+    }
+  },
+  "terminal-ux700-history": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 746,
+    "old": "> The Terminal hardware table retains the April UX700 preview classifications. November listed US general availability and expanded both preview lists. Neither setup guide established Singapore’s exclusion. See [[source-stripe-terminal-setup-ux700#November 2026 · terminal/payments/setup-reader/ux700]].",
+    "new": "> The earlier Terminal hardware table used the April UX700 preview classifications. November listed US general availability and expanded both preview lists. Neither setup guide established Singapore’s exclusion. See [[source-stripe-terminal-setup-ux700#November 2026 · terminal/payments/setup-reader/ux700]].",
+    "evidence": {
+      "S4745": {
+        "15": "> Verifone P630 and UX700 are **generally available** in the United States. Verifone V660p and M425 are in **public preview** for the United States and Canada, with V660p, P630, and UX700 also in **public preview** for Belgium, Canada, Italy, the Netherlands, New Zealand, Norway, Poland, Spain, and Sweden. V660p, UX700, and P630 are in **private preview** for Ireland and the United Kingdom, France, Singapore (V660p, P630), and Australia."
+      }
+    }
+  },
+  "terminal-ux700-caption": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 790,
+    "old": "- [[source-stripe-terminal-setup-ux700]] — UX700 setup: no battery (mains-only), 4-pin/6-pin connector, built-in Ethernet (no accessory), not in SG",
+    "new": "- [[source-stripe-terminal-setup-ux700]] — UX700 setup: no battery (mains-only), 4-pin/6-pin connector, built-in Ethernet (no accessory). The December quickstart names only P630 and V660p for Singapore private preview. That list does not establish UX700 exclusion.",
+    "evidence": {
+      "S4745": {
+        "15": "> Verifone P630 and UX700 are **generally available** in the United States. Verifone V660p and M425 are in **public preview** for the United States and Canada, with V660p, P630, and UX700 also in **public preview** for Belgium, Canada, Italy, the Netherlands, New Zealand, Norway, Poland, Spain, and Sweden. V660p, UX700, and P630 are in **private preview** for Ireland and the United Kingdom, France, Singapore (V660p, P630), and Australia."
+      }
+    }
+  }
+}

@@ -1,0 +1,157 @@
+--- raw/stripe-webhooks-quickstart-2026-11-07.md
++++ raw/stripe-webhooks-quickstart-2026-12-29.md
+@@ -84,11 +84,11 @@
+ ~~~
+ 
+ ~~~
+-stripe listen --forward-thin-to localhost:4242/public/webhook.php --thin-events "*"
+-~~~
+-
+-~~~
+-stripe listen --forward-thin-to localhost:4242/webhook --thin-events "*"
++stripe listen --all-thin --forward-to localhost:4242/public/webhook.php
++~~~
++
++~~~
++stripe listen --all-thin --forward-to localhost:4242/webhook
+ ~~~
+ ### Install the Stripe Node library
+ 
+@@ -106,6 +106,8 @@
+ 
+ Or download the stripe-node library source code directly [from GitHub](https://github.com/stripe/stripe-node).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Ruby library
+ 
+ Install the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
+@@ -130,6 +132,8 @@
+ 
+ Or download the stripe-ruby gem source code directly [from GitHub](https://github.com/stripe/stripe-ruby).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Java library
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
+@@ -154,6 +158,8 @@
+ 
+ Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/latest).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Python package
+ 
+ Install the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
+@@ -170,6 +176,8 @@
+ 
+ Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe PHP library
+ 
+ Install the library with composer and initialize with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
+@@ -186,6 +194,8 @@
+ 
+ Or download the stripe-php library source code directly [from GitHub](https://github.com/stripe/stripe-php).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Set up your server
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
+@@ -202,6 +212,8 @@
+ 
+ Or download the stripe-go module source code directly [from GitHub](https://github.com/stripe/stripe-go).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe.net library
+ 
+ Install the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files which contains a configured .csproj file.
+@@ -226,6 +238,8 @@
+ 
+ Or download the Stripe.net library source code directly [from GitHub](https://github.com/stripe/stripe-dotnet).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe libraries
+ 
+ Install the packages and import them in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the link in the code editor.
+@@ -236,6 +250,8 @@
+ npm install --save stripe @stripe/stripe-js next
+ ```
+ 
++Get your API keys from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Create a webhook endpoint to receive event notifications
+ 
+ [Event destinations](https://docs.stripe.com/event-destinations/overview.md) are Stripe objects that send events to your webhook endpoint. Add a route to your app that accepts unauthenticated POST requests. Make sure your app’s publicly accessible, then register it with Stripe. Event types for API v1 resources start with `v1.`, such as `v1.payment_intent.succeeded` and `v1.payment_method.attached`. To receive  [API v2](https://docs.stripe.com/api-v2-overview.md) notifications, set `event_payload` to `thin` when you [create an event destination](https://docs.stripe.com/api/v2/core/event-destinations.md).
+@@ -326,10 +342,10 @@
+ 
+ ### Forward events to your webhook
+ 
+-Set up [event forwarding](https://docs.stripe.com/webhooks.md#local-listener) with the CLI to send thin events in a sandbox to your local webhook endpoint. Use `--forward-thin-to` for thin events, and `--thin-events` to select which event types to forward.
+-
+-```bash
+-stripe listen --forward-thin-to localhost:4242/webhook --thin-events "*"
++Set up [event forwarding](https://docs.stripe.com/webhooks.md#local-listener) with the CLI to send thin events in a sandbox to your local webhook endpoint. Use `--forward-to` for the URL, and `--all-thin` to forward all thin events. To select specific thin event types, use `--events`.
++
++```bash
++stripe listen --all-thin --forward-to localhost:4242/webhook
+ ```
+ 
+ The listener prints a `whsec_` signing secret. In the terminal where you run the server, export that value as `STRIPE_WEBHOOK_SECRET`, then restart the server before triggering an event.
+@@ -340,10 +356,10 @@
+ 
+ ### Forward events to your webhook
+ 
+-Set up [event forwarding](https://docs.stripe.com/webhooks.md#local-listener) with the CLI to send thin events in a sandbox to your local webhook endpoint. Use `--forward-thin-to` for thin events, and `--thin-events` to select which event types to forward.
+-
+-```bash
+-stripe listen --forward-thin-to localhost:4242/public/webhook.php --thin-events "*"
++Set up [event forwarding](https://docs.stripe.com/webhooks.md#local-listener) with the CLI to send thin events in a sandbox to your local webhook endpoint. Use `--forward-to` for the URL, and `--all-thin` to forward all thin events. To select specific thin event types, use `--events`.
++
++```bash
++stripe listen --all-thin --forward-to localhost:4242/public/webhook.php
+ ```
+ 
+ The listener prints a `whsec_` signing secret. In the terminal where you run the server, export that value as `STRIPE_WEBHOOK_SECRET`, then restart the server before triggering an event.
+@@ -465,7 +481,7 @@
+   "license": "ISC",
+   "dependencies": {
+     "express": "^4.17.1",
+-    "stripe": "^23.0.0"
++    "stripe": "^23.4.0"
+   }
+ }
+ {
+@@ -478,7 +494,7 @@
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+     "react-scripts": "^3.4.0",
+-    "stripe": "23.0.0"
++    "stripe": "23.4.0"
+   },
+   "devDependencies": {
+     "concurrently": "4.1.2"
+@@ -623,7 +639,7 @@
+ Jinja2==3.1.6
+ MarkupSafe==3.0.3
+ requests==2.32.5
+-stripe==16.0.0
++stripe==17.2.0
+ toml==0.10.2
+ Werkzeug==3.1.5
+ $stripe = new \Stripe\StripeClient($stripeSecretKey);
+@@ -806,7 +822,7 @@
+     fmt.Fprintf(os.Stderr, "Unhandled event type: %s\n", evt.GetEventNotification().Type)
+   }
+   w.WriteHeader(http.StatusOK)
+-require github.com/stripe/stripe-go/v87 v87.0.0
++require github.com/stripe/stripe-go/v87 v87.3.0
+         // This is a public sample test API key.
+         // Don't submit any personally identifiable information in requests made with this key.
+         // Sign in to see your own test API key embedded in code samples.

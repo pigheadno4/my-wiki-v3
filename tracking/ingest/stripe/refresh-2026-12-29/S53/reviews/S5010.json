@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S5010",
+    "stage": "source",
+    "raw_sha256": "7b3b8b9e4803fa82dafb8c8be9b2c8ead6105a5e74b8c1087927252efe135be3",
+    "result_sha256": "d1c39475048a2055acc6f926c5f1046c1449e81551b1ecaf1f6677a0a6057435",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S5010",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-webhooks-migrate-snapshot-to-thin-events.md",
+    "canonical_url": "https://docs.stripe.com/webhooks/migrate-snapshot-to-thin-events",
+    "raw_path": "raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29.md",
+    "raw_sha256": "7b3b8b9e4803fa82dafb8c8be9b2c8ead6105a5e74b8c1087927252efe135be3",
+    "concept": "stripe-webhooks",
+    "source_baseline": "5f1ddc508eb149d6c2fd93ef41bd1ff99faa73887326f51bcd7bf296aa3444f9",
+    "concept_baseline": "84e0160ab31c0dbac16a68c9e3dd20237f662c9707b524a9f99ee01be4015ac9"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S5010",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Migrate from snapshot events to thin events\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/webhooks/migrate-snapshot-to-thin-events\"\nraw_files:\n  - \"stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29.md\"\n  - \"stripe-webhooks-migrate-snapshot-to-thin-events-2026-11-07.md\"\ntags: [stripe, webhooks]\n---\n\n## December 29, 2026 · Migrate from snapshot events to thin events\n\nMigrate Stripe snapshot webhooks to a separate thin webhook destination with matching `v1.` subscriptions. Complete the migration in a sandbox first, validate thin processing without writes, then briefly run both handlers with shared deduplication before retiring snapshot delivery.\n\n- Create the thin destination disabled. Deploy its route with a separate signing secret, verify signatures against the raw body before parsing JSON and initially acknowledge valid notifications with HTTP 200. Enable delivery after deployment. Run shadow mode for at least 24–48 hours and resolve discrepancies before enabling writes.\n- Retrieve the complete event for `changes` and any corresponding `snapshot_event`. Use the snapshot ID as the shared key, falling back to the thin event ID when absent. Save the key before processing and delete it on failure before returning an error. Limit overlapping writes to a few hours to one day at most. Disable thin writes if problems arise.\n\nOn 2026-11-07 the guide described destination creation without a disabled stage, showed a key insertion before processing without failure cleanup and recommended finishing within a few weeks (L155–196, L385–403, L426–457, L475–494, L524–526). On 2026-12-29 it explicitly separates creation from activation, locates `snapshot_event` on the retrieved complete event, requires failed-processing key cleanup and replaces the overall timetable with reliability-based disablement and one successful cycle of the slowest event before removing snapshot code (L15–23, L187–246, L387–422, L437–456, L489–491).\n\nEvidence — [[raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29|Migrate from snapshot events to thin events, December 29]] · L15–23, L87–105, L187–246, L366–387, L408–456, L466–495\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to migrate a Stripe webhook integration from snapshot events to thin events using two destinations, validate the new handler in shadow mode, deduplicate overlapping writes and retire the snapshot destination after confirming stability.\n\n## Key takeaways and detail locators\n\n- The guide required completing the entire migration in a sandbox before live mode. Prerequisites included access to endpoint code, permission to create destinations, monitoring and logging, signature verification and a server configured to accept requests only from Stripe’s IP addresses. It directed developers to use a restricted API key with `Write` access to event destinations and `Read` access to relevant resources instead of a secret key. L87–L97\n- Add a separate thin route that initially verifies signatures and acknowledges valid notifications with HTTP 200. Create a thin destination through the Dashboard or API using the corresponding `v1.`-prefixed subscriptions. Keep the two signing secrets separate and verify the raw request body before parsing JSON. L111–L153, L155–L196, L504–L516\n- Thin notifications omit `changes`. Retrieve the complete event with `fetchEvent()` or `GET /v2/core/events/:id`. Check for `changes` before reading it because the hash is null when there are no changed values to report, including resource creation. When present, `changes.before` and `changes.after` contain only changed properties and supply the old and new values previously read from `data.previous_attributes` and `data.object`. Individual property values can be null. L19–L21, L41–L58, L77–L85\n- `fetchRelatedObject()` or a request to `related_object.url` returns the complete resource in its latest state, which can differ from its state at event time. The guide described thin notification payloads and destination configuration as stable across API upgrades. Fetched resources and complete events follow the integration’s current API version. `2026-09-30.endive` was an example version. L9, L83, L118, L175, L528–L530\n- Run shadow mode for at least 24–48 hours. Have the thin handler fetch details and log intended actions without writing to the database. Compare those logs with actual snapshot behavior, check signatures, fetch latency and errors, and resolve discrepancies before enabling writes. L198–L215, L292–L307\n- When one action triggers both formats during migration, the thin event’s `snapshot_event` contains the original snapshot ID. Log both IDs for correlation. The example used the snapshot handler’s `event.id` and the thin handler’s `event.snapshot_event || event.id` against a shared unique key. It recorded the key before the business write, so it did not establish exactly-once processing if that write failed. L15, L303–L325, L334–L364, L385–L397, L426–L457\n- After clean shadow validation, enable thin writes and keep both handlers writing for a few hours to one day at most. Monitor duplicate detection, database state, errors and fetch overhead. If problems arise, disable thin writes and investigate using the snapshot handler as the reference. L305–L313, L462–L473\n- Once thin processing is reliable, disable the snapshot destination to stop delivery while retaining its handler. Monitor the thin-only flow. If it remains stable, delete the snapshot destination, remove its handler and signing secret, and update runbooks. The guide recommended migrating by event type and completing the transition within a few weeks. L475–L494, L518–L526\n\n## Related\n\n- [[stripe]]\n- [[stripe-webhooks]]\n\n## Raw Sources\n\n- [[raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29|December 29, 2026 · Migrate from snapshot events to thin events]]\n\n- [[raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-11-07|webhooks/migrate-snapshot-to-thin-events · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "After you deploy your thin webhook route with the new signing secret, enable the thin event destination.",
+        "location": "L230"
+      },
+      {
+        "text": "If processing fails, delete the key before you return an error.",
+        "location": "L420"
+      },
+      {
+        "text": "Keep the snapshot handler code until the thin handler has succeeded for one full cycle of your slowest event.",
+        "location": "L439"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S5010-route",
+          "target_path": "wiki/concepts/stripe-webhooks.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-webhooks-migrate-snapshot-to-thin-events#December 29, 2026 · Migrate from snapshot events to thin events|Migrate from snapshot events to thin events]] — Stripe webhook migration guide covering parallel snapshot and thin destinations, retry-safe key handling and snapshot retirement.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29.md",
+    "raw_sha256": "7b3b8b9e4803fa82dafb8c8be9b2c8ead6105a5e74b8c1087927252efe135be3",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S5010",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the new activation sequence, complete-event clarification, failure cleanup and retirement timing from retained migration safeguards. All three quotes match their current lines. The reciprocal caption and dated heading are accurate. No material conflicts or local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S5010-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:20:10+00:00",
+    "job": "S5010",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6f928c673eb96c9edbf148ac28beae6010ed1fac3af43193583eca8addd81e18",
+    "deadline": 165,
+    "bytes": 69429,
+    "thread_sha256": "d732d5c353849e7dc405a68d2e1e345bccb0d7a55ceb885cbc96c3ea295c63ea",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24825,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 140,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:20:25+00:00",
+    "elapsed": 15.058904750039801,
+    "answer": "15c2d9d7873c6b74508c23101bb3c67d273e8bd59951aa318e1dadf75ef77710"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:20:10+00:00",
+    "job": "S5010",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6f928c673eb96c9edbf148ac28beae6010ed1fac3af43193583eca8addd81e18",
+    "deadline": 165,
+    "bytes": 69429,
+    "thread_sha256": "d732d5c353849e7dc405a68d2e1e345bccb0d7a55ceb885cbc96c3ea295c63ea",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24825,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 140,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:20:25+00:00",
+    "elapsed": 15.058904750039801,
+    "answer": "15c2d9d7873c6b74508c23101bb3c67d273e8bd59951aa318e1dadf75ef77710"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 230,
+        "text": "After you deploy your thin webhook route with the new signing secret, enable the thin event destination."
+      },
+      {
+        "line": 420,
+        "text": "If processing fails, delete the key before you return an error."
+      },
+      {
+        "line": 439,
+        "text": "Keep the snapshot handler code until the thin handler has succeeded for one full cycle of your slowest event."
+      }
+    ],
+    "summary": "Migrate Stripe snapshot webhooks to a separate thin webhook destination with matching `v1.` subscriptions. Complete the migration in a sandbox first, validate thin processing without writes, then briefly run both handlers with shared deduplication before retiring snapshot delivery.",
+    "details": "- Create the thin destination disabled. Deploy its route with a separate signing secret, verify signatures against the raw body before parsing JSON and initially acknowledge valid notifications with HTTP 200. Enable delivery after deployment. Run shadow mode for at least 24–48 hours and resolve discrepancies before enabling writes.\n- Retrieve the complete event for `changes` and any corresponding `snapshot_event`. Use the snapshot ID as the shared key, falling back to the thin event ID when absent. Save the key before processing and delete it on failure before returning an error. Limit overlapping writes to a few hours to one day at most. Disable thin writes if problems arise.",
+    "change": "On 2026-11-07 the guide described destination creation without a disabled stage, showed a key insertion before processing without failure cleanup and recommended finishing within a few weeks (L155–196, L385–403, L426–457, L475–494, L524–526). On 2026-12-29 it explicitly separates creation from activation, locates `snapshot_event` on the retrieved complete event, requires failed-processing key cleanup and replaces the overall timetable with reliability-based disablement and one successful cycle of the slowest event before removing snapshot code (L15–23, L187–246, L387–422, L437–456, L489–491).",
+    "locator": "L15–23, L87–105, L187–246, L366–387, L408–456, L466–495",
+    "caption": "Stripe webhook migration guide covering parallel snapshot and thin destinations, retry-safe key handling and snapshot retirement.",
+    "definition": "",
+    "answers": [
+      "Complete the Stripe snapshot-to-thin webhook migration in a sandbox before live mode. You need endpoint code access, destination creation permission, a restricted API key with `Write` access to event destinations and `Read` access to relevant resources, monitoring, signature verification and a server accepting only Stripe IP addresses (2026-12-29 L95–105). Create a disabled thin webhook destination mirroring the snapshot subscriptions with `v1.` prefixes. Deploy the separate route with its own signing secret before enabling delivery. Verify the raw body before parsing JSON and initially return HTTP 200 for valid notifications (L119–121, L185–246, L466–470). Fetch the complete event for optional `changes` and `snapshot_event`. The related object gives the latest resource state. Compare shadow logs against snapshot behavior without thin writes for at least 24–48 hours and fix discrepancies (L15–23, L87–93, L248–250, L366–377). During overlapping writes, use the snapshot ID in both handlers when available, otherwise use the thin event ID for the thin handler. Save the key before processing and delete it on failure before returning an error. Limit overlap to a few hours to one day at most and disable thin writes if problems arise (L379–435). Once thin processing is reliable, disable snapshot delivery. Keep its handler through one successful cycle of the slowest event, then delete the destination, code and secret if stable and update runbooks (L437–456).",
+      "On 2026-11-07 Stripe described creating a thin webhook destination without a separate activation step. Its example fetched the complete event and saved a deduplication key before processing without showing failure cleanup. Retirement depended on stability and the guide recommended completing migration within a few weeks (L155–196, L313–325, L426–457, L475–494, L524–526). On 2026-12-29 Stripe directs readers to create the destination disabled and enable it after deploying the route with its signing secret. It clarifies that the notification omits `snapshot_event` and only the retrieved complete event with a snapshot counterpart carries it. Delete the saved key on processing failure before returning an error so retries can proceed (L15–23, L187–246, L387–422). Disable snapshot delivery once thin processing is reliable and retain snapshot code for one successful cycle of the slowest event, such as one monthly billing cycle. The guide drops the overall few-weeks target and adds rate-limit risk (L437–456, L489–491). Both captures retain sandbox-first migration, matching `v1.` subscriptions, at least 24–48 hours of shadow validation and overlapping writes for a few hours to one day at most (2026-11-07 L97, L164–168, L292–301, L462–473 and 2026-12-29 L105, L196–200, L366–375, L424–435)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:18:13+00:00",
+    "job": "S5010",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dc02137a9fa37ccc0fb5a365b56f620b5a5eb744fa98c7b81e594eaea010315b",
+    "deadline": 165,
+    "bytes": 62043,
+    "thread_sha256": "36437a5f7980bf99ba740cac836cc55624dee8b2a358abde960aac3896bb2871",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23015,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1079,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:18:45+00:00",
+    "elapsed": 31.804374374914914,
+    "answer": "3194046aa1eab3603bdd8e345b76d6221e1637e9579d31d32e7dc1fbf3ca7424"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:18:13+00:00",
+    "job": "S5010",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dc02137a9fa37ccc0fb5a365b56f620b5a5eb744fa98c7b81e594eaea010315b",
+    "deadline": 165,
+    "bytes": 62043,
+    "thread_sha256": "36437a5f7980bf99ba740cac836cc55624dee8b2a358abde960aac3896bb2871",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23015,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1079,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:18:45+00:00",
+    "elapsed": 31.804374374914914,
+    "answer": "3194046aa1eab3603bdd8e345b76d6221e1637e9579d31d32e7dc1fbf3ca7424"
+  },
+  "source/approved.json": {
+    "job": "S5010",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S5010",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Migrate from snapshot events to thin events\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/webhooks/migrate-snapshot-to-thin-events\"\nraw_files:\n  - \"stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29.md\"\n  - \"stripe-webhooks-migrate-snapshot-to-thin-events-2026-11-07.md\"\ntags: [stripe, webhooks]\n---\n\n## December 29, 2026 · Migrate from snapshot events to thin events\n\nMigrate Stripe snapshot webhooks to a separate thin webhook destination with matching `v1.` subscriptions. Complete the migration in a sandbox first, validate thin processing without writes, then briefly run both handlers with shared deduplication before retiring snapshot delivery.\n\n- Create the thin destination disabled. Deploy its route with a separate signing secret, verify signatures against the raw body before parsing JSON and initially acknowledge valid notifications with HTTP 200. Enable delivery after deployment. Run shadow mode for at least 24–48 hours and resolve discrepancies before enabling writes.\n- Retrieve the complete event for `changes` and any corresponding `snapshot_event`. Use the snapshot ID as the shared key, falling back to the thin event ID when absent. Save the key before processing and delete it on failure before returning an error. Limit overlapping writes to a few hours to one day at most. Disable thin writes if problems arise.\n\nOn 2026-11-07 the guide described destination creation without a disabled stage, showed a key insertion before processing without failure cleanup and recommended finishing within a few weeks (L155–196, L385–403, L426–457, L475–494, L524–526). On 2026-12-29 it explicitly separates creation from activation, locates `snapshot_event` on the retrieved complete event, requires failed-processing key cleanup and replaces the overall timetable with reliability-based disablement and one successful cycle of the slowest event before removing snapshot code (L15–23, L187–246, L387–422, L437–456, L489–491).\n\nEvidence — [[raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29|Migrate from snapshot events to thin events, December 29]] · L15–23, L87–105, L187–246, L366–387, L408–456, L466–495\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to migrate a Stripe webhook integration from snapshot events to thin events using two destinations, validate the new handler in shadow mode, deduplicate overlapping writes and retire the snapshot destination after confirming stability.\n\n## Key takeaways and detail locators\n\n- The guide required completing the entire migration in a sandbox before live mode. Prerequisites included access to endpoint code, permission to create destinations, monitoring and logging, signature verification and a server configured to accept requests only from Stripe’s IP addresses. It directed developers to use a restricted API key with `Write` access to event destinations and `Read` access to relevant resources instead of a secret key. L87–L97\n- Add a separate thin route that initially verifies signatures and acknowledges valid notifications with HTTP 200. Create a thin destination through the Dashboard or API using the corresponding `v1.`-prefixed subscriptions. Keep the two signing secrets separate and verify the raw request body before parsing JSON. L111–L153, L155–L196, L504–L516\n- Thin notifications omit `changes`. Retrieve the complete event with `fetchEvent()` or `GET /v2/core/events/:id`. Check for `changes` before reading it because the hash is null when there are no changed values to report, including resource creation. When present, `changes.before` and `changes.after` contain only changed properties and supply the old and new values previously read from `data.previous_attributes` and `data.object`. Individual property values can be null. L19–L21, L41–L58, L77–L85\n- `fetchRelatedObject()` or a request to `related_object.url` returns the complete resource in its latest state, which can differ from its state at event time. The guide described thin notification payloads and destination configuration as stable across API upgrades. Fetched resources and complete events follow the integration’s current API version. `2026-09-30.endive` was an example version. L9, L83, L118, L175, L528–L530\n- Run shadow mode for at least 24–48 hours. Have the thin handler fetch details and log intended actions without writing to the database. Compare those logs with actual snapshot behavior, check signatures, fetch latency and errors, and resolve discrepancies before enabling writes. L198–L215, L292–L307\n- When one action triggers both formats during migration, the thin event’s `snapshot_event` contains the original snapshot ID. Log both IDs for correlation. The example used the snapshot handler’s `event.id` and the thin handler’s `event.snapshot_event || event.id` against a shared unique key. It recorded the key before the business write, so it did not establish exactly-once processing if that write failed. L15, L303–L325, L334–L364, L385–L397, L426–L457\n- After clean shadow validation, enable thin writes and keep both handlers writing for a few hours to one day at most. Monitor duplicate detection, database state, errors and fetch overhead. If problems arise, disable thin writes and investigate using the snapshot handler as the reference. L305–L313, L462–L473\n- Once thin processing is reliable, disable the snapshot destination to stop delivery while retaining its handler. Monitor the thin-only flow. If it remains stable, delete the snapshot destination, remove its handler and signing secret, and update runbooks. The guide recommended migrating by event type and completing the transition within a few weeks. L475–L494, L518–L526\n\n## Related\n\n- [[stripe]]\n- [[stripe-webhooks]]\n\n## Raw Sources\n\n- [[raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29|December 29, 2026 · Migrate from snapshot events to thin events]]\n\n- [[raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-11-07|webhooks/migrate-snapshot-to-thin-events · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "After you deploy your thin webhook route with the new signing secret, enable the thin event destination.",
+          "location": "L230"
+        },
+        {
+          "text": "If processing fails, delete the key before you return an error.",
+          "location": "L420"
+        },
+        {
+          "text": "Keep the snapshot handler code until the thin handler has succeeded for one full cycle of your slowest event.",
+          "location": "L439"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S5010-route",
+            "target_path": "wiki/concepts/stripe-webhooks.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-webhooks-migrate-snapshot-to-thin-events#December 29, 2026 · Migrate from snapshot events to thin events|Migrate from snapshot events to thin events]] — Stripe webhook migration guide covering parallel snapshot and thin destinations, retry-safe key handling and snapshot retirement.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-12-29.md",
+      "raw_sha256": "7b3b8b9e4803fa82dafb8c8be9b2c8ead6105a5e74b8c1087927252efe135be3",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 230,
+          "text": "After you deploy your thin webhook route with the new signing secret, enable the thin event destination."
+        },
+        {
+          "line": 420,
+          "text": "If processing fails, delete the key before you return an error."
+        },
+        {
+          "line": 439,
+          "text": "Keep the snapshot handler code until the thin handler has succeeded for one full cycle of your slowest event."
+        }
+      ],
+      "summary": "Migrate Stripe snapshot webhooks to a separate thin webhook destination with matching `v1.` subscriptions. Complete the migration in a sandbox first, validate thin processing without writes, then briefly run both handlers with shared deduplication before retiring snapshot delivery.",
+      "details": "- Create the thin destination disabled. Deploy its route with a separate signing secret, verify signatures against the raw body before parsing JSON and initially acknowledge valid notifications with HTTP 200. Enable delivery after deployment. Run shadow mode for at least 24–48 hours and resolve discrepancies before enabling writes.\n- Retrieve the complete event for `changes` and any corresponding `snapshot_event`. Use the snapshot ID as the shared key, falling back to the thin event ID when absent. Save the key before processing and delete it on failure before returning an error. Limit overlapping writes to a few hours to one day at most. Disable thin writes if problems arise.",
+      "change": "On 2026-11-07 the guide described destination creation without a disabled stage, showed a key insertion before processing without failure cleanup and recommended finishing within a few weeks (L155–196, L385–403, L426–457, L475–494, L524–526). On 2026-12-29 it explicitly separates creation from activation, locates `snapshot_event` on the retrieved complete event, requires failed-processing key cleanup and replaces the overall timetable with reliability-based disablement and one successful cycle of the slowest event before removing snapshot code (L15–23, L187–246, L387–422, L437–456, L489–491).",
+      "locator": "L15–23, L87–105, L187–246, L366–387, L408–456, L466–495",
+      "caption": "Stripe webhook migration guide covering parallel snapshot and thin destinations, retry-safe key handling and snapshot retirement.",
+      "definition": "",
+      "answers": [
+        "Complete the Stripe snapshot-to-thin webhook migration in a sandbox before live mode. You need endpoint code access, destination creation permission, a restricted API key with `Write` access to event destinations and `Read` access to relevant resources, monitoring, signature verification and a server accepting only Stripe IP addresses (2026-12-29 L95–105). Create a disabled thin webhook destination mirroring the snapshot subscriptions with `v1.` prefixes. Deploy the separate route with its own signing secret before enabling delivery. Verify the raw body before parsing JSON and initially return HTTP 200 for valid notifications (L119–121, L185–246, L466–470). Fetch the complete event for optional `changes` and `snapshot_event`. The related object gives the latest resource state. Compare shadow logs against snapshot behavior without thin writes for at least 24–48 hours and fix discrepancies (L15–23, L87–93, L248–250, L366–377). During overlapping writes, use the snapshot ID in both handlers when available, otherwise use the thin event ID for the thin handler. Save the key before processing and delete it on failure before returning an error. Limit overlap to a few hours to one day at most and disable thin writes if problems arise (L379–435). Once thin processing is reliable, disable snapshot delivery. Keep its handler through one successful cycle of the slowest event, then delete the destination, code and secret if stable and update runbooks (L437–456).",
+        "On 2026-11-07 Stripe described creating a thin webhook destination without a separate activation step. Its example fetched the complete event and saved a deduplication key before processing without showing failure cleanup. Retirement depended on stability and the guide recommended completing migration within a few weeks (L155–196, L313–325, L426–457, L475–494, L524–526). On 2026-12-29 Stripe directs readers to create the destination disabled and enable it after deploying the route with its signing secret. It clarifies that the notification omits `snapshot_event` and only the retrieved complete event with a snapshot counterpart carries it. Delete the saved key on processing failure before returning an error so retries can proceed (L15–23, L187–246, L387–422). Disable snapshot delivery once thin processing is reliable and retain snapshot code for one successful cycle of the slowest event, such as one monthly billing cycle. The guide drops the overall few-weeks target and adds rate-limit risk (L437–456, L489–491). Both captures retain sandbox-first migration, matching `v1.` subscriptions, at least 24–48 hours of shadow validation and overlapping writes for a few hours to one day at most (2026-11-07 L97, L164–168, L292–301, L462–473 and 2026-12-29 L105, L196–200, L366–375, L424–435)."
+      ]
+    },
+    "review": {
+      "job_id": "S5010",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the new activation sequence, complete-event clarification, failure cleanup and retirement timing from retained migration safeguards. All three quotes match their current lines. The reciprocal caption and dated heading are accurate. No material conflicts or local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S5010-route"
+      ]
+    },
+    "review_sha256": "15c2d9d7873c6b74508c23101bb3c67d273e8bd59951aa318e1dadf75ef77710",
+    "worker_sha256": "3194046aa1eab3603bdd8e345b76d6221e1637e9579d31d32e7dc1fbf3ca7424",
+    "baseline": "5f1ddc508eb149d6c2fd93ef41bd1ff99faa73887326f51bcd7bf296aa3444f9"
+  }
+}

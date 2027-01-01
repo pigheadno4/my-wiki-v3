@@ -30,6 +30,16 @@ Monitor Terminal reader health, connectivity, and event history via the Stripe D
 
 **Mobile reader details**: no connection state; reader type, ID, registration, location, last active, software version.
 
+- [[raw/stripe-api-terminal-readers-update-2026-11-07]] — Update a Reader label or metadata through the dated API.
+
 ## Raw Sources
 
 - [[stripe-terminal-monitor-readers-2025]] — verbatim webpage content
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-fleet-monitor-readers-2026-11-07|terminal/fleet/monitor-readers · 2026-11-07]] — Stripe Terminal reader monitoring via the Dashboard or API
+  - Dashboard `?dashboard-or-api=dashboard` (uncollected)
+  - API `?dashboard-or-api=api` (uncollected)

@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4587",
+    "stage": "source",
+    "raw_sha256": "d66a3e65e4e51fae7165c6967728a7f4e02077abe51220b1577add3c1b404a4a",
+    "result_sha256": "4e1ad4abeb01ad9ebe2727d862f37cc95ef4bcee1034c22a29aa50f9d251bcbf",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4587",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-exemptions.md",
+    "canonical_url": "https://docs.stripe.com/tax/exemptions",
+    "raw_path": "raw/stripe-tax-exemptions-2026-12-29.md",
+    "raw_sha256": "d66a3e65e4e51fae7165c6967728a7f4e02077abe51220b1577add3c1b404a4a",
+    "concept": "stripe-tax",
+    "source_baseline": "667435c548703a2a25b7507470031adfc27eb30349f084f4c8f68486d398beb2",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4587",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Customer tax exemptions by jurisdiction and date\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/exemptions\"\nraw_files:\n  - \"stripe-tax-exemptions-2026-12-29.md\"\n  - \"stripe-tax-exemptions-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax exemptions\n\nStripe Tax applies a customer’s active exemptions by transaction jurisdiction and date. A matching full exemption overrides custom rates and removes tax on covered items, while a California software multiple points of use (MPU) allocation can reduce the taxable amount.\n\n- Activate Stripe Tax and set the customer’s tax status to **Taxable**. Global **Exempt** and **Reverse charge** take precedence. These exemptions do not affect third-party calculations. You must determine eligibility, check certificates and retain required documentation. Attaching a certificate does not change tax calculations.\n- The Dashboard allows an immediate start. API creation requires a customer ID, two-letter `country`, applicable jurisdiction details and `effective_date` no earlier than today in UTC. Optional `expiration_date` must be on or after that date. Each customer can have 500 non-deleted exemptions per mode. Exact duplicates are rejected. Check California MPU allocation date restrictions separately. Dashboard deletion requires opening the exemption, selecting **Delete exemption**, confirming and saving the customer. Deletion is permanent.\n\nOn November 7, 2026, the guide described all exemptions as private preview, required external certificate management and treated matching locations and dates as duplicates. It described every matching exemption as zero tax with `customer_exempt` (L17–21, L42, L195, L220–224). On December 29, 2026, it described general Dashboard availability, private-preview Tax Exemptions and Tax Certificates APIs, California software certificate support and treatment-specific results. Matching locations and dates alone no longer establish duplication in the guide (L68–74, L199–205, L226, L252–254, L295–303). Both captures retained global tax status precedence and reassessment on each subscription invoice (November L197–210, L316, December L228–241, L355).\n\nEvidence — [[raw/stripe-tax-exemptions-2026-12-29|Tax exemptions, December 29]] · December 29, 2026, L13–38, L44–74, L84–86, L116–148, L178–188, L197–226, L228–259, L295–303, L330–378.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a private preview for managing customer exemptions by jurisdiction and date through the Dashboard or API. Interested users could register their interest, and Stripe would follow up to confirm whether they were eligible for the private preview. The exemptions affected only Stripe Tax calculations and did not apply to third-party providers such as Avalara or Anrok.\n\n## Key takeaways and detail locators\n\n- Merchants remained responsible for managing and tracking exemption certificates outside Stripe Tax, which offered no certificate upload, storage, validation or tracking. The preview required Stripe Tax activation and a customer tax status of **Taxable** for scoped exemptions to take effect. Global **Exempt** and **Reverse charge** settings took precedence everywhere. (L13–34, L197–210, L222)\n- Stripe Tax matched active exemptions against the jurisdiction where tax was owed. A match produced zero tax and `customer_exempt`, overriding custom rates. Uncovered jurisdictions received normal tax treatment. Partial reductions, exemption categories and jurisdiction-specific reverse charges were unsupported. (L38–43, L212–224)\n- A US exemption covered one entire state, including home rule jurisdictions. City-only and county-only exemptions were unsupported. Canadian `gst_hst` covered all provinces and omitted `state`. Provincial exemptions required `pst` for BC or SK, `rst` for MB or `qst` for QC, each covering only that tax in that province. Other countries used country-wide exemptions. (L45–51, L103–119, L172–186, L220)\n- The Dashboard allowed an immediate start by leaving the start date blank. API creation required a customer ID, two-letter country code and `effective_date`, plus the applicable US state or Canadian tax details. The effective date had to be today or later in UTC. An optional `expiration_date` could equal or follow the effective date. Omitting it left the exemption open-ended. (L55–75, L103–129)\n- Each customer could have up to 500 non-deleted exemptions per mode. Overlapping periods were allowed, but identical locations and start and end dates were rejected as duplicates. Deletion was permanent and reinstatement required a new entry. Deleted records remained retrievable by ID with `deleted: true` and disappeared from list results. (L130–131, L143–165, L188–195)\n- The standalone Tax Calculations API loaded exemptions from `customer` without additional exemption parameters. The example reported the reason at `line_items.data[].tax_breakdown[].taxability_reason`. Shipping or billing address contributed to the transaction’s tax location, so results could differ for the same customer. (L228–264, L291)\n- Invoices, Subscriptions and Checkout Sessions required an existing Customer ID in `customer` and enabled `automatic_tax`. Inline `customer_details` or `customer_email` could not substitute for that reference. Stripe reassessed exemptions on each subscription invoice. If coverage expired between cycles, normal taxation resumed for that jurisdiction on the next invoice. (L293–316)\n- Invoices and subscription-generated invoices exposed `customer_exempt` at `lines.data[].taxes[].taxability_reason`. The Checkout example used `mode=payment`. Its reason appeared at `line_items.data[].taxes[].taxability_reason` when the Session was expanded with the query parameter `?expand[]=line_items.data.taxes`. (L318–335)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-exemptions-2026-12-29|December 29, 2026 · Tax exemptions]]\n\n- [[raw/stripe-tax-exemptions-2026-11-07|tax/exemptions · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Tax exemptions are generally available in the Dashboard. The Tax Exemptions API is in [private preview](https://docs.stripe.com/release-phases.md).",
+        "location": "L68"
+      },
+      {
+        "text": "Two exemptions aren’t necessarily duplicates because they cover the same location and dates.",
+        "location": "L226"
+      },
+      {
+        "text": "The allocation reduces the taxable amount, not the tax rate.",
+        "location": "L301"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4587-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-exemptions#December 29, 2026 · Tax exemptions|Tax exemptions]] — December 2026 Stripe Tax guide to Dashboard customer exemptions, the private-preview Tax Exemptions API and California software MPU allocations.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-exemptions-2026-12-29.md",
+    "raw_sha256": "d66a3e65e4e51fae7165c6967728a7f4e02077abe51220b1577add3c1b404a4a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4587",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The November private-preview caption at topic L338 is accurate as dated history. The December capture distinguishes Dashboard availability from API preview access (L68–74). Independent review confirms that the source and both answers accurately preserve prerequisites, jurisdiction limits, certificate responsibilities, calculation outcomes and dated changes, including California MPU treatment and duplicate detection. All three quotes match their current locators. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4587-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:30:01+00:00",
+    "job": "S4587",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c527aa16833652124deb1c0c6702bc031acfe2adbb4d4007c0d2ce1ce113a31a",
+    "deadline": 165,
+    "bytes": 74362,
+    "thread_sha256": "70acdc6a12db68eac5f1b4e400d4bd1fe5af017cc3e76539b10d3835652e5bc9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25850,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 8
+    },
+    "end": "2026-12-29T15:30:17+00:00",
+    "elapsed": 15.945423207944259,
+    "answer": "30dd89416d59157b69808ed9f2a145ff3846970a4c3dd5f937496648d8861ce1"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:30:01+00:00",
+    "job": "S4587",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c527aa16833652124deb1c0c6702bc031acfe2adbb4d4007c0d2ce1ce113a31a",
+    "deadline": 165,
+    "bytes": 74362,
+    "thread_sha256": "70acdc6a12db68eac5f1b4e400d4bd1fe5af017cc3e76539b10d3835652e5bc9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25850,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 8
+    },
+    "end": "2026-12-29T15:30:17+00:00",
+    "elapsed": 15.945423207944259,
+    "answer": "30dd89416d59157b69808ed9f2a145ff3846970a4c3dd5f937496648d8861ce1"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4587",
+    "attempt": 1,
+    "at": "2026-12-29T15:30:17+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "3b6e4f777bd897cd525e270f69afea62ba931f03fbc9c10f81091f992fa76f42",
+    "review": "30dd89416d59157b69808ed9f2a145ff3846970a4c3dd5f937496648d8861ce1",
+    "reason": "Topic clear. The November private-preview caption at topic L338 is accurate as dated history. The December capture distinguishes Dashboard availability from API preview access (L68–74). Independent review confirms that the source and both answers accurately preserve prerequisites, jurisdiction limits, certificate responsibilities, calculation outcomes and dated changes, including California MPU treatment and duplicate detection. All three quotes match their current locators. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 68,
+        "text": "Tax exemptions are generally available in the Dashboard. The Tax Exemptions API is in [private preview](https://docs.stripe.com/release-phases.md)."
+      },
+      {
+        "line": 226,
+        "text": "Two exemptions aren’t necessarily duplicates because they cover the same location and dates."
+      },
+      {
+        "line": 301,
+        "text": "The allocation reduces the taxable amount, not the tax rate."
+      }
+    ],
+    "summary": "Stripe Tax applies a customer’s active exemptions by transaction jurisdiction and date. A matching full exemption overrides custom rates and removes tax on covered items, while a California software multiple points of use (MPU) allocation can reduce the taxable amount.",
+    "details": "- Activate Stripe Tax and set the customer’s tax status to **Taxable**. Global **Exempt** and **Reverse charge** take precedence. These exemptions do not affect third-party calculations. You must determine eligibility, check certificates and retain required documentation. Attaching a certificate does not change tax calculations.\n- The Dashboard allows an immediate start. API creation requires a customer ID, two-letter `country`, applicable jurisdiction details and `effective_date` no earlier than today in UTC. Optional `expiration_date` must be on or after that date. Each customer can have 500 non-deleted exemptions per mode. Exact duplicates are rejected. Check California MPU allocation date restrictions separately. Dashboard deletion requires opening the exemption, selecting **Delete exemption**, confirming and saving the customer. Deletion is permanent.",
+    "change": "On November 7, 2026, the guide described all exemptions as private preview, required external certificate management and treated matching locations and dates as duplicates. It described every matching exemption as zero tax with `customer_exempt` (L17–21, L42, L195, L220–224). On December 29, 2026, it described general Dashboard availability, private-preview Tax Exemptions and Tax Certificates APIs, California software certificate support and treatment-specific results. Matching locations and dates alone no longer establish duplication in the guide (L68–74, L199–205, L226, L252–254, L295–303). Both captures retained global tax status precedence and reassessment on each subscription invoice (November L197–210, L316, December L228–241, L355).",
+    "locator": "December 29, 2026, L13–38, L44–74, L84–86, L116–148, L178–188, L197–226, L228–259, L295–303, L330–378.",
+    "caption": "December 2026 Stripe Tax guide to Dashboard customer exemptions, the private-preview Tax Exemptions API and California software MPU allocations.",
+    "definition": "",
+    "answers": [
+      "Use the Dashboard or private-preview Tax Exemptions API to give a customer jurisdiction- and date-specific coverage in Stripe Tax. Activate Stripe Tax and set the customer to **Taxable** because global **Exempt** or **Reverse charge** overrides scoped entries. You must verify eligibility and certificates and retain required records. Third-party calculations are unaffected (December 29, 2026, L13–38, L68–74, L253). US coverage is statewide, Canadian coverage is federal across provinces or specific to a provincial tax, and other countries use country-wide coverage. API dates cannot be backdated, and the limit is 500 non-deleted exemptions per customer per mode (L44–46, L116–148). Full coverage of all purchases yields zero tax and `customer_exempt`. For California software, percentage MPU reduces the taxable amount and returns `taxable_basis_reduced` in the Tax Calculations API. A direct pay permit stops seller collection without establishing that the buyer owes no tax (L34–36, L295–303). Pass `customer` to Tax Calculations. For Invoices, Subscriptions and Checkout Sessions, reference an existing Customer and enable `automatic_tax`. The Checkout example uses `mode=payment` (L259, L334–378).",
+      "On November 7, 2026, Stripe described exemptions as private preview, required external certificate management, treated identical locations and dates as duplicates and described matching exemptions as zero tax with `customer_exempt` (L17–21, L42, L195, L220–224). On December 29, 2026, the guide described Dashboard exemptions as generally available and both the Tax Exemptions and Tax Certificates APIs as private preview. It documented California software supporting certificates, retained the reader’s validation responsibility and clarified that attachment alone does not affect tax. Identical locations and dates need not establish duplication. California software results depend on treatment, including percentage MPU allocations that reduce taxable basis without changing the rate (L68–74, L199–205, L226, L252–254, L295–303). Dashboard deletion now includes saving the customer after confirmation and remains permanent (November L161, December L178–184). Both guides require Stripe Tax activation and **Taxable** status for scoped exemptions, retain the 500 non-deleted exemptions per customer per mode limit and reassess coverage on each subscription invoice (November L31–34, L128–131, L316, December L21–24, L145–148, L355)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:29:27+00:00",
+    "job": "S4587",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c3d014761835c266d9860183a12ada5e2e2159b4c8e8b1b77c18c7e041905db7",
+    "deadline": 165,
+    "bytes": 66194,
+    "thread_sha256": "30626b5161a87ed57fef845dd42a56f992b65f39aab3d3fb059b46de542220ae",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23896,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1075,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:01+00:00",
+    "elapsed": 33.54476891690865,
+    "answer": "39f13bdfe8b0cdbfe16802eb969b20c3332725f5d69021e4337c4756176e8087"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:29:27+00:00",
+    "job": "S4587",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c3d014761835c266d9860183a12ada5e2e2159b4c8e8b1b77c18c7e041905db7",
+    "deadline": 165,
+    "bytes": 66194,
+    "thread_sha256": "30626b5161a87ed57fef845dd42a56f992b65f39aab3d3fb059b46de542220ae",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23896,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1075,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:01+00:00",
+    "elapsed": 33.54476891690865,
+    "answer": "39f13bdfe8b0cdbfe16802eb969b20c3332725f5d69021e4337c4756176e8087"
+  },
+  "source/approved.json": {
+    "job": "S4587",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4587",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Customer tax exemptions by jurisdiction and date\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/exemptions\"\nraw_files:\n  - \"stripe-tax-exemptions-2026-12-29.md\"\n  - \"stripe-tax-exemptions-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax exemptions\n\nStripe Tax applies a customer’s active exemptions by transaction jurisdiction and date. A matching full exemption overrides custom rates and removes tax on covered items, while a California software multiple points of use (MPU) allocation can reduce the taxable amount.\n\n- Activate Stripe Tax and set the customer’s tax status to **Taxable**. Global **Exempt** and **Reverse charge** take precedence. These exemptions do not affect third-party calculations. You must determine eligibility, check certificates and retain required documentation. Attaching a certificate does not change tax calculations.\n- The Dashboard allows an immediate start. API creation requires a customer ID, two-letter `country`, applicable jurisdiction details and `effective_date` no earlier than today in UTC. Optional `expiration_date` must be on or after that date. Each customer can have 500 non-deleted exemptions per mode. Exact duplicates are rejected. Check California MPU allocation date restrictions separately. Dashboard deletion requires opening the exemption, selecting **Delete exemption**, confirming and saving the customer. Deletion is permanent.\n\nOn November 7, 2026, the guide described all exemptions as private preview, required external certificate management and treated matching locations and dates as duplicates. It described every matching exemption as zero tax with `customer_exempt` (L17–21, L42, L195, L220–224). On December 29, 2026, it described general Dashboard availability, private-preview Tax Exemptions and Tax Certificates APIs, California software certificate support and treatment-specific results. Matching locations and dates alone no longer establish duplication in the guide (L68–74, L199–205, L226, L252–254, L295–303). Both captures retained global tax status precedence and reassessment on each subscription invoice (November L197–210, L316, December L228–241, L355).\n\nEvidence — [[raw/stripe-tax-exemptions-2026-12-29|Tax exemptions, December 29]] · December 29, 2026, L13–38, L44–74, L84–86, L116–148, L178–188, L197–226, L228–259, L295–303, L330–378.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a private preview for managing customer exemptions by jurisdiction and date through the Dashboard or API. Interested users could register their interest, and Stripe would follow up to confirm whether they were eligible for the private preview. The exemptions affected only Stripe Tax calculations and did not apply to third-party providers such as Avalara or Anrok.\n\n## Key takeaways and detail locators\n\n- Merchants remained responsible for managing and tracking exemption certificates outside Stripe Tax, which offered no certificate upload, storage, validation or tracking. The preview required Stripe Tax activation and a customer tax status of **Taxable** for scoped exemptions to take effect. Global **Exempt** and **Reverse charge** settings took precedence everywhere. (L13–34, L197–210, L222)\n- Stripe Tax matched active exemptions against the jurisdiction where tax was owed. A match produced zero tax and `customer_exempt`, overriding custom rates. Uncovered jurisdictions received normal tax treatment. Partial reductions, exemption categories and jurisdiction-specific reverse charges were unsupported. (L38–43, L212–224)\n- A US exemption covered one entire state, including home rule jurisdictions. City-only and county-only exemptions were unsupported. Canadian `gst_hst` covered all provinces and omitted `state`. Provincial exemptions required `pst` for BC or SK, `rst` for MB or `qst` for QC, each covering only that tax in that province. Other countries used country-wide exemptions. (L45–51, L103–119, L172–186, L220)\n- The Dashboard allowed an immediate start by leaving the start date blank. API creation required a customer ID, two-letter country code and `effective_date`, plus the applicable US state or Canadian tax details. The effective date had to be today or later in UTC. An optional `expiration_date` could equal or follow the effective date. Omitting it left the exemption open-ended. (L55–75, L103–129)\n- Each customer could have up to 500 non-deleted exemptions per mode. Overlapping periods were allowed, but identical locations and start and end dates were rejected as duplicates. Deletion was permanent and reinstatement required a new entry. Deleted records remained retrievable by ID with `deleted: true` and disappeared from list results. (L130–131, L143–165, L188–195)\n- The standalone Tax Calculations API loaded exemptions from `customer` without additional exemption parameters. The example reported the reason at `line_items.data[].tax_breakdown[].taxability_reason`. Shipping or billing address contributed to the transaction’s tax location, so results could differ for the same customer. (L228–264, L291)\n- Invoices, Subscriptions and Checkout Sessions required an existing Customer ID in `customer` and enabled `automatic_tax`. Inline `customer_details` or `customer_email` could not substitute for that reference. Stripe reassessed exemptions on each subscription invoice. If coverage expired between cycles, normal taxation resumed for that jurisdiction on the next invoice. (L293–316)\n- Invoices and subscription-generated invoices exposed `customer_exempt` at `lines.data[].taxes[].taxability_reason`. The Checkout example used `mode=payment`. Its reason appeared at `line_items.data[].taxes[].taxability_reason` when the Session was expanded with the query parameter `?expand[]=line_items.data.taxes`. (L318–335)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-exemptions-2026-12-29|December 29, 2026 · Tax exemptions]]\n\n- [[raw/stripe-tax-exemptions-2026-11-07|tax/exemptions · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Tax exemptions are generally available in the Dashboard. The Tax Exemptions API is in [private preview](https://docs.stripe.com/release-phases.md).",
+          "location": "L68"
+        },
+        {
+          "text": "Two exemptions aren’t necessarily duplicates because they cover the same location and dates.",
+          "location": "L226"
+        },
+        {
+          "text": "The allocation reduces the taxable amount, not the tax rate.",
+          "location": "L301"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4587-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-exemptions#December 29, 2026 · Tax exemptions|Tax exemptions]] — December 2026 Stripe Tax guide to Dashboard customer exemptions, the private-preview Tax Exemptions API and California software MPU allocations.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-exemptions-2026-12-29.md",
+      "raw_sha256": "d66a3e65e4e51fae7165c6967728a7f4e02077abe51220b1577add3c1b404a4a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 68,
+          "text": "Tax exemptions are generally available in the Dashboard. The Tax Exemptions API is in [private preview](https://docs.stripe.com/release-phases.md)."
+        },
+        {
+          "line": 226,
+          "text": "Two exemptions aren’t necessarily duplicates because they cover the same location and dates."
+        },
+        {
+          "line": 301,
+          "text": "The allocation reduces the taxable amount, not the tax rate."
+        }
+      ],
+      "summary": "Stripe Tax applies a customer’s active exemptions by transaction jurisdiction and date. A matching full exemption overrides custom rates and removes tax on covered items, while a California software multiple points of use (MPU) allocation can reduce the taxable amount.",
+      "details": "- Activate Stripe Tax and set the customer’s tax status to **Taxable**. Global **Exempt** and **Reverse charge** take precedence. These exemptions do not affect third-party calculations. You must determine eligibility, check certificates and retain required documentation. Attaching a certificate does not change tax calculations.\n- The Dashboard allows an immediate start. API creation requires a customer ID, two-letter `country`, applicable jurisdiction details and `effective_date` no earlier than today in UTC. Optional `expiration_date` must be on or after that date. Each customer can have 500 non-deleted exemptions per mode. Exact duplicates are rejected. Check California MPU allocation date restrictions separately. Dashboard deletion requires opening the exemption, selecting **Delete exemption**, confirming and saving the customer. Deletion is permanent.",
+      "change": "On November 7, 2026, the guide described all exemptions as private preview, required external certificate management and treated matching locations and dates as duplicates. It described every matching exemption as zero tax with `customer_exempt` (L17–21, L42, L195, L220–224). On December 29, 2026, it described general Dashboard availability, private-preview Tax Exemptions and Tax Certificates APIs, California software certificate support and treatment-specific results. Matching locations and dates alone no longer establish duplication in the guide (L68–74, L199–205, L226, L252–254, L295–303). Both captures retained global tax status precedence and reassessment on each subscription invoice (November L197–210, L316, December L228–241, L355).",
+      "locator": "December 29, 2026, L13–38, L44–74, L84–86, L116–148, L178–188, L197–226, L228–259, L295–303, L330–378.",
+      "caption": "December 2026 Stripe Tax guide to Dashboard customer exemptions, the private-preview Tax Exemptions API and California software MPU allocations.",
+      "definition": "",
+      "answers": [
+        "Use the Dashboard or private-preview Tax Exemptions API to give a customer jurisdiction- and date-specific coverage in Stripe Tax. Activate Stripe Tax and set the customer to **Taxable** because global **Exempt** or **Reverse charge** overrides scoped entries. You must verify eligibility and certificates and retain required records. Third-party calculations are unaffected (December 29, 2026, L13–38, L68–74, L253). US coverage is statewide, Canadian coverage is federal across provinces or specific to a provincial tax, and other countries use country-wide coverage. API dates cannot be backdated, and the limit is 500 non-deleted exemptions per customer per mode (L44–46, L116–148). Full coverage of all purchases yields zero tax and `customer_exempt`. For California software, percentage MPU reduces the taxable amount and returns `taxable_basis_reduced` in the Tax Calculations API. A direct pay permit stops seller collection without establishing that the buyer owes no tax (L34–36, L295–303). Pass `customer` to Tax Calculations. For Invoices, Subscriptions and Checkout Sessions, reference an existing Customer and enable `automatic_tax`. The Checkout example uses `mode=payment` (L259, L334–378).",
+        "On November 7, 2026, Stripe described exemptions as private preview, required external certificate management, treated identical locations and dates as duplicates and described matching exemptions as zero tax with `customer_exempt` (L17–21, L42, L195, L220–224). On December 29, 2026, the guide described Dashboard exemptions as generally available and both the Tax Exemptions and Tax Certificates APIs as private preview. It documented California software supporting certificates, retained the reader’s validation responsibility and clarified that attachment alone does not affect tax. Identical locations and dates need not establish duplication. California software results depend on treatment, including percentage MPU allocations that reduce taxable basis without changing the rate (L68–74, L199–205, L226, L252–254, L295–303). Dashboard deletion now includes saving the customer after confirmation and remains permanent (November L161, December L178–184). Both guides require Stripe Tax activation and **Taxable** status for scoped exemptions, retain the 500 non-deleted exemptions per customer per mode limit and reassess coverage on each subscription invoice (November L31–34, L128–131, L316, December L21–24, L145–148, L355)."
+      ]
+    },
+    "review": {
+      "job_id": "S4587",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The November private-preview caption at topic L338 is accurate as dated history. The December capture distinguishes Dashboard availability from API preview access (L68–74). Independent review confirms that the source and both answers accurately preserve prerequisites, jurisdiction limits, certificate responsibilities, calculation outcomes and dated changes, including California MPU treatment and duplicate detection. All three quotes match their current locators. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4587-route"
+      ]
+    },
+    "review_sha256": "30dd89416d59157b69808ed9f2a145ff3846970a4c3dd5f937496648d8861ce1",
+    "worker_sha256": "39f13bdfe8b0cdbfe16802eb969b20c3332725f5d69021e4337c4756176e8087",
+    "baseline": "667435c548703a2a25b7507470031adfc27eb30349f084f4c8f68486d398beb2"
+  }
+}

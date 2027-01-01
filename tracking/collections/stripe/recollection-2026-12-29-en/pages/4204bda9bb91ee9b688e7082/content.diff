@@ -1,0 +1,172 @@
+--- raw/stripe-tax-subscriptions-2026-11-07.md
++++ raw/stripe-tax-subscriptions-2026-12-29.md
+@@ -13,6 +13,28 @@
+ 
+ Watch a demonstration enabling Stripe Tax with a subscription Checkout. 
+ [Watch on YouTube](https://www.youtube.com/watch?v=3QBRs4IfDNo)
++#### Accounts v2
++
++A diagram providing a high level overview of a Stripe Tax and Billing integration using Accounts v2. (See full diagram at https://docs.stripe.com/tax/subscriptions)
++
++```text
++[Customer] -- Go to your payment page --> [Client]
++[Customer] -- Enter address information --> [Client]
++[Client] -- Estimate taxes and total --> [Server]
++[Server] -- POST /v1/invoices/create_preview --> [Stripe]
++[Stripe] -- Return a preview invoice --> [Server]
++[Server] -- Return taxes and total --> [Client]
++[Customer] -- Submit --> [Client]
++[Client] -- Submit --> [Server]
++[Server] -- POST /v2/core/accounts/:id --> [Stripe]
++[Stripe] -- Return the updated Account --> [Server]
++[Server] -- POST /v1/subscriptions --> [Stripe]
++[Stripe] -- Return a new subscription --> [Server]
++[Server] -- Return client secret --> [Client]
++[Client] -- stripe.confirmPayment() --> [Stripe]
++[Stripe] -- Redirect to return_url --> [Customer]
++```
++
+ #### Customer v1
+ 
+ A diagram providing a high level overview of a Stripe Tax and Billing integration using Customer v1. (See full diagram at https://docs.stripe.com/tax/subscriptions)
+@@ -58,7 +80,7 @@
+ 
+ #### Before address collection
+ 
+-When a customer first enters your checkout flow, you might not have their address information yet. In this case, [create a preview invoice](https://docs.stripe.com/api/invoices/create_preview.md) and set [customer_details.tax.ip_address](https://docs.stripe.com/api/invoices/create_preview.md#create_create_preview-customer_details-tax-ip_address) to let Stripe locate them using their IP address.
++When a customer first enters your checkout flow, you might not have their address information yet. In this case, [create a preview invoice](https://docs.stripe.com/api/invoices/create_preview.md) and set [customer_details.tax.ip_address](https://docs.stripe.com/api/invoices/create_preview.md#create_invoice-customer_details-tax-ip_address) to let Stripe locate them using their IP address.
+ 
+ > In most cases, Stripe can resolve an IP address to a physical area, but its precision varies and might not reflect your customer’s actual location. We don’t recommend relying on a customer’s IP address to determine their address beyond an initial estimate.
+ 
+@@ -72,7 +94,7 @@
+ 
+ #### After address collection
+ 
+-When your customer fills in their address details, set [customer_details.address](https://docs.stripe.com/api/invoices/create_preview.md#create_create_preview-customer_details-address) also. Use [customer_details.shipping](https://docs.stripe.com/api/invoices/create_preview.md#create_create_preview-customer_details-shipping) if you’re collecting shipping addresses.
++When your customer fills in their address details, set [customer_details.address](https://docs.stripe.com/api/invoices/create_preview.md#create_invoice-customer_details-address) also. Use [customer_details.shipping](https://docs.stripe.com/api/invoices/create_preview.md#create_invoice-customer_details-shipping) if you’re collecting shipping addresses.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices/create_preview \
+@@ -182,6 +204,85 @@
+ 
+ ## Save customer details [Server-side]
+ 
++#### Accounts v2
++
++Update your Account object using the details you’ve collected from your customer, so that Stripe Tax can determine their precise location for accurate results.
++
++> If your customer is in the United States, provide a full address if possible. We use the term **rooftop-accurate** to mean that we can attribute your customer’s location to a specific house or building. This provides greater accuracy, where two houses located side-by-side on the same street might be subject to different tax rates, because of complex jurisdiction boundaries.
++
++If you haven’t already created an Account object (for example, when your customer first signs up on your website), you can [create](https://docs.stripe.com/api/v2/core/accounts/create.md) one now.
++
++#### Update account
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CUSTOMER_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2025-11-17.preview" \
++  --json '{
++    "identity": {
++        "individual": {
++            "address": {
++                "line1": "{{LINE1}}",
++                "line2": "{{LINE2}}",
++                "city": "{{CITY}}",
++                "state": "{{STATE}}",
++                "postal_code": "{{POSTAL_CODE}}",
++                "country": "{{COUNTRY}}"
++            }
++        }
++    },
++    "configuration": {
++        "customer": {
++            "automatic_indirect_tax": {
++                "validate_location": "immediately"
++            }
++        }
++    }
++  }'
++```
++
++> If your customer has other existing subscriptions with automatic tax enabled and you update their address information, the tax and total amounts on their future invoices might be different. This is because tax rates vary depending on customer location.
++
++#### Create account
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/accounts \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2025-11-17.preview" \
++  --json '{
++    "identity": {
++        "country": "{{COUNTRY}}",
++        "individual": {
++            "given_name": "{{GIVEN_NAME}}",
++            "address": {
++                "line1": "{{LINE1}}",
++                "line2": "{{LINE2}}",
++                "city": "{{CITY}}",
++                "state": "{{STATE}}",
++                "postal_code": "{{POSTAL_CODE}}",
++                "country": "{{COUNTRY}}"
++            }
++        }
++    },
++    "configuration": {
++        "customer": {
++            "capabilities": {
++                "automatic_indirect_tax": {
++                    "requested": true
++                }
++            }
++        }
++    },
++    "include": [
++        "configuration.customer"
++    ]
++  }'
++```
++
++When creating an account, request the `automatic_indirect_tax` capability and check the response. If the address is invalid, `configuration.customer.automatic_indirect_tax.status` is `restricted` with status details indicating a validation issue. You can’t create an automatic-tax-enabled subscription for an account with an invalid tax location.
++
++When updating an account, set [configuration.customer.automatic_indirect_tax.validate_location](https://docs.stripe.com/api/v2/core/accounts/update.md#v2_update_accounts-configuration-customer-automatic_indirect_tax-validate_location) to `immediately` to validate the address. If validation fails, Stripe fails your request with the [customer_tax_location_invalid](https://docs.stripe.com/error-codes.md#customer-tax-location-invalid) error code. Checking the [automatic_tax.status](https://docs.stripe.com/api/invoices/object.md#invoice_object-automatic_tax-status) of your preview invoices helps avoid this failure.
++
+ #### Customer v1
+ 
+ [Update](https://docs.stripe.com/api/customers/update.md) your `Customer` object using the details you’ve collected from your customer, so that Stripe Tax can determine their precise location for accurate results.
+@@ -226,6 +327,19 @@
+ 
+ [Create](https://docs.stripe.com/api/subscriptions/create.md) a subscription with automatic tax enabled.
+ 
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2025-04-30.preview" \
++  -d "automatic_tax[enabled]=true" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "payment_settings[save_default_payment_method]=on_subscription" \
++  -d "expand[0]=latest_invoice.confirmation_secret"
++```
++
+ #### Customer v1
+ 
+ ```curl
+@@ -268,6 +382,7 @@
+ curl https://api.stripe.com/v1/credit_notes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "invoice={{INVOICE_ID}}" \
++  -d amount=1000 \
+   -d refund_amount=1000
+ ```
+ 
+@@ -332,7 +447,7 @@
+ 
+ ## Use webhooks 
+ 
+-We recommend listening to subscription events with *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) because most subscription activity happens asynchronously.
++We recommend listening to subscription events with *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) because most subscription activity happens asynchronously.
+ 
+ When you start using Stripe Tax, make sure to listen to [invoice.finalization_failed](https://docs.stripe.com/api/events/types.md#event_types-invoice.finalization_failed) events. If the [automatic_tax.status](https://docs.stripe.com/api/invoices/object.md#invoice_object-automatic_tax-status) of the invoice is `requires_location_inputs`, it means that the address details of your customer are invalid or insufficient. In this case, Stripe can’t calculate the taxes, can’t finalize the invoice, and can’t collect the payment. Notify your customer to re-enter their address details or provide an accurate address.
+ 

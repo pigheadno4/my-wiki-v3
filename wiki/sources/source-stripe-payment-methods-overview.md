@@ -2,14 +2,29 @@
 title: "Stripe: Supported Payment Methods Overview"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/payment-methods/overview"
 raw_files:
+  - "stripe-payments-payment-methods-overview-2026-12-29.md"
   - "stripe-payments-payment-methods-overview-2026-11-07.md"
   - "stripe-payment-methods-overview-2025.md"
 tags: [stripe, payment-methods, cards, bank-debits, bnpl, wallets, vouchers, real-time]
 ---
+
+## December 29, 2026 · Add payment methods
+
+Businesses using dynamic payment methods with Checkout, the Payment Element, Payment Links or the hosted invoice page can enable most methods in the Dashboard without changing code. Integrations that explicitly list `payment_method_types` require a code change to add a method.
+
+Regional tables show common use. Check country, currency, product support and each method’s requirements for your business and customers before enabling it. Public and private previews have limited availability. Consult the individual method guide to request private preview access.
+
+On November 7, 2026, the European wallet cell was empty. On December 29, 2026, it listed Vipps in public preview (both captures, line 149). The Interac link now points directly to the Canadian Interac section and retains the in-person-only label. The iDEAL and Wero label gained a Markdown escape without changing its destination. Activation instructions and preview limits stayed the same (both captures, lines 23–25, 42, 53 and 80).
+
+Evidence — [[raw/stripe-payments-payment-methods-overview-2026-12-29|Add payment methods, December 29]] · Turn on payment methods, lines 21–25. Payment method families, lines 27–42. Cards, lines 48–59. Bank redirects, lines 80–82. Wallets, lines 137–155.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -53,6 +68,8 @@ The May wallets table marks Apple Pay and Google Pay unavailable in India. Novem
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-methods-overview-2026-12-29|December 29, 2026 · Add payment methods]]
 
 - [[raw/stripe-payments-payment-methods-overview-2026-11-07|November 7, 2026 Add payment methods overview]] — Full ten-family capture with activation and eligibility guidance
 - [[raw/stripe-payment-methods-overview-2025|May 1, 2026 Supported payment methods overview]] — Earlier full eight-family capture

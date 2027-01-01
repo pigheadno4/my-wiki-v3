@@ -1,0 +1,77 @@
+{
+  "job_id": "api-promotion-codes-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/promotion_codes/object",
+  "raw_path": "raw/stripe-api-promotion-codes-object-2026-11-07.md",
+  "raw_sha256": "6157c9767daa300e695e3f74564d7f3feb6a7d9bdd945d3cb86a4b1f201ca8df",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 38
+    },
+    {
+      "start": 39,
+      "end": 76
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A promotion code is only active if the coupon is also valid.",
+      "location": "raw/stripe-api-promotion-codes-object-2026-11-07.md:43"
+    },
+    {
+      "text": "this code must be unique across all active promotion codes for each customer.",
+      "location": "raw/stripe-api-promotion-codes-object-2026-11-07.md:46"
+    },
+    {
+      "text": "The account representing the customer who can use this promotion code.",
+      "location": "raw/stripe-api-promotion-codes-object-2026-11-07.md:55"
+    },
+    {
+      "text": "Date at which the promotion code can no longer be redeemed.",
+      "location": "raw/stripe-api-promotion-codes-object-2026-11-07.md:58"
+    },
+    {
+      "text": "Number of times this promotion code has been used.",
+      "location": "raw/stripe-api-promotion-codes-object-2026-11-07.md:76"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 87–90 and 637–638",
+      "finding": "Indexes Checkout Discounts and Subscription Coupons and Promotion Codes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "Lines 52–66",
+      "finding": "Covers uniqueness, use restrictions, and both identity references. The object capture gives response field schema and count."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-add-discounts.md",
+      "scope": "Lines 33–38",
+      "finding": "Covers coupon invalidity, expiry and redemption limits within the Checkout context."
+    }
+  ],
+  "findings": [
+    "The object is `promotion_code`. Activity requires a valid coupon, and the case-insensitive customer-facing string is unique among active codes for each customer.",
+    "Customer is a nullable expandable reference. Customer account is a distinct nullable string. Expiry and maximum redemptions are nullable and actual uses are counted separately.",
+    "Promotion and restrictions are described object fields. The coupon-linked test example is active with zero uses, explicitly null Customer and expiry, and omits customer_account."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "Existing guides already explain the durable activity, scope, expiry and redemption controls. The dated object page is most valuable as the exact attribute and fixture reference.",
+  "proposed_routing": "Link the pinned Promotion Code object raw from the existing Subscription Coupons and Promotion Codes control section, with Customer versus Account and redeemed-count labels.",
+  "uncertainties": [
+    "The capture does not define presence conditions for `customer_account` or nested promotion and restriction fields beyond the illustrative fixture and detail links.",
+    "The active-only-if-valid statement does not establish that coupon validity alone guarantees code eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/promotion_codes/object defines `promotion_code`. An active code requires a valid coupon. The customer-facing code uses letters, digits or dashes and must be unique regardless of case across active codes for each customer (raw lines 34-49). `customer` is nullable and expandable, whereas `customer_account` is separately listed as a nullable string. `expires_at` is the point beyond which redemption is unavailable, `max_redemptions` is the cap and `times_redeemed` is the number of uses. The object also includes nullable metadata and a promotion and restrictions object (raw lines 51-76). The test example shows an active coupon-based code with zero uses and a null Customer, and omits `customer_account`. The capture does not resolve response presence rules or broader eligibility and mutation behavior (raw lines 9-32, raw lines 51-76).",
+    "Q2": "Recommend `raw_reference` for https://docs.stripe.com/api/promotion_codes/object under the existing Subscription Coupons and Promotion Codes route. The subscription and Checkout guides already explain case-insensitive codes, coupon validity, scope and redemption restrictions. This capture supplies factual object names and attribute typing, including the separate Customer and Account and limit-versus-usage fields (raw lines 34-76). Preserve the necessary coupon validity condition without treating it as sufficient, the non-live fixture and missing `customer_account`, and the distinction between documented attributes and nested links used for navigation (raw lines 9-32, raw lines 42-76)."
+  }
+}

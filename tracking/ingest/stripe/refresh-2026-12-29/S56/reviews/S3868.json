@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3868",
+    "stage": "source",
+    "raw_sha256": "892e54042a562b655d98d711ff13cc28d9a62f697ee00dc4a379c764a5d73a7b",
+    "result_sha256": "08ea048898045d61c4b1a5f0595ab2a25a96755f5c7de8d73eb1c3e2499acfee",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3868",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payment-element-customize-payment-methods.md",
+    "canonical_url": "https://docs.stripe.com/payments/customize-payment-methods",
+    "raw_path": "raw/stripe-payments-customize-payment-methods-2026-12-29.md",
+    "raw_sha256": "892e54042a562b655d98d711ff13cc28d9a62f697ee00dc4a379c764a5d73a7b",
+    "concept": "stripe-elements",
+    "source_baseline": "139349a1d49f363612a6e11578f41a844910b5522df76505e93baf2830b9db45",
+    "concept_baseline": "05c8fa72d8f238e60501b92d505a9443581dfabccf3bc255535287f3aac41b73"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3868",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Customize Payment Methods in the Payment Element\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/customize-payment-methods\"\nraw_files:\n  - \"stripe-payments-customize-payment-methods-2026-12-29.md\"\n  - \"stripe-payments-customize-payment-methods-2026-11-07.md\"\n  - \"stripe-payment-element-customize-payment-methods-2025.md\"\ntags: [stripe, payment-element, payment-methods, dynamic-payment-methods, card-filtering, confirmation-token, accordion]\n---\n\n## December 29, 2026 · Customize payment methods\n\nThe Payment Element lets you prioritize eligible payment methods, filter cards in the browser and limit the accordion display. The card filters exclude Link, including cards it shares with your integration, and the funding filter lets cards through when funding is indeterminate.\n\n- Set `disallowedCardBrands` and `disallowedCardFundingTypes` when initializing the Elements group. You can’t block every supported brand or every supported funding type. Apple Pay can’t filter prepaid cards and Google Pay can’t filter debit cards.\n- Enforce restrictions with Radar rules or inspect the ConfirmationToken’s `payment_method_preview.card.brand` and `payment_method_preview.card.funding` on your server before confirming a permitted PaymentIntent. Decide whether to reject unknown or unavailable funding. For Elements with Checkout Sessions, set card restrictions at Session creation. Checkout enforces blocked funding types at confirmation.\n\nNovember 7, 2026 documented browser-only validation and the decision about indeterminate funding without specifying Link coverage or the browser’s fallback (lines 44–48, 93–102). December 29, 2026 explicitly excludes Link and Link-shared cards from both filters, says indeterminate funding passes the funding filter and links to Checkout Session creation guidance (lines 44–54, 99–108). Both captures retain the same server enforcement options, wallet limits and Checkout funding enforcement at confirmation.\n\nEvidence — [[raw/stripe-payments-customize-payment-methods-2026-12-29|Customize payment methods, December 29]] · Filter card brands and funding types, lines 44–69 and 99–108. Enablement and ordering, lines 18–40. Accordion count, lines 110–125.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 Payment Element guide covers **four** display controls: enabled methods, ordering, card brand/funding filters, and accordion count. The April 21, 2026 capture covered the other three but had no filtering section. Payment Element display and browser validation do not establish server policy enforcement, account-specific eligibility, or a successful payment. See [[stripe]], [[stripe-elements]], and [[stripe-payment-intents]].\n\n## Enabled methods and order\n\nThe Payment Element displays enabled methods, hides those ineligible for the current transaction, and dynamically orders eligible methods for conversion. Stripe says Dashboard preferences drive dynamic payment methods by default in the **latest API version**, without giving an exact version in this guide. The April capture described a manual PaymentIntent allowed list using `payment_method_types`; the November guide links PaymentIntent **create** `allowed_payment_method_types` instead. Treat these as dated, route-specific guide wordings, not interchangeable parameter names or an automatic rename across SDKs. The separately documented `stripe@23.0.0` server request removal has its own exact version and operation scope; see [[stripe-payment-intents]]. In either guide, an unsupported currency or recurring method is hidden even if configured.\n\n`paymentMethodOrder` on `elements.create('payment', ...)` places the specified **available** methods first. Unavailable specified types are ignored; remaining available methods retain dynamic ordering. Apple Pay and Google Pay can be named explicitly alongside payment method types. The guide says Finland and Sweden require debit methods before credit methods at checkout; this is the captured guide's regulatory statement, not independent legal advice or evidence a particular ordering complies. The earlier source's \"ML-based\" mechanism was not stated by either captured guide; the documented behavior is dynamic ordering for conversion.\n\n## Card brand and funding filters\n\nThe November guide adds `disallowedCardBrands` and `disallowedCardFundingTypes` when initializing the **Elements group**, not as a PaymentIntent method list. The restrictions apply to card entry in the Payment Element, Apple Pay, and Google Pay, subject to wallet limits below. Brand values are `visa`, `mastercard`, `american_express`, and `discover_global_network` (Discover, Diners, JCB, UnionPay, Elo). Funding values are `credit`, `debit`, and `prepaid`. The guide says not to block every supported brand or every supported funding type. Its JavaScript and React snippets illustrate Elements-group initialization; they do not show a server policy being enforced.\n\nThe Payment Element checks blocked cards in the browser and shows an error during entry. **That client check does not enforce a server-side payment policy.** For such a policy, the guide offers Radar rules or server-side PaymentIntent confirmation with a ConfirmationToken: create the token in Stripe.js from the Payment Element, send its ID to the server, retrieve it, inspect `payment_method_preview.card.brand` and `.funding`, and confirm only if the server policy allows. Funding may be `unknown` or unavailable, so a strict policy needs an explicit choice for an indeterminate value. A token, browser error, Radar option, or example confirmation path is not evidence that a policy ran or a payment succeeded.\n\nThe guide says **Apple Pay cannot filter prepaid cards** and **Google Pay cannot filter debit cards**. Separately, for **Elements with Checkout Sessions**, Checkout enforces blocked funding types at payment confirmation. Keep that Checkout Sessions confirmation clause specific to that path and to funding types; it is not a blanket claim about all PaymentIntent integrations or all brand filters.\n\n- [[source-stripe-api-checkout-sessions-create#August 2026 Dahlia Checkout card funding type restrictions]] — 2026-08-26.dahlia reference. Dated Checkout Session Create funding type restrictions and separate client-side filters.\n\n## Accordion count\n\nIn accordion layout, up to **five** methods appear by default and the rest sit behind **More**. `layout.visibleAccordionItemsCount` changes the visible count; `0` removes More and renders all available methods. This display count does not override transaction eligibility. The April and November captures agree on this behavior and on the ordering and auto-hide rules.\n\n## Related pages\n\n- [[source-stripe-payment-element]] — Payment Element reference\n- [[source-stripe-finalize-payments-server]] — separate server-confirmation path\n\n## Raw Sources\n\n- [[raw/stripe-payments-customize-payment-methods-2026-12-29|December 29, 2026 · Customize payment methods]]\n\n- [[raw/stripe-payments-customize-payment-methods-2026-11-07|Payment Element method customization — November 7, 2026 full capture]]\n- [[raw/stripe-payment-element-customize-payment-methods-2025|Payment Element method customization — April 21, 2026 capture; filename retains 2025 suffix]]\n",
+    "quotes": [
+      {
+        "text": "These options don’t enforce your restrictions on the server. They also don’t apply to [Link](https://docs.stripe.com/payments/link.md), including cards that Link shares with your integration.",
+        "location": "L50"
+      },
+      {
+        "text": "The Payment Element’s funding filter doesn’t block a card if it can’t determine the funding type.",
+        "location": "L106"
+      },
+      {
+        "text": "Apple Pay doesn’t support filtering prepaid cards, and Google Pay doesn’t support filtering debit cards.",
+        "location": "L108"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3868-route",
+          "target_path": "wiki/concepts/stripe-elements.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payment-element-customize-payment-methods#December 29, 2026 · Customize payment methods|Customize payment methods]] — December 29, 2026 Payment Element guide to method eligibility, ordering, accordion count and browser card filters with Link, wallet and server enforcement limits",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-customize-payment-methods-2026-12-29.md",
+    "raw_sha256": "892e54042a562b655d98d711ff13cc28d9a62f697ee00dc4a379c764a5d73a7b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3868",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. December explicitly clarifies Link exclusions and indeterminate funding behavior while retaining the server enforcement options, wallet exceptions and Checkout Sessions confirmation scope. The comparison accurately distinguishes new guidance from unchanged instructions. All three quotes match their current line numbers, the reciprocal route identifies the correct guide and section, and local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3868-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:56:09+00:00",
+    "job": "S3868",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f8e062887df408fefed64cb6ab9e3f67d8e0153236e1dd85e8c9d446b3fa6228",
+    "deadline": 165,
+    "bytes": 44496,
+    "thread_sha256": "d1fc1568e96326144f4e3b098f85cc90d994f0c3b076bc2d448ff72ca7a3f11a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18428,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 146,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:25+00:00",
+    "elapsed": 16.19690000009723,
+    "answer": "70c56f50f6c6a5211c1953235846270471264b3d0a96ce0fe9a2bec1373d522a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:56:09+00:00",
+    "job": "S3868",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f8e062887df408fefed64cb6ab9e3f67d8e0153236e1dd85e8c9d446b3fa6228",
+    "deadline": 165,
+    "bytes": 44496,
+    "thread_sha256": "d1fc1568e96326144f4e3b098f85cc90d994f0c3b076bc2d448ff72ca7a3f11a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18428,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 146,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:25+00:00",
+    "elapsed": 16.19690000009723,
+    "answer": "70c56f50f6c6a5211c1953235846270471264b3d0a96ce0fe9a2bec1373d522a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 50,
+        "text": "These options don’t enforce your restrictions on the server. They also don’t apply to [Link](https://docs.stripe.com/payments/link.md), including cards that Link shares with your integration."
+      },
+      {
+        "line": 106,
+        "text": "The Payment Element’s funding filter doesn’t block a card if it can’t determine the funding type."
+      },
+      {
+        "line": 108,
+        "text": "Apple Pay doesn’t support filtering prepaid cards, and Google Pay doesn’t support filtering debit cards."
+      }
+    ],
+    "summary": "The Payment Element lets you prioritize eligible payment methods, filter cards in the browser and limit the accordion display. The card filters exclude Link, including cards it shares with your integration, and the funding filter lets cards through when funding is indeterminate.",
+    "details": "- Set `disallowedCardBrands` and `disallowedCardFundingTypes` when initializing the Elements group. You can’t block every supported brand or every supported funding type. Apple Pay can’t filter prepaid cards and Google Pay can’t filter debit cards.\n- Enforce restrictions with Radar rules or inspect the ConfirmationToken’s `payment_method_preview.card.brand` and `payment_method_preview.card.funding` on your server before confirming a permitted PaymentIntent. Decide whether to reject unknown or unavailable funding. For Elements with Checkout Sessions, set card restrictions at Session creation. Checkout enforces blocked funding types at confirmation.",
+    "change": "November 7, 2026 documented browser-only validation and the decision about indeterminate funding without specifying Link coverage or the browser’s fallback (lines 44–48, 93–102). December 29, 2026 explicitly excludes Link and Link-shared cards from both filters, says indeterminate funding passes the funding filter and links to Checkout Session creation guidance (lines 44–54, 99–108). Both captures retain the same server enforcement options, wallet limits and Checkout funding enforcement at confirmation.",
+    "locator": "Filter card brands and funding types, lines 44–69 and 99–108. Enablement and ordering, lines 18–40. Accordion count, lines 110–125.",
+    "caption": "December 29, 2026 Payment Element guide to method eligibility, ordering, accordion count and browser card filters with Link, wallet and server enforcement limits",
+    "definition": "",
+    "answers": [
+      "Configure which eligible methods customers see in the Payment Element. The December 29, 2026 guide describes Dashboard dynamic methods as the default in the latest API version, without naming a version, or you can specify `allowed_payment_method_types` on PaymentIntent creation. Unsupported methods stay hidden. `paymentMethodOrder` prioritizes available choices and leaves the rest dynamically ordered. Stripe says Finland and Sweden require debit before credit at checkout (lines 18–40). Accordion layout shows up to five methods by default and `layout.visibleAccordionItemsCount` set to `0` shows all available methods (lines 110–125). Set `disallowedCardBrands` and `disallowedCardFundingTypes` on the Elements group without blocking every brand or every funding type. These browser filters exclude Link and Link-shared cards. Unresolved funding passes the funding filter, Apple Pay can’t filter prepaid cards and Google Pay can’t filter debit cards. Use Radar or check the ConfirmationToken’s card brand and funding on your server before confirming a permitted PaymentIntent. Decide whether to reject indeterminate funding. For Elements with Checkout Sessions, Checkout enforces blocked funding types at confirmation (lines 44–69, 99–108).",
+      "On November 7, 2026, Stripe explained that browser validation did not enforce server policy and advised deciding whether to reject indeterminate funding for strict enforcement. It did not specify how the funding filter handled those cards or whether the filters covered Link (lines 44–48, 93–102). On December 29, 2026, Stripe explicitly says both browser filters exclude Link and Link-shared cards, the funding filter allows cards whose funding it cannot determine, and you should decide whether to reject them on your server. It also directs Elements users with Checkout Sessions to restriction settings at Session creation (lines 44–54, 99–108). Both guides retain Radar or server-side ConfirmationToken checks, the Apple Pay prepaid and Google Pay debit filtering limits, and Checkout’s enforcement of blocked funding types at confirmation for Elements with Checkout Sessions (November lines 97–102, December lines 103–108). Eligibility, ordering and accordion count instructions also remain unchanged (November lines 18–40, 104–119, December lines 18–40, 110–125)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:55:32+00:00",
+    "job": "S3868",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2a881ae6dc24ea3250b6a62b982008e6c660d17c2513da96e53b63c17969da54",
+    "deadline": 165,
+    "bytes": 37436,
+    "thread_sha256": "d353964446cbf2a9c6de82bd046477f110eb524e0de510ba99de6e19e29797aa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16767,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 932,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:09+00:00",
+    "elapsed": 37.683158750180155,
+    "answer": "bbfab5f3ec53e72f577dad7596660c5c9e93ebec87038e1fb149aedda9816edb"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:55:32+00:00",
+    "job": "S3868",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2a881ae6dc24ea3250b6a62b982008e6c660d17c2513da96e53b63c17969da54",
+    "deadline": 165,
+    "bytes": 37436,
+    "thread_sha256": "d353964446cbf2a9c6de82bd046477f110eb524e0de510ba99de6e19e29797aa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16767,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 932,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:09+00:00",
+    "elapsed": 37.683158750180155,
+    "answer": "bbfab5f3ec53e72f577dad7596660c5c9e93ebec87038e1fb149aedda9816edb"
+  },
+  "source/approved.json": {
+    "job": "S3868",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3868",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Customize Payment Methods in the Payment Element\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/customize-payment-methods\"\nraw_files:\n  - \"stripe-payments-customize-payment-methods-2026-12-29.md\"\n  - \"stripe-payments-customize-payment-methods-2026-11-07.md\"\n  - \"stripe-payment-element-customize-payment-methods-2025.md\"\ntags: [stripe, payment-element, payment-methods, dynamic-payment-methods, card-filtering, confirmation-token, accordion]\n---\n\n## December 29, 2026 · Customize payment methods\n\nThe Payment Element lets you prioritize eligible payment methods, filter cards in the browser and limit the accordion display. The card filters exclude Link, including cards it shares with your integration, and the funding filter lets cards through when funding is indeterminate.\n\n- Set `disallowedCardBrands` and `disallowedCardFundingTypes` when initializing the Elements group. You can’t block every supported brand or every supported funding type. Apple Pay can’t filter prepaid cards and Google Pay can’t filter debit cards.\n- Enforce restrictions with Radar rules or inspect the ConfirmationToken’s `payment_method_preview.card.brand` and `payment_method_preview.card.funding` on your server before confirming a permitted PaymentIntent. Decide whether to reject unknown or unavailable funding. For Elements with Checkout Sessions, set card restrictions at Session creation. Checkout enforces blocked funding types at confirmation.\n\nNovember 7, 2026 documented browser-only validation and the decision about indeterminate funding without specifying Link coverage or the browser’s fallback (lines 44–48, 93–102). December 29, 2026 explicitly excludes Link and Link-shared cards from both filters, says indeterminate funding passes the funding filter and links to Checkout Session creation guidance (lines 44–54, 99–108). Both captures retain the same server enforcement options, wallet limits and Checkout funding enforcement at confirmation.\n\nEvidence — [[raw/stripe-payments-customize-payment-methods-2026-12-29|Customize payment methods, December 29]] · Filter card brands and funding types, lines 44–69 and 99–108. Enablement and ordering, lines 18–40. Accordion count, lines 110–125.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 Payment Element guide covers **four** display controls: enabled methods, ordering, card brand/funding filters, and accordion count. The April 21, 2026 capture covered the other three but had no filtering section. Payment Element display and browser validation do not establish server policy enforcement, account-specific eligibility, or a successful payment. See [[stripe]], [[stripe-elements]], and [[stripe-payment-intents]].\n\n## Enabled methods and order\n\nThe Payment Element displays enabled methods, hides those ineligible for the current transaction, and dynamically orders eligible methods for conversion. Stripe says Dashboard preferences drive dynamic payment methods by default in the **latest API version**, without giving an exact version in this guide. The April capture described a manual PaymentIntent allowed list using `payment_method_types`; the November guide links PaymentIntent **create** `allowed_payment_method_types` instead. Treat these as dated, route-specific guide wordings, not interchangeable parameter names or an automatic rename across SDKs. The separately documented `stripe@23.0.0` server request removal has its own exact version and operation scope; see [[stripe-payment-intents]]. In either guide, an unsupported currency or recurring method is hidden even if configured.\n\n`paymentMethodOrder` on `elements.create('payment', ...)` places the specified **available** methods first. Unavailable specified types are ignored; remaining available methods retain dynamic ordering. Apple Pay and Google Pay can be named explicitly alongside payment method types. The guide says Finland and Sweden require debit methods before credit methods at checkout; this is the captured guide's regulatory statement, not independent legal advice or evidence a particular ordering complies. The earlier source's \"ML-based\" mechanism was not stated by either captured guide; the documented behavior is dynamic ordering for conversion.\n\n## Card brand and funding filters\n\nThe November guide adds `disallowedCardBrands` and `disallowedCardFundingTypes` when initializing the **Elements group**, not as a PaymentIntent method list. The restrictions apply to card entry in the Payment Element, Apple Pay, and Google Pay, subject to wallet limits below. Brand values are `visa`, `mastercard`, `american_express`, and `discover_global_network` (Discover, Diners, JCB, UnionPay, Elo). Funding values are `credit`, `debit`, and `prepaid`. The guide says not to block every supported brand or every supported funding type. Its JavaScript and React snippets illustrate Elements-group initialization; they do not show a server policy being enforced.\n\nThe Payment Element checks blocked cards in the browser and shows an error during entry. **That client check does not enforce a server-side payment policy.** For such a policy, the guide offers Radar rules or server-side PaymentIntent confirmation with a ConfirmationToken: create the token in Stripe.js from the Payment Element, send its ID to the server, retrieve it, inspect `payment_method_preview.card.brand` and `.funding`, and confirm only if the server policy allows. Funding may be `unknown` or unavailable, so a strict policy needs an explicit choice for an indeterminate value. A token, browser error, Radar option, or example confirmation path is not evidence that a policy ran or a payment succeeded.\n\nThe guide says **Apple Pay cannot filter prepaid cards** and **Google Pay cannot filter debit cards**. Separately, for **Elements with Checkout Sessions**, Checkout enforces blocked funding types at payment confirmation. Keep that Checkout Sessions confirmation clause specific to that path and to funding types; it is not a blanket claim about all PaymentIntent integrations or all brand filters.\n\n- [[source-stripe-api-checkout-sessions-create#August 2026 Dahlia Checkout card funding type restrictions]] — 2026-08-26.dahlia reference. Dated Checkout Session Create funding type restrictions and separate client-side filters.\n\n## Accordion count\n\nIn accordion layout, up to **five** methods appear by default and the rest sit behind **More**. `layout.visibleAccordionItemsCount` changes the visible count; `0` removes More and renders all available methods. This display count does not override transaction eligibility. The April and November captures agree on this behavior and on the ordering and auto-hide rules.\n\n## Related pages\n\n- [[source-stripe-payment-element]] — Payment Element reference\n- [[source-stripe-finalize-payments-server]] — separate server-confirmation path\n\n## Raw Sources\n\n- [[raw/stripe-payments-customize-payment-methods-2026-12-29|December 29, 2026 · Customize payment methods]]\n\n- [[raw/stripe-payments-customize-payment-methods-2026-11-07|Payment Element method customization — November 7, 2026 full capture]]\n- [[raw/stripe-payment-element-customize-payment-methods-2025|Payment Element method customization — April 21, 2026 capture; filename retains 2025 suffix]]\n",
+      "quotes": [
+        {
+          "text": "These options don’t enforce your restrictions on the server. They also don’t apply to [Link](https://docs.stripe.com/payments/link.md), including cards that Link shares with your integration.",
+          "location": "L50"
+        },
+        {
+          "text": "The Payment Element’s funding filter doesn’t block a card if it can’t determine the funding type.",
+          "location": "L106"
+        },
+        {
+          "text": "Apple Pay doesn’t support filtering prepaid cards, and Google Pay doesn’t support filtering debit cards.",
+          "location": "L108"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3868-route",
+            "target_path": "wiki/concepts/stripe-elements.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payment-element-customize-payment-methods#December 29, 2026 · Customize payment methods|Customize payment methods]] — December 29, 2026 Payment Element guide to method eligibility, ordering, accordion count and browser card filters with Link, wallet and server enforcement limits",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-customize-payment-methods-2026-12-29.md",
+      "raw_sha256": "892e54042a562b655d98d711ff13cc28d9a62f697ee00dc4a379c764a5d73a7b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 50,
+          "text": "These options don’t enforce your restrictions on the server. They also don’t apply to [Link](https://docs.stripe.com/payments/link.md), including cards that Link shares with your integration."
+        },
+        {
+          "line": 106,
+          "text": "The Payment Element’s funding filter doesn’t block a card if it can’t determine the funding type."
+        },
+        {
+          "line": 108,
+          "text": "Apple Pay doesn’t support filtering prepaid cards, and Google Pay doesn’t support filtering debit cards."
+        }
+      ],
+      "summary": "The Payment Element lets you prioritize eligible payment methods, filter cards in the browser and limit the accordion display. The card filters exclude Link, including cards it shares with your integration, and the funding filter lets cards through when funding is indeterminate.",
+      "details": "- Set `disallowedCardBrands` and `disallowedCardFundingTypes` when initializing the Elements group. You can’t block every supported brand or every supported funding type. Apple Pay can’t filter prepaid cards and Google Pay can’t filter debit cards.\n- Enforce restrictions with Radar rules or inspect the ConfirmationToken’s `payment_method_preview.card.brand` and `payment_method_preview.card.funding` on your server before confirming a permitted PaymentIntent. Decide whether to reject unknown or unavailable funding. For Elements with Checkout Sessions, set card restrictions at Session creation. Checkout enforces blocked funding types at confirmation.",
+      "change": "November 7, 2026 documented browser-only validation and the decision about indeterminate funding without specifying Link coverage or the browser’s fallback (lines 44–48, 93–102). December 29, 2026 explicitly excludes Link and Link-shared cards from both filters, says indeterminate funding passes the funding filter and links to Checkout Session creation guidance (lines 44–54, 99–108). Both captures retain the same server enforcement options, wallet limits and Checkout funding enforcement at confirmation.",
+      "locator": "Filter card brands and funding types, lines 44–69 and 99–108. Enablement and ordering, lines 18–40. Accordion count, lines 110–125.",
+      "caption": "December 29, 2026 Payment Element guide to method eligibility, ordering, accordion count and browser card filters with Link, wallet and server enforcement limits",
+      "definition": "",
+      "answers": [
+        "Configure which eligible methods customers see in the Payment Element. The December 29, 2026 guide describes Dashboard dynamic methods as the default in the latest API version, without naming a version, or you can specify `allowed_payment_method_types` on PaymentIntent creation. Unsupported methods stay hidden. `paymentMethodOrder` prioritizes available choices and leaves the rest dynamically ordered. Stripe says Finland and Sweden require debit before credit at checkout (lines 18–40). Accordion layout shows up to five methods by default and `layout.visibleAccordionItemsCount` set to `0` shows all available methods (lines 110–125). Set `disallowedCardBrands` and `disallowedCardFundingTypes` on the Elements group without blocking every brand or every funding type. These browser filters exclude Link and Link-shared cards. Unresolved funding passes the funding filter, Apple Pay can’t filter prepaid cards and Google Pay can’t filter debit cards. Use Radar or check the ConfirmationToken’s card brand and funding on your server before confirming a permitted PaymentIntent. Decide whether to reject indeterminate funding. For Elements with Checkout Sessions, Checkout enforces blocked funding types at confirmation (lines 44–69, 99–108).",
+        "On November 7, 2026, Stripe explained that browser validation did not enforce server policy and advised deciding whether to reject indeterminate funding for strict enforcement. It did not specify how the funding filter handled those cards or whether the filters covered Link (lines 44–48, 93–102). On December 29, 2026, Stripe explicitly says both browser filters exclude Link and Link-shared cards, the funding filter allows cards whose funding it cannot determine, and you should decide whether to reject them on your server. It also directs Elements users with Checkout Sessions to restriction settings at Session creation (lines 44–54, 99–108). Both guides retain Radar or server-side ConfirmationToken checks, the Apple Pay prepaid and Google Pay debit filtering limits, and Checkout’s enforcement of blocked funding types at confirmation for Elements with Checkout Sessions (November lines 97–102, December lines 103–108). Eligibility, ordering and accordion count instructions also remain unchanged (November lines 18–40, 104–119, December lines 18–40, 110–125)."
+      ]
+    },
+    "review": {
+      "job_id": "S3868",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. December explicitly clarifies Link exclusions and indeterminate funding behavior while retaining the server enforcement options, wallet exceptions and Checkout Sessions confirmation scope. The comparison accurately distinguishes new guidance from unchanged instructions. All three quotes match their current line numbers, the reciprocal route identifies the correct guide and section, and local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3868-route"
+      ]
+    },
+    "review_sha256": "70c56f50f6c6a5211c1953235846270471264b3d0a96ce0fe9a2bec1373d522a",
+    "worker_sha256": "bbfab5f3ec53e72f577dad7596660c5c9e93ebec87038e1fb149aedda9816edb",
+    "baseline": "139349a1d49f363612a6e11578f41a844910b5522df76505e93baf2830b9db45"
+  }
+}

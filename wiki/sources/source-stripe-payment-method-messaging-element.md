@@ -40,6 +40,8 @@ elements.create('paymentMethodMessaging', options).mount('#payment-method-messag
 
 The 2026-04-21 capture instead showed `https://js.stripe.com/dahlia/stripe.js`. The changed example path does not establish that the earlier path is unsupported or that a deployment must migrate. Both captures also show `<PaymentMethodMessagingElement options={{...}} />` from `@stripe/react-stripe-js` inside `<Elements>`.
 
+- [[source-stripe-payment-element#September 2025 Clover Stripe.js deprecated Element removal]] — 2025-09-30.clover Stripe.js release. Dated removal of legacy messaging and bank elements and replacement functions.
+
 ## Options Shown in the Captures
 
 | Option | Evidence and role |
@@ -51,6 +53,8 @@ The 2026-04-21 capture instead showed `https://js.stripe.com/dahlia/stripe.js`. 
 | `paymentMethodOrder` | Sets a preferred display order instead of the default dynamic ordering. |
 
 The linked Stripe.js option reference and Dynamic payment methods guide were not assessed for this source. Their API validation and account-specific eligibility details should not be inferred from these captures.
+
+- [[raw/stripe-js-react-stripe-js-elements-other-payment-method-messaging-element-2026-11-07]] — November 2026 ordinary React Elements raw reference — other payment method messaging element.
 
 ## Supported Plans and Display
 

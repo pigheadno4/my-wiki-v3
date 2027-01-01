@@ -1,0 +1,73 @@
+{
+  "job_id": "api-shipping-rates-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/shipping_rates/update",
+  "raw_path": "raw/stripe-api-shipping-rates-update-2026-11-07.md",
+  "raw_sha256": "4441e27b9d94d7f3bcdfa302bf58e4fa32698a32c8e8dc8abccad3db20136668",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 34
+    },
+    {
+      "start": 35,
+      "end": 72
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates an existing shipping rate object.",
+      "location": "raw/stripe-api-shipping-rates-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Whether the shipping rate can be used for new purchases.",
+      "location": "raw/stripe-api-shipping-rates-update-2026-11-07.md:55"
+    },
+    {
+      "text": "Must be present if type is `fixed_amount`.",
+      "location": "raw/stripe-api-shipping-rates-update-2026-11-07.md:58"
+    },
+    {
+      "text": "Recommended if calculating taxes",
+      "location": "raw/stripe-api-shipping-rates-update-2026-11-07.md:63"
+    },
+    {
+      "text": "Returns the modified shipping rate object if the call succeeded.",
+      "location": "raw/stripe-api-shipping-rates-update-2026-11-07.md:72"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 37–39 and exact endpoint search",
+      "finding": "Indexes Checkout Shipping and adjacent Checkout Taxes. The update reference did not surface."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-shipping.md",
+      "scope": "Lines 13–23 and 33–39",
+      "finding": "Existing Checkout guidance says an already set currency and amount cannot be updated. It is the context for the update capture's unresolved fixed_amount wording."
+    }
+  ],
+  "findings": [
+    "POST `/v1/shipping_rates/{id}` updates an existing rate and returns the modified object on success.",
+    "Optional `active` governs use for new purchases and is described as default true. Metadata can be cleared and tax_behavior is recommended for tax, with inclusive, exclusive and unspecified choices.",
+    "`fixed_amount` is labeled optional but described as required for fixed_amount type. The metadata-only request omits it and the example preserves amount and currency.",
+    "The existing Checkout route describes immutable configured amounts. This capture does not demonstrate changing an amount or currency."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The visible parameter/fixture ambiguity and archive-versus-edit impact are important for catalog maintenance. The existing Checkout route is a natural target for a qualified API update entry.",
+  "proposed_routing": "Add a dated Update a ShippingRate subsection under Checkout Shipping with the fixed_amount ambiguity and the existing archival guidance visible together.",
+  "uncertainties": [
+    "The capture does not establish which fixed_amount subfields may change or reconcile the optional heading, condition and metadata-only request.",
+    "The `active` default text does not establish whether omitting it in an update reactivates an inactive rate. Error details are absent."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/shipping_rates/update documents `POST /v1/shipping_rates/{id}` with a required ShippingRate ID and a modified rate on success (raw lines 5-7, raw lines 16-23, raw lines 49-72). Optional `active` controls availability for new purchases, and is described as default true. Metadata accepts key or map clearing with empty values. `tax_behavior` is recommended when calculating taxes and lists inclusive, exclusive and unspecified (raw lines 54-68). `fixed_amount` is labeled optional but described as required for fixed_amount type. The `2026-10-28.endive` snippet creates a fixed-rate object for setup, then updates metadata without sending the fixed amount. The non-live response retains the same amount and currency. This leaves amount mutability and the scope of the conditional requirement unresolved, with no invalid-input error details (raw lines 9-23, raw lines 25-47, raw lines 57-72).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/shipping_rates/update under the existing Stripe Checkout Shipping route. The wiki currently describes configured amounts as immutable and directs amount changes to archival and replacement. This capture adds factual update fields and shows the discrepancy among its own optional label, conditional `fixed_amount` wording and metadata-only fixture. Preserve these together without inferring support for changing amount or currency. Keep active default wording scoped and use nested field and metadata links as navigation. The versioned sample does not demonstrate reactivation or amount change (raw lines 9-23, raw lines 25-47, raw lines 54-72)."
+  }
+}

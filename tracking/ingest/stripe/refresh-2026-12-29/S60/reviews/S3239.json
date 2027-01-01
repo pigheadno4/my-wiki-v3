@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3239",
+    "stage": "source",
+    "raw_sha256": "59305bf89b89ca3418853b66fe2cf3f6ad128d5a16d5f5a899c3eeb964fe1b8d",
+    "result_sha256": "7465e282635e95caa6d92696b124835233d72c37be1a6df46b3318a064129369",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3239",
+    "receipt": "b3a339f595d39034c8d3e4c86d3165373e925a1a9e0a02a6278005a1a18a2a8e",
+    "cues": "6aa626624fb16909ceeb6ce9051efe059481189d32750fcc206feb8a12c57594",
+    "findings": [],
+    "seconds": 0.0016550410073250532
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "10959f2cdb46713763be6761ea97c232a4c2ff7ddd97f725d8e24684e4c51b84",
+    "initial": {
+      "attempt": 1,
+      "job": "S3239",
+      "receipt": "b3a339f595d39034c8d3e4c86d3165373e925a1a9e0a02a6278005a1a18a2a8e",
+      "cues": "6aa626624fb16909ceeb6ce9051efe059481189d32750fcc206feb8a12c57594",
+      "findings": [],
+      "seconds": 0.0015386659651994705
+    },
+    "clock": 1820919.658564375
+  },
+  "source/1/input.json": {
+    "job_id": "S3239",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-controls-radar.md",
+    "canonical_url": "https://docs.stripe.com/issuing/controls/radar",
+    "raw_path": "raw/stripe-issuing-controls-radar-2026-12-29.md",
+    "raw_sha256": "59305bf89b89ca3418853b66fe2cf3f6ad128d5a16d5f5a899c3eeb964fe1b8d",
+    "concept": "stripe-issuing",
+    "source_baseline": "0e71fa1cc0bf92d958e9f0758e852a96eac0d35c6d138f45c7dbef6ca2829931",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3239",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Radar controls and authorization signals\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/radar\"\nraw_files:\n  - \"stripe-issuing-controls-radar-2026-12-29.md\"\n  - \"stripe-issuing-controls-radar-2026-11-07.md\"\ntags: [stripe, issuing, radar, fraud-controls, authorizations]\n---\n\n## December 29, 2026 · Radar\n\nStripe recommends using Radar’s `risk_level` to decide which Issuing authorizations to block or challenge. For new users with little history, Stripe recommends starting with `highest`, which it recalibrates to the portfolio’s fraud rates each time it retrains the model.\n\n- Backtest signals against transactions disputed as `fraudulent`. Stripe recommends a representative sample from the last 6 months excluding the last 60 days, since disputes can take weeks to arrive (lines 30–42).\n- For custom models, Stripe recommends combining the numerical `score` with other signals. Action rates for specific traffic can shift after model upgrades, and `risk_level` reduces most of that variation (lines 104–113).\n\nNovember 7, 2026 recommended starting fraud-score cutoffs above 75, 50 or 25 depending on approval and fraud priorities, and described a score of 50 as representing the same risk a year later (lines 30–42, 120–123). December 29, 2026 recommends portfolio-calibrated `risk_level` over fixed cutoffs and qualifies score stability as a best effort in aggregate (lines 30–32, 110–113). The backtest example changed from `high` to `highest`, while the sampling guidance stayed the same (November lines 46–50, December lines 36–40).\n\nEvidence — [[raw/stripe-issuing-controls-radar-2026-12-29|Radar, December 29]] · Use signals for your authorization logic, lines 28–42, and Fraud risk assessment, lines 104–113\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers Radar controls for Issuing. It describes a fee per evaluated authorization, Dashboard enablement and disablement for US accounts, and a Stripe Support access request for other accounts (raw lines 9–26). See [[stripe-issuing#Authorizations and transactions]] for the decision and readback flow and [[source-stripe-radar-issuing#Related Pages|the separate Radar for Issuing evaluation reference]] for its IssuingAuthorizationEvaluation context.\n\n## Evaluation, rules, and verification\n\n- The guide recommends testing fraud signals against historical fraudulent disputes, using representative samples and allowing time for disputes to arrive. It gives illustrative trade-offs between approval and fraud prevention, and uses a sandbox to simulate signal inputs. Its suggested thresholds are portfolio starting points (raw lines 28–52).\n- No-code [[source-stripe-issuing-controls-authorization-rules|Issuing authorization rules]] can block or attempt an SMS challenge before the webhook, and offer historical backtests and effectiveness metrics. Disabling Radar saves existing rules as disabled, removes access to the Rules tab, and removes fraud signals from authorizations (raw lines 73–83, 275–285).\n- The [[source-stripe-issuing-controls-fraud-challenges|fraud challenge flow]] starts with a decline and an attempted SMS, followed by a separate authorization if a cardholder successfully verifies and retries. This Radar guide describes successful verification within 60 minutes as allow-listing the business on that card for seven days for fraud-related declines. That is the dated guide’s card-and-business scope. Other authorization controls retain their own rules (raw lines 58–101).\n\n## Signals and dated schema routes\n\n- Fraud assessment reports Stripe's estimated fraud risk. Merchant dispute risk describes historical disputes for the acquiring merchant across Stripe Issuing activity. Card testing risk assesses suspected testing and includes separate invalid-account and invalid-credential decline-rate inputs. Fraud disputability estimates whether an authorization can be disputed under network rules and has its own categorical output (raw lines 103–252).\n- This product guide uses `risk_level` and `fraud_score` in its threshold and history discussion, and also labels fields `level` and `score` in the fraud-assessment section. The separate [[source-stripe-api-issuing-authorizations-object#November 2025 Clover Issuing fraud risk assessments|November 2025 Clover schema]] scopes the documented field migration to the versioned Radar context. The guide’s merchant example uses `high`, while [[source-stripe-api-issuing-authorizations-object#September 2025 Clover Issuing authorization risk levels|September 2025 Clover readback]] records different replacements for legacy `high` in merchant-dispute and card-testing fields. Treat the guide’s webhook availability and examples as product guidance, with exact availability and field names scoped to the applicable reference (guide raw lines 40–50, 114–123 and 135–229).\n\n## Compromised card warnings\n\nThe guide describes updating the Card’s fraud warning when Stripe suspects compromise. Its `started_at` represents the risk event and a later event can update the warning. Stripe recommends contacting the cardholder, canceling and reissuing a suspected compromised card. See [[source-stripe-api-issuing-cards-object#November 2025 Clover Issuing fraud warnings|the separate Card warning reference]] for dated event and field scope (guide raw lines 254–273).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-radar-2026-12-29|December 29, 2026 · Radar]]\n\n- [[raw/stripe-issuing-controls-radar-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "If you’re a new user without much history to backtest, start by blocking or challenging authorizations with a `risk_level` of `highest`.",
+        "location": "L32"
+      },
+      {
+        "text": "If you do, prefer combining it with other signals over applying a fixed score cutoff.",
+        "location": "L111"
+      },
+      {
+        "text": "We do our best to keep scores stable in aggregate across these updates, but across model upgrades the action rate for a specific type of traffic can shift.",
+        "location": "L113"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3239-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-controls-radar#December 29, 2026 · Radar|Radar]] — December 2026 Radar for Issuing guide on when to block or challenge `highest` fraud-risk authorizations and how to use numerical scores in custom models.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-controls-radar-2026-12-29.md",
+    "raw_sha256": "59305bf89b89ca3418853b66fe2cf3f6ad128d5a16d5f5a899c3eeb964fe1b8d",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3239",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November caption at line 171 remains accurate for its dated scope. Both captures support the source and standalone answers, including access conditions, challenge outcomes and disablement effects. November lines 30–42 and 120–123 and December lines 30–32 and 110–113 establish the revised risk guidance and score stability qualification. The answers distinguish the changed example from unchanged sampling advice. All three quotes match their current locators. The reciprocal caption and destination are supported. Independent review found no material omissions or conflicts, consistent with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3239-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:16:19+00:00",
+    "job": "S3239",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0447e1ed0ae06bcdd415045d2f77a18a01c47bbceab078b28b7a40d1c5760898",
+    "deadline": 165,
+    "bytes": 80547,
+    "thread_sha256": "8cf064990d88609b9ae7f2f1061c137c40a27b9ebc9f2ee2de2adc2ca9e4b659",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26478,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 261,
+      "reasoning_output_tokens": 70
+    },
+    "end": "2026-12-30T11:16:33+00:00",
+    "elapsed": 14.474245790857822,
+    "answer": "239b834df05c003bd64e7ba37790e91d397cd55fc021dec5dab4fd08321cc430"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:19+00:00",
+    "job": "S3239",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0447e1ed0ae06bcdd415045d2f77a18a01c47bbceab078b28b7a40d1c5760898",
+    "deadline": 165,
+    "bytes": 80547,
+    "thread_sha256": "8cf064990d88609b9ae7f2f1061c137c40a27b9ebc9f2ee2de2adc2ca9e4b659",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26478,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 261,
+      "reasoning_output_tokens": 70
+    },
+    "end": "2026-12-30T11:16:33+00:00",
+    "elapsed": 14.474245790857822,
+    "answer": "239b834df05c003bd64e7ba37790e91d397cd55fc021dec5dab4fd08321cc430"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3239",
+    "attempt": 1,
+    "at": "2026-12-30T11:16:33+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "70cb587c28bc3042ffc48dfbcd404eae55f38eeb61645b2a26ce97b1e7a17853",
+    "review": "239b834df05c003bd64e7ba37790e91d397cd55fc021dec5dab4fd08321cc430",
+    "reason": "Topic clear. The existing November caption at line 171 remains accurate for its dated scope. Both captures support the source and standalone answers, including access conditions, challenge outcomes and disablement effects. November lines 30–42 and 120–123 and December lines 30–32 and 110–113 establish the revised risk guidance and score stability qualification. The answers distinguish the changed example from unchanged sampling advice. All three quotes match their current locators. The reciprocal caption and destination are supported. Independent review found no material omissions or conflicts, consistent with the local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 32,
+        "text": "If you’re a new user without much history to backtest, start by blocking or challenging authorizations with a `risk_level` of `highest`."
+      },
+      {
+        "line": 111,
+        "text": "If you do, prefer combining it with other signals over applying a fixed score cutoff."
+      },
+      {
+        "line": 113,
+        "text": "We do our best to keep scores stable in aggregate across these updates, but across model upgrades the action rate for a specific type of traffic can shift."
+      }
+    ],
+    "summary": "Stripe recommends using Radar’s `risk_level` to decide which Issuing authorizations to block or challenge. For new users with little history, Stripe recommends starting with `highest`, which it recalibrates to the portfolio’s fraud rates each time it retrains the model.",
+    "details": "- Backtest signals against transactions disputed as `fraudulent`. Stripe recommends a representative sample from the last 6 months excluding the last 60 days, since disputes can take weeks to arrive (lines 30–42).\n- For custom models, Stripe recommends combining the numerical `score` with other signals. Action rates for specific traffic can shift after model upgrades, and `risk_level` reduces most of that variation (lines 104–113).",
+    "change": "November 7, 2026 recommended starting fraud-score cutoffs above 75, 50 or 25 depending on approval and fraud priorities, and described a score of 50 as representing the same risk a year later (lines 30–42, 120–123). December 29, 2026 recommends portfolio-calibrated `risk_level` over fixed cutoffs and qualifies score stability as a best effort in aggregate (lines 30–32, 110–113). The backtest example changed from `high` to `highest`, while the sampling guidance stayed the same (November lines 46–50, December lines 36–40).",
+    "locator": "Use signals for your authorization logic, lines 28–42, and Fraud risk assessment, lines 104–113",
+    "caption": "December 2026 Radar for Issuing guide on when to block or challenge `highest` fraud-risk authorizations and how to use numerical scores in custom models.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide says US account admins can enable Radar in Issuing Dashboard settings. Other accounts must request access through Stripe Support. Stripe charges per authorization evaluated (lines 22–26). With Radar enabled, you can configure rules that run before your webhook, if any. If you have little history, Stripe recommends starting by blocking or challenging Issuing authorizations with fraud `risk_level` of `highest` (lines 30–32, 265–275). A challenge declines the initial authorization and attempts SMS verification. With fraud challenges enabled, Stripe automatically triggers verification for authorizations it considers high risk. If the cardholder successfully verifies within 60 minutes, they can retry, and that business is allow-listed on that card for 7 days against fraud-related declines only (lines 56–59, 81–89). Disabling Radar saves rules as disabled, removes Rules tab access and stops authorization fraud signals (line 275).",
+      "On November 7, 2026, Stripe suggested blocking Issuing authorizations with fraud scores above 75 to favor approvals, above 50 for balance or above 25 to favor fraud prevention. It described a score of 50 as carrying the same risk a year later (lines 30–42, 120–123). On December 29, 2026, Stripe recommends using `risk_level`, starting with blocking or challenging `highest` when history is limited. Stripe recalibrates that level to portfolio fraud rates on each retrain. Numerical scores remain available for custom models, preferably combined with other signals. Stripe aims for aggregate score stability but warns that action rates for particular traffic can shift (lines 30–32, 110–113). Both guides recommend backtesting against fraudulent disputes using the last 6 months excluding the last 60 days. The 90-day example changed from `high` to `highest` without imposing a required threshold or sampling period (November lines 46–52, December lines 36–42)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:15:44+00:00",
+    "job": "S3239",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e7166891ae91ff8c1f12f2845884437cc2619a7308217b3f5e638f42e732f903",
+    "deadline": 165,
+    "bytes": 72362,
+    "thread_sha256": "5d008060185a56123b3ad78f061221663fc90dde9203bc56220c3f2d0c500f47",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24481,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 866,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:18+00:00",
+    "elapsed": 33.78654833394103,
+    "answer": "10959f2cdb46713763be6761ea97c232a4c2ff7ddd97f725d8e24684e4c51b84"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:15:44+00:00",
+    "job": "S3239",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e7166891ae91ff8c1f12f2845884437cc2619a7308217b3f5e638f42e732f903",
+    "deadline": 165,
+    "bytes": 72362,
+    "thread_sha256": "5d008060185a56123b3ad78f061221663fc90dde9203bc56220c3f2d0c500f47",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24481,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 866,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:18+00:00",
+    "elapsed": 33.78654833394103,
+    "answer": "10959f2cdb46713763be6761ea97c232a4c2ff7ddd97f725d8e24684e4c51b84"
+  },
+  "source/approved.json": {
+    "job": "S3239",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3239",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Radar controls and authorization signals\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/radar\"\nraw_files:\n  - \"stripe-issuing-controls-radar-2026-12-29.md\"\n  - \"stripe-issuing-controls-radar-2026-11-07.md\"\ntags: [stripe, issuing, radar, fraud-controls, authorizations]\n---\n\n## December 29, 2026 · Radar\n\nStripe recommends using Radar’s `risk_level` to decide which Issuing authorizations to block or challenge. For new users with little history, Stripe recommends starting with `highest`, which it recalibrates to the portfolio’s fraud rates each time it retrains the model.\n\n- Backtest signals against transactions disputed as `fraudulent`. Stripe recommends a representative sample from the last 6 months excluding the last 60 days, since disputes can take weeks to arrive (lines 30–42).\n- For custom models, Stripe recommends combining the numerical `score` with other signals. Action rates for specific traffic can shift after model upgrades, and `risk_level` reduces most of that variation (lines 104–113).\n\nNovember 7, 2026 recommended starting fraud-score cutoffs above 75, 50 or 25 depending on approval and fraud priorities, and described a score of 50 as representing the same risk a year later (lines 30–42, 120–123). December 29, 2026 recommends portfolio-calibrated `risk_level` over fixed cutoffs and qualifies score stability as a best effort in aggregate (lines 30–32, 110–113). The backtest example changed from `high` to `highest`, while the sampling guidance stayed the same (November lines 46–50, December lines 36–40).\n\nEvidence — [[raw/stripe-issuing-controls-radar-2026-12-29|Radar, December 29]] · Use signals for your authorization logic, lines 28–42, and Fraud risk assessment, lines 104–113\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers Radar controls for Issuing. It describes a fee per evaluated authorization, Dashboard enablement and disablement for US accounts, and a Stripe Support access request for other accounts (raw lines 9–26). See [[stripe-issuing#Authorizations and transactions]] for the decision and readback flow and [[source-stripe-radar-issuing#Related Pages|the separate Radar for Issuing evaluation reference]] for its IssuingAuthorizationEvaluation context.\n\n## Evaluation, rules, and verification\n\n- The guide recommends testing fraud signals against historical fraudulent disputes, using representative samples and allowing time for disputes to arrive. It gives illustrative trade-offs between approval and fraud prevention, and uses a sandbox to simulate signal inputs. Its suggested thresholds are portfolio starting points (raw lines 28–52).\n- No-code [[source-stripe-issuing-controls-authorization-rules|Issuing authorization rules]] can block or attempt an SMS challenge before the webhook, and offer historical backtests and effectiveness metrics. Disabling Radar saves existing rules as disabled, removes access to the Rules tab, and removes fraud signals from authorizations (raw lines 73–83, 275–285).\n- The [[source-stripe-issuing-controls-fraud-challenges|fraud challenge flow]] starts with a decline and an attempted SMS, followed by a separate authorization if a cardholder successfully verifies and retries. This Radar guide describes successful verification within 60 minutes as allow-listing the business on that card for seven days for fraud-related declines. That is the dated guide’s card-and-business scope. Other authorization controls retain their own rules (raw lines 58–101).\n\n## Signals and dated schema routes\n\n- Fraud assessment reports Stripe's estimated fraud risk. Merchant dispute risk describes historical disputes for the acquiring merchant across Stripe Issuing activity. Card testing risk assesses suspected testing and includes separate invalid-account and invalid-credential decline-rate inputs. Fraud disputability estimates whether an authorization can be disputed under network rules and has its own categorical output (raw lines 103–252).\n- This product guide uses `risk_level` and `fraud_score` in its threshold and history discussion, and also labels fields `level` and `score` in the fraud-assessment section. The separate [[source-stripe-api-issuing-authorizations-object#November 2025 Clover Issuing fraud risk assessments|November 2025 Clover schema]] scopes the documented field migration to the versioned Radar context. The guide’s merchant example uses `high`, while [[source-stripe-api-issuing-authorizations-object#September 2025 Clover Issuing authorization risk levels|September 2025 Clover readback]] records different replacements for legacy `high` in merchant-dispute and card-testing fields. Treat the guide’s webhook availability and examples as product guidance, with exact availability and field names scoped to the applicable reference (guide raw lines 40–50, 114–123 and 135–229).\n\n## Compromised card warnings\n\nThe guide describes updating the Card’s fraud warning when Stripe suspects compromise. Its `started_at` represents the risk event and a later event can update the warning. Stripe recommends contacting the cardholder, canceling and reissuing a suspected compromised card. See [[source-stripe-api-issuing-cards-object#November 2025 Clover Issuing fraud warnings|the separate Card warning reference]] for dated event and field scope (guide raw lines 254–273).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-radar-2026-12-29|December 29, 2026 · Radar]]\n\n- [[raw/stripe-issuing-controls-radar-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "If you’re a new user without much history to backtest, start by blocking or challenging authorizations with a `risk_level` of `highest`.",
+          "location": "L32"
+        },
+        {
+          "text": "If you do, prefer combining it with other signals over applying a fixed score cutoff.",
+          "location": "L111"
+        },
+        {
+          "text": "We do our best to keep scores stable in aggregate across these updates, but across model upgrades the action rate for a specific type of traffic can shift.",
+          "location": "L113"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3239-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-controls-radar#December 29, 2026 · Radar|Radar]] — December 2026 Radar for Issuing guide on when to block or challenge `highest` fraud-risk authorizations and how to use numerical scores in custom models.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-controls-radar-2026-12-29.md",
+      "raw_sha256": "59305bf89b89ca3418853b66fe2cf3f6ad128d5a16d5f5a899c3eeb964fe1b8d",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 32,
+          "text": "If you’re a new user without much history to backtest, start by blocking or challenging authorizations with a `risk_level` of `highest`."
+        },
+        {
+          "line": 111,
+          "text": "If you do, prefer combining it with other signals over applying a fixed score cutoff."
+        },
+        {
+          "line": 113,
+          "text": "We do our best to keep scores stable in aggregate across these updates, but across model upgrades the action rate for a specific type of traffic can shift."
+        }
+      ],
+      "summary": "Stripe recommends using Radar’s `risk_level` to decide which Issuing authorizations to block or challenge. For new users with little history, Stripe recommends starting with `highest`, which it recalibrates to the portfolio’s fraud rates each time it retrains the model.",
+      "details": "- Backtest signals against transactions disputed as `fraudulent`. Stripe recommends a representative sample from the last 6 months excluding the last 60 days, since disputes can take weeks to arrive (lines 30–42).\n- For custom models, Stripe recommends combining the numerical `score` with other signals. Action rates for specific traffic can shift after model upgrades, and `risk_level` reduces most of that variation (lines 104–113).",
+      "change": "November 7, 2026 recommended starting fraud-score cutoffs above 75, 50 or 25 depending on approval and fraud priorities, and described a score of 50 as representing the same risk a year later (lines 30–42, 120–123). December 29, 2026 recommends portfolio-calibrated `risk_level` over fixed cutoffs and qualifies score stability as a best effort in aggregate (lines 30–32, 110–113). The backtest example changed from `high` to `highest`, while the sampling guidance stayed the same (November lines 46–50, December lines 36–40).",
+      "locator": "Use signals for your authorization logic, lines 28–42, and Fraud risk assessment, lines 104–113",
+      "caption": "December 2026 Radar for Issuing guide on when to block or challenge `highest` fraud-risk authorizations and how to use numerical scores in custom models.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide says US account admins can enable Radar in Issuing Dashboard settings. Other accounts must request access through Stripe Support. Stripe charges per authorization evaluated (lines 22–26). With Radar enabled, you can configure rules that run before your webhook, if any. If you have little history, Stripe recommends starting by blocking or challenging Issuing authorizations with fraud `risk_level` of `highest` (lines 30–32, 265–275). A challenge declines the initial authorization and attempts SMS verification. With fraud challenges enabled, Stripe automatically triggers verification for authorizations it considers high risk. If the cardholder successfully verifies within 60 minutes, they can retry, and that business is allow-listed on that card for 7 days against fraud-related declines only (lines 56–59, 81–89). Disabling Radar saves rules as disabled, removes Rules tab access and stops authorization fraud signals (line 275).",
+        "On November 7, 2026, Stripe suggested blocking Issuing authorizations with fraud scores above 75 to favor approvals, above 50 for balance or above 25 to favor fraud prevention. It described a score of 50 as carrying the same risk a year later (lines 30–42, 120–123). On December 29, 2026, Stripe recommends using `risk_level`, starting with blocking or challenging `highest` when history is limited. Stripe recalibrates that level to portfolio fraud rates on each retrain. Numerical scores remain available for custom models, preferably combined with other signals. Stripe aims for aggregate score stability but warns that action rates for particular traffic can shift (lines 30–32, 110–113). Both guides recommend backtesting against fraudulent disputes using the last 6 months excluding the last 60 days. The 90-day example changed from `high` to `highest` without imposing a required threshold or sampling period (November lines 46–52, December lines 36–42)."
+      ]
+    },
+    "review": {
+      "job_id": "S3239",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November caption at line 171 remains accurate for its dated scope. Both captures support the source and standalone answers, including access conditions, challenge outcomes and disablement effects. November lines 30–42 and 120–123 and December lines 30–32 and 110–113 establish the revised risk guidance and score stability qualification. The answers distinguish the changed example from unchanged sampling advice. All three quotes match their current locators. The reciprocal caption and destination are supported. Independent review found no material omissions or conflicts, consistent with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3239-route"
+      ]
+    },
+    "review_sha256": "239b834df05c003bd64e7ba37790e91d397cd55fc021dec5dab4fd08321cc430",
+    "worker_sha256": "10959f2cdb46713763be6761ea97c232a4c2ff7ddd97f725d8e24684e4c51b84",
+    "baseline": "0e71fa1cc0bf92d958e9f0758e852a96eac0d35c6d138f45c7dbef6ca2829931"
+  }
+}

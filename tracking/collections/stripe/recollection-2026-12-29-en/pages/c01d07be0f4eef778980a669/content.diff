@@ -1,0 +1,285 @@
+--- raw/stripe-billing-subscriptions-trials-2026-11-07.md
++++ raw/stripe-billing-subscriptions-trials-2026-12-29.md
+@@ -3,23 +3,31 @@
+ Offer free or paid trials for items in a subscription.
+ ![](https://b.stripecdn.com/docs-statics-srv/assets/trial-offer.2128af954f90482fce40e29d1604a01b.png)
+ 
+-Use the [Trial Offer](https://docs.stripe.com/api/product-catalog/trial-offer.md?api-version=2026-09-30.endive) API to manage both free and paid introductory periods for your [subscriptions](https://docs.stripe.com/subscriptions.md) with a single API integration. Trial offers enable you to qualify high-intent leads, reduce trial abuse, and provide discounted rates to your customers for a limited duration (for example, 1 USD for the first week of an offer).
++Use the [Dashboard](https://dashboard.stripe.com/products) or the [Trial Offer API](https://docs.stripe.com/api/product-catalog/trial-offer.md?api-version=2026-09-30.endive) to manage both free and paid introductory periods for your [subscriptions](https://docs.stripe.com/subscriptions.md). Trial offers enable you to qualify high-intent leads, reduce trial abuse, and provide discounted rates to your customers for a limited duration (for example, 1 USD for the first week of an offer).
+ 
+ ## Use cases
+ 
+-With trial offers, you can run promotional pricing and product offering experiments directly in Stripe. Common use cases for trial offers include:
++Discounted and free trials describe pricing, while upgrade trials describe temporary access to premium features. Common use cases include:
+ 
+ | Use case | Description |
+ | --- | --- |
+-| **Discounted trials** | To improve trial-to-paid conversion and generate revenue, you can set up discounted trials. For example, you offer a reduced introductory price of 4 USD for 4 weeks or a free 7-day trial. |
+-| **Free trials** | To offer a free trial subscription, include a 0 USD item in the subscription. |
+-| **Upgrade trials** | To upsell premium features, you can configure upgrade trials. For example, you offer a customer on a basic plan a 7-day trial to access premium features at the basic rate. Then, when the trial ends, you automatically convert them to the premium rate. |
++| **Discounted trials** | Offer a paid introductory period with a trial price greater than 0 USD and lower than the regular price, without requiring a coupon. For example, offer 4 USD for the first 4 weeks, then automatically transition to the regular price. |
++| **Free trials** | Set a subscription item’s trial price to 0 USD for a limited duration. For example, offer a free 7-day trial, then automatically transition the item to the post-trial price you configure. |
++| **Upgrade trials** | Give an existing basic-plan customer temporary access to premium features at the basic rate, then automatically transition to the premium rate. For example, offer a 7-day upgrade trial. |
+ | **Item-level trials** | To sell add-ons, AI packs, and other feature bundles, you can set up item-level trials. You can offer customers a trial for a single line item in a subscription while billing other items at their regular price. |
+ 
+ ## Before you begin
+ 
+ - Your integration must use [2026-09-30.endive](https://docs.stripe.com/changelog.md#2026-09-30.endive) or later. Specify this [Stripe version](https://docs.stripe.com/api/versioning.md) in your request header.
+ - To use trial offers, you must create new subscriptions with the billing mode set to [flexible](https://docs.stripe.com/billing/subscriptions/billing-mode.md#create-a-new-subscription-with-flexible-billing-mode), or update existing subscriptions that use `classic` billing mode to use `flexible` instead.
++
++## How trial offers work
++
++A trial offer applies a free or discounted recurring price to a subscription item for a limited time. When you create a trial offer, specify the trial price, trial duration, and price to use after the trial. When the trial ends, the subscription item automatically switches to the post-trial price.
++
++> You need two recurring Price objects to create a trial offer: one for the trial period and one for the post-trial period.
++
++Trial offers don’t replace [products or prices](https://docs.stripe.com/products-prices/how-products-and-prices-work.md). A `Trial Offer` is a separate object that temporarily applies a free or discounted price to a [Subscription item](https://docs.stripe.com/api/subscription_items.md). The item’s [price](https://docs.stripe.com/api/subscription_items/object.md#subscription_item_object-price) is the trial price while the offer is active and the post-trial price after it ends.
+ 
+ ### Limitations
+ 
+@@ -30,39 +38,34 @@
+   - [Checkout Sessions](https://docs.stripe.com/payments/subscriptions.md) integrations outside of [private preview](https://docs.stripe.com/payments/checkout/trial-offers.md). Invited accounts can use trial offers with Stripe-hosted Checkout with flexible billing mode.
+   - [Pricing tables](https://docs.stripe.com/payments/checkout/pricing-table.md)
+   - [Payment Links](https://docs.stripe.com/payment-links.md)
+-  - [Elements with Checkout Sessions](https://docs.stripe.com/payments/elements.md)
++  - [Elements with Checkout Sessions](https://docs.stripe.com/payments/quickstart.md)
+ 
+ - You can’t use trial offers and the legacy `trial_end` parameter together. We recommend using the Trial Offer API to configure discounted trials and free trials. To choose between a trial offer and a subscription free trial period, [compare free trial periods and trial offers](https://docs.stripe.com/billing/subscriptions/trials/compare.md).
+ 
+ **Dashboard limitations**
+ 
+ - Trial offers with subscription schedules are in public preview and aren’t supported in the Dashboard. Use the API to manage them.
+-- You can use the customer portal to view and cancel trial offers. You can also reactivate subscriptions with trial offers. You can’t update, pause, or resume subscriptions with trial offers.
++
++**Customer portal limitations**
++
++- While a trial offer is active on a subscription, customers can’t update, pause, or resume the subscription in the [customer portal](https://docs.stripe.com/customer-management.md). Customers can view and cancel subscriptions with trial offers, and reactivate subscriptions scheduled to cancel.
+ 
+ **Billing and analytics limitations**
+ 
+ - Trial offers apply to recurring subscription items only. Non-recurring items aren’t eligible for paid trials or discounted trial pricing.
+ - You can’t modify the trial length after you create the subscription or schedule trial extensions and reductions.
+ - You must make the post-trial price different from any price already on the subscription.
+-- Stripe removes the trial offer from the subscription after the trial ends.
+-- There’s no native way to schedule deletion of a single subscription item when its trial ends.
++- When a trial offer ends, Stripe removes the offer, not the subscription item. The item uses its configured post-trial price. Removing the offer doesn’t cancel the subscription.
++- Trial offers don’t schedule item deletion. To remove an item at trial end, use [subscription schedules](https://docs.stripe.com/billing/subscriptions/trials.md#add-a-trial-offer-to-a-subscription-schedule) to start a phase that omits it and retains the other items. Trial offers with schedules are API-only, in public preview, and require timestamp trial offers.
+ - In [Billing Analytics](https://docs.stripe.com/billing/subscriptions/analytics.md), trial offer items don’t contribute to MRR while they’re in a trial period. Other items on the same subscription continue to contribute to MRR.
+ 
+-## How trial offers work
+-
+-A subscription charges a customer for a product, at the specified price, on a recurring basis. When you create a trial offer, you specify a trial price and a duration of the trial for a product. When the trial ends, the subscription automatically transitions to the regular price or another price you configure.
+-
+-> You need two separate recurring Price objects to create a trial offer—one for the trial period and one for the post-trial period.
+-
+-Trial offers don’t replace [products or prices](https://docs.stripe.com/products-prices/how-products-and-prices-work.md). `Trial Offer` is a separate object that attaches a discounted or free price to a [Subscription item](https://docs.stripe.com/api/subscription_items.md) for a limited time. The item’s [price](https://docs.stripe.com/api/subscription_items/object.md?#subscription_item_object-price) is the trial price while the trial is active and the transition price after it ends.
+-
+ ## Create a trial offer
+ 
+ #### Dashboard
+ 
+ To create a trial offer in the Dashboard:
+ 
+-1. Go to the [Products](https://dashboard.stripe.com/products) page.
++1. Go to the [Product catalog](https://dashboard.stripe.com/products) page.
+ 2. Click a product to open the product details page.
+ 3. In the **Trials** section, click the plus symbol (+).
+ 4. Fill in the **Create trial** dialog with the trial price, duration, and end behavior.
+@@ -91,10 +94,10 @@
+ curl https://api.stripe.com/v1/product_catalog/trial_offers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d price=price_trial \
++  -d "price={{TRIAL_PRICE_ID}}" \
+   -d "duration[relative][iterations]=1" \
+   -d "duration[type]=relative" \
+-  -d "end_behavior[transition][price]=price_regular"
++  -d "end_behavior[transition][price]={{REGULAR_PRICE_ID}}"
+ ```
+ 
+ ### Create a trial offer with a timestamp duration
+@@ -105,12 +108,12 @@
+ curl https://api.stripe.com/v1/product_catalog/trial_offers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-03-25.preview" \
+-  -d price=price_trial \
++  -d "price={{TRIAL_PRICE_ID}}" \
+   -d "duration[type]=timestamp" \
+-  -d "end_behavior[transition][price]=price_regular"
+-```
+-
+-To archive a trial offer and prevent it from being used on new subscriptions, [set `active` to `false`](https://docs.stripe.com/api/product-catalog/trial-offer/update.md?api-version=2026-09-30.endive). Set it to `true` to unarchive it.
++  -d "end_behavior[transition][price]={{REGULAR_PRICE_ID}}"
++```
++
++To archive a trial offer and prevent it from being used on new subscriptions, set [active](https://docs.stripe.com/api/product-catalog/trial-offer/update.md?api-version=2026-09-30.endive) to `false`. Set it to `true` to unarchive it.
+ 
+ ## Attach a trial offer to a new subscription
+ 
+@@ -133,9 +136,9 @@
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "billing_mode[type]=flexible" \
+-  -d "items[0][current_trial][trial_offer]=to_123" \
++  -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}" \
+   -d "items[0][quantity]=1"
+ ```
+ 
+@@ -147,7 +150,7 @@
+   -H "Stripe-Version: 2026-09-30.endive" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "billing_mode[type]=flexible" \
+-  -d "items[0][current_trial][trial_offer]=to_123" \
++  -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}" \
+   -d "items[0][quantity]=1"
+ ```
+ 
+@@ -172,7 +175,7 @@
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d "items[0][current_trial][trial_offer]=to_123"
++  -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}"
+ ```
+ 
+ ### Add a trial offer to a subscription with existing items
+@@ -194,8 +197,8 @@
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d "items[0][id]={{SUBSCRIPTIONITEM_ID}}" \
+-  -d "items[1][current_trial][trial_offer]=to_123" \
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
++  -d "items[1][current_trial][trial_offer]={{TRIAL_OFFER_ID}}" \
+   -d "items[1][quantity]=1"
+ ```
+ 
+@@ -207,8 +210,8 @@
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d "items[0][id]={{SUBSCRIPTIONITEM_ID}}" \
+-  -d "items[0][current_trial][trial_offer]=to_123"
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
++  -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}"
+ ```
+ 
+ ### Change the item quantity for a trial offer
+@@ -230,7 +233,7 @@
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d "items[0][id]={{SUBSCRIPTIONITEM_ID}}" \
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
+   -d "items[0][quantity]=2"
+ ```
+ 
+@@ -244,9 +247,9 @@
+ curl https://api.stripe.com/v1/product_catalog/trial_offers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-03-25.preview" \
+-  -d price=price_trial \
++  -d "price={{TRIAL_PRICE_ID}}" \
+   -d "duration[type]=timestamp" \
+-  -d "end_behavior[transition][price]=price_regular"
++  -d "end_behavior[transition][price]={{REGULAR_PRICE_ID}}"
+ ```
+ 
+ Next, use [phases.items.trial_offer](https://docs.stripe.com/api/subscription_schedules/create.md?api-version=2026-03-25.preview#create_subscription_schedule-phases-items-trial_offer) to attach the trial offer to the schedule [phase](https://docs.stripe.com/api/subscription_schedules/create.md?api-version=2026-03-25.preview#create_subscription_schedule-phases) of the subscription schedule:
+@@ -257,9 +260,9 @@
+ curl https://api.stripe.com/v1/subscription_schedules \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-03-25.preview" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d start_date=1610403705 \
+-  -d "phases[0][items][0][trial_offer]=to_123" \
++  -d "phases[0][items][0][trial_offer]={{TRIAL_OFFER_ID}}" \
+   -d "phases[0][end_date]=1610403706"
+ ```
+ 
+@@ -271,7 +274,7 @@
+   -H "Stripe-Version: 2026-03-25.preview" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d start_date=1610403705 \
+-  -d "phases[0][items][0][trial_offer]=to_123" \
++  -d "phases[0][items][0][trial_offer]={{TRIAL_OFFER_ID}}" \
+   -d "phases[0][end_date]=1610403706"
+ ```
+ 
+@@ -314,8 +317,8 @@
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d "items[0][current_trial][trial_offer]=to_123" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}" \
+   -d "items[0][quantity]=1" \
+   -d cancel_at=1610403706
+ ```
+@@ -327,7 +330,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "items[0][current_trial][trial_offer]=to_123" \
++  -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}" \
+   -d "items[0][quantity]=1" \
+   -d cancel_at=1610403706
+ ```
+@@ -348,7 +351,7 @@
+   -d unit_amount=1 \
+   -d "recurring[interval]=week" \
+   -d "recurring[usage_type]=metered" \
+-  -d "recurring[meter]=mtr_123" \
++  -d "recurring[meter]={{METER_ID}}" \
+   -d "product_data[name]=Trial Period Price"
+ ```
+ 
+@@ -358,10 +361,10 @@
+ curl https://api.stripe.com/v1/product_catalog/trial_offers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d price=price_trial \
++  -d "price={{TRIAL_PRICE_ID}}" \
+   -d "duration[relative][iterations]=1" \
+   -d "duration[type]=relative" \
+-  -d "end_behavior[transition][price]=price_regular"
++  -d "end_behavior[transition][price]={{REGULAR_PRICE_ID}}"
+ ```
+ 
+ ## Additional considerations
+@@ -410,9 +413,9 @@
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.endive" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}" \
+-  -d "trial_settings[end_behavior][billing_cycle_anchor]=unchanged"
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}" \
++  -d "trial_settings[end_behavior][billing_cycle_anchor]=now"
+ ```
+ 
+ #### Customer v1
+@@ -423,7 +426,7 @@
+   -H "Stripe-Version: 2026-09-30.endive" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][current_trial][trial_offer]={{TRIAL_OFFER_ID}}" \
+-  -d "trial_settings[end_behavior][billing_cycle_anchor]=unchanged"
++  -d "trial_settings[end_behavior][billing_cycle_anchor]=now"
+ ```
+ 
+ ### Missing payment method behavior
+@@ -442,7 +445,7 @@
+ 
+ ## See also
+ 
+-- [Products and prices](https://docs.stripe.com/products-prices/overview.md)
++- [Products and prices](https://docs.stripe.com/products-prices.md)
+ - [Prices](https://docs.stripe.com/api.md#prices)
+ - [Subscriptions](https://docs.stripe.com/api.md#subscriptions)
+ - [Managing subscription billing periods](https://docs.stripe.com/billing/subscriptions/billing-cycle.md)

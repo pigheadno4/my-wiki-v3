@@ -1,0 +1,72 @@
+{
+  "job_id": "connect-platform-pricing-tools-pricing-groups",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/platform-pricing-tools/pricing-groups",
+  "raw_path": "raw/stripe-connect-platform-pricing-tools-pricing-groups-2026-11-07.md",
+  "raw_sha256": "b8ac2790d38dded7239462dcc9dc8fb12296d8a0d5f44d67fe076a3dfa33f9f1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 162
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can create up to 50 groups across all pricing schemes.",
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-groups-2026-11-07.md:13"
+    },
+    {
+      "text": "You can enable only one pricing scheme to a connected account.",
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-groups-2026-11-07.md:17"
+    },
+    {
+      "text": "Recent group assignment changes take up to 24 hours to reflect in CSV exports.",
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-groups-2026-11-07.md:38"
+    },
+    {
+      "text": "The Accounts v2 API doesn’t support pricing groups.",
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-groups-2026-11-07.md:62"
+    },
+    {
+      "text": "Deleting a pricing group that you still reference in your API calls can break your integration.",
+      "location": "raw/stripe-connect-platform-pricing-tools-pricing-groups-2026-11-07.md:150"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 2806,4343,4436",
+      "finding": "Indexes legacy Account group history and Connect pricing-related guides."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-object.md",
+      "scope": "lines 126–130",
+      "finding": "Covers Acacia accounts v1 group assignment and readback without nested membership schema."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-cost-passthrough.md",
+      "scope": "lines 16–22",
+      "finding": "Separate cost pricing context."
+    }
+  ],
+  "findings": [
+    "Group and scheme limits count over different scopes, and one pricing scheme can be enabled for a connected account in this guide.",
+    "Dashboard CSV and Accounts v1 API assignment take effect immediately. The UI count and CSV export have different lag.",
+    "Unassignment preserves the group and moves it to the default scheme. Deletion removes the group and moves accounts to the default scheme’s group, risking stale API references."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing historical Account assignment material does not cover November nested inputs or the Dashboard lifecycle and timing.",
+  "proposed_routing": "Propose a dated wiki/sources/source-stripe-connect-platform-pricing-tools-pricing-groups.md source linked from wiki/stripe-index.md#Connect guides and wiki/sources/source-stripe-api-accounts-object.md#October 2024 Acacia Account pricing groups.",
+  "uncertainties": [
+    "No verified enablement, fee calculation, account eligibility, import outcome, rejection shape or precise v2 interoperability beyond dated no-support statement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/platform-pricing-tools/pricing-groups The November 7, 2026 Connect guide uses groups to assign pricing schemes in bulk and points to an override for an individual account. It allows 50 groups across all schemes and 50 schemes per product, potentially assigned to one or more eligible groups, with only one scheme enabled for a connected account. Create or reassign groups in the scheme and confirm Save and enable (raw lines 5-29). Use Dashboard CSV with `connected_account` and `account_group` columns or the API for immediate membership changes. UI counts can take a few minutes, and CSV exports take up to 24 hours to reflect changes. The CSV validation reports the count of platform accounts omitted (raw lines 31-52). Take the `acctgrp_...` ID from Dashboard. Pricing group APIs are Accounts v1 only in this guide. Set `groups.payments_pricing` when creating or updating the account and expand `groups` to read membership. An eligible unspecified account goes to the default group; a null `payments_pricing` readback indicates an individual pricing override. The create text links Update, but the example uses `/v1/accounts` (raw lines 54-134). Unassignment keeps the existing group and members but sends the group to the default scheme. Dashboard-only deletion moves the members to the default scheme's group and can break calls that still reference the deleted ID. Use per-scheme or platform-level CSV exports for membership inspection (raw lines 136-162). No actual group assignment, pricing outcome or runtime error is shown.",
+    "Q2": "https://docs.stripe.com/connect/platform-pricing-tools/pricing-groups Recommend `source_required` at `wiki/sources/source-stripe-connect-platform-pricing-tools-pricing-groups.md`, linked from `wiki/stripe-index.md#Connect guides` and `wiki/sources/source-stripe-api-accounts-object.md#October 2024 Acacia Account pricing groups` (lines 126-130). The existing Acacia anchor covers the pricing `groups` assignment/readback family. This November capture adds `groups.payments_pricing`, readback/default/override rules, separate Dashboard CSV timing and the group deletion/unassignment semantics (raw lines 31-52,54-162). Links to eligibility, pricing schemes and APIs navigate to additional detail. Preserve limits at the proper group and per-product scheme scopes, account-level enablement, exact v1 versus v2 roles, default versus null, and the separate UI and export lag. Preserve the Create example’s endpoint versus the prose link, deletion warning and absence of account-specific pricing or eligibility evidence (raw lines 9-29,33-38,60-101,115-162)."
+  }
+}

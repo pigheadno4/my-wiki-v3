@@ -1,0 +1,94 @@
+{
+  "job_id": "issuing-consumer-prepaid-debit-cards",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Consumer prepaid debit cards\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/consumer-prepaid-debit-cards\"\nraw_files:\n  - \"stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md\"\ntags: [stripe, issuing, consumer-prepaid, accounts-v2, money-management-v2]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture introduces consumer prepaid debit cards and points interested platforms to early-access sales. It describes a platform v2 FinancialAccount, each consumer’s connected account and Cardholder, and cards attached to the consumer’s v2 FinancialAccount. Platforms with access have the platform FinancialAccount created automatically, and its balance is separate from Payments. The guide describes rewards, disbursements, white-label cards, and existing-wallet use cases (raw lines 5–16, 18–58).\n\n## Platform funding and consumer account setup\n\n- Retrieve the platform FinancialAccount ID and create a US-bank FinancialAddress for funding credentials. The guide describes retrieving the routing and account numbers for external-bank funding, with availability potentially taking one business day depending on the source. It separately illustrates an ACH pull into the platform account under [[stripe-money-management-v2#Inbound Transfers]]. The dated prose links the Financial Accounts API, while the example uses a v2 Money Management path (raw lines 50–99 and 420–446).\n- The consumer onboarding guide uses Accounts v2 and mentions projections for existing v1 Accounts. It calls the requested roles `storage`, `card_creator`, and `recipient` in prose. The Accounts v2 Create fixture calls the first configuration `storer`, and the later consumer FinancialAccount uses the distinct `storage` type. Record acceptance in Accounts v2 `attestations` and attach the default v1 Issuing Program with a connected-account `Stripe-Account` header (raw lines 130–308). See [[stripe-accounts-v2#Accounts and configurations]].\n- Create the consumer FinancialAccount with `funds_usage_type=consumer` and connected-account `Stripe-Context`. The Close guide text says to pass all applied configurations, while its example lists `card_creator` and `recipient`. The guide directs platforms to account requirement webhooks and the linked verification references for exceptions (raw lines 310–352).\n\n## Readiness, v1 issuance, and card funding\n\n- KYC runs in the background. Early v1 Cardholder or Card creation can error before the relevant connected-account capability is active. The guide identifies `v2.core.account[configuration.card_creator].capability_status_updated` as the readiness event. It directs a retry after activation to use a new idempotency key because the v1 API caches the original error for at least 24 hours (raw lines 354–364).\n- The dated examples create an individual Cardholder, create a Card with the consumer FinancialAccount in `financial_account_v2`, and separately activate the Card, whose default state is inactive. These v1 examples use the connected account’s `Stripe-Account` header. See [[stripe-issuing#Cardholders and cards]] and the generic [[source-stripe-api-issuing-cards-create|Card Create reference]] (raw lines 366–418).\n- Fund the consumer FinancialAccount using [[stripe-money-management-v2#Outbound Payments|v2 Outbound Payments]] from the platform FinancialAccount, including before card issuance. Insufficient funds in the consumer account cause authorizations to decline. The guide illustrates v2 balance and transaction readback in the consumer’s `Stripe-Context` (raw lines 448–473, 491–510).\n- The guide shows operation-specific preview pins. Examples include `2026-02-25.preview` for platform FinancialAccount List, `2026-03-25.preview` for Accounts v2 Create and Update and consumer transaction List, `2025-12-15.preview` for creating the consumer FinancialAccount, and `2026-01-28.preview` for Cardholder and Card operations and the Outbound Payment (raw lines 60–64, 140–144, 234–238, 314–324, 370–418, 454–458, 504–509).\n\n## Card display and dispute notices\n\nThe capture links digital wallet manual and in-app provisioning separately from [[source-stripe-issuing-elements|Issuing Elements]] for presenting card information. Its v2 balance and transaction reads use the consumer account context. Follow the linked enriched merchant guide for a separate card-transaction presentation and counterparty topic (raw lines 475–510, 718–720).\n\nThe prepaid guide points to the Dashboard and API for submitting evidence and monitoring disputes. It describes platform-branded regulated emails sent by Stripe for this product and gives templates for receipt, managed-support evidence collection, provisional credit, resolution, and reversal. The findings text and deadlines are example template fields. See [[stripe-issuing#Disputes]] and [[source-stripe-issuing-consumer-compliance|the separate consumer program compliance guide]] for related operational duties (raw lines 512–716).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "A v2 Financial Account is separate from your payments balance.",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:52"
+    },
+    {
+      "text": "Pass all configurations on the account for this request to succeed.",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:332"
+    },
+    {
+      "text": "`v2.core.account[configuration.card_creator].capability_status_updated`",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:362"
+    },
+    {
+      "text": "Pull ACH debit funds from your external bank account into your platform financial account by creating an Inbound Transfer.",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:424"
+    },
+    {
+      "text": "If the connected account financial account has insufficient funds, authorizations decline.",
+      "location": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md:450"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-consumer-prepaid-debit-cards-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Cardholders and cards",
+        "proposed_markdown": "- [[source-stripe-issuing-consumer-prepaid-debit-cards]] — November 2026 Consumer prepaid debit guide covering capability readiness, v1 Cardholder and Card creation, consumer FinancialAccount attachment, and separate activation.",
+        "quote_indexes": [
+          2,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "issuing-consumer-prepaid-debit-cards-route-2",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Disputes",
+        "proposed_markdown": "- [[source-stripe-issuing-consumer-prepaid-debit-cards]] — November 2026 Consumer prepaid debit guide with disputes and platform-branded customer notice templates.",
+        "quote_indexes": [],
+        "warnings": []
+      },
+      {
+        "update_id": "issuing-consumer-prepaid-debit-cards-route-3",
+        "target_path": "wiki/concepts/stripe-accounts-v2.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Accounts and configurations",
+        "proposed_markdown": "- [[source-stripe-issuing-consumer-prepaid-debit-cards]] — November 2026 consumer prepaid Accounts v2 onboarding, configuration terminology, terms attestations, and close prerequisites.",
+        "quote_indexes": [
+          1,
+          2
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "issuing-consumer-prepaid-debit-cards-route-4",
+        "target_path": "wiki/concepts/stripe-money-management-v2.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Inbound Transfers",
+        "proposed_markdown": "- [[source-stripe-issuing-consumer-prepaid-debit-cards]] — November 2026 consumer prepaid platform funding through an ACH pull to the platform FinancialAccount.",
+        "quote_indexes": [
+          0,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "issuing-consumer-prepaid-debit-cards-route-5",
+        "target_path": "wiki/concepts/stripe-money-management-v2.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Outbound Payments",
+        "proposed_markdown": "- [[source-stripe-issuing-consumer-prepaid-debit-cards]] — November 2026 consumer prepaid funding from a platform FinancialAccount to a connected consumer FinancialAccount and the effect of insufficient funds on authorizations.",
+        "quote_indexes": [
+          0,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md",
+  "raw_sha256": "b7f77060cf5a13138cc72fe4ebd21149df1972b41cef2b7862ecedc2917d702d",
+  "status": "candidate_ready"
+}

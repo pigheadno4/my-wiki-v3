@@ -2,12 +2,29 @@
 title: "Stripe — Enable Agents to Spend with Link Agent Wallet"
 type: source
 date_ingested: 2026-11-29
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/use-link-wallet-pay-online"
 raw_files:
+  - "stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-12-29.md"
   - "stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md"
 tags: [stripe, link, agent-wallet, spend-requests, payments]
 ---
+
+## December 29, 2026 · Enable agents to spend
+
+A buyer’s agent creates a Link spend request and retrieves an approved credential to pay the seller. Link adds a dynamic buffer by default so the seller can charge slightly more than the requested amount.
+
+- Before customer approval, the agent can set `buffer_amount` on creation or update to an integer from `0` through `amount` in the smallest currency unit. Zero disables automatic buffering. Balance-transfer and machine-payment requests exclude manual buffers.
+- To raise the total on an approved card that has not been used successfully, submit the new total and request approval again. If the increase fails, the original amount remains usable.
+
+On November 7, 2026, the guide directed agents to `link-cli mpp decode` for the required shared payment token network ID and covered approved amount increases without describing a buffer (lines 109, 309–339). On December 29, 2026, it distinguishes MPP decoding from parsing the seller’s payment handler, documents preapproval buffer controls and retains renewed approval for increases (lines 111, 321–347). It also adds a Link balance route for purchases up to an approval threshold without asking each time (November 7 lines 17–25, December 29 lines 17–27).
+
+Evidence — [[raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-12-29|Enable agents to spend, December 29]] · December 29, 2026 lines 25, 111 and 321–347, especially `Manually add a buffer to your payment limit`
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -37,5 +54,7 @@ For supported customers, recurring virtual cards reset their spending limit each
 - [[stripe-shared-payment-tokens]] explains the payment credential model.
 
 ## Raw Sources
+
+- [[raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-12-29|December 29, 2026 · Enable agents to spend]]
 
 - [[raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07|Stripe Link Agent Wallet spend guide, captured November 7, 2026]]

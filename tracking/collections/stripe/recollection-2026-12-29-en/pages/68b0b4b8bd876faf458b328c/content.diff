@@ -1,0 +1,85 @@
+--- raw/stripe-connect-supported-embedded-components-capital-financing-2026-11-07.md
++++ raw/stripe-connect-supported-embedded-components-capital-financing-2026-12-29.md
+@@ -6,7 +6,7 @@
+ 
+ - View their payment progress
+ - Monitor transaction history
+-- Make payments, if applicable to their [type of financing](https://docs.stripe.com/capital/how-capital-for-platforms-works.md#types-of-financing-offers)
++- Make payments, if applicable to their [type of financing](https://docs.stripe.com/capital/how-capital-for-platforms-works.md#financing-offers)
+ 
+ Note: The following is a preview/demo component that behaves differently than live mode usage with real connected accounts. The actual component has more functionality than what might appear in this demo component. For example, for connected accounts without Stripe dashboard access (custom accounts), no user authentication is required in production.
+ 
+@@ -14,7 +14,7 @@
+ 
+ - Embedded components are available to display to connected accounts in the United States (US), United Kingdom (GB), France (FR), Germany (DE), Australia (AU), and Canada (CA).
+ - Before you activate Capital, you must [enable automatic offers](https://docs.stripe.com/capital/embedded-component-integration.md#enable-automatic-offers) and [submit your integration to Stripe for review](https://docs.stripe.com/connect/supported-embedded-components/capital-financing.md#submit-for-review).
+-- When you [render the component](https://docs.stripe.com/connect/supported-embedded-components/capital-financing.md#render-the-component), it links out to Stripe content by default. You can replace the link for [Privacy policy](https://stripe.com/privacy) and [How Capital for platforms works](https://docs.stripe.com/capital/how-capital-for-platforms-works.md) with your equivalent documentation.
++- When you [render the component](https://docs.stripe.com/connect/supported-embedded-components/capital-financing.md#render-the-component), it links out to Stripe content by default. You can replace the support link and the [How Stripe Capital works](https://docs.stripe.com/capital.md) link with your equivalent documentation.
+ 
+ ## Install Capital embedded components
+ 
+@@ -54,14 +54,36 @@
+ 
+ ## Create an Account Session
+ 
++#### Account Sessions v1
++
+ In your [create an Account Session](https://docs.stripe.com/api/account_sessions/create.md) request, specify `capital_financing` in the `components` parameter to enable the financing component.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; embedded_connect_beta=v2;" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; embedded_connect_beta=v2;" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[capital_financing][enabled]=true"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++In your [create an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview) request, specify `capital_financing` in the `components` parameter to enable the financing component.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "capital_financing": {
++            "enabled": true
++        }
++    }
++  }'
+ ```
+ 
+ ## Render the component
+@@ -81,11 +103,7 @@
+ | Method | Type | Description | Default |
+ | --- | --- | --- | --- |
+ | `setDefaultFinancingOffer` | `string` | ID of the [FinancingOffer](https://docs.stripe.com/api/capital/financing_offers.md) to display by default. If omitted, or no matching financing is available, the component displays the active or most recent financing. |  |
+-| `setShowFinancingSelector` | `boolean` | Controls the display of financing status:
+-- When true, the component displays the **Current** and **Past** tabs, and the **Activity** tab includes transactions across all financings.
+-- When false, the component hides the **Current** and **Past** tabs, and the **Activity** tab only shows transactions for the selected financing.
+-- For rejected or revoked financing, the component displays only the **Past** tab, regardless of this setting.
+-- In layouts with neither **Current** nor **Past** tabs, the **Activity** tab only shows transactions for the selected financing, regardless of this setting. | `true` |
++| `setShowFinancingSelector` | `boolean` | Controls the display of financing status: - When true, the component displays the **Current** and **Past** tabs, and the **Activity** tab includes transactions across all financings. - When false, the component hides the **Current** and **Past** tabs, and the **Activity** tab only shows transactions for the selected financing. - For rejected or revoked financing, the component displays only the **Past** tab, regardless of this setting. - In layouts with neither **Current** nor **Past** tabs, the **Activity** tab only shows transactions for the selected financing, regardless of this setting. | `true` |
+ | `setOnFinancingsLoaded` | `({total: number}) => void` | The component loaded the connected account’s financing history. |  |
+ | `setSupportUrl` | `string` | URL for the support link shown to connected accounts. Defaults to the Stripe Capital support email. | `mailto:capital-support@stripe.com` |
+ | `setHowCapitalWorksUrl` | `string` | Absolute URL of a page with information about the Capital program. | `https://docs.stripe.com/capital/how-stripe-capital-works` |
+@@ -95,11 +113,7 @@
+ | React property | Type | Description | Default | Required or Optional |
+ | --- | --- | --- | --- | --- |
+ | `defaultFinancingOffer` | `string` | ID of the [FinancingOffer](https://docs.stripe.com/api/capital/financing_offers.md) to display by default. If omitted, or no matching financing is available, the component displays the active or most recent financing. | `null` | optional |
+-| `showFinancingSelector` | `boolean` | Controls the display of financing status:
+-- When true, the component displays the **Current** and **Past** tabs, and the **Activity** tab includes transactions across all financings.
+-- When false, the component hides the **Current** and **Past** tabs, and the **Activity** tab only shows transactions for the selected financing.
+-- For rejected or revoked financing, the component displays only the **Past** tab, regardless of this setting.
+-- In layouts with neither **Current** nor **Past** tabs, the **Activity** tab only shows transactions for the selected financing, regardless of this setting. | `true` | optional |
++| `showFinancingSelector` | `boolean` | Controls the display of financing status: - When true, the component displays the **Current** and **Past** tabs, and the **Activity** tab includes transactions across all financings. - When false, the component hides the **Current** and **Past** tabs, and the **Activity** tab only shows transactions for the selected financing. - For rejected or revoked financing, the component displays only the **Past** tab, regardless of this setting. - In layouts with neither **Current** nor **Past** tabs, the **Activity** tab only shows transactions for the selected financing, regardless of this setting. | `true` | optional |
+ | `onFinancingsLoaded` | `({total: number}) => void` | The component loaded the connected account’s financing history. |  | optional |
+ | `supportUrl` | `string` | URL for the support link shown to connected accounts. Defaults to the Stripe Capital support email. | `mailto:capital-support@stripe.com` | optional |
+ | `howCapitalWorksUrl` | `string` | Absolute URL of a page with information about the Capital program. | `https://docs.stripe.com/capital/how-stripe-capital-works` | optional |

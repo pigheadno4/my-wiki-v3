@@ -1,0 +1,87 @@
+{
+  "job_id": "api-identity-verification-reports-object",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/identity/verification_reports/object",
+  "raw_path": "raw/stripe-api-identity-verification-reports-object-2026-11-07.md",
+  "raw_sha256": "6d5dccdb5046dbdc62f2886e016d9fb4e74513d62c79ad4356dbc417c7f20fa8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 103
+    }
+  ],
+  "quotes": [
+    {
+      "text": "value is \"identity.verification_report\"",
+      "location": "raw/stripe-api-identity-verification-reports-object-2026-11-07.md:57"
+    },
+    {
+      "text": "can be used to reconcile this verification with your internal systems.",
+      "location": "raw/stripe-api-identity-verification-reports-object-2026-11-07.md:61"
+    },
+    {
+      "text": "Result of the email check for this report.",
+      "location": "raw/stripe-api-identity-verification-reports-object-2026-11-07.md:70"
+    },
+    {
+      "text": "Configuration provided by verification flow",
+      "location": "raw/stripe-api-identity-verification-reports-object-2026-11-07.md:97"
+    },
+    {
+      "text": "ID of the VerificationSession that created this report.",
+      "location": "raw/stripe-api-identity-verification-reports-object-2026-11-07.md:103"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "595, 797",
+      "finding": "Routes to onramp KYC and account verification documents. Those subject areas do not offer a VerificationReport API route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acceptable-verification-documents.md",
+      "scope": "12-21",
+      "finding": "Account-status document submission and accepted document handling, distinct from Identity verification-report retrieval."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-kyc-integration.md",
+      "scope": "13-25",
+      "finding": "Embedded Crypto Onramp verification-tier process, distinct from native Identity VerificationReport schema."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-account-risk-signals.md",
+      "scope": "34-38",
+      "finding": "Names Stripe Identity as an account-review prerequisite in an older Radar path, without VerificationReport lookup or fields."
+    },
+    {
+      "path": "raw/stripe-api-identity-verification-reports-2026-11-07.md",
+      "scope": "1-21 (complete)",
+      "finding": "Family explains the report as an attempt result created through VerificationSession, with report Retrieve/List and FileUpload image references."
+    }
+  ],
+  "findings": [
+    "The object separates typed report configuration (`document`, `id_number`, `verification_flow`) from nullable document, email, ID number, phone and selfie check results.",
+    "The object has a nullable internal `client_reference_id`, nullable verification-flow token and a nullable creating VerificationSession ID. The test fixture illustrates a verified document result with file IDs.",
+    "The family maps report reads separately from Session configuration/creation and mentions FileUpload access to images. The object example does not establish access permission or verification success for another session."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Report type versus nullable individual check results, session/flow/internal IDs, and sensitive result retrieval are useful for Identity integrations and absent from the current account-document, onramp KYC and Radar routes.",
+  "proposed_routing": "Add a dated Verification Reports API section under Stripe Identity in the provider/API index, paired with the Reports family and linked to the separate VerificationSession route. Keep Account documentation and Onramp KYC contextual.",
+  "uncertainties": [
+    "The object does not establish which flow combinations run each check, whether each example field returns with every report, authorization for file/PII access, or a successful session or operational requirement from the fixture.",
+    "Nullable response values do not by themselves establish which response keys can be omitted or which request fields are required."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/identity/verification_reports/object shows a test-mode, document-type VerificationReport with a verified document result and file IDs in raw lines 9-50. Raw lines 54-85 identify the object, nullable internal reconciliation ID, time and mode, nullable options and per-check results. Raw lines 87-103 distinguish report type (document, id_number, or verification_flow) from check result fields, and define the nullable Dashboard flow token and creating VerificationSession ID. The capture does not establish selectability of email/phone/selfie as report types, which configurations run every check, access to data/images or actual verification for another object.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/identity/verification_reports/object. The ID handling, nullable results, type values and creating session relationship in raw lines 54-103 are factual. The nested result links are navigation to fields beyond this capture. The adjacent Reports family supplies report-read, Session and FileUpload routing. Provider index references for account verification documents, Radar and Crypto Onramp do not explain the Identity object. Add a dated Identity Verification Reports API route and keep selected report config separate from populated check fields, as well as test fixture data from actual access, required permissions and verification results."
+  }
+}

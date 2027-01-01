@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4841",
+    "stage": "source",
+    "raw_sha256": "12b24c97c5e61a48f688a4dc68f8440455de15ddd5f062152a48d1cd6c7b45e4",
+    "result_sha256": "48907cc72af061a85a08776c6a7aeccf73b18e3f7bef4f83a4b5ce45ea820437",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4841",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-moving-money-fund-a-financial-account.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md",
+    "raw_sha256": "12b24c97c5e61a48f688a4dc68f8440455de15ddd5f062152a48d1cd6c7b45e4",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "b0be524e4bad4c6b22a741a9b3d66ea4120f920fe4469517ec764b56be6190b3",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4841",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Fund a financial account\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Fund a financial account\n\nStripe’s December 29, 2026 guide explains how platforms and connected accounts can fund financial accounts and when funds become usable for outbound payments and transfers. The UK Bacs mandate creation example moves to `2026-12-16.preview`, while the inbound transfer examples retain `2026-06-24.preview`.\n\n- The guide lists instant availability for payments balance funding, existing financial account transfers and automatic rules when triggered. Bank-initiated funding through a `FinancialAddress` takes one business day, initially seven days for the first 5,000 GBP. Linked-bank debits take 3–5 business days and remote check capture takes 2–6 business days. Credit simulation is sandbox only (L11–21).\n- US and GB inbound transfers are private previews requiring `money_manager` and active `business_storage.inbound.usd` or `business_storage.inbound.gbp` respectively. US access covers commercial financial accounts only. UK Bacs requires a compatible GB bank account, recorded consent and an active mandate. Block new transfers using the credential during authorization, which can take up to three business days. Check `usage_status.transfers` for `eligible`. The `available` event signals usable funds. A bank can return a debit days after initial success (L184–219, L221–241, L294–305, L315–392).\n- US Check Scan requires separate private-preview access, `money_manager` and `merchant` with active `us_paper_check_payments`. Use `OutboundTransfer` between financial accounts with the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account. Automatic rules allow one financial account per currency and require automatic payouts for activation. `transfer_up_to_amount` requires a bank account for the currency to receive any excess. `transfer_all` requires no external bank account (L394–429, L516–560).\n\nThe November 7, 2026 Bacs mandate creation example used `2026-10-28.preview` (L237–257). December 29, 2026 uses `2026-12-16.preview` (L239–259) and adds a regional transaction-times link (L21). Both captures retain the funding times, GB credential and consent requirements, active-mandate gate and `2026-06-24.preview` inbound transfer examples (November 7 L11–19, L221–265, L296–377, December 29 L11–19, L223–267, L298–379). The example revision establishes no migration requirement.\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29|Fund a financial account, December 29]] · December 29, 2026 L11–21 for funding times, L229–305 for Bacs consent and activation, L307–392 for transfer requests and lifecycle, L431–514 for received credits and sandbox testing, L516–606 for automatic rules.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms guide described how platforms and connected accounts could fund financial accounts through payments balances, external banks, remote check capture and other financial accounts. It combined v1 Payouts and Balance Settings examples with v2 Money Management workflows and distinguished funding initiation from availability for outbound use (L11–L23, L38–L58, L379–L400, L422–L431, L514–L539).\n\n## Key takeaways and detail locators\n\n- The guide listed instant availability for payments balance funding, transfers from existing financial accounts and automatic transfers when triggered. Bank-initiated funding through a FinancialAddress took one business day, with an initial seven days for the first 5,000 GBP. Linked-bank inbound transfers took 3–5 business days and remote check capture took 2–6 business days (L11–L19).\n- Platforms could move their own payments balance to their own financial accounts or a connected account’s balance to that account’s financial accounts. The `2026-06-24.preview` examples used `/v1/payouts` with the financial account as `payout_method` and `Stripe-Account` for the connected account. Test cards could fund the payments balance instantly for testing (L23–L58).\n- For bank-initiated funding, the guide advised using only external accounts the sender owned. It required a FinancialAddress with a type matching the financial account’s country. The `2026-06-24.preview` v2 example used `Stripe-Context`. The guide described provisioning as `pending` and instructed readers to retrieve and share credentials when `active`. US, UK and EU examples showed routing numbers, sort codes and IBANs respectively. The US retrieval example requested the account number through an `include` query parameter (L63–L82, L84–L105, L107–L129, L131–L169).\n- Inbound transfers were a US and GB private preview. The platform or connected account could initiate a debit from the connected account’s linked external bank account into its financial account. US access covered commercial financial accounts only. Connected accounts needed `money_manager` and active `business_storage.inbound.usd` in the US or `business_storage.inbound.gbp` for UK Bacs (L182–L196, L219–L225, L305–L311).\n- The US embedded flow verified ownership and debit authorization, secured a mandate and vaulted bank details as a reusable `usba_*` credential. The server created an AccountSession for `account_management` or `account_onboarding` with `external_account_collection`. Its example paired `2026-06-24.preview` with `embedded_connect_beta=v2`. The alternative API flow required microdeposit confirmation and a `verified` bank account (L190–L217).\n- UK Bacs required a valid GB account supporting Bacs debits. The platform had to present the Direct Debit Instructions, collect acceptance and record a past `accepted_at`, IP address and user agent. The captured wording left the directing party and financial account identification incomplete. It included sole-authorizer confirmation and two days’ advance notice of each debit (L223–L235).\n- The Bacs mandate example used `2026-10-28.preview` and online acceptance evidence. An optional valid reference prefix could contain at most 10 characters. Stripe checked the GB credential’s ownership within the authenticated compartment and evidence completeness, and reused a pending or active mandate for the same user and credential. A name mismatch required a matching bank account (L237–L267, L292–L294).\n- DDI acceptance could take up to three business days. The platform was to show authorization in progress and block new inbound transfers using that credential until activation. The `v2.money_management.inbound_transfer_mandate.activated` event marked the transition from `pending` to `active`. A Bacs request without an active mandate returned an error (L296–L303, L345–L347).\n- The USD embedded component offered **Move money**. The `2026-06-24.preview` USD and GBP API examples checked that `usage_status.transfers` was `eligible` and supplied the respective `usba_*` or `gbba_*` credential in `from.payment_method`, with the destination financial account and currency in `to` (L309–L342, L349–L377).\n- Inbound transfer webhooks distinguished `bank_debit_queued` from submission for settlement in `bank_debit_processing`. `bank_debit_succeeded` confirmed the bank debit, while `available` signaled usable funds. A debit could fail or the bank could return it days after initial success (L379–L390).\n- US Check Scan was a private preview requiring separate access through a Stripe representative. Connected accounts needed `money_manager`, `merchant` and active `us_paper_check_payments`. Platforms could use endorsed check images to create a US Paper Check for a PaymentIntent, with funds going to the connected account’s `payments` financial account (L392–L400).\n- For existing financial accounts, the guide directed same-owner movements through OutboundTransfer. It directed payments between different connected accounts or in either direction between a platform and a connected account through OutboundPayment (L422–L427).\n- The guide described a ReceivedCredit for each funding transaction, with source details where possible. USD ACH credits could include private-preview `bank_transfer.network_details.ach` data with sales approval. The sandbox-only credit simulation added virtual funds using a network supported for the country and currency. The `2026-06-24.preview` example used `/v2/test_helpers/financial_addresses/{id}/credit` and checked the financial account balance afterward (L18, L429–L454, L485–L512).\n- Automatic rules split a connected account’s payments balance during scheduled payouts. The guide specified at least one active financial account, currency support and one destination per currency. Rules could be configured on a manual schedule, but activation required automatic payouts. The `2026-06-24.preview` example used `/v1/balance_settings` with `Stripe-Account` (L514–L539).\n- `transfer_up_to_amount` required a bank account for the currency, sent any excess there and transferred the entire balance to the financial account if below the cap. `transfer_all` needed no external bank account. Updates required the complete configuration for the currency. The guide also showed removal and retrieval (L542–L567, L569–L604).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29|December 29, 2026 · Fund a financial account]]\n\n- [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07|treasury/connect/moving-money/fund-a-financial-account · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only.",
+        "location": "L186"
+      },
+      {
+        "text": "Stripe-Version: 2026-12-16.preview",
+        "location": "L246"
+      },
+      {
+        "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit.",
+        "location": "L349"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4841-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-fund-a-financial-account#December 29, 2026 · Fund a financial account|Fund a financial account]] — December 2026 Stripe Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md",
+    "raw_sha256": "12b24c97c5e61a48f688a4dc68f8440455de15ddd5f062152a48d1cd6c7b45e4",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4841",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The dated comparison, preview versions, funding times, three quotes and reciprocal route match the supplied captures. Local checks reported no findings. The current chapter and first standalone answer broaden the Bacs authorization restriction beyond new inbound transfers. December 29 L298–305 and November 7 L296–303 specifically restrict new inbound transfers using the credential.",
+    "required_changes": [
+      "In the current chapter and first standalone answer, instruct the platform to prevent new inbound transfers using the GB bank account credential while Bacs authorization is pending. Preserve the active-mandate prerequisite and the stated authorization period of up to three business days."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4841-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:59:13+00:00",
+    "job": "S4841",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b7f5d2782abb552e947f298ee9f133341177656dd09ef2155f777579b7c7d7ec",
+    "deadline": 165,
+    "bytes": 97562,
+    "thread_sha256": "b770cb8caa5f4b6de2de03ca9a8873afd089361f7a66c8b3e4c7f211a088872f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32004,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 218,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T12:59:25+00:00",
+    "elapsed": 12.440612667007372,
+    "answer": "1b7e699769b788e94f0e21091a43f72486759b53c72419d8fdec90ce0d2fb2d4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:59:13+00:00",
+    "job": "S4841",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b7f5d2782abb552e947f298ee9f133341177656dd09ef2155f777579b7c7d7ec",
+    "deadline": 165,
+    "bytes": 97562,
+    "thread_sha256": "b770cb8caa5f4b6de2de03ca9a8873afd089361f7a66c8b3e4c7f211a088872f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32004,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 218,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T12:59:25+00:00",
+    "elapsed": 12.440612667007372,
+    "answer": "1b7e699769b788e94f0e21091a43f72486759b53c72419d8fdec90ce0d2fb2d4"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 186,
+        "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only."
+      },
+      {
+        "line": 246,
+        "text": "Stripe-Version: 2026-12-16.preview"
+      },
+      {
+        "line": 349,
+        "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide explains how platforms and connected accounts can fund financial accounts and when funds become usable for outbound payments and transfers. The UK Bacs mandate creation example moves to `2026-12-16.preview`, while the inbound transfer examples retain `2026-06-24.preview`.",
+    "details": "- The guide lists instant availability for payments balance funding, existing financial account transfers and automatic rules when triggered. Bank-initiated funding through a `FinancialAddress` takes one business day, initially seven days for the first 5,000 GBP. Linked-bank debits take 3–5 business days and remote check capture takes 2–6 business days. Credit simulation is sandbox only (L11–21).\n- US and GB inbound transfers are private previews requiring `money_manager` and active `business_storage.inbound.usd` or `business_storage.inbound.gbp` respectively. US access covers commercial financial accounts only. UK Bacs requires a compatible GB bank account, recorded consent and an active mandate. Block new transfers using the credential during authorization, which can take up to three business days. Check `usage_status.transfers` for `eligible`. The `available` event signals usable funds. A bank can return a debit days after initial success (L184–219, L221–241, L294–305, L315–392).\n- US Check Scan requires separate private-preview access, `money_manager` and `merchant` with active `us_paper_check_payments`. Use `OutboundTransfer` between financial accounts with the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account. Automatic rules allow one financial account per currency and require automatic payouts for activation. `transfer_up_to_amount` requires a bank account for the currency to receive any excess. `transfer_all` requires no external bank account (L394–429, L516–560).",
+    "change": "The November 7, 2026 Bacs mandate creation example used `2026-10-28.preview` (L237–257). December 29, 2026 uses `2026-12-16.preview` (L239–259) and adds a regional transaction-times link (L21). Both captures retain the funding times, GB credential and consent requirements, active-mandate gate and `2026-06-24.preview` inbound transfer examples (November 7 L11–19, L221–265, L296–377, December 29 L11–19, L223–267, L298–379). The example revision establishes no migration requirement.",
+    "locator": "December 29, 2026 L11–21 for funding times, L229–305 for Bacs consent and activation, L307–392 for transfer requests and lifecycle, L431–514 for received credits and sandbox testing, L516–606 for automatic rules.",
+    "caption": "December 2026 Stripe Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.",
+    "definition": "",
+    "answers": [
+      "Choose how to add funds based on ownership, authorization and when the money must be usable. The December 29, 2026 Stripe guide lists instant availability for a platform moving its own payments balance to its financial accounts or a connected account’s balance to that account’s financial accounts. Existing financial account transfers are also instant. Use `OutboundTransfer` for the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account (L11–19, L25–60, L424–429). For a bank push, Stripe advises using your own bank account and retrieving country-specific `FinancialAddress` credentials once active. Allow one business day, initially seven days for the first 5,000 GBP (L14, L65–71, L159–171). A platform or connected account can initiate a linked-bank debit into that connected account’s financial account in the US or GB private preview. Allow 3–5 business days. The connected account needs `money_manager`, the active regional `business_storage.inbound.usd` or `business_storage.inbound.gbp` capability and an eligible credential. US access is commercial only. UK Bacs requires recorded consent and an active mandate. Block transfers using the credential during authorization for up to three business days. Watch for `available` to establish usability and handle possible later returns (L15, L184–219, L223–241, L298–309, L324–325, L349–359, L381–392). US remote check capture takes 2–6 business days and requires separate private-preview access plus `money_manager` and `merchant` with active `us_paper_check_payments` (L16, L394–402). Automatic transfers are instant when triggered and require automatic payouts for activation. Only one destination is allowed per currency. A capped rule requires a bank account for the excess, while `transfer_all` does not (L19, L516–560).",
+      "On November 7, 2026, Stripe illustrated UK Bacs mandate creation with `2026-10-28.preview` (L237–257). On December 29, 2026, the example uses `2026-12-16.preview` (L239–259). The revised credential placeholder still refers to the connected account’s GB bank account credential. Both captures require online acceptance evidence, limit an optional valid Bacs reference prefix to 10 characters and require an active mandate before a Bacs debit. Both use `2026-06-24.preview` for the USD and GBP inbound transfer examples (November 7 L237–265, L313–377, December 29 L239–267, L315–379). December adds a regional timing reference, while the funding table and separate US check acceptance access requirement remain equivalent (November 7 L11–23, L392–400, December 29 L11–25, L394–402). The captures document an example version change without establishing a required migration or a change in eligibility."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:58:27+00:00",
+    "job": "S4841",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f161b2a83fdd01ec3fdfd1bcd88b6888ef9b7f1e0275a7fe84ce8a1506eea39c",
+    "deadline": 165,
+    "bytes": 89615,
+    "thread_sha256": "c4c7bd0b00384c312a65b3ee9ac4c551f82fb6dc06cb8ae7581a2cf2dbed1cdd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30001,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1327,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:59:13+00:00",
+    "elapsed": 45.970740207936615,
+    "answer": "6099c50a4dbce345abad79fa4954e5fa20537e6dc106201ff3a3ef40dcc93d6f"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:58:27+00:00",
+    "job": "S4841",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f161b2a83fdd01ec3fdfd1bcd88b6888ef9b7f1e0275a7fe84ce8a1506eea39c",
+    "deadline": 165,
+    "bytes": 89615,
+    "thread_sha256": "c4c7bd0b00384c312a65b3ee9ac4c551f82fb6dc06cb8ae7581a2cf2dbed1cdd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30001,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1327,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:59:13+00:00",
+    "elapsed": 45.970740207936615,
+    "answer": "6099c50a4dbce345abad79fa4954e5fa20537e6dc106201ff3a3ef40dcc93d6f"
+  },
+  "source/2/checks.json": {
+    "job": "S4841",
+    "stage": "source",
+    "raw_sha256": "12b24c97c5e61a48f688a4dc68f8440455de15ddd5f062152a48d1cd6c7b45e4",
+    "result_sha256": "c1562034ac71b0eaeb5f9cd629bad3ccb17048f9a6f35ebf0479e0f89bd43e86",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4841",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-moving-money-fund-a-financial-account.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md",
+    "raw_sha256": "12b24c97c5e61a48f688a4dc68f8440455de15ddd5f062152a48d1cd6c7b45e4",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "b0be524e4bad4c6b22a741a9b3d66ea4120f920fe4469517ec764b56be6190b3",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4841",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Fund a financial account\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Fund a financial account\n\nStripe’s December 29, 2026 guide explains how platforms and connected accounts can fund financial accounts and when funds become usable for outbound payments and transfers. The UK Bacs mandate creation example moves to `2026-12-16.preview`, while the inbound transfer examples retain `2026-06-24.preview`.\n\n- The guide lists instant availability for payments balance funding, existing financial account transfers and automatic rules when triggered. Bank-initiated funding through a `FinancialAddress` takes one business day, initially seven days for the first 5,000 GBP. Linked-bank debits take 3–5 business days and remote check capture takes 2–6 business days. Credit simulation is sandbox only (L11–21).\n- US and GB inbound transfers are private previews requiring `money_manager` and active `business_storage.inbound.usd` or `business_storage.inbound.gbp` respectively. US access covers commercial financial accounts only. UK Bacs requires a compatible GB bank account, recorded consent and an active mandate. While Bacs authorization is pending, the platform must prevent new inbound transfers using that GB bank account credential. Authorization can take up to three business days. Check `usage_status.transfers` for `eligible`. The `available` event signals usable funds. A bank can return a debit days after initial success (L184–219, L221–241, L294–305, L315–392).\n- US Check Scan requires separate private-preview access, `money_manager` and `merchant` with active `us_paper_check_payments`. Use `OutboundTransfer` between financial accounts with the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account. Automatic rules allow one financial account per currency and require automatic payouts for activation. `transfer_up_to_amount` requires a bank account for the currency to receive any excess. `transfer_all` requires no external bank account (L394–429, L516–560).\n\nThe November 7, 2026 Bacs mandate creation example used `2026-10-28.preview` (L237–257). December 29, 2026 uses `2026-12-16.preview` (L239–259) and adds a regional transaction-times link (L21). Both captures retain the funding times, GB credential and consent requirements, active-mandate prerequisite and `2026-06-24.preview` inbound transfer examples (November 7 L11–19, L221–265, L296–377, December 29 L11–19, L223–267, L298–379). The example revision establishes no migration requirement.\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29|Fund a financial account, December 29]] · December 29, 2026 L11–21 for funding times, L229–305 for Bacs consent and activation, L307–392 for transfer requests and lifecycle, L431–514 for received credits and sandbox testing, L516–606 for automatic rules.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms guide described how platforms and connected accounts could fund financial accounts through payments balances, external banks, remote check capture and other financial accounts. It combined v1 Payouts and Balance Settings examples with v2 Money Management workflows and distinguished funding initiation from availability for outbound use (L11–L23, L38–L58, L379–L400, L422–L431, L514–L539).\n\n## Key takeaways and detail locators\n\n- The guide listed instant availability for payments balance funding, transfers from existing financial accounts and automatic transfers when triggered. Bank-initiated funding through a FinancialAddress took one business day, with an initial seven days for the first 5,000 GBP. Linked-bank inbound transfers took 3–5 business days and remote check capture took 2–6 business days (L11–L19).\n- Platforms could move their own payments balance to their own financial accounts or a connected account’s balance to that account’s financial accounts. The `2026-06-24.preview` examples used `/v1/payouts` with the financial account as `payout_method` and `Stripe-Account` for the connected account. Test cards could fund the payments balance instantly for testing (L23–L58).\n- For bank-initiated funding, the guide advised using only external accounts the sender owned. It required a FinancialAddress with a type matching the financial account’s country. The `2026-06-24.preview` v2 example used `Stripe-Context`. The guide described provisioning as `pending` and instructed readers to retrieve and share credentials when `active`. US, UK and EU examples showed routing numbers, sort codes and IBANs respectively. The US retrieval example requested the account number through an `include` query parameter (L63–L82, L84–L105, L107–L129, L131–L169).\n- Inbound transfers were a US and GB private preview. The platform or connected account could initiate a debit from the connected account’s linked external bank account into its financial account. US access covered commercial financial accounts only. Connected accounts needed `money_manager` and active `business_storage.inbound.usd` in the US or `business_storage.inbound.gbp` for UK Bacs (L182–L196, L219–L225, L305–L311).\n- The US embedded flow verified ownership and debit authorization, secured a mandate and vaulted bank details as a reusable `usba_*` credential. The server created an AccountSession for `account_management` or `account_onboarding` with `external_account_collection`. Its example paired `2026-06-24.preview` with `embedded_connect_beta=v2`. The alternative API flow required microdeposit confirmation and a `verified` bank account (L190–L217).\n- UK Bacs required a valid GB account supporting Bacs debits. The platform had to present the Direct Debit Instructions, collect acceptance and record a past `accepted_at`, IP address and user agent. The captured wording left the directing party and financial account identification incomplete. It included sole-authorizer confirmation and two days’ advance notice of each debit (L223–L235).\n- The Bacs mandate example used `2026-10-28.preview` and online acceptance evidence. An optional valid reference prefix could contain at most 10 characters. Stripe checked the GB credential’s ownership within the authenticated compartment and evidence completeness, and reused a pending or active mandate for the same user and credential. A name mismatch required a matching bank account (L237–L267, L292–L294).\n- DDI acceptance could take up to three business days. The platform was to show authorization in progress and block new inbound transfers using that credential until activation. The `v2.money_management.inbound_transfer_mandate.activated` event marked the transition from `pending` to `active`. A Bacs request without an active mandate returned an error (L296–L303, L345–L347).\n- The USD embedded component offered **Move money**. The `2026-06-24.preview` USD and GBP API examples checked that `usage_status.transfers` was `eligible` and supplied the respective `usba_*` or `gbba_*` credential in `from.payment_method`, with the destination financial account and currency in `to` (L309–L342, L349–L377).\n- Inbound transfer webhooks distinguished `bank_debit_queued` from submission for settlement in `bank_debit_processing`. `bank_debit_succeeded` confirmed the bank debit, while `available` signaled usable funds. A debit could fail or the bank could return it days after initial success (L379–L390).\n- US Check Scan was a private preview requiring separate access through a Stripe representative. Connected accounts needed `money_manager`, `merchant` and active `us_paper_check_payments`. Platforms could use endorsed check images to create a US Paper Check for a PaymentIntent, with funds going to the connected account’s `payments` financial account (L392–L400).\n- For existing financial accounts, the guide directed same-owner movements through OutboundTransfer. It directed payments between different connected accounts or in either direction between a platform and a connected account through OutboundPayment (L422–L427).\n- The guide described a ReceivedCredit for each funding transaction, with source details where possible. USD ACH credits could include private-preview `bank_transfer.network_details.ach` data with sales approval. The sandbox-only credit simulation added virtual funds using a network supported for the country and currency. The `2026-06-24.preview` example used `/v2/test_helpers/financial_addresses/{id}/credit` and checked the financial account balance afterward (L18, L429–L454, L485–L512).\n- Automatic rules split a connected account’s payments balance during scheduled payouts. The guide specified at least one active financial account, currency support and one destination per currency. Rules could be configured on a manual schedule, but activation required automatic payouts. The `2026-06-24.preview` example used `/v1/balance_settings` with `Stripe-Account` (L514–L539).\n- `transfer_up_to_amount` required a bank account for the currency, sent any excess there and transferred the entire balance to the financial account if below the cap. `transfer_all` needed no external bank account. Updates required the complete configuration for the currency. The guide also showed removal and retrieval (L542–L567, L569–L604).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29|December 29, 2026 · Fund a financial account]]\n\n- [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07|treasury/connect/moving-money/fund-a-financial-account · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only.",
+        "location": "L186"
+      },
+      {
+        "text": "Stripe-Version: 2026-12-16.preview",
+        "location": "L246"
+      },
+      {
+        "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit.",
+        "location": "L349"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4841-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-fund-a-financial-account#December 29, 2026 · Fund a financial account|Fund a financial account]] — December 2026 Stripe Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md",
+    "raw_sha256": "12b24c97c5e61a48f688a4dc68f8440455de15ddd5f062152a48d1cd6c7b45e4",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4841",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The December Bacs mandate example changes preview versions while the inbound transfer examples, consent requirements, activation restrictions, funding times and check access requirements remain equivalent. The comparison correctly avoids inferring a mandatory migration or eligibility change. All three quotes match their locations. The reciprocal link targets the correct dated chapter and concept section. No material issues were found in the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4841-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:00:07+00:00",
+    "job": "S4841",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "490dd8c8ec9ede0206efff6d18ed9e37f61858991f567988d8350e8390df1ac7",
+    "deadline": 165,
+    "bytes": 97773,
+    "thread_sha256": "f9e4491719317c39efc0f01277dc2b6118dec21d12a7695c4529170b2ce776a0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32039,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:22+00:00",
+    "elapsed": 14.39503191690892,
+    "answer": "6ceb55899460823f0efdee71fb854d6dd3d8e166529c9624b16f04aa4f72ee70"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:00:07+00:00",
+    "job": "S4841",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "490dd8c8ec9ede0206efff6d18ed9e37f61858991f567988d8350e8390df1ac7",
+    "deadline": 165,
+    "bytes": 97773,
+    "thread_sha256": "f9e4491719317c39efc0f01277dc2b6118dec21d12a7695c4529170b2ce776a0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32039,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:22+00:00",
+    "elapsed": 14.39503191690892,
+    "answer": "6ceb55899460823f0efdee71fb854d6dd3d8e166529c9624b16f04aa4f72ee70"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 186,
+        "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only."
+      },
+      {
+        "line": 246,
+        "text": "Stripe-Version: 2026-12-16.preview"
+      },
+      {
+        "line": 349,
+        "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide explains how platforms and connected accounts can fund financial accounts and when funds become usable for outbound payments and transfers. The UK Bacs mandate creation example moves to `2026-12-16.preview`, while the inbound transfer examples retain `2026-06-24.preview`.",
+    "details": "- The guide lists instant availability for payments balance funding, existing financial account transfers and automatic rules when triggered. Bank-initiated funding through a `FinancialAddress` takes one business day, initially seven days for the first 5,000 GBP. Linked-bank debits take 3–5 business days and remote check capture takes 2–6 business days. Credit simulation is sandbox only (L11–21).\n- US and GB inbound transfers are private previews requiring `money_manager` and active `business_storage.inbound.usd` or `business_storage.inbound.gbp` respectively. US access covers commercial financial accounts only. UK Bacs requires a compatible GB bank account, recorded consent and an active mandate. While Bacs authorization is pending, the platform must prevent new inbound transfers using that GB bank account credential. Authorization can take up to three business days. Check `usage_status.transfers` for `eligible`. The `available` event signals usable funds. A bank can return a debit days after initial success (L184–219, L221–241, L294–305, L315–392).\n- US Check Scan requires separate private-preview access, `money_manager` and `merchant` with active `us_paper_check_payments`. Use `OutboundTransfer` between financial accounts with the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account. Automatic rules allow one financial account per currency and require automatic payouts for activation. `transfer_up_to_amount` requires a bank account for the currency to receive any excess. `transfer_all` requires no external bank account (L394–429, L516–560).",
+    "change": "The November 7, 2026 Bacs mandate creation example used `2026-10-28.preview` (L237–257). December 29, 2026 uses `2026-12-16.preview` (L239–259) and adds a regional transaction-times link (L21). Both captures retain the funding times, GB credential and consent requirements, active-mandate prerequisite and `2026-06-24.preview` inbound transfer examples (November 7 L11–19, L221–265, L296–377, December 29 L11–19, L223–267, L298–379). The example revision establishes no migration requirement.",
+    "locator": "December 29, 2026 L11–21 for funding times, L229–305 for Bacs consent and activation, L307–392 for transfer requests and lifecycle, L431–514 for received credits and sandbox testing, L516–606 for automatic rules.",
+    "caption": "December 2026 Stripe Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.",
+    "definition": "",
+    "answers": [
+      "Choose how to add funds based on ownership, authorization and when the money must be usable. The December 29, 2026 Stripe guide lists instant availability for a platform moving its own payments balance to its financial accounts or a connected account’s balance to that account’s financial accounts. Existing financial account transfers are also instant. Use `OutboundTransfer` for the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account (L11–19, L25–60, L424–429). For a bank push, Stripe advises using your own bank account and retrieving country-specific `FinancialAddress` credentials once active. Allow one business day, initially seven days for the first 5,000 GBP (L14, L65–71, L159–171). A platform or connected account can initiate a linked-bank debit into that connected account’s financial account in the US or GB private preview. Allow 3–5 business days. The connected account needs `money_manager`, the active regional `business_storage.inbound.usd` or `business_storage.inbound.gbp` capability and an eligible credential. US access is commercial only. UK Bacs requires recorded consent and an active mandate. While Bacs authorization is pending, the platform must prevent new inbound transfers using that GB bank account credential. Authorization can take up to three business days. Watch for `available` to establish usability and handle possible later returns (L15, L184–219, L223–241, L298–309, L324–325, L349–359, L381–392). US remote check capture takes 2–6 business days and requires separate private-preview access plus `money_manager` and `merchant` with active `us_paper_check_payments` (L16, L394–402). Automatic transfers are instant when triggered and require automatic payouts for activation. Only one destination is allowed per currency. A capped rule requires a bank account for the currency to receive the excess, while `transfer_all` requires no external bank account (L19, L516–560).",
+      "On November 7, 2026, Stripe illustrated UK Bacs mandate creation with `2026-10-28.preview` (L237–257). On December 29, 2026, the example uses `2026-12-16.preview` (L239–259). The revised credential placeholder still refers to the connected account’s GB bank account credential. Both captures require online acceptance evidence, limit an optional valid Bacs reference prefix to 10 characters and require an active mandate before a Bacs debit. Both use `2026-06-24.preview` for the USD and GBP inbound transfer examples (November 7 L237–265, L313–377, December 29 L239–267, L315–379). December adds a regional timing reference, while the funding table and separate US check acceptance access requirement remain equivalent (November 7 L11–23, L392–400, December 29 L11–25, L394–402). The captures document an example version change without establishing a required migration or a change in eligibility."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:59:25+00:00",
+    "job": "S4841",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f531a93b6d8e0289801ca367db751f28cfa444dda2d313ec3e3fda8044cf7d86",
+    "deadline": 165,
+    "bytes": 96784,
+    "thread_sha256": "e42074661d945de361f20db2763a006514606c7fa9838dcb9acb5708c0fd384e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31591,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1418,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:06+00:00",
+    "elapsed": 40.93914283392951,
+    "answer": "6332a7c39946822bcfe9ebde21168fa3420e9a2f7ec2bc3dfcf85b8b351ab7c1"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:59:25+00:00",
+    "job": "S4841",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f531a93b6d8e0289801ca367db751f28cfa444dda2d313ec3e3fda8044cf7d86",
+    "deadline": 165,
+    "bytes": 96784,
+    "thread_sha256": "e42074661d945de361f20db2763a006514606c7fa9838dcb9acb5708c0fd384e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31591,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1418,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:06+00:00",
+    "elapsed": 40.93914283392951,
+    "answer": "6332a7c39946822bcfe9ebde21168fa3420e9a2f7ec2bc3dfcf85b8b351ab7c1"
+  },
+  "source/approved.json": {
+    "job": "S4841",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4841",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Fund a financial account\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Fund a financial account\n\nStripe’s December 29, 2026 guide explains how platforms and connected accounts can fund financial accounts and when funds become usable for outbound payments and transfers. The UK Bacs mandate creation example moves to `2026-12-16.preview`, while the inbound transfer examples retain `2026-06-24.preview`.\n\n- The guide lists instant availability for payments balance funding, existing financial account transfers and automatic rules when triggered. Bank-initiated funding through a `FinancialAddress` takes one business day, initially seven days for the first 5,000 GBP. Linked-bank debits take 3–5 business days and remote check capture takes 2–6 business days. Credit simulation is sandbox only (L11–21).\n- US and GB inbound transfers are private previews requiring `money_manager` and active `business_storage.inbound.usd` or `business_storage.inbound.gbp` respectively. US access covers commercial financial accounts only. UK Bacs requires a compatible GB bank account, recorded consent and an active mandate. While Bacs authorization is pending, the platform must prevent new inbound transfers using that GB bank account credential. Authorization can take up to three business days. Check `usage_status.transfers` for `eligible`. The `available` event signals usable funds. A bank can return a debit days after initial success (L184–219, L221–241, L294–305, L315–392).\n- US Check Scan requires separate private-preview access, `money_manager` and `merchant` with active `us_paper_check_payments`. Use `OutboundTransfer` between financial accounts with the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account. Automatic rules allow one financial account per currency and require automatic payouts for activation. `transfer_up_to_amount` requires a bank account for the currency to receive any excess. `transfer_all` requires no external bank account (L394–429, L516–560).\n\nThe November 7, 2026 Bacs mandate creation example used `2026-10-28.preview` (L237–257). December 29, 2026 uses `2026-12-16.preview` (L239–259) and adds a regional transaction-times link (L21). Both captures retain the funding times, GB credential and consent requirements, active-mandate prerequisite and `2026-06-24.preview` inbound transfer examples (November 7 L11–19, L221–265, L296–377, December 29 L11–19, L223–267, L298–379). The example revision establishes no migration requirement.\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29|Fund a financial account, December 29]] · December 29, 2026 L11–21 for funding times, L229–305 for Bacs consent and activation, L307–392 for transfer requests and lifecycle, L431–514 for received credits and sandbox testing, L516–606 for automatic rules.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms guide described how platforms and connected accounts could fund financial accounts through payments balances, external banks, remote check capture and other financial accounts. It combined v1 Payouts and Balance Settings examples with v2 Money Management workflows and distinguished funding initiation from availability for outbound use (L11–L23, L38–L58, L379–L400, L422–L431, L514–L539).\n\n## Key takeaways and detail locators\n\n- The guide listed instant availability for payments balance funding, transfers from existing financial accounts and automatic transfers when triggered. Bank-initiated funding through a FinancialAddress took one business day, with an initial seven days for the first 5,000 GBP. Linked-bank inbound transfers took 3–5 business days and remote check capture took 2–6 business days (L11–L19).\n- Platforms could move their own payments balance to their own financial accounts or a connected account’s balance to that account’s financial accounts. The `2026-06-24.preview` examples used `/v1/payouts` with the financial account as `payout_method` and `Stripe-Account` for the connected account. Test cards could fund the payments balance instantly for testing (L23–L58).\n- For bank-initiated funding, the guide advised using only external accounts the sender owned. It required a FinancialAddress with a type matching the financial account’s country. The `2026-06-24.preview` v2 example used `Stripe-Context`. The guide described provisioning as `pending` and instructed readers to retrieve and share credentials when `active`. US, UK and EU examples showed routing numbers, sort codes and IBANs respectively. The US retrieval example requested the account number through an `include` query parameter (L63–L82, L84–L105, L107–L129, L131–L169).\n- Inbound transfers were a US and GB private preview. The platform or connected account could initiate a debit from the connected account’s linked external bank account into its financial account. US access covered commercial financial accounts only. Connected accounts needed `money_manager` and active `business_storage.inbound.usd` in the US or `business_storage.inbound.gbp` for UK Bacs (L182–L196, L219–L225, L305–L311).\n- The US embedded flow verified ownership and debit authorization, secured a mandate and vaulted bank details as a reusable `usba_*` credential. The server created an AccountSession for `account_management` or `account_onboarding` with `external_account_collection`. Its example paired `2026-06-24.preview` with `embedded_connect_beta=v2`. The alternative API flow required microdeposit confirmation and a `verified` bank account (L190–L217).\n- UK Bacs required a valid GB account supporting Bacs debits. The platform had to present the Direct Debit Instructions, collect acceptance and record a past `accepted_at`, IP address and user agent. The captured wording left the directing party and financial account identification incomplete. It included sole-authorizer confirmation and two days’ advance notice of each debit (L223–L235).\n- The Bacs mandate example used `2026-10-28.preview` and online acceptance evidence. An optional valid reference prefix could contain at most 10 characters. Stripe checked the GB credential’s ownership within the authenticated compartment and evidence completeness, and reused a pending or active mandate for the same user and credential. A name mismatch required a matching bank account (L237–L267, L292–L294).\n- DDI acceptance could take up to three business days. The platform was to show authorization in progress and block new inbound transfers using that credential until activation. The `v2.money_management.inbound_transfer_mandate.activated` event marked the transition from `pending` to `active`. A Bacs request without an active mandate returned an error (L296–L303, L345–L347).\n- The USD embedded component offered **Move money**. The `2026-06-24.preview` USD and GBP API examples checked that `usage_status.transfers` was `eligible` and supplied the respective `usba_*` or `gbba_*` credential in `from.payment_method`, with the destination financial account and currency in `to` (L309–L342, L349–L377).\n- Inbound transfer webhooks distinguished `bank_debit_queued` from submission for settlement in `bank_debit_processing`. `bank_debit_succeeded` confirmed the bank debit, while `available` signaled usable funds. A debit could fail or the bank could return it days after initial success (L379–L390).\n- US Check Scan was a private preview requiring separate access through a Stripe representative. Connected accounts needed `money_manager`, `merchant` and active `us_paper_check_payments`. Platforms could use endorsed check images to create a US Paper Check for a PaymentIntent, with funds going to the connected account’s `payments` financial account (L392–L400).\n- For existing financial accounts, the guide directed same-owner movements through OutboundTransfer. It directed payments between different connected accounts or in either direction between a platform and a connected account through OutboundPayment (L422–L427).\n- The guide described a ReceivedCredit for each funding transaction, with source details where possible. USD ACH credits could include private-preview `bank_transfer.network_details.ach` data with sales approval. The sandbox-only credit simulation added virtual funds using a network supported for the country and currency. The `2026-06-24.preview` example used `/v2/test_helpers/financial_addresses/{id}/credit` and checked the financial account balance afterward (L18, L429–L454, L485–L512).\n- Automatic rules split a connected account’s payments balance during scheduled payouts. The guide specified at least one active financial account, currency support and one destination per currency. Rules could be configured on a manual schedule, but activation required automatic payouts. The `2026-06-24.preview` example used `/v1/balance_settings` with `Stripe-Account` (L514–L539).\n- `transfer_up_to_amount` required a bank account for the currency, sent any excess there and transferred the entire balance to the financial account if below the cap. `transfer_all` needed no external bank account. Updates required the complete configuration for the currency. The guide also showed removal and retrieval (L542–L567, L569–L604).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29|December 29, 2026 · Fund a financial account]]\n\n- [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07|treasury/connect/moving-money/fund-a-financial-account · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only.",
+          "location": "L186"
+        },
+        {
+          "text": "Stripe-Version: 2026-12-16.preview",
+          "location": "L246"
+        },
+        {
+          "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit.",
+          "location": "L349"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4841-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-fund-a-financial-account#December 29, 2026 · Fund a financial account|Fund a financial account]] — December 2026 Stripe Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md",
+      "raw_sha256": "12b24c97c5e61a48f688a4dc68f8440455de15ddd5f062152a48d1cd6c7b45e4",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 186,
+          "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only."
+        },
+        {
+          "line": 246,
+          "text": "Stripe-Version: 2026-12-16.preview"
+        },
+        {
+          "line": 349,
+          "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 guide explains how platforms and connected accounts can fund financial accounts and when funds become usable for outbound payments and transfers. The UK Bacs mandate creation example moves to `2026-12-16.preview`, while the inbound transfer examples retain `2026-06-24.preview`.",
+      "details": "- The guide lists instant availability for payments balance funding, existing financial account transfers and automatic rules when triggered. Bank-initiated funding through a `FinancialAddress` takes one business day, initially seven days for the first 5,000 GBP. Linked-bank debits take 3–5 business days and remote check capture takes 2–6 business days. Credit simulation is sandbox only (L11–21).\n- US and GB inbound transfers are private previews requiring `money_manager` and active `business_storage.inbound.usd` or `business_storage.inbound.gbp` respectively. US access covers commercial financial accounts only. UK Bacs requires a compatible GB bank account, recorded consent and an active mandate. While Bacs authorization is pending, the platform must prevent new inbound transfers using that GB bank account credential. Authorization can take up to three business days. Check `usage_status.transfers` for `eligible`. The `available` event signals usable funds. A bank can return a debit days after initial success (L184–219, L221–241, L294–305, L315–392).\n- US Check Scan requires separate private-preview access, `money_manager` and `merchant` with active `us_paper_check_payments`. Use `OutboundTransfer` between financial accounts with the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account. Automatic rules allow one financial account per currency and require automatic payouts for activation. `transfer_up_to_amount` requires a bank account for the currency to receive any excess. `transfer_all` requires no external bank account (L394–429, L516–560).",
+      "change": "The November 7, 2026 Bacs mandate creation example used `2026-10-28.preview` (L237–257). December 29, 2026 uses `2026-12-16.preview` (L239–259) and adds a regional transaction-times link (L21). Both captures retain the funding times, GB credential and consent requirements, active-mandate prerequisite and `2026-06-24.preview` inbound transfer examples (November 7 L11–19, L221–265, L296–377, December 29 L11–19, L223–267, L298–379). The example revision establishes no migration requirement.",
+      "locator": "December 29, 2026 L11–21 for funding times, L229–305 for Bacs consent and activation, L307–392 for transfer requests and lifecycle, L431–514 for received credits and sandbox testing, L516–606 for automatic rules.",
+      "caption": "December 2026 Stripe Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.",
+      "definition": "",
+      "answers": [
+        "Choose how to add funds based on ownership, authorization and when the money must be usable. The December 29, 2026 Stripe guide lists instant availability for a platform moving its own payments balance to its financial accounts or a connected account’s balance to that account’s financial accounts. Existing financial account transfers are also instant. Use `OutboundTransfer` for the same owner and `OutboundPayment` between different connected accounts or between a platform and a connected account (L11–19, L25–60, L424–429). For a bank push, Stripe advises using your own bank account and retrieving country-specific `FinancialAddress` credentials once active. Allow one business day, initially seven days for the first 5,000 GBP (L14, L65–71, L159–171). A platform or connected account can initiate a linked-bank debit into that connected account’s financial account in the US or GB private preview. Allow 3–5 business days. The connected account needs `money_manager`, the active regional `business_storage.inbound.usd` or `business_storage.inbound.gbp` capability and an eligible credential. US access is commercial only. UK Bacs requires recorded consent and an active mandate. While Bacs authorization is pending, the platform must prevent new inbound transfers using that GB bank account credential. Authorization can take up to three business days. Watch for `available` to establish usability and handle possible later returns (L15, L184–219, L223–241, L298–309, L324–325, L349–359, L381–392). US remote check capture takes 2–6 business days and requires separate private-preview access plus `money_manager` and `merchant` with active `us_paper_check_payments` (L16, L394–402). Automatic transfers are instant when triggered and require automatic payouts for activation. Only one destination is allowed per currency. A capped rule requires a bank account for the currency to receive the excess, while `transfer_all` requires no external bank account (L19, L516–560).",
+        "On November 7, 2026, Stripe illustrated UK Bacs mandate creation with `2026-10-28.preview` (L237–257). On December 29, 2026, the example uses `2026-12-16.preview` (L239–259). The revised credential placeholder still refers to the connected account’s GB bank account credential. Both captures require online acceptance evidence, limit an optional valid Bacs reference prefix to 10 characters and require an active mandate before a Bacs debit. Both use `2026-06-24.preview` for the USD and GBP inbound transfer examples (November 7 L237–265, L313–377, December 29 L239–267, L315–379). December adds a regional timing reference, while the funding table and separate US check acceptance access requirement remain equivalent (November 7 L11–23, L392–400, December 29 L11–25, L394–402). The captures document an example version change without establishing a required migration or a change in eligibility."
+      ]
+    },
+    "review": {
+      "job_id": "S4841",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The December Bacs mandate example changes preview versions while the inbound transfer examples, consent requirements, activation restrictions, funding times and check access requirements remain equivalent. The comparison correctly avoids inferring a mandatory migration or eligibility change. All three quotes match their locations. The reciprocal link targets the correct dated chapter and concept section. No material issues were found in the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4841-route"
+      ]
+    },
+    "review_sha256": "6ceb55899460823f0efdee71fb854d6dd3d8e166529c9624b16f04aa4f72ee70",
+    "worker_sha256": "6332a7c39946822bcfe9ebde21168fa3420e9a2f7ec2bc3dfcf85b8b351ab7c1",
+    "baseline": "b0be524e4bad4c6b22a741a9b3d66ea4120f920fe4469517ec764b56be6190b3"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "job_id": "billing-scripts-discount-calculation",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/scripts/discount-calculation",
+  "raw_path": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md",
+  "raw_sha256": "9b606ab8747e7cb52472711fab304b82d0d6fb2a2a9566c5c453038b0bb47285",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 285
+    },
+    {
+      "start": 286,
+      "end": 313
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe defaults to standard functionality for the operation that caused the failure.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:34"
+    },
+    {
+      "text": "Calculated discounts are distributed evenly across all invoice items on the invoice.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:67"
+    },
+    {
+      "text": "Your script should return the same amount for the same inputs.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:72"
+    },
+    {
+      "text": "Stripe doesn’t retry failed discount-calculation requests.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:253"
+    },
+    {
+      "text": "Discount calculation scripts can’t make network calls or reference external state.",
+      "location": "raw/stripe-billing-scripts-discount-calculation-2026-11-07.md:305"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Root routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Billing scripts/coupon/Apps lookup, lines 637–638, 893–895 and 1685",
+      "finding": "Indexes ordinary coupons, Discount object and Apps."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "lines 20–43",
+      "finding": "Standard percent and amount coupon and redemption scope."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "lines 8–24",
+      "finding": "Stripe Apps manifest, access and Dashboard UI extension context."
+    }
+  ],
+  "findings": [
+    "The discount extension implements a bounded, deterministic discount calculator and attaches it via a custom coupon.",
+    "The guide documents fallback to zero without retry, restricted application surfaces and quote acceptance recalculation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Extension-backed coupons have material validation, failure and redemption behavior outside the standard coupon and UI extension routes.",
+  "proposed_routing": "Add a Billing Scripts Discount Calculation guide and cross-link ordinary subscription coupons and Stripe Apps.",
+  "uncertainties": [
+    "The dated early-access path does not establish present eligibility or runtime success. Linked platform-wide script limitations are outside this capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/scripts/discount-calculation describes requesting early access and implementing a custom coupon with `computeDiscounts`, an extension method receiving runtime context, configuration and discountable billing data. It returns a non-negative amount in the gross currency no larger than gross, with SDK Decimal precision. Errors, invalid results and timeouts fall back to standard behavior, specified here as a zero discount without retry (raw lines 9-40 and raw lines 148-189 and raw lines 243-253). The guide requires a sandbox and tooling and excludes changing invoice items or prices, multiple custom coupons per subscription, direct customer, portal retention and direct invoice-item application. Calculated discounts are distributed evenly across all invoice items (raw lines 52-68). Extension-backed coupons can be applied to a quote overall, with recalculation on acceptance, but legacy script-backed coupons and direct quote item application are excluded (raw lines 70-74). Install the app and configure the `custom` coupon with `custom.extension.id`. Optionally set `custom.extension.version`, and set `custom.configuration` if the selected extension requires configuration; scripts cannot use network calls or external state (raw lines 266-305). Live eligibility and correctness remain unverified.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/billing/scripts/discount-calculation. Stripe’s index leads to ordinary coupons and Stripe Apps, which do not specify an extension-backed discount’s invocation, zero fallback, quote recalculation or configuration (raw lines 63-74, raw lines 148-189, raw lines 243-253 and raw lines 268-300). These are factual from the guide, while authoring and monitoring links route to adjacent detail (raw lines 36-54). Preserve the early-access and sandbox qualifications and keep the percentage implementation as an example, not a requirement for every custom coupon (raw lines 9-21, raw lines 76-146 and raw line 266)."
+  }
+}

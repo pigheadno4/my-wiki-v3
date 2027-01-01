@@ -1,0 +1,52 @@
+{
+  "job_id": "connect-charges",
+  "attempt": 1,
+  "raw_sha256": "5cf6d7be33c7fe6f23e5a2fab587dec5527414b04601892a5dc4212284983e66",
+  "source_page": "---\ntitle: \"November 2026 Connect charge types\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/charges\"\nraw_files:\n  - \"stripe-connect-charges-2026-11-07.md\"\ntags: [stripe, connect, charges, transfers, refunds]\n---\n\n## November 2026 Connect charge types\n\nThe November 7, 2026 guide uses charge type to determine where the payment appears, how connected accounts receive funds, whose statement details apply and which balance covers refunds and chargebacks (raw lines 9–35).\n\n### Direct and indirect charges\n\n| Charge type | Payment and transfer | Fee and balance responsibility |\n| --- | --- | --- |\n| Direct | The charge appears on one connected account's balance and settles in its country. It requires active `card_payments`. An application fee can credit the platform. | The Stripe fee payer is configurable. Refunds and disputed amounts debit the connected account. The dispute fee depends on configuration. |\n| Destination | The platform creates the charge and immediately transfers some or all funds to one connected account. | Stripe fees, refunds and chargebacks debit the platform. |\n| Separate charges and transfers | The platform creates the charge and sends decoupled transfers to one or more accounts, including when the recipient is unknown at charge time. | Stripe fees, refunds and chargebacks debit the platform. Transfers depend on available platform funds. A transfer associated with a charge can wait for those funds to become available. |\n\nThe guide recommends avoiding direct charges for legacy v1 Express and Custom accounts, suggesting Accounts v2 or destination charges instead. It describes Managed Risk on direct charges subject to availability and labels the destination-charge option private preview. Destination and separate charges have region-specific cross-border support. The guide describes a same-region requirement elsewhere unless using `on_behalf_of`, and routes exact regional eligibility to separate documentation (lines 37–114, 156–164).\n\n### Settlement and payment methods\n\nOn an indirect charge, `on_behalf_of` sets the connected account as the business of record, uses its country for settlement and fee structure, and uses its statement descriptor. For a connected account in a different country, the guide also names its address and phone. On indirect charges the fee remains assessed on the platform. Dynamic payment method configurations can target connected accounts for direct charges or indirect charges with `on_behalf_of`. Indirect charges without it use the platform's settings. Some methods can only be enabled by the account owner (lines 116–136, 166–170).\n\n### Refunds and disputes\n\nIf the debited balance lacks refund funds, the guide describes `pending` refunds that Stripe automatically processes when funds become sufficient. In a destination refund that also requests reversal, an insufficient connected balance produces an error instead of a pending refund. Transfers can be reversed to recover indirect refund or dispute costs. For indirect disputes, with or without `on_behalf_of`, Stripe debits the platform for the disputed amount and fee. The guide separately says attempting an external-account debit for a negative connected balance requires `debit_negative_balances=true` (lines 138–164). This capture supplies no account-specific eligibility or observed payment, reversal, refund or dispute result.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-connect-transfers#Related routes]] — provider and Connect transfer routing.\n- [[source-stripe-payment-method-connect-support#Activation and descriptors]] — payment method activation and descriptors.\n- [[source-stripe-connect-account-balances]] — separate balance, external debit and reserve guide.\n\n## Raw Sources\n\n- [[raw/stripe-connect-charges-2026-11-07|Connect charge types, 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "[card_payments capability]",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:41"
+    },
+    {
+      "text": "Create a charge on the platform and immediately transfer funds to the connected account.",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:63"
+    },
+    {
+      "text": "The charge on your platform account is decoupled from the transfers to your connected accounts.",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:88"
+    },
+    {
+      "text": "the refund request returns an error instead of creating a refund with `pending` status.",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:151"
+    },
+    {
+      "text": "with or without `on_behalf_of`, your platform balance is automatically debited for the disputed amount and fee.",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:160"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-charges-reciprocal-1",
+        "target_path": "wiki/concepts/stripe-connect-transfers.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related routes",
+        "proposed_markdown": "- [[source-stripe-connect-charges#November 2026 Connect charge types|November 2026 Connect charge types]] — Use the dated charge-type guide for direct, destination and separate funds flows, fee and settlement scope, refund funding and dispute recovery.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-charges-2026-11-07.md",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,58 @@
+--- raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md
+@@ -2,9 +2,7 @@
+ 
+ Learn about different pricing models for usage-based billing on Stripe.
+ 
+-> We’ve updated the way usage-based billing works. See the [updated usage-based billing docs](https://docs.stripe.com/billing/subscriptions/usage-based.md).
+-> 
+-> Learn how to [migrate](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide.md).
++> If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them. See the [comparison with basic usage-based billing](https://docs.stripe.com/billing/subscriptions/usage-based/compare-metronome.md) for features and product compatibility.
+ 
+ With usage-based pricing models, you charge your customers based on how much of your service they use during the billing period, instead of explicitly setting quantities, as in the [per-seat](https://docs.stripe.com/products-prices/pricing-models.md#per-seat) and [flat rate](https://docs.stripe.com/products-prices/pricing-models.md#flat-rate) pricing models. (Another difference is that in the per-seat and flat-rate models, you could optionally collect payment for the billing period up front. With usage-based billing, you have to collect payment in arrears.) You must also [record and report usage](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage.md).
+ 
+@@ -106,7 +104,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]={{PER_MINUTE_PRICE_ID}}"
+ ```
+ 
+@@ -133,7 +131,7 @@
+ curl https://api.stripe.com/v1/prices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "nickname=Monthly Base Fee" \
+-  -d product={{BASE_FEE_PRODUCT_ID}} \
++  -d "product={{BASE_FEE_PRODUCT_ID}}" \
+   -d unit_amount=500 \
+   -d currency=usd \
+   -d "recurring[interval]=month" \
+@@ -146,7 +144,7 @@
+ curl https://api.stripe.com/v1/prices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "nickname=Per-seat price" \
+-  -d product={{PRODUCT_ID}} \
++  -d "product={{PRODUCT_ID}}" \
+   -d unit_amount=1500 \
+   -d currency=usd \
+   -d "recurring[interval]=month" \
+@@ -198,7 +196,7 @@
+    curl https://api.stripe.com/v1/prices \
+      -u "<<YOUR_SECRET_KEY>>:" \
+      -d "nickname=Metered Monthly Plan" \
+-     -d product={{PRODUCT_ID}} \
++     -d "product={{PRODUCT_ID}}" \
+      -d unit_amount=700 \
+      -d currency=usd \
+      -d "recurring[interval]=month" \
+@@ -221,7 +219,7 @@
+ 
+ Decimal pricing is useful if you need to create pricing amounts that aren’t whole numbers. For example, if you’re running a cloud storage SaaS business, you can create a price that charges 0.05 cents for each MB used per month. Based on usage, the quantity of MB is then multiplied by 0.05 cents and rounded to the nearest whole cent.
+ 
+-#### Creating objects with decimal amounts 
++#### Create objects with decimal amounts 
+ 
+ To [create prices](https://docs.stripe.com/api.md#create_price) with decimal amounts, specify `unit_amount_decimal` instead of `unit_amount`. `unit_amount_decimal` allows you to set the amount in the minor unit of the currency that you charge in. For example, you can set `unit_amount_decimal = 105.5` in USD to represent 105.5 cents, or 1.055 USD. `unit_amount_decimal` accepts decimals up to 12 decimal places.
+ 

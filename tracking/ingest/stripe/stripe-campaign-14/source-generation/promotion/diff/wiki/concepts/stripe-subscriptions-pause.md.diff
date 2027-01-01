@@ -1,0 +1,22 @@
+--- wiki/concepts/stripe-subscriptions-pause.md
++++ wiki/concepts/stripe-subscriptions-pause.md
+@@ -46,6 +46,8 @@
+ - `bill_for[unused_time_from][type]` — credit proration for unused licensed time
+ - `bill_for[outstanding_usage_through][type]` — debit for metered usage in current period
+ - `invoicing_behavior` — `pending_invoice_item` (accumulate) or immediate invoice
++  - The November Pause API says `invoicing_behavior=invoice` generates an invoice only if pausing creates invoice items (raw lines 198–199).
++- [[source-stripe-subscriptions-pause#November 2026 Subscription Pause API]] — Pause mutation and its immediate-invoice condition.
+ 
+ Effects:
+ - Status → `paused` immediately
+@@ -80,6 +82,10 @@
+ | Invoice generated, payment fails | Depends on `payment_behavior`: `past_due` with default `resume_on_payment_attempt`; `paused` with `resume_on_payment_success` |
+ | Invoice voided before payment | Stays `paused` |
+ | Pending update expires | Default `resume_on_payment_attempt`: 23 hours; `resume_on_payment_success`: 1 year. Stripe voids the invoice and leaves the subscription paused. |
++
++The November pause guide dates pending-update expiry from the resume request (guide raw lines 168 and 188). The separate Resume API describes invoice voiding after 23 hours with no payment attempt in the default branch, and after one year from invoice creation without successful payment in the success branch (Resume raw lines 182 and 185).
++
++- [[source-stripe-subscriptions-pause#November 2026 Subscription Resume API]] — Resume API, payment branches, invoice voiding and billing anchor.
+ 
+ With default `resume_on_payment_attempt`, the resume request does not attempt payment; use `POST /v1/invoices/:id/pay`. With `resume_on_payment_success`, Stripe attempts payment when a default payment method or sufficient cash balance is available; otherwise it returns an error. Failed payment on this branch leaves the subscription paused and invoice retries may occur unless disabled. Inspect `status` and `pending_update` even after HTTP 200. See [[source-stripe-subscriptions-pause]] for the dated May and November evidence.
+ 

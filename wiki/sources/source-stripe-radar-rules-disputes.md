@@ -2,14 +2,31 @@
 title: "Stripe — Dispute Resolution Rules"
 type: source
 date_ingested: 2026-05-10
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/radar/rules/disputes"
 raw_files:
+  - "stripe-radar-rules-disputes-2026-12-29.md"
   - "stripe-radar-rules-disputes-2026-11-07.md"
   - "stripe-radar-rules-disputes-2026.md"
 tags: [stripe, radar, rules, disputes, dispute-resolution, dispute-prevention]
 ---
+
+## December 29, 2026 · Dispute resolution rules
+
+Stripe Radar automatically refunds an incoming dispute if it matches any configured dispute resolution rule. You can write these rules if your plan supports dispute prevention.
+
+- Use `Resolve dispute if {condition}`. The December example includes disputes of exactly 10 USD.
+- `amount_in_xyz` converts the disputed amount, which can differ from the payment amount, into a supported currency. Decimal currencies use base units such as dollars. `currency` identifies the customer's payment currency by its three-letter ISO code.
+- `card_brand` supports `visa` and `mc`, but `network_reason_code` supports only Visa dispute codes. For Connect destination charges with `on_behalf_of` set, that account takes precedence for `account`.
+
+On 2026-11-07, the USD 10 example used `<=` in the rule but `<` in the condition breakdown. On 2026-12-29, both use `<=`, consistent with the prose in both captures (lines 17–22). The `currency` description changed from “3-digit” to “three-letter ISO” (both line 37). The dispute prevention links moved from `prevention-preview.md` to `prevention.md` (both lines 9 and 45). Plan support and automatic resolution on any match stayed the same (both line 9). These edits establish no change in runtime behavior or availability.
+
+Evidence — [[raw/stripe-radar-rules-disputes-2026-12-29|Dispute resolution rules, December 29]] · 2026-12-29 line 9 for eligibility and matching, Rule structure lines 13–24 for the inclusive example, and Supported attributes lines 32–40 for field limits and conversion currencies.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -53,6 +70,8 @@ The action is always `Resolve dispute`. See [[source-stripe-radar-rules-referenc
 - [[source-stripe-radar-rules-reference]] — shared Radar rule syntax
 
 ## Raw Sources
+
+- [[raw/stripe-radar-rules-disputes-2026-12-29|December 29, 2026 · Dispute resolution rules]]
 
 - [[raw/stripe-radar-rules-disputes-2026-11-07|2026-11-07 Stripe dispute resolution rules]] — full capture with the plan-support condition, incoming dispute handling and attribute scope
 - [[stripe-radar-rules-disputes-2026]] — verbatim dispute resolution rules reference

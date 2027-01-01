@@ -2,14 +2,31 @@
 title: "Stripe — Orchestration: Route Payments to Multiple Processors"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/orchestration/route-payments"
 raw_files:
+  - "stripe-payments-orchestration-route-payments-2026-12-29.md"
   - "stripe-payments-orchestration-route-payments-2026-11-07.md"
   - "stripe-orchestration-route-payments-2026.md"
 tags: [stripe, orchestration, multi-processor, routing, payment-record, webhooks, private-preview]
 ---
+
+## December 29, 2026 · Route payments to multiple processors
+
+Stripe’s private-preview Orchestration guide covers routing payments across processors and reconciling Stripe-processed payments through Payment Records or Payment Attempt Records. A preview API version lets you retrieve Balance Transaction references without fetching the associated Charge.
+
+- For Stripe-processed payments, retrieve each ID in `processor_details.stripe.derived_balance_transactions` through the Balance Transactions API for fees and availability. The array is unordered. A Payment Record covers the latest attempt. Retrieve earlier Payment Attempt Records separately.
+- References can appear when Stripe submits a bank debit or after the initial success response for asynchronous capture. Historical references may be unpopulated, so an empty array is inconclusive. Entry webhooks and multicapture retain separate private-preview requirements. Retrieving references requires no entry webhook subscription.
+- Externally processed payments have no Stripe Balance Transactions. If reporting or reconciliation relies on Charges, use Payment Attempt Records across all Stripe volume.
+
+On November 7, 2026, lines 114–121 distinguished Stripe and external processing for reporting but gave no procedure for retrieving Stripe Balance Transaction references. December 29, 2026, lines 114–125 retain that distinction and add a preview API lookup, attempt selection and timing caveats. The changed sample Payment Record IDs at November lines 99 and 196 and December lines 99 and 202 establish no change in ID behavior.
+
+Evidence — [[raw/stripe-payments-orchestration-route-payments-2026-12-29|Route payments to multiple processors, December 29]] · December 29, 2026, lines 25–37 for onboarding and routing exclusions, lines 114–125 under `Optional: Update your reporting back end [Server-side]` for reconciliation.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -54,6 +71,8 @@ The separate removal changelog’s REST links and table identify the affected Pa
 - [[source-stripe-orchestration-retries]] — eligibility, 3DS and retry outcomes.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-orchestration-route-payments-2026-12-29|December 29, 2026 · Route payments to multiple processors]]
 
 - [[raw/stripe-payments-orchestration-route-payments-2026-11-07|Stripe’s November 7, 2026 routing implementation guide]]
 - [[raw/stripe-orchestration-route-payments-2026|Stripe’s May 11, 2026 routing implementation guide]] — verbatim implementation guide (175 lines).

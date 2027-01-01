@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2789",
+    "stage": "source",
+    "raw_sha256": "8036a979cd67a4bb5269746c423c0fece1edc45f2b6381bf9b9b549dda3b8a43",
+    "result_sha256": "42f0df5a6c51200d41d87e29c7e73cac444b90aed3f12e03705a28bd12de89b2",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2789",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-subscriptions.md",
+    "canonical_url": "https://docs.stripe.com/connect/subscriptions",
+    "raw_path": "raw/stripe-connect-subscriptions-2026-12-29.md",
+    "raw_sha256": "8036a979cd67a4bb5269746c423c0fece1edc45f2b6381bf9b9b549dda3b8a43",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "1fe162e148a9a152c19e748f6efad57add5b766f24cd88a72f6e0fa9291ffce8",
+    "concept_baseline": "b15a0cd1b54162577cfe12a46c63e9c2378518000457f3862f3c71aa9785c38c"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2789",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Create Subscriptions with Stripe Connect\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/subscriptions\"\nraw_files:\n  - \"stripe-connect-subscriptions-2026-12-29.md\"\n  - \"stripe-connect-subscriptions-2026-11-07.md\"\ntags: [stripe, connect, subscriptions, billing, application-fees]\n---\n\n## December 29, 2026 · Create subscriptions with Stripe Billing\n\nStripe Connect platforms can bill customers for subscriptions to a connected business or to the platform itself, or charge connected businesses for platform access. For the last case, December’s guide documents both Accounts v2 and Customers v1 billing paths.\n\n- For each business, choose a price and arrange the intended payment method. With Accounts v2, use one Account with `customer` and `merchant` configurations and pass `customer_account`. With Customers v1, create one platform Customer per business and pass `customer`.\n- For customer payments to a connected business, direct charges use the connected account’s customer and Price. Destination charges use the platform’s customer and Price plus `transfer_data[destination]`. An Accounts v2 destination needs `recipient` and active `stripe_balance.stripe_transfers`. Disconnection never automatically cancels subscriptions. Remove direct-charge percentage fees before disconnect and help businesses migrate or cancel destination or separate-charge subscriptions.\n\n> [!warning] Contradiction\n> The direct-charge instructions require connected-account authentication, but the Accounts v2 example at lines 91–99 omits `Stripe-Account`. The Accounts v2 direct-charge fee example at lines 373–385 includes it. The omission does not establish an authentication exception.\n\nOn November 7, 2026, the connected-business billing recipe specified a platform Customer and `customer`, although the event guidance already recognized Accounts v2 customers (lines 220–228, 250–252). On December 29, 2026, the recipe adds a dual-configured Account and `customer_account`, retains Customers v1 and still uses `customer.subscription` events for both (lines 271–285, 321–323). December also separates Connect events by account version, refers payment-failure status questions to another guide and explicitly requires replacing the trial example with a future Unix timestamp (November lines 238–252, 277–284, 389–400 and December lines 295–323, 341–343, 476–500).\n\nEvidence — [[raw/stripe-connect-subscriptions-2026-12-29|Create subscriptions with Stripe Billing, December 29]] · December 29, 2026 lines 33–40, 63–118, 146–165, 215–217, 249–285, 295–343, 373–385, 474–508 and 532–552.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 subscriptions with Connect\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes three billing relationships. A shopper can subscribe to a connected business using direct or destination charges. A shopper can also buy a platform subscription without a connected account. To charge a connected business for platform access in this guide’s Customer-object recipe, create one platform Customer per business entity with its payment method and pass the ID in `customer`. The connected Account separately lets that business accept payments. The guide’s event section separately discusses representing customers with Accounts v2 or Customer objects and uses `customer.subscription` events in both cases. [Raw lines 13–40](../../raw/stripe-connect-subscriptions-2026-11-07.md#L13-L40), [168–228](../../raw/stripe-connect-subscriptions-2026-11-07.md#L168-L228) and [248–263.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L248-L263)\n\n### Charge context and controls\n\n- **Direct charges.** Create the Subscription in connected-account context using its Customer and Price. For a Customer without a default payment method, the guide specifies `payment_behavior=default_incomplete`. Expand `latest_invoice.confirmation_secret` for Payment Element confirmation. [Raw lines 63–100.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L63-L100)\n- **Destination charges.** Use platform Customer and Price with `transfer_data[destination]`. An Accounts v2 connected account needs Recipient and active `stripe_balance.stripe_transfers`. The platform is merchant of record unless `on_behalf_of` designates the connected account. [Raw lines 102–140](../../raw/stripe-connect-subscriptions-2026-11-07.md#L102-L140) and [164–166.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L164-L166)\n- **On-behalf-of settlement.** Designating the connected account affects settlement, statement information, applicable fee structure and payout delay. A payments capability is required. For Accounts v2, the connected account needs Merchant, plus Recipient and active transfers for destination and separate charges and transfers. Accounts under the recipient service agreement cannot use `on_behalf_of`. For separate charges and transfers, the Subscription is on the platform and transfers are created independently. Configure tax liability and invoice issuer independently of that designation. [Raw lines 121–166.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L121-L166)\n\nA platform cannot update or cancel a Subscription created by another platform. It cannot add an invoice application fee to an Invoice it did not create or one that contains items it did not create. A connected account needs the full Stripe Dashboard to manage its own customers’ Subscriptions. [Raw lines 33–40.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L33-L40)\n\n### Application fees and lifecycle\n\nThe recurring `application_fee_percent` accepts 0–100 with up to two decimals and applies to the final billing-cycle Invoice amount after items, discounts and balance adjustments and before Stripe fees. It does not apply to invoices outside the subscription billing period, including immediately invoiced prorations. Set `application_fee_amount` directly on those invoices when charging a fee. Per-invoice `application_fee_amount` overrides the calculated percentage fee and is capped at the final charge. The guide describes using `invoice.created` to set an invoice-level fee programmatically. [Raw lines 308–381.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L308-L381)\n\nThe guide distinguishes a Subscription whose status becomes `paused`, which stops invoicing until resume, from pausing payment collection, during which invoices continue. It distinguishes invoice finalization failure from payment failure and limits its `incomplete` statement on failed collection to the first invoice. The trial path can create an immediate zero-amount Invoice without requiring a payment method at creation. [Raw lines 248–284](../../raw/stripe-connect-subscriptions-2026-11-07.md#L248-L284) and [387–416.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L387-L416)\n\n### Disconnect behavior\n\nDisconnection does not automatically cancel Subscriptions. The guide distinguishes these payment and invoice outcomes. [Raw lines 432–452.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L432-L452)\n\n| Charge pattern | Documented behavior after disconnect |\n| --- | --- |\n| Direct charges | The Subscription continues on the connected account. An existing `application_fee_percent` continues to pay the platform. The platform can remove it before disconnection, and the connected account can clear the field through the API afterward. |\n| Destination charges | Subscriptions continue generating invoices, which cannot finalize while the destination is disconnected. |\n| Separate charges and transfers | Subscriptions continue generating invoices but cannot transfer funds to a connected account. |\n| Destination charges with `on_behalf_of` | For `charge_automatically` invoices, the guide says customers are not charged, and invoices stay draft with `auto_advance=false`. It directs reconnection or removal of the referenced fields followed by reattempting payment, without enumerating every required field or showing recovery. |\n\nThe capture supplies no observed subscription payment, account-specific eligibility or disconnect recovery result.\n\n## Related Pages\n\n- [[stripe-subscriptions#Integration Paths|Subscription integration paths]]\n- [[source-stripe-connect-charges#Direct and indirect charges|Connect charge models]]\n- [[source-stripe-connect-invoices#Account context and application fees|Connect invoice context and fees]]\n- [[source-stripe-connect-integrate-billing-connect#November 2026 Billing with Connect|Separate Accounts v2 SaaS billing and Stripe Balance paths]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-subscriptions-2026-12-29|December 29, 2026 · Create subscriptions with Stripe Billing]]\n\n- [[raw/stripe-connect-subscriptions-2026-11-07|November 7, 2026 Connect subscriptions and disconnect behavior guide]]\n",
+    "quotes": [
+      {
+        "text": "The `customer` configuration allows the platform to collect recurring payments from the Account, and the `merchant` configuration allows the Account to collect payments from its own customers.",
+        "location": "L277"
+      },
+      {
+        "text": "Pass the Account or the Customer object representing the connected account in the `customer_account` or `customer` parameter.",
+        "location": "L285"
+      },
+      {
+        "text": "The `trial_end` value must be a future Unix timestamp, so replace the example timestamp in the following code with your own value",
+        "location": "L476"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2789-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-subscriptions#December 29, 2026 · Create subscriptions with Stripe Billing|Create subscriptions with Stripe Billing]] — December 2026 Stripe Connect subscription guide covering charge models, Accounts v2 and Customers v1 billing, webhooks and disconnection.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-subscriptions-2026-12-29.md",
+    "raw_sha256": "8036a979cd67a4bb5269746c423c0fece1edc45f2b6381bf9b9b549dda3b8a43",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2789",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the billing relationships, charge models, account configurations, management limits and disconnect warnings. The chapter correctly preserves the direct-charge authentication discrepancy without inferring an exception. Both standalone answers distinguish the documented December changes from retained guidance, including subscription events, provisioning conditions, payment-failure statuses and trials. All three quotes match the current lines. The reciprocal route identifies the correct dated chapter and topic. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2789-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:15:19+00:00",
+    "job": "S2789",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "48b249e3885a6964563d70d01e8e34af61720fd9fe326e0e07e6181a534a95e6",
+    "deadline": 165,
+    "bytes": 98897,
+    "thread_sha256": "6ad2bf584f220e4cd6690913419bb4b210428b0d1927df504fe6c978cde9ce18",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30693,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T13:15:35+00:00",
+    "elapsed": 15.758431582944468,
+    "answer": "4b82ac682dd8dedc278995656609a02a92702f2f1d6029242fa6f24df26294ec"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:15:19+00:00",
+    "job": "S2789",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "48b249e3885a6964563d70d01e8e34af61720fd9fe326e0e07e6181a534a95e6",
+    "deadline": 165,
+    "bytes": 98897,
+    "thread_sha256": "6ad2bf584f220e4cd6690913419bb4b210428b0d1927df504fe6c978cde9ce18",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30693,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T13:15:35+00:00",
+    "elapsed": 15.758431582944468,
+    "answer": "4b82ac682dd8dedc278995656609a02a92702f2f1d6029242fa6f24df26294ec"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 277,
+        "text": "The `customer` configuration allows the platform to collect recurring payments from the Account, and the `merchant` configuration allows the Account to collect payments from its own customers."
+      },
+      {
+        "line": 285,
+        "text": "Pass the Account or the Customer object representing the connected account in the `customer_account` or `customer` parameter."
+      },
+      {
+        "line": 476,
+        "text": "The `trial_end` value must be a future Unix timestamp, so replace the example timestamp in the following code with your own value"
+      }
+    ],
+    "summary": "Stripe Connect platforms can bill customers for subscriptions to a connected business or to the platform itself, or charge connected businesses for platform access. For the last case, December’s guide documents both Accounts v2 and Customers v1 billing paths.",
+    "details": "- For each business, choose a price and arrange the intended payment method. With Accounts v2, use one Account with `customer` and `merchant` configurations and pass `customer_account`. With Customers v1, create one platform Customer per business and pass `customer`.\n- For customer payments to a connected business, direct charges use the connected account’s customer and Price. Destination charges use the platform’s customer and Price plus `transfer_data[destination]`. An Accounts v2 destination needs `recipient` and active `stripe_balance.stripe_transfers`. Disconnection never automatically cancels subscriptions. Remove direct-charge percentage fees before disconnect and help businesses migrate or cancel destination or separate-charge subscriptions.\n\n> [!warning] Contradiction\n> The direct-charge instructions require connected-account authentication, but the Accounts v2 example at lines 91–99 omits `Stripe-Account`. The Accounts v2 direct-charge fee example at lines 373–385 includes it. The omission does not establish an authentication exception.",
+    "change": "On November 7, 2026, the connected-business billing recipe specified a platform Customer and `customer`, although the event guidance already recognized Accounts v2 customers (lines 220–228, 250–252). On December 29, 2026, the recipe adds a dual-configured Account and `customer_account`, retains Customers v1 and still uses `customer.subscription` events for both (lines 271–285, 321–323). December also separates Connect events by account version, refers payment-failure status questions to another guide and explicitly requires replacing the trial example with a future Unix timestamp (November lines 238–252, 277–284, 389–400 and December lines 295–323, 341–343, 476–500).",
+    "locator": "December 29, 2026 lines 33–40, 63–118, 146–165, 215–217, 249–285, 295–343, 373–385, 474–508 and 532–552.",
+    "caption": "December 2026 Stripe Connect subscription guide covering charge models, Accounts v2 and Customers v1 billing, webhooks and disconnection.",
+    "definition": "",
+    "answers": [
+      "Choose who pays whom. A customer can subscribe directly to the platform without a connected account, or pay a connected business through direct or destination charges. Direct charges use connected-account authentication, customer and Price. The Accounts v2 direct example omits the header shown in the fee example, so it does not establish an exception. Destination charges use platform customer and Price plus `transfer_data[destination]`. Accounts v2 destinations need `recipient` with active `stripe_balance.stripe_transfers`. The platform is merchant of record unless `on_behalf_of` names the connected account, which requires a payments capability and, for Accounts v2, `merchant`. Recipient service agreement accounts cannot use it (December 29, 2026 lines 63–118, 146–165, 215–243, 373–385). To bill a connected business for platform access, set up pricing and the intended payment method. Pass one Accounts v2 Account per business with `customer` and `merchant` configurations via `customer_account`, or one Customers v1 platform Customer per business via `customer` (lines 249–285). Only full-Dashboard connected accounts can manage their customers’ subscriptions themselves. Platforms cannot change or cancel another platform’s subscriptions. Disconnecting does not cancel subscriptions, and direct-charge percentage fees can continue while destination invoices cannot finalize (lines 33–40, 532–552).",
+      "On November 7, 2026, the platform-access recipe required a separate Customer per connected business and `customer`. On December 29, 2026, that remains the Customers v1 path, while Accounts v2 can use one Account per business with both `customer` and `merchant` configurations via `customer_account` (November lines 216–228 and December lines 267–285). Both captures use `customer.subscription` events for either customer representation and allow provisioning on `invoice.paid` with an `active` subscription. December distinguishes Accounts v2 closure via `v2.core.account.closed` from Accounts v1 disconnection including closure via `account.application.deauthorized`, and adds Global Payouts alongside Connect to the Accounts v2 general-availability note, with other Stripe users in public preview (November lines 238–252, 275 and December lines 295–323, 339). November’s `invoice.payment_failed` row specified PaymentIntent `requires_action` and limited continued subscription `incomplete` status to the first invoice. December refers readers elsewhere for those statuses. Its `invoice.updated` row retains invoice `paid` or `open` status but drops the boolean `paid` description (November lines 277–284 and December lines 341–343). December explicitly tells readers to replace the trial example with a future Unix timestamp. Both retain `trial_period_days` as an alternative and allow trial creation without a payment method (November lines 389–402 and December lines 476–502)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:14:29+00:00",
+    "job": "S2789",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "05b71f85666a4c88044acf981d0e6df2950092c2ee3926ec29f8894e7cbcddbf",
+    "deadline": 165,
+    "bytes": 90147,
+    "thread_sha256": "a6915d88ed4ae788fda155da6cd6c15e10dc0df155ecbcf5ce0036ff9af2139d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28643,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1207,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:15:14+00:00",
+    "elapsed": 43.964546625036746,
+    "answer": "f13e69e2dfb1d3784e4be7e3078060ea79fbc31c762b690bb4bb43ee19e97c06"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:14:29+00:00",
+    "job": "S2789",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "05b71f85666a4c88044acf981d0e6df2950092c2ee3926ec29f8894e7cbcddbf",
+    "deadline": 165,
+    "bytes": 90147,
+    "thread_sha256": "a6915d88ed4ae788fda155da6cd6c15e10dc0df155ecbcf5ce0036ff9af2139d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28643,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1207,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:15:14+00:00",
+    "elapsed": 43.964546625036746,
+    "answer": "f13e69e2dfb1d3784e4be7e3078060ea79fbc31c762b690bb4bb43ee19e97c06"
+  },
+  "source/approved.json": {
+    "job": "S2789",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2789",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Create Subscriptions with Stripe Connect\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/subscriptions\"\nraw_files:\n  - \"stripe-connect-subscriptions-2026-12-29.md\"\n  - \"stripe-connect-subscriptions-2026-11-07.md\"\ntags: [stripe, connect, subscriptions, billing, application-fees]\n---\n\n## December 29, 2026 · Create subscriptions with Stripe Billing\n\nStripe Connect platforms can bill customers for subscriptions to a connected business or to the platform itself, or charge connected businesses for platform access. For the last case, December’s guide documents both Accounts v2 and Customers v1 billing paths.\n\n- For each business, choose a price and arrange the intended payment method. With Accounts v2, use one Account with `customer` and `merchant` configurations and pass `customer_account`. With Customers v1, create one platform Customer per business and pass `customer`.\n- For customer payments to a connected business, direct charges use the connected account’s customer and Price. Destination charges use the platform’s customer and Price plus `transfer_data[destination]`. An Accounts v2 destination needs `recipient` and active `stripe_balance.stripe_transfers`. Disconnection never automatically cancels subscriptions. Remove direct-charge percentage fees before disconnect and help businesses migrate or cancel destination or separate-charge subscriptions.\n\n> [!warning] Contradiction\n> The direct-charge instructions require connected-account authentication, but the Accounts v2 example at lines 91–99 omits `Stripe-Account`. The Accounts v2 direct-charge fee example at lines 373–385 includes it. The omission does not establish an authentication exception.\n\nOn November 7, 2026, the connected-business billing recipe specified a platform Customer and `customer`, although the event guidance already recognized Accounts v2 customers (lines 220–228, 250–252). On December 29, 2026, the recipe adds a dual-configured Account and `customer_account`, retains Customers v1 and still uses `customer.subscription` events for both (lines 271–285, 321–323). December also separates Connect events by account version, refers payment-failure status questions to another guide and explicitly requires replacing the trial example with a future Unix timestamp (November lines 238–252, 277–284, 389–400 and December lines 295–323, 341–343, 476–500).\n\nEvidence — [[raw/stripe-connect-subscriptions-2026-12-29|Create subscriptions with Stripe Billing, December 29]] · December 29, 2026 lines 33–40, 63–118, 146–165, 215–217, 249–285, 295–343, 373–385, 474–508 and 532–552.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 subscriptions with Connect\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes three billing relationships. A shopper can subscribe to a connected business using direct or destination charges. A shopper can also buy a platform subscription without a connected account. To charge a connected business for platform access in this guide’s Customer-object recipe, create one platform Customer per business entity with its payment method and pass the ID in `customer`. The connected Account separately lets that business accept payments. The guide’s event section separately discusses representing customers with Accounts v2 or Customer objects and uses `customer.subscription` events in both cases. [Raw lines 13–40](../../raw/stripe-connect-subscriptions-2026-11-07.md#L13-L40), [168–228](../../raw/stripe-connect-subscriptions-2026-11-07.md#L168-L228) and [248–263.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L248-L263)\n\n### Charge context and controls\n\n- **Direct charges.** Create the Subscription in connected-account context using its Customer and Price. For a Customer without a default payment method, the guide specifies `payment_behavior=default_incomplete`. Expand `latest_invoice.confirmation_secret` for Payment Element confirmation. [Raw lines 63–100.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L63-L100)\n- **Destination charges.** Use platform Customer and Price with `transfer_data[destination]`. An Accounts v2 connected account needs Recipient and active `stripe_balance.stripe_transfers`. The platform is merchant of record unless `on_behalf_of` designates the connected account. [Raw lines 102–140](../../raw/stripe-connect-subscriptions-2026-11-07.md#L102-L140) and [164–166.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L164-L166)\n- **On-behalf-of settlement.** Designating the connected account affects settlement, statement information, applicable fee structure and payout delay. A payments capability is required. For Accounts v2, the connected account needs Merchant, plus Recipient and active transfers for destination and separate charges and transfers. Accounts under the recipient service agreement cannot use `on_behalf_of`. For separate charges and transfers, the Subscription is on the platform and transfers are created independently. Configure tax liability and invoice issuer independently of that designation. [Raw lines 121–166.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L121-L166)\n\nA platform cannot update or cancel a Subscription created by another platform. It cannot add an invoice application fee to an Invoice it did not create or one that contains items it did not create. A connected account needs the full Stripe Dashboard to manage its own customers’ Subscriptions. [Raw lines 33–40.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L33-L40)\n\n### Application fees and lifecycle\n\nThe recurring `application_fee_percent` accepts 0–100 with up to two decimals and applies to the final billing-cycle Invoice amount after items, discounts and balance adjustments and before Stripe fees. It does not apply to invoices outside the subscription billing period, including immediately invoiced prorations. Set `application_fee_amount` directly on those invoices when charging a fee. Per-invoice `application_fee_amount` overrides the calculated percentage fee and is capped at the final charge. The guide describes using `invoice.created` to set an invoice-level fee programmatically. [Raw lines 308–381.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L308-L381)\n\nThe guide distinguishes a Subscription whose status becomes `paused`, which stops invoicing until resume, from pausing payment collection, during which invoices continue. It distinguishes invoice finalization failure from payment failure and limits its `incomplete` statement on failed collection to the first invoice. The trial path can create an immediate zero-amount Invoice without requiring a payment method at creation. [Raw lines 248–284](../../raw/stripe-connect-subscriptions-2026-11-07.md#L248-L284) and [387–416.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L387-L416)\n\n### Disconnect behavior\n\nDisconnection does not automatically cancel Subscriptions. The guide distinguishes these payment and invoice outcomes. [Raw lines 432–452.](../../raw/stripe-connect-subscriptions-2026-11-07.md#L432-L452)\n\n| Charge pattern | Documented behavior after disconnect |\n| --- | --- |\n| Direct charges | The Subscription continues on the connected account. An existing `application_fee_percent` continues to pay the platform. The platform can remove it before disconnection, and the connected account can clear the field through the API afterward. |\n| Destination charges | Subscriptions continue generating invoices, which cannot finalize while the destination is disconnected. |\n| Separate charges and transfers | Subscriptions continue generating invoices but cannot transfer funds to a connected account. |\n| Destination charges with `on_behalf_of` | For `charge_automatically` invoices, the guide says customers are not charged, and invoices stay draft with `auto_advance=false`. It directs reconnection or removal of the referenced fields followed by reattempting payment, without enumerating every required field or showing recovery. |\n\nThe capture supplies no observed subscription payment, account-specific eligibility or disconnect recovery result.\n\n## Related Pages\n\n- [[stripe-subscriptions#Integration Paths|Subscription integration paths]]\n- [[source-stripe-connect-charges#Direct and indirect charges|Connect charge models]]\n- [[source-stripe-connect-invoices#Account context and application fees|Connect invoice context and fees]]\n- [[source-stripe-connect-integrate-billing-connect#November 2026 Billing with Connect|Separate Accounts v2 SaaS billing and Stripe Balance paths]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-subscriptions-2026-12-29|December 29, 2026 · Create subscriptions with Stripe Billing]]\n\n- [[raw/stripe-connect-subscriptions-2026-11-07|November 7, 2026 Connect subscriptions and disconnect behavior guide]]\n",
+      "quotes": [
+        {
+          "text": "The `customer` configuration allows the platform to collect recurring payments from the Account, and the `merchant` configuration allows the Account to collect payments from its own customers.",
+          "location": "L277"
+        },
+        {
+          "text": "Pass the Account or the Customer object representing the connected account in the `customer_account` or `customer` parameter.",
+          "location": "L285"
+        },
+        {
+          "text": "The `trial_end` value must be a future Unix timestamp, so replace the example timestamp in the following code with your own value",
+          "location": "L476"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2789-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-subscriptions#December 29, 2026 · Create subscriptions with Stripe Billing|Create subscriptions with Stripe Billing]] — December 2026 Stripe Connect subscription guide covering charge models, Accounts v2 and Customers v1 billing, webhooks and disconnection.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-subscriptions-2026-12-29.md",
+      "raw_sha256": "8036a979cd67a4bb5269746c423c0fece1edc45f2b6381bf9b9b549dda3b8a43",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 277,
+          "text": "The `customer` configuration allows the platform to collect recurring payments from the Account, and the `merchant` configuration allows the Account to collect payments from its own customers."
+        },
+        {
+          "line": 285,
+          "text": "Pass the Account or the Customer object representing the connected account in the `customer_account` or `customer` parameter."
+        },
+        {
+          "line": 476,
+          "text": "The `trial_end` value must be a future Unix timestamp, so replace the example timestamp in the following code with your own value"
+        }
+      ],
+      "summary": "Stripe Connect platforms can bill customers for subscriptions to a connected business or to the platform itself, or charge connected businesses for platform access. For the last case, December’s guide documents both Accounts v2 and Customers v1 billing paths.",
+      "details": "- For each business, choose a price and arrange the intended payment method. With Accounts v2, use one Account with `customer` and `merchant` configurations and pass `customer_account`. With Customers v1, create one platform Customer per business and pass `customer`.\n- For customer payments to a connected business, direct charges use the connected account’s customer and Price. Destination charges use the platform’s customer and Price plus `transfer_data[destination]`. An Accounts v2 destination needs `recipient` and active `stripe_balance.stripe_transfers`. Disconnection never automatically cancels subscriptions. Remove direct-charge percentage fees before disconnect and help businesses migrate or cancel destination or separate-charge subscriptions.\n\n> [!warning] Contradiction\n> The direct-charge instructions require connected-account authentication, but the Accounts v2 example at lines 91–99 omits `Stripe-Account`. The Accounts v2 direct-charge fee example at lines 373–385 includes it. The omission does not establish an authentication exception.",
+      "change": "On November 7, 2026, the connected-business billing recipe specified a platform Customer and `customer`, although the event guidance already recognized Accounts v2 customers (lines 220–228, 250–252). On December 29, 2026, the recipe adds a dual-configured Account and `customer_account`, retains Customers v1 and still uses `customer.subscription` events for both (lines 271–285, 321–323). December also separates Connect events by account version, refers payment-failure status questions to another guide and explicitly requires replacing the trial example with a future Unix timestamp (November lines 238–252, 277–284, 389–400 and December lines 295–323, 341–343, 476–500).",
+      "locator": "December 29, 2026 lines 33–40, 63–118, 146–165, 215–217, 249–285, 295–343, 373–385, 474–508 and 532–552.",
+      "caption": "December 2026 Stripe Connect subscription guide covering charge models, Accounts v2 and Customers v1 billing, webhooks and disconnection.",
+      "definition": "",
+      "answers": [
+        "Choose who pays whom. A customer can subscribe directly to the platform without a connected account, or pay a connected business through direct or destination charges. Direct charges use connected-account authentication, customer and Price. The Accounts v2 direct example omits the header shown in the fee example, so it does not establish an exception. Destination charges use platform customer and Price plus `transfer_data[destination]`. Accounts v2 destinations need `recipient` with active `stripe_balance.stripe_transfers`. The platform is merchant of record unless `on_behalf_of` names the connected account, which requires a payments capability and, for Accounts v2, `merchant`. Recipient service agreement accounts cannot use it (December 29, 2026 lines 63–118, 146–165, 215–243, 373–385). To bill a connected business for platform access, set up pricing and the intended payment method. Pass one Accounts v2 Account per business with `customer` and `merchant` configurations via `customer_account`, or one Customers v1 platform Customer per business via `customer` (lines 249–285). Only full-Dashboard connected accounts can manage their customers’ subscriptions themselves. Platforms cannot change or cancel another platform’s subscriptions. Disconnecting does not cancel subscriptions, and direct-charge percentage fees can continue while destination invoices cannot finalize (lines 33–40, 532–552).",
+        "On November 7, 2026, the platform-access recipe required a separate Customer per connected business and `customer`. On December 29, 2026, that remains the Customers v1 path, while Accounts v2 can use one Account per business with both `customer` and `merchant` configurations via `customer_account` (November lines 216–228 and December lines 267–285). Both captures use `customer.subscription` events for either customer representation and allow provisioning on `invoice.paid` with an `active` subscription. December distinguishes Accounts v2 closure via `v2.core.account.closed` from Accounts v1 disconnection including closure via `account.application.deauthorized`, and adds Global Payouts alongside Connect to the Accounts v2 general-availability note, with other Stripe users in public preview (November lines 238–252, 275 and December lines 295–323, 339). November’s `invoice.payment_failed` row specified PaymentIntent `requires_action` and limited continued subscription `incomplete` status to the first invoice. December refers readers elsewhere for those statuses. Its `invoice.updated` row retains invoice `paid` or `open` status but drops the boolean `paid` description (November lines 277–284 and December lines 341–343). December explicitly tells readers to replace the trial example with a future Unix timestamp. Both retain `trial_period_days` as an alternative and allow trial creation without a payment method (November lines 389–402 and December lines 476–502)."
+      ]
+    },
+    "review": {
+      "job_id": "S2789",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the billing relationships, charge models, account configurations, management limits and disconnect warnings. The chapter correctly preserves the direct-charge authentication discrepancy without inferring an exception. Both standalone answers distinguish the documented December changes from retained guidance, including subscription events, provisioning conditions, payment-failure statuses and trials. All three quotes match the current lines. The reciprocal route identifies the correct dated chapter and topic. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2789-route"
+      ]
+    },
+    "review_sha256": "4b82ac682dd8dedc278995656609a02a92702f2f1d6029242fa6f24df26294ec",
+    "worker_sha256": "f13e69e2dfb1d3784e4be7e3078060ea79fbc31c762b690bb4bb43ee19e97c06",
+    "baseline": "1fe162e148a9a152c19e748f6efad57add5b766f24cd88a72f6e0fa9291ffce8"
+  }
+}

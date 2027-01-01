@@ -1,0 +1,52 @@
+{
+  "job_id": "changelog-2023-08-16-automatic-payment-methods",
+  "attempt": 1,
+  "raw_sha256": "59c09011461440469397052fefec474926bd765eacc6b379c1b44389e9368dd2",
+  "source_page": "---\ntitle: \"Stripe: Manage Default Payment Methods in the Dashboard\"\ntype: source\ndate_ingested: 2026-05-01\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07.md\"\n  - \"stripe-automatic-payment-methods-2025.md\"\ntags: [stripe, payment-methods, dynamic-payment-methods, payment-intents, automatic-payment-methods]\n---\n\n## Summary\n\nAs of August 16, 2023, omitting `payment_method_types` on a PaymentIntent/SetupIntent defaults to Dashboard-managed payment methods (not just `card`). `automatic_payment_methods.enabled` defaults to `true`.\n\n## Key Details\n\n**Prior behavior**: omitting `payment_method_types` → only `card`.\n\n**New behavior**: Stripe applies all eligible Dashboard-managed payment methods automatically.\n\n**Apple Pay**: enabled by default. **Google Pay**: disabled by default; also filtered if automatic tax enabled without shipping address.\n\n**Server-side/API confirmation options**:\n1. Provide `return_url` (required for redirect-based methods)\n2. Set `automatic_payment_methods: { allow_redirects: 'never' }` — no redirect methods, no `return_url` required\n3. Specify explicit `payment_method_types` — no Dashboard management, no `return_url` required\n\n**Elements**: migrate Card Element/individual payment method Elements to the Payment Element (25+ payment methods in one integration).\n\n**Checkout/Payment Links**: upgrade API version without code changes.\n\n**`off_session: true`**: no changes needed.\n\n### August 16, 2023 automatic payment methods changelog\n\nThe `2023-08-16` API release enabled Dashboard-managed `automatic_payment_methods` by default for PaymentIntents and SetupIntents. The changelog qualifies the previous card-only default as the case where both `payment_method_types` and `automatic_payment_methods` were omitted. Its linked Intent references use `2024-06-20` (Changelog raw lines 9 and 16–29).\n\n- In the automatic flow, the changelog requires `return_url` when confirming a PaymentIntent unless `off_session=true`. It separately requires `return_url` for SetupIntent confirmation and gives no SetupIntent off-session exception.\n- Setting `automatic_payment_methods[allow_redirects]=never` bypasses that URL requirement and excludes payment methods that require redirects, including ones enabled in the Dashboard.\n- For a PaymentIntent that should fail when an attempt moves into `requires_action`, use explicit `payment_method_types` with `error_on_requires_action`. The changelog excludes that flag from the automatic-methods confirmation flow (Changelog raw lines 11–14).\n\nSee [[stripe-dynamic-payment-methods]] for migration routes and [[source-stripe-api-payment-intents-confirm|PaymentIntent Confirm]] and [[source-stripe-api-setup-intents-confirm|SetupIntent Confirm]] for the separate endpoint references.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07|Automatic payment methods and Intent confirmation, API 2023-08-16]]\n- [[stripe-automatic-payment-methods-2025]] — verbatim webpage content (upgrade paths with Node.js/JS/React code examples)\n",
+  "quotes": [
+    {
+      "text": "The previous default was to accept only card payments when both `payment_method_types` and `automatic_payment_methods` weren’t specified.",
+      "location": "raw/stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07.md:9"
+    },
+    {
+      "text": "When confirming a PaymentIntent, you’re now required to provide a `return_url`, unless `off_session=true`.",
+      "location": "raw/stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07.md:11"
+    },
+    {
+      "text": "Use `payment_method_types` with `error_on_requires_action` if you want to fail payment attempts when PaymentIntents transition into `requires_action`.",
+      "location": "raw/stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07.md:12"
+    },
+    {
+      "text": "When confirming a SetupIntent, you’re now required to provide a `return_url`.",
+      "location": "raw/stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07.md:13"
+    },
+    {
+      "text": "You can bypass the `return_url` requirement using `automatic_payment_methods[allow_redirects]=never`",
+      "location": "raw/stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07.md:14"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-2023-08-16-automatic-payment-methods-reciprocal",
+        "target_path": "wiki/concepts/stripe-dynamic-payment-methods.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Migration from Manual (`payment_method_types`)",
+        "proposed_markdown": "- [[source-stripe-automatic-payment-methods#August 16, 2023 automatic payment methods changelog|August 16, 2023 automatic payment methods changelog]] — Dated Intent defaults, confirmation differences and redirect filtering.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-2023-08-16-automatic-payment-methods-2026-11-07.md",
+  "status": "candidate_ready"
+}

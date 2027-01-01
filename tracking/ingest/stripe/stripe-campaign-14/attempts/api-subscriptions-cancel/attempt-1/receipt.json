@@ -1,0 +1,72 @@
+{
+  "job_id": "api-subscriptions-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscriptions/cancel",
+  "raw_path": "raw/stripe-api-subscriptions-cancel-2026-11-07.md",
+  "raw_sha256": "30965d67c785fdefe92b0d89010f9ce4b9ee37f0f3ca1da90a512941815bdcab",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 206
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can still update its [metadata](https://docs.stripe.com/metadata.md) and `cancellation_details`.",
+      "location": "raw/stripe-api-subscriptions-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "pending prorations are removed if `invoice_now` and `prorate` are both set to false.",
+      "location": "raw/stripe-api-subscriptions-cancel-2026-11-07.md:9"
+    },
+    {
+      "text": "Stripe stops automatic collection of all finalized invoices for the customer.",
+      "location": "raw/stripe-api-subscriptions-cancel-2026-11-07.md:11"
+    },
+    {
+      "text": "Will generate a final invoice that invoices for any un-invoiced metered usage and new/pending proration invoice items.",
+      "location": "raw/stripe-api-subscriptions-cancel-2026-11-07.md:199"
+    },
+    {
+      "text": "Its subscription status will be set to `canceled`.",
+      "location": "raw/stripe-api-subscriptions-cancel-2026-11-07.md:206"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 656–661 and matching line 703",
+      "finding": "Indexes the Cancellation guide and concept, and related invoicing and collection."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-cancel.md",
+      "scope": "lines 18–22 and 33–43",
+      "finding": "Guide already gives terminal cancellation, exception fields, pending-item caveats and sets auto_advance=false for open/draft invoices of that subscription. The endpoint states a differently scoped customer finalized-invoice collection effect."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-cancel.md",
+      "scope": "lines 62–70",
+      "finding": "Explains pending items, usage and invoice handling using the feature guide."
+    }
+  ],
+  "findings": [
+    "DELETE cancels immediately, returns a canceled Subscription and ends further charging for the subscription, subject to existing pending items and invoice handling. Metadata and cancellation details are still editable.",
+    "invoice_now and prorate each default false. invoice_now generates a final invoice for un-invoiced metered usage and new/pending prorations. prorate generates a credit for remaining time. Pending prorations are removed upon immediate cancellation when both flags are false; period-end cancellation keeps them.",
+    "Pending invoice items can be included on a final invoice or later billed to the customer unless deleted. The API describes default stopping automatic collection for all finalized invoices for the customer, with manual resume. The indexed product guide discusses auto_advance=false for the canceled subscription's open/draft invoices, an independently scoped statement."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The endpoint adds exact flag defaults and their interaction, and a collection-stop statement potentially broader than existing guide coverage. A summary must distinguish these scopes instead of flattening them.",
+  "proposed_routing": "Add an Immediate cancellation API subsection to the indexed Cancellation source under Invoice items and existing invoices, with a concept cross-link and exact locators for both dated invoice statements.",
+  "uncertainties": [
+    "The capture does not reconcile customer-wide finalized invoices with the separate guide's subscription-scoped open/draft auto_advance behavior. Exact errors and account-specific effects are outside the reference. The versioned fixture is test mode and has a different Price amount from setup."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscriptions/cancel documents DELETE /v1/subscriptions/{id} and immediate cancellation. It returns a canceled Subscription; metadata and cancellation_details remain editable (raw line 7, raw lines 30-34, raw lines 190-206). Pending invoice items are included if a final invoice is generated, or remain available for later billing unless manually deleted. Period-end cancellation keeps pending prorations. Immediate cancellation removes pending prorations if invoice_now and prorate are both false. Each flag defaults false. invoice_now invoices unbilled metered usage and new/pending prorations, and prorate creates a credit for unused time (raw line 9, raw lines 198-202). The endpoint says default automatic collection stops for all finalized invoices for the customer and can be resumed manually (raw line 11). It provides no exact errors; the endive test fixture shows canceled but differs in Price amount from its setup and cannot verify invoice behavior (raw lines 23-34, raw lines 124-128, raw lines 139-176).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/subscriptions/cancel. Extend the indexed Subscription Cancellation source under existing invoices. It already covers immediate and scheduled cancellation, terminal status and next billing consequences. The endpoint adds explicit flag defaults, immediate removal when both are false, a final-invoice composition contract, and the separately worded automatic-collection stop (raw lines 7-11, raw lines 195-206). The metadata and invoice-item delete guides are navigation beyond stated effects. Preserve the endpoint's customer finalized-invoice wording separately from the guide's canceled-subscription open/draft auto_advance wording, with no implied reconciliation or discharge of amounts owed. Keep flag conditions and uncertainty on exact errors and sample invoice behavior (raw lines 9-11, raw lines 139-176, raw lines 198-206)."
+  }
+}

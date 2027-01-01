@@ -1,0 +1,67 @@
+--- raw/stripe-extensions-handle-errors-2026-11-07.md
++++ raw/stripe-extensions-handle-errors-2026-12-29.md
+@@ -23,17 +23,18 @@
+     }),
+   });
+ 
+-  const data = JSON.parse(result.body);
++  const data = JSON.parse(result.body!);
+   return { success: true, ts: data.ts };
+ } catch (e) {
+-  if (e.status === 404) {
++  const error = e as EndpointFetchError;
++  if (error.status === 404) {
+     const result = await endpointFetch({
+       endpoint: 'com.my_script.send_notifications',
+       path: '/api/contacts',
+       method: 'POST',
+       body: JSON.stringify({ id: customInput.id, email: customInput.email }),
+     });
+-    return { contact: JSON.parse(result.body), created: true };
++    return { contact: JSON.parse(result.body!), created: true };
+   }
+ 
+   throw e;
+@@ -67,7 +68,7 @@
+   body: JSON.stringify({ channel: '#billing-alerts', text: 'Invoice paid' }),
+ });
+ 
+-const data = JSON.parse(result.body);
++const data = JSON.parse(result.body!);
+ return { posted: true, ts: data.ts };
+ ```
+ 
+@@ -112,15 +113,16 @@
+     method: 'POST',
+     body: JSON.stringify({ channel, text: message }),
+   });
+-  const data = JSON.parse(result.body);
++  const data = JSON.parse(result.body!);
+   return { success: true, ts: data.ts };
+ } catch (e) {
+-  if (e.status === 429) {
++  const error = e as EndpointFetchError;
++  if (error.status === 429) {
+     return { success: false, retriable: true, reason: 'rate_limited' };
+   }
+-  if (e.status) {
+-    const error = e.body ? JSON.parse(e.body) : {};
+-    return { success: false, status: e.status, error: error.error };
++  if (error.status) {
++    const body = error.body ? JSON.parse(error.body) : {};
++    return { success: false, status: error.status, error: body.error };
+   }
+   throw e; // re-throw non-HTTP errors
+ }
+@@ -161,8 +163,9 @@
+   });
+   return { success: true };
+ } catch (e) {
+-  if (e.status >= 500) {
+-    return { success: false, retriable: true, status: e.status };
++  const error = e as EndpointFetchError;
++  if (error.status !== undefined && error.status >= 500) {
++    return { success: false, retriable: true, status: error.status };
+   }
+   throw e;
+ }

@@ -1,0 +1,90 @@
+--- wiki/sources/source-stripe-js-payment-intents.md
++++ wiki/sources/source-stripe-js-payment-intents.md
+@@ -13,12 +13,16 @@
+ 
+ The November 7, 2026 [[stripe|Stripe]] chapter covers browser confirmation, retrieval, bank account collection and verification, and next actions for [[stripe-payment-intents|PaymentIntents]]. See the [[source-stripe-js#Direct PaymentIntent and SetupIntent browser methods|Stripe.js browser reference]] for related families and the [[source-stripe-finalize-payments-server#2026-05-11 payment variant|server-first payment guide]] for its submission and server-confirmation sequence. For separate payment method setup flows, see the [[stripe-setup-intents#Lifecycle and confirmation|SetupIntent lifecycle and confirmation reference]]. This chapter records archived interface behavior. Use [[stripe-payment-intents#Webhook Events|verified payment events]] for fulfillment.
+ 
++- [[source-stripe-js-setup-intents]] — November 2026 Stripe guide — Setup Intents.
++
+ ## Generic Payment Element or manual confirmation
+ 
+ `stripe.confirmPayment` takes Payment Element data from `elements` or manual data through `confirmParams`. Deferred collection before Intent creation requires both `elements` and the resulting Intent's `clientSecret`. Otherwise `elements` is required without a separately supplied secret and `clientSecret` is required if the supplied Elements instance lacks one. `confirmParams` passes through Payment Intents API parameters except `setup_future_usage`. A previously collected `confirmation_token` or `payment_method` ID is each mutually exclusive with `elements`. See raw lines 12–53.
+ 
+ - With a shipping-mode Address Element, supplied `confirmParams.shipping` values override collected shipping values after merging. With billing data, Element-collected values take precedence over supplied `payment_method_data.billing_details`. Supply required billing values in `billing_details` when the corresponding individual billing fields are set to `never` in the Payment Element's `fields` options. An explicit `payment_method_data.allow_redisplay` overrides the Elements-derived value. See lines 42–69.
+ - Successful confirmation redirects to `return_url` by default. With `redirect: 'if_required'`, the redirect applies to redirect-based methods, and successful non-redirect confirmation resolves with `{paymentIntent}`. The archive describes the return URL's Intent ID and client-secret query parameters as inputs for status retrieval. See lines 36–41 and 70–75.
++
++- [[raw/stripe-js-payment-intents-confirm-payment-2026-11-07]] — November 2026 raw reference — Confirm a payment.
+ 
+ ## Selected method contracts
+ 
+@@ -28,6 +32,14 @@
+ - **Boleto.** November's private-beta description sets `handleActions: false` and leaves next actions such as displaying Boleto details to the integration. The separate [[source-stripe-boleto-accept-payment#November 2026 Stripe.js Boleto browser confirmation|Boleto source]] retains that wording alongside the May guide's default modal and optional manual display. See lines 917–1014, especially 945–949.
+ - **Customer Balance.** Confirmation returns `succeeded` when the balance covers the amount and ignores funding type. Insufficient balance without `funding_type` returns `requires_payment_method`. Insufficient balance with funding type returns `requires_action` and `next_action.display_bank_transfer_instructions`. Always send `handleActions: false`. See lines 1015–1082 and the [[source-stripe-js#November 2026 Customer Balance browser confirmation|browser funding option and transfer type reference]].
+ - **PayPal.** `confirmPayPalPayment` requires `return_url` for a new PayPal method. It is optional for a method previously set up through a SetupIntent or a PaymentIntent with `setup_future_usage`. See lines 2366–2435, especially 2387–2414.
++
++- [[raw/stripe-js-payment-intents-confirm-paypal-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayPal payment.
++
++- [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-11-07]] — November 2026 raw reference — Confirm a SEPA Debit payment.
++
++- [[raw/stripe-js-payment-intents-confirm-sofort-payment-2026-11-07]] — November 2026 raw reference — Confirm a Sofort payment.
++
++- [[raw/stripe-js-payment-intents-payment-method-2026-11-07]] — November 2026 raw reference — Confirm a PaymentIntent by payment method.
+ 
+ ## Redirects, vouchers, QR and polling
+ 
+@@ -40,6 +52,36 @@
+ 
+ In the authorization redirect sections, the November Alipay and MobilePay paragraphs link their manual instructions to iDEAL, and giropay links to FPX (raw lines 639, 1391 and 1964). These are archived external cross-links. For Pay by Bank product availability, the separately dated [[source-stripe-pay-by-bank|method overview]] distinguishes the one-off path and the Bacs-backed private preview.
+ 
++- [[raw/stripe-js-payment-intents-confirm-mobilepay-payment-2026-11-07]] — November 2026 raw reference — Confirm a MobilePay payment.
++
++- [[raw/stripe-js-payment-intents-confirm-multibanco-payment-2026-11-07]] — November 2026 raw reference — Confirm a Multibanco payment.
++
++- [[raw/stripe-js-payment-intents-confirm-oxxo-payment-2026-11-07]] — November 2026 raw reference — Confirm an Oxxo payment.
++
++- [[raw/stripe-js-payment-intents-confirm-p24-payment-2026-11-07]] — November 2026 raw reference — Confirm a Przelewy24 payment.
++
++- [[raw/stripe-js-payment-intents-confirm-pay-by-bank-payment-2026-11-07]] — November 2026 raw reference — Confirm a Pay by Bank payment.
++
++- [[raw/stripe-js-payment-intents-confirm-paynow-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayNow payment.
++
++- [[raw/stripe-js-payment-intents-confirm-payto-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayTo payment.
++
++- [[raw/stripe-js-payment-intents-confirm-pix-payment-2026-11-07]] — November 2026 raw reference — Confirm a Pix payment.
++
++- [[raw/stripe-js-payment-intents-confirm-promptpay-payment-2026-11-07]] — November 2026 raw reference — Confirm a PromptPay payment.
++
++- [[raw/stripe-js-payment-intents-confirm-sunbit-payment-2026-11-07]] — November 2026 raw reference — Confirm a Sunbit payment.
++
++- [[raw/stripe-js-payment-intents-confirm-twint-payment-2026-11-07]] — November 2026 raw reference — Confirm a TWINT payment.
++
++- [[raw/stripe-js-payment-intents-confirm-upi-payment-2026-11-07]] — November 2026 raw reference — Confirm a UPI payment.
++
++- [[raw/stripe-js-payment-intents-confirm-wechat-pay-payment-2026-11-07]] — November 2026 raw reference — Confirm a WeChat Pay payment.
++
++- [[raw/stripe-js-payment-intents-confirm-zip-payment-2026-11-07]] — November 2026 raw reference — Confirm an Zip payment.
++
++- [[raw/stripe-js-payment-intents-payment-method-2026-11-07]] — November 2026 raw reference — Confirm a PaymentIntent by payment method.
++
+ ## Retrieve, verify and complete next actions
+ 
+ - **Retrieve.** `retrievePaymentIntent` uses the Intent's client secret. See raw lines 3276–3290.
+@@ -48,6 +90,18 @@
+ - **Post-confirmation action methods.** `handleNextAction({clientSecret})` is the browser step in the server-first flow. Depending on the action, the customer may return via the `return_url` supplied at confirmation. `handleCardAction(clientSecret)` is the manual card confirmation method. Both throw outside `requires_action` in this capture. See lines 3336–3388.
+ - **Radar Session.** `createRadarSession()` associates browser information with a Radar Session ID. The capture recommends continuing without the ID if creation fails, so the call does not block the payment flow. See lines 3319–3335.
+ 
++- [[raw/stripe-js-payment-intents-confirm-us-bank-account-payment-2026-11-07]] — November 2026 raw reference — Confirm an ACH Direct Debit payment.
++
++- [[raw/stripe-js-payment-intents-create-radar-session-2026-11-07]] — November 2026 raw reference — Create a Radar session.
++
++- [[raw/stripe-js-payment-intents-handle-card-action-2026-11-07]] — November 2026 raw reference — Handle a card action.
++
++- [[raw/stripe-js-payment-intents-handle-next-action-2026-11-07]] — November 2026 raw reference — Handle a next action.
++
++- [[raw/stripe-js-payment-intents-retrieve-payment-intent-2026-11-07]] — November 2026 raw reference — Retrieve a PaymentIntent.
++
++- [[raw/stripe-js-payment-intents-verify-microdeposits-for-payment-2026-11-07]] — November 2026 raw reference — Verify with micro-deposits for payment.
++
+ ## Raw Sources
+ 
+ - [[raw/stripe-js-payment-intents-2026-11-07|Stripe.js Payment Intents chapter (2026-11-07)]]

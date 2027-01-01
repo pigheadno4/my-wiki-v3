@@ -2,10 +2,11 @@
 title: "Stripe Docs — South Korean payment methods"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-15
+date_updated: 2026-12-02
 canonical_url: https://docs.stripe.com/payments/countries/korea
 original_format: webpage
 raw_files:
+  - "stripe-changelog-acacia-2024-10-28-south-korean-payment-methods-2026-11-07.md"
   - "stripe-payments-countries-korea-2026-11-07.md"
   - "stripe-korea-payment-methods-2025.md"
 tags: [stripe, south-korea, krw, local-payment-methods, kakao-pay, naver-pay, samsung-pay, payco, wallets, installments]
@@ -26,6 +27,22 @@ The May 8 and November 7, 2026 Stripe overviews describe KRW payments from South
 - **Disputes**: The captures list a 365-calendar-day customer filing window, seven days for the merchant to respond and submit evidence, a decision within 45 days after evidence, and a final outcome. Seven listed reason codes include credit not processed, duplicate, fraudulent, general, product not received, product unacceptable, and subscription canceled. Strong authentication is described as reducing fraud/unrecognized-payment risk, not eliminating disputes.
 - **Subscription changes**: Both captures say a merchant offering subscriptions to South Korean customers must **notify and obtain customer consent at least 30 days** before a price increase or charging for a previously free service, and remind the customer seven days before actual payment by email, text, or mail. The page advises making cancellation easy to minimize disputes; a checkout checkbox is an illustrative best practice, not a sole mandated implementation in this page.
 
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia South Korean Checkout capture and saving]] — 2024-11-20.acacia reference. Five manual capture options and three documented future-use options for South Korean Checkout payment methods.
+
+- [[raw/stripe-changelog-basil-2025-05-28-korea-payment-method-configuration-2026-11-07]] — 2025-05-28.basil reference. Five South Korean PaymentMethodConfiguration Create, Update and object branches.
+
+- [[raw/stripe-changelog-clover-2025-09-30-lpm-descriptive-decline-codes-2026-11-07]] — 2025-09-30.clover reference. Dated local-method outcome reason expansion and client compatibility.
+
+## October 2024 Acacia South Korean payment method API surfaces
+
+The `2024-10-28.acacia` launch names South Korean cards, Kakao Pay, Naver Pay, PAYCO and Samsung Pay. It lists Checkout, Elements, Payment Links, Billing and Invoicing as integration paths. The product list supplies no Payment Link enum breakdown. The Impact section points to PaymentIntent `capture_method` and `setup_future_usage`; use method-specific evidence for capture and saving behavior (changelog raw lines 5–35, 142–149).
+
+- The REST table adds `kr_card`, `kakao_pay`, `naver_pay`, `payco` and `samsung_pay` to [[source-stripe-api-checkout-sessions-create|Checkout Session Create]] `payment_method_types[]` and to Create and object `payment_method_options`. The same five appear on the listed ConfirmationToken test-helper and PaymentIntent and SetupIntent Create, Confirm and Update `payment_method_data.type` inputs. See the exact table for other parameter, type, and detail paths (changelog raw lines 43–54).
+- The Invoice and Subscription Create, Update and object REST `payment_settings.payment_method_types[]` row lists `kr_card`, `kakao_pay`, `naver_pay` and `payco`. The separate grouped Python enum row includes `samsung_pay` alongside those four on the Invoice and Subscription binding labels (changelog raw lines 53 and 70).
+- [[source-stripe-api-accounts|Accounts v1]] Create, Update and object `capabilities` add `kr_card_payments`, `kakao_pay_payments`, `naver_pay_payments`, `payco_payments` and `samsung_pay_payments`. The PHP PaymentMethod type and Go Account capability rows also contain incidental Alma entries, which belong to those SDK table scopes (changelog raw lines 46, 80 and 122).
+
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia South Korean Checkout capture and saving]] — November Acacia change note with the method-specific Checkout capture and saving scopes.
+
 ## Captured asset
 
 - `raw/assets/stripe-korea-payment-flow.mp4` — video asset referenced in the May capture. The November capture uses a remote video URL; that presentation change is not evidence of a different authorization flow.
@@ -39,5 +56,6 @@ The May 8 and November 7, 2026 Stripe overviews describe KRW payments from South
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-acacia-2024-10-28-south-korean-payment-methods-2026-11-07|South Korean payment method launch, 2024-10-28.acacia]]
 - [[raw/stripe-payments-countries-korea-2026-11-07|2026-11-07 full South Korean methods overview]] — newer factual capture, 214 lines; contains the decline-code preview-interest invitation.
 - [[raw/stripe-korea-payment-methods-2025|2026-05-08 South Korean methods overview]] — retained historical factual capture, 203 lines.

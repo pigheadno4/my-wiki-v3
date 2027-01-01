@@ -1,0 +1,97 @@
+--- raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-11-07.md
++++ raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29.md
+@@ -26,7 +26,7 @@
+ 
+ ## Create a Checkout Session [Server-side]
+ 
+-To create a setup mode Session, use the `mode` parameter with a value of `setup` when creating the Session. See the [Checkout Session API reference](https://docs.stripe.com/api/checkout/sessions/create.md) for a complete list of parameters that you can use for Session creation.
++To create a setup mode Session, use the `mode` parameter with a value of `setup` when creating the Session. Pass a [currency](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-currency), usually the currency of the subscription you’re updating, so Checkout can determine which payment methods to offer. To offer specific payment methods instead, pass [allowed_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-allowed_payment_method_types) and omit `currency`. See the [Checkout Session API reference](https://docs.stripe.com/api/checkout/sessions/create.md) for a complete list of parameters that you can use for Session creation.
+ 
+ Append the `{CHECKOUT_SESSION_ID}` template variable to the `success_url` to get access to the Session ID after your customer successfully completes a Checkout Session.
+ 
+@@ -38,8 +38,9 @@
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "mode"="setup" \
+-  -d "customer"="cus_FOsk5sbh3ZQpAU" \
+-  -d "setup_intent_data[metadata][subscription_id]"="sub_8epEF0PuRhmltU" \
++  -d "currency"="usd" \
++  -d "customer"="{{CUSTOMER_ID}}" \
++  -d "setup_intent_data[metadata][subscription_id]"="{{SUBSCRIPTION_ID}}" \
+   -d "success_url"="https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
+ ```
+ 
+@@ -98,7 +99,7 @@
+ 
+ After a customer successfully completes their Checkout Session, you need to retrieve the Session object. There are two ways to do this:
+ 
+-- **Asynchronously**: Handle `checkout.session.completed` *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests), which contain a Session object. Learn more about [setting up webhooks](https://docs.stripe.com/webhooks.md).
++- **Asynchronously**: Handle `checkout.session.completed` *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination), which contain a Session object. Learn more about [setting up webhooks](https://docs.stripe.com/webhooks.md).
+ - **Synchronously**: Obtain the Session ID from the `success_url` when a user redirects back to your site. Use the Session ID to [retrieve](https://docs.stripe.com/api/checkout/sessions/retrieve.md) the Session object.
+ 
+ ```curl
+@@ -124,7 +125,7 @@
+       "object": "checkout.session",
+       "billing_address_collection": null,
+       "client_reference_id": null,
+-      "customer": "cus_FOsk5sbh3ZQpAU",
++      "customer": "{{CUSTOMER_ID}}",
+       "customer_email": null,
+       "display_items": [],
+       "mode": "setup",
+@@ -151,7 +152,7 @@
+ Using the `setup_intent` ID, retrieve the SetupIntent object using the [/v1/setup_intents/:id](https://docs.stripe.com/api/setup_intents/retrieve.md) endpoint.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/setup_intents/{{SETUPINTENT_ID}} \
++curl https://api.stripe.com/v1/setup_intents/{{SETUP_INTENT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -165,16 +166,16 @@
+   "cancellation_reason": null,
+   "client_secret": null,
+   "created": 1561420781,
+-  "customer": "cus_FOsk5sbh3ZQpAU",
++  "customer": "{{CUSTOMER_ID}}",
+   "description": null,
+   "last_setup_error": null,
+   "livemode": false,
+   "metadata": {
+-    "subscription_id": "sub_8epEF0PuRhmltU"
++    "subscription_id": "{{SUBSCRIPTION_ID}}"
+   },
+   "next_action": null,
+   "on_behalf_of": null,
+-  "payment_method": "pm_1F0c9v2eZvKYlo2CJDeTrB4n",
++  "payment_method": "{{PAYMENT_METHOD_ID}}",
+   "payment_method_types": [
+     "card"
+   ],
+@@ -205,7 +206,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "invoice_settings[default_payment_method]={{PAYMENTMETHOD_ID}}"
++  -d "invoice_settings[default_payment_method]={{PAYMENT_METHOD_ID}}"
+ ```
+ 
+ All future invoices for this customer will now charge the new PaymentMethod created with the setup mode Checkout Session.
+@@ -214,13 +215,10 @@
+ 
+ Using the subscription ID and the PaymentMethod ID you retrieved, set the `default_payment_method` for the subscription using the [/v1/subscriptions/:id](https://docs.stripe.com/api/subscriptions/update.md) endpoint.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/subscriptions/sub_8epEF0PuRhmltU \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -X "POST" \
+-  -d "default_payment_method"="pm_1F0c9v2eZvKYlo2CJDeTrB4n"
++```curl
++curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "default_payment_method={{PAYMENT_METHOD_ID}}"
+ ```
+ 
+ All future invoices for this subscription will now charge the new PaymentMethod created with the setup mode Checkout Session, overriding any `invoice_settings.default_payment_method` set on the associated Customer.

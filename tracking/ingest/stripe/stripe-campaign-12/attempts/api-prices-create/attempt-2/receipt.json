@@ -1,0 +1,68 @@
+{
+  "job_id": "api-prices-create",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/prices/create",
+  "raw_path": "raw/stripe-api-prices-create-2026-11-07.md",
+  "raw_sha256": "16ce2460b4e237c7ed3a18cacedeb0e6130a850e30397cedabda87bdf272ce51",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 122
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`product` (string, required unless product_data is provided)",
+      "location": "raw/stripe-api-prices-create-2026-11-07.md:83"
+    },
+    {
+      "text": "Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+      "location": "raw/stripe-api-prices-create-2026-11-07.md:93"
+    },
+    {
+      "text": "If set to true, will atomically remove the lookup key from the existing price, and assign it to this price.",
+      "location": "raw/stripe-api-prices-create-2026-11-07.md:109"
+    },
+    {
+      "text": "Cannot be combined with `tiers`.",
+      "location": "raw/stripe-api-prices-create-2026-11-07.md:112"
+    },
+    {
+      "text": "One of `unit_amount`, `unit_amount_decimal`, or `custom_unit_amount` is required, unless `billing_scheme=tiered`.",
+      "location": "raw/stripe-api-prices-create-2026-11-07.md:115"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Provider catalog links to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 15–23 and 616–622",
+      "finding": "Already indexes Product and Price and multiple recurring pricing routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "lines 26–43 and 80–89",
+      "finding": "The existing Product catalog source covers Price prerequisites, tax behavior and operational lookup-key replacement; it summarizes the API without the explicit atomic guarantee, transform incompatibility, or the internally incomplete amount labels."
+    }
+  ],
+  "findings": [
+    "The endpoint creates a recurring or one-time Price with required lowercase supported currency and either a Product ID or product_data for a newly created Product. The 2026-10-28.endive test fixture exercises product_data and monthly recurring pricing.",
+    "For per-unit prices, the amount paragraph says one of unit_amount, unit_amount_decimal or custom_unit_amount, unless tiered. The custom_unit_amount heading separately says required unless unit_amount is provided, so its shorter label does not safely settle all decimal or tiered combinations. The decimal and integer fields cannot both be set; decimals use smallest currency units and at most 12 decimal places.",
+    "Tiered pricing requires tiers and tiers_mode; transform_quantity cannot be combined with tiers. The capture recommends tax_behavior if calculating taxes and requires it in that context if Stripe Tax has no default configured. Once set to inclusive or exclusive, it is immutable.",
+    "The optional transfer_lookup_key atomically removes the key from the prior Price and assigns it to the new one. Success returns the new Price; failures raise an error, with no specific status described."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing catalog already supplies the common creation recipe. Its source can gain checkable, consequential API qualifiers for request validation and lookup-key reassignment without duplicating the catalog summary.",
+  "proposed_routing": "Add a Create Price API detail section under Product vs Price/Catalog operations in wiki/sources/source-stripe-products-prices.md. Keep the exact endpoint linked in the Stripe API catalog and use the existing Price guide routing.",
+  "uncertainties": [
+    "The short custom_unit_amount requiredness label does not line up cleanly with the broader amount rule, and the page gives no exact error for disputed combinations. The test example is version-pinned and does not settle these gaps."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/prices/create documents POST /v1/prices for a one-time or recurring Price and requires a supported lowercase currency. Use product for an existing Product or product_data for a new one. The versioned test fixture uses product_data[name] with monthly recurring pricing (raw line 7, raw lines 11-18, raw lines 30-38, raw lines 54-55, raw lines 83-90). Tiered pricing requires tiers and tiers_mode, with transform_quantity incompatible with tiers (raw lines 99-112). The amount paragraph gives integer, decimal or customer-adjustable alternatives except for tiered pricing. It prohibits setting both integer and decimal, with at most 12 fractional digits for the latter. The separate custom_unit_amount label omits the decimal and tiered qualifications, so avoid claiming it resolves every combination (raw lines 69-70, raw lines 114-118). When calculating taxes, the capture recommends tax_behavior and requires it if Stripe Tax has no configured default. Once specified as inclusive or exclusive, it cannot change (raw lines 92-97). transfer_lookup_key atomically moves the key. Success returns the new Price; other outcomes raise an unspecified error (raw lines 108-109, raw lines 120-122).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/prices/create as an addition to the already indexed Product and Price source. It covers common product association, non-tiered pricing and lookup-key replacement, but its catalog section lacks the explicit atomic reassignment and the transform_quantity/tiers restriction and separate amount-label qualification (raw lines 69-70, raw lines 99-118). Summarize those durable API details under the existing route and link the exact capture, keeping the guide's replacement and product support context. Parameter statements are factual evidence. The query tabs and linked general API errors page are navigation beyond the statements provided (raw lines 99-112, raw line 122). Preserve the written scope of conditional tax and amount rules and the example's pinned version; do not infer exact failure status or broader product eligibility (raw lines 11-18, raw lines 92-97, raw lines 114-122)."
+  }
+}

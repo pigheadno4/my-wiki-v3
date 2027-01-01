@@ -1,0 +1,250 @@
+--- raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-11-07.md
++++ raw/stripe-issuing-credit-report-credit-decisions-and-manage-aans-2026-12-29.md
+@@ -9,7 +9,7 @@
+ - [Act on an application received from a customer](https://docs.stripe.com/issuing/credit/report-credit-decisions-and-manage-aans.md#act-on-application)
+ - [Make proactive underwriting decisions without a customer application](https://docs.stripe.com/issuing/credit/report-credit-decisions-and-manage-aans.md#make-proactive-decisions)
+ - [Override your written policies through an exception](https://docs.stripe.com/issuing/credit/report-credit-decisions-and-manage-aans.md#override-credit-policies-with-exception)
+-- [Correct an erroneous underwriting record](https://docs.stripe.com/issuing/credit/report-credit-decisions-and-manage-aans.md#override-credit-policies-with-exception)
++- [Correct an erroneous underwriting record](https://docs.stripe.com/issuing/credit/report-credit-decisions-and-manage-aans.md#correct-erroneous-record)
+ 
+ 
+ 
+@@ -36,7 +36,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_application \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "credit_user[name]=Barbell Gym" \
+   --data-urlencode "credit_user[email]=barbell-gym@gmail.com" \
+   -d "application[purpose]=credit_line_opening" \
+@@ -48,7 +48,7 @@
+ ```json
+ {
+   "object": "issuing.credit_underwriting_record",
+-  "id": "cur_1NiHAD2eZvKYlo2CmWGpt5OX",
++  "id": "{{CREDIT_UNDERWRITING_RECORD_ID}}",
+   "credit_user": {
+     "name": "Barbell Gym",
+     "email": "barbell-gym@gmail.com"
+@@ -70,10 +70,10 @@
+ If you select `other`, also provide an explanation of the rejection in [reason_other_explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record_api/report_decision.md#report_decision-decision-application_rejected-reason_other_explanation). Stripe compliance reviews these explanations and might contact you for further details.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDITUNDERWRITINGRECORD_ID}}/report_decision \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "decided_at={{DECISIONTIMESTAMP_ID}}" \
++curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDIT_UNDERWRITING_RECORD_ID}}/report_decision \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "decided_at=1681138965" \
+   -d "decision[type]=application_rejected" \
+   -d "decision[application_rejected][reasons][]=insufficient_bank_account_history" \
+   -d "decision[application_rejected][reasons][]=other" \
+@@ -97,10 +97,10 @@
+ In these cases, report the application as always through the [create_from_application](https://docs.stripe.com/api/issuing/credit_underwriting_record_api/create_from_application.md) endpoint. Then use the [report_decision](https://docs.stripe.com/api/issuing/credit_underwriting_record_api/report_decision.md) endpoint with the [ID](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-id) from the response and set the decision type to `additional_information_requested`. This lets Stripe know the original application isn’t considered a “complete application”.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDITUNDERWRITINGRECORD_ID}}/report_decision \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "decided_at={{DECISIONTIMESTAMP_ID}}" \
++curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDIT_UNDERWRITING_RECORD_ID}}/report_decision \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "decided_at=1681138965" \
+   -d "decision[type]=additional_information_requested"
+ ```
+ 
+@@ -115,15 +115,15 @@
+ See the [complete list of valid decision reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record_api/report_decision.md#report_decision-decision-application_rejected-reasons) for all available options.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDITUNDERWRITINGRECORD_ID}}/report_decision \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "decided_at={{DECISIONTIMESTAMP_ID}}" \
++curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDIT_UNDERWRITING_RECORD_ID}}/report_decision \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "decided_at=1681138965" \
+   -d "decision[type]=application_rejected" \
+-  -d "decision[application_rejected][reasons][]=debt_to_cash_balance_ratio_too_high"
+-```
+-
+-> If you report an incomplete application as “additional_information_requested”, you have 30 days to either report a new application for the same connected account, or to update your decision on the original application to `rejected`. Stripe compliance might notify you of a compliance violation if you fail to take action within 30 days on incomplete applications.
++  -d "decision[application_rejected][reasons][]=incomplete_application"
++```
++
++> If you report an incomplete application as “additional_information_requested”, you have 30 days to either report a new application for the same connected account or update your decision on the original application to `application_rejected`. Stripe compliance might notify you of a compliance violation if you fail to take action within 30 days on incomplete applications.
+ 
+ ## Make proactive underwriting decisions on existing users without a customer application 
+ 
+@@ -150,10 +150,10 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_proactive_review \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "credit_user[name]=Barbell Gym" \
+   --data-urlencode "credit_user[email]=barbell-gym@gmail.com" \
+-  -d "decided_at={{DECISIONTIMESTAMP_ID}}" \
++  -d "decided_at=1681138965" \
+   -d "decision[type]=no_changes"
+ ```
+ 
+@@ -172,10 +172,10 @@
+ > If you get an error “A decision already exists for this CreditUnderwritingRecord”, you need to use the `/correct` endpoint instead of `/report_decision` to modify an existing decision. When a decision exists, you must use the `/correct` endpoint to make changes.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDITUNDERWRITINGRECORD_ID}}/report_decision \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "decided_at={{DECISIONTIMESTAMP_ID}}" \
++curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDIT_UNDERWRITING_RECORD_ID}}/report_decision \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "decided_at=1681138965" \
+   -d "decision[type]=credit_limit_approved" \
+   -d "decision[credit_limit_approved][amount]=100000" \
+   -d "decision[credit_limit_approved][currency]=usd" \
+@@ -185,15 +185,15 @@
+ 
+ ### Override a proactive review 
+ 
+-If a proactive review would have resulted in a policy decision that you decide to override, use an exception and set the decision type to `no action`. In this example, the proactive review results in an `original_decision_type` to reduce the credit limit, but the final decision is to take no action, and the rationale is provided in the exception `reason`.
++If a proactive review would have resulted in a policy decision that you decide to override, use an exception and set the decision type to `no_changes`. In this example, the proactive review results in an `original_decision_type` to reduce the credit limit, but the final decision is to take no action, and the rationale is provided in the exception `reason`.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_proactive_review \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "credit_user[name]=Barbell Gym" \
+   --data-urlencode "credit_user[email]=barbell-gym@gmail.com" \
+-  -d "decided_at={{DECISIONTIMESTAMP_ID}}" \
++  -d "decided_at=1681138965" \
+   -d "decision[type]=no_changes" \
+   -d "exception[original_decision_type]=credit_limit_decreased" \
+   --data-urlencode "exception[reason]=Account holder's balance sheet was below the required threshold, but evidence was provided of additional funding already secured"
+@@ -205,7 +205,7 @@
+ 
+ After correcting a record which changes the credit limit or status, update the CreditPolicy to reflect the corrected decision.
+ 
+-## Sending adverse action notice emails 
++## Send adverse action notice emails 
+ 
+ All Issuing platforms are required to send customer emails upon certain trigger events. Stripe helps you stay compliant by sending properly formatted notices when required.
+ 
+@@ -224,106 +224,22 @@
+ ### An application for a new charge card account is rejected
+ 
+ |  |
+-| Subject: Your recent application for credit has been rejected
+-
+-Preheader: After reviewing your application through <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-<[Your platform logo](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-Hello <Account merchant name>,
+-
+-You recently applied for credit with <Bank sponsor name> through <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>.
+-
+-After considering your request, we’re unable to extend credit at this time for the following reasons:
+-
+-- <[Application rejected reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-application_rejected-reasons)\>
+-- <[Application rejected reasons - other explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-application_rejected-reason_other_explanation)\>
+-
+-Please contact <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> support with any follow-up questions. You can reply to this email, or contact <[Your platform support email](https://dashboard.stripe.com/settings/public)\>.
+-
+-– *\*Stripe and\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-[<Bank specific ECOA footer>](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures)
+-
+-*\*This email was sent by Stripe for your account with\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>, Account ID: <[Merchant account ID](https://docs.stripe.com/api/accounts/object.md#account_object-id)\> |
++| Subject: Your recent application for credit has been rejected  Preheader: After reviewing your application through <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  <[Your platform logo](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  Hello <Account merchant name>,  You recently applied for credit with <Bank sponsor name> through <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>.  After considering your request, we’re unable to extend credit at this time for the following reasons:  - <[Application rejected reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-application_rejected-reasons)\> - <[Application rejected reasons - other explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-application_rejected-reason_other_explanation)\>  Please contact <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> support with any follow-up questions. You can reply to this email, or contact <[Your platform support email](https://dashboard.stripe.com/settings/public)\>.  – *\*Stripe and\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  [<Bank specific ECOA footer>](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures)  *\*This email was sent by Stripe for your account with\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>, Account ID: <[Merchant account ID](https://docs.stripe.com/api/accounts/object.md#account_object-id)\> |
+ 
+ ### An application for an increased credit limit for an existing account is rejected
+ 
+ |  |
+-| Subject: Your request for a credit limit increase has been rejected
+-
+-Preheader: Your credit limit hasn’t been changed
+-
+-<[Your platform logo](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-Hello <Account merchant name>,
+-
+-You recently requested an increased credit limit for the cards issued to you through <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> with <Bank sponsor name>.
+-
+-After considering your request, we’re unable to offer your business a credit limit increase at this time for the following reasons:
+-
+-- <[Application rejected reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-application_rejected-reasons)\>
+-- <[Application rejected reasons - other explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-application_rejected-reason_other_explanation)\>
+-
+-Please contact <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> support with any follow-up questions. You can reply to this email, or contact <[Your platform support email](https://dashboard.stripe.com/settings/public)\>.
+-
+-– *\*Stripe and\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-[<Bank specific ECOA footer>](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures)
+-
+-*\*This email was sent by Stripe for your account with\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>, Account ID: <[Merchant account ID](https://docs.stripe.com/api/accounts/object.md#account_object-id)\> |
++| Subject: Your request for a credit limit increase has been rejected  Preheader: Your credit limit hasn’t been changed  <[Your platform logo](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  Hello <Account merchant name>,  You recently requested an increased credit limit for the cards issued to you through <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> with <Bank sponsor name>.  After considering your request, we’re unable to offer your business a credit limit increase at this time for the following reasons:  - <[Application rejected reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-application_rejected-reasons)\> - <[Application rejected reasons - other explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-application_rejected-reason_other_explanation)\>  Please contact <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> support with any follow-up questions. You can reply to this email, or contact <[Your platform support email](https://dashboard.stripe.com/settings/public)\>.  – *\*Stripe and\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  [<Bank specific ECOA footer>](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures)  *\*This email was sent by Stripe for your account with\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>, Account ID: <[Merchant account ID](https://docs.stripe.com/api/accounts/object.md#account_object-id)\> |
+ 
+ ### Your platform decides to reduce the credit limit for an existing account
+ 
+ |  |
+-| Subject: Your credit limit has been decreased
+-
+-Preheader: After reviewing your account with <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-<[Your platform logo](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-Hello <Account merchant name>,
+-
+-After a recent review of your card account with <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> a decision was made to reduce your credit limit with <Bank sponsor name>.
+-
+-We’ve reached this decision due to the following reasons:
+-
+-- <[Credit limit decreased reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-credit_limit_decreased-reasons)\>
+-- <[Credit limit decreased reasons - other explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-credit_limit_decreased-reason_other_explanation)\>
+-
+-Please contact <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> support with any follow-up questions. You can reply to this email, or contact <[Your platform support email](https://dashboard.stripe.com/settings/public)\>.
+-
+-– *\*Stripe and\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-[<Bank specific ECOA footer>](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures)
+-
+-*\*This email was sent by Stripe for your account with\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>, Account ID: <[Merchant account ID](https://docs.stripe.com/api/accounts/object.md#account_object-id)\> |
++| Subject: Your credit limit has been decreased  Preheader: After reviewing your account with <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  <[Your platform logo](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  Hello <Account merchant name>,  After a recent review of your card account with <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> a decision was made to reduce your credit limit with <Bank sponsor name>.  We’ve reached this decision due to the following reasons:  - <[Credit limit decreased reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-credit_limit_decreased-reasons)\> - <[Credit limit decreased reasons - other explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-credit_limit_decreased-reason_other_explanation)\>  Please contact <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> support with any follow-up questions. You can reply to this email, or contact <[Your platform support email](https://dashboard.stripe.com/settings/public)\>.  – *\*Stripe and\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  [<Bank specific ECOA footer>](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures)  *\*This email was sent by Stripe for your account with\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>, Account ID: <[Merchant account ID](https://docs.stripe.com/api/accounts/object.md#account_object-id)\> |
+ 
+ ### Your platform decides to close the credit line of an existing customer
+ 
+ |  |
+-| Subject: Your credit line has been closed
+-
+-Preheader: After reviewing your account with <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-<[Your platform logo](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-Hello <Account merchant name>,
+-
+-After a recent review of your card account with <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> a decision was made to close your credit line with <Bank sponsor name>.
+-
+-We’ve reached this decision due to the following reasons:
+-
+-- <[Credit line closed reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-credit_line_closed-reasons)\>
+-- <[Credit line closed reasons - other explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-credit_line_closed-reason_other_explanation)\>
+-
+-Please contact <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> support with any follow-up questions. You can reply to this email, or contact <[Your platform support email](https://dashboard.stripe.com/settings/public)\>.
+-
+-– *\*Stripe and\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>
+-
+-[<Bank specific ECOA footer>](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures)
+-
+-*\*This email was sent by Stripe for your account with\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>, Account ID: <[Merchant account ID](https://docs.stripe.com/api/accounts/object.md#account_object-id)\> |
++| Subject: Your credit line has been closed  Preheader: After reviewing your account with <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  <[Your platform logo](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  Hello <Account merchant name>,  After a recent review of your card account with <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> a decision was made to close your credit line with <Bank sponsor name>.  We’ve reached this decision due to the following reasons:  - <[Credit line closed reasons](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-credit_line_closed-reasons)\> - <[Credit line closed reasons - other explanation](https://docs.stripe.com/api/issuing/credit_underwriting_record/object.md#credit_underwriting_record_object-decision-credit_line_closed-reason_other_explanation)\>  Please contact <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\> support with any follow-up questions. You can reply to this email, or contact <[Your platform support email](https://dashboard.stripe.com/settings/public)\>.  – *\*Stripe and\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>  [<Bank specific ECOA footer>](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures)  *\*This email was sent by Stripe for your account with\** <[Your platform name](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding)\>, Account ID: <[Merchant account ID](https://docs.stripe.com/api/accounts/object.md#account_object-id)\> |
+ 
+ In the templates above, we replace <bank_specific_ECOA_footer> with the [appropriate equal credit opportunity act disclosure](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#equal-credit-opportunity-act-disclosures) for your platform’s bank sponsor.
+ 

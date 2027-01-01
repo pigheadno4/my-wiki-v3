@@ -1,0 +1,76 @@
+{
+  "job_id": "api-issuing-cards-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/cards/list",
+  "raw_path": "raw/stripe-api-issuing-cards-list-2026-11-07.md",
+  "raw_sha256": "fa3e263d18319a12fbd8f122859607514b6bcb496766c2752e1ad5439c408954",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 154
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The objects are sorted in descending order by creation date, with the most recently created object appearing first.",
+      "location": "raw/stripe-api-issuing-cards-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Only return cards belonging to the Cardholder with the provided ID.",
+      "location": "raw/stripe-api-issuing-cards-list-2026-11-07.md:108"
+    },
+    {
+      "text": "The card will decline authorizations with the `card_canceled` reason. This status is permanent.",
+      "location": "raw/stripe-api-issuing-cards-list-2026-11-07.md:138"
+    },
+    {
+      "text": "If no more cards are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-issuing-cards-list-2026-11-07.md:154"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe through provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing/Card Object matches at lines 524 and 859",
+      "finding": "Routes Issuing risk evaluation and a separate legacy/Connect Card object, without Issuing card listing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 13–20",
+      "finding": "Covers risk scoring for authorizations on Issuing cards, not card objects or list filtering."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-cards-object.md",
+      "scope": "lines 15–22",
+      "finding": "Defines the different Card and External Account destination scopes. It is not an Issuing inventory route."
+    },
+    {
+      "path": "raw/stripe-api-issuing-cards-object-2026-11-07.md",
+      "scope": "full numbered lines 1–331",
+      "finding": "Matches the virtual fixture and the status/type contract at lines 309–328. Separately states security-sensitive virtual card fields are retrieve-only, not list fields, at 246–247 and 270–271."
+    }
+  ],
+  "findings": [
+    "Authenticated GET lists Issuing Cards newest first. Optional inputs filter by cardholder, issuance interval, expiration, last4, status and type; routine cursor pagination applies.",
+    "The status definitions say active permits approvals with possible activation restrictions, canceled permanently declines card_canceled, and inactive declines card_inactive. These are card states, not list effects, and duplicate the Card object reference."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The filters and pagination are routine, and same-date Issuing Card object authority repeats the durable status/type definitions. A direct member reference supplies exact inventory details without an extra lifecycle summary.",
+  "proposed_routing": "Link a labelled Issuing card list raw reference from a later reviewed Issuing Cards object route in the Stripe index. Use Radar for Issuing as a nearby discovery route and keep the legacy and external Card object separate.",
+  "uncertainties": [
+    "The fixture does not prove wallet eligibility or reconcile every status/requirements combination. Nested created options, exact failures and account permissions were not exercised."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/issuing/cards/list describes authenticated GET /v1/issuing/cards returning Issuing Cards newest first. The example uses Stripe-Version 2026-10-28.endive (raw lines 5-16). Optional filters cover Cardholder, issuance interval, expiration month/year, last four, status, and virtual/physical type. Cursor paging uses ending_before or starting_after with limit 1–100 default 10 (raw lines 105-150). The stated statuses are active (can approve, with possible activation restrictions from past-due cardholder requirements), canceled (permanent, card_canceled decline), and inactive (card_inactive decline) (raw lines 131-141). data contains up to limit, empty when exhausted (raw lines 152-154). The non-live fixture shows active virtual card and missing-cardholder-contact wallet flags (raw lines 70-101), not live availability, a mutation, or specific error behavior.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/issuing/cards/list. The Stripe index's Radar for Issuing context supports a later Issuing Cards route, distinct from the legacy/Connect Card object. Add a labelled list link under the Issuing Card object because the same-date object reference already supplies the durable status/type semantics and treats restricted virtual-card fields as unavailable from list. This reference adds factual newest-first, filter and paging details (raw line 7 and raw lines 105-154), with nested created navigation at raw lines 110-111. Preserve the shown version (raw line 14), permanent cancellation and activation qualifications (raw lines 131-141), and fixture-only wallet state (raw lines 87-99), without making an authorization outcome from a list result."
+  }
+}

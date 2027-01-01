@@ -1,0 +1,73 @@
+{
+  "job_id": "api-financial-connections-transactions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/financial_connections/transactions/object",
+  "raw_path": "raw/stripe-api-financial-connections-transactions-object-2026-11-07.md",
+  "raw_sha256": "8434f23e11324ec88b5d3472554458246e91abfb1bcc32b9fa659fabb10f8a9e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The ID of the Financial Connections Account this transaction belongs to.",
+      "location": "raw/stripe-api-financial-connections-transactions-object-2026-11-07.md:38"
+    },
+    {
+      "text": "This transaction is processing and does not yet affect the account’s balance.",
+      "location": "raw/stripe-api-financial-connections-transactions-object-2026-11-07.md:56"
+    },
+    {
+      "text": "This transaction has processed and affects the account’s balance.",
+      "location": "raw/stripe-api-financial-connections-transactions-object-2026-11-07.md:59"
+    },
+    {
+      "text": "This transaction has disappeared and no longer affects the account’s balance.",
+      "location": "raw/stripe-api-financial-connections-transactions-object-2026-11-07.md:62"
+    },
+    {
+      "text": "The token of the transaction refresh that last updated or created this transaction.",
+      "location": "raw/stripe-api-financial-connections-transactions-object-2026-11-07.md:71"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to Stripe docs through stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 239–247 and 743–750; Financial Connections transaction search",
+      "finding": "Existing ACH routes cover linking and payment, without a dedicated Financial Connections transaction object entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-accept-payment.md",
+      "scope": "Lines 20–27",
+      "finding": "Links successful Financial Connections data access and separately explains delayed-notification ACH PaymentIntent state."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-set-up-payment.md",
+      "scope": "Lines 26–31",
+      "finding": "Preserves data-scope and permission requirements, without a bank transaction state interpretation."
+    }
+  ],
+  "findings": [
+    "financial_connections.transaction belongs to a linked Financial Connections Account. Amount is an integer in the smallest currency unit.",
+    "Pending does not yet affect the account balance, posted does, and void no longer affects it.",
+    "The object gives distinct transaction time, update time, transition timestamps and the last refresh token that created or updated the transaction."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The ACH routes cover account linking, permission and payment status. This API object covers a distinct financial data resource and whether a bank transaction affects account balance. The three states and refresh correlation carry reconciliation meaning beyond routine schema.",
+  "proposed_routing": "Add a dated Financial Connections Transaction object source under a Financial Connections API route in stripe-index, related to the linked-account access and ACH verification guides. Keep bank transaction status and Stripe payment settlement separately scoped.",
+  "uncertainties": [
+    "The capture does not establish retention, sign conventions, event order, every possible transition, fresh data retrieval or account eligibility. The test example is not evidence of live settlement.",
+    "Nested status transitions and currency targets are navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/financial_connections/transactions/object describes a transaction belonging to a Financial Connections Account with amount in the smallest currency unit and lowercase supported currency (raw lines 29-50). Pending is processing and does not yet affect account balance, posted has processed and affects balance, and void has disappeared and no longer affects it (raw lines 52-62). It also provides status transition times, transacted_at, updated and the token of the transaction refresh that last created or updated it (raw lines 64-74). The test example shows posted with posted_at and null void_at (raw lines 9-27). No transition SLA, sign rule, request/error contract, API-version pin or evidence of a live Stripe payment outcome is supplied.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/financial_connections/transactions/object. wiki/index.md → wiki/stripe-index.md gives ACH linking and permissions guidance. Add a separate Financial Connections API route that answers when the linked-account transaction affects its balance and which refresh last touched it (raw lines 52-74). Those are factual object fields; nested status-transition and currency links are navigation. Preserve the Financial Connections account identity, amount unit and test example (raw lines 9-27 and raw lines 37-50). The capture gives no runtime refresh, transition-order or payment-settlement guarantee."
+  }
+}

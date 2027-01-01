@@ -24,6 +24,8 @@ The 2026-05-01 [[stripe]] Terminal guide describes remote fleet cellular configu
 
 **Billing in May**. Stripe charges an additional monthly cellular fee for each reader whose cellular service was enabled at any time during that calendar month.
 
+- [[raw/stripe-changelog-clover-2026-02-25-terminal-cellular-configuration-2026-11-07]] — 2026-02-25.clover reference. Dated Terminal cellular configuration read and write scope.
+
 ## Related
 
 - [[stripe-terminal-hardware-orders]] — Terminal fleet configurations and reader registration

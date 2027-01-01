@@ -1,0 +1,103 @@
+{
+  "job_id": "events-manage-webhook-endpoints",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/events/manage-webhook-endpoints",
+  "raw_path": "raw/stripe-events-manage-webhook-endpoints-2026-11-07.md",
+  "raw_sha256": "fbe6e1362af74f52b861144f9249b13587227106ffedbf453d6ec3eb1b024a8f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    },
+    {
+      "start": 84,
+      "end": 167
+    },
+    {
+      "start": 168,
+      "end": 248
+    },
+    {
+      "start": 249,
+      "end": 330
+    },
+    {
+      "start": 331,
+      "end": 407
+    },
+    {
+      "start": 408,
+      "end": 488
+    },
+    {
+      "start": 489,
+      "end": 563
+    }
+  ],
+  "quotes": [
+    {
+      "text": "failed delivery to at least one of your endpoints.",
+      "location": "raw/stripe-events-manage-webhook-endpoints-2026-11-07.md:35"
+    },
+    {
+      "text": "continues its automatic retry schedule.",
+      "location": "raw/stripe-events-manage-webhook-endpoints-2026-11-07.md:101"
+    },
+    {
+      "text": "the exact UTF-8 string Stripe sent, without any modifications.",
+      "location": "raw/stripe-events-manage-webhook-endpoints-2026-11-07.md:172"
+    },
+    {
+      "text": "the event is irrecoverable",
+      "location": "raw/stripe-events-manage-webhook-endpoints-2026-11-07.md:262"
+    },
+    {
+      "text": "does no additional error handling or suppressing.",
+      "location": "raw/stripe-events-manage-webhook-endpoints-2026-11-07.md:489"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1825, 1906–1917, 3623 and 5063–5065",
+      "finding": "Routes generation-alert and endpoint API evidence and both relevant concepts."
+    },
+    {
+      "path": "wiki/concepts/stripe-webhook-endpoints.md",
+      "scope": "Overview; v1 endpoint operations; Subscriptions and versions",
+      "finding": "Covers API settings and endpoint lifecycle, with a gap for incident handling and delivery recovery."
+    },
+    {
+      "path": "wiki/concepts/stripe-event-destinations.md",
+      "scope": "Destinations and delivery; Testing and events",
+      "finding": "Covers active destination delivery and the older generation alert route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-events-event-types.md",
+      "scope": "November 2025 preview event generation failure alert",
+      "finding": "The older preview summary says `related_object` replaced `related_object_id`, while the November 2026 operations fixture shows both. Keep the dated scopes separate."
+    }
+  ],
+  "findings": [
+    "Delivery failure recovery uses recent v1 Events and idempotent processing while automatic retries can still arrive. A failure to generate an Event is a different public-preview incident with no recoverable original Event (raw lines 25-101, raw lines 260-305).",
+    "Signing verifier needs the untouched body, signature header and endpoint secret. CLI-forwarded and Dashboard-managed secrets differ (raw lines 141-193).",
+    "Thin-event handlers have dedicated and fallback callbacks, an optional interruption hook, and surfaced callback/SDK errors. Public preview excludes EventBridge (raw lines 312-332, raw lines 334-416, raw lines 430-489)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Operational recovery, signing boundaries and thin-event handler routing add durable facts beyond endpoint CRUD and the separately dated alert type.",
+  "proposed_routing": "Add dated source-stripe-events-manage-webhook-endpoints under wiki/stripe-index.md#Additional Stripe documentation with reciprocal links from wiki/concepts/stripe-webhook-endpoints.md#Overview and wiki/concepts/stripe-event-destinations.md#Testing and events.",
+  "uncertainties": [
+    "The generation failure payload is an example. Its two related-object fields do not settle the separately dated public-preview changelog field replacement or an authoritative schema.",
+    "The handler section is labeled public preview and gives several SDK release-channel floors, including GA SDK builds. Do not infer GA of the handler feature or EventBridge support in public preview.",
+    "The recovery snippet only parses JSON. Apply the signing requirements documented separately before acting on a webhook."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/events/manage-webhook-endpoints, the November 7 guide differentiates a delivery outage and a failure to generate the original Event. Automatic retries can continue up to three days. For backfill list v1 events from the last 30 days using the last pre-outage successfully delivered ID as `ending_before`, endpoint event types and `delivery_success=false` (failed for at least one endpoint). Auto-pagination with this cursor yields chronological order. Use in-progress and completed state to prevent duplicates against concurrent manual/retry delivery. Manual processing leaves Stripe's automatic schedule in place, so skip previously processed events and return 200 when retried (raw lines 25-101). Verify all incoming webhooks with the unchanged UTF-8 body, `Stripe-Signature` and the endpoint's secret, using `constructEvent()` for snapshot or `parseEventNotification()` for thin events. CLI-forwarded and Dashboard secrets differ (raw lines 141-193). Workbench shows Delivered, Pending and Failed attempts. Redirects count as failed, and live endpoints require valid HTTPS with TLS 1.2 or 1.3 (raw lines 241-258, raw lines 537-539). For public-preview generation failure, the original Event is irrecoverable and won't appear at destinations, in the Dashboard or in List Events. `v2.core.health.event_generation_failure.resolved` appears in Workbench Events/Health and at subscribed webhooks. Use its impact to poll the affected resource's current state when needed. The example interprets the absence of impact context as platform account scope (raw lines 260-305). The public-preview thin-event SDK handler uses typed callbacks, a fallback and optional pre-handle interruption, and SDK/callback errors surface from `.handle()`. The guide lists version floors by release channel and excludes EventBridge from public preview. Traditional webhooks supply the signing secret and signature header. The documented cloud path uses the verification-free constructor and the provider envelope (raw lines 312-416, raw lines 430-489). Quick 2xx and asynchronous processing, duplicate ID checks and endpoint secret overlap of up to 24 hours are documented operational guidance (raw lines 495-515, raw lines 541-557). The capture establishes no actual incident recovery or webhook delivery.",
+    "Q2": "For https://docs.stripe.com/events/manage-webhook-endpoints, recommend source_required. Add a dated source-stripe-events-manage-webhook-endpoints under wiki/stripe-index.md#Additional Stripe documentation and route it from wiki/concepts/stripe-webhook-endpoints.md#Overview and wiki/concepts/stripe-event-destinations.md#Testing and events. Existing API/alert routes address provisioning and a separately dated alert, whereas this guide supplies factual incident workflows, signature inputs, Workbench diagnostics, preview handler eligibility and SDK callback behavior (raw lines 25-101, raw lines 141-193, raw lines 241-305, raw lines 312-489). Preserve signature verification independently of the Ruby recovery snippet (raw lines 105-147, raw lines 550-557), cloud versus traditional-webhook setup, preview EventBridge exclusion (raw lines 314-332, raw lines 347-416), and the generation-versus-delivery distinction. The 2026 fixture shows both `related_object_id` and `related_object` (raw lines 282-289), while wiki/sources/source-stripe-api-v2-core-events-event-types.md#November 2025 preview event generation failure alert describes a separately dated preview replacement. Carry the fixture scope without asserting a schema reversal. Setup, event internals and thin-event migration links are navigation (raw lines 559-563)."
+  }
+}

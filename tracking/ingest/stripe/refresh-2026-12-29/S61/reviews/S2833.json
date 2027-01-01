@@ -1,0 +1,735 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "dc5463194286ab60fde12536c087d6e271f10fba2e2994b348d7833a13813f2d",
+    "decision_checks": {
+      "baseline": "adba74667e2718fa9962e2631d2d9c59995c9fdd4c742f52a1bc37c49c983d78",
+      "candidate": "3523c021dda1054313b26238fb8cd42e09323c3895aaa1080003c929d3fff90f",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Test the Tax Form Corrections API in a sandbox"
+        ],
+        [
+          "test-tax-form-corrections",
+          "test tax form corrections"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "test the tax form corrections api in a sandbox": [
+          [
+            86,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2833": {
+          "operation": "Test the Tax Form Corrections API in a sandbox",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide covers Connect platforms responsible for tax reporting for at least one sandbox connected account. Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access, obtain sandbox Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing (lines 23–35). List and retrieve a finalized, filed sandbox 1099-K, 1099-MISC or 1099-NEC with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction. A state rejection alone does not disqualify a federally accepted form (lines 38–76). Submit changed replacement values for either the matching numerical group or payee details, using different eligible originals for the two tests. A numerical correction creates one `totals_changed` form. A name, address or TIN correction creates two forms, one with the original payee and zero totals and one with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form (lines 78–92 and 119–140). Retrieve each returned form by ID, identify it by `correction_type` regardless of order and verify that it appears unfiled in the sandbox Dashboard. To file, review, attest to and submit the correction there (lines 9 and 138–160).",
+          "limitation_or_failure": "Under the December 29, 2026 Stripe Connect sandbox guide, a platform responsible for tax reporting for at least one sandbox connected account needs sandbox Tax Forms API read access, Tax Form Corrections API access, Dashboard Tax reporting access and a sandbox key. Every request uses `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` (lines 23–35). For a finalized, filed sandbox 1099-K, 1099-MISC or 1099-NEC without an existing correction, wait for federal `Accepted` or `Accepted with errors` status and for any pending state filing to finish. A state rejection does not block correction after federal acceptance. Do not use this API to correct an IRS-rejected original. If sandbox filing timed out and shows `Rejected` without a reason, refile the original. A sandbox key cannot correct a live form (lines 38–54 and 168–171). Use a different eligible original if one is already corrected. Mixing numerical and payee changes fails, and unchanged values or `second_tin_notice` alone do not create a correction. Inspect `error.code` and `error.param` when present. A missing, inaccessible, wrong-mode, draft or unsupported form can return HTTP `404`, so confirm the form ID, sandbox key, preview access and API version before retrying (lines 162–177).",
+          "review": "Topic clear. The existing concept distinguishes finalization from filing status and contains no conflicting sandbox correction instruction. The December 29, 2026 capture establishes a distinct operational guide warranting its own source and reciprocal route. The source and both standalone answers are grounded in the capture. They preserve Connect platform responsibility, sandbox permissions and preview version, federal acceptance and state filing exceptions, correction eligibility, replacement semantics, correction outcomes and separate Dashboard filing. The failure answer correctly distinguishes IRS rejection from a sandbox timeout without a rejection reason and preserves the conditional HTTP 404 guidance. All five quotes match their stated lines. The evidence locators, caption and proposed placement are accurate. No definition change is needed. Independent review found no material issues beyond the empty automated findings."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2833": "c621297ced9d6fdb970d49d7ab77cc296c8555b4a20f60f21204ef662f45cb93"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-connect-test-tax-form-corrections.md": "8cb91159d8c92069e7e5b9ff2d12ab98fee622490688fb901a382acd8dcc9cd7",
+      "wiki/concepts/stripe-tax-reporting-forms.md": "3523c021dda1054313b26238fb8cd42e09323c3895aaa1080003c929d3fff90f"
+    },
+    "changes": {
+      "wiki/concepts/stripe-tax-reporting-forms.md": {
+        "before": "adba74667e2718fa9962e2631d2d9c59995c9fdd4c742f52a1bc37c49c983d78",
+        "after": "3523c021dda1054313b26238fb8cd42e09323c3895aaa1080003c929d3fff90f",
+        "patch": "--- \n+++ \n@@ -81,10 +81,12 @@\n \n - [[raw/stripe-api-tax-reporting-forms-2026-11-07]] — Tax Reporting Forms family and operation map.\n \n ## December 2026 documentation\n \n+- [[source-stripe-connect-test-tax-form-corrections#December 29, 2026 · Test the Tax Form Corrections API in a sandbox|Test the Tax Form Corrections API in a sandbox]] — December 2026 Stripe Connect preview guide for platforms responsible for connected accounts’ tax reporting, covering numerical and payee corrections on federally accepted sandbox 1099 forms, acceptance with errors, pending state filing limits and separate Dashboard submission.\n+\n - [[source-stripe-connect-enable-w8-w9-tax-forms#December 29, 2026 · Enable W-8 and W-9 collection|Enable W-8 and W-9 collection]] — Stripe Connect Dashboard guide to enabling W-8 and W-9 collection for eligible connected accounts and requesting forms separately from existing accounts.\n - [[source-stripe-connect-express-dashboard-taxes#December 29, 2026 · Deliver tax forms with an interface built by Stripe|Deliver tax forms with an interface built by Stripe]] — Stripe Connect 1099 delivery guide for choosing a Stripe-built interface, collecting consent before filing and helping payees with TIN download issues.\n - [[source-stripe-connect-file-tax-forms#December 29, 2026 · File your 1099 tax forms|File your 1099 tax forms]] — December 2026 Stripe Connect guide to queueing 1099 forms and resolving IRS warnings on filings accepted with errors for tax year 2026 onward.\n - [[source-stripe-connect-get-started-tax-reporting#December 29, 2026 · Get started with tax reporting|Get started with tax reporting]] — December 2026 Stripe Connect 1099 Dashboard guide to the US payer TIN required for filing and IRS acceptance with errors requiring follow-up from tax year 2026.\n "
+      }
+    },
+    "evidence": {
+      "S2833": "a11fe3e5f98683a43119ebadd9b2e220424ba9854480be74aeb3e6d8c16042ed"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "bb41164d75ddbb707cc506f52edd62cc212924e49ea5ade4fda35b8e5aebbb9a",
+    "checksum": "a38d64850d101686dd005a518a3b52862150b1a35c6edb839a1c795b538e8d91",
+    "packet": "dc5463194286ab60fde12536c087d6e271f10fba2e2994b348d7833a13813f2d",
+    "index": "e5212e95928795c81131e399b3627a0169a11a4d1b823815890dc875ba1ce59a",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 71,
+    "owners": [
+      "S2833"
+    ],
+    "start": 1830134.273507583,
+    "ready": 1830134.302175541
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December 29 reciprocal link accurately scopes the preview API to responsible Connect platforms testing sandbox 1099 corrections. The linked chapter preserves federal acceptance with or without errors, the pending-state filing restriction, the state-rejection exception, distinct numerical and payee outcomes, and separate Dashboard filing. Existing finalization, filing, remediation, correction and historical routes remain compatible and distinguishable. No material contradiction or navigation error was found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T13:49:54+00:00",
+    "job": "S2833",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e79527c1457018daa57207d66627229e84879c3abacb99de388df7cf91ea9529",
+    "deadline": 165,
+    "bytes": 53184,
+    "thread_sha256": "2a9da35cbc96f06dd6ecfbfdd252d21f5f3d60cc11f6bcb9b7dec41ba09d1bf3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20985,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 109,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:50:29+00:00",
+    "elapsed": 35.77593441703357,
+    "answer": "2370c1eb02adcd6bd66b5c8c52cedf2e922c0d339089efd0395d1c74eccba68b"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:49:54+00:00",
+    "job": "S2833",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e79527c1457018daa57207d66627229e84879c3abacb99de388df7cf91ea9529",
+    "deadline": 165,
+    "bytes": 53184,
+    "thread_sha256": "2a9da35cbc96f06dd6ecfbfdd252d21f5f3d60cc11f6bcb9b7dec41ba09d1bf3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20985,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 109,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:50:29+00:00",
+    "elapsed": 35.77593441703357,
+    "answer": "2370c1eb02adcd6bd66b5c8c52cedf2e922c0d339089efd0395d1c74eccba68b"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "dc5463194286ab60fde12536c087d6e271f10fba2e2994b348d7833a13813f2d",
+    "outputs": {
+      "wiki/sources/source-stripe-connect-test-tax-form-corrections.md": "8cb91159d8c92069e7e5b9ff2d12ab98fee622490688fb901a382acd8dcc9cd7",
+      "wiki/concepts/stripe-tax-reporting-forms.md": "3523c021dda1054313b26238fb8cd42e09323c3895aaa1080003c929d3fff90f"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The December 29 reciprocal link accurately scopes the preview API to responsible Connect platforms testing sandbox 1099 corrections. The linked chapter preserves federal acceptance with or without errors, the pending-state filing restriction, the state-rejection exception, distinct numerical and payee outcomes, and separate Dashboard filing. Existing finalization, filing, remediation, correction and historical routes remain compatible and distinguishable. No material contradiction or navigation error was found.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S2833",
+    "stage": "source",
+    "raw_sha256": "a0e6a4500934931e9de0816738bc0f97cf1c5b918670036c705b1f484c168c3d",
+    "result_sha256": "59f7f31e09107ae9afa2a4fdcdef0479492a6b6abbb8a14a8fce321eb7366a97",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2833",
+    "receipt": "554fa0aa1d6a2cc1ece6d8c49cee5ed10359b9a7827b0306044dba3620838c9f",
+    "cues": "90cee73543c771877138cffc54ac05744b1fb84555bed3ab382da522324ae6b3",
+    "findings": [],
+    "seconds": 0.0010408749803900719
+  },
+  "source/1/handoff.json": {
+    "ready": 1829515.873775,
+    "suffix": "6bf0aaeb277755af5b325752d7878c33837a8185f356e3fb1b61e5159b4cd098",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "554fa0aa1d6a2cc1ece6d8c49cee5ed10359b9a7827b0306044dba3620838c9f",
+    "input": "899a5b783d360648f2322b2b5ee519dc8e9dec1967e4e07b4df477aca19304b5"
+  },
+  "source/1/input.json": {
+    "job_id": "S2833",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-test-tax-form-corrections.md",
+    "canonical_url": "https://docs.stripe.com/connect/test-tax-form-corrections",
+    "raw_path": "raw/stripe-connect-test-tax-form-corrections-2026-12-29.md",
+    "raw_sha256": "a0e6a4500934931e9de0816738bc0f97cf1c5b918670036c705b1f484c168c3d",
+    "concept": "stripe-tax-reporting-forms",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "adba74667e2718fa9962e2631d2d9c59995c9fdd4c742f52a1bc37c49c983d78"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2833",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Test the Tax Form Corrections API in a sandbox\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-tax-reporting-forms]\ncanonical_url: \"https://docs.stripe.com/connect/test-tax-form-corrections\"\nraw_files:\n  - \"stripe-connect-test-tax-form-corrections-2026-12-29.md\"\n---\n\n## December 29, 2026 · Test the Tax Form Corrections API in a sandbox\n\nStripe’s December 29, 2026 guide explains how Connect platforms can test the preview Tax Form Corrections API on eligible 1099-K, 1099-MISC and 1099-NEC forms filed for connected accounts in a sandbox. The API creates retrievable, unfiled correction forms that the platform must review, attest to and submit in the Dashboard to file.\n\n- Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access for the sandbox. Obtain Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing.\n- Select a finalized, filed sandbox form with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction in `corrected_by`. State rejection alone does not block correction after federal acceptance. A sandbox key cannot correct a live form.\n- Retrieve the original before sending replacement values. Omitted fields retain their values and explicit zeros replace them. Use only the numerical group matching the form type. Send non-negative USD decimal strings with at most two decimal places and non-negative integer counts. To replace 1099-K monthly volumes, supply all 12 `volume_decimal` objects in January–December order at indexes `0` through `11`. The card-not-present amount cannot exceed their sum.\n- Use separate eligible originals for numerical and payee tests. A numerical change creates one `totals_changed` form. A name, address or TIN change creates a `totals_changed` form with the original payee and zero totals plus a `payee_changed` form with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form. Identify forms by `correction_type`, retrieve every returned form and check the Dashboard. The original’s `corrected_by` identifies only the first form in a two-form chain.\n\nEvidence — [[raw/stripe-connect-test-tax-form-corrections-2026-12-29|Test the Tax Form Corrections API in a sandbox, December 29]] · December 29, 2026 capture, lines 5–21 for scope and filing, 23–35 for access and preview version, 38–54 for eligibility and sandbox timeouts, 56–76 for original retrieval and replacement semantics, 78–117 for numerical corrections and amount limits, 119–140 for payee outcomes, 142–160 for verification and Dashboard filing, and 162–177 for error handling.\n\n## Related\n\n[[stripe]] · [[stripe-tax-reporting-forms]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-test-tax-form-corrections-2026-12-29|December 29, 2026 · Test the Tax Form Corrections API in a sandbox]]\n\n",
+    "quotes": [
+      {
+        "text": "To file a correction, review, attest to, and submit the correction form in the Stripe Dashboard.",
+        "location": "L9"
+      },
+      {
+        "text": "Tax Forms API read access and Tax Form Corrections API access. Contact Stripe to enable these for your sandbox.",
+        "location": "L28"
+      },
+      {
+        "text": "It has no pending state filing. A state rejection doesn’t prevent a correction when the IRS accepts the federal filing.",
+        "location": "L51"
+      },
+      {
+        "text": "The API doesn’t guarantee the order of `correction_forms`. Use `correction_type` to identify each form.",
+        "location": "L138"
+      },
+      {
+        "text": "For a two-form payee correction, `corrected_by` points only to the first form in the correction chain.",
+        "location": "L158"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2833-route",
+          "target_path": "wiki/concepts/stripe-tax-reporting-forms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-test-tax-form-corrections#December 29, 2026 · Test the Tax Form Corrections API in a sandbox|Test the Tax Form Corrections API in a sandbox]] — December 2026 Stripe Connect preview guide to testing numerical and payee corrections on federally accepted sandbox 1099 forms, including acceptance with errors, pending state filing limits and separate Dashboard submission.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-test-tax-form-corrections-2026-12-29.md",
+    "raw_sha256": "a0e6a4500934931e9de0816738bc0f97cf1c5b918670036c705b1f484c168c3d",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2833",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The December 29 capture supports a distinct Connect sandbox testing guide and the proposed reciprocal route. No existing concept statement conflicts with the documented flow. Both standalone answers accurately preserve platform responsibility, preview access, eligibility, outcomes and applicable exceptions. The five quotes and evidence locators match the capture. The source is otherwise grounded but omits the platform’s tax reporting responsibility prerequisite from its own scope. The automated checks reported no findings.",
+    "required_changes": [
+      "State in the source that the Connect platform must have at least one sandbox connected account for which it is responsible for tax reporting, as specified in lines 25–28. A reader asking which platforms can test the API could otherwise conclude that having a connected account and the listed access permissions is sufficient. The access locator alone does not resolve that misleading impression."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2833-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T13:39:35+00:00",
+    "job": "S2833",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5906b4545ea9e7f3a28a0240ff1588631bdb20c331fc6ce3b7aa9383169d613e",
+    "deadline": 165,
+    "bytes": 56220,
+    "thread_sha256": "dba13cb3d9d982ed415841a488b630054f80bd9a3b8baa23ae71a1de6c5fbf05",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21615,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 274,
+      "reasoning_output_tokens": 34
+    },
+    "end": "2026-12-30T13:39:49+00:00",
+    "elapsed": 13.627196500077844,
+    "answer": "02f6c3056f0df9dc3d11ac08506d3acc76ebd5691f1be78d56a432c14ddf57fd"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:39:35+00:00",
+    "job": "S2833",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5906b4545ea9e7f3a28a0240ff1588631bdb20c331fc6ce3b7aa9383169d613e",
+    "deadline": 165,
+    "bytes": 56220,
+    "thread_sha256": "dba13cb3d9d982ed415841a488b630054f80bd9a3b8baa23ae71a1de6c5fbf05",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21615,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 274,
+      "reasoning_output_tokens": 34
+    },
+    "end": "2026-12-30T13:39:49+00:00",
+    "elapsed": 13.627196500077844,
+    "answer": "02f6c3056f0df9dc3d11ac08506d3acc76ebd5691f1be78d56a432c14ddf57fd"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2833",
+    "attempt": 1,
+    "at": "2026-12-30T13:39:49+00:00",
+    "topic": "wiki/concepts/stripe-tax-reporting-forms.md",
+    "comparison": "651a47a678ed6074f23118d5aca7f3e6c6016a2f54808f097bb75eb8ef0e2c69",
+    "review": "02f6c3056f0df9dc3d11ac08506d3acc76ebd5691f1be78d56a432c14ddf57fd",
+    "reason": "Topic clear. The December 29 capture supports a distinct Connect sandbox testing guide and the proposed reciprocal route. No existing concept statement conflicts with the documented flow. Both standalone answers accurately preserve platform responsibility, preview access, eligibility, outcomes and applicable exceptions. The five quotes and evidence locators match the capture. The source is otherwise grounded but omits the platform’s tax reporting responsibility prerequisite from its own scope. The automated checks reported no findings.",
+    "decisions": [
+      "State in the source that the Connect platform must have at least one sandbox connected account for which it is responsible for tax reporting, as specified in lines 25–28. A reader asking which platforms can test the API could otherwise conclude that having a connected account and the listed access permissions is sufficient. The access locator alone does not resolve that misleading impression."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "To file a correction, review, attest to, and submit the correction form in the Stripe Dashboard."
+      },
+      {
+        "line": 28,
+        "text": "Tax Forms API read access and Tax Form Corrections API access. Contact Stripe to enable these for your sandbox."
+      },
+      {
+        "line": 51,
+        "text": "It has no pending state filing. A state rejection doesn’t prevent a correction when the IRS accepts the federal filing."
+      },
+      {
+        "line": 138,
+        "text": "The API doesn’t guarantee the order of `correction_forms`. Use `correction_type` to identify each form."
+      },
+      {
+        "line": 158,
+        "text": "For a two-form payee correction, `corrected_by` points only to the first form in the correction chain."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide explains how Connect platforms can test the preview Tax Form Corrections API on eligible 1099-K, 1099-MISC and 1099-NEC forms filed for connected accounts in a sandbox. The API creates retrievable, unfiled correction forms that the platform must review, attest to and submit in the Dashboard to file.",
+    "details": "- Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access for the sandbox. Obtain Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing.\n- Select a finalized, filed sandbox form with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction in `corrected_by`. State rejection alone does not block correction after federal acceptance. A sandbox key cannot correct a live form.\n- Retrieve the original before sending replacement values. Omitted fields retain their values and explicit zeros replace them. Use only the numerical group matching the form type. Send non-negative USD decimal strings with at most two decimal places and non-negative integer counts. To replace 1099-K monthly volumes, supply all 12 `volume_decimal` objects in January–December order at indexes `0` through `11`. The card-not-present amount cannot exceed their sum.\n- Use separate eligible originals for numerical and payee tests. A numerical change creates one `totals_changed` form. A name, address or TIN change creates a `totals_changed` form with the original payee and zero totals plus a `payee_changed` form with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form. Identify forms by `correction_type`, retrieve every returned form and check the Dashboard. The original’s `corrected_by` identifies only the first form in a two-form chain.",
+    "change": "",
+    "locator": "December 29, 2026 capture, lines 5–21 for scope and filing, 23–35 for access and preview version, 38–54 for eligibility and sandbox timeouts, 56–76 for original retrieval and replacement semantics, 78–117 for numerical corrections and amount limits, 119–140 for payee outcomes, 142–160 for verification and Dashboard filing, and 162–177 for error handling.",
+    "caption": "December 2026 Stripe Connect preview guide to testing numerical and payee corrections on federally accepted sandbox 1099 forms, including acceptance with errors, pending state filing limits and separate Dashboard submission.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide covers Connect platforms responsible for tax reporting for at least one sandbox connected account. Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access, obtain sandbox Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing (lines 23–35). List and retrieve a finalized, filed sandbox 1099-K, 1099-MISC or 1099-NEC with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction. A state rejection alone does not disqualify a federally accepted form (lines 38–76). Submit changed replacement values for either the matching numerical group or payee details, using different eligible originals for the two tests. A numerical correction creates one `totals_changed` form. A name, address or TIN correction creates two forms, one with the original payee and zero totals and one with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form (lines 78–92 and 119–140). Retrieve each returned form by ID, identify it by `correction_type` regardless of order and verify that it appears unfiled in the sandbox Dashboard. To file, review, attest to and submit the correction there (lines 9, 138–160).",
+      "Under the December 29, 2026 Connect sandbox guide, a platform responsible for a connected account’s tax reporting needs sandbox Tax Forms API read access, Tax Form Corrections API access, Dashboard Tax reporting access and a sandbox key. Every request uses `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` (lines 23–35). For a finalized, filed sandbox 1099-K, 1099-MISC or 1099-NEC without an existing correction, wait for federal `Accepted` or `Accepted with errors` status and for any pending state filing to finish. A state rejection does not block correction after federal acceptance. Do not use this API to correct an IRS-rejected original. If sandbox filing timed out and shows `Rejected` without a reason, refile the original. A sandbox key cannot correct a live form (lines 38–54 and 168–171). Use a different eligible original if one is already corrected. Mixing numerical and payee changes fails, and unchanged values or `second_tin_notice` alone do not create a correction. Inspect `error.code` and `error.param` when present. A missing, inaccessible, wrong-mode, draft or unsupported form can return HTTP `404`, so confirm the form ID, sandbox key, preview access and API version before retrying (lines 162–177)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T13:38:57+00:00",
+    "job": "S2833",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9fbe94667b95de9c1d5649832bf20dbe17b9b404f08621e5b2c5a936ef706fd2",
+    "deadline": 165,
+    "bytes": 45765,
+    "thread_sha256": "2dea6a755de77b04a809e97a99ba1179713bbfd6c2771e9871253f306a139884",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19112,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1309,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:39:35+00:00",
+    "elapsed": 38.55449683312327,
+    "answer": "e110795fd361aea3552169aa1874a1c70302f852f931de0559aa7905c46086ac"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T13:38:57+00:00",
+    "job": "S2833",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9fbe94667b95de9c1d5649832bf20dbe17b9b404f08621e5b2c5a936ef706fd2",
+    "deadline": 165,
+    "bytes": 45765,
+    "thread_sha256": "2dea6a755de77b04a809e97a99ba1179713bbfd6c2771e9871253f306a139884",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19112,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1309,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:39:35+00:00",
+    "elapsed": 38.55449683312327,
+    "answer": "e110795fd361aea3552169aa1874a1c70302f852f931de0559aa7905c46086ac"
+  },
+  "source/2/checks.json": {
+    "job": "S2833",
+    "stage": "source",
+    "raw_sha256": "a0e6a4500934931e9de0816738bc0f97cf1c5b918670036c705b1f484c168c3d",
+    "result_sha256": "985b64fe04f9cc3643a61f9cbe7c810c60aee2cfef245449b7228a89dd40c791",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S2833",
+    "receipt": "5c4da5733a2fb635bffdcae82fcb7f45680f02040157e7c41c249dc2defa10cd",
+    "cues": "90cee73543c771877138cffc54ac05744b1fb84555bed3ab382da522324ae6b3",
+    "findings": [],
+    "seconds": 0.001987790921702981
+  },
+  "source/2/handoff.json": {
+    "ready": 1829568.801703416,
+    "suffix": "f6b2093c8670d3e5371eeef7fdabf1bf7f4cd8e01084891608a042feb06a0ce6",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "5c4da5733a2fb635bffdcae82fcb7f45680f02040157e7c41c249dc2defa10cd",
+    "input": "e78da0aff3b709e56cdef8b78c91c1e4974ed051a86685229ed356325f3aed84"
+  },
+  "source/2/input.json": {
+    "job_id": "S2833",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-connect-test-tax-form-corrections.md",
+    "canonical_url": "https://docs.stripe.com/connect/test-tax-form-corrections",
+    "raw_path": "raw/stripe-connect-test-tax-form-corrections-2026-12-29.md",
+    "raw_sha256": "a0e6a4500934931e9de0816738bc0f97cf1c5b918670036c705b1f484c168c3d",
+    "concept": "stripe-tax-reporting-forms",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "adba74667e2718fa9962e2631d2d9c59995c9fdd4c742f52a1bc37c49c983d78"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2833",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Test the Tax Form Corrections API in a sandbox\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-tax-reporting-forms]\ncanonical_url: \"https://docs.stripe.com/connect/test-tax-form-corrections\"\nraw_files:\n  - \"stripe-connect-test-tax-form-corrections-2026-12-29.md\"\n---\n\n## December 29, 2026 · Test the Tax Form Corrections API in a sandbox\n\nStripe’s December 29, 2026 guide explains how Connect platforms with at least one sandbox connected account for which they are responsible for tax reporting can test the preview Tax Form Corrections API on eligible filed 1099-K, 1099-MISC and 1099-NEC forms. The API creates retrievable, unfiled correction forms that the platform must review, attest to and submit in the Dashboard to file.\n\n- Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access for the sandbox. Obtain Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing.\n- Select a finalized, filed sandbox form with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction in `corrected_by`. State rejection alone does not block correction after federal acceptance. A sandbox key cannot correct a live form.\n- Retrieve the original before sending replacement values. Omitted fields retain their values and explicit zeros replace them. Use only the numerical group matching the form type. Send non-negative USD decimal strings with at most two decimal places and non-negative integer counts. To replace 1099-K monthly volumes, supply all 12 amount objects with `volume_decimal` in January–December order at indexes `0` through `11`. The card-not-present amount cannot exceed their sum.\n- Use separate eligible originals for numerical and payee tests. Never combine numerical and payee changes in one request. A numerical change creates one `totals_changed` form. A name, address or TIN change creates a `totals_changed` form with the original payee and zero totals plus a `payee_changed` form with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form. Identify forms by `correction_type`, retrieve every returned form and check the Dashboard. The original’s `corrected_by` identifies only the first form in a two-form chain.\n\nEvidence — [[raw/stripe-connect-test-tax-form-corrections-2026-12-29|Test the Tax Form Corrections API in a sandbox, December 29]] · December 29, 2026 capture, lines 5–21 for scope and filing, 23–35 for platform tax reporting responsibility, access and preview version, 38–54 for eligibility and sandbox timeouts, 56–76 for original retrieval and replacement semantics, 78–117 for numerical corrections and amount limits, 119–140 for payee outcomes, 142–160 for verification and Dashboard filing, and 162–177 for error handling.\n\n## Related\n\n[[stripe]] · [[stripe-tax-reporting-forms]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-test-tax-form-corrections-2026-12-29|December 29, 2026 · Test the Tax Form Corrections API in a sandbox]]\n\n",
+    "quotes": [
+      {
+        "text": "To file a correction, review, attest to, and submit the correction form in the Stripe Dashboard.",
+        "location": "L9"
+      },
+      {
+        "text": "with at least one connected account for which you’re responsible for tax reporting.",
+        "location": "L27"
+      },
+      {
+        "text": "It has no pending state filing. A state rejection doesn’t prevent a correction when the IRS accepts the federal filing.",
+        "location": "L51"
+      },
+      {
+        "text": "The API doesn’t guarantee the order of `correction_forms`. Use `correction_type` to identify each form.",
+        "location": "L138"
+      },
+      {
+        "text": "For a two-form payee correction, `corrected_by` points only to the first form in the correction chain.",
+        "location": "L158"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2833-route",
+          "target_path": "wiki/concepts/stripe-tax-reporting-forms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-test-tax-form-corrections#December 29, 2026 · Test the Tax Form Corrections API in a sandbox|Test the Tax Form Corrections API in a sandbox]] — December 2026 Stripe Connect preview guide for platforms responsible for connected accounts’ tax reporting, covering numerical and payee corrections on federally accepted sandbox 1099 forms, acceptance with errors, pending state filing limits and separate Dashboard submission.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-test-tax-form-corrections-2026-12-29.md",
+    "raw_sha256": "a0e6a4500934931e9de0816738bc0f97cf1c5b918670036c705b1f484c168c3d",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2833",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept distinguishes finalization from filing status and contains no conflicting sandbox correction instruction. The December 29, 2026 capture establishes a distinct operational guide warranting its own source and reciprocal route. The source and both standalone answers are grounded in the capture. They preserve Connect platform responsibility, sandbox permissions and preview version, federal acceptance and state filing exceptions, correction eligibility, replacement semantics, correction outcomes and separate Dashboard filing. The failure answer correctly distinguishes IRS rejection from a sandbox timeout without a rejection reason and preserves the conditional HTTP 404 guidance. All five quotes match their stated lines. The evidence locators, caption and proposed placement are accurate. No definition change is needed. Independent review found no material issues beyond the empty automated findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2833-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T13:40:29+00:00",
+    "job": "S2833",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d9b14f1ad216c3c88a587e2e81a46c5bd66a3dc9d09799c70c582350a7e7e78f",
+    "deadline": 165,
+    "bytes": 56495,
+    "thread_sha256": "6463e950395b1c1b7ab0bb9bc166bb2e6a2996e7047e094467f44ccd8fe86243",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21658,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 224,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:40:47+00:00",
+    "elapsed": 17.78981329104863,
+    "answer": "79ff3ab87acde935f7f1292d4f942485ce8433a3a6aaeee2a5888e5c786fa6ba"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T13:40:29+00:00",
+    "job": "S2833",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d9b14f1ad216c3c88a587e2e81a46c5bd66a3dc9d09799c70c582350a7e7e78f",
+    "deadline": 165,
+    "bytes": 56495,
+    "thread_sha256": "6463e950395b1c1b7ab0bb9bc166bb2e6a2996e7047e094467f44ccd8fe86243",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21658,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 224,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:40:47+00:00",
+    "elapsed": 17.78981329104863,
+    "answer": "79ff3ab87acde935f7f1292d4f942485ce8433a3a6aaeee2a5888e5c786fa6ba"
+  },
+  "source/2/topic-review.json": {
+    "job": "S2833",
+    "attempt": 2,
+    "at": "2026-12-30T13:40:47+00:00",
+    "topic": "wiki/concepts/stripe-tax-reporting-forms.md",
+    "comparison": "651a47a678ed6074f23118d5aca7f3e6c6016a2f54808f097bb75eb8ef0e2c69",
+    "review": "79ff3ab87acde935f7f1292d4f942485ce8433a3a6aaeee2a5888e5c786fa6ba",
+    "reason": "Topic clear. The existing concept distinguishes finalization from filing status and contains no conflicting sandbox correction instruction. The December 29, 2026 capture establishes a distinct operational guide warranting its own source and reciprocal route. The source and both standalone answers are grounded in the capture. They preserve Connect platform responsibility, sandbox permissions and preview version, federal acceptance and state filing exceptions, correction eligibility, replacement semantics, correction outcomes and separate Dashboard filing. The failure answer correctly distinguishes IRS rejection from a sandbox timeout without a rejection reason and preserves the conditional HTTP 404 guidance. All five quotes match their stated lines. The evidence locators, caption and proposed placement are accurate. No definition change is needed. Independent review found no material issues beyond the empty automated findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "To file a correction, review, attest to, and submit the correction form in the Stripe Dashboard."
+      },
+      {
+        "line": 27,
+        "text": "with at least one connected account for which you’re responsible for tax reporting."
+      },
+      {
+        "line": 51,
+        "text": "It has no pending state filing. A state rejection doesn’t prevent a correction when the IRS accepts the federal filing."
+      },
+      {
+        "line": 138,
+        "text": "The API doesn’t guarantee the order of `correction_forms`. Use `correction_type` to identify each form."
+      },
+      {
+        "line": 158,
+        "text": "For a two-form payee correction, `corrected_by` points only to the first form in the correction chain."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide explains how Connect platforms with at least one sandbox connected account for which they are responsible for tax reporting can test the preview Tax Form Corrections API on eligible filed 1099-K, 1099-MISC and 1099-NEC forms. The API creates retrievable, unfiled correction forms that the platform must review, attest to and submit in the Dashboard to file.",
+    "details": "- Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access for the sandbox. Obtain Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing.\n- Select a finalized, filed sandbox form with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction in `corrected_by`. State rejection alone does not block correction after federal acceptance. A sandbox key cannot correct a live form.\n- Retrieve the original before sending replacement values. Omitted fields retain their values and explicit zeros replace them. Use only the numerical group matching the form type. Send non-negative USD decimal strings with at most two decimal places and non-negative integer counts. To replace 1099-K monthly volumes, supply all 12 amount objects with `volume_decimal` in January–December order at indexes `0` through `11`. The card-not-present amount cannot exceed their sum.\n- Use separate eligible originals for numerical and payee tests. Never combine numerical and payee changes in one request. A numerical change creates one `totals_changed` form. A name, address or TIN change creates a `totals_changed` form with the original payee and zero totals plus a `payee_changed` form with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form. Identify forms by `correction_type`, retrieve every returned form and check the Dashboard. The original’s `corrected_by` identifies only the first form in a two-form chain.",
+    "change": "",
+    "locator": "December 29, 2026 capture, lines 5–21 for scope and filing, 23–35 for platform tax reporting responsibility, access and preview version, 38–54 for eligibility and sandbox timeouts, 56–76 for original retrieval and replacement semantics, 78–117 for numerical corrections and amount limits, 119–140 for payee outcomes, 142–160 for verification and Dashboard filing, and 162–177 for error handling.",
+    "caption": "December 2026 Stripe Connect preview guide for platforms responsible for connected accounts’ tax reporting, covering numerical and payee corrections on federally accepted sandbox 1099 forms, acceptance with errors, pending state filing limits and separate Dashboard submission.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide covers Connect platforms responsible for tax reporting for at least one sandbox connected account. Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access, obtain sandbox Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing (lines 23–35). List and retrieve a finalized, filed sandbox 1099-K, 1099-MISC or 1099-NEC with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction. A state rejection alone does not disqualify a federally accepted form (lines 38–76). Submit changed replacement values for either the matching numerical group or payee details, using different eligible originals for the two tests. A numerical correction creates one `totals_changed` form. A name, address or TIN correction creates two forms, one with the original payee and zero totals and one with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form (lines 78–92 and 119–140). Retrieve each returned form by ID, identify it by `correction_type` regardless of order and verify that it appears unfiled in the sandbox Dashboard. To file, review, attest to and submit the correction there (lines 9 and 138–160).",
+      "Under the December 29, 2026 Stripe Connect sandbox guide, a platform responsible for tax reporting for at least one sandbox connected account needs sandbox Tax Forms API read access, Tax Form Corrections API access, Dashboard Tax reporting access and a sandbox key. Every request uses `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` (lines 23–35). For a finalized, filed sandbox 1099-K, 1099-MISC or 1099-NEC without an existing correction, wait for federal `Accepted` or `Accepted with errors` status and for any pending state filing to finish. A state rejection does not block correction after federal acceptance. Do not use this API to correct an IRS-rejected original. If sandbox filing timed out and shows `Rejected` without a reason, refile the original. A sandbox key cannot correct a live form (lines 38–54 and 168–171). Use a different eligible original if one is already corrected. Mixing numerical and payee changes fails, and unchanged values or `second_tin_notice` alone do not create a correction. Inspect `error.code` and `error.param` when present. A missing, inaccessible, wrong-mode, draft or unsupported form can return HTTP `404`, so confirm the form ID, sandbox key, preview access and API version before retrying (lines 162–177)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T13:39:49+00:00",
+    "job": "S2833",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ae826b0cd1c70ddcb5752efd3de476937d6712b70868a26929479ca08b6107a6",
+    "deadline": 165,
+    "bytes": 53250,
+    "thread_sha256": "5a4c4b8dfd15b5d98b017b91fd31a977e485ef17f5d1cac54cc31325e8ddb436",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20742,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1415,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:40:28+00:00",
+    "elapsed": 39.28333625011146,
+    "answer": "7eb25bcaba40dd879df20d0ca8ddfec167719dfad6f763814b090c9d9b852781"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T13:39:49+00:00",
+    "job": "S2833",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ae826b0cd1c70ddcb5752efd3de476937d6712b70868a26929479ca08b6107a6",
+    "deadline": 165,
+    "bytes": 53250,
+    "thread_sha256": "5a4c4b8dfd15b5d98b017b91fd31a977e485ef17f5d1cac54cc31325e8ddb436",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20742,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1415,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:40:28+00:00",
+    "elapsed": 39.28333625011146,
+    "answer": "7eb25bcaba40dd879df20d0ca8ddfec167719dfad6f763814b090c9d9b852781"
+  },
+  "source/approved.json": {
+    "job": "S2833",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2833",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Test the Tax Form Corrections API in a sandbox\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-tax-reporting-forms]\ncanonical_url: \"https://docs.stripe.com/connect/test-tax-form-corrections\"\nraw_files:\n  - \"stripe-connect-test-tax-form-corrections-2026-12-29.md\"\n---\n\n## December 29, 2026 · Test the Tax Form Corrections API in a sandbox\n\nStripe’s December 29, 2026 guide explains how Connect platforms with at least one sandbox connected account for which they are responsible for tax reporting can test the preview Tax Form Corrections API on eligible filed 1099-K, 1099-MISC and 1099-NEC forms. The API creates retrievable, unfiled correction forms that the platform must review, attest to and submit in the Dashboard to file.\n\n- Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access for the sandbox. Obtain Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing.\n- Select a finalized, filed sandbox form with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction in `corrected_by`. State rejection alone does not block correction after federal acceptance. A sandbox key cannot correct a live form.\n- Retrieve the original before sending replacement values. Omitted fields retain their values and explicit zeros replace them. Use only the numerical group matching the form type. Send non-negative USD decimal strings with at most two decimal places and non-negative integer counts. To replace 1099-K monthly volumes, supply all 12 amount objects with `volume_decimal` in January–December order at indexes `0` through `11`. The card-not-present amount cannot exceed their sum.\n- Use separate eligible originals for numerical and payee tests. Never combine numerical and payee changes in one request. A numerical change creates one `totals_changed` form. A name, address or TIN change creates a `totals_changed` form with the original payee and zero totals plus a `payee_changed` form with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form. Identify forms by `correction_type`, retrieve every returned form and check the Dashboard. The original’s `corrected_by` identifies only the first form in a two-form chain.\n\nEvidence — [[raw/stripe-connect-test-tax-form-corrections-2026-12-29|Test the Tax Form Corrections API in a sandbox, December 29]] · December 29, 2026 capture, lines 5–21 for scope and filing, 23–35 for platform tax reporting responsibility, access and preview version, 38–54 for eligibility and sandbox timeouts, 56–76 for original retrieval and replacement semantics, 78–117 for numerical corrections and amount limits, 119–140 for payee outcomes, 142–160 for verification and Dashboard filing, and 162–177 for error handling.\n\n## Related\n\n[[stripe]] · [[stripe-tax-reporting-forms]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-test-tax-form-corrections-2026-12-29|December 29, 2026 · Test the Tax Form Corrections API in a sandbox]]\n\n",
+      "quotes": [
+        {
+          "text": "To file a correction, review, attest to, and submit the correction form in the Stripe Dashboard.",
+          "location": "L9"
+        },
+        {
+          "text": "with at least one connected account for which you’re responsible for tax reporting.",
+          "location": "L27"
+        },
+        {
+          "text": "It has no pending state filing. A state rejection doesn’t prevent a correction when the IRS accepts the federal filing.",
+          "location": "L51"
+        },
+        {
+          "text": "The API doesn’t guarantee the order of `correction_forms`. Use `correction_type` to identify each form.",
+          "location": "L138"
+        },
+        {
+          "text": "For a two-form payee correction, `corrected_by` points only to the first form in the correction chain.",
+          "location": "L158"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2833-route",
+            "target_path": "wiki/concepts/stripe-tax-reporting-forms.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-test-tax-form-corrections#December 29, 2026 · Test the Tax Form Corrections API in a sandbox|Test the Tax Form Corrections API in a sandbox]] — December 2026 Stripe Connect preview guide for platforms responsible for connected accounts’ tax reporting, covering numerical and payee corrections on federally accepted sandbox 1099 forms, acceptance with errors, pending state filing limits and separate Dashboard submission.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-test-tax-form-corrections-2026-12-29.md",
+      "raw_sha256": "a0e6a4500934931e9de0816738bc0f97cf1c5b918670036c705b1f484c168c3d",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "To file a correction, review, attest to, and submit the correction form in the Stripe Dashboard."
+        },
+        {
+          "line": 27,
+          "text": "with at least one connected account for which you’re responsible for tax reporting."
+        },
+        {
+          "line": 51,
+          "text": "It has no pending state filing. A state rejection doesn’t prevent a correction when the IRS accepts the federal filing."
+        },
+        {
+          "line": 138,
+          "text": "The API doesn’t guarantee the order of `correction_forms`. Use `correction_type` to identify each form."
+        },
+        {
+          "line": 158,
+          "text": "For a two-form payee correction, `corrected_by` points only to the first form in the correction chain."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 guide explains how Connect platforms with at least one sandbox connected account for which they are responsible for tax reporting can test the preview Tax Form Corrections API on eligible filed 1099-K, 1099-MISC and 1099-NEC forms. The API creates retrievable, unfiled correction forms that the platform must review, attest to and submit in the Dashboard to file.",
+      "details": "- Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access for the sandbox. Obtain Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing.\n- Select a finalized, filed sandbox form with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction in `corrected_by`. State rejection alone does not block correction after federal acceptance. A sandbox key cannot correct a live form.\n- Retrieve the original before sending replacement values. Omitted fields retain their values and explicit zeros replace them. Use only the numerical group matching the form type. Send non-negative USD decimal strings with at most two decimal places and non-negative integer counts. To replace 1099-K monthly volumes, supply all 12 amount objects with `volume_decimal` in January–December order at indexes `0` through `11`. The card-not-present amount cannot exceed their sum.\n- Use separate eligible originals for numerical and payee tests. Never combine numerical and payee changes in one request. A numerical change creates one `totals_changed` form. A name, address or TIN change creates a `totals_changed` form with the original payee and zero totals plus a `payee_changed` form with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form. Identify forms by `correction_type`, retrieve every returned form and check the Dashboard. The original’s `corrected_by` identifies only the first form in a two-form chain.",
+      "change": "",
+      "locator": "December 29, 2026 capture, lines 5–21 for scope and filing, 23–35 for platform tax reporting responsibility, access and preview version, 38–54 for eligibility and sandbox timeouts, 56–76 for original retrieval and replacement semantics, 78–117 for numerical corrections and amount limits, 119–140 for payee outcomes, 142–160 for verification and Dashboard filing, and 162–177 for error handling.",
+      "caption": "December 2026 Stripe Connect preview guide for platforms responsible for connected accounts’ tax reporting, covering numerical and payee corrections on federally accepted sandbox 1099 forms, acceptance with errors, pending state filing limits and separate Dashboard submission.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide covers Connect platforms responsible for tax reporting for at least one sandbox connected account. Ask Stripe to enable Tax Forms API read access and Tax Form Corrections API access, obtain sandbox Dashboard Tax reporting access and use a sandbox key with `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` on every request. Contact your Stripe account team if Dashboard access is missing (lines 23–35). List and retrieve a finalized, filed sandbox 1099-K, 1099-MISC or 1099-NEC with federal status `Accepted` or `Accepted with errors`, no pending state filing and no existing correction. A state rejection alone does not disqualify a federally accepted form (lines 38–76). Submit changed replacement values for either the matching numerical group or payee details, using different eligible originals for the two tests. A numerical correction creates one `totals_changed` form. A name, address or TIN correction creates two forms, one with the original payee and zero totals and one with the corrected payee and original totals. Changing only `treasury_tipped_occupation_code` creates one `payee_changed` form (lines 78–92 and 119–140). Retrieve each returned form by ID, identify it by `correction_type` regardless of order and verify that it appears unfiled in the sandbox Dashboard. To file, review, attest to and submit the correction there (lines 9 and 138–160).",
+        "Under the December 29, 2026 Stripe Connect sandbox guide, a platform responsible for tax reporting for at least one sandbox connected account needs sandbox Tax Forms API read access, Tax Form Corrections API access, Dashboard Tax reporting access and a sandbox key. Every request uses `Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1` (lines 23–35). For a finalized, filed sandbox 1099-K, 1099-MISC or 1099-NEC without an existing correction, wait for federal `Accepted` or `Accepted with errors` status and for any pending state filing to finish. A state rejection does not block correction after federal acceptance. Do not use this API to correct an IRS-rejected original. If sandbox filing timed out and shows `Rejected` without a reason, refile the original. A sandbox key cannot correct a live form (lines 38–54 and 168–171). Use a different eligible original if one is already corrected. Mixing numerical and payee changes fails, and unchanged values or `second_tin_notice` alone do not create a correction. Inspect `error.code` and `error.param` when present. A missing, inaccessible, wrong-mode, draft or unsupported form can return HTTP `404`, so confirm the form ID, sandbox key, preview access and API version before retrying (lines 162–177)."
+      ]
+    },
+    "review": {
+      "job_id": "S2833",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept distinguishes finalization from filing status and contains no conflicting sandbox correction instruction. The December 29, 2026 capture establishes a distinct operational guide warranting its own source and reciprocal route. The source and both standalone answers are grounded in the capture. They preserve Connect platform responsibility, sandbox permissions and preview version, federal acceptance and state filing exceptions, correction eligibility, replacement semantics, correction outcomes and separate Dashboard filing. The failure answer correctly distinguishes IRS rejection from a sandbox timeout without a rejection reason and preserves the conditional HTTP 404 guidance. All five quotes match their stated lines. The evidence locators, caption and proposed placement are accurate. No definition change is needed. Independent review found no material issues beyond the empty automated findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2833-route"
+      ]
+    },
+    "review_sha256": "79ff3ab87acde935f7f1292d4f942485ce8433a3a6aaeee2a5888e5c786fa6ba",
+    "worker_sha256": "7eb25bcaba40dd879df20d0ca8ddfec167719dfad6f763814b090c9d9b852781",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

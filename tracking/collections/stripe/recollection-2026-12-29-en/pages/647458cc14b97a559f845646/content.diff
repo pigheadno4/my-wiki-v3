@@ -1,0 +1,118 @@
+--- raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-payments-2026-12-29.md
+@@ -28,8 +28,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/outbound_payments \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d amount=2000 \
+   -d currency=usd \
+   -d statement_descriptor=payment_1 \
+@@ -63,7 +63,7 @@
+   // The destination payment method. Either this or `destination_payment_method_data`
+   // must be specified. Use this parameter if you wish to use a reusable
+   // Customer-attached PaymentMethod or a legacy BankAccount for the OutboundPayment.
+-  "destination_payment_method": null | "{{PAYMENTMETHOD_ID}}" | "{{BANK_ACCOUNT_ID}}",
++  "destination_payment_method": null | "{{PAYMENT_METHOD_ID}}" | "{{BANK_ACCOUNT_ID}}",
+   // The destination payment method. Either this or `destination_payment_method`
+   // must be specified. Use this parameter if you do not need a reusable
+   // PaymentMethod for the OutboundPayment.
+@@ -157,8 +157,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/outbound_payments \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d financial_account={{SOURCE_FINANCIAL_ACCOUNT_ID}} \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{SOURCE_FINANCIAL_ACCOUNT_ID}}" \
+   -d amount=2000 \
+   -d currency=usd \
+   -d "statement_descriptor=Test outbound payment to FA" \
+@@ -214,7 +214,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/outbound_payments/{{OUTBOUND_PAYMENT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns the `OutboundPayment` object with the associated ID. Some of the parameters in the response have additional details that are only returned when you add them as values to the `expand[]` parameter. The fields that you can expand have an “Expandable” comment in the following response example. See [Expanding Responses](https://docs.stripe.com/api/expanding_objects.md) to learn more about expanding object responses.
+@@ -234,7 +234,7 @@
+   // the OutboundPayment
+   "destination_payment_method": "{{PAYMENT_METHOD_ID}}",
+   "destination_payment_method_details": null | {
+-    "type": "us_bank_acount" | "financial_account",
++    "type": "us_bank_account" | "financial_account",
+     "billing_details": {
+       "name": null | "{{String}}",
+       "phone": null | "{{String}}",
+@@ -265,7 +265,7 @@
+   },
+   // If the OutboundPayment hasn't yet been sent, this field is `true`, indicating
+   // that the user may still cancel through the /cancel endpoint
+-  // (POST /v1/treasury/outbound_payments/obp_123/cancel)
++  // (POST /v1/treasury/outbound_payments/{{OUTBOUND_PAYMENT_ID}}/cancel)
+   "cancelable": true | false,
+   "description": "Testing",
+   "statement_descriptor": "payment_1",
+@@ -312,7 +312,7 @@
+                "The destination was unable to process this OutboundPayment because of its currency." |
+                "The details of the destination may be incorrect." |
+                "The destination has declined this OutboundPayment.",
+-    "transaction": "trxn_456" // Expandable
++    "transaction": "{{TRANSACTION_ID}}" // Expandable
+   },
+   // If available, this field shows network-specific tracking information.
+   // Tracking details can appear anytime after the object is no longer cancelable.
+@@ -353,7 +353,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v1/treasury/outbound_payments/{{OUTBOUND_PAYMENT_ID}}/cancel \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns the `OutboundPayment` object with the `status` value set to `canceled`.
+@@ -402,7 +402,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/outbound_payments \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d limit=5 \
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+@@ -434,22 +434,14 @@
+ 
+ | CREATES | DESTINATION_PAYMENT_METHOD (WITH ANY EXISTING TEST CUSTOMER) | DESTINATION_PAYMENT_METHOD_DATA[US_BANK_ACCOUNT] |
+ | --- | --- | --- |
+-| `OutboundPayment` in initial processing state | `pm_usBankAccount_processing` | - `routing_number`: 110000000
+-- `account_number`: 000000000009 |
+-| `OutboundPayment` that transitions to `posted` (from `processing`) | `pm_usBankAccount` | - `routing_number`: 110000000
+-- `account_number`: 000123456789 |
+-| `OutboundPayment` that transitions to `posted` (from `processing`), additionally adding one day to the original `expected_arrival_date` | `pm_usBankAccount_expectedArrivalDateUpdated` | - `routing_number`: 110000000
+-- `account_number`: 000123457890 |
+-| `OutboundPayment` that transitions to `canceled` (from `processing`) | `pm_usBankAccount_canceledByUser` | - `routing_number`: 110000000
+-- `account_number`: 000000000123 |
+-| `OutboundPayment` that transitions to `failed` (from `processing`) | `pm_usBankAccount_internalFailure` | - `routing_number`: 110000000
+-- `account_number`: 000000000234 |
+-| `OutboundPayment` that transitions to `returned` due to account closure (from processing after posted) | `pm_usBankAccount_accountClosed` | - `routing_number`: 110000000
+-- `account_number`: 000111111113 |
+-| `OutboundPayment` that transitions to returned due to no account (from processing after posted) | `pm_usBankAccount_noAccount` | - `routing_number`: 110000000
+-- `account_number`: 000111111116 |
+-| `OutboundPayment` that transitions to `returned` due to invalid account number (from processing after posted) | `pm_usBankAccount_invalidAccountNumber` | - `routing_number`: 110000000
+-- `account_number`: 000111111119 |
++| `OutboundPayment` in initial processing state | `pm_usBankAccount_processing` | - `routing_number`: 110000000 - `account_number`: 000000000009 |
++| `OutboundPayment` that transitions to `posted` (from `processing`) | `pm_usBankAccount` | - `routing_number`: 110000000 - `account_number`: 000123456789 |
++| `OutboundPayment` that transitions to `posted` (from `processing`), additionally adding one day to the original `expected_arrival_date` | `pm_usBankAccount_expectedArrivalDateUpdated` | - `routing_number`: 110000000 - `account_number`: 000123457890 |
++| `OutboundPayment` that transitions to `canceled` (from `processing`) | `pm_usBankAccount_canceledByUser` | - `routing_number`: 110000000 - `account_number`: 000000000123 |
++| `OutboundPayment` that transitions to `failed` (from `processing`) | `pm_usBankAccount_internalFailure` | - `routing_number`: 110000000 - `account_number`: 000000000234 |
++| `OutboundPayment` that transitions to `returned` due to account closure (from processing after posted) | `pm_usBankAccount_accountClosed` | - `routing_number`: 110000000 - `account_number`: 000111111113 |
++| `OutboundPayment` that transitions to returned due to no account (from processing after posted) | `pm_usBankAccount_noAccount` | - `routing_number`: 110000000 - `account_number`: 000111111116 |
++| `OutboundPayment` that transitions to `returned` due to invalid account number (from processing after posted) | `pm_usBankAccount_invalidAccountNumber` | - `routing_number`: 110000000 - `account_number`: 000111111119 |
+ 
+ ### OutboundPayment test helper endpoints
+ 

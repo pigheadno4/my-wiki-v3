@@ -1,0 +1,52 @@
+{
+  "job_id": "connect-calculation-methods",
+  "attempt": 1,
+  "raw_sha256": "549b6d12a40112fb19232813ed91cd3f33f85e3fc5ffa4c3d4b18608479bc92f",
+  "source_page": "---\ntitle: \"November 2026 Connect 1099 calculation and reconciliation\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/calculation-methods\"\nraw_files:\n  - \"stripe-connect-calculation-methods-2026-11-07.md\"\ntags: [stripe, connect, 1099, tax-reporting, reconciliation]\n---\n\n## November 2026 Connect 1099 calculation and reconciliation\n\nThe November 7, 2026 guide describes Stripe's 1099 calculation options. Payments including fees and payments excluding fees are available in its table for 1099-K, MISC, and NEC. Payouts only is listed for MISC and NEC. Stripe separates the product options from its description of the 1099-K gross-reportable-amount rule without fee, refund, or other adjustments (raw lines 9–30, 61–76).\n\n### How Stripe calculates amounts\n\n- **Payments including fees:** Count charges and transfers including Stripe processing, currency conversion and platform fees. Stripe does not deduct refunded charges.\n- **Payments excluding fees:** Count charges and transfers excluding those fees. Stripe does not deduct refunded charges.\n- **Payouts only:** Use bank payouts minus reversals. This method omits direct Stripe balance payments and can include payouts unrelated to an individual charge (lines 19–30, 61–76, 95–115, 163–165).\n\nThe platform's totals include transactions for `controller.fees.payer` values `application`, `application_custom`, or `application_express`. Transactions at `account` may instead appear on a Stripe-issued form. For a payment, Stripe assigns the tax year by the balance transaction's `available_on`. For 1099-K box 1b, `card_present` and `interac_present` are card-present. Others are card-not-present in this guide. The 1099-K calculation includes credit Transfers to connected accounts and excludes debits. A separate charge and transfer normally use the transfer amount. Use `source_transaction` to associate the charge, since Stripe classifies an unlinked transfer as card-not-present. Later linking on the Charge can make the guide treat it as a destination charge for calculation. The exchange rate uses the market rate on transaction creation day. A canceled asynchronous payment that otherwise would have succeeded might still appear in either payment-based method (lines 121–165).\n\n### Reconcile forms in bulk\n\n1. Export each form type and confirm filters. Match by connected account ID, form type and tax year. Keep manual adjustments separate from Stripe-calculated amounts.\n2. For payment-based totals use **Balance change from activity → Itemized** in UTC. Include early-created rows if available in the tax year, since report date filtering uses creation time. Filter the result by UTC `available_on` and apply the selected method's fee, refund and transfer rules.\n3. For payouts-only totals use **Payouts → Itemized**, which lacks `available_on` and separate payout-reversal rows. Retrieve underlying payout balance transactions using `balance_transaction_id` and account for reversals separately. Use the payout and reversal transactions' UTC `available_on` for tax-year matching, and compare payouts minus reversals.\n4. Compare **Calculation Amount** in individual form logs if differences remain. The Dashboard supports these logs for tax year 2022 onward. Manual CSV/editor adjustments and custom metadata are outside the log. Use a connected-account itemized Balance report from the Reporting API with the relevant metadata and join on shared balance transaction or charge IDs. Itemized reports can omit calculations used for the form (lines 167–195).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-tax-reporting-forms#Related routes]] — provider and form-specific guidance.\n- [[stripe-index#api/tax_reporting]] — Tax Reporting API routes.\n- [[stripe-financial-reporting#Report Types]] — related report types.\n\n## Raw Sources\n\n- [[raw/stripe-connect-calculation-methods-2026-11-07|Connect 1099 calculation methods, 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "| Payouts only |  | Yes | Yes |",
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:17"
+    },
+    {
+      "text": "Refunded charges aren’t deducted when using this calculation method.",
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:30"
+    },
+    {
+      "text": "to determine which tax year the transaction belongs to.",
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:130"
+    },
+    {
+      "text": "The itemized payout report doesn’t include this field or separate payout reversal rows.",
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:175"
+    },
+    {
+      "text": "won’t be included in the transaction log.",
+      "location": "raw/stripe-connect-calculation-methods-2026-11-07.md:186"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-calculation-methods-reciprocal-1",
+        "target_path": "wiki/concepts/stripe-tax-reporting-forms.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related routes",
+        "proposed_markdown": "- [[source-stripe-connect-calculation-methods#November 2026 Connect 1099 calculation and reconciliation|November 2026 Connect 1099 calculation and reconciliation]] — See the dated Connect calculation and reconciliation guide for fee and refund treatment, UTC tax-year matching and the payout reversal and manual adjustment boundaries.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-calculation-methods-2026-11-07.md",
+  "status": "candidate_ready"
+}

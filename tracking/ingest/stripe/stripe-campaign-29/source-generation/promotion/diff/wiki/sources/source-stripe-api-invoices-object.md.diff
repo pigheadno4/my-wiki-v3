@@ -1,0 +1,44 @@
+--- wiki/sources/source-stripe-api-invoices-object.md
++++ wiki/sources/source-stripe-api-invoices-object.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Invoice object"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/invoices/object"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-invoice-uncollectible-status-detail-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-04-22-adds-expandable-tax-rate-property-to-tax-rate-details-2026-11-07.md"
+   - "stripe-changelog-clover-2026-01-28-detach-payment-from-invoice-2026-11-07.md"
+@@ -47,6 +48,20 @@
+ 
+ The SDK change tables report their respective binding names and representations. Use those rows for SDK-specific details (Changelog raw lines 27–67). The note gives no individual write-endpoint mapping or nested member and nullability contract. See [[source-stripe-api-invoice-rendering-template-object|Invoice Rendering Template object]] for the separate template resource.
+ 
++### September 2026 Endive Invoice uncollectible status detail
++
++The September 30, 2026 Endive release adds `status_details.uncollectible.reason` to the Invoice response when `status=uncollectible` and a supported reason is available. The field is an open enum (changelog raw lines 9–29).
++
++| Value | Meaning |
++| --- | --- |
++| `max_payment_attempts` | The payment attempt limit was reached. |
++| `payment_not_received` | The invoice payment was not received. |
++| `subscription_canceled` | The associated Subscription was canceled. |
++| `subscription_paused` | The associated Subscription had `pause_collection` set. |
++| `user_forgiven` | The user marked the invoice uncollectible. |
++
++`status_details` is specific to uncollectible invoices. `status_transitions` separately records the timestamps at which status changed. The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 17–21 and 75–82). The release leaves unsupported-reason encoding, reason precedence and historical coverage unspecified. See [[source-stripe-subscriptions-overview#Status Resolution and Payment Outcomes|Subscription status and payment outcomes]] for the separate flow.
++
+ ## Amounts and retry tracking
+ 
+ `amount_due` is the amount currently due. It can be zero because of a minimum charge or applicable customer credit, and it takes a positive starting balance into account. `amount_paid` is the amount actually paid and `amount_remaining` is the difference between due and paid. An overpayment is credited to the customer's credit balance. Request the includable `amount_paid_off_stripe` with `expand` to see the amount paid outside Stripe. Keep these separate from `total`, which is after discounts and taxes (raw lines 130–143 and 356–375).
+@@ -182,6 +197,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-invoice-uncollectible-status-detail-2026-11-07|September 2026 Endive Invoice uncollectible status detail]]
+ - [[raw/stripe-changelog-dahlia-2026-05-27-invoice-object-amount-paid-off-stripe-property-2026-11-07|May 2026 Invoice amount paid off Stripe changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-04-22-adds-expandable-tax-rate-property-to-tax-rate-details-2026-11-07|April 2026 Dahlia expandable invoicing Tax Rates changelog]]
+ - [[raw/stripe-changelog-clover-2026-01-28-detach-payment-from-invoice-2026-11-07|January 2026 preview detaching a payment from an invoice changelog]]

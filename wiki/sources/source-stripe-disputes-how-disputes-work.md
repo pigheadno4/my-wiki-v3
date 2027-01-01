@@ -2,13 +2,33 @@
 title: "Stripe — How Disputes Work"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/disputes/how-disputes-work"
 raw_files:
+  - "stripe-disputes-how-disputes-work-2026-12-29.md"
+  - "stripe-api-radar-early-fraud-warnings-object-2026-11-07.md"
   - "stripe-disputes-how-disputes-work-2026-11-07.md"
   - "stripe-disputes-how-disputes-work-2026.md"
 tags: [stripe, disputes, chargebacks, early-fraud-warnings, inquiries, dispute-fees, chargeback-lifecycle]
 ---
+
+## December 29, 2026 · How disputes work
+
+When a card issuer opens a dispute, Stripe debits the disputed amount and any applicable received fee. Check the deadline and available actions before accepting or sending evidence, because acceptance closes the dispute and prevents later evidence submission.
+
+- A separate refund is unavailable while the dispute is open. If the customer reports a withdrawal, still submit evidence by the deadline to seek recovery if you can counter. Some disputes open as `lost` without a response opportunity.
+- The issuer decides the initial outcome. A win restores the disputed amount, while a loss causes no second debit. Appeals require business enablement and dispute eligibility, have a separate deadline and incur a nonrefundable Stripe fee when submitted, with possible additional network fees.
+
+On 2026-11-07, Stripe described the decision as final and said it unsupported arbitration through its platform (lines 186–196). On 2026-12-29, Stripe describes an initial decision and conditional appeals, separate from late withdrawals and rare issuer-driven late wins (lines 136–151). The December guide also distinguishes manual and Smart Disputes fees (November lines 126–136, December lines 95–101), drops November’s approximate 40% escalation estimate and 35%-above-fee refund guidance, and says Stripe can provide liability-shift evidence where November described automatic provision (November lines 32–46, December lines 32–40).
+
+Evidence — [[raw/stripe-disputes-how-disputes-work-2026-12-29|How disputes work, December 29]] · 2026-12-29 lines 28–40, 44–66, 72–101, 105–119 and 136–155
+
+Related — [[stripe]] · [[stripe-disputes]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -25,6 +45,18 @@ Stripe's guide to the card dispute lifecycle: early fraud warnings (EFWs) and in
 - A proactive refund does not remove the warning. Only a refund processed as a reversal, usually within two hours of capture, can prevent the fraud *report* itself; this is not a guarantee against a later dispute (new line 38; old line 37).
 - EFWs can even arrive after a fraud dispute because reporting and dispute systems differ. The guide links [Early Fraud Warnings API](https://docs.stripe.com/api/radar/early_fraud_warnings) for webhook listening (new line 40; old line 39).
 
+- [[raw/stripe-api-radar-early-fraud-warnings-2026-11-07]] — Early Fraud Warnings API endpoint and event map.
+
+- [[raw/stripe-api-radar-early-fraud-warnings-retrieve-2026-11-07]] — Retrieve an Early Fraud Warning by its ID.
+
+- [[source-stripe-api-radar-early-fraud-warnings-list]] — List Early Fraud Warnings through the dated API reference.
+
+#### Early Fraud Warning object API
+
+The [2026-11-07 object reference](https://docs.stripe.com/api/radar/early_fraud_warnings/object) defines `radar.early_fraud_warning`. The `actionable` flag is true when the associated payment has received no dispute and has not been fully refunded. The reference presents a proactive refund as an option. See the dated guide above for the refund decision context (lines 26–30).
+
+`charge` is an expandable Charge ID. `payment_intent` is a separate nullable, expandable PaymentIntent ID. `fraud_type` is labeled by the issuer (lines 32–45). The object illustration shows a non-live warning with `actionable: true` and no `payment_intent` field (lines 9–19). See [[source-stripe-api-radar-early-fraud-warnings-list|List Early Fraud Warnings]] for lookup by Charge or PaymentIntent.
+
 ### Inquiries
 
 - An inquiry is a preliminary issuer request, not yet a formal chargeback. American Express and Discover most often use it; the guide says Visa and Mastercard no longer do, while Mexico Domestic disputed charges across brands use inquiries (new lines 48–50; old lines 47–49).
@@ -34,6 +66,8 @@ Stripe's guide to the card dispute lifecycle: early fraud warnings (EFWs) and in
 ## Formal Dispute (Chargeback)
 
 When a formal dispute is filed, Stripe notifies the merchant through the Dashboard, email, webhooks and API, and debits the disputed amount plus a dispute fee from the Stripe balance. Funds remain held while the dispute is open; a refund outside the dispute process is unavailable, and the card-network dispute rate increases. The disputed amount can differ from the original payment (new lines 9–19, 82–99; old lines 8–18, 81–98). The issuer decides the outcome; Stripe facilitates the case but does not control that decision.
+
+- [[raw/stripe-disputes-2026-11-07]] — Dated Stripe dispute documentation overview and navigation.
 
 ### Timing
 
@@ -77,5 +111,8 @@ The lifecycle above primarily describes cards. Local payment methods such as Kla
 
 ## Raw Sources
 
+- [[raw/stripe-disputes-how-disputes-work-2026-12-29|December 29, 2026 · How disputes work]]
+
+- [[raw/stripe-api-radar-early-fraud-warnings-object-2026-11-07|November Early Fraud Warning object, 2026-11-07]]
 - [[raw/stripe-disputes-how-disputes-work-2026-11-07|Stripe card dispute lifecycle guide, fetched 2026-11-07]]
 - [[raw/stripe-disputes-how-disputes-work-2026|Stripe card dispute lifecycle guide, fetched 2026-05-09]]

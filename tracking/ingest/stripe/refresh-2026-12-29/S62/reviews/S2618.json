@@ -1,0 +1,349 @@
+{
+  "source/1/checks.json": {
+    "job": "S2618",
+    "stage": "source",
+    "raw_sha256": "e54eb61df48e0a87dc899178588c799a37f762bb7a1845599e0c39af4de3b902",
+    "result_sha256": "89769a2b33c90e2f07f94c2358a9e8243cce5ea95ebfb12f7182dc7195afd13b",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2618",
+    "receipt": "1dd26c85bc40c42d40e3be94cce578f8f643a238163aa3e287c898a506126b89",
+    "cues": "766585c9891ebf1d224bf9423962e917a0dffbb6c45737938f9729ae7e5f6bf3",
+    "findings": [],
+    "seconds": 0.0012601669877767563
+  },
+  "source/1/handoff.json": {
+    "ready": 1833384.77006325,
+    "suffix": "dd59d56c06042c541b46496e9478e565922bccb46830670753e081c3555d5c8f",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "1dd26c85bc40c42d40e3be94cce578f8f643a238163aa3e287c898a506126b89",
+    "input": "4a66b4b7cb36403a238691884bab3bf8bd7b37a1e4223c4512c14466a90cc310"
+  },
+  "source/1/input.json": {
+    "job_id": "S2618",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-v2-core-accounts.md",
+    "canonical_url": "https://docs.stripe.com/connect/accounts-v2/saas-platform-payments-billing",
+    "raw_path": "raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29.md",
+    "raw_sha256": "e54eb61df48e0a87dc899178588c799a37f762bb7a1845599e0c39af4de3b902",
+    "concept": "stripe-accounts-v2",
+    "source_baseline": "699c04aab02ea8aef1785be7fc269c8e8e52b26228c430bd436a542453fd4387",
+    "concept_baseline": "d5e004cd800e4b5c016416fef792b69830cb1104412888bfae1adefc78a36ca9"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2618",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Accounts v2 API\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/core/accounts\"\nraw_files:\n  - \"stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29.md\"\n  - \"stripe-connect-accounts-v2-2026-12-29.md\"\n  - \"stripe-api-v2-core-accounts-2026-12-29.md\"\n  - \"stripe-connect-saas-2026-11-07.md\"\n  - \"stripe-connect-accounts-v2-2026-11-07.md\"\n  - \"stripe-connect-accounts-v2-saas-platform-payments-billing-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-12-15-accounts-v2-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-04-30-accounts-v2-3p-api-ref-2026-11-07.md\"\n  - \"stripe-api-v2-core-accounts-2026-11-07.md\"\ntags: [stripe, accounts-v2, connect, api-reference]\n---\n\n## December 29, 2026 · Compare SaaS platform configurations for Accounts v1 and Accounts v2\n\nA SaaS Connect platform can use one Accounts v2 `Account` with the Merchant configuration for shopper payments and the Customer configuration for billing the connected business. Accounts v1 requires a separate `Customer` and an ID mapping for subscription billing.\n\n- Stripe recommends Accounts v2 for new platforms. Adding a configuration preserves previously supplied identity requirements. Adding Customer leaves the platform’s ability to collect application fees from a Merchant account intact (lines 9–19, 55–83).\n- Use Accounts v1 for connected-account OAuth, recipient service agreements and requesting or managing `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods and certain public or private preview payment methods. New Connect integrations might first need to enable Accounts v1 support (lines 85–98).\n- Use Connect cross-border payouts for connected accounts in supported destination countries. Use Global Payouts for other recipients or destinations without Connect cross-border payout support (lines 100–102).\n\nNovember 7, 2026 directed platforms to Global Payouts for cross-border payouts (lines 103–105). December 29, 2026 distinguishes connected accounts in supported destination countries from other recipients and unsupported destinations and adds a comparison link (lines 100–102). The v1-only cases remain, but the OAuth link now points to Connect Standard accounts and new Connect integrations might need to enable v1 support before using the API (November lines 90–101, December lines 85–98). The revised headings and reformatted requirements table leave the field mappings and billing configurations unchanged (November lines 27–88, December lines 27–83). These edits establish no rollout date or universal v1 enablement requirement.\n\nEvidence — [[raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29|Compare SaaS platform configurations for Accounts v1 and Accounts v2, December 29]] · The Accounts v2 API, lines 11–36, including property and requirement mappings at lines 27–34. Use Connect and Billing in API v1 with Accounts and Customers, lines 38–51. Use Connect and Billing in API v2 with Accounts, lines 53–83. Accounts API v2 limitations and Cross-border payouts, lines 85–102.\n\n## December 29, 2026 · Connect and the Accounts v2 API\n\nConnect platforms must supply `contact_email` when creating an Accounts v2 `Account` with `recipient`, regardless of the capabilities requested. Closing an `Account` is permanent and requires an exact match to its current `applied_configurations` in any order.\n\n- Platforms can add configurations without collecting previously supplied requirements again. `merchant` enables payment acceptance, `customer` lets the platform charge the Account, and `recipient` enables transfers. Indirect charges require `stripe_balance.stripe_transfers` (lines 24–34).\n- Use `customer_account` for a v2 Account configured as a customer. Attaching an eligible `PaymentMethod` automatically makes it available as a `PayoutMethod`. Global Payouts reuse requires recipient setup and activation (lines 86–107).\n- Before closing, retrieve the Account and read `applied_configurations`. Omitting the parameter or listing missing or extra configurations causes `configs_must_match_to_close` (lines 117–135).\n- Accounts v1 remains required for connected-account OAuth, recipient service agreements and the listed unsupported capabilities and payment methods. New Connect integrations might need to enable v1 support first (lines 137–150).\n- Use Connect cross-border payouts for connected accounts in supported destination countries. Use Global Payouts for other recipients or destinations without Connect cross-border payout support (lines 152–154).\n\nNovember 7, 2026 described Recipient transfers and the indirect-charge capability without specifying a creation email requirement (line 32). December 29, 2026 explicitly requires `contact_email` for every Recipient configuration at creation (line 34), adds conditional Global Payouts credential reuse (lines 101–105) and documents permanent closure with an exact configuration check (lines 117–135). November directed all cross-border payouts to Global Payouts (lines 121–123). December distinguishes connected-account transfers in supported countries from other recipients and unsupported destinations (lines 152–154). The v1 limitations remain, with a revised OAuth link and a new possible v1 enablement step (November lines 108–119, December lines 137–150). The Create example moves from `2026-10-28.preview` to `2026-12-16.preview`, and the SetupIntent example adds `pm_card_visa` (November lines 43, 88–96, December lines 45, 90–99). These edits do not establish a rollout date, mandatory preview version or required payment method.\n\nEvidence — [[raw/stripe-connect-accounts-v2-2026-12-29|Connect and the Accounts v2 API, December 29]] · Use the Accounts v2 API to represent connected accounts, lines 22–84. Use Accounts as customers, lines 86–109. Existing Connect platforms using Accounts v1 and Customers v1, lines 111–115. Close an account, lines 117–135. Accounts API v2 limitations and Cross-border payouts, lines 137–154.\n\n## December 29, 2026 · Accounts\n\nThe Stripe Accounts v2 reference now lists separate Reject and Unreject operations alongside Create, Update, Retrieve, List and Close. An Account represents a company, individual or other entity and combines identifying information with one or more product configurations.\n\nThe reference describes broad availability for Connect platforms, preview access for other users and support for the Global Payouts preview. Consult the individual operation references for rejection prerequisites and outcomes.\n\nNovember 7, 2026 listed five operations ending with Close (lines 7–27). December 29, 2026 retains those five and adds `POST /v2/core/accounts/:id/reject` and `POST /v2/core/accounts/:id/unreject` (lines 7–35). The Account definition and preview scope are unchanged (November line 29, December line 37). The added listings establish no rollout date or change to request or response rules.\n\nEvidence — [[raw/stripe-api-v2-core-accounts-2026-12-29|Accounts, December 29]] · Endpoints, lines 7–35, especially Reject an account and Unreject an account, lines 29–35. Account definition and availability, line 37.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Accounts and product configurations\n\nAn Accounts v2 Account represents a company, individual or other entity. It combines identifying information with configuration and settings for product capabilities. One Account can have multiple configurations, for example to act as a customer and a merchant. The November reference says Accounts v2 is broadly available to Connect platforms and available to other users in preview. It also describes Global Payouts preview support. These are dated product-level statements. (Raw line 29.)\n\n### April 2025 Accounts v2 third-party tax preview\n\nThe April 30 changelog documents third-party tax calculation alongside Stripe Tax for v2 Accounts and points to the public preview guide for Connect and Billing. The REST instructions pin `Stripe-Version: 2025-04-30.preview`, even though the release URL is under Basil. The note gives no supported provider or Account-configuration list, request fields, activation steps or execution results (changelog raw lines 9–26).\n\n> [!warning] Preview scopes differ\n> The separate November 7, 2026 [[source-stripe-accounts-v2-use-accounts-as-customers#Preview enrollment and limits|Represent Customers with Accounts v2 guide]] lists third-party tax integrations as unsupported in the preview described there, with Stripe Tax supported (customer representation raw lines 172–193). The April release and November guide leave the availability boundary between their respective preview scopes unresolved.\n\nSee [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n### December 2025 Clover Accounts v2 Connect rollout\n\nThe December 15, 2025 Clover release announces Accounts v2 availability for new Connect users. One Account can represent connected-account and customer activity using customer, merchant and recipient configurations in combination. Stripe describes shared KYC in this model, replacing the need for separate Accounts v1 and Customers v1 records for the same user in the examples it discusses. Stripe recommends Accounts v2 for new Connect integrations. Existing platforms can keep their existing integration. Those interested in Accounts v2 for new or existing connected accounts are directed to register in the Dashboard. The note gives no automatic migration, registration outcome, eligibility matrix or measured conversion. (December changelog lines 9–21.)\n\nThe REST and SDK tables list Account, Account Link, Account Person, Account Person Token, and Account Token resources. These tables give resource coverage without an operation-level migration contract. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. See [[stripe-accounts-v2#Accounts and configurations|Accounts v2 configurations]], [[source-stripe-accounts-v2-use-accounts-as-customers#Overview|customer representation guide]], and [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]]. (Lines 25–82.)\n\n### November 2026 Connect Accounts v2 guide\n\nThe November 7, 2026 Connect guide reuses identity and already-collected requirements when adding another configuration to a v2 Account. `merchant` enables payment acceptance, with `card_payments` and `stripe_balance.payouts`. `recipient` enables transfers with `stripe_balance.stripe_transfers`, which the guide requires for indirect charges. `customer` allows the platform to charge the Account as a customer and use `customer_account` for applicable payments, subscriptions and invoices (guide raw lines 9–32, 84–100). The capture shows a v1 SetupIntent request with `customer_account`. For the legacy v1 Account model, an Account ID cannot stand in for a Customer ID and the guide calls for creating a separate Customer to bill a connected account through subscriptions (lines 84–98).\n\nThe Create fixture pins `Stripe-Version: 2026-10-28.preview`, requests merchant card payments, and includes `configuration.merchant`, `identity`, and `requirements`. The guide says some v2 response properties default to `null` regardless of stored value unless requested through `include`. This example does not establish a general preview requirement or activation outcome (lines 34–82).\n\nThe guide says a v2 Account ID can be passed to an Accounts v1 endpoint, which returns a v1-shaped response and applies updates to corresponding v2 properties. For an existing v1 platform, it also describes using Accounts v2 to manage accounts created in v1, including assigning `customer`, and discourages indefinitely maintaining both versions. Treat these as guide-level migration statements. Use [[source-stripe-api-v2-core-accounts-retrieve#Identifier and access errors|the exact Retrieve endpoint reference]] for its own restrictions (lines 18, 102–106).\n\nThe guide directs readers to stay on Accounts v1 for connected-account OAuth, recipient service agreements, and requesting or managing `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods, and certain public/private preview methods. It points to Global Payouts for cross-border payouts (lines 108–123).\n\n- [[source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts#November 2026 Connect cross-border and Global Payouts comparison]] — Dated comparison of Connect cross-border payouts and Global Payouts.\n\n- [[source-stripe-issuing-connect-v2]] — November 2026 Stripe guide — Set up an Issuing and Connect integration.\n\n### November 2026 Accounts v2 SaaS payments and Billing\n\nThe November 7, 2026 guide recommends Accounts v2 for new SaaS Connect platforms that charge businesses for platform services. In v1, a platform billing a connected business through a subscription maintains a separate connected `Account` and `Customer` and maps their IDs. In v2, `merchant` lets that business collect shopper payments, while adding `customer` lets the platform collect payments, including subscription fees, from the same Account. Shared identity retains already-collected requirements. The platform can continue to collect application fees from the Merchant-configured Account after adding its Customer configuration. The diagrams distinguish shopper direct payments and their application fees from the connected business's subscription to the platform (guide raw lines 9–25, 43–88).\n\nThe guide maps v1 `business_profile.url` to `defaults.profile.business_url`, `business_profile.support_url` to `configuration.merchant.support.url`, and `business_profile.product_description` to `defaults.profile.product_description`. It contrasts v1 `currently_due`, `eventually_due`, and `past_due` arrays with one v2 requirements array, per-entry `requirements.entries.minimum_deadline.status`, and earliest-due `requirements.summary.minimum_deadline.status` (lines 27–41).\n\nThe guide retains Accounts v1 for connected-account OAuth, recipient service agreements, `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods, and certain public/private preview methods. Global Payouts is the guide's separate cross-border payout route. For supported request shapes and event scope, see [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events]] (lines 90–105). The guide contains no full setup contract or observed charge, fee collection, or subscription outcome.\n\n- [[raw/stripe-connect-saas-essential-tasks-2026-11-07]] — Connect SaaS essential tasks navigation and implementation checklist.\n\n#### November 2026 Connect SaaS platform payment and billing paths\n\nThe November 7, 2026 SaaS overview uses Accounts v2 for platforms that extend Stripe products or payment processing to connected merchants. The connected merchants accept payments from their own customers and receive payouts from their Stripe balances. In the guide, selling the SaaS platform’s own subscriptions directly to its customers does not by itself require Connect. [Raw lines 5–13.](../../raw/stripe-connect-saas-2026-11-07.md#L5-L13)\n\n| SaaS model in the guide | Charge and merchant of record | Fees and negative balances |\n| --- | --- | --- |\n| Stripe-owned pricing | The connected merchant is merchant of record and accepts customer payments via direct charges. | The merchant pays Stripe and assumes liability for its negative balance in this model. The guide says Stripe does not charge the platform in this model. Qualifying platforms can earn revenue share if connected accounts meet product activation targets. |\n| Buy rate | The connected merchant remains merchant of record and accepts direct or destination `on_behalf_of` charges. | The platform purchases and white-labels Stripe processing and pays Stripe. The merchant is liable to the platform for its negative balance. |\n\nBoth models can monetize through platform subscription fees or per-transaction application fees. The buy-rate guide points to the Platform Pricing Tool to automate application-fee logic. The diagrams illustrate money movements and prices. They establish no actual fee, revenue-share entitlement or general configuration compatibility. See [[source-stripe-connect-accounts-v2-connected-account-configuration#Fees and losses|connected-account fee and loss configuration]] and [[source-stripe-connect-cost-passthrough#November 2026 Connect cost passthrough|the separate cost passthrough guide]] for their respective scopes. [Raw lines 15–65.](../../raw/stripe-connect-saas-2026-11-07.md#L15-L65)\n\n## Account operations\n\n| Operation | Accounts v2 endpoint |\n| --- | --- |\n| Create | `POST /v2/core/accounts` |\n| Update | `POST /v2/core/accounts/{id}` |\n| Retrieve | `GET /v2/core/accounts/{id}` |\n| List | `GET /v2/core/accounts` |\n| Close | `POST /v2/core/accounts/{id}/close` |\n\nUse the individual references for request, visibility and failure details. (Raw lines 7–27.)\n\n- [[raw/stripe-changelog-clover-2025-11-17-accounts-v2-tokens-2026-11-07]] — 2025-11-17.preview reference. Dated Accounts v2 Account Token and Person Token preview.\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-accounts-v2#Overview|Stripe Accounts v2]]\n- [[source-stripe-api-v2-core-accounts-object|Accounts v2 Account Object]]\n- [[source-stripe-api-v2-core-accounts-create|Create an Accounts v2 Account]]\n- [[source-stripe-api-v2-core-accounts-close|Close an Accounts v2 Account]]\n- [[source-stripe-api-accounts|Connect Accounts v1 API]]\n- [[source-stripe-accounts-v2-use-accounts-as-customers|Represent Customers with Accounts v2]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29|December 29, 2026 · Compare SaaS platform configurations for Accounts v1 and Accounts v2]]\n\n- [[raw/stripe-connect-accounts-v2-2026-12-29|December 29, 2026 · Connect and the Accounts v2 API]]\n\n- [[raw/stripe-api-v2-core-accounts-2026-12-29|December 29, 2026 · Accounts]]\n\n- [[raw/stripe-connect-accounts-v2-2026-11-07|Connect and the Accounts v2 API, 2026-11-07]]\n- [[raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-11-07|Accounts v1 and v2 SaaS platform configurations, 2026-11-07]]\n- [[raw/stripe-changelog-clover-2025-12-15-accounts-v2-2026-11-07|December 15, 2025 Clover Accounts v2 Connect rollout changelog]]\n- [[raw/stripe-changelog-basil-2025-04-30-accounts-v2-3p-api-ref-2026-11-07|April 30, 2025 Accounts v2 third-party tax preview changelog]]\n- [[raw/stripe-api-v2-core-accounts-2026-11-07|November 2026 Accounts v2 family reference]]\n- [[raw/stripe-connect-saas-2026-11-07|November 7, 2026 Build a SaaS platform overview]]\n",
+    "quotes": [
+      {
+        "text": "To charge a connected account using a subscription, a platform must create a `Customer` object representing the same connected account.",
+        "location": "L40"
+      },
+      {
+        "text": "To enable a connected account to collect payments from customers, assign the Merchant configuration to the corresponding `Account`.",
+        "location": "L57"
+      },
+      {
+        "text": "To enable the platform to collect payments, including subscription payments, from the connected account, add the Customer configuration to the `Account`.",
+        "location": "L69"
+      },
+      {
+        "text": "New Connect integrations might need to [enable Accounts v1 support](https://docs.stripe.com/connect/accounts-v2/account-creation.md) before they can use the Accounts v1 API.",
+        "location": "L98"
+      },
+      {
+        "text": "To transfer funds to connected accounts in other countries, use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md). To pay recipients that aren’t connected accounts, or that are in countries that don’t support Connect cross-border payouts, use [Global Payouts](https://docs.stripe.com/global-payouts.md).",
+        "location": "L102"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2618-route",
+          "target_path": "wiki/concepts/stripe-accounts-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-v2-core-accounts#December 29, 2026 · Compare SaaS platform configurations for Accounts v1 and Accounts v2|Compare SaaS platform configurations for Accounts v1 and Accounts v2]] — December 2026 Connect SaaS guide comparing Accounts v1 and v2 for shopper payments, platform subscription billing and cross-border payout routing.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29.md",
+    "raw_sha256": "e54eb61df48e0a87dc899178588c799a37f762bb7a1845599e0c39af4de3b902",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2618",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November comparison at concept line 43 remains accurate as dated history. The new source and both standalone answers are independently grounded in the supplied captures. November lines 103–105 and December lines 100–102 support the revised payout routing by recipient and destination. November lines 90–101 and December lines 85–98 confirm unchanged v1 restrictions, the revised OAuth destination and conditional v1 enablement. Both captures preserve the billing roles, application-fee collection and requirement mappings. All five quotes match their current line locations. The dated evidence link and reciprocal caption identify the correct guide and scope. No rollout or execution outcome is inferred. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2618-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:44:04+00:00",
+    "job": "S2618",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "384f25ad53f4f9ce9bb3d8949401ac939a226247972012884519dc7f1fa13b06",
+    "deadline": 165,
+    "bytes": 100079,
+    "thread_sha256": "26092ac8595f6ffa3f010cc8e435382e810ca6ef9a75275b66796fe6f1526f9d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31055,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 224,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:44:21+00:00",
+    "elapsed": 17.326254290994257,
+    "answer": "21fd9b12089425bfc17b6f4a06a4c1aded3e7b2f248fb080b7b9fcc86f1e264c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:44:04+00:00",
+    "job": "S2618",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "384f25ad53f4f9ce9bb3d8949401ac939a226247972012884519dc7f1fa13b06",
+    "deadline": 165,
+    "bytes": 100079,
+    "thread_sha256": "26092ac8595f6ffa3f010cc8e435382e810ca6ef9a75275b66796fe6f1526f9d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31055,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 224,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:44:21+00:00",
+    "elapsed": 17.326254290994257,
+    "answer": "21fd9b12089425bfc17b6f4a06a4c1aded3e7b2f248fb080b7b9fcc86f1e264c"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2618",
+    "attempt": 1,
+    "at": "2026-12-30T14:44:21+00:00",
+    "topic": "wiki/concepts/stripe-accounts-v2.md",
+    "comparison": "2d83a20b9f07dbb5b35c9c88d7f6d7f16607e9d830b3ea9e543006c2a7d8bcd0",
+    "review": "21fd9b12089425bfc17b6f4a06a4c1aded3e7b2f248fb080b7b9fcc86f1e264c",
+    "reason": "Topic clear. The existing November comparison at concept line 43 remains accurate as dated history. The new source and both standalone answers are independently grounded in the supplied captures. November lines 103–105 and December lines 100–102 support the revised payout routing by recipient and destination. November lines 90–101 and December lines 85–98 confirm unchanged v1 restrictions, the revised OAuth destination and conditional v1 enablement. Both captures preserve the billing roles, application-fee collection and requirement mappings. All five quotes match their current line locations. The dated evidence link and reciprocal caption identify the correct guide and scope. No rollout or execution outcome is inferred. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 40,
+        "text": "To charge a connected account using a subscription, a platform must create a `Customer` object representing the same connected account."
+      },
+      {
+        "line": 57,
+        "text": "To enable a connected account to collect payments from customers, assign the Merchant configuration to the corresponding `Account`."
+      },
+      {
+        "line": 69,
+        "text": "To enable the platform to collect payments, including subscription payments, from the connected account, add the Customer configuration to the `Account`."
+      },
+      {
+        "line": 98,
+        "text": "New Connect integrations might need to [enable Accounts v1 support](https://docs.stripe.com/connect/accounts-v2/account-creation.md) before they can use the Accounts v1 API."
+      },
+      {
+        "line": 102,
+        "text": "To transfer funds to connected accounts in other countries, use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md). To pay recipients that aren’t connected accounts, or that are in countries that don’t support Connect cross-border payouts, use [Global Payouts](https://docs.stripe.com/global-payouts.md)."
+      }
+    ],
+    "summary": "A SaaS Connect platform can use one Accounts v2 `Account` with the Merchant configuration for shopper payments and the Customer configuration for billing the connected business. Accounts v1 requires a separate `Customer` and an ID mapping for subscription billing.",
+    "details": "- Stripe recommends Accounts v2 for new platforms. Adding a configuration preserves previously supplied identity requirements. Adding Customer leaves the platform’s ability to collect application fees from a Merchant account intact (lines 9–19, 55–83).\n- Use Accounts v1 for connected-account OAuth, recipient service agreements and requesting or managing `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods and certain public or private preview payment methods. New Connect integrations might first need to enable Accounts v1 support (lines 85–98).\n- Use Connect cross-border payouts for connected accounts in supported destination countries. Use Global Payouts for other recipients or destinations without Connect cross-border payout support (lines 100–102).",
+    "change": "November 7, 2026 directed platforms to Global Payouts for cross-border payouts (lines 103–105). December 29, 2026 distinguishes connected accounts in supported destination countries from other recipients and unsupported destinations and adds a comparison link (lines 100–102). The v1-only cases remain, but the OAuth link now points to Connect Standard accounts and new Connect integrations might need to enable v1 support before using the API (November lines 90–101, December lines 85–98). The revised headings and reformatted requirements table leave the field mappings and billing configurations unchanged (November lines 27–88, December lines 27–83). These edits establish no rollout date or universal v1 enablement requirement.",
+    "locator": "The Accounts v2 API, lines 11–36, including property and requirement mappings at lines 27–34. Use Connect and Billing in API v1 with Accounts and Customers, lines 38–51. Use Connect and Billing in API v2 with Accounts, lines 53–83. Accounts API v2 limitations and Cross-border payouts, lines 85–102.",
+    "caption": "December 2026 Connect SaaS guide comparing Accounts v1 and v2 for shopper payments, platform subscription billing and cross-border payout routing.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide recommends Accounts v2 for new SaaS Connect platforms. Assign Merchant to the connected business’s `Account` so it can collect shopper payments. Add Customer to that same `Account` so the platform can charge the business through Stripe Billing, including subscriptions. The platform can still collect application fees, and previously supplied requirements need no repeat collection (lines 7–19, 55–83). With Accounts v1, the platform must create a separate `Customer` for subscription billing and map the two IDs (line 40). Accounts v1 remains necessary for connected-account OAuth, recipient service agreements and requesting or managing `treasury`, `card_issuing_*`, deprecated capabilities, deprecated payment methods and certain public or private preview payment methods. New Connect integrations might need to enable v1 support first (lines 85–98). For cross-border transfers, use Connect cross-border payouts for connected accounts in supported countries and Global Payouts for other recipients or unsupported destinations (lines 100–102).",
+      "November 7, 2026 directed SaaS platforms to use Global Payouts for cross-border payouts (lines 103–105). December 29, 2026 directs them to use Connect cross-border payouts for connected accounts in supported destination countries and Global Payouts for recipients outside Connect or in countries without Connect cross-border payout support (lines 100–102). December also points connected-account OAuth readers to the Connect Standard accounts guide and says new Connect integrations might need to enable Accounts v1 support before using the v1 API. The v1-only cases, including OAuth, recipient service agreements and the listed capabilities and payment methods, remain unchanged (November lines 90–101, December lines 85–98). Both captures require a separate v1 `Customer` and ID mapping for subscription billing and describe Merchant and Customer configurations on one v2 `Account` with application-fee collection preserved. The table and heading edits do not alter those instructions or the requirement status mappings (November lines 27–88, December lines 27–83). The changes establish neither a rollout date nor a mandatory enablement step for every new integration."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:43:32+00:00",
+    "job": "S2618",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b021eaf107475594e314f4d93421bdd10e0fd52abcf2d0a78a9c51d0cb29893e",
+    "deadline": 165,
+    "bytes": 73589,
+    "thread_sha256": "cf7b1a931e184df19b295960aa895929b2879797bcfa36b5edf225cb17ae67a6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25010,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1140,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:44:04+00:00",
+    "elapsed": 32.080283500021324,
+    "answer": "ad376da90bd0fab31f771dc2d3575def98856c6d943fef72ec57bd8188ba98df"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:43:32+00:00",
+    "job": "S2618",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b021eaf107475594e314f4d93421bdd10e0fd52abcf2d0a78a9c51d0cb29893e",
+    "deadline": 165,
+    "bytes": 73589,
+    "thread_sha256": "cf7b1a931e184df19b295960aa895929b2879797bcfa36b5edf225cb17ae67a6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25010,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1140,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:44:04+00:00",
+    "elapsed": 32.080283500021324,
+    "answer": "ad376da90bd0fab31f771dc2d3575def98856c6d943fef72ec57bd8188ba98df"
+  },
+  "source/approved.json": {
+    "job": "S2618",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2618",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Accounts v2 API\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/core/accounts\"\nraw_files:\n  - \"stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29.md\"\n  - \"stripe-connect-accounts-v2-2026-12-29.md\"\n  - \"stripe-api-v2-core-accounts-2026-12-29.md\"\n  - \"stripe-connect-saas-2026-11-07.md\"\n  - \"stripe-connect-accounts-v2-2026-11-07.md\"\n  - \"stripe-connect-accounts-v2-saas-platform-payments-billing-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-12-15-accounts-v2-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-04-30-accounts-v2-3p-api-ref-2026-11-07.md\"\n  - \"stripe-api-v2-core-accounts-2026-11-07.md\"\ntags: [stripe, accounts-v2, connect, api-reference]\n---\n\n## December 29, 2026 · Compare SaaS platform configurations for Accounts v1 and Accounts v2\n\nA SaaS Connect platform can use one Accounts v2 `Account` with the Merchant configuration for shopper payments and the Customer configuration for billing the connected business. Accounts v1 requires a separate `Customer` and an ID mapping for subscription billing.\n\n- Stripe recommends Accounts v2 for new platforms. Adding a configuration preserves previously supplied identity requirements. Adding Customer leaves the platform’s ability to collect application fees from a Merchant account intact (lines 9–19, 55–83).\n- Use Accounts v1 for connected-account OAuth, recipient service agreements and requesting or managing `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods and certain public or private preview payment methods. New Connect integrations might first need to enable Accounts v1 support (lines 85–98).\n- Use Connect cross-border payouts for connected accounts in supported destination countries. Use Global Payouts for other recipients or destinations without Connect cross-border payout support (lines 100–102).\n\nNovember 7, 2026 directed platforms to Global Payouts for cross-border payouts (lines 103–105). December 29, 2026 distinguishes connected accounts in supported destination countries from other recipients and unsupported destinations and adds a comparison link (lines 100–102). The v1-only cases remain, but the OAuth link now points to Connect Standard accounts and new Connect integrations might need to enable v1 support before using the API (November lines 90–101, December lines 85–98). The revised headings and reformatted requirements table leave the field mappings and billing configurations unchanged (November lines 27–88, December lines 27–83). These edits establish no rollout date or universal v1 enablement requirement.\n\nEvidence — [[raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29|Compare SaaS platform configurations for Accounts v1 and Accounts v2, December 29]] · The Accounts v2 API, lines 11–36, including property and requirement mappings at lines 27–34. Use Connect and Billing in API v1 with Accounts and Customers, lines 38–51. Use Connect and Billing in API v2 with Accounts, lines 53–83. Accounts API v2 limitations and Cross-border payouts, lines 85–102.\n\n## December 29, 2026 · Connect and the Accounts v2 API\n\nConnect platforms must supply `contact_email` when creating an Accounts v2 `Account` with `recipient`, regardless of the capabilities requested. Closing an `Account` is permanent and requires an exact match to its current `applied_configurations` in any order.\n\n- Platforms can add configurations without collecting previously supplied requirements again. `merchant` enables payment acceptance, `customer` lets the platform charge the Account, and `recipient` enables transfers. Indirect charges require `stripe_balance.stripe_transfers` (lines 24–34).\n- Use `customer_account` for a v2 Account configured as a customer. Attaching an eligible `PaymentMethod` automatically makes it available as a `PayoutMethod`. Global Payouts reuse requires recipient setup and activation (lines 86–107).\n- Before closing, retrieve the Account and read `applied_configurations`. Omitting the parameter or listing missing or extra configurations causes `configs_must_match_to_close` (lines 117–135).\n- Accounts v1 remains required for connected-account OAuth, recipient service agreements and the listed unsupported capabilities and payment methods. New Connect integrations might need to enable v1 support first (lines 137–150).\n- Use Connect cross-border payouts for connected accounts in supported destination countries. Use Global Payouts for other recipients or destinations without Connect cross-border payout support (lines 152–154).\n\nNovember 7, 2026 described Recipient transfers and the indirect-charge capability without specifying a creation email requirement (line 32). December 29, 2026 explicitly requires `contact_email` for every Recipient configuration at creation (line 34), adds conditional Global Payouts credential reuse (lines 101–105) and documents permanent closure with an exact configuration check (lines 117–135). November directed all cross-border payouts to Global Payouts (lines 121–123). December distinguishes connected-account transfers in supported countries from other recipients and unsupported destinations (lines 152–154). The v1 limitations remain, with a revised OAuth link and a new possible v1 enablement step (November lines 108–119, December lines 137–150). The Create example moves from `2026-10-28.preview` to `2026-12-16.preview`, and the SetupIntent example adds `pm_card_visa` (November lines 43, 88–96, December lines 45, 90–99). These edits do not establish a rollout date, mandatory preview version or required payment method.\n\nEvidence — [[raw/stripe-connect-accounts-v2-2026-12-29|Connect and the Accounts v2 API, December 29]] · Use the Accounts v2 API to represent connected accounts, lines 22–84. Use Accounts as customers, lines 86–109. Existing Connect platforms using Accounts v1 and Customers v1, lines 111–115. Close an account, lines 117–135. Accounts API v2 limitations and Cross-border payouts, lines 137–154.\n\n## December 29, 2026 · Accounts\n\nThe Stripe Accounts v2 reference now lists separate Reject and Unreject operations alongside Create, Update, Retrieve, List and Close. An Account represents a company, individual or other entity and combines identifying information with one or more product configurations.\n\nThe reference describes broad availability for Connect platforms, preview access for other users and support for the Global Payouts preview. Consult the individual operation references for rejection prerequisites and outcomes.\n\nNovember 7, 2026 listed five operations ending with Close (lines 7–27). December 29, 2026 retains those five and adds `POST /v2/core/accounts/:id/reject` and `POST /v2/core/accounts/:id/unreject` (lines 7–35). The Account definition and preview scope are unchanged (November line 29, December line 37). The added listings establish no rollout date or change to request or response rules.\n\nEvidence — [[raw/stripe-api-v2-core-accounts-2026-12-29|Accounts, December 29]] · Endpoints, lines 7–35, especially Reject an account and Unreject an account, lines 29–35. Account definition and availability, line 37.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Accounts and product configurations\n\nAn Accounts v2 Account represents a company, individual or other entity. It combines identifying information with configuration and settings for product capabilities. One Account can have multiple configurations, for example to act as a customer and a merchant. The November reference says Accounts v2 is broadly available to Connect platforms and available to other users in preview. It also describes Global Payouts preview support. These are dated product-level statements. (Raw line 29.)\n\n### April 2025 Accounts v2 third-party tax preview\n\nThe April 30 changelog documents third-party tax calculation alongside Stripe Tax for v2 Accounts and points to the public preview guide for Connect and Billing. The REST instructions pin `Stripe-Version: 2025-04-30.preview`, even though the release URL is under Basil. The note gives no supported provider or Account-configuration list, request fields, activation steps or execution results (changelog raw lines 9–26).\n\n> [!warning] Preview scopes differ\n> The separate November 7, 2026 [[source-stripe-accounts-v2-use-accounts-as-customers#Preview enrollment and limits|Represent Customers with Accounts v2 guide]] lists third-party tax integrations as unsupported in the preview described there, with Stripe Tax supported (customer representation raw lines 172–193). The April release and November guide leave the availability boundary between their respective preview scopes unresolved.\n\nSee [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n### December 2025 Clover Accounts v2 Connect rollout\n\nThe December 15, 2025 Clover release announces Accounts v2 availability for new Connect users. One Account can represent connected-account and customer activity using customer, merchant and recipient configurations in combination. Stripe describes shared KYC in this model, replacing the need for separate Accounts v1 and Customers v1 records for the same user in the examples it discusses. Stripe recommends Accounts v2 for new Connect integrations. Existing platforms can keep their existing integration. Those interested in Accounts v2 for new or existing connected accounts are directed to register in the Dashboard. The note gives no automatic migration, registration outcome, eligibility matrix or measured conversion. (December changelog lines 9–21.)\n\nThe REST and SDK tables list Account, Account Link, Account Person, Account Person Token, and Account Token resources. These tables give resource coverage without an operation-level migration contract. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. See [[stripe-accounts-v2#Accounts and configurations|Accounts v2 configurations]], [[source-stripe-accounts-v2-use-accounts-as-customers#Overview|customer representation guide]], and [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]]. (Lines 25–82.)\n\n### November 2026 Connect Accounts v2 guide\n\nThe November 7, 2026 Connect guide reuses identity and already-collected requirements when adding another configuration to a v2 Account. `merchant` enables payment acceptance, with `card_payments` and `stripe_balance.payouts`. `recipient` enables transfers with `stripe_balance.stripe_transfers`, which the guide requires for indirect charges. `customer` allows the platform to charge the Account as a customer and use `customer_account` for applicable payments, subscriptions and invoices (guide raw lines 9–32, 84–100). The capture shows a v1 SetupIntent request with `customer_account`. For the legacy v1 Account model, an Account ID cannot stand in for a Customer ID and the guide calls for creating a separate Customer to bill a connected account through subscriptions (lines 84–98).\n\nThe Create fixture pins `Stripe-Version: 2026-10-28.preview`, requests merchant card payments, and includes `configuration.merchant`, `identity`, and `requirements`. The guide says some v2 response properties default to `null` regardless of stored value unless requested through `include`. This example does not establish a general preview requirement or activation outcome (lines 34–82).\n\nThe guide says a v2 Account ID can be passed to an Accounts v1 endpoint, which returns a v1-shaped response and applies updates to corresponding v2 properties. For an existing v1 platform, it also describes using Accounts v2 to manage accounts created in v1, including assigning `customer`, and discourages indefinitely maintaining both versions. Treat these as guide-level migration statements. Use [[source-stripe-api-v2-core-accounts-retrieve#Identifier and access errors|the exact Retrieve endpoint reference]] for its own restrictions (lines 18, 102–106).\n\nThe guide directs readers to stay on Accounts v1 for connected-account OAuth, recipient service agreements, and requesting or managing `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods, and certain public/private preview methods. It points to Global Payouts for cross-border payouts (lines 108–123).\n\n- [[source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts#November 2026 Connect cross-border and Global Payouts comparison]] — Dated comparison of Connect cross-border payouts and Global Payouts.\n\n- [[source-stripe-issuing-connect-v2]] — November 2026 Stripe guide — Set up an Issuing and Connect integration.\n\n### November 2026 Accounts v2 SaaS payments and Billing\n\nThe November 7, 2026 guide recommends Accounts v2 for new SaaS Connect platforms that charge businesses for platform services. In v1, a platform billing a connected business through a subscription maintains a separate connected `Account` and `Customer` and maps their IDs. In v2, `merchant` lets that business collect shopper payments, while adding `customer` lets the platform collect payments, including subscription fees, from the same Account. Shared identity retains already-collected requirements. The platform can continue to collect application fees from the Merchant-configured Account after adding its Customer configuration. The diagrams distinguish shopper direct payments and their application fees from the connected business's subscription to the platform (guide raw lines 9–25, 43–88).\n\nThe guide maps v1 `business_profile.url` to `defaults.profile.business_url`, `business_profile.support_url` to `configuration.merchant.support.url`, and `business_profile.product_description` to `defaults.profile.product_description`. It contrasts v1 `currently_due`, `eventually_due`, and `past_due` arrays with one v2 requirements array, per-entry `requirements.entries.minimum_deadline.status`, and earliest-due `requirements.summary.minimum_deadline.status` (lines 27–41).\n\nThe guide retains Accounts v1 for connected-account OAuth, recipient service agreements, `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods, and certain public/private preview methods. Global Payouts is the guide's separate cross-border payout route. For supported request shapes and event scope, see [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events]] (lines 90–105). The guide contains no full setup contract or observed charge, fee collection, or subscription outcome.\n\n- [[raw/stripe-connect-saas-essential-tasks-2026-11-07]] — Connect SaaS essential tasks navigation and implementation checklist.\n\n#### November 2026 Connect SaaS platform payment and billing paths\n\nThe November 7, 2026 SaaS overview uses Accounts v2 for platforms that extend Stripe products or payment processing to connected merchants. The connected merchants accept payments from their own customers and receive payouts from their Stripe balances. In the guide, selling the SaaS platform’s own subscriptions directly to its customers does not by itself require Connect. [Raw lines 5–13.](../../raw/stripe-connect-saas-2026-11-07.md#L5-L13)\n\n| SaaS model in the guide | Charge and merchant of record | Fees and negative balances |\n| --- | --- | --- |\n| Stripe-owned pricing | The connected merchant is merchant of record and accepts customer payments via direct charges. | The merchant pays Stripe and assumes liability for its negative balance in this model. The guide says Stripe does not charge the platform in this model. Qualifying platforms can earn revenue share if connected accounts meet product activation targets. |\n| Buy rate | The connected merchant remains merchant of record and accepts direct or destination `on_behalf_of` charges. | The platform purchases and white-labels Stripe processing and pays Stripe. The merchant is liable to the platform for its negative balance. |\n\nBoth models can monetize through platform subscription fees or per-transaction application fees. The buy-rate guide points to the Platform Pricing Tool to automate application-fee logic. The diagrams illustrate money movements and prices. They establish no actual fee, revenue-share entitlement or general configuration compatibility. See [[source-stripe-connect-accounts-v2-connected-account-configuration#Fees and losses|connected-account fee and loss configuration]] and [[source-stripe-connect-cost-passthrough#November 2026 Connect cost passthrough|the separate cost passthrough guide]] for their respective scopes. [Raw lines 15–65.](../../raw/stripe-connect-saas-2026-11-07.md#L15-L65)\n\n## Account operations\n\n| Operation | Accounts v2 endpoint |\n| --- | --- |\n| Create | `POST /v2/core/accounts` |\n| Update | `POST /v2/core/accounts/{id}` |\n| Retrieve | `GET /v2/core/accounts/{id}` |\n| List | `GET /v2/core/accounts` |\n| Close | `POST /v2/core/accounts/{id}/close` |\n\nUse the individual references for request, visibility and failure details. (Raw lines 7–27.)\n\n- [[raw/stripe-changelog-clover-2025-11-17-accounts-v2-tokens-2026-11-07]] — 2025-11-17.preview reference. Dated Accounts v2 Account Token and Person Token preview.\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-accounts-v2#Overview|Stripe Accounts v2]]\n- [[source-stripe-api-v2-core-accounts-object|Accounts v2 Account Object]]\n- [[source-stripe-api-v2-core-accounts-create|Create an Accounts v2 Account]]\n- [[source-stripe-api-v2-core-accounts-close|Close an Accounts v2 Account]]\n- [[source-stripe-api-accounts|Connect Accounts v1 API]]\n- [[source-stripe-accounts-v2-use-accounts-as-customers|Represent Customers with Accounts v2]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29|December 29, 2026 · Compare SaaS platform configurations for Accounts v1 and Accounts v2]]\n\n- [[raw/stripe-connect-accounts-v2-2026-12-29|December 29, 2026 · Connect and the Accounts v2 API]]\n\n- [[raw/stripe-api-v2-core-accounts-2026-12-29|December 29, 2026 · Accounts]]\n\n- [[raw/stripe-connect-accounts-v2-2026-11-07|Connect and the Accounts v2 API, 2026-11-07]]\n- [[raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-11-07|Accounts v1 and v2 SaaS platform configurations, 2026-11-07]]\n- [[raw/stripe-changelog-clover-2025-12-15-accounts-v2-2026-11-07|December 15, 2025 Clover Accounts v2 Connect rollout changelog]]\n- [[raw/stripe-changelog-basil-2025-04-30-accounts-v2-3p-api-ref-2026-11-07|April 30, 2025 Accounts v2 third-party tax preview changelog]]\n- [[raw/stripe-api-v2-core-accounts-2026-11-07|November 2026 Accounts v2 family reference]]\n- [[raw/stripe-connect-saas-2026-11-07|November 7, 2026 Build a SaaS platform overview]]\n",
+      "quotes": [
+        {
+          "text": "To charge a connected account using a subscription, a platform must create a `Customer` object representing the same connected account.",
+          "location": "L40"
+        },
+        {
+          "text": "To enable a connected account to collect payments from customers, assign the Merchant configuration to the corresponding `Account`.",
+          "location": "L57"
+        },
+        {
+          "text": "To enable the platform to collect payments, including subscription payments, from the connected account, add the Customer configuration to the `Account`.",
+          "location": "L69"
+        },
+        {
+          "text": "New Connect integrations might need to [enable Accounts v1 support](https://docs.stripe.com/connect/accounts-v2/account-creation.md) before they can use the Accounts v1 API.",
+          "location": "L98"
+        },
+        {
+          "text": "To transfer funds to connected accounts in other countries, use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md). To pay recipients that aren’t connected accounts, or that are in countries that don’t support Connect cross-border payouts, use [Global Payouts](https://docs.stripe.com/global-payouts.md).",
+          "location": "L102"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2618-route",
+            "target_path": "wiki/concepts/stripe-accounts-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-v2-core-accounts#December 29, 2026 · Compare SaaS platform configurations for Accounts v1 and Accounts v2|Compare SaaS platform configurations for Accounts v1 and Accounts v2]] — December 2026 Connect SaaS guide comparing Accounts v1 and v2 for shopper payments, platform subscription billing and cross-border payout routing.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-accounts-v2-saas-platform-payments-billing-2026-12-29.md",
+      "raw_sha256": "e54eb61df48e0a87dc899178588c799a37f762bb7a1845599e0c39af4de3b902",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 40,
+          "text": "To charge a connected account using a subscription, a platform must create a `Customer` object representing the same connected account."
+        },
+        {
+          "line": 57,
+          "text": "To enable a connected account to collect payments from customers, assign the Merchant configuration to the corresponding `Account`."
+        },
+        {
+          "line": 69,
+          "text": "To enable the platform to collect payments, including subscription payments, from the connected account, add the Customer configuration to the `Account`."
+        },
+        {
+          "line": 98,
+          "text": "New Connect integrations might need to [enable Accounts v1 support](https://docs.stripe.com/connect/accounts-v2/account-creation.md) before they can use the Accounts v1 API."
+        },
+        {
+          "line": 102,
+          "text": "To transfer funds to connected accounts in other countries, use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md). To pay recipients that aren’t connected accounts, or that are in countries that don’t support Connect cross-border payouts, use [Global Payouts](https://docs.stripe.com/global-payouts.md)."
+        }
+      ],
+      "summary": "A SaaS Connect platform can use one Accounts v2 `Account` with the Merchant configuration for shopper payments and the Customer configuration for billing the connected business. Accounts v1 requires a separate `Customer` and an ID mapping for subscription billing.",
+      "details": "- Stripe recommends Accounts v2 for new platforms. Adding a configuration preserves previously supplied identity requirements. Adding Customer leaves the platform’s ability to collect application fees from a Merchant account intact (lines 9–19, 55–83).\n- Use Accounts v1 for connected-account OAuth, recipient service agreements and requesting or managing `treasury`, `card_issuing_*`, deprecated capabilities such as `legacy_payments`, deprecated payment methods and certain public or private preview payment methods. New Connect integrations might first need to enable Accounts v1 support (lines 85–98).\n- Use Connect cross-border payouts for connected accounts in supported destination countries. Use Global Payouts for other recipients or destinations without Connect cross-border payout support (lines 100–102).",
+      "change": "November 7, 2026 directed platforms to Global Payouts for cross-border payouts (lines 103–105). December 29, 2026 distinguishes connected accounts in supported destination countries from other recipients and unsupported destinations and adds a comparison link (lines 100–102). The v1-only cases remain, but the OAuth link now points to Connect Standard accounts and new Connect integrations might need to enable v1 support before using the API (November lines 90–101, December lines 85–98). The revised headings and reformatted requirements table leave the field mappings and billing configurations unchanged (November lines 27–88, December lines 27–83). These edits establish no rollout date or universal v1 enablement requirement.",
+      "locator": "The Accounts v2 API, lines 11–36, including property and requirement mappings at lines 27–34. Use Connect and Billing in API v1 with Accounts and Customers, lines 38–51. Use Connect and Billing in API v2 with Accounts, lines 53–83. Accounts API v2 limitations and Cross-border payouts, lines 85–102.",
+      "caption": "December 2026 Connect SaaS guide comparing Accounts v1 and v2 for shopper payments, platform subscription billing and cross-border payout routing.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide recommends Accounts v2 for new SaaS Connect platforms. Assign Merchant to the connected business’s `Account` so it can collect shopper payments. Add Customer to that same `Account` so the platform can charge the business through Stripe Billing, including subscriptions. The platform can still collect application fees, and previously supplied requirements need no repeat collection (lines 7–19, 55–83). With Accounts v1, the platform must create a separate `Customer` for subscription billing and map the two IDs (line 40). Accounts v1 remains necessary for connected-account OAuth, recipient service agreements and requesting or managing `treasury`, `card_issuing_*`, deprecated capabilities, deprecated payment methods and certain public or private preview payment methods. New Connect integrations might need to enable v1 support first (lines 85–98). For cross-border transfers, use Connect cross-border payouts for connected accounts in supported countries and Global Payouts for other recipients or unsupported destinations (lines 100–102).",
+        "November 7, 2026 directed SaaS platforms to use Global Payouts for cross-border payouts (lines 103–105). December 29, 2026 directs them to use Connect cross-border payouts for connected accounts in supported destination countries and Global Payouts for recipients outside Connect or in countries without Connect cross-border payout support (lines 100–102). December also points connected-account OAuth readers to the Connect Standard accounts guide and says new Connect integrations might need to enable Accounts v1 support before using the v1 API. The v1-only cases, including OAuth, recipient service agreements and the listed capabilities and payment methods, remain unchanged (November lines 90–101, December lines 85–98). Both captures require a separate v1 `Customer` and ID mapping for subscription billing and describe Merchant and Customer configurations on one v2 `Account` with application-fee collection preserved. The table and heading edits do not alter those instructions or the requirement status mappings (November lines 27–88, December lines 27–83). The changes establish neither a rollout date nor a mandatory enablement step for every new integration."
+      ]
+    },
+    "review": {
+      "job_id": "S2618",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November comparison at concept line 43 remains accurate as dated history. The new source and both standalone answers are independently grounded in the supplied captures. November lines 103–105 and December lines 100–102 support the revised payout routing by recipient and destination. November lines 90–101 and December lines 85–98 confirm unchanged v1 restrictions, the revised OAuth destination and conditional v1 enablement. Both captures preserve the billing roles, application-fee collection and requirement mappings. All five quotes match their current line locations. The dated evidence link and reciprocal caption identify the correct guide and scope. No rollout or execution outcome is inferred. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2618-route"
+      ]
+    },
+    "review_sha256": "21fd9b12089425bfc17b6f4a06a4c1aded3e7b2f248fb080b7b9fcc86f1e264c",
+    "worker_sha256": "ad376da90bd0fab31f771dc2d3575def98856c6d943fef72ec57bd8188ba98df",
+    "baseline": "699c04aab02ea8aef1785be7fc269c8e8e52b26228c430bd436a542453fd4387"
+  }
+}

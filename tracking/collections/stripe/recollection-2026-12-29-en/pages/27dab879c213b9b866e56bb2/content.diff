@@ -1,0 +1,216 @@
+--- raw/stripe-payments-ach-direct-debit-2026-11-07.md
++++ raw/stripe-payments-ach-direct-debit-2026-12-29.md
+@@ -8,10 +8,10 @@
+ 
+ 1. Your customer must [authorize](https://docs.stripe.com/payments/ach-direct-debit.md#mandates) the payment terms.
+ 2. Bank accounts must be [verified](https://docs.stripe.com/payments/ach-direct-debit.md#verification).
+-3. `billing_details` must include the account holder’s name and, if the *merchant of record* (The legal entity responsible for facilitating the sale of products to a customer that handles any applicable regulations and liabilities, including sales taxes. In a Connect integration, it can be the platform or a connected account) is outside the US, a complete [address](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-billing_details-address).
++3. The `billing_details` must include the account holder’s name. If the *merchant of record* (The legal entity responsible for facilitating the sale of products to a customer that handles any applicable regulations and liabilities, including sales taxes. In a Connect integration, it can be the platform or a connected account) is outside the US, also include the account holder’s complete [address](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-billing_details-address).
+ Payment method family: Bank debits
+-Usability: Reusable
+-Access type: Instant provisional access
++Single-use or reusable: Reusable
++Payment method activation: Immediate, subject to review
+ Payment confirmation timing: Delayed
+ Settlement timing: Up to 4 business days (T+4)
+ Pricing: https://stripe.com/en-us/pricing/local-payment-methods#ach-direct-debit
+@@ -42,7 +42,7 @@
+ 
+ ## Connect and settlement 
+ 
+-Settlement speed is generally controlled at the platform level. The table below shows a comprehensive view of settlement timing by account and charge type.
++Settlement speed is generally controlled at the platform level. The following table shows settlement timing by account and charge type.
+ 
+ | Account Type | Direct Charges | Destination Charges | Separate Charges and Transfers |
+ | --- | --- | --- | --- |
+@@ -56,7 +56,6 @@
+ ### Account eligibility
+ Business location: AT, BE, BG, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GI, GR, HR, HU, IE, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK, US
+ Private preview business location: CA
+-Account type: ✓ Merchant, ✓ Platform or marketplace (Connect)
+ Business model: ✓ B2B, ✓ B2C
+ In addition to the industry and business categories listed in Stripe’s [Prohibited and restricted businesses](https://stripe.com/restricted-businesses) list, the following restrictions apply to ACH Direct Debit:
+ 
+@@ -77,7 +76,7 @@
+ 
+ Your account might be reviewed after activation to confirm eligibility. While ACH Direct Debit doesn’t enforce any additional website requirements, make sure that you provide a website that meets the [Stripe account activation requirements](https://support.stripe.com/questions/business-website-for-account-activation-faq). You can contact [Stripe support](https://support.stripe.com/) to appeal any ACH Direct Debit capability restrictions.
+ 
+-Stripe accounts in the following countries can accept ACH Direct Debit payments with local currency settlement.
++Stripe accounts in the following countries can accept ACH Direct Debit payments that settle in a supported currency.
+ 
+ AMER: US, [Preview] CA
+ 
+@@ -90,7 +89,7 @@
+ ### Payment support
+ Customer location: US
+ Presentment currency: USD
+-Geographic coverage: ✓ Domestic, ✓ Crossborder
++Cross-border payments: Supported
+ Transaction limits: Minimum amount: 0.50 USD
+ ### Blocked bank accounts 
+ 
+@@ -110,40 +109,38 @@
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✗ Manual capture
+   ✗ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
+-  ✗ Partial refunds
+   ✓ Full refunds
++  ✓ Partial refunds
+   Submission window: 180 days
+   Processing time: 3 business days
+ 
+ Disputes:
++  ✓ Full disputes
+   ✗ Partial disputes
+-  ✓ Full disputes
+ ### Refunds 
+ 
+-You have up to 180 days from the original payment to submit a refund using the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API.](https://docs.stripe.com/api/refunds/create.md) This is the maximum the payment method allows-your return policy determines what you offer customers.
+-
+-Refunds for ACH Direct Debit payments are asynchronous and take up to 3 business days to complete. ACH Direct Debit refunds can’t be canceled. 
++ACH Direct Debit requires that you submit a refund within 180 days from the original payment using the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md). This is the maximum the payment method allows. Your return policy determines what you offer customers.
++
++Refunds for ACH Direct Debit payments are asynchronous and take up to 3 business days to complete. You can’t cancel ACH Direct Debit refunds.
+ 
+ #### Refund process 
+ 
+-
+-
+-ACH Direct Debit refunds are always processed as a separate credit to the customer’s bank account. Unlike card payments, they’re never issued as a reversal. The refund won’t be explicitly labeled as a refund on the customer’s bank statement. Instead, it appears as a credit referencing the original payment’s statement descriptor. We recommend notifying your customer when you issue a refund so they can identify the incoming credit.
++ACH Direct Debit refunds are always processed as a separate credit to the customer’s bank account. Unlike card payments, they’re never issued as a reversal. The refund isn’t explicitly labeled as a refund on the customer’s bank statement. Instead, it appears as a credit referencing the original payment’s statement descriptor. We recommend notifying your customer when you issue a refund so they can identify the incoming credit.
+ 
+ #### Tracking refunds 
+ 
+-You can view refund status in the [Dashboard](https://dashboard.stripe.com/payments). Open the payment and click **View Details** on the refund entry, or [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field. Stripe also notifies you of the final refund status using the `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. When a refund succeeds, the status of the [Refund](https://docs.stripe.com/api/refunds/object.md) object transitions to `succeeded`. If a refund fails, the status transitions to `failed`, Stripe returns the amount to your Stripe balance, and you must arrange an alternative way to provide your customer with a refund.
+-
+-Stripe waits for the original payment to succeed before submitting the refund.
++To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
++
++Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method. Stripe waits for the original payment to succeed before submitting the refund.
+ 
+ > Issuing a refund does not prevent a dispute from being processed. To reduce the risk of a double credit, confirm with your customer that you’re processing the refund so they don’t independently file a dispute with their bank. Inform your customer of the expected processing time so they don’t escalate to their bank.
+ 
+@@ -202,7 +199,7 @@
+ 
+ #### Post-submission
+ 
+-After receiving evidence submissions, Stripe sends a [charge.dispute.updated](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) event and a message appears in your timeline confirming receipt of the evidence. After you submit evidence, the bank reviews the evidence and makes a determination. If the evidence is sufficient, the dispute inquiry closes in your favor and is marked as `won`. If the bank determines that the authorization is insufficient, the dispute closes and is marked as `lost`.
++After receiving evidence submissions, Stripe sends a [charge.dispute.updated](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.updated) event and a message appears in your timeline confirming receipt of the evidence. After you submit evidence, the bank reviews the evidence and makes a determination. If the evidence is sufficient, the dispute inquiry closes in your favor and is marked as `won`. If the bank determines that the authorization is insufficient, the dispute closes and is marked as `lost`.
+ 
+ ### Mandates 
+ 
+@@ -220,18 +217,13 @@
+ 
+ #### Collect mandates 
+ 
+-When you use Checkout or the Payment Element, Stripe displays the required
+-mandate language and records acceptance automatically. No additional integration
+-is required.
+-
+-If you collect payment details outside of Stripe's hosted flows, see
+-Online and offline mandates below for the recommended mandate text to display
+-to your customer before confirming the payment.
+-
++When you use Checkout or the Payment Element, Stripe displays the required mandate language and records acceptance automatically. No additional integration is required.
++
++If you collect payment details outside the Stripe-hosted flows, use the recommended mandate text in the Online and offline mandates section. Display it to the customer before confirming the payment.
+ 
+ #### Manage mandates 
+ 
+-View active mandates under the customer’s saved payment methods in the Dashboard. To retrieve mandate details programmatically, use the [Mandate API](https://docs.stripe.com/api/mandates.md).
++Active mandates appear in the Dashboard under a customer’s saved payment methods. Each mandate displays the accepted text, acceptance date, and IP address. To retrieve mandate details programmatically, use the [Mandate API](https://docs.stripe.com/api/mandates.md).
+ 
+ #### Cancel mandates 
+ 
+@@ -240,7 +232,7 @@
+ 1. Cancel or capture any pending payments associated with the mandate.
+ 2. Detach the `PaymentMethod` from the customer or mark the mandate as inactive using the [Detach API](https://docs.stripe.com/api/payment_methods/detach.md).
+ 
+-If you debit an account after a mandate is canceled, the payment will fail.
++If you debit an account after a mandate is canceled, the payment fails.
+ 
+ #### Online and offline mandates 
+ 
+@@ -329,9 +321,11 @@
+ 
+ Stripe lets your customers securely share their financial data by linking their financial accounts to your business. Use [Financial Connections](https://docs.stripe.com/financial-connections.md) to access customer-permissioned financial data such as tokenized account and routing numbers, balance data, ownership details, and transaction data.
+ 
+-Your customers might enter their bank account manually instead of authenticating with Stripe Financial Connections. In these cases, Stripe provides a fully-hosted flow for collecting bank account details and verifies them with microdeposits. Customers have 10 days to verify their bank account with microdeposits. If they don’t verify within this timeframe, the PaymentIntent or SetupIntent reverts to requiring new payment method details.
++Your customers might enter their bank account manually instead of authenticating with Stripe Financial Connections, either by choice or because instant verification isn’t available for their bank account. In either case, Stripe provides a fully-hosted flow for collecting bank account details and verifies them with microdeposits. Customers have 10 days to verify their bank account with microdeposits. If they don’t verify within this timeframe, the PaymentIntent or SetupIntent reverts to requiring new payment method details.
+ 
+ When you use [Stripe.js](https://docs.stripe.com/payments/elements.md), our JavaScript library for building payment flows, Stripe provides a fully-hosted collection of bank account details, instant bank verification, and (if needed) delayed verification using microdeposits. This verification process is a requirement for many businesses, and it helps reduce payment failures and fraudulent activities.
++
++Keep manual entry enabled as a fallback for bank accounts that don’t support instant verification. See [Enable Financial Connections](https://docs.stripe.com/financial-connections/ach-direct-debit-payments.md#enable).
+ 
+ ## Stripe product support 
+ Checkout UIs:
+@@ -340,22 +334,28 @@
+   ✓ Embedded form
+   ✓ Payment Element
+   ✗ Express Checkout Element
+-  ✗ In-app payments
+-
+-Products:
+-  ✗ Managed Payments
+-  ✓ Billing
+-  ✓ Invoicing
+-  ✗ Customer Portal
+-  ✓ Radar
+-  ✗ Terminal
+-  ✓ Connect
++  ✗ Payment Method Messaging Element
++  ✓ In-app payments
+ 
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✓ Payment Intents with setup_future_usage
+   ✓ Setup Intents
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✓ Subscriptions
++  ✓ Invoicing
++  ✗ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✓ Connect
++Express Checkout Element doesn’t support ACH Direct Debit.
++
+ If you use *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients), you must take the following into consideration before you enable and use ACH Direct Debits.
+ 
+ ### Request ACH Debit capabilities for your connected accounts
+@@ -386,7 +386,7 @@
+ 
+ [Stripe Radar](https://stripe.com/radar) provides fraud protection capabilities for ACH Direct Debits without any additional development time, performing real-time evaluation using machine learning algorithms to help identify and block high-risk transactions. Our machine learning trains specifically for ACH, so it’s effective at detecting fraud that might be unique to ACH Direct Debit payments.
+ 
+-For Radar users, Radar might be on by default for all supported payment methods.
++Radar is on by default for all [supported payment methods](https://docs.stripe.com/radar/supported-payment-methods.md).
+ 
+ ### Billing retries 
+ 
+@@ -441,6 +441,6 @@
+ 
+ ## Enable ACH Direct Debit 
+ 
+-If you use our front-end products, you can enable ACH Direct Debit directly from your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). Stripe then automatically determines the most relevant payment methods to display to your customers.
+-
+-If your integration requires manually listing payment methods, learn how to [manually configure ACH Direct Debit as a payment](https://docs.stripe.com/payments/ach-direct-debit/accept-a-payment.md).
++If you use Stripe front-end products, enable ACH Direct Debit in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). Stripe automatically determines which payment methods are most relevant to each customer.
++
++If your integration lists payment methods manually, learn how to [configure ACH Direct Debit as a payment method](https://docs.stripe.com/payments/ach-direct-debit/accept-a-payment.md).

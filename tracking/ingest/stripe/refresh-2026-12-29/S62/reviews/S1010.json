@@ -1,0 +1,349 @@
+{
+  "source/1/checks.json": {
+    "job": "S1010",
+    "stage": "source",
+    "raw_sha256": "e3c55ccb10ebb2ae703c23028bd2b7546c471b80f660424cdf6b2da3bc2397a1",
+    "result_sha256": "7aacd0e681ce7477e3cc73c8fab97ad23240007f9b083e9f8fb312ec21578eaf",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S1010",
+    "receipt": "ecb79df3be1a7a5d8ad0e1c18588b43645ead06fe14a72f846c9bfa6bee2bf13",
+    "cues": "630e9c8a0f36afcbcb2a962eda35bf0b2ee4c1c73ec3cfd11745d38dd51d319a",
+    "findings": [],
+    "seconds": 0.00099341687746346
+  },
+  "source/1/handoff.json": {
+    "ready": 1833574.244698666,
+    "suffix": "013b638394c1017a8d5aadb09f666bc9cbed706a32b604e9f57bf5909abbbffd",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "ecb79df3be1a7a5d8ad0e1c18588b43645ead06fe14a72f846c9bfa6bee2bf13",
+    "input": "00718c4802c7398cb1318191ea9a54e2f555884dc809cca6cdc9373f5c8d2d25"
+  },
+  "source/1/input.json": {
+    "job_id": "S1010",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+    "canonical_url": "https://docs.stripe.com/api/v2/billing/meter-events/create",
+    "raw_path": "raw/stripe-api-v2-billing-meter-events-create-2026-12-29.md",
+    "raw_sha256": "e3c55ccb10ebb2ae703c23028bd2b7546c471b80f660424cdf6b2da3bc2397a1",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "6eaeb7364f0eeef1260030cfc9401aedfd4b6b9d2c21e0c5851e8594e43f481c",
+    "concept_baseline": "b4aa38da99730e1662896019a0b9c655dd1882e420164ab01aa3d2d242ef5189"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1010",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Record Usage for Billing with the API\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api\"\nraw_files:\n  - \"stripe-api-v2-billing-meter-events-create-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-recording-usage-api-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-09-30-usage-based-billing-v2-meter-events-api-2026-11-07.md\"\n  - \"stripe-api-v2-billing-meter-event-sessions-create-async-2026-11-07.md\"\n  - \"stripe-api-v2-billing-meter-events-create-2026-11-07.md\"\n  - \"stripe-api-v2-billing-meter-events-object-2026-11-07.md\"\n  - \"stripe-api-billing-meter-event-create-2026-11-07.md\"\n  - \"stripe-billing-subscriptions-usage-based-recording-usage-api-2026-11-07.md\"\n  - \"stripe-usage-based-billing-recording-usage-api-2025.md\"\ntags: [stripe, billing, usage-based, meters, ingestion, api, rate-limits, webhooks]\n---\n\n## December 29, 2026 · Create a Meter Event with synchronous validation\n\nThe December 29 v2 Create reference describes the usage value as a number, replacing the earlier positive-integer wording. Stripe validates each Meter Event synchronously and processes it asynchronously, so the returned object does not establish aggregation or invoice inclusion.\n\n- Submit `POST /v2/billing/meter_events` against an existing active meter. Supply its `event_name` and a `payload` with the configured customer and value keys, which default to `stripe_customer_id` and `value`.\n- Stripe generates an omitted `identifier` and enforces uniqueness over a rolling 24 hours. The optional `timestamp` defaults to now and must fall within the past 35 calendar days or up to 5 minutes ahead.\n- Live mode supports up to 1,000 events per second. Stripe recommends Meter Event Streams for higher rates. Concurrent submissions for the same customer and meter can return HTTP 409 `too_many_concurrent_requests`.\n\nOn November 7, 2026, HTTP 400 `payload_invalid_value` said the value must be a positive integer. On December 29, 2026, it said the value must be a number (both captures, line 68). The revised wording removes the explicit positive-integer restriction from the error description. It does not establish a runtime change or specify which decimal or negative values Stripe accepts. The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive` (both, line 14). The payload link moved from usage-recording overrides to meter configuration attributes without changing the required keys or defaults (both, lines 45–49). Validation timing, processing, live throughput and concurrency restrictions remained unchanged (both, lines 7 and 71).\n\nEvidence — [[raw/stripe-api-v2-billing-meter-events-create-2026-12-29|Create a Meter Event with synchronous validation, December 29]] · December 29, 2026, lines 5–7 for validation and throughput, 9–41 for the example request and response, 43–59 for parameters and return type, and 61–71 for validation and concurrency errors.\n\n## December 29, 2026 · Record usage for billing with the API\n\nConfigure a Stripe Billing meter before sending customer usage through the API. Stripe processes events asynchronously, so acceptance alone does not establish invoice inclusion.\n\n- Supply the configured event name, customer ID and numeric value. Use idempotency keys to avoid duplicate reporting. Optional timestamps must fall within the past 35 calendar days or up to 5 minutes ahead. Report usage before invoice finalization. Threshold invoices require receipt before creation.\n- API v2 streams support up to 10,000 requests per second in live mode only, with up to 100 events per request. Contact sales for up to 200,000 events per second. Create a new Meter Event Session when its 15-minute token expires. Stream requests are excluded from Workbench Logs.\n\nOn 2026-11-07 the guide stated 10,000 events per second for live API v2 streams. On 2026-12-29 it stated 10,000 requests per second with up to 100 events per request. Both retained the sales path for up to 200,000 events per second and the 15-minute session token. Only the session creation link changed at line 73 (both captures, lines 69–75). The Python handler example and CLI forwarding instructions also changed (2026-11-07, lines 253–296 and 2026-12-29, lines 253–295).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-recording-usage-api-2026-12-29|Record usage for billing with the API, December 29]] · 2026-12-29, lines 9–39 for reporting and invoice cutoffs, 41–79 for dimension and request limits, 133–142 and 227–307 for thin error events and recovery.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's May 5 and November 7, 2026 captures of this API guide explain recording usage for [[stripe]] Billing Meters. Configure a meter first, then send meter events with its configured event name, customer ID and numeric value; timestamp is optional. Events may be sent as they occur or in batches. Processing is asynchronous, so meter summaries and upcoming invoices may lag. See [[stripe-usage-based-billing]].\n\n## Key takeaways\n\n- Create a v1 Meter Event using the API. Both captures advise idempotency keys to avoid duplicate reporting. Separately, each meter event has an identifier that can be supplied or is generated if omitted; the captures do not equate that identifier with the idempotency key. The May capture illustrates Node.js; the November capture illustrates curl. These are dated examples, not SDK requirements.\n- Event timestamps must be within the past 35 calendar days and no more than 5 minutes in the future. The 35-day bound governs acceptance, **not invoice inclusion**. Report usage for a subscription service period before its invoice finalizes: Stripe might accept an event after finalization and include it in summaries without updating the finalized invoice or adding the usage to the next invoice. Threshold invoices include only usage Stripe receives before invoice creation; timely receipt alone does not establish inclusion. The linked grace-period guide contains applicable rules and exceptions.\n- The payload's numeric usage value accepts decimals, including on invoices. If overall cycle usage is negative, the invoice line item usage quantity is reported as 0. The [[source-stripe-usage-based-billing-recording-usage-api#November 2026 Create a Billing Meter Event with v2 validation|November v2 Create reference]] documents a positive-integer error and leaves v2 decimal acceptance unresolved.\n- The November capture states dimension cardinality limits for configured dimension payload key-value combinations: 10,000 per meter in each event-receipt hour and 100 per customer on a meter across events. Previously counted combinations continue to process; newly introduced combinations beyond either limit are invalid and surface in `v1.billing.meter.error_report_triggered` with `meter_event_dimension_count_too_high`. These are separate from request-rate limits.\n- For the v1 Meter Event endpoint in live mode, the November capture states 1,000 calls/second **per Stripe account**, separately from the account global rate limit, with one concurrent call per customer per meter. Sandbox Meter Events count toward the global rate limit; connected-account Meter Event calls count toward the basic limit. Connect platform requests using the `Stripe-Account` header have the regular 100 operations/second limit. The May capture additionally said sandbox meter event **stream** calls counted toward the basic limit; the November text does not restate that stream sentence, so this capture pair does not establish a changed stream rule. Stripe suggests pre-aggregation or v2 streams for higher volumes and monitoring `429` responses with exponential backoff.\n- API v2 Meter Event Streams are described for live mode only, up to 10,000 events/second, with a contact-sales path for up to 200,000/second. Create a Meter Event Session, use its 15-minute stateless authentication token to send stream events, and refresh the session on token expiry. Stream requests are excluded from the Workbench Logs tab. The May example is Node.js and the November example is Ruby. The captures do not establish account-specific access or successful ingestion. The [[source-stripe-usage-based-billing-recording-usage-api#November 2026 Submit Meter Event Stream events|November async endpoint]] uses different throughput units.\n\n- [[raw/stripe-api-v2-meter-event-streams-2026-11-07]] — Meter Event Streams API family and operation map.\n\n- [[raw/stripe-api-v2-meter-event-streams-meter-event-sessions-create-2026-11-07]] — Create a Meter Event Session and retrieve the 15-minute stream authentication token.\n\n- [[raw/stripe-api-v2-meter-event-streams-meter-event-sessions-object-2026-11-07]] — Meter Event Session object, token and expiry fields.\n\n- Invalid asynchronously processed events can produce the thin events `v1.billing.meter.error_report_triggered` and `v1.billing.meter.no_meter_found`. Configure a Thin event destination, retrieve full event details, correct invalid events and resend. The May webhook example is Node.js; the November example is Python.\n\n- [[source-stripe-api-v2-core-events-retrieve#Retrieve a recent Event by ID]] — Retrieve the versioned v2 Event by ID for the separate thin-notification handling flow.\n\n- [[source-stripe-api-v2-core-event-destinations-list]] — Find v2 Event Destinations for thin meter errors. The List operation has its own URL redaction caveat.\n\n### April 2026 preview Billing Meter event value precision\n\nThe April 22, 2026 preview rejects Billing Meter Event values with more than 15 significant digits. The synchronous API returns HTTP 400. Stripe reports asynchronous rejection through `v1.billing.meter.error_report_triggered` with `meter_event_value_too_many_digits`. The changelog advises validating values and reducing their precision before submission to avoid precision loss in usage aggregation.\n\nThe REST change table adds the code to `reason.error_types[]` on both `v1.billing.meter.error_report_triggered` and `v1.billing.meter.no_meter_found`. The prose identifies the former as the asynchronous precision-rejection event. The latter appears in the enum table, which leaves its trigger for this error unestablished. See [[source-stripe-api-v2-core-events-event-types#Trigger and family locators|meter event trigger and family locators]].\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The inline event link uses `2026-04-22.dahlia`, and the REST enum links use the preview. The note leaves the significant-digit counting algorithm, synchronous response body, and asynchronous delivery timing unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### Create a Billing Meter Event API\n\nThe separate [November 7, 2026 Create API reference](https://docs.stripe.com/api/billing/meter-event/create) documents `POST /v1/billing/meter_events`, returning a `billing.meter_event`. The required `event_name` matches the configured meter. The required `payload` contains the meter's configured customer and value keys, which default to `stripe_customer_id` and `value` (raw lines 45–53, 63–65).\n\nStripe generates the event `identifier` when omitted and enforces its uniqueness for a rolling period of **at least 24 hours**. This is the event identifier rule. The separate idempotency-key and cancellation rules have their own scope. The optional Unix `timestamp` defaults to the current timestamp and is limited to the past 35 calendar days or up to five minutes in the future (raw lines 55–61). The cURL example uses API version `2026-10-28.endive` and shows a `livemode: true` event response. The example response illustrates event creation. See the guide above for asynchronous processing and invoice-inclusion qualifications (raw lines 16–43 for the example).\n\n### September 2024 Acacia Meter Event Stream launch\n\nThe `2024-09-30.acacia` changelog introduces Meter Event Streams for high-throughput usage reporting. First create a Meter Event Session and obtain its short-lived authentication token. Use that token to submit usage to the stream. The REST Changes table also lists the v2 Meter Event, Meter Event Session, Meter Event Stream and Meter Event Adjustment resources and their respective `create` operations (Changelog raw lines 5–32 and 118–125).\n\nThe changelog's What's new section says up to 10,000 events per second to a stream and directs readers to sales for higher limits. Its Impact section separately says the endpoint supports up to 100,000 events per second for a single business. The note does not explain how the single-business figure relates to the stream limit or specify an allocation (Changelog raw lines 7–17).\n\nThe November usage recording guide instead states 10,000 events per second in live mode with a contact-sales path up to 200,000. The November asynchronous submission reference states 10,000 requests per second in live mode with up to 100 events per request. Keep these dated statements and their units separate. The batch size establishes no effective conversion or account-specific throughput (November guide raw lines 67–75 and Async reference raw lines 5–7 and 36–39). See the November submission section below for validation, authentication expiry and fixture scope.\n\nGo's Changes entry lists no binding change. The separate Upgrade guidance directs Go users to `v80.0.0` (Changelog raw lines 99–101 and 184–191).\n\n### November 2026 Submit Meter Event Stream events\n\nThe [November 7 asynchronous validation reference](https://docs.stripe.com/api/v2/billing/meter-event-sessions/create-async) documents `POST https://meter-events.stripe.com/v2/billing/meter_event_stream`. Authenticate with a bearer token from a Meter Event Session. The `events` array is required and supports up to 100 events per request. Both validation and processing are asynchronous. The Endive fixture returns `{}`; it supplies no confirmation that an individual event passed validation, affected aggregation, or reached an invoice. The error table lists HTTP 401 `billing_meter_event_session_expired`. (Async reference raw lines 5–47.)\n\n> [!warning] Contradiction\n> The async endpoint says up to 10,000 **requests per second** in live mode and directs readers to sales for higher rates (async reference raw line 7). The [November usage recording guide](https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api) says up to 10,000 **events per second** in live mode (guide raw lines 67–75). The separate cap of 100 events per request (async reference raw lines 36–39) does not reconcile the different units or establish effective throughput.\n\n### November 2026 Create a Billing Meter Event with v2 validation\n\nThe [November 7 v2 Create reference](https://docs.stripe.com/api/v2/billing/meter-events/create) documents `POST /v2/billing/meter_events`. Validation is synchronous and processing is asynchronous. Stripe states up to 1,000 events per second in live mode and recommends streams for higher rates. The Endive cURL example uses a bearer secret-key placeholder and returns a non-live Meter Event. A returned object does not establish completed aggregation or invoice inclusion. (v2 Create raw lines 5–41 and 57–59.)\n\nThe required `event_name` matches the meter, and the required `payload` uses its configured customer and value keys (defaults `stripe_customer_id` and `value`). If omitted, `identifier` is generated and uniqueness is enforced within a rolling 24-hour period. The identifier rule is separate from request idempotency. An omitted `timestamp` defaults to now; a supplied event time must be within the past 35 calendar days or up to five minutes ahead. (v2 Create raw lines 43–55.)\n\n| HTTP status | Documented errors |\n| --- | --- |\n| 400 | `archived_meter` (an active meter is required), `duplicate_meter_event`, `no_meter`, `payload_invalid_value`, `payload_no_customer_defined`, `payload_no_value_defined` |\n| 409 | `too_many_concurrent_requests` for concurrent events for the same customer and meter |\n\n> [!warning] Contradiction\n> The v2 Create reference says the value must be a positive integer in the `payload_invalid_value` error (v2 Create raw lines 61–71). The [November usage recording guide](https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api) says the numerical usage value accepts decimals in its recording guidance (guide raw lines 37–39). The sources leave the applicability of the guide's decimal statement to this v2 endpoint unresolved.\n\n- [[raw/stripe-api-v2-meter-events-2026-11-07]] — The v2 Meter Events family and its synchronous operation route. Stream submission has a separate endpoint.\n\n### November 2026 v2 Meter Event object\n\nThe [November 7 v2 object reference](https://docs.stripe.com/api/v2/billing/meter-events/object) defines `v2.billing.meter_event`. The `created` timestamp records when Stripe created the object. The event `timestamp` is the usage time and defaults to the current timestamp if omitted. The event time is constrained to the past 35 calendar days or up to five minutes ahead. The non-live fixture shows separate ISO-style timestamp strings and a string usage value. These example fields supply no evidence of aggregation or inclusion on an invoice. (v2 object raw lines 9–22, 24–30 and 44–45.)\n\nThe `event_name` matches the meter. The payload contains its configured customer and value keys, which default to `stripe_customer_id` and `value`. Stripe generates an omitted event `identifier`. The v2 object reference says it enforces uniqueness within a rolling 24-hour period. The v1 Create reference above uses “at least 24 hours” for its separate endpoint. (v2 object raw lines 32–42.)\n\n## Detail locators\n\n- Idempotency and event creation: November raw, \"Create meter events\" and \"Idempotency\"; May raw, same sections. Neither same-URL capture establishes that omission of an optional timestamp defaults to now or that the event identifier itself is used for cancellation.\n- Separate November Create API reference, raw lines 45–65: required event fields, identifier uniqueness and omitted timestamp default.\n- Invoice cutoffs and accepted-event distinction: November raw, \"Event timestamps\". For broader finalization exceptions, see [[source-stripe-usage-based-billing-configure-grace-period]].\n- Dimension limits and over-limit error: November raw, \"Dimension cardinality limits\".\n- Mode, account and concurrency limits: November raw, \"Rate limits\"; compare May raw, \"Rate limits\" for the dated sandbox stream sentence.\n- API v2 streams and example languages: both raws, \"High-throughput ingestion with higher rate limits (API v2)\".\n- Thin event types, sample payloads, possible `reason.error_types.code` values and handler steps: both raws, \"Handle meter event errors\". The nine listed codes include customer, dimension, archived meter, timestamp, value and missing-meter errors; `no_meter` is listed only for `v1.billing.meter.no_meter_found`.\n\n## Related\n\n- [[stripe]] — provider context\n- [[stripe-usage-based-billing]] — usage-based billing concept and reciprocal source route\n- [[source-stripe-usage-based-billing-configure-grace-period]] — invoice finalization rules and exceptions\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-billing-meter-events-create-2026-12-29|December 29, 2026 · Create a Meter Event with synchronous validation]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-recording-usage-api-2026-12-29|December 29, 2026 · Record usage for billing with the API]]\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07|April 2026 preview Billing Meter event value precision changelog]]\n- [[raw/stripe-changelog-acacia-2024-09-30-usage-based-billing-v2-meter-events-api-2026-11-07|Meter Event Stream launch and dated throughput, API 2024-09-30.acacia]]\n- [[raw/stripe-api-v2-billing-meter-event-sessions-create-async-2026-11-07|November 2026 async Meter Event Stream submission reference]]\n- [[raw/stripe-api-v2-billing-meter-events-create-2026-11-07|November 2026 Create a Billing Meter Event with synchronous v2 validation]]\n- [[raw/stripe-api-v2-billing-meter-events-object-2026-11-07|November 2026 v2 Meter Event object reference]]\n- [[raw/stripe-api-billing-meter-event-create-2026-11-07|Create a Billing Meter Event API, 2026-11-07]]\n- [[raw/stripe-billing-subscriptions-usage-based-recording-usage-api-2026-11-07|Stripe API recording-usage guide, fetched 2026-11-07]]\n- [[raw/stripe-usage-based-billing-recording-usage-api-2025|Stripe API recording-usage guide, fetched 2026-05-05]]\n",
+    "quotes": [
+      {
+        "text": "Events are validated synchronously, but are processed asynchronously. Supports up to 1,000 events per second in livemode.",
+        "location": "L7"
+      },
+      {
+        "text": "This must contain the fields corresponding to a meter’s `customer_mapping.event_payload_key` (default is `stripe_customer_id`) and `value_settings.event_payload_key` (default is `value`).",
+        "location": "L49"
+      },
+      {
+        "text": "Must be within the past 35 calendar days or up to 5 minutes in the future. Defaults to current timestamp if not specified.",
+        "location": "L55"
+      },
+      {
+        "text": "The meter must be Active to submit events.",
+        "location": "L65"
+      },
+      {
+        "text": "| 400 | payload_invalid_value | The value must be a number. |",
+        "location": "L68"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1010-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-recording-usage-api#December 29, 2026 · Create a Meter Event with synchronous validation|Create a Meter Event with synchronous validation]] — Stripe’s December 29, 2026 v2 Create Meter Event REST reference covers synchronous validation, numeric usage values and asynchronous processing.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-v2-billing-meter-events-create-2026-12-29.md",
+    "raw_sha256": "e3c55ccb10ebb2ae703c23028bd2b7546c471b80f660424cdf6b2da3bc2397a1",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1010",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. Concept line 92 accurately attributes the positive-integer requirement to November and preserves uncertainty about decimal acceptance. Both captures at line 68 support the December change to a numeric value without establishing a runtime change. The source and both standalone answers correctly distinguish the example version change at line 14 and payload link change at line 49 from unchanged request requirements. They preserve the active-meter prerequisite, configured keys, identifier and timestamp rules, live throughput, concurrency restriction and asynchronous processing boundary. All five quotes match their December locators. The dated evidence link and reciprocal caption identify the correct v2 operation and distinguish it from stream submission. Independent review confirms the source is grounded and finds no material omissions or misleading claims.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1010-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:47:13+00:00",
+    "job": "S1010",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5c0fffc0b528977230942aabb1ad51b1ca7605eec3fa70523e19e786221b4acd",
+    "deadline": 165,
+    "bytes": 95653,
+    "thread_sha256": "45f8a120a73d9fbd6768fce43bd460a209e36af390144168c0343ddc48115fc4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30676,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 237,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-30T14:47:28+00:00",
+    "elapsed": 14.880019458942115,
+    "answer": "1e241561dd7aeb10c283abf74ada465a8337002c933e053acdb4ec6ee15f94ef"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:47:13+00:00",
+    "job": "S1010",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5c0fffc0b528977230942aabb1ad51b1ca7605eec3fa70523e19e786221b4acd",
+    "deadline": 165,
+    "bytes": 95653,
+    "thread_sha256": "45f8a120a73d9fbd6768fce43bd460a209e36af390144168c0343ddc48115fc4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30676,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 237,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-30T14:47:28+00:00",
+    "elapsed": 14.880019458942115,
+    "answer": "1e241561dd7aeb10c283abf74ada465a8337002c933e053acdb4ec6ee15f94ef"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1010",
+    "attempt": 1,
+    "at": "2026-12-30T14:47:28+00:00",
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "comparison": "0913cd34679ed61b79432422993e89854e59374b5e69fc7d46c37b83530c9098",
+    "review": "1e241561dd7aeb10c283abf74ada465a8337002c933e053acdb4ec6ee15f94ef",
+    "reason": "Topic clear. Concept line 92 accurately attributes the positive-integer requirement to November and preserves uncertainty about decimal acceptance. Both captures at line 68 support the December change to a numeric value without establishing a runtime change. The source and both standalone answers correctly distinguish the example version change at line 14 and payload link change at line 49 from unchanged request requirements. They preserve the active-meter prerequisite, configured keys, identifier and timestamp rules, live throughput, concurrency restriction and asynchronous processing boundary. All five quotes match their December locators. The dated evidence link and reciprocal caption identify the correct v2 operation and distinguish it from stream submission. Independent review confirms the source is grounded and finds no material omissions or misleading claims.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Events are validated synchronously, but are processed asynchronously. Supports up to 1,000 events per second in livemode."
+      },
+      {
+        "line": 49,
+        "text": "This must contain the fields corresponding to a meter’s `customer_mapping.event_payload_key` (default is `stripe_customer_id`) and `value_settings.event_payload_key` (default is `value`)."
+      },
+      {
+        "line": 55,
+        "text": "Must be within the past 35 calendar days or up to 5 minutes in the future. Defaults to current timestamp if not specified."
+      },
+      {
+        "line": 65,
+        "text": "The meter must be Active to submit events."
+      },
+      {
+        "line": 68,
+        "text": "| 400 | payload_invalid_value | The value must be a number. |"
+      }
+    ],
+    "summary": "The December 29 v2 Create reference describes the usage value as a number, replacing the earlier positive-integer wording. Stripe validates each Meter Event synchronously and processes it asynchronously, so the returned object does not establish aggregation or invoice inclusion.",
+    "details": "- Submit `POST /v2/billing/meter_events` against an existing active meter. Supply its `event_name` and a `payload` with the configured customer and value keys, which default to `stripe_customer_id` and `value`.\n- Stripe generates an omitted `identifier` and enforces uniqueness over a rolling 24 hours. The optional `timestamp` defaults to now and must fall within the past 35 calendar days or up to 5 minutes ahead.\n- Live mode supports up to 1,000 events per second. Stripe recommends Meter Event Streams for higher rates. Concurrent submissions for the same customer and meter can return HTTP 409 `too_many_concurrent_requests`.",
+    "change": "On November 7, 2026, HTTP 400 `payload_invalid_value` said the value must be a positive integer. On December 29, 2026, it said the value must be a number (both captures, line 68). The revised wording removes the explicit positive-integer restriction from the error description. It does not establish a runtime change or specify which decimal or negative values Stripe accepts. The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive` (both, line 14). The payload link moved from usage-recording overrides to meter configuration attributes without changing the required keys or defaults (both, lines 45–49). Validation timing, processing, live throughput and concurrency restrictions remained unchanged (both, lines 7 and 71).",
+    "locator": "December 29, 2026, lines 5–7 for validation and throughput, 9–41 for the example request and response, 43–59 for parameters and return type, and 61–71 for validation and concurrency errors.",
+    "caption": "Stripe’s December 29, 2026 v2 Create Meter Event REST reference covers synchronous validation, numeric usage values and asynchronous processing.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe reference documents how an API caller reports customer usage with `POST /v2/billing/meter_events`. The meter must exist and be active. Supply its `event_name` and a `payload` containing a customer reference and numeric value under the meter’s configured keys, which default to `stripe_customer_id` and `value` (lines 12–23, 45–49 and 65–70). Stripe generates an omitted `identifier` and enforces rolling 24-hour uniqueness. The optional `timestamp` defaults to now and must be within the past 35 calendar days or up to 5 minutes ahead (lines 51–55). Live mode supports up to 1,000 events per second. Use streams for higher rates and avoid concurrent submissions for the same customer and meter, which can return HTTP 409 (lines 7 and 71). Stripe validates synchronously and returns a Meter Event, but processing is asynchronous. The non-live example does not confirm aggregation or invoice inclusion (lines 7, 26–41 and 57–59).",
+      "The November 7, 2026 v2 Create Meter Event reference said `payload_invalid_value` required a positive integer. The December 29, 2026 reference says the value must be a number (both, line 68). Callers should no longer cite that error row as requiring positive integers. The edit does not establish a service rollout or guarantee acceptance of particular decimal or negative values. The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive`, without establishing a required upgrade (both, line 14). The payload link now points to meter configuration attributes instead of usage-recording overrides. The required event name, configured customer and value keys and their defaults are unchanged (both, lines 45–49). Both captures require an existing active meter, retain synchronous validation and asynchronous processing, state up to 1,000 events per second in live mode and prohibit concurrent submissions for the same customer and meter (both, lines 7, 65–67 and 71)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:46:43+00:00",
+    "job": "S1010",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d781c47b6894cad74ea5f667b7d8ce7a0394b66f12439e383955a1b4c015ae72",
+    "deadline": 165,
+    "bytes": 68486,
+    "thread_sha256": "581f34052b44bb9b04b1e9da403268850dd5a2a73ed78869ad962355c02a4456",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24283,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1053,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:47:13+00:00",
+    "elapsed": 30.27434975001961,
+    "answer": "1f9ee49358a767ace294ae8a679ac4791b1d6178f5efd0b5ec37452983e95020"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:46:43+00:00",
+    "job": "S1010",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d781c47b6894cad74ea5f667b7d8ce7a0394b66f12439e383955a1b4c015ae72",
+    "deadline": 165,
+    "bytes": 68486,
+    "thread_sha256": "581f34052b44bb9b04b1e9da403268850dd5a2a73ed78869ad962355c02a4456",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24283,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1053,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:47:13+00:00",
+    "elapsed": 30.27434975001961,
+    "answer": "1f9ee49358a767ace294ae8a679ac4791b1d6178f5efd0b5ec37452983e95020"
+  },
+  "source/approved.json": {
+    "job": "S1010",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1010",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Record Usage for Billing with the API\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api\"\nraw_files:\n  - \"stripe-api-v2-billing-meter-events-create-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-recording-usage-api-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-09-30-usage-based-billing-v2-meter-events-api-2026-11-07.md\"\n  - \"stripe-api-v2-billing-meter-event-sessions-create-async-2026-11-07.md\"\n  - \"stripe-api-v2-billing-meter-events-create-2026-11-07.md\"\n  - \"stripe-api-v2-billing-meter-events-object-2026-11-07.md\"\n  - \"stripe-api-billing-meter-event-create-2026-11-07.md\"\n  - \"stripe-billing-subscriptions-usage-based-recording-usage-api-2026-11-07.md\"\n  - \"stripe-usage-based-billing-recording-usage-api-2025.md\"\ntags: [stripe, billing, usage-based, meters, ingestion, api, rate-limits, webhooks]\n---\n\n## December 29, 2026 · Create a Meter Event with synchronous validation\n\nThe December 29 v2 Create reference describes the usage value as a number, replacing the earlier positive-integer wording. Stripe validates each Meter Event synchronously and processes it asynchronously, so the returned object does not establish aggregation or invoice inclusion.\n\n- Submit `POST /v2/billing/meter_events` against an existing active meter. Supply its `event_name` and a `payload` with the configured customer and value keys, which default to `stripe_customer_id` and `value`.\n- Stripe generates an omitted `identifier` and enforces uniqueness over a rolling 24 hours. The optional `timestamp` defaults to now and must fall within the past 35 calendar days or up to 5 minutes ahead.\n- Live mode supports up to 1,000 events per second. Stripe recommends Meter Event Streams for higher rates. Concurrent submissions for the same customer and meter can return HTTP 409 `too_many_concurrent_requests`.\n\nOn November 7, 2026, HTTP 400 `payload_invalid_value` said the value must be a positive integer. On December 29, 2026, it said the value must be a number (both captures, line 68). The revised wording removes the explicit positive-integer restriction from the error description. It does not establish a runtime change or specify which decimal or negative values Stripe accepts. The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive` (both, line 14). The payload link moved from usage-recording overrides to meter configuration attributes without changing the required keys or defaults (both, lines 45–49). Validation timing, processing, live throughput and concurrency restrictions remained unchanged (both, lines 7 and 71).\n\nEvidence — [[raw/stripe-api-v2-billing-meter-events-create-2026-12-29|Create a Meter Event with synchronous validation, December 29]] · December 29, 2026, lines 5–7 for validation and throughput, 9–41 for the example request and response, 43–59 for parameters and return type, and 61–71 for validation and concurrency errors.\n\n## December 29, 2026 · Record usage for billing with the API\n\nConfigure a Stripe Billing meter before sending customer usage through the API. Stripe processes events asynchronously, so acceptance alone does not establish invoice inclusion.\n\n- Supply the configured event name, customer ID and numeric value. Use idempotency keys to avoid duplicate reporting. Optional timestamps must fall within the past 35 calendar days or up to 5 minutes ahead. Report usage before invoice finalization. Threshold invoices require receipt before creation.\n- API v2 streams support up to 10,000 requests per second in live mode only, with up to 100 events per request. Contact sales for up to 200,000 events per second. Create a new Meter Event Session when its 15-minute token expires. Stream requests are excluded from Workbench Logs.\n\nOn 2026-11-07 the guide stated 10,000 events per second for live API v2 streams. On 2026-12-29 it stated 10,000 requests per second with up to 100 events per request. Both retained the sales path for up to 200,000 events per second and the 15-minute session token. Only the session creation link changed at line 73 (both captures, lines 69–75). The Python handler example and CLI forwarding instructions also changed (2026-11-07, lines 253–296 and 2026-12-29, lines 253–295).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-recording-usage-api-2026-12-29|Record usage for billing with the API, December 29]] · 2026-12-29, lines 9–39 for reporting and invoice cutoffs, 41–79 for dimension and request limits, 133–142 and 227–307 for thin error events and recovery.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's May 5 and November 7, 2026 captures of this API guide explain recording usage for [[stripe]] Billing Meters. Configure a meter first, then send meter events with its configured event name, customer ID and numeric value; timestamp is optional. Events may be sent as they occur or in batches. Processing is asynchronous, so meter summaries and upcoming invoices may lag. See [[stripe-usage-based-billing]].\n\n## Key takeaways\n\n- Create a v1 Meter Event using the API. Both captures advise idempotency keys to avoid duplicate reporting. Separately, each meter event has an identifier that can be supplied or is generated if omitted; the captures do not equate that identifier with the idempotency key. The May capture illustrates Node.js; the November capture illustrates curl. These are dated examples, not SDK requirements.\n- Event timestamps must be within the past 35 calendar days and no more than 5 minutes in the future. The 35-day bound governs acceptance, **not invoice inclusion**. Report usage for a subscription service period before its invoice finalizes: Stripe might accept an event after finalization and include it in summaries without updating the finalized invoice or adding the usage to the next invoice. Threshold invoices include only usage Stripe receives before invoice creation; timely receipt alone does not establish inclusion. The linked grace-period guide contains applicable rules and exceptions.\n- The payload's numeric usage value accepts decimals, including on invoices. If overall cycle usage is negative, the invoice line item usage quantity is reported as 0. The [[source-stripe-usage-based-billing-recording-usage-api#November 2026 Create a Billing Meter Event with v2 validation|November v2 Create reference]] documents a positive-integer error and leaves v2 decimal acceptance unresolved.\n- The November capture states dimension cardinality limits for configured dimension payload key-value combinations: 10,000 per meter in each event-receipt hour and 100 per customer on a meter across events. Previously counted combinations continue to process; newly introduced combinations beyond either limit are invalid and surface in `v1.billing.meter.error_report_triggered` with `meter_event_dimension_count_too_high`. These are separate from request-rate limits.\n- For the v1 Meter Event endpoint in live mode, the November capture states 1,000 calls/second **per Stripe account**, separately from the account global rate limit, with one concurrent call per customer per meter. Sandbox Meter Events count toward the global rate limit; connected-account Meter Event calls count toward the basic limit. Connect platform requests using the `Stripe-Account` header have the regular 100 operations/second limit. The May capture additionally said sandbox meter event **stream** calls counted toward the basic limit; the November text does not restate that stream sentence, so this capture pair does not establish a changed stream rule. Stripe suggests pre-aggregation or v2 streams for higher volumes and monitoring `429` responses with exponential backoff.\n- API v2 Meter Event Streams are described for live mode only, up to 10,000 events/second, with a contact-sales path for up to 200,000/second. Create a Meter Event Session, use its 15-minute stateless authentication token to send stream events, and refresh the session on token expiry. Stream requests are excluded from the Workbench Logs tab. The May example is Node.js and the November example is Ruby. The captures do not establish account-specific access or successful ingestion. The [[source-stripe-usage-based-billing-recording-usage-api#November 2026 Submit Meter Event Stream events|November async endpoint]] uses different throughput units.\n\n- [[raw/stripe-api-v2-meter-event-streams-2026-11-07]] — Meter Event Streams API family and operation map.\n\n- [[raw/stripe-api-v2-meter-event-streams-meter-event-sessions-create-2026-11-07]] — Create a Meter Event Session and retrieve the 15-minute stream authentication token.\n\n- [[raw/stripe-api-v2-meter-event-streams-meter-event-sessions-object-2026-11-07]] — Meter Event Session object, token and expiry fields.\n\n- Invalid asynchronously processed events can produce the thin events `v1.billing.meter.error_report_triggered` and `v1.billing.meter.no_meter_found`. Configure a Thin event destination, retrieve full event details, correct invalid events and resend. The May webhook example is Node.js; the November example is Python.\n\n- [[source-stripe-api-v2-core-events-retrieve#Retrieve a recent Event by ID]] — Retrieve the versioned v2 Event by ID for the separate thin-notification handling flow.\n\n- [[source-stripe-api-v2-core-event-destinations-list]] — Find v2 Event Destinations for thin meter errors. The List operation has its own URL redaction caveat.\n\n### April 2026 preview Billing Meter event value precision\n\nThe April 22, 2026 preview rejects Billing Meter Event values with more than 15 significant digits. The synchronous API returns HTTP 400. Stripe reports asynchronous rejection through `v1.billing.meter.error_report_triggered` with `meter_event_value_too_many_digits`. The changelog advises validating values and reducing their precision before submission to avoid precision loss in usage aggregation.\n\nThe REST change table adds the code to `reason.error_types[]` on both `v1.billing.meter.error_report_triggered` and `v1.billing.meter.no_meter_found`. The prose identifies the former as the asynchronous precision-rejection event. The latter appears in the enum table, which leaves its trigger for this error unestablished. See [[source-stripe-api-v2-core-events-event-types#Trigger and family locators|meter event trigger and family locators]].\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The inline event link uses `2026-04-22.dahlia`, and the REST enum links use the preview. The note leaves the significant-digit counting algorithm, synchronous response body, and asynchronous delivery timing unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### Create a Billing Meter Event API\n\nThe separate [November 7, 2026 Create API reference](https://docs.stripe.com/api/billing/meter-event/create) documents `POST /v1/billing/meter_events`, returning a `billing.meter_event`. The required `event_name` matches the configured meter. The required `payload` contains the meter's configured customer and value keys, which default to `stripe_customer_id` and `value` (raw lines 45–53, 63–65).\n\nStripe generates the event `identifier` when omitted and enforces its uniqueness for a rolling period of **at least 24 hours**. This is the event identifier rule. The separate idempotency-key and cancellation rules have their own scope. The optional Unix `timestamp` defaults to the current timestamp and is limited to the past 35 calendar days or up to five minutes in the future (raw lines 55–61). The cURL example uses API version `2026-10-28.endive` and shows a `livemode: true` event response. The example response illustrates event creation. See the guide above for asynchronous processing and invoice-inclusion qualifications (raw lines 16–43 for the example).\n\n### September 2024 Acacia Meter Event Stream launch\n\nThe `2024-09-30.acacia` changelog introduces Meter Event Streams for high-throughput usage reporting. First create a Meter Event Session and obtain its short-lived authentication token. Use that token to submit usage to the stream. The REST Changes table also lists the v2 Meter Event, Meter Event Session, Meter Event Stream and Meter Event Adjustment resources and their respective `create` operations (Changelog raw lines 5–32 and 118–125).\n\nThe changelog's What's new section says up to 10,000 events per second to a stream and directs readers to sales for higher limits. Its Impact section separately says the endpoint supports up to 100,000 events per second for a single business. The note does not explain how the single-business figure relates to the stream limit or specify an allocation (Changelog raw lines 7–17).\n\nThe November usage recording guide instead states 10,000 events per second in live mode with a contact-sales path up to 200,000. The November asynchronous submission reference states 10,000 requests per second in live mode with up to 100 events per request. Keep these dated statements and their units separate. The batch size establishes no effective conversion or account-specific throughput (November guide raw lines 67–75 and Async reference raw lines 5–7 and 36–39). See the November submission section below for validation, authentication expiry and fixture scope.\n\nGo's Changes entry lists no binding change. The separate Upgrade guidance directs Go users to `v80.0.0` (Changelog raw lines 99–101 and 184–191).\n\n### November 2026 Submit Meter Event Stream events\n\nThe [November 7 asynchronous validation reference](https://docs.stripe.com/api/v2/billing/meter-event-sessions/create-async) documents `POST https://meter-events.stripe.com/v2/billing/meter_event_stream`. Authenticate with a bearer token from a Meter Event Session. The `events` array is required and supports up to 100 events per request. Both validation and processing are asynchronous. The Endive fixture returns `{}`; it supplies no confirmation that an individual event passed validation, affected aggregation, or reached an invoice. The error table lists HTTP 401 `billing_meter_event_session_expired`. (Async reference raw lines 5–47.)\n\n> [!warning] Contradiction\n> The async endpoint says up to 10,000 **requests per second** in live mode and directs readers to sales for higher rates (async reference raw line 7). The [November usage recording guide](https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api) says up to 10,000 **events per second** in live mode (guide raw lines 67–75). The separate cap of 100 events per request (async reference raw lines 36–39) does not reconcile the different units or establish effective throughput.\n\n### November 2026 Create a Billing Meter Event with v2 validation\n\nThe [November 7 v2 Create reference](https://docs.stripe.com/api/v2/billing/meter-events/create) documents `POST /v2/billing/meter_events`. Validation is synchronous and processing is asynchronous. Stripe states up to 1,000 events per second in live mode and recommends streams for higher rates. The Endive cURL example uses a bearer secret-key placeholder and returns a non-live Meter Event. A returned object does not establish completed aggregation or invoice inclusion. (v2 Create raw lines 5–41 and 57–59.)\n\nThe required `event_name` matches the meter, and the required `payload` uses its configured customer and value keys (defaults `stripe_customer_id` and `value`). If omitted, `identifier` is generated and uniqueness is enforced within a rolling 24-hour period. The identifier rule is separate from request idempotency. An omitted `timestamp` defaults to now; a supplied event time must be within the past 35 calendar days or up to five minutes ahead. (v2 Create raw lines 43–55.)\n\n| HTTP status | Documented errors |\n| --- | --- |\n| 400 | `archived_meter` (an active meter is required), `duplicate_meter_event`, `no_meter`, `payload_invalid_value`, `payload_no_customer_defined`, `payload_no_value_defined` |\n| 409 | `too_many_concurrent_requests` for concurrent events for the same customer and meter |\n\n> [!warning] Contradiction\n> The v2 Create reference says the value must be a positive integer in the `payload_invalid_value` error (v2 Create raw lines 61–71). The [November usage recording guide](https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api) says the numerical usage value accepts decimals in its recording guidance (guide raw lines 37–39). The sources leave the applicability of the guide's decimal statement to this v2 endpoint unresolved.\n\n- [[raw/stripe-api-v2-meter-events-2026-11-07]] — The v2 Meter Events family and its synchronous operation route. Stream submission has a separate endpoint.\n\n### November 2026 v2 Meter Event object\n\nThe [November 7 v2 object reference](https://docs.stripe.com/api/v2/billing/meter-events/object) defines `v2.billing.meter_event`. The `created` timestamp records when Stripe created the object. The event `timestamp` is the usage time and defaults to the current timestamp if omitted. The event time is constrained to the past 35 calendar days or up to five minutes ahead. The non-live fixture shows separate ISO-style timestamp strings and a string usage value. These example fields supply no evidence of aggregation or inclusion on an invoice. (v2 object raw lines 9–22, 24–30 and 44–45.)\n\nThe `event_name` matches the meter. The payload contains its configured customer and value keys, which default to `stripe_customer_id` and `value`. Stripe generates an omitted event `identifier`. The v2 object reference says it enforces uniqueness within a rolling 24-hour period. The v1 Create reference above uses “at least 24 hours” for its separate endpoint. (v2 object raw lines 32–42.)\n\n## Detail locators\n\n- Idempotency and event creation: November raw, \"Create meter events\" and \"Idempotency\"; May raw, same sections. Neither same-URL capture establishes that omission of an optional timestamp defaults to now or that the event identifier itself is used for cancellation.\n- Separate November Create API reference, raw lines 45–65: required event fields, identifier uniqueness and omitted timestamp default.\n- Invoice cutoffs and accepted-event distinction: November raw, \"Event timestamps\". For broader finalization exceptions, see [[source-stripe-usage-based-billing-configure-grace-period]].\n- Dimension limits and over-limit error: November raw, \"Dimension cardinality limits\".\n- Mode, account and concurrency limits: November raw, \"Rate limits\"; compare May raw, \"Rate limits\" for the dated sandbox stream sentence.\n- API v2 streams and example languages: both raws, \"High-throughput ingestion with higher rate limits (API v2)\".\n- Thin event types, sample payloads, possible `reason.error_types.code` values and handler steps: both raws, \"Handle meter event errors\". The nine listed codes include customer, dimension, archived meter, timestamp, value and missing-meter errors; `no_meter` is listed only for `v1.billing.meter.no_meter_found`.\n\n## Related\n\n- [[stripe]] — provider context\n- [[stripe-usage-based-billing]] — usage-based billing concept and reciprocal source route\n- [[source-stripe-usage-based-billing-configure-grace-period]] — invoice finalization rules and exceptions\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-billing-meter-events-create-2026-12-29|December 29, 2026 · Create a Meter Event with synchronous validation]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-recording-usage-api-2026-12-29|December 29, 2026 · Record usage for billing with the API]]\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-billing-meter-event-values-validation-2026-11-07|April 2026 preview Billing Meter event value precision changelog]]\n- [[raw/stripe-changelog-acacia-2024-09-30-usage-based-billing-v2-meter-events-api-2026-11-07|Meter Event Stream launch and dated throughput, API 2024-09-30.acacia]]\n- [[raw/stripe-api-v2-billing-meter-event-sessions-create-async-2026-11-07|November 2026 async Meter Event Stream submission reference]]\n- [[raw/stripe-api-v2-billing-meter-events-create-2026-11-07|November 2026 Create a Billing Meter Event with synchronous v2 validation]]\n- [[raw/stripe-api-v2-billing-meter-events-object-2026-11-07|November 2026 v2 Meter Event object reference]]\n- [[raw/stripe-api-billing-meter-event-create-2026-11-07|Create a Billing Meter Event API, 2026-11-07]]\n- [[raw/stripe-billing-subscriptions-usage-based-recording-usage-api-2026-11-07|Stripe API recording-usage guide, fetched 2026-11-07]]\n- [[raw/stripe-usage-based-billing-recording-usage-api-2025|Stripe API recording-usage guide, fetched 2026-05-05]]\n",
+      "quotes": [
+        {
+          "text": "Events are validated synchronously, but are processed asynchronously. Supports up to 1,000 events per second in livemode.",
+          "location": "L7"
+        },
+        {
+          "text": "This must contain the fields corresponding to a meter’s `customer_mapping.event_payload_key` (default is `stripe_customer_id`) and `value_settings.event_payload_key` (default is `value`).",
+          "location": "L49"
+        },
+        {
+          "text": "Must be within the past 35 calendar days or up to 5 minutes in the future. Defaults to current timestamp if not specified.",
+          "location": "L55"
+        },
+        {
+          "text": "The meter must be Active to submit events.",
+          "location": "L65"
+        },
+        {
+          "text": "| 400 | payload_invalid_value | The value must be a number. |",
+          "location": "L68"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1010-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-usage-based-billing-recording-usage-api#December 29, 2026 · Create a Meter Event with synchronous validation|Create a Meter Event with synchronous validation]] — Stripe’s December 29, 2026 v2 Create Meter Event REST reference covers synchronous validation, numeric usage values and asynchronous processing.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-v2-billing-meter-events-create-2026-12-29.md",
+      "raw_sha256": "e3c55ccb10ebb2ae703c23028bd2b7546c471b80f660424cdf6b2da3bc2397a1",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Events are validated synchronously, but are processed asynchronously. Supports up to 1,000 events per second in livemode."
+        },
+        {
+          "line": 49,
+          "text": "This must contain the fields corresponding to a meter’s `customer_mapping.event_payload_key` (default is `stripe_customer_id`) and `value_settings.event_payload_key` (default is `value`)."
+        },
+        {
+          "line": 55,
+          "text": "Must be within the past 35 calendar days or up to 5 minutes in the future. Defaults to current timestamp if not specified."
+        },
+        {
+          "line": 65,
+          "text": "The meter must be Active to submit events."
+        },
+        {
+          "line": 68,
+          "text": "| 400 | payload_invalid_value | The value must be a number. |"
+        }
+      ],
+      "summary": "The December 29 v2 Create reference describes the usage value as a number, replacing the earlier positive-integer wording. Stripe validates each Meter Event synchronously and processes it asynchronously, so the returned object does not establish aggregation or invoice inclusion.",
+      "details": "- Submit `POST /v2/billing/meter_events` against an existing active meter. Supply its `event_name` and a `payload` with the configured customer and value keys, which default to `stripe_customer_id` and `value`.\n- Stripe generates an omitted `identifier` and enforces uniqueness over a rolling 24 hours. The optional `timestamp` defaults to now and must fall within the past 35 calendar days or up to 5 minutes ahead.\n- Live mode supports up to 1,000 events per second. Stripe recommends Meter Event Streams for higher rates. Concurrent submissions for the same customer and meter can return HTTP 409 `too_many_concurrent_requests`.",
+      "change": "On November 7, 2026, HTTP 400 `payload_invalid_value` said the value must be a positive integer. On December 29, 2026, it said the value must be a number (both captures, line 68). The revised wording removes the explicit positive-integer restriction from the error description. It does not establish a runtime change or specify which decimal or negative values Stripe accepts. The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive` (both, line 14). The payload link moved from usage-recording overrides to meter configuration attributes without changing the required keys or defaults (both, lines 45–49). Validation timing, processing, live throughput and concurrency restrictions remained unchanged (both, lines 7 and 71).",
+      "locator": "December 29, 2026, lines 5–7 for validation and throughput, 9–41 for the example request and response, 43–59 for parameters and return type, and 61–71 for validation and concurrency errors.",
+      "caption": "Stripe’s December 29, 2026 v2 Create Meter Event REST reference covers synchronous validation, numeric usage values and asynchronous processing.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe reference documents how an API caller reports customer usage with `POST /v2/billing/meter_events`. The meter must exist and be active. Supply its `event_name` and a `payload` containing a customer reference and numeric value under the meter’s configured keys, which default to `stripe_customer_id` and `value` (lines 12–23, 45–49 and 65–70). Stripe generates an omitted `identifier` and enforces rolling 24-hour uniqueness. The optional `timestamp` defaults to now and must be within the past 35 calendar days or up to 5 minutes ahead (lines 51–55). Live mode supports up to 1,000 events per second. Use streams for higher rates and avoid concurrent submissions for the same customer and meter, which can return HTTP 409 (lines 7 and 71). Stripe validates synchronously and returns a Meter Event, but processing is asynchronous. The non-live example does not confirm aggregation or invoice inclusion (lines 7, 26–41 and 57–59).",
+        "The November 7, 2026 v2 Create Meter Event reference said `payload_invalid_value` required a positive integer. The December 29, 2026 reference says the value must be a number (both, line 68). Callers should no longer cite that error row as requiring positive integers. The edit does not establish a service rollout or guarantee acceptance of particular decimal or negative values. The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive`, without establishing a required upgrade (both, line 14). The payload link now points to meter configuration attributes instead of usage-recording overrides. The required event name, configured customer and value keys and their defaults are unchanged (both, lines 45–49). Both captures require an existing active meter, retain synchronous validation and asynchronous processing, state up to 1,000 events per second in live mode and prohibit concurrent submissions for the same customer and meter (both, lines 7, 65–67 and 71)."
+      ]
+    },
+    "review": {
+      "job_id": "S1010",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. Concept line 92 accurately attributes the positive-integer requirement to November and preserves uncertainty about decimal acceptance. Both captures at line 68 support the December change to a numeric value without establishing a runtime change. The source and both standalone answers correctly distinguish the example version change at line 14 and payload link change at line 49 from unchanged request requirements. They preserve the active-meter prerequisite, configured keys, identifier and timestamp rules, live throughput, concurrency restriction and asynchronous processing boundary. All five quotes match their December locators. The dated evidence link and reciprocal caption identify the correct v2 operation and distinguish it from stream submission. Independent review confirms the source is grounded and finds no material omissions or misleading claims.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1010-route"
+      ]
+    },
+    "review_sha256": "1e241561dd7aeb10c283abf74ada465a8337002c933e053acdb4ec6ee15f94ef",
+    "worker_sha256": "1f9ee49358a767ace294ae8a679ac4791b1d6178f5efd0b5ec37452983e95020",
+    "baseline": "6eaeb7364f0eeef1260030cfc9401aedfd4b6b9d2c21e0c5851e8594e43f481c"
+  }
+}

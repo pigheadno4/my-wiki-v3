@@ -1,0 +1,71 @@
+{
+  "job_id": "api-three-d-secure-authentication-cancel",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/three-d-secure/authentication/cancel",
+  "raw_path": "raw/stripe-api-three-d-secure-authentication-cancel-2026-11-07.md",
+  "raw_sha256": "def8f6c556a5e7b7b4d359214bc69e4631dde82b01f529ef7a4e0121fe35d25b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can cancel a 3DS Authentication object when it’s in a non-final status: `requires_submission` or `requires_challenge`.",
+      "location": "raw/stripe-api-three-d-secure-authentication-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "\"outcome\": \"canceled\"",
+      "location": "raw/stripe-api-three-d-secure-authentication-cancel-2026-11-07.md:53"
+    },
+    {
+      "text": "\"status\": \"canceled\"",
+      "location": "raw/stripe-api-three-d-secure-authentication-cancel-2026-11-07.md:55"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-three-d-secure-authentication-cancel-2026-11-07.md:61"
+    },
+    {
+      "text": "Returns an error if the 3DS Authentication isn’t in a cancelable state.",
+      "location": "raw/stripe-api-three-d-secure-authentication-cancel-2026-11-07.md:69"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Standalone 3DS source and Stripe 3D Secure concept at lines 469 and 736",
+      "finding": "The catalog routes standalone 3DS separately from other authentication integrations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-standalone-3ds.md",
+      "scope": "Authentication Sequence and Payment Boundary, lines 25–27",
+      "finding": "Existing summary covers create, submit, challenge and outcome retrieval, leaving cancel states unspecified."
+    },
+    {
+      "path": "wiki/concepts/stripe-3d-secure.md",
+      "scope": "Standalone 3DS, lines 126–130",
+      "finding": "Keeps standalone authentication separate from later payment authorization and documents dated eligibility scopes."
+    }
+  ],
+  "findings": [
+    "The operation cancels only when authentication status is requires_submission or requires_challenge. It returns the Authentication on success and an error for non-cancelable state.",
+    "The non-live versioned example shows canceled status and canceled outcome for the Authentication object."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact cancelable states and error condition are lifecycle rules missing from the standalone authentication sequence.",
+  "proposed_routing": "Add a dated Cancel 3DS Authentication API subsection to source-stripe-standalone-3ds and route from stripe-3d-secure#Standalone 3DS.",
+  "uncertainties": [
+    "The capture gives no error code, race handling, idempotency semantics or live authorization or charge effects."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/three-d-secure/authentication/cancel cancels standalone 3DS Authentication in non-final `requires_submission` or `requires_challenge` (raw lines 5-7). The POST example uses `2026-10-28.endive`. The object ID is required and metadata is optional (raw lines 9-15, raw lines 59-65). On success it returns a 3DS Authentication object; otherwise a non-cancelable state returns an error (raw lines 67-69). The sample is non-live and has both outcome and status `canceled`. It gives neither an error code nor any underlying payment cancellation outcome (raw lines 45-57).",
+    "Q2": "https://docs.stripe.com/api/three-d-secure/authentication/cancel should receive `source_required` on the standalone 3DS source and matching concept. The existing sequence covers creating, submitting, challenging and retrieving. This reference adds exactly when cancel can be attempted and the state-based error boundary (raw lines 5-7, raw lines 67-69). Preserve the Authentication object scope and separate any payment authorization, capture or refund. Treat the canceled result as non-live illustration (raw lines 45-57)."
+  }
+}

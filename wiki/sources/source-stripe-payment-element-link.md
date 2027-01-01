@@ -2,14 +2,31 @@
 title: "Stripe Docs — Link in the Payment Element"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/link/payment-element-link"
 raw_files:
+  - "stripe-payments-link-payment-element-link-2026-12-29.md"
   - "stripe-payments-link-payment-element-link-2026-11-07.md"
   - "stripe-payment-element-link-2025.md"
 tags: [stripe, link, payment-element, prefill, autofill, accelerated-signup, defaultValues]
 ---
+
+## December 29, 2026 · Link in the Payment Element
+
+Pass an available customer email through `defaultValues.billingDetails.email` so customers can authenticate with Link in the browser Payment Element. Alternatively, customers can enter their email and authenticate or enroll directly in the Element without integration changes.
+
+- With Link enabled, the prefill tool is on by default. It scans the same checkout page for relevant fields when `defaultValues` hasn’t already supplied Stripe customer data. Link holds detected values temporarily in session memory and stores them for account creation only after customer action and consent.
+- Accelerated sign-up is separately configurable and enabled by default. Availability depends on customer country and local privacy rules. Customers can opt out.
+- Keep real user data out of sandbox Link accounts. Treat them as publicly accessible because they are associated with the publishable key.
+
+On 2026-11-07, the prefill scan description used `defaultValue` (line 85), while the JavaScript examples used `defaultValues` (lines 28–35 and 46–60). On 2026-12-29, the scan description uses `defaultValues` (line 83), matching the unchanged examples (lines 26–33 and 44–58). This resolves the naming discrepancy without documenting a runtime change or requiring migration for integrations following the examples.
+
+Evidence — [[raw/stripe-payments-link-payment-element-link-2026-12-29|Link in the Payment Element, December 29]] · 2026-12-29 lines 14–34 and 38–58 cover email integration and billing details. Lines 60–89 cover accelerated sign-up, automatic prefill and consent. Lines 91–108 cover sandbox authentication and funding sources.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -71,6 +88,8 @@ The separate [[source-stripe-checkout-link|Checkout guide]] documents the same s
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-link-payment-element-link-2026-12-29|December 29, 2026 · Link in the Payment Element]]
 
 - [[raw/stripe-payments-link-payment-element-link-2026-11-07]] — 2026-11-07 full webpage capture (117 lines)
 - [[raw/stripe-payment-element-link-2025]] — 2026-05-08 full webpage capture (116 lines)

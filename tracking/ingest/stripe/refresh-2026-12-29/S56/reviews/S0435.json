@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0435",
+    "stage": "source",
+    "raw_sha256": "0a0cb07d09d8a99b98359d7b7a7fbc32fd309c368c6aa01167e95660715e88f5",
+    "result_sha256": "968f17ca6f922dc9e654d3df1b5989e9efb65768b50fe74149f51a68eab2973e",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0435",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-issuing-authorizations-approve.md",
+    "canonical_url": "https://docs.stripe.com/api/issuing/authorizations/approve",
+    "raw_path": "raw/stripe-api-issuing-authorizations-approve-2026-12-29.md",
+    "raw_sha256": "0a0cb07d09d8a99b98359d7b7a7fbc32fd309c368c6aa01167e95660715e88f5",
+    "concept": "stripe-issuing",
+    "source_baseline": "67156a35e62047ad37ff3ec1744b1c4e077447ad07c70584c4ec7757cdd5d9d5",
+    "concept_baseline": "607efff9488d68ec32f95beb310ad6d1c3c1c1eebbb907964acc6379f4753d38"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0435",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Approve an authorization (deprecated)\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/issuing/authorizations/approve\"\nraw_files:\n  - \"stripe-api-issuing-authorizations-approve-2026-12-29.md\"\n  - \"stripe-api-issuing-authorizations-approve-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, api, webhooks, deprecation]\n---\n\n## December 29, 2026 · Approve an authorization\n\nThe deprecated `POST /v1/issuing/authorizations/{id}/approve` approves a pending Issuing `Authorization`. Stripe directs callers to approve directly in the real-time authorization webhook response.\n\n- Make the legacy request within the real-time authorization timeout window using the required Authorization ID.\n- When `pending_request.is_amount_controllable` is `true`, supply a positive integer `amount` to approve less than `pending_request.amount`. For a higher value, Stripe approves the requested amount except for fuel dispenser status checks. Use `decline` to decline.\n\nOn 2026-11-07, the `amount` description allowed callers to control the hold without specifying how Stripe handled higher values (lines 151–152). On 2026-12-29, it explicitly describes lower approvals and says higher values result in approval of the requested amount except for fuel dispenser status checks (lines 151–152). The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive` (line 14 in each capture). These edits do not establish a rollout date.\n\nEvidence — [[raw/stripe-api-issuing-authorizations-approve-2026-12-29|Approve an authorization, December 29]] · 2026-12-29 lines 5–15, 146–159, especially Parameters line 152.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference marks `POST /v1/issuing/authorizations/{id}/approve` **deprecated**. The legacy operation approves a pending Issuing Authorization within the real-time authorization timeout window. Stripe directs integrations to [approve in the webhook response](https://docs.stripe.com/issuing/controls/real-time-authorizations.md#authorization-handling). See [[source-stripe-api-events-types#Selection and preview scope]] for the separate synchronous request event and selection requirement (Approve raw lines 5–15).\n\n- [[source-stripe-issuing-controls-real-time-authorizations]] — November 2026 Stripe guide — Issuing real-time authorizations.\n\n- [[source-stripe-issuing-controls-real-time-authorizations-direct-webhook-migration]] — November 2026 Stripe guide — Migrate to direct webhook response.\n\n## Legacy request and result\n\nThe Authorization ID is required. Supply a positive `amount` to override the hold only when `pending_request.is_amount_controllable=true`. The parameter description directs callers to the distinct [[source-stripe-api-issuing-authorizations-decline|Decline operation]] for decline. Optional metadata supports clearing individual keys or the entire map using empty values. The endpoint returns an approved Authorization (Approve raw lines 146–159).\n\n> [!warning] Response example and object scope\n> The `2026-10-28.endive` request example returns `approved=true` with `status=pending` and no transactions in test mode. The [[source-stripe-api-issuing-authorizations-object|Authorization object reference]] allows a pending authorization to be awaiting a decision or, if approved, awaiting capture. Its field description says `pending_request` is non-null only during the request webhook, although the legacy approval example also shows it populated with amount control disabled. Keep the example scoped to this fixture. It does not establish REST field availability or a completed capture (Approve raw lines 11–29 and 105–135, Authorization object capture lines 233–249).\n\n## Related\n\n- [[stripe-issuing#Authorizations and transactions]] — issuer authorization and transaction context.\n- [[source-stripe-radar-issuing]] — separate issuer-side risk evaluation.\n\n## Raw Sources\n\n- [[raw/stripe-api-issuing-authorizations-approve-2026-12-29|December 29, 2026 · Approve an authorization]]\n\n- [[raw/stripe-api-issuing-authorizations-approve-2026-11-07|Approve an Issuing Authorization, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Approves a pending Issuing `Authorization` object.",
+        "location": "L7"
+      },
+      {
+        "text": "you may provide this value to approve a lower amount than `pending_request.amount`.",
+        "location": "L152"
+      },
+      {
+        "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations).",
+        "location": "L152"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0435-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-issuing-authorizations-approve#December 29, 2026 · Approve an authorization|Approve an authorization]] — December 2026 Stripe Issuing API reference for deprecated pending authorization approval, amount limits and the direct webhook response replacement.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-issuing-authorizations-approve-2026-12-29.md",
+    "raw_sha256": "0a0cb07d09d8a99b98359d7b7a7fbc32fd309c368c6aa01167e95660715e88f5",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0435",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the deprecated operation, required Authorization ID, timeout guidance and direct webhook replacement. The chapter and both answers accurately distinguish the December amount clarification from the November wording, preserve the positive integer condition and fuel dispenser exception, and avoid inferring rollout. The first answer correctly distinguishes approval from capture. All three quotes match their current locators. The reciprocal link targets the correct dated chapter and describes its scope accurately. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0435-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:57:43+00:00",
+    "job": "S0435",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ae534a8efdaa88a10cb3e9f0a84cd37d14cf741eaccfb0dc91693f2d21a06791",
+    "deadline": 165,
+    "bytes": 38008,
+    "thread_sha256": "b6a0d122345a5ec9faf58b9ac66febefb0c0b205bae5fe166fe373b6adba1c5f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17636,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 164,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:57+00:00",
+    "elapsed": 14.168174333870411,
+    "answer": "18ff5dfcc2864932f020583c7fa47db0afa33d558c052ea886f3fbbc451ec358"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:57:43+00:00",
+    "job": "S0435",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ae534a8efdaa88a10cb3e9f0a84cd37d14cf741eaccfb0dc91693f2d21a06791",
+    "deadline": 165,
+    "bytes": 38008,
+    "thread_sha256": "b6a0d122345a5ec9faf58b9ac66febefb0c0b205bae5fe166fe373b6adba1c5f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17636,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 164,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:57+00:00",
+    "elapsed": 14.168174333870411,
+    "answer": "18ff5dfcc2864932f020583c7fa47db0afa33d558c052ea886f3fbbc451ec358"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Approves a pending Issuing `Authorization` object."
+      },
+      {
+        "line": 152,
+        "text": "you may provide this value to approve a lower amount than `pending_request.amount`."
+      },
+      {
+        "line": 152,
+        "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations)."
+      }
+    ],
+    "summary": "The deprecated `POST /v1/issuing/authorizations/{id}/approve` approves a pending Issuing `Authorization`. Stripe directs callers to approve directly in the real-time authorization webhook response.",
+    "details": "- Make the legacy request within the real-time authorization timeout window using the required Authorization ID.\n- When `pending_request.is_amount_controllable` is `true`, supply a positive integer `amount` to approve less than `pending_request.amount`. For a higher value, Stripe approves the requested amount except for fuel dispenser status checks. Use `decline` to decline.",
+    "change": "On 2026-11-07, the `amount` description allowed callers to control the hold without specifying how Stripe handled higher values (lines 151–152). On 2026-12-29, it explicitly describes lower approvals and says higher values result in approval of the requested amount except for fuel dispenser status checks (lines 151–152). The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive` (line 14 in each capture). These edits do not establish a rollout date.",
+    "locator": "2026-12-29 lines 5–15, 146–159, especially Parameters line 152.",
+    "caption": "December 2026 Stripe Issuing API reference for deprecated pending authorization approval, amount limits and the direct webhook response replacement.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 reference documents `POST /v1/issuing/authorizations/{id}/approve` for a pending Issuing `Authorization`. Callers should use the required Authorization ID within the real-time authorization timeout window. Stripe deprecates this operation in favor of approving directly in the webhook response (lines 5–15, 146–149). When `pending_request.is_amount_controllable` is `true`, callers may supply a positive integer `amount` below `pending_request.amount`. For higher values, Stripe approves the requested amount except for fuel dispenser status checks. Use `decline` to decline (lines 151–152). The result is an approved Authorization. The test example shows `approved=true` with `status=pending` and no transactions, so it does not demonstrate capture (lines 27, 108, 134–135, 157–159).",
+      "On 2026-11-07, Stripe described `amount` as controlling the hold without specifying the result of a higher value (lines 151–152). On 2026-12-29, Stripe explicitly documents approving less than `pending_request.amount` and says a higher value results in approval of the requested amount except for fuel dispenser status checks (lines 151–152). Both captures condition amount control on `pending_request.is_amount_controllable=true` and require a positive integer. Use `decline` for rejection and avoid relying on a higher value to increase approval. Both captures recommend direct webhook approval (line 7). The example version moved from `2026-10-28.endive` to `2026-12-16.endive` (line 14 in each), which does not establish when runtime behavior changed."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:57:16+00:00",
+    "job": "S0435",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a6ab32277958ec08d9c5fb4747a21ed182ca40b57651e20d311c1f2866102de9",
+    "deadline": 165,
+    "bytes": 31647,
+    "thread_sha256": "81cb211da0b5dc0970432cbb0db48ad7df6d07b1f882af1314de3862e5d30a19",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15983,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 751,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:43+00:00",
+    "elapsed": 26.771973500028253,
+    "answer": "de65ac034e1c6f228aef19b64acf13bd60c6bac6c4b0fc2bd1d616f6fc8f4650"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:57:16+00:00",
+    "job": "S0435",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a6ab32277958ec08d9c5fb4747a21ed182ca40b57651e20d311c1f2866102de9",
+    "deadline": 165,
+    "bytes": 31647,
+    "thread_sha256": "81cb211da0b5dc0970432cbb0db48ad7df6d07b1f882af1314de3862e5d30a19",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15983,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 751,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:43+00:00",
+    "elapsed": 26.771973500028253,
+    "answer": "de65ac034e1c6f228aef19b64acf13bd60c6bac6c4b0fc2bd1d616f6fc8f4650"
+  },
+  "source/approved.json": {
+    "job": "S0435",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0435",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Approve an authorization (deprecated)\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/issuing/authorizations/approve\"\nraw_files:\n  - \"stripe-api-issuing-authorizations-approve-2026-12-29.md\"\n  - \"stripe-api-issuing-authorizations-approve-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, api, webhooks, deprecation]\n---\n\n## December 29, 2026 · Approve an authorization\n\nThe deprecated `POST /v1/issuing/authorizations/{id}/approve` approves a pending Issuing `Authorization`. Stripe directs callers to approve directly in the real-time authorization webhook response.\n\n- Make the legacy request within the real-time authorization timeout window using the required Authorization ID.\n- When `pending_request.is_amount_controllable` is `true`, supply a positive integer `amount` to approve less than `pending_request.amount`. For a higher value, Stripe approves the requested amount except for fuel dispenser status checks. Use `decline` to decline.\n\nOn 2026-11-07, the `amount` description allowed callers to control the hold without specifying how Stripe handled higher values (lines 151–152). On 2026-12-29, it explicitly describes lower approvals and says higher values result in approval of the requested amount except for fuel dispenser status checks (lines 151–152). The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive` (line 14 in each capture). These edits do not establish a rollout date.\n\nEvidence — [[raw/stripe-api-issuing-authorizations-approve-2026-12-29|Approve an authorization, December 29]] · 2026-12-29 lines 5–15, 146–159, especially Parameters line 152.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference marks `POST /v1/issuing/authorizations/{id}/approve` **deprecated**. The legacy operation approves a pending Issuing Authorization within the real-time authorization timeout window. Stripe directs integrations to [approve in the webhook response](https://docs.stripe.com/issuing/controls/real-time-authorizations.md#authorization-handling). See [[source-stripe-api-events-types#Selection and preview scope]] for the separate synchronous request event and selection requirement (Approve raw lines 5–15).\n\n- [[source-stripe-issuing-controls-real-time-authorizations]] — November 2026 Stripe guide — Issuing real-time authorizations.\n\n- [[source-stripe-issuing-controls-real-time-authorizations-direct-webhook-migration]] — November 2026 Stripe guide — Migrate to direct webhook response.\n\n## Legacy request and result\n\nThe Authorization ID is required. Supply a positive `amount` to override the hold only when `pending_request.is_amount_controllable=true`. The parameter description directs callers to the distinct [[source-stripe-api-issuing-authorizations-decline|Decline operation]] for decline. Optional metadata supports clearing individual keys or the entire map using empty values. The endpoint returns an approved Authorization (Approve raw lines 146–159).\n\n> [!warning] Response example and object scope\n> The `2026-10-28.endive` request example returns `approved=true` with `status=pending` and no transactions in test mode. The [[source-stripe-api-issuing-authorizations-object|Authorization object reference]] allows a pending authorization to be awaiting a decision or, if approved, awaiting capture. Its field description says `pending_request` is non-null only during the request webhook, although the legacy approval example also shows it populated with amount control disabled. Keep the example scoped to this fixture. It does not establish REST field availability or a completed capture (Approve raw lines 11–29 and 105–135, Authorization object capture lines 233–249).\n\n## Related\n\n- [[stripe-issuing#Authorizations and transactions]] — issuer authorization and transaction context.\n- [[source-stripe-radar-issuing]] — separate issuer-side risk evaluation.\n\n## Raw Sources\n\n- [[raw/stripe-api-issuing-authorizations-approve-2026-12-29|December 29, 2026 · Approve an authorization]]\n\n- [[raw/stripe-api-issuing-authorizations-approve-2026-11-07|Approve an Issuing Authorization, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Approves a pending Issuing `Authorization` object.",
+          "location": "L7"
+        },
+        {
+          "text": "you may provide this value to approve a lower amount than `pending_request.amount`.",
+          "location": "L152"
+        },
+        {
+          "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations).",
+          "location": "L152"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0435-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-issuing-authorizations-approve#December 29, 2026 · Approve an authorization|Approve an authorization]] — December 2026 Stripe Issuing API reference for deprecated pending authorization approval, amount limits and the direct webhook response replacement.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-issuing-authorizations-approve-2026-12-29.md",
+      "raw_sha256": "0a0cb07d09d8a99b98359d7b7a7fbc32fd309c368c6aa01167e95660715e88f5",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Approves a pending Issuing `Authorization` object."
+        },
+        {
+          "line": 152,
+          "text": "you may provide this value to approve a lower amount than `pending_request.amount`."
+        },
+        {
+          "line": 152,
+          "text": "If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations)."
+        }
+      ],
+      "summary": "The deprecated `POST /v1/issuing/authorizations/{id}/approve` approves a pending Issuing `Authorization`. Stripe directs callers to approve directly in the real-time authorization webhook response.",
+      "details": "- Make the legacy request within the real-time authorization timeout window using the required Authorization ID.\n- When `pending_request.is_amount_controllable` is `true`, supply a positive integer `amount` to approve less than `pending_request.amount`. For a higher value, Stripe approves the requested amount except for fuel dispenser status checks. Use `decline` to decline.",
+      "change": "On 2026-11-07, the `amount` description allowed callers to control the hold without specifying how Stripe handled higher values (lines 151–152). On 2026-12-29, it explicitly describes lower approvals and says higher values result in approval of the requested amount except for fuel dispenser status checks (lines 151–152). The example `Stripe-Version` changed from `2026-10-28.endive` to `2026-12-16.endive` (line 14 in each capture). These edits do not establish a rollout date.",
+      "locator": "2026-12-29 lines 5–15, 146–159, especially Parameters line 152.",
+      "caption": "December 2026 Stripe Issuing API reference for deprecated pending authorization approval, amount limits and the direct webhook response replacement.",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 reference documents `POST /v1/issuing/authorizations/{id}/approve` for a pending Issuing `Authorization`. Callers should use the required Authorization ID within the real-time authorization timeout window. Stripe deprecates this operation in favor of approving directly in the webhook response (lines 5–15, 146–149). When `pending_request.is_amount_controllable` is `true`, callers may supply a positive integer `amount` below `pending_request.amount`. For higher values, Stripe approves the requested amount except for fuel dispenser status checks. Use `decline` to decline (lines 151–152). The result is an approved Authorization. The test example shows `approved=true` with `status=pending` and no transactions, so it does not demonstrate capture (lines 27, 108, 134–135, 157–159).",
+        "On 2026-11-07, Stripe described `amount` as controlling the hold without specifying the result of a higher value (lines 151–152). On 2026-12-29, Stripe explicitly documents approving less than `pending_request.amount` and says a higher value results in approval of the requested amount except for fuel dispenser status checks (lines 151–152). Both captures condition amount control on `pending_request.is_amount_controllable=true` and require a positive integer. Use `decline` for rejection and avoid relying on a higher value to increase approval. Both captures recommend direct webhook approval (line 7). The example version moved from `2026-10-28.endive` to `2026-12-16.endive` (line 14 in each), which does not establish when runtime behavior changed."
+      ]
+    },
+    "review": {
+      "job_id": "S0435",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the deprecated operation, required Authorization ID, timeout guidance and direct webhook replacement. The chapter and both answers accurately distinguish the December amount clarification from the November wording, preserve the positive integer condition and fuel dispenser exception, and avoid inferring rollout. The first answer correctly distinguishes approval from capture. All three quotes match their current locators. The reciprocal link targets the correct dated chapter and describes its scope accurately. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0435-route"
+      ]
+    },
+    "review_sha256": "18ff5dfcc2864932f020583c7fa47db0afa33d558c052ea886f3fbbc451ec358",
+    "worker_sha256": "de65ac034e1c6f228aef19b64acf13bd60c6bac6c4b0fc2bd1d616f6fc8f4650",
+    "baseline": "67156a35e62047ad37ff3ec1744b1c4e077447ad07c70584c4ec7757cdd5d9d5"
+  }
+}

@@ -22,6 +22,8 @@ Set up recurring tiered Prices whose total depends on a subscription item's quan
 | Formula | 6 × $6.50 | 5 × $7 + 1 × $6.50 |
 | Total | $39 | $41.50 |
 
+- [[source-stripe-api-prices-object]] — Price object tier and recurrence fields. The worked pricing examples are covered in this guide.
+
 ## Dashboard and API Setup
 
 - **Dashboard.** Create a Product and a monthly recurring tiered Price for it. Choose Volume or Graduated, enter tier boundaries and amounts, and save.

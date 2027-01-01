@@ -1,0 +1,295 @@
+--- raw/stripe-disputes-how-disputes-work-2026-11-07.md
++++ raw/stripe-disputes-how-disputes-work-2026-12-29.md
+@@ -1,214 +1,159 @@
+ # How disputes work
+ 
+-The lifecycle of payment card disputes.
++Learn how card disputes progress from the first notification to the final decision.
+ 
+-A dispute occurs when an account owner contacts their bank to contest a payment to you for a number of possible [reasons](https://docs.stripe.com/disputes/categories.md). When someone files a dispute, the process varies slightly across different *card networks* (A network that processes the transactions of a particular card brand. It might be an intermediary in front of an issuing bank as with Visa or Mastercard, or a standalone entity as with American Express), but typically follows this standard pattern:
+-![Dispute lifecycle diagram](https://b.stripecdn.com/docs-statics-srv/assets/lifecycle.b60ea78efb3b484b36c415a2b71887e3.png)
++A dispute starts when a customer questions a payment with their card issuer, such as their bank. They might not recognize the payment or say they didn’t receive what they paid for. Card networks use [reason codes](https://docs.stripe.com/disputes/reason-codes-defense-requirements.md) to identify the claim. Stripe groups similar reasons into [dispute categories](https://docs.stripe.com/disputes/categories.md) to help you identify what evidence to provide.
+ 
+-When an account owner disputes a charge to their payment account, Stripe:
++When the card issuer opens a dispute, the *card network* (A network that processes the transactions of a particular card brand. It might be an intermediary in front of an issuing bank as with Visa or Mastercard, or a standalone entity as with American Express) reverses the disputed amount. This reversal is called a *chargeback* (The action taken by a cardholder's bank to debit a business's account in response to a dispute from the cardholder. The debited funds are held until the dispute is resolved) and is different from a refund you issue yourself.
++![Dispute lifecycle: pre-dispute warnings and inquiries, chargeback, evidence submission, and the card issuer's final decision](https://b.stripecdn.com/docs-statics-srv/assets/lifecycle.b60ea78efb3b484b36c415a2b71887e3.png)
+ 
+-- Notifies you of the dispute through the Stripe Dashboard, email, *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests), and the API.
+-- Debits the disputed amount, plus a dispute fee, from your Stripe account.
+-- Provides you with an explanation of the dispute and access to the account owner’s claim to their bank.
+-- Walks you through the process of submitting convincing evidence to counter the dispute.
++### Card disputes at a glance
+ 
+-Throughout this process, Stripe facilitates your case, but doesn’t have influence over the outcome, which is at the sole discretion of the account owner’s bank.
++1. **Before a dispute**. You might receive an early fraud warning or an inquiry. A dispute can open without either.
++2. **The dispute opens**. Stripe notifies you and provides available details about the customer’s claim. Stripe debits the disputed amount and any applicable fee from your balance.
++3. **You decide how to respond**. Accept the dispute or send evidence by the deadline. Stripe can help guide you through sending evidence.
++4. **The card issuer reviews your response and decides**. Stripe forwards your response, but the card issuer decides whether to return the disputed amount.
++5. **You might be able to appeal**. If your business has appeals enabled and the dispute is eligible, you can challenge the initial decision.
+ 
+-## Before the dispute 
++If you receive a dispute, open it on the [Disputes](https://dashboard.stripe.com/test/disputes) page in the Dashboard and check the response deadline. Then [learn how to respond](https://docs.stripe.com/disputes/responding.md).
+ 
+-Sometimes, Stripe alerts you to pre-dispute notifications before an actual dispute is filed. Pay attention to these notifications because:
++## Before a dispute 
+ 
+-- You might avoid a dispute entirely with proactive customer service and transaction clarification.
+-- Failure to respond in the pre-dispute phase can have negative implications in the formal dispute phase.
++Review any warning or inquiry you receive. Explaining an unfamiliar payment or resolving the issue with your customer might prevent a dispute. Stripe’s [dispute prevention tools](https://docs.stripe.com/disputes/prevention.md) can also help customers recognize payments or resolve some cases automatically.
+ 
+ ### Early fraud warnings 
+ 
+-Early fraud warnings (EFWs) are messages sourced from reports that *card issuers* (The entity that issued a payment card to a cardholder. This could be a bank, such as with the Visa or Mastercard network, or it could be the card network itself, such as with American Express) on the Visa, Mastercard, and JCB networks generate to flag payments they suspect might be fraudulent. These include Visa TC40 reports and Mastercard’s System to Avoid Fraud Effectively (SAFE) reports. The networks require issuers to report fraud, but that requirement doesn’t affect an issuer’s decision about whether to initiate a dispute.
++An early fraud warning means a *card issuer* (The entity that issued a payment card to a cardholder. This could be a bank, such as with the Visa or Mastercard network, or it could be the card network itself, such as with American Express) suspects a payment might be fraudulent. Card issuers on the Visa, Mastercard, and JCB networks send these reports, including Visa TC40 and Mastercard System to Avoid Fraud Effectively (SAFE) reports. Card networks require card issuers to report fraud, but a warning doesn’t mean the card issuer has opened a dispute.
+ 
+-As with any fraud signal, EFWs don’t require any action or response from you. You can proactively [refund the charge](https://docs.stripe.com/disputes/prevention/best-practices.md#consider-proactively-refunding-suspicious-payments) to prevent the cardholder from initiating a dispute, or you might wait and see if a fraud dispute happens. If you don’t refund the charge, about 40% of Visa and Mastercard EFWs become fraud disputes (the rate varies by card network and payment amount). If the payment was covered by [liability shift](https://docs.stripe.com/payments/3d-secure/authentication-flow.md#disputed-payments), then you might still receive a dispute. In that case, Stripe automatically provides some evidence for you, such as data from *3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments).
++You don’t have to respond. You can [refund the payment proactively](https://docs.stripe.com/risk/fraud/best-practices.md#consider-proactively-refunding-suspicious-payments) or wait to see whether the customer disputes it. Even if the payment qualifies for [liability shift](https://docs.stripe.com/payments/3d-secure/authentication-flow.md#disputed-payments), you might still receive a dispute. Stripe can provide evidence such as *3D Secure* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments) data.
+ 
+-Automatically refunding all EFWs regardless of the likelihood of escalation isn’t a good strategy. If you’re too aggressive in issuing refunds for all EFWs, you’ll inevitably refund some transactions that would never have become disputes.
++A significant number of Visa and Mastercard early fraud warnings become fraud disputes if you don’t refund the payment. Before refunding a payment flagged by an early fraud warning, consider how likely it is to become a dispute. That likelihood varies by card network and payment amount. If you refund every flagged payment, you’ll refund some that wouldn’t have been disputed.
+ 
+-All other things being equal, our analysis suggests that the optimal point for issuing a refund on early fraud warnings is on charges that are roughly less than or equal to your [dispute fee](https://docs.stripe.com/disputes/how-disputes-work.md#dispute-fees). It’s likely not worthwhile to refund EFWs on charges more than 35 percent higher than your dispute fee.
++Weigh the cost of the refund against the dispute fee you might avoid. Stripe’s analysis suggests that a proactive refund offers the most value when the payment amount is at or below the [dispute fee](https://docs.stripe.com/disputes/how-disputes-work.md#dispute-fees). If a dispute might affect your account or business, a refund might still make sense even when the payment amount exceeds the fee. See [best practices for preventing fraud](https://docs.stripe.com/risk/fraud/best-practices.md#consider-proactively-refunding-suspicious-payments).
+ 
+-Proactively refunding a flagged payment doesn’t affect the fraud warning. The only time a refund can prevent a fraud report is when it’s processed as a reversal, which usually happens within 2 hours of the payment capture.
++A refund doesn’t remove an existing warning. It can prevent a fraud report only if it’s processed as a reversal, which usually happens within two hours of capture. A warning can also arrive after a dispute because networks process warnings and disputes separately.
+ 
+-Although it’s called an early fraud warning, it’s possible to receive an EFW even after you receive a fraud dispute on a charge. This is generally because the systems the networks use to process EFWs are separate from the systems they use to process disputes, and the two aren’t necessarily in sync. You can listen for EFW *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) using [Early Fraud Warnings](https://docs.stripe.com/api/radar/early_fraud_warnings.md).
+-
+-> #### Cases where refunding makes more sense
+-> 
+-> The main exception to the optimal refund strategy previously described is if you have reason to worry about the effect of the dispute itself on your business or account.
+-> 
+-> If any of the conditions described under the [Best practices for preventing fraud](https://docs.stripe.com/disputes/prevention/best-practices.md#consider-proactively-refunding-suspicious-payments) apply to your situation, it makes sense to more aggressively refund EFWs.
++If you use the API, listen for `radar.early_fraud_warning.created` [event](https://docs.stripe.com/api/events/types.md) and [verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also retrieve warnings using the [Early Fraud Warnings API](https://docs.stripe.com/api/radar/early_fraud_warnings.md).
+ 
+ ### Inquiries 
+ 
+-Some card networks initiate a preliminary phase before creating a formal dispute, and *chargeback* (The action taken by a cardholder's bank to debit a business's account in response to a dispute from the cardholder. The debited funds are held until the dispute is resolved). Stripe calls this preliminary phase an *inquiry* (A pre-dispute request from a card issuer, asking for information about a charge. Based on the response from the business, an inquiry might or might not escalate to a full chargeback. Inquiries are sometimes called "retrievals" or "requests for information."), though these are sometimes also called a “retrieval” or a “request for information.” American Express and Discover are the networks that most often use this phase, while Mastercard and Visa no longer use it. Mexico Domestic charges that are disputed across card brands use inquiries before creating a formal dispute. If left unanswered, some disputes might escalate to unwinnable chargebacks.
++An *inquiry* (A pre-dispute request from a card issuer, asking for information about a charge. Based on the response from the business, an inquiry might or might not escalate to a full chargeback. Inquiries are sometimes called "retrievals" or "requests for information.") is a request for more information from the card issuer, often because the customer doesn’t recognize the payment. Some networks call this a retrieval or request for information. American Express and Discover use inquiries most often. Visa and Mastercard generally don’t use them, but disputes on domestic payments in Mexico start as inquiries regardless of card brand.
+ 
+-During the inquiry phase, the cardholder’s bank requests transaction clarification, often because the cardholder doesn’t recognize the transaction description. You can resolve the case without incurring a dispute fee by either:
+-
+-- Providing satisfactory evidence that answers the [dispute type](https://docs.stripe.com/disputes/categories.md) for the inquiry
+-- Issuing a full refund.
+-
+-Inquiries on partially refunded charges can still escalate to a chargeback.
++Evidence that explains the payment or a full refund might resolve the inquiry without a dispute triggering the dispute received fee. A partial refund doesn’t prevent escalation. If the inquiry becomes a dispute, respond to it separately if you can. An unanswered Discover inquiry, for example, can escalate to a dispute you can’t respond to.
+ 
+ > #### Unwinnable chargebacks
+ > 
+-> Failing to respond to an inquiry can signal to the issuer your implicit acceptance of the claim, resulting in an escalation to a formal, and *likely unwinnable*, chargeback. Unless you intend to accept financial liability, always respond to inquiries immediately, making every effort to amicably resolve issues with your customer during this stage.
++> Failing to respond to an inquiry can signal to the card issuer your implicit acceptance of the claim, resulting in an escalation to a likely unwinnable chargeback. Unless you intend to accept financial liability, always respond to inquiries immediately, making every effort to amicably resolve issues with your customer during this stage.
+ 
+ #### Dashboard
+ 
+-The Dashboard payment page describes inquiries as an **inquiry** or **dispute inquiry**. In the API events summary, they’re described as a **warning** or **dispute warning** to mirror the language in the API.
++The [Transactions](https://dashboard.stripe.com/test/payments) page in the Dashboard shows inquiries. The API events summary shows warnings or dispute warnings.
+ 
+ #### API
+ 
+-In the API, the [Dispute object](https://docs.stripe.com/api/disputes/object.md#dispute_object-status) `status` relating to an inquiry is prepended with `warning`. For example:
++In the API, the [Dispute object](https://docs.stripe.com/api/disputes/object.md#dispute_object-status) `status` starts with `warning_` for inquiries:
+ 
+-- `needs_response`: A full chargeback that is awaiting your response to the issuer.
+-- `warning_needs_response`: An inquiry awaiting response.
++- `warning_needs_response`: The inquiry is awaiting your response to provide evidence for this dispute.
++- `warning_under_review`: The card issuer is reviewing your evidence.
++- `warning_closed`: The inquiry closed without escalating.
+ 
+-An inquiry can have one of the following statuses.
++A dispute awaiting your response has the status `needs_response`, without the `warning_` prefix.
+ 
+-- `warning_needs_response`: You haven’t provided evidence for this dispute yet.
+-- `warning_under_review`: You submitted evidence to the issuer and are awaiting their review and decision.
+-- `warning_closed`: The inquiry has been open for 120 days without escalation to a chargeback.
++To [notify your team about dispute inquiries](https://dashboard.stripe.com/workflows/create?workflow=eyJkZWVwX2xpbmtfdmVyc2lvbiI6MSwibmFtZSI6Ik5vdGlmeSB5b3VyIHRlYW0gYWJvdXQgZGlzcHV0ZSBpbnF1aXJpZXMiLCJkZWZpbml0aW9uIjoiQ3N3REVsa0tFbkpsZEhKcFpYWmxYMkZmWkdsemNIVjBaUkFCR2tFS0luTjBjbWx3WlM1aGNHbGZZMkZzYkY5blpYUmZkakZmWkdsemNIVjBaWE5mYVdRU0d3b1pDZ0pwWkJJVEdoRWtlM3NnZEhKcFoyZGxjaTVwWkNCOWZSTE5BZ29HWW5KaGJtTm9FQU1xd0FJS3ZRSUtQSE4wWlhCekxuSmxkSEpwWlhabFgyRmZaR2x6Y0hWMFpTNXpkR0YwZFhNZ1BUMDlJQ0ozWVhKdWFXNW5YMjVsWldSelgzSmxjM0J2Ym5ObEloTDhBUW9SWlcxaGFXeGZkR1ZoYlY5dFpXMWlaWElRQVJya0FRb3FjM1J5YVhCbExuTmxibVJmYldWeVkyaGhiblJmYm05MGFXWnBZMkYwYVc5dVgyVnRZV2xzWDNZeUVyVUJDcklCQ2dSdFpXMXZFcWtCR3FZQlFTQmthWE53ZFhSbElHbHVjWFZwY25rZ2JtVmxaSE1nWVNCeVpYTndiMjV6WlM0Z1VtVjJhV1YzSUhSb1pTQnBibkYxYVhKNUlHbHVJSFJvWlNCRVlYTm9ZbTloY21RZ1lXNWtJSEpsYzNCdmJtUWdjSEp2YlhCMGJIa2dkRzhnYUdWc2NDQndjbVYyWlc1MElHVnpZMkZzWVhScGIyNGdkRzhnWVNCamFHRnlaMlZpWVdOckxpQkpibkYxYVhKNUlFbEVPaUFrZTNzZ2RISnBaMmRsY2k1cFpDQjlmUm9mQ0FJU0d3b1dZMmhoY21kbExtUnBjM0IxZEdVdVkzSmxZWFJsWkJvQkFSSVJNakF5Tmkwd09TMHpNQzVsYm1ScGRtVSIsInN0cmlwZV9hcGlfdmVyc2lvbiI6IjIwMjYtMDktMzAuZW5kaXZlIn0), use the [Workflows](https://docs.stripe.com/workflows.md) template that emails the inquiry ID when the status is `warning_needs_response`. Choose the recipient before publishing. To notify a Slack channel instead, replace the email action with a Slack action and install the Slack app if prompted.
+ 
+-If an inquiry remains open for 120 days without escalating to a chargeback, Stripe marks it as closed in both the Dashboard and API. At this point, the card network won’t escalate it. Card networks don’t provide an explicit “win” message for inquiries.
+-
+-## During the dispute 
+-
+-When an account owner files a formal dispute against a payment, whether due to an escalated inquiry or for another reason, it initiates a chargeback. During this process:
+-
+-- The *card network* (A network that processes the transactions of a particular card brand. It might be an intermediary in front of an issuing bank as with Visa or Mastercard, or a standalone entity as with American Express) pulls the funds for the dispute from your Stripe balance.
+-- These funds are held for the entire duration of the dispute.
+-- The disputed amount might be the full amount of the charge or a different amount.
+-
+-To learn why the debited amount might differ from the original payment, see [disputed amounts](https://docs.stripe.com/disputes/how-disputes-work.md#disputed-amount).
++## During a dispute 
+ 
+ ### Receive a dispute 
+ 
+-The initiation of a dispute triggers several processes:
++The card network debits Stripe for the [disputed amount](https://docs.stripe.com/disputes/how-disputes-work.md#disputed-amount) and related fees. Stripe debits your balance for the disputed amount and any applicable dispute received fee. While the dispute is open, you can’t issue a separate refund for the payment. The dispute counts toward your [dispute rate](https://docs.stripe.com/disputes/measuring.md) with the card network.
+ 
+-- The card network debits Stripe for your disputed payment and related dispute fees.
+-- Stripe in turn debits your Stripe balance for the disputed amount plus a dispute fee.
+-- You can’t issue a refund outside the dispute process while the dispute is open.
+-- Your [dispute rate](https://docs.stripe.com/disputes/measuring.md) with that card network increases.
++Stripe notifies you in the Dashboard and by email. You can review the dispute reason and any documents the card issuer made available. If you use the API, you can [retrieve disputes and handle dispute events](https://docs.stripe.com/disputes/api.md#handle-dispute-events).
+ 
+ ### Dispute timing 
+ 
+-Card networks typically allow cardholders to initiate disputes within 120 days of the original payment, but their rules allow more time in some situations. Certain industries, such as travel or event ticketing, are prone to longer intervals between the original purchase and a dispute. Generally, when a customer pays for a future event or service (like a vacation reservation, professional services appointment, or event ticket), the dispute window starts on the event date, not the payment date.
++| Event | Typical timing for card disputes |
++| --- | --- |
++| A customer files a dispute. | Usually within 120 days of payment. For a future service or event, such as a reservation or concert, the window generally starts on the service or event date, rather than the payment date. Network rules can allow more time. |
++| You respond. | Usually 7-21 days after the dispute opens, depending on the network. Use the deadline shown in your dispute. |
++| The card issuer reviews your response. | Usually 60-75 days after you send evidence, depending on the network. The initial decision can take 2-3 months from the date the dispute opens. If you accept the dispute, it closes without an evidence review. If you send evidence, you can’t reliably speed up the card issuer’s review. |
+ 
+-After a chargeback is created, you have a limited time to respond to the *card issuer* (The entity that issued a payment card to a cardholder. This could be a bank, such as with the Visa or Mastercard network, or it could be the card network itself, such as with American Express): usually 7-21 days, depending on the card network.
++### Respond to a dispute 
+ 
+-If you submit evidence, the issuer has a limited time to evaluate it and decide the outcome: usually 60-75 days, depending on the card network.
++Check the dispute reason, available actions, and deadline. If you accept the dispute, it closes without an evidence review and you can’t send evidence afterward. To respond to it, send evidence that addresses the claim. For example, if the customer says an item didn’t arrive, include tracking information or delivery records. Stripe can help you identify the most important evidence to provide in the response form.
+ 
+-The full dispute lifecycle, from initiation to the final decision, can take 2-3 months to complete. You can’t reliably accelerate this timeline, except by accepting the dispute in the Dashboard or API.
++If the customer says they [withdrew the dispute](https://docs.stripe.com/disputes/withdrawing.md), don’t assume it’s closed. To recover the funds, send evidence by the deadline if you can still counter the dispute. See [Dispute withdrawals](https://docs.stripe.com/disputes/withdrawing.md).
+ 
+-At the end of the dispute process, the issuer either:
+-
+-- Overturns the dispute in your favor:
+-
+-  - The issuer returns the debited chargeback amount to Stripe.
+-  - Stripe passes this amount back to you.
+-
+-- Upholds the dispute in their cardholder’s favor:
+-
+-  - No money moves from your perspective.
+-  - Stripe has already credited the issuer when they initiated the chargeback.
+-  - The issuer will return the funds to the cardholder at their discretion, during or after this process.
++- **Smart Disputes**: [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) prepares evidence for eligible card disputes. You can review and add evidence before submission. If you [enable auto-respond](https://docs.stripe.com/disputes/smart-disputes/auto-respond.md) and the dispute qualifies, Stripe can send the response automatically at the deadline.
++- **Manual response**: Gather your own evidence and send it through the [Dashboard](https://docs.stripe.com/disputes/responding.md) or [API](https://docs.stripe.com/disputes/api.md). Turn on auto-respond in your **Disputes** settings to automatically send evidence.
+ 
+ ### Dispute fees 
+ 
+-The dispute fees for your country can be found on the Stripe [Pricing page](https://support.stripe.com/questions/june-2025-pricing-updates-for-disputes#fee-details). The fee for receiving a dispute is deducted from your account balance when a cardholder initiates a dispute. Dispute fees vary based on your business location:
++See [Stripe pricing](https://stripe.com/pricing) or your Stripe contract for the dispute fees that apply to your business, including for Smart Disputes or manual responses.
+ 
+-- For businesses outside Mexico, the fee for receiving a dispute is non-refundable.
+-- For businesses in Mexico, the fee for receiving a dispute might be returned if you win or the cardholder withdraws.
+-- Businesses in the Single Euro Payments Area (SEPA) incur no fee for receiving a dispute on a card payment processed on the [Cartes Bancaires network](https://docs.stripe.com/payments/cartes-bancaires.md).
++| Fee | Description |
++| --- | --- |
++| Dispute received fee | Stripe deducts this fee when a dispute opens, if applicable. Outside Mexico, the fee is generally nonrefundable, unless your Stripe contract states otherwise. For businesses in Mexico, Stripe might return the fee if you win or the customer withdraws the dispute. Businesses in the Single Euro Payments Area (SEPA) don’t pay this fee for card payments processed on the [Cartes Bancaires network](https://docs.stripe.com/payments/cartes-bancaires.md). |
++| Dispute countered fee | Stripe might charge this separate fee when you manually respond to a dispute. Stripe returns this fee if you win. This fee doesn’t apply to businesses in Mexico or Japan. |
++| Smart Disputes fee | If you respond with Smart Disputes, Stripe doesn’t charge the manual dispute countered fee. If you win, Stripe charges a percentage of the disputed amount. |
+ 
+-If you counter a dispute, a [dispute countered fee](https://support.stripe.com/questions/june-2025-pricing-updates-for-disputes#fee-details) applies, in addition to the dispute received fee. The cardholder’s bank reviews it and decides the dispute outcome. This can take up to 3 months. When Stripe receives the decision, you receive an email from us.
++### Disputes you can’t respond to 
+ 
+-Stripe returns the dispute countered fee if you win the dispute. Unless otherwise stated in your Stripe contract, we never return the dispute received fee.
+-
+-> The dispute countered fee doesn’t apply to businesses in Mexico and Japan.
+-
+-### Respond to a dispute 
+-
+-In most cases, you have the ability to challenge a disputed payment, as long as you submit strong evidence to the card issuer that invalidates the dispute claim before the deadline.
+-
+-As soon as a dispute is active, the only way to overturn it’s by *submitting evidence in a response*. Even in cases where your customer claims to have [withdrawn the dispute](https://docs.stripe.com/disputes/withdrawing.md), you must respond with evidence for the dispute to be closed in your favor. Submitting evidence is what signals to the issuer that you don’t accept the dispute and want to have the funds returned to you.
+-
+-See [Respond to disputes](https://docs.stripe.com/disputes/responding.md) for information on how to:
+-
+-- Review the cardholder’s claim.
+-- Evaluate whether to accept or challenge the dispute.
+-- Gather appropriate evidence to respond to the dispute.
+-- Use the Dashboard or API to submit your response.
+-
+-### Unchallengeable disputes 
+-
+-You can’t challenge some types of disputes under the rules of the card network they were processed on or due to local regulations. In general, Stripe immediately closes them as lost as soon as we notify you about them, and you have no opportunity to present evidence to the issuer.
++Card network rules or local regulations prevent you from sending evidence for some disputes. Stripe generally closes these disputes as lost when it notifies you.
+ 
+ #### Dashboard
+ 
+-The Dashboard payment page and timeline describes these disputes as those where the card issuer doesn’t allow you to submit evidence.
++The [Dashboard](https://dashboard.stripe.com/test/disputes) explains when the card issuer doesn’t allow a response for the dispute.
+ 
+ #### API
+ 
+-The API doesn’t distinguish these from other disputes, other than by closing them as lost immediately when opened.
++In the API, these disputes can open as `lost`.
+ 
+-- [Inquiries](https://docs.stripe.com/disputes/how-disputes-work.md#inquiries) for Discover cards can turn into unchallengeable disputes if you don’t submit evidence for the inquiry.
++- **Cartes Bancaires**: The network requires stronger evidence from the customer to open a dispute, but businesses in the [Single Euro Payments Area (SEPA)](https://en.wikipedia.org/wiki/Single_Euro_Payments_Area) can’t challenge disputes on payments processed on the network. This restriction doesn’t apply to businesses outside SEPA solely because the customer used a [Cartes Bancaires](https://docs.stripe.com/payments/cartes-bancaires.md)-issued card.
+ 
+-- The Cartes Bancaires network requires a higher standard of evidence from the cardholder before allowing them to initiate a dispute, but then prohibits you from challenging the dispute. This affects only businesses in the [Single Euro Payments Area (SEPA)](https://en.wikipedia.org/wiki/Single_Euro_Payments_Area) processing payments on the Cartes Bancaires network, and not businesses elsewhere charging cards *issued* by Cartes Bancaires. Learn more at [Cartes Bancaires](https://docs.stripe.com/payments/cartes-bancaires.md).
++- **Discover**: An unanswered [inquiry](https://docs.stripe.com/disputes/how-disputes-work.md#inquiries) can escalate to a dispute you can’t challenge.
+ 
+-- Due to local regulations, you can’t challenge disputes submitted for Nigerian payment methods.
++- **Nigerian payment methods**: Local regulations prevent you from challenging these disputes.
+ 
+-### Receive multiple disputes 
++### Multiple disputes on one payment 
+ 
+-In extremely rare cases, you might receive more than one dispute per payment. This can happen when a customer files a new dispute with a different reason code, for a new line item in the original transaction, on multi-capture payments or simply because the issuer acquired new information about the payment allowing them to refile a dispute.
+-
+-Handle each dispute the same way as any other dispute; each dispute requires you to either accept or counter the dispute. Pay special attention to the outlined amount, currency, category, and claim details before managing the dispute.
++In rare cases, you might receive more than one dispute for a payment. A customer might dispute a different item or give a different reason, a payment might have multiple captures, or a card issuer might refile after receiving new information. Handle each dispute separately and review its amount, currency, reason, and claim details before responding.
+ 
+ ### Disputed amount 
+ 
+-A disputed amount might be lower or higher than the amount of the original charge. The following table outlines some of the most common reasons for this difference:
++A disputed amount might be lower or higher than the amount of the original charge. The following table outlines some of the most common reasons for this difference.
+ 
+-| Scenario | Description | Example |
+-| --- | --- | --- |
+-| Currency conversion | If the currency of the payment requires conversion (for example, when the currency of the seller differs from that of the customer), the conversion rate at the time of the purchase is likely different from the rate at dispute initiation, which causes the converted dispute amount to differ from the original transaction amount. | In January, a purchase from a business based in Ireland for 100 EUR by a customer in the United States converts to a payment on the customer’s USD account of 113.74 USD. In April, the customer disputes the 113.74 USD payment, but the exchange rate has changed, so the 113.74 USD chargeback is now 107.86 EUR to the business instead of the original 100 EUR. |
+-| Recurring payments | Sometimes, when an account owner disputes multiple payments within a recurring subscription plan, their bank creates a single dispute for the total amount against one of the charges. This can also happen with non-recurring payments, but is rare. | An account owner disputes three 50 USD recurring charges, but the bank issues a dispute of 150 USD against one of the three payments. |
+-| Partial disputes | An account owner disputes only a portion of the total transaction amount. | A purchase of multiple products contains a single damaged item, so the account owner files a dispute to be reimbursed for only that item. |
+-| Partially refunded charges | A business partially refunded a payment, but the account owner disputes the entire payment. See our [Disputes on partially refunded payments best practice](https://docs.stripe.com/disputes/best-practices.md#partial-refund-bp) for more information about submitting evidence to counter this kind of dispute. | An account owner contacts a business directly and the business refunds a portion of the original purchase because one of several items in the purchase is damaged. The account owner then disputes the entire purchase amount. |
++| Scenario | Example |
++| --- | --- |
++| Currency conversion | If a 100 EUR payment converts to 113.74 USD for the customer based on the current exchange rate when they dispute 113.74 USD, the exchange rate might have changed and the disputed amount might convert to 107.86 EUR. |
++| Recurring payments | A customer disputes three 50 USD subscription payments. The card issuer opens one dispute for 150 USD against one payment. Card issuers can do this for non-recurring payments, but it’s rare. |
++| Partial disputes | A customer buys several items and disputes only the amount for one item. |
++| Partially refunded payments | You refund one item, but the customer disputes the full payment amount. |
+ 
+-## After the decision 
++## Review and initial decision 
+ 
+-After you submit your evidence, the next notification from the card issuer to both Stripe and you is the final decision. As soon as the issuer makes its decision, Stripe updates the status of the dispute to `won` or `lost`, notifying you through the Dashboard, email, and any other communication channels you configured.
++After you send evidence, the card issuer reviews it and decides the outcome. Stripe notifies you in the Dashboard, by email, and through any other channels you’ve configured.
+ 
+-This outcome is final for all parties. Neither you nor your customer can overturn a lost dispute. However, a customer can [withdraw a dispute](https://docs.stripe.com/disputes/withdrawing.md), even after a loss.
++- **Won**: The card issuer returns the disputed amount to Stripe, and Stripe credits it to your balance.
++- **Lost**: Stripe doesn’t return the disputed amount. Stripe already debited it when the dispute opened, so you don’t pay it again.
+ 
+-Stripe doesn’t support the arbitration phase for disputes, which means that you can’t escalate disputes to arbitrators through our platform.
++### Appeal a decision
+ 
+-> #### Late-win disputes
+-> 
+-> Although the outcome of a dispute is normally final, in rare cases the status can change from `lost` to `won`. When this occurs, Stripe labels the dispute as a `late win` and returns the funds to your balance. These late-win results happen when issuers credit or debit Stripe for a dispute outside of the regular dispute lifecycle. They might do this to handle money movement or to correct amounts or decisions. Because late wins are driven by the issuer, Stripe can’t predict when or why they happen.
++Most disputes end with the initial decision. If your business has appeals enabled and the dispute is eligible, you might be able to send evidence that addresses the card issuer’s rejection or ask the card network for a final decision. The available actions depend on the network and dispute reason. An [appeal](https://docs.stripe.com/disputes/arbitration.md) has its own deadline. Stripe charges a [nonrefundable fee](https://stripe.com/pricing) when you send an appeal, and additional card network fees can apply.
+ 
+-## Local payment method disputes 
++### Late withdrawals and late wins 
+ 
+-This dispute process applies primarily to card payments. Local payment methods (LPMs), such as Klarna and PayPal, have their own dispute processes that differ in key ways.
++A customer can ask their card issuer to withdraw a dispute even after you lose it. A [late withdrawal](https://docs.stripe.com/disputes/withdrawing.md#late-dispute-withdrawal) is separate from an appeal and can take weeks or months to appear in Stripe.
+ 
+-Each LPM defines its own rules for the following:
++In rare cases, the card issuer changes the outcome from `lost` to `won` outside the regular dispute process. Stripe labels the dispute **Late win** and credits the disputed amount to your balance. Card issuers might make these changes to correct an amount or decision. Stripe can’t predict when or why a late win occurs.
+ 
+-- **Decision-maker**: The LPM provider, such as Klarna or PayPal, decides the dispute instead of a card issuer.
+-- **Dispute window**: LPMs typically allow customers up to 180 days to file a dispute, compared to the 120-day window common for card payments.
+-- **Fee**: Fee structures vary by LPM. Some charge a single fee only when you lose a dispute, while others charge no additional fee beyond the standard Stripe dispute fee.
+-- **Evidence submission**: Deadlines and evidence requirements vary by LPM provider. Some LPMs include an inquiry phase where you can resolve the issue before it escalates to a formal dispute.
++## Disputes for other payment methods 
+ 
+-For details about how a specific LPM handles disputes, see the following pages:
++Other payment methods set their own rules. A provider such as Klarna or PayPal can decide the dispute if these payment methods were used instead of a card. Filing windows, fees, response deadlines, and evidence requirements vary by provider. Some allow up to 180 days to file a dispute, charge a fee only if you lose, or let you resolve an inquiry before it becomes a dispute.
+ 
+-- [Klarna disputes](https://docs.stripe.com/payments/klarna/disputes.md)
+-- [PayPal disputed payments](https://docs.stripe.com/payments/paypal/disputed-payments.md)
++See [Klarna disputes](https://docs.stripe.com/payments/klarna/disputes.md) and [Disputed PayPal payments](https://docs.stripe.com/payments/paypal/disputed-payments.md) for details.
+ 
+ ## See also
+ 
+-- [Disputes and Connect](https://docs.stripe.com/connect/charges.md)
++- [Disputes and Connect](https://docs.stripe.com/connect/disputes.md)
+ - [Disputes and currency conversions](https://docs.stripe.com/currencies.md)
+-- [Disputes and Billing Revenue](https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes.md)
++- [Disputes and Revenue Recognition](https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes.md)

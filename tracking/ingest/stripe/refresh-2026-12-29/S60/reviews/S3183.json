@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3183",
+    "stage": "source",
+    "raw_sha256": "d92ce78017f06c5489607318aa7d2fe03ba1b983453211b081c1f9a44452a938",
+    "result_sha256": "a98212d077497e8c4fd1b8740905dcc921183e3981841f1edc99a916de168bc8",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3183",
+    "receipt": "4edbb8b8f4b7516ad527fbd9b85a6c1488f9ecf93df72fe477325153d011d295",
+    "cues": "3003ec7435defcbcd93c221f48342a75a96bfe50ec25bca2ca631c10b7fe7cc8",
+    "findings": [],
+    "seconds": 0.0013580829836428165
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "05656667365476a0864cb54edc6130a22fb3f24f625b10eaea194ccdf39a4bd5",
+    "initial": {
+      "attempt": 1,
+      "job": "S3183",
+      "receipt": "4edbb8b8f4b7516ad527fbd9b85a6c1488f9ecf93df72fe477325153d011d295",
+      "cues": "3003ec7435defcbcd93c221f48342a75a96bfe50ec25bca2ca631c10b7fe7cc8",
+      "findings": [],
+      "seconds": 0.0013687089085578918
+    },
+    "clock": 1820946.598782208
+  },
+  "source/1/input.json": {
+    "job_id": "S3183",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-invoicing-taxes-account-tax-ids.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/taxes/account-tax-ids",
+    "raw_path": "raw/stripe-invoicing-taxes-account-tax-ids-2026-12-29.md",
+    "raw_sha256": "d92ce78017f06c5489607318aa7d2fe03ba1b983453211b081c1f9a44452a938",
+    "concept": "stripe-invoicing",
+    "source_baseline": "cdd8ef1192d56d0f6b3b26e9ddbcb4bebc7561e9d5b30584d194ea30e080c9cd",
+    "concept_baseline": "ee6bce35d139cd0fcc084abb8c51f6544dcd41d6cb9771ad70b2c2cc50d23a31"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3183",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe account tax IDs on invoices\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/taxes/account-tax-ids\"\nraw_files:\n  - \"stripe-invoicing-taxes-account-tax-ids-2026-12-29.md\"\n  - \"stripe-invoicing-taxes-account-tax-ids-2026-11-07.md\"\ntags: [stripe, invoicing, tax-ids]\n---\n\n## December 29, 2026 · Account tax IDs\n\nStripe Invoicing lets you store up to 100 account tax IDs and display them alongside customer tax IDs in invoice and credit note PDF headers. Choose the account IDs before invoice finalization, after which you can’t add, change or remove them on that invoice.\n\n- In invoice settings, open **General** and find **Invoice tax information**. Use **Add to defaults** and **Save** to set a default. A **Default** badge confirms the selection. To replace an immutable saved ID, delete it and create another.\n- Explicit `account_tax_ids` take precedence over automatic display and then account defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice and the taxable-location display setting. Stripe selects IDs at finalization and uses head office IDs if none match the taxable location. The Dashboard Invoice Editor supports manual selection only.\n\nOn November 7, 2026, the Dashboard instructions used **Tax** and **Set as default**. On December 29, 2026, they use **General** → **Invoice tax information** and **Add to defaults**, followed by **Save** and a **Default** badge (November lines 31–34, 60–68, December lines 31–34, 60–64). The Uzbekistan `uz_tin` calculation-impact entry changed from **No** to **Yes**. The unchanged footnote says Stripe Tax won’t apply tax when the ID is provided, in line with relevant laws (November lines 319–327, December lines 311–319).\n\nEvidence — [[raw/stripe-invoicing-taxes-account-tax-ids-2026-12-29|Account tax IDs, December 29]] · Lines 19–64 cover managing IDs and defaults, 66–96 cover selection and finalization, 100–148 cover Accounts v2 and Customers v1 API examples, and 150–319 list regional types and calculation impact.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Invoicing stores up to 100 account tax IDs. The invoice and credit note PDF header can show both the account's and the customer's IDs. An account tax ID's country and value are immutable after saving. To replace an ID, delete it and create another. Account tax IDs on a finalized invoice cannot be added, changed or removed (raw lines 7–40). See [[stripe-tax#Key Concepts|Stripe Tax concepts]] for related Tax ID context.\n\n## How invoices select account tax IDs\n\nStripe uses an explicit `account_tax_ids` override first, automatic tax ID display next when enabled, then the account defaults. The override may come from an invoice, subscription, Payment Link or Checkout Session. Automatic display uses the taxable location at finalization and falls back to the head office's IDs if no IDs match the taxable location. It requires `automatic_tax[enabled]=true` on the invoice and is configured in Invoice settings. The Dashboard Invoice Editor supports manual selection and does not support automatic tax ID display (raw lines 58–105). See [[source-stripe-invoicing-taxes|invoice taxes]] and [[source-stripe-invoicing-customize#Tax IDs, customer language and addresses|invoice customization]].\n\n## API scopes and type reference\n\nThe guide illustrates account Tax ID creation and deletion using top-level `/v1/tax_ids` routes. It uses Tax ID object IDs, up to 100 in the list, for account tax IDs on Invoice, Subscription and Subscription Schedule create and update routes, subject to the invoice finalization restriction. The v1 Invoice Create examples use `customer_account` for a customer-configured Account and `customer` for a Customer. See [[source-stripe-api-tax-ids#Customer-nested and top-level routes|Tax IDs API ownership routes]] (raw lines 36–56 and 106–156).\n\nThe capture includes a dated region and type matrix with a Stripe Tax calculation-impact column. Consult the exact row and its footnote for what Stripe describes. A linked Connect guide covers connected-account tax IDs separately (raw lines 158–331).\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-taxes-account-tax-ids-2026-12-29|December 29, 2026 · Account tax IDs]]\n\n- [[raw/stripe-invoicing-taxes-account-tax-ids-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "You can’t add, change, or remove account tax IDs after an invoice is finalized.",
+        "location": "L19"
+      },
+      {
+        "text": "Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**.",
+        "location": "L61"
+      },
+      {
+        "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |",
+        "location": "L311"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3183-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-taxes-account-tax-ids#December 29, 2026 · Account tax IDs|Account tax IDs]] — Stripe Invoicing guide to setting default account tax IDs and overriding them before invoice finalization.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-taxes-account-tax-ids-2026-12-29.md",
+    "raw_sha256": "d92ce78017f06c5489607318aa7d2fe03ba1b983453211b081c1f9a44452a938",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3183",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. Both captures support the source and standalone answers. The December Dashboard instructions and Uzbekistan `uz_tin` calculation-impact change are accurately distinguished from unchanged selection priorities, automatic display conditions, finalization restrictions and API requirements. The example placeholder edits establish no new requirement. All three quotes match their current line numbers. The reciprocal caption and destination are accurate. Independent review found no material omissions or conflicts, consistent with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3183-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:16:46+00:00",
+    "job": "S3183",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cd1ebefe3d8c4773a63a9448ca3ecd5e45e819d43a1c792c3ed76912611a2de5",
+    "deadline": 165,
+    "bytes": 66154,
+    "thread_sha256": "0a7d82f881c9226c3f4939f69b1b8626b4510b9005c733c683a1d1dbea50be96",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25175,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 161,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:59+00:00",
+    "elapsed": 13.049116207985207,
+    "answer": "33a2e9378145656b2ea76e60e995686d252b81656b6f4d34759c76fa384777cd"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:46+00:00",
+    "job": "S3183",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cd1ebefe3d8c4773a63a9448ca3ecd5e45e819d43a1c792c3ed76912611a2de5",
+    "deadline": 165,
+    "bytes": 66154,
+    "thread_sha256": "0a7d82f881c9226c3f4939f69b1b8626b4510b9005c733c683a1d1dbea50be96",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25175,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 161,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:59+00:00",
+    "elapsed": 13.049116207985207,
+    "answer": "33a2e9378145656b2ea76e60e995686d252b81656b6f4d34759c76fa384777cd"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3183",
+    "attempt": 1,
+    "at": "2026-12-30T11:16:59+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "bc3a07979842069ea4748c0e9c803c6f0cda5200a1f5409b7765b4a44d124771",
+    "review": "33a2e9378145656b2ea76e60e995686d252b81656b6f4d34759c76fa384777cd",
+    "reason": "Topic clear. Both captures support the source and standalone answers. The December Dashboard instructions and Uzbekistan `uz_tin` calculation-impact change are accurately distinguished from unchanged selection priorities, automatic display conditions, finalization restrictions and API requirements. The example placeholder edits establish no new requirement. All three quotes match their current line numbers. The reciprocal caption and destination are accurate. Independent review found no material omissions or conflicts, consistent with the local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "You can’t add, change, or remove account tax IDs after an invoice is finalized."
+      },
+      {
+        "line": 61,
+        "text": "Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**."
+      },
+      {
+        "line": 311,
+        "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |"
+      }
+    ],
+    "summary": "Stripe Invoicing lets you store up to 100 account tax IDs and display them alongside customer tax IDs in invoice and credit note PDF headers. Choose the account IDs before invoice finalization, after which you can’t add, change or remove them on that invoice.",
+    "details": "- In invoice settings, open **General** and find **Invoice tax information**. Use **Add to defaults** and **Save** to set a default. A **Default** badge confirms the selection. To replace an immutable saved ID, delete it and create another.\n- Explicit `account_tax_ids` take precedence over automatic display and then account defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice and the taxable-location display setting. Stripe selects IDs at finalization and uses head office IDs if none match the taxable location. The Dashboard Invoice Editor supports manual selection only.",
+    "change": "On November 7, 2026, the Dashboard instructions used **Tax** and **Set as default**. On December 29, 2026, they use **General** → **Invoice tax information** and **Add to defaults**, followed by **Save** and a **Default** badge (November lines 31–34, 60–68, December lines 31–34, 60–64). The Uzbekistan `uz_tin` calculation-impact entry changed from **No** to **Yes**. The unchanged footnote says Stripe Tax won’t apply tax when the ID is provided, in line with relevant laws (November lines 319–327, December lines 311–319).",
+    "locator": "Lines 19–64 cover managing IDs and defaults, 66–96 cover selection and finalization, 100–148 cover Accounts v2 and Customers v1 API examples, and 150–319 list regional types and calculation impact.",
+    "caption": "Stripe Invoicing guide to setting default account tax IDs and overriding them before invoice finalization.",
+    "definition": "",
+    "answers": [
+      "You can store up to 100 tax IDs on your Stripe account through the Dashboard or API. To replace a saved ID, delete it and create another because its country and ID are immutable. Account and customer IDs appear in invoice and credit note PDF headers (December 29, 2026, lines 11–40). Before finalization, you can select IDs manually in the Invoice Editor or through the API. Explicit `account_tax_ids` on an invoice, subscription, Payment Link or Checkout Session take priority over automatic display and account defaults. Automatic display requires the taxable-location setting and `automatic_tax[enabled]=true` on the invoice. It is unavailable in the Invoice Editor. At finalization Stripe uses matching taxable-location IDs or, if none match, head office IDs. You can no longer change the invoice’s account IDs afterward (lines 19, 68–96). For Accounts v2 and Customers v1, the API accepts a list of up to 100 saved Tax ID object IDs when creating invoices, subscriptions or subscription schedules. The invoice creation examples use `customer_account` and `customer` respectively (lines 100–148).",
+      "On November 7, 2026, Stripe directed Dashboard users to **Tax** and **Set as default**. On December 29, 2026, it directs them to **General** → **Invoice tax information** and **Add to defaults**, then **Save**. The row shows a **Default** badge (November lines 31–34, 60–68, December lines 31–34, 60–64). Uzbekistan `uz_tin` changed from **No** to **Yes** for calculation impact, while `uz_vat` remained **Yes**. Both captures say Stripe Tax won’t apply tax when an applicable ID is provided, in line with relevant laws. The captures establish no rollout date (November lines 319–327, December lines 311–319). Both retain saved-ID immutability, the finalization cutoff, manual priority, the automatic-tax prerequisite, the Invoice Editor exception and the head office fallback (November lines 19–23, 72–101, December lines 19–23, 68–96). Changes to the deletion and Accounts v2 example placeholders leave the API parameters and the requirement to pass up to 100 Tax ID object IDs as a list unchanged for Accounts v2 and Customers v1 creation requests that specify IDs (November lines 54, 110–156, December lines 54, 102–148)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:16:18+00:00",
+    "job": "S3183",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f551e3ccdfdb532429929c9949e810900de2144e1e372c6707a7596c88d09e82",
+    "deadline": 165,
+    "bytes": 58921,
+    "thread_sha256": "9a8c0bdd93a53ed5a91e268a9627ff5479e56376dcfab2339e353c9048948c4a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23316,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1009,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:45+00:00",
+    "elapsed": 26.91214633290656,
+    "answer": "05656667365476a0864cb54edc6130a22fb3f24f625b10eaea194ccdf39a4bd5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:16:18+00:00",
+    "job": "S3183",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f551e3ccdfdb532429929c9949e810900de2144e1e372c6707a7596c88d09e82",
+    "deadline": 165,
+    "bytes": 58921,
+    "thread_sha256": "9a8c0bdd93a53ed5a91e268a9627ff5479e56376dcfab2339e353c9048948c4a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23316,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1009,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:45+00:00",
+    "elapsed": 26.91214633290656,
+    "answer": "05656667365476a0864cb54edc6130a22fb3f24f625b10eaea194ccdf39a4bd5"
+  },
+  "source/approved.json": {
+    "job": "S3183",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3183",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe account tax IDs on invoices\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/taxes/account-tax-ids\"\nraw_files:\n  - \"stripe-invoicing-taxes-account-tax-ids-2026-12-29.md\"\n  - \"stripe-invoicing-taxes-account-tax-ids-2026-11-07.md\"\ntags: [stripe, invoicing, tax-ids]\n---\n\n## December 29, 2026 · Account tax IDs\n\nStripe Invoicing lets you store up to 100 account tax IDs and display them alongside customer tax IDs in invoice and credit note PDF headers. Choose the account IDs before invoice finalization, after which you can’t add, change or remove them on that invoice.\n\n- In invoice settings, open **General** and find **Invoice tax information**. Use **Add to defaults** and **Save** to set a default. A **Default** badge confirms the selection. To replace an immutable saved ID, delete it and create another.\n- Explicit `account_tax_ids` take precedence over automatic display and then account defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice and the taxable-location display setting. Stripe selects IDs at finalization and uses head office IDs if none match the taxable location. The Dashboard Invoice Editor supports manual selection only.\n\nOn November 7, 2026, the Dashboard instructions used **Tax** and **Set as default**. On December 29, 2026, they use **General** → **Invoice tax information** and **Add to defaults**, followed by **Save** and a **Default** badge (November lines 31–34, 60–68, December lines 31–34, 60–64). The Uzbekistan `uz_tin` calculation-impact entry changed from **No** to **Yes**. The unchanged footnote says Stripe Tax won’t apply tax when the ID is provided, in line with relevant laws (November lines 319–327, December lines 311–319).\n\nEvidence — [[raw/stripe-invoicing-taxes-account-tax-ids-2026-12-29|Account tax IDs, December 29]] · Lines 19–64 cover managing IDs and defaults, 66–96 cover selection and finalization, 100–148 cover Accounts v2 and Customers v1 API examples, and 150–319 list regional types and calculation impact.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Invoicing stores up to 100 account tax IDs. The invoice and credit note PDF header can show both the account's and the customer's IDs. An account tax ID's country and value are immutable after saving. To replace an ID, delete it and create another. Account tax IDs on a finalized invoice cannot be added, changed or removed (raw lines 7–40). See [[stripe-tax#Key Concepts|Stripe Tax concepts]] for related Tax ID context.\n\n## How invoices select account tax IDs\n\nStripe uses an explicit `account_tax_ids` override first, automatic tax ID display next when enabled, then the account defaults. The override may come from an invoice, subscription, Payment Link or Checkout Session. Automatic display uses the taxable location at finalization and falls back to the head office's IDs if no IDs match the taxable location. It requires `automatic_tax[enabled]=true` on the invoice and is configured in Invoice settings. The Dashboard Invoice Editor supports manual selection and does not support automatic tax ID display (raw lines 58–105). See [[source-stripe-invoicing-taxes|invoice taxes]] and [[source-stripe-invoicing-customize#Tax IDs, customer language and addresses|invoice customization]].\n\n## API scopes and type reference\n\nThe guide illustrates account Tax ID creation and deletion using top-level `/v1/tax_ids` routes. It uses Tax ID object IDs, up to 100 in the list, for account tax IDs on Invoice, Subscription and Subscription Schedule create and update routes, subject to the invoice finalization restriction. The v1 Invoice Create examples use `customer_account` for a customer-configured Account and `customer` for a Customer. See [[source-stripe-api-tax-ids#Customer-nested and top-level routes|Tax IDs API ownership routes]] (raw lines 36–56 and 106–156).\n\nThe capture includes a dated region and type matrix with a Stripe Tax calculation-impact column. Consult the exact row and its footnote for what Stripe describes. A linked Connect guide covers connected-account tax IDs separately (raw lines 158–331).\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-taxes-account-tax-ids-2026-12-29|December 29, 2026 · Account tax IDs]]\n\n- [[raw/stripe-invoicing-taxes-account-tax-ids-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "You can’t add, change, or remove account tax IDs after an invoice is finalized.",
+          "location": "L19"
+        },
+        {
+          "text": "Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**.",
+          "location": "L61"
+        },
+        {
+          "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |",
+          "location": "L311"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3183-route",
+            "target_path": "wiki/concepts/stripe-invoicing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-invoicing-taxes-account-tax-ids#December 29, 2026 · Account tax IDs|Account tax IDs]] — Stripe Invoicing guide to setting default account tax IDs and overriding them before invoice finalization.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-invoicing-taxes-account-tax-ids-2026-12-29.md",
+      "raw_sha256": "d92ce78017f06c5489607318aa7d2fe03ba1b983453211b081c1f9a44452a938",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "You can’t add, change, or remove account tax IDs after an invoice is finalized."
+        },
+        {
+          "line": 61,
+          "text": "Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**."
+        },
+        {
+          "line": 311,
+          "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |"
+        }
+      ],
+      "summary": "Stripe Invoicing lets you store up to 100 account tax IDs and display them alongside customer tax IDs in invoice and credit note PDF headers. Choose the account IDs before invoice finalization, after which you can’t add, change or remove them on that invoice.",
+      "details": "- In invoice settings, open **General** and find **Invoice tax information**. Use **Add to defaults** and **Save** to set a default. A **Default** badge confirms the selection. To replace an immutable saved ID, delete it and create another.\n- Explicit `account_tax_ids` take precedence over automatic display and then account defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice and the taxable-location display setting. Stripe selects IDs at finalization and uses head office IDs if none match the taxable location. The Dashboard Invoice Editor supports manual selection only.",
+      "change": "On November 7, 2026, the Dashboard instructions used **Tax** and **Set as default**. On December 29, 2026, they use **General** → **Invoice tax information** and **Add to defaults**, followed by **Save** and a **Default** badge (November lines 31–34, 60–68, December lines 31–34, 60–64). The Uzbekistan `uz_tin` calculation-impact entry changed from **No** to **Yes**. The unchanged footnote says Stripe Tax won’t apply tax when the ID is provided, in line with relevant laws (November lines 319–327, December lines 311–319).",
+      "locator": "Lines 19–64 cover managing IDs and defaults, 66–96 cover selection and finalization, 100–148 cover Accounts v2 and Customers v1 API examples, and 150–319 list regional types and calculation impact.",
+      "caption": "Stripe Invoicing guide to setting default account tax IDs and overriding them before invoice finalization.",
+      "definition": "",
+      "answers": [
+        "You can store up to 100 tax IDs on your Stripe account through the Dashboard or API. To replace a saved ID, delete it and create another because its country and ID are immutable. Account and customer IDs appear in invoice and credit note PDF headers (December 29, 2026, lines 11–40). Before finalization, you can select IDs manually in the Invoice Editor or through the API. Explicit `account_tax_ids` on an invoice, subscription, Payment Link or Checkout Session take priority over automatic display and account defaults. Automatic display requires the taxable-location setting and `automatic_tax[enabled]=true` on the invoice. It is unavailable in the Invoice Editor. At finalization Stripe uses matching taxable-location IDs or, if none match, head office IDs. You can no longer change the invoice’s account IDs afterward (lines 19, 68–96). For Accounts v2 and Customers v1, the API accepts a list of up to 100 saved Tax ID object IDs when creating invoices, subscriptions or subscription schedules. The invoice creation examples use `customer_account` and `customer` respectively (lines 100–148).",
+        "On November 7, 2026, Stripe directed Dashboard users to **Tax** and **Set as default**. On December 29, 2026, it directs them to **General** → **Invoice tax information** and **Add to defaults**, then **Save**. The row shows a **Default** badge (November lines 31–34, 60–68, December lines 31–34, 60–64). Uzbekistan `uz_tin` changed from **No** to **Yes** for calculation impact, while `uz_vat` remained **Yes**. Both captures say Stripe Tax won’t apply tax when an applicable ID is provided, in line with relevant laws. The captures establish no rollout date (November lines 319–327, December lines 311–319). Both retain saved-ID immutability, the finalization cutoff, manual priority, the automatic-tax prerequisite, the Invoice Editor exception and the head office fallback (November lines 19–23, 72–101, December lines 19–23, 68–96). Changes to the deletion and Accounts v2 example placeholders leave the API parameters and the requirement to pass up to 100 Tax ID object IDs as a list unchanged for Accounts v2 and Customers v1 creation requests that specify IDs (November lines 54, 110–156, December lines 54, 102–148)."
+      ]
+    },
+    "review": {
+      "job_id": "S3183",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. Both captures support the source and standalone answers. The December Dashboard instructions and Uzbekistan `uz_tin` calculation-impact change are accurately distinguished from unchanged selection priorities, automatic display conditions, finalization restrictions and API requirements. The example placeholder edits establish no new requirement. All three quotes match their current line numbers. The reciprocal caption and destination are accurate. Independent review found no material omissions or conflicts, consistent with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3183-route"
+      ]
+    },
+    "review_sha256": "33a2e9378145656b2ea76e60e995686d252b81656b6f4d34759c76fa384777cd",
+    "worker_sha256": "05656667365476a0864cb54edc6130a22fb3f24f625b10eaea194ccdf39a4bd5",
+    "baseline": "cdd8ef1192d56d0f6b3b26e9ddbcb4bebc7561e9d5b30584d194ea30e080c9cd"
+  }
+}

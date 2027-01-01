@@ -1,0 +1,75 @@
+{
+  "job_id": "crypto-onramp-fee-subsidization",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/crypto/onramp/fee-subsidization",
+  "raw_path": "raw/stripe-crypto-onramp-fee-subsidization-2026-11-07.md",
+  "raw_sha256": "10184c66faf8f49106cfafa57824f42147e00badf4a5a974d02f91c90b613a1b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 51
+    },
+    {
+      "start": 52,
+      "end": 102
+    },
+    {
+      "start": 103,
+      "end": 153
+    }
+  ],
+  "quotes": [
+    {
+      "text": "There’s no partial subsidy.",
+      "location": "raw/stripe-crypto-onramp-fee-subsidization-2026-11-07.md:11"
+    },
+    {
+      "text": "Fee subsidization and revenue share are mutually exclusive.",
+      "location": "raw/stripe-crypto-onramp-fee-subsidization-2026-11-07.md:21"
+    },
+    {
+      "text": "requests on a general availability version don’t recognize it.",
+      "location": "raw/stripe-crypto-onramp-fee-subsidization-2026-11-07.md:25"
+    },
+    {
+      "text": "The session’s `subsidy` properties retain the original subsidized amounts and don’t reflect these reversals.",
+      "location": "raw/stripe-crypto-onramp-fee-subsidization-2026-11-07.md:76"
+    },
+    {
+      "text": "This reporting delay starts when the fee is applied to your balance, not when the onramp session completes.",
+      "location": "raw/stripe-crypto-onramp-fee-subsidization-2026-11-07.md:147"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1015-1021",
+      "finding": "Onramp and headless Crypto contains quote and session routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "lines 66-73 and 89-106",
+      "finding": "Quotes API and headless mode routes cover adjacent response and integration scope without the subsidy reconciliation contract."
+    }
+  ],
+  "findings": [
+    "US-only binary fee subsidy requires access, exact headless and merchant inputs, preview version and no active nonzero partner fee. Consumer payment is default (raw lines 9-57).",
+    "The merchant pays the fee on aggregated completion; a later refund reverses billing while historical Session subsidy amounts remain unchanged (raw lines 72-80).",
+    "Quote fees are estimate-only; reconcile completed session subsidy and reporting data, with conditional field presence and distinct ledger/report timings (raw lines 78-153)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Adds durable preview/gating, billing/refund timing and reconciliation rules spanning headless quote and session APIs and reporting.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-crypto-onramp-fee-subsidization.md and link from wiki/concepts/stripe-crypto-onramp.md ## Embedded Components (Headless) Mode and ## Quotes API, plus wiki/stripe-index.md #### Onramp and headless Crypto.",
+  "uncertainties": [
+    "No observed fee, balance or access outcome. Typical 36 hours and available-within-96-hours reporting have different reference points; quote amount is not billed (raw lines 123-147)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/crypto/onramp/fee-subsidization documents fully merchant-paid onramp network and transaction fees for selected headless sessions, with US user scope, account access and no active revenue share with a nonzero partner fee. By default consumers pay. Set `fee_responsibility=merchant` and explicitly `ui_mode=headless` on session creation and the quote request. Missing headless causes 400 `crypto_onramp_fee_subsidy_unavailable`; inspect the message. Use a private-preview SDK or preview API version as direct GA does not recognize the parameter; fixtures pin `2026-10-28.preview;crypto_onramp_beta=v2` (raw lines 9-57). Sandbox checks total equals the source amount and `fees.subsidy` exists. Conditional choice is the app’s per-session decision and qualifies the whole fee. Stripe charges the merchant’s balance in aggregate after completion and reverses the billed fee after later refund, while session subsidy fields remain historical (raw lines 59-80). Read per-network `fees.subsidy` for a quote and `transaction_details.fees.subsidy` for session details after fees exist. Compare the completed session `original_fee` and `total_fee_after_subsidization` with aggregated fees, using All Fees to itemize. Quote amounts are estimates. Aggregation typically appears within 36 hours; Balance Summary's final day data follows its noon-next-day coverage, and All Fees data is available within 96 hours of balance impact. The guide supplies no observed settlement evidence (raw lines 78-153).",
+    "Q2": "Use source_required for https://docs.stripe.com/crypto/onramp/fee-subsidization. Create a dated fee subsidization source linked from `Embedded Components (Headless) Mode` and `Quotes API` in `wiki/concepts/stripe-crypto-onramp.md` and `Onramp and headless Crypto` in `wiki/stripe-index.md`. Current quote/session guides leave a gap for binary fee ownership, preview headless gating, no nonzero revenue share, and ledger-versus-historical-session after refund (raw lines 9-57, 72-123). The separate fee-report and list operation links offer navigation (raw lines 125-153). Preserve US and account eligibility, explicit per-request headless, preview header, conditional subsidy readback, and timing measured from the distinct transaction, balance impact and reporting day boundaries (raw lines 13-49, 78-80, 133-153)."
+  }
+}

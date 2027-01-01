@@ -1,0 +1,51 @@
+--- wiki/sources/source-stripe-payouts.md
++++ wiki/sources/source-stripe-payouts.md
+@@ -6,6 +6,9 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payouts"
+ raw_files:
++  - "stripe-changelog-basil-2025-07-30-balance-settings-delay-days-rename-2026-11-07.md"
++  - "stripe-changelog-basil-2025-07-30-payout-schedule-customization-on-balance-settings-2026-11-07.md"
++  - "stripe-changelog-clover-2025-09-30-balance-settings-ga-2026-11-07.md"
+   - "stripe-changelog-basil-2025-06-30-flexible-schedules-payouts-2026-11-07.md"
+   - "stripe-api-payouts-cancel-2026-11-07.md"
+   - "stripe-api-payouts-reverse-2026-11-07.md"
+@@ -35,6 +38,28 @@
+ The `2025-06-30.basil` changelog adds multiple scheduled payout days under the Accounts v1 field `settings.payouts.schedule`. Use `monthly_payout_days` when `interval=monthly` and `weekly_payout_days` when `interval=weekly`. The weekly prose link ends in the `monthly_payout_days` anchor. The prose label and REST row identify the distinct weekly field. The REST labels cover Account Create and Update inputs and [[source-stripe-api-accounts-object#Summary|Account object readback]]; all three links target the same object schedule anchor. (June raw lines 7–24.)
+ 
+ The direct REST upgrade header was `Stripe-Version: 2025-06-30.basil`. The note gives no list of allowed values, account-specific availability rules, or validation behavior. It describes scheduling, without establishing settlement timing or receipt at the bank. (June raw lines 66–75.)
++
++### July 2025 preview Balance Settings settlement timing rename
++
++The July 30, 2025 changelog tells Accounts v2 public-preview participants using `2025-07-30.preview` or later to replace `delay_days` with `delay_days_override` when requesting custom settlement timing in Balance Settings. Stripe uses the platform's request to determine how long to hold charge funds before availability. If the platform omits the override, Stripe applies default settlement timing. Payout scheduling has a separate contract. (Changelog raw lines 9–21.)
++
++The REST table removes `settlement_timing.delay_days` and adds `settlement_timing.delay_days_override` on Balance Settings Update. The prose calls the older name top-level and mentions creating or updating settings. The table identifies only the nested Update request path. The REST upgrade header is `Stripe-Version: 2025-07-30.preview`. SDK tables show the binding rename for Ruby, Python, Java, Node.js, Go and .NET. PHP lists no binding change, separately from the package upgrade guidance. (Changelog raw lines 25–76, 80–87 and 113–120.)
++
++See the [[source-stripe-api-balance-balance-object#Related raw API references|Balance Settings reference route]] and [[source-stripe-api-changelog#Named release families and preview companions|dated release navigation]].
++
++### July 2025 preview Balance Settings payout schedule
++
++The July 30, 2025 changelog tells [[stripe-accounts-v2#Accounts and configurations|Accounts v2]] public-preview users adopting `2025-07-30.preview` or later to configure multiple weekly or monthly payout days via `payouts.schedule`. The REST table removes `weekly_anchor` and `monthly_anchor` and adds `weekly_payout_days` and `monthly_payout_days` on Balance Settings Update and the object. Use these spellings from the Impact section and REST table. Earlier prose also prints `weekly_payouts_days` and `monthly_payouts_days`, and the introductory API link points to June preview. The direct upgrade header is `Stripe-Version: 2025-07-30.preview`. (Changelog raw lines 9–30 and 80–87.)
++
++The SDK tables identify their own request and object bindings. PHP lists no binding change, separately from the PHP preview package upgrade. This schedule change supplies no input-value bounds, settlement timing or bank-arrival result. The June Accounts v1 schedule release above has a separate request path. See the [[source-stripe-api-changelog#Named release families and preview companions|release archive]] for navigation. (Changelog raw lines 32–76 and 113–120.)
++
++### September 2025 Clover Balance Settings launch
++
++The September 30, 2025 Clover release makes Balance Settings Retrieve and Update available to Stripe platforms for connected accounts. Under `payments`, `debit_negative_balances` controls whether Stripe attempts to recover negative balances from an attached bank account. `payouts.minimum_balance_by_currency` holds back the specified amount per currency after automatic payouts. `payouts.schedule` sets the frequency and days, `payouts.statement_descriptor` sets the bank statement text, and `settlement_timing` controls when pending funds become available. See [[source-stripe-payouts-minimum-balance#Platforms and connected accounts|minimum balances for automatic payouts]] for the related funds-retention workflow. See [[source-stripe-payouts-minimum-balance#September 2025 preview per-currency payout minimums]] for the separately versioned per-currency payout minimums preview and its Update and object coverage.
++
++Compared with earlier previews, submitting an empty `payments.settlement_timing.delay_days_override` on Update resets `delay_days` to the lowest default available for that account. The REST change table marks the input as an emptyable integer and adds `delay_days_override` to the Balance Settings object. The reset prose links to a preview `delay_days` anchor, and the object field’s change-table link also uses preview. The launch and direct API upgrade pin `Stripe-Version: 2025-09-30.clover`.
++
++Stripe recommends Balance Settings for Accounts v1 and v2. An Accounts v1 platform already using the legacy `settings.payouts` hash described above can continue using it. The note gives no account-specific delay values, payout eligibility, or bank receipt timing.
+ 
+ ## Same-day manual payouts
+ 
+@@ -103,6 +128,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-07-30-balance-settings-delay-days-rename-2026-11-07|July 30, 2025 preview Balance Settings settlement timing rename]]
++- [[raw/stripe-changelog-basil-2025-07-30-payout-schedule-customization-on-balance-settings-2026-11-07|July 30, 2025 preview Balance Settings payout schedule changelog]]
++- [[raw/stripe-changelog-clover-2025-09-30-balance-settings-ga-2026-11-07|September 30, 2025 Clover Balance Settings launch changelog]]
+ - [[raw/stripe-changelog-basil-2025-06-30-flexible-schedules-payouts-2026-11-07|June 30, 2025 Basil flexible payout schedules changelog]]
+ - [[raw/stripe-api-payouts-cancel-2026-11-07|Cancel a payout API, 2026-11-07]]
+ - [[raw/stripe-api-payouts-reverse-2026-11-07|Reverse a payout API, 2026-11-07]]

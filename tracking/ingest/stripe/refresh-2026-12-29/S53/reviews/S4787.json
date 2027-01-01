@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4787",
+    "stage": "source",
+    "raw_sha256": "21fd15ad2bf96c9d01b220b6c54d3c1c823ec4a92a5bbc9d3d18dced860330eb",
+    "result_sha256": "6206fe3f0ce4f3efad12adfa78e56b104ac3dcc41e6741d293a32f4d8593a28c",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4787",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-build-an-integration.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/build-an-integration",
+    "raw_path": "raw/stripe-treasury-connect-build-an-integration-2026-12-29.md",
+    "raw_sha256": "21fd15ad2bf96c9d01b220b6c54d3c1c823ec4a92a5bbc9d3d18dced860330eb",
+    "concept": "stripe-treasury-for-platforms",
+    "source_baseline": "0260fc70a95fcea88256cf87abe7363e50dfc43574481246db1a69e3b5d0307b",
+    "concept_baseline": "0327913b00f801c6f5de904a6556165f81e1744174c3a40b01ae17c2f83233f0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4787",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Build an integration with Treasury for platforms\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/build-an-integration\"\nraw_files:\n  - \"stripe-treasury-connect-build-an-integration-2026-12-29.md\"\n  - \"stripe-treasury-connect-build-an-integration-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Build an integration with Treasury for platforms\n\nStripe’s v2 preview guide shows Connect platforms how to onboard a connected account, simulate funding its financial account and pay a third party’s bank account in a Treasury for platforms sandbox. The platform must collect requirements and the connected account must have no Stripe-hosted dashboard.\n\n- Use the platform API key for account updates. Put the account being updated in `/v2/core/accounts/{id}`. Omit `Stripe-Context` for a direct connected account. For a recipient, use its owning connected account ID as context for creation, updates and Account Links, with the recipient ID in the link’s `account` parameter (L229–237, L476–484, L546–550).\n- Use the connected account ID followed by `/` and the recipient ID as `Stripe-Context` for `OutboundSetupIntent` creation and payout method listing. Use only the connected account ID for the outbound payment. The guide also describes onboarding attaching a bank payout method for recurring payouts without explaining when separate setup is needed (L552–560, L591–618).\n\n> [!warning] Contradiction\n> The instructions direct funds from the connected account’s financial account to the recipient’s bank account. The example `description` instead names a platform financial account and a connected account financial account. The response shows USD `value` fields of 1000 debited and 780 credited without explaining the difference (L604–625, L642–649, L665–671).\n\nOn November 7, 2026, Stripe said to update the connected account and follow the same onboarding process for recipients (L229–237, L547–549). On December 29, 2026, it specified the platform API key, the update path and distinct request contexts for direct connected accounts, recipients and recipient Account Links (L229–237, L546–550). Initial connected account creation and payout method listing examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Payout method setup and outbound payment creation retained `2026-06-24.preview` and their respective contexts (November L553–559, L603–609, December L554–560, L604–610).\n\nEvidence — [[raw/stripe-treasury-connect-build-an-integration-2026-12-29|Build an integration with Treasury for platforms, December 29]] · Create a connected account L13–27, Onboard the connected account L229–237, financial address and funding L307–317, L395–434, Onboard the recipient L546–550, payout setup and payment L552–560, L591–625, L642–677.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide walked Connect platforms through a Treasury for platforms sandbox integration using v2 preview APIs. It covered onboarding a connected account, creating and funding its financial account, and paying a third-party recipient through a bank payout method (L5–L22, L229–L249, L398–L426, L477–L485, L590–L624).\n\n## Key takeaways and detail locators\n\n- The guide required a sandbox with Treasury for platforms access, a connected account without a Stripe-hosted dashboard, and platform responsibility for collecting requirements. It also allowed a v1 Account to be specified in a v2 endpoint. The platform could collect information through its own form and update the account or send an account onboarding link for a Stripe-hosted interface (L13–L22, L229–L237).\n- `money_manager` covered financial accounts and addresses, `merchant` covered card payments, and `recipient` covered receiving v1 transfers from the platform. The initial example applied only `merchant` and `money_manager`. Its requested money management capabilities were restricted because requirements were past due (L15–L18, L110–L130, L132–L214).\n- The examples used `2026-10-28.preview` for initial connected account creation and payout method listing. They used `2026-06-24.preview` for financial account and address creation, simulated funding, balance retrieval, recipient creation, payout method setup and outbound payment creation (L24–L30, L243–L254, L310–L318, L402–L413, L428–L432, L481–L486, L555–L569, L596–L609).\n- The guide used the connected account ID as `Stripe-Context` to create a USD storage financial account. It directed platforms to match the financial address type to the account country for incoming funds or third-party outbound payments. The examples showed US routing details in USD, a UK sort code in GBP and an EU IBAN in EUR (L239–L258, L308–L342, L346–L394).\n- The guide instructed platforms to wait for an address to become `active` before retrieving and sharing bank details. The UK and EU examples nevertheless displayed credentials while `pending` (L346–L396).\n- The sandbox test helper simulated an incoming ACH credit. Live funding was described separately as using an external bank account. The simulation returned `accepted` and created a `ReceivedCredit`. The guide directed platforms to retrieve the financial account to verify receipt, illustrating an available balance increase from 78 USD to 328 USD (L398–L446).\n- For a third-party payout, the guide created a separate recipient-configured v2 Account, requested local bank account capability and used the connected account onboarding process. Both `OutboundSetupIntent` creation and payout method listing used a `Stripe-Context` path consisting of the connected account ID followed by the recipient ID, separated by `/` (L477–L514, L547–L569, L590–L600).\n- The guide described explicit payout method creation through an `OutboundSetupIntent` and also said onboarding attached a bank payout method for recurring payouts. It did not explain when each applied (L551–L594).\n- The outbound payment request used only the connected account ID in `Stripe-Context` and specified its financial account as the source and the recipient and payout method as the destination. The sandbox response showed `posted` with a pending trace ID. The webhook section linked to financial account events without giving event-specific handling instructions (L603–L623, L655–L676, L682–L684).\n\n> [!warning] Contradiction\n> The payment instructions described a payout from the connected account’s financial account to a recipient’s bank account, while the example description named a platform financial account as the source and a connected account financial account as the destination. The response also showed USD values of 1000 debited and 780 credited without explaining the difference (L603–L624, L641–L648, L664–L670).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-build-an-integration-2026-12-29|December 29, 2026 · Build an integration with Treasury for platforms]]\n\n- [[raw/stripe-treasury-connect-build-an-integration-2026-11-07|treasury/connect/build-an-integration · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "For your platform’s direct connected accounts, specify the connected account ID as `{id}` in `/v2/core/accounts/{id}` and omit the `Stripe-Context` header.",
+        "location": "L235"
+      },
+      {
+        "text": "When updating the recipient, specify the recipient account ID as `{id}` in `/v2/core/accounts/{id}`, not as the `Stripe-Context` header value.",
+        "location": "L548"
+      },
+      {
+        "text": "To create an Account Link for the recipient, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}` and the `account` parameter to `{{RECIPIENT_ACCOUNT_ID}}`.",
+        "location": "L550"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4787-route",
+          "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-build-an-integration#December 29, 2026 · Build an integration with Treasury for platforms|Build an integration with Treasury for platforms]] — Stripe Treasury for platforms v2 preview sandbox guide to connected account and recipient request contexts, simulated funding and third-party bank payouts.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-build-an-integration-2026-12-29.md",
+    "raw_sha256": "21fd15ad2bf96c9d01b220b6c54d3c1c823ec4a92a5bbc9d3d18dced860330eb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4787",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The current chapter overstates the platform’s collection obligation. December L22 requires responsibility for requirements collection, while L237 permits a Stripe-hosted onboarding link. Both standalone answers preserve this distinction. The dated request contexts, example versions, payment discrepancies, three exact quotes and reciprocal route are supported by the supplied captures. Local checks reported no findings.",
+    "required_changes": [
+      "In the December 29 chapter, replace “The platform must collect requirements” with “The platform must be responsible for requirements collection” to preserve the Stripe-hosted onboarding option documented at L237."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4787-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:18:56+00:00",
+    "job": "S4787",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7c823e765eea8a6b349b2a0cd95a65e398916af07febcc85e1cb5ccb431479a4",
+    "deadline": 165,
+    "bytes": 64672,
+    "thread_sha256": "33f1d0d63864148f746ba100c42aeb61c3fb259b7cd970701e725221b36f65c5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24585,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 219,
+      "reasoning_output_tokens": 29
+    },
+    "end": "2026-12-29T13:19:16+00:00",
+    "elapsed": 20.243830374907702,
+    "answer": "e90c9e8300fd9f7c99446b8efd71a05f2bdc1ed7f5508e239abdefe30283591f"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:18:56+00:00",
+    "job": "S4787",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7c823e765eea8a6b349b2a0cd95a65e398916af07febcc85e1cb5ccb431479a4",
+    "deadline": 165,
+    "bytes": 64672,
+    "thread_sha256": "33f1d0d63864148f746ba100c42aeb61c3fb259b7cd970701e725221b36f65c5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24585,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 219,
+      "reasoning_output_tokens": 29
+    },
+    "end": "2026-12-29T13:19:16+00:00",
+    "elapsed": 20.243830374907702,
+    "answer": "e90c9e8300fd9f7c99446b8efd71a05f2bdc1ed7f5508e239abdefe30283591f"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 235,
+        "text": "For your platform’s direct connected accounts, specify the connected account ID as `{id}` in `/v2/core/accounts/{id}` and omit the `Stripe-Context` header."
+      },
+      {
+        "line": 548,
+        "text": "When updating the recipient, specify the recipient account ID as `{id}` in `/v2/core/accounts/{id}`, not as the `Stripe-Context` header value."
+      },
+      {
+        "line": 550,
+        "text": "To create an Account Link for the recipient, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}` and the `account` parameter to `{{RECIPIENT_ACCOUNT_ID}}`."
+      }
+    ],
+    "summary": "Stripe’s v2 preview guide shows Connect platforms how to onboard a connected account, simulate funding its financial account and pay a third party’s bank account in a Treasury for platforms sandbox. The platform must collect requirements and the connected account must have no Stripe-hosted dashboard.",
+    "details": "- Use the platform API key for account updates. Put the account being updated in `/v2/core/accounts/{id}`. Omit `Stripe-Context` for a direct connected account. For a recipient, use its owning connected account ID as context for creation, updates and Account Links, with the recipient ID in the link’s `account` parameter (L229–237, L476–484, L546–550).\n- Use the connected account ID followed by `/` and the recipient ID as `Stripe-Context` for `OutboundSetupIntent` creation and payout method listing. Use only the connected account ID for the outbound payment. The guide also describes onboarding attaching a bank payout method for recurring payouts without explaining when separate setup is needed (L552–560, L591–618).\n\n> [!warning] Contradiction\n> The instructions direct funds from the connected account’s financial account to the recipient’s bank account. The example `description` instead names a platform financial account and a connected account financial account. The response shows USD `value` fields of 1000 debited and 780 credited without explaining the difference (L604–625, L642–649, L665–671).",
+    "change": "On November 7, 2026, Stripe said to update the connected account and follow the same onboarding process for recipients (L229–237, L547–549). On December 29, 2026, it specified the platform API key, the update path and distinct request contexts for direct connected accounts, recipients and recipient Account Links (L229–237, L546–550). Initial connected account creation and payout method listing examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Payout method setup and outbound payment creation retained `2026-06-24.preview` and their respective contexts (November L553–559, L603–609, December L554–560, L604–610).",
+    "locator": "Create a connected account L13–27, Onboard the connected account L229–237, financial address and funding L307–317, L395–434, Onboard the recipient L546–550, payout setup and payment L552–560, L591–625, L642–677.",
+    "caption": "Stripe Treasury for platforms v2 preview sandbox guide to connected account and recipient request contexts, simulated funding and third-party bank payouts.",
+    "definition": "",
+    "answers": [
+      "In Stripe’s December 29, 2026 v2 preview guide, a Connect platform needs a Treasury-enabled sandbox, responsibility for requirements collection and a connected account without a Stripe-hosted dashboard. A v1 Account can also be specified in a v2 endpoint. The example requests `money_manager` capabilities that initially show `restricted` because requirements are past due (L13–22, L110–130). Use the platform API key and put the direct connected account ID in `/v2/core/accounts/{id}` without `Stripe-Context`, or send an onboarding link (L229–237). Create the financial account in connected account context, match the address type to its country and wait for `active` before retrieving and sharing bank details, even though the UK and EU samples show credentials while `pending`. Simulate an ACH credit and retrieve the financial account to verify receipt (L241–254, L307–317, L345–395, L397–434). Create a separate recipient with local bank capability requested. For recipient updates use the platform key, the recipient ID in the path and the owning connected account ID in `Stripe-Context`. For recipient Account Links use that same context and set `account` to the recipient ID (L476–513, L546–550). Use both IDs in connected account/recipient order for payout method setup and listing, then only the connected account ID for payment from its financial account to the recipient’s bank. The example description conflicts with this route and its USD debit and credit values differ. The sandbox example shows `posted` with a pending trace ID (L554–560, L593–625, L642–677).",
+      "On November 7, 2026, Stripe’s Treasury for platforms sandbox guide told platforms to update the connected account and onboard recipients similarly, leaving the update contexts unspecified (L229–237, L547–549). On December 29, 2026, it explicitly used the platform API key and the updated account’s ID in `/v2/core/accounts/{id}`. Direct connected account updates omit `Stripe-Context`. Recipient creation and updates use the owning connected account ID as context, as do recipient Account Links with the recipient ID in `account` (L229–237, L546–550). The connected account creation and payout method listing examples changed from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Both captures use connected account/recipient context for payout method setup and listing, then connected account context alone for outbound payment. Setup and payment creation examples still use `2026-06-24.preview` (November L553–559, L594–609, December L554–560, L595–610). These are documentation and example changes, with no stated change to runtime behavior."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:17:54+00:00",
+    "job": "S4787",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e42bb7760e2b97bd9c653ac06377dfd3eafb1bc0707a278b42d3b1aa54352f25",
+    "deadline": 165,
+    "bytes": 56091,
+    "thread_sha256": "bcbb1ac8812f7f47b74501e3703a88bedc1829757d32f9f91dd7b39b6a269f48",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22452,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1301,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:18:43+00:00",
+    "elapsed": 49.06780729116872,
+    "answer": "3c9f305e7e6881f0eaa927dea249237c5dc66b0abbdc2e34679288d53646fe33"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:17:54+00:00",
+    "job": "S4787",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e42bb7760e2b97bd9c653ac06377dfd3eafb1bc0707a278b42d3b1aa54352f25",
+    "deadline": 165,
+    "bytes": 56091,
+    "thread_sha256": "bcbb1ac8812f7f47b74501e3703a88bedc1829757d32f9f91dd7b39b6a269f48",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22452,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1301,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:18:43+00:00",
+    "elapsed": 49.06780729116872,
+    "answer": "3c9f305e7e6881f0eaa927dea249237c5dc66b0abbdc2e34679288d53646fe33"
+  },
+  "source/2/checks.json": {
+    "job": "S4787",
+    "stage": "source",
+    "raw_sha256": "21fd15ad2bf96c9d01b220b6c54d3c1c823ec4a92a5bbc9d3d18dced860330eb",
+    "result_sha256": "90efb742f319d75ed49b8b505dfb81978a380e8b76518619327381dd1fcd60c6",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4787",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-build-an-integration.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/build-an-integration",
+    "raw_path": "raw/stripe-treasury-connect-build-an-integration-2026-12-29.md",
+    "raw_sha256": "21fd15ad2bf96c9d01b220b6c54d3c1c823ec4a92a5bbc9d3d18dced860330eb",
+    "concept": "stripe-treasury-for-platforms",
+    "source_baseline": "0260fc70a95fcea88256cf87abe7363e50dfc43574481246db1a69e3b5d0307b",
+    "concept_baseline": "0327913b00f801c6f5de904a6556165f81e1744174c3a40b01ae17c2f83233f0"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4787",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Build an integration with Treasury for platforms\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/build-an-integration\"\nraw_files:\n  - \"stripe-treasury-connect-build-an-integration-2026-12-29.md\"\n  - \"stripe-treasury-connect-build-an-integration-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Build an integration with Treasury for platforms\n\nStripe’s v2 preview guide shows Connect platforms how to onboard a connected account, simulate funding its financial account and pay a third party’s bank account in a Treasury for platforms sandbox. The platform must be responsible for requirements collection and the connected account must have no Stripe-hosted dashboard.\n\n- Use the platform API key for account updates. Put the account being updated in `/v2/core/accounts/{id}`. Omit `Stripe-Context` for a direct connected account. For a recipient, use its owning connected account ID as context for creation, updates and Account Links, with the recipient ID in the link’s `account` parameter (L229–237, L476–484, L546–550).\n- Use the connected account ID followed by `/` and the recipient ID as `Stripe-Context` for `OutboundSetupIntent` creation and payout method listing. Use only the connected account ID for the outbound payment. The guide also describes onboarding attaching a bank payout method for recurring payouts without explaining when separate setup is needed (L552–560, L591–618).\n\n> [!warning] Contradiction\n> The instructions direct funds from the connected account’s financial account to the recipient’s bank account. The example `description` instead names a platform financial account and a connected account financial account. The response shows USD `value` fields of 1000 debited and 780 credited without explaining the difference (L604–625, L642–649, L665–671).\n\nOn November 7, 2026, Stripe said to update the connected account and follow the same onboarding process for recipients (L229–237, L547–549). On December 29, 2026, it specified the platform API key, the update path and distinct request contexts for direct connected accounts, recipients and recipient Account Links (L229–237, L546–550). Initial connected account creation and payout method listing examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Payout method setup and outbound payment creation retained `2026-06-24.preview` and their respective contexts (November L553–559, L603–609, December L554–560, L604–610).\n\nEvidence — [[raw/stripe-treasury-connect-build-an-integration-2026-12-29|Build an integration with Treasury for platforms, December 29]] · Create a connected account L13–27, Onboard the connected account L229–237, financial address and funding L307–317, L395–434, Onboard the recipient L546–550, payout setup and payment L552–560, L591–625, L642–677.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide walked Connect platforms through a Treasury for platforms sandbox integration using v2 preview APIs. It covered onboarding a connected account, creating and funding its financial account, and paying a third-party recipient through a bank payout method (L5–L22, L229–L249, L398–L426, L477–L485, L590–L624).\n\n## Key takeaways and detail locators\n\n- The guide required a sandbox with Treasury for platforms access, a connected account without a Stripe-hosted dashboard, and platform responsibility for collecting requirements. It also allowed a v1 Account to be specified in a v2 endpoint. The platform could collect information through its own form and update the account or send an account onboarding link for a Stripe-hosted interface (L13–L22, L229–L237).\n- `money_manager` covered financial accounts and addresses, `merchant` covered card payments, and `recipient` covered receiving v1 transfers from the platform. The initial example applied only `merchant` and `money_manager`. Its requested money management capabilities were restricted because requirements were past due (L15–L18, L110–L130, L132–L214).\n- The examples used `2026-10-28.preview` for initial connected account creation and payout method listing. They used `2026-06-24.preview` for financial account and address creation, simulated funding, balance retrieval, recipient creation, payout method setup and outbound payment creation (L24–L30, L243–L254, L310–L318, L402–L413, L428–L432, L481–L486, L555–L569, L596–L609).\n- The guide used the connected account ID as `Stripe-Context` to create a USD storage financial account. It directed platforms to match the financial address type to the account country for incoming funds or third-party outbound payments. The examples showed US routing details in USD, a UK sort code in GBP and an EU IBAN in EUR (L239–L258, L308–L342, L346–L394).\n- The guide instructed platforms to wait for an address to become `active` before retrieving and sharing bank details. The UK and EU examples nevertheless displayed credentials while `pending` (L346–L396).\n- The sandbox test helper simulated an incoming ACH credit. Live funding was described separately as using an external bank account. The simulation returned `accepted` and created a `ReceivedCredit`. The guide directed platforms to retrieve the financial account to verify receipt, illustrating an available balance increase from 78 USD to 328 USD (L398–L446).\n- For a third-party payout, the guide created a separate recipient-configured v2 Account, requested local bank account capability and used the connected account onboarding process. Both `OutboundSetupIntent` creation and payout method listing used a `Stripe-Context` path consisting of the connected account ID followed by the recipient ID, separated by `/` (L477–L514, L547–L569, L590–L600).\n- The guide described explicit payout method creation through an `OutboundSetupIntent` and also said onboarding attached a bank payout method for recurring payouts. It did not explain when each applied (L551–L594).\n- The outbound payment request used only the connected account ID in `Stripe-Context` and specified its financial account as the source and the recipient and payout method as the destination. The sandbox response showed `posted` with a pending trace ID. The webhook section linked to financial account events without giving event-specific handling instructions (L603–L623, L655–L676, L682–L684).\n\n> [!warning] Contradiction\n> The payment instructions described a payout from the connected account’s financial account to a recipient’s bank account, while the example description named a platform financial account as the source and a connected account financial account as the destination. The response also showed USD values of 1000 debited and 780 credited without explaining the difference (L603–L624, L641–L648, L664–L670).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-build-an-integration-2026-12-29|December 29, 2026 · Build an integration with Treasury for platforms]]\n\n- [[raw/stripe-treasury-connect-build-an-integration-2026-11-07|treasury/connect/build-an-integration · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "For your platform’s direct connected accounts, specify the connected account ID as `{id}` in `/v2/core/accounts/{id}` and omit the `Stripe-Context` header.",
+        "location": "L235"
+      },
+      {
+        "text": "When updating the recipient, specify the recipient account ID as `{id}` in `/v2/core/accounts/{id}`, not as the `Stripe-Context` header value.",
+        "location": "L548"
+      },
+      {
+        "text": "To create an Account Link for the recipient, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}` and the `account` parameter to `{{RECIPIENT_ACCOUNT_ID}}`.",
+        "location": "L550"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4787-route",
+          "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-build-an-integration#December 29, 2026 · Build an integration with Treasury for platforms|Build an integration with Treasury for platforms]] — Stripe Treasury for platforms v2 preview sandbox guide to connected account and recipient request contexts, simulated funding and third-party bank payouts.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-build-an-integration-2026-12-29.md",
+    "raw_sha256": "21fd15ad2bf96c9d01b220b6c54d3c1c823ec4a92a5bbc9d3d18dced860330eb",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4787",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. December clarifies platform credentials, account update paths and recipient request contexts. The comparison correctly distinguishes changed preview examples from unchanged payout contexts and makes no runtime inference. The sandbox prerequisites, capability restrictions, funding verification and payout discrepancies are accurately represented. All three quotes match their current line numbers, and the reciprocal route identifies the correct guide and dated heading. No material issues were found.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4787-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:21:34+00:00",
+    "job": "S4787",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "bf6d228ec9836c4b351da8774b7036d6ad39c9e0222984ec8fc1ba2284976967",
+    "deadline": 165,
+    "bytes": 64694,
+    "thread_sha256": "c23bdffe2e88b55d958c4ece944e3767ab05daa5dd4fad3e852eeb0135d9dae3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24584,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:51+00:00",
+    "elapsed": 16.908812708919868,
+    "answer": "4df31e5e56af5aa691e69407636766cbc372aa11aad337910b1374842449b718"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:21:34+00:00",
+    "job": "S4787",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "bf6d228ec9836c4b351da8774b7036d6ad39c9e0222984ec8fc1ba2284976967",
+    "deadline": 165,
+    "bytes": 64694,
+    "thread_sha256": "c23bdffe2e88b55d958c4ece944e3767ab05daa5dd4fad3e852eeb0135d9dae3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24584,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:51+00:00",
+    "elapsed": 16.908812708919868,
+    "answer": "4df31e5e56af5aa691e69407636766cbc372aa11aad337910b1374842449b718"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 235,
+        "text": "For your platform’s direct connected accounts, specify the connected account ID as `{id}` in `/v2/core/accounts/{id}` and omit the `Stripe-Context` header."
+      },
+      {
+        "line": 548,
+        "text": "When updating the recipient, specify the recipient account ID as `{id}` in `/v2/core/accounts/{id}`, not as the `Stripe-Context` header value."
+      },
+      {
+        "line": 550,
+        "text": "To create an Account Link for the recipient, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}` and the `account` parameter to `{{RECIPIENT_ACCOUNT_ID}}`."
+      }
+    ],
+    "summary": "Stripe’s v2 preview guide shows Connect platforms how to onboard a connected account, simulate funding its financial account and pay a third party’s bank account in a Treasury for platforms sandbox. The platform must be responsible for requirements collection and the connected account must have no Stripe-hosted dashboard.",
+    "details": "- Use the platform API key for account updates. Put the account being updated in `/v2/core/accounts/{id}`. Omit `Stripe-Context` for a direct connected account. For a recipient, use its owning connected account ID as context for creation, updates and Account Links, with the recipient ID in the link’s `account` parameter (L229–237, L476–484, L546–550).\n- Use the connected account ID followed by `/` and the recipient ID as `Stripe-Context` for `OutboundSetupIntent` creation and payout method listing. Use only the connected account ID for the outbound payment. The guide also describes onboarding attaching a bank payout method for recurring payouts without explaining when separate setup is needed (L552–560, L591–618).\n\n> [!warning] Contradiction\n> The instructions direct funds from the connected account’s financial account to the recipient’s bank account. The example `description` instead names a platform financial account and a connected account financial account. The response shows USD `value` fields of 1000 debited and 780 credited without explaining the difference (L604–625, L642–649, L665–671).",
+    "change": "On November 7, 2026, Stripe said to update the connected account and follow the same onboarding process for recipients (L229–237, L547–549). On December 29, 2026, it specified the platform API key, the update path and distinct request contexts for direct connected accounts, recipients and recipient Account Links (L229–237, L546–550). Initial connected account creation and payout method listing examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Payout method setup and outbound payment creation retained `2026-06-24.preview` and their respective contexts (November L553–559, L603–609, December L554–560, L604–610).",
+    "locator": "Create a connected account L13–27, Onboard the connected account L229–237, financial address and funding L307–317, L395–434, Onboard the recipient L546–550, payout setup and payment L552–560, L591–625, L642–677.",
+    "caption": "Stripe Treasury for platforms v2 preview sandbox guide to connected account and recipient request contexts, simulated funding and third-party bank payouts.",
+    "definition": "",
+    "answers": [
+      "In Stripe’s December 29, 2026 v2 preview guide, a Connect platform needs a Treasury-enabled sandbox, responsibility for requirements collection and a connected account without a Stripe-hosted dashboard. A v1 Account can also be specified in a v2 endpoint. The example requests `money_manager` capabilities that initially show `restricted` because requirements are past due (L13–22, L110–130). Use the platform API key and put the direct connected account ID in `/v2/core/accounts/{id}` without `Stripe-Context`, or send an onboarding link (L229–237). Create the financial account in connected account context, match the address type to its country and wait for `active` before retrieving and sharing bank details, even though the UK and EU samples show credentials while `pending`. Simulate an ACH credit and retrieve the financial account to verify receipt (L241–254, L307–317, L345–395, L397–434). Create a separate recipient with local bank capability requested. For recipient updates use the platform key, the recipient ID in the path and the owning connected account ID in `Stripe-Context`. For recipient Account Links use that same context and set `account` to the recipient ID (L476–513, L546–550). Use both IDs in connected account/recipient order for payout method setup and listing, then only the connected account ID for payment from its financial account to the recipient’s bank. The example description conflicts with this route and its USD debit and credit values differ. The sandbox example shows `posted` with a pending trace ID (L554–560, L593–625, L642–677).",
+      "On November 7, 2026, Stripe’s Treasury for platforms sandbox guide told platforms to update the connected account and onboard recipients similarly, leaving the update contexts unspecified (L229–237, L547–549). On December 29, 2026, it explicitly used the platform API key and the updated account’s ID in `/v2/core/accounts/{id}`. Direct connected account updates omit `Stripe-Context`. Recipient creation and updates use the owning connected account ID as context, as do recipient Account Links with the recipient ID in `account` (L229–237, L546–550). The connected account creation and payout method listing examples changed from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Both captures use connected account/recipient context for payout method setup and listing, then connected account context alone for outbound payment. Setup and payment creation examples still use `2026-06-24.preview` (November L553–559, L594–609, December L554–560, L595–610). These are documentation and example changes, with no stated change to runtime behavior."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:20:39+00:00",
+    "job": "S4787",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "19c1babbc060ee09fe09291b0dea20dc0d9bf8ab77da65cb0000fd3f4a8c1435",
+    "deadline": 165,
+    "bytes": 63100,
+    "thread_sha256": "620fe0bd5a2dfc689dbb60928e7a61403237848beae995362eb8585615d08df9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24005,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1359,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:22+00:00",
+    "elapsed": 43.3098702498246,
+    "answer": "4bd466ae0f3ac9870ecc2c7f9bd3ca82c78aaed74ef1769ddb7afa052f3ffedf"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:20:39+00:00",
+    "job": "S4787",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "19c1babbc060ee09fe09291b0dea20dc0d9bf8ab77da65cb0000fd3f4a8c1435",
+    "deadline": 165,
+    "bytes": 63100,
+    "thread_sha256": "620fe0bd5a2dfc689dbb60928e7a61403237848beae995362eb8585615d08df9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24005,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1359,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:21:22+00:00",
+    "elapsed": 43.3098702498246,
+    "answer": "4bd466ae0f3ac9870ecc2c7f9bd3ca82c78aaed74ef1769ddb7afa052f3ffedf"
+  },
+  "source/approved.json": {
+    "job": "S4787",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4787",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Build an integration with Treasury for platforms\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/build-an-integration\"\nraw_files:\n  - \"stripe-treasury-connect-build-an-integration-2026-12-29.md\"\n  - \"stripe-treasury-connect-build-an-integration-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Build an integration with Treasury for platforms\n\nStripe’s v2 preview guide shows Connect platforms how to onboard a connected account, simulate funding its financial account and pay a third party’s bank account in a Treasury for platforms sandbox. The platform must be responsible for requirements collection and the connected account must have no Stripe-hosted dashboard.\n\n- Use the platform API key for account updates. Put the account being updated in `/v2/core/accounts/{id}`. Omit `Stripe-Context` for a direct connected account. For a recipient, use its owning connected account ID as context for creation, updates and Account Links, with the recipient ID in the link’s `account` parameter (L229–237, L476–484, L546–550).\n- Use the connected account ID followed by `/` and the recipient ID as `Stripe-Context` for `OutboundSetupIntent` creation and payout method listing. Use only the connected account ID for the outbound payment. The guide also describes onboarding attaching a bank payout method for recurring payouts without explaining when separate setup is needed (L552–560, L591–618).\n\n> [!warning] Contradiction\n> The instructions direct funds from the connected account’s financial account to the recipient’s bank account. The example `description` instead names a platform financial account and a connected account financial account. The response shows USD `value` fields of 1000 debited and 780 credited without explaining the difference (L604–625, L642–649, L665–671).\n\nOn November 7, 2026, Stripe said to update the connected account and follow the same onboarding process for recipients (L229–237, L547–549). On December 29, 2026, it specified the platform API key, the update path and distinct request contexts for direct connected accounts, recipients and recipient Account Links (L229–237, L546–550). Initial connected account creation and payout method listing examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Payout method setup and outbound payment creation retained `2026-06-24.preview` and their respective contexts (November L553–559, L603–609, December L554–560, L604–610).\n\nEvidence — [[raw/stripe-treasury-connect-build-an-integration-2026-12-29|Build an integration with Treasury for platforms, December 29]] · Create a connected account L13–27, Onboard the connected account L229–237, financial address and funding L307–317, L395–434, Onboard the recipient L546–550, payout setup and payment L552–560, L591–625, L642–677.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide walked Connect platforms through a Treasury for platforms sandbox integration using v2 preview APIs. It covered onboarding a connected account, creating and funding its financial account, and paying a third-party recipient through a bank payout method (L5–L22, L229–L249, L398–L426, L477–L485, L590–L624).\n\n## Key takeaways and detail locators\n\n- The guide required a sandbox with Treasury for platforms access, a connected account without a Stripe-hosted dashboard, and platform responsibility for collecting requirements. It also allowed a v1 Account to be specified in a v2 endpoint. The platform could collect information through its own form and update the account or send an account onboarding link for a Stripe-hosted interface (L13–L22, L229–L237).\n- `money_manager` covered financial accounts and addresses, `merchant` covered card payments, and `recipient` covered receiving v1 transfers from the platform. The initial example applied only `merchant` and `money_manager`. Its requested money management capabilities were restricted because requirements were past due (L15–L18, L110–L130, L132–L214).\n- The examples used `2026-10-28.preview` for initial connected account creation and payout method listing. They used `2026-06-24.preview` for financial account and address creation, simulated funding, balance retrieval, recipient creation, payout method setup and outbound payment creation (L24–L30, L243–L254, L310–L318, L402–L413, L428–L432, L481–L486, L555–L569, L596–L609).\n- The guide used the connected account ID as `Stripe-Context` to create a USD storage financial account. It directed platforms to match the financial address type to the account country for incoming funds or third-party outbound payments. The examples showed US routing details in USD, a UK sort code in GBP and an EU IBAN in EUR (L239–L258, L308–L342, L346–L394).\n- The guide instructed platforms to wait for an address to become `active` before retrieving and sharing bank details. The UK and EU examples nevertheless displayed credentials while `pending` (L346–L396).\n- The sandbox test helper simulated an incoming ACH credit. Live funding was described separately as using an external bank account. The simulation returned `accepted` and created a `ReceivedCredit`. The guide directed platforms to retrieve the financial account to verify receipt, illustrating an available balance increase from 78 USD to 328 USD (L398–L446).\n- For a third-party payout, the guide created a separate recipient-configured v2 Account, requested local bank account capability and used the connected account onboarding process. Both `OutboundSetupIntent` creation and payout method listing used a `Stripe-Context` path consisting of the connected account ID followed by the recipient ID, separated by `/` (L477–L514, L547–L569, L590–L600).\n- The guide described explicit payout method creation through an `OutboundSetupIntent` and also said onboarding attached a bank payout method for recurring payouts. It did not explain when each applied (L551–L594).\n- The outbound payment request used only the connected account ID in `Stripe-Context` and specified its financial account as the source and the recipient and payout method as the destination. The sandbox response showed `posted` with a pending trace ID. The webhook section linked to financial account events without giving event-specific handling instructions (L603–L623, L655–L676, L682–L684).\n\n> [!warning] Contradiction\n> The payment instructions described a payout from the connected account’s financial account to a recipient’s bank account, while the example description named a platform financial account as the source and a connected account financial account as the destination. The response also showed USD values of 1000 debited and 780 credited without explaining the difference (L603–L624, L641–L648, L664–L670).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-build-an-integration-2026-12-29|December 29, 2026 · Build an integration with Treasury for platforms]]\n\n- [[raw/stripe-treasury-connect-build-an-integration-2026-11-07|treasury/connect/build-an-integration · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "For your platform’s direct connected accounts, specify the connected account ID as `{id}` in `/v2/core/accounts/{id}` and omit the `Stripe-Context` header.",
+          "location": "L235"
+        },
+        {
+          "text": "When updating the recipient, specify the recipient account ID as `{id}` in `/v2/core/accounts/{id}`, not as the `Stripe-Context` header value.",
+          "location": "L548"
+        },
+        {
+          "text": "To create an Account Link for the recipient, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}` and the `account` parameter to `{{RECIPIENT_ACCOUNT_ID}}`.",
+          "location": "L550"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4787-route",
+            "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-build-an-integration#December 29, 2026 · Build an integration with Treasury for platforms|Build an integration with Treasury for platforms]] — Stripe Treasury for platforms v2 preview sandbox guide to connected account and recipient request contexts, simulated funding and third-party bank payouts.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-build-an-integration-2026-12-29.md",
+      "raw_sha256": "21fd15ad2bf96c9d01b220b6c54d3c1c823ec4a92a5bbc9d3d18dced860330eb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 235,
+          "text": "For your platform’s direct connected accounts, specify the connected account ID as `{id}` in `/v2/core/accounts/{id}` and omit the `Stripe-Context` header."
+        },
+        {
+          "line": 548,
+          "text": "When updating the recipient, specify the recipient account ID as `{id}` in `/v2/core/accounts/{id}`, not as the `Stripe-Context` header value."
+        },
+        {
+          "line": 550,
+          "text": "To create an Account Link for the recipient, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}` and the `account` parameter to `{{RECIPIENT_ACCOUNT_ID}}`."
+        }
+      ],
+      "summary": "Stripe’s v2 preview guide shows Connect platforms how to onboard a connected account, simulate funding its financial account and pay a third party’s bank account in a Treasury for platforms sandbox. The platform must be responsible for requirements collection and the connected account must have no Stripe-hosted dashboard.",
+      "details": "- Use the platform API key for account updates. Put the account being updated in `/v2/core/accounts/{id}`. Omit `Stripe-Context` for a direct connected account. For a recipient, use its owning connected account ID as context for creation, updates and Account Links, with the recipient ID in the link’s `account` parameter (L229–237, L476–484, L546–550).\n- Use the connected account ID followed by `/` and the recipient ID as `Stripe-Context` for `OutboundSetupIntent` creation and payout method listing. Use only the connected account ID for the outbound payment. The guide also describes onboarding attaching a bank payout method for recurring payouts without explaining when separate setup is needed (L552–560, L591–618).\n\n> [!warning] Contradiction\n> The instructions direct funds from the connected account’s financial account to the recipient’s bank account. The example `description` instead names a platform financial account and a connected account financial account. The response shows USD `value` fields of 1000 debited and 780 credited without explaining the difference (L604–625, L642–649, L665–671).",
+      "change": "On November 7, 2026, Stripe said to update the connected account and follow the same onboarding process for recipients (L229–237, L547–549). On December 29, 2026, it specified the platform API key, the update path and distinct request contexts for direct connected accounts, recipients and recipient Account Links (L229–237, L546–550). Initial connected account creation and payout method listing examples moved from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Payout method setup and outbound payment creation retained `2026-06-24.preview` and their respective contexts (November L553–559, L603–609, December L554–560, L604–610).",
+      "locator": "Create a connected account L13–27, Onboard the connected account L229–237, financial address and funding L307–317, L395–434, Onboard the recipient L546–550, payout setup and payment L552–560, L591–625, L642–677.",
+      "caption": "Stripe Treasury for platforms v2 preview sandbox guide to connected account and recipient request contexts, simulated funding and third-party bank payouts.",
+      "definition": "",
+      "answers": [
+        "In Stripe’s December 29, 2026 v2 preview guide, a Connect platform needs a Treasury-enabled sandbox, responsibility for requirements collection and a connected account without a Stripe-hosted dashboard. A v1 Account can also be specified in a v2 endpoint. The example requests `money_manager` capabilities that initially show `restricted` because requirements are past due (L13–22, L110–130). Use the platform API key and put the direct connected account ID in `/v2/core/accounts/{id}` without `Stripe-Context`, or send an onboarding link (L229–237). Create the financial account in connected account context, match the address type to its country and wait for `active` before retrieving and sharing bank details, even though the UK and EU samples show credentials while `pending`. Simulate an ACH credit and retrieve the financial account to verify receipt (L241–254, L307–317, L345–395, L397–434). Create a separate recipient with local bank capability requested. For recipient updates use the platform key, the recipient ID in the path and the owning connected account ID in `Stripe-Context`. For recipient Account Links use that same context and set `account` to the recipient ID (L476–513, L546–550). Use both IDs in connected account/recipient order for payout method setup and listing, then only the connected account ID for payment from its financial account to the recipient’s bank. The example description conflicts with this route and its USD debit and credit values differ. The sandbox example shows `posted` with a pending trace ID (L554–560, L593–625, L642–677).",
+        "On November 7, 2026, Stripe’s Treasury for platforms sandbox guide told platforms to update the connected account and onboard recipients similarly, leaving the update contexts unspecified (L229–237, L547–549). On December 29, 2026, it explicitly used the platform API key and the updated account’s ID in `/v2/core/accounts/{id}`. Direct connected account updates omit `Stripe-Context`. Recipient creation and updates use the owning connected account ID as context, as do recipient Account Links with the recipient ID in `account` (L229–237, L546–550). The connected account creation and payout method listing examples changed from `2026-10-28.preview` to `2026-12-16.preview` (November L27, L599, December L27, L600). Both captures use connected account/recipient context for payout method setup and listing, then connected account context alone for outbound payment. Setup and payment creation examples still use `2026-06-24.preview` (November L553–559, L594–609, December L554–560, L595–610). These are documentation and example changes, with no stated change to runtime behavior."
+      ]
+    },
+    "review": {
+      "job_id": "S4787",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. December clarifies platform credentials, account update paths and recipient request contexts. The comparison correctly distinguishes changed preview examples from unchanged payout contexts and makes no runtime inference. The sandbox prerequisites, capability restrictions, funding verification and payout discrepancies are accurately represented. All three quotes match their current line numbers, and the reciprocal route identifies the correct guide and dated heading. No material issues were found.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4787-route"
+      ]
+    },
+    "review_sha256": "4df31e5e56af5aa691e69407636766cbc372aa11aad337910b1374842449b718",
+    "worker_sha256": "4bd466ae0f3ac9870ecc2c7f9bd3ca82c78aaed74ef1769ddb7afa052f3ffedf",
+    "baseline": "0260fc70a95fcea88256cf87abe7363e50dfc43574481246db1a69e3b5d0307b"
+  }
+}

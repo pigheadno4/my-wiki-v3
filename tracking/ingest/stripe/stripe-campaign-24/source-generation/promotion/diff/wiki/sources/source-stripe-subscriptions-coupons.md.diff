@@ -1,0 +1,64 @@
+--- wiki/sources/source-stripe-subscriptions-coupons.md
++++ wiki/sources/source-stripe-subscriptions-coupons.md
+@@ -2,10 +2,12 @@
+ title: "Stripe — Coupons and Promotion Codes for Subscriptions"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/coupons"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-deprecate-singular-coupon-promotion-code-2026-11-07.md"
++  - "stripe-changelog-basil-2025-03-31-restrict-coupon-duration-2026-11-07.md"
+   - "stripe-api-promotion-codes-create-2026-11-07.md"
+   - "stripe-api-promotion-codes-list-2026-11-07.md"
+   - "stripe-api-promotion-codes-update-2026-11-07.md"
+@@ -35,6 +37,18 @@
+ The May capture already described `once` consumption at finalization and also used “finalized or paid” in a later explanatory bullet (old lines 221–227). The November finalization wording does not itself prove a changed runtime transition. The slightly different yearly repeating examples (old line 217; new line 197) do not establish a semantic change.
+ 
+ Deleting a coupon prevents new application to subscriptions or invoices, but does not remove discounts already present (old line 195; new line 176). November's coupon-versus-code table adds that deletion archives associated promotion codes (new line 33). A code whose underlying coupon becomes invalid is permanently inactive, as are codes that expire or reach their own max redemption count (old lines 398–402; new lines 378–382).
++
++### March 2025 Basil coupon duration restriction and reversal
++
++The March 31 release with `Stripe-Version: 2025-03-31.basil` restricted creating new fixed-amount coupons that combine `amount_off` with `duration=forever`. It also restricted newly applying existing coupons with that combination or related promotion codes to Subscriptions, Subscription Items, Subscription Schedules, Invoices, Invoice Items and Quotes (changelog raw lines 9–24, 35–42).
++
++- Checkout Sessions: applies to Sessions created with `2025-03-31.basil` or later in the historical change.
++- Payment Links: applies to links created in Dashboard or with `2025-03-31.basil` or later.
++- Pricing tables: applies to those created in Dashboard.
++
++The Impact section advises attaching amount-off coupons directly to target invoices instead of using indefinite fixed discounts on a Subscription. It lists the Invoices API, Dashboard and acting in response to a webhook event. This workaround does not specify that the target invoice accepts the restricted `forever` combination (changelog raw lines 25–31).
++
++The Basil note says Stripe reversed the deprecation in [`2026-01-28.clover`](https://docs.stripe.com/changelog/clover/2026-01-28/reintroduce-forever-amount-off-coupon) (changelog raw line 11). It leaves already-applied discounts, error responses and the operation-by-operation post-reversal scope unspecified. See [[source-stripe-checkout-discounts|Checkout discounts]] and [[source-stripe-api-changelog#Named release families and preview companions|release navigation]].
+ 
+ ### Create a coupon API
+ 
+@@ -104,6 +118,19 @@
+ 
+ - [[raw/stripe-changelog-2015-03-24-coupons-no-longer-apply-negative-invoice-items-2026-11-07]] — 2015-03-24 historical Stripe API note. By default, coupons no longer apply to invoice items with negative amounts.
+ 
++### March 2025 Basil stackable discount migration
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil`. It directs integrations to send one or more entries in `discounts` for Subscriptions, Subscription Schedules and Preview Invoices, and to read `discounts` in responses. Customer Create and Update appear in the REST removals. The replacement instructions name only the three other surfaces (raw lines 9–17, 81–88).
++
++| Removed REST field | Documented scope |
++| --- | --- |
++| `coupon` request | Invoice Create Preview at the top level and in `schedule_details.phases[]`; Subscription Create and Update; Subscription Schedule Create and Update in `phases[]`; Customer Create and Update. |
++| `coupon` response | Subscription Schedule object in `phases[]`. |
++| `promotion_code` request | Subscription and Customer Create and Update. |
++| `discount` response | Invoice and Subscription objects. |
++
++The field map follows the REST table (raw lines 21–27). The SDK change sections differ, including a no-impact row for Ruby and a `discount`-only PHP listing. The separate upgrade block still names Ruby v15.0.0 (raw lines 29–77 and 92–99). The release gives no error contract for removed inputs. See [[stripe-subscriptions-coupons#Stackable Discounts|Stackable Discounts]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
++
+ ## Customer portal and stacking
+ 
+ With promotion codes enabled in the customer portal, customers can apply codes while changing subscriptions. **A promotion-code update can succeed even if an associated price upgrade fails due to a payment failure**, because the updates are applied separately (old lines 241–245; new lines 221–225).
+@@ -146,6 +173,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-deprecate-singular-coupon-promotion-code-2026-11-07|March 31, 2025 Basil stackable discount changelog]]
++- [[raw/stripe-changelog-basil-2025-03-31-restrict-coupon-duration-2026-11-07|March 31, 2025 Basil coupon duration restriction changelog]]
+ - [[raw/stripe-api-promotion-codes-create-2026-11-07|November Create a promotion code API, 2026-11-07]]
+ - [[raw/stripe-api-promotion-codes-list-2026-11-07|November List promotion codes API, 2026-11-07]]
+ - [[raw/stripe-api-promotion-codes-update-2026-11-07|November Update a promotion code API, 2026-11-07]]

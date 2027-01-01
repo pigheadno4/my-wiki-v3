@@ -1,0 +1,54 @@
+{
+  "job_id": "issuing-migration-from-beta",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Historical beta API migration ending March 1, 2021\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/migration-from-beta\"\nraw_files:\n  - \"stripe-issuing-migration-from-beta-2026-11-07.md\"\ntags: [stripe, issuing, api, migration]\n---\n\n## Overview\n\nThe November 7, 2026 capture preserves [[stripe|Stripe]]’s original US [[stripe-issuing#Overview|Issuing beta migration]] guide. Stripe announced March 1, 2021 as the beta API discontinuation date. The old and replacement API names described here belong to that transition period (raw lines 9–17).\n\n## Transitional compatibility\n\nDuring transition, old and replacement attributes exposed the same underlying value, and Stripe recommended reading either name. A renamed input accepted either name individually. New enum values could be written and read back, while existing records could still show an old enum. The Cardholder example lets a new object be created with either `business_entity` or `company` and reads back the value supplied. Stripe recommended writing the replacement enum and accepting either on reads during migration (raw lines 19–37).\n\n## Authorization field migration\n\n`amount` replaced `held_amount` as the aggregate authorized or denied amount in the cardholder currency. It did not zero at capture. The guide points to the sum of associated balance transaction amounts for the actual held amount. `currency` replaced `held_currency`, and `merchant_amount` and `merchant_currency` replaced `authorized_amount` and `authorized_currency`. The guide says reversals could reduce `merchant_amount`. The Approve endpoint’s renamed input was `amount` (raw lines 41–48).\n\nThe new synchronous-webhook-only `pending_request` nested the old `pending_held_amount`, `pending_authorized_amount` and `is_held_amount_controllable` as `amount`, `merchant_amount` and `is_amount_controllable`. Request history received the amount and currency renames and lost `violated_authorization_controls`. `authentication_failed`, `incorrect_cvc` and `incorrect_expiry` consolidated into `verification_failed`. `account_compliance_disabled` and `account_inactive` became `account_disabled`. The reasons and controls adopted `spending_controls`. `verification_data.three_d_secure` replaced the single authentication enum, with 3DS enrollment scope in the guide. The migration also renamed the postal code check and `wallet_provider`. See the later [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization object reference]] (raw lines 49–67).\n\n## Transaction, disputes, and settlement\n\nThe guide maps `cash_withdrawal` to `capture` and `refund_reversal` to `refund` with negative amount. It retires `dispute` and `dispute_loss` as Transaction types and removes the `dispute` list filter. It limits the `settlement` filter to Settlement feature users and adds `purchase_details`. The former second Transaction and its `issuing_transaction.created` event for won-dispute money movement give way to the Dispute’s own balance transactions and a distinct event (raw lines 69–79). See the later [[source-stripe-api-issuing-transactions-object#Capture, refund and reversal signs|Transaction reference]].\n\nThe guide renames the Dispute’s `disputed_transaction` to `transaction` and describes `issuing_dispute.funds_reinstated` carrying the updated Dispute and new BalanceTransaction after a win. It restricts `issuing_settlement.created` and `issuing_settlement.updated` to Settlement users. See the later [[source-stripe-api-issuing-disputes-object#Overview|Dispute object]] and [[source-stripe-api-issuing-disputes#Event triggers|event reference]] for the dated API contracts (raw lines 107–122).\n\n## Cardholder, Card, and Balance\n\nThe migration removed Cardholder `is_default` and its list filter, required a Cardholder when creating a Card, replaced type `business_entity` with `company`, removed duplicate `billing.name` and renamed controls. See the later [[source-stripe-api-issuing-cardholders-object#Overview|Cardholder object]] (raw lines 81–86).\n\nThe guide represents former Card `lost` and `stolen` statuses as `canceled` with optional `cancellation_reason`. Replacement reasons moved from `loss`, `theft`, `damage` and `expiration` to `lost`, `stolen`, `damaged` and `expired`, and `replaced_by` was added. Card `name` gave way to `cardholder.name`. Shipping `speed` became `service` and `overnight` became `priority`. Updated spending controls removed `max_approvals`, `max_amount` and `currency`. The captured migration scopes `merchant_data.url` to 3DS enrollment and `pin` to PIN management, removes the Card list’s `source` and `name` inputs, and replaces Retrieve Details with `number` and `cvc` expansion on Retrieve. See the later [[source-stripe-api-issuing-cards-object#Overview|Card object]] (raw lines 88–105).\n\nFor the Balance object, the guide removes `issuing.pending` and directs readers to `issuing.available` (raw lines 124–126).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-migration-from-beta-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "We’ll be discontinuing the beta API on March 1, 2021.",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:11"
+    },
+    {
+      "text": "For renamed parameters, either the legacy or new name can be used but not both.",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:27"
+    },
+    {
+      "text": "Unlike `held_amount`, it won’t drop to zero upon capture.",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:43"
+    },
+    {
+      "text": "Stopped creating a second `Transaction` of type `dispute` to represent a won `Dispute`’s money movement.",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:75"
+    },
+    {
+      "text": "The `issuing.pending` balance has been removed",
+      "location": "raw/stripe-issuing-migration-from-beta-2026-11-07.md:126"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-migration-from-beta-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Overview",
+        "proposed_markdown": "- [[source-stripe-issuing-migration-from-beta]] — Historical US beta API migration through March 1, 2021, with compatibility rules and Authorization, Transaction, Cardholder, Card and Dispute field changes.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The November 2026 capture preserves the 2021 transition rather than present field acceptance."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-migration-from-beta-2026-11-07.md",
+  "raw_sha256": "375d431e358de0b9d18e817cd81cc4899fbe002aa22abc8dce848bc3b62cc7c0",
+  "status": "candidate_ready"
+}

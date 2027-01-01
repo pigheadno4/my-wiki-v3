@@ -1,0 +1,75 @@
+{
+  "job_id": "api-topups-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/topups/object",
+  "raw_path": "raw/stripe-api-topups-object-2026-11-07.md",
+  "raw_sha256": "cd475ee57a4438e71eb11f912fd623516156be88964e5bfd67ffb1acbab062a4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 98
+    }
+  ],
+  "quotes": [
+    {
+      "text": "May not be specified depending on status of top-up.",
+      "location": "raw/stripe-api-topups-object-2026-11-07.md:41"
+    },
+    {
+      "text": "This factors in delays like weekends or bank holidays.",
+      "location": "raw/stripe-api-topups-object-2026-11-07.md:53"
+    },
+    {
+      "text": "A PaymentMethod of type `us_bank_account` can be used.",
+      "location": "raw/stripe-api-topups-object-2026-11-07.md:77"
+    },
+    {
+      "text": "The source field is deprecated. It might not always be present in the API response.",
+      "location": "raw/stripe-api-topups-object-2026-11-07.md:83"
+    },
+    {
+      "text": "The status of the top-up is either `canceled`, `failed`, `pending`, `reversed`, or `succeeded`.",
+      "location": "raw/stripe-api-topups-object-2026-11-07.md:89"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Provider route leads to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 825–836 and 1072–1080; top-up lookup",
+      "finding": "Related entries address Balance Transactions or simulated Issuing funding."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-transactions-object.md",
+      "scope": "lines 12–37",
+      "finding": "Explains balance accounting and availability on the associated object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-funding-instructions-fund.md",
+      "scope": "lines 12–26",
+      "finding": "Issuing test helper is a separate scope."
+    }
+  ],
+  "findings": [
+    "Top-up status includes reversed; availability and reconciliation fields may be absent depending on status.",
+    "The old source field is deprecated and may be absent. The expandable PaymentMethod field documents US bank account support."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The deprecation, optional accounting and availability links, and top-up-specific status are directly actionable and are missing from the nearest routes.",
+  "proposed_routing": "Add a Top-ups object source route in the Stripe API index, cross-linked from the Balance Transaction reference for reconciliation.",
+  "uncertainties": [
+    "No transition graph, per-status field matrix, concrete failure code list, or test-to-live eligibility guarantee."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/topups/object is the November 7, 2026 object reference. The nullable expandable `balance_transaction` identifies its effect on the Stripe balance and may be absent depending on status. Expected availability for payouts may also be absent and factors in weekends and bank holidays (raw lines 37-59). Failure fields explain a failure if available. The nullable initiator distinguishes Stripe from the user (raw lines 55-68). The nullable expandable `payment_method` can use `us_bank_account`, and `source` is deprecated and might be absent (raw lines 76-83). The statement descriptor needs a letter and status can be canceled, failed, pending, reversed or succeeded (raw lines 85-95). The non-live pending example illustrates nullable fields (raw lines 9-27). The page gives no transition graph or per-status field matrix and does not demonstrate live execution.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/topups/object. The root Stripe index leads to the Balance Transaction object source, which explains the target accounting object, and to a test-only Issuing funding simulator. Neither answers whether a nullable `source` may be omitted on a normal Top-up, or how to interpret its optional balance and availability links. The pinned schema supports those facts and the status vocabulary (raw lines 37-59 and raw lines 76-95). Its errors link and query-specific subobjects are navigation here. A Top-ups object entry should preserve the dated schema, conditional field presence and distinct non-live example rather than infer a state machine (raw lines 9-27)."
+  }
+}

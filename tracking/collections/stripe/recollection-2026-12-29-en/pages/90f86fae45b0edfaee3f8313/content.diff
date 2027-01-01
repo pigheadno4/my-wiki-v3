@@ -1,0 +1,106 @@
+--- raw/stripe-terminal-fleet-order-and-return-readers-2026-11-07.md
++++ raw/stripe-terminal-fleet-order-and-return-readers-2026-12-29.md
+@@ -31,7 +31,7 @@
+ | **Shipped** | Order placed with our distributor. Tracking information is available on the Order details page. |
+ | **Delivered** | Items have been delivered. |
+ | **Canceled** | The order is canceled. |
+-| **Undeliverable** | One or more of the order’s items couldn’t be delivered. |
++| **Undeliverable** | One or more of the order’s items couldn’t be delivered. Stripe automatically refunds the order and sends a notification to the shipping email address. |
+ 
+ v4 order status diagram (See full diagram at https://docs.stripe.com/terminal/fleet/order-and-return-readers)
+ 
+@@ -101,7 +101,7 @@
+ ## Selecting the Return items Button
+ 
+ To initiate a Dashboard Return, go to your Hardware Orders and select the order you want to return. After you select the order, click **Return items** to start the process. The **Return items**  button is available on the Terminal order details page if the hardware order has a status of `Shipped`  or `Delivered`.
+-![Self Service Returns - Step 1](https://b.stripecdn.com/docs-statics-srv/assets/returns-step1.9346efe2a1f1a81856654b99566f5a0b.png)
++![Self Service Returns - Step 1](https://b.stripecdn.com/docs-statics-srv/assets/returns-step1.68db4175df8366485c745092feaf947f.png)
+ 
+ ## Confirming the number of units to be returned
+ 
+@@ -227,7 +227,7 @@
+ 3. (Optional) Preview the order
+ 4. Create the order
+ 
+-> You must include a beta header in your API requests with your API version and the current version of the terminal hardware order preview: `Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5`
++> You must include a beta header in your API requests with your API version and the current version of the terminal hardware order preview: `Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5`
+ 
+ ### Retrieve SKUs
+ 
+@@ -236,9 +236,9 @@
+ Each SKU is associated with a country: a reader available in the US has a different SKU from the same reader that’s available in Canada. To retrieve SKUs, you must specify the `country` parameter when making a request to the [Hardware Order SKUs](https://docs.stripe.com/api/terminal/hardware_skus/list.md) endpoint:
+ 
+ ```bash
+-curl https://api.stripe.com/v1/terminal/hardware_skus?country=US \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5"
++curl 'https://api.stripe.com/v1/terminal/hardware_skus?country=US' \
++  -u <<YOUR_SECRET_KEY>>: \
++  -H "Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5"
+ ```
+ 
+ Each SKU is also associated with a [Hardware Product](https://docs.stripe.com/api/terminal/hardware_products/object.md). Products represent different categories of devices. If you’re building an e-commerce ordering system for your customers, make sure you only show the SKUs for the products that apply for your Terminal integration. For example, if your Terminal integration only uses the [BBPOS WisePOS E](https://docs.stripe.com/terminal/readers/bbpos-wisepos-e.md), don’t make the [BBPOS Chipper 2X BT](https://docs.stripe.com/terminal/readers/bbpos-chipper2xbt.md) reader available for purchase. To retrieve all [BBPOS WisePOS E](https://docs.stripe.com/terminal/readers/bbpos-wisepos-e.md) SKUs, you can specify the optional `product` parameter when making a request to the [Hardware Order SKUs](https://docs.stripe.com/api/terminal/hardware_skus/list.md) endpoint:
+@@ -246,7 +246,7 @@
+ ```bash
+ curl 'https://api.stripe.com/v1/terminal/hardware_skus?country=US&product={{TERMINAL_HARDWARE_PRODUCT_ID}}' \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5"
++  -H "Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5"
+ ```
+ 
+ Finally, each SKU is also associated with a [Provider](https://docs.stripe.com/api/terminal/hardware_skus/object.md#terminal_hardware_sku_object-provider). By default this value is set to `stripe` but you filter for SKUs from a different provider by specifying the optional `provider` parameter when making a request to the [Hardware Order SKUs](https://docs.stripe.com/api/terminal/hardware_skus/list.md) endpoint. All SKUs and Shipping Methods in an Order must share the same `provider`.
+@@ -266,9 +266,9 @@
+ Like SKUs, each Shipping Method is associated with a country: the shipping methods available in the US might be different from those available in Canada. Each Shipping Method also has a `name`, which denotes the basic category for this shipping method, as well as a `provider`. To retrieve Shipping Methods, you must specify the `country` and can optionally specify the `name` or `provider` parameters when making a request to the [Hardware Shipping Methods](https://docs.stripe.com/api/terminal/hardware_shipping_methods/list.md) endpoint:
+ 
+ ```bash
+-curl https://api.stripe.com/v1/terminal/hardware_shipping_methods?country=US \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5"
++curl 'https://api.stripe.com/v1/terminal/hardware_shipping_methods?country=US' \
++  -u <<YOUR_SECRET_KEY>>: \
++  -H "Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5"
+ ```
+ 
+ Like SKUs and Products, Shipping Methods might change over time. To help you manage these changes, each Shipping Method has a [status](https://docs.stripe.com/api/terminal/hardware_skus/object.md#terminal_hardware_sku_object-status) that indicates whether it’s currently `available` or `unavailable`. This mechanism works the same way as it does for SKUs and Products, as described above. As with SKUs and Products, we recommend fetching Shipping Methods periodically so your integration doesn’t become out of date.
+@@ -280,7 +280,7 @@
+ ```bash
+ curl https://api.stripe.com/v1/terminal/hardware_orders/preview \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5" \
++  -H "Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5" \
+   --data-urlencode "shipping[name]"="Jenny Rosen" \
+   --data-urlencode "shipping[address][line1]"="1234 Main Street" \
+   --data-urlencode "shipping[address][city]"="San Francisco" \
+@@ -308,7 +308,7 @@
+ ```bash
+ curl https://api.stripe.com/v1/terminal/hardware_orders \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5" \
++  -H "Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5" \
+   -d "shipping[name]"="Jenny Rosen" \
+   -d "shipping[address][line1]"="1234 Main Street" \
+   -d "shipping[address][city]"="San Francisco" \
+@@ -335,7 +335,7 @@
+ ```bash
+ curl https://api.stripe.com/v1/terminal/hardware_orders/{{TERMINAL_HARDWARE_ORDER_ID}} \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5"
++  -H "Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5"
+ ```
+ 
+ You can also [List all Terminal Hardware Orders](https://docs.stripe.com/api/terminal/hardware_orders/list.md).
+@@ -343,12 +343,12 @@
+ ```bash
+ curl https://api.stripe.com/v1/terminal/hardware_orders \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5"
++  -H "Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5"
+ ```
+ 
+ ### Webhooks
+ 
+-You can [set up webhook events](https://docs.stripe.com/webhooks.md) to receive updates about order state transitions and smart reader preregistration outcomes. You must add a header version (for example, `Stripe-Version: 2026-10-28.endive;terminal_hardware_orders_beta=v5`) to your webhook endpoints to receive events properly. We support the following webhook events:
++You can [set up webhook events](https://docs.stripe.com/webhooks.md) to receive updates about order state transitions and smart reader preregistration outcomes. You must add a header version (for example, `Stripe-Version: 2026-12-16.endive;terminal_hardware_orders_beta=v5`) to your webhook endpoints to receive events properly. We support the following webhook events:
+ 
+ - `terminal.hardware_order.created`
+ - `terminal.hardware_order.canceled`

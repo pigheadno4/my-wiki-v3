@@ -2,13 +2,31 @@
 title: "Stripe — Design a Subscriptions Integration"
 type: source
 date_ingested: 2026-11-08
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/subscriptions/design-an-integration"
 raw_files:
+  - "stripe-billing-subscriptions-design-an-integration-2026-12-29.md"
   - "stripe-billing-subscriptions-design-an-integration-2026-11-07.md"
   - "stripe-subscriptions-design-integration-2026.md"
 tags: [stripe, subscriptions, billing, pricing-models, checkout, usage-based, freemium, trial]
 ---
+
+## December 29, 2026 · Design a subscriptions integration
+
+Stripe’s subscription design guide helps you choose pricing, a checkout interface and payment timing. For usage-based billing, exclude payment links and consider a hosted page, embedded form, custom form or mobile app.
+
+- Compare flat-rate, per-seat, tiered and usage-based pricing. Stripe directs readers to Metronome for more complex usage-based pricing.
+- In the guide’s typical flows, pay up front requires payment before access. A free trial collects payment information at enrollment without charging, while freemium grants access first and collects payment information before the trial ends.
+- The flat-rate free-trial example collects a payment method for use after the trial and lists hosted, embedded and custom checkout options.
+
+On 2026-11-07, the flat-rate free-trial row linked separately to hosted, embedded and custom form instructions (line 176). On 2026-12-29, it links to one Checkout free-trial guide and retains all three interface choices (line 56). The credit burndown example now describes customers consuming prepaid usage credits instead of applying billing credits, with the same prepayment and replenishment arithmetic (2026-11-07, lines 61–65 and 2026-12-29, line 24). Neither revision establishes a change to billing behavior.
+
+Evidence — [[raw/stripe-billing-subscriptions-design-an-integration-2026-12-29|Design a subscriptions integration, December 29]] · Decide how you want to charge customers, lines 21–24. Decide how customers check out, lines 32–40. Decide when you want customers to pay, lines 48–50. Build your subscriptions integration, lines 56–63.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -60,6 +78,8 @@ The six-row matrix links flat-rate trials, usage-based checkout, pricing tables,
 - [[stripe]] — company page
 
 ## Raw Sources
+
+- [[raw/stripe-billing-subscriptions-design-an-integration-2026-12-29|December 29, 2026 · Design a subscriptions integration]]
 
 - [[raw/stripe-billing-subscriptions-design-an-integration-2026-11-07|Subscriptions design guide, captured 2026-11-07]]
 - [[raw/stripe-subscriptions-design-integration-2026|Subscriptions design guide, captured 2026-05-12]]

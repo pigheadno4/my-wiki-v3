@@ -1,0 +1,1077 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "af611496a815a78f447ce2364d8489ee9ffab38e6dcaed3d7cb4c78bc6f8a627",
+    "decision_checks": {
+      "baseline": "24b9d1675213b1e3840b5983c179d48e07d1e4d8eca46afc430faf63c0b9b0c4",
+      "candidate": "808f9bc1d0266524f2394b28ad36b8546916d264191b13e8adae804204108ad0",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Shared Payment Issued Tokens"
+        ],
+        [
+          "issued-token",
+          "issued token"
+        ],
+        [
+          "Create a SharedPaymentIssuedToken"
+        ],
+        [
+          "create"
+        ]
+      ],
+      "previous_locations": {
+        "create": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            20,
+            "## Seller Flow"
+          ],
+          [
+            29,
+            "## Seller Flow"
+          ],
+          [
+            42,
+            "## Agent Flow"
+          ],
+          [
+            56,
+            "## Agent Flow"
+          ],
+          [
+            60,
+            "## Agent Flow"
+          ],
+          [
+            65,
+            "## Agent Flow"
+          ],
+          [
+            90,
+            "## Sources"
+          ]
+        ],
+        "issued-token": [
+          [
+            58,
+            "## Agent Flow"
+          ],
+          [
+            60,
+            "## Agent Flow"
+          ],
+          [
+            90,
+            "## Sources"
+          ]
+        ]
+      },
+      "locations": {
+        "create": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            20,
+            "## Seller Flow"
+          ],
+          [
+            29,
+            "## Seller Flow"
+          ],
+          [
+            42,
+            "## Agent Flow"
+          ],
+          [
+            56,
+            "## Agent Flow"
+          ],
+          [
+            60,
+            "## Agent Flow"
+          ],
+          [
+            65,
+            "## Agent Flow"
+          ],
+          [
+            90,
+            "## Sources"
+          ],
+          [
+            95,
+            "## December 2026 documentation"
+          ]
+        ],
+        "issued-token": [
+          [
+            58,
+            "## Agent Flow"
+          ],
+          [
+            60,
+            "## Agent Flow"
+          ],
+          [
+            90,
+            "## Sources"
+          ],
+          [
+            94,
+            "## December 2026 documentation"
+          ],
+          [
+            95,
+            "## December 2026 documentation"
+          ]
+        ],
+        "shared payment issued tokens": [
+          [
+            94,
+            "## December 2026 documentation"
+          ]
+        ],
+        "create a sharedpaymentissuedtoken": [
+          [
+            95,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S0725": {
+          "operation": "Shared Payment Issued Tokens",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 reference lists Create, Retrieve and Revoke for `SharedPaymentIssuedToken` (lines 9–19). The issuer creates a limited-use reference to its account’s `PaymentMethod` on its server. Once the issuer shares it with another Stripe account, that seller can process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing (line 21). For referral fee conditions, consult the separate December 29, 2026 private preview guide, Collect referral fees with shared payment tokens.",
+          "limitation_or_failure": "November 7, 2026, line 21 said a `SharedPaymentIssuedToken` could be created with a secret key. December 29, 2026, line 21 specifies that the issuer creates it on its server and drops the explicit description of the forwarded credential as created against the original `PaymentMethod`. Both captures retain the limited-use reference and let the recipient Stripe account process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing (line 21 in both). Create, Retrieve and Revoke remain unchanged in both endpoint lists (lines 9–19). The revised wording establishes no change to authentication requirements or credential generation and introduces no new processing route.",
+          "review": "Topic clear. The existing concept describes the on-Stripe flow without excluding credential forwarding. Its line 94 correctly scopes Stripe-only processing to the separate referral fee private preview. The source and both standalone answers are grounded in the supplied captures. November 7 and December 29 line 21 retain the limited-use reference, issuer ownership, recipient Stripe account and both seller processing routes. December replaces secret-key wording with server-side creation and shortens the credential description without establishing an authentication or credential-generation change. Lines 9–19 retain all three issuer operations. All five quotes and locators match the December capture. The reciprocal caption accurately identifies the overview and closes the off-Stripe navigation gap under the correct heading. No material conflict, unsupported availability claim or additional finding remains."
+        },
+        "S0726": {
+          "operation": "Create a SharedPaymentIssuedToken",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 reference documents how an issuing agent creates a `SharedPaymentIssuedToken` through `POST /v1/shared_payment/issued_tokens`. Supply `usage_limits`. `payment_method` is optional and `seller_details` is conditionally required, but the reference does not identify the condition (lines 16–26 and 61–70). The `2026-12-16.endive` secret-key example first creates a US bank account PaymentMethod and sends all three fields, including currency, expiration and maximum amount. Those example steps do not establish general account or payment-method eligibility (lines 9–26). Optional `setup_future_usage=on_session` signals intended reuse with the customer present, and optional `shared_metadata` is visible by default to the recipient (lines 72–79). The API returns the created token. The non-live example shows an active token with zero captured, so issuance does not establish a successful payment (lines 29–59 and 81–83).",
+          "limitation_or_failure": "On November 7, 2026, the issuer Create reference required `payment_method`, `seller_details` and `usage_limits` (lines 63–70). On December 29, 2026, it lists `payment_method` as optional and `seller_details` as conditionally required while still requiring `usage_limits` (lines 63–70). Issuers should distinguish these documented requirements when checking requests. The December text gives no seller-details trigger or rules for successful omission. Both examples send all three fields, although the curl version changes from `2026-10-28.endive` to `2026-12-16.endive` and the secret-key argument gains a trailing colon (both dates, lines 19–26). Both references retain recipient visibility by default for `shared_metadata` and return the created token (both dates, lines 78–83). The edits do not establish when runtime validation changed or whether any particular account can omit either field.",
+          "review": "Topic clear. The Agent Flow example at lines 42–47 remains consistent with both captures, and the November route at line 90 is explicitly dated. The source and both standalone answers are grounded in the supplied evidence. November 7 lines 63–70 require all three fields. December 29 lines 63–70 retain required usage_limits, make payment_method optional and mark seller_details conditionally required without specifying the trigger. Both examples supply all three fields despite the Stripe-Version and authentication argument edits at lines 19–26. The handoff correctly distinguishes example prerequisites, recipient metadata visibility, token creation and payment success, and avoids inferring account eligibility or runtime validation changes. All five quotes match their December locators. The reciprocal caption accurately identifies the issuer Create REST operation and resolves to the new dated section. No material issues emerged from the independent review or local checks."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S0725": "fe85da3923b42a6281407109a464b839da8220ff1f21144054cd65af7cde78c9",
+      "S0726": "1260af0ecfdc94e0e50a70b99b09ef9261947fa09cd7094a228d475d9ffbd5e2"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-api-shared-payment-issued-token.md": "da2d5d0884622ee5d1870e9b38be08be7c43d0c97c20203fa5e4bce180052721",
+      "wiki/sources/source-stripe-shared-payment-tokens.md": "e19cebf07f9add2bc5c2e7daa8591f16edc1bef50e5b4fbb263ac11c2ca96563",
+      "wiki/concepts/stripe-shared-payment-tokens.md": "808f9bc1d0266524f2394b28ad36b8546916d264191b13e8adae804204108ad0"
+    },
+    "changes": {
+      "wiki/concepts/stripe-shared-payment-tokens.md": {
+        "before": "24b9d1675213b1e3840b5983c179d48e07d1e4d8eca46afc430faf63c0b9b0c4",
+        "after": "808f9bc1d0266524f2394b28ad36b8546916d264191b13e8adae804204108ad0",
+        "patch": "--- \n+++ \n@@ -89,8 +89,11 @@\n - [[source-stripe-api-shared-payment-granted-token-object]] — November 2026 seller-side object reference for usage and deactivation reasons.\n - [[source-stripe-shared-payment-tokens#November 2026 Shared Payment Issued Token Create API]] — Issuer Create API for a payment method, seller and usage limits.\n \n ## December 2026 documentation\n \n+- [[source-stripe-api-shared-payment-issued-token#December 29, 2026 · Shared Payment Issued Tokens|Shared Payment Issued Tokens]] — December 29, 2026 Stripe Issued Token API overview covering issuer operations and seller payment processing on Stripe or through credential forwarding off-Stripe.\n+- [[source-stripe-shared-payment-tokens#December 29, 2026 · Create a SharedPaymentIssuedToken|Create a SharedPaymentIssuedToken]] — December 29, 2026 Stripe Issued Token Create REST reference covering required usage limits, optional payment method and conditional seller details.\n+\n - [[source-stripe-agentic-commerce-concepts-shared-payment-tokens-referral-fees#December 29, 2026 · Collect referral fees with shared payment tokens|Collect referral fees with shared payment tokens]] — December 29, 2026 private preview guide for agent and marketplace SPT referral fees, seller or Connect platform rate checks, Stripe-only processing even at 0%, and separate monthly invoicing.\n \n - [[source-stripe-agentic-commerce-protocols-ucp-stripe-payments-handler#December 29, 2026 · Stripe Payments handler for UCP|Stripe Payments handler for UCP]] — Stripe UCP Payments handler guide for card and card-funded Link SPTs, direct wallet credentials and checkout completion."
+      }
+    },
+    "evidence": {
+      "S0725": "6b1ba9a78a798796fa002cfdcc63b8293338c5a1555c2728d46e588c6afb4e5a",
+      "S0726": "93905ddaa45c410761cfc3978cd79fa2af7719dd532e843f31af0cbdd5afebaf"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "0e4949e6cc94f4bb416e78bd557b775fccdf2e172db53cb7dbe6e20ad79f54ed",
+    "checksum": "9aa4e432bcbbfa28b947a2d724be7cba7ac0a02a6482bf6918e84013450aed52",
+    "packet": "af611496a815a78f447ce2364d8489ee9ffab38e6dcaed3d7cb4c78bc6f8a627",
+    "index": "fe07b6360578a8c032e0627427a841667a5b05b2f27577aac1d4223970693045",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 79,
+    "owners": [
+      "S0725",
+      "S0726"
+    ],
+    "start": 1833826.764144916,
+    "ready": 1833826.799169958
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "Both December 29 links resolve independently to the correct chapters. S0725 accurately distinguishes issuer operations from seller processing on Stripe or through off-Stripe credential forwarding. The Stripe-only restriction remains scoped to the referral-fee private preview. S0726 correctly identifies required usage limits, optional payment method and conditionally required seller details without inventing a trigger. The existing Agent Flow example supplies all three fields without asserting universal requiredness. Historical documentation remains dated, and token issuance remains distinct from payment success. No material contradiction, eligibility overstatement or navigation error was found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T14:51:26+00:00",
+    "job": "S0725",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cd747261afc0d78ca6d521889c0a52ff2008eba9fa9f95cbbd4f4300b88b76e8",
+    "deadline": 165,
+    "bytes": 49350,
+    "thread_sha256": "164b5283441b3857d729767e1c700889caabe7471dcbd64a36c6d316d89d0313",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20204,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 145,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T14:51:41+00:00",
+    "elapsed": 14.60554595803842,
+    "answer": "81633f5b8551927dc0b6d08ee9556d5a2d1023432c754eceee7444caae642033"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:51:26+00:00",
+    "job": "S0725",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cd747261afc0d78ca6d521889c0a52ff2008eba9fa9f95cbbd4f4300b88b76e8",
+    "deadline": 165,
+    "bytes": 49350,
+    "thread_sha256": "164b5283441b3857d729767e1c700889caabe7471dcbd64a36c6d316d89d0313",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20204,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 145,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T14:51:41+00:00",
+    "elapsed": 14.60554595803842,
+    "answer": "81633f5b8551927dc0b6d08ee9556d5a2d1023432c754eceee7444caae642033"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "af611496a815a78f447ce2364d8489ee9ffab38e6dcaed3d7cb4c78bc6f8a627",
+    "outputs": {
+      "wiki/sources/source-stripe-api-shared-payment-issued-token.md": "da2d5d0884622ee5d1870e9b38be08be7c43d0c97c20203fa5e4bce180052721",
+      "wiki/sources/source-stripe-shared-payment-tokens.md": "e19cebf07f9add2bc5c2e7daa8591f16edc1bef50e5b4fbb263ac11c2ca96563",
+      "wiki/concepts/stripe-shared-payment-tokens.md": "808f9bc1d0266524f2394b28ad36b8546916d264191b13e8adae804204108ad0"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "Both December 29 links resolve independently to the correct chapters. S0725 accurately distinguishes issuer operations from seller processing on Stripe or through off-Stripe credential forwarding. The Stripe-only restriction remains scoped to the referral-fee private preview. S0726 correctly identifies required usage limits, optional payment method and conditionally required seller details without inventing a trigger. The existing Agent Flow example supplies all three fields without asserting universal requiredness. Historical documentation remains dated, and token issuance remains distinct from payment success. No material contradiction, eligibility overstatement or navigation error was found.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S0725",
+    "stage": "source",
+    "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+    "result_sha256": "47c2ce7e50d1e27972792de60069f88e89f6eda5a5d66b9ef385a14d78978ff5",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S0725",
+    "receipt": "535ce3564ff7ff5a9be16680e8fac3d0798f3d1521b67b298e79a550a3183646",
+    "cues": "4db96b307fc782beaec723160dbcd693a772722a802f146b1358ff68fc680583",
+    "findings": [],
+    "seconds": 0.000534165883436799
+  },
+  "source/1/handoff.json": {
+    "ready": 1833691.705262833,
+    "suffix": "1232f92f32b2f1975ee624bd1fd5c66aacd032bad32140be754d934cc2dfa7ab",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "535ce3564ff7ff5a9be16680e8fac3d0798f3d1521b67b298e79a550a3183646",
+    "input": "8c4452b9e4c513a87568f8a9cd330f14363abe0b7b2dce8c65041e0e52a2cdfe"
+  },
+  "source/1/input.json": {
+    "job_id": "S0725",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-shared-payment-issued-token.md",
+    "canonical_url": "https://docs.stripe.com/api/shared-payment/issued-token",
+    "raw_path": "raw/stripe-api-shared-payment-issued-token-2026-12-29.md",
+    "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+    "concept": "stripe-shared-payment-tokens",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "24b9d1675213b1e3840b5983c179d48e07d1e4d8eca46afc430faf63c0b9b0c4"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0725",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Shared Payment Issued Tokens\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-shared-payment-tokens]\ncanonical_url: \"https://docs.stripe.com/api/shared-payment/issued-token\"\nraw_files:\n  - \"stripe-api-shared-payment-issued-token-2026-12-29.md\"\n  - \"stripe-api-shared-payment-issued-token-2026-11-07.md\"\n---\n\n## December 29, 2026 · Shared Payment Issued Tokens\n\nSharing a `SharedPaymentIssuedToken` lets another Stripe account (the seller) process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing. The issuer creates the limited-use reference on its server.\n\nThe issuer API lists Create, Retrieve and Revoke. The general overview describes both processing routes. The separate referral fee private preview restricts payments with referral fee terms to Stripe processing, even at a 0% rate.\n\nNovember 7, 2026, line 21 said the token could be created with a secret key and described the forwarded credential as created against the original `PaymentMethod`. December 29, 2026, line 21 describes server-side token creation and shortens the credential description. Both captures retain limited use, both seller processing routes and the same three endpoints (lines 9–19 in each). The edit establishes no change to authentication, credential generation or endpoint behavior.\n\nEvidence — [[raw/stripe-api-shared-payment-issued-token-2026-12-29|Shared Payment Issued Tokens, December 29]] · December 29, 2026, Endpoints, lines 9–19 and the closing description at line 21.\n\n## Related\n\n[[stripe]] · [[stripe-shared-payment-tokens]]\n\n## Raw Sources\n\n- [[raw/stripe-api-shared-payment-issued-token-2026-12-29|December 29, 2026 · Shared Payment Issued Tokens]]\n\n- [[raw/stripe-api-shared-payment-issued-token-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+    "quotes": [
+      {
+        "text": "A SharedPaymentIssuedToken is a limited-use reference to a PaymentMethod that you create on your server.",
+        "location": "L21"
+      },
+      {
+        "text": "Sharing it with another Stripe account (the seller) lets that account process a payment on Stripe with your account’s PaymentMethod, or forward a usable credential to process the payment off-Stripe.",
+        "location": "L21"
+      },
+      {
+        "text": "POST /v1/shared_payment/issued_tokens",
+        "location": "L11"
+      },
+      {
+        "text": "GET /v1/shared_payment/issued_tokens/:id",
+        "location": "L15"
+      },
+      {
+        "text": "POST /v1/shared_payment/issued_tokens/:id/revoke",
+        "location": "L19"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0725-route",
+          "target_path": "wiki/concepts/stripe-shared-payment-tokens.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-shared-payment-issued-token#December 29, 2026 · Shared Payment Issued Tokens|Shared Payment Issued Tokens]] — December 29, 2026 Stripe Issued Token API overview covering issuer operations and seller payment processing on Stripe or through credential forwarding off-Stripe.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-shared-payment-issued-token-2026-12-29.md",
+    "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0725",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. Both captures at lines 9–19 and 21 support the issuer operations, limited-use reference and both seller processing routes. December 29 replaces November 7’s secret-key wording with server-side creation and shortens the credential description without establishing an authentication or processing change. All five quotes and the reciprocal route match the evidence. The source and first answer additionally assert a Stripe-only referral fee restriction even at 0%. Neither capture establishes that restriction, and concept line 94 is navigation only. The comparison answer is grounded. The local checks reported no findings.",
+    "required_changes": [
+      "Supply the governing December 29 referral fee private-preview passage for independent verification of the Stripe-only restriction, including the 0% condition, or replace that assertion in the source and first answer with navigation to the separate referral fee guide."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S0725-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:49:11+00:00",
+    "job": "S0725",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c119b1e375f883038c9c3e2451975db14b5f6312910368f9ce86570009164386",
+    "deadline": 165,
+    "bytes": 53506,
+    "thread_sha256": "83c6b3a8534ef2109993d78061bc38c759831ebfe5260c85eaf7c8a1a8ac043a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20941,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 275,
+      "reasoning_output_tokens": 32
+    },
+    "end": "2026-12-30T14:49:29+00:00",
+    "elapsed": 18.24768775003031,
+    "answer": "637caa4c11d845101a8943499c356a66e00081d2a41ccc6761d0c475497f27ad"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:49:11+00:00",
+    "job": "S0725",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c119b1e375f883038c9c3e2451975db14b5f6312910368f9ce86570009164386",
+    "deadline": 165,
+    "bytes": 53506,
+    "thread_sha256": "83c6b3a8534ef2109993d78061bc38c759831ebfe5260c85eaf7c8a1a8ac043a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20941,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 275,
+      "reasoning_output_tokens": 32
+    },
+    "end": "2026-12-30T14:49:29+00:00",
+    "elapsed": 18.24768775003031,
+    "answer": "637caa4c11d845101a8943499c356a66e00081d2a41ccc6761d0c475497f27ad"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0725",
+    "attempt": 1,
+    "at": "2026-12-30T14:49:29+00:00",
+    "topic": "wiki/concepts/stripe-shared-payment-tokens.md",
+    "comparison": "5e00f7345ed3194fd353f0fcfc9d794fd43ddecba48a7ace7368ea911bcfee98",
+    "review": "637caa4c11d845101a8943499c356a66e00081d2a41ccc6761d0c475497f27ad",
+    "reason": "Topic clear. Both captures at lines 9–19 and 21 support the issuer operations, limited-use reference and both seller processing routes. December 29 replaces November 7’s secret-key wording with server-side creation and shortens the credential description without establishing an authentication or processing change. All five quotes and the reciprocal route match the evidence. The source and first answer additionally assert a Stripe-only referral fee restriction even at 0%. Neither capture establishes that restriction, and concept line 94 is navigation only. The comparison answer is grounded. The local checks reported no findings.",
+    "decisions": [
+      "Supply the governing December 29 referral fee private-preview passage for independent verification of the Stripe-only restriction, including the 0% condition, or replace that assertion in the source and first answer with navigation to the separate referral fee guide."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 21,
+        "text": "A SharedPaymentIssuedToken is a limited-use reference to a PaymentMethod that you create on your server."
+      },
+      {
+        "line": 21,
+        "text": "Sharing it with another Stripe account (the seller) lets that account process a payment on Stripe with your account’s PaymentMethod, or forward a usable credential to process the payment off-Stripe."
+      },
+      {
+        "line": 11,
+        "text": "POST /v1/shared_payment/issued_tokens"
+      },
+      {
+        "line": 15,
+        "text": "GET /v1/shared_payment/issued_tokens/:id"
+      },
+      {
+        "line": 19,
+        "text": "POST /v1/shared_payment/issued_tokens/:id/revoke"
+      }
+    ],
+    "summary": "Sharing a `SharedPaymentIssuedToken` lets another Stripe account (the seller) process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing. The issuer creates the limited-use reference on its server.",
+    "details": "The issuer API lists Create, Retrieve and Revoke. The general overview describes both processing routes. The separate referral fee private preview restricts payments with referral fee terms to Stripe processing, even at a 0% rate.",
+    "change": "November 7, 2026, line 21 said the token could be created with a secret key and described the forwarded credential as created against the original `PaymentMethod`. December 29, 2026, line 21 describes server-side token creation and shortens the credential description. Both captures retain limited use, both seller processing routes and the same three endpoints (lines 9–19 in each). The edit establishes no change to authentication, credential generation or endpoint behavior.",
+    "locator": "December 29, 2026, Endpoints, lines 9–19 and the closing description at line 21.",
+    "caption": "December 29, 2026 Stripe Issued Token API overview covering issuer operations and seller payment processing on Stripe or through credential forwarding off-Stripe.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference lists Create, Retrieve and Revoke for `SharedPaymentIssuedToken` (lines 9–19). The issuer creates a limited-use reference to its account’s `PaymentMethod` on its server. Once the issuer shares it with another Stripe account, that seller can process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing (line 21). The separate December 29 referral fee private preview restricts payments with referral fee terms to Stripe processing even at 0% (`stripe-shared-payment-tokens`, line 94).",
+      "November 7, 2026, line 21 said a `SharedPaymentIssuedToken` could be created with a secret key. December 29, 2026, line 21 tells the issuer where to create it, on the issuer’s server. December also drops the explicit description of the forwarded credential as created against the original `PaymentMethod`. Both versions retain the limited-use reference and let the recipient Stripe account process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing (line 21 in both). Create, Retrieve and Revoke remain unchanged in both endpoint lists (lines 9–19). The revised wording establishes no change to authentication requirements or credential generation and introduces no new processing route."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:48:49+00:00",
+    "job": "S0725",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6b446051a346acdbdf1b9dd956f24a645e2ef7e77fa493404fe09a84db2bf8ae",
+    "deadline": 165,
+    "bytes": 46168,
+    "thread_sha256": "5c111b98fbd67bf7e8084270e49abf692ae11654184699df66aafdcc938cb1d4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19125,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 677,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:49:11+00:00",
+    "elapsed": 21.67399870790541,
+    "answer": "4b937ac8e5c807137e6645afad59cf85cfa5e7cf85d0ea1bd3bb61f00cbf8817"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:48:49+00:00",
+    "job": "S0725",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6b446051a346acdbdf1b9dd956f24a645e2ef7e77fa493404fe09a84db2bf8ae",
+    "deadline": 165,
+    "bytes": 46168,
+    "thread_sha256": "5c111b98fbd67bf7e8084270e49abf692ae11654184699df66aafdcc938cb1d4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19125,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 677,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:49:11+00:00",
+    "elapsed": 21.67399870790541,
+    "answer": "4b937ac8e5c807137e6645afad59cf85cfa5e7cf85d0ea1bd3bb61f00cbf8817"
+  },
+  "source/2/checks.json": {
+    "job": "S0725",
+    "stage": "source",
+    "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+    "result_sha256": "d1bddebb11ce08065c03c5dc880a0527f5fe279209882abbd65dc7e6af9d5e07",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S0725",
+    "receipt": "8d70d15ff6bfc0866007886e3b96d6a9caa0cb5a0e7f81663a70d7e7f8861e81",
+    "cues": "4db96b307fc782beaec723160dbcd693a772722a802f146b1358ff68fc680583",
+    "findings": [],
+    "seconds": 0.000624791020527482
+  },
+  "source/2/handoff.json": {
+    "ready": 1833736.466526416,
+    "suffix": "c994fbb519e4b20210e7974924026c676cdfd1146bdc3f9da4db1bbb18b812d9",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "8d70d15ff6bfc0866007886e3b96d6a9caa0cb5a0e7f81663a70d7e7f8861e81",
+    "input": "a91ebdb1bdcd3f574636f3ab9be957b95b0a3bfb3439c8c9e1e0a2485410b4b5"
+  },
+  "source/2/input.json": {
+    "job_id": "S0725",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-api-shared-payment-issued-token.md",
+    "canonical_url": "https://docs.stripe.com/api/shared-payment/issued-token",
+    "raw_path": "raw/stripe-api-shared-payment-issued-token-2026-12-29.md",
+    "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+    "concept": "stripe-shared-payment-tokens",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "24b9d1675213b1e3840b5983c179d48e07d1e4d8eca46afc430faf63c0b9b0c4"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S0725",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Shared Payment Issued Tokens\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-shared-payment-tokens]\ncanonical_url: \"https://docs.stripe.com/api/shared-payment/issued-token\"\nraw_files:\n  - \"stripe-api-shared-payment-issued-token-2026-12-29.md\"\n  - \"stripe-api-shared-payment-issued-token-2026-11-07.md\"\n---\n\n## December 29, 2026 · Shared Payment Issued Tokens\n\nSharing a `SharedPaymentIssuedToken` lets another Stripe account (the seller) process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing. The issuer creates the limited-use reference on its server.\n\nThe issuer API lists Create, Retrieve and Revoke. For payments involving referral fees, consult the separate December 29, 2026 private preview guide, Collect referral fees with shared payment tokens.\n\nNovember 7, 2026, line 21 said the token could be created with a secret key and described the forwarded credential as created against the original `PaymentMethod`. December 29, 2026, line 21 describes server-side token creation and shortens the credential description. Both captures retain limited use, both seller processing routes and the same three endpoints (lines 9–19 in each). The edit establishes no change to authentication, credential generation or endpoint behavior.\n\nEvidence — [[raw/stripe-api-shared-payment-issued-token-2026-12-29|Shared Payment Issued Tokens, December 29]] · December 29, 2026, Endpoints, lines 9–19 and the closing description at line 21.\n\n## Related\n\n[[stripe]] · [[stripe-shared-payment-tokens]]\n\n## Raw Sources\n\n- [[raw/stripe-api-shared-payment-issued-token-2026-12-29|December 29, 2026 · Shared Payment Issued Tokens]]\n\n- [[raw/stripe-api-shared-payment-issued-token-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+    "quotes": [
+      {
+        "text": "A SharedPaymentIssuedToken is a limited-use reference to a PaymentMethod that you create on your server.",
+        "location": "L21"
+      },
+      {
+        "text": "Sharing it with another Stripe account (the seller) lets that account process a payment on Stripe with your account’s PaymentMethod, or forward a usable credential to process the payment off-Stripe.",
+        "location": "L21"
+      },
+      {
+        "text": "POST /v1/shared_payment/issued_tokens",
+        "location": "L11"
+      },
+      {
+        "text": "GET /v1/shared_payment/issued_tokens/:id",
+        "location": "L15"
+      },
+      {
+        "text": "POST /v1/shared_payment/issued_tokens/:id/revoke",
+        "location": "L19"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0725-route",
+          "target_path": "wiki/concepts/stripe-shared-payment-tokens.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-shared-payment-issued-token#December 29, 2026 · Shared Payment Issued Tokens|Shared Payment Issued Tokens]] — December 29, 2026 Stripe Issued Token API overview covering issuer operations and seller payment processing on Stripe or through credential forwarding off-Stripe.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-shared-payment-issued-token-2026-12-29.md",
+    "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S0725",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept describes the on-Stripe flow without excluding credential forwarding. Its line 94 correctly scopes Stripe-only processing to the separate referral fee private preview. The source and both standalone answers are grounded in the supplied captures. November 7 and December 29 line 21 retain the limited-use reference, issuer ownership, recipient Stripe account and both seller processing routes. December replaces secret-key wording with server-side creation and shortens the credential description without establishing an authentication or credential-generation change. Lines 9–19 retain all three issuer operations. All five quotes and locators match the December capture. The reciprocal caption accurately identifies the overview and closes the off-Stripe navigation gap under the correct heading. No material conflict, unsupported availability claim or additional finding remains.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0725-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T14:49:56+00:00",
+    "job": "S0725",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "5bfa001f60c67d19dd5f927d4ff73b963ebab46b8e47805eac8bf2d5d9d8fb88",
+    "deadline": 165,
+    "bytes": 53422,
+    "thread_sha256": "71f58d9be6fde10346b2f55ea4610ffcecf8ef1c7d13364b6865baa687c935e5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20918,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 243,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-30T14:50:09+00:00",
+    "elapsed": 13.07599200005643,
+    "answer": "c70729c8e0e124cb32fe2eb7c601983585ffa25ff54cdef2ef078af980739054"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T14:49:56+00:00",
+    "job": "S0725",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "5bfa001f60c67d19dd5f927d4ff73b963ebab46b8e47805eac8bf2d5d9d8fb88",
+    "deadline": 165,
+    "bytes": 53422,
+    "thread_sha256": "71f58d9be6fde10346b2f55ea4610ffcecf8ef1c7d13364b6865baa687c935e5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20918,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 243,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-30T14:50:09+00:00",
+    "elapsed": 13.07599200005643,
+    "answer": "c70729c8e0e124cb32fe2eb7c601983585ffa25ff54cdef2ef078af980739054"
+  },
+  "source/2/topic-review.json": {
+    "job": "S0725",
+    "attempt": 2,
+    "at": "2026-12-30T14:50:09+00:00",
+    "topic": "wiki/concepts/stripe-shared-payment-tokens.md",
+    "comparison": "5e00f7345ed3194fd353f0fcfc9d794fd43ddecba48a7ace7368ea911bcfee98",
+    "review": "c70729c8e0e124cb32fe2eb7c601983585ffa25ff54cdef2ef078af980739054",
+    "reason": "Topic clear. The existing concept describes the on-Stripe flow without excluding credential forwarding. Its line 94 correctly scopes Stripe-only processing to the separate referral fee private preview. The source and both standalone answers are grounded in the supplied captures. November 7 and December 29 line 21 retain the limited-use reference, issuer ownership, recipient Stripe account and both seller processing routes. December replaces secret-key wording with server-side creation and shortens the credential description without establishing an authentication or credential-generation change. Lines 9–19 retain all three issuer operations. All five quotes and locators match the December capture. The reciprocal caption accurately identifies the overview and closes the off-Stripe navigation gap under the correct heading. No material conflict, unsupported availability claim or additional finding remains.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 21,
+        "text": "A SharedPaymentIssuedToken is a limited-use reference to a PaymentMethod that you create on your server."
+      },
+      {
+        "line": 21,
+        "text": "Sharing it with another Stripe account (the seller) lets that account process a payment on Stripe with your account’s PaymentMethod, or forward a usable credential to process the payment off-Stripe."
+      },
+      {
+        "line": 11,
+        "text": "POST /v1/shared_payment/issued_tokens"
+      },
+      {
+        "line": 15,
+        "text": "GET /v1/shared_payment/issued_tokens/:id"
+      },
+      {
+        "line": 19,
+        "text": "POST /v1/shared_payment/issued_tokens/:id/revoke"
+      }
+    ],
+    "summary": "Sharing a `SharedPaymentIssuedToken` lets another Stripe account (the seller) process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing. The issuer creates the limited-use reference on its server.",
+    "details": "The issuer API lists Create, Retrieve and Revoke. For payments involving referral fees, consult the separate December 29, 2026 private preview guide, Collect referral fees with shared payment tokens.",
+    "change": "November 7, 2026, line 21 said the token could be created with a secret key and described the forwarded credential as created against the original `PaymentMethod`. December 29, 2026, line 21 describes server-side token creation and shortens the credential description. Both captures retain limited use, both seller processing routes and the same three endpoints (lines 9–19 in each). The edit establishes no change to authentication, credential generation or endpoint behavior.",
+    "locator": "December 29, 2026, Endpoints, lines 9–19 and the closing description at line 21.",
+    "caption": "December 29, 2026 Stripe Issued Token API overview covering issuer operations and seller payment processing on Stripe or through credential forwarding off-Stripe.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference lists Create, Retrieve and Revoke for `SharedPaymentIssuedToken` (lines 9–19). The issuer creates a limited-use reference to its account’s `PaymentMethod` on its server. Once the issuer shares it with another Stripe account, that seller can process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing (line 21). For referral fee conditions, consult the separate December 29, 2026 private preview guide, Collect referral fees with shared payment tokens.",
+      "November 7, 2026, line 21 said a `SharedPaymentIssuedToken` could be created with a secret key. December 29, 2026, line 21 specifies that the issuer creates it on its server and drops the explicit description of the forwarded credential as created against the original `PaymentMethod`. Both captures retain the limited-use reference and let the recipient Stripe account process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing (line 21 in both). Create, Retrieve and Revoke remain unchanged in both endpoint lists (lines 9–19). The revised wording establishes no change to authentication requirements or credential generation and introduces no new processing route."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T14:49:29+00:00",
+    "job": "S0725",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d855df465762b907bb138f865f009be5c61b54980f3861122d5d0a1437cb15e7",
+    "deadline": 165,
+    "bytes": 50839,
+    "thread_sha256": "8fd5f6ce8a138335ef8d1df2bb8efae8d9d7738760f2407ac0aa14b7fa7a6a9c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20129,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 733,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:49:56+00:00",
+    "elapsed": 26.49354458297603,
+    "answer": "25cb75072bd8af50d544c71d864ff98352be9ccff2d9e683bc1979cfdd993eb6"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T14:49:29+00:00",
+    "job": "S0725",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d855df465762b907bb138f865f009be5c61b54980f3861122d5d0a1437cb15e7",
+    "deadline": 165,
+    "bytes": 50839,
+    "thread_sha256": "8fd5f6ce8a138335ef8d1df2bb8efae8d9d7738760f2407ac0aa14b7fa7a6a9c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20129,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 733,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:49:56+00:00",
+    "elapsed": 26.49354458297603,
+    "answer": "25cb75072bd8af50d544c71d864ff98352be9ccff2d9e683bc1979cfdd993eb6"
+  },
+  "source/approved.json": {
+    "job": "S0725",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S0725",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Shared Payment Issued Tokens\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-shared-payment-tokens]\ncanonical_url: \"https://docs.stripe.com/api/shared-payment/issued-token\"\nraw_files:\n  - \"stripe-api-shared-payment-issued-token-2026-12-29.md\"\n  - \"stripe-api-shared-payment-issued-token-2026-11-07.md\"\n---\n\n## December 29, 2026 · Shared Payment Issued Tokens\n\nSharing a `SharedPaymentIssuedToken` lets another Stripe account (the seller) process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing. The issuer creates the limited-use reference on its server.\n\nThe issuer API lists Create, Retrieve and Revoke. For payments involving referral fees, consult the separate December 29, 2026 private preview guide, Collect referral fees with shared payment tokens.\n\nNovember 7, 2026, line 21 said the token could be created with a secret key and described the forwarded credential as created against the original `PaymentMethod`. December 29, 2026, line 21 describes server-side token creation and shortens the credential description. Both captures retain limited use, both seller processing routes and the same three endpoints (lines 9–19 in each). The edit establishes no change to authentication, credential generation or endpoint behavior.\n\nEvidence — [[raw/stripe-api-shared-payment-issued-token-2026-12-29|Shared Payment Issued Tokens, December 29]] · December 29, 2026, Endpoints, lines 9–19 and the closing description at line 21.\n\n## Related\n\n[[stripe]] · [[stripe-shared-payment-tokens]]\n\n## Raw Sources\n\n- [[raw/stripe-api-shared-payment-issued-token-2026-12-29|December 29, 2026 · Shared Payment Issued Tokens]]\n\n- [[raw/stripe-api-shared-payment-issued-token-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+      "quotes": [
+        {
+          "text": "A SharedPaymentIssuedToken is a limited-use reference to a PaymentMethod that you create on your server.",
+          "location": "L21"
+        },
+        {
+          "text": "Sharing it with another Stripe account (the seller) lets that account process a payment on Stripe with your account’s PaymentMethod, or forward a usable credential to process the payment off-Stripe.",
+          "location": "L21"
+        },
+        {
+          "text": "POST /v1/shared_payment/issued_tokens",
+          "location": "L11"
+        },
+        {
+          "text": "GET /v1/shared_payment/issued_tokens/:id",
+          "location": "L15"
+        },
+        {
+          "text": "POST /v1/shared_payment/issued_tokens/:id/revoke",
+          "location": "L19"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0725-route",
+            "target_path": "wiki/concepts/stripe-shared-payment-tokens.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-shared-payment-issued-token#December 29, 2026 · Shared Payment Issued Tokens|Shared Payment Issued Tokens]] — December 29, 2026 Stripe Issued Token API overview covering issuer operations and seller payment processing on Stripe or through credential forwarding off-Stripe.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-shared-payment-issued-token-2026-12-29.md",
+      "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 21,
+          "text": "A SharedPaymentIssuedToken is a limited-use reference to a PaymentMethod that you create on your server."
+        },
+        {
+          "line": 21,
+          "text": "Sharing it with another Stripe account (the seller) lets that account process a payment on Stripe with your account’s PaymentMethod, or forward a usable credential to process the payment off-Stripe."
+        },
+        {
+          "line": 11,
+          "text": "POST /v1/shared_payment/issued_tokens"
+        },
+        {
+          "line": 15,
+          "text": "GET /v1/shared_payment/issued_tokens/:id"
+        },
+        {
+          "line": 19,
+          "text": "POST /v1/shared_payment/issued_tokens/:id/revoke"
+        }
+      ],
+      "summary": "Sharing a `SharedPaymentIssuedToken` lets another Stripe account (the seller) process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing. The issuer creates the limited-use reference on its server.",
+      "details": "The issuer API lists Create, Retrieve and Revoke. For payments involving referral fees, consult the separate December 29, 2026 private preview guide, Collect referral fees with shared payment tokens.",
+      "change": "November 7, 2026, line 21 said the token could be created with a secret key and described the forwarded credential as created against the original `PaymentMethod`. December 29, 2026, line 21 describes server-side token creation and shortens the credential description. Both captures retain limited use, both seller processing routes and the same three endpoints (lines 9–19 in each). The edit establishes no change to authentication, credential generation or endpoint behavior.",
+      "locator": "December 29, 2026, Endpoints, lines 9–19 and the closing description at line 21.",
+      "caption": "December 29, 2026 Stripe Issued Token API overview covering issuer operations and seller payment processing on Stripe or through credential forwarding off-Stripe.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference lists Create, Retrieve and Revoke for `SharedPaymentIssuedToken` (lines 9–19). The issuer creates a limited-use reference to its account’s `PaymentMethod` on its server. Once the issuer shares it with another Stripe account, that seller can process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing (line 21). For referral fee conditions, consult the separate December 29, 2026 private preview guide, Collect referral fees with shared payment tokens.",
+        "November 7, 2026, line 21 said a `SharedPaymentIssuedToken` could be created with a secret key. December 29, 2026, line 21 specifies that the issuer creates it on its server and drops the explicit description of the forwarded credential as created against the original `PaymentMethod`. Both captures retain the limited-use reference and let the recipient Stripe account process a payment on Stripe with the issuer’s `PaymentMethod` or forward a usable credential for off-Stripe processing (line 21 in both). Create, Retrieve and Revoke remain unchanged in both endpoint lists (lines 9–19). The revised wording establishes no change to authentication requirements or credential generation and introduces no new processing route."
+      ]
+    },
+    "review": {
+      "job_id": "S0725",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept describes the on-Stripe flow without excluding credential forwarding. Its line 94 correctly scopes Stripe-only processing to the separate referral fee private preview. The source and both standalone answers are grounded in the supplied captures. November 7 and December 29 line 21 retain the limited-use reference, issuer ownership, recipient Stripe account and both seller processing routes. December replaces secret-key wording with server-side creation and shortens the credential description without establishing an authentication or credential-generation change. Lines 9–19 retain all three issuer operations. All five quotes and locators match the December capture. The reciprocal caption accurately identifies the overview and closes the off-Stripe navigation gap under the correct heading. No material conflict, unsupported availability claim or additional finding remains.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0725-route"
+      ]
+    },
+    "review_sha256": "c70729c8e0e124cb32fe2eb7c601983585ffa25ff54cdef2ef078af980739054",
+    "worker_sha256": "25cb75072bd8af50d544c71d864ff98352be9ccff2d9e683bc1979cfdd993eb6",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S0725",
+      "stage": "classification",
+      "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+      "result_sha256": "e2b2abb02408d8638ae17166ba9b8ccdf793b8d35a6f157de6aae75410821ed4",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S0725",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "API reference",
+    "section": "api",
+    "title": "Shared Payment Issued Tokens",
+    "reason": "Check changed request scope, validation, field semantics, supported values or lifecycle in this specific REST reference.",
+    "source_match": "Link only",
+    "review_step": "Check whether this navigation item now warrants a factual source.",
+    "canonical_url": "https://docs.stripe.com/api/shared-payment/issued-token",
+    "raw_path": "raw/stripe-api-shared-payment-issued-token-2026-12-29.md",
+    "current_line": "21",
+    "prior_raw": "raw/stripe-api-shared-payment-issued-token-2026-11-07.md",
+    "prior_line": "21",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/cc2406bf89477cac7114427c/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "wiki/sources/source-stripe-shared-payment-tokens.md",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "a6764fcba8cbad95071f23dddbfc22158591df55767c70c833a67c0b78cff438",
+    "prior_sha256": "8ef47de1834e63cb8f9e3f29cd2b31d94c95a0bf6d6539646ab1a582aeb460f7",
+    "diff_sha256": "f43b52b4f9d6294b890e440a299403f58d030c3c05589eb2b4dc1d807f03fd1d",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "7a54407b9e2fc5c087b36449501bb36011ab45bf54edbcdd0e38367db5529231",
+    "job_id": "S0725",
+    "source_target": "wiki/sources/source-stripe-api-shared-payment-issued-token.md",
+    "concept": "stripe-shared-payment-tokens",
+    "concept_path": "wiki/concepts/stripe-shared-payment-tokens.md",
+    "questions": [
+      "For “Shared Payment Issued Tokens”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Shared Payment Issued Tokens”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 38,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [
+      "wiki/sources/source-stripe-shared-payment-tokens.md"
+    ],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "Both captures support the seller’s off-Stripe credential-forwarding option at line 21. The existing source covers on-Stripe processing at line 25 but only links the earlier overview at line 48. This material coverage gap warrants a source under the proposed stripe-shared-payment-tokens concept. The worker distinguishes the separate referral fee preview restriction, accurately compares the dated wording without inferring an authentication change, and preserves the issuer and seller roles. All three quotes match December 29 line 21. No local findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-30T14:35:48+00:00",
+    "job": "S0725",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "079356aa652ea7dab3d7f675d5701d8f1ba2b4a9fb468f816d053237eba7a483",
+    "deadline": 165,
+    "bytes": 46143,
+    "thread_sha256": "34e9e22f8913b9afc681539cd13aefe29af06335b20a8e965bb56f746e816345",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19099,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 138,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-30T14:36:00+00:00",
+    "elapsed": 12.151636417023838,
+    "answer": "1875372ac5dd148541518c27e258cab0454eb0b85cae46acdf42d2c9b8211222"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:35:48+00:00",
+    "job": "S0725",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "079356aa652ea7dab3d7f675d5701d8f1ba2b4a9fb468f816d053237eba7a483",
+    "deadline": 165,
+    "bytes": 46143,
+    "thread_sha256": "34e9e22f8913b9afc681539cd13aefe29af06335b20a8e965bb56f746e816345",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19099,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 138,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-30T14:36:00+00:00",
+    "elapsed": 12.151636417023838,
+    "answer": "1875372ac5dd148541518c27e258cab0454eb0b85cae46acdf42d2c9b8211222"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The existing source-stripe-shared-payment-tokens covers server-side issuance under Agent perspective — May 2026 guide at line 43, seller processing on Stripe at line 25 and the three issuer operations at lines 62–66. Its line 48 links the November overview without explaining the seller’s alternative of forwarding a usable credential for off-Stripe processing. Both captures document that material option at line 21. The proposed source and stripe-shared-payment-tokens concept are suitable for closing this gap while keeping the separate referral fee preview’s Stripe-only restriction in scope.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 21,
+        "text": "a limited-use reference to a PaymentMethod that you create on your server"
+      },
+      {
+        "line": 21,
+        "text": "process a payment on Stripe with your account’s PaymentMethod"
+      },
+      {
+        "line": 21,
+        "text": "forward a usable credential to process the payment off-Stripe"
+      }
+    ],
+    "q1": "The December 29, 2026 reference lists Create, Retrieve and Revoke for SharedPaymentIssuedToken (lines 9–19). The issuer creates a limited-use reference to its account’s PaymentMethod on its server. Once the issuer shares the token with another Stripe account, that seller can process a payment on Stripe using the issuer’s PaymentMethod or forward a usable credential for off-Stripe processing (line 21). The overview does not establish account eligibility or payment success.",
+    "q2": "On November 7, 2026, line 21 said the token could be created with a secret key and described the forwarded credential as created against the original PaymentMethod. On December 29, 2026, line 21 says the issuer creates the token on its server and omits the credential-origin detail. Both versions retain the seller’s on-Stripe payment and off-Stripe credential-forwarding options and the same Create, Retrieve and Revoke routes (lines 9–19 in both captures). The edit clarifies where creation happens without establishing a change in authentication requirements, credential generation or supported payment routes."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-30T14:35:31+00:00",
+    "job": "S0725",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9e634612ba0846abbbee0df4c1f1518ff190717a4fa007a0bf42683fa2ab0350",
+    "deadline": 165,
+    "bytes": 42854,
+    "thread_sha256": "83592928a78b36bf3ea373c69c305677f2c24eea4679293ce258aaf12ed7cd22",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18372,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 421,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:48+00:00",
+    "elapsed": 17.206533499993384,
+    "answer": "e2b2abb02408d8638ae17166ba9b8ccdf793b8d35a6f157de6aae75410821ed4"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-30T14:35:31+00:00",
+    "job": "S0725",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9e634612ba0846abbbee0df4c1f1518ff190717a4fa007a0bf42683fa2ab0350",
+    "deadline": 165,
+    "bytes": 42854,
+    "thread_sha256": "83592928a78b36bf3ea373c69c305677f2c24eea4679293ce258aaf12ed7cd22",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18372,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 421,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:48+00:00",
+    "elapsed": 17.206533499993384,
+    "answer": "e2b2abb02408d8638ae17166ba9b8ccdf793b8d35a6f157de6aae75410821ed4"
+  },
+  "triage/approved.json": {
+    "id": "S0725",
+    "attempt": 1,
+    "worker": "e2b2abb02408d8638ae17166ba9b8ccdf793b8d35a6f157de6aae75410821ed4",
+    "reviewer": "1875372ac5dd148541518c27e258cab0454eb0b85cae46acdf42d2c9b8211222",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The existing source-stripe-shared-payment-tokens covers server-side issuance under Agent perspective — May 2026 guide at line 43, seller processing on Stripe at line 25 and the three issuer operations at lines 62–66. Its line 48 links the November overview without explaining the seller’s alternative of forwarding a usable credential for off-Stripe processing. Both captures document that material option at line 21. The proposed source and stripe-shared-payment-tokens concept are suitable for closing this gap while keeping the separate referral fee preview’s Stripe-only restriction in scope.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 21,
+          "text": "a limited-use reference to a PaymentMethod that you create on your server"
+        },
+        {
+          "line": 21,
+          "text": "process a payment on Stripe with your account’s PaymentMethod"
+        },
+        {
+          "line": 21,
+          "text": "forward a usable credential to process the payment off-Stripe"
+        }
+      ],
+      "q1": "The December 29, 2026 reference lists Create, Retrieve and Revoke for SharedPaymentIssuedToken (lines 9–19). The issuer creates a limited-use reference to its account’s PaymentMethod on its server. Once the issuer shares the token with another Stripe account, that seller can process a payment on Stripe using the issuer’s PaymentMethod or forward a usable credential for off-Stripe processing (line 21). The overview does not establish account eligibility or payment success.",
+      "q2": "On November 7, 2026, line 21 said the token could be created with a secret key and described the forwarded credential as created against the original PaymentMethod. On December 29, 2026, line 21 says the issuer creates the token on its server and omits the credential-origin detail. Both versions retain the seller’s on-Stripe payment and off-Stripe credential-forwarding options and the same Create, Retrieve and Revoke routes (lines 9–19 in both captures). The edit clarifies where creation happens without establishing a change in authentication requirements, credential generation or supported payment routes."
+    }
+  }
+}

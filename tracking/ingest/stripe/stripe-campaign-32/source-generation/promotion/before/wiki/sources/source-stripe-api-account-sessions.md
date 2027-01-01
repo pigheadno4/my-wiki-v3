@@ -1,0 +1,73 @@
+---
+title: "Stripe — Account Sessions for Connect embedded components"
+type: source
+date_ingested: 2026-11-29
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/account_sessions"
+raw_files:
+  - "stripe-changelog-acacia-2025-01-27-issuing-treasury-embedded-components-2026-11-07.md"
+  - "stripe-api-account-sessions-2026-11-07.md"
+tags: [stripe, connect, connected-accounts, account-sessions, embedded-components, api-v1]
+---
+
+## Summary
+
+The November 7, 2026 Stripe API overview describes an AccountSession as the way a Connect platform grants access to a connected account in Connect embedded components. It lists `POST /v1/account_sessions` as the create endpoint (raw lines 9–13).
+
+- [[source-stripe-api-account-sessions-object#September 2024 Acacia tax embedded components]] — 2024-09-30.acacia reference. Acacia Account Session Tax Settings and Tax Registrations.
+
+- [[source-stripe-api-account-sessions-object#July 2025 preview embedded Instant Payouts promotion]] — 2025-07-30.preview reference. Dated Instant Payouts promotion component and Account Session permissions.
+
+- [[source-stripe-api-account-sessions-object#July 2025 Basil embedded Instant Payouts promotion]] — 2025-07-30.basil reference. Basil Instant Payouts promotion component and Account Session surface.
+
+- [[source-stripe-api-account-sessions-object#August 2025 Basil embedded Payout Details]] — 2025-08-27.basil reference. Dated Payout Details component and Account Session request and response surfaces.
+
+- [[source-stripe-api-account-sessions-object#August 2025 Basil embedded Payout Details public preview]] — 2025-08-27.basil reference. Public-preview Payout Details component under the Basil API header.
+
+- [[source-stripe-api-account-sessions-object#April 2026 Dahlia embedded reconciliation reports]] — 2026-04-22.dahlia reference. Dated embedded balance and payout reconciliation component API surface.
+
+- [[source-stripe-api-account-sessions-object#July 2026 Dahlia embedded smart disputes management]] — 2026-07-29.dahlia reference. Dated Account Session component controls for smart disputes management.
+
+## January 2025 Acacia Issuing and Treasury embedded components
+
+The `2025-01-27.acacia` changelog announces general availability for four Connect embedded components for connected accounts. The REST table adds `issuing_card`, `issuing_cards_list`, `financial_account` and `financial_account_transactions` to [Account Session Create `components`](https://docs.stripe.com/api/account_sessions/create?api-version=2025-01-27.acacia#create_account_session-components). Stripe directs platforms to enable them with the Account Session API. The change table lists Create inputs and gives no response-field addition or feature-permission schema (changelog raw lines 5–28, 71–78).
+
+The two financial-account guide labels share a URL. The request identifiers remain distinct. Python's change table lists `financial_account` and `issuing_card`, where the REST table lists all four. See [[stripe-issuing|Issuing]] and [[stripe-treasury-financial-accounts|Treasury Financial Accounts]] for the separate product routes (changelog raw lines 11–14, 26–67).
+
+## Session lifecycle
+
+Stripe recommends creating a new AccountSession each time an embedded component needs to be displayed to the user. AccountSessions expire relatively quickly and are single-use. The overview instructs platforms to avoid saving them in a database and gives no numeric expiry (raw line 15).
+
+- [[source-stripe-api-account-sessions-object#October 2024 Acacia component authentication controls]] — 2024-10-28.acacia reference. Versioned disable_stripe_user_authentication features and component scope.
+
+- [[source-stripe-api-account-sessions-object#November 2024 Acacia Account Session authentication response]] — 2024-11-20.acacia reference. Required authentication response field on five listed embedded components.
+
+- [[source-stripe-api-account-sessions-object#May 2025 Basil Connect embedded disputes components]] — 2025-05-28.basil reference. Account Session Create and response scope for embedded disputes.
+
+- [[source-stripe-api-account-sessions-object#March 2026 Dahlia embedded account onboarding external-account collection]] — 2026-03-25.dahlia reference. Dated embedded onboarding authentication condition and external-account collection.
+
+- [[source-stripe-api-account-sessions-object#August 2026 preview Payment Method Settings authentication control]] — 2026-08-26.preview reference. Dated embedded component authentication control and separate session workflow.
+
+## Related Pages
+
+- [[stripe]]
+- [[source-stripe-glossary#Key Payment API Terms|Client-secret terminology]]
+- [Create an Account Session](https://docs.stripe.com/api/account_sessions/create.md) — request and response reference
+- [Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components.md) — setup guide
+
+- [[source-stripe-connect-build-full-embedded-integration#November 2026 fully embedded Connect integration]] — Dated fully embedded Connect onboarding and payment implementation guide.
+
+- [[source-stripe-connect-embedded-payments-quickstart#November 2026 Connect embedded Payments quickstart]] — Dated Connect embedded Payments setup with server-created Account Sessions.
+
+- [[source-stripe-connect-embedded-appearance-options#November 2026 Connect embedded component appearance]] — Dated Connect web embedded component styling, variables and component scope.
+
+## Related raw API references
+
+- [[raw/stripe-api-account-sessions-create-2026-11-07|Create an Account Session]]
+- [[raw/stripe-api-account-sessions-object-2026-11-07|The Account Session object]]
+
+## Raw Sources
+
+- [[raw/stripe-changelog-acacia-2025-01-27-issuing-treasury-embedded-components-2026-11-07|Issuing and Treasury Connect embedded components, 2025-01-27.acacia]]
+- [[raw/stripe-api-account-sessions-2026-11-07|Account Sessions API overview, captured 2026-11-07]]

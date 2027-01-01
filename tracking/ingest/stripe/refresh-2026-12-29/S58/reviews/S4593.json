@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4593",
+    "stage": "source",
+    "raw_sha256": "58205b138514b633d8c5386af63a290ec7d44e6aea740013126941816f1ed827",
+    "result_sha256": "d99e36ae38356c764f6b04fbcd1b552164edf4f3c62d221a95f74e381bb7759d",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4593",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-imports.md",
+    "canonical_url": "https://docs.stripe.com/tax/imports",
+    "raw_path": "raw/stripe-tax-imports-2026-12-29.md",
+    "raw_sha256": "58205b138514b633d8c5386af63a290ec7d44e6aea740013126941816f1ed827",
+    "concept": "stripe-tax",
+    "source_baseline": "583729991e141e25e1611e2795e32f772ac46084aee69f7b7cab0f1ff52874cd",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4593",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Import external transactions into Stripe Tax\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/imports\"\nraw_files:\n  - \"stripe-tax-imports-2026-12-29.md\"\n  - \"stripe-tax-imports-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Import transactions into Stripe Tax\n\nBusinesses can upload external sales through Dashboard CSV imports for Stripe Tax monitoring, reporting, filing and remittance. The December 29, 2026 public preview guide specifies item ID uniqueness, date bounds and revised reporting delays.\n\n- Use a CSV of at most 50 MB with a header and one row per line item. Keep IDs unique across ordinary and shipping items. Repeat matching shipping fields across rows for the same transaction. Both `tax_rules_at` and `posted_at` must fall on or after October 1, 2023 and no more than 31 days in the future.\n- Imported records cannot be deleted. Correct them with a higher `transaction_version` or import a void to remove unintended liability. Stripe reports the supplied tax without automatic recalculation. Review gross adjustments before filing by filtering the itemized export for `determination_method` equal to `back_calculated`.\n\nOn November 7, 2026, the guide identified both item ID fields without specifying cross-item uniqueness, gave October 1, 2023 as the historical cutoff and allowed up to 2 days for processed transactions to appear in some Stripe Tax reports and interfaces (L45–50, L63, L232–236). On December 29, 2026, it explicitly required unique IDs across ordinary and shipping items, applied the same cutoff and a 31-day future limit to both `tax_rules_at` and `posted_at`, and described visibility as usually within 24 hours but sometimes taking up to 3 days (L45–50, L63, L96, L234–238).\n\nEvidence — [[raw/stripe-tax-imports-2026-12-29|Import transactions into Stripe Tax, December 29]] · Column reference L40–96, transaction guidance L100–164, import limits and Dashboard workflow L166–196, use restrictions and reporting L200–238.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described the public preview of Dashboard CSV imports for external sales, allowing businesses to consolidate transaction data for tax obligation monitoring, reporting, filing and remittance. It covered permanent import records, versioned corrections and reconciliation of externally collected tax with Stripe’s reporting classifications.\n\n## Key takeaways and detail locators\n\n- **Scope and pricing.** Imports were limited to external sales. They could not correct Stripe-processed transactions or affect calculations and reporting for those transactions. Importing VAT-reportable purchases would inflate gross sales and incorrectly account for tax liability. During the public preview, CSV imports were free and did not count against entitlements or API usage limits. (L164–172, L198–207)\n- **CSV preparation.** Files required a header and one row per line item, with a 50 MB maximum. Amounts used decimal values in the currency’s primary denomination. Sales allowed one shipping line item per transaction. Product tax codes requiring a performance location were unsupported. The column reference and transaction guidance specify required fields and which values must match across rows. (L32–94, L100–119, L164–171)\n- **Refunds and voids.** Both required the original `source_transaction_id` in `liable_transaction_id` and negative amount fields. The single-line instructions also specified matching the original currency. A void removed the tax liability of an unintended import, but imported records could not be deleted. (L121–146, L188)\n- **Corrections and re-uploads.** Stripe skipped identical records. To correct a transaction, retain `source_transaction_id`, `transaction_type` and `provider`, change the relevant fields, increase `transaction_version` and re-import. The version defaulted to `1`. Stripe retained all versions and used the highest for calculations and reporting. The Dashboard showed the original, an invalidation negating it and the corrected transaction. Import errors were downloadable as a CSV. (L42, L148–162, L174–194)\n- **Tax reporting.** Stripe reported the supplied tax amount without automatically recalculating it, regardless of active registration in the location. Its tax engine independently assigned jurisdictions, rates, taxability and reasons, even when those classifications conflicted with the supplied tax. Jurisdiction-level taxable and nontaxable amounts could be approximate gross adjustments based on imported tax and Stripe’s rate. (L209–215)\n- **Review before filing.** Filter the itemized export by `determination_method` equal to `back_calculated` to compare adjusted figures with unadjusted imports. Location reports could show zero taxable sales alongside nonzero imported tax and displayed a warning for gross adjustments. The guide directed users to review affected transactions before filing. (L215–222)\n- **History and visibility.** Historical imports covered periods on or after October 1, 2023. Processed transactions could take up to two days to appear in some Stripe Tax reports and interfaces. Other products, including Revenue Recognition, required separate product-specific imports. (L224–236)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-imports-2026-12-29|December 29, 2026 · Import transactions into Stripe Tax]]\n\n- [[raw/stripe-tax-imports-2026-11-07|tax/imports · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "ID of the line item, must be unique across all line items and shipping line items.",
+        "location": "L50"
+      },
+      {
+        "text": "`tax_rules_at` and `posted_at` must be on or after October 1, 2023, and no more than 31 days in the future.",
+        "location": "L96"
+      },
+      {
+        "text": "It usually takes up to 24 hours, but sometimes up to 3 days, for the applicable processed transactions to be reflected in some Stripe Tax reports and interfaces.",
+        "location": "L238"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4593-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-imports#December 29, 2026 · Import transactions into Stripe Tax|Import transactions into Stripe Tax]] — December 2026 Stripe Tax public preview guide to external sales CSV imports, item ID uniqueness, date limits and reporting delays.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-imports-2026-12-29.md",
+    "raw_sha256": "58205b138514b633d8c5386af63a290ec7d44e6aea740013126941816f1ed827",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4593",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at L348 remains accurate as dated navigation. Both captures support the external sales scope, CSV requirements, permanent records, versioned corrections and tax reporting guidance. The source and both standalone answers accurately distinguish the retained historical cutoff from December’s explicit date bounds and item ID uniqueness requirements. They preserve the revised visibility timing for processed transactions in some Stripe Tax reports and interfaces (November L236 and December L238). All three quotes match December L50, L96 and L238. The reciprocal caption accurately identifies the public preview guide and resolves to the dated chapter. Independent review found no material grounding issues or stale topic instructions.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4593-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:30:39+00:00",
+    "job": "S4593",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5b42c928ead9abff628eca8f4626a9f1140c87bce17b0e370ef3255835c0648c",
+    "deadline": 165,
+    "bytes": 66766,
+    "thread_sha256": "238206af58b7e40dc434c300da01c0e4e9991a05090c85085865cd00439b78a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24124,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 204,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:51+00:00",
+    "elapsed": 12.29679024987854,
+    "answer": "d51739c81e7d7b53ef1654bb9c775b5a0a00f286d84ba2270c66f6699d5c9440"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:30:39+00:00",
+    "job": "S4593",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5b42c928ead9abff628eca8f4626a9f1140c87bce17b0e370ef3255835c0648c",
+    "deadline": 165,
+    "bytes": 66766,
+    "thread_sha256": "238206af58b7e40dc434c300da01c0e4e9991a05090c85085865cd00439b78a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24124,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 204,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:51+00:00",
+    "elapsed": 12.29679024987854,
+    "answer": "d51739c81e7d7b53ef1654bb9c775b5a0a00f286d84ba2270c66f6699d5c9440"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4593",
+    "attempt": 1,
+    "at": "2026-12-29T15:30:51+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "1f4c9cc3d312c70752a1bdac045253f8d8f395455f56f8b3187f299e6375cb3e",
+    "review": "d51739c81e7d7b53ef1654bb9c775b5a0a00f286d84ba2270c66f6699d5c9440",
+    "reason": "Topic clear. The existing November route at L348 remains accurate as dated navigation. Both captures support the external sales scope, CSV requirements, permanent records, versioned corrections and tax reporting guidance. The source and both standalone answers accurately distinguish the retained historical cutoff from December’s explicit date bounds and item ID uniqueness requirements. They preserve the revised visibility timing for processed transactions in some Stripe Tax reports and interfaces (November L236 and December L238). All three quotes match December L50, L96 and L238. The reciprocal caption accurately identifies the public preview guide and resolves to the dated chapter. Independent review found no material grounding issues or stale topic instructions.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 50,
+        "text": "ID of the line item, must be unique across all line items and shipping line items."
+      },
+      {
+        "line": 96,
+        "text": "`tax_rules_at` and `posted_at` must be on or after October 1, 2023, and no more than 31 days in the future."
+      },
+      {
+        "line": 238,
+        "text": "It usually takes up to 24 hours, but sometimes up to 3 days, for the applicable processed transactions to be reflected in some Stripe Tax reports and interfaces."
+      }
+    ],
+    "summary": "Businesses can upload external sales through Dashboard CSV imports for Stripe Tax monitoring, reporting, filing and remittance. The December 29, 2026 public preview guide specifies item ID uniqueness, date bounds and revised reporting delays.",
+    "details": "- Use a CSV of at most 50 MB with a header and one row per line item. Keep IDs unique across ordinary and shipping items. Repeat matching shipping fields across rows for the same transaction. Both `tax_rules_at` and `posted_at` must fall on or after October 1, 2023 and no more than 31 days in the future.\n- Imported records cannot be deleted. Correct them with a higher `transaction_version` or import a void to remove unintended liability. Stripe reports the supplied tax without automatic recalculation. Review gross adjustments before filing by filtering the itemized export for `determination_method` equal to `back_calculated`.",
+    "change": "On November 7, 2026, the guide identified both item ID fields without specifying cross-item uniqueness, gave October 1, 2023 as the historical cutoff and allowed up to 2 days for processed transactions to appear in some Stripe Tax reports and interfaces (L45–50, L63, L232–236). On December 29, 2026, it explicitly required unique IDs across ordinary and shipping items, applied the same cutoff and a 31-day future limit to both `tax_rules_at` and `posted_at`, and described visibility as usually within 24 hours but sometimes taking up to 3 days (L45–50, L63, L96, L234–238).",
+    "locator": "Column reference L40–96, transaction guidance L100–164, import limits and Dashboard workflow L166–196, use restrictions and reporting L200–238.",
+    "caption": "December 2026 Stripe Tax public preview guide to external sales CSV imports, item ID uniqueness, date limits and reporting delays.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 public preview guide directs businesses to upload external sales through the Stripe Tax Dashboard for monitoring, reporting and filing. Exclude VAT-reportable purchases and Stripe-processed transactions. Use a CSV of at most 50 MB with a header, one row per line item, unique IDs across ordinary and shipping items and at most one shipping item per sale. Both `tax_rules_at` and `posted_at` must be on or after October 1, 2023 and no more than 31 days in the future (L22–34, L45–50, L63, L96–121, L166–184, L200–209). Imports cannot be deleted. Re-import corrections with the same `source_transaction_id`, `transaction_type` and `provider` and a higher `transaction_version`, or import a void to remove unintended liability. Review gross adjustments before filing because Stripe reports the supplied tax without automatically recalculating it (L150–164, L190–196, L211–224).",
+      "Both the November 7 and December 29, 2026 guides required one CSV row per line item, allowed one shipping item per sale and supported historical periods from October 1, 2023 (November L34, L102, L232 and December L34, L104, L234). November identified the item IDs and required both dates without stating cross-item uniqueness or a future limit. December explicitly requires unique IDs across ordinary and shipping items and limits both `tax_rules_at` and `posted_at` to dates from October 1, 2023 through 31 days in the future (November L45–50, L63, L86–94 and December L45–50, L63, L96). For processed transactions to appear in some Stripe Tax reports and interfaces, November gave up to 2 days. December gives usually up to 24 hours and sometimes up to 3 days (November L236 and December L238)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:30:11+00:00",
+    "job": "S4593",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6dc54e11761c941771a8f6f9e11bab78722bcd20846c630a74a90dc3bd9785bc",
+    "deadline": 165,
+    "bytes": 59935,
+    "thread_sha256": "60d7676cb801a1f9bf5e402092e704ec2e331227927e457607b0f90c4d5c186c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22375,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 917,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:39+00:00",
+    "elapsed": 28.51645733299665,
+    "answer": "6608f279d2cb17b09c59e4147c400652feb9c7774ab51fa28d0dcb3a4325686a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:30:11+00:00",
+    "job": "S4593",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6dc54e11761c941771a8f6f9e11bab78722bcd20846c630a74a90dc3bd9785bc",
+    "deadline": 165,
+    "bytes": 59935,
+    "thread_sha256": "60d7676cb801a1f9bf5e402092e704ec2e331227927e457607b0f90c4d5c186c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22375,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 917,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:39+00:00",
+    "elapsed": 28.51645733299665,
+    "answer": "6608f279d2cb17b09c59e4147c400652feb9c7774ab51fa28d0dcb3a4325686a"
+  },
+  "source/approved.json": {
+    "job": "S4593",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4593",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Import external transactions into Stripe Tax\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/imports\"\nraw_files:\n  - \"stripe-tax-imports-2026-12-29.md\"\n  - \"stripe-tax-imports-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Import transactions into Stripe Tax\n\nBusinesses can upload external sales through Dashboard CSV imports for Stripe Tax monitoring, reporting, filing and remittance. The December 29, 2026 public preview guide specifies item ID uniqueness, date bounds and revised reporting delays.\n\n- Use a CSV of at most 50 MB with a header and one row per line item. Keep IDs unique across ordinary and shipping items. Repeat matching shipping fields across rows for the same transaction. Both `tax_rules_at` and `posted_at` must fall on or after October 1, 2023 and no more than 31 days in the future.\n- Imported records cannot be deleted. Correct them with a higher `transaction_version` or import a void to remove unintended liability. Stripe reports the supplied tax without automatic recalculation. Review gross adjustments before filing by filtering the itemized export for `determination_method` equal to `back_calculated`.\n\nOn November 7, 2026, the guide identified both item ID fields without specifying cross-item uniqueness, gave October 1, 2023 as the historical cutoff and allowed up to 2 days for processed transactions to appear in some Stripe Tax reports and interfaces (L45–50, L63, L232–236). On December 29, 2026, it explicitly required unique IDs across ordinary and shipping items, applied the same cutoff and a 31-day future limit to both `tax_rules_at` and `posted_at`, and described visibility as usually within 24 hours but sometimes taking up to 3 days (L45–50, L63, L96, L234–238).\n\nEvidence — [[raw/stripe-tax-imports-2026-12-29|Import transactions into Stripe Tax, December 29]] · Column reference L40–96, transaction guidance L100–164, import limits and Dashboard workflow L166–196, use restrictions and reporting L200–238.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described the public preview of Dashboard CSV imports for external sales, allowing businesses to consolidate transaction data for tax obligation monitoring, reporting, filing and remittance. It covered permanent import records, versioned corrections and reconciliation of externally collected tax with Stripe’s reporting classifications.\n\n## Key takeaways and detail locators\n\n- **Scope and pricing.** Imports were limited to external sales. They could not correct Stripe-processed transactions or affect calculations and reporting for those transactions. Importing VAT-reportable purchases would inflate gross sales and incorrectly account for tax liability. During the public preview, CSV imports were free and did not count against entitlements or API usage limits. (L164–172, L198–207)\n- **CSV preparation.** Files required a header and one row per line item, with a 50 MB maximum. Amounts used decimal values in the currency’s primary denomination. Sales allowed one shipping line item per transaction. Product tax codes requiring a performance location were unsupported. The column reference and transaction guidance specify required fields and which values must match across rows. (L32–94, L100–119, L164–171)\n- **Refunds and voids.** Both required the original `source_transaction_id` in `liable_transaction_id` and negative amount fields. The single-line instructions also specified matching the original currency. A void removed the tax liability of an unintended import, but imported records could not be deleted. (L121–146, L188)\n- **Corrections and re-uploads.** Stripe skipped identical records. To correct a transaction, retain `source_transaction_id`, `transaction_type` and `provider`, change the relevant fields, increase `transaction_version` and re-import. The version defaulted to `1`. Stripe retained all versions and used the highest for calculations and reporting. The Dashboard showed the original, an invalidation negating it and the corrected transaction. Import errors were downloadable as a CSV. (L42, L148–162, L174–194)\n- **Tax reporting.** Stripe reported the supplied tax amount without automatically recalculating it, regardless of active registration in the location. Its tax engine independently assigned jurisdictions, rates, taxability and reasons, even when those classifications conflicted with the supplied tax. Jurisdiction-level taxable and nontaxable amounts could be approximate gross adjustments based on imported tax and Stripe’s rate. (L209–215)\n- **Review before filing.** Filter the itemized export by `determination_method` equal to `back_calculated` to compare adjusted figures with unadjusted imports. Location reports could show zero taxable sales alongside nonzero imported tax and displayed a warning for gross adjustments. The guide directed users to review affected transactions before filing. (L215–222)\n- **History and visibility.** Historical imports covered periods on or after October 1, 2023. Processed transactions could take up to two days to appear in some Stripe Tax reports and interfaces. Other products, including Revenue Recognition, required separate product-specific imports. (L224–236)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-imports-2026-12-29|December 29, 2026 · Import transactions into Stripe Tax]]\n\n- [[raw/stripe-tax-imports-2026-11-07|tax/imports · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "ID of the line item, must be unique across all line items and shipping line items.",
+          "location": "L50"
+        },
+        {
+          "text": "`tax_rules_at` and `posted_at` must be on or after October 1, 2023, and no more than 31 days in the future.",
+          "location": "L96"
+        },
+        {
+          "text": "It usually takes up to 24 hours, but sometimes up to 3 days, for the applicable processed transactions to be reflected in some Stripe Tax reports and interfaces.",
+          "location": "L238"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4593-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-imports#December 29, 2026 · Import transactions into Stripe Tax|Import transactions into Stripe Tax]] — December 2026 Stripe Tax public preview guide to external sales CSV imports, item ID uniqueness, date limits and reporting delays.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-imports-2026-12-29.md",
+      "raw_sha256": "58205b138514b633d8c5386af63a290ec7d44e6aea740013126941816f1ed827",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 50,
+          "text": "ID of the line item, must be unique across all line items and shipping line items."
+        },
+        {
+          "line": 96,
+          "text": "`tax_rules_at` and `posted_at` must be on or after October 1, 2023, and no more than 31 days in the future."
+        },
+        {
+          "line": 238,
+          "text": "It usually takes up to 24 hours, but sometimes up to 3 days, for the applicable processed transactions to be reflected in some Stripe Tax reports and interfaces."
+        }
+      ],
+      "summary": "Businesses can upload external sales through Dashboard CSV imports for Stripe Tax monitoring, reporting, filing and remittance. The December 29, 2026 public preview guide specifies item ID uniqueness, date bounds and revised reporting delays.",
+      "details": "- Use a CSV of at most 50 MB with a header and one row per line item. Keep IDs unique across ordinary and shipping items. Repeat matching shipping fields across rows for the same transaction. Both `tax_rules_at` and `posted_at` must fall on or after October 1, 2023 and no more than 31 days in the future.\n- Imported records cannot be deleted. Correct them with a higher `transaction_version` or import a void to remove unintended liability. Stripe reports the supplied tax without automatic recalculation. Review gross adjustments before filing by filtering the itemized export for `determination_method` equal to `back_calculated`.",
+      "change": "On November 7, 2026, the guide identified both item ID fields without specifying cross-item uniqueness, gave October 1, 2023 as the historical cutoff and allowed up to 2 days for processed transactions to appear in some Stripe Tax reports and interfaces (L45–50, L63, L232–236). On December 29, 2026, it explicitly required unique IDs across ordinary and shipping items, applied the same cutoff and a 31-day future limit to both `tax_rules_at` and `posted_at`, and described visibility as usually within 24 hours but sometimes taking up to 3 days (L45–50, L63, L96, L234–238).",
+      "locator": "Column reference L40–96, transaction guidance L100–164, import limits and Dashboard workflow L166–196, use restrictions and reporting L200–238.",
+      "caption": "December 2026 Stripe Tax public preview guide to external sales CSV imports, item ID uniqueness, date limits and reporting delays.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 public preview guide directs businesses to upload external sales through the Stripe Tax Dashboard for monitoring, reporting and filing. Exclude VAT-reportable purchases and Stripe-processed transactions. Use a CSV of at most 50 MB with a header, one row per line item, unique IDs across ordinary and shipping items and at most one shipping item per sale. Both `tax_rules_at` and `posted_at` must be on or after October 1, 2023 and no more than 31 days in the future (L22–34, L45–50, L63, L96–121, L166–184, L200–209). Imports cannot be deleted. Re-import corrections with the same `source_transaction_id`, `transaction_type` and `provider` and a higher `transaction_version`, or import a void to remove unintended liability. Review gross adjustments before filing because Stripe reports the supplied tax without automatically recalculating it (L150–164, L190–196, L211–224).",
+        "Both the November 7 and December 29, 2026 guides required one CSV row per line item, allowed one shipping item per sale and supported historical periods from October 1, 2023 (November L34, L102, L232 and December L34, L104, L234). November identified the item IDs and required both dates without stating cross-item uniqueness or a future limit. December explicitly requires unique IDs across ordinary and shipping items and limits both `tax_rules_at` and `posted_at` to dates from October 1, 2023 through 31 days in the future (November L45–50, L63, L86–94 and December L45–50, L63, L96). For processed transactions to appear in some Stripe Tax reports and interfaces, November gave up to 2 days. December gives usually up to 24 hours and sometimes up to 3 days (November L236 and December L238)."
+      ]
+    },
+    "review": {
+      "job_id": "S4593",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at L348 remains accurate as dated navigation. Both captures support the external sales scope, CSV requirements, permanent records, versioned corrections and tax reporting guidance. The source and both standalone answers accurately distinguish the retained historical cutoff from December’s explicit date bounds and item ID uniqueness requirements. They preserve the revised visibility timing for processed transactions in some Stripe Tax reports and interfaces (November L236 and December L238). All three quotes match December L50, L96 and L238. The reciprocal caption accurately identifies the public preview guide and resolves to the dated chapter. Independent review found no material grounding issues or stale topic instructions.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4593-route"
+      ]
+    },
+    "review_sha256": "d51739c81e7d7b53ef1654bb9c775b5a0a00f286d84ba2270c66f6699d5c9440",
+    "worker_sha256": "6608f279d2cb17b09c59e4147c400652feb9c7774ab51fa28d0dcb3a4325686a",
+    "baseline": "583729991e141e25e1611e2795e32f772ac46084aee69f7b7cab0f1ff52874cd"
+  }
+}

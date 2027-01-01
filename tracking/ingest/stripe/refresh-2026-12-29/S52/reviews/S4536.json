@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4536",
+    "stage": "source",
+    "raw_sha256": "2df17e93d1ec278d521ceca561d33ed809bca033559cb0b666f660d6b7bceefe",
+    "result_sha256": "436f3366f4a7a5311f72b795cd5909c66dd567d692f7f0e71ad21427b17df1c3",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4536",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-apps-pkce-oauth-flow.md",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/pkce-oauth-flow",
+    "raw_path": "raw/stripe-stripe-apps-pkce-oauth-flow-2026-12-29.md",
+    "raw_sha256": "2df17e93d1ec278d521ceca561d33ed809bca033559cb0b666f660d6b7bceefe",
+    "concept": "stripe-apps-ui",
+    "source_baseline": "dd683d2d95063fdef7e3d76676c5037ce9f06ffa3b0dd12aeeb33948f3bc7cf9",
+    "concept_baseline": "5629061ec0f10f9deefcc44ded2e525144a34b5d7c81b79943057a73faccbb66"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4536",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Add PKCE OAuth authorization flows to a Dashboard UI extension\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/pkce-oauth-flow\"\nraw_files:\n  - \"stripe-stripe-apps-pkce-oauth-flow-2026-12-29.md\"\n  - \"stripe-stripe-apps-pkce-oauth-flow-2026-11-07.md\"\ntags: [stripe, apps-ui]\n---\n\n## December 29, 2026 · Add authorization flows\n\nA Stripe Dashboard UI extension can obtain a third-party OAuth access token through PKCE without an OAuth backend. The app can make requests only on behalf of the current user.\n\n- Use a PKCE-capable provider, create an app with that provider and build a Stripe App UI extension. Register both redirect URLs on `dashboard.stripe.com` using the Stripe app’s `public_id`. General sandboxes and the test mode sandbox use `/test/apps-oauth/` with `environment.mode` set to `test`. Live mode uses `/apps-oauth/` (L14–40).\n- Before changing the app ID, register both URLs for the requested ID. Keep old registrations while installed builds use them. Changing the ID updates neither provider registrations nor installed code. Use the same build’s ID and redirect URL throughout the flow. Don’t count on a new build completing a flow started on an old build after an ID change (L42–57, L114, L182).\n- Use `createOAuthState` for the state and challenge with `S256`. The provider must redirect to the specified `redirect_uri` with an identical `state` before the extension can read `oauthContext.code`, `oauthContext.verifier` and any custom state. Exchange the code and verifier with the provider. For later sessions, grant `secret_write` and use Secret Store with the current user’s scope (L46–53, L98–110, L172–182, L228–234, L291–299).\n\nNovember 7, 2026 required both redirect registrations and embedded the example app ID directly in the URLs (L24–40, L66–71, L123–126). December 29, 2026 identifies `public_id`, uses a build-specific `appID` and adds registration and in-progress flow precautions for ID changes (L24–57, L70–76, L114–134). The Secret Store examples moved from `2026-10-28.endive` (November 7, L215, L278) to `2026-12-16.endive` (December 29, L224, L287). Both captures retain the same current-user restriction and callback validation (November 7, L93–105 and December 29, L98–110).\n\nEvidence — [[raw/stripe-stripe-apps-pkce-oauth-flow-2026-12-29|Add authorization flows, December 29]] · Create an authorization link, L24–57 and L70–76. Retrieve an access token from the OAuth provider, L98–114. Set and find an access token, L172–182, L222–237 and L285–304.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how a Stripe App’s Dashboard UI extension could obtain a third-party OAuth provider’s access token without building an OAuth backend. The app could make requests only on behalf of the current user and could store the token for later sessions.\n\n## Key takeaways and detail locators\n\n- The provider had to support PKCE. The guide called for an app registered with the provider and a Stripe App with a UI extension (L14–18).\n- Register both app-specific redirect URLs with the provider. General sandboxes and the test mode sandbox used `/test/apps-oauth/<app-id>` with `environment.mode` set to `test`. Live mode used `/apps-oauth/<app-id>` on the same `dashboard.stripe.com` host (L24–40, L66–71).\n- The authorization link used `response_type=code`, the provider’s client ID, the redirect URI, the state and challenge returned by `createOAuthState`, and `code_challenge_method=S256` (L42–51, L73–85).\n- The Dashboard exposed `code`, `verifier` and any custom `state` through `oauthContext` only for a valid attempt. The provider had to redirect to the specified `redirect_uri` with a `state` query parameter identical to the value returned by `createOAuthState` (L93–95).\n- The extension exchanged the code and verifier with the provider using `grant_type=authorization_code`, the client ID and redirect URI. The example sent these parameters in the POST URL’s query string and supplied no request body. It logged exchange failures and returned `null` (L97–105, L128–155).\n- For later sessions, the guide instructed developers to grant `secret_write`. The examples used Stripe API version `2026-10-28.endive` to save serialized token data as `oauth_token` under the current user’s ID and retrieve it with `payload` expanded. The save example logged write failures. The lookup example logged retrieval or parsing failures and returned `null` (L164–174, L213–247, L276–305).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps-ui]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-pkce-oauth-flow-2026-12-29|December 29, 2026 · Add authorization flows]]\n\n- [[raw/stripe-stripe-apps-pkce-oauth-flow-2026-11-07|stripe-apps/pkce-oauth-flow · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Keep the old URLs registered while installed builds still use them.",
+        "location": "L42"
+      },
+      {
+        "text": "Use the same ID and redirect URL when starting the flow and exchanging the authorization code.",
+        "location": "L57"
+      },
+      {
+        "text": "Your app can only make requests on behalf of the current user.",
+        "location": "L98"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4536-route",
+          "target_path": "wiki/concepts/stripe-apps-ui.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-apps-pkce-oauth-flow#December 29, 2026 · Add authorization flows|Add authorization flows]] — Stripe Dashboard UI extension guide to third-party PKCE OAuth, redirect registration across app ID changes and user-scoped token storage.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-stripe-apps-pkce-oauth-flow-2026-12-29.md",
+    "raw_sha256": "2df17e93d1ec278d521ceca561d33ed809bca033559cb0b666f660d6b7bceefe",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4536",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both complete captures support the chapter and standalone answers. December 29 adds app ID migration precautions while preserving sandbox routing, current-user scope and callback validation. The Secret Store API version changes are correctly limited to examples. All three quotes match their stated lines. The reciprocal link accurately describes the dated chapter and belongs under the proposed topic heading. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4536-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:04:06+00:00",
+    "job": "S4536",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "29755a8e07f5be6c2b9aacf22192c696637f3e703f82a92605295ed99edf127a",
+    "deadline": 165,
+    "bytes": 61784,
+    "thread_sha256": "67106eacc2f2b016d57b722dbdc218ec8392edb28b4c3b42b809a2f31689cc40",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23140,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 147,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:04:25+00:00",
+    "elapsed": 19.03275733301416,
+    "answer": "aa1625f6b14e79251498ba6a03ed6a60bf8bc78b9d51d83d64ac102ba46a5718"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:04:06+00:00",
+    "job": "S4536",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "29755a8e07f5be6c2b9aacf22192c696637f3e703f82a92605295ed99edf127a",
+    "deadline": 165,
+    "bytes": 61784,
+    "thread_sha256": "67106eacc2f2b016d57b722dbdc218ec8392edb28b4c3b42b809a2f31689cc40",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23140,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 147,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:04:25+00:00",
+    "elapsed": 19.03275733301416,
+    "answer": "aa1625f6b14e79251498ba6a03ed6a60bf8bc78b9d51d83d64ac102ba46a5718"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 42,
+        "text": "Keep the old URLs registered while installed builds still use them."
+      },
+      {
+        "line": 57,
+        "text": "Use the same ID and redirect URL when starting the flow and exchanging the authorization code."
+      },
+      {
+        "line": 98,
+        "text": "Your app can only make requests on behalf of the current user."
+      }
+    ],
+    "summary": "A Stripe Dashboard UI extension can obtain a third-party OAuth access token through PKCE without an OAuth backend. The app can make requests only on behalf of the current user.",
+    "details": "- Use a PKCE-capable provider, create an app with that provider and build a Stripe App UI extension. Register both redirect URLs on `dashboard.stripe.com` using the Stripe app’s `public_id`. General sandboxes and the test mode sandbox use `/test/apps-oauth/` with `environment.mode` set to `test`. Live mode uses `/apps-oauth/` (L14–40).\n- Before changing the app ID, register both URLs for the requested ID. Keep old registrations while installed builds use them. Changing the ID updates neither provider registrations nor installed code. Use the same build’s ID and redirect URL throughout the flow. Don’t count on a new build completing a flow started on an old build after an ID change (L42–57, L114, L182).\n- Use `createOAuthState` for the state and challenge with `S256`. The provider must redirect to the specified `redirect_uri` with an identical `state` before the extension can read `oauthContext.code`, `oauthContext.verifier` and any custom state. Exchange the code and verifier with the provider. For later sessions, grant `secret_write` and use Secret Store with the current user’s scope (L46–53, L98–110, L172–182, L228–234, L291–299).",
+    "change": "November 7, 2026 required both redirect registrations and embedded the example app ID directly in the URLs (L24–40, L66–71, L123–126). December 29, 2026 identifies `public_id`, uses a build-specific `appID` and adds registration and in-progress flow precautions for ID changes (L24–57, L70–76, L114–134). The Secret Store examples moved from `2026-10-28.endive` (November 7, L215, L278) to `2026-12-16.endive` (December 29, L224, L287). Both captures retain the same current-user restriction and callback validation (November 7, L93–105 and December 29, L98–110).",
+    "locator": "Create an authorization link, L24–57 and L70–76. Retrieve an access token from the OAuth provider, L98–114. Set and find an access token, L172–182, L222–237 and L285–304.",
+    "caption": "Stripe Dashboard UI extension guide to third-party PKCE OAuth, redirect registration across app ID changes and user-scoped token storage.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide shows how a Stripe Dashboard UI extension obtains a third-party OAuth token for the current user only. Create apps with Stripe and a PKCE-capable provider, build the extension and register both sandbox and live redirect URLs using the Stripe app’s `public_id` (L9–40, L98). Before an ID change, register both new URLs and retain old registrations while installed builds use them. Keep the same ID and redirect URL through code exchange. A flow started on an old build might not complete on a new one (L42–57, L114). The provider must return the exact `createOAuthState` state to the specified redirect URI before the extension can read the code and verifier for exchange. For later sessions, grant `secret_write` and store the token under the current user’s ID (L98–110, L172–182, L228–245).",
+      "November 7, 2026 showed the example app ID directly in both redirect paths and required registration of both URLs (L24–40, L66–71, L123–126). December 29, 2026 names `public_id` and instructs developers to register both requested-ID URLs before changing IDs, keep old URLs while installed builds use them and use the same build’s ID and redirect URL through exchange. The change does not rewrite registrations or installed URLs, and cross-build completion cannot be assumed (L24–57, L70–76, L114–134). Both captures retain the sandbox `/test/` rule, current-user scope and exact state check (November 7, L38, L93–105 and December 29, L38, L98–110). The Secret Store examples changed API versions from `2026-10-28.endive` (November 7, L215, L278) to `2026-12-16.endive` (December 29, L224, L287) without documenting a new version requirement."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:03:27+00:00",
+    "job": "S4536",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "aa52c81e3ec306fe7b8d750811077c7190ad09e10b37f5a9134c7306a3623206",
+    "deadline": 165,
+    "bytes": 55110,
+    "thread_sha256": "de5d930ea42c7e31ebdaf38655258376aa87d90d425ef6bc493ab1d5225d0119",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21335,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1044,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:04:06+00:00",
+    "elapsed": 39.37735874997452,
+    "answer": "ffaac9d4b32a4888f144a4133ba12d4d36223e004b6e531b371574f31b00c5bf"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:03:27+00:00",
+    "job": "S4536",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "aa52c81e3ec306fe7b8d750811077c7190ad09e10b37f5a9134c7306a3623206",
+    "deadline": 165,
+    "bytes": 55110,
+    "thread_sha256": "de5d930ea42c7e31ebdaf38655258376aa87d90d425ef6bc493ab1d5225d0119",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21335,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1044,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:04:06+00:00",
+    "elapsed": 39.37735874997452,
+    "answer": "ffaac9d4b32a4888f144a4133ba12d4d36223e004b6e531b371574f31b00c5bf"
+  },
+  "source/approved.json": {
+    "job": "S4536",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4536",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Add PKCE OAuth authorization flows to a Dashboard UI extension\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/pkce-oauth-flow\"\nraw_files:\n  - \"stripe-stripe-apps-pkce-oauth-flow-2026-12-29.md\"\n  - \"stripe-stripe-apps-pkce-oauth-flow-2026-11-07.md\"\ntags: [stripe, apps-ui]\n---\n\n## December 29, 2026 · Add authorization flows\n\nA Stripe Dashboard UI extension can obtain a third-party OAuth access token through PKCE without an OAuth backend. The app can make requests only on behalf of the current user.\n\n- Use a PKCE-capable provider, create an app with that provider and build a Stripe App UI extension. Register both redirect URLs on `dashboard.stripe.com` using the Stripe app’s `public_id`. General sandboxes and the test mode sandbox use `/test/apps-oauth/` with `environment.mode` set to `test`. Live mode uses `/apps-oauth/` (L14–40).\n- Before changing the app ID, register both URLs for the requested ID. Keep old registrations while installed builds use them. Changing the ID updates neither provider registrations nor installed code. Use the same build’s ID and redirect URL throughout the flow. Don’t count on a new build completing a flow started on an old build after an ID change (L42–57, L114, L182).\n- Use `createOAuthState` for the state and challenge with `S256`. The provider must redirect to the specified `redirect_uri` with an identical `state` before the extension can read `oauthContext.code`, `oauthContext.verifier` and any custom state. Exchange the code and verifier with the provider. For later sessions, grant `secret_write` and use Secret Store with the current user’s scope (L46–53, L98–110, L172–182, L228–234, L291–299).\n\nNovember 7, 2026 required both redirect registrations and embedded the example app ID directly in the URLs (L24–40, L66–71, L123–126). December 29, 2026 identifies `public_id`, uses a build-specific `appID` and adds registration and in-progress flow precautions for ID changes (L24–57, L70–76, L114–134). The Secret Store examples moved from `2026-10-28.endive` (November 7, L215, L278) to `2026-12-16.endive` (December 29, L224, L287). Both captures retain the same current-user restriction and callback validation (November 7, L93–105 and December 29, L98–110).\n\nEvidence — [[raw/stripe-stripe-apps-pkce-oauth-flow-2026-12-29|Add authorization flows, December 29]] · Create an authorization link, L24–57 and L70–76. Retrieve an access token from the OAuth provider, L98–114. Set and find an access token, L172–182, L222–237 and L285–304.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how a Stripe App’s Dashboard UI extension could obtain a third-party OAuth provider’s access token without building an OAuth backend. The app could make requests only on behalf of the current user and could store the token for later sessions.\n\n## Key takeaways and detail locators\n\n- The provider had to support PKCE. The guide called for an app registered with the provider and a Stripe App with a UI extension (L14–18).\n- Register both app-specific redirect URLs with the provider. General sandboxes and the test mode sandbox used `/test/apps-oauth/<app-id>` with `environment.mode` set to `test`. Live mode used `/apps-oauth/<app-id>` on the same `dashboard.stripe.com` host (L24–40, L66–71).\n- The authorization link used `response_type=code`, the provider’s client ID, the redirect URI, the state and challenge returned by `createOAuthState`, and `code_challenge_method=S256` (L42–51, L73–85).\n- The Dashboard exposed `code`, `verifier` and any custom `state` through `oauthContext` only for a valid attempt. The provider had to redirect to the specified `redirect_uri` with a `state` query parameter identical to the value returned by `createOAuthState` (L93–95).\n- The extension exchanged the code and verifier with the provider using `grant_type=authorization_code`, the client ID and redirect URI. The example sent these parameters in the POST URL’s query string and supplied no request body. It logged exchange failures and returned `null` (L97–105, L128–155).\n- For later sessions, the guide instructed developers to grant `secret_write`. The examples used Stripe API version `2026-10-28.endive` to save serialized token data as `oauth_token` under the current user’s ID and retrieve it with `payload` expanded. The save example logged write failures. The lookup example logged retrieval or parsing failures and returned `null` (L164–174, L213–247, L276–305).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps-ui]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-pkce-oauth-flow-2026-12-29|December 29, 2026 · Add authorization flows]]\n\n- [[raw/stripe-stripe-apps-pkce-oauth-flow-2026-11-07|stripe-apps/pkce-oauth-flow · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Keep the old URLs registered while installed builds still use them.",
+          "location": "L42"
+        },
+        {
+          "text": "Use the same ID and redirect URL when starting the flow and exchanging the authorization code.",
+          "location": "L57"
+        },
+        {
+          "text": "Your app can only make requests on behalf of the current user.",
+          "location": "L98"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4536-route",
+            "target_path": "wiki/concepts/stripe-apps-ui.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-apps-pkce-oauth-flow#December 29, 2026 · Add authorization flows|Add authorization flows]] — Stripe Dashboard UI extension guide to third-party PKCE OAuth, redirect registration across app ID changes and user-scoped token storage.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-stripe-apps-pkce-oauth-flow-2026-12-29.md",
+      "raw_sha256": "2df17e93d1ec278d521ceca561d33ed809bca033559cb0b666f660d6b7bceefe",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 42,
+          "text": "Keep the old URLs registered while installed builds still use them."
+        },
+        {
+          "line": 57,
+          "text": "Use the same ID and redirect URL when starting the flow and exchanging the authorization code."
+        },
+        {
+          "line": 98,
+          "text": "Your app can only make requests on behalf of the current user."
+        }
+      ],
+      "summary": "A Stripe Dashboard UI extension can obtain a third-party OAuth access token through PKCE without an OAuth backend. The app can make requests only on behalf of the current user.",
+      "details": "- Use a PKCE-capable provider, create an app with that provider and build a Stripe App UI extension. Register both redirect URLs on `dashboard.stripe.com` using the Stripe app’s `public_id`. General sandboxes and the test mode sandbox use `/test/apps-oauth/` with `environment.mode` set to `test`. Live mode uses `/apps-oauth/` (L14–40).\n- Before changing the app ID, register both URLs for the requested ID. Keep old registrations while installed builds use them. Changing the ID updates neither provider registrations nor installed code. Use the same build’s ID and redirect URL throughout the flow. Don’t count on a new build completing a flow started on an old build after an ID change (L42–57, L114, L182).\n- Use `createOAuthState` for the state and challenge with `S256`. The provider must redirect to the specified `redirect_uri` with an identical `state` before the extension can read `oauthContext.code`, `oauthContext.verifier` and any custom state. Exchange the code and verifier with the provider. For later sessions, grant `secret_write` and use Secret Store with the current user’s scope (L46–53, L98–110, L172–182, L228–234, L291–299).",
+      "change": "November 7, 2026 required both redirect registrations and embedded the example app ID directly in the URLs (L24–40, L66–71, L123–126). December 29, 2026 identifies `public_id`, uses a build-specific `appID` and adds registration and in-progress flow precautions for ID changes (L24–57, L70–76, L114–134). The Secret Store examples moved from `2026-10-28.endive` (November 7, L215, L278) to `2026-12-16.endive` (December 29, L224, L287). Both captures retain the same current-user restriction and callback validation (November 7, L93–105 and December 29, L98–110).",
+      "locator": "Create an authorization link, L24–57 and L70–76. Retrieve an access token from the OAuth provider, L98–114. Set and find an access token, L172–182, L222–237 and L285–304.",
+      "caption": "Stripe Dashboard UI extension guide to third-party PKCE OAuth, redirect registration across app ID changes and user-scoped token storage.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide shows how a Stripe Dashboard UI extension obtains a third-party OAuth token for the current user only. Create apps with Stripe and a PKCE-capable provider, build the extension and register both sandbox and live redirect URLs using the Stripe app’s `public_id` (L9–40, L98). Before an ID change, register both new URLs and retain old registrations while installed builds use them. Keep the same ID and redirect URL through code exchange. A flow started on an old build might not complete on a new one (L42–57, L114). The provider must return the exact `createOAuthState` state to the specified redirect URI before the extension can read the code and verifier for exchange. For later sessions, grant `secret_write` and store the token under the current user’s ID (L98–110, L172–182, L228–245).",
+        "November 7, 2026 showed the example app ID directly in both redirect paths and required registration of both URLs (L24–40, L66–71, L123–126). December 29, 2026 names `public_id` and instructs developers to register both requested-ID URLs before changing IDs, keep old URLs while installed builds use them and use the same build’s ID and redirect URL through exchange. The change does not rewrite registrations or installed URLs, and cross-build completion cannot be assumed (L24–57, L70–76, L114–134). Both captures retain the sandbox `/test/` rule, current-user scope and exact state check (November 7, L38, L93–105 and December 29, L38, L98–110). The Secret Store examples changed API versions from `2026-10-28.endive` (November 7, L215, L278) to `2026-12-16.endive` (December 29, L224, L287) without documenting a new version requirement."
+      ]
+    },
+    "review": {
+      "job_id": "S4536",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both complete captures support the chapter and standalone answers. December 29 adds app ID migration precautions while preserving sandbox routing, current-user scope and callback validation. The Secret Store API version changes are correctly limited to examples. All three quotes match their stated lines. The reciprocal link accurately describes the dated chapter and belongs under the proposed topic heading. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4536-route"
+      ]
+    },
+    "review_sha256": "aa1625f6b14e79251498ba6a03ed6a60bf8bc78b9d51d83d64ac102ba46a5718",
+    "worker_sha256": "ffaac9d4b32a4888f144a4133ba12d4d36223e004b6e531b371574f31b00c5bf",
+    "baseline": "dd683d2d95063fdef7e3d76676c5037ce9f06ffa3b0dd12aeeb33948f3bc7cf9"
+  }
+}

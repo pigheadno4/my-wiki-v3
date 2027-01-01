@@ -1,0 +1,75 @@
+{
+  "job_id": "api-payment-intents-capture",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Capture a PaymentIntent\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment_intents/capture\"\nraw_files:\n  - \"stripe-api-payment-intents-capture-2026-11-07.md\"\ntags: [stripe, api-v1, payment-intents, authorization, capture]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_intents/{id}/capture` for an existing uncaptured [[stripe-payment-intents|PaymentIntent]] in `requires_capture`. It says uncaptured intents are canceled a set time after creation, seven days by default. See [[source-stripe-auth-and-capture|Authorization and capture]] for the separate payment-method authorization windows (raw lines 5–11 and 22–26).\n\n## Capture amount and finality\n\nWith `amount_to_capture` omitted, the endpoint uses the full `amount_capturable`. The generic parameter description caps an explicit amount at the original amount. Use [[source-stripe-overcapture|Overcapture]] for the separate feature-specific eligibility and amount rules (raw lines 85–86).\n\n`final_capture` defaults to true. When multicapture is available, false retains the remaining uncaptured funds for later requests. The generic Returns section describes `succeeded` for a capturable intent and errors for a non-capturable intent or invalid amount. It does not detail non-final status; see the separate [[source-stripe-multicapture|Multicapture guide]] for that flow (raw lines 91–92 and 118–120).\n\n## Other request boundaries\n\n- `application_fee_amount` is capped at the amount captured. `transfer_data` can create a transfer after capture (raw lines 88–89 and 115–116).\n- `statement_descriptor` is for non-card charges. Supplying it for a card charge returns an error. Card charges use `statement_descriptor_suffix`, appended to the account descriptor prefix (raw lines 103–113).\n\nThe `2026-10-28.endive` example uses a required PaymentIntent ID. The setup shows a create call without showing separate authorization. Its non-live response shows a succeeded intent with `capture_method=automatic` and a different amount from the setup. The fixtures do not demonstrate the required pre-capture state or a continuous transaction (raw lines 13–80). See the [[source-stripe-api-charges-object|Charge object reference]] for Charge-specific capture data.\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-capture-2026-11-07|Capture a PaymentIntent API, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "when its status is `requires_capture`.",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:7"
+    },
+    {
+      "text": "(7 by default) after their creation.",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:9"
+    },
+    {
+      "text": "Defaults to the full `amount_capturable` if it’s not provided.",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:86"
+    },
+    {
+      "text": "You can only use this setting when",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:92"
+    },
+    {
+      "text": "Returns an error if the PaymentIntent isn’t capturable or if an invalid amount to capture is provided.",
+      "location": "raw/stripe-api-payment-intents-capture-2026-11-07.md:120"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-payment-intents-capture-capture-state",
+        "target_path": "wiki/concepts/stripe-payment-intents.md",
+        "update_kind": "durable_fact",
+        "anchor": "## PaymentIntent Statuses",
+        "proposed_markdown": "| `requires_capture` | An uncaptured PaymentIntent is ready for capture. See [[source-stripe-api-payment-intents-capture]]. |",
+        "quote_indexes": [
+          0,
+          2,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-payment-intents-capture-multicapture-route",
+        "target_path": "wiki/concepts/stripe-multicapture.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Capture Flow",
+        "proposed_markdown": "- [[source-stripe-api-payment-intents-capture]] — November 2026 Capture API reference for the `final_capture` flag and capture request contract.",
+        "quote_indexes": [
+          0,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-payment-intents-capture-overcapture-route",
+        "target_path": "wiki/concepts/stripe-overcapture.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## API",
+        "proposed_markdown": "- [[source-stripe-api-payment-intents-capture]] — November 2026 generic Capture API reference. Refer to the separate Overcapture guide for feature-specific amounts.",
+        "quote_indexes": [
+          0,
+          2
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-payment-intents-capture-2026-11-07.md",
+  "raw_sha256": "0f2053f91a6093428ca6784834af8d9a4de35db428f58508b18c3b638d638f56",
+  "status": "candidate_ready"
+}

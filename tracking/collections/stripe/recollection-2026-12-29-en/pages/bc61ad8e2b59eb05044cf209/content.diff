@@ -1,0 +1,96 @@
+--- raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-recording-usage-in-bulk-2026-12-29.md
+@@ -40,7 +40,7 @@
+     "event_name": "ai_search_api",
+     "payload": {
+       "value": 200,
+-      "stripe_customer_id": "cus_123"
++      "stripe_customer_id": "{{CUSTOMER_ID}}"
+     }
+   },
+   {
+@@ -48,7 +48,7 @@
+     "event_name": "ai_search_api",
+     "payload": {
+       "value": 500,
+-      "stripe_customer_id": "cus_123"
++      "stripe_customer_id": "{{CUSTOMER_ID}}"
+     }
+   }
+ ]
+@@ -57,8 +57,8 @@
+ #### JSON Lines
+ 
+ ```jsonline
+-{"identifier":"123456","timestamp":1692852080,"event_name":"ai_search_api","payload":{"value":200,"stripe_customer_id":"cus_123"}}
+-{"timestamp":1692852080,"event_name":"ai_search_api","payload":{"value":500,"stripe_customer_id":"cus_123"}}
++{"identifier":"123456","timestamp":1692852080,"event_name":"ai_search_api","payload":{"value":200,"stripe_customer_id":"{{CUSTOMER_ID}}"}}
++{"timestamp":1692852080,"event_name":"ai_search_api","payload":{"value":500,"stripe_customer_id":"{{CUSTOMER_ID}}"}}
+ ```
+ 
+ Follow the [Meter Event](https://docs.stripe.com/api/billing/meter-event/object.md) schema when including the following fields in your file:
+@@ -68,10 +68,7 @@
+ | `identifier` | A unique identifier for the event. If you don’t provide one, Stripe can generate the unique identifier. We recommend using a globally unique identifier. |
+ | `timestamp` | The time that the event occurred, measured in seconds since the Unix epoch. |
+ | `event_name` | The name of the meter event. |
+-| `payload_columns` | The set of columns that contain key names for customer and numerical usage values:
+-
+-- `payload_stripe_customer_id`: The ID of the customer that the event gets created against, either a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-id) or a [Customer](https://docs.stripe.com/api/customers/object.md#customer_object-id). Find the `Account` ID (`acct_xxxx`) or `Customer` ID (`cus_xxxx`) on the [Customers](https://dashboard.stripe.com/customers) page.
+-- `payload_value`: The numerical usage value of the meter event. By default, the column name is `payload_value`. If you specified a different field name when creating the meter event, you must update the column name to match the key value. For example, if you specify tokens in the `value_settings`, update the column name to `payload_tokens`. |
++| `payload_columns` | The set of columns that contain key names for customer and numerical usage values:  - `payload_stripe_customer_id`: The ID of the customer that the event gets created against, either a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-id) or a [Customer](https://docs.stripe.com/api/customers/object.md#customer_object-id). Find the `Account` ID (`acct_xxxx`) or `Customer` ID (`cus_xxxx`) on the [Customers](https://dashboard.stripe.com/customers) page. - `payload_value`: The numerical usage value of the meter event. By default, the column name is `payload_value`. If you specified a different field name when creating the meter event, you must update the column name to match the key value. For example, if you specify tokens in the `value_settings`, update the column name to `payload_tokens`. |
+ 
+ ## Prepare your files in Amazon S3
+ 
+@@ -164,11 +161,7 @@
+ | Event | Description | Payload type |
+ | --- | --- | --- |
+ | `data_management.import_set.failed` | Stripe creates a [data_management.import_set.failed](https://docs.stripe.com/api/events/types.md#event_types-data_management.import_set.failed) event when processing fails for an entire file. For example, if you omit a mandatory column, such as `event_name`. You can find the reason for failure in the `failed_reason` parameter of the event, and fix it before re-uploading. | `Snapshot` |
+-| `data_management.import_set.succeeded` | Stripe creates a [data_management.import_set.succeeded](https://docs.stripe.com/api/events/types.md#event_types-data_management.import_set.succeeded) event when individual records fail in a partially processed file. For example, if you omit a value for a mandatory field, such as `stripe_customer_id` or `event_name`.
+-
+-You can find details of the failed records in the `status` parameter of the event. A `succeeded_with_errors` status indicates that at least one record failed because of invalid formatting. The `result.errors` gives the number of records that failed and the `file_id` of the file containing the failed records.
+-
+-Use the [Files](https://docs.stripe.com/file-upload.md#download-file-contents) API to download a complete list of the failed records and detailed error descriptions. | `Snapshot` |
++| `data_management.import_set.succeeded` | Stripe creates a [data_management.import_set.succeeded](https://docs.stripe.com/api/events/types.md#event_types-data_management.import_set.succeeded) event when individual records fail in a partially processed file. For example, if you omit a value for a mandatory field, such as `stripe_customer_id` or `event_name`.  You can find details of the failed records in the `status` parameter of the event. A `succeeded_with_errors` status indicates that at least one record failed because of invalid formatting. The `result.errors` gives the number of records that failed and the `file_id` of the file containing the failed records.  Use the [Files](https://docs.stripe.com/file-upload.md#download-file-contents) API to download a complete list of the failed records and detailed error descriptions. | `Snapshot` |
+ 
+ ### Data issues
+ 
+@@ -295,7 +288,6 @@
+    ```python
+    import os
+    from stripe import StripeClient
+-   from stripe.events import V1BillingMeterErrorReportTriggeredEvent
+    
+    from flask import Flask, request, jsonify
+    
+@@ -311,12 +303,12 @@
+      sig_header = request.headers.get('Stripe-Signature')
+    
+      try:
+-       thin_event = client.parse_thin_event(webhook_body, sig_header, webhook_secret)
+-   
+-       # Fetch the event data to understand the failure
+-       event = client.v2.core.events.retrieve(thin_event.id)
+-       if isinstance(event, V1BillingMeterErrorReportTriggeredEvent):
+-         meter = event.fetch_related_object()
++       event_notif = client.parse_event_notification(webhook_body, sig_header, webhook_secret)
++   
++       if event_notif.type == 'v1.billing.meter.error_report_triggered':
++         # Fetch the event data to understand the failure
++         event = event_notif.fetch_event()
++         meter = event_notif.fetch_related_object()
+          meter_id = meter.id
+    
+          # Record the failures and alert your team
+@@ -330,10 +322,10 @@
+      app.run(port=4242)
+    ```
+ 
+-5. Test your handler by configuring a [local listener](https://docs.stripe.com/cli/listen) with the [Stripe CLI](https://docs.stripe.com/cli.md) to send events to your local machine for testing before deploying the handler to production. Use the `--forward-thin-to` flag to specify which URL to forward the `thin` events to and the `--thin-events` flag to specify which thin events to forward to your application. You can forward all thin events with an asterisk (`*`), or a subset of thin events.
++5. Test your handler by configuring a [local listener](https://docs.stripe.com/cli/listen) with the [Stripe CLI](https://docs.stripe.com/cli.md) to send events to your local machine for testing before deploying the handler to production. Use the `--forward-to` flag to specify which URL to forward events to, and the `--all-thin` flag to forward all thin events to your application. To forward a subset of thin events, use `--events` with the thin event types instead.
+ 
+    ```sh
+-   $ stripe listen --forward-thin-to localhost:4242/webhooks --thin-events "*"
++   $ stripe listen --all-thin --forward-to localhost:4242/webhook
+    ```
+ 
+ 6. Trigger test events to your handler. Use the [trigger function](https://docs.stripe.com/cli/trigger) to run the following commands, which simulates the respective events in your account for testing.

@@ -1,0 +1,683 @@
+{
+  "source/1/checks.json": {
+    "job": "S3082",
+    "stage": "source",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "result_sha256": "556cd5462fe7d316f1d86c63b27eb776c496d7ba34a13d7c10816015cbe334b3",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3082",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-get-started-account-statement-descriptors.md",
+    "canonical_url": "https://docs.stripe.com/get-started/account/statement-descriptors",
+    "raw_path": "raw/stripe-get-started-account-statement-descriptors-2026-12-29.md",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "747de4178b7c0d7d150c30cd6130c83219999b20d9c176839d487821a879c222",
+    "concept_baseline": "80e1af8852a3bcd189a6801bbb51675ec1f5ce0302daf457ec406c6fe34459b8"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3082",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Account Statement Descriptors\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/statement-descriptors\"\nraw_files:\n  - \"stripe-get-started-account-statement-descriptors-2026-12-29.md\"\n  - \"stripe-get-started-account-statement-descriptors-2026-11-07.md\"\ntags: [stripe, payments, statement-descriptors, japan]\n---\n\n## December 29, 2026 · Statement descriptors\n\nStripe can accept a Latin card suffix and still truncate the complete statement descriptor, hiding the end of the suffix. Keep the suffix to 10 characters or fewer to fit any valid Latin prefix.\n\n- Set the account descriptor or 2–10-character Latin prefix in the Dashboard. For one-time card payments, use `statement_descriptor_suffix` on the `PaymentIntent` or `payment_intent_data.statement_descriptor_suffix` on the `CheckoutSession`. A suffix over 22 characters fails. The complete descriptor allows 22 characters including the prefix and `* ` separator, and Stripe sometimes allocates less suffix space than the arithmetic suggests.\n- Check `Charge.calculated_statement_descriptor` only after payment. It always returns Latin text, and the issuer controls display. For one-time non-card overrides use `PaymentIntent.statement_descriptor`. For subscriptions use the `Invoice` or `Product` descriptor.\n\n> [!warning] Contradiction\n> The November 7, 2026 account checklist called for at least five letters (line 19). The December 29, 2026 descriptor guide requires 5–22 Latin characters with at least one letter overall and at least one in each component when using both a prefix and suffix (lines 19–26). These passages do not establish how the Dashboard validates the letter count.\n\nNovember 7, 2026 required the complete Latin descriptor to fit within 22 characters including `* ` and illustrated a 13-character suffix with a seven-character prefix (lines 52–54). December 29, 2026 retains that budget and explains separate suffix validation, truncation after acceptance, the guaranteed 10-character fit and post-payment verification (lines 30, 71–89). The one-time and subscription override routes remain unchanged (November lines 69–92, December lines 91–114).\n\nEvidence — [[raw/stripe-get-started-account-statement-descriptors-2026-12-29|Statement descriptors, December 29]] · December 29, 2026 lines 17–30, 48–54, 58–69, 71–89, 91–114 and 137–167.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe account statement descriptors\n\nStatement descriptors explain charges and payments to customers on bank or card statements. An account can use a static descriptor. Card charges can also pair a static account prefix with a transaction-specific suffix. Banks might display the text incorrectly or omit it (raw lines 9–15).\n\n### General descriptor requirements\n\nThe guide's Latin rules require 5–22 characters for the whole descriptor, a description reflecting the DBA name, and at least one letter. If using both a prefix and suffix, each requires at least one letter. The guide excludes angle brackets, backslash, single and double quotes, and an asterisk from the submitted descriptor text. It excludes a generic term or generic website URL standing alone. A URL alone can qualify when it clearly and accurately describes the transaction. The static card prefix is 2–10 characters. If the account has a static descriptor but no explicit card prefix, Stripe uses that descriptor as the prefix, truncating it to ten characters when needed (raw lines 17–48).\n\n> [!warning] Contradiction\n> The [November 7 account checklist](../../raw/stripe-get-started-account-checklist-2026-11-07.md#L18-L23) states a minimum of five letters (checklist raw line 19). The same-date detailed guide requires at least one letter overall and at least one in each component when a prefix and suffix are used (descriptor raw lines 19–24). Both specify a total of 5–22 characters. The captures leave actual Dashboard validation unresolved. See [[source-stripe-get-started-account-checklist#November 2026 Stripe account checklist]].\n\n### Card, non-card and subscription overrides\n\nThe combined card descriptor fits within 22 characters including the `* ` separator. Set the suffix through PaymentIntent `statement_descriptor_suffix` or Checkout Session `payment_intent_data.statement_descriptor_suffix`. For one-time non-card payments, set `statement_descriptor` when creating the PaymentIntent. For card payments the PaymentIntent override uses the suffix field (raw lines 50–75).\n\nStripe creates the subscription payment automatically. To override the descriptor, use the Invoice or Product field. For subscription payments the guide gives this precedence: Invoice descriptor, then the first product with a custom descriptor in the Subscription's `items.data` order, then the charge-type default. It explicitly distinguishes subscription-item order from the invoice's `lines.data`. For a custom subscription invoice descriptor the guide directs using `send_invoice` and says turning `auto_advance` off might also be necessary because finalized subscription invoices generally cannot be edited (raw lines 77–92).\n\n### Japanese scripts and statement display\n\nJapanese businesses can set static kanji and kana descriptors and prefixes in Dashboard. For card charges, the guide describes kanji and kana suffixes on PaymentIntents and Checkout Sessions. The PaymentIntent example puts both suffixes under `payment_method_options[card]`. The maximum complete length is 17 for kanji and 22 for kana, with prefix ranges of 1–10 and 2–10, respectively. The kanji field accepts kanji, kana and Latin and excludes the listed punctuation. The kana field allows kana, spaces, dashes and dots. Descriptors exceeding the applicable maximum are truncated (raw lines 94–127).\n\nBoth eligibility conditions apply: Visa or Mastercard issued in Japan, and processing by or on behalf of a Japanese business. The issuer decides whether to show kanji, kana or Latin, while Charge `calculated_statement_descriptor` readback is always Latin. Kanji and kana are sent at payment capture and typically take a few days to appear. The guide lists an English temporary label for Visa and Mastercard, and an account-default temporary label for JCB, Diners Club and Discover. Those latter examples concern temporary display and leave the preceding Japanese-script eligibility rule scoped to Visa and Mastercard (raw lines 129–145).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-payment-intents]]\n- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]]\n- [[source-stripe-connect-charges#November 2026 Connect statement descriptor resolution]]\n- [[source-stripe-get-started-account-checklist#November 2026 Stripe account checklist]]\n- [[source-stripe-payouts-statement-descriptors#Summary]] — Separate payout statement descriptor surface.\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-statement-descriptors-2026-12-29|December 29, 2026 · Statement descriptors]]\n\n- [[raw/stripe-get-started-account-statement-descriptors-2026-11-07|November 2026 account statement descriptors guide]]\n",
+    "quotes": [
+      {
+        "text": "The request fails with an error.",
+        "location": "L75"
+      },
+      {
+        "text": "The request succeeds, and Stripe truncates the complete descriptor.",
+        "location": "L76"
+      },
+      {
+        "text": "Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix.",
+        "location": "L78"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3082-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-get-started-account-statement-descriptors#December 29, 2026 · Statement descriptors|Statement descriptors]] — December 2026 Stripe statement descriptor guide covering Latin card suffix validation, truncation and post-payment verification.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-get-started-account-statement-descriptors-2026-12-29.md",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3082",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The current guidance, both standalone answers, three exact quotes and reciprocal route are supported. The dated chapter misstates the November example. November line 54 gives a 13-character maximum but illustrates suffixes of 11 and 12 characters. December lines 80–85 introduce the 13- and 14-character examples. The local checks reported no findings.",
+    "required_changes": [
+      "In the December chapter’s comparison, replace “illustrated a 13-character suffix with a seven-character prefix” with “specified a maximum of 13 suffix characters for a seven-character prefix”."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3082-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:26:50+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "43c87f2cc6cafecc9a7db5da0987bf0b674f675ee98b6fd0f1a57c54328309e5",
+    "deadline": 165,
+    "bytes": 48123,
+    "thread_sha256": "14f19f0d3a06f951ced56ffeac42abde6771985ced10e723f3d681bfeae66d4f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19406,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 223,
+      "reasoning_output_tokens": 29
+    },
+    "end": "2026-12-29T13:27:12+00:00",
+    "elapsed": 22.1630034588743,
+    "answer": "53b551022b8d5a957a3b0e33cb6831e6c549b73d82560b91d35c1fe15dc4c30d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:26:50+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "43c87f2cc6cafecc9a7db5da0987bf0b674f675ee98b6fd0f1a57c54328309e5",
+    "deadline": 165,
+    "bytes": 48123,
+    "thread_sha256": "14f19f0d3a06f951ced56ffeac42abde6771985ced10e723f3d681bfeae66d4f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19406,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 223,
+      "reasoning_output_tokens": 29
+    },
+    "end": "2026-12-29T13:27:12+00:00",
+    "elapsed": 22.1630034588743,
+    "answer": "53b551022b8d5a957a3b0e33cb6831e6c549b73d82560b91d35c1fe15dc4c30d"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 75,
+        "text": "The request fails with an error."
+      },
+      {
+        "line": 76,
+        "text": "The request succeeds, and Stripe truncates the complete descriptor."
+      },
+      {
+        "line": 78,
+        "text": "Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix."
+      }
+    ],
+    "summary": "Stripe can accept a Latin card suffix and still truncate the complete statement descriptor, hiding the end of the suffix. Keep the suffix to 10 characters or fewer to fit any valid Latin prefix.",
+    "details": "- Set the account descriptor or 2–10-character Latin prefix in the Dashboard. For one-time card payments, use `statement_descriptor_suffix` on the `PaymentIntent` or `payment_intent_data.statement_descriptor_suffix` on the `CheckoutSession`. A suffix over 22 characters fails. The complete descriptor allows 22 characters including the prefix and `* ` separator, and Stripe sometimes allocates less suffix space than the arithmetic suggests.\n- Check `Charge.calculated_statement_descriptor` only after payment. It always returns Latin text, and the issuer controls display. For one-time non-card overrides use `PaymentIntent.statement_descriptor`. For subscriptions use the `Invoice` or `Product` descriptor.\n\n> [!warning] Contradiction\n> The November 7, 2026 account checklist called for at least five letters (line 19). The December 29, 2026 descriptor guide requires 5–22 Latin characters with at least one letter overall and at least one in each component when using both a prefix and suffix (lines 19–26). These passages do not establish how the Dashboard validates the letter count.",
+    "change": "November 7, 2026 required the complete Latin descriptor to fit within 22 characters including `* ` and illustrated a 13-character suffix with a seven-character prefix (lines 52–54). December 29, 2026 retains that budget and explains separate suffix validation, truncation after acceptance, the guaranteed 10-character fit and post-payment verification (lines 30, 71–89). The one-time and subscription override routes remain unchanged (November lines 69–92, December lines 91–114).",
+    "locator": "December 29, 2026 lines 17–30, 48–54, 58–69, 71–89, 91–114 and 137–167.",
+    "caption": "December 2026 Stripe statement descriptor guide covering Latin card suffix validation, truncation and post-payment verification.",
+    "definition": "",
+    "answers": [
+      "Choose a recognizable account descriptor in the Dashboard or add transaction details to a card prefix. A complete Latin descriptor must reflect the DBA name, contain 5–22 characters and include a letter in each component. For one-time cards use `PaymentIntent.statement_descriptor_suffix` or `CheckoutSession.payment_intent_data.statement_descriptor_suffix`. A suffix over 22 characters fails, while a shorter or equal suffix can pass and be cut off if the combined text exceeds 22 characters. Allow for the 2–10-character prefix and `* ` separator. Only 10 suffix characters are guaranteed to fit every valid prefix. Check `Charge.calculated_statement_descriptor` after payment, with final display controlled by the issuer (December 29, 2026 lines 19–34, 50–89). Use `PaymentIntent.statement_descriptor` for one-time non-card overrides and the `Invoice` or `Product` for subscriptions (lines 93–114). Japanese scripts have separate limits and require a Japan-issued Visa or Mastercard processed by or on behalf of a Japanese business (lines 137–160).",
+      "On November 7, 2026, Stripe instructed readers to keep the complete Latin card descriptor within 22 characters including `* ` and showed that a seven-character prefix leaves up to 13 characters (lines 52–54). On December 29, 2026, the same limit and example remain, but Stripe explains that a suffix over 22 characters fails while a suffix of 22 or fewer can succeed with the complete descriptor truncated. Actual space can be smaller than the calculated allowance, though 10 characters always fit a valid prefix. Readers can check `Charge.calculated_statement_descriptor` only after payment, and the issuer controls display (lines 30, 71–89). Both captures direct one-time card overrides to the suffix field, non-card overrides to `statement_descriptor` and subscription overrides to the `Invoice` or `Product` (November lines 69–92, December lines 91–114). The added explanation does not establish a change in API behavior."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:26:11+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e7e562da82263857689a08d3666597686d7eabf134086920d131e3b1d22561cc",
+    "deadline": 165,
+    "bytes": 41513,
+    "thread_sha256": "4361b190fa9b8cc93edd329d3e4ad27b0752a37355a139fc94c3916d3041305f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17753,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 945,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:26:39+00:00",
+    "elapsed": 28.47166262497194,
+    "answer": "63fefbb4f0657f615cb4f99d2d0321df1c1a576f1bea1e62b51b1f9a0fa0c655"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:26:11+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e7e562da82263857689a08d3666597686d7eabf134086920d131e3b1d22561cc",
+    "deadline": 165,
+    "bytes": 41513,
+    "thread_sha256": "4361b190fa9b8cc93edd329d3e4ad27b0752a37355a139fc94c3916d3041305f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17753,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 945,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:26:39+00:00",
+    "elapsed": 28.47166262497194,
+    "answer": "63fefbb4f0657f615cb4f99d2d0321df1c1a576f1bea1e62b51b1f9a0fa0c655"
+  },
+  "source/2/checks.json": {
+    "job": "S3082",
+    "stage": "source",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "result_sha256": "9c3d94c751f30d188877e0c048f3026b4f3134782c231de356cf1f701e30afa5",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3082",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-get-started-account-statement-descriptors.md",
+    "canonical_url": "https://docs.stripe.com/get-started/account/statement-descriptors",
+    "raw_path": "raw/stripe-get-started-account-statement-descriptors-2026-12-29.md",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "747de4178b7c0d7d150c30cd6130c83219999b20d9c176839d487821a879c222",
+    "concept_baseline": "80e1af8852a3bcd189a6801bbb51675ec1f5ce0302daf457ec406c6fe34459b8"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3082",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Account Statement Descriptors\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/statement-descriptors\"\nraw_files:\n  - \"stripe-get-started-account-statement-descriptors-2026-12-29.md\"\n  - \"stripe-get-started-account-statement-descriptors-2026-11-07.md\"\ntags: [stripe, payments, statement-descriptors, japan]\n---\n\n## December 29, 2026 · Statement descriptors\n\nStripe can accept a Latin card suffix and still truncate the complete statement descriptor, hiding the end of the suffix. Keep the suffix to 10 characters or fewer to fit any valid Latin prefix.\n\n- Set the account descriptor or 2–10-character Latin prefix in the Dashboard. For one-time card payments, use `statement_descriptor_suffix` on the `PaymentIntent` or `payment_intent_data.statement_descriptor_suffix` on the `CheckoutSession`. A suffix over 22 characters fails. The complete descriptor allows 22 characters including the prefix and `* ` separator, and Stripe sometimes allocates less suffix space than the arithmetic suggests.\n- Check `Charge.calculated_statement_descriptor` only after payment. It always returns Latin text, and the issuer controls display. For one-time non-card overrides use `PaymentIntent.statement_descriptor`. For subscriptions use the `Invoice` or `Product` descriptor.\n\n> [!warning] Contradiction\n> The November 7, 2026 account checklist called for at least five letters (line 19). The December 29, 2026 descriptor guide requires 5–22 Latin characters with at least one letter overall and at least one in each component when using both a prefix and suffix (lines 19–26). These passages do not establish how the Dashboard validates the letter count.\n\nOn November 7, 2026, Stripe required the complete Latin descriptor to fit within 22 characters including `* ` and specified a maximum of 13 suffix characters for a seven-character prefix (lines 52–54). On December 29, 2026, Stripe retains that budget and explains separate suffix validation, truncation after acceptance, the guaranteed 10-character fit and post-payment verification (lines 30, 71–89). The one-time and subscription override routes remain unchanged (November lines 69–92, December lines 91–114).\n\nEvidence — [[raw/stripe-get-started-account-statement-descriptors-2026-12-29|Statement descriptors, December 29]] · December 29, 2026 lines 17–30, 48–54, 58–69, 71–89, 91–114 and 137–167.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe account statement descriptors\n\nStatement descriptors explain charges and payments to customers on bank or card statements. An account can use a static descriptor. Card charges can also pair a static account prefix with a transaction-specific suffix. Banks might display the text incorrectly or omit it (raw lines 9–15).\n\n### General descriptor requirements\n\nThe guide's Latin rules require 5–22 characters for the whole descriptor, a description reflecting the DBA name, and at least one letter. If using both a prefix and suffix, each requires at least one letter. The guide excludes angle brackets, backslash, single and double quotes, and an asterisk from the submitted descriptor text. It excludes a generic term or generic website URL standing alone. A URL alone can qualify when it clearly and accurately describes the transaction. The static card prefix is 2–10 characters. If the account has a static descriptor but no explicit card prefix, Stripe uses that descriptor as the prefix, truncating it to ten characters when needed (raw lines 17–48).\n\n> [!warning] Contradiction\n> The [November 7 account checklist](../../raw/stripe-get-started-account-checklist-2026-11-07.md#L18-L23) states a minimum of five letters (checklist raw line 19). The same-date detailed guide requires at least one letter overall and at least one in each component when a prefix and suffix are used (descriptor raw lines 19–24). Both specify a total of 5–22 characters. The captures leave actual Dashboard validation unresolved. See [[source-stripe-get-started-account-checklist#November 2026 Stripe account checklist]].\n\n### Card, non-card and subscription overrides\n\nThe combined card descriptor fits within 22 characters including the `* ` separator. Set the suffix through PaymentIntent `statement_descriptor_suffix` or Checkout Session `payment_intent_data.statement_descriptor_suffix`. For one-time non-card payments, set `statement_descriptor` when creating the PaymentIntent. For card payments the PaymentIntent override uses the suffix field (raw lines 50–75).\n\nStripe creates the subscription payment automatically. To override the descriptor, use the Invoice or Product field. For subscription payments the guide gives this precedence: Invoice descriptor, then the first product with a custom descriptor in the Subscription's `items.data` order, then the charge-type default. It explicitly distinguishes subscription-item order from the invoice's `lines.data`. For a custom subscription invoice descriptor the guide directs using `send_invoice` and says turning `auto_advance` off might also be necessary because finalized subscription invoices generally cannot be edited (raw lines 77–92).\n\n### Japanese scripts and statement display\n\nJapanese businesses can set static kanji and kana descriptors and prefixes in Dashboard. For card charges, the guide describes kanji and kana suffixes on PaymentIntents and Checkout Sessions. The PaymentIntent example puts both suffixes under `payment_method_options[card]`. The maximum complete length is 17 for kanji and 22 for kana, with prefix ranges of 1–10 and 2–10, respectively. The kanji field accepts kanji, kana and Latin and excludes the listed punctuation. The kana field allows kana, spaces, dashes and dots. Descriptors exceeding the applicable maximum are truncated (raw lines 94–127).\n\nBoth eligibility conditions apply: Visa or Mastercard issued in Japan, and processing by or on behalf of a Japanese business. The issuer decides whether to show kanji, kana or Latin, while Charge `calculated_statement_descriptor` readback is always Latin. Kanji and kana are sent at payment capture and typically take a few days to appear. The guide lists an English temporary label for Visa and Mastercard, and an account-default temporary label for JCB, Diners Club and Discover. Those latter examples concern temporary display and leave the preceding Japanese-script eligibility rule scoped to Visa and Mastercard (raw lines 129–145).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-payment-intents]]\n- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]]\n- [[source-stripe-connect-charges#November 2026 Connect statement descriptor resolution]]\n- [[source-stripe-get-started-account-checklist#November 2026 Stripe account checklist]]\n- [[source-stripe-payouts-statement-descriptors#Summary]] — Separate payout statement descriptor surface.\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-statement-descriptors-2026-12-29|December 29, 2026 · Statement descriptors]]\n\n- [[raw/stripe-get-started-account-statement-descriptors-2026-11-07|November 2026 account statement descriptors guide]]\n",
+    "quotes": [
+      {
+        "text": "The request fails with an error.",
+        "location": "L75"
+      },
+      {
+        "text": "The request succeeds, and Stripe truncates the complete descriptor.",
+        "location": "L76"
+      },
+      {
+        "text": "Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix.",
+        "location": "L78"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3082-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-get-started-account-statement-descriptors#December 29, 2026 · Statement descriptors|Statement descriptors]] — December 2026 Stripe statement descriptor guide covering Latin card suffix validation, truncation and post-payment verification.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-get-started-account-statement-descriptors-2026-12-29.md",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3082",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Both captures support the dated suffix comparison, the unchanged override routes and the distinction between documented clarification and API behavior. All three quotes match December lines 75–78, and the reciprocal link resolves to the relevant chapter. The current chapter and first answer omit a material condition for customizing subscription invoices. The current warning also attributes a five-letter requirement directly to a checklist whose raw text was not supplied. The historical chapter records that claim, but the two descriptor captures independently establish only the descriptor guide’s requirements. Local checks reported no findings.",
+    "required_changes": [
+      "In the current chapter and first standalone answer, qualify the subscription Invoice route. Finalized subscription invoices generally cannot be edited. Stripe directs readers to set Subscription.collection_method to send_invoice for a custom subscription invoice descriptor and says Invoice.auto_advance might also need to be false (December lines 101–108). Keep the Product alternative distinct.",
+      "Attribute the checklist’s five-letter claim to the preserved November wiki chapter in the current warning, or supply the November 7 checklist passage for direct verification. Preserve the unresolved Dashboard validation question."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3082-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:27:50+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9f7f1c419ce1107c916e2ff941d54a42e7e24f139b81880ecd8bb155a76badc3",
+    "deadline": 165,
+    "bytes": 48292,
+    "thread_sha256": "b6bb91e649ae7758284d157dfe2ff6f61a446219d0eda333c507a14d92fae0bb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19445,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 359,
+      "reasoning_output_tokens": 65
+    },
+    "end": "2026-12-29T13:28:18+00:00",
+    "elapsed": 27.25669041601941,
+    "answer": "228ab52d44e7c2fee90959de53ece97cd05add9371655f9c60ec4049fb50581d"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:27:50+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9f7f1c419ce1107c916e2ff941d54a42e7e24f139b81880ecd8bb155a76badc3",
+    "deadline": 165,
+    "bytes": 48292,
+    "thread_sha256": "b6bb91e649ae7758284d157dfe2ff6f61a446219d0eda333c507a14d92fae0bb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19445,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 359,
+      "reasoning_output_tokens": 65
+    },
+    "end": "2026-12-29T13:28:18+00:00",
+    "elapsed": 27.25669041601941,
+    "answer": "228ab52d44e7c2fee90959de53ece97cd05add9371655f9c60ec4049fb50581d"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 75,
+        "text": "The request fails with an error."
+      },
+      {
+        "line": 76,
+        "text": "The request succeeds, and Stripe truncates the complete descriptor."
+      },
+      {
+        "line": 78,
+        "text": "Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix."
+      }
+    ],
+    "summary": "Stripe can accept a Latin card suffix and still truncate the complete statement descriptor, hiding the end of the suffix. Keep the suffix to 10 characters or fewer to fit any valid Latin prefix.",
+    "details": "- Set the account descriptor or 2–10-character Latin prefix in the Dashboard. For one-time card payments, use `statement_descriptor_suffix` on the `PaymentIntent` or `payment_intent_data.statement_descriptor_suffix` on the `CheckoutSession`. A suffix over 22 characters fails. The complete descriptor allows 22 characters including the prefix and `* ` separator, and Stripe sometimes allocates less suffix space than the arithmetic suggests.\n- Check `Charge.calculated_statement_descriptor` only after payment. It always returns Latin text, and the issuer controls display. For one-time non-card overrides use `PaymentIntent.statement_descriptor`. For subscriptions use the `Invoice` or `Product` descriptor.\n\n> [!warning] Contradiction\n> The November 7, 2026 account checklist called for at least five letters (line 19). The December 29, 2026 descriptor guide requires 5–22 Latin characters with at least one letter overall and at least one in each component when using both a prefix and suffix (lines 19–26). These passages do not establish how the Dashboard validates the letter count.",
+    "change": "On November 7, 2026, Stripe required the complete Latin descriptor to fit within 22 characters including `* ` and specified a maximum of 13 suffix characters for a seven-character prefix (lines 52–54). On December 29, 2026, Stripe retains that budget and explains separate suffix validation, truncation after acceptance, the guaranteed 10-character fit and post-payment verification (lines 30, 71–89). The one-time and subscription override routes remain unchanged (November lines 69–92, December lines 91–114).",
+    "locator": "December 29, 2026 lines 17–30, 48–54, 58–69, 71–89, 91–114 and 137–167.",
+    "caption": "December 2026 Stripe statement descriptor guide covering Latin card suffix validation, truncation and post-payment verification.",
+    "definition": "",
+    "answers": [
+      "Choose a recognizable account descriptor in the Dashboard or add transaction details to a card prefix. A complete Latin descriptor must reflect the DBA name, contain 5–22 characters and include a letter in each component. For one-time cards use `PaymentIntent.statement_descriptor_suffix` or `CheckoutSession.payment_intent_data.statement_descriptor_suffix`. A suffix over 22 characters fails, while a suffix of 22 characters or fewer can pass and be cut off if the combined text exceeds 22 characters. Allow for the 2–10-character prefix and `* ` separator. A suffix of 10 characters or fewer always fits any valid prefix. Check `Charge.calculated_statement_descriptor` after payment, with final display controlled by the issuer (December 29, 2026 lines 19–34, 50–89). Use `PaymentIntent.statement_descriptor` for one-time non-card overrides and the `Invoice` or `Product` for subscriptions (lines 93–114). Japanese scripts have separate limits and require a Japan-issued Visa or Mastercard processed by or on behalf of a Japanese business (lines 137–160).",
+      "On November 7, 2026, Stripe instructed readers to keep the complete Latin card descriptor within 22 characters including `* ` and specified a maximum of 13 suffix characters for a seven-character prefix, with examples of 11 and 12 characters (lines 52–54). On December 29, 2026, the same limits remain, with new examples showing a 13-character suffix fitting and a 14-character suffix being truncated. Stripe explains that a suffix over 22 characters fails while a suffix of 22 or fewer can succeed with the complete descriptor truncated. Actual space can be smaller than the calculated allowance, though 10 characters always fit a valid prefix. Readers can check `Charge.calculated_statement_descriptor` only after payment, and the issuer controls display (lines 30, 71–89). Both captures direct one-time card overrides to the suffix field, non-card overrides to `statement_descriptor` and subscription overrides to the `Invoice` or `Product` (November lines 69–92, December lines 91–114). The added explanation does not establish a change in API behavior."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:27:16+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "3b8789de97235638d93d3b840806bf1f079a38bd110748981a927f06ea788b4b",
+    "deadline": 165,
+    "bytes": 46968,
+    "thread_sha256": "ada032de766675f517f7b52d054d119039e51ed90867981d9f9fea22dd66bd2a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18954,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1039,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:49+00:00",
+    "elapsed": 33.50663916603662,
+    "answer": "7215299f79fab8f75f360728673d73ff35fcc63c279d86e79883ad1fb67b3c76"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:27:16+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "3b8789de97235638d93d3b840806bf1f079a38bd110748981a927f06ea788b4b",
+    "deadline": 165,
+    "bytes": 46968,
+    "thread_sha256": "ada032de766675f517f7b52d054d119039e51ed90867981d9f9fea22dd66bd2a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18954,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1039,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:49+00:00",
+    "elapsed": 33.50663916603662,
+    "answer": "7215299f79fab8f75f360728673d73ff35fcc63c279d86e79883ad1fb67b3c76"
+  },
+  "source/3/checks.json": {
+    "job": "S3082",
+    "stage": "source",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "result_sha256": "2ec4058c34e20436a2ff0caf16682adbac19bad630b9c8bc008d8d239f39b4aa",
+    "findings": []
+  },
+  "source/3/input.json": {
+    "job_id": "S3082",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-get-started-account-statement-descriptors.md",
+    "canonical_url": "https://docs.stripe.com/get-started/account/statement-descriptors",
+    "raw_path": "raw/stripe-get-started-account-statement-descriptors-2026-12-29.md",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "747de4178b7c0d7d150c30cd6130c83219999b20d9c176839d487821a879c222",
+    "concept_baseline": "80e1af8852a3bcd189a6801bbb51675ec1f5ce0302daf457ec406c6fe34459b8"
+  },
+  "source/3/receipt.json": {
+    "job_id": "S3082",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Stripe Account Statement Descriptors\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/statement-descriptors\"\nraw_files:\n  - \"stripe-get-started-account-statement-descriptors-2026-12-29.md\"\n  - \"stripe-get-started-account-statement-descriptors-2026-11-07.md\"\ntags: [stripe, payments, statement-descriptors, japan]\n---\n\n## December 29, 2026 · Statement descriptors\n\nStripe can accept a Latin card suffix and still truncate the complete statement descriptor, hiding the end of the suffix. Keep the suffix to 10 characters or fewer to fit any valid Latin prefix.\n\n- Set the account descriptor or 2–10-character Latin prefix in the Dashboard. For one-time card payments, use `PaymentIntent.statement_descriptor_suffix` or `CheckoutSession.payment_intent_data.statement_descriptor_suffix`. A suffix over 22 characters fails. The complete descriptor allows 22 characters including the prefix and `* ` separator, and Stripe sometimes allocates less suffix space than the arithmetic suggests. Check `Charge.calculated_statement_descriptor` only after payment. It always returns Latin text, and the issuer controls display.\n- For one-time non-card overrides use `PaymentIntent.statement_descriptor`. For subscriptions, set `statement_descriptor` on the `Product` or `Invoice`. Finalized subscription invoices generally cannot be edited. For a custom subscription invoice descriptor, set `Subscription.collection_method` to `send_invoice`. You might also need to set `Invoice.auto_advance` to `false`.\n\n> [!warning] Contradiction\n> The preserved November 2026 wiki chapter reports that the November 7 account checklist required at least five letters. The December 29, 2026 descriptor guide requires 5–22 Latin characters with at least one letter overall and at least one in each component when using both a prefix and suffix (lines 19–26). The available evidence leaves Dashboard validation of the letter count unresolved.\n\nOn November 7, 2026, Stripe instructed readers to keep the complete Latin descriptor within 22 characters including `* ` and gave a maximum of 13 suffix characters for `RUNCLUB` (lines 52–54). On December 29, 2026, Stripe retains that budget and explains separate suffix validation, truncation after acceptance, the guaranteed 10-character fit and post-payment verification (lines 30, 71–89). The one-time and subscription override routes and subscription invoice editing conditions remain unchanged (November lines 69–92, December lines 91–114).\n\nEvidence — [[raw/stripe-get-started-account-statement-descriptors-2026-12-29|Statement descriptors, December 29]] · December 29, 2026 lines 17–34, 48–54, 58–69, 71–89, 91–114 and 137–167.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe account statement descriptors\n\nStatement descriptors explain charges and payments to customers on bank or card statements. An account can use a static descriptor. Card charges can also pair a static account prefix with a transaction-specific suffix. Banks might display the text incorrectly or omit it (raw lines 9–15).\n\n### General descriptor requirements\n\nThe guide's Latin rules require 5–22 characters for the whole descriptor, a description reflecting the DBA name, and at least one letter. If using both a prefix and suffix, each requires at least one letter. The guide excludes angle brackets, backslash, single and double quotes, and an asterisk from the submitted descriptor text. It excludes a generic term or generic website URL standing alone. A URL alone can qualify when it clearly and accurately describes the transaction. The static card prefix is 2–10 characters. If the account has a static descriptor but no explicit card prefix, Stripe uses that descriptor as the prefix, truncating it to ten characters when needed (raw lines 17–48).\n\n> [!warning] Contradiction\n> The [November 7 account checklist](../../raw/stripe-get-started-account-checklist-2026-11-07.md#L18-L23) states a minimum of five letters (checklist raw line 19). The same-date detailed guide requires at least one letter overall and at least one in each component when a prefix and suffix are used (descriptor raw lines 19–24). Both specify a total of 5–22 characters. The captures leave actual Dashboard validation unresolved. See [[source-stripe-get-started-account-checklist#November 2026 Stripe account checklist]].\n\n### Card, non-card and subscription overrides\n\nThe combined card descriptor fits within 22 characters including the `* ` separator. Set the suffix through PaymentIntent `statement_descriptor_suffix` or Checkout Session `payment_intent_data.statement_descriptor_suffix`. For one-time non-card payments, set `statement_descriptor` when creating the PaymentIntent. For card payments the PaymentIntent override uses the suffix field (raw lines 50–75).\n\nStripe creates the subscription payment automatically. To override the descriptor, use the Invoice or Product field. For subscription payments the guide gives this precedence: Invoice descriptor, then the first product with a custom descriptor in the Subscription's `items.data` order, then the charge-type default. It explicitly distinguishes subscription-item order from the invoice's `lines.data`. For a custom subscription invoice descriptor the guide directs using `send_invoice` and says turning `auto_advance` off might also be necessary because finalized subscription invoices generally cannot be edited (raw lines 77–92).\n\n### Japanese scripts and statement display\n\nJapanese businesses can set static kanji and kana descriptors and prefixes in Dashboard. For card charges, the guide describes kanji and kana suffixes on PaymentIntents and Checkout Sessions. The PaymentIntent example puts both suffixes under `payment_method_options[card]`. The maximum complete length is 17 for kanji and 22 for kana, with prefix ranges of 1–10 and 2–10, respectively. The kanji field accepts kanji, kana and Latin and excludes the listed punctuation. The kana field allows kana, spaces, dashes and dots. Descriptors exceeding the applicable maximum are truncated (raw lines 94–127).\n\nBoth eligibility conditions apply: Visa or Mastercard issued in Japan, and processing by or on behalf of a Japanese business. The issuer decides whether to show kanji, kana or Latin, while Charge `calculated_statement_descriptor` readback is always Latin. Kanji and kana are sent at payment capture and typically take a few days to appear. The guide lists an English temporary label for Visa and Mastercard, and an account-default temporary label for JCB, Diners Club and Discover. Those latter examples concern temporary display and leave the preceding Japanese-script eligibility rule scoped to Visa and Mastercard (raw lines 129–145).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-payment-intents]]\n- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]]\n- [[source-stripe-connect-charges#November 2026 Connect statement descriptor resolution]]\n- [[source-stripe-get-started-account-checklist#November 2026 Stripe account checklist]]\n- [[source-stripe-payouts-statement-descriptors#Summary]] — Separate payout statement descriptor surface.\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-statement-descriptors-2026-12-29|December 29, 2026 · Statement descriptors]]\n\n- [[raw/stripe-get-started-account-statement-descriptors-2026-11-07|November 2026 account statement descriptors guide]]\n",
+    "quotes": [
+      {
+        "text": "The request fails with an error.",
+        "location": "L75"
+      },
+      {
+        "text": "The request succeeds, and Stripe truncates the complete descriptor.",
+        "location": "L76"
+      },
+      {
+        "text": "Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix.",
+        "location": "L78"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3082-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-get-started-account-statement-descriptors#December 29, 2026 · Statement descriptors|Statement descriptors]] — December 2026 Stripe statement descriptor guide covering Latin card suffix validation, truncation and post-payment verification.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-get-started-account-statement-descriptors-2026-12-29.md",
+    "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "S3082",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison, the unchanged override routes and the subscription invoice editing conditions. The December chapter and both standalone answers accurately distinguish Latin suffix validation from complete descriptor truncation, preserve the guaranteed 10-character fit and qualify post-payment verification and issuer display. The Japanese eligibility conditions are accurate. The historical checklist conflict remains explicit and Dashboard validation remains unresolved. All three quotes match current lines 75, 76 and 78. The reciprocal link accurately identifies the dated chapter and its scope. The local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3082-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-29T13:29:02+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "e2edf1894b706814aa397b99cd41d6e5bec574003bd172374cdb4bced5a316d9",
+    "deadline": 165,
+    "bytes": 49174,
+    "thread_sha256": "7b95192c2eab2736f4223d0f86d81eddfcb52b02b6749c1652b94962d944f8d3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19601,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 188,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:29:20+00:00",
+    "elapsed": 18.377141959033906,
+    "answer": "acb4c637caf8f9bcf3b454a8065e6b7aed8a271174acb1b41361c5e7ec0aee7f"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-29T13:29:02+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "e2edf1894b706814aa397b99cd41d6e5bec574003bd172374cdb4bced5a316d9",
+    "deadline": 165,
+    "bytes": 49174,
+    "thread_sha256": "7b95192c2eab2736f4223d0f86d81eddfcb52b02b6749c1652b94962d944f8d3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19601,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 188,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:29:20+00:00",
+    "elapsed": 18.377141959033906,
+    "answer": "acb4c637caf8f9bcf3b454a8065e6b7aed8a271174acb1b41361c5e7ec0aee7f"
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 75,
+        "text": "The request fails with an error."
+      },
+      {
+        "line": 76,
+        "text": "The request succeeds, and Stripe truncates the complete descriptor."
+      },
+      {
+        "line": 78,
+        "text": "Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix."
+      }
+    ],
+    "summary": "Stripe can accept a Latin card suffix and still truncate the complete statement descriptor, hiding the end of the suffix. Keep the suffix to 10 characters or fewer to fit any valid Latin prefix.",
+    "details": "- Set the account descriptor or 2–10-character Latin prefix in the Dashboard. For one-time card payments, use `PaymentIntent.statement_descriptor_suffix` or `CheckoutSession.payment_intent_data.statement_descriptor_suffix`. A suffix over 22 characters fails. The complete descriptor allows 22 characters including the prefix and `* ` separator, and Stripe sometimes allocates less suffix space than the arithmetic suggests. Check `Charge.calculated_statement_descriptor` only after payment. It always returns Latin text, and the issuer controls display.\n- For one-time non-card overrides use `PaymentIntent.statement_descriptor`. For subscriptions, set `statement_descriptor` on the `Product` or `Invoice`. Finalized subscription invoices generally cannot be edited. For a custom subscription invoice descriptor, set `Subscription.collection_method` to `send_invoice`. You might also need to set `Invoice.auto_advance` to `false`.\n\n> [!warning] Contradiction\n> The preserved November 2026 wiki chapter reports that the November 7 account checklist required at least five letters. The December 29, 2026 descriptor guide requires 5–22 Latin characters with at least one letter overall and at least one in each component when using both a prefix and suffix (lines 19–26). The available evidence leaves Dashboard validation of the letter count unresolved.",
+    "change": "On November 7, 2026, Stripe instructed readers to keep the complete Latin descriptor within 22 characters including `* ` and gave a maximum of 13 suffix characters for `RUNCLUB` (lines 52–54). On December 29, 2026, Stripe retains that budget and explains separate suffix validation, truncation after acceptance, the guaranteed 10-character fit and post-payment verification (lines 30, 71–89). The one-time and subscription override routes and subscription invoice editing conditions remain unchanged (November lines 69–92, December lines 91–114).",
+    "locator": "December 29, 2026 lines 17–34, 48–54, 58–69, 71–89, 91–114 and 137–167.",
+    "caption": "December 2026 Stripe statement descriptor guide covering Latin card suffix validation, truncation and post-payment verification.",
+    "definition": "",
+    "answers": [
+      "Choose a recognizable account descriptor in the Dashboard or add transaction details to a card prefix. A complete Latin descriptor must reflect the DBA name, contain 5–22 characters and include at least one letter overall and in each component when using a prefix and suffix (December 29, 2026 lines 19–34). For one-time cards use `PaymentIntent.statement_descriptor_suffix` or `CheckoutSession.payment_intent_data.statement_descriptor_suffix`. A suffix over 22 characters fails. If the suffix is 22 characters or fewer but the combined text exceeds 22 characters, Stripe accepts the request and truncates the complete descriptor. Allow for the 2–10-character prefix and `* ` separator. A suffix of 10 characters or fewer always fits any valid Latin prefix. Check `Charge.calculated_statement_descriptor` only after payment. The issuer controls display (lines 28–30, 50–89). Use `PaymentIntent.statement_descriptor` for one-time non-card overrides. For subscriptions, set `statement_descriptor` on the `Product` or `Invoice`. Finalized subscription invoices generally cannot be edited. For a custom subscription invoice descriptor, set `Subscription.collection_method` to `send_invoice`. You might also need to set `Invoice.auto_advance` to `false` (lines 93–114). Japanese scripts have separate limits and require a Japan-issued Visa or Mastercard and processing by or on behalf of a Japanese business (lines 137–160).",
+      "On November 7, 2026, Stripe instructed readers to keep the complete Latin card descriptor within 22 characters including `* ` and allowed up to 13 suffix characters for the seven-character prefix `RUNCLUB` (lines 52–54). On December 29, 2026, the same example shows a 13-character suffix fitting and a 14-character suffix triggering truncation. Stripe now explains that a suffix over 22 characters fails, while a suffix of 22 characters or fewer succeeds with truncation if the complete descriptor exceeds 22 characters. Actual suffix space can be smaller than the calculated allowance, though 10 characters always fit any valid Latin prefix. Readers can check `Charge.calculated_statement_descriptor` only after payment, and the issuer controls display (lines 30, 71–89). Both captures direct one-time card overrides to `statement_descriptor_suffix`, non-card overrides to `statement_descriptor` and subscription overrides to the `Product` or `Invoice`. Both direct readers customizing a subscription invoice to use `send_invoice` and warn that `Invoice.auto_advance` might also need to be `false` because finalized subscription invoices generally cannot be edited (November lines 69–92, December lines 91–114). The new explanation does not establish a change in API behavior."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-29T13:28:22+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "6beec3b422b483a9998a155c1dc235009adc9513dd370bbe3d92d19065f57746",
+    "deadline": 165,
+    "bytes": 47875,
+    "thread_sha256": "d0ba881bf3f8865477706d139135faed45efd052c83f6e3a60dee361b375c461",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19093,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1196,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:29:01+00:00",
+    "elapsed": 38.58932924992405,
+    "answer": "51ca965fdae4f7d9bfc70db503f47d79ca7fcd8a73d8459a6dd6c62b3e74ff0c"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-29T13:28:22+00:00",
+    "job": "S3082",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "6beec3b422b483a9998a155c1dc235009adc9513dd370bbe3d92d19065f57746",
+    "deadline": 165,
+    "bytes": 47875,
+    "thread_sha256": "d0ba881bf3f8865477706d139135faed45efd052c83f6e3a60dee361b375c461",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19093,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1196,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:29:01+00:00",
+    "elapsed": 38.58932924992405,
+    "answer": "51ca965fdae4f7d9bfc70db503f47d79ca7fcd8a73d8459a6dd6c62b3e74ff0c"
+  },
+  "source/approved.json": {
+    "job": "S3082",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "S3082",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"Stripe Account Statement Descriptors\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/statement-descriptors\"\nraw_files:\n  - \"stripe-get-started-account-statement-descriptors-2026-12-29.md\"\n  - \"stripe-get-started-account-statement-descriptors-2026-11-07.md\"\ntags: [stripe, payments, statement-descriptors, japan]\n---\n\n## December 29, 2026 · Statement descriptors\n\nStripe can accept a Latin card suffix and still truncate the complete statement descriptor, hiding the end of the suffix. Keep the suffix to 10 characters or fewer to fit any valid Latin prefix.\n\n- Set the account descriptor or 2–10-character Latin prefix in the Dashboard. For one-time card payments, use `PaymentIntent.statement_descriptor_suffix` or `CheckoutSession.payment_intent_data.statement_descriptor_suffix`. A suffix over 22 characters fails. The complete descriptor allows 22 characters including the prefix and `* ` separator, and Stripe sometimes allocates less suffix space than the arithmetic suggests. Check `Charge.calculated_statement_descriptor` only after payment. It always returns Latin text, and the issuer controls display.\n- For one-time non-card overrides use `PaymentIntent.statement_descriptor`. For subscriptions, set `statement_descriptor` on the `Product` or `Invoice`. Finalized subscription invoices generally cannot be edited. For a custom subscription invoice descriptor, set `Subscription.collection_method` to `send_invoice`. You might also need to set `Invoice.auto_advance` to `false`.\n\n> [!warning] Contradiction\n> The preserved November 2026 wiki chapter reports that the November 7 account checklist required at least five letters. The December 29, 2026 descriptor guide requires 5–22 Latin characters with at least one letter overall and at least one in each component when using both a prefix and suffix (lines 19–26). The available evidence leaves Dashboard validation of the letter count unresolved.\n\nOn November 7, 2026, Stripe instructed readers to keep the complete Latin descriptor within 22 characters including `* ` and gave a maximum of 13 suffix characters for `RUNCLUB` (lines 52–54). On December 29, 2026, Stripe retains that budget and explains separate suffix validation, truncation after acceptance, the guaranteed 10-character fit and post-payment verification (lines 30, 71–89). The one-time and subscription override routes and subscription invoice editing conditions remain unchanged (November lines 69–92, December lines 91–114).\n\nEvidence — [[raw/stripe-get-started-account-statement-descriptors-2026-12-29|Statement descriptors, December 29]] · December 29, 2026 lines 17–34, 48–54, 58–69, 71–89, 91–114 and 137–167.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe account statement descriptors\n\nStatement descriptors explain charges and payments to customers on bank or card statements. An account can use a static descriptor. Card charges can also pair a static account prefix with a transaction-specific suffix. Banks might display the text incorrectly or omit it (raw lines 9–15).\n\n### General descriptor requirements\n\nThe guide's Latin rules require 5–22 characters for the whole descriptor, a description reflecting the DBA name, and at least one letter. If using both a prefix and suffix, each requires at least one letter. The guide excludes angle brackets, backslash, single and double quotes, and an asterisk from the submitted descriptor text. It excludes a generic term or generic website URL standing alone. A URL alone can qualify when it clearly and accurately describes the transaction. The static card prefix is 2–10 characters. If the account has a static descriptor but no explicit card prefix, Stripe uses that descriptor as the prefix, truncating it to ten characters when needed (raw lines 17–48).\n\n> [!warning] Contradiction\n> The [November 7 account checklist](../../raw/stripe-get-started-account-checklist-2026-11-07.md#L18-L23) states a minimum of five letters (checklist raw line 19). The same-date detailed guide requires at least one letter overall and at least one in each component when a prefix and suffix are used (descriptor raw lines 19–24). Both specify a total of 5–22 characters. The captures leave actual Dashboard validation unresolved. See [[source-stripe-get-started-account-checklist#November 2026 Stripe account checklist]].\n\n### Card, non-card and subscription overrides\n\nThe combined card descriptor fits within 22 characters including the `* ` separator. Set the suffix through PaymentIntent `statement_descriptor_suffix` or Checkout Session `payment_intent_data.statement_descriptor_suffix`. For one-time non-card payments, set `statement_descriptor` when creating the PaymentIntent. For card payments the PaymentIntent override uses the suffix field (raw lines 50–75).\n\nStripe creates the subscription payment automatically. To override the descriptor, use the Invoice or Product field. For subscription payments the guide gives this precedence: Invoice descriptor, then the first product with a custom descriptor in the Subscription's `items.data` order, then the charge-type default. It explicitly distinguishes subscription-item order from the invoice's `lines.data`. For a custom subscription invoice descriptor the guide directs using `send_invoice` and says turning `auto_advance` off might also be necessary because finalized subscription invoices generally cannot be edited (raw lines 77–92).\n\n### Japanese scripts and statement display\n\nJapanese businesses can set static kanji and kana descriptors and prefixes in Dashboard. For card charges, the guide describes kanji and kana suffixes on PaymentIntents and Checkout Sessions. The PaymentIntent example puts both suffixes under `payment_method_options[card]`. The maximum complete length is 17 for kanji and 22 for kana, with prefix ranges of 1–10 and 2–10, respectively. The kanji field accepts kanji, kana and Latin and excludes the listed punctuation. The kana field allows kana, spaces, dashes and dots. Descriptors exceeding the applicable maximum are truncated (raw lines 94–127).\n\nBoth eligibility conditions apply: Visa or Mastercard issued in Japan, and processing by or on behalf of a Japanese business. The issuer decides whether to show kanji, kana or Latin, while Charge `calculated_statement_descriptor` readback is always Latin. Kanji and kana are sent at payment capture and typically take a few days to appear. The guide lists an English temporary label for Visa and Mastercard, and an account-default temporary label for JCB, Diners Club and Discover. Those latter examples concern temporary display and leave the preceding Japanese-script eligibility rule scoped to Visa and Mastercard (raw lines 129–145).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-payment-intents]]\n- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]]\n- [[source-stripe-connect-charges#November 2026 Connect statement descriptor resolution]]\n- [[source-stripe-get-started-account-checklist#November 2026 Stripe account checklist]]\n- [[source-stripe-payouts-statement-descriptors#Summary]] — Separate payout statement descriptor surface.\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-statement-descriptors-2026-12-29|December 29, 2026 · Statement descriptors]]\n\n- [[raw/stripe-get-started-account-statement-descriptors-2026-11-07|November 2026 account statement descriptors guide]]\n",
+      "quotes": [
+        {
+          "text": "The request fails with an error.",
+          "location": "L75"
+        },
+        {
+          "text": "The request succeeds, and Stripe truncates the complete descriptor.",
+          "location": "L76"
+        },
+        {
+          "text": "Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix.",
+          "location": "L78"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3082-route",
+            "target_path": "wiki/concepts/stripe-payment-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-get-started-account-statement-descriptors#December 29, 2026 · Statement descriptors|Statement descriptors]] — December 2026 Stripe statement descriptor guide covering Latin card suffix validation, truncation and post-payment verification.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-get-started-account-statement-descriptors-2026-12-29.md",
+      "raw_sha256": "050adf6ae00811a7549db4006411df074950977272ee6b9500d578147c9ec275",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 75,
+          "text": "The request fails with an error."
+        },
+        {
+          "line": 76,
+          "text": "The request succeeds, and Stripe truncates the complete descriptor."
+        },
+        {
+          "line": 78,
+          "text": "Stripe always reserves at least 10 characters for the suffix, so a suffix of 10 characters or fewer always fits with any valid prefix."
+        }
+      ],
+      "summary": "Stripe can accept a Latin card suffix and still truncate the complete statement descriptor, hiding the end of the suffix. Keep the suffix to 10 characters or fewer to fit any valid Latin prefix.",
+      "details": "- Set the account descriptor or 2–10-character Latin prefix in the Dashboard. For one-time card payments, use `PaymentIntent.statement_descriptor_suffix` or `CheckoutSession.payment_intent_data.statement_descriptor_suffix`. A suffix over 22 characters fails. The complete descriptor allows 22 characters including the prefix and `* ` separator, and Stripe sometimes allocates less suffix space than the arithmetic suggests. Check `Charge.calculated_statement_descriptor` only after payment. It always returns Latin text, and the issuer controls display.\n- For one-time non-card overrides use `PaymentIntent.statement_descriptor`. For subscriptions, set `statement_descriptor` on the `Product` or `Invoice`. Finalized subscription invoices generally cannot be edited. For a custom subscription invoice descriptor, set `Subscription.collection_method` to `send_invoice`. You might also need to set `Invoice.auto_advance` to `false`.\n\n> [!warning] Contradiction\n> The preserved November 2026 wiki chapter reports that the November 7 account checklist required at least five letters. The December 29, 2026 descriptor guide requires 5–22 Latin characters with at least one letter overall and at least one in each component when using both a prefix and suffix (lines 19–26). The available evidence leaves Dashboard validation of the letter count unresolved.",
+      "change": "On November 7, 2026, Stripe instructed readers to keep the complete Latin descriptor within 22 characters including `* ` and gave a maximum of 13 suffix characters for `RUNCLUB` (lines 52–54). On December 29, 2026, Stripe retains that budget and explains separate suffix validation, truncation after acceptance, the guaranteed 10-character fit and post-payment verification (lines 30, 71–89). The one-time and subscription override routes and subscription invoice editing conditions remain unchanged (November lines 69–92, December lines 91–114).",
+      "locator": "December 29, 2026 lines 17–34, 48–54, 58–69, 71–89, 91–114 and 137–167.",
+      "caption": "December 2026 Stripe statement descriptor guide covering Latin card suffix validation, truncation and post-payment verification.",
+      "definition": "",
+      "answers": [
+        "Choose a recognizable account descriptor in the Dashboard or add transaction details to a card prefix. A complete Latin descriptor must reflect the DBA name, contain 5–22 characters and include at least one letter overall and in each component when using a prefix and suffix (December 29, 2026 lines 19–34). For one-time cards use `PaymentIntent.statement_descriptor_suffix` or `CheckoutSession.payment_intent_data.statement_descriptor_suffix`. A suffix over 22 characters fails. If the suffix is 22 characters or fewer but the combined text exceeds 22 characters, Stripe accepts the request and truncates the complete descriptor. Allow for the 2–10-character prefix and `* ` separator. A suffix of 10 characters or fewer always fits any valid Latin prefix. Check `Charge.calculated_statement_descriptor` only after payment. The issuer controls display (lines 28–30, 50–89). Use `PaymentIntent.statement_descriptor` for one-time non-card overrides. For subscriptions, set `statement_descriptor` on the `Product` or `Invoice`. Finalized subscription invoices generally cannot be edited. For a custom subscription invoice descriptor, set `Subscription.collection_method` to `send_invoice`. You might also need to set `Invoice.auto_advance` to `false` (lines 93–114). Japanese scripts have separate limits and require a Japan-issued Visa or Mastercard and processing by or on behalf of a Japanese business (lines 137–160).",
+        "On November 7, 2026, Stripe instructed readers to keep the complete Latin card descriptor within 22 characters including `* ` and allowed up to 13 suffix characters for the seven-character prefix `RUNCLUB` (lines 52–54). On December 29, 2026, the same example shows a 13-character suffix fitting and a 14-character suffix triggering truncation. Stripe now explains that a suffix over 22 characters fails, while a suffix of 22 characters or fewer succeeds with truncation if the complete descriptor exceeds 22 characters. Actual suffix space can be smaller than the calculated allowance, though 10 characters always fit any valid Latin prefix. Readers can check `Charge.calculated_statement_descriptor` only after payment, and the issuer controls display (lines 30, 71–89). Both captures direct one-time card overrides to `statement_descriptor_suffix`, non-card overrides to `statement_descriptor` and subscription overrides to the `Product` or `Invoice`. Both direct readers customizing a subscription invoice to use `send_invoice` and warn that `Invoice.auto_advance` might also need to be `false` because finalized subscription invoices generally cannot be edited (November lines 69–92, December lines 91–114). The new explanation does not establish a change in API behavior."
+      ]
+    },
+    "review": {
+      "job_id": "S3082",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison, the unchanged override routes and the subscription invoice editing conditions. The December chapter and both standalone answers accurately distinguish Latin suffix validation from complete descriptor truncation, preserve the guaranteed 10-character fit and qualify post-payment verification and issuer display. The Japanese eligibility conditions are accurate. The historical checklist conflict remains explicit and Dashboard validation remains unresolved. All three quotes match current lines 75, 76 and 78. The reciprocal link accurately identifies the dated chapter and its scope. The local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3082-route"
+      ]
+    },
+    "review_sha256": "acb4c637caf8f9bcf3b454a8065e6b7aed8a271174acb1b41361c5e7ec0aee7f",
+    "worker_sha256": "51ca965fdae4f7d9bfc70db503f47d79ca7fcd8a73d8459a6dd6c62b3e74ff0c",
+    "baseline": "747de4178b7c0d7d150c30cd6130c83219999b20d9c176839d487821a879c222"
+  }
+}

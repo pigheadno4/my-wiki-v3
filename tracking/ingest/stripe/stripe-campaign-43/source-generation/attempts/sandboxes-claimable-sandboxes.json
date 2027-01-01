@@ -1,0 +1,217 @@
+{
+  "order": {
+    "job_id": "sandboxes-claimable-sandboxes",
+    "canonical_url": "https://docs.stripe.com/sandboxes/claimable-sandboxes",
+    "raw_path": "raw/stripe-sandboxes-claimable-sandboxes-2026-11-07.md",
+    "raw_sha256": "18cbbc2c14013ef5a590d8ad7efe4c616e402eb946adfa82a8fd693972c76c17",
+    "raw_lines": 407,
+    "complete_lines": [
+      1,
+      407
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-sandboxes",
+      "stripe-automated-testing",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-automated-testing",
+      "source-stripe-3d-secure-authentication-flow",
+      "source-stripe-3ds-import",
+      "source-stripe-3ds-sigma-query",
+      "source-stripe-a-b-testing-payment-methods",
+      "source-stripe-accept-a-payment"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "sandboxes-claimable-sandboxes",
+          "start": 1797864179.9773881,
+          "end": 1797864223.358909,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 43.38152074813843,
+          "bytes": 34477,
+          "usage": {
+            "input_tokens": 25929,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1193,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "d3b01e79470f018ca17288011d6ab4f70ca173be6d07e08231cb155d236b8799",
+          "session_sha256": "339d790376f7abaabf4a6a7fca6f7b4872a34be5c91a43e35d9509bf349bff49",
+          "answer_sha256": "6edb825b9d9c94c12aeb2860498d1054ca4d2e0050514831c3bde47dc47adef3"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Claimable sandboxes are in private preview and not accepting new users.",
+              "location": "L11"
+            },
+            {
+              "text": "Stripe Apps doesn’t support public distribution on Connect platforms, so claimable sandboxes aren’t available on Connect platforms.",
+              "location": "L29"
+            },
+            {
+              "text": "If a user doesn’t claim the sandbox within 60 days, Stripe permanently deletes it.",
+              "location": "L222"
+            },
+            {
+              "text": "Save the API keys from the create response because Stripe doesn’t return them in subsequent retrieve requests.",
+              "location": "L234"
+            },
+            {
+              "text": "You can renew the link only while the claimable sandbox’s `status` is `unclaimed` or `claimed`.",
+              "location": "L261"
+            }
+          ],
+          "title": "Create claimable sandboxes for app-building platform users",
+          "summary": "The November 7, 2026 guide described how app-building and coding platforms could create anonymous sandboxes for users to claim into new or existing Stripe accounts. The feature was in private preview, closed to new users and unavailable on Connect platforms. The guide directed developers creating a sandbox for their own integration to the Stripe CLI instead.",
+          "details": "- The platform had to create a Stripe App with a v2 manifest, upload it through its live account, wait for Stripe to grant feature access and configure an external testing channel. The guide specified Stripe CLI v1.52.0 or later and Apps CLI plugin v1.19.0 or later. The manifest required public distribution, platform API access, sandbox installation support and `event_read`. Stripe advised requesting only necessary permissions. (L25–67, L83–89)\n- Upload created a managed app sandbox. Its secret key authenticated platform creation requests. The guide instructed platforms to keep that key in a server-side environment variable or secrets manager, never embed secrets in code and avoid using the live account key for creation. Stripe preinstalled the app in each new user sandbox. (L69–75, L93, L238–247)\n- The example used `POST /v2/core/claimable_sandboxes` with `Stripe-Version: 2026-04-22.preview`. The JSON body selected `app_channel: testing`, requested an MCP key with `enable_mcp_access: true` and supplied the required `onboarding_link_details` hash with `refresh_url`. (L95–120)\n- The guide listed these creation countries for `prefill.country` — AE, AR, AT, AU, BE, BG, BR, CA, CH, CI, CR, CY, CZ, DE, DK, DO, EE, ES, FI, FR, GB, GI, GR, GT, HK, HR, HU, ID, IE, IN, IT, JP, KR, LI, LT, LU, LV, MT, MX, MY, NL, NO, NZ, PE, PH, PL, PT, RO, RS, SE, SG, SI, SK, SN, TH, TT, US and UY. (L155–218)\n- Stripe permanently deleted unclaimed sandboxes after 60 days and emailed `prefill.email` seven days before deletion. Top-level `expires_at` gave the sandbox deadline. The onboarding link had a separate seven-day lifetime in `onboarding_link_details.expires_at`. If a user opened an expired link, Stripe redirected them to `refresh_url`, where the platform server had to renew the link and redirect the user to the new URL. Renewal was limited to `unclaimed` or `claimed` objects and granted another seven days. (L220–224, L257–261)\n- Platforms had to save the user sandbox keys at creation because later retrieval omitted them. LLM agents acting for users had to use MCP tools with the MCP key, which expired seven days after the claim. Deterministic platform code had to use Stripe Apps authentication within manifest permissions. The returned publishable and secret keys were for the generated user application. (L226–236)\n- The platform had to provide the onboarding URL. It opened the next required Dashboard step for claiming, account onboarding or live app installation. A claim triggered `v2.core.claimable_sandbox.claimed` and populated `owner_details`. In the new-account example, `owner_details.app_install_status` began at `pending_onboarding`. The user had to submit the account application before going live. Successful submission triggered `v2.core.claimable_sandbox.updated` with `pending_install`. (L249–269, L300–316)\n- Installation on the live owner account triggered another update with `installed` and populated `owner_details.account`. The claimable object's `live` status marked the end of its lifecycle and did not establish payment execution. App permissions governed access to both accounts, with the platform's live account connected to the live owner and its managed app sandbox connected to the user sandbox. (L328–332, L363–376)\n- Before launch, platforms had to submit the app for review, publish it after approval and switch creation requests to `app_channel: public`. Review materials included credentials for a platform test account with the integration enabled, sufficient credits if applicable and a prompt to trigger the flow. The testing channel allowed at most 25 live mode installations and was for testing only, including testing new versions before review and publication. (L378–401)",
+          "concept_note": "Private-preview guide to platform-created claimable sandboxes, credential separation, expiry recovery and installation on the live owner account.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "sandboxes-claimable-sandboxes",
+          "start": 1797864223.361695,
+          "end": 1797864243.481468,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 20.119772911071777,
+          "bytes": 38821,
+          "usage": {
+            "input_tokens": 26228,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 160,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "50bdbc32204e11d2a88e0384f2e9b20df56e7b1313bd6d19b5baf5b1ab216d49",
+          "session_sha256": "519d783c80c867fdcac15567f239bf4a700c1d59ea4ba9b619db2ca3b3f18df1",
+          "answer_sha256": "2359fa0dfecfa46dc830adb736503c255a36d45856ba4ee0c51d88584baf1716"
+        },
+        "result": {
+          "job_id": "sandboxes-claimable-sandboxes",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately reflects the complete November 7 snapshot, including preview and Connect restrictions, supported countries, credential separation, expiration and renewal rules, the new-account lifecycle example, and production publication requirements. It correctly distinguishes terminal live status from payment execution. All five quotes match the supplied raw. The reciprocal source link is relevant and correctly placed under Sources in the proposed Stripe sandboxes concept.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "sandboxes-claimable-sandboxes"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "sandboxes-claimable-sandboxes",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Create claimable sandboxes for app-building platform users\"\ntype: source\ndate_ingested: 2026-12-21\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/sandboxes/claimable-sandboxes\"\nraw_files:\n  - \"stripe-sandboxes-claimable-sandboxes-2026-11-07.md\"\ntags: [stripe, sandboxes]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how app-building and coding platforms could create anonymous sandboxes for users to claim into new or existing Stripe accounts. The feature was in private preview, closed to new users and unavailable on Connect platforms. The guide directed developers creating a sandbox for their own integration to the Stripe CLI instead.\n\n## Key takeaways and detail locators\n\n- The platform had to create a Stripe App with a v2 manifest, upload it through its live account, wait for Stripe to grant feature access and configure an external testing channel. The guide specified Stripe CLI v1.52.0 or later and Apps CLI plugin v1.19.0 or later. The manifest required public distribution, platform API access, sandbox installation support and `event_read`. Stripe advised requesting only necessary permissions. (L25–67, L83–89)\n- Upload created a managed app sandbox. Its secret key authenticated platform creation requests. The guide instructed platforms to keep that key in a server-side environment variable or secrets manager, never embed secrets in code and avoid using the live account key for creation. Stripe preinstalled the app in each new user sandbox. (L69–75, L93, L238–247)\n- The example used `POST /v2/core/claimable_sandboxes` with `Stripe-Version: 2026-04-22.preview`. The JSON body selected `app_channel: testing`, requested an MCP key with `enable_mcp_access: true` and supplied the required `onboarding_link_details` hash with `refresh_url`. (L95–120)\n- The guide listed these creation countries for `prefill.country` — AE, AR, AT, AU, BE, BG, BR, CA, CH, CI, CR, CY, CZ, DE, DK, DO, EE, ES, FI, FR, GB, GI, GR, GT, HK, HR, HU, ID, IE, IN, IT, JP, KR, LI, LT, LU, LV, MT, MX, MY, NL, NO, NZ, PE, PH, PL, PT, RO, RS, SE, SG, SI, SK, SN, TH, TT, US and UY. (L155–218)\n- Stripe permanently deleted unclaimed sandboxes after 60 days and emailed `prefill.email` seven days before deletion. Top-level `expires_at` gave the sandbox deadline. The onboarding link had a separate seven-day lifetime in `onboarding_link_details.expires_at`. If a user opened an expired link, Stripe redirected them to `refresh_url`, where the platform server had to renew the link and redirect the user to the new URL. Renewal was limited to `unclaimed` or `claimed` objects and granted another seven days. (L220–224, L257–261)\n- Platforms had to save the user sandbox keys at creation because later retrieval omitted them. LLM agents acting for users had to use MCP tools with the MCP key, which expired seven days after the claim. Deterministic platform code had to use Stripe Apps authentication within manifest permissions. The returned publishable and secret keys were for the generated user application. (L226–236)\n- The platform had to provide the onboarding URL. It opened the next required Dashboard step for claiming, account onboarding or live app installation. A claim triggered `v2.core.claimable_sandbox.claimed` and populated `owner_details`. In the new-account example, `owner_details.app_install_status` began at `pending_onboarding`. The user had to submit the account application before going live. Successful submission triggered `v2.core.claimable_sandbox.updated` with `pending_install`. (L249–269, L300–316)\n- Installation on the live owner account triggered another update with `installed` and populated `owner_details.account`. The claimable object's `live` status marked the end of its lifecycle and did not establish payment execution. App permissions governed access to both accounts, with the platform's live account connected to the live owner and its managed app sandbox connected to the user sandbox. (L328–332, L363–376)\n- Before launch, platforms had to submit the app for review, publish it after approval and switch creation requests to `app_channel: public`. Review materials included credentials for a platform test account with the integration enabled, sufficient credits if applicable and a prompt to trigger the flow. The testing channel allowed at most 25 live mode installations and was for testing only, including testing new versions before review and publication. (L378–401)\n\n## Related\n\n- [[stripe]]\n- [[stripe-sandboxes]]\n\n## Raw Sources\n\n- [[raw/stripe-sandboxes-claimable-sandboxes-2026-11-07|sandboxes/claimable-sandboxes · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Claimable sandboxes are in private preview and not accepting new users.",
+            "location": "L11"
+          },
+          {
+            "text": "Stripe Apps doesn’t support public distribution on Connect platforms, so claimable sandboxes aren’t available on Connect platforms.",
+            "location": "L29"
+          },
+          {
+            "text": "If a user doesn’t claim the sandbox within 60 days, Stripe permanently deletes it.",
+            "location": "L222"
+          },
+          {
+            "text": "Save the API keys from the create response because Stripe doesn’t return them in subsequent retrieve requests.",
+            "location": "L234"
+          },
+          {
+            "text": "You can renew the link only while the claimable sandbox’s `status` is `unclaimed` or `claimed`.",
+            "location": "L261"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "sandboxes-claimable-sandboxes",
+              "target_path": "wiki/concepts/stripe-sandboxes.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-sandboxes-claimable-sandboxes]] — Private-preview guide to platform-created claimable sandboxes, credential separation, expiry recovery and installation on the live owner account.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-sandboxes-claimable-sandboxes-2026-11-07.md",
+        "raw_sha256": "18cbbc2c14013ef5a590d8ad7efe4c616e402eb946adfa82a8fd693972c76c17",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Claimable sandboxes are in private preview and not accepting new users.",
+          "line": 11
+        },
+        {
+          "text": "Stripe Apps doesn’t support public distribution on Connect platforms, so claimable sandboxes aren’t available on Connect platforms.",
+          "line": 29
+        },
+        {
+          "text": "If a user doesn’t claim the sandbox within 60 days, Stripe permanently deletes it.",
+          "line": 222
+        },
+        {
+          "text": "Save the API keys from the create response because Stripe doesn’t return them in subsequent retrieve requests.",
+          "line": 234
+        },
+        {
+          "text": "You can renew the link only while the claimable sandbox’s `status` is `unclaimed` or `claimed`.",
+          "line": 261
+        }
+      ],
+      "input": {
+        "job_id": "sandboxes-claimable-sandboxes",
+        "canonical_url": "https://docs.stripe.com/sandboxes/claimable-sandboxes",
+        "raw_path": "raw/stripe-sandboxes-claimable-sandboxes-2026-11-07.md",
+        "raw_sha256": "18cbbc2c14013ef5a590d8ad7efe4c616e402eb946adfa82a8fd693972c76c17",
+        "complete_lines": [
+          1,
+          407
+        ],
+        "target": "wiki/sources/source-stripe-sandboxes-claimable-sandboxes.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-sandboxes.md",
+        "concept_sha256": "8cdd25487b2a75d9de3a74dc1231af354341e4f4a8b8556d7f5b015906de2a23",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

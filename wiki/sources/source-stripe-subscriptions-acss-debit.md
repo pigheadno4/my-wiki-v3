@@ -2,13 +2,30 @@
 title: "Stripe Subscriptions — Set Up Canadian Pre-Authorized Debit (ACSS Debit) Subscription"
 type: source
 date_ingested: 2026-11-08
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/subscriptions/acss-debit"
 raw_files:
+  - "stripe-billing-subscriptions-acss-debit-2026-12-29.md"
   - "stripe-billing-subscriptions-acss-debit-2026-11-07.md"
   - "stripe-subscriptions-acss-debit-2026.md"
 tags: [stripe, billing, subscriptions, acss-debit, canada, cad, pad, mandate, microdeposit]
 ---
+
+## December 29, 2026 · Set up a subscription with pre-authorized debit in Canada
+
+Create a Canadian PAD subscription on the server and use Stripe.js to collect bank details and the customer’s mandate acknowledgment. Before fulfillment, verify that the subscription is `active` and either receive `invoice.paid` or confirm that the underlying PaymentIntent has `succeeded`.
+
+- For a paid first invoice, use `default_incomplete` and return `latest_invoice.confirmation_secret.client_secret` only to the customer. Never log it or put it in URLs. If instant verification is skipped, unavailable or unsuccessful, allow up to 10 days for microdeposit verification, no later than the billing period date. The limit is three failed attempts. Timeout requires new payment method details.
+- For future billing, handle `invoice.payment_succeeded` for `billing_reason=subscription_create` and set the subscription’s `default_payment_method` from the payment used. For a free trial with `default_incomplete`, confirm the `pending_setup_intent` instead. Stripe sets the subscription default automatically upon successful verification.
+
+On 2026-11-07, both creation examples expanded `latest_invoice.payment_intent` despite instructions to return the confirmation secret. On 2026-12-29, both expand `latest_invoice.payments` and `latest_invoice.confirmation_secret`, matching the client handoff (November lines 42–63, December lines 42–65). Microdeposit guidance expanded from customer opt-out alone to include unavailable or unsuccessful instant verification (November line 139, December line 141). The trial instructions clarified that `trial_end` takes a future Unix timestamp (November line 267, December line 269).
+
+Evidence — [[raw/stripe-billing-subscriptions-acss-debit-2026-12-29|Set up a subscription with pre-authorized debit in Canada, December 29]] · 2026-12-29 lines 9–11, 31–65, 69–96, 135–153, 163–202 and 267–307
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -82,6 +99,8 @@ Institution `000`, Transit `11000`. Accounts: `000123456789` (success), `9001234
 - [[stripe]] — company page
 
 ## Raw Sources
+
+- [[raw/stripe-billing-subscriptions-acss-debit-2026-12-29|December 29, 2026 · Set up a subscription with pre-authorized debit in Canada]]
 
 - [[raw/stripe-billing-subscriptions-acss-debit-2026-11-07|2026-11-07 Canadian PAD subscription guide]] — current captured guide, including conditional retries and fulfillment check
 - [[raw/stripe-subscriptions-acss-debit-2026|2026-05-13 Canadian PAD subscription guide]] — historical Node.js rendering and original retry statement

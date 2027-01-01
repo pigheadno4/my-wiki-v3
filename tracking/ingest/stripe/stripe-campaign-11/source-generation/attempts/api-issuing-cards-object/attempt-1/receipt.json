@@ -1,0 +1,63 @@
+{
+  "job_id": "api-issuing-cards-object",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Card object\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/issuing/cards/object\"\nraw_files:\n  - \"stripe-api-issuing-cards-object-2026-11-07.md\"\ntags: [stripe, issuing, cards, api, cardholders, shipping]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes `issuing.card`, a physical or virtual Card associated with an Issuing Cardholder. The reference lists USD cards in the US, EUR in the EU and GBP in the UK. The Card's spending controls, lifecycle status and shipping details are distinct from the Cardholder's fields (raw lines 211–244 and 300–331).\n\n## Card activation and cancellation\n\nCard `status` defaults to `inactive`, which declines authorizations with `card_inactive`. An active Card can approve authorizations, but past-due Cardholder requirements may prevent activation. `canceled` is permanent and declines authorizations with `card_canceled`. See [[source-stripe-api-issuing-cardholders-object]] for the separate Cardholder states (raw lines 309–319).\n\nA non-null `latest_fraud_warning` is Stripe's assessment that the card details may have been compromised. The reference advises canceling and reissuing the Card. `replaced_by` points to the latest replacement and `replacement_for` points to the prior Card. The `damaged` and `fulfillment_error` replacement reasons apply to physical cards, while `lost` and `stolen` require the replaced Card to be marked accordingly (raw lines 258–262 and 273–298).\n\n## Virtual-card credential fields\n\nFull card number and CVC are omitted by default. Both are available only for virtual Cards, only by explicit `expand` on [[source-stripe-api-issuing-cards-retrieve|Retrieve a Card]]. Listing and other endpoints do not expose those fields (raw lines 246–247 and 270–271).\n\nThe virtual and physical test fixtures show active Cards with past-due Cardholder requirements and wallet ineligibility. The physical fixture includes a pending shipment and address-validation data, whereas the virtual fixture has no shipping object. These examples do not establish wallet eligibility or shipment and activation outcomes (raw lines 13–89 and 97–209).\n\n## Related\n\n- [[stripe-issuing#Cardholders and cards]] — Issuing lifecycle.\n- [[source-stripe-api-issuing-cards-create]] and [[source-stripe-api-issuing-cards-update]] — create and update contracts.\n- [[source-stripe-api-cards-object]] — separate generic Cards API object.\n- [[source-stripe-radar-issuing]] — separate authorization evaluation.\n\n## Raw Sources\n\n- [[raw/stripe-api-issuing-cards-object-2026-11-07|Issuing Card object, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "this is only available for virtual cards",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:247"
+    },
+    {
+      "text": "If this property isn’t null, cancel and reissue the card",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:259"
+    },
+    {
+      "text": "only available via the [“Retrieve a card” endpoint]",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:271"
+    },
+    {
+      "text": "you may be unable to change the card’s status to ‘active’.",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:313"
+    },
+    {
+      "text": "This status is permanent.",
+      "location": "raw/stripe-api-issuing-cards-object-2026-11-07.md:316"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-issuing-cards-object-reciprocal",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Cardholders and cards",
+        "proposed_markdown": "- [[source-stripe-api-issuing-cards-object]] — November 2026 Card schema, permanent cancellation, replacement and virtual credential scope.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-issuing-cards-object-card-lifecycle",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Cardholders and cards",
+        "proposed_markdown": "Card status is separate from Cardholder status. A Card can be prevented from activating by past-due Cardholder requirements, and Card cancellation is permanent.",
+        "quote_indexes": [
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-issuing-cards-object-2026-11-07.md",
+  "raw_sha256": "c19074f2f0eeab1fd3afcf298dc39408d2f562678b4b9d425528ab41088bf341",
+  "status": "candidate_ready"
+}

@@ -2,14 +2,30 @@
 title: "Stripe Docs — Link with Checkout"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/link/checkout-link"
 raw_files:
+  - "stripe-payments-link-checkout-link-2026-12-29.md"
   - "stripe-payments-link-checkout-link-2026-11-07.md"
   - "stripe-checkout-link-2025.md"
 tags: [stripe, link, checkout, dynamic-payment-methods, setup-intents, connect, otp]
 ---
+
+## December 29, 2026 · Link with Checkout
+
+Checkout can offer Link to save and autofill card details even when `allowed_payment_method_types` lists only `card`. To hide Link for one hosted or embedded Checkout Session while keeping other accepted methods available, set `wallet_options.link.display` to `never` when creating the Session.
+
+- For an existing Checkout integration, enable Link in Dashboard and remove the old `payment_method_types` list for dynamic methods. Currency limits what customers see. When collecting cards for future use with Setup Intents, list methods manually. For manual Checkout Session creation, enable Link, include both `link` and `card` in `allowed_payment_method_types` and use one currency across all line items. The list filters enabled, eligible methods. The Ruby example omits the list.
+- To disable Link across Sessions using a payment method configuration, change each configuration separately in Dashboard. The change might take a few minutes. The single-Session example uses embedded `setup` mode, but the guide describes the display setting for Checkout Sessions generally.
+
+November 7, 2026 (lines 51–57, 104–108) specified `payment_method_types` for manual listing and described disabling Link per configuration. December 29, 2026 (lines 51–58, 105–129) specifies `allowed_payment_method_types`, makes Dashboard enablement and eligibility filtering explicit, and adds instructions for hiding Link on one Session. Both retain the `link` and `card` pair, one currency across line items and the possible delay for configuration changes.
+
+Evidence — [[raw/stripe-payments-link-checkout-link-2026-12-29|Link with Checkout, December 29]] · December 29, 2026, lines 18–38 and 51–77 for method selection, 79–92 for sandbox safety and authentication, 98–103 for Connect settings and 105–129 for disabling Link.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -66,6 +82,8 @@ Disable Link in Dashboard Payment methods individually per payment method config
 - [[stripe]]
 
 ## Raw Sources
+
+- [[raw/stripe-payments-link-checkout-link-2026-12-29|December 29, 2026 · Link with Checkout]]
 
 - [[raw/stripe-payments-link-checkout-link-2026-11-07|November 7, 2026 full Link with Checkout guide]] — 114 lines. See Checkout enablement at lines 9–38, server-side examples at 40–76, sandbox and funding at 78–95, and Connect/disable at 97–108.
 - [[raw/stripe-checkout-link-2025|May 8, 2026 full Link with Checkout guide]] — verbatim webpage content, 128 lines, including May Node.js examples and local capture images.

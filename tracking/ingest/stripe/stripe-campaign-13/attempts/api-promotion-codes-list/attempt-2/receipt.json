@@ -1,0 +1,75 @@
+{
+  "job_id": "api-promotion-codes-list",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/promotion_codes/list",
+  "raw_path": "raw/stripe-api-promotion-codes-list-2026-11-07.md",
+  "raw_sha256": "6398de3077b234df6a516b874ee012b436ff2617710b746a41afc7fe25bbd70f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only return promotion codes that have this case-insensitive code.",
+      "location": "raw/stripe-api-promotion-codes-list-2026-11-07.md:58"
+    },
+    {
+      "text": "Only return promotion codes for this coupon.",
+      "location": "raw/stripe-api-promotion-codes-list-2026-11-07.md:61"
+    },
+    {
+      "text": "Only return promotion codes that are restricted to this customer.",
+      "location": "raw/stripe-api-promotion-codes-list-2026-11-07.md:67"
+    },
+    {
+      "text": "Only return promotion codes that are restricted to this account representing the customer.",
+      "location": "raw/stripe-api-promotion-codes-list-2026-11-07.md:70"
+    },
+    {
+      "text": "If no more promotion codes are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-promotion-codes-list-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 46, 89 and 637–638",
+      "finding": "Routes Checkout discounts and the subscription coupon/code source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "lines 50–62",
+      "finding": "Explains case-insensitivity and duplicate strings across distinct customer-restricted codes; instructs callers to resolve the entered code to an ID but does not document this endpoint’s filters."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-coupons.md",
+      "scope": "lines 8–10 and 31–44",
+      "finding": "Routes promotion-code semantics and restrictions."
+    }
+  ],
+  "findings": [
+    "The code filter matches without case sensitivity. Customer and customer_account filters select codes restricted to that Customer or to that account representing the customer, respectively. These are restriction filters, not redeemability checks.",
+    "Active, coupon, and creation time supply further optional filters. The result is a paginated array of PromotionCode objects. The Endive sample is non-live and unfiltered except for limit."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide tells integrators to resolve customer-facing text to an ID and permits string reuse under distinct restrictions; the list endpoint supplies exact restriction-based selectors and their distinct scope.",
+  "proposed_routing": "Add a dated List API detail to the existing Coupons and Promotion Codes source near text-to-ID lookup, with the Checkout guide as related navigation.",
+  "uncertainties": [
+    "Each recipient filter explicitly returns only codes restricted to the named recipient (raw lines 66-70). This lookup does not check whether an unrestricted code is redeemable. Joint selector behavior is unspecified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/promotion_codes/list documents GET /v1/promotion_codes, listing codes with optional active, case-insensitive code, coupon, and created filters. The optional customer filter selects codes restricted to that Customer, and customer_account selects codes restricted to that account representing a customer (raw lines 12-15 and raw lines 52-70). Standard cursors page in both directions. limit is 1–100 with default 10, and a list with up to limit PromotionCode objects is empty when no more are available (raw lines 72-83). The non-live fixture with Stripe-Version 2026-10-28.endive shows one active coupon-backed code (raw lines 11-16 and raw lines 20-50). The capture leaves joint filter behavior and redemption eligibility unresolved.",
+    "Q2": "https://docs.stripe.com/api/promotion_codes/list is source_required. The existing Coupons and Promotion Codes source describes case-insensitive text, possible reuse across distinct customer restrictions, and resolving text to an ID. It lacks the List route's restriction-only Customer versus customer-account selectors and its separate active, code, and coupon selectors. The capture does not specify behavior when multiple selectors are supplied (raw lines 54-70). Add a dated section and preserve the exact recipient wording. The created link is navigation for range details beyond the captured description, and the test fixture's 2026-10-28.endive header does not establish minimum version or general availability (raw lines 11-16 and raw lines 63-64)."
+  }
+}

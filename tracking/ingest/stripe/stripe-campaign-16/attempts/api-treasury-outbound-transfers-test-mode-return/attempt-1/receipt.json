@@ -1,0 +1,82 @@
+{
+  "job_id": "api-treasury-outbound-transfers-test-mode-return",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/outbound_transfers/test_mode_return",
+  "raw_path": "raw/stripe-api-treasury-outbound-transfers-test-mode-return-2026-11-07.md",
+  "raw_sha256": "c7ea40b0b1d9b9fcf767ec263e5dc21ba06a971430774c5d1e9007447c5acd53",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 28
+    },
+    {
+      "start": 29,
+      "end": 56
+    },
+    {
+      "start": 57,
+      "end": 84
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The OutboundTransfer must already be in the `processing` state.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-test-mode-return-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-treasury-outbound-transfers-test-mode-return-2026-11-07.md:14"
+    },
+    {
+      "text": "\"code\": \"declined\"",
+      "location": "raw/stripe-api-treasury-outbound-transfers-test-mode-return-2026-11-07.md:59"
+    },
+    {
+      "text": "\"status\": \"returned\"",
+      "location": "raw/stripe-api-treasury-outbound-transfers-test-mode-return-2026-11-07.md:63"
+    },
+    {
+      "text": "Returns an error if the OutboundTransfer has already been returned or cannot be returned.",
+      "location": "raw/stripe-api-treasury-outbound-transfers-test-mode-return-2026-11-07.md:84"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 486–491",
+      "finding": "Indexes adjacent Treasury disclosures, with no server-side OutboundTransfer testing route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-account-approvals.md",
+      "scope": "Lines 16–21",
+      "finding": "Covers separate creation approval policy for agent-tagged keys."
+    },
+    {
+      "path": "raw/stripe-api-treasury-outbound-transfers-2026-11-07.md",
+      "scope": "Lines 1–47 through EOF, URL and SHA matched to S16 manifest",
+      "finding": "Family lists Return test helper, limits simulation to test-mode objects and directs new builds to v2. It omits Return-specific state and error conditions."
+    }
+  ],
+  "findings": [
+    "POST /v1/test_helpers/treasury/outbound_transfers/{id}/return moves a test-created OutboundTransfer from processing to returned. Requires ID and takes optional returned_details.",
+    "The operation returns the object in returned state or an error if already returned or otherwise ineligible.",
+    "The Endive fixture has livemode false, cancelable false and a declined return code. It separately shows original and return transaction references and both posted and returned timestamps."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The legacy family identifies the helper, but lacks the processing gate, repeat-call error and returned response state. An exact section in the family source is useful for designing state simulation.",
+  "proposed_routing": "Add the Return helper to a section on simulated state changes under the Stripe Treasury Outbound Transfers family, alongside the v1/v2 recommendation.",
+  "uncertainties": [
+    "The optional nested schema link is navigation. It does not resolve the accepted fields or codes present on request.",
+    "The response shows a posted timestamp, with processing stated as the required pre-call state. The fixture does not show a prerequisite posting operation or universal transition chronology.",
+    "The operation has no real funds transfer effect established by this capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/outbound_transfers/test_mode_return documents POST `/v1/test_helpers/treasury/outbound_transfers/{id}/return` for a test-created OutboundTransfer already in `processing`. The string ID is required and `returned_details` is optional. The secret-key example uses `Stripe-Version: 2026-10-28.endive`. It returns the object in `returned` state and errors if the transfer is already returned or cannot be returned. The non-live sample shows `cancelable: false`, `returned_details.code: declined`, a separate return transaction and both `returned_at` and `posted_at`. These fixture timestamps do not change the documented `processing` prerequisite. The capture does not give nested input fields, endpoint-specific error details or a real funds outcome (raw lines 5-14, 19-29, 53-70, 74-84).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/treasury/outbound_transfers/test_mode_return in the Stripe Treasury Outbound Transfers family's test-helper section. The existing approvals source concerns separate governance, and the family capture lists the endpoint and confines simulations to test-mode objects while directing new integrations to v2 (family raw lines 33-45). The specific `processing` → `returned` transition and already-returned or cannot-return error boundary are factual integration evidence beyond that navigation. Preserve the fixture's posting and return fields without inferring required prior posting or live reversal, and treat the nested schema link as navigation (Return raw lines 5-14, 53-70, 74-84)."
+  }
+}

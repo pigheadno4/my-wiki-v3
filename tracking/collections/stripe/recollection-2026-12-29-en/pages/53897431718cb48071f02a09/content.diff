@@ -1,0 +1,431 @@
+--- raw/stripe-connect-payouts-bank-accounts-2026-11-07.md
++++ raw/stripe-connect-payouts-bank-accounts-2026-12-29.md
+@@ -1,6 +1,8 @@
+ # Manage payout accounts for connected accounts
+ 
+ Learn how to manage external bank accounts and debit cards for connected accounts.
++
++> We recommend using the [External Bank Accounts](https://docs.stripe.com/api/external_account_bank_accounts/object.md) API and [External Account Cards](https://docs.stripe.com/api/external_account_cards/object.md) API to manage payout accounts for both Accounts v1 and Accounts v2. If your integration uses the Accounts v1 API to manage the [external_account](https://docs.stripe.com/api/accounts/object.md#account_object-external_accounts) property, you don’t need to update it.
+ 
+ *Payout* (A payout is the transfer of funds to an external account, usually a bank account, in the form of a deposit) accounts can be bank accounts or debit cards. Stripe recommends collecting external account details with the Connect Onboarding web form, which helps you:
+ 
+@@ -19,13 +21,13 @@
+ 
+ If you use API onboarding for your connected accounts, you can collect payout account details with a custom form in your account onboarding flow.
+ 
+-### Opting out of external account collection
++### Opt out of external account collection 
+ 
+ For accounts where the platform is responsible for collecting requirements, such as Custom accounts, you can opt not to collect external account information in onboarding. You can do this if, for instance, you build your own onboarding flow where you want to collect external account information.
+ 
+-In embedded onboarding, you can [disable external account collection](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md?#external-account-collection) by setting the `external_account_collection` feature on the Account Session to false. Alternatively, in hosted onboarding you can go to your [Connect external accounts settings](https://dashboard.stripe.com/settings/connect/payouts/external_accounts) and then under **Accounts where the platform is responsible for collecting requirements** enable or disable collecting external account information. Note that this is off by default.
+-
+-## Collecting external accounts
++In embedded onboarding, you can [disable external account collection](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md?#external-account-collection) by setting the `external_account_collection` feature on the Account Session to false. Alternatively, in hosted onboarding you can go to your [Connect external accounts settings](https://dashboard.stripe.com/settings/connect/payouts/external_accounts) and then under **Accounts where the platform is responsible for collecting requirements** enable or disable collecting external account information. This is off by default.
++
++## Collect external accounts 
+ 
+ #### Stripe-hosted or embedded onboarding
+ 
+@@ -47,7 +49,7 @@
+ 
+ Stripe platforms in the US can enable [Stripe Financial Connections](https://docs.stripe.com/financial-connections.md) within the Stripe-hosted or embedded onboarding form by following these steps:
+ 
+-1. Navigate to your [External Account settings](https://dashboard.stripe.com/settings/connect/payouts/external_accounts), where you manage optional Connect onboarding features.
++1. Go to your [External Account settings](https://dashboard.stripe.com/settings/connect/payouts/external_accounts), where you manage optional Connect onboarding features.
+ 2. For connected accounts where your platform collects account information when requirements change, you must allow Stripe-hosted and embedded onboarding to collect external account details. Under **Stripe-hosted onboarding for Custom accounts**, allow Stripe to collect external account information by turning on the toggle.
+ 3. Under **How will bank account details be collected?**, select **Financial Connections**.
+ 4. (Optional) Request permission to access additional data on the accounts instantly verified with Financial Connections, such as balances, ownership details, and transactions. If you request this additional access, you’re prompted to sign up for Stripe Financial Connections.
+@@ -71,8 +73,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/financial_connections/accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "account_holder[account]={{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "account_holder[account]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ This returns an API response similar to the following:
+@@ -82,7 +84,7 @@
+   "object": "list",
+   "data": [
+     {
+-      "id": "fca_zbyrdjTrwcYZJZc6WBs6GPid",
++      "id": "{{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}",
+       "object": "financial_connections.account",
+       "account_holder": {
+         "account": "{{CONNECTED_ACCOUNT_ID}}",
+@@ -103,9 +105,9 @@
+ To start retrieving account data, follow the guides for [balances](https://docs.stripe.com/financial-connections/balances.md), [ownership](https://docs.stripe.com/financial-connections/ownership.md), and [transactions](https://docs.stripe.com/financial-connections/transactions.md). On all subsequent account retrieval and refresh requests, be sure to include the `Stripe-Account` header with the connected account ID:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIALCONNECTIONSACCOUNT_ID}}/refresh \
++curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}/refresh \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "features[]=balance"
+ ```
+ 
+@@ -134,11 +136,15 @@
+ 
+ Stripe platforms in the US can enable [Stripe Financial Connections](https://stripe.com/financial-connections) within their custom onboarding form. After you enable Stripe Financial Connections within your form, connected accounts instantly authenticate their bank account within the [authentication flow](https://docs.stripe.com/financial-connections/fundamentals.md#authentication-flow). [Register for Financial Connections](https://dashboard.stripe.com/financial-connections/application) to be approved for live-mode access. 
+ 
++> #### Changes for Accounts v2
++> 
++> To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter. The account must have the [customer configuration](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer).
++
+ ### Create a SetupIntent (Server-side)
+ 
+ Insert a button or link on your onboarding form that calls a server-side endpoint to create a [SetupIntent](https://docs.stripe.com/api/setup_intents.md). The SetupIntent represents your intent to collect a connected account’s bank account information. For example, your button might say **Link your bank account**.
+ 
+-We recommend you create a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) with an email address to correspond to each connected account. Attaching a Customer object allows you to [list previously linked external accounts](https://docs.stripe.com/api/financial_connections/accounts/list.md) later. Provide an email address when creating your customer to allow them to authenticate into their accounts in fewer steps by saving and reusing their bank details with [Link](https://support.stripe.com/questions/link-for-financial-connections-support-for-businesses) across Stripe businesses using the [Financial Connections authentication flow](https://docs.stripe.com/financial-connections/fundamentals.md#authentication-flow).
++We recommend you create a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) with an email address to correspond to each connected account. Attaching a Customer object allows you to [list previously linked external accounts](https://docs.stripe.com/api/financial_connections/accounts/list.md) later. Provide an email address when creating your customer to allow them to authenticate into their accounts in fewer steps by saving and reusing their bank details with [Link](https://support.stripe.com/questions/link-for-financial-connections-support-for-businesses) across Stripe businesses using the [Financial Connections authentication flow](https://docs.stripe.com/financial-connections/fundamentals.md#authentication-flow).
+ 
+ [Enable US bank account](https://dashboard.stripe.com/settings/payment_methods) as a payment method in your Dashboard. When creating a SetupIntent to collect bank account details for a connected account, set the following parameters:
+ 
+@@ -275,8 +281,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/tokens \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "bank_account[payment_method]={{PAYMENTMETHOD_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "bank_account[payment_method]={{PAYMENT_METHOD_ID}}" \
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+ 
+@@ -285,7 +291,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/accounts/{{ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "external_account={{TOKEN_ID}}"
+ ```
+ 
+@@ -332,10 +338,10 @@
+ 
+ ### (Optional) Use the Payment Method to process payments
+ 
+-You won’t be able to use a PaymentMethod collected using the above integration to process payments using PaymentIntents, because the SetupIntent is only requesting `"outbound"` permission, and you haven’t obtained authorization from your user by displaying a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit). If you’d like to allow your user to use the same account to make payments and receive payouts,
++You won’t be able to use a PaymentMethod collected using the above integration to process payments using PaymentIntents, because the SetupIntent is only requesting `"outbound"` permission, and you haven’t obtained authorization from your user by displaying a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit). If you’d like to allow your user to use the same account to make payments and receive payouts,
+ 
+ 1. Remove the `flow_directions` parameter from the Create Setup Intent API call.
+-2. Collect a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit) from your user.
++2. Collect a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit) from your user.
+ 
+ See the [ACH Direct Debit guide](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md) for additional details.
+ 
+@@ -478,13 +484,14 @@
+             switch status {
+             case .failed:
+                 // Setup failed
++                break
+             case .canceled:
+                 // Setup was canceled
++                break
+             case .succeeded:
+                 // Setup succeeded, Payment Method attached to the Customer
+                 // Your logic to create a payout account could go here
+-            @unknown default:
+-                fatalError()
++                break
+             }
+         }
+     }
+@@ -513,8 +520,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/tokens \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "bank_account[payment_method]={{PAYMENTMETHOD_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "bank_account[payment_method]={{PAYMENT_METHOD_ID}}" \
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+ 
+@@ -523,7 +530,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/accounts/{{ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "external_account={{TOKEN_ID}}"
+ ```
+ 
+@@ -570,10 +577,10 @@
+ 
+ ### (Optional) Use the Payment Method to process payments
+ 
+-You won’t be able to use a PaymentMethod collected using the above integration to process payments using PaymentIntents, because the SetupIntent is only requesting `"outbound"` permission, and you haven’t obtained authorization from your user by displaying a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit). If you’d like to allow your user to use the same account to make payments and receive payouts,
++You won’t be able to use a PaymentMethod collected using the above integration to process payments using PaymentIntents, because the SetupIntent is only requesting `"outbound"` permission, and you haven’t obtained authorization from your user by displaying a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit). If you’d like to allow your user to use the same account to make payments and receive payouts,
+ 
+ 1. Remove the `flow_directions` parameter from the Create Setup Intent API call.
+-2. Collect a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit) from your user.
++2. Collect a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit) from your user.
+ 
+ See the [ACH Direct Debit guide](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md) for additional details.
+ 
+@@ -600,7 +607,7 @@
+   // ...
+ 
+   // Financial Connections Android SDK
+-  implementation("com.stripe:financial-connections:23.25.1")
++  implementation("com.stripe:financial-connections:24.2.0")
+ }
+ ```
+ 
+@@ -674,9 +681,9 @@
+ 
+         // Calling this method triggers the Financial Connections dialog to be displayed
+         collectBankAccountLauncher.presentWithSetupIntent(
+-            publishableKey,
+-            setupIntentClientSecret,
+-            collectParams
++            publishableKey = publishableKey,
++            clientSecret = setupIntentClientSecret,
++            configuration = collectParams
+         )
+     }
+ 
+@@ -719,8 +726,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/tokens \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "bank_account[payment_method]={{PAYMENTMETHOD_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "bank_account[payment_method]={{PAYMENT_METHOD_ID}}" \
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+ 
+@@ -729,7 +736,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/accounts/{{ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "external_account={{TOKEN_ID}}"
+ ```
+ 
+@@ -776,10 +783,10 @@
+ 
+ ### (Optional) Use the Payment Method to process payments
+ 
+-You won’t be able to use a PaymentMethod collected using the above integration to process payments using PaymentIntents, because the SetupIntent is only requesting `"outbound"` permission, and you haven’t obtained authorization from your user by displaying a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit). If you’d like to allow your user to use the same account to make payments and receive payouts,
++You won’t be able to use a PaymentMethod collected using the above integration to process payments using PaymentIntents, because the SetupIntent is only requesting `"outbound"` permission, and you haven’t obtained authorization from your user by displaying a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit). If you’d like to allow your user to use the same account to make payments and receive payouts,
+ 
+ 1. Remove the `flow_directions` parameter from the Create Setup Intent API call.
+-2. Collect a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit) from your user.
++2. Collect a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit) from your user.
+ 
+ See the [ACH Direct Debit guide](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md) for additional details.
+ 
+@@ -792,7 +799,7 @@
+ Pass the `SetupIntent`’s `client_secret` and your connected account user’s full name to `collectBankAccountForSetup` to collect the Payment Method.
+ 
+ ```javascript
+-import {collectBankAccountForSetup, confirmSetup} from '@stripe/stripe-react-native';
++import {collectBankAccountForSetup, confirmSetupIntent, SetupIntent} from '@stripe/stripe-react-native';
+ 
+ export default function PayoutAccountCollectionButton() {
+   // Get SetupIntent client secret, connected account user's full name, and email address.
+@@ -816,16 +823,16 @@
+     if (error) {
+       // Inform your connected account user that there was an error.
+     } else if (setupIntent) {
+-      if (setupIntent.status === SetupIntents.Status.RequiresConfirmation) {
++      if (setupIntent.status === SetupIntent.Status.RequiresConfirmation) {
+         // Your connected account user provided bank account details
+ 
+         // Confirm the SetupIntent
+-        const {error: confirmError, setupIntent: confirmedSetupIntent} = await confirmSetup(clientSecret, { type: 'USBankAccount' });
++        const {error: confirmError, setupIntent: confirmedSetupIntent} = await confirmSetupIntent(clientSecret, { paymentMethodType: 'USBankAccount' });
+ 
+         if (confirmError) {
+           // Unable to confirm the SetupIntent, inform your connected account user there was an error
+         } else if (confirmedSetupIntent) {
+-          if (confirmedSetupIntent.status === SetupIntents.Status.Succeeded) {
++          if (confirmedSetupIntent.status === SetupIntent.Status.Succeeded) {
+             // Setup succeeded, Payment Method attached to the Customer
+             // Your logic to create a payout account could go here
+           } else {
+@@ -852,9 +859,9 @@
+ - `setupIntent`, when your connected account exits the dialog
+ - `error` if there’s an unrecoverable error when displaying the dialog
+ 
+-If the `Promise` resolves with a `setupIntent` key, and `result.setupIntent.status` is `SetupIntents.Status.RequiresConfirmation`, confirm the `SetupIntent` by calling `confirmSetup` with the `SetupIntent` `client_secret`.
+-
+-`confirmSetup` also returns a `Promise`, which resolves with the same type of `result` object as `collectBankAccountForSetup`. On successful confirmation, `result.setupIntent.status` is `SetupIntents.Status.Succeeded`. This means that you can use the `SetupIntent`’s `payment_method` to create a Bank Account Token on your server.
++If the `Promise` resolves with a `setupIntent` key, and `result.setupIntent.status` is `SetupIntent.Status.RequiresConfirmation`, confirm the `SetupIntent` by calling `confirmSetupIntent` with the `SetupIntent` `client_secret`.
++
++`confirmSetupIntent` also returns a `Promise`, which resolves with the same type of `result` object as `collectBankAccountForSetup`. On successful confirmation, `result.setupIntent.status` is `SetupIntent.Status.Succeeded`. This means that you can use the `SetupIntent`’s `payment_method` to create a Bank Account Token on your server.
+ 
+ Calling `collectBankAccountForSetup` opens the [authentication flow](https://docs.stripe.com/financial-connections/fundamentals.md#authentication-flow), a dialog that gives your connected accounts information about what data they’ll share, lets them find and select their financial institution, and lets them securely log in to their account to verify access.
+ 
+@@ -874,8 +881,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/tokens \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "bank_account[payment_method]={{PAYMENTMETHOD_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "bank_account[payment_method]={{PAYMENT_METHOD_ID}}" \
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+ 
+@@ -884,7 +891,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/accounts/{{ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "external_account={{TOKEN_ID}}"
+ ```
+ 
+@@ -931,10 +938,10 @@
+ 
+ ### (Optional) Use the Payment Method to process payments
+ 
+-You won’t be able to use a PaymentMethod collected using the above integration to process payments using PaymentIntents, because the SetupIntent is only requesting `"outbound"` permission, and you haven’t obtained authorization from your user by displaying a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit). If you’d like to allow your user to use the same account to make payments and receive payouts,
++You won’t be able to use a PaymentMethod collected using the above integration to process payments using PaymentIntents, because the SetupIntent is only requesting `"outbound"` permission, and you haven’t obtained authorization from your user by displaying a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit). If you’d like to allow your user to use the same account to make payments and receive payouts,
+ 
+ 1. Remove the `flow_directions` parameter from the Create Setup Intent API call.
+-2. Collect a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements#web-collect-mandate-and-submit) from your user.
++2. Collect a [mandate](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=direct-api#web-collect-mandate-and-submit) from your user.
+ 
+ See the [ACH Direct Debit guide](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md) for additional details.
+ 
+@@ -1118,7 +1125,7 @@
+ 
+ | Bank account information | Example data |
+ | --- | --- |
+-| IBAN | BE12345678912345 |
++| IBAN | BE62510007547061 (16 characters) |
+ 
+ #### Benin (BJ)
+ 
+@@ -1783,7 +1790,7 @@
+ 
+ | Bank account information | Example data |
+ | --- | --- |
+-| SWIFT / BIC Code | AAAAMK2XXXX (11 digits) |
++| SWIFT / BIC Code | AAAAQAQAXXX (11 characters) |
+ | Account number | QA87CITI123456789012345678901 (29 digits) |
+ 
+ Qatar is only available for [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md) accounts.
+@@ -2022,48 +2029,37 @@
+ 
+ Vietnam is only available for [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md) accounts.
+ 
+-To attach debit cards to connected accounts, your custom form must collect the information used to  [create a card](https://docs.stripe.com/api/external_account_cards/create.md) .
++To attach debit cards to connected accounts, your custom form must collect the information used to [create a card](https://docs.stripe.com/api/external_account_cards/create.md?api-version=preview).
+ 
+ ## Manage bank accounts and debit cards
+ 
+-Connected accounts have an [external_accounts](https://docs.stripe.com/api/accounts/object.md#account_object-external_accounts) property, which includes their external bank accounts and debit cards. Any external account is a possible destination for funds.
+-
+-A platform can view the external accounts of connected accounts that don’t have access to the full Stripe Dashboard or that have [platform controls enabled](https://docs.stripe.com/connect/platform-controls-for-stripe-dashboard-accounts.md). A platform can create, update, or delete external accounts only for connected accounts without access to either the full Stripe or Express Dashboard and where the platform is responsible for negative balances.
++Connected accounts can have one or more associated [external_accounts](https://docs.stripe.com/api/external_accounts.md?api-version=preview), which represent their external bank accounts and debit cards. Any external account is a possible destination for funds.
++
++A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard.
+ 
+ ```json
+ {
+-  ...
+-  "external_accounts": {
+-    "object": "list",
+-    "has_more": false,
+-    "url": "/v1/accounts/acct_14qyt6Alijdnw0EA/external_accounts",
+-    "data": [
+-      {
+-        "id": ""{{BANK_ACCOUNT_ID}}"",
+-        "object": "bank_account",
+-        "account": "acct_14qyt6Alijdnw0EA",
+-        "account_holder_name": "Jane Austen",
+-        "account_holder_type": "individual",
+-        "bank_name": "STRIPE TEST BANK",
+-        "country": "US",
+-        "currency": "usd",
+-        "default_for_currency": false,
+-        "fingerprint": "sSZ2yLp0EZTH17cF",
+-        "last4": "6789",
+-        "metadata": {
+-        },
+-        "routing_number": "110000000",
+-        "status": "new"
+-      },
+-      {...},
+-      {...}
+-    ]
+-  }
+-  ...
++  "id": "{{BANK_ACCOUNT_ID}}",
++  "object": "bank_account",
++  "account": "{{CONNECTED_ACCOUNT_ID}}",
++  "account_holder_name": "Jane Austen",
++  "account_holder_type": "individual",
++  "account_type": null,
++  "available_payout_methods": [
++    "standard"
++  ],
++  "bank_name": "STRIPE TEST BANK",
++  "country": "US",
++  "currency": "usd",
++  "fingerprint": "1JWtPxqbdX5Gamtz",
++  "last4": "6789",
++  "metadata": {},
++  "routing_number": "110000000",
++  "status": "new"
+ }
+ ```
+ 
+-Add external accounts by specifying the [external_account](https://docs.stripe.com/api/accounts/create.md?api-version=preview#create_account-external_account) parameter when creating or updating connected accounts. The value can be a bank account or debit *card token* (A card token replaces the cardholder's primary account number (PAN) with a series of randomly-generated numbers. It's purpose is to protect sensitive customer data) returned from [Stripe.js](https://docs.stripe.com/js/tokens/create_token?type=bank_account). Alternatively, you can provide a hash of the bank account details. We recommend using Stripe.js, because it prevents sensitive data from hitting your server.
++Add external accounts to a connected account using the [External Accounts API](https://docs.stripe.com/api/external_account_bank_accounts/create.md?api-version=preview). Stripe recommends that you provide a [bank account token](https://docs.stripe.com/js/tokens/create_token?type=bank_account) or [debit card token](https://docs.stripe.com/js/tokens/create_token?type=cardElement) returned from [Stripe.js](https://docs.stripe.com/js.md). Alternatively, you can provide a hash of the bank account or card details, but that requires you to pass sensitive data to your server.
+ 
+ When using debit cards as a payout destination, the following restrictions apply:
+ 
+@@ -2090,24 +2086,25 @@
+ 
+ Stripe can’t perform a negative payout against a debit card to correct a negative Stripe account balance.
+ 
+-## Managing multiple bank and debit accounts
+-
+-By default, updating a connected account’s `external_account` value replaces the existing data. To add external bank accounts or debit cards to a connected account, use the [create bank account](https://docs.stripe.com/api.md#account_create_bank_account) or [create card](https://docs.stripe.com/api.md#account_create_card) API endpoints.
++## Manage multiple bank and debit accounts 
++
++By default, updating a connected account’s `external_account` value replaces the existing data. To add external bank accounts or debit cards to a connected account, use the [create bank account](https://docs.stripe.com/api/external_account_bank_accounts/create.md?api-version=preview) or [create card](https://docs.stripe.com/api/external_account_cards/create.md?api-version=preview) API endpoints.
+ 
+ 
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/external_accounts \
++curl https://api.stripe.com/v1/external_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "external_account={{BANKACCOUNTTOKEN_ID}}"
++  -H "Stripe-Version: 2025-04-30.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "external_account={{BANK_ACCOUNT_TOKEN_ID}}"
+ ```
+ 
+ When working with [multiple currencies](https://docs.stripe.com/connect/currencies.md), Stripe automatically sends payouts to a bank account or debit card using the associated currency to avoid exchange fees. When multiple accounts are available for a given currency, Stripe uses the one set as `default_for_currency`.
+ 
+ To make sure that a connected account always has a default external account, you can’t delete the default external account for a currency if any of the following apply:
+ 
+-- The external account’s `currency` code is the same as the [account.default_currency](https://docs.stripe.com/api/accounts/object.md#account_object-default_currency).
+-
++- The external account’s `currency` code is the same as the [account.default_currency](https://docs.stripe.com/api/accounts/object.md#account_object-default_currency) (Accounts v1) or [defaults.currency](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-currency) (Accounts v2).
+ - The connected account has another external card or bank account that uses the same currency.
+ 
+ To delete an external account in those cases, you must first make another external account the default for that currency.
+@@ -2142,7 +2139,7 @@
+ 
+ To generate the code, follow these steps:
+ 
+-1. In your platform Dashboard, navigate to [the Connected accounts page](https://dashboard.stripe.com/connect/accounts).
++1. In your platform Dashboard, go to [the Connected accounts page](https://dashboard.stripe.com/connect/accounts).
+ 2. Select the connected account that needs to update their external account.
+ 3. Confirm that the account owner information is correct and matches the information in the change request.
+ 4. In the **Payout information** section, open the overflow menu (⋯) next to the external account, and then click **Generate update code**.

@@ -1,0 +1,86 @@
+{
+  "job_id": "changelog-basil-2025-03-31-deprecate-total-count-expansion",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-total-count-expansion",
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-deprecate-total-count-expansion-2026-11-07.md",
+  "raw_sha256": "c9b5bf62dee21e192f5abeec49d117a6fe16a42ca4e09f85c4bf1850436754a1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 109
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Attempting to expand `total_count` returns a `400` error with a `property_forbidden` error message.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-total-count-expansion-2026-11-07.md:9"
+    },
+    {
+      "text": "New users can’t expand `total_count` on earlier Stripe versions.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-total-count-expansion-2026-11-07.md:9"
+    },
+    {
+      "text": "solely rely on the `has_more` list response field instead.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-total-count-expansion-2026-11-07.md:13"
+    },
+    {
+      "text": "`include[]=total_count` or `exclude[]=total_count`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-total-count-expansion-2026-11-07.md:17"
+    },
+    {
+      "text": "These API resources aren’t affected by this version change.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-deprecate-total-count-expansion-2026-11-07.md:19"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Provider index route to wiki/stripe-index.md."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 970-972, 1114-1118",
+      "finding": "Separately routes expansion, v1 List, SDK auto-pagination and v1 Search."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination.md",
+      "scope": "headings at lines 12, 18, 36 and 48",
+      "finding": "List-specific durable level for migration."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination-search.md",
+      "scope": "lines 16-24",
+      "finding": "Search summary describes an optional count and separate cursor."
+    },
+    {
+      "path": "raw/stripe-api-pagination-search-2026-11-07.md",
+      "scope": "complete numbered lines 1-94",
+      "finding": "Search-specific envelope is search_result and prose says count is expandable and accurate only up to 10,000."
+    },
+    {
+      "path": "raw/stripe-api-pagination-2026-11-07.md",
+      "scope": "complete numbered lines 1-99",
+      "finding": "List-specific envelope and has_more, with separate v2 scope."
+    }
+  ],
+  "findings": [
+    "March Basil removes explicit List total_count expansion with HTTP 400 `property_forbidden`, and new users also cannot expand on older API versions.",
+    "List pagination should stop on has_more=false; prepopulated total_count on some nested list fields of top-level resources is unaffected.",
+    "November Search documents a distinct `search_result` expansion and page cursor, independently scoped from List removal."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Breaking request error and explicit payload exception are high retrieval-value and easy to confuse with the separate Search route.",
+  "proposed_routing": "Add `### March 2025 Basil List total_count expansion removal` under wiki/sources/source-stripe-api-pagination.md#Cursors and list response, linked from API expanding objects, API v1 Search pagination and named-release changelog.",
+  "uncertainties": [
+    "No affected nested resource inventory, exact previous account eligibility or runtime test. The source scopes its removal to List and does not independently settle current Search acceptance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-total-count-expansion — The `2025-03-31.basil` note removes explicit `total_count` expansion for List APIs, with HTTP 400 and `property_forbidden` on attempted expansion. It says new users cannot expand it even on earlier versions. Move integrations sending `include[]=total_count` or `exclude[]=total_count` to list pagination using `has_more`. Some top-level resources still automatically return a count in some nested list fields; those are unaffected (raw lines 5-19 and 23-30). The separately read November v1 List reference raw lines 83-95 documents the `list` envelope and `has_more`; the November Search reference raw lines 73-94 separately describes its `search_result`, `next_page` and expandable count with accuracy up to 10,000. The changelog does not identify which nested lists still return counts or establish a universal expansion policy across Search and List.",
+    "Q2": "https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-total-count-expansion — Recommend source_required for the exact version, failed request behavior, `has_more` migration and prepopulated nested-count exception (raw lines 9-19 and 23-30). Route at `wiki/sources/source-stripe-api-pagination.md#Cursors and list response` and link from expansion, Search pagination and named-release changelog. The linked pagination docs are distinct navigation and evidence for their respective mechanisms. Preserve the earlier-version new-user condition and separate the List removal from Search documentation rather than overwriting the latter."
+  }
+}

@@ -1,0 +1,104 @@
+--- raw/stripe-payments-gopay-2026-11-07.md
++++ raw/stripe-payments-gopay-2026-12-29.md
+@@ -4,15 +4,14 @@
+ 
+ GoPay is a digital wallet popular in Indonesia. Customers use the GoPay or the Gojek app to authorize GoPay payments. On mobile, customers are redirected to the GoPay or the Gojek app. On desktop, customers scan a QR code with the GoPay or the Gojek app.
+ Payment method family: Wallets
+-Usability: Reusable
+-Access type: Approval required
++Single-use or reusable: Reusable
++Payment method activation: Approval required
+ Payment confirmation timing: Immediate
+ Settlement timing: Up to 4 business days (T+4)
+ ## Eligibility and availability 
+ 
+ ### Account eligibility
+ Business location: ID, SG, US
+-Account type: ✓ Merchant, ✗ Platform or marketplace (Connect)
+ Business model: ✓ B2B, ✓ B2C
+ Your account might be reviewed after activation to confirm eligibility. While GoPay doesn’t enforce any additional website requirements, make sure that you provide a website that meets the [Stripe account activation requirements](https://support.stripe.com/questions/business-website-for-account-activation-faq). You can contact [Stripe support](https://support.stripe.com/) to appeal any GoPay capability restrictions.
+ 
+@@ -29,7 +28,7 @@
+ ### Payment support
+ Customer location: ID
+ Presentment currency: IDR
+-Geographic coverage: ✓ Domestic, ✓ Crossborder
++Cross-border payments: Supported
+ Transaction limits: Minimum amount: 0.50 USD (or equivalent in IDR)
+ 
+ Maximum amount: 20,000,000.00 IDR
+@@ -47,21 +46,21 @@
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✗ Manual capture
+   ✗ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
++  ✓ Full refunds
+   ✓ Partial refunds
+-  ✓ Full refunds
+ 
+ Disputes:
++  ✗ Full disputes
+   ✗ Partial disputes
+-  ✗ Full disputes
+ ### Refunds 
+ 
+ You can request a refund for a one-time GoPay payment within 45 days of the original payment. For the initial payment that saves GoPay and subsequent payments made with that saved payment method, you can request a refund within 180 days. If the customer scanned the payment QR code with an app other than Gojek, the refund fails when requested more than 7 days after the original payment. GoPay supports full, partial, and multiple partial refunds, up to the original payment amount. Refunds usually complete within a few minutes, but can take up to 20 days. You can’t cancel a GoPay refund after you submit it.
+@@ -74,7 +73,12 @@
+ 
+ To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
+ 
+-Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
++Stripe sends a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event to notify you of the refund’s final status. Check the [Refund object](https://docs.stripe.com/api/refunds/object.md) status:
++
++- `succeeded`: The refund succeeded.
++- `failed`: Stripe returns the refund amount to your Stripe balance. You must refund the customer using another method.
++
++[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting.
+ 
+ ### Disputes 
+ 
+@@ -112,21 +116,23 @@
+   ✗ Payment Method Messaging Element
+   ✓ In-app payments [1]
+ 
+-Products:
+-  ✗ Managed Payments
+-  ✓ Billing
+-  ✓ Invoicing
+-  ✓ Customer Portal
+-  ✓ Radar
+-  ✗ Terminal
+-  ✗ Connect
+-
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✓ Payment Intents with setup_future_usage
+   ✓ Setup Intents
+-  ✓ Off-session payments
++  ✓ Off-session payments (Private preview)
++
++Billing:
++  ✓ Subscriptions
++  ✓ Invoicing
++  ✓ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✗ Connect
+ 
+ 1. Only supports one-time payments.
+ ## Customer experience 

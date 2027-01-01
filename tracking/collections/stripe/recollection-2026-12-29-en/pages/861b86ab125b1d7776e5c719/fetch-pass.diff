@@ -1,0 +1,102 @@
+--- raw/stripe-tax-tax-rates-2026-11-07.md
++++ raw/stripe-tax-tax-rates-2026-12-29.md
+@@ -6,31 +6,19 @@
+ 
+ If you’re looking for automated tax calculation where you don’t need to define the rates, use [Stripe Tax](https://docs.stripe.com/tax.md).
+ 
+-### Request to join the preview for manual tax rules.
+-
+-Enter your email to request access.
+-
+-```bash
+-curl https://docs.stripe.com/preview/register \
+-  -X POST \
+-  -H "Content-Type: application/json" \
+-  -H "Referer: https://docs.stripe.com/tax/tax-rates" \
+-  -d '{"email": "EMAIL", "preview": "manual_tax_rules_waitlist_tax_rates_preview"}'
+-```
+-
+ > If you use a third-party tax provider such as Avalara or Anrok, use their [native Stripe integration](https://docs.stripe.com/tax/third-party-apps.md) to calculate tax automatically for subscriptions and invoices. Use Tax Rates for cases where you have a fixed set of rates or use a provider without a native integration.
+ 
+ If you decide to use Stripe Tax instead, confirm that your Stripe Tax settings are complete.
+ 
+ When applying tax rates, Stripe calculates the [total tax amount](https://docs.stripe.com/tax/tax-rates.md#tax-amounts) per tax rate, and summarizes it in a table that you can export into tax summary reports.
+ 
+-## Creating tax rates
++## Create tax rates 
+ 
+ If you work with a small number of tax rates, you can manage and create them in the [Dashboard](https://dashboard.stripe.com/test/tax-rates). After creating tax rates, you can apply them to [invoices](https://docs.stripe.com/invoicing/taxes/tax-rates.md), [subscriptions](https://docs.stripe.com/billing/taxes/collect-taxes.md), and [one-time payments](https://docs.stripe.com/payments/checkout/taxes.md) or [subscriptions](https://docs.stripe.com/billing/taxes/collect-taxes.md?tax-calculation=tax-rates#adding-tax-rates-to-checkout) created through Stripe Checkout.
+ 
+ Create a catalog of tax rates that meet the requirements for the jurisdictions that you do business in. For example, if you operate in Europe, you might want to create a catalog of tax rates for OSS VAT.
+ 
+-#### Creating tax rates through the API
++#### Create tax rates through the API 
+ 
+ The following example demonstrates how you can create a tax rate through the API.
+ 
+@@ -55,7 +43,7 @@
+ Optional properties:
+ 
+ - The optional `country` property is a valid [two-letter ISO country code](https://www.nationsonline.org/oneworld/country_code_list.htm). Some countries (for example, United States) require an additional two-letter `state` property. Use these properties to apply dynamic tax rates based on your customer’s billing or shipping address in Checkout Sessions.
+-- The optional `jurisdiction` property represents the tax jurisdiction of the tax rate and can be used to differentiate between tax rates of the same percentage. `jurisdiction` appears on your customer’s invoice. In the Dashboard, jurisdiction appears as the *Region* label for the tax rate.
++- The optional `jurisdiction` property represents the tax jurisdiction of the tax rate. Use it to differentiate between tax rates of the same percentage. `jurisdiction` appears on your customer’s invoice. In the Dashboard, jurisdiction appears as the *Region* label for the tax rate.
+ - You can also store additional details in the `description`. Your customers won’t see this property.
+ 
+ You can’t change the percentage, country, or state properties after you set them, and you can only set them when you create the tax rate. This ensures that existing subscriptions and invoices using tax rates aren’t affected. If you need to update these properties, create a new tax rate and archive the old object.
+@@ -79,7 +67,7 @@
+ 
+ [Download example reverse-charge invoice PDF](https://d37ugbyn3rpeym.cloudfront.net/docs/files/billing/taxes/example-reverse-charge.pdf)
+ 
+-If a one time payment is performed using Checkout, the exemption status is captured as [customer_details](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-customer_details) in the Checkout Session object.
++If the customer makes a one-time payment using Checkout, the exemption status is captured as [customer_details](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-customer_details) in the Checkout Session object.
+ 
+ If the customer is either exempt or reverse, for invoices with *inclusive* tax rates, the customer pays the `unit_amount` price *minus* the tax that would’ve been paid had the user not been exempt or reverse. In other words, manual tax rates effectively calculate taxes as if the user weren’t exempt and then “backs out” the taxes.
+ 
+@@ -90,7 +78,7 @@
+ | 10% inclusive | 100 | 0 USD | 90.91 USD (inclusive tax of 9.09 USD is subtracted from the price) |
+ | 10% exclusive | 100 | 0 USD | 100 USD |
+ 
+-## Using multiple tax rates 
++## Use multiple tax rates 
+ 
+ You can apply Tax rates to line items or set them as a default for all line items in an invoice. You can set up to ten tax rates per line item. When you set tax rates on both a line item and the invoice, the rates for that invoice don’t apply to that line item.
+ 
+@@ -224,9 +212,9 @@
+ 
+ ### Existing tax percent use cases have been migrated to tax rates
+ 
+-Existing `tax_percent` uses have been automatically converted into [tax rates](https://docs.stripe.com/api/tax_rates.md), and your invoices and subscriptions have been updated to reference the new objects through [default_tax_rates](https://docs.stripe.com/api/invoices/create.md#create_invoice-default_tax_rates).
+-
+-This means that if you had previously been setting a `tax_percent` of `15%` on your invoices, Stripe has created a new `15%` tax rate object for you (although it lacks details such as a customer facing display name or a jurisdiction). If you continue to set the `tax_percent` to `15%`, Stripe dynamically creates a 15% tax rate for you to aid your migration. This works exactly as it had before.
++Existing `tax_percent` uses have been automatically converted into [tax rates](https://docs.stripe.com/api/tax_rates.md), and your invoices and subscriptions have been updated to reference the new objects through [default_tax_rates](https://docs.stripe.com/api/invoices/create.md#create-default_tax_rates).
++
++This means that if you had previously been setting a `tax_percent` of `15%` on your invoices, Stripe has created a new `15%` tax rate object for you. That tax rate object lacks details such as a customer facing display name or a jurisdiction. If you continue to set the `tax_percent` to `15%`, Stripe dynamically creates a 15% tax rate for you to aid your migration. This works exactly as it had before.
+ 
+ You can manage your full list of tax rates in the Dashboard’s [tax rates](https://dashboard.stripe.com/tax-rates) page.
+ 
+@@ -251,7 +239,7 @@
+ 
+ #### Full update and benefits 
+ 
+-We no longer recommend using the `tax_percent` field for new invoices, and to use tax rates instead. Apply tax rates to [invoices](https://docs.stripe.com/invoicing/taxes/tax-rates.md) and [subscriptions](https://docs.stripe.com/billing/taxes/collect-taxes.md). This allows you to add multiple tax rates per line item and invoice, display the correct name for tax rates and summaries on generated invoices and receipts, and improved tax reporting.
++We no longer recommend using the `tax_percent` field for new invoices. Use tax rates instead. Apply tax rates to [invoices](https://docs.stripe.com/invoicing/taxes/tax-rates.md) and [subscriptions](https://docs.stripe.com/billing/taxes/collect-taxes.md). This lets you add multiple tax rates per line item and invoice. You can also display the correct name for tax rates and summaries on generated invoices and receipts.
+ 
+ ### Customer Tax IDs
+ 
+@@ -262,4 +250,16 @@
+ - Automatic validation of Australian Business Numbers (ABNs) against the [Australian Business Register (ABR)](https://abr.gov.au/).
+ - The ability to associate a tax ID with a particular country (for example, a German EU VAT number).
+ 
+-See [Customer Tax IDs](https://docs.stripe.com/billing/customer/tax-ids.md) for more information.+See [Customer Tax IDs](https://docs.stripe.com/billing/customer/tax-ids.md) for more information.
++
++### Get notified about manual tax rules
++
++We're working on a new way to bring your own tax rates as manual tax rules. Sign up to get notified when manual rules are ready.
++
++```bash
++curl https://docs.stripe.com/preview/register \
++  -X POST \
++  -H "Content-Type: application/json" \
++  -H "Referer: https://docs.stripe.com/tax/tax-rates" \
++  -d '{"email": "EMAIL", "preview": "manual_tax_rules_waitlist_tax_rates_preview"}'
++```

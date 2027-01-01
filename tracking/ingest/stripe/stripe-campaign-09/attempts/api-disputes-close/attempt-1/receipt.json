@@ -1,0 +1,88 @@
+{
+  "job_id": "api-disputes-close",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/disputes/close",
+  "raw_path": "raw/stripe-api-disputes-close-2026-11-07.md",
+  "raw_sha256": "da7f38d18762febd120b990b925d2a7aeac2bb57a50854a259c816d730135809",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 88
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Closing the dispute for a charge indicates that you do not have any evidence to submit and are essentially dismissing the dispute (accepting it), acknowledging it as lost.",
+      "location": "raw/stripe-api-disputes-close-2026-11-07.md:7"
+    },
+    {
+      "text": "The status of the dispute will change from `needs_response` to `lost`. *Closing a dispute is irreversible*.",
+      "location": "raw/stripe-api-disputes-close-2026-11-07.md:9"
+    },
+    {
+      "text": "curl -X POST https://api.stripe.com/v1/disputes/{{DISPUTE_ID}}/close",
+      "location": "raw/stripe-api-disputes-close-2026-11-07.md:21"
+    },
+    {
+      "text": "\"status\": \"warning_needs_response\"",
+      "location": "raw/stripe-api-disputes-close-2026-11-07.md:77"
+    },
+    {
+      "text": "Returns the dispute object.",
+      "location": "raw/stripe-api-disputes-close-2026-11-07.md:88"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–13 and 43–51",
+      "finding": "Root routes Stripe queries to stripe-index and dispute questions to the generic Disputes and Chargebacks concept."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 493–506",
+      "finding": "Provider routes to the Disputes API, Dashboard response, lifecycle and specialized Visa compliance guides."
+    },
+    {
+      "path": "wiki/concepts/disputes.md",
+      "scope": "Lines 110–135",
+      "finding": "Stripe Disputes API table covers retrieval, evidence and list filters; irreversible close is described separately for Visa compliance only."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "Lines 13–47",
+      "finding": "The API guide explicitly limits its documented operations to retrieval, update, list and event material and does not cover dispute acceptance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-responding.md",
+      "scope": "Lines 23–31 and 46–73",
+      "finding": "Describes Dashboard acceptance versus countering and explains that accepting an inquiry does not resolve it. This does not give the close API's formal-case status transition."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-how-disputes-work.md",
+      "scope": "Lines 23–35",
+      "finding": "Explains inquiry-stage warning status, which is distinct from formal chargebacks."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-visa-compliance.md",
+      "scope": "Lines 14–43",
+      "finding": "The close link and irreversible loss are documented in a Visa compliance fee context; that fee is not an effect documented by the general close endpoint."
+    }
+  ],
+  "findings": [
+    "POST /v1/disputes/:id/close acts on the Dispute ID and accepts the charge dispute as lost without contesting. Prose says the `needs_response` to `lost` transition is irreversible.",
+    "The example fixture creates an inquiry and the test-mode response shows `warning_needs_response`, which does not demonstrate the formal transition stated in the prose.",
+    "The request example uses `Stripe-Version: 2026-10-28.endive`; the listed required parameter is `id` and the documented return is a Dispute object."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The general Disputes API wiki route omits close, and Dashboard acceptance or the Visa-specific close route cannot substitute for a documented irreversible API transition. The inquiry fixture and example response can mislead implementers unless explicitly distinguished from the formal `needs_response` to `lost` behavior.",
+  "proposed_routing": "Add a Close a Dispute API reference for this dated snapshot, linked from the Stripe Disputes API source and the generic Disputes concept's Stripe Disputes API section. Cross-link the distinct Dashboard inquiry handling and the separately scoped Visa compliance case.",
+  "uncertainties": [
+    "The test-mode inquiry response leaves unresolved how this example relates to the formal transition and gives no basis to generalize to all warning or dispute states.",
+    "The example pins an API request version only. The capture gives no detailed error contract, repetition/idempotency behavior, eligibility conditions, or evidence of current account behavior."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/disputes/close documents accepting a charge dispute as lost and gives the irreversible transition from needs_response to lost (raw lines 5-9). The sample sends POST /v1/disputes/{id}/close with a secret-key placeholder and Stripe-Version 2026-10-28.endive; the documented required id identifies the Dispute, and the endpoint returns the Dispute object (raw lines 18-24, raw lines 81-88). The stated prerequisites are for running the sample, which creates an inquiry (raw lines 11-16). The response example is test mode and shows warning_needs_response (raw lines 66-79), so it does not demonstrate the formal transition or settle inquiry close behavior. There is no API error table, repeat-call behavior or demonstrated live result.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/disputes/close. The provider's existing Disputes API guide covers retrieval, updates and listing; the Dashboard response and Visa compliance references provide distinct acceptance contexts. The general API mutator and explicit irreversible needs_response-to-lost transition are factual and fill a retrieval gap (raw lines 5-9, raw lines 18-24, raw lines 81-88). Link the new endpoint route from the Disputes API source and the concept's Stripe Disputes API section. Mark the inquiry setup and warning_needs_response response as illustrative, in tension with the formal transition, and preserve the example-only API version and missing inquiry, account and error behavior (raw lines 11-24, raw lines 66-79). Do not infer Visa compliance fees from the general endpoint capture."
+  }
+}

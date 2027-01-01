@@ -1,0 +1,41 @@
+---
+title: "November 2026 Tax Transaction Object"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/tax/transactions/object"
+raw_files:
+  - "stripe-api-tax-transactions-object-2026-11-07.md"
+tags: [stripe, tax, api]
+---
+
+## Transaction type and fields
+
+A `tax.transaction` represents a customer sale or order when `type=transaction`. A transaction with `type=reversal` represents a full or partial reversal of an earlier transaction and its nullable `reversal` field describes what was reversed.
+
+The nullable `line_items` field describes tax collected or refunded by line item. The reference says Stripe omits it by default and accepts the `expand` parameter to include it. The nullable Customer ID and the customer details object are separate fields. Ship-from details and shipping cost are also separate, nullable objects.
+
+- [[source-stripe-api-tax-rates-object#November 2024 Acacia service tax type]] — 2024-11-20.acacia reference. service_tax on Tax Rates, bulk Invoice line requests and the listed calculation and transaction breakdowns.
+
+## Tax dates
+
+- `created` is when the API object was created, in Unix seconds.
+- `posted_at` represents when the tax liability is assumed or reduced.
+- `tax_date` selects the tax rules and rates in effect at that timestamp. The reference permits dates up to 31 days in either direction. For a future date, Stripe gives no guarantee that the rules and rates used will match those in effect on the date, because it deploys changes ahead of their effective dates on no fixed schedule.
+
+## Example scope
+
+The example is a non-live sale object with a populated `line_items` list, `reversal=null`, and coincident `created`, `posted_at`, and `tax_date` values. The example shows object shape. Expansion behavior is specified in the attribute description, and payment collection, settlement, and remittance are outside the example.
+
+## Related Pages
+
+- [[stripe-tax#Payment Intents: Full Tax API|Stripe Tax · Full Tax API]] for the calculate, record, and reverse flow.
+- [[source-stripe-api-tax-calculations-object|Tax Calculation object]] for the upstream calculation.
+- [[source-stripe-checkout-collect-taxes#November 2026 Create Tax Transaction from Calculation API|Create a Tax Transaction from a Calculation]] for recording tax.
+- [[raw/stripe-api-tax-transactions-line-items-2026-11-07|Retrieve a committed standalone Tax Transaction’s line items]] for the separate collection endpoint.
+- [[source-stripe-api-tax-transactions-line-items-object|Tax Transaction Line Item object]] for item fields.
+- [[source-stripe-api-tax-transactions-create-reversal|Create a Tax Reversal]] for reversing an earlier transaction.
+
+## Raw Sources
+
+- [[raw/stripe-api-tax-transactions-object-2026-11-07|November 2026 Tax Transaction object reference]]

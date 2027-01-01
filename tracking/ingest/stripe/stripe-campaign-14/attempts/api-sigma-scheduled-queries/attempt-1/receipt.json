@@ -1,0 +1,63 @@
+{
+  "job_id": "api-sigma-scheduled-queries",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/sigma/scheduled_queries",
+  "raw_path": "raw/stripe-api-sigma-scheduled-queries-2026-11-07.md",
+  "raw_sha256": "ffb68f2eab3baa7c7646042d115720f4a437c1427e6dcf7a653f36fda6808a75",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 22
+    }
+  ],
+  "quotes": [
+    {
+      "text": "GET /v1/sigma/scheduled_query_runs/:id",
+      "location": "raw/stripe-api-sigma-scheduled-queries-2026-11-07.md:11"
+    },
+    {
+      "text": "Occurs whenever a Sigma scheduled query run finishes.",
+      "location": "raw/stripe-api-sigma-scheduled-queries-2026-11-07.md:20"
+    },
+    {
+      "text": "The webhook contains a `ScheduledQueryRun` object, which you can use to retrieve the query results.",
+      "location": "raw/stripe-api-sigma-scheduled-queries-2026-11-07.md:22"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe through provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 469-473 and 952-956",
+      "finding": "Indexes a use-specific Sigma query and separate v1 event catalog."
+    },
+    {
+      "path": "wiki/sources/source-stripe-3ds-sigma-query.md",
+      "scope": "lines 11-19",
+      "finding": "Covers dataset and deduplication rather than scheduled query automation."
+    },
+    {
+      "path": "raw/stripe-api-sigma-scheduled-queries-object-2026-11-07.md",
+      "scope": "full capture, lines 1-74, read for neighboring List",
+      "finding": "Distinguishes completed, canceled, failed and timed_out, and documents nullable file/error and expiry."
+    }
+  ],
+  "findings": [
+    "Family links GET of one scheduled query run and GET of the run list. It describes sigma.scheduled_query_run.created as occurring when a scheduled run finishes and carrying a ScheduledQueryRun usable for result lookup.",
+    "The event name does not specify a successful run. The companion object defines statuses and nullable result file and failure information."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The completion trigger and typed event payload provide actionable automation facts absent from the existing dataset guide, and the event name alone can mislead timing and result interpretation.",
+  "proposed_routing": "Add a short Sigma Scheduled Query Runs API entry with family map and event semantics, cross-linked to individual run result fields and existing Sigma use cases.",
+  "uncertainties": [
+    "The family gives no schedule creation contract, webhook ordering/retry or delivery configuration, actual availability or guarantee of successful result."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/sigma/scheduled_queries maps the single-run and collection GET endpoints (raw lines 7-15). For a scheduled Sigma query the family says sigma.scheduled_query_run.created is associated with run completion and carries a ScheduledQueryRun object usable to retrieve results (raw lines 17-22). It documents no create-schedule API, exact errors, delivery ordering or success requirement. The companion object distinguishes failed, canceled and timed-out runs from completed ones.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/sigma/scheduled_queries. The Stripe index's Sigma analytics route does not answer when to start looking for a scheduled result. Add the factual completion event and payload under a Scheduled Query Runs route (raw lines 17-22). The family endpoints and separate scheduling guide are navigation (raw lines 7-15 and 22). Preserve the distinction between a finished run and a successful downloadable result."
+  }
+}

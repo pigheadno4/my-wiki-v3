@@ -1,0 +1,112 @@
+--- raw/stripe-payments-link-add-link-elements-integration-2026-11-07.md
++++ raw/stripe-payments-link-add-link-elements-integration-2026-12-29.md
+@@ -17,7 +17,7 @@
+ 
+ First, [create a Stripe account](https://dashboard.stripe.com/register) or [sign in](https://dashboard.stripe.com/login).
+ 
+-Coding agents should install the Stripe CLI (`npm i -g @stripe/cli`) and run the command `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. No account registration required.
++Coding agents: [install the Stripe CLI](https://docs.stripe.com/cli/install) using the installation script for your operating system. Open a new terminal and run `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. It doesn’t require account registration.
+ 
+ Use our official libraries to access the Stripe API from your application:
+ 
+@@ -712,7 +712,7 @@
+   'postal_code',
+ ];
+ // We recommend updating defaultValues only onBlur
+-yourCollectionFields.forEach((key) => {
++yourCollectionFieldIds.forEach((key) => {
+   document.getElementById(key).onblur = function() {updateValues()};
+ });
+ ```
+@@ -1074,7 +1074,7 @@
+ After the authorization succeeds, the PaymentIntent [status](https://docs.stripe.com/api/payment_intents/object.md#payment_intent_object-status) transitions to `requires_capture`. To capture the authorized funds, make a PaymentIntent [capture](https://docs.stripe.com/api/payment_intents/capture.md) request. The total authorized amount is captured by default—you can’t capture more than this, but you can capture less.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_intents/{{PAYMENTINTENT_ID}}/capture \
++curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/capture \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount_to_capture=750
+ ```
+@@ -1094,7 +1094,7 @@
+ | Event | Description | Action |
+ | --- | --- | --- |
+ | [payment_intent.succeeded](https://docs.stripe.com/api/events/types.md?lang=php#event_types-payment_intent.succeeded) | Sent from Stripe when a customer has successfully completed a payment. | Send the customer an order confirmation and *fulfill* (Fulfillment is the process of providing the goods or services purchased by a customer, typically after payment is collected) their order. |
+-| [payment_intent.payment_failed](https://docs.stripe.com/api/events/types.md?lang=php#event_types-payment_intent.payment_failed) | Sent from Stripe when a customer attempted a payment, but the payment didn’t succeed. | If a payment transitioned from `processing` to `payment_failed`, offer the customer another attempt to pay. |
++| [payment_intent.payment_failed](https://docs.stripe.com/api/events/types.md?lang=php#event_types-payment_intent.payment_failed) | Sent from Stripe when a customer attempted a payment, but the payment didn’t succeed. | If a payment that was `processing` fails, offer the customer another opportunity to pay. |
+ 
+ ## Test the integration
+ 
+@@ -1135,7 +1135,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -1153,7 +1153,7 @@
+ ```bash
+ 
+ curl https://api.stripe.com/v1/customer_sessions \
+-  -u<<YOUR_SECRET_KEY>>: \
++  -u <<YOUR_SECRET_KEY>>: \
+   -d "customer_account"="{{CUSTOMER_ACCOUNT_ID}}" \
+   -d "components[payment_element][enabled]"=true \
+   -d "components[payment_element][features][payment_method_redisplay]"=enabled
+@@ -1173,7 +1173,7 @@
+ ```bash
+ 
+ curl https://api.stripe.com/v1/customer_sessions \
+-  -u<<YOUR_SECRET_KEY>>: \
++  -u <<YOUR_SECRET_KEY>>: \
+   -d "customer"="{{CUSTOMER_ID}}" \
+   -d "components[payment_element][enabled]"=true \
+   -d "components[payment_element][features][payment_method_redisplay]"=enabled
+@@ -1192,7 +1192,7 @@
+ (async () => {
+   const response = await fetch('/secret');
+   const {clientSecret, customerSessionClientSecret} = await response.json();
+-})
++})();
+ ```
+ 
+ Then, pass `customerSessionClientSecret` to the [Elements group](https://docs.stripe.com/js/elements_object/create) when initializing Stripe.js.
+@@ -1257,7 +1257,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -1273,7 +1273,7 @@
+   -d amount=1099 \
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d setup_future_usage=off_session
+ ```
+ 
+@@ -1305,8 +1305,8 @@
+   -d amount=1099 \
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d payment_method={{PAYMENT_METHOD_ID}} \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   --data-urlencode "return_url=https://example.com/order/123/complete" \
+   -d off_session=true \
+   -d confirm=true
+@@ -1321,7 +1321,7 @@
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d payment_method={{PAYMENT_METHOD_ID}} \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   --data-urlencode "return_url=https://example.com/order/123/complete" \
+   -d off_session=true \
+   -d confirm=true

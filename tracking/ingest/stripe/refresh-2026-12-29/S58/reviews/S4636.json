@@ -1,0 +1,505 @@
+{
+  "source/1/checks.json": {
+    "job": "S4636",
+    "stage": "source",
+    "raw_sha256": "d83ddf1811daa47e6b83011e62c55e6501c1625ac50062e358ce8917c34d19ae",
+    "result_sha256": "e2619449e32be3a7c3bdc519aa0abdbae5fe0fe071e70e9738b5e973283a0131",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4636",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-supported-countries-european-union.md",
+    "canonical_url": "https://docs.stripe.com/tax/supported-countries/european-union",
+    "raw_path": "raw/stripe-tax-supported-countries-european-union-2026-12-29.md",
+    "raw_sha256": "d83ddf1811daa47e6b83011e62c55e6501c1625ac50062e358ce8917c34d19ae",
+    "concept": "stripe-tax",
+    "source_baseline": "85cba92bf024448cc624193ee35b9acfe270b42bdcc39bee04b25cc7add9e0ed",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4636",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Tax in the European Union\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/supported-countries/european-union\"\nraw_files:\n  - \"stripe-tax-supported-countries-european-union-2026-12-29.md\"\n  - \"stripe-tax-supported-countries-european-union-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax in the European Union\n\nBusinesses selling to EU customers can use Stripe Tax to collect VAT after registering with the relevant authorities and adding their registrations in Dashboard Locations. The guide explains how to choose a registration scheme, determine VAT treatment and export completed transactions for filing.\n\n- The guide classifies a business as based outside the EU if its head office is outside the EU and it has no EU fixed establishment. Registration might be necessary from the first EU sale (L70–73).\n- For itemized or summarized exports, open Dashboard Tax and select **Quick actions** > **Export transactions**. Use **Select a location** for one country, including a country covered by OSS. File domestic returns in each registration country and a separate return for each OSS scheme in its registration country (L164–177).\n\n> [!warning] Contradiction\n> The November 7, 2026 physical goods guide used **less than 150 EUR** for IOSS (L43). The December 29, 2026 EU guide includes imported consignments worth **exactly 150 EUR** for sales to EU individuals (L66, L85, L144). The earlier discrepancy remains unresolved by this EU guide.\n\nNovember 7, 2026 directed readers to Locations for completed transaction reports and warned that non-EU businesses might need to register from their first EU sale (L70, L161). December 29, 2026 retains that warning, explicitly defines a non-EU business by its head office and absence of an EU fixed establishment, and directs readers to Dashboard Tax for itemized or summarized exports with a country filter that includes OSS countries (L70–73, L164–171). Domestic and OSS filing obligations remain the same (November L163–167, December L173–177).\n\nEvidence — [[raw/stripe-tax-supported-countries-european-union-2026-12-29|Tax in the European Union, December 29]] · Businesses based outside the EU, L68–89. Cross-border sales of goods from outside the EU to an EU country, L140–146. Report and file your taxes, L162–181.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how Stripe Tax calculated, collected and reported VAT across EU countries. It distinguished registration options for EU and non-EU sellers, explained how customer status and shipment arrangements affected calculations, and outlined marketplace liability and filing responsibilities.\n\n> [!warning] Contradiction\n> The November 7, 2026 [[source-stripe-tax-physical-goods|physical goods guide]] used **less than 150 EUR** for IOSS (L43). The [[source-stripe-tax-registering|registration guide]] (L228) and EU guide (L66, L82, L141) included consignments worth **exactly 150 EUR**. The captures disagree at the boundary.\n\n## Key takeaways and detail locators\n\n- The guide described calculation coverage across all EU countries, with rates and rules varying by country. Businesses registered with tax authorities before adding registrations in Dashboard Locations. Domestic thresholds and exemptions varied by country. For EU businesses, Stripe monitored registration obligations outside the home country (L9–29).\n- The small seller option applied to EU businesses with total EU sales below 10,000 EUR in a calendar year selling digital products or physical goods to individuals in other EU countries. It was available only for the head-office country. Selecting it applied origin-country VAT and replaced individual country monitoring with EU-wide threshold tracking (L33–45).\n- After exceeding the threshold, sellers had to collect destination-country VAT through individual country registrations or home-country Union One Stop Shop (OSS). In Stripe, they ended the small seller registration, added a new home-country domestic registration with **No** selected for small seller status, then added the other domestic or OSS registrations (L47–56).\n- EU sellers could use home-country Union OSS for goods or services sold to individuals. Non-EU sellers could face registration from their first EU sale and might need a representative for domestic registration. They could use Non-Union OSS in an EU country of their choice for services sold to EU individuals without a tax representative. Union OSS covered their physical goods already in one EU country and shipped to individuals in another (L58–60, L68–78, L84–86).\n- Import One Stop Shop (IOSS) covered physical goods imported from outside the EU for EU individuals in consignments worth at most 150 EUR. EU sellers registered in their home country. Non-EU sellers could choose an EU country and normally needed a local intermediary. VAT was charged at checkout with no VAT payable at the border. Stripe assumed goods bought together shipped together. Transactions over 150 EUR fell outside IOSS, with Customs charging customers taxes and duties at the border (L64–66, L80–82).\n- Calculation inputs included business, activity and customer locations, registrations added to Stripe, product tax code and customer VAT status. Same-country services used local rates. Digital services generally followed customer location, subject to the small seller exception. For intra-EU cross-border digital services, Stripe prioritized one address instead of comparing two non-conflicting pieces of evidence and retained all location evidence used on the Customer object (L90–103).\n- Stripe assumed immovable property and work on movable property were in the customer’s country. Admission followed the event or venue location. Remote services followed customer location for businesses and individuals outside the EU, and seller location for individuals in other EU countries. For `txcd_20030000` General - Services, seller location applied to individuals and customer location to businesses (L105–113).\n- For eligible services sold to VAT-registered businesses in another EU country, a European VAT number triggered reverse charge. Stripe calculated no tax, the buyer calculated and remitted VAT, and the seller’s invoice specified reverse charge instead of a tax amount. A domestic tax ID led to consumer treatment. A Dashboard or API customer override enforced reverse charge even without a tax ID and regardless of jurisdiction or other conditions (L115–119).\n- Stripe did not support domestic reverse charge or country-specific cross-border eligibility conditions. The guide described an assumption that all services sold to customers with a business tax ID qualified, alongside the more specific domestic-ID exception above (L119–125).\n- Domestic goods shipped within the seller’s and customer’s country used local rates. For intra-EU cross-border goods delivered by arrangement with the seller, individuals generally paid destination-country VAT unless the EU seller selected the small seller option. Sales to VAT-registered businesses were taxable in the seller’s country at a zero rate with a valid VAT ID. Without one, Stripe applied the rules for individuals (L127–135).\n- Stripe generally treated goods shipped into the EU as zero-rated exports unless the seller enabled cross-border tax calculation in registration settings. The guide associated collection with the seller acting as importer and described no EU VAT on the sale when goods were imported in the customer’s name. IOSS registration overrode the setting for qualifying packages up to 150 EUR. Stripe did not calculate separate import taxes or customs duties (L137–143).\n- Marketplace liability depended on involvement in sale terms, payments, ordering or delivery. Payment processing, advertising, listing or redirection alone was insufficient. Typical cases included digital services, goods held in the EU and sold by non-EU sellers to EU individuals, and imports for EU individuals in packages worth at most 150 EUR. Other arrangements could also create liability. Deemed resale applied only for VAT purposes and did not change commercial title transfer (L145–157).\n- Where a liable marketplace exclusively handled the sales, the guide described a customer-country registration exception for EU sellers of digital services or imported low-value goods. Its separate non-EU seller section covered digital services or goods sold exclusively through marketplaces responsible for collection (L31, L74).\n- Dashboard Locations provided completed tax transaction reports. Businesses filed domestic returns in each registration country and a separate return for each OSS scheme in its registration country. Union OSS sellers remitted VAT to their local authority for distribution. Stripe’s automated filing offer covered eligible businesses filing Irish Non-Union OSS VAT returns. Partner filing depended on supported locations (L60, L159–171).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-supported-countries-european-union-2026-12-29|December 29, 2026 · Tax in the European Union]]\n\n- [[raw/stripe-tax-supported-countries-european-union-2026-11-07|tax/supported-countries/european-union · 2026-11-07]]\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.\n\n- [[raw/stripe-tax-supported-countries-european-union-collect-tax-2026-11-07|tax/supported-countries/european-union/collect-tax · 2026-11-07]] — Stripe Tax country selector for tax calculation, collection, and reporting in the European Union\n  - Austria `?tax-jurisdiction-european-union=austria` (uncollected)\n  - Belgium `?tax-jurisdiction-european-union=belgium` (uncollected)\n  - Bulgaria `?tax-jurisdiction-european-union=bulgaria` (uncollected)\n  - Croatia `?tax-jurisdiction-european-union=croatia` (uncollected)\n  - Cyprus `?tax-jurisdiction-european-union=cyprus` (uncollected)\n  - Czechia `?tax-jurisdiction-european-union=czechia` (uncollected)\n  - Denmark `?tax-jurisdiction-european-union=denmark` (uncollected)\n  - Estonia `?tax-jurisdiction-european-union=estonia` (uncollected)\n  - Finland `?tax-jurisdiction-european-union=finland` (uncollected)\n  - France `?tax-jurisdiction-european-union=france` (uncollected)\n  - Germany `?tax-jurisdiction-european-union=germany` (uncollected)\n  - Greece `?tax-jurisdiction-european-union=greece` (uncollected)\n  - Hungary `?tax-jurisdiction-european-union=hungary` (uncollected)\n  - Ireland `?tax-jurisdiction-european-union=ireland` (uncollected)\n  - Italy `?tax-jurisdiction-european-union=italy` (uncollected)\n  - Latvia `?tax-jurisdiction-european-union=latvia` (uncollected)\n  - Lithuania `?tax-jurisdiction-european-union=lithuania` (uncollected)\n  - Luxembourg `?tax-jurisdiction-european-union=luxembourg` (uncollected)\n  - Malta `?tax-jurisdiction-european-union=malta` (uncollected)\n  - Netherlands `?tax-jurisdiction-european-union=netherlands` (uncollected)\n  - Poland `?tax-jurisdiction-european-union=poland` (uncollected)\n  - Portugal `?tax-jurisdiction-european-union=portugal` (uncollected)\n  - Romania `?tax-jurisdiction-european-union=romania` (uncollected)\n  - Slovakia `?tax-jurisdiction-european-union=slovakia` (uncollected)\n  - Slovenia `?tax-jurisdiction-european-union=slovenia` (uncollected)\n  - Spain `?tax-jurisdiction-european-union=spain` (uncollected)\n  - Sweden `?tax-jurisdiction-european-union=sweden` (uncollected)\n",
+    "quotes": [
+      {
+        "text": "You have no fixed establishment in the EU",
+        "location": "L73"
+      },
+      {
+        "text": "This applies regardless of your choice to calculate tax on cross-border sales of goods into the EU.",
+        "location": "L144"
+      },
+      {
+        "text": "To export transactions for one country, including a country in your One Stop Shop (OSS) registration, select that country in **Select a location**.",
+        "location": "L171"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4636-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-supported-countries-european-union#December 29, 2026 · Tax in the European Union|Tax in the European Union]] — December 2026 Stripe Tax guide to EU VAT registration, non-EU business criteria, country-specific transaction exports and OSS filing.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-supported-countries-european-union-2026-12-29.md",
+    "raw_sha256": "d83ddf1811daa47e6b83011e62c55e6501c1625ac50062e358ce8917c34d19ae",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4636",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The dated source, comparison, three exact quotes and reciprocal caption are grounded in the supplied captures. The source preserves the earlier IOSS boundary discrepancy. The second answer correctly distinguishes the newly documented non-EU criteria and export instructions from unchanged first-sale and filing guidance. The first answer overstates registration as a general instruction for businesses selling to EU customers. December L9, L17–31, L35–43 and L77 establish conditional obligations and exemptions. The local checks reported no findings.",
+    "required_changes": [
+      "Qualify the first answer’s opening instruction so businesses determine whether VAT registration is required before registering with the relevant authorities and adding registrations in Dashboard Locations. Preserve the exception for qualifying sales made exclusively through marketplaces responsible for collecting VAT, with the distinct EU and non-EU seller scopes at December L31 and L77."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4636-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:30:04+00:00",
+    "job": "S4636",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "87c3df8f13935c40395fd83e26b09fbba5ef93cbb9368652ac65219d8f0bf1a3",
+    "deadline": 165,
+    "bytes": 79086,
+    "thread_sha256": "cf543f269aa32d00c64c4762b12d3753fdde01aa52ea3198a7492ec8a2eff53f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26172,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 265,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T15:30:22+00:00",
+    "elapsed": 17.416502291103825,
+    "answer": "462ffce1275e20e0ff14c7795bab49cab1467dd02cef160032b0e1bd8860b96c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:30:04+00:00",
+    "job": "S4636",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "87c3df8f13935c40395fd83e26b09fbba5ef93cbb9368652ac65219d8f0bf1a3",
+    "deadline": 165,
+    "bytes": 79086,
+    "thread_sha256": "cf543f269aa32d00c64c4762b12d3753fdde01aa52ea3198a7492ec8a2eff53f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26172,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 265,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T15:30:22+00:00",
+    "elapsed": 17.416502291103825,
+    "answer": "462ffce1275e20e0ff14c7795bab49cab1467dd02cef160032b0e1bd8860b96c"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4636",
+    "attempt": 1,
+    "at": "2026-12-29T15:30:22+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "8193415ed7c2c9875c5746ada2c219492601b9097d3104ee8dd1b4c41700b3f2",
+    "review": "462ffce1275e20e0ff14c7795bab49cab1467dd02cef160032b0e1bd8860b96c",
+    "reason": "Topic clear. The dated source, comparison, three exact quotes and reciprocal caption are grounded in the supplied captures. The source preserves the earlier IOSS boundary discrepancy. The second answer correctly distinguishes the newly documented non-EU criteria and export instructions from unchanged first-sale and filing guidance. The first answer overstates registration as a general instruction for businesses selling to EU customers. December L9, L17–31, L35–43 and L77 establish conditional obligations and exemptions. The local checks reported no findings.",
+    "decisions": [
+      "Qualify the first answer’s opening instruction so businesses determine whether VAT registration is required before registering with the relevant authorities and adding registrations in Dashboard Locations. Preserve the exception for qualifying sales made exclusively through marketplaces responsible for collecting VAT, with the distinct EU and non-EU seller scopes at December L31 and L77."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 73,
+        "text": "You have no fixed establishment in the EU"
+      },
+      {
+        "line": 144,
+        "text": "This applies regardless of your choice to calculate tax on cross-border sales of goods into the EU."
+      },
+      {
+        "line": 171,
+        "text": "To export transactions for one country, including a country in your One Stop Shop (OSS) registration, select that country in **Select a location**."
+      }
+    ],
+    "summary": "Businesses selling to EU customers can use Stripe Tax to collect VAT after registering with the relevant authorities and adding their registrations in Dashboard Locations. The guide explains how to choose a registration scheme, determine VAT treatment and export completed transactions for filing.",
+    "details": "- The guide classifies a business as based outside the EU if its head office is outside the EU and it has no EU fixed establishment. Registration might be necessary from the first EU sale (L70–73).\n- For itemized or summarized exports, open Dashboard Tax and select **Quick actions** > **Export transactions**. Use **Select a location** for one country, including a country covered by OSS. File domestic returns in each registration country and a separate return for each OSS scheme in its registration country (L164–177).\n\n> [!warning] Contradiction\n> The November 7, 2026 physical goods guide used **less than 150 EUR** for IOSS (L43). The December 29, 2026 EU guide includes imported consignments worth **exactly 150 EUR** for sales to EU individuals (L66, L85, L144). The earlier discrepancy remains unresolved by this EU guide.",
+    "change": "November 7, 2026 directed readers to Locations for completed transaction reports and warned that non-EU businesses might need to register from their first EU sale (L70, L161). December 29, 2026 retains that warning, explicitly defines a non-EU business by its head office and absence of an EU fixed establishment, and directs readers to Dashboard Tax for itemized or summarized exports with a country filter that includes OSS countries (L70–73, L164–171). Domestic and OSS filing obligations remain the same (November L163–167, December L173–177).",
+    "locator": "Businesses based outside the EU, L68–89. Cross-border sales of goods from outside the EU to an EU country, L140–146. Report and file your taxes, L162–181.",
+    "caption": "December 2026 Stripe Tax guide to EU VAT registration, non-EU business criteria, country-specific transaction exports and OSS filing.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide directs businesses selling to EU customers to register with the relevant tax authorities, then add registrations in Dashboard Locations to start collecting VAT. Domestic thresholds vary by country. A business with its head office outside the EU and no EU fixed establishment might need to register from its first EU sale (L17–29, L70–73). For sales to EU individuals, non-EU businesses can use Non-Union OSS for services, Union OSS for goods already in one EU country and shipped to another, or IOSS for imported consignments worth at most 150 EUR, normally through a local intermediary (L79–89). Export completed transactions through Dashboard Tax > **Quick actions** > **Export transactions**, select a country if needed, and file domestic returns by registration country or separate OSS returns by scheme (L164–177).",
+      "On November 7, 2026, the guide warned that non-EU businesses might need to register from their first EU sale and directed readers to Locations for completed transaction reports (L70, L161). On December 29, 2026, it retained the first-sale warning and explicitly required both an outside-EU head office and no EU fixed establishment for that classification (L70–73). It now directs readers to Dashboard Tax > **Quick actions** > **Export transactions** for itemized or summarized exports and explains how to select one country, including an OSS country (L164–171). Both captures require domestic returns in each registration country and separate returns for each OSS scheme in its registration country (November 7 L163–167, December 29 L173–177)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:29:35+00:00",
+    "job": "S4636",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3679475cc86697bd1a5a15d3951469d590fcf897e546a2839ce4308e05ca8eb5",
+    "deadline": 165,
+    "bytes": 71831,
+    "thread_sha256": "5a1bb5c85effb1a42fb67d61473fc92ed8736ae3db61192358d5efeafd3e740f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24358,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 864,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:04+00:00",
+    "elapsed": 29.0822255841922,
+    "answer": "8bdd8e8a12d435dc40499b44fbdf28f17d1e3c52aac916c3bcc1c4ebddd49200"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:29:35+00:00",
+    "job": "S4636",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3679475cc86697bd1a5a15d3951469d590fcf897e546a2839ce4308e05ca8eb5",
+    "deadline": 165,
+    "bytes": 71831,
+    "thread_sha256": "5a1bb5c85effb1a42fb67d61473fc92ed8736ae3db61192358d5efeafd3e740f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24358,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 864,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:04+00:00",
+    "elapsed": 29.0822255841922,
+    "answer": "8bdd8e8a12d435dc40499b44fbdf28f17d1e3c52aac916c3bcc1c4ebddd49200"
+  },
+  "source/2/checks.json": {
+    "job": "S4636",
+    "stage": "source",
+    "raw_sha256": "d83ddf1811daa47e6b83011e62c55e6501c1625ac50062e358ce8917c34d19ae",
+    "result_sha256": "03f3e297c514580ae458741e61ef76bb176d3678813db7d68d1898a21e2f1689",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4636",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-tax-supported-countries-european-union.md",
+    "canonical_url": "https://docs.stripe.com/tax/supported-countries/european-union",
+    "raw_path": "raw/stripe-tax-supported-countries-european-union-2026-12-29.md",
+    "raw_sha256": "d83ddf1811daa47e6b83011e62c55e6501c1625ac50062e358ce8917c34d19ae",
+    "concept": "stripe-tax",
+    "source_baseline": "85cba92bf024448cc624193ee35b9acfe270b42bdcc39bee04b25cc7add9e0ed",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4636",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Tax in the European Union\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/supported-countries/european-union\"\nraw_files:\n  - \"stripe-tax-supported-countries-european-union-2026-12-29.md\"\n  - \"stripe-tax-supported-countries-european-union-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax in the European Union\n\nBusinesses selling to EU customers should determine whether VAT registration is required. Where registration is necessary, register with the relevant authorities and add the registrations in Dashboard Locations to start collecting VAT through Stripe Tax.\n\n- The guide classifies a business as based outside the EU if its head office is outside the EU and it has no EU fixed establishment. Registration might be necessary from the first EU sale (L70–73).\n- For itemized or summarized exports, open Dashboard Tax and select **Quick actions** > **Export transactions**. Use **Select a location** for one country, including a country covered by OSS. File domestic returns in each registration country and a separate return for each OSS scheme in its registration country (L164–177).\n\n> [!warning] Contradiction\n> The November 7, 2026 physical goods guide used **less than 150 EUR** for IOSS (L43). The December 29, 2026 EU guide includes imported consignments worth **exactly 150 EUR** for sales to EU individuals (L66, L85, L144). The earlier discrepancy remains unresolved by this EU guide.\n\nNovember 7, 2026 directed readers to Locations for completed transaction reports and warned that non-EU businesses might need to register from their first EU sale (L70, L161). December 29, 2026 retains that warning, explicitly defines a non-EU business by its head office and absence of an EU fixed establishment, and directs readers to Dashboard Tax for itemized or summarized exports with a country filter that includes OSS countries (L70–73, L164–171). Domestic and OSS filing obligations remain the same (November L163–167, December L173–177).\n\nEvidence — [[raw/stripe-tax-supported-countries-european-union-2026-12-29|Tax in the European Union, December 29]] · When and how to register, L15–19. Businesses based in the EU, L21–66. Businesses based outside the EU, L68–89. Cross-border sales of goods from outside the EU to an EU country, L140–146. Report and file your taxes, L162–181.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how Stripe Tax calculated, collected and reported VAT across EU countries. It distinguished registration options for EU and non-EU sellers, explained how customer status and shipment arrangements affected calculations, and outlined marketplace liability and filing responsibilities.\n\n> [!warning] Contradiction\n> The November 7, 2026 [[source-stripe-tax-physical-goods|physical goods guide]] used **less than 150 EUR** for IOSS (L43). The [[source-stripe-tax-registering|registration guide]] (L228) and EU guide (L66, L82, L141) included consignments worth **exactly 150 EUR**. The captures disagree at the boundary.\n\n## Key takeaways and detail locators\n\n- The guide described calculation coverage across all EU countries, with rates and rules varying by country. Businesses registered with tax authorities before adding registrations in Dashboard Locations. Domestic thresholds and exemptions varied by country. For EU businesses, Stripe monitored registration obligations outside the home country (L9–29).\n- The small seller option applied to EU businesses with total EU sales below 10,000 EUR in a calendar year selling digital products or physical goods to individuals in other EU countries. It was available only for the head-office country. Selecting it applied origin-country VAT and replaced individual country monitoring with EU-wide threshold tracking (L33–45).\n- After exceeding the threshold, sellers had to collect destination-country VAT through individual country registrations or home-country Union One Stop Shop (OSS). In Stripe, they ended the small seller registration, added a new home-country domestic registration with **No** selected for small seller status, then added the other domestic or OSS registrations (L47–56).\n- EU sellers could use home-country Union OSS for goods or services sold to individuals. Non-EU sellers could face registration from their first EU sale and might need a representative for domestic registration. They could use Non-Union OSS in an EU country of their choice for services sold to EU individuals without a tax representative. Union OSS covered their physical goods already in one EU country and shipped to individuals in another (L58–60, L68–78, L84–86).\n- Import One Stop Shop (IOSS) covered physical goods imported from outside the EU for EU individuals in consignments worth at most 150 EUR. EU sellers registered in their home country. Non-EU sellers could choose an EU country and normally needed a local intermediary. VAT was charged at checkout with no VAT payable at the border. Stripe assumed goods bought together shipped together. Transactions over 150 EUR fell outside IOSS, with Customs charging customers taxes and duties at the border (L64–66, L80–82).\n- Calculation inputs included business, activity and customer locations, registrations added to Stripe, product tax code and customer VAT status. Same-country services used local rates. Digital services generally followed customer location, subject to the small seller exception. For intra-EU cross-border digital services, Stripe prioritized one address instead of comparing two non-conflicting pieces of evidence and retained all location evidence used on the Customer object (L90–103).\n- Stripe assumed immovable property and work on movable property were in the customer’s country. Admission followed the event or venue location. Remote services followed customer location for businesses and individuals outside the EU, and seller location for individuals in other EU countries. For `txcd_20030000` General - Services, seller location applied to individuals and customer location to businesses (L105–113).\n- For eligible services sold to VAT-registered businesses in another EU country, a European VAT number triggered reverse charge. Stripe calculated no tax, the buyer calculated and remitted VAT, and the seller’s invoice specified reverse charge instead of a tax amount. A domestic tax ID led to consumer treatment. A Dashboard or API customer override enforced reverse charge even without a tax ID and regardless of jurisdiction or other conditions (L115–119).\n- Stripe did not support domestic reverse charge or country-specific cross-border eligibility conditions. The guide described an assumption that all services sold to customers with a business tax ID qualified, alongside the more specific domestic-ID exception above (L119–125).\n- Domestic goods shipped within the seller’s and customer’s country used local rates. For intra-EU cross-border goods delivered by arrangement with the seller, individuals generally paid destination-country VAT unless the EU seller selected the small seller option. Sales to VAT-registered businesses were taxable in the seller’s country at a zero rate with a valid VAT ID. Without one, Stripe applied the rules for individuals (L127–135).\n- Stripe generally treated goods shipped into the EU as zero-rated exports unless the seller enabled cross-border tax calculation in registration settings. The guide associated collection with the seller acting as importer and described no EU VAT on the sale when goods were imported in the customer’s name. IOSS registration overrode the setting for qualifying packages up to 150 EUR. Stripe did not calculate separate import taxes or customs duties (L137–143).\n- Marketplace liability depended on involvement in sale terms, payments, ordering or delivery. Payment processing, advertising, listing or redirection alone was insufficient. Typical cases included digital services, goods held in the EU and sold by non-EU sellers to EU individuals, and imports for EU individuals in packages worth at most 150 EUR. Other arrangements could also create liability. Deemed resale applied only for VAT purposes and did not change commercial title transfer (L145–157).\n- Where a liable marketplace exclusively handled the sales, the guide described a customer-country registration exception for EU sellers of digital services or imported low-value goods. Its separate non-EU seller section covered digital services or goods sold exclusively through marketplaces responsible for collection (L31, L74).\n- Dashboard Locations provided completed tax transaction reports. Businesses filed domestic returns in each registration country and a separate return for each OSS scheme in its registration country. Union OSS sellers remitted VAT to their local authority for distribution. Stripe’s automated filing offer covered eligible businesses filing Irish Non-Union OSS VAT returns. Partner filing depended on supported locations (L60, L159–171).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-supported-countries-european-union-2026-12-29|December 29, 2026 · Tax in the European Union]]\n\n- [[raw/stripe-tax-supported-countries-european-union-2026-11-07|tax/supported-countries/european-union · 2026-11-07]]\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.\n\n- [[raw/stripe-tax-supported-countries-european-union-collect-tax-2026-11-07|tax/supported-countries/european-union/collect-tax · 2026-11-07]] — Stripe Tax country selector for tax calculation, collection, and reporting in the European Union\n  - Austria `?tax-jurisdiction-european-union=austria` (uncollected)\n  - Belgium `?tax-jurisdiction-european-union=belgium` (uncollected)\n  - Bulgaria `?tax-jurisdiction-european-union=bulgaria` (uncollected)\n  - Croatia `?tax-jurisdiction-european-union=croatia` (uncollected)\n  - Cyprus `?tax-jurisdiction-european-union=cyprus` (uncollected)\n  - Czechia `?tax-jurisdiction-european-union=czechia` (uncollected)\n  - Denmark `?tax-jurisdiction-european-union=denmark` (uncollected)\n  - Estonia `?tax-jurisdiction-european-union=estonia` (uncollected)\n  - Finland `?tax-jurisdiction-european-union=finland` (uncollected)\n  - France `?tax-jurisdiction-european-union=france` (uncollected)\n  - Germany `?tax-jurisdiction-european-union=germany` (uncollected)\n  - Greece `?tax-jurisdiction-european-union=greece` (uncollected)\n  - Hungary `?tax-jurisdiction-european-union=hungary` (uncollected)\n  - Ireland `?tax-jurisdiction-european-union=ireland` (uncollected)\n  - Italy `?tax-jurisdiction-european-union=italy` (uncollected)\n  - Latvia `?tax-jurisdiction-european-union=latvia` (uncollected)\n  - Lithuania `?tax-jurisdiction-european-union=lithuania` (uncollected)\n  - Luxembourg `?tax-jurisdiction-european-union=luxembourg` (uncollected)\n  - Malta `?tax-jurisdiction-european-union=malta` (uncollected)\n  - Netherlands `?tax-jurisdiction-european-union=netherlands` (uncollected)\n  - Poland `?tax-jurisdiction-european-union=poland` (uncollected)\n  - Portugal `?tax-jurisdiction-european-union=portugal` (uncollected)\n  - Romania `?tax-jurisdiction-european-union=romania` (uncollected)\n  - Slovakia `?tax-jurisdiction-european-union=slovakia` (uncollected)\n  - Slovenia `?tax-jurisdiction-european-union=slovenia` (uncollected)\n  - Spain `?tax-jurisdiction-european-union=spain` (uncollected)\n  - Sweden `?tax-jurisdiction-european-union=sweden` (uncollected)\n",
+    "quotes": [
+      {
+        "text": "You have no fixed establishment in the EU",
+        "location": "L73"
+      },
+      {
+        "text": "This applies regardless of your choice to calculate tax on cross-border sales of goods into the EU.",
+        "location": "L144"
+      },
+      {
+        "text": "To export transactions for one country, including a country in your One Stop Shop (OSS) registration, select that country in **Select a location**.",
+        "location": "L171"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4636-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-supported-countries-european-union#December 29, 2026 · Tax in the European Union|Tax in the European Union]] — December 2026 Stripe Tax guide to EU VAT registration, non-EU business criteria, country-specific transaction exports and OSS filing.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-supported-countries-european-union-2026-12-29.md",
+    "raw_sha256": "d83ddf1811daa47e6b83011e62c55e6501c1625ac50062e358ce8917c34d19ae",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4636",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing dated IOSS warning remains accurate. Both EU captures include exactly 150 EUR (November L66, L82, L141 and December L66, L85, L144). The source and both answers correctly distinguish the newly explicit non-EU business criteria and revised export instructions from the retained first-sale warning and filing obligations. The registration sequence, marketplace exceptions, small seller threshold and OSS options are grounded in the supplied evidence. All three quotes match their current locators. The reciprocal caption accurately identifies the guide and its scope. No material issues emerged from the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4636-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T15:30:51+00:00",
+    "job": "S4636",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f52301fc90b0353cd1030c42d92eeb19aad205921c367496dcd1bc1c264785ad",
+    "deadline": 165,
+    "bytes": 79659,
+    "thread_sha256": "72e95203bcfe1773c374586f333889296cbe7de0c9067ee180d6a0536ce56d48",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26282,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 218,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T15:31:08+00:00",
+    "elapsed": 16.832379250088707,
+    "answer": "e1449c69d1f2a3c7a404582fc7d56c08ebbd9c214ad257658b5a81537fa704e7"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T15:30:51+00:00",
+    "job": "S4636",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "f52301fc90b0353cd1030c42d92eeb19aad205921c367496dcd1bc1c264785ad",
+    "deadline": 165,
+    "bytes": 79659,
+    "thread_sha256": "72e95203bcfe1773c374586f333889296cbe7de0c9067ee180d6a0536ce56d48",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26282,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 218,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T15:31:08+00:00",
+    "elapsed": 16.832379250088707,
+    "answer": "e1449c69d1f2a3c7a404582fc7d56c08ebbd9c214ad257658b5a81537fa704e7"
+  },
+  "source/2/topic-review.json": {
+    "job": "S4636",
+    "attempt": 2,
+    "at": "2026-12-29T15:31:08+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "8193415ed7c2c9875c5746ada2c219492601b9097d3104ee8dd1b4c41700b3f2",
+    "review": "e1449c69d1f2a3c7a404582fc7d56c08ebbd9c214ad257658b5a81537fa704e7",
+    "reason": "Topic clear. The existing dated IOSS warning remains accurate. Both EU captures include exactly 150 EUR (November L66, L82, L141 and December L66, L85, L144). The source and both answers correctly distinguish the newly explicit non-EU business criteria and revised export instructions from the retained first-sale warning and filing obligations. The registration sequence, marketplace exceptions, small seller threshold and OSS options are grounded in the supplied evidence. All three quotes match their current locators. The reciprocal caption accurately identifies the guide and its scope. No material issues emerged from the independent review or local checks.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 73,
+        "text": "You have no fixed establishment in the EU"
+      },
+      {
+        "line": 144,
+        "text": "This applies regardless of your choice to calculate tax on cross-border sales of goods into the EU."
+      },
+      {
+        "line": 171,
+        "text": "To export transactions for one country, including a country in your One Stop Shop (OSS) registration, select that country in **Select a location**."
+      }
+    ],
+    "summary": "Businesses selling to EU customers should determine whether VAT registration is required. Where registration is necessary, register with the relevant authorities and add the registrations in Dashboard Locations to start collecting VAT through Stripe Tax.",
+    "details": "- The guide classifies a business as based outside the EU if its head office is outside the EU and it has no EU fixed establishment. Registration might be necessary from the first EU sale (L70–73).\n- For itemized or summarized exports, open Dashboard Tax and select **Quick actions** > **Export transactions**. Use **Select a location** for one country, including a country covered by OSS. File domestic returns in each registration country and a separate return for each OSS scheme in its registration country (L164–177).\n\n> [!warning] Contradiction\n> The November 7, 2026 physical goods guide used **less than 150 EUR** for IOSS (L43). The December 29, 2026 EU guide includes imported consignments worth **exactly 150 EUR** for sales to EU individuals (L66, L85, L144). The earlier discrepancy remains unresolved by this EU guide.",
+    "change": "November 7, 2026 directed readers to Locations for completed transaction reports and warned that non-EU businesses might need to register from their first EU sale (L70, L161). December 29, 2026 retains that warning, explicitly defines a non-EU business by its head office and absence of an EU fixed establishment, and directs readers to Dashboard Tax for itemized or summarized exports with a country filter that includes OSS countries (L70–73, L164–171). Domestic and OSS filing obligations remain the same (November L163–167, December L173–177).",
+    "locator": "When and how to register, L15–19. Businesses based in the EU, L21–66. Businesses based outside the EU, L68–89. Cross-border sales of goods from outside the EU to an EU country, L140–146. Report and file your taxes, L162–181.",
+    "caption": "December 2026 Stripe Tax guide to EU VAT registration, non-EU business criteria, country-specific transaction exports and OSS filing.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide directs sellers to determine whether VAT registration is required under the applicable country rules and exemptions. Where required, register with the authorities, then add registrations in Dashboard Locations to start collecting VAT (L9–29). For sales exclusively through marketplaces responsible for collecting VAT, EU sellers of digital services or imported low-value goods need no customer-country registration, while non-EU sellers of digital services or goods need no VAT registration for those sales (L31, L77). EU sellers with total EU sales below 10,000 EUR in a calendar year who sell digital products or physical goods to individuals in other EU countries can use the small seller option and apply origin-country VAT (L35–45). Businesses with a head office outside the EU and no EU fixed establishment might need to register from their first EU sale (L70–73). For sales to EU individuals, these businesses can use Non-Union OSS for services, Union OSS for goods already in one EU country and shipped to another, or IOSS for imported consignments worth at most 150 EUR, normally through a local intermediary (L79–89). Export completed transactions through Dashboard Tax > **Quick actions** > **Export transactions**. File domestic returns in each registration country and separate returns for each OSS scheme in its registration country (L164–177).",
+      "On November 7, 2026, the guide warned that non-EU businesses might need to register from their first EU sale and directed readers to Locations for completed transaction reports (L70, L161). On December 29, 2026, it retained the first-sale warning and explicitly specified both an outside-EU head office and no EU fixed establishment for that classification (L70–73). It now directs readers to Dashboard Tax > **Quick actions** > **Export transactions** for itemized or summarized exports and explains how to select one country, including an OSS country (L164–171). Both captures require domestic returns in each registration country and separate returns for each OSS scheme in its registration country (November 7 L163–167, December 29 L173–177)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T15:30:22+00:00",
+    "job": "S4636",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "90d6ba987504ae87e39a77182bc59e38ba164f3092351d19e77dc36b562a7726",
+    "deadline": 165,
+    "bytes": 77352,
+    "thread_sha256": "b0aeafad0a03d527d4eba94c2b22adde5e6ecce22aa7e316f0c052776abf1a7d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25532,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1033,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:51+00:00",
+    "elapsed": 29.144029167015105,
+    "answer": "215cfa88833057cde420e928f65ccc6cb42f2503ceb09e20eac288b261f96d5d"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T15:30:22+00:00",
+    "job": "S4636",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "90d6ba987504ae87e39a77182bc59e38ba164f3092351d19e77dc36b562a7726",
+    "deadline": 165,
+    "bytes": 77352,
+    "thread_sha256": "b0aeafad0a03d527d4eba94c2b22adde5e6ecce22aa7e316f0c052776abf1a7d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25532,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1033,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:51+00:00",
+    "elapsed": 29.144029167015105,
+    "answer": "215cfa88833057cde420e928f65ccc6cb42f2503ceb09e20eac288b261f96d5d"
+  },
+  "source/approved.json": {
+    "job": "S4636",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4636",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Tax in the European Union\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/supported-countries/european-union\"\nraw_files:\n  - \"stripe-tax-supported-countries-european-union-2026-12-29.md\"\n  - \"stripe-tax-supported-countries-european-union-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Tax in the European Union\n\nBusinesses selling to EU customers should determine whether VAT registration is required. Where registration is necessary, register with the relevant authorities and add the registrations in Dashboard Locations to start collecting VAT through Stripe Tax.\n\n- The guide classifies a business as based outside the EU if its head office is outside the EU and it has no EU fixed establishment. Registration might be necessary from the first EU sale (L70–73).\n- For itemized or summarized exports, open Dashboard Tax and select **Quick actions** > **Export transactions**. Use **Select a location** for one country, including a country covered by OSS. File domestic returns in each registration country and a separate return for each OSS scheme in its registration country (L164–177).\n\n> [!warning] Contradiction\n> The November 7, 2026 physical goods guide used **less than 150 EUR** for IOSS (L43). The December 29, 2026 EU guide includes imported consignments worth **exactly 150 EUR** for sales to EU individuals (L66, L85, L144). The earlier discrepancy remains unresolved by this EU guide.\n\nNovember 7, 2026 directed readers to Locations for completed transaction reports and warned that non-EU businesses might need to register from their first EU sale (L70, L161). December 29, 2026 retains that warning, explicitly defines a non-EU business by its head office and absence of an EU fixed establishment, and directs readers to Dashboard Tax for itemized or summarized exports with a country filter that includes OSS countries (L70–73, L164–171). Domestic and OSS filing obligations remain the same (November L163–167, December L173–177).\n\nEvidence — [[raw/stripe-tax-supported-countries-european-union-2026-12-29|Tax in the European Union, December 29]] · When and how to register, L15–19. Businesses based in the EU, L21–66. Businesses based outside the EU, L68–89. Cross-border sales of goods from outside the EU to an EU country, L140–146. Report and file your taxes, L162–181.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how Stripe Tax calculated, collected and reported VAT across EU countries. It distinguished registration options for EU and non-EU sellers, explained how customer status and shipment arrangements affected calculations, and outlined marketplace liability and filing responsibilities.\n\n> [!warning] Contradiction\n> The November 7, 2026 [[source-stripe-tax-physical-goods|physical goods guide]] used **less than 150 EUR** for IOSS (L43). The [[source-stripe-tax-registering|registration guide]] (L228) and EU guide (L66, L82, L141) included consignments worth **exactly 150 EUR**. The captures disagree at the boundary.\n\n## Key takeaways and detail locators\n\n- The guide described calculation coverage across all EU countries, with rates and rules varying by country. Businesses registered with tax authorities before adding registrations in Dashboard Locations. Domestic thresholds and exemptions varied by country. For EU businesses, Stripe monitored registration obligations outside the home country (L9–29).\n- The small seller option applied to EU businesses with total EU sales below 10,000 EUR in a calendar year selling digital products or physical goods to individuals in other EU countries. It was available only for the head-office country. Selecting it applied origin-country VAT and replaced individual country monitoring with EU-wide threshold tracking (L33–45).\n- After exceeding the threshold, sellers had to collect destination-country VAT through individual country registrations or home-country Union One Stop Shop (OSS). In Stripe, they ended the small seller registration, added a new home-country domestic registration with **No** selected for small seller status, then added the other domestic or OSS registrations (L47–56).\n- EU sellers could use home-country Union OSS for goods or services sold to individuals. Non-EU sellers could face registration from their first EU sale and might need a representative for domestic registration. They could use Non-Union OSS in an EU country of their choice for services sold to EU individuals without a tax representative. Union OSS covered their physical goods already in one EU country and shipped to individuals in another (L58–60, L68–78, L84–86).\n- Import One Stop Shop (IOSS) covered physical goods imported from outside the EU for EU individuals in consignments worth at most 150 EUR. EU sellers registered in their home country. Non-EU sellers could choose an EU country and normally needed a local intermediary. VAT was charged at checkout with no VAT payable at the border. Stripe assumed goods bought together shipped together. Transactions over 150 EUR fell outside IOSS, with Customs charging customers taxes and duties at the border (L64–66, L80–82).\n- Calculation inputs included business, activity and customer locations, registrations added to Stripe, product tax code and customer VAT status. Same-country services used local rates. Digital services generally followed customer location, subject to the small seller exception. For intra-EU cross-border digital services, Stripe prioritized one address instead of comparing two non-conflicting pieces of evidence and retained all location evidence used on the Customer object (L90–103).\n- Stripe assumed immovable property and work on movable property were in the customer’s country. Admission followed the event or venue location. Remote services followed customer location for businesses and individuals outside the EU, and seller location for individuals in other EU countries. For `txcd_20030000` General - Services, seller location applied to individuals and customer location to businesses (L105–113).\n- For eligible services sold to VAT-registered businesses in another EU country, a European VAT number triggered reverse charge. Stripe calculated no tax, the buyer calculated and remitted VAT, and the seller’s invoice specified reverse charge instead of a tax amount. A domestic tax ID led to consumer treatment. A Dashboard or API customer override enforced reverse charge even without a tax ID and regardless of jurisdiction or other conditions (L115–119).\n- Stripe did not support domestic reverse charge or country-specific cross-border eligibility conditions. The guide described an assumption that all services sold to customers with a business tax ID qualified, alongside the more specific domestic-ID exception above (L119–125).\n- Domestic goods shipped within the seller’s and customer’s country used local rates. For intra-EU cross-border goods delivered by arrangement with the seller, individuals generally paid destination-country VAT unless the EU seller selected the small seller option. Sales to VAT-registered businesses were taxable in the seller’s country at a zero rate with a valid VAT ID. Without one, Stripe applied the rules for individuals (L127–135).\n- Stripe generally treated goods shipped into the EU as zero-rated exports unless the seller enabled cross-border tax calculation in registration settings. The guide associated collection with the seller acting as importer and described no EU VAT on the sale when goods were imported in the customer’s name. IOSS registration overrode the setting for qualifying packages up to 150 EUR. Stripe did not calculate separate import taxes or customs duties (L137–143).\n- Marketplace liability depended on involvement in sale terms, payments, ordering or delivery. Payment processing, advertising, listing or redirection alone was insufficient. Typical cases included digital services, goods held in the EU and sold by non-EU sellers to EU individuals, and imports for EU individuals in packages worth at most 150 EUR. Other arrangements could also create liability. Deemed resale applied only for VAT purposes and did not change commercial title transfer (L145–157).\n- Where a liable marketplace exclusively handled the sales, the guide described a customer-country registration exception for EU sellers of digital services or imported low-value goods. Its separate non-EU seller section covered digital services or goods sold exclusively through marketplaces responsible for collection (L31, L74).\n- Dashboard Locations provided completed tax transaction reports. Businesses filed domestic returns in each registration country and a separate return for each OSS scheme in its registration country. Union OSS sellers remitted VAT to their local authority for distribution. Stripe’s automated filing offer covered eligible businesses filing Irish Non-Union OSS VAT returns. Partner filing depended on supported locations (L60, L159–171).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-supported-countries-european-union-2026-12-29|December 29, 2026 · Tax in the European Union]]\n\n- [[raw/stripe-tax-supported-countries-european-union-2026-11-07|tax/supported-countries/european-union · 2026-11-07]]\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.\n\n- [[raw/stripe-tax-supported-countries-european-union-collect-tax-2026-11-07|tax/supported-countries/european-union/collect-tax · 2026-11-07]] — Stripe Tax country selector for tax calculation, collection, and reporting in the European Union\n  - Austria `?tax-jurisdiction-european-union=austria` (uncollected)\n  - Belgium `?tax-jurisdiction-european-union=belgium` (uncollected)\n  - Bulgaria `?tax-jurisdiction-european-union=bulgaria` (uncollected)\n  - Croatia `?tax-jurisdiction-european-union=croatia` (uncollected)\n  - Cyprus `?tax-jurisdiction-european-union=cyprus` (uncollected)\n  - Czechia `?tax-jurisdiction-european-union=czechia` (uncollected)\n  - Denmark `?tax-jurisdiction-european-union=denmark` (uncollected)\n  - Estonia `?tax-jurisdiction-european-union=estonia` (uncollected)\n  - Finland `?tax-jurisdiction-european-union=finland` (uncollected)\n  - France `?tax-jurisdiction-european-union=france` (uncollected)\n  - Germany `?tax-jurisdiction-european-union=germany` (uncollected)\n  - Greece `?tax-jurisdiction-european-union=greece` (uncollected)\n  - Hungary `?tax-jurisdiction-european-union=hungary` (uncollected)\n  - Ireland `?tax-jurisdiction-european-union=ireland` (uncollected)\n  - Italy `?tax-jurisdiction-european-union=italy` (uncollected)\n  - Latvia `?tax-jurisdiction-european-union=latvia` (uncollected)\n  - Lithuania `?tax-jurisdiction-european-union=lithuania` (uncollected)\n  - Luxembourg `?tax-jurisdiction-european-union=luxembourg` (uncollected)\n  - Malta `?tax-jurisdiction-european-union=malta` (uncollected)\n  - Netherlands `?tax-jurisdiction-european-union=netherlands` (uncollected)\n  - Poland `?tax-jurisdiction-european-union=poland` (uncollected)\n  - Portugal `?tax-jurisdiction-european-union=portugal` (uncollected)\n  - Romania `?tax-jurisdiction-european-union=romania` (uncollected)\n  - Slovakia `?tax-jurisdiction-european-union=slovakia` (uncollected)\n  - Slovenia `?tax-jurisdiction-european-union=slovenia` (uncollected)\n  - Spain `?tax-jurisdiction-european-union=spain` (uncollected)\n  - Sweden `?tax-jurisdiction-european-union=sweden` (uncollected)\n",
+      "quotes": [
+        {
+          "text": "You have no fixed establishment in the EU",
+          "location": "L73"
+        },
+        {
+          "text": "This applies regardless of your choice to calculate tax on cross-border sales of goods into the EU.",
+          "location": "L144"
+        },
+        {
+          "text": "To export transactions for one country, including a country in your One Stop Shop (OSS) registration, select that country in **Select a location**.",
+          "location": "L171"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4636-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-supported-countries-european-union#December 29, 2026 · Tax in the European Union|Tax in the European Union]] — December 2026 Stripe Tax guide to EU VAT registration, non-EU business criteria, country-specific transaction exports and OSS filing.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-supported-countries-european-union-2026-12-29.md",
+      "raw_sha256": "d83ddf1811daa47e6b83011e62c55e6501c1625ac50062e358ce8917c34d19ae",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 73,
+          "text": "You have no fixed establishment in the EU"
+        },
+        {
+          "line": 144,
+          "text": "This applies regardless of your choice to calculate tax on cross-border sales of goods into the EU."
+        },
+        {
+          "line": 171,
+          "text": "To export transactions for one country, including a country in your One Stop Shop (OSS) registration, select that country in **Select a location**."
+        }
+      ],
+      "summary": "Businesses selling to EU customers should determine whether VAT registration is required. Where registration is necessary, register with the relevant authorities and add the registrations in Dashboard Locations to start collecting VAT through Stripe Tax.",
+      "details": "- The guide classifies a business as based outside the EU if its head office is outside the EU and it has no EU fixed establishment. Registration might be necessary from the first EU sale (L70–73).\n- For itemized or summarized exports, open Dashboard Tax and select **Quick actions** > **Export transactions**. Use **Select a location** for one country, including a country covered by OSS. File domestic returns in each registration country and a separate return for each OSS scheme in its registration country (L164–177).\n\n> [!warning] Contradiction\n> The November 7, 2026 physical goods guide used **less than 150 EUR** for IOSS (L43). The December 29, 2026 EU guide includes imported consignments worth **exactly 150 EUR** for sales to EU individuals (L66, L85, L144). The earlier discrepancy remains unresolved by this EU guide.",
+      "change": "November 7, 2026 directed readers to Locations for completed transaction reports and warned that non-EU businesses might need to register from their first EU sale (L70, L161). December 29, 2026 retains that warning, explicitly defines a non-EU business by its head office and absence of an EU fixed establishment, and directs readers to Dashboard Tax for itemized or summarized exports with a country filter that includes OSS countries (L70–73, L164–171). Domestic and OSS filing obligations remain the same (November L163–167, December L173–177).",
+      "locator": "When and how to register, L15–19. Businesses based in the EU, L21–66. Businesses based outside the EU, L68–89. Cross-border sales of goods from outside the EU to an EU country, L140–146. Report and file your taxes, L162–181.",
+      "caption": "December 2026 Stripe Tax guide to EU VAT registration, non-EU business criteria, country-specific transaction exports and OSS filing.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide directs sellers to determine whether VAT registration is required under the applicable country rules and exemptions. Where required, register with the authorities, then add registrations in Dashboard Locations to start collecting VAT (L9–29). For sales exclusively through marketplaces responsible for collecting VAT, EU sellers of digital services or imported low-value goods need no customer-country registration, while non-EU sellers of digital services or goods need no VAT registration for those sales (L31, L77). EU sellers with total EU sales below 10,000 EUR in a calendar year who sell digital products or physical goods to individuals in other EU countries can use the small seller option and apply origin-country VAT (L35–45). Businesses with a head office outside the EU and no EU fixed establishment might need to register from their first EU sale (L70–73). For sales to EU individuals, these businesses can use Non-Union OSS for services, Union OSS for goods already in one EU country and shipped to another, or IOSS for imported consignments worth at most 150 EUR, normally through a local intermediary (L79–89). Export completed transactions through Dashboard Tax > **Quick actions** > **Export transactions**. File domestic returns in each registration country and separate returns for each OSS scheme in its registration country (L164–177).",
+        "On November 7, 2026, the guide warned that non-EU businesses might need to register from their first EU sale and directed readers to Locations for completed transaction reports (L70, L161). On December 29, 2026, it retained the first-sale warning and explicitly specified both an outside-EU head office and no EU fixed establishment for that classification (L70–73). It now directs readers to Dashboard Tax > **Quick actions** > **Export transactions** for itemized or summarized exports and explains how to select one country, including an OSS country (L164–171). Both captures require domestic returns in each registration country and separate returns for each OSS scheme in its registration country (November 7 L163–167, December 29 L173–177)."
+      ]
+    },
+    "review": {
+      "job_id": "S4636",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing dated IOSS warning remains accurate. Both EU captures include exactly 150 EUR (November L66, L82, L141 and December L66, L85, L144). The source and both answers correctly distinguish the newly explicit non-EU business criteria and revised export instructions from the retained first-sale warning and filing obligations. The registration sequence, marketplace exceptions, small seller threshold and OSS options are grounded in the supplied evidence. All three quotes match their current locators. The reciprocal caption accurately identifies the guide and its scope. No material issues emerged from the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4636-route"
+      ]
+    },
+    "review_sha256": "e1449c69d1f2a3c7a404582fc7d56c08ebbd9c214ad257658b5a81537fa704e7",
+    "worker_sha256": "215cfa88833057cde420e928f65ccc6cb42f2503ceb09e20eac288b261f96d5d",
+    "baseline": "85cba92bf024448cc624193ee35b9acfe270b42bdcc39bee04b25cc7add9e0ed"
+  }
+}

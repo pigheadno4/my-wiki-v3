@@ -1,0 +1,97 @@
+--- raw/stripe-issuing-connect-cardholders-and-cards-2026-11-07.md
++++ raw/stripe-issuing-connect-cardholders-and-cards-2026-12-29.md
+@@ -16,7 +16,7 @@
+ 
+ ## Create cardholders 
+ 
+-To create a [Cardholder](https://docs.stripe.com/api/issuing/cardholders/object.md), use the [Cardholders API](https://docs.stripe.com/api/issuing/cardholders/create.md) and provide the required information. Using [digital wallets](https://docs.stripe.com/issuing/cards/digital-wallets.md) requires a valid phone number and email address, but they’re optional for physical cards.
++[Create a Cardholder](https://docs.stripe.com/api/issuing/cardholders/create.md) and provide the required information. Using [digital wallets](https://docs.stripe.com/issuing/cards/digital-wallets.md) requires a valid phone number or email address, but they’re optional for physical cards.
+ 
+ > As a Connect platform, you make API calls on behalf of your connected accounts by including a `Stripe-Account` header and the connected account’s account ID.
+ 
+@@ -24,13 +24,13 @@
+ | --- | --- | --- |
+ | Billing information | `billing` | Cardholder’s billing address (typically the primary business address). You can’t use a Postal Office (P.O.) box, highway contract box, or private mailbox address, but you can use them as a card shipping address. |
+ | Type | `type` | Whether the cardholder is a `company` or `individual`. See [Choose a cardholder type](https://docs.stripe.com/issuing/other/choose-cardholder.md) for guidance. |
+-| Phone number | `phone_number` | Required if using digital wallets |
+-| Email | `email` | Email address of the cardholder. Required if using digital wallets |
++| Phone number | `phone_number` | Cardholder’s phone number. Required for digital wallets if the cardholder has no email address. |
++| Email | `email` | Cardholder’s email address. Required for digital wallets if the cardholder has no phone number. |
+ 
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cardholders \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "name=Jenny Rosen" \
+   --data-urlencode "email=jenny.rosen@example.com" \
+   --data-urlencode "phone_number=+18008675309" \
+@@ -74,8 +74,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "cardholder={{ISSUINGCARDHOLDER_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "cardholder={{CARDHOLDER_ID}}" \
+   -d currency=usd \
+   -d type=virtual
+ ```
+@@ -93,7 +93,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards/{{CARD_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d status=active
+ ```
+ 
+@@ -104,7 +104,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards/{{CARD_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d status=inactive
+ ```
+ 
+@@ -117,18 +117,18 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards/{{CARD_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d status=canceled
+ ```
+ 
+ ### List Cardholders
+ 
+-Find cardholders associated with a connected account by making a [Cardholders API](https://docs.stripe.com/api/issuing/cards/list.md) GET request and passing the specific `Stripe-Account` into the header.
++Find cardholders associated with a connected account by calling [list Cardholders](https://docs.stripe.com/api/issuing/cardholders/list.md) and passing the `Account` ID in the `Stripe-Account` header.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cardholders \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response contains a list of cardholders:
+@@ -218,7 +218,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, you receive a list of cards:
+@@ -394,6 +394,6 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/cards \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "cardholder={{ISSUINGCARDHOLDER_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "cardholder={{CARDHOLDER_ID}}"
+ ```

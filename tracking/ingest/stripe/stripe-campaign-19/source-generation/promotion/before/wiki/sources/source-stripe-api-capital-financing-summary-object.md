@@ -1,0 +1,32 @@
+---
+title: "Stripe API: Capital Financing Summary Object"
+type: source
+date_ingested: 2026-11-30
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/capital/financing_summary_object"
+raw_files:
+  - "stripe-api-capital-financing-summary-object-2026-11-07.md"
+tags: [stripe, capital, connect, financing, repayment]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe]] API reference describes `capital.financing_summary`, which reports the connected account's financing status. Its nullable `financing_offer` field identifies the corresponding [[source-stripe-api-capital-connect-financing-object|Financing Offer object]]. Nullable `details` describes financing and repayment amounts, the current repayment interval, and payout and repayment dates. The reference says `details` is only present for a status other than `none` (raw lines 28–42).
+
+## Summary status
+
+| Status | Meaning |
+| --- | --- |
+| `accepted` | The connected account has an active financing offer that has been paid out. |
+| `delivered` | The offer was marketed to the connected account, which has yet to accept it. |
+| `none` | The connected account has no active financing. |
+
+The status field is nullable (raw lines 41–51). The example shows `accepted` with repayment details (raw lines 9–26). See [[source-stripe-payouts#Bank accounts and currencies|Stripe's payouts guide]] for financing proceeds destinations.
+
+## Raw Sources
+
+- [[raw/stripe-api-capital-financing-summary-object-2026-11-07|Financing Summary object, 2026-11-07]]
+
+## Related raw API references
+
+- [[raw/stripe-api-capital-financing-summary-retrieve-2026-11-07|Retrieve a Financing Summary]]

@@ -1,0 +1,82 @@
+--- raw/stripe-stripe-apps-patterns-full-page-apps-2026-11-07.md
++++ raw/stripe-stripe-apps-patterns-full-page-apps-2026-12-29.md
+@@ -27,7 +27,7 @@
+ ## Set up your full-page view
+ ![Full-page app example](https://docs.stripecdn.com/8a9e806f8630691f96a7aca4e200b859c012b6148abdc70cfea91217f3603f6e.png)
+ 
+-Every full-page app wraps its content in the [FullPageView](https://docs.stripe.com/stripe-apps/components/fullpageview.md) component. This renders the Dashboard page header that displays your app’s identity and actions.
++For a custom full-page layout, wrap your content in the [FullPageView](https://docs.stripe.com/stripe-apps/components/fullpageview.md) component. This renders the Dashboard page header that displays your app’s identity and actions. If you use `ListPage`, render it as the root component of your view because it provides its own page layout.
+ 
+ The page header pulls from your `stripe-app.json`:
+ 
+@@ -68,11 +68,7 @@
+       <Home />
+     </FullPageView>
+   )),
+-  customer: route('/customers/:id', ({id}) => (
+-    <FullPageView>
+-      <CustomerDetail id={id} />
+-    </FullPageView>
+-  )),
++  customer: route('/customers/:id', ({id}) => <CustomerDetail id={id} />),
+ });
+ ```
+ 
+@@ -97,7 +93,7 @@
+   return (
+     <Tabs
+       selectedKey={currentTab}
+-      onSelectionChange={(tabId) => navigateToAppRoute('home', {tabId})}
++      onSelectionChange={(tabId) => navigateToAppRoute({key: 'home', params: {tabId}})}
+     >
+       <Tab id="overview" label="Overview"><OverviewTab /></Tab>
+       <Tab id="customers" label="Customers"><CustomersTab /></Tab>
+@@ -164,9 +160,19 @@
+ Place the [loading state](https://docs.stripe.com/stripe-apps/patterns/loading.md) inside the tab component so the tab bar remains visible and interactive while content loads.
+ 
+ ## Build a list view
++
++Use [ListPage](https://docs.stripe.com/stripe-apps/components/listpage.md) for a view dedicated to listing objects, such as customers or subscriptions. It includes a page header, a table, and controls for searching, filtering, sorting, and pagination.
++
++`ListPage` provides its own page layout, so render it as the root component of your view, outside `FullPageView`.
++
++Your app handles search, filtering, sorting, and pagination, then passes the resulting rows to `ListPage`. Follow [Build a list page](https://docs.stripe.com/stripe-apps/patterns/listpage.md) to implement these controls together. For props and examples, see the [ListPage reference](https://docs.stripe.com/stripe-apps/components/listpage.md).
++
++To let users open an object’s details by selecting its row, configure [row links](https://docs.stripe.com/stripe-apps/components/listpage.md#row-links).
++
++### Display a table within a tab
+ ![Full-page app list](https://docs.stripecdn.com/e23e42b8d6c8c9aa902577475890dac980fd56c98babf683b2a5560f3340dd1e.png)
+ 
+-Use the [DataTable](https://docs.stripe.com/stripe-apps/components/datatable.md) component to display structured data with sortable columns, status indicators, and clickable rows. Use `navigateToAppRoute` to navigate to a detail view when a user clicks a row.
++Use [DataTable](https://docs.stripe.com/stripe-apps/components/datatable.md) when a table is part of another layout, such as a tab in `FullPageView`. To open an object’s details when a user selects a row, call `navigateToAppRoute` in the `onRowClick` handler.
+ 
+ ```jsx
+ import {useNavigation} from '@stripe/ui-extension-sdk/navigation';
+@@ -183,7 +189,7 @@
+         {key: 'status', label: 'Status', cell: {type: 'status', statusMap: {Active: 'positive', 'At risk': 'warning', Churned: 'negative'}}},
+       ]}
+       items={customers}
+-      onRowClick={(item) => navigateToAppRoute('customer', {id: item.id})}
++      onRowClick={(item) => navigateToAppRoute({key: 'customer', params: {id: item.id}})}
+       pagination={{pageSize: 10}}
+       emptyMessage={{
+         message: 'No customers yet.',
+@@ -199,7 +205,7 @@
+ ## Build a detail view
+ ![Full-page app detail view](https://docs.stripecdn.com/38feeb88bebd95b7cd3ec2b1b91f56b719777301b141171507898c250b67ffe1.png)
+ 
+-When a user selects an item from a list, the router renders the detail route. Use the [DetailPage](https://docs.stripe.com/stripe-apps/components/detailpage.md) component to structure the detail view with breadcrumbs, a two-column layout, and page-level actions.
++When a user selects an item from a list, the router renders the detail route. Use the [DetailPage](https://docs.stripe.com/stripe-apps/components/detailpage.md) component to structure the detail view with breadcrumbs, a two-column layout, and page-level actions. `DetailPage` must be the [root component](https://docs.stripe.com/stripe-apps/component-hierarchy-constraints.md#root-component-validation) of the route, so don’t wrap it in `FullPageView`.
+ 
+ ```jsx
+ import {DetailPage, PageModule} from '@stripe/ui-extension-sdk/ui';
+@@ -213,8 +219,7 @@
+     <DetailPage
+       title={customer.name}
+       breadcrumbs={[
+-        {type: 'link', label: 'Customers', route: createAppRoute('home', {tabId: 'customers'})},
+-        {type: 'label', label: customer.name},
++        {type: 'link', label: 'Customers', route: createAppRoute({key: 'home', params: {tabId: 'customers'}})},
+       ]}
+       primaryColumn={
+         <PageModule title="Overview">{/* Primary content */}</PageModule>

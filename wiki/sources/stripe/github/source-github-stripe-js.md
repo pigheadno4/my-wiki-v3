@@ -8,6 +8,7 @@ raw_files:
   - "github/stripe/stripe-js/snapshots/2026-12-29-d733afe/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-12-29-9a18803/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json"
+  - "stripe-changelog-dahlia-2026-03-25-rename-init-checkout-to-init-checkout-elements-2026-11-07.md"
   - "github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-b4d68b6/manifest.json"
   - "github/stripe/stripe-js/snapshots/2026-11-29-6287f71/manifest.json"
@@ -46,6 +47,10 @@ Repository: <https://github.com/stripe/stripe-js>
 
 > [!warning] Contradiction
 > The v9 declarations conflict with the April 2026 snapshot in [[source-stripe-checkout-elements-beta-changelog]] on which train is latest and whether `initCheckout()` remains a current entrypoint. Treat that page as historical Clover migration guidance and use package-qualified evidence for version-specific implementation work.
+
+- [[raw/stripe-changelog-acacia-2025-02-24-stripe-js-versioning-2026-11-07]] — 2025-02-24.acacia reference. Hosted Stripe.js versioning and twice-yearly major update cadence.
+
+- [[raw/stripe-sdks-stripejs-versioning-2026-11-07]] — Separate Stripe-hosted Stripe.js versioning and migration guide.
 
 ## Grounding Excerpts
 
@@ -223,6 +228,8 @@ Version 9 changes the package's pinned Stripe.js train from `clover` to `dahlia`
 
 The package boundary does not change: Stripe.js remains a Stripe-hosted runtime, while this repository supplies loading behavior and TypeScript declarations. The package README explicitly warns that `loadStripe()` loads the latest Stripe.js runtime and that package updates do not determine runtime feature availability. Therefore, the v9 declarations prove the package's typed contract, not rollout or account eligibility for every declared feature.
 
+- [[source-stripe-js]] — November 2026 Stripe guide — Stripe.js reference.
+
 #### Checkout API Reshape
 
 The v9 declarations replace the generic v8 `StripeCheckout` naming with `StripeCheckoutElementsSdk` and introduce a beta `StripeCheckoutFormSdk`:
@@ -236,6 +243,18 @@ The v9 declarations replace the generic v8 `StripeCheckout` naming with `StripeC
 Checkout session state expands with optional items, removable line items, price IDs, decimal unit amounts, unit labels, currency options, surcharge state and totals, and richer recurring and tax details. The action contract adds `validateElements()`, `addOptionalLineItem()`, and `removeOptionalLineItem()`.
 
 These are cumulative v8-to-v9 contract findings. They are not all changes introduced by the 9.12.1 patch itself.
+
+- [[raw/stripe-js-custom-checkout-get-form-2026-11-07]] — November 2026 raw reference — Get the embedded form.
+
+#### March 2026 Dahlia Stripe.js Checkout initialization migration
+
+The March 25, 2026 Dahlia hosted Stripe.js changelog renames `stripe.initCheckout()` to `stripe.initCheckoutElementsSdk()`. The new method accepts the same options and returns the same Checkout object. Calling the old method throws `IntegrationError` in this release. For Elements with Checkout Sessions, the HTML and JavaScript example passes `{clientSecret}` to `initCheckoutElementsSdk()`. The React example replaces `CheckoutProvider` with `CheckoutElementsProvider` from `@stripe/react-stripe-js/checkout`.
+
+For `ui_mode: "form"`, the HTML and JavaScript migration calls `stripe.initCheckoutFormSdk({clientSecret})`, then `createForm()` on the returned SDK. In React, replace `CheckoutProvider` with `CheckoutFormProvider` and replace `PaymentFormElement` with `CheckoutForm`. The sample imports both from `@stripe/react-stripe-js/checkout`.
+
+This hosted changelog establishes the dated browser behavior. The package declaration findings above establish a separate contract. The announcement leaves package minimums and account availability unspecified. See [[source-stripe-react-stripejs#Checkout Sessions (`@stripe/react-stripe-js/checkout`)|React Checkout Sessions]], [[source-stripe-checkout-form#Summary|Checkout Form]], [[source-stripe-how-checkout-works#Lifecycle per Mode (April 2026 full bodies)|Checkout integration modes]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+
+- [[raw/stripe-js-custom-checkout-checkout-object-2026-11-07]] — November 2026 raw reference — Checkout actions.
 
 #### Elements Changes
 
@@ -253,6 +272,8 @@ The Payment Element adds:
 
 Address Element value retrieval can request Latin or localized formatting. Tax ID Element options add verification behavior, and change events can report `pending`, `verified`, `unverified`, or `unavailable`.
 
+- [[source-stripe-api-changelog#March 2026 Dahlia Stripe.js Elements update completion]] — 2026-03-25.dahlia Stripe.js release. Dated hosted Elements update Promise, event compatibility and TypeScript annotations.
+
 #### Client Surface and Migration
 
 The v9 `Stripe` interface removes client-side `createSource()` and `retrieveSource()` plus `SourceResult`; token creation remains declared. Existing Source-based integrations must not assume that upgrading to v9 preserves those typed client helpers.
@@ -267,6 +288,8 @@ For a v8-to-v9 migration:
 4. remove uses of client-side Source creation or retrieval from the typed integration;
 5. await `elements.update()` where ordering matters; and
 6. re-run TypeScript checks for changed Checkout, Payment Element, Address, Tax ID, and wallet option contracts.
+
+- [[source-stripe-legacy-apis#March 2026 Dahlia Stripe.js legacy method removals]] — 2026-03-25.dahlia Stripe.js release. Dated Stripe.js methods removed and client or API migration routes.
 
 ### `@stripe/stripe-js@9.13.0`
 
@@ -577,7 +600,7 @@ Full additive ingest with focused reading on 2026-12-29, item `github-3649e1a546
 
 [e1d9b28](https://github.com/stripe/stripe-js/commit/e1d9b2806e3c413447b7f9dd670980498aaadeef) (2026-12-16) makes one field required. In [10.5.1](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/payment-request.d.ts#L500) it was `status?: PaymentRequestUpdateDetailsStatus;`. At [d733afe](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L500) it is `status: PaymentRequestUpdateDetailsStatus;`. Both [address](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L464) and [option](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L529) callbacks pass these details to `event.updateWith()`. Totals, line items and shipping options remain optional.
 
-When subscribed, respond within 30 seconds for each event. Use `'success'` to accept the change or `'fail'` to reject it. The shared union also allows `'invalid_shipping_address'` in either callback at compile time, but the [declaration](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L489) says "Can only be used in a `shippingaddresschange` handler." See [UpdateDetails](https://docs.stripe.com/js/appendix/update_details) and the [address](https://docs.stripe.com/js/payment_request/events/on_shipping_address_change) and [option](https://docs.stripe.com/js/payment_request/events/on_shipping_option_change) callback deadlines.
+When subscribed, respond within 30 seconds for each event. Use `'success'` to accept the change or `'fail'` to reject it. The shared union also allows `'invalid_shipping_address'` in either callback at compile time, but the [declaration](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/payment-request.d.ts#L489) says "Can only be used in a `shippingaddresschange` handler." See [[source-stripe-js-appendix-update-details|UpdateDetails]] and [[source-stripe-js#PaymentRequest and supporting browser APIs|the callback deadlines]].
 
 For example, given server-quoted cart totals in minor units keyed by the available shipping option IDs for the current address:
 
@@ -600,7 +623,7 @@ Strict TypeScript 5.9.3 accepted omitted status in both handlers on `10.5.1` and
 
 ### Checkout Form access at d733afe
 
-[d733afe](https://github.com/stripe/stripe-js/commit/d733afeec4590c8cb82f63e09b208b561a1ac42e) (2026-12-22) changes comments only. For `ui_mode: "form"`, [the initializer](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/stripe.d.ts#L1324) drops the [10.5.1 beta notice](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/stripe.d.ts#L1327) and links to Checkout Form documentation. The [layout union](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/checkout.d.ts#L493) remains optional and unchanged, but the [new comment](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/checkout.d.ts#L493) says "'compact' layout requires beta access." The [quickstart](https://docs.stripe.com/checkout/form/quickstart) describes `expanded` as single-step and `compact` as multi-step. This is separate from [[stripe-checkout#Stripe.js 10.5.0 Checkout Form Amount Summary|amount summary expansion]].
+[d733afe](https://github.com/stripe/stripe-js/commit/d733afeec4590c8cb82f63e09b208b561a1ac42e) (2026-12-22) changes comments only. For `ui_mode: "form"`, [the initializer](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/stripe.d.ts#L1324) drops the [10.5.1 beta notice](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/stripe.d.ts#L1327) and links to Checkout Form documentation. The [layout union](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/checkout.d.ts#L493) remains optional and unchanged, but the [new comment](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/checkout.d.ts#L493) says "'compact' layout requires beta access." The [[source-stripe-checkout-form-quickstart#November 2026 Checkout Form quickstart|quickstart]] describes `expanded` as single-step and `compact` as multi-step. This is separate from [[stripe-checkout#Stripe.js 10.5.0 Checkout Form Amount Summary|amount summary expansion]].
 
 > [!warning] Contradiction
 > The commit title refers to general availability, yet the [SDK interface and methods](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-d733afe/files/types/stripe-js/checkout.d.ts#L957) still mark `StripeCheckoutFormSdk`, `createForm()` and `getForm()` as requiring beta access. The signature remains `createForm(options?: StripeCheckoutFormOptions): StripeCheckoutForm;`. Both layouts type-check, but the declarations cannot establish account access. Confirm eligibility for `compact` with Stripe. See [[stripe-checkout#Checkout Form access at d733afe (unreleased)|Checkout Form access]].
@@ -634,6 +657,7 @@ Only three of 80 retained files changed. The other 77 match by hash. The two ups
 - [10.5.0 group contract](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/stripe-js/elements-group.d.ts#L51), [10.5.1 group contract](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/types/stripe-js/elements-group.d.ts#L51), [10.5.1 package manifest](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-29-9a18803/files/package.json).
 - [10.5.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/manifest.json), [release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/manifest.json), [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.5.0/2026-12-13/release-notes.md), [comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/comparison.json), [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.4.0--10.5.0/diff.patch).
 - 10.5.0 declarations: [card wallet](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/api/payment-methods.d.ts#L310), [Checkout Form options](../../../../raw/github/stripe/stripe-js/snapshots/2026-12-13-22f93ec/files/types/stripe-js/checkout.d.ts#L543).
+- [[raw/stripe-changelog-dahlia-2026-03-25-rename-init-checkout-to-init-checkout-elements-2026-11-07|March 2026 Dahlia Stripe.js Checkout initialization migration changelog]]
 - [10.4.0 snapshot](../../../../raw/github/stripe/stripe-js/snapshots/2026-11-29-62262ed/manifest.json)
 - [Release identity](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/manifest.json) and [notes](../../../../raw/github/stripe/stripe-js/releases/stripe-js/10.4.0/2026-11-29/release-notes.md)
 - [Comparison](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/comparison.json) and [patch](../../../../tracking/github/repos/stripe/stripe-js/comparisons/stripe-js/10.3.0--10.4.0/diff.patch)

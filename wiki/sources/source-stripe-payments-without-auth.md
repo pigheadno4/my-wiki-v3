@@ -2,14 +2,30 @@
 title: "Stripe — Card Payments Without Bank Authentication"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: https://docs.stripe.com/payments/without-card-authentication
+canonical_url: "https://docs.stripe.com/payments/without-card-authentication"
 raw_files:
+  - "stripe-payments-without-card-authentication-2026-12-29.md"
   - "stripe-payments-without-card-authentication-2026-11-07.md"
   - "stripe-payments-without-auth-2026.md"
 tags: [stripe, payment-intent, card-element, us-canada, error-on-requires-action]
 ---
+
+## December 29, 2026 · Card payments without bank authentication
+
+For businesses accepting only US and Canadian cards, Stripe’s synchronous checkout declines payments that require bank authentication. Restrict the PaymentIntent to cards with `allowed_payment_method_types[]=card` because `error_on_requires_action` is incompatible with Dashboard-managed payment methods.
+
+- Serve Elements over HTTPS and send the PaymentMethod ID from the client to the server. Set the amount on the server and confirm the card-only PaymentIntent with `confirm=true` and `error_on_requires_action=true`.
+- Check for `succeeded` before fulfillment. If authentication is required, prompt for a new payment method. Stripe directs readers who start seeing `Failed` payments in the Dashboard to upgrade to the global integration to handle authentication.
+
+The November 7, 2026 request used `error_on_requires_action=true` without specifying allowed payment methods (lines 303–321). December 29, 2026 adds `allowed_payment_method_types[]=card` and explicitly rules out Dashboard-managed payment methods with that flag (lines 303–316). The success example replaces the embedded `charges` list with `latest_charge` while retaining `succeeded` (November lines 325–348, December lines 320–332).
+
+Evidence — [[raw/stripe-payments-without-card-authentication-2026-12-29|Card payments without bank authentication, December 29]] · Lines 9–31 cover regional limits and the global alternative. Lines 290–320 cover server confirmation and the card restriction, 335–354 show the authentication decline, and 374–378 give the upgrade trigger.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -37,6 +53,8 @@ Both captures list the same sandbox cards. Use `4242424242424242` for a successf
 - [[source-stripe-migrate-basic-card-integration]] — upgrade the server-confirmed card integration to handle bank-requested actions
 
 ## Raw Sources
+
+- [[raw/stripe-payments-without-card-authentication-2026-12-29|December 29, 2026 · Card payments without bank authentication]]
 
 - [[raw/stripe-payments-without-card-authentication-2026-11-07]] — full November 7, 2026 guide, including updated sample references and the same documented flow.
 - [[raw/stripe-payments-without-auth-2026]] — full May 11, 2026 guide with the earlier Stripe.js and Node/Express examples.

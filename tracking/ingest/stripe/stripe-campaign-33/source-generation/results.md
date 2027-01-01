@@ -1,0 +1,103 @@
+# Stripe S33 source generation
+
+93 of 93 approved raw captures have independently reviewed source drafts. 0 captures are incomplete.
+
+The [promotion proposal](promotion.proposed.json) identifies each exact capture and candidate and carries forward its approved routing. The draft groups identify shared source targets and related API families for reconciliation before promotion.
+
+| Capture | Candidate | Proposed target | Action |
+| --- | --- | --- | --- |
+| `connect-tax-forms-state-requirements` | [Draft](attempts/connect-tax-forms-state-requirements/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-file-tax-forms.md` | update |
+| `connect-tax-reporting` | [Draft](attempts/connect-tax-reporting/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-file-tax-forms.md` | update |
+| `connect-tax-year-changeover` | [Draft](attempts/connect-tax-year-changeover/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-get-started-tax-reporting.md` | update |
+| `connect-test-tax-reporting` | [Draft](attempts/connect-test-tax-reporting/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-get-started-tax-reporting.md` | update |
+| `connect-testing` | [Draft](attempts/connect-testing/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-testing.md` | create |
+| `connect-top-ups` | [Draft](attempts/connect-top-ups/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-top-ups.md` | create |
+| `connect-top-ups-with-payment-method` | [Draft](attempts/connect-top-ups-with-payment-method/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-top-ups-with-payment-method.md` | create |
+| `connect-upcoming-requirements-updates` | [Draft](attempts/connect-upcoming-requirements-updates/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-upcoming-requirements-updates.md` | create |
+| `connect-update-verified-information` | [Draft](attempts/connect-update-verified-information/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-update-verified-information.md` | create |
+| `connect-updating-service-agreements` | [Draft](attempts/connect-updating-service-agreements/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-api-onboarding.md` | update |
+| `connect-w8-w9-tax-forms` | [Draft](attempts/connect-w8-w9-tax-forms/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-enable-w8-w9-tax-forms.md` | update |
+| `connect-w8-w9-tax-forms-connected-accounts` | [Draft](attempts/connect-w8-w9-tax-forms-connected-accounts/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-enable-w8-w9-tax-forms.md` | update |
+| `connect-w8-w9-tax-forms-manage` | [Draft](attempts/connect-w8-w9-tax-forms-manage/attempt-2/candidate.md) | `wiki/sources/source-stripe-connect-w8-w9-tax-forms-manage.md` | create |
+| `connect-webhooks` | [Draft](attempts/connect-webhooks/attempt-1/candidate.md) | `wiki/sources/source-stripe-connect-webhooks.md` | create |
+| `context` | [Draft](attempts/context/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-authentication.md` | update |
+| `crypto-onramp-embedded-components-error-codes` | [Draft](attempts/crypto-onramp-embedded-components-error-codes/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-error-codes.md` | create |
+| `crypto-onramp-embedded-components-error-handling-guide-variant-446e168219` | [Draft](attempts/crypto-onramp-embedded-components-error-handling-guide-variant-446e168219/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` | update |
+| `crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc` | [Draft](attempts/crypto-onramp-embedded-components-error-handling-guide-variant-32408288dc/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` | update |
+| `crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f` | [Draft](attempts/crypto-onramp-embedded-components-error-handling-guide-variant-59bf2e349f/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` | update |
+| `crypto-onramp-embedded-components-error-handling-guide-variant-2e93c5b6c0` | [Draft](attempts/crypto-onramp-embedded-components-error-handling-guide-variant-2e93c5b6c0/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` | update |
+| `crypto-onramp-embedded-components-integration-guide-variant-446e168219` | [Draft](attempts/crypto-onramp-embedded-components-integration-guide-variant-446e168219/attempt-2/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` | update |
+| `crypto-onramp-embedded-components-integration-guide-variant-32408288dc` | [Draft](attempts/crypto-onramp-embedded-components-integration-guide-variant-32408288dc/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` | update |
+| `crypto-onramp-embedded-components-integration-guide-variant-59bf2e349f` | [Draft](attempts/crypto-onramp-embedded-components-integration-guide-variant-59bf2e349f/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` | update |
+| `crypto-onramp-embedded-components-integration-guide-variant-2e93c5b6c0` | [Draft](attempts/crypto-onramp-embedded-components-integration-guide-variant-2e93c5b6c0/attempt-2/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md` | update |
+| `crypto-onramp-embedded-components-overview` | [Draft](attempts/crypto-onramp-embedded-components-overview/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components.md` | update |
+| `crypto-onramp-embedded-components-quickstart` | [Draft](attempts/crypto-onramp-embedded-components-quickstart/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-components.md` | update |
+| `crypto-onramp-embedded-overview` | [Draft](attempts/crypto-onramp-embedded-overview/attempt-2/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-embedded-setup.md` | update |
+| `crypto-onramp-eu-kyc-integration-guide-variant-446e168219` | [Draft](attempts/crypto-onramp-eu-kyc-integration-guide-variant-446e168219/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-kyc-integration.md` | update |
+| `crypto-onramp-eu-kyc-integration-guide-variant-32408288dc` | [Draft](attempts/crypto-onramp-eu-kyc-integration-guide-variant-32408288dc/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-kyc-integration.md` | update |
+| `crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f` | [Draft](attempts/crypto-onramp-eu-kyc-integration-guide-variant-59bf2e349f/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-kyc-integration.md` | update |
+| `crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0` | [Draft](attempts/crypto-onramp-eu-kyc-integration-guide-variant-2e93c5b6c0/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-kyc-integration.md` | update |
+| `crypto-onramp-fee-subsidization` | [Draft](attempts/crypto-onramp-fee-subsidization/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-fee-subsidization.md` | create |
+| `crypto-onramp-kyc-integration-best-practices` | [Draft](attempts/crypto-onramp-kyc-integration-best-practices/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-kyc-integration.md` | update |
+| `crypto-onramp-upgrade-onramp-integration` | [Draft](attempts/crypto-onramp-upgrade-onramp-integration/attempt-1/candidate.md) | `wiki/sources/source-stripe-crypto-onramp-upgrade-onramp-integration.md` | create |
+| `custom-objects` | [Draft](attempts/custom-objects/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects.md` | create |
+| `custom-objects-apps-and-workflows` | [Draft](attempts/custom-objects-apps-and-workflows/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-apps-and-workflows.md` | create |
+| `custom-objects-dashboard` | [Draft](attempts/custom-objects-dashboard/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-dashboard.md` | create |
+| `custom-objects-define` | [Draft](attempts/custom-objects-define/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-define.md` | create |
+| `custom-objects-events` | [Draft](attempts/custom-objects-events/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-events.md` | create |
+| `custom-objects-get-started` | [Draft](attempts/custom-objects-get-started/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-get-started.md` | create |
+| `custom-objects-how-it-works` | [Draft](attempts/custom-objects-how-it-works/attempt-2/candidate.md) | `wiki/sources/source-stripe-custom-objects-how-it-works.md` | create |
+| `custom-objects-limitations` | [Draft](attempts/custom-objects-limitations/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-limitations.md` | create |
+| `custom-objects-records` | [Draft](attempts/custom-objects-records/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-records.md` | create |
+| `custom-objects-search` | [Draft](attempts/custom-objects-search/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-search.md` | create |
+| `custom-objects-use-cases` | [Draft](attempts/custom-objects-use-cases/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-use-cases.md` | create |
+| `custom-objects-versioning` | [Draft](attempts/custom-objects-versioning/attempt-1/candidate.md) | `wiki/sources/source-stripe-custom-objects-versioning.md` | create |
+| `customer-management` | [Draft](attempts/customer-management/attempt-1/candidate.md) | `wiki/sources/source-stripe-customer-management.md` | create |
+| `customer-management-activate-no-code-customer-portal` | [Draft](attempts/customer-management-activate-no-code-customer-portal/attempt-1/candidate.md) | `wiki/sources/source-stripe-customer-management-activate-no-code-customer-portal.md` | create |
+| `customer-management-cancellation-page` | [Draft](attempts/customer-management-cancellation-page/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-customer-portal-configurations-object.md` | update |
+| `customer-management-configure-portal` | [Draft](attempts/customer-management-configure-portal/attempt-1/candidate.md) | `wiki/sources/source-stripe-customer-management-configure-portal.md` | create |
+| `customer-management-integrate-customer-portal` | [Draft](attempts/customer-management-integrate-customer-portal/attempt-2/candidate.md) | `wiki/sources/source-stripe-customer-management-integrate-customer-portal.md` | create |
+| `customer-management-pause-subscriptions` | [Draft](attempts/customer-management-pause-subscriptions/attempt-2/candidate.md) | `wiki/sources/source-stripe-subscriptions-pause.md` | update |
+| `customer-management-portal-deep-links` | [Draft](attempts/customer-management-portal-deep-links/attempt-1/candidate.md) | `wiki/sources/source-stripe-api-customer-portal-sessions-create.md` | update |
+| `dashboard-basics` | [Draft](attempts/dashboard-basics/attempt-1/candidate.md) | `wiki/sources/source-stripe-dashboard-basics.md` | create |
+| `dashboard-console` | [Draft](attempts/dashboard-console/attempt-1/candidate.md) | `wiki/sources/source-stripe-dashboard-console.md` | create |
+| `dashboard-mobile` | [Draft](attempts/dashboard-mobile/attempt-1/candidate.md) | `wiki/sources/source-stripe-dashboard-mobile.md` | create |
+| `dashboard-search` | [Draft](attempts/dashboard-search/attempt-1/candidate.md) | `wiki/sources/source-stripe-dashboard-search.md` | create |
+| `data-access-data-in-warehouse` | [Draft](attempts/data-access-data-in-warehouse/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-access-data-in-warehouse.md` | create |
+| `data-access-data-in-warehouse-cloud-storage` | [Draft](attempts/data-access-data-in-warehouse-cloud-storage/attempt-2/candidate.md) | `wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage.md` | create |
+| `data-access-data-in-warehouse-cloud-storage-aws-s3-storage` | [Draft](attempts/data-access-data-in-warehouse-cloud-storage-aws-s3-storage/attempt-2/candidate.md) | `wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage-aws-s3-storage.md` | create |
+| `data-access-data-in-warehouse-cloud-storage-azure-blob-storage` | [Draft](attempts/data-access-data-in-warehouse-cloud-storage-azure-blob-storage/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage-azure-blob-storage.md` | create |
+| `data-access-data-in-warehouse-cloud-storage-connection` | [Draft](attempts/data-access-data-in-warehouse-cloud-storage-connection/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage-connection.md` | create |
+| `data-access-data-in-warehouse-cloud-storage-file-organization` | [Draft](attempts/data-access-data-in-warehouse-cloud-storage-file-organization/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage-file-organization.md` | create |
+| `data-access-data-in-warehouse-cloud-storage-google-cloud-storage` | [Draft](attempts/data-access-data-in-warehouse-cloud-storage-google-cloud-storage/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage-google-cloud-storage.md` | create |
+| `data-access-data-in-warehouse-data-warehouses` | [Draft](attempts/data-access-data-in-warehouse-data-warehouses/attempt-2/candidate.md) | `wiki/sources/source-stripe-data-access-data-in-warehouse-data-warehouses.md` | create |
+| `data-analytics` | [Draft](attempts/data-analytics/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-analytics.md` | create |
+| `data-analytics-supported-metrics` | [Draft](attempts/data-analytics-supported-metrics/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-analytics-supported-metrics.md` | create |
+| `data-analyze-with-ai` | [Draft](attempts/data-analyze-with-ai/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-analyze-with-ai.md` | create |
+| `data-api` | [Draft](attempts/data-api/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-api.md` | create |
+| `data-api-query-runs` | [Draft](attempts/data-api-query-runs/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-api-query-runs.md` | create |
+| `data-api-reports` | [Draft](attempts/data-api-reports/attempt-2/candidate.md) | `wiki/sources/source-stripe-data-api-reports.md` | create |
+| `data-api-schemas` | [Draft](attempts/data-api-schemas/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-api-schemas.md` | create |
+| `data-api-search` | [Draft](attempts/data-api-search/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-api-search.md` | create |
+| `data-connect-analytical-data` | [Draft](attempts/data-connect-analytical-data/attempt-2/candidate.md) | `wiki/sources/source-stripe-data-connect-analytical-data.md` | create |
+| `data-connect-analytical-data-financial-summary` | [Draft](attempts/data-connect-analytical-data-financial-summary/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-connect-analytical-data-financial-summary.md` | create |
+| `data-connect-analytical-data-merchants` | [Draft](attempts/data-connect-analytical-data-merchants/attempt-2/candidate.md) | `wiki/sources/source-stripe-data-connect-analytical-data-merchants.md` | create |
+| `data-connect-analytical-data-payments` | [Draft](attempts/data-connect-analytical-data-payments/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-connect-analytical-data-payments.md` | create |
+| `data-data-freshness` | [Draft](attempts/data-data-freshness/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-data-freshness.md` | create |
+| `data-data-pipeline-data-freshness` | [Draft](attempts/data-data-pipeline-data-freshness/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-data-pipeline-data-freshness.md` | create |
+| `data-data-pipeline-real-time-sync-to-postgres` | [Draft](attempts/data-data-pipeline-real-time-sync-to-postgres/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-data-pipeline-real-time-sync-to-postgres.md` | create |
+| `data-data-pipeline-real-time-sync-to-postgres-common-errors` | [Draft](attempts/data-data-pipeline-real-time-sync-to-postgres-common-errors/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-data-pipeline-real-time-sync-to-postgres-common-errors.md` | create |
+| `data-data-pipeline-real-time-sync-to-postgres-configure` | [Draft](attempts/data-data-pipeline-real-time-sync-to-postgres-configure/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-data-pipeline-real-time-sync-to-postgres-configure.md` | create |
+| `data-data-pipeline-real-time-sync-to-postgres-schema` | [Draft](attempts/data-data-pipeline-real-time-sync-to-postgres-schema/attempt-2/candidate.md) | `wiki/sources/source-stripe-data-data-pipeline-real-time-sync-to-postgres-schema.md` | create |
+| `data-export-customizations` | [Draft](attempts/data-export-customizations/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-export-customizations.md` | create |
+| `data-how-sigma-works` | [Draft](attempts/data-how-sigma-works/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-how-sigma-works.md` | create |
+| `data-import-external-data-connectors-apple-app-store` | [Draft](attempts/data-import-external-data-connectors-apple-app-store/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-import-external-data-connectors-apple-app-store.md` | create |
+| `data-import-external-data-connectors-google-play` | [Draft](attempts/data-import-external-data-connectors-google-play/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-import-external-data-connectors-google-play.md` | create |
+| `data-import-external-data-connectors-s3` | [Draft](attempts/data-import-external-data-connectors-s3/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-import-external-data-connectors-s3.md` | create |
+| `data-migrate-queries` | [Draft](attempts/data-migrate-queries/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-migrate-queries.md` | create |
+| `data-privy-analytical-data` | [Draft](attempts/data-privy-analytical-data/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-privy-analytical-data.md` | create |
+| `data-query-all-fees-data` | [Draft](attempts/data-query-all-fees-data/attempt-2/candidate.md) | `wiki/sources/source-stripe-data-query-all-fees-data.md` | create |
+| `data-query-billing-data` | [Draft](attempts/data-query-billing-data/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-query-billing-data.md` | create |
+| `data-query-connect-data` | [Draft](attempts/data-query-connect-data/attempt-1/candidate.md) | `wiki/sources/source-stripe-data-query-connect-data.md` | create |
+
+[Coordinator audits](coordinator-audits.json) · [Final verification](final-verification.json)

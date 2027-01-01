@@ -2,14 +2,35 @@
 title: "Stripe: Bank Redirects Overview"
 type: source
 date_ingested: 2026-05-03
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/bank-redirects"
 raw_files:
+  - "stripe-payments-bank-redirects-2026-12-29.md"
   - "stripe-payments-bank-redirects-2026-11-07.md"
   - "stripe-bank-redirects-2025.md"
 tags: [stripe, bank-redirects, bancontact, blik, eps, fpx, ideal, p24, twint, pay-by-bank]
 ---
+
+## December 29, 2026 · Bank redirects
+
+Choose a bank redirect by checking the Stripe product, Checkout mode and API features your integration requires. The December 29, 2026 matrix marks Bancontact future usage unsupported and drops the earlier BLIK integration exclusions.
+
+- All seven API rows support `PaymentIntents` and exclude manual capture. Only BLIK and iDEAL | Wero support `SetupIntents` and `setup_future_usage`. BLIK alone requires no browser redirect. Redirecting methods may require `return_url` at confirmation.
+- EPS, FPX and P24 exclude Checkout subscription and setup modes. Bancontact, EPS, FPX, P24 and iDEAL | Wero subscriptions carry the `send_invoice` restriction. iDEAL | Wero subscriptions also require Checkout subscription mode. Each iDEAL | Wero payment requires customer authentication, and `charge_automatically` is unsupported for subscriptions and invoices.
+
+> [!warning] Contradiction
+> Bank redirects (December 29, 2026, lines 40–50) groups BLIK with redirects but says cards and bank debit methods support both `on_session` and `off_session`. Other method types either lack `setup_future_usage` support or support only `off_session`. BLIK payments (December 29, 2026, lines 7–10, 153, 190) classifies BLIK as a bank debit and documents recurring setup with `setup_future_usage=off_session` on a `PaymentIntent` or `usage=off_session` on a `SetupIntent`. These passages establish neither an exclusive BLIK value nor confirmed `on_session` support.
+
+November 7, 2026 (lines 42–43, 50) marked Bancontact `setup_future_usage` supported through SEPA Direct Debit and excluded deferred intent creation for BLIK. December 29, 2026 (lines 42–43, 50) marks Bancontact future usage unsupported and removes both notes. The November BLIK Payment Element exclusions for collecting details before creating a `PaymentIntent` and using Elements with the Checkout Sessions API also disappear in December (both captures, lines 28, 34). Their removal alone does not establish availability. Both captures retain the same six product rows, seven API rows, redirect requirements, BLIK future usage support and category-based future usage footnote (lines 27–32, 40–50). BLIK payments (December 29, 2026, lines 7–10, 153) classifies BLIK as a bank debit and documents `off_session` for recurring setup without establishing an exclusive value or confirming `on_session` support.
+
+Evidence — [[raw/stripe-payments-bank-redirects-2026-12-29|Bank redirects, December 29]] · Product support, lines 25–34. API support, lines 40–50. Migrating from the Sources or Tokens APIs, lines 52–54.
+
+Related December 29 guidance — [[source-stripe-blik#December 29, 2026 · BLIK payments|BLIK payments]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -42,6 +63,8 @@ The November API footnote distinguishes card/bank-debit types that can support `
 - [[source-stripe-blik-save-during-payment]] — May 3, 2026 recurring save-during-payment guide
 
 ## Raw Sources
+
+- [[raw/stripe-payments-bank-redirects-2026-12-29|December 29, 2026 · Bank redirects]]
 
 - [[raw/stripe-payments-bank-redirects-2026-11-07|Bank-redirect overview — November 7, 2026 full capture]]
 - [[raw/stripe-bank-redirects-2025|Bank-redirect overview — May 3, 2026 capture; filename retains 2025 suffix]]

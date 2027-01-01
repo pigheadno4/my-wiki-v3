@@ -2,12 +2,32 @@
 title: "Stripe — Visa Compelling Evidence 3.0 Disputes"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/disputes/api/visa-ce3"
 raw_files:
+  - "stripe-disputes-api-visa-ce3-2026-12-29.md"
+  - "stripe-disputes-api-visa-ce3-2026-11-07.md"
   - "stripe-disputes-visa-ce3-2026.md"
 tags: [stripe, disputes, visa, ce-3, compelling-evidence, friendly-fraud, api]
 ---
+
+## December 29, 2026 · Visa Compelling Evidence 3.0 disputes
+
+The December 29, 2026 Stripe guide measures the Visa CE 3.0 historical transaction window from dispute creation (`dispute.created`). Each qualifying prior transaction must fall 120–365 days before that date, inclusive.
+
+- For Visa network reason code `10.4`, use at least two paid, undisputed transactions that Stripe processed using the disputed transaction’s payment method. Validation charges are excluded.
+- Provide product descriptions for all three transactions and set `merchandise_or_services` on the disputed transaction to `merchandise` or `services`.
+- All three transactions must share two main evidence elements or one main and one secondary element. Main elements are purchase IP and either device fingerprint or device ID. The two device identifiers cannot form a valid pair. Secondary elements are shipping address, customer email and customer account ID.
+- In sandboxes, Stripe permits any two test transactions without checking their payment method or date. Evidence matching rules still apply.
+
+The May 9, 2026 guide (lines 15–17) and November 7, 2026 guide (lines 16–18) specified 120–364 days before the disputed transaction. The December 29, 2026 guide (lines 16–18) retains the 120-day minimum, raises the maximum to 365 days and measures both bounds from dispute creation. The captures establish a documentation change without specifying an effective date or API version.
+
+Evidence — [[raw/stripe-disputes-api-visa-ce3-2026-12-29|Visa Compelling Evidence 3.0 disputes, December 29]] · December 29, 2026, Visa CE 3.0 qualifying disputes, lines 15–31, Autofilled evidence, lines 109–111, and Testing, lines 138–142.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -56,6 +76,8 @@ Evidence goes in `evidence.enhanced_evidence.visa_compelling_evidence_3`:
 
 Eligibility tracked in `evidence_details.enhanced_eligibility.visa_compelling_evidence_3`.
 
+- [[raw/stripe-changelog-acacia-2024-10-28-visa-compelling-evidence-3-0-2026-11-07]] — 2024-10-28.acacia reference. Visa Compelling Evidence 3.0 Dispute evidence and eligibility field additions.
+
 ## CE 3.0 Status Values
 
 | Status | Meaning |
@@ -91,6 +113,10 @@ In the captured test environment, any two test transactions can be used as `prio
 - [[stripe-3d-secure]] — liability shift for fraudulent disputes
 
 ## Raw Sources
+
+- [[raw/stripe-disputes-api-visa-ce3-2026-12-29|December 29, 2026 · Visa Compelling Evidence 3.0 disputes]]
+
+- [[raw/stripe-disputes-api-visa-ce3-2026-11-07|Previous capture for comparison]]
 
 - [[raw/stripe-disputes-visa-ce3-2026|May 9, 2026 Visa CE 3.0 API guide]] — factual capture for eligibility, attempted autofill, submission, and test conditions.
 

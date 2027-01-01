@@ -1,0 +1,50 @@
+{
+  "job_id": "api-invoices-pay",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Pay an Invoice\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoices/pay\"\nraw_files:\n  - \"stripe-api-invoices-pay-2026-11-07.md\"\ntags: [stripe, billing, invoices, api, payment-collection, managed-payments]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/invoices/{id}/pay` to attempt payment outside the normal collection schedule. The Invoice ID is required and the operation returns an Invoice. `off_session` defaults to true. An explicit `payment_method` or `source` must belong to the customer associated with the invoice. A supplied `mandate` must correspond to the payment instrument used, including an applicable invoice default (raw lines 5–7, 18–24 and 123–150).\n\n## Insufficient funds and out-of-band payment\n\n- When the source has insufficient funds, `forgive=true` attempts to charge the available amount, capped at the amount required to pay the invoice, and forgives the shortfall. `forgive=false` is the default and fails the charge if the source has not been funded with the required amount. The capture uses ACH Credit Transfers and wires to illustrate this condition (raw lines 128–131).\n- `paid_out_of_band=true` records that the invoice was paid outside Stripe and makes no charge. It defaults to false. See [[source-stripe-api-invoices-attach-payment]] for the separate payment attachment operation (raw lines 139–140).\n\n## Managed Payments and example\n\nThe October 5 entry in the November [[source-stripe-managed-payments-changelog#October 5, 2026 — Pay an invoice|Managed Payments changelog]] scopes the same endpoint to finalizing and attempting payment with the invoice's existing payment method. Managed Payments does not accept a different payment method or other payment-related request parameters, so the generic overrides and out-of-band option do not apply on that path (Managed Payments changelog capture lines 9–13).\n\nThe `2026-10-28.endive` example calls Pay with only the Invoice ID and shows a non-live `send_invoice` result with `status=paid`, `attempted=true` and zero amounts due and paid. It does not demonstrate funds collection, use of any optional fields, or a full lifecycle eligibility rule (raw lines 9–24, 29–50 and 85–115).\n\n## Related\n\n- [[source-stripe-api-invoices#Invoice events]] — invoice-level payment events.\n- [[stripe-subscriptions-invoices#Invoice lifecycle — renewals]] — subscription collection context.\n\n## Raw Sources\n\n- [[raw/stripe-api-invoices-pay-2026-11-07|Pay an Invoice, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "attempt payment on an invoice out of the normal collection schedule",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:7"
+    },
+    {
+      "text": "This effectively forgives the difference between the amount available on the source and the amount due.",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:129"
+    },
+    {
+      "text": "It must correspond to the payment method used to pay the invoice",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:134"
+    },
+    {
+      "text": "Defaults to `true` (off-session).",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:137"
+    },
+    {
+      "text": "This will result in no charge being made.",
+      "location": "raw/stripe-api-invoices-pay-2026-11-07.md:140"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-invoices-pay-reciprocal",
+        "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Invoice lifecycle — renewals",
+        "proposed_markdown": "- [[source-stripe-api-invoices-pay]] — November 2026 API reference for explicit payment attempts, out-of-band marking and the separate Managed Payments restriction.",
+        "quote_indexes": [
+          0,
+          2,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-invoices-pay-2026-11-07.md",
+  "raw_sha256": "cf3726d0a746182c79604e4a91190ed96715936b8500fdbcaf41163a0684b769",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4074",
+    "stage": "source",
+    "raw_sha256": "07d780f04f6bfd7fe59df4f82a55d9eb5e518e9cecfb44dd31551332cdaaa0ea",
+    "result_sha256": "5ddebb6bad13b317f3cd503c9458a51dbbc2ac5c6dec5c54c0318cf9f91b0446",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4074",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-orchestration-retries.md",
+    "canonical_url": "https://docs.stripe.com/payments/orchestration/retries",
+    "raw_path": "raw/stripe-payments-orchestration-retries-2026-12-29.md",
+    "raw_sha256": "07d780f04f6bfd7fe59df4f82a55d9eb5e518e9cecfb44dd31551332cdaaa0ea",
+    "concept": "stripe-orchestration",
+    "source_baseline": "845ce404cd28b4f51b64ff4b189d49be2e2a74fa2ba27ae1bc7c7d5566e63566",
+    "concept_baseline": "6f9c2cf59785bc5e97f32f84970f4147eb725f514181101ccdce060193e04852"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4074",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Orchestration: Cross-Processor Retries\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/orchestration/retries\"\nraw_files:\n  - \"stripe-payments-orchestration-retries-2026-12-29.md\"\n  - \"stripe-payments-orchestration-retries-2026-11-07.md\"\n  - \"stripe-orchestration-retries-2026.md\"\ntags: [stripe, orchestration, retries, multi-processor, 3d-secure, adaptive-acceptance, radar, private-preview]\n---\n\n## December 29, 2026 · Cross-processor retries with Orchestration\n\nStripe Orchestration can automatically retry an eligible failed payment on a different processor. The December 29, 2026 private-preview guide changes the example of an unsupported feature while retaining the same retry eligibility rule.\n\n- In Dashboard under Payments → Orchestration → Rules, configure an `Action` with a main processor and a retry processor. Duplicate existing rules before editing the draft.\n- If the first main-processor attempt involves 3DS and authentication fails or the payment still fails after successful authentication, Orchestration skips the cross-processor retry and sends `payment_intent.payment_failed`. It also skips a retry processor that lacks a feature the payment uses.\n- When Stripe is the main processor, a Stripe block counts as a decline for retry purposes. With Adaptive Acceptance enabled, Stripe may make an additional attempt before a cross-processor retry when it is the main processor, or make both types of retry when it is the retry processor.\n\nOn November 7, 2026, line 32 used Stripe Connect `on_behalf_of` as the unsupported-feature example. On December 29, 2026, line 32 uses `statement_descriptor_suffix_kanji`. Both captures say to skip an incompatible retry processor. The example substitution establishes no change in support for either parameter. Dashboard wording changed at lines 15–17 in both captures without changing the setup steps.\n\nEvidence — [[raw/stripe-payments-orchestration-retries-2026-12-29|Cross-processor retries with Orchestration, December 29]] · December 29, 2026, Set up payment retries in the Dashboard, lines 15–22, Cross-processor retry behavior, lines 30–36, and Join the private preview, lines 38–54.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides describe private-preview rules that can retry eligible failed payments on a processor different from the one that made the original attempt. November adds an email request path and a registration example for `orchestration_preview` in lines 38–54 of the November capture. Submitting the form does not grant access. Rule activation is a separate step. [November preview request form](https://docs.stripe.com/payments/orchestration/retries.md#orchestration_preview)\n\n## Set up the retry rule\n\nOpen **Payments → Orchestration → Rules** in the Dashboard. In the rule builder add an **Action** with **Main processor** for the original attempt and **Retry processor** for the cross-processor attempt after an eligible failure. Duplicate an existing rule and edit the resulting draft. The Rules guide specifies that drafts only affect payments after activation, sandbox rules do not affect live payments, and each environment can have one active set. [[source-stripe-orchestration-rules]]\n\n## Cross-processor retry behavior\n\nThese cases are described in both captures.\n\n| Scenario | Documented behavior |\n| --- | --- |\n| 3DS was attempted on the first attempt on the main processor | If authentication fails, or succeeds but that payment attempt still fails, Orchestration skips cross-processor retry and sends `payment_intent.payment_failed`. |\n| The configured retry processor lacks a required payment feature, such as Connect `on_behalf_of` | Orchestration skips that incompatible retry processor after the original attempt fails. |\n| Stripe is the main processor and blocks the payment, for example through Radar | Orchestration treats the block as a decline and retries on the configured alternate, subject to retry eligibility. |\n| Adaptive Acceptance enabled with Stripe as main processor | Stripe may make an additional Stripe-side attempt before the cross-processor retry. |\n| Adaptive Acceptance enabled with Stripe as retry processor | Stripe may make a cross-processor retry followed by a separate Adaptive Acceptance attempt on Stripe. |\n\nAdaptive Acceptance attempts are conditional. These branches describe retry decisions, separate from the final payment and settlement outcomes.\n\n## Unsupported-feature validation and error protection\n\nThe feature-support guides document HTTP 400 with code `orchestration_unsupported` when the request uses an unsupported feature. The message identifies the first unsupported feature. This request validation is distinct from the `payment_intent.payment_failed` webhook in the first-attempt 3DS branch.\n\nWith opt-in error protection, Stripe can route a payment requiring an unsupported feature to Stripe instead of the otherwise selected processor. When the original processor was Stripe and the payment enters cross-processor failover, the guides say Stripe ignores error protection to avoid a duplicate Stripe attempt. The November routing guide separately checks the configured alternate for compatibility. An otherwise eligible retry can use a compatible alternate. An alternate that lacks a required feature is skipped. [[source-stripe-orchestration-feature-support]] · [[source-stripe-orchestration-route-payments]]\n\n## Related Pages\n\n- [[stripe-orchestration]] — Orchestration and retry decision scope\n- [[source-stripe-orchestration-rules]] — Rule actions, draft and activation workflow\n- [[source-stripe-orchestration-feature-support]] — Compatibility, validation errors and optional error protection\n- [[source-stripe-orchestration-route-payments]] — Routing and fallback guide\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-orchestration-retries-2026-12-29|December 29, 2026 · Cross-processor retries with Orchestration]]\n\n- [[raw/stripe-payments-orchestration-retries-2026-11-07]] — 2026-11-07 full webpage capture (54 lines)\n- [[raw/stripe-orchestration-retries-2026]] — 2026-05-11 full webpage capture (40 lines)\n",
+    "quotes": [
+      {
+        "text": "Retry failed payments using a different processor than the one that submitted the original attempt.",
+        "location": "L7"
+      },
+      {
+        "text": "If a payment uses a feature that isn’t supported by the retry processor, such as `statement_descriptor_suffix_kanji`, Orchestration doesn’t retry with that processor after the first failure.",
+        "location": "L32"
+      },
+      {
+        "text": "Orchestration is in private preview.",
+        "location": "L42"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4074-route",
+          "target_path": "wiki/concepts/stripe-orchestration.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-orchestration-retries#December 29, 2026 · Cross-processor retries with Orchestration|Cross-processor retries with Orchestration]] — Stripe Orchestration private-preview guide to cross-processor retry rules, 3DS exclusions and processor compatibility, updated December 29, 2026",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-orchestration-retries-2026-12-29.md",
+    "raw_sha256": "07d780f04f6bfd7fe59df4f82a55d9eb5e518e9cecfb44dd31551332cdaaa0ea",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4074",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The December chapter omits the decline condition for an additional Adaptive Acceptance attempt when Stripe is the main processor. Line 36 in both captures limits this possibility to declined transactions. The current wording could extend it to other failures, including network issues or processor outages. Both standalone answers, the dated example comparison, the three quotes, the evidence locators and the reciprocal route are supported. The local checks reported no findings.",
+    "required_changes": [
+      "In the December chapter’s third bullet, specify that when Adaptive Acceptance is enabled and Stripe is the main processor, Stripe may make an additional attempt on a declined transaction before triggering a cross-processor retry. Preserve the separate retry-processor case."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4074-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:45:49+00:00",
+    "job": "S4074",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "29d263c0d8375ae5d1baed04fb3740448c874e2fe7ae468e0e749c33e1a495ba",
+    "deadline": 165,
+    "bytes": 39688,
+    "thread_sha256": "a8b8c1956c16210faec3d550a0d6190796a05f515babfdb2ebf9a2ed516e3cb5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17497,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 228,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T12:46:10+00:00",
+    "elapsed": 20.598622333956882,
+    "answer": "97c776c4afaff1c9aa7dbfa4d313aed06204f3285cde5fc4d283b63b1955afe6"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:45:49+00:00",
+    "job": "S4074",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "29d263c0d8375ae5d1baed04fb3740448c874e2fe7ae468e0e749c33e1a495ba",
+    "deadline": 165,
+    "bytes": 39688,
+    "thread_sha256": "a8b8c1956c16210faec3d550a0d6190796a05f515babfdb2ebf9a2ed516e3cb5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17497,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 228,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T12:46:10+00:00",
+    "elapsed": 20.598622333956882,
+    "answer": "97c776c4afaff1c9aa7dbfa4d313aed06204f3285cde5fc4d283b63b1955afe6"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Retry failed payments using a different processor than the one that submitted the original attempt."
+      },
+      {
+        "line": 32,
+        "text": "If a payment uses a feature that isn’t supported by the retry processor, such as `statement_descriptor_suffix_kanji`, Orchestration doesn’t retry with that processor after the first failure."
+      },
+      {
+        "line": 42,
+        "text": "Orchestration is in private preview."
+      }
+    ],
+    "summary": "Stripe Orchestration can automatically retry an eligible failed payment on a different processor. The December 29, 2026 private-preview guide changes the example of an unsupported feature while retaining the same retry eligibility rule.",
+    "details": "- In Dashboard under Payments → Orchestration → Rules, configure an `Action` with a main processor and a retry processor. Duplicate existing rules before editing the draft.\n- If the first main-processor attempt involves 3DS and authentication fails or the payment still fails after successful authentication, Orchestration skips the cross-processor retry and sends `payment_intent.payment_failed`. It also skips a retry processor that lacks a feature the payment uses.\n- When Stripe is the main processor, a Stripe block counts as a decline for retry purposes. With Adaptive Acceptance enabled, Stripe may make an additional attempt before a cross-processor retry when it is the main processor, or make both types of retry when it is the retry processor.",
+    "change": "On November 7, 2026, line 32 used Stripe Connect `on_behalf_of` as the unsupported-feature example. On December 29, 2026, line 32 uses `statement_descriptor_suffix_kanji`. Both captures say to skip an incompatible retry processor. The example substitution establishes no change in support for either parameter. Dashboard wording changed at lines 15–17 in both captures without changing the setup steps.",
+    "locator": "December 29, 2026, Set up payment retries in the Dashboard, lines 15–22, Cross-processor retry behavior, lines 30–36, and Join the private preview, lines 38–54.",
+    "caption": "Stripe Orchestration private-preview guide to cross-processor retry rules, 3DS exclusions and processor compatibility, updated December 29, 2026",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how to configure automatic retries on a different processor after an eligible failure. Orchestration is described as a private preview with an email access request. Configure the main and retry processors in a Dashboard rule and duplicate existing rules before editing. A retry processor that lacks a required feature is skipped. If 3DS was attempted on the first main-processor attempt and authentication or the payment failed, Stripe sends `payment_intent.payment_failed` instead of retrying across processors (lines 7–9, 15–22, 30–32 and 38–54).",
+      "The November 7, 2026 capture used Stripe Connect `on_behalf_of` as its example of a feature an alternate processor might lack (line 32). The December 29, 2026 capture uses `statement_descriptor_suffix_kanji` (line 32). Keep checking whether the selected retry processor supports the features used by the payment. Both captures skip an incompatible processor after the first failure, and the changed example alone establishes no change in either parameter’s support. The Dashboard edits at lines 15–17 of both captures leave the setup procedure unchanged."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:45:21+00:00",
+    "job": "S4074",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1e673d3a744dbae10243e3ef78ec68a88c2450c9ee549a665702f0801bc6ac3a",
+    "deadline": 165,
+    "bytes": 34128,
+    "thread_sha256": "6c7dd302f9ac81335c5ea37f7c2cb4b5072872e99196a2564f733cc254525ae5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16078,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 705,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:49+00:00",
+    "elapsed": 27.805153124965727,
+    "answer": "ee7b6f73453db1c4f8b8539895f6e2dce9639dd7c3f7e2d91eb9ca9ebd4e7125"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:45:21+00:00",
+    "job": "S4074",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1e673d3a744dbae10243e3ef78ec68a88c2450c9ee549a665702f0801bc6ac3a",
+    "deadline": 165,
+    "bytes": 34128,
+    "thread_sha256": "6c7dd302f9ac81335c5ea37f7c2cb4b5072872e99196a2564f733cc254525ae5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16078,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 705,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:49+00:00",
+    "elapsed": 27.805153124965727,
+    "answer": "ee7b6f73453db1c4f8b8539895f6e2dce9639dd7c3f7e2d91eb9ca9ebd4e7125"
+  },
+  "source/2/checks.json": {
+    "job": "S4074",
+    "stage": "source",
+    "raw_sha256": "07d780f04f6bfd7fe59df4f82a55d9eb5e518e9cecfb44dd31551332cdaaa0ea",
+    "result_sha256": "e22f877473442dd1bbd6c266de51fbe7c2a824ae919d22c5cec649d37db54b18",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4074",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-orchestration-retries.md",
+    "canonical_url": "https://docs.stripe.com/payments/orchestration/retries",
+    "raw_path": "raw/stripe-payments-orchestration-retries-2026-12-29.md",
+    "raw_sha256": "07d780f04f6bfd7fe59df4f82a55d9eb5e518e9cecfb44dd31551332cdaaa0ea",
+    "concept": "stripe-orchestration",
+    "source_baseline": "845ce404cd28b4f51b64ff4b189d49be2e2a74fa2ba27ae1bc7c7d5566e63566",
+    "concept_baseline": "6f9c2cf59785bc5e97f32f84970f4147eb725f514181101ccdce060193e04852"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4074",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Orchestration: Cross-Processor Retries\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/orchestration/retries\"\nraw_files:\n  - \"stripe-payments-orchestration-retries-2026-12-29.md\"\n  - \"stripe-payments-orchestration-retries-2026-11-07.md\"\n  - \"stripe-orchestration-retries-2026.md\"\ntags: [stripe, orchestration, retries, multi-processor, 3d-secure, adaptive-acceptance, radar, private-preview]\n---\n\n## December 29, 2026 · Cross-processor retries with Orchestration\n\nStripe Orchestration can automatically retry an eligible failed payment on a different processor. The December 29, 2026 private-preview guide changes the example of an unsupported feature while retaining the same retry eligibility rule.\n\n- In the Dashboard under Payments → Orchestration → Rules, configure an `Action` with a main processor and a retry processor. Duplicate existing rules before editing the draft.\n- If the first main-processor attempt involves 3DS and authentication fails or the payment still fails after successful authentication, Orchestration skips the cross-processor retry and sends `payment_intent.payment_failed`. It also skips a retry processor that lacks a feature the payment uses.\n- When Stripe is the main processor, a Stripe block counts as a decline for retry purposes. With Adaptive Acceptance enabled and Stripe as the main processor, Stripe may make an additional attempt on a declined transaction before triggering a cross-processor retry. When Stripe is the retry processor, it may make both a cross-processor retry and an Adaptive Acceptance retry.\n\nOn November 7, 2026, line 32 used Stripe Connect `on_behalf_of` as the unsupported-feature example. On December 29, 2026, line 32 uses `statement_descriptor_suffix_kanji`. Both captures say to skip an incompatible retry processor. The example substitution establishes no change in support for either parameter. Dashboard wording changed at lines 15–17 in both captures without changing the setup steps.\n\nEvidence — [[raw/stripe-payments-orchestration-retries-2026-12-29|Cross-processor retries with Orchestration, December 29]] · December 29, 2026, Set up payment retries in the Dashboard, lines 15–22, Cross-processor retry behavior, lines 30–36, and Join the private preview, lines 38–54.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides describe private-preview rules that can retry eligible failed payments on a processor different from the one that made the original attempt. November adds an email request path and a registration example for `orchestration_preview` in lines 38–54 of the November capture. Submitting the form does not grant access. Rule activation is a separate step. [November preview request form](https://docs.stripe.com/payments/orchestration/retries.md#orchestration_preview)\n\n## Set up the retry rule\n\nOpen **Payments → Orchestration → Rules** in the Dashboard. In the rule builder add an **Action** with **Main processor** for the original attempt and **Retry processor** for the cross-processor attempt after an eligible failure. Duplicate an existing rule and edit the resulting draft. The Rules guide specifies that drafts only affect payments after activation, sandbox rules do not affect live payments, and each environment can have one active set. [[source-stripe-orchestration-rules]]\n\n## Cross-processor retry behavior\n\nThese cases are described in both captures.\n\n| Scenario | Documented behavior |\n| --- | --- |\n| 3DS was attempted on the first attempt on the main processor | If authentication fails, or succeeds but that payment attempt still fails, Orchestration skips cross-processor retry and sends `payment_intent.payment_failed`. |\n| The configured retry processor lacks a required payment feature, such as Connect `on_behalf_of` | Orchestration skips that incompatible retry processor after the original attempt fails. |\n| Stripe is the main processor and blocks the payment, for example through Radar | Orchestration treats the block as a decline and retries on the configured alternate, subject to retry eligibility. |\n| Adaptive Acceptance enabled with Stripe as main processor | Stripe may make an additional Stripe-side attempt before the cross-processor retry. |\n| Adaptive Acceptance enabled with Stripe as retry processor | Stripe may make a cross-processor retry followed by a separate Adaptive Acceptance attempt on Stripe. |\n\nAdaptive Acceptance attempts are conditional. These branches describe retry decisions, separate from the final payment and settlement outcomes.\n\n## Unsupported-feature validation and error protection\n\nThe feature-support guides document HTTP 400 with code `orchestration_unsupported` when the request uses an unsupported feature. The message identifies the first unsupported feature. This request validation is distinct from the `payment_intent.payment_failed` webhook in the first-attempt 3DS branch.\n\nWith opt-in error protection, Stripe can route a payment requiring an unsupported feature to Stripe instead of the otherwise selected processor. When the original processor was Stripe and the payment enters cross-processor failover, the guides say Stripe ignores error protection to avoid a duplicate Stripe attempt. The November routing guide separately checks the configured alternate for compatibility. An otherwise eligible retry can use a compatible alternate. An alternate that lacks a required feature is skipped. [[source-stripe-orchestration-feature-support]] · [[source-stripe-orchestration-route-payments]]\n\n## Related Pages\n\n- [[stripe-orchestration]] — Orchestration and retry decision scope\n- [[source-stripe-orchestration-rules]] — Rule actions, draft and activation workflow\n- [[source-stripe-orchestration-feature-support]] — Compatibility, validation errors and optional error protection\n- [[source-stripe-orchestration-route-payments]] — Routing and fallback guide\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-orchestration-retries-2026-12-29|December 29, 2026 · Cross-processor retries with Orchestration]]\n\n- [[raw/stripe-payments-orchestration-retries-2026-11-07]] — 2026-11-07 full webpage capture (54 lines)\n- [[raw/stripe-orchestration-retries-2026]] — 2026-05-11 full webpage capture (40 lines)\n",
+    "quotes": [
+      {
+        "text": "Retry failed payments using a different processor than the one that submitted the original attempt.",
+        "location": "L7"
+      },
+      {
+        "text": "If a payment uses a feature that isn’t supported by the retry processor, such as `statement_descriptor_suffix_kanji`, Orchestration doesn’t retry with that processor after the first failure.",
+        "location": "L32"
+      },
+      {
+        "text": "Orchestration is in private preview.",
+        "location": "L42"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4074-route",
+          "target_path": "wiki/concepts/stripe-orchestration.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-orchestration-retries#December 29, 2026 · Cross-processor retries with Orchestration|Cross-processor retries with Orchestration]] — Stripe Orchestration private-preview guide to cross-processor retry rules, 3DS exclusions and processor compatibility, December 29, 2026",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-orchestration-retries-2026-12-29.md",
+    "raw_sha256": "07d780f04f6bfd7fe59df4f82a55d9eb5e518e9cecfb44dd31551332cdaaa0ea",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4074",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated chapter and standalone answers. Line 32 changes the unsupported-feature example while preserving the processor compatibility rule. Lines 15–17 retain the same setup procedure. The chapter preserves the first-attempt 3DS exclusion, failure event, Stripe-main block treatment and conditional Adaptive Acceptance behavior. The private-preview qualification, three verbatim quotes, evidence locations and reciprocal route are accurate. The earlier Connect example remains historical and the comparison makes no unsupported inference about parameter support. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4074-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:46:41+00:00",
+    "job": "S4074",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "973381d2f8000924389e23845ade87ad28f90844edfdf902ef93d477a51338ba",
+    "deadline": 165,
+    "bytes": 39818,
+    "thread_sha256": "aa21d00f35293b1e9ccd8eb633d75c4c2165f4d4b2660e7ee3e86ce86209a6a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17514,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 177,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:56+00:00",
+    "elapsed": 15.356611208058894,
+    "answer": "3201c8e71a369645b3e2b61023a9e4e85832da575ac9fc366199bcec1ff33a4d"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:46:41+00:00",
+    "job": "S4074",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "973381d2f8000924389e23845ade87ad28f90844edfdf902ef93d477a51338ba",
+    "deadline": 165,
+    "bytes": 39818,
+    "thread_sha256": "aa21d00f35293b1e9ccd8eb633d75c4c2165f4d4b2660e7ee3e86ce86209a6a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17514,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 177,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:56+00:00",
+    "elapsed": 15.356611208058894,
+    "answer": "3201c8e71a369645b3e2b61023a9e4e85832da575ac9fc366199bcec1ff33a4d"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Retry failed payments using a different processor than the one that submitted the original attempt."
+      },
+      {
+        "line": 32,
+        "text": "If a payment uses a feature that isn’t supported by the retry processor, such as `statement_descriptor_suffix_kanji`, Orchestration doesn’t retry with that processor after the first failure."
+      },
+      {
+        "line": 42,
+        "text": "Orchestration is in private preview."
+      }
+    ],
+    "summary": "Stripe Orchestration can automatically retry an eligible failed payment on a different processor. The December 29, 2026 private-preview guide changes the example of an unsupported feature while retaining the same retry eligibility rule.",
+    "details": "- In the Dashboard under Payments → Orchestration → Rules, configure an `Action` with a main processor and a retry processor. Duplicate existing rules before editing the draft.\n- If the first main-processor attempt involves 3DS and authentication fails or the payment still fails after successful authentication, Orchestration skips the cross-processor retry and sends `payment_intent.payment_failed`. It also skips a retry processor that lacks a feature the payment uses.\n- When Stripe is the main processor, a Stripe block counts as a decline for retry purposes. With Adaptive Acceptance enabled and Stripe as the main processor, Stripe may make an additional attempt on a declined transaction before triggering a cross-processor retry. When Stripe is the retry processor, it may make both a cross-processor retry and an Adaptive Acceptance retry.",
+    "change": "On November 7, 2026, line 32 used Stripe Connect `on_behalf_of` as the unsupported-feature example. On December 29, 2026, line 32 uses `statement_descriptor_suffix_kanji`. Both captures say to skip an incompatible retry processor. The example substitution establishes no change in support for either parameter. Dashboard wording changed at lines 15–17 in both captures without changing the setup steps.",
+    "locator": "December 29, 2026, Set up payment retries in the Dashboard, lines 15–22, Cross-processor retry behavior, lines 30–36, and Join the private preview, lines 38–54.",
+    "caption": "Stripe Orchestration private-preview guide to cross-processor retry rules, 3DS exclusions and processor compatibility, December 29, 2026",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how to configure automatic retries on a different processor after an eligible failure. Orchestration is described as a private preview with an email access request. Configure the main and retry processors in a Dashboard rule and duplicate existing rules before editing. A retry processor that lacks a required feature is skipped. If 3DS was attempted on the first main-processor attempt and authentication fails or the payment still fails after successful authentication, Stripe sends `payment_intent.payment_failed` instead of retrying across processors (lines 7–9, 15–22, 30–32 and 38–54).",
+      "The November 7, 2026 capture used Stripe Connect `on_behalf_of` as its example of a feature an alternate processor might lack (line 32). The December 29, 2026 capture uses `statement_descriptor_suffix_kanji` (line 32). Keep checking whether the selected retry processor supports the features used by the payment. Both captures skip an incompatible processor after the first failure, and the changed example alone establishes no change in either parameter’s support. The Dashboard edits at lines 15–17 of both captures leave the setup procedure unchanged."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:46:10+00:00",
+    "job": "S4074",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e1ee81134628c4c36dcdb502e729e226239fe25e748755fded95125d3c94eaf6",
+    "deadline": 165,
+    "bytes": 38758,
+    "thread_sha256": "b45d4cbabf91d59f7c8b05390ecc8012b66cf524fdaebf72412a3d2bd7910efc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20268,
+      "cached_input_tokens": 8576,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 779,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:41+00:00",
+    "elapsed": 30.995762875070795,
+    "answer": "240f3d9a262cab56e62565e3f54f8a0f34695162fc93666eb4cf5a4c5efcc957"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:46:10+00:00",
+    "job": "S4074",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e1ee81134628c4c36dcdb502e729e226239fe25e748755fded95125d3c94eaf6",
+    "deadline": 165,
+    "bytes": 38758,
+    "thread_sha256": "b45d4cbabf91d59f7c8b05390ecc8012b66cf524fdaebf72412a3d2bd7910efc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20268,
+      "cached_input_tokens": 8576,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 779,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:41+00:00",
+    "elapsed": 30.995762875070795,
+    "answer": "240f3d9a262cab56e62565e3f54f8a0f34695162fc93666eb4cf5a4c5efcc957"
+  },
+  "source/approved.json": {
+    "job": "S4074",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4074",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Orchestration: Cross-Processor Retries\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/orchestration/retries\"\nraw_files:\n  - \"stripe-payments-orchestration-retries-2026-12-29.md\"\n  - \"stripe-payments-orchestration-retries-2026-11-07.md\"\n  - \"stripe-orchestration-retries-2026.md\"\ntags: [stripe, orchestration, retries, multi-processor, 3d-secure, adaptive-acceptance, radar, private-preview]\n---\n\n## December 29, 2026 · Cross-processor retries with Orchestration\n\nStripe Orchestration can automatically retry an eligible failed payment on a different processor. The December 29, 2026 private-preview guide changes the example of an unsupported feature while retaining the same retry eligibility rule.\n\n- In the Dashboard under Payments → Orchestration → Rules, configure an `Action` with a main processor and a retry processor. Duplicate existing rules before editing the draft.\n- If the first main-processor attempt involves 3DS and authentication fails or the payment still fails after successful authentication, Orchestration skips the cross-processor retry and sends `payment_intent.payment_failed`. It also skips a retry processor that lacks a feature the payment uses.\n- When Stripe is the main processor, a Stripe block counts as a decline for retry purposes. With Adaptive Acceptance enabled and Stripe as the main processor, Stripe may make an additional attempt on a declined transaction before triggering a cross-processor retry. When Stripe is the retry processor, it may make both a cross-processor retry and an Adaptive Acceptance retry.\n\nOn November 7, 2026, line 32 used Stripe Connect `on_behalf_of` as the unsupported-feature example. On December 29, 2026, line 32 uses `statement_descriptor_suffix_kanji`. Both captures say to skip an incompatible retry processor. The example substitution establishes no change in support for either parameter. Dashboard wording changed at lines 15–17 in both captures without changing the setup steps.\n\nEvidence — [[raw/stripe-payments-orchestration-retries-2026-12-29|Cross-processor retries with Orchestration, December 29]] · December 29, 2026, Set up payment retries in the Dashboard, lines 15–22, Cross-processor retry behavior, lines 30–36, and Join the private preview, lines 38–54.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides describe private-preview rules that can retry eligible failed payments on a processor different from the one that made the original attempt. November adds an email request path and a registration example for `orchestration_preview` in lines 38–54 of the November capture. Submitting the form does not grant access. Rule activation is a separate step. [November preview request form](https://docs.stripe.com/payments/orchestration/retries.md#orchestration_preview)\n\n## Set up the retry rule\n\nOpen **Payments → Orchestration → Rules** in the Dashboard. In the rule builder add an **Action** with **Main processor** for the original attempt and **Retry processor** for the cross-processor attempt after an eligible failure. Duplicate an existing rule and edit the resulting draft. The Rules guide specifies that drafts only affect payments after activation, sandbox rules do not affect live payments, and each environment can have one active set. [[source-stripe-orchestration-rules]]\n\n## Cross-processor retry behavior\n\nThese cases are described in both captures.\n\n| Scenario | Documented behavior |\n| --- | --- |\n| 3DS was attempted on the first attempt on the main processor | If authentication fails, or succeeds but that payment attempt still fails, Orchestration skips cross-processor retry and sends `payment_intent.payment_failed`. |\n| The configured retry processor lacks a required payment feature, such as Connect `on_behalf_of` | Orchestration skips that incompatible retry processor after the original attempt fails. |\n| Stripe is the main processor and blocks the payment, for example through Radar | Orchestration treats the block as a decline and retries on the configured alternate, subject to retry eligibility. |\n| Adaptive Acceptance enabled with Stripe as main processor | Stripe may make an additional Stripe-side attempt before the cross-processor retry. |\n| Adaptive Acceptance enabled with Stripe as retry processor | Stripe may make a cross-processor retry followed by a separate Adaptive Acceptance attempt on Stripe. |\n\nAdaptive Acceptance attempts are conditional. These branches describe retry decisions, separate from the final payment and settlement outcomes.\n\n## Unsupported-feature validation and error protection\n\nThe feature-support guides document HTTP 400 with code `orchestration_unsupported` when the request uses an unsupported feature. The message identifies the first unsupported feature. This request validation is distinct from the `payment_intent.payment_failed` webhook in the first-attempt 3DS branch.\n\nWith opt-in error protection, Stripe can route a payment requiring an unsupported feature to Stripe instead of the otherwise selected processor. When the original processor was Stripe and the payment enters cross-processor failover, the guides say Stripe ignores error protection to avoid a duplicate Stripe attempt. The November routing guide separately checks the configured alternate for compatibility. An otherwise eligible retry can use a compatible alternate. An alternate that lacks a required feature is skipped. [[source-stripe-orchestration-feature-support]] · [[source-stripe-orchestration-route-payments]]\n\n## Related Pages\n\n- [[stripe-orchestration]] — Orchestration and retry decision scope\n- [[source-stripe-orchestration-rules]] — Rule actions, draft and activation workflow\n- [[source-stripe-orchestration-feature-support]] — Compatibility, validation errors and optional error protection\n- [[source-stripe-orchestration-route-payments]] — Routing and fallback guide\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-orchestration-retries-2026-12-29|December 29, 2026 · Cross-processor retries with Orchestration]]\n\n- [[raw/stripe-payments-orchestration-retries-2026-11-07]] — 2026-11-07 full webpage capture (54 lines)\n- [[raw/stripe-orchestration-retries-2026]] — 2026-05-11 full webpage capture (40 lines)\n",
+      "quotes": [
+        {
+          "text": "Retry failed payments using a different processor than the one that submitted the original attempt.",
+          "location": "L7"
+        },
+        {
+          "text": "If a payment uses a feature that isn’t supported by the retry processor, such as `statement_descriptor_suffix_kanji`, Orchestration doesn’t retry with that processor after the first failure.",
+          "location": "L32"
+        },
+        {
+          "text": "Orchestration is in private preview.",
+          "location": "L42"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4074-route",
+            "target_path": "wiki/concepts/stripe-orchestration.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-orchestration-retries#December 29, 2026 · Cross-processor retries with Orchestration|Cross-processor retries with Orchestration]] — Stripe Orchestration private-preview guide to cross-processor retry rules, 3DS exclusions and processor compatibility, December 29, 2026",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-orchestration-retries-2026-12-29.md",
+      "raw_sha256": "07d780f04f6bfd7fe59df4f82a55d9eb5e518e9cecfb44dd31551332cdaaa0ea",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Retry failed payments using a different processor than the one that submitted the original attempt."
+        },
+        {
+          "line": 32,
+          "text": "If a payment uses a feature that isn’t supported by the retry processor, such as `statement_descriptor_suffix_kanji`, Orchestration doesn’t retry with that processor after the first failure."
+        },
+        {
+          "line": 42,
+          "text": "Orchestration is in private preview."
+        }
+      ],
+      "summary": "Stripe Orchestration can automatically retry an eligible failed payment on a different processor. The December 29, 2026 private-preview guide changes the example of an unsupported feature while retaining the same retry eligibility rule.",
+      "details": "- In the Dashboard under Payments → Orchestration → Rules, configure an `Action` with a main processor and a retry processor. Duplicate existing rules before editing the draft.\n- If the first main-processor attempt involves 3DS and authentication fails or the payment still fails after successful authentication, Orchestration skips the cross-processor retry and sends `payment_intent.payment_failed`. It also skips a retry processor that lacks a feature the payment uses.\n- When Stripe is the main processor, a Stripe block counts as a decline for retry purposes. With Adaptive Acceptance enabled and Stripe as the main processor, Stripe may make an additional attempt on a declined transaction before triggering a cross-processor retry. When Stripe is the retry processor, it may make both a cross-processor retry and an Adaptive Acceptance retry.",
+      "change": "On November 7, 2026, line 32 used Stripe Connect `on_behalf_of` as the unsupported-feature example. On December 29, 2026, line 32 uses `statement_descriptor_suffix_kanji`. Both captures say to skip an incompatible retry processor. The example substitution establishes no change in support for either parameter. Dashboard wording changed at lines 15–17 in both captures without changing the setup steps.",
+      "locator": "December 29, 2026, Set up payment retries in the Dashboard, lines 15–22, Cross-processor retry behavior, lines 30–36, and Join the private preview, lines 38–54.",
+      "caption": "Stripe Orchestration private-preview guide to cross-processor retry rules, 3DS exclusions and processor compatibility, December 29, 2026",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide explains how to configure automatic retries on a different processor after an eligible failure. Orchestration is described as a private preview with an email access request. Configure the main and retry processors in a Dashboard rule and duplicate existing rules before editing. A retry processor that lacks a required feature is skipped. If 3DS was attempted on the first main-processor attempt and authentication fails or the payment still fails after successful authentication, Stripe sends `payment_intent.payment_failed` instead of retrying across processors (lines 7–9, 15–22, 30–32 and 38–54).",
+        "The November 7, 2026 capture used Stripe Connect `on_behalf_of` as its example of a feature an alternate processor might lack (line 32). The December 29, 2026 capture uses `statement_descriptor_suffix_kanji` (line 32). Keep checking whether the selected retry processor supports the features used by the payment. Both captures skip an incompatible processor after the first failure, and the changed example alone establishes no change in either parameter’s support. The Dashboard edits at lines 15–17 of both captures leave the setup procedure unchanged."
+      ]
+    },
+    "review": {
+      "job_id": "S4074",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated chapter and standalone answers. Line 32 changes the unsupported-feature example while preserving the processor compatibility rule. Lines 15–17 retain the same setup procedure. The chapter preserves the first-attempt 3DS exclusion, failure event, Stripe-main block treatment and conditional Adaptive Acceptance behavior. The private-preview qualification, three verbatim quotes, evidence locations and reciprocal route are accurate. The earlier Connect example remains historical and the comparison makes no unsupported inference about parameter support. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4074-route"
+      ]
+    },
+    "review_sha256": "3201c8e71a369645b3e2b61023a9e4e85832da575ac9fc366199bcec1ff33a4d",
+    "worker_sha256": "240f3d9a262cab56e62565e3f54f8a0f34695162fc93666eb4cf5a4c5efcc957",
+    "baseline": "845ce404cd28b4f51b64ff4b189d49be2e2a74fa2ba27ae1bc7c7d5566e63566"
+  }
+}

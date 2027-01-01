@@ -1,0 +1,798 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "057265e11d1809364015ca1be9e0f75ff829456c5162ff893f4aacb4bb88ff31",
+    "decision_checks": {
+      "baseline": "7a26be98c550e06021ef72d5f666943023968b3650c225515d5f5306384c732b",
+      "candidate": "53087a6be8ec69c5e84d5203a48b06f368e3e6ff27e182f2e8a7d76921f3ac6b",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Data Pipeline"
+        ],
+        [
+          "data-pipeline",
+          "data pipeline"
+        ]
+      ],
+      "previous_locations": {
+        "data-pipeline": [
+          [
+            2,
+            ""
+          ],
+          [
+            5,
+            ""
+          ],
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            14,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "locations": {
+        "data-pipeline": [
+          [
+            2,
+            ""
+          ],
+          [
+            5,
+            ""
+          ],
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            14,
+            "## December 2026 documentation"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2921": {
+          "operation": "Data Pipeline",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide tells Stripe Data Pipeline users to choose a no-code sync model before setting up a destination, based on the data and update timing their workload needs (lines 9–13). For application queries, public-preview Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take seconds, but some operations can take up to 10 minutes and rows can temporarily show an earlier state (lines 17–21, 27). For analysis, warehouse or cloud storage exports include API-backed and derived reporting tables, subject to regional and product availability. Freshness and cadence vary by dataset and are measured in hours. `Data landed` gives delivery time. For API-backed data, `Data as of` gives the snapshot’s completeness cutoff. Its meaning varies for derived datasets (lines 15–21).",
+          "limitation_or_failure": "November 7, 2026 described sending “all your Stripe data” without code and already linked users to public-preview Postgres sync and recurring cloud storage exports (lines 9–23). December 29, 2026 retains those options but tells users to choose a model before destination setup because coverage, schema and timing differ (lines 9–19, 23–35). Postgres maps listable public API resources to tables and excludes derived reports. Updates usually take seconds, though some operations can take up to 10 minutes during public preview and rows can temporarily show an earlier state. Analytical exports include API-backed and derived reporting tables, with availability varying by region and product and freshness measured in hours. Users checking API-backed snapshot completeness should read `Data as of` separately from the `Data landed` delivery time. The interpretation varies for derived datasets (December 29, lines 18–21). The edit clarifies selection and completeness checks without establishing when capabilities launched or whether access changed.",
+          "review": "Topic change. Concept line 10 describes only continuous Postgres sync. November 7 lines 7–9 and 15–21 already documented other destinations. December 29 lines 9–21 and 27 distinguish public-preview Postgres sync for listable public API resources from analytical warehouse and cloud storage exports, which also cover derived reporting datasets subject to regional and product availability. Broaden the overview to include both models and qualify Postgres as public preview. The existing Postgres route remains relevant. The proposed source and both standalone answers are independently grounded in both captures. They preserve the selection step before destination setup, coverage and schema differences, preview delays and temporary earlier states, dataset-specific freshness, and the distinction between delivery and snapshot completeness. The comparison accurately describes the documentation change without inferring rollout or access changes. All five quotes match their December 29 locations. The reciprocal caption accurately describes the comparison and resolves to the dated chapter from the pinned section. Independent review found no additional material issues or conflicts with the local checks."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-data-pipeline.md",
+          "line": 10,
+          "old": "Stripe Data Pipeline continuously synchronizes selected listable public Stripe API resources to a Postgres database. See [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#December 29, 2026 · Real-time sync to Postgres|Real-time sync to Postgres]].",
+          "new": "Stripe Data Pipeline has two sync models. The public-preview Postgres sync continuously copies selected public Stripe API resources that support list endpoints. It excludes derived reporting datasets. Analytical exports to a warehouse or cloud storage include API-backed and derived reporting data, with availability varying by region and product. The models differ in schema, update timing and completeness. See the [[source-stripe-data-data-pipeline#December 29, 2026 · Data Pipeline|model comparison]] and [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#December 29, 2026 · Real-time sync to Postgres|Real-time sync to Postgres]].",
+          "evidence": {
+            "S2921": {
+              "9": "[Stripe Data Pipeline](https://dashboard.stripe.com/settings/stripe-data-pipeline) syncs Stripe data to Postgres, a data warehouse, or cloud storage without writing code. Use it to query API-resource data for your application or combine reporting data with other business data for financial analysis. The available datasets, schema, and update timing depend on the sync model you choose. If you have questions about support for your data destination, contact [Stripe support](https://support.stripe.com/contact/email?topic=third_party_integrations&subject=Stripe%20Data%20Pipeline%20%28SDP%29).",
+              "13": "Choose a sync model based on the data, and update timing your workload needs before you set up a destination. Real-time Postgres sync and analytical exports differ in coverage and schema, not only delivery speed.",
+              "17": "| Intended workload | Query recent invoice status for your application with [real-time Postgres sync](https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres.md). | Analyze recognized revenue alongside other business data with [warehouse exports](https://docs.stripe.com/data/access-data-in-warehouse/data-warehouses.md) or [cloud storage exports](https://docs.stripe.com/data/access-data-in-warehouse/cloud-storage.md). |",
+              "18": "| Coverage | Public Stripe API resources that support list endpoints. Doesn’t include derived reporting datasets. | API-backed data and derived reporting datasets, including Revenue Recognition and fee reporting. Availability varies by region and product. |",
+              "19": "| Schema | API resources mapped to Postgres tables. See the [real-time sync schema](https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres/schema.md). | API-backed and derived reporting tables. See the [Stripe data schema](https://docs.stripe.com/data/schema.md). |",
+              "20": "| Freshness | Usually a few seconds. Some operations can take up to 10 minutes during public preview. See [sync limitations](https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres.md#limitations). | Dataset-specific cadence and freshness measured in hours. See [dataset freshness](https://docs.stripe.com/data/data-pipeline/data-freshness.md#dataset-freshness). |",
+              "21": "| Consistency and completeness | During public preview, a row can temporarily show an earlier state. | `Data landed` is the delivery time, not `Data as of`. For API-backed data, `Data as of` indicates the timestamp through which the snapshot includes all data. This varies for derived datasets. See [data freshness](https://docs.stripe.com/data/data-pipeline/data-freshness.md). |",
+              "27": "[Sync real-time data to Postgres (Public preview)](https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres.md): Continuously sync Stripe data to your Postgres database to power your application without maintaining webhook infrastructure."
+            }
+          }
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2921": "c93dead9a9050c70d7f06745549cd050cfe180b1fa03d2cdbeaa73bdde62f54e"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-data-data-pipeline.md": "458488a81530e301d264488f12a93e2d50be28ed2dd7f9d4f3f76e82cb9c69bc",
+      "wiki/concepts/stripe-data-pipeline.md": "53087a6be8ec69c5e84d5203a48b06f368e3e6ff27e182f2e8a7d76921f3ac6b"
+    },
+    "changes": {
+      "wiki/concepts/stripe-data-pipeline.md": {
+        "before": "7a26be98c550e06021ef72d5f666943023968b3650c225515d5f5306384c732b",
+        "after": "53087a6be8ec69c5e84d5203a48b06f368e3e6ff27e182f2e8a7d76921f3ac6b",
+        "patch": "--- \n+++ \n@@ -5,10 +5,12 @@\n tags: [stripe, stripe-data-pipeline]\n ---\n \n ## Overview\n \n-Stripe Data Pipeline continuously synchronizes selected listable public Stripe API resources to a Postgres database. See [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#December 29, 2026 · Real-time sync to Postgres|Real-time sync to Postgres]].\n+Stripe Data Pipeline has two sync models. The public-preview Postgres sync continuously copies selected public Stripe API resources that support list endpoints. It excludes derived reporting datasets. Analytical exports to a warehouse or cloud storage include API-backed and derived reporting data, with availability varying by region and product. The models differ in schema, update timing and completeness. See the [[source-stripe-data-data-pipeline#December 29, 2026 · Data Pipeline|model comparison]] and [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#December 29, 2026 · Real-time sync to Postgres|Real-time sync to Postgres]].\n \n ## December 2026 documentation\n \n+- [[source-stripe-data-data-pipeline#December 29, 2026 · Data Pipeline|Data Pipeline]] — Use the Stripe Data Pipeline overview to compare public-preview Postgres sync with warehouse and cloud storage exports by coverage, schema, freshness and completeness.\n+\n - [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#December 29, 2026 · Real-time sync to Postgres|Real-time sync to Postgres]] — Use the Stripe Data Pipeline public-preview Postgres guide to select eligible tables and check which creates or updates can take up to 10 minutes."
+      }
+    },
+    "evidence": {
+      "S2921": "6d8f67a55088e17d9c97d52ce00ecda159e7d7deb9d196f8d09a8d170afe79d8"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "953d45408c1d3f4816ea060aaed48492bed06bc017c0aafbbe305ab0cfc3a6c0",
+    "checksum": "973fef30d8e58e1d4fa3a4fb19f4fb2bb8c6c6e4e5c00e013b4898b0c1e7f3cb",
+    "packet": "057265e11d1809364015ca1be9e0f75ff829456c5162ff893f4aacb4bb88ff31",
+    "index": "86dffd7b7351e85087c9a3396a5e176b7378f1cddad563a530930557611135a3",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 18,
+    "owners": [
+      "S2921"
+    ],
+    "start": 1884510.835253666,
+    "ready": 1884510.859503541
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The revised overview resolves the original Postgres-only scope issue and accurately distinguishes both sync models. December 29 lines 9–21 and 27 support the preview qualification, resource eligibility, derived reporting exclusion, analytical export availability and differing freshness and completeness rules. The dated chapter preserves preview delays, temporary earlier states and the distinction between delivery and snapshot completeness. The November 7 comparison correctly preserves historical wording without implying a rollout or access change. The new comparison caption and retained Postgres-specific route direct readers to their respective workflows without conflicting instructions.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-31T10:08:51+00:00",
+    "job": "S2921",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "81d7bea37d2203ecd088e81b9203eca6488f812f4c906ef91d18c06aecd8ba8c",
+    "deadline": 165,
+    "bytes": 45477,
+    "thread_sha256": "b3a832f6c0c16f28ce7df095077cfdd7ea51e2dc8f455850d4a2d7e4e0d568e8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18658,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 132,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:09:13+00:00",
+    "elapsed": 21.502533667022362,
+    "answer": "5f92cfea013454ec0cd1beae723825e9a3e0a20eb99781229f6b1de094d0ff4b"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-31T10:08:51+00:00",
+    "job": "S2921",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "81d7bea37d2203ecd088e81b9203eca6488f812f4c906ef91d18c06aecd8ba8c",
+    "deadline": 165,
+    "bytes": 45477,
+    "thread_sha256": "b3a832f6c0c16f28ce7df095077cfdd7ea51e2dc8f455850d4a2d7e4e0d568e8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18658,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 132,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:09:13+00:00",
+    "elapsed": 21.502533667022362,
+    "answer": "5f92cfea013454ec0cd1beae723825e9a3e0a20eb99781229f6b1de094d0ff4b"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "057265e11d1809364015ca1be9e0f75ff829456c5162ff893f4aacb4bb88ff31",
+    "outputs": {
+      "wiki/sources/source-stripe-data-data-pipeline.md": "458488a81530e301d264488f12a93e2d50be28ed2dd7f9d4f3f76e82cb9c69bc",
+      "wiki/concepts/stripe-data-pipeline.md": "53087a6be8ec69c5e84d5203a48b06f368e3e6ff27e182f2e8a7d76921f3ac6b"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The revised overview resolves the original Postgres-only scope issue and accurately distinguishes both sync models. December 29 lines 9–21 and 27 support the preview qualification, resource eligibility, derived reporting exclusion, analytical export availability and differing freshness and completeness rules. The dated chapter preserves preview delays, temporary earlier states and the distinction between delivery and snapshot completeness. The November 7 comparison correctly preserves historical wording without implying a rollout or access change. The new comparison caption and retained Postgres-specific route direct readers to their respective workflows without conflicting instructions.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S2921",
+    "stage": "source",
+    "raw_sha256": "5e3b7a749546f5cb3099a8bedf7a03133ad49e68994f9a2c500754e65f3edab6",
+    "result_sha256": "e9ebbb8a4f344e05f030156524744378111848a5c31c1bba42072a79a80b1144",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2921",
+    "receipt": "89c7eb4615785a30349515eb480c4b4e76b5da92443b4bb0d04ef3a70c12d4bc",
+    "cues": "8468d113e4d15bbed60ab98992820242dc0fba6056fd8858d2d8d59e5d43f7d1",
+    "findings": [],
+    "seconds": 0.0020907919388264418
+  },
+  "source/1/handoff.json": {
+    "ready": 1884154.185566833,
+    "suffix": "158591eab18f95a823010b48f8a0cea7fdf83ae554a7e2a669f44e09f7f3dcbb",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "89c7eb4615785a30349515eb480c4b4e76b5da92443b4bb0d04ef3a70c12d4bc",
+    "input": "4b6cfcdd63e68f044fee600cb851e6d45322d0675ce39b75c4fcc146a1eabcb2"
+  },
+  "source/1/input.json": {
+    "job_id": "S2921",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-data-data-pipeline.md",
+    "canonical_url": "https://docs.stripe.com/data/data-pipeline",
+    "raw_path": "raw/stripe-data-data-pipeline-2026-12-29.md",
+    "raw_sha256": "5e3b7a749546f5cb3099a8bedf7a03133ad49e68994f9a2c500754e65f3edab6",
+    "concept": "stripe-data-pipeline",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "7a26be98c550e06021ef72d5f666943023968b3650c225515d5f5306384c732b"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "eb5b24aa5dd9a6c58fba80e177ecf1d17d09d732f44a034ec4b77001f8ece56e",
+      "worker": "5a1a72e194a79dd2d84da7ee69515b13af3dadbfbde08bbc26312d7ddbf67f32",
+      "reviewer": "bffe6a67a31b26cf5d8473f13abafc1d4c9d37c8dd6e028d4d752da1531a890c",
+      "time": 1884125.90278375,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "eb5b24aa5dd9a6c58fba80e177ecf1d17d09d732f44a034ec4b77001f8ece56e",
+      "worker": "5a1a72e194a79dd2d84da7ee69515b13af3dadbfbde08bbc26312d7ddbf67f32",
+      "reviewer": "bffe6a67a31b26cf5d8473f13abafc1d4c9d37c8dd6e028d4d752da1531a890c",
+      "time": 1884154.178005166,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "eb5b24aa5dd9a6c58fba80e177ecf1d17d09d732f44a034ec4b77001f8ece56e",
+      "worker": "5a1a72e194a79dd2d84da7ee69515b13af3dadbfbde08bbc26312d7ddbf67f32",
+      "reviewer": "80367684fe275ba605e9c98292d495cb5e8daa9b54e26ea426e9ad0672334433",
+      "time": 1884154.190362125,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "eb5b24aa5dd9a6c58fba80e177ecf1d17d09d732f44a034ec4b77001f8ece56e",
+      "worker": "5a1a72e194a79dd2d84da7ee69515b13af3dadbfbde08bbc26312d7ddbf67f32",
+      "reviewer": "80367684fe275ba605e9c98292d495cb5e8daa9b54e26ea426e9ad0672334433",
+      "time": 1884173.351914208,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S2921",
+      "target": "wiki/concepts/stripe-data-pipeline.md",
+      "version": "7a26be98c550e06021ef72d5f666943023968b3650c225515d5f5306384c732b",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.0044267079792916775
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2921",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Data Pipeline\"\ntype: source\ndate_ingested: 2026-12-31\noriginal_format: webpage\ntags: [stripe, stripe-data-pipeline]\ncanonical_url: \"https://docs.stripe.com/data/data-pipeline\"\nraw_files:\n  - \"stripe-data-data-pipeline-2026-12-29.md\"\n  - \"stripe-data-data-pipeline-2026-11-07.md\"\n---\n\n## December 29, 2026 · Data Pipeline\n\nChoose a Stripe Data Pipeline sync model before setting up a destination. Real-time Postgres sync serves application queries, while analytical exports to a warehouse or cloud storage support reporting with different datasets, schemas and freshness rules.\n\n- Real-time Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take a few seconds. During public preview, some operations can take up to 10 minutes and a row can temporarily show an earlier state.\n- Analytical exports include API-backed and derived reporting tables, including Revenue Recognition and fee reporting. Availability varies by region and product. Cadence and freshness vary by dataset and are measured in hours.\n- `Data landed` records delivery time. For API-backed exports, `Data as of` indicates the time through which the snapshot includes all data. Its meaning varies for derived datasets.\n\nNovember 7, 2026 described sending “all your Stripe data” without code and linked to public-preview Postgres sync and recurring cloud storage exports (lines 9–23). December 29, 2026 retains those routes and the no-code description, qualifies coverage by sync model and adds a comparison of workloads, schemas, timing and completeness (lines 9–35). The new guidance explains how to select a model before destination setup. It does not establish a rollout or a change in actual dataset availability.\n\nEvidence — [[raw/stripe-data-data-pipeline-2026-12-29|Data Pipeline, December 29]] · December 29, 2026, introduction at line 9, Choose your sync model at lines 11–21 and Get started at lines 23–35.\n\n## Related\n\n[[stripe]] · [[stripe-data-pipeline]]\n\n## Raw Sources\n\n- [[raw/stripe-data-data-pipeline-2026-12-29|December 29, 2026 · Data Pipeline]]\n\n- [[raw/stripe-data-data-pipeline-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+    "quotes": [
+      {
+        "text": "The available datasets, schema, and update timing depend on the sync model you choose.",
+        "location": "L9"
+      },
+      {
+        "text": "Choose a sync model based on the data, and update timing your workload needs before you set up a destination.",
+        "location": "L13"
+      },
+      {
+        "text": "Public Stripe API resources that support list endpoints. Doesn’t include derived reporting datasets. | API-backed data and derived reporting datasets, including Revenue Recognition and fee reporting. Availability varies by region and product.",
+        "location": "L18"
+      },
+      {
+        "text": "Usually a few seconds. Some operations can take up to 10 minutes during public preview.",
+        "location": "L20"
+      },
+      {
+        "text": "During public preview, a row can temporarily show an earlier state. | `Data landed` is the delivery time, not `Data as of`. For API-backed data, `Data as of` indicates the timestamp through which the snapshot includes all data. This varies for derived datasets.",
+        "location": "L21"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2921-route",
+          "target_path": "wiki/concepts/stripe-data-pipeline.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-data-data-pipeline#December 29, 2026 · Data Pipeline|Data Pipeline]] — Use the Stripe Data Pipeline overview to compare public-preview Postgres sync with warehouse and cloud storage exports by coverage, schema, freshness and completeness.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-data-data-pipeline-2026-12-29.md",
+    "raw_sha256": "5e3b7a749546f5cb3099a8bedf7a03133ad49e68994f9a2c500754e65f3edab6",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2921",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Concept line 10 describes only continuous Postgres sync. November 7 lines 7–9 and 15–21 already documented other destinations. December 29 lines 9–21 and 27 distinguish public-preview Postgres sync for listable public API resources from analytical warehouse and cloud storage exports, which also cover derived reporting datasets subject to regional and product availability. Broaden the overview to include both models and qualify Postgres as public preview. The existing Postgres route remains relevant. The proposed source and both standalone answers are independently grounded in both captures. They preserve the selection step before destination setup, coverage and schema differences, preview delays and temporary earlier states, dataset-specific freshness, and the distinction between delivery and snapshot completeness. The comparison accurately describes the documentation change without inferring rollout or access changes. All five quotes match their December 29 locations. The reciprocal caption accurately describes the comparison and resolves to the dated chapter from the pinned section. Independent review found no additional material issues or conflicts with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2921-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-31T10:02:56+00:00",
+    "job": "S2921",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "80367684fe275ba605e9c98292d495cb5e8daa9b54e26ea426e9ad0672334433",
+    "deadline": 165,
+    "bytes": 45679,
+    "thread_sha256": "4eec49961bba928badc8643e2f4859deaf3d9afd0f1f43f29deb6012d51de1ff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18992,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 300,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-31T10:03:15+00:00",
+    "elapsed": 19.15222133300267,
+    "answer": "3c107cc780911304bb7e62310f83597211ce025ab1518f2d22d20cbc943c0e6e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-31T10:02:56+00:00",
+    "job": "S2921",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "80367684fe275ba605e9c98292d495cb5e8daa9b54e26ea426e9ad0672334433",
+    "deadline": 165,
+    "bytes": 45679,
+    "thread_sha256": "4eec49961bba928badc8643e2f4859deaf3d9afd0f1f43f29deb6012d51de1ff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18992,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 300,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-31T10:03:15+00:00",
+    "elapsed": 19.15222133300267,
+    "answer": "3c107cc780911304bb7e62310f83597211ce025ab1518f2d22d20cbc943c0e6e"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2921",
+    "attempt": 1,
+    "at": "2026-12-31T10:03:15+00:00",
+    "topic": "wiki/concepts/stripe-data-pipeline.md",
+    "comparison": "04fdf3b927725bd9ac6f366f2aac1595f460c6a7165825eb4539daa91aea869e",
+    "review": "3c107cc780911304bb7e62310f83597211ce025ab1518f2d22d20cbc943c0e6e",
+    "reason": "Topic change. Concept line 10 describes only continuous Postgres sync. November 7 lines 7–9 and 15–21 already documented other destinations. December 29 lines 9–21 and 27 distinguish public-preview Postgres sync for listable public API resources from analytical warehouse and cloud storage exports, which also cover derived reporting datasets subject to regional and product availability. Broaden the overview to include both models and qualify Postgres as public preview. The existing Postgres route remains relevant. The proposed source and both standalone answers are independently grounded in both captures. They preserve the selection step before destination setup, coverage and schema differences, preview delays and temporary earlier states, dataset-specific freshness, and the distinction between delivery and snapshot completeness. The comparison accurately describes the documentation change without inferring rollout or access changes. All five quotes match their December 29 locations. The reciprocal caption accurately describes the comparison and resolves to the dated chapter from the pinned section. Independent review found no additional material issues or conflicts with the local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "The available datasets, schema, and update timing depend on the sync model you choose."
+      },
+      {
+        "line": 13,
+        "text": "Choose a sync model based on the data, and update timing your workload needs before you set up a destination."
+      },
+      {
+        "line": 18,
+        "text": "Public Stripe API resources that support list endpoints. Doesn’t include derived reporting datasets. | API-backed data and derived reporting datasets, including Revenue Recognition and fee reporting. Availability varies by region and product."
+      },
+      {
+        "line": 20,
+        "text": "Usually a few seconds. Some operations can take up to 10 minutes during public preview."
+      },
+      {
+        "line": 21,
+        "text": "During public preview, a row can temporarily show an earlier state. | `Data landed` is the delivery time, not `Data as of`. For API-backed data, `Data as of` indicates the timestamp through which the snapshot includes all data. This varies for derived datasets."
+      }
+    ],
+    "summary": "Choose a Stripe Data Pipeline sync model before setting up a destination. Real-time Postgres sync serves application queries, while analytical exports to a warehouse or cloud storage support reporting with different datasets, schemas and freshness rules.",
+    "details": "- Real-time Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take a few seconds. During public preview, some operations can take up to 10 minutes and a row can temporarily show an earlier state.\n- Analytical exports include API-backed and derived reporting tables, including Revenue Recognition and fee reporting. Availability varies by region and product. Cadence and freshness vary by dataset and are measured in hours.\n- `Data landed` records delivery time. For API-backed exports, `Data as of` indicates the time through which the snapshot includes all data. Its meaning varies for derived datasets.",
+    "change": "November 7, 2026 described sending “all your Stripe data” without code and linked to public-preview Postgres sync and recurring cloud storage exports (lines 9–23). December 29, 2026 retains those routes and the no-code description, qualifies coverage by sync model and adds a comparison of workloads, schemas, timing and completeness (lines 9–35). The new guidance explains how to select a model before destination setup. It does not establish a rollout or a change in actual dataset availability.",
+    "locator": "December 29, 2026, introduction at line 9, Choose your sync model at lines 11–21 and Get started at lines 23–35.",
+    "caption": "Use the Stripe Data Pipeline overview to compare public-preview Postgres sync with warehouse and cloud storage exports by coverage, schema, freshness and completeness.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide tells Stripe Data Pipeline users to choose a no-code sync model before setting up a destination, based on the data and update timing their workload needs (lines 9–13). For application queries, public-preview Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take seconds, but some operations can take up to 10 minutes and rows can temporarily show an earlier state (lines 17–21, 27). For analysis, warehouse or cloud storage exports include API-backed and derived reporting tables, subject to regional and product availability. Freshness and cadence vary by dataset and are measured in hours. `Data landed` gives delivery time. For API-backed data, `Data as of` gives the snapshot’s completeness cutoff. Its meaning varies for derived datasets (lines 15–21).",
+      "November 7, 2026 described sending “all your Stripe data” without code and already linked users to public-preview Postgres sync and recurring cloud storage exports (lines 9–23). December 29, 2026 retains those options but tells users to choose a model before destination setup because coverage, schema and timing differ (lines 9–19, 23–35). Postgres maps listable public API resources to tables and excludes derived reports. Updates usually take seconds, though some operations can take up to 10 minutes during public preview and rows can temporarily show an earlier state. Analytical exports include API-backed and derived reporting tables, with availability varying by region and product and freshness measured in hours. Users checking API-backed snapshot completeness should read `Data as of` separately from the `Data landed` delivery time. The interpretation varies for derived datasets (December 29, lines 18–21). The edit clarifies selection and completeness checks without establishing when capabilities launched or whether access changed."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-31T10:02:27+00:00",
+    "job": "S2921",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5a1a72e194a79dd2d84da7ee69515b13af3dadbfbde08bbc26312d7ddbf67f32",
+    "deadline": 165,
+    "bytes": 36206,
+    "thread_sha256": "55848355c21494fae367a32fea72cc214cc1774ddab47049e98902c837fc7e55",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16783,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1000,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:02:56+00:00",
+    "elapsed": 28.260637125000358,
+    "answer": "856b67d43cbc9e2611f3f35c7b1e1f6389da3618623c690e80ee01f294473f05"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-31T10:02:27+00:00",
+    "job": "S2921",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5a1a72e194a79dd2d84da7ee69515b13af3dadbfbde08bbc26312d7ddbf67f32",
+    "deadline": 165,
+    "bytes": 36206,
+    "thread_sha256": "55848355c21494fae367a32fea72cc214cc1774ddab47049e98902c837fc7e55",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16783,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1000,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:02:56+00:00",
+    "elapsed": 28.260637125000358,
+    "answer": "856b67d43cbc9e2611f3f35c7b1e1f6389da3618623c690e80ee01f294473f05"
+  },
+  "source/approved.json": {
+    "job": "S2921",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2921",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Data Pipeline\"\ntype: source\ndate_ingested: 2026-12-31\noriginal_format: webpage\ntags: [stripe, stripe-data-pipeline]\ncanonical_url: \"https://docs.stripe.com/data/data-pipeline\"\nraw_files:\n  - \"stripe-data-data-pipeline-2026-12-29.md\"\n  - \"stripe-data-data-pipeline-2026-11-07.md\"\n---\n\n## December 29, 2026 · Data Pipeline\n\nChoose a Stripe Data Pipeline sync model before setting up a destination. Real-time Postgres sync serves application queries, while analytical exports to a warehouse or cloud storage support reporting with different datasets, schemas and freshness rules.\n\n- Real-time Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take a few seconds. During public preview, some operations can take up to 10 minutes and a row can temporarily show an earlier state.\n- Analytical exports include API-backed and derived reporting tables, including Revenue Recognition and fee reporting. Availability varies by region and product. Cadence and freshness vary by dataset and are measured in hours.\n- `Data landed` records delivery time. For API-backed exports, `Data as of` indicates the time through which the snapshot includes all data. Its meaning varies for derived datasets.\n\nNovember 7, 2026 described sending “all your Stripe data” without code and linked to public-preview Postgres sync and recurring cloud storage exports (lines 9–23). December 29, 2026 retains those routes and the no-code description, qualifies coverage by sync model and adds a comparison of workloads, schemas, timing and completeness (lines 9–35). The new guidance explains how to select a model before destination setup. It does not establish a rollout or a change in actual dataset availability.\n\nEvidence — [[raw/stripe-data-data-pipeline-2026-12-29|Data Pipeline, December 29]] · December 29, 2026, introduction at line 9, Choose your sync model at lines 11–21 and Get started at lines 23–35.\n\n## Related\n\n[[stripe]] · [[stripe-data-pipeline]]\n\n## Raw Sources\n\n- [[raw/stripe-data-data-pipeline-2026-12-29|December 29, 2026 · Data Pipeline]]\n\n- [[raw/stripe-data-data-pipeline-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+      "quotes": [
+        {
+          "text": "The available datasets, schema, and update timing depend on the sync model you choose.",
+          "location": "L9"
+        },
+        {
+          "text": "Choose a sync model based on the data, and update timing your workload needs before you set up a destination.",
+          "location": "L13"
+        },
+        {
+          "text": "Public Stripe API resources that support list endpoints. Doesn’t include derived reporting datasets. | API-backed data and derived reporting datasets, including Revenue Recognition and fee reporting. Availability varies by region and product.",
+          "location": "L18"
+        },
+        {
+          "text": "Usually a few seconds. Some operations can take up to 10 minutes during public preview.",
+          "location": "L20"
+        },
+        {
+          "text": "During public preview, a row can temporarily show an earlier state. | `Data landed` is the delivery time, not `Data as of`. For API-backed data, `Data as of` indicates the timestamp through which the snapshot includes all data. This varies for derived datasets.",
+          "location": "L21"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2921-route",
+            "target_path": "wiki/concepts/stripe-data-pipeline.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-data-data-pipeline#December 29, 2026 · Data Pipeline|Data Pipeline]] — Use the Stripe Data Pipeline overview to compare public-preview Postgres sync with warehouse and cloud storage exports by coverage, schema, freshness and completeness.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-data-data-pipeline-2026-12-29.md",
+      "raw_sha256": "5e3b7a749546f5cb3099a8bedf7a03133ad49e68994f9a2c500754e65f3edab6",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "The available datasets, schema, and update timing depend on the sync model you choose."
+        },
+        {
+          "line": 13,
+          "text": "Choose a sync model based on the data, and update timing your workload needs before you set up a destination."
+        },
+        {
+          "line": 18,
+          "text": "Public Stripe API resources that support list endpoints. Doesn’t include derived reporting datasets. | API-backed data and derived reporting datasets, including Revenue Recognition and fee reporting. Availability varies by region and product."
+        },
+        {
+          "line": 20,
+          "text": "Usually a few seconds. Some operations can take up to 10 minutes during public preview."
+        },
+        {
+          "line": 21,
+          "text": "During public preview, a row can temporarily show an earlier state. | `Data landed` is the delivery time, not `Data as of`. For API-backed data, `Data as of` indicates the timestamp through which the snapshot includes all data. This varies for derived datasets."
+        }
+      ],
+      "summary": "Choose a Stripe Data Pipeline sync model before setting up a destination. Real-time Postgres sync serves application queries, while analytical exports to a warehouse or cloud storage support reporting with different datasets, schemas and freshness rules.",
+      "details": "- Real-time Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take a few seconds. During public preview, some operations can take up to 10 minutes and a row can temporarily show an earlier state.\n- Analytical exports include API-backed and derived reporting tables, including Revenue Recognition and fee reporting. Availability varies by region and product. Cadence and freshness vary by dataset and are measured in hours.\n- `Data landed` records delivery time. For API-backed exports, `Data as of` indicates the time through which the snapshot includes all data. Its meaning varies for derived datasets.",
+      "change": "November 7, 2026 described sending “all your Stripe data” without code and linked to public-preview Postgres sync and recurring cloud storage exports (lines 9–23). December 29, 2026 retains those routes and the no-code description, qualifies coverage by sync model and adds a comparison of workloads, schemas, timing and completeness (lines 9–35). The new guidance explains how to select a model before destination setup. It does not establish a rollout or a change in actual dataset availability.",
+      "locator": "December 29, 2026, introduction at line 9, Choose your sync model at lines 11–21 and Get started at lines 23–35.",
+      "caption": "Use the Stripe Data Pipeline overview to compare public-preview Postgres sync with warehouse and cloud storage exports by coverage, schema, freshness and completeness.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide tells Stripe Data Pipeline users to choose a no-code sync model before setting up a destination, based on the data and update timing their workload needs (lines 9–13). For application queries, public-preview Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take seconds, but some operations can take up to 10 minutes and rows can temporarily show an earlier state (lines 17–21, 27). For analysis, warehouse or cloud storage exports include API-backed and derived reporting tables, subject to regional and product availability. Freshness and cadence vary by dataset and are measured in hours. `Data landed` gives delivery time. For API-backed data, `Data as of` gives the snapshot’s completeness cutoff. Its meaning varies for derived datasets (lines 15–21).",
+        "November 7, 2026 described sending “all your Stripe data” without code and already linked users to public-preview Postgres sync and recurring cloud storage exports (lines 9–23). December 29, 2026 retains those options but tells users to choose a model before destination setup because coverage, schema and timing differ (lines 9–19, 23–35). Postgres maps listable public API resources to tables and excludes derived reports. Updates usually take seconds, though some operations can take up to 10 minutes during public preview and rows can temporarily show an earlier state. Analytical exports include API-backed and derived reporting tables, with availability varying by region and product and freshness measured in hours. Users checking API-backed snapshot completeness should read `Data as of` separately from the `Data landed` delivery time. The interpretation varies for derived datasets (December 29, lines 18–21). The edit clarifies selection and completeness checks without establishing when capabilities launched or whether access changed."
+      ]
+    },
+    "review": {
+      "job_id": "S2921",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Concept line 10 describes only continuous Postgres sync. November 7 lines 7–9 and 15–21 already documented other destinations. December 29 lines 9–21 and 27 distinguish public-preview Postgres sync for listable public API resources from analytical warehouse and cloud storage exports, which also cover derived reporting datasets subject to regional and product availability. Broaden the overview to include both models and qualify Postgres as public preview. The existing Postgres route remains relevant. The proposed source and both standalone answers are independently grounded in both captures. They preserve the selection step before destination setup, coverage and schema differences, preview delays and temporary earlier states, dataset-specific freshness, and the distinction between delivery and snapshot completeness. The comparison accurately describes the documentation change without inferring rollout or access changes. All five quotes match their December 29 locations. The reciprocal caption accurately describes the comparison and resolves to the dated chapter from the pinned section. Independent review found no additional material issues or conflicts with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2921-route"
+      ]
+    },
+    "review_sha256": "3c107cc780911304bb7e62310f83597211ce025ab1518f2d22d20cbc943c0e6e",
+    "worker_sha256": "856b67d43cbc9e2611f3f35c7b1e1f6389da3618623c690e80ee01f294473f05",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S2921",
+      "stage": "classification",
+      "raw_sha256": "5e3b7a749546f5cb3099a8bedf7a03133ad49e68994f9a2c500754e65f3edab6",
+      "result_sha256": "0b09e873ed77807777f256ed821937d4b91a649123671b0be0d8556ba5c56fe0",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S2921",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Guides and other docs",
+    "section": "data",
+    "title": "Data Pipeline",
+    "reason": "Guide prose, table or implementation changes beyond repeated definitions and formatting. Compare the dated instructions.",
+    "source_match": "Link only",
+    "review_step": "Check whether this navigation item now warrants a factual source.",
+    "canonical_url": "https://docs.stripe.com/data/data-pipeline",
+    "raw_path": "raw/stripe-data-data-pipeline-2026-12-29.md",
+    "current_line": "9",
+    "prior_raw": "raw/stripe-data-data-pipeline-2026-11-07.md",
+    "prior_line": "9",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/e0104850017bb6bf0d53b2b1/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "wiki/stripe-index.md",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "5e3b7a749546f5cb3099a8bedf7a03133ad49e68994f9a2c500754e65f3edab6",
+    "prior_sha256": "55998f80b399103dab1c1684f703e16f01d4be53929de51cc51d9c28f01a7be4",
+    "diff_sha256": "28387b16ef76b5ccf133c6d3f7579e89618c73069bdbb2fecb17e97c69b1b3e1",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "347611794d0562853304fb07b9a9da7c079016e97ca78eeda3f4cf7c6f109ec9",
+    "job_id": "S2921",
+    "source_target": "wiki/sources/source-stripe-data-data-pipeline.md",
+    "concept": "stripe-data-pipeline",
+    "concept_path": "wiki/concepts/stripe-data-pipeline.md",
+    "questions": [
+      "For “Data Pipeline”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Data Pipeline”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 61,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [
+      "wiki/sources/source-stripe-data-access-data-in-warehouse-cloud-storage-file-organization.md"
+    ],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The source_required classification is supported by the December 29, 2026 comparison at lines 9–21. Existing Postgres guidance and cloud storage load documentation leave a material gap in model selection and snapshot completeness. The proposed append under December 2026 documentation in wiki/concepts/stripe-data-pipeline.md is appropriate. All three quotes match their current lines. Both answers accurately preserve coverage, preview limitations, regional and product qualifications, and freshness distinctions. The dated comparison correctly separates documentation changes from actual product behavior. No material findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-31T09:50:43+00:00",
+    "job": "S2921",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "791c8022b0023d69f7bfc849ad0851262e5e8378986473a581417203ccb6012b",
+    "deadline": 165,
+    "bytes": 36910,
+    "thread_sha256": "d1844361b425e09f4daa419b834b7956e49830ff857709169faf14a40b903944",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16811,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 124,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:51:00+00:00",
+    "elapsed": 17.483405750012025,
+    "answer": "2651a105772a4798602a051f099672ad5030ec521f1921802aa50844b2d0ee36"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-31T09:50:43+00:00",
+    "job": "S2921",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "791c8022b0023d69f7bfc849ad0851262e5e8378986473a581417203ccb6012b",
+    "deadline": 165,
+    "bytes": 36910,
+    "thread_sha256": "d1844361b425e09f4daa419b834b7956e49830ff857709169faf14a40b903944",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16811,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 124,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:51:00+00:00",
+    "elapsed": 17.483405750012025,
+    "answer": "2651a105772a4798602a051f099672ad5030ec521f1921802aa50844b2d0ee36"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December 29 overview adds a material choice between application sync and analytical exports, including different dataset coverage, schemas, freshness and completeness rules (lines 9–21). The Stripe Data Pipeline concept overview and December 2026 documentation (lines 10–14) cover the Postgres route only. The cloud storage file organization source (lines 14–24) covers load markers and refresh intervals. Neither supplies the cross-model selection guidance or explains how delivery time differs from snapshot completeness. The proposed December 2026 documentation section is suitable for the overview.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 13,
+        "text": "Real-time Postgres sync and analytical exports differ in coverage and schema, not only delivery speed."
+      },
+      {
+        "line": 18,
+        "text": "Doesn’t include derived reporting datasets."
+      },
+      {
+        "line": 21,
+        "text": "During public preview, a row can temporarily show an earlier state."
+      }
+    ],
+    "q1": "The December 29, 2026 guide tells Stripe users to choose a sync model before setting up a destination, based on the data and update timing their workload needs. Both models work without writing code (lines 9–13). For applications, public-preview Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take a few seconds, but some operations can take up to 10 minutes during preview and rows can temporarily show an earlier state (lines 15–21, 27). For financial analysis, warehouse or cloud storage exports provide API-backed and derived reporting tables, including Revenue Recognition and fee reporting. Availability varies by region and product. Freshness and cadence vary by dataset and are measured in hours. `Data landed` records delivery time. For API-backed snapshots, `Data as of` marks the time through which all data is included. Its meaning varies for derived datasets (lines 15–21).",
+    "q2": "On November 7, 2026, the overview broadly described sending all Stripe data to various destinations without code to centralize business data and help close the books (line 9). It already listed public-preview Postgres sync and recurring cloud storage exports (lines 15–21). On December 29, 2026, the introduction ties dataset availability, schema and timing to the chosen model and adds a comparison before destination setup (lines 9–21). Postgres covers listable public API resources, excludes derived reporting and usually updates in seconds, with some operations taking up to 10 minutes and possible temporary earlier row states during preview. Analytical exports include API-backed and derived tables subject to regional and product availability, with dataset-specific timing in hours. The new guidance distinguishes delivery time from the API-backed snapshot completeness cutoff and qualifies that cutoff for derived datasets (lines 18–21). Users can now check coverage and consistency before choosing a destination. The edit does not establish a product launch, a change in actual sync performance or eligibility for any particular account."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-31T09:50:20+00:00",
+    "job": "S2921",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4ace5f8b5592bfd59dbf4d14c09128778366ff68a82742c6e99dd5197c73bcc1",
+    "deadline": 165,
+    "bytes": 32564,
+    "thread_sha256": "b4a876bb4fd3df1c8b7485659de63cfb0baa17359a0215eee74b2cfd5c0fad82",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15895,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 607,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:50:43+00:00",
+    "elapsed": 22.257318374933675,
+    "answer": "0b09e873ed77807777f256ed821937d4b91a649123671b0be0d8556ba5c56fe0"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-31T09:50:20+00:00",
+    "job": "S2921",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4ace5f8b5592bfd59dbf4d14c09128778366ff68a82742c6e99dd5197c73bcc1",
+    "deadline": 165,
+    "bytes": 32564,
+    "thread_sha256": "b4a876bb4fd3df1c8b7485659de63cfb0baa17359a0215eee74b2cfd5c0fad82",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15895,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 607,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T09:50:43+00:00",
+    "elapsed": 22.257318374933675,
+    "answer": "0b09e873ed77807777f256ed821937d4b91a649123671b0be0d8556ba5c56fe0"
+  },
+  "triage/approved.json": {
+    "id": "S2921",
+    "attempt": 1,
+    "worker": "0b09e873ed77807777f256ed821937d4b91a649123671b0be0d8556ba5c56fe0",
+    "reviewer": "2651a105772a4798602a051f099672ad5030ec521f1921802aa50844b2d0ee36",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The December 29 overview adds a material choice between application sync and analytical exports, including different dataset coverage, schemas, freshness and completeness rules (lines 9–21). The Stripe Data Pipeline concept overview and December 2026 documentation (lines 10–14) cover the Postgres route only. The cloud storage file organization source (lines 14–24) covers load markers and refresh intervals. Neither supplies the cross-model selection guidance or explains how delivery time differs from snapshot completeness. The proposed December 2026 documentation section is suitable for the overview.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 13,
+          "text": "Real-time Postgres sync and analytical exports differ in coverage and schema, not only delivery speed."
+        },
+        {
+          "line": 18,
+          "text": "Doesn’t include derived reporting datasets."
+        },
+        {
+          "line": 21,
+          "text": "During public preview, a row can temporarily show an earlier state."
+        }
+      ],
+      "q1": "The December 29, 2026 guide tells Stripe users to choose a sync model before setting up a destination, based on the data and update timing their workload needs. Both models work without writing code (lines 9–13). For applications, public-preview Postgres sync maps public Stripe API resources with list endpoints to tables and excludes derived reporting datasets. Updates usually take a few seconds, but some operations can take up to 10 minutes during preview and rows can temporarily show an earlier state (lines 15–21, 27). For financial analysis, warehouse or cloud storage exports provide API-backed and derived reporting tables, including Revenue Recognition and fee reporting. Availability varies by region and product. Freshness and cadence vary by dataset and are measured in hours. `Data landed` records delivery time. For API-backed snapshots, `Data as of` marks the time through which all data is included. Its meaning varies for derived datasets (lines 15–21).",
+      "q2": "On November 7, 2026, the overview broadly described sending all Stripe data to various destinations without code to centralize business data and help close the books (line 9). It already listed public-preview Postgres sync and recurring cloud storage exports (lines 15–21). On December 29, 2026, the introduction ties dataset availability, schema and timing to the chosen model and adds a comparison before destination setup (lines 9–21). Postgres covers listable public API resources, excludes derived reporting and usually updates in seconds, with some operations taking up to 10 minutes and possible temporary earlier row states during preview. Analytical exports include API-backed and derived tables subject to regional and product availability, with dataset-specific timing in hours. The new guidance distinguishes delivery time from the API-backed snapshot completeness cutoff and qualifies that cutoff for derived datasets (lines 18–21). Users can now check coverage and consistency before choosing a destination. The edit does not establish a product launch, a change in actual sync performance or eligibility for any particular account."
+    }
+  }
+}

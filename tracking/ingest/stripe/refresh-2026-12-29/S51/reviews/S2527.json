@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S2527",
+    "stage": "source",
+    "raw_sha256": "3c08f78c3623a087d4fc39e72b8d3d40542a20fcb9dab48d0fe404236205b30f",
+    "result_sha256": "860ac2c669def5a678a412d7add8f9b20ae911d394fe7c07fdbb0cb56f7bf61a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2527",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-checkout-form-quickstart.md",
+    "canonical_url": "https://docs.stripe.com/checkout/form/quickstart",
+    "raw_path": "raw/stripe-checkout-form-quickstart-2026-12-29.md",
+    "raw_sha256": "3c08f78c3623a087d4fc39e72b8d3d40542a20fcb9dab48d0fe404236205b30f",
+    "concept": "stripe-checkout",
+    "source_baseline": "c433ffdd27788451da352e3e94f4c46c7fd208bf95a3623782152dd75f9d207e",
+    "concept_baseline": "41ffeda0fa4e3cf2a960c7b5a4ed8c352caaf903795f032e93003ae9c26f291f"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2527",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Checkout Form quickstart\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/checkout/form/quickstart\"\nraw_files:\n  - \"stripe-checkout-form-quickstart-2026-12-29.md\"\n  - \"stripe-checkout-form-quickstart-2026-11-07.md\"\ntags: [stripe, checkout, checkout-form, checkout-sessions, stripe-js]\n---\n\n## December 29, 2026 · Build an integration with an embedded form\n\nStripe’s embedded form quickstart shows how to create a Checkout Session on the server with `ui_mode=form` and use its client secret to render the form in React or JavaScript. The December guide explains how to restrict or exclude payment method types for that Session.\n\n- Stripe uses Dashboard payment method settings by default. Pass `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types. The form excludes `consent_collection` (lines 31–33 and 69–71).\n- Pass the form’s confirmation event to `confirm` as `formConfirmEvent` and catch exceptions. Handle the result on the server. Stripe recommends listening for `checkout.session.completed` and describes retrieving the Session to check payment status on the return page (lines 211–319).\n- `expanded` gives a single-step checkout. The guide describes multi-step `compact` as a request-only private preview. Stripe selects the layout when omitted. Appearance API `rules` are unsupported (lines 352–363 and 444–446).\n\nOn November 7, 2026, line 33 directed developers to `payment_method_types` for manual selection. On December 29, 2026, line 33 instead documents `allowed_payment_method_types` for an explicit list or `excluded_payment_method_types` for exclusions. Dashboard defaults remain unchanged. Neither Session creation example specifies a REST API version (both captures, lines 39–48), so the revised guidance alone establishes no version cutoff or runtime acceptance.\n\nEvidence — [[raw/stripe-checkout-form-quickstart-2026-12-29|Build an integration with an embedded form, December 29]] · December 29, 2026, lines 31–52 cover payment method selection and Session creation. Lines 73–170 cover client setup and mounting, and lines 310–327 cover redirects, server-side results and testing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Checkout Form quickstart\n\nThe November 7 quickstart creates a server-side Checkout Session with `ui_mode=form` and returns the Session client secret to initialize the embedded Checkout Form. The REST `mode=payment` example includes a Price, quantity, `return_url`, and an optional `integration_identifier` for measuring this integration's conversion separately. It supplies no explicit REST version header. This Form guide excludes `consent_collection` (raw lines 35–71). See [[source-stripe-api-checkout-sessions-create#UI and URLs]] for the Create reference and [[stripe-checkout#3 Hosting Modes]] for the integration routes.\n\n> [!warning] Versioned payment-method selection\n> The Form quickstart points to `payment_method_types` for manual selection (Form raw line 33). The September Checkout Session Create changelog documents HTTP `400` for that request parameter on `2026-09-30.endive` and directs integrations to dynamic payment methods or `allowed_payment_method_types` (removal raw lines 9–23 and 89). The Form server request has no explicit version header and the Endive Stripe.js browser loader is separate. The capture leaves request acceptance unverified. See [[source-stripe-payment-method-integration-options#Versioned request fields]].\n\n### Client integration and confirmation\n\nReact passes the client secret and Stripe instance to `CheckoutFormProvider` and renders `CheckoutForm`. The separate HTML example loads the Endive script directly from `js.stripe.com`, initializes `stripe.initCheckoutFormSdk({clientSecret})`, then creates and mounts the form. The embedded iframe sends payment information to Stripe over HTTPS. Server `customer_email` prefills a non-editable field, while `defaultValues.email` is editable (lines 73–182). The script path identifies this browser example.\n\nIn both clients, pass the Form confirmation event to `confirm` as `formConfirmEvent`. The Form displays localized customer errors and the integration should catch exceptions. By default a successful payment redirects to `return_url`; `redirect: 'if_required'` skips redirects for methods that do not require one (lines 211–312). Handle the payment result server-side through webhooks and use server-side Session retrieval for payment status on the return page. The guide lists `checkout.session.completed`; verify the actual payment status before acting on it, including for methods that can finish asynchronously. See [[source-stripe-api-checkout-sessions-object#Session status and payment status]] and [[source-stripe-checkout-fulfillment#Key Takeaways]] (lines 314–327).\n\n- [[source-stripe-js-custom-checkout]] — November 2026 Stripe guide — Elements with the Checkout Sessions API.\n\n- [[raw/stripe-js-custom-checkout-checkout-form-get-value-2026-11-07]] — November 2026 raw reference — Get values from the embedded form.\n\n- [[raw/stripe-js-custom-checkout-checkout-form-methods-2026-11-07]] — November 2026 raw reference — Embedded form methods.\n\n- [[source-stripe-js-custom-checkout-confirm]] — November 2026 Stripe guide — Confirm the Checkout Session.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-cancel-2026-11-07]] — November 2026 raw reference — Cancel event.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-confirm-2026-11-07]] — November 2026 raw reference — Confirm event.\n\n- [[source-stripe-currency-selector-element#November 2026 Checkout Form Currency Selector creation]] — November 2026 Stripe guide — Create a Currency Selector Element.\n\n- [[raw/stripe-js-custom-checkout-form-get-currency-selector-element-2026-11-07]] — November 2026 raw reference — Get the Currency Selector Element.\n\n- [[raw/stripe-js-custom-checkout-form-init-2026-11-07]] — November 2026 raw reference — Initialize the Embedded form SDK.\n\n- [[raw/stripe-js-custom-checkout-get-form-2026-11-07]] — November 2026 raw reference — Get the embedded form.\n\n### Layout and Appearance\n\n`expanded` renders a single-step Form. `compact` is multi-step and was available by request in private preview in this capture. With no explicit layout, Stripe selects the one it determines has the best conversion (lines 352–363). Appearance supports themes and variables such as `colorPrimaryText`, with `rules` unsupported (lines 444–455).\n\n- [[raw/stripe-js-custom-checkout-create-form-2026-11-07]] — November 2026 raw reference — Create an embedded form.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-checkout#3 Hosting Modes]] — provider and Checkout integration routes.\n- [[source-stripe-checkout-form#Key Takeaways]] and [[source-stripe-checkout-form#Layouts]] — April Form overview and layout descriptions.\n- [[source-stripe-checkout-quickstart#Related]] — hosted and full embedded page quickstarts.\n- [[source-stripe-api-checkout-sessions-create#UI and URLs]] — Create request scope.\n\n## Raw Sources\n\n- [[raw/stripe-checkout-form-quickstart-2026-12-29|December 29, 2026 · Build an integration with an embedded form]]\n\n- [[raw/stripe-checkout-form-quickstart-2026-11-07|Checkout Form quickstart, 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "to offer only the listed types",
+        "location": "L33"
+      },
+      {
+        "text": "Set `ui_mode` to `form` to integrate with the embedded form.",
+        "location": "L50"
+      },
+      {
+        "text": "It's available by request in private preview.",
+        "location": "L363"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2527-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-checkout-form-quickstart#December 29, 2026 · Build an integration with an embedded form|Build an integration with an embedded form]] — December 2026 Stripe embedded form quickstart for Checkout Sessions, payment method selection and client confirmation",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-checkout-form-quickstart-2026-12-29.md",
+    "raw_sha256": "3c08f78c3623a087d4fc39e72b8d3d40542a20fcb9dab48d0fe404236205b30f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2527",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The dated comparison, both standalone answers, three quotes and reciprocal route match the supplied captures. The chapter correctly distinguishes the browser loader from the unversioned server examples and preserves the compact layout restriction. Local checks found no issues. The chapter omits Stripe’s explicit disclosure and consent obligation, which matters alongside the unsupported `consent_collection` parameter.",
+    "required_changes": [
+      "Add a brief warning citing December 29 lines 483–485 that the integrator is responsible for disclosing Stripe’s use of customer interaction data and obtaining all necessary rights and consents. A reader asking whether the unsupported `consent_collection` parameter removes that responsibility would find only the parameter restriction in the chapter. Its focused locators omit the governing disclosure passage."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2527-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:37:14+00:00",
+    "job": "S2527",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "055802a8b153dc12e41fa0555751f3f592c18caff0f795de87ff12aa973ad198",
+    "deadline": 165,
+    "bytes": 77528,
+    "thread_sha256": "0aa56f9b427aaac51a1140622a750d30e2baf1a6748953de57143bcc0af95023",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26263,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 256,
+      "reasoning_output_tokens": 31
+    },
+    "end": "2026-12-29T12:37:33+00:00",
+    "elapsed": 18.639611874939874,
+    "answer": "96574d1733fc19b7e75f6500ff38664c1d4e63389557e8bdaab20c9e29062bea"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:37:14+00:00",
+    "job": "S2527",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "055802a8b153dc12e41fa0555751f3f592c18caff0f795de87ff12aa973ad198",
+    "deadline": 165,
+    "bytes": 77528,
+    "thread_sha256": "0aa56f9b427aaac51a1140622a750d30e2baf1a6748953de57143bcc0af95023",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26263,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 256,
+      "reasoning_output_tokens": 31
+    },
+    "end": "2026-12-29T12:37:33+00:00",
+    "elapsed": 18.639611874939874,
+    "answer": "96574d1733fc19b7e75f6500ff38664c1d4e63389557e8bdaab20c9e29062bea"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 33,
+        "text": "to offer only the listed types"
+      },
+      {
+        "line": 50,
+        "text": "Set `ui_mode` to `form` to integrate with the embedded form."
+      },
+      {
+        "line": 363,
+        "text": "It's available by request in private preview."
+      }
+    ],
+    "summary": "Stripe’s embedded form quickstart shows how to create a Checkout Session on the server with `ui_mode=form` and use its client secret to render the form in React or JavaScript. The December guide explains how to restrict or exclude payment method types for that Session.",
+    "details": "- Stripe uses Dashboard payment method settings by default. Pass `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types. The form excludes `consent_collection` (lines 31–33 and 69–71).\n- Pass the form’s confirmation event to `confirm` as `formConfirmEvent` and catch exceptions. Handle the result on the server. Stripe recommends listening for `checkout.session.completed` and describes retrieving the Session to check payment status on the return page (lines 211–319).\n- `expanded` gives a single-step checkout. The guide describes multi-step `compact` as a request-only private preview. Stripe selects the layout when omitted. Appearance API `rules` are unsupported (lines 352–363 and 444–446).",
+    "change": "On November 7, 2026, line 33 directed developers to `payment_method_types` for manual selection. On December 29, 2026, line 33 instead documents `allowed_payment_method_types` for an explicit list or `excluded_payment_method_types` for exclusions. Dashboard defaults remain unchanged. Neither Session creation example specifies a REST API version (both captures, lines 39–48), so the revised guidance alone establishes no version cutoff or runtime acceptance.",
+    "locator": "December 29, 2026, lines 31–52 cover payment method selection and Session creation. Lines 73–170 cover client setup and mounting, and lines 310–327 cover redirects, server-side results and testing.",
+    "caption": "December 2026 Stripe embedded form quickstart for Checkout Sessions, payment method selection and client confirmation",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe quickstart shows how to embed a Checkout form in React or JavaScript. Create a Checkout Session on the server with `ui_mode=form` and pass its client secret to the client. The example uses `mode=payment` (lines 35–50 and 73–170). The form excludes `consent_collection` (lines 69–71), and the guide describes the multi-step `compact` layout as a private preview requiring an access request (lines 352–363).",
+      "On November 7, 2026, Stripe’s embedded form guide pointed to `payment_method_types` for manual Checkout Session selection (line 33). On December 29, 2026, it directs developers to `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types (line 33). Both retain Dashboard settings as the default. Choose the field that matches the intended restriction and check the integration’s REST API version separately. Neither server example pins a version (both dates, lines 39–48). The Endive script identifies the browser loader (both dates, line 119)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:36:46+00:00",
+    "job": "S2527",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "767014f9d2e1432b52fb6092616d0cb160ab2ac631b061f947ece915897021b1",
+    "deadline": 165,
+    "bytes": 71744,
+    "thread_sha256": "96658e51cc36c53f7bc55b998c3b53196d15d8b5b625a008b42c8d1f873f2e25",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24771,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 693,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:37:14+00:00",
+    "elapsed": 28.70669070794247,
+    "answer": "ed056783928dce351b03584136acfbf371d64e12a61e246d46a37225735a2e74"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:36:46+00:00",
+    "job": "S2527",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "767014f9d2e1432b52fb6092616d0cb160ab2ac631b061f947ece915897021b1",
+    "deadline": 165,
+    "bytes": 71744,
+    "thread_sha256": "96658e51cc36c53f7bc55b998c3b53196d15d8b5b625a008b42c8d1f873f2e25",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24771,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 693,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:37:14+00:00",
+    "elapsed": 28.70669070794247,
+    "answer": "ed056783928dce351b03584136acfbf371d64e12a61e246d46a37225735a2e74"
+  },
+  "source/2/checks.json": {
+    "job": "S2527",
+    "stage": "source",
+    "raw_sha256": "3c08f78c3623a087d4fc39e72b8d3d40542a20fcb9dab48d0fe404236205b30f",
+    "result_sha256": "73156992d50127cbb73a7002b326ffdbb4bfbe30a45dedf2ac76937d566a3617",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2527",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-checkout-form-quickstart.md",
+    "canonical_url": "https://docs.stripe.com/checkout/form/quickstart",
+    "raw_path": "raw/stripe-checkout-form-quickstart-2026-12-29.md",
+    "raw_sha256": "3c08f78c3623a087d4fc39e72b8d3d40542a20fcb9dab48d0fe404236205b30f",
+    "concept": "stripe-checkout",
+    "source_baseline": "c433ffdd27788451da352e3e94f4c46c7fd208bf95a3623782152dd75f9d207e",
+    "concept_baseline": "41ffeda0fa4e3cf2a960c7b5a4ed8c352caaf903795f032e93003ae9c26f291f"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2527",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"November 2026 Checkout Form quickstart\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/checkout/form/quickstart\"\nraw_files:\n  - \"stripe-checkout-form-quickstart-2026-12-29.md\"\n  - \"stripe-checkout-form-quickstart-2026-11-07.md\"\ntags: [stripe, checkout, checkout-form, checkout-sessions, stripe-js]\n---\n\n## December 29, 2026 · Build an integration with an embedded form\n\nStripe’s embedded form quickstart shows how to create a Checkout Session on the server with `ui_mode=form` and use its client secret to render the form in React or JavaScript. The December guide explains how to restrict or exclude payment method types for that Session.\n\n- Stripe uses Dashboard payment method settings by default. Pass `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types (lines 31–33).\n- Pass the form’s confirmation event to `confirm` as `formConfirmEvent` and catch exceptions. Handle the result on the server. Stripe recommends listening for `checkout.session.completed` and describes retrieving the Session to check payment status on the return page (lines 211–319).\n- `expanded` gives a single-step checkout. The guide describes multi-step `compact` as a request-only private preview. Stripe selects the layout when omitted. Appearance API `rules` are unsupported (lines 352–363 and 444–446).\n\n> [!warning] Disclosure and consent\n> The embedded form does not support `consent_collection` (lines 69–71). You remain responsible for disclosing Stripe’s use of customer interaction data and obtaining all necessary rights and consents, including for its use of cookies and IP addresses to identify which Elements customers saw during checkout (December 29, 2026, lines 483–485).\n\nOn November 7, 2026, line 33 directed developers to `payment_method_types` for manual selection. On December 29, 2026, line 33 instead documents `allowed_payment_method_types` for an explicit list or `excluded_payment_method_types` for exclusions. Dashboard defaults remain unchanged. Neither Session creation example specifies a REST API version (both captures, lines 39–48), so the revised guidance alone establishes no version cutoff or runtime acceptance.\n\nEvidence — [[raw/stripe-checkout-form-quickstart-2026-12-29|Build an integration with an embedded form, December 29]] · December 29, 2026, lines 31–52 cover payment method selection and Session creation. Lines 73–170 cover client setup and mounting, lines 310–327 cover redirects, server-side results and testing, and lines 483–485 cover disclosure and consent obligations.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Checkout Form quickstart\n\nThe November 7 quickstart creates a server-side Checkout Session with `ui_mode=form` and returns the Session client secret to initialize the embedded Checkout Form. The REST `mode=payment` example includes a Price, quantity, `return_url`, and an optional `integration_identifier` for measuring this integration's conversion separately. It supplies no explicit REST version header. This Form guide excludes `consent_collection` (raw lines 35–71). See [[source-stripe-api-checkout-sessions-create#UI and URLs]] for the Create reference and [[stripe-checkout#3 Hosting Modes]] for the integration routes.\n\n> [!warning] Versioned payment-method selection\n> The Form quickstart points to `payment_method_types` for manual selection (Form raw line 33). The September Checkout Session Create changelog documents HTTP `400` for that request parameter on `2026-09-30.endive` and directs integrations to dynamic payment methods or `allowed_payment_method_types` (removal raw lines 9–23 and 89). The Form server request has no explicit version header and the Endive Stripe.js browser loader is separate. The capture leaves request acceptance unverified. See [[source-stripe-payment-method-integration-options#Versioned request fields]].\n\n### Client integration and confirmation\n\nReact passes the client secret and Stripe instance to `CheckoutFormProvider` and renders `CheckoutForm`. The separate HTML example loads the Endive script directly from `js.stripe.com`, initializes `stripe.initCheckoutFormSdk({clientSecret})`, then creates and mounts the form. The embedded iframe sends payment information to Stripe over HTTPS. Server `customer_email` prefills a non-editable field, while `defaultValues.email` is editable (lines 73–182). The script path identifies this browser example.\n\nIn both clients, pass the Form confirmation event to `confirm` as `formConfirmEvent`. The Form displays localized customer errors and the integration should catch exceptions. By default a successful payment redirects to `return_url`; `redirect: 'if_required'` skips redirects for methods that do not require one (lines 211–312). Handle the payment result server-side through webhooks and use server-side Session retrieval for payment status on the return page. The guide lists `checkout.session.completed`; verify the actual payment status before acting on it, including for methods that can finish asynchronously. See [[source-stripe-api-checkout-sessions-object#Session status and payment status]] and [[source-stripe-checkout-fulfillment#Key Takeaways]] (lines 314–327).\n\n- [[source-stripe-js-custom-checkout]] — November 2026 Stripe guide — Elements with the Checkout Sessions API.\n\n- [[raw/stripe-js-custom-checkout-checkout-form-get-value-2026-11-07]] — November 2026 raw reference — Get values from the embedded form.\n\n- [[raw/stripe-js-custom-checkout-checkout-form-methods-2026-11-07]] — November 2026 raw reference — Embedded form methods.\n\n- [[source-stripe-js-custom-checkout-confirm]] — November 2026 Stripe guide — Confirm the Checkout Session.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-cancel-2026-11-07]] — November 2026 raw reference — Cancel event.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-confirm-2026-11-07]] — November 2026 raw reference — Confirm event.\n\n- [[source-stripe-currency-selector-element#November 2026 Checkout Form Currency Selector creation]] — November 2026 Stripe guide — Create a Currency Selector Element.\n\n- [[raw/stripe-js-custom-checkout-form-get-currency-selector-element-2026-11-07]] — November 2026 raw reference — Get the Currency Selector Element.\n\n- [[raw/stripe-js-custom-checkout-form-init-2026-11-07]] — November 2026 raw reference — Initialize the Embedded form SDK.\n\n- [[raw/stripe-js-custom-checkout-get-form-2026-11-07]] — November 2026 raw reference — Get the embedded form.\n\n### Layout and Appearance\n\n`expanded` renders a single-step Form. `compact` is multi-step and was available by request in private preview in this capture. With no explicit layout, Stripe selects the one it determines has the best conversion (lines 352–363). Appearance supports themes and variables such as `colorPrimaryText`, with `rules` unsupported (lines 444–455).\n\n- [[raw/stripe-js-custom-checkout-create-form-2026-11-07]] — November 2026 raw reference — Create an embedded form.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-checkout#3 Hosting Modes]] — provider and Checkout integration routes.\n- [[source-stripe-checkout-form#Key Takeaways]] and [[source-stripe-checkout-form#Layouts]] — April Form overview and layout descriptions.\n- [[source-stripe-checkout-quickstart#Related]] — hosted and full embedded page quickstarts.\n- [[source-stripe-api-checkout-sessions-create#UI and URLs]] — Create request scope.\n\n## Raw Sources\n\n- [[raw/stripe-checkout-form-quickstart-2026-12-29|December 29, 2026 · Build an integration with an embedded form]]\n\n- [[raw/stripe-checkout-form-quickstart-2026-11-07|Checkout Form quickstart, 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "to offer only the listed types",
+        "location": "L33"
+      },
+      {
+        "text": "Set `ui_mode` to `form` to integrate with the embedded form.",
+        "location": "L50"
+      },
+      {
+        "text": "You’re responsible for disclosing and obtaining all rights and consents necessary for Stripe to use data in these ways.",
+        "location": "L485"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2527-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-checkout-form-quickstart#December 29, 2026 · Build an integration with an embedded form|Build an integration with an embedded form]] — December 2026 Stripe embedded form quickstart for Checkout Sessions, payment method selection and client confirmation",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-checkout-form-quickstart-2026-12-29.md",
+    "raw_sha256": "3c08f78c3623a087d4fc39e72b8d3d40542a20fcb9dab48d0fe404236205b30f",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2527",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated payment method comparison at line 33 and the unchanged Dashboard default. The chapter and both standalone answers accurately distinguish the server-side Session, client integration, confirmation and server-side result handling. They preserve the consent obligations, compact layout preview restriction and uncertainty about REST API version acceptance. All three quotes match their current locators. The reciprocal link targets the correct dated chapter and preserves the historical route. No material conflict or automated finding remains unresolved.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2527-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:38:00+00:00",
+    "job": "S2527",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "aef1a3106232b8a2aad4ac400563345e590c04ca6f5d129e3cd87ef01d43ac46",
+    "deadline": 165,
+    "bytes": 78513,
+    "thread_sha256": "5aecf89a2f2d2982fc6eac22844fdbda182a7547f06e0abbc6954c295cfe0b38",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26454,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:38:12+00:00",
+    "elapsed": 12.352736332919449,
+    "answer": "f586dfc8f76fd26b7dcdc2612654a73954a3a593dd7adea86517f34fb50da98d"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:38:00+00:00",
+    "job": "S2527",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "aef1a3106232b8a2aad4ac400563345e590c04ca6f5d129e3cd87ef01d43ac46",
+    "deadline": 165,
+    "bytes": 78513,
+    "thread_sha256": "5aecf89a2f2d2982fc6eac22844fdbda182a7547f06e0abbc6954c295cfe0b38",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26454,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:38:12+00:00",
+    "elapsed": 12.352736332919449,
+    "answer": "f586dfc8f76fd26b7dcdc2612654a73954a3a593dd7adea86517f34fb50da98d"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 33,
+        "text": "to offer only the listed types"
+      },
+      {
+        "line": 50,
+        "text": "Set `ui_mode` to `form` to integrate with the embedded form."
+      },
+      {
+        "line": 485,
+        "text": "You’re responsible for disclosing and obtaining all rights and consents necessary for Stripe to use data in these ways."
+      }
+    ],
+    "summary": "Stripe’s embedded form quickstart shows how to create a Checkout Session on the server with `ui_mode=form` and use its client secret to render the form in React or JavaScript. The December guide explains how to restrict or exclude payment method types for that Session.",
+    "details": "- Stripe uses Dashboard payment method settings by default. Pass `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types (lines 31–33).\n- Pass the form’s confirmation event to `confirm` as `formConfirmEvent` and catch exceptions. Handle the result on the server. Stripe recommends listening for `checkout.session.completed` and describes retrieving the Session to check payment status on the return page (lines 211–319).\n- `expanded` gives a single-step checkout. The guide describes multi-step `compact` as a request-only private preview. Stripe selects the layout when omitted. Appearance API `rules` are unsupported (lines 352–363 and 444–446).\n\n> [!warning] Disclosure and consent\n> The embedded form does not support `consent_collection` (lines 69–71). You remain responsible for disclosing Stripe’s use of customer interaction data and obtaining all necessary rights and consents, including for its use of cookies and IP addresses to identify which Elements customers saw during checkout (December 29, 2026, lines 483–485).",
+    "change": "On November 7, 2026, line 33 directed developers to `payment_method_types` for manual selection. On December 29, 2026, line 33 instead documents `allowed_payment_method_types` for an explicit list or `excluded_payment_method_types` for exclusions. Dashboard defaults remain unchanged. Neither Session creation example specifies a REST API version (both captures, lines 39–48), so the revised guidance alone establishes no version cutoff or runtime acceptance.",
+    "locator": "December 29, 2026, lines 31–52 cover payment method selection and Session creation. Lines 73–170 cover client setup and mounting, lines 310–327 cover redirects, server-side results and testing, and lines 483–485 cover disclosure and consent obligations.",
+    "caption": "December 2026 Stripe embedded form quickstart for Checkout Sessions, payment method selection and client confirmation",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe quickstart shows how to embed a Checkout form in React or JavaScript. Create a Checkout Session on the server with `ui_mode=form` and pass its client secret to the client. The example uses `mode=payment` (lines 35–50 and 73–170). The form excludes `consent_collection`, but you remain responsible for disclosing Stripe’s use of customer interaction data and obtaining all necessary rights and consents (lines 69–71 and 483–485). The multi-step `compact` layout is described as a private preview requiring an access request (lines 352–363).",
+      "On November 7, 2026, Stripe’s embedded form guide pointed to `payment_method_types` for manual Checkout Session selection (line 33). On December 29, 2026, it directs developers to `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types (line 33). Both retain Dashboard settings as the default. Choose the field that matches the intended restriction and check the integration’s REST API version separately. Neither server example pins a version (both dates, lines 39–48). The Endive script identifies the browser loader (both dates, line 119)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:37:33+00:00",
+    "job": "S2527",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "dbbd4bdec54091b37ce297bf8e0d7b0753191ae1db902b5da07fc184d080a43d",
+    "deadline": 165,
+    "bytes": 76272,
+    "thread_sha256": "27a9045033b989394b1a771faa118c1c68595dcc3e66c94e6ff0c214a39bdce6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25753,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 814,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:38:00+00:00",
+    "elapsed": 26.629211875144392,
+    "answer": "fdfde140956c4b0bc8b9e70c050ec42eda45f76b2e5bc31c79142721c13099b3"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:37:33+00:00",
+    "job": "S2527",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "dbbd4bdec54091b37ce297bf8e0d7b0753191ae1db902b5da07fc184d080a43d",
+    "deadline": 165,
+    "bytes": 76272,
+    "thread_sha256": "27a9045033b989394b1a771faa118c1c68595dcc3e66c94e6ff0c214a39bdce6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25753,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 814,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:38:00+00:00",
+    "elapsed": 26.629211875144392,
+    "answer": "fdfde140956c4b0bc8b9e70c050ec42eda45f76b2e5bc31c79142721c13099b3"
+  },
+  "source/approved.json": {
+    "job": "S2527",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2527",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"November 2026 Checkout Form quickstart\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/checkout/form/quickstart\"\nraw_files:\n  - \"stripe-checkout-form-quickstart-2026-12-29.md\"\n  - \"stripe-checkout-form-quickstart-2026-11-07.md\"\ntags: [stripe, checkout, checkout-form, checkout-sessions, stripe-js]\n---\n\n## December 29, 2026 · Build an integration with an embedded form\n\nStripe’s embedded form quickstart shows how to create a Checkout Session on the server with `ui_mode=form` and use its client secret to render the form in React or JavaScript. The December guide explains how to restrict or exclude payment method types for that Session.\n\n- Stripe uses Dashboard payment method settings by default. Pass `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types (lines 31–33).\n- Pass the form’s confirmation event to `confirm` as `formConfirmEvent` and catch exceptions. Handle the result on the server. Stripe recommends listening for `checkout.session.completed` and describes retrieving the Session to check payment status on the return page (lines 211–319).\n- `expanded` gives a single-step checkout. The guide describes multi-step `compact` as a request-only private preview. Stripe selects the layout when omitted. Appearance API `rules` are unsupported (lines 352–363 and 444–446).\n\n> [!warning] Disclosure and consent\n> The embedded form does not support `consent_collection` (lines 69–71). You remain responsible for disclosing Stripe’s use of customer interaction data and obtaining all necessary rights and consents, including for its use of cookies and IP addresses to identify which Elements customers saw during checkout (December 29, 2026, lines 483–485).\n\nOn November 7, 2026, line 33 directed developers to `payment_method_types` for manual selection. On December 29, 2026, line 33 instead documents `allowed_payment_method_types` for an explicit list or `excluded_payment_method_types` for exclusions. Dashboard defaults remain unchanged. Neither Session creation example specifies a REST API version (both captures, lines 39–48), so the revised guidance alone establishes no version cutoff or runtime acceptance.\n\nEvidence — [[raw/stripe-checkout-form-quickstart-2026-12-29|Build an integration with an embedded form, December 29]] · December 29, 2026, lines 31–52 cover payment method selection and Session creation. Lines 73–170 cover client setup and mounting, lines 310–327 cover redirects, server-side results and testing, and lines 483–485 cover disclosure and consent obligations.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Checkout Form quickstart\n\nThe November 7 quickstart creates a server-side Checkout Session with `ui_mode=form` and returns the Session client secret to initialize the embedded Checkout Form. The REST `mode=payment` example includes a Price, quantity, `return_url`, and an optional `integration_identifier` for measuring this integration's conversion separately. It supplies no explicit REST version header. This Form guide excludes `consent_collection` (raw lines 35–71). See [[source-stripe-api-checkout-sessions-create#UI and URLs]] for the Create reference and [[stripe-checkout#3 Hosting Modes]] for the integration routes.\n\n> [!warning] Versioned payment-method selection\n> The Form quickstart points to `payment_method_types` for manual selection (Form raw line 33). The September Checkout Session Create changelog documents HTTP `400` for that request parameter on `2026-09-30.endive` and directs integrations to dynamic payment methods or `allowed_payment_method_types` (removal raw lines 9–23 and 89). The Form server request has no explicit version header and the Endive Stripe.js browser loader is separate. The capture leaves request acceptance unverified. See [[source-stripe-payment-method-integration-options#Versioned request fields]].\n\n### Client integration and confirmation\n\nReact passes the client secret and Stripe instance to `CheckoutFormProvider` and renders `CheckoutForm`. The separate HTML example loads the Endive script directly from `js.stripe.com`, initializes `stripe.initCheckoutFormSdk({clientSecret})`, then creates and mounts the form. The embedded iframe sends payment information to Stripe over HTTPS. Server `customer_email` prefills a non-editable field, while `defaultValues.email` is editable (lines 73–182). The script path identifies this browser example.\n\nIn both clients, pass the Form confirmation event to `confirm` as `formConfirmEvent`. The Form displays localized customer errors and the integration should catch exceptions. By default a successful payment redirects to `return_url`; `redirect: 'if_required'` skips redirects for methods that do not require one (lines 211–312). Handle the payment result server-side through webhooks and use server-side Session retrieval for payment status on the return page. The guide lists `checkout.session.completed`; verify the actual payment status before acting on it, including for methods that can finish asynchronously. See [[source-stripe-api-checkout-sessions-object#Session status and payment status]] and [[source-stripe-checkout-fulfillment#Key Takeaways]] (lines 314–327).\n\n- [[source-stripe-js-custom-checkout]] — November 2026 Stripe guide — Elements with the Checkout Sessions API.\n\n- [[raw/stripe-js-custom-checkout-checkout-form-get-value-2026-11-07]] — November 2026 raw reference — Get values from the embedded form.\n\n- [[raw/stripe-js-custom-checkout-checkout-form-methods-2026-11-07]] — November 2026 raw reference — Embedded form methods.\n\n- [[source-stripe-js-custom-checkout-confirm]] — November 2026 Stripe guide — Confirm the Checkout Session.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-cancel-2026-11-07]] — November 2026 raw reference — Cancel event.\n\n- [[raw/stripe-js-custom-checkout-element-events-on-confirm-2026-11-07]] — November 2026 raw reference — Confirm event.\n\n- [[source-stripe-currency-selector-element#November 2026 Checkout Form Currency Selector creation]] — November 2026 Stripe guide — Create a Currency Selector Element.\n\n- [[raw/stripe-js-custom-checkout-form-get-currency-selector-element-2026-11-07]] — November 2026 raw reference — Get the Currency Selector Element.\n\n- [[raw/stripe-js-custom-checkout-form-init-2026-11-07]] — November 2026 raw reference — Initialize the Embedded form SDK.\n\n- [[raw/stripe-js-custom-checkout-get-form-2026-11-07]] — November 2026 raw reference — Get the embedded form.\n\n### Layout and Appearance\n\n`expanded` renders a single-step Form. `compact` is multi-step and was available by request in private preview in this capture. With no explicit layout, Stripe selects the one it determines has the best conversion (lines 352–363). Appearance supports themes and variables such as `colorPrimaryText`, with `rules` unsupported (lines 444–455).\n\n- [[raw/stripe-js-custom-checkout-create-form-2026-11-07]] — November 2026 raw reference — Create an embedded form.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-checkout#3 Hosting Modes]] — provider and Checkout integration routes.\n- [[source-stripe-checkout-form#Key Takeaways]] and [[source-stripe-checkout-form#Layouts]] — April Form overview and layout descriptions.\n- [[source-stripe-checkout-quickstart#Related]] — hosted and full embedded page quickstarts.\n- [[source-stripe-api-checkout-sessions-create#UI and URLs]] — Create request scope.\n\n## Raw Sources\n\n- [[raw/stripe-checkout-form-quickstart-2026-12-29|December 29, 2026 · Build an integration with an embedded form]]\n\n- [[raw/stripe-checkout-form-quickstart-2026-11-07|Checkout Form quickstart, 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "to offer only the listed types",
+          "location": "L33"
+        },
+        {
+          "text": "Set `ui_mode` to `form` to integrate with the embedded form.",
+          "location": "L50"
+        },
+        {
+          "text": "You’re responsible for disclosing and obtaining all rights and consents necessary for Stripe to use data in these ways.",
+          "location": "L485"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2527-route",
+            "target_path": "wiki/concepts/stripe-checkout.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-checkout-form-quickstart#December 29, 2026 · Build an integration with an embedded form|Build an integration with an embedded form]] — December 2026 Stripe embedded form quickstart for Checkout Sessions, payment method selection and client confirmation",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-checkout-form-quickstart-2026-12-29.md",
+      "raw_sha256": "3c08f78c3623a087d4fc39e72b8d3d40542a20fcb9dab48d0fe404236205b30f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 33,
+          "text": "to offer only the listed types"
+        },
+        {
+          "line": 50,
+          "text": "Set `ui_mode` to `form` to integrate with the embedded form."
+        },
+        {
+          "line": 485,
+          "text": "You’re responsible for disclosing and obtaining all rights and consents necessary for Stripe to use data in these ways."
+        }
+      ],
+      "summary": "Stripe’s embedded form quickstart shows how to create a Checkout Session on the server with `ui_mode=form` and use its client secret to render the form in React or JavaScript. The December guide explains how to restrict or exclude payment method types for that Session.",
+      "details": "- Stripe uses Dashboard payment method settings by default. Pass `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types (lines 31–33).\n- Pass the form’s confirmation event to `confirm` as `formConfirmEvent` and catch exceptions. Handle the result on the server. Stripe recommends listening for `checkout.session.completed` and describes retrieving the Session to check payment status on the return page (lines 211–319).\n- `expanded` gives a single-step checkout. The guide describes multi-step `compact` as a request-only private preview. Stripe selects the layout when omitted. Appearance API `rules` are unsupported (lines 352–363 and 444–446).\n\n> [!warning] Disclosure and consent\n> The embedded form does not support `consent_collection` (lines 69–71). You remain responsible for disclosing Stripe’s use of customer interaction data and obtaining all necessary rights and consents, including for its use of cookies and IP addresses to identify which Elements customers saw during checkout (December 29, 2026, lines 483–485).",
+      "change": "On November 7, 2026, line 33 directed developers to `payment_method_types` for manual selection. On December 29, 2026, line 33 instead documents `allowed_payment_method_types` for an explicit list or `excluded_payment_method_types` for exclusions. Dashboard defaults remain unchanged. Neither Session creation example specifies a REST API version (both captures, lines 39–48), so the revised guidance alone establishes no version cutoff or runtime acceptance.",
+      "locator": "December 29, 2026, lines 31–52 cover payment method selection and Session creation. Lines 73–170 cover client setup and mounting, lines 310–327 cover redirects, server-side results and testing, and lines 483–485 cover disclosure and consent obligations.",
+      "caption": "December 2026 Stripe embedded form quickstart for Checkout Sessions, payment method selection and client confirmation",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe quickstart shows how to embed a Checkout form in React or JavaScript. Create a Checkout Session on the server with `ui_mode=form` and pass its client secret to the client. The example uses `mode=payment` (lines 35–50 and 73–170). The form excludes `consent_collection`, but you remain responsible for disclosing Stripe’s use of customer interaction data and obtaining all necessary rights and consents (lines 69–71 and 483–485). The multi-step `compact` layout is described as a private preview requiring an access request (lines 352–363).",
+        "On November 7, 2026, Stripe’s embedded form guide pointed to `payment_method_types` for manual Checkout Session selection (line 33). On December 29, 2026, it directs developers to `allowed_payment_method_types` to offer only listed types or `excluded_payment_method_types` to remove specific types (line 33). Both retain Dashboard settings as the default. Choose the field that matches the intended restriction and check the integration’s REST API version separately. Neither server example pins a version (both dates, lines 39–48). The Endive script identifies the browser loader (both dates, line 119)."
+      ]
+    },
+    "review": {
+      "job_id": "S2527",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated payment method comparison at line 33 and the unchanged Dashboard default. The chapter and both standalone answers accurately distinguish the server-side Session, client integration, confirmation and server-side result handling. They preserve the consent obligations, compact layout preview restriction and uncertainty about REST API version acceptance. All three quotes match their current locators. The reciprocal link targets the correct dated chapter and preserves the historical route. No material conflict or automated finding remains unresolved.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2527-route"
+      ]
+    },
+    "review_sha256": "f586dfc8f76fd26b7dcdc2612654a73954a3a593dd7adea86517f34fb50da98d",
+    "worker_sha256": "fdfde140956c4b0bc8b9e70c050ec42eda45f76b2e5bc31c79142721c13099b3",
+    "baseline": "c433ffdd27788451da352e3e94f4c46c7fd208bf95a3623782152dd75f9d207e"
+  }
+}

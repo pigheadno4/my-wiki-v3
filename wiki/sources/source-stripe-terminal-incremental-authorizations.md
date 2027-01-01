@@ -2,14 +2,30 @@
 title: "Stripe Terminal: Incremental Authorizations"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/features/incremental-authorizations"
 raw_files:
+  - "stripe-terminal-features-incremental-authorizations-2026-12-29.md"
   - "stripe-terminal-features-incremental-authorizations-2026-11-07.md"
   - "stripe-terminal-incremental-authorizations-2025.md"
 tags: [stripe, stripe-terminal, incremental-authorization, payment-intents, card-present]
 ---
+
+## December 29, 2026 · Incremental authorizations
+
+Stripe Terminal lets you raise the authorized total on a confirmed, uncaptured card-present `PaymentIntent`. Send the higher total to `increment_authorization` on the server and Stripe attempts to authorize the difference.
+
+- The POS and reader must be fully online. Check network and merchant category eligibility, request `request_incremental_authorization_support=true` with manual capture at creation, then verify `payment_method_details.card_present.incremental_authorization_supported` on the latest Charge after successful client confirmation. Use `update` before confirmation. Each payment allows 10 attempts including declines.
+- A higher `amount_to_capture` normally triggers an automatic increment, except when eligible to collect on-receipt tips. A declined increment leaves the previous amount authorized and accompanying field changes unsaved. Stripe recommends checking for capture failures even though the tipping exception says capture requests always succeed.
+
+On November 7, 2026, Stripe labeled China UnionPay a private preview, listed markets and directed readers to Sales. On December 29, 2026, it instead linked to country and reader availability, retaining the same merchant categories. This does not establish a rollout (both captures, lines 34–36). December’s Swift creation example changed `setRequestIncrementalAuthorization` to `setRequestIncrementalAuthorizationSupport`, and Swift and Kotlin now explicitly set manual capture, matching the existing requirement (November 7, lines 40–44, 63–67, 91–95, December 29, lines 40–44, 63–68, 92–97).
+
+Evidence — [[raw/stripe-terminal-features-incremental-authorizations-2026-12-29|Incremental authorizations, December 29]] · December 29, 2026, lines 17–36 for eligibility, 40–55 and 63–97 for creation, 135–137 and 243 for confirmation, 247–260 and 264–281 for increment and capture outcomes.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -45,6 +61,8 @@ Create a card-present PaymentIntent with `capture_method` set to `manual` and `p
 - [[stripe-incremental-authorization]] — separate non-Terminal flow
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-features-incremental-authorizations-2026-12-29|December 29, 2026 · Incremental authorizations]]
 
 - [[raw/stripe-terminal-features-incremental-authorizations-2026-11-07|November 7, 2026 Terminal Incremental Authorizations guide]]
 - [[stripe-terminal-incremental-authorizations-2025]] — May 1, 2026 verbatim webpage

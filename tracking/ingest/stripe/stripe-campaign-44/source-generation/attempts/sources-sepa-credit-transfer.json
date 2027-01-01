@@ -1,0 +1,218 @@
+{
+  "order": {
+    "job_id": "sources-sepa-credit-transfer",
+    "canonical_url": "https://docs.stripe.com/sources/sepa-credit-transfer",
+    "raw_path": "raw/stripe-sources-sepa-credit-transfer-2026-11-07.md",
+    "raw_sha256": "111ef6e32df66ecd364e1a7710ae481a323cd121913805132a409b01ff34f0b8",
+    "raw_lines": 279,
+    "complete_lines": [
+      1,
+      279
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-sources",
+      "stripe-payment-methods",
+      "stripe-payment-intents",
+      "stripe-sepa-debit",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2"
+    ],
+    "sources": [
+      "source-stripe-payment-methods-overview",
+      "source-stripe-payments-customer-balance-migrating-from-sepa-credit-transfer",
+      "source-stripe-payments-sources-credit-transfers",
+      "source-stripe-payments-customer-balance-direct-sepa-ct-sources-migration",
+      "source-stripe-api-credit-notes-create",
+      "source-stripe-api-transfer-reversals"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "sources-sepa-credit-transfer",
+          "start": 1797939768.182844,
+          "end": 1797939803.375106,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 35.192262172698975,
+          "bytes": 29672,
+          "usage": {
+            "input_tokens": 24398,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 864,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "39950e825daae2ed662aa7ac05071cf980195397569debf58c8fc26b974f5ebe",
+          "session_sha256": "60af3fa7b8357d266ad118a6cf5b4a0a17c7daccd5879f1cac84516a95bb559d",
+          "answer_sha256": "00a670a86ef065e84245696c175d9fa83e2fa7779cf775eff9da98eea9808bba"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "We deprecated the Sources API and plan to remove support for local payment methods.",
+              "location": "L16"
+            },
+            {
+              "text": "Attaching the Source to a Customer is required for you to reuse it for future payments.",
+              "location": "L117"
+            },
+            {
+              "text": "Payments made with SEPA Credit Transfer can only be submitted for refund within 180 days from the date of the original charge.",
+              "location": "L159"
+            },
+            {
+              "text": "Refund attributes can only be added to a source once. Any future refunds associated with this source will only be sent to the refund account information provided first.",
+              "location": "L187"
+            },
+            {
+              "text": "After receiving a transfer from the customer of any amount, the source becomes chargeable and is ready to use.",
+              "location": "L221"
+            }
+          ],
+          "title": "SEPA Credit Transfer payments with Sources (deprecated)",
+          "summary": "The November 7, 2026 guide documented how Stripe users in Europe accepted customer-initiated EUR transfers through reusable Sources. Stripe required existing SEPA Credit Transfer integrations using Sources to migrate to the Payment Methods API and planned to remove local payment method support without specifying a removal date. The guide pointed readers to the Payment Intents and Payment Methods migration guide and the dedicated Sources-based credit transfer migration guide (L5–24, L32–34).",
+          "details": "- The integration created a `sepa_credit_transfer` Source server-side with `currency=eur` and the customer’s email. The Source started `pending` with zero funds. The merchant supplied the IBAN, BIC and requested amount for the customer to transfer through their bank. The guide estimated up to two days, typically one (L26–45, L94–98).\n- Funding was asynchronous. The guide called for webhooks to detect `source.chargeable` and `source.transaction.created`. Each transfer created a transaction. Even a partial transfer made the Source chargeable, so that status alone did not establish that the full requested amount had arrived (L102–111, L221–225).\n- The guide directed merchants to attach the chargeable Source to a Customer before charging it. Attachment was required for reuse. Charges used both IDs and increased `receiver[amount_charged]` without changing `receiver[amount_received]`. The difference was available to charge. Exhausting the balance returned the Source to `pending` until further funding (L113–143).\n- Charges normally succeeded immediately unless an unexpected error occurred. Stripe recommended waiting for `charge.succeeded` before notifying the customer that the order was confirmed (L145–155).\n- Refunds could be submitted through the Dashboard or API only within 180 days of the original charge. Stripe normally emailed the customer for refund account details. With `receiver[refund_attributes_method]` set to `manual` at creation, the integration could obtain the sender’s IBAN and name from `source.transaction.created` and update the Source. Missing manual details triggered `source.refund_attributes_required` on a refund attempt and had to be supplied through the API (L159–185, L189).\n- Refund account details could be added only once. All subsequent refunds for that Source went to the first account supplied. Refunds began `pending` and completed as `succeeded`. A `refund.failed` event and `failed` status required the merchant to return the funds outside Stripe (L187–191).\n- The guide described SEPA Credit Transfers as irreversible. Customers could still request their money back, and Stripe reviewed each request and could take action (L193–195).\n- In the captured test flow, creating a Source with test API keys automatically created a €10 transaction without a reference and immediately sent both funding events. Special `owner[email]` values customized the amount or reference, and API updates to that field simulated additional transfers (L197–215).\n- The guide described SDK support for retrieving Source transactions as forthcoming and suggested curl or custom library extensions. Its transaction history example listed transfer amounts, sender details and a reference for a specific Source (L217–219, L242–274).",
+          "concept_note": "Deprecated SEPA Credit Transfer guide covering reusable EUR Sources in Europe, partial funding, charges, refunds and test transactions.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "sources-sepa-credit-transfer",
+          "start": 1797939803.379182,
+          "end": 1797939825.186293,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 21.80711078643799,
+          "bytes": 32898,
+          "usage": {
+            "input_tokens": 25152,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 116,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "4b84f424b9fc421605d8f3dbdf74f4d5a2c14dfeae26d0d933de17a4be9983da",
+          "session_sha256": "08e3bdb5e70c786d56535e146d507c34cdf356ac6b82128d555d2e31d4f3786d",
+          "answer_sha256": "858f97fc0372cf47b61e65b316885a3bc8ff50ca1320b9051bbaaecc5ce76a68"
+        },
+        "result": {
+          "job_id": "sources-sepa-credit-transfer",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately preserves the deprecated integration’s European and EUR scope, mandatory migration warning, partial funding behavior, reusable Source accounting, charge confirmation, refund restrictions and failure handling, and dated testing and SDK qualifications. All five quotes match the supplied raw. The reciprocal link is accurate and belongs under Sources in the assigned concept.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "sources-sepa-credit-transfer"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "sources-sepa-credit-transfer",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — SEPA Credit Transfer payments with Sources (deprecated)\"\ntype: source\ndate_ingested: 2026-12-22\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/sources/sepa-credit-transfer\"\nraw_files:\n  - \"stripe-sources-sepa-credit-transfer-2026-11-07.md\"\ntags: [stripe, sources]\n---\n\n## Overview\n\nThe November 7, 2026 guide documented how Stripe users in Europe accepted customer-initiated EUR transfers through reusable Sources. Stripe required existing SEPA Credit Transfer integrations using Sources to migrate to the Payment Methods API and planned to remove local payment method support without specifying a removal date. The guide pointed readers to the Payment Intents and Payment Methods migration guide and the dedicated Sources-based credit transfer migration guide (L5–24, L32–34).\n\n## Key takeaways and detail locators\n\n- The integration created a `sepa_credit_transfer` Source server-side with `currency=eur` and the customer’s email. The Source started `pending` with zero funds. The merchant supplied the IBAN, BIC and requested amount for the customer to transfer through their bank. The guide estimated up to two days, typically one (L26–45, L94–98).\n- Funding was asynchronous. The guide called for webhooks to detect `source.chargeable` and `source.transaction.created`. Each transfer created a transaction. Even a partial transfer made the Source chargeable, so that status alone did not establish that the full requested amount had arrived (L102–111, L221–225).\n- The guide directed merchants to attach the chargeable Source to a Customer before charging it. Attachment was required for reuse. Charges used both IDs and increased `receiver[amount_charged]` without changing `receiver[amount_received]`. The difference was available to charge. Exhausting the balance returned the Source to `pending` until further funding (L113–143).\n- Charges normally succeeded immediately unless an unexpected error occurred. Stripe recommended waiting for `charge.succeeded` before notifying the customer that the order was confirmed (L145–155).\n- Refunds could be submitted through the Dashboard or API only within 180 days of the original charge. Stripe normally emailed the customer for refund account details. With `receiver[refund_attributes_method]` set to `manual` at creation, the integration could obtain the sender’s IBAN and name from `source.transaction.created` and update the Source. Missing manual details triggered `source.refund_attributes_required` on a refund attempt and had to be supplied through the API (L159–185, L189).\n- Refund account details could be added only once. All subsequent refunds for that Source went to the first account supplied. Refunds began `pending` and completed as `succeeded`. A `refund.failed` event and `failed` status required the merchant to return the funds outside Stripe (L187–191).\n- The guide described SEPA Credit Transfers as irreversible. Customers could still request their money back, and Stripe reviewed each request and could take action (L193–195).\n- In the captured test flow, creating a Source with test API keys automatically created a €10 transaction without a reference and immediately sent both funding events. Special `owner[email]` values customized the amount or reference, and API updates to that field simulated additional transfers (L197–215).\n- The guide described SDK support for retrieving Source transactions as forthcoming and suggested curl or custom library extensions. Its transaction history example listed transfer amounts, sender details and a reference for a specific Source (L217–219, L242–274).\n\n## Related\n\n- [[stripe]]\n- [[stripe-sources]]\n\n## Raw Sources\n\n- [[raw/stripe-sources-sepa-credit-transfer-2026-11-07|sources/sepa-credit-transfer · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "We deprecated the Sources API and plan to remove support for local payment methods.",
+            "location": "L16"
+          },
+          {
+            "text": "Attaching the Source to a Customer is required for you to reuse it for future payments.",
+            "location": "L117"
+          },
+          {
+            "text": "Payments made with SEPA Credit Transfer can only be submitted for refund within 180 days from the date of the original charge.",
+            "location": "L159"
+          },
+          {
+            "text": "Refund attributes can only be added to a source once. Any future refunds associated with this source will only be sent to the refund account information provided first.",
+            "location": "L187"
+          },
+          {
+            "text": "After receiving a transfer from the customer of any amount, the source becomes chargeable and is ready to use.",
+            "location": "L221"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "sources-sepa-credit-transfer",
+              "target_path": "wiki/concepts/stripe-sources.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-sources-sepa-credit-transfer]] — Deprecated SEPA Credit Transfer guide covering reusable EUR Sources in Europe, partial funding, charges, refunds and test transactions.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-sources-sepa-credit-transfer-2026-11-07.md",
+        "raw_sha256": "111ef6e32df66ecd364e1a7710ae481a323cd121913805132a409b01ff34f0b8",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "We deprecated the Sources API and plan to remove support for local payment methods.",
+          "line": 16
+        },
+        {
+          "text": "Attaching the Source to a Customer is required for you to reuse it for future payments.",
+          "line": 117
+        },
+        {
+          "text": "Payments made with SEPA Credit Transfer can only be submitted for refund within 180 days from the date of the original charge.",
+          "line": 159
+        },
+        {
+          "text": "Refund attributes can only be added to a source once. Any future refunds associated with this source will only be sent to the refund account information provided first.",
+          "line": 187
+        },
+        {
+          "text": "After receiving a transfer from the customer of any amount, the source becomes chargeable and is ready to use.",
+          "line": 221
+        }
+      ],
+      "input": {
+        "job_id": "sources-sepa-credit-transfer",
+        "canonical_url": "https://docs.stripe.com/sources/sepa-credit-transfer",
+        "raw_path": "raw/stripe-sources-sepa-credit-transfer-2026-11-07.md",
+        "raw_sha256": "111ef6e32df66ecd364e1a7710ae481a323cd121913805132a409b01ff34f0b8",
+        "complete_lines": [
+          1,
+          279
+        ],
+        "target": "wiki/sources/source-stripe-sources-sepa-credit-transfer.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-sources.md",
+        "concept_sha256": "f7c68a59584ce88c5bd302e82235f85834f0e54fa6677e2507532adb28983427",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

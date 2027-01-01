@@ -17,3 +17,7 @@ Index of product sheet PDFs for all Stripe Terminal readers. Contains device spe
 ## Raw Sources
 
 - [[stripe-terminal-reader-product-sheets-2025]] — verbatim webpage content
+
+## Related raw API references
+
+- [[raw/stripe-terminal-readers-product-sheets-2026-11-07|terminal/readers/product-sheets · 2026-11-07]] — Stripe Terminal reader and accessory product sheets for Stripe Reader T600, S700, S710, M2, BBPOS and Verifone hardware.

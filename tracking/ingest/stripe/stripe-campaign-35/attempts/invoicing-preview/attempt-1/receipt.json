@@ -1,0 +1,89 @@
+{
+  "job_id": "invoicing-preview",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/preview",
+  "raw_path": "raw/stripe-invoicing-preview-2026-11-07.md",
+  "raw_sha256": "4a53b1daef1c0e1d40c1ed63bd162c04b7aaf31c2525a296dc6529e989e9c0ca",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 72
+    },
+    {
+      "start": 73,
+      "end": 149
+    },
+    {
+      "start": 150,
+      "end": 224
+    },
+    {
+      "start": 225,
+      "end": 290
+    },
+    {
+      "start": 291,
+      "end": 340
+    }
+  ],
+  "quotes": [
+    {
+      "text": "without the need to create an invoice.",
+      "location": "raw/stripe-invoicing-preview-2026-11-07.md:9"
+    },
+    {
+      "text": "endpoint for the following 72 hours:",
+      "location": "raw/stripe-invoicing-preview-2026-11-07.md:265"
+    },
+    {
+      "text": "We don’t recommend relying on a customer’s IP address to determine their address beyond an initial estimate.",
+      "location": "raw/stripe-invoicing-preview-2026-11-07.md:276"
+    },
+    {
+      "text": "-d preview_mode=recurring",
+      "location": "raw/stripe-invoicing-preview-2026-11-07.md:321"
+    },
+    {
+      "text": "For invoices with more than 10 lines",
+      "location": "raw/stripe-invoicing-preview-2026-11-07.md:335"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoices, lines 1377–1387",
+      "finding": "Routes the Create Preview, Retrieve and other Invoice operations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-create-preview.md",
+      "scope": "Overview, Next invoice or recurring estimate and Tax identity and proration, lines 14–29 and 54–58",
+      "finding": "Identifies a non-persistent preview and its recurring and tax scopes. It omits the guide's 72-hour retrieval and fixture mismatch."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-retrieve.md",
+      "scope": "Overview and Line amounts and retrieval, lines 12–21",
+      "finding": "Covers ordinary Invoice retrieval and full line navigation, without the temporary preview ID use."
+    }
+  ],
+  "findings": [
+    "Create Preview calculates a hypothetical total and line items without creating the actual invoice. The guide documents 72-hour retrieval by preview ID, and pagination for invoices with more than 10 lines (raw lines 9-30, raw lines 265-270, raw lines 333-340).",
+    "The prose says the promotion is applied but the example shows empty discount arrays and full sum 39800, with the captured request separately carrying promo_WINTERSALE (raw lines 18-30, raw lines 73-99, raw lines 147-153, raw lines 250-259).",
+    "Stripe Tax uses address or an IP-based initial estimate. The guide illustrates a first invoice with subscription_details.items and recurring-only estimates excluding one-time charges and example one-time discount (raw lines 272-331)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The adjacent API source captures preview semantics and recurring mode. Add temporary retrieval, pagination and address/IP estimate boundary, with the contradictory promotion fixture visible.",
+  "proposed_routing": "Add a localized dated guide section in wiki/sources/source-stripe-api-invoices-create-preview.md. Route under wiki/stripe-index.md#api/invoices and cross-link wiki/sources/source-stripe-api-invoices-retrieve.md#Overview.",
+  "uncertainties": [
+    "The fixture does not verify application of the illustrated promotion and its draft-like response does not prove a persistent invoice. Do not infer a failure explanation or production completeness.",
+    "The guide says recurring preview can be combined with subscription or subscription_schedule, while the existing API summary documents recurring-mode requirements using subscription or subscription_details.items. Keep their stated scopes and preserve the need for exact mode-specific API validation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/preview describes POST /v1/invoices/create_preview to estimate totals, lines, discounts and taxes before creating an invoice. The first example sends two one-time Price IDs and promo_WINTERSALE. Its prose says the discount was applied, but the non-live fixture totals the undiscounted lines to 39800 and shows empty discounts and total_discount_amounts (raw lines 9-39, raw lines 73-99, raw lines 145-153, raw lines 199-208, raw lines 250-259). The guide says to retrieve the preview ID through GET /v1/invoices/{id} for the following 72 hours, and to paginate the line collection for more than 10 lines (raw lines 265-270, raw lines 333-340). For Stripe Tax set automatic_tax.enabled and supply the customer's address, or use the IP address only as an imprecise initial estimate (raw lines 272-292). To model a first recurring invoice use subscription_details.items; to preview changes provide a subscription or schedule ID. The recurring-mode example sends recurring and one-time inputs plus a one-time promotion, and the guide says the estimate contains only the monthly support plan. It also mentions recurring mode for a subscription or subscription_schedule (raw lines 294-331). No observed invoice creation, discount resolution or tax calculation follows from the fixtures.",
+    "Q2": "https://docs.stripe.com/invoicing/preview merits source_required as a dated addition to wiki/sources/source-stripe-api-invoices-create-preview.md under wiki/stripe-index.md#api/invoices, linked from wiki/sources/source-stripe-api-invoices-retrieve.md#Overview. Existing API summaries give non-persistence and recurring estimates. The guide adds the 72-hour temporary GET route, paging and address/IP tax estimate boundary. Retain the captured discount discrepancy, and distinguish the guide's recurring schedule wording from the exact parameter requirements in the existing API reference without asserting broader compatibility (raw lines 18-30, raw lines 250-276, raw lines 294-340). The Schedule and Invoice Line documentation links are navigation for detailed contracts. Temporary GET availability does not imply a persisted or payable Invoice (raw lines 9-11, raw lines 265-270)."
+  }
+}

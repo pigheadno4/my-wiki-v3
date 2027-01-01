@@ -1,0 +1,673 @@
+--- raw/stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments-2026-12-29.md
+@@ -21,12 +21,14 @@
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
++For paper checks, [request paper check capabilities](https://docs.stripe.com/treasury/connect/legacy/v1/using-v2-with-v1/outbound-payments.md#send-a-paper-check) on the money manager account and the recipient account before checking their capability statuses.
++
+ Then, use the [Accounts v2 API](https://docs.stripe.com/api/v2/core/accounts.md) to retrieve the recipient account’s `recipient` configuration and verify that the `status` of the desired payout method capability is set to `active`. This ensures you have all the required information to complete a payout. Otherwise, your payout might fail. Learn more about [managing recipients](https://docs.stripe.com/treasury/connect/legacy/v1/using-v2-with-v1/manage-external-recipients.md).
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "jenny.rosen@example.com",
+     "display_name": "Jenny Rosen",
+@@ -55,7 +57,7 @@
+ 
+ ```json
+ {
+-  "id": "acct_1R826uQgVatBcAVX",
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
+   "object": "v2.core.account",
+   "applied_configurations": [
+     "recipient"
+@@ -121,8 +123,8 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/payout_methods \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ## Submit a payout
+@@ -143,15 +145,15 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-        "payout_method": "{{PAYOUTMETHODID_ID}}"
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}"
+     },
+     "amount": {
+         "value": 1999,
+@@ -161,14 +163,48 @@
+   }'
+ ```
+ 
++### Submit an RTP payout 
++
++To send a payout using an instant bank transfer through RTP, set `to.payout_method_options.bank_account.preferred_networks` to `rtp` when you create an OutboundPayment. The recipient must have an active `bank_accounts.rtp` capability, and their bank must support instant bank transfers through RTP.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}",
++        "payout_method_options": {
++            "bank_account": {
++                "preferred_networks": [
++                    "rtp"
++                ]
++            }
++        }
++    },
++    "amount": {
++        "value": 1999,
++        "currency": "usd"
++    },
++    "description": "Streamer earnings"
++  }'
++```
++
++RTP payouts typically arrive within seconds to minutes and are only available for domestic US bank accounts. You can’t check in advance whether a recipient’s bank supports RTP.
++
+ ## Inspect payout status
+ 
+ Call the [Outbound Payments API](https://docs.stripe.com/api/v2/money-management/outbound-payments/retrieve.md) to inspect a payout, including its status. Specify the OutboundPayment ID in the request.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/outbound_payments/obp_1234 \
++curl https://api.stripe.com/v2/money_management/outbound_payments/{{OUTBOUND_PAYMENT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Learn more about [managing payouts](https://docs.stripe.com/global-payouts/manage-payouts.md).
+@@ -183,11 +219,7 @@
+ | failed | The payout failed. Stripe voids the pending transaction and returns the funds to you. |
+ | canceled | The payout was canceled before it posted. Stripe voids the pending transaction and returns the funds to you. |
+ | posted | The payout posts and funds leave the FinancialAccount. Posted doesn’t guarantee that your recipient has received money, because their bank might delay the release of funds. If a payout is posted but the recipient hasn’t received money, instruct them to wait several business days or to inquire with their bank. |
+-| returned | The payout failed to arrive at the destination. Stripe returns the funds to you in a separate transaction (`returned_details[transaction]`).
+-
+-To see the return reason, on the [Global Payouts](https://dashboard.stripe.com/global-payouts/payouts) page, click the payout in the list view and see the return reason listed in the **Timeline** section.
+-
+-You can also view return reasons in [OutboundPayments](https://docs.stripe.com/api/v2/money-management/outbound-payments/create.md?api-version=preview#v2_create_outbound_payments-response-status_details-returned). Payouts are typically returned within 2-3 business days, but might take longer depending on the recipient country. |
++| returned | The payout failed to arrive at the destination. Stripe returns the funds to you in a separate transaction (`returned_details[transaction]`).  To see the return reason, on the [Global Payouts](https://dashboard.stripe.com/global-payouts/payouts) page, click the payout in the list view and see the return reason listed in the **Timeline** section.  You can also view return reasons in [OutboundPayments](https://docs.stripe.com/api/v2/money-management/outbound-payments/create.md?api-version=preview#v2_create_outbound_payments-response-status_details-returned). Payouts are typically returned within 2-3 business days, but might take longer depending on the recipient country. |
+ 
+ ### Track status of paper checks
+ 
+@@ -203,25 +235,34 @@
+ | `mailing_address` | The destination of the check. |
+ | `updated_at` | The last time `tracking_details.check_send` was updated. |
+ 
+-## Send a paper check (Private preview)
+-
+-To send a paper check, save the check destination as a payout method, then create an outbound payment.
+-
+-1. **Save the check destination**
+-
+-   Create a `check_send` payout method using an [OutboundSetupIntent](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/create.md?api-version=preview) in the recipient’s context. Set the `Stripe-Context` header to the recipient account’s ID. If the recipient belongs to a connected account, use the connected account ID followed by `/` and the recipient account ID, such as `acct_111a/acct_111b`.
+-
+-   Provide a US `mailing_address` with `line1`, `city`, `state`, and `postal_code`. Set `country` to `US`.
+-
+-   > #### Payee name limit
+-   > 
+-   > You must provide a `payee_name` of at most 35 characters. Stripe prints this name on the check.
++## Send a paper check  (Private preview)
++
++To send a paper check, request the required capabilities, save the check destination as a payout method, then create an outbound payment.
++
++1. **Request paper check capabilities**
++
++   Use [Update Account](https://docs.stripe.com/api/v2/core/accounts/update.md?api-version=preview) to request paper check capabilities on the money manager account and the recipient account before creating a check payout method. Set the following parameter to `true` on each account:
++
++| Account                                                                                                                   | Request parameter                                                                   |
++| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
++| The `Account` with the `money_manager` configuration that owns the financial account you use in `from.financial_account`. | `configuration.money_manager.capabilities.outbound_payments.paper_checks.requested` |
++| The `Account` with the `recipient` configuration that you use in `to.recipient`.                                          | `configuration.recipient.capabilities.paper_checks.requested`                       |
++
++   Include `requirements` and `configuration.money_manager` in the `include` array when updating the money manager account. For the recipient account, include `requirements` and `configuration.recipient`. These values populate the requirements and capability statuses in each response.
++
++   A capability can take time to activate. Collect and submit the information listed in each account’s `requirements` using the Accounts v2 API. The recipient’s identity requirements are separate from the `payee_name` and `mailing_address` you provide when saving the check destination.
++
++2. **Save the check destination**
++
++   Create a reusable payout method with an [OutboundSetupIntent](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/create.md?api-version=preview). Set `payout_method_data.type` to `check_send` and `usage_intent` to `payment`. Provide the name printed on the check in `payout_method_data.check_send.payee_name`, up to 35 characters, and the US mailing address in `payout_method_data.check_send.mailing_address`.
++
++   For a recipient of a connected account, set the `Stripe-Context` header to `{{CONNECTED_ACCOUNT_ID}}/{{RECIPIENT_ACCOUNT_ID}}`. For a recipient of your platform, use `{{RECIPIENT_ACCOUNT_ID}}` alone. Store your API key securely. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
+ 
+    ```curl
+    curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
+-     -H "Stripe-Context: {{CONTEXT_ID}}" \
++     -H "Stripe-Version: 2026-12-16.preview" \
++     -H "Stripe-Context: {{CONTEXT}}" \
+      --json '{
+        "payout_method_data": {
+            "type": "check_send",
+@@ -235,29 +276,38 @@
+                    "country": "US"
+                }
+            }
+-       }
++       },
++       "usage_intent": "payment"
+      }'
+    ```
+ 
+-   Save the response’s `payout_method.id` (`chksend_...`) to reuse for each check sent to that destination. A recipient can have multiple check payout methods.
+-
+-2. **Send the check**
+-
+-   Set `to.payout_method` to the saved `chksend_...` ID and provide a sender signature in `to.payout_method_options.check_send.signature`. You must provide a signature of at most 30 characters.
+-
+-   The `memo` and `shipping_speed` parameters under `to.payout_method_options.check_send` are optional. Stripe prints both the signature and memo on the check.
++   After successful creation, the `OutboundSetupIntent` has status `succeeded`. Save the response’s `payout_method.id` (`chksend_...`) to use as `to.payout_method` for each check sent to that destination. A recipient can have multiple check payout methods.
++
++3. **Send the check**
++
++   Before sending a check, [retrieve each account](https://docs.stripe.com/api/v2/core/accounts/retrieve.md?api-version=preview) with the same `include` values used when requesting capabilities. Confirm that both of these capability statuses are `active`:
++
++   - Money manager: `configuration.money_manager.capabilities.outbound_payments.paper_checks.status`
++   - Recipient: `configuration.recipient.capabilities.paper_checks.status`
++
++   If either capability isn’t `active`, review that account’s `requirements` and the capability’s `status_details`. Don’t send the check until both capabilities are `active`.
++
++   Set `to.payout_method` to the saved `chksend_...` ID and provide a sender signature, up to 30 characters, in `to.payout_method_options.check_send.signature`. You can also provide a memo, up to 100 characters, in `to.payout_method_options.check_send.memo`. Stripe prints both on the check. Set `to.payout_method_options.check_send.shipping_speed` to `standard` or `priority`. The default is `standard`.
++
++   For a connected account’s payment, set `Stripe-Context` to the connected account ID alone. Omit the header to send from your platform’s financial account.
+ 
+    ```curl
+    curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
++     -H "Stripe-Version: 2026-12-16.preview" \
++     -H "Stripe-Context: {{CONTEXT}}" \
+      --json '{
+        "from": {
+-           "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++           "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+            "currency": "usd"
+        },
+        "to": {
+-           "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
++           "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
+            "payout_method": "chksend_...",
+            "payout_method_options": {
+                "check_send": {
+@@ -275,11 +325,11 @@
+      }'
+    ```
+ 
+-### Add attachments to a paper check
++### Add attachments to a paper check 
+ 
+ You can include a PDF attachment with a paper check, such as an invoice or receipt. Stripe supports PDF files only. The maximum page count depends on the shipping speed: 5 pages for standard shipping and 50 pages for priority shipping.
+ 
+-Upload the file with the [Files API](https://docs.stripe.com/api/files.md) and set `purpose` to `check_send_attachment`. You must include the `Stripe-Account` header and set it to the connected account ID that owns the financial account.
++Upload the file with the [Files API](https://docs.stripe.com/api/files.md) and set `purpose` to `check_send_attachment`. For a connected account’s payment, include the `Stripe-Account` header with the ID of the connected account that owns the sending financial account. Omit the header for your platform’s payment.
+ 
+ ```bash
+ curl https://files.stripe.com/v1/files \
+@@ -294,14 +344,15 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
+         "payout_method": "chksend_...",
+         "payout_method_options": {
+             "check_send": {
+@@ -339,15 +390,15 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-        "payout_method": "{{PAYOUTMETHODID_ID}}"
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}"
+     },
+     "amount": {
+         "value": 1999,
+@@ -374,6 +425,7 @@
+ | --- | --- | --- | --- |
+ | USD | Wire | 0.01 USD (`1`) | 10,000,000 USD (`1000000000`) |
+ | USD | Standard | 0.01 USD (`1`) | 1,000,000 USD (`100000000`) |
++| USD | Instant (RTP) | 0.01 USD (`1`) | 1,000,000 USD (`100000000`) |
+ | USD | Instant (cards) | 0.01 USD (`1`) | 9,999 USD (`999900`) |
+ | USD | Paper checks (Private preview) | 0.01 USD (`1`) | 1,000,000 USD (`100000000`) |
+ 
+@@ -394,13 +446,16 @@
+ 
+ | Recipient country | Country code | Currency | Maximum amount |
+ | --- | --- | --- | --- |
++| Bangladesh | `BD` | BDT | 100,000.00 BDT (`10000000`) |
+ | Benin | `BJ` | XOF | 50,000,000 XOF (`50000000`) |
++| Chile | `CL` | CLP | 500,000,000 CLP (`500000000`) |
+ | Côte d’Ivoire | `CI` | XOF | 50,000,000 XOF (`50000000`) |
+ | India | `IN` | INR | 10,000,000.00 INR (`1000000000`) |
+ | Indonesia | `ID` | IDR | 1,000,000,000.00 IDR (`100000000000`) |
+ | Israel | `IL` | ILS | 1,000,000.00 ILS (`100000000`) |
+ | Kenya | `KE` | KES | 1,000,000.00 KES (`100000000`) |
+ | Morocco | `MA` | MAD | 9,999,999.99 MAD (`999999999`) |
++| Niger | `NE` | XOF | 50,000,000 XOF (`50000000`) |
+ | Norway | `NO` | NOK | 10,000,000.00 NOK (`1000000000`) |
+ | Peru | `PE` | PEN | 310,000.00 PEN (`31000000`) |
+ | Romania | `RO` | RON | 50,000.00 RON (`5000000`) |
+@@ -408,29 +463,35 @@
+ | South Africa | `ZA` | ZAR | 5,000,000.00 ZAR (`500000000`) |
+ | Sweden | `SE` | SEK | 10,000,000.00 SEK (`1000000000`) |
+ | Tunisia | `TN` | TND | 100,000.000 TND (`100000000`) |
++| Uruguay | `UY` | UYU | 99,999,999,999.99 UYU (`9999999999999`) |
+ 
+ ### Minimum receiving amounts by recipient currency
+ 
+-The following minimum amounts apply based on the currency your recipient receives.
++The following minimum amounts apply based on the currency your recipient receives. Sending limits still apply when a minimum receiving amount isn’t listed.
+ 
+ | Recipient country | Country code | Currency | Minimum amount |
+ | --- | --- | --- | --- |
+ | Albania | `AL` | ALL | 3000.00 ALL (`300000`) |
+ | Algeria | `DZ` | DZD | 1.00 DZD (`100`) |
++| Angola | `AO` | AOA | 23,000.00 AOA (`2300000`) |
+ | Antigua and Barbuda | `AG` | XCD | 0.04 XCD (`4`) |
+ | Armenia | `AM` | AMD | 12100.00 AMD (`1210000`) |
+ | Australia | `AU` | AUD | 0.01 AUD (`1`) |
+ | Austria | `AT` | EUR | 0.01 EUR (`1`) |
++| Azerbaijan | `AZ` | AZN | 50.00 AZN (`5000`) |
+ | Bahrain | `BH` | BHD | 0.005 BHD (`5`) |
+ | Bahamas | `BS` | BSD | 25 BSD (`2500`) |
++| Bangladesh | `BD` | BDT | 20.00 BDT (`2000`) |
+ | Belgium | `BE` | EUR | 0.01 EUR (`1`) |
+ | Benin | `BJ` | XOF | 1 XOF (`1`) |
+ | Bhutan | `BT` | BTN | 2500.00 BTN (`250000`) |
++| Bolivia | `BO` | BOB | 300.00 BOB (`30000`) |
+ | Bosnia and Herzegovina | `BA` | BAM | 50 BAM (`5000`) |
+ | Botswana | `BW` | BWP | 1.00 BWP (`100`) |
+ | Brunei | `BN` | BND | 1.00 BND (`100`) |
+ | Bulgaria | `BG` | EUR | 0.01 EUR (`1`) |
+ | Canada | `CA` | CAD | 0.01 CAD (`1`) |
++| Chile | `CL` | CLP | API minimum: 500 CLP (`500`). Wire payouts require at least 25,000 CLP (`25000`). |
+ | Costa Rica | `CR` | CRC | 7 CRC (`700`) |
+ | Côte d’Ivoire | `CI` | XOF | 1 XOF (`1`) |
+ | Croatia | `HR` | EUR | 0.01 EUR (`1`) |
+@@ -443,11 +504,14 @@
+ | Ethiopia | `ET` | ETB | 1 ETB (`100`) |
+ | Finland | `FI` | EUR | 0.01 EUR (`1`) |
+ | France | `FR` | EUR | 0.01 EUR (`1`) |
++| Gabon | `GA` | XAF | 1 XAF (`1`) |
+ | Gambia | `GM` | GMD | 1900.00 GMD (`190000`) |
+ | Germany | `DE` | EUR | 0.01 EUR (`1`) |
++| Ghana | `GH` | GHS | API minimum: 11.00 GHS (`1100`). Wire payouts require at least 300.00 GHS (`30000`). |
+ | Greece | `GR` | EUR | 0.01 EUR (`1`) |
+ | Guatemala | `GT` | GTQ | 1.00 GTQ (`100`) |
+ | Guyana | `GY` | GYD | 6300.00 GYD (`630000`) |
++| Honduras | `HN` | HNL | 700.00 HNL (`70000`) |
+ | Hong Kong | `HK` | HKD | 20.00 HKD (`2000`) |
+ | Hungary | `HU` | HUF | 0.01 HUF (`1`) |
+ | Iceland | `IS` | EUR | 0.01 EUR (`1`) |
+@@ -459,11 +523,13 @@
+ | Jordan | `JO` | JOD | 0.010 JOD (`10`) |
+ | Kenya | `KE` | KES | 20 KES (`2000`) |
+ | Kuwait | `KW` | KWD | 1.000 KWD (`1000`) |
++| Laos | `LA` | LAK | API minimum: 516,000.00 LAK (`51600000`). Wire payouts require at least 575,000.00 LAK (`57500000`). |
+ | Latvia | `LV` | EUR | 0.01 EUR (`1`) |
+ | Liechtenstein | `LI` | EUR | 0.01 EUR (`1`) |
+ | Lithuania | `LT` | EUR | 0.01 EUR (`1`) |
+ | Luxembourg | `LU` | EUR | 0.01 EUR (`1`) |
+-| Madagascar | `MG` | MGA | 132300.00 MGA (`13230000`) |
++| Macao | `MO` | MOP | 200.00 MOP (`20000`) |
++| Madagascar | `MG` | MGA | 132,300 MGA (`132300`) |
+ | Malaysia | `MY` | MYR | 133.00 MYR (`13300`) |
+ | Malta | `MT` | EUR | 0.01 EUR (`1`) |
+ | Mauritius | `MU` | MUR | 0.01 MUR (`1`) |
+@@ -475,11 +541,14 @@
+ | Namibia | `NA` | NAD | 500 NAD (`50000`) |
+ | Netherlands | `NL` | EUR | 0.01 EUR (`1`) |
+ | New Zealand | `NZ` | NZD | 0.01 NZD (`1`) |
++| Nicaragua | `NI` | NIO | 1,000.00 NIO (`100000`) |
++| Nigeria | `NG` | NGN | 20.00 NGN (`2000`) |
+ | North Macedonia | `MK` | MKD | 1500.00 MKD (`150000`) |
+ | Norway | `NO` | NOK | 0.01 NOK (`1`) |
+ | Oman | `OM` | OMR | 0.005 OMR (`5`) |
+ | Pakistan | `PK` | PKR | 4 PKR (`400`) |
+ | Panama | `PA` | USD | 50 USD (`5000`) |
++| Paraguay | `PY` | PYG | 143,000 PYG (`143000`) |
+ | Peru | `PE` | PEN | 0.05 PEN (`5`) |
+ | Philippines | `PH` | PHP | 0.01 PHP (`1`) |
+ | Poland | `PL` | PLN | 0.01 PLN (`1`) |
+@@ -507,6 +576,7 @@
+ | United Arab Emirates | `AE` | AED | 5.00 AED (`500`) |
+ | United Kingdom | `GB` | GBP | 0.01 GBP (`1`) |
+ | United States | `US` | USD | 0.01 USD (`1`) |
++| Uruguay | `UY` | UYU | 0.60 UYU (`60`) |
+ | Uzbekistan | `UZ` | UZS | 343000 UZS (`34300000`) |
+ | Vietnam | `VN` | VND | 81125 VND (`81125`) |
+ 
+@@ -539,14 +609,14 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}"
++        "recipient": "{{ACCOUNT_ID}}"
+     },
+     "amount": {
+         "value": 1999,
+@@ -604,8 +674,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments/{{OUTBOUND_PAYMENT_ID}}/cancel \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If successful, the response returns the `OutboundPayment` object with the `status` value set to `canceled`.
+@@ -651,7 +721,7 @@
+ 1. Open the [**API keys**](https://dashboard.stripe.com/apikeys) page for your sandbox.
+ 2. Copy a sandbox secret key.
+ 
+-Sandbox secret keys work with the `/v2/money_management/` APIs, but full-access secret keys (`sk_live_...`) don’t work in live mode. For live requests, use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md). [Create one in the Dashboard](https://dashboard.stripe.com/apikeys/create) with these permissions:
++Sandbox secret keys work with the `/v2/money_management/` APIs, but full-access keys don’t work in live mode. For live requests, [create a secret key with limited permissions](https://dashboard.stripe.com/apikeys/create) and grant these permissions:
+ 
+ - **Money Management Financial Accounts: Read**
+ - **Money Management Payout Methods: Write**
+@@ -761,6 +831,19 @@
+ | `AAAABHBMXYZ` | `BH18ALSA13300413300413` | Payout fails with a `debit_not_authorized` code. |
+ | `AAAABHBMXYZ` | `BH78ALSA13300513300513` | Payout fails with an `invalid_currency` code. |
+ 
++#### Recipient country - Bangladesh
++
++Use these details for payouts in BDT.
++
++| Routing number | Account number | Behavior |
++| --- | --- | --- |
++| `110000000` | `0000123456789` | Payout succeeds. |
++| `110000000` | `0000000011116` | Payout fails with a `no_account` code. |
++| `110000000` | `0000000011113` | Payout fails with an `account_closed` code. |
++| `110000000` | `0000000022227` | Payout fails with a `insufficient_funds` code. |
++| `110000000` | `0000000033335` | Payout fails with a `debit_not_authorized` code. |
++| `110000000` | `0000000044440` | Payout fails with an `invalid_currency` code. |
++
+ #### Recipient country - Belgium
+ 
+ | IBAN | Behavior |
+@@ -793,6 +876,19 @@
+ | `AAAABTBTXXX` | `0000000022227` | Payout fails with a `insufficient_funds` code. |
+ | `AAAABTBTXXX` | `0000000033335` | Payout fails with a `debit_not_authorized` code. |
+ | `AAAABTBTXXX` | `0000000044440` | Payout fails with an `invalid_currency` code. |
++
++#### Recipient country - Bolivia
++
++Use these details for local bank payouts in BOB.
++
++| Bank code | Account number | Behavior |
++| --- | --- | --- |
++| `999` | `000123000001` | Payout succeeds. |
++| `999` | `000123000002` | Payout fails with a `no_account` code. |
++| `999` | `000123000003` | Payout fails with an `account_closed` code. |
++| `999` | `000123000004` | Payout fails with a `insufficient_funds` code. |
++| `999` | `000123000005` | Payout fails with a `debit_not_authorized` code. |
++| `999` | `000123000006` | Payout fails with an `invalid_currency` code. |
+ 
+ #### Recipient country - Bosnia and Herzegovina
+ 
+@@ -849,6 +945,19 @@
+ | `11000` | `000` | `000333333335` | Payout fails with a `debit_not_authorized` code. |
+ | `11000` | `000` | `000444444440` | Payout fails with an `invalid_currency` code. |
+ 
++#### Recipient country - Chile
++
++Use these details for local bank payouts in CLP.
++
++| Bank code | Account number | Behavior |
++| --- | --- | --- |
++| `999` | `000123000001` | Payout succeeds. |
++| `999` | `000123000002` | Payout fails with a `no_account` code. |
++| `999` | `000123000003` | Payout fails with an `account_closed` code. |
++| `999` | `000123000004` | Payout fails with a `insufficient_funds` code. |
++| `999` | `000123000005` | Payout fails with a `debit_not_authorized` code. |
++| `999` | `000123000006` | Payout fails with an `invalid_currency` code. |
++
+ #### Recipient country - Costa Rica
+ 
+ | IBAN | Behavior |
+@@ -1003,6 +1112,19 @@
+ | `FR3920041010050130040130040` | Payout fails with a `debit_not_authorized` code. |
+ | `FR4520041010050130050130050` | Payout fails with an `invalid_currency` code. |
+ 
++#### Recipient country - Gabon
++
++Use these details for payouts in XAF.
++
++| Bank code | Account number | Behavior |
++| --- | --- | --- |
++| `AAAAGAGAXXX` | `00001234567890123000001` | Payout succeeds. |
++| `AAAAGAGAXXX` | `00001234567890123000002` | Payout fails with a `no_account` code. |
++| `AAAAGAGAXXX` | `00001234567890123000003` | Payout fails with an `account_closed` code. |
++| `AAAAGAGAXXX` | `00001234567890123000004` | Payout fails with a `insufficient_funds` code. |
++| `AAAAGAGAXXX` | `00001234567890123000005` | Payout fails with a `debit_not_authorized` code. |
++| `AAAAGAGAXXX` | `00001234567890123000006` | Payout fails with an `invalid_currency` code. |
++
+ #### Recipient country - Gambia
+ 
+ | SWIFT / BIC code | Account number | Behavior |
+@@ -1024,6 +1146,19 @@
+ | `DE96370400440130030130` | Payout fails with a `insufficient_funds` code. |
+ | `DE47370400440130040130` | Payout fails with a `debit_not_authorized` code. |
+ | `DE95370400440130050130` | Payout fails with an `invalid_currency` code. |
++
++#### Recipient country - Ghana
++
++Use these details for wire payouts in GHS.
++
++| Sort code | Account number | Behavior |
++| --- | --- | --- |
++| `022112` | `000000170001` | Payout succeeds. |
++| `022112` | `000000170002` | Payout fails with a `no_account` code. |
++| `022112` | `000000170003` | Payout fails with an `account_closed` code. |
++| `022112` | `000000170004` | Payout fails with a `insufficient_funds` code. |
++| `022112` | `000000170005` | Payout fails with a `debit_not_authorized` code. |
++| `022112` | `000000170006` | Payout fails with an `invalid_currency` code. |
+ 
+ #### Recipient country - Greece
+ 
+@@ -1058,6 +1193,19 @@
+ | `AAAAGYGGXYZ` | `00000000` | `003333333335` | Payout fails with a `debit_not_authorized` code. |
+ | `AAAAGYGGXYZ` | `00000000` | `004444444440` | Payout fails with an `invalid_currency` code. |
+ 
++#### Recipient country - Honduras
++
++Use these details for payouts in HNL.
++
++| SWIFT / BIC code | Account number | Behavior |
++| --- | --- | --- |
++| `BCCHHTTEXXX` | `006789000001` | Payout succeeds. |
++| `BCCHHTTEXXX` | `006789000002` | Payout fails with a `no_account` code. |
++| `BCCHHTTEXXX` | `006789000003` | Payout fails with an `account_closed` code. |
++| `BCCHHTTEXXX` | `006789000004` | Payout fails with a `insufficient_funds` code. |
++| `BCCHHTTEXXX` | `006789000005` | Payout fails with a `debit_not_authorized` code. |
++| `BCCHHTTEXXX` | `006789000006` | Payout fails with an `invalid_currency` code. |
++
+ #### Recipient country - Hong Kong
+ 
+ | Routing number | Branch number | Account number | Behavior |
+@@ -1201,6 +1349,19 @@
+ | `AAAAKWKWXYZ` | `KW27CBKU1330041330041330041330` | Payout fails with a `debit_not_authorized` code. |
+ | `AAAAKWKWXYZ` | `KW85CBKU1330051330051330051330` | Payout fails with an `invalid_currency` code. |
+ 
++#### Recipient country - Laos
++
++Use these details for wire payouts in LAK.
++
++| SWIFT / BIC code | Account number | Behavior |
++| --- | --- | --- |
++| `AAAALALAXXX` | `000123456789` | Payout succeeds. |
++| `AAAALALAXXX` | `001111111116` | Payout fails with a `no_account` code. |
++| `AAAALALAXXX` | `001111111113` | Payout fails with an `account_closed` code. |
++| `AAAALALAXXX` | `002222222227` | Payout fails with a `insufficient_funds` code. |
++| `AAAALALAXXX` | `003333333335` | Payout fails with a `debit_not_authorized` code. |
++| `AAAALALAXXX` | `004444444440` | Payout fails with an `invalid_currency` code. |
++
+ #### Recipient country - Latvia
+ 
+ | IBAN | Behavior |
+@@ -1245,6 +1406,19 @@
+ | `LU320010130040130040` | Payout fails with a `debit_not_authorized` code. |
+ | `LU380010130050130050` | Payout fails with an `invalid_currency` code. |
+ 
++#### Recipient country - Macao
++
++Use these details for payouts in MOP.
++
++| SWIFT / BIC code | Account number | Behavior |
++| --- | --- | --- |
++| `AAAAMOMXXXX` | `0000000001234567897` | Payout succeeds. |
++| `AAAAMOMXXXX` | `0000000111111111117` | Payout fails with a `no_account` code. |
++| `AAAAMOMXXXX` | `0000000111111111133` | Payout fails with an `account_closed` code. |
++| `AAAAMOMXXXX` | `0000000222222222224` | Payout fails with a `insufficient_funds` code. |
++| `AAAAMOMXXXX` | `0000000333333333331` | Payout fails with a `debit_not_authorized` code. |
++| `AAAAMOMXXXX` | `0000000444444444448` | Payout fails with an `invalid_currency` code. |
++
+ #### Recipient country - Madagascar
+ 
+ | SWIFT / BIC code | IBAN | Behavior |
+@@ -1388,6 +1562,32 @@
+ | `1100003333333035` | Payout fails with a `debit_not_authorized` code. |
+ | `1100004444444040` | Payout fails with an `invalid_currency` code. |
+ 
++#### Recipient country - Nicaragua
++
++Use these details for payouts in NIO.
++
++| SWIFT / BIC code | Account number | Behavior |
++| --- | --- | --- |
++| `BBBONXXX` | `0012340001` | Payout succeeds. |
++| `BBBONXXX` | `0012340002` | Payout fails with a `no_account` code. |
++| `BBBONXXX` | `0012340003` | Payout fails with an `account_closed` code. |
++| `BBBONXXX` | `0012340004` | Payout fails with a `insufficient_funds` code. |
++| `BBBONXXX` | `0012340005` | Payout fails with a `debit_not_authorized` code. |
++| `BBBONXXX` | `0012340006` | Payout fails with an `invalid_currency` code. |
++
++#### Recipient country - Nigeria
++
++Use these details for wire payouts in NGN.
++
++| SWIFT / BIC code | Account number | Behavior |
++| --- | --- | --- |
++| `AAAANGLAXXX` | `0000170001` | Payout succeeds. |
++| `AAAANGLAXXX` | `0000170002` | Payout fails with a `no_account` code. |
++| `AAAANGLAXXX` | `0000170003` | Payout fails with an `account_closed` code. |
++| `AAAANGLAXXX` | `0000170004` | Payout fails with a `insufficient_funds` code. |
++| `AAAANGLAXXX` | `0000170005` | Payout fails with a `debit_not_authorized` code. |
++| `AAAANGLAXXX` | `0000170006` | Payout fails with an `invalid_currency` code. |
++
+ #### Recipient country - North Macedonia
+ 
+ | SWIFT / BIC code | Account number | Behavior |
+@@ -1442,6 +1642,19 @@
+ | `AAAAPAPAXXX` | `002222222227` | Payout fails with a `insufficient_funds` code. |
+ | `AAAAPAPAXXX` | `003333333335` | Payout fails with a `debit_not_authorized` code. |
+ | `AAAAPAPAXXX` | `004444444440` | Payout fails with an `invalid_currency` code. |
++
++#### Recipient country - Paraguay
++
++Use these details for local bank payouts in PYG.
++
++| Bank code | Account number | Behavior |
++| --- | --- | --- |
++| `0` | `0567890123000001` | Payout succeeds. |
++| `0` | `0567890123000002` | Payout fails with a `no_account` code. |
++| `0` | `0567890123000003` | Payout fails with an `account_closed` code. |
++| `0` | `0567890123000004` | Payout fails with a `insufficient_funds` code. |
++| `0` | `0567890123000005` | Payout fails with a `debit_not_authorized` code. |
++| `0` | `0567890123000006` | Payout fails with an `invalid_currency` code. |
+ 
+ #### Recipient country - Peru
+ 
+@@ -1749,8 +1962,21 @@
+ | `110000000` | `000111111112` | `OutboundPayments` or `OutboundTransfers` to this account transition to `failed`. PayoutIntents to this account transition to `requires_action`, with `next_action.type` set to `handle_failure`. |
+ | `110000000` | `000414141416` | Creates a US bank account that fails with an error code `blocked_payout_method`. |
+ | `110000000` | `007123456789` | Creates a US bank account with local and instant outbound flows enabled (ACH and RTP). `OutboundPayments` or `OutboundTransfers` to this account succeed, and PayoutIntents to this account succeed. |
+-| `110000000` | `000666666662` | Creates a US bank account with local and instant outbound flows enabled (ACH and RTP). `OutboundPayments` or `OutboundTransfers` to this account remain in `pending` state, and PayoutIntents to this account remain in `processing` state. |
++| `110000000` | `000666666662` | Creates a US bank account with local and instant outbound flows enabled (ACH and RTP). `OutboundPayments` or `OutboundTransfers` to this account remain in `processing` state, and PayoutIntents to this account remain in `processing` state. |
+ | `110000000` | `000888888883` | Creates a US bank account that doesn’t support instant `OutboundPayments`. Instant `OutboundPayments` to this account fail with `delivery_option_not_supported`. This account also doesn’t support RTP, so PayoutIntents with `preferred_networks: ["rtp"]` to this account fail with `preferred_networks_not_available`. |
++
++#### Recipient country - Uruguay
++
++Use these details for payouts in UYU.
++
++| Bank code | Account number | Behavior |
++| --- | --- | --- |
++| `999` | `000123000001` | Payout succeeds. |
++| `999` | `000123000002` | Payout fails with a `no_account` code. |
++| `999` | `000123000003` | Payout fails with an `account_closed` code. |
++| `999` | `000123000004` | Payout fails with a `insufficient_funds` code. |
++| `999` | `000123000005` | Payout fails with a `debit_not_authorized` code. |
++| `999` | `000123000006` | Payout fails with an `invalid_currency` code. |
+ 
+ #### Recipient country - Uzbekistan
+ 
+@@ -1776,7 +2002,7 @@
+ 
+ ### Test check signatures
+ 
+-Use the following test signature values in the `to.payout_method_options.check_send.signature` field to simulate different check send outcomes in your sandbox. All other signature values result in an error.
++Use the following test signature values in the `to.payout_method_options.check_send.signature` field to simulate different check send outcomes in your sandbox. In a sandbox, all other signature values result in an error.
+ 
+ | Signature | Behavior |
+ | --- | --- |

@@ -1,0 +1,77 @@
+--- raw/stripe-data-query-connect-data-2026-11-07.md
++++ raw/stripe-data-query-connect-data-2026-12-29.md
+@@ -1,14 +1,14 @@
+ # Query platform-controlled connected account data
+ 
+-Use Sigma and Data Pipeline to retrieve platform-controlled connected account information.
++Use Stripe Sigma and Data Pipeline to retrieve platform-controlled connected account information.
+ 
+-*Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) platforms can report on their connected accounts using Sigma or Data Pipeline. You can write queries that run across your entire platform in much the same way as your own Stripe account.
++*Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) platforms can report on their connected accounts using Stripe Sigma or Data Pipeline. You can write queries that run across your entire platform in much the same way as your own Stripe account.
+ 
+ Additional groups of Connect-specific tables within the schema are located in the **Connect** sections of the schema. If you don’t operate a Connect platform, these tables aren’t displayed.
+ 
+ ## Connected account information
+ 
+-The `connected_accounts` table provides a list of [Account](https://docs.stripe.com/api.md#account_object) objects with information about connected accounts. This table is used for account-level information across all accounts on your platform, such as [business name](https://docs.stripe.com/api.md#account_object-business_name), [country](https://docs.stripe.com/api.md#account_object-country), or the user’s [email address](https://docs.stripe.com/api.md#account_object-email).
++The `connected_accounts` table provides a list of [Account](https://docs.stripe.com/api.md#account_object) objects with information about connected accounts. This table is used for account-level information across all accounts on your platform, such as [business name](https://docs.stripe.com/api.md#account_object-business_profile-name), [country](https://docs.stripe.com/api.md#account_object-country), or the user’s [email address](https://docs.stripe.com/api.md#account_object-email).
+ 
+ The following example uses the `connected_accounts`  table to retrieve a list of five accounts for individuals located in the US that have *payouts* (A payout is the transfer of funds to an external account, usually a bank account, in the form of a deposit) disabled because Stripe doesn’t have the [required verification information](https://docs.stripe.com/connect/required-verification-information.md) to [verify their account](https://docs.stripe.com/connect/identity-verification.md).
+ 
+@@ -83,13 +83,13 @@
+ 
+ ## Transactional data for connected accounts
+ 
+-Sigma and Data Pipeline include a variety of [query templates](https://dashboard.stripe.com/sigma/queries/templates) for Connect platforms. Use these to get started with reporting on your connected accounts.
++Stripe Sigma and Data Pipeline include a variety of [query templates](https://dashboard.stripe.com/sigma/queries/templates) for Connect platforms. Use these to get started with reporting on your connected accounts.
+ 
+ [Transactional](https://docs.stripe.com/data/query-transactions.md) and [subscription](https://docs.stripe.com/data/query-billing-data.md) data for connected accounts is contained within the `connected_account_` tables. The available data for connected accounts is organized and structured in the same way as data for your own account.
+ 
+ For instance, the `balance_transactions` table, located in the **Payments** section, contains balance transaction data for your Stripe account. The `connected_account_balance_transactions` table, located in the **Connect - Payments** section, contains balance transaction data for your connected accounts. Each Connect-specific table has an additional `account` column containing the identifier of a connected account. This can be used when joining tables to build advanced queries.
+ 
+-The following example is based upon the default query that’s loaded into the editor. Instead of retrieving the ten most recent balance transactions on your account, it does so across all of your platform’s connected accounts.
++The following example is based upon the default query that’s loaded into the editor. Instead of retrieving the most recent balance transactions on your account, it retrieves the five most recent balance transactions across all of your platform’s connected accounts.
+ 
+ ```sql
+     select
+@@ -107,17 +107,17 @@
+ 
+ | day | account | id | amount | currency | source_id | type |
+ | --- | --- | --- | --- | --- | --- | --- |
+-| 11/6/2026 | acct_orWziM4… | txn_orWziM4… | -1,000 | usd | re_orWziM4… | refund |
+-| 11/6/2026 | acct_orWziM4… | txn_orWziM4… | 1,000 | usd | ch_orWziM4… | charge |
+-| 11/6/2026 | acct_orWziM4… | txn_orWziM4… | 1,000 | usd | ch_orWziM4… | charge |
+-| 11/6/2026 | acct_orWziM4… | txn_orWziM4… | 1,000 | eur | ch_orWziM4… | charge |
+-| 11/6/2026 | acct_orWziM4… | txn_orWziM4… | -1,000 | usd | re_orWziM4… | refund |
++| 12/29/2026 | acct_orWziM4… | txn_orWziM4… | -1,000 | usd | re_orWziM4… | refund |
++| 12/29/2026 | acct_orWziM4… | txn_orWziM4… | 1,000 | usd | ch_orWziM4… | charge |
++| 12/29/2026 | acct_orWziM4… | txn_orWziM4… | 1,000 | usd | ch_orWziM4… | charge |
++| 12/29/2026 | acct_orWziM4… | txn_orWziM4… | 1,000 | eur | ch_orWziM4… | charge |
++| 12/29/2026 | acct_orWziM4… | txn_orWziM4… | -1,000 | usd | re_orWziM4… | refund |
+ 
+ Refer to our [transactions](https://docs.stripe.com/data/query-transactions.md) and [subscriptions](https://docs.stripe.com/data/query-billing-data.md) documentation to learn more about querying transactional and subscription data. You can then supplement or adapt your queries with Connect-specific information to report on connected accounts.
+ 
+ ### Query charges on connected accounts
+ 
+-Use Sigma or Data Pipeline to report on the flow of funds to your connected accounts. How you do this depends on your platform’s approach to creating charges.
++Use Stripe Sigma or Data Pipeline to report on the flow of funds to your connected accounts. How you do this depends on your platform’s approach to creating charges.
+ 
+ ## Direct charges
+ 
+@@ -145,11 +145,11 @@
+ 
+ | day | id | charge_amount | transferred_amount | destination_id |
+ | --- | --- | --- | --- | --- |
+-| 11/6/2026 | ch_acct_orWziM4… | 1,000 | 1,000 | acct_orWziM4… |
+-| 11/6/2026 | ch_acct_orWziM4… | 800 | 800 | acct_orWziM4… |
+-| 11/6/2026 | ch_acct_orWziM4… | 1,000 | 800 | acct_orWziM4… |
+-| 11/6/2026 | ch_acct_orWziM4… | 1,100 | 950 | acct_orWziM4… |
+-| 11/6/2026 | ch_acct_orWziM4… | 1,100 | 1,100 | acct_orWziM4… |
++| 12/29/2026 | ch_acct_orWziM4… | 1,000 | 1,000 | acct_orWziM4… |
++| 12/29/2026 | ch_acct_orWziM4… | 800 | 800 | acct_orWziM4… |
++| 12/29/2026 | ch_acct_orWziM4… | 1,000 | 800 | acct_orWziM4… |
++| 12/29/2026 | ch_acct_orWziM4… | 1,100 | 950 | acct_orWziM4… |
++| 12/29/2026 | ch_acct_orWziM4… | 1,100 | 1,100 | acct_orWziM4… |
+ 
+ Payment and transfer information for Connected accounts is also available within Connect-specific tables (for example, `connected_account_charges`).
+ 

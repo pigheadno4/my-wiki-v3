@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4604",
+    "stage": "source",
+    "raw_sha256": "4c9f29560cdf888f27e3e0f2a4b06d6caa4e8370b5d1058c68b0ee97dcc5f564",
+    "result_sha256": "9d6ed98b1941f171de306204c9c61fb5e05740a2945433131df9c323d01df1d7",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4604",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-payment-intent-custom.md",
+    "canonical_url": "https://docs.stripe.com/tax/payment-intent/custom",
+    "raw_path": "raw/stripe-tax-payment-intent-custom-2026-12-29.md",
+    "raw_sha256": "4c9f29560cdf888f27e3e0f2a4b06d6caa4e8370b5d1058c68b0ee97dcc5f564",
+    "concept": "stripe-tax",
+    "source_baseline": "9f32e7028c7230d7c22ed639ddd3a1d0de0cda73b5c21072363747844f9b0ab9",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4604",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Custom Tax API with PaymentIntents\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/payment-intent/custom\"\nraw_files:\n  - \"stripe-tax-payment-intent-custom-2026-12-29.md\"\n  - \"stripe-tax-payment-intent-custom-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Custom Stripe Tax API\n\nWith the custom Stripe Tax API for PaymentIntents, your server calculates tax, uses `amount_total` for payment and records the Tax Transaction after payment succeeds. You control recording time and handle refund reversals down to individual line items.\n\n- Add registrations in the Dashboard. Stripe Tax calculates tax only in registered jurisdictions and charges per calculation API call. Save the calculation ID and use it before `expires_at`, 90 days after calculation creation. The Tax Transaction takes effect on its creation date (L49–73, L228–246).\n- Record refunds with unique reversal references. The limit is 30 partial reversals per sale. Reversing more tax than collected returns an error. A full sale reversal leaves prior partial reversals intact, so fully reverse each of those too to avoid duplicate refunds (L258–267, L374–378, L644–664).\n\n> [!warning] Contradiction\n> The earlier Stripe Tax overview extended `automatic_tax` enablement to PaymentIntents. The custom guide calculates tax separately and sets the PaymentIntent amount directly. Its Node.js example uses `automatic_payment_methods` for payment methods (L805–826). The earlier PaymentIntents overview also identified a separate India address minimum. This custom guide groups countries outside the US and Canada under a country-code minimum, leaving the India discrepancy unresolved (L57–61).\n\nOn November 7, 2026, the automatic alternative was labeled simplified and linked to `/tax/payment-intent.md` (L9, L27, L849). On December 29, 2026, it was labeled Basic Stripe Tax API and linked to `/tax/payment-intent/simplified.md` (L9, L27, L849). Ship-from changed from beta to preview, with the same qualifying states and physical-goods condition (both L176). The `calculation` example changed from `{{TAX_CALCULATION}}` to `{{CALCULATION_ID}}` (both L241). Both captures retained manual recording, the 90-day calculation lifetime and the 30-partial-reversal limit per sale (L28, L230–236, L378).\n\nEvidence — [[raw/stripe-tax-payment-intent-custom-2026-12-29|Custom Stripe Tax API, December 29]] · L23–29 integration choice, L174–178 ship-from preview, L228–246 transaction recording, L374–378 reversal limits, L790–845 Node.js PaymentIntent example.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a custom PaymentIntents integration in which the merchant calculated tax, recorded successful payments for tax reporting and managed reversals down to individual line items. The guide distinguished this workflow from the simplified integration, where Stripe handled tax transactions and reversals automatically. The custom Tax API could also serve multiple payment processors.\n\n## Key takeaways and detail locators\n\n- The guide directed Checkout, Invoicing and Subscriptions users to their built-in tax integrations. The custom flow required adding registrations in the Dashboard and calculated tax only in registered jurisdictions. Each calculation API call incurred a fee (L9–29, L49–51, L63–73).\n- The guide recommended a full address for accuracy and allowed an initial IP-based estimate. It listed a postal code as the US minimum, a postal code or province for Canada and a country code for other countries. It gave no separate India minimum. An invalid or insufficiently precise address could produce `customer_tax_location_invalid` (L53–61, L210–226).\n- The ship-from beta applied when the merchant supplied an origin address in certain states, including Illinois, and the shipment contained physical goods. For mixed shipments, the origin determined tax on both goods and services (L174–178).\n- The Node.js example calculated tax on the server and created or updated a PaymentIntent using `amount_total`. Exclusive tax increased that total, while inclusive tax was already included. The merchant could retain the calculation ID in PaymentIntent metadata or its own database. The client received the `client_secret` for payment. Integrations using the Payment Element were instructed to fetch server updates after updating the PaymentIntent (L201–208, L730–734, L790–845).\n- After successful payment, the server created a Tax Transaction from the calculation ID with a unique reference for reconciliation. The calculation expired 90 days after creation, and using it after `expires_at` returned an error. The transaction took effect on its creation date, with no recalculation for subsequent rate changes. The guide advised storing its ID with the order for refunds. The Dashboard Tax Transactions page showed recorded transactions only (L228–246, L720–724).\n- Issuing a refund required a separate reversal with a unique reference and opposite-signed amounts. A full refund used `mode=full`. A partial refund used `mode=partial`, with up to 30 partial reversals per sale. Reversing more tax than collected returned an error. Flat, tax-only refunds were a separate preview requiring an access request by email (L258–294, L374–378).\n- Each reversed line required `amount` and `amount_tax`, retaining the original line’s inclusive treatment where applicable. Entire refunded lines used the original values with negative signs. Merchants calculated partial-line amounts themselves. Disproportionate tax refunds could make reports unreliable because taxable and nontaxable amounts were not automatically adjusted and the reason for reversal was absent. The guide recommended fully reversing and recreating the transaction with corrected inputs (L446–456).\n- A flat after-tax partial refund was allocated across items and shipping in proportion to their remaining refundable balances. Each allocation was then split according to the remaining tax share. In the example, after the first item had been fully refunded, the entire subsequent 16.50 USD refund went to the second item as `amount = -15.00 USD` and `amount_tax = -1.50 USD` (L458–470, L542–548, L642).\n- Tax transactions were immutable. To undo a partial refund, the merchant created a full reversal targeting the partial reversal’s transaction ID. Fully reversing the original sale left earlier partial reversals intact, so each also needed a full reversal to avoid duplicate refunds (L374, L644–664).\n- The captured sandbox guidance described the same response structure as live mode, warned that taxation results might be outdated and specified a limit of 1,000 calculations per day. Higher limits required contacting support (L714–718).\n\n> [!warning] Contradiction\n> The Stripe Tax concept’s general enablement instruction extends `automatic_tax` to PaymentIntents. This custom guide documented separate calculation and manual recording calls. Its PaymentIntent example used `automatic_payment_methods` for payment methods and supplied the calculated total directly (L9–29, L228–246, L805–826). The [[source-stripe-tax-payment-intent|PaymentIntents overview]] (L64–69) also lists a separate India address minimum, which the custom guide does not distinguish (L57–61). The India requirement remains unresolved across the two guides.\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-payment-intent-custom-2026-12-29|December 29, 2026 · Custom Stripe Tax API]]\n\n- [[raw/stripe-tax-payment-intent-custom-2026-11-07|tax/payment-intent/custom · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "for line-item level control over tax reversals, or full control over when transactions are recorded.",
+        "location": "L28"
+      },
+      {
+        "text": "With this preview feature, taxes are levied based on the ship-from address, if you provide a ship-from address in certain states (such as Illinois) and the shipment contains physical goods.",
+        "location": "L176"
+      },
+      {
+        "text": "You can create up to 30 partial reversals for each sale.",
+        "location": "L378"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4604-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-payment-intent-custom#December 29, 2026 · Custom Stripe Tax API|Custom Stripe Tax API]] — December 2026 custom Stripe Tax API guide for PaymentIntents covering manual transaction recording, calculation expiry and line-item refund reversals.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-payment-intent-custom-2026-12-29.md",
+    "raw_sha256": "4c9f29560cdf888f27e3e0f2a4b06d6caa4e8370b5d1058c68b0ee97dcc5f564",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4604",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Topic L14 extends `automatic_tax` enablement to PaymentIntents, and L149 frames the custom API choice against `automatic_tax`. Both November 7 and December 29 captures at L9–29, L228–246 and L805–826 distinguish manual recording from automatic transaction handling and show a separately calculated PaymentIntent amount. Scope the instruction accordingly. December calls the automatic alternative Basic Stripe Tax API. The source, both answers and reciprocal caption are independently grounded. The comparison accurately distinguishes navigation, preview terminology and example placeholder changes from unchanged conditions and limits. The India discrepancy remains explicitly unresolved. All three quotes match their current locators. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4604-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:28:05+00:00",
+    "job": "S4604",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c488ba19df3ce64b4a7c7df3739b49197bf5a22b1a602146957f35b700e9b9e9",
+    "deadline": 165,
+    "bytes": 95423,
+    "thread_sha256": "a5edd27640ddfc3bc1db47c6134b7795bc0200f5d6ddaac7f2d57cba447abd56",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32450,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 214,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:28:20+00:00",
+    "elapsed": 15.20842154091224,
+    "answer": "8245567f6c7791ace19f06c8fdaf8db2a631d2e52c4709913d97d410f6d3712d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:28:05+00:00",
+    "job": "S4604",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c488ba19df3ce64b4a7c7df3739b49197bf5a22b1a602146957f35b700e9b9e9",
+    "deadline": 165,
+    "bytes": 95423,
+    "thread_sha256": "a5edd27640ddfc3bc1db47c6134b7795bc0200f5d6ddaac7f2d57cba447abd56",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32450,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 214,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:28:20+00:00",
+    "elapsed": 15.20842154091224,
+    "answer": "8245567f6c7791ace19f06c8fdaf8db2a631d2e52c4709913d97d410f6d3712d"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4604",
+    "attempt": 1,
+    "at": "2026-12-29T15:28:20+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "f78379012c631aa26243414e088dc41db4659fe30a861225ef9efb6f1baafbec",
+    "review": "8245567f6c7791ace19f06c8fdaf8db2a631d2e52c4709913d97d410f6d3712d",
+    "reason": "Topic change. Topic L14 extends `automatic_tax` enablement to PaymentIntents, and L149 frames the custom API choice against `automatic_tax`. Both November 7 and December 29 captures at L9–29, L228–246 and L805–826 distinguish manual recording from automatic transaction handling and show a separately calculated PaymentIntent amount. Scope the instruction accordingly. December calls the automatic alternative Basic Stripe Tax API. The source, both answers and reciprocal caption are independently grounded. The comparison accurately distinguishes navigation, preview terminology and example placeholder changes from unchanged conditions and limits. The India discrepancy remains explicitly unresolved. All three quotes match their current locators. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 28,
+        "text": "for line-item level control over tax reversals, or full control over when transactions are recorded."
+      },
+      {
+        "line": 176,
+        "text": "With this preview feature, taxes are levied based on the ship-from address, if you provide a ship-from address in certain states (such as Illinois) and the shipment contains physical goods."
+      },
+      {
+        "line": 378,
+        "text": "You can create up to 30 partial reversals for each sale."
+      }
+    ],
+    "summary": "With the custom Stripe Tax API for PaymentIntents, your server calculates tax, uses `amount_total` for payment and records the Tax Transaction after payment succeeds. You control recording time and handle refund reversals down to individual line items.",
+    "details": "- Add registrations in the Dashboard. Stripe Tax calculates tax only in registered jurisdictions and charges per calculation API call. Save the calculation ID and use it before `expires_at`, 90 days after calculation creation. The Tax Transaction takes effect on its creation date (L49–73, L228–246).\n- Record refunds with unique reversal references. The limit is 30 partial reversals per sale. Reversing more tax than collected returns an error. A full sale reversal leaves prior partial reversals intact, so fully reverse each of those too to avoid duplicate refunds (L258–267, L374–378, L644–664).\n\n> [!warning] Contradiction\n> The earlier Stripe Tax overview extended `automatic_tax` enablement to PaymentIntents. The custom guide calculates tax separately and sets the PaymentIntent amount directly. Its Node.js example uses `automatic_payment_methods` for payment methods (L805–826). The earlier PaymentIntents overview also identified a separate India address minimum. This custom guide groups countries outside the US and Canada under a country-code minimum, leaving the India discrepancy unresolved (L57–61).",
+    "change": "On November 7, 2026, the automatic alternative was labeled simplified and linked to `/tax/payment-intent.md` (L9, L27, L849). On December 29, 2026, it was labeled Basic Stripe Tax API and linked to `/tax/payment-intent/simplified.md` (L9, L27, L849). Ship-from changed from beta to preview, with the same qualifying states and physical-goods condition (both L176). The `calculation` example changed from `{{TAX_CALCULATION}}` to `{{CALCULATION_ID}}` (both L241). Both captures retained manual recording, the 90-day calculation lifetime and the 30-partial-reversal limit per sale (L28, L230–236, L378).",
+    "locator": "L23–29 integration choice, L174–178 ship-from preview, L228–246 transaction recording, L374–378 reversal limits, L790–845 Node.js PaymentIntent example.",
+    "caption": "December 2026 custom Stripe Tax API guide for PaymentIntents covering manual transaction recording, calculation expiry and line-item refund reversals.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 custom PaymentIntents guide lets you control when your server records tax and which line items it reverses. Choose the basic integration for automatic recording and reversals, or the built-in integrations for Checkout, Invoicing and Subscriptions (L9–29). Add Dashboard registrations for jurisdictions where you collect tax. Each calculation call incurs a fee. Charge `amount_total`, then after successful payment create a Tax Transaction with a unique reference using the calculation ID before it expires 90 days after creation (L49–73, L201–207, L228–246). Record each refund separately with a unique reversal reference. You can make up to 30 partial reversals per sale and cannot reverse more tax than collected. Fully reversing the sale also requires fully reversing each earlier partial reversal to avoid duplicate refunds (L258–267, L374–378).",
+      "On November 7, 2026, the custom PaymentIntents guide directed readers seeking automatic tax transactions and reversals to the simplified integration at `/tax/payment-intent.md` (L9, L27, L849). On December 29, 2026, it directed them to Basic Stripe Tax API at `/tax/payment-intent/simplified.md` (L9, L27, L849). November called ship-from a beta and December called it a preview. Both required a supplied origin in certain states such as Illinois and physical goods in the shipment, with origin-based tax applying to both goods and services in mixed shipments (both L176–178). The `calculation` example switched from `{{TAX_CALCULATION}}` in November to `{{CALCULATION_ID}}` in December (both L241). Both guides retained manual recording after successful payment, 90 days to use the calculation ID and up to 30 partial reversals per sale (both L28, L230–236, L378). These edits establish no change in availability or API behavior."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:27:35+00:00",
+    "job": "S4604",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "79893b3b9b92b7e3134ac4eef074f2a946e083316dfb0adfcfbb09e6ae6c933c",
+    "deadline": 165,
+    "bytes": 87569,
+    "thread_sha256": "2ea8bc042c13126a380c94448a3f552d66a1571f8d8e230e0491278a3bb3f871",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30508,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1029,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:28:05+00:00",
+    "elapsed": 29.455447250045836,
+    "answer": "e296e277769d2d000dd016011ae355b190bc2d64407d9d2210f016abe236feac"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:27:35+00:00",
+    "job": "S4604",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "79893b3b9b92b7e3134ac4eef074f2a946e083316dfb0adfcfbb09e6ae6c933c",
+    "deadline": 165,
+    "bytes": 87569,
+    "thread_sha256": "2ea8bc042c13126a380c94448a3f552d66a1571f8d8e230e0491278a3bb3f871",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30508,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1029,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:28:05+00:00",
+    "elapsed": 29.455447250045836,
+    "answer": "e296e277769d2d000dd016011ae355b190bc2d64407d9d2210f016abe236feac"
+  },
+  "source/approved.json": {
+    "job": "S4604",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4604",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Custom Tax API with PaymentIntents\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/payment-intent/custom\"\nraw_files:\n  - \"stripe-tax-payment-intent-custom-2026-12-29.md\"\n  - \"stripe-tax-payment-intent-custom-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Custom Stripe Tax API\n\nWith the custom Stripe Tax API for PaymentIntents, your server calculates tax, uses `amount_total` for payment and records the Tax Transaction after payment succeeds. You control recording time and handle refund reversals down to individual line items.\n\n- Add registrations in the Dashboard. Stripe Tax calculates tax only in registered jurisdictions and charges per calculation API call. Save the calculation ID and use it before `expires_at`, 90 days after calculation creation. The Tax Transaction takes effect on its creation date (L49–73, L228–246).\n- Record refunds with unique reversal references. The limit is 30 partial reversals per sale. Reversing more tax than collected returns an error. A full sale reversal leaves prior partial reversals intact, so fully reverse each of those too to avoid duplicate refunds (L258–267, L374–378, L644–664).\n\n> [!warning] Contradiction\n> The earlier Stripe Tax overview extended `automatic_tax` enablement to PaymentIntents. The custom guide calculates tax separately and sets the PaymentIntent amount directly. Its Node.js example uses `automatic_payment_methods` for payment methods (L805–826). The earlier PaymentIntents overview also identified a separate India address minimum. This custom guide groups countries outside the US and Canada under a country-code minimum, leaving the India discrepancy unresolved (L57–61).\n\nOn November 7, 2026, the automatic alternative was labeled simplified and linked to `/tax/payment-intent.md` (L9, L27, L849). On December 29, 2026, it was labeled Basic Stripe Tax API and linked to `/tax/payment-intent/simplified.md` (L9, L27, L849). Ship-from changed from beta to preview, with the same qualifying states and physical-goods condition (both L176). The `calculation` example changed from `{{TAX_CALCULATION}}` to `{{CALCULATION_ID}}` (both L241). Both captures retained manual recording, the 90-day calculation lifetime and the 30-partial-reversal limit per sale (L28, L230–236, L378).\n\nEvidence — [[raw/stripe-tax-payment-intent-custom-2026-12-29|Custom Stripe Tax API, December 29]] · L23–29 integration choice, L174–178 ship-from preview, L228–246 transaction recording, L374–378 reversal limits, L790–845 Node.js PaymentIntent example.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a custom PaymentIntents integration in which the merchant calculated tax, recorded successful payments for tax reporting and managed reversals down to individual line items. The guide distinguished this workflow from the simplified integration, where Stripe handled tax transactions and reversals automatically. The custom Tax API could also serve multiple payment processors.\n\n## Key takeaways and detail locators\n\n- The guide directed Checkout, Invoicing and Subscriptions users to their built-in tax integrations. The custom flow required adding registrations in the Dashboard and calculated tax only in registered jurisdictions. Each calculation API call incurred a fee (L9–29, L49–51, L63–73).\n- The guide recommended a full address for accuracy and allowed an initial IP-based estimate. It listed a postal code as the US minimum, a postal code or province for Canada and a country code for other countries. It gave no separate India minimum. An invalid or insufficiently precise address could produce `customer_tax_location_invalid` (L53–61, L210–226).\n- The ship-from beta applied when the merchant supplied an origin address in certain states, including Illinois, and the shipment contained physical goods. For mixed shipments, the origin determined tax on both goods and services (L174–178).\n- The Node.js example calculated tax on the server and created or updated a PaymentIntent using `amount_total`. Exclusive tax increased that total, while inclusive tax was already included. The merchant could retain the calculation ID in PaymentIntent metadata or its own database. The client received the `client_secret` for payment. Integrations using the Payment Element were instructed to fetch server updates after updating the PaymentIntent (L201–208, L730–734, L790–845).\n- After successful payment, the server created a Tax Transaction from the calculation ID with a unique reference for reconciliation. The calculation expired 90 days after creation, and using it after `expires_at` returned an error. The transaction took effect on its creation date, with no recalculation for subsequent rate changes. The guide advised storing its ID with the order for refunds. The Dashboard Tax Transactions page showed recorded transactions only (L228–246, L720–724).\n- Issuing a refund required a separate reversal with a unique reference and opposite-signed amounts. A full refund used `mode=full`. A partial refund used `mode=partial`, with up to 30 partial reversals per sale. Reversing more tax than collected returned an error. Flat, tax-only refunds were a separate preview requiring an access request by email (L258–294, L374–378).\n- Each reversed line required `amount` and `amount_tax`, retaining the original line’s inclusive treatment where applicable. Entire refunded lines used the original values with negative signs. Merchants calculated partial-line amounts themselves. Disproportionate tax refunds could make reports unreliable because taxable and nontaxable amounts were not automatically adjusted and the reason for reversal was absent. The guide recommended fully reversing and recreating the transaction with corrected inputs (L446–456).\n- A flat after-tax partial refund was allocated across items and shipping in proportion to their remaining refundable balances. Each allocation was then split according to the remaining tax share. In the example, after the first item had been fully refunded, the entire subsequent 16.50 USD refund went to the second item as `amount = -15.00 USD` and `amount_tax = -1.50 USD` (L458–470, L542–548, L642).\n- Tax transactions were immutable. To undo a partial refund, the merchant created a full reversal targeting the partial reversal’s transaction ID. Fully reversing the original sale left earlier partial reversals intact, so each also needed a full reversal to avoid duplicate refunds (L374, L644–664).\n- The captured sandbox guidance described the same response structure as live mode, warned that taxation results might be outdated and specified a limit of 1,000 calculations per day. Higher limits required contacting support (L714–718).\n\n> [!warning] Contradiction\n> The Stripe Tax concept’s general enablement instruction extends `automatic_tax` to PaymentIntents. This custom guide documented separate calculation and manual recording calls. Its PaymentIntent example used `automatic_payment_methods` for payment methods and supplied the calculated total directly (L9–29, L228–246, L805–826). The [[source-stripe-tax-payment-intent|PaymentIntents overview]] (L64–69) also lists a separate India address minimum, which the custom guide does not distinguish (L57–61). The India requirement remains unresolved across the two guides.\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-payment-intent-custom-2026-12-29|December 29, 2026 · Custom Stripe Tax API]]\n\n- [[raw/stripe-tax-payment-intent-custom-2026-11-07|tax/payment-intent/custom · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "for line-item level control over tax reversals, or full control over when transactions are recorded.",
+          "location": "L28"
+        },
+        {
+          "text": "With this preview feature, taxes are levied based on the ship-from address, if you provide a ship-from address in certain states (such as Illinois) and the shipment contains physical goods.",
+          "location": "L176"
+        },
+        {
+          "text": "You can create up to 30 partial reversals for each sale.",
+          "location": "L378"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4604-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-payment-intent-custom#December 29, 2026 · Custom Stripe Tax API|Custom Stripe Tax API]] — December 2026 custom Stripe Tax API guide for PaymentIntents covering manual transaction recording, calculation expiry and line-item refund reversals.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-payment-intent-custom-2026-12-29.md",
+      "raw_sha256": "4c9f29560cdf888f27e3e0f2a4b06d6caa4e8370b5d1058c68b0ee97dcc5f564",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 28,
+          "text": "for line-item level control over tax reversals, or full control over when transactions are recorded."
+        },
+        {
+          "line": 176,
+          "text": "With this preview feature, taxes are levied based on the ship-from address, if you provide a ship-from address in certain states (such as Illinois) and the shipment contains physical goods."
+        },
+        {
+          "line": 378,
+          "text": "You can create up to 30 partial reversals for each sale."
+        }
+      ],
+      "summary": "With the custom Stripe Tax API for PaymentIntents, your server calculates tax, uses `amount_total` for payment and records the Tax Transaction after payment succeeds. You control recording time and handle refund reversals down to individual line items.",
+      "details": "- Add registrations in the Dashboard. Stripe Tax calculates tax only in registered jurisdictions and charges per calculation API call. Save the calculation ID and use it before `expires_at`, 90 days after calculation creation. The Tax Transaction takes effect on its creation date (L49–73, L228–246).\n- Record refunds with unique reversal references. The limit is 30 partial reversals per sale. Reversing more tax than collected returns an error. A full sale reversal leaves prior partial reversals intact, so fully reverse each of those too to avoid duplicate refunds (L258–267, L374–378, L644–664).\n\n> [!warning] Contradiction\n> The earlier Stripe Tax overview extended `automatic_tax` enablement to PaymentIntents. The custom guide calculates tax separately and sets the PaymentIntent amount directly. Its Node.js example uses `automatic_payment_methods` for payment methods (L805–826). The earlier PaymentIntents overview also identified a separate India address minimum. This custom guide groups countries outside the US and Canada under a country-code minimum, leaving the India discrepancy unresolved (L57–61).",
+      "change": "On November 7, 2026, the automatic alternative was labeled simplified and linked to `/tax/payment-intent.md` (L9, L27, L849). On December 29, 2026, it was labeled Basic Stripe Tax API and linked to `/tax/payment-intent/simplified.md` (L9, L27, L849). Ship-from changed from beta to preview, with the same qualifying states and physical-goods condition (both L176). The `calculation` example changed from `{{TAX_CALCULATION}}` to `{{CALCULATION_ID}}` (both L241). Both captures retained manual recording, the 90-day calculation lifetime and the 30-partial-reversal limit per sale (L28, L230–236, L378).",
+      "locator": "L23–29 integration choice, L174–178 ship-from preview, L228–246 transaction recording, L374–378 reversal limits, L790–845 Node.js PaymentIntent example.",
+      "caption": "December 2026 custom Stripe Tax API guide for PaymentIntents covering manual transaction recording, calculation expiry and line-item refund reversals.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 custom PaymentIntents guide lets you control when your server records tax and which line items it reverses. Choose the basic integration for automatic recording and reversals, or the built-in integrations for Checkout, Invoicing and Subscriptions (L9–29). Add Dashboard registrations for jurisdictions where you collect tax. Each calculation call incurs a fee. Charge `amount_total`, then after successful payment create a Tax Transaction with a unique reference using the calculation ID before it expires 90 days after creation (L49–73, L201–207, L228–246). Record each refund separately with a unique reversal reference. You can make up to 30 partial reversals per sale and cannot reverse more tax than collected. Fully reversing the sale also requires fully reversing each earlier partial reversal to avoid duplicate refunds (L258–267, L374–378).",
+        "On November 7, 2026, the custom PaymentIntents guide directed readers seeking automatic tax transactions and reversals to the simplified integration at `/tax/payment-intent.md` (L9, L27, L849). On December 29, 2026, it directed them to Basic Stripe Tax API at `/tax/payment-intent/simplified.md` (L9, L27, L849). November called ship-from a beta and December called it a preview. Both required a supplied origin in certain states such as Illinois and physical goods in the shipment, with origin-based tax applying to both goods and services in mixed shipments (both L176–178). The `calculation` example switched from `{{TAX_CALCULATION}}` in November to `{{CALCULATION_ID}}` in December (both L241). Both guides retained manual recording after successful payment, 90 days to use the calculation ID and up to 30 partial reversals per sale (both L28, L230–236, L378). These edits establish no change in availability or API behavior."
+      ]
+    },
+    "review": {
+      "job_id": "S4604",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Topic L14 extends `automatic_tax` enablement to PaymentIntents, and L149 frames the custom API choice against `automatic_tax`. Both November 7 and December 29 captures at L9–29, L228–246 and L805–826 distinguish manual recording from automatic transaction handling and show a separately calculated PaymentIntent amount. Scope the instruction accordingly. December calls the automatic alternative Basic Stripe Tax API. The source, both answers and reciprocal caption are independently grounded. The comparison accurately distinguishes navigation, preview terminology and example placeholder changes from unchanged conditions and limits. The India discrepancy remains explicitly unresolved. All three quotes match their current locators. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4604-route"
+      ]
+    },
+    "review_sha256": "8245567f6c7791ace19f06c8fdaf8db2a631d2e52c4709913d97d410f6d3712d",
+    "worker_sha256": "e296e277769d2d000dd016011ae355b190bc2d64407d9d2210f016abe236feac",
+    "baseline": "9f32e7028c7230d7c22ed639ddd3a1d0de0cda73b5c21072363747844f9b0ab9"
+  }
+}

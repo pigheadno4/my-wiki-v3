@@ -1,0 +1,84 @@
+{
+  "job_id": "api-subscriptions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscriptions/object",
+  "raw_path": "raw/stripe-api-subscriptions-object-2026-11-07.md",
+  "raw_sha256": "9f80b8a7c663d8d9cf6dd8e4ad1b549b03e7230b0b3446beeda032142ae4f9ff",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 190
+    },
+    {
+      "start": 191,
+      "end": 285
+    },
+    {
+      "start": 286,
+      "end": 312
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the time of the most recent update request",
+      "location": "raw/stripe-api-subscriptions-object-2026-11-07.md:180"
+    },
+    {
+      "text": "This takes precedence over `default_source`.",
+      "location": "raw/stripe-api-subscriptions-object-2026-11-07.md:207"
+    },
+    {
+      "text": "the subscription status will be unchanged and will not be updated to `paused`.",
+      "location": "raw/stripe-api-subscriptions-object-2026-11-07.md:251"
+    },
+    {
+      "text": "A subscription in this status can only have metadata and default_source updated.",
+      "location": "raw/stripe-api-subscriptions-object-2026-11-07.md:277"
+    },
+    {
+      "text": "A `paused` subscription doesn’t advance to a new billing period or generate invoices until it resumes.",
+      "location": "raw/stripe-api-subscriptions-object-2026-11-07.md:281"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 612, 633-634 and 1259",
+      "finding": "Indexes Subscription lifecycle, status guidance and billing mode routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-overview.md",
+      "scope": "lines 19-25",
+      "finding": "Already summarizes eight subscription states and the first-invoice window."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 21-40 and 138",
+      "finding": "Correlates lifecycle and exact SDK pause path with attached-schedule and pause_collection distinctions."
+    }
+  ],
+  "findings": [
+    "Subscription identity, collection method, default payment method precedence, cancellation timestamps and latest Invoice are separately interpretable fields.",
+    "The automatic-collection incomplete state limits updates to metadata and default_source, and nonpayment for 23 hours moves to terminal incomplete_expired and voids the invoice.",
+    "Status paused stops invoice generation and billing-period progression, unlike pause_collection. The test fixture shows active and item-level periods."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current lifecycle entry covers the status list and payment window. The direct object reference adds read-side contracts for cancellation timestamps, default source precedence and restricted updates while incomplete.",
+  "proposed_routing": "Add a direct Subscription object reference section linked from wiki/sources/source-stripe-subscriptions-overview.md, with exact locators for state and related fields.",
+  "uncertainties": [
+    "Do not infer a paid invoice from active or infer effective cancellation from canceled_at alone. The fixture is not a universal timing or schema guarantee."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscriptions/object defines the Subscription fields including the UTC billing anchor and cancellation schedule. For end-of-period cancellation, canceled_at reflects the most recent update request rather than the later effective cancellation (raw lines 158-180). default_payment_method takes precedence over default_source and must belong to the subscription's customer. With neither set, invoices use the customer's applicable default (raw lines 197-210). Pending updates apply once latest_invoice is paid (raw lines 232-233 and 259-263). For automatic collection, an initial failure gives incomplete, where only metadata and default_source updates are described. Payment moves it active; 23 hours unpaid leads to terminal incomplete_expired, voiding the invoice and stopping further invoices. A true paused status stops new periods and invoices, while pause_collection leaves status and invoice generation intact. The leaf distinguishes automatic and invoice-based paths to past_due and unpaid (raw lines 250-251 and 274-294). No endpoint-specific errors are given.",
+    "Q2": "https://docs.stripe.com/api/subscriptions/object is source_required near wiki/sources/source-stripe-subscriptions-overview.md. That route already explains the 23-hour window and states; the object leaf supplies factual read-side interpretation for canceled_at, payment source precedence, pending updates and incomplete-state mutation limits (raw lines 173-180, 197-210, 262-263 and 274-285). Links to pause, billing schedules and settings are navigation to operation details. Preserve status versus collection changes, distinguish canceled_at from the actual period end, and avoid using the active test-mode example or an active send_invoice record as proof of payment (raw lines 111-127 and 185-186)."
+  }
+}

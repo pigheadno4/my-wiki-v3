@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3281",
+    "stage": "source",
+    "raw_sha256": "f0ef04dfd07e4c29373d2a102208ca683b177d1dd4c39df957c643dea302e02b",
+    "result_sha256": "2218ab364f1a66578a9e4ecdbb793777b01f47ee900cc7b3a6f7880d27abbcbf",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3281",
+    "receipt": "44a32eeff641b3166bdb3602b29aa5cfeff092fa62e4cb4857ad4d9014738d24",
+    "cues": "42731fc7e3c688b762cd14701d640aa490aadf34659b2f2b8534dd582153acc7",
+    "findings": [],
+    "seconds": 0.0014467500150203705
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "f1fb8267c862c067dcdfc1bb89968cf9be3df4b245d2f92d3d0131922a19eb14",
+    "initial": {
+      "attempt": 1,
+      "job": "S3281",
+      "receipt": "44a32eeff641b3166bdb3602b29aa5cfeff092fa62e4cb4857ad4d9014738d24",
+      "cues": "42731fc7e3c688b762cd14701d640aa490aadf34659b2f2b8534dd582153acc7",
+      "findings": [],
+      "seconds": 0.001629499951377511
+    },
+    "clock": 1820901.134072625
+  },
+  "source/1/input.json": {
+    "job_id": "S3281",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-purchases-authorizations.md",
+    "canonical_url": "https://docs.stripe.com/issuing/purchases/authorizations",
+    "raw_path": "raw/stripe-issuing-purchases-authorizations-2026-12-29.md",
+    "raw_sha256": "f0ef04dfd07e4c29373d2a102208ca683b177d1dd4c39df957c643dea302e02b",
+    "concept": "stripe-issuing",
+    "source_baseline": "cef9c08885386aea474a9d3b65a7791e3c9887aa83707f38f21f5f424b2c97ed",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3281",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Issuing authorizations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/purchases/authorizations\"\nraw_files:\n  - \"stripe-issuing-purchases-authorizations-2026-12-29.md\"\n  - \"stripe-issuing-purchases-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, capture]\n---\n\n## December 29, 2026 · Issuing authorizations\n\nStripe caps ordinary partial approvals at `pending_request.amount` even if you submit more. For fuel dispensers, distinguish a controllable status check, which permits a higher approval, from an estimated request, which caps approval at the estimate.\n\n- When `is_amount_controllable=true`, set `amount` in the webhook response. A partial cashback approval must cover the full `cashback_amount`. At MCC `5542`, a 1 USD status check carries a default 100 USD hold. Approving a higher amount can cost you some dispute rights. If partial authorization is unavailable, approve the network default or decline in full. Stripe ignores any amount you specify on approval.\n- On expiry without capture, Stripe releases the hold and sends `issuing_authorization.updated` with `expired` from `2025-03-31.basil` onward and `reversed` on earlier versions. The remaining `amount` can still be captured late.\n\nOn November 7, 2026, the expiry prose included `2025-03-31.basil` in both status ranges, although the table assigned `expired` to Stripe expiry on Basil and newer. December 29, 2026 confines `reversed` to earlier versions for uncaptured expiry (both captures, lines 56–69). December adds the partial approval ceiling and the result of exceeding it, and narrows the fuel guidance on higher approvals to controllable status checks. November described controllable fuel requests together. Both retain the cashback minimum and the default-or-decline rule without partial authorization (both captures, lines 95–97 and 226–228). Changes to test-helper ID placeholders are example edits only (both captures, lines 119, 193 and 209).\n\nEvidence — [[raw/stripe-issuing-purchases-authorizations-2026-12-29|Issuing authorizations, December 29]] · Lines 11–21, 35–42, 50–77, 89–97 and 224–230\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Request gate, decision, and event delivery\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes [[stripe-issuing#Authorizations and transactions|Issuing purchase authorizations]]. Stripe first checks funds, active Card status and spending controls. An eligible request can reach the synchronous `issuing_authorization.request` webhook. Respond directly to approve or decline within two seconds. If no response arrives in time, Stripe applies the configured timeout settings. For a request that reaches Stripe, the guide describes decisions without a real-time request when the prechecks require a decline or when no webhook is configured and there is no reason to decline. In those cases Stripe still sends `issuing_authorization.created`, subject to the guide’s separate verification-event visibility. Some refund authorization requests also use Stripe default processing, and a refund transaction appears if the merchant sends the refund (raw lines 9–46). See [[source-stripe-issuing-controls-real-time-authorizations|real-time authorization configuration]].\n\n## Holds, capture, void, and expiry\n\nApproval deducts the authorized amount from the Issuing balance and reserves it through capture, void or uncaptured expiry. A decline closes the Authorization without a hold. Full capture creates a Transaction and generally closes it. A full void returns funds and sends `issuing_authorization.updated` with `status=reversed` and `amount=0`. For expiry without capture, the hold is released and the remaining authorized amount can still be recorded for a possible late capture (raw lines 48–56).\n\nThe guide’s expiry prose uses `2025-03-31.basil` or later for `expired` and `2025-03-31.basil` or earlier for `reversed`, overlapping at Basil. Its Basil-and-newer table uses `expired` for Stripe expiry. The separate [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing authorization expiry status|March 31 Basil release evidence]] identifies `expired` as the change in that release and preserves merchant reversal as a separate status (raw lines 56–77).\n\nIn the guide’s Basil-and-newer matrix, awaiting a decision, approved and awaiting capture, partial capture, and partial reversal can remain `pending`. Partial capture followed by full reversal of the remainder or expiry is `closed`. Partial reversal followed by capture of the remainder is `closed`, and partial reversal followed by expiry is `expired`. The late full or partial capture rows after expiry retain `expired`, as does partial reversal after expiry. Full reversal after expiry is `reversed`. Read approval separately from [[source-stripe-api-issuing-authorizations-object#Approval and lifecycle status|lifecycle status]] (raw lines 58–77).\n\n- [[source-stripe-issuing-purchases-transactions]] — November 2026 Stripe guide — Issuing transactions.\n\n- [[source-stripe-issuing-stablecoin-cards-authorizations]] — November 2026 Stripe guide — Authorizations and webhooks for stablecoin-backed cards.\n\n## Amounts, increments, and partial reversals\n\nThe guide describes network daily rate conversion into the card currency when holding funds. `merchant_amount` is the local purchase amount, and `amount` represents the expected amount in the card currency before capture. Partial approvals rely on `is_amount_controllable=true` and a response amount. A partial approval with cashback must cover the full `cashback_amount`. The guide also links the separate [[source-stripe-api-issuing-authorizations-approve|deprecated Approve endpoint]] and a test authorization Create example (raw lines 79–123).\n\nFor incremental authorization, a new request event uses the original Authorization ID. In the guide’s example, `pending_request.amount` is the requested increment while the top-level `amount` is the existing approved total. Approval adds the increment to the total, holds the added funds and extends expiry. Declining the increment leaves the original approval and amount intact. `request_history` records the earlier requests. A partial reversal lowers the original `amount` and `merchant_amount`, releases surplus held funds immediately and sends `issuing_authorization.updated`. The testing instructions describe separate Increment and Reverse helpers, with a full reversal when the Reverse fixture omits `reverse_amount` (raw lines 125–212). See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request history]].\n\n## Verification, fuel, recurring spend, and Treasury\n\nA card verification is a zero-amount validity check. By default, the guide says Stripe approves all card verifications that pass basic security checks. It directs users to support for enabling visibility. The [[source-stripe-api-events-types#Selection and preview scope|v1 event catalog]] separately marks verification authorizations for the created and updated events as private preview (raw lines 42 and 214–222).\n\nFor fuel dispenser MCC `5542`, the guide describes a USD 1 status check request, a USD 100 default hold and a later updated event reflecting the purchase amount. When the amount is controllable, a lower or higher amount can be approved, with possible loss of some dispute rights for a higher amount. Without control, approve the network default or decline the entire authorization. Some Commercial Fleet `fleet` and `fuel` fields arrive only after dispensing in the update webhook. See the [[source-stripe-issuing-integration-guides-fleet|Fleet integration guide]] for the separate sandbox flow (raw lines 224–230).\n\nStripe permits recurring authorizations on expired cards in the guide. It names Card cancellation or Cardholder deactivation to decline future recurring authorizations and separately says captures of prior approvals can proceed. Financial Account-backed authorizations use the `treasury` field for related Transaction, ReceivedCredit and ReceivedDebit references (raw lines 232–238).\n\n- [[source-stripe-api-issuing-authorizations-object#November 2026 enriched merchant data]] — November 2026 Stripe guide — Enriched merchant data.\n\n## Outcomes and declines without a record\n\nThe Dashboard and `request_history.reason` expose the decision reason. The guide distinguishes `network_fallback` when Stripe has a timeout or error responding to the network from `webhook_timeout` when the integrator’s decision does not arrive in time. For a dedicated BIN with Stripe Autopilot configured, the guide says the network makes its fallback decision using STIP. When the network approves despite a Stripe decline, the guide says to treat the authorization as approved. It says Stripe does not hold funds for that outcome, although the funds might still be captured (raw lines 240–265). See the separately dated [[source-stripe-api-issuing-authorizations-object#December 2024 Acacia Issuing network fallback authorizations|Acacia fallback reference]].\n\nSome declined purchases produce neither a webhook nor an Authorization record for the platform or connected account. In some of those cases the request was declined before any related information reached Stripe, and the guide directs the cardholder to the merchant. For other missing-record cases it directs integrators to support with the time, Cardholder, Card, merchant and surrounding circumstances (raw lines 267–283).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-purchases-authorizations-2026-12-29|December 29, 2026 · Issuing authorizations]]\n\n- [[raw/stripe-issuing-purchases-authorizations-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "`expired` in API versions 2025-03-31.basil or later, or status set to `reversed` in API versions earlier than 2025-03-31.basil.",
+        "location": "L56"
+      },
+      {
+        "text": "The approved `amount` can’t be higher than the requested `pending_request.amount`. If you provide a higher amount, Stripe approves the requested amount.",
+        "location": "L95"
+      },
+      {
+        "text": "For an estimated amount, you can approve the requested amount or less.",
+        "location": "L228"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3281-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-purchases-authorizations#December 29, 2026 · Issuing authorizations|Issuing authorizations]] — December 2026 Stripe Issuing guide to setting partial approval amounts for fuel status checks versus estimated requests and interpreting uncaptured expiry by API version.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-purchases-authorizations-2026-12-29.md",
+    "raw_sha256": "f0ef04dfd07e4c29373d2a102208ca683b177d1dd4c39df957c643dea302e02b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3281",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing dated Issuing routes remain consistent with the supplied evidence. The source and both standalone answers accurately distinguish ordinary partial approval limits, controllable fuel status checks, estimated requests, cashback coverage and the dispute-rights warning. Both captures support the retained decision flow and expiry consequences. December resolves November’s overlapping Basil boundary at line 56, adds the approval ceiling at line 95 and distinguishes fuel request types at lines 226–228. The comparison correctly treats test-helper placeholder changes as example edits. All three quotes match their current locators. The reciprocal caption and destination are grounded and correctly scoped. Independent review found no material omissions or conflicts, consistent with the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3281-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:16:02+00:00",
+    "job": "S3281",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6d902baddff7633b7fcc0ec61cca82734becd57c84614d1a49a68e43be949795",
+    "deadline": 165,
+    "bytes": 83990,
+    "thread_sha256": "09ac00388b85a4fbf8f9104f6f8d6ef98b0850eb08938fa5f250bb368140257d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27350,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 223,
+      "reasoning_output_tokens": 8
+    },
+    "end": "2026-12-30T11:16:19+00:00",
+    "elapsed": 16.782165332930163,
+    "answer": "e1f53904bfdd0755ed02611af4b0448b266c7c232ce18ebc4049810255972db4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:02+00:00",
+    "job": "S3281",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6d902baddff7633b7fcc0ec61cca82734becd57c84614d1a49a68e43be949795",
+    "deadline": 165,
+    "bytes": 83990,
+    "thread_sha256": "09ac00388b85a4fbf8f9104f6f8d6ef98b0850eb08938fa5f250bb368140257d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27350,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 223,
+      "reasoning_output_tokens": 8
+    },
+    "end": "2026-12-30T11:16:19+00:00",
+    "elapsed": 16.782165332930163,
+    "answer": "e1f53904bfdd0755ed02611af4b0448b266c7c232ce18ebc4049810255972db4"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3281",
+    "attempt": 1,
+    "at": "2026-12-30T11:16:19+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "8eab1b1c55e4626309554d6f11fc737bebc100dccc44e7ac04178a61d867d7ce",
+    "review": "e1f53904bfdd0755ed02611af4b0448b266c7c232ce18ebc4049810255972db4",
+    "reason": "Topic clear. The existing dated Issuing routes remain consistent with the supplied evidence. The source and both standalone answers accurately distinguish ordinary partial approval limits, controllable fuel status checks, estimated requests, cashback coverage and the dispute-rights warning. Both captures support the retained decision flow and expiry consequences. December resolves November’s overlapping Basil boundary at line 56, adds the approval ceiling at line 95 and distinguishes fuel request types at lines 226–228. The comparison correctly treats test-helper placeholder changes as example edits. All three quotes match their current locators. The reciprocal caption and destination are grounded and correctly scoped. Independent review found no material omissions or conflicts, consistent with the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 56,
+        "text": "`expired` in API versions 2025-03-31.basil or later, or status set to `reversed` in API versions earlier than 2025-03-31.basil."
+      },
+      {
+        "line": 95,
+        "text": "The approved `amount` can’t be higher than the requested `pending_request.amount`. If you provide a higher amount, Stripe approves the requested amount."
+      },
+      {
+        "line": 228,
+        "text": "For an estimated amount, you can approve the requested amount or less."
+      }
+    ],
+    "summary": "Stripe caps ordinary partial approvals at `pending_request.amount` even if you submit more. For fuel dispensers, distinguish a controllable status check, which permits a higher approval, from an estimated request, which caps approval at the estimate.",
+    "details": "- When `is_amount_controllable=true`, set `amount` in the webhook response. A partial cashback approval must cover the full `cashback_amount`. At MCC `5542`, a 1 USD status check carries a default 100 USD hold. Approving a higher amount can cost you some dispute rights. If partial authorization is unavailable, approve the network default or decline in full. Stripe ignores any amount you specify on approval.\n- On expiry without capture, Stripe releases the hold and sends `issuing_authorization.updated` with `expired` from `2025-03-31.basil` onward and `reversed` on earlier versions. The remaining `amount` can still be captured late.",
+    "change": "On November 7, 2026, the expiry prose included `2025-03-31.basil` in both status ranges, although the table assigned `expired` to Stripe expiry on Basil and newer. December 29, 2026 confines `reversed` to earlier versions for uncaptured expiry (both captures, lines 56–69). December adds the partial approval ceiling and the result of exceeding it, and narrows the fuel guidance on higher approvals to controllable status checks. November described controllable fuel requests together. Both retain the cashback minimum and the default-or-decline rule without partial authorization (both captures, lines 95–97 and 226–228). Changes to test-helper ID placeholders are example edits only (both captures, lines 119, 193 and 209).",
+    "locator": "Lines 11–21, 35–42, 50–77, 89–97 and 224–230",
+    "caption": "December 2026 Stripe Issuing guide to setting partial approval amounts for fuel status checks versus estimated requests and interpreting uncaptured expiry by API version.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 guide, Stripe checks the Issuing balance, card activity and spending controls. Stripe declines requests it cannot approve and approves eligible requests without a configured real-time webhook. If your server receives `issuing_authorization.request`, respond directly within 2 seconds or Stripe applies your timeout settings. `issuing_authorization.created` reports the decision. Card verification visibility requires contacting support (lines 11–21, 35–42 and 214–222). For ordinary partial approval with `is_amount_controllable=true`, set `amount` in the response. Stripe caps it at `pending_request.amount`, and you must cover all of `cashback_amount` for cashback (lines 95–97). At MCC `5542`, a controllable 1 USD status check permits approval below or above the default 100 USD hold, with possible loss of dispute rights for a higher amount. A controllable estimate permits at most the requested amount. Without partial authorization, approve the network default or decline in full. Stripe ignores a supplied amount on approval. After pumping, `issuing_authorization.updated` reflects the purchase amount (lines 226–230). Ordinary approval reserves funds, while decline closes the Authorization without a hold. Uncaptured expiry releases the hold but allows possible late capture. The update reports `expired` on `2025-03-31.basil` and later, `reversed` earlier (lines 50–56).",
+      "On November 7, 2026, Stripe’s uncaptured expiry prose assigned both `expired` and `reversed` to `2025-03-31.basil`. On December 29, 2026, it assigns `expired` to Basil and later and `reversed` only to earlier versions, matching the unchanged Basil-and-newer table. Both describe release of the hold and possible late capture (both dates, lines 56–69). November allowed setting `amount` for controllable partial approvals without stating the ceiling. December says Stripe approves only `pending_request.amount` if you submit more. Both require full cashback coverage (both dates, lines 95–97). November allowed lower or higher approvals for controllable fuel requests generally. December limits that guidance to status checks and permits the requested amount or less for controllable estimates, with 175 USD only an example. Both retain the 1 USD status check, default 100 USD hold, potential loss of dispute rights for higher approval and the requirement to approve the network default or decline in full when partial authorization is unavailable. Stripe ignores a custom amount in that case (both dates, lines 226–228). The changed card and authorization ID placeholders affect only test-helper examples (both dates, lines 119, 193 and 209)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:15:28+00:00",
+    "job": "S3281",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0816017ffb4275163c1451b359f198111fddf4308f04c6cb0b36b14735c21287",
+    "deadline": 165,
+    "bytes": 74581,
+    "thread_sha256": "77685b4241dbda6ad8b101fdfbb3a0c044bccf973a4a409fe0e3efa0edbdba1e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25083,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1101,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:00+00:00",
+    "elapsed": 31.790007999865338,
+    "answer": "f1fb8267c862c067dcdfc1bb89968cf9be3df4b245d2f92d3d0131922a19eb14"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:15:28+00:00",
+    "job": "S3281",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0816017ffb4275163c1451b359f198111fddf4308f04c6cb0b36b14735c21287",
+    "deadline": 165,
+    "bytes": 74581,
+    "thread_sha256": "77685b4241dbda6ad8b101fdfbb3a0c044bccf973a4a409fe0e3efa0edbdba1e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25083,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1101,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:00+00:00",
+    "elapsed": 31.790007999865338,
+    "answer": "f1fb8267c862c067dcdfc1bb89968cf9be3df4b245d2f92d3d0131922a19eb14"
+  },
+  "source/approved.json": {
+    "job": "S3281",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3281",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Issuing authorizations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/purchases/authorizations\"\nraw_files:\n  - \"stripe-issuing-purchases-authorizations-2026-12-29.md\"\n  - \"stripe-issuing-purchases-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, capture]\n---\n\n## December 29, 2026 · Issuing authorizations\n\nStripe caps ordinary partial approvals at `pending_request.amount` even if you submit more. For fuel dispensers, distinguish a controllable status check, which permits a higher approval, from an estimated request, which caps approval at the estimate.\n\n- When `is_amount_controllable=true`, set `amount` in the webhook response. A partial cashback approval must cover the full `cashback_amount`. At MCC `5542`, a 1 USD status check carries a default 100 USD hold. Approving a higher amount can cost you some dispute rights. If partial authorization is unavailable, approve the network default or decline in full. Stripe ignores any amount you specify on approval.\n- On expiry without capture, Stripe releases the hold and sends `issuing_authorization.updated` with `expired` from `2025-03-31.basil` onward and `reversed` on earlier versions. The remaining `amount` can still be captured late.\n\nOn November 7, 2026, the expiry prose included `2025-03-31.basil` in both status ranges, although the table assigned `expired` to Stripe expiry on Basil and newer. December 29, 2026 confines `reversed` to earlier versions for uncaptured expiry (both captures, lines 56–69). December adds the partial approval ceiling and the result of exceeding it, and narrows the fuel guidance on higher approvals to controllable status checks. November described controllable fuel requests together. Both retain the cashback minimum and the default-or-decline rule without partial authorization (both captures, lines 95–97 and 226–228). Changes to test-helper ID placeholders are example edits only (both captures, lines 119, 193 and 209).\n\nEvidence — [[raw/stripe-issuing-purchases-authorizations-2026-12-29|Issuing authorizations, December 29]] · Lines 11–21, 35–42, 50–77, 89–97 and 224–230\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Request gate, decision, and event delivery\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes [[stripe-issuing#Authorizations and transactions|Issuing purchase authorizations]]. Stripe first checks funds, active Card status and spending controls. An eligible request can reach the synchronous `issuing_authorization.request` webhook. Respond directly to approve or decline within two seconds. If no response arrives in time, Stripe applies the configured timeout settings. For a request that reaches Stripe, the guide describes decisions without a real-time request when the prechecks require a decline or when no webhook is configured and there is no reason to decline. In those cases Stripe still sends `issuing_authorization.created`, subject to the guide’s separate verification-event visibility. Some refund authorization requests also use Stripe default processing, and a refund transaction appears if the merchant sends the refund (raw lines 9–46). See [[source-stripe-issuing-controls-real-time-authorizations|real-time authorization configuration]].\n\n## Holds, capture, void, and expiry\n\nApproval deducts the authorized amount from the Issuing balance and reserves it through capture, void or uncaptured expiry. A decline closes the Authorization without a hold. Full capture creates a Transaction and generally closes it. A full void returns funds and sends `issuing_authorization.updated` with `status=reversed` and `amount=0`. For expiry without capture, the hold is released and the remaining authorized amount can still be recorded for a possible late capture (raw lines 48–56).\n\nThe guide’s expiry prose uses `2025-03-31.basil` or later for `expired` and `2025-03-31.basil` or earlier for `reversed`, overlapping at Basil. Its Basil-and-newer table uses `expired` for Stripe expiry. The separate [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing authorization expiry status|March 31 Basil release evidence]] identifies `expired` as the change in that release and preserves merchant reversal as a separate status (raw lines 56–77).\n\nIn the guide’s Basil-and-newer matrix, awaiting a decision, approved and awaiting capture, partial capture, and partial reversal can remain `pending`. Partial capture followed by full reversal of the remainder or expiry is `closed`. Partial reversal followed by capture of the remainder is `closed`, and partial reversal followed by expiry is `expired`. The late full or partial capture rows after expiry retain `expired`, as does partial reversal after expiry. Full reversal after expiry is `reversed`. Read approval separately from [[source-stripe-api-issuing-authorizations-object#Approval and lifecycle status|lifecycle status]] (raw lines 58–77).\n\n- [[source-stripe-issuing-purchases-transactions]] — November 2026 Stripe guide — Issuing transactions.\n\n- [[source-stripe-issuing-stablecoin-cards-authorizations]] — November 2026 Stripe guide — Authorizations and webhooks for stablecoin-backed cards.\n\n## Amounts, increments, and partial reversals\n\nThe guide describes network daily rate conversion into the card currency when holding funds. `merchant_amount` is the local purchase amount, and `amount` represents the expected amount in the card currency before capture. Partial approvals rely on `is_amount_controllable=true` and a response amount. A partial approval with cashback must cover the full `cashback_amount`. The guide also links the separate [[source-stripe-api-issuing-authorizations-approve|deprecated Approve endpoint]] and a test authorization Create example (raw lines 79–123).\n\nFor incremental authorization, a new request event uses the original Authorization ID. In the guide’s example, `pending_request.amount` is the requested increment while the top-level `amount` is the existing approved total. Approval adds the increment to the total, holds the added funds and extends expiry. Declining the increment leaves the original approval and amount intact. `request_history` records the earlier requests. A partial reversal lowers the original `amount` and `merchant_amount`, releases surplus held funds immediately and sends `issuing_authorization.updated`. The testing instructions describe separate Increment and Reverse helpers, with a full reversal when the Reverse fixture omits `reverse_amount` (raw lines 125–212). See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request history]].\n\n## Verification, fuel, recurring spend, and Treasury\n\nA card verification is a zero-amount validity check. By default, the guide says Stripe approves all card verifications that pass basic security checks. It directs users to support for enabling visibility. The [[source-stripe-api-events-types#Selection and preview scope|v1 event catalog]] separately marks verification authorizations for the created and updated events as private preview (raw lines 42 and 214–222).\n\nFor fuel dispenser MCC `5542`, the guide describes a USD 1 status check request, a USD 100 default hold and a later updated event reflecting the purchase amount. When the amount is controllable, a lower or higher amount can be approved, with possible loss of some dispute rights for a higher amount. Without control, approve the network default or decline the entire authorization. Some Commercial Fleet `fleet` and `fuel` fields arrive only after dispensing in the update webhook. See the [[source-stripe-issuing-integration-guides-fleet|Fleet integration guide]] for the separate sandbox flow (raw lines 224–230).\n\nStripe permits recurring authorizations on expired cards in the guide. It names Card cancellation or Cardholder deactivation to decline future recurring authorizations and separately says captures of prior approvals can proceed. Financial Account-backed authorizations use the `treasury` field for related Transaction, ReceivedCredit and ReceivedDebit references (raw lines 232–238).\n\n- [[source-stripe-api-issuing-authorizations-object#November 2026 enriched merchant data]] — November 2026 Stripe guide — Enriched merchant data.\n\n## Outcomes and declines without a record\n\nThe Dashboard and `request_history.reason` expose the decision reason. The guide distinguishes `network_fallback` when Stripe has a timeout or error responding to the network from `webhook_timeout` when the integrator’s decision does not arrive in time. For a dedicated BIN with Stripe Autopilot configured, the guide says the network makes its fallback decision using STIP. When the network approves despite a Stripe decline, the guide says to treat the authorization as approved. It says Stripe does not hold funds for that outcome, although the funds might still be captured (raw lines 240–265). See the separately dated [[source-stripe-api-issuing-authorizations-object#December 2024 Acacia Issuing network fallback authorizations|Acacia fallback reference]].\n\nSome declined purchases produce neither a webhook nor an Authorization record for the platform or connected account. In some of those cases the request was declined before any related information reached Stripe, and the guide directs the cardholder to the merchant. For other missing-record cases it directs integrators to support with the time, Cardholder, Card, merchant and surrounding circumstances (raw lines 267–283).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-purchases-authorizations-2026-12-29|December 29, 2026 · Issuing authorizations]]\n\n- [[raw/stripe-issuing-purchases-authorizations-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "`expired` in API versions 2025-03-31.basil or later, or status set to `reversed` in API versions earlier than 2025-03-31.basil.",
+          "location": "L56"
+        },
+        {
+          "text": "The approved `amount` can’t be higher than the requested `pending_request.amount`. If you provide a higher amount, Stripe approves the requested amount.",
+          "location": "L95"
+        },
+        {
+          "text": "For an estimated amount, you can approve the requested amount or less.",
+          "location": "L228"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3281-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-purchases-authorizations#December 29, 2026 · Issuing authorizations|Issuing authorizations]] — December 2026 Stripe Issuing guide to setting partial approval amounts for fuel status checks versus estimated requests and interpreting uncaptured expiry by API version.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-purchases-authorizations-2026-12-29.md",
+      "raw_sha256": "f0ef04dfd07e4c29373d2a102208ca683b177d1dd4c39df957c643dea302e02b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 56,
+          "text": "`expired` in API versions 2025-03-31.basil or later, or status set to `reversed` in API versions earlier than 2025-03-31.basil."
+        },
+        {
+          "line": 95,
+          "text": "The approved `amount` can’t be higher than the requested `pending_request.amount`. If you provide a higher amount, Stripe approves the requested amount."
+        },
+        {
+          "line": 228,
+          "text": "For an estimated amount, you can approve the requested amount or less."
+        }
+      ],
+      "summary": "Stripe caps ordinary partial approvals at `pending_request.amount` even if you submit more. For fuel dispensers, distinguish a controllable status check, which permits a higher approval, from an estimated request, which caps approval at the estimate.",
+      "details": "- When `is_amount_controllable=true`, set `amount` in the webhook response. A partial cashback approval must cover the full `cashback_amount`. At MCC `5542`, a 1 USD status check carries a default 100 USD hold. Approving a higher amount can cost you some dispute rights. If partial authorization is unavailable, approve the network default or decline in full. Stripe ignores any amount you specify on approval.\n- On expiry without capture, Stripe releases the hold and sends `issuing_authorization.updated` with `expired` from `2025-03-31.basil` onward and `reversed` on earlier versions. The remaining `amount` can still be captured late.",
+      "change": "On November 7, 2026, the expiry prose included `2025-03-31.basil` in both status ranges, although the table assigned `expired` to Stripe expiry on Basil and newer. December 29, 2026 confines `reversed` to earlier versions for uncaptured expiry (both captures, lines 56–69). December adds the partial approval ceiling and the result of exceeding it, and narrows the fuel guidance on higher approvals to controllable status checks. November described controllable fuel requests together. Both retain the cashback minimum and the default-or-decline rule without partial authorization (both captures, lines 95–97 and 226–228). Changes to test-helper ID placeholders are example edits only (both captures, lines 119, 193 and 209).",
+      "locator": "Lines 11–21, 35–42, 50–77, 89–97 and 224–230",
+      "caption": "December 2026 Stripe Issuing guide to setting partial approval amounts for fuel status checks versus estimated requests and interpreting uncaptured expiry by API version.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 guide, Stripe checks the Issuing balance, card activity and spending controls. Stripe declines requests it cannot approve and approves eligible requests without a configured real-time webhook. If your server receives `issuing_authorization.request`, respond directly within 2 seconds or Stripe applies your timeout settings. `issuing_authorization.created` reports the decision. Card verification visibility requires contacting support (lines 11–21, 35–42 and 214–222). For ordinary partial approval with `is_amount_controllable=true`, set `amount` in the response. Stripe caps it at `pending_request.amount`, and you must cover all of `cashback_amount` for cashback (lines 95–97). At MCC `5542`, a controllable 1 USD status check permits approval below or above the default 100 USD hold, with possible loss of dispute rights for a higher amount. A controllable estimate permits at most the requested amount. Without partial authorization, approve the network default or decline in full. Stripe ignores a supplied amount on approval. After pumping, `issuing_authorization.updated` reflects the purchase amount (lines 226–230). Ordinary approval reserves funds, while decline closes the Authorization without a hold. Uncaptured expiry releases the hold but allows possible late capture. The update reports `expired` on `2025-03-31.basil` and later, `reversed` earlier (lines 50–56).",
+        "On November 7, 2026, Stripe’s uncaptured expiry prose assigned both `expired` and `reversed` to `2025-03-31.basil`. On December 29, 2026, it assigns `expired` to Basil and later and `reversed` only to earlier versions, matching the unchanged Basil-and-newer table. Both describe release of the hold and possible late capture (both dates, lines 56–69). November allowed setting `amount` for controllable partial approvals without stating the ceiling. December says Stripe approves only `pending_request.amount` if you submit more. Both require full cashback coverage (both dates, lines 95–97). November allowed lower or higher approvals for controllable fuel requests generally. December limits that guidance to status checks and permits the requested amount or less for controllable estimates, with 175 USD only an example. Both retain the 1 USD status check, default 100 USD hold, potential loss of dispute rights for higher approval and the requirement to approve the network default or decline in full when partial authorization is unavailable. Stripe ignores a custom amount in that case (both dates, lines 226–228). The changed card and authorization ID placeholders affect only test-helper examples (both dates, lines 119, 193 and 209)."
+      ]
+    },
+    "review": {
+      "job_id": "S3281",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing dated Issuing routes remain consistent with the supplied evidence. The source and both standalone answers accurately distinguish ordinary partial approval limits, controllable fuel status checks, estimated requests, cashback coverage and the dispute-rights warning. Both captures support the retained decision flow and expiry consequences. December resolves November’s overlapping Basil boundary at line 56, adds the approval ceiling at line 95 and distinguishes fuel request types at lines 226–228. The comparison correctly treats test-helper placeholder changes as example edits. All three quotes match their current locators. The reciprocal caption and destination are grounded and correctly scoped. Independent review found no material omissions or conflicts, consistent with the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3281-route"
+      ]
+    },
+    "review_sha256": "e1f53904bfdd0755ed02611af4b0448b266c7c232ce18ebc4049810255972db4",
+    "worker_sha256": "f1fb8267c862c067dcdfc1bb89968cf9be3df4b245d2f92d3d0131922a19eb14",
+    "baseline": "cef9c08885386aea474a9d3b65a7791e3c9887aa83707f38f21f5f424b2c97ed"
+  }
+}

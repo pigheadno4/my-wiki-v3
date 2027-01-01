@@ -1,0 +1,104 @@
+--- raw/stripe-billing-subscriptions-usage-based-legacy-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-legacy-2026-12-29.md
+@@ -6,17 +6,19 @@
+ 
+ > #### Upgrade your SDK
+ > 
+-> If you’re on a Stripe SDK version that deprecated UsageRecords and need to upgrade for unrelated features, you can continue using the legacy UsageRecords and metered Price APIs by pinning to a pre-Basil API version using RawRequest. This lets you upgrade your SDK without disrupting your metered billing integration. See [Upgrade your SDK without migrating from usage records](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/sdk-upgrade.md).
++> If you’re on a Stripe SDK version that deprecated UsageRecords and need to upgrade for unrelated features, you can continue using the legacy UsageRecords and metered Price APIs. To do so, pin to a pre-Basil API version using RawRequest. This lets you upgrade your SDK without disrupting your metered billing integration. See [Upgrade your SDK without migrating from usage records](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/sdk-upgrade.md).
+ 
+ ## Get started
+ 
++If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them. Review the [comparison with basic usage-based billing](https://docs.stripe.com/billing/subscriptions/usage-based/compare-metronome.md) to evaluate features and product compatibility.
++
+ [Usage records pricing model](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models.md): Learn how to model usage records pricing on Stripe.
+ 
+ [Record usage](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage.md): Record the usage of your users and report it to Stripe.
+ 
+ [How usage records billing works](https://docs.stripe.com/billing/subscriptions/usage-based-legacy.md#sample-integration): Understand the major pieces of a usage records integration.
+ 
+-[Migrate to basic usage-based billing](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide.md): Migrate from usage records to basic usage-based billing if you have a *pay-as-you-go* (Pricing model where you track incurred usage over a determined time period, then charge the customer at the end of the period) pricing model.
++[Migrate to basic usage-based billing](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide.md): Use this guide if you choose billing meters after reviewing product compatibility.
+ 
+ [Upgrade your SDK without migrating](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/sdk-upgrade.md): Use RawRequest with a pinned pre-Basil API version if you upgraded your Stripe SDK but still rely on legacy UsageRecords.
+ 
+@@ -45,7 +47,7 @@
+ 
+ ## Create a product and pricing 
+ 
+-Model your business on stripe with products and prices.
++Model your business on Stripe with products and prices.
+ 
+ Create your *products* (Products represent items your customer can subscribe to with a Subscription. An associated Price object describes the pricing and other terms of the subscription) and their pricing options with the Stripe API or Dashboard. Typographic has three products, each with two tiers:
+ 
+@@ -123,7 +125,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]={{STANDARD_PRICE_ID}}" \
+   -d "items[0][quantity]=1"
+ ```
+@@ -142,7 +144,7 @@
+ Stripe offers other options for setting up your payment form:
+ 
+ - [Pricing tables](https://docs.stripe.com/payments/checkout/pricing-table.md): Create a pricing table from the Stripe Dashboard and embed it on your site. When a customer selects a plan, they’re taken to your payment page. Pricing tables don’t support sub-cent pricing.
+-- [Web Elements](https://docs.stripe.com/payments/elements.md): Build custom checkout flows to integrate with your site.
++- [Elements](https://docs.stripe.com/payments/elements.md): Build custom checkout flows to integrate with your site.
+ 
+ ## Create a usage record 
+ 
+@@ -171,14 +173,10 @@
+ | Status | Description |
+ | --- | --- |
+ | `trialing` | The subscription is currently in a trial period and you can safely provision your product for your customer. The subscription transitions automatically to `active` when a customer makes the first payment. |
+-| `active` | The subscription is in good standing. Your [subscription settings](https://dashboard.stripe.com/settings/billing/subscriptions#manage-failed-payments) determine which invoices must be settled to transition a `past_due` subscription to `active`. When status resolution uses the most recent invoice, Stripe uses the most recent non-voided invoice to determine the subscription’s status. Paying that invoice or manually marking it as uncollectible transitions the subscription to `active`. When status resolution uses all invoices, settle all applicable outstanding invoices to transition the subscription to `active`.
+-
+-`active` doesn’t necessarily indicate that all outstanding invoices associated with the subscription have been paid. When status resolution uses the most recent invoice, you can leave other outstanding invoices open for payment, mark them as uncollectible, or void them as you see fit. |
++| `active` | The subscription is in good standing. Your [subscription settings](https://dashboard.stripe.com/settings/billing/subscriptions#manage-failed-payments) determine which invoices must be settled to transition a `past_due` subscription to `active`. When status resolution uses the most recent invoice, Stripe uses the most recent non-voided invoice to determine the subscription’s status. Paying that invoice or manually marking it as uncollectible transitions the subscription to `active`. When status resolution uses all invoices, settle all applicable outstanding invoices to transition the subscription to `active`.  `active` doesn’t necessarily indicate that all outstanding invoices associated with the subscription have been paid. When status resolution uses the most recent invoice, you can leave other outstanding invoices open for payment, mark them as uncollectible, or void them as you see fit. |
+ | `incomplete` | The customer must make a successful payment within 23 hours to activate the subscription. If the Payment Intent status is `requires_payment_method`, [collect a new payment method](https://docs.stripe.com/billing/subscriptions/overview.md#requires-payment-method) from the customer. If the payment [requires action](https://docs.stripe.com/billing/subscriptions/overview.md#requires-action), such as customer authentication, request the customer to complete it. Subscriptions can also be `incomplete` if there’s a pending payment and the Payment Intent status is `processing`. |
+ | `incomplete_expired` | The initial payment on the subscription failed and the customer didn’t make a successful payment within 23 hours of subscription creation. These subscriptions don’t bill customers. This status exists so you can track customers that failed to activate their subscriptions. |
+-| `past_due` | Payment on the latest finalized invoice either failed or wasn’t attempted. When status resolution uses all invoices, `past_due` can also indicate that an earlier applicable invoice remains outstanding. The subscription continues to create invoices. Stripe might retry payment while the subscription is `past_due`, but this status doesn’t guarantee another payment attempt. Your Dashboard [subscription settings](https://dashboard.stripe.com/settings/billing/subscriptions#manage-failed-payments) determine the subscription’s next status. If an invoice is still unpaid after all [payment retries](https://docs.stripe.com/billing/revenue-recovery/smart-retries.md), you can configure the subscription to move to `canceled` or `unpaid`, or to remain `past_due`.
+-
+-To reactivate the subscription, pay the most recent non-voided invoice or manually mark it as uncollectible when status resolution uses the most recent invoice, or settle applicable outstanding invoices when status resolution uses all invoices. The subscription becomes `active` regardless of whether you settle the required invoices before or after their due dates. |
++| `past_due` | Payment on the latest finalized invoice either failed or wasn’t attempted. When status resolution uses all invoices, `past_due` can also indicate that an earlier applicable invoice remains outstanding. The subscription continues to create invoices. Stripe might retry payment while the subscription is `past_due`, but this status doesn’t guarantee another payment attempt. Your Dashboard [subscription settings](https://dashboard.stripe.com/settings/billing/subscriptions#manage-failed-payments) determine the subscription’s next status. If an invoice is still unpaid after all [payment retries](https://docs.stripe.com/billing/revenue-recovery/smart-retries.md), you can configure the subscription to move to `canceled` or `unpaid`, or to remain `past_due`.  To reactivate the subscription, pay the most recent non-voided invoice or manually mark it as uncollectible when status resolution uses the most recent invoice, or settle applicable outstanding invoices when status resolution uses all invoices. The subscription becomes `active` regardless of whether you settle the required invoices before or after their due dates. |
+ | `canceled` | The subscription was canceled. During cancellation, automatic collection for all unpaid invoices is disabled (`auto_advance=false`). This is a terminal state that can’t be updated. |
+ | `unpaid` | Stripe sets a subscription’s status to `unpaid` only when your Dashboard [subscription settings](https://dashboard.stripe.com/settings/billing/subscriptions#manage-failed-payments) select this outcome. The invoice or invoices governing subscription status haven’t been settled, but the subscription remains in place. The subscription continues to generate invoices but doesn’t attempt payment. Revoke access to your product when the subscription is `unpaid` because Stripe already attempted and retried payment while the subscription was `past_due`. To move the subscription to `active`, pay the most recent non-voided invoice or manually mark it as uncollectible when status resolution uses the most recent invoice, or settle applicable outstanding invoices when status resolution uses all invoices. |
+ | `paused` | The subscription has ended its trial period without a default payment method and the [trial_settings.end_behavior.missing_payment_method](https://docs.stripe.com/billing/subscriptions/trials/free-trials.md#create-free-trials-without-payment) is set to `pause`. Invoices are no longer created for the subscription. After attaching a default payment method to the customer, you can [resume the subscription](https://docs.stripe.com/billing/subscriptions/trials/free-trials.md#resume-a-paused-subscription). |
+@@ -288,7 +286,7 @@
+ As with monetary thresholds, usage thresholds should ideally be greater than one unit of usage, to avoid frequent invoicing. Stripe doesn’t currently support setting usage thresholds through the Dashboard.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscription_items/{{SUBSCRIPTIONITEM_ID}} \
++curl https://api.stripe.com/v1/subscription_items/{{SUBSCRIPTION_ITEM_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "billing_thresholds[usage_gte]=2000"
+ ```
+@@ -386,7 +384,7 @@
+ curl https://api.stripe.com/v1/prices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "nickname=Copywriting service" \
+-  -d product={{PRODUCT_ID}} \
++  -d "product={{PRODUCT_ID}}" \
+   -d unit_amount=10000 \
+   -d currency=usd \
+   -d "recurring[interval]=month" \
+@@ -421,7 +419,7 @@
+ - Don’t pass `quantity`.
+ - Make sure to record the [subscription item](https://docs.stripe.com/api.md#subscription_items) ID. You pass this value to the [Usage Records API](https://docs.stripe.com/api.md#usage_record_create) to report usage.
+ 
+-## Optional: Transforming quantities
++## Optional: Transform quantities
+ 
+ Use the [transform_quantity](https://docs.stripe.com/api/prices/create.md#create_price-transform_quantity) option to aggregate usage before multiplying by unit cost. This is useful if you want to report a different quantity or usage before totaling price.
+ 
+@@ -446,7 +444,7 @@
+   -d currency=usd \
+   -d "recurring[interval]=month" \
+   -d "recurring[usage_type]=metered" \
+-  -d product={{FONT_CUSTOMIZATION_SERVICE_PRODUCT_ID}} \
++  -d "product={{FONT_CUSTOMIZATION_SERVICE_PRODUCT_ID}}" \
+   -d "transform_quantity[divide_by]=60" \
+   -d "transform_quantity[round]=up"
+ ```

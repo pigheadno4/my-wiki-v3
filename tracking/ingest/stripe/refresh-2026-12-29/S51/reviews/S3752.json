@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S3752",
+    "stage": "source",
+    "raw_sha256": "bdcdbe5fe91ca0bc69cf48dbef1f68877928b8c37c6b1df57a5422b41add19bb",
+    "result_sha256": "3ecf72a77fa2b3a735bd101e8faf5ddaac9c3ada8a4e3ab4b47a050b1495ac35",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3752",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-boleto-subscription.md",
+    "canonical_url": "https://docs.stripe.com/payments/boleto/set-up-subscription",
+    "raw_path": "raw/stripe-payments-boleto-set-up-subscription-2026-12-29.md",
+    "raw_sha256": "bdcdbe5fe91ca0bc69cf48dbef1f68877928b8c37c6b1df57a5422b41add19bb",
+    "concept": "stripe-vouchers",
+    "source_baseline": "1d709ef084623a61680b56b39a644abb57e707905c6b3e3e9ac272c5cb8eb4ed",
+    "concept_baseline": "8b88a652453ee28a1e0639bff4ba230cb322793dcb9a44d2f237cc9328f0fb32"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3752",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Use Boleto with Subscriptions\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/boleto/set-up-subscription\"\nraw_files:\n  - \"stripe-payments-boleto-set-up-subscription-2026-12-29.md\"\n  - \"stripe-payments-boleto-set-up-subscription-2026-11-07.md\"\n  - \"stripe-boleto-subscription-2025.md\"\ntags: [stripe, vouchers, boleto, brazil, brl, subscriptions, recurring, send-invoice, charge-automatically, tax-id]\n---\n\n## December 29, 2026 · Use Boleto with subscriptions\n\nStripe documents how to bill subscriptions with Boleto in Brazil. With `charge_automatically`, Stripe emails a voucher each cycle and the customer still has to pay it.\n\n- Enable Boleto and the Stripe-hosted confirmation link before integration. With `send_invoice`, the customer reenters their full name, address and tax ID each period. The invoice requires a due date. Voucher expiration defaults to three days and can fall before or after that date.\n- For `charge_automatically`, attach the Boleto PaymentMethod and set it as the billing default. Use `customer_account` and `configuration.customer.billing.default_payment_method` for customer-configured Accounts v2, or `customer` and `invoice_settings.default_payment_method` for Customers v1. The invoice has no due date.\n- The subscription examples require a recurring price. The generic USD price example omits a recurring interval and does not establish USD support for Boleto. The generic cancellation menu likewise does not establish Boleto refund support.\n\nOn 2026-11-07, Stripe described Accounts v2 as generally available for Connect users and in public preview for others. The account examples used `2026-10-28.preview` (lines 81–85, 102, 133, 203). On 2026-12-29, Stripe also listed Global Payouts under general availability and showed `2026-12-16.preview` (lines 77–81, 98, 129, 199). Preview users still need to specify a preview version. The collection choices and subscription request parameters remain unchanged (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382).\n\nEvidence — [[raw/stripe-payments-boleto-set-up-subscription-2026-12-29|Use Boleto with subscriptions, December 29]] · 2026-12-29 lines 11–25 cover enablement and collection, 71–109 and 152–217 cover Accounts v2 access and payment method setup, 258–276 cover pricing, 300–320 cover cancellation, and 322–433 cover subscriptions, Checkout and schedules.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe]] documents Boleto subscription billing through `send_invoice` and `charge_automatically`. Boleto is a voucher the customer pays separately; the automatic collection label describes voucher generation and email, not automatic cash debit or settled payment. This guide now gives both customer-configured Accounts v2 and Customers v1 examples. See [[stripe-vouchers]] for the method overview.\n\n## Key takeaways\n\n- **Enablement:** Turn on Boleto in Payment methods settings and the Stripe-hosted link for payments requiring confirmation in Subscriptions and emails settings before integration. Voucher expiration delay is configurable. [November raw lines 9-15]\n- **`send_invoice`:** For a customer without a saved preferred method or full Boleto details, email an invoice with a due date. The customer enters full name, address and tax ID for each invoice or subscription period; this path does not use their default payment method. Stripe creates the voucher after those details are entered. Its expiration, default three days, can fall before or after the invoice due date. [November raw lines 17-29]\n- **`charge_automatically`:** Create a Boleto PaymentMethod with `boleto.tax_id` and billing name, email and Brazilian address, attach it to the represented customer, and set it as the billing default. Stripe creates and emails a Boleto voucher each period. The invoice has no due date in this path; voucher expiration remains separate. The customer still has to pay the voucher. [November raw lines 23-29, 156-220; [[source-stripe-boleto-invoices]]]\n- **Customer identity:** The older May capture recommended Accounts v2 but showed only Customer v1 procedures. The November capture specifies `configuration.customer: {}` on a v2 Account and `customer_account` for its PaymentMethod attachment, subscription and Checkout examples; the v1 route uses a Customer ID and `customer`. For a v2 Account, set `configuration.customer.billing.default_payment_method`; for v1, set `invoice_settings.default_payment_method`. Keep the identity path consistent. [May raw lines 8-14, 98-188; November raw lines 81-220, 336-416]\n- **Version boundary:** Stripe describes Accounts v2 as generally available for Connect users and in public preview for others. Preview users must specify a preview version; the November v2 cURL examples show `Stripe-Version: 2026-10-28.preview` and a Dashboard preview enrollment step. These examples do not establish this account's eligibility or currently deployed version. Secret-key API calls belong on the server. [November raw lines 75-113, 128-144]\n\n## Subscription paths and state\n\n- Create a recurring product/price before an API subscription; the examples use a `RECURRING_PRICE_ID`. **Example currency warning:** the November 2026 generic price-creation snippet sets `currency=usd` and omits a recurring interval; its schedule illustration also says 10 USD per month plus a 20 USD one-time item. The separate May Boleto method capture specifies BRL presentment. These generic USD examples do not establish a valid Boleto subscription price; use a Boleto-compatible BRL recurring price and check the actual account/payment-method configuration. [November raw lines 262-276, 336-416, 420-435; `raw/stripe-boleto-2025.md:26-32`] The API examples for both identities set `payment_behavior=default_incomplete`. The invoice route sets `collection_method=send_invoice` and `days_until_due=3`; the default-method route sets `collection_method=charge_automatically` and `off_session=true`. These request parameters do not establish a paid voucher or active subscription. [November raw lines 223-280, 326-386]\n- Checkout Sessions examples use `mode=subscription`, the recurring price, the matching `customer_account` or `customer`, and `payment_method_options[boleto][expires_after_days]=3`. A configured `success_url` is a return destination, not proof of cash payment. Stripe says it emails the previously generated Boleto each subscription cycle. [November raw lines 388-416]\n- Subscription schedules can begin in the future or end on a date. A phase's `add_invoice_items` can add a one-time amount: items in future phases are generated when those phases begin, while current-phase items are generated immediately. The November example notes substituting `customer_account` for `customer` for a customer-configured Account. [November raw lines 418-437]\n- Dashboard create/edit/cancel/pause steps are generic subscription UI. Its refund-last-payment menu option is **not** evidence that Boleto refunds are supported: the Boleto method source says no Boleto refunds. [November raw lines 288-324; [[source-stripe-boleto]]]\n\n## Dated example difference\n\nThe May 2026 `send_invoice` Node example explicitly set `payment_settings.payment_method_types: [\"card\", \"boleto\"]`. The November 2026 Accounts v2 and Customers v1 cURL `send_invoice` examples omit that field. Keep both examples dated; omission does not prove the setting is invalid, unnecessary, or removed, nor establish the account's default allowed methods. The Node-to-cURL conversion, changed sample identities/timestamps, numbering and related links are example or presentation changes. [May raw lines 310-329; November raw lines 336-358; collection diff lines 1-715]\n\n## Related\n\n- [[stripe-vouchers]] — voucher method overview and billing distinction\n- [[source-stripe-boleto]] — method restrictions, including no refunds\n- [[source-stripe-boleto-invoices]] — invoice collection and active voucher payment\n\n## Raw Sources\n\n- [[raw/stripe-payments-boleto-set-up-subscription-2026-12-29|December 29, 2026 · Use Boleto with subscriptions]]\n\n- [[raw/stripe-payments-boleto-set-up-subscription-2026-11-07|2026-11-07 full Boleto subscription guide]] — current captured page, 441 lines\n- [[raw/stripe-boleto-subscription-2025|2026-05-07 Boleto subscription guide]] — earlier captured page, 417 lines; preserves the Customer v1 Node examples and explicit card/Boleto method list\n",
+    "quotes": [
+      {
+        "text": "Your customer has Boleto set up as their default payment method.",
+        "location": "L24"
+      },
+      {
+        "text": "If you want to email an invoice, you don’t need a payment method up front.",
+        "location": "L75"
+      },
+      {
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+        "location": "L79"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3752-route",
+          "target_path": "wiki/concepts/stripe-vouchers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-boleto-subscription#December 29, 2026 · Use Boleto with subscriptions|Use Boleto with subscriptions]] — Stripe’s December 2026 Boleto subscription guide covers invoice and automatic voucher collection with Accounts v2 or Customers v1.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-boleto-set-up-subscription-2026-12-29.md",
+    "raw_sha256": "bdcdbe5fe91ca0bc69cf48dbef1f68877928b8c37c6b1df57a5422b41add19bb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3752",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The dated comparison correctly distinguishes Accounts v2 availability guidance from example version changes. Both captures retain the same collection choices and subscription parameters. All three quotes match their locations, the reciprocal route resolves to the dated chapter, and the local checks reported no findings. The current chapter and first standalone answer omit a material condition for choosing automatic collection. December lines 23–24 specify that the customer has chosen Boleto and the business has their full name, address and tax ID. Attachment and default assignment alone leave the reader without the complete decision rule.",
+    "required_changes": [
+      "In the December chapter and first standalone answer, state that `charge_automatically` is for customers who have already chosen Boleto and whose full name, address and tax ID are available to the business. Retain the attachment, billing default and customer payment requirements. Cite December lines 23–24 and 152–217."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3752-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:39:38+00:00",
+    "job": "S3752",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1f0d2cd4f4ba728b6791003fb39ddf419184c76b956df53c36304ca17938b6e0",
+    "deadline": 165,
+    "bytes": 80721,
+    "thread_sha256": "d4ee8a40e89c51867d646f31eab3d8f85c14f21242f41157ed953bb77098bed0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27690,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 300,
+      "reasoning_output_tokens": 44
+    },
+    "end": "2026-12-29T12:39:56+00:00",
+    "elapsed": 17.783293874934316,
+    "answer": "d79ef7babf6698185c27f42538cd3fddb3f738d08b7e92a1d9ca04b4844d8574"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:39:38+00:00",
+    "job": "S3752",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1f0d2cd4f4ba728b6791003fb39ddf419184c76b956df53c36304ca17938b6e0",
+    "deadline": 165,
+    "bytes": 80721,
+    "thread_sha256": "d4ee8a40e89c51867d646f31eab3d8f85c14f21242f41157ed953bb77098bed0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27690,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 300,
+      "reasoning_output_tokens": 44
+    },
+    "end": "2026-12-29T12:39:56+00:00",
+    "elapsed": 17.783293874934316,
+    "answer": "d79ef7babf6698185c27f42538cd3fddb3f738d08b7e92a1d9ca04b4844d8574"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 24,
+        "text": "Your customer has Boleto set up as their default payment method."
+      },
+      {
+        "line": 75,
+        "text": "If you want to email an invoice, you don’t need a payment method up front."
+      },
+      {
+        "line": 79,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      }
+    ],
+    "summary": "Stripe documents how to bill subscriptions with Boleto in Brazil. With `charge_automatically`, Stripe emails a voucher each cycle and the customer still has to pay it.",
+    "details": "- Enable Boleto and the Stripe-hosted confirmation link before integration. With `send_invoice`, the customer reenters their full name, address and tax ID each period. The invoice requires a due date. Voucher expiration defaults to three days and can fall before or after that date.\n- For `charge_automatically`, attach the Boleto PaymentMethod and set it as the billing default. Use `customer_account` and `configuration.customer.billing.default_payment_method` for customer-configured Accounts v2, or `customer` and `invoice_settings.default_payment_method` for Customers v1. The invoice has no due date.\n- The subscription examples require a recurring price. The generic USD price example omits a recurring interval and does not establish USD support for Boleto. The generic cancellation menu likewise does not establish Boleto refund support.",
+    "change": "On 2026-11-07, Stripe described Accounts v2 as generally available for Connect users and in public preview for others. The account examples used `2026-10-28.preview` (lines 81–85, 102, 133, 203). On 2026-12-29, Stripe also listed Global Payouts under general availability and showed `2026-12-16.preview` (lines 77–81, 98, 129, 199). Preview users still need to specify a preview version. The collection choices and subscription request parameters remain unchanged (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382).",
+    "locator": "2026-12-29 lines 11–25 cover enablement and collection, 71–109 and 152–217 cover Accounts v2 access and payment method setup, 258–276 cover pricing, 300–320 cover cancellation, and 322–433 cover subscriptions, Checkout and schedules.",
+    "caption": "Stripe’s December 2026 Boleto subscription guide covers invoice and automatic voucher collection with Accounts v2 or Customers v1.",
+    "definition": "",
+    "answers": [
+      "Stripe’s 2026-12-29 guide supports setting up recurring Boleto billing in Brazil. Enable Boleto and the Stripe-hosted confirmation link first. Choose `send_invoice` when customer details are missing or the customer has no preferred method. The customer supplies their full name, address and tax ID each period. For `charge_automatically`, attach Boleto and make it the customer’s default. Stripe emails a voucher each cycle, and the customer must still pay it. Voucher expiration defaults to three days, independently of any invoice due date (lines 9–25, 71–75, 152–217, 384–386).",
+      "The 2026-11-07 guide listed Connect users under Accounts v2 general availability and showed `2026-10-28.preview` in account requests (lines 81–85, 102, 133, 203). The 2026-12-29 guide adds Global Payouts to the general availability statement and shows `2026-12-16.preview` (lines 77–81, 98, 129, 199). Check which access category applies before following the preview enrollment instructions. Other Stripe users remain in public preview and must specify a preview version. The sample header change establishes no mandatory migration. Both captures retain the same Boleto collection choices and subscription parameters (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:39:02+00:00",
+    "job": "S3752",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e72772b16f7024355c9ed1c93d4c473c7440003e3972ca1580cfdc4ab5af336a",
+    "deadline": 165,
+    "bytes": 74481,
+    "thread_sha256": "d01dfa4158a3172f679f540888b1c691b2f3ac5ac79d210ac6bcb646c82ff5cf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26043,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 860,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:39:38+00:00",
+    "elapsed": 35.96831849985756,
+    "answer": "f3f617ce2f99a0290ae577c9610bb43e863aa64c3a9843c3d2765ec67705e16e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:39:02+00:00",
+    "job": "S3752",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e72772b16f7024355c9ed1c93d4c473c7440003e3972ca1580cfdc4ab5af336a",
+    "deadline": 165,
+    "bytes": 74481,
+    "thread_sha256": "d01dfa4158a3172f679f540888b1c691b2f3ac5ac79d210ac6bcb646c82ff5cf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26043,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 860,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:39:38+00:00",
+    "elapsed": 35.96831849985756,
+    "answer": "f3f617ce2f99a0290ae577c9610bb43e863aa64c3a9843c3d2765ec67705e16e"
+  },
+  "source/2/checks.json": {
+    "job": "S3752",
+    "stage": "source",
+    "raw_sha256": "bdcdbe5fe91ca0bc69cf48dbef1f68877928b8c37c6b1df57a5422b41add19bb",
+    "result_sha256": "28de51778cb0817464d61d3cd2782e9c176d5ccb62b6ef5bf82f015c3979d38d",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3752",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-boleto-subscription.md",
+    "canonical_url": "https://docs.stripe.com/payments/boleto/set-up-subscription",
+    "raw_path": "raw/stripe-payments-boleto-set-up-subscription-2026-12-29.md",
+    "raw_sha256": "bdcdbe5fe91ca0bc69cf48dbef1f68877928b8c37c6b1df57a5422b41add19bb",
+    "concept": "stripe-vouchers",
+    "source_baseline": "1d709ef084623a61680b56b39a644abb57e707905c6b3e3e9ac272c5cb8eb4ed",
+    "concept_baseline": "8b88a652453ee28a1e0639bff4ba230cb322793dcb9a44d2f237cc9328f0fb32"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3752",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe: Use Boleto with Subscriptions\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/boleto/set-up-subscription\"\nraw_files:\n  - \"stripe-payments-boleto-set-up-subscription-2026-12-29.md\"\n  - \"stripe-payments-boleto-set-up-subscription-2026-11-07.md\"\n  - \"stripe-boleto-subscription-2025.md\"\ntags: [stripe, vouchers, boleto, brazil, brl, subscriptions, recurring, send-invoice, charge-automatically, tax-id]\n---\n\n## December 29, 2026 · Use Boleto with subscriptions\n\nStripe documents how to bill subscriptions with Boleto in Brazil. With `charge_automatically`, Stripe emails a voucher each cycle and the customer still has to pay it.\n\n- Enable Boleto and the Stripe-hosted confirmation link before integration. With `send_invoice`, the customer reenters their full name, address and tax ID each period. The invoice requires a due date. Voucher expiration defaults to three days and can fall before or after that date (2026-12-29 lines 11–25).\n- Choose `charge_automatically` when the customer has already chosen Boleto and your business has their full name, address and tax ID. Attach the Boleto PaymentMethod and set it as the billing default. Use `customer_account` and `configuration.customer.billing.default_payment_method` for customer-configured Accounts v2, or `customer` and `invoice_settings.default_payment_method` for Customers v1. The invoice has no due date. The customer must pay each voucher (2026-12-29 lines 23–25, 75, 152–217).\n- The subscription examples use a recurring price. The generic USD price example omits a recurring interval and does not establish USD support for Boleto. The generic cancellation menu likewise does not establish Boleto refund support (2026-12-29 lines 258–276, 308, 332–382).\n\nOn 2026-11-07, Stripe described Accounts v2 as generally available for Connect users and in public preview for others. The account examples used `2026-10-28.preview` (lines 81–85, 102, 133, 203). On 2026-12-29, Stripe also listed Global Payouts under general availability and showed `2026-12-16.preview` (lines 77–81, 98, 129, 199). Preview users still need to specify a preview version. The collection choices and subscription request parameters remain unchanged (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382).\n\nEvidence — [[raw/stripe-payments-boleto-set-up-subscription-2026-12-29|Use Boleto with subscriptions, December 29]] · 2026-12-29 lines 11–25 cover enablement and collection, 71–109 and 152–217 cover Accounts v2 access and payment method setup, 258–276 cover pricing, 300–320 cover cancellation, and 322–433 cover subscriptions, Checkout and schedules.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe]] documents Boleto subscription billing through `send_invoice` and `charge_automatically`. Boleto is a voucher the customer pays separately; the automatic collection label describes voucher generation and email, not automatic cash debit or settled payment. This guide now gives both customer-configured Accounts v2 and Customers v1 examples. See [[stripe-vouchers]] for the method overview.\n\n## Key takeaways\n\n- **Enablement:** Turn on Boleto in Payment methods settings and the Stripe-hosted link for payments requiring confirmation in Subscriptions and emails settings before integration. Voucher expiration delay is configurable. [November raw lines 9-15]\n- **`send_invoice`:** For a customer without a saved preferred method or full Boleto details, email an invoice with a due date. The customer enters full name, address and tax ID for each invoice or subscription period; this path does not use their default payment method. Stripe creates the voucher after those details are entered. Its expiration, default three days, can fall before or after the invoice due date. [November raw lines 17-29]\n- **`charge_automatically`:** Create a Boleto PaymentMethod with `boleto.tax_id` and billing name, email and Brazilian address, attach it to the represented customer, and set it as the billing default. Stripe creates and emails a Boleto voucher each period. The invoice has no due date in this path; voucher expiration remains separate. The customer still has to pay the voucher. [November raw lines 23-29, 156-220; [[source-stripe-boleto-invoices]]]\n- **Customer identity:** The older May capture recommended Accounts v2 but showed only Customer v1 procedures. The November capture specifies `configuration.customer: {}` on a v2 Account and `customer_account` for its PaymentMethod attachment, subscription and Checkout examples; the v1 route uses a Customer ID and `customer`. For a v2 Account, set `configuration.customer.billing.default_payment_method`; for v1, set `invoice_settings.default_payment_method`. Keep the identity path consistent. [May raw lines 8-14, 98-188; November raw lines 81-220, 336-416]\n- **Version boundary:** Stripe describes Accounts v2 as generally available for Connect users and in public preview for others. Preview users must specify a preview version; the November v2 cURL examples show `Stripe-Version: 2026-10-28.preview` and a Dashboard preview enrollment step. These examples do not establish this account's eligibility or currently deployed version. Secret-key API calls belong on the server. [November raw lines 75-113, 128-144]\n\n## Subscription paths and state\n\n- Create a recurring product/price before an API subscription; the examples use a `RECURRING_PRICE_ID`. **Example currency warning:** the November 2026 generic price-creation snippet sets `currency=usd` and omits a recurring interval; its schedule illustration also says 10 USD per month plus a 20 USD one-time item. The separate May Boleto method capture specifies BRL presentment. These generic USD examples do not establish a valid Boleto subscription price; use a Boleto-compatible BRL recurring price and check the actual account/payment-method configuration. [November raw lines 262-276, 336-416, 420-435; `raw/stripe-boleto-2025.md:26-32`] The API examples for both identities set `payment_behavior=default_incomplete`. The invoice route sets `collection_method=send_invoice` and `days_until_due=3`; the default-method route sets `collection_method=charge_automatically` and `off_session=true`. These request parameters do not establish a paid voucher or active subscription. [November raw lines 223-280, 326-386]\n- Checkout Sessions examples use `mode=subscription`, the recurring price, the matching `customer_account` or `customer`, and `payment_method_options[boleto][expires_after_days]=3`. A configured `success_url` is a return destination, not proof of cash payment. Stripe says it emails the previously generated Boleto each subscription cycle. [November raw lines 388-416]\n- Subscription schedules can begin in the future or end on a date. A phase's `add_invoice_items` can add a one-time amount: items in future phases are generated when those phases begin, while current-phase items are generated immediately. The November example notes substituting `customer_account` for `customer` for a customer-configured Account. [November raw lines 418-437]\n- Dashboard create/edit/cancel/pause steps are generic subscription UI. Its refund-last-payment menu option is **not** evidence that Boleto refunds are supported: the Boleto method source says no Boleto refunds. [November raw lines 288-324; [[source-stripe-boleto]]]\n\n## Dated example difference\n\nThe May 2026 `send_invoice` Node example explicitly set `payment_settings.payment_method_types: [\"card\", \"boleto\"]`. The November 2026 Accounts v2 and Customers v1 cURL `send_invoice` examples omit that field. Keep both examples dated; omission does not prove the setting is invalid, unnecessary, or removed, nor establish the account's default allowed methods. The Node-to-cURL conversion, changed sample identities/timestamps, numbering and related links are example or presentation changes. [May raw lines 310-329; November raw lines 336-358; collection diff lines 1-715]\n\n## Related\n\n- [[stripe-vouchers]] — voucher method overview and billing distinction\n- [[source-stripe-boleto]] — method restrictions, including no refunds\n- [[source-stripe-boleto-invoices]] — invoice collection and active voucher payment\n\n## Raw Sources\n\n- [[raw/stripe-payments-boleto-set-up-subscription-2026-12-29|December 29, 2026 · Use Boleto with subscriptions]]\n\n- [[raw/stripe-payments-boleto-set-up-subscription-2026-11-07|2026-11-07 full Boleto subscription guide]] — current captured page, 441 lines\n- [[raw/stripe-boleto-subscription-2025|2026-05-07 Boleto subscription guide]] — earlier captured page, 417 lines; preserves the Customer v1 Node examples and explicit card/Boleto method list\n",
+    "quotes": [
+      {
+        "text": "Your customer already chose to pay for their invoices or subscriptions using boletos.",
+        "location": "L23"
+      },
+      {
+        "text": "Your customer has Boleto set up as their default payment method.",
+        "location": "L24"
+      },
+      {
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+        "location": "L79"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3752-route",
+          "target_path": "wiki/concepts/stripe-vouchers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-boleto-subscription#December 29, 2026 · Use Boleto with subscriptions|Use Boleto with subscriptions]] — Stripe’s December 2026 Boleto subscription guide covers emailed invoices and automatic voucher generation with Accounts v2 or Customers v1.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-boleto-set-up-subscription-2026-12-29.md",
+    "raw_sha256": "bdcdbe5fe91ca0bc69cf48dbef1f68877928b8c37c6b1df57a5422b41add19bb",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3752",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the collection choices, customer prerequisites, billing defaults and voucher timing. The chapter and standalone answers accurately distinguish the expanded Accounts v2 general availability statement from the changed preview examples and preserve the preview version requirement. The pricing and refund cautions are appropriately limited. All three quotes match their specified lines, the dated locators support the comparison, and the reciprocal route identifies the correct subscription guide and heading. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3752-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:40:29+00:00",
+    "job": "S3752",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "1a604225351f0ee34b195deb5e6096fc8b09389827dd0a1b1101e046ee9b342a",
+    "deadline": 165,
+    "bytes": 81461,
+    "thread_sha256": "56b9f5665b817319c8e5b02535eeb132952ace68b421dc055615b5a31682c43f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27863,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 162,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:40:43+00:00",
+    "elapsed": 13.469871083972976,
+    "answer": "96fcd89cd36d54b39913dbbe6140c6274463af4499e94a04930fbccf48479489"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:40:29+00:00",
+    "job": "S3752",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "1a604225351f0ee34b195deb5e6096fc8b09389827dd0a1b1101e046ee9b342a",
+    "deadline": 165,
+    "bytes": 81461,
+    "thread_sha256": "56b9f5665b817319c8e5b02535eeb132952ace68b421dc055615b5a31682c43f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27863,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 162,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:40:43+00:00",
+    "elapsed": 13.469871083972976,
+    "answer": "96fcd89cd36d54b39913dbbe6140c6274463af4499e94a04930fbccf48479489"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "Your customer already chose to pay for their invoices or subscriptions using boletos."
+      },
+      {
+        "line": 24,
+        "text": "Your customer has Boleto set up as their default payment method."
+      },
+      {
+        "line": 79,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      }
+    ],
+    "summary": "Stripe documents how to bill subscriptions with Boleto in Brazil. With `charge_automatically`, Stripe emails a voucher each cycle and the customer still has to pay it.",
+    "details": "- Enable Boleto and the Stripe-hosted confirmation link before integration. With `send_invoice`, the customer reenters their full name, address and tax ID each period. The invoice requires a due date. Voucher expiration defaults to three days and can fall before or after that date (2026-12-29 lines 11–25).\n- Choose `charge_automatically` when the customer has already chosen Boleto and your business has their full name, address and tax ID. Attach the Boleto PaymentMethod and set it as the billing default. Use `customer_account` and `configuration.customer.billing.default_payment_method` for customer-configured Accounts v2, or `customer` and `invoice_settings.default_payment_method` for Customers v1. The invoice has no due date. The customer must pay each voucher (2026-12-29 lines 23–25, 75, 152–217).\n- The subscription examples use a recurring price. The generic USD price example omits a recurring interval and does not establish USD support for Boleto. The generic cancellation menu likewise does not establish Boleto refund support (2026-12-29 lines 258–276, 308, 332–382).",
+    "change": "On 2026-11-07, Stripe described Accounts v2 as generally available for Connect users and in public preview for others. The account examples used `2026-10-28.preview` (lines 81–85, 102, 133, 203). On 2026-12-29, Stripe also listed Global Payouts under general availability and showed `2026-12-16.preview` (lines 77–81, 98, 129, 199). Preview users still need to specify a preview version. The collection choices and subscription request parameters remain unchanged (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382).",
+    "locator": "2026-12-29 lines 11–25 cover enablement and collection, 71–109 and 152–217 cover Accounts v2 access and payment method setup, 258–276 cover pricing, 300–320 cover cancellation, and 322–433 cover subscriptions, Checkout and schedules.",
+    "caption": "Stripe’s December 2026 Boleto subscription guide covers emailed invoices and automatic voucher generation with Accounts v2 or Customers v1.",
+    "definition": "",
+    "answers": [
+      "Stripe’s 2026-12-29 guide supports recurring Boleto billing in Brazil. Enable Boleto and the Stripe-hosted confirmation link first. Choose `send_invoice` when customer details are missing or the customer has no preferred method. The customer supplies their full name, address and tax ID each period. Choose `charge_automatically` when the customer has already chosen Boleto and your business has their full name, address and tax ID. Attach the Boleto PaymentMethod and set it as the customer’s billing default. Stripe emails a voucher each cycle, and the customer must still pay it. Voucher expiration defaults to three days, independently of any invoice due date (lines 9–25, especially 23–24, 71–75, 152–217, 384–386).",
+      "The 2026-11-07 guide listed Connect users under Accounts v2 general availability and showed `2026-10-28.preview` in account requests (lines 81–85, 102, 133, 203). The 2026-12-29 guide adds Global Payouts to the general availability statement and shows `2026-12-16.preview` (lines 77–81, 98, 129, 199). Check which access category applies before following the preview enrollment instructions. Other Stripe users remain in public preview and must specify a preview version. The sample header change establishes no mandatory migration. Both captures retain the same Boleto collection choices and subscription parameters (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:39:56+00:00",
+    "job": "S3752",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "24becec6fa9800ba5c23b6396176e9645f9e02ee72e7ea053caffcc0b94384bb",
+    "deadline": 165,
+    "bytes": 79619,
+    "thread_sha256": "fed9c387639822cc09ec4da1a81f686e1a162f64181deea27709fe47b00bd7ee",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27222,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1025,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:40:29+00:00",
+    "elapsed": 33.67270512506366,
+    "answer": "b61073ddaa32aca32c952cd47da230fc6d5e0a75e79b2449d0f4da8a7917c1a4"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:39:56+00:00",
+    "job": "S3752",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "24becec6fa9800ba5c23b6396176e9645f9e02ee72e7ea053caffcc0b94384bb",
+    "deadline": 165,
+    "bytes": 79619,
+    "thread_sha256": "fed9c387639822cc09ec4da1a81f686e1a162f64181deea27709fe47b00bd7ee",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27222,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1025,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:40:29+00:00",
+    "elapsed": 33.67270512506366,
+    "answer": "b61073ddaa32aca32c952cd47da230fc6d5e0a75e79b2449d0f4da8a7917c1a4"
+  },
+  "source/approved.json": {
+    "job": "S3752",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3752",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe: Use Boleto with Subscriptions\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/boleto/set-up-subscription\"\nraw_files:\n  - \"stripe-payments-boleto-set-up-subscription-2026-12-29.md\"\n  - \"stripe-payments-boleto-set-up-subscription-2026-11-07.md\"\n  - \"stripe-boleto-subscription-2025.md\"\ntags: [stripe, vouchers, boleto, brazil, brl, subscriptions, recurring, send-invoice, charge-automatically, tax-id]\n---\n\n## December 29, 2026 · Use Boleto with subscriptions\n\nStripe documents how to bill subscriptions with Boleto in Brazil. With `charge_automatically`, Stripe emails a voucher each cycle and the customer still has to pay it.\n\n- Enable Boleto and the Stripe-hosted confirmation link before integration. With `send_invoice`, the customer reenters their full name, address and tax ID each period. The invoice requires a due date. Voucher expiration defaults to three days and can fall before or after that date (2026-12-29 lines 11–25).\n- Choose `charge_automatically` when the customer has already chosen Boleto and your business has their full name, address and tax ID. Attach the Boleto PaymentMethod and set it as the billing default. Use `customer_account` and `configuration.customer.billing.default_payment_method` for customer-configured Accounts v2, or `customer` and `invoice_settings.default_payment_method` for Customers v1. The invoice has no due date. The customer must pay each voucher (2026-12-29 lines 23–25, 75, 152–217).\n- The subscription examples use a recurring price. The generic USD price example omits a recurring interval and does not establish USD support for Boleto. The generic cancellation menu likewise does not establish Boleto refund support (2026-12-29 lines 258–276, 308, 332–382).\n\nOn 2026-11-07, Stripe described Accounts v2 as generally available for Connect users and in public preview for others. The account examples used `2026-10-28.preview` (lines 81–85, 102, 133, 203). On 2026-12-29, Stripe also listed Global Payouts under general availability and showed `2026-12-16.preview` (lines 77–81, 98, 129, 199). Preview users still need to specify a preview version. The collection choices and subscription request parameters remain unchanged (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382).\n\nEvidence — [[raw/stripe-payments-boleto-set-up-subscription-2026-12-29|Use Boleto with subscriptions, December 29]] · 2026-12-29 lines 11–25 cover enablement and collection, 71–109 and 152–217 cover Accounts v2 access and payment method setup, 258–276 cover pricing, 300–320 cover cancellation, and 322–433 cover subscriptions, Checkout and schedules.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe]] documents Boleto subscription billing through `send_invoice` and `charge_automatically`. Boleto is a voucher the customer pays separately; the automatic collection label describes voucher generation and email, not automatic cash debit or settled payment. This guide now gives both customer-configured Accounts v2 and Customers v1 examples. See [[stripe-vouchers]] for the method overview.\n\n## Key takeaways\n\n- **Enablement:** Turn on Boleto in Payment methods settings and the Stripe-hosted link for payments requiring confirmation in Subscriptions and emails settings before integration. Voucher expiration delay is configurable. [November raw lines 9-15]\n- **`send_invoice`:** For a customer without a saved preferred method or full Boleto details, email an invoice with a due date. The customer enters full name, address and tax ID for each invoice or subscription period; this path does not use their default payment method. Stripe creates the voucher after those details are entered. Its expiration, default three days, can fall before or after the invoice due date. [November raw lines 17-29]\n- **`charge_automatically`:** Create a Boleto PaymentMethod with `boleto.tax_id` and billing name, email and Brazilian address, attach it to the represented customer, and set it as the billing default. Stripe creates and emails a Boleto voucher each period. The invoice has no due date in this path; voucher expiration remains separate. The customer still has to pay the voucher. [November raw lines 23-29, 156-220; [[source-stripe-boleto-invoices]]]\n- **Customer identity:** The older May capture recommended Accounts v2 but showed only Customer v1 procedures. The November capture specifies `configuration.customer: {}` on a v2 Account and `customer_account` for its PaymentMethod attachment, subscription and Checkout examples; the v1 route uses a Customer ID and `customer`. For a v2 Account, set `configuration.customer.billing.default_payment_method`; for v1, set `invoice_settings.default_payment_method`. Keep the identity path consistent. [May raw lines 8-14, 98-188; November raw lines 81-220, 336-416]\n- **Version boundary:** Stripe describes Accounts v2 as generally available for Connect users and in public preview for others. Preview users must specify a preview version; the November v2 cURL examples show `Stripe-Version: 2026-10-28.preview` and a Dashboard preview enrollment step. These examples do not establish this account's eligibility or currently deployed version. Secret-key API calls belong on the server. [November raw lines 75-113, 128-144]\n\n## Subscription paths and state\n\n- Create a recurring product/price before an API subscription; the examples use a `RECURRING_PRICE_ID`. **Example currency warning:** the November 2026 generic price-creation snippet sets `currency=usd` and omits a recurring interval; its schedule illustration also says 10 USD per month plus a 20 USD one-time item. The separate May Boleto method capture specifies BRL presentment. These generic USD examples do not establish a valid Boleto subscription price; use a Boleto-compatible BRL recurring price and check the actual account/payment-method configuration. [November raw lines 262-276, 336-416, 420-435; `raw/stripe-boleto-2025.md:26-32`] The API examples for both identities set `payment_behavior=default_incomplete`. The invoice route sets `collection_method=send_invoice` and `days_until_due=3`; the default-method route sets `collection_method=charge_automatically` and `off_session=true`. These request parameters do not establish a paid voucher or active subscription. [November raw lines 223-280, 326-386]\n- Checkout Sessions examples use `mode=subscription`, the recurring price, the matching `customer_account` or `customer`, and `payment_method_options[boleto][expires_after_days]=3`. A configured `success_url` is a return destination, not proof of cash payment. Stripe says it emails the previously generated Boleto each subscription cycle. [November raw lines 388-416]\n- Subscription schedules can begin in the future or end on a date. A phase's `add_invoice_items` can add a one-time amount: items in future phases are generated when those phases begin, while current-phase items are generated immediately. The November example notes substituting `customer_account` for `customer` for a customer-configured Account. [November raw lines 418-437]\n- Dashboard create/edit/cancel/pause steps are generic subscription UI. Its refund-last-payment menu option is **not** evidence that Boleto refunds are supported: the Boleto method source says no Boleto refunds. [November raw lines 288-324; [[source-stripe-boleto]]]\n\n## Dated example difference\n\nThe May 2026 `send_invoice` Node example explicitly set `payment_settings.payment_method_types: [\"card\", \"boleto\"]`. The November 2026 Accounts v2 and Customers v1 cURL `send_invoice` examples omit that field. Keep both examples dated; omission does not prove the setting is invalid, unnecessary, or removed, nor establish the account's default allowed methods. The Node-to-cURL conversion, changed sample identities/timestamps, numbering and related links are example or presentation changes. [May raw lines 310-329; November raw lines 336-358; collection diff lines 1-715]\n\n## Related\n\n- [[stripe-vouchers]] — voucher method overview and billing distinction\n- [[source-stripe-boleto]] — method restrictions, including no refunds\n- [[source-stripe-boleto-invoices]] — invoice collection and active voucher payment\n\n## Raw Sources\n\n- [[raw/stripe-payments-boleto-set-up-subscription-2026-12-29|December 29, 2026 · Use Boleto with subscriptions]]\n\n- [[raw/stripe-payments-boleto-set-up-subscription-2026-11-07|2026-11-07 full Boleto subscription guide]] — current captured page, 441 lines\n- [[raw/stripe-boleto-subscription-2025|2026-05-07 Boleto subscription guide]] — earlier captured page, 417 lines; preserves the Customer v1 Node examples and explicit card/Boleto method list\n",
+      "quotes": [
+        {
+          "text": "Your customer already chose to pay for their invoices or subscriptions using boletos.",
+          "location": "L23"
+        },
+        {
+          "text": "Your customer has Boleto set up as their default payment method.",
+          "location": "L24"
+        },
+        {
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+          "location": "L79"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3752-route",
+            "target_path": "wiki/concepts/stripe-vouchers.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-boleto-subscription#December 29, 2026 · Use Boleto with subscriptions|Use Boleto with subscriptions]] — Stripe’s December 2026 Boleto subscription guide covers emailed invoices and automatic voucher generation with Accounts v2 or Customers v1.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-boleto-set-up-subscription-2026-12-29.md",
+      "raw_sha256": "bdcdbe5fe91ca0bc69cf48dbef1f68877928b8c37c6b1df57a5422b41add19bb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 23,
+          "text": "Your customer already chose to pay for their invoices or subscriptions using boletos."
+        },
+        {
+          "line": 24,
+          "text": "Your customer has Boleto set up as their default payment method."
+        },
+        {
+          "line": 79,
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+        }
+      ],
+      "summary": "Stripe documents how to bill subscriptions with Boleto in Brazil. With `charge_automatically`, Stripe emails a voucher each cycle and the customer still has to pay it.",
+      "details": "- Enable Boleto and the Stripe-hosted confirmation link before integration. With `send_invoice`, the customer reenters their full name, address and tax ID each period. The invoice requires a due date. Voucher expiration defaults to three days and can fall before or after that date (2026-12-29 lines 11–25).\n- Choose `charge_automatically` when the customer has already chosen Boleto and your business has their full name, address and tax ID. Attach the Boleto PaymentMethod and set it as the billing default. Use `customer_account` and `configuration.customer.billing.default_payment_method` for customer-configured Accounts v2, or `customer` and `invoice_settings.default_payment_method` for Customers v1. The invoice has no due date. The customer must pay each voucher (2026-12-29 lines 23–25, 75, 152–217).\n- The subscription examples use a recurring price. The generic USD price example omits a recurring interval and does not establish USD support for Boleto. The generic cancellation menu likewise does not establish Boleto refund support (2026-12-29 lines 258–276, 308, 332–382).",
+      "change": "On 2026-11-07, Stripe described Accounts v2 as generally available for Connect users and in public preview for others. The account examples used `2026-10-28.preview` (lines 81–85, 102, 133, 203). On 2026-12-29, Stripe also listed Global Payouts under general availability and showed `2026-12-16.preview` (lines 77–81, 98, 129, 199). Preview users still need to specify a preview version. The collection choices and subscription request parameters remain unchanged (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382).",
+      "locator": "2026-12-29 lines 11–25 cover enablement and collection, 71–109 and 152–217 cover Accounts v2 access and payment method setup, 258–276 cover pricing, 300–320 cover cancellation, and 322–433 cover subscriptions, Checkout and schedules.",
+      "caption": "Stripe’s December 2026 Boleto subscription guide covers emailed invoices and automatic voucher generation with Accounts v2 or Customers v1.",
+      "definition": "",
+      "answers": [
+        "Stripe’s 2026-12-29 guide supports recurring Boleto billing in Brazil. Enable Boleto and the Stripe-hosted confirmation link first. Choose `send_invoice` when customer details are missing or the customer has no preferred method. The customer supplies their full name, address and tax ID each period. Choose `charge_automatically` when the customer has already chosen Boleto and your business has their full name, address and tax ID. Attach the Boleto PaymentMethod and set it as the customer’s billing default. Stripe emails a voucher each cycle, and the customer must still pay it. Voucher expiration defaults to three days, independently of any invoice due date (lines 9–25, especially 23–24, 71–75, 152–217, 384–386).",
+        "The 2026-11-07 guide listed Connect users under Accounts v2 general availability and showed `2026-10-28.preview` in account requests (lines 81–85, 102, 133, 203). The 2026-12-29 guide adds Global Payouts to the general availability statement and shows `2026-12-16.preview` (lines 77–81, 98, 129, 199). Check which access category applies before following the preview enrollment instructions. Other Stripe users remain in public preview and must specify a preview version. The sample header change establishes no mandatory migration. Both captures retain the same Boleto collection choices and subscription parameters (2026-11-07 lines 17–29, 326–386 and 2026-12-29 lines 17–25, 322–382)."
+      ]
+    },
+    "review": {
+      "job_id": "S3752",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the collection choices, customer prerequisites, billing defaults and voucher timing. The chapter and standalone answers accurately distinguish the expanded Accounts v2 general availability statement from the changed preview examples and preserve the preview version requirement. The pricing and refund cautions are appropriately limited. All three quotes match their specified lines, the dated locators support the comparison, and the reciprocal route identifies the correct subscription guide and heading. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3752-route"
+      ]
+    },
+    "review_sha256": "96fcd89cd36d54b39913dbbe6140c6274463af4499e94a04930fbccf48479489",
+    "worker_sha256": "b61073ddaa32aca32c952cd47da230fc6d5e0a75e79b2449d0f4da8a7917c1a4",
+    "baseline": "1d709ef084623a61680b56b39a644abb57e707905c6b3e3e9ac272c5cb8eb4ed"
+  }
+}

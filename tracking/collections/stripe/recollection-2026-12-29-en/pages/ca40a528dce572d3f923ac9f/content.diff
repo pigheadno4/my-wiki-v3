@@ -1,0 +1,140 @@
+--- raw/stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-moving-money-into-inbound-transfers-2026-12-29.md
+@@ -17,7 +17,7 @@
+ Use `POST /v1/treasury/inbound_transfers` to create an `InboundTransfer` object, which represents pull-based transfers from an external account that you own into your financial account. In other words, you create an `InboundTransfer` to move funds into your financial account by debiting your external US bank account. You must include the following parameters with your request:
+ 
+ - `amount`: The amount in cents to be transferred into the financial account.
+-- `currency`: Three-letter ISO currency code (`usd` is currently the only supported value).
++- `currency`: Three-letter ISO currency code (`usd` is the only supported value).
+ - `financial_account`: The ID of the financial account receiving the transfer.
+ - `origin_payment_method`: The source of funds for the inbound transfer. You must first set up the account-attached payment method for inbound flows and verify the bank account using a [SetupIntent](https://docs.stripe.com/api/setup_intents.md). Alternatively, you can use an existing [BankAccount](https://docs.stripe.com/api/customer_bank_accounts.md) previously set up as a verified [ExternalAccount](https://docs.stripe.com/api/external_accounts.md). Whether you use a payment method or a bank account, you need the [account owner’s permission](https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/working-with-bankaccount-objects.md) to debit the funds from the account.
+ 
+@@ -48,9 +48,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/inbound_transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "origin_payment_method={{PAYMENTMETHOD_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "origin_payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d amount=20000 \
+   -d currency=usd \
+   -d "description=Funds for repair" \
+@@ -163,7 +163,7 @@
+   // set to True, and a ReceivedDebit is added to the linked_flows hash
+   "returned": "{{Boolean}}",
+   "linked_flows": {
+-    "return": nil | "{{RETURN_ID}}", // Expandable
++    "received_debit": null | "{{RECEIVED_DEBIT_ID}}",
+   },
+   "metadata": {},
+ }
+@@ -174,8 +174,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/inbound_transfers/{{INBOUND_TRANSFER_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "expand[]=financial_account"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "expand[]=transaction"
+ ```
+ 
+ If successful, the response returns the `InboundTransfer` object with the expanded information.
+@@ -229,33 +229,24 @@
+     },
+     "transaction": {
+         "id": "{{TRANSACTION_ID}}",
+-        "object": "transaction",
++        "object": "treasury.transaction",
+         "amount": 20000,
+         "balance_impact": {
+-            "cash": {
+-                "available": 20000,
+-                "inbound_pending": 0,
+-                "outbound_pending": 0
+-            },
+-            "credit": null,
+-            "current": 20000,
+-            "type": "cash"
++            "cash": 20000,
++            "inbound_pending": 0,
++            "outbound_pending": 0
+         },
+         "created": 1648071304,
+         "currency": "usd",
+         "description": "Created from ...",
+         "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+-        "financial_account_type": "treasury",
+         "flow": "{{INBOUND_TRANSFER_ID}}",
+         "flow_type": "inbound_transfer",
+         "livemode": false,
+         "status": "posted",
+         "status_transitions": {
+             "posted_at": 1648071304,
+-            "voided_at": null
+-        },
+-        "treasury": {
+-            "regulatory_receipt_url": "https://payments.stripe.com/treasury/receipt/{{TRANSACTION_ID}}"
++            "void_at": null
+         }
+     }
+ }
+@@ -281,8 +272,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/inbound_transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d status=succeeded
+ ```
+ 
+@@ -295,7 +286,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/financial_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "supported_currencies[]=usd" \
+   -d "inbound_transfers[ach][requested]=true" \
+   -d "inbound_transfers[ach][platform_review][requested]=true"
+@@ -304,9 +295,9 @@
+ Below is an example of setting this feature on an existing financial account.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/fa_xxx/features \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/features \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "supported_currencies[]=usd" \
+   -d "inbound_transfers[ach][requested]=true" \
+   -d "inbound_transfers[ach][platform_review][requested]=true"
+@@ -319,17 +310,17 @@
+ Below is an example of calling the `confirm` endpoint without an availability delay.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/treasury/inbound_transfers/ibt_xxx/confirm \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++curl -X POST https://api.stripe.com/v1/treasury/inbound_transfers/{{INBOUND_TRANSFER_ID}}/confirm \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ Below is an example of calling the `confirm` endpoint with an availability delay.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/inbound_transfers/ibt_xxx/confirm \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/treasury/inbound_transfers/{{INBOUND_TRANSFER_ID}}/confirm \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d funds_availability_delay=432000
+ ```
+ 

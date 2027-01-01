@@ -1,0 +1,42 @@
+---
+title: "Stripe — Create a Connect Account with Accounts v1"
+type: source
+date_ingested: 2026-11-29
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/accounts/create"
+raw_files:
+  - "stripe-api-accounts-create-2026-11-07.md"
+tags: [stripe, connect, connected-accounts, accounts-v1, onboarding, account-controller]
+---
+
+## Summary
+
+Stripe's November 7, 2026 reference describes a registered Connect platform creating a connected account via `POST /v1/accounts`. It supports prefilling account information the platform already collected. The guide says Connect Onboarding skips the prefilled information. The request example uses `Stripe-Version: 2026-10-28.endive`, an Express Dashboard, and application responsibility for fees and payment losses (raw lines 5–21).
+
+## Controller, capabilities, and field update restrictions
+
+Stripe marks the older `type` parameter deprecated. `controller` configures Dashboard access, fee responsibility, loss liability, and requirements collection. The `capabilities` parameter is required when the controller Dashboard type is `none`, including Custom accounts. A requested capability remains inactive until its requirements are provided and Stripe verifies them. Individual capabilities on an account can be in different states (raw lines 202–211 and 247–252).
+
+After creating an Account Link or Account Session, `business_type`, `company`, `external_account`, and `individual` can be updated only when `controller.requirement_collection=application`. The `tos_acceptance` entry separately limits updates to application-collected accounts (raw lines 192–193, 207–208, 227–236 and 244–245). See [[source-stripe-api-account-links-create]] and [[source-stripe-api-account-sessions]] for those onboarding interfaces.
+
+The reference describes `external_account` as an instrument for payouts and excludes top-ups. By default, supplying it through this parameter sets the default instrument for its currency and deletes the old default if one exists. Stripe points to separate bank-account or card creation operations to add an instrument without replacing the existing default (raw lines 227–230).
+
+## Response
+
+Success returns an `Account` object. The Express example has `charges_enabled: false`, `payouts_enabled: false`, and `requirements.disabled_reason: requirements.past_due`. Those example fields distinguish account creation from readiness to charge or receive payouts (raw lines 24–62, 88–103 and 254–256).
+
+## Related Pages
+
+- [[stripe]]
+- [[source-stripe-api-accounts]] — Accounts v1 overview and the dated v2 recommendation
+- [Prefill account information](https://docs.stripe.com/connect/marketplace/tasks/create.md#prefill-account-information)
+
+## Related raw API references
+
+- [[raw/stripe-api-accounts-object-2026-11-07|Accounts v1 object reference]]
+- [[raw/stripe-api-accounts-update-2026-11-07|Update an account]]
+- [[raw/stripe-api-v2-core-accounts-2026-11-07|Accounts v2 API family]]
+
+## Raw Sources
+
+- [[raw/stripe-api-accounts-create-2026-11-07|Create an account API reference, captured 2026-11-07]]

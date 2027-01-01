@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4843",
+    "stage": "source",
+    "raw_sha256": "f79519f3b16118215f9f97581e10d2ee85e37102c7eebaa377f5e7503b8a18cc",
+    "result_sha256": "2b48b0e3c0f369735db28df13bbf29670d7518a806726f0e133dd520b1bd7eb0",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4843",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-moving-money-out-of-outbound-transfers.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29.md",
+    "raw_sha256": "f79519f3b16118215f9f97581e10d2ee85e37102c7eebaa377f5e7503b8a18cc",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "c956196add3ebef93dcf89c0e7e7d876b8ab71aecb31380d069bd082f4dc157d",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4843",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Treasury for platforms v2 outbound transfers between same-owner accounts\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Transfer money between same-owner accounts\n\nStripe’s December 29, 2026 Treasury for platforms v2 guide lists `bank_accounts.fedwire` as the US USD private-preview wire recipient capability. The `OutboundTransfer` request still sets `delivery_options.bank_account` to `wire`.\n\n- Use `OutboundTransfer` for a financial account’s transfer to another financial account or external bank account under the same ownership. Use `OutboundPayment` between different owners’ financial accounts. Omit `Stripe-Context` when both financial accounts belong to the platform (L5–L11, L42–L65).\n- Outbound transfers require a `FinancialAddress`. For a connected account’s own bank account, also create a `PayoutMethod`. Initiate GB Confirmation of Payee and acknowledge if needed. The intra-EU private preview requires Verification of Payee and acknowledgement of a partial match or mismatch (L68–L74, L164–L213, L343–L408).\n- In the US USD private preview, add the bank account through a recipient `OutboundSetupIntent`. A Fedwire routing number is optional for wire support. Stripe describes automatic routing between FedWire and CHIPS (L31–L40, L242–L252, L410–L412, L469).\n\n> [!warning] Contradiction\n> The USD table estimates one business day for wire arrival, while the wire instructions describe typical same-business-day completion (L39, L440–L442). Neither guarantees delivery. The UK and EU examples include credentials on `pending` addresses with `livemode=false`. The provisioning instructions say to retrieve and share credentials to receive funds when the address becomes `active` (L112–L162).\n\nOn November 7, 2026, the US USD private-preview table listed `bank_accounts.wire` and the wire example used `2026-10-28.preview` (L31–L39, L440–L464). On December 29, 2026, the table listed `bank_accounts.fedwire` and the example used `2026-12-16.preview` (L31–L39, L440–L464). Both examples set `delivery_options.bank_account` to `wire`. Both captures retained optional Fedwire routing details, automatic FedWire or CHIPS routing and the differing timing estimates (L39, L242–L252, L442–L469 in each). The financial address example retained `2026-06-24.preview` (L76–L85 in each). The captures do not establish a runtime migration requirement.\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29|Transfer money between same-owner accounts, December 29]] · L31–L40 for USD recipient capabilities and arrival estimates, L215–L252 for US bank setup, L410–L469 for ACH and wire requests and routing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms guide documented Money Management v2 `OutboundTransfer` for moving funds from a financial account to another financial account or external bank account owned by the same entity. It directed transfers between financial accounts with different owners to `OutboundPayment` (L5–L11).\n\n## Key takeaways and detail locators\n\n- For transfers between financial accounts, the guide showed connected-account context and instructed platforms to omit `Stripe-Context` when both accounts belonged to the platform. The GBP, EUR and USD tables estimated immediate arrival for internal transfers (L13–L44). The transfer example used `2026-10-28.preview` (L46–L65).\n- Outbound transfers required a `FinancialAddress`. Transfers to a connected account’s own bank account also required a `PayoutMethod`. The financial address example used `2026-06-24.preview`, with the address type selected according to the financial account’s country (L68–L87, L164–L168).\n- The guide described financial addresses as initially `pending` while Stripe provisioned bank details. It instructed users to retrieve and share credentials to receive funds when the address became `active` (L162).\n\n> [!warning] Contradiction\n> The UK and EU example responses included credentials while the addresses were `pending` with `livemode=false` (L112–L160). Despite the presence of credentials, these examples did not establish readiness to receive funds or live availability. The provisioning instructions identified `active` as the point to retrieve and share credentials (L162).\n\n- For GBP, the guide estimated immediate arrival through UK Faster Payments with `bank_accounts.local`. It instructed users to initiate Confirmation of Payee when creating the GB bank account, check its status and acknowledge if needed (L13–L20, L170–L213, L317–L341).\n- The EUR and intra-EU private preview listed AT, BE, BG, HR, CY, EE, FI, FR, DE, GR, IE, IT, LV, LT, LU, MT, NL, PT, SK, SI and ES. The guide estimated one business day for SEPA transfers from a connected account’s financial account to its own Eurozone bank account with `bank_accounts.local` (L22–L29, L343–L345).\n- The intra-EU flow required Verification of Payee through Recipient Verifications and acknowledgement of a partial match or mismatch. The `2026-10-28.preview` examples showed verification details and expiration, then passed the verification ID in the transfer request (L343–L408).\n- The guide described `OutboundSetupIntent` for bank payout method setup in more than 50 countries. Its GB example used `usage_intent=payment` and `livemode=false`. The payout method showed `requires_action` for payments and `eligible` for transfers. This example did not establish live transfer eligibility or extend the regional previews (L254–L310).\n- The USD private preview was limited to the US. The guide instructed users to add the US bank account through a recipient `OutboundSetupIntent`. ACH used `bank_accounts.local` with an estimated two to three business days. The table listed immediate instant delivery with `card`, but the USD transfer instructions covered only ACH and wire (L31–L40, L410–L469).\n- US bank account setup allowed an optional Fedwire routing number. Wire used `bank_accounts.wire`, and the transfer example set `delivery_options.bank_account` to `wire`. Stripe described automatic routing between FedWire and CHIPS (L39, L215–L252, L440–L469).\n\n> [!warning] Contradiction\n> The USD table estimated wire arrival in one business day (L39), while the wire instructions described typical completion on the same business day (L440–L442). Neither estimate guaranteed delivery.\n\n- The webhook list named `created`, `posted`, `returned`, `updated`, `failed` and `canceled` events without defining a complete transfer lifecycle or return window (L471–L480).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29|December 29, 2026 · Transfer money between same-owner accounts]]\n\n- [[raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-11-07|treasury/connect/moving-money/out-of/outbound-transfers · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "| Wire | `bank_accounts.fedwire` | Typically 1 business day |",
+        "location": "L39"
+      },
+      {
+        "text": "Outbound transfers require a financial address.",
+        "location": "L164"
+      },
+      {
+        "text": "\"bank_account\": \"wire\"",
+        "location": "L463"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4843-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-out-of-outbound-transfers#December 29, 2026 · Transfer money between same-owner accounts|Transfer money between same-owner accounts]] — December 2026 Stripe Treasury for platforms v2 guide to same-owner outbound transfers, regional payee checks and US private-preview wire capability and delivery settings.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29.md",
+    "raw_sha256": "f79519f3b16118215f9f97581e10d2ee85e37102c7eebaa377f5e7503b8a18cc",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4843",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The US USD private-preview wire capability changed from `bank_accounts.wire` to `bank_accounts.fedwire`, while the example retained `delivery_options.bank_account=wire`. The comparison accurately distinguishes example versions, optional routing details and differing timing estimates without inferring a mandatory migration or live rollout. Ownership, platform context, bank setup, regional payee checks and the pending-address warning are correctly scoped. All three quotes match their current locators. The reciprocal link targets the correct dated heading in the existing concept. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4843-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:01:52+00:00",
+    "job": "S4843",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2d3a2a756d5910ad3b82817e5b92dacfa97b17278730f0f93524f5e1d7caf4db",
+    "deadline": 165,
+    "bytes": 71537,
+    "thread_sha256": "13b298198691866f385718fdb4d1a662b3500d6beb18191e6fa92c7bd8ad578e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26647,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 192,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:11+00:00",
+    "elapsed": 19.529512207955122,
+    "answer": "d178d8d77fcf86b7df65e0bae880f4b85c13cdaf82ffbd7810ba6cc7d1cc311b"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:01:52+00:00",
+    "job": "S4843",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2d3a2a756d5910ad3b82817e5b92dacfa97b17278730f0f93524f5e1d7caf4db",
+    "deadline": 165,
+    "bytes": 71537,
+    "thread_sha256": "13b298198691866f385718fdb4d1a662b3500d6beb18191e6fa92c7bd8ad578e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26647,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 192,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:11+00:00",
+    "elapsed": 19.529512207955122,
+    "answer": "d178d8d77fcf86b7df65e0bae880f4b85c13cdaf82ffbd7810ba6cc7d1cc311b"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 39,
+        "text": "| Wire | `bank_accounts.fedwire` | Typically 1 business day |"
+      },
+      {
+        "line": 164,
+        "text": "Outbound transfers require a financial address."
+      },
+      {
+        "line": 463,
+        "text": "\"bank_account\": \"wire\""
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 Treasury for platforms v2 guide lists `bank_accounts.fedwire` as the US USD private-preview wire recipient capability. The `OutboundTransfer` request still sets `delivery_options.bank_account` to `wire`.",
+    "details": "- Use `OutboundTransfer` for a financial account’s transfer to another financial account or external bank account under the same ownership. Use `OutboundPayment` between different owners’ financial accounts. Omit `Stripe-Context` when both financial accounts belong to the platform (L5–L11, L42–L65).\n- Outbound transfers require a `FinancialAddress`. For a connected account’s own bank account, also create a `PayoutMethod`. Initiate GB Confirmation of Payee and acknowledge if needed. The intra-EU private preview requires Verification of Payee and acknowledgement of a partial match or mismatch (L68–L74, L164–L213, L343–L408).\n- In the US USD private preview, add the bank account through a recipient `OutboundSetupIntent`. A Fedwire routing number is optional for wire support. Stripe describes automatic routing between FedWire and CHIPS (L31–L40, L242–L252, L410–L412, L469).\n\n> [!warning] Contradiction\n> The USD table estimates one business day for wire arrival, while the wire instructions describe typical same-business-day completion (L39, L440–L442). Neither guarantees delivery. The UK and EU examples include credentials on `pending` addresses with `livemode=false`. The provisioning instructions say to retrieve and share credentials to receive funds when the address becomes `active` (L112–L162).",
+    "change": "On November 7, 2026, the US USD private-preview table listed `bank_accounts.wire` and the wire example used `2026-10-28.preview` (L31–L39, L440–L464). On December 29, 2026, the table listed `bank_accounts.fedwire` and the example used `2026-12-16.preview` (L31–L39, L440–L464). Both examples set `delivery_options.bank_account` to `wire`. Both captures retained optional Fedwire routing details, automatic FedWire or CHIPS routing and the differing timing estimates (L39, L242–L252, L442–L469 in each). The financial address example retained `2026-06-24.preview` (L76–L85 in each). The captures do not establish a runtime migration requirement.",
+    "locator": "L31–L40 for USD recipient capabilities and arrival estimates, L215–L252 for US bank setup, L410–L469 for ACH and wire requests and routing.",
+    "caption": "December 2026 Stripe Treasury for platforms v2 guide to same-owner outbound transfers, regional payee checks and US private-preview wire capability and delivery settings.",
+    "definition": "",
+    "answers": [
+      "Use Stripe v2 `OutboundTransfer` to move funds from a financial account to another financial account or external bank account owned by the same entity. For different owners’ financial accounts, use `OutboundPayment`. Omit `Stripe-Context` for two platform-owned financial accounts (December 29, 2026, L5–L11, L42–L65). A financial address is required, plus a payout method for a connected account’s own bank account (L68–L74, L164–L168). For GBP Faster Payments, initiate GB Confirmation of Payee and acknowledge if needed. For the listed EUR private-preview markets, perform intra-EU Verification of Payee and acknowledge partial matches or mismatches before transferring (L13–L29, L170–L213, L343–L408). In the US USD private preview, add the bank account through a recipient `OutboundSetupIntent`. ACH uses `bank_accounts.local` and typically takes 2–3 business days. Wire lists `bank_accounts.fedwire`, with `delivery_options.bank_account` set to `wire` in the `2026-12-16.preview` example. The table estimates one business day for wire arrival, while the instructions describe typical same-business-day completion (L31–L40, L410–L469).",
+      "Stripe’s November 7, 2026 US USD private-preview table listed `bank_accounts.wire` and its wire transfer example used `2026-10-28.preview` (L31–L39, L440–L464). On December 29, 2026, the table listed `bank_accounts.fedwire` and the example used `2026-12-16.preview` (L31–L39, L440–L464). Both captures kept `delivery_options.bank_account` set to `wire`, made the Fedwire routing number optional and described automatic FedWire or CHIPS routing. Both estimated one business day in the table and typical same-business-day completion in the instructions (L39, L242–L252, L440–L469 in each). The documented capability changed, but the captures establish no mandatory API migration or live rollout."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:01:15+00:00",
+    "job": "S4843",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4152a42aeb75c3f0945e458a0a9bc5964adb40eaa9a24d69b48b472dc594ccd9",
+    "deadline": 165,
+    "bytes": 64944,
+    "thread_sha256": "e30017591510d505ce581d33a0ceaec095195df7a32708bbf213333dc01f4906",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24879,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1120,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:01:52+00:00",
+    "elapsed": 36.399461874971166,
+    "answer": "15e474f93a66360003983eb3987422e97d5c3cd463812716d770693731a26a7f"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:01:15+00:00",
+    "job": "S4843",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4152a42aeb75c3f0945e458a0a9bc5964adb40eaa9a24d69b48b472dc594ccd9",
+    "deadline": 165,
+    "bytes": 64944,
+    "thread_sha256": "e30017591510d505ce581d33a0ceaec095195df7a32708bbf213333dc01f4906",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24879,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1120,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:01:52+00:00",
+    "elapsed": 36.399461874971166,
+    "answer": "15e474f93a66360003983eb3987422e97d5c3cd463812716d770693731a26a7f"
+  },
+  "source/approved.json": {
+    "job": "S4843",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4843",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Treasury for platforms v2 outbound transfers between same-owner accounts\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Transfer money between same-owner accounts\n\nStripe’s December 29, 2026 Treasury for platforms v2 guide lists `bank_accounts.fedwire` as the US USD private-preview wire recipient capability. The `OutboundTransfer` request still sets `delivery_options.bank_account` to `wire`.\n\n- Use `OutboundTransfer` for a financial account’s transfer to another financial account or external bank account under the same ownership. Use `OutboundPayment` between different owners’ financial accounts. Omit `Stripe-Context` when both financial accounts belong to the platform (L5–L11, L42–L65).\n- Outbound transfers require a `FinancialAddress`. For a connected account’s own bank account, also create a `PayoutMethod`. Initiate GB Confirmation of Payee and acknowledge if needed. The intra-EU private preview requires Verification of Payee and acknowledgement of a partial match or mismatch (L68–L74, L164–L213, L343–L408).\n- In the US USD private preview, add the bank account through a recipient `OutboundSetupIntent`. A Fedwire routing number is optional for wire support. Stripe describes automatic routing between FedWire and CHIPS (L31–L40, L242–L252, L410–L412, L469).\n\n> [!warning] Contradiction\n> The USD table estimates one business day for wire arrival, while the wire instructions describe typical same-business-day completion (L39, L440–L442). Neither guarantees delivery. The UK and EU examples include credentials on `pending` addresses with `livemode=false`. The provisioning instructions say to retrieve and share credentials to receive funds when the address becomes `active` (L112–L162).\n\nOn November 7, 2026, the US USD private-preview table listed `bank_accounts.wire` and the wire example used `2026-10-28.preview` (L31–L39, L440–L464). On December 29, 2026, the table listed `bank_accounts.fedwire` and the example used `2026-12-16.preview` (L31–L39, L440–L464). Both examples set `delivery_options.bank_account` to `wire`. Both captures retained optional Fedwire routing details, automatic FedWire or CHIPS routing and the differing timing estimates (L39, L242–L252, L442–L469 in each). The financial address example retained `2026-06-24.preview` (L76–L85 in each). The captures do not establish a runtime migration requirement.\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29|Transfer money between same-owner accounts, December 29]] · L31–L40 for USD recipient capabilities and arrival estimates, L215–L252 for US bank setup, L410–L469 for ACH and wire requests and routing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms guide documented Money Management v2 `OutboundTransfer` for moving funds from a financial account to another financial account or external bank account owned by the same entity. It directed transfers between financial accounts with different owners to `OutboundPayment` (L5–L11).\n\n## Key takeaways and detail locators\n\n- For transfers between financial accounts, the guide showed connected-account context and instructed platforms to omit `Stripe-Context` when both accounts belonged to the platform. The GBP, EUR and USD tables estimated immediate arrival for internal transfers (L13–L44). The transfer example used `2026-10-28.preview` (L46–L65).\n- Outbound transfers required a `FinancialAddress`. Transfers to a connected account’s own bank account also required a `PayoutMethod`. The financial address example used `2026-06-24.preview`, with the address type selected according to the financial account’s country (L68–L87, L164–L168).\n- The guide described financial addresses as initially `pending` while Stripe provisioned bank details. It instructed users to retrieve and share credentials to receive funds when the address became `active` (L162).\n\n> [!warning] Contradiction\n> The UK and EU example responses included credentials while the addresses were `pending` with `livemode=false` (L112–L160). Despite the presence of credentials, these examples did not establish readiness to receive funds or live availability. The provisioning instructions identified `active` as the point to retrieve and share credentials (L162).\n\n- For GBP, the guide estimated immediate arrival through UK Faster Payments with `bank_accounts.local`. It instructed users to initiate Confirmation of Payee when creating the GB bank account, check its status and acknowledge if needed (L13–L20, L170–L213, L317–L341).\n- The EUR and intra-EU private preview listed AT, BE, BG, HR, CY, EE, FI, FR, DE, GR, IE, IT, LV, LT, LU, MT, NL, PT, SK, SI and ES. The guide estimated one business day for SEPA transfers from a connected account’s financial account to its own Eurozone bank account with `bank_accounts.local` (L22–L29, L343–L345).\n- The intra-EU flow required Verification of Payee through Recipient Verifications and acknowledgement of a partial match or mismatch. The `2026-10-28.preview` examples showed verification details and expiration, then passed the verification ID in the transfer request (L343–L408).\n- The guide described `OutboundSetupIntent` for bank payout method setup in more than 50 countries. Its GB example used `usage_intent=payment` and `livemode=false`. The payout method showed `requires_action` for payments and `eligible` for transfers. This example did not establish live transfer eligibility or extend the regional previews (L254–L310).\n- The USD private preview was limited to the US. The guide instructed users to add the US bank account through a recipient `OutboundSetupIntent`. ACH used `bank_accounts.local` with an estimated two to three business days. The table listed immediate instant delivery with `card`, but the USD transfer instructions covered only ACH and wire (L31–L40, L410–L469).\n- US bank account setup allowed an optional Fedwire routing number. Wire used `bank_accounts.wire`, and the transfer example set `delivery_options.bank_account` to `wire`. Stripe described automatic routing between FedWire and CHIPS (L39, L215–L252, L440–L469).\n\n> [!warning] Contradiction\n> The USD table estimated wire arrival in one business day (L39), while the wire instructions described typical completion on the same business day (L440–L442). Neither estimate guaranteed delivery.\n\n- The webhook list named `created`, `posted`, `returned`, `updated`, `failed` and `canceled` events without defining a complete transfer lifecycle or return window (L471–L480).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29|December 29, 2026 · Transfer money between same-owner accounts]]\n\n- [[raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-11-07|treasury/connect/moving-money/out-of/outbound-transfers · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "| Wire | `bank_accounts.fedwire` | Typically 1 business day |",
+          "location": "L39"
+        },
+        {
+          "text": "Outbound transfers require a financial address.",
+          "location": "L164"
+        },
+        {
+          "text": "\"bank_account\": \"wire\"",
+          "location": "L463"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4843-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-out-of-outbound-transfers#December 29, 2026 · Transfer money between same-owner accounts|Transfer money between same-owner accounts]] — December 2026 Stripe Treasury for platforms v2 guide to same-owner outbound transfers, regional payee checks and US private-preview wire capability and delivery settings.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-moving-money-out-of-outbound-transfers-2026-12-29.md",
+      "raw_sha256": "f79519f3b16118215f9f97581e10d2ee85e37102c7eebaa377f5e7503b8a18cc",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 39,
+          "text": "| Wire | `bank_accounts.fedwire` | Typically 1 business day |"
+        },
+        {
+          "line": 164,
+          "text": "Outbound transfers require a financial address."
+        },
+        {
+          "line": 463,
+          "text": "\"bank_account\": \"wire\""
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 Treasury for platforms v2 guide lists `bank_accounts.fedwire` as the US USD private-preview wire recipient capability. The `OutboundTransfer` request still sets `delivery_options.bank_account` to `wire`.",
+      "details": "- Use `OutboundTransfer` for a financial account’s transfer to another financial account or external bank account under the same ownership. Use `OutboundPayment` between different owners’ financial accounts. Omit `Stripe-Context` when both financial accounts belong to the platform (L5–L11, L42–L65).\n- Outbound transfers require a `FinancialAddress`. For a connected account’s own bank account, also create a `PayoutMethod`. Initiate GB Confirmation of Payee and acknowledge if needed. The intra-EU private preview requires Verification of Payee and acknowledgement of a partial match or mismatch (L68–L74, L164–L213, L343–L408).\n- In the US USD private preview, add the bank account through a recipient `OutboundSetupIntent`. A Fedwire routing number is optional for wire support. Stripe describes automatic routing between FedWire and CHIPS (L31–L40, L242–L252, L410–L412, L469).\n\n> [!warning] Contradiction\n> The USD table estimates one business day for wire arrival, while the wire instructions describe typical same-business-day completion (L39, L440–L442). Neither guarantees delivery. The UK and EU examples include credentials on `pending` addresses with `livemode=false`. The provisioning instructions say to retrieve and share credentials to receive funds when the address becomes `active` (L112–L162).",
+      "change": "On November 7, 2026, the US USD private-preview table listed `bank_accounts.wire` and the wire example used `2026-10-28.preview` (L31–L39, L440–L464). On December 29, 2026, the table listed `bank_accounts.fedwire` and the example used `2026-12-16.preview` (L31–L39, L440–L464). Both examples set `delivery_options.bank_account` to `wire`. Both captures retained optional Fedwire routing details, automatic FedWire or CHIPS routing and the differing timing estimates (L39, L242–L252, L442–L469 in each). The financial address example retained `2026-06-24.preview` (L76–L85 in each). The captures do not establish a runtime migration requirement.",
+      "locator": "L31–L40 for USD recipient capabilities and arrival estimates, L215–L252 for US bank setup, L410–L469 for ACH and wire requests and routing.",
+      "caption": "December 2026 Stripe Treasury for platforms v2 guide to same-owner outbound transfers, regional payee checks and US private-preview wire capability and delivery settings.",
+      "definition": "",
+      "answers": [
+        "Use Stripe v2 `OutboundTransfer` to move funds from a financial account to another financial account or external bank account owned by the same entity. For different owners’ financial accounts, use `OutboundPayment`. Omit `Stripe-Context` for two platform-owned financial accounts (December 29, 2026, L5–L11, L42–L65). A financial address is required, plus a payout method for a connected account’s own bank account (L68–L74, L164–L168). For GBP Faster Payments, initiate GB Confirmation of Payee and acknowledge if needed. For the listed EUR private-preview markets, perform intra-EU Verification of Payee and acknowledge partial matches or mismatches before transferring (L13–L29, L170–L213, L343–L408). In the US USD private preview, add the bank account through a recipient `OutboundSetupIntent`. ACH uses `bank_accounts.local` and typically takes 2–3 business days. Wire lists `bank_accounts.fedwire`, with `delivery_options.bank_account` set to `wire` in the `2026-12-16.preview` example. The table estimates one business day for wire arrival, while the instructions describe typical same-business-day completion (L31–L40, L410–L469).",
+        "Stripe’s November 7, 2026 US USD private-preview table listed `bank_accounts.wire` and its wire transfer example used `2026-10-28.preview` (L31–L39, L440–L464). On December 29, 2026, the table listed `bank_accounts.fedwire` and the example used `2026-12-16.preview` (L31–L39, L440–L464). Both captures kept `delivery_options.bank_account` set to `wire`, made the Fedwire routing number optional and described automatic FedWire or CHIPS routing. Both estimated one business day in the table and typical same-business-day completion in the instructions (L39, L242–L252, L440–L469 in each). The documented capability changed, but the captures establish no mandatory API migration or live rollout."
+      ]
+    },
+    "review": {
+      "job_id": "S4843",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The US USD private-preview wire capability changed from `bank_accounts.wire` to `bank_accounts.fedwire`, while the example retained `delivery_options.bank_account=wire`. The comparison accurately distinguishes example versions, optional routing details and differing timing estimates without inferring a mandatory migration or live rollout. Ownership, platform context, bank setup, regional payee checks and the pending-address warning are correctly scoped. All three quotes match their current locators. The reciprocal link targets the correct dated heading in the existing concept. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4843-route"
+      ]
+    },
+    "review_sha256": "d178d8d77fcf86b7df65e0bae880f4b85c13cdaf82ffbd7810ba6cc7d1cc311b",
+    "worker_sha256": "15e474f93a66360003983eb3987422e97d5c3cd463812716d770693731a26a7f",
+    "baseline": "c956196add3ebef93dcf89c0e7e7d876b8ab71aecb31380d069bd082f4dc157d"
+  }
+}

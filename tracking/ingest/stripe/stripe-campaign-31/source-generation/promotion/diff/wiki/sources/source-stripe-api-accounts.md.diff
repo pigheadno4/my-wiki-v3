@@ -1,0 +1,75 @@
+--- wiki/sources/source-stripe-api-accounts.md
++++ wiki/sources/source-stripe-api-accounts.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/accounts"
+ raw_files:
++  - "stripe-connect-custom-onboarding-2026-11-07.md"
+   - "stripe-connect-accounts-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-08-26-2026-08-17-blocks-unsupported-integration-patterns-2026-11-07.md"
+   - "stripe-api-accounts-2026-11-07.md"
+@@ -16,6 +17,8 @@
+ 
+ The November 7, 2026 Accounts overview lists the v1 Connect Account operations and describes the Account as a Stripe account representation. Retrieving it can show current requirements and whether the account can make live charges or receive payouts. Stripe recommends Accounts v2 for new integrations representing a user in place of `/v1/accounts` and `/v1/customers`. The capture still lists the v1 endpoints (raw lines 7–44).
+ 
++- [[source-stripe-connect-dashboard-viewing-all-accounts#November 2026 Connect Dashboard connected account list]] — Dated Connect Dashboard connected account list, search and status views.
++
+ ### November 2026 Accounts v1 legacy Connect guide
+ 
+ The November 7, 2026 Connect guide classifies Standard, Express, and Custom as legacy types for existing users. An existing platform can add Accounts v2 or Accounts v1 controller-property support for new accounts while continuing to serve existing accounts during and after migration. Once an account is created, its type cannot change. Stripe recommends controller properties over legacy types. The separately scoped [[#August 2026 preview unsupported legacy Connect integration patterns]] applies to new-platform legacy restrictions (guide raw lines 11–33).
+@@ -25,6 +28,36 @@
+ - **Custom:** The platform owns account interactions and support. Custom accounts have no Stripe Dashboard or direct contact from Stripe. The guide recommends hosted onboarding to reduce investment in collection and updates to verification requirements. Platforms collecting identity data themselves handle the sensitive information (lines 41–52, 203–219).
+ 
+ The comparison lists added cost for Express and Custom. A footnote says direct charges on these legacy types bill connected accounts at standard sticker rates. Country is fixed after creation for each described type. Express and Custom availability lists are separate in the capture and some countries require cross-border payouts (lines 33, 54, 72–182, 199–201, 221–331). Consult [[source-stripe-api-v2-core-accounts]] for separate v2 routing. This guide gives no evidence of a particular migration, price or eligibility result.
++
++- [[source-stripe-api-account-links-create#November 2026 legacy Custom hosted onboarding]] — Dated legacy Custom-hosted onboarding and return, refresh and URL scope.
++
++- [[source-stripe-api-accounts#November 2026 legacy Custom onboarding choices]] — Dated legacy Custom hosted, embedded and API onboarding comparison.
++
++- [[source-stripe-connect-customize-express-dashboard#November 2026 Express Dashboard customization]] — Dated Express Dashboard customization and enabled feature scope.
++
++- [[source-stripe-connect-dashboard-change-connected-account-owner#November 2026 Connect Dashboard account owner change]] — Dated connected-account ownership transfer paths.
++
++- [[source-stripe-connect-design-an-integration#November 2026 Connect integration design]] — Dated Connect integration design and responsibility choices.
++
++- [[source-stripe-connect-express-accounts#November 2026 legacy Express connected accounts]] — Dated legacy Express account model and platform responsibilities.
++
++- [[source-stripe-api-accounts-create#November 2026 legacy account types to controller properties]] — Dated controller-property migration for Accounts v1.
++
++- [[raw/stripe-connect-oauth-changes-for-standard-platforms-2026-11-07]] — Exact dated Standard platform OAuth change reference.
++
++- [[source-stripe-connect-oauth-reference#November 2026 Connect OAuth reference]] — Dated Connect OAuth authorization, token and deauthorization contract.
++
++- [[source-stripe-connect-oauth-standard-accounts#November 2026 OAuth for legacy Standard Connect accounts]] — Dated legacy Standard account OAuth integration and scope.
++
++#### November 2026 legacy Custom onboarding choices
++
++The [November 7, 2026 onboarding choices guide](https://docs.stripe.com/connect/custom/onboarding) is for platforms already using legacy connected-account types. Stripe recommends hosted or embedded onboarding because both adapt to changing requirements. Hosted uses a single-use Account Link to redirect to Stripe and offers limited flow and branding control. Embedded stays in the platform's application and supports theming with limited flow control. API onboarding gives the platform control of the UI and requires it to maintain forms, validation and requirements collection. See [[source-stripe-api-account-links-create#Redirect handling]] for the hosted return and refresh contract (raw lines 11–36 and 48–99).
++
++In the legacy API branch, the guide names typed `type` and `capabilities` as the minimum Create inputs. Default country follows the platform and service agreement defaults to `full`. The sample says it creates an individual, while the cURL omits explicit `business_type`. Activation requires terms acceptance. Changing country or agreement requires a new account. Updating capabilities or business type can create new requirements. Inspect `currently_due` for incremental collection and `eventually_due` for upfront collection (raw lines 101–154).
++
++After terms acceptance, changes can trigger reverification. Capabilities can be pending, become active and later leave active. Check both `charges_enabled` and `payouts_enabled`, together with the relevant requirements and `account.updated`. The Ruby display-state example tests array-valued requirements fields without explicit emptiness checks and is not evidence of account readiness. Unresolved `currently_due` fields move to `past_due` at `current_deadline` and disable the corresponding functionality (raw lines 187–267 and 269–329). See [[source-stripe-api-accounts-object#Requirements and field visibility]] and [[source-stripe-connect-api-onboarding#Reverification, readiness and remediation]].
++
++Use Account Update for ordinary corrections in an API flow. Stripe risk reviews require embedded components, hosted onboarding, remediation links or a platform Dashboard response. The embedded demo has a separate authentication caveat for accounts without Stripe Dashboard access. The integration text says Stripe authentication is enabled by default. Configurations that support the `disable_stripe_user_authentication` opt-out include Custom. In that branch the guide says the platform assumes liability if connected accounts cannot repay negative balances. It recommends two-factor authentication or equivalent safeguards. The demo does not establish production authentication behavior across configurations (raw lines 69–71 and 269–329).
+ 
+ ## Accounts v1 operations and events
+ 
+@@ -77,6 +110,10 @@
+ 
+ - [[source-stripe-connect-api-onboarding#November 2026 Connect API onboarding]] — Dated guide for API-based connected account onboarding.
+ 
++- [[source-stripe-connect-design-an-integration#November 2026 Connect integration design]] — Dated Connect integration design and responsibility choices.
++
++- [[source-stripe-connect-migrate-to-stripe#November 2026 Connect migration to Stripe]] — Dated platform and connected-account migration guide.
++
+ ## Related raw API references
+ 
+ - [[raw/stripe-api-accounts-object-2026-11-07|Accounts v1 object schema]]
+@@ -89,6 +126,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-connect-custom-onboarding-2026-11-07|Connect onboarding choices for legacy Custom accounts, captured 2026-11-07]]
+ - [[raw/stripe-connect-accounts-2026-11-07|Connected account types, 2026-11-07]]
+ - [[raw/stripe-changelog-dahlia-2026-08-26-2026-08-17-blocks-unsupported-integration-patterns-2026-11-07|August 26, 2026 preview unsupported legacy Connect integration patterns changelog]]
+ - [[raw/stripe-api-accounts-2026-11-07|Accounts v1 overview, captured 2026-11-07]]

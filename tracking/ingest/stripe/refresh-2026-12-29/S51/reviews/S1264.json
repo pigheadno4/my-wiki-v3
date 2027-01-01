@@ -1,0 +1,491 @@
+{
+  "source/1/checks.json": {
+    "job": "S1264",
+    "stage": "source",
+    "raw_sha256": "3b5d784b06696da136b7327c7d092a5091e67c8050a6ebafbdbdbbbd5b323f19",
+    "result_sha256": "6b53e51507c6bee05ef5375797215e1eb89ad0a0d1d6d35406c74049ca2a2386",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1264",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-credits-overview.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29.md",
+    "raw_sha256": "3b5d784b06696da136b7327c7d092a5091e67c8050a6ebafbdbdbbbd5b323f19",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "54bc4877efc036c5b9d8d58d86ad386682386c03c6a29c6b0cc9547556d3e82e",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1264",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Billing Credits (Overview)\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-12-18-billing-credits-invoice-voiding-2026-11-07.md\"\n  - \"stripe-billing-subscriptions-usage-based-billing-credits-2026-11-07.md\"\n  - \"stripe-usage-based-billing-credits-overview-2025.md\"\ntags: [stripe, billing, usage-based, credits, credit-grants, invoicing]\n---\n\n## December 29, 2026 · Billing credits\n\nStripe Credit Grants let merchants allocate prepaid or promotional credits toward eligible metered subscription usage. The December guide distinguishes these credits from the customer invoice balance used for invoice adjustments and the cash balance holding bank transfer funds.\n\n- The invoice `period_end` must be on or after `effective_at` and before `expires_at` if set. Currency must match and the grant must have available balance at finalization. Only metered subscription items reporting through Meters qualify.\n- Credits apply at finalization after discounts and before taxes and `invoice_credit_balance`. Preview and draft amounts can change if another invoice finalizes first.\n- Voiding an invoice reinstates applied credits, which expire immediately if the grant is past expiry. A Credit Note requires a new grant to restore those credits. Track grant-funded and monetary portions separately.\n\nOn 2026-11-07, the guide described prepaid and promotional grants, named `invoice_credit_balance` in the application order and explained voids and Credit Notes (lines 7–14, 73, 112–119). On 2026-12-29, it explicitly distinguishes usage credits, invoice adjustments and bank transfer funds, identifies `invoice_credit_balance` as the customer invoice balance and links to reconciliation examples (lines 14, 75, 114–121). The application order and grant restoration rules remain unchanged.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29|Billing credits, December 29]] · 2026-12-29 lines 14, 55–79, 97–103 and 114–121\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe describes Credit Grants for prepaid or promotional billing credits allocated to a customer for usage-based merchant offerings. The 2026-05-05 capture labels the feature **Public preview**; the 2026-11-07 capture omits that banner. Omission does not establish general availability or eligibility for an account. Both captures retain the same core eligibility, finalization, priority, ledger, and 100-unused-grant rules. The November capture also renders the customer → Meter events → meter/price → invoice and Credit Grant → invoice relationship as text, where the old capture had no diagram rendering. See [[stripe-usage-based-billing]] and [[stripe]].\n\n- [[raw/stripe-changelog-acacia-2024-10-28-billing-credits-apis-2026-11-07]] — 2024-10-28.acacia reference. Dated introduction of Credit Grant and related Billing Credits APIs.\n\n## Approved and prohibited use\n\nThe guide permits free or paid credits for memberships, pay-as-you-go plans, subscriptions, or specific products and services offered by the merchant. It prohibits gift cards or gift certificates, stored value **not intended for those approved merchant offerings**, payments to third parties, and digital-wallet linking. The older source phrase “stored value for non-subscription spending” was too narrow: the approved list includes merchant products and services beyond subscriptions.\n\n## Grant states\n\n| State | Captured meaning |\n| --- | --- |\n| Pending | Available balance is not yet usable |\n| Granted | Eligible based on `effective_at`; omitted `effective_at` makes the grant effective immediately |\n| Depleted | Balance fully used |\n| Expired | Reached `expires_at` or manually expired; credits do not expire without this field unless manually expired |\n| Voided | Only grants never applied to an invoice can be voided; voided grants cannot apply to future invoices |\n\n> [!warning] Contradiction\n> Both captures' Granted row says `effective_at` “must occur in the future” and also says omitting it makes the grant effective immediately (new line 48; old line 40). This page does not resolve exact timestamp validation, so do not infer a universal future-only requirement.\n\n## Eligibility and application\n\nA grant applies only when the invoice `period_end` is on or after `effective_at`, before `expires_at` if set, the grant has available balance **at invoice finalization**, and currency matches. Eligible charges must be subscription items using metered prices with usage reported through **Meters**. One-off invoices, one-time setup items, licensed-price items, and metered items using legacy Usage Records are excluded. Price-level applicability can further restrict a grant to specified metered prices.\n\nCredits apply **after discounts**, but before taxes and `invoice_credit_balance`. Across invoices, the first invoice to finalize uses credits first; independently finalized subscription invoices have no guaranteed order. Within an invoice, line order controls. Among multiple applicable grants, use priority (lower number first), earlier expiry, promotional category, earlier effective date, then earlier creation date. A credit shown on a preview or draft is provisional; application occurs at finalization and another invoice can consume the grant first. This can change threshold timing. Finalization and credit application do not prove customer payment settlement.\n\n- [[source-stripe-usage-based-billing-credits-setup#February 2025 Acacia Billing Credit price scope]] — 2025-02-24.acacia reference. Credit Grant metered prices or price_type and balance-summary applicability filter.\n\n- [[raw/stripe-changelog-acacia-2025-02-24-billing-credits-priority-2026-11-07]] — 2025-02-24.acacia reference. Credit Grant priority order and Create and object scope.\n\n- [[source-stripe-usage-based-billing-credits-setup#October 2025 Clover Credit Grant optional category]] — 2025-10-29.clover reference. Credit Grant Create makes category optional and defaults an omitted category to paid.\n\n## Ledger, available balance, and unused-grant cap\n\nThe Credit Balance Summary has two different amounts. **Ledger balance** reflects the sum after recorded credit and debit transactions; the grant is backed by an immutable, append-only **ledger**, but the **balance changes** as transactions are appended. **Available balance** is the amount currently usable, described as ledger balance less expired credits or unrecorded transactions.\n\nA customer can have up to **100 unused Credit Grants**; a further grant request fails at that limit. A grant counts while it is neither voided nor expired and is either pending before `effective_at` **or** has a positive ledger balance. A zero available balance with a positive ledger balance still counts, including when credits appear on a draft invoice. It stops counting when credits applied to a finalized invoice **deplete its ledger balance to zero**, or when the grant expires or is voided. Merely finalizing an invoice does not stop the count if its ledger balance remains positive.\n\n- [[source-stripe-api-events-types#March 2025 Basil Billing Credit webhook types]] — 2025-03-31.basil reference. Credit Grant created and updated and Credit Balance Transaction created webhooks.\n\n## Voids and Credit Notes\n\nVoiding an invoice reinstates applied credits to the grant, but reinstated credits expire immediately if the grant is past `expires_at`. A Credit Note does **not** reinstate those credits; the guide says to create a new grant to restore them. Neither capture documents that any particular grant, invoice, credit transaction, refund, or payment occurred.\n\n### December 2024 Acacia billing credits after invoice voiding\n\nThe `2024-12-18.acacia` changelog records that voiding an invoice with Billing Credits applied reinstates the applied balance to its Credit Grant. If the grant is past its expiration date, the reinstated credits expire immediately. See [[source-stripe-usage-based-billing-credits-overview#Ledger, available balance, and unused-grant cap|ledger and available balance]] for the separate meanings of those balances and the guide above for Credit Notes (changelog raw lines 5–15, 89–96).\n\nThe REST table adds `credits_application_invoice_voided` under `Billing.CreditBalanceTransaction.credit` and changes `credit.type` from the single literal `credits_granted` to an enum containing both values (changelog raw lines 19–27).\n\n## Related pages\n\n- [[stripe-usage-based-billing]] — usage-based billing concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29|December 29, 2026 · Billing credits]]\n\n- [[raw/stripe-changelog-acacia-2024-12-18-billing-credits-invoice-voiding-2026-11-07|Reinstating invoice-applied Billing Credits, 2024-12-18.acacia]]\n- [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-11-07|Billing credits guide, captured 2026-11-07]] — full current assigned capture (145 lines)\n- [[raw/stripe-usage-based-billing-credits-overview-2025|Billing credits guide, captured 2026-05-05]] — historical raw; reformatted from plain-text paste as documented by its prior source entry\n",
+    "quotes": [
+      {
+        "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants.",
+        "location": "L14"
+      },
+      {
+        "text": "You can only apply credit grants to subscription items that use [metered](https://docs.stripe.com/api/prices/object.md#price_object-recurring-usage_type) prices and report usage through [Meters](https://docs.stripe.com/api/billing/meter.md).",
+        "location": "L64"
+      },
+      {
+        "text": "track the grant-funded and monetary portions separately and verify where each amount goes.",
+        "location": "L121"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1264-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-credits-overview#December 29, 2026 · Billing credits|Billing credits]] — December 2026 Stripe Billing credits guide covering metered subscription eligibility and separate tracking of usage credits, invoice adjustments and cash balances.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29.md",
+    "raw_sha256": "3b5d784b06696da136b7327c7d092a5091e67c8050a6ebafbdbdbbbd5b323f19",
+    "status": "candidate_ready"
+  },
+  "source/1/reconciled.json": {
+    "scope": "Correct scope of tracking description, retain the confirmed destination, cap the caption at approved distinctions and independently review the new receipt.",
+    "review": "1a56e7f2e3b6ec843a60ef8346491c24b232cc1df6c58101b024fa830bd6afe9"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1264",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The chapter, dated comparison, three quotes and both standalone answers accurately preserve eligibility, finalization and restoration rules. The local checks found no issues. The reciprocal caption overstates the reconciliation guidance. December line 14 distinguishes three balance types, while line 121 directs separate tracking only of grant-funded and monetary portions.",
+    "required_changes": [
+      "Revise the reciprocal caption to describe metered subscription eligibility and the distinction between billing credits, customer invoice balances and cash balances. Limit any separate tracking instruction to grant-funded and monetary portions."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      {
+        "update_id": "S1264-route",
+        "verdict": "rejected",
+        "reason": "The destination and heading are correct, but the caption implies three-way tracking that December lines 14 and 121 do not establish."
+      }
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:33:32+00:00",
+    "job": "S1264",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9a90f5e166cce82cc8d64613523a603199056772e7889c14022928052b7fa2de",
+    "deadline": 165,
+    "bytes": 62822,
+    "thread_sha256": "f8cad9eb8ffe478ecf4507332549744b300738119f209e8495a1780a6254b61b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22700,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 272,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-29T12:33:58+00:00",
+    "elapsed": 25.95426662499085,
+    "answer": "1a56e7f2e3b6ec843a60ef8346491c24b232cc1df6c58101b024fa830bd6afe9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:33:32+00:00",
+    "job": "S1264",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9a90f5e166cce82cc8d64613523a603199056772e7889c14022928052b7fa2de",
+    "deadline": 165,
+    "bytes": 62822,
+    "thread_sha256": "f8cad9eb8ffe478ecf4507332549744b300738119f209e8495a1780a6254b61b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22700,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 272,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-29T12:33:58+00:00",
+    "elapsed": 25.95426662499085,
+    "answer": "1a56e7f2e3b6ec843a60ef8346491c24b232cc1df6c58101b024fa830bd6afe9"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 14,
+        "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants."
+      },
+      {
+        "line": 64,
+        "text": "You can only apply credit grants to subscription items that use [metered](https://docs.stripe.com/api/prices/object.md#price_object-recurring-usage_type) prices and report usage through [Meters](https://docs.stripe.com/api/billing/meter.md)."
+      },
+      {
+        "line": 121,
+        "text": "track the grant-funded and monetary portions separately and verify where each amount goes."
+      }
+    ],
+    "summary": "Stripe Credit Grants let merchants allocate prepaid or promotional credits toward eligible metered subscription usage. The December guide distinguishes these credits from the customer invoice balance used for invoice adjustments and the cash balance holding bank transfer funds.",
+    "details": "- The invoice `period_end` must be on or after `effective_at` and before `expires_at` if set. Currency must match and the grant must have available balance at finalization. Only metered subscription items reporting through Meters qualify.\n- Credits apply at finalization after discounts and before taxes and `invoice_credit_balance`. Preview and draft amounts can change if another invoice finalizes first.\n- Voiding an invoice reinstates applied credits, which expire immediately if the grant is past expiry. A Credit Note requires a new grant to restore those credits. Track grant-funded and monetary portions separately.",
+    "change": "On 2026-11-07, the guide described prepaid and promotional grants, named `invoice_credit_balance` in the application order and explained voids and Credit Notes (lines 7–14, 73, 112–119). On 2026-12-29, it explicitly distinguishes usage credits, invoice adjustments and bank transfer funds, identifies `invoice_credit_balance` as the customer invoice balance and links to reconciliation examples (lines 14, 75, 114–121). The application order and grant restoration rules remain unchanged.",
+    "locator": "2026-12-29 lines 14, 55–79, 97–103 and 114–121",
+    "caption": "December 2026 Stripe Billing credits guide covering metered subscription eligibility and separate tracking of usage credits, invoice adjustments and cash balances.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 Stripe guide explains how merchants can issue prepaid or promotional Credit Grants to customers for usage-based offerings. Only subscription items with metered prices reporting through Meters qualify. Legacy Usage Records, licensed prices, one-off invoices outside subscriptions and one-time setup items are excluded. The invoice `period_end` must fall on or after `effective_at` and before any `expires_at`, currencies must match and balance must be available at finalization (lines 7–14, 55–71, 97–99).",
+      "The 2026-11-07 guide named `invoice_credit_balance` in the application order and described grant restoration after invoice voids and Credit Notes (lines 73, 112–119). The 2026-12-29 guide explicitly separates grant-funded usage credits from the customer invoice balance for adjustments and the cash balance for bank transfers (lines 14, 75). It also directs readers to track grant-funded and monetary amounts separately when reconciling voids and Credit Notes (lines 114–121). The grant rules remain unchanged. Voiding reinstates applied credits, which expire immediately if the grant is past expiry. Restoring credits after a Credit Note requires a new grant."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:33:03+00:00",
+    "job": "S1264",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "80205136312adcf3edc75ef8f04ad4cb36f34a6be1e0206d14615d990d42a4fb",
+    "deadline": 165,
+    "bytes": 57087,
+    "thread_sha256": "749c33b0f22f879b71663f8a434bbd061da26ce3a08fe3fc57a0e8adea17b2b0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21235,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 705,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:32+00:00",
+    "elapsed": 28.53536029206589,
+    "answer": "88df148391f29aa1551a99be7b422818f4fc5d78c98ae9a2ca6087f8f19098ad"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:33:03+00:00",
+    "job": "S1264",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "80205136312adcf3edc75ef8f04ad4cb36f34a6be1e0206d14615d990d42a4fb",
+    "deadline": 165,
+    "bytes": 57087,
+    "thread_sha256": "749c33b0f22f879b71663f8a434bbd061da26ce3a08fe3fc57a0e8adea17b2b0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21235,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 705,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:32+00:00",
+    "elapsed": 28.53536029206589,
+    "answer": "88df148391f29aa1551a99be7b422818f4fc5d78c98ae9a2ca6087f8f19098ad"
+  },
+  "source/2/checks.json": {
+    "job": "S1264",
+    "stage": "source",
+    "raw_sha256": "3b5d784b06696da136b7327c7d092a5091e67c8050a6ebafbdbdbbbd5b323f19",
+    "result_sha256": "96d7d82700ad1a24518efebdeb6e48c750be38448eb1f94506707c3235d23e06",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S1264",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-credits-overview.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29.md",
+    "raw_sha256": "3b5d784b06696da136b7327c7d092a5091e67c8050a6ebafbdbdbbbd5b323f19",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "54bc4877efc036c5b9d8d58d86ad386682386c03c6a29c6b0cc9547556d3e82e",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S1264",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe: Billing Credits (Overview)\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-12-18-billing-credits-invoice-voiding-2026-11-07.md\"\n  - \"stripe-billing-subscriptions-usage-based-billing-credits-2026-11-07.md\"\n  - \"stripe-usage-based-billing-credits-overview-2025.md\"\ntags: [stripe, billing, usage-based, credits, credit-grants, invoicing]\n---\n\n## December 29, 2026 · Billing credits\n\nStripe Credit Grants let merchants allocate prepaid or promotional credits toward eligible metered subscription usage. The December guide distinguishes these credits from the customer invoice balance used for invoice adjustments and the cash balance holding bank transfer funds.\n\n- The invoice `period_end` must be on or after `effective_at` and before `expires_at` if set. Currency must match and the grant must have available balance at finalization. Only metered subscription items reporting through Meters qualify.\n- Credits apply at finalization after discounts and before taxes and `invoice_credit_balance`. Preview and draft amounts can change if another invoice finalizes first.\n- Voiding an invoice reinstates applied credits, which expire immediately if the grant is past expiry. Restoring credits after a Credit Note requires a new grant. Track grant-funded and monetary portions separately.\n\nOn 2026-11-07, the guide described prepaid and promotional grants, named `invoice_credit_balance` in the application order and explained voids and Credit Notes (lines 7–14, 73, 112–119). On 2026-12-29, it explicitly distinguishes usage credits, invoice adjustments and bank transfer funds, identifies `invoice_credit_balance` as the customer invoice balance and links to reconciliation examples (lines 14, 75, 114–121). The application order and grant restoration rules remain unchanged.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29|Billing credits, December 29]] · 2026-12-29 lines 14, 55–79, 97–103 and 114–121\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe describes Credit Grants for prepaid or promotional billing credits allocated to a customer for usage-based merchant offerings. The 2026-05-05 capture labels the feature **Public preview**; the 2026-11-07 capture omits that banner. Omission does not establish general availability or eligibility for an account. Both captures retain the same core eligibility, finalization, priority, ledger, and 100-unused-grant rules. The November capture also renders the customer → Meter events → meter/price → invoice and Credit Grant → invoice relationship as text, where the old capture had no diagram rendering. See [[stripe-usage-based-billing]] and [[stripe]].\n\n- [[raw/stripe-changelog-acacia-2024-10-28-billing-credits-apis-2026-11-07]] — 2024-10-28.acacia reference. Dated introduction of Credit Grant and related Billing Credits APIs.\n\n## Approved and prohibited use\n\nThe guide permits free or paid credits for memberships, pay-as-you-go plans, subscriptions, or specific products and services offered by the merchant. It prohibits gift cards or gift certificates, stored value **not intended for those approved merchant offerings**, payments to third parties, and digital-wallet linking. The older source phrase “stored value for non-subscription spending” was too narrow: the approved list includes merchant products and services beyond subscriptions.\n\n## Grant states\n\n| State | Captured meaning |\n| --- | --- |\n| Pending | Available balance is not yet usable |\n| Granted | Eligible based on `effective_at`; omitted `effective_at` makes the grant effective immediately |\n| Depleted | Balance fully used |\n| Expired | Reached `expires_at` or manually expired; credits do not expire without this field unless manually expired |\n| Voided | Only grants never applied to an invoice can be voided; voided grants cannot apply to future invoices |\n\n> [!warning] Contradiction\n> Both captures' Granted row says `effective_at` “must occur in the future” and also says omitting it makes the grant effective immediately (new line 48; old line 40). This page does not resolve exact timestamp validation, so do not infer a universal future-only requirement.\n\n## Eligibility and application\n\nA grant applies only when the invoice `period_end` is on or after `effective_at`, before `expires_at` if set, the grant has available balance **at invoice finalization**, and currency matches. Eligible charges must be subscription items using metered prices with usage reported through **Meters**. One-off invoices, one-time setup items, licensed-price items, and metered items using legacy Usage Records are excluded. Price-level applicability can further restrict a grant to specified metered prices.\n\nCredits apply **after discounts**, but before taxes and `invoice_credit_balance`. Across invoices, the first invoice to finalize uses credits first; independently finalized subscription invoices have no guaranteed order. Within an invoice, line order controls. Among multiple applicable grants, use priority (lower number first), earlier expiry, promotional category, earlier effective date, then earlier creation date. A credit shown on a preview or draft is provisional; application occurs at finalization and another invoice can consume the grant first. This can change threshold timing. Finalization and credit application do not prove customer payment settlement.\n\n- [[source-stripe-usage-based-billing-credits-setup#February 2025 Acacia Billing Credit price scope]] — 2025-02-24.acacia reference. Credit Grant metered prices or price_type and balance-summary applicability filter.\n\n- [[raw/stripe-changelog-acacia-2025-02-24-billing-credits-priority-2026-11-07]] — 2025-02-24.acacia reference. Credit Grant priority order and Create and object scope.\n\n- [[source-stripe-usage-based-billing-credits-setup#October 2025 Clover Credit Grant optional category]] — 2025-10-29.clover reference. Credit Grant Create makes category optional and defaults an omitted category to paid.\n\n## Ledger, available balance, and unused-grant cap\n\nThe Credit Balance Summary has two different amounts. **Ledger balance** reflects the sum after recorded credit and debit transactions; the grant is backed by an immutable, append-only **ledger**, but the **balance changes** as transactions are appended. **Available balance** is the amount currently usable, described as ledger balance less expired credits or unrecorded transactions.\n\nA customer can have up to **100 unused Credit Grants**; a further grant request fails at that limit. A grant counts while it is neither voided nor expired and is either pending before `effective_at` **or** has a positive ledger balance. A zero available balance with a positive ledger balance still counts, including when credits appear on a draft invoice. It stops counting when credits applied to a finalized invoice **deplete its ledger balance to zero**, or when the grant expires or is voided. Merely finalizing an invoice does not stop the count if its ledger balance remains positive.\n\n- [[source-stripe-api-events-types#March 2025 Basil Billing Credit webhook types]] — 2025-03-31.basil reference. Credit Grant created and updated and Credit Balance Transaction created webhooks.\n\n## Voids and Credit Notes\n\nVoiding an invoice reinstates applied credits to the grant, but reinstated credits expire immediately if the grant is past `expires_at`. A Credit Note does **not** reinstate those credits; the guide says to create a new grant to restore them. Neither capture documents that any particular grant, invoice, credit transaction, refund, or payment occurred.\n\n### December 2024 Acacia billing credits after invoice voiding\n\nThe `2024-12-18.acacia` changelog records that voiding an invoice with Billing Credits applied reinstates the applied balance to its Credit Grant. If the grant is past its expiration date, the reinstated credits expire immediately. See [[source-stripe-usage-based-billing-credits-overview#Ledger, available balance, and unused-grant cap|ledger and available balance]] for the separate meanings of those balances and the guide above for Credit Notes (changelog raw lines 5–15, 89–96).\n\nThe REST table adds `credits_application_invoice_voided` under `Billing.CreditBalanceTransaction.credit` and changes `credit.type` from the single literal `credits_granted` to an enum containing both values (changelog raw lines 19–27).\n\n## Related pages\n\n- [[stripe-usage-based-billing]] — usage-based billing concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29|December 29, 2026 · Billing credits]]\n\n- [[raw/stripe-changelog-acacia-2024-12-18-billing-credits-invoice-voiding-2026-11-07|Reinstating invoice-applied Billing Credits, 2024-12-18.acacia]]\n- [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-11-07|Billing credits guide, captured 2026-11-07]] — full current assigned capture (145 lines)\n- [[raw/stripe-usage-based-billing-credits-overview-2025|Billing credits guide, captured 2026-05-05]] — historical raw; reformatted from plain-text paste as documented by its prior source entry\n",
+    "quotes": [
+      {
+        "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants.",
+        "location": "L14"
+      },
+      {
+        "text": "You can only apply credit grants to subscription items that use [metered](https://docs.stripe.com/api/prices/object.md#price_object-recurring-usage_type) prices and report usage through [Meters](https://docs.stripe.com/api/billing/meter.md).",
+        "location": "L64"
+      },
+      {
+        "text": "track the grant-funded and monetary portions separately and verify where each amount goes.",
+        "location": "L121"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1264-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-credits-overview#December 29, 2026 · Billing credits|Billing credits]] — December 2026 Stripe Billing credits guide covering metered subscription eligibility and the differences between billing credits, customer invoice balances and cash balances.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29.md",
+    "raw_sha256": "3b5d784b06696da136b7327c7d092a5091e67c8050a6ebafbdbdbbbd5b323f19",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S1264",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the eligibility, finalization, application order and grant restoration rules. December lines 14, 75 and 121 clarify the three balances and separate reconciliation of grant-funded and monetary amounts without changing those rules. Both standalone answers preserve the relevant conditions and accurately locate the evidence. All three quotes match the current capture. The reciprocal link identifies the correct dated chapter and topic. The historical material remains clearly separated, and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1264-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:36:21+00:00",
+    "job": "S1264",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "8e15dd0b04dce4802940aeb1a45c6af813e3886e325fd748d0dab37833783379",
+    "deadline": 165,
+    "bytes": 62843,
+    "thread_sha256": "b72a6d2e87c6ccc8d74c99de91a558e1f003bdf97f139d4bd3542f26939ef9d0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22699,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:36:38+00:00",
+    "elapsed": 16.987164458958432,
+    "answer": "40a159dc1557626d796bcacdf3a6733c23a31729d03b3747531203da9afab489"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:36:21+00:00",
+    "job": "S1264",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "8e15dd0b04dce4802940aeb1a45c6af813e3886e325fd748d0dab37833783379",
+    "deadline": 165,
+    "bytes": 62843,
+    "thread_sha256": "b72a6d2e87c6ccc8d74c99de91a558e1f003bdf97f139d4bd3542f26939ef9d0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22699,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:36:38+00:00",
+    "elapsed": 16.987164458958432,
+    "answer": "40a159dc1557626d796bcacdf3a6733c23a31729d03b3747531203da9afab489"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 14,
+        "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants."
+      },
+      {
+        "line": 64,
+        "text": "You can only apply credit grants to subscription items that use [metered](https://docs.stripe.com/api/prices/object.md#price_object-recurring-usage_type) prices and report usage through [Meters](https://docs.stripe.com/api/billing/meter.md)."
+      },
+      {
+        "line": 121,
+        "text": "track the grant-funded and monetary portions separately and verify where each amount goes."
+      }
+    ],
+    "summary": "Stripe Credit Grants let merchants allocate prepaid or promotional credits toward eligible metered subscription usage. The December guide distinguishes these credits from the customer invoice balance used for invoice adjustments and the cash balance holding bank transfer funds.",
+    "details": "- The invoice `period_end` must be on or after `effective_at` and before `expires_at` if set. Currency must match and the grant must have available balance at finalization. Only metered subscription items reporting through Meters qualify.\n- Credits apply at finalization after discounts and before taxes and `invoice_credit_balance`. Preview and draft amounts can change if another invoice finalizes first.\n- Voiding an invoice reinstates applied credits, which expire immediately if the grant is past expiry. Restoring credits after a Credit Note requires a new grant. Track grant-funded and monetary portions separately.",
+    "change": "On 2026-11-07, the guide described prepaid and promotional grants, named `invoice_credit_balance` in the application order and explained voids and Credit Notes (lines 7–14, 73, 112–119). On 2026-12-29, it explicitly distinguishes usage credits, invoice adjustments and bank transfer funds, identifies `invoice_credit_balance` as the customer invoice balance and links to reconciliation examples (lines 14, 75, 114–121). The application order and grant restoration rules remain unchanged.",
+    "locator": "2026-12-29 lines 14, 55–79, 97–103 and 114–121",
+    "caption": "December 2026 Stripe Billing credits guide covering metered subscription eligibility and the differences between billing credits, customer invoice balances and cash balances.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 Stripe guide explains how merchants can issue prepaid or promotional Credit Grants to customers for usage-based offerings. Only subscription items with metered prices reporting through Meters qualify. Legacy Usage Records, licensed prices, one-off invoices outside subscriptions and one-time setup items are excluded. The invoice `period_end` must fall on or after `effective_at` and before any `expires_at`, currencies must match and balance must be available at finalization (lines 7–14, 55–71, 97–99).",
+      "The 2026-11-07 Stripe guide named `invoice_credit_balance` in the application order and described grant restoration after invoice voids and Credit Notes (lines 73, 112–119). The 2026-12-29 guide explicitly distinguishes grant-funded usage credits from the customer invoice balance for adjustments and the cash balance for bank transfers (lines 14, 75). It also directs readers to track grant-funded and monetary amounts separately when reconciling voids and Credit Notes (lines 114–121). The grant rules remain unchanged. Voiding reinstates applied credits, which expire immediately if the grant is past expiry. Restoring credits after a Credit Note requires a new grant."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:35:52+00:00",
+    "job": "S1264",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ce61a548c674e916a3e6b681498905ce51982530b469cc10b2fdde278b3828d6",
+    "deadline": 165,
+    "bytes": 61828,
+    "thread_sha256": "d2cda9610bd5ed6311924888539778c2ae7f3369fafb202132357732de93dd2a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22234,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 763,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:36:21+00:00",
+    "elapsed": 28.530587249901146,
+    "answer": "281393f5fec9375faa66c7d143085ac9624f66004b773a3176bd7d2e3a58b824"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:35:52+00:00",
+    "job": "S1264",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ce61a548c674e916a3e6b681498905ce51982530b469cc10b2fdde278b3828d6",
+    "deadline": 165,
+    "bytes": 61828,
+    "thread_sha256": "d2cda9610bd5ed6311924888539778c2ae7f3369fafb202132357732de93dd2a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22234,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 763,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:36:21+00:00",
+    "elapsed": 28.530587249901146,
+    "answer": "281393f5fec9375faa66c7d143085ac9624f66004b773a3176bd7d2e3a58b824"
+  },
+  "source/approved.json": {
+    "job": "S1264",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S1264",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe: Billing Credits (Overview)\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-12-18-billing-credits-invoice-voiding-2026-11-07.md\"\n  - \"stripe-billing-subscriptions-usage-based-billing-credits-2026-11-07.md\"\n  - \"stripe-usage-based-billing-credits-overview-2025.md\"\ntags: [stripe, billing, usage-based, credits, credit-grants, invoicing]\n---\n\n## December 29, 2026 · Billing credits\n\nStripe Credit Grants let merchants allocate prepaid or promotional credits toward eligible metered subscription usage. The December guide distinguishes these credits from the customer invoice balance used for invoice adjustments and the cash balance holding bank transfer funds.\n\n- The invoice `period_end` must be on or after `effective_at` and before `expires_at` if set. Currency must match and the grant must have available balance at finalization. Only metered subscription items reporting through Meters qualify.\n- Credits apply at finalization after discounts and before taxes and `invoice_credit_balance`. Preview and draft amounts can change if another invoice finalizes first.\n- Voiding an invoice reinstates applied credits, which expire immediately if the grant is past expiry. Restoring credits after a Credit Note requires a new grant. Track grant-funded and monetary portions separately.\n\nOn 2026-11-07, the guide described prepaid and promotional grants, named `invoice_credit_balance` in the application order and explained voids and Credit Notes (lines 7–14, 73, 112–119). On 2026-12-29, it explicitly distinguishes usage credits, invoice adjustments and bank transfer funds, identifies `invoice_credit_balance` as the customer invoice balance and links to reconciliation examples (lines 14, 75, 114–121). The application order and grant restoration rules remain unchanged.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29|Billing credits, December 29]] · 2026-12-29 lines 14, 55–79, 97–103 and 114–121\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe describes Credit Grants for prepaid or promotional billing credits allocated to a customer for usage-based merchant offerings. The 2026-05-05 capture labels the feature **Public preview**; the 2026-11-07 capture omits that banner. Omission does not establish general availability or eligibility for an account. Both captures retain the same core eligibility, finalization, priority, ledger, and 100-unused-grant rules. The November capture also renders the customer → Meter events → meter/price → invoice and Credit Grant → invoice relationship as text, where the old capture had no diagram rendering. See [[stripe-usage-based-billing]] and [[stripe]].\n\n- [[raw/stripe-changelog-acacia-2024-10-28-billing-credits-apis-2026-11-07]] — 2024-10-28.acacia reference. Dated introduction of Credit Grant and related Billing Credits APIs.\n\n## Approved and prohibited use\n\nThe guide permits free or paid credits for memberships, pay-as-you-go plans, subscriptions, or specific products and services offered by the merchant. It prohibits gift cards or gift certificates, stored value **not intended for those approved merchant offerings**, payments to third parties, and digital-wallet linking. The older source phrase “stored value for non-subscription spending” was too narrow: the approved list includes merchant products and services beyond subscriptions.\n\n## Grant states\n\n| State | Captured meaning |\n| --- | --- |\n| Pending | Available balance is not yet usable |\n| Granted | Eligible based on `effective_at`; omitted `effective_at` makes the grant effective immediately |\n| Depleted | Balance fully used |\n| Expired | Reached `expires_at` or manually expired; credits do not expire without this field unless manually expired |\n| Voided | Only grants never applied to an invoice can be voided; voided grants cannot apply to future invoices |\n\n> [!warning] Contradiction\n> Both captures' Granted row says `effective_at` “must occur in the future” and also says omitting it makes the grant effective immediately (new line 48; old line 40). This page does not resolve exact timestamp validation, so do not infer a universal future-only requirement.\n\n## Eligibility and application\n\nA grant applies only when the invoice `period_end` is on or after `effective_at`, before `expires_at` if set, the grant has available balance **at invoice finalization**, and currency matches. Eligible charges must be subscription items using metered prices with usage reported through **Meters**. One-off invoices, one-time setup items, licensed-price items, and metered items using legacy Usage Records are excluded. Price-level applicability can further restrict a grant to specified metered prices.\n\nCredits apply **after discounts**, but before taxes and `invoice_credit_balance`. Across invoices, the first invoice to finalize uses credits first; independently finalized subscription invoices have no guaranteed order. Within an invoice, line order controls. Among multiple applicable grants, use priority (lower number first), earlier expiry, promotional category, earlier effective date, then earlier creation date. A credit shown on a preview or draft is provisional; application occurs at finalization and another invoice can consume the grant first. This can change threshold timing. Finalization and credit application do not prove customer payment settlement.\n\n- [[source-stripe-usage-based-billing-credits-setup#February 2025 Acacia Billing Credit price scope]] — 2025-02-24.acacia reference. Credit Grant metered prices or price_type and balance-summary applicability filter.\n\n- [[raw/stripe-changelog-acacia-2025-02-24-billing-credits-priority-2026-11-07]] — 2025-02-24.acacia reference. Credit Grant priority order and Create and object scope.\n\n- [[source-stripe-usage-based-billing-credits-setup#October 2025 Clover Credit Grant optional category]] — 2025-10-29.clover reference. Credit Grant Create makes category optional and defaults an omitted category to paid.\n\n## Ledger, available balance, and unused-grant cap\n\nThe Credit Balance Summary has two different amounts. **Ledger balance** reflects the sum after recorded credit and debit transactions; the grant is backed by an immutable, append-only **ledger**, but the **balance changes** as transactions are appended. **Available balance** is the amount currently usable, described as ledger balance less expired credits or unrecorded transactions.\n\nA customer can have up to **100 unused Credit Grants**; a further grant request fails at that limit. A grant counts while it is neither voided nor expired and is either pending before `effective_at` **or** has a positive ledger balance. A zero available balance with a positive ledger balance still counts, including when credits appear on a draft invoice. It stops counting when credits applied to a finalized invoice **deplete its ledger balance to zero**, or when the grant expires or is voided. Merely finalizing an invoice does not stop the count if its ledger balance remains positive.\n\n- [[source-stripe-api-events-types#March 2025 Basil Billing Credit webhook types]] — 2025-03-31.basil reference. Credit Grant created and updated and Credit Balance Transaction created webhooks.\n\n## Voids and Credit Notes\n\nVoiding an invoice reinstates applied credits to the grant, but reinstated credits expire immediately if the grant is past `expires_at`. A Credit Note does **not** reinstate those credits; the guide says to create a new grant to restore them. Neither capture documents that any particular grant, invoice, credit transaction, refund, or payment occurred.\n\n### December 2024 Acacia billing credits after invoice voiding\n\nThe `2024-12-18.acacia` changelog records that voiding an invoice with Billing Credits applied reinstates the applied balance to its Credit Grant. If the grant is past its expiration date, the reinstated credits expire immediately. See [[source-stripe-usage-based-billing-credits-overview#Ledger, available balance, and unused-grant cap|ledger and available balance]] for the separate meanings of those balances and the guide above for Credit Notes (changelog raw lines 5–15, 89–96).\n\nThe REST table adds `credits_application_invoice_voided` under `Billing.CreditBalanceTransaction.credit` and changes `credit.type` from the single literal `credits_granted` to an enum containing both values (changelog raw lines 19–27).\n\n## Related pages\n\n- [[stripe-usage-based-billing]] — usage-based billing concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29|December 29, 2026 · Billing credits]]\n\n- [[raw/stripe-changelog-acacia-2024-12-18-billing-credits-invoice-voiding-2026-11-07|Reinstating invoice-applied Billing Credits, 2024-12-18.acacia]]\n- [[raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-11-07|Billing credits guide, captured 2026-11-07]] — full current assigned capture (145 lines)\n- [[raw/stripe-usage-based-billing-credits-overview-2025|Billing credits guide, captured 2026-05-05]] — historical raw; reformatted from plain-text paste as documented by its prior source entry\n",
+      "quotes": [
+        {
+          "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants.",
+          "location": "L14"
+        },
+        {
+          "text": "You can only apply credit grants to subscription items that use [metered](https://docs.stripe.com/api/prices/object.md#price_object-recurring-usage_type) prices and report usage through [Meters](https://docs.stripe.com/api/billing/meter.md).",
+          "location": "L64"
+        },
+        {
+          "text": "track the grant-funded and monetary portions separately and verify where each amount goes.",
+          "location": "L121"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1264-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-usage-based-billing-credits-overview#December 29, 2026 · Billing credits|Billing credits]] — December 2026 Stripe Billing credits guide covering metered subscription eligibility and the differences between billing credits, customer invoice balances and cash balances.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-billing-credits-2026-12-29.md",
+      "raw_sha256": "3b5d784b06696da136b7327c7d092a5091e67c8050a6ebafbdbdbbbd5b323f19",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 14,
+          "text": "Billing credits are prepaid or promotional usage credit allocated through credit grants."
+        },
+        {
+          "line": 64,
+          "text": "You can only apply credit grants to subscription items that use [metered](https://docs.stripe.com/api/prices/object.md#price_object-recurring-usage_type) prices and report usage through [Meters](https://docs.stripe.com/api/billing/meter.md)."
+        },
+        {
+          "line": 121,
+          "text": "track the grant-funded and monetary portions separately and verify where each amount goes."
+        }
+      ],
+      "summary": "Stripe Credit Grants let merchants allocate prepaid or promotional credits toward eligible metered subscription usage. The December guide distinguishes these credits from the customer invoice balance used for invoice adjustments and the cash balance holding bank transfer funds.",
+      "details": "- The invoice `period_end` must be on or after `effective_at` and before `expires_at` if set. Currency must match and the grant must have available balance at finalization. Only metered subscription items reporting through Meters qualify.\n- Credits apply at finalization after discounts and before taxes and `invoice_credit_balance`. Preview and draft amounts can change if another invoice finalizes first.\n- Voiding an invoice reinstates applied credits, which expire immediately if the grant is past expiry. Restoring credits after a Credit Note requires a new grant. Track grant-funded and monetary portions separately.",
+      "change": "On 2026-11-07, the guide described prepaid and promotional grants, named `invoice_credit_balance` in the application order and explained voids and Credit Notes (lines 7–14, 73, 112–119). On 2026-12-29, it explicitly distinguishes usage credits, invoice adjustments and bank transfer funds, identifies `invoice_credit_balance` as the customer invoice balance and links to reconciliation examples (lines 14, 75, 114–121). The application order and grant restoration rules remain unchanged.",
+      "locator": "2026-12-29 lines 14, 55–79, 97–103 and 114–121",
+      "caption": "December 2026 Stripe Billing credits guide covering metered subscription eligibility and the differences between billing credits, customer invoice balances and cash balances.",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 Stripe guide explains how merchants can issue prepaid or promotional Credit Grants to customers for usage-based offerings. Only subscription items with metered prices reporting through Meters qualify. Legacy Usage Records, licensed prices, one-off invoices outside subscriptions and one-time setup items are excluded. The invoice `period_end` must fall on or after `effective_at` and before any `expires_at`, currencies must match and balance must be available at finalization (lines 7–14, 55–71, 97–99).",
+        "The 2026-11-07 Stripe guide named `invoice_credit_balance` in the application order and described grant restoration after invoice voids and Credit Notes (lines 73, 112–119). The 2026-12-29 guide explicitly distinguishes grant-funded usage credits from the customer invoice balance for adjustments and the cash balance for bank transfers (lines 14, 75). It also directs readers to track grant-funded and monetary amounts separately when reconciling voids and Credit Notes (lines 114–121). The grant rules remain unchanged. Voiding reinstates applied credits, which expire immediately if the grant is past expiry. Restoring credits after a Credit Note requires a new grant."
+      ]
+    },
+    "review": {
+      "job_id": "S1264",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the eligibility, finalization, application order and grant restoration rules. December lines 14, 75 and 121 clarify the three balances and separate reconciliation of grant-funded and monetary amounts without changing those rules. Both standalone answers preserve the relevant conditions and accurately locate the evidence. All three quotes match the current capture. The reciprocal link identifies the correct dated chapter and topic. The historical material remains clearly separated, and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1264-route"
+      ]
+    },
+    "review_sha256": "40a159dc1557626d796bcacdf3a6733c23a31729d03b3747531203da9afab489",
+    "worker_sha256": "281393f5fec9375faa66c7d143085ac9624f66004b773a3176bd7d2e3a58b824",
+    "baseline": "54bc4877efc036c5b9d8d58d86ad386682386c03c6a29c6b0cc9547556d3e82e"
+  }
+}

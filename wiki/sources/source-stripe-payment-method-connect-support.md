@@ -2,14 +2,30 @@
 title: "Stripe Docs — Payment method support for platforms and marketplaces"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/payment-methods/payment-method-connect-support"
 raw_files:
+  - "stripe-payments-payment-methods-payment-method-connect-support-2026-12-29.md"
   - "stripe-payments-payment-methods-payment-method-connect-support-2026-11-07.md"
   - "stripe-payment-method-connect-support-2025.md"
 tags: [stripe, connect, payment-methods, platforms, marketplaces, capabilities, merchant-of-record]
 ---
+
+## December 29, 2026 · Payment method support for Connect platforms and marketplaces
+
+The December 29, 2026 Connect guide includes both platforms and online marketplaces in Alma onboarding. It also clarifies which connected accounts must meet location and capability requirements for MB WAY.
+
+- **Alma.** Submit an onboarding request through the Stripe Dashboard. Stripe provides email updates and displays request status in payment method settings. The guide lists destination charges, separate charges and transfers, direct charges and `on_behalf_of` as supported.
+- **MB WAY.** Direct charges and charges using `on_behalf_of` require a connected account in a supported business location with `mb_way_payments` active. Enabling MB WAY on the platform neither requests nor activates that capability. Accounts with full Dashboard access can enable it themselves. For Express or non-Stripe-hosted dashboards, the platform requests it through the Capabilities API.
+
+On November 7, 2026, Alma onboarding covered online marketplaces and excluded platforms that enable other businesses to accept payments directly. On December 29, 2026, the guide includes platforms in the Dashboard request process and removes that exclusion. The charge support table is unchanged (both captures, lines 89–99). MB WAY retains all charge types and the same Dashboard-dependent activation paths. December adds explicit connected-account location and active capability requirements for direct and `on_behalf_of` charges and distinguishes platform settings from capability activation (November 7, lines 244–254, December 29, lines 244–256).
+
+Evidence — [[raw/stripe-payments-payment-methods-payment-method-connect-support-2026-12-29|Payment method support for Connect platforms and marketplaces, December 29]] · Payment method - Alma, lines 89–99. Payment method - MB Way, lines 244–256.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -20,6 +36,10 @@ The 2026-05-08 and 2026-11-07 guides document payment-method support for [[strip
 Apply the activation instructions for each method. Affirm must be enabled in platform settings, with its capability requested for accounts accepting it. The Billie and Scalapay sections describe capabilities active on the platform and applicable connected accounts. For Klarna and MB WAY, connected accounts with full Dashboard access can enable the method and platforms can verify capability status. Platform capability requests apply to the documented accounts without full Dashboard access. Pix requires connected-account activation for direct and `on_behalf_of` charges and varies by Dashboard access.
 
 Some method tables, including Billie, use the connected account’s descriptor for direct and `on_behalf_of` charges and the platform descriptor for ordinary destination and separate charges. Cash App Pay retains the platform descriptor for destination or separate `on_behalf_of` charges when the method was saved on the platform without `on_behalf_of`. The connected-account descriptor applies to the corresponding charges with a method that was not platform-saved.
+
+- [[source-stripe-connect-charges#November 2026 Connect charge types]] — Dated guide to direct, destination and separate charge and transfer models.
+
+- [[source-stripe-payment-method-configurations#November 2026 Connect payment method management]] — Dated managing payment methods for connected accounts.
 
 ## Notable PM-Specific Connect Rules
 
@@ -86,6 +106,8 @@ Some method tables, including Billie, use the connected account’s descriptor f
 - [[stripe-ach-direct-debit#Connect|ACH Direct Debit Connect]] and [[stripe-wallets#PayPal (via Stripe) Details|PayPal on Stripe Connect]] — dated payment and onboarding scope
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-methods-payment-method-connect-support-2026-12-29|December 29, 2026 · Payment method support for Connect platforms and marketplaces]]
 
 - [[raw/stripe-payments-payment-methods-payment-method-connect-support-2026-11-07|2026-11-07 Connect payment method support guide]]
 - [[raw/stripe-payment-method-connect-support-2025|2026-05-08 Connect payment method support guide]]

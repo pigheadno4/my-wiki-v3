@@ -1,0 +1,50 @@
+---
+title: "November 2026 Connect Transfers API"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/transfers"
+raw_files:
+  - "stripe-changelog-2014-08-04-retrieve-balance-histories-transfer-fields-2026-11-07.md"
+  - "stripe-api-transfers-2026-11-07.md"
+tags: [stripe, connect, transfers, api-reference]
+---
+
+## Resource scope
+
+A Connect `Transfer` is created when funds move between Stripe accounts. Before April 6, 2017, it also represented movement from a Stripe account to a card or bank account. The reference traces that historical use to the separate Payout object and endpoints. (Raw lines 36–40.)
+
+## August 2014 transfer balance-history change
+
+Stripe groups this change under August 4, 2014. The [[raw/stripe-changelog-2014-08-04-retrieve-balance-histories-transfer-fields-2026-11-07|archived change note captured November 7, 2026]] says `other_transfers`, `summary`, and `transactions` were removed from automatic Transfer responses in favor of `/v1/balance_transactions`, which centralizes the balance information those fields had returned. The same note dates removal across all API versions to June 20, 2024, including versions earlier than `2014-08-04` (raw lines 9–13). The historical REST upgrade example at line 21 uses `Stripe-Version: 2014-08-04`. The across-version removal governs availability of those fields.
+
+See [[source-stripe-api-balance-transactions-object|Balance Transaction object]] for the current reference capture and [[source-stripe-api-changelog#2014|Stripe API Changelog for 2014]] for the release index.
+
+## Operations and events
+
+| Operation | Endpoint |
+| --- | --- |
+| Create | `POST /v1/transfers` |
+| Update | `POST /v1/transfers/{id}` |
+| Retrieve | `GET /v1/transfers/{id}`. See [[raw/stripe-api-transfers-retrieve-2026-11-07]] for the November Connect Transfer retrieval by ID. |
+| List | `GET /v1/transfers`. See [[raw/stripe-api-transfers-list-2026-11-07]] for the November Connect Transfers List filters and group selector. |
+
+The family describes `transfer.created` on creation, `transfer.reversed` for full or partial reversals, and `transfer.updated` on description or metadata update. These are event descriptions. Use the endpoint references for argument support. (Raw lines 7–34.)
+
+## Related Pages
+
+- [[stripe|Stripe]]
+- [[stripe-connect-transfers#Transfers|Connect Transfers]]
+- [[source-stripe-api-transfers-object|Connect Transfer Object]]
+- [[source-stripe-api-transfers-create|Create a Connect Transfer]]
+- [[source-stripe-api-transfers-update|Update a Connect Transfer]]
+- [[source-stripe-api-transfer-reversals|Connect Transfer Reversals]]
+- [[stripe-refunds#Connect|Refunds for Connect charges]]
+- [[stripe-payouts|Stripe Payouts]]
+- [Stripe guide to separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers)
+
+## Raw Sources
+
+- [[raw/stripe-changelog-2014-08-04-retrieve-balance-histories-transfer-fields-2026-11-07|August 4, 2014 transfer balance-history change note, captured November 7, 2026]]
+- [[raw/stripe-api-transfers-2026-11-07|November 2026 Connect Transfers API family reference]]

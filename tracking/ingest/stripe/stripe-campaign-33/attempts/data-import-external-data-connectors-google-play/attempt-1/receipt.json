@@ -1,0 +1,66 @@
+{
+  "job_id": "data-import-external-data-connectors-google-play",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/import-external-data/connectors/google-play",
+  "raw_path": "raw/stripe-data-import-external-data-connectors-google-play-2026-11-07.md",
+  "raw_sha256": "3b752230e7b27066527d7a9a67c4af0020395f0e4547ed3b0d32db0ad0dd1758",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 102
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Successful authentication doesn’t guarantee that the service account can access every app.",
+      "location": "raw/stripe-data-import-external-data-connectors-google-play-2026-11-07.md:66"
+    },
+    {
+      "text": "Apps without report data aren’t discovered.",
+      "location": "raw/stripe-data-import-external-data-connectors-google-play-2026-11-07.md:85"
+    },
+    {
+      "text": "we fetch your data once a day.",
+      "location": "raw/stripe-data-import-external-data-connectors-google-play-2026-11-07.md:89"
+    },
+    {
+      "text": "A fetched catalog doesn’t guarantee that every transaction includes subscription details or that revenue recognition is complete.",
+      "location": "raw/stripe-data-import-external-data-connectors-google-play-2026-11-07.md:100"
+    },
+    {
+      "text": "Stripe retains the saved package name.",
+      "location": "raw/stripe-data-import-external-data-connectors-google-play-2026-11-07.md:100"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Sources, line 16; lines 296–300",
+      "finding": "Existing connector source is specific to AWS S3 usage event ingestion, and no Google Play financial data connector path is indexed."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-s3.md",
+      "scope": "Summary and Key Details, lines 13–23",
+      "finding": "Closest Data management connector source uses different source data, credentials, activation and cadence."
+    }
+  ],
+  "findings": [
+    "The Google Play connector imports financial reports and, where applicable, discovers apps from those reports with a distinct catalog fetch/status lifecycle.",
+    "Successful authentication is separate from per-app access and catalog completeness. Credentials updates preserve the saved package name."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Adds a distinct connector with scoped permissions, key/URI inputs, package-specific or discovery-mode behavior and catalog states. Existing S3 connector evidence covers a different feed and setup.",
+  "proposed_routing": "Add a dated Google Play Store connector source under wiki/stripe-index.md#Sources, near any Data management import routes. Keep wiki/sources/source-stripe-usage-based-billing-recording-usage-s3.md#Key Details as an adjacent but different connector.",
+  "uncertainties": [
+    "The capture establishes the documented connector process, not observed credentials, successful access, full transaction subscription metadata or complete revenue recognition."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/import-external-data/connectors/google-play The November 7 Google Play Store connector guide describes automated financial-report imports into Stripe. It requires active Google Cloud and Play Console access, Stripe Dashboard admin, the Cloud Storage and Google Play Android Developer APIs, a Google service account and secured JSON private key, the financial report URI, and the needed permissions, notices and consent. Give the service account Storage Object Viewer in Google Cloud, then grant each app Play Console access to read-only app information, financial data, and order/subscription management. Successful authentication does not guarantee access to every app, and new apps need equivalent grants (raw lines 5-25, raw lines 37-66). Add the connector, upload the key and enter the GCS bucket ID identified through the copied `pubsite_prod_rev` URI. Enter the app package only if prompted. Without a package prompt Stripe discovers apps from connected reports, excluding apps without report data (raw lines 68-85). The first dashboard sync can take up to 24 hours and subsequent pulls are daily. The connector exposes health and sync details and can be renamed, re-authenticated or deleted. Discovery-mode catalogs show `Pending catalog fetch`, `No subscriptions found` or `Catalog fetch failed`; an empty list means awaiting discovery. A failed fetch calls for checking permissions and displayed guidance. Updating credentials retains the saved package name. A fetched catalog does not establish complete subscription fields or revenue recognition (raw lines 87-100).",
+    "Q2": "https://docs.stripe.com/data/import-external-data/connectors/google-play Use source_required. Add the dated Google Play financial report connector to wiki/stripe-index.md#Sources. The existing usage S3 connector source is a separate input and setup. Keep per-app permissions, secured key and bucket inputs, conditional package prompt versus report-driven discovery, and the first/daily sync and catalog status guidance. Console links are navigation. Preserve the distinction between authentication, app access, catalog fetch and complete accounting, and between updating credentials and changing the package selection (raw lines 13-25, raw lines 37-66, raw lines 68-100)."
+  }
+}

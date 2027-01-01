@@ -1,0 +1,157 @@
+from phases import *
+import importlib.util
+def compose(run,group,jobs,tri,approved):
+ base=run/group
+ proposals={}
+ cp=collections.defaultdict(list)
+ sections=collections.defaultdict(list)
+ for job in jobs:
+  t=tri[job];j=cases[job];p=target(job,t);prior=read(base/p) if (base/p).exists() else ''
+  prior2=proposals.get(p,prior)
+  if t['needs_summary']:
+   a=approved[job]
+   check((sha(prior.encode()) if prior else None)==a['prior'],'target drift '+p)
+   check(update_source(prior,j,t,a['body'])==a['receipt']['source_page'],'receipt drift '+p)
+   proposals[p]=update_source(prior2,j,t,a['body'])
+   suggestion=a['receipt']['suggestions']['concepts'][0]
+   line=suggestion['proposed_markdown']
+   cp[a['concept']].append((Path(p).stem,line,a['body'],suggestion['anchor']))
+  else:
+   check(prior,'missing reference target')
+   proposals[p]=addlink(prior2,raw_link(j),True)
+  sections[p].append(job)
+ for p,additions in cp.items():
+  old=read(base/p)
+  text=old
+  for slug,line,content,anchor in reversed(additions):
+   if '[['+slug+']]' in text or '[['+slug+'|' in text or '[['+slug+'#' in text:
+    if '> [!warning]' in line:text+='\n\n'+line.split('\n\n',1)[-1]+'\n'
+    elif re.search(r'(?i)\[!warning\]|contradict|overstat|conflict|correct|supersed',content['details']+' '+content['concept_note']):
+     note_text=' '.join(content['warnings']) or content['summary']
+     text=text.rstrip()+'\n\n> [!warning] Contradiction · 2026-11-07 · '+slug+'\n> '+note_text.replace('\n','\n> ')+'\n'
+    continue
+   heading='\n## '+anchor+'\n'
+   check(text.count(heading)==1,'anchor drift '+anchor)
+   text=text.replace(heading,heading+'\n'+line+'\n',1)
+  proposals[p]=text
+ return proposals,sections
+def verify_merge(run,g,p,text,ids,approved):
+ job=Path(p).stem
+ loc=run/'merge'/g/job
+ if len(ids)==1:return True
+ if (loc/'result.json').exists():return load(loc/'result.json').get('verdict')=='pass'
+ new={k:approved[k]['body'] if k in approved else 'navigation only' for k in ids}
+ prompt=GUIDE+'''You are an independent merge checker for multiple approved contributions to one existing source. Review only merge integrity. Each contribution was checked against its own evidence separately. Verify the merged page preserves the approved scope of every contribution, dates, qualifiers and routing, with no new discrepancy or conflict from the merge. Raw navigation-only links must not be in factual evidence. Do not penalize retained historical material or unrelated pre-existing text. JSON only {verdict:"pass"|"fail",reason:"concise explanation"}.'''+'\nINPUTS\n'+json.dumps(new,ensure_ascii=False)+'\nMERGED PAGE\n'+text
+ res=ask(run,loc,'merge',job,prompt,True)
+ dump(loc/'result.json',res)
+ return res['verdict']=='pass'
+def delta(base,changes):
+ before=load(base/'pins.json')
+ for p in changes:
+  check(h(base/p)==before[p] if p in before else not (base/p).exists(),'baseline drift '+p)
+def write(base,p,text):
+ (base/p).parent.mkdir(exist_ok=True,parents=True)
+ (base/p).write_text(text)
+def calendar(base,g,arm,changes,sections,tri,completed):
+ company='wiki/companies/stripe.md'; index='wiki/stripe-index.md'; log='wiki/stripe-log.md'
+ catalog=read(base/company);idx=read(base/index)
+ count=int(re.search('(?m)^source_count: ([0-9]+)',catalog)[1])
+ previous=sum(p.startswith('wiki/sources/') for p in load(base/'pins.json'))
+ added=sum(p not in load(base/'pins.json') for p in sections)
+ for p in sections:
+  slug=Path(p).stem
+  if '[['+slug+']]' not in catalog and '[['+slug+'|' not in catalog and '[['+slug+'#' not in catalog:catalog=catalog.rstrip()+'\n- [['+slug+']]\n'
+  if '[['+slug+']]' not in idx and '[['+slug+'|' not in idx and '[['+slug+'#' not in idx:idx=idx.replace('\n## Sources\n','\n## Sources\n- [['+slug+']]\n',1)
+  for s in (catalog,idx):check('[['+slug in s,'missing reverse entry '+slug)
+ changes[company]=catalog.replace('source_count: '+str(count),'source_count: '+str(previous+added),1)
+ write(base,company,changes[company])
+ for job in completed:steps(arm/'tasks'/job,4)
+ for job in completed:
+  if tri[job]['needs_summary']:
+   c=read(base/'wiki/concepts'/(tri[job]['concept']+'.md'));link='[['+Path(target(job,tri[job])).stem
+   check(link in c,'no reciprocal route '+job)
+  steps(arm/'tasks'/job,5)
+  steps(arm/'tasks'/job,6)
+  steps(arm/'tasks'/job,7)
+ changes[index]=idx;write(base,index,idx)
+ for job in completed:steps(arm/'tasks'/job,8)
+ msg='\n## [2026-12-20] isolated Stripe replay '+g+'\n\n'+str(len(completed))+' captures, '+str(added)+' new source pages and '+str(len(sections)-added)+' existing routes. No canonical promotion.\n'
+ changes[log]=read(base/log).rstrip()+'\n'+msg
+ changes['wiki/log.md']=read(base/'wiki/log.md').rstrip()+'\n'+msg
+ for p in [log,'wiki/log.md']:write(base,p,changes[p])
+ for job in completed:steps(arm/'tasks'/job,9)
+ return dict(previous_recorded=count,previous_files=previous,added=added,after=previous+added)
+def validate(run,group,changes,sections,completed,tri):
+ base=run/group
+ vspec=importlib.util.spec_from_file_location("validator",F/'scripts/validate_wiki.py')
+ v=importlib.util.module_from_spec(vspec);vspec.loader.exec_module(v)
+ v.RAW=Path(cfg['repo'])/'raw' # exists checks only, reads are confined to the experiment
+ names=set(load(F/'validated-link-names.json'))|{p.stem for p in (base/'wiki').rglob('*.md')}
+ results={}
+ for p in changes:
+  if p in ('wiki/index.md','wiki/log.md','wiki/stripe-index.md'):continue
+  def scan(folder):
+   if not (folder/p).exists():return []
+   v.ROOT=folder;v.WIKI=folder/'wiki';err=[]
+   v.check_file(folder/p,names,err)
+   return [re.sub(r':\d+:',':',e) for e in err]
+  errors=scan(base); existing=scan(F/group)
+  new=list((collections.Counter(errors)-collections.Counter(existing)).elements())
+  if new or existing:results[p]=dict(baseline=existing,new=new)
+ for job in completed:
+  row=tri[job];j=cases[job];p=target(job,row)
+  new=read(base/p)
+  fm,body=v.split_frontmatter(new);raws=v.parse_frontmatter(fm).get('raw_files',[])
+  factual=row['disposition']!='raw_reference' and row['needs_summary']
+  check((j['raw_path'][4:] in raws)==factual,'factual membership '+job)
+  check(new.count(raw_link(j))==1,'raw route duplicate/missing '+job)
+  section='## Raw Sources' if factual else '## Related raw API references'
+  check(raw_link(j) in new.split(section+'\n',1)[-1].split('\n## ',1)[0],'heading scope '+job)
+  for key in ['wiki/companies/stripe.md','wiki/stripe-index.md']:
+   slug=Path(p).stem
+   rx=r'\[\['+re.escape(slug)+r'(?=[|#\]])'
+   n=len(re.findall(rx,read(base/key)))
+   check(0<n<=max(1,len(re.findall(rx,read(F/group/key)))),'new duplicate '+slug)
+  check(h(base/j['raw_path'])==j['raw_sha256'],job)
+  steps(run/'tasks'/job,10)
+ return results
+def close(run):
+ if (run/'closed.json').exists():return
+ wait_open();ev=event(run,op='close_start')
+ tri=load(run/'triage_done.json')
+ unresolved=load(run/'open.json')
+ approved={p.parent.name:load(p) for p in (run/'tasks').glob('*/approved.json')}
+ alljobs=[]; stats={}
+ for g in manifest['rounds']:
+  group=g['round'];base=run/group
+  jobs=[j['job_id'] for j in g['captures'] if j['job_id'] not in unresolved]
+  if not jobs:continue
+  changes,sections=compose(run,group,jobs,tri,approved)
+  merged=gather(cfg['slots'],[p for p,ids in sections.items() if len(ids)>1],lambda p:verify_merge(run,group,p,changes[p],sections[p],approved))
+  for p,ids in sections.items():
+   if len(ids)>1 and not merged.get(p):
+    for j in ids:unresolved[j]='merge'
+  wait_open()
+  if any(k in unresolved for k in jobs):
+   jobs=[j for j in jobs if j not in unresolved]
+   changes,sections=compose(run,group,jobs,tri,approved)
+  delta(base,changes)
+  for prefix in ['wiki/concepts/','wiki/sources/']:
+   for p,text in changes.items():
+    if p.startswith(prefix):write(base,p,text)
+  for job in jobs:steps(run/'tasks'/job,3)
+  counts=calendar(base,group,run,changes,sections,tri,jobs)
+  validation=validate(run,group,changes,sections,jobs,tri)
+  for p,r in validation.items():
+   if r['new']:
+    for j in jobs:
+     if target(j,tri[j])==p or p=='wiki/concepts/'+tri[j]['concept']+'.md' or p.startswith('wiki/companies/'):unresolved[j]='validation'
+  pins=load(base/'pins.json')
+  check(all(h(base/p)==digest for p,digest in pins.items() if p not in changes),'unrelated changes')
+  stats[group]=dict(counts=counts,validation=validation,targets=sections,hashes={p:h(base/p) for p in changes})
+  alljobs+=jobs
+  event(run,op='round_close',group=group,complete=jobs)
+ stop=event(run,op='closed',n=len(cases)-len(unresolved),unresolved=unresolved)
+ dump(run/'closed.json',dict(start=load(run/'initialized.json')['start'],end=stop,elapsed=stop-load(run/'initialized.json')['start'],unresolved=unresolved,rounds=stats))
+ note(run.name+' validated close '+str(round(stop-load(run/'initialized.json')['start'],1))+'s. Open '+str(unresolved))
+if __name__=='__main__':close(D/'runs'/sys.argv[1])

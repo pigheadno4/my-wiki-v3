@@ -1,0 +1,62 @@
+--- wiki/sources/source-stripe-subscriptions-billing-mode.md
++++ wiki/sources/source-stripe-subscriptions-billing-mode.md
+@@ -6,6 +6,9 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/billing-mode"
+ raw_files:
++  - "stripe-changelog-basil-2025-08-27-3p-tax-2026-11-07.md"
++  - "stripe-changelog-clover-2025-09-30-billing-mode-default-flexible-2026-11-07.md"
++  - "stripe-changelog-clover-2025-09-30-itemize-proration-discount-amounts-2026-11-07.md"
+   - "stripe-changelog-basil-2025-04-30-subscriptions-billing-mode-2026-11-07.md"
+   - "stripe-changelog-basil-2025-05-28-migrate-subscription-2026-11-07.md"
+   - "stripe-changelog-basil-2025-06-30-billing-mode-2026-11-07.md"
+@@ -29,6 +32,18 @@
+ - For a subscription with an active schedule, the November guide directs migration through the migrate API; the Dashboard does not support this case, and API migration updates the schedule's `billing_mode` automatically. An unstarted schedule with no active subscription cannot be migrated; cancel and recreate it with `billing_mode` set to `flexible`. When creating a schedule with `from_subscription`, omit `billing_mode` if the subscription already has one: the schedule inherits it, and specifying it produces an error.
+ - For flexible subscriptions, `proration_discounts=itemized` (recommended) displays gross proration amounts and discount amounts; `included` preserves the older net-amount, zero-discount-amount display. Setting itemized requires API version `2025-06-30.basil` or later and a create or migrate route.
+ 
++- [[raw/stripe-changelog-basil-2025-08-27-billing-mode-default-flexible-2026-11-07]] — 2025-08-27.preview reference. Dated preview flexible-billing default and distinct later Clover rollout.
++
++### September 2025 Clover itemized proration discounts
++
++The September 30, 2025 Clover note documents `billing_mode.flexible.proration_discounts=itemized` for flexible-mode subscriptions. It lists Subscription Create, Subscription Schedule Create, Quote Create, Checkout Session Create, Invoice Create Preview, and Subscription Migrate. The illustrative Create request gives `included` as the default for `proration_discounts`. Stripe says a subscription cannot revert from `itemized` to `included`. Existing invoices retain the representation used when created, and one invoice can mix included and itemized lines when a subscription migrates between creating prorations. The release gives no starting-mode condition for that example. The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. See the guide’s separate Basil version floor above.
++
++- [[source-stripe-api-invoice-line-item-object|Proration Line Item]]. In `included`, `amount` is net, item-level discounts are missing, and group discounts can appear with zero amounts. In `itemized`, `amount` is gross and `discount_amounts` includes actual applied discounts.
++- [[source-stripe-api-invoiceitems-object|Invoice Item]]. `amount` is net in `included` and gross in `itemized`. The changelog table defines `net_amount` as net for non-discountable invoice items and null otherwise in either mode. `proration_details` shows discounts with zero amounts in included mode and actual amounts in itemized mode. Stripe directs existing net-amount readers to `net_amount`, subject to that field’s nullable scope.
++- [[source-stripe-api-invoices-object|Invoice]]. In `included`, `subtotal` incorporates net prorations and the summary excludes proration discounts from the totals. The example still shows a group discount ID with zero amount. In `itemized`, `total_discount_amounts` includes the proration discounts, while `subtotal` reflects item-level discounts and applies group discounts separately.
++
++The illustrative $10 debit proration has a $1 item discount and a $2 group discount. It shows included line and invoice item amounts of 700 and invoice subtotal 700. In itemized mode, the line and invoice item amounts are 1,000, Invoice Item `net_amount` is 700, and Invoice `subtotal` is 900, all in minor units. See [[source-stripe-subscriptions-prorations|Subscription prorations]] for the separate calculation guide.
++
+ ### April 2025 flexible billing preview
+ 
+ The April 30, 2025 preview introduced `billing_mode` for creating Subscriptions, Invoice Previews, Checkout Sessions, and Subscription Schedules. The REST table places it in Checkout Session Create `subscription_data`, Invoice Create Preview `schedule_details` and `subscription_details`, and Quote Create `subscription_data`, as well as directly on Subscription Create and Subscription Schedule Create. The same table lists the field on Quote `subscription_data`, Quote Preview Subscription Schedule, Subscription Schedule, and Subscription resources. The direct REST version was `Stripe-Version: 2025-04-30.preview`. (April raw lines 9, 25–40 and 84–93.)
+@@ -44,6 +59,20 @@
+ - **Launch incompatibilities.** The changelog lists HTTP 400 on subscription Create or Update with flexible enabled for prebilling preview, billing thresholds, legacy usage-based billing, legacy third-party tax using `pay_immediately=false`, legacy `max_occurrences`, and subscription-specific `retry_settings` preview. These are the June launch conditions. See [[source-stripe-subscriptions-billing-mode-compare#Key differences|the later mode comparison]] for newer guidance. (Lines 39–46.)
+ 
+ - [[source-stripe-usage-based-billing-thresholds-setup#May 2025 Basil billing thresholds restoration]] — Separate May Basil billing_thresholds restoration and general operation map.
++
++- [[source-stripe-usage-based-billing-thresholds-setup#July 2025 Basil flexible-billing thresholds]] — 2025-07-30.basil reference. Dated thresholds support with flexible billing.
++
++### August 2025 Basil flexible billing third-party tax
++
++The August 27, 2025 Basil changelog documents using third-party tax apps to calculate tax for subscriptions configured with flexible billing. Stripe says flexible Subscription Create and Update no longer return HTTP 400 for this compatibility issue when using a third-party tax app. The direct upgrade header is `Stripe-Version: 2025-08-27.basil`. The release leaves provider setup, other validation and the full `pay_immediately` scope unspecified. Read the June launch conditions above and separate Accounts v2 preview guidance in their own version scopes. (Changelog raw lines 7–24.)
++
++### September 2025 Clover flexible billing default
++
++The September 30, 2025 Clover release makes `flexible` the default for new API-created subscriptions on `2025-09-30.clover` and later GA versions. Older GA requests default to `classic`, and `billing_mode.type=classic` explicitly selects it. The separate [[raw/stripe-changelog-basil-2025-08-27-billing-mode-default-flexible-2026-11-07|August 27 preview announcement]] documents its own flexible default on `2025-08-27.preview` (August raw lines 9–26 and 28–37).
++
++Stripe calls the default change breaking because flexible billing changes subscription behavior and invoice calculations. It lists Subscription Create, Invoice Create Preview, Subscription Schedule Create, Quote Create, and subscriptions created through the Checkout Session and Payment Link APIs. The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`.
++
++Dashboard defaults are configured separately in Billing Settings. New users who have never created a subscription in live or test mode see only `flexible`. Existing users see both modes with `classic` selected by default. Billing Settings can change the editor default, hide classic, and configure Payment Links and Pricing Tables. The announcement gives no individual account setting, existing-subscription migration result, or invoice example.
+ 
+ ## Detail locators
+ 
+@@ -81,6 +110,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-08-27-3p-tax-2026-11-07|August 27, 2025 Basil flexible billing third-party tax changelog]]
++- [[raw/stripe-changelog-clover-2025-09-30-billing-mode-default-flexible-2026-11-07|September 30, 2025 Clover flexible billing default changelog]]
++- [[raw/stripe-changelog-clover-2025-09-30-itemize-proration-discount-amounts-2026-11-07|September 30, 2025 Clover itemized proration discounts changelog]]
+ - [[raw/stripe-changelog-basil-2025-04-30-subscriptions-billing-mode-2026-11-07|April 30, 2025 flexible subscription billing mode preview]]
+ - [[raw/stripe-changelog-basil-2025-05-28-migrate-subscription-2026-11-07|May 28, 2025 flexible subscription migration preview changelog]]
+ - [[raw/stripe-changelog-basil-2025-06-30-billing-mode-2026-11-07|June 30, 2025 Basil flexible billing launch changelog]]

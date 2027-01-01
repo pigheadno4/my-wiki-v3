@@ -2,14 +2,34 @@
 title: "Stripe: Australia BECS Direct Debit Payments"
 type: source
 date_ingested: 2026-05-02
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: https://docs.stripe.com/payments/au-becs-debit
+canonical_url: "https://docs.stripe.com/payments/au-becs-debit"
 raw_files:
+  - "stripe-payments-au-becs-debit-2026-12-29.md"
   - "stripe-payments-au-becs-debit-2026-11-07.md"
   - "stripe-au-becs-debit-2025.md"
 tags: [stripe, au-becs, becs, australia, aud, bank-debit, mandates, disputes]
 ---
+
+## December 29, 2026 · Australia BECS Direct Debit payments
+
+Australian businesses can collect domestic AUD payments from Australian bank accounts after approval, additional identity verification and customer mandate acceptance. Show submitted debits as processing until Stripe reports the outcome asynchronously.
+
+- Stripe may review eligibility after activation. Its restricted-business rules and standard website requirements apply. The scheme range is 0.50–99,000,000 AUD. Default account limits are 10,000 AUD per transaction and 10,000 AUD per week across AU BECS debits. Both applicable account limits must be met.
+- To reduce duplicate credits, wait for full settlement before refunding through Stripe. Submit full or partial refunds within 90 days of payment and allow typically five business days. You cannot cancel a refund. Stripe cancels a pending refund if the charge fails. If a refund fails and the customer was debited, Stripe returns the amount to your balance and you must refund another way.
+- A customer can dispute even a refunded debit through their bank for up to seven years. Stripe publishes no fixed delay from bank contact to dispute creation. `Dispute.reason` gives a category. Disputes are final, with no merchant evidence stage or response deadline. Stripe deducts the disputed amount and a nonrefundable fee.
+
+> [!warning] Contradiction
+> The December matrix marks off-session payments unsupported and labels them private preview, while listing `SetupIntent`, `PaymentIntent` with `setup_future_usage` and subscriptions as supported. Those entries do not establish general off-session access.
+
+On November 7, 2026, Stripe described refunds created during processing as waiting for `Charge` success and advised waiting for payment success (lines 81–85, 99–107). On December 29, 2026, Stripe explicitly rules out user cancellation, retains automatic cancellation on charge failure and advises waiting for full settlement to reduce duplicate credits (lines 84–108). The December guide also adds post-activation review guidance, qualifies the unsupported off-session entry as private preview and explains how to display processing and report the final result by webhook (November lines 22–28, 178–183, 249–255 and December lines 22–31, 176–186, 258–272). These edits clarify decisions without establishing a rollout.
+
+Evidence — [[raw/stripe-payments-au-becs-debit-2026-12-29|Australia BECS Direct Debit payments, December 29]] · December 29, 2026 lines 9–55 for activation and limits, 82–134 for refunds and disputes, 136–164 for DDR and Connect ownership, 176–192 for product scope, 205–217 for settlement and 266–272 for confirmation.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -43,6 +63,8 @@ Australia BECS Direct Debit is a reusable, delayed-notification, domestic AUD de
 - [[stripe-au-becs-debit]] — AU BECS concept, integration routes, and reciprocal qualifications.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-au-becs-debit-2026-12-29|December 29, 2026 · Australia BECS Direct Debit payments]]
 
 - [[raw/stripe-payments-au-becs-debit-2026-11-07|2026-11-07 full AU BECS overview]] — newer factual capture, 279 lines.
 - [[raw/stripe-au-becs-debit-2025|2026-05-02 AU BECS overview]] — retained historical factual capture, 234 lines; includes dated sample flow, test credentials, and private-preview label.

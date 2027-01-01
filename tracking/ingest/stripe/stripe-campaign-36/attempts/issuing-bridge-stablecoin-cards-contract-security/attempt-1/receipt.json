@@ -1,0 +1,78 @@
+{
+  "job_id": "issuing-bridge-stablecoin-cards-contract-security",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/contract-security",
+  "raw_path": "raw/stripe-issuing-bridge-stablecoin-cards-contract-security-2026-11-07.md",
+  "raw_sha256": "fa896265d52425846ad8291aaf9f1ecdd5872e24f7c9ccaae5fcd28da511f598",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 67
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Customer funds stay in each user’s own wallet until a card authorization transfers them to Stripe.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-contract-security-2026-11-07.md:17"
+    },
+    {
+      "text": "An approval granted to one Stripe Issuing program can’t be used by another program.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-contract-security-2026-11-07.md:18"
+    },
+    {
+      "text": "The contract creates a dedicated approval address for each card program.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-contract-security-2026-11-07.md:34"
+    },
+    {
+      "text": "A one-time approval for a fixed or unlimited amount that expires after a set period.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-contract-security-2026-11-07.md:51"
+    },
+    {
+      "text": "Every Stripe smart contract passes an internal security review and an audit by an independent smart contract auditing firm before it’s used in production.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-contract-security-2026-11-07.md:67"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–11",
+      "finding": "Provider catalog route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing lines 1558–1569 and stablecoin method catalog lines 258–259",
+      "finding": "Provider catalog anchors issuer card and merchant crypto separately."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions and Funding",
+      "finding": "Relevant authorization stage and bank-transfer funding route, without card-contract scope."
+    },
+    {
+      "path": "wiki/concepts/stripe-stablecoin-payments.md",
+      "scope": "Definition and Payment Flow",
+      "finding": "Merchant-facing stablecoin acceptance is separate from wallet-funded Issuing authorization."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-funding-instructions.md",
+      "scope": "API routes and Overview",
+      "finding": "Existing Issuing funding API covers bank routing instructions and test top-up, leaving the contract permission model uncovered."
+    }
+  ],
+  "findings": [
+    "Stripe describes holder-controlled funding up to authorization, program-scoped permissions, only the program’s fixed Stripe-controlled destination and multiple Stripe employee signatures for outbound funds.",
+    "The dedicated program approval identifier is shared across approving wallets in the same program, with EVM terminology and the Solana program-derived address analogue. Stripe lists fixed or unlimited ERC-20 and time-expiring fixed or unlimited Permit2 approvals.",
+    "The documented authorization-time debit and asserted internal/independent review are architecture statements. The capture includes diagram placeholders, without deployed identifiers, code, audit details or executed transfers."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Program isolation, approval model, authorization-time transfer path, destination privilege and distinct review evidence form a durable separate guide beyond generalized Issuing or stablecoin payment routes.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-bridge-stablecoin-cards-contract-security.md under wiki/stripe-index.md#api/issuing. Cross-link wiki/concepts/stripe-issuing.md#Funding and #Authorizations and transactions, preserving the separate approval setup route as navigation.",
+  "uncertainties": [
+    "Treat contract invariants and security audit process as Stripe’s dated description; the capture does not provide code, deployed contract or wallet addresses, signer thresholds, audit firm/report, or actual transactions.",
+    "The diagrams use illustrative EVM addresses and give only the Solana PDA analogue. They do not establish equivalent approval standards on Solana, chain-specific failure behavior or supported deployments."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/contract-security describes wallet owners who grant access to their own non-custodial wallet. Stripe says funds remain in each wallet until card authorization, an approval granted to one Issuing program cannot be used by another, and funds can go only to that program’s fixed Stripe-controlled wallet. Stripe registers the program/destination, issues a dedicated approval identifier shared by approving wallets on that program, and states that transferring funds out of the destination requires signatures from multiple Stripe employees. The diagrams use EVM terms and identify a program-derived address as the equivalent on Solana (raw lines 9-30, raw lines 32-46). The guide lists ERC-20 as one-time fixed or unlimited approval and Permit2 as one-time fixed or unlimited approval with expiration. When a card is authorized Stripe tells the contract to debit the cardholder wallet directly to the designated Stripe wallet, and the contract blocks transfers to other addresses. Stripe states that every smart contract receives internal review and an independent audit before production (raw lines 48-67). The pinned capture does not give contract code, signer quorum, deployment addresses, failure-handling details, review artifacts or actual authorization or debit evidence.",
+    "Q2": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/contract-security warrants source_required under Issuing funding and authorization, because the payment concept and bank-transfer funding references do not capture non-custodial wallet permissions and authorization-time debits. Preserve source attribution for program isolation, fixed destination and multisignature, and audit before production (raw lines 13-24, raw lines 48-67). Keep illustration addresses distinct from deployed identifiers and Solana’s PDA note distinct from the listed approval standards. Follow the separate wallet approval setup and Permit2 links for navigation without inferring implementation, chain reach or verified security or transfer outcomes from the capture (raw line 11, raw lines 25-46, raw lines 48-67)."
+  }
+}

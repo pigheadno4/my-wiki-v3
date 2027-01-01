@@ -1,0 +1,51 @@
+{
+  "job_id": "changelog-clover-2025-09-30-add-discount-source-property",
+  "attempt": 1,
+  "raw_sha256": "950ecb090077765af2098b000076e2c0aa26e0c2b17ff7a6ace6d1966568f11c",
+  "source_page": "---\ntitle: \"Stripe — Discount object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/discounts/object\"\nraw_files:\n  - \"stripe-changelog-clover-2025-09-30-add-discount-source-property-2026-11-07.md\"\n  - \"stripe-api-discounts-object-2026-11-07.md\"\ntags: [stripe, billing, discounts, coupons, checkout, api]\n---\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] REST reference describes an applied `discount`. It has an ID, but Stripe says it cannot be fetched directly by ID. Use `expand[]=discounts` on an API call that returns an array of Discount IDs. The object carries source and promotion-code references separately from the applied Discount ID (raw lines 28–35, 54–61).\n\n- [[raw/stripe-changelog-2012-09-24-discounts-no-longer-extraneous-id-field-2026-11-07]] — 2012-09-24 historical Stripe API change. Discounts no longer include an extraneous id field.\n\n## Applied targets and duration\n\n- `checkout_session` identifies the Checkout Session when a coupon was applied to a particular **payment-mode** Session. The reference says that field is absent for subscription mode. It separately describes `subscription` and `subscription_item` for their corresponding applied targets, and `invoice` and `invoice_item` for direct invoice or item applications (raw lines 36–37, 48–52, 63–67).\n- `start` is the coupon application time. `end` is the end time for a repeating coupon and null for `once` or `forever`. A null value alone does not distinguish those durations. The example shows a Coupon source, a customer, a test Checkout Session ID and a null `end` (raw lines 9–26, 45–46, 57–61).\n\n## September 2025 Clover Discount source migration\n\nThe September 30, 2025 Clover release removes the top-level auto-expanded `Discount.coupon` and adds `Discount.source`. The new hash contains `type`, identifying the kind of object used to calculate and apply the discount, and `coupon`, referencing the Coupon redeemed to create it. Coupon details no longer expand automatically when a Discount is returned, including in event notifications. The change affects response handling while the coupon redemption flow described in the [[source-stripe-subscriptions-coupons|subscription coupon guide]] retains its role.\n\nTo read the underlying Coupon’s details, retrieve it separately or expand it through `source`. Expanding a Discount from a parent resource and expanding its Coupon are separate steps. The release gives no exact nested expansion syntax or example of another source type. The direct API upgrade uses `Stripe-Version: 2025-09-30.clover` and calls for upgrading webhook endpoint versions and testing the integration.\n\n## Related\n\n- [[stripe-subscriptions-coupons#Stackable Discounts]] — applied discount context\n- [[source-stripe-subscriptions-coupons]] — coupon and promotion code lifecycle\n- [[source-stripe-checkout-discounts]] — Checkout integration context\n\n## Raw Sources\n\n- [[raw/stripe-changelog-clover-2025-09-30-add-discount-source-property-2026-11-07|September 30, 2025 Clover Discount source migration changelog]]\n- [[raw/stripe-api-discounts-object-2026-11-07|2026-11-07 Discount object API reference]]\n",
+  "quotes": [
+    {
+      "text": "removes the auto-expanded `coupon` property.",
+      "location": "raw/stripe-changelog-clover-2025-09-30-add-discount-source-property-2026-11-07.md:9"
+    },
+    {
+      "text": "`type`: The type of object used to calculate and apply the discount.",
+      "location": "raw/stripe-changelog-clover-2025-09-30-add-discount-source-property-2026-11-07.md:11"
+    },
+    {
+      "text": "including within event notifications.",
+      "location": "raw/stripe-changelog-clover-2025-09-30-add-discount-source-property-2026-11-07.md:19"
+    },
+    {
+      "text": "it through the `source` property.",
+      "location": "raw/stripe-changelog-clover-2025-09-30-add-discount-source-property-2026-11-07.md:23"
+    },
+    {
+      "text": "`Stripe-Version: 2025-09-30.clover`",
+      "location": "raw/stripe-changelog-clover-2025-09-30-add-discount-source-property-2026-11-07.md:91"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-clover-2025-09-30-add-discount-source-property-reciprocal",
+        "target_path": "wiki/concepts/stripe-subscriptions-coupons.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Stackable Discounts",
+        "proposed_markdown": "- [[source-stripe-api-discounts-object#September 2025 Clover Discount source migration|September 2025 Clover Discount source migration]] — The September 30, 2025 Clover change replaces top-level auto-expanded `Discount.coupon` with a typed `source`, affecting response and event readers.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-clover-2025-09-30-add-discount-source-property-2026-11-07.md",
+  "status": "candidate_ready"
+}

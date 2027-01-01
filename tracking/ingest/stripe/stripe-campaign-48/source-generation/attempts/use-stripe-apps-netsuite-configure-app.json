@@ -1,0 +1,220 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-configure-app",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/configure-app",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-configure-app-2026-11-07.md",
+    "raw_sha256": "ada4c92960f873a221df45c3eb6ffb8289a1da047998e176c9ca298d380693fb",
+    "raw_lines": 375,
+    "complete_lines": [
+      1,
+      375
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite",
+      "stripe-netsuite-payments",
+      "stripe-netsuite-reconciliation",
+      "stripe-app-integrations",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-cash-app-pay",
+      "stripe-terminal-apps-on-devices"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-apps-create-app",
+      "source-stripe-apps-app-settings",
+      "source-stripe-apps-in-app-analytics",
+      "source-stripe-apps-promote-app",
+      "source-stripe-apps-publish-app"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-configure-app",
+          "start": 1798274288.024662,
+          "end": 1798274327.879734,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 39.855072021484375,
+          "bytes": 54582,
+          "usage": {
+            "input_tokens": 25571,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1368,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "d179455ff021a345fefb94866a74ddae90113e0ee22fda2b2d8339a0e07c89c8",
+          "session_sha256": "571453ee2855946833c5c1d0a920e04aa8c787432a0b44ffeb7a230dae2374f0",
+          "answer_sha256": "496d74fffc50e8e68e4267dbf8ebd1cf0469cc920ad38c03efcf67996778d051"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "This guide is for the Full version of SCN. You can configure and test in a sandbox environment before starting your Stripe contract.",
+              "location": "L11"
+            },
+            {
+              "text": "Stripe requires this before your sandbox can simulate a payout and SCN reconciles it, creating the bank deposit record.",
+              "location": "L90"
+            },
+            {
+              "text": "Field mapping only takes place when SCN creates a new NetSuite record.",
+              "location": "L105"
+            },
+            {
+              "text": "Only certain webhook events trigger NetSuite [actions](https://docs.stripe.com/use-stripe-apps/netsuite/sync-data.md) by default (typically within 0-3 minutes in sandbox).",
+              "location": "L197"
+            },
+            {
+              "text": "Your account will be gated in after confirming your contract status.",
+              "location": "L364"
+            }
+          ],
+          "title": "Configure and test the Full Connector for NetSuite",
+          "summary": "The November 7, 2026 guide covered configuration, sandbox testing, deposit automation and production onboarding for the Full Stripe Connector for NetSuite (SCN). Sandbox testing could begin before a Stripe contract, while access to full live-mode settings required confirmation of contract status. Free installation and SuiteSync migration had separate guides (L11–L15, L359–L369).",
+          "details": "- **Initial setup.** Install the SCN app in a Stripe sandbox and use its settings wizard to connect a NetSuite sandbox subsidiary or single-entity account. Even deposit-only reconciliation required individual Stripe payments to be created and linked in NetSuite. Stripe recommended unapplied customer payments with a global customer for that use case (L19–L32, L44–L46).\n- **General settings.** Match the NetSuite preference time zone and set the base currency to the ISO code of the Stripe account’s primary settlement currency. Enable multiple currencies whenever NetSuite enables them, even for only some subsidiaries. Incorrect configuration blocked record creation (L54–L61).\n- **Subsidiaries and fields.** Every workflow on a multi-subsidiary account required the paired subsidiary’s internal ID and additional mappings. The minimum static mappings assigned that ID to deposits and customers. Multi-subsidiary Stripe invoice automation or use of NetSuite Multi-Subsidiary Customer called for the invoice automation template instead. Check custom mandatory fields, including line items, before testing. SCN applied mappings only when creating records (L55, L96–L126).\n- **Account mapping.** Map processing fees to an expense account, undeposited funds to NetSuite’s single Undeposited Funds account and each payout currency to an appropriate bank account. Accounts supporting different bank accounts by currency could begin testing with the primary currency alone (L83–L92).\n- **Payment direction and customers.** Stripe objects could initiate synchronization to NetSuite. Payment Pages, NetSuite Auto Pay, Triggered Payments and NetSuite-initiated refunds could initiate Stripe record creation from NetSuite. For Stripe-initiated payments and invoice automation, SCN defaulted to individual NetSuite customers, with optional global customer reuse or deferred creation until the first transaction. Matching took precedence over creation, and `netsuite_customer_id` supplied at Stripe Customer creation took precedence over dynamic matching. NetSuite-initiated payments handled customer synchronization differently (L66–L79, L142, L185–L189, L314–L320).\n- **Synchronization timing.** Only certain default webhook events triggered NetSuite actions, typically within 0–3 minutes in a sandbox. The mutually exclusive timing options included default triggers, a denylist that blocked selected payments and refunds using `netsuite_block_integration: true` at creation until changed or removed, and an allowlist that held charges, invoices, credit notes, customer balance transactions and customers until `netsuite_allow_integration: true` was added. Other records followed default triggers unless the refund-inclusive allowlist also held refunds (L197, L268–L277).\n- **Payment and refund handling.** The guide described unapplied customer payments for charges without invoices and customer deposits for sales order charges. Duplicate and non-exact invoice payments required optional settings. Standard refund and dispute synchronization was always on, with relevant GL accounts configured separately. Initiating Stripe refunds from NetSuite credit memos required the Stripe Connector Add-ons SuiteBundle ID `502910` (L279–L298).\n- **First sandbox test.** Enable SCN and automatic record sync. For a Free upgrade or NetSuite Payment Page, pay an open sandbox invoice or sales order with a test card. Other use cases could test an unapplied customer payment. Stripe required bank account information to simulate a payout. A sandbox copied from live mode had it prepopulated, while a new sandbox might require Dashboard entry. Both tests were expected to produce a sandbox payout within 1–2 business days, triggering SCN reconciliation and expected NetSuite bank deposit creation (L89–L90, L132–L136).\n- **Verification and metadata.** Inspect linked NetSuite records and mapped values, or resolve reported errors and retry synchronization. Dynamic mappings required custom values before SCN acted on the webhook. Customized triggers required the local Stripe CLI. For a manually created Dashboard test payment, keep SCN enabled, temporarily disable automatic sync, add metadata and sync the payment ID through the Test tab (L191–L213, L231–L242).\n- **Additional accounts.** Test at least one sandbox per distinct use case. Install and configure the app on each Stripe account and review subsidiary, workflow and accounting mappings. Saved credentials could be reused for additional accounts connecting to the same NetSuite sandbox or production instance (L350–L357).\n- **Production onboarding.** Stripe advised contacting the SCN team at least two weeks before the target launch. Install the app on each live Stripe account and request full settings access from the team. After contract confirmation, connect to NetSuite production, reinstall all SuiteBundles, create new tokens and verify production IDs, GL accounts and subsidiary settings. Stripe test payment methods were unsupported in live mode. Enable live transaction sync after configuration and contract onboarding, then monitor errors (L40, L46, L359–L369).",
+          "concept_note": "Full SCN configuration guide covering account and field mappings, sandbox payment and deposit tests, and production onboarding.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-configure-app",
+          "start": 1798274327.8858829,
+          "end": 1798274341.89079,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 14.004907131195068,
+          "bytes": 60271,
+          "usage": {
+            "input_tokens": 26852,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 192,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "d7d825b113e8509d81f60a63e4e13e482170603635bb075daff3c19a52c19823",
+          "session_sha256": "2f28fc2ceed38c78397fa247116829434bcd8d3fd829575d0ab890e5aaf901fb",
+          "answer_sha256": "a9f879f4ce53dafd9d9fb3c770766458e056b9157a1032896763b689e13fe559"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-configure-app",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the Full SCN guide, including who initiates each workflow, conditional configuration requirements, creation-only mappings, customer matching, metadata timing and refund exceptions. It distinguishes pre-contract sandbox testing from contract-gated live settings and preserves production onboarding requirements. The classification concern is resolved. The candidate explicitly states that simulated payouts require bank account information, distinguishes copied and new sandboxes, and separates the expected 1–2-business-day payout and subsequent deposit creation from typical 0–3-minute sandbox webhook timing. All five quotes match the capture. The dedicated source and reciprocal link under Stripe NetSuite Sources are appropriate and correctly routed.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-configure-app"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-configure-app",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Configure and test the Full Connector for NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/configure-app\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-configure-app-2026-11-07.md\"\ntags: [stripe, netsuite]\n---\n\n## Overview\n\nThe November 7, 2026 guide covered configuration, sandbox testing, deposit automation and production onboarding for the Full Stripe Connector for NetSuite (SCN). Sandbox testing could begin before a Stripe contract, while access to full live-mode settings required confirmation of contract status. Free installation and SuiteSync migration had separate guides (L11–L15, L359–L369).\n\n## Key takeaways and detail locators\n\n- **Initial setup.** Install the SCN app in a Stripe sandbox and use its settings wizard to connect a NetSuite sandbox subsidiary or single-entity account. Even deposit-only reconciliation required individual Stripe payments to be created and linked in NetSuite. Stripe recommended unapplied customer payments with a global customer for that use case (L19–L32, L44–L46).\n- **General settings.** Match the NetSuite preference time zone and set the base currency to the ISO code of the Stripe account’s primary settlement currency. Enable multiple currencies whenever NetSuite enables them, even for only some subsidiaries. Incorrect configuration blocked record creation (L54–L61).\n- **Subsidiaries and fields.** Every workflow on a multi-subsidiary account required the paired subsidiary’s internal ID and additional mappings. The minimum static mappings assigned that ID to deposits and customers. Multi-subsidiary Stripe invoice automation or use of NetSuite Multi-Subsidiary Customer called for the invoice automation template instead. Check custom mandatory fields, including line items, before testing. SCN applied mappings only when creating records (L55, L96–L126).\n- **Account mapping.** Map processing fees to an expense account, undeposited funds to NetSuite’s single Undeposited Funds account and each payout currency to an appropriate bank account. Accounts supporting different bank accounts by currency could begin testing with the primary currency alone (L83–L92).\n- **Payment direction and customers.** Stripe objects could initiate synchronization to NetSuite. Payment Pages, NetSuite Auto Pay, Triggered Payments and NetSuite-initiated refunds could initiate Stripe record creation from NetSuite. For Stripe-initiated payments and invoice automation, SCN defaulted to individual NetSuite customers, with optional global customer reuse or deferred creation until the first transaction. Matching took precedence over creation, and `netsuite_customer_id` supplied at Stripe Customer creation took precedence over dynamic matching. NetSuite-initiated payments handled customer synchronization differently (L66–L79, L142, L185–L189, L314–L320).\n- **Synchronization timing.** Only certain default webhook events triggered NetSuite actions, typically within 0–3 minutes in a sandbox. The mutually exclusive timing options included default triggers, a denylist that blocked selected payments and refunds using `netsuite_block_integration: true` at creation until changed or removed, and an allowlist that held charges, invoices, credit notes, customer balance transactions and customers until `netsuite_allow_integration: true` was added. Other records followed default triggers unless the refund-inclusive allowlist also held refunds (L197, L268–L277).\n- **Payment and refund handling.** The guide described unapplied customer payments for charges without invoices and customer deposits for sales order charges. Duplicate and non-exact invoice payments required optional settings. Standard refund and dispute synchronization was always on, with relevant GL accounts configured separately. Initiating Stripe refunds from NetSuite credit memos required the Stripe Connector Add-ons SuiteBundle ID `502910` (L279–L298).\n- **First sandbox test.** Enable SCN and automatic record sync. For a Free upgrade or NetSuite Payment Page, pay an open sandbox invoice or sales order with a test card. Other use cases could test an unapplied customer payment. Stripe required bank account information to simulate a payout. A sandbox copied from live mode had it prepopulated, while a new sandbox might require Dashboard entry. Both tests were expected to produce a sandbox payout within 1–2 business days, triggering SCN reconciliation and expected NetSuite bank deposit creation (L89–L90, L132–L136).\n- **Verification and metadata.** Inspect linked NetSuite records and mapped values, or resolve reported errors and retry synchronization. Dynamic mappings required custom values before SCN acted on the webhook. Customized triggers required the local Stripe CLI. For a manually created Dashboard test payment, keep SCN enabled, temporarily disable automatic sync, add metadata and sync the payment ID through the Test tab (L191–L213, L231–L242).\n- **Additional accounts.** Test at least one sandbox per distinct use case. Install and configure the app on each Stripe account and review subsidiary, workflow and accounting mappings. Saved credentials could be reused for additional accounts connecting to the same NetSuite sandbox or production instance (L350–L357).\n- **Production onboarding.** Stripe advised contacting the SCN team at least two weeks before the target launch. Install the app on each live Stripe account and request full settings access from the team. After contract confirmation, connect to NetSuite production, reinstall all SuiteBundles, create new tokens and verify production IDs, GL accounts and subsidiary settings. Stripe test payment methods were unsupported in live mode. Enable live transaction sync after configuration and contract onboarding, then monitor errors (L40, L46, L359–L369).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-configure-app-2026-11-07|use-stripe-apps/netsuite/configure-app · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "This guide is for the Full version of SCN. You can configure and test in a sandbox environment before starting your Stripe contract.",
+            "location": "L11"
+          },
+          {
+            "text": "Stripe requires this before your sandbox can simulate a payout and SCN reconciles it, creating the bank deposit record.",
+            "location": "L90"
+          },
+          {
+            "text": "Field mapping only takes place when SCN creates a new NetSuite record.",
+            "location": "L105"
+          },
+          {
+            "text": "Only certain webhook events trigger NetSuite [actions](https://docs.stripe.com/use-stripe-apps/netsuite/sync-data.md) by default (typically within 0-3 minutes in sandbox).",
+            "location": "L197"
+          },
+          {
+            "text": "Your account will be gated in after confirming your contract status.",
+            "location": "L364"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-configure-app",
+              "target_path": "wiki/concepts/stripe-netsuite.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-configure-app]] — Full SCN configuration guide covering account and field mappings, sandbox payment and deposit tests, and production onboarding.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-configure-app-2026-11-07.md",
+        "raw_sha256": "ada4c92960f873a221df45c3eb6ffb8289a1da047998e176c9ca298d380693fb",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "This guide is for the Full version of SCN. You can configure and test in a sandbox environment before starting your Stripe contract.",
+          "line": 11
+        },
+        {
+          "text": "Stripe requires this before your sandbox can simulate a payout and SCN reconciles it, creating the bank deposit record.",
+          "line": 90
+        },
+        {
+          "text": "Field mapping only takes place when SCN creates a new NetSuite record.",
+          "line": 105
+        },
+        {
+          "text": "Only certain webhook events trigger NetSuite [actions](https://docs.stripe.com/use-stripe-apps/netsuite/sync-data.md) by default (typically within 0-3 minutes in sandbox).",
+          "line": 197
+        },
+        {
+          "text": "Your account will be gated in after confirming your contract status.",
+          "line": 364
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-configure-app",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/configure-app",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-configure-app-2026-11-07.md",
+        "raw_sha256": "ada4c92960f873a221df45c3eb6ffb8289a1da047998e176c9ca298d380693fb",
+        "complete_lines": [
+          1,
+          375
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-configure-app.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite.md",
+        "concept_sha256": "4666c2d3c80affb18ec4a6489195f27c78c4f1a29624ecceb56ba4e9321c5876",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

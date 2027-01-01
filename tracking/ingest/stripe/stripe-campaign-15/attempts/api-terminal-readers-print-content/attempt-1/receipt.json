@@ -1,0 +1,78 @@
+{
+  "job_id": "api-terminal-readers-print-content",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/readers/print_content",
+  "raw_path": "raw/stripe-api-terminal-readers-print-content-2026-11-07.md",
+  "raw_sha256": "f801f7feb9f0a5c9d69283ec15836d40a5a4363161f6631518aa52d878c09a04",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 36
+    },
+    {
+      "start": 37,
+      "end": 73
+    }
+  ],
+  "quotes": [
+    {
+      "text": "send a `multipart/form-data` request with the PNG or JPEG image file to print",
+      "location": "raw/stripe-api-terminal-readers-print-content-2026-11-07.md:7"
+    },
+    {
+      "text": "This endpoint lives on the `files.stripe.com` subdomain instead of `api.stripe.com`.",
+      "location": "raw/stripe-api-terminal-readers-print-content-2026-11-07.md:11"
+    },
+    {
+      "text": "https://api.stripe.com/v1/terminal/readers/{{READER_ID}}/print_content",
+      "location": "raw/stripe-api-terminal-readers-print-content-2026-11-07.md:16"
+    },
+    {
+      "text": "\"status\": \"in_progress\"",
+      "location": "raw/stripe-api-terminal-readers-print-content-2026-11-07.md:41"
+    },
+    {
+      "text": "Must be a PNG or JPEG not exceeding 100 kB in size.",
+      "location": "raw/stripe-api-terminal-readers-print-content-2026-11-07.md:63"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1308–1316",
+      "finding": "Routes to Stripe Terminal without an indexed server-driven embedded-printing API source."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal.md",
+      "scope": "Lines 275–284",
+      "finding": "Covers server-driven smart-reader networking and external hub peripherals without the embedded printer request contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-js-sdk-reference.md",
+      "scope": "Lines 13–20 and 49–55",
+      "finding": "Covers SDK printing navigation and printer errors, a different interface from the server-driven multipart upload."
+    }
+  ],
+  "findings": [
+    "The endpoint requests image printing on a Reader's embedded printer. Required inputs are Reader ID, image file and type=image. PNG or JPEG up to 100 kB, RFC 2388 multipart/form-data and black-and-white guidance are documented.",
+    "The note specifies files.stripe.com, but the Endive curl example targets api.stripe.com and uses -d and --data-urlencode instead of multipart options.",
+    "The endpoint returns an updated Reader. The simulated test fixture shows print_content in progress, image metadata, online Reader state and null failure fields."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Stripe Terminal route discusses accessories, and the JavaScript SDK source discusses printing and printer errors. Neither supplies the server-driven request contract, image constraints and host/encoding discrepancy needed to retrieve this endpoint safely.",
+  "proposed_routing": "Add a dedicated Stripe API reference route under Stripe Terminal for Reader print_content, with the documented inputs and explicit source conflict.",
+  "uncertainties": [
+    "Prose host and multipart requirements conflict with the example host and data flags. The capture does not establish a working curl command.",
+    "The sample Reader is simulated and does not establish real hardware compatibility, successful printing or failure behavior.",
+    "The linked server-driven integration guide is a navigation target and was not part of this capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/readers/print_content describes printing on a Reader's embedded printer with required Reader ID, `type=image` and an `image` file. PNG or JPEG up to 100 kB is required, with RFC 2388 `multipart/form-data` and black-and-white images recommended. The note names `files.stripe.com`. The curl sample instead targets `api.stripe.com`, uses `-d` and `--data-urlencode`, and shows `Stripe-Version: 2026-10-28.endive` and a secret-key placeholder. The capture does not reconcile the host or encoding. It returns an updated Reader. The simulated fixture shows a `print_content` action `in_progress`, PNG metadata and null failure fields while the Reader is `online`. It supplies neither a completed print result nor error handling or supported physical models (raw lines 5-20, 25-53, 57-73).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/terminal/readers/print_content under the Stripe Terminal route. Existing Terminal content covers server-driven networking and hub printers, and the JavaScript SDK source covers an SDK printing surface, leaving the direct embedded-print API and its upload constraints unrepresented. The format, limit, action and return shape are factual documentation and fixture evidence. The integration guide is navigation. Keep both sides of the `files.stripe.com`/`api.stripe.com` and multipart/data-flags discrepancies, and scope `in_progress` and the device type to the simulated fixture (raw lines 5-20, 25-53, 57-73)."
+  }
+}

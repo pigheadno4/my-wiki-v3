@@ -1,0 +1,541 @@
+{
+  "source/1/checks.json": {
+    "job": "S2761",
+    "stage": "source",
+    "raw_sha256": "fd7af3a38335fcc816524f583f17716ac9003693d822c84c6953aa5495b60eb3",
+    "result_sha256": "c253bb43b85f391ee80e5ad1dbbf9146f148cef393a0a81a3354b173395fb560",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2761",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-risk-management.md",
+    "canonical_url": "https://docs.stripe.com/connect/risk-management",
+    "raw_path": "raw/stripe-connect-risk-management-2026-12-29.md",
+    "raw_sha256": "fd7af3a38335fcc816524f583f17716ac9003693d822c84c6953aa5495b60eb3",
+    "concept": "stripe-connect-accounts",
+    "source_baseline": "ae14c4269c50f7a6317df28a84f5809a21ba9950105147b8617789fcadc83efc",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2761",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Connect Risk and Liability Management\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/risk-management\"\nraw_files:\n  - \"stripe-connect-risk-management-2026-12-29.md\"\n  - \"stripe-connect-risk-management-2026-11-07.md\"\ntags: [stripe, connect, risk, losses, managed-risk]\n---\n\n## December 29, 2026 · Risk and liability management with Connect\n\nRefunds and chargebacks affect the connected account for direct charges and the platform for indirect charges. The platform always bears its own negative balances, even when Stripe covers connected-account losses.\n\n- Check `payments.debit_negative_balances` in the connected account’s balance settings. Stripe first attempts collection from the external account only when automatic debiting is enabled. It defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses.\n- For indirect charges, Stripe advises assigning liability to the platform. When the platform bears connected-account losses, Stripe describes holding platform funds in reserve pending collection and using them if the balance remains negative for 180 days.\n\nOn November 7, 2026, the guide described an initial external collection attempt without specifying a debit setting and required `2026-10-28.preview` in the SDK to create accounts combining Express Dashboard access with Stripe loss responsibility (lines 20, 32–34). On December 29, 2026, it conditions collection on automatic debiting and explains the defaults (line 20). It still lists that Express combination but omits the preview notice and SDK instruction (lines 28–38). This omission does not establish general availability. The charge allocation and 180-day reserve rule are unchanged (both captures, lines 13–18, 22–26).\n\nEvidence — [[raw/stripe-connect-risk-management-2026-12-29|Risk and liability management with Connect, December 29]] · Connect platform risk options, lines 13–26. Negative balance responsibility and Identify negative balance responsibility, lines 28–52.\n\nRelated — [[stripe]] · [[stripe-connect-accounts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect risk management options\n\nThe November 7, 2026 [[stripe|Stripe]] Connect risk guide separates where a negative transaction lands from who bears unrecoverable connected-account losses. Refunds and chargebacks from direct charges affect the connected account balance. Those from indirect charges, including destination charges and separate charges and transfers, affect the platform balance. The platform always covers its own negative balance. The guide advises marketplaces using indirect charges to assign negative-balance responsibility to the platform and explains that assigning Stripe connected-account liability does not shift the platform’s own losses. [Raw lines 9–26.](../../raw/stripe-connect-risk-management-2026-11-07.md#L9-L26)\n\n### Collection and reserves\n\nThe risk guide describes an initial attempt to collect a negative balance from the connected account’s external account regardless of ultimate responsibility. In the platform-liable branch, it describes holding platform funds in reserve pending collection and transferring reserve funds to cover a balance that remains negative for 180 days. Use the separate [[source-stripe-connect-account-balances#Loss responsibility and external debit|account-balances guide]] for the documented conditions on external debits and [[source-stripe-connect-account-balances#Platform reserves and collection|reserve collection]]. The general description supplies no observed debit and does not settle the applicability of every debit condition. [Raw lines 18–26.](../../raw/stripe-connect-risk-management-2026-11-07.md#L18-L26)\n\n### Connected-account responsibility matrix\n\n| Decision | Stripe responsible | Platform responsible |\n| --- | --- | --- |\n| Payment fees and losses | Stripe covers losses from negative connected-account balances and can charge payment fees to the connected account or platform. | The platform can incur connected-account losses and pays Stripe’s payment fees. |\n| Payments risk and reserves | Stripe manages connected-account payments risk, can contact or act against accounts, and offers Managed Risk. Stripe holds no platform reserve for these losses. | The platform manages the risk without Managed Risk. Stripe might hold a platform reserve, and the platform can hold reserves on connected-account balances. |\n| Dashboard and KYC | Full Stripe Dashboard or Express Dashboard. Stripe collects KYC. | Express is listed and full Stripe Dashboard is excluded. The platform collects KYC except for Express accounts. |\n| Platform operations | The platform cannot pause connected-account payments or payouts or directly debit connected-account balances. Treasury and Issuing are unavailable. | The platform can pause payments or payouts, directly debit in certain regions and offer Treasury and Issuing. |\n\nIn the Stripe-responsible branch, the guide says Stripe charges no additional negative-balance-liability fee if the platform pays the listed prices for other Stripe fees. It lists no additional fee in the platform-responsible branch. Express Dashboard with Stripe responsible for negative balances is public preview in this capture, with the exact SDK configuration string `2026-10-28.preview` specified for connected-account creation. [Raw lines 28–47.](../../raw/stripe-connect-risk-management-2026-11-07.md#L28-L47)\n\nCheck `defaults.responsibilities.losses_collector` on Accounts v2, with `include=defaults`, or `controller.losses.payments` on Accounts v1. Both use `stripe` for Stripe and `application` for the platform. [Raw lines 49–56.](../../raw/stripe-connect-risk-management-2026-11-07.md#L49-L56)\n\n### Transaction risk and account risk\n\nTransaction risk concerns chargebacks and follows the charge pattern. Account risk encompasses credit and fraud risk that can leave connected-account obligations unrecoverable. The guide identifies Radar, Managed Risk for platforms without connected-account negative-balance responsibility, and separate KYC, screening and compliance controls. The matrix provides configuration guidance and no account-specific outcome. [Raw lines 58–89.](../../raw/stripe-connect-risk-management-2026-11-07.md#L58-L89)\n\n## Related Pages\n\n- [[source-stripe-connect-interactive-platform-guide#Charge type and risk|Interactive platform guide for charge type and risk]]\n- [[source-stripe-connect-interactive-platform-guide#Dashboard and versioned preview|Dashboard and versioned preview choices]]\n- [[source-stripe-connect-account-balances#Loss responsibility and external debit|Account balances and external debits]]\n- [[source-stripe-connect-risk-management-managed-risk#November 2026 Connect Managed Risk|Separate Managed Risk product guide]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-risk-management-2026-12-29|December 29, 2026 · Risk and liability management with Connect]]\n\n- [[raw/stripe-connect-risk-management-2026-11-07|November 7, 2026 risk and liability management with Connect capture]]\n",
+    "quotes": [
+      {
+        "text": "Your platform is always responsible for its own negative balances.",
+        "location": "L18"
+      },
+      {
+        "text": "Automatic debiting defaults to off for most connected accounts where your platform collects requirements, including Custom accounts.",
+        "location": "L20"
+      },
+      {
+        "text": "if a connected account’s balance remains negative for 180 days, we transfer funds from the platform reserve to cover the negative amount.",
+        "location": "L22"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2761-route",
+          "target_path": "wiki/concepts/stripe-connect-accounts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-risk-management#December 29, 2026 · Risk and liability management with Connect|Risk and liability management with Connect]] — Stripe Connect risk guide for assigning connected-account losses by charge type and checking automatic debiting before expecting external collection.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2761-definition",
+          "target_path": "wiki/concepts/stripe-connect-accounts.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Connect lets platforms configure who bears unrecoverable connected-account losses according to their business model and payment types.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-risk-management-2026-12-29.md",
+    "raw_sha256": "fd7af3a38335fcc816524f583f17716ac9003693d822c84c6953aa5495b60eb3",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2761",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The proposed topic is new. The source is independently grounded in both captures, and all three quotes match December lines 18, 20 and 22. The first answer preserves charge allocation, debit defaults, collection uncertainty and conditional reserve coverage. The comparison correctly identifies the changed debit guidance, unchanged liability rules and reformatted examples. However, the second answer calls `2026-10-28.preview` an SDK version string. November lines 32–34 explicitly identify a preview API version configured in the SDK. December lines 28–38 omit that instruction without establishing release status. Both shared updates are supported by December lines 9–26. Local checks reported no findings.",
+    "required_changes": [
+      "In the second standalone answer, identify `2026-10-28.preview` as the preview API version that November instructed platforms to configure in their Stripe SDK when creating connected accounts combining Express Dashboard access with Stripe responsibility for negative balances."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2761-route",
+      "S2761-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:27:24+00:00",
+    "job": "S2761",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dfe5a5115002f4ade7e587c6a533721172c0a16ab19745dff297cf36f445533f",
+    "deadline": 165,
+    "bytes": 49520,
+    "thread_sha256": "6e25a767a5c1fc92888c422181754770821a93e8b1125a136b46e7daf3df8fc9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19051,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 316,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-30T00:27:36+00:00",
+    "elapsed": 12.112427375046536,
+    "answer": "ceb13b535e0b7f63c35a2e21db5fd4fe6ceff21923f30c83b2973512d78fc98d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:27:24+00:00",
+    "job": "S2761",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dfe5a5115002f4ade7e587c6a533721172c0a16ab19745dff297cf36f445533f",
+    "deadline": 165,
+    "bytes": 49520,
+    "thread_sha256": "6e25a767a5c1fc92888c422181754770821a93e8b1125a136b46e7daf3df8fc9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19051,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 316,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-30T00:27:36+00:00",
+    "elapsed": 12.112427375046536,
+    "answer": "ceb13b535e0b7f63c35a2e21db5fd4fe6ceff21923f30c83b2973512d78fc98d"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2761",
+    "attempt": 1,
+    "at": "2026-12-30T00:27:36+00:00",
+    "topic": "wiki/concepts/stripe-connect-accounts.md",
+    "comparison": "7a8701f8b881ceb9626c812c61de91919eaf43ac7f7102c1a823af235e7382a5",
+    "review": "ceb13b535e0b7f63c35a2e21db5fd4fe6ceff21923f30c83b2973512d78fc98d",
+    "reason": "Topic clear. The proposed topic is new. The source is independently grounded in both captures, and all three quotes match December lines 18, 20 and 22. The first answer preserves charge allocation, debit defaults, collection uncertainty and conditional reserve coverage. The comparison correctly identifies the changed debit guidance, unchanged liability rules and reformatted examples. However, the second answer calls `2026-10-28.preview` an SDK version string. November lines 32–34 explicitly identify a preview API version configured in the SDK. December lines 28–38 omit that instruction without establishing release status. Both shared updates are supported by December lines 9–26. Local checks reported no findings.",
+    "decisions": [
+      "In the second standalone answer, identify `2026-10-28.preview` as the preview API version that November instructed platforms to configure in their Stripe SDK when creating connected accounts combining Express Dashboard access with Stripe responsibility for negative balances."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 18,
+        "text": "Your platform is always responsible for its own negative balances."
+      },
+      {
+        "line": 20,
+        "text": "Automatic debiting defaults to off for most connected accounts where your platform collects requirements, including Custom accounts."
+      },
+      {
+        "line": 22,
+        "text": "if a connected account’s balance remains negative for 180 days, we transfer funds from the platform reserve to cover the negative amount."
+      }
+    ],
+    "summary": "Refunds and chargebacks affect the connected account for direct charges and the platform for indirect charges. The platform always bears its own negative balances, even when Stripe covers connected-account losses.",
+    "details": "- Check `payments.debit_negative_balances` in the connected account’s balance settings. Stripe first attempts collection from the external account only when automatic debiting is enabled. It defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses.\n- For indirect charges, Stripe advises assigning liability to the platform. When the platform bears connected-account losses, Stripe describes holding platform funds in reserve pending collection and using them if the balance remains negative for 180 days.",
+    "change": "On November 7, 2026, the guide described an initial external collection attempt without specifying a debit setting and required `2026-10-28.preview` in the SDK to create accounts combining Express Dashboard access with Stripe loss responsibility (lines 20, 32–34). On December 29, 2026, it conditions collection on automatic debiting and explains the defaults (line 20). It still lists that Express combination but omits the preview notice and SDK instruction (lines 28–38). This omission does not establish general availability. The charge allocation and 180-day reserve rule are unchanged (both captures, lines 13–18, 22–26).",
+    "locator": "Connect platform risk options, lines 13–26. Negative balance responsibility and Identify negative balance responsibility, lines 28–52.",
+    "caption": "Stripe Connect risk guide for assigning connected-account losses by charge type and checking automatic debiting before expecting external collection.",
+    "definition": "Stripe Connect lets platforms configure who bears unrecoverable connected-account losses according to their business model and payment types.",
+    "answers": [
+      "The December 29, 2026 guide directs the platform to choose who bears connected-account losses. Direct-charge refunds and chargebacks affect the connected account. Indirect charges affect the platform, which always bears its own losses and should assign responsibility to itself for indirect charges (lines 9–18, 24–26). Regardless of liability, Stripe first attempts external collection only if automatic debiting is enabled. Check `payments.debit_negative_balances` because it defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses. An attempt does not guarantee recovery. If the platform bears connected-account losses and the balance remains negative for 180 days, Stripe transfers platform reserve funds to cover it (lines 20–22).",
+      "On November 7, 2026, Stripe described external collection without an enablement condition (line 20). On December 29, 2026, Stripe specifies that automatic debiting must be enabled regardless of loss responsibility. Check `payments.debit_negative_balances` because most accounts where the platform collects requirements, including Custom accounts, default to off, while Stripe-liable accounts can default to on (line 20). November called Express Dashboard access with Stripe loss responsibility a public preview and required SDK version string `2026-10-28.preview` at account creation (lines 32–34, 42). December retains that Dashboard option but drops the notice and version instruction, which does not establish a release or a replacement version (lines 28–38). Both captures retain direct-charge effects on connected accounts, indirect-charge effects on the platform and reserve coverage after 180 days of a negative connected-account balance when the platform is liable (lines 13–26 in both). The fraud examples were reformatted without changing their meaning (November lines 70–71, December line 66)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:26:42+00:00",
+    "job": "S2761",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fcb2d086edfd1b42204d0157470c766b1c058f639c5be5aef5a991f2d04c50ed",
+    "deadline": 165,
+    "bytes": 40818,
+    "thread_sha256": "7a319a7155e45307c985f27778420590d999a2e7d731c7a81a576a80bbcd6ab7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17116,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 833,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:27:24+00:00",
+    "elapsed": 42.05805770796724,
+    "answer": "fbacb3e287d4891f097aa4148e726e1c338d868f3c22bbe7752148ef65626d46"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:26:42+00:00",
+    "job": "S2761",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fcb2d086edfd1b42204d0157470c766b1c058f639c5be5aef5a991f2d04c50ed",
+    "deadline": 165,
+    "bytes": 40818,
+    "thread_sha256": "7a319a7155e45307c985f27778420590d999a2e7d731c7a81a576a80bbcd6ab7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17116,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 833,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:27:24+00:00",
+    "elapsed": 42.05805770796724,
+    "answer": "fbacb3e287d4891f097aa4148e726e1c338d868f3c22bbe7752148ef65626d46"
+  },
+  "source/2/checks.json": {
+    "job": "S2761",
+    "stage": "source",
+    "raw_sha256": "fd7af3a38335fcc816524f583f17716ac9003693d822c84c6953aa5495b60eb3",
+    "result_sha256": "92443bb448ac36cecf7f046b377d69bb2edeed831717c2f960566b2da8a9c00d",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2761",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-connect-risk-management.md",
+    "canonical_url": "https://docs.stripe.com/connect/risk-management",
+    "raw_path": "raw/stripe-connect-risk-management-2026-12-29.md",
+    "raw_sha256": "fd7af3a38335fcc816524f583f17716ac9003693d822c84c6953aa5495b60eb3",
+    "concept": "stripe-connect-accounts",
+    "source_baseline": "ae14c4269c50f7a6317df28a84f5809a21ba9950105147b8617789fcadc83efc",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2761",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Connect Risk and Liability Management\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/risk-management\"\nraw_files:\n  - \"stripe-connect-risk-management-2026-12-29.md\"\n  - \"stripe-connect-risk-management-2026-11-07.md\"\ntags: [stripe, connect, risk, losses, managed-risk]\n---\n\n## December 29, 2026 · Risk and liability management with Connect\n\nRefunds and chargebacks affect the connected account for direct charges and the platform for indirect charges. The platform always bears its own negative balances, even when Stripe covers connected-account losses.\n\n- Check `payments.debit_negative_balances` in the connected account’s balance settings. Stripe first attempts collection from the external account only when automatic debiting is enabled. It defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses.\n- For indirect charges, Stripe advises assigning liability to the platform. When the platform bears connected-account losses, Stripe describes holding platform funds in reserve pending collection and using them if the balance remains negative for 180 days.\n\nOn November 7, 2026, the guide described an initial external collection attempt without specifying a debit setting and required platforms to configure the preview API version `2026-10-28.preview` in their Stripe SDK when creating connected accounts combining Express Dashboard access with Stripe responsibility for negative balances (lines 20, 32–34). On December 29, 2026, it conditions collection on automatic debiting and explains the defaults (line 20). It still lists that Express combination but omits the preview notice and API version instruction (lines 28–38). This omission does not establish general availability. The charge allocation and 180-day reserve rule are unchanged (both captures, lines 13–18, 22–26).\n\nEvidence — [[raw/stripe-connect-risk-management-2026-12-29|Risk and liability management with Connect, December 29]] · Connect platform risk options, lines 13–26. Negative balance responsibility and Identify negative balance responsibility, lines 28–52.\n\nRelated — [[stripe]] · [[stripe-connect-accounts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect risk management options\n\nThe November 7, 2026 [[stripe|Stripe]] Connect risk guide separates where a negative transaction lands from who bears unrecoverable connected-account losses. Refunds and chargebacks from direct charges affect the connected account balance. Those from indirect charges, including destination charges and separate charges and transfers, affect the platform balance. The platform always covers its own negative balance. The guide advises marketplaces using indirect charges to assign negative-balance responsibility to the platform and explains that assigning Stripe connected-account liability does not shift the platform’s own losses. [Raw lines 9–26.](../../raw/stripe-connect-risk-management-2026-11-07.md#L9-L26)\n\n### Collection and reserves\n\nThe risk guide describes an initial attempt to collect a negative balance from the connected account’s external account regardless of ultimate responsibility. In the platform-liable branch, it describes holding platform funds in reserve pending collection and transferring reserve funds to cover a balance that remains negative for 180 days. Use the separate [[source-stripe-connect-account-balances#Loss responsibility and external debit|account-balances guide]] for the documented conditions on external debits and [[source-stripe-connect-account-balances#Platform reserves and collection|reserve collection]]. The general description supplies no observed debit and does not settle the applicability of every debit condition. [Raw lines 18–26.](../../raw/stripe-connect-risk-management-2026-11-07.md#L18-L26)\n\n### Connected-account responsibility matrix\n\n| Decision | Stripe responsible | Platform responsible |\n| --- | --- | --- |\n| Payment fees and losses | Stripe covers losses from negative connected-account balances and can charge payment fees to the connected account or platform. | The platform can incur connected-account losses and pays Stripe’s payment fees. |\n| Payments risk and reserves | Stripe manages connected-account payments risk, can contact or act against accounts, and offers Managed Risk. Stripe holds no platform reserve for these losses. | The platform manages the risk without Managed Risk. Stripe might hold a platform reserve, and the platform can hold reserves on connected-account balances. |\n| Dashboard and KYC | Full Stripe Dashboard or Express Dashboard. Stripe collects KYC. | Express is listed and full Stripe Dashboard is excluded. The platform collects KYC except for Express accounts. |\n| Platform operations | The platform cannot pause connected-account payments or payouts or directly debit connected-account balances. Treasury and Issuing are unavailable. | The platform can pause payments or payouts, directly debit in certain regions and offer Treasury and Issuing. |\n\nIn the Stripe-responsible branch, the guide says Stripe charges no additional negative-balance-liability fee if the platform pays the listed prices for other Stripe fees. It lists no additional fee in the platform-responsible branch. Express Dashboard with Stripe responsible for negative balances is public preview in this capture, with the exact SDK configuration string `2026-10-28.preview` specified for connected-account creation. [Raw lines 28–47.](../../raw/stripe-connect-risk-management-2026-11-07.md#L28-L47)\n\nCheck `defaults.responsibilities.losses_collector` on Accounts v2, with `include=defaults`, or `controller.losses.payments` on Accounts v1. Both use `stripe` for Stripe and `application` for the platform. [Raw lines 49–56.](../../raw/stripe-connect-risk-management-2026-11-07.md#L49-L56)\n\n### Transaction risk and account risk\n\nTransaction risk concerns chargebacks and follows the charge pattern. Account risk encompasses credit and fraud risk that can leave connected-account obligations unrecoverable. The guide identifies Radar, Managed Risk for platforms without connected-account negative-balance responsibility, and separate KYC, screening and compliance controls. The matrix provides configuration guidance and no account-specific outcome. [Raw lines 58–89.](../../raw/stripe-connect-risk-management-2026-11-07.md#L58-L89)\n\n## Related Pages\n\n- [[source-stripe-connect-interactive-platform-guide#Charge type and risk|Interactive platform guide for charge type and risk]]\n- [[source-stripe-connect-interactive-platform-guide#Dashboard and versioned preview|Dashboard and versioned preview choices]]\n- [[source-stripe-connect-account-balances#Loss responsibility and external debit|Account balances and external debits]]\n- [[source-stripe-connect-risk-management-managed-risk#November 2026 Connect Managed Risk|Separate Managed Risk product guide]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-risk-management-2026-12-29|December 29, 2026 · Risk and liability management with Connect]]\n\n- [[raw/stripe-connect-risk-management-2026-11-07|November 7, 2026 risk and liability management with Connect capture]]\n",
+    "quotes": [
+      {
+        "text": "Your platform is always responsible for its own negative balances.",
+        "location": "L18"
+      },
+      {
+        "text": "Automatic debiting defaults to off for most connected accounts where your platform collects requirements, including Custom accounts.",
+        "location": "L20"
+      },
+      {
+        "text": "if a connected account’s balance remains negative for 180 days, we transfer funds from the platform reserve to cover the negative amount.",
+        "location": "L22"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2761-route",
+          "target_path": "wiki/concepts/stripe-connect-accounts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-risk-management#December 29, 2026 · Risk and liability management with Connect|Risk and liability management with Connect]] — Stripe Connect risk guide for assigning connected-account losses by charge type and checking automatic debiting before expecting external collection.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2761-definition",
+          "target_path": "wiki/concepts/stripe-connect-accounts.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Connect lets platforms configure who bears unrecoverable connected-account losses according to their business model and payment types.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-risk-management-2026-12-29.md",
+    "raw_sha256": "fd7af3a38335fcc816524f583f17716ac9003693d822c84c6953aa5495b60eb3",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2761",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new and has no stale instructions. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December line 20 adds the automatic debiting condition and qualified defaults to November line 20. December lines 28–38 retain the Express Dashboard option while omitting the November lines 32–34 preview instruction, without establishing general availability. Both captures support the charge allocation, platform liability and conditional 180-day reserve transfer at lines 13–26. The fraud examples changed only in formatting. All three quotes match their current locators. The historical chapter remains clearly dated, and the local checks report no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2761-route",
+      "S2761-definition"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:28:02+00:00",
+    "job": "S2761",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "07667fb6d2d575c5531c5cd1ec2eabbe06520ffda3cbbf756aceb621d501b8b6",
+    "deadline": 165,
+    "bytes": 49796,
+    "thread_sha256": "c809a8aa41caa1cb4bb48a1b581e7b1a31b504f0792916ea5eb14f4cd3577c43",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19090,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 242,
+      "reasoning_output_tokens": 23
+    },
+    "end": "2026-12-30T00:28:16+00:00",
+    "elapsed": 14.519028666894883,
+    "answer": "6b89a33b2becbe0d881508f06538022e6b232837626cb6bd924c1807c8854404"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:28:02+00:00",
+    "job": "S2761",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "07667fb6d2d575c5531c5cd1ec2eabbe06520ffda3cbbf756aceb621d501b8b6",
+    "deadline": 165,
+    "bytes": 49796,
+    "thread_sha256": "c809a8aa41caa1cb4bb48a1b581e7b1a31b504f0792916ea5eb14f4cd3577c43",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19090,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 242,
+      "reasoning_output_tokens": 23
+    },
+    "end": "2026-12-30T00:28:16+00:00",
+    "elapsed": 14.519028666894883,
+    "answer": "6b89a33b2becbe0d881508f06538022e6b232837626cb6bd924c1807c8854404"
+  },
+  "source/2/topic-review.json": {
+    "job": "S2761",
+    "attempt": 2,
+    "at": "2026-12-30T00:28:16+00:00",
+    "topic": "wiki/concepts/stripe-connect-accounts.md",
+    "comparison": "7a8701f8b881ceb9626c812c61de91919eaf43ac7f7102c1a823af235e7382a5",
+    "review": "6b89a33b2becbe0d881508f06538022e6b232837626cb6bd924c1807c8854404",
+    "reason": "Topic clear. The proposed topic is new and has no stale instructions. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December line 20 adds the automatic debiting condition and qualified defaults to November line 20. December lines 28–38 retain the Express Dashboard option while omitting the November lines 32–34 preview instruction, without establishing general availability. Both captures support the charge allocation, platform liability and conditional 180-day reserve transfer at lines 13–26. The fraud examples changed only in formatting. All three quotes match their current locators. The historical chapter remains clearly dated, and the local checks report no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 18,
+        "text": "Your platform is always responsible for its own negative balances."
+      },
+      {
+        "line": 20,
+        "text": "Automatic debiting defaults to off for most connected accounts where your platform collects requirements, including Custom accounts."
+      },
+      {
+        "line": 22,
+        "text": "if a connected account’s balance remains negative for 180 days, we transfer funds from the platform reserve to cover the negative amount."
+      }
+    ],
+    "summary": "Refunds and chargebacks affect the connected account for direct charges and the platform for indirect charges. The platform always bears its own negative balances, even when Stripe covers connected-account losses.",
+    "details": "- Check `payments.debit_negative_balances` in the connected account’s balance settings. Stripe first attempts collection from the external account only when automatic debiting is enabled. It defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses.\n- For indirect charges, Stripe advises assigning liability to the platform. When the platform bears connected-account losses, Stripe describes holding platform funds in reserve pending collection and using them if the balance remains negative for 180 days.",
+    "change": "On November 7, 2026, the guide described an initial external collection attempt without specifying a debit setting and required platforms to configure the preview API version `2026-10-28.preview` in their Stripe SDK when creating connected accounts combining Express Dashboard access with Stripe responsibility for negative balances (lines 20, 32–34). On December 29, 2026, it conditions collection on automatic debiting and explains the defaults (line 20). It still lists that Express combination but omits the preview notice and API version instruction (lines 28–38). This omission does not establish general availability. The charge allocation and 180-day reserve rule are unchanged (both captures, lines 13–18, 22–26).",
+    "locator": "Connect platform risk options, lines 13–26. Negative balance responsibility and Identify negative balance responsibility, lines 28–52.",
+    "caption": "Stripe Connect risk guide for assigning connected-account losses by charge type and checking automatic debiting before expecting external collection.",
+    "definition": "Stripe Connect lets platforms configure who bears unrecoverable connected-account losses according to their business model and payment types.",
+    "answers": [
+      "The December 29, 2026 guide directs the platform to choose who bears connected-account losses. Direct-charge refunds and chargebacks affect the connected account. Indirect-charge refunds and chargebacks affect the platform, which always bears its own negative balances and should assign responsibility to itself for indirect charges (lines 9–18, 24–26). Regardless of liability, Stripe first attempts external collection only if automatic debiting is enabled. Check `payments.debit_negative_balances` because it defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses. An attempt does not guarantee recovery. If the platform bears connected-account losses and the balance remains negative for 180 days, Stripe transfers platform reserve funds to cover it (lines 20–22).",
+      "On November 7, 2026, Stripe described external collection without an enablement condition (line 20). On December 29, 2026, Stripe specifies that automatic debiting must be enabled for the initial collection attempt regardless of loss responsibility. Check `payments.debit_negative_balances` because most accounts where the platform collects requirements, including Custom accounts, default to off, while Stripe-liable accounts can default to on (line 20). November described Express Dashboard access with Stripe responsibility for negative balances as a public preview and instructed platforms to configure the preview API version `2026-10-28.preview` in their Stripe SDK when creating connected accounts with that combination (lines 32–34, 42). December retains that Dashboard option but drops the notice and API version instruction, which does not establish a release or a replacement version (lines 28–38). Both captures retain direct-charge effects on connected accounts, indirect-charge effects on the platform and reserve coverage after 180 days of a negative connected-account balance when the platform is liable (lines 13–26 in both). The fraud examples were reformatted without changing their meaning (November lines 70–71, December line 66)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:27:36+00:00",
+    "job": "S2761",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "eb70e163c85acf9e9cc549190bb6f126539ad2f2ebf8307acc50619b6d6306c1",
+    "deadline": 165,
+    "bytes": 46689,
+    "thread_sha256": "69ca2533dbb5c382fbad955c2dbc2a80f40317b32010332e4f913ee5688a2afb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18286,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 927,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:02+00:00",
+    "elapsed": 25.58157108305022,
+    "answer": "6ac803215479b1882997cc666ee310512de8aa2a0b209fdfab3ece20bd0e07c4"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:27:36+00:00",
+    "job": "S2761",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "eb70e163c85acf9e9cc549190bb6f126539ad2f2ebf8307acc50619b6d6306c1",
+    "deadline": 165,
+    "bytes": 46689,
+    "thread_sha256": "69ca2533dbb5c382fbad955c2dbc2a80f40317b32010332e4f913ee5688a2afb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18286,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 927,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:02+00:00",
+    "elapsed": 25.58157108305022,
+    "answer": "6ac803215479b1882997cc666ee310512de8aa2a0b209fdfab3ece20bd0e07c4"
+  },
+  "source/approved.json": {
+    "job": "S2761",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2761",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Connect Risk and Liability Management\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/risk-management\"\nraw_files:\n  - \"stripe-connect-risk-management-2026-12-29.md\"\n  - \"stripe-connect-risk-management-2026-11-07.md\"\ntags: [stripe, connect, risk, losses, managed-risk]\n---\n\n## December 29, 2026 · Risk and liability management with Connect\n\nRefunds and chargebacks affect the connected account for direct charges and the platform for indirect charges. The platform always bears its own negative balances, even when Stripe covers connected-account losses.\n\n- Check `payments.debit_negative_balances` in the connected account’s balance settings. Stripe first attempts collection from the external account only when automatic debiting is enabled. It defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses.\n- For indirect charges, Stripe advises assigning liability to the platform. When the platform bears connected-account losses, Stripe describes holding platform funds in reserve pending collection and using them if the balance remains negative for 180 days.\n\nOn November 7, 2026, the guide described an initial external collection attempt without specifying a debit setting and required platforms to configure the preview API version `2026-10-28.preview` in their Stripe SDK when creating connected accounts combining Express Dashboard access with Stripe responsibility for negative balances (lines 20, 32–34). On December 29, 2026, it conditions collection on automatic debiting and explains the defaults (line 20). It still lists that Express combination but omits the preview notice and API version instruction (lines 28–38). This omission does not establish general availability. The charge allocation and 180-day reserve rule are unchanged (both captures, lines 13–18, 22–26).\n\nEvidence — [[raw/stripe-connect-risk-management-2026-12-29|Risk and liability management with Connect, December 29]] · Connect platform risk options, lines 13–26. Negative balance responsibility and Identify negative balance responsibility, lines 28–52.\n\nRelated — [[stripe]] · [[stripe-connect-accounts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect risk management options\n\nThe November 7, 2026 [[stripe|Stripe]] Connect risk guide separates where a negative transaction lands from who bears unrecoverable connected-account losses. Refunds and chargebacks from direct charges affect the connected account balance. Those from indirect charges, including destination charges and separate charges and transfers, affect the platform balance. The platform always covers its own negative balance. The guide advises marketplaces using indirect charges to assign negative-balance responsibility to the platform and explains that assigning Stripe connected-account liability does not shift the platform’s own losses. [Raw lines 9–26.](../../raw/stripe-connect-risk-management-2026-11-07.md#L9-L26)\n\n### Collection and reserves\n\nThe risk guide describes an initial attempt to collect a negative balance from the connected account’s external account regardless of ultimate responsibility. In the platform-liable branch, it describes holding platform funds in reserve pending collection and transferring reserve funds to cover a balance that remains negative for 180 days. Use the separate [[source-stripe-connect-account-balances#Loss responsibility and external debit|account-balances guide]] for the documented conditions on external debits and [[source-stripe-connect-account-balances#Platform reserves and collection|reserve collection]]. The general description supplies no observed debit and does not settle the applicability of every debit condition. [Raw lines 18–26.](../../raw/stripe-connect-risk-management-2026-11-07.md#L18-L26)\n\n### Connected-account responsibility matrix\n\n| Decision | Stripe responsible | Platform responsible |\n| --- | --- | --- |\n| Payment fees and losses | Stripe covers losses from negative connected-account balances and can charge payment fees to the connected account or platform. | The platform can incur connected-account losses and pays Stripe’s payment fees. |\n| Payments risk and reserves | Stripe manages connected-account payments risk, can contact or act against accounts, and offers Managed Risk. Stripe holds no platform reserve for these losses. | The platform manages the risk without Managed Risk. Stripe might hold a platform reserve, and the platform can hold reserves on connected-account balances. |\n| Dashboard and KYC | Full Stripe Dashboard or Express Dashboard. Stripe collects KYC. | Express is listed and full Stripe Dashboard is excluded. The platform collects KYC except for Express accounts. |\n| Platform operations | The platform cannot pause connected-account payments or payouts or directly debit connected-account balances. Treasury and Issuing are unavailable. | The platform can pause payments or payouts, directly debit in certain regions and offer Treasury and Issuing. |\n\nIn the Stripe-responsible branch, the guide says Stripe charges no additional negative-balance-liability fee if the platform pays the listed prices for other Stripe fees. It lists no additional fee in the platform-responsible branch. Express Dashboard with Stripe responsible for negative balances is public preview in this capture, with the exact SDK configuration string `2026-10-28.preview` specified for connected-account creation. [Raw lines 28–47.](../../raw/stripe-connect-risk-management-2026-11-07.md#L28-L47)\n\nCheck `defaults.responsibilities.losses_collector` on Accounts v2, with `include=defaults`, or `controller.losses.payments` on Accounts v1. Both use `stripe` for Stripe and `application` for the platform. [Raw lines 49–56.](../../raw/stripe-connect-risk-management-2026-11-07.md#L49-L56)\n\n### Transaction risk and account risk\n\nTransaction risk concerns chargebacks and follows the charge pattern. Account risk encompasses credit and fraud risk that can leave connected-account obligations unrecoverable. The guide identifies Radar, Managed Risk for platforms without connected-account negative-balance responsibility, and separate KYC, screening and compliance controls. The matrix provides configuration guidance and no account-specific outcome. [Raw lines 58–89.](../../raw/stripe-connect-risk-management-2026-11-07.md#L58-L89)\n\n## Related Pages\n\n- [[source-stripe-connect-interactive-platform-guide#Charge type and risk|Interactive platform guide for charge type and risk]]\n- [[source-stripe-connect-interactive-platform-guide#Dashboard and versioned preview|Dashboard and versioned preview choices]]\n- [[source-stripe-connect-account-balances#Loss responsibility and external debit|Account balances and external debits]]\n- [[source-stripe-connect-risk-management-managed-risk#November 2026 Connect Managed Risk|Separate Managed Risk product guide]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-risk-management-2026-12-29|December 29, 2026 · Risk and liability management with Connect]]\n\n- [[raw/stripe-connect-risk-management-2026-11-07|November 7, 2026 risk and liability management with Connect capture]]\n",
+      "quotes": [
+        {
+          "text": "Your platform is always responsible for its own negative balances.",
+          "location": "L18"
+        },
+        {
+          "text": "Automatic debiting defaults to off for most connected accounts where your platform collects requirements, including Custom accounts.",
+          "location": "L20"
+        },
+        {
+          "text": "if a connected account’s balance remains negative for 180 days, we transfer funds from the platform reserve to cover the negative amount.",
+          "location": "L22"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2761-route",
+            "target_path": "wiki/concepts/stripe-connect-accounts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-risk-management#December 29, 2026 · Risk and liability management with Connect|Risk and liability management with Connect]] — Stripe Connect risk guide for assigning connected-account losses by charge type and checking automatic debiting before expecting external collection.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2761-definition",
+            "target_path": "wiki/concepts/stripe-connect-accounts.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Connect lets platforms configure who bears unrecoverable connected-account losses according to their business model and payment types.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-risk-management-2026-12-29.md",
+      "raw_sha256": "fd7af3a38335fcc816524f583f17716ac9003693d822c84c6953aa5495b60eb3",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 18,
+          "text": "Your platform is always responsible for its own negative balances."
+        },
+        {
+          "line": 20,
+          "text": "Automatic debiting defaults to off for most connected accounts where your platform collects requirements, including Custom accounts."
+        },
+        {
+          "line": 22,
+          "text": "if a connected account’s balance remains negative for 180 days, we transfer funds from the platform reserve to cover the negative amount."
+        }
+      ],
+      "summary": "Refunds and chargebacks affect the connected account for direct charges and the platform for indirect charges. The platform always bears its own negative balances, even when Stripe covers connected-account losses.",
+      "details": "- Check `payments.debit_negative_balances` in the connected account’s balance settings. Stripe first attempts collection from the external account only when automatic debiting is enabled. It defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses.\n- For indirect charges, Stripe advises assigning liability to the platform. When the platform bears connected-account losses, Stripe describes holding platform funds in reserve pending collection and using them if the balance remains negative for 180 days.",
+      "change": "On November 7, 2026, the guide described an initial external collection attempt without specifying a debit setting and required platforms to configure the preview API version `2026-10-28.preview` in their Stripe SDK when creating connected accounts combining Express Dashboard access with Stripe responsibility for negative balances (lines 20, 32–34). On December 29, 2026, it conditions collection on automatic debiting and explains the defaults (line 20). It still lists that Express combination but omits the preview notice and API version instruction (lines 28–38). This omission does not establish general availability. The charge allocation and 180-day reserve rule are unchanged (both captures, lines 13–18, 22–26).",
+      "locator": "Connect platform risk options, lines 13–26. Negative balance responsibility and Identify negative balance responsibility, lines 28–52.",
+      "caption": "Stripe Connect risk guide for assigning connected-account losses by charge type and checking automatic debiting before expecting external collection.",
+      "definition": "Stripe Connect lets platforms configure who bears unrecoverable connected-account losses according to their business model and payment types.",
+      "answers": [
+        "The December 29, 2026 guide directs the platform to choose who bears connected-account losses. Direct-charge refunds and chargebacks affect the connected account. Indirect-charge refunds and chargebacks affect the platform, which always bears its own negative balances and should assign responsibility to itself for indirect charges (lines 9–18, 24–26). Regardless of liability, Stripe first attempts external collection only if automatic debiting is enabled. Check `payments.debit_negative_balances` because it defaults to off for most accounts where the platform collects requirements, including Custom accounts, and can default to on where Stripe bears losses. An attempt does not guarantee recovery. If the platform bears connected-account losses and the balance remains negative for 180 days, Stripe transfers platform reserve funds to cover it (lines 20–22).",
+        "On November 7, 2026, Stripe described external collection without an enablement condition (line 20). On December 29, 2026, Stripe specifies that automatic debiting must be enabled for the initial collection attempt regardless of loss responsibility. Check `payments.debit_negative_balances` because most accounts where the platform collects requirements, including Custom accounts, default to off, while Stripe-liable accounts can default to on (line 20). November described Express Dashboard access with Stripe responsibility for negative balances as a public preview and instructed platforms to configure the preview API version `2026-10-28.preview` in their Stripe SDK when creating connected accounts with that combination (lines 32–34, 42). December retains that Dashboard option but drops the notice and API version instruction, which does not establish a release or a replacement version (lines 28–38). Both captures retain direct-charge effects on connected accounts, indirect-charge effects on the platform and reserve coverage after 180 days of a negative connected-account balance when the platform is liable (lines 13–26 in both). The fraud examples were reformatted without changing their meaning (November lines 70–71, December line 66)."
+      ]
+    },
+    "review": {
+      "job_id": "S2761",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new and has no stale instructions. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December line 20 adds the automatic debiting condition and qualified defaults to November line 20. December lines 28–38 retain the Express Dashboard option while omitting the November lines 32–34 preview instruction, without establishing general availability. Both captures support the charge allocation, platform liability and conditional 180-day reserve transfer at lines 13–26. The fraud examples changed only in formatting. All three quotes match their current locators. The historical chapter remains clearly dated, and the local checks report no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2761-route",
+        "S2761-definition"
+      ]
+    },
+    "review_sha256": "6b89a33b2becbe0d881508f06538022e6b232837626cb6bd924c1807c8854404",
+    "worker_sha256": "6ac803215479b1882997cc666ee310512de8aa2a0b209fdfab3ece20bd0e07c4",
+    "baseline": "ae14c4269c50f7a6317df28a84f5809a21ba9950105147b8617789fcadc83efc"
+  }
+}

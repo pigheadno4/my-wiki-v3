@@ -1,0 +1,552 @@
+{
+  "source/1/checks.json": {
+    "job": "S0321",
+    "stage": "source",
+    "raw_sha256": "d7c3998715c055e55be1765f870e22c38c8929d3a799eb6f8a09ba5fb56f8348",
+    "result_sha256": "6529c7d60aafd6e14ee1d0ed58477dcaa81ea780b2fda72bb263a073addbc02c",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0321",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-events-object.md",
+    "canonical_url": "https://docs.stripe.com/api/events/object",
+    "raw_path": "raw/stripe-api-events-object-2026-12-29.md",
+    "raw_sha256": "d7c3998715c055e55be1765f870e22c38c8929d3a799eb6f8a09ba5fb56f8348",
+    "concept": "stripe-event-destinations",
+    "source_baseline": "2c9094572df9e6c458a6020764db0a45deea7ae3aeeb94ee32165021c287673f",
+    "concept_baseline": "1ab29502548b65b39c5ee71104c7117c4354cbddc1b7732d06e73d0c6260f818"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0321",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — v1 Event object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/events/object\"\nraw_files:\n  - \"stripe-api-events-object-2026-12-29.md\"\n  - \"stripe-changelog-basil-2025-04-30-additional-context-organization-events-2026-11-07.md\"\n  - \"stripe-api-events-object-2026-11-07.md\"\ntags: [stripe, api-v1, events, snapshot-events, webhooks, connect]\n---\n\n## December 29, 2026 · The Event object\n\nA v1 Event’s `pending_webhooks` count can include deliveries to Connect platform or app endpoints absent from your account’s webhook endpoint and event destination lists. View the event in Workbench to check delivery status for each endpoint.\n\n- Stripe fixes `data` at event creation. The nullable `api_version` records the rendering version and is populated only for events created on or after October 31, 2014.\n- The nullable `account` identifies the originating connected account. The nullable `context` provides authentication context for fetching the event or related object. `livemode` is `true` only in live mode and `false` otherwise, including in a sandbox.\n\nOn November 7, 2026, `livemode` described `false` for test mode and `pending_webhooks` referred to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly includes sandboxes in all non-live cases and explains how deliveries to unlisted Connect platform or app endpoints can contribute to the count and where to inspect them (lines 87–91). Both captures retain the creation-time rendering rules and the distinction between account origin and fetch context (lines 72–79).\n\nEvidence — [[raw/stripe-api-events-object-2026-12-29|The Event object, December 29]] · Attributes, lines 72–79 and 87–97. The Event object example, lines 9–18 and 49–62.\n\nRelated — [[stripe]] · [[stripe-event-destinations]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes the v1 snapshot Event object. Its `data` stores information associated with the event. Stripe renders that data at creation and says its contents never change. The nullable `api_version` records the version used to render it, and is populated only for Events created on or after October 31, 2014 (raw lines 64–85). See [[source-stripe-api-versions#Request and event versions]] for how request and configured webhook endpoint versions are scoped.\n\n## Origin, fetch context and delivery\n\nThe nullable `account` identifies the connected account that originated the Event. The separate nullable `context` gives authentication context needed to fetch the Event or its related object (raw lines 72–79). The field descriptions leave the fetch authorization procedure unspecified.\n\n`pending_webhooks` counts webhooks not yet successfully delivered to the specified endpoints. The nullable `request` describes the API request that triggered the Event, when present. `type` names the activity represented by the Event (raw lines 87–97). The delivery counter gives no proof that an application finished processing the event.\n\n- [[source-stripe-api-webhook-endpoints-object#Event version, subscriptions and signing secret]] — Separate v1 Webhook Endpoint configuration and its event delivery version.\n\n- [[raw/stripe-changelog-2015-01-26-events-previous-attributes-render-differences-2026-11-07]] — 2015-01-26 historical Stripe API note. Events with the previous_attributes field now only render the differences to objects across updates.\n\n- [[raw/stripe-changelog-2017-05-25-events-connect-specify-originating-account-2026-11-07]] — 2017-05-25 historical Stripe API note. Events for Connect now specify the originating connected account using the account field.\n\n- [[raw/stripe-changelog-2017-05-25-events-previous-attributes-render-complete-sub-array-2026-11-07]] — 2017-05-25 historical Stripe API note. Events with the previous_attributes field now render the complete affected sub-array.\n\n- [[raw/stripe-changelog-2017-05-25-events-specify-request-id-idempotency-key-2026-11-07]] — 2017-05-25 historical Stripe API note. The request field of the Events object now specifies both the request ID and idempotency key.\n\n### April 2025 Basil organization Connect event context\n\nThe April 30 release pins `Stripe-Version: 2025-04-30.basil` and adds `context` to the v1 Event object and delivered event payloads. The note says to use it to identify which account generated the event and explicitly says Connect events include both `context` and `account`. Stripe describes existing webhook integrations as unaffected and specifically requires the `context` field and `Stripe-Context` header when handling deliveries to a Connect webhook endpoint in an organization (changelog raw lines 9–21, 65–72).\n\nThe REST upgrade block distinguishes the API request version header from updating the webhook endpoint version. The SDK change tables cover their own Event bindings and mark Ruby unaffected. The separate Ruby upgrade block lists v15.1.0 (changelog raw lines 23–61 and 76–83). The release supplies no complete fetch request, example delivered payload or missing-context error. See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]] and the separate [[source-stripe-api-versions#Request and event versions|request and event versioning reference]].\n\n## Example and related routes\n\nThe non-live `setup_intent.created` fixture carries API version `2019-02-19`. Its nested SetupIntent is `requires_confirmation`, and the illustrative `request` object contains a null ID and idempotency key (raw lines 9–18 and 49–62).\n\n- [[source-stripe-api-events]] — v1 snapshot Events family.\n- [[source-stripe-api-events-list]] — creation-time payload versions and delivery filtering.\n- [[source-stripe-api-events-types]] — captured v1 snapshot event types.\n- [[stripe-cli#Checkout-Relevant Workflows]] — webhook tooling has separate snapshot and thin event routes.\n\n- [[source-stripe-api-v2-core-events-object]] — v2 Event object and its separate thin-notification retrieval context.\n\n## Raw Sources\n\n- [[raw/stripe-api-events-object-2026-12-29|December 29, 2026 · The Event object]]\n\n- [[raw/stripe-changelog-basil-2025-04-30-additional-context-organization-events-2026-11-07|April 30, 2025 Basil organization Connect event context changelog]]\n- [[raw/stripe-api-events-object-2026-11-07|Event object, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The contents of `data` never change, so this value remains static regardless of the API version currently in use.",
+        "location": "L76"
+      },
+      {
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+        "location": "L88"
+      },
+      {
+        "text": "This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account.",
+        "location": "L91"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0321-route",
+          "target_path": "wiki/concepts/stripe-event-destinations.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-events-object#December 29, 2026 · The Event object|The Event object]] — Stripe v1 Event object reference covering snapshot versions, account and fetch context, non-live mode and webhook delivery counts across account and platform endpoints.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-events-object-2026-12-29.md",
+    "raw_sha256": "d7c3998715c055e55be1765f870e22c38c8929d3a799eb6f8a09ba5fb56f8348",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0321",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The existing concept contains no conflicting actionable instruction for v1 Event consumers. The source and second answer omit the account-access qualification for Connect platform or app endpoints in December line 91. The first answer preserves it. Both captures support the unchanged rendering rules, nullable origin and fetch context, and illustrative payload. The sandbox clarification, Workbench guidance, three exact quotes and reciprocal route are grounded. The automated checks reported no findings.",
+    "required_changes": [
+      "In the current chapter’s opening and dated comparison, and in the second standalone answer, specify that the additional endpoints belong to Connect platforms or apps with access to your account. December line 91 limits the documented inclusion to that scope."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S0321-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:34:11+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "26ccc605ac7561757ff1e1ba7e847a80dcb7d4afb4594f58f09709e0576cf40c",
+    "deadline": 165,
+    "bytes": 46020,
+    "thread_sha256": "bd6c5bc1de293df8871589b9c600466f1ab3a99c07b0e1b0a4fe10a8cfd57b2a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19153,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 231,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T15:34:27+00:00",
+    "elapsed": 15.739620874868706,
+    "answer": "881d09a6052d6b4bab531134b1236015fe2a8bb8a03b03707d62048c1b4b9ae4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:34:11+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "26ccc605ac7561757ff1e1ba7e847a80dcb7d4afb4594f58f09709e0576cf40c",
+    "deadline": 165,
+    "bytes": 46020,
+    "thread_sha256": "bd6c5bc1de293df8871589b9c600466f1ab3a99c07b0e1b0a4fe10a8cfd57b2a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19153,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 231,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T15:34:27+00:00",
+    "elapsed": 15.739620874868706,
+    "answer": "881d09a6052d6b4bab531134b1236015fe2a8bb8a03b03707d62048c1b4b9ae4"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0321",
+    "attempt": 1,
+    "at": "2026-12-29T15:34:27+00:00",
+    "topic": "wiki/concepts/stripe-event-destinations.md",
+    "comparison": "59f2fe4d516c080d4e66e50bb74cf24d7f381376d836e24da2f72028ed4294f8",
+    "review": "881d09a6052d6b4bab531134b1236015fe2a8bb8a03b03707d62048c1b4b9ae4",
+    "reason": "Topic clear. The existing concept contains no conflicting actionable instruction for v1 Event consumers. The source and second answer omit the account-access qualification for Connect platform or app endpoints in December line 91. The first answer preserves it. Both captures support the unchanged rendering rules, nullable origin and fetch context, and illustrative payload. The sandbox clarification, Workbench guidance, three exact quotes and reciprocal route are grounded. The automated checks reported no findings.",
+    "decisions": [
+      "In the current chapter’s opening and dated comparison, and in the second standalone answer, specify that the additional endpoints belong to Connect platforms or apps with access to your account. December line 91 limits the documented inclusion to that scope."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 76,
+        "text": "The contents of `data` never change, so this value remains static regardless of the API version currently in use."
+      },
+      {
+        "line": 88,
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+      },
+      {
+        "line": 91,
+        "text": "This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account."
+      }
+    ],
+    "summary": "A v1 Event’s `pending_webhooks` count can include deliveries to Connect platform or app endpoints absent from your account’s webhook endpoint and event destination lists. View the event in Workbench to check delivery status for each endpoint.",
+    "details": "- Stripe fixes `data` at event creation. The nullable `api_version` records the rendering version and is populated only for events created on or after October 31, 2014.\n- The nullable `account` identifies the originating connected account. The nullable `context` provides authentication context for fetching the event or related object. `livemode` is `true` only in live mode and `false` otherwise, including in a sandbox.",
+    "change": "On November 7, 2026, `livemode` described `false` for test mode and `pending_webhooks` referred to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly includes sandboxes in all non-live cases and explains how deliveries to unlisted Connect platform or app endpoints can contribute to the count and where to inspect them (lines 87–91). Both captures retain the creation-time rendering rules and the distinction between account origin and fetch context (lines 72–79).",
+    "locator": "Attributes, lines 72–79 and 87–97. The Event object example, lines 9–18 and 49–62.",
+    "caption": "Stripe v1 Event object reference covering snapshot versions, account and fetch context, non-live mode and webhook delivery counts across account and platform endpoints.",
+    "definition": "",
+    "answers": [
+      "For a v1 snapshot Event, Stripe fixes `data` at creation. The nullable `api_version` records the rendering version only for events created on or after October 31, 2014. `account` identifies the originating connected account and `context` supplies authentication context for fetching the event or related object. Both are nullable (December 29, 2026, lines 72–85). `livemode` is `false` outside live mode, including in a sandbox. `pending_webhooks` counts unsuccessful or outstanding deliveries, potentially including endpoints owned by Connect platforms or apps with account access that your endpoint and destination lists omit. Check the event in Workbench for per-endpoint status. A 20x response illustrates successful delivery and does not establish that the receiving application completed processing (lines 87–91).",
+      "On November 7, 2026, Stripe described `livemode: false` for test mode and counted pending webhook deliveries to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly covers every non-live case, including sandboxes, and clarifies that the count can include Connect platform or app endpoints hidden from your account’s lists. It directs readers to the event in Workbench for individual delivery status (lines 87–91). Both captures retain immutable creation-time `data`, the October 31, 2014 cutoff for populating `api_version`, and separate nullable `account` and `context` fields (both dates, lines 72–79). The non-live `setup_intent.created` payload using `2019-02-19` and zero pending webhooks remains an example, not a required version or delivery state (both dates, lines 9–18 and 49–62)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:33:45+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3fe46bbb962081df9bf04ea70105bc7967caa88994e9785289ac9ad411fd59fd",
+    "deadline": 165,
+    "bytes": 39185,
+    "thread_sha256": "a77a08fa5947c502f2a9e280258120c160af9ff1aee886d4677981c648b9cde2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17448,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 768,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:34:11+00:00",
+    "elapsed": 25.92446675011888,
+    "answer": "7550057852dde3b4541ff5cef421cdb9964d2f9c01727afabe898bf6739a87ba"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:33:45+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3fe46bbb962081df9bf04ea70105bc7967caa88994e9785289ac9ad411fd59fd",
+    "deadline": 165,
+    "bytes": 39185,
+    "thread_sha256": "a77a08fa5947c502f2a9e280258120c160af9ff1aee886d4677981c648b9cde2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17448,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 768,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:34:11+00:00",
+    "elapsed": 25.92446675011888,
+    "answer": "7550057852dde3b4541ff5cef421cdb9964d2f9c01727afabe898bf6739a87ba"
+  },
+  "source/2/checks.json": {
+    "job": "S0321",
+    "stage": "source",
+    "raw_sha256": "d7c3998715c055e55be1765f870e22c38c8929d3a799eb6f8a09ba5fb56f8348",
+    "result_sha256": "60e9f3f893f2350156fafa5ed4e40293624ede68f1c92f4f9748d4ceef369ee2",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S0321",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-api-events-object.md",
+    "canonical_url": "https://docs.stripe.com/api/events/object",
+    "raw_path": "raw/stripe-api-events-object-2026-12-29.md",
+    "raw_sha256": "d7c3998715c055e55be1765f870e22c38c8929d3a799eb6f8a09ba5fb56f8348",
+    "concept": "stripe-event-destinations",
+    "source_baseline": "2c9094572df9e6c458a6020764db0a45deea7ae3aeeb94ee32165021c287673f",
+    "concept_baseline": "1ab29502548b65b39c5ee71104c7117c4354cbddc1b7732d06e73d0c6260f818"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S0321",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — v1 Event object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/events/object\"\nraw_files:\n  - \"stripe-api-events-object-2026-12-29.md\"\n  - \"stripe-changelog-basil-2025-04-30-additional-context-organization-events-2026-11-07.md\"\n  - \"stripe-api-events-object-2026-11-07.md\"\ntags: [stripe, api-v1, events, snapshot-events, webhooks, connect]\n---\n\n## December 29, 2026 · The Event object\n\nA v1 Event’s `pending_webhooks` count can include deliveries to endpoints belonging to Connect platforms or apps with access to your account. These endpoints are absent from your account’s webhook endpoint and event destination lists, so view the event in Workbench to check delivery status for each endpoint.\n\n- Stripe fixes `data` at event creation. The nullable `api_version` records the rendering version and is populated only for events created on or after October 31, 2014.\n- The nullable `account` identifies the originating connected account. The nullable `context` provides authentication context for fetching the event or related object. `livemode` is `true` only in live mode and `false` otherwise, including in a sandbox.\n\nOn November 7, 2026, `livemode` described `false` for test mode and `pending_webhooks` referred to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly covers all non-live cases, including sandboxes, and explains that the count can include deliveries to unlisted endpoints belonging to Connect platforms or apps with access to your account. Workbench shows individual delivery status (lines 87–91). Both captures retain the creation-time rendering rules and the distinction between account origin and fetch context (lines 72–79).\n\nEvidence — [[raw/stripe-api-events-object-2026-12-29|The Event object, December 29]] · Attributes, lines 72–79 and 87–97. The Event object example, lines 9–18 and 49–62.\n\nRelated — [[stripe]] · [[stripe-event-destinations]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes the v1 snapshot Event object. Its `data` stores information associated with the event. Stripe renders that data at creation and says its contents never change. The nullable `api_version` records the version used to render it, and is populated only for Events created on or after October 31, 2014 (raw lines 64–85). See [[source-stripe-api-versions#Request and event versions]] for how request and configured webhook endpoint versions are scoped.\n\n## Origin, fetch context and delivery\n\nThe nullable `account` identifies the connected account that originated the Event. The separate nullable `context` gives authentication context needed to fetch the Event or its related object (raw lines 72–79). The field descriptions leave the fetch authorization procedure unspecified.\n\n`pending_webhooks` counts webhooks not yet successfully delivered to the specified endpoints. The nullable `request` describes the API request that triggered the Event, when present. `type` names the activity represented by the Event (raw lines 87–97). The delivery counter gives no proof that an application finished processing the event.\n\n- [[source-stripe-api-webhook-endpoints-object#Event version, subscriptions and signing secret]] — Separate v1 Webhook Endpoint configuration and its event delivery version.\n\n- [[raw/stripe-changelog-2015-01-26-events-previous-attributes-render-differences-2026-11-07]] — 2015-01-26 historical Stripe API note. Events with the previous_attributes field now only render the differences to objects across updates.\n\n- [[raw/stripe-changelog-2017-05-25-events-connect-specify-originating-account-2026-11-07]] — 2017-05-25 historical Stripe API note. Events for Connect now specify the originating connected account using the account field.\n\n- [[raw/stripe-changelog-2017-05-25-events-previous-attributes-render-complete-sub-array-2026-11-07]] — 2017-05-25 historical Stripe API note. Events with the previous_attributes field now render the complete affected sub-array.\n\n- [[raw/stripe-changelog-2017-05-25-events-specify-request-id-idempotency-key-2026-11-07]] — 2017-05-25 historical Stripe API note. The request field of the Events object now specifies both the request ID and idempotency key.\n\n### April 2025 Basil organization Connect event context\n\nThe April 30 release pins `Stripe-Version: 2025-04-30.basil` and adds `context` to the v1 Event object and delivered event payloads. The note says to use it to identify which account generated the event and explicitly says Connect events include both `context` and `account`. Stripe describes existing webhook integrations as unaffected and specifically requires the `context` field and `Stripe-Context` header when handling deliveries to a Connect webhook endpoint in an organization (changelog raw lines 9–21, 65–72).\n\nThe REST upgrade block distinguishes the API request version header from updating the webhook endpoint version. The SDK change tables cover their own Event bindings and mark Ruby unaffected. The separate Ruby upgrade block lists v15.1.0 (changelog raw lines 23–61 and 76–83). The release supplies no complete fetch request, example delivered payload or missing-context error. See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]] and the separate [[source-stripe-api-versions#Request and event versions|request and event versioning reference]].\n\n## Example and related routes\n\nThe non-live `setup_intent.created` fixture carries API version `2019-02-19`. Its nested SetupIntent is `requires_confirmation`, and the illustrative `request` object contains a null ID and idempotency key (raw lines 9–18 and 49–62).\n\n- [[source-stripe-api-events]] — v1 snapshot Events family.\n- [[source-stripe-api-events-list]] — creation-time payload versions and delivery filtering.\n- [[source-stripe-api-events-types]] — captured v1 snapshot event types.\n- [[stripe-cli#Checkout-Relevant Workflows]] — webhook tooling has separate snapshot and thin event routes.\n\n- [[source-stripe-api-v2-core-events-object]] — v2 Event object and its separate thin-notification retrieval context.\n\n## Raw Sources\n\n- [[raw/stripe-api-events-object-2026-12-29|December 29, 2026 · The Event object]]\n\n- [[raw/stripe-changelog-basil-2025-04-30-additional-context-organization-events-2026-11-07|April 30, 2025 Basil organization Connect event context changelog]]\n- [[raw/stripe-api-events-object-2026-11-07|Event object, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The contents of `data` never change, so this value remains static regardless of the API version currently in use.",
+        "location": "L76"
+      },
+      {
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+        "location": "L88"
+      },
+      {
+        "text": "This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account.",
+        "location": "L91"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0321-route",
+          "target_path": "wiki/concepts/stripe-event-destinations.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-events-object#December 29, 2026 · The Event object|The Event object]] — Stripe v1 Event object reference covering snapshot versions, account and fetch context, non-live mode and webhook delivery counts for endpoints belonging to Connect platforms or apps with account access.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-events-object-2026-12-29.md",
+    "raw_sha256": "d7c3998715c055e55be1765f870e22c38c8929d3a799eb6f8a09ba5fb56f8348",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S0321",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The supplied concept contains no stale instruction contradicted by the v1 Event captures. The source and both standalone answers accurately preserve creation-time rendering, the version cutoff and nullable account and fetch context fields at lines 72–79. The dated comparison correctly distinguishes the December sandbox and webhook delivery clarifications at lines 87–91 from unchanged behavior and illustrative payload values. The Workbench guidance and delivery limitations are grounded. All three quotes match their current locators. The reciprocal caption accurately identifies the v1 reference and its scope, and the proposed heading resolves. Independent review found no material issues beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0321-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T15:42:14+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b9bfb0bba0abfbd7359b4c677afb2a94198fc28c0dbad3a8e0629648e417836d",
+    "deadline": 165,
+    "bytes": 46328,
+    "thread_sha256": "3fb52ee2733d5b052ecbd632c60ed859781d6ce48a5a1cb8b0e2038107809d2d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19208,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:42:27+00:00",
+    "elapsed": 13.254932667128742,
+    "answer": "4f2f1aa203fd90ee84ddae7a7620b267b9c150cd80eef00cae43c33660fc687a"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T15:42:14+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b9bfb0bba0abfbd7359b4c677afb2a94198fc28c0dbad3a8e0629648e417836d",
+    "deadline": 165,
+    "bytes": 46328,
+    "thread_sha256": "3fb52ee2733d5b052ecbd632c60ed859781d6ce48a5a1cb8b0e2038107809d2d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19208,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:42:27+00:00",
+    "elapsed": 13.254932667128742,
+    "answer": "4f2f1aa203fd90ee84ddae7a7620b267b9c150cd80eef00cae43c33660fc687a"
+  },
+  "source/2/topic-review.json": {
+    "job": "S0321",
+    "attempt": 2,
+    "at": "2026-12-29T15:42:27+00:00",
+    "topic": "wiki/concepts/stripe-event-destinations.md",
+    "comparison": "59f2fe4d516c080d4e66e50bb74cf24d7f381376d836e24da2f72028ed4294f8",
+    "review": "4f2f1aa203fd90ee84ddae7a7620b267b9c150cd80eef00cae43c33660fc687a",
+    "reason": "Topic clear. The supplied concept contains no stale instruction contradicted by the v1 Event captures. The source and both standalone answers accurately preserve creation-time rendering, the version cutoff and nullable account and fetch context fields at lines 72–79. The dated comparison correctly distinguishes the December sandbox and webhook delivery clarifications at lines 87–91 from unchanged behavior and illustrative payload values. The Workbench guidance and delivery limitations are grounded. All three quotes match their current locators. The reciprocal caption accurately identifies the v1 reference and its scope, and the proposed heading resolves. Independent review found no material issues beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 76,
+        "text": "The contents of `data` never change, so this value remains static regardless of the API version currently in use."
+      },
+      {
+        "line": 88,
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+      },
+      {
+        "line": 91,
+        "text": "This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account."
+      }
+    ],
+    "summary": "A v1 Event’s `pending_webhooks` count can include deliveries to endpoints belonging to Connect platforms or apps with access to your account. These endpoints are absent from your account’s webhook endpoint and event destination lists, so view the event in Workbench to check delivery status for each endpoint.",
+    "details": "- Stripe fixes `data` at event creation. The nullable `api_version` records the rendering version and is populated only for events created on or after October 31, 2014.\n- The nullable `account` identifies the originating connected account. The nullable `context` provides authentication context for fetching the event or related object. `livemode` is `true` only in live mode and `false` otherwise, including in a sandbox.",
+    "change": "On November 7, 2026, `livemode` described `false` for test mode and `pending_webhooks` referred to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly covers all non-live cases, including sandboxes, and explains that the count can include deliveries to unlisted endpoints belonging to Connect platforms or apps with access to your account. Workbench shows individual delivery status (lines 87–91). Both captures retain the creation-time rendering rules and the distinction between account origin and fetch context (lines 72–79).",
+    "locator": "Attributes, lines 72–79 and 87–97. The Event object example, lines 9–18 and 49–62.",
+    "caption": "Stripe v1 Event object reference covering snapshot versions, account and fetch context, non-live mode and webhook delivery counts for endpoints belonging to Connect platforms or apps with account access.",
+    "definition": "",
+    "answers": [
+      "For a v1 snapshot Event, Stripe fixes `data` at creation. The nullable `api_version` records the rendering version only for events created on or after October 31, 2014. `account` identifies the originating connected account and `context` supplies authentication context for fetching the event or related object. Both are nullable (December 29, 2026, lines 72–85). `livemode` is `false` outside live mode, including in a sandbox. `pending_webhooks` counts webhooks awaiting successful delivery and can include endpoints belonging to Connect platforms or apps with access to your account that your webhook endpoint and event destination lists omit. Check the event in Workbench for per-endpoint status. A 20x response illustrates successful delivery and does not establish that the receiving application completed processing (lines 87–91).",
+      "On November 7, 2026, Stripe described `livemode` as `false` for test mode and counted pending webhook deliveries to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly covers every non-live case, including sandboxes, and clarifies that the count can include deliveries to endpoints belonging to Connect platforms or apps with access to your account. These endpoints are absent from your account’s webhook endpoint and event destination lists. Stripe directs readers to the event in Workbench for individual delivery status (lines 87–91). Both captures retain immutable creation-time `data`, the October 31, 2014 cutoff for populating `api_version`, and separate nullable `account` and `context` fields (both dates, lines 72–79). The non-live `setup_intent.created` payload using `2019-02-19` and zero pending webhooks remains an example, not a required version or delivery state (both dates, lines 9–18 and 49–62)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T15:37:12+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 2,
+    "prompt": "63272e98eb670a858a75b3d5aae09a4ef1eca7c933f2df61d42068b5791378af",
+    "deadline": 390,
+    "bytes": 44002,
+    "thread_sha256": "0dd6ce64a128d7cd8cadf53506761b18b872710663e4906b2165fe241743b600",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18495,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 821,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:40:06+00:00",
+    "elapsed": 173.8737182498444,
+    "answer": "35ae9d3df5b37023952b0f8e1a03ad3ab0807a1d2729230f9d55ab7f52233fe5",
+    "reconciliation": "a12b992e419a61ff1c5dd10a5d3998838a2970b6f9f1bb8abfab6066e84ce3f3"
+  },
+  "source/2/worker/recovery.json": {
+    "reconciled": "2026-12-29T15:41:53+00:00",
+    "wire": "3f51079f29ace07e4f6e6212a2b6631e2f7c8fe998cde2f320dfc2fa45c68bee",
+    "ticket": "680497b4a90908bdb0a61f585a2dae2a165feb95acac150db37800ee12feedcc",
+    "warning": {
+      "id": "item_0",
+      "type": "error",
+      "message": "Falling back from WebSockets to HTTPS transport. stream disconnected before completion: tls handshake eof",
+      "severity": "warning"
+    },
+    "completed": true,
+    "exit_code": 0,
+    "full_final_answer": true,
+    "action_items": 0,
+    "reason": "Completed pinned retry. Transport warning was misclassified by the local parser. Original failed parser record preserved. No new calls or changed answers.",
+    "retained_limit": 8
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T15:34:27+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "63272e98eb670a858a75b3d5aae09a4ef1eca7c933f2df61d42068b5791378af",
+    "deadline": 165,
+    "bytes": 44002,
+    "end": "2026-12-29T15:37:12+00:00",
+    "elapsed": 165.02704462502152,
+    "failed": true,
+    "error": "deadline",
+    "recovery": {
+      "pid": 58390,
+      "deadline": 165,
+      "reason": "deadline",
+      "stopped": 165.00134474993683,
+      "cleanup": 0.024744583060964942,
+      "elapsed": 165.0260893329978,
+      "exit_code": -9,
+      "reaped": true,
+      "group_gone": true
+    }
+  },
+  "source/2/worker/transport2.json": {
+    "start": "2026-12-29T15:37:12+00:00",
+    "job": "S0321",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 2,
+    "prompt": "63272e98eb670a858a75b3d5aae09a4ef1eca7c933f2df61d42068b5791378af",
+    "deadline": 390,
+    "bytes": 44002,
+    "thread_sha256": "0dd6ce64a128d7cd8cadf53506761b18b872710663e4906b2165fe241743b600",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18495,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 821,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:40:06+00:00",
+    "elapsed": 173.8737182498444,
+    "failed": true,
+    "error": "unexpected external action"
+  },
+  "source/approved.json": {
+    "job": "S0321",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S0321",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — v1 Event object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/events/object\"\nraw_files:\n  - \"stripe-api-events-object-2026-12-29.md\"\n  - \"stripe-changelog-basil-2025-04-30-additional-context-organization-events-2026-11-07.md\"\n  - \"stripe-api-events-object-2026-11-07.md\"\ntags: [stripe, api-v1, events, snapshot-events, webhooks, connect]\n---\n\n## December 29, 2026 · The Event object\n\nA v1 Event’s `pending_webhooks` count can include deliveries to endpoints belonging to Connect platforms or apps with access to your account. These endpoints are absent from your account’s webhook endpoint and event destination lists, so view the event in Workbench to check delivery status for each endpoint.\n\n- Stripe fixes `data` at event creation. The nullable `api_version` records the rendering version and is populated only for events created on or after October 31, 2014.\n- The nullable `account` identifies the originating connected account. The nullable `context` provides authentication context for fetching the event or related object. `livemode` is `true` only in live mode and `false` otherwise, including in a sandbox.\n\nOn November 7, 2026, `livemode` described `false` for test mode and `pending_webhooks` referred to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly covers all non-live cases, including sandboxes, and explains that the count can include deliveries to unlisted endpoints belonging to Connect platforms or apps with access to your account. Workbench shows individual delivery status (lines 87–91). Both captures retain the creation-time rendering rules and the distinction between account origin and fetch context (lines 72–79).\n\nEvidence — [[raw/stripe-api-events-object-2026-12-29|The Event object, December 29]] · Attributes, lines 72–79 and 87–97. The Event object example, lines 9–18 and 49–62.\n\nRelated — [[stripe]] · [[stripe-event-destinations]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes the v1 snapshot Event object. Its `data` stores information associated with the event. Stripe renders that data at creation and says its contents never change. The nullable `api_version` records the version used to render it, and is populated only for Events created on or after October 31, 2014 (raw lines 64–85). See [[source-stripe-api-versions#Request and event versions]] for how request and configured webhook endpoint versions are scoped.\n\n## Origin, fetch context and delivery\n\nThe nullable `account` identifies the connected account that originated the Event. The separate nullable `context` gives authentication context needed to fetch the Event or its related object (raw lines 72–79). The field descriptions leave the fetch authorization procedure unspecified.\n\n`pending_webhooks` counts webhooks not yet successfully delivered to the specified endpoints. The nullable `request` describes the API request that triggered the Event, when present. `type` names the activity represented by the Event (raw lines 87–97). The delivery counter gives no proof that an application finished processing the event.\n\n- [[source-stripe-api-webhook-endpoints-object#Event version, subscriptions and signing secret]] — Separate v1 Webhook Endpoint configuration and its event delivery version.\n\n- [[raw/stripe-changelog-2015-01-26-events-previous-attributes-render-differences-2026-11-07]] — 2015-01-26 historical Stripe API note. Events with the previous_attributes field now only render the differences to objects across updates.\n\n- [[raw/stripe-changelog-2017-05-25-events-connect-specify-originating-account-2026-11-07]] — 2017-05-25 historical Stripe API note. Events for Connect now specify the originating connected account using the account field.\n\n- [[raw/stripe-changelog-2017-05-25-events-previous-attributes-render-complete-sub-array-2026-11-07]] — 2017-05-25 historical Stripe API note. Events with the previous_attributes field now render the complete affected sub-array.\n\n- [[raw/stripe-changelog-2017-05-25-events-specify-request-id-idempotency-key-2026-11-07]] — 2017-05-25 historical Stripe API note. The request field of the Events object now specifies both the request ID and idempotency key.\n\n### April 2025 Basil organization Connect event context\n\nThe April 30 release pins `Stripe-Version: 2025-04-30.basil` and adds `context` to the v1 Event object and delivered event payloads. The note says to use it to identify which account generated the event and explicitly says Connect events include both `context` and `account`. Stripe describes existing webhook integrations as unaffected and specifically requires the `context` field and `Stripe-Context` header when handling deliveries to a Connect webhook endpoint in an organization (changelog raw lines 9–21, 65–72).\n\nThe REST upgrade block distinguishes the API request version header from updating the webhook endpoint version. The SDK change tables cover their own Event bindings and mark Ruby unaffected. The separate Ruby upgrade block lists v15.1.0 (changelog raw lines 23–61 and 76–83). The release supplies no complete fetch request, example delivered payload or missing-context error. See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]] and the separate [[source-stripe-api-versions#Request and event versions|request and event versioning reference]].\n\n## Example and related routes\n\nThe non-live `setup_intent.created` fixture carries API version `2019-02-19`. Its nested SetupIntent is `requires_confirmation`, and the illustrative `request` object contains a null ID and idempotency key (raw lines 9–18 and 49–62).\n\n- [[source-stripe-api-events]] — v1 snapshot Events family.\n- [[source-stripe-api-events-list]] — creation-time payload versions and delivery filtering.\n- [[source-stripe-api-events-types]] — captured v1 snapshot event types.\n- [[stripe-cli#Checkout-Relevant Workflows]] — webhook tooling has separate snapshot and thin event routes.\n\n- [[source-stripe-api-v2-core-events-object]] — v2 Event object and its separate thin-notification retrieval context.\n\n## Raw Sources\n\n- [[raw/stripe-api-events-object-2026-12-29|December 29, 2026 · The Event object]]\n\n- [[raw/stripe-changelog-basil-2025-04-30-additional-context-organization-events-2026-11-07|April 30, 2025 Basil organization Connect event context changelog]]\n- [[raw/stripe-api-events-object-2026-11-07|Event object, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "The contents of `data` never change, so this value remains static regardless of the API version currently in use.",
+          "location": "L76"
+        },
+        {
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+          "location": "L88"
+        },
+        {
+          "text": "This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account.",
+          "location": "L91"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0321-route",
+            "target_path": "wiki/concepts/stripe-event-destinations.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-events-object#December 29, 2026 · The Event object|The Event object]] — Stripe v1 Event object reference covering snapshot versions, account and fetch context, non-live mode and webhook delivery counts for endpoints belonging to Connect platforms or apps with account access.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-events-object-2026-12-29.md",
+      "raw_sha256": "d7c3998715c055e55be1765f870e22c38c8929d3a799eb6f8a09ba5fb56f8348",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 76,
+          "text": "The contents of `data` never change, so this value remains static regardless of the API version currently in use."
+        },
+        {
+          "line": 88,
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+        },
+        {
+          "line": 91,
+          "text": "This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account."
+        }
+      ],
+      "summary": "A v1 Event’s `pending_webhooks` count can include deliveries to endpoints belonging to Connect platforms or apps with access to your account. These endpoints are absent from your account’s webhook endpoint and event destination lists, so view the event in Workbench to check delivery status for each endpoint.",
+      "details": "- Stripe fixes `data` at event creation. The nullable `api_version` records the rendering version and is populated only for events created on or after October 31, 2014.\n- The nullable `account` identifies the originating connected account. The nullable `context` provides authentication context for fetching the event or related object. `livemode` is `true` only in live mode and `false` otherwise, including in a sandbox.",
+      "change": "On November 7, 2026, `livemode` described `false` for test mode and `pending_webhooks` referred to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly covers all non-live cases, including sandboxes, and explains that the count can include deliveries to unlisted endpoints belonging to Connect platforms or apps with access to your account. Workbench shows individual delivery status (lines 87–91). Both captures retain the creation-time rendering rules and the distinction between account origin and fetch context (lines 72–79).",
+      "locator": "Attributes, lines 72–79 and 87–97. The Event object example, lines 9–18 and 49–62.",
+      "caption": "Stripe v1 Event object reference covering snapshot versions, account and fetch context, non-live mode and webhook delivery counts for endpoints belonging to Connect platforms or apps with account access.",
+      "definition": "",
+      "answers": [
+        "For a v1 snapshot Event, Stripe fixes `data` at creation. The nullable `api_version` records the rendering version only for events created on or after October 31, 2014. `account` identifies the originating connected account and `context` supplies authentication context for fetching the event or related object. Both are nullable (December 29, 2026, lines 72–85). `livemode` is `false` outside live mode, including in a sandbox. `pending_webhooks` counts webhooks awaiting successful delivery and can include endpoints belonging to Connect platforms or apps with access to your account that your webhook endpoint and event destination lists omit. Check the event in Workbench for per-endpoint status. A 20x response illustrates successful delivery and does not establish that the receiving application completed processing (lines 87–91).",
+        "On November 7, 2026, Stripe described `livemode` as `false` for test mode and counted pending webhook deliveries to URLs you specify (lines 87–91). On December 29, 2026, Stripe explicitly covers every non-live case, including sandboxes, and clarifies that the count can include deliveries to endpoints belonging to Connect platforms or apps with access to your account. These endpoints are absent from your account’s webhook endpoint and event destination lists. Stripe directs readers to the event in Workbench for individual delivery status (lines 87–91). Both captures retain immutable creation-time `data`, the October 31, 2014 cutoff for populating `api_version`, and separate nullable `account` and `context` fields (both dates, lines 72–79). The non-live `setup_intent.created` payload using `2019-02-19` and zero pending webhooks remains an example, not a required version or delivery state (both dates, lines 9–18 and 49–62)."
+      ]
+    },
+    "review": {
+      "job_id": "S0321",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The supplied concept contains no stale instruction contradicted by the v1 Event captures. The source and both standalone answers accurately preserve creation-time rendering, the version cutoff and nullable account and fetch context fields at lines 72–79. The dated comparison correctly distinguishes the December sandbox and webhook delivery clarifications at lines 87–91 from unchanged behavior and illustrative payload values. The Workbench guidance and delivery limitations are grounded. All three quotes match their current locators. The reciprocal caption accurately identifies the v1 reference and its scope, and the proposed heading resolves. Independent review found no material issues beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0321-route"
+      ]
+    },
+    "review_sha256": "4f2f1aa203fd90ee84ddae7a7620b267b9c150cd80eef00cae43c33660fc687a",
+    "worker_sha256": "35ae9d3df5b37023952b0f8e1a03ad3ab0807a1d2729230f9d55ab7f52233fe5",
+    "baseline": "2c9094572df9e6c458a6020764db0a45deea7ae3aeeb94ee32165021c287673f"
+  }
+}

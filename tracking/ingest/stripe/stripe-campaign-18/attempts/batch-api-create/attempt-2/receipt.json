@@ -1,0 +1,83 @@
+{
+  "job_id": "batch-api-create",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/batch-api/create",
+  "raw_path": "raw/stripe-batch-api-create-2026-11-07.md",
+  "raw_sha256": "cb8bce14e0659b39916a58a6be07ee31e7d05af1c6b05b91b48f34a455ffd232",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 160
+    },
+    {
+      "start": 161,
+      "end": 325
+    },
+    {
+      "start": 326,
+      "end": 490
+    },
+    {
+      "start": 491,
+      "end": 655
+    },
+    {
+      "start": 656,
+      "end": 855
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The URL accepts only `PUT` requests and expires 5 minutes after you create the batch job.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:57"
+    },
+    {
+      "text": "It doesn’t mean Stripe has inspected the file or that the contents passed validation.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:82"
+    },
+    {
+      "text": "A per-line version replaces the complete job-level version string.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:114"
+    },
+    {
+      "text": "Batch job events require v2 event destinations.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:662"
+    },
+    {
+      "text": "Stripe doesn’t process requests in input order, and the results file doesn’t follow the order of the input file.",
+      "location": "raw/stripe-batch-api-create-2026-11-07.md:795"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Batch API, API v2 and migration lookup, lines 633–634 and 819",
+      "finding": "Indexes general API v2 and separate Billing mode guidance without the batch workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "lines 12–29",
+      "finding": "General namespaces, version headers and request/response shaping."
+    }
+  ],
+  "findings": [
+    "The v2 preview Batch Jobs workflow separates job registration, presigned upload, asynchronous validation, per-request processing and result retrieval.",
+    "One POST/DELETE target, a 5-minute upload URL and the 2-million-line cap constrain composition. Per-line version and Connect context can differ; IDs correlate unordered results.",
+    "Batch events need v2 destinations; per-operation notifications can be suppressed separately. Cancellation drains in-flight work and can leave partial results."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide provides consequential batch failure, retry and reconciliation boundaries not explained by generic v2 request guidance.",
+  "proposed_routing": "Add a Stripe Batch Jobs execution route in Stripe index, linked to general API v2 and supported endpoint/preview references.",
+  "uncertainties": [
+    "Eligibility and current supported operations are unverified. The guide describes the oversized file outcome separately from the terminal table's skip_validation=false qualification; it does not settle their interaction."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/batch-api/create describes the preview workflow: create `/v2/core/batch_jobs` with one supported POST or DELETE target, then PUT a UTF-8 JSONL file as `application/jsonlines` to the presigned URL within five minutes. The PUT 200 confirms storage upload and content type, while processing and validation start asynchronously. On `upload_timeout`, create a new job. The file cap is two million rows, each keyed by a unique ID, with required path placeholders where applicable (raw lines 18-114 and raw line 588). Job-level version defaults can be replaced per line by an exact named version including needed beta flags. With default validation, a file validation failure blocks all requests. For `/v1` targets, validation includes request parameter checks, such as unknown names and invalid values. Resource-state errors are checked later, during per-request execution. Skipping validation moves straight to processing, where invalid versions fail their lines without executing them (raw lines 106-114 and raw lines 620-656). Monitor via GET or v2 thin event destinations. Suppression affects underlying operation webhooks but not batch events (raw lines 590-618 and raw lines 658-681). Match unordered successes and errors by ID and use successive jobs for dependencies. The processing timeout is seven days. Cancellation lets in-flight requests finish, and cancellation or timeout may leave partial results. The guide lists output files for `complete`, `cancelled`, `timeout` and `validation_failed`. Check `expires_at` for the download deadline. Its `status_details.complete` URL locator is specific to the completed example (raw lines 632-640 and raw lines 683-720). Connect may mix platform and connected-account requests via per-line context (raw lines 683-731 and raw lines 795-855). The capture does not prove preview eligibility, successful execution or all supported endpoints.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/batch-api/create. Stripe’s index has API v2 request mechanics and Billing migration guidance but leaves upload/validation boundaries and per-row reconciliation uncovered. The pinned guide is factual for the TTL, storage-versus-validation distinction, cap and line format (raw lines 55-114), job/line failures and webhook scope (raw lines 620-681), and unordered output, dependency and Connect rules (raw lines 795-855). Route under Stripe Batch Jobs execution, retaining the `2026-10-28.preview` example and using the linked API and supported endpoint lists as navigation (raw lines 9-20 and raw lines 24-67). Preserve partial-result and eligibility limits. The cap paragraph describes `validation_failed` without resolving how that cap interacts with the separate `skip_validation=false` qualifier (raw line 94 and raw lines 632-656)."
+  }
+}

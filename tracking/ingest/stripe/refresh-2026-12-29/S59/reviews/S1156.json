@@ -1,0 +1,509 @@
+{
+  "source/1/checks.json": {
+    "job": "S1156",
+    "stage": "source",
+    "raw_sha256": "8cb2e5ced855a81be37f659f1f105de9bd4fe26086c7e8676eed73116357b533",
+    "result_sha256": "0d6b88acf94c1b40a4631c7778c200467884b077de9100da34842f556dcfff6a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1156",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billing-scripts-prorations.md",
+    "canonical_url": "https://docs.stripe.com/billing/scripts/prorations",
+    "raw_path": "raw/stripe-billing-scripts-prorations-2026-12-29.md",
+    "raw_sha256": "8cb2e5ced855a81be37f659f1f105de9bd4fe26086c7e8676eed73116357b533",
+    "concept": "stripe-billing-scripts",
+    "source_baseline": "6a53cd384758515dd1e93ee652e81a6d4046be427e8436352a39b8f7db77f413",
+    "concept_baseline": "4733d67ffb262ae7b8f94e6f95efbe060a7c8b11c1e72517989201f8d7ca307d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1156",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Billing Proration Calculation Scripts\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/prorations\"\nraw_files:\n  - \"stripe-billing-scripts-prorations-2026-12-29.md\"\n  - \"stripe-billing-scripts-prorations-2026-11-07.md\"\ntags: [stripe, billing, scripts, prorations, subscriptions]\n---\n\n## December 29, 2026 · Customize subscription prorations\n\nStripe Billing’s `billing.prorations` extension lets you customize proration factors and displayed invoice line periods for subscription changes. The December 29, 2026 guide identifies `prorateItems` as private preview only and planned for deprecation.\n\n- Configure the script account-wide. Only proration-event items are eligible, and one-off items without complete service periods are excluded. Use `proration_behavior` to control creation timing.\n- Return every input key with a factor and a dated period ending on the original service period’s end date. Divide the returned duration by `priceIntervalDuration` for positive debits or the corresponding debit’s service duration for negative credits. The maximum factor is 1,000. Test amounts in a sandbox before production. Script errors trigger standard functionality for the affected operation.\n\n> [!warning] Contradiction\n> The example output reverses the required signs for both input keys. The implementation note says Stripe ignores a wrong-sign factor, while validation says violations produce an error. Exact wrong-sign handling remains unresolved. The rounding example also retains the original period, so verify its factor against the duration rule.\n\nNovember 7, 2026 offered early-access registration and described both script options (lines 9–21, 58–69). December 29, 2026 names `billing.prorations`, explains Dashboard field labels and explicitly warns that `prorateItems` is private preview only and planned for deprecation (lines 9–27). The account scope, creation controls and validation rules remain unchanged (November lines 89–92, 383–392 and December lines 39–42, 343–352). The rounding example moved unchanged, and best-practice field names now match the camelCase types (November lines 94–159, 400–406 and December lines 265–330, 367–373).\n\nEvidence — [[raw/stripe-billing-scripts-prorations-2026-12-29|Customize subscription prorations, December 29]] · December 29, 2026 lines 9–42 for authoring, preview status and scope, 54–59 for calculation bases, 139–140, 174–175 and 246–255 for example signs, 289–328 and 339–374 for rounding, validation and testing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide provides an early-access request for the [[stripe-billing-scripts|Prorations extension]]. It customizes the factor and displayed line-item period for items from proration events. It is account-level, excludes one-off invoice items without a complete service period, and leaves creation timing to `proration_behavior` (raw lines 7–29, 75–92 and 329–349).\n\n## Factor calculation and validation\n\nImplement `prorateItems` and return an entry for each input key with `prorationFactor` and `lineItemPeriod`, including start and end dates. A debit uses the full `priceIntervalDuration` as its basis and a positive factor. A credit uses the period of the corresponding debit as its basis and a negative factor. The returned period must end on the original service period's end date. The guide states a maximum factor value of 1,000 and requires the factor to match the returned period duration divided by the applicable basis, with the appropriate sign (raw lines 39–56, 172–242 and 383–392).\n\n## Example and fallback qualifications\n\n> [!warning] Contradiction\n> The output fixture gives a positive factor to the input credit key and a negative factor to the input debit key (raw lines 246–327 and 351–373). The sign rules say the reverse. The implementation note says Stripe ignores the offending factor, while the validation section says violations produce a validation error (raw lines 165–169 and 383–392). The capture leaves the exact wrong-sign handling unresolved.\n\nThe TypeScript input marks `correspondingDebit` optional, while the sample's credit branch accesses it with a non-null assertion. The rounding example changes the factor while returning the original service period, so check it against the written duration-ratio requirement. The general script warning says invalid results, exceptions and timeouts fall back to standard functionality for the affected operation. Test in a sandbox before using the script in production (raw lines 31–37, 111–158, 211–228 and 376–402).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Typed Billing extensions.\n- [[stripe-subscriptions-prorations]] — General proration triggers and creation controls.\n- [[source-stripe-subscriptions-prorations]] — Standard Subscription proration guide.\n- [[source-stripe-billing-scripts-stripe-authored-proration]] — Prebuilt proration scripts.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-prorations-2026-12-29|December 29, 2026 · Customize subscription prorations]]\n\n- [[raw/stripe-billing-scripts-prorations-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "The `prorateItems` method is available only in private preview and is planned for deprecation.",
+        "location": "L25"
+      },
+      {
+        "text": "Configured at the account level. You can’t apply different scripts to individual customers or subscriptions.",
+        "location": "L39"
+      },
+      {
+        "text": "The proration factor must equal the line item period divided by the `priceIntervalDuration` for debits or the duration of the corresponding debit’s `servicePeriod` for credits.",
+        "location": "L352"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1156-route",
+          "target_path": "wiki/concepts/stripe-billing-scripts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-scripts-prorations#December 29, 2026 · Customize subscription prorations|Customize subscription prorations]] — December 2026 Stripe Billing guide to customizing account-wide subscription prorations with `billing.prorations`, including the private-preview `prorateItems` method planned for deprecation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-scripts-prorations-2026-12-29.md",
+    "raw_sha256": "8cb2e5ced855a81be37f659f1f105de9bd4fe26086c7e8676eed73116357b533",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1156",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The existing topic contains no stale actionable instruction established by these captures. The source is otherwise grounded, including the method-specific preview and deprecation warning, unchanged validation rules, conflicting wrong-sign guidance and rounding example qualification. All three quotes and the reciprocal route are accurate. The first answer misidentifies the extension point as the runtime, and the second broadens the incomplete-service-period exclusion. The current chapter and first answer also omit the consequential warning about excessive absolute factors. The automated checks reported no findings.",
+    "required_changes": [
+      "In the first answer, identify `billing.prorations` as the extension point ID and Stripe’s managed runtime as where the TypeScript script runs, as documented on December 29 lines 9 and 17.",
+      "In the second answer, restrict the incomplete-service-period exclusion to one-off invoice items. Both November 7 line 90 and December 29 line 40 specify that condition.",
+      "In the current chapter and first answer, retain the warning that extremely high absolute factors cause customer over-crediting or over-debiting. December 29 lines 349 and 363 distinguish the stated maximum value of 1,000 from this financial risk. Readers choosing a factor need that warning alongside the numerical limit."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S1156-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:24:24+00:00",
+    "job": "S1156",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "800834465e05828685e14d9e9126f219df22265666491420f5d7ff62eb3d6ffa",
+    "deadline": 165,
+    "bytes": 73330,
+    "thread_sha256": "d3cf1b73029bc56a45d3dc2636a81aa668ab72eeb02b3d81d8a03b7ded830893",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25639,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 358,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-30T00:24:37+00:00",
+    "elapsed": 13.09380341717042,
+    "answer": "e0d4ebfd65e9f8b8cf336e7dad010031c642032176da65da83199273c5651ca4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:24:24+00:00",
+    "job": "S1156",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "800834465e05828685e14d9e9126f219df22265666491420f5d7ff62eb3d6ffa",
+    "deadline": 165,
+    "bytes": 73330,
+    "thread_sha256": "d3cf1b73029bc56a45d3dc2636a81aa668ab72eeb02b3d81d8a03b7ded830893",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25639,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 358,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-30T00:24:37+00:00",
+    "elapsed": 13.09380341717042,
+    "answer": "e0d4ebfd65e9f8b8cf336e7dad010031c642032176da65da83199273c5651ca4"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1156",
+    "attempt": 1,
+    "at": "2026-12-30T00:24:37+00:00",
+    "topic": "wiki/concepts/stripe-billing-scripts.md",
+    "comparison": "e7be80a00af7e11b897e7a866ad00ed83fdd4d46af64f21b117d5d1542810dfc",
+    "review": "e0d4ebfd65e9f8b8cf336e7dad010031c642032176da65da83199273c5651ca4",
+    "reason": "Topic clear. The existing topic contains no stale actionable instruction established by these captures. The source is otherwise grounded, including the method-specific preview and deprecation warning, unchanged validation rules, conflicting wrong-sign guidance and rounding example qualification. All three quotes and the reciprocal route are accurate. The first answer misidentifies the extension point as the runtime, and the second broadens the incomplete-service-period exclusion. The current chapter and first answer also omit the consequential warning about excessive absolute factors. The automated checks reported no findings.",
+    "decisions": [
+      "In the first answer, identify `billing.prorations` as the extension point ID and Stripe’s managed runtime as where the TypeScript script runs, as documented on December 29 lines 9 and 17.",
+      "In the second answer, restrict the incomplete-service-period exclusion to one-off invoice items. Both November 7 line 90 and December 29 line 40 specify that condition.",
+      "In the current chapter and first answer, retain the warning that extremely high absolute factors cause customer over-crediting or over-debiting. December 29 lines 349 and 363 distinguish the stated maximum value of 1,000 from this financial risk. Readers choosing a factor need that warning alongside the numerical limit."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 25,
+        "text": "The `prorateItems` method is available only in private preview and is planned for deprecation."
+      },
+      {
+        "line": 39,
+        "text": "Configured at the account level. You can’t apply different scripts to individual customers or subscriptions."
+      },
+      {
+        "line": 352,
+        "text": "The proration factor must equal the line item period divided by the `priceIntervalDuration` for debits or the duration of the corresponding debit’s `servicePeriod` for credits."
+      }
+    ],
+    "summary": "Stripe Billing’s `billing.prorations` extension lets you customize proration factors and displayed invoice line periods for subscription changes. The December 29, 2026 guide identifies `prorateItems` as private preview only and planned for deprecation.",
+    "details": "- Configure the script account-wide. Only proration-event items are eligible, and one-off items without complete service periods are excluded. Use `proration_behavior` to control creation timing.\n- Return every input key with a factor and a dated period ending on the original service period’s end date. Divide the returned duration by `priceIntervalDuration` for positive debits or the corresponding debit’s service duration for negative credits. The maximum factor is 1,000. Test amounts in a sandbox before production. Script errors trigger standard functionality for the affected operation.\n\n> [!warning] Contradiction\n> The example output reverses the required signs for both input keys. The implementation note says Stripe ignores a wrong-sign factor, while validation says violations produce an error. Exact wrong-sign handling remains unresolved. The rounding example also retains the original period, so verify its factor against the duration rule.",
+    "change": "November 7, 2026 offered early-access registration and described both script options (lines 9–21, 58–69). December 29, 2026 names `billing.prorations`, explains Dashboard field labels and explicitly warns that `prorateItems` is private preview only and planned for deprecation (lines 9–27). The account scope, creation controls and validation rules remain unchanged (November lines 89–92, 383–392 and December lines 39–42, 343–352). The rounding example moved unchanged, and best-practice field names now match the camelCase types (November lines 94–159, 400–406 and December lines 265–330, 367–373).",
+    "locator": "December 29, 2026 lines 9–42 for authoring, preview status and scope, 54–59 for calculation bases, 139–140, 174–175 and 246–255 for example signs, 289–328 and 339–374 for rounding, validation and testing.",
+    "caption": "December 2026 Stripe Billing guide to customizing account-wide subscription prorations with `billing.prorations`, including the private-preview `prorateItems` method planned for deprecation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide lets you select a Stripe-authored script or write TypeScript for Stripe’s managed `billing.prorations` runtime. The custom `prorateItems` method is private preview only and planned for deprecation. You configure it account-wide for proration-event items, excluding one-off items without complete service periods. `proration_behavior` controls creation timing (lines 9–27, 39–42). Return every input key with a displayed period retaining the original end date and a factor capped at 1,000. Use the period duration divided by the full price interval in seconds for positive debits or by the corresponding debit’s service duration for negative credits (lines 54–59, 130–131, 347–352). The example reverses the signs, and the guide conflicts on whether wrong signs cause an ignored factor or a validation error. Stripe defaults to standard functionality for an operation if the script errors. Verify amounts in a sandbox before production (lines 29–31, 139–140, 174–175, 246–255, 339–359).",
+      "November 7, 2026 invited early-access requests and already described Stripe-authored and custom TypeScript scripts. December 29, 2026 replaces that invitation with authoring guidance naming `billing.prorations` and Dashboard label comments, and explicitly identifies `prorateItems` as private preview only and planned for deprecation (November lines 9–21, 58–69, 172–185 and December lines 9–27, 63–77). Both captures retain account-wide scope, proration-event eligibility, the incomplete-service-period exclusion, `proration_behavior` timing control and the same signed duration ratios and 1,000 maximum (November lines 89–92, 383–392 and December lines 39–42, 343–352). The whole-day rounding example moved unchanged. Best-practice references now use camelCase matching the existing types, with no new calculation requirement (November lines 94–159, 211–218, 336–340, 400–406 and December lines 100–107, 225–229, 265–330, 367–373)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:23:39+00:00",
+    "job": "S1156",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "190347494c544ca7ada638a85cabb89d77b5fd0b7f1ecb62083d3dd5cfe8a248",
+    "deadline": 165,
+    "bytes": 65606,
+    "thread_sha256": "1823aef4ff1679c5335db6f49a8d1b52932c87e3d89d2900f49928ef71e44aca",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23749,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1066,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:24+00:00",
+    "elapsed": 44.73756120912731,
+    "answer": "161d6ea5efba620ed6fa648ad5224fe293f2136fe2302466a7f217c9e7db1354"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:23:39+00:00",
+    "job": "S1156",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "190347494c544ca7ada638a85cabb89d77b5fd0b7f1ecb62083d3dd5cfe8a248",
+    "deadline": 165,
+    "bytes": 65606,
+    "thread_sha256": "1823aef4ff1679c5335db6f49a8d1b52932c87e3d89d2900f49928ef71e44aca",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23749,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1066,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:24+00:00",
+    "elapsed": 44.73756120912731,
+    "answer": "161d6ea5efba620ed6fa648ad5224fe293f2136fe2302466a7f217c9e7db1354"
+  },
+  "source/2/checks.json": {
+    "job": "S1156",
+    "stage": "source",
+    "raw_sha256": "8cb2e5ced855a81be37f659f1f105de9bd4fe26086c7e8676eed73116357b533",
+    "result_sha256": "c7c0e330c669b8024794b6e2254cf5dbd8f471363bde5a0aa70b862c9b71fc00",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S1156",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-billing-scripts-prorations.md",
+    "canonical_url": "https://docs.stripe.com/billing/scripts/prorations",
+    "raw_path": "raw/stripe-billing-scripts-prorations-2026-12-29.md",
+    "raw_sha256": "8cb2e5ced855a81be37f659f1f105de9bd4fe26086c7e8676eed73116357b533",
+    "concept": "stripe-billing-scripts",
+    "source_baseline": "6a53cd384758515dd1e93ee652e81a6d4046be427e8436352a39b8f7db77f413",
+    "concept_baseline": "4733d67ffb262ae7b8f94e6f95efbe060a7c8b11c1e72517989201f8d7ca307d"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S1156",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Billing Proration Calculation Scripts\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/prorations\"\nraw_files:\n  - \"stripe-billing-scripts-prorations-2026-12-29.md\"\n  - \"stripe-billing-scripts-prorations-2026-11-07.md\"\ntags: [stripe, billing, scripts, prorations, subscriptions]\n---\n\n## December 29, 2026 · Customize subscription prorations\n\nStripe Billing’s `billing.prorations` extension point lets you customize proration factors and displayed invoice line periods for subscription changes. The December 29, 2026 guide identifies `prorateItems` as private preview only and planned for deprecation.\n\n- Configure the script account-wide. Only proration-event items are eligible, and one-off invoice items without complete service periods are excluded. Use `proration_behavior` to control creation timing.\n- Return every input key with a factor and a dated period ending on the original service period’s end date. Divide the returned duration by `priceIntervalDuration` for positive debits or the corresponding debit’s service duration for negative credits. The maximum factor is 1,000. Extremely high absolute factors cause customers to be over-credited or over-debited. Test amounts in a sandbox before production. Script errors trigger standard functionality for the affected operation.\n\n> [!warning] Contradiction\n> The example output reverses the required signs for both input keys. The implementation note says Stripe ignores a wrong-sign factor, while validation says violations produce an error. Exact wrong-sign handling remains unresolved. The rounding example also retains the original period, so verify its factor against the duration rule.\n\nNovember 7, 2026 offered early-access registration and described both script options (lines 9–21, 58–69). December 29, 2026 names `billing.prorations`, explains Dashboard field labels and explicitly warns that `prorateItems` is private preview only and planned for deprecation (lines 9–27). Account scope, creation controls and validation rules remain unchanged (November lines 89–92, 383–392 and December lines 39–42, 343–352). The rounding example moved unchanged, and best-practice field names now match the camelCase types (November lines 94–159, 400–406 and December lines 265–330, 367–373).\n\nEvidence — [[raw/stripe-billing-scripts-prorations-2026-12-29|Customize subscription prorations, December 29]] · December 29, 2026 lines 9–42 for authoring, preview status and scope, 54–59 for calculation bases, 139–140, 174–175 and 246–255 for example signs, 289–328 and 339–374 for rounding, validation, testing and excessive-factor risk.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide provides an early-access request for the [[stripe-billing-scripts|Prorations extension]]. It customizes the factor and displayed line-item period for items from proration events. It is account-level, excludes one-off invoice items without a complete service period, and leaves creation timing to `proration_behavior` (raw lines 7–29, 75–92 and 329–349).\n\n## Factor calculation and validation\n\nImplement `prorateItems` and return an entry for each input key with `prorationFactor` and `lineItemPeriod`, including start and end dates. A debit uses the full `priceIntervalDuration` as its basis and a positive factor. A credit uses the period of the corresponding debit as its basis and a negative factor. The returned period must end on the original service period's end date. The guide states a maximum factor value of 1,000 and requires the factor to match the returned period duration divided by the applicable basis, with the appropriate sign (raw lines 39–56, 172–242 and 383–392).\n\n## Example and fallback qualifications\n\n> [!warning] Contradiction\n> The output fixture gives a positive factor to the input credit key and a negative factor to the input debit key (raw lines 246–327 and 351–373). The sign rules say the reverse. The implementation note says Stripe ignores the offending factor, while the validation section says violations produce a validation error (raw lines 165–169 and 383–392). The capture leaves the exact wrong-sign handling unresolved.\n\nThe TypeScript input marks `correspondingDebit` optional, while the sample's credit branch accesses it with a non-null assertion. The rounding example changes the factor while returning the original service period, so check it against the written duration-ratio requirement. The general script warning says invalid results, exceptions and timeouts fall back to standard functionality for the affected operation. Test in a sandbox before using the script in production (raw lines 31–37, 111–158, 211–228 and 376–402).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Typed Billing extensions.\n- [[stripe-subscriptions-prorations]] — General proration triggers and creation controls.\n- [[source-stripe-subscriptions-prorations]] — Standard Subscription proration guide.\n- [[source-stripe-billing-scripts-stripe-authored-proration]] — Prebuilt proration scripts.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-prorations-2026-12-29|December 29, 2026 · Customize subscription prorations]]\n\n- [[raw/stripe-billing-scripts-prorations-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "The `prorateItems` method is available only in private preview and is planned for deprecation.",
+        "location": "L25"
+      },
+      {
+        "text": "Configured at the account level. You can’t apply different scripts to individual customers or subscriptions.",
+        "location": "L39"
+      },
+      {
+        "text": "The proration factor must equal the line item period divided by the `priceIntervalDuration` for debits or the duration of the corresponding debit’s `servicePeriod` for credits.",
+        "location": "L352"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1156-route",
+          "target_path": "wiki/concepts/stripe-billing-scripts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-scripts-prorations#December 29, 2026 · Customize subscription prorations|Customize subscription prorations]] — December 2026 Stripe Billing guide to customizing account-wide subscription prorations with `billing.prorations`, including the private-preview `prorateItems` method planned for deprecation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-scripts-prorations-2026-12-29.md",
+    "raw_sha256": "8cb2e5ced855a81be37f659f1f105de9bd4fe26086c7e8676eed73116357b533",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S1156",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December lines 9–42 establish the authoring options, account scope, exclusions and method-specific private preview and planned deprecation. November lines 383–392 and December lines 343–352 confirm unchanged validation requirements. The source preserves the conflicting wrong-sign guidance, example discrepancies, excessive-factor risk and operation-specific fallback. The comparison correctly distinguishes documentation changes from unchanged calculation requirements and example code. All three quotes match their current line locations. The reciprocal route resolves to the dated chapter under the supplied concept heading. No material issues were found in the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1156-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:25:27+00:00",
+    "job": "S1156",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b556f58f8490b0f1c76c1bf6fb13c1589ec83a0d3701eb28356bde6bc0ed7df3",
+    "deadline": 165,
+    "bytes": 73686,
+    "thread_sha256": "62069dfafcd9173a15a88cfdbe05bf46d00903e4e3098dd7f79e403af6939b4b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25713,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 216,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T00:25:39+00:00",
+    "elapsed": 11.384081125026569,
+    "answer": "9feeca4b6b32a4ce2dee904f6f47752fdf855c75dd649982d8767281bbe4a087"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:25:27+00:00",
+    "job": "S1156",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b556f58f8490b0f1c76c1bf6fb13c1589ec83a0d3701eb28356bde6bc0ed7df3",
+    "deadline": 165,
+    "bytes": 73686,
+    "thread_sha256": "62069dfafcd9173a15a88cfdbe05bf46d00903e4e3098dd7f79e403af6939b4b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25713,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 216,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T00:25:39+00:00",
+    "elapsed": 11.384081125026569,
+    "answer": "9feeca4b6b32a4ce2dee904f6f47752fdf855c75dd649982d8767281bbe4a087"
+  },
+  "source/2/topic-review.json": {
+    "job": "S1156",
+    "attempt": 2,
+    "at": "2026-12-30T00:25:39+00:00",
+    "topic": "wiki/concepts/stripe-billing-scripts.md",
+    "comparison": "e7be80a00af7e11b897e7a866ad00ed83fdd4d46af64f21b117d5d1542810dfc",
+    "review": "9feeca4b6b32a4ce2dee904f6f47752fdf855c75dd649982d8767281bbe4a087",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December lines 9–42 establish the authoring options, account scope, exclusions and method-specific private preview and planned deprecation. November lines 383–392 and December lines 343–352 confirm unchanged validation requirements. The source preserves the conflicting wrong-sign guidance, example discrepancies, excessive-factor risk and operation-specific fallback. The comparison correctly distinguishes documentation changes from unchanged calculation requirements and example code. All three quotes match their current line locations. The reciprocal route resolves to the dated chapter under the supplied concept heading. No material issues were found in the independent review or local checks.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 25,
+        "text": "The `prorateItems` method is available only in private preview and is planned for deprecation."
+      },
+      {
+        "line": 39,
+        "text": "Configured at the account level. You can’t apply different scripts to individual customers or subscriptions."
+      },
+      {
+        "line": 352,
+        "text": "The proration factor must equal the line item period divided by the `priceIntervalDuration` for debits or the duration of the corresponding debit’s `servicePeriod` for credits."
+      }
+    ],
+    "summary": "Stripe Billing’s `billing.prorations` extension point lets you customize proration factors and displayed invoice line periods for subscription changes. The December 29, 2026 guide identifies `prorateItems` as private preview only and planned for deprecation.",
+    "details": "- Configure the script account-wide. Only proration-event items are eligible, and one-off invoice items without complete service periods are excluded. Use `proration_behavior` to control creation timing.\n- Return every input key with a factor and a dated period ending on the original service period’s end date. Divide the returned duration by `priceIntervalDuration` for positive debits or the corresponding debit’s service duration for negative credits. The maximum factor is 1,000. Extremely high absolute factors cause customers to be over-credited or over-debited. Test amounts in a sandbox before production. Script errors trigger standard functionality for the affected operation.\n\n> [!warning] Contradiction\n> The example output reverses the required signs for both input keys. The implementation note says Stripe ignores a wrong-sign factor, while validation says violations produce an error. Exact wrong-sign handling remains unresolved. The rounding example also retains the original period, so verify its factor against the duration rule.",
+    "change": "November 7, 2026 offered early-access registration and described both script options (lines 9–21, 58–69). December 29, 2026 names `billing.prorations`, explains Dashboard field labels and explicitly warns that `prorateItems` is private preview only and planned for deprecation (lines 9–27). Account scope, creation controls and validation rules remain unchanged (November lines 89–92, 383–392 and December lines 39–42, 343–352). The rounding example moved unchanged, and best-practice field names now match the camelCase types (November lines 94–159, 400–406 and December lines 265–330, 367–373).",
+    "locator": "December 29, 2026 lines 9–42 for authoring, preview status and scope, 54–59 for calculation bases, 139–140, 174–175 and 246–255 for example signs, 289–328 and 339–374 for rounding, validation, testing and excessive-factor risk.",
+    "caption": "December 2026 Stripe Billing guide to customizing account-wide subscription prorations with `billing.prorations`, including the private-preview `prorateItems` method planned for deprecation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide lets you select a Stripe-authored script or write a TypeScript script that runs on Stripe’s managed runtime. Use `billing.prorations` as the extension point ID. The custom `prorateItems` method is private preview only and planned for deprecation (lines 9–27). You configure the script account-wide for proration-event items, excluding one-off invoice items without complete service periods. `proration_behavior` controls creation timing (lines 39–42). Return every input key with a displayed period retaining the original end date. Divide that period’s duration by the full price interval in seconds for positive debits or by the corresponding debit’s service duration for negative credits. The maximum factor is 1,000. Extremely high absolute factors cause customers to be over-credited or over-debited (lines 54–59, 130–131, 347–352, 363). The example reverses the signs, and the guide conflicts on whether Stripe ignores a wrong-sign factor or raises a validation error. If the script errors, Stripe uses standard functionality for the affected operation. Verify amounts in a sandbox before production (lines 29–31, 139–140, 174–175, 246–255, 339–359).",
+      "November 7, 2026 invited early-access requests and already described Stripe-authored and custom TypeScript scripts. December 29, 2026 replaces that invitation with guidance naming the `billing.prorations` extension point and explaining Dashboard label comments. It explicitly identifies `prorateItems` as private preview only and planned for deprecation (November lines 9–21, 58–69, 172–185 and December lines 9–27, 63–77). Both captures retain account-wide scope, eligibility limited to proration-event items, exclusion of one-off invoice items without complete service periods, `proration_behavior` timing control, the same signed duration ratios and the 1,000 maximum (November lines 89–92, 383–392 and December lines 39–42, 343–352). The whole-day rounding example moved unchanged. Best-practice references now use camelCase matching the existing types, with no new calculation requirement (November lines 94–159, 211–218, 336–340, 400–406 and December lines 100–107, 225–229, 265–330, 367–373)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:24:37+00:00",
+    "job": "S1156",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b70a85e89e900e838355ea01e0eef5954f8387bae9b0ee5a2785b31171cd6445",
+    "deadline": 165,
+    "bytes": 72253,
+    "thread_sha256": "5a5ce6b3b8f9b2ccc099b5f1100a8b4127e3de0e4393e6884191a7f447e15e95",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25208,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1135,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:27+00:00",
+    "elapsed": 50.12126183300279,
+    "answer": "55afa95c753027c7b68c1ddd6d2e9a5a216bc00aad3e214e8300ec48e1616d28"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:24:37+00:00",
+    "job": "S1156",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b70a85e89e900e838355ea01e0eef5954f8387bae9b0ee5a2785b31171cd6445",
+    "deadline": 165,
+    "bytes": 72253,
+    "thread_sha256": "5a5ce6b3b8f9b2ccc099b5f1100a8b4127e3de0e4393e6884191a7f447e15e95",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25208,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1135,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:27+00:00",
+    "elapsed": 50.12126183300279,
+    "answer": "55afa95c753027c7b68c1ddd6d2e9a5a216bc00aad3e214e8300ec48e1616d28"
+  },
+  "source/approved.json": {
+    "job": "S1156",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S1156",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Billing Proration Calculation Scripts\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/prorations\"\nraw_files:\n  - \"stripe-billing-scripts-prorations-2026-12-29.md\"\n  - \"stripe-billing-scripts-prorations-2026-11-07.md\"\ntags: [stripe, billing, scripts, prorations, subscriptions]\n---\n\n## December 29, 2026 · Customize subscription prorations\n\nStripe Billing’s `billing.prorations` extension point lets you customize proration factors and displayed invoice line periods for subscription changes. The December 29, 2026 guide identifies `prorateItems` as private preview only and planned for deprecation.\n\n- Configure the script account-wide. Only proration-event items are eligible, and one-off invoice items without complete service periods are excluded. Use `proration_behavior` to control creation timing.\n- Return every input key with a factor and a dated period ending on the original service period’s end date. Divide the returned duration by `priceIntervalDuration` for positive debits or the corresponding debit’s service duration for negative credits. The maximum factor is 1,000. Extremely high absolute factors cause customers to be over-credited or over-debited. Test amounts in a sandbox before production. Script errors trigger standard functionality for the affected operation.\n\n> [!warning] Contradiction\n> The example output reverses the required signs for both input keys. The implementation note says Stripe ignores a wrong-sign factor, while validation says violations produce an error. Exact wrong-sign handling remains unresolved. The rounding example also retains the original period, so verify its factor against the duration rule.\n\nNovember 7, 2026 offered early-access registration and described both script options (lines 9–21, 58–69). December 29, 2026 names `billing.prorations`, explains Dashboard field labels and explicitly warns that `prorateItems` is private preview only and planned for deprecation (lines 9–27). Account scope, creation controls and validation rules remain unchanged (November lines 89–92, 383–392 and December lines 39–42, 343–352). The rounding example moved unchanged, and best-practice field names now match the camelCase types (November lines 94–159, 400–406 and December lines 265–330, 367–373).\n\nEvidence — [[raw/stripe-billing-scripts-prorations-2026-12-29|Customize subscription prorations, December 29]] · December 29, 2026 lines 9–42 for authoring, preview status and scope, 54–59 for calculation bases, 139–140, 174–175 and 246–255 for example signs, 289–328 and 339–374 for rounding, validation, testing and excessive-factor risk.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide provides an early-access request for the [[stripe-billing-scripts|Prorations extension]]. It customizes the factor and displayed line-item period for items from proration events. It is account-level, excludes one-off invoice items without a complete service period, and leaves creation timing to `proration_behavior` (raw lines 7–29, 75–92 and 329–349).\n\n## Factor calculation and validation\n\nImplement `prorateItems` and return an entry for each input key with `prorationFactor` and `lineItemPeriod`, including start and end dates. A debit uses the full `priceIntervalDuration` as its basis and a positive factor. A credit uses the period of the corresponding debit as its basis and a negative factor. The returned period must end on the original service period's end date. The guide states a maximum factor value of 1,000 and requires the factor to match the returned period duration divided by the applicable basis, with the appropriate sign (raw lines 39–56, 172–242 and 383–392).\n\n## Example and fallback qualifications\n\n> [!warning] Contradiction\n> The output fixture gives a positive factor to the input credit key and a negative factor to the input debit key (raw lines 246–327 and 351–373). The sign rules say the reverse. The implementation note says Stripe ignores the offending factor, while the validation section says violations produce a validation error (raw lines 165–169 and 383–392). The capture leaves the exact wrong-sign handling unresolved.\n\nThe TypeScript input marks `correspondingDebit` optional, while the sample's credit branch accesses it with a non-null assertion. The rounding example changes the factor while returning the original service period, so check it against the written duration-ratio requirement. The general script warning says invalid results, exceptions and timeouts fall back to standard functionality for the affected operation. Test in a sandbox before using the script in production (raw lines 31–37, 111–158, 211–228 and 376–402).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Typed Billing extensions.\n- [[stripe-subscriptions-prorations]] — General proration triggers and creation controls.\n- [[source-stripe-subscriptions-prorations]] — Standard Subscription proration guide.\n- [[source-stripe-billing-scripts-stripe-authored-proration]] — Prebuilt proration scripts.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-prorations-2026-12-29|December 29, 2026 · Customize subscription prorations]]\n\n- [[raw/stripe-billing-scripts-prorations-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "The `prorateItems` method is available only in private preview and is planned for deprecation.",
+          "location": "L25"
+        },
+        {
+          "text": "Configured at the account level. You can’t apply different scripts to individual customers or subscriptions.",
+          "location": "L39"
+        },
+        {
+          "text": "The proration factor must equal the line item period divided by the `priceIntervalDuration` for debits or the duration of the corresponding debit’s `servicePeriod` for credits.",
+          "location": "L352"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1156-route",
+            "target_path": "wiki/concepts/stripe-billing-scripts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billing-scripts-prorations#December 29, 2026 · Customize subscription prorations|Customize subscription prorations]] — December 2026 Stripe Billing guide to customizing account-wide subscription prorations with `billing.prorations`, including the private-preview `prorateItems` method planned for deprecation.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-scripts-prorations-2026-12-29.md",
+      "raw_sha256": "8cb2e5ced855a81be37f659f1f105de9bd4fe26086c7e8676eed73116357b533",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 25,
+          "text": "The `prorateItems` method is available only in private preview and is planned for deprecation."
+        },
+        {
+          "line": 39,
+          "text": "Configured at the account level. You can’t apply different scripts to individual customers or subscriptions."
+        },
+        {
+          "line": 352,
+          "text": "The proration factor must equal the line item period divided by the `priceIntervalDuration` for debits or the duration of the corresponding debit’s `servicePeriod` for credits."
+        }
+      ],
+      "summary": "Stripe Billing’s `billing.prorations` extension point lets you customize proration factors and displayed invoice line periods for subscription changes. The December 29, 2026 guide identifies `prorateItems` as private preview only and planned for deprecation.",
+      "details": "- Configure the script account-wide. Only proration-event items are eligible, and one-off invoice items without complete service periods are excluded. Use `proration_behavior` to control creation timing.\n- Return every input key with a factor and a dated period ending on the original service period’s end date. Divide the returned duration by `priceIntervalDuration` for positive debits or the corresponding debit’s service duration for negative credits. The maximum factor is 1,000. Extremely high absolute factors cause customers to be over-credited or over-debited. Test amounts in a sandbox before production. Script errors trigger standard functionality for the affected operation.\n\n> [!warning] Contradiction\n> The example output reverses the required signs for both input keys. The implementation note says Stripe ignores a wrong-sign factor, while validation says violations produce an error. Exact wrong-sign handling remains unresolved. The rounding example also retains the original period, so verify its factor against the duration rule.",
+      "change": "November 7, 2026 offered early-access registration and described both script options (lines 9–21, 58–69). December 29, 2026 names `billing.prorations`, explains Dashboard field labels and explicitly warns that `prorateItems` is private preview only and planned for deprecation (lines 9–27). Account scope, creation controls and validation rules remain unchanged (November lines 89–92, 383–392 and December lines 39–42, 343–352). The rounding example moved unchanged, and best-practice field names now match the camelCase types (November lines 94–159, 400–406 and December lines 265–330, 367–373).",
+      "locator": "December 29, 2026 lines 9–42 for authoring, preview status and scope, 54–59 for calculation bases, 139–140, 174–175 and 246–255 for example signs, 289–328 and 339–374 for rounding, validation, testing and excessive-factor risk.",
+      "caption": "December 2026 Stripe Billing guide to customizing account-wide subscription prorations with `billing.prorations`, including the private-preview `prorateItems` method planned for deprecation.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide lets you select a Stripe-authored script or write a TypeScript script that runs on Stripe’s managed runtime. Use `billing.prorations` as the extension point ID. The custom `prorateItems` method is private preview only and planned for deprecation (lines 9–27). You configure the script account-wide for proration-event items, excluding one-off invoice items without complete service periods. `proration_behavior` controls creation timing (lines 39–42). Return every input key with a displayed period retaining the original end date. Divide that period’s duration by the full price interval in seconds for positive debits or by the corresponding debit’s service duration for negative credits. The maximum factor is 1,000. Extremely high absolute factors cause customers to be over-credited or over-debited (lines 54–59, 130–131, 347–352, 363). The example reverses the signs, and the guide conflicts on whether Stripe ignores a wrong-sign factor or raises a validation error. If the script errors, Stripe uses standard functionality for the affected operation. Verify amounts in a sandbox before production (lines 29–31, 139–140, 174–175, 246–255, 339–359).",
+        "November 7, 2026 invited early-access requests and already described Stripe-authored and custom TypeScript scripts. December 29, 2026 replaces that invitation with guidance naming the `billing.prorations` extension point and explaining Dashboard label comments. It explicitly identifies `prorateItems` as private preview only and planned for deprecation (November lines 9–21, 58–69, 172–185 and December lines 9–27, 63–77). Both captures retain account-wide scope, eligibility limited to proration-event items, exclusion of one-off invoice items without complete service periods, `proration_behavior` timing control, the same signed duration ratios and the 1,000 maximum (November lines 89–92, 383–392 and December lines 39–42, 343–352). The whole-day rounding example moved unchanged. Best-practice references now use camelCase matching the existing types, with no new calculation requirement (November lines 94–159, 211–218, 336–340, 400–406 and December lines 100–107, 225–229, 265–330, 367–373)."
+      ]
+    },
+    "review": {
+      "job_id": "S1156",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December lines 9–42 establish the authoring options, account scope, exclusions and method-specific private preview and planned deprecation. November lines 383–392 and December lines 343–352 confirm unchanged validation requirements. The source preserves the conflicting wrong-sign guidance, example discrepancies, excessive-factor risk and operation-specific fallback. The comparison correctly distinguishes documentation changes from unchanged calculation requirements and example code. All three quotes match their current line locations. The reciprocal route resolves to the dated chapter under the supplied concept heading. No material issues were found in the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1156-route"
+      ]
+    },
+    "review_sha256": "9feeca4b6b32a4ce2dee904f6f47752fdf855c75dd649982d8767281bbe4a087",
+    "worker_sha256": "55afa95c753027c7b68c1ddd6d2e9a5a216bc00aad3e214e8300ec48e1616d28",
+    "baseline": "6a53cd384758515dd1e93ee652e81a6d4046be427e8436352a39b8f7db77f413"
+  }
+}

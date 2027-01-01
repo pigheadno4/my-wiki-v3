@@ -1,0 +1,121 @@
+--- raw/stripe-treasury-connect-legacy-v1-account-management-financial-accounts-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-account-management-financial-accounts-2026-12-29.md
+@@ -26,7 +26,7 @@
+ {
+   "object": "treasury.financial_account",
+   "created": 1612927106,
+-  "id": "fa_123",
++  "id": "{{FINANCIAL_ACCOUNT_ID}}",
+   "country": "US",
+   "supported_currencies": ["usd"],
+   // Arrays of active, pending and restricted features summarize the status of all requested features
+@@ -108,7 +108,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/financial_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "supported_currencies[]=usd" \
+   -d nickname={{OPTIONAL_NICKNAME}} \
+   -d "features[card_issuing][requested]=true" \
+@@ -160,9 +160,9 @@
+ Use `POST /v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}` to update the `FinancialAccount` with the associated ID. Include the connected account ID as the `Stripe-Account` header value. The following example updates the [metadata](https://docs.stripe.com/api/metadata.md) of the FinancialAccount.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "metadata[key]=value"
+ ```
+ 
+@@ -171,17 +171,17 @@
+ Use `GET /v1/treasury/financial_accounts/{{FINANCIALACCOUNT_ID}}` to retrieve the `FinancialAccount` with the associated ID. Include the connected account ID as the `Stripe-Account` header value.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ By default, the account number for a financial account isn’t included in the response. To retrieve the account number, include the `financial_addresses.aba.account_number` field in the `expand` array.
+ 
+ ```curl
+-curl -G https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl -G https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "expand[]=financial_addresses.aba.account_number"
+ ```
+ 
+@@ -191,7 +191,7 @@
+ 
+ ```json
+ {
+-  "id": {{FINANCIAL_ACCOUNT_ID}},
++  "id": "{{FINANCIAL_ACCOUNT_ID}}",
+   ...
+   "financial_addresses": [
+     {
+@@ -218,7 +218,7 @@
+ ```json
+ {
+   "object": "treasury.financial_account",
+-  "id": "fa_987",
++  "id": "{{FINANCIAL_ACCOUNT_ID}}",
+   "status": "open",
+   ...
+   "active_features": ["card_issuing"],
+@@ -251,17 +251,10 @@
+ 
+ You can use `POST/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/close` to close the financial account with the associated ID. Include the associated connected account ID as a header value.
+ 
+-```bash
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/close \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -X "POST" \
+-  -H "Stripe-Account: {{CONNECTED_STRIPE_ACCOUNT_ID}}"
+-```
+-
+-```curl
+-curl -X POST https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}}/close \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++```curl
++curl -X POST https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/close \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ The response is the `FinancialAccount` object with a `status` of `closed` to confirm the action.
+@@ -283,18 +276,18 @@
+ }
+ ```
+ 
+-### Handling transactions on closed accounts
++### Handle transactions on closed accounts 
+ 
+ In rare circumstances, financial accounts might receive credits or debits on closed accounts that Stripe can’t return automatically. As a platform owner, you’re responsible for negative balances incurred after account closure. Stripe support works with you to return any remaining funds owed to the seller or service provider and to remediate closed accounts with a negative balance. By including forwarding settings when closing a financial account, Stripe can automatically forward debits and credits to the selected account.
+ 
+ Provide forwarding settings when you [close](https://docs.stripe.com/api/treasury/financial_accounts/close.md) the financial account. The following example uses an external bank account as the forwarding account.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}}/close \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}}/close \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "forwarding_settings[type]=payment_method" \
+-  -d "forwarding_settings[payment_method]={{PAYMENTMETHOD_ID}}"
++  -d "forwarding_settings[payment_method]={{PAYMENT_METHOD_ID}}"
+ ```
+ 
+ ## Webhooks

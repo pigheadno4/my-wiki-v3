@@ -1,0 +1,72 @@
+{
+  "job_id": "get-started-account-sso-troubleshooting",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/get-started/account/sso/troubleshooting",
+  "raw_path": "raw/stripe-get-started-account-sso-troubleshooting-2026-11-07.md",
+  "raw_sha256": "1400216d244dfb70bf5cf6c227b2e4c58078dd8c036d20492aede4fd32f1228b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 125
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-get-started-account-sso-troubleshooting-2026-11-07.md:34",
+      "text": "even for IdP-initiated login flows."
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-troubleshooting-2026-11-07.md:81",
+      "text": "After identity verification, we change the account’s SSO configuration from `Required` to `Optional`"
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-troubleshooting-2026-11-07.md:93",
+      "text": "The SSO session length is set to 12 hours and isn’t configurable."
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-troubleshooting-2026-11-07.md:94",
+      "text": "Native IdP-initiated login isn’t supported"
+    },
+    {
+      "location": "raw/stripe-get-started-account-sso-troubleshooting-2026-11-07.md:121",
+      "text": "This removes access for any user who can only access the team with SAML."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Accounts and organizations",
+      "finding": "Account and Organization SSO setup routes without the troubleshooting and recovery guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-sso.md",
+      "scope": "November 2026 Stripe account single sign-on; Provisioning and removal",
+      "finding": "Existing high-level launch and revocation statements leave session length unspecified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-orgs-sso.md",
+      "scope": "Domain and provider scope",
+      "finding": "Existing account switching rules and Organization-specific domain mapping."
+    }
+  ],
+  "findings": [
+    "SAML setup diagnostics, exact routing and role recovery, verified Stripe Support downgrade.",
+    "Fixed SSO session length, unsupported native assertion/mobile paths and disabling/migration consequences."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Incident recovery, unsupported flows, fixed session length and SAML-only user lockout are durable operational details beyond existing setup routes.",
+  "proposed_routing": "Add dated account SSO troubleshooting source to wiki/stripe-index.md#Accounts and organizations and link from account SSO and separate organization docs.",
+  "uncertainties": [
+    "The capture documents conditions and Stripe Support's post-verification action. It gives no guaranteed response time or successful recovery evidence.",
+    "The missing-role assertion fixture omits a role suffix, while the multi-account example includes one per account."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/sso/troubleshooting — The November 7, 2026 troubleshooting guide recommends test before saving and maps expired, malformed, issuer, URL, certificate, verified-domain and role errors. Required RelayState can indicate lack of SP-initiation support or a missing return parameter. Invalid signature type requires RSA-SHA256/SHA256. For UI ambiguity on the same verified domain across different IdPs, use the specific domain/account SSO URL. For a CSRF token error, the guide directs checking the IdP’s SSO URL and Audience URI or Entity ID against setup documentation (raw lines 73-75). The role-snippet uses prefix only, while the multi-account example includes an account ID per role attribute (raw lines 9-75, raw lines 104-119). For a single locked-out member, verify role via IdP admin. If every member is locked out, the account representative contacts Stripe Support; after identity verification Stripe changes Required to Optional for repair. Accounts on the same domain and IdP switch without reauthentication, differing IdPs require it each time (raw lines 77-85). SAML revocation is picked up on the next SSO sign-in after session expiry, while Team removal or SCIM is the immediate route. Session length is fixed at 12 hours. Mobile apps and native IdP initiation are unsupported; IdP-originated launches use SP-initiated authentication. JIT creates users at first sign-in when needed and updates roles at next sign-in (raw lines 87-98). Off disables SSO and removes access for SAML-only users. For IdP migration, switch to Optional first and test on a test account if available (raw lines 121-125). There is no observed SSO success or support response time.",
+    "Q2": "https://docs.stripe.com/get-started/account/sso/troubleshooting — Use `source_required` in `wiki/stripe-index.md#Accounts and organizations`, linked from `wiki/sources/source-stripe-get-started-account-sso.md#Provisioning and removal` and `wiki/sources/source-stripe-get-started-account-orgs-sso.md#Domain and provider scope`. Preserve full-team versus individual recovery, identity verification, fixed session duration, delayed SAML removal, unsupported native IdP/mobile and mode-switch consequences (raw lines 77-98, raw lines 121-125). Keep IdP launch distinct from native IdP-initiated protocol. Tool/provider and role links are troubleshooting navigation, not evidence of a tested configuration (raw lines 13-20, raw line 104)."
+  }
+}

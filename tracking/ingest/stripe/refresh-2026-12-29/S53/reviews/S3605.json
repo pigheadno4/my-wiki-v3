@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S3605",
+    "stage": "source",
+    "raw_sha256": "8dfaf8d63b90f0c2068508657eaf8d5857f17fdca9eb8965bc8700d5a636f48a",
+    "result_sha256": "24887481f902084db632106fe69cdddbf150e3b3dd93e0056e75c684dac32961",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3605",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-keys-restricted-api-keys.md",
+    "canonical_url": "https://docs.stripe.com/keys/restricted-api-keys",
+    "raw_path": "raw/stripe-keys-restricted-api-keys-2026-12-29.md",
+    "raw_sha256": "8dfaf8d63b90f0c2068508657eaf8d5857f17fdca9eb8965bc8700d5a636f48a",
+    "concept": "stripe-api-keys",
+    "source_baseline": "610dce4eff189c4b099b2d821ea9707fa703dff9318ccc857cfef58ac610ac45",
+    "concept_baseline": "c7acaaffe095937fda9af8de1002dadf0e241d249d0c1ebbfd28cdbae7dba1d1"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3605",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Restricted API keys\"\ntype: source\ndate_ingested: 2026-12-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/keys/restricted-api-keys\"\nraw_files:\n  - \"stripe-keys-restricted-api-keys-2026-12-29.md\"\n  - \"stripe-keys-restricted-api-keys-2026-11-07.md\"\ntags: [stripe, api-keys]\n---\n\n## December 29, 2026 · Restricted API keys\n\nStripe’s December 29, 2026 guide directs users to **Create secret key** and then template or custom permissions to limit server-side access. Stripe calls restricted keys secret keys for new users, and choosing full access creates an unrestricted key.\n\n- Review inherited or template permissions. Only a zero-permission start defaults every resource to **None**. Complete two-factor verification and save the key immediately because you can’t retrieve it later. Isolate elevated-risk permissions in dedicated keys and prefer **Read** where possible. Some identity-data permissions require an IP allowlist and cannot share a key with other permissions.\n- Test in a sandbox, check request and application logs, then create a separate live key with matching permissions. A permission error might omit the missing permission. For Accounts v2, assign read or write access for each configuration used. Verify live operation and confirm the old key is unused in its logs before expiring it.\n\n> [!warning] Contradiction\n> This guide maps `POST` to **Write**. The earlier wiki comparison recorded `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices` in Stripe’s permissions reference. Check the exact endpoint before granting access.\n\nNovember 7, 2026 used **Create restricted key**, described an invalid request error that identified missing permissions and advised rotation or expiration after sandbox confidence, with up to 7 days of delayed expiration (lines 9, 35–45, 92, 104). December 29, 2026 uses **Create secret key**, clarifies permission defaults, describes permission errors that may omit details, adds Accounts v2 and elevated-risk guidance, and directs readers to verify live operation and old-key inactivity before expiration (lines 9–13, 39–50, 98–102, 114, 120–132). Both describe sandbox testing and a separate live key with matching permissions (November lines 53–59, 90, 94–100 and December lines 58–65, 96, 104–110).\n\nEvidence — [[raw/stripe-keys-restricted-api-keys-2026-12-29|Restricted API keys, December 29]] · December 29, 2026 lines 9–13, 37–50, 58–80, 88–114, 120–132, 171–173\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe’s November 7, 2026 guide explains how restricted API keys limit server-side access to selected Stripe resources. It recommends restricted keys over unrestricted secret keys, especially for AI agents, and describes how to migrate through sandbox testing before deploying a live key.\n\n## Key takeaways and detail locators\n\n- **What is a restricted API key?** Restricted keys begin with `rk_live_` or `rk_test_`. All Stripe APIs support them. A compromised key exposes only its assigned permissions, but Stripe advises protecting it as carefully as a secret key.\n- **Create a restricted API key** — The Dashboard offers preconfigured permissions or a start with no permissions. The guide lists **None** as the default for each resource, while duplicated keys inherit the original permissions. Connect users can also select permissions for connected-account access. Complete two-factor verification and save the key value immediately because it cannot be retrieved later.\n- **Migrate from a secret key to a restricted key** — Restricted keys replace secret keys in server code without changing how the key is supplied. The migration guide starts with a sandbox key that has no permissions.\n- **Review the secret key’s API usage** — Review code, third-party integrations and successful requests in the secret key’s logs. Map `GET` to **Read** and `POST` or `DELETE` to **Write**. Write access includes read access to the same resource.\n- **Review the restricted key’s request logs for errors and adjust permissions** — Test in staging with the sandbox key, inspect request and application logs, adjust permissions and repeat the tests. Insufficient permissions produce an invalid request error with a response message identifying the permissions to add.\n- **Start with broad permissions, then remove what you don’t need** — An alternative sandbox approach grants broad permissions for relevant categories, tests every component that uses Stripe APIs and removes excess permissions after reviewing usage.\n- **Create a live-mode restricted key** and **Configure your production environment to use the restricted key** — Create a separate live key with the tested sandbox permissions and configure production to use it.\n- **Retire the old secret key** — Once confident in sandbox testing, rotate or expire the old secret key in the Dashboard to prevent future use. Delayed expiration allows up to 7 days to revert to the old key.\n- **Use one restricted key per service or use case** — Stripe recommends a separate key with only the permissions each service needs to limit the impact of a compromise.\n\n> [!warning] Contradiction\n> This guide maps POST requests to Write when reviewing key usage. Check the exact method and path in [[source-stripe-keys-permissions-reference]]. It recommends `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices`.\n\n## Related\n\n- [[stripe]]\n- [[stripe-api-keys]]\n- [[source-stripe-api-authentication#API keys and workload identity]]\n\n## Raw Sources\n\n- [[raw/stripe-keys-restricted-api-keys-2026-12-29|December 29, 2026 · Restricted API keys]]\n\n- [[raw/stripe-keys-restricted-api-keys-2026-11-07|keys/restricted-api-keys · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Don’t choose the full-access option, which creates an unrestricted secret key.",
+        "location": "L44"
+      },
+      {
+        "text": "Assign the read or write permission for each configuration your integration uses.",
+        "location": "L102"
+      },
+      {
+        "text": "Verify that your live integration works with the new restricted key.",
+        "location": "L114"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3605-route",
+          "target_path": "wiki/concepts/stripe-api-keys.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-keys-restricted-api-keys#December 29, 2026 · Restricted API keys|Restricted API keys]] — Stripe’s December 2026 guide to creating restricted server-side API keys, reviewing elevated-risk permissions and retiring an unrestricted key after live verification.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-keys-restricted-api-keys-2026-12-29.md",
+    "raw_sha256": "8dfaf8d63b90f0c2068508657eaf8d5857f17fdca9eb8965bc8700d5a636f48a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3605",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The dated chapter, comparison, three exact quotes and reciprocal route agree with the supplied captures. The endpoint conflict is appropriately attributed to the earlier wiki comparison. The first standalone answer turns an optional Connect permission setting into an instruction for every Connect user. December 29 line 46 says users can also select permissions for connected-account access. The local checks reported no findings.",
+    "required_changes": [
+      "In the first standalone answer, replace “set connected-account access separately if using Connect” with “if using Connect, you can also select permissions for connected-account access” to preserve the optional setting."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3605-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:25:53+00:00",
+    "job": "S3605",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f4de078ef64ce514eb67dbb402d90199bb9a5498c070def67ac977514fd4b6f5",
+    "deadline": 165,
+    "bytes": 50071,
+    "thread_sha256": "a9d046f0e196dff7c0dc9f6c063d2ceca8771ef1f57aa2dd94b44faa29beb058",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20060,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 204,
+      "reasoning_output_tokens": 10
+    },
+    "end": "2026-12-29T13:26:14+00:00",
+    "elapsed": 21.349279958056286,
+    "answer": "44de901b02ebabc330a80a892d9c6c7918469b1457850f342b322d9686d2b5fe"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:25:53+00:00",
+    "job": "S3605",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f4de078ef64ce514eb67dbb402d90199bb9a5498c070def67ac977514fd4b6f5",
+    "deadline": 165,
+    "bytes": 50071,
+    "thread_sha256": "a9d046f0e196dff7c0dc9f6c063d2ceca8771ef1f57aa2dd94b44faa29beb058",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20060,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 204,
+      "reasoning_output_tokens": 10
+    },
+    "end": "2026-12-29T13:26:14+00:00",
+    "elapsed": 21.349279958056286,
+    "answer": "44de901b02ebabc330a80a892d9c6c7918469b1457850f342b322d9686d2b5fe"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 44,
+        "text": "Don’t choose the full-access option, which creates an unrestricted secret key."
+      },
+      {
+        "line": 102,
+        "text": "Assign the read or write permission for each configuration your integration uses."
+      },
+      {
+        "line": 114,
+        "text": "Verify that your live integration works with the new restricted key."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide directs users to **Create secret key** and then template or custom permissions to limit server-side access. Stripe calls restricted keys secret keys for new users, and choosing full access creates an unrestricted key.",
+    "details": "- Review inherited or template permissions. Only a zero-permission start defaults every resource to **None**. Complete two-factor verification and save the key immediately because you can’t retrieve it later. Isolate elevated-risk permissions in dedicated keys and prefer **Read** where possible. Some identity-data permissions require an IP allowlist and cannot share a key with other permissions.\n- Test in a sandbox, check request and application logs, then create a separate live key with matching permissions. A permission error might omit the missing permission. For Accounts v2, assign read or write access for each configuration used. Verify live operation and confirm the old key is unused in its logs before expiring it.\n\n> [!warning] Contradiction\n> This guide maps `POST` to **Write**. The earlier wiki comparison recorded `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices` in Stripe’s permissions reference. Check the exact endpoint before granting access.",
+    "change": "November 7, 2026 used **Create restricted key**, described an invalid request error that identified missing permissions and advised rotation or expiration after sandbox confidence, with up to 7 days of delayed expiration (lines 9, 35–45, 92, 104). December 29, 2026 uses **Create secret key**, clarifies permission defaults, describes permission errors that may omit details, adds Accounts v2 and elevated-risk guidance, and directs readers to verify live operation and old-key inactivity before expiration (lines 9–13, 39–50, 98–102, 114, 120–132). Both describe sandbox testing and a separate live key with matching permissions (November lines 53–59, 90, 94–100 and December lines 58–65, 96, 104–110).",
+    "locator": "December 29, 2026 lines 9–13, 37–50, 58–80, 88–114, 120–132, 171–173",
+    "caption": "Stripe’s December 2026 guide to creating restricted server-side API keys, reviewing elevated-risk permissions and retiring an unrestricted key after live verification.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s **Create secret key** flow and choose a template or custom permissions to limit a server-side key to the resources its service needs. Full access creates an unrestricted key. Review template or cloned permissions, set connected-account access separately if using Connect, complete two-factor verification and save the unrecoverable key value. Isolate elevated-risk access and check whether identity-data permissions require an IP allowlist and an exclusive key (December 29, 2026, lines 17–23, 39–50, 120–132, 171–173). For migration, start with custom permissions set to **None** in a sandbox, review existing calls, test and adjust access. Accounts v2 errors may omit the missing permission, so assign read or write access per configuration used. Deploy a separate live key with the tested permissions, verify live operation and check that the old key’s logs show no further use before expiring it (lines 58–74, 84–114).",
+      "On November 7, 2026, Stripe directed readers to **Create restricted key**, described insufficient access as an invalid request error naming missing permissions and advised rotating or expiring the old key after sandbox confidence, with an optional delay of up to 7 days (lines 9, 35–45, 92, 104). On December 29, 2026, Stripe explains the secret-key terminology for new users, directs readers to **Create secret key** with template or custom permissions, and limits the all-**None** default to a zero-permission start. It warns that permission errors may omit specifics, adds Accounts v2 configuration and elevated-risk guidance, and calls for live verification and old-key inactivity before expiration. The revised retirement step gives no delay window (lines 9–13, 39–50, 98–102, 114, 120–132). Both captures retain sandbox testing, a separate live key with matching permissions and least privilege per service (November lines 53–59, 90, 94–100, 147–149 and December lines 58–65, 96, 104–110, 171–173)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:25:07+00:00",
+    "job": "S3605",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5126ef1c98a4976e6cc2a83345450d1636cd4a9a34edea2415ee9f24c0f70a46",
+    "deadline": 165,
+    "bytes": 43099,
+    "thread_sha256": "2bd036e980c4e10034b6807056540584ce81046549a3cc1a8bd37b11ef37cd53",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18278,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1023,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:40+00:00",
+    "elapsed": 33.78337083407678,
+    "answer": "4ea1ab0c2e631330f06b5ff6b91f913ed28e7cf964e7da4e90fdf5845ae57358"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:25:07+00:00",
+    "job": "S3605",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5126ef1c98a4976e6cc2a83345450d1636cd4a9a34edea2415ee9f24c0f70a46",
+    "deadline": 165,
+    "bytes": 43099,
+    "thread_sha256": "2bd036e980c4e10034b6807056540584ce81046549a3cc1a8bd37b11ef37cd53",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18278,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1023,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:25:40+00:00",
+    "elapsed": 33.78337083407678,
+    "answer": "4ea1ab0c2e631330f06b5ff6b91f913ed28e7cf964e7da4e90fdf5845ae57358"
+  },
+  "source/2/checks.json": {
+    "job": "S3605",
+    "stage": "source",
+    "raw_sha256": "8dfaf8d63b90f0c2068508657eaf8d5857f17fdca9eb8965bc8700d5a636f48a",
+    "result_sha256": "24887481f902084db632106fe69cdddbf150e3b3dd93e0056e75c684dac32961",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3605",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-keys-restricted-api-keys.md",
+    "canonical_url": "https://docs.stripe.com/keys/restricted-api-keys",
+    "raw_path": "raw/stripe-keys-restricted-api-keys-2026-12-29.md",
+    "raw_sha256": "8dfaf8d63b90f0c2068508657eaf8d5857f17fdca9eb8965bc8700d5a636f48a",
+    "concept": "stripe-api-keys",
+    "source_baseline": "610dce4eff189c4b099b2d821ea9707fa703dff9318ccc857cfef58ac610ac45",
+    "concept_baseline": "c7acaaffe095937fda9af8de1002dadf0e241d249d0c1ebbfd28cdbae7dba1d1"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3605",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Restricted API keys\"\ntype: source\ndate_ingested: 2026-12-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/keys/restricted-api-keys\"\nraw_files:\n  - \"stripe-keys-restricted-api-keys-2026-12-29.md\"\n  - \"stripe-keys-restricted-api-keys-2026-11-07.md\"\ntags: [stripe, api-keys]\n---\n\n## December 29, 2026 · Restricted API keys\n\nStripe’s December 29, 2026 guide directs users to **Create secret key** and then template or custom permissions to limit server-side access. Stripe calls restricted keys secret keys for new users, and choosing full access creates an unrestricted key.\n\n- Review inherited or template permissions. Only a zero-permission start defaults every resource to **None**. Complete two-factor verification and save the key immediately because you can’t retrieve it later. Isolate elevated-risk permissions in dedicated keys and prefer **Read** where possible. Some identity-data permissions require an IP allowlist and cannot share a key with other permissions.\n- Test in a sandbox, check request and application logs, then create a separate live key with matching permissions. A permission error might omit the missing permission. For Accounts v2, assign read or write access for each configuration used. Verify live operation and confirm the old key is unused in its logs before expiring it.\n\n> [!warning] Contradiction\n> This guide maps `POST` to **Write**. The earlier wiki comparison recorded `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices` in Stripe’s permissions reference. Check the exact endpoint before granting access.\n\nNovember 7, 2026 used **Create restricted key**, described an invalid request error that identified missing permissions and advised rotation or expiration after sandbox confidence, with up to 7 days of delayed expiration (lines 9, 35–45, 92, 104). December 29, 2026 uses **Create secret key**, clarifies permission defaults, describes permission errors that may omit details, adds Accounts v2 and elevated-risk guidance, and directs readers to verify live operation and old-key inactivity before expiration (lines 9–13, 39–50, 98–102, 114, 120–132). Both describe sandbox testing and a separate live key with matching permissions (November lines 53–59, 90, 94–100 and December lines 58–65, 96, 104–110).\n\nEvidence — [[raw/stripe-keys-restricted-api-keys-2026-12-29|Restricted API keys, December 29]] · December 29, 2026 lines 9–13, 37–50, 58–80, 88–114, 120–132, 171–173\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe’s November 7, 2026 guide explains how restricted API keys limit server-side access to selected Stripe resources. It recommends restricted keys over unrestricted secret keys, especially for AI agents, and describes how to migrate through sandbox testing before deploying a live key.\n\n## Key takeaways and detail locators\n\n- **What is a restricted API key?** Restricted keys begin with `rk_live_` or `rk_test_`. All Stripe APIs support them. A compromised key exposes only its assigned permissions, but Stripe advises protecting it as carefully as a secret key.\n- **Create a restricted API key** — The Dashboard offers preconfigured permissions or a start with no permissions. The guide lists **None** as the default for each resource, while duplicated keys inherit the original permissions. Connect users can also select permissions for connected-account access. Complete two-factor verification and save the key value immediately because it cannot be retrieved later.\n- **Migrate from a secret key to a restricted key** — Restricted keys replace secret keys in server code without changing how the key is supplied. The migration guide starts with a sandbox key that has no permissions.\n- **Review the secret key’s API usage** — Review code, third-party integrations and successful requests in the secret key’s logs. Map `GET` to **Read** and `POST` or `DELETE` to **Write**. Write access includes read access to the same resource.\n- **Review the restricted key’s request logs for errors and adjust permissions** — Test in staging with the sandbox key, inspect request and application logs, adjust permissions and repeat the tests. Insufficient permissions produce an invalid request error with a response message identifying the permissions to add.\n- **Start with broad permissions, then remove what you don’t need** — An alternative sandbox approach grants broad permissions for relevant categories, tests every component that uses Stripe APIs and removes excess permissions after reviewing usage.\n- **Create a live-mode restricted key** and **Configure your production environment to use the restricted key** — Create a separate live key with the tested sandbox permissions and configure production to use it.\n- **Retire the old secret key** — Once confident in sandbox testing, rotate or expire the old secret key in the Dashboard to prevent future use. Delayed expiration allows up to 7 days to revert to the old key.\n- **Use one restricted key per service or use case** — Stripe recommends a separate key with only the permissions each service needs to limit the impact of a compromise.\n\n> [!warning] Contradiction\n> This guide maps POST requests to Write when reviewing key usage. Check the exact method and path in [[source-stripe-keys-permissions-reference]]. It recommends `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices`.\n\n## Related\n\n- [[stripe]]\n- [[stripe-api-keys]]\n- [[source-stripe-api-authentication#API keys and workload identity]]\n\n## Raw Sources\n\n- [[raw/stripe-keys-restricted-api-keys-2026-12-29|December 29, 2026 · Restricted API keys]]\n\n- [[raw/stripe-keys-restricted-api-keys-2026-11-07|keys/restricted-api-keys · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Don’t choose the full-access option, which creates an unrestricted secret key.",
+        "location": "L44"
+      },
+      {
+        "text": "Assign the read or write permission for each configuration your integration uses.",
+        "location": "L102"
+      },
+      {
+        "text": "Verify that your live integration works with the new restricted key.",
+        "location": "L114"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3605-route",
+          "target_path": "wiki/concepts/stripe-api-keys.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-keys-restricted-api-keys#December 29, 2026 · Restricted API keys|Restricted API keys]] — Stripe’s December 2026 guide to creating restricted server-side API keys, reviewing elevated-risk permissions and retiring an unrestricted key after live verification.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-keys-restricted-api-keys-2026-12-29.md",
+    "raw_sha256": "8dfaf8d63b90f0c2068508657eaf8d5857f17fdca9eb8965bc8700d5a636f48a",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3605",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and standalone answers. The current chapter accurately preserves permission defaults, elevated-risk restrictions, Accounts v2 error qualifications and the live verification and inactivity checks before expiration. The seven-day delay is correctly confined to November guidance. The endpoint conflict is attributed to the earlier wiki comparison. All three quotes match current lines 44, 102 and 114. The reciprocal route accurately identifies the guide and its dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3605-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:27:06+00:00",
+    "job": "S3605",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "dad6d7bdd3d014f0598480da5cc1e3c4ed2f751c49d5622be746eaa65224f497",
+    "deadline": 165,
+    "bytes": 50093,
+    "thread_sha256": "55072bb3c0f931a1ee8f13a54ac5805f04b846176e723b4c12af0447258a718b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20065,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 167,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:26+00:00",
+    "elapsed": 20.302102042129263,
+    "answer": "1252d3cca780cc1f7dd4240c42c03cf7bf72a477432c4d182a2f7dac34f81aa1"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:27:06+00:00",
+    "job": "S3605",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "dad6d7bdd3d014f0598480da5cc1e3c4ed2f751c49d5622be746eaa65224f497",
+    "deadline": 165,
+    "bytes": 50093,
+    "thread_sha256": "55072bb3c0f931a1ee8f13a54ac5805f04b846176e723b4c12af0447258a718b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20065,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 167,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:26+00:00",
+    "elapsed": 20.302102042129263,
+    "answer": "1252d3cca780cc1f7dd4240c42c03cf7bf72a477432c4d182a2f7dac34f81aa1"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 44,
+        "text": "Don’t choose the full-access option, which creates an unrestricted secret key."
+      },
+      {
+        "line": 102,
+        "text": "Assign the read or write permission for each configuration your integration uses."
+      },
+      {
+        "line": 114,
+        "text": "Verify that your live integration works with the new restricted key."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide directs users to **Create secret key** and then template or custom permissions to limit server-side access. Stripe calls restricted keys secret keys for new users, and choosing full access creates an unrestricted key.",
+    "details": "- Review inherited or template permissions. Only a zero-permission start defaults every resource to **None**. Complete two-factor verification and save the key immediately because you can’t retrieve it later. Isolate elevated-risk permissions in dedicated keys and prefer **Read** where possible. Some identity-data permissions require an IP allowlist and cannot share a key with other permissions.\n- Test in a sandbox, check request and application logs, then create a separate live key with matching permissions. A permission error might omit the missing permission. For Accounts v2, assign read or write access for each configuration used. Verify live operation and confirm the old key is unused in its logs before expiring it.\n\n> [!warning] Contradiction\n> This guide maps `POST` to **Write**. The earlier wiki comparison recorded `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices` in Stripe’s permissions reference. Check the exact endpoint before granting access.",
+    "change": "November 7, 2026 used **Create restricted key**, described an invalid request error that identified missing permissions and advised rotation or expiration after sandbox confidence, with up to 7 days of delayed expiration (lines 9, 35–45, 92, 104). December 29, 2026 uses **Create secret key**, clarifies permission defaults, describes permission errors that may omit details, adds Accounts v2 and elevated-risk guidance, and directs readers to verify live operation and old-key inactivity before expiration (lines 9–13, 39–50, 98–102, 114, 120–132). Both describe sandbox testing and a separate live key with matching permissions (November lines 53–59, 90, 94–100 and December lines 58–65, 96, 104–110).",
+    "locator": "December 29, 2026 lines 9–13, 37–50, 58–80, 88–114, 120–132, 171–173",
+    "caption": "Stripe’s December 2026 guide to creating restricted server-side API keys, reviewing elevated-risk permissions and retiring an unrestricted key after live verification.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s **Create secret key** flow and choose a template or custom permissions to limit a server-side key to the resources its service needs. Full access creates an unrestricted key. Review template or cloned permissions. If using Connect, you can also select permissions for connected-account access. Complete two-factor verification and save the unrecoverable key value. Isolate elevated-risk access and check whether identity-data permissions require an IP allowlist and an exclusive key (December 29, 2026, lines 17–23, 39–50, 120–132, 171–173). For migration, start with custom permissions set to **None** in a sandbox, review existing calls, test and adjust access. Accounts v2 errors may omit the missing permission, so assign read or write access per configuration used. Deploy a separate live key with the tested permissions, verify live operation and check that the old key’s logs show no further use before expiring it (lines 58–74, 84–114).",
+      "On November 7, 2026, Stripe directed readers to **Create restricted key**, described insufficient access as an invalid request error naming missing permissions and advised rotating or expiring the old key after sandbox confidence, with an optional delay of up to 7 days (lines 9, 35–45, 92, 104). On December 29, 2026, Stripe explains the secret-key terminology for new users, directs readers to **Create secret key** with template or custom permissions, and limits the all-**None** default to a zero-permission start. It warns that permission errors may omit specifics, adds Accounts v2 configuration and elevated-risk guidance, and calls for live verification and old-key inactivity before expiration. The revised retirement step gives no delay window (lines 9–13, 39–50, 98–102, 114, 120–132). Both captures retain sandbox testing, a separate live key with matching permissions and least privilege per service (November lines 53–59, 90, 94–100, 147–149 and December lines 58–65, 96, 104–110, 171–173)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:26:30+00:00",
+    "job": "S3605",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a7d03eef9cff35bd964fde61b9c8f21a1ff0d3f6503086349d66d96ea924bd5b",
+    "deadline": 165,
+    "bytes": 48889,
+    "thread_sha256": "c51b606e65cbcb15d1e7fc9e178c884671a5e9d2e7095c7edb19c52ed87288ff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19558,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1084,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:03+00:00",
+    "elapsed": 33.411870875163004,
+    "answer": "1a8962c38b260acb9f7b1ae317e5b9346dc8bc0c3f2340a54e4baaf093f179e3"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:26:30+00:00",
+    "job": "S3605",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a7d03eef9cff35bd964fde61b9c8f21a1ff0d3f6503086349d66d96ea924bd5b",
+    "deadline": 165,
+    "bytes": 48889,
+    "thread_sha256": "c51b606e65cbcb15d1e7fc9e178c884671a5e9d2e7095c7edb19c52ed87288ff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19558,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1084,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:27:03+00:00",
+    "elapsed": 33.411870875163004,
+    "answer": "1a8962c38b260acb9f7b1ae317e5b9346dc8bc0c3f2340a54e4baaf093f179e3"
+  },
+  "source/approved.json": {
+    "job": "S3605",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3605",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Restricted API keys\"\ntype: source\ndate_ingested: 2026-12-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/keys/restricted-api-keys\"\nraw_files:\n  - \"stripe-keys-restricted-api-keys-2026-12-29.md\"\n  - \"stripe-keys-restricted-api-keys-2026-11-07.md\"\ntags: [stripe, api-keys]\n---\n\n## December 29, 2026 · Restricted API keys\n\nStripe’s December 29, 2026 guide directs users to **Create secret key** and then template or custom permissions to limit server-side access. Stripe calls restricted keys secret keys for new users, and choosing full access creates an unrestricted key.\n\n- Review inherited or template permissions. Only a zero-permission start defaults every resource to **None**. Complete two-factor verification and save the key immediately because you can’t retrieve it later. Isolate elevated-risk permissions in dedicated keys and prefer **Read** where possible. Some identity-data permissions require an IP allowlist and cannot share a key with other permissions.\n- Test in a sandbox, check request and application logs, then create a separate live key with matching permissions. A permission error might omit the missing permission. For Accounts v2, assign read or write access for each configuration used. Verify live operation and confirm the old key is unused in its logs before expiring it.\n\n> [!warning] Contradiction\n> This guide maps `POST` to **Write**. The earlier wiki comparison recorded `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices` in Stripe’s permissions reference. Check the exact endpoint before granting access.\n\nNovember 7, 2026 used **Create restricted key**, described an invalid request error that identified missing permissions and advised rotation or expiration after sandbox confidence, with up to 7 days of delayed expiration (lines 9, 35–45, 92, 104). December 29, 2026 uses **Create secret key**, clarifies permission defaults, describes permission errors that may omit details, adds Accounts v2 and elevated-risk guidance, and directs readers to verify live operation and old-key inactivity before expiration (lines 9–13, 39–50, 98–102, 114, 120–132). Both describe sandbox testing and a separate live key with matching permissions (November lines 53–59, 90, 94–100 and December lines 58–65, 96, 104–110).\n\nEvidence — [[raw/stripe-keys-restricted-api-keys-2026-12-29|Restricted API keys, December 29]] · December 29, 2026 lines 9–13, 37–50, 58–80, 88–114, 120–132, 171–173\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe’s November 7, 2026 guide explains how restricted API keys limit server-side access to selected Stripe resources. It recommends restricted keys over unrestricted secret keys, especially for AI agents, and describes how to migrate through sandbox testing before deploying a live key.\n\n## Key takeaways and detail locators\n\n- **What is a restricted API key?** Restricted keys begin with `rk_live_` or `rk_test_`. All Stripe APIs support them. A compromised key exposes only its assigned permissions, but Stripe advises protecting it as carefully as a secret key.\n- **Create a restricted API key** — The Dashboard offers preconfigured permissions or a start with no permissions. The guide lists **None** as the default for each resource, while duplicated keys inherit the original permissions. Connect users can also select permissions for connected-account access. Complete two-factor verification and save the key value immediately because it cannot be retrieved later.\n- **Migrate from a secret key to a restricted key** — Restricted keys replace secret keys in server code without changing how the key is supplied. The migration guide starts with a sandbox key that has no permissions.\n- **Review the secret key’s API usage** — Review code, third-party integrations and successful requests in the secret key’s logs. Map `GET` to **Read** and `POST` or `DELETE` to **Write**. Write access includes read access to the same resource.\n- **Review the restricted key’s request logs for errors and adjust permissions** — Test in staging with the sandbox key, inspect request and application logs, adjust permissions and repeat the tests. Insufficient permissions produce an invalid request error with a response message identifying the permissions to add.\n- **Start with broad permissions, then remove what you don’t need** — An alternative sandbox approach grants broad permissions for relevant categories, tests every component that uses Stripe APIs and removes excess permissions after reviewing usage.\n- **Create a live-mode restricted key** and **Configure your production environment to use the restricted key** — Create a separate live key with the tested sandbox permissions and configure production to use it.\n- **Retire the old secret key** — Once confident in sandbox testing, rotate or expire the old secret key in the Dashboard to prevent future use. Delayed expiration allows up to 7 days to revert to the old key.\n- **Use one restricted key per service or use case** — Stripe recommends a separate key with only the permissions each service needs to limit the impact of a compromise.\n\n> [!warning] Contradiction\n> This guide maps POST requests to Write when reviewing key usage. Check the exact method and path in [[source-stripe-keys-permissions-reference]]. It recommends `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices`.\n\n## Related\n\n- [[stripe]]\n- [[stripe-api-keys]]\n- [[source-stripe-api-authentication#API keys and workload identity]]\n\n## Raw Sources\n\n- [[raw/stripe-keys-restricted-api-keys-2026-12-29|December 29, 2026 · Restricted API keys]]\n\n- [[raw/stripe-keys-restricted-api-keys-2026-11-07|keys/restricted-api-keys · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Don’t choose the full-access option, which creates an unrestricted secret key.",
+          "location": "L44"
+        },
+        {
+          "text": "Assign the read or write permission for each configuration your integration uses.",
+          "location": "L102"
+        },
+        {
+          "text": "Verify that your live integration works with the new restricted key.",
+          "location": "L114"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3605-route",
+            "target_path": "wiki/concepts/stripe-api-keys.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-keys-restricted-api-keys#December 29, 2026 · Restricted API keys|Restricted API keys]] — Stripe’s December 2026 guide to creating restricted server-side API keys, reviewing elevated-risk permissions and retiring an unrestricted key after live verification.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-keys-restricted-api-keys-2026-12-29.md",
+      "raw_sha256": "8dfaf8d63b90f0c2068508657eaf8d5857f17fdca9eb8965bc8700d5a636f48a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 44,
+          "text": "Don’t choose the full-access option, which creates an unrestricted secret key."
+        },
+        {
+          "line": 102,
+          "text": "Assign the read or write permission for each configuration your integration uses."
+        },
+        {
+          "line": 114,
+          "text": "Verify that your live integration works with the new restricted key."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 guide directs users to **Create secret key** and then template or custom permissions to limit server-side access. Stripe calls restricted keys secret keys for new users, and choosing full access creates an unrestricted key.",
+      "details": "- Review inherited or template permissions. Only a zero-permission start defaults every resource to **None**. Complete two-factor verification and save the key immediately because you can’t retrieve it later. Isolate elevated-risk permissions in dedicated keys and prefer **Read** where possible. Some identity-data permissions require an IP allowlist and cannot share a key with other permissions.\n- Test in a sandbox, check request and application logs, then create a separate live key with matching permissions. A permission error might omit the missing permission. For Accounts v2, assign read or write access for each configuration used. Verify live operation and confirm the old key is unused in its logs before expiring it.\n\n> [!warning] Contradiction\n> This guide maps `POST` to **Write**. The earlier wiki comparison recorded `invoice_read` for `POST /v1/invoices/create_preview` and `invoice_write` for `POST /v1/invoices` in Stripe’s permissions reference. Check the exact endpoint before granting access.",
+      "change": "November 7, 2026 used **Create restricted key**, described an invalid request error that identified missing permissions and advised rotation or expiration after sandbox confidence, with up to 7 days of delayed expiration (lines 9, 35–45, 92, 104). December 29, 2026 uses **Create secret key**, clarifies permission defaults, describes permission errors that may omit details, adds Accounts v2 and elevated-risk guidance, and directs readers to verify live operation and old-key inactivity before expiration (lines 9–13, 39–50, 98–102, 114, 120–132). Both describe sandbox testing and a separate live key with matching permissions (November lines 53–59, 90, 94–100 and December lines 58–65, 96, 104–110).",
+      "locator": "December 29, 2026 lines 9–13, 37–50, 58–80, 88–114, 120–132, 171–173",
+      "caption": "Stripe’s December 2026 guide to creating restricted server-side API keys, reviewing elevated-risk permissions and retiring an unrestricted key after live verification.",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s **Create secret key** flow and choose a template or custom permissions to limit a server-side key to the resources its service needs. Full access creates an unrestricted key. Review template or cloned permissions. If using Connect, you can also select permissions for connected-account access. Complete two-factor verification and save the unrecoverable key value. Isolate elevated-risk access and check whether identity-data permissions require an IP allowlist and an exclusive key (December 29, 2026, lines 17–23, 39–50, 120–132, 171–173). For migration, start with custom permissions set to **None** in a sandbox, review existing calls, test and adjust access. Accounts v2 errors may omit the missing permission, so assign read or write access per configuration used. Deploy a separate live key with the tested permissions, verify live operation and check that the old key’s logs show no further use before expiring it (lines 58–74, 84–114).",
+        "On November 7, 2026, Stripe directed readers to **Create restricted key**, described insufficient access as an invalid request error naming missing permissions and advised rotating or expiring the old key after sandbox confidence, with an optional delay of up to 7 days (lines 9, 35–45, 92, 104). On December 29, 2026, Stripe explains the secret-key terminology for new users, directs readers to **Create secret key** with template or custom permissions, and limits the all-**None** default to a zero-permission start. It warns that permission errors may omit specifics, adds Accounts v2 configuration and elevated-risk guidance, and calls for live verification and old-key inactivity before expiration. The revised retirement step gives no delay window (lines 9–13, 39–50, 98–102, 114, 120–132). Both captures retain sandbox testing, a separate live key with matching permissions and least privilege per service (November lines 53–59, 90, 94–100, 147–149 and December lines 58–65, 96, 104–110, 171–173)."
+      ]
+    },
+    "review": {
+      "job_id": "S3605",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and standalone answers. The current chapter accurately preserves permission defaults, elevated-risk restrictions, Accounts v2 error qualifications and the live verification and inactivity checks before expiration. The seven-day delay is correctly confined to November guidance. The endpoint conflict is attributed to the earlier wiki comparison. All three quotes match current lines 44, 102 and 114. The reciprocal route accurately identifies the guide and its dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3605-route"
+      ]
+    },
+    "review_sha256": "1252d3cca780cc1f7dd4240c42c03cf7bf72a477432c4d182a2f7dac34f81aa1",
+    "worker_sha256": "1a8962c38b260acb9f7b1ae317e5b9346dc8bc0c3f2340a54e4baaf093f179e3",
+    "baseline": "610dce4eff189c4b099b2d821ea9707fa703dff9318ccc857cfef58ac610ac45"
+  }
+}

@@ -30,6 +30,10 @@ The three May variant sections give test IBANs and PaymentMethod tokens under 19
 
 The optional `payment_method_options.sepa_debit.mandate_options.reference_prefix` has a maximum of 12 characters and must start with a digit or uppercase letter. It allows uppercase letters, digits, spaces and `.`, `/`, `&`, `-`, `_`, and cannot start with `STRIPE`. Include any desired delimiter. Stripe trims trailing spaces to at most one and produces a unique 24-character reference. The May guide illustrates PaymentIntent, SetupIntent and Checkout Session payment and setup modes.
 
+- [[raw/stripe-changelog-acacia-2024-11-20-checkout-sessions-sepa-debit-bacs-debit-mandate-options-2026-11-07]] — 2024-11-20.acacia reference. Checkout Session SEPA and Bacs mandate-option changes.
+
+- [[raw/stripe-changelog-acacia-2024-12-18-mandate-reference-prefix-2026-11-07]] — 2024-12-18.acacia reference. Versioned SEPA Direct Debit and Bacs Direct Debit mandate reference prefixes.
+
 ## Detail locators
 
 | Topic | May raw lines |

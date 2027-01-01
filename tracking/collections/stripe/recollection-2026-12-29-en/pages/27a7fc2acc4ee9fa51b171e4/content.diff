@@ -1,0 +1,55 @@
+--- raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-11-07.md
++++ raw/stripe-js-payment-intents-confirm-customer-balance-payment-2026-12-29.md
+@@ -11,7 +11,7 @@
+ 
+ The confirmation attempt will finish in one of the following result states:
+ 1. If the customer balance is greater than or equal to the amount, the PaymentIntent response will have a `status` of `succeeded`. The `funding_type` will be ignored.
+-2. If the customer balance is less than the amount, and you do not set the `funding_type`, the PaymentIntent response will have a `status` of `requires_payment_method`.
++2. If the customer balance is less than the amount, and you do not set the `funding_type`, the confirmation fails with an error whose `decline_code` is `payment_intent_customer_balance_insufficient_funds`. The PaymentIntent in `error.payment_intent` has a `status` of `requires_payment_method`.
+ 3. If the customer balance is less than the amount, and you set the `funding_type`, the PaymentIntent response will have a `status` of `requires_action`. The `paymentIntent.next_action.display_bank_transfer_instructions` hash will contain bank transfer details for funding the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md).
+ 
+ > Note that `stripe.confirmCustomerBalancePayment` may take several seconds to complete.
+@@ -48,24 +48,26 @@
+ 
+ - `payment_method_options`
+   Additional payment-specific configuration options.
+-    - `funding_type`
+-      The funding method type to be used when there are not enough funds in the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md). Permitted values include: `bank_transfer`.
+-    - `bank_transfer`
+-      The customer's chosen bank transfer method.
+-      - `type`
+-        The list of bank transfer types allowed to use for funding. Permitted values include: `us_bank_account`, `eu_bank_account`, `id_bank_account`, `gb_bank_account`, `jp_bank_account`, or `mx_bank_account`.
+-      - `eu_bank_account`
+-        Details for the customer's EU bank account transfer.
+-Required if the type is `eu_bank_account`.
+-        - `country`
+-          The desired country code of the bank account information. Permitted values include: `DE`, `ES`, `FR`, `IE`, `NL`.
+-      - `id_bank_account`
+-        Details for the customer's Indonesian bank account transfer.
++    - `customer_balance`
++      Configuration for the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md) payment method.
++      - `funding_type`
++        The funding method type to be used when there are not enough funds in the [Customer Balance](https://docs.stripe.com/payments/customer-balance.md). Permitted values include: `bank_transfer`.
++      - `bank_transfer`
++        The customer's chosen bank transfer method.
++        - `type`
++          The list of bank transfer types allowed to use for funding. Permitted values include: `us_bank_transfer`, `eu_bank_transfer`, `gb_bank_transfer`, `jp_bank_transfer`, or `mx_bank_transfer`.
++        - `eu_bank_transfer`
++          Details for the customer's EU bank account transfer.
++Required if the type is `eu_bank_transfer`.
++          - `country`
++            The desired country code of the bank account information. Permitted values include: `DE`, `ES`, `FR`, `IE`, `NL`.
++        - `id_bank_account`
++          Details for the customer's Indonesian bank account transfer.
+ Required if the type is `id_bank_account`.
+-        - `bank`
+-          Bank where the account is held. One of `bca`, `bni`.
+-      - `requested_address_types`
+-        List of address types that should be returned in the financial_addresses response. If not specified, all valid types will be returned. Permitted values include: `aba`, `swift`, `sort_code`, `zengin`, `iban`, `spei`, `id_bban`, or `sepa`.
++          - `bank`
++            Bank where the account is held. One of `bca`, `bni`.
++        - `requested_address_types`
++          List of address types that should be returned in the financial_addresses response. If not specified, all valid types will be returned. Permitted values include: `aba`, `swift`, `sort_code`, `zengin`, `iban`, `spei`, `id_bban`, or `sepa`.
+ 
+ ### Example
+ 

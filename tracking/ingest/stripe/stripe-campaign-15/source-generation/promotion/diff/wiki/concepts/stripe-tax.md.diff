@@ -1,0 +1,46 @@
+--- wiki/concepts/stripe-tax.md
++++ wiki/concepts/stripe-tax.md
+@@ -64,6 +64,15 @@
+ - [[source-stripe-api-tax-settings]] — Tax Settings API family, independent operation map and event context.
+ 
+ - [[source-stripe-api-tax-settings-update]] — Update Tax Settings and consult the separately documented Checkout defaults.
++
++- [[source-stripe-api-tax-codes-list|November 2026 List Tax Codes API]] — pagination and code-specific performance location examples.
++- [[source-stripe-api-tax-codes-object|November 2026 Tax Code object]] — classification fields and the nullable location requirements object.
++
++- [[source-stripe-api-tax-ids]] — Tax IDs API family. Billing Customer Tax IDs covers verification and owner-specific examples separately.
++
++- [[raw/stripe-api-tax-codes-retrieve-2026-11-07]] — Retrieve a Tax Code by ID. The With requirements response is an example.
++
++- [[raw/stripe-api-tax-codes-2026-11-07]] — Tax Codes family and List, Retrieve, and object lookups.
+ 
+ ## Metronome invoice integration
+ 
+@@ -151,11 +160,17 @@
+ Use `stripe.taxRates.create()` when you need hard-coded rates instead of automatic calculation. **Stripe Tax is recommended** for most integrations.
+ 
+ - **TaxRate object**: `display_name`, `inclusive`, `percentage` (required); `country`, `state`, `jurisdiction` (optional); `percentage`/`country`/`state` are **immutable** — archive + create new to change
++
++  The April 2026 Checkout guide calls `percentage`, `country`, and `state` immutable. The November Update reference lists optional `country` and `state`, omits `percentage`, and illustrates only changing `active`. Country and state mutability remains unresolved. See [[source-stripe-checkout-manual-tax-rates#November 2026 Update Tax Rate API|the dated authorities and archive effects]].
++
+ - **Fixed rates**: `line_items.tax_rates` (payment) or `subscription_data.default_tax_rates` (subscription)
+ - **Dynamic rates**: `line_items.dynamic_tax_rates` — Stripe matches customer shipping/billing address to rate; 30 supported countries (EU + AU + US); billing address auto-collected
+ - `tax_rates` and `dynamic_tax_rates` are **mutually exclusive** per line item
+ - Apple Pay + Google Pay disabled with dynamic rates unless `shipping_address_collection` is set
+ - **Tax reporting**: Dashboard exports; payment mode needs 2 exports (line item + totals); subscription mode uses Stripe Billing exports
++
++- [[source-stripe-checkout-manual-tax-rates#November 2026 Create Tax Rate API]] — required creation fields, invoice-visible jurisdiction label, and inactive-rate scope.
++- [[source-stripe-api-tax-rates-object|November 2026 Tax Rate object]] — automatic tax rate fields, manual jurisdiction scope, and archived-rate behavior.
+ 
+ ## Sources
+ 
+@@ -185,3 +200,9 @@
+ - [[source-stripe-api-tax-settings]] — Tax Settings API family and the `tax.settings.updated` event trigger.
+ - [[source-stripe-api-tax-settings-object]] — Tax Settings object, calculation readiness and `status_details`.
+ - [[source-stripe-api-tax-settings-update]] — Tax Settings Update API, parameter editability and returned status validation.
++
++- [[source-stripe-api-tax-ids|November 2026 Tax IDs API family]] — Customer-nested and top-level operations, Customer event names, and document display scope.
++- [[source-stripe-billing-customer-tax-ids#November 2026 Create Tax ID API]] — required inputs and the top-level create endpoint’s owner default.
++- [[source-stripe-billing-customer-tax-ids#November 2026 Delete Customer Tax ID API]] — Customer-nested deletion, missing-object error, and the example’s ownership gap.
++- [[source-stripe-billing-customer-tax-ids#November 2026 Tax ID Object]] — owner, Customer and Account fields, and nullable verification.
++- [[source-stripe-billing-customer-tax-ids#November 2026 Retrieve Tax ID API]] — top-level lookup by Tax ID and the account and Customer scope.

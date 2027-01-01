@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3244",
+    "stage": "source",
+    "raw_sha256": "d182dc517c04dc6c331bffbd1e6dc357be38c401b44611ecaf83d632583d8a85",
+    "result_sha256": "05413f7e0d675241555b9e18830f79d1a637e0c54c429aa6bd4606ad84709462",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3244",
+    "receipt": "03bbd8965b74dfa7868b6f31499d12511788da6a8743f862c9ab6ab3d791eb46",
+    "cues": "c370f4b6efc78074b230fa536b280b3171133153c130c6d526dfb270cb5ba7d7",
+    "findings": [],
+    "seconds": 0.002045624889433384
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "a2e042fb699fb527c800e92403d1d2353ef18a2005c3f0c84e6aa62fee9a2fa5",
+    "initial": {
+      "attempt": 1,
+      "job": "S3244",
+      "receipt": "03bbd8965b74dfa7868b6f31499d12511788da6a8743f862c9ab6ab3d791eb46",
+      "cues": "c370f4b6efc78074b230fa536b280b3171133153c130c6d526dfb270cb5ba7d7",
+      "findings": [],
+      "seconds": 0.002310416894033551
+    },
+    "clock": 1820861.966602333
+  },
+  "source/1/input.json": {
+    "job_id": "S3244",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-controls-real-time-authorizations-quickstart.md",
+    "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authorizations/quickstart",
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29.md",
+    "raw_sha256": "d182dc517c04dc6c331bffbd1e6dc357be38c401b44611ecaf83d632583d8a85",
+    "concept": "stripe-issuing",
+    "source_baseline": "ead607bd56e59519115b6ae3d7605539635a80ba448bb300fbb321452f973e3f",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3244",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Real-time authorizations quickstart\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations/quickstart\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-quickstart-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, stripe-cli]\n---\n\n## December 29, 2026 · Set up and manage real-time authorizations\n\nConfigure a synchronous webhook in Stripe Issuing settings to approve or decline purchase authorization requests. If Stripe receives no decision within 2 seconds, it automatically approves or declines the Authorization according to your timeout settings.\n\n- Filter the Event body for `issuing_authorization.request`. To return a decision in the response body, set `Content-Type` to `application/json`. The examples return a Boolean `approved` and show `Stripe-Version` set to `2022-08-01`.\n- For local sandbox forwarding, use Stripe CLI v1.51.0 or later with `stripe listen --all-snapshot --forward-to localhost:4242/webhook` or `/webhook.php` for PHP. Verify the raw body with `Stripe-Signature` and the signing secret from `stripe listen` for local forwarding or Workbench for the configured endpoint. The Node capture interleaves raw and parsed handlers. A parsed body can break verification.\n\nNovember 7, 2026 showed `stripe listen --forward-to` without a stated CLI minimum. December 29, 2026 specifies CLI v1.51.0 or later and adds `--all-snapshot` to both forwarding examples. The mocked trigger and synchronous JSON response and timeout instructions remain unchanged (November lines 241–261, 333–363, December lines 257–277, 349–381). December aligns the approval examples on `pending_request.amount <= 1000`, which Node already used in November. This is sample business logic (November lines 444, 494, 599, 646, 689, 743, 801, December lines 463, 513, 618, 665, 708, 761, 819).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29|Set up and manage real-time authorizations, December 29]] · Configure your endpoint through Respond to the request, lines 257–277. Local testing and signature verification, lines 349–413. Ruby and Node handlers, lines 447–519. Other decision examples, lines 616–623, 663–666, 704–714, 752–769, 815–824.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] quickstart builds a synchronous webhook for real-time Issuing authorization decisions. Configure the endpoint in Issuing settings, read the Event data, and filter for `issuing_authorization.request`. The guide describes a JSON decision body with Boolean `approved` and says to send `Content-Type: application/json`. After two seconds without a decision, Stripe applies the configured timeout settings. See [[stripe-issuing#Authorizations and transactions]], the [[source-stripe-issuing-controls-real-time-authorizations|full response and fallback guide]], and [[source-stripe-api-events-types#Selection and preview scope|explicit event selection]] (quickstart raw lines 241–261 and 442–448).\n\n## Local forwarding and signed events\n\n- Run the sample server locally and forward sandbox events with the Stripe CLI. The examples target port 4242 at `/webhook`, or `/webhook.php` for PHP. The test command `stripe trigger issuing_authorization.request` simulates a request with a mocked Event. See [[source-stripe-cli-reference#Webhook commands|general CLI webhook commands]] for separate command semantics (quickstart raw lines 263–363).\n- Verify the unchanged raw request body with the `Stripe-Signature` header and the endpoint’s unique signing secret. Workbench supplies the configured endpoint secret. For local CLI forwarding, `stripe listen` supplies the local signing secret. The guide lists a wrong header, mismatched secret, and parsed body instead of raw bytes as common verification errors (raw lines 369–395).\n- The archived Node sample interleaves `express.raw` and `express.json` handler variants. The verification guidance above specifically requires the raw body. The direct-response guide describes sending the Stripe-specific decision after verification and gives the complete response contract (quickstart raw lines 379–391, 466–500).\n\n## Example scope\n\nThe language examples illustrate HTTP 200, a JSON approval decision, and a `2022-08-01` response header. The Node example uses `pending_request.amount`, and other examples compare the top-level `amount`, with differing comparisons and thresholds. The [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization object]] and the full response guide describe the pending-request field separately. The [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing authorization JSON response|March 2025 Basil changelog]] covers versioned JSON negotiation. The quickstart finishes with separate production deployment and CLI navigation (quickstart raw lines 442–500, 597–604, 644–647, 685–695, 734–750, and 797–815).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29|December 29, 2026 · Set up and manage real-time authorizations]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "The `issuing_authorization.request` webhook is synchronous, which enables you to approve or decline authorization requests in real time.",
+        "location": "L275"
+      },
+      {
+        "text": "If Stripe doesn’t receive your approve or decline response or request within 2 seconds, the `Authorization` is automatically approved or declined based on your timeout settings.",
+        "location": "L277"
+      },
+      {
+        "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.",
+        "location": "L357"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3244-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations-quickstart#December 29, 2026 · Set up and manage real-time authorizations|Set up and manage real-time authorizations]] — December 2026 Stripe Issuing quickstart for answering synchronous authorization requests within 2 seconds and testing sandbox forwarding with Stripe CLI v1.51.0 or later.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29.md",
+    "raw_sha256": "d182dc517c04dc6c331bffbd1e6dc357be38c401b44611ecaf83d632583d8a85",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3244",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at line 175 remains accurate for its dated scope. Both captures support the synchronous decision, conditional JSON header and two-second timeout fallback. The source and both standalone answers correctly distinguish December’s CLI minimum and forwarding examples from unchanged authorization requirements. The comparison accurately identifies the earlier amount fields, thresholds and December pending-request checks as sample logic. The signature guidance preserves the raw-body requirement despite the interleaved Node handlers. All three quotes match current lines 275, 277 and 357 and support the reciprocal caption. The proposed route resolves to the dated chapter. Independent review found no material grounding issues or outstanding local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3244-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:15:25+00:00",
+    "job": "S3244",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "65397918731baee9055dd9d7309c0c69b4d6b1aa9d991a9bf55426549384c840",
+    "deadline": 165,
+    "bytes": 87544,
+    "thread_sha256": "c470246ae0f59b896eb5bd6e268617a9b7dc6e2d9b4596847917094963028dd9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29659,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 205,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:41+00:00",
+    "elapsed": 16.135997083969414,
+    "answer": "f081f8122d5164aa291d9f31066c63810487b0a2d9f5fded742d51d962d91622"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:15:25+00:00",
+    "job": "S3244",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "65397918731baee9055dd9d7309c0c69b4d6b1aa9d991a9bf55426549384c840",
+    "deadline": 165,
+    "bytes": 87544,
+    "thread_sha256": "c470246ae0f59b896eb5bd6e268617a9b7dc6e2d9b4596847917094963028dd9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29659,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 205,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:41+00:00",
+    "elapsed": 16.135997083969414,
+    "answer": "f081f8122d5164aa291d9f31066c63810487b0a2d9f5fded742d51d962d91622"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3244",
+    "attempt": 1,
+    "at": "2026-12-30T11:15:41+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "fff2b76ad9b833302861d6060931bab2e7be00e60077893fc867591c9d16bba0",
+    "review": "f081f8122d5164aa291d9f31066c63810487b0a2d9f5fded742d51d962d91622",
+    "reason": "Topic clear. The existing November route at line 175 remains accurate for its dated scope. Both captures support the synchronous decision, conditional JSON header and two-second timeout fallback. The source and both standalone answers correctly distinguish December’s CLI minimum and forwarding examples from unchanged authorization requirements. The comparison accurately identifies the earlier amount fields, thresholds and December pending-request checks as sample logic. The signature guidance preserves the raw-body requirement despite the interleaved Node handlers. All three quotes match current lines 275, 277 and 357 and support the reciprocal caption. The proposed route resolves to the dated chapter. Independent review found no material grounding issues or outstanding local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 275,
+        "text": "The `issuing_authorization.request` webhook is synchronous, which enables you to approve or decline authorization requests in real time."
+      },
+      {
+        "line": 277,
+        "text": "If Stripe doesn’t receive your approve or decline response or request within 2 seconds, the `Authorization` is automatically approved or declined based on your timeout settings."
+      },
+      {
+        "line": 357,
+        "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later."
+      }
+    ],
+    "summary": "Configure a synchronous webhook in Stripe Issuing settings to approve or decline purchase authorization requests. If Stripe receives no decision within 2 seconds, it automatically approves or declines the Authorization according to your timeout settings.",
+    "details": "- Filter the Event body for `issuing_authorization.request`. To return a decision in the response body, set `Content-Type` to `application/json`. The examples return a Boolean `approved` and show `Stripe-Version` set to `2022-08-01`.\n- For local sandbox forwarding, use Stripe CLI v1.51.0 or later with `stripe listen --all-snapshot --forward-to localhost:4242/webhook` or `/webhook.php` for PHP. Verify the raw body with `Stripe-Signature` and the signing secret from `stripe listen` for local forwarding or Workbench for the configured endpoint. The Node capture interleaves raw and parsed handlers. A parsed body can break verification.",
+    "change": "November 7, 2026 showed `stripe listen --forward-to` without a stated CLI minimum. December 29, 2026 specifies CLI v1.51.0 or later and adds `--all-snapshot` to both forwarding examples. The mocked trigger and synchronous JSON response and timeout instructions remain unchanged (November lines 241–261, 333–363, December lines 257–277, 349–381). December aligns the approval examples on `pending_request.amount <= 1000`, which Node already used in November. This is sample business logic (November lines 444, 494, 599, 646, 689, 743, 801, December lines 463, 513, 618, 665, 708, 761, 819).",
+    "locator": "Configure your endpoint through Respond to the request, lines 257–277. Local testing and signature verification, lines 349–413. Ruby and Node handlers, lines 447–519. Other decision examples, lines 616–623, 663–666, 704–714, 752–769, 815–824.",
+    "caption": "December 2026 Stripe Issuing quickstart for answering synchronous authorization requests within 2 seconds and testing sandbox forwarding with Stripe CLI v1.51.0 or later.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 quickstart, you configure a synchronous webhook in Issuing settings. Stripe sends a purchase authorization request as an Event with the related resource under `data`. Your server filters for `issuing_authorization.request` and applies your approval logic. To return the decision in the response body, specify `Content-Type` as `application/json`. The examples send Boolean `approved` and use `pending_request.amount <= 1000` as an illustrative rule. If Stripe receives no decision within 2 seconds, it automatically approves or declines the Authorization according to your timeout settings (lines 257–277, 461–468, 511–518). For local sandbox testing, Stripe CLI v1.51.0 or later forwards events with `--all-snapshot`. The trigger sends a mocked Event. For signature verification, use the raw body, `Stripe-Signature` and the matching endpoint secret from `stripe listen` locally or Workbench for the configured endpoint (lines 281–283, 349–381, 387–413).",
+      "On November 7, 2026, the sandbox forwarding commands used `stripe listen --forward-to` without a stated minimum version. On December 29, 2026, the guide requires Stripe CLI v1.51.0 or later for that workflow and adds `--all-snapshot` for both `/webhook` and `/webhook.php`. The trigger still sends a mocked Event (November lines 333–363, December lines 349–381). Both captures tell your server to filter for `issuing_authorization.request` and set `Content-Type` to `application/json` for a decision in the synchronous response body. Stripe still applies your timeout settings to approve or decline if it receives no decision within 2 seconds (November lines 241–261, December lines 257–277). In November, Ruby and Python tested top-level `amount <= 1000`, PHP, .NET and Java used `amount < 1000`, and Go used `amount < 10000`. December switches these examples to `pending_request.amount <= 1000`, matching Node on both dates. The .NET, Go and Java examples also check that the pending request exists. These are example decisions, not a required approval threshold (November lines 255, 444, 494, 599, 646, 689, 743, 801, December lines 271, 463, 513, 618, 665, 708, 761, 819)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:14:50+00:00",
+    "job": "S3244",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cec9472c13614a534c3036b38b238599be9eb13742a6e44cd0ba2a3bbf801562",
+    "deadline": 165,
+    "bytes": 79394,
+    "thread_sha256": "363ed84e8599f10aff41dc623c3f9974366b462c29cc98489943fe29eead6246",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27601,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1104,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:21+00:00",
+    "elapsed": 30.376396959181875,
+    "answer": "a2e042fb699fb527c800e92403d1d2353ef18a2005c3f0c84e6aa62fee9a2fa5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:14:50+00:00",
+    "job": "S3244",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cec9472c13614a534c3036b38b238599be9eb13742a6e44cd0ba2a3bbf801562",
+    "deadline": 165,
+    "bytes": 79394,
+    "thread_sha256": "363ed84e8599f10aff41dc623c3f9974366b462c29cc98489943fe29eead6246",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27601,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1104,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:21+00:00",
+    "elapsed": 30.376396959181875,
+    "answer": "a2e042fb699fb527c800e92403d1d2353ef18a2005c3f0c84e6aa62fee9a2fa5"
+  },
+  "source/approved.json": {
+    "job": "S3244",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3244",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Real-time authorizations quickstart\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations/quickstart\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-quickstart-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, stripe-cli]\n---\n\n## December 29, 2026 · Set up and manage real-time authorizations\n\nConfigure a synchronous webhook in Stripe Issuing settings to approve or decline purchase authorization requests. If Stripe receives no decision within 2 seconds, it automatically approves or declines the Authorization according to your timeout settings.\n\n- Filter the Event body for `issuing_authorization.request`. To return a decision in the response body, set `Content-Type` to `application/json`. The examples return a Boolean `approved` and show `Stripe-Version` set to `2022-08-01`.\n- For local sandbox forwarding, use Stripe CLI v1.51.0 or later with `stripe listen --all-snapshot --forward-to localhost:4242/webhook` or `/webhook.php` for PHP. Verify the raw body with `Stripe-Signature` and the signing secret from `stripe listen` for local forwarding or Workbench for the configured endpoint. The Node capture interleaves raw and parsed handlers. A parsed body can break verification.\n\nNovember 7, 2026 showed `stripe listen --forward-to` without a stated CLI minimum. December 29, 2026 specifies CLI v1.51.0 or later and adds `--all-snapshot` to both forwarding examples. The mocked trigger and synchronous JSON response and timeout instructions remain unchanged (November lines 241–261, 333–363, December lines 257–277, 349–381). December aligns the approval examples on `pending_request.amount <= 1000`, which Node already used in November. This is sample business logic (November lines 444, 494, 599, 646, 689, 743, 801, December lines 463, 513, 618, 665, 708, 761, 819).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29|Set up and manage real-time authorizations, December 29]] · Configure your endpoint through Respond to the request, lines 257–277. Local testing and signature verification, lines 349–413. Ruby and Node handlers, lines 447–519. Other decision examples, lines 616–623, 663–666, 704–714, 752–769, 815–824.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] quickstart builds a synchronous webhook for real-time Issuing authorization decisions. Configure the endpoint in Issuing settings, read the Event data, and filter for `issuing_authorization.request`. The guide describes a JSON decision body with Boolean `approved` and says to send `Content-Type: application/json`. After two seconds without a decision, Stripe applies the configured timeout settings. See [[stripe-issuing#Authorizations and transactions]], the [[source-stripe-issuing-controls-real-time-authorizations|full response and fallback guide]], and [[source-stripe-api-events-types#Selection and preview scope|explicit event selection]] (quickstart raw lines 241–261 and 442–448).\n\n## Local forwarding and signed events\n\n- Run the sample server locally and forward sandbox events with the Stripe CLI. The examples target port 4242 at `/webhook`, or `/webhook.php` for PHP. The test command `stripe trigger issuing_authorization.request` simulates a request with a mocked Event. See [[source-stripe-cli-reference#Webhook commands|general CLI webhook commands]] for separate command semantics (quickstart raw lines 263–363).\n- Verify the unchanged raw request body with the `Stripe-Signature` header and the endpoint’s unique signing secret. Workbench supplies the configured endpoint secret. For local CLI forwarding, `stripe listen` supplies the local signing secret. The guide lists a wrong header, mismatched secret, and parsed body instead of raw bytes as common verification errors (raw lines 369–395).\n- The archived Node sample interleaves `express.raw` and `express.json` handler variants. The verification guidance above specifically requires the raw body. The direct-response guide describes sending the Stripe-specific decision after verification and gives the complete response contract (quickstart raw lines 379–391, 466–500).\n\n## Example scope\n\nThe language examples illustrate HTTP 200, a JSON approval decision, and a `2022-08-01` response header. The Node example uses `pending_request.amount`, and other examples compare the top-level `amount`, with differing comparisons and thresholds. The [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization object]] and the full response guide describe the pending-request field separately. The [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing authorization JSON response|March 2025 Basil changelog]] covers versioned JSON negotiation. The quickstart finishes with separate production deployment and CLI navigation (quickstart raw lines 442–500, 597–604, 644–647, 685–695, 734–750, and 797–815).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29|December 29, 2026 · Set up and manage real-time authorizations]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "The `issuing_authorization.request` webhook is synchronous, which enables you to approve or decline authorization requests in real time.",
+          "location": "L275"
+        },
+        {
+          "text": "If Stripe doesn’t receive your approve or decline response or request within 2 seconds, the `Authorization` is automatically approved or declined based on your timeout settings.",
+          "location": "L277"
+        },
+        {
+          "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.",
+          "location": "L357"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3244-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations-quickstart#December 29, 2026 · Set up and manage real-time authorizations|Set up and manage real-time authorizations]] — December 2026 Stripe Issuing quickstart for answering synchronous authorization requests within 2 seconds and testing sandbox forwarding with Stripe CLI v1.51.0 or later.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29.md",
+      "raw_sha256": "d182dc517c04dc6c331bffbd1e6dc357be38c401b44611ecaf83d632583d8a85",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 275,
+          "text": "The `issuing_authorization.request` webhook is synchronous, which enables you to approve or decline authorization requests in real time."
+        },
+        {
+          "line": 277,
+          "text": "If Stripe doesn’t receive your approve or decline response or request within 2 seconds, the `Authorization` is automatically approved or declined based on your timeout settings."
+        },
+        {
+          "line": 357,
+          "text": "Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later."
+        }
+      ],
+      "summary": "Configure a synchronous webhook in Stripe Issuing settings to approve or decline purchase authorization requests. If Stripe receives no decision within 2 seconds, it automatically approves or declines the Authorization according to your timeout settings.",
+      "details": "- Filter the Event body for `issuing_authorization.request`. To return a decision in the response body, set `Content-Type` to `application/json`. The examples return a Boolean `approved` and show `Stripe-Version` set to `2022-08-01`.\n- For local sandbox forwarding, use Stripe CLI v1.51.0 or later with `stripe listen --all-snapshot --forward-to localhost:4242/webhook` or `/webhook.php` for PHP. Verify the raw body with `Stripe-Signature` and the signing secret from `stripe listen` for local forwarding or Workbench for the configured endpoint. The Node capture interleaves raw and parsed handlers. A parsed body can break verification.",
+      "change": "November 7, 2026 showed `stripe listen --forward-to` without a stated CLI minimum. December 29, 2026 specifies CLI v1.51.0 or later and adds `--all-snapshot` to both forwarding examples. The mocked trigger and synchronous JSON response and timeout instructions remain unchanged (November lines 241–261, 333–363, December lines 257–277, 349–381). December aligns the approval examples on `pending_request.amount <= 1000`, which Node already used in November. This is sample business logic (November lines 444, 494, 599, 646, 689, 743, 801, December lines 463, 513, 618, 665, 708, 761, 819).",
+      "locator": "Configure your endpoint through Respond to the request, lines 257–277. Local testing and signature verification, lines 349–413. Ruby and Node handlers, lines 447–519. Other decision examples, lines 616–623, 663–666, 704–714, 752–769, 815–824.",
+      "caption": "December 2026 Stripe Issuing quickstart for answering synchronous authorization requests within 2 seconds and testing sandbox forwarding with Stripe CLI v1.51.0 or later.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 quickstart, you configure a synchronous webhook in Issuing settings. Stripe sends a purchase authorization request as an Event with the related resource under `data`. Your server filters for `issuing_authorization.request` and applies your approval logic. To return the decision in the response body, specify `Content-Type` as `application/json`. The examples send Boolean `approved` and use `pending_request.amount <= 1000` as an illustrative rule. If Stripe receives no decision within 2 seconds, it automatically approves or declines the Authorization according to your timeout settings (lines 257–277, 461–468, 511–518). For local sandbox testing, Stripe CLI v1.51.0 or later forwards events with `--all-snapshot`. The trigger sends a mocked Event. For signature verification, use the raw body, `Stripe-Signature` and the matching endpoint secret from `stripe listen` locally or Workbench for the configured endpoint (lines 281–283, 349–381, 387–413).",
+        "On November 7, 2026, the sandbox forwarding commands used `stripe listen --forward-to` without a stated minimum version. On December 29, 2026, the guide requires Stripe CLI v1.51.0 or later for that workflow and adds `--all-snapshot` for both `/webhook` and `/webhook.php`. The trigger still sends a mocked Event (November lines 333–363, December lines 349–381). Both captures tell your server to filter for `issuing_authorization.request` and set `Content-Type` to `application/json` for a decision in the synchronous response body. Stripe still applies your timeout settings to approve or decline if it receives no decision within 2 seconds (November lines 241–261, December lines 257–277). In November, Ruby and Python tested top-level `amount <= 1000`, PHP, .NET and Java used `amount < 1000`, and Go used `amount < 10000`. December switches these examples to `pending_request.amount <= 1000`, matching Node on both dates. The .NET, Go and Java examples also check that the pending request exists. These are example decisions, not a required approval threshold (November lines 255, 444, 494, 599, 646, 689, 743, 801, December lines 271, 463, 513, 618, 665, 708, 761, 819)."
+      ]
+    },
+    "review": {
+      "job_id": "S3244",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at line 175 remains accurate for its dated scope. Both captures support the synchronous decision, conditional JSON header and two-second timeout fallback. The source and both standalone answers correctly distinguish December’s CLI minimum and forwarding examples from unchanged authorization requirements. The comparison accurately identifies the earlier amount fields, thresholds and December pending-request checks as sample logic. The signature guidance preserves the raw-body requirement despite the interleaved Node handlers. All three quotes match current lines 275, 277 and 357 and support the reciprocal caption. The proposed route resolves to the dated chapter. Independent review found no material grounding issues or outstanding local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3244-route"
+      ]
+    },
+    "review_sha256": "f081f8122d5164aa291d9f31066c63810487b0a2d9f5fded742d51d962d91622",
+    "worker_sha256": "a2e042fb699fb527c800e92403d1d2353ef18a2005c3f0c84e6aa62fee9a2fa5",
+    "baseline": "ead607bd56e59519115b6ae3d7605539635a80ba448bb300fbb321452f973e3f"
+  }
+}

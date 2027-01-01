@@ -1,0 +1,73 @@
+{
+  "job_id": "api-v2-money-management-outbound-payments-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/money-management/outbound-payments/object",
+  "raw_path": "raw/stripe-api-v2-money-management-outbound-payments-object-2026-11-07.md",
+  "raw_sha256": "089b75ebf1a4301782960f38d0b035a0b88d033bede5cd98d95f90e72b48b25e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 126
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Required where recipient-name verification is mandated before creating an OutboundPayment.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-object-2026-11-07.md:93"
+    },
+    {
+      "text": "Stripe returns the funds to the user by voiding the pending Transaction.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-object-2026-11-07.md:102"
+    },
+    {
+      "text": "The underlying Transaction posts.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-object-2026-11-07.md:108"
+    },
+    {
+      "text": "Funds are “held” by a pending Transaction (but are still part of the current balance).",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-object-2026-11-07.md:111"
+    },
+    {
+      "text": "Funds return to the user with a second posted Transaction attached to the same flow.",
+      "location": "raw/stripe-api-v2-money-management-outbound-payments-object-2026-11-07.md:114"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1439–1453",
+      "finding": "Indexes legacy Treasury v1 Outbound Payments."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-outbound-payments.md",
+      "scope": "lines 14–33",
+      "finding": "Defines the legacy third-party route and points toward v2 for new integrations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-outbound-payments-object.md",
+      "scope": "lines 14–29",
+      "finding": "Describes the v1 object and its lifecycle, without v2 pending, voided or second posted Transaction reconciliation."
+    }
+  ],
+  "findings": [
+    "API v2 Outbound Payment carries amount/currency, source FinancialAccount, destination payout method, cancelability and conditional recipient verification.",
+    "Processing holds funds in a pending Transaction while the funds remain in current balance. Canceled or failed voids the pending Transaction. Posted posts the underlying Transaction and funds leave. Returned generates a second posted Transaction on the same flow.",
+    "Expected arrival is nullable and the raw wording associates missing value with a payout method in failed, canceled or returned state. Status_details for processing, failed or returned and tracking_details are nullable."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The v1 sources route readers to v2 but do not substantiate its ledger effects and recipient-verification gate. The object deserves a v2-specific reconciliation entry.",
+  "proposed_routing": "Add a v2 Money Management Outbound Payments object source in wiki/stripe-index.md and cross-link from the existing legacy Treasury Outbound Payments source.",
+  "uncertainties": [
+    "Posting establishes departure, with destination arrival potentially later or unsuccessful. The capture gives no country matrix for verification or exhaustive cancellation timing.",
+    "The status text for expected_arrival_date names the payout method; avoid silently substituting a different object. Example values do not establish live execution."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/money-management/outbound-payments/object defines v2.money_management.outbound_payment with requested amount/currency, source FinancialAccount and destination payout method (raw lines 59-66, raw lines 77-78 and raw lines 122-126). A RecipientVerification ID is required where recipient-name verification is mandatory (raw lines 89-93). Processing holds funds in a pending Transaction while they remain part of current balance, with cancelability conditional. Canceled and failed void pending Transactions, posted means funds left and its Transaction posts, and returned means failure to arrive with a second posted Transaction on the same flow (raw lines 98-114). Expected arrival is nullable, and the capture says it is unset when the payout method is failed, canceled or returned (raw lines 74-75). Status details and transition times are separately nullable (raw lines 116-120). No guaranteed destination arrival or verification jurisdiction matrix is established.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/v2/money-management/outbound-payments/object. Add a separately labeled API v2 object source linked from the existing Treasury v1 Outbound Payments route. The existing overview navigates to v2, but the source-specific ledger events and conditional recipient verification are factual (raw lines 89-114). The query links are detail navigation. Preserve posted as departure, returned as a second posted Transaction on the same flow, and the exact arrival-field qualifier (raw lines 74-75)."
+  }
+}

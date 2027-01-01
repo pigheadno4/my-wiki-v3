@@ -86,6 +86,14 @@ Stripe surfaces zero to three account-dependent recommendations at a time on the
 
 ## Sources
 
+- [[source-stripe-authorization-boost-ab-test#November 2026 · payments/analytics/optimization/a-b-testing]] — November 7, 2026 guide to the separate Authorization Boost experiment, covering the 30-day card-not-present payment test, cancellation rules and estimated incremental impact.
+
+
 - [[source-stripe-payments-optimization]] — primary: Authorization Boost features, probabilistic calculation methodology, IC+ cost savings, dashboard features
 - [[source-stripe-authorization-boost-ab-test]] — A/B test guide: 30-day test design, CAU exception, cancel/cooldown rules, 37-day results, impact formula
 - [[source-stripe-payments-recommendations]] — May/November 2026 general recommendations: conditional revenue or fraud-model estimates, NTID, AVS/Visa, Radar rules, optional 3DS and integration review
+
+## December 2026 documentation
+
+- [[source-stripe-payments-optimization#December 29, 2026 · Payments optimization|Payments optimization]] — Stripe Payments optimization guide for interpreting Authorization Boost recovery estimates and IC+ network cost savings on card-not-present payments.
+- [[source-stripe-authorization-boost-ab-test#December 29, 2026 · Set up an A/B test for Authorization Boost|Set up an A/B test for Authorization Boost]] — December 29, 2026 Stripe Authorization Boost A/B test guide covering IC+ savings estimates and charge-level analysis of the 30-day experiment.

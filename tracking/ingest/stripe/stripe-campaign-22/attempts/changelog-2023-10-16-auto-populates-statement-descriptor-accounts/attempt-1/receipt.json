@@ -1,0 +1,76 @@
+{
+  "job_id": "changelog-2023-10-16-auto-populates-statement-descriptor-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/2023-10-16/auto-populates-statement-descriptor-accounts",
+  "raw_path": "raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md",
+  "raw_sha256": "8935e204abe6ab6230e5960dd183c81ee38c9c6b7729fffe9eb8e93d19ea642d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 107
+    }
+  ],
+  "quotes": [
+    {
+      "text": "automatically sets the statement descriptor (when unset)",
+      "location": "raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md:9"
+    },
+    {
+      "text": "`business_profile.name`",
+      "location": "raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md:11"
+    },
+    {
+      "text": "`business_profile.url`",
+      "location": "raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md:12"
+    },
+    {
+      "text": "`company.name` or `individual.first_name` and `individual.last_name` (dependent on the `business_type`)",
+      "location": "raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md:13"
+    },
+    {
+      "text": "This takes place whenever the statement descriptor is updated (either explicitly or when defaulted).",
+      "location": "raw/stripe-changelog-2023-10-16-auto-populates-statement-descriptor-accounts-2026-11-07.md:17"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 825-828 and 1548-1553",
+      "finding": "Separate Connect Accounts v1 and Accounts v2 routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-object.md",
+      "scope": "lines 62-74",
+      "finding": "The 2019 refactor shows the existing payments descriptor destination and distinct payout descriptor route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-create.md",
+      "scope": "lines 12-24",
+      "finding": "Account creation and controller-dependent field update context."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "lines 12-18, 28-30",
+      "finding": "Account update and dated notes route, including field-supply and onboarding restrictions."
+    }
+  ],
+  "findings": [
+    "When the Accounts API payment statement descriptor is unset, the 2023 version derives it from the first applicable supplied input using business profile name, URL, then the company or individual name.",
+    "The card-payments prefix defaults to a shortened descriptor whenever the descriptor changes explicitly or via that default. Existing accounts are affected only when a dependent input is updated."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A precedence rule and update-triggered default in connected account payments settings merit direct retrieval. The current Accounts sources describe update restrictions and the fields but omit this versioned derivation.",
+  "proposed_routing": "Add a dated Accounts v1 defaults paragraph to wiki/sources/source-stripe-api-accounts-update.md#Onboarding and field restrictions, with links from wiki/sources/source-stripe-api-accounts-create.md and wiki/sources/source-stripe-api-accounts-object.md.",
+  "uncertainties": [
+    "No prefix shortening algorithm, blank or invalid input behavior, validation error, migration example, or evidence of the account rules in Accounts v2."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/2023-10-16/auto-populates-statement-descriptor-accounts documents Accounts API descriptor defaulting in 2023-10-16. If unset, the payment descriptor takes the first eligible supplied input in priority order: business_profile.name, business_profile.url, then company.name or personal first and last names, depending on business_type (raw lines 5-13). The change only applies automatically when a relevant field is supplied. Existing accounts are affected only when a dependent field is updated. settings.card_payments.statement_descriptor_prefix defaults to a shortened settings.payments.statement_descriptor when the descriptor changes, explicitly or by defaulting (raw lines 15-17). Upgrade and testing guidance is separate (raw lines 19-107). No shortening algorithm, example, or validation error is specified.",
+    "Q2": "https://docs.stripe.com/changelog/2023-10-16/auto-populates-statement-descriptor-accounts merits source_required for the versioned field precedence and update-triggered side effect in wiki/sources/source-stripe-api-accounts-update.md, cross-linked to the Create and Account Object sources. The contemporaneous behavior is factual (raw lines 5-17), while the upgrade references point to separate Workbench, testing and SDK material (raw lines 19-107). Preserve the unset descriptor and supplied-field prerequisites, separate prefix update trigger and Accounts v1 scope. Precise truncation or current runtime validation and behavior in Accounts v2 remain unestablished."
+  }
+}

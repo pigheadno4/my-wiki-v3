@@ -1,0 +1,77 @@
+{
+  "job_id": "api-invoiceitems-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoiceitems/create",
+  "raw_path": "raw/stripe-api-invoiceitems-create-2026-11-07.md",
+  "raw_sha256": "8599e90844c2f4ac9a31e967b85e89675cad122dc3d93a9c1bb28b1578113328",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 130
+    }
+  ],
+  "quotes": [
+    {
+      "text": "up to 250 items per invoice",
+      "location": "raw/stripe-api-invoiceitems-create-2026-11-07.md:7"
+    },
+    {
+      "text": "For standalone invoices, the invoice item won’t be automatically added unless you pass `pending_invoice_item_behavior: 'include'` when creating the invoice.",
+      "location": "raw/stripe-api-invoiceitems-create-2026-11-07.md:89"
+    },
+    {
+      "text": "This field will be deprecated in favor of `quantity_decimal` in a future version.",
+      "location": "raw/stripe-api-invoiceitems-create-2026-11-07.md:104"
+    },
+    {
+      "text": "scheduled invoices for subscriptions other than the specified subscription will ignore the invoice item.",
+      "location": "raw/stripe-api-invoiceitems-create-2026-11-07.md:110"
+    },
+    {
+      "text": "Once specified as either `inclusive` or `exclusive`, it cannot be changed.",
+      "location": "raw/stripe-api-invoiceitems-create-2026-11-07.md:113"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 660, 683 and 697",
+      "finding": "Routes to Subscription Invoices and Billing taxes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 61–83 and 94–119",
+      "finding": "Covers draft attachment, next invoice for pending items, 250 item maximum, subscription targeting, line endpoints and line collection. It omits the standalone opt-in."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 50–69 and 77–86",
+      "finding": "Shows Stripe SDK explicit invoice and pending examples and routes line mutations. The table's next-invoice shorthand does not capture the distinction for standalone invoices."
+    }
+  ],
+  "findings": [
+    "POST /v1/invoiceitems creates an Invoice Item for a draft invoice or as a pending item. Explicit attachment is draft-only and capped at 250 items per invoice. Without invoice ID, the next scheduled subscription invoice can pick it up. Standalone invoice creation requires pending_invoice_item_behavior=include to add pending items automatically.",
+    "The optional subscription selector excludes the item from scheduled invoices for other subscriptions. The parameter list labels both customer and customer_account optional but gives no joint validation rule. Negative amount or unit_amount_decimal reduces amount_due, and decimal quantity/unit amount allow at most 12 decimal places. Integer quantity is slated for future deprecation.",
+    "The update scope is separate from the Invoice Line Item API. Item tax rates override invoice defaults for the item, and declared inclusive/exclusive tax behavior cannot be changed. Success returns an Invoice Item and failure raises an unspecified error. The Endive fixture shows an unattached non-live Invoice Item. Its sample Price setup used 1000 while the response shows 1099 with other Price details, giving no authoritative arithmetic or executed result."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing draft/next-invoice rule has value but needs the standalone include qualification and exact subscription selector scope. A dated create source would also route pricing and tax constraints for the Invoice Item resource, separately from updating a line.",
+  "proposed_routing": "Add a Create Invoice Item subsection under Adding items to invoices in source-stripe-subscriptions-invoices and reciprocal route from the Adding charges to invoices concept section. Contextually qualify the pending-item table by subscription versus standalone. Link Billing taxes and line-item mutation sources separately.",
+  "uncertainties": [
+    "The visible parameter list provides no required combination or mutual exclusion among Customer/Account fields or pricing selectors. The sample Price amount and returned fixture differ, with no executed attachment, charge or payment proven.",
+    "Keep tax behavior condition tied to the documented Stripe Tax setting rather than an unconditional requirement. Preserve future rather than completed quantity deprecation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoiceitems/create documents draft attachment with a 250-item limit. Without invoice, the detailed parameter prose distinguishes the next scheduled subscription invoice from standalone invoices, which need pending_invoice_item_behavior=include when created (raw lines 5-7 and 88-89). An explicit subscription prevents other scheduled subscription invoices from taking the item (raw lines 109-110). Negative amount or unit amount lowers amount_due. Integer quantity is slated for future deprecation; decimal quantity and unit amount accept up to 12 decimal places (raw lines 67-77, 103-107 and 125-126). Tax behavior is conditioned on the default tax setting, inclusive/exclusive is fixed once specified, and item tax_rates override invoice defaults (raw lines 112-123). The Endive example is non-live and unattached, with a setup/response amount difference (raw lines 13-25 and 30-63). Success returns an Invoice Item and failure raises an unspecified error (raw lines 128-130). The capture gives no combined input validation or observed invoice outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoiceitems/create. The Stripe index routes to source-stripe-subscriptions-invoices and stripe-subscriptions-invoices, which already cover draft attachment, generic pending items and subscription targeting. The factual standalone inclusion condition and non-target subscription exclusion deepen that coverage (raw lines 88-89 and 109-110). Add a linked Create subsection and qualify the next-invoice shorthand. The discount, pricing and period query links are navigation (raw lines 85-101). Preserve the per-invoice 250 scope, versioned fixture, absent validation/error details and distinct Invoice Item versus invoice line APIs (raw lines 5-7, 20-25 and 128-130)."
+  }
+}

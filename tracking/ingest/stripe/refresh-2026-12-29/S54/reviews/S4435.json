@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4435",
+    "stage": "source",
+    "raw_sha256": "36256b46b15acaaddf2edd68fbf7f9c0a9e764d70aecb53d2ed89cfd46daf174",
+    "result_sha256": "7ab2b90e0e0aa5465f18e2f29de4efc23340aa803c3d00a91241457a8b516286",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4435",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-apps-api-authentication-oauth.md",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/api-authentication/oauth",
+    "raw_path": "raw/stripe-stripe-apps-api-authentication-oauth-2026-12-29.md",
+    "raw_sha256": "36256b46b15acaaddf2edd68fbf7f9c0a9e764d70aecb53d2ed89cfd46daf174",
+    "concept": "stripe-apps",
+    "source_baseline": "6817f5f87feddd680d083d70f2c5b242527ab6d745fdcfdbd4c51f7caefce8e4",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4435",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — OAuth 2.0 authentication for Stripe Apps\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/api-authentication/oauth\"\nraw_files:\n  - \"stripe-stripe-apps-api-authentication-oauth-2026-12-29.md\"\n  - \"stripe-stripe-apps-api-authentication-oauth-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · OAuth 2.0\n\nA public Stripe App can authenticate API requests on a user’s behalf after the user selects an account and accepts installation permissions. The backend exchanges the callback code for access and refresh tokens within five minutes of issuance, using the code only once.\n\n- Set `stripe_api_access_type` to `oauth` and `distribution_type` to `public`, declare required permissions and configure `allowed_redirect_uris`. The first URI is the default. An override must match exactly and use HTTPS in live mode. Pass the link type in `state`, use a unique unpredictable value for CSRF verification and exclude sensitive data. Use environment-specific External test links for testing and public Settings links for Marketplace review. Only Stripe’s review team can use public links before publication. (L20–45, L65–79, L83–84, L105, L167–174)\n- For `POST /v1/oauth/token`, match the code exchange key to the developer account’s live or test mode or the app’s managed sandbox. Stripe recommends a restricted key with `Write` on `Connect OAuth` over a secret key. Missing that permission causes `invalid_client` on code exchange. For refresh, authenticate with either eligible key and send `refresh_token` with `grant_type=refresh_token` in the body. Access tokens expire in one hour. Securely store each replacement refresh token on the backend. It expires one year after issuance and replaces the previous token immediately. (L88–107, L125–152)\n\n> [!warning] Contradiction\n> The manifest instructions use `allowed_redirect_uris`, while the parameter table names `redirect_uris` (L24, L39–41, L167). The refresh introduction reverses the exchange direction. The command and storage instructions use a refresh token to obtain a new access token and a replacement refresh token (L125–133, L150).\n\nOn November 7, 2026, the code exchange table specified environment keys and refresh troubleshooting advised using a secret key and avoiding restricted keys (L97–105, L150). On December 29, 2026, Stripe explicitly allowed secret keys or restricted keys with `Write` on `Connect OAuth` for both operations and recommended restricted keys for code exchange (L97–107, L152). The verification example added a trailing colon to the `curl -u` argument (November L154–157, December L156–159). The single-use five-minute code and token lifetimes and rotation stayed the same (November L88, L123–148, December L88, L125–150).\n\nEvidence — [[raw/stripe-stripe-apps-api-authentication-oauth-2026-12-29|OAuth 2.0, December 29]] · Exchange the authorization code for an access token (L86–107) and Refresh your access token (L123–159)\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how public Stripe Apps used OAuth 2.0 to authenticate API requests on behalf of users. Users selected a Stripe account and accepted installation permissions, then the app’s backend exchanged the callback authorization code for access and refresh tokens.\n\n## Key takeaways and detail locators\n\n- The guide specified `stripe_api_access_type` of `oauth`, `distribution_type` of `public`, the required app permissions and an ordered list of `allowed_redirect_uris`. UI extensions were optional. (L16–52)\n- External testers used the link for their installation environment from the External test tab. Marketplace review required an onboarding page with clear installation instructions using public OAuth links from Settings. Public links depended on publication, with an exception for Stripe’s review team to install and test the app. (L55–79)\n- The first configured callback was the default. An optional `redirect_uri` query parameter had to match a configured URI exactly and use HTTPS in live mode. The guide recommended a unique, unpredictable `state` value for CSRF protection, saved for verification against the unchanged callback value. It instructed developers to include the link type in `state` and exclude sensitive parameters. (L63–68, L83–84, L105, L159–172)\n- The backend had five minutes to exchange the single-use code at `POST /v1/oauth/token` with `code` and `grant_type=authorization_code` in the request body. Live and test links required the developer account’s corresponding live or test API key. Sandbox links required the app’s managed sandbox API key. (L86–105)\n- Access tokens lasted one hour. Each refresh exchange issued a new refresh token with a one-year lifetime from issuance and expired the previous token. The guide required secure backend storage of the refresh token. (L121–148)\n- For a refresh permission error, the guide advised checking that the account’s secret key authorized the request. The refresh token belonged in the request body with `grant_type=refresh_token`. A refresh token, access token or restricted key was unsuitable for authorizing that call. (L125–131, L148–150)\n\n> [!warning] Contradiction\n> The manifest instructions and example use `allowed_redirect_uris`, while the URL parameter table refers to `redirect_uris` (L24, L39–41, L165). The refresh introduction describes exchanging an access token for a refresh token, while the command and surrounding guidance use a refresh token to obtain a new access token and a replacement refresh token (L123–148).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-api-authentication-oauth-2026-12-29|December 29, 2026 · OAuth 2.0]]\n\n- [[raw/stripe-stripe-apps-api-authentication-oauth-2026-11-07|stripe-apps/api-authentication/oauth · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "This authorization code is one-time use only and valid only for 5 minutes",
+        "location": "L88"
+      },
+      {
+        "text": "If you use a restricted API key, grant it **Write** permission for the **Connect OAuth** resource. Without that permission, the request fails with an `invalid_client` error.",
+        "location": "L107"
+      },
+      {
+        "text": "Don’t use an access token or refresh token to authenticate the request.",
+        "location": "L152"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4435-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-apps-api-authentication-oauth#December 29, 2026 · OAuth 2.0|OAuth 2.0]] — December 2026 Stripe Apps OAuth 2.0 guide covering public app installation, environment-specific code exchange, restricted key permissions and token rotation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-stripe-apps-api-authentication-oauth-2026-12-29.md",
+    "raw_sha256": "36256b46b15acaaddf2edd68fbf7f9c0a9e764d70aecb53d2ed89cfd46daf174",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4435",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. December explicitly permits restricted keys with Connect OAuth Write permission for code exchange and refresh, replacing November’s advice to avoid restricted keys for refresh. The environment requirements, code validity, token lifetimes and rotation remain unchanged. The verification example change is correctly distinguished from a new requirement. Both documentation contradictions are disclosed. All three quotes match their current lines, the reciprocal route identifies the correct Stripe Apps guide and the local checks found no issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4435-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:47:19+00:00",
+    "job": "S4435",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c3cb2b1b94f1ed94c39d32ffd60830b63cbd97344c53a76717fc8765e12c6a8a",
+    "deadline": 165,
+    "bytes": 44369,
+    "thread_sha256": "1d30080cd16bbde23962748f5cb93fee80c8dbaf33e5c1296a677327f8127bf5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18958,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:38+00:00",
+    "elapsed": 18.779917540960014,
+    "answer": "e280a388b6a0b173bc06401c8b399ee689f212f5767d6c1e20f902a947138e0a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:47:19+00:00",
+    "job": "S4435",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c3cb2b1b94f1ed94c39d32ffd60830b63cbd97344c53a76717fc8765e12c6a8a",
+    "deadline": 165,
+    "bytes": 44369,
+    "thread_sha256": "1d30080cd16bbde23962748f5cb93fee80c8dbaf33e5c1296a677327f8127bf5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18958,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:38+00:00",
+    "elapsed": 18.779917540960014,
+    "answer": "e280a388b6a0b173bc06401c8b399ee689f212f5767d6c1e20f902a947138e0a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 88,
+        "text": "This authorization code is one-time use only and valid only for 5 minutes"
+      },
+      {
+        "line": 107,
+        "text": "If you use a restricted API key, grant it **Write** permission for the **Connect OAuth** resource. Without that permission, the request fails with an `invalid_client` error."
+      },
+      {
+        "line": 152,
+        "text": "Don’t use an access token or refresh token to authenticate the request."
+      }
+    ],
+    "summary": "A public Stripe App can authenticate API requests on a user’s behalf after the user selects an account and accepts installation permissions. The backend exchanges the callback code for access and refresh tokens within five minutes of issuance, using the code only once.",
+    "details": "- Set `stripe_api_access_type` to `oauth` and `distribution_type` to `public`, declare required permissions and configure `allowed_redirect_uris`. The first URI is the default. An override must match exactly and use HTTPS in live mode. Pass the link type in `state`, use a unique unpredictable value for CSRF verification and exclude sensitive data. Use environment-specific External test links for testing and public Settings links for Marketplace review. Only Stripe’s review team can use public links before publication. (L20–45, L65–79, L83–84, L105, L167–174)\n- For `POST /v1/oauth/token`, match the code exchange key to the developer account’s live or test mode or the app’s managed sandbox. Stripe recommends a restricted key with `Write` on `Connect OAuth` over a secret key. Missing that permission causes `invalid_client` on code exchange. For refresh, authenticate with either eligible key and send `refresh_token` with `grant_type=refresh_token` in the body. Access tokens expire in one hour. Securely store each replacement refresh token on the backend. It expires one year after issuance and replaces the previous token immediately. (L88–107, L125–152)\n\n> [!warning] Contradiction\n> The manifest instructions use `allowed_redirect_uris`, while the parameter table names `redirect_uris` (L24, L39–41, L167). The refresh introduction reverses the exchange direction. The command and storage instructions use a refresh token to obtain a new access token and a replacement refresh token (L125–133, L150).",
+    "change": "On November 7, 2026, the code exchange table specified environment keys and refresh troubleshooting advised using a secret key and avoiding restricted keys (L97–105, L150). On December 29, 2026, Stripe explicitly allowed secret keys or restricted keys with `Write` on `Connect OAuth` for both operations and recommended restricted keys for code exchange (L97–107, L152). The verification example added a trailing colon to the `curl -u` argument (November L154–157, December L156–159). The single-use five-minute code and token lifetimes and rotation stayed the same (November L88, L123–148, December L88, L125–150).",
+    "locator": "Exchange the authorization code for an access token (L86–107) and Refresh your access token (L123–159)",
+    "caption": "December 2026 Stripe Apps OAuth 2.0 guide covering public app installation, environment-specific code exchange, restricted key permissions and token rotation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe Apps guide describes authenticating API requests on behalf of a user who selects an account and approves installation. Configure a public OAuth app with the required permissions and allowed callbacks. Use the appropriate External test link for testing and public Settings links for Marketplace review. Public links depend on publication except for Stripe’s review team (L7–13, L20–45, L65–84). The backend must exchange the single-use code within five minutes at `POST /v1/oauth/token` using the developer account’s matching live or test key or the app’s managed sandbox key. Use a secret key or a restricted key with `Write` on `Connect OAuth`. Missing that permission causes `invalid_client` on code exchange (L88–107). Authenticate refresh calls with either eligible API key and send the refresh token in the body. Access tokens last one hour. Each refresh invalidates the previous refresh token and starts a new one-year lifetime. Store the replacement securely on the backend (L125–152).",
+      "On November 7, 2026, Stripe’s OAuth code exchange instructions identified the environment-specific key, while refresh troubleshooting directed developers to use a secret key and avoid restricted keys (L97–105, L150). On December 29, 2026, the guide explicitly allowed a secret key or a restricted key with `Write` on `Connect OAuth` for both operations. It recommended a restricted key for code exchange and documented `invalid_client` if that permission is missing (L97–107, L152). The verification example added a trailing colon to `curl -u` without stating a new requirement (November L154–157, December L156–159). Both captures retained the five-minute single-use authorization code, one-hour access tokens and refresh token rotation with a one-year lifetime from each issuance (November L88, L123–148, December L88, L125–150)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:46:39+00:00",
+    "job": "S4435",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f22df76d08927f2c1c25a97a0b8a86b71d049bcb078b76377fad33e1a72e5528",
+    "deadline": 165,
+    "bytes": 36676,
+    "thread_sha256": "1eb6b605d12045f3f9a546d763d0b7495a8ec3a085f23c1964a50942319bb26c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17036,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1090,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:19+00:00",
+    "elapsed": 39.72478716610931,
+    "answer": "534f7532e83fda712db77c9969bbcf1404fadd53b8a261ed6ad4777864571619"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:46:39+00:00",
+    "job": "S4435",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f22df76d08927f2c1c25a97a0b8a86b71d049bcb078b76377fad33e1a72e5528",
+    "deadline": 165,
+    "bytes": 36676,
+    "thread_sha256": "1eb6b605d12045f3f9a546d763d0b7495a8ec3a085f23c1964a50942319bb26c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17036,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1090,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:19+00:00",
+    "elapsed": 39.72478716610931,
+    "answer": "534f7532e83fda712db77c9969bbcf1404fadd53b8a261ed6ad4777864571619"
+  },
+  "source/approved.json": {
+    "job": "S4435",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4435",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — OAuth 2.0 authentication for Stripe Apps\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/api-authentication/oauth\"\nraw_files:\n  - \"stripe-stripe-apps-api-authentication-oauth-2026-12-29.md\"\n  - \"stripe-stripe-apps-api-authentication-oauth-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · OAuth 2.0\n\nA public Stripe App can authenticate API requests on a user’s behalf after the user selects an account and accepts installation permissions. The backend exchanges the callback code for access and refresh tokens within five minutes of issuance, using the code only once.\n\n- Set `stripe_api_access_type` to `oauth` and `distribution_type` to `public`, declare required permissions and configure `allowed_redirect_uris`. The first URI is the default. An override must match exactly and use HTTPS in live mode. Pass the link type in `state`, use a unique unpredictable value for CSRF verification and exclude sensitive data. Use environment-specific External test links for testing and public Settings links for Marketplace review. Only Stripe’s review team can use public links before publication. (L20–45, L65–79, L83–84, L105, L167–174)\n- For `POST /v1/oauth/token`, match the code exchange key to the developer account’s live or test mode or the app’s managed sandbox. Stripe recommends a restricted key with `Write` on `Connect OAuth` over a secret key. Missing that permission causes `invalid_client` on code exchange. For refresh, authenticate with either eligible key and send `refresh_token` with `grant_type=refresh_token` in the body. Access tokens expire in one hour. Securely store each replacement refresh token on the backend. It expires one year after issuance and replaces the previous token immediately. (L88–107, L125–152)\n\n> [!warning] Contradiction\n> The manifest instructions use `allowed_redirect_uris`, while the parameter table names `redirect_uris` (L24, L39–41, L167). The refresh introduction reverses the exchange direction. The command and storage instructions use a refresh token to obtain a new access token and a replacement refresh token (L125–133, L150).\n\nOn November 7, 2026, the code exchange table specified environment keys and refresh troubleshooting advised using a secret key and avoiding restricted keys (L97–105, L150). On December 29, 2026, Stripe explicitly allowed secret keys or restricted keys with `Write` on `Connect OAuth` for both operations and recommended restricted keys for code exchange (L97–107, L152). The verification example added a trailing colon to the `curl -u` argument (November L154–157, December L156–159). The single-use five-minute code and token lifetimes and rotation stayed the same (November L88, L123–148, December L88, L125–150).\n\nEvidence — [[raw/stripe-stripe-apps-api-authentication-oauth-2026-12-29|OAuth 2.0, December 29]] · Exchange the authorization code for an access token (L86–107) and Refresh your access token (L123–159)\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how public Stripe Apps used OAuth 2.0 to authenticate API requests on behalf of users. Users selected a Stripe account and accepted installation permissions, then the app’s backend exchanged the callback authorization code for access and refresh tokens.\n\n## Key takeaways and detail locators\n\n- The guide specified `stripe_api_access_type` of `oauth`, `distribution_type` of `public`, the required app permissions and an ordered list of `allowed_redirect_uris`. UI extensions were optional. (L16–52)\n- External testers used the link for their installation environment from the External test tab. Marketplace review required an onboarding page with clear installation instructions using public OAuth links from Settings. Public links depended on publication, with an exception for Stripe’s review team to install and test the app. (L55–79)\n- The first configured callback was the default. An optional `redirect_uri` query parameter had to match a configured URI exactly and use HTTPS in live mode. The guide recommended a unique, unpredictable `state` value for CSRF protection, saved for verification against the unchanged callback value. It instructed developers to include the link type in `state` and exclude sensitive parameters. (L63–68, L83–84, L105, L159–172)\n- The backend had five minutes to exchange the single-use code at `POST /v1/oauth/token` with `code` and `grant_type=authorization_code` in the request body. Live and test links required the developer account’s corresponding live or test API key. Sandbox links required the app’s managed sandbox API key. (L86–105)\n- Access tokens lasted one hour. Each refresh exchange issued a new refresh token with a one-year lifetime from issuance and expired the previous token. The guide required secure backend storage of the refresh token. (L121–148)\n- For a refresh permission error, the guide advised checking that the account’s secret key authorized the request. The refresh token belonged in the request body with `grant_type=refresh_token`. A refresh token, access token or restricted key was unsuitable for authorizing that call. (L125–131, L148–150)\n\n> [!warning] Contradiction\n> The manifest instructions and example use `allowed_redirect_uris`, while the URL parameter table refers to `redirect_uris` (L24, L39–41, L165). The refresh introduction describes exchanging an access token for a refresh token, while the command and surrounding guidance use a refresh token to obtain a new access token and a replacement refresh token (L123–148).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-api-authentication-oauth-2026-12-29|December 29, 2026 · OAuth 2.0]]\n\n- [[raw/stripe-stripe-apps-api-authentication-oauth-2026-11-07|stripe-apps/api-authentication/oauth · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "This authorization code is one-time use only and valid only for 5 minutes",
+          "location": "L88"
+        },
+        {
+          "text": "If you use a restricted API key, grant it **Write** permission for the **Connect OAuth** resource. Without that permission, the request fails with an `invalid_client` error.",
+          "location": "L107"
+        },
+        {
+          "text": "Don’t use an access token or refresh token to authenticate the request.",
+          "location": "L152"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4435-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-apps-api-authentication-oauth#December 29, 2026 · OAuth 2.0|OAuth 2.0]] — December 2026 Stripe Apps OAuth 2.0 guide covering public app installation, environment-specific code exchange, restricted key permissions and token rotation.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-stripe-apps-api-authentication-oauth-2026-12-29.md",
+      "raw_sha256": "36256b46b15acaaddf2edd68fbf7f9c0a9e764d70aecb53d2ed89cfd46daf174",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 88,
+          "text": "This authorization code is one-time use only and valid only for 5 minutes"
+        },
+        {
+          "line": 107,
+          "text": "If you use a restricted API key, grant it **Write** permission for the **Connect OAuth** resource. Without that permission, the request fails with an `invalid_client` error."
+        },
+        {
+          "line": 152,
+          "text": "Don’t use an access token or refresh token to authenticate the request."
+        }
+      ],
+      "summary": "A public Stripe App can authenticate API requests on a user’s behalf after the user selects an account and accepts installation permissions. The backend exchanges the callback code for access and refresh tokens within five minutes of issuance, using the code only once.",
+      "details": "- Set `stripe_api_access_type` to `oauth` and `distribution_type` to `public`, declare required permissions and configure `allowed_redirect_uris`. The first URI is the default. An override must match exactly and use HTTPS in live mode. Pass the link type in `state`, use a unique unpredictable value for CSRF verification and exclude sensitive data. Use environment-specific External test links for testing and public Settings links for Marketplace review. Only Stripe’s review team can use public links before publication. (L20–45, L65–79, L83–84, L105, L167–174)\n- For `POST /v1/oauth/token`, match the code exchange key to the developer account’s live or test mode or the app’s managed sandbox. Stripe recommends a restricted key with `Write` on `Connect OAuth` over a secret key. Missing that permission causes `invalid_client` on code exchange. For refresh, authenticate with either eligible key and send `refresh_token` with `grant_type=refresh_token` in the body. Access tokens expire in one hour. Securely store each replacement refresh token on the backend. It expires one year after issuance and replaces the previous token immediately. (L88–107, L125–152)\n\n> [!warning] Contradiction\n> The manifest instructions use `allowed_redirect_uris`, while the parameter table names `redirect_uris` (L24, L39–41, L167). The refresh introduction reverses the exchange direction. The command and storage instructions use a refresh token to obtain a new access token and a replacement refresh token (L125–133, L150).",
+      "change": "On November 7, 2026, the code exchange table specified environment keys and refresh troubleshooting advised using a secret key and avoiding restricted keys (L97–105, L150). On December 29, 2026, Stripe explicitly allowed secret keys or restricted keys with `Write` on `Connect OAuth` for both operations and recommended restricted keys for code exchange (L97–107, L152). The verification example added a trailing colon to the `curl -u` argument (November L154–157, December L156–159). The single-use five-minute code and token lifetimes and rotation stayed the same (November L88, L123–148, December L88, L125–150).",
+      "locator": "Exchange the authorization code for an access token (L86–107) and Refresh your access token (L123–159)",
+      "caption": "December 2026 Stripe Apps OAuth 2.0 guide covering public app installation, environment-specific code exchange, restricted key permissions and token rotation.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe Apps guide describes authenticating API requests on behalf of a user who selects an account and approves installation. Configure a public OAuth app with the required permissions and allowed callbacks. Use the appropriate External test link for testing and public Settings links for Marketplace review. Public links depend on publication except for Stripe’s review team (L7–13, L20–45, L65–84). The backend must exchange the single-use code within five minutes at `POST /v1/oauth/token` using the developer account’s matching live or test key or the app’s managed sandbox key. Use a secret key or a restricted key with `Write` on `Connect OAuth`. Missing that permission causes `invalid_client` on code exchange (L88–107). Authenticate refresh calls with either eligible API key and send the refresh token in the body. Access tokens last one hour. Each refresh invalidates the previous refresh token and starts a new one-year lifetime. Store the replacement securely on the backend (L125–152).",
+        "On November 7, 2026, Stripe’s OAuth code exchange instructions identified the environment-specific key, while refresh troubleshooting directed developers to use a secret key and avoid restricted keys (L97–105, L150). On December 29, 2026, the guide explicitly allowed a secret key or a restricted key with `Write` on `Connect OAuth` for both operations. It recommended a restricted key for code exchange and documented `invalid_client` if that permission is missing (L97–107, L152). The verification example added a trailing colon to `curl -u` without stating a new requirement (November L154–157, December L156–159). Both captures retained the five-minute single-use authorization code, one-hour access tokens and refresh token rotation with a one-year lifetime from each issuance (November L88, L123–148, December L88, L125–150)."
+      ]
+    },
+    "review": {
+      "job_id": "S4435",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. December explicitly permits restricted keys with Connect OAuth Write permission for code exchange and refresh, replacing November’s advice to avoid restricted keys for refresh. The environment requirements, code validity, token lifetimes and rotation remain unchanged. The verification example change is correctly distinguished from a new requirement. Both documentation contradictions are disclosed. All three quotes match their current lines, the reciprocal route identifies the correct Stripe Apps guide and the local checks found no issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4435-route"
+      ]
+    },
+    "review_sha256": "e280a388b6a0b173bc06401c8b399ee689f212f5767d6c1e20f902a947138e0a",
+    "worker_sha256": "534f7532e83fda712db77c9969bbcf1404fadd53b8a261ed6ad4777864571619",
+    "baseline": "6817f5f87feddd680d083d70f2c5b242527ab6d745fdcfdbd4c51f7caefce8e4"
+  }
+}

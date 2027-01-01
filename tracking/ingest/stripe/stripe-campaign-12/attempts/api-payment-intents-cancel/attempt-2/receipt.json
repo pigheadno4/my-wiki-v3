@@ -1,0 +1,86 @@
+{
+  "job_id": "api-payment-intents-cancel",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/cancel",
+  "raw_path": "raw/stripe-api-payment-intents-cancel-2026-11-07.md",
+  "raw_sha256": "dcdde303e33c0509010fdda99720cf34ef796c5d62cc0ab839c62f51f33b08b1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 53
+    },
+    {
+      "start": 54,
+      "end": 105
+    }
+  ],
+  "quotes": [
+    {
+      "text": "in rare cases",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "the remaining `amount_capturable` is automatically refunded.",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:9"
+    },
+    {
+      "text": "only when the PaymentIntent has a status of `requires_capture`.",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:11"
+    },
+    {
+      "text": "Reason for canceling this PaymentIntent.",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:96"
+    },
+    {
+      "text": "Returns an error if the PaymentIntent is already canceled or isn’t in a cancelable state.",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:105"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 23, 101, 737 and 867",
+      "finding": "Routes lifecycle and authorization guides, intent concept, and Checkout Session object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "Lines 52-70",
+      "finding": "Covers lifecycle cancellation and processing exceptions and cites this raw for eligible states, the Checkout qualification and the versioned request."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-checkout-sessions-object.md",
+      "scope": "Lines 20-25 and 39",
+      "finding": "Records broad Session object guidance and flags this API reference's requires_capture exception."
+    },
+    {
+      "path": "wiki/sources/source-stripe-auth-and-capture.md",
+      "scope": "Lines 48-56",
+      "finding": "Routes authorization cancellation and cites the raw for the Checkout case."
+    },
+    {
+      "path": "raw/stripe-api-payment-intents-retrieve-2026-11-07.md",
+      "scope": "Complete numbered lines 1-100, comparison at 5-11, 84, 90-100",
+      "finding": "The general valid-ID return and publishable-key subset have no explicit canceled-status qualification. The sample intent requires a payment method."
+    }
+  ],
+  "findings": [
+    "Cancel documents eligible states, Checkout-linked routing, no additional charges after cancellation, automatic refund of the remaining capturable amount, and errors for repeat cancel or a non-cancelable state. Its broad post-cancel operations sentence does not resolve read-only retrieval in light of the separate Retrieve reference.",
+    "The versioned request and non-live canceled intent are illustrations. The response does not show a refund of a remaining capturable amount."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing routes cover lifecycle and Checkout cancellation. Exact endpoint navigation supplies the remaining API contract for required ID, optional reason, terminal errors and automatic refund scope.",
+  "proposed_routing": "Add a dated PaymentIntent Cancel API source and cross-link lifecycle, authorization and Checkout object routes.",
+  "uncertainties": [
+    "The rare processing link is for additional documentation. The capture gives no structured error payload, actual refund trace or version threshold for the Checkout exception.",
+    "Read-only behavior for a canceled PaymentIntent remains unresolved across the Cancel and Retrieve captures."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/cancel allows cancellation in `requires_payment_method`, `requires_capture`, `requires_confirmation`, `requires_action`, and rarely `processing` (raw lines 5-7). The Cancel reference says no additional charges are made after cancellation and uses broad language that any operations on that intent fail (raw line 9). Read-only access remains unresolved. Separately, `raw/stripe-api-payment-intents-retrieve-2026-11-07.md` describes a general valid-ID return and scoped publishable-key retrieval (lines 5-11 and 90-100). Its fixture does not show a canceled intent (line 84). For `requires_capture` the remaining `amount_capturable` is automatically refunded. Direct cancellation of a Checkout Session-linked PaymentIntent is allowed only in `requires_capture`. Otherwise expire the Checkout Session (raw lines 9-11). The required ID is in `POST /v1/payment_intents/{id}/cancel`. The example first creates an intent and then cancels with a secret-key placeholder and `2026-10-28.endive` (raw lines 13-26 and 90-94). The optional reason is `abandoned`, `duplicate`, `fraudulent`, or `requested_by_customer`. Success returns a PaymentIntent. Already canceled and non-cancelable states error (raw lines 95-105). The non-live example shows `canceled` and zero capturable amount (raw lines 30-88). The capture gives no structured error payload, exact rare-processing rules or verified refund amount.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/payment_intents/cancel. The Stripe index routes lifecycle and auth/capture and the Checkout Session object at lines 23, 101 and 867. They cite this raw for lifecycle or the narrow Checkout-linked case. Add an exact API route for states, terminal consequences and remaining capturable refund, required path ID, optional reason enum, and failure for already-canceled or non-cancelable states (raw lines 5-11, 22-26 and 90-105). Keep the Checkout Session object's broader warning and distinguish the separate direct cancellation exception for its PaymentIntent. The linked processing guide is navigation here. Preserve the dated request version and non-live example scope (raw lines 20-88). Attribute the broad operations wording to raw line 9 and avoid extending it to a categorical rule for GET retrieval. The separate Retrieve reference gives a valid-ID return with no canceled-state illustration."
+  }
+}

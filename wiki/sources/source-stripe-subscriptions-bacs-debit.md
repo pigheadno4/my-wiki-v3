@@ -2,13 +2,30 @@
 title: "Stripe Subscriptions — Set Up Bacs Direct Debit Subscription"
 type: source
 date_ingested: 2026-11-08
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/subscriptions/bacs-debit"
 raw_files:
+  - "stripe-billing-subscriptions-bacs-debit-2026-12-29.md"
   - "stripe-billing-subscriptions-bacs-debit-2026-11-07.md"
   - "stripe-subscriptions-bacs-debit-2026.md"
 tags: [stripe, billing, subscriptions, bacs, uk, direct-debit, checkout]
 ---
+
+## December 29, 2026 · Set up a subscription with Bacs Direct Debit
+
+Use Stripe Checkout to charge a recurring subscription by Bacs Direct Debit. Before fulfillment, verify that the subscription is `active` and either receive `invoice.paid` or confirm that the underlying PaymentIntent has `succeeded`.
+
+- Enable the desired payment methods in the Dashboard. Have the checkout button call your server to create a Session in `subscription` mode with at least one recurring price. Save the Session ID and redirect the customer to its `url` with HTTP 303. One-time prices apply only to the initial invoice.
+- `checkout.session.completed` records debit authorization. The success redirect alone cannot establish payment initiation. Handle all five listed events even though the Ruby example handles only three and shows no explicit `active` check before fulfillment.
+
+On 2026-11-07 the guide directed readers to redirect to the returned URL and showed local forwarding without a CLI minimum or `--all-snapshot` (lines 100–113, 249–255). On 2026-12-29 it explicitly says to save the Session ID and use HTTP 303, and the local forwarding example requires Stripe CLI v1.51.0 or later and adds `--all-snapshot` (lines 98–111, 247–255). The inline `product_data` example now includes monthly recurrence, and the tax section adds a manual tax rules preview invitation while retaining the dynamic tax rate deprecation (2026-11-07 lines 325–338, 454–458 and 2026-12-29 lines 321–333, 441–457).
+
+Evidence — [[raw/stripe-billing-subscriptions-bacs-debit-2026-12-29|Set up a subscription with Bacs Direct Debit, December 29]] · 2026-12-29 lines 77–126 cover Session creation and fulfillment, 137–225 cover webhook handling, 247–255 cover local forwarding, 270–288 cover sandbox outcomes, 290–333 cover setup fees and inline prices, and 441–477 cover tax alternatives and restrictions.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -84,6 +101,8 @@ The 2026-11-07 guide allows copying the same sandbox product to live mode more t
 - [[stripe]] — company page
 
 ## Raw Sources
+
+- [[raw/stripe-billing-subscriptions-bacs-debit-2026-12-29|December 29, 2026 · Set up a subscription with Bacs Direct Debit]]
 
 - [[raw/stripe-billing-subscriptions-bacs-debit-2026-11-07|2026-11-07 Bacs subscription guide]] — Checkout path, payment confirmation, sandbox-copy and tax updates
 - [[raw/stripe-subscriptions-bacs-debit-2026|2026-05-13 Bacs subscription guide]] — historical Node.js rendering and once-only copy statement

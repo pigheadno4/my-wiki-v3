@@ -1,0 +1,65 @@
+{
+  "job_id": "billing-testing-test-clocks-api-advanced-usage",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Advanced Billing Test Clock Simulations\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/testing/test-clocks/api-advanced-usage\"\nraw_files:\n  - \"stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07.md\"\ntags: [stripe, billing, subscriptions, test-clocks, sandbox]\n---\n\n## Create and attach a sandbox simulation\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes [[stripe-billing-test-clocks|Test Clocks]] for advancing simulated billing time in the Dashboard or API. Create the clock first with Unix-epoch `frozen_time`. For a new simulation the start can be past or future, and advances move forward only. The Dashboard setup adds new customers, up to three. A simulation allows three subscriptions including schedules per customer, and ten unattached quotes (raw lines 24–81 and 452–458).\n\nThe API can create a clock for an existing Customer within the object limits, with no configured Automations and a starting time that is not in the past. Attachment is permanent (raw lines 460–468).\n\nFor Customers v1, set `test_clock` on creation. For a customer-configured Account v2, set the clock ID when first adding the customer configuration, at Account creation or update. The v2 walkthrough attaches a PaymentMethod through a SetupIntent or PaymentIntent using `customer_account`, then updates the Account's default. The Account Update fixture uses `2026-04-22.preview`. The guide describes Accounts v2 as generally available for Connect and public preview for others, with a preview version required for preview participants. A subscription inherits the clock from its customer (raw lines 83–179).\n\n## Advance, observe and clean up\n\nAdvance by up to two of the shortest service periods determined by the recurring price. Without subscriptions or schedules, this guide permits up to two years from initial frozen time. A successful advance request precedes completion. Poll the clock or listen for `test_helpers.test_clock.advancing` and `test_helpers.test_clock.ready`. After updates, advance and check the expected Billing lifecycle effects again (raw lines 181–237).\n\nSimulations automatically delete after 30 days. Finish simulation in Dashboard or delete the clock through the API when done. The general cleanup section says deletion removes associated test customers and cancels their subscriptions. The existing-Customer subsection says the customer and all subscriptions are deleted. The wording leaves subscription-record persistence unresolved. The guide scopes simulation and cleanup to sandboxes (raw lines 239–260 and 460–468).\n\n## Visibility, rate limits and delayed bank debits\n\nUnfiltered list methods can omit clock-generated objects. The needed filter is resource-specific. The guide gives Customer List by `test_clock` and invoices filtered by customer, test clock or subscription. Repeated subscription updates at the same frozen time can hit rate limits. The guide advises advancing by a few minutes before additional requests and lists 10 new invoices per minute, 20 per day and 200 quantity updates per hour, each per subscription (raw lines 157–159 and 470–488).\n\nThe guide says bank debits are collected after advancement. Its failure test uses a failing `us_bank_account` and **Cancel subscription after all payment retries fail**. The subscription can still be `active` when the clock finishes. Watch `invoice.payment_failed` for the later payment failure and `customer.subscription.deleted` for cancellation (raw lines 490–504).\n\n## Renewal, proration and trial fixtures\n\nThe renewal example advances to the next billing date and then through the illustrated draft period. The trial example covers `trialing`, a zero-value invoice, the configured trial-ending notification window, and payment-dependent activation (raw lines 262–357 and 398–450).\n\nThe mid-cycle upgrade example says `proration_behavior=always_invoice` creates an invoice and attempts payment on update. The subsequent prose says no invoice has been generated at that point, and shows prorations on a later draft invoice. The capture does not reconcile the timing within the walkthrough (raw lines 359–396). Use the separately scoped Subscription Update and pending-update references for operation details.\n\n## Related Pages\n\n- [[stripe-billing-test-clocks#Creation and advancement]] — Test Clock concept and endpoint routes.\n- [[source-stripe-api-test-clocks-create]] and [[source-stripe-api-test-clocks-advance]] — exact creation and advance API contracts.\n- [[source-stripe-billing-testing]] — general Billing test scenarios.\n- [[source-stripe-billing-test-subscription-cleanup]] — teardown and Dashboard bulk cleanup.\n- [[source-stripe-subscriptions-modify#Pending updates]] — subscription-update operation scope.\n\n## Raw Sources\n\n- [[raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07|Stripe — Advanced Billing Test Clock Simulations, captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "you need to set the test clock ID when you first add the `customer` configuration to the `Account`.",
+      "location": "raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07.md:99"
+    },
+    {
+      "text": "The length of the interval is based on the shortest service period associated with the subscription",
+      "location": "raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07.md:185"
+    },
+    {
+      "text": "The clock has completed advancing to the specified time.",
+      "location": "raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07.md:220"
+    },
+    {
+      "text": "The customer can’t be removed from the test clock.",
+      "location": "raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07.md:468"
+    },
+    {
+      "text": "Stripe collects payments after the test clock advances.",
+      "location": "raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07.md:492"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-testing-test-clocks-api-advanced-usage-simulation-route",
+        "target_path": "wiki/concepts/stripe-billing-test-clocks.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Creation and advancement",
+        "proposed_markdown": "- [[source-stripe-billing-test-clocks-api-advanced-usage#Create and attach a sandbox simulation]] — November 2026 Dashboard and API simulation setup, v1/v2 attachment timing and existing-Customer limitations.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "billing-testing-test-clocks-api-advanced-usage-simulation-cleanup",
+        "target_path": "wiki/concepts/stripe-billing-test-clocks.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Events and cleanup",
+        "proposed_markdown": "- [[source-stripe-billing-test-clocks-api-advanced-usage#Advance, observe and clean up]] — November 2026 simulation monitoring and cleanup, with distinct cancellation and deletion wording.",
+        "quote_indexes": [
+          2,
+          3
+        ],
+        "warnings": [
+          "Readiness is separate from delayed bank-debit collection. The guide does not resolve subscription-record persistence."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-testing-test-clocks-api-advanced-usage-2026-11-07.md",
+  "raw_sha256": "ac6ff314fe98840b1c4eb4c9b9f7c22204a1358fc052d218a182cf8c9879e75e",
+  "status": "candidate_ready"
+}

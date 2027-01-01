@@ -7,14 +7,18 @@ tags: [stripe, elements, address-element, shipping, billing, autocomplete, link,
 
 ## Definition
 
+- [[source-stripe-address-element#December 29, 2026 · Address Element|Address Element]] — December 29, 2026 web Address Element guide on address reuse, checkbox placement and suppression with `stripe.elements()`.
+
 The Address Element is a Stripe UI component for collecting complete billing or shipping addresses. It supports 236 regional address formats (including right-to-left), built-in address autocomplete for 26 countries, and automatic data routing into PaymentIntent fields when combined with other Elements.
+
+- [[raw/stripe-js-element-address-element-2026-11-07]] — November 2026 raw reference — The Address Element.
 
 ## Modes
 
 | Mode | What it collects | PaymentIntent field |
 | --- | --- | --- |
-| `shipping` | Shipping address + optional reuse as billing | `shipping`; optionally also `billing_details` |
-| `billing` | Billing address only | `billing_details` |
+| `shipping` | Shipping address, with reuse for billing when eligible and selected | `shipping` and, on address reuse, `billing_details` |
+| `billing` | Billing address, with optional reuse for shipping when enabled on the shipping form | `billing_details` |
 
 ```js
 // Shipping mode
@@ -24,7 +28,9 @@ elements.create('address', { mode: 'shipping' });
 elements.create('address', { mode: 'billing' });
 ```
 
-In shipping mode, the customer can opt to use their shipping address as billing — if they do, it populates both fields automatically.
+Use a single `Elements` object. With both Address Elements, `syncAddressCheckbox` defaults to `billing` so the billing form can reuse shipping details. Set it to `shipping` to reverse the direction or `none` to hide both checkboxes. The receiving form must allow every country the source allows. If the receiving form blocks PO boxes, the source must also block them. With both forms mounted, the Payment Element never shows its own checkbox.
+
+With a shipping Address Element and a Payment Element alone, the payment method and billing fields determine whether the Payment Element shows a checkbox. If it collects only a billing name, reuse covers just the shipping name. A standalone Address Element or a Payment Element without a shipping Address Element has no checkbox. See the [[source-stripe-address-element#December 29, 2026 · Address Element|December 29 guide]].
 
 ## Automatic PaymentIntent Routing
 
@@ -45,12 +51,14 @@ Two options:
 1. **Two Address Elements**: one in `shipping` mode + one in `billing` mode
 2. **One Address Element + Payment Element**: use shipping mode for the Address Element; Payment Element handles the minimal billing details it needs
 
+- [[raw/stripe-js-elements-object-get-address-element-2026-11-07]] — November 2026 raw reference — Get an Address Element.
+
 ## Autocomplete
 
 Built-in address autocomplete for 26 countries: AU, BE, BR, CA, CH, DE, ES, FR, GB, IE, IN, IT, JP, MX, MY, NL, NO, NZ, PH, PL, RU, SE, SG, TR, US, ZA
 
-- **With Payment Element**: enabled automatically via Stripe's Google Maps API key
-- **Standalone**: requires your own Google Maps Places Library key via `autocomplete.apiKey`
+- **Checkout Address Elements** — In supported countries, Stripe supplies a Google Maps key when the Payment Element is mounted in the same Elements group in a single-page application or the Address Element is in an active Link session. See [[source-stripe-js-custom-checkout-create-billing-address-element#December 29, 2026 · Create a Billing Address Element|Checkout billing address options]] and [[source-stripe-js-react-stripe-js-checkout-shipping-address-element#December 29, 2026 · ShippingAddressElement|Checkout shipping address options]].
+- **Standalone Checkout** — An active Link session can still provide autocomplete. Where Stripe’s key is unavailable, use `autocomplete.mode: 'google_maps_api'` with your own `autocomplete.apiKey`.
 - Must comply with Google Maps Platform Acceptable Use Policy
 
 ## Link Autofill
@@ -70,6 +78,20 @@ The Address Element API differs between the Checkout Sessions and Payment Intent
 
 The May 8 and November 7, 2026 captures of [[source-stripe-add-link-elements-integration]] name `ShippingAddressElement` in React setup prose. Their standard Elements and PaymentIntent shipping examples import `AddressElement` from `@stripe/react-stripe-js` and set `mode: 'shipping'`. The `ShippingAddressElement` name in the table is the separate Checkout Sessions React component.
 
+- [[source-stripe-collect-addresses#November 2026 Checkout Shipping Address Element readback|Checkout Shipping Address Element readback]] documents the Checkout Sessions shipping Element’s `getValue`, field-level validation errors and versioned `state` formatting.
+
+- [[raw/stripe-js-custom-checkout-create-billing-address-element-2026-11-07]] — November 2026 raw reference — Create a Billing Address Element.
+
+- [[raw/stripe-js-custom-checkout-create-shipping-address-element-2026-11-07]] — November 2026 raw reference — Create a Shipping Address Element.
+
+- [[raw/stripe-js-custom-checkout-get-billing-address-element-2026-11-07]] — November 2026 raw reference — Get the Billing Address Element.
+
+- [[raw/stripe-js-custom-checkout-get-shipping-address-element-2026-11-07]] — November 2026 raw reference — Get the Shipping Address Element.
+
+- [[raw/stripe-js-react-stripe-js-checkout-billing-address-element-2026-11-07]] — November 2026 React Checkout Elements raw reference — billing address element.
+
+- [[raw/stripe-js-react-stripe-js-elements-address-element-2026-11-07]] — November 2026 ordinary React AddressElement raw reference. Keep ordinary field options separate from Checkout billing and shipping components.
+
 ### Checkout Sessions: Sync Address Checkbox
 
 When using both billing and shipping Address Elements, enable a checkbox to let customers sync them:
@@ -87,6 +109,10 @@ actions.updateShippingAddress({ ... });
 
 ## Retrieving Address Value (Payment Intents Path)
 
+- [[source-stripe-collect-addresses#March 2026 Dahlia Stripe.js address value formats|March 2026 Dahlia Stripe.js address value formats]] — March 2026 Dahlia Stripe.js changes the Address Element `state` default and documents the explicit localized `getValue` read.
+
+- [[raw/stripe-js-elements-object-get-value-address-element-2026-11-07]] — November 2026 raw reference — Get value from an Address Element.
+
 ### Imperative: `getValue()`
 
 ```js
@@ -101,17 +127,21 @@ For **multi-page flows**: retrieve address before moving to the next step, then 
 | Option | Description |
 | --- | --- |
 | `mode` | `'shipping'` or `'billing'` — required (Payment Intents path) |
-| `fields.phone` | Collect phone number alongside address |
+| `fields.phone` | With Checkout Sessions on `2026-12-16.endive`, enable `phone_number_collection.enabled` at Session creation in `payment` or `subscription` mode. Set `fields.phone` to `always` on one Address Element at a time, either billing or shipping. Customers must supply a number when the field appears. See [[source-stripe-changelog-endive-2026-12-16-add-address-element-phone-collection-to-checkout#December 29, 2026 · Adds phone number collection to the Address Element in Checkout Sessions\|Checkout phone collection]]. |
 | `autocomplete` / `autocomplete.apiKey` | Enable autocomplete; own key with `mode: 'google_maps_api'` |
 | `contacts` | Allow customer to pick from saved contacts |
 | `allowedCountries` | Restrict to specific countries |
 | `blockPoBox` | Reject PO box addresses (`true`/`false`) |
-| `validation.phone.required` | Set phone requirement (`'always'`/`'never'`/`'auto'`) |
+| `validation.phone.required` | Ordinary Elements phone validation (`'always'`, `'never'` or `'auto'`). In Checkout Sessions on `2026-12-16.endive`, a displayed phone field always requires input. |
+
+For ordinary `elements.create('address', options)`, see the [[source-stripe-address-element#November 2026 ordinary Elements Address factory|November 2026 browser factory reference]].
+
+- [[raw/stripe-js-elements-object-update-address-element-2026-11-07]] — November 2026 raw reference — Update an Address Element.
 
 ## Autocomplete Details
 
-- **Auto-enabled** (Stripe's key): when paired with Payment Element or in an active Link session
-- **Own Google Maps key**: pass `autocomplete: { mode: 'google_maps_api', apiKey: '...' }` for all other scenarios
+- **Automatic mode** — Checkout uses Stripe’s key in supported countries if the Address Element is in an active Link session or shares an Elements group with a mounted Payment Element in a single-page application.
+- **Fallback** — When Stripe’s key is unavailable, supply `autocomplete: { mode: 'google_maps_api', apiKey: '...' }` for Checkout. See [[source-stripe-address-element#November 2026 ordinary Elements Address factory|ordinary Elements Address factory]] for the separate Payment Intents path.
 - **CSP requirement** when using own key: add `https://maps.googleapis.com` to `connect-src` and `script-src`
 
 ## Validation
@@ -132,6 +162,9 @@ Uses the Appearance API — same theming system as Payment Element and Express C
 - [[stripe]] — the sole provider of this element
 
 ## Sources
+
+- [[source-stripe-changelog-endive-2026-12-16-add-address-element-phone-collection-to-checkout#December 29, 2026 · Adds phone number collection to the Address Element in Checkout Sessions|Adds phone number collection to the Address Element in Checkout Sessions]] — Stripe `2026-12-16.endive` release note on collecting a required phone number through one billing or shipping Address Element with the Checkout Sessions API.
+- [[source-stripe-js-elements-object-get-address-element#December 29, 2026 · Get an Address Element|Get an Address Element]] — December 29, 2026 Stripe.js reference for retrieving an existing Address Element with `elements.getElement` and selecting its `mode`.
 
 - [[source-stripe-address-element]] — primary reference: modes, autocomplete, Link autofill, combining with other elements
 - [[source-stripe-collect-addresses]] — full integration guide: Checkout Sessions vs Payment Intents API differences, syncAddressCheckbox, getValue(), blockPoBox, multi-page flow, CSP for own Maps key

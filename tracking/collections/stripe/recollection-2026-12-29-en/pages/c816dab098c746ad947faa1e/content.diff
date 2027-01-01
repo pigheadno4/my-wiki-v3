@@ -1,0 +1,118 @@
+--- raw/stripe-payments-zip-2026-11-07.md
++++ raw/stripe-payments-zip-2026-12-29.md
+@@ -4,8 +4,8 @@
+ 
+ Zip gives customers in Australia and the US a way to split purchases over a series of payments. Zip makes the full purchase amount, minus fees, available to you up front and collects repayments directly from the customer according to their payment-plan terms.
+ Payment method family: Buy now, pay later
+-Usability: Single-use
+-Access type: Instant provisional access
++Single-use or reusable: Single-use
++Payment method activation: Immediate, subject to review
+ Payment confirmation timing: Immediate
+ Settlement timing: Up to 2 business days (T+2)
+ Pricing: https://stripe.com/en-us/pricing/local-payment-methods#zip
+@@ -13,7 +13,6 @@
+ 
+ ### Account eligibility
+ Business location: AU, US
+-Account type: ✓ Merchant, ✓ Platform or marketplace (Connect)
+ Business model: ✓ B2B, ✓ B2C
+ Business category: View list of prohibited and restricted business categories
+ Review the list of *merchant category codes* (A Merchant Category Code (MCC) is a four-digit number that classifies the type of goods or services a business offers) that are prohibited or restricted for Zip.
+@@ -120,7 +119,7 @@
+ ### Payment support
+ Customer location: AU, US
+ Presentment currency: AUD, USD
+-Geographic coverage: ✓ Domestic, ✗ Crossborder
++Cross-border payments: Not supported
+ ### Payment options
+ 
+ Available payment options vary by country. Regardless of the option selected, Zip makes the full purchase amount, minus fees, available to you up front and collects installments directly from the customer.
+@@ -157,23 +156,23 @@
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✗ Manual capture
+   ✗ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
++  ✓ Full refunds
+   ✓ Partial refunds
+-  ✓ Full refunds
+   Submission window: 180 days
+   Processing time: 3–5 business days
+ 
+ Disputes:
++  ✓ Full disputes
+   ✗ Partial disputes
+-  ✓ Full disputes
+ ### Refunds 
+ 
+ You can issue a full or partial refund for a Zip payment within 180 calendar days of the original payment through the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md). A submitted refund is initially pending and completes asynchronously. Refunds typically complete 3–5 business days after Zip processes your refund confirmation, but this timing isn’t guaranteed. You can’t cancel a pending Zip refund.
+@@ -188,7 +187,7 @@
+ 
+ To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
+ 
+-Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
++Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
+ 
+ ### Disputes 
+ 
+@@ -202,13 +201,13 @@
+ 
+ **United States**: Zip manages dispute notifications for US Zip payments. Direct customers to [Zip Support](https://zip.co/us/contact-us) for help with a dispute.
+ 
+-**Australia**: Stripe notifies you of a dispute by email, in the [Stripe Dashboard](https://dashboard.stripe.com/disputes), and through a [`charge.dispute.created`](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) webhook event if your integration receives webhooks. The dispute reason and evidence deadline are available in the Dashboard and on the [Dispute object](https://docs.stripe.com/api/disputes/object.md).
++**Australia**: Stripe notifies you of a dispute by email, in the [Stripe Dashboard](https://dashboard.stripe.com/disputes), and through a [charge.dispute.created](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) webhook event if your integration receives webhooks. The dispute reason and evidence deadline are available in the Dashboard and on the [Dispute object](https://docs.stripe.com/api/disputes/object.md).
+ 
+ #### Responding to disputes 
+ 
+ **United States**: Zip manages responses for US Zip payment disputes directly. Direct customers to [Zip Support](https://zip.co/us/contact-us).
+ 
+-**Australia**: You have 12 calendar days from dispute creation to respond. [Submit evidence through the Dashboard](https://docs.stripe.com/disputes/responding.md#respond) or programmatically with the [Disputes API](https://docs.stripe.com/api/disputes/update.md). Evidence can include:
++**Australia**: You have 12 calendar days from dispute creation to respond. [Submit evidence through the Dashboard](https://docs.stripe.com/disputes/responding.md) or programmatically with the [Disputes API](https://docs.stripe.com/api/disputes/update.md). Evidence can include:
+ 
+ - Received return confirmation for shipped goods the customer returned
+ - Tracking ID
+@@ -234,21 +233,23 @@
+   ✗ Payment Method Messaging Element
+   ✓ In-app payments
+ 
+-Products:
+-  ✗ Managed Payments
+-  ✗ Billing
+-  ✗ Invoicing
+-  ✗ Customer Portal
+-  ✓ Radar
+-  ✗ Terminal
+-  ✓ Connect
+-
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✗ Payment Intents with setup_future_usage
+   ✗ Setup Intents
+-  ✗ Off-session payments
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✗ Subscriptions
++  ✗ Invoicing
++  ✗ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✓ Connect
+ Not supported when using Checkout in subscription mode or setup mode.
+ 
+ ### Add Zip branding to your website 

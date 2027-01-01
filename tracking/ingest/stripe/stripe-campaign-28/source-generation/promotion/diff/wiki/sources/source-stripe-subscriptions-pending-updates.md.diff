@@ -1,0 +1,61 @@
+--- wiki/sources/source-stripe-subscriptions-pending-updates.md
++++ wiki/sources/source-stripe-subscriptions-pending-updates.md
+@@ -2,9 +2,14 @@
+ title: "Stripe Subscriptions — Pending Updates"
+ type: source
+ date_ingested: 2026-11-08
++date_updated: 2026-12-02
++date_updated: 2026-12-03
+ canonical_url: https://docs.stripe.com/billing/subscriptions/pending-updates
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-dahlia-2026-05-27-pending-subscription-update-metadata-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-05-27-pending-subscription-updates-discount-and-discounts-properties-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-07-29-item-level-discounts-for-pending-updates-2026-11-07.md"
+   - "stripe-billing-subscriptions-pending-updates-2026-11-07.md"
+   - "stripe-subscriptions-pending-updates-2026.md"
+ tags: [stripe, billing, subscriptions, pending-updates, payment-failure, webhooks]
+@@ -66,11 +71,34 @@
+ 
+ - [[source-stripe-api-subscription-items-delete]] — The separate November Delete API lists `pending_if_incomplete` (Delete raw lines 64–65). The Pending Updates guide lists item Create and Update and leaves Delete coverage unresolved.
+ 
++### May 2026 Dahlia pending subscription update metadata
++
++The May 27, 2026 Dahlia changelog says Subscription Update and Subscription Item Update can include `metadata` with `payment_behavior=pending_if_incomplete`. The metadata is stored in `Subscription.pending_update.metadata`. When the pending update applies, Stripe merges it into the subscription’s metadata: it adds new keys, updates existing keys, and preserves unrelated keys. A successful retry after a failed payment is one example of applying the pending update. Stripe says the combination previously returned an error and callers omitting `metadata` are unaffected.
++
++> [!warning] Subscription Item Update scope
++> The changelog prose names Subscription and Subscription Item Update (raw line 9), while the REST and SDK tables list only the returned `Subscription.pending_update` field (raw lines 19–65). The November 7 Pending Updates guide lists `metadata` for Subscription Update and omits it from the Subscription Item Create/Update list (existing guide raw lines 118–147). These sources leave the item request scope unresolved.
++
++The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`. The note supplies no metadata clearing rule or evidence that a standalone metadata change generates an invoice. See [[source-stripe-api-subscriptions-object#Payment defaults and related objects|Subscription readback]] and [[stripe-subscriptions-pending-updates#Supported attributes|pending update attributes]].
++
++### May 2026 Dahlia pending subscription update discounts
++
++The May 27, 2026 Dahlia release adds a `discount` hash and a `discounts` array to the [[source-stripe-api-subscriptions-object#Payment defaults and related objects|Subscription object]] under `pending_update`. It describes these as pending discount changes scheduled for the next billing cycle. When updating a subscription with `payment_behavior=pending_if_incomplete`, inspect the returned `pending_update` to see pending discount changes.
++
++The REST change table lists the two response fields. It gives no new singular `discount` request parameter, precedence rule, or null and empty-array contract. The schedule wording describes intended changes. For application, use the payment, replacement, expiry and paused-resumption conditions in [[#Observe and resolve a pending update|the pending-update lifecycle]] and [[#Expiration and automatic removal|the expiration rules]]. The direct REST upgrade uses `Stripe-Version: 2026-05-27.dahlia`.
++
++### July 2026 Dahlia pending update item-level discounts
++
++The July 29, 2026 changelog adds support for item-level `discounts` with `payment_behavior=pending_if_incomplete` on Subscription Update and Subscription Item Create or Update. If payment fails or requires customer action, Stripe stores the item-level discount configuration in the Subscription’s `pending_update` hash. For failed payment, the changelog describes keeping the configuration until payment completes or expiry if no successful payment is made in 23 hours. See [[source-stripe-subscriptions-pending-updates#Expiration and automatic removal|Expiration and automatic removal]] for the separately dated guide’s expiry rules. (Changelog raw lines 9–15.)
++
++Direct REST uses `Stripe-Version: 2026-07-29.dahlia`. The capture gives no nested discount response schema, precedence with subscription-level discounts, event order or worked application after successful payment. (Changelog raw lines 9–26.)
++
+ ## Expiration and automatic removal
+ 
+ The `expires_at` time is the first trial end or earliest subscription-item current-period end if one falls within 23 hours of the update request; otherwise it is 23 hours after the request. The May prose spells this `expired_at`, while its JSON example and the November prose use `expires_at`.
+ 
+ Stripe also voids the invoice and removes the pending update if a billing threshold is reached or a linked subscription schedule enters a new phase. A later update with `billing_cycle_anchor`, a nonempty `items` list, `trial_end`, or `trial_from_plan=true` removes it even when values match. Conflicting discount or cancellation updates can also remove it: `discounts`, legacy `coupon` or `promotion_code`, `cancel_at_period_end`, or `cancel_at`. For discount conflicts, Stripe compares discount IDs and order; resubmitting even the same coupon or promotion code creates a new discount, while reusing the same discount IDs in the same order does not conflict.
++
++- [[source-stripe-subscriptions-pending-updates#July 2026 Dahlia pending update item-level discounts]] — 2026-07-29.dahlia reference. Dated pending update item discounts and separate expiration behavior.
+ 
+ ## Events and schedules
+ 
+@@ -91,5 +119,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-05-27-pending-subscription-update-metadata-2026-11-07|May 2026 pending subscription update metadata changelog]]
++- [[raw/stripe-changelog-dahlia-2026-05-27-pending-subscription-updates-discount-and-discounts-properties-2026-11-07|May 2026 pending subscription update discounts changelog]]
++- [[raw/stripe-changelog-dahlia-2026-07-29-item-level-discounts-for-pending-updates-2026-11-07|July 29, 2026 Dahlia pending update item-level discounts changelog]]
+ - [[stripe-billing-subscriptions-pending-updates-2026-11-07]] — Stripe guide captured November 7, 2026
+ - [[stripe-subscriptions-pending-updates-2026]] — Stripe guide captured May 13, 2026

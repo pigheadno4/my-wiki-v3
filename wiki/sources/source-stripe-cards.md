@@ -2,14 +2,31 @@
 title: "Stripe: Cards"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/cards"
 raw_files:
+  - "stripe-payments-cards-2026-12-29.md"
   - "stripe-payments-cards-2026-11-07.md"
   - "stripe-cards-2025.md"
 tags: [stripe, cards, card-brands, 3d-secure, sca, cartes-bancaires, interac, eftpos, apple-pay]
 ---
+
+## December 29, 2026 · Cards
+
+Stripe’s online card guide documents UnionPay through Apple Pay on the web and iOS. It also lists Jaywan in private preview for the United Arab Emirates, with 3DS support and no wallet support.
+
+- Cards are enabled by default. Stripe determines eligible payment methods using factors including amount, currency and payment flow. Cartes Bancaires and Interac require additional configuration.
+- Check the Stripe account country separately from the customer country, which describes where most cardholders are located. Jaywan lists the United Arab Emirates in both columns.
+- The eftpos Apple Pay restriction remains unchanged. Transactions must be in AUD and manual capture is unsupported.
+
+On 2026-11-07, the online matrix had no Jaywan row and the UnionPay Apple Pay footnote named the web (lines 44–53 and 61). On 2026-12-29, the matrix adds Jaywan in UAE private preview with 3DS and no wallets, and the UnionPay footnote explicitly includes iOS alongside the web (lines 44–54 and 62). The revised online payments and card-saving links are navigation changes (lines 9 and 40 in both captures).
+
+Evidence — [[raw/stripe-payments-cards-2026-12-29|Cards, December 29]] · Online card brand capabilities, lines 36–62, especially the UnionPay row at line 50, Jaywan at line 54 and Apple Pay footnotes at lines 58–62. Eligibility and configuration appear at lines 9 and 20–34.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -43,6 +60,8 @@ A customer enters card details at checkout and may face extra verification depen
 
 Card-issuer-managed installments in some regions cannot be created by using Subscriptions or SetupIntents as installment products. For EU cards that have both a local network such as Cartes Bancaires and an affiliated network such as Visa or Mastercard, the guide says businesses are required to let cardholders choose which brand processes the transaction; it points to Elements or Payments APIs to enable that choice (old raw line 92; new raw line 98). The India section links RBI-related resources rather than specifying a universal card outcome. See new raw lines 90-102.
 
+- [[source-stripe-india-network-tokenization#November 2026 Stripe India network tokenization]] — India card credential storage and network tokenization scope.
+
 ## Captured Asset
 
 - `raw/assets/stripe-cards-payment-flow.svg` — payment-flow diagram linked from the May capture. The November capture uses a remote SVG URL; that asset-path change does not establish a payment behavior change.
@@ -56,6 +75,8 @@ Card-issuer-managed installments in some regions cannot be created by using Subs
 - [[source-stripe-co-badged-cards-compliance]] — EU co-badged choice context.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-cards-2026-12-29|December 29, 2026 · Cards]]
 
 - [[raw/stripe-payments-cards-2026-11-07|2026-11-07 cards guide]] — full newer capture with qualified Apple Pay rows and Payment Element filter option.
 - [[raw/stripe-cards-2025|2026-05-01 cards guide]] — older full capture with unsupported UnionPay/eftpos wallet cells.

@@ -1,0 +1,85 @@
+{
+  "job_id": "issuing-controls-real-time-authorizations-direct-webhook-migration",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authorizations/direct-webhook-migration",
+  "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07.md",
+  "raw_sha256": "5e776afbe5cbc6566f56b9c69e09135e7458383e6c342cf750e2fa30c837b948",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 134
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07.md:13",
+      "text": "This guide only applies if you use the `/approve` and `/decline` endpoints for real-time authorizations."
+    },
+    {
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07.md:34",
+      "text": "After the decision, an `issuing_authorization.created` or `issuing_authorization.updated` webhook event is still sent."
+    },
+    {
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07.md:48",
+      "text": "You must respond with an HTTP status code of `200`, a `Stripe-Version` header set to a specific API version, and a Boolean of `approved` in the JSON body."
+    },
+    {
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07.md:57",
+      "text": "New field `request_history.reason_message`"
+    },
+    {
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07.md:63",
+      "text": "If you call an API method and include the direct webhook response body, the API method decision takes priority."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Navigates to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing authorization source entries",
+      "finding": "Indexes approve, decline and object pages for the closest existing coverage."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions",
+      "finding": "Links the deprecated approve and decline endpoints and keeps authorization approval separate from capture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-approve.md",
+      "scope": "Overview and Legacy request and result",
+      "finding": "Points to approval through the webhook response and states the old endpoint and controllability condition."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-decline.md",
+      "scope": "Overview",
+      "finding": "Points to decline through the webhook response, leaving the response schema and timeout unspecified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Pending request and verification history",
+      "finding": "Provides object context and separately scopes its JSON response note to the Basil changelog. It lacks the dual-path precedence rule."
+    }
+  ],
+  "findings": [
+    "The guide is for existing integrations using deprecated Approve and Decline endpoints. New integrations should adopt the direct response (raw lines 7-17).",
+    "After `issuing_authorization.request`, the webhook can return the decision directly and Stripe still emits a created or updated event (raw lines 32-36).",
+    "The response needs HTTP 200, a `Stripe-Version` header with a specific API version, and JSON Boolean `approved` matching that version's schema. The optional `amount` applies to controllable partial approvals (raw lines 46-50).",
+    "For response-validation errors, decision history records `request_history.reason` as `webhook_error` and adds `request_history.reason_message` (raw lines 52-57).",
+    "Try the route in the sandbox and migrate gradually. If both paths send decisions, the API method takes precedence (raw lines 59-65)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing source routes advertise the replacement, while the capture supplies a unified, migration-specific response contract, error readback and precedence rule for teams running both paths.",
+  "proposed_routing": "Draft wiki/sources/source-stripe-issuing-controls-real-time-authorizations-direct-webhook-migration.md as an Issuing authorization migration reference. Link both endpoint overviews and relate the authorization object Pending request and verification history section. Add provider navigation alongside the Issuing authorization entries if promoted.",
+  "uncertainties": [
+    "No response deadline, fallback policy or retry contract is specified here. Keep response-validation errors scoped to the documented condition.",
+    "The Ruby sample and its specific example API version give implementation illustrations. The capture records no independently verified live result."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/real-time-authorizations/direct-webhook-migration applies to integrations making the deprecated Approve and Decline calls and directs new integrations to direct responses (raw lines 7-17). For `issuing_authorization.request`, return HTTP 200, a specific `Stripe-Version`, and a JSON Boolean `approved` in a version-compatible body. The optional `amount` applies to controllable partial approvals. The later created or updated event still follows (raw lines 32-50). Invalid response validation uses `request_history.reason=webhook_error` plus `request_history.reason_message` (raw lines 52-57). Test in a sandbox and shift gradually. If both paths are used, the old API decision wins (raw lines 59-65). The Ruby example illustrates branching and log inspection without a live timing, retry or fallback guarantee (raw lines 65-133).",
+    "Q2": "https://docs.stripe.com/issuing/controls/real-time-authorizations/direct-webhook-migration should be source_required. The Approve and Decline sources link to the replacement and the object source provides history and versioned JSON context. This capture uniquely supplies the migration response contract and optional amount boundary, validation-error fields, and legacy API precedence when both paths submit a decision (raw lines 32-65). Route a focused migration source from both endpoint overviews and the provider index. Treat the general guide link as navigation and the sample's version as illustrative (raw line 111). Preserve the existing-integration scope and the absence of tested live behavior (raw lines 7-17 and 65-133)."
+  }
+}

@@ -1,0 +1,404 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "456bc3b5fe38d1fd4f67261d7efa92c98d7a276827d70b7f057d115494eaaf1e",
+    "contributors": {
+      "S0697": "a631d2bb06cf7908d687a899e646a02ca4a453bf0ad59ff8bfc3910c32833e2a",
+      "S0690": "849fcad57ab6ceffb5024088ccbbd08b8c3e23ba561e5eb89e552c95914af650",
+      "S0689": "75eccb985cfa9ac97df4aef23bcaf0ae539caa6332a823c13b3b2c06f0a46ed1",
+      "S0694": "b0941dda6087979c442a81987f1ee07c759cceacf8e718b5fdda76b3659a99d0",
+      "S0688": "14c49463d4e985b4e0dc2b1967c3ca70a631ef849cf1a4adf4798514af36b140",
+      "S0699": "7b5b913ef51e7e88c075d2858ce8a85d6d02d76786b24f838c64927792efb341",
+      "S0701": "aa92936de86c397cbf38b3aacbae5843a2c01a8ecd683051dbf73e90f44e2721",
+      "S0692": "b65d4b24425c3fa80864432a6b69708deada9ad41ada626317c3e6d613c11883",
+      "S0695": "30e9d8c5dcaece470e4069f93033d12dfe9e24a0d1a30fc3d946db2331d31e98"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-api-reserve-plan-object.md": "b039ef670c90953c88d8ced5be1b02bfc45925397389efb3dbcb3986f172cf73",
+      "wiki/sources/source-stripe-api-reserve-hold-object.md": "7747a9294fc4ba07c17551057c67853b19dc5b0cc4dcec2239aa32c520bd619f",
+      "wiki/sources/source-stripe-api-reserve-hold-list.md": "b91ffd0e638a57c03c322d5f2387adaeca019ff962935b71470ee673f7c25983",
+      "wiki/sources/source-stripe-api-reserve-plan-create.md": "f56e0384b60b93ad9aa9fdc02b2235238d2890fbecf7581e41b89edcb03f6de0",
+      "wiki/sources/source-stripe-api-reserve-hold-create.md": "d966739f32e60b779e8c9b062c9d38eaba863963f5c55b88241f3bcb2f4e71f6",
+      "wiki/sources/source-stripe-api-reserve-plan-update.md": "a7cd83afe8c41ae2294abfc6d6efcd9b594304803aa95c7e1407c82cbd9bc24d",
+      "wiki/sources/source-stripe-api-reserve-release-create.md": "3af27e7d1786938fb7ede486038464a50519e4f812ddce2acc3ef4bbb093f32c",
+      "wiki/sources/source-stripe-api-reserve-hold-update.md": "a1f4521c8d0bab174159eef4755630de77d10f1d3717f9073f7b982d9b6108e0",
+      "wiki/sources/source-stripe-api-reserve-plan-disable.md": "688e2ff149568206ea588894f804bb80d72b1997c62400ca981b7a344a2d1c58",
+      "wiki/concepts/stripe-reserves.md": "09f1832c4d2a4fd58a734efb40b3dd14b5b06675e8a599e151ae8c750642a393"
+    },
+    "changes": {
+      "wiki/concepts/stripe-reserves.md": {
+        "before": "129662d283504bb3ab45680cb570be59b24e14cf835eb4c2a13c5fd6ccd61b9b",
+        "after": "09f1832c4d2a4fd58a734efb40b3dd14b5b06675e8a599e151ae8c750642a393",
+        "patch": "--- \n+++ \n@@ -13,24 +13,24 @@\n [[source-stripe-api-reserves|Stripe’s Reserves API overview]] describes holding part of an account’s funds to cover future refunds and disputes. Stripe can place reserves on any account.\n \n ## Reserve Hold\n \n - [[source-stripe-api-reserve-hold-create|Create a Reserve Hold]] requires an amount, currency, and release schedule. `source_type` selects `bank_account`, `card`, or `fpx` and defaults to `card`.\n-- The [[source-stripe-api-reserve-hold-object|Reserve Hold object]] distinguishes an automatic `charge` Hold created on pay-in by an active Reserve Plan from a `standalone` Hold created by API without an associated Charge.\n+- The [[source-stripe-api-reserve-hold-object#December 29, 2026 · The ReserveHold object|December 29 ReserveHold object]] distinguishes a `charge` hold created automatically on pay-in by an active plan from a `standalone` hold with no associated Charge. The November definition also specified API creation. You cannot [[source-stripe-api-reserve-hold-update#December 29, 2026 · Update a ReserveHold|update a hold]] created by Stripe.\n - The [[source-stripe-api-reserve-hold-object#Balance and release fields|Hold reference]] says `is_releasable` can be false while release is in progress. `release_details` lists releases and amounts for that Hold.\n \n - [[raw/stripe-changelog-dahlia-2026-06-24-reserve-hold-reserve-release-details-2026-11-07]] — 2026-06-24.dahlia reference. Dated Reserve Hold release details.\n \n - [[source-stripe-connect-connected-account-reserves#Holds, releases and balance transactions]] — November 2026 Connect guide for the per-hold cap, automatic and manual release triggers, and paired ledger entries.\n \n - [[source-stripe-connect-connected-account-reserves#November 2026 connected-account reserves]] — Dated Connect connected-account reserve hold and plan guide.\n \n ## Reserve Plan\n \n-- The [[source-stripe-api-reserve-plan|Reserve Plans API family]] says a Reserve Plan automatically places holds until expiry on a portion of incoming Charges, including Charges resulting from platform-account Transfers.\n+- The [[source-stripe-api-reserve-plan|Reserve Plans API family]] says a Reserve Plan automatically places holds until expiry on a portion of incoming Charges, including Charges resulting from platform-account Transfers. An `active` plan can pause collection when the destination balance in the plan currency reaches or exceeds `collection_threshold`. Collection resumes below that amount. A brief overshoot is possible while the change propagates. See [[source-stripe-api-reserve-plan-object#December 29, 2026 · The ReservePlan object|December 29 threshold behavior]].\n - [[source-stripe-api-reserve-plan-create|Create a Reserve Plan]] requires the percentage and plan type. Omit `currency` to create a plan for all currencies.\n-- [[source-stripe-api-reserve-plan-disable|Disable a Reserve Plan]] is irreversible and releases associated Holds asynchronously. Its example shows `disabling` before the documented terminal `disabled` state.\n+- You cannot [[source-stripe-api-reserve-plan-update#December 29, 2026 · Update a ReservePlan|update]] or [[source-stripe-api-reserve-plan-disable#December 29, 2026 · Disable a ReservePlan|disable]] a ReservePlan created by Stripe. Where permitted, disablement is irreversible. The API describes asynchronous release and shows `disabling` before the terminal `disabled` state. Reconcile releases before treating the funds as returned.\n - The [[source-stripe-api-reserve-plan-object|Reserve Plan object]] affects Charges only while `active`. That reference defines `disabled` and `expired` as no longer reserving funds, with associated funds released. For [[source-stripe-connect-risk-management-settlement-reserves#December 29, 2026 · Settlement reserves|settlement reserves]], disabling a plan stops new holds. Confirm the funds returned by reconciling `plan_disabled` releases at the plan level. Disablement alone does not confirm full release.\n \n - [[source-stripe-api-reserve-plan-object#September 2026 Endive settlement reserves|September 2026 Endive settlement reserves]] — September 2026 Endive resource-specific destinations, manual release plan, and reconciliation boundary\n \n - [[source-stripe-connect-connected-account-reserves#Plan changes and disable timing]] — November 2026 Connect guide for fixed versus rolling plan updates and the separate Disable API timing qualification.\n@@ -39,11 +39,11 @@\n \n - [[source-stripe-connect-risk-management-settlement-reserves#November 2026 Connect settlement reserves]] — Connect settlement reserve plans, holds, releases and interface context.\n \n ## Reserve Release\n \n-- [[source-stripe-api-reserve-release-create|Create a Reserve Release]] manually releases funds from a specified Hold. Omitting `amount` releases the Hold’s full releasable amount.\n+- [[source-stripe-api-reserve-release-create|Create a Reserve Release]] manually releases funds from a specified Hold. Omitting `amount` releases the Hold’s full releasable amount. The [[source-stripe-api-reserve-release-create#December 29, 2026 · Create a ReserveRelease|December 29 release reference]] excludes holds created by Stripe.\n - The [[source-stripe-api-reserve-release-object|Reserve Release object]] records the release destination and reason. Its `reserve_plan` field can be populated for a Plan disable or a scheduled Hold expiry.\n \n - [[source-stripe-api-reserve-release-object#September 2026 Endive Reserve Release reason|September 2026 Endive Reserve Release reason]] — September 2026 Endive open reason enum and scheduled Hold expiry value change\n \n ## Related routes\n@@ -59,7 +59,17 @@\n - [[source-stripe-api-reserve-plan]] — 2026-11-07 Reserve Plans operations and lifecycle event routes.\n - [[source-stripe-api-reserves]] — 2026-11-07 purpose and account scope.\n \n ## December 2026 documentation\n \n+- [[source-stripe-api-reserve-plan-object#December 29, 2026 · The ReservePlan object|The ReservePlan object]] — ReservePlan object reference covering collection thresholds, active status during pauses and sandbox `livemode` values\n+- [[source-stripe-api-reserve-hold-object#December 29, 2026 · The ReserveHold object|The ReserveHold object]] — Stripe ReserveHold object reference covering Hold origin, live and sandbox status, and release fields\n+- [[source-stripe-api-reserve-hold-list#December 29, 2026 · List ReserveHolds|List ReserveHolds]] — List ReserveHolds API reference for your own account or one connected account, with filters and cursor pagination.\n+- [[source-stripe-api-reserve-plan-create#December 29, 2026 · Create a ReservePlan|Create a ReservePlan]] — Create a ReservePlan API reference for connected accounts, including percentage, release type and currency scope.\n+- [[source-stripe-api-reserve-hold-create#December 29, 2026 · Create a ReserveHold|Create a ReserveHold]] — Stripe REST reference for creating a `ReserveHold` on a connected account.\n+- [[source-stripe-api-reserve-plan-update#December 29, 2026 · Update a ReservePlan|Update a ReservePlan]] — Update a ReservePlan API reference covering configuration, percentage and metadata updates and the exclusion of Stripe-created plans.\n+- [[source-stripe-api-reserve-release-create#December 29, 2026 · Create a ReserveRelease|Create a ReserveRelease]] — Create a ReserveRelease API reference for manual releases from Holds other than those created by Stripe.\n+- [[source-stripe-api-reserve-hold-update#December 29, 2026 · Update a ReserveHold|Update a ReserveHold]] — Update a ReserveHold API reference covering release schedules, metadata and the exclusion of Stripe-created holds.\n+- [[source-stripe-api-reserve-plan-disable#December 29, 2026 · Disable a ReservePlan|Disable a ReservePlan]] — Disable a ReservePlan API reference covering irreversible disablement, the exclusion of Stripe-created plans and asynchronous hold release.\n+\n - [[source-stripe-connect-connected-account-reserves#December 29, 2026 · Set reserves on your connected accounts|Set reserves on your connected accounts]] — December 2026 Stripe Connect guide to connected-account reserves, Dashboard tiers, private-preview API and fixed versus rolling plans.\n - [[source-stripe-connect-risk-management-settlement-reserves#December 29, 2026 · Settlement reserves|Settlement reserves]] — Stripe Connect settlement reserves guide covering restricted-key permissions, active plan lookup and release reconciliation."
+      }
+    },
+    "evidence": {
+      "S0697": "9c4e720882568aeb6b16b1942a36faab434729587e75eeeae6f98acfd941dd38",
+      "S0690": "6e8afee1932eac2a7e3c4a80ef56a6087f20fcf51f9938e5667f20eb18ed217b",
+      "S0689": "bdd5dc7f201fca9afc90820ccd7cf2b015d015edb3d0566bd83ff1e3d658c13a",
+      "S0694": "80c4be5e67568cbb688cce21ef3976b1fa0c6b6e802e6b7e26b030f8839aeed2",
+      "S0688": "93f0da01ebac210af22fa39caebfbfc9c0c5df8b41b1e9f064e73caf42633b7f",
+      "S0699": "a3d7de53967f885e41177694a92019263652e6072b26407ad38f23c436dcef83",
+      "S0701": "216426b70500b0c6afccfc610edd84ee967a91c21a824b21bbe79d276371bec3",
+      "S0692": "2247aa5d09df2077ef263714d29ca7096603770bd0a55781d5946aeafcc870f1",
+      "S0695": "02ee01dacf218818b9d957038015a9207b3797c33ad60edfcac8115494a37f3b"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "All nine reciprocal captions and the combined definitions match the supplied December references. The changes preserve connected-account creation versus broader listing scope, creator-specific restrictions, the November standalone definition, and threshold-based collection pauses while a plan remains active. The warning correctly preserves the unresolved immediate-versus-asynchronous release conflict, and the reconciliation guidance avoids treating disablement as proof of returned funds. No material regression or navigation error was identified.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T15:01:29+00:00",
+    "job": "S0697",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e75207e7bbfc1d0ee3f724d55deabeef813e813237229fd8a99357b1f2c68845",
+    "deadline": 165,
+    "bytes": 64926,
+    "thread_sha256": "04258feacedfbae5ecfe5ab9ac7d09a95079af05703cb7dce3088f7972a597e9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24371,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 98,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:01:44+00:00",
+    "elapsed": 14.658024874981493,
+    "answer": "3763ce5ecd97f31bd10c48f272f6ba6a9112b350dbedf187fa56cfd3743e275f"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:01:29+00:00",
+    "job": "S0697",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e75207e7bbfc1d0ee3f724d55deabeef813e813237229fd8a99357b1f2c68845",
+    "deadline": 165,
+    "bytes": 64926,
+    "thread_sha256": "04258feacedfbae5ecfe5ab9ac7d09a95079af05703cb7dce3088f7972a597e9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24371,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 98,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:01:44+00:00",
+    "elapsed": 14.658024874981493,
+    "answer": "3763ce5ecd97f31bd10c48f272f6ba6a9112b350dbedf187fa56cfd3743e275f"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "456bc3b5fe38d1fd4f67261d7efa92c98d7a276827d70b7f057d115494eaaf1e",
+    "outputs": {
+      "wiki/sources/source-stripe-api-reserve-plan-object.md": "b039ef670c90953c88d8ced5be1b02bfc45925397389efb3dbcb3986f172cf73",
+      "wiki/sources/source-stripe-api-reserve-hold-object.md": "7747a9294fc4ba07c17551057c67853b19dc5b0cc4dcec2239aa32c520bd619f",
+      "wiki/sources/source-stripe-api-reserve-hold-list.md": "b91ffd0e638a57c03c322d5f2387adaeca019ff962935b71470ee673f7c25983",
+      "wiki/sources/source-stripe-api-reserve-plan-create.md": "f56e0384b60b93ad9aa9fdc02b2235238d2890fbecf7581e41b89edcb03f6de0",
+      "wiki/sources/source-stripe-api-reserve-hold-create.md": "d966739f32e60b779e8c9b062c9d38eaba863963f5c55b88241f3bcb2f4e71f6",
+      "wiki/sources/source-stripe-api-reserve-plan-update.md": "a7cd83afe8c41ae2294abfc6d6efcd9b594304803aa95c7e1407c82cbd9bc24d",
+      "wiki/sources/source-stripe-api-reserve-release-create.md": "3af27e7d1786938fb7ede486038464a50519e4f812ddce2acc3ef4bbb093f32c",
+      "wiki/sources/source-stripe-api-reserve-hold-update.md": "a1f4521c8d0bab174159eef4755630de77d10f1d3717f9073f7b982d9b6108e0",
+      "wiki/sources/source-stripe-api-reserve-plan-disable.md": "688e2ff149568206ea588894f804bb80d72b1997c62400ca981b7a344a2d1c58",
+      "wiki/concepts/stripe-reserves.md": "09f1832c4d2a4fd58a734efb40b3dd14b5b06675e8a599e151ae8c750642a393"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "All nine reciprocal captions and the combined definitions match the supplied December references. The changes preserve connected-account creation versus broader listing scope, creator-specific restrictions, the November standalone definition, and threshold-based collection pauses while a plan remains active. The warning correctly preserves the unresolved immediate-versus-asynchronous release conflict, and the reconciliation guidance avoids treating disablement as proof of returned funds. No material regression or navigation error was identified.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S0697",
+    "stage": "source",
+    "raw_sha256": "c2ffb7a4efeb1ed08bc827e2356bf9c010036cbd09190297087a5ebe92a79222",
+    "result_sha256": "8f779772bc10902abd6d09a84c311a42804921863fef6b754a61015fec53753a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0697",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-reserve-plan-object.md",
+    "canonical_url": "https://docs.stripe.com/api/reserve/plan/object",
+    "raw_path": "raw/stripe-api-reserve-plan-object-2026-12-29.md",
+    "raw_sha256": "c2ffb7a4efeb1ed08bc827e2356bf9c010036cbd09190297087a5ebe92a79222",
+    "concept": "stripe-reserves",
+    "source_baseline": "120351f02d3f67e1bbec25b95aff6cd7de0f683464b45a7d5ba29f059923be43",
+    "concept_baseline": "129662d283504bb3ab45680cb570be59b24e14cf835eb4c2a13c5fd6ccd61b9b"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0697",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — The Reserve Plan object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/reserve/plan/object\"\nraw_files:\n  - \"stripe-api-reserve-plan-object-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07.md\"\n  - \"stripe-api-reserve-plan-object-2026-11-07.md\"\ntags: [stripe, api-v1, connect, reserves, reserve-plans]\n---\n\n## December 29, 2026 · The ReservePlan object\n\nAn `active` ReservePlan can pause collection when its destination balance reaches or exceeds `collection_threshold`. Collection resumes when the balance falls below the threshold, without a change in plan status.\n\n- Stripe compares the destination balance in the plan’s currency against the threshold in that currency’s smallest unit. The field is omitted when unset. Collection may briefly exceed the threshold while the status update propagates.\n- `livemode` is `true` only for live objects and `false` otherwise, including sandbox objects.\n\nOn 2026-11-07, the object listed no `collection_threshold`, described `active` as reserving funds and associated `livemode` false with test mode (lines 31–38, 70–71 and 85–89). On 2026-12-29, it documents threshold-based pauses and resumption while `active`, possible temporary overcollection and explicit sandbox coverage for `livemode` false (lines 37–38, 73–74 and 88–92).\n\nEvidence — [[raw/stripe-api-reserve-plan-object-2026-12-29|The ReservePlan object, December 29]] · Attributes, lines 37–38, 52–65, 73–74 and 82–92\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis [[stripe|Stripe]] reference was captured on 2026-11-07. A Reserve Plan applies a percentage to each Charge and affects Charges only while `active`. An unset `currency` means all currencies. The `destination` enum identifies where reserved funds are held (`risk_reserved`, `settlement_reserved`, or `other`) (lines 49–62 and 79–89). See [[stripe-reserves|Stripe Reserves]].\n\n## Status and release type\n\nThe object lists `active`, `disabled`, `expired`, and `other`. Its `disabled` and `expired` definitions both say the Plan no longer reserves funds and associated funds have been released. `disabled_at` is nullable (lines 64–65 and 85–98). The separate [[source-stripe-api-reserve-plan-disable|2026-11-07 Disable operation]] shows `disabling` and `disabled_at: null` in its non-live example (Disable lines 24–42). This object enum does not list `disabling`.\n\nThe object’s type enum includes `fixed_release`, `rolling_release`, `manual_release`, and `other`. In this object reference, manual release occurs when the Plan is manually disabled. The [`fixed_release`](https://docs.stripe.com/api/reserve/plan/object.md?query=fixed_release) and [`rolling_release`](https://docs.stripe.com/api/reserve/plan/object.md?query=rolling_release) objects describe the all-funds release time and rolling hold duration, respectively (lines 67–74, 82–83 and 100–113).\n\nThe non-live object illustration shows an active rolling USD Plan. It leaves `disabled_at` null and omits `destination` (lines 9–27).\n\n### September 2026 Endive settlement reserves\n\nThe September 30, 2026 Endive release adds a returned `destination` to all three Reserve objects. Plans and [[source-stripe-api-reserve-hold-object#Balance and release fields|Holds]] list `risk_reserved`, `settlement_reserved`, and `other`. [[source-stripe-api-reserve-release-object#Overview|Releases]] list `payments` and `other`. The former implicit destinations were `risk_reserved` for Plans and Holds and `payments` for Releases. Read each object’s `destination` when reporting or reconciling funds (changelog raw lines 9–12 and 19–46).\n\nReserve Plan `type` adds `manual_release` and `other` alongside `fixed_release` and `rolling_release`. The returned `manual_release` property indicates that the Plan reserves funds until disabled and releases them without a schedule. Plan `status` also adds `other` alongside `active`, `disabled`, and `expired`. The REST rows describe returned objects. They leave Create and Update inputs, destination defaults and nullability, account eligibility, disable transition timing, and observed money movement unspecified. Direct REST uses `Stripe-Version: 2026-09-30.endive`. See [[stripe-reserves#Reserve Plan|Reserve Plan]] for related operations (changelog raw lines 14–17, 29–51 and 122–131).\n\n## Related Pages\n\n- [[source-stripe-api-reserve-plan]] — Plan routes and events.\n- [[source-stripe-api-reserve-plan-create]] and [[source-stripe-api-reserve-plan-update]] — separate request contracts.\n- [[source-stripe-api-balance]] and [[source-stripe-radar-for-platforms]] — balance and platform Dashboard context.\n\n## Raw Sources\n\n- [[raw/stripe-api-reserve-plan-object-2026-12-29|December 29, 2026 · The ReservePlan object]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07|September 30, 2026 Endive settlement reserves changelog]]\n- [[raw/stripe-api-reserve-plan-object-2026-11-07|The ReservePlan object, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Stripe compares the threshold with the amount in the plan’s destination balance in that currency.",
+        "location": "L38"
+      },
+      {
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+        "location": "L74"
+      },
+      {
+        "text": "The plan can reserve funds from eligible charges. It stays active even when collection pauses at or above its `collection_threshold`.",
+        "location": "L92"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0697-route",
+          "target_path": "wiki/concepts/stripe-reserves.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-reserve-plan-object#December 29, 2026 · The ReservePlan object|The ReservePlan object]] — ReservePlan object reference covering collection thresholds, active status during pauses and sandbox `livemode` values",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-reserve-plan-object-2026-12-29.md",
+    "raw_sha256": "c2ffb7a4efeb1ed08bc827e2356bf9c010036cbd09190297087a5ebe92a79222",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0697",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and standalone answers. The chapter accurately preserves the destination balance, currency units, pause and resumption conditions, active status, possible temporary overcollection and sandbox interpretation. It makes no rollout inference. All three quotes match the current lines exactly. The reciprocal caption and destination match the documented object and dated heading. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0697-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:58:22+00:00",
+    "job": "S0697",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6e6c929441ff3ef3285bcf4080449caae0bd1b12a2761c2ce9a9acd681e6d832",
+    "deadline": 165,
+    "bytes": 36543,
+    "thread_sha256": "5225a9d4ce5f6cfdcdd55b7f05e687be22a7a7267e4457338fca19a55000dbf1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17190,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:58:35+00:00",
+    "elapsed": 12.738882249919698,
+    "answer": "d5e317470719379def8b94ba7ec26fd46dbd6cd960f02be82488f5e8e261ba30"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:58:22+00:00",
+    "job": "S0697",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6e6c929441ff3ef3285bcf4080449caae0bd1b12a2761c2ce9a9acd681e6d832",
+    "deadline": 165,
+    "bytes": 36543,
+    "thread_sha256": "5225a9d4ce5f6cfdcdd55b7f05e687be22a7a7267e4457338fca19a55000dbf1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17190,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:58:35+00:00",
+    "elapsed": 12.738882249919698,
+    "answer": "d5e317470719379def8b94ba7ec26fd46dbd6cd960f02be82488f5e8e261ba30"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 38,
+        "text": "Stripe compares the threshold with the amount in the plan’s destination balance in that currency."
+      },
+      {
+        "line": 74,
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+      },
+      {
+        "line": 92,
+        "text": "The plan can reserve funds from eligible charges. It stays active even when collection pauses at or above its `collection_threshold`."
+      }
+    ],
+    "summary": "An `active` ReservePlan can pause collection when its destination balance reaches or exceeds `collection_threshold`. Collection resumes when the balance falls below the threshold, without a change in plan status.",
+    "details": "- Stripe compares the destination balance in the plan’s currency against the threshold in that currency’s smallest unit. The field is omitted when unset. Collection may briefly exceed the threshold while the status update propagates.\n- `livemode` is `true` only for live objects and `false` otherwise, including sandbox objects.",
+    "change": "On 2026-11-07, the object listed no `collection_threshold`, described `active` as reserving funds and associated `livemode` false with test mode (lines 31–38, 70–71 and 85–89). On 2026-12-29, it documents threshold-based pauses and resumption while `active`, possible temporary overcollection and explicit sandbox coverage for `livemode` false (lines 37–38, 73–74 and 88–92).",
+    "locator": "Attributes, lines 37–38, 52–65, 73–74 and 82–92",
+    "caption": "ReservePlan object reference covering collection thresholds, active status during pauses and sandbox `livemode` values",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 reference describes returned `reserve.plan` attributes. Only an `active` plan can reserve a percentage of eligible Charges. Stripe pauses collection at or above the configured threshold in the plan’s destination balance for that currency and resumes below it. The plan remains `active`, and collection can briefly exceed the threshold during propagation. The threshold uses the currency’s smallest unit and is omitted when unset (lines 34–38, 52–56 and 82–92).",
+      "On 2026-11-07, the object listed no `collection_threshold`, described `active` as reserving funds and specified `livemode` false for test mode (lines 31–38, 70–71 and 85–89). On 2026-12-29, Stripe documents a threshold in the plan currency’s smallest unit, omitted when unset. Collection pauses at or above that currency’s destination balance threshold and resumes below it while the plan stays `active`. Allow for brief overcollection during propagation, avoid treating `active` as proof of collection and interpret `livemode` false as non-live, including sandbox objects (lines 37–38, 73–74 and 88–92)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:57:57+00:00",
+    "job": "S0697",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3bb646d39931242c500cce25ce88103a4f1d55ec403e00dec8f89d293d7917d3",
+    "deadline": 165,
+    "bytes": 31690,
+    "thread_sha256": "e995c8db8d6d6e8c09d162724a61fdbb3966c7d6158d832c9103bf31bb59da7b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15900,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 601,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:58:22+00:00",
+    "elapsed": 25.14892741688527,
+    "answer": "5afe2bdf1b17559fe2eb9c5434ad857651f1b91537df8ac64751f27a884d0bac"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:57:57+00:00",
+    "job": "S0697",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3bb646d39931242c500cce25ce88103a4f1d55ec403e00dec8f89d293d7917d3",
+    "deadline": 165,
+    "bytes": 31690,
+    "thread_sha256": "e995c8db8d6d6e8c09d162724a61fdbb3966c7d6158d832c9103bf31bb59da7b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15900,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 601,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:58:22+00:00",
+    "elapsed": 25.14892741688527,
+    "answer": "5afe2bdf1b17559fe2eb9c5434ad857651f1b91537df8ac64751f27a884d0bac"
+  },
+  "source/approved.json": {
+    "job": "S0697",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0697",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — The Reserve Plan object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/reserve/plan/object\"\nraw_files:\n  - \"stripe-api-reserve-plan-object-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07.md\"\n  - \"stripe-api-reserve-plan-object-2026-11-07.md\"\ntags: [stripe, api-v1, connect, reserves, reserve-plans]\n---\n\n## December 29, 2026 · The ReservePlan object\n\nAn `active` ReservePlan can pause collection when its destination balance reaches or exceeds `collection_threshold`. Collection resumes when the balance falls below the threshold, without a change in plan status.\n\n- Stripe compares the destination balance in the plan’s currency against the threshold in that currency’s smallest unit. The field is omitted when unset. Collection may briefly exceed the threshold while the status update propagates.\n- `livemode` is `true` only for live objects and `false` otherwise, including sandbox objects.\n\nOn 2026-11-07, the object listed no `collection_threshold`, described `active` as reserving funds and associated `livemode` false with test mode (lines 31–38, 70–71 and 85–89). On 2026-12-29, it documents threshold-based pauses and resumption while `active`, possible temporary overcollection and explicit sandbox coverage for `livemode` false (lines 37–38, 73–74 and 88–92).\n\nEvidence — [[raw/stripe-api-reserve-plan-object-2026-12-29|The ReservePlan object, December 29]] · Attributes, lines 37–38, 52–65, 73–74 and 82–92\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis [[stripe|Stripe]] reference was captured on 2026-11-07. A Reserve Plan applies a percentage to each Charge and affects Charges only while `active`. An unset `currency` means all currencies. The `destination` enum identifies where reserved funds are held (`risk_reserved`, `settlement_reserved`, or `other`) (lines 49–62 and 79–89). See [[stripe-reserves|Stripe Reserves]].\n\n## Status and release type\n\nThe object lists `active`, `disabled`, `expired`, and `other`. Its `disabled` and `expired` definitions both say the Plan no longer reserves funds and associated funds have been released. `disabled_at` is nullable (lines 64–65 and 85–98). The separate [[source-stripe-api-reserve-plan-disable|2026-11-07 Disable operation]] shows `disabling` and `disabled_at: null` in its non-live example (Disable lines 24–42). This object enum does not list `disabling`.\n\nThe object’s type enum includes `fixed_release`, `rolling_release`, `manual_release`, and `other`. In this object reference, manual release occurs when the Plan is manually disabled. The [`fixed_release`](https://docs.stripe.com/api/reserve/plan/object.md?query=fixed_release) and [`rolling_release`](https://docs.stripe.com/api/reserve/plan/object.md?query=rolling_release) objects describe the all-funds release time and rolling hold duration, respectively (lines 67–74, 82–83 and 100–113).\n\nThe non-live object illustration shows an active rolling USD Plan. It leaves `disabled_at` null and omits `destination` (lines 9–27).\n\n### September 2026 Endive settlement reserves\n\nThe September 30, 2026 Endive release adds a returned `destination` to all three Reserve objects. Plans and [[source-stripe-api-reserve-hold-object#Balance and release fields|Holds]] list `risk_reserved`, `settlement_reserved`, and `other`. [[source-stripe-api-reserve-release-object#Overview|Releases]] list `payments` and `other`. The former implicit destinations were `risk_reserved` for Plans and Holds and `payments` for Releases. Read each object’s `destination` when reporting or reconciling funds (changelog raw lines 9–12 and 19–46).\n\nReserve Plan `type` adds `manual_release` and `other` alongside `fixed_release` and `rolling_release`. The returned `manual_release` property indicates that the Plan reserves funds until disabled and releases them without a schedule. Plan `status` also adds `other` alongside `active`, `disabled`, and `expired`. The REST rows describe returned objects. They leave Create and Update inputs, destination defaults and nullability, account eligibility, disable transition timing, and observed money movement unspecified. Direct REST uses `Stripe-Version: 2026-09-30.endive`. See [[stripe-reserves#Reserve Plan|Reserve Plan]] for related operations (changelog raw lines 14–17, 29–51 and 122–131).\n\n## Related Pages\n\n- [[source-stripe-api-reserve-plan]] — Plan routes and events.\n- [[source-stripe-api-reserve-plan-create]] and [[source-stripe-api-reserve-plan-update]] — separate request contracts.\n- [[source-stripe-api-balance]] and [[source-stripe-radar-for-platforms]] — balance and platform Dashboard context.\n\n## Raw Sources\n\n- [[raw/stripe-api-reserve-plan-object-2026-12-29|December 29, 2026 · The ReservePlan object]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-settlement-reserve-api-2026-11-07|September 30, 2026 Endive settlement reserves changelog]]\n- [[raw/stripe-api-reserve-plan-object-2026-11-07|The ReservePlan object, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Stripe compares the threshold with the amount in the plan’s destination balance in that currency.",
+          "location": "L38"
+        },
+        {
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+          "location": "L74"
+        },
+        {
+          "text": "The plan can reserve funds from eligible charges. It stays active even when collection pauses at or above its `collection_threshold`.",
+          "location": "L92"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0697-route",
+            "target_path": "wiki/concepts/stripe-reserves.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-reserve-plan-object#December 29, 2026 · The ReservePlan object|The ReservePlan object]] — ReservePlan object reference covering collection thresholds, active status during pauses and sandbox `livemode` values",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-reserve-plan-object-2026-12-29.md",
+      "raw_sha256": "c2ffb7a4efeb1ed08bc827e2356bf9c010036cbd09190297087a5ebe92a79222",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 38,
+          "text": "Stripe compares the threshold with the amount in the plan’s destination balance in that currency."
+        },
+        {
+          "line": 74,
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+        },
+        {
+          "line": 92,
+          "text": "The plan can reserve funds from eligible charges. It stays active even when collection pauses at or above its `collection_threshold`."
+        }
+      ],
+      "summary": "An `active` ReservePlan can pause collection when its destination balance reaches or exceeds `collection_threshold`. Collection resumes when the balance falls below the threshold, without a change in plan status.",
+      "details": "- Stripe compares the destination balance in the plan’s currency against the threshold in that currency’s smallest unit. The field is omitted when unset. Collection may briefly exceed the threshold while the status update propagates.\n- `livemode` is `true` only for live objects and `false` otherwise, including sandbox objects.",
+      "change": "On 2026-11-07, the object listed no `collection_threshold`, described `active` as reserving funds and associated `livemode` false with test mode (lines 31–38, 70–71 and 85–89). On 2026-12-29, it documents threshold-based pauses and resumption while `active`, possible temporary overcollection and explicit sandbox coverage for `livemode` false (lines 37–38, 73–74 and 88–92).",
+      "locator": "Attributes, lines 37–38, 52–65, 73–74 and 82–92",
+      "caption": "ReservePlan object reference covering collection thresholds, active status during pauses and sandbox `livemode` values",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 reference describes returned `reserve.plan` attributes. Only an `active` plan can reserve a percentage of eligible Charges. Stripe pauses collection at or above the configured threshold in the plan’s destination balance for that currency and resumes below it. The plan remains `active`, and collection can briefly exceed the threshold during propagation. The threshold uses the currency’s smallest unit and is omitted when unset (lines 34–38, 52–56 and 82–92).",
+        "On 2026-11-07, the object listed no `collection_threshold`, described `active` as reserving funds and specified `livemode` false for test mode (lines 31–38, 70–71 and 85–89). On 2026-12-29, Stripe documents a threshold in the plan currency’s smallest unit, omitted when unset. Collection pauses at or above that currency’s destination balance threshold and resumes below it while the plan stays `active`. Allow for brief overcollection during propagation, avoid treating `active` as proof of collection and interpret `livemode` false as non-live, including sandbox objects (lines 37–38, 73–74 and 88–92)."
+      ]
+    },
+    "review": {
+      "job_id": "S0697",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and standalone answers. The chapter accurately preserves the destination balance, currency units, pause and resumption conditions, active status, possible temporary overcollection and sandbox interpretation. It makes no rollout inference. All three quotes match the current lines exactly. The reciprocal caption and destination match the documented object and dated heading. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0697-route"
+      ]
+    },
+    "review_sha256": "d5e317470719379def8b94ba7ec26fd46dbd6cd960f02be82488f5e8e261ba30",
+    "worker_sha256": "5afe2bdf1b17559fe2eb9c5434ad857651f1b91537df8ac64751f27a884d0bac",
+    "baseline": "120351f02d3f67e1bbec25b95aff6cd7de0f683464b45a7d5ba29f059923be43"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "stripe-billing-scripts:38": {
+    "topic": "wiki/concepts/stripe-billing-scripts.md",
+    "topic_baseline": "4733d67ffb262ae7b8f94e6f95efbe060a7c8b11c1e72517989201f8d7ca307d",
+    "line": 38,
+    "old": "A user-authored Billing Script targets a typed extension point. After CLI upload, wait for Stripe processing and review before installing through the Dashboard or the App Install API. With sandbox approval, install the private app, activate in the Dashboard and test. Wait for production approval before live installation and activation. Version changes immediately affect future operations. On script failure Stripe uses standard functionality for the affected operation. See [[source-stripe-billing-scripts-author-your-own#December 29, 2026 · Author your own scripts|authoring and approving a script]] and [[source-stripe-billing-scripts-configure#December 29, 2026 · Configure a script in the Dashboard|configuration]].",
+    "new": "A user-authored Billing Script targets a typed extension point. After CLI upload, wait for Stripe processing and review before installing through the Dashboard or the App Install API. With sandbox approval, install the private app, follow the activation steps for that extension and test. For Discount Calculation, configure the installed extension when you create a custom coupon in the Dashboard or API. Skip the activation step on the Billing customizations page. See [[source-stripe-billing-scripts-discount-calculation#December 29, 2026 · Customize discount calculations|discount extension setup]]. Wait for production approval before live installation and activation. Version changes immediately affect future operations. The general fallback is standard functionality for the affected operation. A failed Discount Calculation script gives a zero discount without a retry. See [[source-stripe-billing-scripts-author-your-own#December 29, 2026 · Author your own scripts|authoring and approving a script]] and [[source-stripe-billing-scripts-configure#December 29, 2026 · Configure a script in the Dashboard|configuration]].",
+    "evidence": {
+      "S1154": {
+        "36": "1. Create and upload your app using the [prorations extension walkthrough](https://docs.stripe.com/extensions/scripts/build-prorations-extension.md), with `commerce.discount_calculation` as the extension point ID instead of `billing.prorations`.",
+        "37": "2. Complete [upload review](https://docs.stripe.com/extensions/scripts/build-prorations-extension.md#upload), and [install the app](https://docs.stripe.com/stripe-apps/upload-install-app.md) in the account or sandbox where you create the coupon. For live mode, Stripe must approve your script before you can install and use it.",
+        "38": "3. Configure the installed extension when you [create a custom coupon](https://docs.stripe.com/billing/scripts/discount-calculation.md#configure-your-extension-with-a-coupon), instead of activating it on the Billing customizations page.",
+        "244": "Stripe validates the result before applying it. Invalid results or runtime script failures cause the extension call to fail, and Stripe doesn’t retry failed discount-calculation requests. Return a zero discount when an item isn’t eligible or when required values don’t match. If the script fails, Stripe falls back to a zero discount amount.",
+        "257": "Test in a sandbox before activating the extension for live invoices. Build the app to regenerate and validate its configuration schema, then upload and install it in the sandbox. After you confirm the results, configure and activate the extension for the intended account.",
+        "261": "Configure your extension by creating a new `custom` coupon from either the Dashboard or the API."
+      }
+    },
+    "prepared": "2026-12-30T00:25:01+00:00"
+  },
+  "stripe-billing-scripts:49": {
+    "topic": "wiki/concepts/stripe-billing-scripts.md",
+    "topic_baseline": "4733d67ffb262ae7b8f94e6f95efbe060a7c8b11c1e72517989201f8d7ca307d",
+    "line": 49,
+    "old": "The November 2026 early-access Discount Calculation guide supports extension-backed custom coupons at the Quote level and recalculates their discount after acceptance. Legacy script-backed coupons remain unsupported on Quotes. A failing Discount Calculation script falls back to zero. See [[source-stripe-billing-scripts-discount-calculation]].",
+    "new": "The November 2026 early-access Discount Calculation guide supports extension-backed custom coupons at the quote level. Stripe calculates the discount on the quote. When you accept it, Stripe recalculates the discount for the resulting invoice or subscription. Legacy script-backed coupons remain unsupported on Quotes. A failing Discount Calculation script falls back to zero. See [[source-stripe-billing-scripts-discount-calculation]]. The [[source-stripe-billing-scripts-discount-calculation#December 29, 2026 · Customize discount calculations|December 29 guide]] keeps that distinction. Apply the extension-backed coupon to the quote through the Dashboard or the quote’s `discounts` parameter. Direct application to quote line items is unsupported.",
+    "evidence": {
+      "S1154": {
+        "63": "You can apply an extension-backed custom coupon to a quote using the quote’s `discounts` parameter or the Dashboard. Stripe runs the extension to calculate the quote’s discount. When you accept the quote, Stripe recalculates the discount for the resulting invoice or subscription. Your script should return the same amount for the same inputs.",
+        "65": "Legacy script-backed coupons remain unsupported on quotes. You can’t apply extension-backed coupons directly to quote line items.",
+        "244": "Stripe validates the result before applying it. Invalid results or runtime script failures cause the extension call to fail, and Stripe doesn’t retry failed discount-calculation requests. Return a zero discount when an item isn’t eligible or when required values don’t match. If the script fails, Stripe falls back to a zero discount amount."
+      }
+    },
+    "prepared": "2026-12-30T00:34:16+00:00"
+  },
+  "stripe-usage-based-billing:294": {
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "topic_baseline": "2d8ed6acaeafb98fd33c5c5b6c383201bcc8a815130637b6dd312bed5edc8912",
+    "line": 294,
+    "old": "The [[source-stripe-billing-subscriptions-usage-based-analytics|Meter Usage Analytics API]] is a request-access public preview for customer usage over time, with dimension grouping and multiple-meter queries. It has its own 100-request-per-second account limit and exposes `data_refreshed_at` because results can lag. The guide’s response and chart fixtures use different field names.",
+    "new": "The [[source-stripe-billing-subscriptions-usage-based-analytics#December 29, 2026 · Analyze and query meter usage|December 29 Meter Usage Analytics guide]] describes a request-access public preview for customer usage over time, with dimension grouping and multiple-meter queries. Its separate per-account limit is 100 requests per second. Check `refreshed_at` for lag. The response and chart examples agree on `rows.data`, `starts_at` and `value`. The November 7 guide used `data_refreshed_at` in its freshness advice and its chart used different fields.",
+    "evidence": {
+      "S1263": {
+        "11": "This API is available in public preview. [Request access to this API](https://docs.stripe.com/billing/subscriptions/usage-based/analytics.md#billing_meter_usage_api_preview).",
+        "119": "  \"refreshed_at\": 1738367400,",
+        "121": "  \"rows\": {",
+        "125": "    \"data\": [",
+        "128": "        \"starts_at\": 1735689600,",
+        "130": "        \"value\": 1500,",
+        "177": "const data = stripeApiResponse.rows.data;",
+        "184": "  const date = new Date(point.starts_at * 1000).toISOString().split('T')[0];",
+        "186": "  const value = point.value;",
+        "246": "The Meter Usage Analytics API has its own rate limit of 100 requests per second per account, which is separate from the Stripe overall API rate limits. If you exceed this limit, the API returns a `429 Too Many Requests` status code.",
+        "256": "Usage data might have a slight delay. You can use the `refreshed_at` field in the response to understand data freshness. Also consider this latency when building real-time dashboards or alerts."
+      }
+    },
+    "prepared": "2026-12-30T00:29:42+00:00"
+  },
+  "stripe-money-management-v2:62": {
+    "topic": "wiki/concepts/stripe-money-management-v2.md",
+    "topic_baseline": "96d1b7fcdadc027f1af12162dcbce33f5a28ac4f72b0b8c6eee733fd5d9d81e4",
+    "line": 62,
+    "old": "v2 Inbound Transfer creation requires a verified bank credential and an active InboundTransferMandate when the scheme requires one, such as UK Bacs. Limits vary by account and rail, and the endpoint documents a managed-account creation error. See [[source-stripe-api-v2-money-management-inbound-transfers-create#Eligibility and errors]].",
+    "new": "To create a v2 InboundTransfer, use a verified bank credential and ensure there is an active InboundTransferMandate when the scheme requires one. The [[source-stripe-api-v2-money-management-inbound-transfers-create#Eligibility and errors|November 7 reference]] used UK Bacs as an example. The [[source-stripe-api-v2-money-management-inbound-transfers-create#December 29, 2026 · Create an Inbound Transfer|December 29 Create reference]] omits the example and keeps the scheme-dependent requirement. That omission establishes no exemption. Per-transfer and rolling weekly limits vary by account and rail. The endpoint also lists a managed-account creation error.",
+    "evidence": {
+      "S1069": {
+        "7": "Creates an InboundTransfer to pull funds from a bank account into a financial account. Per-transfer and rolling weekly limits vary by account and payment rail. See [transfer limits](https://docs.stripe.com/treasury/add-funds.md#transfer-limits).",
+        "97": "  The verified bank account credential to debit for this InboundTransfer.",
+        "119": "| 400 | inbound_transfer_from_payment_method_mandate_inactive | Returned when the payment method’s scheme requires an active mandate but no active InboundTransferMandate authorizes Stripe to debit it. |",
+        "122": "| 400 | inbound_transfer_from_payment_method_unverified | Returned when a PaymentMethod that has not been verified, is provided. |",
+        "124": "| 400 | unsupported_operation_with_managed_financial_account | Creation of an object is not allowed with a managed account. |"
+      }
+    },
+    "prepared": "2026-12-30T00:31:20+00:00"
+  },
+  "stripe-subscriptions:156": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "e6ea96a33f7cccc55319d9129b5edeabd7927efcc094e9ee38c1c73b3136e073",
+    "line": 156,
+    "old": "2. Create Checkout Session: `mode: 'subscription'`, `line_items: [{ price, quantity }]`",
+    "new": "2. Create a Checkout Session with `mode: 'subscription'`. For licensed pricing include the price and quantity in `line_items`. For metered usage-based billing pass the price and omit `quantity`. See the [[source-stripe-checkout-subscriptions-quickstart#December 29, 2026 · Build a prebuilt subscription page with Stripe Checkout|December Checkout quickstart]].",
+    "evidence": {
+      "S0586": {
+        "76": "  Describes how to compute the price per period. Either `per_unit` or `tiered`. `per_unit` indicates that the fixed amount (specified in `amount`) will be charged per unit in `quantity` (for plans with `usage_type=licensed`), or per unit of total usage (for plans with `usage_type=metered`). `tiered` indicates that the unit pricing will be computed using a tiering strategy as defined using the `tiers` and `tiers_mode` attributes.",
+        "115": "  Configures how the quantity per period should be determined. Can be either `metered` or `licensed`. `licensed` automatically bills the `quantity` set when adding it to a subscription. `metered` bills the total usage reported for the period, such as meter events sent to the [meter](https://docs.stripe.com/api/billing/meter.md) attached to the price. Defaults to `licensed`."
+      },
+      "S1139": {
+        "584": "    line_items: [",
+        "585": "      {",
+        "586": "        price: prices.data[0].id,",
+        "587": "        // For usage-based billing, don't pass quantity",
+        "588": "        quantity: 1,"
+      }
+    },
+    "prepared": "2026-12-30T00:33:33+00:00"
+  },
+  "stripe-subscriptions:158": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "e6ea96a33f7cccc55319d9129b5edeabd7927efcc094e9ee38c1c73b3136e073",
+    "line": 158,
+    "old": "4. On `checkout.session.completed`: save `customer.id` and `subscription.id`; a `trialing` subscription can receive trial access, while paid access after an initial `incomplete` payment requires active subscription status or active entitlements. The hosted Billing quickstart's post-payment example verifies `active` status; delayed payment methods also require a later success event. Its event snippets do not themselves implement provisioning. See [[source-stripe-checkout-subscriptions-quickstart]] and [[stripe-checkout]]",
+    "new": "4. On `checkout.session.completed`, save the subscription ID and the corresponding Customer ID (`customer`) or customer-configured Account ID (`customer_account`). A `trialing` subscription can receive trial access, while paid access after an initial `incomplete` payment requires active subscription status or active entitlements. The hosted Billing quickstart's post-payment example verifies `active` status. Delayed payment methods also require a later success event. Its event snippets do not themselves implement provisioning. See [[source-stripe-checkout-subscriptions-quickstart]] and [[stripe-checkout]]",
+    "evidence": {
+      "S1139": {
+        "17": "You can represent customers in your integration either as [customer-configured Account](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer) objects or as [Customer](https://docs.stripe.com/api/customers/object.md) objects. For details about the differences between these options, see [Use Accounts as customers](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md).",
+        "63": "Make a request to the endpoint on your server to redirect to a new customer portal session. This example uses the `session_id` from the [Checkout Session](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-id) to demonstrate retrieving the `customer_account`. In a production environment, we recommend that you store this value alongside the authenticated user in your database.",
+        "615": "  const portalSession = await stripe.billingPortal.sessions.create({",
+        "616": "    customer: checkoutSession.customer,",
+        "623": "  const portalSession = await stripe.billingPortal.sessions.create({",
+        "624": "    customer_account: checkoutSession.customer_account,"
+      }
+    },
+    "prepared": "2026-12-30T00:33:33+00:00"
+  },
+  "stripe-subscriptions:176": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "topic_baseline": "e6ea96a33f7cccc55319d9129b5edeabd7927efcc094e9ee38c1c73b3136e073",
+    "line": 176,
+    "old": "Store: `{ product_id, subscription_id, subscription_status, customer_id }`",
+    "new": "Store the product ID, subscription ID, subscription status and the corresponding customer identifier. In a Customers v1 integration, store `customer_id`. For a customer-configured Account, store its Account ID. Use the matching portal Session field, `customer` or `customer_account`. See the [[source-stripe-checkout-subscriptions-quickstart#December 29, 2026 · Build a prebuilt subscription page with Stripe Checkout|December Checkout quickstart]].",
+    "evidence": {
+      "S1139": {
+        "17": "You can represent customers in your integration either as [customer-configured Account](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer) objects or as [Customer](https://docs.stripe.com/api/customers/object.md) objects. For details about the differences between these options, see [Use Accounts as customers](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md).",
+        "63": "Make a request to the endpoint on your server to redirect to a new customer portal session. This example uses the `session_id` from the [Checkout Session](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-id) to demonstrate retrieving the `customer_account`. In a production environment, we recommend that you store this value alongside the authenticated user in your database.",
+        "615": "  const portalSession = await stripe.billingPortal.sessions.create({",
+        "616": "    customer: checkoutSession.customer,",
+        "623": "  const portalSession = await stripe.billingPortal.sessions.create({",
+        "624": "    customer_account: checkoutSession.customer_account,"
+      }
+    },
+    "prepared": "2026-12-30T00:33:33+00:00"
+  }
+}

@@ -1,0 +1,210 @@
+--- raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-2026-11-07.md
++++ raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-2026-12-29.md
+@@ -27,7 +27,7 @@
+ 
+ > #### Sharing is irreversible
+ > 
+-> You can enable sharing for unshared accounts at any time, but you can’t revert sharing for enabled accounts. You must contact Stripe if you want to disable sharing.
++> You can enable sharing for unshared accounts at any time, but you can’t revert sharing for enabled accounts. You must contact [Stripe support](https://support.stripe.com/) if you want to disable sharing.
+ 
+ When you first enable sharing, Stripe begins syncing existing customers and payment methods across all accounts in the group. For most organizations, this completes within a few minutes to a few hours. For organizations with a very large number of customers and payment methods, the initial sync can take several days or weeks. Existing customers and payment methods can’t be used by other accounts in the sharing group until the sync is complete, but new customers and payment methods will immediately be shared.
+ 
+@@ -63,30 +63,18 @@
+ 
+ A customer makes a payment to one of the accounts in a sharing group (Rocket Rides). The [CheckoutSession](https://docs.stripe.com/api/checkout/sessions/create.md) enables `customer_creation` and `payment_method_save`.
+ 
+-```javascript
+-const stripe = require('stripe')('{{SECRET_KEY_ROCKET_RIDES}}');
+-
+-const session = await stripe.checkout.sessions.create({
+-  customer_creation: 'always',
+-  line_items: [
+-    {
+-      price_data: {
+-        currency: 'usd',
+-        product_data: {
+-          name: 'ride_service',
+-        },
+-        unit_amount: 2000,
+-      },
+-      quantity: 1,
+-    },
+-  ],
+-  mode: 'payment',
+-  ui_mode: 'embedded_page',
+-  return_url: 'https://checkout.rocket-rides.com/checkout/return?session_id={CHECKOUT_SESSION_ID}',
+-  saved_payment_method_options: {
+-    payment_method_save: 'enabled',
+-  },
+-});
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u {{SECRET_KEY_ROCKET_RIDES}}: \
++  -d customer_creation=always \
++  -d "line_items[0][price_data][currency]=usd" \
++  -d "line_items[0][price_data][product_data][name]=ride_service" \
++  -d "line_items[0][price_data][unit_amount]=2000" \
++  -d "line_items[0][quantity]=1" \
++  -d mode=payment \
++  -d ui_mode=embedded_page \
++  --data-urlencode "return_url=https://checkout.rocket-rides.com/checkout/return?session_id={CHECKOUT_SESSION_ID}" \
++  -d "saved_payment_method_options[payment_method_save]=enabled"
+ ```
+ 
+ After payment completion, Stripe shares the new customer and payment method to the other accounts in the sharing group. Stripe triggers the following events:
+@@ -100,18 +88,11 @@
+ 
+ Rocket Deliveries updates the shared customer originally saved by Rocket Rides.
+ 
+-```javascript
+-const stripe = require('stripe')('{{SECRET_KEY_ROCKET_DELIVERIES}}');
+-
+-const customer = await stripe.customers.update(
+-  {{CUSTOMER_ID}},
+-  {
+-    email: 'jenny@example.com',
+-    metadata: {
+-      door: "front"
+-    },
+-  }
+-);
++```curl
++curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}} \
++  -u {{SECRET_KEY_ROCKET_DELIVERIES}}: \
++  --data-urlencode "email=jenny@example.com" \
++  -d "metadata[door]=front"
+ ```
+ 
+ Stripe triggers the `customer.updated` event for each account in the sharing group. Each account’s instance of the customer gets the `email` and `metadata` update because those customer fields are shared.
+@@ -122,34 +103,24 @@
+ 
+ If a customer has multiple payment methods saved across many accounts in a sharing group, Stripe limits the retrieval accounts to prioritize performance. We retrieve payment methods from only the requesting account and the four accounts with the most recently attached payment methods.
+ 
+-```javascript
+-const stripe = require('stripe')('{{SECRET_KEY_ROCKET_REPAIRS}}');
+-
+-const paymentMethods = await stripe.customers.listPaymentMethods({{CUSTOMER_ID}});
++```curl
++curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/payment_methods \
++  -u {{SECRET_KEY_ROCKET_REPAIRS}}:
+ ```
+ 
+ ### Update a customer’s shared payment methods
+ 
+ Updates to a shared payment method (including removal) sync to all accounts in the sharing group and trigger the `payment_method.updated` or `payment_method.detached` event.
+ 
+-```javascript
+-const stripe = require('stripe')('{{SECRET_KEY_ROCKET_REPAIRS}}');
+-
+-const paymentMethod = await stripe.paymentMethods.update(
+-  {{PAYMENT_METHOD_ID}},
+-  {
+-    "billing_details": {
+-      "address": {
+-        "city": "South San Francisco",
+-        "country": "us",
+-        "line1": "354 Oyster Point Boulevard",
+-        "line2": null,
+-        "postal_code": "94080",
+-        "state": "CA"
+-      }
+-    }
+-  }
+-);
++```curl
++curl https://api.stripe.com/v1/payment_methods/{{PAYMENT_METHOD_ID}} \
++  -u {{SECRET_KEY_ROCKET_REPAIRS}}: \
++  -d "billing_details[address][city]=South San Francisco" \
++  -d "billing_details[address][country]=us" \
++  -d "billing_details[address][line1]=354 Oyster Point Boulevard" \
++  -d "billing_details[address][line2]=" \
++  -d "billing_details[address][postal_code]=94080" \
++  -d "billing_details[address][state]=CA"
+ ```
+ 
+ > #### Consider recurring payments
+@@ -160,30 +131,18 @@
+ 
+ You can charge a payment method saved in one account (for example, Rocket Rides) for a payment created by another account in the sharing group (for example, Rocket Repairs).
+ 
+-```javascript
+-const stripe = require('stripe')('{{SECRET_KEY_ROCKET_REPAIRS}}');
+-
+-const session = await stripe.checkout.sessions.create({
+-  customer: {{CUSTOMER_ID}},
+-  line_items: [
+-    {
+-      price_data: {
+-        currency: 'usd',
+-        product_data: {
+-          name: 'tow_service',
+-        },
+-        unit_amount: 5000,
+-      },
+-      quantity: 1,
+-    },
+-  ],
+-  mode: 'payment',
+-  ui_mode: 'embedded_page',
+-  return_url: 'https://checkout.rocket-repairs.com/checkout/return?session_id={CHECKOUT_SESSION_ID}',
+-  saved_payment_method_options: {
+-    payment_method_save: 'enabled',
+-  },
+-});
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u {{SECRET_KEY_ROCKET_REPAIRS}}: \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "line_items[0][price_data][currency]=usd" \
++  -d "line_items[0][price_data][product_data][name]=tow_service" \
++  -d "line_items[0][price_data][unit_amount]=5000" \
++  -d "line_items[0][quantity]=1" \
++  -d mode=payment \
++  -d ui_mode=embedded_page \
++  --data-urlencode "return_url=https://checkout.rocket-repairs.com/checkout/return?session_id={CHECKOUT_SESSION_ID}" \
++  -d "saved_payment_method_options[payment_method_save]=enabled"
+ ```
+ 
+ Payments appear on the **Transactions** page for the corresponding account and the organization. Accounts can’t see each other’s payments, even when they’re part of the sharing group.
+@@ -192,28 +151,17 @@
+ 
+ You can also create a subscription for a customer originally saved by another account in the sharing group.
+ 
+-```javascript
+-const stripe = require('stripe')('{{SECRET_KEY_ROCKET_REPAIRS}}');
+-
+-const session = await stripe.checkout.sessions.create({
+-  customer: {{CUSTOMER_ID}},
+-  line_items: [
+-    {
+-      price_data: {
+-        currency: 'usd',
+-        product_data: {
+-          name: 'basic-roadside-service',
+-        },
+-        unit_amount: 2500,
+-      },
+-      quantity: 1,
+-    },
+-  ],
+-  mode: 'subscription',
+-  ui_mode: 'embedded_page',
+-  return_url: 'https://checkout.rocket-repairs.com/checkout/return?session_id={CHECKOUT_SESSION_ID}',
+-  saved_payment_method_options: {
+-    payment_method_save: 'enabled',
+-  },
+-});
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u {{SECRET_KEY_ROCKET_REPAIRS}}: \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "line_items[0][price_data][currency]=usd" \
++  -d "line_items[0][price_data][product_data][name]=basic-roadside-service" \
++  -d "line_items[0][price_data][unit_amount]=2500" \
++  -d "line_items[0][price_data][recurring][interval]=month" \
++  -d "line_items[0][quantity]=1" \
++  -d mode=subscription \
++  -d ui_mode=embedded_page \
++  --data-urlencode "return_url=https://checkout.rocket-repairs.com/checkout/return?session_id={CHECKOUT_SESSION_ID}" \
++  -d "saved_payment_method_options[payment_method_save]=enabled"
+ ```

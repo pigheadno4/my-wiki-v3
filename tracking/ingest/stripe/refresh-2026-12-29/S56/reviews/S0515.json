@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0515",
+    "stage": "source",
+    "raw_sha256": "a1c8b8f68e9bdf766b899ea99a55d663f71f7a5f873fed7b47bcdb7d428d15ac",
+    "result_sha256": "48f0dd4aa61378302b611d013166b1fcae3af83e0415fef1b05270dd3aace47c",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0515",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-payment-link-create.md",
+    "canonical_url": "https://docs.stripe.com/api/payment-link/create",
+    "raw_path": "raw/stripe-api-payment-link-create-2026-12-29.md",
+    "raw_sha256": "a1c8b8f68e9bdf766b899ea99a55d663f71f7a5f873fed7b47bcdb7d428d15ac",
+    "concept": "stripe-payment-links",
+    "source_baseline": "1c46ab147894cbc75ace77fb75dfd1ea1b17cc1dc484129b8323a4e5690c67d1",
+    "concept_baseline": "40e51d2a2659c440b54ce294c3273633cbc9110470e77bfbe747f005b2826adc"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0515",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Create a Payment Link\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment-link/create\"\nraw_files:\n  - \"stripe-api-payment-link-create-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-09-30-payment-links-new-payment-methods-2026-11-07.md\"\n  - \"stripe-api-payment-link-create-2026-11-07.md\"\ntags: [stripe, api-v1, payment-links, checkout, subscriptions]\n---\n\n## December 29, 2026 · Create a payment link\n\n`POST /v1/payment_links` creates and returns a Payment Link. The December 29, 2026 reference lists `vipps` in `payment_method_types` and describes a ‘Pay’ button for `submit_type=pay`.\n\n- Supply `line_items`. The combined limit is 20 items, including up to 10 optional items. The monthly Price setup is specific to the request example.\n- If you omit `payment_method_types`, Stripe dynamically displays relevant methods from your payment method settings. The enum alone does not establish checkout eligibility.\n\nOn November 7, 2026, `payment_method_types` omitted `vipps` and `submit_type=pay` described a ‘Buy’ button (lines 188–236 and 264–265). On December 29, 2026, the list includes `vipps` and the label reads ‘Pay’, with the same `buy.stripe.com` hostname (lines 188–237 and 265–266). The example header changed from `2026-10-28.endive` to `2026-12-16.endive` (both captures, line 21). These edits do not establish a rollout date.\n\nEvidence — [[raw/stripe-api-payment-link-create-2026-12-29|Create a payment link, December 29]] · Prerequisites and Request, lines 9–24. Parameters, lines 98–99, 166–167, 188–237 and 253–269. Returns, lines 280–282.\n\nRelated — [[stripe]] · [[stripe-payment-links]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_links`. It requires `line_items` and returns the created [[stripe-payment-links|Payment Link]]. The `2026-10-28.endive` example creates a monthly Price first and uses its ID with quantity one. The response is non-live (raw lines 9–24, 67–94, 96–99 and 279–281).\n\n## Line items, currency and fees\n\n- Use up to 20 required line items. Up to 10 optional one-time or recurring items are supported within a combined limit of 20. If specified, the lowercase currency must be supported by Stripe and every line-item Price (raw lines 98–99, 128–129 and 166–167).\n- A fixed `application_fee_amount` requires no recurring line items. An `application_fee_percent` applies to the subscription invoice total and requires at least one recurring line item. The percentage must be between 0 and 100 with at most two decimal places (raw lines 107–111).\n- `subscription_data` requires at least one recurring line item. `payment_intent_data` passes creation settings to PaymentIntents for payment-mode Sessions, and `invoice_creation` can generate post-purchase invoices for one-time payments (raw lines 151–152, 169–170 and 270–271).\n\n- [[raw/stripe-changelog-basil-2025-07-30-ad-hoc-prices-for-payment-links-2026-11-07]] — 2025-07-30.basil reference. Payment Link Create inline price_data and optional price selector.\n\n- [[source-stripe-checkout-receipts#July 2025 Basil post-payment invoice rendering templates]] — 2025-07-30.basil reference. Checkout and Payment Link invoice rendering template selection.\n\n## Resulting Checkout Sessions\n\nLink metadata is copied to Checkout Sessions created by the link (raw lines 157–158). `customer_creation=always` creates a Customer on Session confirmation attempts. With `if_required`, a Customer is created only when required for confirmation. The capture identifies subscription Sessions and payment Sessions using post-purchase invoicing as requiring one (raw lines 137–144).\n\n`payment_method_collection` can be set only in subscription mode. It defaults to `always`. With `if_required`, Checkout skips collection when the amount due is zero. When `payment_method_types` is omitted, Stripe dynamically selects relevant methods from the payment method settings (raw lines 172–189).\n\n- [[source-stripe-checkout-collect-taxes#September 2024 Acacia required Tax IDs]] — 2024-09-30.acacia reference. Acacia Checkout and ordinary Payment Link tax ID requirement.\n\n### September 2024 Acacia Payment Link payment methods\n\nThe `2024-09-30.acacia` changelog adds Multibanco, Twint and Zip to Payment Links. The REST change table adds `multibanco`, `twint` and `zip` to the `payment_method_types[]` enum on Create and Update requests and the [[source-stripe-api-payment-link-object#Items and Checkout settings|Payment Link object response]]. The change concerns Payment Links and does not establish transaction eligibility or the separate Managed Payments rules (Changelog raw lines 5–21 and 63–70).\n\nThe binding tables distinguish the surfaces covered: Python and Node.js list request and object changes, Java lists request changes, and PHP and Go list object changes. Ruby and .NET list no binding change. Package upgrade instructions appear separately (Changelog raw lines 23–59 and 74–147).\n\n## Managed Payments scope\n\nThe Create reference lists `managed_payments` for the link and resulting Sessions, PaymentIntents, Invoices and Subscriptions (raw lines 154–155). See [[source-stripe-managed-payments-payment-links]] for the separate variant's dynamic selection, creation-time setting and unsupported fields, including the ordinary Connect fee parameters.\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-adds-support-for-managed-payments-on-payment-links-2026-11-07]] — 2026-03-25.preview reference. Dated preview Managed Payments activation on Payment Links.\n\n## Related\n\n- [[source-stripe-payment-links]] — Creation guidance for fixed, recurring and customer-defined pricing.\n- [[source-stripe-checkout-sessions]] — Checkout Session integration and lifecycle.\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-link-create-2026-12-29|December 29, 2026 · Create a payment link]]\n\n- [[raw/stripe-changelog-acacia-2024-09-30-payment-links-new-payment-methods-2026-11-07|Payment Link Multibanco, Twint and Zip support, API 2024-09-30.acacia]]\n- [[raw/stripe-api-payment-link-create-2026-11-07|Create a Payment Link API, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Up to 20 line items are supported.",
+        "location": "L99"
+      },
+      {
+        "text": "- `vipps`",
+        "location": "L234"
+      },
+      {
+        "text": "Submit button includes a ‘Pay’ label and URLs use the `buy.stripe.com` hostname",
+        "location": "L266"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0515-route",
+          "target_path": "wiki/concepts/stripe-payment-links.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-payment-link-create#December 29, 2026 · Create a payment link|Create a payment link]] — December 29, 2026 Payment Link Create API reference for `vipps` in `payment_method_types` and the `submit_type=pay` button label.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-payment-link-create-2026-12-29.md",
+    "raw_sha256": "a1c8b8f68e9bdf766b899ea99a55d663f71f7a5f873fed7b47bcdb7d428d15ac",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0515",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the operation, required line items, combined and optional item limits, and example-specific Price setup. The chapter and standalone answers accurately distinguish the added `vipps` enum value, revised button label, unchanged hostname and dynamic selection behavior, and example version change. They preserve the distinction between documentation and live eligibility or rollout. All three current quotes and locators match the supplied evidence. The reciprocal caption accurately identifies the dated Create reference and its changes. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0515-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:15:25+00:00",
+    "job": "S0515",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2b00f4365da31e01a14570343eb827db3871dc9bf05a073dbce35a8acb978bee",
+    "deadline": 165,
+    "bytes": 47583,
+    "thread_sha256": "b33a969d9367fde695c962b49b1503ab4c195fcd31c96826ecd14959df29a0d3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20190,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T14:15:46+00:00",
+    "elapsed": 20.833970499923453,
+    "answer": "c749ceb524c4b7841ffb770f15935e4d30418ecd1c5fda0ca64d405d66fefb01"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:15:25+00:00",
+    "job": "S0515",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2b00f4365da31e01a14570343eb827db3871dc9bf05a073dbce35a8acb978bee",
+    "deadline": 165,
+    "bytes": 47583,
+    "thread_sha256": "b33a969d9367fde695c962b49b1503ab4c195fcd31c96826ecd14959df29a0d3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20190,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-29T14:15:46+00:00",
+    "elapsed": 20.833970499923453,
+    "answer": "c749ceb524c4b7841ffb770f15935e4d30418ecd1c5fda0ca64d405d66fefb01"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 99,
+        "text": "Up to 20 line items are supported."
+      },
+      {
+        "line": 234,
+        "text": "- `vipps`"
+      },
+      {
+        "line": 266,
+        "text": "Submit button includes a ‘Pay’ label and URLs use the `buy.stripe.com` hostname"
+      }
+    ],
+    "summary": "`POST /v1/payment_links` creates and returns a Payment Link. The December 29, 2026 reference lists `vipps` in `payment_method_types` and describes a ‘Pay’ button for `submit_type=pay`.",
+    "details": "- Supply `line_items`. The combined limit is 20 items, including up to 10 optional items. The monthly Price setup is specific to the request example.\n- If you omit `payment_method_types`, Stripe dynamically displays relevant methods from your payment method settings. The enum alone does not establish checkout eligibility.",
+    "change": "On November 7, 2026, `payment_method_types` omitted `vipps` and `submit_type=pay` described a ‘Buy’ button (lines 188–236 and 264–265). On December 29, 2026, the list includes `vipps` and the label reads ‘Pay’, with the same `buy.stripe.com` hostname (lines 188–237 and 265–266). The example header changed from `2026-10-28.endive` to `2026-12-16.endive` (both captures, line 21). These edits do not establish a rollout date.",
+    "locator": "Prerequisites and Request, lines 9–24. Parameters, lines 98–99, 166–167, 188–237 and 253–269. Returns, lines 280–282.",
+    "caption": "December 29, 2026 Payment Link Create API reference for `vipps` in `payment_method_types` and the `submit_type=pay` button label.",
+    "definition": "",
+    "answers": [
+      "The caller sends `POST /v1/payment_links` with required `line_items` and receives the created Payment Link. Stripe allows 20 combined line items and optional items, including at most 10 optional items. Only the `2026-12-16.endive` example calls for creating the illustrated monthly Price first and passing its ID with quantity one. The sample response has `livemode=false` (December 29, 2026, lines 9–24, 67, 98–99, 166–167 and 280–282).",
+      "For `POST /v1/payment_links`, November 7, 2026 omitted `vipps` from `payment_method_types` and described ‘Buy’ for `submit_type=pay` (lines 188–236 and 264–265). December 29, 2026 lists `vipps` and describes ‘Pay’ on the same `buy.stripe.com` hostname (lines 188–237 and 265–266). Check explicit method lists and button-label expectations against the December reference. Omitting `payment_method_types` still lets Stripe select relevant methods dynamically (both dates, lines 188–189). The example version changed from `2026-10-28.endive` to `2026-12-16.endive` (both dates, line 21), with no change to the example response or documented return value (both dates, lines 26–94, November lines 279–281 and December lines 280–282). The captures establish neither a rollout date nor account eligibility."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:14:57+00:00",
+    "job": "S0515",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b1cec1589f8cfd61eabd6f1ce92bfb5ff93063c1c8f95381a156b0808fbff7d5",
+    "deadline": 165,
+    "bytes": 43022,
+    "thread_sha256": "295eb59b3b3f2eb3aae7a36ce2ae68286906fb392f427b2ae900aea785654493",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18819,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 722,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:15:25+00:00",
+    "elapsed": 27.7252589170821,
+    "answer": "b3af28d4c02c4f2a0e8ae6b5ec232df1ef49257555976518b97802eeedf231b8"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:14:57+00:00",
+    "job": "S0515",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b1cec1589f8cfd61eabd6f1ce92bfb5ff93063c1c8f95381a156b0808fbff7d5",
+    "deadline": 165,
+    "bytes": 43022,
+    "thread_sha256": "295eb59b3b3f2eb3aae7a36ce2ae68286906fb392f427b2ae900aea785654493",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18819,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 722,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:15:25+00:00",
+    "elapsed": 27.7252589170821,
+    "answer": "b3af28d4c02c4f2a0e8ae6b5ec232df1ef49257555976518b97802eeedf231b8"
+  },
+  "source/approved.json": {
+    "job": "S0515",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0515",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Create a Payment Link\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment-link/create\"\nraw_files:\n  - \"stripe-api-payment-link-create-2026-12-29.md\"\n  - \"stripe-changelog-acacia-2024-09-30-payment-links-new-payment-methods-2026-11-07.md\"\n  - \"stripe-api-payment-link-create-2026-11-07.md\"\ntags: [stripe, api-v1, payment-links, checkout, subscriptions]\n---\n\n## December 29, 2026 · Create a payment link\n\n`POST /v1/payment_links` creates and returns a Payment Link. The December 29, 2026 reference lists `vipps` in `payment_method_types` and describes a ‘Pay’ button for `submit_type=pay`.\n\n- Supply `line_items`. The combined limit is 20 items, including up to 10 optional items. The monthly Price setup is specific to the request example.\n- If you omit `payment_method_types`, Stripe dynamically displays relevant methods from your payment method settings. The enum alone does not establish checkout eligibility.\n\nOn November 7, 2026, `payment_method_types` omitted `vipps` and `submit_type=pay` described a ‘Buy’ button (lines 188–236 and 264–265). On December 29, 2026, the list includes `vipps` and the label reads ‘Pay’, with the same `buy.stripe.com` hostname (lines 188–237 and 265–266). The example header changed from `2026-10-28.endive` to `2026-12-16.endive` (both captures, line 21). These edits do not establish a rollout date.\n\nEvidence — [[raw/stripe-api-payment-link-create-2026-12-29|Create a payment link, December 29]] · Prerequisites and Request, lines 9–24. Parameters, lines 98–99, 166–167, 188–237 and 253–269. Returns, lines 280–282.\n\nRelated — [[stripe]] · [[stripe-payment-links]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_links`. It requires `line_items` and returns the created [[stripe-payment-links|Payment Link]]. The `2026-10-28.endive` example creates a monthly Price first and uses its ID with quantity one. The response is non-live (raw lines 9–24, 67–94, 96–99 and 279–281).\n\n## Line items, currency and fees\n\n- Use up to 20 required line items. Up to 10 optional one-time or recurring items are supported within a combined limit of 20. If specified, the lowercase currency must be supported by Stripe and every line-item Price (raw lines 98–99, 128–129 and 166–167).\n- A fixed `application_fee_amount` requires no recurring line items. An `application_fee_percent` applies to the subscription invoice total and requires at least one recurring line item. The percentage must be between 0 and 100 with at most two decimal places (raw lines 107–111).\n- `subscription_data` requires at least one recurring line item. `payment_intent_data` passes creation settings to PaymentIntents for payment-mode Sessions, and `invoice_creation` can generate post-purchase invoices for one-time payments (raw lines 151–152, 169–170 and 270–271).\n\n- [[raw/stripe-changelog-basil-2025-07-30-ad-hoc-prices-for-payment-links-2026-11-07]] — 2025-07-30.basil reference. Payment Link Create inline price_data and optional price selector.\n\n- [[source-stripe-checkout-receipts#July 2025 Basil post-payment invoice rendering templates]] — 2025-07-30.basil reference. Checkout and Payment Link invoice rendering template selection.\n\n## Resulting Checkout Sessions\n\nLink metadata is copied to Checkout Sessions created by the link (raw lines 157–158). `customer_creation=always` creates a Customer on Session confirmation attempts. With `if_required`, a Customer is created only when required for confirmation. The capture identifies subscription Sessions and payment Sessions using post-purchase invoicing as requiring one (raw lines 137–144).\n\n`payment_method_collection` can be set only in subscription mode. It defaults to `always`. With `if_required`, Checkout skips collection when the amount due is zero. When `payment_method_types` is omitted, Stripe dynamically selects relevant methods from the payment method settings (raw lines 172–189).\n\n- [[source-stripe-checkout-collect-taxes#September 2024 Acacia required Tax IDs]] — 2024-09-30.acacia reference. Acacia Checkout and ordinary Payment Link tax ID requirement.\n\n### September 2024 Acacia Payment Link payment methods\n\nThe `2024-09-30.acacia` changelog adds Multibanco, Twint and Zip to Payment Links. The REST change table adds `multibanco`, `twint` and `zip` to the `payment_method_types[]` enum on Create and Update requests and the [[source-stripe-api-payment-link-object#Items and Checkout settings|Payment Link object response]]. The change concerns Payment Links and does not establish transaction eligibility or the separate Managed Payments rules (Changelog raw lines 5–21 and 63–70).\n\nThe binding tables distinguish the surfaces covered: Python and Node.js list request and object changes, Java lists request changes, and PHP and Go list object changes. Ruby and .NET list no binding change. Package upgrade instructions appear separately (Changelog raw lines 23–59 and 74–147).\n\n## Managed Payments scope\n\nThe Create reference lists `managed_payments` for the link and resulting Sessions, PaymentIntents, Invoices and Subscriptions (raw lines 154–155). See [[source-stripe-managed-payments-payment-links]] for the separate variant's dynamic selection, creation-time setting and unsupported fields, including the ordinary Connect fee parameters.\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-adds-support-for-managed-payments-on-payment-links-2026-11-07]] — 2026-03-25.preview reference. Dated preview Managed Payments activation on Payment Links.\n\n## Related\n\n- [[source-stripe-payment-links]] — Creation guidance for fixed, recurring and customer-defined pricing.\n- [[source-stripe-checkout-sessions]] — Checkout Session integration and lifecycle.\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-link-create-2026-12-29|December 29, 2026 · Create a payment link]]\n\n- [[raw/stripe-changelog-acacia-2024-09-30-payment-links-new-payment-methods-2026-11-07|Payment Link Multibanco, Twint and Zip support, API 2024-09-30.acacia]]\n- [[raw/stripe-api-payment-link-create-2026-11-07|Create a Payment Link API, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Up to 20 line items are supported.",
+          "location": "L99"
+        },
+        {
+          "text": "- `vipps`",
+          "location": "L234"
+        },
+        {
+          "text": "Submit button includes a ‘Pay’ label and URLs use the `buy.stripe.com` hostname",
+          "location": "L266"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0515-route",
+            "target_path": "wiki/concepts/stripe-payment-links.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-payment-link-create#December 29, 2026 · Create a payment link|Create a payment link]] — December 29, 2026 Payment Link Create API reference for `vipps` in `payment_method_types` and the `submit_type=pay` button label.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-payment-link-create-2026-12-29.md",
+      "raw_sha256": "a1c8b8f68e9bdf766b899ea99a55d663f71f7a5f873fed7b47bcdb7d428d15ac",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 99,
+          "text": "Up to 20 line items are supported."
+        },
+        {
+          "line": 234,
+          "text": "- `vipps`"
+        },
+        {
+          "line": 266,
+          "text": "Submit button includes a ‘Pay’ label and URLs use the `buy.stripe.com` hostname"
+        }
+      ],
+      "summary": "`POST /v1/payment_links` creates and returns a Payment Link. The December 29, 2026 reference lists `vipps` in `payment_method_types` and describes a ‘Pay’ button for `submit_type=pay`.",
+      "details": "- Supply `line_items`. The combined limit is 20 items, including up to 10 optional items. The monthly Price setup is specific to the request example.\n- If you omit `payment_method_types`, Stripe dynamically displays relevant methods from your payment method settings. The enum alone does not establish checkout eligibility.",
+      "change": "On November 7, 2026, `payment_method_types` omitted `vipps` and `submit_type=pay` described a ‘Buy’ button (lines 188–236 and 264–265). On December 29, 2026, the list includes `vipps` and the label reads ‘Pay’, with the same `buy.stripe.com` hostname (lines 188–237 and 265–266). The example header changed from `2026-10-28.endive` to `2026-12-16.endive` (both captures, line 21). These edits do not establish a rollout date.",
+      "locator": "Prerequisites and Request, lines 9–24. Parameters, lines 98–99, 166–167, 188–237 and 253–269. Returns, lines 280–282.",
+      "caption": "December 29, 2026 Payment Link Create API reference for `vipps` in `payment_method_types` and the `submit_type=pay` button label.",
+      "definition": "",
+      "answers": [
+        "The caller sends `POST /v1/payment_links` with required `line_items` and receives the created Payment Link. Stripe allows 20 combined line items and optional items, including at most 10 optional items. Only the `2026-12-16.endive` example calls for creating the illustrated monthly Price first and passing its ID with quantity one. The sample response has `livemode=false` (December 29, 2026, lines 9–24, 67, 98–99, 166–167 and 280–282).",
+        "For `POST /v1/payment_links`, November 7, 2026 omitted `vipps` from `payment_method_types` and described ‘Buy’ for `submit_type=pay` (lines 188–236 and 264–265). December 29, 2026 lists `vipps` and describes ‘Pay’ on the same `buy.stripe.com` hostname (lines 188–237 and 265–266). Check explicit method lists and button-label expectations against the December reference. Omitting `payment_method_types` still lets Stripe select relevant methods dynamically (both dates, lines 188–189). The example version changed from `2026-10-28.endive` to `2026-12-16.endive` (both dates, line 21), with no change to the example response or documented return value (both dates, lines 26–94, November lines 279–281 and December lines 280–282). The captures establish neither a rollout date nor account eligibility."
+      ]
+    },
+    "review": {
+      "job_id": "S0515",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the operation, required line items, combined and optional item limits, and example-specific Price setup. The chapter and standalone answers accurately distinguish the added `vipps` enum value, revised button label, unchanged hostname and dynamic selection behavior, and example version change. They preserve the distinction between documentation and live eligibility or rollout. All three current quotes and locators match the supplied evidence. The reciprocal caption accurately identifies the dated Create reference and its changes. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0515-route"
+      ]
+    },
+    "review_sha256": "c749ceb524c4b7841ffb770f15935e4d30418ecd1c5fda0ca64d405d66fefb01",
+    "worker_sha256": "b3af28d4c02c4f2a0e8ae6b5ec232df1ef49257555976518b97802eeedf231b8",
+    "baseline": "1c46ab147894cbc75ace77fb75dfd1ea1b17cc1dc484129b8323a4e5690c67d1"
+  }
+}

@@ -1,0 +1,65 @@
+--- raw/stripe-financial-connections-transactions-2026-11-07.md
++++ raw/stripe-financial-connections-transactions-2026-12-29.md
+@@ -13,7 +13,7 @@
+ 
+ ## Create a customer [Recommended] [Server-side]
+ 
+-We recommend that you create a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) with an email address and phone number to represent your user, that you then attach to your payment. Attaching a `Customer` object allows you to [list previously linked accounts ](https://docs.stripe.com/api/financial_connections/accounts/list.md) later. By providing the email address and phone number on the `Customer` object, Financial Connections can improve the authentication flow by simplifying sign-in or sign-up for your user, depending on whether they’re a returning [Link](https://support.stripe.com/questions/link-for-financial-connections-support-for-businesses) user.
++We recommend that you create a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) with an email address and phone number to represent your user, that you then attach to your payment. Attaching a `Customer` object allows you to [list previously linked accounts ](https://docs.stripe.com/api/financial_connections/accounts/list.md) later. By providing the email address and phone number on the `Customer` object, Financial Connections can improve the authentication flow by simplifying sign-in or sign-up for your user, depending on whether they’re a returning [Link](https://support.stripe.com/questions/link-for-financial-connections-support-for-businesses) user.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/customers \
+@@ -89,7 +89,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "payment_settings[payment_method_options][us_bank_account][financial_connections][permissions][]=transactions" \
+   -d "payment_settings[payment_method_options][us_bank_account][financial_connections][permissions][]=payment_method"
+ ```
+@@ -105,7 +105,7 @@
+ Subscribe to transaction data by calling the [subscribe API](https://docs.stripe.com/api/financial_connections/accounts/subscribe.md):
+ 
+ ```curl
+-curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIALCONNECTIONSACCOUNT_ID}}/subscribe \
++curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}/subscribe \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "features[]=transactions"
+ ```
+@@ -148,7 +148,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/financial_connections/transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{FINANCIALCONNECTIONSACCOUNT_ID}}"
++  -d "account={{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}"
+ ```
+ 
+ Stripe returns a [paginated](https://docs.stripe.com/api/pagination.md) list of up to the last 180 days of transaction history on an account, depending on the account’s financial institution.
+@@ -193,7 +193,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/financial_connections/transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{FINANCIALCONNECTIONSACCOUNT_ID}}" \
++  -d "account={{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}" \
+   -d "transaction_refresh[after]=fctxnref_1LXp8WGxLVUXRs6Hkc5PNUXf"
+ ```
+ 
+@@ -245,7 +245,7 @@
+ You can start, cancel, and resume a subscription at any point. To cancel a subscription, call the [unsubscribe API](https://docs.stripe.com/api/financial_connections/accounts/unsubscribe.md):
+ 
+ ```curl
+-curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIALCONNECTIONSACCOUNT_ID}}/unsubscribe \
++curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}/unsubscribe \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "features[]=transactions"
+ ```
+@@ -278,7 +278,7 @@
+ Use the [Refresh API](https://docs.stripe.com/api/financial_connections/accounts/refresh.md) to initiate on-demand transaction refreshes *after* account collection, and fetch transaction information for a specific account at your convenience, allowing you to defer the decision until a later time.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIALCONNECTIONSACCOUNT_ID}}/refresh \
++curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}/refresh \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "features[]=transactions"
+ ```

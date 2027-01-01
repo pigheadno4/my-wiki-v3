@@ -1,0 +1,80 @@
+{
+  "job_id": "api-quotes-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/quotes/object",
+  "raw_path": "raw/stripe-api-quotes-object-2026-11-07.md",
+  "raw_sha256": "5a961e6078f4ae21f17c1f77664bd1d3e6f1f0b3a34dff1f9be240873efdaf2a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 130
+    },
+    {
+      "start": 131,
+      "end": 203
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only applicable if there are no line items with recurring prices on the quote.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:98"
+    },
+    {
+      "text": "A customer or account is required to finalize the quote. Once specified, you can’t change it.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:125"
+    },
+    {
+      "text": "The date on which the quote will be canceled if in `open` or `draft` status.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:137"
+    },
+    {
+      "text": "The customer has accepted the quote and invoice, subscription or subscription schedule has been created.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:173"
+    },
+    {
+      "text": "There must be at least one line item with a recurring price for a subscription or subscription schedule to be created.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:191"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 611–642 and exact Quote-title search",
+      "finding": "Indexes Billing APIs; exact Quote matches elsewhere point to FX or Crypto Onramp, separate API families."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 13–52",
+      "finding": "Maps Customer and Accounts v2 models but its eleven-object overview omits billing Quotes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "lines 19, 90–98 and 109",
+      "finding": "Gives product/price compatibility and broad Quote acceptance context, without Quote state and field semantics."
+    }
+  ],
+  "findings": [
+    "The object distinguishes draft, open, accepted and canceled. A finalized Quote gets a unique number and an open or draft Quote cancels at its expiry; acceptance creates one of the related billing objects and does not itself show collection.",
+    "The customer field says a Customer is required to finalize, while the customer_account description explicitly allows either a Customer or an account. Both say their respective recipient value is immutable once supplied.",
+    "Recurring line items are needed for subscriptions or schedules. Connect fixed fee amount is applicable only without recurring line items, while a fee percentage of the subscription invoice total is applicable only with recurring line items. The example shows a test-mode draft with no created billing objects."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current catalog and Billing overview do not answer which fields and states gate finalization and what outputs acceptance represents.",
+  "proposed_routing": "Index a dated Quote object source in the Billing API catalog and cross-link the Product/Price Quote route and independently reviewed Quote operations.",
+  "uncertainties": [
+    "The capture does not resolve recipient precedence or whether both fields may be supplied; retain the narrower Customer wording alongside the explicit customer-or-account wording. No acceptance-based payment or settlement guarantee is established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/quotes/object defines draft as editable and unsent, open as finalized and awaiting action, canceled as invalid, and accepted as creating an invoice, subscription or subscription schedule (raw lines 169-185). An open or draft Quote cancels at expiry, and the unique number is assigned once finalized (raw lines 136-137 and raw lines 163-164). The customer description says a Customer is required to finalize, while customer_account explicitly allows a Customer or account; each says the supplied recipient is immutable (raw lines 121-125). A subscription or schedule requires a recurring-price line item. Fixed application fee amount applies only without recurring-price lines, and application fee percentage applies only with them (raw lines 97-101 and raw lines 187-194). Computed totals use input and other configuration and line_items is omitted by default unless requested with expand (raw lines 112-113 and raw lines 154-155). The example is a non-live draft, and the capture does not establish payment collection, recipient precedence, or every accepted input combination (raw lines 53-76).",
+    "Q2": "https://docs.stripe.com/api/quotes/object is source_required. The Billing API overview maps customers/accounts but lacks Quote state eligibility and output fields; the catalog's Product and Price route describes Quote behavior broadly. A dated Quote object source should provide the explicit lifecycle, exact recipient wording, fee applicability, and recurring requirement (raw lines 97-101, raw lines 121-125 and raw lines 163-194). Nested-field tabs and clone/finalization guides are navigation beyond the captured descriptions (raw lines 142-143, raw lines 154-155 and raw lines 163-164). Preserve the test-only example scope and the distinction between acceptance and payment collection (raw lines 53-76 and raw lines 169-182)."
+  }
+}

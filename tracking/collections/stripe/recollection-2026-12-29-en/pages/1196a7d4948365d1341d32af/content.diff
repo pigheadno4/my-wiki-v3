@@ -1,0 +1,116 @@
+--- raw/stripe-stripe-apps-routing-2026-11-07.md
++++ raw/stripe-stripe-apps-routing-2026-12-29.md
+@@ -35,14 +35,14 @@
+ 
+ import {Home} from './Home';
+ import {Customers} from './Customers';
+-import {Customer} from './Customer';
++import {CustomerDetail} from './CustomerDetail';
+ 
+ export const routes = createRoutes({
+   home: route('/', () => <Home />),
+   customers: route('/customers', () => <Customers />),
+   customer: route( // Route name
+     '/customers/:id', // URL pattern
+-    ({id}) => <Customer id={id} /> // Render function
++    ({id}) => <CustomerDetail id={id} /> // Render function
+   ),
+ });
+ ```
+@@ -97,7 +97,16 @@
+ 
+ Dynamic segments use colon syntax—`/customers/:id` matches `/customers/cus_123` and passes `{id: 'cus_123'}` to the render function. Appending a question mark makes a segment optional, meaning `/labels/:name?` matches both `/labels` and `/labels/Deutsche-Grammophon`.
+ 
+-> In [preview mode](https://docs.stripe.com/stripe-apps/create-app.md#preview-app), we validate route patterns at runtime to detect invalid definitions early. Segments must use lowercase alphanumeric characters, hyphens, and colons (for parameters) only. A pattern that violates these rules produces an error before your app reaches users.
++In [preview mode](https://docs.stripe.com/stripe-apps/create-app.md#preview-app), Stripe validates route patterns at runtime and throws an error that names the route, the pattern, and the reason it’s invalid. Parameter names can contain only letters, numbers, and underscores, and can’t start with a number. A wildcard (`*` or `*?`) must occupy the entire last segment. Use only lowercase letters, numbers, hyphens, and underscores in static segments.
++
++| Pattern | Result | Use instead |
++| --- | --- | --- |
++| `customers` | Error: `Path must start with "/"` | `/customers` |
++| `/customers//invoices` | Error: `Path must not contain empty segments (consecutive slashes)` | `/customers/invoices` |
++| `/customers/:customer-id` | Error: `Invalid parameter name "customer-id"` | `/customers/:customerId` |
++| `/customers/:id/invoices/:id` | Error: `Duplicate parameter name "id"` | `/customers/:customerId/invoices/:invoiceId` |
++| `/files/foo*bar` | Error: `Wildcard "*" must be its own segment` | `/files/foo-bar` |
++| `/files/*/other` | Error: `Wildcard "*" must be the last segment` | `/files/:id/other` |
+ 
+ ### Render function
+ 
+@@ -113,7 +122,7 @@
+   // params: {}, context: ExtensionContextValue
+   customers: route('/customers', (params, context) => <Customers />),
+   // params: {id: string}, context: ExtensionContextValue
+-  customer: route('/customers/:id', ({id}, context) => <Customer id={id} />),
++  customer: route('/customers/:id', ({id}, context) => <CustomerDetail id={id} />),
+   // params: {id: string, invoiceId: string | undefined}
+   invoice: route('/customers/:id/invoices/:invoiceId?', ({id, invoiceId}, context) => (
+     <Invoice customerId={id} invoiceId={invoiceId} />
+@@ -165,7 +174,7 @@
+ }
+ ```
+ 
+-You can wrap `AppRouter` with `FullPageView` if every route shares the same layout. However, because different pages often need different structures such as a list page, a details page with two columns, a settings form, we recommend defining the appropriate layout inside each route’s render function instead. This gives every route full control over its view structure:
++Some layout components, such as `FullPageView`, must be the [root component](https://docs.stripe.com/stripe-apps/component-hierarchy-constraints.md#root-component-validation), so you can’t nest them inside another component. Instead of wrapping `AppRouter`, render the root component each route needs inside its render function:
+ 
+ ```jsx
+ import {FullPageView} from '@stripe/ui-extension-sdk/ui';
+@@ -173,7 +182,7 @@
+ 
+ import {Home} from './Home';
+ import {Customers} from './Customers';
+-import {Customer} from './Customer';
++import {CustomerDetail} from './CustomerDetail';
+ 
+ export const routes = createRoutes({
+   home: route('/', () => (
+@@ -186,11 +195,7 @@
+       <Customers />
+     </FullPageView>
+   )),
+-  customer: route('/customers/:id', ({id}) => (
+-    <FullPageView>
+-      <Customer id={id} />
+-    </FullPageView>
+-  )),
++  customer: route('/customers/:id', ({id}) => <CustomerDetail id={id} />),
+ });
+ ```
+ 
+@@ -251,7 +256,7 @@
+ import {DetailPage, PageModule} from '@stripe/ui-extension-sdk/ui';
+ import {useNavigation} from '@stripe/ui-extension-sdk/navigation';
+ 
+-function Customer({id, name}: {id: string; name: string}) {
++function CustomerDetail({id, name}: {id: string; name: string}) {
+   const {createAppRoute} = useNavigation();
+ 
+   return (
+@@ -263,7 +268,6 @@
+           label: 'Customers',
+           route: createAppRoute({key: 'customers'}),
+         },
+-        {type: 'label', label: name},
+       ]}
+       primaryColumn={
+         <PageModule title="Details">
+@@ -564,7 +568,7 @@
+ 
+ import {Home} from './Home';
+ import {Customers} from './Customers';
+-import {Customer} from './Customer';
++import {CustomerDetail} from './CustomerDetail';
+ 
+ export const routes = createRoutes({
+   // Current routes
+@@ -578,11 +582,7 @@
+       <Customers />
+     </FullPageView>
+   )),
+-  customer: route('/customers/:id', ({id}) => (
+-    <FullPageView>
+-      <Customer id={id} />
+-    </FullPageView>
+-  )),
++  customer: route('/customers/:id', ({id}) => <CustomerDetail id={id} />),
+   // Redirects from paths used in v1 of the app
+   legacyUsers: route('/users', () => <Redirect route={{key: 'customers'}} />),
+   legacyUser: route('/users/:id', ({id}) => (

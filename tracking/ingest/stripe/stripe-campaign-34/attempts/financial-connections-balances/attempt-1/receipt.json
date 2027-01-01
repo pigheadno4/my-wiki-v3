@@ -1,0 +1,77 @@
+{
+  "job_id": "financial-connections-balances",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/balances",
+  "raw_path": "raw/stripe-financial-connections-balances-2026-11-07.md",
+  "raw_sha256": "f0323f482d1821e91835a95dcb2d3cb0c6efb10ba8eb106a740998087e16a2f5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 202
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:13",
+      "text": "You must have a completed Financial Connections registration to access balances in live mode."
+    },
+    {
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:102",
+      "text": "All Financial Connections data retrievals are asynchronous."
+    },
+    {
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:131",
+      "text": "Refreshes aren’t allowed on inactive accounts."
+    },
+    {
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:148",
+      "text": "the refresh won’t be initiated."
+    },
+    {
+      "location": "raw/stripe-financial-connections-balances-2026-11-07.md:202",
+      "text": "The `as_of` field on a balance is the date and time that the financial institution calculated this balance."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/financial_connections",
+      "finding": "Routes Account object, Refresh and Subscribe operations and dated changelogs. No cross-surface balances workflow is indexed."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-refresh.md",
+      "scope": "Overview; Response and refresh status",
+      "finding": "Existing Refresh endpoint describes the singular feature input and the pending fixture plus lifecycle, with an unrelated top-level fixture discrepancy."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-object.md",
+      "scope": "Data refresh",
+      "finding": "Shows nullable refresh state and transaction subscription scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-subscribe.md",
+      "scope": "Overview; Inputs and result",
+      "finding": "Separate periodic subscription reference only documents transactions."
+    }
+  ],
+  "findings": [
+    "Live registration, balance consent and permission field paths across six collection surfaces.",
+    "Prefetch/on-demand flow, next-refresh gate, completion notification and institution-specific freshness and missing data."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing object and Refresh pages document the endpoint and status skeleton. The integration guide adds cross-surface collection fields, balance refresh timing decisions and the usable meaning and freshness of returned values.",
+  "proposed_routing": "Add a dated balances integration guide route adjacent to wiki/stripe-index.md#api/financial_connections and cross-link the Refresh and Account object pages.",
+  "uncertainties": [
+    "Completion event requires successful refresh state check and provides no fresh-funds guarantee. The returned data can be stale, partial or null.",
+    "The refresh error hash is preview-only in the capture. The guide supplies no quantified latency or completion-order guarantee."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/balances — The November 7, 2026 guide requires completed registration for live balances and a collected account with the user's `balances` permission. Test data is available, and a Customer with email and phone is recommended. Intent creation calls for enabling US bank account. Permission paths use Session top-level `permissions`, PaymentIntent, SetupIntent and Checkout `payment_method_options[us_bank_account][financial_connections][permissions]`, and the same nested field under `payment_settings` for Invoice and Subscription. The non-standalone examples also request `payment_method` (raw lines 11-98). Prefetch starts asynchronous refresh after linking and uses `balances`. On demand, pass `features[]=balance` to the Account Refresh API after collection. Inactive accounts cannot refresh. `balance_refresh` is null until consent and a request, then `pending`, and completes to `succeeded` or `failed` with `financial_connections.account.refreshed_balance` on either outcome. Check the status and gate a new request on non-null, reached `next_refresh_available_at`. The error field is preview-only (raw lines 100-150). Read data via the event body or the Account API. `current` reflects posted funds, cash `available` and credit `used` reflect the documented effects of holds, and the sign convention is positive owed to and negative owed by the holder. Account disconnect or lack of institutional data can yield null. Some institutions supply only current or data up to 24 hours stale. Cash available is preferred for an ACH funds check. If unavailable, current excludes unposted movements or holds. `as_of` records calculation by the institution (raw lines 152-202). No successful API execution, completion timing or ACH settlement guarantee is established.",
+    "Q2": "https://docs.stripe.com/financial-connections/balances — Use `source_required` for a dated balances integration route adjacent to `wiki/stripe-index.md#api/financial_connections`. `wiki/sources/source-stripe-api-financial-connections-accounts-refresh.md#Overview` and `#Response and refresh status` already document endpoint and status behavior. `wiki/sources/source-stripe-api-financial-connections-accounts-object.md#Data refresh` documents schema scope. Add the cross-API permission and prefetch paths, refresh gating and distinct balance meanings and caveats (raw lines 26-128, raw lines 131-150, raw lines 188-202). Preserve the plural permission/prefetch versus singular feature, terminal failure's shared event and preview error scope, and keep institution computation time distinct from retrieval time and ACH assurance. Linked collection guides and institution coverage are navigational (raw line 28, raw line 198)."
+  }
+}

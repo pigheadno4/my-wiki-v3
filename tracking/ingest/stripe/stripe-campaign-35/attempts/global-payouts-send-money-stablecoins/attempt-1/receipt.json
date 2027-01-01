@@ -1,0 +1,72 @@
+{
+  "job_id": "global-payouts-send-money-stablecoins",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/global-payouts/send-money/stablecoins",
+  "raw_path": "raw/stripe-global-payouts-send-money-stablecoins-2026-11-07.md",
+  "raw_sha256": "f79e171451821fb95665353b01dc205ec52ad6b14c3ef27a3b0791a3c4441c3d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 381
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can fund payouts from a USD or USDC balance in your financial account.",
+      "location": "raw/stripe-global-payouts-send-money-stablecoins-2026-11-07.md:20"
+    },
+    {
+      "text": "Each OutboundPayment is a single payout attempt.",
+      "location": "raw/stripe-global-payouts-send-money-stablecoins-2026-11-07.md:85"
+    },
+    {
+      "text": "full-access secret keys (`sk_live_...`) don’t work in live mode.",
+      "location": "raw/stripe-global-payouts-send-money-stablecoins-2026-11-07.md:91"
+    },
+    {
+      "text": "The capability can’t become active until you provide the recipient’s name and address.",
+      "location": "raw/stripe-global-payouts-send-money-stablecoins-2026-11-07.md:106"
+    },
+    {
+      "text": "The recipient’s wallet or network might still delay availability.",
+      "location": "raw/stripe-global-payouts-send-money-stablecoins-2026-11-07.md:127"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "PSP Indexes routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 4824–4829 and 5352–5356",
+      "finding": "Routes to the payout comparison and the Money Management API v2 concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-money-management-v2.md",
+      "scope": "Outbound Payments and Events and states, lines 50–62 and 123–135",
+      "finding": "Covers resource-level states and event references, leaving wallet prerequisites and stablecoin-funded bank payouts as application-specific retrieval gaps."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts.md",
+      "scope": "lines 12–26",
+      "finding": "Adjacent comparison summarizes payout designs without the stablecoin access, funding and workflow split."
+    }
+  ],
+  "findings": [
+    "The dated US-only guide separates public-preview payouts to a crypto wallet, excluding New York without early access, from private-preview stablecoin-balance payouts to external bank accounts over local rails.",
+    "Wallet setup requires an active recipient capability and eligible wallet method; the API supports PayoutIntent or single-attempt OutboundPayment.",
+    "Posting records submission on-chain and funds leaving the financial account. Failed is pre-exit, while returned follows posting and uses a separate transaction."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The implementation-critical preview, account, currency, lifecycle, key permission and recipient requirements are scattered or absent in existing generic API and comparison routes.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-global-payouts-send-money-stablecoins.md with ## Public preview crypto wallet payouts, ## API prerequisites and payout states, and ## Private preview stablecoin-funded bank payouts. Index in Global Payouts guides on wiki/stripe-index.md; add reciprocal navigation from wiki/concepts/stripe-money-management-v2.md#Outbound Payments and cross-link the comparison at wiki/sources/source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts.md#Timing, risk and recipient setup.",
+  "uncertainties": [
+    "No bank-flow API walkthrough, recipient-specific eligibility guarantee, preview approval, exact fee schedule or final exchange rate is supplied. Wallet posting does not establish receipt. The New York notice addresses the wallet flow, and the capture does not specify that exception for bank payouts."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/global-payouts/send-money/stablecoins The November 7, 2026 Global Payouts guide uses a Stripe Treasury financial account and describes two US-business paths. Public-preview crypto wallet payouts can draw from USD or USDC to an external wallet in over 160 listed markets. The recipient must support the asset and network. The USDC and OUSD network lists differ, and the page notes Tempo uses USDC.e. New York businesses are directed to request wallet-payout access or availability notification (raw lines 5-45 and 144-308). The Dashboard flow adds or reuses a recipient and wallet, then checks and submits the destination. Wallet arrival is typically minutes with possible network delay (raw lines 47-76). In the dated API flow use 2026-10-28.preview, minor units, a sandbox secret or the named restricted live key permissions. Retrieve the financial account, request crypto_wallets on the recipient, collect the wallet by AccountLink or OutboundSetupIntent, set Stripe-Context for recipient-scoped calls, verify active capability after submitting name and address, and select an eligible wallet payout method. Activation is asynchronous and has a recipient capability status event (raw lines 78-107). PayoutIntent manages multiple failed attempts on the same object and manual confirmation permits review before send. OutboundPayment is a single attempt with the caller managing retries/rerouting. Its balance currency is usd/usdc and destination currency usdc/ousd. Verify wallet and network before creating or confirming, and monitor latest_payout.outbound_payment or the direct object. Processing holds funds, posted means funds left and payout was submitted on-chain, failed restores available funds before exit, and returned uses a separate transaction after posting. The guide recommends signed thin-event monitoring with resource retrieval (raw lines 108-142). The separate private preview converts the stablecoin balance into supported local currency during a Dashboard bank payout. The bank network varies with currency, availability with access and country, and the displayed amount is an estimate subject to the completion exchange rate. Arrival depends on the bank route (raw lines 310-376). No bank API sequence, approval or successful delivery is established.",
+    "Q2": "https://docs.stripe.com/global-payouts/send-money/stablecoins Recommend source_required for wiki/sources/source-stripe-global-payouts-send-money-stablecoins.md with headings Public preview crypto wallet payouts, API prerequisites and payout states, and Private preview stablecoin-funded bank payouts. Index through wiki/index.md#PSP Indexes and wiki/stripe-index.md, with reciprocal navigation from wiki/concepts/stripe-money-management-v2.md#Outbound Payments. The concept and wiki/sources/source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts.md#Timing, risk and recipient setup provide API and product context. The dated wallet setup, restricted-key and preview version, capability and payout method gates, and bank conversion path fill a specific integration gap (raw lines 18-45, 78-142 and 310-376). Preserve the public wallet versus private bank preview scopes, the wallet-specific New York exception, network and recipient lookup, the difference between on-chain posting and receipt, and the scope of the estimated bank amount. The recipient requirements, pricing and payout management links provide further navigation; no account eligibility or delivery guarantee follows (raw lines 144-308, 326-381)."
+  }
+}

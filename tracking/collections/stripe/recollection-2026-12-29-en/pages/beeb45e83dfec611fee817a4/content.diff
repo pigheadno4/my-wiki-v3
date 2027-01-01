@@ -1,0 +1,134 @@
+--- raw/stripe-radar-merchant-delinquency-risk-2026-11-07.md
++++ raw/stripe-radar-merchant-delinquency-risk-2026-12-29.md
+@@ -18,7 +18,7 @@
+ 
+ ## Retrieve delinquency signals
+ 
+-Use the [Account Signals API](https://docs.stripe.com/api/v2/signals/account-signals.md?api-version=2026-07-29.preview) to retrieve the delinquency signal for a connected account. The response includes the latest evaluation with a risk level and indicators to explain the risk assessment.
++Use the [Account Signals API](https://docs.stripe.com/api/v2/signals/account-signals.md?api-version=preview) to retrieve the delinquency signal for a connected account. The response includes the latest evaluation with a risk level and indicators to explain the risk assessment.
+ 
+ ## Risk levels 
+ 
+@@ -53,9 +53,120 @@
+ | `tenure` | The age of the account since creation. |
+ | `transfers` | The failed transfer counts by reason, including insufficient funds failures. |
+ 
+-## Webhook event 
++## Listen for a new merchant delinquency signal 
+ 
+-Listen for `v2.signals.account_signal.merchant_delinquency_ready` event notifications when a delinquency signal is evaluated.
++Listen for [v2.signals.account_signal.merchant_delinquency_ready](https://docs.stripe.com/api/v2/signals/account-signals/event-types.md?api-version=preview#v2_account_signals_event_types-v2.signals.account_signal.merchant_delinquency_ready) event notifications when a merchant delinquency signal is ready. This is a thin event: `data` is always `{}`. Use `related_object.id` to [retrieve the signal](https://docs.stripe.com/api/v2/signals/account-signals/retrieve.md?api-version=preview), replacing the example ID with the ID from the event.
++
++[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) before processing events, and follow the [best practices for managing API keys](https://docs.stripe.com/keys-best-practices.md).
++
++```curl
++curl https://api.stripe.com/v2/signals/account_signals/acctsig_test_61V81J1CCHhZQ3Wbw16V80qk0OSQPg3x5z1Ybp1NIY2K \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
++```
++
++```json
++{
++  "id": "acctsig_test_61V81J1CCHhZQ3Wbw16V80qk0OSQPg3x5z1Ybp1NIY2K",
++  "object": "v2.signals.account_signal",
++  "type": "merchant_delinquency",
++  "account_details": {
++    "account": "acct_1T42eHAZTJIN1MEb"
++  },
++  "created": "2026-02-26T00:43:28.000Z",
++  "merchant_delinquency": {
++    "additional_details": {
++      "indicators": [
++        {
++          "explanation": "High dispute rate of 1.64% in the last 365 day(s). A high dispute rate may signal problems with order fulfillment.",
++          "impact": "strong_increase",
++          "indicator": "disputes"
++        },
++        {
++          "explanation": "High (5) failed transfer(s) in the last 90 day(s): insufficient funds in the bank account. Frequent transfer failures suggest the merchant is having banking or operational problems that may indicate financial trouble.",
++          "impact": "strong_increase",
++          "indicator": "transfers"
++        }
++      ]
++    },
++    "probability": "35.2",
++    "risk_level": "elevated"
++  },
++  "livemode": true
++}
++```
++
++## List signals for an account 
++
++Use the Account Signals API to [list signals for a connected account](https://docs.stripe.com/api/v2/signals/account-signals/list.md?api-version=preview). Set `type` to `["merchant_delinquency"]` to retrieve its latest delinquency signal. By default, the API returns only the most recent signal per requested type.
++
++```curl
++curl -G https://api.stripe.com/v2/signals/account_signals \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "account_details[account]={{CONNECTED_ACCOUNT_ID}}" \
++  -d "type[0]=merchant_delinquency"
++```
++
++```json
++{
++  "data": [
++    {
++      "id": "acctsig_test_61V81J1CCHhZQ3Wbw16V80qk0OSQPg3x5z1Ybp1NIY2K",
++      "object": "v2.signals.account_signal",
++      "type": "merchant_delinquency",
++      "account_details": {
++        "account": "acct_1T42eHAZTJIN1MEb"
++      },
++      "created": "2026-02-26T00:43:28.000Z",
++      "merchant_delinquency": {
++        "additional_details": {
++          "indicators": [
++            {
++              "explanation": "High dispute rate of 1.64% in the last 365 day(s). A high dispute rate may signal problems with order fulfillment.",
++              "impact": "strong_increase",
++              "indicator": "disputes"
++            },
++            {
++              "explanation": "High (5) failed transfer(s) in the last 90 day(s): insufficient funds in the bank account. Frequent transfer failures suggest the merchant is having banking or operational problems that may indicate financial trouble.",
++              "impact": "strong_increase",
++              "indicator": "transfers"
++            }
++          ]
++        },
++        "probability": "35.2",
++        "risk_level": "elevated"
++      },
++      "livemode": true
++    }
++  ],
++  "next_page_url": null,
++  "previous_page_url": null
++}
++```
++
++## Test in a sandbox 
++
++In a sandbox, you can trigger a `merchant_delinquency` signal without waiting for a real risk evaluation. Append a suffix to the connected account’s `business_profile.name`. Stripe detects the suffix, creates the signal, and sends the webhook.
++
++| Suffix | `risk_level` result |
++| --- | --- |
++| `_merchant_delinquency:low` | `low` |
++| `_merchant_delinquency:normal` | `normal` |
++| `_merchant_delinquency:elevated` | `elevated` |
++| `_merchant_delinquency:highest` | `highest` |
++
++For example, [update the account’s business name](https://docs.stripe.com/api/accounts/update.md#update_account-business_profile-name) to trigger a signal with a `risk_level` of `highest`.
++
++```curl
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  --data-urlencode "business_profile[name]=My Test Business_merchant_delinquency:highest"
++```
++
++> #### Test one signal at a time
++> 
++> Use these suffixes only in a sandbox. Only one suffix can be active on an account at a time.
+ 
+ ## Take action on connected accounts
+ 

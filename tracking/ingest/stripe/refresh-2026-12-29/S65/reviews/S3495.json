@@ -1,0 +1,944 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "2ab618f647eb87526dbffd745e3fe31b84528bc5beea6eb910474dfbed397169",
+    "decision_checks": {
+      "baseline": "48c0aa0195fc77ddfa9b301dc00b2a99a3ca14e758840d0916d8c3210e756a21",
+      "candidate": "5763f17cd58eb154e2f40087bbdc5332fdd5f27a13125b913728b060cfda7364",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Confirm a SEPA Debit payment"
+        ],
+        [
+          "confirm_sepa_debit_payment"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "paymentmethod": [
+          [
+            33,
+            "## Mandates"
+          ],
+          [
+            126,
+            "## December 2026 documentation"
+          ]
+        ],
+        "stripe.js": [
+          [
+            101,
+            "## Integration"
+          ],
+          [
+            126,
+            "## December 2026 documentation"
+          ]
+        ],
+        "confirm a sepa debit payment": [
+          [
+            126,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S3495": {
+          "operation": "Confirm a SEPA Debit payment",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Stripe.js reference directs browser integrations using the SEPA Direct Debit Payment Methods flow to call `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret when the customer submits the form. The integration guide covers additional requirements (lines 7–12 and 23–24). Confirmation requires an attached PaymentMethod. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN, both requiring billing `name` and `email`. The integration can instead pass an existing PaymentMethod ID or omit `data` if the method is already attached (lines 14–17, 29–31, 42–56, 64–79 and 87–106). For future payments without the customer present, set `data.setup_future_usage` to `off_session`. If the Intent specifies a `customer`, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`, which does not establish payment success (lines 32–40). Stripe recommends blocking resubmission and showing a waiting indicator during the potentially several-second call. On error, show the customer the error, re-enable the form and hide the indicator (lines 19–21).",
+          "limitation_or_failure": "For Stripe.js `stripe.confirmSepaDebitPayment`, the November 7, 2026 reference explicitly said SEPA Direct Debit accepted only `off_session` for `data.setup_future_usage` (lines 32–35). The December 29, 2026 reference still directs developers to set `off_session` for reuse and explains that future payments can occur without the customer present. It drops the explicit exclusivity statement (lines 32–35). Both versions say that if the PaymentIntent specifies a `customer`, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing` (lines 35–40 in both captures). The documented setting for this use case remains unchanged. The edit does not establish that `on_session` became valid or that Stripe changed runtime enforcement.",
+          "review": "Topic clear. The existing SEPA concept contains no stale instruction for this method. The November browser Payment Intents summary remains accurate for its dated capture. The source and both standalone answers are independently grounded. November 7, 2026 lines 32–35 explicitly restrict reuse to `off_session`. December 29 lines 32–35 retain that setting and explain its purpose without establishing additional accepted values or changed enforcement. Both captures preserve conditional Customer attachment at `processing` (lines 35–40). The chapter and answers correctly distinguish confirmation from payment success, preserve the billing requirements for both collected-data paths (lines 52 and 75), and accurately describe existing and attached PaymentMethods, form handling and additional integration requirements. All five quotes match their current line locations. The canonical URL, dated evidence, chapter anchor and reciprocal caption match the approved operation and placement. The local checks identify no additional issues."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S3495": "4f6895fa6eb6c133c0ed0deb358a45f07468cfad33ef3857ab10f03aead9fea9"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-js-payment-intents-confirm-sepa-debit-payment.md": "7962c01f77fe43a6464b08629da560c7926233f395cb10d3017dac32166fb0bd",
+      "wiki/concepts/stripe-sepa-debit.md": "5763f17cd58eb154e2f40087bbdc5332fdd5f27a13125b913728b060cfda7364"
+    },
+    "changes": {
+      "wiki/concepts/stripe-sepa-debit.md": {
+        "before": "48c0aa0195fc77ddfa9b301dc00b2a99a3ca14e758840d0916d8c3210e756a21",
+        "after": "5763f17cd58eb154e2f40087bbdc5332fdd5f27a13125b913728b060cfda7364",
+        "patch": "--- \n+++ \n@@ -121,6 +121,8 @@\n - [[source-stripe-subscriptions-ideal]] — 2026-05-13 iDEAL→SEPA subscription variants: hosted Checkout and Direct API setup with generated_sepa_debit retrieval; setup success differs from the later SEPA payment outcome. 2026-11-07 capture is a variant index only.\n - [[source-stripe-ideal-save-during-payment]] — 2026-05-03 initial iDEAL payment to generated SEPA method and distinct later SEPA intent; mobile mandate examples and asynchronous outcome caveat. 2026-11-07 capture is variant navigation only.\n \n ## December 2026 documentation\n \n+- [[source-stripe-js-payment-intents-confirm-sepa-debit-payment#December 29, 2026 · Confirm a SEPA Debit payment|Confirm a SEPA Debit payment]] — December 29, 2026 Stripe.js browser reference for `stripe.confirmSepaDebitPayment`, PaymentMethod inputs and off-session reuse.\n+\n - [[source-stripe-sepa-debit#December 29, 2026 · SEPA Direct Debit payments|SEPA Direct Debit payments]] — Stripe SEPA Direct Debit overview covering activation approval, eligibility, mandate collection, delayed confirmation, refunds and Connect destination charges."
+      }
+    },
+    "evidence": {
+      "S3495": "1acd22f8dd521d621790777d7f81f1da73693baaa70ecc23387611e2674c5f36"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "133ff8c55518850125144756e0516e3d1e5374f868b22e4b7c9c8705396da6e7",
+    "checksum": "2afedf68f4cade7e574bb594c653338a5816adcf0129a4632745885400a59645",
+    "packet": "2ab618f647eb87526dbffd745e3fe31b84528bc5beea6eb910474dfbed397169",
+    "index": "2edaa886faa9fda4e941b14999664b8b2c0316caf28df7ce20775b232bf012a8",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 87,
+    "owners": [
+      "S3495"
+    ],
+    "start": 1927475.903606,
+    "ready": 1927475.937319708
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S3495 links to the correct December 29 chapter and accurately scopes the Stripe.js browser confirmation method, PaymentMethod inputs and off-session reuse. The chapter preserves conditional Customer attachment at processing, distinguishes confirmation from payment success and retains the required billing and error-handling qualifications. The November exclusivity statement remains historical without implying new support for on_session. Existing Payment Element, subscription, mandate and delayed-payment guidance remains separately scoped and compatible with the new route. No material conflicts or navigation errors found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2027-01-01T08:25:16+00:00",
+    "job": "S3495",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3ea42897e8851ff2cb01266777a7174a0a0ccd8f2d6a949e3edf6c8d47ef7d60",
+    "deadline": 165,
+    "bytes": 45208,
+    "thread_sha256": "f0988faf7d763ae2d3d9c11cf72e119d988eafc8943baf40ac75c353e7605077",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19002,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 114,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:25:25+00:00",
+    "elapsed": 8.783152875024825,
+    "answer": "629e96ceb644f3ac6f2f59a38517355b636cb703a3eef9780f24b97824322b78"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:25:16+00:00",
+    "job": "S3495",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3ea42897e8851ff2cb01266777a7174a0a0ccd8f2d6a949e3edf6c8d47ef7d60",
+    "deadline": 165,
+    "bytes": 45208,
+    "thread_sha256": "f0988faf7d763ae2d3d9c11cf72e119d988eafc8943baf40ac75c353e7605077",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19002,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 114,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:25:25+00:00",
+    "elapsed": 8.783152875024825,
+    "answer": "629e96ceb644f3ac6f2f59a38517355b636cb703a3eef9780f24b97824322b78"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "2ab618f647eb87526dbffd745e3fe31b84528bc5beea6eb910474dfbed397169",
+    "outputs": {
+      "wiki/sources/source-stripe-js-payment-intents-confirm-sepa-debit-payment.md": "7962c01f77fe43a6464b08629da560c7926233f395cb10d3017dac32166fb0bd",
+      "wiki/concepts/stripe-sepa-debit.md": "5763f17cd58eb154e2f40087bbdc5332fdd5f27a13125b913728b060cfda7364"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S3495 links to the correct December 29 chapter and accurately scopes the Stripe.js browser confirmation method, PaymentMethod inputs and off-session reuse. The chapter preserves conditional Customer attachment at processing, distinguishes confirmation from payment success and retains the required billing and error-handling qualifications. The November exclusivity statement remains historical without implying new support for on_session. Existing Payment Element, subscription, mandate and delayed-payment guidance remains separately scoped and compatible with the new route. No material conflicts or navigation errors found.",
+      "required_changes": []
+    }
+  },
+  "merge/rechecked-after-expansion.json": {
+    "packet": "2ab618f647eb87526dbffd745e3fe31b84528bc5beea6eb910474dfbed397169",
+    "topic_inputs": "7a587c7b31af4d19a3bd2160742231fffb7cbf338aac786bc1f117f6fad6c143",
+    "sources": {
+      "S3495": "4f6895fa6eb6c133c0ed0deb358a45f07468cfad33ef3857ab10f03aead9fea9"
+    },
+    "audits": {
+      "S3495": "bbed8849b420ba37903af5bfb174eed361e17ec93f560e8b3d358586dd4f6e05"
+    },
+    "time": 1928099.118651666
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "Both answers and the dated chapter accurately preserve the Stripe.js method’s scope and conditions. The reciprocal link under December 2026 documentation resolves to the exact chapter. The November summary remains historically accurate, and no additional durable concept change is needed.",
+    "checks": [
+      "Pass. December 29 lines 7–24 establish the browser confirmation trigger, client secret, PaymentMethod prerequisite and error handling. Lines 26–40, 42–56, 64–79 and 87–106 support the input alternatives, billing requirements and conditional Customer attachment at processing. The answer correctly avoids equating processing with payment success.",
+      "Pass. November 7 lines 32–35 explicitly restrict reuse to `off_session`. December 29 lines 32–35 retain that setting and explain future payments without the customer present while dropping the exclusivity statement. Both captures preserve conditional Customer attachment at processing in lines 35–40. The edit establishes neither `on_session` support nor changed runtime enforcement."
+    ],
+    "changes": []
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2027-01-01T08:32:28+00:00",
+    "job": "S3495",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2171ea0e466df8ffab4d78b94fe6d67e3858ded2731f97cfdedc623c04c9c82c",
+    "deadline": 165,
+    "bytes": 101068,
+    "thread_sha256": "551db97664705849ddbd75997f2db6ec90c4c5dbe3a7f880219a4166f4a5f4cb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32447,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 227,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:32:39+00:00",
+    "elapsed": 10.946354083018377,
+    "answer": "42de9989445cb4a30d04a8b222ef38d9d9b2d534a8e918626f988992fa2b8c9d"
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2027-01-01T08:32:28+00:00",
+    "job": "S3495",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2171ea0e466df8ffab4d78b94fe6d67e3858ded2731f97cfdedc623c04c9c82c",
+    "deadline": 165,
+    "bytes": 101068,
+    "thread_sha256": "551db97664705849ddbd75997f2db6ec90c4c5dbe3a7f880219a4166f4a5f4cb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32447,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 227,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:32:39+00:00",
+    "elapsed": 10.946354083018377,
+    "answer": "42de9989445cb4a30d04a8b222ef38d9d9b2d534a8e918626f988992fa2b8c9d"
+  },
+  "route-audit/1/route.json": {
+    "catalog": "wiki/stripe-index.md",
+    "concept": "wiki/concepts/stripe-sepa-debit.md",
+    "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-stripe-js-payment-intents-confirm-sepa-debit-payment#December 29, 2026 · Confirm a SEPA Debit payment|Confirm a SEPA Debit payment]] — December 29, 2026 Stripe.js browser reference for `stripe.confirmSepaDebitPayment`, PaymentMethod inputs and off-session reuse.",
+    "destination": "wiki/sources/source-stripe-js-payment-intents-confirm-sepa-debit-payment.md",
+    "chapter": "## December 29, 2026 · Confirm a SEPA Debit payment\n\nWhen the customer submits a SEPA Direct Debit payment form, the browser integration calls `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret to confirm it. For future payments without the customer present, the December 29, 2026 reference instructs developers to set `data.setup_future_usage` to `off_session`.\n\n- Confirmation requires a PaymentMethod attached to the PaymentIntent. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN. Both paths require the customer’s billing `name` and `email`. Alternatively, pass an existing PaymentMethod ID or omit `data` if the method is already attached.\n- For reuse with a `customer` on the PaymentIntent, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`. This transition does not establish payment success.\n- The call can take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator. The reference directs developers to the integration guide for additional flow requirements.\n\nNovember 7, 2026 explicitly stated that SEPA Direct Debit accepted only `off_session` for `setup_future_usage` (lines 32–35). December 29, 2026 retains `off_session` and explains that it enables future payments without the customer present, omitting the exclusivity statement (lines 32–35). Both captures retain Customer attachment when the PaymentIntent enters `processing` if a `customer` was supplied (lines 35–40 in each). The edit does not establish support for `on_session` or a change in runtime validation.\n\nEvidence — [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29|Confirm a SEPA Debit payment, December 29]] · December 29, 2026, lines 7–24 for confirmation and error handling, 26–40 for request data and reuse, 42–56 and 64–79 for collected payment data, and 87–106 for existing and attached PaymentMethods.\n",
+    "questions": [
+      "For “Confirm a SEPA Debit payment”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Confirm a SEPA Debit payment”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "answers": [
+      "The December 29, 2026 Stripe.js reference directs browser integrations using the SEPA Direct Debit Payment Methods flow to call `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret when the customer submits the form. The integration guide covers additional requirements (lines 7–12 and 23–24). Confirmation requires an attached PaymentMethod. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN, both requiring billing `name` and `email`. The integration can instead pass an existing PaymentMethod ID or omit `data` if the method is already attached (lines 14–17, 29–31, 42–56, 64–79 and 87–106). For future payments without the customer present, set `data.setup_future_usage` to `off_session`. If the Intent specifies a `customer`, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`, which does not establish payment success (lines 32–40). Stripe recommends blocking resubmission and showing a waiting indicator during the potentially several-second call. On error, show the customer the error, re-enable the form and hide the indicator (lines 19–21).",
+      "For Stripe.js `stripe.confirmSepaDebitPayment`, the November 7, 2026 reference explicitly said SEPA Direct Debit accepted only `off_session` for `data.setup_future_usage` (lines 32–35). The December 29, 2026 reference still directs developers to set `off_session` for reuse and explains that future payments can occur without the customer present. It drops the explicit exclusivity statement (lines 32–35). Both versions say that if the PaymentIntent specifies a `customer`, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing` (lines 35–40 in both captures). The documented setting for this use case remains unchanged. The edit does not establish that `on_session` became valid or that Stripe changed runtime enforcement."
+    ],
+    "quotes": [
+      {
+        "text": "Use `stripe.confirmSepaDebitPayment` in the [SEPA Direct Debit Payments](https://docs.stripe.com/payments/sepa-debit.md) with Payment Methods flow when the customer submits your payment form.",
+        "location": "L9"
+      },
+      {
+        "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.",
+        "location": "L16"
+      },
+      {
+        "text": "If you receive an error result, you should be sure to show that error to the customer, re-enable the form, and hide the waiting indicator.",
+        "location": "L21"
+      },
+      {
+        "text": "this parameter to `off_session` to accept future",
+        "location": "L34"
+      },
+      {
+        "text": "payments without the customer present.",
+        "location": "L35"
+      }
+    ]
+  },
+  "route-audit/1/scope.json": {
+    "approved": "4f6895fa6eb6c133c0ed0deb358a45f07468cfad33ef3857ab10f03aead9fea9",
+    "route": "bcbcd21abaff69673a24048b79626462ba249761b9cd4c47211cf8a113d9be13",
+    "companion": null,
+    "prompt": "2171ea0e466df8ffab4d78b94fe6d67e3858ded2731f97cfdedc623c04c9c82c",
+    "expanded": "0f8a66694e37b65c2d566a6e616b10e09ddcf587cc82e449f755e99b2f259bc0"
+  },
+  "route-audit/approved.json": {
+    "approval": "4f6895fa6eb6c133c0ed0deb358a45f07468cfad33ef3857ab10f03aead9fea9",
+    "route": "bcbcd21abaff69673a24048b79626462ba249761b9cd4c47211cf8a113d9be13",
+    "result": {
+      "verdict": "pass",
+      "reason": "Both answers and the dated chapter accurately preserve the Stripe.js method’s scope and conditions. The reciprocal link under December 2026 documentation resolves to the exact chapter. The November summary remains historically accurate, and no additional durable concept change is needed.",
+      "checks": [
+        "Pass. December 29 lines 7–24 establish the browser confirmation trigger, client secret, PaymentMethod prerequisite and error handling. Lines 26–40, 42–56, 64–79 and 87–106 support the input alternatives, billing requirements and conditional Customer attachment at processing. The answer correctly avoids equating processing with payment success.",
+        "Pass. November 7 lines 32–35 explicitly restrict reuse to `off_session`. December 29 lines 32–35 retain that setting and explain future payments without the customer present while dropping the exclusivity statement. Both captures preserve conditional Customer attachment at processing in lines 35–40. The edit establishes neither `on_session` support nor changed runtime enforcement."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/1/chapter-preflight.json": {
+    "title": "December 29, 2026 · Confirm a SEPA Debit payment",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "9fa02ca5dcea2f6a3534f111d55a3836993e075f7602bedd4f98bd8460c40895",
+    "at": "2027-01-01T08:21:34+00:00"
+  },
+  "source/1/checks.json": {
+    "job": "S3495",
+    "stage": "source",
+    "raw_sha256": "5c6ea76029e975b80acc86192d92d827bdaba54026ecac0255c7716b299b3827",
+    "result_sha256": "4e2855218c1b80924317df8523d0132434301eb555985a5edbd2115c721ce4f8",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3495",
+    "receipt": "9bd00d3383de7af1f5057970343b572aba400d3ef35df327401465a6c99ddd9b",
+    "cues": "13d5a5da7986ba3fd317d3298b756140332693d60fc47b4364289eb565358b9d",
+    "findings": [],
+    "seconds": 0.0009374159853905439
+  },
+  "source/1/handoff.json": {
+    "ready": 1927281.151562666,
+    "suffix": "4cf642eb029cc3bb67f1ece8c073c370100490f32d0277b9070b97ff5f5718aa",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "9bd00d3383de7af1f5057970343b572aba400d3ef35df327401465a6c99ddd9b",
+    "input": "f899ba79f927fbfd573e50209473a4bce3075c038336467dc85b9e031d3adc0a"
+  },
+  "source/1/identity-accepted.json": {
+    "approval": "4f6895fa6eb6c133c0ed0deb358a45f07468cfad33ef3857ab10f03aead9fea9",
+    "version": "fdeea989fe1251d2c7bb7ee881e361da7d7763474f1d459c5afb38af556b92a6",
+    "chapter": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "url": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "at": "2027-01-01T08:22:13+00:00"
+  },
+  "source/1/identity-final.json": {
+    "at": "2027-01-01T08:22:13+00:00",
+    "time": 1927292.729485541,
+    "seconds": 0.021259916946291924,
+    "owner": "wiki/sources/source-stripe-js-payment-intents-confirm-sepa-debit-payment.md",
+    "version": "fdeea989fe1251d2c7bb7ee881e361da7d7763474f1d459c5afb38af556b92a6",
+    "url": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "chapter": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "f899ba79f927fbfd573e50209473a4bce3075c038336467dc85b9e031d3adc0a",
+    "candidate": "7962c01f77fe43a6464b08629da560c7926233f395cb10d3017dac32166fb0bd",
+    "predecessor": null
+  },
+  "source/1/identity-review.json": {
+    "at": "2027-01-01T08:22:01+00:00",
+    "time": 1927281.148043708,
+    "seconds": 0.02617150009609759,
+    "owner": "wiki/sources/source-stripe-js-payment-intents-confirm-sepa-debit-payment.md",
+    "version": "fdeea989fe1251d2c7bb7ee881e361da7d7763474f1d459c5afb38af556b92a6",
+    "url": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "chapter": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "f899ba79f927fbfd573e50209473a4bce3075c038336467dc85b9e031d3adc0a",
+    "candidate": "7962c01f77fe43a6464b08629da560c7926233f395cb10d3017dac32166fb0bd",
+    "predecessor": null
+  },
+  "source/1/identity-worker.json": {
+    "at": "2027-01-01T08:21:34+00:00",
+    "time": 1927254.202613,
+    "seconds": 0.01993441698141396,
+    "owner": "wiki/sources/source-stripe-js-payment-intents-confirm-sepa-debit-payment.md",
+    "version": "fdeea989fe1251d2c7bb7ee881e361da7d7763474f1d459c5afb38af556b92a6",
+    "url": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "chapter": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "f899ba79f927fbfd573e50209473a4bce3075c038336467dc85b9e031d3adc0a",
+    "candidate": null,
+    "predecessor": null
+  },
+  "source/1/input.json": {
+    "job_id": "S3495",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-js-payment-intents-confirm-sepa-debit-payment.md",
+    "canonical_url": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "raw_path": "raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29.md",
+    "raw_sha256": "5c6ea76029e975b80acc86192d92d827bdaba54026ecac0255c7716b299b3827",
+    "concept": "stripe-sepa-debit",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "48c0aa0195fc77ddfa9b301dc00b2a99a3ca14e758840d0916d8c3210e756a21"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "2f5ef3a478e2a253da7c441a6838c38d06a64a4604d7e1d38677d50fded13846",
+      "worker": "9ec69d2b33dec5182bde334d45e140813dc93c496c4c8b3f2d0b6046eb91287d",
+      "reviewer": "380732efa426f573edfbb8f52da64420fee43076bbf0b68b5601ab5f22d5d0e9",
+      "time": 1927254.208097291,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "2f5ef3a478e2a253da7c441a6838c38d06a64a4604d7e1d38677d50fded13846",
+      "worker": "9ec69d2b33dec5182bde334d45e140813dc93c496c4c8b3f2d0b6046eb91287d",
+      "reviewer": "380732efa426f573edfbb8f52da64420fee43076bbf0b68b5601ab5f22d5d0e9",
+      "time": 1927281.119644041,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "2f5ef3a478e2a253da7c441a6838c38d06a64a4604d7e1d38677d50fded13846",
+      "worker": "9ec69d2b33dec5182bde334d45e140813dc93c496c4c8b3f2d0b6046eb91287d",
+      "reviewer": "587c1e2bb44673493ebcf3ffc17c4f3130521644e62d75e7691a6ffecbdfce1a",
+      "time": 1927281.15511725,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "2f5ef3a478e2a253da7c441a6838c38d06a64a4604d7e1d38677d50fded13846",
+      "worker": "9ec69d2b33dec5182bde334d45e140813dc93c496c4c8b3f2d0b6046eb91287d",
+      "reviewer": "587c1e2bb44673493ebcf3ffc17c4f3130521644e62d75e7691a6ffecbdfce1a",
+      "time": 1927292.707298666,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S3495",
+      "target": "wiki/concepts/stripe-sepa-debit.md",
+      "version": "48c0aa0195fc77ddfa9b301dc00b2a99a3ca14e758840d0916d8c3210e756a21",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.005335042020305991
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3495",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Confirm a SEPA Debit payment\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-sepa-debit]\ncanonical_url: \"https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment\"\nraw_files:\n  - \"stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29.md\"\n  - \"stripe-js-payment-intents-confirm-sepa-debit-payment-2026-11-07.md\"\n---\n\n## December 29, 2026 · Confirm a SEPA Debit payment\n\nWhen the customer submits a SEPA Direct Debit payment form, the browser integration calls `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret to confirm it. For future payments without the customer present, the December 29, 2026 reference instructs developers to set `data.setup_future_usage` to `off_session`.\n\n- Confirmation requires a PaymentMethod attached to the PaymentIntent. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN. Both paths require the customer’s billing `name` and `email`. Alternatively, pass an existing PaymentMethod ID or omit `data` if the method is already attached.\n- For reuse with a `customer` on the PaymentIntent, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`. This transition does not establish payment success.\n- The call can take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator. The reference directs developers to the integration guide for additional flow requirements.\n\nNovember 7, 2026 explicitly stated that SEPA Direct Debit accepted only `off_session` for `setup_future_usage` (lines 32–35). December 29, 2026 retains `off_session` and explains that it enables future payments without the customer present, omitting the exclusivity statement (lines 32–35). Both captures retain Customer attachment when the PaymentIntent enters `processing` if a `customer` was supplied (lines 35–40 in each). The edit does not establish support for `on_session` or a change in runtime validation.\n\nEvidence — [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29|Confirm a SEPA Debit payment, December 29]] · December 29, 2026, lines 7–24 for confirmation and error handling, 26–40 for request data and reuse, 42–56 and 64–79 for collected payment data, and 87–106 for existing and attached PaymentMethods.\n\n## Related\n\n[[stripe]] · [[stripe-sepa-debit]]\n\n## Raw Sources\n\n- [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29|December 29, 2026 · Confirm a SEPA Debit payment]]\n\n- [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+    "quotes": [
+      {
+        "text": "Use `stripe.confirmSepaDebitPayment` in the [SEPA Direct Debit Payments](https://docs.stripe.com/payments/sepa-debit.md) with Payment Methods flow when the customer submits your payment form.",
+        "location": "L9"
+      },
+      {
+        "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.",
+        "location": "L16"
+      },
+      {
+        "text": "If you receive an error result, you should be sure to show that error to the customer, re-enable the form, and hide the waiting indicator.",
+        "location": "L21"
+      },
+      {
+        "text": "this parameter to `off_session` to accept future",
+        "location": "L34"
+      },
+      {
+        "text": "payments without the customer present.",
+        "location": "L35"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3495-route",
+          "target_path": "wiki/concepts/stripe-sepa-debit.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-js-payment-intents-confirm-sepa-debit-payment#December 29, 2026 · Confirm a SEPA Debit payment|Confirm a SEPA Debit payment]] — December 29, 2026 Stripe.js browser reference for `stripe.confirmSepaDebitPayment`, PaymentMethod inputs and off-session reuse.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29.md",
+    "raw_sha256": "5c6ea76029e975b80acc86192d92d827bdaba54026ecac0255c7716b299b3827",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3495",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing SEPA concept contains no stale instruction for this method. The November browser Payment Intents summary remains accurate for its dated capture. The source and both standalone answers are independently grounded. November 7, 2026 lines 32–35 explicitly restrict reuse to `off_session`. December 29 lines 32–35 retain that setting and explain its purpose without establishing additional accepted values or changed enforcement. Both captures preserve conditional Customer attachment at `processing` (lines 35–40). The chapter and answers correctly distinguish confirmation from payment success, preserve the billing requirements for both collected-data paths (lines 52 and 75), and accurately describe existing and attached PaymentMethods, form handling and additional integration requirements. All five quotes match their current line locations. The canonical URL, dated evidence, chapter anchor and reciprocal caption match the approved operation and placement. The local checks identify no additional issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3495-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2027-01-01T08:22:01+00:00",
+    "job": "S3495",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "587c1e2bb44673493ebcf3ffc17c4f3130521644e62d75e7691a6ffecbdfce1a",
+    "deadline": 165,
+    "bytes": 109347,
+    "thread_sha256": "9b5c3ff2c770443c010121df6fc94e4cf0b913055481e4da26d7cf8ec3937f68",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34525,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 256,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:22:13+00:00",
+    "elapsed": 11.54128612508066,
+    "answer": "d00809a330ef3529c4059d92232ea7dd9b04f69cdf7666d9a8cb2262b8881613"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:22:01+00:00",
+    "job": "S3495",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "587c1e2bb44673493ebcf3ffc17c4f3130521644e62d75e7691a6ffecbdfce1a",
+    "deadline": 165,
+    "bytes": 109347,
+    "thread_sha256": "9b5c3ff2c770443c010121df6fc94e4cf0b913055481e4da26d7cf8ec3937f68",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34525,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 256,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:22:13+00:00",
+    "elapsed": 11.54128612508066,
+    "answer": "d00809a330ef3529c4059d92232ea7dd9b04f69cdf7666d9a8cb2262b8881613"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3495",
+    "attempt": 1,
+    "at": "2027-01-01T08:22:13+00:00",
+    "topic": "wiki/concepts/stripe-sepa-debit.md",
+    "comparison": "28c62bdbc54a758ce88d4bf7f9b0e5625418a4eb3acc2393d76482de03335dbc",
+    "review": "d00809a330ef3529c4059d92232ea7dd9b04f69cdf7666d9a8cb2262b8881613",
+    "reason": "Topic clear. The existing SEPA concept contains no stale instruction for this method. The November browser Payment Intents summary remains accurate for its dated capture. The source and both standalone answers are independently grounded. November 7, 2026 lines 32–35 explicitly restrict reuse to `off_session`. December 29 lines 32–35 retain that setting and explain its purpose without establishing additional accepted values or changed enforcement. Both captures preserve conditional Customer attachment at `processing` (lines 35–40). The chapter and answers correctly distinguish confirmation from payment success, preserve the billing requirements for both collected-data paths (lines 52 and 75), and accurately describe existing and attached PaymentMethods, form handling and additional integration requirements. All five quotes match their current line locations. The canonical URL, dated evidence, chapter anchor and reciprocal caption match the approved operation and placement. The local checks identify no additional issues.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Use `stripe.confirmSepaDebitPayment` in the [SEPA Direct Debit Payments](https://docs.stripe.com/payments/sepa-debit.md) with Payment Methods flow when the customer submits your payment form."
+      },
+      {
+        "line": 16,
+        "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data."
+      },
+      {
+        "line": 21,
+        "text": "If you receive an error result, you should be sure to show that error to the customer, re-enable the form, and hide the waiting indicator."
+      },
+      {
+        "line": 34,
+        "text": "this parameter to `off_session` to accept future"
+      },
+      {
+        "line": 35,
+        "text": "payments without the customer present."
+      }
+    ],
+    "summary": "When the customer submits a SEPA Direct Debit payment form, the browser integration calls `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret to confirm it. For future payments without the customer present, the December 29, 2026 reference instructs developers to set `data.setup_future_usage` to `off_session`.",
+    "details": "- Confirmation requires a PaymentMethod attached to the PaymentIntent. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN. Both paths require the customer’s billing `name` and `email`. Alternatively, pass an existing PaymentMethod ID or omit `data` if the method is already attached.\n- For reuse with a `customer` on the PaymentIntent, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`. This transition does not establish payment success.\n- The call can take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator. The reference directs developers to the integration guide for additional flow requirements.",
+    "change": "November 7, 2026 explicitly stated that SEPA Direct Debit accepted only `off_session` for `setup_future_usage` (lines 32–35). December 29, 2026 retains `off_session` and explains that it enables future payments without the customer present, omitting the exclusivity statement (lines 32–35). Both captures retain Customer attachment when the PaymentIntent enters `processing` if a `customer` was supplied (lines 35–40 in each). The edit does not establish support for `on_session` or a change in runtime validation.",
+    "locator": "December 29, 2026, lines 7–24 for confirmation and error handling, 26–40 for request data and reuse, 42–56 and 64–79 for collected payment data, and 87–106 for existing and attached PaymentMethods.",
+    "caption": "December 29, 2026 Stripe.js browser reference for `stripe.confirmSepaDebitPayment`, PaymentMethod inputs and off-session reuse.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe.js reference directs browser integrations using the SEPA Direct Debit Payment Methods flow to call `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret when the customer submits the form. The integration guide covers additional requirements (lines 7–12 and 23–24). Confirmation requires an attached PaymentMethod. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN, both requiring billing `name` and `email`. The integration can instead pass an existing PaymentMethod ID or omit `data` if the method is already attached (lines 14–17, 29–31, 42–56, 64–79 and 87–106). For future payments without the customer present, set `data.setup_future_usage` to `off_session`. If the Intent specifies a `customer`, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`, which does not establish payment success (lines 32–40). Stripe recommends blocking resubmission and showing a waiting indicator during the potentially several-second call. On error, show the customer the error, re-enable the form and hide the indicator (lines 19–21).",
+      "For Stripe.js `stripe.confirmSepaDebitPayment`, the November 7, 2026 reference explicitly said SEPA Direct Debit accepted only `off_session` for `data.setup_future_usage` (lines 32–35). The December 29, 2026 reference still directs developers to set `off_session` for reuse and explains that future payments can occur without the customer present. It drops the explicit exclusivity statement (lines 32–35). Both versions say that if the PaymentIntent specifies a `customer`, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing` (lines 35–40 in both captures). The documented setting for this use case remains unchanged. The edit does not establish that `on_session` became valid or that Stripe changed runtime enforcement."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2027-01-01T08:21:34+00:00",
+    "job": "S3495",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9ec69d2b33dec5182bde334d45e140813dc93c496c4c8b3f2d0b6046eb91287d",
+    "deadline": 165,
+    "bytes": 100717,
+    "thread_sha256": "299ccb4022bf263f8f6b0229b132d89d97b64784c58af071248b9f89f2913fed",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32409,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1010,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:22:01+00:00",
+    "elapsed": 26.89401674992405,
+    "answer": "304e73ba2bf3ef72d771129f1f2d5235d5b18de34aeacef2a98c2e67305fefce"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2027-01-01T08:21:34+00:00",
+    "job": "S3495",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9ec69d2b33dec5182bde334d45e140813dc93c496c4c8b3f2d0b6046eb91287d",
+    "deadline": 165,
+    "bytes": 100717,
+    "thread_sha256": "299ccb4022bf263f8f6b0229b132d89d97b64784c58af071248b9f89f2913fed",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32409,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1010,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:22:01+00:00",
+    "elapsed": 26.89401674992405,
+    "answer": "304e73ba2bf3ef72d771129f1f2d5235d5b18de34aeacef2a98c2e67305fefce"
+  },
+  "source/approved.json": {
+    "job": "S3495",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3495",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Confirm a SEPA Debit payment\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-sepa-debit]\ncanonical_url: \"https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment\"\nraw_files:\n  - \"stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29.md\"\n  - \"stripe-js-payment-intents-confirm-sepa-debit-payment-2026-11-07.md\"\n---\n\n## December 29, 2026 · Confirm a SEPA Debit payment\n\nWhen the customer submits a SEPA Direct Debit payment form, the browser integration calls `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret to confirm it. For future payments without the customer present, the December 29, 2026 reference instructs developers to set `data.setup_future_usage` to `off_session`.\n\n- Confirmation requires a PaymentMethod attached to the PaymentIntent. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN. Both paths require the customer’s billing `name` and `email`. Alternatively, pass an existing PaymentMethod ID or omit `data` if the method is already attached.\n- For reuse with a `customer` on the PaymentIntent, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`. This transition does not establish payment success.\n- The call can take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator. The reference directs developers to the integration guide for additional flow requirements.\n\nNovember 7, 2026 explicitly stated that SEPA Direct Debit accepted only `off_session` for `setup_future_usage` (lines 32–35). December 29, 2026 retains `off_session` and explains that it enables future payments without the customer present, omitting the exclusivity statement (lines 32–35). Both captures retain Customer attachment when the PaymentIntent enters `processing` if a `customer` was supplied (lines 35–40 in each). The edit does not establish support for `on_session` or a change in runtime validation.\n\nEvidence — [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29|Confirm a SEPA Debit payment, December 29]] · December 29, 2026, lines 7–24 for confirmation and error handling, 26–40 for request data and reuse, 42–56 and 64–79 for collected payment data, and 87–106 for existing and attached PaymentMethods.\n\n## Related\n\n[[stripe]] · [[stripe-sepa-debit]]\n\n## Raw Sources\n\n- [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29|December 29, 2026 · Confirm a SEPA Debit payment]]\n\n- [[raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-11-07|Previous November 7 capture for comparison]]\n\n",
+      "quotes": [
+        {
+          "text": "Use `stripe.confirmSepaDebitPayment` in the [SEPA Direct Debit Payments](https://docs.stripe.com/payments/sepa-debit.md) with Payment Methods flow when the customer submits your payment form.",
+          "location": "L9"
+        },
+        {
+          "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.",
+          "location": "L16"
+        },
+        {
+          "text": "If you receive an error result, you should be sure to show that error to the customer, re-enable the form, and hide the waiting indicator.",
+          "location": "L21"
+        },
+        {
+          "text": "this parameter to `off_session` to accept future",
+          "location": "L34"
+        },
+        {
+          "text": "payments without the customer present.",
+          "location": "L35"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3495-route",
+            "target_path": "wiki/concepts/stripe-sepa-debit.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-js-payment-intents-confirm-sepa-debit-payment#December 29, 2026 · Confirm a SEPA Debit payment|Confirm a SEPA Debit payment]] — December 29, 2026 Stripe.js browser reference for `stripe.confirmSepaDebitPayment`, PaymentMethod inputs and off-session reuse.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29.md",
+      "raw_sha256": "5c6ea76029e975b80acc86192d92d827bdaba54026ecac0255c7716b299b3827",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Use `stripe.confirmSepaDebitPayment` in the [SEPA Direct Debit Payments](https://docs.stripe.com/payments/sepa-debit.md) with Payment Methods flow when the customer submits your payment form."
+        },
+        {
+          "line": 16,
+          "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data."
+        },
+        {
+          "line": 21,
+          "text": "If you receive an error result, you should be sure to show that error to the customer, re-enable the form, and hide the waiting indicator."
+        },
+        {
+          "line": 34,
+          "text": "this parameter to `off_session` to accept future"
+        },
+        {
+          "line": 35,
+          "text": "payments without the customer present."
+        }
+      ],
+      "summary": "When the customer submits a SEPA Direct Debit payment form, the browser integration calls `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret to confirm it. For future payments without the customer present, the December 29, 2026 reference instructs developers to set `data.setup_future_usage` to `off_session`.",
+      "details": "- Confirmation requires a PaymentMethod attached to the PaymentIntent. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN. Both paths require the customer’s billing `name` and `email`. Alternatively, pass an existing PaymentMethod ID or omit `data` if the method is already attached.\n- For reuse with a `customer` on the PaymentIntent, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`. This transition does not establish payment success.\n- The call can take several seconds. Stripe recommends preventing resubmission and showing a waiting indicator. On an error result, display the error to the customer, re-enable the form and hide the indicator. The reference directs developers to the integration guide for additional flow requirements.",
+      "change": "November 7, 2026 explicitly stated that SEPA Direct Debit accepted only `off_session` for `setup_future_usage` (lines 32–35). December 29, 2026 retains `off_session` and explains that it enables future payments without the customer present, omitting the exclusivity statement (lines 32–35). Both captures retain Customer attachment when the PaymentIntent enters `processing` if a `customer` was supplied (lines 35–40 in each). The edit does not establish support for `on_session` or a change in runtime validation.",
+      "locator": "December 29, 2026, lines 7–24 for confirmation and error handling, 26–40 for request data and reuse, 42–56 and 64–79 for collected payment data, and 87–106 for existing and attached PaymentMethods.",
+      "caption": "December 29, 2026 Stripe.js browser reference for `stripe.confirmSepaDebitPayment`, PaymentMethod inputs and off-session reuse.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe.js reference directs browser integrations using the SEPA Direct Debit Payment Methods flow to call `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret when the customer submits the form. The integration guide covers additional requirements (lines 7–12 and 23–24). Confirmation requires an attached PaymentMethod. Stripe.js can create and attach one from an `iban` Element or a self-collected IBAN, both requiring billing `name` and `email`. The integration can instead pass an existing PaymentMethod ID or omit `data` if the method is already attached (lines 14–17, 29–31, 42–56, 64–79 and 87–106). For future payments without the customer present, set `data.setup_future_usage` to `off_session`. If the Intent specifies a `customer`, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing`, which does not establish payment success (lines 32–40). Stripe recommends blocking resubmission and showing a waiting indicator during the potentially several-second call. On error, show the customer the error, re-enable the form and hide the indicator (lines 19–21).",
+        "For Stripe.js `stripe.confirmSepaDebitPayment`, the November 7, 2026 reference explicitly said SEPA Direct Debit accepted only `off_session` for `data.setup_future_usage` (lines 32–35). The December 29, 2026 reference still directs developers to set `off_session` for reuse and explains that future payments can occur without the customer present. It drops the explicit exclusivity statement (lines 32–35). Both versions say that if the PaymentIntent specifies a `customer`, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing` (lines 35–40 in both captures). The documented setting for this use case remains unchanged. The edit does not establish that `on_session` became valid or that Stripe changed runtime enforcement."
+      ]
+    },
+    "review": {
+      "job_id": "S3495",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing SEPA concept contains no stale instruction for this method. The November browser Payment Intents summary remains accurate for its dated capture. The source and both standalone answers are independently grounded. November 7, 2026 lines 32–35 explicitly restrict reuse to `off_session`. December 29 lines 32–35 retain that setting and explain its purpose without establishing additional accepted values or changed enforcement. Both captures preserve conditional Customer attachment at `processing` (lines 35–40). The chapter and answers correctly distinguish confirmation from payment success, preserve the billing requirements for both collected-data paths (lines 52 and 75), and accurately describe existing and attached PaymentMethods, form handling and additional integration requirements. All five quotes match their current line locations. The canonical URL, dated evidence, chapter anchor and reciprocal caption match the approved operation and placement. The local checks identify no additional issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3495-route"
+      ]
+    },
+    "review_sha256": "d00809a330ef3529c4059d92232ea7dd9b04f69cdf7666d9a8cb2262b8881613",
+    "worker_sha256": "304e73ba2bf3ef72d771129f1f2d5235d5b18de34aeacef2a98c2e67305fefce",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S3495",
+      "stage": "classification",
+      "raw_sha256": "5c6ea76029e975b80acc86192d92d827bdaba54026ecac0255c7716b299b3827",
+      "result_sha256": "5a76c1e6c10977d2db14ce9ecb7528c36142771623e39f68d7d79ae8fd3b8db6",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S3495",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Stripe.js",
+    "section": "js",
+    "title": "Confirm a SEPA Debit payment",
+    "reason": "Check the SDK-specific option, method, event, default, return type or error semantics.",
+    "source_match": "Link only",
+    "review_step": "Check whether this navigation item now warrants a factual source.",
+    "canonical_url": "https://docs.stripe.com/js/payment_intents/confirm_sepa_debit_payment",
+    "raw_path": "raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-12-29.md",
+    "current_line": "34",
+    "prior_raw": "raw/stripe-js-payment-intents-confirm-sepa-debit-payment-2026-11-07.md",
+    "prior_line": "34",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/c2d389792be85183fd6c873a/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "wiki/stripe-index.md | wiki/sources/source-stripe-js-payment-intents.md | wiki/sources/source-stripe-js.md",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "5c6ea76029e975b80acc86192d92d827bdaba54026ecac0255c7716b299b3827",
+    "prior_sha256": "35de4a2a1eada31b03c2f284f36ca10d0533a66fe6aa70422cbfefb641403f8c",
+    "diff_sha256": "b4e48ff8855d07d5f628c55171d6c93d2a1a2fc933a0c993d0095e85dec3bfef",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "310fb88cb3219e8331c2c0b5d61815d2a6779823e0ff91bb600efeb297cf6d26",
+    "job_id": "S3495",
+    "source_target": "wiki/sources/source-stripe-js-payment-intents-confirm-sepa-debit-payment.md",
+    "concept": "stripe-sepa-debit",
+    "concept_path": "wiki/concepts/stripe-sepa-debit.md",
+    "questions": [
+      "For “Confirm a SEPA Debit payment”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Confirm a SEPA Debit payment”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 77,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [
+      "wiki/sources/source-stripe-js-payment-intents.md",
+      "wiki/sources/source-stripe-js.md"
+    ],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "Both answers accurately distinguish the November 7 exclusivity statement from the December 29 reuse guidance without inferring a runtime change. The earlier factual summary under Selected method contracts, line 30, makes source_required appropriate. The dedicated Stripe.js source and the December 2026 documentation section of wiki/concepts/stripe-sepa-debit.md are suitable. All three quotes match the current lines. The confirmation conditions, billing requirements, Customer attachment timing and error handling are accurate. No material omissions or unresolved findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2027-01-01T08:06:30+00:00",
+    "job": "S3495",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "03f81381aa0d9566443e22277c3c3796d7482dfc41dd33e23ee2818821b2678e",
+    "deadline": 165,
+    "bytes": 100719,
+    "thread_sha256": "3ff29790ae949cc149b1744a6c004dae42b88745eb42d30b2e8fae2cc4d8f321",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32306,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 118,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:06:39+00:00",
+    "elapsed": 8.97198774991557,
+    "answer": "d54c3437e0ed7bdd9b26d0cffccc322943359cf7d536bbbb7147c6ff2cdea611"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:06:30+00:00",
+    "job": "S3495",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "03f81381aa0d9566443e22277c3c3796d7482dfc41dd33e23ee2818821b2678e",
+    "deadline": 165,
+    "bytes": 100719,
+    "thread_sha256": "3ff29790ae949cc149b1744a6c004dae42b88745eb42d30b2e8fae2cc4d8f321",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32306,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 118,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:06:39+00:00",
+    "elapsed": 8.97198774991557,
+    "answer": "d54c3437e0ed7bdd9b26d0cffccc322943359cf7d536bbbb7147c6ff2cdea611"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The November 7, 2026 wiki source wiki/sources/source-stripe-js-payment-intents.md under Selected method contracts, line 30, explicitly limits direct SEPA Debit reuse to `off_session`. The December 29 reference removes that exclusivity statement and explains the purpose of `off_session`. This materially qualifies existing factual coverage without establishing a change in accepted values. The dedicated Stripe.js source and the December 2026 documentation section of wiki/concepts/stripe-sepa-debit.md are appropriate for this operation.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 15,
+        "text": "this method can automatically create and attach a new PaymentMethod for you."
+      },
+      {
+        "line": 34,
+        "text": "this parameter to `off_session` to accept future"
+      },
+      {
+        "line": 35,
+        "text": "payments without the customer present."
+      }
+    ],
+    "q1": "The December 29, 2026 Stripe.js reference directs a browser integration using SEPA Direct Debit with Payment Methods to call `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret when the customer submits the form. Confirmation requires an attached PaymentMethod. The method can create and attach one from an IBAN Element or self-collected IBAN, both requiring the customer’s billing name and email. The integration can also supply an existing PaymentMethod ID or omit additional data if a method is already attached (lines 7–17, 23–31, 42–56, 64–79 and 87–106). For future payments without the customer present, set `data.setup_future_usage` to `off_session`. If the PaymentIntent specifies a Customer, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing` (lines 32–40). This does not establish payment success. Stripe advises preventing resubmission and showing a waiting indicator during confirmation. On an error result, display the error, re-enable the form and hide the indicator (lines 19–21). The reference directs readers to the integration guide for additional requirements (lines 11–12).",
+    "q2": "On November 7, 2026, the Stripe.js `confirmSepaDebitPayment` reference said SEPA Direct Debit accepted only `off_session` for `setup_future_usage` (lines 32–35). On December 29, 2026, it still directed integrations to set `off_session` for reuse and explained that this allows future payments without the customer present, omitting the explicit exclusivity statement (lines 32–35). Both captures say that when the PaymentIntent specifies a Customer, the PaymentMethod attaches to that Customer as the Intent enters `processing` (November lines 36–40 and December lines 36–40). The documented setting for this use remains unchanged. The edit does not establish that `on_session` or any other value became accepted, or that runtime validation changed."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2027-01-01T08:05:44+00:00",
+    "job": "S3495",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9ca230e7a57aab84698468638199ec1603e2f859cc5bacdd578f2babb548384d",
+    "deadline": 165,
+    "bytes": 96703,
+    "thread_sha256": "18bf2a86d1d88e826287eb9525077e9058247cf923969cbb07671864d845d918",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31404,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 593,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:06:30+00:00",
+    "elapsed": 45.093567500123754,
+    "answer": "5a76c1e6c10977d2db14ce9ecb7528c36142771623e39f68d7d79ae8fd3b8db6"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2027-01-01T08:05:44+00:00",
+    "job": "S3495",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9ca230e7a57aab84698468638199ec1603e2f859cc5bacdd578f2babb548384d",
+    "deadline": 165,
+    "bytes": 96703,
+    "thread_sha256": "18bf2a86d1d88e826287eb9525077e9058247cf923969cbb07671864d845d918",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31404,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 593,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:06:30+00:00",
+    "elapsed": 45.093567500123754,
+    "answer": "5a76c1e6c10977d2db14ce9ecb7528c36142771623e39f68d7d79ae8fd3b8db6"
+  },
+  "triage/approved.json": {
+    "id": "S3495",
+    "attempt": 1,
+    "worker": "5a76c1e6c10977d2db14ce9ecb7528c36142771623e39f68d7d79ae8fd3b8db6",
+    "reviewer": "d54c3437e0ed7bdd9b26d0cffccc322943359cf7d536bbbb7147c6ff2cdea611",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The November 7, 2026 wiki source wiki/sources/source-stripe-js-payment-intents.md under Selected method contracts, line 30, explicitly limits direct SEPA Debit reuse to `off_session`. The December 29 reference removes that exclusivity statement and explains the purpose of `off_session`. This materially qualifies existing factual coverage without establishing a change in accepted values. The dedicated Stripe.js source and the December 2026 documentation section of wiki/concepts/stripe-sepa-debit.md are appropriate for this operation.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 15,
+          "text": "this method can automatically create and attach a new PaymentMethod for you."
+        },
+        {
+          "line": 34,
+          "text": "this parameter to `off_session` to accept future"
+        },
+        {
+          "line": 35,
+          "text": "payments without the customer present."
+        }
+      ],
+      "q1": "The December 29, 2026 Stripe.js reference directs a browser integration using SEPA Direct Debit with Payment Methods to call `stripe.confirmSepaDebitPayment` with the PaymentIntent’s client secret when the customer submits the form. Confirmation requires an attached PaymentMethod. The method can create and attach one from an IBAN Element or self-collected IBAN, both requiring the customer’s billing name and email. The integration can also supply an existing PaymentMethod ID or omit additional data if a method is already attached (lines 7–17, 23–31, 42–56, 64–79 and 87–106). For future payments without the customer present, set `data.setup_future_usage` to `off_session`. If the PaymentIntent specifies a Customer, Stripe attaches the PaymentMethod to that Customer when the Intent enters `processing` (lines 32–40). This does not establish payment success. Stripe advises preventing resubmission and showing a waiting indicator during confirmation. On an error result, display the error, re-enable the form and hide the indicator (lines 19–21). The reference directs readers to the integration guide for additional requirements (lines 11–12).",
+      "q2": "On November 7, 2026, the Stripe.js `confirmSepaDebitPayment` reference said SEPA Direct Debit accepted only `off_session` for `setup_future_usage` (lines 32–35). On December 29, 2026, it still directed integrations to set `off_session` for reuse and explained that this allows future payments without the customer present, omitting the explicit exclusivity statement (lines 32–35). Both captures say that when the PaymentIntent specifies a Customer, the PaymentMethod attaches to that Customer as the Intent enters `processing` (November lines 36–40 and December lines 36–40). The documented setting for this use remains unchanged. The edit does not establish that `on_session` or any other value became accepted, or that runtime validation changed."
+    }
+  }
+}

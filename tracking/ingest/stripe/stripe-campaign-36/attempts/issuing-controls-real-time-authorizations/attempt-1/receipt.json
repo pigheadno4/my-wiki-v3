@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-controls-real-time-authorizations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authorizations",
+  "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md",
+  "raw_sha256": "650bb269f222883376a88cb9626d9d119c049adbda443bfe50446d335c45a5c7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 177
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Your synchronous webhook is only used for authorization requests.",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:9"
+    },
+    {
+      "text": "The only content type accepted for Authorization webhook responses is `application/json`.",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:36"
+    },
+    {
+      "text": "If Stripe doesn’t receive your approve or decline response within 2 seconds",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:97"
+    },
+    {
+      "text": "The top-level `amount` in the request is set to 0 and `approved` is false.",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:123"
+    },
+    {
+      "text": "Stripe doesn’t hold the authorized funds, but they might still be captured.",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:165"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "The Stripe provider index is the existing entry point."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing, lines 1558–1566",
+      "finding": "Current routes include authorization objects and deprecated actions."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions, lines 52–62",
+      "finding": "The concept already separates approval from capture and links the direct-response replacement through the deprecated endpoints."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Pending request and verification history and March 2025 Basil Issuing network fallback reason, lines 51–59 and 73–77",
+      "finding": "Object route establishes pending-request timing and the versioned enum route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-approve.md",
+      "scope": "Overview and Legacy request and result, lines 12–18",
+      "finding": "Legacy approve operation is deprecated and directs response to the webhook."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-decline.md",
+      "scope": "Overview, lines 12–14",
+      "finding": "Legacy decline operation is deprecated and links to direct response without locally documenting the full timeout or response schema."
+    }
+  ],
+  "findings": [
+    "The synchronous request uses a distinct response contract and can be denied before delivery for insufficient Issuing Balance.",
+    "Pending amount and decision are separate from top-level initial placeholders, and a response clears pending_request.",
+    "Webhook-side Autopilot and dedicated-BIN network fallback address different unavailable parties, produce distinct reason values, and are public previews. A successful decision alone cannot establish webhook health.",
+    "Direct SMS challenge triggering is a separate preview that requires declining and sending the SMS field in the response."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The local object and deprecated action pages give schema and migration entry points. The guide adds an exact synchronous response, per-field requirements, timing and precheck, diagnostic conditions, and two distinct fallback contracts.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-controls-real-time-authorizations.md and route from wiki/stripe-index.md#api/issuing and wiki/concepts/stripe-issuing.md#Authorizations and transactions. Cross-link the approval and decline Overview sections and wiki/sources/source-stripe-api-issuing-authorizations-object.md#Pending request and verification history and #March 2025 Basil Issuing network fallback reason.",
+  "uncertainties": [
+    "The Ruby code and CLI fixtures illustrate, but do not verify, signature handling, current API versions or a delivered event.",
+    "Timeout outcome depends on the documented settings. Preserve the public preview, dedicated BIN, contact-to-configure and sender scope of each fallback, and the preview-user restriction for SMS triggering."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/controls/real-time-authorizations documents a configured synchronous endpoint only for issuing_authorization.request, with other notices using the regular endpoint (raw lines 9-23). Direct response returns 200, requires Stripe-Version and boolean approved, accepts only application/json if Content-Type is supplied, and permits an optional positive amount only when pending_request.is_amount_controllable is true; metadata and preview SMS challenge parameters are optional (raw lines 27-45). If no approve/decline response arrives within two seconds, configured timeout settings or Autopilot determine the outcome. Insufficient Issuing Balance denies the authorization before the request reaches the webhook (raw lines 97-99). The request uses pending_request.amount while top-level amount is zero and approved is false; after the response amount and approved are updated and pending_request is null (raw lines 103-123). Regular created/updated events and request_history.reason/message diagnose errors and timeouts independently of approved. Webhook-side Autopilot uses configured rules and emits webhook_error for an invalid API version or unprocessable response and webhook_timeout for other documented failure modes. Separate dedicated-BIN Stripe Autopilot addresses the network being unable to reach Stripe and uses network_fallback. A network approval can in some cases be captured without a Stripe hold following a stranded Stripe decline (raw lines 146-167). Preview SMS triggering requires declining and including send_fraud_challenges with the sms value, and is limited to participating Issuing customers (raw lines 169-177). The guide does not establish a successful live response, preview enrollment, or a universal API version from the Ruby example (raw lines 47-95).",
+    "Q2": "https://docs.stripe.com/issuing/controls/real-time-authorizations is source_required because it gives the two-second timeout and insufficient-balance precheck, exact response shape and state transition, and distinct preview fallback and monitoring behavior missing from wiki/concepts/stripe-issuing.md#Authorizations and transactions and the linked object and deprecated operations (raw lines 27-45, raw lines 97-123, raw lines 144-177). Add a dedicated route under wiki/stripe-index.md#api/issuing, link the concept and cross-link wiki/sources/source-stripe-api-issuing-authorizations-object.md#Pending request and verification history and #March 2025 Basil Issuing network fallback reason. The interactive quickstart and CLI fixtures are navigation and examples, with the example API version scoped to that example (raw line 15, raw lines 47-95, raw lines 125-142). Preserve the public-preview and configuration scopes, the separation of customer-endpoint and network-to-Stripe unavailability, the diagnostic reason fields, and the preview SMS restriction (raw lines 146-177)."
+  }
+}

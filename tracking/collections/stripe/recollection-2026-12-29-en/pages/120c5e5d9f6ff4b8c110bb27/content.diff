@@ -1,0 +1,62 @@
+--- raw/stripe-stripe-apps-reference-extensions-sdk-api-2026-11-07.md
++++ raw/stripe-stripe-apps-reference-extensions-sdk-api-2026-12-29.md
+@@ -38,21 +38,41 @@
+ | Field name | Type | Example | **Description** |
+ | --- | --- | --- | --- |
+ | id | string | developer | A stable, machine-readable identifier for the user role. Unlike `name`, this value won’t change when role display names are updated and is safe to use for comparisons. |
+-| type | ‘builtIn’ | ‘custom’ | builtIn | Specifies the role type. Custom roles are only available to [private apps](https://docs.stripe.com/stripe-apps/distribution-options.md#share-with-team-members). |
++| type | ‘builtIn’ \| ‘custom’ | builtIn | Specifies the role type. Custom roles are only available to [private apps](https://docs.stripe.com/stripe-apps/distribution-options.md#share-with-team-members). |
+ | name | string | Developer | Plain language name for the user role. Use `id` for programmatic comparisons because the `name` can change. |
+ 
+-### Environment
+-
+-The `environment` prop has data about the page a user is viewing, including these fields:
++### Environment 
++
++Every view receives an `environment` prop that describes where and how the Dashboard renders it. The prop contains the following fields. For [drawer views](https://docs.stripe.com/stripe-apps/reference/extensions-sdk-api.md#environment-drawer), `viewportID` and `objectContext` come from the current Dashboard page. For [full-page and settings views](https://docs.stripe.com/stripe-apps/reference/extensions-sdk-api.md#environment-full-page), these fields have fixed values.
+ 
+ | Field | Type | Example | **Description** |
+ | --- | --- | --- | --- |
+-| viewportID | string | stripe.dashboard.payment.list | Current viewport rendering your view |
+-| mode | ‘live’ | ‘test’ | live | The Stripe API mode the current page is in |
+-| objectContext.id | string | ch_3L0pjB2eZvKYlo2C1u1vZ7aK | In the `ObjectView` objects, this is the ID of the current object the user views in the Dashboard. |
+-| objectContext.object | string | charge | In the `ObjectView` objects, this is the type of the current object the user views in the Dashboard. |
++| mode | ‘live’ \| ‘test’ | live | The Stripe API mode the current page is in. |
+ | constants | Object | `{"API_BASE": "https://api.example.com/v1"}` | An object with arbitrary constant values passed from the *app manifest* (In a Stripe App, the app manifest is a stripe-app.json file in your app's root directory. It defines your app's ID, views, permissions, and other essential properties) that can be [overridden for local development using the CLI manifest flag](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#extended-manifest). |
+-| queryParams | Object | `{"task": "onboardingStart", "source": "email"}` | Query parameters passed to your app either through a [route descriptor](https://docs.stripe.com/stripe-apps/route-descriptors.md#passing-parameters-to-the-destination-view) or a [deep link](https://docs.stripe.com/stripe-apps/deep-links.md) URL. The `app_` prefix is removed when passed with the `queryParams` prop. |
++| queryParams | Object | `{"task": "onboardingStart", "source": "email"}` | Query parameters passed to your app through a [route descriptor](https://docs.stripe.com/stripe-apps/route-descriptors.md#passing-parameters-to-the-destination-view) or a [deep link](https://docs.stripe.com/stripe-apps/deep-links.md) URL. Stripe removes the `app_` prefix from each parameter name before adding it to `queryParams`. |
++
++#### Drawer views 
++
++A drawer view opens beside a Dashboard page and receives values from that page.
++
++| Field | Type | Example | **Description** |
++| --- | --- | --- | --- |
++| `viewportID` | string | `stripe.dashboard.customer.detail` | The viewport ID for the current page if your app defines a view for it. Otherwise, the value is `stripe.dashboard.drawer.default`. |
++| `objectContext.id` | string | `cus_NffrFeUfNV2Hib` | The ID of the Stripe object on the current details page. |
++| `objectContext.object` | string | `customer` | The type of the Stripe object on the current details page. |
++
++`objectContext` is `null` on list and overview pages and in the `stripe.dashboard.drawer.default` view. The [viewports reference](https://docs.stripe.com/stripe-apps/reference/viewports.md) lists the object type that each viewport receives.
++
++#### Full-page and settings views 
++
++Full-page and settings views aren’t tied to a Dashboard page, so `viewportID` and `objectContext` have fixed values.
++
++| Field | Full-page view | Settings view |
++| --- | --- | --- |
++| `viewportID` | `stripe.dashboard.fullpage` | `settings` |
++| `objectContext` | `null` | `null` |
++
++The `environment` prop doesn’t include the URL path or search parameters for your full-page view. Use the [routing](https://docs.stripe.com/stripe-apps/routing.md) hooks instead: [useAppRoute](https://docs.stripe.com/stripe-apps/routing.md#read-the-current-route) to read the current route and [useSearchParam](https://docs.stripe.com/stripe-apps/routing.md#read-and-write-search-parameters) to read search parameters.
+ 
+ ### OAuth context
+ 
+@@ -73,7 +93,7 @@
+ | --- | --- | --- | --- |
+ | authorizedPermissions | Array<string> | `['event_read', 'charge_write']` | App’s current authorized permissions |
+ | authorizedCSP.connectSrc | Array<string> | `['http://o.ingest.sentry.io/api/']` | URLs of permitted third-party APIs. If the URL ends in a slash, all of its children are also permitted. |
+-| authorizedCSP.imageSrc | Array<string> | `['https://images.example.com/', 'https://images.example.org']` | URLs the [Img](https://stripe.com/stripe-apps/ui-toolkit/components/img) component can load from. If the URL ends in a slash, all of its children are also permitted. |
++| authorizedCSP.imageSrc | Array<string> | `['https://images.example.com/', 'https://images.example.org']` | URLs that the [Img](https://docs.stripe.com/stripe-apps/components/img.md) component can load images from. A URL that ends with a slash also permits all paths under it. |
+ 
+ ## Utility functions 
+ 

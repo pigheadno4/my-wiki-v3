@@ -1,0 +1,74 @@
+--- raw/stripe-products-prices-how-products-and-prices-work-2026-11-07.md
++++ raw/stripe-products-prices-how-products-and-prices-work-2026-12-29.md
+@@ -21,6 +21,8 @@
+ ### Product names
+ 
+ When you create a product in Stripe, you have to provide a name. You can optionally add other attributes, like a description or image. If you’re using [Stripe Tax](https://docs.stripe.com/tax.md), you can also define a [tax code](https://docs.stripe.com/tax/tax-codes.md) for each product, such as pet grooming, e-books, or SaaS. Stripe Tax uses the tax code to automatically calculate and collect sales taxes during purchase.
++
++**Guidance for AI agents:** Treat `txcd_` identifiers as opaque, exact strings. Never construct, guess, or infer a code from a product description, another tax provider’s code, or a neighboring Stripe code. A code that looks similar isn’t a match. For example, `txcd_10401100` is for downloaded, non-subscription digital audio with permanent rights and must not be used for a downloadable video game. The corresponding permanent-download video game code is `txcd_10201000`. Before returning a code, confirm that the exact identifier and category name appear in the product tax code list or the [Tax Codes API](https://docs.stripe.com/api/tax_codes/list.md). If you can’t verify an exact match, say so, link to the list, and present relevant candidates for the user to confirm. Don’t make the legal tax classification for the user.
+ 
+ ## Prices
+ 
+@@ -57,7 +59,7 @@
+ 
+ ### Tax behavior
+ 
+-If you use Stripe Tax, you can specify the `tax_behavior` for the price to determine whether the tax is already included in the amount, or if it needs to be added. Learn more about [tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior).
++If you use Stripe Tax, you can specify the `tax_behavior` for the price to determine whether the tax is already included in the amount, or if it needs to be added. Learn more about [tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#tax-behavior). To collect tax on subscriptions, see [Collect taxes for recurring payments](https://docs.stripe.com/billing/taxes/collect-taxes.md).
+ 
+ ## Model your product catalog 
+ 
+@@ -89,7 +91,7 @@
+ - Same plan, different currency
+ - Price change (create new price, [archive](https://docs.stripe.com/products-prices/manage-prices.md#archive-price) old one)
+ 
+-## Working with products and prices
++## Work with products and prices 
+ 
+ ### Create or import products and prices
+ 
+@@ -127,11 +129,11 @@
+ 
+ You can update product details through the Dashboard or API. For example, you might change the description of a product, or add new product images to use on the [Checkout](https://docs.stripe.com/payments/checkout.md) page.
+ 
+-If you’re no longer selling a product, you can archive both it and the price through the Dashboard by clicking the **Archive** button, or through the API by setting `active` to `false`. We store the archived product and price information indefinitely to maintain records of past transactions.
++If you’re no longer selling a product, you can archive both it and the price through the Dashboard by clicking the **Archive** button. You can also archive them through the API by setting `active` to `false`. We store the archived product and price information indefinitely to maintain records of past transactions.
+ 
+ In general, you can’t delete products or prices, you can only archive them. In certain cases, you can use the Dashboard to delete a price that has never been used, or to delete a product that doesn’t have any prices set.
+ 
+-To change the price of a product, create a new price for the new amount, then archive the existing price by setting `active` to `false`. Instead of changing the `unit_amount` on the existing price, you need to create a new price to make sure that we keep the existing price as an immutable record of past transactions.
++To change the price of a product, create a new price for the new amount, then archive the existing price by setting `active` to `false`. Don’t change the `unit_amount` on the existing price. Instead, create a new price. This ensures that we keep the existing price as an immutable record of past transactions.
+ 
+ You can set a [default price](https://docs.stripe.com/products-prices/manage-prices.md#default-price) on a product to specify the most common price to present to customers. You can change the default price to another price later, such as if you increase the price of your product.
+ 
+@@ -141,20 +143,20 @@
+ 
+ | Feature | Checkout | Payment Links | Quotes | Subscriptions | Invoices |
+ | --- | --- | --- | --- | --- | --- |
+-| Product images | ✓ Supported | ✓ Supported | (Ignored*) | (Ignored*) | (Ignored*) |
+-| Product descriptions | ✓ Supported | ✓ Supported | ✓ Supported | (Ignored*) | (Ignored*) |
++| Product images | ✓ Supported | ✓ Supported | (Ignored¹) | (Ignored¹) | (Ignored¹) |
++| Product descriptions | ✓ Supported | ✓ Supported | ✓ Supported | (Ignored¹) | (Ignored¹) |
+ | Product tax codes | ✓ Supported | ✓ Supported | ✓ Supported | ✓ Supported | ✓ Supported |
+-| Product statement descriptor | ✓ Supported | ✓ Supported | (Ignored*) | ✓ Supported | ✓ Supported |
++| Product statement descriptor | ✓ Supported | ✓ Supported | (Ignored¹) | ✓ Supported | ✓ Supported |
+ | Recurring prices | ✓ Supported | ✓ Supported | ✓ Supported | ✓ Supported | ✓ Supported |
+-| Multi-currency prices | ✓ Supported | ✓ Supported | (Ignored*) | ✓ Supported | (Ignored*) |
+-| Tiered prices | ✓ Supported | (Disallowed*) | ✓ Supported | ✓ Supported | ✓ Supported |
+-| Decimal amounts (for example, charging half-a-cent per unit) | ✓ Supported | (Disallowed*) | ✓ Supported | ✓ Supported | ✓ Supported |
+-| Usage-based prices | ✓ Supported | (Disallowed*) | ✓ Supported | ✓ Supported | ✓ Supported |
+-| Customer chooses price | ✓ Supported | ✓ Supported | (Disallowed*) | (Disallowed*) | (Disallowed*) |
++| Multi-currency prices | ✓ Supported | ✓ Supported | (Ignored¹) | ✓ Supported | (Ignored¹) |
++| Tiered prices | ✓ Supported | ✓ Supported | ✓ Supported | ✓ Supported | ✓ Supported |
++| Decimal amounts (for example, charging half-a-cent per unit) | ✓ Supported | (Disallowed²) | ✓ Supported | ✓ Supported | ✓ Supported |
++| Usage-based prices | ✓ Supported | (Disallowed²) | ✓ Supported | ✓ Supported | ✓ Supported |
++| Customer chooses price | ✓ Supported | ✓ Supported | (Disallowed²) | (Disallowed²) | (Disallowed²) |
+ 
+-Entries marked as (Disallowed) indicate that if a product or price uses this feature, you can’t use that product or price with this Stripe API.
++¹ (Ignored) indicates that the feature has no effect with this Stripe API, but you can still use the product or price as usual.
+ 
+-Entries marked as (Ignored) indicate that the feature has no effect with this Stripe API, but you can still use the product or price as usual.
++² (Disallowed) indicates that if a product or price uses this feature, you can’t use that product or price with this Stripe API.
+ 
+ ## Understand limitations
+ 

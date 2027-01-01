@@ -1,0 +1,115 @@
+--- raw/stripe-payments-bancontact-2026-11-07.md
++++ raw/stripe-payments-bancontact-2026-12-29.md
+@@ -4,8 +4,8 @@
+ 
+ Bancontact is a common online payment method in Belgium. Customers use a Bancontact card or mobile app linked to a Belgian bank account to make online payments.
+ Payment method family: Bank redirects
+-Usability: Single-use
+-Access type: Instant provisional access
++Single-use or reusable: Single-use
++Payment method activation: Immediate, subject to review
+ Payment confirmation timing: Immediate
+ Settlement timing: Standard payout schedule
+ Pricing: https://stripe.com/en-us/pricing/local-payment-methods#bancontact
+@@ -13,7 +13,6 @@
+ 
+ ### Account eligibility
+ Business location: AT, AU, BE, BG, CA, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GI, GR, HK, HR, HU, IE, IT, JP, LI, LT, LU, LV, MT, MX, NL, NO, NZ, PL, PT, RO, SE, SG, SI, SK, US
+-Account type: ✓ Merchant, ✓ Platform or marketplace (Connect)
+ Business model: ✓ B2B, ✓ B2C
+ Your account might be reviewed after activation to confirm eligibility. While Bancontact doesn’t enforce any additional website requirements, make sure that you provide a website that meets the [Stripe account activation requirements](https://support.stripe.com/questions/business-website-for-account-activation-faq). You can contact [Stripe support](https://support.stripe.com/) to appeal any Bancontact capability restrictions.
+ 
+@@ -32,7 +31,7 @@
+ ### Payment support
+ Customer location: BE
+ Presentment currency: EUR
+-Geographic coverage: ✓ Domestic, ✓ Crossborder
++Cross-border payments: Supported
+ Transaction limits: Minimum amount: 0.50 EUR
+ ## Capabilities 
+ Recurring payments: ✗ Not supported
+@@ -42,23 +41,23 @@
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✗ Manual capture
+   ✗ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
++  ✓ Full refunds
+   ✓ Partial refunds
+-  ✓ Full refunds
+   Submission window: 2 years
+   Processing time: Typically 2–5 days, with timing varying by bank
+ 
+ Disputes:
++  ✗ Full disputes
+   ✗ Partial disputes
+-  ✗ Full disputes
+ ### Refunds 
+ 
+ You can issue a full or partial refund for a Bancontact payment within 730 days of the original payment through the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md). Funds typically reach the customer’s bank account within 2–5 days. You can’t cancel a Bancontact refund after submitting it.
+@@ -71,7 +70,12 @@
+ 
+ To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
+ 
+-Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
++Stripe sends a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event to notify you of the refund’s final status. Check the [Refund object](https://docs.stripe.com/api/refunds/object.md) status:
++
++- `succeeded`: The refund succeeded.
++- `failed`: Stripe returns the refund amount to your Stripe balance. You must refund the customer using another method.
++
++[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting.
+ 
+ #### Refund reference 
+ 
+@@ -93,21 +97,23 @@
+   ✗ Payment Method Messaging Element
+   ✓ In-app payments
+ 
+-Products:
+-  ✓ Managed Payments
+-  ✓ Billing
+-  ✓ Invoicing
+-  ✗ Customer Portal
+-  ✓ Radar
+-  ✗ Terminal
+-  ✓ Connect
+-
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✗ Payment Intents with setup_future_usage
+   ✗ Setup Intents
+-  ✗ Off-session payments
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✓ Subscriptions [1]
++  ✓ Invoicing
++  ✗ Customer Portal
++
++Additional products:
++  ✓ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✓ Connect
+ 
+ 1. Only supports send_invoice collection method.
+ ## Customer experience 
+@@ -146,6 +152,6 @@
+ 
+ If you use Stripe front-end products, enable Bancontact in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). Stripe automatically determines which payment methods are most relevant to each customer.
+ 
+-If your integration requires manually listing payment methods, you can [configure Bancontact as an accepted payment method](https://docs.stripe.com/payments/bancontact/accept-a-payment.md).
++If your integration lists payment methods manually, learn how to [configure Bancontact as a payment method](https://docs.stripe.com/payments/bancontact/accept-a-payment.md).
+ 
+ For connected accounts that use the Express Dashboard or no Stripe-hosted Dashboard, follow the instructions to [request capabilities for your connected accounts](https://docs.stripe.com/connect/account-capabilities.md#requesting-unrequesting). Request the `bancontact_payments` capability and check that its status is `active` before accepting Bancontact payments.

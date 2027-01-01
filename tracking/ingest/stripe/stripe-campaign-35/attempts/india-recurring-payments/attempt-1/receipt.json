@@ -1,0 +1,77 @@
+{
+  "job_id": "india-recurring-payments",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/india-recurring-payments",
+  "raw_path": "raw/stripe-india-recurring-payments-2026-11-07.md",
+  "raw_sha256": "0234d7217037710ab65614368814bc17ea8d832919204ed94587e578e75fd517",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 185
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-india-recurring-payments-2026-11-07.md:9",
+      "text": "networks treat *any* off-session"
+    },
+    {
+      "location": "raw/stripe-india-recurring-payments-2026-11-07.md:40",
+      "text": "Stripe doesn’t support e-mandates for India recurring payments with `PaymentIntents` or `SetupIntents`."
+    },
+    {
+      "location": "raw/stripe-india-recurring-payments-2026-11-07.md:46",
+      "text": "and can’t be canceled."
+    },
+    {
+      "location": "raw/stripe-india-recurring-payments-2026-11-07.md:153",
+      "text": "mandates are only registered if an India payment method is attached to the Customer at the time of subscription creation."
+    },
+    {
+      "location": "raw/stripe-india-recurring-payments-2026-11-07.md:177",
+      "text": "no `mandate.updated` event is sent."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Additional Stripe documentation; UPI AutoPay entry; Stripe API changelog navigation",
+      "finding": "Existing method and API version routes with no unified India recurring guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-upi-autopay.md",
+      "scope": "Mandate setup and initial charge; Subsequent recurring payments",
+      "finding": "Method-specific SetupIntent and PaymentIntent descriptions conflict with generalized integration exclusion if read universally."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-mandates-object.md",
+      "scope": "September 2026 Endive inactive India card mandate readback",
+      "finding": "Existing inactive response field and version changes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "September 2026 Endive India pending mandate duplicate references",
+      "finding": "Existing direct API validation change."
+    }
+  ],
+  "findings": [
+    "India-issued method and off-session scope, AFA, pre-debit, delays and mandate limitations.",
+    "Error handling with inactive-at-creation and inactive-after-pending distinctions; unresolved direct-API wording."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing narrow UPI and changelog routes do not integrate operational card timing, exact decline cases, subscription prerequisites and the method/API scope tensions.",
+  "proposed_routing": "Add a dated India recurring payments source under wiki/stripe-index.md#Additional Stripe documentation with UPI and Mandate cross-links.",
+  "uncertainties": [
+    "Integration prose excluding PaymentIntents/SetupIntents sits alongside off-session PaymentIntent confirmation and returned SetupIntent mandate behavior. Keep initiation and readback separate and leave full scope unresolved across products.",
+    "Account-already-receives text at raw line 42 sits alongside the explicit Endive upgrade requirement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/india-recurring-payments — The November 7, 2026 guide applies to India-issued cards or UPI used off-session or for automatically charged Billing by India and international Stripe users, and excludes e-mandates for Stripe users in Mexico. Registration needs AFA, card 3DS or UPI PIN. Notifications contain the exact debit and cancellation option at least 24 hours before debit. Cards above INR 15,000 or the mandate limit need approval. UPI lacks support above INR 15,000. Card collection waits 26 hours, UPI waits a day, and missing mandates cause off-session declines (raw lines 9-36). The guide directs mandate management through Subscriptions, but separately describes confirming the off-session PaymentIntent, its uncancelable 26-hour `processing` state and approval time via `approval_requested` and `completes_at` (raw lines 38-69). It distinguishes inactive reasons, invalid/canceled mandates, duplicate reference `resource_already_exists`, processing errors, unapproved charges and undelivered notices (raw lines 71-101). Sandbox off-session processing is about 15 minutes; Endive or later adds billing-email-pattern setup failure tests (raw lines 103-145). The capture scopes automated mandate creation to subscriptions created after Oct 1, 2021, requires an India payment method on the Customer at non-INR subscription creation and excludes Charges/Sources setup, supplying an existing mandate to Subscription and merchant cancel/update (raw lines 147-156). The upgrade describes inactive mandate ID readback on Charge or SetupIntent and rejects duplicate pending references. Failed activation from pending emits `mandate.updated`; a mandate created inactive never transitions through pending and sends no update. Check status. It names `2026-09-30.endive` or later, despite also saying the account already has the behavior (raw line 42, raw lines 158-185). No executed result or complete map of direct API eligibility is shown.",
+    "Q2": "https://docs.stripe.com/india-recurring-payments — Use `source_required` under `wiki/stripe-index.md#Additional Stripe documentation`. Cross-link `wiki/sources/source-stripe-upi-autopay.md#Mandate setup and initial charge` and `#Subsequent recurring payments` for distinct UPI flows, `wiki/sources/source-stripe-api-mandates-object.md#September 2026 Endive inactive India card mandate readback` and `wiki/sources/source-stripe-payment-intents.md#September 2026 Endive India pending mandate duplicate references`. Add the card delay, failure and cancellation scope, account/method/amount prerequisites, sandbox checks and branching webhook status (raw lines 17-69, raw lines 85-107, raw lines 127-177). Preserve the guide’s general direct Intent exclusion alongside its separate confirmation and readback statements and the method-specific UPI source. Keep the version instruction alongside the earlier availability note (raw lines 38-46, raw lines 166-185). The RBI, UPI, error and API field links navigate to separate contracts (raw line 11, raw line 22, raw lines 67-69, raw lines 85-96)."
+  }
+}

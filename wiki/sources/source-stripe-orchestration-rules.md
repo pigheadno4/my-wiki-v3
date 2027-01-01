@@ -2,14 +2,31 @@
 title: "Stripe — Orchestration: Manage Rules"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/orchestration/rules"
 raw_files:
+  - "stripe-payments-orchestration-rules-2026-12-29.md"
   - "stripe-payments-orchestration-rules-2026-11-07.md"
   - "stripe-orchestration-rules-2026.md"
 tags: [stripe, orchestration, rules, routing, multi-processor, private-preview]
 ---
+
+## December 29, 2026 · Manage rules
+
+Creating and managing Stripe Orchestration routing rules requires the Super administrator, Administrator, or Developer role in the Dashboard. The December 29, 2026 guide describes Orchestration as a private preview.
+
+- In **Payments > Orchestration**, order conditions from left to right. Stripe applies the first matching action. Configure main and retry processors separately for matching payments and payments that meet no conditions.
+- For supported processors, select a configured processor account independently for each main or retry action. Leaving an account unset preserves onboarding logic for that action.
+- Activate and verify rules in a sandbox before recreating and activating them in live mode. Each sandbox and live mode can have one active set. Activation replaces the active set in that environment. Without active rules, payments route to Stripe.
+
+The November 7, 2026 guide went directly from Dashboard setup to rule conditions without specifying a required role (lines 25–31). The December 29, 2026 guide explicitly requires the Super administrator, Administrator, or Developer Dashboard role (lines 13–21). Check the operator’s role before assigning rule management. The private-preview email request remains documented, with the registration example moved from November lines 9–23 to December lines 81–93 and the preview notice retained at December lines 9–11.
+
+Evidence — [[raw/stripe-payments-orchestration-rules-2026-12-29|Manage rules, December 29]] · Before you begin, lines 17–19. Rule conditions and actions, lines 21–35. Override processor account logic, lines 37–49. Set the order through Deactivate rules, lines 51–79.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -62,6 +79,8 @@ The November routing guide uses test cards to verify which processor handled a s
 - [[stripe]] — company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-orchestration-rules-2026-12-29|December 29, 2026 · Manage rules]]
 
 - [[raw/stripe-payments-orchestration-rules-2026-11-07|November 7, 2026 Manage rules guide]] — full capture with account selection and environment controls
 - [[raw/stripe-orchestration-rules-2026|May 11, 2026 Manage rules guide]] — verbatim historical capture, 58 numbered lines

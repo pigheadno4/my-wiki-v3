@@ -1,0 +1,72 @@
+{
+  "job_id": "data-query-transactions",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/query-transactions",
+  "raw_path": "raw/stripe-data-query-transactions-2026-11-07.md",
+  "raw_sha256": "9f6d4cf8c5183a8bc32627487b8cd0e4444a83657e045e7e44db32464a6bf3df",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 220
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:11",
+      "text": "Use the `balance_transactions` table as a starting point for accounting purposes."
+    },
+    {
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:64",
+      "text": "on balance_transaction_fee_details.balance_transaction_id=balance_transactions.id"
+    },
+    {
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:165",
+      "text": "Use the refund’s `reason` field to filter out partial capture refunds when retrieving payment information."
+    },
+    {
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:199",
+      "text": "on balance_transactions.automatic_transfer_id=transfers.id"
+    },
+    {
+      "location": "raw/stripe-data-query-transactions-2026-11-07.md:220",
+      "text": "you can’t reverse automatic payouts."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Sigma and Dashboard data analysis",
+      "finding": "Existing Sigma index has fees, Billing, Connect and engine coverage. No transaction-query source is indexed."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-transactions-object.md",
+      "scope": "Amounts and availability; Accounting and source objects",
+      "finding": "API-side signed amounts, fee details, availability, expandable source and type, separate from SQL field and join semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "Key Rules; API Flow",
+      "finding": "Existing Dashboard and API reconciliation coverage already distinguishes automatic payouts from manual reconciliation."
+    }
+  ],
+  "findings": [
+    "Sigma ledger and SQL joins for balance transaction fee details, charge and customer information, refunds and automatic-payout attribution.",
+    "Partial-capture refund-rate treatment and dated payout and reversal boundaries."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing API and payout references cover overlapping object and reconciliation concepts. They leave a specific SQL retrieval gap for account ledger joins, refund classification and automatic-payout attribution.",
+  "proposed_routing": "Add a dated transaction query source under wiki/stripe-index.md#Sigma and Dashboard data analysis, cross-linking the existing Balance Transaction and payout reconciliation sources for API context.",
+  "uncertainties": [
+    "Three prose-to-SQL discrepancies affect projected columns, date filtering and payout refund inclusion.",
+    "Figures and template links serve navigation. Repeated example IDs and formatted-day ordering are illustrative and do not establish row identity, global chronology or execution guarantees."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/query-transactions — The November 7, 2026 capture directs accounting queries to the ledger-style `balance_transactions` table and says a refund adds a separate ledger row instead of modifying the original charge entry (raw lines 9-20). Join fee details by `balance_transaction_fee_details.balance_transaction_id = balance_transactions.id` (raw lines 48-75). Charge-specific records can return failed-status brand, failure code and message, and a Customer inner join on `customers.id = charges.customer_id` adds email when a customer matches (raw lines 77-125). Use `refunds.balance_transaction_id = balance_transactions.id` for refund ledger detail and `refunds.charge_id` to relate to charges. Partial capture records the uncaptured amount as a `partial_capture` refund and associated balance transaction. The refund-rate example joins `refunds.id` to the ledger `source_id` and excludes that reason (raw lines 128-175). The `transfers` data covers bank payouts and also Connect transfers to connected accounts. Automatic payouts support component reconciliation through `balance_transactions.automatic_transfer_id = transfers.id`. Manual bank payouts lack attribution to specific transactions. The capture marks a legacy `tr_` payout prefix before April 6, 2017, and describes reversals for manually created payouts or transfers, with still-unpaid scope and automatic payouts excluded (raw lines 178-220). The capture supplies sample SQL, with no verified execution or standalone diagram/schema evidence. Prose claims a fee description, a refund creation-date cutoff and both charges and refunds for the payout join. The corresponding SQL does not select the description, contains no creation-date predicate and selects charges only (raw lines 53-69, raw lines 135-149, raw lines 187-212).",
+    "Q2": "https://docs.stripe.com/data/query-transactions — Use `source_required` for a dated transaction-query summary in `wiki/stripe-index.md` under `Sigma and Dashboard data analysis`. `wiki/sources/source-stripe-api-balance-transactions-object.md#Amounts and availability` and `#Accounting and source objects` cover API amounts, fees, source and availability, and `wiki/sources/source-stripe-payouts-reconciliation.md#Key Rules` and `#API Flow` cover automatic-versus-manual and API reconciliation. Add the missing SQL retrieval for fee, Customer and refund joins, `partial_capture` exclusion and `automatic_transfer_id` reconciliation (raw lines 48-75, raw lines 107-175, raw lines 178-205). Keep SQL ledger semantics distinct from API object field lifecycle. Keep the manual and historical qualifications, and report the sample predicates and columns as printed given the prose discrepancies (raw lines 53-69, raw lines 135-149, raw lines 185-220). Template, schema and figure links are navigational (raw line 9, raw lines 45-46, raw line 51, raw line 82, raw line 110, raw line 133, raw line 183)."
+  }
+}

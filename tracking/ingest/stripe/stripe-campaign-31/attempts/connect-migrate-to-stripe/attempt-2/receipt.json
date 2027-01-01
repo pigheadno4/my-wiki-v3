@@ -1,0 +1,96 @@
+{
+  "job_id": "connect-migrate-to-stripe",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/migrate-to-stripe",
+  "raw_path": "raw/stripe-connect-migrate-to-stripe-2026-11-07.md",
+  "raw_sha256": "4c272e9900a31b9e1c11a924b3766de2a74ede78839adaf797f65ecae9885f7d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 200
+    },
+    {
+      "start": 201,
+      "end": 250
+    },
+    {
+      "start": 251,
+      "end": 285
+    },
+    {
+      "start": 286,
+      "end": 318
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Include a hard cutover date for payment data after onboarding accounts to Stripe.",
+      "location": "raw/stripe-connect-migrate-to-stripe-2026-11-07.md:23"
+    },
+    {
+      "text": "Your connected accounts must accept the Stripe terms of service before they’re activated.",
+      "location": "raw/stripe-connect-migrate-to-stripe-2026-11-07.md:31"
+    },
+    {
+      "text": "it does ask the account holder to confirm the prefilled information",
+      "location": "raw/stripe-connect-migrate-to-stripe-2026-11-07.md:113"
+    },
+    {
+      "text": "if a future verification fails, a capability can transition out of `active`.",
+      "location": "raw/stripe-connect-migrate-to-stripe-2026-11-07.md:182"
+    },
+    {
+      "text": "You can’t use the API to respond to Stripe risk reviews.",
+      "location": "raw/stripe-connect-migrate-to-stripe-2026-11-07.md:240"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "627-629, 828-833",
+      "finding": "Routes to subscription migration and Connect Accounts operation references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts.md",
+      "scope": "15-27, 65-74",
+      "finding": "Overview carries the broader v2 recommendation, legacy v1 model evidence and Related Pages."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-migration.md",
+      "scope": "20-39",
+      "finding": "Separately scoped Stripe Billing and PAN migration routes."
+    }
+  ],
+  "findings": [
+    "This third-party multiparty migration guide separates plans, onboarding and verification, and the later hard payment/customer data cutover with a requested PAN import. Batch account import is recommended.",
+    "Create v1 Accounts with controller properties and a representative Person, prefill known data, collect currently due, confirm details and obtain Terms acceptance before activation.",
+    "Monitor capability pending/active and later loss of status and both charge and payout enablement. A missed deadline disables corresponding functionality. API cannot answer risk reviews. Embedded authentication changes apply only under supported setups."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "External Connect migration has a cutover and KYC/ToS sequencing gap beyond existing Account API and subscription migration summaries.",
+  "proposed_routing": "Link a dated source from wiki/sources/source-stripe-api-accounts.md → ## Related Pages, the Stripe index near Accounts v1, and cross-reference ## Related Pages in wiki/sources/source-stripe-subscriptions-migration.md for its separate Billing route.",
+  "uncertainties": [
+    "No PAN import file or timing details, migration rollback or actual validation outcomes. The v1 example is capture-specific, and the example status labels are UI logic rather than Stripe status definitions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/migrate-to-stripe documents moving an existing marketplace or SaaS multiparty payments business to Stripe Connect. Plan timing, compare existing KYC to Stripe’s needs, monitor verification and address gaps before activation. Set a hard payment-data cutover after onboarding, with a PAN import. Batch account imports are recommended. Connected accounts must accept Stripe terms before activation, and the acceptance flow depends on the requirements collector (raw lines 9-52). Create a v1 Account with `controller` properties, prepare a representative Person and prefill known data. The holder confirms prefills and outstanding `currently_due` must be collected (raw lines 54-168). Capability status is `pending` during verification, becomes `active` upon completion and can lose active status if later verification fails. Check both `charges_enabled` and `payouts_enabled` for general readiness. At `current_deadline`, due fields move to `past_due` and corresponding functionality is disabled. Ordinary correction uses API, embedded or hosted routes. Stripe risk reviews cannot be resolved via API; embedded, hosted, remediation-link or Dashboard paths are available (raw lines 170-296). Embedded Stripe user authentication defaults on. Supported configurations such as Custom can use `disable_stripe_user_authentication`; in those configurations the platform assumes liability if a connected account cannot repay a negative balance. Stripe recommends 2FA or equivalent (raw lines 286-290). Request PAN import separately for payment and customer data after account creation. No payload, rollback or completed migration is shown (raw lines 286-318).",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/migrate-to-stripe. The cutover sequence, Terms and verification dependencies, separate remediation routes and account-linked PAN import support a dated source under `wiki/sources/source-stripe-api-accounts.md` → `## Related Pages`, with index discovery and cross-link to the distinct Billing subscription migration route (raw lines 17-35, 81-119, 170-187 and 236-312). Retain the v1 example boundary. Embedded Stripe user authentication defaults on, `disable_stripe_user_authentication` is confined to supported configurations such as Custom, and the platform assumes liability for unrepaid connected-account negative balances in those configurations. Keep 2FA or equivalent as a recommendation (raw lines 286-290). Hosted onboarding, testing and PAN import links are navigation for further steps (raw lines 268-318)."
+  }
+}

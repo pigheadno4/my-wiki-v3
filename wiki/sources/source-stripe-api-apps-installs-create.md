@@ -2,12 +2,30 @@
 title: "Stripe — Create a Stripe App install"
 type: source
 date_ingested: 2026-11-29
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/api/apps/installs/create"
 raw_files:
+  - "stripe-api-apps-installs-create-2026-12-29.md"
   - "stripe-api-apps-installs-create-2026-11-07.md"
 tags: [stripe, stripe-apps, app-installs, connect, oauth, pkce]
 ---
+
+## December 29, 2026 · Create an app install
+
+`POST /v1/apps/installs` creates an app install for the required `app` ID. An embedding platform can install or reinstall an app on a connected account through `Stripe-Account` once the app developer approves the platform’s request to embed that app and the platform accepts the Embedding Platform Terms and Conditions in the Dashboard.
+
+An app developer can install or reinstall its own app on a connected account through `Stripe-Account`. The guide directs public and testing installs to the Dashboard and limits the API’s default `public` channel to app developers and embedding platforms.
+
+An account installing its own private app uses its own key and must match `private_test` or `private_live` to the key’s mode. Stripe installs the newest completed upload or returns the existing install if that version is already installed with nothing pending.
+
+On 2026-11-07, line 7 required the app developer to approve the platform’s request to embed that app. On 2026-12-29, line 7 also requires the platform to accept the Embedding Platform Terms and Conditions in the Dashboard. The example updates `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the curl credential (both captures, lines 13–14). The documented parameters and return description are unchanged (both captures, lines 59–87).
+
+Evidence — [[raw/stripe-api-apps-installs-create-2026-12-29|Create an app install, December 29]] · Lines 7–17 cover installation routes and the connected-account request, lines 20–57 show the sample response, and lines 59–87 cover channels, OAuth PKCE and the return value.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -35,5 +53,7 @@ The operation returns an app install. The illustrative connected-account request
 - [[raw/stripe-api-apps-installs-update-2026-11-07|Update an app install]]
 
 ## Raw Sources
+
+- [[raw/stripe-api-apps-installs-create-2026-12-29|December 29, 2026 · Create an app install]]
 
 - [[raw/stripe-api-apps-installs-create-2026-11-07|Create an app install API reference, captured 2026-11-07]]

@@ -1,0 +1,67 @@
+--- raw/stripe-projects-2026-11-07.md
++++ raw/stripe-projects-2026-12-29.md
+@@ -25,6 +25,8 @@
+ ```
+ 
+ The agent installs the CLI plugin, runs `stripe projects init`, adds your services, and syncs credentials automatically.
++
++If you connect your agent to Stripe MCP, it can also provision services, deploy to Vercel, and add custom domains without the CLI. See [Provision and deploy apps with AI agents](https://docs.stripe.com/provisioning/mcp.md).
+ 
+ ## Quickstart 
+ 
+@@ -63,7 +65,7 @@
+ Stripe Projects fetches credentials from each provider on your behalf, encrypts them in `.projects/vault/vault.json`, and stores them in the Stripe [Secret Store](https://docs.stripe.com/stripe-apps/store-secrets.md):
+ 
+ - **Local files**: `.projects/vault/vault.json` stores an encrypted copy of your credentials. Your `.env` is the default output for local development. For named environments, the CLI writes to the configured output file, such as `.env.dev` or `.env.production`. The CLI creates output files with `600` permissions, so only you can read them on your machine. Don’t commit credential files to version control—`stripe projects init` adds them to `.gitignore` automatically.
+-- **On removal**: Running `stripe projects remove <service>` deprovisions the resource and removes it from your project state. The CLI doesn’t delete any credentials previously written to `.env` or `.projects/vault/`. Remove those manually, or run `stripe projects env --pull` to overwrite them with the current credential set.
++- **On removal**: Running `stripe projects remove <service>` deprovisions the resource, removes it from your project state, and deletes its credentials from `.projects/vault/` and from the output files (such as `.env`) of the environments that contained it. With `--untrack`, the CLI only stops tracking the resource and leaves credentials already written to your environment files in place. Remove those manually.
+ 
+ To use your credentials in a production hosting environment, see [Set up production environment variables](https://docs.stripe.com/projects.md#production-env).
+ 
+@@ -251,7 +253,7 @@
+ You can upgrade the service tier when a service needs more capacity, features, or limits than the current tier provides.
+ 
+ ```bash
+-stripe projects upgrade <provider> | <provider>/<service> | <resource_name>
++stripe projects upgrade <provider>/<service> | <resource_name> [<new_service>]
+ ```
+ 
+ Before upgrading, review the current tier for each service in the status or your provider dashboard.
+@@ -537,7 +539,7 @@
+ 
+ ## Generate LLM context 
+ 
+-Display and write a local file that combines your project context with all provider-supplied LLM context files:
++List the LLM guidance URLs for your project’s active providers, and sync each provider’s guidance into a local agent skill file. Add `--fetch` to print the guidance inline, or `--provider <name>` to limit it to one provider:
+ 
+ ```bash
+ stripe projects llm-context
+@@ -665,8 +667,8 @@
+ | `-v, --version` | Show current plugin version. |
+ | `--json` | Return output as structured JSON instead of formatted text. |
+ | `--no-interactive` | Disable interactive prompts and confirmation dialogs. Commands fail when required input is missing. |
+-| `--auto-confirm` | Accept confirmation prompts automatically, for example when you remove a service. |
+-| `--quiet` | Suppress non-essential output and only return final results or errors. |
++| `-y, --yes` | Skip confirmation prompts, for example when you remove a service. Required for destructive commands in non-interactive mode. |
++| `--confirm-paid-service` | Confirm that you want to provision a paid service. Required in non-interactive mode. |
+ | `--accept-tos` | Accept provider ToS without prompting. |
+ | `--stream` | Enable streaming output animations. |
+ | `--debug` | Enable debug logging for Stripe API requests. |
+@@ -694,7 +696,7 @@
+ which stripe && stripe --version
+ ```
+ 
+-If missing or below 1.40.0, [install](https://docs.stripe.com/cli/install) or [upgrade](https://docs.stripe.com/cli/upgrade) the Stripe CLI.
++If missing or below 1.40.0, [install](https://docs.stripe.com/cli/install) or [update](https://docs.stripe.com/cli/update) the Stripe CLI.
+ 
+ Install the Projects plugin:
+ 
+@@ -723,7 +725,7 @@
+ 
+ If the CLI opens a browser for authentication, stop and clearly tell the user to complete sign-in. Don’t run further commands until they confirm.
+ 
+-Step 4 — Hand off to the locally-installed stripe-projects-cli skill at .skills/stripe-projects-cli/ (installed during init). Use that skill for all subsequent commands: add, link, env, rotate, upgrade, remove.
++Step 4 — Hand off to the locally-installed stripe-projects-cli skill at .agents/skills/stripe-projects-cli/ (also linked at .claude/skills/stripe-projects-cli/), which init installs. Use that skill for all subsequent commands: add, link, env, rotate, upgrade, remove.
+ 
+ ### Rules
+ 

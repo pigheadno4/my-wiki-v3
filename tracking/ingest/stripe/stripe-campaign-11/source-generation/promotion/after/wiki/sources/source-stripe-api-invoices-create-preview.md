@@ -1,0 +1,41 @@
+---
+title: "Stripe — Create a preview invoice"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/invoices/create_preview"
+raw_files:
+  - "stripe-api-invoices-create-preview-2026-11-07.md"
+tags: [stripe, billing, invoices, api, preview, prorations]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/invoices/create_preview`. It previews pending charges and applicable discounts for a subscription or schedule, and can model creating or updating either. A preview does not create a persistent Invoice and cannot be listed, edited or paid through the Invoice API. Currency conversion uses the latest exchange rates, so actual invoice conversion may differ (raw lines 5–15 and 24–31).
+
+The `2026-10-28.endive` example supplies a Customer ID. Its non-live response shows an `upcoming_in_` identifier and `status=draft` in the preview representation. Those fields do not make it an editable draft invoice. The endpoint returns an invoice representation for valid customer information and otherwise raises an error (raw lines 17–38, 82–89, 109–125 and 179–181).
+
+## Next invoice or recurring estimate
+
+| Mode | What it includes |
+| --- | --- |
+| `next` (default) | The next invoice calculation with one-time and recurring items. |
+| `recurring` | An estimate of long-term recurring cost, with recurring subscription items, taxes and repeating or forever coupons. Requires `subscription` or `subscription_details.items`. Prorations, cancellations, trials and pauses are unsupported in this mode. |
+
+The schedule and subscription parameter groups cannot be combined as described in their parameter rows. Within the subscription path, use `subscription_details.items` without an existing subscription to model creation. With neither field, the reference describes looking up the next upcoming invoice among the customer's subscriptions (raw lines 156–177).
+
+## Tax identity and proration
+
+With automatic tax enabled, the `customer` and `customer_details` entries list `customer`, `customer_details`, `subscription` or `schedule` as qualifying inputs. The `customer_account` entry also includes `customer_account`. The difference leaves the complete validation rule unresolved in this capture (raw lines 129–142).
+
+Use `parent.subscription_item_details.proration=true` to identify previewed prorations. The preview page names `subscription_details.proration_date` in its guidance about reproducing the result during the actual update. Use the separately scoped [[source-stripe-subscriptions-prorations#Preview a proration|Subscription Prorations guide]] for the actual update field and timestamp matching. The Preview page does not define the Update Subscription request schema (raw lines 9–11).
+
+## Related
+
+- [[stripe-subscriptions-invoices#Preview upcoming invoice]] — subscription preview context.
+- [[source-stripe-api-invoices-create]] — create a persistent draft Invoice.
+- [[source-stripe-api-invoices]] — Invoice endpoints and events.
+
+## Raw Sources
+
+- [[raw/stripe-api-invoices-create-preview-2026-11-07|Create a preview invoice, captured 2026-11-07]]

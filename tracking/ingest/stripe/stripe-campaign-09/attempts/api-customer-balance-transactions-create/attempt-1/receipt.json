@@ -1,0 +1,74 @@
+{
+  "job_id": "api-customer-balance-transactions-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_balance_transactions/create",
+  "raw_path": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md",
+  "raw_sha256": "9accd7233562389ceb91b3aedee0c8c0c8b1d2828ba2d204c8c40b0e0fa79b2a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 67
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates an immutable transaction that updates the customer’s credit [balance](https://docs.stripe.com/billing/customer/balance.md).",
+      "location": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The integer amount in **the smallest currency unit** to apply to the customer’s credit balance.",
+      "location": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md:49"
+    },
+    {
+      "text": "If the customer’s `currency` is not set, it will be updated to this value.",
+      "location": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md:52"
+    },
+    {
+      "text": "Returns a customer balance transaction object if the call succeeded.",
+      "location": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md:67"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe source discovery to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 307–313, 753–759 and 797–802",
+      "finding": "Provides the Customer Balance guide and concept and a separate Accounts v2 customer model route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "Lines 18–37 and 59–68",
+      "finding": "Explains the cash and invoice balance distinction and a separate cash transaction object. It does not identify the currency-setting side effect of the invoice transaction create endpoint."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "Lines 53–72",
+      "finding": "Provides an Invoice Balance route that names transaction adjustments, alongside the separate cash-balance transaction types."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 14–21",
+      "finding": "Separately routes account-ID interoperability for invoice credit balance transactions. The primary example itself uses a cus_ ID."
+    }
+  ],
+  "findings": [
+    "The server-side create operation makes an immutable credit balance transaction. The required Customer path ID is identified by the sample URL, and the version-pinned test response is a customer_balance_transaction adjustment.",
+    "The smallest-currency-unit amount and supported lowercase currency are required. Currency selects the invoice_credit_balance and also sets customer currency when it was unset.",
+    "Metadata and description are optional. The endpoint describes a successful return but omits a runtime success trace, error contract and existing-currency mismatch behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Invoice-balance adjustments are already named in the wiki, but the durable creation contract includes immutability and the extra state change to an unset Customer currency. Those details are consequential for choosing how to record billing credits and are not answered by the existing cash-balance guidance or the balance object response.",
+  "proposed_routing": "Add a dated Create an invoice balance adjustment subsection to wiki/sources/source-stripe-customer-balance.md, with a link from the Invoice Balance (Credit Balance) concept anchor and the Stripe index. Keep it distinct from Cash Balance transactions and route Accounts v2 identity to its separately scoped guide.",
+  "uncertainties": [
+    "The primary gives a generic required id description and identifies the Customer path via its example. The newly created transaction ID is a different response field. No behavior is given for a different existing customer currency, failure responses or the mutability of individual metadata through other endpoints.",
+    "The linked balance guide, attribute expansion, currencies and metadata pages were treated as navigation. No related raw was used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_balance_transactions/create documents creating an immutable transaction that updates customer credit balance (raw lines 5-7). The prerequisite creates a Customer for the snippet. Its authenticated POST to /v1/customers/{CUSTOMER_ID}/balance_transactions pins 2026-10-28.endive and sends amount=-500 and currency=usd; the response shows a test-mode adjustment with an ending_balance of -500 (raw lines 9-44). The path supplies the required ID, and the required integer amount uses the smallest currency unit. The required supported lowercase currency selects invoice_credit_balance and also sets the Customer's currency if it was unset (raw lines 46-55). Optional description has a 350-character limit and metadata is optional. Success returns the transaction object (raw lines 57-67). The page does not specify mismatch behavior for an existing customer currency, error responses or any live invoice outcome.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_balance_transactions/create. Follow wiki/index.md through wiki/stripe-index.md to source-stripe-customer-balance and stripe-customer-balance#Invoice Balance (Credit Balance), with dated creation coverage alongside the distinct cash-balance material. Those routes identify the ledger but do not answer whether the adjustment is immutable or whether the chosen currency changes an unset customer currency (raw line 7 and raw lines 48-52). The endpoint provides factual creation and return evidence; the linked credit balance, currency and customer-attribute targets are navigation within the capture (raw line 7 and raw line 52). Preserve the Customer path and test version scope, invoice-credit currency selector, conditional currency mutation and absent mismatch/error rules (raw lines 18-44 and raw lines 46-67). The separate Accounts v2 guide can route its own identity constraints."
+  }
+}

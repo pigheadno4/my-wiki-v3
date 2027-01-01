@@ -23,6 +23,10 @@ The separate 2026-04-20 shipping guide describes updating shipping options from 
 - **Stripe.js version boundary**: `@stripe/stripe-js@9.14.0` still declares `StripeEmbeddedCheckoutOptions.onShippingDetailsChange`, but marks it deprecated because dynamic shipping updates are deprecated in Embedded Checkout (raw/github/stripe/stripe-js/snapshots/2026-08-21-8daa6fa/files/types/stripe-js/embedded-checkout.d.ts:164-169; [[source-github-stripe-js]]). Treat the April callback setup below as historical guidance for pinned-version maintenance; verify Stripe's current replacement before a new implementation. The declaration does not show callback removal or establish runtime availability.
 - **Client callback**: The dated vanilla JS `stripe.createEmbeddedCheckoutPage()` and React `EmbeddedCheckoutProvider` examples pass `onShippingDetailsChange`, which receives the Session ID and shipping details. Return a Promise resolving to `{type: "accept"}` for rendered options or `{type: "reject", errorMessage}` for an error (shipping raw lines 177-223, 244-307). Callback acceptance is a shipping UI result, not payment success.
 
+- [[source-stripe-api-checkout-sessions-object#February 2025 Acacia Checkout collected information]] — 2025-02-24.acacia reference. Checkout shipping details introduced under collected_information before the Basil removal.
+
+- [[raw/stripe-changelog-basil-2025-03-31-cs-add-checkout-session-permissions-2026-11-07]] — 2025-03-31.basil reference. Checkout Session shipping-update permissions and server_only behavior.
+
 ## Use Cases
 
 - Validate a shipping address and let the customer choose a preferred address.

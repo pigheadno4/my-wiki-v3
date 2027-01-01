@@ -1,0 +1,67 @@
+{
+  "job_id": "financial-connections-webhooks",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/webhooks",
+  "raw_path": "raw/stripe-financial-connections-webhooks-2026-11-07.md",
+  "raw_sha256": "9c67bda072265dfd6e65bca35a591818994543b51f709227f010d4dd8f171edc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 34
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If they link multiple accounts, it emits multiple events (one per account).",
+      "location": "raw/stripe-financial-connections-webhooks-2026-11-07.md:21"
+    },
+    {
+      "text": "New data refreshes aren’t allowed on `inactive` accounts, but previously refreshed data stays available.",
+      "location": "raw/stripe-financial-connections-webhooks-2026-11-07.md:22"
+    },
+    {
+      "text": "After an account moves from `inactive` to `active`, you can refresh account data again.",
+      "location": "raw/stripe-financial-connections-webhooks-2026-11-07.md:23"
+    },
+    {
+      "text": "of the account is in 30 days.",
+      "location": "raw/stripe-financial-connections-webhooks-2026-11-07.md:28"
+    },
+    {
+      "text": "of the account is updated or removed.",
+      "location": "raw/stripe-financial-connections-webhooks-2026-11-07.md:29"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1180–1191",
+      "finding": "Stripe Financial Connections API grouping exposes the Accounts source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts.md",
+      "scope": "27–48",
+      "finding": "Account and refresh events already distinguishes lifecycle transitions, asynchronous success/failure and the July 2026 Account and Authorization signals."
+    }
+  ],
+  "findings": [
+    "Collect a Financial Connections Account before accessing its data or listening for changes. `financial_connections.account.created` is emitted once per newly linked account, including each account in a multiple-account link (raw lines 9–21).",
+    "`financial_connections.account.deactivated` tracks active to inactive, such as a refresh detecting a broken connection. Inactive prevents new refreshes while retaining previously refreshed data. Relink is a navigation path for reconnecting. `financial_connections.account.reactivated` tracks inactive to active and restores refresh ability. `financial_connections.account.disconnected` marks disconnection (raw lines 22–24).",
+    "Balance, ownership and transaction refresh completion have separate `.refreshed_*` events. `.upcoming_deactivation` arrives when `expected_deactivation_date` is 30 days away, while `.expected_deactivation_date_updated` includes date removal as well as change (raw lines 25–29)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Supplement the existing account lifecycle documentation with per-account creation, retained data during inactivity, restored refresh ability and explicit expected date removal.",
+  "proposed_routing": "wiki/sources/source-stripe-api-financial-connections-accounts.md#Account and refresh events, already linked under wiki/stripe-index.md#api/financial_connections.",
+  "uncertainties": [
+    "The guide does not define webhook ordering, retries, payload schema, refresh success conditions, retention interval or relink outcome. The refresh entries say completion; preserve existing API source’s separate outcome checks. Account expected deactivation is scoped separately from TAN and Authorization events. Generic webhook and Event references and linked workflows are navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/webhooks documents Account webhook notifications after collection. `financial_connections.account.created` is emitted once per newly linked account. An `active` to `inactive` transition, potentially spotted during a refresh that detects a broken connection, emits `.deactivated`, bars new refreshes and leaves previously refreshed data available. An `inactive` to `active` change emits `.reactivated` and permits refreshing again, and disconnection emits `.disconnected` (raw lines 9–24). `.refreshed_balance`, `.refreshed_ownership` and `.refreshed_transactions` mark completion of their own async refreshes. `.upcoming_deactivation` signals an `expected_deactivation_date` 30 days out, and `.expected_deactivation_date_updated` signals an updated or removed date (raw lines 25–29). The capture provides no delivery order, retry semantics, payload shape, retention duration, relink outcome or assurance that refresh completion is success (raw lines 22–34).",
+    "Q2": "Use source_required for https://docs.stripe.com/financial-connections/webhooks. Supplement `wiki/sources/source-stripe-api-financial-connections-accounts.md#Account and refresh events` via the existing Stripe index `api/financial_connections` heading. The capture contributes per-account `.created` fanout, data readability during inactivity, restored refresh after reactivation and the removal case for the expected date (raw lines 21–29). Preserve distinct Account, Authorization and account-number scopes and the existing outcome check on refresh completion. The relink, disconnection, data-purpose, general webhook and Event object pointers remain navigation unless separately evaluated (raw lines 22–34)."
+  }
+}

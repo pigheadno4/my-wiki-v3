@@ -1,0 +1,130 @@
+--- raw/stripe-billing-subscriptions-coupons-2026-11-07.md
++++ raw/stripe-billing-subscriptions-coupons-2026-12-29.md
+@@ -52,10 +52,8 @@
+ | --- | --- |
+ | **Name** | The name of the coupon that appears on receipts and invoices. |
+ | **ID** (optional) | A unique identifier for the coupon in the API. If you leave this field blank, Stripe generates an ID for you. |
+-| **Type** | Determines whether a coupon discounts a subscription by a fixed amount or by a percentage. |
+-| **Percentage off** or **Discount amount** | Indicates how much the coupon actually discounts.
+-
+-If you sell in multiple currencies, a single coupon can define different discount amounts for different currencies. Multi-currency coupons follow the same rules as [multi-currency prices](https://docs.stripe.com/products-prices/how-products-and-prices-work.md#multiple-currencies). |
++| **Type** | Determines whether a coupon discounts a subscription by a fixed amount, by a percentage, or by an amount calculated with a script. |
++| **Percentage off** or **Discount amount** | Indicates how much the coupon actually discounts.  If you sell in multiple currencies, a single coupon can define different discount amounts for different currencies. Multi-currency coupons follow the same rules as [multi-currency prices](https://docs.stripe.com/products-prices/how-products-and-prices-work.md#multiple-currencies). |
+ | **Apply to specific products** (optional) | Limits the type of items that the coupon can apply to. |
+ | **Duration** | Indicates how long the coupon is valid for. |
+ | **Redemption limits** (optional) | Allows you to limit when a customer can redeem the coupon and the number of times a coupon can be redeemed. |
+@@ -90,6 +88,8 @@
+ 
+ ### Set eligible products
+ 
++You can restrict a coupon to up to 100 products.
++
+ #### Dashboard
+ 
+ To set the products that are eligible for discounts, add the relevant product in the **Apply to specific product** field. Any promotion codes that are associated with the coupon are also restricted to this list of eligible products.
+@@ -121,7 +121,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -132,7 +132,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "discounts[0][coupon]=free-period"
+ ```
+@@ -153,16 +153,14 @@
+ 
+ Apply coupons to subscriptions in a Checkout Session by setting the `discounts` parameter when you [Create a Checkout Session](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-discounts). To create a session with an applied discount, pass the coupon ID in the `coupon` parameter of the `discounts` array.
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
+   -d mode=subscription \
+-  -d "discounts[][coupon]"="{{COUPON_ID}}" \
+-  -d success_url="https://example.com/success"
++  -d "discounts[0][coupon]={{COUPON_ID}}" \
++  --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+ ### Delete coupons 
+@@ -222,9 +220,9 @@
+ 
+ Customize controls and limits on promotion codes by specifying eligible customers, first time orders, minimum order values, expiration dates, and redemption limits.
+ 
+-### Restrictions
+-
+-There are some restrictions to promotion codes.
++### Limitations 
++
++There are some limitations to promotion codes.
+ 
+ - You can’t apply a promotion code with amount restrictions on:
+   - [Subscription Item objects](https://docs.stripe.com/api/subscription_items/object.md)
+@@ -265,7 +263,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "coupon={{COUPON_ID}}" \
+   -d code=ALICE20 \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}"
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}"
+ ```
+ 
+ #### Customers v1
+@@ -401,9 +399,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+-  -d "discounts[0][promotion_code]={{PROMOTIONCODE_ID}}"
++  -d "discounts[0][promotion_code]={{PROMOTION_CODE_ID}}"
+ ```
+ 
+ #### Customers v1
+@@ -413,7 +411,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+-  -d "discounts[0][promotion_code]={{PROMOTIONCODE_ID}}"
++  -d "discounts[0][promotion_code]={{PROMOTION_CODE_ID}}"
+ ```
+ 
+ ### Add promotion codes to Checkout
+@@ -451,7 +449,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "items[0][discounts][0][coupon]=item-coupon" \
+   -d "items[0][discounts][1][promotion_code]=item-promo" \
+@@ -472,9 +470,9 @@
+   -d "discounts[1][promotion_code]=sub-promo"
+ ```
+ 
+-### Restrictions 
+-
+-There are some restrictions to using multiple discounts.
++### Limitations 
++
++There are some limitations to using multiple discounts.
+ 
+ - You can set up to 20 entries in the `discounts` parameter.
+ - Each entry in `discounts` has to be unique.

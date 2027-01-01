@@ -2,14 +2,31 @@
 title: "Stripe — Testing Stripe Radar"
 type: source
 date_ingested: 2026-05-10
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/radar/testing"
 raw_files:
+  - "stripe-radar-testing-2026-12-29.md"
   - "stripe-radar-testing-2026-11-07.md"
   - "stripe-radar-testing-2026.md"
 tags: [stripe, radar, testing, sandbox, test-cards, risk-level, backtesting]
 ---
+
+## December 29, 2026 · Testing Stripe Radar
+
+Stripe Radar lets you simulate risk signals and name verification in a sandbox and assess proposed rules against historical live-mode payments. For accounts in the reroute rules private preview, rerouting ends the charge without submitting it to the bank or moving funds.
+
+- The `Payment Evaluation API` alone supports the new `highest` signal fixtures. Use `4000008400002205` or `pm_card_highBotScore` for `bot` and `4000008400002965` or `pm_card_highCardTestingScore` for `card_testing`.
+- For sandbox name verification, use `4000001240002006`. Stripe infers Oscar Pops. The submitted name determines whether the result is `pass`, `partial_match`, `fail` or `not_provided`.
+- Consider rerouting for bank-initiated returns such as insufficient funds, which need not indicate fraud. In the private preview, **Blocked, rerouted, or failed payments** includes payments rerouted by Stripe and a **Rerouted by Radar** breakdown. The charge cannot be retried. The customer must use another payment method to complete the purchase.
+
+On 2026-11-07, the guide covered `fraudulent_payment` tests, sandbox direct-debit blocks and four rule types, with a **Blocked and failed payments** metric (lines 9–49, 53–77). On 2026-12-29, it retained those tests and rule decisions and added `Payment Evaluation API` fixtures for `bot`, `card_testing` and name verification, plus a private-preview reroute decision and expanded metric for participating accounts (lines 9–51, 53–67, 71–93).
+
+Evidence — [[raw/stripe-radar-testing-2026-12-29|Testing Stripe Radar, December 29]] · 2026-12-29, Card numbers and PaymentMethods lines 15–19 and 33–37, Name verification lines 39–49, Rules lines 71–80 and 85–93.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -49,6 +66,8 @@ The separate November [[source-stripe-radar-rules|rules guide]] describes a six-
 - [[source-stripe-radar-multiprocessor]] — Payment Evaluation API scope and sandbox testing
 
 ## Raw Sources
+
+- [[raw/stripe-radar-testing-2026-12-29|December 29, 2026 · Testing Stripe Radar]]
 
 - [[raw/stripe-radar-testing-2026-11-07|Stripe Radar testing guide captured 2026-11-07]]
 - [[raw/stripe-radar-testing-2026|Stripe Radar testing guide captured 2026-05-10]] — includes the backtesting screenshot

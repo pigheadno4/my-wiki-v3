@@ -1,0 +1,82 @@
+from triage import *
+def target(job,x):
+ return 'wiki/sources/'+('source-stripe-'+job if x['target']=='new' else x['target'])+'.md'
+def raw_link(j):
+ return '[[%s|%s]]'%(j['raw_path'][:-3],j['canonical_url'].split('.com/')[-1]+' · 2026-11-07')
+def update_source(old,j,x,b):
+ label='November 2026 · '+j['canonical_url'].split('.com/')[-1]
+ block='## '+label+'\n\n'+b['summary'].strip()+'\n\n'+b['details'].strip()
+ concept='[['+x['concept']+']]'
+ ref=raw_link(j)
+ if old:
+  fm,body=old[4:].split('\n---\n',1)
+  if x['disposition']!='raw_reference':
+   fm=fm.replace('raw_files:\n','raw_files:\n  - "'+j['raw_path'][4:]+'"\n',1)
+  if 'date_updated:' in fm:fm=re.sub('(?m)^date_updated: .+$','date_updated: 2026-12-20',fm)
+  else:fm+='\ndate_updated: 2026-12-20'
+  if concept not in body:block+='\n\nSee '+concept+'.'
+  if 'prior_raw_path' in j:
+   when=re.search(r'20[0-9]{2}-[0-9]{2}-[0-9]{2}',j['prior_raw_path'])
+   date=when.group() if when else 'the previous capture'
+   block+='\n\n> [!info] Historical guidance from '+date+'\n> The earlier sections below preserve the prior record. Use the dated November update above for changes and corrections. A later navigation page alone does not verify or withdraw the earlier instructions.'
+  body='\n'+block+'\n\n'+body.lstrip()
+  new='---\n'+fm+'\n---\n'+body
+ else:
+  new='---\ntitle: '+json.dumps('Stripe — '+b['title'],ensure_ascii=False)+'\ntype: source\ndate_ingested: 2026-12-20\noriginal_format: webpage\ncanonical_url: "'+j['canonical_url']+'"\nraw_files:\n  - "'+j['raw_path'][4:]+'"\ntags: [stripe, '+x['concept'].removeprefix('stripe-')+']\n---\n\n## Overview\n\n'+b['summary'].strip()+'\n\n## Key takeaways and detail locators\n\n'+b['details'].strip()+'\n\n## Related\n\n- [[stripe]]\n- '+concept+'\n'
+ return addlink(new,ref,x['disposition']=='raw_reference')
+def addlink(new,ref,nav):
+ title='## Related raw API references' if nav else '## Raw Sources'
+ if ref in new:return new
+ if title+'\n' in new:return new.replace(title+'\n',title+'\n- '+ref+'\n',1)
+ return new.rstrip()+'\n\n'+title+'\n\n- '+ref+'\n'
+def draft(run,job,x):
+ t=run/'tasks'/job
+ if (t/'approved.json').exists():return load(t/'approved.json')
+ wait_open();event(run,op='source_start',job=job)
+ base=run/cases[job]['group'];j=cases[job]
+ data=exact(job,base)
+ r=load(t/'historical-routes.json')
+ src=target(job,x); cp='wiki/concepts/'+x['concept']+'.md'
+ old=read(base/src) if (base/src).is_file() else ''
+ check(bool(old)==(x['target']!='new'),'new target collision '+src)
+ if old and 'source_before_sha256' not in j:data['existing source '+src]=old
+ check((base/cp).exists(),'concept absent')
+ concept=read(base/cp)
+ check(x['concept'] in r['concepts'],'unverified concept')
+ headings=re.findall(r'(?m)^## (.+)$',concept)
+ check(headings,'concept has no anchor')
+ anchor='Sources' if 'Sources' in headings else max(headings,key=lambda title:len(words(title)&words(job.replace('purchases','transactions').replace('event-destinations','destinations'))))
+ check(headings.count(anchor)==1,'ambiguous heading')
+ data['historical concept '+cp]=concept
+ packet=packet_for(base,job,data,r)
+ packet+='\nOnly write about the pinned canonical variant, preserving eligibility and platform. If this is a short reference, choose three distinct short exact substrings from the heading, prose or signature. Supplied older pages and route excerpts are context, not additional raw evidence.'
+ if load(t/'index-entry.json')['kind']=='overview':
+  packet='\nOverview drafting and review. Follow steps 1–3 for scope, actor roles, order, omissions and accurate navigation. '+policy+'\n'+packet
+ steps(t,2)
+ err=''
+ for a in range(1,4):
+  wait_open();folder=t/'source'/str(a)
+  prompt=ROLE+roles.split('## Independent reviewer')[0]+'''
+Specific trusted order for this source generation cycle. Reread the single supplied capture end to end and independently select 3–5 short exact single-line quotes from the NEW raw before drafting. Use exact substrings preserving punctuation and Markdown. Complete concept audit before contribution. The coordinator renders your contribution into the fixed page template and writes exact links, title, canonical identity, tags and raw paths. Your handoff is the contribution only. Respond JSON exactly with keys quotes (array of {text,location} with heading), title (without Stripe prefix), summary (compact, well scoped), details (Markdown bullets including exact heading or line locators, preserve consequential facts), concept_note (a short factual navigation caption with no placement instructions, section or file names), warnings (string list). No wikilinks or additional headings. No filler or ungrounded negative guarantees. Focus on durable knowledge and discoverability. Omit incidental examples. For a refresh, identify which claims change, preserve prior dated facts and explicitly correct any misinformation or conflict. A selector is navigation only and cannot replace an older guide. Keep new vs old evidence distinct. If existing summary supplied, this is a dated ADDENDUM, keep the historical body intact. For any substantive contradiction use a warning callout and give the concept-side correction. Preserve actor, status, requirements, limitations, exact dates and conditions where they matter. No hard length limit. Avoid repeating whole schemas. No semicolons in prose. Trusted prior triage: '''+json.dumps(x,ensure_ascii=False)+'\nAttempt '+str(a)+' '+err+packet
+  try:
+   b=ask(run,folder/'worker','source',job,prompt)
+   loc=check_quotes(b,data['raw'])
+   check(all(isinstance(b.get(k),str) and b[k].strip() for k in ('title','summary','details','concept_note')),'missing fields')
+   check(isinstance(b['warnings'],list),'warnings array required')
+   page=update_source(old,j,x,b)
+   suggested='- [['+Path(src).stem+']] — '+b['concept_note']
+   if b['warnings'] and '> [!warning]' in page and '> [!warning]' not in old:suggested+='\n\n> [!warning] Contradiction\n> '+' '.join(b['warnings'])
+   rec=dict(job_id=job,attempt=a,source_page=page,quotes=b['quotes'],suggestions=dict(company=[],index=[],log=[],concepts=[dict(update_id=job,target_path=cp,update_kind='reciprocal_source_link',anchor=anchor,proposed_markdown=suggested,quote_indexes=list(range(len(loc))),warnings=b['warnings'])]),raw_path=j['raw_path'],raw_sha256=j['raw_sha256'],status='candidate_ready')
+   dump(folder/'receipt.json',rec);dump(folder/'grounding.json',loc)
+   rev=review(run,folder/'reviewer',base,job,'source',a,packet,rec,'Check the new November 2026 contribution, links, material omissions and concept suggestion. Old dated statements stay for history. The pilot coordinator resolves an approved shared target once at close. The triage answers were reviewed separately.')
+   if rev['verdict']!='approved':
+    err='Correct all earlier findings: '+json.dumps([b,rev['required_changes']],ensure_ascii=False)
+    note(run.name+' draft review retry '+job+' '+str(rev['required_changes'])[:150]);continue
+   obj=dict(ordered_target=src,prior=sha(old.encode()) if old else None,concept=cp,receipt=rec,body=b,hash=h(folder/'receipt.json'),review=h(folder/'reviewer/answer.json'))
+   dump(t/'approved.json',obj)
+   event(run,op='source_end',job=job,attempt=a,target=src)
+   note(run.name+' drafted '+job+' '+str(a));return obj
+  except Exception as e:
+   err='Address this issue: '+str(e)[:240]
+   event(run,op='issue',kind='source',job=job,error=err);note(run.name+' draft retry '+job+' '+err)
+ raise RuntimeError('source blocked '+job)

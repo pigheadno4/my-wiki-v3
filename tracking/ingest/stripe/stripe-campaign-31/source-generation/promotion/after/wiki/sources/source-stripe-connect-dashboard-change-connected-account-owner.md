@@ -1,0 +1,38 @@
+---
+title: "November 2026 Connect Dashboard account owner change"
+type: source
+date_ingested: 2026-12-03
+original_format: webpage
+canonical_url: "https://docs.stripe.com/connect/dashboard/change-connected-account-owner"
+raw_files:
+  - "stripe-connect-dashboard-change-connected-account-owner-2026-11-07.md"
+tags: [stripe, connect, dashboard, account-ownership, verification]
+---
+
+## November 2026 Connect Dashboard account owner change
+
+The November 7, 2026 [[stripe|Stripe]] guide describes ownership transfers for connected accounts. Authority depends on the account's Dashboard access and, for the Express fallback, which party bears loss liability (raw lines 9–13).
+
+| Dashboard access | Who can act |
+| --- | --- |
+| Full Stripe Dashboard | The current owner. Contact Stripe Support if the owner is unreachable or no longer has Dashboard access. |
+| Express Dashboard | The current owner. If that owner is unavailable, a platform administrator can act only where the platform bears loss liability. When Stripe bears liability, contact Stripe Support for assistance. |
+| No Stripe-hosted Dashboard | The platform administrator manages account ownership. |
+
+### Verification and transfer status
+
+Before using the platform-admin flow, verify the business information, both owners' identities and email addresses, and documentation of the new owner's affiliation and authority. Confirm the change with the connected account. An email tied to a Stripe account created with SSO is ineligible, and the new owner must use another address (raw lines 15–19).
+
+For the eligible Express or no-Dashboard account, use **Transfer account owner** on account details, enter the new email, accept the terms covering the platform's risk, submit the transfer and complete 2FA. An email associated with a Stripe account that already has access transfers ownership immediately. Otherwise Stripe sends an invitation and the transfer stays pending until accepted. If the email has no Stripe account, the invitation also includes account creation (raw lines 21–34).
+
+The account details overflow menu or the badge next to the owner email can cancel a pending invitation. The capture supplies no expiry, completed-transfer reversal or observed ownership change (raw lines 36–42).
+
+## Related Pages
+
+- [[source-stripe-connect-accounts-v2-connected-account-configuration#Dashboard and KYC]] — Separate Dashboard and responsibility configuration.
+- [[source-stripe-api-accounts#November 2026 Accounts v1 legacy Connect guide]] — Legacy Dashboard access choices.
+- [Connect Dashboard](https://docs.stripe.com/connect/dashboard.md) — Account operations overview.
+
+## Raw Sources
+
+- [[raw/stripe-connect-dashboard-change-connected-account-owner-2026-11-07|Connect Dashboard account owner change, captured 2026-11-07]]

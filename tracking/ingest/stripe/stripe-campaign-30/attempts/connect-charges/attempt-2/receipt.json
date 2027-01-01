@@ -1,0 +1,75 @@
+{
+  "job_id": "connect-charges",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/charges",
+  "raw_path": "raw/stripe-connect-charges-2026-11-07.md",
+  "raw_sha256": "5cf6d7be33c7fe6f23e5a2fab587dec5527414b04601892a5dc4212284983e66",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 178
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Your connected accounts must have the",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:41"
+    },
+    {
+      "text": "Your account balance is debited for the cost of the Stripe fees, refunds, and chargebacks.",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:96"
+    },
+    {
+      "text": "To make the connected account the business of record for the payment, use the `on_behalf_of` parameter.",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:118"
+    },
+    {
+      "text": "the refund request returns an error instead of creating a refund with `pending` status.",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:151"
+    },
+    {
+      "text": "your platform balance is automatically debited for the disputed amount and fee.",
+      "location": "raw/stripe-connect-charges-2026-11-07.md:160"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 441 and 4180",
+      "finding": "Indexes payment-method Connect support and the Connect Transfers concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "lines 12–26 and 38–48",
+      "finding": "Routes Transfers, Reversals and a legacy direct-charge preview. Its topic is transfers rather than the three charge types."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-method-connect-support.md",
+      "scope": "lines 14–24 and 39–47",
+      "finding": "Adjacent scope for activation and statement descriptors in method-specific Connect guides."
+    }
+  ],
+  "findings": [
+    "Direct charges are made on the connected account, require active card_payments, settle there, and debit its balance for refunds/disputes. Destination immediately transfers some or all from a platform charge to one connected account. Separate transfers are decoupled, can be split or delayed, and require available funds or association with a source charge (raw lines 13-59 and 61-114).",
+    "Indirect on_behalf_of is a business-of-record, local settlement, fee structure and descriptor control, including statement contact and payout setting nuances. It does not move the indirect refund/dispute debit off the platform (raw lines 116-160).",
+    "Insufficient refundable balance can leave refunds pending; destination refunds that also reverse a transfer can error for insufficient connected balance. Direct disputed amount and dispute-fee payer are distinct (raw lines 138-164).",
+    "Legacy v1 Express/Custom direct charge avoidance is recommendation wording in this capture. Cross-region coverage is limited to supported configurations, and Managed Risk availability is separately qualified (raw lines 41-55, 69-82, 112 and 164).",
+    "In the disputes section, the platform can attempt to recover indirect dispute debits through a transfer reversal. Separately, if the connected account has a negative balance, Stripe attempts to debit that connected account’s external account on file only when debit_negative_balances=true (raw lines 160-162)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed routes cover transfers, individual method conditions, or SDK/API variants. There is no central documented comparison of charge type, settlement, business of record, refund failure and dispute debit behavior.",
+  "proposed_routing": "Propose a dedicated Connect charge-types source for the exact canonical guide, discoverable from wiki/concepts/stripe-connect-transfers.md#Related routes and wiki/sources/source-stripe-payment-method-connect-support.md#Activation and descriptors.",
+  "uncertainties": [
+    "The raw gives no exhaustive supported geography, current account eligibility, exact refund error code, or observed payment and money movement. Linked method, risk and regional implementation guidance is navigation.",
+    "The refund table uses `successful` wording. Its UI prose alone does not establish a precise status enum."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/charges Stripe’s Connect guide compares direct, destination, and separate charges/transfers (raw lines 9-35). Direct charges appear on the connected account, require active `card_payments`, settle in that account’s country, and reduce its balance for refunds and disputes. Direct fee payer is configurable. The guide advises against legacy v1 Express/Custom direct charges (raw lines 37-59 and 156-164). Destination and separate charges originate on the platform and debit it for fees, refunds and chargebacks. Destination transfers immediately to one account. Separate transfers are decoupled and can split funds, may require an available platform balance, and can be associated with a charge to wait for availability. Cross-region support is limited (raw lines 61-114). On indirect charges, `on_behalf_of` makes the connected account the business of record, affects local settlement, fee-country and descriptor, and qualifies payment method configuration, while the platform remains charged for indirect disputes with or without that parameter (raw lines 116-168). The platform can attempt transfer reversal for indirect dispute recovery. Separately, if the connected account has a negative balance, Stripe attempts to debit its external account on file only if `debit_negative_balances=true` (raw lines 160-162). Insufficient refund funds can leave `pending`; a destination refund with transfer reversal can error for insufficient connected balance (raw lines 138-154). The guide does not prove a particular account’s eligibility, successful payment, refund outcome or region pair.",
+    "Q2": "https://docs.stripe.com/connect/charges Use `source_required` for a dedicated Connect charge-type source, with entry from `wiki/concepts/stripe-connect-transfers.md#Related routes` and `wiki/sources/source-stripe-payment-method-connect-support.md#Activation and descriptors`. Existing contexts cover transfers/reversals and payment-method activation. This capture fills the cross-model comparison retrieval gap with payment/settlement and descriptor scope, liability and reversal-error distinctions (raw lines 13-114 and 116-168). Keep the legacy-account recommendation as written and distinguish the private-preview note on Managed Risk for destination charges. Preserve country-specific applicability, method settings and no observed outcomes. Separate implementation, pricing and region links are navigation here (raw lines 59, 82-84, 112-114, 132-136 and 170-178)."
+  }
+}

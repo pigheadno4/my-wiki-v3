@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3253",
+    "stage": "source",
+    "raw_sha256": "bf16e74dbb4902417752cf7d3db688e57a95560bc4d0b315c5b34432186f3ae7",
+    "result_sha256": "57b442c91efa69c08e0983c67d22ee2faa9be6175cf0386612b401417a0f25ff",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3253",
+    "receipt": "90a6336b07fa8eaff1895d51e403bd796d5c9fd9f3b426d7b799331511034315",
+    "cues": "dc9daf3905f26a78c9a81e3763a28bd1e0c0efcb6bd1ccbbe3889d9e8412cfbf",
+    "findings": [],
+    "seconds": 0.0005481250118464231
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "6040334a467845887ee727b5eb83c740584c26f8059c83f5b8cd205f7a18fa10",
+    "initial": {
+      "attempt": 1,
+      "job": "S3253",
+      "receipt": "90a6336b07fa8eaff1895d51e403bd796d5c9fd9f3b426d7b799331511034315",
+      "cues": "dc9daf3905f26a78c9a81e3763a28bd1e0c0efcb6bd1ccbbe3889d9e8412cfbf",
+      "findings": [],
+      "seconds": 0.0004910000134259462
+    },
+    "clock": 1821224.870448958
+  },
+  "source/1/input.json": {
+    "job_id": "S3253",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-credit-manage-credit-terms.md",
+    "canonical_url": "https://docs.stripe.com/issuing/credit/manage-credit-terms",
+    "raw_path": "raw/stripe-issuing-credit-manage-credit-terms-2026-12-29.md",
+    "raw_sha256": "bf16e74dbb4902417752cf7d3db688e57a95560bc4d0b315c5b34432186f3ae7",
+    "concept": "stripe-issuing",
+    "source_baseline": "b46084ff8ebc52650de53b017e99aa7bc09dc20086825630d7fd1c1ccc56f6c7",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3253",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Manage connected-account credit terms\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/manage-credit-terms\"\nraw_files:\n  - \"stripe-issuing-credit-manage-credit-terms-2026-12-29.md\"\n  - \"stripe-issuing-credit-manage-credit-terms-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, credit-policy, connect]\n---\n\n## December 29, 2026 · Manage credit terms\n\nStripe documents connected-account `CreditPolicy` creation and `issuing_credit_policy.created` when the funding capability becomes `active`. Platforms can change credit limits immediately, schedule credit periods or withdraw Issuing funding support.\n\n- Lowering `credit_limit_amount` below existing spend can cause immediate authorization declines. Schedule period changes through `upcoming_attributes` with `effective_at` at 00:00 UTC. Stripe recommends notifying the connected account, and the platform’s Collections and Servicing Policy might require it. At activation Stripe applies the changes, finalizes the current `FundingObligation` and creates the next one.\n- Deactivation and subsequent `funding_credit` revocation each require a nonnegative connected-account balance. Deactivation is reversible. Stripe declines authorizations if funds are insufficient and continues `FundingObligation` updates for 31 days because earlier authorizations can still be captured. Re-requesting the capability for the same account requires no renewed terms acceptance. With `card_issuing` still active, the platform can issue cards but must fund the connected account’s Issuing balance for card use.\n\nNovember 7, 2026 line 177 associated policy creation with requesting the capability. December 29, 2026 line 177 associates it with the capability becoming `active`. Both tie `issuing_credit_policy.created` to policy creation and `issuing_credit_policy.updated` to policy updates (lines 177–178). The CreditPolicy examples moved from `2026-10-28.preview` to `2026-12-16.preview` with `issuing_credit_beta=v1` retained. Account placeholders and the sample `effective_at` input changed, while the 00:00 UTC requirement remained (both captures, lines 18–19, 58–66, 129–130, 166–168).\n\nEvidence — [[raw/stripe-issuing-credit-manage-credit-terms-2026-12-29|Manage credit terms, December 29]] · December 29, 2026 lines 45–51, 66, 97–120, 124, 157–171 and 173–178.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes changing credit limits and periods and removing platform-funded spend in the [[source-stripe-issuing-credit|connected-account Issuing Credit beta]]. Its CreditPolicy examples use the singular `/v1/issuing/credit_policy` route with the connected account’s `Stripe-Account` header and `2026-10-28.preview` with `issuing_credit_beta=v1`. See [[stripe-issuing#Funding]] and [[source-stripe-issuing-credit-connect-credit-setup#Capability and policy activation|the separate policy setup guide]] (terms raw lines 5–20).\n\n## Immediate limits and scheduled periods\n\n- Updating `credit_limit_amount` takes effect immediately and triggers `issuing_credit_policy.updated`. Reducing the limit can cause immediate declines when the connected account has already spent more than the new limit (raw lines 11–47).\n- A period change uses `upcoming_attributes` and the required `effective_at` timestamp at 00:00 UTC. The guide recommends notifying the connected account, and says a Collections and Servicing Policy may require it. At activation Stripe applies the upcoming fields, emits the policy update event, finalizes the former period’s obligation, and creates a new obligation for the new terms. See [[source-stripe-issuing-credit-manage-account-obligations#Status and lookup|the separate obligation lifecycle]] (terms raw lines 49–120).\n\n## Temporary deactivation and capability revocation\n\n- Set the CreditPolicy inactive to temporarily stop platform Issuing support. The connected account must have a zero or positive balance. Authorizations decline when the connected account has insufficient funds. The guide says the policy can later be reactivated and names `issuing_credit_policy.updated` for deactivation (raw lines 122–157).\n- The guide describes continued FundingObligation updates during the next 31 days after deactivation for clearing of authorizations made before deactivation. See [[stripe-issuing#Authorizations and transactions]] and [[source-stripe-api-issuing-transactions#Transaction events|the separate Transaction API events]] for general lifecycle scope (terms raw line 157).\n- To revoke funding support, first deactivate the CreditPolicy and verify a nonnegative connected-account balance. The dated v1 Account Update example sets `capabilities[funding_credit][requested]=false`. The guide says re-requesting that capability for the **same** connected account does not require reacceptance of terms. If `card_issuing` remains active, cards can still be issued, and the connected Issuing balance must be funded for card use (raw lines 159–171).\n\nThe guide lists `issuing_credit_policy.created` when the policy is created and `issuing_credit_policy.updated` for later changes (raw lines 173–178).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-manage-credit-terms-2026-12-29|December 29, 2026 · Manage credit terms]]\n\n- [[raw/stripe-issuing-credit-manage-credit-terms-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "This action triggers an `issuing_credit_policy.updated` webhook event and immediately updates the `credit_limit_amount` field on the `CreditPolicy`.",
+        "location": "L45"
+      },
+      {
+        "text": "You must deactivate the account’s `CreditPolicy` before you revoke the `funding_credit` capability.",
+        "location": "L163"
+      },
+      {
+        "text": "Triggers whenever a `CreditPolicy` is created, which happens when the capability becomes `active` for the connected account.",
+        "location": "L177"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3253-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-credit-manage-credit-terms#December 29, 2026 · Manage credit terms|Manage credit terms]] — December 2026 Stripe Issuing Credit preview guide for platforms monitoring connected-account `CreditPolicy` creation at capability activation, changing credit terms and deactivating the policy before `funding_credit` revocation.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-credit-manage-credit-terms-2026-12-29.md",
+    "raw_sha256": "bf16e74dbb4902417752cf7d3db688e57a95560bc4d0b315c5b34432186f3ae7",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3253",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. Existing topic lines 179 and 268 remain consistent with both captures. The source, both standalone answers and reciprocal caption accurately distinguish November 7 capability request wording from December 29 activation wording at line 177. They preserve the applicable credit-limit warnings, scheduling requirements, obligation transitions, balance prerequisites, revocation order and card-use conditions. The preview version and placeholder edits are correctly identified as example changes. All three quotes match current lines 45, 163 and 177. The reciprocal route and historical treatment are supported. Independent review confirms the clean local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3253-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:21:25+00:00",
+    "job": "S3253",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4f64ab3dc937808f1507e773990e23cc1b741260a22774e4bd446d11a40de0bb",
+    "deadline": 165,
+    "bytes": 60665,
+    "thread_sha256": "fac2e0980ac23d97c89c4a63459b762e038a06eb9f54abf2b78044481e88032e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22530,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 190,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:38+00:00",
+    "elapsed": 12.654964958084747,
+    "answer": "871eaf876cfee9415ececb359761f6b7096e0d90270afdc2c2f6f3783752aba5"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:21:25+00:00",
+    "job": "S3253",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4f64ab3dc937808f1507e773990e23cc1b741260a22774e4bd446d11a40de0bb",
+    "deadline": 165,
+    "bytes": 60665,
+    "thread_sha256": "fac2e0980ac23d97c89c4a63459b762e038a06eb9f54abf2b78044481e88032e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22530,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 190,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:38+00:00",
+    "elapsed": 12.654964958084747,
+    "answer": "871eaf876cfee9415ececb359761f6b7096e0d90270afdc2c2f6f3783752aba5"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3253",
+    "attempt": 1,
+    "at": "2026-12-30T11:21:38+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "22bf10bdb1dfa418a07b859c36abe5221a8f667a499b59850e1069ad955313c3",
+    "review": "871eaf876cfee9415ececb359761f6b7096e0d90270afdc2c2f6f3783752aba5",
+    "reason": "Topic clear. Existing topic lines 179 and 268 remain consistent with both captures. The source, both standalone answers and reciprocal caption accurately distinguish November 7 capability request wording from December 29 activation wording at line 177. They preserve the applicable credit-limit warnings, scheduling requirements, obligation transitions, balance prerequisites, revocation order and card-use conditions. The preview version and placeholder edits are correctly identified as example changes. All three quotes match current lines 45, 163 and 177. The reciprocal route and historical treatment are supported. Independent review confirms the clean local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 45,
+        "text": "This action triggers an `issuing_credit_policy.updated` webhook event and immediately updates the `credit_limit_amount` field on the `CreditPolicy`."
+      },
+      {
+        "line": 163,
+        "text": "You must deactivate the account’s `CreditPolicy` before you revoke the `funding_credit` capability."
+      },
+      {
+        "line": 177,
+        "text": "Triggers whenever a `CreditPolicy` is created, which happens when the capability becomes `active` for the connected account."
+      }
+    ],
+    "summary": "Stripe documents connected-account `CreditPolicy` creation and `issuing_credit_policy.created` when the funding capability becomes `active`. Platforms can change credit limits immediately, schedule credit periods or withdraw Issuing funding support.",
+    "details": "- Lowering `credit_limit_amount` below existing spend can cause immediate authorization declines. Schedule period changes through `upcoming_attributes` with `effective_at` at 00:00 UTC. Stripe recommends notifying the connected account, and the platform’s Collections and Servicing Policy might require it. At activation Stripe applies the changes, finalizes the current `FundingObligation` and creates the next one.\n- Deactivation and subsequent `funding_credit` revocation each require a nonnegative connected-account balance. Deactivation is reversible. Stripe declines authorizations if funds are insufficient and continues `FundingObligation` updates for 31 days because earlier authorizations can still be captured. Re-requesting the capability for the same account requires no renewed terms acceptance. With `card_issuing` still active, the platform can issue cards but must fund the connected account’s Issuing balance for card use.",
+    "change": "November 7, 2026 line 177 associated policy creation with requesting the capability. December 29, 2026 line 177 associates it with the capability becoming `active`. Both tie `issuing_credit_policy.created` to policy creation and `issuing_credit_policy.updated` to policy updates (lines 177–178). The CreditPolicy examples moved from `2026-10-28.preview` to `2026-12-16.preview` with `issuing_credit_beta=v1` retained. Account placeholders and the sample `effective_at` input changed, while the 00:00 UTC requirement remained (both captures, lines 18–19, 58–66, 129–130, 166–168).",
+    "locator": "December 29, 2026 lines 45–51, 66, 97–120, 124, 157–171 and 173–178.",
+    "caption": "December 2026 Stripe Issuing Credit preview guide for platforms monitoring connected-account `CreditPolicy` creation at capability activation, changing credit terms and deactivating the policy before `funding_credit` revocation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide places connected-account `CreditPolicy` creation and `issuing_credit_policy.created` at capability activation. The platform can change `credit_limit_amount` immediately, risking instant declines if existing spend exceeds a reduced limit. For a period change, the platform must set `upcoming_attributes[effective_at]` to 00:00 UTC. Notification is recommended and may be required by its Collections and Servicing Policy. At activation Stripe applies the terms, finalizes the previous `FundingObligation` and creates another. Limit changes, effective period changes and deactivation trigger `issuing_credit_policy.updated` (lines 13–20, 45–51, 66, 97–120, 157, 177–178). The platform can temporarily set `status=inactive` and later reactivate the policy. Deactivation must precede `funding_credit` revocation, and each step requires a nonnegative connected-account balance. After deactivation Stripe declines authorizations if funds are insufficient and continues obligation updates for 31 days for captures of earlier authorizations. The same account need not reaccept terms on a new capability request. If `card_issuing` stays active, the platform can still issue cards but must fund the connected account’s Issuing balance for card use (lines 124–131, 157–171). The CreditPolicy requests illustrate `2026-12-16.preview` with `issuing_credit_beta=v1` (lines 18, 58, 129).",
+      "November 7, 2026 line 177 said Stripe creates the connected account’s `CreditPolicy` when the capability is requested. December 29, 2026 line 177 says creation occurs when the capability becomes `active`. Both captures tie `issuing_credit_policy.created` to creation and `issuing_credit_policy.updated` to updates (lines 177–178). A request alone therefore does not establish creation under the December wording. The captures do not establish a rollout date. CreditPolicy examples changed from `2026-10-28.preview` to `2026-12-16.preview`, retained `issuing_credit_beta=v1`, standardized the connected-account placeholder and replaced the request’s timestamp placeholder with `12345678`. The example does not override the required 00:00 UTC activation time (both dates, lines 18–19, 58–66, 129–130, 166–168). Both guides retain immediate limit changes and possible declines below existing spend, scheduled period changes with recommended or policy-required notice and obligation rollover, and a nonnegative balance for both deactivation and subsequent revocation. Both retain insufficient-funds declines, 31 days of post-deactivation obligation updates for earlier authorizations, the same-account terms exception and continued card issuance with active `card_issuing` and funding required for card use (both dates, lines 45–51, 97–120, 124, 157–171)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:20:48+00:00",
+    "job": "S3253",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "68d2d4a6903b37e71712e6d8ffad9d2a84c9a018857b524b065604e8a613c38c",
+    "deadline": 165,
+    "bytes": 52056,
+    "thread_sha256": "a12e49d73047563b624677d44e639a80019496ab13b2deb02b32a7fd5b3241db",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20451,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1177,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:23+00:00",
+    "elapsed": 34.96471229218878,
+    "answer": "6040334a467845887ee727b5eb83c740584c26f8059c83f5b8cd205f7a18fa10"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:20:48+00:00",
+    "job": "S3253",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "68d2d4a6903b37e71712e6d8ffad9d2a84c9a018857b524b065604e8a613c38c",
+    "deadline": 165,
+    "bytes": 52056,
+    "thread_sha256": "a12e49d73047563b624677d44e639a80019496ab13b2deb02b32a7fd5b3241db",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20451,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1177,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:23+00:00",
+    "elapsed": 34.96471229218878,
+    "answer": "6040334a467845887ee727b5eb83c740584c26f8059c83f5b8cd205f7a18fa10"
+  },
+  "source/approved.json": {
+    "job": "S3253",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3253",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Manage connected-account credit terms\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/manage-credit-terms\"\nraw_files:\n  - \"stripe-issuing-credit-manage-credit-terms-2026-12-29.md\"\n  - \"stripe-issuing-credit-manage-credit-terms-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, credit-policy, connect]\n---\n\n## December 29, 2026 · Manage credit terms\n\nStripe documents connected-account `CreditPolicy` creation and `issuing_credit_policy.created` when the funding capability becomes `active`. Platforms can change credit limits immediately, schedule credit periods or withdraw Issuing funding support.\n\n- Lowering `credit_limit_amount` below existing spend can cause immediate authorization declines. Schedule period changes through `upcoming_attributes` with `effective_at` at 00:00 UTC. Stripe recommends notifying the connected account, and the platform’s Collections and Servicing Policy might require it. At activation Stripe applies the changes, finalizes the current `FundingObligation` and creates the next one.\n- Deactivation and subsequent `funding_credit` revocation each require a nonnegative connected-account balance. Deactivation is reversible. Stripe declines authorizations if funds are insufficient and continues `FundingObligation` updates for 31 days because earlier authorizations can still be captured. Re-requesting the capability for the same account requires no renewed terms acceptance. With `card_issuing` still active, the platform can issue cards but must fund the connected account’s Issuing balance for card use.\n\nNovember 7, 2026 line 177 associated policy creation with requesting the capability. December 29, 2026 line 177 associates it with the capability becoming `active`. Both tie `issuing_credit_policy.created` to policy creation and `issuing_credit_policy.updated` to policy updates (lines 177–178). The CreditPolicy examples moved from `2026-10-28.preview` to `2026-12-16.preview` with `issuing_credit_beta=v1` retained. Account placeholders and the sample `effective_at` input changed, while the 00:00 UTC requirement remained (both captures, lines 18–19, 58–66, 129–130, 166–168).\n\nEvidence — [[raw/stripe-issuing-credit-manage-credit-terms-2026-12-29|Manage credit terms, December 29]] · December 29, 2026 lines 45–51, 66, 97–120, 124, 157–171 and 173–178.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes changing credit limits and periods and removing platform-funded spend in the [[source-stripe-issuing-credit|connected-account Issuing Credit beta]]. Its CreditPolicy examples use the singular `/v1/issuing/credit_policy` route with the connected account’s `Stripe-Account` header and `2026-10-28.preview` with `issuing_credit_beta=v1`. See [[stripe-issuing#Funding]] and [[source-stripe-issuing-credit-connect-credit-setup#Capability and policy activation|the separate policy setup guide]] (terms raw lines 5–20).\n\n## Immediate limits and scheduled periods\n\n- Updating `credit_limit_amount` takes effect immediately and triggers `issuing_credit_policy.updated`. Reducing the limit can cause immediate declines when the connected account has already spent more than the new limit (raw lines 11–47).\n- A period change uses `upcoming_attributes` and the required `effective_at` timestamp at 00:00 UTC. The guide recommends notifying the connected account, and says a Collections and Servicing Policy may require it. At activation Stripe applies the upcoming fields, emits the policy update event, finalizes the former period’s obligation, and creates a new obligation for the new terms. See [[source-stripe-issuing-credit-manage-account-obligations#Status and lookup|the separate obligation lifecycle]] (terms raw lines 49–120).\n\n## Temporary deactivation and capability revocation\n\n- Set the CreditPolicy inactive to temporarily stop platform Issuing support. The connected account must have a zero or positive balance. Authorizations decline when the connected account has insufficient funds. The guide says the policy can later be reactivated and names `issuing_credit_policy.updated` for deactivation (raw lines 122–157).\n- The guide describes continued FundingObligation updates during the next 31 days after deactivation for clearing of authorizations made before deactivation. See [[stripe-issuing#Authorizations and transactions]] and [[source-stripe-api-issuing-transactions#Transaction events|the separate Transaction API events]] for general lifecycle scope (terms raw line 157).\n- To revoke funding support, first deactivate the CreditPolicy and verify a nonnegative connected-account balance. The dated v1 Account Update example sets `capabilities[funding_credit][requested]=false`. The guide says re-requesting that capability for the **same** connected account does not require reacceptance of terms. If `card_issuing` remains active, cards can still be issued, and the connected Issuing balance must be funded for card use (raw lines 159–171).\n\nThe guide lists `issuing_credit_policy.created` when the policy is created and `issuing_credit_policy.updated` for later changes (raw lines 173–178).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-manage-credit-terms-2026-12-29|December 29, 2026 · Manage credit terms]]\n\n- [[raw/stripe-issuing-credit-manage-credit-terms-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "This action triggers an `issuing_credit_policy.updated` webhook event and immediately updates the `credit_limit_amount` field on the `CreditPolicy`.",
+          "location": "L45"
+        },
+        {
+          "text": "You must deactivate the account’s `CreditPolicy` before you revoke the `funding_credit` capability.",
+          "location": "L163"
+        },
+        {
+          "text": "Triggers whenever a `CreditPolicy` is created, which happens when the capability becomes `active` for the connected account.",
+          "location": "L177"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3253-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-credit-manage-credit-terms#December 29, 2026 · Manage credit terms|Manage credit terms]] — December 2026 Stripe Issuing Credit preview guide for platforms monitoring connected-account `CreditPolicy` creation at capability activation, changing credit terms and deactivating the policy before `funding_credit` revocation.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-credit-manage-credit-terms-2026-12-29.md",
+      "raw_sha256": "bf16e74dbb4902417752cf7d3db688e57a95560bc4d0b315c5b34432186f3ae7",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 45,
+          "text": "This action triggers an `issuing_credit_policy.updated` webhook event and immediately updates the `credit_limit_amount` field on the `CreditPolicy`."
+        },
+        {
+          "line": 163,
+          "text": "You must deactivate the account’s `CreditPolicy` before you revoke the `funding_credit` capability."
+        },
+        {
+          "line": 177,
+          "text": "Triggers whenever a `CreditPolicy` is created, which happens when the capability becomes `active` for the connected account."
+        }
+      ],
+      "summary": "Stripe documents connected-account `CreditPolicy` creation and `issuing_credit_policy.created` when the funding capability becomes `active`. Platforms can change credit limits immediately, schedule credit periods or withdraw Issuing funding support.",
+      "details": "- Lowering `credit_limit_amount` below existing spend can cause immediate authorization declines. Schedule period changes through `upcoming_attributes` with `effective_at` at 00:00 UTC. Stripe recommends notifying the connected account, and the platform’s Collections and Servicing Policy might require it. At activation Stripe applies the changes, finalizes the current `FundingObligation` and creates the next one.\n- Deactivation and subsequent `funding_credit` revocation each require a nonnegative connected-account balance. Deactivation is reversible. Stripe declines authorizations if funds are insufficient and continues `FundingObligation` updates for 31 days because earlier authorizations can still be captured. Re-requesting the capability for the same account requires no renewed terms acceptance. With `card_issuing` still active, the platform can issue cards but must fund the connected account’s Issuing balance for card use.",
+      "change": "November 7, 2026 line 177 associated policy creation with requesting the capability. December 29, 2026 line 177 associates it with the capability becoming `active`. Both tie `issuing_credit_policy.created` to policy creation and `issuing_credit_policy.updated` to policy updates (lines 177–178). The CreditPolicy examples moved from `2026-10-28.preview` to `2026-12-16.preview` with `issuing_credit_beta=v1` retained. Account placeholders and the sample `effective_at` input changed, while the 00:00 UTC requirement remained (both captures, lines 18–19, 58–66, 129–130, 166–168).",
+      "locator": "December 29, 2026 lines 45–51, 66, 97–120, 124, 157–171 and 173–178.",
+      "caption": "December 2026 Stripe Issuing Credit preview guide for platforms monitoring connected-account `CreditPolicy` creation at capability activation, changing credit terms and deactivating the policy before `funding_credit` revocation.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide places connected-account `CreditPolicy` creation and `issuing_credit_policy.created` at capability activation. The platform can change `credit_limit_amount` immediately, risking instant declines if existing spend exceeds a reduced limit. For a period change, the platform must set `upcoming_attributes[effective_at]` to 00:00 UTC. Notification is recommended and may be required by its Collections and Servicing Policy. At activation Stripe applies the terms, finalizes the previous `FundingObligation` and creates another. Limit changes, effective period changes and deactivation trigger `issuing_credit_policy.updated` (lines 13–20, 45–51, 66, 97–120, 157, 177–178). The platform can temporarily set `status=inactive` and later reactivate the policy. Deactivation must precede `funding_credit` revocation, and each step requires a nonnegative connected-account balance. After deactivation Stripe declines authorizations if funds are insufficient and continues obligation updates for 31 days for captures of earlier authorizations. The same account need not reaccept terms on a new capability request. If `card_issuing` stays active, the platform can still issue cards but must fund the connected account’s Issuing balance for card use (lines 124–131, 157–171). The CreditPolicy requests illustrate `2026-12-16.preview` with `issuing_credit_beta=v1` (lines 18, 58, 129).",
+        "November 7, 2026 line 177 said Stripe creates the connected account’s `CreditPolicy` when the capability is requested. December 29, 2026 line 177 says creation occurs when the capability becomes `active`. Both captures tie `issuing_credit_policy.created` to creation and `issuing_credit_policy.updated` to updates (lines 177–178). A request alone therefore does not establish creation under the December wording. The captures do not establish a rollout date. CreditPolicy examples changed from `2026-10-28.preview` to `2026-12-16.preview`, retained `issuing_credit_beta=v1`, standardized the connected-account placeholder and replaced the request’s timestamp placeholder with `12345678`. The example does not override the required 00:00 UTC activation time (both dates, lines 18–19, 58–66, 129–130, 166–168). Both guides retain immediate limit changes and possible declines below existing spend, scheduled period changes with recommended or policy-required notice and obligation rollover, and a nonnegative balance for both deactivation and subsequent revocation. Both retain insufficient-funds declines, 31 days of post-deactivation obligation updates for earlier authorizations, the same-account terms exception and continued card issuance with active `card_issuing` and funding required for card use (both dates, lines 45–51, 97–120, 124, 157–171)."
+      ]
+    },
+    "review": {
+      "job_id": "S3253",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. Existing topic lines 179 and 268 remain consistent with both captures. The source, both standalone answers and reciprocal caption accurately distinguish November 7 capability request wording from December 29 activation wording at line 177. They preserve the applicable credit-limit warnings, scheduling requirements, obligation transitions, balance prerequisites, revocation order and card-use conditions. The preview version and placeholder edits are correctly identified as example changes. All three quotes match current lines 45, 163 and 177. The reciprocal route and historical treatment are supported. Independent review confirms the clean local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3253-route"
+      ]
+    },
+    "review_sha256": "871eaf876cfee9415ececb359761f6b7096e0d90270afdc2c2f6f3783752aba5",
+    "worker_sha256": "6040334a467845887ee727b5eb83c740584c26f8059c83f5b8cd205f7a18fa10",
+    "baseline": "b46084ff8ebc52650de53b017e99aa7bc09dc20086825630d7fd1c1ccc56f6c7"
+  }
+}

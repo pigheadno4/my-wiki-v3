@@ -1,0 +1,62 @@
+{
+  "job_id": "api-setup-intents-confirm",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Confirm a SetupIntent\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/setup_intents/confirm\"\nraw_files:\n  - \"stripe-api-setup-intents-confirm-2026-11-07.md\"\ntags: [stripe, api-v1, setup-intents, payment-methods, confirmation]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/setup_intents/{id}/confirm`. Confirmation records the customer's intent to set up the current or provided PaymentMethod for future use. The endpoint returns the resulting [[stripe-setup-intents|SetupIntent]] (raw lines 5–11, 22–27 and 397–399).\n\n## Confirmation outcomes\n\nWhen no additional customer steps are required, the SetupIntent transitions to `succeeded`. If more steps are required, it enters `requires_action` and supplies `next_action`. A failed setup leads to `requires_payment_method`, or `canceled` once the confirmation limit is reached. This reference leaves the exact limit unspecified (raw lines 7–11).\n\n## Credentials, method and next actions\n\nThe ID is required, and a publishable key requires the SetupIntent's `client_secret`. Explicit request values override overlapping `confirmation_token` properties. `payment_method` specifies an existing method, while `payment_method_data` creates and sets a method. `allowed_payment_method_types` filters which types Stripe considers when deciding what to offer. Its enum is a request schema (raw lines 66–72 and 371–389).\n\n`return_url` is for cards and other redirect-based methods. It can use a mobile app URI scheme. Set `use_stripe_sdk=true` for server-side confirmation when Stripe.js, iOS or Android handles the next actions on the client (raw lines 391–395).\n\nThe secret-key fixture first creates a SetupIntent with automatic payment methods. The `2026-10-28.endive` Confirm example sends `pm_card_visa` and shows a non-live `succeeded` result with `next_action=null` (raw lines 13–64).\n\n## Related Pages\n\n- [[source-stripe-payment-intents#Saving a payment method]] — Separate no-charge setup guide and consent context.\n- [[source-stripe-api-setup-intents-object]] — SetupIntent state and diagnostic fields.\n- [[source-stripe-inapp-migrate-confirmation-tokens]] — Mobile ConfirmationToken integration guidance.\n\n## Raw Sources\n\n- [[raw/stripe-api-setup-intents-confirm-2026-11-07|Confirm a SetupIntent API, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "If the selected payment method does not require any additional steps from the customer, the SetupIntent will transition to the `succeeded` status.",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:9"
+    },
+    {
+      "text": "Otherwise, it will transition to the `requires_action` status and suggest additional actions via `next_action`. If setup fails, the SetupIntent will transition to the `requires_payment_method` status or the `canceled` status if the confirmation limit is reached.",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:11"
+    },
+    {
+      "text": "- `client_secret` (string, Required if using publishable key)",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:371"
+    },
+    {
+      "text": "the values in this request will take precedence.",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:377"
+    },
+    {
+      "text": "Set to `true` when confirming server-side and using Stripe.js, iOS, or Android client-side SDKs to handle the next actions.",
+      "location": "raw/stripe-api-setup-intents-confirm-2026-11-07.md:395"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-setup-intents-confirm-lifecycle",
+        "target_path": "wiki/concepts/stripe-setup-intents.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Lifecycle and confirmation",
+        "proposed_markdown": "Confirmation can succeed immediately when the customer has no further steps, or enter `requires_action` with `next_action`. Failed setup returns the intent to `requires_payment_method`. Reaching the confirmation limit can instead cancel it.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-setup-intents-confirm-source",
+        "target_path": "wiki/concepts/stripe-setup-intents.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-api-setup-intents-confirm]] — November 2026 Confirm API reference for setup outcomes, credentials and client next actions.",
+        "quote_indexes": [
+          1,
+          2,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-setup-intents-confirm-2026-11-07.md",
+  "raw_sha256": "8da96f91e81c22f7c51218c3ccbafa93ad22e69df952d1227054f8f31ea27f64",
+  "status": "candidate_ready"
+}

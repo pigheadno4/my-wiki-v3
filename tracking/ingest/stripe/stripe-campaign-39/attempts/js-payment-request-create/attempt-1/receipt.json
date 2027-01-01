@@ -1,0 +1,77 @@
+{
+  "job_id": "js-payment-request-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/js/payment_request/create",
+  "raw_path": "raw/stripe-js-payment-request-create-2026-11-07.md",
+  "raw_sha256": "835851de0dc8e19354da98342fc96e9cea3a4fec38b0b929ddd4e60342c4c3ab",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 118
+    }
+  ],
+  "quotes": [
+    {
+      "text": "In Safari, `stripe.paymentRequest` uses Apple Pay, and in other browsers it uses the [Payment Request API standard](https://www.w3.org/TR/payment-request/).",
+      "location": "raw/stripe-js-payment-request-create-2026-11-07.md:12"
+    },
+    {
+      "text": "`supportedNetworks` be more restrictive.",
+      "location": "raw/stripe-js-payment-request-create-2026-11-07.md:19"
+    },
+    {
+      "text": "Note that the sum of the line item amounts does not need to add up to the `total` amount above.",
+      "location": "raw/stripe-js-payment-request-create-2026-11-07.md:34"
+    },
+    {
+      "text": "This can be up front at the time `stripe.paymentRequest` is called, or in response to a `shippingaddresschange` event using the `updateWith` callback.",
+      "location": "raw/stripe-js-payment-request-create-2026-11-07.md:52"
+    },
+    {
+      "text": "The first shipping option listed appears in the browser payment interface as the default option.",
+      "location": "raw/stripe-js-payment-request-create-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5-7",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Browser, legacy Button migration and Endive routes, lines 72, 81 and 5158",
+      "finding": "Indexes both lower-level object and Button lifecycle separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-js.md",
+      "scope": "PaymentRequest and supporting browser APIs, line 208",
+      "finding": "Summarizes object transport, readiness, hidden updates, deadlines and cancel, but does not surface the exact network override prohibition or line-item/total independence. Byte compare verifies leaf lines 5-118 match /js lines 15621-15734."
+    },
+    {
+      "path": "wiki/concepts/stripe-express-checkout-element.md",
+      "scope": "Button migration, package and declaration boundaries, lines 254-272",
+      "finding": "Already differentiates the Button runtime cutoff from retained low-level PaymentRequest declarations and related response/updates."
+    },
+    {
+      "path": "wiki/sources/source-stripe-express-checkout-element-migration.md",
+      "scope": "Legacy example, line 56",
+      "finding": "Shows the factory invocation with basic payer flags."
+    }
+  ],
+  "findings": [
+    "stripe.paymentRequest creates the browser abstraction using Apple Pay in Safari, standard Payment Request elsewhere. Stripe sets supportedNetworks to its most permissive values and a more restrictive override is unavailable (raw lines 7-19).",
+    "The displayItems sum need not match configured total. Payer name/email/phone and shipping are requested options; Apple Pay name triggers billing address collection; requesting shipping requires valid options at creation or address-change updateWith. First option defaults. Wallets can be disabled using named values (raw lines 21-59).",
+    "Apple Pay requests span recurring, deferred and reload, paired free cancellation fields and credit/debit selection. onBehalfOf should match the Intent value (raw lines 60-112)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing browser route already covers the later PaymentRequest lifecycle. This exact duplicate's distinct high-retrieval creation constraints, especially unsupported network override, non-reconciling display totals and conditional shipping options, need a focused options locator to prevent using the wrong method for policy enforcement.",
+  "proposed_routing": "Add a focused November PaymentRequest creation/options subsection to wiki/sources/source-stripe-js.md#PaymentRequest and supporting browser APIs, linked from the existing lower-level object migration context.",
+  "uncertainties": [
+    "No actual browser support, eligibility, amount enforcement, network restriction on the server, or payment outcome follows from creation. Preserve the lower-level object scope independently of the removed Endive Button Element."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/payment_request/create creates the lower-level browser PaymentRequest abstraction from options, using Apple Pay on Safari and Payment Request standard otherwise. Stripe sets maximally permissive supportedNetworks for platform/country and cannot be overridden more restrictively (raw lines 7-19). It presents total and independently supplied display items; their sums need not match (raw lines 21-34). Payer and shipping collection flags and wallet disabling appear in raw lines 35-59. Requesting shipping requires valid options initially or in updateWith, with the first displayed default (raw lines 47-55). Apple Pay requests include recurring, deferred and auto reload, paired cancellation date/time zone and card funding, while onBehalfOf should match the server Intent (raw lines 60-112). The example is title-only.",
+    "Q2": "Use source_required for https://docs.stripe.com/js/payment_request/create as focused option guidance in wiki/sources/source-stripe-js.md, although raw lines 5-118 duplicate the archive. The existing route already covers browser transport and subsequent lifecycle, but raw lines 14-19, 28-34 and 47-55 add practical retrieval points for network restriction limitations, display and charge distinction, and shipping prerequisites. Preserve low-level object scope versus Endive Button removal, and treat linked Apple Pay and Payment Request standards as navigation rather than independent verified implementation details."
+  }
+}

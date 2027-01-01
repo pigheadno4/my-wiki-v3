@@ -1,0 +1,40 @@
+--- raw/stripe-stripe-apps-patterns-sign-in-2026-11-07.md
++++ raw/stripe-stripe-apps-patterns-sign-in-2026-12-29.md
+@@ -41,4 +41,37 @@
+   brandColor="#635bff"
+   brandIcon={appIcon}
+ />
++```
++
++## Sign in to a full-page app
++
++In a [full-page app](https://docs.stripe.com/stripe-apps/patterns/full-page-apps.md), check the user’s sign in state in your full-page view before you render the [router](https://docs.stripe.com/stripe-apps/routing.md). Until the user signs in, render `SignInView` inside [FullPageView](https://docs.stripe.com/stripe-apps/components/fullpageview.md) instead of your routes, so every URL in your app requires sign in. Outside the drawer, `SignInView` doesn’t show the drawer header. It renders as a compact block with your description and actions.
++
++```jsx
++// src/views/FullPage.tsx
++import {AppRouter, NavigationProvider} from '@stripe/ui-extension-sdk/navigation';
++import {FullPageView, SignInView} from '@stripe/ui-extension-sdk/ui';
++import {routes} from '../routes';
++
++export default function FullPage(context) {
++  // Set this variable based on your app's concept of sign in state
++  const isUserSignedIn = ...;
++
++  if (!isUserSignedIn) {
++    return (
++      <FullPageView>
++        <SignInView
++          description="Connect your SuperTodo account with Stripe."
++          primaryAction={{label: 'Sign in', href: 'https://example.com'}}
++        />
++      </FullPageView>
++    );
++  }
++
++  return (
++    <NavigationProvider routes={routes}>
++      <AppRouter context={context} />
++    </NavigationProvider>
++  );
++}
+ ```

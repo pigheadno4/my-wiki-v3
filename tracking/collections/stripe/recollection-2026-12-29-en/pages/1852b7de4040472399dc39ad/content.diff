@@ -1,0 +1,62 @@
+--- raw/stripe-api-invoices-create-preview-2026-11-07.md
++++ raw/stripe-api-invoices-create-preview-2026-12-29.md
+@@ -16,14 +16,23 @@
+ 
+ 1. createCustomer
+ POST /v1/customers {"name":"Jenny Rosen","email":"jennyrosen@example.com"}
++2. Create a payment method
++POST /v1/payment_methods {"type":"card","card":{"token":"tok_visa"}}
++3. Create a product
++POST /v1/products {"name":"Gold Plan"}
++4. Create a price
++POST /v1/prices {"product":"${node.prerequisites.createProduct.createProduct:id}","unit_amount":2000,"currency":"usd","recurring":{"interval":"month"}}
++5. Create a subscription
++POST /v1/subscriptions {"customer":"${node.prerequisites.createCustomer.createCustomer:id}","items":[{"price":"${node.prerequisites.createPrice.createPrice:id}"}]}
+ 
+ ## Request
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices/create_preview \
+-  -u "<<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.endive" \
+-  -d customer={{CUSTOMER_ID}}
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.endive" \
++  -d customer={{CUSTOMER_ID}} \
++  -d subscription={{SUBSCRIPTION_ID}}
+ ```
+ 
+ ### Response
+@@ -41,7 +50,6 @@
+   "amount_remaining": 0,
+   "amount_shipping": 0,
+   "application": null,
+-  "application_fee_amount": null,
+   "attempt_count": 0,
+   "attempted": false,
+   "auto_advance": false,
+@@ -49,7 +57,7 @@
+     "enabled": false,
+     "status": null
+   },
+-  "billing_reason": "manual",
++  "billing_reason": "upcoming",
+   "collection_method": "charge_automatically",
+   "created": 1680644467,
+   "currency": "usd",
+@@ -87,7 +95,14 @@
+   "next_payment_attempt": null,
+   "number": null,
+   "on_behalf_of": null,
+-  "parent": null,
++  "parent": {
++    "quote_details": null,
++    "subscription_details": {
++      "metadata": {},
++      "subscription": "sub_1MowQVLkdIwHu7ixeRlqHVzs"
++    },
++    "type": "subscription_details"
++  },
+   "payment_settings": {
+     "default_mandate": null,
+     "payment_method_options": null,

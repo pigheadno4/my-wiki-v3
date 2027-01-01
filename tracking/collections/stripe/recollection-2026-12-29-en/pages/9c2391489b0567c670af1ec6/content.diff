@@ -1,0 +1,246 @@
+--- raw/stripe-billing-subscriptions-prorations-2026-11-07.md
++++ raw/stripe-billing-subscriptions-prorations-2026-12-29.md
+@@ -13,9 +13,11 @@
+ | Unused time on original 10 USD plan (credit) | -5 USD | -5 USD |
+ | Remaining time on new 20 USD plan (debit) | +10 USD | +5 USD |
+ 
++By default, the invoice shows the credit and the debit as two line items. To display them as a single line item, see [Combine proration line items](https://docs.stripe.com/invoicing/combine-proration-line-items.md).
++
+ Proration ensures that customers are billed accurately, but a proration can result in different payment amounts than you might expect. Negative prorations aren’t automatically refunded and positive prorations aren’t immediately billed, although you can do both manually.
+ 
+-You can [preview a proration](https://docs.stripe.com/billing/subscriptions/prorations.md#preview-proration) to view the amount before applying the changes. To learn more about [how credit prorations work](https://docs.stripe.com/billing/subscriptions/prorations.md#credit-prorations), read our guide.
++You can [preview a proration](https://docs.stripe.com/billing/subscriptions/prorations.md#preview-proration) to view the amount before applying the changes. Learn more about [how credit prorations work](https://docs.stripe.com/billing/subscriptions/prorations.md#credit-prorations).
+ 
+ ### Identify proration items 
+ 
+@@ -47,10 +49,6 @@
+ 
+ By default, Stripe calculates prorations down to the second. To change the time granularity—for example, to prorate by day, hour, week, or month—use [proration customizations](https://docs.stripe.com/billing/scripts/stripe-authored/proration.md).
+ 
+-### Advanced proration customization
+-
+-To customize proration logic, configure a [Stripe-authored proration script](https://docs.stripe.com/billing/scripts/stripe-authored/proration.md) or [author your own proration script](https://docs.stripe.com/billing/scripts/prorations.md).
+-
+ ### Prorations and discounts
+ 
+ When calculating proration credits or debits, Stripe uses the subscription’s discounted price, not the original price. However, no additional discounts are applied to the proration line items themselves because they’re marked `discountable=false`.
+@@ -67,12 +65,12 @@
+ - Adding or removing subscription items
+ - Changing billing cycle anchors or proration behavior
+ 
+-When you make a change that creates a proration, Stripe computes the proration amounts using the subscription’s current pricing and discounting state at the time the proration is calculated. If you modify discounts as part of the same API call that also triggers prorations (for example, changing an item quantity and modifying a discount in a single update), the proration debit or credit is calculated using the modified discounts.
++When you make a change that creates a proration, Stripe computes the proration amounts using the subscription’s current pricing and discounting state at the time the proration is calculated. If you modify discounts as part of the same API call that also triggers prorations, the proration debit or credit is calculated using the modified discounts. For example, you might change an item quantity and modify a discount in a single update.
+ 
+ For example:
+ 
+-- **Updating only a subscription item’s metadata or applying or removing a discount:** No proration invoice items are created, and no immediate proration charges or credits appear on the upcoming invoice.
+-- **Updating a subscription item’s quantity and removing a discount in the same call:** Proration invoice items are created for the quantity change, and the proration amounts reflect prices after the discount change—the modified discount is used in the proration calculation.
++- **Updating only a subscription item’s metadata or applying or removing a discount:** No proration invoice items are created. No immediate proration charges or credits appear on the upcoming invoice.
++- **Updating a subscription item’s quantity and removing a discount in the same call:** Proration invoice items are created for the quantity change. The proration amounts reflect prices after the discount change. The proration calculation uses the modified discount.
+ 
+ For more information about how discounts work on subscriptions, including how `duration=once` coupons are consumed and removed from `subscription.discounts`, see [Coupons and promotion codes](https://docs.stripe.com/billing/subscriptions/coupons.md#coupon-duration).
+ 
+@@ -122,12 +120,12 @@
+ 
+ ### Manually creating your own prorations
+ 
+-To calculate your own prorations outside of Stripe and add them to the subscription, pass [add_invoice_items](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-add_invoice_items) with a negative `unit_amount` (equal to the calculated proration amount) to these endpoints:
+-
+-- [CreateSubscription](https://docs.stripe.com/api/subscriptions/create.md)
+-- [UpdateSubscription](https://docs.stripe.com/api/subscriptions/update.md)
+-- [CreateSubscriptionSchedule](https://docs.stripe.com/api/subscription_schedules/create.md)
+-- [UpdateSubscriptionSchedule](https://docs.stripe.com/api/subscription_schedules/update.md)
++To calculate your own prorations outside of Stripe and add them to the subscription, pass `add_invoice_items` with a negative `unit_amount` (equal to the calculated proration amount) to these endpoints:
++
++- [Create a Subscription](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-add_invoice_items)
++- [Update a Subscription](https://docs.stripe.com/api/subscriptions/update.md#update_subscription-add_invoice_items)
++- Create a SubscriptionSchedule, in [phases.add_invoice_items](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-phases-add_invoice_items)
++- Update a SubscriptionSchedule, in [phases.add_invoice_items](https://docs.stripe.com/api/subscription_schedules/update.md#update_subscription_schedule-phases-add_invoice_items)
+ 
+ ### When prorations are applied
+ 
+@@ -154,7 +152,7 @@
+ 
+ Credit prorations are issued when customers downgrade their subscriptions or cancel subscription items before the end of their billing period. Stripe offers two approaches for calculating credit prorations, depending on whether you set your subscription’s [billing_mode](https://docs.stripe.com/billing/subscriptions/billing-mode/compare.md) to `classic` or `flexible`.
+ 
+-### Relating credit prorations to debited items 
++### Relate credit prorations to debited items 
+ 
+ Credit proration [invoice items](https://docs.stripe.com/api/invoiceitems/object.md#invoiceitem_object) include a [proration_details](https://docs.stripe.com/api/invoiceitems/object.md#invoiceitem_object-proration_details) object when Stripe can attribute the credit to its original debit. In those cases, [proration_details.credited_items](https://docs.stripe.com/api/invoiceitems/object.md#invoiceitem_object-proration_details-credited_items) identifies the debit that the credit applies to, so you can reconcile credits against the original charges. For subscriptions with `billing_mode=classic`, the `proration_details` object is absent for flows where Stripe can’t identify the original debit.
+ 
+@@ -163,7 +161,7 @@
+ - If `type` is `invoice_item`, the debit is still a pending invoice item. The `invoice_item` field is the ID of that debited invoice item.
+ - If `type` is `invoice_line_items`, the debit is one or more [invoice line items](https://docs.stripe.com/api/invoice-line-item/object.md#invoice_line_item_object) on an existing invoice. The `invoice_line_item_details` object includes the invoice ID and an `invoice_line_items` array of debited line item IDs.
+ 
+-A single credit can reference multiple debited invoice line items—for example, when tiered unit pricing results in several debit line items on the invoice. [Invoice items](https://docs.stripe.com/api/invoiceitems/object.md#invoiceitem_object) can represent tiered usage in a more aggregated way than the line items on a finalized invoice, so the array reflects the debits as they appear on the invoice.
++A single credit can reference multiple debited invoice line items—for example, when tiered unit pricing results in several debit line items on the invoice. [Invoice items](https://docs.stripe.com/api/invoiceitems/object.md#invoiceitem_object) can represent tiered usage in a more aggregated way than the line items on a finalized invoice. The array then reflects the debits as they appear on the invoice.
+ 
+ ### Calculation logic with no prorations
+ 
+@@ -174,6 +172,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]=price_10_monthly"
+ ```
+ 
+@@ -195,7 +194,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "items[0][id]={{SUBSCRIPTIONITEM_ID}}" \
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
+   -d "items[0][price]=price_20_monthly" \
+   -d proration_behavior=none
+ ```
+@@ -216,7 +215,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "items[0][id]={{SUBSCRIPTIONITEM_ID}}" \
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
+   -d "items[0][price]=price_10_monthly" \
+   -d proration_behavior=always_invoice
+ ```
+@@ -224,27 +223,7 @@
+ | **Classic** | **Flexible** |
+ | --- | --- |
+ | The `billing_mode=classic` proration calculation logic creates a credit proration based on the current price, even though the customer never paid the 20 USD monthly rate. The latest invoice credits a third of the month for 20 USD (-6.67 USD), even though the customer never paid for the `price_20_monthly` price. It also debits a third of the month for 10 USD (3.33 USD). | The calculation logic enabled with `billing_mode=flexible` creates a credit proration based on the last price billed for the subscription item. In this case, the latest invoice credits a third of a month for the 10 USD monthly price billed on April 1 (3.33 USD) and debits a third of the month for the 10 USD price (3.33 USD). The credit and debit cancel out so the invoice total is 0 USD. |
+-| ```json
+-  \# billing_mode = classic
+-  {
+-    "id": "sub_123",
+-    "latest_invoice": {
+-      "id": "in_456",
+-      "total": -334,
+-      "currency": "usd"
+-    }
+-  }
+-``` | ```json
+-  # billing_mode = flexible
+-  {
+-    "id": "sub_123",
+-    "latest_invoice": {
+-      "id": "in_456",
+-      "total": 0,
+-      "currency": "usd"
+-    }
+-  }
+-``` |
++| ```json   \# billing_mode = classic   {     "id": "sub_123",     "latest_invoice": {       "id": "in_456",       "total": -334,       "currency": "usd"     }   } ``` | ```json   # billing_mode = flexible   {     "id": "sub_123",     "latest_invoice": {       "id": "in_456",       "total": 0,       "currency": "usd"     }   } ``` |
+ 
+ ### Calculation logic for coupons applied to multiple subscription items
+ 
+@@ -257,6 +236,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]=price_10_monthly" \
+   -d "items[1][price]=price_20_monthly" \
+   -d "discounts[0][coupon]=five_dollars_off"
+@@ -310,27 +290,7 @@
+ | **Classic** | **Flexible** |
+ | --- | --- |
+ | The default behavior distributes a 5 USD coupon to each item (2.5 USD each), canceling the cheaper item (5 USD) and resulting in a refund of 2.5 USD. Stripe calculates the total with the formula `-0.5 x (10 USD price - 5 USD coupon) = -2.50 USD`. | The flexible behavior reflects the proportional discount applied to the canceled item, rather than potentially applying the full discount amount to the proration calculation. Stripe calculates the total using the formula `-0.5 x (10 USD price - 1.66 USD discount amount) = -4.17 USD`. |
+-| ```json
+-  \# billing_mode = classic
+-  {
+-    "id": "sub_123",
+-    "latest_invoice": {
+-      "id": "in_456",
+-      "total": -250,
+-      "currency": "usd"
+-    }
+-  }
+-``` | ```json
+-  # billing_mode = flexible
+-  {
+-    "id": "sub_123",
+-    "latest_invoice": {
+-      "id": "in_789",
+-      "total": -417,
+-      "currency": "usd"
+-    }
+-  }
+-``` |
++| ```json   \# billing_mode = classic   {     "id": "sub_123",     "latest_invoice": {       "id": "in_456",       "total": -250,       "currency": "usd"     }   } ``` | ```json   # billing_mode = flexible   {     "id": "sub_123",     "latest_invoice": {       "id": "in_789",       "total": -417,       "currency": "usd"     }   } ``` |
+ 
+ ## Preview a proration 
+ 
+@@ -349,18 +309,18 @@
+ # Set proration date to this moment:
+ proration_date = Time.now.to_i
+ 
+-subscription = client.v1.subscriptions.retrieve('sub_49ty4767H20z6a')
++subscription = client.v1.subscriptions.retrieve('{{SUBSCRIPTION_ID}}')
+ 
+ # See what the next invoice would look like with a price switch
+ # and proration set:
+ items = [{
+   id: subscription.items.data[0].id,
+-  price: 'price_CBb6IXqvTLXp3f', # Switch to new price
++  price: '{{PRICE_ID}}', # Switch to new price
+ }]
+ 
+ invoice = client.v1.invoices.create_preview({
+-  customer_account: 'acct_4fdAW5ftNQow1a',
+-  subscription: 'sub_49ty4767H20z6a',
++  customer_account: '{{CUSTOMER_ACCOUNT_ID}}',
++  subscription: '{{SUBSCRIPTION_ID}}',
+   subscription_details: {
+     items: items,
+     proration_date: proration_date,
+@@ -381,18 +341,18 @@
+ # Set proration date to this moment:
+ proration_date = Time.now.to_i
+ 
+-subscription = client.v1.subscriptions.retrieve('sub_49ty4767H20z6a')
++subscription = client.v1.subscriptions.retrieve('{{SUBSCRIPTION_ID}}')
+ 
+ # See what the next invoice would look like with a price switch
+ # and proration set:
+ items = [{
+   id: subscription.items.data[0].id,
+-  price: 'price_CBb6IXqvTLXp3f', # Switch to new price
++  price: '{{PRICE_ID}}', # Switch to new price
+ }]
+ 
+ invoice = client.v1.invoices.create_preview({
+-  customer: 'cus_4fdAW5ftNQow1a',
+-  subscription: 'sub_49ty4767H20z6a',
++  customer: '{{CUSTOMER_ID}}',
++  subscription: '{{SUBSCRIPTION_ID}}',
+   subscription_details: {
+     items: items,
+     proration_date: proration_date,
+@@ -701,12 +661,12 @@
+ client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>')
+ 
+ subscription = client.v1.subscriptions.update(
+-  'sub_49ty4767H20z6a',
++  '{{SUBSCRIPTION_ID}}',
+   {
+     items: [
+       {
+         id: subscription.items.data[0].id,
+-        price: 'price_CBb6IXqvTLXp3f',
++        price: '{{PRICE_ID}}',
+       },
+     ],
+     proration_date: proration_date,
+@@ -735,10 +695,10 @@
+ #### curl
+ 
+ ```bash
+-curl https://api.stripe.com/v1/subscriptions/sub_49ty4767H20z6a \
++curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -d "items[0][id]"="si_1AkFf6LlRB0eXbMtRFjYiJ0J" \
+-  -d "items[0][price]"="price_CBb6IXqvTLXp3f" \
++  -d "items[0][id]"="{{SUBSCRIPTION_ITEM_ID}}" \
++  -d "items[0][price]"="{{PRICE_ID}}" \
+   -d "proration_behavior"="none"
+ ```
+ 

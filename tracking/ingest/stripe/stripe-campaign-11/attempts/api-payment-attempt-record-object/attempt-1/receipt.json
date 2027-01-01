@@ -1,0 +1,76 @@
+{
+  "job_id": "api-payment-attempt-record-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-attempt-record/object",
+  "raw_path": "raw/stripe-api-payment-attempt-record-object-2026-11-07.md",
+  "raw_sha256": "66e6d3ff9d9da8b21665ae75554f829371759688da415aefce995a3bb07ded53",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    },
+    {
+      "start": 70,
+      "end": 138
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The amount you intend to collect for this payment.",
+      "location": "raw/stripe-api-payment-attempt-record-object-2026-11-07.md:72"
+    },
+    {
+      "text": "The portion of the requested amount that has been authorized to be guaranteed by the payment provider.",
+      "location": "raw/stripe-api-payment-attempt-record-object-2026-11-07.md:75"
+    },
+    {
+      "text": "The portion of the requested amount that has been guaranteed by the payment provider.",
+      "location": "raw/stripe-api-payment-attempt-record-object-2026-11-07.md:84"
+    },
+    {
+      "text": "ID of the Payment Record this Payment Attempt Record belongs to.",
+      "location": "raw/stripe-api-payment-attempt-record-object-2026-11-07.md:123"
+    },
+    {
+      "text": "Indicates who reported the payment.",
+      "location": "raw/stripe-api-payment-attempt-record-object-2026-11-07.md:129"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 16–24 and 579–586",
+      "finding": "Routes Payment Records and Orchestration separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "Lines 14–53",
+      "finding": "Explains PaymentRecord versus attempt versus entry, reporting, navigation, and the boundary between reported and settlement state."
+    },
+    {
+      "path": "wiki/concepts/stripe-billing-third-party.md",
+      "scope": "Lines 16–41",
+      "finding": "Explains reporting against the same PaymentRecord, and separates attaching or recording from third-party settlement."
+    }
+  ],
+  "findings": [
+    "PaymentAttemptRecord distinguishes intended/initial requested amount and portions authorized to be guaranteed, canceled, failed, guaranteed or refunded. An authorization is not the guarantee amount.",
+    "The optional parent Payment Record ID and Connect application ID are separate from customer presence, payment method/processor details and reported_by self versus Stripe.",
+    "The fixture shows authorized amount with zero guaranteed. It does not show amount or reported_by fields listed in the attributes or prove schema absence or settlement."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Payment Records source covers the attempt hierarchy and sequence, but a reconciliation consumer still needs the distinct authorization/guarantee amounts and reporting actor fields. These definitions warrant an exact companion route linked from Payment Records, without repeating the API workflow.",
+  "proposed_routing": "Add the Payment Attempt Record object reference from Payment Records under Three-level history and Retrieve records, attempts and entries. Cross-route third-party Billing for reported payment workflow.",
+  "uncertainties": [
+    "No API revision, limits on amount combinations, timing, exact outcome transitions, or proof of settlement is established. The nested fields and fixtures are not full schema."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/payment-attempt-record/object describes the Payment Attempt Record and distinguishes intended collection, initial request, amounts authorized to be guaranteed, canceled, failed, already guaranteed and refunded (raw lines 63-90). It identifies a nullable creating Connect application and customer presence during checkout and defines live/test scope (raw lines 92-114). Its nullable parent payment_record, separate method and processor details, and reported_by=self or stripe describe linkage and provenance (raw lines 119-135). The live-labeled illustration has an authorized amount and zero guaranteed (raw lines 13-41), but does not prove an executed payment or guarantee and omits some listed attributes. The capture names no revision, mutation/error contract or actual settlement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment-attempt-record/object. The current Payment Records source already describes attempt identity and reporting sequence, and third-party Billing covers application context. The object fills a reconciliation gap with authorized versus guaranteed and other amount definitions (raw lines 71-90), and reporter versus parent/processor fields (raw lines 119-135). Index a dedicated object reference from that source, keeping child links as navigation (raw lines 71-89, raw line 125) and preserving sample scope (raw lines 9-61), nullable links and missing API revision and settlement evidence."
+  }
+}

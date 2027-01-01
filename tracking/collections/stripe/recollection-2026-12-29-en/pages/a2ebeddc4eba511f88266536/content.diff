@@ -1,0 +1,84 @@
+--- raw/stripe-connect-funds-segregation-2026-11-07.md
++++ raw/stripe-connect-funds-segregation-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Track funds that are designated for transfer to connected accounts.
+ 
+-Funds segregation lets you allocate funds from [separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md) to a holding state on your platform account before transferring them to connected accounts. Funds in this state don’t appear in your platform balance, and you can only transfer them to a connected account.
++Funds segregation lets you allocate funds from [separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md) to a holding state on your platform account before transferring them to connected accounts. Funds in this state don’t appear in your platform balance. You can transfer them to a connected account, collect application fees from them, or move them to your platform balance with a [Balance Transfer](https://docs.stripe.com/connect/funds-segregation.md#transfer-allocated-funds-to-your-platform-account-balance).
+ 
+ You can view the allocated balance from a specific payment, which lets you track the complete flow of those funds.
+ 
+@@ -13,7 +13,9 @@
+ - Stripe fees
+ - Other debits from your platform’s payments balance
+ 
+-#### Available in:
++Funds segregation is available in private preview. To request access, contact your Stripe representative or [Stripe sales](https://stripe.com/contact/sales).
++
++#### Available in
+ 
+ - BE
+ - CH
+@@ -44,7 +46,7 @@
+ - Don’t use the `automatic_payment_methods` parameter. Allocated funds can only be derived from payments made with Visa, Mastercard, Discover, American Express, and Swish payment methods.
+ - Don’t use the `on_behalf_of` parameter when creating the [PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md).
+ - You can’t use funds segregation with [overcapture](https://docs.stripe.com/payments/overcapture.md), [multicapture](https://docs.stripe.com/payments/multicapture.md), or [incremental authorization](https://docs.stripe.com/payments/incremental-authorization.md).
+-- You can’t use funds segregation with cross-border payouts to connected accounts under a [recipient service agreement](https://stripe.com/connect-account/legal/recipient). For those accounts, use [Global payouts](https://docs.stripe.com/global-payouts.md).
++- You can’t use funds segregation with *cross-border payouts* (Lets Connect platforms in certain regions transfer funds to a connected account in a different region using the account's local currency) to connected accounts under a [recipient service agreement](https://stripe.com/connect-account/legal/recipient). For those accounts, use [Global Payouts](https://docs.stripe.com/global-payouts.md).
+ 
+ ## Create payments with allocated funds
+ 
+@@ -57,11 +59,11 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; allocated_funds_preview=v1" \
++  -H "Stripe-Version: 2026-12-16.preview; allocated_funds_preview=v1" \
+   -d "allocated_funds[enabled]=true" \
+   -d amount=10000 \
+   -d currency=eur \
+-  -d payment_method=pm_xxxxxxxxx \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d transfer_group=ORDER100 \
+   -d confirm=true \
+   -d capture_method=automatic
+@@ -72,9 +74,9 @@
+ To see the balance of allocated funds from a specific payment, expand the `allocated_funds.balance` property of the charge:
+ 
+ ```curl
+-curl -G https://api.stripe.com/v1/payment_intents/{{PAYMENTINTENT_ID}} \
++curl -G https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; allocated_funds_preview=v1" \
++  -H "Stripe-Version: 2026-12-16.preview; allocated_funds_preview=v1" \
+   -d "expand[]=latest_charge.allocated_funds.balance"
+ ```
+ 
+@@ -106,7 +108,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; allocated_funds_preview=v1" \
++  -H "Stripe-Version: 2026-12-16.preview; allocated_funds_preview=v1" \
+   -d "destination={{Connected Account ID}}" \
+   -d "source_transaction={{Charge ID}}" \
+   -d amount=3800 \
+@@ -168,7 +170,7 @@
+ 
+ If you reverse a transfer of allocated funds that are involved in a dispute, they remain allocated regardless of the dispute’s outcome. You can’t recover dispute fees from them.
+ 
+-If the dispute is won, you can transfer the allocated funds back to your connected account. If the dispute is lost, then you can contact Stripe to request that we unallocate the funds and add them to your platform account balance.
++If the dispute is won, you can transfer the allocated funds back to your connected account. If the dispute is lost, you can use a [Balance Transfer](https://docs.stripe.com/connect/funds-segregation.md#transfer-allocated-funds-to-your-platform-account-balance) to move the allocated funds to your platform account balance, or contact Stripe to request that we unallocate them.
+ 
+ ## Transfer allocated funds to your platform account balance
+ 
+@@ -179,7 +181,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/balance_transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; allocated_funds_preview=v1" \
++  -H "Stripe-Version: 2026-12-16.preview; allocated_funds_preview=v1" \
+   -d amount=6000 \
+   -d currency=eur \
+   -d "destination_balance[type]=payments" \

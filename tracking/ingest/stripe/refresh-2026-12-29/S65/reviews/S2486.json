@@ -1,0 +1,937 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "8b752b2061e4f0930fe14065fa93ef5fe86f5150ab0e855abf2896043dc86a91",
+    "decision_checks": {
+      "baseline": "bf9103398bc66b452a14722f3a06678f6d058a3bf009632c49727f8e8e85f287",
+      "candidate": "040f75d49f7d773eaa9cc51f5bf0983b979af4fb6b50f477e7a6c3e6fbb26754",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Adds support for Wero, a pan-European payment method",
+          "Adds support for Wero, a pan European payment method"
+        ],
+        [
+          "adds-support-for-wero-a-pan-european-payment-method",
+          "adds support for wero a pan european payment method"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "adds support for wero, a pan-european payment method": [
+          [
+            55,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2486": {
+          "operation": "Adds support for Wero, a pan-European payment method",
+          "actor_conditions_exceptions_outcome": "The December 16, 2026 release note for `2026-12-16.endive`, captured December 29, documents how integrators can offer `wero` to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Customers pay through a banking app or by scanning a QR code. Integrators include `wero` in `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, or in `payment_method_types` when creating a payment link. Wero supports manual capture (lines 2, 9–19). To adopt this API version, upgrade the corresponding SDK or send `Stripe-Version: 2026-12-16.endive` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used (lines 97–104).",
+          "limitation_or_failure": "The December 16, 2026 `2026-12-16.endive` release note, captured December 29, limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Apply that customer-country limit when offering `wero` through Payment Intents, Checkout Sessions or payment links. The broader EU description does not establish eligibility throughout the EU or confirm that a particular Stripe account can accept Wero (lines 2, 9–11, 17–19, 101).",
+          "review": "Topic change. Line 36 gives `payment_method_types: ['wero']` as an unqualified Checkout instruction. The December 29 capture at lines 11 and 31 specifies `allowed_payment_method_types` for Checkout Session creation in `2026-12-16.endive`. Qualify the existing instruction by its earlier guide and add the release-specific field. Preserve the separate October preview entry and its historical customer limit. The new source and both standalone answers are independently grounded. Lines 9–19 support the integration actions, manual capture and five-country customer restriction. Lines 97–181 support the upgrade instructions and SDK-specific rollback window. The answers distinguish documented customer scope from account eligibility and preserve the release and capture dates. All five quotes match their locators. The canonical URL, dated attachment, reciprocal heading, chapter anchor and caption match the approved operation. The local checks reported no findings, and independent review found no material defect in the handoff."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-wero.md",
+          "line": 36,
+          "old": "**Checkout**: `payment_method_types: ['wero']`, `currency: 'eur'`, `mode: 'payment'` only. Listen for `checkout.session.completed`.",
+          "new": "**Checkout** — The [[source-stripe-wero-accept-payment|May 5 guide]] uses `payment_method_types: ['wero']`, `currency: 'eur'` and `mode: 'payment'` only. Listen for `checkout.session.completed`. The [[source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method#December 29, 2026 · Adds support for Wero, a pan-European payment method|`2026-12-16.endive` release notes]] specify `allowed_payment_method_types` for Checkout Session creation and `payment_method_types` for Payment Link creation.",
+          "evidence": {
+            "S2486": {
+              "9": "Adds `wero` as a payment method type across the Stripe API. [Wero](https://docs.stripe.com/payments/wero.md) is a bank-redirect payment method that lets customers in the EU complete payments through their banking app or by scanning a QR code.",
+              "11": "You can specify `wero` for [type](https://docs.stripe.com/api/payment_methods/create.md?api-version=2026-12-16.endive#create_payment_method-type) when you create a [PaymentMethod](https://docs.stripe.com/api/payment_methods/create.md?api-version=2026-12-16.endive). You can also include `wero` in [allowed_payment_method_types](https://docs.stripe.com/api/payment_intents/create.md?api-version=2026-12-16.endive#create_payment_intent-allowed_payment_method_types) when you create or update a [PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md?api-version=2026-12-16.endive), and in [allowed_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md?api-version=2026-12-16.endive#create_checkout_session-allowed_payment_method_types) when you create a [Checkout Session](https://docs.stripe.com/api/checkout/sessions/create.md?api-version=2026-12-16.endive). When creating a [payment link](https://docs.stripe.com/api/payment-link/create.md?api-version=2026-12-16.endive), include `wero` in [payment_method_types](https://docs.stripe.com/api/payment-link/create.md?api-version=2026-12-16.endive#create_payment_link-payment_method_types).",
+              "31": "| `wero` | Added | [Checkout.Session#create.allowed_payment_method_types](/api/checkout/sessions/create?api-version=2026-12-16.endive#create_checkout_session-allowed_payment_method_types), [Checkout.Session#create.excluded_payment_method_types](/api/checkout/sessions/create?api-version=2026-12-16.endive#create_checkout_session-excluded_payment_method_types), [PaymentIntent#create.excluded_payment_method_types](/api/payment_intents/create?api-version=2026-12-16.endive#create_payment_intent-excluded_payment_method_types), [PaymentIntent#update.excluded_payment_method_types](/api/payment_intents/update?api-version=2026-12-16.endive#update_payment_intent-excluded_payment_method_types), [PaymentIntent#confirm.excluded_payment_method_types](/api/payment_intents/confirm?api-version=2026-12-16.endive#confirm_payment_intent-excluded_payment_method_types), [PaymentIntent.excluded_payment_method_types](/api/payment_intents/object?api-version=2026-12-16.endive#payment_intent_object-excluded_payment_method_types), [ConfirmationToken.testHelpers#create.payment_method_data.type](/api/confirmation_tokens/test_create?api-version=2026-12-16.endive#test_create-payment_method_data-type), [PaymentIntent#create.payment_method_data.type](/api/payment_intents/create?api-version=2026-12-16.endive#create_payment_intent-payment_method_data-type), [PaymentIntent#update.payment_method_data.type](/api/payment_intents/update?api-version=2026-12-16.endive#update_payment_intent-payment_method_data-type), [PaymentIntent#confirm.payment_method_data.type](/api/payment_intents/confirm?api-version=2026-12-16.endive#confirm_payment_intent-payment_method_data-type), [ConfirmationToken.payment_method_preview.type](/api/confirmation_tokens/object?api-version=2026-12-16.endive#confirmation_token_object-payment_method_preview-type), [PaymentMethod.type](/api/payment_methods/object?api-version=2026-12-16.endive#payment_method_object-type), [Customer#list_payment_methods.type](/api/payment_methods/customer_list?api-version=2026-12-16.endive#list_customer_payment_methods-type), [PaymentMethod#list.type](/api/payment_methods/list?api-version=2026-12-16.endive#list_payment_methods-type), [PaymentMethod#create.type](/api/payment_methods/create?api-version=2026-12-16.endive#create_payment_method-type), [PaymentLink#create.payment_method_types](/api/payment-link/create?api-version=2026-12-16.endive#create_payment_link-payment_method_types), [PaymentLink#update.payment_method_types](/api/payment-link/update?api-version=2026-12-16.endive#update_payment_link-payment_method_types), [PaymentLink.payment_method_types](/api/payment-link/object?api-version=2026-12-16.endive#payment_link_object-payment_method_types) |"
+            }
+          }
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2486": "644b1c31e4c8a757adf2c4488ae29b07acff87ae7f348fb004f35662c8626c8e"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method.md": "fd03d8db996531523887995397ad129927cca34ebeefca31e355131e58960081",
+      "wiki/concepts/stripe-wero.md": "040f75d49f7d773eaa9cc51f5bf0983b979af4fb6b50f477e7a6c3e6fbb26754"
+    },
+    "changes": {
+      "wiki/concepts/stripe-wero.md": {
+        "before": "bf9103398bc66b452a14722f3a06678f6d058a3bf009632c49727f8e8e85f287",
+        "after": "040f75d49f7d773eaa9cc51f5bf0983b979af4fb6b50f477e7a6c3e6fbb26754",
+        "patch": "--- \n+++ \n@@ -31,11 +31,11 @@\n - **Elements**: Yes (ECE not supported)\n - **Onboarding.** Both guides describe Dashboard enablement. May invites contact via an interest form and November omits the invitation. The separate November cross-method overview lists public preview.\n \n ## Integration\n \n-**Checkout**: `payment_method_types: ['wero']`, `currency: 'eur'`, `mode: 'payment'` only. Listen for `checkout.session.completed`.\n+**Checkout** — The [[source-stripe-wero-accept-payment|May 5 guide]] uses `payment_method_types: ['wero']`, `currency: 'eur'` and `mode: 'payment'` only. Listen for `checkout.session.completed`. The [[source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method#December 29, 2026 · Adds support for Wero, a pan-European payment method|`2026-12-16.endive` release notes]] specify `allowed_payment_method_types` for Checkout Session creation and `payment_method_types` for Payment Link creation.\n \n **Elements**: `stripe.confirmPayment()` with Payment Element + `return_url`.\n \n **Direct API**: `stripe.confirmWeroPayment(clientSecret, { payment_method: { billing_details: { name, email } }, return_url })` → redirect to Wero auth page.\n \n@@ -50,8 +50,10 @@\n - [[source-stripe-wero]] — primary source: payment flow, properties, business countries, refunds, limits, product support\n - [[source-stripe-wero-accept-payment]] — May 2026 Checkout, web Elements and Direct API guide with return-path and retry details. The November 2026 selector links six implementation routes.\n \n ## December 2026 documentation\n \n+- [[source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method#December 29, 2026 · Adds support for Wero, a pan-European payment method|Adds support for Wero, a pan-European payment method]] — Stripe `2026-12-16.endive` release note on Wero bank-redirect integration, manual capture, five customer countries and API upgrades\n+\n - [[source-stripe-changelog-endive-2026-10-28-wero-bank-redirect-payment-method-support#December 29, 2026 · Adds support for the Wero bank redirect payment method|Adds support for the Wero bank redirect payment method]] — Stripe `2026-10-28.preview` release note on accepting Wero bank redirects, the three-country customer limit and API upgrade steps\n \n - [[source-stripe-wero#December 29, 2026 · Wero payments|Wero payments]] — December 2026 standalone Wero guide for B2C payments in preview account markets, EUR limits, app authorization, refunds and bank-dependent disputes"
+      }
+    },
+    "evidence": {
+      "S2486": "11e390beecef161e8ade79d3bbd198eb5d12e0c7f6b2be790d91469ef53cb8f9"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "f37d7bd2f866a0bb50b5dbfa9d55cb056d679131851568528609aebd6eecfbc9",
+    "checksum": "6d3c60d7801031b58cefb9487f39143b18558ebea085e45803a6ec380f6d4711",
+    "packet": "8b752b2061e4f0930fe14065fa93ef5fe86f5150ab0e855abf2896043dc86a91",
+    "index": "1e34c75b557ec067f3a43f725f86556e2bd255900cbe9bae9e2e7d52065246e5",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 45,
+    "owners": [
+      "S2486"
+    ],
+    "start": 1927455.764043916,
+    "ready": 1927455.849002458
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The Checkout repair correctly scopes the earlier payment_method_types example to the May guide and distinguishes the December release’s allowed_payment_method_types for Checkout Session creation from payment_method_types for Payment Link creation (S2486, lines 11 and 31). The dated caption and chapter accurately cover manual capture, the five-country customer restriction and version-specific upgrades. The topic preserves the October preview’s historical three-country limit, distinguishes customer eligibility from Stripe account preview markets, and keeps the separate iDEAL/Wero workflow clear. The reciprocal link resolves to the exact approved chapter. No material contradiction or navigation error remains.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2027-01-01T08:24:56+00:00",
+    "job": "S2486",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8920630fb40b98b2228047c9405c3f14cf12a5e89eec1f7dc3d3510de6032aa2",
+    "deadline": 165,
+    "bytes": 87408,
+    "thread_sha256": "02f256e263a0ca0d844a25a8ec0dff57b8d7eee62f4784a953e0235495666330",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29567,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 145,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:25:05+00:00",
+    "elapsed": 9.40911754197441,
+    "answer": "53f8d2e9fce44e6b76f5f030e6334eddafae3dc596979cf719c4a5baa9b6a215"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:24:56+00:00",
+    "job": "S2486",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8920630fb40b98b2228047c9405c3f14cf12a5e89eec1f7dc3d3510de6032aa2",
+    "deadline": 165,
+    "bytes": 87408,
+    "thread_sha256": "02f256e263a0ca0d844a25a8ec0dff57b8d7eee62f4784a953e0235495666330",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29567,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 145,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:25:05+00:00",
+    "elapsed": 9.40911754197441,
+    "answer": "53f8d2e9fce44e6b76f5f030e6334eddafae3dc596979cf719c4a5baa9b6a215"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "8b752b2061e4f0930fe14065fa93ef5fe86f5150ab0e855abf2896043dc86a91",
+    "outputs": {
+      "wiki/sources/source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method.md": "fd03d8db996531523887995397ad129927cca34ebeefca31e355131e58960081",
+      "wiki/concepts/stripe-wero.md": "040f75d49f7d773eaa9cc51f5bf0983b979af4fb6b50f477e7a6c3e6fbb26754"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The Checkout repair correctly scopes the earlier payment_method_types example to the May guide and distinguishes the December release’s allowed_payment_method_types for Checkout Session creation from payment_method_types for Payment Link creation (S2486, lines 11 and 31). The dated caption and chapter accurately cover manual capture, the five-country customer restriction and version-specific upgrades. The topic preserves the October preview’s historical three-country limit, distinguishes customer eligibility from Stripe account preview markets, and keeps the separate iDEAL/Wero workflow clear. The reciprocal link resolves to the exact approved chapter. No material contradiction or navigation error remains.",
+      "required_changes": []
+    }
+  },
+  "merge/rechecked-after-expansion.json": {
+    "packet": "8b752b2061e4f0930fe14065fa93ef5fe86f5150ab0e855abf2896043dc86a91",
+    "topic_inputs": "7a587c7b31af4d19a3bd2160742231fffb7cbf338aac786bc1f117f6fad6c143",
+    "sources": {
+      "S2486": "644b1c31e4c8a757adf2c4488ae29b07acff87ae7f348fb004f35662c8626c8e"
+    },
+    "audits": {
+      "S2486": "afeb8890f663eedb4f8b863535ea22f0b9f0039293c47437dc8b6bc223910604"
+    },
+    "time": 1928097.709887958
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "Both answers and the dated chapter accurately reflect the pinned release note. All five quotes match their locations. The reciprocal link under December 2026 documentation resolves to the correct chapter and distinguishes this release from the October preview. No additional durable concept change is required.",
+    "checks": [
+      "Pass. Lines 9–19 establish the integration methods, operation-specific fields, customer countries and manual capture support. Lines 97–104 establish the API version and upgrade conditions. Lines 108–181 support the chapter’s SDK-specific rollback qualification.",
+      "Pass. Lines 9 and 17–19 establish that the five-country customer restriction governs the broader EU description. The answer correctly applies that restriction without inferring account eligibility or live availability. Lines 2 and 101 establish the capture date and API version."
+    ],
+    "changes": []
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2027-01-01T08:30:10+00:00",
+    "job": "S2486",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "33ce1e700df5874d5895b03e32e288fd7effd93630a922577933aac51aa5fda0",
+    "deadline": 165,
+    "bytes": 73066,
+    "thread_sha256": "5ac96dcb34ff30142aa6a8ccf399efd122661ea189a799c1061d2049f531e986",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25986,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 171,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:30:21+00:00",
+    "elapsed": 10.85575387510471,
+    "answer": "8fb0e216e11463b708a1af5789c0ce50d9b85af1bc4e0ac31e663aa622009266"
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2027-01-01T08:30:10+00:00",
+    "job": "S2486",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "33ce1e700df5874d5895b03e32e288fd7effd93630a922577933aac51aa5fda0",
+    "deadline": 165,
+    "bytes": 73066,
+    "thread_sha256": "5ac96dcb34ff30142aa6a8ccf399efd122661ea189a799c1061d2049f531e986",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25986,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 171,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:30:21+00:00",
+    "elapsed": 10.85575387510471,
+    "answer": "8fb0e216e11463b708a1af5789c0ce50d9b85af1bc4e0ac31e663aa622009266"
+  },
+  "route-audit/1/route.json": {
+    "catalog": "wiki/stripe-index.md",
+    "concept": "wiki/concepts/stripe-wero.md",
+    "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method#December 29, 2026 · Adds support for Wero, a pan-European payment method|Adds support for Wero, a pan-European payment method]] — Stripe `2026-12-16.endive` release note on Wero bank-redirect integration, manual capture, five customer countries and API upgrades",
+    "destination": "wiki/sources/source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method.md",
+    "chapter": "## December 29, 2026 · Adds support for Wero, a pan-European payment method\n\nStripe’s `2026-12-16.endive` release adds `wero` for bank-redirect payments through Payment Intents, Checkout Sessions and payment links. The release note documents manual capture and limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands.\n\n- Set `type` to `wero` when creating a `PaymentMethod`. The release note specifies `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, and `payment_method_types` when creating a payment link.\n- Check the current API version in Workbench. Upgrade to the corresponding SDK or, without an SDK, send `Stripe-Version: 2026-12-16.endive` with API requests. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions also direct readers to perform the upgrade in Workbench and give a 72-hour rollback window.\n\nEvidence — [[raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29|Adds support for Wero, a pan-European payment method, December 29]] · What’s new, lines 9–13. Impact, lines 17–19. Changes → REST API, lines 23–31. Upgrade → REST API, lines 97–104, and language-specific SDK instructions, lines 108–181.\n",
+    "questions": [
+      "For “Adds support for Wero, a pan-European payment method”, which action or information is documented, who can use it and under what conditions?",
+      "What is a consequential limit or exception in “Adds support for Wero, a pan-European payment method” and how should the reader handle it? If none is documented, state a practical prerequisite or boundary."
+    ],
+    "answers": [
+      "The December 16, 2026 release note for `2026-12-16.endive`, captured December 29, documents how integrators can offer `wero` to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Customers pay through a banking app or by scanning a QR code. Integrators include `wero` in `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, or in `payment_method_types` when creating a payment link. Wero supports manual capture (lines 2, 9–19). To adopt this API version, upgrade the corresponding SDK or send `Stripe-Version: 2026-12-16.endive` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used (lines 97–104).",
+      "The December 16, 2026 `2026-12-16.endive` release note, captured December 29, limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Apply that customer-country limit when offering `wero` through Payment Intents, Checkout Sessions or payment links. The broader EU description does not establish eligibility throughout the EU or confirm that a particular Stripe account can accept Wero (lines 2, 9–11, 17–19, 101)."
+    ],
+    "quotes": [
+      {
+        "text": "Adds `wero` as a payment method type across the Stripe API.",
+        "location": "L9"
+      },
+      {
+        "text": "Wero supports [manual capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md).",
+        "location": "L13"
+      },
+      {
+        "text": "To offer Wero bank-redirect payments to your customers, pass `wero` as a payment method type in your existing Payment Intents API, Checkout Sessions, or payment links integration.",
+        "location": "L17"
+      },
+      {
+        "text": "Wero is available only to customers in Belgium, France, Germany, Luxembourg, and the Netherlands.",
+        "location": "L19"
+      },
+      {
+        "text": "`Stripe-Version: 2026-12-16.endive`",
+        "location": "L101"
+      }
+    ]
+  },
+  "route-audit/1/scope.json": {
+    "approved": "644b1c31e4c8a757adf2c4488ae29b07acff87ae7f348fb004f35662c8626c8e",
+    "route": "3abb4ced0fa09094b1e18ad0817f112b7579bc6ab4c7f4eebf5fd64f0ea7bf85",
+    "companion": null,
+    "prompt": "33ce1e700df5874d5895b03e32e288fd7effd93630a922577933aac51aa5fda0",
+    "expanded": "0f8a66694e37b65c2d566a6e616b10e09ddcf587cc82e449f755e99b2f259bc0"
+  },
+  "route-audit/approved.json": {
+    "approval": "644b1c31e4c8a757adf2c4488ae29b07acff87ae7f348fb004f35662c8626c8e",
+    "route": "3abb4ced0fa09094b1e18ad0817f112b7579bc6ab4c7f4eebf5fd64f0ea7bf85",
+    "result": {
+      "verdict": "pass",
+      "reason": "Both answers and the dated chapter accurately reflect the pinned release note. All five quotes match their locations. The reciprocal link under December 2026 documentation resolves to the correct chapter and distinguishes this release from the October preview. No additional durable concept change is required.",
+      "checks": [
+        "Pass. Lines 9–19 establish the integration methods, operation-specific fields, customer countries and manual capture support. Lines 97–104 establish the API version and upgrade conditions. Lines 108–181 support the chapter’s SDK-specific rollback qualification.",
+        "Pass. Lines 9 and 17–19 establish that the five-country customer restriction governs the broader EU description. The answer correctly applies that restriction without inferring account eligibility or live availability. Lines 2 and 101 establish the capture date and API version."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/1/chapter-preflight.json": {
+    "title": "December 29, 2026 · Adds support for Wero, a pan-European payment method",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "9fa02ca5dcea2f6a3534f111d55a3836993e075f7602bedd4f98bd8460c40895",
+    "at": "2027-01-01T08:15:51+00:00"
+  },
+  "source/1/checks.json": {
+    "job": "S2486",
+    "stage": "source",
+    "raw_sha256": "6c0162c42e1ac157842372c09668224f53e72541ce2eecd66e0ccd8837dafb83",
+    "result_sha256": "d8722095e6a4d57f408ffb4a8b733a0400b924ac17cd26e0614c0bb5d3e60c1c",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2486",
+    "receipt": "32284d595d1ab9271fe4573421cdf62728d245a6be5857cba425ce76afc4cfff",
+    "cues": "d7e03b42e52d01a439b45cc51e0ecf05c2ace6e2358d3b0641ae33928fdf68c9",
+    "findings": [],
+    "seconds": 0.0022002910263836384
+  },
+  "source/1/handoff.json": {
+    "ready": 1926932.992221125,
+    "suffix": "bffffe0a602948c48a3295dcd3b4a3a8e2a740032293e4581626f423fa25ac93",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "32284d595d1ab9271fe4573421cdf62728d245a6be5857cba425ce76afc4cfff",
+    "input": "7da6a9c72758c9a41d144c07e6b6b9639c7c52453d55cc8ced0ab5ffa49c4d7d"
+  },
+  "source/1/identity-accepted.json": {
+    "approval": "644b1c31e4c8a757adf2c4488ae29b07acff87ae7f348fb004f35662c8626c8e",
+    "version": "21997b60e2f33bf1ff8558d4a41ae143abfb3c4b743f2cef0514894c7645f2a1",
+    "chapter": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "url": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "at": "2027-01-01T08:16:24+00:00"
+  },
+  "source/1/identity-final.json": {
+    "at": "2027-01-01T08:16:24+00:00",
+    "time": 1926944.545603541,
+    "seconds": 0.025155500043183565,
+    "owner": "wiki/sources/source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method.md",
+    "version": "21997b60e2f33bf1ff8558d4a41ae143abfb3c4b743f2cef0514894c7645f2a1",
+    "url": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "chapter": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "7da6a9c72758c9a41d144c07e6b6b9639c7c52453d55cc8ced0ab5ffa49c4d7d",
+    "candidate": "fd03d8db996531523887995397ad129927cca34ebeefca31e355131e58960081",
+    "predecessor": null
+  },
+  "source/1/identity-review.json": {
+    "at": "2027-01-01T08:16:13+00:00",
+    "time": 1926932.986287166,
+    "seconds": 0.025806792080402374,
+    "owner": "wiki/sources/source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method.md",
+    "version": "21997b60e2f33bf1ff8558d4a41ae143abfb3c4b743f2cef0514894c7645f2a1",
+    "url": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "chapter": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "7da6a9c72758c9a41d144c07e6b6b9639c7c52453d55cc8ced0ab5ffa49c4d7d",
+    "candidate": "fd03d8db996531523887995397ad129927cca34ebeefca31e355131e58960081",
+    "predecessor": null
+  },
+  "source/1/identity-worker.json": {
+    "at": "2027-01-01T08:15:52+00:00",
+    "time": 1926911.5668965,
+    "seconds": 0.021104041952639818,
+    "owner": "wiki/sources/source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method.md",
+    "version": "21997b60e2f33bf1ff8558d4a41ae143abfb3c4b743f2cef0514894c7645f2a1",
+    "url": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "chapter": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "prior": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "7da6a9c72758c9a41d144c07e6b6b9639c7c52453d55cc8ced0ab5ffa49c4d7d",
+    "candidate": null,
+    "predecessor": null
+  },
+  "source/1/input.json": {
+    "job_id": "S2486",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method.md",
+    "canonical_url": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "raw_path": "raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29.md",
+    "raw_sha256": "6c0162c42e1ac157842372c09668224f53e72541ce2eecd66e0ccd8837dafb83",
+    "concept": "stripe-wero",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "bf9103398bc66b452a14722f3a06678f6d058a3bf009632c49727f8e8e85f287"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "331327b7cecc32dd88845cd36fc67b3f12e82f397a292ea2988b3981cdf9928a",
+      "worker": "3c499ea9064ae6c93c9d77cae629d403aeb8244aeec92746af9e53563a6f34c5",
+      "reviewer": "857f27bf7dd98b688d6552c43b9fcacc265e76ccecab479b3fa0bde1f1c04ddd",
+      "time": 1926911.571316833,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "331327b7cecc32dd88845cd36fc67b3f12e82f397a292ea2988b3981cdf9928a",
+      "worker": "3c499ea9064ae6c93c9d77cae629d403aeb8244aeec92746af9e53563a6f34c5",
+      "reviewer": "857f27bf7dd98b688d6552c43b9fcacc265e76ccecab479b3fa0bde1f1c04ddd",
+      "time": 1926932.958753791,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "331327b7cecc32dd88845cd36fc67b3f12e82f397a292ea2988b3981cdf9928a",
+      "worker": "3c499ea9064ae6c93c9d77cae629d403aeb8244aeec92746af9e53563a6f34c5",
+      "reviewer": "99b76712751d300b6de9bd40a6ef5849ab7710766c73f0240f6a0af23521f81c",
+      "time": 1926932.998291458,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "331327b7cecc32dd88845cd36fc67b3f12e82f397a292ea2988b3981cdf9928a",
+      "worker": "3c499ea9064ae6c93c9d77cae629d403aeb8244aeec92746af9e53563a6f34c5",
+      "reviewer": "99b76712751d300b6de9bd40a6ef5849ab7710766c73f0240f6a0af23521f81c",
+      "time": 1926944.519594625,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S2486",
+      "target": "wiki/concepts/stripe-wero.md",
+      "version": "bf9103398bc66b452a14722f3a06678f6d058a3bf009632c49727f8e8e85f287",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.004217582987621427
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2486",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Adds support for Wero, a pan-European payment method\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-wero]\ncanonical_url: \"https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method\"\nraw_files:\n  - \"stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29.md\"\n---\n\n## December 29, 2026 · Adds support for Wero, a pan-European payment method\n\nStripe’s `2026-12-16.endive` release adds `wero` for bank-redirect payments through Payment Intents, Checkout Sessions and payment links. The release note documents manual capture and limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands.\n\n- Set `type` to `wero` when creating a `PaymentMethod`. The release note specifies `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, and `payment_method_types` when creating a payment link.\n- Check the current API version in Workbench. Upgrade to the corresponding SDK or, without an SDK, send `Stripe-Version: 2026-12-16.endive` with API requests. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions also direct readers to perform the upgrade in Workbench and give a 72-hour rollback window.\n\nEvidence — [[raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29|Adds support for Wero, a pan-European payment method, December 29]] · What’s new, lines 9–13. Impact, lines 17–19. Changes → REST API, lines 23–31. Upgrade → REST API, lines 97–104, and language-specific SDK instructions, lines 108–181.\n\n## Related\n\n[[stripe]] · [[stripe-wero]]\n\n## Raw Sources\n\n- [[raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29|December 29, 2026 · Adds support for Wero, a pan-European payment method]]\n\n",
+    "quotes": [
+      {
+        "text": "Adds `wero` as a payment method type across the Stripe API.",
+        "location": "L9"
+      },
+      {
+        "text": "Wero supports [manual capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md).",
+        "location": "L13"
+      },
+      {
+        "text": "To offer Wero bank-redirect payments to your customers, pass `wero` as a payment method type in your existing Payment Intents API, Checkout Sessions, or payment links integration.",
+        "location": "L17"
+      },
+      {
+        "text": "Wero is available only to customers in Belgium, France, Germany, Luxembourg, and the Netherlands.",
+        "location": "L19"
+      },
+      {
+        "text": "`Stripe-Version: 2026-12-16.endive`",
+        "location": "L101"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2486-route",
+          "target_path": "wiki/concepts/stripe-wero.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method#December 29, 2026 · Adds support for Wero, a pan-European payment method|Adds support for Wero, a pan-European payment method]] — Stripe `2026-12-16.endive` release note on Wero bank-redirect integration, manual capture, five customer countries and API upgrades",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29.md",
+    "raw_sha256": "6c0162c42e1ac157842372c09668224f53e72541ce2eecd66e0ccd8837dafb83",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2486",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Line 36 gives `payment_method_types: ['wero']` as an unqualified Checkout instruction. The December 29 capture at lines 11 and 31 specifies `allowed_payment_method_types` for Checkout Session creation in `2026-12-16.endive`. Qualify the existing instruction by its earlier guide and add the release-specific field. Preserve the separate October preview entry and its historical customer limit. The new source and both standalone answers are independently grounded. Lines 9–19 support the integration actions, manual capture and five-country customer restriction. Lines 97–181 support the upgrade instructions and SDK-specific rollback window. The answers distinguish documented customer scope from account eligibility and preserve the release and capture dates. All five quotes match their locators. The canonical URL, dated attachment, reciprocal heading, chapter anchor and caption match the approved operation. The local checks reported no findings, and independent review found no material defect in the handoff.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2486-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2027-01-01T08:16:13+00:00",
+    "job": "S2486",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "99b76712751d300b6de9bd40a6ef5849ab7710766c73f0240f6a0af23521f81c",
+    "deadline": 165,
+    "bytes": 81100,
+    "thread_sha256": "4f78dc2ffa1c5342a733123a85e2d560b763b21ff0c0818c956a88184fc7bffc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28052,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 268,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:16:24+00:00",
+    "elapsed": 11.509699540911242,
+    "answer": "00ec193c698df63622053a1d9e8edae61f0990c2c1e2a289e92fefd1bbfdf72d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:16:13+00:00",
+    "job": "S2486",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "99b76712751d300b6de9bd40a6ef5849ab7710766c73f0240f6a0af23521f81c",
+    "deadline": 165,
+    "bytes": 81100,
+    "thread_sha256": "4f78dc2ffa1c5342a733123a85e2d560b763b21ff0c0818c956a88184fc7bffc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28052,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 268,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:16:24+00:00",
+    "elapsed": 11.509699540911242,
+    "answer": "00ec193c698df63622053a1d9e8edae61f0990c2c1e2a289e92fefd1bbfdf72d"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2486",
+    "attempt": 1,
+    "at": "2027-01-01T08:16:24+00:00",
+    "topic": "wiki/concepts/stripe-wero.md",
+    "comparison": "62f0f78ebad9e3870333f12cb148fc83e77ba558bb098f5e89a7af94b3498d59",
+    "review": "00ec193c698df63622053a1d9e8edae61f0990c2c1e2a289e92fefd1bbfdf72d",
+    "reason": "Topic change. Line 36 gives `payment_method_types: ['wero']` as an unqualified Checkout instruction. The December 29 capture at lines 11 and 31 specifies `allowed_payment_method_types` for Checkout Session creation in `2026-12-16.endive`. Qualify the existing instruction by its earlier guide and add the release-specific field. Preserve the separate October preview entry and its historical customer limit. The new source and both standalone answers are independently grounded. Lines 9–19 support the integration actions, manual capture and five-country customer restriction. Lines 97–181 support the upgrade instructions and SDK-specific rollback window. The answers distinguish documented customer scope from account eligibility and preserve the release and capture dates. All five quotes match their locators. The canonical URL, dated attachment, reciprocal heading, chapter anchor and caption match the approved operation. The local checks reported no findings, and independent review found no material defect in the handoff.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Adds `wero` as a payment method type across the Stripe API."
+      },
+      {
+        "line": 13,
+        "text": "Wero supports [manual capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md)."
+      },
+      {
+        "line": 17,
+        "text": "To offer Wero bank-redirect payments to your customers, pass `wero` as a payment method type in your existing Payment Intents API, Checkout Sessions, or payment links integration."
+      },
+      {
+        "line": 19,
+        "text": "Wero is available only to customers in Belgium, France, Germany, Luxembourg, and the Netherlands."
+      },
+      {
+        "line": 101,
+        "text": "`Stripe-Version: 2026-12-16.endive`"
+      }
+    ],
+    "summary": "Stripe’s `2026-12-16.endive` release adds `wero` for bank-redirect payments through Payment Intents, Checkout Sessions and payment links. The release note documents manual capture and limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands.",
+    "details": "- Set `type` to `wero` when creating a `PaymentMethod`. The release note specifies `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, and `payment_method_types` when creating a payment link.\n- Check the current API version in Workbench. Upgrade to the corresponding SDK or, without an SDK, send `Stripe-Version: 2026-12-16.endive` with API requests. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions also direct readers to perform the upgrade in Workbench and give a 72-hour rollback window.",
+    "change": "",
+    "locator": "What’s new, lines 9–13. Impact, lines 17–19. Changes → REST API, lines 23–31. Upgrade → REST API, lines 97–104, and language-specific SDK instructions, lines 108–181.",
+    "caption": "Stripe `2026-12-16.endive` release note on Wero bank-redirect integration, manual capture, five customer countries and API upgrades",
+    "definition": "",
+    "answers": [
+      "The December 16, 2026 release note for `2026-12-16.endive`, captured December 29, documents how integrators can offer `wero` to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Customers pay through a banking app or by scanning a QR code. Integrators include `wero` in `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, or in `payment_method_types` when creating a payment link. Wero supports manual capture (lines 2, 9–19). To adopt this API version, upgrade the corresponding SDK or send `Stripe-Version: 2026-12-16.endive` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used (lines 97–104).",
+      "The December 16, 2026 `2026-12-16.endive` release note, captured December 29, limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Apply that customer-country limit when offering `wero` through Payment Intents, Checkout Sessions or payment links. The broader EU description does not establish eligibility throughout the EU or confirm that a particular Stripe account can accept Wero (lines 2, 9–11, 17–19, 101)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2027-01-01T08:15:52+00:00",
+    "job": "S2486",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3c499ea9064ae6c93c9d77cae629d403aeb8244aeec92746af9e53563a6f34c5",
+    "deadline": 165,
+    "bytes": 73587,
+    "thread_sha256": "d413fdb6f22893bf2f0be1d2ef55a2b173fbd10244a2c441ba601d28d35ba93a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26062,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 724,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:16:13+00:00",
+    "elapsed": 21.371392459142953,
+    "answer": "137fced65aaef3fe61eb00531aea8a55e0b9e3c2b99924a1c211e9276e9dbef8"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2027-01-01T08:15:52+00:00",
+    "job": "S2486",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3c499ea9064ae6c93c9d77cae629d403aeb8244aeec92746af9e53563a6f34c5",
+    "deadline": 165,
+    "bytes": 73587,
+    "thread_sha256": "d413fdb6f22893bf2f0be1d2ef55a2b173fbd10244a2c441ba601d28d35ba93a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26062,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 724,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:16:13+00:00",
+    "elapsed": 21.371392459142953,
+    "answer": "137fced65aaef3fe61eb00531aea8a55e0b9e3c2b99924a1c211e9276e9dbef8"
+  },
+  "source/approved.json": {
+    "job": "S2486",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2486",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Adds support for Wero, a pan-European payment method\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-wero]\ncanonical_url: \"https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method\"\nraw_files:\n  - \"stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29.md\"\n---\n\n## December 29, 2026 · Adds support for Wero, a pan-European payment method\n\nStripe’s `2026-12-16.endive` release adds `wero` for bank-redirect payments through Payment Intents, Checkout Sessions and payment links. The release note documents manual capture and limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands.\n\n- Set `type` to `wero` when creating a `PaymentMethod`. The release note specifies `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, and `payment_method_types` when creating a payment link.\n- Check the current API version in Workbench. Upgrade to the corresponding SDK or, without an SDK, send `Stripe-Version: 2026-12-16.endive` with API requests. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions also direct readers to perform the upgrade in Workbench and give a 72-hour rollback window.\n\nEvidence — [[raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29|Adds support for Wero, a pan-European payment method, December 29]] · What’s new, lines 9–13. Impact, lines 17–19. Changes → REST API, lines 23–31. Upgrade → REST API, lines 97–104, and language-specific SDK instructions, lines 108–181.\n\n## Related\n\n[[stripe]] · [[stripe-wero]]\n\n## Raw Sources\n\n- [[raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29|December 29, 2026 · Adds support for Wero, a pan-European payment method]]\n\n",
+      "quotes": [
+        {
+          "text": "Adds `wero` as a payment method type across the Stripe API.",
+          "location": "L9"
+        },
+        {
+          "text": "Wero supports [manual capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md).",
+          "location": "L13"
+        },
+        {
+          "text": "To offer Wero bank-redirect payments to your customers, pass `wero` as a payment method type in your existing Payment Intents API, Checkout Sessions, or payment links integration.",
+          "location": "L17"
+        },
+        {
+          "text": "Wero is available only to customers in Belgium, France, Germany, Luxembourg, and the Netherlands.",
+          "location": "L19"
+        },
+        {
+          "text": "`Stripe-Version: 2026-12-16.endive`",
+          "location": "L101"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2486-route",
+            "target_path": "wiki/concepts/stripe-wero.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method#December 29, 2026 · Adds support for Wero, a pan-European payment method|Adds support for Wero, a pan-European payment method]] — Stripe `2026-12-16.endive` release note on Wero bank-redirect integration, manual capture, five customer countries and API upgrades",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29.md",
+      "raw_sha256": "6c0162c42e1ac157842372c09668224f53e72541ce2eecd66e0ccd8837dafb83",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Adds `wero` as a payment method type across the Stripe API."
+        },
+        {
+          "line": 13,
+          "text": "Wero supports [manual capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md)."
+        },
+        {
+          "line": 17,
+          "text": "To offer Wero bank-redirect payments to your customers, pass `wero` as a payment method type in your existing Payment Intents API, Checkout Sessions, or payment links integration."
+        },
+        {
+          "line": 19,
+          "text": "Wero is available only to customers in Belgium, France, Germany, Luxembourg, and the Netherlands."
+        },
+        {
+          "line": 101,
+          "text": "`Stripe-Version: 2026-12-16.endive`"
+        }
+      ],
+      "summary": "Stripe’s `2026-12-16.endive` release adds `wero` for bank-redirect payments through Payment Intents, Checkout Sessions and payment links. The release note documents manual capture and limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands.",
+      "details": "- Set `type` to `wero` when creating a `PaymentMethod`. The release note specifies `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, and `payment_method_types` when creating a payment link.\n- Check the current API version in Workbench. Upgrade to the corresponding SDK or, without an SDK, send `Stripe-Version: 2026-12-16.endive` with API requests. Upgrade webhook endpoint versions and test the integration, including Connect if used.\n- The language-specific SDK instructions also direct readers to perform the upgrade in Workbench and give a 72-hour rollback window.",
+      "change": "",
+      "locator": "What’s new, lines 9–13. Impact, lines 17–19. Changes → REST API, lines 23–31. Upgrade → REST API, lines 97–104, and language-specific SDK instructions, lines 108–181.",
+      "caption": "Stripe `2026-12-16.endive` release note on Wero bank-redirect integration, manual capture, five customer countries and API upgrades",
+      "definition": "",
+      "answers": [
+        "The December 16, 2026 release note for `2026-12-16.endive`, captured December 29, documents how integrators can offer `wero` to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Customers pay through a banking app or by scanning a QR code. Integrators include `wero` in `allowed_payment_method_types` when creating or updating a `PaymentIntent` or creating a Checkout Session, or in `payment_method_types` when creating a payment link. Wero supports manual capture (lines 2, 9–19). To adopt this API version, upgrade the corresponding SDK or send `Stripe-Version: 2026-12-16.endive` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used (lines 97–104).",
+        "The December 16, 2026 `2026-12-16.endive` release note, captured December 29, limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Apply that customer-country limit when offering `wero` through Payment Intents, Checkout Sessions or payment links. The broader EU description does not establish eligibility throughout the EU or confirm that a particular Stripe account can accept Wero (lines 2, 9–11, 17–19, 101)."
+      ]
+    },
+    "review": {
+      "job_id": "S2486",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Line 36 gives `payment_method_types: ['wero']` as an unqualified Checkout instruction. The December 29 capture at lines 11 and 31 specifies `allowed_payment_method_types` for Checkout Session creation in `2026-12-16.endive`. Qualify the existing instruction by its earlier guide and add the release-specific field. Preserve the separate October preview entry and its historical customer limit. The new source and both standalone answers are independently grounded. Lines 9–19 support the integration actions, manual capture and five-country customer restriction. Lines 97–181 support the upgrade instructions and SDK-specific rollback window. The answers distinguish documented customer scope from account eligibility and preserve the release and capture dates. All five quotes match their locators. The canonical URL, dated attachment, reciprocal heading, chapter anchor and caption match the approved operation. The local checks reported no findings, and independent review found no material defect in the handoff.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2486-route"
+      ]
+    },
+    "review_sha256": "00ec193c698df63622053a1d9e8edae61f0990c2c1e2a289e92fefd1bbfdf72d",
+    "worker_sha256": "137fced65aaef3fe61eb00531aea8a55e0b9e3c2b99924a1c211e9276e9dbef8",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S2486",
+      "stage": "classification",
+      "raw_sha256": "6c0162c42e1ac157842372c09668224f53e72541ce2eecd66e0ccd8837dafb83",
+      "result_sha256": "6588cfd4cfe1f44206f9028f88495567f47913b957641fa37cbea5b375bffef1",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S2486",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "new",
+    "category": "Release notes",
+    "section": "changelog",
+    "title": "Adds support for Wero, a pan-European payment method",
+    "reason": "Dated release note with an integration, availability, lifecycle or migration decision. Preserve its version and preview scope.",
+    "source_match": "New catalog URL",
+    "review_step": "Check existing coverage and new URL scope.",
+    "canonical_url": "https://docs.stripe.com/changelog/endive/2026-12-16/adds-support-for-wero-a-pan-european-payment-method",
+    "raw_path": "raw/stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method-2026-12-29.md",
+    "current_line": "5",
+    "prior_raw": "",
+    "prior_line": "",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "new",
+    "screen": "new",
+    "raw_sha256": "6c0162c42e1ac157842372c09668224f53e72541ce2eecd66e0ccd8837dafb83",
+    "prior_sha256": "",
+    "diff_sha256": "",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "a45365f05b876f930129531556d3450f65a2a43ea0991e3e95027bbc1357526e",
+    "job_id": "S2486",
+    "source_target": "wiki/sources/source-stripe-changelog-endive-2026-12-16-adds-support-for-wero-a-pan-european-payment-method.md",
+    "concept": "stripe-wero",
+    "concept_path": "wiki/concepts/stripe-wero.md",
+    "questions": [
+      "For “Adds support for Wero, a pan-European payment method”, which action or information is documented, who can use it and under what conditions?",
+      "What is a consequential limit or exception in “Adds support for Wero, a pan-European payment method” and how should the reader handle it? If none is documented, state a practical prerequisite or boundary."
+    ],
+    "queue_position": 11,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December 16, 2026 Endive release warrants a separate source for its version-specific Wero integration fields and upgrade instructions. The proposed December 2026 documentation heading in wiki/concepts/stripe-wero.md is correct. Both answers distinguish the release from the December 29 capture, preserve the five-country customer limit and avoid inferring account eligibility. The PaymentIntent guidance matches the prose at line 11, and the rollback window is correctly scoped to the language-specific instructions. All three quotes match their stated lines. No local findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2027-01-01T08:02:32+00:00",
+    "job": "S2486",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "81336607770c44b1504b739d272c8d4cb48cd06292c67cd7f2ee87cc243398e8",
+    "deadline": 165,
+    "bytes": 73659,
+    "thread_sha256": "8b09988d80f05de32f29811fd210302601305606afa6d5fbdf2d91a52d5f24e5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25998,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 126,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:02:42+00:00",
+    "elapsed": 9.716085083084181,
+    "answer": "d315c766ff116303fa4aad72695045eb9c0ce6408f9ad42ac448f5fff1725c3a"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2027-01-01T08:02:32+00:00",
+    "job": "S2486",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "81336607770c44b1504b739d272c8d4cb48cd06292c67cd7f2ee87cc243398e8",
+    "deadline": 165,
+    "bytes": 73659,
+    "thread_sha256": "8b09988d80f05de32f29811fd210302601305606afa6d5fbdf2d91a52d5f24e5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25998,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 126,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:02:42+00:00",
+    "elapsed": 9.716085083084181,
+    "answer": "d315c766ff116303fa4aad72695045eb9c0ce6408f9ad42ac448f5fff1725c3a"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December 16, 2026 release note documents Wero integration and upgrade instructions for 2026-12-16.endive. The existing stripe-wero concept covers the five customer countries in Definition at line 10 and manual capture in Key Properties at line 26. Its Integration section at line 36 uses payment_method_types for Checkout, while this release note names allowed_payment_method_types for Checkout Session creation. The existing December 2026 documentation entry at line 55 covers the earlier 2026-10-28.preview release and its three-country limit. The new version-specific instructions warrant a separate source under the proposed December 2026 documentation heading.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Adds `wero` as a payment method type across the Stripe API."
+      },
+      {
+        "line": 19,
+        "text": "Wero is available only to customers in Belgium, France, Germany, Luxembourg, and the Netherlands."
+      },
+      {
+        "line": 101,
+        "text": "`Stripe-Version: 2026-12-16.endive`"
+      }
+    ],
+    "q1": "The December 16, 2026 release note, captured December 29, 2026, documents Wero bank redirects for API version 2026-12-16.endive. Integrators can set PaymentMethod type to wero, include wero in allowed_payment_method_types when creating or updating a PaymentIntent or creating a Checkout Session, and use payment_method_types when creating a payment link. The note supports manual capture. Customers in Belgium, France, Germany, Luxembourg and the Netherlands can pay through a banking app or by scanning a QR code (lines 2, 9–19 and 101). The release note does not establish individual Stripe account eligibility or an end to account-level preview restrictions.",
+    "q2": "The December 16, 2026 release note for 2026-12-16.endive, captured December 29, 2026, limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Apply that customer-country limit when offering Wero and check merchant account eligibility separately (lines 2, 9 and 17–19). For the API upgrade, check the current version in Workbench, upgrade the corresponding SDK or send Stripe-Version: 2026-12-16.endive if using no SDK, update webhook endpoint versions and test the integration, including Connect if used (lines 97–105). The language-specific instructions document a 72-hour rollback window after the Workbench upgrade (lines 108–181)."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2027-01-01T08:02:14+00:00",
+    "job": "S2486",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1f0dd84ccd863dc568ade8dc16f72688fa42c85f73ee654db7c5d97a17c0709f",
+    "deadline": 165,
+    "bytes": 70077,
+    "thread_sha256": "0ae6b1d6e4abab81ac78cf6426e4fd47ad9db31e53b48a01cfed900ff425fe80",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25165,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 529,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:02:32+00:00",
+    "elapsed": 17.6040701251477,
+    "answer": "6588cfd4cfe1f44206f9028f88495567f47913b957641fa37cbea5b375bffef1"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2027-01-01T08:02:14+00:00",
+    "job": "S2486",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1f0dd84ccd863dc568ade8dc16f72688fa42c85f73ee654db7c5d97a17c0709f",
+    "deadline": 165,
+    "bytes": 70077,
+    "thread_sha256": "0ae6b1d6e4abab81ac78cf6426e4fd47ad9db31e53b48a01cfed900ff425fe80",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25165,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 529,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T08:02:32+00:00",
+    "elapsed": 17.6040701251477,
+    "answer": "6588cfd4cfe1f44206f9028f88495567f47913b957641fa37cbea5b375bffef1"
+  },
+  "triage/approved.json": {
+    "id": "S2486",
+    "attempt": 1,
+    "worker": "6588cfd4cfe1f44206f9028f88495567f47913b957641fa37cbea5b375bffef1",
+    "reviewer": "d315c766ff116303fa4aad72695045eb9c0ce6408f9ad42ac448f5fff1725c3a",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The December 16, 2026 release note documents Wero integration and upgrade instructions for 2026-12-16.endive. The existing stripe-wero concept covers the five customer countries in Definition at line 10 and manual capture in Key Properties at line 26. Its Integration section at line 36 uses payment_method_types for Checkout, while this release note names allowed_payment_method_types for Checkout Session creation. The existing December 2026 documentation entry at line 55 covers the earlier 2026-10-28.preview release and its three-country limit. The new version-specific instructions warrant a separate source under the proposed December 2026 documentation heading.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Adds `wero` as a payment method type across the Stripe API."
+        },
+        {
+          "line": 19,
+          "text": "Wero is available only to customers in Belgium, France, Germany, Luxembourg, and the Netherlands."
+        },
+        {
+          "line": 101,
+          "text": "`Stripe-Version: 2026-12-16.endive`"
+        }
+      ],
+      "q1": "The December 16, 2026 release note, captured December 29, 2026, documents Wero bank redirects for API version 2026-12-16.endive. Integrators can set PaymentMethod type to wero, include wero in allowed_payment_method_types when creating or updating a PaymentIntent or creating a Checkout Session, and use payment_method_types when creating a payment link. The note supports manual capture. Customers in Belgium, France, Germany, Luxembourg and the Netherlands can pay through a banking app or by scanning a QR code (lines 2, 9–19 and 101). The release note does not establish individual Stripe account eligibility or an end to account-level preview restrictions.",
+      "q2": "The December 16, 2026 release note for 2026-12-16.endive, captured December 29, 2026, limits Wero to customers in Belgium, France, Germany, Luxembourg and the Netherlands. Apply that customer-country limit when offering Wero and check merchant account eligibility separately (lines 2, 9 and 17–19). For the API upgrade, check the current version in Workbench, upgrade the corresponding SDK or send Stripe-Version: 2026-12-16.endive if using no SDK, update webhook endpoint versions and test the integration, including Connect if used (lines 97–105). The language-specific instructions document a 72-hour rollback window after the Workbench upgrade (lines 108–181)."
+    }
+  }
+}

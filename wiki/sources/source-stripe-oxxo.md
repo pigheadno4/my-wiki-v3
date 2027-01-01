@@ -2,14 +2,30 @@
 title: "Stripe: OXXO Payments"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/oxxo"
 raw_files:
+  - "stripe-payments-oxxo-2026-12-29.md"
   - "stripe-payments-oxxo-2026-11-07.md"
   - "stripe-oxxo-2025.md"
 tags: [stripe, vouchers, oxxo, mexico, mxn, cash, convenience-store, connect]
 ---
+
+## December 29, 2026 · OXXO payments
+
+Stripe’s OXXO vouchers let customers in Mexico pay 10–10,000 MXN in cash at an OXXO store. Voucher issuance triggers `payment_intent.requires_action`, and Stripe sends `payment_intent.succeeded` after the store payment is processed.
+
+- Stripe lists accounts in CA, MX, SG and US. The EEA and UK are in private preview, and the preview table also includes Switzerland. Activation is immediate but subject to review. Prohibited merchant categories are ineligible, and restricted categories require additional information at account creation.
+- Single-use vouchers expire after 5 days by default. Set `payment_method_options[oxxo][expires_after_days]` on the PaymentIntent for 1–7 days. Confirmation arrives by the next business day after payment, while settlement takes up to 4 business days. OXXO supports neither recurring payments nor refunds or standard chargebacks. Customer credits require a separate process.
+
+On November 7, 2026, Stripe explicitly listed support for merchant and Connect platform or marketplace accounts and for domestic and cross-border payments (lines 27–33, 75–81). It separately marked Billing unsupported (lines 124–131). On December 29, 2026, Stripe omitted the account-type row and domestic label, retained cross-border and Connect support, and listed Subscriptions, Invoicing and Customer Portal as unsupported under Billing (lines 27–32, 74–80, 123–138). Neither omission establishes a loss of support. Both captures describe immediate activation subject to possible review and the same voucher and settlement terms (lines 13–23 in both, November line 33 and December line 32).
+
+Evidence — [[raw/stripe-payments-oxxo-2026-12-29|OXXO payments, December 29]] · December 29, 2026 lines 9–23, 27–60, 74–112, 114–138 and 141–167.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -54,6 +70,8 @@ The May overview listed Mexico accounts, Mexico customers, MXN presentment, stan
 - [[source-stripe-oxxo-accept-payment]] — detailed implementation, eligibility, expiry variants and status events.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-oxxo-2026-12-29|December 29, 2026 · OXXO payments]]
 
 - [[raw/stripe-payments-oxxo-2026-11-07|Stripe’s November 7, 2026 OXXO overview]]
 - [[raw/stripe-oxxo-2025|Stripe’s May 7, 2026 OXXO overview]] — verbatim webpage capture, 117 numbered lines, with no italic fixes and four SVG flow diagrams downloaded to `assets/`.

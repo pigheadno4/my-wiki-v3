@@ -1,0 +1,45 @@
+--- raw/stripe-stripe-apps-component-hierarchy-constraints-2026-11-07.md
++++ raw/stripe-stripe-apps-component-hierarchy-constraints-2026-12-29.md
+@@ -9,6 +9,8 @@
+ In some cases, components have relational constraints—either because they depend on an internal context, or because the underlying component expects them to compose a specific UI. Composing them outside of their expected hierarchy can result in a broken or unpredictable UI.
+ 
+ In other cases, we designed components as root layouts. For these, the SDK runs validations to catch unintended layout compositions early.
++
++Some viewports also require specific components as the root element of your view. This keeps your app’s pages consistent with other Dashboard pages and prevents invalid compositions, such as nesting a `DetailPage` inside a `FullPageView`.
+ 
+ ## Runtime validation
+ 
+@@ -23,6 +25,17 @@
+ ### Parent component validation
+ 
+ You must render some components inside a specific parent. For example, you must render `AccordionItem` inside an `Accordion`. Rendering it elsewhere gives you an error.
++
++The following components have parent constraints.
++
++| Component | Allowed parents |
++| --- | --- |
++| `AccordionItem` | `Accordion` |
++| `TaskListItem` | `TaskList` |
++| `PropertyListItem` | - `PropertyList` - `PropertyListItem` |
++| `PageModule` | - `DetailPage` - `OverviewPage` |
++| `OverviewPage` | - `FullPageView` - `Tab` |
++| - `FullPageView` - `DetailPage` - `ListPage` | None. Use as the root element. |
+ 
+ #### ❌ Incorrect usage
+ 
+@@ -68,7 +81,14 @@
+ 
+ You can only use some components at the root level of your component tree. For example, `FullPageView` must be the root element. Rendering it as a child of any other component gives you an error.
+ 
+-> Root components are viewport-specific. You can only use `FullPageView` as the root component of the `stripe.dashboard.fullpage` viewport—you can’t use it as the root of any other view.
++Root components are viewport-specific. The following [viewports](https://docs.stripe.com/stripe-apps/reference/viewports.md) accept only these components as the root element. Other viewports don’t constrain the root component.
++
++| Viewport | Allowed root components |
++| --- | --- |
++| `stripe.dashboard.fullpage` | - `FullPageView` - `DetailPage` - `ListPage` - `FocusView` |
++| `onboarding` | `OnboardingView` |
++
++To open a `FocusView`, render it next to the page component in a fragment (`<>...</>`).
+ 
+ #### ❌ Incorrect usage
+ 

@@ -1,0 +1,51 @@
+--- wiki/sources/source-stripe-api-payment-methods-object.md
++++ wiki/sources/source-stripe-api-payment-methods-object.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/payment_methods/object"
+ raw_files:
++  - "stripe-changelog-clover-2026-01-28-stripe-balance-remove-source-type-2026-11-07.md"
+   - "stripe-changelog-basil-2025-04-30-add-tax-id-to-billing-details-2026-11-07.md"
+   - "stripe-changelog-2023-08-16-platform-scope-rendering-payment-method-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-09-30-terminal-offline-details-card-present-paymentmethods-2026-11-07.md"
+@@ -31,6 +32,8 @@
+ 
+ - [[source-stripe-api-mandates-object#August 2025 preview Mandates List and latest active mandate]] — 2025-08-27.preview reference. Dated Mandates List operation and latest active mandate lookup.
+ 
++- [[source-stripe-api-financial-connections-accounts-object#November 2025 Clover tokenized account number lifecycle]] — 2025-11-17.clover reference. Tokenized account number deactivation as a US bank PaymentMethod blocked reason for payments and top-ups.
++
+ ### August 2023 platform-scoped bank PaymentMethod fingerprints
+ 
+ The `2023-08-16` changelog says that when a Connect platform views a PaymentMethod of type `us_bank_account`, `acss_debit`, `sepa_debit`, `bacs_debit` or `au_becs_debit`, Stripe renders its fingerprint in the viewing platform's scope instead of the owning connected merchant's scope. The statement concerns the five listed types and the platform view (Changelog raw lines 5–13 and 17–24). The note points to the separate [[source-stripe-api-cards-object#January 2018 Connect fingerprint scope|January 2018 Card and Bank Account change]].
+@@ -49,6 +52,14 @@
+ 
+ The REST table lists `tax_id` on PaymentMethod Create, Update and the object, and on the Charge object's `billing_details`. It also names ConfirmationToken payment method preview and test-helper Create, and PaymentIntent and SetupIntent Create, Update and Confirm `payment_method_data.billing_details`. Several operation labels link to object URLs with operation-specific fragments. The SDK tables are separate and their coverage differs (changelog raw lines 19–63). These schema additions do not broaden the specific dated rule. See [[source-stripe-pix-accept-payment#One-time payment paths|Pix one-time payment paths]] for separately dated integration guidance and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
++### January 2026 preview Stripe Balance PaymentMethod source type
++
++The January 28, 2026 Clover changelog documents a Stripe balance PaymentMethod creation change. The previously required `source_type` input now produces an error if supplied. Omit it from creation requests and handle `null` on newly created Stripe balance PaymentMethods. The note says existing methods are unaffected and gives no error code or HTTP status.
++
++The REST table makes the `bank_account`, `card`, or `fpx` enum nullable at `PaymentMethod.stripe_balance.source_type`, at `ConfirmationToken.payment_method_preview.stripe_balance.source_type`, and under `payment_method_details.stripe_balance.source_type` on Charge, PaymentAttemptRecord, and PaymentRecord. Ruby, Python, PHP, and Node.js list binding changes. Java, Go, and .NET are marked unaffected at the SDK level.
++
++The changelog links the previous field in `2025-12-15.preview` and gives `Stripe-Version: 2026-01-28.preview` for the new REST behavior. See [[source-stripe-payment-methods#Create a PaymentMethod directly|PaymentMethod creation]] and [[stripe-payment-methods#Sources|PaymentMethod source routes]].
++
+ ## Redisplay and custom methods
+ 
+ Checkout and Elements use the nullable `allow_redisplay` field to decide whether the method can be shown as saved. The documented value when the field was not set is `unspecified`. `always` allows redisplay and `limited` restricts it to an applicable context, such as a particular subscription. See [[stripe-saved-payment-methods]] for the separate product and consent rules (raw lines 71–81).
+@@ -57,6 +68,8 @@
+ 
+ The non-live US bank example has `customer=null` and `allow_redisplay=unspecified`. The example and type enum do not establish account eligibility or payment success. The method-specific query links lead to separate field descriptions (raw lines 9–49 and 254–450).
+ 
++- [[raw/stripe-changelog-clover-2025-10-29-custom-payment-methods-2026-11-07]] — 2025-10-29.clover reference. Dated custom payment method creation and response schema and separate reporting route.
++
+ ## Related
+ 
+ - [[source-stripe-payment-methods#PaymentMethod object structure]] — General instrument structure and operations.
+@@ -64,6 +77,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-clover-2026-01-28-stripe-balance-remove-source-type-2026-11-07|January 2026 preview Stripe Balance PaymentMethod source type changelog]]
+ - [[raw/stripe-changelog-basil-2025-04-30-add-tax-id-to-billing-details-2026-11-07|April 30, 2025 Basil PaymentMethod billing tax ID changelog]]
+ - [[raw/stripe-changelog-2023-08-16-platform-scope-rendering-payment-method-2026-11-07|Platform-scoped fingerprints for five bank PaymentMethods, API 2023-08-16]]
+ - [[raw/stripe-changelog-acacia-2024-09-30-terminal-offline-details-card-present-paymentmethods-2026-11-07|Terminal offline card-present response details, API 2024-09-30.acacia]]

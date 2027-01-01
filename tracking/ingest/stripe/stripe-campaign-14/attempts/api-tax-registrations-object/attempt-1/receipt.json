@@ -1,0 +1,73 @@
+{
+  "job_id": "api-tax-registrations-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/registrations/object",
+  "raw_path": "raw/stripe-api-tax-registrations-object-2026-11-07.md",
+  "raw_sha256": "237afa4e6e2d181db3852c01d3bc5619e92c418317e837a073e984943f2b830d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 64
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Time at which the registration becomes active. Measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-tax-registrations-object-2026-11-07.md:37"
+    },
+    {
+      "text": "Specific options for a registration in the specified `country`.",
+      "location": "raw/stripe-api-tax-registrations-object-2026-11-07.md:43"
+    },
+    {
+      "text": "If set, the registration stops being active at this time. If not set, the registration will be active indefinitely.",
+      "location": "raw/stripe-api-tax-registrations-object-2026-11-07.md:49"
+    },
+    {
+      "text": "The status of the registration. This field is present for convenience and can be deduced from `active_from` and `expires_at`.",
+      "location": "raw/stripe-api-tax-registrations-object-2026-11-07.md:55"
+    },
+    {
+      "text": "The Tax Registration will become active in the future.",
+      "location": "raw/stripe-api-tax-registrations-object-2026-11-07.md:64"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1257-1259",
+      "finding": "Routes to the Stripe Tax concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "8-33",
+      "finding": "Documents tax calculation and Checkout settings without the registration object's schedule and status contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-collect-taxes.md",
+      "scope": "24-30, 95-100",
+      "finding": "Identifies the jurisdiction registration prerequisite for tax calculation, without the registration object fields."
+    }
+  ],
+  "findings": [
+    "active_from marks the start, distinct from created, and nullable expires_at marks the end when set.",
+    "status is a convenience field derived from active_from and expires_at and has active, expired and scheduled values.",
+    "A non-live fixture illustrates US CA state sales tax with no expiry; the main object describes country-specific options without enumerating country schemas."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The activation, expiry and derived status contract is absent from existing guides that only describe registration as a tax calculation prerequisite.",
+  "proposed_routing": "Create a dated Tax Registration object source connected to the Stripe Tax concept and existing Checkout tax guide, with a navigation-only pointer to nested country options.",
+  "uncertainties": [
+    "The test-only CA object does not establish support, requirements or default treatment for other jurisdictions.",
+    "The capture supplies no registration operation, request API version, failure handling, legal registration process or filing outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/registrations/object describes the tax.registration object. The two-letter country carries related country options, and the distinct active_from and created fields use Unix seconds (raw lines 33-46). A nullable expires_at ends the active period when set. With no expiry, the registration remains active indefinitely after activation (raw lines 36-37 and 48-49). The convenience status can be derived from active_from and expires_at and reports active, expired or scheduled (raw lines 54-64). The test-mode example shows the US state of CA with type=state_sales_tax, expires_at=null and status=active (raw lines 9-26). This object supplies no endpoint request, eligibility or registration procedure (raw lines 5-7 and 28-64).",
+    "Q2": "https://docs.stripe.com/api/tax/registrations/object warrants source_required. Create a dated Tax Registration object source connected to Stripe Tax. The existing Checkout guide states the jurisdiction registration prerequisite, while the reference adds substantive timing and current/future/expired status definitions (raw lines 36-49 and 54-64). The country_options query link is nested-schema navigation, with only the general country-specific description present here (raw lines 39-43). Preserve the test fixture scope and the absence of operation, eligibility or filing details (raw lines 9-26 and 28-64)."
+  }
+}

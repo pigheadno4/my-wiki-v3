@@ -1,0 +1,220 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-setup-invoice-automation",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/setup/invoice-automation",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-setup-invoice-automation-2026-11-07.md",
+    "raw_sha256": "fa86a3e76e65a450d83dce769fa839a7f5cd09355f8424cab91b9db5ff4b2b07",
+    "raw_lines": 350,
+    "complete_lines": [
+      1,
+      350
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite-payments",
+      "stripe-netsuite",
+      "stripe-netsuite-reconciliation",
+      "stripe-app-integrations",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-setup-intents",
+      "stripe-terminal-apps-on-devices"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-api-invoice-payment",
+      "source-stripe-api-invoice-payment-list",
+      "source-stripe-apps",
+      "source-stripe-payment-on-invoice",
+      "source-stripe-api-apps-installs"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-setup-invoice-automation",
+          "start": 1798274443.231379,
+          "end": 1798274486.682794,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 43.451415061950684,
+          "bytes": 54918,
+          "usage": {
+            "input_tokens": 23756,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1532,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "b7bf5305a9dcdd7ad208eaf304cbf67bedc31060ebd996abfad60dabb524e57a",
+          "session_sha256": "b3a6ac887452c851a32b9b4e1978496203ee7b22ff8468bbd1cb5911aba5a300",
+          "answer_sha256": "518faf413c99e0f6cfa6838d12b2e6db12a9bc459f90b7817433a01e887719f5"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "By default, SCN synchronizes a new recurring price item when it’s created in Stripe.",
+              "location": "L182"
+            },
+            {
+              "text": "If both settings are enabled, credit memo creation fails unless the additional unit tax on credit memos setting is also enabled.",
+              "location": "L212"
+            },
+            {
+              "text": "Invalid field mapping on optional NetSuite fields doesn’t trigger error reporting.",
+              "location": "L231"
+            },
+            {
+              "text": "NetSuite requires all items on an invoice to have a consistent state for this checkbox.",
+              "location": "L282"
+            },
+            {
+              "text": "Without this, NetSuite’s Avalara integration attempts to recalculate tax on SCN-created invoices.",
+              "location": "L336"
+            }
+          ],
+          "title": "Set up invoice automation in Stripe Connector for NetSuite",
+          "summary": "The November 7, 2026 setup guide described how Stripe Connector for NetSuite (SCN) created accounting records in NetSuite from Stripe Billing subscription invoices and Stripe Invoicing records. It covered initial configuration and testing, invoice and item synchronization, tax handling, optional revenue recognition and reconciliation of payments received outside Stripe. (L5–L23, L155–L165, L233–L235, L286–L300)",
+          "details": "- **Prerequisites.** Install the SCN Stripe App, connect it to NetSuite and configure general settings and workflows. Pair a multi-subsidiary NetSuite account with one specific subsidiary for the Stripe account. Enable SCN multiple currencies if NetSuite uses them. Webhook triggers were the default. Using Payment Linker simultaneously required the denylist option, and the allowlist was incompatible. Customer matching could prevent duplicate NetSuite customers. (L11–L36)\n- **Account and field mappings.** Configure payment processing fees, undeposited funds, bank deposit accounts and invoice income, including when matching existing items. Configure tax liability and discounts as applicable. Automations began when the connector was enabled, so the guide instructed users to save the appropriate starter template first and retain its fields. The US non-taxable defaults were tax schedule `2` and tax code `-7` to prevent double taxation. Substitute account-specific non-taxable IDs for applicable NetSuite tax integrations. The multi-subsidiary template replaced the general subsidiary mapping and required the subsidiary ID to match the General tab. (L38–L82, L84–L124)\n- **Testing and errors.** Map additional mandatory fields on customized forms, then enable both the connector and automatic record sync. Workbench triggers `invoice.payment_succeeded` and `customer.subscription.created` simulated an invoice payment and a subscription with its first payment, respectively. Inspect SCN sync cards, error logs and resulting records. Success established only basic default scenarios. SCN reported invalid mandatory mappings but silently omitted error reporting for invalid optional mappings, so verify mapped values directly in NetSuite. (L126–L153, L218–L231)\n- **Invoice lifecycle.** Synchronization was always on at Stripe invoice finalization. SCN skipped zero-dollar trial invoices by default. Voiding an unpaid invoice or marking it uncollectible normally closed its NetSuite counterpart through a credit memo. Optional controls allowed trial invoice sync, leaving unpaid invoices open or using a global writeoff item. (L163–L171)\n- **Price matching and timing.** For Stripe Billing, SCN normally created a separate NetSuite service sale item when each recurring price was created in Stripe. Users could defer creation until the first invoice using that price synced, choose a global item or match existing items. One-time prices and invoice items used a global service sale item unless linked to an existing individual item. For both price types, `netsuite_service_sale_item_id` metadata took precedence over dynamic matching on identical configured field values. (L173–L185)\n- **Taxes and credit memos.** The guide recommended separate tax lines by default. Tax-inclusive VAT amounts required per-line taxes and an available `gross_amt` field, which some SuiteTax or Advanced Taxes configurations hid. Per-line taxes could cause discrepancies when Stripe credit note synchronization was also enabled. With both settings enabled, credit memo creation failed unless additional unit tax on credit memos was enabled. Refunds, disputes and voided invoices could generate credit memos independently of credit note synchronization. (L193–L201, L206–L212)\n- **Customer credits.** SCN synchronized a customer credit balance only when applied to an invoice, creating a full invoice, a payment for any amount charged and a credit memo for the applied balance. For totals below 0.50 USD or negative totals, it created a zero-dollar invoice with offsetting records and accounted for the amount on the next chargeable invoice. (L214–L216)\n- **Optional Advanced Revenue Management.** Install the `Stripe Rev Rec Columns` bundle `172164` instead of creating fields manually. Show its columns on both invoice and credit memo forms, map transaction-line start and end dates to arrangement dates and configure items to follow those mappings. Choose or create a suitable recognition rule. For SCN-created service sale items, statically map the rule’s numeric internal ID. For matched items, configure the rule manually before the first sync. (L233–L278)\n- **Mixed-item invoices.** Avoid the `Direct Revenue Posting` checkbox and use the `Default One-Time Direct Posting` revenue recognition rule on all items instead. NetSuite required a consistent checkbox state across invoice items. Changing that state after items had transactions required creating new items. (L280–L284)\n- **Optional out-of-band payments.** Install the Stripe Connector Add-ons SuiteBundle and configure and test the workflow. A NetSuite user manually recorded and applied a non-Stripe payment. SCN’s saved search identified paid SCN-created invoices with applied payments created outside SCN, allowing SCN to mark the original Stripe invoice paid out of band. (L286–L300)\n- **Custom receivables account.** To override NetSuite’s default Accounts Receivable account, create separate static `Account` mappings for Customer Payment, Customer Refund and Invoice using the numeric GL account internal ID. (L304–L312)\n- **Direct Stripe–Avalara integration.** Inspect several live Stripe payouts for taxes on fees and configure `Fee taxes` if present. Use separate tax lines and map the non-inventory sale item to the account’s non-taxable tax schedule. Avalara commonly used ID `1`, while NetSuite’s system default was `2`. Choose `Avalara without NetSuite taxes` for Stripe-only calculation or `Avalara with NetSuite taxes` for separate integrations in both systems. The latter required disabling Avalara recalculation on SCN-created invoices through the NetSuite invoice form. The expected result was a separate non-taxable line for Stripe’s tax total and an unpopulated invoice-body `Total Taxes` field. (L314–L345)",
+          "concept_note": "SCN Invoice Automation setup guide for Stripe Billing and Invoicing, covering NetSuite record synchronization, tax mappings, revenue recognition and out-of-band payments.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-setup-invoice-automation",
+          "start": 1798274486.6955578,
+          "end": 1798274504.4692638,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 17.77370595932007,
+          "bytes": 61416,
+          "usage": {
+            "input_tokens": 25239,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 248,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "d56d3b7cd3b0c6f51f5034e46252a7bba5cca523f385f68fb65cff202509fa4b",
+          "session_sha256": "77a7767b1c15440cf293673a94f0e7757741a21d0e343780bf28c1a9510295a7",
+          "answer_sha256": "9bda351c8d6c7a3631603c6688024b3e3a37bfa776838053b0d8a808112faca8"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-setup-invoice-automation",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The full November capture supports the candidate, all five quotations and the proposed reciprocal link. The candidate correctly identifies SCN and NetSuite user actions, setup prerequisites, synchronization triggers, payment states and configuration dependencies. It preserves the distinction between possible per-line tax discrepancies with credit note synchronization and credit memo creation failure unless additional unit tax is enabled. It also retains the mixed-item checkbox prohibition, recommended replacement rule, consistency requirement and need for new items after transactions. The tax defaults and overrides, price matching and timing, mapping error reporting, revenue recognition setup, receivables mappings and Avalara precautions are accurately represented. The dated scope is clear, with no unsupported version, access or live availability claims. The proposed NetSuite payments concept and source destinations match the trusted order.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-setup-invoice-automation"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-setup-invoice-automation",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Set up invoice automation in Stripe Connector for NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/setup/invoice-automation\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-setup-invoice-automation-2026-11-07.md\"\ntags: [stripe, netsuite-payments]\n---\n\n## Overview\n\nThe November 7, 2026 setup guide described how Stripe Connector for NetSuite (SCN) created accounting records in NetSuite from Stripe Billing subscription invoices and Stripe Invoicing records. It covered initial configuration and testing, invoice and item synchronization, tax handling, optional revenue recognition and reconciliation of payments received outside Stripe. (L5–L23, L155–L165, L233–L235, L286–L300)\n\n## Key takeaways and detail locators\n\n- **Prerequisites.** Install the SCN Stripe App, connect it to NetSuite and configure general settings and workflows. Pair a multi-subsidiary NetSuite account with one specific subsidiary for the Stripe account. Enable SCN multiple currencies if NetSuite uses them. Webhook triggers were the default. Using Payment Linker simultaneously required the denylist option, and the allowlist was incompatible. Customer matching could prevent duplicate NetSuite customers. (L11–L36)\n- **Account and field mappings.** Configure payment processing fees, undeposited funds, bank deposit accounts and invoice income, including when matching existing items. Configure tax liability and discounts as applicable. Automations began when the connector was enabled, so the guide instructed users to save the appropriate starter template first and retain its fields. The US non-taxable defaults were tax schedule `2` and tax code `-7` to prevent double taxation. Substitute account-specific non-taxable IDs for applicable NetSuite tax integrations. The multi-subsidiary template replaced the general subsidiary mapping and required the subsidiary ID to match the General tab. (L38–L82, L84–L124)\n- **Testing and errors.** Map additional mandatory fields on customized forms, then enable both the connector and automatic record sync. Workbench triggers `invoice.payment_succeeded` and `customer.subscription.created` simulated an invoice payment and a subscription with its first payment, respectively. Inspect SCN sync cards, error logs and resulting records. Success established only basic default scenarios. SCN reported invalid mandatory mappings but silently omitted error reporting for invalid optional mappings, so verify mapped values directly in NetSuite. (L126–L153, L218–L231)\n- **Invoice lifecycle.** Synchronization was always on at Stripe invoice finalization. SCN skipped zero-dollar trial invoices by default. Voiding an unpaid invoice or marking it uncollectible normally closed its NetSuite counterpart through a credit memo. Optional controls allowed trial invoice sync, leaving unpaid invoices open or using a global writeoff item. (L163–L171)\n- **Price matching and timing.** For Stripe Billing, SCN normally created a separate NetSuite service sale item when each recurring price was created in Stripe. Users could defer creation until the first invoice using that price synced, choose a global item or match existing items. One-time prices and invoice items used a global service sale item unless linked to an existing individual item. For both price types, `netsuite_service_sale_item_id` metadata took precedence over dynamic matching on identical configured field values. (L173–L185)\n- **Taxes and credit memos.** The guide recommended separate tax lines by default. Tax-inclusive VAT amounts required per-line taxes and an available `gross_amt` field, which some SuiteTax or Advanced Taxes configurations hid. Per-line taxes could cause discrepancies when Stripe credit note synchronization was also enabled. With both settings enabled, credit memo creation failed unless additional unit tax on credit memos was enabled. Refunds, disputes and voided invoices could generate credit memos independently of credit note synchronization. (L193–L201, L206–L212)\n- **Customer credits.** SCN synchronized a customer credit balance only when applied to an invoice, creating a full invoice, a payment for any amount charged and a credit memo for the applied balance. For totals below 0.50 USD or negative totals, it created a zero-dollar invoice with offsetting records and accounted for the amount on the next chargeable invoice. (L214–L216)\n- **Optional Advanced Revenue Management.** Install the `Stripe Rev Rec Columns` bundle `172164` instead of creating fields manually. Show its columns on both invoice and credit memo forms, map transaction-line start and end dates to arrangement dates and configure items to follow those mappings. Choose or create a suitable recognition rule. For SCN-created service sale items, statically map the rule’s numeric internal ID. For matched items, configure the rule manually before the first sync. (L233–L278)\n- **Mixed-item invoices.** Avoid the `Direct Revenue Posting` checkbox and use the `Default One-Time Direct Posting` revenue recognition rule on all items instead. NetSuite required a consistent checkbox state across invoice items. Changing that state after items had transactions required creating new items. (L280–L284)\n- **Optional out-of-band payments.** Install the Stripe Connector Add-ons SuiteBundle and configure and test the workflow. A NetSuite user manually recorded and applied a non-Stripe payment. SCN’s saved search identified paid SCN-created invoices with applied payments created outside SCN, allowing SCN to mark the original Stripe invoice paid out of band. (L286–L300)\n- **Custom receivables account.** To override NetSuite’s default Accounts Receivable account, create separate static `Account` mappings for Customer Payment, Customer Refund and Invoice using the numeric GL account internal ID. (L304–L312)\n- **Direct Stripe–Avalara integration.** Inspect several live Stripe payouts for taxes on fees and configure `Fee taxes` if present. Use separate tax lines and map the non-inventory sale item to the account’s non-taxable tax schedule. Avalara commonly used ID `1`, while NetSuite’s system default was `2`. Choose `Avalara without NetSuite taxes` for Stripe-only calculation or `Avalara with NetSuite taxes` for separate integrations in both systems. The latter required disabling Avalara recalculation on SCN-created invoices through the NetSuite invoice form. The expected result was a separate non-taxable line for Stripe’s tax total and an unpopulated invoice-body `Total Taxes` field. (L314–L345)\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-setup-invoice-automation-2026-11-07|use-stripe-apps/netsuite/setup/invoice-automation · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "By default, SCN synchronizes a new recurring price item when it’s created in Stripe.",
+            "location": "L182"
+          },
+          {
+            "text": "If both settings are enabled, credit memo creation fails unless the additional unit tax on credit memos setting is also enabled.",
+            "location": "L212"
+          },
+          {
+            "text": "Invalid field mapping on optional NetSuite fields doesn’t trigger error reporting.",
+            "location": "L231"
+          },
+          {
+            "text": "NetSuite requires all items on an invoice to have a consistent state for this checkbox.",
+            "location": "L282"
+          },
+          {
+            "text": "Without this, NetSuite’s Avalara integration attempts to recalculate tax on SCN-created invoices.",
+            "location": "L336"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-setup-invoice-automation",
+              "target_path": "wiki/concepts/stripe-netsuite-payments.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-setup-invoice-automation]] — SCN Invoice Automation setup guide for Stripe Billing and Invoicing, covering NetSuite record synchronization, tax mappings, revenue recognition and out-of-band payments.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-setup-invoice-automation-2026-11-07.md",
+        "raw_sha256": "fa86a3e76e65a450d83dce769fa839a7f5cd09355f8424cab91b9db5ff4b2b07",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "By default, SCN synchronizes a new recurring price item when it’s created in Stripe.",
+          "line": 182
+        },
+        {
+          "text": "If both settings are enabled, credit memo creation fails unless the additional unit tax on credit memos setting is also enabled.",
+          "line": 212
+        },
+        {
+          "text": "Invalid field mapping on optional NetSuite fields doesn’t trigger error reporting.",
+          "line": 231
+        },
+        {
+          "text": "NetSuite requires all items on an invoice to have a consistent state for this checkbox.",
+          "line": 282
+        },
+        {
+          "text": "Without this, NetSuite’s Avalara integration attempts to recalculate tax on SCN-created invoices.",
+          "line": 336
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-setup-invoice-automation",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/setup/invoice-automation",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-setup-invoice-automation-2026-11-07.md",
+        "raw_sha256": "fa86a3e76e65a450d83dce769fa839a7f5cd09355f8424cab91b9db5ff4b2b07",
+        "complete_lines": [
+          1,
+          350
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-setup-invoice-automation.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-payments.md",
+        "concept_sha256": "c6743349cba3ecc875f430cd4c4d96444a3b01dee07e0d1912469e4044ca0a66",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

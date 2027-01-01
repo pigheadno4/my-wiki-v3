@@ -1,0 +1,65 @@
+{
+  "job_id": "api-issuing-authorizations-object",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Authorization object\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/issuing/authorizations/object\"\nraw_files:\n  - \"stripe-api-issuing-authorizations-object-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, api, webhooks, transactions]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes `issuing.authorization`. It relates a card authorization to its Card, cardholder, request history, balance transactions and captured transactions where present. `amount` and `currency` use the cardholder's currency. `merchant_amount` and `merchant_currency` use the currency presented at authorization. Both amounts use the respective smallest currency unit and should match unless the currencies differ (raw lines 149–162, 182–204, 218–225 and 257–258).\n\n## Approval and lifecycle status\n\n| Status | Meaning |\n| --- | --- |\n| `pending` | Awaiting approval, or approved and awaiting capture. |\n| `closed` | Declined or captured through one or more transactions. |\n| `expired` | Expired without capture. |\n| `reversed` | Reversed by the merchant. |\n\nRead `approved` separately from the lifecycle status. A closed authorization alone does not tell you it was captured. See [[source-stripe-api-issuing-transactions]] for the separate Transaction family and [[source-stripe-api-issuing-authorizations-list]] for List filters (raw lines 161–162 and 239–258).\n\n## Pending request and verification history\n\nThe object schema says `pending_request` is non-null only during an `issuing_authorization.request` webhook. The [[source-stripe-api-issuing-authorizations-approve|deprecated Approve response example]] shows the field populated outside that documented webhook scope. That example does not establish general REST availability (object raw lines 233–234, Approve capture lines 123–134). See [[source-stripe-api-events-types#Selection and preview scope]] for the event selection requirement.\n\n`request_history` retains decisions for pending authorization requests and earlier requests if the merchant made an incremental authorization. `fraud_challenges` is nullable and includable with `expand` when declined for fraud risk reasons. `verified_by_fraud_challenge` separately records whether risk checks were bypassed after a prior challenge on a similar high-risk authorization from the same merchant. See the nested parameter links for field-specific details (raw lines 209–210, 236–237 and 260–267).\n\n## Related\n\n- [[stripe-issuing#Authorizations and transactions]] — Issuing lifecycle.\n- [[source-stripe-radar-issuing]] — separate issuer-side risk scoring.\n\n## Raw Sources\n\n- [[raw/stripe-api-issuing-authorizations-object-2026-11-07|Issuing Authorization object, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Whether the authorization has been approved.",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:162"
+    },
+    {
+      "text": "This field will only be non-null during an `issuing_authorization.request` webhook.",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:234"
+    },
+    {
+      "text": "The authorization was declined or",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:243"
+    },
+    {
+      "text": "awaiting approval or was approved and is awaiting",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:249"
+    },
+    {
+      "text": "associated with this authorization.",
+      "location": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md:258"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-issuing-authorizations-object-reciprocal",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-api-issuing-authorizations-object]] — November 2026 object reference for approval, lifecycle status and webhook-only pending-request wording.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-issuing-authorizations-object-approval-and-capture",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Authorizations and transactions",
+        "proposed_markdown": "Authorization approval and capture are separate: a pending authorization can already be approved and awaiting capture, while a closed authorization may have been declined or captured.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-issuing-authorizations-object-2026-11-07.md",
+  "raw_sha256": "8f99080ee9866c5a0c081736b50583e51208256f9dee544a43446a770946cc01",
+  "status": "candidate_ready"
+}

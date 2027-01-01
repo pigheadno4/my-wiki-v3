@@ -1,0 +1,157 @@
+--- raw/stripe-issuing-credit-manage-account-obligations-2026-11-07.md
++++ raw/stripe-issuing-credit-manage-account-obligations-2026-12-29.md
+@@ -32,9 +32,7 @@
+ | --- | --- | --- | --- |
+ | Barbell starts with a 0 USD balance and no prior spend. Gymbox starts with a 100 USD balance | 0 USD | 0 USD | 100 USD |
+ | Cardholder makes a 100 USD transaction, which is authorized since Gymbox has sufficient funds. Gymbox’s Issuing account drops by 100 USD as a result of an authorization hold. | -100 USD | 0 USD | 0 USD |
+-| During auth clearing (usually the next day), Stripe:
+-1. Transfers 100 USD from Gymbox’s Issuing account to Barbell’s connected account Issuing balance and immediately clears the authorization
+-2. Increment Barbell’s FundingObligation by 100 USD Refer to [Track the flow of funds](https://docs.stripe.com/issuing/credit/manage-account-obligations.md#track-the-flow-of-funds) for more details. | 0 USD | 100 USD | 0 USD |
++| During auth clearing (usually the next day), Stripe: 1. Transfers 100 USD from Gymbox’s Issuing account to Barbell’s connected account Issuing balance and immediately clears the authorization 2. Increment Barbell’s FundingObligation by 100 USD Refer to [Track the flow of funds](https://docs.stripe.com/issuing/credit/manage-account-obligations.md#track-the-flow-of-funds) for more details. | 0 USD | 100 USD | 0 USD |
+ | At the end of Barbell’s credit period, Barbell pays off their `FundingObligation` to Gymbox. | 0 USD | 0 USD | 0 USD |
+ 
+ ## Track the FundingObligation Lifecycle 
+@@ -85,8 +83,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/funding_obligations \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d limit=1
+ ```
+ 
+@@ -95,7 +93,7 @@
+ ```json
+ [
+   {
+-    "id": "ifo_123",
++    "id": "{{FUNDING_OBLIGATION_ID}}",
+     "livemode": true,
+     "created": 1654628149,
+     "amount_total": 10000,
+@@ -118,8 +116,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/funding_obligations \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d status=past_due
+ ```
+ 
+@@ -130,9 +128,9 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d funding_obligation_for_account=ifo_456
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "funding_obligation_for_account={{ACCOUNT_FUNDING_OBLIGATION_ID}}"
+ ```
+ 
+ ### Example response 
+@@ -147,8 +145,8 @@
+       "id": "ipi_123",
+       "object": "issuing.transaction",
+       // various other fields
+-      "funding_obligation_for_platform": "ifo_123",
+-      "funding_obligation_for_account": "ifo_456",
++      "funding_obligation_for_platform": "{{FUNDING_OBLIGATION_ID}}",
++      "funding_obligation_for_account": "{{ACCOUNT_FUNDING_OBLIGATION_ID}}",
+       // various other fields
+     },
+     {
+@@ -156,7 +154,7 @@
+       "object": "issuing.transaction",
+       // various other fields
+       "funding_obligation_for_platform": "ifo_789",
+-      "funding_obligation_for_account": "ifo_456",
++      "funding_obligation_for_account": "{{ACCOUNT_FUNDING_OBLIGATION_ID}}",
+       // various other fields
+     },
+     {...}
+@@ -168,7 +166,7 @@
+ 
+ As a reminder, you can monitor these four webhooks:
+ 
+-- `issuing_credit_policy.created`: Triggers whenever a `CreditPolicy` is created, which happens when the capability is requested for the connected account.
++- `issuing_credit_policy.created`: Triggers whenever a `CreditPolicy` is created, which happens when the capability becomes `active` for the connected account.
+ - `issuing_credit_policy.updated`: Triggers whenever a `CreditPolicy` is updated, which can happen when the platform updates the connected account’s policy.
+ - `issuing_funding_obligation.created`: Triggers whenever a `FundingObligation` is created, which happens around the beginning of each new credit period for the connected account.
+ - `issuing_funding_obligation.updated`: Triggers whenever a `FundingObligation` is updated, which happens whenever the funding obligation changes status or amount fields, or has been updated to indicate repayment.
+@@ -192,10 +190,10 @@
+ Let’s say Barbell’s credit terms specify a 90-day period post `due_at` for the `amount_outstanding` on the `FundingObligation` to be charged off. On `past_due` over 90 days, Barbell’s `amount_outstanding` of 400 USD is charged off. 30 days after charging off the `amount_outstanding` on the `FundingObligation`, Gymbox receives a 100 USD payment from Barbell. Gymbox needs to record this repayment with the `/pay` endpoint to reduce the charged off `amount_outstanding` on the `FundingObligation`. This increases the available credit from 600 to 700 USD. If Gymbox closes Barbell’s credit line and reports the reason prior to collecting in full, the charged off `amount_outstanding` persists and subsequently recovered amounts can no longer be applied to reduce the `amount_outstanding`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/funding_obligations/ifo_123/pay \
++curl https://api.stripe.com/v1/issuing/funding_obligations/{{FUNDING_OBLIGATION_ID}}/pay \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=50000
+ ```
+ 
+@@ -203,7 +201,7 @@
+ 
+ ```json
+ {
+-  "id": "ifo_123",
++  "id": "{{FUNDING_OBLIGATION_ID}}",
+   "status": "unpaid",
+   "amount_total": 90000,
+   "amount_outstanding": 40000,
+@@ -222,10 +220,10 @@
+ If you make an erroneous repayment or want to update the connected account’s `amount_paid` for another reason, you can do it with the `/pay` endpoint using the `amount_paid` field.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/funding_obligations/ifo_123/pay \
++curl https://api.stripe.com/v1/issuing/funding_obligations/{{FUNDING_OBLIGATION_ID}}/pay \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount_paid=45000
+ ```
+ 
+@@ -250,11 +248,11 @@
+ You can update the [metadata](https://docs.stripe.com/api/metadata.md) on a `FundingObligation` to associate additional data with a `FundingObligation`. For example, you might want to record the OutboundPayment ID that corresponds to a repayment.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/funding_obligations/ifo_123/ \
++curl https://api.stripe.com/v1/issuing/funding_obligations/{{FUNDING_OBLIGATION_ID}}/ \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "metadata[repayment_id]=obp_1NUy3y2eZvKYlo2C15gktUET"
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "metadata[repayment_id]={{OUTBOUND_PAYMENT_ID}}"
+ ```
+ 
+ #### Example response 
+@@ -265,7 +263,7 @@
+   "status": "unpaid",
+   "amount_total": 90000,
+   "metadata": {
+-    "repayment_id": "obp_1NUy3y2eZvKYlo2C15gktUET"
++    "repayment_id": "{{OUTBOUND_PAYMENT_ID}}"
+   },
+   "owed_to": "acct_123",
+   // other fields
+@@ -276,7 +274,7 @@
+ 
+ ## Available credit 
+ 
+-Stripe doesn’t currently provide a field that shows the connected account’s available credit balance. You can compute this number through the following formula:
++Stripe doesn’t provide a field that shows the connected account’s available credit balance. You can compute this number through the following formula:
+ 
+ |  |
+ | available credit =  `credit_limit_amount` - sum(`FundingObligation.amount_outstanding`)1 |

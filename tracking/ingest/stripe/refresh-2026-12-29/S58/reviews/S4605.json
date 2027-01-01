@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4605",
+    "stage": "source",
+    "raw_sha256": "bc18bbf9bb0ad62d06428ee181ff6a3ea3f9799c1f4ed3a0ba98631479beedd4",
+    "result_sha256": "1603f37d3e68714ee1eb7ede32a8198bfddf99af8935c1f96a36364e5f6d3252",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4605",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-payment-intent-simplified.md",
+    "canonical_url": "https://docs.stripe.com/tax/payment-intent/simplified",
+    "raw_path": "raw/stripe-tax-payment-intent-simplified-2026-12-29.md",
+    "raw_sha256": "bc18bbf9bb0ad62d06428ee181ff6a3ea3f9799c1f4ed3a0ba98631479beedd4",
+    "concept": "stripe-tax",
+    "source_baseline": "c58e11fedbaa0634a69f81dc0e097d79348b3a947a0b4e91053a4dee33311148",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4605",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Basic Tax API integration with PaymentIntents\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/payment-intent/simplified\"\nraw_files:\n  - \"stripe-tax-payment-intent-simplified-2026-12-29.md\"\n  - \"stripe-tax-payment-intent-simplified-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Basic Stripe Tax API\n\nWith the basic Stripe Tax API integration, your server links a Tax Calculation to a PaymentIntent and sets the payment amount to the calculated total. Stripe records the tax transaction after payment succeeds and handles flat-amount refund reversals automatically.\n\n- Without an active registration in the customer’s jurisdiction, the calculation returns zero tax. Set `hooks.inputs.tax.calculation` to the calculation ID and `amount` to `tax_calculation.amount_total`. Metadata alone does not establish the link. For an existing Payment Element integration, update before confirmation and show the customer the total. Recalculate, update both fields and refresh the displayed total after cart or address changes (L20, L79–81).\n- Create, Update, Confirm and Capture accept a calculation until `succeeded`. Only the first successful PaymentIntent sharing a calculation counts for accounting. Avoid duplicate tax recording and reversal calls. Keep the fulfillment webhook and verify its signature. Stripe does not adjust tax to the captured amount or automatically reverse disputes. Create both objects on the liable Connect account. Use the custom integration for destination charges with connected-account liability, line-item reversal control or control over recording time (L17–18, L92–115, L123–134).\n\n> [!warning] Contradiction\n> The earlier Stripe Tax concept listed `automatic_tax: { enabled: true }` for PaymentIntents. This guide documents a separate calculation linked through `hooks.inputs.tax.calculation`. Its `automatic_payment_methods` example does not establish support for that `automatic_tax` setting (L79–90).\n\nOn 2026-11-07, the guide specified the calculated total, showed the calculation hook in the request and left recalculation and amount updates to the integrator (L79–88, L119–124). On 2026-12-29, it explicitly named the server-side hook, ruled out metadata alone and described Payment Element updates before confirmation and after cart or address changes (L79–89). It also warned against duplicate tax recording and reversal calls while retaining a signature-verified fulfillment webhook (L115). Both captures documented automatic recording after `succeeded`, flat-amount refund reversals and the same Connect account restrictions (2026-11-07 L106–111, L128–130 and 2026-12-29 L108–113, L132–134).\n\nEvidence — [[raw/stripe-tax-payment-intent-simplified-2026-12-29|Basic Stripe Tax API, December 29]] · L77–104 for linking and limits, L106–128 for automatic actions and exclusions, L130–134 for Connect and L136–148 for the optional Tax Association lookup and several-minute reversal delay.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described the basic PaymentIntents integration, recommended for most PaymentIntents use cases. The merchant calculated tax and linked the calculation to the payment. Stripe then managed tax transaction recording and flat-amount refund reversals.\n\n## Key takeaways and detail locators\n\n> [!warning] Contradiction\n> The Stripe Tax concept lists `automatic_tax: { enabled: true }` as a PaymentIntent setting. This guide documented a separate Tax Calculation linked through `hooks[inputs][tax][calculation]`. Its example enabled `automatic_payment_methods`, which did not establish support for Checkout’s `automatic_tax` setting on PaymentIntents (L77–97).\n\n- Stripe calculated tax only in jurisdictions with an active tax registration. Without registration in the customer’s location, the calculation returned zero tax. The guide described address collection and IP-based estimates, with the server requesting a calculation and displaying the adjusted total and tax information to the client (L20–47).\n- The merchant set the PaymentIntent `amount` to the calculation’s `amount_total`. Create, Update, Confirm and Capture supported linking a calculation until the PaymentIntent reached `succeeded`. Each calculation could produce only one tax transaction. If several linked PaymentIntents succeeded, accounting reflected only the first (L77–102).\n- With a correctly linked calculation, Stripe created the tax transaction after payment success and included total tax on receipts. API and Dashboard refunds triggered flat-amount tax reversals. If a refund failed, Stripe reversed the earlier reversal (L106–111).\n- The merchant remained responsible for recalculating tax after payment changes and updating the payment amount. Stripe did not adjust the tax transaction to match the captured amount or automatically reverse tax for disputes (L119–124).\n- For Connect, both objects had to be created on the liable account. If `automatic_tax[liability]` assigned liability to the connected account, both belonged there. If the platform was liable, both belonged on the platform. `on_behalf_of` did not permit a connected-account calculation with a platform PaymentIntent. The guide directed destination charges with connected-account liability, line-item reversal control and control over recording time to the [custom integration](https://docs.stripe.com/tax/payment-intent/custom.md) (L17–18, L128–130).\n- Automatically recorded transactions had Stripe Data `source_type` of `external` because Stripe created them from the linked calculation. The tax report `id` column held the associated PaymentIntent ID. The deprecated `payment_intent` source type could still appear in historical data (L113–117).\n- The optional `GET /v1/tax/associations/find` lookup used `payment_intent` as a query parameter to inspect successful or failed tax transaction creation. Reversals took several minutes to be recorded and appear in the association. The example showed a successful payment followed by a refund, with both attempts committed. It included no failed-attempt example (L132–170).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-payment-intent-simplified-2026-12-29|December 29, 2026 · Basic Stripe Tax API]]\n\n- [[raw/stripe-tax-payment-intent-simplified-2026-11-07|tax/payment-intent/simplified · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Storing the calculation ID in `metadata` alone doesn’t link it or enable automatic tax transaction recording.",
+        "location": "L79"
+      },
+      {
+        "text": "If the cart or customer address changes, create a new calculation, update both `amount` and `hooks.inputs.tax.calculation`, and refresh the displayed total.",
+        "location": "L81"
+      },
+      {
+        "text": "Don’t duplicate automatic recording with `create_from_calculation`, refund-reversal calls, or a tax-recording webhook.",
+        "location": "L115"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4605-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-payment-intent-simplified#December 29, 2026 · Basic Stripe Tax API|Basic Stripe Tax API]] — December 2026 basic Stripe Tax API guide for PaymentIntents covering server-side calculation linkage, Payment Element updates, automatic recording and Connect restrictions.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-payment-intent-simplified-2026-12-29.md",
+    "raw_sha256": "bc18bbf9bb0ad62d06428ee181ff6a3ea3f9799c1f4ed3a0ba98631479beedd4",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4605",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Stripe Tax L14 lists `automatic_tax: { enabled: true }` for PaymentIntents and L149 frames the integration choice against `automatic_tax`. The 2026-11-07 guide L17–18, L79–87 and 2026-12-29 guide L17–18, L79–89 document a separate Tax Calculation linked through `hooks.inputs.tax.calculation`. The choice is between basic automatic transaction management and custom control over line-item reversals or recording time. Neither capture establishes PaymentIntent support for that `automatic_tax` setting. The existing warnings acknowledge the enablement issue. Independent review confirms the source, both answers and reciprocal caption are grounded. The comparison distinguishes newly explicit instructions from retained behavior, including the success cutoff, refund handling and Connect restrictions. All three quotes match their current locators. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4605-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:31:56+00:00",
+    "job": "S4605",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "95f879bda5beebc85cac12c147661ca7ec11a4a27a3ac4137654d0dbf80f5978",
+    "deadline": 165,
+    "bytes": 59544,
+    "thread_sha256": "6a89138ef790a90e183dca606a498a78417ca35fbe0b1cd75b44753b62a5701c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22238,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:32:22+00:00",
+    "elapsed": 26.177215040894225,
+    "answer": "854d4e838c0598018a30327574bd55a7b2575a700655f4a162da5312878d3be3"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:31:56+00:00",
+    "job": "S4605",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "95f879bda5beebc85cac12c147661ca7ec11a4a27a3ac4137654d0dbf80f5978",
+    "deadline": 165,
+    "bytes": 59544,
+    "thread_sha256": "6a89138ef790a90e183dca606a498a78417ca35fbe0b1cd75b44753b62a5701c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22238,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:32:22+00:00",
+    "elapsed": 26.177215040894225,
+    "answer": "854d4e838c0598018a30327574bd55a7b2575a700655f4a162da5312878d3be3"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4605",
+    "attempt": 1,
+    "at": "2026-12-29T15:32:22+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "321ba00b2216b1cd28fcc7ba343e631b842cf1c4b81c64f370e4144b5872705d",
+    "review": "854d4e838c0598018a30327574bd55a7b2575a700655f4a162da5312878d3be3",
+    "reason": "Topic change. Stripe Tax L14 lists `automatic_tax: { enabled: true }` for PaymentIntents and L149 frames the integration choice against `automatic_tax`. The 2026-11-07 guide L17–18, L79–87 and 2026-12-29 guide L17–18, L79–89 document a separate Tax Calculation linked through `hooks.inputs.tax.calculation`. The choice is between basic automatic transaction management and custom control over line-item reversals or recording time. Neither capture establishes PaymentIntent support for that `automatic_tax` setting. The existing warnings acknowledge the enablement issue. Independent review confirms the source, both answers and reciprocal caption are grounded. The comparison distinguishes newly explicit instructions from retained behavior, including the success cutoff, refund handling and Connect restrictions. All three quotes match their current locators. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 79,
+        "text": "Storing the calculation ID in `metadata` alone doesn’t link it or enable automatic tax transaction recording."
+      },
+      {
+        "line": 81,
+        "text": "If the cart or customer address changes, create a new calculation, update both `amount` and `hooks.inputs.tax.calculation`, and refresh the displayed total."
+      },
+      {
+        "line": 115,
+        "text": "Don’t duplicate automatic recording with `create_from_calculation`, refund-reversal calls, or a tax-recording webhook."
+      }
+    ],
+    "summary": "With the basic Stripe Tax API integration, your server links a Tax Calculation to a PaymentIntent and sets the payment amount to the calculated total. Stripe records the tax transaction after payment succeeds and handles flat-amount refund reversals automatically.",
+    "details": "- Without an active registration in the customer’s jurisdiction, the calculation returns zero tax. Set `hooks.inputs.tax.calculation` to the calculation ID and `amount` to `tax_calculation.amount_total`. Metadata alone does not establish the link. For an existing Payment Element integration, update before confirmation and show the customer the total. Recalculate, update both fields and refresh the displayed total after cart or address changes (L20, L79–81).\n- Create, Update, Confirm and Capture accept a calculation until `succeeded`. Only the first successful PaymentIntent sharing a calculation counts for accounting. Avoid duplicate tax recording and reversal calls. Keep the fulfillment webhook and verify its signature. Stripe does not adjust tax to the captured amount or automatically reverse disputes. Create both objects on the liable Connect account. Use the custom integration for destination charges with connected-account liability, line-item reversal control or control over recording time (L17–18, L92–115, L123–134).\n\n> [!warning] Contradiction\n> The earlier Stripe Tax concept listed `automatic_tax: { enabled: true }` for PaymentIntents. This guide documents a separate calculation linked through `hooks.inputs.tax.calculation`. Its `automatic_payment_methods` example does not establish support for that `automatic_tax` setting (L79–90).",
+    "change": "On 2026-11-07, the guide specified the calculated total, showed the calculation hook in the request and left recalculation and amount updates to the integrator (L79–88, L119–124). On 2026-12-29, it explicitly named the server-side hook, ruled out metadata alone and described Payment Element updates before confirmation and after cart or address changes (L79–89). It also warned against duplicate tax recording and reversal calls while retaining a signature-verified fulfillment webhook (L115). Both captures documented automatic recording after `succeeded`, flat-amount refund reversals and the same Connect account restrictions (2026-11-07 L106–111, L128–130 and 2026-12-29 L108–113, L132–134).",
+    "locator": "L77–104 for linking and limits, L106–128 for automatic actions and exclusions, L130–134 for Connect and L136–148 for the optional Tax Association lookup and several-minute reversal delay.",
+    "caption": "December 2026 basic Stripe Tax API guide for PaymentIntents covering server-side calculation linkage, Payment Element updates, automatic recording and Connect restrictions.",
+    "definition": "",
+    "answers": [
+      "Use the basic Stripe Tax API to have Stripe record tax after a correctly linked PaymentIntent reaches `succeeded` and reverse tax by flat amount for API or Dashboard refunds. Without an active registration in the customer’s jurisdiction, tax is zero. On your server, set `hooks.inputs.tax.calculation` to the calculation ID and `amount` to `tax_calculation.amount_total`. Metadata alone is insufficient. For an existing Payment Element integration, update before confirmation and display the total. Recalculate and refresh both fields and the displayed total when the cart or address changes (2026-12-29 L17–20, L79–81, L108–113). Link through Create, Update, Confirm or Capture before `succeeded`. Only the first successful payment sharing a calculation counts. Avoid duplicate recording and reversal calls, keep the signature-verified fulfillment webhook and account for capture differences and disputes yourself (L92–104, L115, L123–128). Create both objects on the liable Connect account even when using `on_behalf_of`. Choose the custom integration for destination charges with connected-account liability, line-item reversals or control over recording time (L17–18, L132–134).",
+      "On 2026-11-07, the basic PaymentIntents guide showed the calculation hook in curl, required the calculated total and explained that Stripe would not recalculate tax or update the payment amount (L79–88, L119–124). On 2026-12-29, it explicitly directed the server to set `hooks.inputs.tax.calculation` and `amount`, explained why metadata alone is insufficient and told existing Payment Element users to update before confirmation, then recalculate and refresh both fields and the displayed total if the cart or address changes (L79–89, L123–128). It added guidance to avoid duplicate tax recording and refund reversals while keeping the fulfillment webhook and verifying its signature (L115). Both dates retained the `succeeded` cutoff, one tax transaction per calculation, automatic recording after success, flat-amount refund reversals and the liable-account rule for Connect (2026-11-07 L101–111, L128–130 and 2026-12-29 L103–113, L132–134)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:31:23+00:00",
+    "job": "S4605",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "34f441e59186f5ef48b24a1f8405528ac086f96196b501e6702cb63195979cb0",
+    "deadline": 165,
+    "bytes": 50686,
+    "thread_sha256": "e2309f12dfa2475f6a8be6062cb669212671df140c3c2abb4ce99c621ef9bc02",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20145,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1135,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:31:56+00:00",
+    "elapsed": 32.72821595799178,
+    "answer": "4fbfae2bd3e9b180866119520e6e2ee60a2962dc61aeea533d1e892dfdb22117"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:31:23+00:00",
+    "job": "S4605",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "34f441e59186f5ef48b24a1f8405528ac086f96196b501e6702cb63195979cb0",
+    "deadline": 165,
+    "bytes": 50686,
+    "thread_sha256": "e2309f12dfa2475f6a8be6062cb669212671df140c3c2abb4ce99c621ef9bc02",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20145,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1135,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:31:56+00:00",
+    "elapsed": 32.72821595799178,
+    "answer": "4fbfae2bd3e9b180866119520e6e2ee60a2962dc61aeea533d1e892dfdb22117"
+  },
+  "source/approved.json": {
+    "job": "S4605",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4605",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Basic Tax API integration with PaymentIntents\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/payment-intent/simplified\"\nraw_files:\n  - \"stripe-tax-payment-intent-simplified-2026-12-29.md\"\n  - \"stripe-tax-payment-intent-simplified-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Basic Stripe Tax API\n\nWith the basic Stripe Tax API integration, your server links a Tax Calculation to a PaymentIntent and sets the payment amount to the calculated total. Stripe records the tax transaction after payment succeeds and handles flat-amount refund reversals automatically.\n\n- Without an active registration in the customer’s jurisdiction, the calculation returns zero tax. Set `hooks.inputs.tax.calculation` to the calculation ID and `amount` to `tax_calculation.amount_total`. Metadata alone does not establish the link. For an existing Payment Element integration, update before confirmation and show the customer the total. Recalculate, update both fields and refresh the displayed total after cart or address changes (L20, L79–81).\n- Create, Update, Confirm and Capture accept a calculation until `succeeded`. Only the first successful PaymentIntent sharing a calculation counts for accounting. Avoid duplicate tax recording and reversal calls. Keep the fulfillment webhook and verify its signature. Stripe does not adjust tax to the captured amount or automatically reverse disputes. Create both objects on the liable Connect account. Use the custom integration for destination charges with connected-account liability, line-item reversal control or control over recording time (L17–18, L92–115, L123–134).\n\n> [!warning] Contradiction\n> The earlier Stripe Tax concept listed `automatic_tax: { enabled: true }` for PaymentIntents. This guide documents a separate calculation linked through `hooks.inputs.tax.calculation`. Its `automatic_payment_methods` example does not establish support for that `automatic_tax` setting (L79–90).\n\nOn 2026-11-07, the guide specified the calculated total, showed the calculation hook in the request and left recalculation and amount updates to the integrator (L79–88, L119–124). On 2026-12-29, it explicitly named the server-side hook, ruled out metadata alone and described Payment Element updates before confirmation and after cart or address changes (L79–89). It also warned against duplicate tax recording and reversal calls while retaining a signature-verified fulfillment webhook (L115). Both captures documented automatic recording after `succeeded`, flat-amount refund reversals and the same Connect account restrictions (2026-11-07 L106–111, L128–130 and 2026-12-29 L108–113, L132–134).\n\nEvidence — [[raw/stripe-tax-payment-intent-simplified-2026-12-29|Basic Stripe Tax API, December 29]] · L77–104 for linking and limits, L106–128 for automatic actions and exclusions, L130–134 for Connect and L136–148 for the optional Tax Association lookup and several-minute reversal delay.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described the basic PaymentIntents integration, recommended for most PaymentIntents use cases. The merchant calculated tax and linked the calculation to the payment. Stripe then managed tax transaction recording and flat-amount refund reversals.\n\n## Key takeaways and detail locators\n\n> [!warning] Contradiction\n> The Stripe Tax concept lists `automatic_tax: { enabled: true }` as a PaymentIntent setting. This guide documented a separate Tax Calculation linked through `hooks[inputs][tax][calculation]`. Its example enabled `automatic_payment_methods`, which did not establish support for Checkout’s `automatic_tax` setting on PaymentIntents (L77–97).\n\n- Stripe calculated tax only in jurisdictions with an active tax registration. Without registration in the customer’s location, the calculation returned zero tax. The guide described address collection and IP-based estimates, with the server requesting a calculation and displaying the adjusted total and tax information to the client (L20–47).\n- The merchant set the PaymentIntent `amount` to the calculation’s `amount_total`. Create, Update, Confirm and Capture supported linking a calculation until the PaymentIntent reached `succeeded`. Each calculation could produce only one tax transaction. If several linked PaymentIntents succeeded, accounting reflected only the first (L77–102).\n- With a correctly linked calculation, Stripe created the tax transaction after payment success and included total tax on receipts. API and Dashboard refunds triggered flat-amount tax reversals. If a refund failed, Stripe reversed the earlier reversal (L106–111).\n- The merchant remained responsible for recalculating tax after payment changes and updating the payment amount. Stripe did not adjust the tax transaction to match the captured amount or automatically reverse tax for disputes (L119–124).\n- For Connect, both objects had to be created on the liable account. If `automatic_tax[liability]` assigned liability to the connected account, both belonged there. If the platform was liable, both belonged on the platform. `on_behalf_of` did not permit a connected-account calculation with a platform PaymentIntent. The guide directed destination charges with connected-account liability, line-item reversal control and control over recording time to the [custom integration](https://docs.stripe.com/tax/payment-intent/custom.md) (L17–18, L128–130).\n- Automatically recorded transactions had Stripe Data `source_type` of `external` because Stripe created them from the linked calculation. The tax report `id` column held the associated PaymentIntent ID. The deprecated `payment_intent` source type could still appear in historical data (L113–117).\n- The optional `GET /v1/tax/associations/find` lookup used `payment_intent` as a query parameter to inspect successful or failed tax transaction creation. Reversals took several minutes to be recorded and appear in the association. The example showed a successful payment followed by a refund, with both attempts committed. It included no failed-attempt example (L132–170).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-payment-intent-simplified-2026-12-29|December 29, 2026 · Basic Stripe Tax API]]\n\n- [[raw/stripe-tax-payment-intent-simplified-2026-11-07|tax/payment-intent/simplified · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Storing the calculation ID in `metadata` alone doesn’t link it or enable automatic tax transaction recording.",
+          "location": "L79"
+        },
+        {
+          "text": "If the cart or customer address changes, create a new calculation, update both `amount` and `hooks.inputs.tax.calculation`, and refresh the displayed total.",
+          "location": "L81"
+        },
+        {
+          "text": "Don’t duplicate automatic recording with `create_from_calculation`, refund-reversal calls, or a tax-recording webhook.",
+          "location": "L115"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4605-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-payment-intent-simplified#December 29, 2026 · Basic Stripe Tax API|Basic Stripe Tax API]] — December 2026 basic Stripe Tax API guide for PaymentIntents covering server-side calculation linkage, Payment Element updates, automatic recording and Connect restrictions.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-payment-intent-simplified-2026-12-29.md",
+      "raw_sha256": "bc18bbf9bb0ad62d06428ee181ff6a3ea3f9799c1f4ed3a0ba98631479beedd4",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 79,
+          "text": "Storing the calculation ID in `metadata` alone doesn’t link it or enable automatic tax transaction recording."
+        },
+        {
+          "line": 81,
+          "text": "If the cart or customer address changes, create a new calculation, update both `amount` and `hooks.inputs.tax.calculation`, and refresh the displayed total."
+        },
+        {
+          "line": 115,
+          "text": "Don’t duplicate automatic recording with `create_from_calculation`, refund-reversal calls, or a tax-recording webhook."
+        }
+      ],
+      "summary": "With the basic Stripe Tax API integration, your server links a Tax Calculation to a PaymentIntent and sets the payment amount to the calculated total. Stripe records the tax transaction after payment succeeds and handles flat-amount refund reversals automatically.",
+      "details": "- Without an active registration in the customer’s jurisdiction, the calculation returns zero tax. Set `hooks.inputs.tax.calculation` to the calculation ID and `amount` to `tax_calculation.amount_total`. Metadata alone does not establish the link. For an existing Payment Element integration, update before confirmation and show the customer the total. Recalculate, update both fields and refresh the displayed total after cart or address changes (L20, L79–81).\n- Create, Update, Confirm and Capture accept a calculation until `succeeded`. Only the first successful PaymentIntent sharing a calculation counts for accounting. Avoid duplicate tax recording and reversal calls. Keep the fulfillment webhook and verify its signature. Stripe does not adjust tax to the captured amount or automatically reverse disputes. Create both objects on the liable Connect account. Use the custom integration for destination charges with connected-account liability, line-item reversal control or control over recording time (L17–18, L92–115, L123–134).\n\n> [!warning] Contradiction\n> The earlier Stripe Tax concept listed `automatic_tax: { enabled: true }` for PaymentIntents. This guide documents a separate calculation linked through `hooks.inputs.tax.calculation`. Its `automatic_payment_methods` example does not establish support for that `automatic_tax` setting (L79–90).",
+      "change": "On 2026-11-07, the guide specified the calculated total, showed the calculation hook in the request and left recalculation and amount updates to the integrator (L79–88, L119–124). On 2026-12-29, it explicitly named the server-side hook, ruled out metadata alone and described Payment Element updates before confirmation and after cart or address changes (L79–89). It also warned against duplicate tax recording and reversal calls while retaining a signature-verified fulfillment webhook (L115). Both captures documented automatic recording after `succeeded`, flat-amount refund reversals and the same Connect account restrictions (2026-11-07 L106–111, L128–130 and 2026-12-29 L108–113, L132–134).",
+      "locator": "L77–104 for linking and limits, L106–128 for automatic actions and exclusions, L130–134 for Connect and L136–148 for the optional Tax Association lookup and several-minute reversal delay.",
+      "caption": "December 2026 basic Stripe Tax API guide for PaymentIntents covering server-side calculation linkage, Payment Element updates, automatic recording and Connect restrictions.",
+      "definition": "",
+      "answers": [
+        "Use the basic Stripe Tax API to have Stripe record tax after a correctly linked PaymentIntent reaches `succeeded` and reverse tax by flat amount for API or Dashboard refunds. Without an active registration in the customer’s jurisdiction, tax is zero. On your server, set `hooks.inputs.tax.calculation` to the calculation ID and `amount` to `tax_calculation.amount_total`. Metadata alone is insufficient. For an existing Payment Element integration, update before confirmation and display the total. Recalculate and refresh both fields and the displayed total when the cart or address changes (2026-12-29 L17–20, L79–81, L108–113). Link through Create, Update, Confirm or Capture before `succeeded`. Only the first successful payment sharing a calculation counts. Avoid duplicate recording and reversal calls, keep the signature-verified fulfillment webhook and account for capture differences and disputes yourself (L92–104, L115, L123–128). Create both objects on the liable Connect account even when using `on_behalf_of`. Choose the custom integration for destination charges with connected-account liability, line-item reversals or control over recording time (L17–18, L132–134).",
+        "On 2026-11-07, the basic PaymentIntents guide showed the calculation hook in curl, required the calculated total and explained that Stripe would not recalculate tax or update the payment amount (L79–88, L119–124). On 2026-12-29, it explicitly directed the server to set `hooks.inputs.tax.calculation` and `amount`, explained why metadata alone is insufficient and told existing Payment Element users to update before confirmation, then recalculate and refresh both fields and the displayed total if the cart or address changes (L79–89, L123–128). It added guidance to avoid duplicate tax recording and refund reversals while keeping the fulfillment webhook and verifying its signature (L115). Both dates retained the `succeeded` cutoff, one tax transaction per calculation, automatic recording after success, flat-amount refund reversals and the liable-account rule for Connect (2026-11-07 L101–111, L128–130 and 2026-12-29 L103–113, L132–134)."
+      ]
+    },
+    "review": {
+      "job_id": "S4605",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Stripe Tax L14 lists `automatic_tax: { enabled: true }` for PaymentIntents and L149 frames the integration choice against `automatic_tax`. The 2026-11-07 guide L17–18, L79–87 and 2026-12-29 guide L17–18, L79–89 document a separate Tax Calculation linked through `hooks.inputs.tax.calculation`. The choice is between basic automatic transaction management and custom control over line-item reversals or recording time. Neither capture establishes PaymentIntent support for that `automatic_tax` setting. The existing warnings acknowledge the enablement issue. Independent review confirms the source, both answers and reciprocal caption are grounded. The comparison distinguishes newly explicit instructions from retained behavior, including the success cutoff, refund handling and Connect restrictions. All three quotes match their current locators. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4605-route"
+      ]
+    },
+    "review_sha256": "854d4e838c0598018a30327574bd55a7b2575a700655f4a162da5312878d3be3",
+    "worker_sha256": "4fbfae2bd3e9b180866119520e6e2ee60a2962dc61aeea533d1e892dfdb22117",
+    "baseline": "c58e11fedbaa0634a69f81dc0e097d79348b3a947a0b4e91053a4dee33311148"
+  }
+}

@@ -1,0 +1,44 @@
+--- raw/stripe-issuing-controls-real-time-authentications-2026-11-07.md
++++ raw/stripe-issuing-controls-real-time-authentications-2026-12-29.md
+@@ -42,15 +42,15 @@
+ 
+ | field name | required or optional | description |
+ | --- | --- | --- |
+-| **Stripe-Version** | Required | Version in `YYYY-dd-mm` format. |
++| **Stripe-Version** | Required | Version in `YYYY-MM-DD` format. |
+ | **Content-Type** | Optional | The only content type accepted for Authentication webhook responses is `application/json`. |
+ 
+ **Body**
+ 
+ | field name | required or optional | type | description |
+ | --- | --- | --- | --- |
+-| **challenge** | Required | Boolean | To contain the `decision` field. |
+-| **decision** | Required | Enum | Determines how to proceed with the authentication. One of `challenge_cardholder`, `approve_without_challenge` or `decline_without_challenge`. |
++| **challenge** | Required | Object | Contains the `decision` parameter, for example `{"challenge": {"decision": "approve_without_challenge"}}`. |
++| **challenge.decision** | Required | Enum | Determines how to proceed with the authentication. One of `challenge_cardholder`, `approve_without_challenge` or `decline_without_challenge`. |
+ | **metadata** | Optional | Set of [key-value pairs](https://docs.stripe.com/api/metadata.md) | This is useful for storing additional information about the object in a structured format. |
+ 
+ ## Handle webhooks from Stripe
+@@ -69,7 +69,7 @@
+ 
+ The `issuing_authentication.decision` webhook is synchronous, which enables you make a decision per authentication in real time. You can include your decision in the response body of the webhook request. To do so you must also specify the `Content-Type` header as `application/json`.
+ 
+-After Stripe processes the response, we fire a discrete `issuing_authentication.updated` event. In this, the top-level `challenge` in the request turns to `null`, and `status` becomes `pending_challenge_decisions`.
++In the `issuing_authentication.decision` request, the top-level `challenge` is null and `status` is `pending_challenge_decision`. After Stripe processes your response, Stripe sends a discrete `issuing_authentication.updated` event.
+ 
+ When you answer the request, the top-level `challenge.decision` reflects your challenge decision—either `approve_without_challenge`, `decline_without_challenge`, or `challenge_cardholder`. Accordingly, `status` changes to `approved`, `failed`, or `requires_api_approval`, and `challenge.decision_reason` gets filled with `webhook_response`
+ 
+@@ -129,7 +129,7 @@
+ 
+ ### User timeout
+ 
+-If Stripe doesn’t receive your response within three seconds, the [authentication](https://docs.stripe.com/api/issuing/authentications.md) proceeds with `cardholder_challenge` and `webhook_timeout` events, and a `challenge.decision_reason`.
++If Stripe doesn’t receive your response within three seconds, the [authentication](https://docs.stripe.com/api/issuing/authentications.md) proceeds with `challenge.decision` set to `challenge_cardholder` and `challenge.decision_reason` set to `webhook_timeout`.
+ 
+ ### Invalid response
+ 
+@@ -137,4 +137,4 @@
+ 
+ ### Stripe error
+ 
+-If Stripe can’t process your response successfully, the [authentication](https://docs.stripe.com/api/issuing/authentications.md) proceeds with a `cardholder_challenge`. In this case, Stripe sets `challenge.decision_reason` to `stripe_error`.+If Stripe can’t process your response successfully, the [authentication](https://docs.stripe.com/api/issuing/authentications.md) proceeds with `challenge.decision` set to `challenge_cardholder` and `challenge.decision_reason` set to `stripe_error`.

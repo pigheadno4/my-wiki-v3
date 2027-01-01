@@ -1,0 +1,54 @@
+--- wiki/sources/source-stripe-subscriptions-schedules.md
++++ wiki/sources/source-stripe-subscriptions-schedules.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Subscription Schedules"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-01
++date_updated: 2026-12-02
+ canonical_url: https://docs.stripe.com/billing/subscriptions/subscription-schedules
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-basil-2025-07-30-add-schedule-phase-duration-2026-11-07.md"
+   - "stripe-changelog-2019-10-17-updates-subscription-renewal-properties-2026-11-07.md"
+   - "stripe-api-subscription-schedules-2026-11-07.md"
+   - "stripe-api-subscription-schedules-cancel-2026-11-07.md"
+@@ -95,12 +96,21 @@
+ 
+ - `duration.interval` plus `duration.interval_count` is recommended over manually setting `start_date` and `end_date`.
+ - `iterations` counts billing periods, including for installment examples.
++
++- [[source-stripe-subscriptions-schedules#July 2025 Basil schedule phase duration]] — July Basil duration replacement and the historical iterations scope.
++
+ - `trial_end` can end before the phase end or at the phase end.
+ - A phase can configure items, discounts, quantities, billing cycle anchor, taxes, and metadata, subject to the particular API or Dashboard path.
+ 
+ - [[raw/stripe-changelog-2019-11-05-nests-subscription-schedule-settings-2026-11-07]] — 2019-11-05 archived Stripe API reference. Subscription Schedule settings nesting.
+ 
+ - [[raw/stripe-changelog-2020-08-27-renames-phases-attributes-subscription-schedules-2026-11-07]] — 2020-08-27 archived Stripe API reference. Subscription Schedule phase attribute renames.
++
++### July 2025 Basil schedule phase duration
++
++The `2025-07-30.basil` changelog adds time-based phase `duration` for mixed-interval subscription schedules. A duration specifies a length and an interval of `day`, `week`, `month`, or `year`. Stripe marks the older `iterations` parameter deprecated and directs mixed-interval schedule Create and Update callers to use `duration`. The note gives no removal date or validation rules for supplying both. (July raw lines 7–21.)
++
++The REST row adds `duration` to request `phases[]` on Subscription Schedule Create and Update, and to `schedule_details.phases[]` on [[source-stripe-api-invoices-create-preview#Overview|Invoice Create Preview]]. Preview is a prospective request. The row does not describe a response change or confirm a live phase transition. PHP lists no SDK change; Go and .NET list phase bindings without a separate Update binding in their rows. The direct REST upgrade used `Stripe-Version: 2025-07-30.basil`. (July raw lines 25–29 and 43–80.)
+ 
+ ## Two proration behavior settings
+ 
+@@ -116,6 +126,8 @@
+ Five attributes can be set at both `default_settings` and phase level: `automatic_tax`, `billing_thresholds`, `collection_method`, `default_payment_method`, and `invoice_settings`. A phase value overrides the schedule default; absent both, customer or account defaults apply.
+ 
+ To use manual `default_tax_rates` for a phase, set its `automatic_tax.enabled=false`, including when the schedule default might later enable automatic tax. Manual tax rates and enabled automatic tax cannot apply to the same phase; remove manual rates to enable automatic tax. Enabling automatic tax directly on a subscription with an attached schedule updates its current phase and the schedule default. Future phases with no explicit setting inherit that changed default. Retained manual rates on such a phase do not become a fallback if automatic tax calculation fails.
++
++- [[source-stripe-usage-based-billing-thresholds-setup#May 2025 Basil billing thresholds restoration]] — 2025-05-28.basil reference. Billing threshold restoration and distinct legacy usage retirement.
+ 
+ ## Phase metadata rules
+ 
+@@ -193,6 +205,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-07-30-add-schedule-phase-duration-2026-11-07|July 30, 2025 Basil schedule phase duration changelog]]
+ - [[raw/stripe-changelog-2019-10-17-updates-subscription-renewal-properties-2026-11-07|October 17, 2019 Subscription Schedule renewal change, captured November 7, 2026]]
+ - [[raw/stripe-api-subscription-schedules-2026-11-07|Subscription Schedules API family, captured 2026-11-07]]
+ - [[raw/stripe-api-subscription-schedules-cancel-2026-11-07|Cancel a Subscription Schedule API, captured 2026-11-07]]

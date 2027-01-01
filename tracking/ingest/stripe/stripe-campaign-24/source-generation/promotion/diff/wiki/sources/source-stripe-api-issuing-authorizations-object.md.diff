@@ -1,0 +1,59 @@
+--- wiki/sources/source-stripe-api-issuing-authorizations-object.md
++++ wiki/sources/source-stripe-api-issuing-authorizations-object.md
+@@ -6,6 +6,9 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/issuing/authorizations/object"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-issuing-authorizations-expired-2026-11-07.md"
++  - "stripe-changelog-basil-2025-03-31-issuing-json-webhook-2026-11-07.md"
++  - "stripe-changelog-basil-2025-03-31-new-network-fallback-issuing-authorization-reason-code-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-12-18-issuing-merchant-tax-id-2026-11-07.md"
+   - "stripe-api-issuing-authorizations-object-2026-11-07.md"
+@@ -35,6 +38,12 @@
+ 
+ Read `approved` separately from the lifecycle status. A closed authorization alone does not tell you it was captured. See [[source-stripe-api-issuing-transactions]] for the separate Transaction family and [[source-stripe-api-issuing-authorizations-list]] for List filters (raw lines 161–162 and 239–258).
+ 
++### March 2025 Basil Issuing authorization expiry status
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil`. It changes authorizations that Stripe expires from `reversed` to `expired`. Previously, Stripe expiry and acquiring-business reversal shared `reversed`. The changelog says a reversed authorization cannot be captured and the held funds can be released. A Stripe-expired authorization can still be captured later. The note leaves the late-capture window, eligibility and fund-release timing unspecified (changelog raw lines 9–19, 69–76).
++
++The REST table adds `expired` to both the Issuing Authorization object’s `status` and the List request’s `status` filter. The language tables give separate binding scopes (changelog raw lines 23–65). For the separately dated November filter documentation and its parameter-summary and enum discrepancy, see [[source-stripe-api-issuing-authorizations-list#Status filter|Issuing Authorization List status filter]]. See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
++
+ ## Pending request and verification history
+ 
+ The object schema says `pending_request` is non-null only during an `issuing_authorization.request` webhook. The [[source-stripe-api-issuing-authorizations-approve|deprecated Approve response example]] shows the field populated outside that documented webhook scope. That example does not establish general REST availability (object raw lines 233–234, Approve capture lines 123–134). See [[source-stripe-api-events-types#Selection and preview scope]] for the event selection requirement.
+@@ -45,11 +54,23 @@
+ 
+ - [[raw/stripe-changelog-acacia-2024-11-20-issuing-fraud-challenges-2026-11-07]] — 2024-11-20.acacia reference. Two Issuing Authorization fraud challenge evidence fields.
+ 
++### March 2025 Basil Issuing authorization JSON response
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil`. On real-time `issuing_authorization.request` webhook requests, Stripe sends `Accept: application/json` to match the integration's existing JSON response requirement. A webhook handler that cannot respond in JSON might return HTTP 406, which Stripe says is visible in Workbench. A response other than HTTP 200 can cause a real-time authorization to decline (changelog raw lines 9–17, 21–28).
++
++The note calls for updating the webhook endpoint API version and testing the integration, including Connect if used. The release does not specify the decision response body, response deadline, retries or fallback behavior. See the separate [[source-stripe-api-events-types#Selection and preview scope|event selection guidance]] (changelog raw lines 21–28).
++
+ ### December 2024 Acacia Issuing network fallback authorizations
+ 
+ The `2024-12-18.acacia` changelog says an Issuing Authorization is created when the card network responds on Stripe's behalf because Stripe is unavailable. For backward compatibility, `request_history.reason` is `card_active` on network approval and `webhook_error` on network decline. These mappings apply to the documented network fallback (changelog raw lines 5–13, 17–24).
+ 
+ The new authorization triggers `issuing_authorization.created`. Stripe might also send `issuing_authorization.request` depending on the failure mode. The changelog does not specify which failure modes send it or an event order. See the [[source-stripe-api-events-types#Trigger distinctions|v1 event taxonomy]] for general event navigation (changelog raw lines 9–13).
++
++### March 2025 Basil Issuing network fallback reason
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil` and adds `network_fallback` to the Issuing Authorization object’s `request_history[].reason` enum. This value identifies authorizations handled by the card network when Stripe is unavailable. Stripe calls the addition breaking for integrations that expect a fixed set of values and directs them to accommodate it (changelog raw lines 9–25, 63–70).
++
++The December Acacia section above documents its contemporaneous approval and decline reason mapping and event scope. The March note lists no enum removal or new rule for approval, decline or event delivery. Python, Node.js and Go list the new value in their SDK change tables. Ruby, PHP, Java and .NET are marked unaffected in their binding sections (changelog raw lines 27–59). See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
+ ## Related
+ 
+@@ -58,6 +79,9 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-issuing-authorizations-expired-2026-11-07|March 31, 2025 Basil Issuing Authorization expiry changelog]]
++- [[raw/stripe-changelog-basil-2025-03-31-issuing-json-webhook-2026-11-07|March 31, 2025 Basil Issuing real-time authorization JSON response changelog]]
++- [[raw/stripe-changelog-basil-2025-03-31-new-network-fallback-issuing-authorization-reason-code-2026-11-07|March 31, 2025 Basil Issuing network fallback reason changelog]]
+ - [[raw/stripe-changelog-acacia-2024-12-18-issuing-auths-when-stripe-unavailable-2026-11-07|Issuing authorizations during Stripe unavailability, 2024-12-18.acacia]]
+ - [[raw/stripe-changelog-acacia-2024-12-18-issuing-merchant-tax-id-2026-11-07|Issuing merchant tax ID, 2024-12-18.acacia]]
+ - [[raw/stripe-api-issuing-authorizations-object-2026-11-07|Issuing Authorization object, captured 2026-11-07]]

@@ -1,0 +1,69 @@
+--- raw/stripe-file-upload-2026-11-07.md
++++ raw/stripe-file-upload-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Use the File Upload API to securely send files to Stripe, such as dispute evidence, identification documents, and so on.
+ 
+-We support the ability to upload files to Stripe directly from the browser. Write JavaScript that calls the appropriate endpoint and includes your *publishable* API key. If you need to generate a *file link* for an uploaded file, you need to call the upload API from your integration’s back end instead, following [best practices](https://docs.stripe.com/keys-best-practices.md) by using a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md) that has **Files: Write** permission or a well-protected secret API key.
++We support the ability to upload files to Stripe directly from the browser. Write JavaScript that calls the appropriate endpoint and includes your *publishable* API key. If you need to generate a *file link* for an uploaded file, you need to call the upload API from your integration’s back end instead, following [best practices](https://docs.stripe.com/keys-best-practices.md) by using a [secret key](https://docs.stripe.com/keys.md) that has **Files: Write** permission or a well-protected full-access secret key.
+ 
+ When you upload a file to Stripe using the API, it returns a file token and other information about the file. You can then use the token in other API calls. This guide describes this process.
+ 
+@@ -64,32 +64,28 @@
+ 
+ To retrieve the API resource for a file, make a GET request to the **/v1/files** endpoint of the **files.stripe.com** subdomain providing the file upload ID:
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://files.stripe.com/v1/files/{{FILE_ID}} \
+-  -u <<YOUR_SECRET_KEY>>
++  -u <<YOUR_SECRET_KEY>>:
+ ```
+ 
+-When using restricted API keys, you must receive prior access to the `Files` resource.
++When using secret keys, you must receive prior access to the `Files` resource.
+ 
+ ## Download the file contents 
+ 
+ If the file purpose allows downloading the file contents, then the [file](https://docs.stripe.com/api/files/object.md) includes a non-null `url` field indicating how to access the contents. This url requires authentication with your Stripe API keys.
+ 
+ ```bash
+-curl https://files.stripe.com/v1/files/{{FILE_ID}}/contents
+-  -u <<YOUR_SECRET_KEY>>
++curl https://files.stripe.com/v1/files/{{FILE_ID}}/contents \
++  -u <<YOUR_SECRET_KEY>>:
+ ```
+ 
+ If you want unauthenticated access to a file whose purpose allows downloading, then you can produce anonymous download links by creating a [file_link](https://docs.stripe.com/api.md#file_links).
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/file_links \
+-  -u <<YOUR_SECRET_KEY>>
+-  -d file={{FILE_ID}}
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "file={{FILE_ID}}"
+ ```
+ 
+ The file_link resource has a `url` field that allows unauthenticated access to the contents of the file.
+@@ -98,12 +94,10 @@
+ 
+ After you upload a file, you can use the file upload ID in other API requests. For example, to attach an uploaded file to a particular dispute as evidence:
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/disputes/{{DISPUTE_ID}}
+-  -u <<YOUR_SECRET_KEY>>
+-  -d "evidence[receipt]"={{FILE_ID}}
++```curl
++curl https://api.stripe.com/v1/disputes/{{DISPUTE_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "evidence[receipt]={{FILE_ID}}"
+ ```
+ 
+ You can only use an uploaded file in a single API request.

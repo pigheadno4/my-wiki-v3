@@ -1,0 +1,65 @@
+--- wiki/sources/source-stripe-subscriptions-coupons.md
++++ wiki/sources/source-stripe-subscriptions-coupons.md
+@@ -2,9 +2,13 @@
+ title: "Stripe — Coupons and Promotion Codes for Subscriptions"
+ type: source
+ date_ingested: 2026-11-08
++date_updated: 2026-11-30
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/coupons"
+ raw_files:
++  - "stripe-api-coupons-create-2026-11-07.md"
++  - "stripe-api-coupons-update-2026-11-07.md"
++  - "stripe-api-discounts-delete-2026-11-07.md"
+   - "stripe-billing-subscriptions-coupons-2026-11-07.md"
+   - "stripe-subscriptions-coupons-2026.md"
+ tags: [stripe, subscriptions, coupons, promotion-codes, discounts, stackable]
+@@ -20,12 +24,26 @@
+ 
+ Only a coupon's **name** can be edited after creation. `applies_to` can restrict eligible products; associated promotion codes inherit those product restrictions. If no subscription product matches, adding the coupon yields no discount. Existing discounts are reflected in subscription-change prorations, but proration line items cannot be further discounted on the generated invoice (old lines 39–95; new lines 53–109).
+ 
++The name-only statement above is the subscription guide's wording. The separate [2026-11-07 Update Coupon API reference](https://docs.stripe.com/api/coupons/update) documents additional request fields.
++
+ - `duration=once` applies to the first invoice and is the stated **default** in the November capture. After that invoice finalizes, the subscription's `discounts` array no longer includes the consumed discount, while the invoice retains it (new lines 193–205).
+ - `duration=repeating` uses `duration_in_months`; `duration=forever` continues indefinitely. A backdated subscription counts coupon duration from the backdated start, so an elapsed backdated period can consume repeating duration (old lines 215–229; new lines 193–207).
+ 
+ The May capture already described `once` consumption at finalization and also used “finalized or paid” in a later explanatory bullet (old lines 221–227). The November finalization wording does not itself prove a changed runtime transition. The slightly different yearly repeating examples (old line 217; new line 197) do not establish a semantic change.
+ 
+ Deleting a coupon prevents new application to subscriptions or invoices, but does not remove discounts already present (old line 195; new line 176). November's coupon-versus-code table adds that deletion archives associated promotion codes (new line 33). A code whose underlying coupon becomes invalid is permanently inactive, as are codes that expire or reach their own max redemption count (old lines 398–402; new lines 378–382).
++
++### Create a coupon API
++
++The [2026-11-07 Create API capture](https://docs.stripe.com/api/coupons/create) documents `POST /v1/coupons` and returns the Coupon object. Choose `percent_off` or `amount_off` with `currency`. A percentage must be greater than zero and at most 100. A fixed discount uses a positive integer amount and supports `currency_options` only when `amount_off` is passed. Currency option keys must be supported three-letter ISO codes. The fixed-amount example applies a USD 200 coupon and shows invoice totals of zero on a USD 100 subtotal and USD 100 on a USD 300 subtotal (API lines 7–9, 42–54, 85–93).
++
++The API defaults subscription duration to `once`. `repeating` requires a positive `duration_in_months`. The optional `redeem_by` timestamp cannot be more than five years in the future and bars application to new customers after that date. See API lines 56–83 for duration, ID, redemption count, metadata and name. The `2026-10-28.endive` curl example explicitly sets `forever` and returns one test-mode coupon (API lines 11–40).
++
++### Update a coupon API
++
++Use `POST /v1/coupons/:id` with the required Coupon ID. The API prose identifies base `currency`, `duration`, and `amount_off` as immutable. Its parameter list exposes `name`, `metadata`, and [`currency_options`](https://docs.stripe.com/api/coupons/update.md?query=currency_options) for amount-based coupons. The currency-option keys must be supported three-letter ISO currency codes (API lines 7, 11–16, 42–56).
++
++Post an empty value for a metadata key to clear that key or an empty value for `metadata` to clear all keys. A successful call returns the updated Coupon. A deleted Coupon is one documented example of an error. The `2026-10-28.endive` example updates one metadata key in test mode (API lines 11–39, 50–60).
+ 
+ ## Redemption limits
+ 
+@@ -57,6 +75,12 @@
+ 
+ **Discount-only updates do not create prorations or an invoice.** A separate billable current-cycle change can trigger prorations; when combined in one call, Stripe calculates that proration using the updated pricing and discount state (old lines 583–587; new lines 499–503). The discount update is not itself the proration trigger.
+ 
++### Delete a Customer's applied discount
++
++The separate [2026-11-07 Delete Customer Discount API](https://docs.stripe.com/api/discounts/delete) removes the currently applied discount through `DELETE /v1/customers/:customer_id/discount`. Pass the Customer ID. Success returns a discount object with `deleted: true`; the reference documents an error if no discount exists on that Customer. The `2026-10-28.endive` fixture creates a Customer but does not show attaching a discount before deletion (Delete Customer Discount API lines 5–21, 24–40).
++
++This operation targets the applied Customer discount. The [[raw/stripe-api-discounts-2026-11-07|Discounts API family]] lists a separate [subscription discount removal endpoint](https://docs.stripe.com/api/discounts/subscription_delete.md) at lines 13–15. See the coupon lifecycle above for deleting the underlying Coupon.
++
+ ## Other discount routes and scripts
+ 
+ The guide also lists negative customer balance, negative invoice items, and a cheaper second Price as alternative discount methods (old lines 589–597; new lines 505–513).
+@@ -71,5 +95,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-coupons-create-2026-11-07|2026-11-07 Create a coupon API reference]]
++- [[raw/stripe-api-coupons-update-2026-11-07|2026-11-07 Update a coupon API reference]]
++- [[raw/stripe-api-discounts-delete-2026-11-07|2026-11-07 Delete a customer discount API reference]]
+ - [[raw/stripe-billing-subscriptions-coupons-2026-11-07|2026-11-07 coupons guide capture]]
+ - [[raw/stripe-subscriptions-coupons-2026|2026-05-13 coupons guide capture]]

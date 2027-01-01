@@ -1,0 +1,355 @@
+{
+  "source/1/checks.json": {
+    "job": "S3243",
+    "stage": "source",
+    "raw_sha256": "b838f0ad3397c443b4917c339b83dafa93782cefa7e8efbf52db4dd649670c2f",
+    "result_sha256": "abacf5ebea585430ffd602e7587f448e71ad73c814ec9889516bb37226cdfa81",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3243",
+    "receipt": "84d9aec3999156bf2ac0b8e0aca3282fa7e2e1108698f20825ae7a6bad4f399a",
+    "cues": "eb9db7bfdb98bae1a67c87533f5e06f7d3494fb744413bf77620951b0fc1a580",
+    "findings": [],
+    "seconds": 0.00048704096116125584
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "a03e4a82edb53751fae3c026e491e843eee9422fd756cc6eb01a02a6b85949f3",
+    "initial": {
+      "attempt": 1,
+      "job": "S3243",
+      "receipt": "84d9aec3999156bf2ac0b8e0aca3282fa7e2e1108698f20825ae7a6bad4f399a",
+      "cues": "eb9db7bfdb98bae1a67c87533f5e06f7d3494fb744413bf77620951b0fc1a580",
+      "findings": [],
+      "seconds": 0.0005017498042434454
+    },
+    "clock": 1821220.839722291
+  },
+  "source/1/input.json": {
+    "job_id": "S3243",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-controls-real-time-authorizations-direct-webhook-migration.md",
+    "canonical_url": "https://docs.stripe.com/issuing/controls/real-time-authorizations/direct-webhook-migration",
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29.md",
+    "raw_sha256": "b838f0ad3397c443b4917c339b83dafa93782cefa7e8efbf52db4dd649670c2f",
+    "concept": "stripe-issuing",
+    "source_baseline": "3eac06804a4273a4bf19a9526b85f596043cd0928005a26397ae19002fb11a92",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3243",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Migrate to direct authorization webhook responses\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations/direct-webhook-migration\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, migration]\n---\n\n## December 29, 2026 · Migrate to direct webhook response\n\nExisting Stripe Issuing integrations can replace the deprecated `/approve` or `/decline` call with a decision in the `issuing_authorization.request` webhook response. Stripe still sends `issuing_authorization.created` or `issuing_authorization.updated` after the decision.\n\n- Return HTTP `200` with a specific `Stripe-Version` and matching JSON containing Boolean `approved`. Partial approvals for controllable amounts can include `amount`. Response validation failures produce `request_history.reason=webhook_error` and a detailed `request_history.reason_message`.\n- Stripe recommends gradually shifting traffic after sandbox testing. If both methods are used for one request, the API decision takes priority.\n\nOn November 7, 2026, both Ruby examples read the payload and then referenced `event` without showing its construction (lines 71–74, 94–97). On December 29, 2026, both examples construct and verify the event and halt with HTTP `400` on JSON parsing or signature verification errors (lines 71–80, 100–109). The direct response requirements and API decision precedence stayed the same (both captures, lines 48–50, 63).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29|Migrate to direct webhook response, December 29]] · Lines 9–17, 34–50, 56–63 and 68–145, including both Ruby handlers under `Migrate to direct response`.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] migration guide applies to existing Issuing integrations that call the deprecated [[source-stripe-api-issuing-authorizations-approve#Overview|Approve]] or [[source-stripe-api-issuing-authorizations-decline#Overview|Decline]] operation during `issuing_authorization.request` processing. The direct flow returns the authorization decision in the webhook response and removes the additional API call. Stripe still sends a subsequent `issuing_authorization.created` or `issuing_authorization.updated` event. The guide routes new integrations to [[source-stripe-issuing-controls-real-time-authorizations|direct real-time authorization responses]]. See [[stripe-issuing#Authorizations and transactions]] for the broader event and resource flow (raw lines 5–17, 32–36).\n\n## Response and validation\n\nReturn HTTP 200 with a specific `Stripe-Version` header and a Boolean `approved` in a JSON body compatible with that version. For controllable-amount authorizations, the guide permits optional `amount` for a partial approval. The `2023-08-16` version appears in the Ruby migration example (raw lines 38–50, 96–115).\n\nWhen response validation fails, the guide records `request_history.reason=webhook_error` and a detailed `request_history.reason_message`. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization readback]] for the object context and the separate [[source-stripe-issuing-controls-real-time-authorizations#Monitoring and two public-preview fallbacks|real-time authorization guide]] for timeout and fallback behavior (migration guide raw lines 52–57).\n\n## Migration precedence\n\nThe guide recommends sandbox testing followed by a gradual shift from legacy endpoint calls to direct responses. **If an integration uses both the legacy method and a direct response for the same request, the API method’s decision takes precedence.** The Ruby example branches by authorization and inspects the later event’s request history. It illustrates migration behavior within the capture’s scope (raw lines 59–65, 88–134).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29|December 29, 2026 · Migrate to direct webhook response]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "This guide only applies if you use the `/approve` and `/decline` endpoints for real-time authorizations.",
+        "location": "L13"
+      },
+      {
+        "text": "After the decision, an `issuing_authorization.created` or `issuing_authorization.updated` webhook event is still sent.",
+        "location": "L34"
+      },
+      {
+        "text": "You must respond with an HTTP status code of `200`, a `Stripe-Version` header set to a specific API version, and a Boolean of `approved` in the JSON body.",
+        "location": "L48"
+      },
+      {
+        "text": "If you call an API method and include the direct webhook response body, the API method decision takes priority.",
+        "location": "L63"
+      },
+      {
+        "text": "event = Stripe::Webhook.construct_event(payload, sig_header, ENV.fetch('STRIPE_WEBHOOK_SECRET'))",
+        "location": "L75"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3243-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations-direct-webhook-migration#December 29, 2026 · Migrate to direct webhook response|Migrate to direct webhook response]] — December 2026 Stripe Issuing migration guide for replacing deprecated `/approve` or `/decline` calls with direct `issuing_authorization.request` responses.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29.md",
+    "raw_sha256": "b838f0ad3397c443b4917c339b83dafa93782cefa7e8efbf52db4dd649670c2f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3243",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Both dates retain the migration scope, versioned response requirements, conditional partial approval amount, validation diagnostics, API decision precedence and subsequent events. December 29 adds event construction, signature verification and HTTP 400 error handling to both Ruby examples without changing the documented migration requirements. The example API version remains unchanged. All five quotes match their current locators, the reciprocal route targets the correct chapter and no material conflict or omitted warning was found.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3243-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:21:21+00:00",
+    "job": "S3243",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "027f630ce62f16b04b0f75a53e646f7d93ca40946cb339c70c3eedb1b77c41e5",
+    "deadline": 165,
+    "bytes": 56652,
+    "thread_sha256": "a49dc025579b2a88a0f00eef4cdf58450743123ccd8d8452f1fe506e3f3634b7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21438,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 180,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:36+00:00",
+    "elapsed": 14.592676791828126,
+    "answer": "333ca77704c852ca591d1eb686b03b4fe48a8f0d2ac5856bab48698b91150a99"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:21:21+00:00",
+    "job": "S3243",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "027f630ce62f16b04b0f75a53e646f7d93ca40946cb339c70c3eedb1b77c41e5",
+    "deadline": 165,
+    "bytes": 56652,
+    "thread_sha256": "a49dc025579b2a88a0f00eef4cdf58450743123ccd8d8452f1fe506e3f3634b7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21438,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 180,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:36+00:00",
+    "elapsed": 14.592676791828126,
+    "answer": "333ca77704c852ca591d1eb686b03b4fe48a8f0d2ac5856bab48698b91150a99"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3243",
+    "attempt": 1,
+    "at": "2026-12-30T11:21:36+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "8fbb64fb440b5700872b3e164749ba789a91cf1cad5ee8ef892b1c74f884de15",
+    "review": "333ca77704c852ca591d1eb686b03b4fe48a8f0d2ac5856bab48698b91150a99",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Both dates retain the migration scope, versioned response requirements, conditional partial approval amount, validation diagnostics, API decision precedence and subsequent events. December 29 adds event construction, signature verification and HTTP 400 error handling to both Ruby examples without changing the documented migration requirements. The example API version remains unchanged. All five quotes match their current locators, the reciprocal route targets the correct chapter and no material conflict or omitted warning was found.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "This guide only applies if you use the `/approve` and `/decline` endpoints for real-time authorizations."
+      },
+      {
+        "line": 34,
+        "text": "After the decision, an `issuing_authorization.created` or `issuing_authorization.updated` webhook event is still sent."
+      },
+      {
+        "line": 48,
+        "text": "You must respond with an HTTP status code of `200`, a `Stripe-Version` header set to a specific API version, and a Boolean of `approved` in the JSON body."
+      },
+      {
+        "line": 63,
+        "text": "If you call an API method and include the direct webhook response body, the API method decision takes priority."
+      },
+      {
+        "line": 75,
+        "text": "event = Stripe::Webhook.construct_event(payload, sig_header, ENV.fetch('STRIPE_WEBHOOK_SECRET'))"
+      }
+    ],
+    "summary": "Existing Stripe Issuing integrations can replace the deprecated `/approve` or `/decline` call with a decision in the `issuing_authorization.request` webhook response. Stripe still sends `issuing_authorization.created` or `issuing_authorization.updated` after the decision.",
+    "details": "- Return HTTP `200` with a specific `Stripe-Version` and matching JSON containing Boolean `approved`. Partial approvals for controllable amounts can include `amount`. Response validation failures produce `request_history.reason=webhook_error` and a detailed `request_history.reason_message`.\n- Stripe recommends gradually shifting traffic after sandbox testing. If both methods are used for one request, the API decision takes priority.",
+    "change": "On November 7, 2026, both Ruby examples read the payload and then referenced `event` without showing its construction (lines 71–74, 94–97). On December 29, 2026, both examples construct and verify the event and halt with HTTP `400` on JSON parsing or signature verification errors (lines 71–80, 100–109). The direct response requirements and API decision precedence stayed the same (both captures, lines 48–50, 63).",
+    "locator": "Lines 9–17, 34–50, 56–63 and 68–145, including both Ruby handlers under `Migrate to direct response`.",
+    "caption": "December 2026 Stripe Issuing migration guide for replacing deprecated `/approve` or `/decline` calls with direct `issuing_authorization.request` responses.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide directs developers maintaining Stripe Issuing integrations that call `/approve` or `/decline` during real-time authorization to return the decision directly to `issuing_authorization.request`. New integrations should use direct responses from the start (lines 9–17). Return HTTP `200`, a specific `Stripe-Version` and version-compatible JSON with Boolean `approved`. Partial approvals for controllable amounts may include `amount`. If both methods are used for the same request, the API decision wins (lines 48–50, 63). Stripe sends `issuing_authorization.created` or `issuing_authorization.updated` after the decision. Response validation failures appear as `webhook_error` in `request_history.reason` with details in `request_history.reason_message` (lines 34, 56–57). The Ruby example illustrates approval using `2023-08-16` and reads history only on `issuing_authorization.created` (lines 109–143).",
+      "On November 7, 2026, both Ruby/Sinatra handlers read the payload and used `event` without showing how to construct it (lines 68–74, 91–97). On December 29, 2026, both read `HTTP_STRIPE_SIGNATURE`, call `Stripe::Webhook.construct_event` with the payload, signature and webhook secret, and halt with HTTP `400` on JSON parsing or signature verification errors (lines 68–80, 97–109). This edits the examples without introducing a new documented migration requirement. Both captures retain HTTP `200`, a specific `Stripe-Version`, matching JSON with Boolean `approved`, optional `amount` for controllable-amount partial approvals, API decision precedence when both methods are used, and a subsequent `issuing_authorization.created` or `issuing_authorization.updated` event (both dates, lines 34, 48–50, 63). `2023-08-16` remains the example version (November 7, line 111 and December 29, line 123)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:20:54+00:00",
+    "job": "S3243",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3dd5596f2b8a99c4e41763da7f015588e665a13c324b5f264ce47eea4b0b9e96",
+    "deadline": 165,
+    "bytes": 48815,
+    "thread_sha256": "ac7f4a27723d5d160272eef469acca1b9e0f7cd580da75d6277cf7f3789e2776",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19486,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 916,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:19+00:00",
+    "elapsed": 24.836686916882172,
+    "answer": "a03e4a82edb53751fae3c026e491e843eee9422fd756cc6eb01a02a6b85949f3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:20:54+00:00",
+    "job": "S3243",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3dd5596f2b8a99c4e41763da7f015588e665a13c324b5f264ce47eea4b0b9e96",
+    "deadline": 165,
+    "bytes": 48815,
+    "thread_sha256": "ac7f4a27723d5d160272eef469acca1b9e0f7cd580da75d6277cf7f3789e2776",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19486,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 916,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:19+00:00",
+    "elapsed": 24.836686916882172,
+    "answer": "a03e4a82edb53751fae3c026e491e843eee9422fd756cc6eb01a02a6b85949f3"
+  },
+  "source/approved.json": {
+    "job": "S3243",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3243",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Migrate to direct authorization webhook responses\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations/direct-webhook-migration\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29.md\"\n  - \"stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, migration]\n---\n\n## December 29, 2026 · Migrate to direct webhook response\n\nExisting Stripe Issuing integrations can replace the deprecated `/approve` or `/decline` call with a decision in the `issuing_authorization.request` webhook response. Stripe still sends `issuing_authorization.created` or `issuing_authorization.updated` after the decision.\n\n- Return HTTP `200` with a specific `Stripe-Version` and matching JSON containing Boolean `approved`. Partial approvals for controllable amounts can include `amount`. Response validation failures produce `request_history.reason=webhook_error` and a detailed `request_history.reason_message`.\n- Stripe recommends gradually shifting traffic after sandbox testing. If both methods are used for one request, the API decision takes priority.\n\nOn November 7, 2026, both Ruby examples read the payload and then referenced `event` without showing its construction (lines 71–74, 94–97). On December 29, 2026, both examples construct and verify the event and halt with HTTP `400` on JSON parsing or signature verification errors (lines 71–80, 100–109). The direct response requirements and API decision precedence stayed the same (both captures, lines 48–50, 63).\n\nEvidence — [[raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29|Migrate to direct webhook response, December 29]] · Lines 9–17, 34–50, 56–63 and 68–145, including both Ruby handlers under `Migrate to direct response`.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] migration guide applies to existing Issuing integrations that call the deprecated [[source-stripe-api-issuing-authorizations-approve#Overview|Approve]] or [[source-stripe-api-issuing-authorizations-decline#Overview|Decline]] operation during `issuing_authorization.request` processing. The direct flow returns the authorization decision in the webhook response and removes the additional API call. Stripe still sends a subsequent `issuing_authorization.created` or `issuing_authorization.updated` event. The guide routes new integrations to [[source-stripe-issuing-controls-real-time-authorizations|direct real-time authorization responses]]. See [[stripe-issuing#Authorizations and transactions]] for the broader event and resource flow (raw lines 5–17, 32–36).\n\n## Response and validation\n\nReturn HTTP 200 with a specific `Stripe-Version` header and a Boolean `approved` in a JSON body compatible with that version. For controllable-amount authorizations, the guide permits optional `amount` for a partial approval. The `2023-08-16` version appears in the Ruby migration example (raw lines 38–50, 96–115).\n\nWhen response validation fails, the guide records `request_history.reason=webhook_error` and a detailed `request_history.reason_message`. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization readback]] for the object context and the separate [[source-stripe-issuing-controls-real-time-authorizations#Monitoring and two public-preview fallbacks|real-time authorization guide]] for timeout and fallback behavior (migration guide raw lines 52–57).\n\n## Migration precedence\n\nThe guide recommends sandbox testing followed by a gradual shift from legacy endpoint calls to direct responses. **If an integration uses both the legacy method and a direct response for the same request, the API method’s decision takes precedence.** The Ruby example branches by authorization and inspects the later event’s request history. It illustrates migration behavior within the capture’s scope (raw lines 59–65, 88–134).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29|December 29, 2026 · Migrate to direct webhook response]]\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "This guide only applies if you use the `/approve` and `/decline` endpoints for real-time authorizations.",
+          "location": "L13"
+        },
+        {
+          "text": "After the decision, an `issuing_authorization.created` or `issuing_authorization.updated` webhook event is still sent.",
+          "location": "L34"
+        },
+        {
+          "text": "You must respond with an HTTP status code of `200`, a `Stripe-Version` header set to a specific API version, and a Boolean of `approved` in the JSON body.",
+          "location": "L48"
+        },
+        {
+          "text": "If you call an API method and include the direct webhook response body, the API method decision takes priority.",
+          "location": "L63"
+        },
+        {
+          "text": "event = Stripe::Webhook.construct_event(payload, sig_header, ENV.fetch('STRIPE_WEBHOOK_SECRET'))",
+          "location": "L75"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3243-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations-direct-webhook-migration#December 29, 2026 · Migrate to direct webhook response|Migrate to direct webhook response]] — December 2026 Stripe Issuing migration guide for replacing deprecated `/approve` or `/decline` calls with direct `issuing_authorization.request` responses.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-direct-webhook-migration-2026-12-29.md",
+      "raw_sha256": "b838f0ad3397c443b4917c339b83dafa93782cefa7e8efbf52db4dd649670c2f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "This guide only applies if you use the `/approve` and `/decline` endpoints for real-time authorizations."
+        },
+        {
+          "line": 34,
+          "text": "After the decision, an `issuing_authorization.created` or `issuing_authorization.updated` webhook event is still sent."
+        },
+        {
+          "line": 48,
+          "text": "You must respond with an HTTP status code of `200`, a `Stripe-Version` header set to a specific API version, and a Boolean of `approved` in the JSON body."
+        },
+        {
+          "line": 63,
+          "text": "If you call an API method and include the direct webhook response body, the API method decision takes priority."
+        },
+        {
+          "line": 75,
+          "text": "event = Stripe::Webhook.construct_event(payload, sig_header, ENV.fetch('STRIPE_WEBHOOK_SECRET'))"
+        }
+      ],
+      "summary": "Existing Stripe Issuing integrations can replace the deprecated `/approve` or `/decline` call with a decision in the `issuing_authorization.request` webhook response. Stripe still sends `issuing_authorization.created` or `issuing_authorization.updated` after the decision.",
+      "details": "- Return HTTP `200` with a specific `Stripe-Version` and matching JSON containing Boolean `approved`. Partial approvals for controllable amounts can include `amount`. Response validation failures produce `request_history.reason=webhook_error` and a detailed `request_history.reason_message`.\n- Stripe recommends gradually shifting traffic after sandbox testing. If both methods are used for one request, the API decision takes priority.",
+      "change": "On November 7, 2026, both Ruby examples read the payload and then referenced `event` without showing its construction (lines 71–74, 94–97). On December 29, 2026, both examples construct and verify the event and halt with HTTP `400` on JSON parsing or signature verification errors (lines 71–80, 100–109). The direct response requirements and API decision precedence stayed the same (both captures, lines 48–50, 63).",
+      "locator": "Lines 9–17, 34–50, 56–63 and 68–145, including both Ruby handlers under `Migrate to direct response`.",
+      "caption": "December 2026 Stripe Issuing migration guide for replacing deprecated `/approve` or `/decline` calls with direct `issuing_authorization.request` responses.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide directs developers maintaining Stripe Issuing integrations that call `/approve` or `/decline` during real-time authorization to return the decision directly to `issuing_authorization.request`. New integrations should use direct responses from the start (lines 9–17). Return HTTP `200`, a specific `Stripe-Version` and version-compatible JSON with Boolean `approved`. Partial approvals for controllable amounts may include `amount`. If both methods are used for the same request, the API decision wins (lines 48–50, 63). Stripe sends `issuing_authorization.created` or `issuing_authorization.updated` after the decision. Response validation failures appear as `webhook_error` in `request_history.reason` with details in `request_history.reason_message` (lines 34, 56–57). The Ruby example illustrates approval using `2023-08-16` and reads history only on `issuing_authorization.created` (lines 109–143).",
+        "On November 7, 2026, both Ruby/Sinatra handlers read the payload and used `event` without showing how to construct it (lines 68–74, 91–97). On December 29, 2026, both read `HTTP_STRIPE_SIGNATURE`, call `Stripe::Webhook.construct_event` with the payload, signature and webhook secret, and halt with HTTP `400` on JSON parsing or signature verification errors (lines 68–80, 97–109). This edits the examples without introducing a new documented migration requirement. Both captures retain HTTP `200`, a specific `Stripe-Version`, matching JSON with Boolean `approved`, optional `amount` for controllable-amount partial approvals, API decision precedence when both methods are used, and a subsequent `issuing_authorization.created` or `issuing_authorization.updated` event (both dates, lines 34, 48–50, 63). `2023-08-16` remains the example version (November 7, line 111 and December 29, line 123)."
+      ]
+    },
+    "review": {
+      "job_id": "S3243",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Both dates retain the migration scope, versioned response requirements, conditional partial approval amount, validation diagnostics, API decision precedence and subsequent events. December 29 adds event construction, signature verification and HTTP 400 error handling to both Ruby examples without changing the documented migration requirements. The example API version remains unchanged. All five quotes match their current locators, the reciprocal route targets the correct chapter and no material conflict or omitted warning was found.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3243-route"
+      ]
+    },
+    "review_sha256": "333ca77704c852ca591d1eb686b03b4fe48a8f0d2ac5856bab48698b91150a99",
+    "worker_sha256": "a03e4a82edb53751fae3c026e491e843eee9422fd756cc6eb01a02a6b85949f3",
+    "baseline": "3eac06804a4273a4bf19a9526b85f596043cd0928005a26397ae19002fb11a92"
+  }
+}

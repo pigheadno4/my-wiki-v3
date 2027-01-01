@@ -1,0 +1,490 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "b7ad4ea9200cbbd6775a9c50456df86fb4e9daa1c78b0833d8810692e6658d4b",
+    "decision_checks": {
+      "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate": "197dd459214c1988ffc3e6e13e94754c0f7b761701c549ee4159da10fff78b75",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Connect OAuth reference"
+        ],
+        [
+          "oauth-reference",
+          "oauth reference"
+        ],
+        [
+          "Using OAuth with Standard accounts"
+        ],
+        [
+          "oauth-standard-accounts",
+          "oauth standard accounts"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "connect oauth reference": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "oauth-reference": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "read_write": [
+          [
+            14,
+            "## December 2026 documentation"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "using oauth with standard accounts": [
+          [
+            14,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2727": {
+          "operation": "Connect OAuth reference",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 reference requires a platform to send the user to Stripe with `client_id`, `response_type=code` and explicit `scope=read_write`. Omission or `read_only` produces an error. Only registered extensions can use `read_only`. The June 2021 restriction on connecting accounts controlled by another platform applies to `read_write` platforms and exempts extensions (lines 13–15, 38–51). On success, the platform exchanges the code once within five minutes using a matching live or test key. The response identifies the connected account by `stripe_user_id`. Reuse revokes the connection (lines 88–94, 116–141, 168–170). Both token and deauthorization requests accept a secret key or a restricted key with Connect OAuth Write permission, even though the examples show secret keys (lines 124–135, 205–213). To rotate a compromised token, use the saved original refresh token and match the exposed token’s mode and scope. Stripe immediately revokes the previous matching token. Without the saved refresh token, the guide directs the platform to revoke access (lines 149–162). Deauthorization requires a connected Standard account and matching connection mode. Return of the submitted `stripe_user_id` confirms revocation. The platform loses Dashboard and API access while the account holder retains access. Dashboard removal permanently resets platform controls (lines 195–227, 245–249).",
+          "dated_comparison": "On November 7, 2026, Stripe listed the `read_only` default and extension-only explicit use but left platform omission unresolved. On December 29, 2026, Stripe retained the default and explicitly says platforms must send `read_write` or receive an error, including when they omit `scope`. It directs developers needing read-only access to Stripe Apps (both captures, line 51). November described secret keys for exchange and deauthorization (lines 124, 191). December also permits restricted keys with Connect OAuth Write permission and specifies `invalid_client` without it (lines 124–135, 205). December adds instructions to rotate an exposed token using the saved refresh token, matching mode and any narrower exposed scope, or revoke access if the refresh token was not saved (lines 149–162). Both captures already documented revocation of existing access tokens with matching scope and mode on refresh, connection revocation on code reuse, and Standard-only deauthorization (November lines 137–139, 187, December lines 139–141, 201). Replacing example code and account ID values with placeholders changed no requirement (November lines 131, 199, December lines 131, 213).",
+          "review": "Topic clear. The proposed topic is new. Both captures support the source, standalone answers, reciprocal caption and definition. December line 51 clarifies platform scope requirements and the extension exception. Lines 124–135, 149–162 and 205 establish the restricted-key permissions and rotation guidance. The comparison correctly distinguishes these additions from unchanged revocation rules and example substitutions. The source preserves the token deprecation and refresh-mode tensions without assuming a resolution. All three quotes match their current locators. Independent review found no material issue, consistent with the empty local findings."
+        },
+        "S2728": {
+          "operation": "Using OAuth with Standard accounts",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide requires a Standard Connect platform to request `read_write` explicitly. Omission or `read_only` produces an error instead of authorization. Only registered extensions can use the `read_only` default. Since June 2021, platforms using `read_write` cannot connect Standard accounts controlled by another platform, and extensions are unaffected by that restriction. Stripe recommends Connect Onboarding for new platforms (lines 9–13, 44–50). The platform configures redirect URLs and uses the appropriate client ID, including a Sandbox ID for a Sandbox account. The user approves or denies access on Stripe, and the platform checks the returned `state`. Denial returns an error. After approval, the platform exchanges the short-lived, single-use code at `POST /oauth/token` with a matching-mode secret key or restricted key with Connect OAuth **Write** permission. A successful exchange completes the connection and returns `stripe_user_id` for subsequent `Stripe-Account` requests (lines 32–36, 52, 62–64, 74–89, 94–107, 127–133). Platform-created data is visible to the account and accessible to its other connected platforms. User disconnection triggers `account.application.deauthorized` for cleanup. The platform can deauthorize an account with Stripe Dashboard access using `POST /oauth/deauthorize`, with Connect OAuth **Write** required if using a restricted key (lines 24, 137–150).",
+          "dated_comparison": "Both November 7 and December 29, 2026 list `scope=read_write` for platforms and retain the June 2021 restriction on Standard accounts controlled by another platform, with extensions unaffected (both dates, lines 11–13, 44–48). November called `read_only` the default without resolving omission. December specifies that only registered extensions can use that default and that platforms omitting `scope` or requesting `read_only` see an error instead of authorization (both dates, line 50). Both retain live or test secret keys for token exchange and platform deauthorization for accounts with Stripe Dashboard access. December additionally documents restricted keys with Connect OAuth **Write** for both operations and matching mode for token exchange (November lines 98–105, 139–150 and December lines 98–105, 139–152). The authorization code and connected account ID substitutions change only the examples (both dates, lines 101 and 147). These edits establish what the guide documents, not when Stripe introduced the behavior.",
+          "review": "Topic clear. The proposed topic is new. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December line 50 resolves November’s omitted-scope ambiguity. December lines 105 and 150 document restricted-key permissions while retaining the token exchange mode distinction. Both captures support the platform restriction, extension exception, connection outcome, data visibility warning and Dashboard condition for platform deauthorization. The comparison correctly separates example substitutions from documented requirements. All three quotes match their current locators. No material conflicts or local findings remain."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2727": "b36cc670f72b663e5beefaf05ac90db42db030831a4184fb267af569f8921cd4",
+      "S2728": "2d27b9066373fe5c511259addbf5f325fc9cb72fb5fa7555de0326c262e8b898"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-connect-oauth-reference.md": "51564e0e14e9162e2822e0079f801e441e4149b0ad1aa2fcc682f46272ad5d7f",
+      "wiki/sources/source-stripe-connect-oauth-standard-accounts.md": "fdf589844b56e7d46fb064b138910ab2c7154113962f961cce2e230c3145de59",
+      "wiki/concepts/stripe-connect-oauth.md": "197dd459214c1988ffc3e6e13e94754c0f7b761701c549ee4159da10fff78b75"
+    },
+    "changes": {
+      "wiki/concepts/stripe-connect-oauth.md": {
+        "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "197dd459214c1988ffc3e6e13e94754c0f7b761701c549ee4159da10fff78b75",
+        "patch": "--- \n+++ \n@@ -0,0 +1,16 @@\n+---\n+title: \"Stripe Connect OAuth\"\n+type: concept\n+category: technology\n+tags: [stripe, stripe-connect-oauth]\n+---\n+\n+## Overview\n+\n+Stripe Connect OAuth lets a platform send a user to Stripe for authorization and exchange the returned code for an account connection and the connected account’s ID. See [[source-stripe-connect-oauth-reference#December 29, 2026 · Connect OAuth reference|Connect OAuth reference]].\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-connect-oauth-standard-accounts#December 29, 2026 · Using OAuth with Standard accounts|Using OAuth with Standard accounts]] — Stripe Standard account OAuth guide for platforms requesting `read_write`, exchanging authorization codes and revoking access with appropriately permissioned keys.\n+\n+- [[source-stripe-connect-oauth-reference#December 29, 2026 · Connect OAuth reference|Connect OAuth reference]] — Stripe Connect OAuth reference for platforms requesting `read_write`, exchanging a one-use code, rotating exposed tokens and revoking Standard account access."
+      }
+    },
+    "evidence": {
+      "S2727": "2712e452ed9c80f6af5f84c139f3c68a9114950f8166af9e84c0c87750a5fbee",
+      "S2728": "4236ed9a3572ecd63af90abb90b39ad528ea62c2e5e4c581bc7c4939635d36be"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The overview correctly distinguishes user authorization from the platform’s code exchange, which completes the connection and returns the account ID. Both December 29 captions accurately scope platform requests to `read_write` and preserve Standard-account revocation scope. The linked chapters consistently cover the extension exception, controlled-account restriction, key permissions, single-use codes and data visibility. The reference preserves the compromised-token rotation prerequisites, revocation fallback and unresolved token guidance. The dated comparisons distinguish December clarifications from unchanged requirements. Both routes resolve to their intended chapters. No material contradiction or regression remains.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T00:33:20+00:00",
+    "job": "S2727",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fc2910df3f3d92baee7b169e56d2db74ad2a3f26d2702d7be075259ec00c87c2",
+    "deadline": 165,
+    "bytes": 70818,
+    "thread_sha256": "e17433f1c6b0db486c3129ef6afa8e0fd5d383f732e04d4de0cd60dfa15f9831",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25050,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 136,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:29+00:00",
+    "elapsed": 8.909782582893968,
+    "answer": "143658965c515fcc0f4621c63e6eaacde7cada8db0d25d7611ba391c12709c30"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:33:20+00:00",
+    "job": "S2727",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fc2910df3f3d92baee7b169e56d2db74ad2a3f26d2702d7be075259ec00c87c2",
+    "deadline": 165,
+    "bytes": 70818,
+    "thread_sha256": "e17433f1c6b0db486c3129ef6afa8e0fd5d383f732e04d4de0cd60dfa15f9831",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25050,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 136,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:29+00:00",
+    "elapsed": 8.909782582893968,
+    "answer": "143658965c515fcc0f4621c63e6eaacde7cada8db0d25d7611ba391c12709c30"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "b7ad4ea9200cbbd6775a9c50456df86fb4e9daa1c78b0833d8810692e6658d4b",
+    "outputs": {
+      "wiki/sources/source-stripe-connect-oauth-reference.md": "51564e0e14e9162e2822e0079f801e441e4149b0ad1aa2fcc682f46272ad5d7f",
+      "wiki/sources/source-stripe-connect-oauth-standard-accounts.md": "fdf589844b56e7d46fb064b138910ab2c7154113962f961cce2e230c3145de59",
+      "wiki/concepts/stripe-connect-oauth.md": "197dd459214c1988ffc3e6e13e94754c0f7b761701c549ee4159da10fff78b75"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The overview correctly distinguishes user authorization from the platform’s code exchange, which completes the connection and returns the account ID. Both December 29 captions accurately scope platform requests to `read_write` and preserve Standard-account revocation scope. The linked chapters consistently cover the extension exception, controlled-account restriction, key permissions, single-use codes and data visibility. The reference preserves the compromised-token rotation prerequisites, revocation fallback and unresolved token guidance. The dated comparisons distinguish December clarifications from unchanged requirements. Both routes resolve to their intended chapters. No material contradiction or regression remains.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S2727",
+    "stage": "source",
+    "raw_sha256": "140925ff59f4497c0e27a9e9e37f5d8edfad063540786f5b790947bd3be32c38",
+    "result_sha256": "e6e50bc46bb21d7496834923bdd80ab5c813574cf2e4899e7a8ccabcfa5b15bf",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2727",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-oauth-reference.md",
+    "canonical_url": "https://docs.stripe.com/connect/oauth-reference",
+    "raw_path": "raw/stripe-connect-oauth-reference-2026-12-29.md",
+    "raw_sha256": "140925ff59f4497c0e27a9e9e37f5d8edfad063540786f5b790947bd3be32c38",
+    "concept": "stripe-connect-oauth",
+    "source_baseline": "9b2065017c1f49e33d26ea30c003fb59c34a4d782b783c5456b7aca26989a5e2",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2727",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Connect OAuth reference\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/oauth-reference\"\nraw_files:\n  - \"stripe-connect-oauth-reference-2026-12-29.md\"\n  - \"stripe-connect-oauth-reference-2026-11-07.md\"\ntags: [stripe, connect, oauth]\n---\n\n## December 29, 2026 · Connect OAuth reference\n\nConnect OAuth platforms must explicitly request `scope=read_write` when authorizing an account. Omitting `scope` or requesting `read_only` produces an error despite the listed default. Only registered extensions can use `read_only`, and Stripe directs developers seeking read-only access to another account’s data to Stripe Apps.\n\n- Since June 2021, a platform using `read_write` can’t connect an account controlled by another platform. Extensions are exempt from that change. Other platforms connected to a Standard account also have access to data your platform creates for it.\n- For `POST /oauth/token` and `POST /oauth/deauthorize`, use a secret key or a restricted key with **Write** permission for **Connect OAuth**. Missing permission produces `invalid_client`. Match the key mode to the authorization code for exchange or the original connection for revocation. Reusing a code revokes the connection.\n\nTo rotate an exposed access token, use the saved original `refresh_token`, `grant_type=refresh_token` and a key matching the exposed token’s mode. Specify the exposed token’s scope if narrower than the refresh token’s. Stripe immediately revokes the previous token with that scope and mode. Without the saved refresh token, the guide directs you to revoke account access. Deauthorization is limited to Standard accounts. Dashboard removal permanently resets platform controls even after reconnection.\n\n> [!warning] Contradiction\n> The rotation instructions say to store and use both returned tokens for future requests, while the response table marks both deprecated and directs connected-account requests to the platform secret key with `Stripe-Account` (lines 160–174). General refresh guidance allows test or live key selection and mentions a different `livemode` where applicable, but `invalid_grant` includes a key and refresh-token mode mismatch (lines 139, 174, 188). The guide does not resolve when cross-mode refresh works.\n\nOn November 7, 2026, the authorization table listed `read_only` as the default and limited explicit use to extensions without explaining omission by platforms. On December 29, 2026, it explicitly requires platforms to request `read_write`, describes the error for omission or `read_only`, and directs read-only integrations to Stripe Apps (both captures, line 51). November documented secret keys for token and deauthorization requests (lines 124, 191). December also documents restricted keys with Connect OAuth Write permission and adds compromised-token rotation instructions (lines 124–135, 149–162, 205). The same-scope, same-mode refresh revocation and code-reuse warning remain unchanged (November lines 137–139, December lines 139–141). The code and account ID substitutions are example edits only (November lines 131, 199, December lines 131, 213).\n\nEvidence — [[raw/stripe-connect-oauth-reference-2026-12-29|Connect OAuth reference, December 29]] · December 29, 2026, lines 11–15, 48–54 and 88–98 for authorization, 124–147 and 149–188 for exchange, rotation and token errors, 195–227 and 241–249 for revocation and Dashboard removal.\n\nRelated — [[stripe]] · [[stripe-connect-oauth]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect OAuth reference\n\nThe November 7, 2026 reference describes the Connect OAuth authorization, token exchange and removal endpoints. It dates the restriction on `read_write` platforms connecting accounts controlled by another platform to June 2021 and exempts extensions from that change. Data a platform creates for a Standard account is visible to the account and can be visible to its other connected platforms.\n\n- [[raw/stripe-connect-oauth-changes-for-standard-platforms-2026-11-07]] — Exact dated Standard platform OAuth change reference.\n\n- [[source-stripe-connect-oauth-standard-accounts#November 2026 OAuth for legacy Standard Connect accounts]] — The November Standard walkthrough describes setup and callback scope alongside the OAuth reference.\n\n### Authorize the account\n\n`GET https://connect.stripe.com/oauth/authorize` uses the application `client_id` and `response_type=code`. An explicit `redirect_uri` must exactly match a configured URI and use HTTPS in live mode. Omission selects the first configured URI. Stripe returns any supplied `state`; the guide describes it as useful for CSRF protection. On success the browser returns to the configured URI with a one-use authorization code that expires in five minutes, the scope, and supplied state. The error prose says the browser redirects only for `access_denied`; it otherwise describes a JSON error dictionary. Optional `stripe_user[...]` prefill applies to new accounts. Field-specific limits and ignored invalid values are listed in the capture.\n\nThe scope table calls `read_only` the default and says only extensions can explicitly specify it. The table does not resolve how omitted scope affects eligibility for a Standard platform.\n\n### Exchange or refresh a token\n\n`POST https://connect.stripe.com/oauth/token` takes `grant_type=authorization_code` with `code`, or `grant_type=refresh_token` with `refresh_token`. An authorization-code exchange requires the key mode that matched the code. The endpoint is non-idempotent. Consuming the same code more than once revokes the account connection. A refresh can request equal or narrower scope, defaults to the refresh token’s scope, and revokes existing access tokens with the same scope and mode. The optional token-request `scope` has no effect on an authorization-code exchange.\n\nTwo details in the same capture need separate readings. The [token request prose and cURL fixture](../../raw/stripe-connect-oauth-reference-2026-11-07.md#L124-L133) show a `client_secret` POST parameter and HTTP Basic authentication via `-u`, respectively. The [refresh prose and response](../../raw/stripe-connect-oauth-reference-2026-11-07.md#L135-L157) describe live or test key selection and a different `livemode` where applicable. The [error table](../../raw/stripe-connect-oauth-reference-2026-11-07.md#L170-L175) lists a key/refresh-token mode mismatch under `invalid_grant`. The capture leaves the relationship between these statements unresolved.\n\nThe response identifies the account by `stripe_user_id` and also reports `scope`, `livemode` and bearer `token_type`. The `access_token`, `stripe_publishable_key` and `refresh_token` fields are marked deprecated. For subsequent connected-account requests, the reference routes to the platform key and `Stripe-Account` account context.\n\n### Deauthorize or remove an account\n\n`POST https://connect.stripe.com/oauth/deauthorize` is documented for Standard accounts. The platform sends `client_id` and `stripe_user_id` with a secret key matching the connection mode. A successful response returns the same `stripe_user_id`. Revocation removes platform Dashboard and API access and preserves the account holder’s access. The `no_deauth_on_controlled_account` error routes to account rejection. The Dashboard’s **Remove account** action also permanently resets platform controls such as payout timing, even if the account later reconnects. These are documentation claims without observed OAuth or removal outcomes in the capture.\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[source-stripe-api-authentication#Connected-account request context|Connected-account request authentication]]\n- [[source-stripe-api-accounts#November 2026 Accounts v1 legacy Connect guide|Legacy Connect Accounts v1 guide]]\n- [[source-stripe-building-extensions#Historical OAuth and account scope|Historical extension OAuth and account scope]]\n- [[source-stripe-building-extensions#Disconnect and cleanup|Historical extension disconnect and cleanup]]\n- [[source-stripe-api-account-reject#Dashboard and reversal routes|Account rejection and Dashboard routes]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-oauth-reference-2026-12-29|December 29, 2026 · Connect OAuth reference]]\n\n- [[raw/stripe-connect-oauth-reference-2026-11-07|Connect OAuth reference (November 2026 capture)]]\n",
+    "quotes": [
+      {
+        "text": "If a platform requests **read\\_only** or omits `scope`, Stripe displays an error",
+        "location": "L51"
+      },
+      {
+        "text": "A restricted API key needs the **Write** permission for the **Connect OAuth** resource.",
+        "location": "L135"
+      },
+      {
+        "text": "If you didn’t save the `refresh_token`, you can’t rotate the access token.",
+        "location": "L162"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2727-route",
+          "target_path": "wiki/concepts/stripe-connect-oauth.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-oauth-reference#December 29, 2026 · Connect OAuth reference|Connect OAuth reference]] — Stripe Connect OAuth reference for platforms requesting `read_write`, exchanging a one-use code, rotating exposed tokens and revoking Standard account access.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2727-definition",
+          "target_path": "wiki/concepts/stripe-connect-oauth.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Connect OAuth lets a platform send a user to Stripe for authorization and exchange the returned code for an account connection and the connected account’s ID.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-oauth-reference-2026-12-29.md",
+    "raw_sha256": "140925ff59f4497c0e27a9e9e37f5d8edfad063540786f5b790947bd3be32c38",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2727",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new. Both captures support the source, standalone answers, reciprocal caption and definition. December line 51 clarifies platform scope requirements and the extension exception. Lines 124–135, 149–162 and 205 establish the restricted-key permissions and rotation guidance. The comparison correctly distinguishes these additions from unchanged revocation rules and example substitutions. The source preserves the token deprecation and refresh-mode tensions without assuming a resolution. All three quotes match their current locators. Independent review found no material issue, consistent with the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2727-route",
+      "S2727-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:23:00+00:00",
+    "job": "S2727",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "23607c405dbb74678e95c9e250d4fe5692c2613d49ab44c95ed855751acfa1ae",
+    "deadline": 165,
+    "bytes": 62161,
+    "thread_sha256": "03153f5e0cd38cc36526a5abc5fb439ae8bc5c4ad0575ed2eec677af960cf6d2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22925,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 203,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T00:23:10+00:00",
+    "elapsed": 10.052505749976262,
+    "answer": "1492d2c74458f87c163b0f53583bed4e54d1be4757a34ef897c5c5860cf4a901"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:23:00+00:00",
+    "job": "S2727",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "23607c405dbb74678e95c9e250d4fe5692c2613d49ab44c95ed855751acfa1ae",
+    "deadline": 165,
+    "bytes": 62161,
+    "thread_sha256": "03153f5e0cd38cc36526a5abc5fb439ae8bc5c4ad0575ed2eec677af960cf6d2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22925,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 203,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T00:23:10+00:00",
+    "elapsed": 10.052505749976262,
+    "answer": "1492d2c74458f87c163b0f53583bed4e54d1be4757a34ef897c5c5860cf4a901"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2727",
+    "attempt": 1,
+    "at": "2026-12-30T00:23:10+00:00",
+    "topic": "wiki/concepts/stripe-connect-oauth.md",
+    "comparison": "0e7b9fd349c563f01d229c58ed605b899b59e643c0e1abea120825eeb564f89d",
+    "review": "1492d2c74458f87c163b0f53583bed4e54d1be4757a34ef897c5c5860cf4a901",
+    "reason": "Topic clear. The proposed topic is new. Both captures support the source, standalone answers, reciprocal caption and definition. December line 51 clarifies platform scope requirements and the extension exception. Lines 124–135, 149–162 and 205 establish the restricted-key permissions and rotation guidance. The comparison correctly distinguishes these additions from unchanged revocation rules and example substitutions. The source preserves the token deprecation and refresh-mode tensions without assuming a resolution. All three quotes match their current locators. Independent review found no material issue, consistent with the empty local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 51,
+        "text": "If a platform requests **read\\_only** or omits `scope`, Stripe displays an error"
+      },
+      {
+        "line": 135,
+        "text": "A restricted API key needs the **Write** permission for the **Connect OAuth** resource."
+      },
+      {
+        "line": 162,
+        "text": "If you didn’t save the `refresh_token`, you can’t rotate the access token."
+      }
+    ],
+    "summary": "Connect OAuth platforms must explicitly request `scope=read_write` when authorizing an account. Omitting `scope` or requesting `read_only` produces an error despite the listed default. Only registered extensions can use `read_only`, and Stripe directs developers seeking read-only access to another account’s data to Stripe Apps.",
+    "details": "- Since June 2021, a platform using `read_write` can’t connect an account controlled by another platform. Extensions are exempt from that change. Other platforms connected to a Standard account also have access to data your platform creates for it.\n- For `POST /oauth/token` and `POST /oauth/deauthorize`, use a secret key or a restricted key with **Write** permission for **Connect OAuth**. Missing permission produces `invalid_client`. Match the key mode to the authorization code for exchange or the original connection for revocation. Reusing a code revokes the connection.\n\nTo rotate an exposed access token, use the saved original `refresh_token`, `grant_type=refresh_token` and a key matching the exposed token’s mode. Specify the exposed token’s scope if narrower than the refresh token’s. Stripe immediately revokes the previous token with that scope and mode. Without the saved refresh token, the guide directs you to revoke account access. Deauthorization is limited to Standard accounts. Dashboard removal permanently resets platform controls even after reconnection.\n\n> [!warning] Contradiction\n> The rotation instructions say to store and use both returned tokens for future requests, while the response table marks both deprecated and directs connected-account requests to the platform secret key with `Stripe-Account` (lines 160–174). General refresh guidance allows test or live key selection and mentions a different `livemode` where applicable, but `invalid_grant` includes a key and refresh-token mode mismatch (lines 139, 174, 188). The guide does not resolve when cross-mode refresh works.",
+    "change": "On November 7, 2026, the authorization table listed `read_only` as the default and limited explicit use to extensions without explaining omission by platforms. On December 29, 2026, it explicitly requires platforms to request `read_write`, describes the error for omission or `read_only`, and directs read-only integrations to Stripe Apps (both captures, line 51). November documented secret keys for token and deauthorization requests (lines 124, 191). December also documents restricted keys with Connect OAuth Write permission and adds compromised-token rotation instructions (lines 124–135, 149–162, 205). The same-scope, same-mode refresh revocation and code-reuse warning remain unchanged (November lines 137–139, December lines 139–141). The code and account ID substitutions are example edits only (November lines 131, 199, December lines 131, 213).",
+    "locator": "December 29, 2026, lines 11–15, 48–54 and 88–98 for authorization, 124–147 and 149–188 for exchange, rotation and token errors, 195–227 and 241–249 for revocation and Dashboard removal.",
+    "caption": "Stripe Connect OAuth reference for platforms requesting `read_write`, exchanging a one-use code, rotating exposed tokens and revoking Standard account access.",
+    "definition": "Stripe Connect OAuth lets a platform send a user to Stripe for authorization and exchange the returned code for an account connection and the connected account’s ID.",
+    "answers": [
+      "The December 29, 2026 reference requires a platform to send the user to Stripe with `client_id`, `response_type=code` and explicit `scope=read_write`. Omission or `read_only` produces an error. Only registered extensions can use `read_only`. The June 2021 restriction on connecting accounts controlled by another platform applies to `read_write` platforms and exempts extensions (lines 13–15, 38–51). On success, the platform exchanges the code once within five minutes using a matching live or test key. The response identifies the connected account by `stripe_user_id`. Reuse revokes the connection (lines 88–94, 116–141, 168–170). Both token and deauthorization requests accept a secret key or a restricted key with Connect OAuth Write permission, even though the examples show secret keys (lines 124–135, 205–213). To rotate a compromised token, use the saved original refresh token and match the exposed token’s mode and scope. Stripe immediately revokes the previous matching token. Without the saved refresh token, the guide directs the platform to revoke access (lines 149–162). Deauthorization requires a connected Standard account and matching connection mode. Return of the submitted `stripe_user_id` confirms revocation. The platform loses Dashboard and API access while the account holder retains access. Dashboard removal permanently resets platform controls (lines 195–227, 245–249).",
+      "On November 7, 2026, Stripe listed the `read_only` default and extension-only explicit use but left platform omission unresolved. On December 29, 2026, Stripe retained the default and explicitly says platforms must send `read_write` or receive an error, including when they omit `scope`. It directs developers needing read-only access to Stripe Apps (both captures, line 51). November described secret keys for exchange and deauthorization (lines 124, 191). December also permits restricted keys with Connect OAuth Write permission and specifies `invalid_client` without it (lines 124–135, 205). December adds instructions to rotate an exposed token using the saved refresh token, matching mode and any narrower exposed scope, or revoke access if the refresh token was not saved (lines 149–162). Both captures already documented revocation of existing access tokens with matching scope and mode on refresh, connection revocation on code reuse, and Standard-only deauthorization (November lines 137–139, 187, December lines 139–141, 201). Replacing example code and account ID values with placeholders changed no requirement (November lines 131, 199, December lines 131, 213)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:22:27+00:00",
+    "job": "S2727",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9e672ae706aa70afb30d8468ca567fb797493c133619e7317a3020f58edff98c",
+    "deadline": 165,
+    "bytes": 51952,
+    "thread_sha256": "90d557a26f47330901fe3d80bac6c20da7ecd113483f996295c1265e51c22b47",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20505,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1336,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:00+00:00",
+    "elapsed": 33.013147625140846,
+    "answer": "f4a5ce1d7127491a7eeb3308b5bba27f710be861bbcdd260f0fddea3242ca696"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:22:27+00:00",
+    "job": "S2727",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9e672ae706aa70afb30d8468ca567fb797493c133619e7317a3020f58edff98c",
+    "deadline": 165,
+    "bytes": 51952,
+    "thread_sha256": "90d557a26f47330901fe3d80bac6c20da7ecd113483f996295c1265e51c22b47",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20505,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1336,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:00+00:00",
+    "elapsed": 33.013147625140846,
+    "answer": "f4a5ce1d7127491a7eeb3308b5bba27f710be861bbcdd260f0fddea3242ca696"
+  },
+  "source/approved.json": {
+    "job": "S2727",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2727",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Connect OAuth reference\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/oauth-reference\"\nraw_files:\n  - \"stripe-connect-oauth-reference-2026-12-29.md\"\n  - \"stripe-connect-oauth-reference-2026-11-07.md\"\ntags: [stripe, connect, oauth]\n---\n\n## December 29, 2026 · Connect OAuth reference\n\nConnect OAuth platforms must explicitly request `scope=read_write` when authorizing an account. Omitting `scope` or requesting `read_only` produces an error despite the listed default. Only registered extensions can use `read_only`, and Stripe directs developers seeking read-only access to another account’s data to Stripe Apps.\n\n- Since June 2021, a platform using `read_write` can’t connect an account controlled by another platform. Extensions are exempt from that change. Other platforms connected to a Standard account also have access to data your platform creates for it.\n- For `POST /oauth/token` and `POST /oauth/deauthorize`, use a secret key or a restricted key with **Write** permission for **Connect OAuth**. Missing permission produces `invalid_client`. Match the key mode to the authorization code for exchange or the original connection for revocation. Reusing a code revokes the connection.\n\nTo rotate an exposed access token, use the saved original `refresh_token`, `grant_type=refresh_token` and a key matching the exposed token’s mode. Specify the exposed token’s scope if narrower than the refresh token’s. Stripe immediately revokes the previous token with that scope and mode. Without the saved refresh token, the guide directs you to revoke account access. Deauthorization is limited to Standard accounts. Dashboard removal permanently resets platform controls even after reconnection.\n\n> [!warning] Contradiction\n> The rotation instructions say to store and use both returned tokens for future requests, while the response table marks both deprecated and directs connected-account requests to the platform secret key with `Stripe-Account` (lines 160–174). General refresh guidance allows test or live key selection and mentions a different `livemode` where applicable, but `invalid_grant` includes a key and refresh-token mode mismatch (lines 139, 174, 188). The guide does not resolve when cross-mode refresh works.\n\nOn November 7, 2026, the authorization table listed `read_only` as the default and limited explicit use to extensions without explaining omission by platforms. On December 29, 2026, it explicitly requires platforms to request `read_write`, describes the error for omission or `read_only`, and directs read-only integrations to Stripe Apps (both captures, line 51). November documented secret keys for token and deauthorization requests (lines 124, 191). December also documents restricted keys with Connect OAuth Write permission and adds compromised-token rotation instructions (lines 124–135, 149–162, 205). The same-scope, same-mode refresh revocation and code-reuse warning remain unchanged (November lines 137–139, December lines 139–141). The code and account ID substitutions are example edits only (November lines 131, 199, December lines 131, 213).\n\nEvidence — [[raw/stripe-connect-oauth-reference-2026-12-29|Connect OAuth reference, December 29]] · December 29, 2026, lines 11–15, 48–54 and 88–98 for authorization, 124–147 and 149–188 for exchange, rotation and token errors, 195–227 and 241–249 for revocation and Dashboard removal.\n\nRelated — [[stripe]] · [[stripe-connect-oauth]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect OAuth reference\n\nThe November 7, 2026 reference describes the Connect OAuth authorization, token exchange and removal endpoints. It dates the restriction on `read_write` platforms connecting accounts controlled by another platform to June 2021 and exempts extensions from that change. Data a platform creates for a Standard account is visible to the account and can be visible to its other connected platforms.\n\n- [[raw/stripe-connect-oauth-changes-for-standard-platforms-2026-11-07]] — Exact dated Standard platform OAuth change reference.\n\n- [[source-stripe-connect-oauth-standard-accounts#November 2026 OAuth for legacy Standard Connect accounts]] — The November Standard walkthrough describes setup and callback scope alongside the OAuth reference.\n\n### Authorize the account\n\n`GET https://connect.stripe.com/oauth/authorize` uses the application `client_id` and `response_type=code`. An explicit `redirect_uri` must exactly match a configured URI and use HTTPS in live mode. Omission selects the first configured URI. Stripe returns any supplied `state`; the guide describes it as useful for CSRF protection. On success the browser returns to the configured URI with a one-use authorization code that expires in five minutes, the scope, and supplied state. The error prose says the browser redirects only for `access_denied`; it otherwise describes a JSON error dictionary. Optional `stripe_user[...]` prefill applies to new accounts. Field-specific limits and ignored invalid values are listed in the capture.\n\nThe scope table calls `read_only` the default and says only extensions can explicitly specify it. The table does not resolve how omitted scope affects eligibility for a Standard platform.\n\n### Exchange or refresh a token\n\n`POST https://connect.stripe.com/oauth/token` takes `grant_type=authorization_code` with `code`, or `grant_type=refresh_token` with `refresh_token`. An authorization-code exchange requires the key mode that matched the code. The endpoint is non-idempotent. Consuming the same code more than once revokes the account connection. A refresh can request equal or narrower scope, defaults to the refresh token’s scope, and revokes existing access tokens with the same scope and mode. The optional token-request `scope` has no effect on an authorization-code exchange.\n\nTwo details in the same capture need separate readings. The [token request prose and cURL fixture](../../raw/stripe-connect-oauth-reference-2026-11-07.md#L124-L133) show a `client_secret` POST parameter and HTTP Basic authentication via `-u`, respectively. The [refresh prose and response](../../raw/stripe-connect-oauth-reference-2026-11-07.md#L135-L157) describe live or test key selection and a different `livemode` where applicable. The [error table](../../raw/stripe-connect-oauth-reference-2026-11-07.md#L170-L175) lists a key/refresh-token mode mismatch under `invalid_grant`. The capture leaves the relationship between these statements unresolved.\n\nThe response identifies the account by `stripe_user_id` and also reports `scope`, `livemode` and bearer `token_type`. The `access_token`, `stripe_publishable_key` and `refresh_token` fields are marked deprecated. For subsequent connected-account requests, the reference routes to the platform key and `Stripe-Account` account context.\n\n### Deauthorize or remove an account\n\n`POST https://connect.stripe.com/oauth/deauthorize` is documented for Standard accounts. The platform sends `client_id` and `stripe_user_id` with a secret key matching the connection mode. A successful response returns the same `stripe_user_id`. Revocation removes platform Dashboard and API access and preserves the account holder’s access. The `no_deauth_on_controlled_account` error routes to account rejection. The Dashboard’s **Remove account** action also permanently resets platform controls such as payout timing, even if the account later reconnects. These are documentation claims without observed OAuth or removal outcomes in the capture.\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[source-stripe-api-authentication#Connected-account request context|Connected-account request authentication]]\n- [[source-stripe-api-accounts#November 2026 Accounts v1 legacy Connect guide|Legacy Connect Accounts v1 guide]]\n- [[source-stripe-building-extensions#Historical OAuth and account scope|Historical extension OAuth and account scope]]\n- [[source-stripe-building-extensions#Disconnect and cleanup|Historical extension disconnect and cleanup]]\n- [[source-stripe-api-account-reject#Dashboard and reversal routes|Account rejection and Dashboard routes]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-oauth-reference-2026-12-29|December 29, 2026 · Connect OAuth reference]]\n\n- [[raw/stripe-connect-oauth-reference-2026-11-07|Connect OAuth reference (November 2026 capture)]]\n",
+      "quotes": [
+        {
+          "text": "If a platform requests **read\\_only** or omits `scope`, Stripe displays an error",
+          "location": "L51"
+        },
+        {
+          "text": "A restricted API key needs the **Write** permission for the **Connect OAuth** resource.",
+          "location": "L135"
+        },
+        {
+          "text": "If you didn’t save the `refresh_token`, you can’t rotate the access token.",
+          "location": "L162"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2727-route",
+            "target_path": "wiki/concepts/stripe-connect-oauth.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-oauth-reference#December 29, 2026 · Connect OAuth reference|Connect OAuth reference]] — Stripe Connect OAuth reference for platforms requesting `read_write`, exchanging a one-use code, rotating exposed tokens and revoking Standard account access.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2727-definition",
+            "target_path": "wiki/concepts/stripe-connect-oauth.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Connect OAuth lets a platform send a user to Stripe for authorization and exchange the returned code for an account connection and the connected account’s ID.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-oauth-reference-2026-12-29.md",
+      "raw_sha256": "140925ff59f4497c0e27a9e9e37f5d8edfad063540786f5b790947bd3be32c38",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 51,
+          "text": "If a platform requests **read\\_only** or omits `scope`, Stripe displays an error"
+        },
+        {
+          "line": 135,
+          "text": "A restricted API key needs the **Write** permission for the **Connect OAuth** resource."
+        },
+        {
+          "line": 162,
+          "text": "If you didn’t save the `refresh_token`, you can’t rotate the access token."
+        }
+      ],
+      "summary": "Connect OAuth platforms must explicitly request `scope=read_write` when authorizing an account. Omitting `scope` or requesting `read_only` produces an error despite the listed default. Only registered extensions can use `read_only`, and Stripe directs developers seeking read-only access to another account’s data to Stripe Apps.",
+      "details": "- Since June 2021, a platform using `read_write` can’t connect an account controlled by another platform. Extensions are exempt from that change. Other platforms connected to a Standard account also have access to data your platform creates for it.\n- For `POST /oauth/token` and `POST /oauth/deauthorize`, use a secret key or a restricted key with **Write** permission for **Connect OAuth**. Missing permission produces `invalid_client`. Match the key mode to the authorization code for exchange or the original connection for revocation. Reusing a code revokes the connection.\n\nTo rotate an exposed access token, use the saved original `refresh_token`, `grant_type=refresh_token` and a key matching the exposed token’s mode. Specify the exposed token’s scope if narrower than the refresh token’s. Stripe immediately revokes the previous token with that scope and mode. Without the saved refresh token, the guide directs you to revoke account access. Deauthorization is limited to Standard accounts. Dashboard removal permanently resets platform controls even after reconnection.\n\n> [!warning] Contradiction\n> The rotation instructions say to store and use both returned tokens for future requests, while the response table marks both deprecated and directs connected-account requests to the platform secret key with `Stripe-Account` (lines 160–174). General refresh guidance allows test or live key selection and mentions a different `livemode` where applicable, but `invalid_grant` includes a key and refresh-token mode mismatch (lines 139, 174, 188). The guide does not resolve when cross-mode refresh works.",
+      "change": "On November 7, 2026, the authorization table listed `read_only` as the default and limited explicit use to extensions without explaining omission by platforms. On December 29, 2026, it explicitly requires platforms to request `read_write`, describes the error for omission or `read_only`, and directs read-only integrations to Stripe Apps (both captures, line 51). November documented secret keys for token and deauthorization requests (lines 124, 191). December also documents restricted keys with Connect OAuth Write permission and adds compromised-token rotation instructions (lines 124–135, 149–162, 205). The same-scope, same-mode refresh revocation and code-reuse warning remain unchanged (November lines 137–139, December lines 139–141). The code and account ID substitutions are example edits only (November lines 131, 199, December lines 131, 213).",
+      "locator": "December 29, 2026, lines 11–15, 48–54 and 88–98 for authorization, 124–147 and 149–188 for exchange, rotation and token errors, 195–227 and 241–249 for revocation and Dashboard removal.",
+      "caption": "Stripe Connect OAuth reference for platforms requesting `read_write`, exchanging a one-use code, rotating exposed tokens and revoking Standard account access.",
+      "definition": "Stripe Connect OAuth lets a platform send a user to Stripe for authorization and exchange the returned code for an account connection and the connected account’s ID.",
+      "answers": [
+        "The December 29, 2026 reference requires a platform to send the user to Stripe with `client_id`, `response_type=code` and explicit `scope=read_write`. Omission or `read_only` produces an error. Only registered extensions can use `read_only`. The June 2021 restriction on connecting accounts controlled by another platform applies to `read_write` platforms and exempts extensions (lines 13–15, 38–51). On success, the platform exchanges the code once within five minutes using a matching live or test key. The response identifies the connected account by `stripe_user_id`. Reuse revokes the connection (lines 88–94, 116–141, 168–170). Both token and deauthorization requests accept a secret key or a restricted key with Connect OAuth Write permission, even though the examples show secret keys (lines 124–135, 205–213). To rotate a compromised token, use the saved original refresh token and match the exposed token’s mode and scope. Stripe immediately revokes the previous matching token. Without the saved refresh token, the guide directs the platform to revoke access (lines 149–162). Deauthorization requires a connected Standard account and matching connection mode. Return of the submitted `stripe_user_id` confirms revocation. The platform loses Dashboard and API access while the account holder retains access. Dashboard removal permanently resets platform controls (lines 195–227, 245–249).",
+        "On November 7, 2026, Stripe listed the `read_only` default and extension-only explicit use but left platform omission unresolved. On December 29, 2026, Stripe retained the default and explicitly says platforms must send `read_write` or receive an error, including when they omit `scope`. It directs developers needing read-only access to Stripe Apps (both captures, line 51). November described secret keys for exchange and deauthorization (lines 124, 191). December also permits restricted keys with Connect OAuth Write permission and specifies `invalid_client` without it (lines 124–135, 205). December adds instructions to rotate an exposed token using the saved refresh token, matching mode and any narrower exposed scope, or revoke access if the refresh token was not saved (lines 149–162). Both captures already documented revocation of existing access tokens with matching scope and mode on refresh, connection revocation on code reuse, and Standard-only deauthorization (November lines 137–139, 187, December lines 139–141, 201). Replacing example code and account ID values with placeholders changed no requirement (November lines 131, 199, December lines 131, 213)."
+      ]
+    },
+    "review": {
+      "job_id": "S2727",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new. Both captures support the source, standalone answers, reciprocal caption and definition. December line 51 clarifies platform scope requirements and the extension exception. Lines 124–135, 149–162 and 205 establish the restricted-key permissions and rotation guidance. The comparison correctly distinguishes these additions from unchanged revocation rules and example substitutions. The source preserves the token deprecation and refresh-mode tensions without assuming a resolution. All three quotes match their current locators. Independent review found no material issue, consistent with the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2727-route",
+        "S2727-definition"
+      ]
+    },
+    "review_sha256": "1492d2c74458f87c163b0f53583bed4e54d1be4757a34ef897c5c5860cf4a901",
+    "worker_sha256": "f4a5ce1d7127491a7eeb3308b5bba27f710be861bbcdd260f0fddea3242ca696",
+    "baseline": "9b2065017c1f49e33d26ea30c003fb59c34a4d782b783c5456b7aca26989a5e2"
+  }
+}

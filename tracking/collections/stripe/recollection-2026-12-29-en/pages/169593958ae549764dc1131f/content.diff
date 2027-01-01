@@ -1,0 +1,48 @@
+--- raw/stripe-crypto-onramp-kyc-integration-best-practices-2026-11-07.md
++++ raw/stripe-crypto-onramp-kyc-integration-best-practices-2026-12-29.md
+@@ -13,20 +13,17 @@
+ | Screen | Purpose | Client SDK calls | Server calls |
+ | --- | --- | --- | --- |
+ | Login | Authenticate the customer and register or retrieve their crypto customer record. | [registerLinkUser](https://docs.stripe.com/crypto/onramp/embedded-components.md) | [GET /v1/crypto/customers/:id](https://docs.stripe.com/api/crypto/customers/retrieve.md) |
+-| KYC | Collect and submit identity information for the required tier. | - L0/L1: [attachKYCInfo](https://docs.stripe.com/crypto/onramp/embedded-components.md)
+-- L2: [verifyIdentity](https://docs.stripe.com/crypto/onramp/embedded-components.md) | [GET /v1/crypto/customers/:id](https://docs.stripe.com/api/crypto/customers/retrieve.md) |
++| KYC | Collect and submit identity information for the required tier. | - L0/L1: [attachKYCInfo](https://docs.stripe.com/crypto/onramp/embedded-components.md) - L2: [verifyIdentity](https://docs.stripe.com/crypto/onramp/embedded-components.md) | [GET /v1/crypto/customers/:id](https://docs.stripe.com/api/crypto/customers/retrieve.md) |
+ | Wallet | Collect or select the customer’s destination wallet address. | Not applicable | [GET /v1/crypto/customers/:id/crypto_consumer_wallets](https://docs.stripe.com/api/crypto/consumer_wallets/list.md) |
+ | Payment | Collect the customer’s payment method. | [createCryptoPaymentToken](https://docs.stripe.com/crypto/onramp/embedded-components.md) | Not applicable |
+-| Buy | Display transaction limits, confirm amount, and execute purchase. | Not applicable | - [GET /v1/crypto/onramp_transaction_limits](https://docs.stripe.com/api/crypto/onramp_transaction_limits/retrieve.md)
+-- [GET /v1/crypto/onramp_quotes](https://docs.stripe.com/api/crypto/onramp_quotes/retrieve.md)
+-- [POST /v1/crypto/onramp_sessions](https://docs.stripe.com/api/crypto/onramp_sessions/create.md) |
++| Buy | Display transaction limits, confirm amount, and execute purchase. | Not applicable | - [GET /v1/crypto/onramp_transaction_limits](https://docs.stripe.com/api/crypto/onramp_transaction_limits/retrieve.md) - [GET /v1/crypto/onramp_quotes](https://docs.stripe.com/api/crypto/onramp_quotes/retrieve.md) - [POST /v1/crypto/onramp_sessions](https://docs.stripe.com/api/crypto/onramp_sessions/create.md) |
+ 
+ An onramp integration reuses the KYC screen across tiers and renders different fields depending on what’s needed:
+ 
+ - **L0**: Name and address fields (`attachKYCInfo` with `firstName`, `lastName`, `address`)
+ - **Step-up to L1**: SSN and date of birth fields (`attachKYCInfo` with `dateOfBirth`, `idNumber`, `idType`)
+ - **L0 + L1 combined**: All fields collected in a single KYC screen visit
+-- **L2**: The Stripe-hosted identity document verification flow (`verifyIdentity`), available after L1 is verified
++- **L2**: The Stripe-hosted identity document verification flow (`verifyIdentity`, or `verifyDocuments` on the web), available after successful L1 verification or for [eligible L2 fallback](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback)
+ 
+ The reference app implements all screens in a single [WizardView](https://github.com/stripe-samples/crypto-embedded-components-onramp/blob/main/react-web/src/WizardView.tsx) component:
+ 
+@@ -241,7 +238,7 @@
+ If a step-up fails, transaction eligibility depends on which tier failed.
+ 
+ - **L2 failure with L1 previously verified**: The customer can continue to transact within their L1 tier limits. Your integration should fall back to the Buy screen with L1 limits displayed.
+-- **L1 failure with L0 previously verified**: The customer can’t fall back to transacting within L0 limits. After L1 verification information has been submitted, the customer must pass L1 verification before they can transact again. Your integration should prompt the customer to correct and resubmit their L1 information.
++- **L1 failure with L0 previously verified**: The customer can’t return to transacting within L0 limits. They must pass L1 or complete [eligible L2 fallback](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback). Offer fallback after the first L1 failure when its prerequisites are met, or request corrected L1 information while attempts remain.
+ 
+ In general, submitting information for a higher tier is a one-way transition for L0 and L1. Design your step-up flows to clearly communicate to customers that providing L1 information (date of birth and SSN) replaces their L0 verification status and requires successful L1 verification to continue using the onramp.
+ 
+@@ -260,9 +257,9 @@
+ 
+ #### L1 failure 
+ 
+-If L1 verification fails, check the `verification_errors` field for details. Common causes include mismatched identity information. The customer can retry by calling `attachKYCInfo` again with corrected information.
+-
+-L1 failure: when L1 verification is rejected, the user can correct and resubmit their information. (See full diagram at https://docs.stripe.com/crypto/onramp/kyc-integration-best-practices)
++If L1 verification fails, inspect the L1 `verification_errors` array and check [L2 fallback eligibility](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback). Eligible US customers can continue to document verification after the first failed L1 attempt if address validation passed. While L1 attempts remain, you can also let the customer correct their information and call `attachKYCInfo` again (`submitKycInfo` on the web). When L1 reports `user_has_reached_max_verification_attempts` after three failed attempts in total, stop offering L1 retries. This limit doesn’t prevent eligible L2 fallback.
++
++L1 failure with attempts remaining: the customer can correct and resubmit their information. (See full diagram at https://docs.stripe.com/crypto/onramp/kyc-integration-best-practices)
+ 
+ ```text
+ [KYC (L1)] -- rejected --> [Show error]

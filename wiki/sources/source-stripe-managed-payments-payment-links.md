@@ -33,6 +33,8 @@ stripe.paymentLinks.create({
 
 The April Node.js example above creates the Payment Link server-side with `managed_payments.enabled` and line-item Prices and quantities. Both guides specify a maximum of 20 line items for flat-rate prices and describe using `price_data` to create a Product and Price inline. After creation, share the resulting URL by email, on a website or in an app. The URL opens Checkout. The Payment Link's Managed Payments settings apply to resulting Checkout Sessions, PaymentIntents, Invoices and Subscriptions as applicable (April raw lines 53–77 and 121–123 and November raw lines 48–62 and 90–92). [Payment Link creation API](https://docs.stripe.com/api/payment-link/create)
 
+- [[raw/stripe-changelog-dahlia-2026-03-25-adds-support-for-managed-payments-on-payment-links-2026-11-07]] — 2026-03-25.preview reference. Dated preview Managed Payments activation on Payment Links.
+
 ## Variable Pricing
 
 ```javascript

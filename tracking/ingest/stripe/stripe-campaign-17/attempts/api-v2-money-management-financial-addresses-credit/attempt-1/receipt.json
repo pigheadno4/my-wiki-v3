@@ -1,0 +1,76 @@
+{
+  "job_id": "api-v2-money-management-financial-addresses-credit",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/money-management/financial-addresses/credit",
+  "raw_path": "raw/stripe-api-v2-money-management-financial-addresses-credit-2026-11-07.md",
+  "raw_sha256": "13782e7dc643a63fd26585c94046728c01b09574a39b7c80d2aaa8db59355266",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 80
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Simulate crediting a FinancialAddress in a Sandbox environment.",
+      "location": "raw/stripe-api-v2-money-management-financial-addresses-credit-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"accepted\"",
+      "location": "raw/stripe-api-v2-money-management-financial-addresses-credit-2026-11-07.md:29"
+    },
+    {
+      "text": "The network to use in simulating the funds flow.",
+      "location": "raw/stripe-api-v2-money-management-financial-addresses-credit-2026-11-07.md:40"
+    },
+    {
+      "text": "populate the statement descriptor of the ReceivedCredit created as an eventual result of this simulation.",
+      "location": "raw/stripe-api-v2-money-management-financial-addresses-credit-2026-11-07.md:61"
+    },
+    {
+      "text": "financial_addresses_api_only_in_sandbox",
+      "location": "raw/stripe-api-v2-money-management-financial-addresses-credit-2026-11-07.md:75"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Treasury Financial Accounts concept and v1 ReceivedCredit helper at lines 1562 and 1475",
+      "finding": "Provider links nearby v1 operations without a v2 address credit simulation route."
+    },
+    {
+      "path": "wiki/concepts/stripe-treasury-financial-accounts.md",
+      "scope": "Overview and balances/addresses lines 8–14",
+      "finding": "Defines FinancialAccount and address credentials; identifies a separate v2 family for new integrations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-treasury-received-credits-test-mode-create.md",
+      "scope": "Simulate a third-party ReceivedCredit lines 12–17",
+      "finding": "v1 immediately returns a test ReceivedCredit and has a different network list/shape. It does not cover the v2 simulation object."
+    }
+  ],
+  "findings": [
+    "POST /v2/money_management/test_helpers/financial_addresses/{id}/credit credits virtual funds in Sandbox. Requires amount object and network, with optional descriptor applied to the eventual ReceivedCredit.",
+    "Networks listed are ach, chaps, fedwire, fps, rtp and sepa. Returns a Financial Address Credit Simulation object. Endive request and example show an accepted simulation, with a test address ID alongside livemode=true.",
+    "Error table lists inactive address, Sandbox-only, currency/capability errors, 404 missing resource and 409 changed parameters on idempotent retry."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The v2 Sandbox simulation object and eventual ReceivedCredit split, expanded rail enum and unusual mode fixture change how tests should interpret the response. The adjacent v1 helper does not cover these.",
+  "proposed_routing": "Add under Treasury Financial Accounts → Balances and financial addresses and cross-link the v1 helper with separate version and outcome scopes.",
+  "uncertainties": [
+    "The capture does not establish timing, completion tracking, successful credit from accepted alone, or live availability. Sandbox language governs despite livemode=true in the fixture. The object link is navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/money-management/financial-addresses/credit documents a Sandbox-only credit simulator for adding virtual funds. JSON POST /v2/money_management/test_helpers/financial_addresses/{id}/credit requires amount and network. It lists ACH, CHAPS, Fedwire, FPS, RTP and SEPA, with optional statement_descriptor for the eventual ReceivedCredit (raw line 7 and raw lines 11-22 and raw lines 34-65). It returns a Simulation object and lists currency, capability, inactive-address, Sandbox-only, missing-resource and idempotency errors (raw lines 63-80). The 2026-10-28.endive example shows accepted and livemode=true with a test address; acceptance does not establish a completed credit or live availability (raw lines 11-32).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/v2/money-management/financial-addresses/credit. The provider's Treasury Financial Accounts concept explains addresses and the v1 ReceivedCredit test helper documents a separate direct object return. The v2 capture adds simulation acceptance versus an eventual ReceivedCredit, with a rail and error contract (raw lines 34-80). Link under financial addresses, keeping the Sandbox mandate and fixture flag visible together and treating the Simulation object link as navigation (raw line 7, raw lines 24-32 and raw line 65)."
+  }
+}

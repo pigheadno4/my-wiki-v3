@@ -2,14 +2,30 @@
 title: "Stripe — Collect Surcharges"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-15
-canonical_url: https://docs.stripe.com/payments/cards/surcharge
+date_updated: 2026-12-29
+canonical_url: "https://docs.stripe.com/payments/cards/surcharge"
 original_format: webpage
 raw_files:
+  - "stripe-payments-cards-surcharge-2026-12-29.md"
   - "stripe-payments-cards-surcharge-2026-11-07.md"
   - "stripe-surcharge-2026.md"
 tags: [stripe, surcharge, payment-intent, compliance, refunds, multicapture, preview]
 ---
+
+## December 29, 2026 · Collect surcharges
+
+The December 29, 2026 PaymentIntent surcharge guide explicitly excludes invoices, including subscription invoices and payments on the hosted invoice page. For eligible card payments, calculate and disclose the surcharge, include it in the payment total and specify it separately in `amount_details[surcharge][amount]`.
+
+- Use `2026-03-25.preview` through a public-preview SDK or the `Stripe-Version` header. The guide lists US credit cards up to 3%, Canadian credit cards up to 2.4% and all New Zealand cards up to 4%. Check legal, network and applicable acceptance-cost limits independently of Stripe’s technical maximum.
+- A confirmed surcharge can only be reduced at capture. Multiple captures together cannot exceed the confirmed surcharge. Autocapture with partial authorizations is excluded. Implement full or prorated surcharge returns for full or partial refunds as required.
+
+On November 7, 2026, the interoperability list ended with the exclusion for autocapture with partial authorizations (lines 207–216). On December 29, 2026, it retains that exclusion and explicitly excludes invoices, including subscription invoices and hosted invoice page payments (lines 207–217). Both captures retain the country limits, preview version and capture ceiling (lines 33–41 and 183–184). Revised example identifiers and the expanded Stripe Sigma name leave the request parameters and reporting field unchanged (both dates, lines 71, 100, 137, 174, 187 and 205).
+
+Evidence — [[raw/stripe-payments-cards-surcharge-2026-12-29|Collect surcharges, December 29]] · Feature interoperability, lines 207–215, especially the invoice exclusion at line 215
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -39,6 +55,8 @@ The top-level PaymentIntent `amount` must include subtotal plus surcharge; Strip
 
 At capture, a surcharge set at confirmation can only be reduced, never increased. For multicapture, each capture can specify a surcharge, but their sum cannot exceed the surcharge confirmed. Incremental Authorization cannot increase the surcharge, even if the authorized amount increases; surcharging is unavailable when autocapturing with partial authorizations.
 
+- [[source-stripe-api-payment-intents-confirm#April 2026 preview PaymentIntent confirmation amount]] — 2026-04-22.preview reference. Dated PaymentIntent Confirm amount input and separate surcharge lifecycle.
+
 ## Compliance, refunds, and receipts
 
 The guide frames listed compliance duties as obligations that may apply by region and card type. Calculate within applicable law, card-network and cost-of-acceptance limits; notify the acquirer or card network **if required** by the jurisdiction or network; surcharge consistently where required; disclose the amount and total before purchase; show surcharge separately on the receipt; and allow cancellation or another payment method after disclosure. Stripe says the merchant bears responsibility for fines, penalties, and losses from noncompliance. These are documented guidance, not a determination for a specific transaction.
@@ -51,6 +69,8 @@ Both dated captures distinguish private-preview `amount_surcharge`, automatic to
 
 The May examples use the Node public-preview SDK; November examples use curl with explicit `Stripe-Version: 2026-03-25.preview` headers and an illustrative `return_url` on confirm. The sample change does not establish a universal new `return_url` requirement or remove a path-wide `payment_method_types` requirement.
 
+- [[raw/stripe-changelog-dahlia-2026-03-25-card-not-present-payments-surcharge-configuration-options-2026-11-07]] — 2026-03-25.preview reference. Dated preview card-not-present surcharge configuration.
+
 ## Related
 
 - Company: [[stripe]]
@@ -58,6 +78,8 @@ The May examples use the Node public-preview SDK; November examples use curl wit
 - Related concepts: [[stripe-refunds]], [[stripe-payment-intents]]
 
 ## Raw Sources
+
+- [[raw/stripe-payments-cards-surcharge-2026-12-29|December 29, 2026 · Collect surcharges]]
 
 - [[raw/stripe-payments-cards-surcharge-2026-11-07|November 7, 2026 surcharge guide]] — full captured page with US/Canada/New Zealand table and curl examples.
 - [[raw/stripe-surcharge-2026|May 11, 2026 surcharge guide]] — full captured page with Australia row and Node examples.

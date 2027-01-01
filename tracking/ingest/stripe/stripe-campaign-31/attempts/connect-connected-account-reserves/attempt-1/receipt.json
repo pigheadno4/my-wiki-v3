@@ -1,0 +1,85 @@
+{
+  "job_id": "connect-connected-account-reserves",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/connected-account-reserves",
+  "raw_path": "raw/stripe-connect-connected-account-reserves-2026-11-07.md",
+  "raw_sha256": "140cb5c031b22626131bde592c23b68b93e13e868f2e1b7ed91b6183ee2065fa",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 46
+    },
+    {
+      "start": 47,
+      "end": 92
+    },
+    {
+      "start": 93,
+      "end": 129
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can’t reserve funds for longer than 180 days.",
+      "location": "raw/stripe-connect-connected-account-reserves-2026-11-07.md:11"
+    },
+    {
+      "text": "you can release the entire amount or a partial amount.",
+      "location": "raw/stripe-connect-connected-account-reserves-2026-11-07.md:96"
+    },
+    {
+      "text": "A refund or dispute for an amount equal to or greater than the `ReserveHold` occurs for its associated transaction.",
+      "location": "raw/stripe-connect-connected-account-reserves-2026-11-07.md:115"
+    },
+    {
+      "text": "doesn’t automatically release the `ReserveHold`.",
+      "location": "raw/stripe-connect-connected-account-reserves-2026-11-07.md:119"
+    },
+    {
+      "text": "You can’t pause or temporarily disable a `ReservePlan`.",
+      "location": "raw/stripe-connect-connected-account-reserves-2026-11-07.md:129"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1279-1289, 4318, 4370",
+      "finding": "Provider routes to Reserves APIs, connected balances and the Reserves concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-reserves.md",
+      "scope": "12-42",
+      "finding": "Existing overview distinguishes three resources, connected account preview and asynchronous Plan disable."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-reserve-plan-disable.md",
+      "scope": "12-18",
+      "finding": "Disable endpoint describes irreversible action and asynchronously released Holds, with an intermediate response."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-account-balances.md",
+      "scope": "12-26",
+      "finding": "Platform connect_reserved liability balance is separate from connected risk_reserved holds."
+    }
+  ],
+  "findings": [
+    "Radar-backed platform reserves use risk_reserved to hold part of a connected balance for refunds/disputes. Hold, fixed and rolling options differ in release schedule; no hold goes beyond 180 days.",
+    "Manual release may be full/partial. Associated refunds/disputes at least the hold amount trigger automatic release. Smaller ones debit connected balance without automatically releasing the hold. Other triggers are scheduled time or 180 days. Hold and release each produce two directed balance transactions.",
+    "Fixed plan date updates affect existing holds; rolling window changes affect only future ones. Disabling is permanent; guide’s immediate wording differs from separate endpoint's async processing."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The trigger cutoff, schedule and update effects and ledger behavior fill durable gaps in the existing resource-oriented Reserve concepts and preserve conflicting disable wording.",
+  "proposed_routing": "Link a dated connected-account reserve guide from wiki/concepts/stripe-reserves.md → ## Reserve Hold and ## Reserve Plan, and link separately from the existing connected-account balance reference.",
+  "uncertainties": [
+    "The guide contains ReleaseHold/ReleasePlan wording amid documented ReserveHold/ReservePlan names and no reconciliation of immediate versus asynchronous plan-disable release wording. It gives no exact error codes, account eligibility or observed results."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/connected-account-reserves documents platform-managed connected-account `risk_reserved` funds, separate from platform `connect_reserved`. Holds can release manually or on a scheduled date. A plan takes a percentage per charge and releases all fixed-date holds together or each rolling hold after a per-charge interval (raw lines 5-22). The hold limit is 180 days. Manual release may be full or partial, and existing Holds cannot have funds added. Hold debits payments as `reserved_funds` and credits `risk_reserved` as `reserve_hold`; release debits the reserved balance as `reserve_release` and credits payments as `reserved_funds` (raw lines 86-107). Automatic release occurs at the scheduled date, after 180 days, or when an associated refund/dispute equals or exceeds the hold. A smaller amount instead debits connected balance and leaves the hold in place unless manually released or due. `release_after` sets the first following midnight UTC. Fixed date changes update associated holds, rolling duration changes affect future ones, and disabling a Plan is permanent (raw lines 109-129). The guide calls disable releases immediate, while the separate endpoint describes asynchronous releases and illustrates `disabling`. This capture gives no verified final processing time.",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/connected-account-reserves. Add a dated operational source under `wiki/concepts/stripe-reserves.md` → `## Reserve Hold` and `## Reserve Plan`. The hold threshold, potential negative balance on small refunds/disputes, ledger direction, UTC schedule, 180-day cap and fixed-versus-rolling change effects are factual (raw lines 94-125). Keep the guide’s immediate release wording alongside versioned Disable API asynchronous/intermediate state, flag the naming inconsistency at raw line 98, and distinguish platform liability reserves from connected-account reserves. The preview resource links are navigation, without general version or eligibility claims (raw lines 9-22, 88-92 and 127-129)."
+  }
+}

@@ -2,14 +2,35 @@
 title: "Stripe: Przelewy24 Payments"
 type: source
 date_ingested: 2026-05-03
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/p24"
 raw_files:
+  - "stripe-payments-p24-2026-12-29.md"
   - "stripe-payments-p24-2026-11-07.md"
   - "stripe-p24-2025.md"
 tags: [stripe, p24, przelewy24, poland, eur, pln, bank-redirect, authenticated, prohibited-categories]
 ---
+
+## December 29, 2026 · Przelewy24 payments
+
+Stripe documents Przelewy24 as a single-use bank redirect for customers in Poland paying in EUR or PLN. Billing subscriptions support only `send_invoice` collection, and P24 does not support recurring payments or saving payment details for future use.
+
+- Check the business location, website and category requirements before activation. For connected accounts using the Express Dashboard or no Stripe-hosted Dashboard, request `p24_payments` and verify that it is `active` before accepting payments.
+- Customers must authorize within one hour of checkout. Payment confirmation is immediate and settlement takes up to two business days.
+
+> [!warning] Contradiction
+> Stripe prohibits pawn shops and automotive sales broadly but lists pawn shops (MCC 5933) and new and used car and truck dealers (MCC 5511) as restricted and potentially eligible with additional information. The guide does not resolve precedence.
+
+On November 7, 2026, Stripe listed Billing and Invoicing with an unattached `send_invoice` note (lines 250–265). On December 29, 2026, Stripe explicitly attached that limit to Subscriptions and listed Invoicing separately (lines 255–266). December describes activation as immediate subject to review and omits November’s explicit account-type and domestic coverage listings. Both retain post-activation review, cross-border support and the exclusion of recurring payments (November lines 11–23, 174–178, 193 and December lines 11–21, 35, 186–192).
+
+Evidence — [[raw/stripe-payments-p24-2026-12-29|Przelewy24 payments, December 29]] · Account eligibility, lines 18–49, 67, 138 and 150. Payment support and Capabilities, lines 186–215. Stripe product support, lines 240–266. Customer experience, lines 267–291. Enable P24, lines 305–311.
+
+Related — [[stripe]] · [[stripe-p24]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -46,6 +67,8 @@ May excludes Checkout subscription and setup modes and lists Invoicing as invite
 Use Dashboard payment method settings for Stripe front-end products, where Stripe determines which relevant methods to display. The separate [[source-stripe-p24-accept-payment|acceptance guide]] covers manual configuration. For connected accounts using the Express Dashboard or no Stripe-hosted Dashboard, November directs platforms to request `p24_payments` and verify it is `active` before accepting P24. Enablement and matrix support do not establish an account's or transaction's eligibility.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-p24-2026-12-29|December 29, 2026 · Przelewy24 payments]]
 
 - [[raw/stripe-payments-p24-2026-11-07|Przelewy24 payments, November 7, 2026 full capture]]
 - [[raw/stripe-p24-2025|Przelewy24 payments, May 3, 2026 capture]] — verbatim webpage content with six reused flow diagrams from `raw/assets/`.

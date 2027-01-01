@@ -30,9 +30,9 @@ iDEAL | Wero (formerly iDEAL, now rebranding) is the Netherlands' dominant onlin
 
 ## Integration
 
-**Checkout**: `payment_method_types: ['ideal']`, `eur`. Payment/setup/subscription all supported. No minimum charge amount.
+**Checkout**: `payment_method_types: ['ideal']`, `eur`. Payment/setup/subscription all supported. The [[source-stripe-ideal#December 29, 2026 · iDEAL - Wero payments|December 29, 2026 overview]] specifies a minimum payment of 0.01 EUR. The May acceptance guide’s earlier no-minimum wording came from PaymentIntent examples.
 
-**14 supported banks**: abn_amro, asn_bank, bunq, ing, knab, n26, nn, rabobank, revolut, regiobank, sns_bank, triodos_bank, van_lanschot, yoursafe.
+**Banks listed in the archived May 3, 2026 acceptance guide (14 entries)** — `abn_amro`, `asn_bank`, `bunq`, `ing`, `knab`, `n26`, `nn`, `rabobank`, `revolut`, `regiobank`, `sns_bank`, `triodos_bank`, `van_lanschot`, and `yoursafe`. The [[source-stripe-ideal-accept-payment#November 2025 Clover Finom iDEAL issuer|November 2025 Clover Finom issuer note]] separately documents that Finom automatically appears as an option in the bank selector for customers in the Netherlands. It also documents the dated `finom` enum addition. The archived count describes that table.
 
 **iOS**: `STPPaymentMethodParams(billingDetails:)` (name required) + `STPPaymentHandler.confirmPayment()`.
 
@@ -43,7 +43,13 @@ iDEAL | Wero (formerly iDEAL, now rebranding) is the Netherlands' dominant onlin
 ## Sources
 
 - [[source-stripe-ideal]] — May/November 2026 overviews: properties, dated Wero migration notice, Dashboard enablement, no manual capture, disputes, refunds, KVK/Connect rules, and November prohibited-or-restricted categories
-- [[source-stripe-ideal-accept-payment]] — integration guide: Checkout + iOS + Android + React Native + Elements, 14 banks, no minimum
+- [[source-stripe-ideal-accept-payment]] — May 3, 2026 archive covering Checkout, iOS, Android, React Native and Elements. Its no-minimum wording concerns archived PaymentIntent examples. Use the December overview for the later payment minimum.
 - [[source-stripe-ideal-save-during-payment]] — 2026-05-03 full guide for iDEAL-to-SEPA saving: off-session future usage, generated SEPA method, mobile mandate text and test patterns; 2026-11-07 capture is a variant navigation index only.
 - [[source-stripe-ideal-set-up-payment]] — 2026-05-03 SetupIntent guide: an authenticated 0.01 EUR iDEAL setup payment is refunded, yielding a SEPA Direct Debit method for a separate later charge; explicit merchant mandate-text instructions are in its mobile variants. The 2026-11-07 canonical capture is a variant index only.
 - [[source-stripe-subscriptions-ideal]] — 2026-05-13 subscription variants: hosted Checkout first iDEAL charge or refunded trial setup, Direct API refunded 0.01 EUR setup and generated SEPA method; Direct API off_session update guidance and test cases. 2026-11-07 capture is a variant index only.
+
+## December 2026 documentation
+
+- [[source-stripe-js-payment-intents-confirm-ideal-payment#December 29, 2026 · Confirm an iDEAL payment|Confirm an iDEAL payment]] — December 2026 Stripe.js reference for `stripe.confirmIdealPayment`, self-collected iDEAL bank data, authorization redirects and optional SEPA Direct Debit setup
+
+- [[source-stripe-ideal#December 29, 2026 · iDEAL - Wero payments|iDEAL - Wero payments]] — December 2026 iDEAL | Wero overview of Dutch bank redirects, the 0.01 EUR minimum, account review, SEPA reuse, off-session private preview and refunds

@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S1256",
+    "stage": "source",
+    "raw_sha256": "1357ca0a1d50b47a5e40160360d3267aadb3aac68a9a03d3388984cc9f411b8e",
+    "result_sha256": "8a88839e6605193b405fa798b2bc3b2b708ead692f977edfc9400dac2709cd82",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1256",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billing-subscriptions-usage-based-legacy-pricing-models.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md",
+    "raw_sha256": "1357ca0a1d50b47a5e40160360d3267aadb3aac68a9a03d3388984cc9f411b8e",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "a257c6200e26dea79478b1ff78558c4ced2aaeec2b92665ccab64bde924188e4",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1256",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Model Pricing with Legacy Usage Records\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-11-07.md\"\ntags: [stripe, billing, usage-records, subscriptions, pricing]\n---\n\n## December 29, 2026 · Model usage-based pricing\n\nStripe recommends migrating to Metronome if you use legacy usage records and haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.\n\n- For legacy metered subscriptions, record and report consumption and collect payment in arrears. Licensed subscription item quantities persist until you or the customer changes them (lines 11, 24–30).\n- The guide combines a base fee with separate seat or usage prices. The seat example mentions tiering above 50 users but shows a flat per-seat price. The metered example shows `quantity=1` without establishing whether that input is valid (lines 124–170, 197–220).\n- For fractional minor units, use `unit_amount_decimal` with up to 12 decimal places. Update event handlers because `unit_amount` is `null` for nonintegral amounts (lines 226–234).\n\n> [!warning] Contradiction\n> The conferencing example quotes USD 0.07 per minute. The Dashboard shows USD 0.25, 0.20 and 0.15 with breaks after 60 and 120 minutes. The API shows 500, 400 and 100 cents with breaks after 5 and 10 minutes. Verify the intended rates and thresholds before configuring the price (lines 41, 54–62, 91–102).\n\nOn November 7, 2026, Stripe linked to updated usage-based billing documentation and a migration guide without naming a preferred destination in the notice (lines 9–11). On December 29, 2026, Stripe explicitly recommended Metronome for usage-record users who haven’t adopted Billing Meters and said existing Billing Meters users can continue using them (line 9). The legacy reporting and arrears instructions stayed the same (November 7, lines 13 and 32, December 29, lines 11 and 30).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29|Model usage-based pricing, December 29]] · December 29, 2026, opening notice and reporting requirement, lines 9–11. Licensed usage and Metered usage, lines 24–30. Graduated pricing, lines 39–113. Advanced pricing models, lines 122–234.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Licensed quantity and legacy metered usage\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes pricing with the legacy **Usage Records API**. Licensed quantity is set on the Subscription Item at creation or update and persists until changed. Recurring charges use the Price amount times quantity. The Dashboard’s Standard and Package options in this capture both map to licensed usage. Metered usage is reported through Usage Records and billed in arrears based on consumption for the period (raw lines 9–39).\n\n## Graduated rates and combined prices\n\nThe conferencing example creates a metered monthly Price with graduated tiers and supplies its Price ID on subscription creation. The examples teach the Price and Subscription structure (raw lines 41–115).\n\n> [!warning] Contradiction\n> The prose advertises USD 0.07 per minute. The Dashboard table uses USD 0.25, 0.20 and 0.15 with upper bounds at 60 and 120, while the API uses minor-unit values 500, 400 and 100 with upper bounds at 5 and 10. The capture supplies no single verified set of rates or thresholds for that model (raw lines 43, 56–64 and 87–106).\n\nFor a base fee plus licensed seats, the guide uses two Prices and separate items. The worked fixture has a USD 5 monthly base plus three seats at USD 15 each, totaling USD 50 monthly. The lead-in mentions tiering above 50 users, but the displayed flat per-seat Price has no tiers or threshold. A flat-fee-plus-metered example likewise uses two Prices, with usage reported separately. Its Subscription fixture supplies `quantity=1` on the metered item. The fixture does not establish whether that input is valid for metered quantities (raw lines 126–221).\n\n## Decimal unit amounts\n\nUse `unit_amount_decimal` in place of `unit_amount` when the value must be expressed in fractional **minor units**. The capture states a maximum of 12 decimal places and documents use for Prices, tiers and Invoice Items. For a fractional amount, the integer response field can be `null`. An integral value sent through the decimal field can populate both fields. Update event consumers that rely on the integer field to read `unit_amount_decimal` when using fractional pricing (raw lines 224–236).\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Pricing Models]] — basic usage pricing and scope distinctions.\n- [[source-stripe-billing-subscriptions-usage-based-legacy]] — legacy reporting and aggregation.\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — migration to Billing Meters.\n- [[source-stripe-recurring-pricing-models#Pricing models]] — recurring pricing choices.\n- [[source-stripe-api-prices-object]] — Price amount field reference.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29|December 29, 2026 · Model usage-based pricing]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them.",
+        "location": "L9"
+      },
+      {
+        "text": "With usage-based billing, you have to collect payment in arrears.) You must also [record and report usage](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage.md).",
+        "location": "L11"
+      },
+      {
+        "text": "If your integration has event handling that uses `unit_amount` values and you begin using decimal amounts, you need to use `unit_amount_decimal` instead.",
+        "location": "L234"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1256-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-pricing-models#December 29, 2026 · Model usage-based pricing|Model usage-based pricing]] — Stripe’s December 2026 legacy usage-record pricing guide covers migration choices, graduated rates, combined prices and decimal amounts.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md",
+    "raw_sha256": "1357ca0a1d50b47a5e40160360d3267aadb3aac68a9a03d3388984cc9f411b8e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1256",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Both captures support the migration comparison, unchanged reporting and arrears requirements, pricing discrepancies and both standalone answers. The three quotes match their stated lines, and the reciprocal route accurately identifies the dated chapter. The local checks found no issues. The current chapter broadens the event-handler warning beyond the integrations identified at December 29 line 234.",
+    "required_changes": [
+      "Narrow the decimal pricing bullet to say that when adopting fractional amounts, event handlers that rely on `unit_amount` must read `unit_amount_decimal` instead because `unit_amount` is null for nonintegral amounts. December 29 lines 232–234 establish this condition."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S1256-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1256",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d7fab7dbd4ec9e7ccd643e88d80824140b672b8563bb2e125718aab90b9e5c8",
+    "deadline": 165,
+    "bytes": 59006,
+    "thread_sha256": "ea97400cc3cccd4102b431ab70ef4f7d8ea78a3b8ec9a761d6026da3f73d96ac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22905,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 47
+    },
+    "end": "2026-12-29T12:33:05+00:00",
+    "elapsed": 19.14137704204768,
+    "answer": "20140ef60b87f5514125653d83e56b83d7f7a58b1a24ec386fa55f727e789ef9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1256",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d7fab7dbd4ec9e7ccd643e88d80824140b672b8563bb2e125718aab90b9e5c8",
+    "deadline": 165,
+    "bytes": 59006,
+    "thread_sha256": "ea97400cc3cccd4102b431ab70ef4f7d8ea78a3b8ec9a761d6026da3f73d96ac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22905,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 47
+    },
+    "end": "2026-12-29T12:33:05+00:00",
+    "elapsed": 19.14137704204768,
+    "answer": "20140ef60b87f5514125653d83e56b83d7f7a58b1a24ec386fa55f727e789ef9"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them."
+      },
+      {
+        "line": 11,
+        "text": "With usage-based billing, you have to collect payment in arrears.) You must also [record and report usage](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage.md)."
+      },
+      {
+        "line": 234,
+        "text": "If your integration has event handling that uses `unit_amount` values and you begin using decimal amounts, you need to use `unit_amount_decimal` instead."
+      }
+    ],
+    "summary": "Stripe recommends migrating to Metronome if you use legacy usage records and haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.",
+    "details": "- For legacy metered subscriptions, record and report consumption and collect payment in arrears. Licensed subscription item quantities persist until you or the customer changes them (lines 11, 24–30).\n- The guide combines a base fee with separate seat or usage prices. The seat example mentions tiering above 50 users but shows a flat per-seat price. The metered example shows `quantity=1` without establishing whether that input is valid (lines 124–170, 197–220).\n- For fractional minor units, use `unit_amount_decimal` with up to 12 decimal places. Update event handlers because `unit_amount` is `null` for nonintegral amounts (lines 226–234).\n\n> [!warning] Contradiction\n> The conferencing example quotes USD 0.07 per minute. The Dashboard shows USD 0.25, 0.20 and 0.15 with breaks after 60 and 120 minutes. The API shows 500, 400 and 100 cents with breaks after 5 and 10 minutes. Verify the intended rates and thresholds before configuring the price (lines 41, 54–62, 91–102).",
+    "change": "On November 7, 2026, Stripe linked to updated usage-based billing documentation and a migration guide without naming a preferred destination in the notice (lines 9–11). On December 29, 2026, Stripe explicitly recommended Metronome for usage-record users who haven’t adopted Billing Meters and said existing Billing Meters users can continue using them (line 9). The legacy reporting and arrears instructions stayed the same (November 7, lines 13 and 32, December 29, lines 11 and 30).",
+    "locator": "December 29, 2026, opening notice and reporting requirement, lines 9–11. Licensed usage and Metered usage, lines 24–30. Graduated pricing, lines 39–113. Advanced pricing models, lines 122–234.",
+    "caption": "Stripe’s December 2026 legacy usage-record pricing guide covers migration choices, graduated rates, combined prices and decimal amounts.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 guide to model legacy metered subscriptions, including graduated prices and a base fee plus usage. You must record and report usage and collect payment in arrears. If you use usage records and haven’t adopted Billing Meters, Stripe recommends migrating to Metronome. Existing Billing Meters users can continue using them (lines 9–11, 28–30, 85–113 and 172–220).",
+      "The November 7, 2026 notice linked to updated documentation and migration instructions without naming a preferred destination (lines 9–11). The December 29, 2026 notice recommends Metronome for usage-record users who haven’t adopted Billing Meters and explicitly allows existing Billing Meters users to continue using them (line 9). This clarifies the migration decision. Legacy metered billing still requires usage reporting and collection in arrears (November 7, lines 13 and 32, December 29, lines 11 and 30)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:31:25+00:00",
+    "job": "S1256",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "673ce076ffe5425a5595702991c683681507a1d902ae76265262e3ae74690268",
+    "deadline": 165,
+    "bytes": 52246,
+    "thread_sha256": "8b644500e8306b7797b2441984ea2b53d138070858a446b8f8810dc4abf8b95c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21149,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 842,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:32:03+00:00",
+    "elapsed": 38.090678832959384,
+    "answer": "66df5987763cae121d8883cb8b2364b515402408bfe45bafa4fc67b6386cf575"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:31:25+00:00",
+    "job": "S1256",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "673ce076ffe5425a5595702991c683681507a1d902ae76265262e3ae74690268",
+    "deadline": 165,
+    "bytes": 52246,
+    "thread_sha256": "8b644500e8306b7797b2441984ea2b53d138070858a446b8f8810dc4abf8b95c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21149,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 842,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:32:03+00:00",
+    "elapsed": 38.090678832959384,
+    "answer": "66df5987763cae121d8883cb8b2364b515402408bfe45bafa4fc67b6386cf575"
+  },
+  "source/2/checks.json": {
+    "job": "S1256",
+    "stage": "source",
+    "raw_sha256": "1357ca0a1d50b47a5e40160360d3267aadb3aac68a9a03d3388984cc9f411b8e",
+    "result_sha256": "312d23e17757d2e8d2550eee5ba8b9f9379156922be5ed76beff13594616806b",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S1256",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-billing-subscriptions-usage-based-legacy-pricing-models.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md",
+    "raw_sha256": "1357ca0a1d50b47a5e40160360d3267aadb3aac68a9a03d3388984cc9f411b8e",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "a257c6200e26dea79478b1ff78558c4ced2aaeec2b92665ccab64bde924188e4",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S1256",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Model Pricing with Legacy Usage Records\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-11-07.md\"\ntags: [stripe, billing, usage-records, subscriptions, pricing]\n---\n\n## December 29, 2026 · Model usage-based pricing\n\nStripe recommends migrating to Metronome if you use legacy usage records and haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.\n\n- For legacy metered subscriptions, record and report consumption and collect payment in arrears. Licensed subscription item quantities persist until you or the customer changes them (lines 11, 24–30).\n- The guide combines a base fee with separate seat or usage prices. The seat example mentions tiering above 50 users but shows a flat per-seat price. The metered example shows `quantity=1` without establishing whether that input is valid (lines 124–170, 197–220).\n- For fractional minor units, use `unit_amount_decimal` with up to 12 decimal places. When adopting fractional amounts, event handlers that rely on `unit_amount` must read `unit_amount_decimal` instead because `unit_amount` is `null` for nonintegral amounts (lines 226–234).\n\n> [!warning] Contradiction\n> The conferencing example quotes USD 0.07 per minute. The Dashboard shows USD 0.25, 0.20 and 0.15 with breaks after 60 and 120 minutes. The API shows 500, 400 and 100 cents with breaks after 5 and 10 minutes. Verify the intended rates and thresholds before configuring the price (lines 41, 54–62, 91–102).\n\nOn November 7, 2026, Stripe linked to updated usage-based billing documentation and a migration guide without naming a preferred destination in the notice (lines 9–11). On December 29, 2026, Stripe explicitly recommended Metronome for usage-record users who haven’t adopted Billing Meters and said existing Billing Meters users can continue using them (line 9). The legacy reporting and arrears instructions stayed the same (November 7, lines 13 and 32, December 29, lines 11 and 30).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29|Model usage-based pricing, December 29]] · December 29, 2026, opening notice and reporting requirement, lines 9–11. Licensed usage and Metered usage, lines 24–30. Graduated pricing, lines 39–113. Advanced pricing models, lines 122–234.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Licensed quantity and legacy metered usage\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes pricing with the legacy **Usage Records API**. Licensed quantity is set on the Subscription Item at creation or update and persists until changed. Recurring charges use the Price amount times quantity. The Dashboard’s Standard and Package options in this capture both map to licensed usage. Metered usage is reported through Usage Records and billed in arrears based on consumption for the period (raw lines 9–39).\n\n## Graduated rates and combined prices\n\nThe conferencing example creates a metered monthly Price with graduated tiers and supplies its Price ID on subscription creation. The examples teach the Price and Subscription structure (raw lines 41–115).\n\n> [!warning] Contradiction\n> The prose advertises USD 0.07 per minute. The Dashboard table uses USD 0.25, 0.20 and 0.15 with upper bounds at 60 and 120, while the API uses minor-unit values 500, 400 and 100 with upper bounds at 5 and 10. The capture supplies no single verified set of rates or thresholds for that model (raw lines 43, 56–64 and 87–106).\n\nFor a base fee plus licensed seats, the guide uses two Prices and separate items. The worked fixture has a USD 5 monthly base plus three seats at USD 15 each, totaling USD 50 monthly. The lead-in mentions tiering above 50 users, but the displayed flat per-seat Price has no tiers or threshold. A flat-fee-plus-metered example likewise uses two Prices, with usage reported separately. Its Subscription fixture supplies `quantity=1` on the metered item. The fixture does not establish whether that input is valid for metered quantities (raw lines 126–221).\n\n## Decimal unit amounts\n\nUse `unit_amount_decimal` in place of `unit_amount` when the value must be expressed in fractional **minor units**. The capture states a maximum of 12 decimal places and documents use for Prices, tiers and Invoice Items. For a fractional amount, the integer response field can be `null`. An integral value sent through the decimal field can populate both fields. Update event consumers that rely on the integer field to read `unit_amount_decimal` when using fractional pricing (raw lines 224–236).\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Pricing Models]] — basic usage pricing and scope distinctions.\n- [[source-stripe-billing-subscriptions-usage-based-legacy]] — legacy reporting and aggregation.\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — migration to Billing Meters.\n- [[source-stripe-recurring-pricing-models#Pricing models]] — recurring pricing choices.\n- [[source-stripe-api-prices-object]] — Price amount field reference.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29|December 29, 2026 · Model usage-based pricing]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them.",
+        "location": "L9"
+      },
+      {
+        "text": "With usage-based billing, you have to collect payment in arrears.) You must also [record and report usage](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage.md).",
+        "location": "L11"
+      },
+      {
+        "text": "If your integration has event handling that uses `unit_amount` values and you begin using decimal amounts, you need to use `unit_amount_decimal` instead.",
+        "location": "L234"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1256-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-pricing-models#December 29, 2026 · Model usage-based pricing|Model usage-based pricing]] — Stripe’s December 2026 legacy usage-record pricing guide covers migration choices, graduated rates, combined prices and decimal amounts.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md",
+    "raw_sha256": "1357ca0a1d50b47a5e40160360d3267aadb3aac68a9a03d3388984cc9f411b8e",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S1256",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and both standalone answers. December line 9 establishes the conditional Metronome recommendation and continued Billing Meters use. November lines 13 and 32 and December lines 11 and 30 confirm unchanged reporting and arrears requirements. The chapter preserves the conflicting graduated rates, combined-price example limitations and decimal event-handling warning. All three quotes match their stated locations. The reciprocal link accurately identifies the legacy guide and its dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1256-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:34:07+00:00",
+    "job": "S1256",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a28a12fbd330de3c99671b56c7902839b0eb6598a9fe6d70dd43f0d7f9457a55",
+    "deadline": 165,
+    "bytes": 59100,
+    "thread_sha256": "2b406a0e815d2954f35bdc1ac005d979db1837451931b572374560cf49787398",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22926,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 173,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:21+00:00",
+    "elapsed": 13.664559209020808,
+    "answer": "a91439730e0bbe291be84530557e63bd948f44ae31d5ec51e1dce0a6d93a5516"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:34:07+00:00",
+    "job": "S1256",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a28a12fbd330de3c99671b56c7902839b0eb6598a9fe6d70dd43f0d7f9457a55",
+    "deadline": 165,
+    "bytes": 59100,
+    "thread_sha256": "2b406a0e815d2954f35bdc1ac005d979db1837451931b572374560cf49787398",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22926,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 173,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:21+00:00",
+    "elapsed": 13.664559209020808,
+    "answer": "a91439730e0bbe291be84530557e63bd948f44ae31d5ec51e1dce0a6d93a5516"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them."
+      },
+      {
+        "line": 11,
+        "text": "With usage-based billing, you have to collect payment in arrears.) You must also [record and report usage](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage.md)."
+      },
+      {
+        "line": 234,
+        "text": "If your integration has event handling that uses `unit_amount` values and you begin using decimal amounts, you need to use `unit_amount_decimal` instead."
+      }
+    ],
+    "summary": "Stripe recommends migrating to Metronome if you use legacy usage records and haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.",
+    "details": "- For legacy metered subscriptions, record and report consumption and collect payment in arrears. Licensed subscription item quantities persist until you or the customer changes them (lines 11, 24–30).\n- The guide combines a base fee with separate seat or usage prices. The seat example mentions tiering above 50 users but shows a flat per-seat price. The metered example shows `quantity=1` without establishing whether that input is valid (lines 124–170, 197–220).\n- For fractional minor units, use `unit_amount_decimal` with up to 12 decimal places. When adopting fractional amounts, event handlers that rely on `unit_amount` must read `unit_amount_decimal` instead because `unit_amount` is `null` for nonintegral amounts (lines 226–234).\n\n> [!warning] Contradiction\n> The conferencing example quotes USD 0.07 per minute. The Dashboard shows USD 0.25, 0.20 and 0.15 with breaks after 60 and 120 minutes. The API shows 500, 400 and 100 cents with breaks after 5 and 10 minutes. Verify the intended rates and thresholds before configuring the price (lines 41, 54–62, 91–102).",
+    "change": "On November 7, 2026, Stripe linked to updated usage-based billing documentation and a migration guide without naming a preferred destination in the notice (lines 9–11). On December 29, 2026, Stripe explicitly recommended Metronome for usage-record users who haven’t adopted Billing Meters and said existing Billing Meters users can continue using them (line 9). The legacy reporting and arrears instructions stayed the same (November 7, lines 13 and 32, December 29, lines 11 and 30).",
+    "locator": "December 29, 2026, opening notice and reporting requirement, lines 9–11. Licensed usage and Metered usage, lines 24–30. Graduated pricing, lines 39–113. Advanced pricing models, lines 122–234.",
+    "caption": "Stripe’s December 2026 legacy usage-record pricing guide covers migration choices, graduated rates, combined prices and decimal amounts.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 guide to model legacy metered subscriptions, including graduated prices and a base fee plus usage. You must record and report usage and collect payment in arrears. If you use usage records and haven’t adopted Billing Meters, Stripe recommends migrating to Metronome. Existing Billing Meters users can continue using them (lines 9–11, 28–30, 85–113 and 172–220).",
+      "The November 7, 2026 notice linked to updated documentation and migration instructions without naming a preferred destination (lines 9–11). The December 29, 2026 notice recommends Metronome for usage-record users who haven’t adopted Billing Meters and explicitly allows existing Billing Meters users to continue using them (line 9). This clarifies the migration decision. Legacy metered billing still requires usage reporting and collection in arrears (November 7, lines 13 and 32, December 29, lines 11 and 30)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:33:05+00:00",
+    "job": "S1256",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e54b2817b632fbec91063e8787f701fa6d1d0aace858a08eb70e46b40cb4f966",
+    "deadline": 165,
+    "bytes": 57069,
+    "thread_sha256": "9013ef89be8b9ba4da340bcb6021227439e06655b472bf3c485407b6f121f83e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22261,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 918,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:37+00:00",
+    "elapsed": 32.678977167000994,
+    "answer": "a8727a4f170dfb66a7affeb5d80a95826ab5ad707cd53ff6a25a16abc5089a74"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:33:05+00:00",
+    "job": "S1256",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e54b2817b632fbec91063e8787f701fa6d1d0aace858a08eb70e46b40cb4f966",
+    "deadline": 165,
+    "bytes": 57069,
+    "thread_sha256": "9013ef89be8b9ba4da340bcb6021227439e06655b472bf3c485407b6f121f83e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22261,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 918,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:37+00:00",
+    "elapsed": 32.678977167000994,
+    "answer": "a8727a4f170dfb66a7affeb5d80a95826ab5ad707cd53ff6a25a16abc5089a74"
+  },
+  "source/approved.json": {
+    "job": "S1256",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S1256",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Model Pricing with Legacy Usage Records\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-11-07.md\"\ntags: [stripe, billing, usage-records, subscriptions, pricing]\n---\n\n## December 29, 2026 · Model usage-based pricing\n\nStripe recommends migrating to Metronome if you use legacy usage records and haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.\n\n- For legacy metered subscriptions, record and report consumption and collect payment in arrears. Licensed subscription item quantities persist until you or the customer changes them (lines 11, 24–30).\n- The guide combines a base fee with separate seat or usage prices. The seat example mentions tiering above 50 users but shows a flat per-seat price. The metered example shows `quantity=1` without establishing whether that input is valid (lines 124–170, 197–220).\n- For fractional minor units, use `unit_amount_decimal` with up to 12 decimal places. When adopting fractional amounts, event handlers that rely on `unit_amount` must read `unit_amount_decimal` instead because `unit_amount` is `null` for nonintegral amounts (lines 226–234).\n\n> [!warning] Contradiction\n> The conferencing example quotes USD 0.07 per minute. The Dashboard shows USD 0.25, 0.20 and 0.15 with breaks after 60 and 120 minutes. The API shows 500, 400 and 100 cents with breaks after 5 and 10 minutes. Verify the intended rates and thresholds before configuring the price (lines 41, 54–62, 91–102).\n\nOn November 7, 2026, Stripe linked to updated usage-based billing documentation and a migration guide without naming a preferred destination in the notice (lines 9–11). On December 29, 2026, Stripe explicitly recommended Metronome for usage-record users who haven’t adopted Billing Meters and said existing Billing Meters users can continue using them (line 9). The legacy reporting and arrears instructions stayed the same (November 7, lines 13 and 32, December 29, lines 11 and 30).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29|Model usage-based pricing, December 29]] · December 29, 2026, opening notice and reporting requirement, lines 9–11. Licensed usage and Metered usage, lines 24–30. Graduated pricing, lines 39–113. Advanced pricing models, lines 122–234.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Licensed quantity and legacy metered usage\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes pricing with the legacy **Usage Records API**. Licensed quantity is set on the Subscription Item at creation or update and persists until changed. Recurring charges use the Price amount times quantity. The Dashboard’s Standard and Package options in this capture both map to licensed usage. Metered usage is reported through Usage Records and billed in arrears based on consumption for the period (raw lines 9–39).\n\n## Graduated rates and combined prices\n\nThe conferencing example creates a metered monthly Price with graduated tiers and supplies its Price ID on subscription creation. The examples teach the Price and Subscription structure (raw lines 41–115).\n\n> [!warning] Contradiction\n> The prose advertises USD 0.07 per minute. The Dashboard table uses USD 0.25, 0.20 and 0.15 with upper bounds at 60 and 120, while the API uses minor-unit values 500, 400 and 100 with upper bounds at 5 and 10. The capture supplies no single verified set of rates or thresholds for that model (raw lines 43, 56–64 and 87–106).\n\nFor a base fee plus licensed seats, the guide uses two Prices and separate items. The worked fixture has a USD 5 monthly base plus three seats at USD 15 each, totaling USD 50 monthly. The lead-in mentions tiering above 50 users, but the displayed flat per-seat Price has no tiers or threshold. A flat-fee-plus-metered example likewise uses two Prices, with usage reported separately. Its Subscription fixture supplies `quantity=1` on the metered item. The fixture does not establish whether that input is valid for metered quantities (raw lines 126–221).\n\n## Decimal unit amounts\n\nUse `unit_amount_decimal` in place of `unit_amount` when the value must be expressed in fractional **minor units**. The capture states a maximum of 12 decimal places and documents use for Prices, tiers and Invoice Items. For a fractional amount, the integer response field can be `null`. An integral value sent through the decimal field can populate both fields. Update event consumers that rely on the integer field to read `unit_amount_decimal` when using fractional pricing (raw lines 224–236).\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Pricing Models]] — basic usage pricing and scope distinctions.\n- [[source-stripe-billing-subscriptions-usage-based-legacy]] — legacy reporting and aggregation.\n- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — migration to Billing Meters.\n- [[source-stripe-recurring-pricing-models#Pricing models]] — recurring pricing choices.\n- [[source-stripe-api-prices-object]] — Price amount field reference.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29|December 29, 2026 · Model usage-based pricing]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them.",
+          "location": "L9"
+        },
+        {
+          "text": "With usage-based billing, you have to collect payment in arrears.) You must also [record and report usage](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage.md).",
+          "location": "L11"
+        },
+        {
+          "text": "If your integration has event handling that uses `unit_amount` values and you begin using decimal amounts, you need to use `unit_amount_decimal` instead.",
+          "location": "L234"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1256-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-pricing-models#December 29, 2026 · Model usage-based pricing|Model usage-based pricing]] — Stripe’s December 2026 legacy usage-record pricing guide covers migration choices, graduated rates, combined prices and decimal amounts.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-pricing-models-2026-12-29.md",
+      "raw_sha256": "1357ca0a1d50b47a5e40160360d3267aadb3aac68a9a03d3388984cc9f411b8e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md). If you already use billing meters, you can continue using them."
+        },
+        {
+          "line": 11,
+          "text": "With usage-based billing, you have to collect payment in arrears.) You must also [record and report usage](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/recording-usage.md)."
+        },
+        {
+          "line": 234,
+          "text": "If your integration has event handling that uses `unit_amount` values and you begin using decimal amounts, you need to use `unit_amount_decimal` instead."
+        }
+      ],
+      "summary": "Stripe recommends migrating to Metronome if you use legacy usage records and haven’t adopted Billing Meters. Existing Billing Meters users can continue using them.",
+      "details": "- For legacy metered subscriptions, record and report consumption and collect payment in arrears. Licensed subscription item quantities persist until you or the customer changes them (lines 11, 24–30).\n- The guide combines a base fee with separate seat or usage prices. The seat example mentions tiering above 50 users but shows a flat per-seat price. The metered example shows `quantity=1` without establishing whether that input is valid (lines 124–170, 197–220).\n- For fractional minor units, use `unit_amount_decimal` with up to 12 decimal places. When adopting fractional amounts, event handlers that rely on `unit_amount` must read `unit_amount_decimal` instead because `unit_amount` is `null` for nonintegral amounts (lines 226–234).\n\n> [!warning] Contradiction\n> The conferencing example quotes USD 0.07 per minute. The Dashboard shows USD 0.25, 0.20 and 0.15 with breaks after 60 and 120 minutes. The API shows 500, 400 and 100 cents with breaks after 5 and 10 minutes. Verify the intended rates and thresholds before configuring the price (lines 41, 54–62, 91–102).",
+      "change": "On November 7, 2026, Stripe linked to updated usage-based billing documentation and a migration guide without naming a preferred destination in the notice (lines 9–11). On December 29, 2026, Stripe explicitly recommended Metronome for usage-record users who haven’t adopted Billing Meters and said existing Billing Meters users can continue using them (line 9). The legacy reporting and arrears instructions stayed the same (November 7, lines 13 and 32, December 29, lines 11 and 30).",
+      "locator": "December 29, 2026, opening notice and reporting requirement, lines 9–11. Licensed usage and Metered usage, lines 24–30. Graduated pricing, lines 39–113. Advanced pricing models, lines 122–234.",
+      "caption": "Stripe’s December 2026 legacy usage-record pricing guide covers migration choices, graduated rates, combined prices and decimal amounts.",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s December 29, 2026 guide to model legacy metered subscriptions, including graduated prices and a base fee plus usage. You must record and report usage and collect payment in arrears. If you use usage records and haven’t adopted Billing Meters, Stripe recommends migrating to Metronome. Existing Billing Meters users can continue using them (lines 9–11, 28–30, 85–113 and 172–220).",
+        "The November 7, 2026 notice linked to updated documentation and migration instructions without naming a preferred destination (lines 9–11). The December 29, 2026 notice recommends Metronome for usage-record users who haven’t adopted Billing Meters and explicitly allows existing Billing Meters users to continue using them (line 9). This clarifies the migration decision. Legacy metered billing still requires usage reporting and collection in arrears (November 7, lines 13 and 32, December 29, lines 11 and 30)."
+      ]
+    },
+    "review": {
+      "job_id": "S1256",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and both standalone answers. December line 9 establishes the conditional Metronome recommendation and continued Billing Meters use. November lines 13 and 32 and December lines 11 and 30 confirm unchanged reporting and arrears requirements. The chapter preserves the conflicting graduated rates, combined-price example limitations and decimal event-handling warning. All three quotes match their stated locations. The reciprocal link accurately identifies the legacy guide and its dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1256-route"
+      ]
+    },
+    "review_sha256": "a91439730e0bbe291be84530557e63bd948f44ae31d5ec51e1dce0a6d93a5516",
+    "worker_sha256": "a8727a4f170dfb66a7affeb5d80a95826ab5ad707cd53ff6a25a16abc5089a74",
+    "baseline": "a257c6200e26dea79478b1ff78558c4ced2aaeec2b92665ccab64bde924188e4"
+  }
+}

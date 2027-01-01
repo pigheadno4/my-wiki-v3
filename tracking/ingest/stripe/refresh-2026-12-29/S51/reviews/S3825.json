@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S3825",
+    "stage": "source",
+    "raw_sha256": "49ddf82e3435da1b1449495f5ead3746ccf1c64f370fe09d01e0c072494296d1",
+    "result_sha256": "acf5c3f75bd779463fbbe03c90c12197158ed9ea474c0dbf837bab584a8e17e6",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3825",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-checkout-save-and-reuse.md",
+    "canonical_url": "https://docs.stripe.com/payments/checkout/save-and-reuse?payment-ui=embedded-page",
+    "raw_path": "raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md",
+    "raw_sha256": "49ddf82e3435da1b1449495f5ead3746ccf1c64f370fe09d01e0c072494296d1",
+    "concept": "stripe-checkout",
+    "source_baseline": "f88b4e19ceb963b956ebd2e2805197c66b14fe55ae09256c5ad18cdb6b5703fa",
+    "concept_baseline": "41ffeda0fa4e3cf2a960c7b5a4ed8c352caaf903795f032e93003ae9c26f291f"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3825",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Checkout: Set Up Future Payments\"\ntype: source\ndate_ingested: 2026-04-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/save-and-reuse?payment-ui=embedded-page\"\nraw_files:\n  - \"stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md\"\n  - \"stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07.md\"\n  - \"stripe-checkout-save-and-reuse-2025.md\"\ntags: [stripe, checkout, setup-mode, setup-intents, payment-methods, save-payment, off-session, recurring]\n---\n\n## December 29, 2026 · Set up future payments\n\nStripe’s full embedded Checkout guide shows how to save a payment method without charging the customer and attempt a later off-session payment. The December guide directs readers to the `Off-Session Payments API` and retains the `PaymentIntent` implementation.\n\n- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the payment method. Otherwise, attach it to a Customer before charging it. (L34–42, L249)\n- After setup completes, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `return_url`. Webhooks cover customers who close the tab before returning. Retrieve or expand `setup_intent` to obtain `payment_method`. (L182–196, L234–243)\n- The server example creates a `PaymentIntent` with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. Authentication can fail if exemption conditions are unmet. For the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return and select another method in a new Checkout Session. The recovery example uses `mode=payment`. (L249–278)\n\n> [!warning] Contradiction\n> The earlier wiki summary says `currency` is required for every setup Session. The December embedded guide shows USD in an example and explains dynamic payment method selection (L56–70). The Stripe Checkout concept records the November Create reference’s requirement when `allowed_payment_method_types` is unset.\n\nOn November 7, 2026, the later-charge instructions went directly to Customer attachment and `PaymentIntent` creation (L245–262). On December 29, 2026, Stripe added a direction to use the `Off-Session Payments API` while retaining those steps (L245–264). The December failure guidance still describes HTTP 402 and `requires_payment_method`, but omits November’s note that API versions before `2019-02-11` called the status `requires_source` (November L264, December L266). These edits establish no required migration or change to legacy API behavior.\n\nEvidence — [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29|Set up future payments, December 29]] · Charge the payment method later [Server-side], L245–279. See L247 for the new API direction and L266–278 for recovery.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/checkout/save-and-reuse?payment-ui=embedded-page\n\nThe November 7, 2026 guide for `payment-ui=embedded-page` shows how to save payment details through a setup-mode Checkout Session, mount the full embedded page in JavaScript or React, and attempt a later off-session payment with a separate PaymentIntent.\n\n- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the new payment method. Return the Session’s `client_secret` to the browser for mounting. The Ruby example uses USD, and Checkout considers currency and restrictions when selecting payment methods dynamically. (L32–70)\n- The HTML example loads Endive Stripe.js, initializes it with a publishable key, passes `fetchClientSecret` to `stripe.createEmbeddedCheckoutPage()` and calls `checkout.mount('#checkout')`. In React, call `loadStripe` outside render and pass its promise and the `fetchClientSecret` options to `EmbeddedCheckoutProvider` around `EmbeddedCheckout`. Avoid nesting Checkout’s iframe inside another iframe because some methods require redirects. (L76–174)\n- For a custom return page, include `{CHECKOUT_SESSION_ID}` in `return_url`. The server can retrieve the Session using the substituted ID or read it from `checkout.session.completed`. Webhooks cover customers who close the tab before returning. The `success_url` field appears in a test webhook example marked API version `2019-03-14`. (L36, L182–196, L198–229)\n- Retrieve the Session’s `setup_intent` to obtain its `payment_method` ID, or expand the SetupIntent during synchronous Session retrieval. If the Session was created without an existing Customer, attach the PaymentMethod to a Customer before charging it. (L196, L232–247)\n- For the later charge, create a PaymentIntent on the server with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate. If a payment partner requests authentication, Stripe requests an exemption using prior on-session information. The attempt can fail if the exemption conditions are unmet. (L249–262)\n- The guide describes a failed attempt returning HTTP 402 with PaymentIntent status `requires_payment_method`, called `requires_source` before API version `2019-02-11`. Notify the customer to return and choose another method. The recovery example creates a new embedded Session with `mode=payment` and line items. (L264–276)\n\n> [!warning] Contradiction\n> The earlier summary states that every setup Session requires `currency`. The November embedded guide shows `currency` in the example and explains dynamic method selection without establishing a universal requirement. The Checkout concept records the Create reference’s requirement when `allowed_payment_method_types` is unset. (L56–70)\n\n- [[stripe]]\n\n## Summary\n\nGuide for using Checkout's setup mode to save payment details for future use. Covers the full flow from session creation through SetupIntent retrieval to off-session charging, for both hosted and embedded modes.\n\n## Key Takeaways\n\n- **Setup mode**: `mode: 'setup'` — saves payment method without charging; uses Setup Intents API\n- **`currency` required** in setup mode (needed for Dynamic payment methods selection)\n- **Optionally pass `customer`** to auto-attach the payment method to an existing customer\n- **Full flow**: session create → customer completes → retrieve session → get `setup_intent` ID → retrieve SetupIntent → get `payment_method` → attach to Customer → charge later\n- **Two retrieval methods**: async (`checkout.session.completed` webhook, recommended) or sync (session ID from `success_url`/`return_url`)\n- **Expand tip**: expand SetupIntent in session retrieve call to avoid 2 API calls\n- **Off-session charge**: `paymentIntents.create({ off_session: true, confirm: true })` — on 402 failure → redirect customer to new Checkout session\n\n## Integration Flow\n\n```\n1. stripe.checkout.sessions.create({ mode: 'setup', currency: 'usd', customer: '...' })\n2. Customer completes → checkout.session.completed event fires\n3. Get setup_intent from session object\n4. stripe.setupIntents.retrieve(setup_intent_id) → payment_method ID\n   (or expand in step 3 to save one API call)\n5. stripe.paymentMethods.attach(pm_id, { customer: cus_id })   ← if no customer in step 1\n6. Later: stripe.paymentIntents.create({\n     customer, payment_method, off_session: true, confirm: true\n   })\n7. On 402 failure: redirect customer to new Checkout session\n```\n\n## Checkout Session Payload (Setup Mode)\n\nKey fields in `checkout.session.completed`:\n- `mode: \"setup\"`\n- `setup_intent: \"seti_...\"` — ID to retrieve the SetupIntent\n- No `payment_intent` or `subscription`\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page (3 modes: payment, subscription, setup)\n- [[source-stripe-checkout-build-subscriptions]] — Subscription integration (for recurring charges after save)\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29|December 29, 2026 · Set up future payments]]\n\n- [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07|payments/checkout/save-and-reuse?payment-ui=embedded-page · 2026-11-07]]\n\n- [[stripe-checkout-save-and-reuse-2025]] — Setup mode: session creation, webhook vs sync retrieval, SetupIntent retrieval, off-session charging, 402 failure handling, hosted + embedded variants\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal. The full embedded page was collected separately and is cited under Raw Sources.\n\n- [[raw/stripe-payments-checkout-save-and-reuse-2026-11-07|payments/checkout/save-and-reuse · 2026-11-07]]\n  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)\n  - Full embedded page `?payment-ui=embedded-page` (collected separately)\n  - Embedded form `?payment-ui=checkout-form` (uncollected)\n",
+    "quotes": [
+      {
+        "text": "To collect customer payment details that you can reuse later, use Checkout’s setup mode.",
+        "location": "L12"
+      },
+      {
+        "text": "to charge a saved payment method when the customer isn’t present, without requiring them to complete another checkout flow.",
+        "location": "L247"
+      },
+      {
+        "text": "direct your customer to a new Checkout Session to select another payment method.",
+        "location": "L266"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3825-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-checkout-save-and-reuse#December 29, 2026 · Set up future payments|Set up future payments]] — December 29, 2026 full embedded Stripe Checkout guide to saving payment methods, later off-session charges and recovery after HTTP 402.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md",
+    "raw_sha256": "49ddf82e3435da1b1449495f5ead3746ccf1c64f370fe09d01e0c072494296d1",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3825",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The December chapter misidentifies what can fail when authentication exemption conditions are unmet. December L252 says the absent customer cannot fulfill an authentication request and the PaymentIntent might throw an error. Both standalone answers, the dated comparison, currency qualification, three exact quotes and reciprocal route are supported. Local checks reported no findings.",
+    "required_changes": [
+      "In the third December bullet, replace “Authentication can fail if exemption conditions are unmet” with “The absent customer cannot authenticate, and the PaymentIntent can return an error if exemption conditions are unmet.” See December L252."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3825-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:42:25+00:00",
+    "job": "S3825",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "60c3ff54f8f51171057d94136a006ebf9ac2a2597de0f10ea3a64558f0fe25ac",
+    "deadline": 165,
+    "bytes": 65669,
+    "thread_sha256": "a0de52724c4d4f7be170349708fc8629398fe4be7d565902ff9182bb09a2d7ba",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24032,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 218,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-29T12:42:41+00:00",
+    "elapsed": 15.722970749950036,
+    "answer": "6b01ba11111450f5854a915d8bf360dc418ce736ec58845dd7f18908c6593839"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:42:25+00:00",
+    "job": "S3825",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "60c3ff54f8f51171057d94136a006ebf9ac2a2597de0f10ea3a64558f0fe25ac",
+    "deadline": 165,
+    "bytes": 65669,
+    "thread_sha256": "a0de52724c4d4f7be170349708fc8629398fe4be7d565902ff9182bb09a2d7ba",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24032,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 218,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-29T12:42:41+00:00",
+    "elapsed": 15.722970749950036,
+    "answer": "6b01ba11111450f5854a915d8bf360dc418ce736ec58845dd7f18908c6593839"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 12,
+        "text": "To collect customer payment details that you can reuse later, use Checkout’s setup mode."
+      },
+      {
+        "line": 247,
+        "text": "to charge a saved payment method when the customer isn’t present, without requiring them to complete another checkout flow."
+      },
+      {
+        "line": 266,
+        "text": "direct your customer to a new Checkout Session to select another payment method."
+      }
+    ],
+    "summary": "Stripe’s full embedded Checkout guide shows how to save a payment method without charging the customer and attempt a later off-session payment. The December guide directs readers to the `Off-Session Payments API` and retains the `PaymentIntent` implementation.",
+    "details": "- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the payment method. Otherwise, attach it to a Customer before charging it. (L34–42, L249)\n- After setup completes, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `return_url`. Webhooks cover customers who close the tab before returning. Retrieve or expand `setup_intent` to obtain `payment_method`. (L182–196, L234–243)\n- The server example creates a `PaymentIntent` with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. Authentication can fail if exemption conditions are unmet. For the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return and select another method in a new Checkout Session. The recovery example uses `mode=payment`. (L249–278)\n\n> [!warning] Contradiction\n> The earlier wiki summary says `currency` is required for every setup Session. The December embedded guide shows USD in an example and explains dynamic payment method selection (L56–70). The Stripe Checkout concept records the November Create reference’s requirement when `allowed_payment_method_types` is unset.",
+    "change": "On November 7, 2026, the later-charge instructions went directly to Customer attachment and `PaymentIntent` creation (L245–262). On December 29, 2026, Stripe added a direction to use the `Off-Session Payments API` while retaining those steps (L245–264). The December failure guidance still describes HTTP 402 and `requires_payment_method`, but omits November’s note that API versions before `2019-02-11` called the status `requires_source` (November L264, December L266). These edits establish no required migration or change to legacy API behavior.",
+    "locator": "Charge the payment method later [Server-side], L245–279. See L247 for the new API direction and L266–278 for recovery.",
+    "caption": "December 29, 2026 full embedded Stripe Checkout guide to saving payment methods, later off-session charges and recovery after HTTP 402.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide covers saving payment details through full embedded Checkout for a later charge. Create a server-side Session with `mode=setup` and `ui_mode=embedded_page`. Supply an existing `customer` for automatic attachment or attach the resulting PaymentMethod to a Customer before attempting the off-session charge. Setup completion alone does not establish payment success. (L9–16, L34–42, L184–196, L236–249, L251–266)",
+      "On November 7, 2026, Stripe described attaching the saved PaymentMethod where needed and creating a `PaymentIntent` with `off_session=true` and `confirm=true` (L245–262). On December 29, 2026, it added a direction to use the `Off-Session Payments API` for an absent customer and retained the same `PaymentIntent` instructions (L245–264). The guide establishes no mandatory migration. Both captures direct customers back to a new Checkout Session after the documented HTTP 402 failure. December omits November’s `requires_source` name for API versions before `2019-02-11`, which does not establish a change in those versions (November L264–276, December L266–278)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:40:31+00:00",
+    "job": "S3825",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8a10b43ea6b830efcd9cbeff704f6dc99450d0f6a29bc5648ed54433951966a8",
+    "deadline": 165,
+    "bytes": 59183,
+    "thread_sha256": "1fe8f56f264b6b82b3750e55ec6bfdc590a964a5879db4ab33900a56ee3c5560",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22341,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 851,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:41:08+00:00",
+    "elapsed": 36.40168429212645,
+    "answer": "6dab9e6c83be65a297dded67a40999edf7184992f9c6f2f92f41dce4dc084d49"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:40:31+00:00",
+    "job": "S3825",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8a10b43ea6b830efcd9cbeff704f6dc99450d0f6a29bc5648ed54433951966a8",
+    "deadline": 165,
+    "bytes": 59183,
+    "thread_sha256": "1fe8f56f264b6b82b3750e55ec6bfdc590a964a5879db4ab33900a56ee3c5560",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22341,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 851,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:41:08+00:00",
+    "elapsed": 36.40168429212645,
+    "answer": "6dab9e6c83be65a297dded67a40999edf7184992f9c6f2f92f41dce4dc084d49"
+  },
+  "source/2/checks.json": {
+    "job": "S3825",
+    "stage": "source",
+    "raw_sha256": "49ddf82e3435da1b1449495f5ead3746ccf1c64f370fe09d01e0c072494296d1",
+    "result_sha256": "360235298cfd4a62f10da73385307a904569aebbae5b680dd6ca6be23dcaeba6",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3825",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-checkout-save-and-reuse.md",
+    "canonical_url": "https://docs.stripe.com/payments/checkout/save-and-reuse?payment-ui=embedded-page",
+    "raw_path": "raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md",
+    "raw_sha256": "49ddf82e3435da1b1449495f5ead3746ccf1c64f370fe09d01e0c072494296d1",
+    "concept": "stripe-checkout",
+    "source_baseline": "f88b4e19ceb963b956ebd2e2805197c66b14fe55ae09256c5ad18cdb6b5703fa",
+    "concept_baseline": "41ffeda0fa4e3cf2a960c7b5a4ed8c352caaf903795f032e93003ae9c26f291f"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3825",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Checkout: Set Up Future Payments\"\ntype: source\ndate_ingested: 2026-04-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/save-and-reuse?payment-ui=embedded-page\"\nraw_files:\n  - \"stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md\"\n  - \"stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07.md\"\n  - \"stripe-checkout-save-and-reuse-2025.md\"\ntags: [stripe, checkout, setup-mode, setup-intents, payment-methods, save-payment, off-session, recurring]\n---\n\n## December 29, 2026 · Set up future payments\n\nStripe’s full embedded Checkout guide shows how to save a payment method without charging the customer and attempt a later off-session payment. The December guide directs readers to the `Off-Session Payments API` and retains the `PaymentIntent` implementation.\n\n- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the payment method. Otherwise, attach it to a Customer before charging it. (L34–42, L249)\n- After setup completes, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `return_url`. Webhooks cover customers who close the tab before returning. Retrieve or expand `setup_intent` to obtain `payment_method`. (L182–196, L234–243)\n- The server example creates a `PaymentIntent` with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate, and the `PaymentIntent` can return an error if exemption conditions are unmet. For the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return and select another method in a new Checkout Session. The recovery example uses `mode=payment`. (L249–278)\n\n> [!warning] Contradiction\n> The earlier wiki summary says `currency` is required for every setup Session. The December embedded guide shows USD in an example and explains dynamic payment method selection (L56–70). The Stripe Checkout concept records the November Create reference’s requirement when `allowed_payment_method_types` is unset.\n\nOn November 7, 2026, the later-charge instructions went directly to Customer attachment and `PaymentIntent` creation (L245–262). On December 29, 2026, Stripe added a direction to use the `Off-Session Payments API` while retaining those steps (L245–264). The December failure guidance still describes HTTP 402 and `requires_payment_method`, but omits November’s note that API versions before `2019-02-11` called the status `requires_source` (November L264, December L266). These edits establish no required migration or change to legacy API behavior.\n\nEvidence — [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29|Set up future payments, December 29]] · Charge the payment method later [Server-side], L245–279. See L247 for the new API direction and L266–278 for recovery.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/checkout/save-and-reuse?payment-ui=embedded-page\n\nThe November 7, 2026 guide for `payment-ui=embedded-page` shows how to save payment details through a setup-mode Checkout Session, mount the full embedded page in JavaScript or React, and attempt a later off-session payment with a separate PaymentIntent.\n\n- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the new payment method. Return the Session’s `client_secret` to the browser for mounting. The Ruby example uses USD, and Checkout considers currency and restrictions when selecting payment methods dynamically. (L32–70)\n- The HTML example loads Endive Stripe.js, initializes it with a publishable key, passes `fetchClientSecret` to `stripe.createEmbeddedCheckoutPage()` and calls `checkout.mount('#checkout')`. In React, call `loadStripe` outside render and pass its promise and the `fetchClientSecret` options to `EmbeddedCheckoutProvider` around `EmbeddedCheckout`. Avoid nesting Checkout’s iframe inside another iframe because some methods require redirects. (L76–174)\n- For a custom return page, include `{CHECKOUT_SESSION_ID}` in `return_url`. The server can retrieve the Session using the substituted ID or read it from `checkout.session.completed`. Webhooks cover customers who close the tab before returning. The `success_url` field appears in a test webhook example marked API version `2019-03-14`. (L36, L182–196, L198–229)\n- Retrieve the Session’s `setup_intent` to obtain its `payment_method` ID, or expand the SetupIntent during synchronous Session retrieval. If the Session was created without an existing Customer, attach the PaymentMethod to a Customer before charging it. (L196, L232–247)\n- For the later charge, create a PaymentIntent on the server with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate. If a payment partner requests authentication, Stripe requests an exemption using prior on-session information. The attempt can fail if the exemption conditions are unmet. (L249–262)\n- The guide describes a failed attempt returning HTTP 402 with PaymentIntent status `requires_payment_method`, called `requires_source` before API version `2019-02-11`. Notify the customer to return and choose another method. The recovery example creates a new embedded Session with `mode=payment` and line items. (L264–276)\n\n> [!warning] Contradiction\n> The earlier summary states that every setup Session requires `currency`. The November embedded guide shows `currency` in the example and explains dynamic method selection without establishing a universal requirement. The Checkout concept records the Create reference’s requirement when `allowed_payment_method_types` is unset. (L56–70)\n\n- [[stripe]]\n\n## Summary\n\nGuide for using Checkout's setup mode to save payment details for future use. Covers the full flow from session creation through SetupIntent retrieval to off-session charging, for both hosted and embedded modes.\n\n## Key Takeaways\n\n- **Setup mode**: `mode: 'setup'` — saves payment method without charging; uses Setup Intents API\n- **`currency` required** in setup mode (needed for Dynamic payment methods selection)\n- **Optionally pass `customer`** to auto-attach the payment method to an existing customer\n- **Full flow**: session create → customer completes → retrieve session → get `setup_intent` ID → retrieve SetupIntent → get `payment_method` → attach to Customer → charge later\n- **Two retrieval methods**: async (`checkout.session.completed` webhook, recommended) or sync (session ID from `success_url`/`return_url`)\n- **Expand tip**: expand SetupIntent in session retrieve call to avoid 2 API calls\n- **Off-session charge**: `paymentIntents.create({ off_session: true, confirm: true })` — on 402 failure → redirect customer to new Checkout session\n\n## Integration Flow\n\n```\n1. stripe.checkout.sessions.create({ mode: 'setup', currency: 'usd', customer: '...' })\n2. Customer completes → checkout.session.completed event fires\n3. Get setup_intent from session object\n4. stripe.setupIntents.retrieve(setup_intent_id) → payment_method ID\n   (or expand in step 3 to save one API call)\n5. stripe.paymentMethods.attach(pm_id, { customer: cus_id })   ← if no customer in step 1\n6. Later: stripe.paymentIntents.create({\n     customer, payment_method, off_session: true, confirm: true\n   })\n7. On 402 failure: redirect customer to new Checkout session\n```\n\n## Checkout Session Payload (Setup Mode)\n\nKey fields in `checkout.session.completed`:\n- `mode: \"setup\"`\n- `setup_intent: \"seti_...\"` — ID to retrieve the SetupIntent\n- No `payment_intent` or `subscription`\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page (3 modes: payment, subscription, setup)\n- [[source-stripe-checkout-build-subscriptions]] — Subscription integration (for recurring charges after save)\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29|December 29, 2026 · Set up future payments]]\n\n- [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07|payments/checkout/save-and-reuse?payment-ui=embedded-page · 2026-11-07]]\n\n- [[stripe-checkout-save-and-reuse-2025]] — Setup mode: session creation, webhook vs sync retrieval, SetupIntent retrieval, off-session charging, 402 failure handling, hosted + embedded variants\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal. The full embedded page was collected separately and is cited under Raw Sources.\n\n- [[raw/stripe-payments-checkout-save-and-reuse-2026-11-07|payments/checkout/save-and-reuse · 2026-11-07]]\n  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)\n  - Full embedded page `?payment-ui=embedded-page` (collected separately)\n  - Embedded form `?payment-ui=checkout-form` (uncollected)\n",
+    "quotes": [
+      {
+        "text": "To collect customer payment details that you can reuse later, use Checkout’s setup mode.",
+        "location": "L12"
+      },
+      {
+        "text": "to charge a saved payment method when the customer isn’t present, without requiring them to complete another checkout flow.",
+        "location": "L247"
+      },
+      {
+        "text": "direct your customer to a new Checkout Session to select another payment method.",
+        "location": "L266"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3825-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-checkout-save-and-reuse#December 29, 2026 · Set up future payments|Set up future payments]] — December 29, 2026 full embedded Stripe Checkout guide to saving payment methods, later off-session charges and recovery after HTTP 402.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md",
+    "raw_sha256": "49ddf82e3435da1b1449495f5ead3746ccf1c64f370fe09d01e0c072494296d1",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3825",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. December adds the Off-Session Payments API direction while retaining the PaymentIntent flow and HTTP 402 recovery. The omitted legacy status note establishes no behavior change. The chapter correctly qualifies Customer attachment, authentication failure and the earlier currency claim. All three quotes match their current locators. The reciprocal route identifies the correct embedded guide and dated heading. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3825-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:44:46+00:00",
+    "job": "S3825",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "2c247476382367af51d0d691fd116179854a304e9be24ef1e34b30bf8993f6e7",
+    "deadline": 165,
+    "bytes": 65730,
+    "thread_sha256": "3db5e327836b2b0ec8656de7fbf2e0dc86d0c5756873532afce1ab5c8a98f4e7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24043,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:00+00:00",
+    "elapsed": 13.923096416983753,
+    "answer": "07593be48fee2dfc8557be821e25d32fe432580754cf799d1846e91c78c563fd"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:44:46+00:00",
+    "job": "S3825",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "2c247476382367af51d0d691fd116179854a304e9be24ef1e34b30bf8993f6e7",
+    "deadline": 165,
+    "bytes": 65730,
+    "thread_sha256": "3db5e327836b2b0ec8656de7fbf2e0dc86d0c5756873532afce1ab5c8a98f4e7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24043,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:00+00:00",
+    "elapsed": 13.923096416983753,
+    "answer": "07593be48fee2dfc8557be821e25d32fe432580754cf799d1846e91c78c563fd"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 12,
+        "text": "To collect customer payment details that you can reuse later, use Checkout’s setup mode."
+      },
+      {
+        "line": 247,
+        "text": "to charge a saved payment method when the customer isn’t present, without requiring them to complete another checkout flow."
+      },
+      {
+        "line": 266,
+        "text": "direct your customer to a new Checkout Session to select another payment method."
+      }
+    ],
+    "summary": "Stripe’s full embedded Checkout guide shows how to save a payment method without charging the customer and attempt a later off-session payment. The December guide directs readers to the `Off-Session Payments API` and retains the `PaymentIntent` implementation.",
+    "details": "- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the payment method. Otherwise, attach it to a Customer before charging it. (L34–42, L249)\n- After setup completes, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `return_url`. Webhooks cover customers who close the tab before returning. Retrieve or expand `setup_intent` to obtain `payment_method`. (L182–196, L234–243)\n- The server example creates a `PaymentIntent` with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate, and the `PaymentIntent` can return an error if exemption conditions are unmet. For the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return and select another method in a new Checkout Session. The recovery example uses `mode=payment`. (L249–278)\n\n> [!warning] Contradiction\n> The earlier wiki summary says `currency` is required for every setup Session. The December embedded guide shows USD in an example and explains dynamic payment method selection (L56–70). The Stripe Checkout concept records the November Create reference’s requirement when `allowed_payment_method_types` is unset.",
+    "change": "On November 7, 2026, the later-charge instructions went directly to Customer attachment and `PaymentIntent` creation (L245–262). On December 29, 2026, Stripe added a direction to use the `Off-Session Payments API` while retaining those steps (L245–264). The December failure guidance still describes HTTP 402 and `requires_payment_method`, but omits November’s note that API versions before `2019-02-11` called the status `requires_source` (November L264, December L266). These edits establish no required migration or change to legacy API behavior.",
+    "locator": "Charge the payment method later [Server-side], L245–279. See L247 for the new API direction and L266–278 for recovery.",
+    "caption": "December 29, 2026 full embedded Stripe Checkout guide to saving payment methods, later off-session charges and recovery after HTTP 402.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide covers saving payment details through full embedded Checkout for a later charge. Create a server-side Session with `mode=setup` and `ui_mode=embedded_page`. Supply an existing `customer` for automatic attachment or attach the resulting PaymentMethod to a Customer before attempting the off-session charge. Setup completion alone does not establish payment success. (L9–16, L34–42, L184–196, L236–249, L251–266)",
+      "On November 7, 2026, Stripe described attaching the saved PaymentMethod where needed and creating a `PaymentIntent` with `off_session=true` and `confirm=true` (L245–262). On December 29, 2026, it added a direction to use the `Off-Session Payments API` for an absent customer and retained the same `PaymentIntent` instructions (L245–264). The guide establishes no mandatory migration. Both captures direct customers back to a new Checkout Session after the documented HTTP 402 failure. December omits November’s `requires_source` name for API versions before `2019-02-11`, which does not establish a change in those versions (November L264–276, December L266–278)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:42:41+00:00",
+    "job": "S3825",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "46d77db59913404181c9147f28e75e7cf25c768163de0292d5334f6fcf607bce",
+    "deadline": 165,
+    "bytes": 64238,
+    "thread_sha256": "3c6f752365b8af63e972f095576e4391d4973fa7e28750a5ecb60f6d845b0e2c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23444,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 919,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:43:14+00:00",
+    "elapsed": 33.30900100013241,
+    "answer": "c3ec586d90a81d07f3679b71db22aa3ec865f2ae36ee4a3ad43bbf7ab1be39bf"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:42:41+00:00",
+    "job": "S3825",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "46d77db59913404181c9147f28e75e7cf25c768163de0292d5334f6fcf607bce",
+    "deadline": 165,
+    "bytes": 64238,
+    "thread_sha256": "3c6f752365b8af63e972f095576e4391d4973fa7e28750a5ecb60f6d845b0e2c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23444,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 919,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:43:14+00:00",
+    "elapsed": 33.30900100013241,
+    "answer": "c3ec586d90a81d07f3679b71db22aa3ec865f2ae36ee4a3ad43bbf7ab1be39bf"
+  },
+  "source/approved.json": {
+    "job": "S3825",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3825",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Checkout: Set Up Future Payments\"\ntype: source\ndate_ingested: 2026-04-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/save-and-reuse?payment-ui=embedded-page\"\nraw_files:\n  - \"stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md\"\n  - \"stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07.md\"\n  - \"stripe-checkout-save-and-reuse-2025.md\"\ntags: [stripe, checkout, setup-mode, setup-intents, payment-methods, save-payment, off-session, recurring]\n---\n\n## December 29, 2026 · Set up future payments\n\nStripe’s full embedded Checkout guide shows how to save a payment method without charging the customer and attempt a later off-session payment. The December guide directs readers to the `Off-Session Payments API` and retains the `PaymentIntent` implementation.\n\n- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the payment method. Otherwise, attach it to a Customer before charging it. (L34–42, L249)\n- After setup completes, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `return_url`. Webhooks cover customers who close the tab before returning. Retrieve or expand `setup_intent` to obtain `payment_method`. (L182–196, L234–243)\n- The server example creates a `PaymentIntent` with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate, and the `PaymentIntent` can return an error if exemption conditions are unmet. For the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return and select another method in a new Checkout Session. The recovery example uses `mode=payment`. (L249–278)\n\n> [!warning] Contradiction\n> The earlier wiki summary says `currency` is required for every setup Session. The December embedded guide shows USD in an example and explains dynamic payment method selection (L56–70). The Stripe Checkout concept records the November Create reference’s requirement when `allowed_payment_method_types` is unset.\n\nOn November 7, 2026, the later-charge instructions went directly to Customer attachment and `PaymentIntent` creation (L245–262). On December 29, 2026, Stripe added a direction to use the `Off-Session Payments API` while retaining those steps (L245–264). The December failure guidance still describes HTTP 402 and `requires_payment_method`, but omits November’s note that API versions before `2019-02-11` called the status `requires_source` (November L264, December L266). These edits establish no required migration or change to legacy API behavior.\n\nEvidence — [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29|Set up future payments, December 29]] · Charge the payment method later [Server-side], L245–279. See L247 for the new API direction and L266–278 for recovery.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/checkout/save-and-reuse?payment-ui=embedded-page\n\nThe November 7, 2026 guide for `payment-ui=embedded-page` shows how to save payment details through a setup-mode Checkout Session, mount the full embedded page in JavaScript or React, and attempt a later off-session payment with a separate PaymentIntent.\n\n- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the new payment method. Return the Session’s `client_secret` to the browser for mounting. The Ruby example uses USD, and Checkout considers currency and restrictions when selecting payment methods dynamically. (L32–70)\n- The HTML example loads Endive Stripe.js, initializes it with a publishable key, passes `fetchClientSecret` to `stripe.createEmbeddedCheckoutPage()` and calls `checkout.mount('#checkout')`. In React, call `loadStripe` outside render and pass its promise and the `fetchClientSecret` options to `EmbeddedCheckoutProvider` around `EmbeddedCheckout`. Avoid nesting Checkout’s iframe inside another iframe because some methods require redirects. (L76–174)\n- For a custom return page, include `{CHECKOUT_SESSION_ID}` in `return_url`. The server can retrieve the Session using the substituted ID or read it from `checkout.session.completed`. Webhooks cover customers who close the tab before returning. The `success_url` field appears in a test webhook example marked API version `2019-03-14`. (L36, L182–196, L198–229)\n- Retrieve the Session’s `setup_intent` to obtain its `payment_method` ID, or expand the SetupIntent during synchronous Session retrieval. If the Session was created without an existing Customer, attach the PaymentMethod to a Customer before charging it. (L196, L232–247)\n- For the later charge, create a PaymentIntent on the server with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate. If a payment partner requests authentication, Stripe requests an exemption using prior on-session information. The attempt can fail if the exemption conditions are unmet. (L249–262)\n- The guide describes a failed attempt returning HTTP 402 with PaymentIntent status `requires_payment_method`, called `requires_source` before API version `2019-02-11`. Notify the customer to return and choose another method. The recovery example creates a new embedded Session with `mode=payment` and line items. (L264–276)\n\n> [!warning] Contradiction\n> The earlier summary states that every setup Session requires `currency`. The November embedded guide shows `currency` in the example and explains dynamic method selection without establishing a universal requirement. The Checkout concept records the Create reference’s requirement when `allowed_payment_method_types` is unset. (L56–70)\n\n- [[stripe]]\n\n## Summary\n\nGuide for using Checkout's setup mode to save payment details for future use. Covers the full flow from session creation through SetupIntent retrieval to off-session charging, for both hosted and embedded modes.\n\n## Key Takeaways\n\n- **Setup mode**: `mode: 'setup'` — saves payment method without charging; uses Setup Intents API\n- **`currency` required** in setup mode (needed for Dynamic payment methods selection)\n- **Optionally pass `customer`** to auto-attach the payment method to an existing customer\n- **Full flow**: session create → customer completes → retrieve session → get `setup_intent` ID → retrieve SetupIntent → get `payment_method` → attach to Customer → charge later\n- **Two retrieval methods**: async (`checkout.session.completed` webhook, recommended) or sync (session ID from `success_url`/`return_url`)\n- **Expand tip**: expand SetupIntent in session retrieve call to avoid 2 API calls\n- **Off-session charge**: `paymentIntents.create({ off_session: true, confirm: true })` — on 402 failure → redirect customer to new Checkout session\n\n## Integration Flow\n\n```\n1. stripe.checkout.sessions.create({ mode: 'setup', currency: 'usd', customer: '...' })\n2. Customer completes → checkout.session.completed event fires\n3. Get setup_intent from session object\n4. stripe.setupIntents.retrieve(setup_intent_id) → payment_method ID\n   (or expand in step 3 to save one API call)\n5. stripe.paymentMethods.attach(pm_id, { customer: cus_id })   ← if no customer in step 1\n6. Later: stripe.paymentIntents.create({\n     customer, payment_method, off_session: true, confirm: true\n   })\n7. On 402 failure: redirect customer to new Checkout session\n```\n\n## Checkout Session Payload (Setup Mode)\n\nKey fields in `checkout.session.completed`:\n- `mode: \"setup\"`\n- `setup_intent: \"seti_...\"` — ID to retrieve the SetupIntent\n- No `payment_intent` or `subscription`\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page (3 modes: payment, subscription, setup)\n- [[source-stripe-checkout-build-subscriptions]] — Subscription integration (for recurring charges after save)\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29|December 29, 2026 · Set up future payments]]\n\n- [[raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07|payments/checkout/save-and-reuse?payment-ui=embedded-page · 2026-11-07]]\n\n- [[stripe-checkout-save-and-reuse-2025]] — Setup mode: session creation, webhook vs sync retrieval, SetupIntent retrieval, off-session charging, 402 failure handling, hosted + embedded variants\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal. The full embedded page was collected separately and is cited under Raw Sources.\n\n- [[raw/stripe-payments-checkout-save-and-reuse-2026-11-07|payments/checkout/save-and-reuse · 2026-11-07]]\n  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)\n  - Full embedded page `?payment-ui=embedded-page` (collected separately)\n  - Embedded form `?payment-ui=checkout-form` (uncollected)\n",
+      "quotes": [
+        {
+          "text": "To collect customer payment details that you can reuse later, use Checkout’s setup mode.",
+          "location": "L12"
+        },
+        {
+          "text": "to charge a saved payment method when the customer isn’t present, without requiring them to complete another checkout flow.",
+          "location": "L247"
+        },
+        {
+          "text": "direct your customer to a new Checkout Session to select another payment method.",
+          "location": "L266"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3825-route",
+            "target_path": "wiki/concepts/stripe-checkout.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-checkout-save-and-reuse#December 29, 2026 · Set up future payments|Set up future payments]] — December 29, 2026 full embedded Stripe Checkout guide to saving payment methods, later off-session charges and recovery after HTTP 402.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md",
+      "raw_sha256": "49ddf82e3435da1b1449495f5ead3746ccf1c64f370fe09d01e0c072494296d1",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 12,
+          "text": "To collect customer payment details that you can reuse later, use Checkout’s setup mode."
+        },
+        {
+          "line": 247,
+          "text": "to charge a saved payment method when the customer isn’t present, without requiring them to complete another checkout flow."
+        },
+        {
+          "line": 266,
+          "text": "direct your customer to a new Checkout Session to select another payment method."
+        }
+      ],
+      "summary": "Stripe’s full embedded Checkout guide shows how to save a payment method without charging the customer and attempt a later off-session payment. The December guide directs readers to the `Off-Session Payments API` and retains the `PaymentIntent` implementation.",
+      "details": "- Create the Session on the server with `mode=setup` and `ui_mode=embedded_page`. Passing an existing `customer` automatically attaches the payment method. Otherwise, attach it to a Customer before charging it. (L34–42, L249)\n- After setup completes, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `return_url`. Webhooks cover customers who close the tab before returning. Retrieve or expand `setup_intent` to obtain `payment_method`. (L182–196, L234–243)\n- The server example creates a `PaymentIntent` with the Customer and PaymentMethod IDs, `off_session=true` and `confirm=true`. The absent customer cannot authenticate, and the `PaymentIntent` can return an error if exemption conditions are unmet. For the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return and select another method in a new Checkout Session. The recovery example uses `mode=payment`. (L249–278)\n\n> [!warning] Contradiction\n> The earlier wiki summary says `currency` is required for every setup Session. The December embedded guide shows USD in an example and explains dynamic payment method selection (L56–70). The Stripe Checkout concept records the November Create reference’s requirement when `allowed_payment_method_types` is unset.",
+      "change": "On November 7, 2026, the later-charge instructions went directly to Customer attachment and `PaymentIntent` creation (L245–262). On December 29, 2026, Stripe added a direction to use the `Off-Session Payments API` while retaining those steps (L245–264). The December failure guidance still describes HTTP 402 and `requires_payment_method`, but omits November’s note that API versions before `2019-02-11` called the status `requires_source` (November L264, December L266). These edits establish no required migration or change to legacy API behavior.",
+      "locator": "Charge the payment method later [Server-side], L245–279. See L247 for the new API direction and L266–278 for recovery.",
+      "caption": "December 29, 2026 full embedded Stripe Checkout guide to saving payment methods, later off-session charges and recovery after HTTP 402.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide covers saving payment details through full embedded Checkout for a later charge. Create a server-side Session with `mode=setup` and `ui_mode=embedded_page`. Supply an existing `customer` for automatic attachment or attach the resulting PaymentMethod to a Customer before attempting the off-session charge. Setup completion alone does not establish payment success. (L9–16, L34–42, L184–196, L236–249, L251–266)",
+        "On November 7, 2026, Stripe described attaching the saved PaymentMethod where needed and creating a `PaymentIntent` with `off_session=true` and `confirm=true` (L245–262). On December 29, 2026, it added a direction to use the `Off-Session Payments API` for an absent customer and retained the same `PaymentIntent` instructions (L245–264). The guide establishes no mandatory migration. Both captures direct customers back to a new Checkout Session after the documented HTTP 402 failure. December omits November’s `requires_source` name for API versions before `2019-02-11`, which does not establish a change in those versions (November L264–276, December L266–278)."
+      ]
+    },
+    "review": {
+      "job_id": "S3825",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. December adds the Off-Session Payments API direction while retaining the PaymentIntent flow and HTTP 402 recovery. The omitted legacy status note establishes no behavior change. The chapter correctly qualifies Customer attachment, authentication failure and the earlier currency claim. All three quotes match their current locators. The reciprocal route identifies the correct embedded guide and dated heading. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3825-route"
+      ]
+    },
+    "review_sha256": "07593be48fee2dfc8557be821e25d32fe432580754cf799d1846e91c78c563fd",
+    "worker_sha256": "c3ec586d90a81d07f3679b71db22aa3ec865f2ae36ee4a3ad43bbf7ab1be39bf",
+    "baseline": "f88b4e19ceb963b956ebd2e2805197c66b14fe55ae09256c5ad18cdb6b5703fa"
+  }
+}

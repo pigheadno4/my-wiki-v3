@@ -2,14 +2,31 @@
 title: "Stripe: Boleto Payments"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 canonical_url: "https://docs.stripe.com/payments/boleto"
 original_format: webpage
 raw_files:
+  - "stripe-payments-boleto-2026-12-29.md"
   - "stripe-payments-boleto-2026-11-07.md"
   - "stripe-boleto-2025.md"
 tags: [stripe, vouchers, boleto, brazil, brl, cash, recurring, connect, subscriptions]
 ---
+
+## December 29, 2026 · Boleto payments
+
+Stripe’s December 2026 Boleto guide lists in-app payments as supported for domestic Brazilian voucher payments in BRL. The customer must pay the voucher before expiry, and Stripe confirms payment asynchronously.
+
+- Brazilian businesses and customers can use Boleto for BRL 5.00–49,999.99 per transaction. Activation is immediate subject to review, and the website must meet Stripe’s account activation requirements.
+- Recurring payments and Subscriptions are supported. Stripe marks off-session payments unsupported with a private preview label. Subscription setup alone does not establish payment.
+- Vouchers expire after three days by default, configurable from 0–60 days. Confirmation takes up to one business day and settlement up to two business days (T+2). Full and partial refunds and standard disputes remain unsupported. Stripe contacts you about bank-side irregularities.
+
+On 2026-11-07, Stripe marked in-app and off-session payments unsupported (lines 68–76, 87–92). On 2026-12-29, it lists in-app payments as supported and retains the unsupported mark for off-session payments with a private preview label (lines 67–82). The December matrix explicitly lists Subscriptions under Billing (lines 84–87), already covered by November’s recurring payment and Dashboard guidance (lines 42, 100–106). December omits November’s explicit merchant and platform account-type row but still lists Connect (November lines 18–22, 85 and December lines 18–21, 93). These edits do not establish a rollout or a change in account eligibility.
+
+Evidence — [[raw/stripe-payments-boleto-2026-12-29|Boleto payments, December 29]] · 2026-12-29 lines 11–39 for activation, timing and domestic limits, 40–93 for capabilities and product support, 111–127 for voucher payment and confirmation, and 139–143 for enablement.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -26,6 +43,8 @@ The November page labels payment confirmation **up to one business day** and set
 The customer selects Boleto and supplies contact and tax ID details. Stripe hosts a voucher page with a number the customer can copy or a PDF to download. Voucher expiry defaults to **three days** and is configurable from **0–60 days**. Desktop and mobile use the same browser-hosted voucher flow. A customer pays through an authorized channel; only subsequent asynchronous confirmation establishes successful payment. A visible voucher or browser return is not success.
 
 Use `payment_intent.next_action.boleto_display_details.number` for the customer-visible voucher number. It identifies the voucher, **not** a processor transaction ID. The overview says no processor transaction ID appears under `latest_charge.payment_method_details.boleto`.
+
+- [[source-stripe-api-payment-record-object#February 2026 Clover Boleto tax ID readback nullability]] — 2026-02-25.clover reference. Dated nullable Boleto tax ID on Payment Record and Payment Attempt Record.
 
 ## Capabilities and product support
 
@@ -50,6 +69,8 @@ For Boleto and other non-card payments, a request-level `statement_descriptor` s
 - [[source-stripe-boleto-invoices]] — dated invoice collection and customer-payment behavior.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-boleto-2026-12-29|December 29, 2026 · Boleto payments]]
 
 - [[raw/stripe-payments-boleto-2026-11-07]] — full webpage capture fetched 2026-11-07 (142 lines).
 - [[raw/stripe-boleto-2025]] — earlier webpage capture fetched 2026-05-07 (116 lines); no italic fixes; four SVG flow diagrams downloaded to assets/.

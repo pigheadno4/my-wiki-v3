@@ -1,0 +1,741 @@
+{
+  "source/1/checks.json": {
+    "job": "S1271",
+    "stage": "source",
+    "raw_sha256": "36afd625b1bb2c7e1539d00bbdf139d1e921424cf8f00ca34b06afd1a6b238bc",
+    "result_sha256": "21113f19e7b4ab7cb391419c08e260fe89f4368a6715d8e0716fe3540e8858ea",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S1271",
+    "receipt": "98f069471ab8655e7f85e6a277660aa5d68f76ccb9d41dbea1f9379f43767999",
+    "cues": "ac58bf320add0b829b6ab843b0547dde8aca9368ccc93def2bce926723c10608",
+    "findings": [],
+    "seconds": 0.001095290994271636
+  },
+  "source/1/handoff.json": {
+    "ready": 1833451.61031,
+    "suffix": "5c214dc2ab910eac9d60ba56bd502f07056e8b9737ca244558ef4cc1899c212c",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "98f069471ab8655e7f85e6a277660aa5d68f76ccb9d41dbea1f9379f43767999",
+    "input": "d93d63284d4322394372b86293378e6ce9c61f455adc27e359bc1170dc048a20"
+  },
+  "source/1/input.json": {
+    "job_id": "S1271",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/meters/configure",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29.md",
+    "raw_sha256": "36afd625b1bb2c7e1539d00bbdf139d1e921424cf8f00ca34b06afd1a6b238bc",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "1c97f1a2d3f14716b1f30a6623b700c1d903870e82f8898bd16b576b31345811",
+    "concept_baseline": "b4aa38da99730e1662896019a0b9c655dd1882e420164ab01aa3d2d242ef5189"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1271",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Create and Configure a Meter\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/meters/configure\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-meters-configure-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-meters-last-agg-formula-2026-11-07.md\"\n  - \"stripe-api-billing-meter-event-adjustment-object-2026-11-07.md\"\n  - \"stripe-api-billing-meter-object-2026-11-07.md\"\n  - \"stripe-usage-based-billing-meters-configure-2025.md\"\ntags: [stripe, billing, usage-based, meters, ingestion]\n---\n\n## December 29, 2026 · Create and configure a meter\n\nA negative quantity doesn’t reduce a Count meter’s event count. Stripe directs users to cancel incorrect Count events and documents negative quantities as a correction option for Sum meters.\n\n- Create and configure a meter in the Dashboard or through the API before recording customer usage. Only the display name can change afterward. Use the meter’s event name in `event_name` and reserve it for that meter.\n- Raw ingestion is the default and includes every event, even at the same timestamp. Pre-aggregated ingestion keeps the most recently received event per hourly or daily window, with boundaries determined by the event timestamp in UTC.\n- For incorrect events in the current billing period, create a Meter Event Adjustment with the event’s `identifier` within 24 hours of sending the event to Stripe. Cancellation neither updates a finalized invoice nor produces a corrected invoice. Stripe doesn’t support billing adjustments for canceled usage on a finalized invoice sent to a customer.\n- For Sum, if negative quantities bring overall cycle usage below zero, Stripe reports zero usage on the invoice line item. The guide gives no negative-quantity correction rule for Last.\n\nNovember 7, 2026 described negative quantities without specifying a formula and said negative overall cycle usage appears as zero on the invoice line item (line 70). December 29, 2026 scopes that guidance to Sum and explicitly directs Count users to cancel incorrect events because negative quantities don’t reduce the count (lines 60–62). Both captures retain the current-period context, event identifier, 24-hour cancellation limit and finalized-invoice restrictions (November 7 lines 66–68, December 29 lines 56–58). The edit clarifies the documented workflow without establishing a change in service behavior or a correction rule for Last using negative quantities.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29|Create and configure a meter, December 29]] · December 29, 2026 lines 9–43 cover meter setup, lines 45–52 cover configuration attributes and lines 54–70 cover incorrect usage and the `/v1/billing/meter_event_adjustments` request example.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nDeep-dive on meter creation and configuration for usage-based billing. Covers Dashboard and API creation paths, all configuration attributes, ingestion modes (Raw vs Pre-aggregated), and how to fix incorrect usage data via Meter Event Adjustments.\n\n## Key Details\n\n**Meter configuration attributes:**\n\n| Attribute | Description |\n| --- | --- |\n| Event name | Unique per meter; must match `event_name` in meter events |\n| Event ingestion | Raw (default) or Pre-aggregated |\n| Aggregation formula | sum, count, last |\n| Payload key overrides | `value_settings.event_payload_key` (default: `value`), `customer_mapping.event_payload_key` (default: `stripe_customer_id`) |\n\n**Ingestion modes:**\n\n- **Raw** (default): every event is standalone; multiple events for the same timestamp all count toward aggregation.\n- **Pre-aggregated**: if multiple events arrive within the same hourly or daily window, only the most recently received event is kept. UTC boundaries dictate hour/day intervals.\n\n**Immutability**: after meter creation, only `display_name` can be changed. All other configuration is locked.\n\n**Meter Event Adjustment** — cancel incorrectly recorded events:\n\n- [[raw/stripe-api-v2-billing-meter-event-adjustments-create-2026-11-07]] — Separate v2 Create Meter Event Adjustment endpoint.\n\n- Must specify the `identifier` of the event to cancel\n- Only events sent within the last 24 hours can be cancelled\n- Cancellations do not update finalized invoices\n- Negative quantities are also valid for correcting usage (if aggregate goes negative, Stripe reports 0)\n\nAPI: `stripe.billing.meterEventAdjustments.create({ type: 'cancel', event_name, cancel: { identifier } })`\n\n### March 2025 Basil last meter aggregation\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil` and adds `last` alongside `sum` and `count`. The release describes `last` as using the value from the final Meter Event received for a customer in the billing period as the aggregate. Existing meters keep their configured formulas. To use `last`, the change note directs users to create a new Billing Meter (changelog raw lines 9–15, 65–72).\n\nThe REST table adds `last` to the `default_aggregation.formula` enum on Billing Meter Create and the returned Billing Meter object. SDK bindings have separate mappings (changelog raw lines 19–61). The capture leaves tie-breaking, late events and empty-period results unspecified. See [[#Billing Meter object and status]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n## Meter Event Adjustment object\n\nThe November 7, 2026 [[stripe]] [API object reference](https://docs.stripe.com/api/billing/meter-event-adjustment/object) describes `cancel` for a single meter event by identifier. Time-period cancellation is unsupported in this capture. An adjustment with `status: pending` is still processing. `status: complete` means the adjustment has been processed (raw lines 38–51). The example shows a test-mode `cancel` adjustment in `pending` status (raw lines 9–20). See [[stripe-usage-based-billing#Core Objects|Usage-Based Billing]] for the adjustment flow.\n\n- [[raw/stripe-api-v2-billing-meter-event-adjustments-object-2026-11-07]] — Exact v2 Meter Event Adjustment object. The source section describes the separately captured v1 object.\n\n## Billing Meter object and status\n\nThe November 7, 2026 [[stripe]] [API object reference](https://docs.stripe.com/api/billing/meter/object) documents `billing.meter`. It describes `customer_mapping` for mapping an event to a customer, `value_settings` for calculating an event value and `default_aggregation` for aggregating events. Its nullable `event_time_window` identifies any pre-aggregation window, with `day` and `hour` options (raw lines 41–66 and 86–87).\n\nThe object reference lists `active` and `inactive` statuses. An inactive meter accepts no more events and cannot be attached to a price. `status_transitions` records when status changed (raw lines 71–81). The object example shows an active test-mode meter with no recorded deactivation timestamp (raw lines 9–34). See [[stripe-usage-based-billing#Core Objects|Billing Meters]] and the [[source-stripe-api-billing-meter-deactivate#Response example discrepancy|Deactivate API reference]] for operation-specific context.\n\n- [[source-stripe-usage-based-billing-meters-configure#March 2025 Basil last meter aggregation]] — 2025-03-31.basil reference. Billing Meter last formula and separate existing meter boundary.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29|December 29, 2026 · Create and configure a meter]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-11-07|Previous capture for comparison]]\n\n- [[raw/stripe-changelog-basil-2025-03-31-meters-last-agg-formula-2026-11-07|March 31, 2025 Basil Billing Meter last aggregation changelog]]\n- [[raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07|Meter Event Adjustment object, 2026-11-07]]\n- [[raw/stripe-api-billing-meter-object-2026-11-07|Billing Meter object, 2026-11-07]]\n- [[stripe-usage-based-billing-meters-configure-2025]] — verbatim webpage content (93 lines)\n",
+    "quotes": [
+      {
+        "text": "After you configure the meter, you can’t make any changes aside from the display name.",
+        "location": "L9"
+      },
+      {
+        "text": "If you identify incorrectly recorded events in the current billing period, you can create a [Meter Event Adjustment](https://docs.stripe.com/api/billing/meter-event-adjustment/create.md) to cancel those events.",
+        "location": "L56"
+      },
+      {
+        "text": "You can only cancel events sent to Stripe within the last 24 hours. If you cancel usage that’s included on a finalized invoice, we won’t update the invoice or issue a corrected invoice for the canceled usage.",
+        "location": "L58"
+      },
+      {
+        "text": "For meters that use the **Sum** aggregation formula, you can also fix incorrectly recorded usage data by recording negative quantities. If the overall cycle usage is negative, Stripe reports the invoice line item usage quantity as 0.",
+        "location": "L60"
+      },
+      {
+        "text": "For meters that use the **Count** aggregation formula, cancel the incorrectly recorded events using a Meter Event Adjustment, subject to the cancellation limits in this section. Recording an event with a negative quantity doesn’t reduce the count.",
+        "location": "L62"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1271-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-usage-based-billing-meters-configure#December 29, 2026 · Create and configure a meter|Create and configure a meter]] — December 29, 2026 Stripe Billing Meters guide to meter configuration, Sum usage offsets and Count event cancellation limits.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29.md",
+    "raw_sha256": "36afd625b1bb2c7e1539d00bbdf139d1e921424cf8f00ca34b06afd1a6b238bc",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1271",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Core Objects line 130 describes negative quantities as a general correction and says negative aggregates are clamped to zero. November 7 line 70 leaves the formula unspecified. December 29 lines 60–62 document negative offsets for Sum and zero invoice line item usage when overall cycle usage is negative. Negative quantities do not reduce Count. Users must cancel incorrect Count events through a Meter Event Adjustment. Last remains unspecified. Preserve the current-period context, required event identifier, 24-hour limit from sending and finalized-invoice restrictions in November 7 lines 66–68 and December 29 lines 56–58. The proposed source and both standalone answers are grounded in the dated captures. They preserve configuration prerequisites, correction limits and invoice consequences without inferring a service rollout. The ingestion and payload table changes are formatting only. All five quotes match their current line references. The historical material is clearly separated, and the reciprocal caption accurately identifies the dated guide and resolves to its heading. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1271-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:45:11+00:00",
+    "job": "S1271",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ead95493f66c20d1e1534e55a0e4398ab7f3fd90cba4b02b9b5294b04f1be8a7",
+    "deadline": 165,
+    "bytes": 67056,
+    "thread_sha256": "7715c109cf790ab83c3f1294108976a1941ad660855cdd1a7b6fecbb4bda5f0f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23939,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 279,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:26+00:00",
+    "elapsed": 14.76324037509039,
+    "answer": "59ab9d0e344ef76cf4915c4af634da4ec04c36c83f6c98188b14bb4ffcb21b10"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:45:11+00:00",
+    "job": "S1271",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ead95493f66c20d1e1534e55a0e4398ab7f3fd90cba4b02b9b5294b04f1be8a7",
+    "deadline": 165,
+    "bytes": 67056,
+    "thread_sha256": "7715c109cf790ab83c3f1294108976a1941ad660855cdd1a7b6fecbb4bda5f0f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23939,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 279,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:26+00:00",
+    "elapsed": 14.76324037509039,
+    "answer": "59ab9d0e344ef76cf4915c4af634da4ec04c36c83f6c98188b14bb4ffcb21b10"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1271",
+    "attempt": 1,
+    "at": "2026-12-30T14:45:26+00:00",
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "comparison": "cb40c996223ac5ab8db3a0d0252a19328c3890651106bbf5acc63268070c663d",
+    "review": "59ab9d0e344ef76cf4915c4af634da4ec04c36c83f6c98188b14bb4ffcb21b10",
+    "reason": "Topic change. Core Objects line 130 describes negative quantities as a general correction and says negative aggregates are clamped to zero. November 7 line 70 leaves the formula unspecified. December 29 lines 60–62 document negative offsets for Sum and zero invoice line item usage when overall cycle usage is negative. Negative quantities do not reduce Count. Users must cancel incorrect Count events through a Meter Event Adjustment. Last remains unspecified. Preserve the current-period context, required event identifier, 24-hour limit from sending and finalized-invoice restrictions in November 7 lines 66–68 and December 29 lines 56–58. The proposed source and both standalone answers are grounded in the dated captures. They preserve configuration prerequisites, correction limits and invoice consequences without inferring a service rollout. The ingestion and payload table changes are formatting only. All five quotes match their current line references. The historical material is clearly separated, and the reciprocal caption accurately identifies the dated guide and resolves to its heading. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "After you configure the meter, you can’t make any changes aside from the display name."
+      },
+      {
+        "line": 56,
+        "text": "If you identify incorrectly recorded events in the current billing period, you can create a [Meter Event Adjustment](https://docs.stripe.com/api/billing/meter-event-adjustment/create.md) to cancel those events."
+      },
+      {
+        "line": 58,
+        "text": "You can only cancel events sent to Stripe within the last 24 hours. If you cancel usage that’s included on a finalized invoice, we won’t update the invoice or issue a corrected invoice for the canceled usage."
+      },
+      {
+        "line": 60,
+        "text": "For meters that use the **Sum** aggregation formula, you can also fix incorrectly recorded usage data by recording negative quantities. If the overall cycle usage is negative, Stripe reports the invoice line item usage quantity as 0."
+      },
+      {
+        "line": 62,
+        "text": "For meters that use the **Count** aggregation formula, cancel the incorrectly recorded events using a Meter Event Adjustment, subject to the cancellation limits in this section. Recording an event with a negative quantity doesn’t reduce the count."
+      }
+    ],
+    "summary": "A negative quantity doesn’t reduce a Count meter’s event count. Stripe directs users to cancel incorrect Count events and documents negative quantities as a correction option for Sum meters.",
+    "details": "- Create and configure a meter in the Dashboard or through the API before recording customer usage. Only the display name can change afterward. Use the meter’s event name in `event_name` and reserve it for that meter.\n- Raw ingestion is the default and includes every event, even at the same timestamp. Pre-aggregated ingestion keeps the most recently received event per hourly or daily window, with boundaries determined by the event timestamp in UTC.\n- For incorrect events in the current billing period, create a Meter Event Adjustment with the event’s `identifier` within 24 hours of sending the event to Stripe. Cancellation neither updates a finalized invoice nor produces a corrected invoice. Stripe doesn’t support billing adjustments for canceled usage on a finalized invoice sent to a customer.\n- For Sum, if negative quantities bring overall cycle usage below zero, Stripe reports zero usage on the invoice line item. The guide gives no negative-quantity correction rule for Last.",
+    "change": "November 7, 2026 described negative quantities without specifying a formula and said negative overall cycle usage appears as zero on the invoice line item (line 70). December 29, 2026 scopes that guidance to Sum and explicitly directs Count users to cancel incorrect events because negative quantities don’t reduce the count (lines 60–62). Both captures retain the current-period context, event identifier, 24-hour cancellation limit and finalized-invoice restrictions (November 7 lines 66–68, December 29 lines 56–58). The edit clarifies the documented workflow without establishing a change in service behavior or a correction rule for Last using negative quantities.",
+    "locator": "December 29, 2026 lines 9–43 cover meter setup, lines 45–52 cover configuration attributes and lines 54–70 cover incorrect usage and the `/v1/billing/meter_event_adjustments` request example.",
+    "caption": "December 29, 2026 Stripe Billing Meters guide to meter configuration, Sum usage offsets and Count event cancellation limits.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide tells businesses using Stripe Billing Meters to create and configure a meter in the Dashboard or through the API before recording customer usage. The meter aggregates events over a billing period and attaches to prices. Choose Sum, Count or Last before completing configuration because only the display name can change afterward. Send usage with the matching `event_name`, which can belong to only one meter (lines 9–30 and 49–51). To correct Count usage, cancel the incorrect current-period event through a Meter Event Adjustment using its `identifier` within 24 hours of sending it to Stripe. A negative quantity won’t reduce the count. For Sum, negative quantities can offset usage, and Stripe reports zero invoice line item usage if overall cycle usage is negative. The guide gives no equivalent negative-quantity instruction for Last. Cancellation won’t update or replace a finalized invoice, and Stripe doesn’t support billing adjustments for canceled usage on a finalized invoice sent to a customer (lines 56–69).",
+      "On November 7, 2026, Stripe described negative quantities as a way to correct usage without naming an aggregation formula and said it reports zero invoice line item usage when overall cycle usage is negative (line 70). On December 29, 2026, Stripe expressly applies that guidance to Sum and directs users of Count meters to cancel incorrect events through a Meter Event Adjustment because a negative quantity doesn’t reduce the count (lines 60–62). Both guides address incorrect events in the current billing period, require the event’s `identifier` and limit cancellation to events sent to Stripe within the last 24 hours. Stripe won’t update or issue a corrected finalized invoice and doesn’t support billing adjustments for canceled usage on a finalized invoice sent to a customer (November 7 lines 66–68, December 29 lines 56–58). The revised guidance leaves negative-quantity corrections for Last unspecified and doesn’t establish when or whether Stripe changed runtime behavior."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:44:40+00:00",
+    "job": "S1271",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4e2922d7ffcfeddc2692ebb829d65d0e444408225c93d13f21a9f65a32b8a6e1",
+    "deadline": 165,
+    "bytes": 51473,
+    "thread_sha256": "4ab7430dea75899cd49c1fc4b6cb1cf9d8c40534df190c79382f062c08bd95bb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20301,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1080,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:11+00:00",
+    "elapsed": 31.14539329195395,
+    "answer": "9d8638182c44a93a3f942521b880ad58a37da84424a412ef6bbff2db1e481105"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:44:40+00:00",
+    "job": "S1271",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4e2922d7ffcfeddc2692ebb829d65d0e444408225c93d13f21a9f65a32b8a6e1",
+    "deadline": 165,
+    "bytes": 51473,
+    "thread_sha256": "4ab7430dea75899cd49c1fc4b6cb1cf9d8c40534df190c79382f062c08bd95bb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20301,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1080,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:11+00:00",
+    "elapsed": 31.14539329195395,
+    "answer": "9d8638182c44a93a3f942521b880ad58a37da84424a412ef6bbff2db1e481105"
+  },
+  "source/approved.json": {
+    "job": "S1271",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1271",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Create and Configure a Meter\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based/meters/configure\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-meters-configure-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-meters-last-agg-formula-2026-11-07.md\"\n  - \"stripe-api-billing-meter-event-adjustment-object-2026-11-07.md\"\n  - \"stripe-api-billing-meter-object-2026-11-07.md\"\n  - \"stripe-usage-based-billing-meters-configure-2025.md\"\ntags: [stripe, billing, usage-based, meters, ingestion]\n---\n\n## December 29, 2026 · Create and configure a meter\n\nA negative quantity doesn’t reduce a Count meter’s event count. Stripe directs users to cancel incorrect Count events and documents negative quantities as a correction option for Sum meters.\n\n- Create and configure a meter in the Dashboard or through the API before recording customer usage. Only the display name can change afterward. Use the meter’s event name in `event_name` and reserve it for that meter.\n- Raw ingestion is the default and includes every event, even at the same timestamp. Pre-aggregated ingestion keeps the most recently received event per hourly or daily window, with boundaries determined by the event timestamp in UTC.\n- For incorrect events in the current billing period, create a Meter Event Adjustment with the event’s `identifier` within 24 hours of sending the event to Stripe. Cancellation neither updates a finalized invoice nor produces a corrected invoice. Stripe doesn’t support billing adjustments for canceled usage on a finalized invoice sent to a customer.\n- For Sum, if negative quantities bring overall cycle usage below zero, Stripe reports zero usage on the invoice line item. The guide gives no negative-quantity correction rule for Last.\n\nNovember 7, 2026 described negative quantities without specifying a formula and said negative overall cycle usage appears as zero on the invoice line item (line 70). December 29, 2026 scopes that guidance to Sum and explicitly directs Count users to cancel incorrect events because negative quantities don’t reduce the count (lines 60–62). Both captures retain the current-period context, event identifier, 24-hour cancellation limit and finalized-invoice restrictions (November 7 lines 66–68, December 29 lines 56–58). The edit clarifies the documented workflow without establishing a change in service behavior or a correction rule for Last using negative quantities.\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29|Create and configure a meter, December 29]] · December 29, 2026 lines 9–43 cover meter setup, lines 45–52 cover configuration attributes and lines 54–70 cover incorrect usage and the `/v1/billing/meter_event_adjustments` request example.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nDeep-dive on meter creation and configuration for usage-based billing. Covers Dashboard and API creation paths, all configuration attributes, ingestion modes (Raw vs Pre-aggregated), and how to fix incorrect usage data via Meter Event Adjustments.\n\n## Key Details\n\n**Meter configuration attributes:**\n\n| Attribute | Description |\n| --- | --- |\n| Event name | Unique per meter; must match `event_name` in meter events |\n| Event ingestion | Raw (default) or Pre-aggregated |\n| Aggregation formula | sum, count, last |\n| Payload key overrides | `value_settings.event_payload_key` (default: `value`), `customer_mapping.event_payload_key` (default: `stripe_customer_id`) |\n\n**Ingestion modes:**\n\n- **Raw** (default): every event is standalone; multiple events for the same timestamp all count toward aggregation.\n- **Pre-aggregated**: if multiple events arrive within the same hourly or daily window, only the most recently received event is kept. UTC boundaries dictate hour/day intervals.\n\n**Immutability**: after meter creation, only `display_name` can be changed. All other configuration is locked.\n\n**Meter Event Adjustment** — cancel incorrectly recorded events:\n\n- [[raw/stripe-api-v2-billing-meter-event-adjustments-create-2026-11-07]] — Separate v2 Create Meter Event Adjustment endpoint.\n\n- Must specify the `identifier` of the event to cancel\n- Only events sent within the last 24 hours can be cancelled\n- Cancellations do not update finalized invoices\n- Negative quantities are also valid for correcting usage (if aggregate goes negative, Stripe reports 0)\n\nAPI: `stripe.billing.meterEventAdjustments.create({ type: 'cancel', event_name, cancel: { identifier } })`\n\n### March 2025 Basil last meter aggregation\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil` and adds `last` alongside `sum` and `count`. The release describes `last` as using the value from the final Meter Event received for a customer in the billing period as the aggregate. Existing meters keep their configured formulas. To use `last`, the change note directs users to create a new Billing Meter (changelog raw lines 9–15, 65–72).\n\nThe REST table adds `last` to the `default_aggregation.formula` enum on Billing Meter Create and the returned Billing Meter object. SDK bindings have separate mappings (changelog raw lines 19–61). The capture leaves tie-breaking, late events and empty-period results unspecified. See [[#Billing Meter object and status]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n## Meter Event Adjustment object\n\nThe November 7, 2026 [[stripe]] [API object reference](https://docs.stripe.com/api/billing/meter-event-adjustment/object) describes `cancel` for a single meter event by identifier. Time-period cancellation is unsupported in this capture. An adjustment with `status: pending` is still processing. `status: complete` means the adjustment has been processed (raw lines 38–51). The example shows a test-mode `cancel` adjustment in `pending` status (raw lines 9–20). See [[stripe-usage-based-billing#Core Objects|Usage-Based Billing]] for the adjustment flow.\n\n- [[raw/stripe-api-v2-billing-meter-event-adjustments-object-2026-11-07]] — Exact v2 Meter Event Adjustment object. The source section describes the separately captured v1 object.\n\n## Billing Meter object and status\n\nThe November 7, 2026 [[stripe]] [API object reference](https://docs.stripe.com/api/billing/meter/object) documents `billing.meter`. It describes `customer_mapping` for mapping an event to a customer, `value_settings` for calculating an event value and `default_aggregation` for aggregating events. Its nullable `event_time_window` identifies any pre-aggregation window, with `day` and `hour` options (raw lines 41–66 and 86–87).\n\nThe object reference lists `active` and `inactive` statuses. An inactive meter accepts no more events and cannot be attached to a price. `status_transitions` records when status changed (raw lines 71–81). The object example shows an active test-mode meter with no recorded deactivation timestamp (raw lines 9–34). See [[stripe-usage-based-billing#Core Objects|Billing Meters]] and the [[source-stripe-api-billing-meter-deactivate#Response example discrepancy|Deactivate API reference]] for operation-specific context.\n\n- [[source-stripe-usage-based-billing-meters-configure#March 2025 Basil last meter aggregation]] — 2025-03-31.basil reference. Billing Meter last formula and separate existing meter boundary.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29|December 29, 2026 · Create and configure a meter]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-11-07|Previous capture for comparison]]\n\n- [[raw/stripe-changelog-basil-2025-03-31-meters-last-agg-formula-2026-11-07|March 31, 2025 Basil Billing Meter last aggregation changelog]]\n- [[raw/stripe-api-billing-meter-event-adjustment-object-2026-11-07|Meter Event Adjustment object, 2026-11-07]]\n- [[raw/stripe-api-billing-meter-object-2026-11-07|Billing Meter object, 2026-11-07]]\n- [[stripe-usage-based-billing-meters-configure-2025]] — verbatim webpage content (93 lines)\n",
+      "quotes": [
+        {
+          "text": "After you configure the meter, you can’t make any changes aside from the display name.",
+          "location": "L9"
+        },
+        {
+          "text": "If you identify incorrectly recorded events in the current billing period, you can create a [Meter Event Adjustment](https://docs.stripe.com/api/billing/meter-event-adjustment/create.md) to cancel those events.",
+          "location": "L56"
+        },
+        {
+          "text": "You can only cancel events sent to Stripe within the last 24 hours. If you cancel usage that’s included on a finalized invoice, we won’t update the invoice or issue a corrected invoice for the canceled usage.",
+          "location": "L58"
+        },
+        {
+          "text": "For meters that use the **Sum** aggregation formula, you can also fix incorrectly recorded usage data by recording negative quantities. If the overall cycle usage is negative, Stripe reports the invoice line item usage quantity as 0.",
+          "location": "L60"
+        },
+        {
+          "text": "For meters that use the **Count** aggregation formula, cancel the incorrectly recorded events using a Meter Event Adjustment, subject to the cancellation limits in this section. Recording an event with a negative quantity doesn’t reduce the count.",
+          "location": "L62"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1271-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-usage-based-billing-meters-configure#December 29, 2026 · Create and configure a meter|Create and configure a meter]] — December 29, 2026 Stripe Billing Meters guide to meter configuration, Sum usage offsets and Count event cancellation limits.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29.md",
+      "raw_sha256": "36afd625b1bb2c7e1539d00bbdf139d1e921424cf8f00ca34b06afd1a6b238bc",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "After you configure the meter, you can’t make any changes aside from the display name."
+        },
+        {
+          "line": 56,
+          "text": "If you identify incorrectly recorded events in the current billing period, you can create a [Meter Event Adjustment](https://docs.stripe.com/api/billing/meter-event-adjustment/create.md) to cancel those events."
+        },
+        {
+          "line": 58,
+          "text": "You can only cancel events sent to Stripe within the last 24 hours. If you cancel usage that’s included on a finalized invoice, we won’t update the invoice or issue a corrected invoice for the canceled usage."
+        },
+        {
+          "line": 60,
+          "text": "For meters that use the **Sum** aggregation formula, you can also fix incorrectly recorded usage data by recording negative quantities. If the overall cycle usage is negative, Stripe reports the invoice line item usage quantity as 0."
+        },
+        {
+          "line": 62,
+          "text": "For meters that use the **Count** aggregation formula, cancel the incorrectly recorded events using a Meter Event Adjustment, subject to the cancellation limits in this section. Recording an event with a negative quantity doesn’t reduce the count."
+        }
+      ],
+      "summary": "A negative quantity doesn’t reduce a Count meter’s event count. Stripe directs users to cancel incorrect Count events and documents negative quantities as a correction option for Sum meters.",
+      "details": "- Create and configure a meter in the Dashboard or through the API before recording customer usage. Only the display name can change afterward. Use the meter’s event name in `event_name` and reserve it for that meter.\n- Raw ingestion is the default and includes every event, even at the same timestamp. Pre-aggregated ingestion keeps the most recently received event per hourly or daily window, with boundaries determined by the event timestamp in UTC.\n- For incorrect events in the current billing period, create a Meter Event Adjustment with the event’s `identifier` within 24 hours of sending the event to Stripe. Cancellation neither updates a finalized invoice nor produces a corrected invoice. Stripe doesn’t support billing adjustments for canceled usage on a finalized invoice sent to a customer.\n- For Sum, if negative quantities bring overall cycle usage below zero, Stripe reports zero usage on the invoice line item. The guide gives no negative-quantity correction rule for Last.",
+      "change": "November 7, 2026 described negative quantities without specifying a formula and said negative overall cycle usage appears as zero on the invoice line item (line 70). December 29, 2026 scopes that guidance to Sum and explicitly directs Count users to cancel incorrect events because negative quantities don’t reduce the count (lines 60–62). Both captures retain the current-period context, event identifier, 24-hour cancellation limit and finalized-invoice restrictions (November 7 lines 66–68, December 29 lines 56–58). The edit clarifies the documented workflow without establishing a change in service behavior or a correction rule for Last using negative quantities.",
+      "locator": "December 29, 2026 lines 9–43 cover meter setup, lines 45–52 cover configuration attributes and lines 54–70 cover incorrect usage and the `/v1/billing/meter_event_adjustments` request example.",
+      "caption": "December 29, 2026 Stripe Billing Meters guide to meter configuration, Sum usage offsets and Count event cancellation limits.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide tells businesses using Stripe Billing Meters to create and configure a meter in the Dashboard or through the API before recording customer usage. The meter aggregates events over a billing period and attaches to prices. Choose Sum, Count or Last before completing configuration because only the display name can change afterward. Send usage with the matching `event_name`, which can belong to only one meter (lines 9–30 and 49–51). To correct Count usage, cancel the incorrect current-period event through a Meter Event Adjustment using its `identifier` within 24 hours of sending it to Stripe. A negative quantity won’t reduce the count. For Sum, negative quantities can offset usage, and Stripe reports zero invoice line item usage if overall cycle usage is negative. The guide gives no equivalent negative-quantity instruction for Last. Cancellation won’t update or replace a finalized invoice, and Stripe doesn’t support billing adjustments for canceled usage on a finalized invoice sent to a customer (lines 56–69).",
+        "On November 7, 2026, Stripe described negative quantities as a way to correct usage without naming an aggregation formula and said it reports zero invoice line item usage when overall cycle usage is negative (line 70). On December 29, 2026, Stripe expressly applies that guidance to Sum and directs users of Count meters to cancel incorrect events through a Meter Event Adjustment because a negative quantity doesn’t reduce the count (lines 60–62). Both guides address incorrect events in the current billing period, require the event’s `identifier` and limit cancellation to events sent to Stripe within the last 24 hours. Stripe won’t update or issue a corrected finalized invoice and doesn’t support billing adjustments for canceled usage on a finalized invoice sent to a customer (November 7 lines 66–68, December 29 lines 56–58). The revised guidance leaves negative-quantity corrections for Last unspecified and doesn’t establish when or whether Stripe changed runtime behavior."
+      ]
+    },
+    "review": {
+      "job_id": "S1271",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Core Objects line 130 describes negative quantities as a general correction and says negative aggregates are clamped to zero. November 7 line 70 leaves the formula unspecified. December 29 lines 60–62 document negative offsets for Sum and zero invoice line item usage when overall cycle usage is negative. Negative quantities do not reduce Count. Users must cancel incorrect Count events through a Meter Event Adjustment. Last remains unspecified. Preserve the current-period context, required event identifier, 24-hour limit from sending and finalized-invoice restrictions in November 7 lines 66–68 and December 29 lines 56–58. The proposed source and both standalone answers are grounded in the dated captures. They preserve configuration prerequisites, correction limits and invoice consequences without inferring a service rollout. The ingestion and payload table changes are formatting only. All five quotes match their current line references. The historical material is clearly separated, and the reciprocal caption accurately identifies the dated guide and resolves to its heading. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1271-route"
+      ]
+    },
+    "review_sha256": "59ab9d0e344ef76cf4915c4af634da4ec04c36c83f6c98188b14bb4ffcb21b10",
+    "worker_sha256": "9d8638182c44a93a3f942521b880ad58a37da84424a412ef6bbff2db1e481105",
+    "baseline": "1c97f1a2d3f14716b1f30a6623b700c1d903870e82f8898bd16b576b31345811"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S1271",
+      "stage": "classification",
+      "raw_sha256": "36afd625b1bb2c7e1539d00bbdf139d1e921424cf8f00ca34b06afd1a6b238bc",
+      "result_sha256": "425480fb7763df84e4b709a45a216e92a2dd116ada40f133d41509c39c0ef209",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S1271",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Guides and other docs",
+    "section": "billing",
+    "title": "Create and configure a meter",
+    "reason": "Guide prose, table or implementation changes beyond repeated definitions and formatting. Compare the dated instructions.",
+    "source_match": "No exact match in source scan",
+    "review_step": "Check related sources and prior routing before adding any evidence.",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/meters/configure",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29.md",
+    "current_line": "50",
+    "prior_raw": "raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-11-07.md",
+    "prior_line": "50",
+    "source_paths": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/2d7c11ce2c9084fb27a61b3f/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "36afd625b1bb2c7e1539d00bbdf139d1e921424cf8f00ca34b06afd1a6b238bc",
+    "prior_sha256": "386c2e1fa74b7ccb16fb6c5f7405e6b013802d990694311c5e2301ee3b38656c",
+    "diff_sha256": "81c4dbd45f78388e77e5897adae9aff599a252230d6413465f51b9825666e8da",
+    "source_sha256": "1c97f1a2d3f14716b1f30a6623b700c1d903870e82f8898bd16b576b31345811",
+    "older_evidence_sha256": "",
+    "response_sha256": "6534aeb6fcc5267b2398512bb2576b23e3ef88f124faf6a23f583f5589001e08",
+    "job_id": "S1271",
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+    "concept": "stripe-usage-based-billing",
+    "concept_path": "wiki/concepts/stripe-usage-based-billing.md",
+    "questions": [
+      "For “Create and configure a meter”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Create and configure a meter”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 70,
+    "routing_basis": "Older factual owner with matching subject. Review the full November and December pair separately from the original owner. Verify scope and retain each dated identity. No redirect assumed.",
+    "possible_parents": [],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "changes_requested",
+    "reason": "The source_required classification and existing source and concept routes are appropriate. December 29 lines 60–62 materially qualify the unrestricted correction advice in the source and concept. All three quotes are exact. The comparison correctly distinguishes documentation changes from runtime behavior, but both answers need precise cancellation wording.",
+    "required_changes": [
+      "In q1, identify a Meter Event Adjustment as the mechanism for canceling incorrectly recorded events, including Count corrections (December 29 lines 56–62).",
+      "In q2, restrict the event identifier requirement to cancellation through a Meter Event Adjustment. Both captures require the identifier for cancellation, and neither establishes that recording a negative quantity requires the original event identifier (November 7 lines 66–70, December 29 lines 56–62)."
+    ]
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-30T14:35:14+00:00",
+    "job": "S1271",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f4fd492f177df0c89c9509068613c4fb57ac52e098974ef2a5a22f085fcb8575",
+    "deadline": 165,
+    "bytes": 52086,
+    "thread_sha256": "c13b6d7ee4f5905b9243b15f8c52d48a7311cb4567218dcb0ca728ed74e89f85",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20363,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 182,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-30T14:35:27+00:00",
+    "elapsed": 13.549392791930586,
+    "answer": "2d0b1232f5a7df48cfb22f7f36b1f5522754873421341abbe2e757d14b90c0f9"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:35:14+00:00",
+    "job": "S1271",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f4fd492f177df0c89c9509068613c4fb57ac52e098974ef2a5a22f085fcb8575",
+    "deadline": 165,
+    "bytes": 52086,
+    "thread_sha256": "c13b6d7ee4f5905b9243b15f8c52d48a7311cb4567218dcb0ca728ed74e89f85",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20363,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 182,
+      "reasoning_output_tokens": 15
+    },
+    "end": "2026-12-30T14:35:27+00:00",
+    "elapsed": 13.549392791930586,
+    "answer": "2d0b1232f5a7df48cfb22f7f36b1f5522754873421341abbe2e757d14b90c0f9"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December 29 guide materially qualifies the correction workflow. The existing source under Key Details, Meter Event Adjustment, and the stripe-usage-based-billing concept under Core Objects at line 130 describe negative quantities without an aggregation restriction. That guidance could lead readers to attempt an ineffective Count correction. December 29 lines 60–62 distinguish Sum from Count and leave Last unspecified. The existing source and concept are appropriate owners for this correction.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 58,
+        "text": "You can only cancel events sent to Stripe within the last 24 hours."
+      },
+      {
+        "line": 60,
+        "text": "For meters that use the **Sum** aggregation formula, you can also fix incorrectly recorded usage data by recording negative quantities."
+      },
+      {
+        "line": 62,
+        "text": "Recording an event with a negative quantity doesn’t reduce the count."
+      }
+    ],
+    "q1": "The December 29, 2026 guide tells Stripe Billing users to create and configure a meter through the Dashboard or API before recording customer usage. Only the display name can subsequently change (lines 9–17). Users select a unique event name, Raw or Pre-aggregated ingestion, Sum, Count or Last aggregation, and payload keys (lines 49–52). To cancel an incorrectly recorded event in the current billing period, users must supply its identifier and act within 24 hours of sending it. Cancellation does not update or replace a finalized invoice, and Stripe does not support billing adjustments for canceled usage on a finalized invoice sent to a customer (lines 56–58). Sum users can also record negative quantities, with negative cycle usage reported as zero on the invoice line. Count users must use cancellation within those limits because negative quantities do not reduce the count. The guide gives no separate negative-quantity instruction for Last (lines 60–62).",
+    "q2": "November 7, 2026 line 70 described negative quantities as a correction without naming an aggregation formula. December 29, 2026 line 60 expressly applies that guidance to Sum and retains the zero invoice-line quantity for negative overall cycle usage. December 29 line 62 adds that a negative quantity does not reduce Count and directs users to cancel incorrect events through a Meter Event Adjustment. Both captures require an event identifier for current-period corrections, limit cancellation to events sent within the previous 24 hours and preserve finalized-invoice restrictions (November 7 lines 66–68, December 29 lines 56–58). The configuration table was reformatted without changing its instructions (November 7 lines 49–62, December 29 lines 49–52). The edit clarifies which correction to use and establishes neither a runtime behavior change nor a negative-quantity rule for Last."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-30T14:34:53+00:00",
+    "job": "S1271",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9e25039c57a617c73542655d72fb6280c1d15b0b1d85a855164908332fa6f665",
+    "deadline": 165,
+    "bytes": 48047,
+    "thread_sha256": "af1ea200e99ba118374e760f2e1878f2a493c377ef41437d57a1d379f4f70e2a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19497,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 605,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:14+00:00",
+    "elapsed": 20.885061249835417,
+    "answer": "425480fb7763df84e4b709a45a216e92a2dd116ada40f133d41509c39c0ef209"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-30T14:34:53+00:00",
+    "job": "S1271",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9e25039c57a617c73542655d72fb6280c1d15b0b1d85a855164908332fa6f665",
+    "deadline": 165,
+    "bytes": 48047,
+    "thread_sha256": "af1ea200e99ba118374e760f2e1878f2a493c377ef41437d57a1d379f4f70e2a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19497,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 605,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:14+00:00",
+    "elapsed": 20.885061249835417,
+    "answer": "425480fb7763df84e4b709a45a216e92a2dd116ada40f133d41509c39c0ef209"
+  },
+  "triage/2/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S1271",
+      "stage": "classification",
+      "raw_sha256": "36afd625b1bb2c7e1539d00bbdf139d1e921424cf8f00ca34b06afd1a6b238bc",
+      "result_sha256": "312213a290899e57c40024b76cc4266c45f486296d627fa19bdcdf45cbb3e69f",
+      "findings": []
+    }
+  },
+  "triage/2/input.json": {
+    "id": "S1271",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Guides and other docs",
+    "section": "billing",
+    "title": "Create and configure a meter",
+    "reason": "Guide prose, table or implementation changes beyond repeated definitions and formatting. Compare the dated instructions.",
+    "source_match": "No exact match in source scan",
+    "review_step": "Check related sources and prior routing before adding any evidence.",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/meters/configure",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-12-29.md",
+    "current_line": "50",
+    "prior_raw": "raw/stripe-billing-subscriptions-usage-based-meters-configure-2026-11-07.md",
+    "prior_line": "50",
+    "source_paths": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/2d7c11ce2c9084fb27a61b3f/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "36afd625b1bb2c7e1539d00bbdf139d1e921424cf8f00ca34b06afd1a6b238bc",
+    "prior_sha256": "386c2e1fa74b7ccb16fb6c5f7405e6b013802d990694311c5e2301ee3b38656c",
+    "diff_sha256": "81c4dbd45f78388e77e5897adae9aff599a252230d6413465f51b9825666e8da",
+    "source_sha256": "1c97f1a2d3f14716b1f30a6623b700c1d903870e82f8898bd16b576b31345811",
+    "older_evidence_sha256": "",
+    "response_sha256": "6534aeb6fcc5267b2398512bb2576b23e3ef88f124faf6a23f583f5589001e08",
+    "job_id": "S1271",
+    "source_target": "wiki/sources/source-stripe-usage-based-billing-meters-configure.md",
+    "concept": "stripe-usage-based-billing",
+    "concept_path": "wiki/concepts/stripe-usage-based-billing.md",
+    "questions": [
+      "For “Create and configure a meter”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Create and configure a meter”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 70,
+    "routing_basis": "Older factual owner with matching subject. Review the full November and December pair separately from the original owner. Verify scope and retain each dated identity. No redirect assumed.",
+    "possible_parents": [],
+    "attempt": 2
+  },
+  "triage/2/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The source_required classification and existing meter configuration source and usage-based billing concept routes are appropriate. Both answers accurately distinguish the November 7 and December 29 guidance, preserve cancellation and finalized-invoice limits, and explain why negative quantities cannot correct Count without inferring changed runtime behavior or a rule for Last. All three quotes match the current lines exactly. No material omissions or unresolved findings remain.",
+    "required_changes": []
+  },
+  "triage/2/reviewer/call.json": {
+    "start": "2026-12-30T14:35:51+00:00",
+    "job": "S1271",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d194c8c4934d2185087d4b31bdf2ce0006c51e34f34ffe34d1a22c9909102a5c",
+    "deadline": 165,
+    "bytes": 52495,
+    "thread_sha256": "86bf7c87f6ee6f81f87b2fd2f487a229c28efc2c2f062a23252679ee9f99c3c2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20420,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 93,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:36:02+00:00",
+    "elapsed": 10.455536792054772,
+    "answer": "4fa676cb80c7294c3bc1c06148d03a88fdab91f1e780b6df8d40860cc02312a4"
+  },
+  "triage/2/reviewer/transport1.json": {
+    "start": "2026-12-30T14:35:51+00:00",
+    "job": "S1271",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d194c8c4934d2185087d4b31bdf2ce0006c51e34f34ffe34d1a22c9909102a5c",
+    "deadline": 165,
+    "bytes": 52495,
+    "thread_sha256": "86bf7c87f6ee6f81f87b2fd2f487a229c28efc2c2f062a23252679ee9f99c3c2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20420,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 93,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:36:02+00:00",
+    "elapsed": 10.455536792054772,
+    "answer": "4fa676cb80c7294c3bc1c06148d03a88fdab91f1e780b6df8d40860cc02312a4"
+  },
+  "triage/2/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December 29 guide materially changes the documented correction workflow. The existing source under Key Details, Meter Event Adjustment, and the stripe-usage-based-billing concept under Core Objects at line 130 describe negative quantities as a correction without specifying an aggregation formula. Readers could therefore attempt an ineffective Count correction. December 29 lines 60–62 distinguish Sum from Count and leave negative-quantity corrections for Last unspecified. The existing source and concept are appropriate owners for this guidance.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 58,
+        "text": "You can only cancel events sent to Stripe within the last 24 hours."
+      },
+      {
+        "line": 60,
+        "text": "For meters that use the **Sum** aggregation formula, you can also fix incorrectly recorded usage data by recording negative quantities."
+      },
+      {
+        "line": 62,
+        "text": "Recording an event with a negative quantity doesn’t reduce the count."
+      }
+    ],
+    "q1": "The December 29, 2026 guide instructs Stripe Billing users to create and configure a meter through the Dashboard or API before recording customer usage. Only the display name can subsequently change (lines 9–17). Configuration covers a unique event name, Raw or Pre-aggregated ingestion, Sum, Count or Last aggregation, and payload keys (lines 49–52). To cancel an incorrectly recorded event in the current billing period, users create a Meter Event Adjustment specifying the event’s identifier. Only events sent within the last 24 hours qualify. Stripe neither updates the finalized invoice nor issues a corrected invoice for canceled usage. It does not support billing adjustments for canceled usage on a finalized invoice sent to a customer (lines 56–58). Sum users can also record negative quantities. If overall cycle usage is negative, Stripe reports zero usage on the invoice line. Count users must cancel incorrect events through a Meter Event Adjustment within those limits because negative quantities do not reduce the count. The guide gives no negative-quantity correction instruction for Last (lines 60–62).",
+    "q2": "November 7, 2026 line 70 described recording negative quantities as a correction without naming an aggregation formula. December 29, 2026 line 60 expressly applies that guidance to Sum and retains the zero invoice-line quantity for negative overall cycle usage. December 29 line 62 adds that negative quantities do not reduce Count and directs users to cancel incorrect events through a Meter Event Adjustment. Both captures require the event’s identifier for cancellation through a Meter Event Adjustment, restrict cancellation to incorrectly recorded events in the current billing period sent within the last 24 hours, and retain the finalized-invoice restrictions. Neither states that recording a negative quantity requires the original event’s identifier (November 7 lines 66–70, December 29 lines 56–62). The configuration table was reformatted without changing its instructions (November 7 lines 49–62, December 29 lines 49–52). The revised guidance changes which correction readers should choose without establishing a change in runtime behavior or a negative-quantity rule for Last."
+  },
+  "triage/2/worker/call.json": {
+    "start": "2026-12-30T14:35:27+00:00",
+    "job": "S1271",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "6e276be982bf87e2e86fb355dad5b6e2b80525b31b7de9007ffa7f3084ed5c94",
+    "deadline": 165,
+    "bytes": 52322,
+    "thread_sha256": "6600897510a49584104449dc7a06fcf8c0dee06298c8c7e4102d7e8ed126376c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20418,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 663,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:51+00:00",
+    "elapsed": 23.840948791010305,
+    "answer": "312213a290899e57c40024b76cc4266c45f486296d627fa19bdcdf45cbb3e69f"
+  },
+  "triage/2/worker/transport1.json": {
+    "start": "2026-12-30T14:35:27+00:00",
+    "job": "S1271",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "6e276be982bf87e2e86fb355dad5b6e2b80525b31b7de9007ffa7f3084ed5c94",
+    "deadline": 165,
+    "bytes": 52322,
+    "thread_sha256": "6600897510a49584104449dc7a06fcf8c0dee06298c8c7e4102d7e8ed126376c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20418,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 663,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:51+00:00",
+    "elapsed": 23.840948791010305,
+    "answer": "312213a290899e57c40024b76cc4266c45f486296d627fa19bdcdf45cbb3e69f"
+  },
+  "triage/approved.json": {
+    "id": "S1271",
+    "attempt": 2,
+    "worker": "312213a290899e57c40024b76cc4266c45f486296d627fa19bdcdf45cbb3e69f",
+    "reviewer": "4fa676cb80c7294c3bc1c06148d03a88fdab91f1e780b6df8d40860cc02312a4",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The December 29 guide materially changes the documented correction workflow. The existing source under Key Details, Meter Event Adjustment, and the stripe-usage-based-billing concept under Core Objects at line 130 describe negative quantities as a correction without specifying an aggregation formula. Readers could therefore attempt an ineffective Count correction. December 29 lines 60–62 distinguish Sum from Count and leave negative-quantity corrections for Last unspecified. The existing source and concept are appropriate owners for this guidance.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 58,
+          "text": "You can only cancel events sent to Stripe within the last 24 hours."
+        },
+        {
+          "line": 60,
+          "text": "For meters that use the **Sum** aggregation formula, you can also fix incorrectly recorded usage data by recording negative quantities."
+        },
+        {
+          "line": 62,
+          "text": "Recording an event with a negative quantity doesn’t reduce the count."
+        }
+      ],
+      "q1": "The December 29, 2026 guide instructs Stripe Billing users to create and configure a meter through the Dashboard or API before recording customer usage. Only the display name can subsequently change (lines 9–17). Configuration covers a unique event name, Raw or Pre-aggregated ingestion, Sum, Count or Last aggregation, and payload keys (lines 49–52). To cancel an incorrectly recorded event in the current billing period, users create a Meter Event Adjustment specifying the event’s identifier. Only events sent within the last 24 hours qualify. Stripe neither updates the finalized invoice nor issues a corrected invoice for canceled usage. It does not support billing adjustments for canceled usage on a finalized invoice sent to a customer (lines 56–58). Sum users can also record negative quantities. If overall cycle usage is negative, Stripe reports zero usage on the invoice line. Count users must cancel incorrect events through a Meter Event Adjustment within those limits because negative quantities do not reduce the count. The guide gives no negative-quantity correction instruction for Last (lines 60–62).",
+      "q2": "November 7, 2026 line 70 described recording negative quantities as a correction without naming an aggregation formula. December 29, 2026 line 60 expressly applies that guidance to Sum and retains the zero invoice-line quantity for negative overall cycle usage. December 29 line 62 adds that negative quantities do not reduce Count and directs users to cancel incorrect events through a Meter Event Adjustment. Both captures require the event’s identifier for cancellation through a Meter Event Adjustment, restrict cancellation to incorrectly recorded events in the current billing period sent within the last 24 hours, and retain the finalized-invoice restrictions. Neither states that recording a negative quantity requires the original event’s identifier (November 7 lines 66–70, December 29 lines 56–62). The configuration table was reformatted without changing its instructions (November 7 lines 49–62, December 29 lines 49–52). The revised guidance changes which correction readers should choose without establishing a change in runtime behavior or a negative-quantity rule for Last."
+    }
+  }
+}

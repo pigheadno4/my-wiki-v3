@@ -86,6 +86,13 @@ Merchants are responsible for compliance with applicable laws, rules, and regula
 
 ## Sources
 
+> [!warning] Contradiction
+> The November 7 Affirm guide qualifies the May description. The replacement displays relevant purchase options, without guaranteeing that every option is shown. See [[source-stripe-affirm-messaging]].
+
+
+- [[source-stripe-affirm-messaging]] — November 7, 2026 legacy Affirm web messaging guide covering the deprecated Element and its display threshold. Stripe recommends the Payment Method Messaging Element for relevant BNPL options, subject to eligibility.
+
+
 - [[source-github-stripe-react-native]] - 0.82.0 Android font validation contract/fix announcement; separate from web Elements
 - [[source-stripe-payment-method-messaging-element]] — primary reference: initialization, supported plans, info modal, Connect, Appearance API
 - [[source-stripe-inapp-payment-method-messaging-element]] — the April 2026 overview describes localized iOS and Android messaging. The November base is an iOS, Android, and React Native index. React Native 0.65.0 announces Public Preview, and the separate retained 0.82.0 component declares Public Preview with its own configuration and messaging states.

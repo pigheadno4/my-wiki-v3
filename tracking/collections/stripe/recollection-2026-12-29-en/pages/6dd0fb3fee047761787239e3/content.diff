@@ -1,0 +1,35 @@
+--- raw/stripe-terminal-features-incremental-authorizations-2026-11-07.md
++++ raw/stripe-terminal-features-incremental-authorizations-2026-12-29.md
+@@ -27,9 +27,9 @@
+ | **Mastercard** | All user categories |
+ | **American Express** | All user categories |
+ | **Discover** | Car rental, hotels, local/suburban commuter, passenger transportation, including ferries, passenger railways, bus lines-charter, tour, steamship/cruise lines, boat rentals & lease, grocery stores and supermarkets, electric vehicle charging, eating places and restaurants, drinking places (alcoholic beverages), hotels, motels, resorts, trailer parks & campgrounds, equip/tool/furn/appl rental & leasing, automobile rental agency, truck and utility trailer rentals, motor home and rec vehicle rentals, parking lots, parking meters, and garages, amusement parks, circuses, fortune tell, recreation services (not classified) |
+-| **UnionPay**\* (Private preview) | Car rental, automobile rental agency, hotels, motels, resorts, steamship/cruise lines |
+-
+-\* Stripe Terminal for China UnionPay is in private preview in select Asia-Pacific countries (Australia, Hong Kong, Malaysia, New Zealand, and Singapore) and European countries (Austria, Belgium, Czech Republic, Denmark, Finland, France, Germany, Ireland, Italy, Luxembourg, Netherlands, Norway, Poland, Portugal, Spain, Sweden, Switzerland, and the United Kingdom). To request access, [contact Stripe Sales](https://stripe.com/contact/sales).
++| **UnionPay**\* | Car rental, automobile rental agency, hotels, motels, resorts, steamship/cruise lines |
++
++\* For China UnionPay availability by country and reader type, see [supported card brands](https://docs.stripe.com/terminal/payments/collect-card-payment/supported-card-brands.md#payment-method-availability).
+ 
+ ## Request incremental authorization support [Server-side] [Client-side]
+ 
+@@ -56,9 +56,10 @@
+ #### Swift
+ 
+ ```swift
+-let cardPresentParams = try CardPresentParametersBuilder().setRequestIncrementalAuthorization(true).build()
++let cardPresentParams = try CardPresentParametersBuilder().setRequestIncrementalAuthorizationSupport(true).build()
+ let paymentMethodOptionsParams = try PaymentMethodOptionsParametersBuilder(cardPresentParameters: cardPresentParams).build()
+ let params = try PaymentIntentParametersBuilder(amount: 1000, currency: "usd")
++    .setCaptureMethod(.manual)
+     .setPaymentMethodOptionsParameters(paymentMethodOptionsParams)
+     .build()
+ Terminal.shared.createPaymentIntent(params) { createResult, createError in
+@@ -87,6 +88,7 @@
+ val params = PaymentIntentParameters.Builder()
+     .setAmount(1000)
+     .setCurrency("usd")
++    .setCaptureMethod(CaptureMethod.Manual)
+     .setPaymentMethodOptionsParameters(paymentMethodOptionsParams)
+     .build()
+ 

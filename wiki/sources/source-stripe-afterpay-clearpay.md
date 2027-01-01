@@ -2,14 +2,34 @@
 title: "Stripe: Afterpay and Clearpay Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 canonical_url: "https://docs.stripe.com/payments/afterpay-clearpay"
 original_format: webpage
 raw_files:
+  - "stripe-payments-afterpay-clearpay-2026-12-29.md"
   - "stripe-payments-afterpay-clearpay-2026-11-07.md"
   - "stripe-afterpay-clearpay-2025.md"
 tags: [stripe, bnpl, afterpay, clearpay, cash-app, buy-now-pay-later, installments, connect, disputes]
 ---
+
+## December 29, 2026 · Afterpay and Clearpay payments
+
+Stripe’s December 29, 2026 guide lists an Australian Afterpay Pay in 4 maximum of AUD 20,000. Afterpay, called Clearpay in the UK, is a single-use B2C payment method with domestic transactions generally available and cross-border payments in private preview.
+
+- Check account eligibility in Payment methods settings. Activation is immediate subject to review. Prohibited merchant category codes exclude use, while restricted codes require additional information at account creation.
+- Stripe filters eligibility for dynamic payment methods. If you specify `payment_method_types`, show Afterpay only to eligible customers or switch to dynamic methods.
+- The other Pay in 4 ceilings remain CAD 2,000, NZD 4,000, GBP 1,200 and USD 2,000. The US also lists interest-bearing monthly plans of USD 400–4,000 over 6 or 12 months.
+
+> [!warning] Contradiction
+> Stripe’s December 29, 2026 BNPL overview lists an Afterpay/Clearpay maximum of USD 4,000 or local equivalent (line 79), while the same date’s Afterpay guide lists an Australian Pay in 4 maximum of AUD 20,000 (lines 116 and 125). The guide’s product matrix also marks off-session payments unsupported while adding a private-preview label (line 255). It does not establish access to that preview.
+
+On November 7, 2026, the Australian summary and Pay in 4 table capped payments at AUD 4,000 (lines 115–126). On December 29, 2026, both give AUD 20,000 (lines 114–125). Review Australian amount filters separately from other markets. The November 7 matrix marked off-session payments unsupported (lines 260–265). The December 29 matrix retains that mark and adds a private-preview label (lines 250–255). Both captures limit general availability to domestic transactions (November 7 line 118 and December 29 line 117).
+
+Evidence — [[raw/stripe-payments-afterpay-clearpay-2026-12-29|Afterpay and Clearpay payments, December 29]] · December 29, 2026, Account eligibility lines 18–39, Payment support and Payment options lines 110–150, Customer country filtering lines 152–159 and Stripe product support lines 240–266.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -62,6 +82,8 @@ The 2026-05-06 page reports the US rebrand to **Cash App Afterpay** and says no 
 - [[stripe-bnpl]] — Buy now, pay later concept.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-afterpay-clearpay-2026-12-29|December 29, 2026 · Afterpay and Clearpay payments]]
 
 - [[raw/stripe-payments-afterpay-clearpay-2026-11-07]] — full webpage capture fetched 2026-11-07 (302 lines).
 - [[raw/stripe-afterpay-clearpay-2025]] — earlier full webpage capture fetched 2026-05-06 (196 lines); fixed `_Connect_` → `*Connect*`; MP4 video CDN URL left as-is.

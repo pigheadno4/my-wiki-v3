@@ -36,6 +36,10 @@ The 2026-05-01 [[stripe|Stripe]] Terminal guide covers the custom screen shown w
 1. Upload the image through the Files API with `purpose: 'terminal_reader_splashscreen'`.
 2. Create or update a Configuration with the returned file ID as `splashscreen` under the matching device key (`stripe_s700`, `stripe_s710`, `bbpos_wisepos_e`, `bbpos_wisepad3`, `verifone_p400`). Stripe provisions the account default configuration.
 
+- [[raw/stripe-changelog-clover-2025-09-30-custom-bbpos-wisepad3-splash-screens-2026-11-07]] — 2025-09-30.clover reference. Historical BBPOS WisePad 3 custom splash-screen configuration.
+
+- [[source-stripe-api-terminal-readers-object#February 2026 Clover Terminal S710 reader type]] — 2026-02-25.clover reference. Dated S710 reader type and separate fleet operations.
+
 ## Related
 
 - [[stripe-terminal-hardware-orders]] — fleet configuration hierarchy and reader-specific settings

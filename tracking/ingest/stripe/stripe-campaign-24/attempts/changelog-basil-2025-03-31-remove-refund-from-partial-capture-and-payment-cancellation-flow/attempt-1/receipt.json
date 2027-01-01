@@ -1,0 +1,94 @@
+{
+  "job_id": "changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-03-31/remove-refund-from-partial-capture-and-payment-cancellation-flow",
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow-2026-11-07.md",
+  "raw_sha256": "f1b68d8606b19e76a98d3e4054507452ef9cc10d19f2950b110f618aa06ee00c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 58
+    },
+    {
+      "start": 59,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 160
+    },
+    {
+      "start": 161,
+      "end": 209
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Payment cancellation (both manual and automated)",
+      "location": "raw/stripe-changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow-2026-11-07.md:12"
+    },
+    {
+      "text": "A `Refund` object representing the cancellation or capture reversal will no longer be created.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow-2026-11-07.md:29"
+    },
+    {
+      "text": "It replaces the formerly used value of `automatic`.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow-2026-11-07.md:37"
+    },
+    {
+      "text": "There will only be a single balance transaction for partial captures.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow-2026-11-07.md:47"
+    },
+    {
+      "text": "We’ll still send `charge.expired`, `charge.captured`, and `payment_intent.canceled` events for their respective flows.",
+      "location": "raw/stripe-changelog-basil-2025-03-31-remove-refund-from-partial-capture-and-payment-cancellation-flow-2026-11-07.md:53"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Provider index route to wiki/stripe-index.md."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 101, 559, 725 and 1137",
+      "finding": "Routes capture, refund concept/source and PaymentIntent Cancel."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "lines 127-150",
+      "finding": "Cancellation and webhook sections provide durable placement for the versioned exception."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-intents-cancel.md",
+      "scope": "lines 16-26",
+      "finding": "Separately scopes the capturable remainder and the exact cancel request reason values."
+    },
+    {
+      "path": "raw/stripe-api-payment-intents-cancel-2026-11-07.md",
+      "scope": "complete numbered lines 1-105",
+      "finding": "November reference says remaining amount_capturable is automatically refunded and lists the cancel-request reason enum, without establishing creation of a Refund object in this cancellation flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-auth-and-capture.md",
+      "scope": "around lines 47-53",
+      "finding": "Current authorization/capture and separate multicapture navigation."
+    }
+  ],
+  "findings": [
+    "Basil removes the linked Refund in partial capture and manual/automated cancellation flows across list/API/webhooks/Dashboard; ordinary merchant refunds are separate.",
+    "Partial capture has one Balance Transaction for captured rather than authorized amount; cancellation updates charge field semantics and introduces returned `expired` for authorization expiry.",
+    "Flow-specific refund events cease while charge.expired/charge.captured/payment_intent.canceled remain; applicable Radar review closes `canceled`."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This is a breaking migration for integrations that reconcile reversals via Refund objects, ledger rows or obsolete events.",
+  "proposed_routing": "Add `### March 2025 Basil partial capture and cancellation refund changes` under wiki/sources/source-stripe-refunds.md#Cancel a PaymentIntent, with cross-links from PaymentIntent Cancel, Charge Object, authorization/capture, Events taxonomy, Balance Transaction and the named-release changelog.",
+  "uncertainties": [
+    "The November Cancel prose's word `refunded` describes the remaining amount; it does not explicitly establish a Refund object. The capture does not establish the effects on explicit Refunds, every automatic-cancellation reason, or delivery order."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-03-31/remove-refund-from-partial-capture-and-payment-cancellation-flow — In `2025-03-31.basil`, partial capture and manual or automated cancellation stop creating linked Refund objects. The former reversal object no longer appears in list results, Charge responses, webhooks or Dashboard (raw lines 9-33). Authorization expiration reports `cancellation_reason=expired` instead of `automatic` for that reason; cancellation reports Charge `amount_captured=0` instead of nil and `refunded` no longer true, while neither action updates `amount_refunded` (raw lines 35-43). Partial capture records one balance transaction showing captured amount, without the separate reversal for amount and fees (raw lines 45-48). Those flows cease producing `charge.refunded` and `charge.refund.updated` but retain `charge.expired`, `charge.captured` and `payment_intent.canceled` for their own triggers. An applicable Radar review closes with `canceled` instead of `refunded` (raw lines 50-66). The separate November Cancel capture raw lines 5-11 and 90-105 gives `amount_capturable` treatment and a narrower request-reason enum; those are distinct from Refund creation and returned expiry reason. The Basil note does not remove normal merchant refund operations.",
+    "Q2": "https://docs.stripe.com/changelog/basil/2025-03-31/remove-refund-from-partial-capture-and-payment-cancellation-flow — Recommend source_required because relying on a Refund object, a second balance transaction or the former webhooks breaks in these two flows (raw lines 14-33 and 35-66). Route the dated change under `wiki/sources/source-stripe-refunds.md#Cancel a PaymentIntent`, with reciprocal capture, Charge, Cancel, event and ledger locators and the named-release archive. Keep the complete comparator `raw/stripe-api-payment-intents-cancel-2026-11-07.md` raw line 9 money-effect wording distinct from the Basil object/event change. Endpoint links give navigation for request validation and eligibility. Preserve cancellation/partial-capture versus explicit Refund scope, output `expired` versus legal cancel request inputs, and independent review/settlement evidence."
+  }
+}

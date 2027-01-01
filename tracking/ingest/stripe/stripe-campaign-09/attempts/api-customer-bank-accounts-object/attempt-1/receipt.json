@@ -1,0 +1,85 @@
+{
+  "job_id": "api-customer-bank-accounts-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_bank_accounts/object",
+  "raw_path": "raw/stripe-api-customer-bank-accounts-object-2026-11-07.md",
+  "raw_sha256": "0669692c3457eb791237de28b8528770437f8bf497e3f1561c36b00bde645b0f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Only applicable on Accounts (not customers or recipients)",
+      "location": "raw/stripe-api-customer-bank-accounts-object-2026-11-07.md:37"
+    },
+    {
+      "text": "Only values from this set should be passed as the `method` when creating a payout.",
+      "location": "raw/stripe-api-customer-bank-accounts-object-2026-11-07.md:49"
+    },
+    {
+      "text": "If customer bank account verification has succeeded, the bank account status will be `verified`.",
+      "location": "raw/stripe-api-customer-bank-accounts-object-2026-11-07.md:88"
+    },
+    {
+      "text": "This account will need to be reverified to continue using it for money movement.",
+      "location": "raw/stripe-api-customer-bank-accounts-object-2026-11-07.md:88"
+    },
+    {
+      "text": "If a payout fails, the status is set to `errored` and scheduled payouts are stopped until account details are updated.",
+      "location": "raw/stripe-api-customer-bank-accounts-object-2026-11-07.md:90"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–13",
+      "finding": "Root PSP catalog directs Stripe questions to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 237–249, 548–557 and 795–804; payout concept match at line 726",
+      "finding": "Provider has separate ACH payment/migration and payout routes, including a deprecated Charges guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-migrate-bank-accounts.md",
+      "scope": "Lines 12–60",
+      "finding": "May migration evidence explains saved BankAccount reuse, verified-account and mandate prerequisites, and the PaymentMethod view. It does not decode the role-specific Bank Account status values. November base capture is variant navigation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-deprecated.md",
+      "scope": "Lines 1–40",
+      "finding": "Historical Charges integration explains verified customer bank source and authorization before debit and blocks new onboarding; charge outcomes are separate from Bank Account object status."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "Lines 14–59",
+      "finding": "Guide covers payout destination details, failed payout notification and reattempt after corrected account details. It does not describe tokenized-number deactivation or the Bank Account role status model."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Lines 8–60",
+      "finding": "Payout concept distinguishes schedule from settlement and routes to an external-account card reference. The latter is an adjacent object route, not a customer Bank Account status reference."
+    }
+  ],
+  "findings": [
+    "The customer object example includes the `customer` field. The shared schema explicitly limits `account` to an External Account where `controller.is_controller` is true, and describes `default_for_currency` as external-account state.",
+    "Bank Account states distinguish no activity/validation (`new`) from existence validation (`validated`, which may not be run), successful customer verification (`verified`), and verification failure (`verification_failed`), with microdeposit failure as an example.",
+    "A deactivated tokenized account number can reflect expiration or revocation and requires reverification for continued money movement. A payout failure sets bank-account status `errored` and stops scheduled payouts until bank details are updated.",
+    "The explicit external-account subset omits `validated` and `verified`; its `verification_failed` example concerns inability to verify ownership in the US and India. `available_payout_methods` constrains the payout creation method field."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The ACH migration route already explains when a saved BankAccount can be reused and payout guidance already addresses failed payouts. An object-specific retrieval entry is warranted for distinguishing validation from verification, inferring no unsupported external statuses and deciding what action is needed after tokenized account number deactivation or payout failure.",
+  "proposed_routing": "Add a Stripe API reference source for the Customer Bank Account object with separately scoped customer-associated and External Account status wording. Link it from the existing ACH migration source for saved BankAccount identity, and from the payout concept near its external-account card route for payout-account status and remediation.",
+  "uncertainties": [
+    "The November documentation snapshot names no API revision and supplies no method for reverification, status-transition ordering across all flows, or account-specific availability.",
+    "The requirements and future_requirements links lead beyond the inline descriptions. The capture does not establish nested shapes or which roles expose those shapes.",
+    "The capture describes the External Account subset in the Customer Bank Account object page. It does not establish that separate External Account pages have identical wording."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/customer_bank_accounts/object describes the Bank Account object. Its example attaches a bank account to a Customer, and the nullable expandable customer field contains that customer's ID (raw lines 9-26, raw lines 63-64). The expandable account field is only for External Accounts where controller.is_controller is true; default_for_currency denotes an external-account default (raw lines 36-37, raw lines 66-67). Only returned available_payout_methods values should be passed as a payout's method (raw lines 48-52). New means no activity or validation; validated means Stripe established existence, which may go unchecked; verified is successful customer verification, while verification_failed includes microdeposit failure. Tokenized account number expiration or revocation can deactivate it and requires reverification before continued money movement. A payout failure marks the account errored and halts scheduled payouts pending updated bank details (raw lines 87-88). External accounts list only new, errored, verification_failed and tokenized_account_number_deactivated. In the US and India they can reach verification_failed if Stripe cannot verify ownership; the text excludes other validations for payout-only external accounts (raw line 90). The object page names no API revision or reverification procedure and does not prove an individual account's usage or payout eligibility.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_bank_accounts/object. The provider's ACH migration and deprecated Charges routes explain verified Customer BankAccount reuse and authorization, while the Payouts source explains failed Payout outcomes and retries after bank detail correction. Neither route gives the Bank Account object's verification versus validation distinction, tokenized number remediation, and role-specific external status subset (raw lines 87-90). Add a dated Bank Account object source with links from those relevant wiki areas. The account visibility qualification and method selection scope are factual (raw lines 36-37, raw lines 48-52); linked object and requirements details are navigation beyond the captured descriptions (raw lines 36-37, raw lines 72-73, raw lines 81-82). Preserve the stated External Account controller and geography conditions, role-dependent statuses, and the uncertainty over uncaptured reverification steps and live eligibility."
+  }
+}

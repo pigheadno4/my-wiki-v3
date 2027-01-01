@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3953",
+    "stage": "source",
+    "raw_sha256": "72515522b2b73713b640a5c0bc5baff0968793eeb19d35753001d2d862bf4db9",
+    "result_sha256": "6a6bf3e069cc7c2e2c4296f0c56b2b94e09b3eba401faf3c4823555977043c10",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3953",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payments-machine-mpp-sessions.md",
+    "canonical_url": "https://docs.stripe.com/payments/machine/mpp/sessions",
+    "raw_path": "raw/stripe-payments-machine-mpp-sessions-2026-12-29.md",
+    "raw_sha256": "72515522b2b73713b640a5c0bc5baff0968793eeb19d35753001d2d862bf4db9",
+    "concept": "stripe-machine-payments",
+    "source_baseline": "4840229fdc875cf81a8ce6dc40201b7f6912cc00e8be055117766e26e23a720e",
+    "concept_baseline": "9a108e6e1d7a3967b0a14a1e6df13f6c45341ef8842a2dd1f02befd338b8575a"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3953",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Accept streaming payments with MPP sessions on Tempo\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/machine/mpp/sessions\"\nraw_files:\n  - \"stripe-payments-machine-mpp-sessions-2026-12-29.md\"\n  - \"stripe-payments-machine-mpp-sessions-2026-11-07.md\"\ntags: [stripe, machine-payments]\n---\n\n## December 29, 2026 · Accept streaming payments\n\nStripe’s December 29, 2026 MPP sessions guide describes an agent locking OUSD in Tempo escrow and a server charging for streamed output in increments as small as 0.000001 OUSD. The server settles accumulated usage to its Stripe balance in whole cents.\n\n- Satisfy the MPP prerequisites first. The gasless example uses `2026-07-29.preview` and requires a Tempo deposit address belonging to the same account as the Stripe API key. Connect integrations cannot use `hostedFeePayer` (L38–40, L54–65, L106–128).\n- After Tempo confirms settlement, the server creates a `PaymentIntent` with `transaction_verification`. Stripe rounds the on-chain amount down to the cent for verification. Any sub-cent remainder is forfeited, including at session close. Choose a whole-cent settlement threshold divisible by the unit price (L24–36, L44, L132).\n- For `text/event-stream` responses, `mppx` charges per event. The CSV example charges 0.001 USD per row and settles every 0.01 USD (L132–172).\n\n> [!warning] Contradiction\n> The Stripe Machine Payments overview names USDC for crypto payments. The December 29 guide names OUSD specifically for Tempo MPP sessions. Verify the intended deposit asset before funding a session. This capture does not establish a live asset migration or a change across other payment flows.\n\nOn November 7, 2026, the guide named USDC for the Tempo deposit and minimum usage increment (L9, L24, L44). On December 29, 2026, it names OUSD in all three places (L9, L24, L44). Both captures retain the 0.000001 token increment, 0.01 USD minimum recorded by a `PaymentIntent`, and `2026-07-29.preview` API version (L9, L44, L61, L107 in each). The deposit request’s code fence changed from `bash` to `curl` without changing the request (L58–63 in each).\n\nEvidence — [[raw/stripe-payments-machine-mpp-sessions-2026-12-29|Accept streaming payments, December 29]] · Understand session behavior, L24–36. Use a coding agent, L44. Configure Stripe and mppx, L106–128. Create the MPP Session, L132–177.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes how an agent authorizes a maximum deposit on Tempo and a server meters streamed output against that deposit in increments as small as 0.000001 USDC. The server periodically settles accumulated usage to its Stripe balance in whole cents.\n\n## Key takeaways and detail locators\n\n- The agent locks funds in on-chain escrow and submits a request with a voucher. Once usage reaches the configured threshold, the server settles on Tempo and creates a `transaction_verification` PaymentIntent after on-chain confirmation. The server’s operator signs settlements without needing to hold funds. (L24–34, L75–80)\n- Stripe rounds the on-chain settlement amount down to the cent for PaymentIntent verification. Any sub-cent remainder is forfeited, including when a client closes a session. The guide recommends a whole-cent settlement amount evenly divisible by the unit price to avoid forfeiture during scheduled settlements. (L36, L44, L132)\n- The deposit-address request and Node.js server example use `2026-07-29.preview`. The server uses the Stripe profile ID as `networkId`. A sandbox key sets `livemode` to `false` and selects Tempo testnet. Gasless transactions require a Tempo deposit address belonging to the same account as the API key. `hostedFeePayer` excludes Connect integrations. (L54–65, L106–128)\n- `Store.memory()` supports a single process. The guide recommends a shared `AtomicStore` before production. (L123–126)\n- The Hono example gates `POST /validate-csv` with `mppx.session`, suggests a 0.05 USD deposit, charges 0.001 USD per data row and schedules settlement every 0.01 USD. It emits one server-sent event per row. For `text/event-stream` responses, the middleware charges per event, handles the HTTP `402` challenge and session, and issues MPP receipts distinct from Stripe receipts. The guide includes a sandbox validation command. (L132–177)\n\n## Related\n\n- [[stripe]]\n- [[stripe-machine-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-machine-mpp-sessions-2026-12-29|December 29, 2026 · Accept streaming payments]]\n\n- [[raw/stripe-payments-machine-mpp-sessions-2026-11-07|payments/machine/mpp/sessions · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Your server charges for each unit of work as it happens, in increments as small as 0.000001 OUSD, and periodically settles funds to your Stripe balance in whole cent increments.",
+        "location": "L9"
+      },
+      {
+        "text": "[Agent] -- Deposit OUSD into session (one-time on-chain) --> [Tempo]",
+        "location": "L24"
+      },
+      {
+        "text": "Stripe verifies each PaymentIntent amount against the on-chain settlement amount rounded down to the cent, so any sub-cent remainder, such as when a client closes a session, is forfeited.",
+        "location": "L36"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3953-route",
+          "target_path": "wiki/concepts/stripe-machine-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payments-machine-mpp-sessions#December 29, 2026 · Accept streaming payments|Accept streaming payments]] — December 2026 Stripe MPP sessions guide for OUSD escrow on Tempo, per-event billing and whole-cent settlement.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-machine-mpp-sessions-2026-12-29.md",
+    "raw_sha256": "72515522b2b73713b640a5c0bc5baff0968793eeb19d35753001d2d862bf4db9",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3953",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the documented change from USDC to OUSD at L9, L24 and L44. The chapter and both standalone answers preserve the unchanged metering precision, settlement minimum, preview version, gasless restrictions and forfeiture warning. The comparison correctly distinguishes the code fence change from the unchanged deposit request and identifies the conflicting USDC overview without inferring a live migration. All three quotes match their current locators. The reciprocal link accurately identifies the dated chapter and its scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3953-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:43:32+00:00",
+    "job": "S3953",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "15a3ffc03bed58d9db42d167112163d5d9a4152040e49f78dc8df0408d7b0523",
+    "deadline": 165,
+    "bytes": 45970,
+    "thread_sha256": "79d01bdf7765828d670fa6a84518312058ca9134601ed4ee6971118543dd1ad5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19650,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 178,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:43:46+00:00",
+    "elapsed": 13.972593875136226,
+    "answer": "bbd18b84e9e16ca29a1f8b3311216b24659326adabe86b725ee220fe2871333a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:43:32+00:00",
+    "job": "S3953",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "15a3ffc03bed58d9db42d167112163d5d9a4152040e49f78dc8df0408d7b0523",
+    "deadline": 165,
+    "bytes": 45970,
+    "thread_sha256": "79d01bdf7765828d670fa6a84518312058ca9134601ed4ee6971118543dd1ad5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19650,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 178,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:43:46+00:00",
+    "elapsed": 13.972593875136226,
+    "answer": "bbd18b84e9e16ca29a1f8b3311216b24659326adabe86b725ee220fe2871333a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Your server charges for each unit of work as it happens, in increments as small as 0.000001 OUSD, and periodically settles funds to your Stripe balance in whole cent increments."
+      },
+      {
+        "line": 24,
+        "text": "[Agent] -- Deposit OUSD into session (one-time on-chain) --> [Tempo]"
+      },
+      {
+        "line": 36,
+        "text": "Stripe verifies each PaymentIntent amount against the on-chain settlement amount rounded down to the cent, so any sub-cent remainder, such as when a client closes a session, is forfeited."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 MPP sessions guide describes an agent locking OUSD in Tempo escrow and a server charging for streamed output in increments as small as 0.000001 OUSD. The server settles accumulated usage to its Stripe balance in whole cents.",
+    "details": "- Satisfy the MPP prerequisites first. The gasless example uses `2026-07-29.preview` and requires a Tempo deposit address belonging to the same account as the Stripe API key. Connect integrations cannot use `hostedFeePayer` (L38–40, L54–65, L106–128).\n- After Tempo confirms settlement, the server creates a `PaymentIntent` with `transaction_verification`. Stripe rounds the on-chain amount down to the cent for verification. Any sub-cent remainder is forfeited, including at session close. Choose a whole-cent settlement threshold divisible by the unit price (L24–36, L44, L132).\n- For `text/event-stream` responses, `mppx` charges per event. The CSV example charges 0.001 USD per row and settles every 0.01 USD (L132–172).\n\n> [!warning] Contradiction\n> The Stripe Machine Payments overview names USDC for crypto payments. The December 29 guide names OUSD specifically for Tempo MPP sessions. Verify the intended deposit asset before funding a session. This capture does not establish a live asset migration or a change across other payment flows.",
+    "change": "On November 7, 2026, the guide named USDC for the Tempo deposit and minimum usage increment (L9, L24, L44). On December 29, 2026, it names OUSD in all three places (L9, L24, L44). Both captures retain the 0.000001 token increment, 0.01 USD minimum recorded by a `PaymentIntent`, and `2026-07-29.preview` API version (L9, L44, L61, L107 in each). The deposit request’s code fence changed from `bash` to `curl` without changing the request (L58–63 in each).",
+    "locator": "Understand session behavior, L24–36. Use a coding agent, L44. Configure Stripe and mppx, L106–128. Create the MPP Session, L132–177.",
+    "caption": "December 2026 Stripe MPP sessions guide for OUSD escrow on Tempo, per-event billing and whole-cent settlement.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide shows how to meter streamed output against an agent’s authorized OUSD deposit on Tempo. Meet the MPP prerequisites first. The `2026-07-29.preview` gasless example requires a Tempo deposit address and Stripe API key from the same account, and Connect integrations cannot use `hostedFeePayer` (L9, L24–34, L38–40, L61, L107–128). Usage can accrue in 0.000001 OUSD increments, but a `PaymentIntent` records at least 0.01 USD. Stripe rounds settlement down to whole cents and any remainder is forfeited, so choose a whole-cent threshold divisible by the unit price (L9, L36, L44, L132).",
+      "The November 7, 2026 Stripe guide identified USDC as the Tempo session deposit asset and metering unit (L9, L24, L44). The December 29, 2026 guide identifies OUSD instead (L9, L24, L44). Check the asset before funding a session, especially because the broader Stripe Machine Payments overview still names USDC. Both captures show the same 0.000001 token increment, 0.01 USD minimum for a `PaymentIntent` and `2026-07-29.preview` API version (L9, L44, L61, L107 in each). Neither the unchanged Tempo deposit request nor the revised asset wording establishes a live migration (L58–63 in both captures)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:43:02+00:00",
+    "job": "S3953",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6b475be35b5840a32fac5b387f43fe2401ef9bdc2481032747818d5a8ef16c36",
+    "deadline": 165,
+    "bytes": 40024,
+    "thread_sha256": "03820d02dbb3fffe83b354e313760799f90652f73c84aa71a9979d7e61468090",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18004,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 961,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:43:32+00:00",
+    "elapsed": 29.66463258303702,
+    "answer": "3eebf9c60c38c49ebd7ae5dab32f54889dd721a9286e249f5f4b5402e35eecb4"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:43:02+00:00",
+    "job": "S3953",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6b475be35b5840a32fac5b387f43fe2401ef9bdc2481032747818d5a8ef16c36",
+    "deadline": 165,
+    "bytes": 40024,
+    "thread_sha256": "03820d02dbb3fffe83b354e313760799f90652f73c84aa71a9979d7e61468090",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18004,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 961,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:43:32+00:00",
+    "elapsed": 29.66463258303702,
+    "answer": "3eebf9c60c38c49ebd7ae5dab32f54889dd721a9286e249f5f4b5402e35eecb4"
+  },
+  "source/approved.json": {
+    "job": "S3953",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3953",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Accept streaming payments with MPP sessions on Tempo\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/machine/mpp/sessions\"\nraw_files:\n  - \"stripe-payments-machine-mpp-sessions-2026-12-29.md\"\n  - \"stripe-payments-machine-mpp-sessions-2026-11-07.md\"\ntags: [stripe, machine-payments]\n---\n\n## December 29, 2026 · Accept streaming payments\n\nStripe’s December 29, 2026 MPP sessions guide describes an agent locking OUSD in Tempo escrow and a server charging for streamed output in increments as small as 0.000001 OUSD. The server settles accumulated usage to its Stripe balance in whole cents.\n\n- Satisfy the MPP prerequisites first. The gasless example uses `2026-07-29.preview` and requires a Tempo deposit address belonging to the same account as the Stripe API key. Connect integrations cannot use `hostedFeePayer` (L38–40, L54–65, L106–128).\n- After Tempo confirms settlement, the server creates a `PaymentIntent` with `transaction_verification`. Stripe rounds the on-chain amount down to the cent for verification. Any sub-cent remainder is forfeited, including at session close. Choose a whole-cent settlement threshold divisible by the unit price (L24–36, L44, L132).\n- For `text/event-stream` responses, `mppx` charges per event. The CSV example charges 0.001 USD per row and settles every 0.01 USD (L132–172).\n\n> [!warning] Contradiction\n> The Stripe Machine Payments overview names USDC for crypto payments. The December 29 guide names OUSD specifically for Tempo MPP sessions. Verify the intended deposit asset before funding a session. This capture does not establish a live asset migration or a change across other payment flows.\n\nOn November 7, 2026, the guide named USDC for the Tempo deposit and minimum usage increment (L9, L24, L44). On December 29, 2026, it names OUSD in all three places (L9, L24, L44). Both captures retain the 0.000001 token increment, 0.01 USD minimum recorded by a `PaymentIntent`, and `2026-07-29.preview` API version (L9, L44, L61, L107 in each). The deposit request’s code fence changed from `bash` to `curl` without changing the request (L58–63 in each).\n\nEvidence — [[raw/stripe-payments-machine-mpp-sessions-2026-12-29|Accept streaming payments, December 29]] · Understand session behavior, L24–36. Use a coding agent, L44. Configure Stripe and mppx, L106–128. Create the MPP Session, L132–177.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes how an agent authorizes a maximum deposit on Tempo and a server meters streamed output against that deposit in increments as small as 0.000001 USDC. The server periodically settles accumulated usage to its Stripe balance in whole cents.\n\n## Key takeaways and detail locators\n\n- The agent locks funds in on-chain escrow and submits a request with a voucher. Once usage reaches the configured threshold, the server settles on Tempo and creates a `transaction_verification` PaymentIntent after on-chain confirmation. The server’s operator signs settlements without needing to hold funds. (L24–34, L75–80)\n- Stripe rounds the on-chain settlement amount down to the cent for PaymentIntent verification. Any sub-cent remainder is forfeited, including when a client closes a session. The guide recommends a whole-cent settlement amount evenly divisible by the unit price to avoid forfeiture during scheduled settlements. (L36, L44, L132)\n- The deposit-address request and Node.js server example use `2026-07-29.preview`. The server uses the Stripe profile ID as `networkId`. A sandbox key sets `livemode` to `false` and selects Tempo testnet. Gasless transactions require a Tempo deposit address belonging to the same account as the API key. `hostedFeePayer` excludes Connect integrations. (L54–65, L106–128)\n- `Store.memory()` supports a single process. The guide recommends a shared `AtomicStore` before production. (L123–126)\n- The Hono example gates `POST /validate-csv` with `mppx.session`, suggests a 0.05 USD deposit, charges 0.001 USD per data row and schedules settlement every 0.01 USD. It emits one server-sent event per row. For `text/event-stream` responses, the middleware charges per event, handles the HTTP `402` challenge and session, and issues MPP receipts distinct from Stripe receipts. The guide includes a sandbox validation command. (L132–177)\n\n## Related\n\n- [[stripe]]\n- [[stripe-machine-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-machine-mpp-sessions-2026-12-29|December 29, 2026 · Accept streaming payments]]\n\n- [[raw/stripe-payments-machine-mpp-sessions-2026-11-07|payments/machine/mpp/sessions · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Your server charges for each unit of work as it happens, in increments as small as 0.000001 OUSD, and periodically settles funds to your Stripe balance in whole cent increments.",
+          "location": "L9"
+        },
+        {
+          "text": "[Agent] -- Deposit OUSD into session (one-time on-chain) --> [Tempo]",
+          "location": "L24"
+        },
+        {
+          "text": "Stripe verifies each PaymentIntent amount against the on-chain settlement amount rounded down to the cent, so any sub-cent remainder, such as when a client closes a session, is forfeited.",
+          "location": "L36"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3953-route",
+            "target_path": "wiki/concepts/stripe-machine-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payments-machine-mpp-sessions#December 29, 2026 · Accept streaming payments|Accept streaming payments]] — December 2026 Stripe MPP sessions guide for OUSD escrow on Tempo, per-event billing and whole-cent settlement.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-machine-mpp-sessions-2026-12-29.md",
+      "raw_sha256": "72515522b2b73713b640a5c0bc5baff0968793eeb19d35753001d2d862bf4db9",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Your server charges for each unit of work as it happens, in increments as small as 0.000001 OUSD, and periodically settles funds to your Stripe balance in whole cent increments."
+        },
+        {
+          "line": 24,
+          "text": "[Agent] -- Deposit OUSD into session (one-time on-chain) --> [Tempo]"
+        },
+        {
+          "line": 36,
+          "text": "Stripe verifies each PaymentIntent amount against the on-chain settlement amount rounded down to the cent, so any sub-cent remainder, such as when a client closes a session, is forfeited."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 MPP sessions guide describes an agent locking OUSD in Tempo escrow and a server charging for streamed output in increments as small as 0.000001 OUSD. The server settles accumulated usage to its Stripe balance in whole cents.",
+      "details": "- Satisfy the MPP prerequisites first. The gasless example uses `2026-07-29.preview` and requires a Tempo deposit address belonging to the same account as the Stripe API key. Connect integrations cannot use `hostedFeePayer` (L38–40, L54–65, L106–128).\n- After Tempo confirms settlement, the server creates a `PaymentIntent` with `transaction_verification`. Stripe rounds the on-chain amount down to the cent for verification. Any sub-cent remainder is forfeited, including at session close. Choose a whole-cent settlement threshold divisible by the unit price (L24–36, L44, L132).\n- For `text/event-stream` responses, `mppx` charges per event. The CSV example charges 0.001 USD per row and settles every 0.01 USD (L132–172).\n\n> [!warning] Contradiction\n> The Stripe Machine Payments overview names USDC for crypto payments. The December 29 guide names OUSD specifically for Tempo MPP sessions. Verify the intended deposit asset before funding a session. This capture does not establish a live asset migration or a change across other payment flows.",
+      "change": "On November 7, 2026, the guide named USDC for the Tempo deposit and minimum usage increment (L9, L24, L44). On December 29, 2026, it names OUSD in all three places (L9, L24, L44). Both captures retain the 0.000001 token increment, 0.01 USD minimum recorded by a `PaymentIntent`, and `2026-07-29.preview` API version (L9, L44, L61, L107 in each). The deposit request’s code fence changed from `bash` to `curl` without changing the request (L58–63 in each).",
+      "locator": "Understand session behavior, L24–36. Use a coding agent, L44. Configure Stripe and mppx, L106–128. Create the MPP Session, L132–177.",
+      "caption": "December 2026 Stripe MPP sessions guide for OUSD escrow on Tempo, per-event billing and whole-cent settlement.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide shows how to meter streamed output against an agent’s authorized OUSD deposit on Tempo. Meet the MPP prerequisites first. The `2026-07-29.preview` gasless example requires a Tempo deposit address and Stripe API key from the same account, and Connect integrations cannot use `hostedFeePayer` (L9, L24–34, L38–40, L61, L107–128). Usage can accrue in 0.000001 OUSD increments, but a `PaymentIntent` records at least 0.01 USD. Stripe rounds settlement down to whole cents and any remainder is forfeited, so choose a whole-cent threshold divisible by the unit price (L9, L36, L44, L132).",
+        "The November 7, 2026 Stripe guide identified USDC as the Tempo session deposit asset and metering unit (L9, L24, L44). The December 29, 2026 guide identifies OUSD instead (L9, L24, L44). Check the asset before funding a session, especially because the broader Stripe Machine Payments overview still names USDC. Both captures show the same 0.000001 token increment, 0.01 USD minimum for a `PaymentIntent` and `2026-07-29.preview` API version (L9, L44, L61, L107 in each). Neither the unchanged Tempo deposit request nor the revised asset wording establishes a live migration (L58–63 in both captures)."
+      ]
+    },
+    "review": {
+      "job_id": "S3953",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the documented change from USDC to OUSD at L9, L24 and L44. The chapter and both standalone answers preserve the unchanged metering precision, settlement minimum, preview version, gasless restrictions and forfeiture warning. The comparison correctly distinguishes the code fence change from the unchanged deposit request and identifies the conflicting USDC overview without inferring a live migration. All three quotes match their current locators. The reciprocal link accurately identifies the dated chapter and its scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3953-route"
+      ]
+    },
+    "review_sha256": "bbd18b84e9e16ca29a1f8b3311216b24659326adabe86b725ee220fe2871333a",
+    "worker_sha256": "3eebf9c60c38c49ebd7ae5dab32f54889dd721a9286e249f5f4b5402e35eecb4",
+    "baseline": "4840229fdc875cf81a8ce6dc40201b7f6912cc00e8be055117766e26e23a720e"
+  }
+}

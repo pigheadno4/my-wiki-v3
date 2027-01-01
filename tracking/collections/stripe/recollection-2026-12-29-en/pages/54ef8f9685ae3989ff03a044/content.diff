@@ -1,0 +1,118 @@
+--- raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md
++++ raw/stripe-issuing-controls-real-time-authorizations-2026-12-29.md
+@@ -10,7 +10,7 @@
+ 
+ Get started with our [interactive guide to real-time authorizations](https://docs.stripe.com/issuing/controls/real-time-authorizations/quickstart.md).
+ 
+-## Responding to authorization requests 
++## Respond to authorization requests 
+ 
+ You can respond to authorization requests by responding directly to the webhook event.
+ 
+@@ -36,48 +36,51 @@
+ | field name | required or optional | type | description |
+ | --- | --- | --- | --- |
+ | **approved** | required | Boolean | Set `true` to approve an authorization and `false` to decline. |
+-| **amount** | optional | Integer | If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to control how much to hold for the authorization. It must be positive. |
++| **amount** | optional | Integer | If the authorization’s `pending_request.is_amount_controllable` property is `true`, you can provide this value to approve a lower amount than `pending_request.amount`. It must be positive. If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations). |
+ | **metadata** | optional | Set of [key-value pairs](https://docs.stripe.com/api/metadata.md) | This can be useful for storing additional information about the object in a structured format. |
+ | **send\_fraud\_challenges** (Public preview) | optional | Array of strings | You can send a fraud challenge for this authorization only through SMS. Leave it blank if you don’t want to send a challenge. |
+ 
+-#### Ruby
++```ruby
+ 
+-```ruby
+-# Using Sinatra.
++require 'json'
+ require 'sinatra'
+ require 'stripe'
+ 
+-set :port, 4242
+-
+ # Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ # Find your keys at https://dashboard.stripe.com/apikeys.
+-client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>')
++client = Stripe::StripeClient.new('$$TEST_KEY_REPLACE_ME$$')
+ 
+-# Replace with a real secret. You can find your endpoint's secret in your webhook settings.
+-webhook_secret = 'whsec_...'
++# If you are testing your webhook locally with the Stripe CLI, you can find the
++# endpoint's secret by running `stripe listen`. Otherwise, find your
++# endpoint's secret in your webhook settings in the Developer Dashboard
++endpoint_secret = 'whsec_...'
++
++set :port, 4242
+ 
+ post '/webhook' do
+   payload = request.body.read
+-  sig_header = request.env['HTTP_STRIPE_SIGNATURE']
+-
+   event = nil
+ 
+-  # Verify webhook signature and extract the event.
++  # Verify webhook signature and extract the event
++  # See https://stripe.com/docs/webhooks#verify-events for more information.
++  sig_header = request.env['HTTP_STRIPE_SIGNATURE']
+   begin
+     event = Stripe::Webhook.construct_event(
+-      payload, sig_header, webhook_secret
++      payload, sig_header, endpoint_secret
+     )
+   rescue JSON::ParserError => e
+-    # Invalid payload.
++    # Invalid payload
+     status 400
+     return
+   rescue Stripe::SignatureVerificationError => e
+-    # Invalid signature.
++    # Invalid signature
+     status 400
+     return
+   end
+ 
+-  if event['type'] == 'issuing_authorization.request'
++  # Handle the event
++  case event.type
++  when 'issuing_authorization.request'
+     auth = event['data']['object']
+     # ... custom business logic
+ 
+@@ -85,8 +88,11 @@
+     header 'Stripe-Version' => '2025-03-31.basil', 'Content-Type' => 'application/json'
+     data = { 'approved' => true }
+     body data.to_json
++  else
++    puts "Unhandled event type: #{event.type}"
+   end
+-  # ...handle other cases
++
++  status 200
+ end
+ ```
+ 
+@@ -101,7 +107,7 @@
+ ```json
+ {
+   "id": "iauth_1CmMk2IyNTgGDVfzFKlCm0gU",
+-  "object": "issuing_authorization",
++  "object": "issuing.authorization",
+   "approved": false,
+   "amount": 0,
+   "currency": "usd",
+@@ -118,12 +124,14 @@
+ 
+ The top-level `amount` in the request is set to 0 and `approved` is false. After you respond to the request, the top-level `amount` reflects the total amount approved or declined, the `approved` field is updated, and `pending_request` is set to null.
+ 
+-### Testing webhooks locally
++### Test webhooks locally 
+ 
+ To test webhooks locally, you can use [Stripe CLI](https://docs.stripe.com/cli.md). After you install it, you can forward events to your server:
+ 
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
+ ```bash
+-stripe listen --forward-to localhost:4242/webhook
++stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ Ready! Your webhook signing secret is '{{WEBHOOK_SIGNING_SECRET}}' (^C to quit)
+ ```
+ 

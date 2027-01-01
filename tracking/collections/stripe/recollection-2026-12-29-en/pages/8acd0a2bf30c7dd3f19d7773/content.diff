@@ -1,0 +1,98 @@
+--- raw/stripe-connect-instant-payouts-2026-11-07.md
++++ raw/stripe-connect-instant-payouts-2026-12-29.md
+@@ -43,6 +43,8 @@
+ 
+ ### External Account Eligibility
+ 
++> We recommend using the [External Bank Accounts](https://docs.stripe.com/api/external_account_bank_accounts/object.md) API and [External Account Cards](https://docs.stripe.com/api/external_account_cards/object.md) API to manage payout accounts for both Accounts v1 and Accounts v2. If your integration uses the Accounts v1 API to manage the [external_account](https://docs.stripe.com/api/accounts/object.md#account_object-external_accounts) property, you don’t need to update it.
++
+ To receive Instant Payouts, a connected account must have an eligible external account. An external account in the context of Stripe Connect refers to a bank account or debit card associated with a connected account, and eligibility varies by country.
+ 
+ If you’re responsible for [connected accounts that might not be able to refund negative balances](https://docs.stripe.com/connect/risk-management.md#identify-negative-balance-responsibility), enable Stripe-hosted onboarding and dashboard interfaces to collect debit card details. To enable this, go to your [External Account settings](https://dashboard.stripe.com/settings/connect/payouts/external_accounts), and under **Allow debit cards?**, select **Yes**.
+@@ -64,9 +66,9 @@
+ External accounts that include `instant` in the `available_payout_methods` array can receive Instant Payouts. The response returns the account’s 10 most recently active external accounts, and you can paginate through the results if you need to review more than the default display of 10.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/external_accounts \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/external_accounts \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ```json
+@@ -91,10 +93,10 @@
+ If a connected account doesn’t have an external account that’s eligible for Instant Payouts, you can prompt them to provide one and add it using the [External Accounts API](https://docs.stripe.com/api/external_account_bank_accounts/create.md).
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "external_account={{BANKACCOUNTTOKEN_ID}}"
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "external_account={{BANK_ACCOUNT_TOKEN_ID}}"
+ ```
+ 
+ > For information on how to manage which of your connected accounts are eligible for Instant Payouts, see the section on [Managing Risk and Eligibility](https://docs.stripe.com/connect/instant-payouts.md#manage-risk-and-eligibility) below.
+@@ -152,7 +154,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/balance \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "expand[]=instant_available.net_available"
+ ```
+ 
+@@ -175,7 +177,7 @@
+       "net_available": [
+         {
+           "amount": 490,
+-          "destination": "ba_abc123",
++          "destination": "{{BANK_ACCOUNT_ID}}",
+           "source_types": {
+             "card": 490
+           }
+@@ -204,11 +206,11 @@
+ ```curl
+ curl https://api.stripe.com/v1/payouts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=490 \
+   -d currency=usd \
+   -d method=instant \
+-  -d "destination={{BANKACCOUNTTOKEN_ID}}"
++  -d "destination={{BANK_ACCOUNT_TOKEN_ID}}"
+ ```
+ 
+ > Instant payouts to ineligible external accounts will fail, so [confirm eligibility](https://docs.stripe.com/connect/instant-payouts.md#external-account-eligibility) before surfacing the capability to your connected accounts.
+@@ -216,7 +218,7 @@
+ 1. View your [application fee](https://docs.stripe.com/api/application_fees/retrieve.md) that was created by the payout.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/application_fees/{{APPLICATIONFEE_ID}} \
++curl https://api.stripe.com/v1/application_fees/{{APPLICATION_FEE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -253,7 +255,7 @@
+ 
+ If you don’t have a Stripe account, you can [register here](https://dashboard.stripe.com/register).
+ 
+-## Marketing Instant Payouts 
++## Market Instant Payouts 
+ 
+ Your marketing of Instant Payouts to Connected Accounts must clearly and conspicuously disclose any fees you intend to apply for Instant Payouts.
+ 
+@@ -261,7 +263,7 @@
+ 
+ ## Pricing
+ 
+-Irrespective of your monetization decisions, Stripe charges marketplaces and platforms a 1% fee for all Instant Payouts. Each Instant Payout transaction has a minimum and maximum amount dependent on the currency. These fees are assessed as part of your overall Connect fees.
++Regardless of your monetization decisions, Stripe charges marketplaces and platforms a [fee for all Instant Payouts](https://stripe.com/connect/pricing). Each Instant Payout transaction has a minimum and maximum amount dependent on the currency. These fees are assessed as part of your overall Connect fees.
+ 
+ | Country | Instant Payout minimum | Instant Payout maximum |
+ | --- | --- | --- |

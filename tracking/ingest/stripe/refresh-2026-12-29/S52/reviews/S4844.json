@@ -1,0 +1,683 @@
+{
+  "source/1/checks.json": {
+    "job": "S4844",
+    "stage": "source",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "result_sha256": "21282069581b89064d5f2b9c77cc6f9f1c73e2dff819375883ecef9eab143243",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4844",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-moving-money-received-debits.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/received-debits",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29.md",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "ff6d828d5d5c91d5733e1123decb88687f5d8f4044377a91100b51c8e68c61d1",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4844",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Received debits for Treasury for platforms v2\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Received debits\n\nPlatforms can control external ACH pulls from US storage financial accounts, manage spending mandates and monitor third-party debits on connected accounts. Stripe’s December 29, 2026 guide uses `2026-12-16.preview` examples and distinguishes ACH, Bacs and SEPA authorization, cancellation and dispute rules.\n\n- Request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete Stripe’s requirements. Request US ACH access separately and contact support for UK Bacs or Eurozone-only SEPA access (L14–L27).\n- US ACH settings are in public preview on `storage` accounts and appear only when the account has requested USD. After eligibility checks, disabling ACH blocks even mandated debits. ACH defaults to enabled with optional mandates. Before requiring mandates, create one per expected originator using its exact 10-character alphanumeric Company ID, including leading zeros, and the financial address. Only one active mandate per pair is allowed. A matching mandate’s limit overrides the account limit in either direction. Otherwise the account limit applies, then the 50,000 USD default. Configured limits accept integer cents up to 500,000 USD per debit (L29–L92).\n- Only ACH mandates can be created or updated through the API. Canceling one takes effect immediately but leaves optional unmatched pulls possible. In private preview Stripe creates Bacs mandates on UK authorization and SEPA mandates on first collection. Cancellation blocks future pulls and rejects only still-cancelable associated debits. Individual scheduled pulls cannot be canceled separately. Wait for `spending_mandate.canceled` after Bacs scheme confirmation or Stripe’s SEPA completion. Canceled mandates cannot be reactivated. For Bacs, loss or removal of a required capability triggers automatic cancellation only if still inactive after 30 days, or five minutes in a sandbox (L86–L92, L119–L156, L171–L189, L371).\n\nOn November 7, 2026, `2026-10-28.preview` examples used `ReceivedDebitMandate` and `Stripe-Account` for GB mandates. The guide described one day before scheduling, cancellation while scheduled and a `DebitDispute` window in `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L194–L210). On December 29, 2026, `2026-12-16.preview` examples use `SpendingMandate` and `Stripe-Context`. The guide adds US ACH controls and SEPA, limits rejection to still-cancelable Bacs or SEPA debits without repeating the one-day assurance, and gives network-specific `Dispute` rules. Bacs GBP initiation still requires support, with legacy `DebitDispute` tracking now explicit (L14–L33, L86–L100, L146–L189, L279–L329).\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29|Received debits, December 29]] · December 29, 2026 L55–L84 for ACH precedence and failure reasons, L121–L156 for mandate updates and scheme creation, L204–L270 for bank credentials and `spending_mandate` filtering, L279–L359 for dispute deadlines and credits, L361–L401 for sandbox simulations and L403–L429 for signature verification and event outcomes.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms v2 guide described how platforms could manage third-party debit authorizations for connected accounts, monitor funds pulled from financial accounts, dispute received debits and simulate them in a sandbox. Its API examples used `2026-10-28.preview` (L7–L24, L26–L43, L130–L142, L194–L210, L235–L256).\n\n## Key takeaways and detail locators\n\n- The guide covered Issuing card spending, ACH and direct debit pulls into external accounts, and top-ups from a platform’s financial account into its own Stripe payments balance. ACH was US-only with access by request. UK direct debit access required contacting support (L9–L20).\n- For ACH or Bacs direct debits, platforms had to request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete any requirements Stripe returned (L22–L24).\n- Mandate management was scoped to GB. After a third party established authorization, Stripe created a `ReceivedDebitMandate` and sent a creation event. Platforms could use the event’s mandate ID to review the originator. Mandate calls on behalf of a connected account required its ID in `Stripe-Account` (L26–L43, L77–L97).\n- The guide allowed one day after the third party initiated a debit to cancel the mandate before scheduling. It also said the owner could end authorization at any time and that cancellation while a debit was still `scheduled` prevented completion. A scheduled debit could not be canceled or declined individually. Further debits required new authorization. Cancellation moved through `pending_cancellation` to `canceled`, confirmed by webhook (L43, L67–L84).\n- Subsequent authorized debits automatically entered `scheduled`. `settles_at` indicated expected arrival, after which the debit could succeed or fail. The webhook table also described returns after success and scoped `received_debit.pending` and `received_debit.canceled` to Issuing card spending (L67, L268–L285).\n- Monitoring covered GB and the US. Platforms could retrieve debits by ID and filter lists by creation date. UK users could also filter by `received_debit_mandate`. Debit, dispute and sandbox helper examples used `Stripe-Context` (L130–L142, L183–L191, L200–L232, L243–L247).\n- To initiate an eligible dispute, the guide directed platforms to create a `DebitDispute` within the window given by `dispute_details.dispute_window_closes_at`. Bacs GBP direct debit disputes required contacting support because the Debit Disputes API did not support them (L194–L210).\n- Third parties initiated real direct debits against financial addresses, so platforms could not create them through the API in live mode. The sandbox helper’s `accepted` response confirmed simulation acceptance. Insufficient funds could trigger a test failure. For simulated Bacs GBP debits, the helper also created a mandate and the guide described approximately five minutes in `scheduled` before success (L235–L265).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29|December 29, 2026 · Received debits]]\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-11-07|treasury/connect/moving-money/received-debits · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Stripe checks active capabilities and financial-account eligibility first, then ACH enablement, mandate requirements, and the applicable transaction limit.",
+        "location": "L63"
+      },
+      {
+        "text": "Bacs and SEPA mandates originate from the scheme.",
+        "location": "L88"
+      },
+      {
+        "text": "Each dispute covers the debit’s full amount, and you can create only one dispute for a debit.",
+        "location": "L281"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4844-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-received-debits#December 29, 2026 · Received debits|Received debits]] — December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29.md",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4844",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The chapter, three verbatim quotes, dated locators and reciprocal route agree with the supplied captures. The first answer preserves the ACH dispute exceptions. The standalone comparison overstates ACH deadlines. December L295–L297 explicitly allows live CCD and CTX late claims without a deadline. The local checks reported no findings.",
+    "required_changes": [
+      "In the second answer, qualify the ACH deadline statement. December documents SEC-specific ACH timing, including no deadline for live CCD or CTX late claims. Sandboxes require filing before the early-return cutoff. Retain the separate SEPA deadline and the existing December citation."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4844-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:01:36+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6961d031b95004eb18cbc864dd076e0c70a5bfbe0657d7dae0737ca7d42d7b5e",
+    "deadline": 165,
+    "bytes": 73941,
+    "thread_sha256": "57f09f9192e3a708bc96f15183202af6a657b7a07d614934357e5a3018ee671d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26562,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 295,
+      "reasoning_output_tokens": 96
+    },
+    "end": "2026-12-29T13:01:58+00:00",
+    "elapsed": 21.40041254204698,
+    "answer": "f1aef59ef2857a1df650aff6a93c5ee2991680c26df74e8503c97e897fa31c11"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:01:36+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6961d031b95004eb18cbc864dd076e0c70a5bfbe0657d7dae0737ca7d42d7b5e",
+    "deadline": 165,
+    "bytes": 73941,
+    "thread_sha256": "57f09f9192e3a708bc96f15183202af6a657b7a07d614934357e5a3018ee671d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26562,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 295,
+      "reasoning_output_tokens": 96
+    },
+    "end": "2026-12-29T13:01:58+00:00",
+    "elapsed": 21.40041254204698,
+    "answer": "f1aef59ef2857a1df650aff6a93c5ee2991680c26df74e8503c97e897fa31c11"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 63,
+        "text": "Stripe checks active capabilities and financial-account eligibility first, then ACH enablement, mandate requirements, and the applicable transaction limit."
+      },
+      {
+        "line": 88,
+        "text": "Bacs and SEPA mandates originate from the scheme."
+      },
+      {
+        "line": 281,
+        "text": "Each dispute covers the debit’s full amount, and you can create only one dispute for a debit."
+      }
+    ],
+    "summary": "Platforms can control external ACH pulls from US storage financial accounts, manage spending mandates and monitor third-party debits on connected accounts. Stripe’s December 29, 2026 guide uses `2026-12-16.preview` examples and distinguishes ACH, Bacs and SEPA authorization, cancellation and dispute rules.",
+    "details": "- Request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete Stripe’s requirements. Request US ACH access separately and contact support for UK Bacs or Eurozone-only SEPA access (L14–L27).\n- US ACH settings are in public preview on `storage` accounts and appear only when the account has requested USD. After eligibility checks, disabling ACH blocks even mandated debits. ACH defaults to enabled with optional mandates. Before requiring mandates, create one per expected originator using its exact 10-character alphanumeric Company ID, including leading zeros, and the financial address. Only one active mandate per pair is allowed. A matching mandate’s limit overrides the account limit in either direction. Otherwise the account limit applies, then the 50,000 USD default. Configured limits accept integer cents up to 500,000 USD per debit (L29–L92).\n- Only ACH mandates can be created or updated through the API. Canceling one takes effect immediately but leaves optional unmatched pulls possible. In private preview Stripe creates Bacs mandates on UK authorization and SEPA mandates on first collection. Cancellation blocks future pulls and rejects only still-cancelable associated debits. Individual scheduled pulls cannot be canceled separately. Wait for `spending_mandate.canceled` after Bacs scheme confirmation or Stripe’s SEPA completion. Canceled mandates cannot be reactivated. For Bacs, loss or removal of a required capability triggers automatic cancellation only if still inactive after 30 days, or five minutes in a sandbox (L86–L92, L119–L156, L171–L189, L371).",
+    "change": "On November 7, 2026, `2026-10-28.preview` examples used `ReceivedDebitMandate` and `Stripe-Account` for GB mandates. The guide described one day before scheduling, cancellation while scheduled and a `DebitDispute` window in `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L194–L210). On December 29, 2026, `2026-12-16.preview` examples use `SpendingMandate` and `Stripe-Context`. The guide adds US ACH controls and SEPA, limits rejection to still-cancelable Bacs or SEPA debits without repeating the one-day assurance, and gives network-specific `Dispute` rules. Bacs GBP initiation still requires support, with legacy `DebitDispute` tracking now explicit (L14–L33, L86–L100, L146–L189, L279–L329).",
+    "locator": "December 29, 2026 L55–L84 for ACH precedence and failure reasons, L121–L156 for mandate updates and scheme creation, L204–L270 for bank credentials and `spending_mandate` filtering, L279–L359 for dispute deadlines and credits, L361–L401 for sandbox simulations and L403–L429 for signature verification and event outcomes.",
+    "caption": "December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 guide to control third-party pulls from connected accounts, monitor `ReceivedDebit` outcomes and challenge successful debits. Its `2026-12-16.preview` examples require distinguishing US ACH access by request from UK Bacs and Eurozone SEPA access through support. Request `money_manager.capabilities.received_debits.bank_accounts` and meet Stripe’s requirements (L14–L39). US ACH public preview defaults to enabled with optional mandates on `storage` accounts. Requiring mandates rejects unmatched pulls, while disabling ACH blocks all external ACH pulls. Match the 10-character alphanumeric Company ID and financial address. A configured mandate limit takes precedence over the account limit, then the 50,000 USD default applies. Set limits in integer cents up to 500,000 USD per debit (L29–L92). For private-preview Bacs and SEPA, cancel the mandate to stop future pulls and reject still-cancelable debits. `pending_cancellation` precedes confirmation by `spending_mandate.canceled` (L146–L156, L171–L189). File only one full-amount `Dispute` per successful debit. ACH requires an explanation and one of six reasons. The deadline is 9:45 pm ET on the last US business day on or before calendar day 60 after success for PPD, TEL, WEB or POS, and on the first US business day after success for CIE or IAT. For CCD or CTX, file before that first-business-day cutoff in sandboxes. Live mode also allows slower late claims without a deadline. SEPA accepts only `other` without an explanation through 22:00 UTC on day 56 after collection. Afterward contact support for unauthorized debits up to 13 months after collection. Bacs GBP disputes require support (L279–L313). Verify webhook signatures. `dispute.won` follows the posted credit and `DisputeAdjustment` (L403–L429).",
+      "On November 7, 2026, Stripe’s `2026-10-28.preview` guide covered GB `ReceivedDebitMandate` calls with `Stripe-Account`, a one-day pre-scheduling cancellation window, a UK `received_debit_mandate` filter and `DebitDispute` creation within `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L183–L210). On December 29, 2026, `2026-12-16.preview` examples show `SpendingMandate` calls with `Stripe-Context`. The guide adds public-preview US ACH controls and private-preview Bacs and SEPA mandate receipt, uses the `spending_mandate` filter and limits cancellation protection to still-cancelable associated debits without restating the one-day window (L29–L39, L86–L100, L146–L189, L268–L276). ACH and SEPA now have explicit deadlines and submission rules for a single full-amount `Dispute` after success. Bacs GBP still requires support, with legacy `DebitDispute` tracking specified in December (November L194–L210, December L279–L313, L427–L429). Both captures require the connected-account bank debit capability for ACH and Bacs, prohibit API creation of live third-party direct debits and describe sandbox `accepted` as simulation acceptance (November L22–L24, L235–L265, December L25–L27, L361–L401)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:00:53+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9712332d8b5e7da4fdb03881bb561fee770a930a0db88203a9f6f13c9b0cfaee",
+    "deadline": 165,
+    "bytes": 64922,
+    "thread_sha256": "21232d61e682f5fd866c92932c52331e5689673b816733017975f0587382dba9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24274,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1563,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:01:36+00:00",
+    "elapsed": 43.225403791991994,
+    "answer": "db36677b534c523bdfcbbecdbe9ba13bd1af7762f7030a4c30b9c3eae1c99c11"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:00:53+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9712332d8b5e7da4fdb03881bb561fee770a930a0db88203a9f6f13c9b0cfaee",
+    "deadline": 165,
+    "bytes": 64922,
+    "thread_sha256": "21232d61e682f5fd866c92932c52331e5689673b816733017975f0587382dba9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24274,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1563,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:01:36+00:00",
+    "elapsed": 43.225403791991994,
+    "answer": "db36677b534c523bdfcbbecdbe9ba13bd1af7762f7030a4c30b9c3eae1c99c11"
+  },
+  "source/2/checks.json": {
+    "job": "S4844",
+    "stage": "source",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "result_sha256": "b94e7eba60e7ef4da81867c8b22f51eb0fd6fa8fb6d4bb31e37d58c83f3c2cb7",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4844",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-moving-money-received-debits.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/received-debits",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29.md",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "ff6d828d5d5c91d5733e1123decb88687f5d8f4044377a91100b51c8e68c61d1",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4844",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Received debits for Treasury for platforms v2\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Received debits\n\nPlatforms can control external ACH pulls from US storage financial accounts, manage spending mandates and monitor third-party debits on connected accounts. Stripe’s December 29, 2026 guide uses `2026-12-16.preview` examples and distinguishes ACH, Bacs and SEPA authorization, cancellation and dispute rules.\n\n- Request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete Stripe’s requirements. Request US ACH access separately and contact support for UK Bacs or Eurozone-only SEPA access (L14–L27).\n- US ACH settings are in public preview on `storage` accounts and appear only when the account has requested USD. After eligibility checks, disabling ACH blocks even mandated debits. ACH defaults to enabled with optional mandates. Before requiring mandates, create one per expected originator using its exact 10-character alphanumeric Company ID, including leading zeros, and the financial address. Only one active mandate per pair is allowed. A matching mandate’s configured limit overrides the account limit in either direction. Otherwise the account limit applies, then the 50,000 USD default. Configured limits accept integer cents up to 500,000 USD per debit (L29–L92).\n- Only ACH mandates can be created or updated through the API. Canceling one takes effect immediately but leaves optional unmatched pulls possible. In private preview Stripe creates Bacs mandates on UK authorization and SEPA mandates on first collection. Cancellation blocks future pulls and rejects only still-cancelable associated debits. Individual scheduled pulls cannot be canceled separately. Wait for `spending_mandate.canceled` after Bacs scheme confirmation or Stripe’s SEPA completion. Canceled mandates cannot be reactivated. For Bacs, loss or removal of a required capability triggers automatic cancellation only if still inactive after 30 days, or five minutes in a sandbox (L86–L92, L119–L156, L171–L189, L371).\n\nOn November 7, 2026, `2026-10-28.preview` examples used `ReceivedDebitMandate` and `Stripe-Account` for GB mandates. The guide described one day before scheduling, cancellation while scheduled and a `DebitDispute` window in `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L194–L210). On December 29, 2026, `2026-12-16.preview` examples use `SpendingMandate` and `Stripe-Context`. The guide adds US ACH controls and SEPA, limits rejection to still-cancelable Bacs or SEPA debits without repeating the one-day assurance, and gives network-specific `Dispute` rules. Bacs GBP initiation still requires support, with legacy `DebitDispute` tracking now explicit (L14–L33, L86–L100, L146–L100, L171–L189, L279–L329).\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29|Received debits, December 29]] · December 29, 2026 L55–L84 for ACH precedence and failure reasons, L121–L156 for mandate updates and scheme creation, L204–L270 for bank credentials and `spending_mandate` filtering, L279–L359 for dispute deadlines and credits, L361–L401 for sandbox simulations and L403–L429 for signature verification and event outcomes.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms v2 guide described how platforms could manage third-party debit authorizations for connected accounts, monitor funds pulled from financial accounts, dispute received debits and simulate them in a sandbox. Its API examples used `2026-10-28.preview` (L7–L24, L26–L43, L130–L142, L194–L210, L235–L256).\n\n## Key takeaways and detail locators\n\n- The guide covered Issuing card spending, ACH and direct debit pulls into external accounts, and top-ups from a platform’s financial account into its own Stripe payments balance. ACH was US-only with access by request. UK direct debit access required contacting support (L9–L20).\n- For ACH or Bacs direct debits, platforms had to request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete any requirements Stripe returned (L22–L24).\n- Mandate management was scoped to GB. After a third party established authorization, Stripe created a `ReceivedDebitMandate` and sent a creation event. Platforms could use the event’s mandate ID to review the originator. Mandate calls on behalf of a connected account required its ID in `Stripe-Account` (L26–L43, L77–L97).\n- The guide allowed one day after the third party initiated a debit to cancel the mandate before scheduling. It also said the owner could end authorization at any time and that cancellation while a debit was still `scheduled` prevented completion. A scheduled debit could not be canceled or declined individually. Further debits required new authorization. Cancellation moved through `pending_cancellation` to `canceled`, confirmed by webhook (L43, L67–L84).\n- Subsequent authorized debits automatically entered `scheduled`. `settles_at` indicated expected arrival, after which the debit could succeed or fail. The webhook table also described returns after success and scoped `received_debit.pending` and `received_debit.canceled` to Issuing card spending (L67, L268–L285).\n- Monitoring covered GB and the US. Platforms could retrieve debits by ID and filter lists by creation date. UK users could also filter by `received_debit_mandate`. Debit, dispute and sandbox helper examples used `Stripe-Context` (L130–L142, L183–L191, L200–L232, L243–L247).\n- To initiate an eligible dispute, the guide directed platforms to create a `DebitDispute` within the window given by `dispute_details.dispute_window_closes_at`. Bacs GBP direct debit disputes required contacting support because the Debit Disputes API did not support them (L194–L210).\n- Third parties initiated real direct debits against financial addresses, so platforms could not create them through the API in live mode. The sandbox helper’s `accepted` response confirmed simulation acceptance. Insufficient funds could trigger a test failure. For simulated Bacs GBP debits, the helper also created a mandate and the guide described approximately five minutes in `scheduled` before success (L235–L265).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29|December 29, 2026 · Received debits]]\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-11-07|treasury/connect/moving-money/received-debits · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Stripe checks active capabilities and financial-account eligibility first, then ACH enablement, mandate requirements, and the applicable transaction limit.",
+        "location": "L63"
+      },
+      {
+        "text": "Bacs and SEPA mandates originate from the scheme.",
+        "location": "L88"
+      },
+      {
+        "text": "Each dispute covers the debit’s full amount, and you can create only one dispute for a debit.",
+        "location": "L281"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4844-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-received-debits#December 29, 2026 · Received debits|Received debits]] — December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29.md",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4844",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The dated comparison contains a reversed evidence range that the local checks missed. Both captures otherwise support the documented changes and retained guidance. The three quotes match their locations, and the reciprocal link accurately identifies the current chapter.",
+    "required_changes": [
+      "Replace the invalid December locator L146–L100 in the source comparison with L146–L166, which covers Bacs and SEPA mandate receipt and the SpendingMandate retrieval example using Stripe-Context.",
+      "In the first standalone answer, limit the instruction to file one full-amount Dispute per successful debit to ACH and SEPA. December L281–L283 explicitly excludes Bacs GBP from the Disputes API and directs readers to support for initiation."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4844-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:02:46+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "df74420d061c616e49f510a8d408f7ad7c600f7d3bf7acc2edf9274421ccd1c7",
+    "deadline": 165,
+    "bytes": 74346,
+    "thread_sha256": "70ec2f07fd6d655e79d7e55bdb87ffe3fa7f0a351e2c8b02b29f8c14e1fcdea8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26667,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 275,
+      "reasoning_output_tokens": 55
+    },
+    "end": "2026-12-29T13:03:01+00:00",
+    "elapsed": 15.607052249833941,
+    "answer": "c93efd1d86beb6b55d5ef7c6641a62d5a04824079d91256d6f47228027b3494d"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:02:46+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "df74420d061c616e49f510a8d408f7ad7c600f7d3bf7acc2edf9274421ccd1c7",
+    "deadline": 165,
+    "bytes": 74346,
+    "thread_sha256": "70ec2f07fd6d655e79d7e55bdb87ffe3fa7f0a351e2c8b02b29f8c14e1fcdea8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26667,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 275,
+      "reasoning_output_tokens": 55
+    },
+    "end": "2026-12-29T13:03:01+00:00",
+    "elapsed": 15.607052249833941,
+    "answer": "c93efd1d86beb6b55d5ef7c6641a62d5a04824079d91256d6f47228027b3494d"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 63,
+        "text": "Stripe checks active capabilities and financial-account eligibility first, then ACH enablement, mandate requirements, and the applicable transaction limit."
+      },
+      {
+        "line": 88,
+        "text": "Bacs and SEPA mandates originate from the scheme."
+      },
+      {
+        "line": 281,
+        "text": "Each dispute covers the debit’s full amount, and you can create only one dispute for a debit."
+      }
+    ],
+    "summary": "Platforms can control external ACH pulls from US storage financial accounts, manage spending mandates and monitor third-party debits on connected accounts. Stripe’s December 29, 2026 guide uses `2026-12-16.preview` examples and distinguishes ACH, Bacs and SEPA authorization, cancellation and dispute rules.",
+    "details": "- Request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete Stripe’s requirements. Request US ACH access separately and contact support for UK Bacs or Eurozone-only SEPA access (L14–L27).\n- US ACH settings are in public preview on `storage` accounts and appear only when the account has requested USD. After eligibility checks, disabling ACH blocks even mandated debits. ACH defaults to enabled with optional mandates. Before requiring mandates, create one per expected originator using its exact 10-character alphanumeric Company ID, including leading zeros, and the financial address. Only one active mandate per pair is allowed. A matching mandate’s configured limit overrides the account limit in either direction. Otherwise the account limit applies, then the 50,000 USD default. Configured limits accept integer cents up to 500,000 USD per debit (L29–L92).\n- Only ACH mandates can be created or updated through the API. Canceling one takes effect immediately but leaves optional unmatched pulls possible. In private preview Stripe creates Bacs mandates on UK authorization and SEPA mandates on first collection. Cancellation blocks future pulls and rejects only still-cancelable associated debits. Individual scheduled pulls cannot be canceled separately. Wait for `spending_mandate.canceled` after Bacs scheme confirmation or Stripe’s SEPA completion. Canceled mandates cannot be reactivated. For Bacs, loss or removal of a required capability triggers automatic cancellation only if still inactive after 30 days, or five minutes in a sandbox (L86–L92, L119–L156, L171–L189, L371).",
+    "change": "On November 7, 2026, `2026-10-28.preview` examples used `ReceivedDebitMandate` and `Stripe-Account` for GB mandates. The guide described one day before scheduling, cancellation while scheduled and a `DebitDispute` window in `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L194–L210). On December 29, 2026, `2026-12-16.preview` examples use `SpendingMandate` and `Stripe-Context`. The guide adds US ACH controls and SEPA, limits rejection to still-cancelable Bacs or SEPA debits without repeating the one-day assurance, and gives network-specific `Dispute` rules. Bacs GBP initiation still requires support, with legacy `DebitDispute` tracking now explicit (L14–L33, L86–L100, L146–L100, L171–L189, L279–L329).",
+    "locator": "December 29, 2026 L55–L84 for ACH precedence and failure reasons, L121–L156 for mandate updates and scheme creation, L204–L270 for bank credentials and `spending_mandate` filtering, L279–L359 for dispute deadlines and credits, L361–L401 for sandbox simulations and L403–L429 for signature verification and event outcomes.",
+    "caption": "December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 guide to control third-party pulls from connected accounts, monitor `ReceivedDebit` outcomes and challenge successful debits. The guide uses `2026-12-16.preview` examples. Request US ACH access and contact support for UK Bacs or Eurozone-only SEPA access. Request `money_manager.capabilities.received_debits.bank_accounts` and meet Stripe’s requirements (L14–L39). US ACH public preview defaults to enabled with optional mandates on `storage` accounts. Requiring mandates rejects unmatched pulls, while disabling ACH blocks all external ACH pulls. Match the 10-character alphanumeric Company ID and financial address. A configured mandate limit takes precedence over the account limit, then the 50,000 USD default applies. Set limits in integer cents up to 500,000 USD per debit (L29–L92). For private-preview Bacs and SEPA, cancel the mandate to stop future pulls and reject still-cancelable debits. `pending_cancellation` precedes confirmation by `spending_mandate.canceled` (L146–L156, L171–L189). File only one full-amount `Dispute` per successful debit. ACH requires an explanation and one of six reasons. The deadline is 9:45 pm ET on the last US business day on or before calendar day 60 after success for PPD, TEL, WEB or POS, and on the first US business day after success for CIE or IAT. For CCD or CTX, file before that first-business-day cutoff in sandboxes. Live mode also allows slower late claims without a deadline. SEPA accepts only `other` without an explanation through 22:00 UTC on day 56 after collection. Afterward contact support for unauthorized debits up to 13 months after collection. Bacs GBP disputes require support (L279–L313). Verify webhook signatures. `dispute.won` follows the posted credit and `DisputeAdjustment` (L403–L429).",
+      "On November 7, 2026, Stripe’s `2026-10-28.preview` examples showed GB `ReceivedDebitMandate` calls with `Stripe-Account`. The guide described a one-day pre-scheduling cancellation window, a UK `received_debit_mandate` filter and `DebitDispute` creation within `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L183–L210). On December 29, 2026, `2026-12-16.preview` examples show `SpendingMandate` calls with `Stripe-Context`. The guide adds public-preview US ACH controls and private-preview Bacs and SEPA mandate receipt, uses the `spending_mandate` filter and limits cancellation protection to still-cancelable associated debits without restating the one-day window (L29–L39, L86–L100, L146–L189, L268–L276). December documents one full-amount `Dispute` per successful ACH or SEPA debit. ACH timing depends on the SEC code. For CCD or CTX, live late claims have no deadline but take longer to resolve. Sandboxes require filing before the early-return cutoff of 9:45 pm ET on the first US business day after success. SEPA’s API deadline is 22:00 UTC on day 56 after collection. Afterward, contact support for unauthorized debits up to 13 months after collection (December L279–L313). Bacs GBP still requires support, with legacy `DebitDispute` tracking specified in December (November L194–L210, December L279–L313, L427–L429). Both captures require the connected-account bank debit capability for ACH and Bacs, prohibit API creation of live third-party direct debits and describe sandbox `accepted` as simulation acceptance (November L22–L24, L235–L265, December L25–L27, L361–L401)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:01:58+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "96d6455757f9d2a8770270c9520aaf158a11dfb4fd8ba7271bafe900b59475fd",
+    "deadline": 165,
+    "bytes": 72782,
+    "thread_sha256": "89fe634e6fdd7dab75a58ba64065ce5d865159b8acf7e3b4bef3036fc4e191c1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26099,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1662,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:46+00:00",
+    "elapsed": 48.34407004201785,
+    "answer": "77326cfc2c48949872c54577d0730a32e0c89a32ef238d10d57ed6870514b015"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:01:58+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "96d6455757f9d2a8770270c9520aaf158a11dfb4fd8ba7271bafe900b59475fd",
+    "deadline": 165,
+    "bytes": 72782,
+    "thread_sha256": "89fe634e6fdd7dab75a58ba64065ce5d865159b8acf7e3b4bef3036fc4e191c1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26099,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1662,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:46+00:00",
+    "elapsed": 48.34407004201785,
+    "answer": "77326cfc2c48949872c54577d0730a32e0c89a32ef238d10d57ed6870514b015"
+  },
+  "source/3/checks.json": {
+    "job": "S4844",
+    "stage": "source",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "result_sha256": "de06a63ea482408c5f827b62a7954102074ad83dd24fc0ce651bc2ff48ecd77a",
+    "findings": []
+  },
+  "source/3/input.json": {
+    "job_id": "S4844",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-moving-money-received-debits.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/received-debits",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29.md",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "ff6d828d5d5c91d5733e1123decb88687f5d8f4044377a91100b51c8e68c61d1",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/3/receipt.json": {
+    "job_id": "S4844",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Stripe — Received debits for Treasury for platforms v2\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Received debits\n\nPlatforms can control external ACH pulls from US storage financial accounts, manage spending mandates and monitor third-party debits on connected accounts. Stripe’s December 29, 2026 guide uses `2026-12-16.preview` examples and distinguishes ACH, Bacs and SEPA authorization, cancellation and dispute rules.\n\n- Request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete Stripe’s requirements. Request US ACH access separately and contact support for UK Bacs or Eurozone-only SEPA access (L14–L27).\n- US ACH settings are in public preview on `storage` accounts and appear only when the account has requested USD. After eligibility checks, disabling ACH blocks even mandated debits. ACH defaults to enabled with optional mandates. Before requiring mandates, create one per expected originator using its exact 10-character alphanumeric Company ID, including leading zeros, and the financial address. Only one active mandate per pair is allowed. A matching mandate’s configured limit overrides the account limit in either direction. Otherwise the account limit applies, then the 50,000 USD default. Configured limits accept integer cents up to 500,000 USD per debit (L29–L92).\n- Only ACH mandates can be created or updated through the API. Canceling one takes effect immediately but leaves optional unmatched pulls possible. In private preview Stripe creates Bacs mandates on UK authorization and SEPA mandates on first collection. Cancellation blocks future pulls and rejects only still-cancelable associated debits. Individual scheduled pulls cannot be canceled separately. Wait for `spending_mandate.canceled` after Bacs scheme confirmation or Stripe’s SEPA completion. Canceled mandates cannot be reactivated. For Bacs, loss or removal of a required capability triggers automatic cancellation only if still inactive after 30 days, or five minutes in a sandbox (L86–L92, L119–L156, L171–L189, L371).\n\nOn November 7, 2026, `2026-10-28.preview` examples used `ReceivedDebitMandate` and `Stripe-Account` for GB mandates. The guide described one day before scheduling, cancellation while scheduled and a `DebitDispute` window in `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L194–L210). On December 29, 2026, `2026-12-16.preview` examples use `SpendingMandate` and `Stripe-Context`. The guide adds US ACH controls and SEPA, limits rejection to still-cancelable Bacs or SEPA debits without repeating the one-day assurance, and gives network-specific `Dispute` rules. Bacs GBP initiation still requires support, with legacy `DebitDispute` tracking now explicit (L14–L33, L86–L100, L146–L166, L171–L189, L279–L329).\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29|Received debits, December 29]] · December 29, 2026 L55–L84 for ACH precedence and failure reasons, L121–L156 for mandate updates and scheme creation, L204–L270 for bank credentials and `spending_mandate` filtering, L279–L359 for dispute deadlines and credits, L361–L401 for sandbox simulations and L403–L429 for signature verification and event outcomes.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms v2 guide described how platforms could manage third-party debit authorizations for connected accounts, monitor funds pulled from financial accounts, dispute received debits and simulate them in a sandbox. Its API examples used `2026-10-28.preview` (L7–L24, L26–L43, L130–L142, L194–L210, L235–L256).\n\n## Key takeaways and detail locators\n\n- The guide covered Issuing card spending, ACH and direct debit pulls into external accounts, and top-ups from a platform’s financial account into its own Stripe payments balance. ACH was US-only with access by request. UK direct debit access required contacting support (L9–L20).\n- For ACH or Bacs direct debits, platforms had to request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete any requirements Stripe returned (L22–L24).\n- Mandate management was scoped to GB. After a third party established authorization, Stripe created a `ReceivedDebitMandate` and sent a creation event. Platforms could use the event’s mandate ID to review the originator. Mandate calls on behalf of a connected account required its ID in `Stripe-Account` (L26–L43, L77–L97).\n- The guide allowed one day after the third party initiated a debit to cancel the mandate before scheduling. It also said the owner could end authorization at any time and that cancellation while a debit was still `scheduled` prevented completion. A scheduled debit could not be canceled or declined individually. Further debits required new authorization. Cancellation moved through `pending_cancellation` to `canceled`, confirmed by webhook (L43, L67–L84).\n- Subsequent authorized debits automatically entered `scheduled`. `settles_at` indicated expected arrival, after which the debit could succeed or fail. The webhook table also described returns after success and scoped `received_debit.pending` and `received_debit.canceled` to Issuing card spending (L67, L268–L285).\n- Monitoring covered GB and the US. Platforms could retrieve debits by ID and filter lists by creation date. UK users could also filter by `received_debit_mandate`. Debit, dispute and sandbox helper examples used `Stripe-Context` (L130–L142, L183–L191, L200–L232, L243–L247).\n- To initiate an eligible dispute, the guide directed platforms to create a `DebitDispute` within the window given by `dispute_details.dispute_window_closes_at`. Bacs GBP direct debit disputes required contacting support because the Debit Disputes API did not support them (L194–L210).\n- Third parties initiated real direct debits against financial addresses, so platforms could not create them through the API in live mode. The sandbox helper’s `accepted` response confirmed simulation acceptance. Insufficient funds could trigger a test failure. For simulated Bacs GBP debits, the helper also created a mandate and the guide described approximately five minutes in `scheduled` before success (L235–L265).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29|December 29, 2026 · Received debits]]\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-11-07|treasury/connect/moving-money/received-debits · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Stripe checks active capabilities and financial-account eligibility first, then ACH enablement, mandate requirements, and the applicable transaction limit.",
+        "location": "L63"
+      },
+      {
+        "text": "Bacs and SEPA mandates originate from the scheme.",
+        "location": "L88"
+      },
+      {
+        "text": "Each dispute covers the debit’s full amount, and you can create only one dispute for a debit.",
+        "location": "L281"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4844-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-received-debits#December 29, 2026 · Received debits|Received debits]] — December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29.md",
+    "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "S4844",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and standalone answers. The current chapter preserves market and preview scope, ACH prerequisites and limit precedence, network-specific mandate cancellation and Bacs dispute handling. The answers correctly distinguish dispute deadlines, sandbox restrictions and completion events. All three quotes match their cited lines. The reciprocal link identifies the correct dated chapter and topic. Local checks reported no findings, and independent review found no material errors or missing restrictions.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4844-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-29T13:03:51+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "953e80cc7ad45b9328023b82986a2e0d739de6391772dde6e88aaf83e5cf2443",
+    "deadline": 165,
+    "bytes": 74427,
+    "thread_sha256": "d9d9f2100e6332f5ad974cc6cddeb82b20cb9045054fff4527af4015c8f6e3eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26677,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 39
+    },
+    "end": "2026-12-29T13:04:08+00:00",
+    "elapsed": 17.05305558303371,
+    "answer": "136c0ba564e20b59465ffed30f9193186644c37d50517f42daddc83c491c1b49"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-29T13:03:51+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "953e80cc7ad45b9328023b82986a2e0d739de6391772dde6e88aaf83e5cf2443",
+    "deadline": 165,
+    "bytes": 74427,
+    "thread_sha256": "d9d9f2100e6332f5ad974cc6cddeb82b20cb9045054fff4527af4015c8f6e3eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26677,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 200,
+      "reasoning_output_tokens": 39
+    },
+    "end": "2026-12-29T13:04:08+00:00",
+    "elapsed": 17.05305558303371,
+    "answer": "136c0ba564e20b59465ffed30f9193186644c37d50517f42daddc83c491c1b49"
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 63,
+        "text": "Stripe checks active capabilities and financial-account eligibility first, then ACH enablement, mandate requirements, and the applicable transaction limit."
+      },
+      {
+        "line": 88,
+        "text": "Bacs and SEPA mandates originate from the scheme."
+      },
+      {
+        "line": 281,
+        "text": "Each dispute covers the debit’s full amount, and you can create only one dispute for a debit."
+      }
+    ],
+    "summary": "Platforms can control external ACH pulls from US storage financial accounts, manage spending mandates and monitor third-party debits on connected accounts. Stripe’s December 29, 2026 guide uses `2026-12-16.preview` examples and distinguishes ACH, Bacs and SEPA authorization, cancellation and dispute rules.",
+    "details": "- Request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete Stripe’s requirements. Request US ACH access separately and contact support for UK Bacs or Eurozone-only SEPA access (L14–L27).\n- US ACH settings are in public preview on `storage` accounts and appear only when the account has requested USD. After eligibility checks, disabling ACH blocks even mandated debits. ACH defaults to enabled with optional mandates. Before requiring mandates, create one per expected originator using its exact 10-character alphanumeric Company ID, including leading zeros, and the financial address. Only one active mandate per pair is allowed. A matching mandate’s configured limit overrides the account limit in either direction. Otherwise the account limit applies, then the 50,000 USD default. Configured limits accept integer cents up to 500,000 USD per debit (L29–L92).\n- Only ACH mandates can be created or updated through the API. Canceling one takes effect immediately but leaves optional unmatched pulls possible. In private preview Stripe creates Bacs mandates on UK authorization and SEPA mandates on first collection. Cancellation blocks future pulls and rejects only still-cancelable associated debits. Individual scheduled pulls cannot be canceled separately. Wait for `spending_mandate.canceled` after Bacs scheme confirmation or Stripe’s SEPA completion. Canceled mandates cannot be reactivated. For Bacs, loss or removal of a required capability triggers automatic cancellation only if still inactive after 30 days, or five minutes in a sandbox (L86–L92, L119–L156, L171–L189, L371).",
+    "change": "On November 7, 2026, `2026-10-28.preview` examples used `ReceivedDebitMandate` and `Stripe-Account` for GB mandates. The guide described one day before scheduling, cancellation while scheduled and a `DebitDispute` window in `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L194–L210). On December 29, 2026, `2026-12-16.preview` examples use `SpendingMandate` and `Stripe-Context`. The guide adds US ACH controls and SEPA, limits rejection to still-cancelable Bacs or SEPA debits without repeating the one-day assurance, and gives network-specific `Dispute` rules. Bacs GBP initiation still requires support, with legacy `DebitDispute` tracking now explicit (L14–L33, L86–L100, L146–L166, L171–L189, L279–L329).",
+    "locator": "December 29, 2026 L55–L84 for ACH precedence and failure reasons, L121–L156 for mandate updates and scheme creation, L204–L270 for bank credentials and `spending_mandate` filtering, L279–L359 for dispute deadlines and credits, L361–L401 for sandbox simulations and L403–L429 for signature verification and event outcomes.",
+    "caption": "December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 guide to control third-party pulls from connected accounts, monitor `ReceivedDebit` outcomes and challenge successful debits. The guide uses `2026-12-16.preview` examples. Request US ACH access and contact support for UK Bacs or Eurozone-only SEPA access. Request `money_manager.capabilities.received_debits.bank_accounts` and meet Stripe’s requirements (L14–L39). US ACH public preview defaults to enabled with optional mandates on `storage` accounts. Requiring mandates rejects unmatched pulls, while disabling ACH blocks all external ACH pulls. Match the 10-character alphanumeric Company ID and financial address. A configured mandate limit takes precedence over the account limit, then the 50,000 USD default applies. Set limits in integer cents up to 500,000 USD per debit (L29–L92). For private-preview Bacs and SEPA, cancel the mandate to stop future pulls and reject still-cancelable debits. `pending_cancellation` precedes confirmation by `spending_mandate.canceled` (L146–L156, L171–L189). For successful ACH or SEPA debits, file at most one full-amount `Dispute` per debit. Bacs GBP disputes require support for initiation and use legacy `DebitDispute` tracking. ACH requires an explanation and one of six reasons. The deadline is 9:45 pm ET on the last US business day on or before calendar day 60 after success for PPD, TEL, WEB or POS, and on the first US business day after success for CIE or IAT. For CCD or CTX, file before that first-business-day cutoff in sandboxes. Live mode also allows slower late claims without a deadline. SEPA accepts only `other` without an explanation through 22:00 UTC on day 56 after collection. Afterward contact support for unauthorized debits up to 13 months after collection (L279–L313). Verify webhook signatures. `dispute.won` follows the posted credit and `DisputeAdjustment` (L403–L429).",
+      "On November 7, 2026, Stripe’s `2026-10-28.preview` examples showed GB `ReceivedDebitMandate` calls with `Stripe-Account`. The guide described a one-day pre-scheduling cancellation window, a UK `received_debit_mandate` filter and `DebitDispute` creation within `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L183–L210). On December 29, 2026, `2026-12-16.preview` examples show `SpendingMandate` calls with `Stripe-Context`. The guide adds public-preview US ACH controls and private-preview Bacs and SEPA mandate receipt, uses the `spending_mandate` filter and limits cancellation protection to still-cancelable associated debits without restating the one-day window (L29–L39, L86–L100, L146–L189, L268–L276). December documents one full-amount `Dispute` per successful ACH or SEPA debit. ACH timing depends on the SEC code. For CCD or CTX, live late claims have no deadline but take longer to resolve. Sandboxes require filing before the early-return cutoff of 9:45 pm ET on the first US business day after success. SEPA’s API deadline is 22:00 UTC on day 56 after collection. Afterward, contact support for unauthorized debits up to 13 months after collection (December L279–L313). Bacs GBP still requires support, with legacy `DebitDispute` tracking specified in December (November L194–L210, December L279–L313, L427–L429). Both captures require the connected-account bank debit capability for ACH and Bacs, prohibit API creation of live third-party direct debits and describe sandbox `accepted` as simulation acceptance (November L22–L24, L235–L265, December L25–L27, L361–L401)."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-29T13:03:01+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "45156a9596c4b6ba2346ec19486da62607121fafd88531fa41b3af17222da460",
+    "deadline": 165,
+    "bytes": 73285,
+    "thread_sha256": "b6ac535eda7fe94ec3891d49efe302ed2392e69e1f578adc999c5dfd8932284f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26219,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1738,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:03:51+00:00",
+    "elapsed": 49.82622208306566,
+    "answer": "62496bd741f97fa4d3b878a423c3f0cd3ae6532aafa35b1361632702443d2238"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-29T13:03:01+00:00",
+    "job": "S4844",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "45156a9596c4b6ba2346ec19486da62607121fafd88531fa41b3af17222da460",
+    "deadline": 165,
+    "bytes": 73285,
+    "thread_sha256": "b6ac535eda7fe94ec3891d49efe302ed2392e69e1f578adc999c5dfd8932284f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26219,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1738,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:03:51+00:00",
+    "elapsed": 49.82622208306566,
+    "answer": "62496bd741f97fa4d3b878a423c3f0cd3ae6532aafa35b1361632702443d2238"
+  },
+  "source/approved.json": {
+    "job": "S4844",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "S4844",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"Stripe — Received debits for Treasury for platforms v2\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-12-29.md\"\n  - \"stripe-treasury-connect-moving-money-received-debits-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## December 29, 2026 · Received debits\n\nPlatforms can control external ACH pulls from US storage financial accounts, manage spending mandates and monitor third-party debits on connected accounts. Stripe’s December 29, 2026 guide uses `2026-12-16.preview` examples and distinguishes ACH, Bacs and SEPA authorization, cancellation and dispute rules.\n\n- Request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete Stripe’s requirements. Request US ACH access separately and contact support for UK Bacs or Eurozone-only SEPA access (L14–L27).\n- US ACH settings are in public preview on `storage` accounts and appear only when the account has requested USD. After eligibility checks, disabling ACH blocks even mandated debits. ACH defaults to enabled with optional mandates. Before requiring mandates, create one per expected originator using its exact 10-character alphanumeric Company ID, including leading zeros, and the financial address. Only one active mandate per pair is allowed. A matching mandate’s configured limit overrides the account limit in either direction. Otherwise the account limit applies, then the 50,000 USD default. Configured limits accept integer cents up to 500,000 USD per debit (L29–L92).\n- Only ACH mandates can be created or updated through the API. Canceling one takes effect immediately but leaves optional unmatched pulls possible. In private preview Stripe creates Bacs mandates on UK authorization and SEPA mandates on first collection. Cancellation blocks future pulls and rejects only still-cancelable associated debits. Individual scheduled pulls cannot be canceled separately. Wait for `spending_mandate.canceled` after Bacs scheme confirmation or Stripe’s SEPA completion. Canceled mandates cannot be reactivated. For Bacs, loss or removal of a required capability triggers automatic cancellation only if still inactive after 30 days, or five minutes in a sandbox (L86–L92, L119–L156, L171–L189, L371).\n\nOn November 7, 2026, `2026-10-28.preview` examples used `ReceivedDebitMandate` and `Stripe-Account` for GB mandates. The guide described one day before scheduling, cancellation while scheduled and a `DebitDispute` window in `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L194–L210). On December 29, 2026, `2026-12-16.preview` examples use `SpendingMandate` and `Stripe-Context`. The guide adds US ACH controls and SEPA, limits rejection to still-cancelable Bacs or SEPA debits without repeating the one-day assurance, and gives network-specific `Dispute` rules. Bacs GBP initiation still requires support, with legacy `DebitDispute` tracking now explicit (L14–L33, L86–L100, L146–L166, L171–L189, L279–L329).\n\nEvidence — [[raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29|Received debits, December 29]] · December 29, 2026 L55–L84 for ACH precedence and failure reasons, L121–L156 for mandate updates and scheme creation, L204–L270 for bank credentials and `spending_mandate` filtering, L279–L359 for dispute deadlines and credits, L361–L401 for sandbox simulations and L403–L429 for signature verification and event outcomes.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms v2 guide described how platforms could manage third-party debit authorizations for connected accounts, monitor funds pulled from financial accounts, dispute received debits and simulate them in a sandbox. Its API examples used `2026-10-28.preview` (L7–L24, L26–L43, L130–L142, L194–L210, L235–L256).\n\n## Key takeaways and detail locators\n\n- The guide covered Issuing card spending, ACH and direct debit pulls into external accounts, and top-ups from a platform’s financial account into its own Stripe payments balance. ACH was US-only with access by request. UK direct debit access required contacting support (L9–L20).\n- For ACH or Bacs direct debits, platforms had to request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete any requirements Stripe returned (L22–L24).\n- Mandate management was scoped to GB. After a third party established authorization, Stripe created a `ReceivedDebitMandate` and sent a creation event. Platforms could use the event’s mandate ID to review the originator. Mandate calls on behalf of a connected account required its ID in `Stripe-Account` (L26–L43, L77–L97).\n- The guide allowed one day after the third party initiated a debit to cancel the mandate before scheduling. It also said the owner could end authorization at any time and that cancellation while a debit was still `scheduled` prevented completion. A scheduled debit could not be canceled or declined individually. Further debits required new authorization. Cancellation moved through `pending_cancellation` to `canceled`, confirmed by webhook (L43, L67–L84).\n- Subsequent authorized debits automatically entered `scheduled`. `settles_at` indicated expected arrival, after which the debit could succeed or fail. The webhook table also described returns after success and scoped `received_debit.pending` and `received_debit.canceled` to Issuing card spending (L67, L268–L285).\n- Monitoring covered GB and the US. Platforms could retrieve debits by ID and filter lists by creation date. UK users could also filter by `received_debit_mandate`. Debit, dispute and sandbox helper examples used `Stripe-Context` (L130–L142, L183–L191, L200–L232, L243–L247).\n- To initiate an eligible dispute, the guide directed platforms to create a `DebitDispute` within the window given by `dispute_details.dispute_window_closes_at`. Bacs GBP direct debit disputes required contacting support because the Debit Disputes API did not support them (L194–L210).\n- Third parties initiated real direct debits against financial addresses, so platforms could not create them through the API in live mode. The sandbox helper’s `accepted` response confirmed simulation acceptance. Insufficient funds could trigger a test failure. For simulated Bacs GBP debits, the helper also created a mandate and the guide described approximately five minutes in `scheduled` before success (L235–L265).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29|December 29, 2026 · Received debits]]\n\n- [[raw/stripe-treasury-connect-moving-money-received-debits-2026-11-07|treasury/connect/moving-money/received-debits · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Stripe checks active capabilities and financial-account eligibility first, then ACH enablement, mandate requirements, and the applicable transaction limit.",
+          "location": "L63"
+        },
+        {
+          "text": "Bacs and SEPA mandates originate from the scheme.",
+          "location": "L88"
+        },
+        {
+          "text": "Each dispute covers the debit’s full amount, and you can create only one dispute for a debit.",
+          "location": "L281"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4844-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-received-debits#December 29, 2026 · Received debits|Received debits]] — December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-moving-money-received-debits-2026-12-29.md",
+      "raw_sha256": "13c8ed552740efa68c7b61a69aa0779384db82831dea82aea9d265a995cc39ad",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 63,
+          "text": "Stripe checks active capabilities and financial-account eligibility first, then ACH enablement, mandate requirements, and the applicable transaction limit."
+        },
+        {
+          "line": 88,
+          "text": "Bacs and SEPA mandates originate from the scheme."
+        },
+        {
+          "line": 281,
+          "text": "Each dispute covers the debit’s full amount, and you can create only one dispute for a debit."
+        }
+      ],
+      "summary": "Platforms can control external ACH pulls from US storage financial accounts, manage spending mandates and monitor third-party debits on connected accounts. Stripe’s December 29, 2026 guide uses `2026-12-16.preview` examples and distinguishes ACH, Bacs and SEPA authorization, cancellation and dispute rules.",
+      "details": "- Request `money_manager.capabilities.received_debits.bank_accounts` when creating or updating the connected account and complete Stripe’s requirements. Request US ACH access separately and contact support for UK Bacs or Eurozone-only SEPA access (L14–L27).\n- US ACH settings are in public preview on `storage` accounts and appear only when the account has requested USD. After eligibility checks, disabling ACH blocks even mandated debits. ACH defaults to enabled with optional mandates. Before requiring mandates, create one per expected originator using its exact 10-character alphanumeric Company ID, including leading zeros, and the financial address. Only one active mandate per pair is allowed. A matching mandate’s configured limit overrides the account limit in either direction. Otherwise the account limit applies, then the 50,000 USD default. Configured limits accept integer cents up to 500,000 USD per debit (L29–L92).\n- Only ACH mandates can be created or updated through the API. Canceling one takes effect immediately but leaves optional unmatched pulls possible. In private preview Stripe creates Bacs mandates on UK authorization and SEPA mandates on first collection. Cancellation blocks future pulls and rejects only still-cancelable associated debits. Individual scheduled pulls cannot be canceled separately. Wait for `spending_mandate.canceled` after Bacs scheme confirmation or Stripe’s SEPA completion. Canceled mandates cannot be reactivated. For Bacs, loss or removal of a required capability triggers automatic cancellation only if still inactive after 30 days, or five minutes in a sandbox (L86–L92, L119–L156, L171–L189, L371).",
+      "change": "On November 7, 2026, `2026-10-28.preview` examples used `ReceivedDebitMandate` and `Stripe-Account` for GB mandates. The guide described one day before scheduling, cancellation while scheduled and a `DebitDispute` window in `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L194–L210). On December 29, 2026, `2026-12-16.preview` examples use `SpendingMandate` and `Stripe-Context`. The guide adds US ACH controls and SEPA, limits rejection to still-cancelable Bacs or SEPA debits without repeating the one-day assurance, and gives network-specific `Dispute` rules. Bacs GBP initiation still requires support, with legacy `DebitDispute` tracking now explicit (L14–L33, L86–L100, L146–L166, L171–L189, L279–L329).",
+      "locator": "December 29, 2026 L55–L84 for ACH precedence and failure reasons, L121–L156 for mandate updates and scheme creation, L204–L270 for bank credentials and `spending_mandate` filtering, L279–L359 for dispute deadlines and credits, L361–L401 for sandbox simulations and L403–L429 for signature verification and event outcomes.",
+      "caption": "December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s December 29, 2026 guide to control third-party pulls from connected accounts, monitor `ReceivedDebit` outcomes and challenge successful debits. The guide uses `2026-12-16.preview` examples. Request US ACH access and contact support for UK Bacs or Eurozone-only SEPA access. Request `money_manager.capabilities.received_debits.bank_accounts` and meet Stripe’s requirements (L14–L39). US ACH public preview defaults to enabled with optional mandates on `storage` accounts. Requiring mandates rejects unmatched pulls, while disabling ACH blocks all external ACH pulls. Match the 10-character alphanumeric Company ID and financial address. A configured mandate limit takes precedence over the account limit, then the 50,000 USD default applies. Set limits in integer cents up to 500,000 USD per debit (L29–L92). For private-preview Bacs and SEPA, cancel the mandate to stop future pulls and reject still-cancelable debits. `pending_cancellation` precedes confirmation by `spending_mandate.canceled` (L146–L156, L171–L189). For successful ACH or SEPA debits, file at most one full-amount `Dispute` per debit. Bacs GBP disputes require support for initiation and use legacy `DebitDispute` tracking. ACH requires an explanation and one of six reasons. The deadline is 9:45 pm ET on the last US business day on or before calendar day 60 after success for PPD, TEL, WEB or POS, and on the first US business day after success for CIE or IAT. For CCD or CTX, file before that first-business-day cutoff in sandboxes. Live mode also allows slower late claims without a deadline. SEPA accepts only `other` without an explanation through 22:00 UTC on day 56 after collection. Afterward contact support for unauthorized debits up to 13 months after collection (L279–L313). Verify webhook signatures. `dispute.won` follows the posted credit and `DisputeAdjustment` (L403–L429).",
+        "On November 7, 2026, Stripe’s `2026-10-28.preview` examples showed GB `ReceivedDebitMandate` calls with `Stripe-Account`. The guide described a one-day pre-scheduling cancellation window, a UK `received_debit_mandate` filter and `DebitDispute` creation within `dispute_details.dispute_window_closes_at` (L26–L43, L67–L84, L183–L210). On December 29, 2026, `2026-12-16.preview` examples show `SpendingMandate` calls with `Stripe-Context`. The guide adds public-preview US ACH controls and private-preview Bacs and SEPA mandate receipt, uses the `spending_mandate` filter and limits cancellation protection to still-cancelable associated debits without restating the one-day window (L29–L39, L86–L100, L146–L189, L268–L276). December documents one full-amount `Dispute` per successful ACH or SEPA debit. ACH timing depends on the SEC code. For CCD or CTX, live late claims have no deadline but take longer to resolve. Sandboxes require filing before the early-return cutoff of 9:45 pm ET on the first US business day after success. SEPA’s API deadline is 22:00 UTC on day 56 after collection. Afterward, contact support for unauthorized debits up to 13 months after collection (December L279–L313). Bacs GBP still requires support, with legacy `DebitDispute` tracking specified in December (November L194–L210, December L279–L313, L427–L429). Both captures require the connected-account bank debit capability for ACH and Bacs, prohibit API creation of live third-party direct debits and describe sandbox `accepted` as simulation acceptance (November L22–L24, L235–L265, December L25–L27, L361–L401)."
+      ]
+    },
+    "review": {
+      "job_id": "S4844",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and standalone answers. The current chapter preserves market and preview scope, ACH prerequisites and limit precedence, network-specific mandate cancellation and Bacs dispute handling. The answers correctly distinguish dispute deadlines, sandbox restrictions and completion events. All three quotes match their cited lines. The reciprocal link identifies the correct dated chapter and topic. Local checks reported no findings, and independent review found no material errors or missing restrictions.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4844-route"
+      ]
+    },
+    "review_sha256": "136c0ba564e20b59465ffed30f9193186644c37d50517f42daddc83c491c1b49",
+    "worker_sha256": "62496bd741f97fa4d3b878a423c3f0cd3ae6532aafa35b1361632702443d2238",
+    "baseline": "ff6d828d5d5c91d5733e1123decb88687f5d8f4044377a91100b51c8e68c61d1"
+  }
+}

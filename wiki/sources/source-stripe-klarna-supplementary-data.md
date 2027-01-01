@@ -31,6 +31,8 @@ The May 6 and November 7, 2026 captures describe the same Klarna-only public pre
 
 **Testing boundary.** The page advises simulating API calls with a sandbox key and attaching a payment method via update before confirming. This is testing guidance, not evidence that a live payment or underwriting outcome occurred. [November raw lines 414-416; May raw lines 703-705]
 
+- [[source-stripe-industry-metadata#November 2025 preview industry fields for cards and Klarna]] — 2025-11-17.preview reference. Dated industry metadata request and response scope for cards and Klarna.
+
 ## Related
 
 - [[stripe]] — Stripe company context.

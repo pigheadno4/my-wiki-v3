@@ -1,0 +1,85 @@
+{
+  "job_id": "api-crypto-onramp-sessions-checkout",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/crypto/onramp_sessions/checkout",
+  "raw_path": "raw/stripe-api-crypto-onramp-sessions-checkout-2026-11-07.md",
+  "raw_sha256": "b8fda3135d0fc6b5f63ec753fa84e90d81a7fbd0a276b97ddbef6a9043c1cc1f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 78
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Completes a headless CryptoOnrampSession.",
+      "location": "raw/stripe-api-crypto-onramp-sessions-checkout-2026-11-07.md:7"
+    },
+    {
+      "text": "This method will attempt to confirm the payment and execute the quote to deliver the crypto to the customer.",
+      "location": "raw/stripe-api-crypto-onramp-sessions-checkout-2026-11-07.md:9"
+    },
+    {
+      "text": "\"status\": \"fulfillment_processing\"",
+      "location": "raw/stripe-api-crypto-onramp-sessions-checkout-2026-11-07.md:31"
+    },
+    {
+      "text": "This hash contains details about the mandate to create",
+      "location": "raw/stripe-api-crypto-onramp-sessions-checkout-2026-11-07.md:74"
+    },
+    {
+      "text": "Returns a CryptoOnrampSession object",
+      "location": "raw/stripe-api-crypto-onramp-sessions-checkout-2026-11-07.md:78"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "PSP routes lead to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 588–596 and 709–714",
+      "finding": "Lists the onramp concept, separate embedded widget guides and headless Embedded Components quickstart/integration routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-crypto-onramp.md",
+      "scope": "Lines 60–66 and 80–111",
+      "finding": "Describes widget/session state distinctions, shows the historical Dahlia beta header and distinguishes May ACH platform mandate requirements and checkout remedies."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-components.md",
+      "scope": "Lines 12–43",
+      "finding": "The historical headless quickstart summarizes OAuth, setup, executable quotes and backend checkout versus client action; November same-URL capture is a guide index."
+    },
+    {
+      "path": "wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md",
+      "scope": "Lines 12–42",
+      "finding": "The May Web ACH flow requires mandate details; May React Native/Android/iOS may surface missing details and need another call. HTTP 200/202 can accompany incomplete checkout."
+    },
+    {
+      "path": "raw/stripe-api-crypto-onramp-sessions-2026-11-07.md",
+      "scope": "Lines 1–33 (complete)",
+      "finding": "Routes checkout separately from create/retrieve/list and executable quote refresh, and describes the general relationship between successful payment and fulfillment."
+    }
+  ],
+  "findings": [
+    "The server-side POST targets an existing headless CryptoOnrampSession by required ID. It attempts payment confirmation and executable quote execution to deliver crypto. That is an operation intent, not unconditional completion.",
+    "The pinned November curl request illustrates secret-key auth and Stripe-Version 2026-10-28.endive. The declared optional mandate_data object contains details for the mandate to create; nested definitions are navigation in this capture.",
+    "The sample object is labeled live mode and fulfillment_processing, with no redirect and a transaction ID. It illustrates a nonfinal session status even when a response and ID exist.",
+    "The historical May guides handle OAuth, expired quotes, manual checkout steps and conditional ACH mandate collection. November's body is a direct API method reference, without reproducing those gates or showing a migration from the older beta header."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The wiki routes functional checkout guidance through historical May SDK guides and the November variant hub. A contract lookup for the server-side headless API should surface the versioned POST operation, required ID, mandate parameter scope, and explicit processing response immediately. A reader relying only on the older guide may apply its beta header as the sole current contract or infer delivery from the method name and returned transaction ID.",
+  "proposed_routing": "Add a dated API checkout subsection or linked companion source from wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md and the Embedded Components (Headless) Mode section in wiki/concepts/stripe-crypto-onramp.md. Cross-link the headless quickstart and route executable quote refresh separately; preserve May ACH/OAuth/failure guidance with its own historical and platform scope.",
+  "uncertainties": [
+    "The primary gives no checkout failure codes, exact valid prior state, required current API version, or account/region gates. Its omitted OAuth header does not establish that historical OAuth requirements were removed.",
+    "The endpoint-level optionality of mandate_data does not resolve conditional mandate submission for a specific funding rail, platform or customer; the query link does not provide nested fields here.",
+    "The livemode response is documentation evidence only. It does not demonstrate a live executed payment, delivered crypto or quote validity."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/crypto/onramp_sessions/checkout documents server-side checkout of an existing headless CryptoOnrampSession. The method attempts payment confirmation and executable quote execution for crypto delivery (raw lines 5-9). The example calls POST /v1/crypto/onramp_sessions/{id}/checkout with a secret key and Stripe-Version 2026-10-28.endive (raw lines 11-17). The path ID is required, and the declared optional mandate_data object contains details for a mandate to create (raw lines 68-74). It returns a CryptoOnrampSession (raw lines 76-78). The sample sets livemode true and shows fulfillment_processing plus a transaction ID (raw lines 21-32, raw lines 54-65), which establishes the example's processing state, not completion or delivery. The assigned page gives no failure code, expiry policy, exhaustive prerequisites, account access or current required version. Use the Headless Mode concept and dated Embedded Components integration for scoped KYC, auth, ACH mandate and failure behavior.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/crypto/onramp_sessions/checkout. Follow wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-crypto-onramp.md, Embedded Components (Headless) Mode, and wiki/sources/source-stripe-crypto-onramp-embedded-components-integration.md. Their substantive guides are dated to May; the separate November hub is navigation. The leaf adds the independent November POST example and documented headless operation (raw lines 5-17), the optional mandate parameter and required resource ID (raw lines 68-74), and a processing response despite a transaction ID (raw lines 27-32, raw lines 59-63). Use a dated API contract route and link to the May ACH, OAuth and incomplete-checkout guidance without inferring migration or waived gates. The expanded mandate_data hyperlink is navigation (raw line 73). Leave exact failures, nested mandate inputs, production eligibility and successful execution unverified."
+  }
+}

@@ -16,22 +16,33 @@ Subscription schedules automate changes to subscriptions over time using sequent
 - **`end_behavior`**: `release` detaches the schedule and preserves an existing subscription; when `not_started`, release creates no subscription. Canceling an active schedule with a subscription cancels that subscription; canceling before start ends the schedule before subscription creation.
 - **Max phases**: 10 current + future (past phases don't count)
 
+- [[source-stripe-billing-subscriptions-pause-schedules]] — Scheduled pause and resume on flexible, automatic-collection schedules, including key-based editing and phase transition order.
+
+- [[source-stripe-subscriptions-schedules#October 2019 Subscription Schedule renewal behavior|October 2019 Subscription Schedule change]] — historical `none` and `renew` readback after the move to `end_behavior`, with legacy `renew` write restrictions.
+
 ## Phase configuration
+
+- [[source-stripe-subscriptions-schedules#September 2025 Clover schedule iterations removal|September 2025 Clover schedule iterations removal]] — The `iterations` phase examples are historical for the listed write and preview requests. The September 30, 2025 Clover release removes the parameter on Schedule Create and Update and Invoice Create Preview and directs callers to `duration`.
 
 ```js
 phases: [{
-  items: [{ price: priceId, quantity: 1 }],
-  duration: { interval: 'month', interval_count: 3 },  // recommended over manual start/end_date
-  // or: iterations: 6  (for installment plans)
+  items: [{ price: priceId, quantity: 1, tax_rates: [taxRateId] }],
+  duration: { interval: 'month', interval_count: 3 },  // API 2025-06-30.basil or later
+  // The legacy iterations example below predates its removal in Clover.
   trial_end: timestamp,  // optional, can be partial (before end_date) or full (= end_date)
   proration_behavior: 'create_prorations',  // per-phase transition behavior
   billing_cycle_anchor: 'phase_start',  // optional reset
   discounts: [{ coupon: couponId }],
-  tax_rates: [taxRateId],
+  // This manual item-level tax example excludes automatic tax.
   metadata: { key: 'value' }  // see metadata rules below
 }]
 ```
 
+- [[source-stripe-subscriptions-schedules#August 2025 Basil schedule invoice item metadata and period|August 2025 Basil schedule invoice item metadata and period]] — August 2025 Basil changelog for metadata and period overrides on one-off invoice items.
+- [[source-stripe-subscriptions-schedules#August 2025 preview schedule iterations removal|August 2025 preview schedule iterations removal]] — The August 27, 2025 preview removes `iterations` from Schedule Create, Schedule Update and Invoice Create Preview inputs, following the separate July Basil duration addition.
+- [[source-stripe-subscriptions-schedules#September 2025 Clover schedule phase end computation|September 2025 Clover schedule phase end computation]] — The September 30, 2025 Clover release considers billing-cycle anchor changes when computing an omitted phase end date on a new Schedule.
+
+- [[source-stripe-subscriptions-schedules#July 2026 Dahlia subscription schedule phase trial|July 2026 Dahlia subscription schedule phase trial]] — Dated full-trial phase readback and the exact condition for combining `trial=true` with `trial_end` on Schedule Update.
 ## Two proration settings
 
 | Setting | Scope |
@@ -73,11 +84,14 @@ Direct edits to `items`, `discounts`, `tax_rates`, `trial_end`, `automatic_tax`,
 | Add schedule to existing sub | `from_subscription: subId`; one phase from current period/configuration, with no migration proration invoice items |
 | Upgrade / downgrade | Multi-phase with different items |
 | Reset billing anchor | `billing_cycle_anchor: 'phase_start'` |
-| Installment plan | `iterations: N` + `end_behavior: 'cancel'` |
+| Installment plan | `iterations: N` + `end_behavior: 'cancel'`. See [[source-stripe-subscriptions-schedules#September 2025 Clover schedule iterations removal]] for the Clover duration replacement for this legacy example. |
 | Coupon for first N months | Phase 1 with coupon, Phase 2 without |
-| Change tax rates per period | Different `tax_rates` per phase |
+| Change tax rates per period | Set manual `tax_rates` on the item in each phase. See [[source-stripe-billing-subscriptions-subscription-schedules-use-cases#December 29, 2026 · Subscription schedules use cases]]. |
 
 Schedule updates must include every current and future phase and any previously set parameters to keep them; omitted parameters are unset. Past phases are response-only.
+
+- [[source-stripe-billing-subscriptions-sales-led-billing]] — Use Subscription Schedule phases for negotiated deals and ramped pricing. The guide separately labels its amendments private preview.
+- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide#Switch Price at a billing-period boundary]] — Schedule phase cutover from an old legacy Price to a Meter-backed Price, with a version ceiling on migration schedule updates.
 
 ## Create from existing subscription
 
@@ -91,6 +105,9 @@ stripe.subscriptionSchedules.create({ from_subscription: subId })
 - **Release (API)**: `subscriptionSchedules.release(scheduleId)` accepts `not_started` or `active`, removes remaining phases, preserves an existing subscription, and creates none before start.
 - **Cancel (API or Dashboard)**: `subscriptionSchedules.cancel(scheduleId)` accepts `not_started` or `active`; when active with a subscription, it cancels that subscription immediately. Dashboard deletion before start cancels the schedule before creation. A finite final Dashboard phase end date cancels the subscription; use API `end_behavior=release` for fixed-duration release.
 
+- [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule Cancel API]] — Cancelable states, active-subscription effect and final invoice settings.
+- [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule Release API]] — Release API, retained Subscription, association fields and cancellation option.
+
 ## Limitations
 
 - The May 2026 capture said classic Dashboard editor only and a 30-day persisted editor choice; the November guide describes Dashboard create/edit/preview/cancel without establishing universal account or editor availability. It documents release through the API.
@@ -101,3 +118,19 @@ stripe.subscriptionSchedules.create({ from_subscription: subId })
 
 - [[source-stripe-subscriptions-schedules]] — Stripe docs: full subscription schedules guide (phases, proration, metadata, direct update interactions, 10+ use cases)
 - [[source-stripe-recurring-payments-overview]] — The November 2026 guide shows finite installment schedules using a recurring Price or inline `price_data`. The source page also preserves the April 2026 warning about network rules in some markets.
+
+- [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule API events]] — November 2026 API family and schedule event occurrence, including delinquency and expiry.
+- [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule Create API]] — Create API limits, migration and phase controls.
+- [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule List API]] — Schedule List selectors, test-clock scope and pagination.
+- [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule Object]] — Schedule status, owner and managed versus released Subscription fields.
+- [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule Update API]] — Schedule changes, pause controls and current-phase proration.
+
+- [[source-stripe-billing-subscriptions-pause-schedules]] — Billing subscriptions pause schedules.
+
+- [[source-stripe-billing-subscriptions-sales-led-billing]] — Billing subscriptions sales led billing.
+
+## December 2026 documentation
+
+- [[source-stripe-billing-subscriptions-subscription-schedules-use-cases#December 29, 2026 · Subscription schedules use cases|Subscription schedules use cases]] — Stripe Billing Dashboard and API use cases for scheduled plan changes, preserving phase settings and choosing fixed-term cancellation or API release, with phase `duration` requiring `2025-06-30.basil` or later.
+
+- [[source-stripe-subscriptions-schedules#December 29, 2026 · Subscription schedules|Subscription schedules]] — December 2026 Stripe Billing guide to subscription schedule phases, API updates, Dashboard limits and Accounts v2 preview scope.

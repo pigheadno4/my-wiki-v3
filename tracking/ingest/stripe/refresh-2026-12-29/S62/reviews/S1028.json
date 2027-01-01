@@ -1,0 +1,833 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "0e05f6d74d5a08410531647ecaf53cbb8a0fe782a58b7f588a04f5340b810b63",
+    "decision_checks": {
+      "baseline": "3b811bf8dd209dac089be3f4ab78224d46c8130eb1ff4c93a5e4fca91872218d",
+      "candidate": "197e4cc642cf69373ae605643ce054595c8f37fd4b01a022d358a36be2207c48",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Create a Claimable Sandbox"
+        ],
+        [
+          "create"
+        ],
+        [
+          "Claimable Sandbox event types"
+        ],
+        [
+          "event-types",
+          "event types"
+        ],
+        [
+          "The Claimable Sandbox object"
+        ],
+        [
+          "object"
+        ],
+        [
+          "Renew a Claimable Sandbox Onboarding Link"
+        ],
+        [
+          "renew-onboarding-link",
+          "renew onboarding link"
+        ],
+        [
+          "Retrieve a Claimable Sandbox"
+        ],
+        [
+          "retrieve"
+        ]
+      ],
+      "previous_locations": {
+        "create": [
+          [
+            15,
+            "## Sources"
+          ],
+          [
+            29,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "locations": {
+        "create": [
+          [
+            15,
+            "## Sources"
+          ],
+          [
+            29,
+            "## December 2026 documentation"
+          ],
+          [
+            35,
+            "## December 2026 documentation"
+          ]
+        ],
+        "create a claimable sandbox": [
+          [
+            29,
+            "## December 2026 documentation"
+          ]
+        ],
+        "claimable sandbox event types": [
+          [
+            30,
+            "## December 2026 documentation"
+          ]
+        ],
+        "event-types": [
+          [
+            30,
+            "## December 2026 documentation"
+          ]
+        ],
+        "object": [
+          [
+            31,
+            "## December 2026 documentation"
+          ]
+        ],
+        "the claimable sandbox object": [
+          [
+            31,
+            "## December 2026 documentation"
+          ]
+        ],
+        "renew a claimable sandbox onboarding link": [
+          [
+            32,
+            "## December 2026 documentation"
+          ]
+        ],
+        "retrieve": [
+          [
+            33,
+            "## December 2026 documentation"
+          ]
+        ],
+        "retrieve a claimable sandbox": [
+          [
+            33,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S1028": {
+          "operation": "Create a Claimable Sandbox",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 reference documents `POST /v2/core/claimable_sandboxes` for a platform calling from an app-managed sandbox associated with a claimable sandbox Stripe App. Supply `enable_mcp_access`, `onboarding_link_details` and `prefill`. The example uses `2026-12-16.endive`. Stripe returns a Claimable Sandbox object with an onboarding link that lets the user edit prefilled values and claim the sandbox into a new or existing Stripe account. The example response is still `unclaimed`. (L7–26, L33–44, L85–86, L92–99, L110–118)",
+          "limitation_or_failure": "The December 29, 2026 reference says a platform’s associated app-managed sandbox defaults to `public` when creating a claimable sandbox. Configure a published app version or explicitly select `testing` with an external test version. A missing selected version causes HTTP 400. Once the account reaches its testing channel live mode installation limit, it cannot provision more testing-channel sandboxes. Distinguish that failure from the rolling 30-day creation quota (HTTP 400) and separate public and testing creation rate limits (HTTP 429). For an idempotent retry, preserve the original parameters to avoid HTTP 409. (L101–108, L118–125)",
+          "review": "Topic clear. The December 29, 2026 operation reference establishes that omitting `channel` selects `public` and that reaching the testing channel live mode installation limit prevents further testing-channel provisioning (L101–108, L119–121). The source and both standalone answers accurately distinguish the calling account, required inputs, returned object, user claim, channel prerequisites, rolling 30-day quota, rate limits and idempotent retry condition. The example response remains unclaimed. The API version is correctly identified as an example without implying a rollout or eligibility change. All five quotes match their cited lines. The dated reciprocal caption accurately identifies the operation and complements the existing platform guide. The historical preview description requires no change. No material omissions, conflicts or unsupported claims were found."
+        },
+        "S1029": {
+          "operation": "Claimable Sandbox event types",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Stripe API v2 reference lists public thin events for integrations tracking claimable sandbox creation, claim, updates, impending expiry and expiry. Because the payload is unversioned, the receiving integration must fetch the versioned event from the API or retrieve the sandbox’s current state during processing. The reference does not specify account eligibility. (L7, L9–15)",
+          "limitation_or_failure": "The December 29, 2026 Stripe API v2 reference distinguishes `v2.core.claimable_sandbox.expiring`, which signals that the sandbox expires in seven days, from `v2.core.claimable_sandbox.expired`, which signals actual expiry. Treat the first as advance warning. When processing either unversioned thin event, fetch the versioned event from the API or retrieve the sandbox’s current state. (L7, L13–14)",
+          "review": "Topic clear. The source and both standalone answers are grounded in the December 29, 2026 capture. L7 establishes the unversioned payload and requires the receiving integration to fetch either the versioned event from the API or the sandbox’s current state during processing. L11–15 support all five event names and triggers, including the seven-day warning and actual expiry. All four quotes match their stated lines. The provenance, evidence links and reciprocal caption are accurate. The existing concept needs no durable correction. Neither account eligibility nor live availability is inferred. Independent review found no material omissions or conflicts, consistent with the local checks."
+        },
+        "S1030": {
+          "operation": "The Claimable Sandbox object",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Stripe API v2 Core reference describes how an integration reads a `v2.core.claimable_sandbox` object. A user can claim an `unclaimed` sandbox and edit its prefilled values during the claim. `owner_details` is null until the claim. At `claimed` or `live`, `claimed_at` is set and the sandbox’s `expires_at` is null. `live` indicates that the live mode owner account has completed onboarding and is ready to go live. Use `livemode` separately to identify the object’s live or test environment. The reference does not establish platform eligibility or rollout. (L39–46, L54–73, L78–91)",
+          "limitation_or_failure": "The December 29, 2026 Stripe API v2 Core reference says a user can no longer claim an `expired` sandbox. Integrations should check `status` before offering a claim and handle null `onboarding_link_details` for both `expired` and `live`. At `live`, the live mode owner account has completed onboarding and is ready to go live. This state is terminal, so integrations should expect no further updates to the claimable sandbox. The `livemode` flag alone identifies the object’s environment and does not establish onboarding completion. (L63–70, L78–91)",
+          "review": "Topic clear. The December 29, 2026 API v2 Core capture supports the source and both standalone answers. Lifecycle status determines claimability, owner onboarding and field availability, while `livemode` identifies the object’s environment. The source correctly preserves the timestamp conditions, nullable owner and onboarding details, expiry prohibition and terminal `live` state at L54–91. The channel and editable prefill claims match L45–52 and L72–73. Separate expiry timestamps are correctly presented as an example. Both answers preserve the relevant actors and consequences without asserting eligibility, rollout or payment execution. All five quotes match their stated lines. The reciprocal caption accurately describes the object reference and resolves under the existing December documentation heading. The earlier private-preview guide remains historical context. No durable concept correction or additional material finding is warranted."
+        },
+        "S1031": {
+          "operation": "Renew a Claimable Sandbox Onboarding Link",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Stripe API v2 reference documents how a platform renews an onboarding link for a claimable sandbox in `unclaimed` or `claimed` status. The platform calls `POST /v2/core/claimable_sandboxes/{id}/renew_onboarding_link`. The example authenticates with the managed app sandbox key and uses `2026-12-16.endive`. Renewal invalidates the old link and returns a Claimable Sandbox object whose `onboarding_link_details.url` supplies the replacement. (L7–19, L25–36, L57–59)",
+          "limitation_or_failure": "The December 29, 2026 reference warns that renewal invalidates the existing onboarding link. The platform should use the returned `onboarding_link_details.url` for the user. Renew only when the sandbox is `unclaimed` or `claimed`. Other states produce HTTP 400 with `claimable_sandbox_cannot_renew_link`. Omitting `onboarding_link_details` reuses existing details, and omitted URL fields retain their values even when other fields are updated. (L7, L32–36, L52–65)",
+          "review": "Topic clear. The source and both standalone answers are grounded in the December 29, 2026 capture. Renewal invalidates the existing link and is limited to `unclaimed` or `claimed` sandboxes (L7). The platform request, example credential and API version, replacement URL, omitted-field retention, return type and HTTP 400 error match L11–19, L25–36 and L52–65. All five quotes match their stated locations. The caption accurately identifies the operation and illustrative version under the existing December documentation heading. The related guide is consistent with the renewal restriction, and its historical preview wording does not establish current availability. No durable concept change is needed. The empty local findings are consistent with the independent review."
+        },
+        "S1032": {
+          "operation": "Retrieve a Claimable Sandbox",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 reference documents how a platform retrieves a Claimable Sandbox object using the unique ID returned by its creation request. The `GET /v2/core/claimable_sandboxes/{id}` example authenticates with the managed app sandbox key and uses `2026-12-16.endive`. The operation returns the corresponding sandbox information. The example does not establish general access eligibility (L7–15, L55–57).",
+          "limitation_or_failure": "The December 29, 2026 reference documents an optional `include` array value of `sandbox_details.api_keys` for platforms retrieving a previously created claimable sandbox. The `2026-12-16.endive` example omits `include` and returns `api_keys` as `null`. Request the field explicitly when needed, but preserve plaintext tokens at creation because the reference does not establish plaintext recovery through retrieval (L7–15, L38–43, L47–53).",
+          "review": "Topic clear. The December 29, 2026 reference documents optional inclusion of `sandbox_details.api_keys` (L49–53) without establishing plaintext token recovery. The November 7 guidance remains explicitly historical, and preserving tokens at creation is consistent with the December guide. The source and both standalone answers accurately describe retrieval by creation ID, distinguish the example credentials and API version from requirements, and preserve the limits of the example response. The documented 404 error, all five quotes, evidence locations and reciprocal caption are accurate. No unsupported eligibility, rollout or version change is asserted. The existing concept needs no durable factual revision. Independent grounding review passed, with no additional findings from the local checks."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S1028": "cfd407c443d4779b9655f93ab25d021b1d1db30926d6ee8a08ced177fd9f6e08",
+      "S1029": "4f845a899634ae8e2d2c425c59f404e97b6e165cd94f5ea8b18425a516342e03",
+      "S1030": "7a8a169673068898227e7f5f3edfb2fda47c9a6973f6f7d0567dbb58752ed33b",
+      "S1031": "428bdc3d5c45539fff960bdcf90b2d8b75e52562317f509719a037e6578a03a2",
+      "S1032": "aaa41d5170bcbeb9c6193dd24a16de6536b1f2a628b8d3bcd688f8ce524b93fd"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-create.md": "4c626ccb456d7cfde7b4c75a2c1458bed59523ac5e50b7b5c941339dca2e77f8",
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-event-types.md": "27cbf33cf00e272da7825083c8f1c2324a9b6b6bb6eedd727f03582082fd7bda",
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-object.md": "8625c8646d3ce1dd617f7c4b4f6556a93619fe11de0d2b649680a8fae2881c28",
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-renew-onboarding-link.md": "673db173ab4c580946c1c22091f1dbd6062232604c1b65149448cd5e65491df9",
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-retrieve.md": "ff0d967c9740ce5dc43f0fb2c898600e7faca5dbb3e023beb06fef23173252e3",
+      "wiki/concepts/stripe-sandboxes.md": "197e4cc642cf69373ae605643ce054595c8f37fd4b01a022d358a36be2207c48"
+    },
+    "changes": {
+      "wiki/concepts/stripe-sandboxes.md": {
+        "before": "3b811bf8dd209dac089be3f4ab78224d46c8130eb1ff4c93a5e4fca91872218d",
+        "after": "197e4cc642cf69373ae605643ce054595c8f37fd4b01a022d358a36be2207c48",
+        "patch": "--- \n+++ \n@@ -24,10 +24,16 @@\n - [[stripe-api-keys]]\n - [[stripe]]\n \n ## December 2026 documentation\n \n+- [[source-stripe-api-v2-core-claimable-sandboxes-create#December 29, 2026 · Create a Claimable Sandbox|Create a Claimable Sandbox]] — Stripe API v2 operation reference for platforms creating claimable sandboxes, with a `2026-12-16.endive` example, app channel defaults and provisioning errors.\n+- [[source-stripe-api-v2-core-claimable-sandboxes-event-types#December 29, 2026 · Claimable Sandbox event types|Claimable Sandbox event types]] — Stripe API v2 reference for Claimable Sandbox thin event processing and the distinction between the seven-day warning and expiry.\n+- [[source-stripe-api-v2-core-claimable-sandboxes-object#December 29, 2026 · The Claimable Sandbox object|The Claimable Sandbox object]] — Stripe API v2 Core object reference for interpreting claimable sandbox status, owner onboarding, mode and field availability.\n+- [[source-stripe-api-v2-core-claimable-sandboxes-renew-onboarding-link#December 29, 2026 · Renew a Claimable Sandbox Onboarding Link|Renew a Claimable Sandbox Onboarding Link]] — Stripe API v2 reference for platforms renewing claimable sandbox onboarding links, illustrated with `2026-12-16.endive`.\n+- [[source-stripe-api-v2-core-claimable-sandboxes-retrieve#December 29, 2026 · Retrieve a Claimable Sandbox|Retrieve a Claimable Sandbox]] — Stripe API v2 retrieval reference for platforms looking up a claimable sandbox by ID and requesting API key details, illustrated with `2026-12-16.endive`.\n+\n - [[source-stripe-sandboxes-claimable-sandboxes#December 29, 2026 · Create claimable sandboxes for your app-building platform's users|Create claimable sandboxes for your app-building platform's users]] — Stripe guide to creating claimable sandboxes for app-building platform users, managing onboarding and tracking live app authorization.\n - [[source-stripe-sandboxes-dashboard-sandbox-settings#December 29, 2026 · Sandbox settings|Sandbox settings]] — Stripe Dashboard guide to sandbox configuration, live settings copied at creation and changing an existing sandbox’s default API version.\n - [[source-stripe-sandboxes-dashboard-organizations#December 29, 2026 · Manage organization sandboxes|Manage organization sandboxes]] — Stripe Dashboard guide to organization sandbox creation, move eligibility, role permissions and irreversible deletion.\n - [[source-stripe-sandboxes-dashboard-manage#December 29, 2026 · Manage sandboxes|Manage sandboxes]] — Stripe Dashboard and CLI guide to account-owned sandbox creation, API version defaults, session access and permanent deletion.\n - [[source-stripe-sandboxes#December 29, 2026 · Sandboxes|Sandboxes]] — Stripe Sandboxes guide covering environment selection, anonymous coding-agent setup, CLI management under an existing live account and testing limits."
+      }
+    },
+    "evidence": {
+      "S1028": "e46d9ec2fa78fd17d1a901296faf35ec8c9c5702b5b53c035f20480d8c5f7aaa",
+      "S1029": "5d9ed4f7905cd8dab4ac0d593abc497b95dc73a171da442ba72bd686a3639722",
+      "S1030": "118b83fd64c9c3cee99b29846c551330addc74c51c9a9cd89f8566fbb17e3148",
+      "S1031": "1ab70f139893cff70280422eecc1e02eeef2ee7d5e8b94015ecc9159a0bcaaa7",
+      "S1032": "8b328fea8cdb533c2de47a5f463096dc0bed0fb6911a22beb5b0759c1e8c5a6e"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "9ded232d2e428668b6c14c60e822b8fcb1c286554756135396258f9acc79d6af",
+    "checksum": "f981fb0cf68fbf520b321078ccbeb8b04bdff21178628949247048de5a32b629",
+    "packet": "0e05f6d74d5a08410531647ecaf53cbb8a0fe782a58b7f588a04f5340b810b63",
+    "index": "8c271d9f0b2b7594c10b58c809ebed8a6a8f518bd4eb9cc03dfe5c08e5d02176",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 59,
+    "owners": [
+      "S1028",
+      "S1029",
+      "S1030",
+      "S1031",
+      "S1032"
+    ],
+    "start": 1833824.810999833,
+    "ready": 1833824.870485666
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "All five December 29 captions accurately route to their respective API v2 chapters. The combined topic preserves platform creation prerequisites and channel limits, user claim authority, thin-event processing and seven-day expiry warning, lifecycle status versus environment, renewal eligibility and link invalidation, and optional API key inclusion without promising plaintext recovery. Example versions remain illustrative. The historical private-preview guide and separate Dashboard and CLI workflows introduce no material contradiction or misleading eligibility claim.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T14:51:24+00:00",
+    "job": "S1028",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "97a6054005adb9e5558ee5d4d84771bea918b0e2f44ae85402af1c61c095ba4f",
+    "deadline": 165,
+    "bytes": 71646,
+    "thread_sha256": "6c68d8cb65372e27b409530cb890a3ce78d340e86afbf7d3520f7875d72fe106",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26406,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 112,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:51:34+00:00",
+    "elapsed": 9.775596000021324,
+    "answer": "82f3cc6b13cf2f7d3eccfaef479c9aa3533289fdea8d0e4879c2869eb9e52556"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:51:24+00:00",
+    "job": "S1028",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "97a6054005adb9e5558ee5d4d84771bea918b0e2f44ae85402af1c61c095ba4f",
+    "deadline": 165,
+    "bytes": 71646,
+    "thread_sha256": "6c68d8cb65372e27b409530cb890a3ce78d340e86afbf7d3520f7875d72fe106",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26406,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 112,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:51:34+00:00",
+    "elapsed": 9.775596000021324,
+    "answer": "82f3cc6b13cf2f7d3eccfaef479c9aa3533289fdea8d0e4879c2869eb9e52556"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "0e05f6d74d5a08410531647ecaf53cbb8a0fe782a58b7f588a04f5340b810b63",
+    "outputs": {
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-create.md": "4c626ccb456d7cfde7b4c75a2c1458bed59523ac5e50b7b5c941339dca2e77f8",
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-event-types.md": "27cbf33cf00e272da7825083c8f1c2324a9b6b6bb6eedd727f03582082fd7bda",
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-object.md": "8625c8646d3ce1dd617f7c4b4f6556a93619fe11de0d2b649680a8fae2881c28",
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-renew-onboarding-link.md": "673db173ab4c580946c1c22091f1dbd6062232604c1b65149448cd5e65491df9",
+      "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-retrieve.md": "ff0d967c9740ce5dc43f0fb2c898600e7faca5dbb3e023beb06fef23173252e3",
+      "wiki/concepts/stripe-sandboxes.md": "197e4cc642cf69373ae605643ce054595c8f37fd4b01a022d358a36be2207c48"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "All five December 29 captions accurately route to their respective API v2 chapters. The combined topic preserves platform creation prerequisites and channel limits, user claim authority, thin-event processing and seven-day expiry warning, lifecycle status versus environment, renewal eligibility and link invalidation, and optional API key inclusion without promising plaintext recovery. Example versions remain illustrative. The historical private-preview guide and separate Dashboard and CLI workflows introduce no material contradiction or misleading eligibility claim.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S1028",
+    "stage": "source",
+    "raw_sha256": "c9cdd91b80c66becc8ff94759cdacb3e8b8bf1f65729c7889b87dabef71b1b88",
+    "result_sha256": "8a8ac60388abd80f13bdc3445e1e70cd8c5a7f1347beb12ab23bf8ab1204ade3",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S1028",
+    "receipt": "85c2ebb82b38796d95b01d29eb676cbae950e5645cf4fea460b72eaedc79b142",
+    "cues": "c918b71f4d4fd248bf94252b5711324ff10c0740f041142688ceb1cb71d082e2",
+    "findings": [],
+    "seconds": 0.0007132918108254671
+  },
+  "source/1/handoff.json": {
+    "ready": 1833529.1616205,
+    "suffix": "db41824f8d5ec662296da127d6b69be1d01d6459349935b59af01916cb35a7fb",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "85c2ebb82b38796d95b01d29eb676cbae950e5645cf4fea460b72eaedc79b142",
+    "input": "372bdcbbd81faae26209b771ae641ae53627fcb07e9b5b886f53286dc4309b69"
+  },
+  "source/1/input.json": {
+    "job_id": "S1028",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-create.md",
+    "canonical_url": "https://docs.stripe.com/api/v2/core/claimable-sandboxes/create",
+    "raw_path": "raw/stripe-api-v2-core-claimable-sandboxes-create-2026-12-29.md",
+    "raw_sha256": "c9cdd91b80c66becc8ff94759cdacb3e8b8bf1f65729c7889b87dabef71b1b88",
+    "concept": "stripe-sandboxes",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "3b811bf8dd209dac089be3f4ab78224d46c8130eb1ff4c93a5e4fca91872218d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1028",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Create a Claimable Sandbox\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-sandboxes]\ncanonical_url: \"https://docs.stripe.com/api/v2/core/claimable-sandboxes/create\"\nraw_files:\n  - \"stripe-api-v2-core-claimable-sandboxes-create-2026-12-29.md\"\n---\n\n## December 29, 2026 · Create a Claimable Sandbox\n\n`POST /v2/core/claimable_sandboxes` creates a prefilled sandbox and returns an onboarding link for a user to claim it into a new or existing Stripe account. Omitting `channel` selects the published Stripe App version by default.\n\n- The calling account must be an app-managed sandbox associated with a claimable sandbox Stripe App. The request example uses `2026-12-16.endive`. (L12–14, L118)\n- Supply `enable_mcp_access`, `onboarding_link_details` and `prefill`. Setting `enable_mcp_access` to `true` returns a Stripe MCP server key. The user can edit prefilled values when claiming the sandbox. (L92–99)\n- Choose `testing` for the external test version or `public` for the published version. A missing version for the selected channel causes HTTP 400. Reaching the testing channel’s live mode installation limit blocks further testing-channel provisioning. (L101–108, L119–121)\n- Stripe distinguishes the rolling 30-day creation quota (HTTP 400) from channel-specific creation rate limits (HTTP 429). Keep request parameters unchanged on an idempotent retry to avoid HTTP 409. (L122–125)\n\nEvidence — [[raw/stripe-api-v2-core-claimable-sandboxes-create-2026-12-29|Create a Claimable Sandbox, December 29]] · L7–26 for creation and the versioned request example, L29–87 for the example response and separate expiry fields, L90–112 for required parameters, channel selection and return type, L114–125 for account, version, quota, retry and rate errors.\n\n## Related\n\n[[stripe]] · [[stripe-sandboxes]]\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-core-claimable-sandboxes-create-2026-12-29|December 29, 2026 · Create a Claimable Sandbox]]\n\n",
+    "quotes": [
+      {
+        "text": "Create a claimable sandbox with prefilled data. The response includes an onboarding link that lets a user claim the sandbox into a new or existing Stripe account.",
+        "location": "L7"
+      },
+      {
+        "text": "Use `testing` to install your app’s external test version or `public` to install its published version. This field defaults to `public` if omitted.",
+        "location": "L102"
+      },
+      {
+        "text": "The account calling the API is not an app managed sandbox associated with a claimable sandbox Stripe App.",
+        "location": "L118"
+      },
+      {
+        "text": "When the account has reached its testing channel live mode install limit and can no longer provision new claimable sandboxes in the testing channel.",
+        "location": "L121"
+      },
+      {
+        "text": "When the account has reached its claimable sandbox creation limit for the rolling 30-day period.",
+        "location": "L122"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1028-route",
+          "target_path": "wiki/concepts/stripe-sandboxes.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-v2-core-claimable-sandboxes-create#December 29, 2026 · Create a Claimable Sandbox|Create a Claimable Sandbox]] — Stripe API v2 operation reference for platforms creating claimable sandboxes, with a `2026-12-16.endive` example, app channel defaults and provisioning errors.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-v2-core-claimable-sandboxes-create-2026-12-29.md",
+    "raw_sha256": "c9cdd91b80c66becc8ff94759cdacb3e8b8bf1f65729c7889b87dabef71b1b88",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1028",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The December 29, 2026 operation reference establishes that omitting `channel` selects `public` and that reaching the testing channel live mode installation limit prevents further testing-channel provisioning (L101–108, L119–121). The source and both standalone answers accurately distinguish the calling account, required inputs, returned object, user claim, channel prerequisites, rolling 30-day quota, rate limits and idempotent retry condition. The example response remains unclaimed. The API version is correctly identified as an example without implying a rollout or eligibility change. All five quotes match their cited lines. The dated reciprocal caption accurately identifies the operation and complements the existing platform guide. The historical preview description requires no change. No material omissions, conflicts or unsupported claims were found.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1028-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:46:28+00:00",
+    "job": "S1028",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e6b2692009a4e714c2d8b0aa8858f1ac4f6d02a5ccead2bfd00a9d3b1842a6a9",
+    "deadline": 165,
+    "bytes": 47783,
+    "thread_sha256": "4e39913c6ba515fe03de1210b810cabc527d0a1eb302cce30bd7eb409e3b0fc7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19935,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 230,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:46:43+00:00",
+    "elapsed": 14.540772333042696,
+    "answer": "bc2ce1fc6851b71e974ffff730b9a440ce1ee22a085dab0b74ebe6de094c053a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:46:28+00:00",
+    "job": "S1028",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e6b2692009a4e714c2d8b0aa8858f1ac4f6d02a5ccead2bfd00a9d3b1842a6a9",
+    "deadline": 165,
+    "bytes": 47783,
+    "thread_sha256": "4e39913c6ba515fe03de1210b810cabc527d0a1eb302cce30bd7eb409e3b0fc7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19935,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 230,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:46:43+00:00",
+    "elapsed": 14.540772333042696,
+    "answer": "bc2ce1fc6851b71e974ffff730b9a440ce1ee22a085dab0b74ebe6de094c053a"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1028",
+    "attempt": 1,
+    "at": "2026-12-30T14:46:43+00:00",
+    "topic": "wiki/concepts/stripe-sandboxes.md",
+    "comparison": "3b5d94d10f2efb2019de1ccfd7101da7f44831634d9c12c1c56b64ec0e6703df",
+    "review": "bc2ce1fc6851b71e974ffff730b9a440ce1ee22a085dab0b74ebe6de094c053a",
+    "reason": "Topic clear. The December 29, 2026 operation reference establishes that omitting `channel` selects `public` and that reaching the testing channel live mode installation limit prevents further testing-channel provisioning (L101–108, L119–121). The source and both standalone answers accurately distinguish the calling account, required inputs, returned object, user claim, channel prerequisites, rolling 30-day quota, rate limits and idempotent retry condition. The example response remains unclaimed. The API version is correctly identified as an example without implying a rollout or eligibility change. All five quotes match their cited lines. The dated reciprocal caption accurately identifies the operation and complements the existing platform guide. The historical preview description requires no change. No material omissions, conflicts or unsupported claims were found.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Create a claimable sandbox with prefilled data. The response includes an onboarding link that lets a user claim the sandbox into a new or existing Stripe account."
+      },
+      {
+        "line": 102,
+        "text": "Use `testing` to install your app’s external test version or `public` to install its published version. This field defaults to `public` if omitted."
+      },
+      {
+        "line": 118,
+        "text": "The account calling the API is not an app managed sandbox associated with a claimable sandbox Stripe App."
+      },
+      {
+        "line": 121,
+        "text": "When the account has reached its testing channel live mode install limit and can no longer provision new claimable sandboxes in the testing channel."
+      },
+      {
+        "line": 122,
+        "text": "When the account has reached its claimable sandbox creation limit for the rolling 30-day period."
+      }
+    ],
+    "summary": "`POST /v2/core/claimable_sandboxes` creates a prefilled sandbox and returns an onboarding link for a user to claim it into a new or existing Stripe account. Omitting `channel` selects the published Stripe App version by default.",
+    "details": "- The calling account must be an app-managed sandbox associated with a claimable sandbox Stripe App. The request example uses `2026-12-16.endive`. (L12–14, L118)\n- Supply `enable_mcp_access`, `onboarding_link_details` and `prefill`. Setting `enable_mcp_access` to `true` returns a Stripe MCP server key. The user can edit prefilled values when claiming the sandbox. (L92–99)\n- Choose `testing` for the external test version or `public` for the published version. A missing version for the selected channel causes HTTP 400. Reaching the testing channel’s live mode installation limit blocks further testing-channel provisioning. (L101–108, L119–121)\n- Stripe distinguishes the rolling 30-day creation quota (HTTP 400) from channel-specific creation rate limits (HTTP 429). Keep request parameters unchanged on an idempotent retry to avoid HTTP 409. (L122–125)",
+    "change": "",
+    "locator": "L7–26 for creation and the versioned request example, L29–87 for the example response and separate expiry fields, L90–112 for required parameters, channel selection and return type, L114–125 for account, version, quota, retry and rate errors.",
+    "caption": "Stripe API v2 operation reference for platforms creating claimable sandboxes, with a `2026-12-16.endive` example, app channel defaults and provisioning errors.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference documents `POST /v2/core/claimable_sandboxes` for a platform calling from an app-managed sandbox associated with a claimable sandbox Stripe App. Supply `enable_mcp_access`, `onboarding_link_details` and `prefill`. The example uses `2026-12-16.endive`. Stripe returns a Claimable Sandbox object with an onboarding link that lets the user edit prefilled values and claim the sandbox into a new or existing Stripe account. The example response is still `unclaimed`. (L7–26, L33–44, L85–86, L92–99, L110–118)",
+      "The December 29, 2026 reference says a platform’s associated app-managed sandbox defaults to `public` when creating a claimable sandbox. Configure a published app version or explicitly select `testing` with an external test version. A missing selected version causes HTTP 400. Once the account reaches its testing channel live mode installation limit, it cannot provision more testing-channel sandboxes. Distinguish that failure from the rolling 30-day creation quota (HTTP 400) and separate public and testing creation rate limits (HTTP 429). For an idempotent retry, preserve the original parameters to avoid HTTP 409. (L101–108, L118–125)"
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:46:03+00:00",
+    "job": "S1028",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "96f2818a4c05674e09b46b081eb3c427c6c82e25fd95522e7fea976d67ce9fba",
+    "deadline": 165,
+    "bytes": 40107,
+    "thread_sha256": "61a32265e95b9a8f4e5a520cbaedbc611e913627b619492a49ec6a551ea0aa6a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17977,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 812,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:46:28+00:00",
+    "elapsed": 25.691812874982134,
+    "answer": "00cd6bb39a6fe194672b08f91daeab04a2658c94afa3fac7acddccc4706ffb6d"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:46:03+00:00",
+    "job": "S1028",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "96f2818a4c05674e09b46b081eb3c427c6c82e25fd95522e7fea976d67ce9fba",
+    "deadline": 165,
+    "bytes": 40107,
+    "thread_sha256": "61a32265e95b9a8f4e5a520cbaedbc611e913627b619492a49ec6a551ea0aa6a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17977,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 812,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:46:28+00:00",
+    "elapsed": 25.691812874982134,
+    "answer": "00cd6bb39a6fe194672b08f91daeab04a2658c94afa3fac7acddccc4706ffb6d"
+  },
+  "source/approved.json": {
+    "job": "S1028",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1028",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Create a Claimable Sandbox\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-sandboxes]\ncanonical_url: \"https://docs.stripe.com/api/v2/core/claimable-sandboxes/create\"\nraw_files:\n  - \"stripe-api-v2-core-claimable-sandboxes-create-2026-12-29.md\"\n---\n\n## December 29, 2026 · Create a Claimable Sandbox\n\n`POST /v2/core/claimable_sandboxes` creates a prefilled sandbox and returns an onboarding link for a user to claim it into a new or existing Stripe account. Omitting `channel` selects the published Stripe App version by default.\n\n- The calling account must be an app-managed sandbox associated with a claimable sandbox Stripe App. The request example uses `2026-12-16.endive`. (L12–14, L118)\n- Supply `enable_mcp_access`, `onboarding_link_details` and `prefill`. Setting `enable_mcp_access` to `true` returns a Stripe MCP server key. The user can edit prefilled values when claiming the sandbox. (L92–99)\n- Choose `testing` for the external test version or `public` for the published version. A missing version for the selected channel causes HTTP 400. Reaching the testing channel’s live mode installation limit blocks further testing-channel provisioning. (L101–108, L119–121)\n- Stripe distinguishes the rolling 30-day creation quota (HTTP 400) from channel-specific creation rate limits (HTTP 429). Keep request parameters unchanged on an idempotent retry to avoid HTTP 409. (L122–125)\n\nEvidence — [[raw/stripe-api-v2-core-claimable-sandboxes-create-2026-12-29|Create a Claimable Sandbox, December 29]] · L7–26 for creation and the versioned request example, L29–87 for the example response and separate expiry fields, L90–112 for required parameters, channel selection and return type, L114–125 for account, version, quota, retry and rate errors.\n\n## Related\n\n[[stripe]] · [[stripe-sandboxes]]\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-core-claimable-sandboxes-create-2026-12-29|December 29, 2026 · Create a Claimable Sandbox]]\n\n",
+      "quotes": [
+        {
+          "text": "Create a claimable sandbox with prefilled data. The response includes an onboarding link that lets a user claim the sandbox into a new or existing Stripe account.",
+          "location": "L7"
+        },
+        {
+          "text": "Use `testing` to install your app’s external test version or `public` to install its published version. This field defaults to `public` if omitted.",
+          "location": "L102"
+        },
+        {
+          "text": "The account calling the API is not an app managed sandbox associated with a claimable sandbox Stripe App.",
+          "location": "L118"
+        },
+        {
+          "text": "When the account has reached its testing channel live mode install limit and can no longer provision new claimable sandboxes in the testing channel.",
+          "location": "L121"
+        },
+        {
+          "text": "When the account has reached its claimable sandbox creation limit for the rolling 30-day period.",
+          "location": "L122"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1028-route",
+            "target_path": "wiki/concepts/stripe-sandboxes.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-v2-core-claimable-sandboxes-create#December 29, 2026 · Create a Claimable Sandbox|Create a Claimable Sandbox]] — Stripe API v2 operation reference for platforms creating claimable sandboxes, with a `2026-12-16.endive` example, app channel defaults and provisioning errors.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-v2-core-claimable-sandboxes-create-2026-12-29.md",
+      "raw_sha256": "c9cdd91b80c66becc8ff94759cdacb3e8b8bf1f65729c7889b87dabef71b1b88",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Create a claimable sandbox with prefilled data. The response includes an onboarding link that lets a user claim the sandbox into a new or existing Stripe account."
+        },
+        {
+          "line": 102,
+          "text": "Use `testing` to install your app’s external test version or `public` to install its published version. This field defaults to `public` if omitted."
+        },
+        {
+          "line": 118,
+          "text": "The account calling the API is not an app managed sandbox associated with a claimable sandbox Stripe App."
+        },
+        {
+          "line": 121,
+          "text": "When the account has reached its testing channel live mode install limit and can no longer provision new claimable sandboxes in the testing channel."
+        },
+        {
+          "line": 122,
+          "text": "When the account has reached its claimable sandbox creation limit for the rolling 30-day period."
+        }
+      ],
+      "summary": "`POST /v2/core/claimable_sandboxes` creates a prefilled sandbox and returns an onboarding link for a user to claim it into a new or existing Stripe account. Omitting `channel` selects the published Stripe App version by default.",
+      "details": "- The calling account must be an app-managed sandbox associated with a claimable sandbox Stripe App. The request example uses `2026-12-16.endive`. (L12–14, L118)\n- Supply `enable_mcp_access`, `onboarding_link_details` and `prefill`. Setting `enable_mcp_access` to `true` returns a Stripe MCP server key. The user can edit prefilled values when claiming the sandbox. (L92–99)\n- Choose `testing` for the external test version or `public` for the published version. A missing version for the selected channel causes HTTP 400. Reaching the testing channel’s live mode installation limit blocks further testing-channel provisioning. (L101–108, L119–121)\n- Stripe distinguishes the rolling 30-day creation quota (HTTP 400) from channel-specific creation rate limits (HTTP 429). Keep request parameters unchanged on an idempotent retry to avoid HTTP 409. (L122–125)",
+      "change": "",
+      "locator": "L7–26 for creation and the versioned request example, L29–87 for the example response and separate expiry fields, L90–112 for required parameters, channel selection and return type, L114–125 for account, version, quota, retry and rate errors.",
+      "caption": "Stripe API v2 operation reference for platforms creating claimable sandboxes, with a `2026-12-16.endive` example, app channel defaults and provisioning errors.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference documents `POST /v2/core/claimable_sandboxes` for a platform calling from an app-managed sandbox associated with a claimable sandbox Stripe App. Supply `enable_mcp_access`, `onboarding_link_details` and `prefill`. The example uses `2026-12-16.endive`. Stripe returns a Claimable Sandbox object with an onboarding link that lets the user edit prefilled values and claim the sandbox into a new or existing Stripe account. The example response is still `unclaimed`. (L7–26, L33–44, L85–86, L92–99, L110–118)",
+        "The December 29, 2026 reference says a platform’s associated app-managed sandbox defaults to `public` when creating a claimable sandbox. Configure a published app version or explicitly select `testing` with an external test version. A missing selected version causes HTTP 400. Once the account reaches its testing channel live mode installation limit, it cannot provision more testing-channel sandboxes. Distinguish that failure from the rolling 30-day creation quota (HTTP 400) and separate public and testing creation rate limits (HTTP 429). For an idempotent retry, preserve the original parameters to avoid HTTP 409. (L101–108, L118–125)"
+      ]
+    },
+    "review": {
+      "job_id": "S1028",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The December 29, 2026 operation reference establishes that omitting `channel` selects `public` and that reaching the testing channel live mode installation limit prevents further testing-channel provisioning (L101–108, L119–121). The source and both standalone answers accurately distinguish the calling account, required inputs, returned object, user claim, channel prerequisites, rolling 30-day quota, rate limits and idempotent retry condition. The example response remains unclaimed. The API version is correctly identified as an example without implying a rollout or eligibility change. All five quotes match their cited lines. The dated reciprocal caption accurately identifies the operation and complements the existing platform guide. The historical preview description requires no change. No material omissions, conflicts or unsupported claims were found.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1028-route"
+      ]
+    },
+    "review_sha256": "bc2ce1fc6851b71e974ffff730b9a440ce1ee22a085dab0b74ebe6de094c053a",
+    "worker_sha256": "00cd6bb39a6fe194672b08f91daeab04a2658c94afa3fac7acddccc4706ffb6d",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S1028",
+      "stage": "classification",
+      "raw_sha256": "c9cdd91b80c66becc8ff94759cdacb3e8b8bf1f65729c7889b87dabef71b1b88",
+      "result_sha256": "84befabcd5f4eccdf9b7bebf0f14a7f9a644f897de6248a381599a814a7e189a",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S1028",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "new",
+    "category": "API reference",
+    "section": "api",
+    "title": "Create a Claimable Sandbox",
+    "reason": "New object, event or operation with distinct implementation details to review.",
+    "source_match": "New catalog URL",
+    "review_step": "Check existing coverage and new URL scope.",
+    "canonical_url": "https://docs.stripe.com/api/v2/core/claimable-sandboxes/create",
+    "raw_path": "raw/stripe-api-v2-core-claimable-sandboxes-create-2026-12-29.md",
+    "current_line": "5",
+    "prior_raw": "",
+    "prior_line": "",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "new",
+    "screen": "new",
+    "raw_sha256": "c9cdd91b80c66becc8ff94759cdacb3e8b8bf1f65729c7889b87dabef71b1b88",
+    "prior_sha256": "",
+    "diff_sha256": "",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "8aaa144245289a4609bdccc822986bc8e8df353eb2b5136ce6dcca9b0eccbdfd",
+    "job_id": "S1028",
+    "source_target": "wiki/sources/source-stripe-api-v2-core-claimable-sandboxes-create.md",
+    "concept": "stripe-sandboxes",
+    "concept_path": "wiki/concepts/stripe-sandboxes.md",
+    "questions": [
+      "For “Create a Claimable Sandbox”, which action or information is documented, who can use it and under what conditions?",
+      "What is a consequential limit or exception in “Create a Claimable Sandbox” and how should the reader handle it? If none is documented, state a practical prerequisite or boundary."
+    ],
+    "queue_position": 52,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The source_required classification is justified by the channel default, version prerequisites, rolling quota and distinct retry and rate-limit errors missing from the existing guide summary at lines 16–23. The stripe-sandboxes concept is the appropriate route. Both answers accurately preserve the December 29, 2026 operation’s caller, user action, required parameters and limits. The API version is correctly identified as an example. All three quotes match the cited lines. No material omissions or unresolved findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-30T14:36:47+00:00",
+    "job": "S1028",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "431c668e095834605e9bb5bb41a72c1f7a8cd2fb5398ec47e2b9c9c1065ccda1",
+    "deadline": 165,
+    "bytes": 40597,
+    "thread_sha256": "95cb52fb7125e2fd80332f0cf45904905b9d7e19cbc4e55b39d69438435a849a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18082,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 113,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:37:14+00:00",
+    "elapsed": 26.95513466722332,
+    "answer": "5072d16f78ed85f5487b9104215ce7ed2be224bdae39c7bed32db611a9c6389b"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:36:47+00:00",
+    "job": "S1028",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "431c668e095834605e9bb5bb41a72c1f7a8cd2fb5398ec47e2b9c9c1065ccda1",
+    "deadline": 165,
+    "bytes": 40597,
+    "thread_sha256": "95cb52fb7125e2fd80332f0cf45904905b9d7e19cbc4e55b39d69438435a849a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18082,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 113,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:37:14+00:00",
+    "elapsed": 26.95513466722332,
+    "answer": "5072d16f78ed85f5487b9104215ce7ed2be224bdae39c7bed32db611a9c6389b"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The December 29, 2026 claimable sandboxes guide summary at wiki/sources/source-stripe-sandboxes-claimable-sandboxes.md lines 16–23 covers platform setup, creation, credentials and the testing installation cap. The operation reference adds the public channel default, channel-specific version failures, the rolling 30-day creation quota, separate channel rate errors and the HTTP 409 retry condition at lines 101–102 and 118–125. These distinctions affect channel selection and error recovery. The example API version alone establishes no change in requirements. Stripe sandboxes is the appropriate concept.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 99,
+        "text": "When a user claims the sandbox, they will be able to update these values."
+      },
+      {
+        "line": 102,
+        "text": "This field defaults to `public` if omitted."
+      },
+      {
+        "line": 123,
+        "text": "An idempotent retry occurred with different request parameters."
+      }
+    ],
+    "q1": "The December 29, 2026 reference documents POST /v2/core/claimable_sandboxes for an app-managed sandbox account associated with a claimable sandbox Stripe App. The caller must supply enable_mcp_access, onboarding_link_details and prefill. Setting enable_mcp_access to true returns an MCP key. The response includes a link through which the user can edit prefilled values and claim the sandbox into a new or existing Stripe account. The example uses Stripe API version 2026-12-16.endive (lines 7–18, 92–99, 110–118).",
+    "q2": "The December 29, 2026 reference says that omitting channel selects public and requires a published app version. To preinstall the external test version, explicitly select testing and configure that version. Reaching the account’s testing-channel live mode installation cap blocks further testing-channel creation. Check the returned code to distinguish this HTTP 400 failure from the rolling 30-day creation quota, also HTTP 400, and channel-specific HTTP 429 rate limits. Keep request parameters unchanged on an idempotent retry to avoid HTTP 409 (lines 101–108, 119–125)."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-30T14:36:03+00:00",
+    "job": "S1028",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "69e79bc1459623d83d1f09175ddba67494768bbb8c776d29535fc299136a73a9",
+    "deadline": 165,
+    "bytes": 37316,
+    "thread_sha256": "d368ce9a7ec9ff0db8a4ac391211fc93b4cf65941e2e544963766e61ccc0fbe9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17321,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 449,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:36:47+00:00",
+    "elapsed": 44.14631066704169,
+    "answer": "84befabcd5f4eccdf9b7bebf0f14a7f9a644f897de6248a381599a814a7e189a"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-30T14:36:03+00:00",
+    "job": "S1028",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "69e79bc1459623d83d1f09175ddba67494768bbb8c776d29535fc299136a73a9",
+    "deadline": 165,
+    "bytes": 37316,
+    "thread_sha256": "d368ce9a7ec9ff0db8a4ac391211fc93b4cf65941e2e544963766e61ccc0fbe9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17321,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 449,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:36:47+00:00",
+    "elapsed": 44.14631066704169,
+    "answer": "84befabcd5f4eccdf9b7bebf0f14a7f9a644f897de6248a381599a814a7e189a"
+  },
+  "triage/approved.json": {
+    "id": "S1028",
+    "attempt": 1,
+    "worker": "84befabcd5f4eccdf9b7bebf0f14a7f9a644f897de6248a381599a814a7e189a",
+    "reviewer": "5072d16f78ed85f5487b9104215ce7ed2be224bdae39c7bed32db611a9c6389b",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The December 29, 2026 claimable sandboxes guide summary at wiki/sources/source-stripe-sandboxes-claimable-sandboxes.md lines 16–23 covers platform setup, creation, credentials and the testing installation cap. The operation reference adds the public channel default, channel-specific version failures, the rolling 30-day creation quota, separate channel rate errors and the HTTP 409 retry condition at lines 101–102 and 118–125. These distinctions affect channel selection and error recovery. The example API version alone establishes no change in requirements. Stripe sandboxes is the appropriate concept.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 99,
+          "text": "When a user claims the sandbox, they will be able to update these values."
+        },
+        {
+          "line": 102,
+          "text": "This field defaults to `public` if omitted."
+        },
+        {
+          "line": 123,
+          "text": "An idempotent retry occurred with different request parameters."
+        }
+      ],
+      "q1": "The December 29, 2026 reference documents POST /v2/core/claimable_sandboxes for an app-managed sandbox account associated with a claimable sandbox Stripe App. The caller must supply enable_mcp_access, onboarding_link_details and prefill. Setting enable_mcp_access to true returns an MCP key. The response includes a link through which the user can edit prefilled values and claim the sandbox into a new or existing Stripe account. The example uses Stripe API version 2026-12-16.endive (lines 7–18, 92–99, 110–118).",
+      "q2": "The December 29, 2026 reference says that omitting channel selects public and requires a published app version. To preinstall the external test version, explicitly select testing and configure that version. Reaching the account’s testing-channel live mode installation cap blocks further testing-channel creation. Check the returned code to distinguish this HTTP 400 failure from the rolling 30-day creation quota, also HTTP 400, and channel-specific HTTP 429 rate limits. Keep request parameters unchanged on an idempotent retry to avoid HTTP 409 (lines 101–108, 119–125)."
+    }
+  }
+}

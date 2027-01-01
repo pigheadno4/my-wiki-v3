@@ -1,0 +1,67 @@
+{
+  "job_id": "api-issuing-transactions",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/transactions",
+  "raw_path": "raw/stripe-api-issuing-transactions-2026-11-07.md",
+  "raw_sha256": "85ea8fcfcb3f15bfe45087512856a41309616f469cab190695b343090bd75cdb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 46
+    }
+  ],
+  "quotes": [
+    {
+      "text": "POST /v1/issuing/transactions/:id",
+      "location": "raw/stripe-api-issuing-transactions-2026-11-07.md:11"
+    },
+    {
+      "text": "/v1/test_helpers/issuing/transactions/create_force_capture",
+      "location": "raw/stripe-api-issuing-transactions-2026-11-07.md:23"
+    },
+    {
+      "text": "`issuing_transaction.purchase_details_receipt_updated`",
+      "location": "raw/stripe-api-issuing-transactions-2026-11-07.md:38"
+    },
+    {
+      "text": "updated with receipt data.",
+      "location": "raw/stripe-api-issuing-transactions-2026-11-07.md:39"
+    },
+    {
+      "text": "results in funds entering or leaving your Stripe account",
+      "location": "raw/stripe-api-issuing-transactions-2026-11-07.md:44"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 524",
+      "finding": "Routes to Issuing Radar authorization assessment but has no Issuing Transactions family or event entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 11-24",
+      "finding": "Covers a separate issuer-side scoring API before approval or decline, without settled funds movement or these transaction event semantics."
+    }
+  ],
+  "findings": [
+    "Raw lines 7-31 map three standard update/read/list routes and three explicitly test-mode force capture and refund simulation routes.",
+    "Raw lines 33-44 distinguish creation, receipt data update and ordinary update event triggers. Issued-card events moving funds into or out of the Stripe account, such as completed purchases or refunds, are represented as transactions.",
+    "Raw line 46 routes to the related issued-card transaction guide; it gives no additional behaviors in this capture."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The family provides a reusable search entry for the standard/test route distinction, the transaction object boundary versus authorization assessment, and a dedicated receipt update event.",
+  "proposed_routing": "Create `wiki/sources/source-stripe-api-issuing-transactions.md` with the route map and event trigger scope, indexed from Stripe. Link endpoint or event references when approved for their respective detailed contracts.",
+  "uncertainties": [
+    "There is no request schema, object-field contract, event delivery/order/payload/version or overlap rule, no test helper effects beyond their navigation labels, and no live observed funds movement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/transactions maps `POST` update, `GET` retrieve and list under `/v1/issuing/transactions`, and force capture, unlinked refund and linked transaction refund under the separate `/v1/test_helpers/issuing/transactions` path (raw lines 7-31). The family says issued-card use with funds leaving or entering the Stripe account, including a completed purchase or refund, is represented as an Issuing Transaction. It distinguishes `issuing_transaction.created`, `issuing_transaction.purchase_details_receipt_updated` for update with receipt data, and `issuing_transaction.updated` (raw lines 33-44). It does not establish event payloads or delivery/order, whether events co-emit, helper prerequisites, endpoint parameters, API version, or observed movement.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/issuing/transactions. The Stripe index’s adjacent Radar Issuing route covers fraud evaluation before an authorization, leaving the transaction family and receipt-data event gap. Raw lines 7-31 and 46 are navigation to endpoint and guide details, while raw lines 33-44 provide factual object and trigger boundaries. Add an indexed family source preserving test-only labels, the receipt-specific trigger, and missing field, overlap and delivery behavior."
+  }
+}

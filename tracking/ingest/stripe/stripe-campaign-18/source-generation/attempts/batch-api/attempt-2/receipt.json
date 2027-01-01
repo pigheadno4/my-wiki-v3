@@ -1,0 +1,65 @@
+{
+  "job_id": "batch-api",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe Batch Jobs Overview\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/batch-api\"\nraw_files:\n  - \"stripe-batch-api-2026-11-07.md\"\ntags: [stripe, batch-jobs, bulk-operations, api]\n---\n\n## Overview\n\nThe [[stripe|Stripe]] [[stripe-batch-jobs|Batch Jobs]] guide captured November 7, 2026 describes uploading a file to run many API operations asynchronously. A job targets one supported endpoint. The guide recommends batching for migrations and mass updates. Use separate jobs for dependent steps, and avoid multiple updates to the same object within a single job because processing order is unspecified (raw lines 7–39).\n\n## Input, lifecycle and correlation\n\nCreate the job and choose the endpoint, upload the input, monitor status with polling or webhooks, then download the results (raw lines 26–39). The input is JSONL, with a 5 GB maximum and at most 2 million lines per run. Each request uses `POST` or `DELETE` against the selected endpoint. The upload itself uses HTTP `PUT` to the upload URL. Processing and output order are unspecified. Use the client-supplied `id` to correlate each result to its request (raw lines 45–57 and 63).\n\nThe overview says exceeding the line cap fails validation and creates no resources (raw line 57). The [running guide’s input file section](../../raw/stripe-batch-api-create-2026-11-07.md#L90-L95) also gives the cap and describes `validation_failed` before processing. Its [lifecycle table](../../raw/stripe-batch-api-create-2026-11-07.md#L625-L636) limits `validation_failed` to `skip_validation: false`. The captures leave the outcome for an over-cap file with validation skipped unresolved. See [[source-stripe-batch-api-create]] for the separate running guide.\n\n## Time limits and partial results\n\nThe upload URL expires five minutes after creation. The job moves to `upload_timeout` if its upload window expires, and you need a new job. Processing is limited to seven days. A job that exceeds it moves to `timeout` with partial output available. Results remain downloadable for 30 days after the job finishes, and obtaining the job again returns a new download URL (raw lines 55–63).\n\n## Related Pages\n\n- [[stripe-batch-jobs]] — Lifecycle, inputs and outcomes.\n- [[source-stripe-batch-api-create]] — Run a batch job.\n- [[source-stripe-batch-api-best-practices]] — Plan and monitor batch workloads.\n\n## Related raw API references\n\n- [[raw/stripe-batch-api-supported-endpoints-2026-11-07|Supported endpoints reference]]\n\n## Raw Sources\n\n- [[raw/stripe-batch-api-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Each batch job targets a single endpoint, and all requests in the batch go to that endpoint.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:37"
+    },
+    {
+      "text": "Batch jobs support only JSONL (newline-delimited JSON) files.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:47"
+    },
+    {
+      "text": "Use the `id` field to match each result to its request.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:53"
+    },
+    {
+      "text": "transition to `timeout` status, with partial results available.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:55"
+    },
+    {
+      "text": "The upload URL expires 5 minutes after job creation.",
+      "location": "raw/stripe-batch-api-2026-11-07.md:61"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "batch-api-single-endpoint-lifecycle",
+        "target_path": "wiki/concepts/stripe-batch-jobs.md",
+        "update_kind": "durable_fact",
+        "anchor": "Batch job lifecycle",
+        "proposed_markdown": "A Batch Job asynchronously processes a JSONL input file against one supported Stripe API endpoint. Use each request’s `id` to correlate results because processing and output order are unspecified. Jobs that exceed the processing window can return partial results. See [[source-stripe-batch-api]].",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "batch-api-source",
+        "target_path": "wiki/concepts/stripe-batch-jobs.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Sources",
+        "proposed_markdown": "- [[source-stripe-batch-api]] — November 2026 overview of Batch Jobs, input constraints, asynchronous processing and result availability.",
+        "quote_indexes": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-batch-api-2026-11-07.md",
+  "raw_sha256": "76ceadc8036f5d857fe86049c267ff677b18e3f138aff013ca05f377914974fd",
+  "status": "candidate_ready"
+}

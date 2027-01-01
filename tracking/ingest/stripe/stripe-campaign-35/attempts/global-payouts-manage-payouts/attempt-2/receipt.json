@@ -1,0 +1,95 @@
+{
+  "job_id": "global-payouts-manage-payouts",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/global-payouts/manage-payouts",
+  "raw_path": "raw/stripe-global-payouts-manage-payouts-2026-11-07.md",
+  "raw_sha256": "af8ff2ffe85e985e1c671de2fcf589769a779eddb03756434ad1f017c3e2d776",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 60
+    },
+    {
+      "start": 61,
+      "end": 106
+    },
+    {
+      "start": 107,
+      "end": 155
+    },
+    {
+      "start": 156,
+      "end": 208
+    },
+    {
+      "start": 209,
+      "end": 274
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe doesn’t hold funds for a scheduled payout.",
+      "location": "raw/stripe-global-payouts-manage-payouts-2026-11-07.md:60"
+    },
+    {
+      "text": "A posted status doesn’t guarantee that your recipient has received money",
+      "location": "raw/stripe-global-payouts-manage-payouts-2026-11-07.md:63"
+    },
+    {
+      "text": "the API returns the `outbound_payment_cannot_be_processed` error code and doesn’t create an OutboundPayment.",
+      "location": "raw/stripe-global-payouts-manage-payouts-2026-11-07.md:119"
+    },
+    {
+      "text": "A payout can become ineligible for cancellation before Stripe processes your request, even if it was cancelable when you checked.",
+      "location": "raw/stripe-global-payouts-manage-payouts-2026-11-07.md:236"
+    },
+    {
+      "text": "Stripe can’t guarantee a reversal, and some payout methods aren’t reversible.",
+      "location": "raw/stripe-global-payouts-manage-payouts-2026-11-07.md:238"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "2030–2041",
+      "finding": "Money Management Outbound Payments API (v2) lists the operation and object references."
+    },
+    {
+      "path": "wiki/concepts/stripe-money-management-v2.md",
+      "scope": "50–62, 66–90",
+      "finding": "Outbound Payments covers cancellation and transaction states, with room to link the management workflow and PayoutIntent boundaries."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-changelog.md",
+      "scope": "653–659",
+      "finding": "Existing under-review event and both failed reasons, with review length and funds outcomes unspecified in the release note."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts.md",
+      "scope": "16–20",
+      "finding": "Product comparison covers a conditional Support reversal request within 24 hours and no guaranteed reversal."
+    }
+  ],
+  "findings": [
+    "Sandbox secret keys work while live Global Payouts needs a restricted API key with documented configuration and Money Management permissions. Examples use `2026-10-28.preview` (raw lines 11-19, 34-52).",
+    "Find the most recent OutboundPayment via `latest_payout.outbound_payment`. Scheduled pending PayoutIntents do not hold funds; processing attempts reserve funds. Posting means funds leave, but no proven receipt. A return creates a separate funds-return transaction. Intent and attempt events are separate, and under-review events leave the attempt processing (raw lines 23-113).",
+    "Pre-creation rejection returns `outbound_payment_cannot_be_processed` without an OutboundPayment. Review holds reserve funds and withhold expected arrival; approved holds resume, rejected reviews and qualifying FX drift fail with distinct reasons and funds return (raw lines 115-129).",
+    "Trace ID and itemized receipt live on the OutboundPayment. Dashboard reports and API Transaction/TransactionEntry routes have separate timing and fields. Sigma or Data Pipeline Global Payouts reporting is private preview (raw lines 131-204).",
+    "Cancel eligible Intent or attempt promptly because status may race. Posted domestic US ACH/Fedwire reversals can be requested through Support within 24 hours from creation; UK FPS or cross-border is unsupported, and reversal is not guaranteed. Inspect failure/return reason, fix destination details and retry as appropriate. Global default methods and communication settings are optional and overrideable (raw lines 206-274)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This cross-resource operating guide combines dashboard settings, cancellation race, risk failures, trace ID, report scope and posted reversal eligibility beyond the existing Outbound Payment object and operation sources.",
+  "proposed_routing": "Add dated guide under wiki/stripe-index.md#Money Management Outbound Payments API (v2) and link it from wiki/concepts/stripe-money-management-v2.md#Outbound Payments.",
+  "uncertainties": [
+    "Examples do not establish cancellation race outcomes, reversal success, exact review or return timing, receipt by the destination bank or preview reporting access. Generic send, testing and support links provide navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/global-payouts/manage-payouts documents Dashboard and API management after creating a Global Payout. Sandbox secret keys work. Live full-access `sk_live_...` keys do not work. Use a restricted live key with Recipient Configuration Write, Money Management Financial Accounts Read, and Write for Money Management Payout Methods, Outbound Payments and Payout Intents for a standard integration (raw lines 11-19). Sample requests use `2026-10-28.preview`. A PayoutIntent’s `latest_payout.outbound_payment` identifies its latest attempt, whose `receipt_url` and `tracking_details.bank_account.trace_id` support receipts and tracing. Scheduled `pending` Intents do not reserve funds and become `processing` on the send date, while processing OutboundPayments reserve funds. Inspect Intent `next_action` when required. `posted` indicates funds left without showing that the recipient received them. Failed/canceled attempts void the pending transaction; a return brings funds back separately and is typically 2–3 business days depending on country (raw lines 11-80, 131-149). Intent and attempt events are separate, and verify webhook signatures before trusting them. Payout reviews typically take up to two business days and can delay arrival. A review hold keeps the attempt processing with `under_review`, reserved funds and no expected arrival date. A pre-creation rejection returns `outbound_payment_cannot_be_processed` without an attempt; after review approval resumes processing, rejection fails as `review_rejected`, voids the pending transaction and returns funds. The guide directs contacting Stripe Support for more information before retrying after a review rejection, while excessive FX change can fail as `fx_rate_drift_exceeded_after_review` after approval (raw lines 82-129). Report CSV, balance summaries, Transactions and TransactionEntries are separate routes. Reports can lag 96 hours for fees and 24 hours for other activity; Sigma/Data Pipeline reporting is private preview (raw lines 151-204). Cancel a pending/requires-action Intent or cancel one processing only if its attempt remains cancelable. Direct OutboundPayment cancellation requires processing and `cancelable=true`, which can change before handling. Posted US domestic ACH/Fedwire may be reversed through Support within 24 hours of creation, without a guarantee. UK FPS and cross-border are excluded. Failure reasons are in Intent `next_action.handle_failure.failure_reason` or return details in attempt `status_details.returned`. For ordinary failed or returned payouts, inspect the reason, confirm destination details, obtain corrections if necessary and then retry. Contact Stripe Support if the reason is unclear or failure recurs. Global payout-method defaults apply to new payouts and recipients, while the recipient communication permission separately governs Stripe emailing recipients by default. Both global settings can be overridden in the API or Dashboard (raw lines 206-274).",
+    "Q2": "Use source_required for https://docs.stripe.com/global-payouts/manage-payouts. Add a dated Global Payout management entry in `wiki/stripe-index.md#Money Management Outbound Payments API (v2)` and cross-link from `wiki/concepts/stripe-money-management-v2.md#Outbound Payments`. The existing API routes cover individual states, attempts and cancellation. `wiki/sources/source-stripe-api-changelog.md#June 2026 preview outbound internal review` already covers the under-review event and both review failure reasons. `wiki/sources/source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts.md#Timing, risk and recipient setup` already covers broad conditional reversal and Support timing. This guide adds the pre-creation rejection, hold and reserved-funds/arrival behavior, rail-specific reversal eligibility and the operational relationship among PayoutIntent, attempt and report surfaces, risk hold and error effects, conditional cancellation, posted reversal and communication defaults (raw lines 34-80, 94-129, 151-274). Preserve the difference between posting and receipt, typical versus guaranteed timing and conditional reversibility, and avoid treating the private preview form, testing and send guides as evidence of enrollment or runtime behavior (raw lines 63-80, 115-129, 192-204, 236-253)."
+  }
+}

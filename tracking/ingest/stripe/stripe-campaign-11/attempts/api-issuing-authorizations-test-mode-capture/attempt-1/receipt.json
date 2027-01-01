@@ -1,0 +1,77 @@
+{
+  "job_id": "api-issuing-authorizations-test-mode-capture",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/authorizations/test_mode_capture",
+  "raw_path": "raw/stripe-api-issuing-authorizations-test-mode-capture-2026-11-07.md",
+  "raw_sha256": "03ade5a131515b15bd66821ce9911134c015584f6c5235bc3b02ec66f5481294",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 109
+    },
+    {
+      "start": 110,
+      "end": 156
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Capture a test-mode authorization.",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-capture-2026-11-07.md:7"
+    },
+    {
+      "text": "If not provided, the full amount of the authorization will be captured.",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-capture-2026-11-07.md:146"
+    },
+    {
+      "text": "Whether to close the authorization after capture. Defaults to true. Set to false to enable multi-capture flows.",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-capture-2026-11-07.md:149"
+    },
+    {
+      "text": "An Authorization object.",
+      "location": "raw/stripe-api-issuing-authorizations-test-mode-capture-2026-11-07.md:156"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 519–528 and 947–956, Issuing capture search",
+      "finding": "Routes Radar assessment and public events without a test capture contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–24",
+      "finding": "Covers pre-authorization scoring. That operation does not answer Issuing sandbox capture."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "Lines 12–25",
+      "finding": "Gives event taxonomy and Issuing webhook preview/selection qualifications without binding this helper to a particular event."
+    }
+  ],
+  "findings": [
+    "Test capture targets an existing test Authorization ID. Omitted capture_amount means full amount; a supplied amount uses authorization currency's smallest unit.",
+    "close_authorization defaults true. Set false to enable multi-capture tests. Optional purchase_details accepts merchant-provided purchase information.",
+    "The Endive example's Authorization is test mode and reversed with no transactions, and its nested Card is canceled. This fixture does not show successful capture or prove canceled cards are supported."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "No current Issuing source covers testing multi-capture. These defaults can close the test authorization unintentionally and affect whether a multi-capture scenario is exercised. The reversed, transaction-empty fixture also needs a visible limitation.",
+  "proposed_routing": "Add a dated Capture a test-mode Issuing Authorization entry in the grouped Stripe Issuing Authorizations API route, next to test creation and separate live authorization scope. Make amount, open/close and fixture criteria readily retrievable.",
+  "uncertainties": [
+    "The page does not resolve eligible starting states, response effect by amount, allowed capture count, state transitions, exact errors or event delivery.",
+    "Linked purchase_details and currency guidance are navigation. The sample does not establish live funds capture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/authorizations/test_mode_capture documents an authenticated POST /v1/test_helpers/issuing/authorizations/{id}/capture using a required Authorization ID and returning an Authorization (raw lines 5-15 and raw lines 140-156). Optional capture_amount defaults to the full authorization amount and uses the smallest unit of its currency. Optional close_authorization defaults true and false enables multi-capture; purchase_details is optional (raw lines 145-152). The Endive illustration shows a canceled nested Card and a non-live Authorization with amount zero, approved=true, status reversed and an empty transactions list (raw lines 19-30, raw lines 77-93, raw lines 106-111 and raw lines 123-138). This is not a demonstrated successful capture, and the page gives no prerequisite statuses, errors, event guarantee or settlement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/authorizations/test_mode_capture. wiki/index.md → wiki/stripe-index.md currently gives separate Radar and events routes without a test capture source. Add a dated grouped Issuing Authorization route for the factual full amount default, close-by-default and multi-capture exception, and return identity (raw lines 140-156). Keep test-only and Endive example scope and make the reversed, transaction-empty fixture visible without inferring its cause or a succeeded capture (raw lines 9-15 and raw lines 123-138). Currency and nested purchase links are navigation. Allowed states or webhook and live financial outcomes remain unverified."
+  }
+}

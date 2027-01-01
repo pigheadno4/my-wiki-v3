@@ -1,0 +1,154 @@
+--- raw/stripe-sdks-set-version-2026-11-07.md
++++ raw/stripe-sdks-set-version-2026-12-29.md
+@@ -4,9 +4,7 @@
+ 
+ Your default API version gets set the first time you make an API request. If your API requests don’t specify an API version with the `Stripe-Version` header, Stripe uses your account’s default API version, which you can view and upgrade in [Workbench](https://dashboard.stripe.com/workbench/overview).
+ 
+-Sandboxes that copy settings instead inherit the live account’s default API version during setup. See [sandbox API versions](https://docs.stripe.com/sandboxes/dashboard/sandbox-settings.md#api-version).
+-
+-You can choose a sandbox’s default API version during creation.
++You can set a sandbox’s default API version during creation or change it afterward without changing your live account’s default. If you don’t choose a version, sandboxes that copy settings inherit the live account’s default API version during setup, and blank sandboxes use the latest API version. See [sandbox API versions](https://docs.stripe.com/sandboxes/dashboard/sandbox-settings.md#api-version).
+ 
+ When you retrieve an event through the API, the structure of the event that Stripe returns is defined by the account’s default API version at the time the event occurred.
+ 
+@@ -16,16 +14,16 @@
+ 
+ #### Ruby
+ 
+-The [stripe-ruby](https://github.com/stripe/stripe-ruby) library allows you to set the API version globally or on a per-request basis.
++The [stripe-ruby](https://github.com/stripe/stripe-ruby) library allows you to set the API version for a client or on a per-request basis.
+ 
+ If you don’t set an API version, recent versions of stripe-ruby use the API version that was latest at the time your version of stripe-ruby was released. Versions of stripe-ruby before [v9](https://github.com/stripe/stripe-ruby/blob/master/CHANGELOG.md#900---2023-08-16) use your account’s default API version.
+ 
+-To set the API version **globally** with the SDK, assign the version to the `Stripe.api_version` property:
++To set the API version for all requests made by a `StripeClient`, provide the `stripe_version` option when you create the client:
+ 
+ ```ruby
+ require 'stripe'
+ # Don't put any keys in code. See /keys-best-practices.
+-client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>', stripe_version: '2026-10-28.endive')
++client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>', stripe_version: '2026-12-16.endive')
+ ```
+ 
+ Or set the version per-request:
+@@ -35,15 +33,14 @@
+ # Don't put any keys in code. See /keys-best-practices.
+ client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>')
+ intent = client.v1.payment_intents.retrieve(
+-  'pi_1DlIVK2eZvKYlo2CW4yj5l2C',
+-  {
+-    stripe_version: '2026-10-28.endive',
+-  },
++  '{{PAYMENT_INTENT_ID}}',
++  {},
++  {stripe_version: '2026-12-16.endive'},
+ )
+ intent.capture
+ ```
+ 
+-> When you override the version globally or per-request, the API response objects are also returned in that version.
++> When you override the version for a client or per-request, the API response objects are also returned in that version.
+ 
+ #### Python
+ 
+@@ -56,8 +53,8 @@
+ ```python
+ import stripe
+ # Don't put any keys in code. See /keys-best-practices.
+-stripe.api_key = <<YOUR_SECRET_KEY>>
+-stripe.api_version = '2026-10-28.endive'
++stripe.api_key = "<<YOUR_SECRET_KEY>>"
++stripe.api_version = '2026-12-16.endive'
+ ```
+ 
+ Or set the version per-request:
+@@ -65,8 +62,8 @@
+ ```python
+ import stripe
+ intent = stripe.PaymentIntent.retrieve(
+-  "pi_1DlIVK2eZvKYlo2CW4yj5l2C",
+-  stripe_version="2026-10-28.endive",
++  "{{PAYMENT_INTENT_ID}}",
++  stripe_version="2026-12-16.endive",
+ )
+ intent.capture()
+ ```
+@@ -79,13 +76,13 @@
+ 
+ If you don’t set an API version, recent versions of stripe-php use the API version that was latest at the time your version of stripe-php was released. Versions of stripe-php before [v11](https://github.com/stripe/stripe-php/blob/master/CHANGELOG.md#1100---2023-08-16) use your account’s default API version.
+ 
+-To set the API version **globally** with the SDK, pass the version to the `\Stripe\Stripe::setApiVersion()` method:
++To set the API version **globally** with the SDK, pass the `stripe_version` option when you create the `\Stripe\StripeClient`:
+ 
+ ```php
+ $stripe = new \Stripe\StripeClient([
+   // Don't put any keys in code. See /keys-best-practices.
+   "api_key" => "<<YOUR_SECRET_KEY>>",
+-  "stripe_version" => "2026-10-28.endive"
++  "stripe_version" => "2026-12-16.endive"
+ ]);
+ ```
+ 
+@@ -93,9 +90,9 @@
+ 
+ ```php
+ $intent = $stripe->paymentIntents->capture(
+-  'pi_1DlIVK2eZvKYlo2CW4yj5l2C',
++  '{{PAYMENT_INTENT_ID}}',
+   [],
+-  ['stripe_version' => '2026-10-28.endive']
++  ['stripe_version' => '2026-12-16.endive']
+ );
+ ```
+ 
+@@ -118,15 +115,15 @@
+ ```javascript
+ // Don't put any keys in code. See /keys-best-practices.
+ const stripe = require('stripe')('<<YOUR_SECRET_KEY>>', {
+-  apiVersion: '2026-10-28.endive',
++  apiVersion: '2026-12-16.endive',
+ });
+ ```
+ 
+ Or set the version per-request:
+ 
+ ```javascript
+-const intent = await stripe.paymentIntents.retrieve('pi_1DlIVK2eZvKYlo2CW4yj5l2C', {
+-  apiVersion: '2026-10-28.endive',
++const intent = await stripe.paymentIntents.retrieve('{{PAYMENT_INTENT_ID}}', {
++  apiVersion: '2026-12-16.endive',
+ });
+ ```
+ 
+@@ -134,12 +131,12 @@
+ 
+ The TypeScript types reflect the latest API version at the time of release. This version is encoded in the [API_VERSION file](https://github.com/stripe/stripe-node/blob/master/API_VERSION).
+ 
+-Import Stripe as a default import and instantiate it as `new Stripe()` with the latest API version.
++Import Stripe as a default import and instantiate it as `new Stripe()` with the latest API version. Load your secret key from the `STRIPE_SECRET_KEY` environment variable.
+ 
+ ```javascript
+ import Stripe from 'stripe';
+-const stripe = new Stripe('<<YOUR_PUBLISHABLE_KEY>>', {
+-  apiVersion: '2026-10-28.endive'
++const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
++  apiVersion: '2026-12-16.endive'
+ });
+ ```
+ 
+@@ -160,13 +157,13 @@
+ ```sh
+ curl https://api.stripe.com/v1/charges \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Version: 2026-10-28.endive"
++  -H "Stripe-Version: 2026-12-16.endive"
+ ```
+ 
+ #### Stripe CLI
+ 
+ ```sh
+-stripe charges create --stripe-version 2026-10-28.endive
++stripe charges create --stripe-version 2026-12-16.endive
+ ```
+ 
+ ### Upgrading your API version

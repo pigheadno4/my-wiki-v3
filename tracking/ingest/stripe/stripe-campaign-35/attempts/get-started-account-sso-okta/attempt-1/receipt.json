@@ -1,0 +1,90 @@
+{
+  "job_id": "get-started-account-sso-okta",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/account/sso/okta",
+  "raw_path": "raw/stripe-get-started-account-sso-okta-2026-11-07.md",
+  "raw_sha256": "c87d5444129aa66fc451767130016748a2d3f6da2d67e5ffbb44e374342026ed",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 175
+    },
+    {
+      "start": 176,
+      "end": 255
+    },
+    {
+      "start": 256,
+      "end": 329
+    }
+  ],
+  "quotes": [
+    {
+      "text": "don’t delete the `TXT` record",
+      "location": "raw/stripe-get-started-account-sso-okta-2026-11-07.md:23"
+    },
+    {
+      "text": "Stripe automatically creates a user account the first time a user signs in through SSO.",
+      "location": "raw/stripe-get-started-account-sso-okta-2026-11-07.md:35"
+    },
+    {
+      "text": "Combine values across groups",
+      "location": "raw/stripe-get-started-account-sso-okta-2026-11-07.md:122"
+    },
+    {
+      "text": "`Stripe-Role-<account-id>`",
+      "location": "raw/stripe-get-started-account-sso-okta-2026-11-07.md:156"
+    },
+    {
+      "text": "team members with missing or incorrect SAML role attributes can be locked out",
+      "location": "raw/stripe-get-started-account-sso-okta-2026-11-07.md:187"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Additional Stripe documentation line 924 and lines 1033–1045 and 5272–5279",
+      "finding": "Routes account, organization and other IdP-specific SSO guides without a dedicated Okta source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-sso.md",
+      "scope": "November 2026 Stripe account single sign-on; Provisioning and removal; Related Pages",
+      "finding": "Generic SAML and JIT, SCIM and provider routing without concrete Okta fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-get-started-account-orgs-sso.md",
+      "scope": "SAML role claims",
+      "finding": "Existing organization claim route for a distinct scope."
+    },
+    {
+      "path": "raw/stripe-get-started-account-teams-roles-2026-11-07.md",
+      "scope": "Full numbered companion lines 1–945 read in the immediately preceding lane assignment; relevant companion lines 98–146",
+      "finding": "User catalog names account-owner closure and excludes default bank deletion for Super Admin. Avoid broad grant inferences from this Okta note."
+    }
+  ],
+  "findings": [
+    "Both SP and IdP initiation and first-sign-in JIT are documented for Okta. Keep DNS TXT to protect access (raw lines 13-36).",
+    "Okta OIN/custom configuration, group role aggregation and per-account versus org SAML claims are provider-specific (raw lines 38-171).",
+    "Dashboard/IdP role switch, Required enforcement lockout, active and passive revocation and certificate rotation have distinct scopes (raw lines 173-226, raw lines 256-325)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Provider-specific manual SAML inputs, groups and role assertion details fill an implementation gap beyond generic SSO and separate IdP sources.",
+  "proposed_routing": "Add wiki/sources/source-stripe-get-started-account-sso-okta.md with heading November 2026 Stripe SSO with Okta under wiki/stripe-index.md#Additional Stripe documentation and link from wiki/sources/source-stripe-get-started-account-sso.md#Related Pages and wiki/sources/source-stripe-get-started-account-orgs-sso.md#SAML role claims.",
+  "uncertainties": [
+    "Introductory Required role wording coexists with the explicit Dashboard role authority path. Keep enforcement and assignment scope independent.",
+    "Okta's Super Admin note names closure/default changes. The role catalog separately names owner closure and default-bank-account deletion restrictions. Do not infer the full authority of a non-owner from the Okta note."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/get-started/account/sso/okta, the November 7 guide covers SP-initiated and IdP-initiated SSO, first-login JIT provisioning, and IdP or Dashboard role assignment. Verify each email domain via Stripe's DNS TXT code and keep the record after verification; verification can take 24 hours or more (raw lines 13-36). Use the preconfigured OIN app or a custom SAML 2.0 app. The custom settings are the Stripe ACS `https://dashboard.stripe.com/login/saml/consume`, audience `https://dashboard.stripe.com/saml/metadata`, EmailAddress Name ID, Email username, RSA-SHA256 signature and SHA256 digest (raw lines 38-70). Okta `stripe_roles` is an enumerated required group String Array with combined values. Configure `Stripe-Role-<account-id>` with Basic format and `appuser.stripe_roles`, repeating per account, or the organization-ID claim for organizational access. Updated IdP assignments appear after sign-in (raw line 11, raw lines 111-171). Dashboard management preserves assignments on switch; reverting to IdP under Required can lock out even admins with missing or incorrect claims. Stripe uses the Okta issuer, SSO URL and X.509 cert and tests before enforcement and save (raw lines 173-226). The direct login URL selects domain and account (raw lines 242-254). Assign account role `none` for active revocation except for the account owner; blocking IdP auth is the passive Required-mode method (raw lines 256-275). Add a new cert as secondary in Stripe, activate in Okta, sign out of both and test, then promote to primary in Stripe and optionally delete the old one (raw lines 277-325). The capture illustrates setup without a measured login, revocation delay or rotation outcome.",
+    "Q2": "For https://docs.stripe.com/get-started/account/sso/okta, recommend source_required. Add wiki/sources/source-stripe-get-started-account-sso-okta.md with heading November 2026 Stripe SSO with Okta, index under wiki/stripe-index.md#Additional Stripe documentation and link from wiki/sources/source-stripe-get-started-account-sso.md#Related Pages and wiki/sources/source-stripe-get-started-account-orgs-sso.md#SAML role claims. The generic and org routes leave the Okta SAML settings, group aggregation and precise certificate configuration unresolved. The supplied fields and role/authentication transitions are factual guidance (raw lines 38-70, raw lines 111-226, raw lines 256-325). The troubleshooting and User roles links provide navigation (raw line 80, raw line 222, raw line 329). Preserve DNS retention, account versus organization claims, Dashboard role management alongside Required authentication, owner exclusion and test-before-promote sequence (raw line 23, raw lines 151-187, raw lines 256-325). The Super Admin note on account closure and changing the default bank account (raw line 119) stays scoped to this guide, alongside the role catalog’s separate owner and default-bank deletion statements (companion lines 137–146)."
+  }
+}

@@ -80,3 +80,12 @@ This links server-side `purchase` events to the correct client session in GA4.
 ## Raw Sources
 
 - [[stripe-checkout-conversion-funnel-2025]] — GA4 conversion funnel: site setup, gtag instrumentation, begin_checkout event, server-side Measurement Protocol, client ID linking, server-side redirects
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-analyze-conversion-funnel-2026-11-07|payments/checkout/analyze-conversion-funnel · 2026-11-07]]
+  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)
+  - Full embedded page `?payment-ui=embedded-page` (uncollected)
+  - Embedded form `?payment-ui=checkout-form` (uncollected)

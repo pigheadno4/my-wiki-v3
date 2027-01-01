@@ -1,0 +1,56 @@
+--- raw/stripe-keys-organization-api-keys-2026-11-07.md
++++ raw/stripe-keys-organization-api-keys-2026-12-29.md
+@@ -6,13 +6,15 @@
+ 
+ - **Access any account**: Use organization API keys to access resources of any account within the organization.
+ 
+-- **Restrict permissions**: Restrict organization API keys to grant read or write permission to only specific resources.
++- **Customize permissions**: Grant organization API keys read or write permission to only specific resources.
+ 
+ - **Centralized management**: Create and manage organization API keys on the [API keys](https://dashboard.stripe.com/org/api-keys/secret) tab of your organization’s Dashboard.
+ 
+ ### Behavior
+ 
+-Organization API keys are prefixed `sk_org`. Like account-level [restricted API keys](https://docs.stripe.com/keys/restricted-api-keys.md) (RAKs) or secret keys, you can limit their permissions, and they support sandboxes and live mode.
++Organization API keys have the prefix `sk_org` and support both sandboxes and live mode. When you [create an organization API key](https://docs.stripe.com/keys.md#create-a-secret-key), you choose its permissions.
++
++From your organization’s API keys page, you can create [either an organization-level key or an account-level key](https://docs.stripe.com/keys.md#organization-api-keys).
+ 
+ Organization API keys are different from account-level API keys in several ways:
+ 
+@@ -23,13 +25,13 @@
+ 
+ ### Security considerations
+ 
+-Because organization API keys are secrets, you must follow [best practices](https://docs.stripe.com/keys-best-practices.md) to store and use them safely. Use the same precautions you’d use for a restricted or secret API key.
++Because organization API keys are secrets, you must follow [best practices](https://docs.stripe.com/keys-best-practices.md) to store and use them safely. Use the same precautions you’d use for a secret API key.
+ 
+ Use an organization API key only when you need to perform operations across multiple accounts or on the organization itself. Don’t use an organization API key if you need to access only one account.
+ 
+ ### Use organization API keys
+ 
+-Your code or the Stripe SDK sends your organization API key as a bearer token in an `Authorization` header, the same way you’d use a restricted or secret API key.
++Your code or the Stripe SDK sends your organization API key as a bearer token in an `Authorization` header, the same way you’d use a secret API key.
+ 
+ When you use an organization API key, you must also:
+ 
+@@ -51,7 +53,7 @@
+ curl https://api.stripe.com/v1/balance \
+   -u {{ORG_SECRET_KEY}}: \
+   -H "Stripe-Version: {{STRIPE_API_VERSION}}" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ In the preceding code example, replace `{{ORG_SECRET_KEY}}` with an organization API key and replace `{{CONTEXT}}` with the relevant value from the organization structure above:
+@@ -59,7 +61,9 @@
+ - For the standalone account, use `acct_1aTnTtAAB0hHJ26p`.
+ - For the connected account, use a path that identifies both the platform and the connected account, following the format `acct_1R3fqDP6919yCiFv/acct_1032D82eZvKYlo2C`.
+ 
+-You must specify the relevant account using the context and the API version in any API request using an organization key.
++Replace `{{STRIPE_API_VERSION}}` with the API version you want to use.
++
++You must specify an API version for every request that uses an organization API key. When a request targets a specific account, you must also specify that account using `Stripe-Context`.
+ 
+ Organizations don’t have publishable API keys because they can’t accept payments. You can use your organization API key to create a PaymentIntent for any account in your organization, but you must use existing account-specific publishable keys for client-side operations.
+ 

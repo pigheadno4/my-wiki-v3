@@ -1,0 +1,733 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "862b150c8da4d2aeac7bc7ecd1954e5d58b41c73fa487a149a7212e3a3175c33",
+    "decision_checks": {
+      "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate": "241c26b8f350b67dff51bbaa5b6311cb26ea032559720d557eda23d35c0ad98e",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "paper check",
+          "checks"
+        ],
+        [
+          "fee",
+          "pricing"
+        ],
+        [
+          "Send payouts by paper check"
+        ],
+        [
+          "paper-checks",
+          "paper checks"
+        ],
+        [
+          "Supplemental pricing information"
+        ],
+        [
+          "supplemental-pricing-information",
+          "supplemental pricing information"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "paper check": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            18,
+            "## December 2026 documentation"
+          ]
+        ],
+        "send payouts by paper check": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            18,
+            "## December 2026 documentation"
+          ]
+        ],
+        "fee": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "supplemental-pricing-information": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "paper-checks": [
+          [
+            18,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S3114": {
+          "operation": "Send payouts by paper check",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide directs the sender to use a financial account to send a USD paper check through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and use a restricted key with the required permissions for live requests. Creating a `PayoutIntent` requires `Money Management Payout Intents: Write` (lines 7–17). Before saving a destination, request paper check capabilities on the money manager account that owns the sending financial account and on the recipient account. Submit each account’s requirements, including recipient identity information separate from the check details. Save a `check_send` destination with `usage_intent=payment`, a US mailing address and a payee name of at most 35 characters. Setup uses the recipient ID in `Stripe-Context`, prefixed with the connected account ID and `/` when applicable. A `succeeded` setup yields a reusable payout method (lines 19–61). Retrieve both accounts and wait for both capabilities to be `active`. For either payment API, use the connected account ID alone in `Stripe-Context` or omit it for a platform payment. Provide a signature of at most 30 characters. The optional memo allows up to 100 characters and shipping defaults to `standard` (lines 65–78, 111–140). Confirm a `PayoutIntent` when required and monitor failures. After Stripe mails the check, retrieve the attempt’s `OutboundPayment` for delivery status. Setup success alone establishes neither mailing nor delivery (lines 109, 222–234). In a sandbox, only `check_send_success`, `check_send_expired` and `check_send_undeliverable` simulate the listed outcomes. Other signatures produce an error (lines 236–244).",
+          "dated_comparison": "On November 7, 2026, the guide described saving a check destination and creating an `OutboundPayment`. It required the connected owner’s `Stripe-Account` for attachment uploads and left platform uploads unexplained (lines 7–17, 47–53, 85–97). On December 29, 2026, it also documents `PayoutIntent`, its `Money Management Payout Intents: Write` permission and confirmation when required. It identifies private preview access, directs senders to request both accounts’ capabilities before setup, specifies `usage_intent=payment` and requires both capabilities to be `active` before sending (lines 7–34, 61–70, 76–109). Payment `Stripe-Context` and upload `Stripe-Account` use the connected account ID for connected payments and are omitted for platform payments, even though the upload example shows the connected case. December also specifies a 100-character optional memo, `standard` shipping by default, post-mailing tracking and sandbox-only test signatures (lines 72–74, 144–156, 222–244). Both dates retain the live restricted-key requirement, USD payouts from a financial account, reusable US check destinations, recipient-scoped setup, a 35-character payee limit, a 30-character sender signature limit and PDF-only attachments of up to 5 standard or 50 priority pages with `purpose=check_send_attachment` (November lines 9–23, 47–53, 85–97, December lines 9–13, 34–36, 61–72, 144–156). The v2 sample versions changed from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195). Those example edits establish no mandatory migration or launch date.",
+          "review": "Topic clear. The approved topic is new, with no existing instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 7–74 establish private preview access, permissions, account-specific capability requests, setup and activation conditions. Lines 76–156 and 222–244 support the payment routes, conditional confirmation, platform header exceptions, tracking and sandbox restrictions. The comparison accurately distinguishes November guidance from December additions, preserves unchanged limits and treats preview version changes as example edits. All three quotations match their current locators. Historical material remains clearly dated. The local checks reported no findings."
+        },
+        "S3116": {
+          "operation": "Supplemental pricing information",
+          "actor_conditions_exceptions_outcome": "Stripe’s December 29, 2026 guide lists 0.50 CAD for a cross-border Global Payouts transfer to Canada by EFT. Stripe deducts the fixed fee from the sender’s funding balance, converting the fee at the mid-market rate if the currencies differ. Domestic allowances depend on the sender’s country (lines 17–40). For payout currency conversion, Stripe charges the higher of the two FX rates in either direction. Its flat-rate platform fee applies only to monthly volume above 1 million USD. Negotiated pricing groups do not affect standard self-serve pricing (lines 49–66).",
+          "dated_comparison": "On November 7, 2026, Stripe’s Global Payouts local-rail table had no separate Canada row (lines 25–40). On December 29, 2026, it lists Canada EFT at 0.50 CAD (lines 25–41). This is a newly documented fee, with no launch date established. The platform fee wording changed from “flat” to “flat-rate” but still applies only to monthly volume above 1 million USD (November 7, line 59 and December 29, line 60). The higher-rate FX rule and USD/BRL example were unchanged (November 7, line 50 and December 29, line 51).",
+          "review": "Topic clear. The proposed topic is new. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December 29 line 40 adds Canada EFT at 0.50 CAD to the local-rail table without establishing a launch date. November 7 line 59 and December 29 line 60 preserve the monthly USD 1 million threshold and excess-volume basis despite the wording change. The FX rule and example remain unchanged at lines 50 and 51 respectively. The funding balance, fee conversion, domestic allowance and negotiated pricing qualifications are supported. All three current quotes match their stated lines. The local checks report no findings."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S3114": "f95d08bbe8338540230580170341bf6093ade5dfff82204313ee79fe611bd3e5",
+      "S3116": "2c0f1b203342291520ed9d64ae3a643399c9d7ad2f7965721634c16520f58d05"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-global-payouts-send-money-paper-checks.md": "0c57e311f5b884caaef5064700f81b6933cacca4623d867d8d54a37dcd4ee518",
+      "wiki/sources/source-stripe-global-payouts-supplemental-pricing-information.md": "206094d14360dc293b17ef963b124e6615f6c6dade183f96892d8ba5252df3a4",
+      "wiki/concepts/stripe-global-payouts.md": "241c26b8f350b67dff51bbaa5b6311cb26ea032559720d557eda23d35c0ad98e"
+    },
+    "changes": {
+      "wiki/concepts/stripe-global-payouts.md": {
+        "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "241c26b8f350b67dff51bbaa5b6311cb26ea032559720d557eda23d35c0ad98e",
+        "patch": "--- \n+++ \n@@ -0,0 +1,18 @@\n+---\n+title: \"Stripe Global Payouts\"\n+type: concept\n+category: technology\n+tags: [stripe, stripe-global-payouts]\n+---\n+\n+## Overview\n+\n+Stripe Global Payouts lets a sender use a financial account to pay a recipient by USD paper check in the documented private preview. See [[source-stripe-global-payouts-send-money-paper-checks#December 29, 2026 · Send payouts by paper check|Send payouts by paper check]].\n+\n+Stripe Global Payouts lets senders fund domestic and cross-border payouts from a balance using payment rails that vary by destination. See [[source-stripe-global-payouts-supplemental-pricing-information#December 29, 2026 · Supplemental pricing information|Supplemental pricing information]].\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-global-payouts-supplemental-pricing-information#December 29, 2026 · Supplemental pricing information|Supplemental pricing information]] — Use Stripe’s December 2026 Global Payouts guide to check cross-border fees by destination and rail, including Canada EFT at 0.50 CAD.\n+\n+- [[source-stripe-global-payouts-send-money-paper-checks#December 29, 2026 · Send payouts by paper check|Send payouts by paper check]] — December 2026 private preview guide for sending USD paper checks through `PayoutIntent` or `OutboundPayment` after both accounts’ paper check capabilities become `active`."
+      }
+    },
+    "evidence": {
+      "S3114": "72ba46ac7f3fbfead7050598d9c34c6e21b35857a92f1428b80f4bb23a0f3283",
+      "S3116": "22b37dd1d7059c04304028c9bb1be3900d5f42b4a463547a174ffda15b449e1f"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The combined overview and dated links preserve both contributors’ scope. S3114 correctly limits USD paper checks to private preview, identifies both payment routes and requires active paper check capabilities on both accounts before sending. S3116 supports balance-funded domestic and cross-border payouts, destination-specific rails and the 0.50 CAD cross-border Canada EFT fee. The pricing caption does not extend that fee to paper checks or domestic payouts. Both links resolve to the supplied December 29 chapters. The historical comparisons remain dated and introduce no conflicting instructions. No material omissions, unsupported eligibility claims or navigation errors were found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T00:33:26+00:00",
+    "job": "S3114",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "15771a983f717777ae7c54182b8d418e2e5246a0690d85d520d886ff35336af0",
+    "deadline": 165,
+    "bytes": 56769,
+    "thread_sha256": "c191ed81826696adb63c241b9a0e3e71619f6566a6ffb8cc9dfe458c8ecdf690",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22220,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 143,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:35+00:00",
+    "elapsed": 9.146343166008592,
+    "answer": "db5510fc24cf22b88f2679db806f6ef3f01ce316ed130f5efa14bd69a7e7ab0f"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:33:26+00:00",
+    "job": "S3114",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "15771a983f717777ae7c54182b8d418e2e5246a0690d85d520d886ff35336af0",
+    "deadline": 165,
+    "bytes": 56769,
+    "thread_sha256": "c191ed81826696adb63c241b9a0e3e71619f6566a6ffb8cc9dfe458c8ecdf690",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22220,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 143,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:33:35+00:00",
+    "elapsed": 9.146343166008592,
+    "answer": "db5510fc24cf22b88f2679db806f6ef3f01ce316ed130f5efa14bd69a7e7ab0f"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "862b150c8da4d2aeac7bc7ecd1954e5d58b41c73fa487a149a7212e3a3175c33",
+    "outputs": {
+      "wiki/sources/source-stripe-global-payouts-send-money-paper-checks.md": "0c57e311f5b884caaef5064700f81b6933cacca4623d867d8d54a37dcd4ee518",
+      "wiki/sources/source-stripe-global-payouts-supplemental-pricing-information.md": "206094d14360dc293b17ef963b124e6615f6c6dade183f96892d8ba5252df3a4",
+      "wiki/concepts/stripe-global-payouts.md": "241c26b8f350b67dff51bbaa5b6311cb26ea032559720d557eda23d35c0ad98e"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The combined overview and dated links preserve both contributors’ scope. S3114 correctly limits USD paper checks to private preview, identifies both payment routes and requires active paper check capabilities on both accounts before sending. S3116 supports balance-funded domestic and cross-border payouts, destination-specific rails and the 0.50 CAD cross-border Canada EFT fee. The pricing caption does not extend that fee to paper checks or domestic payouts. Both links resolve to the supplied December 29 chapters. The historical comparisons remain dated and introduce no conflicting instructions. No material omissions, unsupported eligibility claims or navigation errors were found.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S3114",
+    "stage": "source",
+    "raw_sha256": "1750ba15284b55cb35c7651ad22927fa4116397dcf304c7039f336d61ecd165a",
+    "result_sha256": "d94dc3a96953d415c7b333cbd1b4e2ce7aa3bf47118debd68e51bc32374df9c7",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3114",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-global-payouts-send-money-paper-checks.md",
+    "canonical_url": "https://docs.stripe.com/global-payouts/send-money/paper-checks",
+    "raw_path": "raw/stripe-global-payouts-send-money-paper-checks-2026-12-29.md",
+    "raw_sha256": "1750ba15284b55cb35c7651ad22927fa4116397dcf304c7039f336d61ecd165a",
+    "concept": "stripe-global-payouts",
+    "source_baseline": "158da876ba942c9910f3d0a3c0c735df71e81b3f01f65aff1f1b586c8b2d1297",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3114",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Global Payouts paper checks\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/send-money/paper-checks\"\nraw_files:\n  - \"stripe-global-payouts-send-money-paper-checks-2026-12-29.md\"\n  - \"stripe-global-payouts-send-money-paper-checks-2026-11-07.md\"\ntags: [stripe, global-payouts, paper-checks, files-api]\n---\n\n## December 29, 2026 · Send payouts by paper check\n\nThe December 29, 2026 guide describes sending a USD paper check from a financial account through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and confirm that both the money manager’s and recipient’s paper check capabilities are `active` before sending.\n\n- Before saving the destination, request paper check capabilities on both accounts through `Update Account`. Submit each account’s requirements separately from the printed payee name and US mailing address. Create an `OutboundSetupIntent` with `check_send` and `usage_intent=payment`. Its `succeeded` status establishes successful setup. Reuse the returned `payout_method.id` (lines 19–61).\n- For setup, use the recipient ID in `Stripe-Context`, prefixed by the connected account ID and `/` for a connected account’s recipient. For payment, use the connected account ID alone or omit the header for the platform. For a Files upload, use the sending financial account’s connected owner ID in `Stripe-Account` or omit it for the platform (lines 36, 74, 144–156).\n\nNovember 7, 2026 documented only `OutboundPayment` and required the connected owner’s `Stripe-Account` on uploads without explaining platform uploads (lines 7–17, 85–97). December 29, 2026 adds the `PayoutIntent` route, private preview access, capability requests and activation checks, explicit platform header omissions, tracking and sandbox outcomes (lines 7–30, 65–109, 146–156, 222–244). Both retain USD checks, reusable US destinations, a 35-character payee limit, a 30-character signature limit and PDF limits of 5 standard or 50 priority pages (November lines 9–23, 47–53, 85, December lines 9–13, 34–36, 61–72, 144). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195).\n\nEvidence — [[raw/stripe-global-payouts-send-money-paper-checks-2026-12-29|Send payouts by paper check, December 29]] · Lines 19–30 cover account capabilities, 32–74 cover setup and sending context, 76–140 show both payment routes, 142–220 cover attachments, 222–234 cover tracking and 236–244 list sandbox signatures.\n\nRelated — [[stripe]] · [[stripe-global-payouts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Global Payouts paper checks\n\nThe November 7, 2026 guide sends a USD paper check from a financial account through the v2 Outbound Payments API. It calls for a restricted API key with the required permissions for live requests. Its OutboundSetupIntent and OutboundPayment samples use `Stripe-Version: 2026-10-28.preview` (raw lines 5–13, 25–29, 55–58 and 99–102).\n\n### Save and use a check destination\n\n- Create an OutboundSetupIntent with `payout_method_data.type=check_send`. Use the recipient Account ID as `Stripe-Context`, or the connected Account ID followed by `/` and the recipient Account ID when the recipient belongs to a connected account. Provide a US mailing address with `line1`, `city`, `state`, `postal_code` and `country=US`. The printed `payee_name` is required and limited to 35 characters. Save the returned `payout_method.id` for reuse. A recipient can have more than one check destination (raw lines 15–47).\n- Create an OutboundPayment with the saved `chksend_…` as `to.payout_method`. Set `to.payout_method_options.check_send.signature` to a signature of at most 30 characters. `memo` and `shipping_speed` are optional. Stripe prints the signature and memo on the check (raw lines 49–81).\n\n### Add attachments to a paper check\n\nAttachments must be PDF and are limited to five pages with standard shipping or 50 with priority shipping. In the guide's separate Files v1 request, upload with `purpose=check_send_attachment` and put the ID of the connected account that owns the financial account in `Stripe-Account`. This upload sample has no explicit Stripe-Version header. Pass the returned File ID as `to.payout_method_options.check_send.attachment_file` on the OutboundPayment. The guide leaves the upload path for a financial account without a connected owner open (raw lines 83–126).\n\nThe paper-check guide specifies `check_send_attachment` (raw lines 85–97). The same-date generic [[raw/stripe-api-files-create-2026-11-07|Files Create capture]] omits it from its published `purpose` enum (companion raw lines 48–94). The captures leave version, entitlement and runtime acceptance unresolved. The check request samples show no dispatch or physical delivery result.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#Money Management Outbound Payments API (v2)|Money Management v2 Outbound Payments index]]\n- [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults|Outbound Payment Create request reference]]\n- [[source-stripe-api-files-create#Purpose and optional File Link|Files Create purpose reference]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-send-money-paper-checks-2026-12-29|December 29, 2026 · Send payouts by paper check]]\n\n- [[raw/stripe-global-payouts-send-money-paper-checks-2026-11-07|November 2026 paper-check guide]]\n",
+    "quotes": [
+      {
+        "text": "Paper checks are in private preview. Contact your Stripe representative to request access.",
+        "location": "L11"
+      },
+      {
+        "text": "Don’t send the check until both capabilities are `active`.",
+        "location": "L70"
+      },
+      {
+        "text": "After Stripe mails the check, retrieve the `OutboundPayment` for the payout attempt to see its tracking details.",
+        "location": "L224"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3114-route",
+          "target_path": "wiki/concepts/stripe-global-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-global-payouts-send-money-paper-checks#December 29, 2026 · Send payouts by paper check|Send payouts by paper check]] — December 2026 private preview guide for sending USD paper checks through `PayoutIntent` or `OutboundPayment` after both accounts’ paper check capabilities become `active`.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S3114-definition",
+          "target_path": "wiki/concepts/stripe-global-payouts.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Global Payouts lets a sender use a financial account to pay a recipient by USD paper check in the documented private preview.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-global-payouts-send-money-paper-checks-2026-12-29.md",
+    "raw_sha256": "1750ba15284b55cb35c7651ad22927fa4116397dcf304c7039f336d61ecd165a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3114",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The proposed definition and reciprocal caption accurately scope the new topic. The source is otherwise grounded in both captures, and all three quotes match their current locators. The dated comparison correctly distinguishes documented requirements from example changes. The first standalone answer omits the USD payout scope. The current chapter also introduces the PayoutIntent route without identifying its required write permission or directing readers to the live-key instructions. The local checks reported no findings.",
+    "required_changes": [
+      "State in the first standalone answer that the sender uses a financial account to send a USD paper check through the Payout Intents or Outbound Payments API. December 29 lines 7–9 establish this scope. A US mailing address alone does not establish the payout currency.",
+      "Add the live restricted-key requirement and the `Money Management Payout Intents: Write` permission for creating a `PayoutIntent` to the current chapter, citing December 29 lines 13–15. The historical chapter covers only the earlier Outbound Payments route, and the current detail locators begin after these access instructions."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3114-route",
+      "S3114-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:27:35+00:00",
+    "job": "S3114",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0c3035aa630c167d8104a1d87bd57b9ac34a256600d0ba83fb4c17363592cf39",
+    "deadline": 165,
+    "bytes": 50616,
+    "thread_sha256": "e6533a4988cdd6bac75f910c66bff4f717f319c9ab3126bdc02210e04cba864f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20422,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 327,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-30T00:27:48+00:00",
+    "elapsed": 12.327195374993607,
+    "answer": "eba7eeafe3c4bd060e6d195a67e94e2f79754454b9978abd0023e783b271b7b6"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:27:35+00:00",
+    "job": "S3114",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0c3035aa630c167d8104a1d87bd57b9ac34a256600d0ba83fb4c17363592cf39",
+    "deadline": 165,
+    "bytes": 50616,
+    "thread_sha256": "e6533a4988cdd6bac75f910c66bff4f717f319c9ab3126bdc02210e04cba864f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20422,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 327,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-30T00:27:48+00:00",
+    "elapsed": 12.327195374993607,
+    "answer": "eba7eeafe3c4bd060e6d195a67e94e2f79754454b9978abd0023e783b271b7b6"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3114",
+    "attempt": 1,
+    "at": "2026-12-30T00:27:48+00:00",
+    "topic": "wiki/concepts/stripe-global-payouts.md",
+    "comparison": "6878268ba8a24259c73d540ba6c058ead26b2c23c8c9d8fee734cc1eb0d3bea2",
+    "review": "eba7eeafe3c4bd060e6d195a67e94e2f79754454b9978abd0023e783b271b7b6",
+    "reason": "Topic clear. The proposed definition and reciprocal caption accurately scope the new topic. The source is otherwise grounded in both captures, and all three quotes match their current locators. The dated comparison correctly distinguishes documented requirements from example changes. The first standalone answer omits the USD payout scope. The current chapter also introduces the PayoutIntent route without identifying its required write permission or directing readers to the live-key instructions. The local checks reported no findings.",
+    "decisions": [
+      "State in the first standalone answer that the sender uses a financial account to send a USD paper check through the Payout Intents or Outbound Payments API. December 29 lines 7–9 establish this scope. A US mailing address alone does not establish the payout currency.",
+      "Add the live restricted-key requirement and the `Money Management Payout Intents: Write` permission for creating a `PayoutIntent` to the current chapter, citing December 29 lines 13–15. The historical chapter covers only the earlier Outbound Payments route, and the current detail locators begin after these access instructions."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Paper checks are in private preview. Contact your Stripe representative to request access."
+      },
+      {
+        "line": 70,
+        "text": "Don’t send the check until both capabilities are `active`."
+      },
+      {
+        "line": 224,
+        "text": "After Stripe mails the check, retrieve the `OutboundPayment` for the payout attempt to see its tracking details."
+      }
+    ],
+    "summary": "The December 29, 2026 guide describes sending a USD paper check from a financial account through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and confirm that both the money manager’s and recipient’s paper check capabilities are `active` before sending.",
+    "details": "- Before saving the destination, request paper check capabilities on both accounts through `Update Account`. Submit each account’s requirements separately from the printed payee name and US mailing address. Create an `OutboundSetupIntent` with `check_send` and `usage_intent=payment`. Its `succeeded` status establishes successful setup. Reuse the returned `payout_method.id` (lines 19–61).\n- For setup, use the recipient ID in `Stripe-Context`, prefixed by the connected account ID and `/` for a connected account’s recipient. For payment, use the connected account ID alone or omit the header for the platform. For a Files upload, use the sending financial account’s connected owner ID in `Stripe-Account` or omit it for the platform (lines 36, 74, 144–156).",
+    "change": "November 7, 2026 documented only `OutboundPayment` and required the connected owner’s `Stripe-Account` on uploads without explaining platform uploads (lines 7–17, 85–97). December 29, 2026 adds the `PayoutIntent` route, private preview access, capability requests and activation checks, explicit platform header omissions, tracking and sandbox outcomes (lines 7–30, 65–109, 146–156, 222–244). Both retain USD checks, reusable US destinations, a 35-character payee limit, a 30-character signature limit and PDF limits of 5 standard or 50 priority pages (November lines 9–23, 47–53, 85, December lines 9–13, 34–36, 61–72, 144). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195).",
+    "locator": "Lines 19–30 cover account capabilities, 32–74 cover setup and sending context, 76–140 show both payment routes, 142–220 cover attachments, 222–234 cover tracking and 236–244 list sandbox signatures.",
+    "caption": "December 2026 private preview guide for sending USD paper checks through `PayoutIntent` or `OutboundPayment` after both accounts’ paper check capabilities become `active`.",
+    "definition": "Stripe Global Payouts lets a sender use a financial account to pay a recipient by USD paper check in the documented private preview.",
+    "answers": [
+      "The December 29, 2026 guide directs the sender to request private preview access from Stripe and use a restricted key with the required permissions for live requests. Creating a `PayoutIntent` requires `Money Management Payout Intents: Write` (lines 7–17). Before saving a destination, request paper check capabilities on the money manager account that owns the sending financial account and on the recipient account. Submit each account’s requirements, including recipient identity information separate from the check details. Save a `check_send` destination with `usage_intent=payment`, a US mailing address and a payee name of at most 35 characters. Setup uses the recipient ID in `Stripe-Context`, prefixed with the connected account ID and `/` when applicable. A `succeeded` setup yields a reusable payout method (lines 19–61). Retrieve both accounts and wait for both capabilities to be `active`. For either payment API, use the connected account ID alone in `Stripe-Context` or omit it for a platform payment. Provide a signature of at most 30 characters. The optional memo allows 100 characters and shipping defaults to `standard` (lines 65–78, 111–140). Confirm a `PayoutIntent` when required and monitor failures. After Stripe mails the check, retrieve the attempt’s `OutboundPayment` for delivery status. Setup success alone establishes neither mailing nor delivery (lines 109, 222–234). In a sandbox, only `check_send_success`, `check_send_expired` and `check_send_undeliverable` simulate the listed outcomes. Other signatures produce an error (lines 236–244).",
+      "On November 7, 2026, the guide described saving a check destination and creating an `OutboundPayment`. It required the connected owner’s `Stripe-Account` for attachment uploads and left platform uploads unexplained (lines 7–17, 47–53, 85–97). On December 29, 2026, it also documents `PayoutIntent`, its write permission and confirmation when required. It identifies private preview access, directs senders to request both accounts’ capabilities before setup, specifies `usage_intent=payment` and requires both capabilities to be `active` before sending (lines 7–34, 61–70, 76–109). Payment `Stripe-Context` and upload `Stripe-Account` use the connected account ID for connected payments and are omitted for platform payments, even though the upload example shows the connected case. December also specifies a 100-character optional memo, `standard` shipping by default, post-mailing tracking and sandbox-only test signatures (lines 72–74, 144–156, 222–244). Both dates retain the live restricted-key requirement, USD funding, reusable US check destinations, recipient-scoped setup, a 35-character payee limit, a 30-character sender signature limit and PDF-only attachments of up to 5 standard or 50 priority pages with `purpose=check_send_attachment` (November lines 9–23, 47–53, 85–97, December lines 9–13, 34–36, 61–72, 144–156). The v2 sample versions changed from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195). Those example edits establish no mandatory migration or launch date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:26:36+00:00",
+    "job": "S3114",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bf3cc5498b0870b120d77d39931b08f21311d2604f58f1a6a5219684db3e7884",
+    "deadline": 165,
+    "bytes": 41247,
+    "thread_sha256": "312cd979c2668b59124dcab7d84a08f417c9de021a945354052af576b96cef45",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18088,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1389,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:27:35+00:00",
+    "elapsed": 59.85703779198229,
+    "answer": "fd517ee8ec94aa1af6bad17a246cccaa92b631ad58f27cfd1015dff45a4206f5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:26:36+00:00",
+    "job": "S3114",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bf3cc5498b0870b120d77d39931b08f21311d2604f58f1a6a5219684db3e7884",
+    "deadline": 165,
+    "bytes": 41247,
+    "thread_sha256": "312cd979c2668b59124dcab7d84a08f417c9de021a945354052af576b96cef45",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18088,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1389,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:27:35+00:00",
+    "elapsed": 59.85703779198229,
+    "answer": "fd517ee8ec94aa1af6bad17a246cccaa92b631ad58f27cfd1015dff45a4206f5"
+  },
+  "source/2/checks.json": {
+    "job": "S3114",
+    "stage": "source",
+    "raw_sha256": "1750ba15284b55cb35c7651ad22927fa4116397dcf304c7039f336d61ecd165a",
+    "result_sha256": "df593654f23fb66ade3747323524d2d0981fc0dfdf1b8a72548d0200196ba930",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3114",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-global-payouts-send-money-paper-checks.md",
+    "canonical_url": "https://docs.stripe.com/global-payouts/send-money/paper-checks",
+    "raw_path": "raw/stripe-global-payouts-send-money-paper-checks-2026-12-29.md",
+    "raw_sha256": "1750ba15284b55cb35c7651ad22927fa4116397dcf304c7039f336d61ecd165a",
+    "concept": "stripe-global-payouts",
+    "source_baseline": "158da876ba942c9910f3d0a3c0c735df71e81b3f01f65aff1f1b586c8b2d1297",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3114",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"November 2026 Global Payouts paper checks\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/send-money/paper-checks\"\nraw_files:\n  - \"stripe-global-payouts-send-money-paper-checks-2026-12-29.md\"\n  - \"stripe-global-payouts-send-money-paper-checks-2026-11-07.md\"\ntags: [stripe, global-payouts, paper-checks, files-api]\n---\n\n## December 29, 2026 · Send payouts by paper check\n\nThe December 29, 2026 guide describes sending a USD paper check from a financial account through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and confirm that both the money manager’s and recipient’s paper check capabilities are `active` before sending.\n\n- Live requests require a restricted API key with the required permissions. Creating a `PayoutIntent` requires `Money Management Payout Intents: Write` (lines 13–15). Before saving the destination, request paper check capabilities on both accounts through `Update Account`. Submit each account’s requirements separately from the printed payee name and US mailing address. Create an `OutboundSetupIntent` with `check_send` and `usage_intent=payment`. Its `succeeded` status establishes successful setup. Reuse the returned `payout_method.id` (lines 19–61).\n- For setup, use the recipient ID in `Stripe-Context`, prefixed by the connected account ID and `/` for a connected account’s recipient. For payment, use the connected account ID alone or omit the header for the platform. For a Files upload, use the sending financial account’s connected owner ID in `Stripe-Account` or omit it for the platform (lines 36, 74, 144–156).\n\nNovember 7, 2026 documented only `OutboundPayment` and required the connected owner’s `Stripe-Account` on uploads without explaining platform uploads (lines 7–17, 85–97). December 29, 2026 adds the `PayoutIntent` route, private preview access, capability requests and activation checks, explicit platform header omissions, tracking and sandbox outcomes (lines 7–30, 65–109, 146–156, 222–244). Both retain USD checks, reusable US destinations, a 35-character payee limit, a 30-character signature limit and PDF limits of 5 standard or 50 priority pages (November lines 9–23, 47–53, 85, December lines 9–13, 34–36, 61–72, 144). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195).\n\nEvidence — [[raw/stripe-global-payouts-send-money-paper-checks-2026-12-29|Send payouts by paper check, December 29]] · Lines 7–15 cover preview access and API key permissions, 19–30 cover account capabilities, 32–74 cover setup and sending context, 76–140 show both payment routes, 142–220 cover attachments, 222–234 cover tracking and 236–244 list sandbox signatures.\n\nRelated — [[stripe]] · [[stripe-global-payouts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Global Payouts paper checks\n\nThe November 7, 2026 guide sends a USD paper check from a financial account through the v2 Outbound Payments API. It calls for a restricted API key with the required permissions for live requests. Its OutboundSetupIntent and OutboundPayment samples use `Stripe-Version: 2026-10-28.preview` (raw lines 5–13, 25–29, 55–58 and 99–102).\n\n### Save and use a check destination\n\n- Create an OutboundSetupIntent with `payout_method_data.type=check_send`. Use the recipient Account ID as `Stripe-Context`, or the connected Account ID followed by `/` and the recipient Account ID when the recipient belongs to a connected account. Provide a US mailing address with `line1`, `city`, `state`, `postal_code` and `country=US`. The printed `payee_name` is required and limited to 35 characters. Save the returned `payout_method.id` for reuse. A recipient can have more than one check destination (raw lines 15–47).\n- Create an OutboundPayment with the saved `chksend_…` as `to.payout_method`. Set `to.payout_method_options.check_send.signature` to a signature of at most 30 characters. `memo` and `shipping_speed` are optional. Stripe prints the signature and memo on the check (raw lines 49–81).\n\n### Add attachments to a paper check\n\nAttachments must be PDF and are limited to five pages with standard shipping or 50 with priority shipping. In the guide's separate Files v1 request, upload with `purpose=check_send_attachment` and put the ID of the connected account that owns the financial account in `Stripe-Account`. This upload sample has no explicit Stripe-Version header. Pass the returned File ID as `to.payout_method_options.check_send.attachment_file` on the OutboundPayment. The guide leaves the upload path for a financial account without a connected owner open (raw lines 83–126).\n\nThe paper-check guide specifies `check_send_attachment` (raw lines 85–97). The same-date generic [[raw/stripe-api-files-create-2026-11-07|Files Create capture]] omits it from its published `purpose` enum (companion raw lines 48–94). The captures leave version, entitlement and runtime acceptance unresolved. The check request samples show no dispatch or physical delivery result.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#Money Management Outbound Payments API (v2)|Money Management v2 Outbound Payments index]]\n- [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults|Outbound Payment Create request reference]]\n- [[source-stripe-api-files-create#Purpose and optional File Link|Files Create purpose reference]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-send-money-paper-checks-2026-12-29|December 29, 2026 · Send payouts by paper check]]\n\n- [[raw/stripe-global-payouts-send-money-paper-checks-2026-11-07|November 2026 paper-check guide]]\n",
+    "quotes": [
+      {
+        "text": "Paper checks are in private preview. Contact your Stripe representative to request access.",
+        "location": "L11"
+      },
+      {
+        "text": "Don’t send the check until both capabilities are `active`.",
+        "location": "L70"
+      },
+      {
+        "text": "After Stripe mails the check, retrieve the `OutboundPayment` for the payout attempt to see its tracking details.",
+        "location": "L224"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3114-route",
+          "target_path": "wiki/concepts/stripe-global-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-global-payouts-send-money-paper-checks#December 29, 2026 · Send payouts by paper check|Send payouts by paper check]] — December 2026 private preview guide for sending USD paper checks through `PayoutIntent` or `OutboundPayment` after both accounts’ paper check capabilities become `active`.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S3114-definition",
+          "target_path": "wiki/concepts/stripe-global-payouts.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Global Payouts lets a sender use a financial account to pay a recipient by USD paper check in the documented private preview.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-global-payouts-send-money-paper-checks-2026-12-29.md",
+    "raw_sha256": "1750ba15284b55cb35c7651ad22927fa4116397dcf304c7039f336d61ecd165a",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3114",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The approved topic is new, with no existing instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 7–74 establish private preview access, permissions, account-specific capability requests, setup and activation conditions. Lines 76–156 and 222–244 support the payment routes, conditional confirmation, platform header exceptions, tracking and sandbox restrictions. The comparison accurately distinguishes November guidance from December additions, preserves unchanged limits and treats preview version changes as example edits. All three quotations match their current locators. Historical material remains clearly dated. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3114-route",
+      "S3114-definition"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:28:42+00:00",
+    "job": "S3114",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9173c793ed3b79229584fbe2abcf8cc21a212fb5ca45d06b9dddd5a8fc8f90c0",
+    "deadline": 165,
+    "bytes": 51013,
+    "thread_sha256": "1ea741f74ac1e8276c371600a5f1b49ce446ce34b98f4cf35382220d3740c74d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20505,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:52+00:00",
+    "elapsed": 10.697662707883865,
+    "answer": "411258c1e5ea5f7211bae40f8cbe4e33518ab2f9002c9db2c84434c867812276"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:28:42+00:00",
+    "job": "S3114",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9173c793ed3b79229584fbe2abcf8cc21a212fb5ca45d06b9dddd5a8fc8f90c0",
+    "deadline": 165,
+    "bytes": 51013,
+    "thread_sha256": "1ea741f74ac1e8276c371600a5f1b49ce446ce34b98f4cf35382220d3740c74d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20505,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:52+00:00",
+    "elapsed": 10.697662707883865,
+    "answer": "411258c1e5ea5f7211bae40f8cbe4e33518ab2f9002c9db2c84434c867812276"
+  },
+  "source/2/topic-review.json": {
+    "job": "S3114",
+    "attempt": 2,
+    "at": "2026-12-30T00:28:52+00:00",
+    "topic": "wiki/concepts/stripe-global-payouts.md",
+    "comparison": "6878268ba8a24259c73d540ba6c058ead26b2c23c8c9d8fee734cc1eb0d3bea2",
+    "review": "411258c1e5ea5f7211bae40f8cbe4e33518ab2f9002c9db2c84434c867812276",
+    "reason": "Topic clear. The approved topic is new, with no existing instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 7–74 establish private preview access, permissions, account-specific capability requests, setup and activation conditions. Lines 76–156 and 222–244 support the payment routes, conditional confirmation, platform header exceptions, tracking and sandbox restrictions. The comparison accurately distinguishes November guidance from December additions, preserves unchanged limits and treats preview version changes as example edits. All three quotations match their current locators. Historical material remains clearly dated. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Paper checks are in private preview. Contact your Stripe representative to request access."
+      },
+      {
+        "line": 70,
+        "text": "Don’t send the check until both capabilities are `active`."
+      },
+      {
+        "line": 224,
+        "text": "After Stripe mails the check, retrieve the `OutboundPayment` for the payout attempt to see its tracking details."
+      }
+    ],
+    "summary": "The December 29, 2026 guide describes sending a USD paper check from a financial account through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and confirm that both the money manager’s and recipient’s paper check capabilities are `active` before sending.",
+    "details": "- Live requests require a restricted API key with the required permissions. Creating a `PayoutIntent` requires `Money Management Payout Intents: Write` (lines 13–15). Before saving the destination, request paper check capabilities on both accounts through `Update Account`. Submit each account’s requirements separately from the printed payee name and US mailing address. Create an `OutboundSetupIntent` with `check_send` and `usage_intent=payment`. Its `succeeded` status establishes successful setup. Reuse the returned `payout_method.id` (lines 19–61).\n- For setup, use the recipient ID in `Stripe-Context`, prefixed by the connected account ID and `/` for a connected account’s recipient. For payment, use the connected account ID alone or omit the header for the platform. For a Files upload, use the sending financial account’s connected owner ID in `Stripe-Account` or omit it for the platform (lines 36, 74, 144–156).",
+    "change": "November 7, 2026 documented only `OutboundPayment` and required the connected owner’s `Stripe-Account` on uploads without explaining platform uploads (lines 7–17, 85–97). December 29, 2026 adds the `PayoutIntent` route, private preview access, capability requests and activation checks, explicit platform header omissions, tracking and sandbox outcomes (lines 7–30, 65–109, 146–156, 222–244). Both retain USD checks, reusable US destinations, a 35-character payee limit, a 30-character signature limit and PDF limits of 5 standard or 50 priority pages (November lines 9–23, 47–53, 85, December lines 9–13, 34–36, 61–72, 144). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195).",
+    "locator": "Lines 7–15 cover preview access and API key permissions, 19–30 cover account capabilities, 32–74 cover setup and sending context, 76–140 show both payment routes, 142–220 cover attachments, 222–234 cover tracking and 236–244 list sandbox signatures.",
+    "caption": "December 2026 private preview guide for sending USD paper checks through `PayoutIntent` or `OutboundPayment` after both accounts’ paper check capabilities become `active`.",
+    "definition": "Stripe Global Payouts lets a sender use a financial account to pay a recipient by USD paper check in the documented private preview.",
+    "answers": [
+      "The December 29, 2026 guide directs the sender to use a financial account to send a USD paper check through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and use a restricted key with the required permissions for live requests. Creating a `PayoutIntent` requires `Money Management Payout Intents: Write` (lines 7–17). Before saving a destination, request paper check capabilities on the money manager account that owns the sending financial account and on the recipient account. Submit each account’s requirements, including recipient identity information separate from the check details. Save a `check_send` destination with `usage_intent=payment`, a US mailing address and a payee name of at most 35 characters. Setup uses the recipient ID in `Stripe-Context`, prefixed with the connected account ID and `/` when applicable. A `succeeded` setup yields a reusable payout method (lines 19–61). Retrieve both accounts and wait for both capabilities to be `active`. For either payment API, use the connected account ID alone in `Stripe-Context` or omit it for a platform payment. Provide a signature of at most 30 characters. The optional memo allows up to 100 characters and shipping defaults to `standard` (lines 65–78, 111–140). Confirm a `PayoutIntent` when required and monitor failures. After Stripe mails the check, retrieve the attempt’s `OutboundPayment` for delivery status. Setup success alone establishes neither mailing nor delivery (lines 109, 222–234). In a sandbox, only `check_send_success`, `check_send_expired` and `check_send_undeliverable` simulate the listed outcomes. Other signatures produce an error (lines 236–244).",
+      "On November 7, 2026, the guide described saving a check destination and creating an `OutboundPayment`. It required the connected owner’s `Stripe-Account` for attachment uploads and left platform uploads unexplained (lines 7–17, 47–53, 85–97). On December 29, 2026, it also documents `PayoutIntent`, its `Money Management Payout Intents: Write` permission and confirmation when required. It identifies private preview access, directs senders to request both accounts’ capabilities before setup, specifies `usage_intent=payment` and requires both capabilities to be `active` before sending (lines 7–34, 61–70, 76–109). Payment `Stripe-Context` and upload `Stripe-Account` use the connected account ID for connected payments and are omitted for platform payments, even though the upload example shows the connected case. December also specifies a 100-character optional memo, `standard` shipping by default, post-mailing tracking and sandbox-only test signatures (lines 72–74, 144–156, 222–244). Both dates retain the live restricted-key requirement, USD payouts from a financial account, reusable US check destinations, recipient-scoped setup, a 35-character payee limit, a 30-character sender signature limit and PDF-only attachments of up to 5 standard or 50 priority pages with `purpose=check_send_attachment` (November lines 9–23, 47–53, 85–97, December lines 9–13, 34–36, 61–72, 144–156). The v2 sample versions changed from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195). Those example edits establish no mandatory migration or launch date."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:27:48+00:00",
+    "job": "S3114",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "fd8134e566036c808b62cedd4d5c0536ef497cd426507f4f3fc8f94a3ff77a3c",
+    "deadline": 165,
+    "bytes": 48918,
+    "thread_sha256": "1767ddec84c88c887ef3cbbc8f76e62e0d44b1306961437670f074d08de6b97a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19840,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1533,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:42+00:00",
+    "elapsed": 53.985166958067566,
+    "answer": "e013a6a2a6ee5e8135e733aee0597634fb96d2308a0322d1460ccf8f41ee928f"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:27:48+00:00",
+    "job": "S3114",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "fd8134e566036c808b62cedd4d5c0536ef497cd426507f4f3fc8f94a3ff77a3c",
+    "deadline": 165,
+    "bytes": 48918,
+    "thread_sha256": "1767ddec84c88c887ef3cbbc8f76e62e0d44b1306961437670f074d08de6b97a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19840,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1533,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:42+00:00",
+    "elapsed": 53.985166958067566,
+    "answer": "e013a6a2a6ee5e8135e733aee0597634fb96d2308a0322d1460ccf8f41ee928f"
+  },
+  "source/approved.json": {
+    "job": "S3114",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3114",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"November 2026 Global Payouts paper checks\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/send-money/paper-checks\"\nraw_files:\n  - \"stripe-global-payouts-send-money-paper-checks-2026-12-29.md\"\n  - \"stripe-global-payouts-send-money-paper-checks-2026-11-07.md\"\ntags: [stripe, global-payouts, paper-checks, files-api]\n---\n\n## December 29, 2026 · Send payouts by paper check\n\nThe December 29, 2026 guide describes sending a USD paper check from a financial account through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and confirm that both the money manager’s and recipient’s paper check capabilities are `active` before sending.\n\n- Live requests require a restricted API key with the required permissions. Creating a `PayoutIntent` requires `Money Management Payout Intents: Write` (lines 13–15). Before saving the destination, request paper check capabilities on both accounts through `Update Account`. Submit each account’s requirements separately from the printed payee name and US mailing address. Create an `OutboundSetupIntent` with `check_send` and `usage_intent=payment`. Its `succeeded` status establishes successful setup. Reuse the returned `payout_method.id` (lines 19–61).\n- For setup, use the recipient ID in `Stripe-Context`, prefixed by the connected account ID and `/` for a connected account’s recipient. For payment, use the connected account ID alone or omit the header for the platform. For a Files upload, use the sending financial account’s connected owner ID in `Stripe-Account` or omit it for the platform (lines 36, 74, 144–156).\n\nNovember 7, 2026 documented only `OutboundPayment` and required the connected owner’s `Stripe-Account` on uploads without explaining platform uploads (lines 7–17, 85–97). December 29, 2026 adds the `PayoutIntent` route, private preview access, capability requests and activation checks, explicit platform header omissions, tracking and sandbox outcomes (lines 7–30, 65–109, 146–156, 222–244). Both retain USD checks, reusable US destinations, a 35-character payee limit, a 30-character signature limit and PDF limits of 5 standard or 50 priority pages (November lines 9–23, 47–53, 85, December lines 9–13, 34–36, 61–72, 144). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195).\n\nEvidence — [[raw/stripe-global-payouts-send-money-paper-checks-2026-12-29|Send payouts by paper check, December 29]] · Lines 7–15 cover preview access and API key permissions, 19–30 cover account capabilities, 32–74 cover setup and sending context, 76–140 show both payment routes, 142–220 cover attachments, 222–234 cover tracking and 236–244 list sandbox signatures.\n\nRelated — [[stripe]] · [[stripe-global-payouts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Global Payouts paper checks\n\nThe November 7, 2026 guide sends a USD paper check from a financial account through the v2 Outbound Payments API. It calls for a restricted API key with the required permissions for live requests. Its OutboundSetupIntent and OutboundPayment samples use `Stripe-Version: 2026-10-28.preview` (raw lines 5–13, 25–29, 55–58 and 99–102).\n\n### Save and use a check destination\n\n- Create an OutboundSetupIntent with `payout_method_data.type=check_send`. Use the recipient Account ID as `Stripe-Context`, or the connected Account ID followed by `/` and the recipient Account ID when the recipient belongs to a connected account. Provide a US mailing address with `line1`, `city`, `state`, `postal_code` and `country=US`. The printed `payee_name` is required and limited to 35 characters. Save the returned `payout_method.id` for reuse. A recipient can have more than one check destination (raw lines 15–47).\n- Create an OutboundPayment with the saved `chksend_…` as `to.payout_method`. Set `to.payout_method_options.check_send.signature` to a signature of at most 30 characters. `memo` and `shipping_speed` are optional. Stripe prints the signature and memo on the check (raw lines 49–81).\n\n### Add attachments to a paper check\n\nAttachments must be PDF and are limited to five pages with standard shipping or 50 with priority shipping. In the guide's separate Files v1 request, upload with `purpose=check_send_attachment` and put the ID of the connected account that owns the financial account in `Stripe-Account`. This upload sample has no explicit Stripe-Version header. Pass the returned File ID as `to.payout_method_options.check_send.attachment_file` on the OutboundPayment. The guide leaves the upload path for a financial account without a connected owner open (raw lines 83–126).\n\nThe paper-check guide specifies `check_send_attachment` (raw lines 85–97). The same-date generic [[raw/stripe-api-files-create-2026-11-07|Files Create capture]] omits it from its published `purpose` enum (companion raw lines 48–94). The captures leave version, entitlement and runtime acceptance unresolved. The check request samples show no dispatch or physical delivery result.\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#Money Management Outbound Payments API (v2)|Money Management v2 Outbound Payments index]]\n- [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults|Outbound Payment Create request reference]]\n- [[source-stripe-api-files-create#Purpose and optional File Link|Files Create purpose reference]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-send-money-paper-checks-2026-12-29|December 29, 2026 · Send payouts by paper check]]\n\n- [[raw/stripe-global-payouts-send-money-paper-checks-2026-11-07|November 2026 paper-check guide]]\n",
+      "quotes": [
+        {
+          "text": "Paper checks are in private preview. Contact your Stripe representative to request access.",
+          "location": "L11"
+        },
+        {
+          "text": "Don’t send the check until both capabilities are `active`.",
+          "location": "L70"
+        },
+        {
+          "text": "After Stripe mails the check, retrieve the `OutboundPayment` for the payout attempt to see its tracking details.",
+          "location": "L224"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3114-route",
+            "target_path": "wiki/concepts/stripe-global-payouts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-global-payouts-send-money-paper-checks#December 29, 2026 · Send payouts by paper check|Send payouts by paper check]] — December 2026 private preview guide for sending USD paper checks through `PayoutIntent` or `OutboundPayment` after both accounts’ paper check capabilities become `active`.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S3114-definition",
+            "target_path": "wiki/concepts/stripe-global-payouts.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Global Payouts lets a sender use a financial account to pay a recipient by USD paper check in the documented private preview.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-global-payouts-send-money-paper-checks-2026-12-29.md",
+      "raw_sha256": "1750ba15284b55cb35c7651ad22927fa4116397dcf304c7039f336d61ecd165a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Paper checks are in private preview. Contact your Stripe representative to request access."
+        },
+        {
+          "line": 70,
+          "text": "Don’t send the check until both capabilities are `active`."
+        },
+        {
+          "line": 224,
+          "text": "After Stripe mails the check, retrieve the `OutboundPayment` for the payout attempt to see its tracking details."
+        }
+      ],
+      "summary": "The December 29, 2026 guide describes sending a USD paper check from a financial account through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and confirm that both the money manager’s and recipient’s paper check capabilities are `active` before sending.",
+      "details": "- Live requests require a restricted API key with the required permissions. Creating a `PayoutIntent` requires `Money Management Payout Intents: Write` (lines 13–15). Before saving the destination, request paper check capabilities on both accounts through `Update Account`. Submit each account’s requirements separately from the printed payee name and US mailing address. Create an `OutboundSetupIntent` with `check_send` and `usage_intent=payment`. Its `succeeded` status establishes successful setup. Reuse the returned `payout_method.id` (lines 19–61).\n- For setup, use the recipient ID in `Stripe-Context`, prefixed by the connected account ID and `/` for a connected account’s recipient. For payment, use the connected account ID alone or omit the header for the platform. For a Files upload, use the sending financial account’s connected owner ID in `Stripe-Account` or omit it for the platform (lines 36, 74, 144–156).",
+      "change": "November 7, 2026 documented only `OutboundPayment` and required the connected owner’s `Stripe-Account` on uploads without explaining platform uploads (lines 7–17, 85–97). December 29, 2026 adds the `PayoutIntent` route, private preview access, capability requests and activation checks, explicit platform header omissions, tracking and sandbox outcomes (lines 7–30, 65–109, 146–156, 222–244). Both retain USD checks, reusable US destinations, a 35-character payee limit, a 30-character signature limit and PDF limits of 5 standard or 50 priority pages (November lines 9–23, 47–53, 85, December lines 9–13, 34–36, 61–72, 144). The v2 examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195).",
+      "locator": "Lines 7–15 cover preview access and API key permissions, 19–30 cover account capabilities, 32–74 cover setup and sending context, 76–140 show both payment routes, 142–220 cover attachments, 222–234 cover tracking and 236–244 list sandbox signatures.",
+      "caption": "December 2026 private preview guide for sending USD paper checks through `PayoutIntent` or `OutboundPayment` after both accounts’ paper check capabilities become `active`.",
+      "definition": "Stripe Global Payouts lets a sender use a financial account to pay a recipient by USD paper check in the documented private preview.",
+      "answers": [
+        "The December 29, 2026 guide directs the sender to use a financial account to send a USD paper check through the `Payout Intents API` or `Outbound Payments API`. Request private preview access from Stripe and use a restricted key with the required permissions for live requests. Creating a `PayoutIntent` requires `Money Management Payout Intents: Write` (lines 7–17). Before saving a destination, request paper check capabilities on the money manager account that owns the sending financial account and on the recipient account. Submit each account’s requirements, including recipient identity information separate from the check details. Save a `check_send` destination with `usage_intent=payment`, a US mailing address and a payee name of at most 35 characters. Setup uses the recipient ID in `Stripe-Context`, prefixed with the connected account ID and `/` when applicable. A `succeeded` setup yields a reusable payout method (lines 19–61). Retrieve both accounts and wait for both capabilities to be `active`. For either payment API, use the connected account ID alone in `Stripe-Context` or omit it for a platform payment. Provide a signature of at most 30 characters. The optional memo allows up to 100 characters and shipping defaults to `standard` (lines 65–78, 111–140). Confirm a `PayoutIntent` when required and monitor failures. After Stripe mails the check, retrieve the attempt’s `OutboundPayment` for delivery status. Setup success alone establishes neither mailing nor delivery (lines 109, 222–234). In a sandbox, only `check_send_success`, `check_send_expired` and `check_send_undeliverable` simulate the listed outcomes. Other signatures produce an error (lines 236–244).",
+        "On November 7, 2026, the guide described saving a check destination and creating an `OutboundPayment`. It required the connected owner’s `Stripe-Account` for attachment uploads and left platform uploads unexplained (lines 7–17, 47–53, 85–97). On December 29, 2026, it also documents `PayoutIntent`, its `Money Management Payout Intents: Write` permission and confirmation when required. It identifies private preview access, directs senders to request both accounts’ capabilities before setup, specifies `usage_intent=payment` and requires both capabilities to be `active` before sending (lines 7–34, 61–70, 76–109). Payment `Stripe-Context` and upload `Stripe-Account` use the connected account ID for connected payments and are omitted for platform payments, even though the upload example shows the connected case. December also specifies a 100-character optional memo, `standard` shipping by default, post-mailing tracking and sandbox-only test signatures (lines 72–74, 144–156, 222–244). Both dates retain the live restricted-key requirement, USD payouts from a financial account, reusable US check destinations, recipient-scoped setup, a 35-character payee limit, a 30-character sender signature limit and PDF-only attachments of up to 5 standard or 50 priority pages with `purpose=check_send_attachment` (November lines 9–23, 47–53, 85–97, December lines 9–13, 34–36, 61–72, 144–156). The v2 sample versions changed from `2026-10-28.preview` to `2026-12-16.preview` (November lines 28, 58, 102, December lines 41, 83, 116, 163, 195). Those example edits establish no mandatory migration or launch date."
+      ]
+    },
+    "review": {
+      "job_id": "S3114",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The approved topic is new, with no existing instructions to correct. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 7–74 establish private preview access, permissions, account-specific capability requests, setup and activation conditions. Lines 76–156 and 222–244 support the payment routes, conditional confirmation, platform header exceptions, tracking and sandbox restrictions. The comparison accurately distinguishes November guidance from December additions, preserves unchanged limits and treats preview version changes as example edits. All three quotations match their current locators. Historical material remains clearly dated. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3114-route",
+        "S3114-definition"
+      ]
+    },
+    "review_sha256": "411258c1e5ea5f7211bae40f8cbe4e33518ab2f9002c9db2c84434c867812276",
+    "worker_sha256": "e013a6a2a6ee5e8135e733aee0597634fb96d2308a0322d1460ccf8f41ee928f",
+    "baseline": "158da876ba942c9910f3d0a3c0c735df71e81b3f01f65aff1f1b586c8b2d1297"
+  }
+}

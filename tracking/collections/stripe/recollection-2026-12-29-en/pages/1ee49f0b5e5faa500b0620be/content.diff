@@ -1,0 +1,151 @@
+--- raw/stripe-radar-multiprocessor-2026-11-07.md
++++ raw/stripe-radar-multiprocessor-2026-12-29.md
+@@ -4,9 +4,13 @@
+ 
+ Using its AI models, [Radar](https://docs.stripe.com/radar.md) can evaluate payments from any processor in real time and return risk signals. You can request a payment evaluation at any time in the payment lifecycle, and not only when you submit to the processor. To access the Payment Evaluation API or additional capabilities, use the [request access](https://docs.stripe.com/radar/multiprocessor.md#request-access) form.
+ 
++## Signals
++
++By default, a payment evaluation returns only the `fraudulent_payment` signal. To receive any of the other risk signals in this section, [request them explicitly](https://docs.stripe.com/radar/multiprocessor.md#requested-signals).
++
+ ### Fraudulent payment 
+ 
+-The `fraudulent_payment` signal identifies if a payment will likely result in a dispute with a fraudulent reason code or an early fraud warning. Payment evaluations provide this signal by default.
++The `fraudulent_payment` signal estimates the likelihood that a payment will result in a dispute with a fraudulent reason code or an early fraud warning.
+ 
+ ### Fraudulent dispute 
+ 
+@@ -16,9 +20,39 @@
+ 
+ The `early_fraud_warning` signal identifies if a payment will likely result in an early fraud warning.
+ 
++### Bank-initiated return (Private preview) 
++
++The `bank_initiated_return` signal identifies if a payment is likely to be returned, not that your customer or their bank account is fraudulent. A bank debit can appear to succeed and then return days later because the account had insufficient funds, was closed, or was mistyped. These [bank-initiated returns](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#bank-initiated-returns) mean the account can’t fund this payment.
++
++### Bot 
++
++The `bot` signal indicates whether a bot or other automated process likely initiated the payment. To receive this signal, you need a [Radar Session](https://docs.stripe.com/radar/radar-session.md) and the Radar Pro plan. See [Radar pricing](https://stripe.com/radar/pricing) for details.
++
++### Card testing 
++
++The `card_testing` signal indicates whether a payment is likely part of a [card testing attack](https://docs.stripe.com/risk/fraud/card-testing.md).
++
++## Additional details 
++
++A payment evaluation can return additional Radar results in `additional_details`. This object and its properties are optional. Make sure your integration can handle responses that omit them.
++
++### Name verification 
++
++If you use Radar Pro to evaluate card payments, the response can include a name verification result in `additional_details.name_verification.outcome`. Stripe compares the submitted cardholder name with the cardholder name it infers from its network data. Stripe uses `payment_details.payment_method_details.billing_details.name` if you provide it. Otherwise, it uses the name associated with the card. You don’t need to pass additional request parameters to receive this result.
++
++The `outcome` property can have one of these values:
++
++- `pass`: The names are highly similar. Minor spelling differences can still return `pass`.
++- `partial_match`: Part of the name matches, such as the first, middle, or last name, but the full name doesn’t meet the criteria for `pass`.
++- `fail`: The names don’t match closely enough.
++- `not_provided`: No cardholder name was available to compare.
++- `unavailable`: Stripe couldn’t produce a result. This doesn’t indicate whether a name was available or whether the names matched.
++
++If an error prevents name verification, Stripe returns `unavailable` without failing the payment evaluation request. Don’t interpret `unavailable` as a recommendation to accept or block the payment.
++
+ ## Request access 
+ 
+-Use the form below to request access to the Payment Evaluation API or additional capabilities, including raw card details, masked card details, and direct client signals.
++Use this form to request access to the Payment Evaluation API or to additional capabilities, including raw or masked card details, direct client signals, and additional risk signals.
+ 
+ ### Request access to the Payment Evaluation API or additional capabilities.
+ 
+@@ -37,10 +71,10 @@
+ Before you request a payment evaluation on a payment from a non-Stripe processor, you must:
+ 
+ - Provide payment method details using one of the following methods:
+-  - Create a [tokenized PaymentMethod](https://docs.stripe.com/api/payment_methods/create.md). We support [card type](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-type) payment methods.
++  - Create a [tokenized PaymentMethod](https://docs.stripe.com/api/payment_methods/create.md). Stripe supports `card` and `us_bank_account` [payment method types](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-type). Support for `us_bank_account` payment methods is in [private preview](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md). Use [Financial Connections](https://docs.stripe.com/financial-connections.md) to collect bank account details and create `us_bank_account` payment methods.
+   - Pass the first six digits and last four digits of the card number using `first6` / `last4` along with the expiration parameters. If you create a payment evaluation with these parameters instead of a tokenized `PaymentMethod`, Stripe returns only the `fraudulent_payment` signal. This capability requires separate approval. [Request access](https://docs.stripe.com/radar/multiprocessor.md#request-access) to use masked card details.
+   - Pass the raw card details directly in the `payment_details.payment_method_details.card` parameter using `number` along with the expiration parameters. This option requires [PCI DSS compliance](https://support.stripe.com/questions/enabling-access-to-raw-card-data-apis). Raw card details also require separate approval. You can [request access](https://docs.stripe.com/radar/multiprocessor.md#request-access) to use this option.
+-- Create a [Radar Session token](https://docs.stripe.com/radar/radar-session.md) which automatically collects [advanced risk factors](https://docs.stripe.com/disputes/prevention/advanced-fraud-detection.md) for each transaction, or pass client details directly using `client_device_metadata_details.data` instead of `client_device_metadata_details.radar_session`. Passing client details directly requires separate approval. You can [request access](https://docs.stripe.com/radar/multiprocessor.md#request-access) to use this option. When possible, use a Radar Session to capture all device-level signals and receive the most accurate scores.
++- Create a [Radar Session token](https://docs.stripe.com/radar/radar-session.md) which automatically collects [advanced risk factors](https://docs.stripe.com/risk/fraud/advanced-fraud-detection.md) for each transaction, or pass client details directly using `client_device_metadata_details.data` instead of `client_device_metadata_details.radar_session`. Passing client details directly requires separate approval. You can [request access](https://docs.stripe.com/radar/multiprocessor.md#request-access) to use this option. When possible, use a Radar Session to capture all device-level signals and receive the most accurate scores.
+ - Collect the customer email by populating the [billing_details.email](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details-email) attribute in the payment method or creating a new customer (either a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer) object or a [Customer](https://docs.stripe.com/api/customers/create.md) object).
+ 
+ The following diagram shows your initial call to create a `PaymentEvaluation` and the real-time response from Stripe with risk signals.
+@@ -65,11 +99,11 @@
+ ```curl
+ curl https://api.stripe.com/v1/radar/payment_evaluations \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  --data-urlencode "payment_details[payment_method_details][payment_method]=pm_****" \
++  -d "payment_details[payment_method_details][payment_method]={{PAYMENT_METHOD_ID}}" \
+   -d "payment_details[amount]=100" \
+   -d "payment_details[currency]=usd" \
+   --data-urlencode "customer_details[email]=jane.diaz@stripe.com" \
+-  --data-urlencode "client_device_metadata_details[radar_session]=rse_****"
++  -d "client_device_metadata_details[radar_session]={{RADAR_SESSION_ID}}"
+ ```
+ 
+ ### Provide raw card details 
+@@ -89,7 +123,7 @@
+   -d "payment_details[amount]=100" \
+   -d "payment_details[currency]=usd" \
+   --data-urlencode "customer_details[email]=jane.diaz@stripe.com" \
+-  --data-urlencode "client_device_metadata_details[radar_session]=rse_****"
++  -d "client_device_metadata_details[radar_session]={{RADAR_SESSION_ID}}"
+ ```
+ 
+ ### Provide masked card details 
+@@ -111,14 +145,38 @@
+   -d "payment_details[amount]=100" \
+   -d "payment_details[currency]=usd" \
+   --data-urlencode "customer_details[email]=jane.diaz@stripe.com" \
+-  --data-urlencode "client_device_metadata_details[radar_session]=rse_****"
+-```
++  -d "client_device_metadata_details[radar_session]={{RADAR_SESSION_ID}}"
++```
++
++### Request additional signals 
++
++Set `requested_signals` to the signals you want to receive. You must include `fraudulent_payment`.
++
++The following example requests the `fraudulent_payment`, `fraudulent_dispute`, `early_fraud_warning`, `bot`, and `card_testing` signals for a card payment.
++
++```curl
++curl https://api.stripe.com/v1/radar/payment_evaluations \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-11-18.preview" \
++  -d "payment_details[payment_method_details][payment_method]={{PAYMENT_METHOD_ID}}" \
++  -d "payment_details[amount]=100" \
++  -d "payment_details[currency]=usd" \
++  --data-urlencode "customer_details[email]=jenny.rosen@example.com" \
++  -d "client_device_metadata_details[radar_session]={{RADAR_SESSION_ID}}" \
++  -d "requested_signals[]=fraudulent_payment" \
++  -d "requested_signals[]=fraudulent_dispute" \
++  -d "requested_signals[]=early_fraud_warning" \
++  -d "requested_signals[]=bot" \
++  -d "requested_signals[]=card_testing"
++```
++
++The response includes the requested signals in the `signals` object.
+ 
+ ### Risk signals
+ 
+ Stripe returns a response with the `recommended_action` property and the `signals` object. The `signals` object includes the name, an `evaluated_at` timestamp, the `risk_level`, and a `score` for each signal. You can [request access](https://docs.stripe.com/radar/multiprocessor.md#request-access) to view the Payment Evaluation API reference.
+ 
+-Stripe uses its [default evaluation thresholds](https://docs.stripe.com/radar/transaction-risk-prevention.md#risk-outcomes) to determine the risk level of the `fraudulent_payment` signal. A score above 65 indicates elevated risk and a score above 75 indicates high risk. The recommended action is based on the Stripe default blocking threshold, where we recommend blocking payments with a score of 75 or above.
++Stripe uses its [default evaluation thresholds](https://docs.stripe.com/radar/transaction-risk-prevention.md#risk-outcomes) to determine the risk level of the `fraudulent_payment` signal. A score of 65 or above indicates elevated risk and a score of 75 or above indicates high risk. The recommended action is based on the Stripe default blocking threshold, where we recommend blocking payments with a score of 75 or above.
+ 
+ You can also use the `fraudulent_dispute` and `early_fraud_warning` signals alongside `fraudulent_payment` for more granular predictions of each outcome type. Each prediction is independently scored.
+ 
+@@ -137,11 +195,11 @@
+ For complex flows that require multiple layers of Radar evaluation, you can include up to five payment evaluations or set `skip_radar` to `false`. You can’t use a `PaymentEvaluation` that has already been associated with another payment.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_intents/pi_123456789/confirm \
++curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/confirm \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-07-29.preview" \
+-  --data-urlencode "payment_method=pm_****" \
+-  -d "radar_options[payment_evaluation_options][payment_evaluations][]=peval_123456789" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "radar_options[payment_evaluation_options][payment_evaluations][]={{PAYMENT_EVALUATION_ID}}" \
+   -d "radar_options[payment_evaluation_options][skip_radar]=true"
+ ```
+ 

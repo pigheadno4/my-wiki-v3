@@ -1,0 +1,126 @@
+--- raw/stripe-privacy-redaction-example-2026-11-07.md
++++ raw/stripe-privacy-redaction-example-2026-12-29.md
+@@ -28,10 +28,10 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "objects[amount]=999" \
+-  -d "objects[currency]=usd" \
+-  -d "objects[customer]=ADD_CUS_ID_HERE" \
+-  -d "objects[description]=Test charge"
++  -d amount=999 \
++  -d currency=usd \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "description=Test charge"
+ ```
+ 
+ See the [PaymentIntents integration guide](https://docs.stripe.com/payments/payment-intents.md#creating-a-paymentintent) for more information.
+@@ -48,7 +48,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/privacy/redaction_jobs \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "objects[customers][]=ADD_CUS_ID_HERE"
++  -d "objects[customers][]={{CUSTOMER_ID}}"
+ ```
+ 
+ ```json
+@@ -64,9 +64,19 @@
+ 
+ By default, `validation_behavior` is set to `error`. This is configurable and more details are available in the next steps in the guide.
+ 
+-## View the Redaction Job object
+-
+-When the status of a job changes, Stripe sends a webhook. You can view [webhook events](https://dashboard.stripe.com/test/events) in the Stripe Dashboard. See the [webhook documentation](https://docs.stripe.com/webhooks.md#webhook-endpoint-def) for more details.
++## Track the status of the redaction job
++
++To be notified when a Redaction Job object is created or when its status changes, set up a [webhook](https://docs.stripe.com/webhooks.md) to listen for events that it emits.
++
++Stripe sends the following webhook events:
++
++- `privacy.redaction_job.created`: Occurs whenever a redaction job is created.
++- `privacy.redaction_job.ready`: Occurs whenever a redaction job has been successfully validated and is ready to run.
++- `privacy.redaction_job.validation_error`: Occurs whenever a redaction job fails validation.
++- `privacy.redaction_job.succeeded`: Occurs whenever a redaction job finishes running.
++- `privacy.redaction_job.canceled`: Occurs whenever a redaction job is canceled.
++
++You can also [view webhook events](https://dashboard.stripe.com/test/events) in the Stripe Dashboard.
+ 
+ You can also use [Retrieve a redaction job](https://docs.stripe.com/api/privacy/redaction-job/retrieve.md) to check the status of the job:
+ 
+@@ -99,7 +109,7 @@
+       "object": "privacy.redaction_job_validation_error",
+       "code": "invalid_state",
+       "erroring_object": {
+-        "id": "pi_123",
++        "id": "{{PAYMENT_INTENT_ID}}",
+         "object_type": "payment_intent"
+       },
+       "message": "PaymentIntent is not finalized. Confirm or cancel the PaymentIntent."
+@@ -217,26 +227,26 @@
+ You’ll also see the related objects redacted from the Dashboard and API.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/customers/cus_xxx \
+-  -u "<<YOUR_SECRET_KEY>>:"
+-```
+-
+-```json
+-{
+-  "id": "cus_xxx",
++curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
++{
++  "id": "{{CUSTOMER_ID}}",
+   "object": "customer",
+   "deleted": true
+ }
+ ```
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_intents/pi_xxx \
+-  -u "<<YOUR_SECRET_KEY>>:"
+-```
+-
+-```json
+-{
+-  "id": "pi_xxx",
++curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
++```
++
++```json
++{
++  "id": "{{PAYMENT_INTENT_ID}}",
+   "object": "payment_intent",
+   "amount": 999,
+   ...
+@@ -245,7 +255,7 @@
+   "confirmation_method": "automatic",
+   "created": 1234567890,
+   "currency": "usd",
+-  "customer": "cus_xxx",
++  "customer": "{{CUSTOMER_ID}}",
+   "description": "[redacted]",
+   "last_payment_error": null,
+   "latest_charge": "ch_xxx",
+@@ -261,7 +271,7 @@
+ 
+ ## Cancel a redaction job
+ 
+-At any point after validating and before redacting, you can cancel the job and abandon all changes. Only one job can interact with an object at a time, so creating multiple jobs directly or implicitly redacting the same object results in an error for the later jobs. Canceling a job releases the object and allows other jobs to redact the object again.
++At any point after validating and before redacting, you can cancel the job and abandon all changes. Only one job can interact with an object at a time, so creating multiple jobs directly or implicitly redacting the same object results in an error for the later jobs. Wait until the job reaches `canceled` before creating another job that redacts the same objects. [Check the job status](https://docs.stripe.com/privacy/redaction/example.md#track-status) to confirm that cancellation is complete.
+ 
+ The example job with the PaymentIntent has already run, so you can’t cancel that job. To test this, [create a new redaction job](https://docs.stripe.com/privacy/redaction/example.md#create-job) and cancel like the following:
+ 
+@@ -270,7 +280,7 @@
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+-If you see a validation error that says “This object is being processed by another active job,” you can release the objects by canceling that job.
++If validation reports “This object is being processed by another active job,” cancel the job holding the objects. Wait for that job to reach `canceled` before validating the blocked job again.
+ 
+ ## Find a customer
+ 

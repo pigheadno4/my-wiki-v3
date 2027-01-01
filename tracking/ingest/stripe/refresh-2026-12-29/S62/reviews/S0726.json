@@ -1,0 +1,349 @@
+{
+  "source/1/checks.json": {
+    "job": "S0726",
+    "stage": "source",
+    "raw_sha256": "ac3617f956ac1a81ed4d3a5349d10f7cc34b2070dd3ee651e5196f715497a0b9",
+    "result_sha256": "3a070dce27991e9c77887da1fb502965be311512b121e5f64bb538a2e430c108",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S0726",
+    "receipt": "0cef2ca6b34eb416f039f82bfe661a9eb34cef8bfa1dc235ede9c11230f8359b",
+    "cues": "f94c9bfcf9b541b006070455b208c77ed4dd2fbca7577bbeefedc00cdb761cd9",
+    "findings": [],
+    "seconds": 0.001385540934279561
+  },
+  "source/1/handoff.json": {
+    "ready": 1833571.391294333,
+    "suffix": "cdb313952f6538a10e839e1094298a9f8110a081ef65f410723ad03ccf3e0869",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "0cef2ca6b34eb416f039f82bfe661a9eb34cef8bfa1dc235ede9c11230f8359b",
+    "input": "a8455576f40d4393576eab4b87825ca2b6df4d52d91a5063ec2316184467399f"
+  },
+  "source/1/input.json": {
+    "job_id": "S0726",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-shared-payment-tokens.md",
+    "canonical_url": "https://docs.stripe.com/api/shared-payment/issued-token/create",
+    "raw_path": "raw/stripe-api-shared-payment-issued-token-create-2026-12-29.md",
+    "raw_sha256": "ac3617f956ac1a81ed4d3a5349d10f7cc34b2070dd3ee651e5196f715497a0b9",
+    "concept": "stripe-shared-payment-tokens",
+    "source_baseline": "3a5517c6f0ffaf017bdace57cc4553086edb9c3d3261d77d81875a72a285ced5",
+    "concept_baseline": "24b9d1675213b1e3840b5983c179d48e07d1e4d8eca46afc430faf63c0b9b0c4"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0726",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Shared Payment Tokens\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens\"\nraw_files:\n  - \"stripe-api-shared-payment-issued-token-create-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-spts-next-action-support-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-shared-payment-issued-token-2026-11-07.md\"\n  - \"stripe-api-shared-payment-issued-token-create-2026-11-07.md\"\n  - \"stripe-shared-payment-tokens-2026.md\"\ntags: [stripe, spt, shared-payment-token, agentic-commerce, payment-method, agent, seller, machine-payments]\n---\n\n## December 29, 2026 · Create a SharedPaymentIssuedToken\n\nThe December 29, 2026 issuer Create reference requires `usage_limits`, makes `payment_method` optional and marks `seller_details` as conditionally required. It does not specify when the seller details are required.\n\n- An issuing agent calls `POST /v1/shared_payment/issued_tokens` to create a Shared Payment Issued Token. The response returns the token. The non-live example shows `active` with zero captured, which does not establish payment success.\n- The `2026-12-16.endive` secret-key example first creates a US bank account PaymentMethod and supplies all three request fields. It uses `seller_details[network_business_profile]` although the parameter description names `network_id` and `external_id`. Their relationship and nested requirements remain unspecified.\n- Optional `setup_future_usage=on_session` signals intended reuse while the customer is present at checkout. Optional `shared_metadata` values are visible by default to the token recipient.\n\nOn November 7, 2026, `payment_method`, `seller_details` and `usage_limits` were all documented as required (lines 63–70). On December 29, 2026, only `usage_limits` remains unconditionally required. `payment_method` is optional and `seller_details` is conditionally required, with no trigger stated (lines 63–70). The curl example changes from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the secret-key argument while retaining the same request fields (both captures, lines 19–26). The captures do not establish a version cutoff for validation changes or which omissions succeed. Both return the created token (lines 81–83).\n\nEvidence — [[raw/stripe-api-shared-payment-issued-token-create-2026-12-29|Create a SharedPaymentIssuedToken, December 29]] · December 29, 2026, Prerequisites and Request lines 9–27, Response lines 29–59, Parameters lines 61–79 and Returns lines 81–83.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe full 2026-05-12 Stripe guide describes Shared Payment Tokens (SPTs) from both roles: an agent issues a scoped grant of a customer's payment method to a seller, and the seller receives a granted token for payment processing. That capture says SPTs are available to agents, customers, and sellers in the US; it does not establish present-day geography or account eligibility. The 2026-11-07 capture at the same base URL is a short variant index for Sellers, Agents, and Connect platforms. Its omission of detailed flows does not show that SPT functionality was removed, and the Connect variant body was not captured in this job.\n\n- [[source-stripe-agentic-commerce-for-agents#April 2026 preview Orchestrated Commerce Agreements API]] — 2026-04-22.preview reference. Dated OCA role-specific automatic creation and manual operations.\n\n## Seller perspective — May 2026 guide\n\n- **Receive:** The agent grants a `shared_payment.granted_token` to the seller's Stripe profile, with usage and expiration limits. The seller guide says to have a Stripe account and create a Stripe profile before use.\n- **Use:** The public-preview Node example calls `stripe.paymentIntents.create({ payment_method_data: { shared_payment_granted_token: 'spt_xxx' }, confirm: true })`. On confirmation, Stripe sets `payment_method` to a new PaymentMethod cloned from the customer's original method; the guide says later refunds and reporting behave as if that method were supplied directly. Token use or creation of this PaymentIntent is not proof of a succeeded or settled payment.\n- **Retrieve:** The public-preview example uses `stripe.sharedPayment.grantedTokens.retrieve('spt_xxx')`; the guide says the response can expose usage limits and limited method details such as card brand and last four digits.\n- **Test-mode simulation:** The guide's test-helper example, `stripe.testHelpers.sharedPayment.grantedTokens.create({ payment_method, usage_limits })`, simulates a granted SPT with a test payment method and limits.\n- **Separate live-mode test:** The guide labels a Link CLI flow as testing a live-mode integration. It requires logging in to a personal Link account, selecting or adding a payment method, and creating a one-time spend request with `--credential-type shared_payment_token`, a business-profile `--network-id`, and `--request-approval`. This is not interchangeable with the test-helper simulation.\n- **Webhook:** `shared_payment.granted_token.deactivated` means the granted token was revoked or expired and can no longer be used to create a payment.\n\n- [[raw/stripe-api-shared-payment-granted-token-create-2026-11-07]] — Separate November test-mode Create Grant API fixture for seller-flow simulation.\n\n- [[raw/stripe-api-shared-payment-granted-token-retrieve-2026-11-07]] — Retrieve a Granted Token by token ID. Issuing and test helpers use separate routes.\n\n- [[raw/stripe-api-shared-payment-granted-token-revoke-2026-11-07]] — Separate seller-side test revoke helper. See Agent perspective for the issued-token revocation flow.\n\n- [[source-stripe-api-shared-payment-granted-token-object]] — November Granted Token object and its deactivation-reason values. The May webhook guidance has its own scope.\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-shared-payment-granted-token-2026-11-07]] — 2026-04-22.preview reference. Dated preview Shared Payment Granted Token API.\n\n## Agent perspective — May 2026 guide\n\n- **Collect and issue:** Collect the seller's Stripe profile during onboarding. The Payment Element example uses `paymentMethodCreation: 'manual'` and `sellerDetails.networkBusinessProfile` to present buyer methods compatible with that seller, then `stripe.preparePaymentMethod({ elements })` and the server-side public-preview `stripe.sharedPayment.issuedTokens.create(...)` example. The issued token carries the seller profile and limits for currency, maximum amount, and expiration; the agent shares its ID with the seller for a transaction. The guide requires HTTPS before accepting live payments.\n- **Methods in the May capture:** Its table lists cards, Link, Apple Pay, Google Pay, Klarna, and limited Affirm. The card-network footnote says Stripe might use Mastercard Agent Pay or Visa Intelligent Commerce network tokens on the agent's behalf. For Affirm, the buyer must navigate and confirm the loan-application UI; the agent might not interact with it programmatically or render it on a device browser outside its navigation control. Affirm marketing by an agent carries separate compliance guidance. The November index does not update this support list.\n- **Next actions and revocation:** A seller payment can put the issued token into `requires_action` for 3DS or another customer redirect. The agent retrieves the token and presents the action; the guide's client example calls `stripe.handleNextAction(...)`. The `active` event follows completed customer action unless the token was deactivated, meaning the SPT can continue through the payment flow. The agent can revoke it, preventing seller use.\n- **Agent events:** `shared_payment.issued_token.requires_action`, `.active`, `.used`, and `.deactivated` distinguish customer action, renewed token usability, seller use, and revocation/expiry. The May table defines `.used` as seller use of the SPT; it does not establish that a PaymentIntent succeeded or settled. Check payment outcome separately.\n\n- [[raw/stripe-api-shared-payment-issued-token-2026-11-07]] — November Issued Token family and issuing operations. Seller integration uses the separate Granted Token routes.\n\n- [[raw/stripe-api-shared-payment-issued-token-retrieve-2026-11-07]] — Retrieve an Issued Token by ID. See the Granted Token route for seller retrieval.\n\n- [[raw/stripe-api-shared-payment-issued-token-revoke-2026-11-07]] — Revoke an Issued Token through the issuer-side API. Test grant revocation uses a separate endpoint.\n\n- [[source-stripe-api-shared-payment-issued-token-object]] — November Issued Token status, next-action and lifecycle fields alongside the separately dated agent workflow.\n\n- [[source-stripe-issuing-agents-programmatic-checkout]] — November 2026 Stripe guide — Pay with a Shared Payment Token from an Issuing card.\n\n### April 2026 preview Shared Payment Issued Token\n\nThe April 22, 2026 preview introduces issuer-side `SharedPayment.IssuedToken`. The title and Impact text describe agents giving trusted sellers scoped access so sellers can make payments without directly handling sensitive customer payment information. The opening paragraph refers more generally to trusted agents making payments on behalf of customers. See [[stripe-shared-payment-tokens#Agent Flow|the agent flow]] and the separate [[source-stripe-api-shared-payment-granted-token-object|seller-side Granted Token view]].\n\n| Issuer operation | REST path |\n| --- | --- |\n| Create | `POST /v1/shared_payment/issued_tokens` |\n| Retrieve | `GET /v1/shared_payment/issued_tokens/{shared_payment_issued_token}` |\n| Revoke | `POST /v1/shared_payment/issued_tokens/{shared_payment_issued_token}/revoke` |\n\nThe object includes `network_business_profile` for business context. Its reference fragment places it under `seller_details`. See the later [[source-stripe-api-shared-payment-issued-token-object#Example and seller fields|Issued Token seller fields]] for the separate naming and fixture evidence. Stripe says validation checks Orchestrated Commerce Agreements. The release leaves specific predicates, error behavior, entitlement, profile requiredness, and payment outcomes unspecified.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### July 2026 preview Shared Payment Issued Token next actions\n\nThe July 29, 2026 preview adds optional boolean `use_stripe_sdk` on Issued Token Create and the Issued Token object. The changelog’s overview and Impact also name Requested Delegated Checkout Session Confirm. Its REST and SDK change tables list the Issued Token object and Create bindings. (Changelog raw lines 9–15 and 23–113.)\n\n- Set `use_stripe_sdk=true` for client-side next actions with Stripe.js or the iOS or Android SDK.\n- With `use_stripe_sdk=false`, supply `return_url`. The API returns `redirect_to_url` for 3DS, with the return URL taking the customer back to the application after authentication.\n\nThe breaking change widens Issued Token `next_action.type` from `use_stripe_sdk` alone to `use_stripe_sdk` or `redirect_to_url`. Direct REST uses `Stripe-Version: 2026-07-29.preview`. The note gives no omitted-input default, missing-return-URL error or payment outcome after authentication. See [[source-stripe-agentic-commerce-for-agents#Next Actions (SPT)|Agent next actions]] for the separate workflow. (Changelog raw lines 13–36 and 115–126.)\n\n### November 2026 Shared Payment Issued Token Create API\n\nThe [November 7 Create reference](https://docs.stripe.com/api/shared-payment/issued-token/create) documents `POST /v1/shared_payment/issued_tokens`. Supply `payment_method`, `seller_details` and `usage_limits`. The response returns the new Issued Token. Optional `setup_future_usage=on_session` signals intended later reuse while the customer is present. Optional `shared_metadata` is visible by default to the party receiving the token (raw lines 16–27 and 61–83).\n\nThe `seller_details` prose names `network_id` and `external_id`. The `2026-10-28.endive` secret-key fixture sends `seller_details[network_business_profile]` and shows an `external_id` of null. This leaves the exact relationship between these names and nested requiredness unresolved in the Create capture. The fixture supplies `usage_limits[currency]`, `usage_limits[expires_at]` and `usage_limits[max_amount]`. For nested fields, see the linked [seller details](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=seller_details) and [usage limits](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=usage_limits) schema views (raw lines 23–26 and 66–70). The fixture's setup step shows a US bank PaymentMethod and its non-live response shows an active Issued Token with zero captured. It does not establish live method eligibility or a payment outcome (raw lines 9–27, 29–59 and 63–70). See the [[source-stripe-api-shared-payment-granted-token-object|seller-side Granted Token object]] for the recipient's separate view.\n\n## Detail locators\n\n- Seller prerequisites, test helper, distinct live-mode Link CLI flow, PaymentIntent example, retrieval, and seller webhook: [[raw/stripe-shared-payment-tokens-2026|May full guide]], lines 8–139.\n- Agent profile and payment collection, issued-token example, method table and Affirm footnotes, next actions, revocation, and agent webhooks: same May guide, lines 141–431. The Node snippets identify the public-preview SDK; they are examples, not proof of current SDK or account access.\n\n## Related\n\n- [[stripe]]; [[stripe-shared-payment-tokens]]; [[stripe-agentic-commerce]]; [[stripe-machine-payments]]\n\n## Related raw API references\n\nThe [[raw/stripe-agentic-commerce-concepts-shared-payment-tokens-2026-11-07|November 7, 2026 base-URL index]] provides navigation only; these variant bodies were not read for this source update:\n\n- [Sellers](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=seller)\n- [Agents](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=agent)\n- [Connect platforms](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=connect)\n\n- [[raw/stripe-api-shared-payment-granted-token-2026-11-07]] — November Granted Token API operation map. The dated seller guide supplies the workflow details.\n\n## Raw Sources\n\n- [[raw/stripe-api-shared-payment-issued-token-create-2026-12-29|December 29, 2026 · Create a SharedPaymentIssuedToken]]\n\n- [[raw/stripe-changelog-dahlia-2026-07-29-spts-next-action-support-2026-11-07|July 29, 2026 preview Shared Payment Issued Token next actions changelog]]\n- [[raw/stripe-changelog-dahlia-2026-04-22-shared-payment-issued-token-2026-11-07|April 2026 preview Shared Payment Issued Token changelog]]\n- [[raw/stripe-api-shared-payment-issued-token-create-2026-11-07|Create SharedPaymentIssuedToken API, captured 2026-11-07]]\n- [[raw/stripe-shared-payment-tokens-2026|May 12, 2026 full seller and agent guide]]\n",
+    "quotes": [
+      {
+        "text": "- [`usage_limits`](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=usage_limits) (object, required)",
+        "location": "L63"
+      },
+      {
+        "text": "- `payment_method` (string, optional)",
+        "location": "L66"
+      },
+      {
+        "text": "- [`seller_details`](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=seller_details) (object, Required conditionally)",
+        "location": "L69"
+      },
+      {
+        "text": "The values here are visible by default with the party that you share this SharedPaymentIssuedToken with.",
+        "location": "L79"
+      },
+      {
+        "text": "Returns the created SharedPaymentIssuedToken.",
+        "location": "L83"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0726-route",
+          "target_path": "wiki/concepts/stripe-shared-payment-tokens.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-shared-payment-tokens#December 29, 2026 · Create a SharedPaymentIssuedToken|Create a SharedPaymentIssuedToken]] — December 29, 2026 Stripe Issued Token Create REST reference covering required usage limits, optional payment method and conditional seller details.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-shared-payment-issued-token-create-2026-12-29.md",
+    "raw_sha256": "ac3617f956ac1a81ed4d3a5349d10f7cc34b2070dd3ee651e5196f715497a0b9",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0726",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The Agent Flow example at lines 42–47 remains consistent with both captures, and the November route at line 90 is explicitly dated. The source and both standalone answers are grounded in the supplied evidence. November 7 lines 63–70 require all three fields. December 29 lines 63–70 retain required usage_limits, make payment_method optional and mark seller_details conditionally required without specifying the trigger. Both examples supply all three fields despite the Stripe-Version and authentication argument edits at lines 19–26. The handoff correctly distinguishes example prerequisites, recipient metadata visibility, token creation and payment success, and avoids inferring account eligibility or runtime validation changes. All five quotes match their December locators. The reciprocal caption accurately identifies the issuer Create REST operation and resolves to the new dated section. No material issues emerged from the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0726-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:47:11+00:00",
+    "job": "S0726",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9a6211f7e7ac45601f4ec392530f29686b449c85b2848afc68e14651c123c31b",
+    "deadline": 165,
+    "bytes": 67885,
+    "thread_sha256": "d4b6af8fb7ace5b8a04b6624404f61efecf348d5860864e2318f8e1a116654bf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24512,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 272,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-30T14:47:22+00:00",
+    "elapsed": 11.748598333913833,
+    "answer": "19785461eb19352b966176880484137aa55809239a79ed3be30e06ec406dd27c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:47:11+00:00",
+    "job": "S0726",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9a6211f7e7ac45601f4ec392530f29686b449c85b2848afc68e14651c123c31b",
+    "deadline": 165,
+    "bytes": 67885,
+    "thread_sha256": "d4b6af8fb7ace5b8a04b6624404f61efecf348d5860864e2318f8e1a116654bf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24512,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 272,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-30T14:47:22+00:00",
+    "elapsed": 11.748598333913833,
+    "answer": "19785461eb19352b966176880484137aa55809239a79ed3be30e06ec406dd27c"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0726",
+    "attempt": 1,
+    "at": "2026-12-30T14:47:22+00:00",
+    "topic": "wiki/concepts/stripe-shared-payment-tokens.md",
+    "comparison": "2a6766acc12f3099f42350410d9e72f64289f364743d5202c8c918965cd97bf7",
+    "review": "19785461eb19352b966176880484137aa55809239a79ed3be30e06ec406dd27c",
+    "reason": "Topic clear. The Agent Flow example at lines 42–47 remains consistent with both captures, and the November route at line 90 is explicitly dated. The source and both standalone answers are grounded in the supplied evidence. November 7 lines 63–70 require all three fields. December 29 lines 63–70 retain required usage_limits, make payment_method optional and mark seller_details conditionally required without specifying the trigger. Both examples supply all three fields despite the Stripe-Version and authentication argument edits at lines 19–26. The handoff correctly distinguishes example prerequisites, recipient metadata visibility, token creation and payment success, and avoids inferring account eligibility or runtime validation changes. All five quotes match their December locators. The reciprocal caption accurately identifies the issuer Create REST operation and resolves to the new dated section. No material issues emerged from the independent review or local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 63,
+        "text": "- [`usage_limits`](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=usage_limits) (object, required)"
+      },
+      {
+        "line": 66,
+        "text": "- `payment_method` (string, optional)"
+      },
+      {
+        "line": 69,
+        "text": "- [`seller_details`](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=seller_details) (object, Required conditionally)"
+      },
+      {
+        "line": 79,
+        "text": "The values here are visible by default with the party that you share this SharedPaymentIssuedToken with."
+      },
+      {
+        "line": 83,
+        "text": "Returns the created SharedPaymentIssuedToken."
+      }
+    ],
+    "summary": "The December 29, 2026 issuer Create reference requires `usage_limits`, makes `payment_method` optional and marks `seller_details` as conditionally required. It does not specify when the seller details are required.",
+    "details": "- An issuing agent calls `POST /v1/shared_payment/issued_tokens` to create a Shared Payment Issued Token. The response returns the token. The non-live example shows `active` with zero captured, which does not establish payment success.\n- The `2026-12-16.endive` secret-key example first creates a US bank account PaymentMethod and supplies all three request fields. It uses `seller_details[network_business_profile]` although the parameter description names `network_id` and `external_id`. Their relationship and nested requirements remain unspecified.\n- Optional `setup_future_usage=on_session` signals intended reuse while the customer is present at checkout. Optional `shared_metadata` values are visible by default to the token recipient.",
+    "change": "On November 7, 2026, `payment_method`, `seller_details` and `usage_limits` were all documented as required (lines 63–70). On December 29, 2026, only `usage_limits` remains unconditionally required. `payment_method` is optional and `seller_details` is conditionally required, with no trigger stated (lines 63–70). The curl example changes from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the secret-key argument while retaining the same request fields (both captures, lines 19–26). The captures do not establish a version cutoff for validation changes or which omissions succeed. Both return the created token (lines 81–83).",
+    "locator": "December 29, 2026, Prerequisites and Request lines 9–27, Response lines 29–59, Parameters lines 61–79 and Returns lines 81–83.",
+    "caption": "December 29, 2026 Stripe Issued Token Create REST reference covering required usage limits, optional payment method and conditional seller details.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference documents how an issuing agent creates a `SharedPaymentIssuedToken` through `POST /v1/shared_payment/issued_tokens`. Supply `usage_limits`. `payment_method` is optional and `seller_details` is conditionally required, but the reference does not identify the condition (lines 16–26 and 61–70). The `2026-12-16.endive` secret-key example first creates a US bank account PaymentMethod and sends all three fields, including currency, expiration and maximum amount. Those example steps do not establish general account or payment-method eligibility (lines 9–26). Optional `setup_future_usage=on_session` signals intended reuse with the customer present, and optional `shared_metadata` is visible by default to the recipient (lines 72–79). The API returns the created token. The non-live example shows an active token with zero captured, so issuance does not establish a successful payment (lines 29–59 and 81–83).",
+      "On November 7, 2026, the issuer Create reference required `payment_method`, `seller_details` and `usage_limits` (lines 63–70). On December 29, 2026, it lists `payment_method` as optional and `seller_details` as conditionally required while still requiring `usage_limits` (lines 63–70). Issuers should distinguish these documented requirements when checking requests. The December text gives no seller-details trigger or rules for successful omission. Both examples send all three fields, although the curl version changes from `2026-10-28.endive` to `2026-12-16.endive` and the secret-key argument gains a trailing colon (both dates, lines 19–26). Both references retain recipient visibility by default for `shared_metadata` and return the created token (both dates, lines 78–83). The edits do not establish when runtime validation changed or whether any particular account can omit either field."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:46:39+00:00",
+    "job": "S0726",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1fbe006eeb8a893e8bfab5701aa333ee77bdb792e34d9f80cc713730bec1a109",
+    "deadline": 165,
+    "bytes": 46982,
+    "thread_sha256": "23cce93e4814f197f063b24e5b5850c437e3eeb06867110be72f97e5f19faff5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19546,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 988,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:47:11+00:00",
+    "elapsed": 31.805497499881312,
+    "answer": "17596e6ffe8401846b95de0ffecd36c543793f7961dd8e1375d307bf86b0b354"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:46:39+00:00",
+    "job": "S0726",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1fbe006eeb8a893e8bfab5701aa333ee77bdb792e34d9f80cc713730bec1a109",
+    "deadline": 165,
+    "bytes": 46982,
+    "thread_sha256": "23cce93e4814f197f063b24e5b5850c437e3eeb06867110be72f97e5f19faff5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19546,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 988,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:47:11+00:00",
+    "elapsed": 31.805497499881312,
+    "answer": "17596e6ffe8401846b95de0ffecd36c543793f7961dd8e1375d307bf86b0b354"
+  },
+  "source/approved.json": {
+    "job": "S0726",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0726",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Shared Payment Tokens\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens\"\nraw_files:\n  - \"stripe-api-shared-payment-issued-token-create-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-spts-next-action-support-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-shared-payment-issued-token-2026-11-07.md\"\n  - \"stripe-api-shared-payment-issued-token-create-2026-11-07.md\"\n  - \"stripe-shared-payment-tokens-2026.md\"\ntags: [stripe, spt, shared-payment-token, agentic-commerce, payment-method, agent, seller, machine-payments]\n---\n\n## December 29, 2026 · Create a SharedPaymentIssuedToken\n\nThe December 29, 2026 issuer Create reference requires `usage_limits`, makes `payment_method` optional and marks `seller_details` as conditionally required. It does not specify when the seller details are required.\n\n- An issuing agent calls `POST /v1/shared_payment/issued_tokens` to create a Shared Payment Issued Token. The response returns the token. The non-live example shows `active` with zero captured, which does not establish payment success.\n- The `2026-12-16.endive` secret-key example first creates a US bank account PaymentMethod and supplies all three request fields. It uses `seller_details[network_business_profile]` although the parameter description names `network_id` and `external_id`. Their relationship and nested requirements remain unspecified.\n- Optional `setup_future_usage=on_session` signals intended reuse while the customer is present at checkout. Optional `shared_metadata` values are visible by default to the token recipient.\n\nOn November 7, 2026, `payment_method`, `seller_details` and `usage_limits` were all documented as required (lines 63–70). On December 29, 2026, only `usage_limits` remains unconditionally required. `payment_method` is optional and `seller_details` is conditionally required, with no trigger stated (lines 63–70). The curl example changes from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the secret-key argument while retaining the same request fields (both captures, lines 19–26). The captures do not establish a version cutoff for validation changes or which omissions succeed. Both return the created token (lines 81–83).\n\nEvidence — [[raw/stripe-api-shared-payment-issued-token-create-2026-12-29|Create a SharedPaymentIssuedToken, December 29]] · December 29, 2026, Prerequisites and Request lines 9–27, Response lines 29–59, Parameters lines 61–79 and Returns lines 81–83.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe full 2026-05-12 Stripe guide describes Shared Payment Tokens (SPTs) from both roles: an agent issues a scoped grant of a customer's payment method to a seller, and the seller receives a granted token for payment processing. That capture says SPTs are available to agents, customers, and sellers in the US; it does not establish present-day geography or account eligibility. The 2026-11-07 capture at the same base URL is a short variant index for Sellers, Agents, and Connect platforms. Its omission of detailed flows does not show that SPT functionality was removed, and the Connect variant body was not captured in this job.\n\n- [[source-stripe-agentic-commerce-for-agents#April 2026 preview Orchestrated Commerce Agreements API]] — 2026-04-22.preview reference. Dated OCA role-specific automatic creation and manual operations.\n\n## Seller perspective — May 2026 guide\n\n- **Receive:** The agent grants a `shared_payment.granted_token` to the seller's Stripe profile, with usage and expiration limits. The seller guide says to have a Stripe account and create a Stripe profile before use.\n- **Use:** The public-preview Node example calls `stripe.paymentIntents.create({ payment_method_data: { shared_payment_granted_token: 'spt_xxx' }, confirm: true })`. On confirmation, Stripe sets `payment_method` to a new PaymentMethod cloned from the customer's original method; the guide says later refunds and reporting behave as if that method were supplied directly. Token use or creation of this PaymentIntent is not proof of a succeeded or settled payment.\n- **Retrieve:** The public-preview example uses `stripe.sharedPayment.grantedTokens.retrieve('spt_xxx')`; the guide says the response can expose usage limits and limited method details such as card brand and last four digits.\n- **Test-mode simulation:** The guide's test-helper example, `stripe.testHelpers.sharedPayment.grantedTokens.create({ payment_method, usage_limits })`, simulates a granted SPT with a test payment method and limits.\n- **Separate live-mode test:** The guide labels a Link CLI flow as testing a live-mode integration. It requires logging in to a personal Link account, selecting or adding a payment method, and creating a one-time spend request with `--credential-type shared_payment_token`, a business-profile `--network-id`, and `--request-approval`. This is not interchangeable with the test-helper simulation.\n- **Webhook:** `shared_payment.granted_token.deactivated` means the granted token was revoked or expired and can no longer be used to create a payment.\n\n- [[raw/stripe-api-shared-payment-granted-token-create-2026-11-07]] — Separate November test-mode Create Grant API fixture for seller-flow simulation.\n\n- [[raw/stripe-api-shared-payment-granted-token-retrieve-2026-11-07]] — Retrieve a Granted Token by token ID. Issuing and test helpers use separate routes.\n\n- [[raw/stripe-api-shared-payment-granted-token-revoke-2026-11-07]] — Separate seller-side test revoke helper. See Agent perspective for the issued-token revocation flow.\n\n- [[source-stripe-api-shared-payment-granted-token-object]] — November Granted Token object and its deactivation-reason values. The May webhook guidance has its own scope.\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-shared-payment-granted-token-2026-11-07]] — 2026-04-22.preview reference. Dated preview Shared Payment Granted Token API.\n\n## Agent perspective — May 2026 guide\n\n- **Collect and issue:** Collect the seller's Stripe profile during onboarding. The Payment Element example uses `paymentMethodCreation: 'manual'` and `sellerDetails.networkBusinessProfile` to present buyer methods compatible with that seller, then `stripe.preparePaymentMethod({ elements })` and the server-side public-preview `stripe.sharedPayment.issuedTokens.create(...)` example. The issued token carries the seller profile and limits for currency, maximum amount, and expiration; the agent shares its ID with the seller for a transaction. The guide requires HTTPS before accepting live payments.\n- **Methods in the May capture:** Its table lists cards, Link, Apple Pay, Google Pay, Klarna, and limited Affirm. The card-network footnote says Stripe might use Mastercard Agent Pay or Visa Intelligent Commerce network tokens on the agent's behalf. For Affirm, the buyer must navigate and confirm the loan-application UI; the agent might not interact with it programmatically or render it on a device browser outside its navigation control. Affirm marketing by an agent carries separate compliance guidance. The November index does not update this support list.\n- **Next actions and revocation:** A seller payment can put the issued token into `requires_action` for 3DS or another customer redirect. The agent retrieves the token and presents the action; the guide's client example calls `stripe.handleNextAction(...)`. The `active` event follows completed customer action unless the token was deactivated, meaning the SPT can continue through the payment flow. The agent can revoke it, preventing seller use.\n- **Agent events:** `shared_payment.issued_token.requires_action`, `.active`, `.used`, and `.deactivated` distinguish customer action, renewed token usability, seller use, and revocation/expiry. The May table defines `.used` as seller use of the SPT; it does not establish that a PaymentIntent succeeded or settled. Check payment outcome separately.\n\n- [[raw/stripe-api-shared-payment-issued-token-2026-11-07]] — November Issued Token family and issuing operations. Seller integration uses the separate Granted Token routes.\n\n- [[raw/stripe-api-shared-payment-issued-token-retrieve-2026-11-07]] — Retrieve an Issued Token by ID. See the Granted Token route for seller retrieval.\n\n- [[raw/stripe-api-shared-payment-issued-token-revoke-2026-11-07]] — Revoke an Issued Token through the issuer-side API. Test grant revocation uses a separate endpoint.\n\n- [[source-stripe-api-shared-payment-issued-token-object]] — November Issued Token status, next-action and lifecycle fields alongside the separately dated agent workflow.\n\n- [[source-stripe-issuing-agents-programmatic-checkout]] — November 2026 Stripe guide — Pay with a Shared Payment Token from an Issuing card.\n\n### April 2026 preview Shared Payment Issued Token\n\nThe April 22, 2026 preview introduces issuer-side `SharedPayment.IssuedToken`. The title and Impact text describe agents giving trusted sellers scoped access so sellers can make payments without directly handling sensitive customer payment information. The opening paragraph refers more generally to trusted agents making payments on behalf of customers. See [[stripe-shared-payment-tokens#Agent Flow|the agent flow]] and the separate [[source-stripe-api-shared-payment-granted-token-object|seller-side Granted Token view]].\n\n| Issuer operation | REST path |\n| --- | --- |\n| Create | `POST /v1/shared_payment/issued_tokens` |\n| Retrieve | `GET /v1/shared_payment/issued_tokens/{shared_payment_issued_token}` |\n| Revoke | `POST /v1/shared_payment/issued_tokens/{shared_payment_issued_token}/revoke` |\n\nThe object includes `network_business_profile` for business context. Its reference fragment places it under `seller_details`. See the later [[source-stripe-api-shared-payment-issued-token-object#Example and seller fields|Issued Token seller fields]] for the separate naming and fixture evidence. Stripe says validation checks Orchestrated Commerce Agreements. The release leaves specific predicates, error behavior, entitlement, profile requiredness, and payment outcomes unspecified.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n### July 2026 preview Shared Payment Issued Token next actions\n\nThe July 29, 2026 preview adds optional boolean `use_stripe_sdk` on Issued Token Create and the Issued Token object. The changelog’s overview and Impact also name Requested Delegated Checkout Session Confirm. Its REST and SDK change tables list the Issued Token object and Create bindings. (Changelog raw lines 9–15 and 23–113.)\n\n- Set `use_stripe_sdk=true` for client-side next actions with Stripe.js or the iOS or Android SDK.\n- With `use_stripe_sdk=false`, supply `return_url`. The API returns `redirect_to_url` for 3DS, with the return URL taking the customer back to the application after authentication.\n\nThe breaking change widens Issued Token `next_action.type` from `use_stripe_sdk` alone to `use_stripe_sdk` or `redirect_to_url`. Direct REST uses `Stripe-Version: 2026-07-29.preview`. The note gives no omitted-input default, missing-return-URL error or payment outcome after authentication. See [[source-stripe-agentic-commerce-for-agents#Next Actions (SPT)|Agent next actions]] for the separate workflow. (Changelog raw lines 13–36 and 115–126.)\n\n### November 2026 Shared Payment Issued Token Create API\n\nThe [November 7 Create reference](https://docs.stripe.com/api/shared-payment/issued-token/create) documents `POST /v1/shared_payment/issued_tokens`. Supply `payment_method`, `seller_details` and `usage_limits`. The response returns the new Issued Token. Optional `setup_future_usage=on_session` signals intended later reuse while the customer is present. Optional `shared_metadata` is visible by default to the party receiving the token (raw lines 16–27 and 61–83).\n\nThe `seller_details` prose names `network_id` and `external_id`. The `2026-10-28.endive` secret-key fixture sends `seller_details[network_business_profile]` and shows an `external_id` of null. This leaves the exact relationship between these names and nested requiredness unresolved in the Create capture. The fixture supplies `usage_limits[currency]`, `usage_limits[expires_at]` and `usage_limits[max_amount]`. For nested fields, see the linked [seller details](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=seller_details) and [usage limits](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=usage_limits) schema views (raw lines 23–26 and 66–70). The fixture's setup step shows a US bank PaymentMethod and its non-live response shows an active Issued Token with zero captured. It does not establish live method eligibility or a payment outcome (raw lines 9–27, 29–59 and 63–70). See the [[source-stripe-api-shared-payment-granted-token-object|seller-side Granted Token object]] for the recipient's separate view.\n\n## Detail locators\n\n- Seller prerequisites, test helper, distinct live-mode Link CLI flow, PaymentIntent example, retrieval, and seller webhook: [[raw/stripe-shared-payment-tokens-2026|May full guide]], lines 8–139.\n- Agent profile and payment collection, issued-token example, method table and Affirm footnotes, next actions, revocation, and agent webhooks: same May guide, lines 141–431. The Node snippets identify the public-preview SDK; they are examples, not proof of current SDK or account access.\n\n## Related\n\n- [[stripe]]; [[stripe-shared-payment-tokens]]; [[stripe-agentic-commerce]]; [[stripe-machine-payments]]\n\n## Related raw API references\n\nThe [[raw/stripe-agentic-commerce-concepts-shared-payment-tokens-2026-11-07|November 7, 2026 base-URL index]] provides navigation only; these variant bodies were not read for this source update:\n\n- [Sellers](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=seller)\n- [Agents](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=agent)\n- [Connect platforms](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=connect)\n\n- [[raw/stripe-api-shared-payment-granted-token-2026-11-07]] — November Granted Token API operation map. The dated seller guide supplies the workflow details.\n\n## Raw Sources\n\n- [[raw/stripe-api-shared-payment-issued-token-create-2026-12-29|December 29, 2026 · Create a SharedPaymentIssuedToken]]\n\n- [[raw/stripe-changelog-dahlia-2026-07-29-spts-next-action-support-2026-11-07|July 29, 2026 preview Shared Payment Issued Token next actions changelog]]\n- [[raw/stripe-changelog-dahlia-2026-04-22-shared-payment-issued-token-2026-11-07|April 2026 preview Shared Payment Issued Token changelog]]\n- [[raw/stripe-api-shared-payment-issued-token-create-2026-11-07|Create SharedPaymentIssuedToken API, captured 2026-11-07]]\n- [[raw/stripe-shared-payment-tokens-2026|May 12, 2026 full seller and agent guide]]\n",
+      "quotes": [
+        {
+          "text": "- [`usage_limits`](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=usage_limits) (object, required)",
+          "location": "L63"
+        },
+        {
+          "text": "- `payment_method` (string, optional)",
+          "location": "L66"
+        },
+        {
+          "text": "- [`seller_details`](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=seller_details) (object, Required conditionally)",
+          "location": "L69"
+        },
+        {
+          "text": "The values here are visible by default with the party that you share this SharedPaymentIssuedToken with.",
+          "location": "L79"
+        },
+        {
+          "text": "Returns the created SharedPaymentIssuedToken.",
+          "location": "L83"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0726-route",
+            "target_path": "wiki/concepts/stripe-shared-payment-tokens.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-shared-payment-tokens#December 29, 2026 · Create a SharedPaymentIssuedToken|Create a SharedPaymentIssuedToken]] — December 29, 2026 Stripe Issued Token Create REST reference covering required usage limits, optional payment method and conditional seller details.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-shared-payment-issued-token-create-2026-12-29.md",
+      "raw_sha256": "ac3617f956ac1a81ed4d3a5349d10f7cc34b2070dd3ee651e5196f715497a0b9",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 63,
+          "text": "- [`usage_limits`](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=usage_limits) (object, required)"
+        },
+        {
+          "line": 66,
+          "text": "- `payment_method` (string, optional)"
+        },
+        {
+          "line": 69,
+          "text": "- [`seller_details`](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=seller_details) (object, Required conditionally)"
+        },
+        {
+          "line": 79,
+          "text": "The values here are visible by default with the party that you share this SharedPaymentIssuedToken with."
+        },
+        {
+          "line": 83,
+          "text": "Returns the created SharedPaymentIssuedToken."
+        }
+      ],
+      "summary": "The December 29, 2026 issuer Create reference requires `usage_limits`, makes `payment_method` optional and marks `seller_details` as conditionally required. It does not specify when the seller details are required.",
+      "details": "- An issuing agent calls `POST /v1/shared_payment/issued_tokens` to create a Shared Payment Issued Token. The response returns the token. The non-live example shows `active` with zero captured, which does not establish payment success.\n- The `2026-12-16.endive` secret-key example first creates a US bank account PaymentMethod and supplies all three request fields. It uses `seller_details[network_business_profile]` although the parameter description names `network_id` and `external_id`. Their relationship and nested requirements remain unspecified.\n- Optional `setup_future_usage=on_session` signals intended reuse while the customer is present at checkout. Optional `shared_metadata` values are visible by default to the token recipient.",
+      "change": "On November 7, 2026, `payment_method`, `seller_details` and `usage_limits` were all documented as required (lines 63–70). On December 29, 2026, only `usage_limits` remains unconditionally required. `payment_method` is optional and `seller_details` is conditionally required, with no trigger stated (lines 63–70). The curl example changes from `2026-10-28.endive` to `2026-12-16.endive` and adds a trailing colon to the secret-key argument while retaining the same request fields (both captures, lines 19–26). The captures do not establish a version cutoff for validation changes or which omissions succeed. Both return the created token (lines 81–83).",
+      "locator": "December 29, 2026, Prerequisites and Request lines 9–27, Response lines 29–59, Parameters lines 61–79 and Returns lines 81–83.",
+      "caption": "December 29, 2026 Stripe Issued Token Create REST reference covering required usage limits, optional payment method and conditional seller details.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference documents how an issuing agent creates a `SharedPaymentIssuedToken` through `POST /v1/shared_payment/issued_tokens`. Supply `usage_limits`. `payment_method` is optional and `seller_details` is conditionally required, but the reference does not identify the condition (lines 16–26 and 61–70). The `2026-12-16.endive` secret-key example first creates a US bank account PaymentMethod and sends all three fields, including currency, expiration and maximum amount. Those example steps do not establish general account or payment-method eligibility (lines 9–26). Optional `setup_future_usage=on_session` signals intended reuse with the customer present, and optional `shared_metadata` is visible by default to the recipient (lines 72–79). The API returns the created token. The non-live example shows an active token with zero captured, so issuance does not establish a successful payment (lines 29–59 and 81–83).",
+        "On November 7, 2026, the issuer Create reference required `payment_method`, `seller_details` and `usage_limits` (lines 63–70). On December 29, 2026, it lists `payment_method` as optional and `seller_details` as conditionally required while still requiring `usage_limits` (lines 63–70). Issuers should distinguish these documented requirements when checking requests. The December text gives no seller-details trigger or rules for successful omission. Both examples send all three fields, although the curl version changes from `2026-10-28.endive` to `2026-12-16.endive` and the secret-key argument gains a trailing colon (both dates, lines 19–26). Both references retain recipient visibility by default for `shared_metadata` and return the created token (both dates, lines 78–83). The edits do not establish when runtime validation changed or whether any particular account can omit either field."
+      ]
+    },
+    "review": {
+      "job_id": "S0726",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The Agent Flow example at lines 42–47 remains consistent with both captures, and the November route at line 90 is explicitly dated. The source and both standalone answers are grounded in the supplied evidence. November 7 lines 63–70 require all three fields. December 29 lines 63–70 retain required usage_limits, make payment_method optional and mark seller_details conditionally required without specifying the trigger. Both examples supply all three fields despite the Stripe-Version and authentication argument edits at lines 19–26. The handoff correctly distinguishes example prerequisites, recipient metadata visibility, token creation and payment success, and avoids inferring account eligibility or runtime validation changes. All five quotes match their December locators. The reciprocal caption accurately identifies the issuer Create REST operation and resolves to the new dated section. No material issues emerged from the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0726-route"
+      ]
+    },
+    "review_sha256": "19785461eb19352b966176880484137aa55809239a79ed3be30e06ec406dd27c",
+    "worker_sha256": "17596e6ffe8401846b95de0ffecd36c543793f7961dd8e1375d307bf86b0b354",
+    "baseline": "3a5517c6f0ffaf017bdace57cc4553086edb9c3d3261d77d81875a72a285ced5"
+  }
+}

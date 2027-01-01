@@ -1,0 +1,505 @@
+{
+  "source/1/checks.json": {
+    "job": "S1154",
+    "stage": "source",
+    "raw_sha256": "8695982f35ac1f79aa5611976921bb7b6a76bd0b783694b7e380162c1edd3766",
+    "result_sha256": "4939623f5568518697c140291ccc755fb4944c06d37e600f5978ec322f7d71e4",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1154",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billing-scripts-discount-calculation.md",
+    "canonical_url": "https://docs.stripe.com/billing/scripts/discount-calculation",
+    "raw_path": "raw/stripe-billing-scripts-discount-calculation-2026-12-29.md",
+    "raw_sha256": "8695982f35ac1f79aa5611976921bb7b6a76bd0b783694b7e380162c1edd3766",
+    "concept": "stripe-billing-scripts",
+    "source_baseline": "8a09a62790ea929df48e649f8b8a3f270c5cfdb01656766a3236d863f40a8096",
+    "concept_baseline": "4733d67ffb262ae7b8f94e6f95efbe060a7c8b11c1e72517989201f8d7ca307d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1154",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Billing Discount Calculation Extension\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/discount-calculation\"\nraw_files:\n  - \"stripe-billing-scripts-discount-calculation-2026-12-29.md\"\n  - \"stripe-billing-scripts-discount-calculation-2026-11-07.md\"\ntags: [stripe, billing, scripts, coupons, discounts]\n---\n\n## December 29, 2026 · Customize discount calculations\n\nStripe lets you create a custom coupon without requesting preview access, using an available Stripe-authored script or your own calculator. Customer portal cancellation offers display the coupon’s name and duration, with Stripe calculating the discount only after application.\n\n- For your own script, use `commerce.discount_calculation`, complete upload review and install the app where you create the coupon. Configure it during coupon creation instead of activating it on the Billing customizations page. Stripe approval is required before live installation and use. Verify the resulting subscription invoice in a sandbox before live use.\n- Return one discount from zero through `grossAmount.amount` in `grossAmount.currency` using SDK decimal precision. Stripe applies zero on script failure and does not retry. Custom coupons cannot be used in portal subscription-update confirmation flows or as retention offers on subscriptions with active prebilling.\n\nNovember 7, 2026 invited early-access requests and excluded Customer Portal retention coupons (lines 9–19, 66). December 29, 2026 says no preview request is needed, specifies review, installation and coupon-level configuration, and documents cancellation retention offers with exceptions (lines 9, 36–38, 295–307). Quote-level application, recalculation on acceptance and zero fallback without retry remain unchanged (November lines 70–74, 253 and December lines 61–65, 244).\n\nEvidence — [[raw/stripe-billing-scripts-discount-calculation-2026-12-29|Customize discount calculations, December 29]] · December 29, 2026 lines 9, 36–38, 53–65, 234–244, 257–293 and 295–307\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide provides an early-access request for [[stripe-billing-scripts|Discount Calculation extensions]]. A `custom` coupon can use an extension instead of a fixed amount or percentage calculator. The extension can use the supplied line items, product or price data, customer metadata, and configuration to compute one discount against the gross amount (raw lines 7–40 and 164–215).\n\nThe guide requires a sandbox for development and testing and lists the Stripe CLI, Node.js, pnpm and Stripe Apps CLI plugins for building extensions. Test in the sandbox before activating for live invoices (raw lines 52–59 and 255–266).\n\n## Calculator contract and failure handling\n\nImplement `computeDiscounts` to return `discount.amount.amount` and `discount.amount.currency`. Use Decimal precision. The amount must be non-negative, no larger than the gross amount, and in the same currency. Return zero when ineligible or when configuration cannot apply. Keep the calculation deterministic with request, configuration and context alone. The guide says the script cannot call the network or read external state (raw lines 148–176, 243–253 and 302–308).\n\nThe general fallback notice says Stripe returns to standard functionality for the failed operation. The Discount Calculation validation section specifies zero discount on failure and no retry of failed calculator requests (raw lines 32–36 and 243–253).\n\n## Configure a coupon and apply it to a quote\n\nCreate a `custom` coupon in the Dashboard or via the Coupons API. For the API, set `type=custom` and `custom.extension.id` to the installed `extnpro_` extension ID. You can set `custom.extension.version` to its semantic version and `custom.configuration` for required values. The app ID and `commerce.discount_calculation` extension-point ID are separate identifiers (raw lines 268–300).\n\nExtension-backed custom coupons can apply to a Quote through `discounts` or the Dashboard. Acceptance recalculates the discount for the resulting subscription or invoice. Legacy script-backed coupons are excluded from the Quote path, and extension-backed coupons cannot attach directly to Quote line items (raw lines 70–74). The extension cannot change the invoice item set or base prices. The guide also excludes multiple custom coupons on one Subscription, direct Customer attachment, Customer Portal retention coupons and direct invoice item-level discounts. It says Stripe distributes the calculated discount evenly across invoice items (raw lines 61–68).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Script application and extensions.\n- [[stripe-subscriptions-coupons]] — Standard coupons and promotion codes.\n- [[stripe-billing-quotes]] — Quote lifecycle.\n- [[stripe-apps]] — Stripe App packaging and configuration.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-discount-calculation-2026-12-29|December 29, 2026 · Customize discount calculations]]\n\n- [[raw/stripe-billing-scripts-discount-calculation-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "You can use custom coupons without requesting preview access.",
+        "location": "L9"
+      },
+      {
+        "text": "For live mode, Stripe must approve your script before you can install and use it.",
+        "location": "L37"
+      },
+      {
+        "text": "Stripe calculates the discount after applying the coupon.",
+        "location": "L297"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1154-route",
+          "target_path": "wiki/concepts/stripe-billing-scripts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-scripts-discount-calculation#December 29, 2026 · Customize discount calculations|Customize discount calculations]] — December 2026 Stripe guide to configuring custom coupon calculators and testing customer portal cancellation offers on subscriptions without active prebilling.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-scripts-discount-calculation-2026-12-29.md",
+    "raw_sha256": "8695982f35ac1f79aa5611976921bb7b6a76bd0b783694b7e380162c1edd3766",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1154",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic change. Topic line 38 directs authors to activate scripts in the Dashboard. November 7 lines 266 and 270 describe activation and coupon configuration. December 29 lines 36–38 and 261 explicitly direct discount calculation authors to configure the installed extension during coupon creation instead of activating it on the Billing customizations page. Qualify the general activation instruction for this extension. The source, three quotes, first answer and reciprocal caption are grounded. The second answer misidentifies the object of recalculation on quote acceptance. Both captures distinguish the initial quote discount from recalculation for the resulting invoice or subscription. Local checks reported no findings.",
+    "required_changes": [
+      "In the second standalone answer, replace “Quote-level recalculation on acceptance” with wording that identifies extension-backed custom coupons and states that Stripe recalculates the discount for the resulting invoice or subscription when the quote is accepted. Both November 7 lines 70–74 and December 29 lines 61–65 establish this unchanged behavior."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S1154-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:24:17+00:00",
+    "job": "S1154",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d59b679ecba81c917f2020224da7b1dc32dda5bf4b4428b87d240b4b8b7f952d",
+    "deadline": 165,
+    "bytes": 65284,
+    "thread_sha256": "0cd71bf2bc3d67fa542e1ea3d270e6ed5dd952f33d6d43251a09c59e2bbd9f1e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23064,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 363,
+      "reasoning_output_tokens": 85
+    },
+    "end": "2026-12-30T00:24:31+00:00",
+    "elapsed": 13.527470000088215,
+    "answer": "f7fabec2a83cfc69d8a23a426b420a1334ee678f70aa17edb151203a90afed7a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:24:17+00:00",
+    "job": "S1154",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d59b679ecba81c917f2020224da7b1dc32dda5bf4b4428b87d240b4b8b7f952d",
+    "deadline": 165,
+    "bytes": 65284,
+    "thread_sha256": "0cd71bf2bc3d67fa542e1ea3d270e6ed5dd952f33d6d43251a09c59e2bbd9f1e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23064,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 363,
+      "reasoning_output_tokens": 85
+    },
+    "end": "2026-12-30T00:24:31+00:00",
+    "elapsed": 13.527470000088215,
+    "answer": "f7fabec2a83cfc69d8a23a426b420a1334ee678f70aa17edb151203a90afed7a"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1154",
+    "attempt": 1,
+    "at": "2026-12-30T00:24:31+00:00",
+    "topic": "wiki/concepts/stripe-billing-scripts.md",
+    "comparison": "6ba3e727913f095485fa7ae3d0c82e2baede0840ac5ce02bdd5dfd336f08be68",
+    "review": "f7fabec2a83cfc69d8a23a426b420a1334ee678f70aa17edb151203a90afed7a",
+    "reason": "Topic change. Topic line 38 directs authors to activate scripts in the Dashboard. November 7 lines 266 and 270 describe activation and coupon configuration. December 29 lines 36–38 and 261 explicitly direct discount calculation authors to configure the installed extension during coupon creation instead of activating it on the Billing customizations page. Qualify the general activation instruction for this extension. The source, three quotes, first answer and reciprocal caption are grounded. The second answer misidentifies the object of recalculation on quote acceptance. Both captures distinguish the initial quote discount from recalculation for the resulting invoice or subscription. Local checks reported no findings.",
+    "decisions": [
+      "In the second standalone answer, replace “Quote-level recalculation on acceptance” with wording that identifies extension-backed custom coupons and states that Stripe recalculates the discount for the resulting invoice or subscription when the quote is accepted. Both November 7 lines 70–74 and December 29 lines 61–65 establish this unchanged behavior."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "You can use custom coupons without requesting preview access."
+      },
+      {
+        "line": 37,
+        "text": "For live mode, Stripe must approve your script before you can install and use it."
+      },
+      {
+        "line": 297,
+        "text": "Stripe calculates the discount after applying the coupon."
+      }
+    ],
+    "summary": "Stripe lets you create a custom coupon without requesting preview access, using an available Stripe-authored script or your own calculator. Customer portal cancellation offers display the coupon’s name and duration, with Stripe calculating the discount only after application.",
+    "details": "- For your own script, use `commerce.discount_calculation`, complete upload review and install the app where you create the coupon. Configure it during coupon creation instead of activating it on the Billing customizations page. Stripe approval is required before live installation and use. Verify the resulting subscription invoice in a sandbox before live use.\n- Return one discount from zero through `grossAmount.amount` in `grossAmount.currency` using SDK decimal precision. Stripe applies zero on script failure and does not retry. Custom coupons cannot be used in portal subscription-update confirmation flows or as retention offers on subscriptions with active prebilling.",
+    "change": "November 7, 2026 invited early-access requests and excluded Customer Portal retention coupons (lines 9–19, 66). December 29, 2026 says no preview request is needed, specifies review, installation and coupon-level configuration, and documents cancellation retention offers with exceptions (lines 9, 36–38, 295–307). Quote-level application, recalculation on acceptance and zero fallback without retry remain unchanged (November lines 70–74, 253 and December lines 61–65, 244).",
+    "locator": "December 29, 2026 lines 9, 36–38, 53–65, 234–244, 257–293 and 295–307",
+    "caption": "December 2026 Stripe guide to configuring custom coupon calculators and testing customer portal cancellation offers on subscriptions without active prebilling.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide lets you create a custom coupon without requesting preview access. Choose an available Stripe-authored calculator or complete upload review and install your own app in the coupon’s account or sandbox. Configure your extension when creating the coupon. Stripe must approve your own script before live installation and use. Verify the discount on a sandbox subscription invoice before live use (lines 9, 36–38, 265–270, 293). Stripe validates one non-negative discount up to the gross amount in the same currency and falls back to zero without retry on failure (lines 167, 238–244). In portal cancellation flows, customers see the coupon name and duration without predicted savings. Stripe calculates the discount after application. Active prebilling excludes retention offers, and portal subscription-update confirmations cannot use custom coupons (lines 295–307).",
+      "November 7, 2026 invited early-access requests, referred authors to the prorations walkthrough and excluded Customer Portal retention coupons (lines 9–19, 46, 66). December 29, 2026 explicitly removes the preview-request step, specifies `commerce.discount_calculation`, upload review, installation in the coupon’s environment, Stripe approval before live installation and use, and configuration during coupon creation. It documents cancellation retention offers except with active prebilling and excludes portal subscription-update confirmations (lines 9, 36–38, 295–307). Both captures show the same capped-percentage example and retain sandbox testing, Quote-level recalculation on acceptance, and zero fallback without retry (November lines 70–74, 79–139, 253, 266 and December lines 61–65, 69–130, 244, 257). December adds an explicit sandbox subscription invoice check before live use (line 293)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:23:33+00:00",
+    "job": "S1154",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5963b56a235e4743773319b9a3703fb0629052df9a1b105b57e5170c6d8dffd0",
+    "deadline": 165,
+    "bytes": 57904,
+    "thread_sha256": "dda79ecef3c7a5e62e9c66d333904f1ff2fc1b4ee8b9ff75c912b8cfbffaff1a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21340,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 784,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:17+00:00",
+    "elapsed": 43.99095387500711,
+    "answer": "f3649630faaacdeba9ba46f4bb5e4820a9c7d87fb3a3c49635fa9eba1379a385"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:23:33+00:00",
+    "job": "S1154",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5963b56a235e4743773319b9a3703fb0629052df9a1b105b57e5170c6d8dffd0",
+    "deadline": 165,
+    "bytes": 57904,
+    "thread_sha256": "dda79ecef3c7a5e62e9c66d333904f1ff2fc1b4ee8b9ff75c912b8cfbffaff1a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21340,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 784,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:17+00:00",
+    "elapsed": 43.99095387500711,
+    "answer": "f3649630faaacdeba9ba46f4bb5e4820a9c7d87fb3a3c49635fa9eba1379a385"
+  },
+  "source/2/checks.json": {
+    "job": "S1154",
+    "stage": "source",
+    "raw_sha256": "8695982f35ac1f79aa5611976921bb7b6a76bd0b783694b7e380162c1edd3766",
+    "result_sha256": "8c66b539c0bf3a17d0ac4a66c69c45e4d04c234253ced075596b6f9df598b87c",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S1154",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-billing-scripts-discount-calculation.md",
+    "canonical_url": "https://docs.stripe.com/billing/scripts/discount-calculation",
+    "raw_path": "raw/stripe-billing-scripts-discount-calculation-2026-12-29.md",
+    "raw_sha256": "8695982f35ac1f79aa5611976921bb7b6a76bd0b783694b7e380162c1edd3766",
+    "concept": "stripe-billing-scripts",
+    "source_baseline": "8a09a62790ea929df48e649f8b8a3f270c5cfdb01656766a3236d863f40a8096",
+    "concept_baseline": "4733d67ffb262ae7b8f94e6f95efbe060a7c8b11c1e72517989201f8d7ca307d"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S1154",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Billing Discount Calculation Extension\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/discount-calculation\"\nraw_files:\n  - \"stripe-billing-scripts-discount-calculation-2026-12-29.md\"\n  - \"stripe-billing-scripts-discount-calculation-2026-11-07.md\"\ntags: [stripe, billing, scripts, coupons, discounts]\n---\n\n## December 29, 2026 · Customize discount calculations\n\nStripe lets you create a custom coupon without requesting preview access, using an available Stripe-authored script or your own calculator. Customer portal cancellation offers display the coupon’s name and duration, with Stripe calculating the discount after application.\n\n- For your own script, use `commerce.discount_calculation`, complete upload review and install the app where you create the coupon. Configure it during coupon creation instead of activating it on the Billing customizations page. Stripe approval is required before live installation and use. Verify the resulting subscription invoice in a sandbox before live use.\n- Return one discount from zero through `grossAmount.amount` in `grossAmount.currency` using SDK decimal precision. Stripe falls back to zero on script failure and does not retry. Custom coupons cannot be used in portal subscription-update confirmation flows or as retention offers on subscriptions with active prebilling.\n\nNovember 7, 2026 invited early-access requests and excluded Customer Portal retention coupons (lines 9–19, 66). December 29, 2026 says no preview request is needed, specifies review, installation and coupon-level configuration, and documents cancellation retention offers with exceptions (lines 9, 36–38, 295–307). Both captures allow extension-backed custom coupons on quotes, recalculate the discount for the resulting invoice or subscription on acceptance, and specify zero fallback without retry on calculator failure (November lines 70–74, 253 and December lines 61–65, 244).\n\nEvidence — [[raw/stripe-billing-scripts-discount-calculation-2026-12-29|Customize discount calculations, December 29]] · December 29, 2026 lines 9, 36–38, 53–65, 234–244, 257–293 and 295–307\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide provides an early-access request for [[stripe-billing-scripts|Discount Calculation extensions]]. A `custom` coupon can use an extension instead of a fixed amount or percentage calculator. The extension can use the supplied line items, product or price data, customer metadata, and configuration to compute one discount against the gross amount (raw lines 7–40 and 164–215).\n\nThe guide requires a sandbox for development and testing and lists the Stripe CLI, Node.js, pnpm and Stripe Apps CLI plugins for building extensions. Test in the sandbox before activating for live invoices (raw lines 52–59 and 255–266).\n\n## Calculator contract and failure handling\n\nImplement `computeDiscounts` to return `discount.amount.amount` and `discount.amount.currency`. Use Decimal precision. The amount must be non-negative, no larger than the gross amount, and in the same currency. Return zero when ineligible or when configuration cannot apply. Keep the calculation deterministic with request, configuration and context alone. The guide says the script cannot call the network or read external state (raw lines 148–176, 243–253 and 302–308).\n\nThe general fallback notice says Stripe returns to standard functionality for the failed operation. The Discount Calculation validation section specifies zero discount on failure and no retry of failed calculator requests (raw lines 32–36 and 243–253).\n\n## Configure a coupon and apply it to a quote\n\nCreate a `custom` coupon in the Dashboard or via the Coupons API. For the API, set `type=custom` and `custom.extension.id` to the installed `extnpro_` extension ID. You can set `custom.extension.version` to its semantic version and `custom.configuration` for required values. The app ID and `commerce.discount_calculation` extension-point ID are separate identifiers (raw lines 268–300).\n\nExtension-backed custom coupons can apply to a Quote through `discounts` or the Dashboard. Acceptance recalculates the discount for the resulting subscription or invoice. Legacy script-backed coupons are excluded from the Quote path, and extension-backed coupons cannot attach directly to Quote line items (raw lines 70–74). The extension cannot change the invoice item set or base prices. The guide also excludes multiple custom coupons on one Subscription, direct Customer attachment, Customer Portal retention coupons and direct invoice item-level discounts. It says Stripe distributes the calculated discount evenly across invoice items (raw lines 61–68).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Script application and extensions.\n- [[stripe-subscriptions-coupons]] — Standard coupons and promotion codes.\n- [[stripe-billing-quotes]] — Quote lifecycle.\n- [[stripe-apps]] — Stripe App packaging and configuration.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-discount-calculation-2026-12-29|December 29, 2026 · Customize discount calculations]]\n\n- [[raw/stripe-billing-scripts-discount-calculation-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "You can use custom coupons without requesting preview access.",
+        "location": "L9"
+      },
+      {
+        "text": "For live mode, Stripe must approve your script before you can install and use it.",
+        "location": "L37"
+      },
+      {
+        "text": "Stripe calculates the discount after applying the coupon.",
+        "location": "L297"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1154-route",
+          "target_path": "wiki/concepts/stripe-billing-scripts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-scripts-discount-calculation#December 29, 2026 · Customize discount calculations|Customize discount calculations]] — December 2026 Stripe guide to configuring discount calculators during custom coupon creation and testing customer portal cancellation offers on subscriptions without active prebilling.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-scripts-discount-calculation-2026-12-29.md",
+    "raw_sha256": "8695982f35ac1f79aa5611976921bb7b6a76bd0b783694b7e380162c1edd3766",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S1154",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Concept line 38 directs authors to activate scripts in the Dashboard. November 7 lines 46 and 266 gave general authoring and activation guidance. December 29 lines 36–38 specifically direct discount calculation authors to configure the installed extension during custom coupon creation instead of activating it on the Billing customizations page. Qualify the general instruction for this extension. The source, both answers and reciprocal caption are grounded in the supplied captures. They distinguish preview access from live approval, preserve retention exceptions and correctly identify unchanged quote recalculation, validation and failure behavior. All three current quotes match their stated lines. The historical chapter is clearly dated. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1154-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:25:21+00:00",
+    "job": "S1154",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "0b4f88dbe7b20fe427b35b1e0cc3e5e5bf94962fd7be40b632c73a25b9ca596d",
+    "deadline": 165,
+    "bytes": 65650,
+    "thread_sha256": "7a2e1bfbe536cc97bca75a1367c7159251d4970357c1f6f7b81f8c08a2911d67",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23128,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 239,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-30T00:25:31+00:00",
+    "elapsed": 10.59508120897226,
+    "answer": "e6227d66e615e3908d39114d1bbfbc0ee9696a40726631a412692989e20172e2"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:25:21+00:00",
+    "job": "S1154",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "0b4f88dbe7b20fe427b35b1e0cc3e5e5bf94962fd7be40b632c73a25b9ca596d",
+    "deadline": 165,
+    "bytes": 65650,
+    "thread_sha256": "7a2e1bfbe536cc97bca75a1367c7159251d4970357c1f6f7b81f8c08a2911d67",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23128,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 239,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-30T00:25:31+00:00",
+    "elapsed": 10.59508120897226,
+    "answer": "e6227d66e615e3908d39114d1bbfbc0ee9696a40726631a412692989e20172e2"
+  },
+  "source/2/topic-review.json": {
+    "job": "S1154",
+    "attempt": 2,
+    "at": "2026-12-30T00:25:31+00:00",
+    "topic": "wiki/concepts/stripe-billing-scripts.md",
+    "comparison": "6ba3e727913f095485fa7ae3d0c82e2baede0840ac5ce02bdd5dfd336f08be68",
+    "review": "e6227d66e615e3908d39114d1bbfbc0ee9696a40726631a412692989e20172e2",
+    "reason": "Topic change. Concept line 38 directs authors to activate scripts in the Dashboard. November 7 lines 46 and 266 gave general authoring and activation guidance. December 29 lines 36–38 specifically direct discount calculation authors to configure the installed extension during custom coupon creation instead of activating it on the Billing customizations page. Qualify the general instruction for this extension. The source, both answers and reciprocal caption are grounded in the supplied captures. They distinguish preview access from live approval, preserve retention exceptions and correctly identify unchanged quote recalculation, validation and failure behavior. All three current quotes match their stated lines. The historical chapter is clearly dated. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "You can use custom coupons without requesting preview access."
+      },
+      {
+        "line": 37,
+        "text": "For live mode, Stripe must approve your script before you can install and use it."
+      },
+      {
+        "line": 297,
+        "text": "Stripe calculates the discount after applying the coupon."
+      }
+    ],
+    "summary": "Stripe lets you create a custom coupon without requesting preview access, using an available Stripe-authored script or your own calculator. Customer portal cancellation offers display the coupon’s name and duration, with Stripe calculating the discount after application.",
+    "details": "- For your own script, use `commerce.discount_calculation`, complete upload review and install the app where you create the coupon. Configure it during coupon creation instead of activating it on the Billing customizations page. Stripe approval is required before live installation and use. Verify the resulting subscription invoice in a sandbox before live use.\n- Return one discount from zero through `grossAmount.amount` in `grossAmount.currency` using SDK decimal precision. Stripe falls back to zero on script failure and does not retry. Custom coupons cannot be used in portal subscription-update confirmation flows or as retention offers on subscriptions with active prebilling.",
+    "change": "November 7, 2026 invited early-access requests and excluded Customer Portal retention coupons (lines 9–19, 66). December 29, 2026 says no preview request is needed, specifies review, installation and coupon-level configuration, and documents cancellation retention offers with exceptions (lines 9, 36–38, 295–307). Both captures allow extension-backed custom coupons on quotes, recalculate the discount for the resulting invoice or subscription on acceptance, and specify zero fallback without retry on calculator failure (November lines 70–74, 253 and December lines 61–65, 244).",
+    "locator": "December 29, 2026 lines 9, 36–38, 53–65, 234–244, 257–293 and 295–307",
+    "caption": "December 2026 Stripe guide to configuring discount calculators during custom coupon creation and testing customer portal cancellation offers on subscriptions without active prebilling.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide lets you create a custom coupon without requesting preview access. Choose an available Stripe-authored calculator or complete upload review and install your own app in the coupon’s account or sandbox. Configure your extension during coupon creation instead of activating it on the Billing customizations page. Stripe must approve your own script before live installation and use. Verify the discount on a sandbox subscription invoice before live use (lines 9, 36–38, 265–270, 293). Stripe validates one non-negative discount up to the gross amount in the same currency and falls back to zero without retry on failure (lines 167, 238–244). In portal cancellation flows, customers see the coupon name and duration without predicted savings. Stripe calculates the discount after application. Active prebilling excludes retention offers, and portal subscription-update confirmations cannot use custom coupons (lines 295–307).",
+      "November 7, 2026 invited early-access requests, referred authors to the prorations walkthrough and excluded Customer Portal retention coupons (lines 9–19, 46, 66). December 29, 2026 says no preview request is needed and specifies `commerce.discount_calculation`, upload review, installation in the coupon’s environment, Stripe approval before live installation and use, and configuration during coupon creation instead of activation on the Billing customizations page (lines 9, 36–38). December adds a sandbox subscription invoice check before live use and documents cancellation retention offers except with active prebilling. It excludes portal subscription-update confirmations (lines 293–307). Both captures state that when a quote with an extension-backed custom coupon is accepted, Stripe recalculates the discount for the resulting invoice or subscription (November lines 70–74 and December lines 61–65). The capped-percentage example, sandbox testing and zero fallback without retry remain unchanged (November lines 79–139, 253, 266 and December lines 69–130, 244, 257)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:24:31+00:00",
+    "job": "S1154",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ef80272587dc11e3a96c1e3f11994ec0142f563076bba09197de06d30b809c21",
+    "deadline": 165,
+    "bytes": 63370,
+    "thread_sha256": "0b070cdc440eea14b206119dbf9fe87d3026230dc10db46bae7442cae9f527ff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22465,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 841,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:21+00:00",
+    "elapsed": 49.58891233289614,
+    "answer": "11ce9ba59fca460a2eb49bd939730ae9004cd6632d198dbda75be379bd3558a1"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:24:31+00:00",
+    "job": "S1154",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ef80272587dc11e3a96c1e3f11994ec0142f563076bba09197de06d30b809c21",
+    "deadline": 165,
+    "bytes": 63370,
+    "thread_sha256": "0b070cdc440eea14b206119dbf9fe87d3026230dc10db46bae7442cae9f527ff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22465,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 841,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:21+00:00",
+    "elapsed": 49.58891233289614,
+    "answer": "11ce9ba59fca460a2eb49bd939730ae9004cd6632d198dbda75be379bd3558a1"
+  },
+  "source/approved.json": {
+    "job": "S1154",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S1154",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Billing Discount Calculation Extension\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/discount-calculation\"\nraw_files:\n  - \"stripe-billing-scripts-discount-calculation-2026-12-29.md\"\n  - \"stripe-billing-scripts-discount-calculation-2026-11-07.md\"\ntags: [stripe, billing, scripts, coupons, discounts]\n---\n\n## December 29, 2026 · Customize discount calculations\n\nStripe lets you create a custom coupon without requesting preview access, using an available Stripe-authored script or your own calculator. Customer portal cancellation offers display the coupon’s name and duration, with Stripe calculating the discount after application.\n\n- For your own script, use `commerce.discount_calculation`, complete upload review and install the app where you create the coupon. Configure it during coupon creation instead of activating it on the Billing customizations page. Stripe approval is required before live installation and use. Verify the resulting subscription invoice in a sandbox before live use.\n- Return one discount from zero through `grossAmount.amount` in `grossAmount.currency` using SDK decimal precision. Stripe falls back to zero on script failure and does not retry. Custom coupons cannot be used in portal subscription-update confirmation flows or as retention offers on subscriptions with active prebilling.\n\nNovember 7, 2026 invited early-access requests and excluded Customer Portal retention coupons (lines 9–19, 66). December 29, 2026 says no preview request is needed, specifies review, installation and coupon-level configuration, and documents cancellation retention offers with exceptions (lines 9, 36–38, 295–307). Both captures allow extension-backed custom coupons on quotes, recalculate the discount for the resulting invoice or subscription on acceptance, and specify zero fallback without retry on calculator failure (November lines 70–74, 253 and December lines 61–65, 244).\n\nEvidence — [[raw/stripe-billing-scripts-discount-calculation-2026-12-29|Customize discount calculations, December 29]] · December 29, 2026 lines 9, 36–38, 53–65, 234–244, 257–293 and 295–307\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide provides an early-access request for [[stripe-billing-scripts|Discount Calculation extensions]]. A `custom` coupon can use an extension instead of a fixed amount or percentage calculator. The extension can use the supplied line items, product or price data, customer metadata, and configuration to compute one discount against the gross amount (raw lines 7–40 and 164–215).\n\nThe guide requires a sandbox for development and testing and lists the Stripe CLI, Node.js, pnpm and Stripe Apps CLI plugins for building extensions. Test in the sandbox before activating for live invoices (raw lines 52–59 and 255–266).\n\n## Calculator contract and failure handling\n\nImplement `computeDiscounts` to return `discount.amount.amount` and `discount.amount.currency`. Use Decimal precision. The amount must be non-negative, no larger than the gross amount, and in the same currency. Return zero when ineligible or when configuration cannot apply. Keep the calculation deterministic with request, configuration and context alone. The guide says the script cannot call the network or read external state (raw lines 148–176, 243–253 and 302–308).\n\nThe general fallback notice says Stripe returns to standard functionality for the failed operation. The Discount Calculation validation section specifies zero discount on failure and no retry of failed calculator requests (raw lines 32–36 and 243–253).\n\n## Configure a coupon and apply it to a quote\n\nCreate a `custom` coupon in the Dashboard or via the Coupons API. For the API, set `type=custom` and `custom.extension.id` to the installed `extnpro_` extension ID. You can set `custom.extension.version` to its semantic version and `custom.configuration` for required values. The app ID and `commerce.discount_calculation` extension-point ID are separate identifiers (raw lines 268–300).\n\nExtension-backed custom coupons can apply to a Quote through `discounts` or the Dashboard. Acceptance recalculates the discount for the resulting subscription or invoice. Legacy script-backed coupons are excluded from the Quote path, and extension-backed coupons cannot attach directly to Quote line items (raw lines 70–74). The extension cannot change the invoice item set or base prices. The guide also excludes multiple custom coupons on one Subscription, direct Customer attachment, Customer Portal retention coupons and direct invoice item-level discounts. It says Stripe distributes the calculated discount evenly across invoice items (raw lines 61–68).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Script application and extensions.\n- [[stripe-subscriptions-coupons]] — Standard coupons and promotion codes.\n- [[stripe-billing-quotes]] — Quote lifecycle.\n- [[stripe-apps]] — Stripe App packaging and configuration.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-discount-calculation-2026-12-29|December 29, 2026 · Customize discount calculations]]\n\n- [[raw/stripe-billing-scripts-discount-calculation-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "You can use custom coupons without requesting preview access.",
+          "location": "L9"
+        },
+        {
+          "text": "For live mode, Stripe must approve your script before you can install and use it.",
+          "location": "L37"
+        },
+        {
+          "text": "Stripe calculates the discount after applying the coupon.",
+          "location": "L297"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1154-route",
+            "target_path": "wiki/concepts/stripe-billing-scripts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billing-scripts-discount-calculation#December 29, 2026 · Customize discount calculations|Customize discount calculations]] — December 2026 Stripe guide to configuring discount calculators during custom coupon creation and testing customer portal cancellation offers on subscriptions without active prebilling.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-scripts-discount-calculation-2026-12-29.md",
+      "raw_sha256": "8695982f35ac1f79aa5611976921bb7b6a76bd0b783694b7e380162c1edd3766",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "You can use custom coupons without requesting preview access."
+        },
+        {
+          "line": 37,
+          "text": "For live mode, Stripe must approve your script before you can install and use it."
+        },
+        {
+          "line": 297,
+          "text": "Stripe calculates the discount after applying the coupon."
+        }
+      ],
+      "summary": "Stripe lets you create a custom coupon without requesting preview access, using an available Stripe-authored script or your own calculator. Customer portal cancellation offers display the coupon’s name and duration, with Stripe calculating the discount after application.",
+      "details": "- For your own script, use `commerce.discount_calculation`, complete upload review and install the app where you create the coupon. Configure it during coupon creation instead of activating it on the Billing customizations page. Stripe approval is required before live installation and use. Verify the resulting subscription invoice in a sandbox before live use.\n- Return one discount from zero through `grossAmount.amount` in `grossAmount.currency` using SDK decimal precision. Stripe falls back to zero on script failure and does not retry. Custom coupons cannot be used in portal subscription-update confirmation flows or as retention offers on subscriptions with active prebilling.",
+      "change": "November 7, 2026 invited early-access requests and excluded Customer Portal retention coupons (lines 9–19, 66). December 29, 2026 says no preview request is needed, specifies review, installation and coupon-level configuration, and documents cancellation retention offers with exceptions (lines 9, 36–38, 295–307). Both captures allow extension-backed custom coupons on quotes, recalculate the discount for the resulting invoice or subscription on acceptance, and specify zero fallback without retry on calculator failure (November lines 70–74, 253 and December lines 61–65, 244).",
+      "locator": "December 29, 2026 lines 9, 36–38, 53–65, 234–244, 257–293 and 295–307",
+      "caption": "December 2026 Stripe guide to configuring discount calculators during custom coupon creation and testing customer portal cancellation offers on subscriptions without active prebilling.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide lets you create a custom coupon without requesting preview access. Choose an available Stripe-authored calculator or complete upload review and install your own app in the coupon’s account or sandbox. Configure your extension during coupon creation instead of activating it on the Billing customizations page. Stripe must approve your own script before live installation and use. Verify the discount on a sandbox subscription invoice before live use (lines 9, 36–38, 265–270, 293). Stripe validates one non-negative discount up to the gross amount in the same currency and falls back to zero without retry on failure (lines 167, 238–244). In portal cancellation flows, customers see the coupon name and duration without predicted savings. Stripe calculates the discount after application. Active prebilling excludes retention offers, and portal subscription-update confirmations cannot use custom coupons (lines 295–307).",
+        "November 7, 2026 invited early-access requests, referred authors to the prorations walkthrough and excluded Customer Portal retention coupons (lines 9–19, 46, 66). December 29, 2026 says no preview request is needed and specifies `commerce.discount_calculation`, upload review, installation in the coupon’s environment, Stripe approval before live installation and use, and configuration during coupon creation instead of activation on the Billing customizations page (lines 9, 36–38). December adds a sandbox subscription invoice check before live use and documents cancellation retention offers except with active prebilling. It excludes portal subscription-update confirmations (lines 293–307). Both captures state that when a quote with an extension-backed custom coupon is accepted, Stripe recalculates the discount for the resulting invoice or subscription (November lines 70–74 and December lines 61–65). The capped-percentage example, sandbox testing and zero fallback without retry remain unchanged (November lines 79–139, 253, 266 and December lines 69–130, 244, 257)."
+      ]
+    },
+    "review": {
+      "job_id": "S1154",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Concept line 38 directs authors to activate scripts in the Dashboard. November 7 lines 46 and 266 gave general authoring and activation guidance. December 29 lines 36–38 specifically direct discount calculation authors to configure the installed extension during custom coupon creation instead of activating it on the Billing customizations page. Qualify the general instruction for this extension. The source, both answers and reciprocal caption are grounded in the supplied captures. They distinguish preview access from live approval, preserve retention exceptions and correctly identify unchanged quote recalculation, validation and failure behavior. All three current quotes match their stated lines. The historical chapter is clearly dated. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1154-route"
+      ]
+    },
+    "review_sha256": "e6227d66e615e3908d39114d1bbfbc0ee9696a40726631a412692989e20172e2",
+    "worker_sha256": "11ce9ba59fca460a2eb49bd939730ae9004cd6632d198dbda75be379bd3558a1",
+    "baseline": "8a09a62790ea929df48e649f8b8a3f270c5cfdb01656766a3236d863f40a8096"
+  }
+}

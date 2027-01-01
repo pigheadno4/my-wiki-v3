@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4209",
+    "stage": "source",
+    "raw_sha256": "a388fe3998727aaf4b3b9c27b71dc51ba4074c04873ee5a12afb85e1273fb28b",
+    "result_sha256": "336d3d66026cc276ae666a1b265e6b4b2ae73f8ef189b859c5c8a7fbdd6c8f19",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4209",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-zip.md",
+    "canonical_url": "https://docs.stripe.com/payments/zip",
+    "raw_path": "raw/stripe-payments-zip-2026-12-29.md",
+    "raw_sha256": "a388fe3998727aaf4b3b9c27b71dc51ba4074c04873ee5a12afb85e1273fb28b",
+    "concept": "stripe-bnpl",
+    "source_baseline": "b0b3baba943ce437bff522baa1a3c9d3696a455181eb0dfe06952d1261c362b5",
+    "concept_baseline": "c88da2b7c564b4f0e29c508fdfef1688959247baaf655ab4d16fde5143daa1c2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4209",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Zip Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/zip\"\nraw_files:\n  - \"stripe-payments-zip-2026-12-29.md\"\n  - \"stripe-payments-zip-2026-11-07.md\"\n  - \"stripe-zip-2025.md\"\ntags: [stripe, bnpl, zip, buy-now-pay-later, consumer, australia, us, installments, connect]\n---\n\n## December 29, 2026 · Zip payments\n\nOffer Zip for single-use domestic purchases in Australia or the US in AUD or USD. Customers authorize a plan on Zip, and your integration displays the success or failure Stripe reports immediately after the redirect back.\n\nCheck the business country's merchant category codes before enabling Zip. Prohibited categories cannot use it, and restricted categories require additional information at account creation. Activation is immediate subject to review. Stripe recommends Checkout Sessions and excludes subscription and setup modes, manual capture and off-session payments.\n\n> [!warning] Contradiction\n> The Australian Zip Pay description starts at AUD 0.50, while the amount range starts at AUD 1. Both give AUD 1,000 as the maximum. The guide leaves the minimum unresolved.\n\nNovember 7, 2026 described instant provisional access and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 describes immediate activation subject to review and omits the account-type row (lines 11–20). Connect remains listed as supported. December adds a private preview label to off-session payments but still marks them unsupported and explicitly lists subscriptions under unsupported Billing features (November lines 241–256, December lines 240–257).\n\nEvidence — [[raw/stripe-payments-zip-2026-12-29|Zip payments, December 29]] · December 29, 2026 lines 9–27, 33–109, 123–153, 155–179, 230–257 and 266–292\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes Zip as single-use buy now, pay later for domestic Australian and US payments in AUD and USD. Zip makes the purchase amount minus fees available up front and collects installments directly from the customer. The customer confirms billing details, follows Stripe's hosted redirect to Zip on desktop or mobile, checks eligibility, signs in or creates a Zip account, and selects and authorizes a plan. Zip sends the customer back to the merchant's return URL and Stripe reports payment success or failure immediately. November lists settlement up to two business days (T+2). May 6, 2026 labels merchant payout timing “Standard.” The captures describe separate confirmation, settlement and payout stages. Zip sets customer installment statement descriptors using merchant trading name and transaction details. The merchant's Stripe descriptors do not control them. See November lines 9–14, 128–145 and 265–291 and May lines 8–10, 33–35 and 93–95.\n\n## Eligibility and integration\n\nNovember lists AU and US merchant accounts and Connect platforms or marketplaces, with B2B and B2C labels. It calls access “Instant provisional access,” while the separate November payment-method support matrix lists invite-only qualifiers for Zip. Account eligibility remains conditional. The country-specific merchant category code tables distinguish prohibition from restrictions that can require additional information. For example, MCC 6513 is prohibited in Australia and restricted in the US. Dynamic Payment Element and Checkout Session display checks the two-letter shipping country first, then client IP geolocation. See November lines 18–28, 34–110, 112–127 and 147–154 and [[source-stripe-payment-method-support]].\n\nNovember lists Checkout Sessions and PaymentIntents, full-page Checkout in payment mode, Payment Links, embedded Checkout, Payment Element, in-app payments, Radar and Connect. The guide excludes Checkout subscription and setup modes, Express Checkout, recurring payments, manual/partial/multi/over-capture, SetupIntents, `setup_future_usage` and off-session payments. The Dashboard-managed and manual inclusion routes are described separately. Use the country-specific Zip branding guidance. See November lines 156–180 and 231–263, 287–291, May lines 63–91 and 120–125, and [[source-stripe-zip-accept-payment]].\n\n## Payment plans\n\n- **Zip Pay (AU).** Credit up to AUD 1,000, with weekly, biweekly or monthly repayments. The monthly fee is waived if the balance is repaid in full by its due date. November's prose starts at AUD 0.50 and its table starts at AUD 1. May gives AUD 1 as the combined Australian range floor. The executable Zip Pay minimum remains unresolved in these captures.\n- **Zip Money (AU).** November lists AUD 1,000–50,000, subject to approval and retailer availability. Interest-free periods can reach 36 months depending on the retailer. More than three interest-free months or credit above AUD 5,000 requires retailer qualification. May describes AUD 1,000–5,000 as the typical range with up to AUD 50,000 possible and directs merchants to support for higher or longer terms. Zip charges an establishment fee and a monthly fee, with the monthly fee waived when the month-end balance is zero.\n- **Pay in 4 (US).** USD 35–1,500, with a customer fee based on purchase amount. The first installment is paid at checkout, with the other three at two-week intervals.\n\nIn Australia the buyer can pay the portion beyond available Zip credit with a card up front. See November lines 128–145 and May lines 93–111.\n\n## Refunds\n\nNovember documents full and partial refunds through the Dashboard or API within 180 calendar days of the original payment. A submitted refund is pending and cannot be canceled. Refunds typically finish three to five business days after Zip processes refund confirmation, with timing variable. Check the Refund object and final `refund.updated` or `refund.failed` event. A failed refund restores the amount to the merchant's Stripe balance, and the merchant must refund the customer by another method.\n\n- **US.** For a full refund, Zip cancels unpaid installments and returns paid amounts to the original payment method. For a partial refund, Zip reduces remaining installments and returns any excess to the original payment method.\n- **Australia.** Full and partial refunds credit the customer's available Zip balance.\n\nSee November lines 172–195 and May lines 156–158.\n\n## Disputes\n\n- **US.** Zip manages disputes, notifications, responses and outcomes directly. Customers contact Zip Support.\n- **Australia.** Customers have 180 calendar days from purchase to file and must contact the merchant first. If unresolved 14 days after purchase, the customer can open a Zip case. Stripe withholds the disputed amount and fee when the case becomes a dispute and notifies the merchant by email, Dashboard and, if configured, `charge.dispute.created`. Submit evidence by Dashboard or Disputes API within 12 calendar days of dispute creation. For file evidence through the API, upload through the Files API and include returned file IDs in the dispute update. Zip sets case-specific timing without a fixed published decision timeframe. A merchant win restores the disputed amount and fee to the Stripe balance. A customer win makes the balance charge permanent.\n\nThe May guide describes a unified merchant-first process and says Zip covers customer fraud losses. It asks merchants to comply promptly if Stripe requests a shipping pause. The November guide supplies the country-specific routing above. See November lines 197–229 and May lines 127–154.\n\n## May additional terms\n\nThe May guide called for delivery within 60 days and retaining transaction records for at least 18 months, prohibited surcharging, and prohibited cash return credits unless required by law. It directed customer privacy questions to Zip. For the US it specified US-located goods and services, USD transaction records and no gift cards, gift vouchers or prepaid stored-value cards or vouchers. It says Zip determines customer eligibility and is solely entitled to receive customer payment, while Stripe acquires and settles the purchase for the merchant. The November capture omits this detailed terms list. See May lines 169–185.\n\n## Related Pages\n\n- [[stripe-bnpl]] — BNPL methods and integrations\n- [[source-stripe-zip-accept-payment]] — Zip implementation guide\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-zip-2026-12-29|December 29, 2026 · Zip payments]]\n\n- [[raw/stripe-payments-zip-2026-11-07|November 7, 2026 Zip payments]] — Full method guide\n- [[raw/stripe-zip-2025|May 6, 2026 Zip payments]] — Earlier full guide, including the original video URL\n",
+    "quotes": [
+      {
+        "text": "Payment method activation: Immediate, subject to review",
+        "location": "L12"
+      },
+      {
+        "text": "Cross-border payments: Not supported",
+        "location": "L126"
+      },
+      {
+        "text": "✗ Off-session payments (Private preview)",
+        "location": "L245"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4209-route",
+          "target_path": "wiki/concepts/stripe-bnpl.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-zip#December 29, 2026 · Zip payments|Zip payments]] — December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review and integration limits",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-zip-2026-12-29.md",
+    "raw_sha256": "a388fe3998727aaf4b3b9c27b71dc51ba4074c04873ee5a12afb85e1273fb28b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4209",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The dated comparison, plan amounts, unresolved Australian Zip Pay minimum, activation qualifications, payment outcome and unsupported features match both captures. All three quotes match their current line numbers, and the reciprocal route is accurate. The local checks reported no findings. The current chapter and first standalone answer omit the mandatory country-specific branding requirement, and their evidence ranges skip the governing passage. A reader following the enablement instructions could offer Zip without displaying the required branding.",
+    "required_changes": [
+      "Add the requirement to use and display Zip branding according to the applicable country's guidance to the December chapter and first standalone answer. Cite December 29 lines 259–264. This requirement was already present on November 7 lines 258–263."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4209-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:22:33+00:00",
+    "job": "S4209",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "686bbc7df075f6c983e3efbb9e6d11f2fe9fe2bca5e965151036ad84da8e1e1f",
+    "deadline": 165,
+    "bytes": 54742,
+    "thread_sha256": "a1e415e810a38e75c3dc82916b9f94f79ada8c4a0e11ad7db30c3845e0d2e71a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21368,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 278,
+      "reasoning_output_tokens": 58
+    },
+    "end": "2026-12-29T13:23:04+00:00",
+    "elapsed": 31.735033250181004,
+    "answer": "67be8243ccc8796cfa148044e323939c43a903be0d75a9ddb8e12d8aa2ef5306"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:22:33+00:00",
+    "job": "S4209",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "686bbc7df075f6c983e3efbb9e6d11f2fe9fe2bca5e965151036ad84da8e1e1f",
+    "deadline": 165,
+    "bytes": 54742,
+    "thread_sha256": "a1e415e810a38e75c3dc82916b9f94f79ada8c4a0e11ad7db30c3845e0d2e71a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21368,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 278,
+      "reasoning_output_tokens": 58
+    },
+    "end": "2026-12-29T13:23:04+00:00",
+    "elapsed": 31.735033250181004,
+    "answer": "67be8243ccc8796cfa148044e323939c43a903be0d75a9ddb8e12d8aa2ef5306"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 12,
+        "text": "Payment method activation: Immediate, subject to review"
+      },
+      {
+        "line": 126,
+        "text": "Cross-border payments: Not supported"
+      },
+      {
+        "line": 245,
+        "text": "✗ Off-session payments (Private preview)"
+      }
+    ],
+    "summary": "Offer Zip for single-use domestic purchases in Australia or the US in AUD or USD. Customers authorize a plan on Zip, and your integration displays the success or failure Stripe reports immediately after the redirect back.",
+    "details": "Check the business country's merchant category codes before enabling Zip. Prohibited categories cannot use it, and restricted categories require additional information at account creation. Activation is immediate subject to review. Stripe recommends Checkout Sessions and excludes subscription and setup modes, manual capture and off-session payments.\n\n> [!warning] Contradiction\n> The Australian Zip Pay description starts at AUD 0.50, while the amount range starts at AUD 1. Both give AUD 1,000 as the maximum. The guide leaves the minimum unresolved.",
+    "change": "November 7, 2026 described instant provisional access and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 describes immediate activation subject to review and omits the account-type row (lines 11–20). Connect remains listed as supported. December adds a private preview label to off-session payments but still marks them unsupported and explicitly lists subscriptions under unsupported Billing features (November lines 241–256, December lines 240–257).",
+    "locator": "December 29, 2026 lines 9–27, 33–109, 123–153, 155–179, 230–257 and 266–292",
+    "caption": "December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review and integration limits",
+    "definition": "",
+    "answers": [
+      "For a single-use domestic Zip purchase in Australia or the US, check the business country's category restrictions and the applicable AUD or USD plan. Activation is immediate subject to review. Australian Zip Pay has conflicting minimums of AUD 0.50 and AUD 1 and a maximum of AUD 1,000. Zip Money spans AUD 1,000–50,000 subject to approval and retailer availability. US Pay in 4 spans USD 35–1,500 (December 29, 2026 lines 9–27, 123–144). Enable Zip in Stripe's payment method settings for Stripe front-end products or list it manually if required. Checkout Sessions are recommended. Subscription and setup modes, manual capture and off-session payments are unsupported. After the customer authorizes a plan on Zip and returns, display the result Stripe reports (lines 155–169, 240–257, 268–282, 288–292).",
+      "November 7, 2026 called Zip access provisional and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 calls activation immediate subject to review and drops the account-type row (lines 11–20). Both list Connect as supported and exclude off-session payments and Checkout subscription and setup modes. December adds a private preview label to the unsupported off-session entry and names subscriptions under Billing (November lines 241–256, December lines 240–257). Domestic coverage and plan ranges are unchanged, including the unresolved AUD 0.50 versus AUD 1 Zip Pay minimum (November lines 124–145, December lines 123–144)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:21:58+00:00",
+    "job": "S4209",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f6ce40bd8c9a1957059672c4a9e362ea31083f406796388106fd45bebb49b56a",
+    "deadline": 165,
+    "bytes": 49902,
+    "thread_sha256": "40986dd889189849ef1abc2061eb5b5614b65f9b6aae3c87eeda2a80e514b90b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20072,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 709,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:22:26+00:00",
+    "elapsed": 27.051128040999174,
+    "answer": "858038ea6ff0d9c859b6793639ef62af12b7e92bb02cfc7c40ee3ab24ed4ce16"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:21:58+00:00",
+    "job": "S4209",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f6ce40bd8c9a1957059672c4a9e362ea31083f406796388106fd45bebb49b56a",
+    "deadline": 165,
+    "bytes": 49902,
+    "thread_sha256": "40986dd889189849ef1abc2061eb5b5614b65f9b6aae3c87eeda2a80e514b90b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20072,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 709,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:22:26+00:00",
+    "elapsed": 27.051128040999174,
+    "answer": "858038ea6ff0d9c859b6793639ef62af12b7e92bb02cfc7c40ee3ab24ed4ce16"
+  },
+  "source/2/checks.json": {
+    "job": "S4209",
+    "stage": "source",
+    "raw_sha256": "a388fe3998727aaf4b3b9c27b71dc51ba4074c04873ee5a12afb85e1273fb28b",
+    "result_sha256": "f3f24716820814e2b28c4324fe8419febe8e94b9cedd9a86ba4a012ed274e071",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4209",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-zip.md",
+    "canonical_url": "https://docs.stripe.com/payments/zip",
+    "raw_path": "raw/stripe-payments-zip-2026-12-29.md",
+    "raw_sha256": "a388fe3998727aaf4b3b9c27b71dc51ba4074c04873ee5a12afb85e1273fb28b",
+    "concept": "stripe-bnpl",
+    "source_baseline": "b0b3baba943ce437bff522baa1a3c9d3696a455181eb0dfe06952d1261c362b5",
+    "concept_baseline": "c88da2b7c564b4f0e29c508fdfef1688959247baaf655ab4d16fde5143daa1c2"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4209",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe: Zip Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/zip\"\nraw_files:\n  - \"stripe-payments-zip-2026-12-29.md\"\n  - \"stripe-payments-zip-2026-11-07.md\"\n  - \"stripe-zip-2025.md\"\ntags: [stripe, bnpl, zip, buy-now-pay-later, consumer, australia, us, installments, connect]\n---\n\n## December 29, 2026 · Zip payments\n\nOffer Zip for single-use domestic purchases in Australia or the US in AUD or USD. Customers authorize a plan on Zip, and your integration displays the success or failure Stripe reports immediately after the redirect back.\n\nCheck the business country's merchant category codes before enabling Zip. Prohibited categories cannot use it, and restricted categories require additional information at account creation. Activation is immediate subject to review. Stripe recommends Checkout Sessions and excludes subscription and setup modes, manual capture and off-session payments. You must use and display Zip’s branding according to the applicable country's guidance (December 29, 2026 lines 259–264).\n\n> [!warning] Contradiction\n> The Australian Zip Pay description starts at AUD 0.50, while the amount range starts at AUD 1. Both give AUD 1,000 as the maximum. The guide leaves the minimum unresolved.\n\nNovember 7, 2026 described instant provisional access and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 describes immediate activation subject to review and omits the account-type row (lines 11–20). Connect remains listed as supported. December adds a private preview label to off-session payments but still marks them unsupported and explicitly lists subscriptions under unsupported Billing features. Country-specific branding remains mandatory (November lines 241–263, December lines 240–264).\n\nEvidence — [[raw/stripe-payments-zip-2026-12-29|Zip payments, December 29]] · December 29, 2026 lines 9–27, 33–109, 123–153, 155–179, 230–257, 259–264 and 266–292\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes Zip as single-use buy now, pay later for domestic Australian and US payments in AUD and USD. Zip makes the purchase amount minus fees available up front and collects installments directly from the customer. The customer confirms billing details, follows Stripe's hosted redirect to Zip on desktop or mobile, checks eligibility, signs in or creates a Zip account, and selects and authorizes a plan. Zip sends the customer back to the merchant's return URL and Stripe reports payment success or failure immediately. November lists settlement up to two business days (T+2). May 6, 2026 labels merchant payout timing “Standard.” The captures describe separate confirmation, settlement and payout stages. Zip sets customer installment statement descriptors using merchant trading name and transaction details. The merchant's Stripe descriptors do not control them. See November lines 9–14, 128–145 and 265–291 and May lines 8–10, 33–35 and 93–95.\n\n## Eligibility and integration\n\nNovember lists AU and US merchant accounts and Connect platforms or marketplaces, with B2B and B2C labels. It calls access “Instant provisional access,” while the separate November payment-method support matrix lists invite-only qualifiers for Zip. Account eligibility remains conditional. The country-specific merchant category code tables distinguish prohibition from restrictions that can require additional information. For example, MCC 6513 is prohibited in Australia and restricted in the US. Dynamic Payment Element and Checkout Session display checks the two-letter shipping country first, then client IP geolocation. See November lines 18–28, 34–110, 112–127 and 147–154 and [[source-stripe-payment-method-support]].\n\nNovember lists Checkout Sessions and PaymentIntents, full-page Checkout in payment mode, Payment Links, embedded Checkout, Payment Element, in-app payments, Radar and Connect. The guide excludes Checkout subscription and setup modes, Express Checkout, recurring payments, manual/partial/multi/over-capture, SetupIntents, `setup_future_usage` and off-session payments. The Dashboard-managed and manual inclusion routes are described separately. Use the country-specific Zip branding guidance. See November lines 156–180 and 231–263, 287–291, May lines 63–91 and 120–125, and [[source-stripe-zip-accept-payment]].\n\n## Payment plans\n\n- **Zip Pay (AU).** Credit up to AUD 1,000, with weekly, biweekly or monthly repayments. The monthly fee is waived if the balance is repaid in full by its due date. November's prose starts at AUD 0.50 and its table starts at AUD 1. May gives AUD 1 as the combined Australian range floor. The executable Zip Pay minimum remains unresolved in these captures.\n- **Zip Money (AU).** November lists AUD 1,000–50,000, subject to approval and retailer availability. Interest-free periods can reach 36 months depending on the retailer. More than three interest-free months or credit above AUD 5,000 requires retailer qualification. May describes AUD 1,000–5,000 as the typical range with up to AUD 50,000 possible and directs merchants to support for higher or longer terms. Zip charges an establishment fee and a monthly fee, with the monthly fee waived when the month-end balance is zero.\n- **Pay in 4 (US).** USD 35–1,500, with a customer fee based on purchase amount. The first installment is paid at checkout, with the other three at two-week intervals.\n\nIn Australia the buyer can pay the portion beyond available Zip credit with a card up front. See November lines 128–145 and May lines 93–111.\n\n## Refunds\n\nNovember documents full and partial refunds through the Dashboard or API within 180 calendar days of the original payment. A submitted refund is pending and cannot be canceled. Refunds typically finish three to five business days after Zip processes refund confirmation, with timing variable. Check the Refund object and final `refund.updated` or `refund.failed` event. A failed refund restores the amount to the merchant's Stripe balance, and the merchant must refund the customer by another method.\n\n- **US.** For a full refund, Zip cancels unpaid installments and returns paid amounts to the original payment method. For a partial refund, Zip reduces remaining installments and returns any excess to the original payment method.\n- **Australia.** Full and partial refunds credit the customer's available Zip balance.\n\nSee November lines 172–195 and May lines 156–158.\n\n## Disputes\n\n- **US.** Zip manages disputes, notifications, responses and outcomes directly. Customers contact Zip Support.\n- **Australia.** Customers have 180 calendar days from purchase to file and must contact the merchant first. If unresolved 14 days after purchase, the customer can open a Zip case. Stripe withholds the disputed amount and fee when the case becomes a dispute and notifies the merchant by email, Dashboard and, if configured, `charge.dispute.created`. Submit evidence by Dashboard or Disputes API within 12 calendar days of dispute creation. For file evidence through the API, upload through the Files API and include returned file IDs in the dispute update. Zip sets case-specific timing without a fixed published decision timeframe. A merchant win restores the disputed amount and fee to the Stripe balance. A customer win makes the balance charge permanent.\n\nThe May guide describes a unified merchant-first process and says Zip covers customer fraud losses. It asks merchants to comply promptly if Stripe requests a shipping pause. The November guide supplies the country-specific routing above. See November lines 197–229 and May lines 127–154.\n\n## May additional terms\n\nThe May guide called for delivery within 60 days and retaining transaction records for at least 18 months, prohibited surcharging, and prohibited cash return credits unless required by law. It directed customer privacy questions to Zip. For the US it specified US-located goods and services, USD transaction records and no gift cards, gift vouchers or prepaid stored-value cards or vouchers. It says Zip determines customer eligibility and is solely entitled to receive customer payment, while Stripe acquires and settles the purchase for the merchant. The November capture omits this detailed terms list. See May lines 169–185.\n\n## Related Pages\n\n- [[stripe-bnpl]] — BNPL methods and integrations\n- [[source-stripe-zip-accept-payment]] — Zip implementation guide\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-zip-2026-12-29|December 29, 2026 · Zip payments]]\n\n- [[raw/stripe-payments-zip-2026-11-07|November 7, 2026 Zip payments]] — Full method guide\n- [[raw/stripe-zip-2025|May 6, 2026 Zip payments]] — Earlier full guide, including the original video URL\n",
+    "quotes": [
+      {
+        "text": "Payment method activation: Immediate, subject to review",
+        "location": "L12"
+      },
+      {
+        "text": "✗ Off-session payments (Private preview)",
+        "location": "L245"
+      },
+      {
+        "text": "You must use and display Zip’s branding according to its country-specific guidance",
+        "location": "L261"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4209-route",
+          "target_path": "wiki/concepts/stripe-bnpl.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-zip#December 29, 2026 · Zip payments|Zip payments]] — December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review, branding and integration limits",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-zip-2026-12-29.md",
+    "raw_sha256": "a388fe3998727aaf4b3b9c27b71dc51ba4074c04873ee5a12afb85e1273fb28b",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4209",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and both standalone answers. The chapter preserves the unresolved Australian Zip Pay minimum, conditional activation, country-specific branding obligation and unsupported off-session status despite the new private preview label. It correctly distinguishes Stripe’s payment result from the customer’s return. All three quotes match their current locators, the reciprocal link targets the correct dated chapter, and local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4209-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:23:55+00:00",
+    "job": "S4209",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a1eded6c4ed9d65397182ea935b40b120da5680316950253e10fa033732782a0",
+    "deadline": 165,
+    "bytes": 55412,
+    "thread_sha256": "0d472bdb80a3d9d155f203ec32b1fe448f7ba1bdaf9266d81d6ee080f65febdd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21494,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 153,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:24:15+00:00",
+    "elapsed": 19.45348362484947,
+    "answer": "3b8771b7936b35a62402368d0c35dce3e8b25290dc636c3a5e7e43ff15fb9442"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:23:55+00:00",
+    "job": "S4209",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a1eded6c4ed9d65397182ea935b40b120da5680316950253e10fa033732782a0",
+    "deadline": 165,
+    "bytes": 55412,
+    "thread_sha256": "0d472bdb80a3d9d155f203ec32b1fe448f7ba1bdaf9266d81d6ee080f65febdd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21494,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 153,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:24:15+00:00",
+    "elapsed": 19.45348362484947,
+    "answer": "3b8771b7936b35a62402368d0c35dce3e8b25290dc636c3a5e7e43ff15fb9442"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 12,
+        "text": "Payment method activation: Immediate, subject to review"
+      },
+      {
+        "line": 245,
+        "text": "✗ Off-session payments (Private preview)"
+      },
+      {
+        "line": 261,
+        "text": "You must use and display Zip’s branding according to its country-specific guidance"
+      }
+    ],
+    "summary": "Offer Zip for single-use domestic purchases in Australia or the US in AUD or USD. Customers authorize a plan on Zip, and your integration displays the success or failure Stripe reports immediately after the redirect back.",
+    "details": "Check the business country's merchant category codes before enabling Zip. Prohibited categories cannot use it, and restricted categories require additional information at account creation. Activation is immediate subject to review. Stripe recommends Checkout Sessions and excludes subscription and setup modes, manual capture and off-session payments. You must use and display Zip’s branding according to the applicable country's guidance (December 29, 2026 lines 259–264).\n\n> [!warning] Contradiction\n> The Australian Zip Pay description starts at AUD 0.50, while the amount range starts at AUD 1. Both give AUD 1,000 as the maximum. The guide leaves the minimum unresolved.",
+    "change": "November 7, 2026 described instant provisional access and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 describes immediate activation subject to review and omits the account-type row (lines 11–20). Connect remains listed as supported. December adds a private preview label to off-session payments but still marks them unsupported and explicitly lists subscriptions under unsupported Billing features. Country-specific branding remains mandatory (November lines 241–263, December lines 240–264).",
+    "locator": "December 29, 2026 lines 9–27, 33–109, 123–153, 155–179, 230–257, 259–264 and 266–292",
+    "caption": "December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review, branding and integration limits",
+    "definition": "",
+    "answers": [
+      "For a single-use domestic Zip purchase in Australia or the US, check the business country's category restrictions and the applicable AUD or USD plan. Activation is immediate subject to review. Australian Zip Pay has conflicting minimums of AUD 0.50 and AUD 1 and a maximum of AUD 1,000. Zip Money spans AUD 1,000–50,000 subject to approval and retailer availability. Credit limits above AUD 5,000 or interest-free periods longer than three months require retailer qualification. US Pay in 4 spans USD 35–1,500 (December 29, 2026 lines 9–27, 123–144). Stripe recommends Checkout Sessions. Subscription and setup modes, manual capture and off-session payments are unsupported (lines 155–169, 240–257). You must use and display Zip’s branding according to the applicable country's guidance (December 29, 2026 lines 259–264). Enable Zip in Stripe's payment method settings for Stripe front-end products or list it manually if required. After the customer authorizes a plan on Zip and returns, display the result Stripe reports (lines 268–282, 288–292).",
+      "November 7, 2026 called Zip access provisional and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 calls activation immediate subject to review and drops the account-type row (lines 11–20). Domestic coverage and plan ranges are unchanged, including the unresolved AUD 0.50 versus AUD 1 Zip Pay minimum (November lines 124–145, December lines 123–144). Both guides list Connect as supported, exclude off-session payments and Checkout subscription and setup modes, and require country-specific Zip branding. December adds a private preview label to the unsupported off-session entry and names subscriptions under Billing (November lines 241–263, December lines 240–264)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:23:16+00:00",
+    "job": "S4209",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "74fc015288a1a9ea0e3ccf2dc131bf8fe597d167b181891728fac9fffa286c3b",
+    "deadline": 165,
+    "bytes": 54536,
+    "thread_sha256": "5810d1b9758569be71507993b1ebba37d4b048a56b5c985d7dc348c7b8c731f5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21067,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 815,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:23:54+00:00",
+    "elapsed": 37.7383181671612,
+    "answer": "0a7b11e5a2c97a92268f64a915e2a992d51f62742f39a62cf4d5d948c5fc24f4"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:23:16+00:00",
+    "job": "S4209",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "74fc015288a1a9ea0e3ccf2dc131bf8fe597d167b181891728fac9fffa286c3b",
+    "deadline": 165,
+    "bytes": 54536,
+    "thread_sha256": "5810d1b9758569be71507993b1ebba37d4b048a56b5c985d7dc348c7b8c731f5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21067,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 815,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:23:54+00:00",
+    "elapsed": 37.7383181671612,
+    "answer": "0a7b11e5a2c97a92268f64a915e2a992d51f62742f39a62cf4d5d948c5fc24f4"
+  },
+  "source/approved.json": {
+    "job": "S4209",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4209",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe: Zip Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/zip\"\nraw_files:\n  - \"stripe-payments-zip-2026-12-29.md\"\n  - \"stripe-payments-zip-2026-11-07.md\"\n  - \"stripe-zip-2025.md\"\ntags: [stripe, bnpl, zip, buy-now-pay-later, consumer, australia, us, installments, connect]\n---\n\n## December 29, 2026 · Zip payments\n\nOffer Zip for single-use domestic purchases in Australia or the US in AUD or USD. Customers authorize a plan on Zip, and your integration displays the success or failure Stripe reports immediately after the redirect back.\n\nCheck the business country's merchant category codes before enabling Zip. Prohibited categories cannot use it, and restricted categories require additional information at account creation. Activation is immediate subject to review. Stripe recommends Checkout Sessions and excludes subscription and setup modes, manual capture and off-session payments. You must use and display Zip’s branding according to the applicable country's guidance (December 29, 2026 lines 259–264).\n\n> [!warning] Contradiction\n> The Australian Zip Pay description starts at AUD 0.50, while the amount range starts at AUD 1. Both give AUD 1,000 as the maximum. The guide leaves the minimum unresolved.\n\nNovember 7, 2026 described instant provisional access and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 describes immediate activation subject to review and omits the account-type row (lines 11–20). Connect remains listed as supported. December adds a private preview label to off-session payments but still marks them unsupported and explicitly lists subscriptions under unsupported Billing features. Country-specific branding remains mandatory (November lines 241–263, December lines 240–264).\n\nEvidence — [[raw/stripe-payments-zip-2026-12-29|Zip payments, December 29]] · December 29, 2026 lines 9–27, 33–109, 123–153, 155–179, 230–257, 259–264 and 266–292\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes Zip as single-use buy now, pay later for domestic Australian and US payments in AUD and USD. Zip makes the purchase amount minus fees available up front and collects installments directly from the customer. The customer confirms billing details, follows Stripe's hosted redirect to Zip on desktop or mobile, checks eligibility, signs in or creates a Zip account, and selects and authorizes a plan. Zip sends the customer back to the merchant's return URL and Stripe reports payment success or failure immediately. November lists settlement up to two business days (T+2). May 6, 2026 labels merchant payout timing “Standard.” The captures describe separate confirmation, settlement and payout stages. Zip sets customer installment statement descriptors using merchant trading name and transaction details. The merchant's Stripe descriptors do not control them. See November lines 9–14, 128–145 and 265–291 and May lines 8–10, 33–35 and 93–95.\n\n## Eligibility and integration\n\nNovember lists AU and US merchant accounts and Connect platforms or marketplaces, with B2B and B2C labels. It calls access “Instant provisional access,” while the separate November payment-method support matrix lists invite-only qualifiers for Zip. Account eligibility remains conditional. The country-specific merchant category code tables distinguish prohibition from restrictions that can require additional information. For example, MCC 6513 is prohibited in Australia and restricted in the US. Dynamic Payment Element and Checkout Session display checks the two-letter shipping country first, then client IP geolocation. See November lines 18–28, 34–110, 112–127 and 147–154 and [[source-stripe-payment-method-support]].\n\nNovember lists Checkout Sessions and PaymentIntents, full-page Checkout in payment mode, Payment Links, embedded Checkout, Payment Element, in-app payments, Radar and Connect. The guide excludes Checkout subscription and setup modes, Express Checkout, recurring payments, manual/partial/multi/over-capture, SetupIntents, `setup_future_usage` and off-session payments. The Dashboard-managed and manual inclusion routes are described separately. Use the country-specific Zip branding guidance. See November lines 156–180 and 231–263, 287–291, May lines 63–91 and 120–125, and [[source-stripe-zip-accept-payment]].\n\n## Payment plans\n\n- **Zip Pay (AU).** Credit up to AUD 1,000, with weekly, biweekly or monthly repayments. The monthly fee is waived if the balance is repaid in full by its due date. November's prose starts at AUD 0.50 and its table starts at AUD 1. May gives AUD 1 as the combined Australian range floor. The executable Zip Pay minimum remains unresolved in these captures.\n- **Zip Money (AU).** November lists AUD 1,000–50,000, subject to approval and retailer availability. Interest-free periods can reach 36 months depending on the retailer. More than three interest-free months or credit above AUD 5,000 requires retailer qualification. May describes AUD 1,000–5,000 as the typical range with up to AUD 50,000 possible and directs merchants to support for higher or longer terms. Zip charges an establishment fee and a monthly fee, with the monthly fee waived when the month-end balance is zero.\n- **Pay in 4 (US).** USD 35–1,500, with a customer fee based on purchase amount. The first installment is paid at checkout, with the other three at two-week intervals.\n\nIn Australia the buyer can pay the portion beyond available Zip credit with a card up front. See November lines 128–145 and May lines 93–111.\n\n## Refunds\n\nNovember documents full and partial refunds through the Dashboard or API within 180 calendar days of the original payment. A submitted refund is pending and cannot be canceled. Refunds typically finish three to five business days after Zip processes refund confirmation, with timing variable. Check the Refund object and final `refund.updated` or `refund.failed` event. A failed refund restores the amount to the merchant's Stripe balance, and the merchant must refund the customer by another method.\n\n- **US.** For a full refund, Zip cancels unpaid installments and returns paid amounts to the original payment method. For a partial refund, Zip reduces remaining installments and returns any excess to the original payment method.\n- **Australia.** Full and partial refunds credit the customer's available Zip balance.\n\nSee November lines 172–195 and May lines 156–158.\n\n## Disputes\n\n- **US.** Zip manages disputes, notifications, responses and outcomes directly. Customers contact Zip Support.\n- **Australia.** Customers have 180 calendar days from purchase to file and must contact the merchant first. If unresolved 14 days after purchase, the customer can open a Zip case. Stripe withholds the disputed amount and fee when the case becomes a dispute and notifies the merchant by email, Dashboard and, if configured, `charge.dispute.created`. Submit evidence by Dashboard or Disputes API within 12 calendar days of dispute creation. For file evidence through the API, upload through the Files API and include returned file IDs in the dispute update. Zip sets case-specific timing without a fixed published decision timeframe. A merchant win restores the disputed amount and fee to the Stripe balance. A customer win makes the balance charge permanent.\n\nThe May guide describes a unified merchant-first process and says Zip covers customer fraud losses. It asks merchants to comply promptly if Stripe requests a shipping pause. The November guide supplies the country-specific routing above. See November lines 197–229 and May lines 127–154.\n\n## May additional terms\n\nThe May guide called for delivery within 60 days and retaining transaction records for at least 18 months, prohibited surcharging, and prohibited cash return credits unless required by law. It directed customer privacy questions to Zip. For the US it specified US-located goods and services, USD transaction records and no gift cards, gift vouchers or prepaid stored-value cards or vouchers. It says Zip determines customer eligibility and is solely entitled to receive customer payment, while Stripe acquires and settles the purchase for the merchant. The November capture omits this detailed terms list. See May lines 169–185.\n\n## Related Pages\n\n- [[stripe-bnpl]] — BNPL methods and integrations\n- [[source-stripe-zip-accept-payment]] — Zip implementation guide\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-zip-2026-12-29|December 29, 2026 · Zip payments]]\n\n- [[raw/stripe-payments-zip-2026-11-07|November 7, 2026 Zip payments]] — Full method guide\n- [[raw/stripe-zip-2025|May 6, 2026 Zip payments]] — Earlier full guide, including the original video URL\n",
+      "quotes": [
+        {
+          "text": "Payment method activation: Immediate, subject to review",
+          "location": "L12"
+        },
+        {
+          "text": "✗ Off-session payments (Private preview)",
+          "location": "L245"
+        },
+        {
+          "text": "You must use and display Zip’s branding according to its country-specific guidance",
+          "location": "L261"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4209-route",
+            "target_path": "wiki/concepts/stripe-bnpl.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-zip#December 29, 2026 · Zip payments|Zip payments]] — December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review, branding and integration limits",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-zip-2026-12-29.md",
+      "raw_sha256": "a388fe3998727aaf4b3b9c27b71dc51ba4074c04873ee5a12afb85e1273fb28b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 12,
+          "text": "Payment method activation: Immediate, subject to review"
+        },
+        {
+          "line": 245,
+          "text": "✗ Off-session payments (Private preview)"
+        },
+        {
+          "line": 261,
+          "text": "You must use and display Zip’s branding according to its country-specific guidance"
+        }
+      ],
+      "summary": "Offer Zip for single-use domestic purchases in Australia or the US in AUD or USD. Customers authorize a plan on Zip, and your integration displays the success or failure Stripe reports immediately after the redirect back.",
+      "details": "Check the business country's merchant category codes before enabling Zip. Prohibited categories cannot use it, and restricted categories require additional information at account creation. Activation is immediate subject to review. Stripe recommends Checkout Sessions and excludes subscription and setup modes, manual capture and off-session payments. You must use and display Zip’s branding according to the applicable country's guidance (December 29, 2026 lines 259–264).\n\n> [!warning] Contradiction\n> The Australian Zip Pay description starts at AUD 0.50, while the amount range starts at AUD 1. Both give AUD 1,000 as the maximum. The guide leaves the minimum unresolved.",
+      "change": "November 7, 2026 described instant provisional access and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 describes immediate activation subject to review and omits the account-type row (lines 11–20). Connect remains listed as supported. December adds a private preview label to off-session payments but still marks them unsupported and explicitly lists subscriptions under unsupported Billing features. Country-specific branding remains mandatory (November lines 241–263, December lines 240–264).",
+      "locator": "December 29, 2026 lines 9–27, 33–109, 123–153, 155–179, 230–257, 259–264 and 266–292",
+      "caption": "December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review, branding and integration limits",
+      "definition": "",
+      "answers": [
+        "For a single-use domestic Zip purchase in Australia or the US, check the business country's category restrictions and the applicable AUD or USD plan. Activation is immediate subject to review. Australian Zip Pay has conflicting minimums of AUD 0.50 and AUD 1 and a maximum of AUD 1,000. Zip Money spans AUD 1,000–50,000 subject to approval and retailer availability. Credit limits above AUD 5,000 or interest-free periods longer than three months require retailer qualification. US Pay in 4 spans USD 35–1,500 (December 29, 2026 lines 9–27, 123–144). Stripe recommends Checkout Sessions. Subscription and setup modes, manual capture and off-session payments are unsupported (lines 155–169, 240–257). You must use and display Zip’s branding according to the applicable country's guidance (December 29, 2026 lines 259–264). Enable Zip in Stripe's payment method settings for Stripe front-end products or list it manually if required. After the customer authorizes a plan on Zip and returns, display the result Stripe reports (lines 268–282, 288–292).",
+        "November 7, 2026 called Zip access provisional and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 calls activation immediate subject to review and drops the account-type row (lines 11–20). Domestic coverage and plan ranges are unchanged, including the unresolved AUD 0.50 versus AUD 1 Zip Pay minimum (November lines 124–145, December lines 123–144). Both guides list Connect as supported, exclude off-session payments and Checkout subscription and setup modes, and require country-specific Zip branding. December adds a private preview label to the unsupported off-session entry and names subscriptions under Billing (November lines 241–263, December lines 240–264)."
+      ]
+    },
+    "review": {
+      "job_id": "S4209",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and both standalone answers. The chapter preserves the unresolved Australian Zip Pay minimum, conditional activation, country-specific branding obligation and unsupported off-session status despite the new private preview label. It correctly distinguishes Stripe’s payment result from the customer’s return. All three quotes match their current locators, the reciprocal link targets the correct dated chapter, and local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4209-route"
+      ]
+    },
+    "review_sha256": "3b8771b7936b35a62402368d0c35dce3e8b25290dc636c3a5e7e43ff15fb9442",
+    "worker_sha256": "0a7b11e5a2c97a92268f64a915e2a992d51f62742f39a62cf4d5d948c5fc24f4",
+    "baseline": "b0b3baba943ce437bff522baa1a3c9d3696a455181eb0dfe06952d1261c362b5"
+  }
+}

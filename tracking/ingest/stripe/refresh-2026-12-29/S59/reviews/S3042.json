@@ -1,0 +1,543 @@
+{
+  "source/1/checks.json": {
+    "job": "S3042",
+    "stage": "source",
+    "raw_sha256": "2ae07c0246a8403d217ffa9ddca08fd646269d5fe8e5fd17f98a75194af59b35",
+    "result_sha256": "9d6504673e56b811e84e2bfbc3615c365a209d6a2c1347926517a71271cc9c7c",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3042",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-financial-connections-relink-api-payments-or-payouts.md",
+    "canonical_url": "https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts",
+    "raw_path": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md",
+    "raw_sha256": "2ae07c0246a8403d217ffa9ddca08fd646269d5fe8e5fd17f98a75194af59b35",
+    "concept": "stripe-financial-connections",
+    "source_baseline": "e3446e148decb08b29517c3bad01df606042b9b2c18a1d4172880028eafd69d1",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3042",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Financial Connections Relink for Payments or Payouts\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts\"\nraw_files:\n  - \"stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md\"\n  - \"stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md\"\ntags: [stripe, financial-connections, relink, payments, payouts]\n---\n\n## December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.\n\nExpired or revoked tokenized account numbers prevent payment or payout initiation through payment methods created from the affected Financial Connections account. Relinking that same account restores initiation, while linking a new account requires new payment methods.\n\n- For an exact match, set `relink_options.authorization` and `relink_options.account`. Match `account_holder` or use `null` in the documented holderless flows. Request `payment_method` and only the additional data needed with consent. Check `relink_result.account` because bank authentication alone can succeed without a match.\n- To allow another eligible account at the same institution, omit `relink_options.account`, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. Compare the selected ID with existing IDs. One selection can reactivate multiple accounts under the authorization, which matters for `financial_connections.account.reactivated` handling.\n\nOn 2026-11-07, lines 22 and 107 already distinguished automatic updates for an existing account from unchanged payment methods for a new account. On 2026-12-29, lines 16–18 explicitly explain the effect of token expiration or revocation and restoration through same-account relinking, retaining the distinction at lines 26 and 111. The `isNew` example now negates the membership test (November line 142, December line 146). Only the optional authorization retrieval example changes its version header from `2026-10-28.preview` to `2026-12-16.preview` (November line 252, December line 256).\n\nEvidence — [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29|Relink Financial Connections accounts used for payments or payouts., December 29]] · 2026-12-29 lines 11–18, 26–36, 73–103, 109–115, 129–155, 159–177, 216–239 and 246–256.\n\nRelated — [[stripe]] · [[stripe-financial-connections]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Financial Connections relink for payments or payouts\n\nThe guide configures relink to select one eligible account when verifying bank details for payments or payouts. Pass the returned Session `client_secret` to Stripe.js `collectFinancialConnectionsAccounts` for the intended end user over TLS. Keep the secret out of storage, logs and URLs.\n\n### Relink the exact account\n\nSet `relink_options.authorization` and `relink_options.account` to the existing Authorization and Account IDs. Use the existing `account_holder`, or set it to null in the documented two-step confirmation or deferred Intent flows where the Account has no holder. Request `payment_method` and any additional data needed with user consent. A Session links an account only on an exact match. Resources already created from that Account update with its relinked details, including new tokenized account numbers (TANs).\n\nThe client sample treats `relink_result.account` as successful matching. `no_account` means the customer authenticated but did not link the expected account, `no_authorization` means bank authentication was unsuccessful, and `other` indicates an unexpected failure. When authentication succeeds but Stripe cannot match the selected account, the guide suggests setting up a new payment method or external bank account, or retrying with a Session that allows one eligible account at that institution.\n\n### Allow an eligible account at the same institution\n\nPass `relink_options.authorization` without `relink_options.account` and set `filters.require_payment_method_support=all` and `limits.accounts=1`. An existing linked Account gets updated status, permissions and account numbers, and resources already linked to it use the refreshed details. A new Account leaves existing PaymentMethods unchanged.\n\nThe sample labels the existing-ID membership result `isNew`. As printed, it evaluates to true for an ID that already exists. Use the prose’s existing-versus-new distinction when deciding whether to set up a new resource.\n\n### Set up resources for a newly linked account\n\nEnable US bank accounts before creating the SetupIntent. Set its `customer` to the linked Account holder’s Customer, or omit it when the Account has no holder. For payments, the example produces a SetupIntent in `requires_confirmation`. Show the ACH mandate and confirm on the client. For payouts, the guide’s outbound SetupIntent request sets `flow_directions[]=outbound` and `confirm=true`. The next step creates a bank-account token from its PaymentMethod. Include the same Customer in the token request if one was supplied on the SetupIntent.\n\nRelinking one selected Account can also reactivate other Accounts under the same Authorization. This affects `financial_connections.account.reactivated` handling and logic that assumes one selection implies one reactivation. Only the optional Authorization Retrieve example pins `2026-10-28.preview`. The named test institutions exercise stated scenarios in test mode.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-financial-connections-sessions-create#November 2026 Financial Connections API relink outcomes]]\n- [[source-stripe-api-financial-connections-accounts-object#November 2025 Clover tokenized account number lifecycle]]\n- [[source-stripe-financial-connections-relink#November 2026 Financial Connections relink route selection]]\n\n## Raw Sources\n\n- [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29|December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.]]\n\n- [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07|November 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "If the tokenized account numbers for a linked Financial Connections account expire or the institution revokes them, you can’t initiate payments or payouts",
+        "location": "L16"
+      },
+      {
+        "text": "Relinking the same account restores the ability to initiate payments or payouts using any payment method created from it.",
+        "location": "L18"
+      },
+      {
+        "text": "const isNew = !existingAccountIds.includes(linkedAccount.id)",
+        "location": "L146"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3042-route",
+          "target_path": "wiki/concepts/stripe-financial-connections.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-financial-connections-relink-api-payments-or-payouts#December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.|Relink Financial Connections accounts used for payments or payouts.]] — Stripe Financial Connections API guide for relinking one eligible bank account for payments or payouts and deciding when to create new payment methods.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S3042-definition",
+          "target_path": "wiki/concepts/stripe-financial-connections.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Financial Connections lets customers reauthorize linked bank accounts to restore data access, refresh tokenized account numbers and update data permissions.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md",
+    "raw_sha256": "2ae07c0246a8403d217ffa9ddca08fd646269d5fe8e5fd17f98a75194af59b35",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3042",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The new topic has no prior instruction to correct. The source chapter, three quotes, reciprocal route, definition and dated comparison are grounded in both captures. The December clarification, corrected membership test and optional preview header are accurately distinguished from unchanged requirements. The first standalone answer omits consequential conditions for handling the Session secret and creating US bank account resources. The local checks reported no findings.",
+    "required_changes": [
+      "In the first answer, specify that the Session client secret must be exposed only to the intended end user, alongside the existing TLS, storage, logging and URL precautions (December lines 73 and 129).",
+      "In the first answer, state that both payment and payout SetupIntents must use the Financial Connections account’s `account_holder.customer` when present and omit `customer` when the account has no holder. If the payout SetupIntent supplied a `customer`, the bank account token request must include that same customer (December lines 165, 218 and 233)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3042-route",
+      "S3042-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:23:36+00:00",
+    "job": "S3042",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3954891a1ed8f0f6a50d9baec0d0801fcffef68414e749665b9ceb40af81d8db",
+    "deadline": 165,
+    "bytes": 56084,
+    "thread_sha256": "3d3f6e04584f61f0ff87aeee308b4db2b106705c9268e030a8e784d33d984259",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21290,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 307,
+      "reasoning_output_tokens": 22
+    },
+    "end": "2026-12-30T00:24:08+00:00",
+    "elapsed": 32.17724295798689,
+    "answer": "bf6888135203c0d7458e1abd6e9bbf3de01fff287becafdc5403a1cf6d0703ad"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:23:36+00:00",
+    "job": "S3042",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3954891a1ed8f0f6a50d9baec0d0801fcffef68414e749665b9ceb40af81d8db",
+    "deadline": 165,
+    "bytes": 56084,
+    "thread_sha256": "3d3f6e04584f61f0ff87aeee308b4db2b106705c9268e030a8e784d33d984259",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21290,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 307,
+      "reasoning_output_tokens": 22
+    },
+    "end": "2026-12-30T00:24:08+00:00",
+    "elapsed": 32.17724295798689,
+    "answer": "bf6888135203c0d7458e1abd6e9bbf3de01fff287becafdc5403a1cf6d0703ad"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3042",
+    "attempt": 1,
+    "at": "2026-12-30T00:24:08+00:00",
+    "topic": "wiki/concepts/stripe-financial-connections.md",
+    "comparison": "d955ee92e466625cd0a0cfedc0db9305c38982892e29ee590e0c588389367a06",
+    "review": "bf6888135203c0d7458e1abd6e9bbf3de01fff287becafdc5403a1cf6d0703ad",
+    "reason": "Topic clear. The new topic has no prior instruction to correct. The source chapter, three quotes, reciprocal route, definition and dated comparison are grounded in both captures. The December clarification, corrected membership test and optional preview header are accurately distinguished from unchanged requirements. The first standalone answer omits consequential conditions for handling the Session secret and creating US bank account resources. The local checks reported no findings.",
+    "decisions": [
+      "In the first answer, specify that the Session client secret must be exposed only to the intended end user, alongside the existing TLS, storage, logging and URL precautions (December lines 73 and 129).",
+      "In the first answer, state that both payment and payout SetupIntents must use the Financial Connections account’s `account_holder.customer` when present and omit `customer` when the account has no holder. If the payout SetupIntent supplied a `customer`, the bank account token request must include that same customer (December lines 165, 218 and 233)."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 16,
+        "text": "If the tokenized account numbers for a linked Financial Connections account expire or the institution revokes them, you can’t initiate payments or payouts"
+      },
+      {
+        "line": 18,
+        "text": "Relinking the same account restores the ability to initiate payments or payouts using any payment method created from it."
+      },
+      {
+        "line": 146,
+        "text": "const isNew = !existingAccountIds.includes(linkedAccount.id)"
+      }
+    ],
+    "summary": "Expired or revoked tokenized account numbers prevent payment or payout initiation through payment methods created from the affected Financial Connections account. Relinking that same account restores initiation, while linking a new account requires new payment methods.",
+    "details": "- For an exact match, set `relink_options.authorization` and `relink_options.account`. Match `account_holder` or use `null` in the documented holderless flows. Request `payment_method` and only the additional data needed with consent. Check `relink_result.account` because bank authentication alone can succeed without a match.\n- To allow another eligible account at the same institution, omit `relink_options.account`, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. Compare the selected ID with existing IDs. One selection can reactivate multiple accounts under the authorization, which matters for `financial_connections.account.reactivated` handling.",
+    "change": "On 2026-11-07, lines 22 and 107 already distinguished automatic updates for an existing account from unchanged payment methods for a new account. On 2026-12-29, lines 16–18 explicitly explain the effect of token expiration or revocation and restoration through same-account relinking, retaining the distinction at lines 26 and 111. The `isNew` example now negates the membership test (November line 142, December line 146). Only the optional authorization retrieval example changes its version header from `2026-10-28.preview` to `2026-12-16.preview` (November line 252, December line 256).",
+    "locator": "2026-12-29 lines 11–18, 26–36, 73–103, 109–115, 129–155, 159–177, 216–239 and 246–256.",
+    "caption": "Stripe Financial Connections API guide for relinking one eligible bank account for payments or payouts and deciding when to create new payment methods.",
+    "definition": "Stripe Financial Connections lets customers reauthorize linked bank accounts to restore data access, refresh tokenized account numbers and update data permissions.",
+    "answers": [
+      "The integration creates a Financial Connections Session for one eligible payment or payout account. The customer authenticates and selects an account through Stripe.js `collectFinancialConnectionsAccounts`. For an exact match, specify both `relink_options.authorization` and `relink_options.account`, match the holder or use `null` in the documented holderless flows, and request `payment_method` plus needed data with consent. Protect the Session secret with TLS and keep it out of storage, logs and URLs. Check `relink_result.account` because successful bank authentication alone does not establish a match (2026-12-29 lines 26–36, 73–103). Relinking the same account restores initiation after token expiration or revocation. To accept another eligible account at the same institution, omit the account ID, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. A newly linked account needs new payment methods. Existing ones remain unchanged (lines 16–18, 109–115). For new US bank account resources, enable that payment method before SetupIntent creation. Payments require ACH mandate collection and client confirmation. The payout example confirms an outbound SetupIntent and uses its PaymentMethod to create a bank account token (lines 161–177, 218–239).",
+      "Both the 2026-11-07 guide (lines 11–14, 22, 105–111) and the 2026-12-29 guide (lines 11–14, 26, 109–115) allow one exact account or one payment-eligible account at the same institution. Existing account resources refresh automatically, while a new account leaves existing payment methods unchanged. December lines 16–18 newly explain that expired or revoked tokenized account numbers block payment or payout initiation and that relinking the same account restores it. The JavaScript example corrects `isNew` from testing membership on November line 142 to testing absence on December line 146. The optional authorization retrieval example moves from `2026-10-28.preview` on November line 252 to `2026-12-16.preview` on December line 256. These example edits establish no new version requirement for relink Sessions."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:23:10+00:00",
+    "job": "S3042",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d1eda1fc01dad2dbe5358cf24c7081cd1de264f7f3b7406faff5166141f47be5",
+    "deadline": 165,
+    "bytes": 47512,
+    "thread_sha256": "2dce153a4deff955130348f280a3dbfab9d145ecf3daedccabe0b90182e5037e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19255,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 977,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:36+00:00",
+    "elapsed": 25.660054499981925,
+    "answer": "dd147eb8021520fc4fcc4a15f2da6aa3ee71323e188fae3e836fb564b9343708"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:23:10+00:00",
+    "job": "S3042",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d1eda1fc01dad2dbe5358cf24c7081cd1de264f7f3b7406faff5166141f47be5",
+    "deadline": 165,
+    "bytes": 47512,
+    "thread_sha256": "2dce153a4deff955130348f280a3dbfab9d145ecf3daedccabe0b90182e5037e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19255,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 977,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:36+00:00",
+    "elapsed": 25.660054499981925,
+    "answer": "dd147eb8021520fc4fcc4a15f2da6aa3ee71323e188fae3e836fb564b9343708"
+  },
+  "source/2/checks.json": {
+    "job": "S3042",
+    "stage": "source",
+    "raw_sha256": "2ae07c0246a8403d217ffa9ddca08fd646269d5fe8e5fd17f98a75194af59b35",
+    "result_sha256": "fc880ed0dae685a1cebe99a78ea8e1ee705243c5c91e11ce6ff9dec16f05eb6a",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3042",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-financial-connections-relink-api-payments-or-payouts.md",
+    "canonical_url": "https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts",
+    "raw_path": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md",
+    "raw_sha256": "2ae07c0246a8403d217ffa9ddca08fd646269d5fe8e5fd17f98a75194af59b35",
+    "concept": "stripe-financial-connections",
+    "source_baseline": "e3446e148decb08b29517c3bad01df606042b9b2c18a1d4172880028eafd69d1",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3042",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Financial Connections Relink for Payments or Payouts\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts\"\nraw_files:\n  - \"stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md\"\n  - \"stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md\"\ntags: [stripe, financial-connections, relink, payments, payouts]\n---\n\n## December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.\n\nExpired or revoked tokenized account numbers prevent payment or payout initiation through payment methods created from the affected Financial Connections account. Relinking that same account restores initiation, while linking a new account requires new payment methods.\n\n- For an exact match, set `relink_options.authorization` and `relink_options.account`. Match `account_holder` or use `null` in the documented holderless flows. Request `payment_method` and only the additional data needed with consent. Check `relink_result.account` because bank authentication alone can succeed without a match.\n- To allow another eligible account at the same institution, omit `relink_options.account`, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. Compare the selected ID with existing IDs. One selection can reactivate multiple accounts under the authorization, which matters for `financial_connections.account.reactivated` handling.\n\nOn 2026-11-07, lines 22 and 107 already distinguished automatic updates for an existing account from unchanged payment methods for a new account. On 2026-12-29, lines 16–18 explicitly explain the effect of tokenized account number expiration or revocation and restoration through same-account relinking, retaining the distinction at lines 26 and 111. The `isNew` example now negates the membership test (November line 142, December line 146). Only the optional authorization retrieval example changes its version header from `2026-10-28.preview` to `2026-12-16.preview` (November line 252, December line 256).\n\nEvidence — [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29|Relink Financial Connections accounts used for payments or payouts., December 29]] · 2026-12-29 lines 11–18, 26–36, 73–103, 109–115, 129–155, 159–177, 216–239 and 246–256.\n\nRelated — [[stripe]] · [[stripe-financial-connections]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Financial Connections relink for payments or payouts\n\nThe guide configures relink to select one eligible account when verifying bank details for payments or payouts. Pass the returned Session `client_secret` to Stripe.js `collectFinancialConnectionsAccounts` for the intended end user over TLS. Keep the secret out of storage, logs and URLs.\n\n### Relink the exact account\n\nSet `relink_options.authorization` and `relink_options.account` to the existing Authorization and Account IDs. Use the existing `account_holder`, or set it to null in the documented two-step confirmation or deferred Intent flows where the Account has no holder. Request `payment_method` and any additional data needed with user consent. A Session links an account only on an exact match. Resources already created from that Account update with its relinked details, including new tokenized account numbers (TANs).\n\nThe client sample treats `relink_result.account` as successful matching. `no_account` means the customer authenticated but did not link the expected account, `no_authorization` means bank authentication was unsuccessful, and `other` indicates an unexpected failure. When authentication succeeds but Stripe cannot match the selected account, the guide suggests setting up a new payment method or external bank account, or retrying with a Session that allows one eligible account at that institution.\n\n### Allow an eligible account at the same institution\n\nPass `relink_options.authorization` without `relink_options.account` and set `filters.require_payment_method_support=all` and `limits.accounts=1`. An existing linked Account gets updated status, permissions and account numbers, and resources already linked to it use the refreshed details. A new Account leaves existing PaymentMethods unchanged.\n\nThe sample labels the existing-ID membership result `isNew`. As printed, it evaluates to true for an ID that already exists. Use the prose’s existing-versus-new distinction when deciding whether to set up a new resource.\n\n### Set up resources for a newly linked account\n\nEnable US bank accounts before creating the SetupIntent. Set its `customer` to the linked Account holder’s Customer, or omit it when the Account has no holder. For payments, the example produces a SetupIntent in `requires_confirmation`. Show the ACH mandate and confirm on the client. For payouts, the guide’s outbound SetupIntent request sets `flow_directions[]=outbound` and `confirm=true`. The next step creates a bank-account token from its PaymentMethod. Include the same Customer in the token request if one was supplied on the SetupIntent.\n\nRelinking one selected Account can also reactivate other Accounts under the same Authorization. This affects `financial_connections.account.reactivated` handling and logic that assumes one selection implies one reactivation. Only the optional Authorization Retrieve example pins `2026-10-28.preview`. The named test institutions exercise stated scenarios in test mode.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-financial-connections-sessions-create#November 2026 Financial Connections API relink outcomes]]\n- [[source-stripe-api-financial-connections-accounts-object#November 2025 Clover tokenized account number lifecycle]]\n- [[source-stripe-financial-connections-relink#November 2026 Financial Connections relink route selection]]\n\n## Raw Sources\n\n- [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29|December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.]]\n\n- [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07|November 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "If the tokenized account numbers for a linked Financial Connections account expire or the institution revokes them, you can’t initiate payments or payouts",
+        "location": "L16"
+      },
+      {
+        "text": "Relinking the same account restores the ability to initiate payments or payouts using any payment method created from it.",
+        "location": "L18"
+      },
+      {
+        "text": "const isNew = !existingAccountIds.includes(linkedAccount.id)",
+        "location": "L146"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3042-route",
+          "target_path": "wiki/concepts/stripe-financial-connections.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-financial-connections-relink-api-payments-or-payouts#December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.|Relink Financial Connections accounts used for payments or payouts.]] — Stripe Financial Connections API guide for relinking one eligible bank account for payments or payouts and deciding when to create new payment methods.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S3042-definition",
+          "target_path": "wiki/concepts/stripe-financial-connections.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Financial Connections lets customers reauthorize linked bank accounts to restore data access, refresh tokenized account numbers and update data permissions.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md",
+    "raw_sha256": "2ae07c0246a8403d217ffa9ddca08fd646269d5fe8e5fd17f98a75194af59b35",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3042",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new, with no existing instructions to correct. The source, both answers, reciprocal caption and definition are grounded in the supplied captures. December lines 16–18 explain the initiation restriction and same-account remedy. November lines 22 and 107 and December lines 26 and 111 preserve the distinction between existing and newly linked accounts. The comparison correctly identifies the JavaScript correction and confines the preview version change to the optional authorization retrieval example. The session conditions, matching failure, secret handling, payment and payout steps and possible multiple reactivations are accurately scoped. All three quotes match their current locators. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3042-route",
+      "S3042-definition"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:24:37+00:00",
+    "job": "S3042",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a138d948cd9cff4fabbd25480c8fe608878d8024d60ca9ef41b782d337822380",
+    "deadline": 165,
+    "bytes": 56479,
+    "thread_sha256": "5e7e736edecfee03eb30aecd5a2477735d42d8ac9d6b5e6d9ffbb53348a0413b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21375,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 216,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:09+00:00",
+    "elapsed": 32.134143207920715,
+    "answer": "ce1d73aa2c3a02c159636becfd13f33ebe746b92302752760b20925592362061"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:24:37+00:00",
+    "job": "S3042",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a138d948cd9cff4fabbd25480c8fe608878d8024d60ca9ef41b782d337822380",
+    "deadline": 165,
+    "bytes": 56479,
+    "thread_sha256": "5e7e736edecfee03eb30aecd5a2477735d42d8ac9d6b5e6d9ffbb53348a0413b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21375,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 216,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:09+00:00",
+    "elapsed": 32.134143207920715,
+    "answer": "ce1d73aa2c3a02c159636becfd13f33ebe746b92302752760b20925592362061"
+  },
+  "source/2/topic-review.json": {
+    "job": "S3042",
+    "attempt": 2,
+    "at": "2026-12-30T00:25:09+00:00",
+    "topic": "wiki/concepts/stripe-financial-connections.md",
+    "comparison": "d955ee92e466625cd0a0cfedc0db9305c38982892e29ee590e0c588389367a06",
+    "review": "ce1d73aa2c3a02c159636becfd13f33ebe746b92302752760b20925592362061",
+    "reason": "Topic clear. The proposed topic is new, with no existing instructions to correct. The source, both answers, reciprocal caption and definition are grounded in the supplied captures. December lines 16–18 explain the initiation restriction and same-account remedy. November lines 22 and 107 and December lines 26 and 111 preserve the distinction between existing and newly linked accounts. The comparison correctly identifies the JavaScript correction and confines the preview version change to the optional authorization retrieval example. The session conditions, matching failure, secret handling, payment and payout steps and possible multiple reactivations are accurately scoped. All three quotes match their current locators. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 16,
+        "text": "If the tokenized account numbers for a linked Financial Connections account expire or the institution revokes them, you can’t initiate payments or payouts"
+      },
+      {
+        "line": 18,
+        "text": "Relinking the same account restores the ability to initiate payments or payouts using any payment method created from it."
+      },
+      {
+        "line": 146,
+        "text": "const isNew = !existingAccountIds.includes(linkedAccount.id)"
+      }
+    ],
+    "summary": "Expired or revoked tokenized account numbers prevent payment or payout initiation through payment methods created from the affected Financial Connections account. Relinking that same account restores initiation, while linking a new account requires new payment methods.",
+    "details": "- For an exact match, set `relink_options.authorization` and `relink_options.account`. Match `account_holder` or use `null` in the documented holderless flows. Request `payment_method` and only the additional data needed with consent. Check `relink_result.account` because bank authentication alone can succeed without a match.\n- To allow another eligible account at the same institution, omit `relink_options.account`, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. Compare the selected ID with existing IDs. One selection can reactivate multiple accounts under the authorization, which matters for `financial_connections.account.reactivated` handling.",
+    "change": "On 2026-11-07, lines 22 and 107 already distinguished automatic updates for an existing account from unchanged payment methods for a new account. On 2026-12-29, lines 16–18 explicitly explain the effect of tokenized account number expiration or revocation and restoration through same-account relinking, retaining the distinction at lines 26 and 111. The `isNew` example now negates the membership test (November line 142, December line 146). Only the optional authorization retrieval example changes its version header from `2026-10-28.preview` to `2026-12-16.preview` (November line 252, December line 256).",
+    "locator": "2026-12-29 lines 11–18, 26–36, 73–103, 109–115, 129–155, 159–177, 216–239 and 246–256.",
+    "caption": "Stripe Financial Connections API guide for relinking one eligible bank account for payments or payouts and deciding when to create new payment methods.",
+    "definition": "Stripe Financial Connections lets customers reauthorize linked bank accounts to restore data access, refresh tokenized account numbers and update data permissions.",
+    "answers": [
+      "The integration creates a Financial Connections Session for one eligible payment or payout account. The customer authenticates and selects an account through Stripe.js `collectFinancialConnectionsAccounts`. For an exact match, specify both `relink_options.authorization` and `relink_options.account`, match the holder or use `null` in holderless two-step confirmation or deferred Intent flows, and request `payment_method` plus needed data with consent. Expose the Session `client_secret` only to the intended end user, enable TLS on every page containing it and keep it out of storage, logs and URLs. Check `relink_result.account` because successful bank authentication alone does not establish a match (2026-12-29 lines 26–36, 73–103, 129–131). Relinking the same account restores initiation after tokenized account numbers expire or the institution revokes them. To accept another eligible account at the same institution, omit the account ID, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. A newly linked account needs new payment methods. Existing ones remain unchanged (lines 16–18, 109–115). Enable US bank accounts before creating a SetupIntent. For both payments and payouts, set `customer` to the Financial Connections account’s `account_holder.customer` when present and omit `customer` when the account has no holder. For payments, show the ACH mandate and confirm the SetupIntent on the client. The payout example confirms an outbound SetupIntent. Create a bank account token from its PaymentMethod and include the same `customer` if supplied on the SetupIntent (lines 161–177, 218–239).",
+      "Both the 2026-11-07 guide (lines 11–14, 22, 105–111) and the 2026-12-29 guide (lines 11–14, 26, 109–115) allow one exact account or one payment-eligible account at the same institution for payments or payouts. Existing account resources refresh automatically, while a new account leaves existing payment methods unchanged. December lines 16–18 newly explain that expired or revoked tokenized account numbers block payment or payout initiation and that relinking the same account restores it. The JavaScript example corrects `isNew` from testing membership on November line 142 to testing absence on December line 146. The optional authorization retrieval example moves from `2026-10-28.preview` on November line 252 to `2026-12-16.preview` on December line 256. These example edits establish no new version requirement for relink Sessions."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:24:08+00:00",
+    "job": "S3042",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "684a49420c026324e52a089e34080235faf6393917c8c66c14797ce61f13ca2c",
+    "deadline": 165,
+    "bytes": 53738,
+    "thread_sha256": "e377435a0416938fe3e8590206c1caf548326b388754506d4a4af86601a12152",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20580,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1119,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:37+00:00",
+    "elapsed": 28.557595334015787,
+    "answer": "c0450a624d960bd3ae6dd6ff1b6d8b88187759eadf5bece7ee133fcdb548590b"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:24:08+00:00",
+    "job": "S3042",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "684a49420c026324e52a089e34080235faf6393917c8c66c14797ce61f13ca2c",
+    "deadline": 165,
+    "bytes": 53738,
+    "thread_sha256": "e377435a0416938fe3e8590206c1caf548326b388754506d4a4af86601a12152",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20580,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1119,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:37+00:00",
+    "elapsed": 28.557595334015787,
+    "answer": "c0450a624d960bd3ae6dd6ff1b6d8b88187759eadf5bece7ee133fcdb548590b"
+  },
+  "source/approved.json": {
+    "job": "S3042",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3042",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Financial Connections Relink for Payments or Payouts\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/financial-connections/relink/api/payments-or-payouts\"\nraw_files:\n  - \"stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md\"\n  - \"stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07.md\"\ntags: [stripe, financial-connections, relink, payments, payouts]\n---\n\n## December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.\n\nExpired or revoked tokenized account numbers prevent payment or payout initiation through payment methods created from the affected Financial Connections account. Relinking that same account restores initiation, while linking a new account requires new payment methods.\n\n- For an exact match, set `relink_options.authorization` and `relink_options.account`. Match `account_holder` or use `null` in the documented holderless flows. Request `payment_method` and only the additional data needed with consent. Check `relink_result.account` because bank authentication alone can succeed without a match.\n- To allow another eligible account at the same institution, omit `relink_options.account`, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. Compare the selected ID with existing IDs. One selection can reactivate multiple accounts under the authorization, which matters for `financial_connections.account.reactivated` handling.\n\nOn 2026-11-07, lines 22 and 107 already distinguished automatic updates for an existing account from unchanged payment methods for a new account. On 2026-12-29, lines 16–18 explicitly explain the effect of tokenized account number expiration or revocation and restoration through same-account relinking, retaining the distinction at lines 26 and 111. The `isNew` example now negates the membership test (November line 142, December line 146). Only the optional authorization retrieval example changes its version header from `2026-10-28.preview` to `2026-12-16.preview` (November line 252, December line 256).\n\nEvidence — [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29|Relink Financial Connections accounts used for payments or payouts., December 29]] · 2026-12-29 lines 11–18, 26–36, 73–103, 109–115, 129–155, 159–177, 216–239 and 246–256.\n\nRelated — [[stripe]] · [[stripe-financial-connections]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Financial Connections relink for payments or payouts\n\nThe guide configures relink to select one eligible account when verifying bank details for payments or payouts. Pass the returned Session `client_secret` to Stripe.js `collectFinancialConnectionsAccounts` for the intended end user over TLS. Keep the secret out of storage, logs and URLs.\n\n### Relink the exact account\n\nSet `relink_options.authorization` and `relink_options.account` to the existing Authorization and Account IDs. Use the existing `account_holder`, or set it to null in the documented two-step confirmation or deferred Intent flows where the Account has no holder. Request `payment_method` and any additional data needed with user consent. A Session links an account only on an exact match. Resources already created from that Account update with its relinked details, including new tokenized account numbers (TANs).\n\nThe client sample treats `relink_result.account` as successful matching. `no_account` means the customer authenticated but did not link the expected account, `no_authorization` means bank authentication was unsuccessful, and `other` indicates an unexpected failure. When authentication succeeds but Stripe cannot match the selected account, the guide suggests setting up a new payment method or external bank account, or retrying with a Session that allows one eligible account at that institution.\n\n### Allow an eligible account at the same institution\n\nPass `relink_options.authorization` without `relink_options.account` and set `filters.require_payment_method_support=all` and `limits.accounts=1`. An existing linked Account gets updated status, permissions and account numbers, and resources already linked to it use the refreshed details. A new Account leaves existing PaymentMethods unchanged.\n\nThe sample labels the existing-ID membership result `isNew`. As printed, it evaluates to true for an ID that already exists. Use the prose’s existing-versus-new distinction when deciding whether to set up a new resource.\n\n### Set up resources for a newly linked account\n\nEnable US bank accounts before creating the SetupIntent. Set its `customer` to the linked Account holder’s Customer, or omit it when the Account has no holder. For payments, the example produces a SetupIntent in `requires_confirmation`. Show the ACH mandate and confirm on the client. For payouts, the guide’s outbound SetupIntent request sets `flow_directions[]=outbound` and `confirm=true`. The next step creates a bank-account token from its PaymentMethod. Include the same Customer in the token request if one was supplied on the SetupIntent.\n\nRelinking one selected Account can also reactivate other Accounts under the same Authorization. This affects `financial_connections.account.reactivated` handling and logic that assumes one selection implies one reactivation. Only the optional Authorization Retrieve example pins `2026-10-28.preview`. The named test institutions exercise stated scenarios in test mode.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-api-financial-connections-sessions-create#November 2026 Financial Connections API relink outcomes]]\n- [[source-stripe-api-financial-connections-accounts-object#November 2025 Clover tokenized account number lifecycle]]\n- [[source-stripe-financial-connections-relink#November 2026 Financial Connections relink route selection]]\n\n## Raw Sources\n\n- [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29|December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.]]\n\n- [[raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-11-07|November 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "If the tokenized account numbers for a linked Financial Connections account expire or the institution revokes them, you can’t initiate payments or payouts",
+          "location": "L16"
+        },
+        {
+          "text": "Relinking the same account restores the ability to initiate payments or payouts using any payment method created from it.",
+          "location": "L18"
+        },
+        {
+          "text": "const isNew = !existingAccountIds.includes(linkedAccount.id)",
+          "location": "L146"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3042-route",
+            "target_path": "wiki/concepts/stripe-financial-connections.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-financial-connections-relink-api-payments-or-payouts#December 29, 2026 · Relink Financial Connections accounts used for payments or payouts.|Relink Financial Connections accounts used for payments or payouts.]] — Stripe Financial Connections API guide for relinking one eligible bank account for payments or payouts and deciding when to create new payment methods.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S3042-definition",
+            "target_path": "wiki/concepts/stripe-financial-connections.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Financial Connections lets customers reauthorize linked bank accounts to restore data access, refresh tokenized account numbers and update data permissions.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-financial-connections-relink-api-payments-or-payouts-2026-12-29.md",
+      "raw_sha256": "2ae07c0246a8403d217ffa9ddca08fd646269d5fe8e5fd17f98a75194af59b35",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 16,
+          "text": "If the tokenized account numbers for a linked Financial Connections account expire or the institution revokes them, you can’t initiate payments or payouts"
+        },
+        {
+          "line": 18,
+          "text": "Relinking the same account restores the ability to initiate payments or payouts using any payment method created from it."
+        },
+        {
+          "line": 146,
+          "text": "const isNew = !existingAccountIds.includes(linkedAccount.id)"
+        }
+      ],
+      "summary": "Expired or revoked tokenized account numbers prevent payment or payout initiation through payment methods created from the affected Financial Connections account. Relinking that same account restores initiation, while linking a new account requires new payment methods.",
+      "details": "- For an exact match, set `relink_options.authorization` and `relink_options.account`. Match `account_holder` or use `null` in the documented holderless flows. Request `payment_method` and only the additional data needed with consent. Check `relink_result.account` because bank authentication alone can succeed without a match.\n- To allow another eligible account at the same institution, omit `relink_options.account`, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. Compare the selected ID with existing IDs. One selection can reactivate multiple accounts under the authorization, which matters for `financial_connections.account.reactivated` handling.",
+      "change": "On 2026-11-07, lines 22 and 107 already distinguished automatic updates for an existing account from unchanged payment methods for a new account. On 2026-12-29, lines 16–18 explicitly explain the effect of tokenized account number expiration or revocation and restoration through same-account relinking, retaining the distinction at lines 26 and 111. The `isNew` example now negates the membership test (November line 142, December line 146). Only the optional authorization retrieval example changes its version header from `2026-10-28.preview` to `2026-12-16.preview` (November line 252, December line 256).",
+      "locator": "2026-12-29 lines 11–18, 26–36, 73–103, 109–115, 129–155, 159–177, 216–239 and 246–256.",
+      "caption": "Stripe Financial Connections API guide for relinking one eligible bank account for payments or payouts and deciding when to create new payment methods.",
+      "definition": "Stripe Financial Connections lets customers reauthorize linked bank accounts to restore data access, refresh tokenized account numbers and update data permissions.",
+      "answers": [
+        "The integration creates a Financial Connections Session for one eligible payment or payout account. The customer authenticates and selects an account through Stripe.js `collectFinancialConnectionsAccounts`. For an exact match, specify both `relink_options.authorization` and `relink_options.account`, match the holder or use `null` in holderless two-step confirmation or deferred Intent flows, and request `payment_method` plus needed data with consent. Expose the Session `client_secret` only to the intended end user, enable TLS on every page containing it and keep it out of storage, logs and URLs. Check `relink_result.account` because successful bank authentication alone does not establish a match (2026-12-29 lines 26–36, 73–103, 129–131). Relinking the same account restores initiation after tokenized account numbers expire or the institution revokes them. To accept another eligible account at the same institution, omit the account ID, retain the authorization and set `filters.require_payment_method_support=all` and `limits.accounts=1`. A newly linked account needs new payment methods. Existing ones remain unchanged (lines 16–18, 109–115). Enable US bank accounts before creating a SetupIntent. For both payments and payouts, set `customer` to the Financial Connections account’s `account_holder.customer` when present and omit `customer` when the account has no holder. For payments, show the ACH mandate and confirm the SetupIntent on the client. The payout example confirms an outbound SetupIntent. Create a bank account token from its PaymentMethod and include the same `customer` if supplied on the SetupIntent (lines 161–177, 218–239).",
+        "Both the 2026-11-07 guide (lines 11–14, 22, 105–111) and the 2026-12-29 guide (lines 11–14, 26, 109–115) allow one exact account or one payment-eligible account at the same institution for payments or payouts. Existing account resources refresh automatically, while a new account leaves existing payment methods unchanged. December lines 16–18 newly explain that expired or revoked tokenized account numbers block payment or payout initiation and that relinking the same account restores it. The JavaScript example corrects `isNew` from testing membership on November line 142 to testing absence on December line 146. The optional authorization retrieval example moves from `2026-10-28.preview` on November line 252 to `2026-12-16.preview` on December line 256. These example edits establish no new version requirement for relink Sessions."
+      ]
+    },
+    "review": {
+      "job_id": "S3042",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new, with no existing instructions to correct. The source, both answers, reciprocal caption and definition are grounded in the supplied captures. December lines 16–18 explain the initiation restriction and same-account remedy. November lines 22 and 107 and December lines 26 and 111 preserve the distinction between existing and newly linked accounts. The comparison correctly identifies the JavaScript correction and confines the preview version change to the optional authorization retrieval example. The session conditions, matching failure, secret handling, payment and payout steps and possible multiple reactivations are accurately scoped. All three quotes match their current locators. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3042-route",
+        "S3042-definition"
+      ]
+    },
+    "review_sha256": "ce1d73aa2c3a02c159636becfd13f33ebe746b92302752760b20925592362061",
+    "worker_sha256": "c0450a624d960bd3ae6dd6ff1b6d8b88187759eadf5bece7ee133fcdb548590b",
+    "baseline": "e3446e148decb08b29517c3bad01df606042b9b2c18a1d4172880028eafd69d1"
+  }
+}

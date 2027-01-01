@@ -18,10 +18,10 @@ Available on Visa, Mastercard, Amex, and Discover. **Not available** on single-m
 | Card brand | Eligible merchant categories | Window |
 | --- | --- | --- |
 | Visa | Hotel, lodging, vehicle rental, cruise line | 30 days (actual: 29d 18h, to allow clearing) |
-| Visa | Aircraft/bicycle/boat/clothing/DVD/equipment/furniture/motor home/motorcycle rental, trailer parks & campgrounds | 10 days (actual: 9d 18h) |
+| Visa | Rentals of aircraft, bicycles (including electric scooters), boats, clothing and costumes, DVDs and videos, equipment and tools, furniture, motor homes and motorcycles, plus trailer parks and campgrounds | 10 days (actual 9d 18h) |
 | Mastercard (excl. Maestro/Cirrus) | All | 30 days |
 | American Express | Lodging and vehicle rental | 30 days* |
-| Discover | Airline, bus/tour, car rental, cruise, local transport (incl. ferries), hotel, lodging, passenger railway | 30 days |
+| Discover | Airline, bus charter/tour, car rental, cruise line, local/suburban commuter, passenger transportation including ferries, hotel, lodging and passenger railway | 30 days |
 
 \* Amex: must capture by end of customer's stay or rental period even if within 30 days.
 
@@ -67,3 +67,7 @@ For online (non-Terminal) extended authorizations, see [[stripe-extended-authori
 ## Sources
 
 - [[source-stripe-terminal-extended-authorizations]] — May and November 2026 Terminal guides covering eligibility, SDK and server setup, and the Charge-based capture deadline.
+
+## December 2026 documentation
+
+- [[source-stripe-terminal-extended-authorizations#December 29, 2026 · Extended authorizations|Extended authorizations]] — Stripe Terminal extended authorization guide covering card eligibility, manual capture on iOS and Android SDK 6.0.0, and authorization capture deadlines on the Charge.

@@ -1,0 +1,46 @@
+--- wiki/sources/source-stripe-api-authentication.md
++++ wiki/sources/source-stripe-api-authentication.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — API authentication"
+ type: source
+ date_ingested: 2026-11-29
+-date_updated: 2026-11-30
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/authentication"
+ raw_files:
++  - "stripe-connect-authentication-2026-11-07.md"
+   - "stripe-api-connected-accounts-2026-11-07.md"
+   - "stripe-api-authentication-2026-11-07.md"
+ tags: [stripe, api, authentication, api-keys, workload-identity-federation, security]
+@@ -29,6 +30,8 @@
+ 
+ The guide points to Stripe CLI login to authenticate and store a restricted or secret key securely on the local machine. Its server SDK examples show supplying an API key in client configuration and using per-request overrides, with language-specific details in the raw capture (raw lines 31–59).
+ 
++- [[raw/stripe-cli-api-keys-2026-11-07]] — Exact website key and environment selection reference.
++
+ ## Connected-account request context
+ 
+ The [November 7, 2026 Connected Accounts API reference](https://docs.stripe.com/api/connected-accounts) documents how a Connect integration acts on behalf of a connected account. Include that account's ID, typically beginning with `acct_`, in the `Stripe-Account` request header. The account ID is set per request. The reference also says methods on the returned object reuse that same ID (raw lines 14–16).
+@@ -38,6 +41,14 @@
+ - [[source-stripe-api-reserves#Dashboard and API scope]] — Reserves API and dashboard scope for connected-account risk workflows.
+ 
+ - [[raw/stripe-changelog-2019-02-19-accounts-no-longer-provide-keys-field-2026-11-07]] — February 2019 Account creation note. The heading and Impact describe removal of `keys`, while What’s new uses rename wording. The note directs platforms to use their own key with `Stripe-Account`.
++
++### November 2026 Connect authentication
++
++The separate November 7, 2026 Connect guide uses the platform secret key on the server and the connected account's `acct_` ID in the `Stripe-Account` header on each on-behalf-of request. The v1 examples cover PaymentIntent creation, Balance retrieval, Product list, Customer deletion, and Customer creation. Stripe recommends Accounts v2 when retrieving connected accounts. Its v2 example scopes the request by including the ID in the Retrieve URL, uses the platform key as a Bearer credential, and pins `Stripe-Version: 2026-10-28.preview` for that example. See [[source-stripe-api-v2-core-accounts-retrieve#Retrieve an Account and select response fields]] for the separate endpoint reference (guide raw lines 9–72).
++
++For client-side use, supply a publishable key and the connected-account ID. The examples pass `stripeAccount` to Stripe.js and React `loadStripe`, set `STPAPIClient.shared.stripeAccount` on iOS, pass the ID to the Android `Stripe` constructor, and set `stripeAccountId` on React Native `StripeProvider` (lines 74–155).
++
++Connect embedded components handle API calls internally. The Payments component is the example. The guide distinguishes its demo from production use with real accounts and describes no user authentication for the illustrated production context of accounts without a Stripe Dashboard, such as Custom accounts. Keep that statement scoped to the component example. The capture establishes no SDK version floor, account permission grant, or actual request result (lines 157–165).
+ 
+ ## Related Pages
+ 
+@@ -51,5 +62,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-connect-authentication-2026-11-07|Make API calls for connected accounts, 2026-11-07]]
+ - [[raw/stripe-api-connected-accounts-2026-11-07|Connected Accounts request context, 2026-11-07]]
+ - [[raw/stripe-api-authentication-2026-11-07|Stripe API Authentication reference, captured 2026-11-07]]

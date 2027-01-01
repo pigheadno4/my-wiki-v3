@@ -1,0 +1,75 @@
+{
+  "job_id": "api-v2-core-events-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/events/list",
+  "raw_path": "raw/stripe-api-v2-core-events-list-2026-11-07.md",
+  "raw_sha256": "caa5687ad37d23c0c6e4a8f79775ef5e254488b421052631f15114d7eef1d775",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 93
+    }
+  ],
+  "quotes": [
+    {
+      "text": "List events, going back up to 30 days.",
+      "location": "raw/stripe-api-v2-core-events-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Primary object ID used to retrieve related events.",
+      "location": "raw/stripe-api-v2-core-events-list-2026-11-07.md:74"
+    },
+    {
+      "text": "An array of up to 20 strings containing specific event names.",
+      "location": "raw/stripe-api-v2-core-events-list-2026-11-07.md:80"
+    },
+    {
+      "text": "URL to fetch the next page of the list.",
+      "location": "raw/stripe-api-v2-core-events-list-2026-11-07.md:90"
+    },
+    {
+      "text": "URL to fetch the previous page of the list.",
+      "location": "raw/stripe-api-v2-core-events-list-2026-11-07.md:93"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Node SDK and v1 Events List at lines 730 and 951",
+      "finding": "Adjacent event references exist without a dedicated v2 Events List."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-list.md",
+      "scope": "Filters and pagination, lines 12–24",
+      "finding": "v1 uses object-ID cursors and optional delivery filter rather than this v2 page shape."
+    },
+    {
+      "path": "wiki/concepts/stripe-node-sdk.md",
+      "scope": "Event parsing lines 88–94",
+      "finding": "Separates v2 notification parser/fetch from v1 snapshot parsing; endpoint listing is outside its scope."
+    }
+  ],
+  "findings": [
+    "GET /v2/core/events lists up to 30 days and has optional created range, limit page size, related object_id, page and types up to 20. Returns data plus nullable next_page_url and previous_page_url.",
+    "The 2026-10-28.endive filter fixture shows test v2.core.event with v1.billing.meter.error_report_triggered type and related object across a v1 meter path. Both page URLs are null."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The v2 related-object lookup and next/previous page URL contract provide a distinct operational route, particularly where existing v1 list guidance would yield the wrong pagination and filter expectations.",
+  "proposed_routing": "Add v2 Core Events List under the Stripe provider's Events references alongside v1 snapshot List, with a link from the Node SDK event-handling concept.",
+  "uncertainties": [
+    "No default/range on limit, event-type matrix, list errors or retention beyond the stated lookup horizon. The meter error is event payload data, not an endpoint-level error."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/events/list lists events through GET /v2/core/events going back up to 30 days (raw line 7 and raw lines 11-16). Optional filters include created range, related object_id and up to 20 types, plus page and page size limit. Response has data and nullable next_page_url and previous_page_url (raw lines 65-93). The 2026-10-28.endive example filters by a meter ID and shows a test v2.core.event with v1.billing.meter.error_report_triggered type and a related v1 meter URL (raw line 14 and raw lines 19-63). The error is in event data. The endpoint capture gives no errors, sort order or page-size bounds.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/v2/core/events/list. The Stripe index's v1 Events List and Node SDK event parsing leave a separate v2 list contract: dates, object-specific lookup, a set of type filters and nullable page URLs (raw line 7 and raw lines 65-93). Add a distinct v2 route and preserve the 30-day lookup scope and the v2 event envelope with a v1-named type in the fixture (raw lines 23-25 and raw lines 50-61). Nested detail links are navigation."
+  }
+}

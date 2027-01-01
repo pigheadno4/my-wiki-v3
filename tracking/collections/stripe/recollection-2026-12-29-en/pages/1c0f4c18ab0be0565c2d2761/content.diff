@@ -1,0 +1,95 @@
+--- raw/stripe-metadata-use-cases-2026-11-07.md
++++ raw/stripe-metadata-use-cases-2026-12-29.md
+@@ -101,8 +101,8 @@
+   -d amount=2000 \
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "metadata[price_id]=price_1MoBy5LkdIwHu7ixZhnattbh" \
+-  -d "metadata[product_id]=prod_NWjs8kKbJWmuuc"
++  -d "metadata[price_id]={{PRICE_ID}}" \
++  -d "metadata[product_id]={{PRODUCT_ID}}"
+ ```
+ 
+ You can locate the ID of the associated object in events that include that payment intent, such as `payment_intent.succeeded` events. Then, pass the metadata from the event to your downstream processes (for example, order fulfillment or inventory management).
+@@ -119,8 +119,8 @@
+       "object": "payment_intent",
+       ...
+       "metadata": {
+-        "price_id": "price_1MoBy5LkdIwHu7ixZhnattbh",
+-        "product_id": "prod_NWjs8kKbJWmuuc"
++        "price_id": "{{PRICE_ID}}",
++        "product_id": "{{PRODUCT_ID}}"
+       }
+       ...
+     }
+@@ -146,21 +146,21 @@
+ To update the current fulfillment status:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_intents/{{INTENT_ID}} \
++curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "metadata[fulfillment_status]=shipping_label_created"
+ ```
+ 
+ ## Track affiliate links
+ 
+-In [some cases](https://docs.stripe.com/metadata.md#exceptions), Stripe copies `metadata` from the original object to a related object. If you have affiliates hosting [Payment Links](https://docs.stripe.com/api/payment_links.md) on their sites and offer incentives for sales originating from those links, you can use this behavior in your affiliate tracking.
++In [some cases](https://docs.stripe.com/metadata.md#exceptions), Stripe copies `metadata` from the original object to a related object. If you have affiliates hosting [Payment Links](https://docs.stripe.com/api/payment-link.md) on their sites and offer incentives for sales originating from those links, you can use this behavior in your affiliate tracking.
+ 
+ When you create payment links, you can populate `metadata` to track your affiliate:
+ 
+ ```curl
+ curl https://api.stripe.com/v1/payment_links \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "line_items[0][price]=price_1MotwRLkdIwHu7ixYcPLm5uZ" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d "metadata[affiliate]=afl_7920"
+ ```
+@@ -221,7 +221,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   --data-urlencode "success_url=https://example.com/success" \
+   -d mode=subscription \
+-  -d "line_items[0][price]=price_1MotwRLkdIwHu7ixYcPLm5uZ" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d "metadata[checkout_metadata]=Checkout Session metadata goes here" \
+   -d "subscription_data[metadata][subscription_metadata]=Subscription metadata goes here"
+@@ -275,25 +275,29 @@
+ }
+ ```
+ 
+-You can access the metadata you provide in `subscription_data.metadata` in the [invoice](https://docs.stripe.com/api/invoices.md) events. This occurs because the subscription’s metadata is transferred to `subscription_details.metadata` on the `Invoice` objects created by the subscription.
++You can access the metadata you provide in `subscription_data.metadata` in the [invoice](https://docs.stripe.com/api/invoices.md) events. This occurs because the subscription’s metadata is copied to [parent.subscription_details.metadata](https://docs.stripe.com/api/invoices/object.md#invoice_object-parent-subscription_details-metadata) on the `Invoice` objects created by the subscription.
+ 
+ ```json
+ {
+   "id": "evt_1PaksgCzbZon1zn9wD24BlvY",
+   "object": "event",
+-  "api_version": "2024-06-20",
++  "api_version": "2026-12-16.endive",
+   "created": 1720557800,
+   "data": {
+     "object": {
+       "id": "in_1PaksdCzbZon1zn9Z4bl0z7k",
+       "object": "invoice",
+       ...
+-      "subscription_details": {
+-        "metadata": {
+-          "subscription_metadata": "Subscription metadata goes here"
++      "parent": {
++        "type": "subscription_details",
++        "subscription_details": {
++          "metadata": {
++            "subscription_metadata": "Subscription metadata goes here"
++          },
++          ...
+         }
+-        ...
+-      }
++      },
++      ...
+     }
+   },
+   ...

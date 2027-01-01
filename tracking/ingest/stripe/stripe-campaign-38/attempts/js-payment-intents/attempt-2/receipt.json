@@ -1,0 +1,95 @@
+{
+  "job_id": "js-payment-intents",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/js/payment_intents",
+  "raw_path": "raw/stripe-js-payment-intents-2026-11-07.md",
+  "raw_sha256": "a38168655d6e599a779cfabd831fef0a0c6c2cfdf12446ed2c999b4ad9f7d504",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 3431
+    }
+  ],
+  "quotes": [
+    {
+      "text": "except for setup_future_usage.",
+      "location": "raw/stripe-js-payment-intents-2026-11-07.md:35"
+    },
+    {
+      "text": "Values passed here will override details collected by Elements.",
+      "location": "raw/stripe-js-payment-intents-2026-11-07.md:49"
+    },
+    {
+      "text": "The values collected from the Address Element will take precedence.",
+      "location": "raw/stripe-js-payment-intents-2026-11-07.md:65"
+    },
+    {
+      "text": "this option is required to always be sent.",
+      "location": "raw/stripe-js-payment-intents-2026-11-07.md:1052"
+    },
+    {
+      "text": "It will throw an error if the PaymentIntent has a different status.",
+      "location": "raw/stripe-js-payment-intents-2026-11-07.md:3342"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–8",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Client/Elements entries around lines 67–74 and Stripe.js and Checkout client references around lines 6130–6139",
+      "finding": "Indexes the browser bundle alongside product and client guides."
+    },
+    {
+      "path": "wiki/sources/source-stripe-js.md",
+      "scope": "Direct PaymentIntent and SetupIntent browser methods lines 50–56 and supporting APIs line 62",
+      "finding": "Summarizes method families, confirmation redirect, Customer Balance states, and post-confirmation entry points. It does not supply the generic confirmation precedence or the method-specific action caveats retained here."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "Client Setup (React), PaymentIntent Statuses and Webhook Events lines 67–118",
+      "finding": "Provides direct Elements confirmation, distinct status/capture and webhook routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-finalize-payments-server.md",
+      "scope": "2026-05-11 payment variant and line 26",
+      "finding": "Uses browser handleNextAction after server response, and distinguishes browser result from durable payment outcome."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-intents-verify-microdeposits.md",
+      "scope": "Overview and Related lines 13–29",
+      "finding": "Defines the server verification endpoint and inputs, without the browser prerequisite state or asynchronous failure note."
+    },
+    {
+      "path": "wiki/sources/source-stripe-boleto-accept-payment.md",
+      "scope": "Key details from 2026-05-07 guide, Direct API",
+      "finding": "Dated guide describes the client modal by default and optional manual actions, against this chapter's Boleto private-beta wording."
+    },
+    {
+      "path": "raw/stripe-js-2026-11-07.md",
+      "scope": "lines 10805–14231 only",
+      "finding": "Byte-for-byte identical chapter by mechanical comparison with primary lines 5–3431. Used for overlap verification only."
+    }
+  ],
+  "findings": [
+    "The generic browser confirmPayment supports Element or manual data, requires both Elements and client secret for deferred collection, and excludes setup_future_usage from its API parameter pass-through. Existing ConfirmationToken and PaymentMethod IDs are each mutually exclusive with Elements. Explicit shipping overrides collected shipping, while Element-collected billing overrides the supplied billing details. Required billing fields disabled with never must be supplied. Explicit allow_redisplay overrides the Elements-determined value.",
+    "Selected method-specific confirmation contracts differ in practically important ways, including Customer Balance three result states and mandatory handleActions false, Card and BECS/SEPA reuse with distinct scopes, PayPal return_url condition, and the private-beta Boleto manual next-action requirement. Redirects, QR presentation, voucher creation and polling remain separate from paid outcomes.",
+    "Later chapter sections cover status retrieval by client secret, ACH/ACSS microdeposit state and synchronous/asynchronous failures, non-blocking Radar Session creation, state-constrained next actions and ACH modal attachment.",
+    "The archived iDEAL Element and self-collected variants and Sofort collected-data variant require billing details when setup_future_usage is off_session, with a Customer for the derived SEPA method. The respective existing-method examples do not specify the billing-details requirement."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A chapter-level browser reference is justified by the confirmation precedence and method-specific action and failure distinctions absent from the canonical bundle summary. The underlying section is duplicated exactly in the bundle, so the chapter source should supply tighter retrieval by method and qualification, using the exact leaf as its own archived authority.",
+  "proposed_routing": "Create wiki/sources/source-stripe-js-payment-intents.md. Route from wiki/sources/source-stripe-js.md#Direct PaymentIntent and SetupIntent browser methods, wiki/concepts/stripe-payment-intents.md#Client Setup (React) and wiki/stripe-index.md#Stripe.js and Checkout client references. Refer to the dedicated server, SetupIntent, and payment-method integration guides for their own requirements.",
+  "uncertainties": [
+    "Chapter lines 5–3431 match full bundle lines 10805–14231 exactly. The chapter URL has its own pin, but this does not make duplicate text independent evidence.",
+    "Boleto manual actions are described in this chapter using private-beta wording at lines 945–949. The retained May Direct API source separately describes default hosted modal behavior. Preserve both dates and scopes without deciding current account or version behavior.",
+    "Many Example blocks are titles only. This chapter supplies documented browser method scopes without identifying one npm version or confirming access, a production result, or fulfillment eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/payment_intents is the archived November Stripe.js PaymentIntent browser chapter. Generic confirmPayment can use collected Elements data or manual confirmParams, requires both Elements and client secret in deferred collection, and excludes setup_future_usage from its PaymentIntents API parameter pass-through. The previously collected ConfirmationToken and PaymentMethod IDs are each exclusive with Elements. Explicit shipping fields override collected shipping, while Element-collected billing overrides supplied billing details and fields hidden with never must be supplied. Explicit allow_redisplay overrides the Elements-determined value. Default successful confirmation redirects. With if_required, only redirect-based methods redirect and a successful non-redirect confirmation resolves with {paymentIntent} (raw lines 14-75). Method-specific paths are scoped separately. Card supports creation or reuse of an attached method, confirm-time network selection and optional manual actions. ACH and ACSS use different collection and mandate surfaces. BECS and SEPA accept off_session for their reuse option and attach to the supplied Customer at processing. iDEAL and Sofort describe a distinct derived SEPA method with off_session and a Customer (raw lines 87-322, raw lines 685-719, raw lines 1553-1559, raw lines 2662-2697, raw lines 2797-2809). The documented iDEAL Element and self-collected variants and the Sofort collected-data variant also require billing details when off_session is set. That field requirement is not specified in the respective existing-method examples (raw lines 1571-1590, raw lines 1598-1612, raw lines 1624-1645, raw lines 2811-2825, raw lines 2837-2858). Customer Balance succeeds when sufficient, requires a payment method when insufficient without a funding type, and requires action with transfer instructions when insufficient with a funding type. Its browser method requires handleActions false. Boleto's private-beta text specifies handleActions false. Other sections describe redirects, voucher modals, QR, mobile approval and polling. PayPal needs return_url for a new method, with an exception for reuse after setup by SetupIntent or a PaymentIntent with setup_future_usage. UPI describes a default wait up to five minutes for mobile authorization and manual polling with handleActions false (raw lines 945-949, raw lines 1015-1082, raw lines 1997-2158, raw lines 2294-2627, raw lines 3056-3112). Browser retrieval takes the Intent’s client secret. ACH/ACSS microdeposit verification requires requires_action and verify_with_microdeposits as the next action. It can fail synchronously or via payment_intent.payment_failed. The chapter gives two positive cent amounts or a six-character SM descriptor as the input formats. Radar Session errors should leave charges proceeding without its ID. HandleNextAction and handleCardAction belong to separate server-first and manual-card flows and throw outside requires_action. CollectBankAccountForPayment opens a modal and attaches the PaymentMethod before later confirmation (raw lines 3276-3431). This archive supplies neither tested outcomes nor account-specific access and many examples display only titles.",
+    "Q2": "https://docs.stripe.com/js/payment_intents warrants source_required as the detailed Stripe.js PaymentIntent browser chapter, with a companion route from the S37 browser reference, the PaymentIntent concept’s client setup and the provider's Stripe.js client index. The chapter body is byte-identical to /js lines 10805-14231 (raw lines 5-3431), but that wiki summary does not surface the opposed billing and shipping precedence, setup_future_usage split, mandatory Customer Balance manual handling, PayPal reuse return rule or exact browser microdeposit failure channels. Preserve the documented billing-details dependency for iDEAL Element and self-collected use and Sofort collected-data use with off_session, together with the Customer requirement for derived SEPA reuse (raw lines 1571-1590, raw lines 1624-1645, raw lines 2837-2858). A chapter-level entry lets readers retrieve those qualifications without expanding the full library overview (raw lines 34-75, raw lines 1015-1052, raw lines 2378-2414, raw lines 3291-3311). Keep the archived Boleto private-beta manual-action wording distinct from the May integration guide’s default modal, and route method-specific subguides as navigation for eligibility, settlement, integration steps and package or React contracts (raw lines 917-949, raw lines 3336-3387)."
+  }
+}

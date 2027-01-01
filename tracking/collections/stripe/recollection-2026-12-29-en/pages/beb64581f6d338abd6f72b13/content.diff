@@ -1,0 +1,90 @@
+--- raw/stripe-payments-customer-balance-reconciliation-2026-11-07.md
++++ raw/stripe-payments-customer-balance-reconciliation-2026-12-29.md
+@@ -43,7 +43,7 @@
+ 
+ ### Partial payments and invoice finalization
+ 
+-When funds arrive, Stripe can partially fund an incomplete PaymentIntent. For invoices, Stripe only applies an incoming bank transfer as a partial payment when you enable automatic partial reconciliation and your customer includes the invoice number in the transfer memo.
++When funds arrive, Stripe can partially fund an incomplete PaymentIntent. For invoices, Stripe only applies an incoming bank transfer as a partial payment when you enable automatic partial reconciliation and your customer includes the invoice number in the transfer memo. For Connect invoices, Stripe doesn’t apply cash balance funds as partial payments. The customer’s available cash balance must cover the invoice’s full remaining amount before Stripe applies the funds.
+ 
+ When you finalize an invoice, Stripe also checks the customer’s existing cash balance. Stripe applies the balance if it can fully pay the invoice after accounting for your configured underpayment threshold. If the available balance is less than that amount, Stripe leaves the funds in the cash balance instead of partially applying them to the newly finalized invoice.
+ 
+@@ -60,11 +60,11 @@
+ 
+ The Cash Balance section on the Customer page
+ 
+-To override a customer’s reconciliation behavior using the API, set the customer’s [reconciliation mode](https://docs.stripe.com/api/customers/object.md#customer_object-balance_settings-reconciliation_mode) to `manual`.
++To override a customer’s reconciliation behavior using the API, set the customer’s [reconciliation mode](https://docs.stripe.com/api/customers/update.md#update_customer-cash_balance-settings-reconciliation_mode) to `manual`.
+ 
+ > #### Accounts v2 considerations
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the [Accounts v2 preview](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md), you need to [specify a preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the [Accounts v2 preview](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md), you need to [specify a preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To manage the cash balance settings, including reconciliation mode, for a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer), use the Customers API endpoint with the `Account` ID as the path parameter, for example `v1/customers/acct_xxxxx`.
+ 
+@@ -74,7 +74,7 @@
+   -d "cash_balance[settings][reconciliation_mode]=manual"
+ ```
+ 
+-To point the reconciliation mode for an overridden customer back to the user’s default, you can do so in the Dashboard. You can also use the API to set the [reconciliation mode](https://docs.stripe.com/api/customers/object.md#customer_object-balance_settings-reconciliation_mode) on the customer to `merchant_default`.
++To reset a customer’s reconciliation mode to your account default, remove the override in the Dashboard, or set the customer’s [reconciliation mode](https://docs.stripe.com/api/customers/update.md#update_customer-cash_balance-settings-reconciliation_mode) to `merchant_default` through the API.
+ 
+ ## Manual cash balance reconciliation 
+ 
+@@ -95,16 +95,18 @@
+ 
+ In both cases, selecting the **Fund from cash balance** button prompts you to confirm the payment. This button doesn’t appear on either page if the customer doesn’t have any funds available on their cash balance.
+ 
+-To apply funds to an invoice, go to the **Invoice** page, click the **Charge customer** button, and then select **Cash Balance** as the payment method.
+-
+-You can partially or fully fund an invoice using the Dashboard. This option allows you to pay a portion of the invoice, if the customer doesn’t have sufficient funds on their cash balance to fully pay the invoice.
++To apply funds to an invoice, select it on the [Invoices page](https://dashboard.stripe.com/invoices) in the Dashboard. On the invoice details page, click **Charge customer**, then select **Cash Balance** as the payment method.
++
++**Cash Balance** appears as a payment method only if the invoice accepts bank transfers and the customer has a cash balance in the invoice’s currency.
++
++For invoices that aren’t Connect invoices, you can partially or fully fund an invoice using the Dashboard. This option allows you to pay a portion of the invoice, if the customer doesn’t have sufficient funds on their cash balance to fully pay the invoice.
+ 
+ #### API
+ 
+ To apply funds using the API:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_intents/{{PAYMENTINTENT_ID}}/apply_customer_balance \
++curl https://api.stripe.com/v1/payment_intents/{{PAYMENT_INTENT_ID}}/apply_customer_balance \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=1500 \
+   -d currency=usd
+@@ -178,18 +180,20 @@
+ 
+     # Attempt to fund every fundable PaymentIntent. Each time we fund a PaymentIntent,
+     # we re-check the cash balance to make sure funds remain for the next one.
+-    cash_balance = client.v1.customers.retrieve_cash_balance(customer_id)
++    cash_balance = client.v1.customers.cash_balance.retrieve(customer_id)
+     fundable_intents.each do |payment_intent|
+       if cash_balance['available'][currency] == 0
+         break
+       end
+       client.v1.payment_intents.apply_customer_balance(payment_intent['id'])
+-      cash_balance = client.v1.customers.retrieve_cash_balance(customer_id)
++      cash_balance = client.v1.customers.cash_balance.retrieve(customer_id)
+     end
+   end
+ end
+ ```
+ 
++If a bank transfer arrives in the wrong customer’s cash balance, you can [request access to move the funds to the correct customer](https://docs.stripe.com/payments/customer-balance/move-balance.md) in the Dashboard.
++
+ ## Unreconciled cash balance funds 
+ 
+ Sometimes funds in the customer balance remain unreconciled—for example, when a customer sends too much money and you haven’t created any more PaymentIntents or Invoices for that customer.
+@@ -209,6 +213,6 @@
+ 
+ ## Credit balance 
+ 
+-*Credit balance* is handled differently from cash balance. Customer credit balance is an *Invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice)-only feature which represents liability between you and the customer. When an invoice is finalized, the customer’s credit balance is applied to the invoice, decreasing the amount due.
+-
+-For more information on credit balances, see [Customer Credit Balance](https://docs.stripe.com/invoicing/customer/balance.md).
++Customer credit balance and customer invoice balance are names for the same invoice-adjustment ledger. Credits in this ledger offset invoices rather than fund payments. This balance is separate from the cash balance used by the `customer_balance` payment method and from billing credit grants used for eligible usage-based charges.
++
++Compare [credit and balance types](https://docs.stripe.com/billing/customer/balance.md#choose-how-to-credit-a-customer) before choosing where to return value to a customer.

@@ -1,0 +1,41 @@
+--- wiki/sources/source-stripe-billing-subscriptions-usage-based-legacy.md
++++ wiki/sources/source-stripe-billing-subscriptions-usage-based-legacy.md
+@@ -2,9 +2,11 @@
+ title: "Stripe — Legacy Usage Records"
+ type: source
+ date_ingested: 2026-12-01
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/usage-based-legacy"
+ raw_files:
++  - "stripe-changelog-basil-2025-03-31-deprecate-legacy-usage-based-billing-2026-11-07.md"
+   - "stripe-billing-subscriptions-usage-based-legacy-2026-11-07.md"
+ tags: [stripe, billing, subscriptions, usage-based, usage-records]
+ ---
+@@ -16,6 +18,20 @@
+ - [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide]] — Separate November migration guide from Usage Records to Billing Meters.
+ 
+ - [[source-stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade]] — Separate November SDK upgrade guide with dated version boundaries.
++
++### March 2025 Basil legacy usage billing retirement
++
++The March 31 release pins `Stripe-Version: 2025-03-31.basil`. It defines a legacy usage-based Price as `usage_type=metered` without a specified Meter and says creating one returns an error. The changelog gives no exact error code or treatment of already attached legacy Prices. The release prose bars attaching existing legacy Prices to Quotes, upcoming invoices and Subscriptions. The breaking-change list names Subscriptions, Subscription Schedules and Quotes (raw lines 9–20, 159–166).
++
++| Removed REST surface | Listed scope |
++| --- | --- |
++| Usage Records | `UsageRecord` and `UsageRecordSummary` resources, their Create and List respectively, and `SubscriptionItem.usage_record_summaries`. |
++| `aggregate_usage` | Plan Create and object, and the `recurring` object for Price Create and Price object. |
++| `billing_thresholds` | Invoice Create Preview under `schedule_details.phases[]`, its `items[]` and `subscription_details.items[]`; Subscription Create and Update at the top level and in `items[]`, plus the Subscription object; rows labeled Subscription Item Create and Update, plus the Subscription Item object; Subscription Schedule Create, Update and object under `default_settings`, `phases[]` and `phases[].items[]`. The two Subscription Item operation labels link to parent Subscription Create and Update `items` anchors. |
++
++The REST change table records the removals above (raw lines 32–47). The release separately lists SDK binding changes and matching upgrade versions (raw lines 49–155, 170–243). To keep using the legacy UsageRecords API after upgrading an SDK, Stripe documents calling it through `RawRequest` with a pinned pre-Basil API version (raw lines 24–28). The Meter path is covered by [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide#Prepare the Meter and report in parallel|Prepare the Meter and report in parallel]]. See [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]] and [[source-stripe-usage-based-billing-thresholds-setup#Key Details|billing threshold guidance]] for their separately scoped information.
++
++- [[source-stripe-usage-based-billing-thresholds-setup#May 2025 Basil billing thresholds restoration]] — May Basil restoration of billing_thresholds, with legacy Usage Records and aggregate_usage still outside the newer endpoint scope.
+ 
+ ## Report and aggregate metered usage
+ 
+@@ -57,4 +73,5 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-03-31-deprecate-legacy-usage-based-billing-2026-11-07|March 31, 2025 Basil legacy usage-based billing changelog]]
+ - [[raw/stripe-billing-subscriptions-usage-based-legacy-2026-11-07|Stripe guide captured November 7, 2026]]

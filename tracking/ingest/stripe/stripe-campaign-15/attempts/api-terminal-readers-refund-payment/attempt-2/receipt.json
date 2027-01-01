@@ -1,0 +1,73 @@
+{
+  "job_id": "api-terminal-readers-refund-payment",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/terminal/readers/refund_payment",
+  "raw_path": "raw/stripe-api-terminal-readers-refund-payment-2026-11-07.md",
+  "raw_sha256": "433d5c560a3d28f854efe05286508a2d31030a2f4831263bcc502b16d43984d5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Initiates an in-person refund on a Reader.",
+      "location": "raw/stripe-api-terminal-readers-refund-payment-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"in_progress\"",
+      "location": "raw/stripe-api-terminal-readers-refund-payment-2026-11-07.md:38"
+    },
+    {
+      "text": "A positive integer in **cents** representing how much of this charge to refund.",
+      "location": "raw/stripe-api-terminal-readers-refund-payment-2026-11-07.md:61"
+    },
+    {
+      "text": "An application fee can be refunded only by the application that created the charge.",
+      "location": "raw/stripe-api-terminal-readers-refund-payment-2026-11-07.md:73"
+    },
+    {
+      "text": "A transfer can be reversed only by the application that created the charge.",
+      "location": "raw/stripe-api-terminal-readers-refund-payment-2026-11-07.md:79"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Terminal refunds source and concept at lines 180 and 1313",
+      "finding": "Routes Terminal cancellation and refunds by integration and network."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-refunds.md",
+      "scope": "Refunds (post-capture), lines 27–38",
+      "finding": "Separates ordinary online refunds from the server-driven reader refund documented by the regional guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal-refunds.md",
+      "scope": "Performing Refunds and SDK boundaries, lines 31–66",
+      "finding": "Provides the original-card and matching-currency Interac guide route and separately discusses SDK and refund amount scopes."
+    }
+  ],
+  "findings": [
+    "This endpoint initiates an in-person Reader refund, references the Interac guide, and returns an updated Reader. An illustrative action is in_progress.",
+    "The positive optional amount is documented in cents for this endpoint. Charge and PaymentIntent fields are listed separately.",
+    "Application fee refunds and transfer reversals are proportional where applicable and may only be performed by the application that created the charge."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The distinction between initiation and final refund, the reader-specific amount term, and creating-application restrictions add material refund integration guidance.",
+  "proposed_routing": "Add a dated server-driven Reader Refund Payment API subsection to source-stripe-terminal-refunds and link from stripe-terminal-refunds#Performing Refunds (Post-Capture).",
+  "uncertainties": [
+    "The non-live request supplies only a PaymentIntent ID, but response shows amount 1000 against setup PaymentIntent amount 2000. It gives no omission default or completion outcome.",
+    "The linked refund_payment_config detail is outside this capture; Interac original-card and regional requirements belong to the separately scoped guide."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/readers/refund_payment initiates an in-person refund on a Reader and points to the Interac guide. The POST fixture uses `Stripe-Version: 2026-10-28.endive` (raw line 21) and returns an updated Reader with a non-live `refund_payment` action still `in_progress` (raw lines 5-23, raw lines 25-53, raw lines 81-83). The Reader ID is required. `charge` and `payment_intent` are separately listed optional identifiers. Optional `amount` is a positive integer in cents. The creating application alone can refund the application fee or reverse the transfer, with proportional behavior for partial refunds (raw lines 55-79). Optional `refund_payment_config` carries configuration overrides such as customer cancellation settings (raw lines 75-76). The request omits amount but the response fixture shows 1000; neither the omission default nor a completed refund is established (raw lines 13-23, raw lines 31-46).",
+    "Q2": "https://docs.stripe.com/api/terminal/readers/refund_payment should receive `source_required` under the existing Terminal Refunds source/concept route. The wiki already separates online refunds and Interac card re-presentment. The dated API adds updated Reader rather than Refund response shape, an in-progress action, the cents wording for this specific endpoint, and the creating-application restrictions (raw lines 28-40, raw lines 60-79, raw lines 81-83). Preserve the separation from online Refunds API and SDK examples. The Interac and nested refund-config links are routes beyond their captured descriptions (raw line 7, raw lines 75-76)."
+  }
+}

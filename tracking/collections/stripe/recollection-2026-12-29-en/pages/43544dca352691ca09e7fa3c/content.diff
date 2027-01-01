@@ -1,0 +1,87 @@
+--- raw/stripe-connect-saas-tasks-service-fee-2026-11-07.md
++++ raw/stripe-connect-saas-tasks-service-fee-2026-12-29.md
+@@ -52,7 +52,7 @@
+   -H "Stripe-Version: 2025-04-30.preview" \
+   -d "allowed_payment_method_types[]=stripe_balance" \
+   -d confirm=true \
+-  -d customer_account=acct_xxxxxxxxxxxxxx \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d usage=off_session \
+   -d "payment_method_data[type]=stripe_balance"
+ ```
+@@ -61,11 +61,11 @@
+ 
+ ```json
+ {
+-  "id": "seti_123",
++  "id": "{{SETUP_INTENT_ID}}",
+   "object": "setup_intent",
+-  "customer": "cus_xxxxxxxxxxxxxx",
+-  "customer_account": "acct_xxxxxxxxxxxxxx",
+-  "payment_method": "pm_xxxxxxxxxxxxxx",
++  "customer": "{{CUSTOMER_ID}}",
++  "customer_account": "{{CUSTOMER_ACCOUNT_ID}}",
++  "payment_method": "{{PAYMENT_METHOD_ID}}",
+   "status": "succeeded"
+ }
+ ```
+@@ -78,9 +78,9 @@
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2025-04-30.preview" \
+-  -d customer_account=acct_xxxxxxxxxxxxxx \
+-  -d default_payment_method=pm_xxxxxxxxxxxxxx \
+-  -d "items[0][price]=price_xxxxxxxxxxxxxx" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "default_payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
+   -d "items[0][quantity]=1" \
+   -d "payment_settings[payment_method_types][0]=stripe_balance"
+ ```
+@@ -105,12 +105,12 @@
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2025-04-30.preview" \
+-  -d "line_items[0][price]=price_xxxxxxxxxxxxxx" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d mode=subscription \
+   -d ui_mode=embedded_page \
+   --data-urlencode "return_url=https://example.com/checkout/return?session_id={CHECKOUT_SESSION_ID}" \
+-  -d customer_account=acct_xxxxxxxxxxxxxxxx
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}"
+ ```
+ 
+ > You’re responsible for creating and hosting the page that Stripe returns the connected account owner to after payment. They return to that page regardless of whether the payment succeeds.
+@@ -125,7 +125,7 @@
+ 
+ 1. Load Stripe.js
+ 
+-Use *Stripe.js* (Use Stripe.js’ APIs to tokenize customer information, collect sensitive card data, and accept payments with browser payment APIs) to remain *PCI compliant* (Any party involved in processing, transmitting, or storing credit card data must comply with the rules specified in the Payment Card Industry (PCI) Data Security Standards. PCI compliance is a shared responsibility and applies to both Stripe and your business) by ensuring that payment details are sent directly to Stripe without hitting your server. Always load Stripe.js from `js.stripe.com` to remain compliant. Don’t include the script in a bundle or host it yourself.
++Use *Stripe.js* (A library you can use to tokenize customer information, collect sensitive card data, and accept payments in a browser) to remain *PCI compliant* (Any party involved in processing, transmitting, or storing credit card data must comply with the rules specified in the Payment Card Industry (PCI) Data Security Standards. PCI compliance is a shared responsibility and applies to both Stripe and your business) by ensuring that payment details are sent directly to Stripe without hitting your server. Always load Stripe.js from `js.stripe.com` to remain compliant. Don’t include the script in a bundle or host it yourself.
+ 
+ 1. Define the payment form
+ 
+@@ -283,7 +283,7 @@
+ 
+ ```javascript
+ // Add an endpoint to fetch the Checkout Session status
+-app.get('/session_status', async (req, res) => {
++app.get('/session-status', async (req, res) => {
+   const session = await stripe.checkout.sessions.retrieve(req.query.session_id);
+   const customer = await stripe.customers.retrieve(session.customer);
+ 
+@@ -326,9 +326,10 @@
+ 
+ Set up [webhooks](https://docs.stripe.com/webhooks.md) and [event destinations](https://docs.stripe.com/billing/subscriptions/webhooks.md#events) to receive notifications about subscription payments. Identify payment failures by listening for the `invoice.payment_failed` event. When a payment fails:
+ 
+-- The PaymentIntent status changes to `requires_action`.
+-- The Subscription status remains `incomplete` for the current invoice.
+-- The Subscription continues to generate invoices, which remain in `draft` status.
++- The PaymentIntent status changes to `requires_payment_method`.
++- If the failed invoice is the subscription’s first invoice, the Subscription status remains `incomplete`. If the invoice isn’t paid within 23 hours, the subscription becomes `incomplete_expired` and the invoice becomes `void`.
++- If the failed invoice is a renewal invoice, the invoice remains `open`. While Stripe retries the payment, the Subscription status is `past_due`.
++- If retries aren’t enabled or all retries fail, your [failed payment settings](https://dashboard.stripe.com/settings/billing/automatic#manage-failed-payments) determine whether the subscription remains `past_due`, becomes `unpaid`, or becomes `canceled`. An `unpaid` subscription continues to generate invoices each billing period, which remain in `draft` status. To learn more, see [How subscriptions work](https://docs.stripe.com/billing/subscriptions/overview.md#unpaid-subscriptions).
+ 
+ #### Automatic retries
+ 

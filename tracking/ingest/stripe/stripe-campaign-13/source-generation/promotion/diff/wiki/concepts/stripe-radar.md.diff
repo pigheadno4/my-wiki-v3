@@ -1,0 +1,42 @@
+--- wiki/concepts/stripe-radar.md
++++ wiki/concepts/stripe-radar.md
+@@ -54,6 +54,8 @@
+ **Custom list types**. Both lists guides describe ten entries. Each list can hold up to 50,000 items. Default fingerprint allowlist entries last at most 30 days. Custom payment-method fingerprint lists can have longer or indefinite expiration when used in custom rules. See [[source-stripe-radar-lists]] for the dated API enum and expiration scope.
+ 
+ **Fraud report auto-populates block lists**: card fingerprint(s) + email from `receipt_email`/Customer.email/description fields. See [[source-stripe-radar-lists]].
++
++- The [[source-stripe-radar-lists#Delete a Radar value list API|2026-11-07 Value List Delete reference]] requires a list that no rule references. Deleting it also deletes its items.
+ 
+ ## Risk Insights
+ 
+@@ -131,6 +133,8 @@
+ > [!warning] Contradiction in payout documentation
+ > The November Connect Reject API reference describes a payout action parameter, gives an example with payouts enabled, and describes both enablement flags as false in Returns. See [[source-stripe-api-account-reject]] for their separate qualifications.
+ 
++- [[source-stripe-api-reserves]] — Separate Reserves API overview for covered platform operations.
++
+ ## Fraud Insights
+ 
+ The May 2026 Insights guide names Radar for Fraud Teams for Dashboard access. November names Radar Plus. The separate November plan table lists agentic insights for Plus and Pro and transaction fraud alerts for all four listed plans. The dated material leaves plan equivalence and account entitlements unresolved.
+@@ -142,6 +146,8 @@
+ ## Fraud Alerts
+ 
+ Stripe auto-detects unusual patterns (e.g. risk score distribution shift) → email + Dashboard bell → alert investigation page with risk trend charts, elevated-risk payment list, and volume impact. Fraud Teams users also get Smart Refunds recommendations and targeted rule suggestions. Best practice: act quickly, look for common patterns (IP/billing address/card BIN). See [[source-stripe-radar-fraud-alerts]].
++
++- [[source-stripe-api-radar-early-fraud-warnings-list]] — Early Fraud Warning API list. Keep it separate from the Radar fraud alert feature.
+ 
+ ## Analytics Center
+ 
+@@ -190,7 +196,11 @@
+ - `multi_accounting`: same actor registering multiple accounts (on `registration` events)
+ - `account_sharing`: same account used from multiple locations simultaneously (on `login` events)
+ 
+-Score 0–100, same `risk_level` bands as payment (`highest`/`elevated`/`normal`). Requires Radar Session as prerequisite. Report outcomes (`registration_success|failed`, `login_success|failed`) to improve model. **Must reuse same Customer ID at payment time** to connect lifecycle signals. Preview API (`Stripe-Version: 2026-03-04.preview`). See [[source-stripe-radar-customer-evaluation]].
++The May 2026 guide illustrates `2026-03-04.preview`. The [[source-stripe-radar-customer-evaluation#November 2026 Create Customer Evaluation API|November Create reference]] uses `2026-10-28.endive` in its registration and login examples and documents a required `evaluation_context` array. The November examples do not establish account eligibility or general availability. The May guide describes qualitative score bands. Both November fixtures give a numerical score alongside `risk_level: null`, leaving the conditions for a populated level unspecified.
++
++The May guide presents a 0–100 score and the `highest`, `elevated`, and `normal` bands. Its workflow creates a Radar Session before evaluation, reports registration or login success or failure, and reuses the same Customer ID at payment time to connect the signals (May raw lines 21–39 and 80–112). See [[source-stripe-radar-customer-evaluation]].
++
++- The [[source-stripe-radar-customer-evaluation#November 2026 Report a Customer Evaluation event API|November Report reference]] distinguishes optional evaluation outcome `status` (`allowed`, `restricted`, `blocked`) from optional event `type`.
+ 
+ ## Radar for Issuing
+ 

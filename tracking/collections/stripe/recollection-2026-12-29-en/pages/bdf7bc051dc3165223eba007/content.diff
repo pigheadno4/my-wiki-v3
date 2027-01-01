@@ -1,0 +1,101 @@
+--- raw/stripe-tax-payment-intent-tax-ids-2026-11-07.md
++++ raw/stripe-tax-payment-intent-tax-ids-2026-12-29.md
+@@ -16,9 +16,51 @@
+ 
+ If you don’t use `CustomerSession`, the Tax ID Element still works but without save and redisplay functionality. You can use [getValue](https://docs.stripe.com/js/elements_object/get_value_tax_id_element) to read the tax ID values from the element and handle them manually.
+ 
++#### Accounts v2
++
++Create or retrieve a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md):
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/accounts \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "contact_email": "customer@example.com",
++    "identity": {
++        "individual": {
++            "given_name": "Jenny",
++            "surname": "Rosen"
++        }
++    },
++    "configuration": {
++        "customer": {
++            "capabilities": {
++                "automatic_indirect_tax": {
++                    "requested": true
++                }
++            }
++        }
++    }
++  }'
++```
++
++Create a `CustomerSession` with the Tax ID Element component enabled:
++
++```curl
++curl https://api.stripe.com/v1/customer_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "components[tax_id_element][enabled]=true" \
++  -d "components[tax_id_element][features][tax_id_redisplay]=enabled" \
++  -d "components[tax_id_element][features][tax_id_save]=enabled"
++```
++
++The `CustomerSession` returns a `client_secret` that you’ll pass to the client side.
++
+ #### Customer v1
+ 
+-Create or retrieve a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments):
++Create or retrieve a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments):
+ 
+ ```curl
+ curl https://api.stripe.com/v1/customers \
+@@ -32,7 +74,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/customer_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "components[tax_id_element][enabled]=true" \
+   -d "components[tax_id_element][features][tax_id_redisplay]=enabled" \
+@@ -45,6 +87,18 @@
+ 
+ Create a [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) or [SetupIntent](https://docs.stripe.com/api/setup_intents.md) on your server. When using `CustomerSession`, include the customer reference parameter to enable tax ID save and redisplay functionality:
+ 
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=1099 \
++  -d currency=usd \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}"
++```
++
++> You don’t need to include any tax-ID-specific parameters when creating the Payment Intent or Setup Intent. The Tax ID Element automatically handles tax ID collection and saves it to the `Account` when using a Customer Session with the appropriate permissions.
++
+ #### Customer v1
+ 
+ ```curl
+@@ -55,7 +109,7 @@
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+ 
+-> You don’t need to include any tax-ID-specific parameters when creating the Payment Intent or Setup Intent. The Tax ID Element automatically handles tax ID collection and saves it to the *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) when using a Customer Session with the appropriate permissions.
++> You don’t need to include any tax-ID-specific parameters when creating the Payment Intent or Setup Intent. The Tax ID Element automatically handles tax ID collection and saves it to the *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) when using a Customer Session with the appropriate permissions.
+ 
+ ### Initialize Elements
+ 
+@@ -294,7 +348,7 @@
+ | UA | ua_vat | Ukrainian VAT | 123456789 | Yes |
+ | UG | ug_tin | Uganda Tax Identification Number | 1014751879 | Yes |
+ | UY | uy_ruc | Uruguayan RUC number | 123456789012 | Yes |
+-| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | No |
++| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |
+ | UZ | uz_vat | Uzbekistan VAT Number | 123456789012 | Yes |
+ | VN | vn_tin | Vietnamese tax ID number | 1234567890 | No |
+ | ZA | za_vat | South African VAT number | 4123456789 | Yes |

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4142",
+    "stage": "source",
+    "raw_sha256": "d50a897334c99c55e8c6b36ecbbede3a1a2d5b5aa3d721f83e26f3c7a57865eb",
+    "result_sha256": "a17322ed19077df8099fc11b42cab51f63d0860123dcc57298c7b9370da64182",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4142",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-pix-automatico.md",
+    "canonical_url": "https://docs.stripe.com/payments/pix/pix-automatico",
+    "raw_path": "raw/stripe-payments-pix-pix-automatico-2026-12-29.md",
+    "raw_sha256": "d50a897334c99c55e8c6b36ecbbede3a1a2d5b5aa3d721f83e26f3c7a57865eb",
+    "concept": "stripe-real-time-payments",
+    "source_baseline": "6949a0c5cac56a645b1b8238ae1a2f2e271d8299ca26d9bf89615aa44b81755f",
+    "concept_baseline": "08ee303e4ec5156ead342541c53575fec4fa67e07fb31d8e939328140d903c59"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4142",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Pix Automático\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.stripe.com/payments/pix/pix-automatico\"\noriginal_format: webpage\nraw_files:\n  - \"stripe-payments-pix-pix-automatico-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-pix-recurring-payments-support-2026-11-07.md\"\n  - \"stripe-payments-pix-pix-automatico-2026-11-07.md\"\n  - \"stripe-pix-automatico-2025.md\"\ntags: [stripe, real-time-payments, pix, brazil, brl, pix-automatico, recurring, mandates, pre-debit, iof]\n---\n\n## December 29, 2026 · Pix Automático\n\nStripe’s Pix Automático lets customers authorize recurring charges in their banking app. IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil.\n\n- Customers authorize an amount and permitted billing frequency. The mandate defaults to a maximum of 400 BRL and a monthly schedule. A daily schedule causes all payments to fail. The customer pays applicable IOF by default, or the business can absorb it.\n- After the merchant confirms a recurring `PaymentIntent`, Stripe triggers the bank’s pre-debit notice and waits 3 days before attempting capture. Retryable capture failures receive one retry daily for the next 3 days by default. For payments never scheduled, Stripe Billing can retry once after 1 day if enabled through Stripe Support.\n\nOn 2026-11-07, line 54 said IOF applied to each recurring transaction without specifying the parties’ locations. On 2026-12-29, line 54 explicitly limits that statement to Brazilian customers paying businesses outside Brazil. Both captures retain the same mandate authorization, notice timing, defaults and retry rules at lines 13–25, 29–43 and 64–80.\n\nEvidence — [[raw/stripe-payments-pix-pix-automatico-2026-12-29|Pix Automático, December 29]] · 2026-12-29, Handle Brazilian consumer tax (IOF), lines 52–54. See also Pre-debit notifications, lines 37–43, Pix Automático customization, lines 64–74, and Retries, lines 76–80.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nPix Automático is [[stripe]]'s mandate-based method for collecting recurring Pix payments from customers in Brazil. The May 6 and November 7, 2026 captures document the same bank-app authorization, pre-debit notice and capture process. Merchant domicile and IOF eligibility come from the separate [[source-stripe-pix|Pix overview]].\n\n## Mandate authorization and recurring charges\n\n- The customer authorizes the payment amount and permitted billing cycle in their banking app. The initial flow takes the first charge when applicable. A subscription with a free trial creates the mandate without a charge. The Pix overview identifies a SetupIntent for setup alone and a PaymentIntent for an initial charge with mandate creation.\n- For a later charge, the merchant confirms the recurring PaymentIntent. Stripe triggers the pre-debit notification process. The customer's bank generates and sends the notice with the exact amount and an option to cancel. Stripe waits three days before attempting automatic capture. No further merchant action is required for this sequence.\n- The PaymentIntent is `processing` during the wait and retries. Confirmation typically comes three days after the notice and may take up to seven days with retries. The November diagram illustrates a September 1 initial payment, October 1 notice on the next monthly cycle, and October 4 debit.\n- If the scheduled capture fails for a retryable reason such as insufficient funds or network failure, Stripe retries once daily for the next three days by default. Separately, Stripe Billing can retry once after one day if the payment was never scheduled, for example after a partner error. Contact Stripe Support to enable that Billing behavior.\n- The guide describes an eventual successful or failed outcome. The November [PaymentIntent API object](https://docs.stripe.com/api/payment_intents/object#payment_intent_object-status) includes `succeeded` in its status enum. The guide uses “failed” as outcome wording and leaves the exact API failure state and webhook mapping unspecified.\n\n## Mandate options\n\nConfigure `payment_method_options.pix.mandate_options`. Both full guide captures document these defaults.\n\n| Field | Meaning | Default |\n| --- | --- | --- |\n| `reference` | Subscription name displayed in the customer's banking app at enrollment | Business display name |\n| `amount` | Amount that bounds the charge under a maximum mandate or specifies the charge under a fixed mandate | 400 BRL |\n| `amount_type` | `maximum` authorizes up to the amount and `fixed` authorizes the exact amount | `maximum` |\n| `amount_includes_iof` | Controls whether the customer pays applicable IOF or the business absorbs it | `never` (customer pays when applicable) |\n| `payment_schedule` | Permitted billing frequency. Later charges must follow the mandate's terms. | `monthly` |\n| `end_date` | Mandate expiry | No expiry if omitted |\n| `start_date` | Mandate start in YYYY-MM-DD, at least three days in the future | Current date plus three days |\n\nThe billing cycle defines permitted frequency. A daily `payment_schedule` causes all payments to fail. Factor potential price changes, conversion fees and customer-paid Stripe Tax into a maximum mandate amount where applicable.\n\n### April 2026 Dahlia Pix recurring payments\n\nThe April 22, 2026 Dahlia changelog adds Pix recurring billing for customers in Brazil. The prose describes configuring mandate terms on PaymentIntent, SetupIntent, or Checkout Session creation. It names `amount`, `amount_type` (fixed or maximum), `currency`, `payment_schedule`, customer-visible `reference`, and mandate validity through `start_date` and `end_date`. The prose also points to top-level `setup_future_usage=off_session` on PaymentIntent Create, and says SetupIntent supports QR authentication.\n\n| REST change | Surfaces |\n| --- | --- |\n| Adds `mandate_options` and expands `setup_future_usage` from literal `none` to `none` or `off_session` | `payment_method_options.pix` on Checkout Session Create and object, and PaymentIntent Create, Update, Confirm, and object. This row concerns the method-specific future-use field. |\n| Adds `pix` options and type selection | `payment_settings.payment_method_options.pix` and the `payment_settings.payment_method_types` enum on Invoice and Subscription Create, Update, and objects. |\n| Adds `pix` options and details | `payment_method_options.pix` on SetupIntent Create, Update, Confirm, and object, and `payment_method_details.pix` on Mandate and SetupAttempt objects. |\n| Adds QR action and mandate readback | `SetupIntent.next_action.pix_display_qr_code`, `Mandate.multi_use.amount` and `.currency`, and `payment_method_details.pix.mandate` on Charge, PaymentAttemptRecord, and PaymentRecord. |\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. The release leaves mandate defaults, field precedence, account eligibility, and bank authorization outcomes unspecified. See [[source-stripe-pix#Pix Automático|Pix overview]], [[source-stripe-pix-save-payment-details#May setup and payment paths|the May setup paths]], [[source-stripe-pix-accept-payment#July 2025 Basil Pix Checkout future-use restriction|the earlier Basil restriction]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Merchant scope and IOF\n\nThe separate [[source-stripe-pix|Pix overview]] says Stripe accounts in Brazil can accept one-time Pix in BRL and that businesses outside Brazil can accept eligible recurring Pix Automático payments from customers in Brazil. Pix Automático is unavailable to businesses domiciled in Brazil. The standalone guide points to the same IOF handling as one-time Pix. The Pix overview scopes IOF to foreign-exchange transactions when Brazilian customers pay international businesses and records a 3.5% rate in the November capture, subject to change. Apply that scope to each qualifying recurring transaction.\n\nThe separate [2026-04-22.dahlia changelog entry](https://docs.stripe.com/changelog/dahlia/2026-04-22/pix-recurring-payments-support) covers versioned Pix mandate options on PaymentIntents, SetupIntents and Checkout Sessions for recurring payments from customers in Brazil.\n\n## Related\n\n- [[source-stripe-pix-save-payment-details]] — mandate setup and saved payment details.\n- [[source-stripe-subscriptions-pix]] — Pix subscription integration.\n- [[source-stripe-pix-accept-payment]] — one-time Pix acceptance.\n- [[stripe-real-time-payments]] — Pix and other real-time payment methods.\n\n## Raw Sources\n\n- [[raw/stripe-payments-pix-pix-automatico-2026-12-29|December 29, 2026 · Pix Automático]]\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-pix-recurring-payments-support-2026-11-07|April 2026 Dahlia Pix recurring payments changelog]]\n- [[raw/stripe-payments-pix-pix-automatico-2026-11-07]] — full Pix Automático guide captured 2026-11-07 (86 lines).\n- [[raw/stripe-pix-automatico-2025]] — historical full guide captured 2026-05-06 (79 lines).\n",
+    "quotes": [
+      {
+        "text": "Confirmation for a recurring payment typically happens 3 days after the pre-debit notification is sent, but it can take up to 7 days with retries.",
+        "location": "L43"
+      },
+      {
+        "text": "IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil.",
+        "location": "L54"
+      },
+      {
+        "text": "If you select a daily billing schedule, all payments fail.",
+        "location": "L72"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4142-route",
+          "target_path": "wiki/concepts/stripe-real-time-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-pix-automatico#December 29, 2026 · Pix Automático|Pix Automático]] — Stripe Pix Automático guide covering recurring mandates, pre-debit notices, retries and IOF when Brazilian customers pay businesses outside Brazil (2026-12-29).",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-pix-pix-automatico-2026-12-29.md",
+    "raw_sha256": "d50a897334c99c55e8c6b36ecbbede3a1a2d5b5aa3d721f83e26f3c7a57865eb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4142",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both complete captures support the chapter and standalone answers. Line 54 adds the geographic qualification for IOF without establishing a change in tax treatment. Mandate defaults, authorization, notice timing, daily schedule failure and distinct retry conditions remain unchanged. All three quotes match their current locators. The reciprocal route identifies the correct recurring payment guide and dated heading. The supplied provenance matches the trusted order, and local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4142-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:30:39+00:00",
+    "job": "S4142",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "230604ce7eaeda6f3465346f4df0d8af819e55addc423605bd5c09c435db57ec",
+    "deadline": 165,
+    "bytes": 42886,
+    "thread_sha256": "968e514223eaceda67724e25cb36e3b1735b4d5715e5a85eca6ef00dc29d3e91",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18420,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:30:54+00:00",
+    "elapsed": 15.88766716583632,
+    "answer": "ca0da94985dc80a706e4d8883ad934e87916029494c5c602cf15ab2270462ac2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:30:39+00:00",
+    "job": "S4142",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "230604ce7eaeda6f3465346f4df0d8af819e55addc423605bd5c09c435db57ec",
+    "deadline": 165,
+    "bytes": 42886,
+    "thread_sha256": "968e514223eaceda67724e25cb36e3b1735b4d5715e5a85eca6ef00dc29d3e91",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18420,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:30:54+00:00",
+    "elapsed": 15.88766716583632,
+    "answer": "ca0da94985dc80a706e4d8883ad934e87916029494c5c602cf15ab2270462ac2"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 43,
+        "text": "Confirmation for a recurring payment typically happens 3 days after the pre-debit notification is sent, but it can take up to 7 days with retries."
+      },
+      {
+        "line": 54,
+        "text": "IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil."
+      },
+      {
+        "line": 72,
+        "text": "If you select a daily billing schedule, all payments fail."
+      }
+    ],
+    "summary": "Stripe’s Pix Automático lets customers authorize recurring charges in their banking app. IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil.",
+    "details": "- Customers authorize an amount and permitted billing frequency. The mandate defaults to a maximum of 400 BRL and a monthly schedule. A daily schedule causes all payments to fail. The customer pays applicable IOF by default, or the business can absorb it.\n- After the merchant confirms a recurring `PaymentIntent`, Stripe triggers the bank’s pre-debit notice and waits 3 days before attempting capture. Retryable capture failures receive one retry daily for the next 3 days by default. For payments never scheduled, Stripe Billing can retry once after 1 day if enabled through Stripe Support.",
+    "change": "On 2026-11-07, line 54 said IOF applied to each recurring transaction without specifying the parties’ locations. On 2026-12-29, line 54 explicitly limits that statement to Brazilian customers paying businesses outside Brazil. Both captures retain the same mandate authorization, notice timing, defaults and retry rules at lines 13–25, 29–43 and 64–80.",
+    "locator": "2026-12-29, Handle Brazilian consumer tax (IOF), lines 52–54. See also Pre-debit notifications, lines 37–43, Pix Automático customization, lines 64–74, and Retries, lines 76–80.",
+    "caption": "Stripe Pix Automático guide covering recurring mandates, pre-debit notices, retries and IOF when Brazilian customers pay businesses outside Brazil (2026-12-29).",
+    "definition": "",
+    "answers": [
+      "Use Stripe Pix Automático to collect recurring Pix payments within the amount and billing frequency the customer authorizes in their banking app. Free trials create a mandate without an initial charge (2026-12-29, lines 9–25). The default is a maximum of 400 BRL per billing cycle with a monthly schedule. `fixed` requires the exact amount, and a daily schedule causes all payments to fail. IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil, with the customer paying by default unless the business absorbs it (lines 52–54, 64–74). After the merchant confirms a recurring `PaymentIntent`, the bank sends the exact amount and a cancellation option. Stripe attempts capture after 3 days. Confirmation can take up to 7 days with retries. Stripe retries retryable capture failures once daily for the next 3 days by default. A separate Stripe Billing retry for a payment never scheduled requires enablement through Stripe Support and can run once after 1 day (lines 29–43, 76–80).",
+      "The 2026-11-07 Pix Automático guide said IOF applied to each recurring transaction without a geographic qualification (line 54). The 2026-12-29 guide explicitly identifies Brazilian customers paying businesses outside Brazil (line 54). This clarifies the documented tax scope without establishing a change in tax treatment. Both captures retain bank-app mandate authorization, the 3-day wait before capture, confirmation taking up to 7 days with retries, the 400 BRL maximum and monthly defaults, the daily schedule failure warning and separate retry rules for failed captures and unscheduled payments (2026-11-07 and 2026-12-29, lines 13–25, 29–43, 69–80)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:29:35+00:00",
+    "job": "S4142",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ab0dab9d0c8903f104e71fa6b10679661950d419cc13f99a796734e6e41c0c25",
+    "deadline": 165,
+    "bytes": 36927,
+    "thread_sha256": "8c0e6c06c5529303697c715d23c9698d5ad6f8a2666dae224c74f9dc05dcb04a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16853,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 790,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:30:05+00:00",
+    "elapsed": 30.18346616695635,
+    "answer": "1f32b609b19e200c850604e7bdc46d95263b312f1771cb2841b68f476cc48458"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:29:35+00:00",
+    "job": "S4142",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ab0dab9d0c8903f104e71fa6b10679661950d419cc13f99a796734e6e41c0c25",
+    "deadline": 165,
+    "bytes": 36927,
+    "thread_sha256": "8c0e6c06c5529303697c715d23c9698d5ad6f8a2666dae224c74f9dc05dcb04a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16853,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 790,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:30:05+00:00",
+    "elapsed": 30.18346616695635,
+    "answer": "1f32b609b19e200c850604e7bdc46d95263b312f1771cb2841b68f476cc48458"
+  },
+  "source/approved.json": {
+    "job": "S4142",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4142",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Pix Automático\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.stripe.com/payments/pix/pix-automatico\"\noriginal_format: webpage\nraw_files:\n  - \"stripe-payments-pix-pix-automatico-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-pix-recurring-payments-support-2026-11-07.md\"\n  - \"stripe-payments-pix-pix-automatico-2026-11-07.md\"\n  - \"stripe-pix-automatico-2025.md\"\ntags: [stripe, real-time-payments, pix, brazil, brl, pix-automatico, recurring, mandates, pre-debit, iof]\n---\n\n## December 29, 2026 · Pix Automático\n\nStripe’s Pix Automático lets customers authorize recurring charges in their banking app. IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil.\n\n- Customers authorize an amount and permitted billing frequency. The mandate defaults to a maximum of 400 BRL and a monthly schedule. A daily schedule causes all payments to fail. The customer pays applicable IOF by default, or the business can absorb it.\n- After the merchant confirms a recurring `PaymentIntent`, Stripe triggers the bank’s pre-debit notice and waits 3 days before attempting capture. Retryable capture failures receive one retry daily for the next 3 days by default. For payments never scheduled, Stripe Billing can retry once after 1 day if enabled through Stripe Support.\n\nOn 2026-11-07, line 54 said IOF applied to each recurring transaction without specifying the parties’ locations. On 2026-12-29, line 54 explicitly limits that statement to Brazilian customers paying businesses outside Brazil. Both captures retain the same mandate authorization, notice timing, defaults and retry rules at lines 13–25, 29–43 and 64–80.\n\nEvidence — [[raw/stripe-payments-pix-pix-automatico-2026-12-29|Pix Automático, December 29]] · 2026-12-29, Handle Brazilian consumer tax (IOF), lines 52–54. See also Pre-debit notifications, lines 37–43, Pix Automático customization, lines 64–74, and Retries, lines 76–80.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nPix Automático is [[stripe]]'s mandate-based method for collecting recurring Pix payments from customers in Brazil. The May 6 and November 7, 2026 captures document the same bank-app authorization, pre-debit notice and capture process. Merchant domicile and IOF eligibility come from the separate [[source-stripe-pix|Pix overview]].\n\n## Mandate authorization and recurring charges\n\n- The customer authorizes the payment amount and permitted billing cycle in their banking app. The initial flow takes the first charge when applicable. A subscription with a free trial creates the mandate without a charge. The Pix overview identifies a SetupIntent for setup alone and a PaymentIntent for an initial charge with mandate creation.\n- For a later charge, the merchant confirms the recurring PaymentIntent. Stripe triggers the pre-debit notification process. The customer's bank generates and sends the notice with the exact amount and an option to cancel. Stripe waits three days before attempting automatic capture. No further merchant action is required for this sequence.\n- The PaymentIntent is `processing` during the wait and retries. Confirmation typically comes three days after the notice and may take up to seven days with retries. The November diagram illustrates a September 1 initial payment, October 1 notice on the next monthly cycle, and October 4 debit.\n- If the scheduled capture fails for a retryable reason such as insufficient funds or network failure, Stripe retries once daily for the next three days by default. Separately, Stripe Billing can retry once after one day if the payment was never scheduled, for example after a partner error. Contact Stripe Support to enable that Billing behavior.\n- The guide describes an eventual successful or failed outcome. The November [PaymentIntent API object](https://docs.stripe.com/api/payment_intents/object#payment_intent_object-status) includes `succeeded` in its status enum. The guide uses “failed” as outcome wording and leaves the exact API failure state and webhook mapping unspecified.\n\n## Mandate options\n\nConfigure `payment_method_options.pix.mandate_options`. Both full guide captures document these defaults.\n\n| Field | Meaning | Default |\n| --- | --- | --- |\n| `reference` | Subscription name displayed in the customer's banking app at enrollment | Business display name |\n| `amount` | Amount that bounds the charge under a maximum mandate or specifies the charge under a fixed mandate | 400 BRL |\n| `amount_type` | `maximum` authorizes up to the amount and `fixed` authorizes the exact amount | `maximum` |\n| `amount_includes_iof` | Controls whether the customer pays applicable IOF or the business absorbs it | `never` (customer pays when applicable) |\n| `payment_schedule` | Permitted billing frequency. Later charges must follow the mandate's terms. | `monthly` |\n| `end_date` | Mandate expiry | No expiry if omitted |\n| `start_date` | Mandate start in YYYY-MM-DD, at least three days in the future | Current date plus three days |\n\nThe billing cycle defines permitted frequency. A daily `payment_schedule` causes all payments to fail. Factor potential price changes, conversion fees and customer-paid Stripe Tax into a maximum mandate amount where applicable.\n\n### April 2026 Dahlia Pix recurring payments\n\nThe April 22, 2026 Dahlia changelog adds Pix recurring billing for customers in Brazil. The prose describes configuring mandate terms on PaymentIntent, SetupIntent, or Checkout Session creation. It names `amount`, `amount_type` (fixed or maximum), `currency`, `payment_schedule`, customer-visible `reference`, and mandate validity through `start_date` and `end_date`. The prose also points to top-level `setup_future_usage=off_session` on PaymentIntent Create, and says SetupIntent supports QR authentication.\n\n| REST change | Surfaces |\n| --- | --- |\n| Adds `mandate_options` and expands `setup_future_usage` from literal `none` to `none` or `off_session` | `payment_method_options.pix` on Checkout Session Create and object, and PaymentIntent Create, Update, Confirm, and object. This row concerns the method-specific future-use field. |\n| Adds `pix` options and type selection | `payment_settings.payment_method_options.pix` and the `payment_settings.payment_method_types` enum on Invoice and Subscription Create, Update, and objects. |\n| Adds `pix` options and details | `payment_method_options.pix` on SetupIntent Create, Update, Confirm, and object, and `payment_method_details.pix` on Mandate and SetupAttempt objects. |\n| Adds QR action and mandate readback | `SetupIntent.next_action.pix_display_qr_code`, `Mandate.multi_use.amount` and `.currency`, and `payment_method_details.pix.mandate` on Charge, PaymentAttemptRecord, and PaymentRecord. |\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. The release leaves mandate defaults, field precedence, account eligibility, and bank authorization outcomes unspecified. See [[source-stripe-pix#Pix Automático|Pix overview]], [[source-stripe-pix-save-payment-details#May setup and payment paths|the May setup paths]], [[source-stripe-pix-accept-payment#July 2025 Basil Pix Checkout future-use restriction|the earlier Basil restriction]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Merchant scope and IOF\n\nThe separate [[source-stripe-pix|Pix overview]] says Stripe accounts in Brazil can accept one-time Pix in BRL and that businesses outside Brazil can accept eligible recurring Pix Automático payments from customers in Brazil. Pix Automático is unavailable to businesses domiciled in Brazil. The standalone guide points to the same IOF handling as one-time Pix. The Pix overview scopes IOF to foreign-exchange transactions when Brazilian customers pay international businesses and records a 3.5% rate in the November capture, subject to change. Apply that scope to each qualifying recurring transaction.\n\nThe separate [2026-04-22.dahlia changelog entry](https://docs.stripe.com/changelog/dahlia/2026-04-22/pix-recurring-payments-support) covers versioned Pix mandate options on PaymentIntents, SetupIntents and Checkout Sessions for recurring payments from customers in Brazil.\n\n## Related\n\n- [[source-stripe-pix-save-payment-details]] — mandate setup and saved payment details.\n- [[source-stripe-subscriptions-pix]] — Pix subscription integration.\n- [[source-stripe-pix-accept-payment]] — one-time Pix acceptance.\n- [[stripe-real-time-payments]] — Pix and other real-time payment methods.\n\n## Raw Sources\n\n- [[raw/stripe-payments-pix-pix-automatico-2026-12-29|December 29, 2026 · Pix Automático]]\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-pix-recurring-payments-support-2026-11-07|April 2026 Dahlia Pix recurring payments changelog]]\n- [[raw/stripe-payments-pix-pix-automatico-2026-11-07]] — full Pix Automático guide captured 2026-11-07 (86 lines).\n- [[raw/stripe-pix-automatico-2025]] — historical full guide captured 2026-05-06 (79 lines).\n",
+      "quotes": [
+        {
+          "text": "Confirmation for a recurring payment typically happens 3 days after the pre-debit notification is sent, but it can take up to 7 days with retries.",
+          "location": "L43"
+        },
+        {
+          "text": "IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil.",
+          "location": "L54"
+        },
+        {
+          "text": "If you select a daily billing schedule, all payments fail.",
+          "location": "L72"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4142-route",
+            "target_path": "wiki/concepts/stripe-real-time-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-pix-automatico#December 29, 2026 · Pix Automático|Pix Automático]] — Stripe Pix Automático guide covering recurring mandates, pre-debit notices, retries and IOF when Brazilian customers pay businesses outside Brazil (2026-12-29).",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-pix-pix-automatico-2026-12-29.md",
+      "raw_sha256": "d50a897334c99c55e8c6b36ecbbede3a1a2d5b5aa3d721f83e26f3c7a57865eb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 43,
+          "text": "Confirmation for a recurring payment typically happens 3 days after the pre-debit notification is sent, but it can take up to 7 days with retries."
+        },
+        {
+          "line": 54,
+          "text": "IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil."
+        },
+        {
+          "line": 72,
+          "text": "If you select a daily billing schedule, all payments fail."
+        }
+      ],
+      "summary": "Stripe’s Pix Automático lets customers authorize recurring charges in their banking app. IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil.",
+      "details": "- Customers authorize an amount and permitted billing frequency. The mandate defaults to a maximum of 400 BRL and a monthly schedule. A daily schedule causes all payments to fail. The customer pays applicable IOF by default, or the business can absorb it.\n- After the merchant confirms a recurring `PaymentIntent`, Stripe triggers the bank’s pre-debit notice and waits 3 days before attempting capture. Retryable capture failures receive one retry daily for the next 3 days by default. For payments never scheduled, Stripe Billing can retry once after 1 day if enabled through Stripe Support.",
+      "change": "On 2026-11-07, line 54 said IOF applied to each recurring transaction without specifying the parties’ locations. On 2026-12-29, line 54 explicitly limits that statement to Brazilian customers paying businesses outside Brazil. Both captures retain the same mandate authorization, notice timing, defaults and retry rules at lines 13–25, 29–43 and 64–80.",
+      "locator": "2026-12-29, Handle Brazilian consumer tax (IOF), lines 52–54. See also Pre-debit notifications, lines 37–43, Pix Automático customization, lines 64–74, and Retries, lines 76–80.",
+      "caption": "Stripe Pix Automático guide covering recurring mandates, pre-debit notices, retries and IOF when Brazilian customers pay businesses outside Brazil (2026-12-29).",
+      "definition": "",
+      "answers": [
+        "Use Stripe Pix Automático to collect recurring Pix payments within the amount and billing frequency the customer authorizes in their banking app. Free trials create a mandate without an initial charge (2026-12-29, lines 9–25). The default is a maximum of 400 BRL per billing cycle with a monthly schedule. `fixed` requires the exact amount, and a daily schedule causes all payments to fail. IOF applies to each recurring transaction when Brazilian customers pay businesses outside Brazil, with the customer paying by default unless the business absorbs it (lines 52–54, 64–74). After the merchant confirms a recurring `PaymentIntent`, the bank sends the exact amount and a cancellation option. Stripe attempts capture after 3 days. Confirmation can take up to 7 days with retries. Stripe retries retryable capture failures once daily for the next 3 days by default. A separate Stripe Billing retry for a payment never scheduled requires enablement through Stripe Support and can run once after 1 day (lines 29–43, 76–80).",
+        "The 2026-11-07 Pix Automático guide said IOF applied to each recurring transaction without a geographic qualification (line 54). The 2026-12-29 guide explicitly identifies Brazilian customers paying businesses outside Brazil (line 54). This clarifies the documented tax scope without establishing a change in tax treatment. Both captures retain bank-app mandate authorization, the 3-day wait before capture, confirmation taking up to 7 days with retries, the 400 BRL maximum and monthly defaults, the daily schedule failure warning and separate retry rules for failed captures and unscheduled payments (2026-11-07 and 2026-12-29, lines 13–25, 29–43, 69–80)."
+      ]
+    },
+    "review": {
+      "job_id": "S4142",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both complete captures support the chapter and standalone answers. Line 54 adds the geographic qualification for IOF without establishing a change in tax treatment. Mandate defaults, authorization, notice timing, daily schedule failure and distinct retry conditions remain unchanged. All three quotes match their current locators. The reciprocal route identifies the correct recurring payment guide and dated heading. The supplied provenance matches the trusted order, and local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4142-route"
+      ]
+    },
+    "review_sha256": "ca0da94985dc80a706e4d8883ad934e87916029494c5c602cf15ab2270462ac2",
+    "worker_sha256": "1f32b609b19e200c850604e7bdc46d95263b312f1771cb2841b68f476cc48458",
+    "baseline": "6949a0c5cac56a645b1b8238ae1a2f2e271d8299ca26d9bf89615aa44b81755f"
+  }
+}

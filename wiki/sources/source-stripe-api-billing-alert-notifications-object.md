@@ -2,12 +2,29 @@
 title: "Stripe — The Billing Alert Notification object"
 type: source
 date_ingested: 2026-11-29
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/api/billing/alert/notifications/object"
 raw_files:
+  - "stripe-api-billing-alert-notifications-object-2026-12-29.md"
   - "stripe-api-billing-alert-notifications-object-2026-11-07.md"
 tags: [stripe, billing, usage-based, billing-alerts, alert-notifications, webhooks]
 ---
+
+## December 29, 2026 · The Billing Alert Notification object
+
+Stripe’s `billing.alert_notification` records a notification sent when an alert crosses a threshold or recovers below it. The December example shows `billing_group` in place of `cadence`, while both remain documented nullable attributes.
+
+- `alert` identifies the generating alert and `notification_event` identifies the delivered event. Events API retrieval is time-limited, so Stripe recommends capturing the full event payload at webhook delivery for long-term audits.
+- The `alert_type` enum lists only `usage_threshold`. Descriptions of spend and credit balance fields do not establish availability for those alert types.
+
+The November 7, 2026 example showed `cadence` as null (line 18). The December 29, 2026 example shows `billing_group` as null instead (line 18). Both captures retain the same grouping conditions for both fields (lines 62–66). The example edit documents no field removal or migration.
+
+Evidence — [[raw/stripe-api-billing-alert-notifications-object-2026-12-29|The Billing Alert Notification object, December 29]] · December 29, 2026 lines 9–28 for the example and Attributes lines 38–45, 53–66 and 80–84 for actions, alert identity, grouping and event retention.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -33,5 +50,7 @@ The illustrative notification at raw lines 9–28 includes separate notification
 - [[raw/stripe-api-billing-alert-notifications-list-2026-11-07|List Billing Alert Notifications]]
 
 ## Raw Sources
+
+- [[raw/stripe-api-billing-alert-notifications-object-2026-12-29|December 29, 2026 · The Billing Alert Notification object]]
 
 - [[raw/stripe-api-billing-alert-notifications-object-2026-11-07|Billing Alert Notification object reference, captured 2026-11-07]]

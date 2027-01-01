@@ -2,14 +2,31 @@
 title: "Managed Payments — Overview"
 type: source
 date_ingested: 2026-04-23
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: notes
 canonical_url: "https://docs.stripe.com/payments/managed-payments"
 raw_files:
+  - "stripe-payments-managed-payments-2026-12-29.md"
   - "stripe-payments-managed-payments-2026-11-07.md"
   - "stripe-managed-payments-overview-2025.md"
 tags: [stripe, managed-payments, merchant-of-record, tax-compliance, digital-goods, saas, fraud, disputes]
 ---
+
+## December 29, 2026 · Managed Payments
+
+For digital product sales through Stripe Managed Payments, choose Checkout or Payment Links. Stripe acts as merchant of record and handles covered indirect taxes, fraud prevention, disputes and transaction-level customer support.
+
+- Managed Payments excludes Connect platforms and marketplaces, Elements with the `Checkout Sessions API`, and advanced integrations with the `Payment Intents API`.
+- Subscriptions are available with Billing and must be created through Checkout or Payment Links. Managed Payments excludes attaching invoice items on a `Customer` object to a Managed Payments subscription and generating one-off invoices on a `Customer` object or for a subscription outside its billing period.
+- Stripe describes sales tax, VAT and GST coverage for transactions in more than 80 countries. Third-party tax integrations are unsupported.
+
+On November 7, 2026, line 49 excluded flows using embeddable web components or other advanced integrations. On December 29, 2026, line 49 explicitly pairs Elements with the `Checkout Sessions API` and advanced integrations with the `Payment Intents API`. This clarifies which flows to screen out without establishing a change in support. The comparison relabels four services from “Supported” to “Included” and retains the same Checkout and Payment Links options (November 7, lines 34–39 and December 29, lines 34–39).
+
+Evidence — [[raw/stripe-payments-managed-payments-2026-12-29|Managed Payments, December 29]] · December 29, 2026, Compare Managed Payments with other Stripe products, lines 33–42, and Unsupported integrations, lines 44–53, especially line 49.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -66,6 +83,8 @@ On October 5, 2026 Stripe documented Pay Invoice support to finalize and attempt
 - [[source-stripe-managed-payments-changelog]] — dated invoice operations and availability milestones
 
 ## Raw Sources
+
+- [[raw/stripe-payments-managed-payments-2026-12-29|December 29, 2026 · Managed Payments]]
 
 - [[raw/stripe-payments-managed-payments-2026-11-07]] — complete November 7, 2026 overview
 - [[raw/stripe-managed-payments-overview-2025]] — April 23, 2026 historical overview, reformatted from the pasted navigation page

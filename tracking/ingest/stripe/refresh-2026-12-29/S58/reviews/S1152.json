@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S1152",
+    "stage": "source",
+    "raw_sha256": "8d8d85815c63c76617345d5e286bcc3337f8e955db6a4c05b1895b23db197d5c",
+    "result_sha256": "6b343ce18d5ef9f233d71970b8b26b71ff45d7ce95b6f08493a42e2c2a653efa",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1152",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billing-scripts-configure.md",
+    "canonical_url": "https://docs.stripe.com/billing/scripts/configure",
+    "raw_path": "raw/stripe-billing-scripts-configure-2026-12-29.md",
+    "raw_sha256": "8d8d85815c63c76617345d5e286bcc3337f8e955db6a4c05b1895b23db197d5c",
+    "concept": "stripe-billing-scripts",
+    "source_baseline": "7292164effd3cb1d2cfba07361775aded874ae93c8265d416d27c314f2eae408",
+    "concept_baseline": "97a0390c0acc428289ed1cfb191368c019b163e37178dc4a385c9bbcd0706ee3"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1152",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Configure Billing Scripts in Dashboard\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/configure\"\nraw_files:\n  - \"stripe-billing-scripts-configure-2026-12-29.md\"\n  - \"stripe-extensions-scripts-monitor-and-debug-2026-11-07.md\"\n  - \"stripe-billing-scripts-configure-2026-11-07.md\"\ntags: [stripe, billing, scripts, dashboard, workbench]\n---\n\n## December 29, 2026 · Configure a script in the Dashboard\n\nActivate a script for a supported Billing behavior from Settings → Billing → Billing customizations. Stripe installs Stripe Billing Extensions automatically on first setup of a Stripe-authored script. For your own script, package it in a private Stripe app and install the app after review before configuring it.\n\n- Super Administrators, Administrators and Developers can configure and save scripts or install apps. Owners can also install apps.\n- Choose Customize, select a script and version, set options, save and confirm for immediate account-wide activation. New accounts default to the latest version. Select Default, save and confirm to revert immediately. You are responsible for configuration correctness. If your script errors, Stripe uses standard functionality for the affected operation.\n\nOn November 7, 2026, the guide described automatic app installation at first script setup without distinguishing authorship and listed scripts uploaded through the CLI (lines 9–17). On December 29, 2026, it scopes automatic installation to Stripe-authored scripts and explicitly requires a reviewed private app installation before configuring your own script. It uses Administrator in place of Admin and retains the Owner installation permission (lines 9–18). Activation, reversion, failure fallback and monitoring remain the same, with a new direct Workbench link (November 7, lines 19–69 and December 29, lines 20–69).\n\nEvidence — [[raw/stripe-billing-scripts-configure-2026-12-29|Configure a script in the Dashboard, December 29]] · Lines 9–24 cover installation, permissions and failure fallback. Select and activate and Revert to default behavior cover lines 26–48. Monitor script execution covers lines 50–69.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] [[stripe-billing-scripts|Billing Scripts]] guide uses **Settings → Billing → Billing customizations** for Stripe-authored and uploaded scripts. Configuration and saving require the Super Administrator, Admin or Developer role. First script setup installs the Stripe Billing Extensions app in the background. The separate app-install role list is Super Administrator, Administrator, Owner or Developer (raw lines 7–17).\n\n## Activate and revert\n\nFor the target Billing behavior, select **Customize**, choose the script, pick a version, set configuration options, then save and confirm activation. New accounts default to the latest version. The guide describes activation as immediate across the account. Choose **Default**, save and confirm to revert to standard behavior immediately. Configuration fields depend on the chosen script (raw lines 25–47).\n\n## Monitor and handle failure\n\nOn a subscription or invoice, use **Activity → Extension runs** for recent executions on the object. Workbench's Extension runs tab shows account-wide execution, billing object, success or failure, and inputs and outputs. Filter by status, error type or related object. If a script returns an invalid result, throws or times out, Stripe uses standard functionality for the operation that failed (raw lines 19–23 and 49–69).\n\nThe separately scoped November [[source-stripe-billing-scripts-stripe-authored-proration|Stripe-authored proration guide]] reserves the right, during preview, to use default functionality, pause subscription processing, or both if customization fails or causes harm ([authored proration raw, line 13](../../raw/stripe-billing-scripts-stripe-authored-proration-2026-11-07.md#L13)).\n\n### November 2026 Stripe script monitoring and debugging\n\nThe November 7 monitoring guide says a user-authored Billing script fails if it exceeds 500 ms, throws or returns a result that violates the extension's validation. A failed run falls back to standard functionality for the affected operation. Errors in Stripe-authored scripts or Stripe infrastructure return HTTP 500. Workbench **Extension runs** shows status, inputs, output, timestamps and error details (monitoring raw lines 9–33).\n\nThe guide scopes failure notifications to Billing extensions. Email defaults on for the installed account and can be disabled in communication preferences. Stripe sends at most one email per extension per UTC calendar day, tracking live and sandbox failures separately. Subscribe an event destination to `v2.extend.extension_run.failed`, linked at `2026-07-29.preview`, and retrieve the full event through [[source-stripe-api-v2-core-events-retrieve#Retrieve a recent Event by ID|Core Events v2 Retrieve]] before processing the thin notification. The full event contains the failed-run details and Workbench URL and can also trigger a Workflow (monitoring raw lines 35–49).\n\nThe [[source-stripe-extensions-custom-actions-build-with-script#Timeout, retries and diagnostics|managed Workflows action guide]] separately references the same failure event in its run diagnostics. Keep the monitoring guide's Billing-only notification statement and the independent Workflows retry rules scoped to their respective captures (monitoring raw lines 23 and 35–49; Workflows script raw lines 823–833).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Billing script application and configuration.\n- [[source-stripe-billing-scripts]] — Script overview.\n- [[source-stripe-billing-scripts-stripe-authored]] — Stripe-authored script catalog.\n- [[source-stripe-billing-scripts-author-your-own]] — User-authored script development.\n- [[stripe-subscriptions-prorations]] — Standard proration behavior and optional script routes.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-configure-2026-12-29|December 29, 2026 · Configure a script in the Dashboard]]\n\n- [[raw/stripe-extensions-scripts-monitor-and-debug-2026-11-07|November 2026 capture]]\n\n- [[raw/stripe-billing-scripts-configure-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "The first time you set up a Stripe-authored script, Stripe automatically installs the **Stripe Billing Extensions** app in the background.",
+        "location": "L11"
+      },
+      {
+        "text": "Package your script in a private Stripe app and install it before configuring the script.",
+        "location": "L12"
+      },
+      {
+        "text": "Owners can also install apps.",
+        "location": "L18"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1152-route",
+          "target_path": "wiki/concepts/stripe-billing-scripts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-scripts-configure#December 29, 2026 · Configure a script in the Dashboard|Configure a script in the Dashboard]] — December 2026 Stripe Billing Dashboard guide to installation by script author, configuration roles, activation, reversion and monitoring.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-scripts-configure-2026-12-29.md",
+    "raw_sha256": "8d8d85815c63c76617345d5e286bcc3337f8e955db6a4c05b1895b23db197d5c",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1152",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Topic line 38 describes Dashboard activation after approval but omits the installation prerequisite for user-authored scripts. November 7 lines 9–17 described uploaded scripts and automatic installation generally. December 29 lines 11–12 require installation of the reviewed private Stripe app before configuration and scope automatic installation to Stripe-authored scripts. The source and both answers accurately distinguish these paths, permissions and unchanged activation, reversion, fallback and monitoring conditions. All three quotes match current lines 11, 12 and 18. The reciprocal caption and destination are supported. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1152-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:33:22+00:00",
+    "job": "S1152",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0dcd3470bbd5c218529a677221162fb4700253ef8a180fb0603d5046c0d2b7a1",
+    "deadline": 165,
+    "bytes": 47958,
+    "thread_sha256": "61f68e491d3cfcae44bfb25ad71269fa11d310516060c216371c44b012905e62",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19176,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 240,
+      "reasoning_output_tokens": 43
+    },
+    "end": "2026-12-29T15:33:38+00:00",
+    "elapsed": 16.2764714169316,
+    "answer": "b2a8c65cbf1bde2ce2111bcc6498b4b338131afcf1544148164b7fa13a2e5d09"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:33:22+00:00",
+    "job": "S1152",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0dcd3470bbd5c218529a677221162fb4700253ef8a180fb0603d5046c0d2b7a1",
+    "deadline": 165,
+    "bytes": 47958,
+    "thread_sha256": "61f68e491d3cfcae44bfb25ad71269fa11d310516060c216371c44b012905e62",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19176,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 240,
+      "reasoning_output_tokens": 43
+    },
+    "end": "2026-12-29T15:33:38+00:00",
+    "elapsed": 16.2764714169316,
+    "answer": "b2a8c65cbf1bde2ce2111bcc6498b4b338131afcf1544148164b7fa13a2e5d09"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1152",
+    "attempt": 1,
+    "at": "2026-12-29T15:33:38+00:00",
+    "topic": "wiki/concepts/stripe-billing-scripts.md",
+    "comparison": "55820d630c7b9e4a154631b7c29ae634b014aba1f6d22bc35d5c7062be463ff3",
+    "review": "b2a8c65cbf1bde2ce2111bcc6498b4b338131afcf1544148164b7fa13a2e5d09",
+    "reason": "Topic change. Topic line 38 describes Dashboard activation after approval but omits the installation prerequisite for user-authored scripts. November 7 lines 9–17 described uploaded scripts and automatic installation generally. December 29 lines 11–12 require installation of the reviewed private Stripe app before configuration and scope automatic installation to Stripe-authored scripts. The source and both answers accurately distinguish these paths, permissions and unchanged activation, reversion, fallback and monitoring conditions. All three quotes match current lines 11, 12 and 18. The reciprocal caption and destination are supported. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "The first time you set up a Stripe-authored script, Stripe automatically installs the **Stripe Billing Extensions** app in the background."
+      },
+      {
+        "line": 12,
+        "text": "Package your script in a private Stripe app and install it before configuring the script."
+      },
+      {
+        "line": 18,
+        "text": "Owners can also install apps."
+      }
+    ],
+    "summary": "Activate a script for a supported Billing behavior from Settings → Billing → Billing customizations. Stripe installs Stripe Billing Extensions automatically on first setup of a Stripe-authored script. For your own script, package it in a private Stripe app and install the app after review before configuring it.",
+    "details": "- Super Administrators, Administrators and Developers can configure and save scripts or install apps. Owners can also install apps.\n- Choose Customize, select a script and version, set options, save and confirm for immediate account-wide activation. New accounts default to the latest version. Select Default, save and confirm to revert immediately. You are responsible for configuration correctness. If your script errors, Stripe uses standard functionality for the affected operation.",
+    "change": "On November 7, 2026, the guide described automatic app installation at first script setup without distinguishing authorship and listed scripts uploaded through the CLI (lines 9–17). On December 29, 2026, it scopes automatic installation to Stripe-authored scripts and explicitly requires a reviewed private app installation before configuring your own script. It uses Administrator in place of Admin and retains the Owner installation permission (lines 9–18). Activation, reversion, failure fallback and monitoring remain the same, with a new direct Workbench link (November 7, lines 19–69 and December 29, lines 20–69).",
+    "locator": "Lines 9–24 cover installation, permissions and failure fallback. Select and activate and Revert to default behavior cover lines 26–48. Monitor script execution covers lines 50–69.",
+    "caption": "December 2026 Stripe Billing Dashboard guide to installation by script author, configuration roles, activation, reversion and monitoring.",
+    "definition": "",
+    "answers": [
+      "As of December 29, 2026, use Settings → Billing → Billing customizations to change a supported Billing behavior. Stripe automatically installs Stripe Billing Extensions on first setup of a Stripe-authored script. For your own script, package it in a private Stripe app and install it after review before configuration. Super Administrators, Administrators and Developers can configure and save scripts or install apps. Owners can also install apps (lines 9–18). Choose Customize, select the script and version, set options, save and confirm for immediate account-wide activation. New accounts default to the latest version. Choose Default, save and confirm to revert immediately (lines 26–48). You are responsible for configuration correctness. If your script errors, Stripe falls back to standard functionality for the failed operation (lines 20–24). Inspect Extension runs on a subscription or invoice or across the account in Workbench (lines 50–69).",
+      "On November 7, 2026, Stripe described automatic installation at first script setup generally and mentioned CLI uploads (lines 9–17). On December 29, 2026, Stripe explicitly limits that setup instruction to Stripe-authored scripts and directs you to package your own script in a private app and install it after review before configuration. The configuration role list now says Administrator instead of Admin. Owners remain listed for app installation only (lines 9–18). Both captures retain configuration responsibility, fallback for the failed operation, the latest-version default for new accounts, immediate account-wide activation after confirmation and immediate reversion after confirming Default (November 7, lines 19–47 and December 29, lines 20–48). Monitoring still covers individual objects and account-wide runs. December links directly to Workbench Extension runs (November 7, lines 49–69 and December 29, lines 50–69)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:02:11+00:00",
+    "job": "S1152",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0e03ce950a466858d224fcc003c53c8f07608798a9aaf8faf06758c99a799283",
+    "deadline": 165,
+    "bytes": 32860,
+    "thread_sha256": "8b0436043d9936da7bf0c72965d724b94f2ebfb3a02a9fbca58897c02af7de6f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15854,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 803,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:03:05+00:00",
+    "elapsed": 53.83348616701551,
+    "answer": "18a6af41ed87aa634a78dda0a4a3c6de15d38a134442933bb3176233a35c555d"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:02:11+00:00",
+    "job": "S1152",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0e03ce950a466858d224fcc003c53c8f07608798a9aaf8faf06758c99a799283",
+    "deadline": 165,
+    "bytes": 32860,
+    "thread_sha256": "8b0436043d9936da7bf0c72965d724b94f2ebfb3a02a9fbca58897c02af7de6f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15854,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 803,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:03:05+00:00",
+    "elapsed": 53.83348616701551,
+    "answer": "18a6af41ed87aa634a78dda0a4a3c6de15d38a134442933bb3176233a35c555d"
+  },
+  "source/approved.json": {
+    "job": "S1152",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1152",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Configure Billing Scripts in Dashboard\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/scripts/configure\"\nraw_files:\n  - \"stripe-billing-scripts-configure-2026-12-29.md\"\n  - \"stripe-extensions-scripts-monitor-and-debug-2026-11-07.md\"\n  - \"stripe-billing-scripts-configure-2026-11-07.md\"\ntags: [stripe, billing, scripts, dashboard, workbench]\n---\n\n## December 29, 2026 · Configure a script in the Dashboard\n\nActivate a script for a supported Billing behavior from Settings → Billing → Billing customizations. Stripe installs Stripe Billing Extensions automatically on first setup of a Stripe-authored script. For your own script, package it in a private Stripe app and install the app after review before configuring it.\n\n- Super Administrators, Administrators and Developers can configure and save scripts or install apps. Owners can also install apps.\n- Choose Customize, select a script and version, set options, save and confirm for immediate account-wide activation. New accounts default to the latest version. Select Default, save and confirm to revert immediately. You are responsible for configuration correctness. If your script errors, Stripe uses standard functionality for the affected operation.\n\nOn November 7, 2026, the guide described automatic app installation at first script setup without distinguishing authorship and listed scripts uploaded through the CLI (lines 9–17). On December 29, 2026, it scopes automatic installation to Stripe-authored scripts and explicitly requires a reviewed private app installation before configuring your own script. It uses Administrator in place of Admin and retains the Owner installation permission (lines 9–18). Activation, reversion, failure fallback and monitoring remain the same, with a new direct Workbench link (November 7, lines 19–69 and December 29, lines 20–69).\n\nEvidence — [[raw/stripe-billing-scripts-configure-2026-12-29|Configure a script in the Dashboard, December 29]] · Lines 9–24 cover installation, permissions and failure fallback. Select and activate and Revert to default behavior cover lines 26–48. Monitor script execution covers lines 50–69.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] [[stripe-billing-scripts|Billing Scripts]] guide uses **Settings → Billing → Billing customizations** for Stripe-authored and uploaded scripts. Configuration and saving require the Super Administrator, Admin or Developer role. First script setup installs the Stripe Billing Extensions app in the background. The separate app-install role list is Super Administrator, Administrator, Owner or Developer (raw lines 7–17).\n\n## Activate and revert\n\nFor the target Billing behavior, select **Customize**, choose the script, pick a version, set configuration options, then save and confirm activation. New accounts default to the latest version. The guide describes activation as immediate across the account. Choose **Default**, save and confirm to revert to standard behavior immediately. Configuration fields depend on the chosen script (raw lines 25–47).\n\n## Monitor and handle failure\n\nOn a subscription or invoice, use **Activity → Extension runs** for recent executions on the object. Workbench's Extension runs tab shows account-wide execution, billing object, success or failure, and inputs and outputs. Filter by status, error type or related object. If a script returns an invalid result, throws or times out, Stripe uses standard functionality for the operation that failed (raw lines 19–23 and 49–69).\n\nThe separately scoped November [[source-stripe-billing-scripts-stripe-authored-proration|Stripe-authored proration guide]] reserves the right, during preview, to use default functionality, pause subscription processing, or both if customization fails or causes harm ([authored proration raw, line 13](../../raw/stripe-billing-scripts-stripe-authored-proration-2026-11-07.md#L13)).\n\n### November 2026 Stripe script monitoring and debugging\n\nThe November 7 monitoring guide says a user-authored Billing script fails if it exceeds 500 ms, throws or returns a result that violates the extension's validation. A failed run falls back to standard functionality for the affected operation. Errors in Stripe-authored scripts or Stripe infrastructure return HTTP 500. Workbench **Extension runs** shows status, inputs, output, timestamps and error details (monitoring raw lines 9–33).\n\nThe guide scopes failure notifications to Billing extensions. Email defaults on for the installed account and can be disabled in communication preferences. Stripe sends at most one email per extension per UTC calendar day, tracking live and sandbox failures separately. Subscribe an event destination to `v2.extend.extension_run.failed`, linked at `2026-07-29.preview`, and retrieve the full event through [[source-stripe-api-v2-core-events-retrieve#Retrieve a recent Event by ID|Core Events v2 Retrieve]] before processing the thin notification. The full event contains the failed-run details and Workbench URL and can also trigger a Workflow (monitoring raw lines 35–49).\n\nThe [[source-stripe-extensions-custom-actions-build-with-script#Timeout, retries and diagnostics|managed Workflows action guide]] separately references the same failure event in its run diagnostics. Keep the monitoring guide's Billing-only notification statement and the independent Workflows retry rules scoped to their respective captures (monitoring raw lines 23 and 35–49; Workflows script raw lines 823–833).\n\n## Related Pages\n\n- [[stripe-billing-scripts]] — Billing script application and configuration.\n- [[source-stripe-billing-scripts]] — Script overview.\n- [[source-stripe-billing-scripts-stripe-authored]] — Stripe-authored script catalog.\n- [[source-stripe-billing-scripts-author-your-own]] — User-authored script development.\n- [[stripe-subscriptions-prorations]] — Standard proration behavior and optional script routes.\n\n## Raw Sources\n\n- [[raw/stripe-billing-scripts-configure-2026-12-29|December 29, 2026 · Configure a script in the Dashboard]]\n\n- [[raw/stripe-extensions-scripts-monitor-and-debug-2026-11-07|November 2026 capture]]\n\n- [[raw/stripe-billing-scripts-configure-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "The first time you set up a Stripe-authored script, Stripe automatically installs the **Stripe Billing Extensions** app in the background.",
+          "location": "L11"
+        },
+        {
+          "text": "Package your script in a private Stripe app and install it before configuring the script.",
+          "location": "L12"
+        },
+        {
+          "text": "Owners can also install apps.",
+          "location": "L18"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1152-route",
+            "target_path": "wiki/concepts/stripe-billing-scripts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billing-scripts-configure#December 29, 2026 · Configure a script in the Dashboard|Configure a script in the Dashboard]] — December 2026 Stripe Billing Dashboard guide to installation by script author, configuration roles, activation, reversion and monitoring.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-scripts-configure-2026-12-29.md",
+      "raw_sha256": "8d8d85815c63c76617345d5e286bcc3337f8e955db6a4c05b1895b23db197d5c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "The first time you set up a Stripe-authored script, Stripe automatically installs the **Stripe Billing Extensions** app in the background."
+        },
+        {
+          "line": 12,
+          "text": "Package your script in a private Stripe app and install it before configuring the script."
+        },
+        {
+          "line": 18,
+          "text": "Owners can also install apps."
+        }
+      ],
+      "summary": "Activate a script for a supported Billing behavior from Settings → Billing → Billing customizations. Stripe installs Stripe Billing Extensions automatically on first setup of a Stripe-authored script. For your own script, package it in a private Stripe app and install the app after review before configuring it.",
+      "details": "- Super Administrators, Administrators and Developers can configure and save scripts or install apps. Owners can also install apps.\n- Choose Customize, select a script and version, set options, save and confirm for immediate account-wide activation. New accounts default to the latest version. Select Default, save and confirm to revert immediately. You are responsible for configuration correctness. If your script errors, Stripe uses standard functionality for the affected operation.",
+      "change": "On November 7, 2026, the guide described automatic app installation at first script setup without distinguishing authorship and listed scripts uploaded through the CLI (lines 9–17). On December 29, 2026, it scopes automatic installation to Stripe-authored scripts and explicitly requires a reviewed private app installation before configuring your own script. It uses Administrator in place of Admin and retains the Owner installation permission (lines 9–18). Activation, reversion, failure fallback and monitoring remain the same, with a new direct Workbench link (November 7, lines 19–69 and December 29, lines 20–69).",
+      "locator": "Lines 9–24 cover installation, permissions and failure fallback. Select and activate and Revert to default behavior cover lines 26–48. Monitor script execution covers lines 50–69.",
+      "caption": "December 2026 Stripe Billing Dashboard guide to installation by script author, configuration roles, activation, reversion and monitoring.",
+      "definition": "",
+      "answers": [
+        "As of December 29, 2026, use Settings → Billing → Billing customizations to change a supported Billing behavior. Stripe automatically installs Stripe Billing Extensions on first setup of a Stripe-authored script. For your own script, package it in a private Stripe app and install it after review before configuration. Super Administrators, Administrators and Developers can configure and save scripts or install apps. Owners can also install apps (lines 9–18). Choose Customize, select the script and version, set options, save and confirm for immediate account-wide activation. New accounts default to the latest version. Choose Default, save and confirm to revert immediately (lines 26–48). You are responsible for configuration correctness. If your script errors, Stripe falls back to standard functionality for the failed operation (lines 20–24). Inspect Extension runs on a subscription or invoice or across the account in Workbench (lines 50–69).",
+        "On November 7, 2026, Stripe described automatic installation at first script setup generally and mentioned CLI uploads (lines 9–17). On December 29, 2026, Stripe explicitly limits that setup instruction to Stripe-authored scripts and directs you to package your own script in a private app and install it after review before configuration. The configuration role list now says Administrator instead of Admin. Owners remain listed for app installation only (lines 9–18). Both captures retain configuration responsibility, fallback for the failed operation, the latest-version default for new accounts, immediate account-wide activation after confirmation and immediate reversion after confirming Default (November 7, lines 19–47 and December 29, lines 20–48). Monitoring still covers individual objects and account-wide runs. December links directly to Workbench Extension runs (November 7, lines 49–69 and December 29, lines 50–69)."
+      ]
+    },
+    "review": {
+      "job_id": "S1152",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Topic line 38 describes Dashboard activation after approval but omits the installation prerequisite for user-authored scripts. November 7 lines 9–17 described uploaded scripts and automatic installation generally. December 29 lines 11–12 require installation of the reviewed private Stripe app before configuration and scope automatic installation to Stripe-authored scripts. The source and both answers accurately distinguish these paths, permissions and unchanged activation, reversion, fallback and monitoring conditions. All three quotes match current lines 11, 12 and 18. The reciprocal caption and destination are supported. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1152-route"
+      ]
+    },
+    "review_sha256": "b2a8c65cbf1bde2ce2111bcc6498b4b338131afcf1544148164b7fa13a2e5d09",
+    "worker_sha256": "18a6af41ed87aa634a78dda0a4a3c6de15d38a134442933bb3176233a35c555d",
+    "baseline": "7292164effd3cb1d2cfba07361775aded874ae93c8265d416d27c314f2eae408"
+  }
+}

@@ -1,0 +1,47 @@
+--- wiki/sources/source-stripe-api-payment-methods-object.md
++++ wiki/sources/source-stripe-api-payment-methods-object.md
+@@ -2,9 +2,12 @@
+ title: "Stripe — PaymentMethod object"
+ type: source
+ date_ingested: 2026-12-01
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/payment_methods/object"
+ raw_files:
++  - "stripe-changelog-2023-08-16-platform-scope-rendering-payment-method-2026-11-07.md"
++  - "stripe-changelog-acacia-2024-09-30-terminal-offline-details-card-present-paymentmethods-2026-11-07.md"
+   - "stripe-api-payment-methods-object-2026-11-07.md"
+ tags: [stripe, api-v1, payment-methods, customers, redisplay]
+ ---
+@@ -12,6 +15,24 @@
+ ## Overview
+ 
+ The November 7, 2026 [[stripe|Stripe]] reference defines the `payment_method` response object. `type` identifies the same-named hash with method-specific details. Common fields include billing details, creation time, live mode and nullable metadata. The nullable, expandable `customer` identifies the Customer to which the method is saved. It is unset if no Customer owns the saved method (raw lines 51–57, 101–132, 170–177 and 254–255).
++
++- [[raw/stripe-changelog-acacia-2024-09-30-adds-offline-details-card-present-paymentmethods-2026-11-07]] — Acacia card_present wallet-detail note behind an offline-themed URL. The REST rows cover Charge, PaymentMethod, and ConfirmationToken.
++
++- [[raw/stripe-changelog-acacia-2024-09-30-card-interac-present-support-2026-11-07]] — 2024-09-30.acacia reference. Acacia card-present Interac branch.
++
++- [[source-stripe-api-payment-methods-object#September 2024 Acacia offline collection details]] — 2024-09-30.acacia reference. Acacia offline collection details on card_present PaymentMethods.
++
++### August 2023 platform-scoped bank PaymentMethod fingerprints
++
++The `2023-08-16` changelog says that when a Connect platform views a PaymentMethod of type `us_bank_account`, `acss_debit`, `sepa_debit`, `bacs_debit` or `au_becs_debit`, Stripe renders its fingerprint in the viewing platform's scope instead of the owning connected merchant's scope. The statement concerns the five listed types and the platform view (Changelog raw lines 5–13 and 17–24). The note points to the separate [[source-stripe-api-cards-object#January 2018 Connect fingerprint scope|January 2018 Card and Bank Account change]].
++
++### September 2024 Acacia offline collection details
++
++The `2024-09-30.acacia` changelog reports offline `card_present` collection through Terminal mobile SDKs using `offline.type=deferred` for reporting and reconciliation. The REST table adds the `offline` container on direct `PaymentMethod.card_present` and `ConfirmationToken.payment_method_preview.card_present` response branches (Changelog raw lines 5–18 and 62–69).
++
++The REST `type` additions cover those direct branches and the `card.generated_from.payment_method_details.card_present.offline` branches on PaymentMethod and the ConfirmationToken payment-method preview. They also cover `payment_method_details.card_present.offline` on Charge and SetupAttempt. The SetupAttempt row labels the offline detail path but links to a `setup_error.code` fragment. Use the row label for the historical mapping (Changelog raw lines 13–18).
++
++Java, Go and .NET list both direct offline containers and a narrower set of `type` paths than REST. Node.js lists both containers and lists `type` only for Charge. Ruby, Python and PHP list no binding change (Changelog raw lines 20–58). See [[source-stripe-terminal-offline-collect-card-payments#Offline PaymentIntent behavior|Terminal offline collection]] for separate flow guidance. The field addition provides no forwarding, authorization or settlement result.
+ 
+ ## Redisplay and custom methods
+ 
+@@ -28,4 +49,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-2023-08-16-platform-scope-rendering-payment-method-2026-11-07|Platform-scoped fingerprints for five bank PaymentMethods, API 2023-08-16]]
++- [[raw/stripe-changelog-acacia-2024-09-30-terminal-offline-details-card-present-paymentmethods-2026-11-07|Terminal offline card-present response details, API 2024-09-30.acacia]]
+ - [[raw/stripe-api-payment-methods-object-2026-11-07|PaymentMethod object API, captured 2026-11-07]]

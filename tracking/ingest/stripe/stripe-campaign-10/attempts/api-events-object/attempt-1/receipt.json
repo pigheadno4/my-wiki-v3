@@ -1,0 +1,82 @@
+{
+  "job_id": "api-events-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/events/object",
+  "raw_path": "raw/stripe-api-events-object-2026-11-07.md",
+  "raw_sha256": "eef842fcea0410af158f8041e7b1432827f3116dfe8a2e0daa22107ff2c2d9d3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 52
+    },
+    {
+      "start": 53,
+      "end": 97
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The connected account that originates the event.",
+      "location": "raw/stripe-api-events-object-2026-11-07.md:73"
+    },
+    {
+      "text": "The contents of `data` never change, so this value remains static regardless of the API version currently in use.",
+      "location": "raw/stripe-api-events-object-2026-11-07.md:76"
+    },
+    {
+      "text": "Authentication context needed to fetch the event or related object.",
+      "location": "raw/stripe-api-events-object-2026-11-07.md:79"
+    },
+    {
+      "text": "Number of webhooks that haven’t been successfully delivered (for example, to return a 20x response) to the URLs you specify.",
+      "location": "raw/stripe-api-events-object-2026-11-07.md:91"
+    },
+    {
+      "text": "Information on the API request that triggers the event.",
+      "location": "raw/stripe-api-events-object-2026-11-07.md:94"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe material through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 624–630 and 818–823",
+      "finding": "Routes subscription webhook operations and API versioning, but no general Event object contract found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-versions.md",
+      "scope": "Lines 14–26",
+      "finding": "Distinguishes event retrieval's creation-time account version from explicitly pinned webhook endpoints. It does not give the Event attribute cutoff or account/context and delivery-state fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-overview.md",
+      "scope": "Lines 25–32",
+      "finding": "Separately covers thin v2 events and a documented tension on v1 thin events."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "Lines 13–30",
+      "finding": "Provides event handling and delivery consequences in subscription context without documenting the event object's field-level interpretation."
+    }
+  ],
+  "findings": [
+    "The Event object's api_version is the rendering version at creation and its data is static, with api_version populated only from October 31, 2014 onward.",
+    "Nullable account and context fields specify origin and authentication context separately. The request is nullable and carries triggering-request details; example subfields are null.",
+    "pending_webhooks is a count of pending successful deliveries to specified URLs. The test example depicts SetupIntent creation requiring confirmation, without payment or setup success."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The API version route already covers event retrieval-version distinctions, but lacks the immutable payload, date cutoff, origin versus authentication context and delivery counter boundaries. These determine how to interpret older events, fetch related data and read delivery diagnostics.",
+  "proposed_routing": "Add dated Event API object evidence alongside the API versioning and event references in stripe-index. Cross-link from the Request and event versions section and subscription webhooks, keeping separate API v2 thin event coverage.",
+  "uncertainties": [
+    "The page does not establish authentication header mechanics, delivery ordering or retries, exhaustive event content or processing success.",
+    "Nested data/request links are navigation. The historical test example is not a current API pin or proof of SetupIntent completion."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/events/object describes an Event with nullable connected account origin and authentication context for fetching the event or related object (raw lines 64-79). API version is the one used to render data at creation; data does not change when the current API version changes, and api_version is populated only for events created on or after October 31, 2014 (raw lines 75-76). It also defines created, data, livemode, pending_webhooks, nullable request and event type. pending_webhooks counts deliveries that have not succeeded at the specified URLs (raw lines 81-97). The test setup_intent.created example has historical API version 2019-02-19, a SetupIntent requiring confirmation and null request ID/key (raw lines 9-18 and raw lines 49-62). The reference supplies no fetch authorization procedure, delivery guarantee or actual setup or payment result.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/events/object. wiki/index.md → wiki/stripe-index.md reaches API versioning, API v2 thin events and subscription webhook sources. Add a dated Event object route for the factual immutable data and api_version cutoff, connected account origin versus fetch context, nullable request and pending delivery counter (raw lines 72-97). Preserve the separate explicitly versioned webhook endpoint context from the versioning guide and keep the Event example's historical version and test mode (raw lines 11-14 and raw lines 49-62). Nested data and request query targets are navigation (raw line 84 and raw line 93). The object does not establish internal webhook processing, account access, or payment finality."
+  }
+}

@@ -1,0 +1,30 @@
+---
+title: "Stripe — SetupAttempt object"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/setup_attempts/object"
+raw_files:
+  - "stripe-api-setup-attempts-object-2026-11-07.md"
+tags: [stripe, api-v1, setup-intents, setup-attempts, payment-methods]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] API reference describes `setup_attempt`, the record of one [[stripe-setup-intents|SetupIntent]] confirmation attempt. It identifies the parent SetupIntent and PaymentMethod, records the method details at confirmation, and can expose a nullable `setup_error` for that attempt (raw lines 69–88). Customer, customer account, application, `on_behalf_of` and usage attributes describe the SetupIntent at this confirmation (raw lines 41–42, 52–56, 69–70 and 87–88).
+
+`status` describes the attempt. The documented values are `requires_confirmation`, `requires_action`, `processing`, `succeeded`, `failed` and `abandoned` (raw lines 84–85). The reference's `succeeded` example is a test-mode, off-session card setup with `setup_error=null` (raw lines 9–31). A later payment outcome belongs to the payment flow.
+
+## Ownership and Money Movement
+
+`attach_to_self` attaches the PaymentMethod to the in-context Stripe Account for that account's own money movement. It cannot be `true` when setting up a PaymentMethod for a Customer and defaults to `false` when attaching to a Customer (raw lines 44–47). The separate nullable `flow_directions` attribute describes intended money movement. `inbound` identifies the origin to pull funds from, while `outbound` identifies the destination to send funds to. Both may be included (raw lines 58–65).
+
+## Related Pages
+
+- [[source-stripe-payment-intents#Saving a payment method]] — SetupIntent workflow and lifecycle context.
+- [[source-stripe-api-setup-intents-object]] — Parent SetupIntent attributes.
+- [List SetupAttempts](https://docs.stripe.com/api/setup_attempts/list) — Related operation reference.
+
+## Raw Sources
+
+- [[raw/stripe-api-setup-attempts-object-2026-11-07|SetupAttempt object API, captured 2026-11-07]]

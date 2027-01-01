@@ -1,0 +1,126 @@
+--- raw/stripe-financial-connections-ownership-match-2026-11-07.md
++++ raw/stripe-financial-connections-ownership-match-2026-12-29.md
+@@ -43,7 +43,7 @@
+ 
+ ### Create a Customer object (Recommended)
+ 
+-We recommend that you create a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) to represent your user. Include all the data you have available that you want to match against.
++We recommend that you create a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) to represent your user. Include all the data you have available that you want to match against.
+ 
+ Stripe loads and matches the data without requiring you to handle sensitive customer data when not strictly required.
+ 
+@@ -90,8 +90,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/financial_connections/ownership_match \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; financial_connections_ownership_match_api_preview=v1" \
+-  -d "financial_connections_account={{FINANCIALCONNECTIONSACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; financial_connections_ownership_match_api_preview=v1" \
++  -d "financial_connections_account={{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}" \
+   -d type=customer \
+   -d "customer={{CUSTOMER_ID}}"
+ ```
+@@ -219,8 +219,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/financial_connections/ownership_match \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; financial_connections_ownership_match_api_preview=v1" \
+-  -d "financial_connections_account={{FINANCIALCONNECTIONSACCOUNT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview; financial_connections_ownership_match_api_preview=v1" \
++  -d "financial_connections_account={{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}"
+ ```
+ 
+ ### Submit the data through the owner information parameter
+@@ -250,8 +250,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/financial_connections/ownership_match \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; financial_connections_ownership_match_api_preview=v1" \
+-  -d "financial_connections_account={{FINANCIALCONNECTIONSACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; financial_connections_ownership_match_api_preview=v1" \
++  -d "financial_connections_account={{FINANCIAL_CONNECTIONS_ACCOUNT_ID}}" \
+   -d type=owner_information \
+   -d "owner_information[name]=Jenny Rosen" \
+   --data-urlencode "owner_information[email]=jennyrosen@example.com" \
+@@ -277,7 +277,7 @@
+   const emailScore = matchResult.results.email?.match_score || 0;
+   const phoneScore = matchResult.results.phone?.match_score || 0;
+ 
+-  const overallScore = (nameScore + addressScore + emailScore + emailScore) / 4
++  const overallScore = (nameScore + addressScore + emailScore + phoneScore) / 4;
+ 
+   if (overallScore >= 70) {
+     proceedWithPayment();
+@@ -308,66 +308,12 @@
+ 
+ | Score | Interpretation | Name example | Email example | Address example |
+ | --- | --- | --- | --- | --- |
+-| 100 | Exact match | “Jenny Jane Rosen” | “jennyrosen@example.com” | ```json
+-{
+-  "line1": "354 Oyster Point Blvd.",
+-  "line2": "Fl. 1",
+-  "city": "South San Francisco",
+-  "state": "CA",
+-  "postal_code": "94080",
+-  "country": "US"
+-}
+-``` |
+-| 85-99 | Very strong match, such as a few characters off | “Jneny Jane Rosen” | “jenny.rosen@example.com” | ```json
+-{
+-  "line1": "354 Oyster Point Blvd.",
+-  "line2": null,
+-  "city": "South San Francisco",
+-  "state": "CA",
+-  "postal_code": "94080",
+-  "country": "US"
+-}
+-``` |
+-| 70-84 | Strong match, such as majority matches | “Jenny Rosen” | “jennyrosen12345@example.com” | ```json
+-{
+-  "line1": "354 Oyster Point",
+-  "line2": "Fl. 10",
+-  "city": "San Francisco",
+-  "state": "CA",
+-  "postal_code": "94080",
+-  "country": "US"
+-}
+-``` |
+-| 60-69 | Possible match, such as partial matches or nicknames | “Jennifer Rosen” | “jennyrosen@test.com” | ```json
+-{
+-  "line1": "354 OP Blvd.",
+-  "line2": null,
+-  "city": "South SF",
+-  "state": "CA",
+-  "postal_code": "94080",
+-  "country": "US"
+-}
+-``` |
+-| 30-59 | Weak match, such as possible household member or similar fields | “Mark Rosen” | “marksmith@example.com” | ```json
+-{
+-  "line1": "510 Townsend St.",
+-  "line2": null,
+-  "city": "San Francisco",
+-  "state": "CA",
+-  "postal_code": "94103",
+-  "country": "US"
+-}
+-``` |
+-| 0-29 | No or unlikely match | “Mark Smith” | “marksmith@test.com” | ```json
+-{
+-  "line1": "1 University Ave.",
+-  "line2": "Fl. 10",
+-  "city": "Toronto",
+-  "state": "ON",
+-  "postal_code": "M5J 2P1",
+-  "country": "CA"
+-}
+-``` |
++| 100 | Exact match | “Jenny Jane Rosen” | “jennyrosen@example.com” | ```json {   "line1": "354 Oyster Point Blvd.",   "line2": "Fl. 1",   "city": "South San Francisco",   "state": "CA",   "postal_code": "94080",   "country": "US" } ``` |
++| 85-99 | Very strong match, such as a few characters off | “Jneny Jane Rosen” | “jenny.rosen@example.com” | ```json {   "line1": "354 Oyster Point Blvd.",   "line2": null,   "city": "South San Francisco",   "state": "CA",   "postal_code": "94080",   "country": "US" } ``` |
++| 70-84 | Strong match, such as majority matches | “Jenny Rosen” | “jennyrosen12345@example.com” | ```json {   "line1": "354 Oyster Point",   "line2": "Fl. 10",   "city": "San Francisco",   "state": "CA",   "postal_code": "94080",   "country": "US" } ``` |
++| 60-69 | Possible match, such as partial matches or nicknames | “Jennifer Rosen” | “jennyrosen@test.com” | ```json {   "line1": "354 OP Blvd.",   "line2": null,   "city": "South SF",   "state": "CA",   "postal_code": "94080",   "country": "US" } ``` |
++| 30-59 | Weak match, such as possible household member or similar fields | “Mark Rosen” | “marksmith@example.com” | ```json {   "line1": "510 Townsend St.",   "line2": null,   "city": "San Francisco",   "state": "CA",   "postal_code": "94103",   "country": "US" } ``` |
++| 0-29 | No or unlikely match | “Mark Smith” | “marksmith@test.com” | ```json {   "line1": "1 University Ave.",   "line2": "Fl. 10",   "city": "Toronto",   "state": "ON",   "postal_code": "M5J 2P1",   "country": "CA" } ``` |
+ 
+ #### Phone
+ 

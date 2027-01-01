@@ -1,0 +1,66 @@
+--- raw/stripe-get-started-account-sso-entra-id-2026-11-07.md
++++ raw/stripe-get-started-account-sso-entra-id-2026-12-29.md
+@@ -4,9 +4,12 @@
+ 
+ Use [Microsoft Entra ID](https://entra.microsoft.com/) (formerly known as Azure Active Directory) to verify domain ownership, create user role groups, configure single sign-on (SSO), and assign roles to manage access to your Stripe account.
+ 
+-Stripe supports single sign-on (SSO), allowing you to manage your team’s access and roles through your identity provider (IdP). This means your team can access Stripe without needing separate passwords. When SSO is configured, users (team members) are automatically redirected to your IdP for authentication when they sign in to Stripe.
+-
+-Your IdP verifies that the user has a valid role assignment to your Stripe accounts or [organization](https://docs.stripe.com/get-started/account/orgs/sso.md), and generates a SAML assertion that Stripe uses to assign the proper roles in the Stripe Dashboard. When your account requires SSO, you must update team roles through your IdP for security. Changes to a team member’s roles only appear in Stripe after they sign in to the Dashboard again using the updated SAML assertion.
++Stripe supports single sign-on (SSO), so your team can authenticate to Stripe through your identity provider (IdP) instead of using separate Stripe passwords.
++
++Your role assignment setting determines how you manage roles for your Stripe accounts or [organization](https://docs.stripe.com/get-started/account/orgs/sso.md):
++
++- **Identity provider**: Manage team roles in your IdP. Stripe assigns roles from the SAML assertion your IdP sends at sign-in. Changes to roles in your IdP take effect in Stripe after the team member signs in to the Dashboard again using the updated SAML assertion.
++- **Stripe Dashboard**: Manage team roles directly in Stripe. You can use this option even when SSO login is **Required**. See [Assign roles in the Stripe Dashboard](https://docs.stripe.com/get-started/account/sso/entra-id.md#assign-roles-stripe-dashboard).
+ 
+ ## Verify domain ownership
+ 
+@@ -83,6 +86,7 @@
+ 7. Click **Basic SAML Configuration**, enter the following values, and click **Save**.
+    - Identifier: `https://dashboard.stripe.com/saml/metadata`
+    - Reply URL: `https://dashboard.stripe.com/login/saml/consume`
++   - Single logout (SLO) is in private preview. [Request access](https://docs.stripe.com/get-started/account/sso/entra-id.md#single-logout) to configure SLO.
+ 
+ ## Add attributes and claims
+ 
+@@ -156,6 +160,7 @@
+    - For **Identity provider URL**, enter the value for **Login URL** in Entra ID.
+    - For **Issuer ID**, enter the value for **Microsoft Entra Identifier** in Entra ID.
+    - For **Identity provider certificate**, enter the certificate value from the `.pem` file you downloaded in Entra ID (include the begin certificate and end certificate text).
++   - For **Single logout (SLO)**, [request access](https://docs.stripe.com/get-started/account/sso/entra-id.md#single-logout) to configure SLO.
+ 4. Click **Continue**.
+ 5. If you set up an **Account ID**-based custom issuer earlier, select the **By Account ID** advanced settings option. Otherwise, continue with the default selected option.
+ 6. Enter an email address to use for testing and click **Continue** to open a new window to test your configuration.
+@@ -167,6 +172,22 @@
+ 1. Select SSO enforcement. You can choose between **Off**, **Optional**, or **Required**. You can change the enforcement type later.
+ 2. Click **Save**.
+ 
++## Single logout  (Private preview)
++
++Single logout (SLO) lets Microsoft Entra ID sign team members out of Stripe. Single logout is in private preview.
++
++### Request access to single logout
++
++Enter your email address to request access to the private preview.
++
++```bash
++curl https://docs.stripe.com/preview/register \
++  -X POST \
++  -H "Content-Type: application/json" \
++  -H "Referer: https://docs.stripe.com/get-started/account/sso/entra-id" \
++  -d '{"email": "EMAIL", "preview": "single_logout_preview"}'
++```
++
+ ## Authenticate with SSO
+ 
+ After you finish configuring SSO, inform your users that they can sign in with any of these methods:
+@@ -186,7 +207,7 @@
+ Use the following login URL with your domain to directly sign in to your account with SSO. This URL includes the domain and account you want to use for SSO authentication. If you change the account token at the end of the URL, it authenticates you against a different account.
+ 
+ ```
+-https://dashboard.stripe.com/login/saml_direct/domain/{{YOUR_DOMAIN}}/merchant/{{STRIPE_ACCOUNT_ID}}
++https://dashboard.stripe.com/login/saml_direct/domain/{{YOUR_DOMAIN}}/merchant/{{ACCOUNT_ID}}
+ ```
+ 
+ > #### Support for multiple Stripe accounts

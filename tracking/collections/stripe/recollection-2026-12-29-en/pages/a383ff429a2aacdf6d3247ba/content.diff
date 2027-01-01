@@ -1,0 +1,129 @@
+--- raw/stripe-billing-customer-balance-2026-11-07.md
++++ raw/stripe-billing-customer-balance-2026-12-29.md
+@@ -8,11 +8,43 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+ > For most use cases, we recommend [modeling your customers as customer-configured Account objects](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) instead of using [Customer](https://docs.stripe.com/api/customers.md) objects.
++
++## Invoice balance, billing credits, and cash balance 
++
++Customer invoice balance and customer credit balance are names for the same invoice-adjustment ledger. They aren’t billing credits or a cash balance. Stripe tracks these mechanisms separately:
++
++- **Invoice balance**: Credit and debit adjustments to future invoices, recorded as [customer balance transactions](https://docs.stripe.com/api/customer_balance_transactions/object.md).
++- **Billing credits**: Prepaid or promotional usage credit allocated through [credit grants](https://docs.stripe.com/api/billing/credit-grant.md), recorded as [credit balance transactions](https://docs.stripe.com/api/billing/credit-balance-transaction.md). The [credit balance summary](https://docs.stripe.com/api/billing/credit-balance-summary.md) reports a ledger balance after recorded transactions and an available balance. Expiration and unrecorded transactions can cause these balances to differ. Available credits must still meet invoice eligibility rules.
++- **Cash balance**: Bank transfer funds tracked by [cash balance transactions](https://docs.stripe.com/api/cash_balance_transactions/object.md). The `customer_balance` payment method uses this balance, not invoice adjustments or billing credit grants.
++
++The customer’s `invoice_credit_balance` refers to invoice adjustments, not the billing credit balance summary. When creating a credit note, `credit_amount` credits the invoice balance, not a credit grant. Your business’s Stripe balance, which funds refunds, is also separate from these customer balances.
++
++## Choose how to credit a customer 
++
++Choose how to credit based on whether you want to adjust an invoice, provide future usage credit, or return money. Correcting an invoice and returning money or billing credits can require separate actions.
++
++| Customer outcome | Mechanism | Eligibility and purpose |
++| --- | --- | --- |
++| Reduce a future invoice. | [Invoice balance adjustment](https://docs.stripe.com/billing/customer/balance.md#modifying) | Offsets invoices in the matching currency. It doesn’t send money to the customer or create a credit grant restricted to metered usage. |
++| Provide prepaid or promotional credit for future usage. | [Billing credit grant](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits.md) | Applies to eligible subscription line items with metered prices that report usage through Meters. You can restrict the applicable prices. It isn’t a cash balance, gift card, or digital wallet. |
++| Use or return unspent bank transfer funds. | [Customer cash balance](https://docs.stripe.com/payments/customer-balance.md#cash) | Holds funds received by bank transfer for payment reconciliation. An invoice balance adjustment or credit grant doesn’t fund this balance. |
++| Correct a finalized invoice without replacing it. | [Credit note](https://docs.stripe.com/invoicing/dashboard/credit-notes.md) | Reduces an open invoice’s amount owed. For a paid invoice, allocate the credit-note total to a refund, the invoice balance, or an adjustment outside Stripe. |
++| Return money collected through a payment. | [Refund](https://docs.stripe.com/refunds.md) | Returns all or part of a successful payment, subject to payment-method limits. For an invoice correction, use a credit note to create or link the refund. |
++
++### Timing, expiration, and reversals 
++
++| Mechanism | Timing | Expiration | Reversal behavior |
++| --- | --- | --- | --- |
++| Invoice balance adjustment | By default, applies to the next finalized invoice in the matching currency, after taxes and billing credits. | No expiration timestamp. | An opposite transaction reverses an adjustment, but doesn’t unapply credit from an invoice. Voiding an eligible invoice restores its applied invoice balance credit. |
++| Billing credit grant | Applies at finalization, after discounts and before taxes and the invoice balance, subject to [eligibility rules](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits.md#credit-grant-eligibility). | Optional `expires_at`. You can also expire remaining credits. | Voiding an invoice reinstates applied credits, which expire immediately if the grant has expired. A credit note doesn’t reinstate them. You can only void grants never applied to an invoice. |
++| Cash balance | Funds apply automatically or through manual reconciliation. | No grant-style expiration. Follow the [bank transfer refund rules](https://docs.stripe.com/payments/customer-balance/refunding.md) to return funds. | Refund bank transfer payments to the cash balance or the customer’s bank account. Canceling a partially funded PaymentIntent returns applied funds to the cash balance. |
++| Credit note | Adjusts a finalized invoice without recording a payment. | Not applicable. A credit note isn’t stored credit. | You can void a credit note only on an open invoice. This reverses its invoice adjustment, not a credit grant application. |
++| Refund | Requested after payment succeeds. Completion depends on the payment method and refund status. | Not applicable. Payment-method rules can limit refund eligibility. | Some refunds can be canceled before completion. A refund doesn’t replenish a billing credit grant. |
+ 
+ ## Example use cases 
+ 
+@@ -129,7 +161,7 @@
+ curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/balance_transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-11-18.preview" \
+-  -H "Idempotency-Key: {{IDEMPOTENCYKEY_ID}}" \
++  -H "Idempotency-Key: {{IDEMPOTENCY_KEY}}" \
+   -d type=applied_to_invoice \
+   -d "applied_to_invoice[invoice]={{INVOICE_ID}}" \
+   -d amount=3000 \
+@@ -148,7 +180,7 @@
+   -H "Stripe-Version: 2026-11-18.preview"
+ ```
+ 
+-The invoice’s [`customer_balance`](https://docs.stripe.com/api/invoices/object.md?api-version=2026-11-18.preview#invoice_object-customer_balance) property breaks down the credit applied to the invoice:
++The invoice’s [customer_balance](https://docs.stripe.com/api/invoices/object.md?api-version=2026-11-18.preview#invoice_object-customer_balance) property breaks down the credit applied to the invoice:
+ 
+ - `automatically_applied_balance`: Credit applied when Stripe finalized the invoice.
+ - `manually_applied_balance`: Credit applied after finalization.
+@@ -208,13 +240,62 @@
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
++## Credit-note and invoice-void examples 
++
++The following examples are independent alternatives, not sequential operations on the same invoice. Each starts with:
++
++- One subscription invoice line for 100 USD of metered usage reported through Meters.
++- A 40 USD monetary credit grant, effective and eligible for that usage, fully applied at finalization.
++- No taxes, discounts, invoice balance adjustments, other grants, or customer cash balance.
++- A remaining invoice amount of 60 USD, collected by card in the paid-invoice examples.
++
++After finalization, the original grant’s ledger and available balances are both 0 USD. The invoice balance remains 0 USD. The examples exclude payment processing fees and assume no other balance activity before verification.
++
++### Partial credit note with a refund 
++
++The customer pays 60 USD by card and the invoice becomes `paid`. To credit half of the usage and return the corresponding money and billing credits:
++
++1. [Preview a credit note](https://docs.stripe.com/api/credit_notes/preview.md) for 50 USD against the original invoice line. Stripe attributes 20 USD to the applied grant: `50 × 40 ÷ 100 = 20`. Deducting that grant-funded share leaves a credit-note `total` of 30 USD (`3000`), with the 20 USD attribution in `pretax_credit_amounts`.
++2. [Issue the credit note](https://docs.stripe.com/invoicing/integration/programmatic-credit-notes.md#paid-invoices) with `refund_amount=3000`. After the refund succeeds, 30 USD returns to the original card and the business retains 30 USD of the payment.
++3. To restore the grant-funded share, separately [create a credit grant](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits/implementation-guide.md#grant-the-billing-credits) for 20 USD. Choose its category, applicable prices, effective date, and expiration to match your intended replacement.
++
++Verify that the refund succeeded and check the grants separately: the original stays at 0 USD, and the replacement has 20 USD available if it’s immediately effective and unexpired. The invoice balance and cash balance remain 0 USD.
++
++### Partial credit note with future invoice credit 
++
++Alternatively, issue the same credit note with `credit_amount=3000` instead of `refund_amount=3000`. The business retains the full 60 USD card payment, and the invoice balance receives a 30 USD credit. Follow the credit note’s `customer_balance_transaction` to verify a `credit_note` transaction of `-3000` in USD minor units.
++
++If you also create the 20 USD replacement grant as in the refund example, the customer has 30 USD of invoice balance credit and 20 USD of billing credits, not a 50 USD grant. No amount goes to the cash balance. Don’t also refund the same 30 USD unless you intend to give an additional benefit. Invoice balance credits and grants have different eligibility and tax timing.
++
++### Void before collecting the card payment 
++
++Start from the same finalized invoice, but don’t collect the remaining 60 USD. The invoice is still `open` and has no pending payment. [Void the invoice](https://docs.stripe.com/invoicing/overview.md#void) to cancel it entirely. Stripe reinstates the applied 40 USD to the original grant, so no replacement grant is needed.
++
++The remaining 60 USD is no longer collectible on this invoice. No payment was collected, so there’s no refund. The invoice balance and cash balance remain 0 USD. If the grant has expired, the reinstated credits expire immediately and aren’t available for future usage.
++
++Verify `status=void` on the invoice and a grant transaction with `credit.type=credits_application_invoice_voided`, a 40 USD amount, and a reference to that invoice. Check the credit balance summary for 40 USD available if the grant remains effective and unexpired. A reinstatement transaction alone doesn’t prove the credits are spendable.
++
++You can’t void the paid invoice from the previous examples. Use a credit note for a paid-invoice correction.
++
++## Verify the credit destination 
++
++Save the customer, invoice, credit note, grant, balance transaction, and refund IDs relevant to your adjustment. Use the corresponding API or Dashboard history to confirm the destination, not only the amount shown on the invoice.
++
++| Destination or adjustment | Verification |
++| --- | --- |
++| Invoice balance | [List customer balance transactions](https://docs.stripe.com/api/customer_balance_transactions/list.md). Follow the linked invoice or credit note and check the transaction type, currency, amount, and ending balance. |
++| Billing credit grant | [Retrieve a credit balance summary](https://docs.stripe.com/api/billing/credit-balance-summary/retrieve.md) filtered to the relevant grant, and [list credit balance transactions](https://docs.stripe.com/api/billing/credit-balance-transaction/list.md) for that grant. Check both ledger and available balances, plus the grant’s effective date, expiration, currency, and applicability. |
++| Cash balance | [View the cash balance](https://docs.stripe.com/payments/customer-balance.md#view-balance) and its [cash balance transactions](https://docs.stripe.com/payments/customer-balance.md#cash-balance-transactions). Confirm whether funds returned to the cash balance or the customer’s bank account. |
++| Credit note | [Retrieve the credit note](https://docs.stripe.com/api/credit_notes/retrieve.md). Check `total`, `pretax_credit_amounts`, `customer_balance_transaction`, and refunds as applicable. Preview line-based credits before issuing them, especially when grants, discounts, or taxes apply. |
++| Refund | [Retrieve the refund](https://docs.stripe.com/api/refunds/retrieve.md) and confirm its amount, payment association, and status. A pending or failed refund doesn’t confirm that the customer received money. |
++
+ ## Customer cash balances 
+ 
+ Customers using the [bank transfers](https://docs.stripe.com/payments/bank-transfers.md) payment method have a [cash balance object](https://docs.stripe.com/api/customers/object.md#customer_object-cash_balance) with one or more currencies in the `available` object. You can use the funds to [make payments](https://docs.stripe.com/payments/customer-balance.md#make-cash-payment) or pay invoices.
+ 
+ > #### Manage cash balances for customer-configured Accounts
+ > 
+-> If you use customer-configured [Accounts](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer) to represent your customers, you can access an `Account`’s cash balance by passing its ID instead of the `Customer` ID (for example, `v1/customers/acct_xxxxx/balance_transactions`).
++> If you use customer-configured [Accounts](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer) to represent your customers, you can access an `Account`’s cash balance by passing its ID instead of the `Customer` ID (for example, `v1/customers/acct_xxxxx/cash_balance_transactions`).
+ 
+ Customers with available balances have the following behavior:
+ 

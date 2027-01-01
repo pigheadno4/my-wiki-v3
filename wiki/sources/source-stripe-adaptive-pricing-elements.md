@@ -33,6 +33,8 @@ tags: [stripe, adaptive-pricing, checkout-sessions, currency-selector, localizat
 
 The November price-display section says the **Elements Session** can hold localized amounts while the **API Checkout Session** remains in integration currency with customer presentment under `presentment_details` (new raw line 38). Its testing section instead says, when local currency is possible, the **Checkout Session** object's `currency`, `payment_method_types`, and `amount_total` reflect the local currency and price (new raw line 203). The April capture has the same tension at old raw lines 39 and 180. These passages are not reconciled in the captures. Inspect the actual object and context before relying on either as an unconditional rule; a localized Elements Session and an API Checkout Session are different representations.
 
+- [[source-stripe-adaptive-pricing#March 2025 Basil Adaptive Pricing presentment details]] — 2025-03-31.basil reference. Adaptive Pricing reporting migration using presentment_details and Session currency.
+
 ## Testing
 
 The guide offers the Stripe.js testing assistant and a `customer_email` suffix `+location_XX` (for example, `test+location_FR@example.com`) on a Checkout Session with `ui_mode=elements` to simulate a customer location. April's example used the Node SDK; November's uses curl. A simulated location or changed Session field in a test is not proof of a merchant's live eligibility, payment-method availability, exchange quote, or successful payment.

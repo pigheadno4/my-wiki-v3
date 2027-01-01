@@ -1,0 +1,557 @@
+{
+  "source/1/checks.json": {
+    "job": "S1175",
+    "stage": "source",
+    "raw_sha256": "a8ced92f600ced6a61e7cb48de595f2351654cfad4ea5fd929d93367b23c86c7",
+    "result_sha256": "f072b7c8ac144908da74f4ef941b64ce37f7001bde0787b474c41e683aee75e7",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S1175",
+    "receipt": "22013a1bf2f2e3b1aacc6456e9d1ff7f30523259dee83ef425da5feaa03a0abd",
+    "cues": "bff3b23443f583746a0dcd7edb47f4524dc5ab33d198df6ca38d4803b3f55315",
+    "findings": [],
+    "seconds": 0.001462958985939622
+  },
+  "source/1/handoff.json": {
+    "ready": 1833487.601975291,
+    "suffix": "107e4b4f5b3ac96955d2b956f320580fe25cdf8d433bdcf38c57fbbef5702c33",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "22013a1bf2f2e3b1aacc6456e9d1ff7f30523259dee83ef425da5feaa03a0abd",
+    "input": "48a50244430e6a3e34eef2962f6e9323fad646b4bcf99f260aa1e8ff814c9fe3"
+  },
+  "source/1/input.json": {
+    "job_id": "S1175",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-subscriptions-bank-transfers.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/bank-transfer",
+    "raw_path": "raw/stripe-billing-subscriptions-bank-transfer-2026-12-29.md",
+    "raw_sha256": "a8ced92f600ced6a61e7cb48de595f2351654cfad4ea5fd929d93367b23c86c7",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "2d00223fdda79c0478c517e0fe44188224938672a021b5ed191d15c51ed60154",
+    "concept_baseline": "1cf696e7b68d35ff6d32e34bd021abbc37b074291eb50bbcc1fbd43b159ac793"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1175",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Subscriptions — Set Up Bank Transfer Subscription\"\ntype: source\ndate_ingested: 2026-05-13\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/bank-transfer\"\nraw_files:\n  - \"stripe-billing-subscriptions-bank-transfer-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-bank-transfer-2026-11-07.md\"\n  - \"stripe-subscriptions-bank-transfers-2026.md\"\ntags: [stripe, billing, subscriptions, bank-transfers, customer-balance, send-invoice]\n---\n\n## December 29, 2026 · Set up a subscription with bank transfers\n\nFor a customer-configured Accounts v2 `Account`, Stripe’s December 29 guide shows `/v1/customers/acct_xxxxx/cash_balance` for managing the customer’s cash balance. Use the Account ID on the Customers API when following this bank transfer subscription guide.\n\n- Create a product and recurring price. Associate each subscription with a customer-configured Account or a Customers v1 `Customer` with a valid email address. Bank transfers fund that customer’s cash balance (lines 11–47).\n- Create the subscription server-side with the price ID and either `customer_account` or `customer`. Set `collection_method=send_invoice` and configure the payment window with `days_until_due`. Both examples use 30 days and include `customer_balance` in `payment_settings[payment_method_types]` (lines 50–79).\n- When the subscription is due, Stripe sends an invoice. Sufficient cash marks it paid. Otherwise, the invoice gives the customer bank transfer instructions and a Hosted Invoice Page link. Subsequent invoices use the original price (line 81).\n- Optionally schedule changes with `from_subscription`. To test reconciliation, simulate an inbound transfer in the Dashboard or CLI. The guide describes automatic or manual reconciliation when funds arrive (lines 85–101).\n\nOn November 7, 2026, the guide showed `v1/customers/acct_xxxxx/cash_balances` for managing a customer-configured Account’s cash balance. On December 29, 2026, it showed `/v1/customers/acct_xxxxx/cash_balance`, adding a leading slash and changing the final segment to singular. Both retain the Account ID on the Customers API (November line 21, December line 21). The Accounts v2 creation example moved from `2026-10-28.preview` to `2026-12-16.preview` (November and December lines 23–36). December also quotes the curl arguments for `customer_account`, `customer` and `from_subscription` (both captures, lines 62, 74 and 94). The subscription settings and invoice flow stayed the same (both captures, lines 50–81). These edits establish revised examples without establishing endpoint retirement, a mandatory version upgrade or a change in account eligibility.\n\nEvidence — [[raw/stripe-billing-subscriptions-bank-transfer-2026-12-29|Set up a subscription with bank transfers, December 29]] · December 29, 2026, lines 15–41 for customer identity, the Accounts v2 cash balance path and creation example, lines 50–81 for subscription creation and invoice payment, and lines 85–101 for scheduling and testing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nShort integration guide for bank transfer subscriptions. Key constraints: `send_invoice` only, `customer_balance` PM type, cash balance required, customer/account association mandatory.\n\n## Required subscription parameters\n\n```js\nstripe.subscriptions.create({\n  customer: customerId,       // or customer_account for Accounts v2\n  items: [{ price: priceId }],\n  collection_method: 'send_invoice',  // REQUIRED — charge_automatically not supported\n  days_until_due: 30,                  // customer payment window\n  payment_settings: {\n    payment_method_types: ['customer_balance']  // REQUIRED\n  }\n})\n```\n\n## How it works\n\n1. Subscription due → Stripe sends invoice to customer's email\n2. If cash balance has sufficient funds → invoice auto-marked paid\n3. Otherwise → invoice includes bank transfer instructions + Hosted Invoice Page link\n4. Funds arrive → Stripe performs automatic or manual reconciliation\n5. Subsequent invoices use the same price\n\n## Accounts v2 cash balance note\n\nTo manage cash balance for customer-configured Accounts: use `v1/customers/acct_xxxxx/cash_balances` (Customer API with Account ID as path param, not a dedicated Accounts v2 endpoint).\n\n## Subscription schedule\n\n```js\nstripe.subscriptionSchedules.create({ from_subscription: subscriptionId })\n```\n\nCreate from existing subscription to schedule future changes.\n\n## Testing\n\nUse Stripe Dashboard or CLI to simulate inbound fund transfer. Stripe then runs automatic or manual reconciliation on the invoice.\n\n## Related pages\n\n- [[stripe-bank-transfers]] — concept page (updated with subscription facts)\n- [[stripe-customer-balance]] — customer cash balance\n- [[stripe-subscriptions]] — concept page\n- [[stripe]] — company page\n\n- [[raw/stripe-billing-subscriptions-bank-transfer-2026-11-07]] — November guide for subscription collection using bank transfer.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-bank-transfer-2026-12-29|December 29, 2026 · Set up a subscription with bank transfers]]\n\n- [[raw/stripe-billing-subscriptions-bank-transfer-2026-11-07|Previous capture for comparison]]\n\n- [[stripe-subscriptions-bank-transfers-2026]] — verbatim Stripe docs webpage\n",
+    "quotes": [
+      {
+        "text": "To manage the cash balance for a customer-configured `Account`, use the Customers API endpoint with the Account ID as the path parameter, for example `/v1/customers/acct_xxxxx/cash_balance`.",
+        "location": "L21"
+      },
+      {
+        "text": "Stripe-Version: 2026-12-16.preview",
+        "location": "L26"
+      },
+      {
+        "text": "Set [collection_method](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-collection_method) to `send_invoice`.",
+        "location": "L54"
+      },
+      {
+        "text": "-d \"payment_settings[payment_method_types][0]=customer_balance\"",
+        "location": "L66"
+      },
+      {
+        "text": "The invoice is marked as paid if the customer has enough funds in their [cash balance](https://docs.stripe.com/payments/customer-balance.md). Otherwise, it contains the necessary information needed for the customer to push funds from their bank account.",
+        "location": "L81"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1175-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-subscriptions-bank-transfers#December 29, 2026 · Set up a subscription with bank transfers|Set up a subscription with bank transfers]] — December 29, 2026 Stripe Billing guide to bank transfer subscriptions for Customers v1 and Accounts v2, including the revised Accounts v2 cash balance path.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-bank-transfer-2026-12-29.md",
+    "raw_sha256": "a8ced92f600ced6a61e7cb48de595f2351654cfad4ea5fd929d93367b23c86c7",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1175",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Stripe Subscriptions line 460 presents `customer_balance` as required alongside `send_invoice`. Both November 7 and December 29 guides explicitly instruct developers to set `send_invoice` and configure `days_until_due` at lines 54–55. They show `customer_balance` and 30 days in examples at lines 65–66 and 77–78. Qualify those example values accordingly. The source, both standalone answers and proposed reciprocal caption are independently grounded. Both captures at line 21 retain the Customers API and Account ID for managing a customer-configured Account’s cash balance. December changes the example from `v1/customers/acct_xxxxx/cash_balances` to `/v1/customers/acct_xxxxx/cash_balance`. The preview header change applies to Account creation at line 26. The shell quoting changes at lines 62, 74 and 94 leave the illustrated operations unchanged. The answers preserve customer association, invoice collection and the sufficient-funds condition without inferring endpoint retirement, mandatory upgrades or eligibility changes. The historical guide remains separately identified. All five quotes match their current locators, and the dated reciprocal link resolves to the proposed chapter. The empty local findings are consistent with the source review.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1175-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:45:47+00:00",
+    "job": "S1175",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bd3e934d050b1ed70f80111fd0ed8efd2f5ba3c25b4c68f364bf72e07e934215",
+    "deadline": 165,
+    "bytes": 88350,
+    "thread_sha256": "48718d6a86f258f683027e08f8f6aab2113af46e79c9a243d193cb80f5fb2202",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28746,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 338,
+      "reasoning_output_tokens": 9
+    },
+    "end": "2026-12-30T14:46:03+00:00",
+    "elapsed": 15.843089249916375,
+    "answer": "978b8fc45be84f5f9079234fb9f9c81034c4f0c3e32f1206803ab5496accdc6d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:45:47+00:00",
+    "job": "S1175",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bd3e934d050b1ed70f80111fd0ed8efd2f5ba3c25b4c68f364bf72e07e934215",
+    "deadline": 165,
+    "bytes": 88350,
+    "thread_sha256": "48718d6a86f258f683027e08f8f6aab2113af46e79c9a243d193cb80f5fb2202",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28746,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 338,
+      "reasoning_output_tokens": 9
+    },
+    "end": "2026-12-30T14:46:03+00:00",
+    "elapsed": 15.843089249916375,
+    "answer": "978b8fc45be84f5f9079234fb9f9c81034c4f0c3e32f1206803ab5496accdc6d"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1175",
+    "attempt": 1,
+    "at": "2026-12-30T14:46:03+00:00",
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "comparison": "658646b55dae14342e6f98c417317c8e35c3dad9cf73183f5eb3b3cccb790604",
+    "review": "978b8fc45be84f5f9079234fb9f9c81034c4f0c3e32f1206803ab5496accdc6d",
+    "reason": "Topic change. Stripe Subscriptions line 460 presents `customer_balance` as required alongside `send_invoice`. Both November 7 and December 29 guides explicitly instruct developers to set `send_invoice` and configure `days_until_due` at lines 54–55. They show `customer_balance` and 30 days in examples at lines 65–66 and 77–78. Qualify those example values accordingly. The source, both standalone answers and proposed reciprocal caption are independently grounded. Both captures at line 21 retain the Customers API and Account ID for managing a customer-configured Account’s cash balance. December changes the example from `v1/customers/acct_xxxxx/cash_balances` to `/v1/customers/acct_xxxxx/cash_balance`. The preview header change applies to Account creation at line 26. The shell quoting changes at lines 62, 74 and 94 leave the illustrated operations unchanged. The answers preserve customer association, invoice collection and the sufficient-funds condition without inferring endpoint retirement, mandatory upgrades or eligibility changes. The historical guide remains separately identified. All five quotes match their current locators, and the dated reciprocal link resolves to the proposed chapter. The empty local findings are consistent with the source review.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 21,
+        "text": "To manage the cash balance for a customer-configured `Account`, use the Customers API endpoint with the Account ID as the path parameter, for example `/v1/customers/acct_xxxxx/cash_balance`."
+      },
+      {
+        "line": 26,
+        "text": "Stripe-Version: 2026-12-16.preview"
+      },
+      {
+        "line": 54,
+        "text": "Set [collection_method](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-collection_method) to `send_invoice`."
+      },
+      {
+        "line": 66,
+        "text": "-d \"payment_settings[payment_method_types][0]=customer_balance\""
+      },
+      {
+        "line": 81,
+        "text": "The invoice is marked as paid if the customer has enough funds in their [cash balance](https://docs.stripe.com/payments/customer-balance.md). Otherwise, it contains the necessary information needed for the customer to push funds from their bank account."
+      }
+    ],
+    "summary": "For a customer-configured Accounts v2 `Account`, Stripe’s December 29 guide shows `/v1/customers/acct_xxxxx/cash_balance` for managing the customer’s cash balance. Use the Account ID on the Customers API when following this bank transfer subscription guide.",
+    "details": "- Create a product and recurring price. Associate each subscription with a customer-configured Account or a Customers v1 `Customer` with a valid email address. Bank transfers fund that customer’s cash balance (lines 11–47).\n- Create the subscription server-side with the price ID and either `customer_account` or `customer`. Set `collection_method=send_invoice` and configure the payment window with `days_until_due`. Both examples use 30 days and include `customer_balance` in `payment_settings[payment_method_types]` (lines 50–79).\n- When the subscription is due, Stripe sends an invoice. Sufficient cash marks it paid. Otherwise, the invoice gives the customer bank transfer instructions and a Hosted Invoice Page link. Subsequent invoices use the original price (line 81).\n- Optionally schedule changes with `from_subscription`. To test reconciliation, simulate an inbound transfer in the Dashboard or CLI. The guide describes automatic or manual reconciliation when funds arrive (lines 85–101).",
+    "change": "On November 7, 2026, the guide showed `v1/customers/acct_xxxxx/cash_balances` for managing a customer-configured Account’s cash balance. On December 29, 2026, it showed `/v1/customers/acct_xxxxx/cash_balance`, adding a leading slash and changing the final segment to singular. Both retain the Account ID on the Customers API (November line 21, December line 21). The Accounts v2 creation example moved from `2026-10-28.preview` to `2026-12-16.preview` (November and December lines 23–36). December also quotes the curl arguments for `customer_account`, `customer` and `from_subscription` (both captures, lines 62, 74 and 94). The subscription settings and invoice flow stayed the same (both captures, lines 50–81). These edits establish revised examples without establishing endpoint retirement, a mandatory version upgrade or a change in account eligibility.",
+    "locator": "December 29, 2026, lines 15–41 for customer identity, the Accounts v2 cash balance path and creation example, lines 50–81 for subscription creation and invoice payment, and lines 85–101 for scheduling and testing.",
+    "caption": "December 29, 2026 Stripe Billing guide to bank transfer subscriptions for Customers v1 and Accounts v2, including the revised Accounts v2 cash balance path.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide shows how a business can invoice a customer for a recurring subscription paid by bank transfer. Create a product and recurring price, then associate each subscription with a customer-configured Accounts v2 `Account` or a Customers v1 `Customer` with a valid email address. Transfers fund the customer’s cash balance. For Accounts v2, manage it through the Customers API using the Account ID, as in `/v1/customers/acct_xxxxx/cash_balance`. The Account creation example uses `2026-12-16.preview` (lines 11–47). On the server, pass the price ID and `customer_account` or `customer`, set `collection_method=send_invoice` and configure `days_until_due`. Both examples use 30 days and list `customer_balance` as the payment method type (lines 50–79). Stripe sends an invoice when the subscription is due and marks it paid if the cash balance covers it. Otherwise, the customer receives transfer instructions and a Hosted Invoice Page link. The guide describes automatic or manual reconciliation when funds arrive (lines 81 and 97–101).",
+      "For developers managing a customer-configured Accounts v2 Account’s cash balance, the November 7, 2026 guide showed `v1/customers/acct_xxxxx/cash_balances`. The December 29, 2026 guide shows `/v1/customers/acct_xxxxx/cash_balance`. Follow the December example with a leading slash and singular `cash_balance`, retaining the Account ID on the Customers API (both dates, line 21). The Accounts v2 creation example changed its `Stripe-Version` header from `2026-10-28.preview` to `2026-12-16.preview` (both dates, lines 23–36). December adds shell quotes around the `customer_account`, `customer` and `from_subscription` arguments without changing their roles (both dates, lines 62, 74 and 94). Both guides still associate each subscription with a customer, instruct developers to use `send_invoice` and configure `days_until_due`, and show `customer_balance` with a 30-day payment window. Sufficient cash still marks the invoice paid, while insufficient cash prompts transfer instructions (both dates, lines 17–21, 41 and 50–81). The edits do not establish that Stripe retired the earlier path, mandated a preview upgrade or changed eligibility."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:45:14+00:00",
+    "job": "S1175",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "53356997ce86668fc3ca976ddc4b7dd88e6d2f682c3c7b6e68355a73bf2c97a2",
+    "deadline": 165,
+    "bytes": 76118,
+    "thread_sha256": "08ebb4d9ebafbe267cf4d2d7c3e86b8c20395f671d6c7e4d7da5822cc4c53ed6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25821,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1253,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:47+00:00",
+    "elapsed": 32.91133970813826,
+    "answer": "81e028ba6bf5cc55ec2de2c4748f775352d7e43ac1417e4d1e5bfa791685a0e6"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:45:14+00:00",
+    "job": "S1175",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "53356997ce86668fc3ca976ddc4b7dd88e6d2f682c3c7b6e68355a73bf2c97a2",
+    "deadline": 165,
+    "bytes": 76118,
+    "thread_sha256": "08ebb4d9ebafbe267cf4d2d7c3e86b8c20395f671d6c7e4d7da5822cc4c53ed6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25821,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1253,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:47+00:00",
+    "elapsed": 32.91133970813826,
+    "answer": "81e028ba6bf5cc55ec2de2c4748f775352d7e43ac1417e4d1e5bfa791685a0e6"
+  },
+  "source/approved.json": {
+    "job": "S1175",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1175",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Subscriptions — Set Up Bank Transfer Subscription\"\ntype: source\ndate_ingested: 2026-05-13\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/bank-transfer\"\nraw_files:\n  - \"stripe-billing-subscriptions-bank-transfer-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-bank-transfer-2026-11-07.md\"\n  - \"stripe-subscriptions-bank-transfers-2026.md\"\ntags: [stripe, billing, subscriptions, bank-transfers, customer-balance, send-invoice]\n---\n\n## December 29, 2026 · Set up a subscription with bank transfers\n\nFor a customer-configured Accounts v2 `Account`, Stripe’s December 29 guide shows `/v1/customers/acct_xxxxx/cash_balance` for managing the customer’s cash balance. Use the Account ID on the Customers API when following this bank transfer subscription guide.\n\n- Create a product and recurring price. Associate each subscription with a customer-configured Account or a Customers v1 `Customer` with a valid email address. Bank transfers fund that customer’s cash balance (lines 11–47).\n- Create the subscription server-side with the price ID and either `customer_account` or `customer`. Set `collection_method=send_invoice` and configure the payment window with `days_until_due`. Both examples use 30 days and include `customer_balance` in `payment_settings[payment_method_types]` (lines 50–79).\n- When the subscription is due, Stripe sends an invoice. Sufficient cash marks it paid. Otherwise, the invoice gives the customer bank transfer instructions and a Hosted Invoice Page link. Subsequent invoices use the original price (line 81).\n- Optionally schedule changes with `from_subscription`. To test reconciliation, simulate an inbound transfer in the Dashboard or CLI. The guide describes automatic or manual reconciliation when funds arrive (lines 85–101).\n\nOn November 7, 2026, the guide showed `v1/customers/acct_xxxxx/cash_balances` for managing a customer-configured Account’s cash balance. On December 29, 2026, it showed `/v1/customers/acct_xxxxx/cash_balance`, adding a leading slash and changing the final segment to singular. Both retain the Account ID on the Customers API (November line 21, December line 21). The Accounts v2 creation example moved from `2026-10-28.preview` to `2026-12-16.preview` (November and December lines 23–36). December also quotes the curl arguments for `customer_account`, `customer` and `from_subscription` (both captures, lines 62, 74 and 94). The subscription settings and invoice flow stayed the same (both captures, lines 50–81). These edits establish revised examples without establishing endpoint retirement, a mandatory version upgrade or a change in account eligibility.\n\nEvidence — [[raw/stripe-billing-subscriptions-bank-transfer-2026-12-29|Set up a subscription with bank transfers, December 29]] · December 29, 2026, lines 15–41 for customer identity, the Accounts v2 cash balance path and creation example, lines 50–81 for subscription creation and invoice payment, and lines 85–101 for scheduling and testing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nShort integration guide for bank transfer subscriptions. Key constraints: `send_invoice` only, `customer_balance` PM type, cash balance required, customer/account association mandatory.\n\n## Required subscription parameters\n\n```js\nstripe.subscriptions.create({\n  customer: customerId,       // or customer_account for Accounts v2\n  items: [{ price: priceId }],\n  collection_method: 'send_invoice',  // REQUIRED — charge_automatically not supported\n  days_until_due: 30,                  // customer payment window\n  payment_settings: {\n    payment_method_types: ['customer_balance']  // REQUIRED\n  }\n})\n```\n\n## How it works\n\n1. Subscription due → Stripe sends invoice to customer's email\n2. If cash balance has sufficient funds → invoice auto-marked paid\n3. Otherwise → invoice includes bank transfer instructions + Hosted Invoice Page link\n4. Funds arrive → Stripe performs automatic or manual reconciliation\n5. Subsequent invoices use the same price\n\n## Accounts v2 cash balance note\n\nTo manage cash balance for customer-configured Accounts: use `v1/customers/acct_xxxxx/cash_balances` (Customer API with Account ID as path param, not a dedicated Accounts v2 endpoint).\n\n## Subscription schedule\n\n```js\nstripe.subscriptionSchedules.create({ from_subscription: subscriptionId })\n```\n\nCreate from existing subscription to schedule future changes.\n\n## Testing\n\nUse Stripe Dashboard or CLI to simulate inbound fund transfer. Stripe then runs automatic or manual reconciliation on the invoice.\n\n## Related pages\n\n- [[stripe-bank-transfers]] — concept page (updated with subscription facts)\n- [[stripe-customer-balance]] — customer cash balance\n- [[stripe-subscriptions]] — concept page\n- [[stripe]] — company page\n\n- [[raw/stripe-billing-subscriptions-bank-transfer-2026-11-07]] — November guide for subscription collection using bank transfer.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-bank-transfer-2026-12-29|December 29, 2026 · Set up a subscription with bank transfers]]\n\n- [[raw/stripe-billing-subscriptions-bank-transfer-2026-11-07|Previous capture for comparison]]\n\n- [[stripe-subscriptions-bank-transfers-2026]] — verbatim Stripe docs webpage\n",
+      "quotes": [
+        {
+          "text": "To manage the cash balance for a customer-configured `Account`, use the Customers API endpoint with the Account ID as the path parameter, for example `/v1/customers/acct_xxxxx/cash_balance`.",
+          "location": "L21"
+        },
+        {
+          "text": "Stripe-Version: 2026-12-16.preview",
+          "location": "L26"
+        },
+        {
+          "text": "Set [collection_method](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-collection_method) to `send_invoice`.",
+          "location": "L54"
+        },
+        {
+          "text": "-d \"payment_settings[payment_method_types][0]=customer_balance\"",
+          "location": "L66"
+        },
+        {
+          "text": "The invoice is marked as paid if the customer has enough funds in their [cash balance](https://docs.stripe.com/payments/customer-balance.md). Otherwise, it contains the necessary information needed for the customer to push funds from their bank account.",
+          "location": "L81"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1175-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-subscriptions-bank-transfers#December 29, 2026 · Set up a subscription with bank transfers|Set up a subscription with bank transfers]] — December 29, 2026 Stripe Billing guide to bank transfer subscriptions for Customers v1 and Accounts v2, including the revised Accounts v2 cash balance path.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-bank-transfer-2026-12-29.md",
+      "raw_sha256": "a8ced92f600ced6a61e7cb48de595f2351654cfad4ea5fd929d93367b23c86c7",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 21,
+          "text": "To manage the cash balance for a customer-configured `Account`, use the Customers API endpoint with the Account ID as the path parameter, for example `/v1/customers/acct_xxxxx/cash_balance`."
+        },
+        {
+          "line": 26,
+          "text": "Stripe-Version: 2026-12-16.preview"
+        },
+        {
+          "line": 54,
+          "text": "Set [collection_method](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-collection_method) to `send_invoice`."
+        },
+        {
+          "line": 66,
+          "text": "-d \"payment_settings[payment_method_types][0]=customer_balance\""
+        },
+        {
+          "line": 81,
+          "text": "The invoice is marked as paid if the customer has enough funds in their [cash balance](https://docs.stripe.com/payments/customer-balance.md). Otherwise, it contains the necessary information needed for the customer to push funds from their bank account."
+        }
+      ],
+      "summary": "For a customer-configured Accounts v2 `Account`, Stripe’s December 29 guide shows `/v1/customers/acct_xxxxx/cash_balance` for managing the customer’s cash balance. Use the Account ID on the Customers API when following this bank transfer subscription guide.",
+      "details": "- Create a product and recurring price. Associate each subscription with a customer-configured Account or a Customers v1 `Customer` with a valid email address. Bank transfers fund that customer’s cash balance (lines 11–47).\n- Create the subscription server-side with the price ID and either `customer_account` or `customer`. Set `collection_method=send_invoice` and configure the payment window with `days_until_due`. Both examples use 30 days and include `customer_balance` in `payment_settings[payment_method_types]` (lines 50–79).\n- When the subscription is due, Stripe sends an invoice. Sufficient cash marks it paid. Otherwise, the invoice gives the customer bank transfer instructions and a Hosted Invoice Page link. Subsequent invoices use the original price (line 81).\n- Optionally schedule changes with `from_subscription`. To test reconciliation, simulate an inbound transfer in the Dashboard or CLI. The guide describes automatic or manual reconciliation when funds arrive (lines 85–101).",
+      "change": "On November 7, 2026, the guide showed `v1/customers/acct_xxxxx/cash_balances` for managing a customer-configured Account’s cash balance. On December 29, 2026, it showed `/v1/customers/acct_xxxxx/cash_balance`, adding a leading slash and changing the final segment to singular. Both retain the Account ID on the Customers API (November line 21, December line 21). The Accounts v2 creation example moved from `2026-10-28.preview` to `2026-12-16.preview` (November and December lines 23–36). December also quotes the curl arguments for `customer_account`, `customer` and `from_subscription` (both captures, lines 62, 74 and 94). The subscription settings and invoice flow stayed the same (both captures, lines 50–81). These edits establish revised examples without establishing endpoint retirement, a mandatory version upgrade or a change in account eligibility.",
+      "locator": "December 29, 2026, lines 15–41 for customer identity, the Accounts v2 cash balance path and creation example, lines 50–81 for subscription creation and invoice payment, and lines 85–101 for scheduling and testing.",
+      "caption": "December 29, 2026 Stripe Billing guide to bank transfer subscriptions for Customers v1 and Accounts v2, including the revised Accounts v2 cash balance path.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide shows how a business can invoice a customer for a recurring subscription paid by bank transfer. Create a product and recurring price, then associate each subscription with a customer-configured Accounts v2 `Account` or a Customers v1 `Customer` with a valid email address. Transfers fund the customer’s cash balance. For Accounts v2, manage it through the Customers API using the Account ID, as in `/v1/customers/acct_xxxxx/cash_balance`. The Account creation example uses `2026-12-16.preview` (lines 11–47). On the server, pass the price ID and `customer_account` or `customer`, set `collection_method=send_invoice` and configure `days_until_due`. Both examples use 30 days and list `customer_balance` as the payment method type (lines 50–79). Stripe sends an invoice when the subscription is due and marks it paid if the cash balance covers it. Otherwise, the customer receives transfer instructions and a Hosted Invoice Page link. The guide describes automatic or manual reconciliation when funds arrive (lines 81 and 97–101).",
+        "For developers managing a customer-configured Accounts v2 Account’s cash balance, the November 7, 2026 guide showed `v1/customers/acct_xxxxx/cash_balances`. The December 29, 2026 guide shows `/v1/customers/acct_xxxxx/cash_balance`. Follow the December example with a leading slash and singular `cash_balance`, retaining the Account ID on the Customers API (both dates, line 21). The Accounts v2 creation example changed its `Stripe-Version` header from `2026-10-28.preview` to `2026-12-16.preview` (both dates, lines 23–36). December adds shell quotes around the `customer_account`, `customer` and `from_subscription` arguments without changing their roles (both dates, lines 62, 74 and 94). Both guides still associate each subscription with a customer, instruct developers to use `send_invoice` and configure `days_until_due`, and show `customer_balance` with a 30-day payment window. Sufficient cash still marks the invoice paid, while insufficient cash prompts transfer instructions (both dates, lines 17–21, 41 and 50–81). The edits do not establish that Stripe retired the earlier path, mandated a preview upgrade or changed eligibility."
+      ]
+    },
+    "review": {
+      "job_id": "S1175",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Stripe Subscriptions line 460 presents `customer_balance` as required alongside `send_invoice`. Both November 7 and December 29 guides explicitly instruct developers to set `send_invoice` and configure `days_until_due` at lines 54–55. They show `customer_balance` and 30 days in examples at lines 65–66 and 77–78. Qualify those example values accordingly. The source, both standalone answers and proposed reciprocal caption are independently grounded. Both captures at line 21 retain the Customers API and Account ID for managing a customer-configured Account’s cash balance. December changes the example from `v1/customers/acct_xxxxx/cash_balances` to `/v1/customers/acct_xxxxx/cash_balance`. The preview header change applies to Account creation at line 26. The shell quoting changes at lines 62, 74 and 94 leave the illustrated operations unchanged. The answers preserve customer association, invoice collection and the sufficient-funds condition without inferring endpoint retirement, mandatory upgrades or eligibility changes. The historical guide remains separately identified. All five quotes match their current locators, and the dated reciprocal link resolves to the proposed chapter. The empty local findings are consistent with the source review.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1175-route"
+      ]
+    },
+    "review_sha256": "978b8fc45be84f5f9079234fb9f9c81034c4f0c3e32f1206803ab5496accdc6d",
+    "worker_sha256": "81e028ba6bf5cc55ec2de2c4748f775352d7e43ac1417e4d1e5bfa791685a0e6",
+    "baseline": "2d00223fdda79c0478c517e0fe44188224938672a021b5ed191d15c51ed60154"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S1175",
+      "stage": "classification",
+      "raw_sha256": "a8ced92f600ced6a61e7cb48de595f2351654cfad4ea5fd929d93367b23c86c7",
+      "result_sha256": "6ef644c6ecb72b9aff5e2bb72e27e70edb4af9db12453c0a1bb8bc04bb1e7b90",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S1175",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Guides and other docs",
+    "section": "billing",
+    "title": "Set up a subscription with bank transfers",
+    "reason": "Targeted check for a changed limit, condition, identifier, instruction, example or availability statement.",
+    "source_match": "Link only",
+    "review_step": "Check whether this navigation item now warrants a factual source.",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/bank-transfer",
+    "raw_path": "raw/stripe-billing-subscriptions-bank-transfer-2026-12-29.md",
+    "current_line": "21",
+    "prior_raw": "raw/stripe-billing-subscriptions-bank-transfer-2026-11-07.md",
+    "prior_line": "21",
+    "source_paths": "wiki/sources/source-stripe-subscriptions-bank-transfers.md",
+    "first_source_line": "",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/f407bba56bcc4a30eaf65541/content.diff",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "wiki/stripe-index.md | wiki/sources/source-stripe-subscriptions-bank-transfers.md",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "text",
+    "raw_sha256": "a8ced92f600ced6a61e7cb48de595f2351654cfad4ea5fd929d93367b23c86c7",
+    "prior_sha256": "8879f21930eb461a108f86c03395a7a4e307a96df2464a8962c78e2ed610ccc8",
+    "diff_sha256": "8f1d133b41a334c5e80f6e7a06022e86022be79c2d20b5866beed5bc0e7f387a",
+    "source_sha256": "2d00223fdda79c0478c517e0fe44188224938672a021b5ed191d15c51ed60154",
+    "older_evidence_sha256": "",
+    "response_sha256": "d8828ccdf4acdbabb58aaba1214964e342880d98abc0504988b8a0c904d09d24",
+    "job_id": "S1175",
+    "source_target": "wiki/sources/source-stripe-subscriptions-bank-transfers.md",
+    "concept": "stripe-subscriptions",
+    "concept_path": "wiki/concepts/stripe-subscriptions.md",
+    "questions": [
+      "For “Set up a subscription with bank transfers”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Set up a subscription with bank transfers”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 63,
+    "routing_basis": "Older factual owner with matching subject. Review the full November and December pair separately from the original owner. Verify scope and retain each dated identity. No redirect assumed.",
+    "possible_parents": [],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December 29 cash balance path corrects actionable guidance in the existing bank transfer subscription source, supporting source_required. The proposed owner and Stripe Subscriptions Sources entry at line 460 are appropriate, with the older plural-URL capture kept distinct. Both answers accurately preserve the customer models, invoice conditions and example qualifications. The comparison identifies every substantive documentation edit without inferring runtime behavior or eligibility. All three quotes match their current lines. No material omissions or unresolved findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-30T14:35:18+00:00",
+    "job": "S1175",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "eb5f8f40c941de8bef651b0337e5ba06493f977a009f931973ea6c82bf797e1b",
+    "deadline": 165,
+    "bytes": 77318,
+    "thread_sha256": "69de5c90ab72fb9309a47698d9205eb67dadb0ca4fd163366c15c80646b2933d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26109,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 110,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:31+00:00",
+    "elapsed": 12.439149750163779,
+    "answer": "d41b8e941f9877e3f589a6d7ab01f4238415f7eafce08ed8657486adc09d6ebe"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:35:18+00:00",
+    "job": "S1175",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "eb5f8f40c941de8bef651b0337e5ba06493f977a009f931973ea6c82bf797e1b",
+    "deadline": 165,
+    "bytes": 77318,
+    "thread_sha256": "69de5c90ab72fb9309a47698d9205eb67dadb0ca4fd163366c15c80646b2933d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26109,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 110,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:31+00:00",
+    "elapsed": 12.439149750163779,
+    "answer": "d41b8e941f9877e3f589a6d7ab01f4238415f7eafce08ed8657486adc09d6ebe"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The existing source’s Accounts v2 cash balance note directs readers to the plural `v1/customers/acct_xxxxx/cash_balances` path. The December 29 guide gives `/v1/customers/acct_xxxxx/cash_balance` for that same operation. This changes actionable guidance in an existing factual source. The separate customer balance source covers Customer retrieval with expansion, a different operation. The existing bank transfer subscription source and the Stripe Subscriptions concept’s Sources entry at line 460 are suitable owners. Preserve the older plural-URL guide’s separate identity.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 21,
+        "text": "use the Customers API endpoint with the Account ID as the path parameter, for example `/v1/customers/acct_xxxxx/cash_balance`"
+      },
+      {
+        "line": 26,
+        "text": "Stripe-Version: 2026-12-16.preview"
+      },
+      {
+        "line": 81,
+        "text": "The invoice is marked as paid if the customer has enough funds in their [cash balance](https://docs.stripe.com/payments/customer-balance.md)."
+      }
+    ],
+    "q1": "The December 29, 2026 guide shows a business how to set up recurring bank transfer invoices. Create a product and recurring price, then associate each subscription with a customer-configured Accounts v2 Account or Customers v1 Customer with a valid email address. Bank transfer funds are held in that customer’s cash balance (lines 11–21, 39–41). For Accounts v2 cash balance management, use the Account ID on the Customers API, illustrated by `/v1/customers/acct_xxxxx/cash_balance`. The Account creation example uses `2026-12-16.preview` (lines 21–36). On the server, use the price ID and `customer_account` or `customer` as appropriate, set `collection_method=send_invoice` and configure `days_until_due`. Both examples use 30 days and include `customer_balance` in `payment_settings[payment_method_types]` (lines 50–79). When the subscription is due, Stripe sends an invoice and marks it paid if the customer has sufficient cash balance. Otherwise the invoice gives the customer bank transfer instructions and a Hosted Invoice Page link (line 81). The guide also covers optional scheduling and simulated inbound transfers with automatic or manual invoice reconciliation (lines 85–101).",
+    "q2": "On November 7, 2026, the Accounts v2 cash balance management example used `v1/customers/acct_xxxxx/cash_balances`. On December 29, 2026, it used `/v1/customers/acct_xxxxx/cash_balance`, adding a leading slash and changing the final segment to singular. Both direct readers to pass the customer-configured Account ID to the Customers API (line 21 in both captures). Use the December path when following that guide. The edit does not establish when API behavior changed or whether the earlier path worked. The Accounts v2 creation example advanced from `2026-10-28.preview` to `2026-12-16.preview` (lines 24–26 in both). December also quoted the curl arguments for `customer_account`, `customer` and `from_subscription` (lines 62, 74 and 94 in both). These example edits establish no new general version requirement or eligibility change. The invoice collection instructions, payment window configuration, cash balance payment condition and reconciliation guidance stayed the same (both captures, lines 50–81 and 97–101)."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-30T14:34:53+00:00",
+    "job": "S1175",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "41d0b3761d5e1a1ead4e7b75739ebf4bbf4130eff7381a11336a40eafa586e43",
+    "deadline": 165,
+    "bytes": 72821,
+    "thread_sha256": "8e555b1a553ced28971536f84fc07c22346e22588a8669b4fa04dba4a6f258ba",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25069,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 724,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:18+00:00",
+    "elapsed": 25.44078916683793,
+    "answer": "6ef644c6ecb72b9aff5e2bb72e27e70edb4af9db12453c0a1bb8bc04bb1e7b90"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-30T14:34:53+00:00",
+    "job": "S1175",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "41d0b3761d5e1a1ead4e7b75739ebf4bbf4130eff7381a11336a40eafa586e43",
+    "deadline": 165,
+    "bytes": 72821,
+    "thread_sha256": "8e555b1a553ced28971536f84fc07c22346e22588a8669b4fa04dba4a6f258ba",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25069,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 724,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:35:18+00:00",
+    "elapsed": 25.44078916683793,
+    "answer": "6ef644c6ecb72b9aff5e2bb72e27e70edb4af9db12453c0a1bb8bc04bb1e7b90"
+  },
+  "triage/approved.json": {
+    "id": "S1175",
+    "attempt": 1,
+    "worker": "6ef644c6ecb72b9aff5e2bb72e27e70edb4af9db12453c0a1bb8bc04bb1e7b90",
+    "reviewer": "d41b8e941f9877e3f589a6d7ab01f4238415f7eafce08ed8657486adc09d6ebe",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The existing source’s Accounts v2 cash balance note directs readers to the plural `v1/customers/acct_xxxxx/cash_balances` path. The December 29 guide gives `/v1/customers/acct_xxxxx/cash_balance` for that same operation. This changes actionable guidance in an existing factual source. The separate customer balance source covers Customer retrieval with expansion, a different operation. The existing bank transfer subscription source and the Stripe Subscriptions concept’s Sources entry at line 460 are suitable owners. Preserve the older plural-URL guide’s separate identity.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 21,
+          "text": "use the Customers API endpoint with the Account ID as the path parameter, for example `/v1/customers/acct_xxxxx/cash_balance`"
+        },
+        {
+          "line": 26,
+          "text": "Stripe-Version: 2026-12-16.preview"
+        },
+        {
+          "line": 81,
+          "text": "The invoice is marked as paid if the customer has enough funds in their [cash balance](https://docs.stripe.com/payments/customer-balance.md)."
+        }
+      ],
+      "q1": "The December 29, 2026 guide shows a business how to set up recurring bank transfer invoices. Create a product and recurring price, then associate each subscription with a customer-configured Accounts v2 Account or Customers v1 Customer with a valid email address. Bank transfer funds are held in that customer’s cash balance (lines 11–21, 39–41). For Accounts v2 cash balance management, use the Account ID on the Customers API, illustrated by `/v1/customers/acct_xxxxx/cash_balance`. The Account creation example uses `2026-12-16.preview` (lines 21–36). On the server, use the price ID and `customer_account` or `customer` as appropriate, set `collection_method=send_invoice` and configure `days_until_due`. Both examples use 30 days and include `customer_balance` in `payment_settings[payment_method_types]` (lines 50–79). When the subscription is due, Stripe sends an invoice and marks it paid if the customer has sufficient cash balance. Otherwise the invoice gives the customer bank transfer instructions and a Hosted Invoice Page link (line 81). The guide also covers optional scheduling and simulated inbound transfers with automatic or manual invoice reconciliation (lines 85–101).",
+      "q2": "On November 7, 2026, the Accounts v2 cash balance management example used `v1/customers/acct_xxxxx/cash_balances`. On December 29, 2026, it used `/v1/customers/acct_xxxxx/cash_balance`, adding a leading slash and changing the final segment to singular. Both direct readers to pass the customer-configured Account ID to the Customers API (line 21 in both captures). Use the December path when following that guide. The edit does not establish when API behavior changed or whether the earlier path worked. The Accounts v2 creation example advanced from `2026-10-28.preview` to `2026-12-16.preview` (lines 24–26 in both). December also quoted the curl arguments for `customer_account`, `customer` and `from_subscription` (lines 62, 74 and 94 in both). These example edits establish no new general version requirement or eligibility change. The invoice collection instructions, payment window configuration, cash balance payment condition and reconciliation guidance stayed the same (both captures, lines 50–81 and 97–101)."
+    }
+  }
+}

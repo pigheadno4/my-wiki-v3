@@ -2,10 +2,11 @@
 title: "Stripe Docs — Set up future payments with Naira card"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-01
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/ng-card/set-up-future-payments"
 raw_files:
+  - "stripe-billing-subscriptions-ng-card-variant-c8486b9656-2026-11-07.md"
   - "stripe-ng-card-set-up-future-payments-2025.md"
 tags: [stripe, nigeria, naira, ng-card, recurring, setup-intents, mandate, merchant-of-record]
 ---
@@ -17,6 +18,8 @@ The May 8, 2026 [[stripe|Stripe]] guide covers saving a Naira card (`ng_card`) f
 ## Consent and customer identity
 
 The May Checkout branch requires upfront customer opt-in. Keep a record of the written agreement. For off-session use, explain which payments the business may initiate, expected frequency and timing, how the amount is determined and, for subscriptions, the cancellation policy. Checkout also requires the customer to authorize the local merchant-of-record provider for future payments. Those permissions are separate from the API's `mandate_data` and from the result of setup. Map the Stripe Customer ID to the merchant's customer record and use that Customer when saving the payment method. See May raw lines 29–94 and 110–151.
+
+- [[source-stripe-billing-subscriptions-ng-card-hosted-checkout]] — Separate November hosted Checkout example for subscriptions using Nigerian cards.
 
 ## May 8, 2026 save paths
 
@@ -32,7 +35,18 @@ The server creates a Customer-linked SetupIntent with `ng_card` in historical `p
 
 The May guide creates a separate PaymentIntent on the server with historical `payment_method_types: ['ng_card']`, the Customer ID, `confirm=true`, `setup_future_usage=off_session` and `return_url`. The prose calls `mandate_data` optional. The example supplies online acceptance with explicit IP address and user agent, uses NGN and automatic capture, and the guide passes the PaymentIntent client secret to the client to continue. The separately captured November [[raw/stripe-api-payment-intents-create-2026-11-07|Create PaymentIntent reference]] also marks the object optional and usable with `confirm=true` (lines 627–630). See May raw lines 332–370.
 
-The separate November [[raw/stripe-billing-subscriptions-ng-card-variant-c8486b9656-2026-11-07|Billing SetupIntents subscription example]] confirms the SetupIntent server-side with explicit IP address and user agent, then passes the client secret to Stripe.js for the redirect and mandate authorization (lines 36–58). The acceptance fields follow the integration and confirmation route. An optional request payload leaves the May guide's written-permission requirement separate.
+See [[#November 2026 Nigerian cards with Setup Intents]] for the separate Billing subscription flow.
+
+## November 2026 Nigerian cards with Setup Intents
+
+The [November 7, 2026 Billing SetupIntents variant](https://docs.stripe.com/billing/subscriptions/ng-card?api-integration=setupintents) says to convert prices to NGN for Naira card. Its example is a stock-photo subscription with a **100,000 NGN** monthly recurring Price (Billing SetupIntents raw lines 16–34).
+
+The illustrated server SetupIntent request supplies a Customer, `confirm=true`, a return URL, `usage=off_session`, `payment_method_data[type]=ng_card`, automatic payment methods and online acceptance data. The server-side confirmation example supplies explicit customer IP address and user-agent fields. Pass the SetupIntent client secret to Stripe.js to redirect the customer to the local processor for mandate authorization. The separate Subscription create example supplies the Customer, recurring Price and `off_session=true` and uses the SetupIntent response’s PaymentMethod ID as `default_payment_method`. The request’s online mandate data and off-session settings are separate from the standalone setup guide’s [[#Consent and customer identity|written-agreement guidance]] (Billing SetupIntents raw lines 36–67).
+
+> [!warning] Contradiction
+> The introduction describes two calls, beginning with Subscription and PaymentIntent creation. The body shows SetupIntent creation and mandate authorization before Subscription creation and then describes separate PaymentIntent confirmation. It also says Subscription creation automatically charges the preset method. The capture leaves the executable sequence and the condition for additional confirmation unresolved (Billing SetupIntents raw lines 11–14 and 36–83).
+
+The PaymentIntent confirmation example uses the ID from the Subscription response, a return URL and unusual `payment_method_data[]` form entries. Its encoding remains unresolved. The guide says `requires_action` calls for customer completion and describes the Subscription becoming active and saving the default method after successful payment. The capture gives no explicit API version, account eligibility, verified future payment or live charge. The distinct [[source-stripe-billing-subscriptions-ng-card-hosted-checkout|hosted subscription Checkout variant]] uses a separate Session flow (Billing SetupIntents raw lines 69–83).
 
 ## May standalone PaymentIntent redirect
 
@@ -58,8 +72,13 @@ The November navigation index supplies neither a migrated `ng_card` flow nor an 
 - [[source-stripe-nigeria-payment-methods]] — Nigeria overview
 - [[stripe]] — Stripe company page
 
+- [[raw/stripe-billing-subscriptions-ng-card-2026-11-07]] — November Nigerian card subscription setup and collection selector.
+
+- [[raw/stripe-billing-subscriptions-ng-card-variant-9d45a6ebe3-2026-11-07]] — Separate Nigerian card subscription Payment Intents variant navigation.
+
 ## Raw Sources
 
+- [[raw/stripe-billing-subscriptions-ng-card-variant-c8486b9656-2026-11-07|November 2026 Nigerian card Billing SetupIntents variant (84 lines)]]
 - [[raw/stripe-ng-card-set-up-future-payments-2025|Set up future payments with Naira card, May 8, 2026 full capture]] — verbatim webpage content
 
 ## Related raw API references

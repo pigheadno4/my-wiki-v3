@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4091",
+    "stage": "source",
+    "raw_sha256": "163f8399677449dca4036972ec5b3f9479b9c12b2733b7a32eeff740156c742a",
+    "result_sha256": "7a13a9b3d371391897ab9f11610acc908f7a66f05ce914b519cde678f2c71e80",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4091",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payment-element-billing-details.md",
+    "canonical_url": "https://docs.stripe.com/payments/payment-element/control-billing-details-collection",
+    "raw_path": "raw/stripe-payments-payment-element-control-billing-details-collection-2026-12-29.md",
+    "raw_sha256": "163f8399677449dca4036972ec5b3f9479b9c12b2733b7a32eeff740156c742a",
+    "concept": "stripe-elements",
+    "source_baseline": "adf0bc67c0baf0665c6c87e788c353984efb385897ea9f562558d194f207ec80",
+    "concept_baseline": "05c8fa72d8f238e60501b92d505a9443581dfabccf3bc255535287f3aac41b73"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4091",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Control Billing Details Collection in the Payment Element\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-element/control-billing-details-collection\"\nraw_files:\n  - \"stripe-payments-payment-element-control-billing-details-collection-2026-12-29.md\"\n  - \"stripe-payments-payment-element-control-billing-details-collection-2026-11-07.md\"\n  - \"stripe-changelog-endive-2026-09-30-strict-billing-details-validation-2026-11-07.md\"\n  - \"stripe-payment-element-billing-details-2025.md\"\ntags: [stripe, payment-element, billing-details, address-collection, fields, if_required, never, auto]\n---\n\n## December 29, 2026 · Control billing details collection\n\nConfigure `fields.billingDetails` to control which billing fields the Payment Element collects. With `never`, your integration must supply omitted fields at confirmation. The December `stripe.confirmPayment()` example puts the address under `confirmParams.payment_method_data.billing_details.address`.\n\n- `auto` lets Stripe choose fields per payment method and requires no additional billing details at confirmation. `always` collects the billing name, and payment-method-specific settings override the top-level setting.\n- `if_required` collects only the required billing address fields. It can reduce friction but may increase network fees on network cost plus pricing and affect authorization rates. For a full address, the Address Element in billing mode attaches collected details automatically at confirmation.\n\nOn November 7, 2026 (L33–49), the `stripe.confirmPayment()` example supplied the hidden address under `payment_method.billing_details.address`. On December 29, 2026 (L33–53), it used `confirmParams.payment_method_data.billing_details.address` and showed `elements`, `confirmParams.return_url` and an example `state`. Both guides required manually supplying omitted fields at confirmation. The revised example establishes no new requirement for `state` or change in SDK behavior.\n\nEvidence — [[raw/stripe-payments-payment-element-control-billing-details-collection-2026-12-29|Control billing details collection, December 29]] · L11–16 for collection modes, L18–53 for hiding and confirming fields, L55–69 for minimum address collection, L71–100 for name overrides and L102–104 for full addresses.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/payment-element/control-billing-details-collection\n\nThe November 7, 2026 web guide described how to configure Payment Element billing fields, including an `always` option for billing names and payment-method-specific overrides.\n\n> [!warning] Contradiction\n> The earlier three-mode summary omitted `always` and described `if_required` too broadly. The November guide documented `always` for billing names and limited `if_required` to billing address fields (L11–16, L53–55, L67–81).\n\n- All fields defaulted to `auto`. Stripe selected fields for each payment method based on customer friction and authorization success rates. This mode required no additional billing details at confirmation (L14–16).\n- Setting `fields.billingDetails.name` to `always` collected the billing name even when a payment method normally omitted it. Method-specific settings took precedence. The example set `fields.klarna.billingDetails.name` to `always` while leaving the top-level name setting at `auto` (L67–96).\n- `if_required` collected only the billing address fields needed to complete payment with the selected method. It could reduce friction but might increase network fees for businesses on network cost plus pricing and affect authorization rates (L53–65).\n- `never` hid all billing fields or selected fields collected elsewhere. The standalone `stripe.confirmPayment()` example required the integration to supply omitted fields manually and illustrated an address under `payment_method.billing_details`. The example did not establish Endive Checkout Sessions validation rules (L11, L18–48).\n- For a full billing address, the guide described pairing the Payment Element with the Address Element in billing mode. The collected details attached automatically at confirmation (L98–100).\n\nSee [[stripe-elements]].\n\n- [[stripe]]\n\n## Summary\n\nReference guide for the `fields.billingDetails` option on the Payment Element. Three modes control how billing details (address, name, email) are collected.\n\n## The Three Modes\n\n| Mode | Behavior | Trade-off |\n| --- | --- | --- |\n| `auto` (default) | Stripe decides per payment method based on friction vs auth rate | Best balance |\n| `never` | Field hidden for all payment methods; **must** pass value manually at confirm time | Requires manual injection at confirm |\n| `if_required` | Collect only fields strictly required per payment method | Higher network fees (IC+ pricing); potential auth rate impact |\n\nCan be set globally (all billing fields) or per-field: `address`, `name`, `email`.\n\n- [[source-stripe-js-elements-object-create-payment-element]] — November 2026 Stripe guide — Create the Payment Element.\n\n## `never` Pattern\n\n```js\n// Create — hide address\nelements.create('payment', { fields: { billingDetails: { address: 'never' } } });\n\n// Confirm — must manually supply hidden fields\nstripe.confirmPayment({\n  payment_method: {\n    billing_details: {\n      address: { line1: '123 Main Street', city: 'Anytown', country: 'US', postal_code: '12345' }\n    }\n  }\n});\n```\n\n**Critical**: failing to pass hidden fields at confirm time will break payment methods that require them.\n\n### September 2026 Endive Stripe.js required billing details\n\nIn Endive Stripe.js, Elements with Checkout Sessions must supply any required billing field whose collection is disabled with `fields.billingDetails` set to `never`. If required data is still missing at `checkout.confirm()`, Stripe.js throws an integration error. Optional fields such as `address.line2` are exempt. Previous Stripe.js major versions retain the earlier behavior. Leave fields you do not collect as `auto`, so the Element can collect them when required. Use the global `never` setting only if your integration supplies all applicable details (changelog raw lines 9–25).\n\n- **Name and address.** Use `updateBillingAddress()`, the `billingAddress` confirmation option, or the Billing Address Element.\n- **Automatic tax.** With Payment Element billing-address collection disabled, Stripe directs you to supply the tax address through the Address Element or `updateBillingAddress()`, and to omit `billingAddress` at confirmation. See [[source-stripe-checkout-collect-taxes#Address Collection for Tax|address collection for tax]].\n- **Email.** Use `updateEmail()` before confirming, or supply `email` to `checkout.confirm()`.\n- **Phone.** Enable `phone_number_collection.enabled` on the Checkout Session, call `updatePhoneNumber()`, or pass `phoneNumber` to `checkout.confirm()`.\n\nThe capture gives no exact error code or exhaustive required-fields matrix. This browser change applies to the Checkout Sessions SDK. The standalone `stripe.confirmPayment()` example above follows its own path. See [[source-stripe-collect-addresses#API Path Differences|address collection API paths]] (changelog raw lines 27–44).\n\n- [[source-stripe-js-custom-checkout-create-payment-element]] — November 2026 Stripe guide — Create a Payment Element.\n\n## `if_required` Pattern\n\n```js\nelements.create('payment', { fields: { billingDetails: { address: 'if_required' } } });\n```\n\nReduces friction but may increase network fees (IC+ pricing plans) and affect authorization rates.\n\n## Address Element Integration\n\nFor full billing address collection, use the Address Element in billing mode alongside the Payment Element — billing details attach automatically at confirmation.\n\n## Related Pages\n\n- [[source-stripe-payment-element]] — primary Payment Element source\n- [[stripe-address-element]] — Address Element for full billing address collection\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-element-control-billing-details-collection-2026-12-29|December 29, 2026 · Control billing details collection]]\n\n- [[raw/stripe-payments-payment-element-control-billing-details-collection-2026-11-07|payments/payment-element/control-billing-details-collection · 2026-11-07]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-strict-billing-details-validation-2026-11-07|September 30, 2026 Endive Stripe.js billing details validation changelog]]\n- [[stripe-payment-element-billing-details-2025]] — verbatim billing details control guide\n",
+    "quotes": [
+      {
+        "text": "When `never` is set, you must manually pass in the omitted billing fields at the confirmation time:",
+        "location": "L33"
+      },
+      {
+        "text": "payment_method_data: {",
+        "location": "L40"
+      },
+      {
+        "text": "Payment-method-specific settings override the top-level `billingDetails` setting.",
+        "location": "L85"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4091-route",
+          "target_path": "wiki/concepts/stripe-elements.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payment-element-billing-details#December 29, 2026 · Control billing details collection|Control billing details collection]] — December 29, 2026 Payment Element guide to billing field choices and supplying a hidden address in `stripe.confirmPayment()`.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-payment-element-control-billing-details-collection-2026-12-29.md",
+    "raw_sha256": "163f8399677449dca4036972ec5b3f9479b9c12b2733b7a32eeff740156c742a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4091",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the collection modes, method-specific overrides, confirmation obligations, pricing qualifications and Address Element behavior. The current chapter and both standalone answers accurately distinguish the revised address example from unchanged requirements and avoid inferring an SDK change. All three quotes match their current locators. The reciprocal link identifies the correct dated chapter and confirmation method. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4091-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:57:11+00:00",
+    "job": "S4091",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ff6fb4e6293436abb5481ed629a59001c1cb6d2e44bba2570c03498425702561",
+    "deadline": 165,
+    "bytes": 39578,
+    "thread_sha256": "660f7d96b6bacf467ff424529b24ec9986876b77a162ed891fec48df229d4e86",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17535,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 148,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:24+00:00",
+    "elapsed": 12.50099966605194,
+    "answer": "e8f0d7a3bc49870a3c22116bacaba323ae38423dfee7f4be3153db339dc80b40"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:57:11+00:00",
+    "job": "S4091",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ff6fb4e6293436abb5481ed629a59001c1cb6d2e44bba2570c03498425702561",
+    "deadline": 165,
+    "bytes": 39578,
+    "thread_sha256": "660f7d96b6bacf467ff424529b24ec9986876b77a162ed891fec48df229d4e86",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17535,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 148,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:24+00:00",
+    "elapsed": 12.50099966605194,
+    "answer": "e8f0d7a3bc49870a3c22116bacaba323ae38423dfee7f4be3153db339dc80b40"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 33,
+        "text": "When `never` is set, you must manually pass in the omitted billing fields at the confirmation time:"
+      },
+      {
+        "line": 40,
+        "text": "payment_method_data: {"
+      },
+      {
+        "line": 85,
+        "text": "Payment-method-specific settings override the top-level `billingDetails` setting."
+      }
+    ],
+    "summary": "Configure `fields.billingDetails` to control which billing fields the Payment Element collects. With `never`, your integration must supply omitted fields at confirmation. The December `stripe.confirmPayment()` example puts the address under `confirmParams.payment_method_data.billing_details.address`.",
+    "details": "- `auto` lets Stripe choose fields per payment method and requires no additional billing details at confirmation. `always` collects the billing name, and payment-method-specific settings override the top-level setting.\n- `if_required` collects only the required billing address fields. It can reduce friction but may increase network fees on network cost plus pricing and affect authorization rates. For a full address, the Address Element in billing mode attaches collected details automatically at confirmation.",
+    "change": "On November 7, 2026 (L33–49), the `stripe.confirmPayment()` example supplied the hidden address under `payment_method.billing_details.address`. On December 29, 2026 (L33–53), it used `confirmParams.payment_method_data.billing_details.address` and showed `elements`, `confirmParams.return_url` and an example `state`. Both guides required manually supplying omitted fields at confirmation. The revised example establishes no new requirement for `state` or change in SDK behavior.",
+    "locator": "L11–16 for collection modes, L18–53 for hiding and confirming fields, L55–69 for minimum address collection, L71–100 for name overrides and L102–104 for full addresses.",
+    "caption": "December 29, 2026 Payment Element guide to billing field choices and supplying a hidden address in `stripe.confirmPayment()`.",
+    "definition": "",
+    "answers": [
+      "Configure the Payment Element’s `fields.billingDetails` to choose what it collects from the customer. By default, `auto` lets Stripe choose per payment method without additional billing details at confirmation. Use `always` for the billing name, with method-specific settings taking precedence, or `if_required` for only the address fields needed to pay. The latter may raise network fees on network cost plus pricing and affect authorization rates (December 29, 2026, L11–16, L55–59, L71–100). If you collect details elsewhere, `never` hides all or selected fields across payment methods and your integration must supply omitted fields at confirmation. The `stripe.confirmPayment()` example covers a hidden address. For a full address, the Address Element in billing mode attaches collected details automatically at confirmation (L18–53, L102–104).",
+      "The November 7, 2026 `stripe.confirmPayment()` example placed the hidden address at `payment_method.billing_details.address` (L33–49). The December 29, 2026 example places it at `confirmParams.payment_method_data.billing_details.address` and includes `elements`, `confirmParams.return_url` and a sample `state` (L33–53). Both captures require manually supplying fields hidden with `never` at confirmation (L20–33 in both) and retain the same `auto`, `if_required` and `always` choices (L11–16 in both). The example revision does not establish a new SDK rule or make `state` universally required."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:56:45+00:00",
+    "job": "S4091",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "58208bb5057412e13727b70adfd0dae881a52cf1eb33f989d2803e37eb927945",
+    "deadline": 165,
+    "bytes": 34103,
+    "thread_sha256": "2e2c931e8f49d6542d734022022dc81fba501bcb7411f525a9da5d625a61afe3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16129,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 716,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:11+00:00",
+    "elapsed": 26.413798165973276,
+    "answer": "e54d3c59fd06adb90e3e7cf03592f74235f738707b154edd62055c627ab7c279"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:56:45+00:00",
+    "job": "S4091",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "58208bb5057412e13727b70adfd0dae881a52cf1eb33f989d2803e37eb927945",
+    "deadline": 165,
+    "bytes": 34103,
+    "thread_sha256": "2e2c931e8f49d6542d734022022dc81fba501bcb7411f525a9da5d625a61afe3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16129,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 716,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:11+00:00",
+    "elapsed": 26.413798165973276,
+    "answer": "e54d3c59fd06adb90e3e7cf03592f74235f738707b154edd62055c627ab7c279"
+  },
+  "source/approved.json": {
+    "job": "S4091",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4091",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Control Billing Details Collection in the Payment Element\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-element/control-billing-details-collection\"\nraw_files:\n  - \"stripe-payments-payment-element-control-billing-details-collection-2026-12-29.md\"\n  - \"stripe-payments-payment-element-control-billing-details-collection-2026-11-07.md\"\n  - \"stripe-changelog-endive-2026-09-30-strict-billing-details-validation-2026-11-07.md\"\n  - \"stripe-payment-element-billing-details-2025.md\"\ntags: [stripe, payment-element, billing-details, address-collection, fields, if_required, never, auto]\n---\n\n## December 29, 2026 · Control billing details collection\n\nConfigure `fields.billingDetails` to control which billing fields the Payment Element collects. With `never`, your integration must supply omitted fields at confirmation. The December `stripe.confirmPayment()` example puts the address under `confirmParams.payment_method_data.billing_details.address`.\n\n- `auto` lets Stripe choose fields per payment method and requires no additional billing details at confirmation. `always` collects the billing name, and payment-method-specific settings override the top-level setting.\n- `if_required` collects only the required billing address fields. It can reduce friction but may increase network fees on network cost plus pricing and affect authorization rates. For a full address, the Address Element in billing mode attaches collected details automatically at confirmation.\n\nOn November 7, 2026 (L33–49), the `stripe.confirmPayment()` example supplied the hidden address under `payment_method.billing_details.address`. On December 29, 2026 (L33–53), it used `confirmParams.payment_method_data.billing_details.address` and showed `elements`, `confirmParams.return_url` and an example `state`. Both guides required manually supplying omitted fields at confirmation. The revised example establishes no new requirement for `state` or change in SDK behavior.\n\nEvidence — [[raw/stripe-payments-payment-element-control-billing-details-collection-2026-12-29|Control billing details collection, December 29]] · L11–16 for collection modes, L18–53 for hiding and confirming fields, L55–69 for minimum address collection, L71–100 for name overrides and L102–104 for full addresses.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/payment-element/control-billing-details-collection\n\nThe November 7, 2026 web guide described how to configure Payment Element billing fields, including an `always` option for billing names and payment-method-specific overrides.\n\n> [!warning] Contradiction\n> The earlier three-mode summary omitted `always` and described `if_required` too broadly. The November guide documented `always` for billing names and limited `if_required` to billing address fields (L11–16, L53–55, L67–81).\n\n- All fields defaulted to `auto`. Stripe selected fields for each payment method based on customer friction and authorization success rates. This mode required no additional billing details at confirmation (L14–16).\n- Setting `fields.billingDetails.name` to `always` collected the billing name even when a payment method normally omitted it. Method-specific settings took precedence. The example set `fields.klarna.billingDetails.name` to `always` while leaving the top-level name setting at `auto` (L67–96).\n- `if_required` collected only the billing address fields needed to complete payment with the selected method. It could reduce friction but might increase network fees for businesses on network cost plus pricing and affect authorization rates (L53–65).\n- `never` hid all billing fields or selected fields collected elsewhere. The standalone `stripe.confirmPayment()` example required the integration to supply omitted fields manually and illustrated an address under `payment_method.billing_details`. The example did not establish Endive Checkout Sessions validation rules (L11, L18–48).\n- For a full billing address, the guide described pairing the Payment Element with the Address Element in billing mode. The collected details attached automatically at confirmation (L98–100).\n\nSee [[stripe-elements]].\n\n- [[stripe]]\n\n## Summary\n\nReference guide for the `fields.billingDetails` option on the Payment Element. Three modes control how billing details (address, name, email) are collected.\n\n## The Three Modes\n\n| Mode | Behavior | Trade-off |\n| --- | --- | --- |\n| `auto` (default) | Stripe decides per payment method based on friction vs auth rate | Best balance |\n| `never` | Field hidden for all payment methods; **must** pass value manually at confirm time | Requires manual injection at confirm |\n| `if_required` | Collect only fields strictly required per payment method | Higher network fees (IC+ pricing); potential auth rate impact |\n\nCan be set globally (all billing fields) or per-field: `address`, `name`, `email`.\n\n- [[source-stripe-js-elements-object-create-payment-element]] — November 2026 Stripe guide — Create the Payment Element.\n\n## `never` Pattern\n\n```js\n// Create — hide address\nelements.create('payment', { fields: { billingDetails: { address: 'never' } } });\n\n// Confirm — must manually supply hidden fields\nstripe.confirmPayment({\n  payment_method: {\n    billing_details: {\n      address: { line1: '123 Main Street', city: 'Anytown', country: 'US', postal_code: '12345' }\n    }\n  }\n});\n```\n\n**Critical**: failing to pass hidden fields at confirm time will break payment methods that require them.\n\n### September 2026 Endive Stripe.js required billing details\n\nIn Endive Stripe.js, Elements with Checkout Sessions must supply any required billing field whose collection is disabled with `fields.billingDetails` set to `never`. If required data is still missing at `checkout.confirm()`, Stripe.js throws an integration error. Optional fields such as `address.line2` are exempt. Previous Stripe.js major versions retain the earlier behavior. Leave fields you do not collect as `auto`, so the Element can collect them when required. Use the global `never` setting only if your integration supplies all applicable details (changelog raw lines 9–25).\n\n- **Name and address.** Use `updateBillingAddress()`, the `billingAddress` confirmation option, or the Billing Address Element.\n- **Automatic tax.** With Payment Element billing-address collection disabled, Stripe directs you to supply the tax address through the Address Element or `updateBillingAddress()`, and to omit `billingAddress` at confirmation. See [[source-stripe-checkout-collect-taxes#Address Collection for Tax|address collection for tax]].\n- **Email.** Use `updateEmail()` before confirming, or supply `email` to `checkout.confirm()`.\n- **Phone.** Enable `phone_number_collection.enabled` on the Checkout Session, call `updatePhoneNumber()`, or pass `phoneNumber` to `checkout.confirm()`.\n\nThe capture gives no exact error code or exhaustive required-fields matrix. This browser change applies to the Checkout Sessions SDK. The standalone `stripe.confirmPayment()` example above follows its own path. See [[source-stripe-collect-addresses#API Path Differences|address collection API paths]] (changelog raw lines 27–44).\n\n- [[source-stripe-js-custom-checkout-create-payment-element]] — November 2026 Stripe guide — Create a Payment Element.\n\n## `if_required` Pattern\n\n```js\nelements.create('payment', { fields: { billingDetails: { address: 'if_required' } } });\n```\n\nReduces friction but may increase network fees (IC+ pricing plans) and affect authorization rates.\n\n## Address Element Integration\n\nFor full billing address collection, use the Address Element in billing mode alongside the Payment Element — billing details attach automatically at confirmation.\n\n## Related Pages\n\n- [[source-stripe-payment-element]] — primary Payment Element source\n- [[stripe-address-element]] — Address Element for full billing address collection\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-element-control-billing-details-collection-2026-12-29|December 29, 2026 · Control billing details collection]]\n\n- [[raw/stripe-payments-payment-element-control-billing-details-collection-2026-11-07|payments/payment-element/control-billing-details-collection · 2026-11-07]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-strict-billing-details-validation-2026-11-07|September 30, 2026 Endive Stripe.js billing details validation changelog]]\n- [[stripe-payment-element-billing-details-2025]] — verbatim billing details control guide\n",
+      "quotes": [
+        {
+          "text": "When `never` is set, you must manually pass in the omitted billing fields at the confirmation time:",
+          "location": "L33"
+        },
+        {
+          "text": "payment_method_data: {",
+          "location": "L40"
+        },
+        {
+          "text": "Payment-method-specific settings override the top-level `billingDetails` setting.",
+          "location": "L85"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4091-route",
+            "target_path": "wiki/concepts/stripe-elements.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payment-element-billing-details#December 29, 2026 · Control billing details collection|Control billing details collection]] — December 29, 2026 Payment Element guide to billing field choices and supplying a hidden address in `stripe.confirmPayment()`.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-payment-element-control-billing-details-collection-2026-12-29.md",
+      "raw_sha256": "163f8399677449dca4036972ec5b3f9479b9c12b2733b7a32eeff740156c742a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 33,
+          "text": "When `never` is set, you must manually pass in the omitted billing fields at the confirmation time:"
+        },
+        {
+          "line": 40,
+          "text": "payment_method_data: {"
+        },
+        {
+          "line": 85,
+          "text": "Payment-method-specific settings override the top-level `billingDetails` setting."
+        }
+      ],
+      "summary": "Configure `fields.billingDetails` to control which billing fields the Payment Element collects. With `never`, your integration must supply omitted fields at confirmation. The December `stripe.confirmPayment()` example puts the address under `confirmParams.payment_method_data.billing_details.address`.",
+      "details": "- `auto` lets Stripe choose fields per payment method and requires no additional billing details at confirmation. `always` collects the billing name, and payment-method-specific settings override the top-level setting.\n- `if_required` collects only the required billing address fields. It can reduce friction but may increase network fees on network cost plus pricing and affect authorization rates. For a full address, the Address Element in billing mode attaches collected details automatically at confirmation.",
+      "change": "On November 7, 2026 (L33–49), the `stripe.confirmPayment()` example supplied the hidden address under `payment_method.billing_details.address`. On December 29, 2026 (L33–53), it used `confirmParams.payment_method_data.billing_details.address` and showed `elements`, `confirmParams.return_url` and an example `state`. Both guides required manually supplying omitted fields at confirmation. The revised example establishes no new requirement for `state` or change in SDK behavior.",
+      "locator": "L11–16 for collection modes, L18–53 for hiding and confirming fields, L55–69 for minimum address collection, L71–100 for name overrides and L102–104 for full addresses.",
+      "caption": "December 29, 2026 Payment Element guide to billing field choices and supplying a hidden address in `stripe.confirmPayment()`.",
+      "definition": "",
+      "answers": [
+        "Configure the Payment Element’s `fields.billingDetails` to choose what it collects from the customer. By default, `auto` lets Stripe choose per payment method without additional billing details at confirmation. Use `always` for the billing name, with method-specific settings taking precedence, or `if_required` for only the address fields needed to pay. The latter may raise network fees on network cost plus pricing and affect authorization rates (December 29, 2026, L11–16, L55–59, L71–100). If you collect details elsewhere, `never` hides all or selected fields across payment methods and your integration must supply omitted fields at confirmation. The `stripe.confirmPayment()` example covers a hidden address. For a full address, the Address Element in billing mode attaches collected details automatically at confirmation (L18–53, L102–104).",
+        "The November 7, 2026 `stripe.confirmPayment()` example placed the hidden address at `payment_method.billing_details.address` (L33–49). The December 29, 2026 example places it at `confirmParams.payment_method_data.billing_details.address` and includes `elements`, `confirmParams.return_url` and a sample `state` (L33–53). Both captures require manually supplying fields hidden with `never` at confirmation (L20–33 in both) and retain the same `auto`, `if_required` and `always` choices (L11–16 in both). The example revision does not establish a new SDK rule or make `state` universally required."
+      ]
+    },
+    "review": {
+      "job_id": "S4091",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the collection modes, method-specific overrides, confirmation obligations, pricing qualifications and Address Element behavior. The current chapter and both standalone answers accurately distinguish the revised address example from unchanged requirements and avoid inferring an SDK change. All three quotes match their current locators. The reciprocal link identifies the correct dated chapter and confirmation method. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4091-route"
+      ]
+    },
+    "review_sha256": "e8f0d7a3bc49870a3c22116bacaba323ae38423dfee7f4be3153db339dc80b40",
+    "worker_sha256": "e54d3c59fd06adb90e3e7cf03592f74235f738707b154edd62055c627ab7c279",
+    "baseline": "adf0bc67c0baf0665c6c87e788c353984efb385897ea9f562558d194f207ec80"
+  }
+}

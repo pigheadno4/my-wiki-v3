@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S1084",
+    "stage": "source",
+    "raw_sha256": "e700c53e01e1801348aea461f1af3deff981cf27a475e26479aa451a9b9feb64",
+    "result_sha256": "f1fb63b3c8d8c108abafcf0e363c65f1aceddc1b106c79baaef1cdacd84c9dbb",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1084",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-v2-money-management-received-credits-object.md",
+    "canonical_url": "https://docs.stripe.com/api/v2/money-management/received-credits/object",
+    "raw_path": "raw/stripe-api-v2-money-management-received-credits-object-2026-12-29.md",
+    "raw_sha256": "e700c53e01e1801348aea461f1af3deff981cf27a475e26479aa451a9b9feb64",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "b62436b760cda1e3c44869a0870df8137e5880403905c712a1de4836a27884e0",
+    "concept_baseline": "96d1b7fcdadc027f1af12162dcbce33f5a28ac4f72b0b8c6eee733fd5d9d81e4"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1084",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Stripe Money Management v2 Received Credit Object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/money-management/received-credits/object\"\nraw_files:\n  - \"stripe-api-v2-money-management-received-credits-object-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-05-27-chaps-support-financial-addresses-and-received-credits-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-06-24-received-credit-bank-transfers-account-holder-name-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-received-credit-payout-v1-deprecation-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md\"\n  - \"stripe-api-v2-money-management-received-credits-object-2026-11-07.md\"\ntags: [stripe, money-management, api-v2]\n---\n\n## December 29, 2026 · The Received Credit object\n\nA Stripe Money Management v2 Received Credit records funds credited to a Financial Account. A `succeeded` credit updates the balance, but delayed availability can still prevent use of the funds.\n\n- Use `amount` for the credit to the Financial Account and `amount_received` for what Stripe received externally before conversion or fees. Read the nullable origin details matching `type`, either `balance_transfer` for an internal Stripe transfer or `bank_transfer` for external bank rails.\n- A `pending` credit is still processing. Stripe’s rejection leaves the balance unchanged, while a return to the originator bank deducts the original credit amount.\n\nOn November 7, 2026, the ACH example used `bank_transfer.origin_type=us_bank_account` and placed `network` inside `bank_transfer.us_bank_account` (lines 14–29). On December 29, 2026, it uses `bank_transfer.originating_bank_account.type=aba`, puts account details including a null `account_holder_name` under `aba`, and shows `bank_transfer.network=ach` (lines 23–36). The example now includes `amount_received` and `livemode=true` (November lines 9–41, December lines 9–49). Both attributes were already documented, and the attribute definitions remain unchanged (November lines 43–103, December lines 51–111).\n\nEvidence — [[raw/stripe-api-v2-money-management-received-credits-object-2026-12-29|The Received Credit object, December 29]] · The Received Credit object, lines 9–49 for the ACH example. Attributes, lines 59–69, 77–81 and 83–111 for amounts, origin, receiving account, mode and status effects.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Credited amount and originating flow\n\nA `v2.money_management.received_credit` identifies the receiving Financial Account. `amount` is the amount and currency credited to that account. `amount_received` is what Stripe received externally before any conversion or fees. The nullable `balance_transfer` details accompany an internal Stripe balance transfer and the nullable `bank_transfer` details accompany an external transfer such as ACH, wire or RTP (raw lines 43–73, 96–103).\n\n- [[source-stripe-api-v2-money-management-financial-addresses#September 2026 preview Financial Address and Received Credit shapes]] — September preview migration for Received Credit amount and originating-flow readback. Its field definitions and the separately documented later fixture have different coverage.\n\n- [[source-stripe-api-changelog#June 2025 Money Management v2 preview migration]] — 2025-06-30.preview reference. Preview Financial Account, ReceivedCredit and outbound error changes.\n\n### December 2025 preview connected-account Transfer reconciliation\n\nThe December 15, 2025 preview documents the platform-side Received Credit for a Transfer from a connected account’s Stripe Balance to the platform’s Financial Account. For reconciliation, handle the nested enum `balance_transfer.type=transfer` and read `balance_transfer.transfer` for the related Transfer ID. Stripe says the ID can be used to access additional transfer details. The note does not document how to create the originating Transfer, account eligibility, timing, availability, or settlement. (December changelog lines 9–20 and 24–28.)\n\nThe nested `transfer` enum is separate from the top-level Received Credit `type`. The November 7, 2026 object capture documents top-level `balance_transfer` and `bank_transfer` and illustrates a bank-transfer fixture. It does not enumerate the preview's nested enum or associated Transfer ID. That omission supplies no evidence of removal. (November object lines 9–41, 57–61 and 96–103.)\n\nThe REST table lists both additions under the Received Credit object. Python, PHP, Node.js and Go also link their binding rows to the nested type anchor. Ruby, Java and .NET list the balance-transfer binding. The direct REST upgrade uses `Stripe-Version: 2025-12-15.preview`. See [[stripe-money-management-v2#Received Credits|Received Credits]] and [[stripe-connect-transfers#Related routes|Connect Transfer routes]]. (December lines 24–81.)\n\n### May 2026 preview CHAPS financial addresses and received credits\n\nThe May 27, 2026 preview announces CHAPS alongside FPS for UK bank-account Financial Addresses and Received Credits. The Received Credit object changes `bank_transfer.gb_bank_account.network` from the literal `fps` to the enum `chaps` or `fps`. Stripe directs UK bank-transfer integrations to handle `chaps` in webhook events and API responses, with existing FPS behavior preserved. The direct REST upgrade uses `Stripe-Version: 2026-05-27.preview`.\n\nThe Financial Addresses prose describes accepting CHAPS with GB bank-account credentials. The named REST request enum addition is `network=chaps` on `V2.FinancialAddressCreditSimulation#credit`. See [[source-stripe-api-v2-money-management-financial-addresses-credit#Simulate a Sandbox credit|the Sandbox credit simulation]] for that operation. The changelog leaves a live Financial Address Create input, account access, rail thresholds and hours, and settlement timing unspecified. See [[stripe-money-management-v2#Received Credits]] for the related credit lifecycle.\n\n### June 2026 preview Received Credit bank account holder name\n\nThe June 24, 2026 preview adds `bank_transfer.us_bank_account.account_holder_name` to the Money Management v2 Received Credit object. For an inbound US bank transfer, the field returns the originating bank’s account holder name if available. Stripe describes using the reported name to track where the funds came from. The REST row places the field on the US bank account response branch; the direct upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 9–21 and 67–74).\n\nThe note leaves coverage by network, population timing, null versus omission and the identity verification status of the reported name unspecified. See [[stripe-money-management-v2#Received Credits|Received Credits]] for the operation routes and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].\n\n### July 2026 preview Received Credit payout field deprecation\n\nThe July 29, 2026 preview changelog changes v2 Received Credit readback for payout-initiated balance transfers. Read `balance_transfer.type=payout` and the accompanying `balance_transfer.payout`. This is the nested discriminator, separate from the top-level Received Credit `type` and the December preview’s `transfer` case above. Stripe directs consumers of `payout_v1` to migrate and says earlier API versions are unaffected. Direct REST uses `Stripe-Version: 2026-07-29.preview`. See [[stripe-money-management-v2#Received Credits|Received Credits]]. (Changelog raw lines 9–26 and 93–104.)\n\nThe prose deprecates both the `payout_v1` property and enum value. The REST table marks the property removed, lists the new enum `payout`, and has no row explicitly removing the old enum. The capture gives no fixture, new property shape, nullability, legacy enum coexistence or observed payout outcome. (Changelog raw lines 9–26.)\n\n## Balance and availability by status\n\n| Status | Documented effect |\n| --- | --- |\n| `pending` | Stripe is still processing the credit. |\n| `failed` | Stripe rejected the credit and the existing balance did not change. |\n| `returned` | The credit went back to the originator bank and the original amount was deducted from the balance. |\n| `succeeded` | The balance reflects the received funds. With delayed availability, the funds might still be unavailable. |\n\nNullable `status_details` provides details about the status and nullable `status_transitions` gives transition timestamps. The fixture illustrates a succeeded ACH transfer with a success timestamp and omits `amount_received`. The capture leaves actual availability timing and a complete fee schedule unspecified (raw lines 9–41, 51–55, 75–94).\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-money-management-v2#Received Credits]]\n- [[source-stripe-api-v2-money-management-received-credits-list]]\n- [[source-stripe-api-v2-money-management-financial-addresses-credit]]\n- [[stripe-treasury-money-movement#Received Credits and Debits]]\n- [[source-stripe-api-treasury-received-credits-object]] for the separate v1 object.\n\n- [[raw/stripe-api-v2-money-management-received-credits-2026-11-07]] — Received Credits API family and operation map.\n\n- [[raw/stripe-api-v2-money-management-received-credits-event-types-2026-11-07]] — Received Credits event identifiers and trigger descriptions.\n\n- [[raw/stripe-api-v2-money-management-received-credits-retrieve-2026-11-07]] — Received Credits Retrieve reference.\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-money-management-received-credits-object-2026-12-29|December 29, 2026 · The Received Credit object]]\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-chaps-support-financial-addresses-and-received-credits-2026-11-07|May 2026 CHAPS Financial Addresses and Received Credits changelog]]\n- [[raw/stripe-changelog-dahlia-2026-06-24-received-credit-bank-transfers-account-holder-name-2026-11-07|June 2026 preview Received Credit bank account holder name changelog]]\n- [[raw/stripe-changelog-dahlia-2026-07-29-received-credit-payout-v1-deprecation-2026-11-07|July 29, 2026 preview Received Credit payout field deprecation changelog]]\n- [[raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07|December 15, 2025 preview connected-account Transfer reconciliation changelog]]\n- [[raw/stripe-api-v2-money-management-received-credits-object-2026-11-07|Received Credit object API reference]]\n",
+    "quotes": [
+      {
+        "text": "\"originating_bank_account\": {",
+        "location": "L26"
+      },
+      {
+        "text": "The amount and currency Stripe received from the external source, before any conversion or fees.",
+        "location": "L63"
+      },
+      {
+        "text": "Funds might not yet be available if the ReceivedCredit has delayed availability.",
+        "location": "L96"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1084-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-v2-money-management-received-credits-object#December 29, 2026 · The Received Credit object|The Received Credit object]] — Stripe Money Management v2 Received Credit object reference for interpreting credited amounts, ACH origin fields and balance availability after success.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-v2-money-management-received-credits-object-2026-12-29.md",
+    "raw_sha256": "e700c53e01e1801348aea461f1af3deff981cf27a475e26479aa451a9b9feb64",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1084",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing balance and availability guidance at topic line 145 agrees with November 7 lines 75–88 and December 29 lines 83–96. The dated preview references retain their historical scope. The source and both answers are grounded in the paired captures. They accurately distinguish the revised ACH example from unchanged attribute definitions, preserve the status effects and delayed availability exception, and avoid inferring rollout or new request requirements. All three quotes match their current locators. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1084-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:31:00+00:00",
+    "job": "S1084",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "374464563f93b80c257c2cc2760e958dfdfc1c00739d188d19744cc6439f004c",
+    "deadline": 165,
+    "bytes": 59489,
+    "thread_sha256": "9489b863c22ba668e7d98c9b0ee61b6270e65c2017567c0a686eafa0ee85158b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22190,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:31:19+00:00",
+    "elapsed": 18.88275829097256,
+    "answer": "920b86ecdcd0e2416331c773946206672e6b21b94868a585e72fa7124099c5c9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:31:00+00:00",
+    "job": "S1084",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "374464563f93b80c257c2cc2760e958dfdfc1c00739d188d19744cc6439f004c",
+    "deadline": 165,
+    "bytes": 59489,
+    "thread_sha256": "9489b863c22ba668e7d98c9b0ee61b6270e65c2017567c0a686eafa0ee85158b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22190,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:31:19+00:00",
+    "elapsed": 18.88275829097256,
+    "answer": "920b86ecdcd0e2416331c773946206672e6b21b94868a585e72fa7124099c5c9"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1084",
+    "attempt": 1,
+    "at": "2026-12-30T00:31:19+00:00",
+    "topic": "wiki/concepts/stripe-money-management-v2.md",
+    "comparison": "23355c344dd14aa34543a76a7631e571783e2ac5a6c9c04523df7ca3fe6e3b3a",
+    "review": "920b86ecdcd0e2416331c773946206672e6b21b94868a585e72fa7124099c5c9",
+    "reason": "Topic clear. The existing balance and availability guidance at topic line 145 agrees with November 7 lines 75–88 and December 29 lines 83–96. The dated preview references retain their historical scope. The source and both answers are grounded in the paired captures. They accurately distinguish the revised ACH example from unchanged attribute definitions, preserve the status effects and delayed availability exception, and avoid inferring rollout or new request requirements. All three quotes match their current locators. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 26,
+        "text": "\"originating_bank_account\": {"
+      },
+      {
+        "line": 63,
+        "text": "The amount and currency Stripe received from the external source, before any conversion or fees."
+      },
+      {
+        "line": 96,
+        "text": "Funds might not yet be available if the ReceivedCredit has delayed availability."
+      }
+    ],
+    "summary": "A Stripe Money Management v2 Received Credit records funds credited to a Financial Account. A `succeeded` credit updates the balance, but delayed availability can still prevent use of the funds.",
+    "details": "- Use `amount` for the credit to the Financial Account and `amount_received` for what Stripe received externally before conversion or fees. Read the nullable origin details matching `type`, either `balance_transfer` for an internal Stripe transfer or `bank_transfer` for external bank rails.\n- A `pending` credit is still processing. Stripe’s rejection leaves the balance unchanged, while a return to the originator bank deducts the original credit amount.",
+    "change": "On November 7, 2026, the ACH example used `bank_transfer.origin_type=us_bank_account` and placed `network` inside `bank_transfer.us_bank_account` (lines 14–29). On December 29, 2026, it uses `bank_transfer.originating_bank_account.type=aba`, puts account details including a null `account_holder_name` under `aba`, and shows `bank_transfer.network=ach` (lines 23–36). The example now includes `amount_received` and `livemode=true` (November lines 9–41, December lines 9–49). Both attributes were already documented, and the attribute definitions remain unchanged (November lines 43–103, December lines 51–111).",
+    "locator": "The Received Credit object, lines 9–49 for the ACH example. Attributes, lines 59–69, 77–81 and 83–111 for amounts, origin, receiving account, mode and status effects.",
+    "caption": "Stripe Money Management v2 Received Credit object reference for interpreting credited amounts, ACH origin fields and balance availability after success.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference documents `v2.money_management.received_credit` for the receiving Financial Account. Use `type` to select the originating Stripe balance transfer or external bank transfer details. The example shows a succeeded ACH credit only (lines 9–49, 65–69, 77–78 and 104–111). While `pending`, processing continues. If Stripe rejects the credit, the balance stays unchanged. A return to the originator bank deducts the original amount. Success updates the balance, but funds may remain unavailable with delayed availability (lines 83–102).",
+      "The November 7, 2026 ACH example used `bank_transfer.origin_type=us_bank_account` and `bank_transfer.us_bank_account.network` (lines 19–29). The December 29, 2026 example uses `bank_transfer.originating_bank_account.type=aba`, shows account details and a null `account_holder_name` under `aba`, and places `network=ach` directly under `bank_transfer` (lines 23–36). It also adds `amount_received` and `livemode=true` to the example (November lines 9–41, December lines 9–49). Both fields were already defined, and the attribute descriptions are unchanged (November lines 43–103, December lines 51–111). Check ACH parsing and test fixtures against the illustrated paths. These example changes establish neither a new request requirement nor a rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:30:39+00:00",
+    "job": "S1084",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c0249a65f02ab616b6d2d215cbb499393f96f78e84a4a5182750768f1194b438",
+    "deadline": 165,
+    "bytes": 53237,
+    "thread_sha256": "58026af2be6bb8b11bd964fe2db7124a2d542e32c670f4d156cc7e17a8cb86e0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20590,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 732,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:31:00+00:00",
+    "elapsed": 20.70494908397086,
+    "answer": "37da58861b6687f8adb4dfc109fca31f08d4246b9777b24e1ed089e8f175ab71"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:30:39+00:00",
+    "job": "S1084",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c0249a65f02ab616b6d2d215cbb499393f96f78e84a4a5182750768f1194b438",
+    "deadline": 165,
+    "bytes": 53237,
+    "thread_sha256": "58026af2be6bb8b11bd964fe2db7124a2d542e32c670f4d156cc7e17a8cb86e0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20590,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 732,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:31:00+00:00",
+    "elapsed": 20.70494908397086,
+    "answer": "37da58861b6687f8adb4dfc109fca31f08d4246b9777b24e1ed089e8f175ab71"
+  },
+  "source/approved.json": {
+    "job": "S1084",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1084",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Stripe Money Management v2 Received Credit Object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/money-management/received-credits/object\"\nraw_files:\n  - \"stripe-api-v2-money-management-received-credits-object-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-05-27-chaps-support-financial-addresses-and-received-credits-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-06-24-received-credit-bank-transfers-account-holder-name-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-received-credit-payout-v1-deprecation-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07.md\"\n  - \"stripe-api-v2-money-management-received-credits-object-2026-11-07.md\"\ntags: [stripe, money-management, api-v2]\n---\n\n## December 29, 2026 · The Received Credit object\n\nA Stripe Money Management v2 Received Credit records funds credited to a Financial Account. A `succeeded` credit updates the balance, but delayed availability can still prevent use of the funds.\n\n- Use `amount` for the credit to the Financial Account and `amount_received` for what Stripe received externally before conversion or fees. Read the nullable origin details matching `type`, either `balance_transfer` for an internal Stripe transfer or `bank_transfer` for external bank rails.\n- A `pending` credit is still processing. Stripe’s rejection leaves the balance unchanged, while a return to the originator bank deducts the original credit amount.\n\nOn November 7, 2026, the ACH example used `bank_transfer.origin_type=us_bank_account` and placed `network` inside `bank_transfer.us_bank_account` (lines 14–29). On December 29, 2026, it uses `bank_transfer.originating_bank_account.type=aba`, puts account details including a null `account_holder_name` under `aba`, and shows `bank_transfer.network=ach` (lines 23–36). The example now includes `amount_received` and `livemode=true` (November lines 9–41, December lines 9–49). Both attributes were already documented, and the attribute definitions remain unchanged (November lines 43–103, December lines 51–111).\n\nEvidence — [[raw/stripe-api-v2-money-management-received-credits-object-2026-12-29|The Received Credit object, December 29]] · The Received Credit object, lines 9–49 for the ACH example. Attributes, lines 59–69, 77–81 and 83–111 for amounts, origin, receiving account, mode and status effects.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Credited amount and originating flow\n\nA `v2.money_management.received_credit` identifies the receiving Financial Account. `amount` is the amount and currency credited to that account. `amount_received` is what Stripe received externally before any conversion or fees. The nullable `balance_transfer` details accompany an internal Stripe balance transfer and the nullable `bank_transfer` details accompany an external transfer such as ACH, wire or RTP (raw lines 43–73, 96–103).\n\n- [[source-stripe-api-v2-money-management-financial-addresses#September 2026 preview Financial Address and Received Credit shapes]] — September preview migration for Received Credit amount and originating-flow readback. Its field definitions and the separately documented later fixture have different coverage.\n\n- [[source-stripe-api-changelog#June 2025 Money Management v2 preview migration]] — 2025-06-30.preview reference. Preview Financial Account, ReceivedCredit and outbound error changes.\n\n### December 2025 preview connected-account Transfer reconciliation\n\nThe December 15, 2025 preview documents the platform-side Received Credit for a Transfer from a connected account’s Stripe Balance to the platform’s Financial Account. For reconciliation, handle the nested enum `balance_transfer.type=transfer` and read `balance_transfer.transfer` for the related Transfer ID. Stripe says the ID can be used to access additional transfer details. The note does not document how to create the originating Transfer, account eligibility, timing, availability, or settlement. (December changelog lines 9–20 and 24–28.)\n\nThe nested `transfer` enum is separate from the top-level Received Credit `type`. The November 7, 2026 object capture documents top-level `balance_transfer` and `bank_transfer` and illustrates a bank-transfer fixture. It does not enumerate the preview's nested enum or associated Transfer ID. That omission supplies no evidence of removal. (November object lines 9–41, 57–61 and 96–103.)\n\nThe REST table lists both additions under the Received Credit object. Python, PHP, Node.js and Go also link their binding rows to the nested type anchor. Ruby, Java and .NET list the balance-transfer binding. The direct REST upgrade uses `Stripe-Version: 2025-12-15.preview`. See [[stripe-money-management-v2#Received Credits|Received Credits]] and [[stripe-connect-transfers#Related routes|Connect Transfer routes]]. (December lines 24–81.)\n\n### May 2026 preview CHAPS financial addresses and received credits\n\nThe May 27, 2026 preview announces CHAPS alongside FPS for UK bank-account Financial Addresses and Received Credits. The Received Credit object changes `bank_transfer.gb_bank_account.network` from the literal `fps` to the enum `chaps` or `fps`. Stripe directs UK bank-transfer integrations to handle `chaps` in webhook events and API responses, with existing FPS behavior preserved. The direct REST upgrade uses `Stripe-Version: 2026-05-27.preview`.\n\nThe Financial Addresses prose describes accepting CHAPS with GB bank-account credentials. The named REST request enum addition is `network=chaps` on `V2.FinancialAddressCreditSimulation#credit`. See [[source-stripe-api-v2-money-management-financial-addresses-credit#Simulate a Sandbox credit|the Sandbox credit simulation]] for that operation. The changelog leaves a live Financial Address Create input, account access, rail thresholds and hours, and settlement timing unspecified. See [[stripe-money-management-v2#Received Credits]] for the related credit lifecycle.\n\n### June 2026 preview Received Credit bank account holder name\n\nThe June 24, 2026 preview adds `bank_transfer.us_bank_account.account_holder_name` to the Money Management v2 Received Credit object. For an inbound US bank transfer, the field returns the originating bank’s account holder name if available. Stripe describes using the reported name to track where the funds came from. The REST row places the field on the US bank account response branch; the direct upgrade uses `Stripe-Version: 2026-06-24.preview` (changelog raw lines 9–21 and 67–74).\n\nThe note leaves coverage by network, population timing, null versus omission and the identity verification status of the reported name unspecified. See [[stripe-money-management-v2#Received Credits|Received Credits]] for the operation routes and [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]].\n\n### July 2026 preview Received Credit payout field deprecation\n\nThe July 29, 2026 preview changelog changes v2 Received Credit readback for payout-initiated balance transfers. Read `balance_transfer.type=payout` and the accompanying `balance_transfer.payout`. This is the nested discriminator, separate from the top-level Received Credit `type` and the December preview’s `transfer` case above. Stripe directs consumers of `payout_v1` to migrate and says earlier API versions are unaffected. Direct REST uses `Stripe-Version: 2026-07-29.preview`. See [[stripe-money-management-v2#Received Credits|Received Credits]]. (Changelog raw lines 9–26 and 93–104.)\n\nThe prose deprecates both the `payout_v1` property and enum value. The REST table marks the property removed, lists the new enum `payout`, and has no row explicitly removing the old enum. The capture gives no fixture, new property shape, nullability, legacy enum coexistence or observed payout outcome. (Changelog raw lines 9–26.)\n\n## Balance and availability by status\n\n| Status | Documented effect |\n| --- | --- |\n| `pending` | Stripe is still processing the credit. |\n| `failed` | Stripe rejected the credit and the existing balance did not change. |\n| `returned` | The credit went back to the originator bank and the original amount was deducted from the balance. |\n| `succeeded` | The balance reflects the received funds. With delayed availability, the funds might still be unavailable. |\n\nNullable `status_details` provides details about the status and nullable `status_transitions` gives transition timestamps. The fixture illustrates a succeeded ACH transfer with a success timestamp and omits `amount_received`. The capture leaves actual availability timing and a complete fee schedule unspecified (raw lines 9–41, 51–55, 75–94).\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-money-management-v2#Received Credits]]\n- [[source-stripe-api-v2-money-management-received-credits-list]]\n- [[source-stripe-api-v2-money-management-financial-addresses-credit]]\n- [[stripe-treasury-money-movement#Received Credits and Debits]]\n- [[source-stripe-api-treasury-received-credits-object]] for the separate v1 object.\n\n- [[raw/stripe-api-v2-money-management-received-credits-2026-11-07]] — Received Credits API family and operation map.\n\n- [[raw/stripe-api-v2-money-management-received-credits-event-types-2026-11-07]] — Received Credits event identifiers and trigger descriptions.\n\n- [[raw/stripe-api-v2-money-management-received-credits-retrieve-2026-11-07]] — Received Credits Retrieve reference.\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-money-management-received-credits-object-2026-12-29|December 29, 2026 · The Received Credit object]]\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-chaps-support-financial-addresses-and-received-credits-2026-11-07|May 2026 CHAPS Financial Addresses and Received Credits changelog]]\n- [[raw/stripe-changelog-dahlia-2026-06-24-received-credit-bank-transfers-account-holder-name-2026-11-07|June 2026 preview Received Credit bank account holder name changelog]]\n- [[raw/stripe-changelog-dahlia-2026-07-29-received-credit-payout-v1-deprecation-2026-11-07|July 29, 2026 preview Received Credit payout field deprecation changelog]]\n- [[raw/stripe-changelog-clover-2025-12-15-transfers-to-financial-accounts-2026-11-07|December 15, 2025 preview connected-account Transfer reconciliation changelog]]\n- [[raw/stripe-api-v2-money-management-received-credits-object-2026-11-07|Received Credit object API reference]]\n",
+      "quotes": [
+        {
+          "text": "\"originating_bank_account\": {",
+          "location": "L26"
+        },
+        {
+          "text": "The amount and currency Stripe received from the external source, before any conversion or fees.",
+          "location": "L63"
+        },
+        {
+          "text": "Funds might not yet be available if the ReceivedCredit has delayed availability.",
+          "location": "L96"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1084-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-v2-money-management-received-credits-object#December 29, 2026 · The Received Credit object|The Received Credit object]] — Stripe Money Management v2 Received Credit object reference for interpreting credited amounts, ACH origin fields and balance availability after success.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-v2-money-management-received-credits-object-2026-12-29.md",
+      "raw_sha256": "e700c53e01e1801348aea461f1af3deff981cf27a475e26479aa451a9b9feb64",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 26,
+          "text": "\"originating_bank_account\": {"
+        },
+        {
+          "line": 63,
+          "text": "The amount and currency Stripe received from the external source, before any conversion or fees."
+        },
+        {
+          "line": 96,
+          "text": "Funds might not yet be available if the ReceivedCredit has delayed availability."
+        }
+      ],
+      "summary": "A Stripe Money Management v2 Received Credit records funds credited to a Financial Account. A `succeeded` credit updates the balance, but delayed availability can still prevent use of the funds.",
+      "details": "- Use `amount` for the credit to the Financial Account and `amount_received` for what Stripe received externally before conversion or fees. Read the nullable origin details matching `type`, either `balance_transfer` for an internal Stripe transfer or `bank_transfer` for external bank rails.\n- A `pending` credit is still processing. Stripe’s rejection leaves the balance unchanged, while a return to the originator bank deducts the original credit amount.",
+      "change": "On November 7, 2026, the ACH example used `bank_transfer.origin_type=us_bank_account` and placed `network` inside `bank_transfer.us_bank_account` (lines 14–29). On December 29, 2026, it uses `bank_transfer.originating_bank_account.type=aba`, puts account details including a null `account_holder_name` under `aba`, and shows `bank_transfer.network=ach` (lines 23–36). The example now includes `amount_received` and `livemode=true` (November lines 9–41, December lines 9–49). Both attributes were already documented, and the attribute definitions remain unchanged (November lines 43–103, December lines 51–111).",
+      "locator": "The Received Credit object, lines 9–49 for the ACH example. Attributes, lines 59–69, 77–81 and 83–111 for amounts, origin, receiving account, mode and status effects.",
+      "caption": "Stripe Money Management v2 Received Credit object reference for interpreting credited amounts, ACH origin fields and balance availability after success.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference documents `v2.money_management.received_credit` for the receiving Financial Account. Use `type` to select the originating Stripe balance transfer or external bank transfer details. The example shows a succeeded ACH credit only (lines 9–49, 65–69, 77–78 and 104–111). While `pending`, processing continues. If Stripe rejects the credit, the balance stays unchanged. A return to the originator bank deducts the original amount. Success updates the balance, but funds may remain unavailable with delayed availability (lines 83–102).",
+        "The November 7, 2026 ACH example used `bank_transfer.origin_type=us_bank_account` and `bank_transfer.us_bank_account.network` (lines 19–29). The December 29, 2026 example uses `bank_transfer.originating_bank_account.type=aba`, shows account details and a null `account_holder_name` under `aba`, and places `network=ach` directly under `bank_transfer` (lines 23–36). It also adds `amount_received` and `livemode=true` to the example (November lines 9–41, December lines 9–49). Both fields were already defined, and the attribute descriptions are unchanged (November lines 43–103, December lines 51–111). Check ACH parsing and test fixtures against the illustrated paths. These example changes establish neither a new request requirement nor a rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S1084",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing balance and availability guidance at topic line 145 agrees with November 7 lines 75–88 and December 29 lines 83–96. The dated preview references retain their historical scope. The source and both answers are grounded in the paired captures. They accurately distinguish the revised ACH example from unchanged attribute definitions, preserve the status effects and delayed availability exception, and avoid inferring rollout or new request requirements. All three quotes match their current locators. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1084-route"
+      ]
+    },
+    "review_sha256": "920b86ecdcd0e2416331c773946206672e6b21b94868a585e72fa7124099c5c9",
+    "worker_sha256": "37da58861b6687f8adb4dfc109fca31f08d4246b9777b24e1ed089e8f175ab71",
+    "baseline": "b62436b760cda1e3c44869a0870df8137e5880403905c712a1de4836a27884e0"
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3277",
+    "stage": "source",
+    "raw_sha256": "11a09da0c4d158b114ad9895bd773403d1c08f9b3a32fa5cc57ef3268e109f80",
+    "result_sha256": "76256efd1e52e45f30eff029f3f6cf2b231c518dae8567943fa6d01fb1eb6cc6",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3277",
+    "receipt": "a9d7aa11d6fa84a71c14406236d2e58422f808598ff9262ccbb55f233d211c2a",
+    "cues": "f86697ae68f9b09e1e6a6c34abd3e1d96ef13a40f7d2f5bf9d1be0af8e836174",
+    "findings": [],
+    "seconds": 0.00045558298006653786
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "2b708863ee75d8337f52574d6e5f16d5e11e6b05ab5e1fb708fcf1586d57fc74",
+    "initial": {
+      "attempt": 1,
+      "job": "S3277",
+      "receipt": "a9d7aa11d6fa84a71c14406236d2e58422f808598ff9262ccbb55f233d211c2a",
+      "cues": "f86697ae68f9b09e1e6a6c34abd3e1d96ef13a40f7d2f5bf9d1be0af8e836174",
+      "findings": [],
+      "seconds": 0.00047737499698996544
+    },
+    "clock": 1821264.333216083
+  },
+  "source/1/input.json": {
+    "job_id": "S3277",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-processor-only-integration-guide.md",
+    "canonical_url": "https://docs.stripe.com/issuing/processor-only-integration-guide",
+    "raw_path": "raw/stripe-issuing-processor-only-integration-guide-2026-12-29.md",
+    "raw_sha256": "11a09da0c4d158b114ad9895bd773403d1c08f9b3a32fa5cc57ef3268e109f80",
+    "concept": "stripe-issuing",
+    "source_baseline": "0d1b283fc1ec56658d265b6241ffdbe51912c27b15ce72168c1976dc5232c564",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3277",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Integrate processor-only Issuing\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/processor-only-integration-guide\"\nraw_files:\n  - \"stripe-issuing-processor-only-integration-guide-2026-12-29.md\"\n  - \"stripe-issuing-processor-only-integration-guide-2026-11-07.md\"\ntags: [stripe, issuing, processor-only, cards, webhooks]\n---\n\n## December 29, 2026 · Integrate processor-only Issuing\n\nFor processor-only Issuing, use `issuing_authorization.request` to approve or decline a request in real time. Subscribe to `issuing_authorization.created` for the outcome and `issuing_transaction.created` for finalized spend at clearing.\n\n- Conduct cardholder KYC first. Create a `Cardholder` for each authorized individual or business and pass its ID, currency and card type (`physical` or `virtual`) when issuing the card. Cards default to inactive. Physical shipment updates require carrier tracking support. When `issuing_card.updated` reports `shipping.status=delivered`, update the card status to `active`.\n- Use authorization outcomes to handle network declines after approval and place holds on cardholder balances. At clearing, update balances for finalized spend. You can dispute the transaction but cannot decline the clearing record. Force captures may lack a linked authorization, and partial captures or over-captures may differ from the authorized amount.\n\nThe November 7, 2026 guide instructed readers to subscribe to `issuing_authorization.create` and `issuing_transaction.create` (lines 69, 73). The December 29, 2026 guide corrects both names to `issuing_authorization.created` and `issuing_transaction.created` (lines 69, 73), resolving the earlier naming discrepancy. Both captures retain the real-time `issuing_authorization.request` decision and the same outcome and clearing instructions (lines 65–75). Only the example variable names changed for the Cardholder ID, Card ID and connected account ID (both captures, lines 39, 57, 59).\n\nEvidence — [[raw/stripe-issuing-processor-only-integration-guide-2026-12-29|Integrate processor-only Issuing, December 29]] · Lines 9–46 cover KYC and issuance, 48–61 cover tracking and activation, and 63–75 distinguish authorization decisions, outcomes and clearing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] integration guide requires cardholder KYC before proceeding with [[source-stripe-issuing-processor-only-issuing|processor-only Issuing]]. Each end customer is represented by a Cardholder, which can be the individual or business entity authorized to use the card. The Cardholder Create response supplies the ID used to issue a card. Card Create requires that ID, currency and physical or virtual type. The guide illustrates a USD physical card with US shipping details. See [[stripe-issuing#Cardholders and cards|Cardholders and cards]] for the underlying resources (raw lines 9–46).\n\n## Carrier tracking and activation\n\nTrack a physical card using its shipping `tracking_url` or `tracking_number`, or monitor `issuing_card.updated` for `shipping.status` changes. Carrier support for tracking is a prerequisite for the updates. Cards start inactive by default. The guide illustrates activation once the webhook indicates `shipping.status=delivered`, with a separate Card status update. The same API can temporarily deactivate a Card. Only the activation fixture shows a connected-account `Stripe-Account` header, leaving the general request context outside this walkthrough. See [[source-stripe-api-issuing-cards#Card routes and events|Card endpoints]] and [[stripe-issuing#Testing and shipping|shipping references]] (raw lines 48–61).\n\n## Authorization, holds, and clearing\n\nThe synchronous `issuing_authorization.request` webhook lets the integrator approve or decline before the transaction completes. The separate authorization-created notification supports handling approved and declined outcomes, including a later network decline after approval, and placing a hold on the cardholder balance. At clearing, the guide uses the transaction-created notification to track finalized spend and update cardholder balances. The clearing record cannot be declined. A transaction can still be disputed. A force capture may lack a linked authorization, and partial capture or over-capture can differ from the authorized amount (raw lines 63–75).\n\n> [!warning] Contradiction\n> The guide prints `issuing_authorization.create` and `issuing_transaction.create` for those two notifications. The separately dated [[source-stripe-api-events-types#Selection and preview scope|v1 event catalog]] and [[source-stripe-api-issuing-transactions#Transaction events|Transaction reference]] use `issuing_authorization.created` and `issuing_transaction.created`, respectively. Keep the synchronous event and outcome notifications distinct when reading the [[stripe-issuing#Authorizations and transactions|authorization and transaction references]] (raw lines 63–75).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-processor-only-integration-guide-2026-12-29|December 29, 2026 · Integrate processor-only Issuing]]\n\n- [[raw/stripe-issuing-processor-only-integration-guide-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "you must conduct Know Your Customer (KYC) on cardholders.",
+        "location": "L9"
+      },
+      {
+        "text": "Subscribe to `issuing_authorization.created` webhook events.",
+        "location": "L69"
+      },
+      {
+        "text": "Subscribe to `issuing_transaction.created` webhook events.",
+        "location": "L73"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3277-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-processor-only-integration-guide#December 29, 2026 · Integrate processor-only Issuing|Integrate processor-only Issuing]] — December 2026 Stripe processor-only Issuing guide to cardholder KYC and when to use `issuing_authorization.created` for outcomes and `issuing_transaction.created` for clearing.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-processor-only-integration-guide-2026-12-29.md",
+    "raw_sha256": "11a09da0c4d158b114ad9895bd773403d1c08f9b3a32fa5cc57ef3268e109f80",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3277",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing dated routes contain no stale actionable instruction. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Lines 69 and 73 establish the November 7 to December 29 correction from `.create` to `.created`, while lines 65–75 preserve the distinction between real-time decisions, authorization outcomes and clearing, including capture exceptions. Lines 39, 57 and 59 change example placeholders only. KYC, issuance requirements, carrier tracking support and separate activation after delivery remain unchanged. All three current quotes match their stated locations. The historical warning is clearly contextualized, and no runtime rollout or broader account requirement is inferred. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3277-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:22:03+00:00",
+    "job": "S3277",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d9349aecd818a4588aeb1508c78138aba8797ee86bc97c725963456fb87f833f",
+    "deadline": 165,
+    "bytes": 56851,
+    "thread_sha256": "4a0c6330bf7f797d2c0b130462d737bb4f4ea9ef2d106757d9644247f513e429",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21362,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 217,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:17+00:00",
+    "elapsed": 13.81025620806031,
+    "answer": "4b191fc2b2456591bebb092e0e30d906858dcce4e6cc19ea3a38dcfd0d0c27fd"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:22:03+00:00",
+    "job": "S3277",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d9349aecd818a4588aeb1508c78138aba8797ee86bc97c725963456fb87f833f",
+    "deadline": 165,
+    "bytes": 56851,
+    "thread_sha256": "4a0c6330bf7f797d2c0b130462d737bb4f4ea9ef2d106757d9644247f513e429",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21362,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 217,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:17+00:00",
+    "elapsed": 13.81025620806031,
+    "answer": "4b191fc2b2456591bebb092e0e30d906858dcce4e6cc19ea3a38dcfd0d0c27fd"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3277",
+    "attempt": 1,
+    "at": "2026-12-30T11:22:17+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "c56153734304acccc8c9143e898acec8db1196593406d3bf40121741248df1c3",
+    "review": "4b191fc2b2456591bebb092e0e30d906858dcce4e6cc19ea3a38dcfd0d0c27fd",
+    "reason": "Topic clear. The existing dated routes contain no stale actionable instruction. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Lines 69 and 73 establish the November 7 to December 29 correction from `.create` to `.created`, while lines 65–75 preserve the distinction between real-time decisions, authorization outcomes and clearing, including capture exceptions. Lines 39, 57 and 59 change example placeholders only. KYC, issuance requirements, carrier tracking support and separate activation after delivery remain unchanged. All three current quotes match their stated locations. The historical warning is clearly contextualized, and no runtime rollout or broader account requirement is inferred. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "you must conduct Know Your Customer (KYC) on cardholders."
+      },
+      {
+        "line": 69,
+        "text": "Subscribe to `issuing_authorization.created` webhook events."
+      },
+      {
+        "line": 73,
+        "text": "Subscribe to `issuing_transaction.created` webhook events."
+      }
+    ],
+    "summary": "For processor-only Issuing, use `issuing_authorization.request` to approve or decline a request in real time. Subscribe to `issuing_authorization.created` for the outcome and `issuing_transaction.created` for finalized spend at clearing.",
+    "details": "- Conduct cardholder KYC first. Create a `Cardholder` for each authorized individual or business and pass its ID, currency and card type (`physical` or `virtual`) when issuing the card. Cards default to inactive. Physical shipment updates require carrier tracking support. When `issuing_card.updated` reports `shipping.status=delivered`, update the card status to `active`.\n- Use authorization outcomes to handle network declines after approval and place holds on cardholder balances. At clearing, update balances for finalized spend. You can dispute the transaction but cannot decline the clearing record. Force captures may lack a linked authorization, and partial captures or over-captures may differ from the authorized amount.",
+    "change": "The November 7, 2026 guide instructed readers to subscribe to `issuing_authorization.create` and `issuing_transaction.create` (lines 69, 73). The December 29, 2026 guide corrects both names to `issuing_authorization.created` and `issuing_transaction.created` (lines 69, 73), resolving the earlier naming discrepancy. Both captures retain the real-time `issuing_authorization.request` decision and the same outcome and clearing instructions (lines 65–75). Only the example variable names changed for the Cardholder ID, Card ID and connected account ID (both captures, lines 39, 57, 59).",
+    "locator": "Lines 9–46 cover KYC and issuance, 48–61 cover tracking and activation, and 63–75 distinguish authorization decisions, outcomes and clearing.",
+    "caption": "December 2026 Stripe processor-only Issuing guide to cardholder KYC and when to use `issuing_authorization.created` for outcomes and `issuing_transaction.created` for clearing.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide requires the processor-only integrator to conduct cardholder KYC, create a `Cardholder` for each authorized individual or business, and issue the card using the returned ID, currency and `physical` or `virtual` type. The USD physical card with US shipping is an example (lines 9–46). Cards default to inactive. Shipment updates require carrier tracking support. When `issuing_card.updated` reports `shipping.status=delivered`, the integrator activates the card with a separate status update. Only the activation example shows a connected-account header (lines 48–61). The integrator can approve or decline through `issuing_authorization.request`, then use `issuing_authorization.created` to track the outcome, handle network declines after approval and place a hold on the cardholder’s balance. When Stripe receives clearing, use `issuing_transaction.created` to update balances for finalized spend. The clearing record cannot be declined, though the transaction can be disputed. Force captures may have no linked authorization, and partial captures or over-captures may differ from the authorized amount (lines 63–75).",
+      "On November 7, 2026, Stripe’s processor-only guide named `issuing_authorization.create` and `issuing_transaction.create` for webhook subscriptions (lines 69, 73). On December 29, 2026, it names `issuing_authorization.created` and `issuing_transaction.created` instead (lines 69, 73). Both guides use `issuing_authorization.request` for real-time approval or decline, the authorization outcome for holds and possible network declines after approval, and clearing for finalized balance updates. Clearing cannot be declined, though the transaction can be disputed. Force captures can lack an authorization, and partial captures or over-captures can differ in amount (both dates, lines 65–75). The examples rename `ISSUINGCARDHOLDER_ID` to `CARDHOLDER_ID`, `ISSUINGCARD_ID` to `CARD_ID` and `CONNECTEDACCOUNT_ID` to `CONNECTED_ACCOUNT_ID` (both dates, lines 39, 57, 59). These edits leave cardholder KYC, the required Cardholder ID, currency and card type, carrier tracking support for shipment updates, and separate activation after delivery unchanged (both dates, lines 9–32, 48–61). The captures establish a documentation correction, not a runtime rollout."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:21:33+00:00",
+    "job": "S3277",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "213c058e284ceef2fc0d39f0d2a42c1334f2c27c7c30965a4f2b4985335b656f",
+    "deadline": 165,
+    "bytes": 48525,
+    "thread_sha256": "28fbe30eed9dbfa2702c3d460674692e5118883eda21d1ec5af27049d2ea8960",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19366,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 986,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:03+00:00",
+    "elapsed": 29.823062124894932,
+    "answer": "2b708863ee75d8337f52574d6e5f16d5e11e6b05ab5e1fb708fcf1586d57fc74"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:21:33+00:00",
+    "job": "S3277",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "213c058e284ceef2fc0d39f0d2a42c1334f2c27c7c30965a4f2b4985335b656f",
+    "deadline": 165,
+    "bytes": 48525,
+    "thread_sha256": "28fbe30eed9dbfa2702c3d460674692e5118883eda21d1ec5af27049d2ea8960",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19366,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 986,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:03+00:00",
+    "elapsed": 29.823062124894932,
+    "answer": "2b708863ee75d8337f52574d6e5f16d5e11e6b05ab5e1fb708fcf1586d57fc74"
+  },
+  "source/approved.json": {
+    "job": "S3277",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3277",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Integrate processor-only Issuing\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/processor-only-integration-guide\"\nraw_files:\n  - \"stripe-issuing-processor-only-integration-guide-2026-12-29.md\"\n  - \"stripe-issuing-processor-only-integration-guide-2026-11-07.md\"\ntags: [stripe, issuing, processor-only, cards, webhooks]\n---\n\n## December 29, 2026 · Integrate processor-only Issuing\n\nFor processor-only Issuing, use `issuing_authorization.request` to approve or decline a request in real time. Subscribe to `issuing_authorization.created` for the outcome and `issuing_transaction.created` for finalized spend at clearing.\n\n- Conduct cardholder KYC first. Create a `Cardholder` for each authorized individual or business and pass its ID, currency and card type (`physical` or `virtual`) when issuing the card. Cards default to inactive. Physical shipment updates require carrier tracking support. When `issuing_card.updated` reports `shipping.status=delivered`, update the card status to `active`.\n- Use authorization outcomes to handle network declines after approval and place holds on cardholder balances. At clearing, update balances for finalized spend. You can dispute the transaction but cannot decline the clearing record. Force captures may lack a linked authorization, and partial captures or over-captures may differ from the authorized amount.\n\nThe November 7, 2026 guide instructed readers to subscribe to `issuing_authorization.create` and `issuing_transaction.create` (lines 69, 73). The December 29, 2026 guide corrects both names to `issuing_authorization.created` and `issuing_transaction.created` (lines 69, 73), resolving the earlier naming discrepancy. Both captures retain the real-time `issuing_authorization.request` decision and the same outcome and clearing instructions (lines 65–75). Only the example variable names changed for the Cardholder ID, Card ID and connected account ID (both captures, lines 39, 57, 59).\n\nEvidence — [[raw/stripe-issuing-processor-only-integration-guide-2026-12-29|Integrate processor-only Issuing, December 29]] · Lines 9–46 cover KYC and issuance, 48–61 cover tracking and activation, and 63–75 distinguish authorization decisions, outcomes and clearing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] integration guide requires cardholder KYC before proceeding with [[source-stripe-issuing-processor-only-issuing|processor-only Issuing]]. Each end customer is represented by a Cardholder, which can be the individual or business entity authorized to use the card. The Cardholder Create response supplies the ID used to issue a card. Card Create requires that ID, currency and physical or virtual type. The guide illustrates a USD physical card with US shipping details. See [[stripe-issuing#Cardholders and cards|Cardholders and cards]] for the underlying resources (raw lines 9–46).\n\n## Carrier tracking and activation\n\nTrack a physical card using its shipping `tracking_url` or `tracking_number`, or monitor `issuing_card.updated` for `shipping.status` changes. Carrier support for tracking is a prerequisite for the updates. Cards start inactive by default. The guide illustrates activation once the webhook indicates `shipping.status=delivered`, with a separate Card status update. The same API can temporarily deactivate a Card. Only the activation fixture shows a connected-account `Stripe-Account` header, leaving the general request context outside this walkthrough. See [[source-stripe-api-issuing-cards#Card routes and events|Card endpoints]] and [[stripe-issuing#Testing and shipping|shipping references]] (raw lines 48–61).\n\n## Authorization, holds, and clearing\n\nThe synchronous `issuing_authorization.request` webhook lets the integrator approve or decline before the transaction completes. The separate authorization-created notification supports handling approved and declined outcomes, including a later network decline after approval, and placing a hold on the cardholder balance. At clearing, the guide uses the transaction-created notification to track finalized spend and update cardholder balances. The clearing record cannot be declined. A transaction can still be disputed. A force capture may lack a linked authorization, and partial capture or over-capture can differ from the authorized amount (raw lines 63–75).\n\n> [!warning] Contradiction\n> The guide prints `issuing_authorization.create` and `issuing_transaction.create` for those two notifications. The separately dated [[source-stripe-api-events-types#Selection and preview scope|v1 event catalog]] and [[source-stripe-api-issuing-transactions#Transaction events|Transaction reference]] use `issuing_authorization.created` and `issuing_transaction.created`, respectively. Keep the synchronous event and outcome notifications distinct when reading the [[stripe-issuing#Authorizations and transactions|authorization and transaction references]] (raw lines 63–75).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-processor-only-integration-guide-2026-12-29|December 29, 2026 · Integrate processor-only Issuing]]\n\n- [[raw/stripe-issuing-processor-only-integration-guide-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "you must conduct Know Your Customer (KYC) on cardholders.",
+          "location": "L9"
+        },
+        {
+          "text": "Subscribe to `issuing_authorization.created` webhook events.",
+          "location": "L69"
+        },
+        {
+          "text": "Subscribe to `issuing_transaction.created` webhook events.",
+          "location": "L73"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3277-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-processor-only-integration-guide#December 29, 2026 · Integrate processor-only Issuing|Integrate processor-only Issuing]] — December 2026 Stripe processor-only Issuing guide to cardholder KYC and when to use `issuing_authorization.created` for outcomes and `issuing_transaction.created` for clearing.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-processor-only-integration-guide-2026-12-29.md",
+      "raw_sha256": "11a09da0c4d158b114ad9895bd773403d1c08f9b3a32fa5cc57ef3268e109f80",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "you must conduct Know Your Customer (KYC) on cardholders."
+        },
+        {
+          "line": 69,
+          "text": "Subscribe to `issuing_authorization.created` webhook events."
+        },
+        {
+          "line": 73,
+          "text": "Subscribe to `issuing_transaction.created` webhook events."
+        }
+      ],
+      "summary": "For processor-only Issuing, use `issuing_authorization.request` to approve or decline a request in real time. Subscribe to `issuing_authorization.created` for the outcome and `issuing_transaction.created` for finalized spend at clearing.",
+      "details": "- Conduct cardholder KYC first. Create a `Cardholder` for each authorized individual or business and pass its ID, currency and card type (`physical` or `virtual`) when issuing the card. Cards default to inactive. Physical shipment updates require carrier tracking support. When `issuing_card.updated` reports `shipping.status=delivered`, update the card status to `active`.\n- Use authorization outcomes to handle network declines after approval and place holds on cardholder balances. At clearing, update balances for finalized spend. You can dispute the transaction but cannot decline the clearing record. Force captures may lack a linked authorization, and partial captures or over-captures may differ from the authorized amount.",
+      "change": "The November 7, 2026 guide instructed readers to subscribe to `issuing_authorization.create` and `issuing_transaction.create` (lines 69, 73). The December 29, 2026 guide corrects both names to `issuing_authorization.created` and `issuing_transaction.created` (lines 69, 73), resolving the earlier naming discrepancy. Both captures retain the real-time `issuing_authorization.request` decision and the same outcome and clearing instructions (lines 65–75). Only the example variable names changed for the Cardholder ID, Card ID and connected account ID (both captures, lines 39, 57, 59).",
+      "locator": "Lines 9–46 cover KYC and issuance, 48–61 cover tracking and activation, and 63–75 distinguish authorization decisions, outcomes and clearing.",
+      "caption": "December 2026 Stripe processor-only Issuing guide to cardholder KYC and when to use `issuing_authorization.created` for outcomes and `issuing_transaction.created` for clearing.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide requires the processor-only integrator to conduct cardholder KYC, create a `Cardholder` for each authorized individual or business, and issue the card using the returned ID, currency and `physical` or `virtual` type. The USD physical card with US shipping is an example (lines 9–46). Cards default to inactive. Shipment updates require carrier tracking support. When `issuing_card.updated` reports `shipping.status=delivered`, the integrator activates the card with a separate status update. Only the activation example shows a connected-account header (lines 48–61). The integrator can approve or decline through `issuing_authorization.request`, then use `issuing_authorization.created` to track the outcome, handle network declines after approval and place a hold on the cardholder’s balance. When Stripe receives clearing, use `issuing_transaction.created` to update balances for finalized spend. The clearing record cannot be declined, though the transaction can be disputed. Force captures may have no linked authorization, and partial captures or over-captures may differ from the authorized amount (lines 63–75).",
+        "On November 7, 2026, Stripe’s processor-only guide named `issuing_authorization.create` and `issuing_transaction.create` for webhook subscriptions (lines 69, 73). On December 29, 2026, it names `issuing_authorization.created` and `issuing_transaction.created` instead (lines 69, 73). Both guides use `issuing_authorization.request` for real-time approval or decline, the authorization outcome for holds and possible network declines after approval, and clearing for finalized balance updates. Clearing cannot be declined, though the transaction can be disputed. Force captures can lack an authorization, and partial captures or over-captures can differ in amount (both dates, lines 65–75). The examples rename `ISSUINGCARDHOLDER_ID` to `CARDHOLDER_ID`, `ISSUINGCARD_ID` to `CARD_ID` and `CONNECTEDACCOUNT_ID` to `CONNECTED_ACCOUNT_ID` (both dates, lines 39, 57, 59). These edits leave cardholder KYC, the required Cardholder ID, currency and card type, carrier tracking support for shipment updates, and separate activation after delivery unchanged (both dates, lines 9–32, 48–61). The captures establish a documentation correction, not a runtime rollout."
+      ]
+    },
+    "review": {
+      "job_id": "S3277",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing dated routes contain no stale actionable instruction. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Lines 69 and 73 establish the November 7 to December 29 correction from `.create` to `.created`, while lines 65–75 preserve the distinction between real-time decisions, authorization outcomes and clearing, including capture exceptions. Lines 39, 57 and 59 change example placeholders only. KYC, issuance requirements, carrier tracking support and separate activation after delivery remain unchanged. All three current quotes match their stated locations. The historical warning is clearly contextualized, and no runtime rollout or broader account requirement is inferred. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3277-route"
+      ]
+    },
+    "review_sha256": "4b191fc2b2456591bebb092e0e30d906858dcce4e6cc19ea3a38dcfd0d0c27fd",
+    "worker_sha256": "2b708863ee75d8337f52574d6e5f16d5e11e6b05ab5e1fb708fcf1586d57fc74",
+    "baseline": "0d1b283fc1ec56658d265b6241ffdbe51912c27b15ce72168c1976dc5232c564"
+  }
+}

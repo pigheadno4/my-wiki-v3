@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S2702",
+    "stage": "source",
+    "raw_sha256": "ba69beffe3bfb217d95af2d1eb95ecfd5b50bf8d7923e8bb2a5ad42ab2aa7af7",
+    "result_sha256": "1cb37eda82bf05dc79f16b0b567ff733321a3c6e0f44e53cbeaa3c993ab6c39a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2702",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-margin-reports.md",
+    "canonical_url": "https://docs.stripe.com/connect/margin-reports",
+    "raw_path": "raw/stripe-connect-margin-reports-2026-12-29.md",
+    "raw_sha256": "ba69beffe3bfb217d95af2d1eb95ecfd5b50bf8d7923e8bb2a5ad42ab2aa7af7",
+    "concept": "stripe-financial-reporting",
+    "source_baseline": "d16b82425fff2c7d8e63419d48e2a655964805480a9da6701fbb29ebefef2b5a",
+    "concept_baseline": "7da427a4aee6e08b081e63c33f57fe891d56f98dd15bccc96ed3c5c463aa4ec5"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2702",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Connect Margin Reports\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/margin-reports\"\nraw_files:\n  - \"stripe-connect-margin-reports-2026-12-29.md\"\n  - \"stripe-connect-margin-reports-2026-11-07.md\"\ntags: [stripe, connect, reporting]\n---\n\n## December 29, 2026 · Connect margin reports\n\nStripe documents how platforms calculate monthly Connect margins for activity where they control pricing and bear the fees. The December guide clarifies destination charge and Account Debit coverage, transfer reversal direction and refund fee accounting.\n\n- In the live Dashboard, select a month and download the desired report seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only. Sandboxes are excluded.\n- Use Summary for platform margin, Connected Account for account profitability and Transaction for individual charges. Add revenue and signed fees to calculate margin. Transaction omits non-transactional revenue and fees, so aggregate totals are normally higher. Deleted or disconnected accounts are excluded from Connected Account, and disconnection can affect Summary.\n- Attribute charges to the originating event month and convert values to USD at each activity’s exchange rate. Network costs can change for up to two months after the transaction.\n\nOn November 7, 2026, the support list and tables covered transfer earnings and Account Debits, but the data section limited support to explicit application fees (lines 13–17, 54–61, 102–106, 145–149). On December 29, 2026, that restriction is removed. The guide explicitly includes destination charges using `transfer_data[amount]` and Account Debits in Summary and Connected Account (lines 54–61). The Transaction table now describes `transfer_reversal_amount` as moving funds from the connected account back to the platform, previously described as going back to the connected account. It defines `stripe_refund_fees_subtotal_amount` and `stripe_refund_fees_tax_amount` as refund fees excluding tax and their tax, previously described as refunded processing fees and their tax (November 7, lines 209–220, December 29, lines 205–214). Both captures retain the same report choices, access rules and adjustment window (lines 19–50 in each).\n\nEvidence — [[raw/stripe-connect-margin-reports-2026-12-29|Connect margin reports, December 29]] · December 29, 2026, Margin report data, lines 52–72. See report selection and exclusions at lines 76–82, 114–120 and 175–181, and Transaction revenue and cost fields at lines 203–214.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect Margin Reports\n\n[[stripe|Stripe]] Connect Margin Reports cover volume, revenue and fees where the platform is responsible for pricing and fees. Download Summary, Connected Account or Transaction reports by month in the live Dashboard. The selected month's reports are available seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only.\n\n- [[source-stripe-connect-dashboard-grow-your-connect-business#November 2026 Connect Platform Growth Studio]] — Dated Connect Dashboard growth recommendations and platform tools.\n\n### Timing and in-scope activity\n\nCharges use the originating event timestamp for reporting month. For example, a fee assessed February 1 for a January 31 charge appears in January. Values normalize to USD using the rate at each activity, such as capture, dispute creation or fee creation. Network costs can change up to two months after the transaction.\n\nThe charge data discussion includes Connect direct charges and destination charges for which the platform collects application fees, with or without `on_behalf_of` for destination charges. It also includes application fees and Stripe fees for Instant Payouts. It excludes failed charges, separate charges and transfers, platform-account direct charges, and connected-account direct charges when that account pays the fees, initiates the charge or is no longer connected when the report is generated.\n\nThe general platform-support list includes explicit application fees, `transfer_data[amount]` and Account Debits. The later margin-data text limits its description to explicit application fees, while the report tables still list transfer earnings and account debit fields where applicable. The capture does not resolve the relationship between the platform-support list and the later charge inclusion statement.\n\n- [[source-stripe-connect-platform-earnings-report#November 2026 Connect platform earnings report]] — Platform earnings report, report-period scope and treatment of disconnected accounts.\n\n- [[source-stripe-data-connect-analytical-data#November 2026 Connect analytical data overview]] — Connect analytical data overview and exact Financial Summary, Merchants and Payments routes.\n\n- [[source-stripe-data-connect-analytical-data-financial-summary#November 2026 Connect analytical financial summary]] — Connect analytical financial-summary rows, amounts and reporting boundaries.\n\n### Pick the reporting level\n\n| Report | Scope |\n| --- | --- |\n| Summary | Monthly platform volume, revenue and fees, including activity such as non-transactional network costs. Disconnecting an account can change values. |\n| Connected Account | Monthly volume, revenue and fees by connected account. Deleted or disconnected accounts are excluded. |\n| Transaction | Individual transaction entries. Excludes non-transactional fees and revenue and should not be used to determine total connected-account profitability. |\n\nThe Transaction report can omit out-of-band fees such as Card Account Updater and non-transactional scheme fees, so the aggregate reports generally have larger totals than a sum of transaction rows. Fees appear as negative numbers in the Connected Account and Transaction reports, so margin adds revenue and fees. The Summary uses net revenue plus net fees. The capture gives no example of actual platform access or reconciliation and supplies no Reporting API report type ID.\n\n- [[source-stripe-data-connect-analytical-data-payments#November 2026 Connect analytical payments data]] — Connect analytical payments schemas and reporting boundaries.\n\n## Related Pages\n\n- [[stripe-financial-reporting#Report Types]]\n- [[source-stripe-connect-charges#November 2026 Connect charge types]]\n- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-margin-reports-2026-12-29|December 29, 2026 · Connect margin reports]]\n\n- [[raw/stripe-connect-margin-reports-2026-11-07|Connect margin reports]]\n",
+    "quotes": [
+      {
+        "text": "where the platform collects application fees or uses [transfer_data[amount]](https://docs.stripe.com/connect/destination-charges.md?fee-type=transfer-amount), with or without on_behalf_of",
+        "location": "L59"
+      },
+      {
+        "text": "Amount reversed from the connected account back to the platform when using `transfer_data[amount]`",
+        "location": "L206"
+      },
+      {
+        "text": "Stripe fees attributed to refunds of this charge (refund fees), not including tax",
+        "location": "L213"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2702-route",
+          "target_path": "wiki/concepts/stripe-financial-reporting.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-margin-reports#December 29, 2026 · Connect margin reports|Connect margin reports]] — December 2026 Stripe Connect margin reports guide for monthly platform, connected-account and transaction profitability analysis.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-margin-reports-2026-12-29.md",
+    "raw_sha256": "ba69beffe3bfb217d95af2d1eb95ecfd5b50bf8d7923e8bb2a5ad42ab2aa7af7",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2702",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The December chapter assigns USD conversion to the reader, although Stripe says the report already normalizes all values to USD. This could lead to double conversion. The dated comparison, report selection, access restrictions, transfer reversal direction, refund fee fields, three quotes and reciprocal route otherwise match the supplied captures. Local checks reported no findings.",
+    "required_changes": [
+      "Revise the third December bullet and the first standalone answer to state that Stripe attributes charges to the originating event month and the report normalizes values to USD using the exchange rate at the time of each activity. Remove the instruction for readers to perform the conversion. See December 29, lines 54 and 72."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2702-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:00:51+00:00",
+    "job": "S2702",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "765009d155648a1b9ce47bc25f7ea0355f2f7bd0bb5c4c0db095b0d566c8cc7a",
+    "deadline": 165,
+    "bytes": 77262,
+    "thread_sha256": "f88226b9013f79a1cfb8a8b42da835a5bc9076090c024a66fff28e3d1fe465d9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25311,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 246,
+      "reasoning_output_tokens": 35
+    },
+    "end": "2026-12-29T13:01:08+00:00",
+    "elapsed": 17.186992124887183,
+    "answer": "aa271686ac5518d16aeef408ea8cfbf86d13600359304a1ee2805f1e82bbb6ee"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:00:51+00:00",
+    "job": "S2702",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "765009d155648a1b9ce47bc25f7ea0355f2f7bd0bb5c4c0db095b0d566c8cc7a",
+    "deadline": 165,
+    "bytes": 77262,
+    "thread_sha256": "f88226b9013f79a1cfb8a8b42da835a5bc9076090c024a66fff28e3d1fe465d9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25311,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 246,
+      "reasoning_output_tokens": 35
+    },
+    "end": "2026-12-29T13:01:08+00:00",
+    "elapsed": 17.186992124887183,
+    "answer": "aa271686ac5518d16aeef408ea8cfbf86d13600359304a1ee2805f1e82bbb6ee"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 59,
+        "text": "where the platform collects application fees or uses [transfer_data[amount]](https://docs.stripe.com/connect/destination-charges.md?fee-type=transfer-amount), with or without on_behalf_of"
+      },
+      {
+        "line": 206,
+        "text": "Amount reversed from the connected account back to the platform when using `transfer_data[amount]`"
+      },
+      {
+        "line": 213,
+        "text": "Stripe fees attributed to refunds of this charge (refund fees), not including tax"
+      }
+    ],
+    "summary": "Stripe documents how platforms calculate monthly Connect margins for activity where they control pricing and bear the fees. The December guide clarifies destination charge and Account Debit coverage, transfer reversal direction and refund fee accounting.",
+    "details": "- In the live Dashboard, select a month and download the desired report seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only. Sandboxes are excluded.\n- Use Summary for platform margin, Connected Account for account profitability and Transaction for individual charges. Add revenue and signed fees to calculate margin. Transaction omits non-transactional revenue and fees, so aggregate totals are normally higher. Deleted or disconnected accounts are excluded from Connected Account, and disconnection can affect Summary.\n- Attribute charges to the originating event month and convert values to USD at each activity’s exchange rate. Network costs can change for up to two months after the transaction.",
+    "change": "On November 7, 2026, the support list and tables covered transfer earnings and Account Debits, but the data section limited support to explicit application fees (lines 13–17, 54–61, 102–106, 145–149). On December 29, 2026, that restriction is removed. The guide explicitly includes destination charges using `transfer_data[amount]` and Account Debits in Summary and Connected Account (lines 54–61). The Transaction table now describes `transfer_reversal_amount` as moving funds from the connected account back to the platform, previously described as going back to the connected account. It defines `stripe_refund_fees_subtotal_amount` and `stripe_refund_fees_tax_amount` as refund fees excluding tax and their tax, previously described as refunded processing fees and their tax (November 7, lines 209–220, December 29, lines 205–214). Both captures retain the same report choices, access rules and adjustment window (lines 19–50 in each).",
+    "locator": "December 29, 2026, Margin report data, lines 52–72. See report selection and exclusions at lines 76–82, 114–120 and 175–181, and Transaction revenue and cost fields at lines 203–214.",
+    "caption": "December 2026 Stripe Connect margin reports guide for monthly platform, connected-account and transaction profitability analysis.",
+    "definition": "",
+    "answers": [
+      "Use Stripe Connect margin reports to calculate margins where the platform is responsible for pricing and fees. In the live Dashboard, select the month and download the report seven days after month-end. Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only are the listed roles. Use Summary for platform net revenue plus net fees and Connected Account for account profitability. Transaction omits non-transactional revenue and fees. Add signed fees to revenue for account or transaction margin (December 29, 2026, lines 7–9, 25–50, 76–82, 118–120, 175–181). Eligible charge categories include Connect direct charges with platform application fees and destination charges with application fees or `transfer_data[amount]`, with or without `on_behalf_of`. The guide includes Instant Payouts application and Stripe fees, and Account Debits in both aggregate reports. It excludes failed charges, separate charges and transfers, platform direct charges and direct charges where the connected account bears fees, initiates the charge or is disconnected at report generation. Connected Account also excludes deleted accounts. Disconnection can affect Summary. Use the originating event month and activity-time USD conversion rates. Network costs can change up to two months after the transaction (December 29, 2026, lines 19–23, 52–72, 114–118).",
+      "On November 7, 2026, Stripe’s data section required explicit application fees despite the broader platform support list and report tables. On December 29, 2026, it removes that restriction and expressly covers destination charges using `transfer_data[amount]`, with or without `on_behalf_of`, and Account Debits in Summary and Connected Account. Direct charges still require platform application fees (November 7, lines 13–17, 54–61, 102–106, 145–149, December 29, lines 13–17, 54–61). For Transaction, November described `transfer_reversal_amount` as going back to the connected account and the refund fee fields as refunded processing fees and related tax. December describes the reversal as returning funds from the connected account to the platform, `stripe_refund_fees_subtotal_amount` as fees attributable to refunds excluding tax, and `stripe_refund_fees_tax_amount` as their tax (November 7, lines 209–220, December 29, lines 205–214). Both guides retain live-only monthly downloads seven days after month-end, the same six roles and three report levels, and possible network cost revisions for up to two months (lines 19–50 in both captures). These are documented clarifications with no established rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:00:17+00:00",
+    "job": "S2702",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f13bac298b4303c06df1cfdf27a1c8dbfabfe359c9e66b71303984317a1c5b5b",
+    "deadline": 165,
+    "bytes": 69792,
+    "thread_sha256": "9ec9a30d90eb571d0048ec4651d0f6c01ec135248327fecfa22f018b702dbcde",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23482,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1141,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:51+00:00",
+    "elapsed": 34.033537624869496,
+    "answer": "17d01ec142640b5741805f6fb13719cb5de88adfcc1e6a380c5902ad74975ac3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:00:17+00:00",
+    "job": "S2702",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f13bac298b4303c06df1cfdf27a1c8dbfabfe359c9e66b71303984317a1c5b5b",
+    "deadline": 165,
+    "bytes": 69792,
+    "thread_sha256": "9ec9a30d90eb571d0048ec4651d0f6c01ec135248327fecfa22f018b702dbcde",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23482,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1141,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:51+00:00",
+    "elapsed": 34.033537624869496,
+    "answer": "17d01ec142640b5741805f6fb13719cb5de88adfcc1e6a380c5902ad74975ac3"
+  },
+  "source/2/checks.json": {
+    "job": "S2702",
+    "stage": "source",
+    "raw_sha256": "ba69beffe3bfb217d95af2d1eb95ecfd5b50bf8d7923e8bb2a5ad42ab2aa7af7",
+    "result_sha256": "308c7e235e9daa98a3655ca8f31aef23ecf1acd1cc8afa39426661c255db4f0e",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2702",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-connect-margin-reports.md",
+    "canonical_url": "https://docs.stripe.com/connect/margin-reports",
+    "raw_path": "raw/stripe-connect-margin-reports-2026-12-29.md",
+    "raw_sha256": "ba69beffe3bfb217d95af2d1eb95ecfd5b50bf8d7923e8bb2a5ad42ab2aa7af7",
+    "concept": "stripe-financial-reporting",
+    "source_baseline": "d16b82425fff2c7d8e63419d48e2a655964805480a9da6701fbb29ebefef2b5a",
+    "concept_baseline": "7da427a4aee6e08b081e63c33f57fe891d56f98dd15bccc96ed3c5c463aa4ec5"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2702",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"November 2026 Connect Margin Reports\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/margin-reports\"\nraw_files:\n  - \"stripe-connect-margin-reports-2026-12-29.md\"\n  - \"stripe-connect-margin-reports-2026-11-07.md\"\ntags: [stripe, connect, reporting]\n---\n\n## December 29, 2026 · Connect margin reports\n\nStripe documents how platforms calculate monthly Connect margins for activity where they control pricing and bear the fees. The December guide clarifies destination charge and Account Debit coverage, transfer reversal direction and refund fee accounting.\n\n- In the live Dashboard, select a month and download the desired report seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only. Sandboxes are excluded.\n- Use Summary for platform margin, Connected Account for account profitability and Transaction for individual charges. Add revenue and signed fees to calculate margin. Transaction omits non-transactional revenue and fees, so aggregate totals are normally higher. Deleted or disconnected accounts are excluded from Connected Account, and disconnection can affect Summary.\n- Stripe attributes charges to the originating event month. The report normalizes all values to USD using the exchange rate at the time of each activity. Network costs can change for up to two months after the transaction.\n\nOn November 7, 2026, the support list and tables covered transfer earnings and Account Debits, but the data section limited support to explicit application fees (lines 13–17, 54–61, 102–106, 145–149). On December 29, 2026, that restriction is removed. The guide explicitly includes destination charges using `transfer_data[amount]` and Account Debits in Summary and Connected Account (lines 54–61). The Transaction table now describes `transfer_reversal_amount` as moving funds from the connected account back to the platform, previously described as going back to the connected account. It defines `stripe_refund_fees_subtotal_amount` and `stripe_refund_fees_tax_amount` as refund fees excluding tax and their tax, previously described as refunded processing fees and their tax (November 7, lines 209–220, December 29, lines 205–214). Both captures retain the same report choices, access rules and adjustment window (lines 19–50 in each).\n\nEvidence — [[raw/stripe-connect-margin-reports-2026-12-29|Connect margin reports, December 29]] · December 29, 2026, Margin report data, lines 52–72. See report selection and exclusions at lines 76–82, 114–120 and 175–181, and Transaction revenue and cost fields at lines 203–214.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect Margin Reports\n\n[[stripe|Stripe]] Connect Margin Reports cover volume, revenue and fees where the platform is responsible for pricing and fees. Download Summary, Connected Account or Transaction reports by month in the live Dashboard. The selected month's reports are available seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only.\n\n- [[source-stripe-connect-dashboard-grow-your-connect-business#November 2026 Connect Platform Growth Studio]] — Dated Connect Dashboard growth recommendations and platform tools.\n\n### Timing and in-scope activity\n\nCharges use the originating event timestamp for reporting month. For example, a fee assessed February 1 for a January 31 charge appears in January. Values normalize to USD using the rate at each activity, such as capture, dispute creation or fee creation. Network costs can change up to two months after the transaction.\n\nThe charge data discussion includes Connect direct charges and destination charges for which the platform collects application fees, with or without `on_behalf_of` for destination charges. It also includes application fees and Stripe fees for Instant Payouts. It excludes failed charges, separate charges and transfers, platform-account direct charges, and connected-account direct charges when that account pays the fees, initiates the charge or is no longer connected when the report is generated.\n\nThe general platform-support list includes explicit application fees, `transfer_data[amount]` and Account Debits. The later margin-data text limits its description to explicit application fees, while the report tables still list transfer earnings and account debit fields where applicable. The capture does not resolve the relationship between the platform-support list and the later charge inclusion statement.\n\n- [[source-stripe-connect-platform-earnings-report#November 2026 Connect platform earnings report]] — Platform earnings report, report-period scope and treatment of disconnected accounts.\n\n- [[source-stripe-data-connect-analytical-data#November 2026 Connect analytical data overview]] — Connect analytical data overview and exact Financial Summary, Merchants and Payments routes.\n\n- [[source-stripe-data-connect-analytical-data-financial-summary#November 2026 Connect analytical financial summary]] — Connect analytical financial-summary rows, amounts and reporting boundaries.\n\n### Pick the reporting level\n\n| Report | Scope |\n| --- | --- |\n| Summary | Monthly platform volume, revenue and fees, including activity such as non-transactional network costs. Disconnecting an account can change values. |\n| Connected Account | Monthly volume, revenue and fees by connected account. Deleted or disconnected accounts are excluded. |\n| Transaction | Individual transaction entries. Excludes non-transactional fees and revenue and should not be used to determine total connected-account profitability. |\n\nThe Transaction report can omit out-of-band fees such as Card Account Updater and non-transactional scheme fees, so the aggregate reports generally have larger totals than a sum of transaction rows. Fees appear as negative numbers in the Connected Account and Transaction reports, so margin adds revenue and fees. The Summary uses net revenue plus net fees. The capture gives no example of actual platform access or reconciliation and supplies no Reporting API report type ID.\n\n- [[source-stripe-data-connect-analytical-data-payments#November 2026 Connect analytical payments data]] — Connect analytical payments schemas and reporting boundaries.\n\n## Related Pages\n\n- [[stripe-financial-reporting#Report Types]]\n- [[source-stripe-connect-charges#November 2026 Connect charge types]]\n- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-margin-reports-2026-12-29|December 29, 2026 · Connect margin reports]]\n\n- [[raw/stripe-connect-margin-reports-2026-11-07|Connect margin reports]]\n",
+    "quotes": [
+      {
+        "text": "where the platform collects application fees or uses [transfer_data[amount]](https://docs.stripe.com/connect/destination-charges.md?fee-type=transfer-amount), with or without on_behalf_of",
+        "location": "L59"
+      },
+      {
+        "text": "Amount reversed from the connected account back to the platform when using `transfer_data[amount]`",
+        "location": "L206"
+      },
+      {
+        "text": "Stripe fees attributed to refunds of this charge (refund fees), not including tax",
+        "location": "L213"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2702-route",
+          "target_path": "wiki/concepts/stripe-financial-reporting.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-margin-reports#December 29, 2026 · Connect margin reports|Connect margin reports]] — December 2026 Stripe Connect margin reports guide for monthly platform, connected-account and transaction profitability analysis.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-margin-reports-2026-12-29.md",
+    "raw_sha256": "ba69beffe3bfb217d95af2d1eb95ecfd5b50bf8d7923e8bb2a5ad42ab2aa7af7",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2702",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately identifies November’s conflicting coverage statements, December’s clarified destination charge and Account Debit coverage, and the revised Transaction reversal direction and refund fee definitions. It preserves unchanged access, reporting and adjustment conditions without inferring a rollout date. All three quotes match their current lines. The reciprocal link identifies the correct dated chapter and reporting scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2702-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:01:48+00:00",
+    "job": "S2702",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a99229198f56ad0d995da407a184588a3dcc5b585f4001c517f62b796bb5beae",
+    "deadline": 165,
+    "bytes": 77428,
+    "thread_sha256": "e983d9aba775a5cb55a341a668fbb60872bffd4e2062b43a820b94ebe8d433c5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25350,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:05+00:00",
+    "elapsed": 17.749879749957472,
+    "answer": "9df3fb4c2abe56db0d3bb1982fb073cdeb565ad9bd6253ae30d769c70fc052e1"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:01:48+00:00",
+    "job": "S2702",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a99229198f56ad0d995da407a184588a3dcc5b585f4001c517f62b796bb5beae",
+    "deadline": 165,
+    "bytes": 77428,
+    "thread_sha256": "e983d9aba775a5cb55a341a668fbb60872bffd4e2062b43a820b94ebe8d433c5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25350,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:05+00:00",
+    "elapsed": 17.749879749957472,
+    "answer": "9df3fb4c2abe56db0d3bb1982fb073cdeb565ad9bd6253ae30d769c70fc052e1"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 59,
+        "text": "where the platform collects application fees or uses [transfer_data[amount]](https://docs.stripe.com/connect/destination-charges.md?fee-type=transfer-amount), with or without on_behalf_of"
+      },
+      {
+        "line": 206,
+        "text": "Amount reversed from the connected account back to the platform when using `transfer_data[amount]`"
+      },
+      {
+        "line": 213,
+        "text": "Stripe fees attributed to refunds of this charge (refund fees), not including tax"
+      }
+    ],
+    "summary": "Stripe documents how platforms calculate monthly Connect margins for activity where they control pricing and bear the fees. The December guide clarifies destination charge and Account Debit coverage, transfer reversal direction and refund fee accounting.",
+    "details": "- In the live Dashboard, select a month and download the desired report seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only. Sandboxes are excluded.\n- Use Summary for platform margin, Connected Account for account profitability and Transaction for individual charges. Add revenue and signed fees to calculate margin. Transaction omits non-transactional revenue and fees, so aggregate totals are normally higher. Deleted or disconnected accounts are excluded from Connected Account, and disconnection can affect Summary.\n- Stripe attributes charges to the originating event month. The report normalizes all values to USD using the exchange rate at the time of each activity. Network costs can change for up to two months after the transaction.",
+    "change": "On November 7, 2026, the support list and tables covered transfer earnings and Account Debits, but the data section limited support to explicit application fees (lines 13–17, 54–61, 102–106, 145–149). On December 29, 2026, that restriction is removed. The guide explicitly includes destination charges using `transfer_data[amount]` and Account Debits in Summary and Connected Account (lines 54–61). The Transaction table now describes `transfer_reversal_amount` as moving funds from the connected account back to the platform, previously described as going back to the connected account. It defines `stripe_refund_fees_subtotal_amount` and `stripe_refund_fees_tax_amount` as refund fees excluding tax and their tax, previously described as refunded processing fees and their tax (November 7, lines 209–220, December 29, lines 205–214). Both captures retain the same report choices, access rules and adjustment window (lines 19–50 in each).",
+    "locator": "December 29, 2026, Margin report data, lines 52–72. See report selection and exclusions at lines 76–82, 114–120 and 175–181, and Transaction revenue and cost fields at lines 203–214.",
+    "caption": "December 2026 Stripe Connect margin reports guide for monthly platform, connected-account and transaction profitability analysis.",
+    "definition": "",
+    "answers": [
+      "Use Stripe Connect margin reports to calculate margins where the platform is responsible for pricing and fees. In the live Dashboard, select the month and download the report seven days after month-end. Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only are the listed roles. Use Summary for platform net revenue plus net fees and Connected Account for account profitability. Transaction omits non-transactional revenue and fees. Add signed fees to revenue for account or transaction margin (December 29, 2026, lines 7–9, 25–50, 76–82, 118–120, 175–181). Eligible charge categories include Connect direct charges with platform application fees and destination charges with application fees or `transfer_data[amount]`, with or without `on_behalf_of`. The guide includes Instant Payouts application and Stripe fees, and Account Debits in both aggregate reports. It excludes failed charges, separate charges and transfers, platform direct charges and direct charges where the connected account bears fees, initiates the charge or is disconnected at report generation. Connected Account excludes deleted or disconnected accounts. Disconnection can affect Summary (December 29, 2026, lines 56–70, 114–118). Stripe attributes charges to the originating event month. The report normalizes all values to USD using the exchange rate at the time of each activity. Network costs can change up to two months after the transaction (December 29, 2026, lines 19–23, 54, 72).",
+      "On November 7, 2026, Stripe’s data section required explicit application fees despite the broader platform support list and report tables. On December 29, 2026, it removes that restriction and expressly covers destination charges using `transfer_data[amount]`, with or without `on_behalf_of`, and Account Debits in Summary and Connected Account. Direct charges still require platform application fees (November 7, lines 13–17, 54–61, 102–106, 145–149, December 29, lines 13–17, 54–61). For Transaction, November described `transfer_reversal_amount` as going back to the connected account and the refund fee fields as refunded processing fees and related tax. December describes the reversal as returning funds from the connected account to the platform, `stripe_refund_fees_subtotal_amount` as fees attributable to refunds excluding tax, and `stripe_refund_fees_tax_amount` as their tax (November 7, lines 209–220, December 29, lines 205–214). Both guides retain live-only monthly downloads seven days after month-end, the same six roles and three report levels, and possible network cost revisions for up to two months (lines 19–50 in both captures). These are documented clarifications with no established rollout date."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:01:08+00:00",
+    "job": "S2702",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "c855cac2bf6aad22afdf2835c471fed7646fe88693c8428483cb82b66c857a42",
+    "deadline": 165,
+    "bytes": 76493,
+    "thread_sha256": "0b8788678095bf84720665e1c25eda16e7e1193c5dbffe53e4b19432b71041b5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24899,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1182,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:01:48+00:00",
+    "elapsed": 39.51124974992126,
+    "answer": "53bbb0fad280b7d40cfce1fcadb1eb4bf47c48baa3fda1cd3013c05e98a121f1"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:01:08+00:00",
+    "job": "S2702",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "c855cac2bf6aad22afdf2835c471fed7646fe88693c8428483cb82b66c857a42",
+    "deadline": 165,
+    "bytes": 76493,
+    "thread_sha256": "0b8788678095bf84720665e1c25eda16e7e1193c5dbffe53e4b19432b71041b5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24899,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1182,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:01:48+00:00",
+    "elapsed": 39.51124974992126,
+    "answer": "53bbb0fad280b7d40cfce1fcadb1eb4bf47c48baa3fda1cd3013c05e98a121f1"
+  },
+  "source/approved.json": {
+    "job": "S2702",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2702",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"November 2026 Connect Margin Reports\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/margin-reports\"\nraw_files:\n  - \"stripe-connect-margin-reports-2026-12-29.md\"\n  - \"stripe-connect-margin-reports-2026-11-07.md\"\ntags: [stripe, connect, reporting]\n---\n\n## December 29, 2026 · Connect margin reports\n\nStripe documents how platforms calculate monthly Connect margins for activity where they control pricing and bear the fees. The December guide clarifies destination charge and Account Debit coverage, transfer reversal direction and refund fee accounting.\n\n- In the live Dashboard, select a month and download the desired report seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only. Sandboxes are excluded.\n- Use Summary for platform margin, Connected Account for account profitability and Transaction for individual charges. Add revenue and signed fees to calculate margin. Transaction omits non-transactional revenue and fees, so aggregate totals are normally higher. Deleted or disconnected accounts are excluded from Connected Account, and disconnection can affect Summary.\n- Stripe attributes charges to the originating event month. The report normalizes all values to USD using the exchange rate at the time of each activity. Network costs can change for up to two months after the transaction.\n\nOn November 7, 2026, the support list and tables covered transfer earnings and Account Debits, but the data section limited support to explicit application fees (lines 13–17, 54–61, 102–106, 145–149). On December 29, 2026, that restriction is removed. The guide explicitly includes destination charges using `transfer_data[amount]` and Account Debits in Summary and Connected Account (lines 54–61). The Transaction table now describes `transfer_reversal_amount` as moving funds from the connected account back to the platform, previously described as going back to the connected account. It defines `stripe_refund_fees_subtotal_amount` and `stripe_refund_fees_tax_amount` as refund fees excluding tax and their tax, previously described as refunded processing fees and their tax (November 7, lines 209–220, December 29, lines 205–214). Both captures retain the same report choices, access rules and adjustment window (lines 19–50 in each).\n\nEvidence — [[raw/stripe-connect-margin-reports-2026-12-29|Connect margin reports, December 29]] · December 29, 2026, Margin report data, lines 52–72. See report selection and exclusions at lines 76–82, 114–120 and 175–181, and Transaction revenue and cost fields at lines 203–214.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect Margin Reports\n\n[[stripe|Stripe]] Connect Margin Reports cover volume, revenue and fees where the platform is responsible for pricing and fees. Download Summary, Connected Account or Transaction reports by month in the live Dashboard. The selected month's reports are available seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only.\n\n- [[source-stripe-connect-dashboard-grow-your-connect-business#November 2026 Connect Platform Growth Studio]] — Dated Connect Dashboard growth recommendations and platform tools.\n\n### Timing and in-scope activity\n\nCharges use the originating event timestamp for reporting month. For example, a fee assessed February 1 for a January 31 charge appears in January. Values normalize to USD using the rate at each activity, such as capture, dispute creation or fee creation. Network costs can change up to two months after the transaction.\n\nThe charge data discussion includes Connect direct charges and destination charges for which the platform collects application fees, with or without `on_behalf_of` for destination charges. It also includes application fees and Stripe fees for Instant Payouts. It excludes failed charges, separate charges and transfers, platform-account direct charges, and connected-account direct charges when that account pays the fees, initiates the charge or is no longer connected when the report is generated.\n\nThe general platform-support list includes explicit application fees, `transfer_data[amount]` and Account Debits. The later margin-data text limits its description to explicit application fees, while the report tables still list transfer earnings and account debit fields where applicable. The capture does not resolve the relationship between the platform-support list and the later charge inclusion statement.\n\n- [[source-stripe-connect-platform-earnings-report#November 2026 Connect platform earnings report]] — Platform earnings report, report-period scope and treatment of disconnected accounts.\n\n- [[source-stripe-data-connect-analytical-data#November 2026 Connect analytical data overview]] — Connect analytical data overview and exact Financial Summary, Merchants and Payments routes.\n\n- [[source-stripe-data-connect-analytical-data-financial-summary#November 2026 Connect analytical financial summary]] — Connect analytical financial-summary rows, amounts and reporting boundaries.\n\n### Pick the reporting level\n\n| Report | Scope |\n| --- | --- |\n| Summary | Monthly platform volume, revenue and fees, including activity such as non-transactional network costs. Disconnecting an account can change values. |\n| Connected Account | Monthly volume, revenue and fees by connected account. Deleted or disconnected accounts are excluded. |\n| Transaction | Individual transaction entries. Excludes non-transactional fees and revenue and should not be used to determine total connected-account profitability. |\n\nThe Transaction report can omit out-of-band fees such as Card Account Updater and non-transactional scheme fees, so the aggregate reports generally have larger totals than a sum of transaction rows. Fees appear as negative numbers in the Connected Account and Transaction reports, so margin adds revenue and fees. The Summary uses net revenue plus net fees. The capture gives no example of actual platform access or reconciliation and supplies no Reporting API report type ID.\n\n- [[source-stripe-data-connect-analytical-data-payments#November 2026 Connect analytical payments data]] — Connect analytical payments schemas and reporting boundaries.\n\n## Related Pages\n\n- [[stripe-financial-reporting#Report Types]]\n- [[source-stripe-connect-charges#November 2026 Connect charge types]]\n- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-margin-reports-2026-12-29|December 29, 2026 · Connect margin reports]]\n\n- [[raw/stripe-connect-margin-reports-2026-11-07|Connect margin reports]]\n",
+      "quotes": [
+        {
+          "text": "where the platform collects application fees or uses [transfer_data[amount]](https://docs.stripe.com/connect/destination-charges.md?fee-type=transfer-amount), with or without on_behalf_of",
+          "location": "L59"
+        },
+        {
+          "text": "Amount reversed from the connected account back to the platform when using `transfer_data[amount]`",
+          "location": "L206"
+        },
+        {
+          "text": "Stripe fees attributed to refunds of this charge (refund fees), not including tax",
+          "location": "L213"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2702-route",
+            "target_path": "wiki/concepts/stripe-financial-reporting.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-margin-reports#December 29, 2026 · Connect margin reports|Connect margin reports]] — December 2026 Stripe Connect margin reports guide for monthly platform, connected-account and transaction profitability analysis.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-margin-reports-2026-12-29.md",
+      "raw_sha256": "ba69beffe3bfb217d95af2d1eb95ecfd5b50bf8d7923e8bb2a5ad42ab2aa7af7",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 59,
+          "text": "where the platform collects application fees or uses [transfer_data[amount]](https://docs.stripe.com/connect/destination-charges.md?fee-type=transfer-amount), with or without on_behalf_of"
+        },
+        {
+          "line": 206,
+          "text": "Amount reversed from the connected account back to the platform when using `transfer_data[amount]`"
+        },
+        {
+          "line": 213,
+          "text": "Stripe fees attributed to refunds of this charge (refund fees), not including tax"
+        }
+      ],
+      "summary": "Stripe documents how platforms calculate monthly Connect margins for activity where they control pricing and bear the fees. The December guide clarifies destination charge and Account Debit coverage, transfer reversal direction and refund fee accounting.",
+      "details": "- In the live Dashboard, select a month and download the desired report seven days after month-end. The listed roles are Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only. Sandboxes are excluded.\n- Use Summary for platform margin, Connected Account for account profitability and Transaction for individual charges. Add revenue and signed fees to calculate margin. Transaction omits non-transactional revenue and fees, so aggregate totals are normally higher. Deleted or disconnected accounts are excluded from Connected Account, and disconnection can affect Summary.\n- Stripe attributes charges to the originating event month. The report normalizes all values to USD using the exchange rate at the time of each activity. Network costs can change for up to two months after the transaction.",
+      "change": "On November 7, 2026, the support list and tables covered transfer earnings and Account Debits, but the data section limited support to explicit application fees (lines 13–17, 54–61, 102–106, 145–149). On December 29, 2026, that restriction is removed. The guide explicitly includes destination charges using `transfer_data[amount]` and Account Debits in Summary and Connected Account (lines 54–61). The Transaction table now describes `transfer_reversal_amount` as moving funds from the connected account back to the platform, previously described as going back to the connected account. It defines `stripe_refund_fees_subtotal_amount` and `stripe_refund_fees_tax_amount` as refund fees excluding tax and their tax, previously described as refunded processing fees and their tax (November 7, lines 209–220, December 29, lines 205–214). Both captures retain the same report choices, access rules and adjustment window (lines 19–50 in each).",
+      "locator": "December 29, 2026, Margin report data, lines 52–72. See report selection and exclusions at lines 76–82, 114–120 and 175–181, and Transaction revenue and cost fields at lines 203–214.",
+      "caption": "December 2026 Stripe Connect margin reports guide for monthly platform, connected-account and transaction profitability analysis.",
+      "definition": "",
+      "answers": [
+        "Use Stripe Connect margin reports to calculate margins where the platform is responsible for pricing and fees. In the live Dashboard, select the month and download the report seven days after month-end. Administrator, Analyst, Data Migration Specialist, Developer, Tax Analyst and View only are the listed roles. Use Summary for platform net revenue plus net fees and Connected Account for account profitability. Transaction omits non-transactional revenue and fees. Add signed fees to revenue for account or transaction margin (December 29, 2026, lines 7–9, 25–50, 76–82, 118–120, 175–181). Eligible charge categories include Connect direct charges with platform application fees and destination charges with application fees or `transfer_data[amount]`, with or without `on_behalf_of`. The guide includes Instant Payouts application and Stripe fees, and Account Debits in both aggregate reports. It excludes failed charges, separate charges and transfers, platform direct charges and direct charges where the connected account bears fees, initiates the charge or is disconnected at report generation. Connected Account excludes deleted or disconnected accounts. Disconnection can affect Summary (December 29, 2026, lines 56–70, 114–118). Stripe attributes charges to the originating event month. The report normalizes all values to USD using the exchange rate at the time of each activity. Network costs can change up to two months after the transaction (December 29, 2026, lines 19–23, 54, 72).",
+        "On November 7, 2026, Stripe’s data section required explicit application fees despite the broader platform support list and report tables. On December 29, 2026, it removes that restriction and expressly covers destination charges using `transfer_data[amount]`, with or without `on_behalf_of`, and Account Debits in Summary and Connected Account. Direct charges still require platform application fees (November 7, lines 13–17, 54–61, 102–106, 145–149, December 29, lines 13–17, 54–61). For Transaction, November described `transfer_reversal_amount` as going back to the connected account and the refund fee fields as refunded processing fees and related tax. December describes the reversal as returning funds from the connected account to the platform, `stripe_refund_fees_subtotal_amount` as fees attributable to refunds excluding tax, and `stripe_refund_fees_tax_amount` as their tax (November 7, lines 209–220, December 29, lines 205–214). Both guides retain live-only monthly downloads seven days after month-end, the same six roles and three report levels, and possible network cost revisions for up to two months (lines 19–50 in both captures). These are documented clarifications with no established rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S2702",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately identifies November’s conflicting coverage statements, December’s clarified destination charge and Account Debit coverage, and the revised Transaction reversal direction and refund fee definitions. It preserves unchanged access, reporting and adjustment conditions without inferring a rollout date. All three quotes match their current lines. The reciprocal link identifies the correct dated chapter and reporting scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2702-route"
+      ]
+    },
+    "review_sha256": "9df3fb4c2abe56db0d3bb1982fb073cdeb565ad9bd6253ae30d769c70fc052e1",
+    "worker_sha256": "53bbb0fad280b7d40cfce1fcadb1eb4bf47c48baa3fda1cd3013c05e98a121f1",
+    "baseline": "d16b82425fff2c7d8e63419d48e2a655964805480a9da6701fbb29ebefef2b5a"
+  }
+}

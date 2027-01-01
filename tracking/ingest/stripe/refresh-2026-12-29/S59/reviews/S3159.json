@@ -1,0 +1,318 @@
+{
+  "source/1/checks.json": {
+    "job": "S3159",
+    "stage": "source",
+    "raw_sha256": "0289b783c832694930fe93baaea5e978ac045163b86a9c7ff196c580f2573119",
+    "result_sha256": "afaeb9722866883607689732c39995a0928a42d769c1715bb532d6a69639ac6e",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3159",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-invoicing-hosted-invoice-page.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/hosted-invoice-page",
+    "raw_path": "raw/stripe-invoicing-hosted-invoice-page-2026-12-29.md",
+    "raw_sha256": "0289b783c832694930fe93baaea5e978ac045163b86a9c7ff196c580f2573119",
+    "concept": "stripe-invoicing",
+    "source_baseline": "6407d5b9c9697c23647e46b7fd1e560da2091925f7a56de0001eca69a898fd06",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3159",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Stripe Hosted Invoice Page\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/hosted-invoice-page\"\nraw_files:\n  - \"stripe-invoicing-hosted-invoice-page-2026-12-29.md\"\n  - \"stripe-invoicing-hosted-invoice-page-2026-11-07.md\"\ntags: [stripe, invoicing, hosted-invoice-page, payment-methods]\n---\n\n## December 29, 2026 · Hosted invoice page\n\nStripe hosts a private invoice page where customers can review the invoice, pay and download invoice and receipt PDFs. Draft invoices reflect business name changes, but finalization fixes the name on that invoice.\n\n- Update Public business information to change the business name, support email or support address. Stripe uses the business address if no support address is set. The page customization list includes brand color and icon.\n- A customer can use their default payment method even if the invoice configuration omits it. Before saving reusable payment methods, check applicable consent requirements.\n\n> [!warning] Contradiction\n> Under `offer`, the guide says integrations using card installments lack the consent checkbox and do not save the method. The overrides section says Stripe always saves a reusable method when installments are enabled on the invoice and by the customer. The guide does not resolve precedence (lines 85–88 and 129–137).\n\nNovember 7, 2026 listed brand color, logo and icon. December 29, 2026 retains brand color and icon but drops logo from the list, without establishing a rendering change (November lines 54–62, December lines 54–61). Both describe public contact information. December adds the support address fallback and explains when the invoice business name becomes fixed (November lines 148–150, December lines 147–151).\n\nEvidence — [[raw/stripe-invoicing-hosted-invoice-page-2026-12-29|Hosted invoice page, December 29]] · Page customization, lines 54–61. Public support information, lines 147–151.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe Hosted Invoice Page\n\nThe November 7, 2026 guide describes a private invoice URL for checking invoice details and status, paying with enabled methods, and downloading invoice and receipt PDFs (raw lines 5–18).\n\n### URL generation, expiry and recovery\n\nThe unique URL expires 30 days after the due date, or 30 days after finalization if there is no due date, with a maximum 120-day expiration window. The guide separately guarantees at least ten days of validity for URLs shown in Dashboard or retrieved through the API. Expired links normally redirect with HTTP 302. Associated recipients of an invoice sent through Dashboard or API can enter their email address to get a fresh copy of the original email with working links. The general expiration page provides the business's contact information (raw lines 20–36).\n\nA non-browser request for an expired PDF returns HTTP 400 with `URL expired` when Stripe identifies the client. Re-fetch the Invoice or Credit Note resource for a working PDF URL (raw lines 38–40).\n\nWhen configured, the link appears in invoice email, the PDF footer and the Invoice response's `hosted_invoice_url`. The Dashboard can send it or provide it for manual sharing. This guide lists Dashboard customization for brand color, logo and icon. The separate [[source-stripe-invoicing-customize#November 2026 Stripe invoice customization|invoice customization guide]] marks Logo as **No** for the Hosted Invoice Page in its account branding surface table. The two captures leave actual logo rendering unresolved (Hosted raw lines 54–62 and Customize raw lines 42–47). The Hosted guide also allows default or per-invoice payment methods. A customer's default payment method can remain usable on the page even when absent from the invoice's method configuration (raw lines 42–70).\n\n### One-time payment method saving and redisplay\n\n| Configuration | One-time save and redisplay |\n| --- | --- |\n| Offer | Ask with a checkbox. Save only on consent and set `allow_redisplay=always` if selected or `limited` otherwise. The guide calls this the default for new accounts created after May 30, 2025. |\n| Never | Do not save. The guide specifies `allow_redisplay=limited`. |\n| Always | Save without asking in the page. The guide specifies `allow_redisplay=limited` and flags the need to check applicable consent rules. |\n\nFor one-off invoices, the separate [[source-stripe-invoicing-ach-direct-debit#November 2026 invoicing with ACH Direct Debit|ACH invoicing guide]] describes automatically saving bank information after payment through an invoice link. The Hosted guide describes the configurable modes above and the Offer checkbox default for the stated new accounts. The two captures leave how those statements interact for ACH unresolved (ACH raw line 16 and Hosted raw lines 72–94).\n\nDashboard controls saving and whether to ask customers. On connected Accounts v1, Create or Update accepts `settings.invoices.hosted_payment_method_save` of `offer`, `never` or `always`. The guide lists cards, Link, pre-authorized debit, BECS, Bacs, SEPA and ACH Direct Debit as reusable saveable types. Returning customers are shown only saved Card, Link, ACH Direct Debit or SEPA Debit methods with `allow_redisplay=always` (raw lines 72–128).\n\n### Reusable-method overrides\n\nFor an attached subscription, the guide says the payment method is saved only if the customer lacks a default invoice payment method. It says saving always occurs when a customer schedules an eligible payment or the attached PaymentIntent has `setup_future_usage` of `off_session` or `on_session`. Deprecated Sources lacks the Offer consent checkbox and does not save under Offer (raw lines 130–138).\n\n> [!warning] Contradiction\n> Offer says integrations using card installments suppress the consent checkbox and the method is not saved in that configuration. Overrides separately says the reusable method is always saved when installments are enabled on the invoice and by the customer. The guide leaves precedence across those configurations unresolved (raw lines 84–89 and 130–138).\n\nThe guide also describes IP-based presentment currency with Adaptive Pricing, an option to enable partial payments, and public support details on invoices (raw lines 140–150).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#api/invoices|Stripe Invoices API index]]\n- [[source-stripe-invoicing-link#Hosted URL and Invoice Status|Hosted URL and invoice state]]\n- [[source-stripe-api-accounts-update#March 2025 Basil Hosted Invoice Page payment method saving|Basil connected-account saving field]]\n- [Invoice payment methods](https://docs.stripe.com/invoicing/payment-methods.md) and [scheduled invoice payments](https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md)\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-hosted-invoice-page-2026-12-29|December 29, 2026 · Hosted invoice page]]\n\n- [[raw/stripe-invoicing-hosted-invoice-page-2026-11-07|November 2026 Stripe Hosted Invoice Page guide]]\n",
+    "quotes": [
+      {
+        "text": "Stripe assigns all invoices a unique URL that you can send to your customer.",
+        "location": "L18"
+      },
+      {
+        "text": "- Icon",
+        "location": "L59"
+      },
+      {
+        "text": "When you finalize an invoice, Stripe saves the business name on that invoice.",
+        "location": "L151"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3159-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-hosted-invoice-page#December 29, 2026 · Hosted invoice page|Hosted invoice page]] — Stripe Hosted Invoice Page guide on sharing payment links and updating the invoice business name before finalization.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S3159-definition",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Invoicing lets businesses share a Stripe-hosted invoice URL where customers can review and pay an invoice and download invoice and receipt PDFs.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-hosted-invoice-page-2026-12-29.md",
+    "raw_sha256": "0289b783c832694930fe93baaea5e978ac045163b86a9c7ff196c580f2573119",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3159",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new. Independent review of both complete captures supports the source, both standalone answers, reciprocal caption and definition. November lines 54–62 and December lines 54–61 establish the removal of logo from the customization list without establishing a rendering change. November lines 148–150 and December lines 147–151 support the retained public contact guidance and newly documented address fallback and business name finalization rules. The source preserves the default payment method exception, consent warning and competing installment instructions. All three quotes match their current line locations. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3159-route",
+      "S3159-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:26:30+00:00",
+    "job": "S3159",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b9e3093f18d17952aaf4fb7564203a65f8796f2b38c1f02de97662993f801a7c",
+    "deadline": 165,
+    "bytes": 47616,
+    "thread_sha256": "2f4ba0d90935891406b3f4b1471c74e7177a8a43214aaa05d6b3536a3914c75e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19261,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 220,
+      "reasoning_output_tokens": 17
+    },
+    "end": "2026-12-30T00:26:41+00:00",
+    "elapsed": 10.425829957937822,
+    "answer": "06cc3648795636b22af7dfbe4527b5f51fc91457e357c7096181b2066d2c7bb7"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:26:30+00:00",
+    "job": "S3159",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b9e3093f18d17952aaf4fb7564203a65f8796f2b38c1f02de97662993f801a7c",
+    "deadline": 165,
+    "bytes": 47616,
+    "thread_sha256": "2f4ba0d90935891406b3f4b1471c74e7177a8a43214aaa05d6b3536a3914c75e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19261,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 220,
+      "reasoning_output_tokens": 17
+    },
+    "end": "2026-12-30T00:26:41+00:00",
+    "elapsed": 10.425829957937822,
+    "answer": "06cc3648795636b22af7dfbe4527b5f51fc91457e357c7096181b2066d2c7bb7"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3159",
+    "attempt": 1,
+    "at": "2026-12-30T00:26:41+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "2460bcd66bce7261c5c37fbf35deafce9341b5a50eeb90ea1b072ff786fe41a4",
+    "review": "06cc3648795636b22af7dfbe4527b5f51fc91457e357c7096181b2066d2c7bb7",
+    "reason": "Topic clear. The proposed topic is new. Independent review of both complete captures supports the source, both standalone answers, reciprocal caption and definition. November lines 54–62 and December lines 54–61 establish the removal of logo from the customization list without establishing a rendering change. November lines 148–150 and December lines 147–151 support the retained public contact guidance and newly documented address fallback and business name finalization rules. The source preserves the default payment method exception, consent warning and competing installment instructions. All three quotes match their current line locations. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 18,
+        "text": "Stripe assigns all invoices a unique URL that you can send to your customer."
+      },
+      {
+        "line": 59,
+        "text": "- Icon"
+      },
+      {
+        "line": 151,
+        "text": "When you finalize an invoice, Stripe saves the business name on that invoice."
+      }
+    ],
+    "summary": "Stripe hosts a private invoice page where customers can review the invoice, pay and download invoice and receipt PDFs. Draft invoices reflect business name changes, but finalization fixes the name on that invoice.",
+    "details": "- Update Public business information to change the business name, support email or support address. Stripe uses the business address if no support address is set. The page customization list includes brand color and icon.\n- A customer can use their default payment method even if the invoice configuration omits it. Before saving reusable payment methods, check applicable consent requirements.\n\n> [!warning] Contradiction\n> Under `offer`, the guide says integrations using card installments lack the consent checkbox and do not save the method. The overrides section says Stripe always saves a reusable method when installments are enabled on the invoice and by the customer. The guide does not resolve precedence (lines 85–88 and 129–137).",
+    "change": "November 7, 2026 listed brand color, logo and icon. December 29, 2026 retains brand color and icon but drops logo from the list, without establishing a rendering change (November lines 54–62, December lines 54–61). Both describe public contact information. December adds the support address fallback and explains when the invoice business name becomes fixed (November lines 148–150, December lines 147–151).",
+    "locator": "Page customization, lines 54–61. Public support information, lines 147–151.",
+    "caption": "Stripe Hosted Invoice Page guide on sharing payment links and updating the invoice business name before finalization.",
+    "definition": "Stripe Invoicing lets businesses share a Stripe-hosted invoice URL where customers can review and pay an invoice and download invoice and receipt PDFs.",
+    "answers": [
+      "The business can have Stripe email the hosted invoice link or copy and send it directly. Customers can review the invoice, download PDFs and pay with enabled methods or their default payment method even if the invoice configuration omits it (December 29, 2026, lines 9–18, 42–52 and 63–69). To change the name on a draft invoice, update Public business information before finalizing it. Stripe retains the name at finalization despite later changes and uses the business address if no support address is set (lines 147–151).",
+      "On November 7, 2026, Stripe listed brand color, logo and icon for the hosted page. On December 29, 2026, it still listed brand color and icon but omitted logo, which does not establish that rendering changed (November lines 54–62, December lines 54–61). Both captures direct readers to Public business information for invoice contact details. December newly explains that an unset support address defaults to the business address and that business name changes affect drafts but leave finalized invoices unchanged (November lines 148–150, December lines 147–151). These are documentation changes, with no example edit or new rollout date stated."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:26:10+00:00",
+    "job": "S3159",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5942d511d5d0bd120d9926fa0a7f259a77ab27b6ce2482e461442e6c63225725",
+    "deadline": 165,
+    "bytes": 40889,
+    "thread_sha256": "21dc0ed5460fb84adc3f4bb62c34b9176a40ecc0d9f7726a940550f079fc5c1d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17628,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 664,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:30+00:00",
+    "elapsed": 20.28150283289142,
+    "answer": "8575fa35bf3570081117de0495658be232a262f4b1008e64d07519fffba2e1be"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:26:10+00:00",
+    "job": "S3159",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5942d511d5d0bd120d9926fa0a7f259a77ab27b6ce2482e461442e6c63225725",
+    "deadline": 165,
+    "bytes": 40889,
+    "thread_sha256": "21dc0ed5460fb84adc3f4bb62c34b9176a40ecc0d9f7726a940550f079fc5c1d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17628,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 664,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:30+00:00",
+    "elapsed": 20.28150283289142,
+    "answer": "8575fa35bf3570081117de0495658be232a262f4b1008e64d07519fffba2e1be"
+  },
+  "source/approved.json": {
+    "job": "S3159",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3159",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Stripe Hosted Invoice Page\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/hosted-invoice-page\"\nraw_files:\n  - \"stripe-invoicing-hosted-invoice-page-2026-12-29.md\"\n  - \"stripe-invoicing-hosted-invoice-page-2026-11-07.md\"\ntags: [stripe, invoicing, hosted-invoice-page, payment-methods]\n---\n\n## December 29, 2026 · Hosted invoice page\n\nStripe hosts a private invoice page where customers can review the invoice, pay and download invoice and receipt PDFs. Draft invoices reflect business name changes, but finalization fixes the name on that invoice.\n\n- Update Public business information to change the business name, support email or support address. Stripe uses the business address if no support address is set. The page customization list includes brand color and icon.\n- A customer can use their default payment method even if the invoice configuration omits it. Before saving reusable payment methods, check applicable consent requirements.\n\n> [!warning] Contradiction\n> Under `offer`, the guide says integrations using card installments lack the consent checkbox and do not save the method. The overrides section says Stripe always saves a reusable method when installments are enabled on the invoice and by the customer. The guide does not resolve precedence (lines 85–88 and 129–137).\n\nNovember 7, 2026 listed brand color, logo and icon. December 29, 2026 retains brand color and icon but drops logo from the list, without establishing a rendering change (November lines 54–62, December lines 54–61). Both describe public contact information. December adds the support address fallback and explains when the invoice business name becomes fixed (November lines 148–150, December lines 147–151).\n\nEvidence — [[raw/stripe-invoicing-hosted-invoice-page-2026-12-29|Hosted invoice page, December 29]] · Page customization, lines 54–61. Public support information, lines 147–151.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe Hosted Invoice Page\n\nThe November 7, 2026 guide describes a private invoice URL for checking invoice details and status, paying with enabled methods, and downloading invoice and receipt PDFs (raw lines 5–18).\n\n### URL generation, expiry and recovery\n\nThe unique URL expires 30 days after the due date, or 30 days after finalization if there is no due date, with a maximum 120-day expiration window. The guide separately guarantees at least ten days of validity for URLs shown in Dashboard or retrieved through the API. Expired links normally redirect with HTTP 302. Associated recipients of an invoice sent through Dashboard or API can enter their email address to get a fresh copy of the original email with working links. The general expiration page provides the business's contact information (raw lines 20–36).\n\nA non-browser request for an expired PDF returns HTTP 400 with `URL expired` when Stripe identifies the client. Re-fetch the Invoice or Credit Note resource for a working PDF URL (raw lines 38–40).\n\nWhen configured, the link appears in invoice email, the PDF footer and the Invoice response's `hosted_invoice_url`. The Dashboard can send it or provide it for manual sharing. This guide lists Dashboard customization for brand color, logo and icon. The separate [[source-stripe-invoicing-customize#November 2026 Stripe invoice customization|invoice customization guide]] marks Logo as **No** for the Hosted Invoice Page in its account branding surface table. The two captures leave actual logo rendering unresolved (Hosted raw lines 54–62 and Customize raw lines 42–47). The Hosted guide also allows default or per-invoice payment methods. A customer's default payment method can remain usable on the page even when absent from the invoice's method configuration (raw lines 42–70).\n\n### One-time payment method saving and redisplay\n\n| Configuration | One-time save and redisplay |\n| --- | --- |\n| Offer | Ask with a checkbox. Save only on consent and set `allow_redisplay=always` if selected or `limited` otherwise. The guide calls this the default for new accounts created after May 30, 2025. |\n| Never | Do not save. The guide specifies `allow_redisplay=limited`. |\n| Always | Save without asking in the page. The guide specifies `allow_redisplay=limited` and flags the need to check applicable consent rules. |\n\nFor one-off invoices, the separate [[source-stripe-invoicing-ach-direct-debit#November 2026 invoicing with ACH Direct Debit|ACH invoicing guide]] describes automatically saving bank information after payment through an invoice link. The Hosted guide describes the configurable modes above and the Offer checkbox default for the stated new accounts. The two captures leave how those statements interact for ACH unresolved (ACH raw line 16 and Hosted raw lines 72–94).\n\nDashboard controls saving and whether to ask customers. On connected Accounts v1, Create or Update accepts `settings.invoices.hosted_payment_method_save` of `offer`, `never` or `always`. The guide lists cards, Link, pre-authorized debit, BECS, Bacs, SEPA and ACH Direct Debit as reusable saveable types. Returning customers are shown only saved Card, Link, ACH Direct Debit or SEPA Debit methods with `allow_redisplay=always` (raw lines 72–128).\n\n### Reusable-method overrides\n\nFor an attached subscription, the guide says the payment method is saved only if the customer lacks a default invoice payment method. It says saving always occurs when a customer schedules an eligible payment or the attached PaymentIntent has `setup_future_usage` of `off_session` or `on_session`. Deprecated Sources lacks the Offer consent checkbox and does not save under Offer (raw lines 130–138).\n\n> [!warning] Contradiction\n> Offer says integrations using card installments suppress the consent checkbox and the method is not saved in that configuration. Overrides separately says the reusable method is always saved when installments are enabled on the invoice and by the customer. The guide leaves precedence across those configurations unresolved (raw lines 84–89 and 130–138).\n\nThe guide also describes IP-based presentment currency with Adaptive Pricing, an option to enable partial payments, and public support details on invoices (raw lines 140–150).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#api/invoices|Stripe Invoices API index]]\n- [[source-stripe-invoicing-link#Hosted URL and Invoice Status|Hosted URL and invoice state]]\n- [[source-stripe-api-accounts-update#March 2025 Basil Hosted Invoice Page payment method saving|Basil connected-account saving field]]\n- [Invoice payment methods](https://docs.stripe.com/invoicing/payment-methods.md) and [scheduled invoice payments](https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md)\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-hosted-invoice-page-2026-12-29|December 29, 2026 · Hosted invoice page]]\n\n- [[raw/stripe-invoicing-hosted-invoice-page-2026-11-07|November 2026 Stripe Hosted Invoice Page guide]]\n",
+      "quotes": [
+        {
+          "text": "Stripe assigns all invoices a unique URL that you can send to your customer.",
+          "location": "L18"
+        },
+        {
+          "text": "- Icon",
+          "location": "L59"
+        },
+        {
+          "text": "When you finalize an invoice, Stripe saves the business name on that invoice.",
+          "location": "L151"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3159-route",
+            "target_path": "wiki/concepts/stripe-invoicing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-invoicing-hosted-invoice-page#December 29, 2026 · Hosted invoice page|Hosted invoice page]] — Stripe Hosted Invoice Page guide on sharing payment links and updating the invoice business name before finalization.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S3159-definition",
+            "target_path": "wiki/concepts/stripe-invoicing.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Invoicing lets businesses share a Stripe-hosted invoice URL where customers can review and pay an invoice and download invoice and receipt PDFs.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-invoicing-hosted-invoice-page-2026-12-29.md",
+      "raw_sha256": "0289b783c832694930fe93baaea5e978ac045163b86a9c7ff196c580f2573119",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 18,
+          "text": "Stripe assigns all invoices a unique URL that you can send to your customer."
+        },
+        {
+          "line": 59,
+          "text": "- Icon"
+        },
+        {
+          "line": 151,
+          "text": "When you finalize an invoice, Stripe saves the business name on that invoice."
+        }
+      ],
+      "summary": "Stripe hosts a private invoice page where customers can review the invoice, pay and download invoice and receipt PDFs. Draft invoices reflect business name changes, but finalization fixes the name on that invoice.",
+      "details": "- Update Public business information to change the business name, support email or support address. Stripe uses the business address if no support address is set. The page customization list includes brand color and icon.\n- A customer can use their default payment method even if the invoice configuration omits it. Before saving reusable payment methods, check applicable consent requirements.\n\n> [!warning] Contradiction\n> Under `offer`, the guide says integrations using card installments lack the consent checkbox and do not save the method. The overrides section says Stripe always saves a reusable method when installments are enabled on the invoice and by the customer. The guide does not resolve precedence (lines 85–88 and 129–137).",
+      "change": "November 7, 2026 listed brand color, logo and icon. December 29, 2026 retains brand color and icon but drops logo from the list, without establishing a rendering change (November lines 54–62, December lines 54–61). Both describe public contact information. December adds the support address fallback and explains when the invoice business name becomes fixed (November lines 148–150, December lines 147–151).",
+      "locator": "Page customization, lines 54–61. Public support information, lines 147–151.",
+      "caption": "Stripe Hosted Invoice Page guide on sharing payment links and updating the invoice business name before finalization.",
+      "definition": "Stripe Invoicing lets businesses share a Stripe-hosted invoice URL where customers can review and pay an invoice and download invoice and receipt PDFs.",
+      "answers": [
+        "The business can have Stripe email the hosted invoice link or copy and send it directly. Customers can review the invoice, download PDFs and pay with enabled methods or their default payment method even if the invoice configuration omits it (December 29, 2026, lines 9–18, 42–52 and 63–69). To change the name on a draft invoice, update Public business information before finalizing it. Stripe retains the name at finalization despite later changes and uses the business address if no support address is set (lines 147–151).",
+        "On November 7, 2026, Stripe listed brand color, logo and icon for the hosted page. On December 29, 2026, it still listed brand color and icon but omitted logo, which does not establish that rendering changed (November lines 54–62, December lines 54–61). Both captures direct readers to Public business information for invoice contact details. December newly explains that an unset support address defaults to the business address and that business name changes affect drafts but leave finalized invoices unchanged (November lines 148–150, December lines 147–151). These are documentation changes, with no example edit or new rollout date stated."
+      ]
+    },
+    "review": {
+      "job_id": "S3159",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new. Independent review of both complete captures supports the source, both standalone answers, reciprocal caption and definition. November lines 54–62 and December lines 54–61 establish the removal of logo from the customization list without establishing a rendering change. November lines 148–150 and December lines 147–151 support the retained public contact guidance and newly documented address fallback and business name finalization rules. The source preserves the default payment method exception, consent warning and competing installment instructions. All three quotes match their current line locations. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3159-route",
+        "S3159-definition"
+      ]
+    },
+    "review_sha256": "06cc3648795636b22af7dfbe4527b5f51fc91457e357c7096181b2066d2c7bb7",
+    "worker_sha256": "8575fa35bf3570081117de0495658be232a262f4b1008e64d07519fffba2e1be",
+    "baseline": "6407d5b9c9697c23647e46b7fd1e560da2091925f7a56de0001eca69a898fd06"
+  }
+}

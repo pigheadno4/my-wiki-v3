@@ -1,0 +1,97 @@
+--- raw/stripe-payments-build-a-two-step-confirmation-2026-11-07.md
++++ raw/stripe-payments-build-a-two-step-confirmation-2026-12-29.md
+@@ -28,7 +28,7 @@
+ 
+ ## Enable payment methods
+ 
+-> This integration path doesn’t support BLIK or pre-authorized debits that use the Automated Clearing Settlement System (ACSS). Also, if you create the deferred intent from the client-side, you can’t use `customer_balance` with dynamic payment methods because the PaymentIntent requires a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer) or [Customer](https://docs.stripe.com/api/customers/object.md) object, which the client-side flow doesn’t support. To use `customer_balance`, create the `PaymentIntent` server-side with an `Account` or `Customer` and return its `client_secret` to the client.
++> This integration path doesn’t support pre-authorized debits that use the Automated Clearing Settlement System (ACSS). If you create the deferred intent on the client, you can’t use `customer_balance` with dynamic payment methods. The `PaymentIntent` requires an [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer) with a customer configuration or a [Customer](https://docs.stripe.com/api/customers/object.md), and the client-side flow doesn’t support either. To use `customer_balance`, create the `PaymentIntent` on your server with an `Account` or `Customer`, then return its `client_secret` to the client.
+ 
+ View your [payment methods settings](https://dashboard.stripe.com/settings/payment_methods) and enable the payment methods you want to support. You need at least one payment method enabled to create a *PaymentIntent* (The Payment Intents API tracks the lifecycle of a customer checkout flow and triggers additional authentication steps when required by regulatory mandates, custom Radar fraud rules, or redirect-based payment methods).
+ 
+@@ -87,7 +87,7 @@
+ 
+ ```javascript
+ const options = {
+-  mode:'payment',
++  mode: 'payment',
+   amount: 1099,
+   currency: 'usd',
+   // Fully customizable with appearance API.
+@@ -133,7 +133,7 @@
+ 
+ function App() {
+   const options = {
+-    mode:'payment',
++    mode: 'payment',
+     amount: 1099,
+     currency: 'usd',
+     // Fully customizable with appearance API.
+@@ -250,7 +250,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -379,16 +379,11 @@
+ 
+ | Property | Type | Description | Required |
+ | --- | --- | --- | --- |
+-| `mode` | - `payment`
+-- `setup`
+-- `subscription` | Indicates whether the Payment Element is used with a *PaymentIntent* (The Payment Intents API tracks the lifecycle of a customer checkout flow and triggers additional authentication steps when required by regulatory mandates, custom Radar fraud rules, or redirect-based payment methods), *SetupIntent* (The Setup Intents API lets you build dynamic flows for collecting payment method details for future payments. It tracks the lifecycle of a payment setup flow and can trigger additional authentication steps if required by law or by the payment method), or *Subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis). | Yes |
++| `mode` | - `payment` - `setup` - `subscription` | Indicates whether the Payment Element is used with a *PaymentIntent* (The Payment Intents API tracks the lifecycle of a customer checkout flow and triggers additional authentication steps when required by regulatory mandates, custom Radar fraud rules, or redirect-based payment methods), *SetupIntent* (The Setup Intents API lets you build dynamic flows for collecting payment method details for future payments. It tracks the lifecycle of a payment setup flow and can trigger additional authentication steps if required by law or by the payment method), or *Subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis). | Yes |
+ | `currency` | `string` | The currency of the amount to charge the customer. | Yes |
+ | `amount` | `number` | The amount to charge the customer, shown in Apple Pay, Google Pay, or BNPL UIs. | For `payment` and `subscription` mode |
+-| `setupFutureUsage` | - `off_session`
+-- `on_session` | Indicates that you intend to make future payments with the payment details collected by the Payment Element. | No |
+-| `captureMethod` | - `automatic`
+-- `automatic_async`
+-- `manual` | Controls when to capture the funds from the customer’s account. | No |
++| `setupFutureUsage` | - `off_session` - `on_session` | Indicates that you intend to make future payments with the payment details collected by the Payment Element. | No |
++| `captureMethod` | - `automatic` - `automatic_async` - `manual` | Controls when to capture the funds from the customer’s account. | No |
+ | `onBehalfOf` | `string` | Connect only. The Stripe account ID, which is the business of record. See [use cases](https://docs.stripe.com/connect/charges.md) to determine if this option is relevant for your integration. | No |
+ | `allowedPaymentMethodTypes` | `string[]` | A list of payment method types to allow. From this list, Stripe automatically renders the relevant payment methods. You can omit this parameter and instead manage your payment methods in the [Dashboard](https://dashboard.stripe.com/settings/payment_methods). | No |
+ | `paymentMethodConfiguration` | `string` | The [payment method configuration](https://docs.stripe.com/api/payment_method_configurations.md) to use when managing your payment methods in the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods). If not specified, your default configuration is used. | No |
+@@ -550,7 +545,7 @@
+   try {
+     // Retrieve the confirmationTokens and generate the response
+     const confirmationToken = await stripe.confirmationTokens.retrieve(req.body.confirmation_token_id);
+-    const response = summarizePaymentDetails(confirmationToken);
++    const response = await summarizePaymentDetails(confirmationToken);
+ 
+     // Send the response to the client
+     res.json(response);
+@@ -575,6 +570,7 @@
+ const fetchAndRenderSummary = async (confirmationToken) => {
+   const res = await fetch('/summarize-payment', {
+     method: "POST",
++    headers: { "Content-Type": "application/json" },
+     body: JSON.stringify({ confirmation_token_id: confirmationToken.id }),
+   });
+ 
+@@ -606,8 +602,8 @@
+ ### After
+ 
+ ```js
+-  function summarizePaymentDetails(confirmationToken) {
+-    tax_calculation = await stripe.tax.calculations.create({
++  async function summarizePaymentDetails(confirmationToken) {
++    const tax_calculation = await stripe.tax.calculations.create({
+       currency: 'usd',
+       line_items: [
+         {
+@@ -617,8 +613,8 @@
+       ],
+       customer_details: {
+         // Use ConfirmationToken's address for TaxCalculation
+-        address: confirmationToken.paymentMethodPreview.billingDetails.address,
+-        address_source: 'shipping',
++        address: confirmationToken.payment_method_preview.billing_details.address,
++        address_source: 'billing',
+       },
+     });
+ ```

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3686",
+    "stage": "source",
+    "raw_sha256": "1cc00bf9f9e7d1c1d2706ea33144b5dc11003fc7c54554c6929ee29501f6fb44",
+    "result_sha256": "2e4b240f5ee7e5fca8ffeebe236c670f9490aa76ff01f229a382aabe385e23a2",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3686",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-elements-advanced-payments.md",
+    "canonical_url": "https://docs.stripe.com/payments/advanced",
+    "raw_path": "raw/stripe-payments-advanced-2026-12-29.md",
+    "raw_sha256": "1cc00bf9f9e7d1c1d2706ea33144b5dc11003fc7c54554c6929ee29501f6fb44",
+    "concept": "stripe-elements",
+    "source_baseline": "8480a0c54a40039bb05b341cc44d0be86da3e7c4b6d98e010e8364af70d4d54c",
+    "concept_baseline": "05c8fa72d8f238e60501b92d505a9443581dfabccf3bc255535287f3aac41b73"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3686",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Build an Advanced Payments Integration (Elements)\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: notes\ncanonical_url: \"https://docs.stripe.com/payments/advanced\"\nraw_files:\n  - \"stripe-payments-advanced-2026-12-29.md\"\n  - \"stripe-payments-advanced-2026-11-07.md\"\n  - \"stripe-elements-advanced-payments-2025.md\"\ntags: [stripe, elements, checkout-sessions, payment-intents, advanced-payments, appearance-api, ic-plus]\n---\n\n## December 29, 2026 · Build an advanced integration with Elements and the Payment Intents API\n\nBuild a custom payment flow with `Stripe Elements` and the `Payment Intents API` when you need your own checkout components and infrastructure. Your integration manages checkout state, calculates costs and handles changes in `PaymentIntent` status.\n\n- Stripe recommends `Checkout Sessions` with the Payment Element for most integrations. `Adaptive Pricing` is exclusive to `Checkout Sessions`, and reproducing other checkout features with `Payment Intents` requires significant work.\n- Use `Setup Intents` to save details for a later charge or `Payment Intents` to save them during payment. Separate authorization and capture lets you place a hold and capture funds later.\n\nOn November 7, 2026, the guide compared both APIs in feature and payment scenario tables (L5–13, L19–53). On December 29, 2026, it focuses on building with `Payment Intents`, spells out who manages checkout state and replaces the tables with design and implementation links (L5–25). Both recommend `Checkout Sessions` for most integrations and reserve `Adaptive Pricing` for that API (both L9). The omitted tables do not establish changes in support or IC+ eligibility.\n\nEvidence — [[raw/stripe-payments-advanced-2026-12-29|Build an advanced integration with Elements and the Payment Intents API, December 29]] · L9–15 and Build a custom payment flow, L17–20. Choose when you collect payment, L45–53.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/advanced\n\nThe November 7, 2026 Elements guide recommends Checkout Sessions with the Payment Element for most web integrations. Adaptive Pricing is exclusive to Checkout Sessions. The November comparison corrects the April 21, 2026 notes’ claim of functional parity by listing custom payment methods and multi-step payment flows only for the Payment Intents integration.\n\n- **API choice** (Build an advanced payments integration, L9–13, and Features and availability, L25). Checkout Sessions supports basic payment collection using `price_data` and fuller checkout flows with line items and tax. Payment Intents requires significantly more code because the integrator builds checkout features.\n- **Client initialization and confirmation** (Build an advanced payments integration, L9). With `ui_mode: \"elements\"`, the Checkout Session’s `client_secret` initializes Checkout. React integrations import from `@stripe/react-stripe-js/checkout`, use `CheckoutElementsProvider` and confirm with `checkout.confirm`. HTML integrations initialize Checkout with `stripe.initCheckoutElementsSdk`, mount the Payment Element, load actions through `checkout.loadActions()` and confirm with `actions.confirm()`.\n- **Shared interface and payment methods** (Features and availability, L21–34). Both paths embed Elements on the merchant’s site and support extensive Appearance API customization, dynamic display of 40+ payment methods, Dashboard management without coding and Link. The guide directs readers to separate documentation for individual payment method support.\n- **Shared payment scenarios** (Compare payment scenario support, L42–45). Both paths support setting up future payments, saving payment details during payment, placing holds and finalizing payments on the server.\n- **IC+ pricing restriction** (Compare payment scenario support, L47–53). The November matrix retains the April notes’ IC+ pricing requirement for multicapture, overcapture, extended authorization and incremental authorization on both paths.\n\n> [!warning] Contradiction\n> The April 21, 2026 notes list custom payment methods and multi-step payment flows for both APIs. The November 7, 2026 Elements matrix marks both unsupported for Checkout Sessions and supported for Payment Intents (Features and availability, L32, and Compare payment scenario support, L46). The matrix alone does not establish whether a PaymentIntent or SetupIntent accepts the `custom` type. Consult the separate Custom Payment Methods guide for integration support and the Payment Methods API reference for type compatibility.\n\nSee [[stripe-elements]].\n\n## Summary\n\nOverview and feature comparison of Stripe's two integration paths for custom payment UIs using Elements: Checkout Sessions API (recommended) vs Payment Intents API (maximum control). Both use the same Elements UI and Appearance API.\n\n## Key Takeaways\n\n- **Checkout Sessions API + Elements** = recommended for most integrations; low coding; Stripe handles checkout features\n- **Payment Intents API + Elements** = maximum control; most coding — you build all checkout features yourself\n- Both paths use the same Elements UI and Appearance API (same visual customization capability)\n- **Functional parity**: both support 40+ payment methods, Dashboard PM management, Link, same payment scenarios\n- **IC+ only** (both APIs): Multicapture, Overcapture, Extended authorization, Incremental authorization\n\n## Feature Comparison\n\n| Feature | Checkout Sessions API | Payment Intents API |\n| --- | --- | --- |\n| UI | Elements | Elements |\n| Integration effort | Low coding | Most coding (build checkout yourself) |\n| Hosting | Embed on site | Embed on site |\n| UI customization | Appearance API | Appearance API |\n| 40+ payment methods | ✓ | ✓ |\n| Dashboard PM management | ✓ | ✓ |\n| Link | ✓ | ✓ |\n| Custom payment methods | ✓ | ✓ |\n\n## Payment Scenario Support (both APIs)\n\n- Set up future payments\n- Save payment details during payment\n- Place a hold on a payment method (auth + capture)\n- Finalize payments on server\n- Multi-step payment flow\n\n**IC+ only**: Multicapture, Overcapture, Extended authorization, Incremental authorization\n\n## Checkout Customization (both APIs)\n\n- Appearance API for look + feel\n- Dashboard-managed payment methods\n- One-click checkout options (express checkout buttons)\n- Email receipts\n- Collect additional info (shipping, taxes)\n- Subscriptions, save future payments, save during payment\n\n## When to Choose Each\n\n| | Checkout Sessions API | Payment Intents API |\n| --- | --- | --- |\n| Best for | Most integrations | Highly custom flows |\n| Effort | Low | High |\n| Built-in features | Stripe handles many checkout concerns | You build everything |\n| Equivalent to | Checkout Elements (embedded form) | Full DIY |\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page (Checkout Elements = Checkout Sessions + Elements UI)\n- [[source-stripe-checkout-sessions]] — Checkout Sessions API deep dive\n\n## Related\n\n- [[stripe]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-advanced-2026-12-29|December 29, 2026 · Build an advanced integration with Elements and the Payment Intents API]]\n\n- [[raw/stripe-payments-advanced-2026-11-07|payments/advanced · 2026-11-07]]\n\n- [[stripe-elements-advanced-payments-2025]] — Feature matrix: Checkout Sessions vs Payment Intents for Elements integrations, payment scenario support, IC+ features\n\n## Related raw API references\n\n- [[raw/stripe-payments-advanced-dynamic-updates-2026-11-07|payments/advanced/dynamic-updates · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents.",
+        "location": "L9"
+      },
+      {
+        "text": "handles payment flows with a status that changes over the PaymentIntent’s lifecycle.",
+        "location": "L13"
+      },
+      {
+        "text": "Your systems manage checkout state and calculate totals, discounts, taxes, and shipping.",
+        "location": "L19"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3686-route",
+          "target_path": "wiki/concepts/stripe-elements.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-elements-advanced-payments#December 29, 2026 · Build an advanced integration with Elements and the Payment Intents API|Build an advanced integration with Elements and the Payment Intents API]] — December 2026 guide to building a custom checkout with Stripe Elements and the Payment Intents API",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-advanced-2026-12-29.md",
+    "raw_sha256": "1cc00bf9f9e7d1c1d2706ea33144b5dc11003fc7c54554c6929ee29501f6fb44",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3686",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and unchanged API recommendation. The chapter and standalone answers accurately describe checkout responsibilities, saving payment details and the limits of conclusions drawn from the removed tables. All three quotes match their current line locations. The reciprocal link identifies the correct guide and dated heading. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3686-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:56:06+00:00",
+    "job": "S3686",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "99ddb982d08b07a9c77b864a3549ca1d88070c09349dec956496fdcf27f170b3",
+    "deadline": 165,
+    "bytes": 48872,
+    "thread_sha256": "25b68a9e7a8c0ded8ffbc9f12b3f62cfd9f997e6ef49efdc5900b1f0e6bd2d98",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19423,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-29T14:56:21+00:00",
+    "elapsed": 14.143460999941453,
+    "answer": "481088ef11997e3056e8569988e6653da71c526df43a8f979fa27426503590d5"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:56:06+00:00",
+    "job": "S3686",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "99ddb982d08b07a9c77b864a3549ca1d88070c09349dec956496fdcf27f170b3",
+    "deadline": 165,
+    "bytes": 48872,
+    "thread_sha256": "25b68a9e7a8c0ded8ffbc9f12b3f62cfd9f997e6ef49efdc5900b1f0e6bd2d98",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19423,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-29T14:56:21+00:00",
+    "elapsed": 14.143460999941453,
+    "answer": "481088ef11997e3056e8569988e6653da71c526df43a8f979fa27426503590d5"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents."
+      },
+      {
+        "line": 13,
+        "text": "handles payment flows with a status that changes over the PaymentIntent’s lifecycle."
+      },
+      {
+        "line": 19,
+        "text": "Your systems manage checkout state and calculate totals, discounts, taxes, and shipping."
+      }
+    ],
+    "summary": "Build a custom payment flow with `Stripe Elements` and the `Payment Intents API` when you need your own checkout components and infrastructure. Your integration manages checkout state, calculates costs and handles changes in `PaymentIntent` status.",
+    "details": "- Stripe recommends `Checkout Sessions` with the Payment Element for most integrations. `Adaptive Pricing` is exclusive to `Checkout Sessions`, and reproducing other checkout features with `Payment Intents` requires significant work.\n- Use `Setup Intents` to save details for a later charge or `Payment Intents` to save them during payment. Separate authorization and capture lets you place a hold and capture funds later.",
+    "change": "On November 7, 2026, the guide compared both APIs in feature and payment scenario tables (L5–13, L19–53). On December 29, 2026, it focuses on building with `Payment Intents`, spells out who manages checkout state and replaces the tables with design and implementation links (L5–25). Both recommend `Checkout Sessions` for most integrations and reserve `Adaptive Pricing` for that API (both L9). The omitted tables do not establish changes in support or IC+ eligibility.",
+    "locator": "L9–15 and Build a custom payment flow, L17–20. Choose when you collect payment, L45–53.",
+    "caption": "December 2026 guide to building a custom checkout with Stripe Elements and the Payment Intents API",
+    "definition": "",
+    "answers": [
+      "Use `Stripe Elements` with the `Payment Intents API` when you need your own checkout components and infrastructure. Your systems calculate totals, discounts, taxes and shipping, manage checkout state and handle changing `PaymentIntent` status. Stripe recommends `Checkout Sessions` with the Payment Element for most integrations because `Payment Intents` requires significantly more code. `Adaptive Pricing` is exclusive to `Checkout Sessions` (December 29, 2026, L9–19).",
+      "On November 7, 2026, readers could compare both APIs in feature and payment scenario tables, including IC+ restrictions (L19–53). On December 29, 2026, the guide instead explains the checkout responsibilities of `Payment Intents` integrators and links to a dedicated quickstart (L13–25). It now explicitly distinguishes `Setup Intents` for saving details for later from `Payment Intents` for saving during payment (November L77–79, December L49–51). Both captures recommend `Checkout Sessions` for most integrations and identify `Adaptive Pricing` as exclusive to it (both L9). Removing the tables does not establish a change in support or pricing eligibility."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:55:39+00:00",
+    "job": "S3686",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d4269ebbff9594acb220555bb222b88f9d73bd48ff145f4ee57af198e50a85f",
+    "deadline": 165,
+    "bytes": 42109,
+    "thread_sha256": "90c98294d40dee2e30ebb8dc77ee97ac2df38c270690de31640974e2b8048672",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17758,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 621,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:06+00:00",
+    "elapsed": 27.352365042082965,
+    "answer": "f0f467cbb752f09cc2704ff9220f775698915ec9d9e56525439b16e75792b31f"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:55:39+00:00",
+    "job": "S3686",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4d4269ebbff9594acb220555bb222b88f9d73bd48ff145f4ee57af198e50a85f",
+    "deadline": 165,
+    "bytes": 42109,
+    "thread_sha256": "90c98294d40dee2e30ebb8dc77ee97ac2df38c270690de31640974e2b8048672",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17758,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 621,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:06+00:00",
+    "elapsed": 27.352365042082965,
+    "answer": "f0f467cbb752f09cc2704ff9220f775698915ec9d9e56525439b16e75792b31f"
+  },
+  "source/approved.json": {
+    "job": "S3686",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3686",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Build an Advanced Payments Integration (Elements)\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: notes\ncanonical_url: \"https://docs.stripe.com/payments/advanced\"\nraw_files:\n  - \"stripe-payments-advanced-2026-12-29.md\"\n  - \"stripe-payments-advanced-2026-11-07.md\"\n  - \"stripe-elements-advanced-payments-2025.md\"\ntags: [stripe, elements, checkout-sessions, payment-intents, advanced-payments, appearance-api, ic-plus]\n---\n\n## December 29, 2026 · Build an advanced integration with Elements and the Payment Intents API\n\nBuild a custom payment flow with `Stripe Elements` and the `Payment Intents API` when you need your own checkout components and infrastructure. Your integration manages checkout state, calculates costs and handles changes in `PaymentIntent` status.\n\n- Stripe recommends `Checkout Sessions` with the Payment Element for most integrations. `Adaptive Pricing` is exclusive to `Checkout Sessions`, and reproducing other checkout features with `Payment Intents` requires significant work.\n- Use `Setup Intents` to save details for a later charge or `Payment Intents` to save them during payment. Separate authorization and capture lets you place a hold and capture funds later.\n\nOn November 7, 2026, the guide compared both APIs in feature and payment scenario tables (L5–13, L19–53). On December 29, 2026, it focuses on building with `Payment Intents`, spells out who manages checkout state and replaces the tables with design and implementation links (L5–25). Both recommend `Checkout Sessions` for most integrations and reserve `Adaptive Pricing` for that API (both L9). The omitted tables do not establish changes in support or IC+ eligibility.\n\nEvidence — [[raw/stripe-payments-advanced-2026-12-29|Build an advanced integration with Elements and the Payment Intents API, December 29]] · L9–15 and Build a custom payment flow, L17–20. Choose when you collect payment, L45–53.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/advanced\n\nThe November 7, 2026 Elements guide recommends Checkout Sessions with the Payment Element for most web integrations. Adaptive Pricing is exclusive to Checkout Sessions. The November comparison corrects the April 21, 2026 notes’ claim of functional parity by listing custom payment methods and multi-step payment flows only for the Payment Intents integration.\n\n- **API choice** (Build an advanced payments integration, L9–13, and Features and availability, L25). Checkout Sessions supports basic payment collection using `price_data` and fuller checkout flows with line items and tax. Payment Intents requires significantly more code because the integrator builds checkout features.\n- **Client initialization and confirmation** (Build an advanced payments integration, L9). With `ui_mode: \"elements\"`, the Checkout Session’s `client_secret` initializes Checkout. React integrations import from `@stripe/react-stripe-js/checkout`, use `CheckoutElementsProvider` and confirm with `checkout.confirm`. HTML integrations initialize Checkout with `stripe.initCheckoutElementsSdk`, mount the Payment Element, load actions through `checkout.loadActions()` and confirm with `actions.confirm()`.\n- **Shared interface and payment methods** (Features and availability, L21–34). Both paths embed Elements on the merchant’s site and support extensive Appearance API customization, dynamic display of 40+ payment methods, Dashboard management without coding and Link. The guide directs readers to separate documentation for individual payment method support.\n- **Shared payment scenarios** (Compare payment scenario support, L42–45). Both paths support setting up future payments, saving payment details during payment, placing holds and finalizing payments on the server.\n- **IC+ pricing restriction** (Compare payment scenario support, L47–53). The November matrix retains the April notes’ IC+ pricing requirement for multicapture, overcapture, extended authorization and incremental authorization on both paths.\n\n> [!warning] Contradiction\n> The April 21, 2026 notes list custom payment methods and multi-step payment flows for both APIs. The November 7, 2026 Elements matrix marks both unsupported for Checkout Sessions and supported for Payment Intents (Features and availability, L32, and Compare payment scenario support, L46). The matrix alone does not establish whether a PaymentIntent or SetupIntent accepts the `custom` type. Consult the separate Custom Payment Methods guide for integration support and the Payment Methods API reference for type compatibility.\n\nSee [[stripe-elements]].\n\n## Summary\n\nOverview and feature comparison of Stripe's two integration paths for custom payment UIs using Elements: Checkout Sessions API (recommended) vs Payment Intents API (maximum control). Both use the same Elements UI and Appearance API.\n\n## Key Takeaways\n\n- **Checkout Sessions API + Elements** = recommended for most integrations; low coding; Stripe handles checkout features\n- **Payment Intents API + Elements** = maximum control; most coding — you build all checkout features yourself\n- Both paths use the same Elements UI and Appearance API (same visual customization capability)\n- **Functional parity**: both support 40+ payment methods, Dashboard PM management, Link, same payment scenarios\n- **IC+ only** (both APIs): Multicapture, Overcapture, Extended authorization, Incremental authorization\n\n## Feature Comparison\n\n| Feature | Checkout Sessions API | Payment Intents API |\n| --- | --- | --- |\n| UI | Elements | Elements |\n| Integration effort | Low coding | Most coding (build checkout yourself) |\n| Hosting | Embed on site | Embed on site |\n| UI customization | Appearance API | Appearance API |\n| 40+ payment methods | ✓ | ✓ |\n| Dashboard PM management | ✓ | ✓ |\n| Link | ✓ | ✓ |\n| Custom payment methods | ✓ | ✓ |\n\n## Payment Scenario Support (both APIs)\n\n- Set up future payments\n- Save payment details during payment\n- Place a hold on a payment method (auth + capture)\n- Finalize payments on server\n- Multi-step payment flow\n\n**IC+ only**: Multicapture, Overcapture, Extended authorization, Incremental authorization\n\n## Checkout Customization (both APIs)\n\n- Appearance API for look + feel\n- Dashboard-managed payment methods\n- One-click checkout options (express checkout buttons)\n- Email receipts\n- Collect additional info (shipping, taxes)\n- Subscriptions, save future payments, save during payment\n\n## When to Choose Each\n\n| | Checkout Sessions API | Payment Intents API |\n| --- | --- | --- |\n| Best for | Most integrations | Highly custom flows |\n| Effort | Low | High |\n| Built-in features | Stripe handles many checkout concerns | You build everything |\n| Equivalent to | Checkout Elements (embedded form) | Full DIY |\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page (Checkout Elements = Checkout Sessions + Elements UI)\n- [[source-stripe-checkout-sessions]] — Checkout Sessions API deep dive\n\n## Related\n\n- [[stripe]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-advanced-2026-12-29|December 29, 2026 · Build an advanced integration with Elements and the Payment Intents API]]\n\n- [[raw/stripe-payments-advanced-2026-11-07|payments/advanced · 2026-11-07]]\n\n- [[stripe-elements-advanced-payments-2025]] — Feature matrix: Checkout Sessions vs Payment Intents for Elements integrations, payment scenario support, IC+ features\n\n## Related raw API references\n\n- [[raw/stripe-payments-advanced-dynamic-updates-2026-11-07|payments/advanced/dynamic-updates · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents.",
+          "location": "L9"
+        },
+        {
+          "text": "handles payment flows with a status that changes over the PaymentIntent’s lifecycle.",
+          "location": "L13"
+        },
+        {
+          "text": "Your systems manage checkout state and calculate totals, discounts, taxes, and shipping.",
+          "location": "L19"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3686-route",
+            "target_path": "wiki/concepts/stripe-elements.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-elements-advanced-payments#December 29, 2026 · Build an advanced integration with Elements and the Payment Intents API|Build an advanced integration with Elements and the Payment Intents API]] — December 2026 guide to building a custom checkout with Stripe Elements and the Payment Intents API",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-advanced-2026-12-29.md",
+      "raw_sha256": "1cc00bf9f9e7d1c1d2706ea33144b5dc11003fc7c54554c6929ee29501f6fb44",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents."
+        },
+        {
+          "line": 13,
+          "text": "handles payment flows with a status that changes over the PaymentIntent’s lifecycle."
+        },
+        {
+          "line": 19,
+          "text": "Your systems manage checkout state and calculate totals, discounts, taxes, and shipping."
+        }
+      ],
+      "summary": "Build a custom payment flow with `Stripe Elements` and the `Payment Intents API` when you need your own checkout components and infrastructure. Your integration manages checkout state, calculates costs and handles changes in `PaymentIntent` status.",
+      "details": "- Stripe recommends `Checkout Sessions` with the Payment Element for most integrations. `Adaptive Pricing` is exclusive to `Checkout Sessions`, and reproducing other checkout features with `Payment Intents` requires significant work.\n- Use `Setup Intents` to save details for a later charge or `Payment Intents` to save them during payment. Separate authorization and capture lets you place a hold and capture funds later.",
+      "change": "On November 7, 2026, the guide compared both APIs in feature and payment scenario tables (L5–13, L19–53). On December 29, 2026, it focuses on building with `Payment Intents`, spells out who manages checkout state and replaces the tables with design and implementation links (L5–25). Both recommend `Checkout Sessions` for most integrations and reserve `Adaptive Pricing` for that API (both L9). The omitted tables do not establish changes in support or IC+ eligibility.",
+      "locator": "L9–15 and Build a custom payment flow, L17–20. Choose when you collect payment, L45–53.",
+      "caption": "December 2026 guide to building a custom checkout with Stripe Elements and the Payment Intents API",
+      "definition": "",
+      "answers": [
+        "Use `Stripe Elements` with the `Payment Intents API` when you need your own checkout components and infrastructure. Your systems calculate totals, discounts, taxes and shipping, manage checkout state and handle changing `PaymentIntent` status. Stripe recommends `Checkout Sessions` with the Payment Element for most integrations because `Payment Intents` requires significantly more code. `Adaptive Pricing` is exclusive to `Checkout Sessions` (December 29, 2026, L9–19).",
+        "On November 7, 2026, readers could compare both APIs in feature and payment scenario tables, including IC+ restrictions (L19–53). On December 29, 2026, the guide instead explains the checkout responsibilities of `Payment Intents` integrators and links to a dedicated quickstart (L13–25). It now explicitly distinguishes `Setup Intents` for saving details for later from `Payment Intents` for saving during payment (November L77–79, December L49–51). Both captures recommend `Checkout Sessions` for most integrations and identify `Adaptive Pricing` as exclusive to it (both L9). Removing the tables does not establish a change in support or pricing eligibility."
+      ]
+    },
+    "review": {
+      "job_id": "S3686",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and unchanged API recommendation. The chapter and standalone answers accurately describe checkout responsibilities, saving payment details and the limits of conclusions drawn from the removed tables. All three quotes match their current line locations. The reciprocal link identifies the correct guide and dated heading. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3686-route"
+      ]
+    },
+    "review_sha256": "481088ef11997e3056e8569988e6653da71c526df43a8f979fa27426503590d5",
+    "worker_sha256": "f0f467cbb752f09cc2704ff9220f775698915ec9d9e56525439b16e75792b31f",
+    "baseline": "8480a0c54a40039bb05b341cc44d0be86da3e7c4b6d98e010e8364af70d4d54c"
+  }
+}

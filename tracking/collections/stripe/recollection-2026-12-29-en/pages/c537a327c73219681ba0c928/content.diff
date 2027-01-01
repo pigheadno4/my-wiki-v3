@@ -1,0 +1,53 @@
+--- raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md
++++ raw/stripe-api-v2-money-management-outbound-payments-create-2026-12-29.md
+@@ -7,15 +7,15 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.endive" \
++  -H "Stripe-Version: 2026-12-16.endive" \
+   --json '{
+     "from": {
+-        "financial_account": "fa_test_65NybHaQx7KJxDc22rZ16NybHIZ4SQ3LORe4rpuNGDIXEO",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+         "recipient": "{{ACCOUNT_ID}}",
+-        "payout_method": "usba_test_61Nyd9YFBVUzLyxXZ16Nyc6oZ4SQv89ZZAqvHiCEC9VQ",
++        "payout_method": "{{PAYOUT_METHOD_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -93,7 +93,7 @@
+   The ID of the RecipientVerification for this OutboundPayment. Required where recipient-name verification is mandated before creating an OutboundPayment.
+ 
+ - `statement_descriptor` (string, optional)
+-  The description that appears on the receiving end for an OutboundPayment (for example, on a bank statement). Must be between 3 and 22 characters long for most destinations (500 for FinancialAccount destinations), and not contain profanity.
++  The description that appears on the receiving end for an OutboundPayment (for example, on a bank statement). Must be between 3 and 22 characters long for most payout methods (500 for FinancialAccount payout methods), and not contain profanity.
+ 
+ ## Returns
+ 
+@@ -136,6 +136,7 @@
+ | 400 | outbound_flow_from_closed_financial_account_unsupported | The user attempts to create an outbound flow from a closed Financial Account. |
+ | 400 | outbound_flow_unsupported_country | Error returned when the payout method country is not supported for the outbound payment. |
+ | 400 | outbound_flow_unsupported_currency | Error returned when the payout method supported currencies are not supported for this outbound flow. |
++| 400 | outbound_payment_amount_limit_exceeded | Error returned when the OutboundPayment would exceed a sending limit on your account. |
+ | 400 | outbound_payment_cannot_be_processed | Error returned when the OutboundPayment cannot be processed due to a Stripe review rejection. |
+ | 400 | outbound_payment_check_recipient_name_too_long | Error returned when the check recipient name is too long. |
+ | 400 | outbound_payment_ineligible_recipient_address | Error returned when the recipient’s address is invalid. |
+@@ -172,12 +173,14 @@
+ | 400 | storer_capability_missing | The required storer capabilities are missing. |
+ | 400 | storer_capability_not_active | The required storer capabilities are not active. |
+ | 400 | submission_not_supported | Error returned when an unsupported ACH submission value is provided. |
++| 400 | transaction_limit_exceeded | Error returned when the OutboundPayment/OutboundTransfer would exceed a sending limit on your account. |
+ | 400 | unsupported_currency | The currency is not supported for Financial Accounts. |
+ | 400 | unsupported_operation_with_managed_financial_account | Creation of an object is not allowed with a managed account. |
+ | 400 | unsupported_parameter_delivery_options | Error returned when delivery_options and payout_method_options are both specified (mutually exclusive). |
+ | 403 | approval_required | This error is thrown when an operation requires approval. |
+ | 403 | approvals_request_blocked | This error is thrown when an approval rule blocks a request. |
+ | 403 | business_network_insufficient_permissions | The authenticated party does not have sufficient permissions. |
++| 403 | hitl_confirmation_required | The requester must confirm the operation in the Dashboard before it can execute. |
+ | 404 | from_balance_type_not_found | Deprecated. Error returned when balance type of provided financial account in the OutboundPayment/OutboundTransfer request cannot be identified. |
+ | 404 | from_financial_account_not_found | Error returned when financial account in the OutboundPayment/OutboundTransfer request cannot be identified. |
+ | 404 | outbound_payment_recipient_verification_not_found | Error returned when the provided recipient verification cannot be identified. |

@@ -1,0 +1,797 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "66efd994f435d1ae209ecfc07aa455f56b1e826b0a1f07638b5746d25ee46ae2",
+    "contributors": {
+      "S4110": "530bc1c7c669ac8f4c22b39093d9b61bcc45ba0fe362e3c851db997b5086f3a0"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-custom-payment-methods.md": "5a913bbe6b02d358db04a56cb54ce3ebeaa402944e71978e64463bb7487fee8e",
+      "wiki/concepts/stripe-custom-payment-methods.md": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e"
+    },
+    "changes": {
+      "wiki/concepts/stripe-custom-payment-methods.md": {
+        "before": "566cece905504d9f4b4a17ae4df56c1e2df9adbedb2077b8fbdf9a44676eb679",
+        "after": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e",
+        "patch": "--- \n+++ \n@@ -5,48 +5,50 @@\n tags: [stripe, payment-element, custom-payment-methods, cpmt, third-party, payment-records, reporting]\n ---\n \n ## Definition\n \n-Stripe Custom Payment Methods (CPM) allow merchants to surface third-party payment processors inside the Stripe Payment Element. Transactions are processed entirely outside Stripe, but appear alongside Stripe's 50+ built-in payment methods in a unified UI. Merchants can optionally record CPM transactions to Stripe for unified reporting.\n+A custom payment method lets a third-party provider process the payment. The December 29, 2026 guide distinguishes display in your payment form with the Payment Intents API from private-preview Checkout redirects with the Checkout Sessions API. See [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|custom payment methods]].\n \n ## Key Concepts\n \n - **`cpmt_` IDs**: each CPM has a unique ID starting with `cpmt_`, created in the Stripe Dashboard\n - **PM type in API**: `type: 'custom'`, with `custom[type]` = the `cpmt_...` ID\n - **Type IDs not API-retrievable**: store the `cpmt_` ID in your own database; retrieve it at payment method creation time\n - **Processing**: completely outside Stripe — merchant handles the actual transaction with their third-party PSP\n-- **Recording**: optional — transactions can be reported to Stripe via the Payment Records API\n+- **Reporting the result.** When you display a method in your own form, reporting through the Payment Records API is optional. For a Checkout redirect, your adapter must start the payment and report the result.\n - **Presets and branding.** The May 8, 2026 guide counts more than 50 presets for common external methods. November retains preset guidance for the Payment Element and says to provide custom display name and logo for custom front ends or Payment Methods API use. It gives no updated count.\n \n ## Integration Support\n \n-| Integration | Supported |\n-| --- | --- |\n-| Connect | ✓ |\n-| Payment Element | ✓ |\n-| Mobile Payment Element | ✓ |\n-| Subscriptions | ✓ |\n-| Invoicing | ✓ |\n-| Customer Portal | ✓ |\n-| Checkout | November 7, 2026 product matrix lists supported |\n-| Payment Links | ✗ |\n-| Express Checkout Element | November 7, 2026 product matrix lists private preview |\n+The December 29, 2026 matrix separates the two integrations. The November 7 table listed Checkout support and Express Checkout Element private preview together. See [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|the dated product comparison]].\n \n-The May 8, 2026 product matrix marked both Checkout and Express Checkout Element unsupported. The November product overview links an Express Checkout section, while the separate captured base implementation page lists Checkout Sessions and Payment Intents variants only. The product matrix leaves individual Checkout UI support, account enablement and API parity open. See [[source-stripe-custom-payment-methods]] and [[source-stripe-payment-element-custom-payment-methods]].\n+| Integration | Display in your payment form | Redirect via Checkout (private preview) |\n+| --- | --- | --- |\n+| Connect | Supported | Unsupported |\n+| Payment Element | Supported | Checkout Sessions API only |\n+| Mobile Payment Element | Supported | Unsupported |\n+| Subscriptions | Supported | Supported |\n+| Invoicing | Supported | Collect with a saved custom method. Customers cannot add one on the hosted invoice page. |\n+| Customer Portal | Supported | Customers can manage existing subscriptions but cannot switch a subscription to a custom method. |\n+| Checkout | Unsupported | Supported |\n+| Payment Links | Unsupported | Unsupported |\n+| Express Checkout Element | Private preview | Unsupported |\n+\n+The May 8, 2026 product matrix marked both Checkout and Express Checkout Element unsupported. The November product overview links an Express Checkout section, while the separate captured base implementation page lists Checkout Sessions and Payment Intents variants only. The November product matrix leaves individual Checkout UI support, account enablement and API parity open. See [[source-stripe-custom-payment-methods]] and [[source-stripe-payment-element-custom-payment-methods]].\n \n ## Compliance\n \n-**Restricted methods**: crypto payment methods in Indonesia and Thailand are prohibited.\n+**Restricted methods.** The December guide prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand.\n \n **Marks requirements**: must follow the PM provider's brand guidelines; cannot use one provider's Marks for another; cannot alter Marks without permission.\n \n **Disclaimer highlights** (Stripe's formal position):\n \n - Stripe is **not responsible** for CPM transaction processing (disputes, refunds, settlements, funds flows)\n - Merchant is responsible for direct PSP integration, PSP agreement compliance, and correct CPM presentation\n-- Merchant must immediately remove CPMs if their PSP agreement terminates or Stripe prohibits the method\n+- Immediately remove the custom method and disable the PSP integration if the agreement ends or Stripe gives notice of or documents a prohibition. See [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|PSP responsibilities]].\n \n ## Setup Flow\n \n The April 21, 2026 Payment Intents Elements guide starts with a Stripe account and a completed deferred payments integration. See [[source-stripe-payment-element-custom-payment-methods#Payment Intents Elements Setup (April 21, 2026)]].\n \n@@ -92,10 +94,12 @@\n ## Routing in the Submit Handler\n \n In the April 21, 2026 deferred Payment Intents Elements implementation, await `elements.submit()` and handle errors before branching on `selectedPaymentMethod`. A matching `cpmt_` routes to the merchant's PSP flow. Other selections follow the Stripe flow. The separate November Stripe.js reference scopes submission to Elements created without an Intent and requires awaiting the result before proceeding. Payment status comes from the PSP. See [[source-stripe-payment-element-custom-payment-methods#Submit Handler Pattern]] and [[raw/stripe-js-elements-submit-2026-11-07|Stripe.js Submit reference]].\n \n ## Recording to Stripe (Optional)\n+\n+This section covers the payment-form integration. The private-preview redirect route requires the adapter to report the result. See [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|reporting by integration]].\n \n The April 2026 Payment Intents Elements, mobile and embedded mobile guides show optional server-side reporting for a payment handled by an external provider. Their examples use `2026-03-25.dahlia` with `invoice_partial_payments_beta=v3`. They create a `custom` PaymentMethod using a Dashboard `cpmt_` type ID, then report the actual processor outcome, timing and external reference with the new `pm_` instance ID. Use `guaranteed` only when the PSP result supports it. See [[source-stripe-payment-element-custom-payment-methods#Recording to Stripe (Optional)]], [[source-stripe-inapp-custom-payment-methods#Optional Server-Side Reporting]] and [[source-stripe-inapp-embedded-custom-payment-methods]].\n \n The November [[raw/stripe-api-payment-record-report-2026-11-07|Report a payment API]] example uses `POST /v1/payment_records/report_payment` with `2026-10-28.endive` and inline `payment_method_details[custom][display_name]`. It supplies no PaymentMethod ID. Its initialized response shows `payment_method: null` and zero guaranteed amount. The separate terminal outcome reporting describes external activity. Payment completion depends on the external PSP’s result. The dated examples leave merchant access and cross-version or embedded SDK compatibility undetermined.\n \n@@ -152,5 +156,9 @@\n - [[source-stripe-paypal-custom-payment-method]] — PayPal as CPM: low-code adapter for Checkout, decision rule (EU→standard PM vs global→CPM adapter)\n - [[source-stripe-subscriptions-third-party]] — May 2026 Billing guide for custom payment methods and PaymentRecords with external processors; November 2026 base capture links two variants only\n - [[source-github-stripe-js]] — `@stripe/stripe-js@9.14.0` embedded Payment Element and beta Express Checkout Custom Payment Method declarations\n \n - [[source-stripe-api-payment-methods-object#Redisplay and custom methods]] — November 2026 object reference for the `custom` type and its Intent boundary.\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|Custom payment methods]] — December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects"
+      }
+    },
+    "evidence": {
+      "S4110": "01a23306b2bd3af688f30c8b2756900dd7c8e32a73a84b20d99f5b1efe958d35"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S4110 accurately separates payment-form display from private-preview Checkout redirects, including API scope, adapter reporting obligations, product eligibility and invoice and portal restrictions. The compliance changes match the December evidence. Historical guidance remains dated, optional reporting is explicitly scoped, and the reciprocal caption resolves to the correct chapter. No material regression or contradiction arises from the combined edits.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T15:01:46+00:00",
+    "job": "S4110",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ea5573760fcce00f6cc717c7124e3c451aa3788ffac46d7bce11e56c3b6456fe",
+    "deadline": 165,
+    "bytes": 54734,
+    "thread_sha256": "57a6dcde75b328a91778092a682e69e120d0039d6b3db8ba391a3978c8e95ab2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20664,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 95,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T15:01:59+00:00",
+    "elapsed": 13.874296833062544,
+    "answer": "3f4e15d070e56344dd5597611c2709ff68a86a234e076e114212ac541f06c8b7"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:01:46+00:00",
+    "job": "S4110",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ea5573760fcce00f6cc717c7124e3c451aa3788ffac46d7bce11e56c3b6456fe",
+    "deadline": 165,
+    "bytes": 54734,
+    "thread_sha256": "57a6dcde75b328a91778092a682e69e120d0039d6b3db8ba391a3978c8e95ab2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20664,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 95,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T15:01:59+00:00",
+    "elapsed": 13.874296833062544,
+    "answer": "3f4e15d070e56344dd5597611c2709ff68a86a234e076e114212ac541f06c8b7"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "66efd994f435d1ae209ecfc07aa455f56b1e826b0a1f07638b5746d25ee46ae2",
+    "outputs": {
+      "wiki/sources/source-stripe-custom-payment-methods.md": "5a913bbe6b02d358db04a56cb54ce3ebeaa402944e71978e64463bb7487fee8e",
+      "wiki/concepts/stripe-custom-payment-methods.md": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S4110 accurately separates payment-form display from private-preview Checkout redirects, including API scope, adapter reporting obligations, product eligibility and invoice and portal restrictions. The compliance changes match the December evidence. Historical guidance remains dated, optional reporting is explicitly scoped, and the reciprocal caption resolves to the correct chapter. No material regression or contradiction arises from the combined edits.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S4110",
+    "stage": "source",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "result_sha256": "43ce8b609a6a4329ee8cc374c7b08cb2d0b3912364624d1df3a0086a23ba8fc2",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4110",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-custom-payment-methods.md",
+    "canonical_url": "https://docs.stripe.com/payments/payment-methods/custom-payment-methods",
+    "raw_path": "raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "concept": "stripe-custom-payment-methods",
+    "source_baseline": "e21b9127f0f75a4677201fec477cb66b2ede72153b7a0e136b3a378dbfd0b628",
+    "concept_baseline": "566cece905504d9f4b4a17ae4df56c1e2df9adbedb2077b8fbdf9a44676eb679"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4110",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Docs — Custom payment methods\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-methods/custom-payment-methods\"\nraw_files:\n  - \"stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md\"\n  - \"stripe-payments-payment-methods-custom-payment-methods-2026-11-07.md\"\n  - \"stripe-custom-payment-methods-2025.md\"\ntags: [stripe, custom-payment-methods, cpmt, third-party, payment-element, connect, compliance]\n---\n\n## December 29, 2026 · Custom payment methods\n\nOffer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.\n\n- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.\n- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Indonesia and Thailand prohibit crypto-related methods.\n\nNovember 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).\n\nEvidence — [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|Custom payment methods, December 29]] · December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nCustom payment methods surface payment options handled by a third-party payment service provider (PSP). The merchant or PSP processes the payment, completes the purchase and reconciles orders. Stripe can receive optional Payment Records for unified reporting. Stripe Billing separately manages subscription states and tracks external payment success while the payment method and charges remain with the external processing flow. Stripe's role in recording or tracking leaves charges, refunds, disputes, settlement and funds flows with the external processor and merchant. See November lines 7–11, 73–75 and 116–129 and May lines 6–10, 78–80 and 131–144.\n\n## Custom types and PaymentMethod instances\n\nCreate the custom payment method type in the Dashboard and store its `cpmt_` ID for later use. The type itself is unavailable through the API. The November guide directs Payment Element users to a preset and custom front ends or Payment Methods API users to a custom display name and logo. The May 8, 2026 guide described more than 50 presets. The November 7, 2026 guide retains presets without specifying the catalog count.\n\nCreate and retrieve custom PaymentMethod instances through the Payment Methods API. At creation pass `type: 'custom'` and the Dashboard type ID in `custom[type]`. The new guide illustrates an HTTP request and the earlier guide shows a Node SDK call with the same type distinction. See November lines 13–55 and May lines 12–66.\n\n- [[raw/stripe-changelog-clover-2025-10-29-custom-payment-methods-2026-11-07]] — 2025-10-29.clover reference. Dated custom payment method creation and response schema and separate reporting route.\n\n## Product support by capture\n\n| Integration | May 8, 2026 | November 7, 2026 |\n| --- | --- | --- |\n| Checkout | Unsupported | Supported at product level |\n| Express Checkout Element | Unsupported | Private preview |\n| Payment Links | Unsupported | Unsupported |\n| Connect, Payment Element, Mobile Payment Element, Subscriptions, Invoicing and Customer Portal | Supported | Supported |\n\nThe November overview says Express Checkout Element can show custom payment method buttons alongside wallets including Apple Pay and Google Pay. It links to the separate implementation section. The product row does not specify which Checkout UIs surface custom methods, and the Express Checkout footnote applies to that Element. See November lines 57–75, May lines 68–80, and [[stripe-express-checkout-element#Custom Payment Methods in v9.14|Express Checkout preview and typed integration]].\n\n## Connect\n\nA platform can create a custom PaymentMethod in a connected account using either the platform's custom type or the connected account's type. The May Node example supplies the connected account ID in the SDK request option `stripeAccount`. November's cURL example sets the HTTP `Stripe-Account` header. Both scope the request to the connected account. See May lines 82–102 and November lines 77–87.\n\n## Merchant and provider responsibilities\n\nThe PSP operates and supports the service. The merchant maintains their own direct PSP integration and active agreement, configures the custom method and redirect if applicable, obtains branding and data rights, and presents the correct PSP to the customer. The guides prohibit the specified crypto methods and other crypto-related methods in Indonesia and Thailand and require adherence to provider Marks guidance, including permission before changing Marks and accurate identification of the underlying method.\n\nIf the PSP agreement ends or Stripe notifies the merchant of a prohibition or documents the prohibition, immediately remove the custom payment method and disable the PSP integration. The guides separately describe Stripe's ability to remove or block a method. If Stripe gives notice of removal, the merchant must immediately remove the method from their code. If they leave it in place, it no longer renders to customers. See May lines 104–149 and November lines 89–134.\n\n## Related Pages\n\n- [[stripe-custom-payment-methods]] — Custom payment methods concept and implementation routes\n- [[source-stripe-payment-element-custom-payment-methods]] — Payment Element implementation\n- [[stripe-express-checkout-element]] — Express Checkout capabilities and dated preview\n- [[source-stripe-subscriptions-third-party]] — Billing with third-party payment processors\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|December 29, 2026 · Custom payment methods]]\n\n- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-11-07|November 7, 2026 custom payment methods overview]] — Full guide with dated Checkout and Express Checkout coverage\n- [[raw/stripe-custom-payment-methods-2025|May 8, 2026 custom payment methods overview]] — Earlier full guide\n",
+    "quotes": [
+      {
+        "text": "No matter which method you use, your payment method provider processes the payment.",
+        "location": "L13"
+      },
+      {
+        "text": "If you use the Checkout Sessions API and your provider redirects customers to complete the payment, add a [redirect-based payment method](https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect.md). Otherwise, display the custom payment method in your payment form.",
+        "location": "L22"
+      },
+      {
+        "text": "If you add a redirect-based payment method, enter the URL of the adapter endpoint that receives requests from Stripe.",
+        "location": "L42"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4110-route",
+          "target_path": "wiki/concepts/stripe-custom-payment-methods.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|Custom payment methods]] — December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4110",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The integration choices, reporting requirements, dated comparison, three current quotes and reciprocal route match the captures. The local checks found no issues. The December chapter attributes the crypto restriction to Indonesia and Thailand, although the guide establishes only a Stripe integration restriction in those markets. The first answer also leaves the Customer Portal restriction ambiguous across integration routes.",
+    "required_changes": [
+      "In the December chapter, state that Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand. Do not attribute the prohibition to the countries themselves (December lines 106–112).",
+      "In the first answer, explicitly scope the Customer Portal restriction to redirect-based integrations. The restriction on changing a subscription to a custom payment method appears only in the redirect row’s footnote (December lines 93–98)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4110-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:53:31+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f047fcb8d601567c983bd4230eb77ff9b1d9926ba8f11559506584edf4fa0267",
+    "deadline": 165,
+    "bytes": 51259,
+    "thread_sha256": "fe19547b74fa65015fe2ec58bb1e2d9b3e8701ac9b148566134a1bca350e182f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19903,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 267,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-29T14:53:50+00:00",
+    "elapsed": 18.400142875034362,
+    "answer": "69caf612beb07e28761efb68fa899e39c5ed183f231d79975084b81c573e2402"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:53:31+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f047fcb8d601567c983bd4230eb77ff9b1d9926ba8f11559506584edf4fa0267",
+    "deadline": 165,
+    "bytes": 51259,
+    "thread_sha256": "fe19547b74fa65015fe2ec58bb1e2d9b3e8701ac9b148566134a1bca350e182f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19903,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 267,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-29T14:53:50+00:00",
+    "elapsed": 18.400142875034362,
+    "answer": "69caf612beb07e28761efb68fa899e39c5ed183f231d79975084b81c573e2402"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "No matter which method you use, your payment method provider processes the payment."
+      },
+      {
+        "line": 22,
+        "text": "If you use the Checkout Sessions API and your provider redirects customers to complete the payment, add a [redirect-based payment method](https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect.md). Otherwise, display the custom payment method in your payment form."
+      },
+      {
+        "line": 42,
+        "text": "If you add a redirect-based payment method, enter the URL of the adapter endpoint that receives requests from Stripe."
+      }
+    ],
+    "summary": "Offer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.",
+    "details": "- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.\n- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Indonesia and Thailand prohibit crypto-related methods.",
+    "change": "November 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).",
+    "locator": "December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.",
+    "caption": "December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects",
+    "definition": "",
+    "answers": [
+      "To offer an externally processed method, use a private-preview redirect integration if you use the `Checkout Sessions API` and your provider redirects customers to complete payment. Host an adapter, register its endpoint in the Dashboard and have it start the payment and report the result. Otherwise, display the method in your form with the `Payment Intents API`, process it in client-side code and optionally report the result to Stripe (December 29, 2026 lines 9–30, 42). Store the Dashboard type ID for `custom[type]` because the API cannot retrieve types (lines 36–53). Checkout supports only redirects. Connect and Mobile Payment Element support only form display, Express Checkout Element supports form display in private preview, and Payment Links supports neither route. Redirects in Payment Element require Checkout Sessions. Redirect invoice payments require a saved method, customers cannot add one on the hosted invoice page, and the portal permits managing existing subscriptions but cannot switch them to a custom method (lines 93–98). Maintain a direct PSP integration and agreement. You or the PSP must complete and reconcile purchases. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Crypto-related methods are prohibited in Indonesia and Thailand (lines 104–112, 129–140).",
+      "On November 7, 2026 the guide described optional reporting and listed Checkout as supported without distinguishing integration routes (lines 9–11, 57–63). On December 29, 2026 it directs Checkout Sessions users whose providers redirect customers to a private-preview adapter flow with mandatory result reporting. Payment-form display uses Payment Intents, retains optional reporting and excludes Checkout (lines 13–30, 42, 93–98). Both captures keep processing external, require storing the Dashboard type ID for API creation with `custom[type]`, and identify Express Checkout Element as private preview and Payment Links as unsupported (November lines 9, 21–31, 59–63 and December lines 9, 43–53, 93–98). The revised guide documents the distinction without establishing a rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:52:58+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 2,
+    "prompt": "e7f200721bfc02873365c08aa8a2243b317045704e175f3bf564b41ab4b13a07",
+    "deadline": 390,
+    "bytes": 44537,
+    "thread_sha256": "6eb694590b0f6e1c5fea98734e92452668cbf656a7b229b82b9b37e4984e366e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18296,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 902,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:53:31+00:00",
+    "elapsed": 33.278228959068656,
+    "answer": "1e666cb96ad3c74f714c0ddafd0e64379ba435dc12a2d624e26f734357d741f0"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:15:54+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e7f200721bfc02873365c08aa8a2243b317045704e175f3bf564b41ab4b13a07",
+    "deadline": 165,
+    "bytes": 44537,
+    "thread_sha256": "3c897978e49884e8769fa7ffe0bae459703cab0e907e2ebe9c03d2e09adf2a18",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18296,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 740,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:16:24+00:00",
+    "elapsed": 29.69270870788023,
+    "failed": true,
+    "error": "no response or hold"
+  },
+  "source/1/worker/transport2.json": {
+    "start": "2026-12-29T14:52:58+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 2,
+    "prompt": "e7f200721bfc02873365c08aa8a2243b317045704e175f3bf564b41ab4b13a07",
+    "deadline": 390,
+    "bytes": 44537,
+    "thread_sha256": "6eb694590b0f6e1c5fea98734e92452668cbf656a7b229b82b9b37e4984e366e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18296,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 902,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:53:31+00:00",
+    "elapsed": 33.278228959068656,
+    "answer": "1e666cb96ad3c74f714c0ddafd0e64379ba435dc12a2d624e26f734357d741f0"
+  },
+  "source/2/checks.json": {
+    "job": "S4110",
+    "stage": "source",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "result_sha256": "b25724baa4d889b29b1d901cb34299b8b7666dca8ce18b4ea7dbc132789ee36f",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4110",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-custom-payment-methods.md",
+    "canonical_url": "https://docs.stripe.com/payments/payment-methods/custom-payment-methods",
+    "raw_path": "raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "concept": "stripe-custom-payment-methods",
+    "source_baseline": "e21b9127f0f75a4677201fec477cb66b2ede72153b7a0e136b3a378dbfd0b628",
+    "concept_baseline": "566cece905504d9f4b4a17ae4df56c1e2df9adbedb2077b8fbdf9a44676eb679"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4110",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Docs — Custom payment methods\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-methods/custom-payment-methods\"\nraw_files:\n  - \"stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md\"\n  - \"stripe-payments-payment-methods-custom-payment-methods-2026-11-07.md\"\n  - \"stripe-custom-payment-methods-2025.md\"\ntags: [stripe, custom-payment-methods, cpmt, third-party, payment-element, connect, compliance]\n---\n\n## December 29, 2026 · Custom payment methods\n\nOffer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.\n\n- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.\n- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand.\n\nNovember 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).\n\nEvidence — [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|Custom payment methods, December 29]] · December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nCustom payment methods surface payment options handled by a third-party payment service provider (PSP). The merchant or PSP processes the payment, completes the purchase and reconciles orders. Stripe can receive optional Payment Records for unified reporting. Stripe Billing separately manages subscription states and tracks external payment success while the payment method and charges remain with the external processing flow. Stripe's role in recording or tracking leaves charges, refunds, disputes, settlement and funds flows with the external processor and merchant. See November lines 7–11, 73–75 and 116–129 and May lines 6–10, 78–80 and 131–144.\n\n## Custom types and PaymentMethod instances\n\nCreate the custom payment method type in the Dashboard and store its `cpmt_` ID for later use. The type itself is unavailable through the API. The November guide directs Payment Element users to a preset and custom front ends or Payment Methods API users to a custom display name and logo. The May 8, 2026 guide described more than 50 presets. The November 7, 2026 guide retains presets without specifying the catalog count.\n\nCreate and retrieve custom PaymentMethod instances through the Payment Methods API. At creation pass `type: 'custom'` and the Dashboard type ID in `custom[type]`. The new guide illustrates an HTTP request and the earlier guide shows a Node SDK call with the same type distinction. See November lines 13–55 and May lines 12–66.\n\n- [[raw/stripe-changelog-clover-2025-10-29-custom-payment-methods-2026-11-07]] — 2025-10-29.clover reference. Dated custom payment method creation and response schema and separate reporting route.\n\n## Product support by capture\n\n| Integration | May 8, 2026 | November 7, 2026 |\n| --- | --- | --- |\n| Checkout | Unsupported | Supported at product level |\n| Express Checkout Element | Unsupported | Private preview |\n| Payment Links | Unsupported | Unsupported |\n| Connect, Payment Element, Mobile Payment Element, Subscriptions, Invoicing and Customer Portal | Supported | Supported |\n\nThe November overview says Express Checkout Element can show custom payment method buttons alongside wallets including Apple Pay and Google Pay. It links to the separate implementation section. The product row does not specify which Checkout UIs surface custom methods, and the Express Checkout footnote applies to that Element. See November lines 57–75, May lines 68–80, and [[stripe-express-checkout-element#Custom Payment Methods in v9.14|Express Checkout preview and typed integration]].\n\n## Connect\n\nA platform can create a custom PaymentMethod in a connected account using either the platform's custom type or the connected account's type. The May Node example supplies the connected account ID in the SDK request option `stripeAccount`. November's cURL example sets the HTTP `Stripe-Account` header. Both scope the request to the connected account. See May lines 82–102 and November lines 77–87.\n\n## Merchant and provider responsibilities\n\nThe PSP operates and supports the service. The merchant maintains their own direct PSP integration and active agreement, configures the custom method and redirect if applicable, obtains branding and data rights, and presents the correct PSP to the customer. The guides prohibit the specified crypto methods and other crypto-related methods in Indonesia and Thailand and require adherence to provider Marks guidance, including permission before changing Marks and accurate identification of the underlying method.\n\nIf the PSP agreement ends or Stripe notifies the merchant of a prohibition or documents the prohibition, immediately remove the custom payment method and disable the PSP integration. The guides separately describe Stripe's ability to remove or block a method. If Stripe gives notice of removal, the merchant must immediately remove the method from their code. If they leave it in place, it no longer renders to customers. See May lines 104–149 and November lines 89–134.\n\n## Related Pages\n\n- [[stripe-custom-payment-methods]] — Custom payment methods concept and implementation routes\n- [[source-stripe-payment-element-custom-payment-methods]] — Payment Element implementation\n- [[stripe-express-checkout-element]] — Express Checkout capabilities and dated preview\n- [[source-stripe-subscriptions-third-party]] — Billing with third-party payment processors\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|December 29, 2026 · Custom payment methods]]\n\n- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-11-07|November 7, 2026 custom payment methods overview]] — Full guide with dated Checkout and Express Checkout coverage\n- [[raw/stripe-custom-payment-methods-2025|May 8, 2026 custom payment methods overview]] — Earlier full guide\n",
+    "quotes": [
+      {
+        "text": "No matter which method you use, your payment method provider processes the payment.",
+        "location": "L13"
+      },
+      {
+        "text": "If you use the Checkout Sessions API and your provider redirects customers to complete the payment, add a [redirect-based payment method](https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect.md). Otherwise, display the custom payment method in your payment form.",
+        "location": "L22"
+      },
+      {
+        "text": "If you add a redirect-based payment method, enter the URL of the adapter endpoint that receives requests from Stripe.",
+        "location": "L42"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4110-route",
+          "target_path": "wiki/concepts/stripe-custom-payment-methods.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|Custom payment methods]] — December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4110",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The second standalone answer treats Express Checkout Element private preview as unchanged across both captures without limiting December coverage to payment-form display. November lines 59–63 give one product-level status. December lines 93–96 explicitly exclude redirects, so a reader comparing routes could incorrectly select Express Checkout Element for a redirect integration. The chapter, first answer, three current quotes, locators and reciprocal route otherwise match the supplied evidence. Local checks reported no findings.",
+    "required_changes": [
+      "In the second answer, state that November 7 listed Express Checkout Element in private preview and December 29 lists it in private preview for payment-form display only, with redirects unsupported. Keep the existing dated matrix citations."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4110-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T14:54:21+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "8e83dbf40ea40aa662c4841aa3055472a88ae84f3b46e8482deafaa5b2f65a41",
+    "deadline": 165,
+    "bytes": 51445,
+    "thread_sha256": "1829301b95d3fa938d97f98ac6217021eae7380bded780de84d6a2c6bd032176",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19927,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 284,
+      "reasoning_output_tokens": 69
+    },
+    "end": "2026-12-29T14:54:41+00:00",
+    "elapsed": 19.749517042189837,
+    "answer": "292533d7abdbabf3b2ff8c9986ce1ccdab4a8d9777ab9cac001b56d37b190e96"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T14:54:21+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "8e83dbf40ea40aa662c4841aa3055472a88ae84f3b46e8482deafaa5b2f65a41",
+    "deadline": 165,
+    "bytes": 51445,
+    "thread_sha256": "1829301b95d3fa938d97f98ac6217021eae7380bded780de84d6a2c6bd032176",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19927,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 284,
+      "reasoning_output_tokens": 69
+    },
+    "end": "2026-12-29T14:54:41+00:00",
+    "elapsed": 19.749517042189837,
+    "answer": "292533d7abdbabf3b2ff8c9986ce1ccdab4a8d9777ab9cac001b56d37b190e96"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "No matter which method you use, your payment method provider processes the payment."
+      },
+      {
+        "line": 22,
+        "text": "If you use the Checkout Sessions API and your provider redirects customers to complete the payment, add a [redirect-based payment method](https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect.md). Otherwise, display the custom payment method in your payment form."
+      },
+      {
+        "line": 42,
+        "text": "If you add a redirect-based payment method, enter the URL of the adapter endpoint that receives requests from Stripe."
+      }
+    ],
+    "summary": "Offer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.",
+    "details": "- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.\n- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand.",
+    "change": "November 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).",
+    "locator": "December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.",
+    "caption": "December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects",
+    "definition": "",
+    "answers": [
+      "To offer an externally processed method, use a private-preview redirect integration if you use the `Checkout Sessions API` and your provider redirects customers to complete payment. Host an adapter, register its endpoint in the Dashboard and have it start the payment and report the result. Otherwise, display the method in your form with the `Payment Intents API`, process it in client-side code and optionally report the result to Stripe (December 29, 2026 lines 9–30, 42). Store the Dashboard type ID for `custom[type]` because the API cannot retrieve types (lines 36–53). Checkout supports only redirects. Connect and Mobile Payment Element support only form display, Express Checkout Element supports form display in private preview, and Payment Links supports neither route. Redirects in Payment Element require Checkout Sessions. For redirect-based integrations, invoice payments require a saved custom method, customers cannot add one on the hosted invoice page, and Customer Portal users can manage existing subscriptions but cannot change a subscription’s payment method to a custom method (lines 93–98). Maintain a direct PSP integration and agreement. You or the PSP must complete and reconcile purchases. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand (lines 106–112, 129–140).",
+      "On November 7, 2026 the guide described optional reporting and listed Checkout as supported without distinguishing integration routes (lines 9–11, 57–63). On December 29, 2026 it directs Checkout Sessions users whose providers redirect customers to a private-preview adapter flow with mandatory result reporting. Payment-form display uses Payment Intents, retains optional reporting and excludes Checkout (lines 13–30, 42, 93–98). Both captures keep processing external, require storing the Dashboard type ID for API creation with `custom[type]`, and identify Express Checkout Element as private preview and Payment Links as unsupported (November lines 9, 21–31, 59–63 and December lines 9, 43–53, 93–98). The revised guide documents the distinction without establishing a rollout date."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T14:53:50+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a119b665f9a701c045dea62060e6ee3043a559ffe7154aafc9a01be57963a4e4",
+    "deadline": 165,
+    "bytes": 50489,
+    "thread_sha256": "d869d18d8e6f03c3c4344675a5a07cae0043ae3b0d2a7bc17d2b9589b09ff443",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19499,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 985,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:21+00:00",
+    "elapsed": 30.90315637504682,
+    "answer": "0359cc806fde01d870eb5bf07e4d728e9946cb58db1f02171fa88f864c825a61"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T14:53:50+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a119b665f9a701c045dea62060e6ee3043a559ffe7154aafc9a01be57963a4e4",
+    "deadline": 165,
+    "bytes": 50489,
+    "thread_sha256": "d869d18d8e6f03c3c4344675a5a07cae0043ae3b0d2a7bc17d2b9589b09ff443",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19499,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 985,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:21+00:00",
+    "elapsed": 30.90315637504682,
+    "answer": "0359cc806fde01d870eb5bf07e4d728e9946cb58db1f02171fa88f864c825a61"
+  },
+  "source/3/checks.json": {
+    "job": "S4110",
+    "stage": "source",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "result_sha256": "b25724baa4d889b29b1d901cb34299b8b7666dca8ce18b4ea7dbc132789ee36f",
+    "findings": []
+  },
+  "source/3/input.json": {
+    "job_id": "S4110",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-custom-payment-methods.md",
+    "canonical_url": "https://docs.stripe.com/payments/payment-methods/custom-payment-methods",
+    "raw_path": "raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "concept": "stripe-custom-payment-methods",
+    "source_baseline": "e21b9127f0f75a4677201fec477cb66b2ede72153b7a0e136b3a378dbfd0b628",
+    "concept_baseline": "566cece905504d9f4b4a17ae4df56c1e2df9adbedb2077b8fbdf9a44676eb679"
+  },
+  "source/3/receipt.json": {
+    "job_id": "S4110",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Stripe Docs — Custom payment methods\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-methods/custom-payment-methods\"\nraw_files:\n  - \"stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md\"\n  - \"stripe-payments-payment-methods-custom-payment-methods-2026-11-07.md\"\n  - \"stripe-custom-payment-methods-2025.md\"\ntags: [stripe, custom-payment-methods, cpmt, third-party, payment-element, connect, compliance]\n---\n\n## December 29, 2026 · Custom payment methods\n\nOffer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.\n\n- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.\n- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand.\n\nNovember 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).\n\nEvidence — [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|Custom payment methods, December 29]] · December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nCustom payment methods surface payment options handled by a third-party payment service provider (PSP). The merchant or PSP processes the payment, completes the purchase and reconciles orders. Stripe can receive optional Payment Records for unified reporting. Stripe Billing separately manages subscription states and tracks external payment success while the payment method and charges remain with the external processing flow. Stripe's role in recording or tracking leaves charges, refunds, disputes, settlement and funds flows with the external processor and merchant. See November lines 7–11, 73–75 and 116–129 and May lines 6–10, 78–80 and 131–144.\n\n## Custom types and PaymentMethod instances\n\nCreate the custom payment method type in the Dashboard and store its `cpmt_` ID for later use. The type itself is unavailable through the API. The November guide directs Payment Element users to a preset and custom front ends or Payment Methods API users to a custom display name and logo. The May 8, 2026 guide described more than 50 presets. The November 7, 2026 guide retains presets without specifying the catalog count.\n\nCreate and retrieve custom PaymentMethod instances through the Payment Methods API. At creation pass `type: 'custom'` and the Dashboard type ID in `custom[type]`. The new guide illustrates an HTTP request and the earlier guide shows a Node SDK call with the same type distinction. See November lines 13–55 and May lines 12–66.\n\n- [[raw/stripe-changelog-clover-2025-10-29-custom-payment-methods-2026-11-07]] — 2025-10-29.clover reference. Dated custom payment method creation and response schema and separate reporting route.\n\n## Product support by capture\n\n| Integration | May 8, 2026 | November 7, 2026 |\n| --- | --- | --- |\n| Checkout | Unsupported | Supported at product level |\n| Express Checkout Element | Unsupported | Private preview |\n| Payment Links | Unsupported | Unsupported |\n| Connect, Payment Element, Mobile Payment Element, Subscriptions, Invoicing and Customer Portal | Supported | Supported |\n\nThe November overview says Express Checkout Element can show custom payment method buttons alongside wallets including Apple Pay and Google Pay. It links to the separate implementation section. The product row does not specify which Checkout UIs surface custom methods, and the Express Checkout footnote applies to that Element. See November lines 57–75, May lines 68–80, and [[stripe-express-checkout-element#Custom Payment Methods in v9.14|Express Checkout preview and typed integration]].\n\n## Connect\n\nA platform can create a custom PaymentMethod in a connected account using either the platform's custom type or the connected account's type. The May Node example supplies the connected account ID in the SDK request option `stripeAccount`. November's cURL example sets the HTTP `Stripe-Account` header. Both scope the request to the connected account. See May lines 82–102 and November lines 77–87.\n\n## Merchant and provider responsibilities\n\nThe PSP operates and supports the service. The merchant maintains their own direct PSP integration and active agreement, configures the custom method and redirect if applicable, obtains branding and data rights, and presents the correct PSP to the customer. The guides prohibit the specified crypto methods and other crypto-related methods in Indonesia and Thailand and require adherence to provider Marks guidance, including permission before changing Marks and accurate identification of the underlying method.\n\nIf the PSP agreement ends or Stripe notifies the merchant of a prohibition or documents the prohibition, immediately remove the custom payment method and disable the PSP integration. The guides separately describe Stripe's ability to remove or block a method. If Stripe gives notice of removal, the merchant must immediately remove the method from their code. If they leave it in place, it no longer renders to customers. See May lines 104–149 and November lines 89–134.\n\n## Related Pages\n\n- [[stripe-custom-payment-methods]] — Custom payment methods concept and implementation routes\n- [[source-stripe-payment-element-custom-payment-methods]] — Payment Element implementation\n- [[stripe-express-checkout-element]] — Express Checkout capabilities and dated preview\n- [[source-stripe-subscriptions-third-party]] — Billing with third-party payment processors\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|December 29, 2026 · Custom payment methods]]\n\n- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-11-07|November 7, 2026 custom payment methods overview]] — Full guide with dated Checkout and Express Checkout coverage\n- [[raw/stripe-custom-payment-methods-2025|May 8, 2026 custom payment methods overview]] — Earlier full guide\n",
+    "quotes": [
+      {
+        "text": "No matter which method you use, your payment method provider processes the payment.",
+        "location": "L13"
+      },
+      {
+        "text": "If you use the Checkout Sessions API and your provider redirects customers to complete the payment, add a [redirect-based payment method](https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect.md). Otherwise, display the custom payment method in your payment form.",
+        "location": "L22"
+      },
+      {
+        "text": "If you add a redirect-based payment method, enter the URL of the adapter endpoint that receives requests from Stripe.",
+        "location": "L42"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4110-route",
+          "target_path": "wiki/concepts/stripe-custom-payment-methods.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|Custom payment methods]] — December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md",
+    "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "S4110",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison. The chapter and standalone answers correctly distinguish external processing, integration choice, private-preview redirects, reporting obligations, product restrictions and PSP responsibilities. The historical documentation preserves the separate removal warning. All three quotes match the current lines, and the reciprocal caption accurately identifies the dated guide. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4110-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-29T14:55:19+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "0608f126b19368833a67e146f572ce7a50ec270092fbb3baecc8674abfc2d529",
+    "deadline": 165,
+    "bytes": 51555,
+    "thread_sha256": "61ba4e73f638f9dffdc7e0ac1c3869ec5403a26bee23fcb15c5295ea2316aa38",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19946,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-29T14:55:39+00:00",
+    "elapsed": 19.840852624969557,
+    "answer": "87e727ae54da91ac645e970e6cbf0302e4bb98e92d45797fa52d1c193ae4ee37"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-29T14:55:19+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "0608f126b19368833a67e146f572ce7a50ec270092fbb3baecc8674abfc2d529",
+    "deadline": 165,
+    "bytes": 51555,
+    "thread_sha256": "61ba4e73f638f9dffdc7e0ac1c3869ec5403a26bee23fcb15c5295ea2316aa38",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19946,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-29T14:55:39+00:00",
+    "elapsed": 19.840852624969557,
+    "answer": "87e727ae54da91ac645e970e6cbf0302e4bb98e92d45797fa52d1c193ae4ee37"
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "No matter which method you use, your payment method provider processes the payment."
+      },
+      {
+        "line": 22,
+        "text": "If you use the Checkout Sessions API and your provider redirects customers to complete the payment, add a [redirect-based payment method](https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect.md). Otherwise, display the custom payment method in your payment form."
+      },
+      {
+        "line": 42,
+        "text": "If you add a redirect-based payment method, enter the URL of the adapter endpoint that receives requests from Stripe."
+      }
+    ],
+    "summary": "Offer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.",
+    "details": "- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.\n- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand.",
+    "change": "November 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).",
+    "locator": "December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.",
+    "caption": "December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects",
+    "definition": "",
+    "answers": [
+      "To offer an externally processed method, use a private-preview redirect integration if you use the `Checkout Sessions API` and your provider redirects customers to complete payment. Host an adapter, register its endpoint in the Dashboard and have it start the payment and report the result. Otherwise, display the method in your form with the `Payment Intents API`, process it in client-side code and optionally report the result to Stripe (December 29, 2026 lines 9–30, 42). Store the Dashboard type ID for `custom[type]` because the API cannot retrieve types (lines 36–53). Checkout supports only redirects. Connect and Mobile Payment Element support only form display, Express Checkout Element supports only form display in private preview, and Payment Links supports neither route. Redirects in Payment Element require Checkout Sessions. For redirect-based integrations, invoice payments require a saved custom method, customers cannot add one on the hosted invoice page, and Customer Portal users can manage existing subscriptions but cannot change a subscription’s payment method to a custom method (lines 93–98). Maintain a direct PSP integration and agreement. You or the PSP must complete and reconcile purchases. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand (lines 106–112, 129–140).",
+      "On November 7, 2026 the guide described optional reporting and listed Checkout as supported and Express Checkout Element in private preview without distinguishing integration routes (lines 9–11, 57–63). On December 29, 2026 it directs Checkout Sessions users whose providers redirect customers to a private-preview adapter flow with mandatory result reporting. Payment-form display uses Payment Intents, retains optional reporting and excludes Checkout. Express Checkout Element is in private preview for payment-form display only and does not support redirects (lines 13–30, 42, 93–98). Both captures keep processing external, require storing the Dashboard type ID for API creation with `custom[type]`, and list Payment Links as unsupported (November lines 9, 21–31, 59–63 and December lines 9, 43–53, 93–98). The revised guide documents the distinction without establishing a rollout date."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-29T14:54:41+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "cf2ae05b8c09b2e81e3ce85449f1217c1419a79cd4901f2c4b4b170b387f2628",
+    "deadline": 165,
+    "bytes": 50524,
+    "thread_sha256": "4eb5ebe0dd3e998ddc190a6342a92b7422d064111c74d9e188b29f727b6d8eb1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19503,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1004,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:19+00:00",
+    "elapsed": 38.662065624957904,
+    "answer": "d8660914f9daa61f186f7a3605fba520a71c728aafc4321947ffb14263ea17d7"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-29T14:54:41+00:00",
+    "job": "S4110",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "cf2ae05b8c09b2e81e3ce85449f1217c1419a79cd4901f2c4b4b170b387f2628",
+    "deadline": 165,
+    "bytes": 50524,
+    "thread_sha256": "4eb5ebe0dd3e998ddc190a6342a92b7422d064111c74d9e188b29f727b6d8eb1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19503,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1004,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:19+00:00",
+    "elapsed": 38.662065624957904,
+    "answer": "d8660914f9daa61f186f7a3605fba520a71c728aafc4321947ffb14263ea17d7"
+  },
+  "source/approved.json": {
+    "job": "S4110",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "S4110",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"Stripe Docs — Custom payment methods\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/payment-methods/custom-payment-methods\"\nraw_files:\n  - \"stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md\"\n  - \"stripe-payments-payment-methods-custom-payment-methods-2026-11-07.md\"\n  - \"stripe-custom-payment-methods-2025.md\"\ntags: [stripe, custom-payment-methods, cpmt, third-party, payment-element, connect, compliance]\n---\n\n## December 29, 2026 · Custom payment methods\n\nOffer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.\n\n- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.\n- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand.\n\nNovember 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).\n\nEvidence — [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|Custom payment methods, December 29]] · December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nCustom payment methods surface payment options handled by a third-party payment service provider (PSP). The merchant or PSP processes the payment, completes the purchase and reconciles orders. Stripe can receive optional Payment Records for unified reporting. Stripe Billing separately manages subscription states and tracks external payment success while the payment method and charges remain with the external processing flow. Stripe's role in recording or tracking leaves charges, refunds, disputes, settlement and funds flows with the external processor and merchant. See November lines 7–11, 73–75 and 116–129 and May lines 6–10, 78–80 and 131–144.\n\n## Custom types and PaymentMethod instances\n\nCreate the custom payment method type in the Dashboard and store its `cpmt_` ID for later use. The type itself is unavailable through the API. The November guide directs Payment Element users to a preset and custom front ends or Payment Methods API users to a custom display name and logo. The May 8, 2026 guide described more than 50 presets. The November 7, 2026 guide retains presets without specifying the catalog count.\n\nCreate and retrieve custom PaymentMethod instances through the Payment Methods API. At creation pass `type: 'custom'` and the Dashboard type ID in `custom[type]`. The new guide illustrates an HTTP request and the earlier guide shows a Node SDK call with the same type distinction. See November lines 13–55 and May lines 12–66.\n\n- [[raw/stripe-changelog-clover-2025-10-29-custom-payment-methods-2026-11-07]] — 2025-10-29.clover reference. Dated custom payment method creation and response schema and separate reporting route.\n\n## Product support by capture\n\n| Integration | May 8, 2026 | November 7, 2026 |\n| --- | --- | --- |\n| Checkout | Unsupported | Supported at product level |\n| Express Checkout Element | Unsupported | Private preview |\n| Payment Links | Unsupported | Unsupported |\n| Connect, Payment Element, Mobile Payment Element, Subscriptions, Invoicing and Customer Portal | Supported | Supported |\n\nThe November overview says Express Checkout Element can show custom payment method buttons alongside wallets including Apple Pay and Google Pay. It links to the separate implementation section. The product row does not specify which Checkout UIs surface custom methods, and the Express Checkout footnote applies to that Element. See November lines 57–75, May lines 68–80, and [[stripe-express-checkout-element#Custom Payment Methods in v9.14|Express Checkout preview and typed integration]].\n\n## Connect\n\nA platform can create a custom PaymentMethod in a connected account using either the platform's custom type or the connected account's type. The May Node example supplies the connected account ID in the SDK request option `stripeAccount`. November's cURL example sets the HTTP `Stripe-Account` header. Both scope the request to the connected account. See May lines 82–102 and November lines 77–87.\n\n## Merchant and provider responsibilities\n\nThe PSP operates and supports the service. The merchant maintains their own direct PSP integration and active agreement, configures the custom method and redirect if applicable, obtains branding and data rights, and presents the correct PSP to the customer. The guides prohibit the specified crypto methods and other crypto-related methods in Indonesia and Thailand and require adherence to provider Marks guidance, including permission before changing Marks and accurate identification of the underlying method.\n\nIf the PSP agreement ends or Stripe notifies the merchant of a prohibition or documents the prohibition, immediately remove the custom payment method and disable the PSP integration. The guides separately describe Stripe's ability to remove or block a method. If Stripe gives notice of removal, the merchant must immediately remove the method from their code. If they leave it in place, it no longer renders to customers. See May lines 104–149 and November lines 89–134.\n\n## Related Pages\n\n- [[stripe-custom-payment-methods]] — Custom payment methods concept and implementation routes\n- [[source-stripe-payment-element-custom-payment-methods]] — Payment Element implementation\n- [[stripe-express-checkout-element]] — Express Checkout capabilities and dated preview\n- [[source-stripe-subscriptions-third-party]] — Billing with third-party payment processors\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|December 29, 2026 · Custom payment methods]]\n\n- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-11-07|November 7, 2026 custom payment methods overview]] — Full guide with dated Checkout and Express Checkout coverage\n- [[raw/stripe-custom-payment-methods-2025|May 8, 2026 custom payment methods overview]] — Earlier full guide\n",
+      "quotes": [
+        {
+          "text": "No matter which method you use, your payment method provider processes the payment.",
+          "location": "L13"
+        },
+        {
+          "text": "If you use the Checkout Sessions API and your provider redirects customers to complete the payment, add a [redirect-based payment method](https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect.md). Otherwise, display the custom payment method in your payment form.",
+          "location": "L22"
+        },
+        {
+          "text": "If you add a redirect-based payment method, enter the URL of the adapter endpoint that receives requests from Stripe.",
+          "location": "L42"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4110-route",
+            "target_path": "wiki/concepts/stripe-custom-payment-methods.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-custom-payment-methods#December 29, 2026 · Custom payment methods|Custom payment methods]] — December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md",
+      "raw_sha256": "0b90c2f82e427c778e13f4e871ecb0162ba0c6afb1863f27b3ec1eaa558b5fba",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "No matter which method you use, your payment method provider processes the payment."
+        },
+        {
+          "line": 22,
+          "text": "If you use the Checkout Sessions API and your provider redirects customers to complete the payment, add a [redirect-based payment method](https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect.md). Otherwise, display the custom payment method in your payment form."
+        },
+        {
+          "line": 42,
+          "text": "If you add a redirect-based payment method, enter the URL of the adapter endpoint that receives requests from Stripe."
+        }
+      ],
+      "summary": "Offer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.",
+      "details": "- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.\n- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand.",
+      "change": "November 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).",
+      "locator": "December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.",
+      "caption": "December 2026 guide to externally processed custom payment methods, payment-form display and private-preview Checkout redirects",
+      "definition": "",
+      "answers": [
+        "To offer an externally processed method, use a private-preview redirect integration if you use the `Checkout Sessions API` and your provider redirects customers to complete payment. Host an adapter, register its endpoint in the Dashboard and have it start the payment and report the result. Otherwise, display the method in your form with the `Payment Intents API`, process it in client-side code and optionally report the result to Stripe (December 29, 2026 lines 9–30, 42). Store the Dashboard type ID for `custom[type]` because the API cannot retrieve types (lines 36–53). Checkout supports only redirects. Connect and Mobile Payment Element support only form display, Express Checkout Element supports only form display in private preview, and Payment Links supports neither route. Redirects in Payment Element require Checkout Sessions. For redirect-based integrations, invoice payments require a saved custom method, customers cannot add one on the hosted invoice page, and Customer Portal users can manage existing subscriptions but cannot change a subscription’s payment method to a custom method (lines 93–98). Maintain a direct PSP integration and agreement. You or the PSP must complete and reconcile purchases. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand (lines 106–112, 129–140).",
+        "On November 7, 2026 the guide described optional reporting and listed Checkout as supported and Express Checkout Element in private preview without distinguishing integration routes (lines 9–11, 57–63). On December 29, 2026 it directs Checkout Sessions users whose providers redirect customers to a private-preview adapter flow with mandatory result reporting. Payment-form display uses Payment Intents, retains optional reporting and excludes Checkout. Express Checkout Element is in private preview for payment-form display only and does not support redirects (lines 13–30, 42, 93–98). Both captures keep processing external, require storing the Dashboard type ID for API creation with `custom[type]`, and list Payment Links as unsupported (November lines 9, 21–31, 59–63 and December lines 9, 43–53, 93–98). The revised guide documents the distinction without establishing a rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S4110",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison. The chapter and standalone answers correctly distinguish external processing, integration choice, private-preview redirects, reporting obligations, product restrictions and PSP responsibilities. The historical documentation preserves the separate removal warning. All three quotes match the current lines, and the reciprocal caption accurately identifies the dated guide. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4110-route"
+      ]
+    },
+    "review_sha256": "87e727ae54da91ac645e970e6cbf0302e4bb98e92d45797fa52d1c193ae4ee37",
+    "worker_sha256": "d8660914f9daa61f186f7a3605fba520a71c728aafc4321947ffb14263ea17d7",
+    "baseline": "e21b9127f0f75a4677201fec477cb66b2ede72153b7a0e136b3a378dbfd0b628"
+  }
+}

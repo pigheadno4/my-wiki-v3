@@ -1,0 +1,109 @@
+{
+  "1/grounding.json": [
+    {
+      "text": "Each row within the `authentication_report_attempts` table represents data about an individual attempt object.",
+      "locator": "L9"
+    },
+    {
+      "text": "This column is eventually consist after a few days.",
+      "locator": "L15"
+    },
+    {
+      "text": "and sca_exemption_status = 'non_sca_decline'",
+      "locator": "L58"
+    },
+    {
+      "text": "Such groups are treated as a single unit for conversion calculations.",
+      "locator": "L75"
+    },
+    {
+      "text": "2.0 * count_if(threeds_succeeded and is_final_attempt)",
+      "locator": "L97"
+    }
+  ],
+  "1/receipt.json": {
+    "job_id": "payment-authentication-writing-queries",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Docs — Querying authentication conversion\"\ntype: source\ndate_ingested: 2026-05-08\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payment-authentication/writing-queries\"\nraw_files:\n  - \"stripe-payment-authentication-writing-queries-2026-11-07.md\"\n  - \"stripe-3ds-sigma-query-2025.md\"\ntags: [stripe, 3d-secure, sigma, analytics, sca, authentication-rate, deduplication]\ndate_updated: 2026-12-20\n---\n\n## November 2026 · payment-authentication/writing-queries\n\nThe November 7, 2026 guide shows how to use Stripe Sigma’s `authentication_report_attempts` table to analyze 3DS challenges, SCA exemption requests and setup authentication rates. Retries can produce multiple rows per PaymentIntent or SetupIntent. The `is_final_attempt` flag selects a representative transaction per group and can take a few days to stabilize. The setup example doubles the final-attempt success fraction, so its displayed rate difference cannot be attributed to deduplication alone.\n\n- **Querying authentication conversion, L9, and Attempt conversion information, L13–15.** Find `authentication_report_attempts` under **Analytics Tables** in the Sigma schema. Each row represents one attempt. A single PaymentIntent or SetupIntent can have multiple attempts, including retries after a decline.\n- **Attempt conversion information, L17–32.** The payment query filters final attempts to `authentication_flow = 'challenge'` and `threeds_outcome_result = 'authenticated'`. It returns `charge_outcome` separately and does not filter for authorization.\n- **SCA exemption information, L44–61.** Sigma can report on exemptions used by Stripe or the issuing bank. The example selects final payment attempts where Stripe requested a `low_risk` exemption in the authorization message and the payment was declined for a reason unrelated to that request (`non_sca_decline`).\n- **Impact of deduplication, L73–75.** Stripe groups closely timed transactions with matching `customer_id`, `currency` and `amount`. All except possibly the last must be declines. Each group counts as one unit for conversion calculations. Sigma retains all raw rows, and `is_final_attempt` selects a representative from each group.\n- **Impact of deduplication, L77–101.** The daily setup query includes only attempts where 3DS was triggered. For this calculation, it counts `attempt_acknowledged`, `authenticated`, `delegated` and `exempted` as successes.\n\n> [!WARNING]\n> **Impact of deduplication, L95–106.** The printed raw numerator uses `1.0 * count_if(threeds_succeeded)`. The deduplicated numerator uses `2.0 * count_if(threeds_succeeded and is_final_attempt)` and divides by the final-attempt count, with `nullif` guarding against zero. This doubles the final-attempt success fraction. The October 29, 2021 row displays 59% raw and 80% deduplicated. The guide gives no explanation for the multiplier or underlying counts to verify those figures.\n\n> [!warning] Contradiction\n> The older summary below treats 59% and 80% as a deduplication comparison. Both captures print a multiplier of 2.0 for the final-attempt calculation. The difference cannot be attributed to deduplication alone. The four success outcomes apply to the illustrated 3DS setup query.\n\n## Summary\n\nGuide for querying 3DS authentication data via Stripe Sigma. Covers the `authentication_report_attempts` table, key columns, deduplication with `is_final_attempt`, and three example SQL queries.\n\n## Key Table: `authentication_report_attempts`\n\n- **Location**: Analytics Tables in Stripe Sigma schema\n- **Granularity**: one row per attempt (PI/SI can have multiple attempts)\n- **`is_final_attempt`**: key deduplication column — eventually consistent after a few days\n\n- [[source-stripe-data-query-disputes-and-fraud-data#November 2026 Stripe dispute and fraud data queries]] — Disputes and fraud reporting tables with exact measurement scope.\n\n## Key Columns\n\n| Column | Purpose |\n| --- | --- |\n| `threeds_outcome_result` | Auth result: `authenticated`, `attempt_acknowledged`, `delegated`, `exempted`, `failed` |\n| `authentication_flow` | `challenge` or `frictionless` |\n| `sca_exemption_requested` | e.g., `low_risk` |\n| `sca_exemption_mechanism` | `authorization` = direct to authorization |\n| `sca_exemption_status` | `non_sca_decline` = declined for non-SCA reason |\n| `charge_outcome` / `charge_outcome_reason` | Payment outcome |\n| `is_final_attempt` | Filter to deduped representative transaction |\n| `is_threeds_triggered` | Whether 3DS was triggered |\n\n## Auth Success Definition\n\n`threeds_outcome_result` IN `('attempt_acknowledged', 'authenticated', 'delegated', 'exempted')`\n\n## Deduplication Impact\n\nDedup groups: same `customer_id` + `currency` + `amount` appearing close in time. Example: raw auth rate 59% → deduped rate 80%.\n\n## Three Example Queries\n\n1. Challenge-flow authenticated payments (payment intents)\n2. Low-risk SCA exemption direct authorization declined for non-SCA reason\n3. Raw vs deduped authentication rate comparison for setup intents\n\n## Related Pages\n\n- [[stripe-3d-secure]] — 3D Secure concept page (Sigma Analytics section)\n- [[stripe]] — Stripe company page\n\n- [[source-stripe-api-sigma-scheduled-queries-object]] — Scheduled Query Run object for a separate way to inspect completed or failed Sigma query runs.\n\n- [[source-stripe-api-sigma-scheduled-queries]] — Scheduled Query Runs API and completion event for the separate Sigma result workflow.\n\n## Raw Sources\n- [[raw/stripe-payment-authentication-writing-queries-2026-11-07|payment-authentication/writing-queries · 2026-11-07]]\n\n- [[stripe-3ds-sigma-query-2025]] — verbatim webpage content (109 lines)\n",
+    "quotes": [
+      {
+        "text": "Each row within the `authentication_report_attempts` table represents data about an individual attempt object.",
+        "location": "Querying authentication conversion, L9"
+      },
+      {
+        "text": "This column is eventually consist after a few days.",
+        "location": "Attempt conversion information, L15"
+      },
+      {
+        "text": "and sca_exemption_status = 'non_sca_decline'",
+        "location": "SCA exemption information, L58"
+      },
+      {
+        "text": "Such groups are treated as a single unit for conversion calculations.",
+        "location": "Impact of deduplication, L75"
+      },
+      {
+        "text": "2.0 * count_if(threeds_succeeded and is_final_attempt)",
+        "location": "Impact of deduplication, L97"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "payment-authentication-writing-queries",
+          "target_path": "wiki/concepts/stripe-3d-secure.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "Sources",
+          "proposed_markdown": "- [[source-stripe-3ds-sigma-query#November 2026 · payment-authentication/writing-queries]] — November 7, 2026 Sigma guide to 3DS attempts, SCA exemptions and retry grouping. The four success outcomes apply to the setup example. Its printed SQL doubles the final-attempt success fraction, so the displayed 59% to 80% comparison does not isolate the effect of deduplication.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": [
+            "The historical 3DS concept attributes the 59% to 80% example to deduplication. Preserve those figures as displayed sample values for October 29, 2021 and qualify the comparison with the unexplained `2.0` multiplier.",
+            "The historical concept presents the four outcomes as a general authentication success definition. The November guide uses them specifically to calculate a rate for setup attempts where 3DS was triggered."
+          ]
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payment-authentication-writing-queries-2026-11-07.md",
+    "raw_sha256": "dfdf3f72fa0b7bab32d0a077ca6d30916caa32848227b38b430ec413144178f5",
+    "status": "candidate_ready"
+  },
+  "1/reviewer/call.json": {
+    "kind": "source-review",
+    "model": "gpt-6.3-astra",
+    "job": "payment-authentication-writing-queries",
+    "effort": "medium",
+    "prompt_sha256": "feded17748bfa72fe1cf7c4bfed2e9ca5bfec9566fd33193a9414edb657042e1",
+    "start": 1797773916.571887,
+    "end": 1797773939.9026592,
+    "elapsed": 23.330772161483765,
+    "usage": {
+      "input_tokens": 28005,
+      "cached_input_tokens": 16640,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 163,
+      "reasoning_output_tokens": 0
+    },
+    "session_sha256": "3d5905471874bb76bf1b643e20754a4aa21f1526c0bdf59389211dce7a22b6fd"
+  },
+  "1/reviewer/answer.json": {
+    "job_id": "payment-authentication-writing-queries",
+    "attempt": 1,
+    "verdict": "approved",
+    "reason": "Both captures document the same Sigma table and three queries at different URLs. The existing source is the correct destination. All five quotes match the November raw. The dated contribution accurately distinguishes authentication from authorization, preserves the exemption and retry filters, and explains the delay in final-attempt consistency. It limits the four success outcomes to the illustrated setup calculation and correctly explains why the doubled numerator prevents attributing the displayed 59% to 80% difference to deduplication alone. The reciprocal link resolves to the dated section and flags both historical interpretations for qualification.",
+    "required_changes": [],
+    "review_scope": "full",
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "payment-authentication-writing-queries"
+    ]
+  }
+}

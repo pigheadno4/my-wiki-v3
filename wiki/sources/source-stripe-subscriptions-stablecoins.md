@@ -15,6 +15,8 @@ The May 13, 2026 full guide covers subscription payments from a customer's crypt
 
 The guide's three monthly price examples differ: 15 USD in Checkout and Setup Intents, and 15 USDC in Payment Intents. The USDC example is a **price currency** example, not evidence of the merchant's settlement asset or of a general subscription token support matrix. The old guide's additional USDP, SOL, and ETH faucet links concern testnet assets, not accepted production subscription methods.
 
+- [[source-stripe-stablecoin-payments#June 2025 Basil crypto payment method API support]] — 2025-06-30.basil reference. Historical crypto payment method and Account capability with fiat Stripe-balance settlement.
+
 ## May 2026: Stripe-hosted Checkout
 
 The May server-side example creates a Checkout Session with `mode=subscription`, `payment_method_types=["crypto"]`, a recurring price, and a success URL. It redirects the customer to the returned Session URL; the customer authorizes future use of the crypto wallet. The guide distinguishes authorization from payment success:

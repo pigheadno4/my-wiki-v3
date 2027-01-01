@@ -33,6 +33,8 @@ stripe.checkout.sessions.create({
 })
 ```
 
+- [[raw/stripe-changelog-basil-2025-03-31-checkout-optional-items-2026-11-07]] — 2025-03-31.basil reference. Versioned Checkout Session and ordinary Payment Link optional_items.
+
 ## Cross-Sells
 
 Configure on Product catalog → Product details → Cross-sells. Auto-appear as optional items on eligible sessions containing that product. Two limitations:
@@ -58,3 +60,11 @@ Configure on Product catalog → Product details → Cross-sells. Auto-appear as
 ## Raw Sources
 
 - [[stripe-checkout-optional-items-2025]] — Optional items: optional_items API, adjustable_quantity, cross-sells, full limitations table (2 video assets)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-optional-items-2026-11-07|payments/checkout/optional-items · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)

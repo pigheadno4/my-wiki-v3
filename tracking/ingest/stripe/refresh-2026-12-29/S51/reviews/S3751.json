@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S3751",
+    "stage": "source",
+    "raw_sha256": "fae88e70987b2b21dad98406e4755cb2bffbeafae1d6696b6705c10a48f0cd01",
+    "result_sha256": "960ecd659ede42d2b23a904d987667bcd90b44f55f242f2c49be59f3cbce69af",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3751",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-boleto-invoices.md",
+    "canonical_url": "https://docs.stripe.com/payments/boleto/set-up-invoices",
+    "raw_path": "raw/stripe-payments-boleto-set-up-invoices-2026-12-29.md",
+    "raw_sha256": "fae88e70987b2b21dad98406e4755cb2bffbeafae1d6696b6705c10a48f0cd01",
+    "concept": "stripe-vouchers",
+    "source_baseline": "1cf558bfe1c3951dfc6b24e60dce8daed7af675bc2b2bbcc315ae424388ce561",
+    "concept_baseline": "8b88a652453ee28a1e0639bff4ba230cb322793dcb9a44d2f237cc9328f0fb32"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3751",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Use Boleto with Invoices\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/boleto/set-up-invoices\"\nraw_files:\n  - \"stripe-payments-boleto-set-up-invoices-2026-12-29.md\"\n  - \"stripe-payments-boleto-set-up-invoices-2026-11-07.md\"\n  - \"stripe-boleto-invoices-2025.md\"\ntags: [stripe, vouchers, boleto, brazil, brl, invoices, send-invoice, charge-automatically, auto-advance]\n---\n\n## December 29, 2026 · Use Boleto with invoices\n\nStripe’s Boleto invoice guide now explicitly sets `pending_invoice_items_behavior=include` for both collection methods. Even with `charge_automatically`, the customer must pay the voucher for payment to succeed.\n\n- Enable Boleto and the Stripe-hosted confirmation link in Subscriptions and emails settings. Use `send_invoice` when the customer has no preferred method or required details are missing. The customer re-enters their full name, address and tax ID each period. Set `days_until_due` for the invoice. The voucher expires independently, by default after three days (lines 9–23, 316).\n- For `charge_automatically`, the customer must have chosen Boleto. With their full name, address and tax ID available, attach the Boleto PaymentMethod and make it their default. The example uses a Brazilian address. The invoice has no due date. Stripe emails a payment link (lines 21–23, 73, 150–215, 294–306).\n- With `include`, Stripe adds up to 250 pending items and carries the remainder to the next invoice. Check pending items before creation. With `auto_advance=false`, the draft remains editable until finalized. Sending finalizes it immediately and can make some fields legally unalterable. Stripe sends no sandbox emails (lines 312–318, 364–371, 422–424).\n\nOn 2026-11-07, Stripe described automatic item inclusion, omitted `pending_invoice_items_behavior` from all four invoice requests and showed `auto_advance=true` only in the automatic collection requests. The prose estimated a few hours to finalization (lines 316–322, 335–361, 384–406). On 2026-12-29, all four requests explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. The guide ties the unchanged 250-item limit and carryover to explicit inclusion and estimates about one hour to finalization (lines 312–318, 331–361, 384–408). These examples clarify what to send without establishing a changed API default. The Accounts v2 note also adds Global Payouts alongside Connect to its general availability wording. Other Stripe users remain in public preview and must specify a preview version. The sample header moves from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 79–85, 100, 131, 201 and 2026-12-29 lines 75–81, 96, 127, 197).\n\nEvidence — [[raw/stripe-payments-boleto-set-up-invoices-2026-12-29|Use Boleto with invoices, December 29]] · 2026-12-29, Decide the collection method, lines 15–23. Create and send an invoice, lines 292–306. Create an invoice, lines 310–318, 320–362 and 373–409.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nGuide to Boleto invoice collection, including one-off invoices and invoice periods associated with subscriptions. Both `send_invoice` and `charge_automatically` are documented, but even the latter requires the customer to pay the Boleto voucher; Stripe emails a payment link. The 2026-11-07 capture adds concrete customer-configured Accounts v2 branches alongside Customers v1. See [[stripe]] and [[stripe-vouchers]]. (New raw lines 5-27, 77-218, 296-310; old raw lines 4-34, 80-185, 271-284.)\n\n## Prerequisites and collection choices\n\n- Enable Boleto for the integration, then enable **Send a Stripe-hosted link for customers to confirm their payments when required** in Subscriptions and emails settings. The email setting was also in the 2026-05-07 capture. (New raw lines 9-13; old raw lines 16-20.)\n- Use `send_invoice` when the customer has not chosen a preferred method or full name, address, and tax ID are missing. This flow can offer card or Boleto, and the customer re-enters those details for each invoice/service period; the customer default method is not used. The invoice has a due date. Boleto is generated after details are entered, and its own expiration defaults to three days, so it can fall before or after the invoice due date. (New raw lines 15-27; old raw lines 22-34.)\n- Use `charge_automatically` after the customer has selected Boleto and the required name, Brazilian address, and tax ID are available. Attach a Boleto PaymentMethod and set it as the customer default. Its invoice creation example omits an explicit PaymentMethod because that default already exists; the omission does not remove the setup prerequisite. This branch's invoice has no due date, and the generated Boleto has a selected expiration date, default three days. The customer still must pay the voucher for payment to succeed. (New raw lines 21-27, 77, 154-218, 296-310, 373-406; old raw lines 28-34, 127-185, 271-284.)\n\n## Customer identity and examples\n\nThe older guide discussed Accounts v2 availability but gave Customers v1 Node examples. The November guide adds curl examples for customer-configured Accounts v2 **and retains** Customers v1 examples. Its Accounts v2 note says generally available for Connect users and public preview for other Stripe users; preview participants specify the illustrated `2026-10-28.preview` version. That sample version and account setup do not prove access for a particular merchant. Check for an existing customer record before creating another. (New raw lines 29-33, 73-120; old raw lines 8-14, 80-124.)\n\n- **Accounts v2 branch:** Create or use a customer-configured Account with `configuration.customer`; associate its ID with the business customer record. The Boleto PaymentMethod is still created at the v1 payment-method endpoint, attached using `customer_account`, and set as `configuration.customer.billing.default_payment_method` on the Account. Invoice items and invoices also use `customer_account` in the November examples. (New raw lines 87-111, 126-142, 154-182, 192-211, 324-343, 373-390.)\n- **Customers v1 branch:** Create/use a Customer, attach the Boleto PaymentMethod with `customer`, and set `invoice_settings.default_payment_method`. Invoice items and invoices use `customer`. This path remains in both captures. The PaymentMethod example supplies Boleto tax ID and billing name, email and Brazilian address; the values are illustrative. (New raw lines 113-120, 144-169, 184-219, 345-361, 392-407; old raw lines 96-185, 299-365.)\n- The guide's USD Product/Price illustration explains generic catalog and explicit currency handling; it does not demonstrate a successful Boleto invoice payment or automatically localized pricing. Prices and invoice items need the correct amount/currency for the customer region. (New raw lines 221-278; old raw lines 188-253.)\n\n## Invoice and payment states\n\n- For an emailed invoice, the examples set `collection_method=send_invoice`, allow card and Boleto in `payment_settings.payment_method_types`, and set `days_until_due`. For an automatically collected invoice, examples use `collection_method=charge_automatically` and `auto_advance=true`, relying on the attached default Boleto. The first is an invoice option; the second is not a true auto-debit for this voucher. (New raw lines 314-361, 373-407; old raw lines 289-327, 341-366.)\n- In the guide's `auto_advance=true` example, Stripe automatically finalizes after a few hours, making the invoice ready for payment. A sandbox does not send emails, though the invoice can be checked in Dashboard. With `auto_advance=false`, a draft stays editable until finalized through Dashboard, sending, paying, or the finalize API. It is inaccurate to say manual finalization is the only route. (New raw lines 316-320, 364-371, 409-416; old raw lines 289-295, 329-339, 368-378.)\n- **Sending an invoice finalizes it** and sends it to the customer email. The guide warns that many jurisdictions treat a finalized invoice as a legal document with some unalterable fields. Finalization alone does not guarantee an email, voucher redemption, or payment success; even `charge_automatically` still requires voucher payment. A sent invoice that was already paid does not mention that payment in its email. (New raw lines 296-310, 418-426; old raw lines 271-284, 380-391.)\n\n## Raw Sources\n\n- [[raw/stripe-payments-boleto-set-up-invoices-2026-12-29|December 29, 2026 · Use Boleto with invoices]]\n\n- [[raw/stripe-payments-boleto-set-up-invoices-2026-11-07|Boleto invoice guide, 2026-11-07]] — full guide with Accounts v2 and Customers v1 branches.\n- [[raw/stripe-boleto-invoices-2025|Boleto invoice guide, 2026-05-07]] — retained older guide with Customers v1 Node examples.\n",
+    "quotes": [
+      {
+        "text": "If you automatically charge your customer, they still need to pay the Boleto for the payment to succeed (despite the finalization of the invoice.)",
+        "location": "L306"
+      },
+      {
+        "text": "When you create an invoice with `pending_invoice_items_behavior` set to `include`, Stripe adds up to 250 pending invoice items and adds any remaining items to the next invoice.",
+        "location": "L318"
+      },
+      {
+        "text": "This means that Stripe automatically finalizes the invoice after about 1 hour, which makes the invoice ready for payment.",
+        "location": "L314"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3751-route",
+          "target_path": "wiki/concepts/stripe-vouchers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-boleto-invoices#December 29, 2026 · Use Boleto with invoices|Use Boleto with invoices]] — Stripe Boleto invoice guide, December 2026 — pending item inclusion, collection choices and voucher payment after finalization",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-boleto-set-up-invoices-2026-12-29.md",
+    "raw_sha256": "fae88e70987b2b21dad98406e4755cb2bffbeafae1d6696b6705c10a48f0cd01",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3751",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The current chapter conflates two setup steps. December lines 9–13 direct readers to enable Boleto for their integration and separately enable the hosted confirmation link in Subscriptions and emails settings. The chapter places both actions in those settings. The dated comparison, both standalone answers, three quotes, locators and reciprocal route otherwise agree with the supplied captures. The examples preserve the distinction between invoice finalization and voucher payment without asserting a changed API default or guaranteed timing. Local checks reported no findings.",
+    "required_changes": [
+      "In the first December takeaway, separate the setup instructions. Use “Enable Boleto for your integration. In Subscriptions and emails settings, enable the Stripe-hosted confirmation link.”"
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3751-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:41:08+00:00",
+    "job": "S3751",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2ad63b2f5f97b6a4e6326c691f03e1b4a865546a8f2c27fee05cff24747a5c60",
+    "deadline": 165,
+    "bytes": 86182,
+    "thread_sha256": "5ea3e6414ba57deff2d353ce0f8daeacbd6c1906229fd971af17a387b66366df",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29135,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 238,
+      "reasoning_output_tokens": 21
+    },
+    "end": "2026-12-29T12:41:29+00:00",
+    "elapsed": 21.225710958009586,
+    "answer": "5d4e83272a0e1329978d28b1675d2f56a036b51c687263a9f7f576809fee03ef"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:41:08+00:00",
+    "job": "S3751",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2ad63b2f5f97b6a4e6326c691f03e1b4a865546a8f2c27fee05cff24747a5c60",
+    "deadline": 165,
+    "bytes": 86182,
+    "thread_sha256": "5ea3e6414ba57deff2d353ce0f8daeacbd6c1906229fd971af17a387b66366df",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29135,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 238,
+      "reasoning_output_tokens": 21
+    },
+    "end": "2026-12-29T12:41:29+00:00",
+    "elapsed": 21.225710958009586,
+    "answer": "5d4e83272a0e1329978d28b1675d2f56a036b51c687263a9f7f576809fee03ef"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 306,
+        "text": "If you automatically charge your customer, they still need to pay the Boleto for the payment to succeed (despite the finalization of the invoice.)"
+      },
+      {
+        "line": 318,
+        "text": "When you create an invoice with `pending_invoice_items_behavior` set to `include`, Stripe adds up to 250 pending invoice items and adds any remaining items to the next invoice."
+      },
+      {
+        "line": 314,
+        "text": "This means that Stripe automatically finalizes the invoice after about 1 hour, which makes the invoice ready for payment."
+      }
+    ],
+    "summary": "Stripe’s Boleto invoice guide now explicitly sets `pending_invoice_items_behavior=include` for both collection methods. Even with `charge_automatically`, the customer must pay the voucher for payment to succeed.",
+    "details": "- Enable Boleto and the Stripe-hosted confirmation link in Subscriptions and emails settings. Use `send_invoice` when the customer has no preferred method or required details are missing. The customer re-enters their full name, address and tax ID each period. Set `days_until_due` for the invoice. The voucher expires independently, by default after three days (lines 9–23, 316).\n- For `charge_automatically`, the customer must have chosen Boleto. With their full name, address and tax ID available, attach the Boleto PaymentMethod and make it their default. The example uses a Brazilian address. The invoice has no due date. Stripe emails a payment link (lines 21–23, 73, 150–215, 294–306).\n- With `include`, Stripe adds up to 250 pending items and carries the remainder to the next invoice. Check pending items before creation. With `auto_advance=false`, the draft remains editable until finalized. Sending finalizes it immediately and can make some fields legally unalterable. Stripe sends no sandbox emails (lines 312–318, 364–371, 422–424).",
+    "change": "On 2026-11-07, Stripe described automatic item inclusion, omitted `pending_invoice_items_behavior` from all four invoice requests and showed `auto_advance=true` only in the automatic collection requests. The prose estimated a few hours to finalization (lines 316–322, 335–361, 384–406). On 2026-12-29, all four requests explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. The guide ties the unchanged 250-item limit and carryover to explicit inclusion and estimates about one hour to finalization (lines 312–318, 331–361, 384–408). These examples clarify what to send without establishing a changed API default. The Accounts v2 note also adds Global Payouts alongside Connect to its general availability wording. Other Stripe users remain in public preview and must specify a preview version. The sample header moves from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 79–85, 100, 131, 201 and 2026-12-29 lines 75–81, 96, 127, 197).",
+    "locator": "2026-12-29, Decide the collection method, lines 15–23. Create and send an invoice, lines 292–306. Create an invoice, lines 310–318, 320–362 and 373–409.",
+    "caption": "Stripe Boleto invoice guide, December 2026 — pending item inclusion, collection choices and voucher payment after finalization",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 guide covers one-off and subscription-period Boleto invoices. Enable Boleto and the Stripe-hosted confirmation email link first. Use `send_invoice` to collect missing details from the customer each period. For `charge_automatically`, the customer must have chosen Boleto, their full name, address and tax ID must be available, and the Boleto PaymentMethod must be attached and set as their default. The customer still has to pay the voucher after invoice finalization (lines 9–23, 27, 73, 150–215, 294–306).",
+      "On 2026-11-07, Stripe described automatic item inclusion and estimated a few hours for automatic finalization. Only the `charge_automatically` requests explicitly set `auto_advance=true` (lines 316–322, 335–361, 384–406). On 2026-12-29, both collection methods for Accounts v2 and Customers v1 explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. Use `include` to add up to 250 pending items, with any remainder going to the next invoice. Allow about one hour for automatic finalization in this example. The revision establishes neither a new API default nor a guaranteed delay (lines 312–318, 331–361, 384–408). The Accounts v2 note now lists Global Payouts alongside Connect as generally available. Other users remain in public preview and must specify a preview version. The illustrated header changed from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 81, 100, 131, 201 and 2026-12-29 lines 77, 96, 127, 197)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:38:58+00:00",
+    "job": "S3751",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "af4a110dc237bbf8d859511fbd7b7e759882343653d05b94c8c09e71e68add77",
+    "deadline": 165,
+    "bytes": 78552,
+    "thread_sha256": "9dfa9c1fce321727436ae7acf0109e93a5b34695a2b4ec7c11541e0742d4e2c2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27133,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1121,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:39:30+00:00",
+    "elapsed": 32.05364054185338,
+    "answer": "e2dd02c997bb3d3bef04462fec1f3799e428fd7b588e0ad6a7ceaa240a199f40"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:38:58+00:00",
+    "job": "S3751",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "af4a110dc237bbf8d859511fbd7b7e759882343653d05b94c8c09e71e68add77",
+    "deadline": 165,
+    "bytes": 78552,
+    "thread_sha256": "9dfa9c1fce321727436ae7acf0109e93a5b34695a2b4ec7c11541e0742d4e2c2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27133,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1121,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:39:30+00:00",
+    "elapsed": 32.05364054185338,
+    "answer": "e2dd02c997bb3d3bef04462fec1f3799e428fd7b588e0ad6a7ceaa240a199f40"
+  },
+  "source/2/checks.json": {
+    "job": "S3751",
+    "stage": "source",
+    "raw_sha256": "fae88e70987b2b21dad98406e4755cb2bffbeafae1d6696b6705c10a48f0cd01",
+    "result_sha256": "750f14f4589299243539b80b45d218adac3a78913c90f74a2c189933b14301e4",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3751",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-boleto-invoices.md",
+    "canonical_url": "https://docs.stripe.com/payments/boleto/set-up-invoices",
+    "raw_path": "raw/stripe-payments-boleto-set-up-invoices-2026-12-29.md",
+    "raw_sha256": "fae88e70987b2b21dad98406e4755cb2bffbeafae1d6696b6705c10a48f0cd01",
+    "concept": "stripe-vouchers",
+    "source_baseline": "1cf558bfe1c3951dfc6b24e60dce8daed7af675bc2b2bbcc315ae424388ce561",
+    "concept_baseline": "8b88a652453ee28a1e0639bff4ba230cb322793dcb9a44d2f237cc9328f0fb32"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3751",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe: Use Boleto with Invoices\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/boleto/set-up-invoices\"\nraw_files:\n  - \"stripe-payments-boleto-set-up-invoices-2026-12-29.md\"\n  - \"stripe-payments-boleto-set-up-invoices-2026-11-07.md\"\n  - \"stripe-boleto-invoices-2025.md\"\ntags: [stripe, vouchers, boleto, brazil, brl, invoices, send-invoice, charge-automatically, auto-advance]\n---\n\n## December 29, 2026 · Use Boleto with invoices\n\nStripe’s Boleto invoice guide now explicitly sets `pending_invoice_items_behavior=include` for both collection methods. Even with `charge_automatically`, the customer must pay the voucher for payment to succeed.\n\n- Enable Boleto for your integration. In Subscriptions and emails settings, enable the Stripe-hosted confirmation link. Use `send_invoice` when the customer has no preferred method or required details are missing. The customer re-enters their full name, address and tax ID each period. Set `days_until_due` for the invoice. The voucher expires independently, by default after three days (lines 9–23, 316).\n- For `charge_automatically`, the customer must have chosen Boleto. With their full name, address and tax ID available, attach the Boleto PaymentMethod and make it their default. The example uses a Brazilian address. The invoice has no due date. Stripe emails a payment link (lines 21–23, 73, 150–215, 294–306).\n- With `include`, Stripe adds up to 250 pending items and carries the remainder to the next invoice. Check pending items before creation. With `auto_advance=false`, the draft remains editable until finalized. Sending finalizes it immediately and can make some fields legally unalterable. Stripe sends no sandbox emails (lines 312–318, 364–371, 422–424).\n\nOn 2026-11-07, Stripe described automatic item inclusion, omitted `pending_invoice_items_behavior` from all four invoice requests and showed `auto_advance=true` only in the automatic collection requests. The prose estimated a few hours to finalization (lines 316–322, 335–361, 384–406). On 2026-12-29, all four requests explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. The guide ties the unchanged 250-item limit and carryover to explicit inclusion and estimates about one hour to finalization (lines 312–318, 331–361, 384–408). These examples clarify what to send without establishing a changed API default. The Accounts v2 note also adds Global Payouts alongside Connect to its general availability wording. Other Stripe users remain in public preview and must specify a preview version. The sample header moves from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 79–85, 100, 131, 201 and 2026-12-29 lines 75–81, 96, 127, 197).\n\nEvidence — [[raw/stripe-payments-boleto-set-up-invoices-2026-12-29|Use Boleto with invoices, December 29]] · 2026-12-29, Decide the collection method, lines 15–23. Create and send an invoice, lines 292–306. Create an invoice, lines 310–318, 320–362 and 373–409.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nGuide to Boleto invoice collection, including one-off invoices and invoice periods associated with subscriptions. Both `send_invoice` and `charge_automatically` are documented, but even the latter requires the customer to pay the Boleto voucher; Stripe emails a payment link. The 2026-11-07 capture adds concrete customer-configured Accounts v2 branches alongside Customers v1. See [[stripe]] and [[stripe-vouchers]]. (New raw lines 5-27, 77-218, 296-310; old raw lines 4-34, 80-185, 271-284.)\n\n## Prerequisites and collection choices\n\n- Enable Boleto for the integration, then enable **Send a Stripe-hosted link for customers to confirm their payments when required** in Subscriptions and emails settings. The email setting was also in the 2026-05-07 capture. (New raw lines 9-13; old raw lines 16-20.)\n- Use `send_invoice` when the customer has not chosen a preferred method or full name, address, and tax ID are missing. This flow can offer card or Boleto, and the customer re-enters those details for each invoice/service period; the customer default method is not used. The invoice has a due date. Boleto is generated after details are entered, and its own expiration defaults to three days, so it can fall before or after the invoice due date. (New raw lines 15-27; old raw lines 22-34.)\n- Use `charge_automatically` after the customer has selected Boleto and the required name, Brazilian address, and tax ID are available. Attach a Boleto PaymentMethod and set it as the customer default. Its invoice creation example omits an explicit PaymentMethod because that default already exists; the omission does not remove the setup prerequisite. This branch's invoice has no due date, and the generated Boleto has a selected expiration date, default three days. The customer still must pay the voucher for payment to succeed. (New raw lines 21-27, 77, 154-218, 296-310, 373-406; old raw lines 28-34, 127-185, 271-284.)\n\n## Customer identity and examples\n\nThe older guide discussed Accounts v2 availability but gave Customers v1 Node examples. The November guide adds curl examples for customer-configured Accounts v2 **and retains** Customers v1 examples. Its Accounts v2 note says generally available for Connect users and public preview for other Stripe users; preview participants specify the illustrated `2026-10-28.preview` version. That sample version and account setup do not prove access for a particular merchant. Check for an existing customer record before creating another. (New raw lines 29-33, 73-120; old raw lines 8-14, 80-124.)\n\n- **Accounts v2 branch:** Create or use a customer-configured Account with `configuration.customer`; associate its ID with the business customer record. The Boleto PaymentMethod is still created at the v1 payment-method endpoint, attached using `customer_account`, and set as `configuration.customer.billing.default_payment_method` on the Account. Invoice items and invoices also use `customer_account` in the November examples. (New raw lines 87-111, 126-142, 154-182, 192-211, 324-343, 373-390.)\n- **Customers v1 branch:** Create/use a Customer, attach the Boleto PaymentMethod with `customer`, and set `invoice_settings.default_payment_method`. Invoice items and invoices use `customer`. This path remains in both captures. The PaymentMethod example supplies Boleto tax ID and billing name, email and Brazilian address; the values are illustrative. (New raw lines 113-120, 144-169, 184-219, 345-361, 392-407; old raw lines 96-185, 299-365.)\n- The guide's USD Product/Price illustration explains generic catalog and explicit currency handling; it does not demonstrate a successful Boleto invoice payment or automatically localized pricing. Prices and invoice items need the correct amount/currency for the customer region. (New raw lines 221-278; old raw lines 188-253.)\n\n## Invoice and payment states\n\n- For an emailed invoice, the examples set `collection_method=send_invoice`, allow card and Boleto in `payment_settings.payment_method_types`, and set `days_until_due`. For an automatically collected invoice, examples use `collection_method=charge_automatically` and `auto_advance=true`, relying on the attached default Boleto. The first is an invoice option; the second is not a true auto-debit for this voucher. (New raw lines 314-361, 373-407; old raw lines 289-327, 341-366.)\n- In the guide's `auto_advance=true` example, Stripe automatically finalizes after a few hours, making the invoice ready for payment. A sandbox does not send emails, though the invoice can be checked in Dashboard. With `auto_advance=false`, a draft stays editable until finalized through Dashboard, sending, paying, or the finalize API. It is inaccurate to say manual finalization is the only route. (New raw lines 316-320, 364-371, 409-416; old raw lines 289-295, 329-339, 368-378.)\n- **Sending an invoice finalizes it** and sends it to the customer email. The guide warns that many jurisdictions treat a finalized invoice as a legal document with some unalterable fields. Finalization alone does not guarantee an email, voucher redemption, or payment success; even `charge_automatically` still requires voucher payment. A sent invoice that was already paid does not mention that payment in its email. (New raw lines 296-310, 418-426; old raw lines 271-284, 380-391.)\n\n## Raw Sources\n\n- [[raw/stripe-payments-boleto-set-up-invoices-2026-12-29|December 29, 2026 · Use Boleto with invoices]]\n\n- [[raw/stripe-payments-boleto-set-up-invoices-2026-11-07|Boleto invoice guide, 2026-11-07]] — full guide with Accounts v2 and Customers v1 branches.\n- [[raw/stripe-boleto-invoices-2025|Boleto invoice guide, 2026-05-07]] — retained older guide with Customers v1 Node examples.\n",
+    "quotes": [
+      {
+        "text": "If you automatically charge your customer, they still need to pay the Boleto for the payment to succeed (despite the finalization of the invoice.)",
+        "location": "L306"
+      },
+      {
+        "text": "When you create an invoice with `pending_invoice_items_behavior` set to `include`, Stripe adds up to 250 pending invoice items and adds any remaining items to the next invoice.",
+        "location": "L318"
+      },
+      {
+        "text": "This means that Stripe automatically finalizes the invoice after about 1 hour, which makes the invoice ready for payment.",
+        "location": "L314"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3751-route",
+          "target_path": "wiki/concepts/stripe-vouchers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-boleto-invoices#December 29, 2026 · Use Boleto with invoices|Use Boleto with invoices]] — Stripe Boleto invoice guide, December 2026 — pending item inclusion, collection choices and voucher payment after finalization",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-boleto-set-up-invoices-2026-12-29.md",
+    "raw_sha256": "fae88e70987b2b21dad98406e4755cb2bffbeafae1d6696b6705c10a48f0cd01",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3751",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes explicit pending item inclusion, the unchanged 250-item limit, revised finalization estimates and Accounts v2 preview qualifications. It avoids inferring changed API defaults or guaranteed timing. The collection prerequisites, customer voucher payment obligation and sandbox limitation are preserved. All three quotes match their stated lines. The reciprocal route identifies the correct dated chapter and existing concept. No material issues arose from the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3751-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:42:07+00:00",
+    "job": "S3751",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9268e4049a579373586edd7f42c7e6ac42983b175150d6b192d9cb7597a3081a",
+    "deadline": 165,
+    "bytes": 86259,
+    "thread_sha256": "6adfb5e344ac533d18c64ed1437b9df46bf0407ffe638c0fa1c5c94954fa889c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29149,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 168,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:42:25+00:00",
+    "elapsed": 18.418120332993567,
+    "answer": "dae8c0a8e428c1c6b90bc0cdf58de5319dc25dbdf2fc6a69136d573d5e5353c9"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:42:07+00:00",
+    "job": "S3751",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9268e4049a579373586edd7f42c7e6ac42983b175150d6b192d9cb7597a3081a",
+    "deadline": 165,
+    "bytes": 86259,
+    "thread_sha256": "6adfb5e344ac533d18c64ed1437b9df46bf0407ffe638c0fa1c5c94954fa889c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29149,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 168,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:42:25+00:00",
+    "elapsed": 18.418120332993567,
+    "answer": "dae8c0a8e428c1c6b90bc0cdf58de5319dc25dbdf2fc6a69136d573d5e5353c9"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 306,
+        "text": "If you automatically charge your customer, they still need to pay the Boleto for the payment to succeed (despite the finalization of the invoice.)"
+      },
+      {
+        "line": 318,
+        "text": "When you create an invoice with `pending_invoice_items_behavior` set to `include`, Stripe adds up to 250 pending invoice items and adds any remaining items to the next invoice."
+      },
+      {
+        "line": 314,
+        "text": "This means that Stripe automatically finalizes the invoice after about 1 hour, which makes the invoice ready for payment."
+      }
+    ],
+    "summary": "Stripe’s Boleto invoice guide now explicitly sets `pending_invoice_items_behavior=include` for both collection methods. Even with `charge_automatically`, the customer must pay the voucher for payment to succeed.",
+    "details": "- Enable Boleto for your integration. In Subscriptions and emails settings, enable the Stripe-hosted confirmation link. Use `send_invoice` when the customer has no preferred method or required details are missing. The customer re-enters their full name, address and tax ID each period. Set `days_until_due` for the invoice. The voucher expires independently, by default after three days (lines 9–23, 316).\n- For `charge_automatically`, the customer must have chosen Boleto. With their full name, address and tax ID available, attach the Boleto PaymentMethod and make it their default. The example uses a Brazilian address. The invoice has no due date. Stripe emails a payment link (lines 21–23, 73, 150–215, 294–306).\n- With `include`, Stripe adds up to 250 pending items and carries the remainder to the next invoice. Check pending items before creation. With `auto_advance=false`, the draft remains editable until finalized. Sending finalizes it immediately and can make some fields legally unalterable. Stripe sends no sandbox emails (lines 312–318, 364–371, 422–424).",
+    "change": "On 2026-11-07, Stripe described automatic item inclusion, omitted `pending_invoice_items_behavior` from all four invoice requests and showed `auto_advance=true` only in the automatic collection requests. The prose estimated a few hours to finalization (lines 316–322, 335–361, 384–406). On 2026-12-29, all four requests explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. The guide ties the unchanged 250-item limit and carryover to explicit inclusion and estimates about one hour to finalization (lines 312–318, 331–361, 384–408). These examples clarify what to send without establishing a changed API default. The Accounts v2 note also adds Global Payouts alongside Connect to its general availability wording. Other Stripe users remain in public preview and must specify a preview version. The sample header moves from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 79–85, 100, 131, 201 and 2026-12-29 lines 75–81, 96, 127, 197).",
+    "locator": "2026-12-29, Decide the collection method, lines 15–23. Create and send an invoice, lines 292–306. Create an invoice, lines 310–318, 320–362 and 373–409.",
+    "caption": "Stripe Boleto invoice guide, December 2026 — pending item inclusion, collection choices and voucher payment after finalization",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 guide covers one-off and subscription-period Boleto invoices. Enable Boleto for your integration. In Subscriptions and emails settings, enable the Stripe-hosted confirmation link. Use `send_invoice` to collect missing details from the customer each period. For `charge_automatically`, the customer must have chosen Boleto, their full name, address and tax ID must be available, and the Boleto PaymentMethod must be attached and set as their default. The customer still has to pay the voucher after invoice finalization (lines 9–23, 27, 73, 150–215, 294–306).",
+      "On 2026-11-07, Stripe described automatic item inclusion and estimated a few hours for automatic finalization. Only the `charge_automatically` requests explicitly set `auto_advance=true` (lines 316–322, 335–361, 384–406). On 2026-12-29, both collection methods for Accounts v2 and Customers v1 explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. Use `include` to add up to 250 pending items, with any remainder going to the next invoice. Allow about one hour for automatic finalization in this example. The revision establishes neither a new API default nor a guaranteed delay (lines 312–318, 331–361, 384–408). The Accounts v2 note now lists Global Payouts alongside Connect as generally available. Other users remain in public preview and must specify a preview version. The illustrated header changed from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 81, 100, 131, 201 and 2026-12-29 lines 77, 96, 127, 197)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:41:29+00:00",
+    "job": "S3751",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d840d19dc76cb314349bd3a4bcb34b6d11a7677d59b71afed7e84123d11042d9",
+    "deadline": 165,
+    "bytes": 84505,
+    "thread_sha256": "13035542e8654f375ee4994dbba4515544b5bd4b485c693b81c1991010ddfbe4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28535,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1192,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:42:07+00:00",
+    "elapsed": 38.122779292054474,
+    "answer": "372e6672d75c722a136aa6c10acbca28370227927cde3acd5d27b372727ea58f"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:41:29+00:00",
+    "job": "S3751",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d840d19dc76cb314349bd3a4bcb34b6d11a7677d59b71afed7e84123d11042d9",
+    "deadline": 165,
+    "bytes": 84505,
+    "thread_sha256": "13035542e8654f375ee4994dbba4515544b5bd4b485c693b81c1991010ddfbe4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28535,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1192,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:42:07+00:00",
+    "elapsed": 38.122779292054474,
+    "answer": "372e6672d75c722a136aa6c10acbca28370227927cde3acd5d27b372727ea58f"
+  },
+  "source/approved.json": {
+    "job": "S3751",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3751",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe: Use Boleto with Invoices\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/boleto/set-up-invoices\"\nraw_files:\n  - \"stripe-payments-boleto-set-up-invoices-2026-12-29.md\"\n  - \"stripe-payments-boleto-set-up-invoices-2026-11-07.md\"\n  - \"stripe-boleto-invoices-2025.md\"\ntags: [stripe, vouchers, boleto, brazil, brl, invoices, send-invoice, charge-automatically, auto-advance]\n---\n\n## December 29, 2026 · Use Boleto with invoices\n\nStripe’s Boleto invoice guide now explicitly sets `pending_invoice_items_behavior=include` for both collection methods. Even with `charge_automatically`, the customer must pay the voucher for payment to succeed.\n\n- Enable Boleto for your integration. In Subscriptions and emails settings, enable the Stripe-hosted confirmation link. Use `send_invoice` when the customer has no preferred method or required details are missing. The customer re-enters their full name, address and tax ID each period. Set `days_until_due` for the invoice. The voucher expires independently, by default after three days (lines 9–23, 316).\n- For `charge_automatically`, the customer must have chosen Boleto. With their full name, address and tax ID available, attach the Boleto PaymentMethod and make it their default. The example uses a Brazilian address. The invoice has no due date. Stripe emails a payment link (lines 21–23, 73, 150–215, 294–306).\n- With `include`, Stripe adds up to 250 pending items and carries the remainder to the next invoice. Check pending items before creation. With `auto_advance=false`, the draft remains editable until finalized. Sending finalizes it immediately and can make some fields legally unalterable. Stripe sends no sandbox emails (lines 312–318, 364–371, 422–424).\n\nOn 2026-11-07, Stripe described automatic item inclusion, omitted `pending_invoice_items_behavior` from all four invoice requests and showed `auto_advance=true` only in the automatic collection requests. The prose estimated a few hours to finalization (lines 316–322, 335–361, 384–406). On 2026-12-29, all four requests explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. The guide ties the unchanged 250-item limit and carryover to explicit inclusion and estimates about one hour to finalization (lines 312–318, 331–361, 384–408). These examples clarify what to send without establishing a changed API default. The Accounts v2 note also adds Global Payouts alongside Connect to its general availability wording. Other Stripe users remain in public preview and must specify a preview version. The sample header moves from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 79–85, 100, 131, 201 and 2026-12-29 lines 75–81, 96, 127, 197).\n\nEvidence — [[raw/stripe-payments-boleto-set-up-invoices-2026-12-29|Use Boleto with invoices, December 29]] · 2026-12-29, Decide the collection method, lines 15–23. Create and send an invoice, lines 292–306. Create an invoice, lines 310–318, 320–362 and 373–409.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nGuide to Boleto invoice collection, including one-off invoices and invoice periods associated with subscriptions. Both `send_invoice` and `charge_automatically` are documented, but even the latter requires the customer to pay the Boleto voucher; Stripe emails a payment link. The 2026-11-07 capture adds concrete customer-configured Accounts v2 branches alongside Customers v1. See [[stripe]] and [[stripe-vouchers]]. (New raw lines 5-27, 77-218, 296-310; old raw lines 4-34, 80-185, 271-284.)\n\n## Prerequisites and collection choices\n\n- Enable Boleto for the integration, then enable **Send a Stripe-hosted link for customers to confirm their payments when required** in Subscriptions and emails settings. The email setting was also in the 2026-05-07 capture. (New raw lines 9-13; old raw lines 16-20.)\n- Use `send_invoice` when the customer has not chosen a preferred method or full name, address, and tax ID are missing. This flow can offer card or Boleto, and the customer re-enters those details for each invoice/service period; the customer default method is not used. The invoice has a due date. Boleto is generated after details are entered, and its own expiration defaults to three days, so it can fall before or after the invoice due date. (New raw lines 15-27; old raw lines 22-34.)\n- Use `charge_automatically` after the customer has selected Boleto and the required name, Brazilian address, and tax ID are available. Attach a Boleto PaymentMethod and set it as the customer default. Its invoice creation example omits an explicit PaymentMethod because that default already exists; the omission does not remove the setup prerequisite. This branch's invoice has no due date, and the generated Boleto has a selected expiration date, default three days. The customer still must pay the voucher for payment to succeed. (New raw lines 21-27, 77, 154-218, 296-310, 373-406; old raw lines 28-34, 127-185, 271-284.)\n\n## Customer identity and examples\n\nThe older guide discussed Accounts v2 availability but gave Customers v1 Node examples. The November guide adds curl examples for customer-configured Accounts v2 **and retains** Customers v1 examples. Its Accounts v2 note says generally available for Connect users and public preview for other Stripe users; preview participants specify the illustrated `2026-10-28.preview` version. That sample version and account setup do not prove access for a particular merchant. Check for an existing customer record before creating another. (New raw lines 29-33, 73-120; old raw lines 8-14, 80-124.)\n\n- **Accounts v2 branch:** Create or use a customer-configured Account with `configuration.customer`; associate its ID with the business customer record. The Boleto PaymentMethod is still created at the v1 payment-method endpoint, attached using `customer_account`, and set as `configuration.customer.billing.default_payment_method` on the Account. Invoice items and invoices also use `customer_account` in the November examples. (New raw lines 87-111, 126-142, 154-182, 192-211, 324-343, 373-390.)\n- **Customers v1 branch:** Create/use a Customer, attach the Boleto PaymentMethod with `customer`, and set `invoice_settings.default_payment_method`. Invoice items and invoices use `customer`. This path remains in both captures. The PaymentMethod example supplies Boleto tax ID and billing name, email and Brazilian address; the values are illustrative. (New raw lines 113-120, 144-169, 184-219, 345-361, 392-407; old raw lines 96-185, 299-365.)\n- The guide's USD Product/Price illustration explains generic catalog and explicit currency handling; it does not demonstrate a successful Boleto invoice payment or automatically localized pricing. Prices and invoice items need the correct amount/currency for the customer region. (New raw lines 221-278; old raw lines 188-253.)\n\n## Invoice and payment states\n\n- For an emailed invoice, the examples set `collection_method=send_invoice`, allow card and Boleto in `payment_settings.payment_method_types`, and set `days_until_due`. For an automatically collected invoice, examples use `collection_method=charge_automatically` and `auto_advance=true`, relying on the attached default Boleto. The first is an invoice option; the second is not a true auto-debit for this voucher. (New raw lines 314-361, 373-407; old raw lines 289-327, 341-366.)\n- In the guide's `auto_advance=true` example, Stripe automatically finalizes after a few hours, making the invoice ready for payment. A sandbox does not send emails, though the invoice can be checked in Dashboard. With `auto_advance=false`, a draft stays editable until finalized through Dashboard, sending, paying, or the finalize API. It is inaccurate to say manual finalization is the only route. (New raw lines 316-320, 364-371, 409-416; old raw lines 289-295, 329-339, 368-378.)\n- **Sending an invoice finalizes it** and sends it to the customer email. The guide warns that many jurisdictions treat a finalized invoice as a legal document with some unalterable fields. Finalization alone does not guarantee an email, voucher redemption, or payment success; even `charge_automatically` still requires voucher payment. A sent invoice that was already paid does not mention that payment in its email. (New raw lines 296-310, 418-426; old raw lines 271-284, 380-391.)\n\n## Raw Sources\n\n- [[raw/stripe-payments-boleto-set-up-invoices-2026-12-29|December 29, 2026 · Use Boleto with invoices]]\n\n- [[raw/stripe-payments-boleto-set-up-invoices-2026-11-07|Boleto invoice guide, 2026-11-07]] — full guide with Accounts v2 and Customers v1 branches.\n- [[raw/stripe-boleto-invoices-2025|Boleto invoice guide, 2026-05-07]] — retained older guide with Customers v1 Node examples.\n",
+      "quotes": [
+        {
+          "text": "If you automatically charge your customer, they still need to pay the Boleto for the payment to succeed (despite the finalization of the invoice.)",
+          "location": "L306"
+        },
+        {
+          "text": "When you create an invoice with `pending_invoice_items_behavior` set to `include`, Stripe adds up to 250 pending invoice items and adds any remaining items to the next invoice.",
+          "location": "L318"
+        },
+        {
+          "text": "This means that Stripe automatically finalizes the invoice after about 1 hour, which makes the invoice ready for payment.",
+          "location": "L314"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3751-route",
+            "target_path": "wiki/concepts/stripe-vouchers.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-boleto-invoices#December 29, 2026 · Use Boleto with invoices|Use Boleto with invoices]] — Stripe Boleto invoice guide, December 2026 — pending item inclusion, collection choices and voucher payment after finalization",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-boleto-set-up-invoices-2026-12-29.md",
+      "raw_sha256": "fae88e70987b2b21dad98406e4755cb2bffbeafae1d6696b6705c10a48f0cd01",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 306,
+          "text": "If you automatically charge your customer, they still need to pay the Boleto for the payment to succeed (despite the finalization of the invoice.)"
+        },
+        {
+          "line": 318,
+          "text": "When you create an invoice with `pending_invoice_items_behavior` set to `include`, Stripe adds up to 250 pending invoice items and adds any remaining items to the next invoice."
+        },
+        {
+          "line": 314,
+          "text": "This means that Stripe automatically finalizes the invoice after about 1 hour, which makes the invoice ready for payment."
+        }
+      ],
+      "summary": "Stripe’s Boleto invoice guide now explicitly sets `pending_invoice_items_behavior=include` for both collection methods. Even with `charge_automatically`, the customer must pay the voucher for payment to succeed.",
+      "details": "- Enable Boleto for your integration. In Subscriptions and emails settings, enable the Stripe-hosted confirmation link. Use `send_invoice` when the customer has no preferred method or required details are missing. The customer re-enters their full name, address and tax ID each period. Set `days_until_due` for the invoice. The voucher expires independently, by default after three days (lines 9–23, 316).\n- For `charge_automatically`, the customer must have chosen Boleto. With their full name, address and tax ID available, attach the Boleto PaymentMethod and make it their default. The example uses a Brazilian address. The invoice has no due date. Stripe emails a payment link (lines 21–23, 73, 150–215, 294–306).\n- With `include`, Stripe adds up to 250 pending items and carries the remainder to the next invoice. Check pending items before creation. With `auto_advance=false`, the draft remains editable until finalized. Sending finalizes it immediately and can make some fields legally unalterable. Stripe sends no sandbox emails (lines 312–318, 364–371, 422–424).",
+      "change": "On 2026-11-07, Stripe described automatic item inclusion, omitted `pending_invoice_items_behavior` from all four invoice requests and showed `auto_advance=true` only in the automatic collection requests. The prose estimated a few hours to finalization (lines 316–322, 335–361, 384–406). On 2026-12-29, all four requests explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. The guide ties the unchanged 250-item limit and carryover to explicit inclusion and estimates about one hour to finalization (lines 312–318, 331–361, 384–408). These examples clarify what to send without establishing a changed API default. The Accounts v2 note also adds Global Payouts alongside Connect to its general availability wording. Other Stripe users remain in public preview and must specify a preview version. The sample header moves from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 79–85, 100, 131, 201 and 2026-12-29 lines 75–81, 96, 127, 197).",
+      "locator": "2026-12-29, Decide the collection method, lines 15–23. Create and send an invoice, lines 292–306. Create an invoice, lines 310–318, 320–362 and 373–409.",
+      "caption": "Stripe Boleto invoice guide, December 2026 — pending item inclusion, collection choices and voucher payment after finalization",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 guide covers one-off and subscription-period Boleto invoices. Enable Boleto for your integration. In Subscriptions and emails settings, enable the Stripe-hosted confirmation link. Use `send_invoice` to collect missing details from the customer each period. For `charge_automatically`, the customer must have chosen Boleto, their full name, address and tax ID must be available, and the Boleto PaymentMethod must be attached and set as their default. The customer still has to pay the voucher after invoice finalization (lines 9–23, 27, 73, 150–215, 294–306).",
+        "On 2026-11-07, Stripe described automatic item inclusion and estimated a few hours for automatic finalization. Only the `charge_automatically` requests explicitly set `auto_advance=true` (lines 316–322, 335–361, 384–406). On 2026-12-29, both collection methods for Accounts v2 and Customers v1 explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. Use `include` to add up to 250 pending items, with any remainder going to the next invoice. Allow about one hour for automatic finalization in this example. The revision establishes neither a new API default nor a guaranteed delay (lines 312–318, 331–361, 384–408). The Accounts v2 note now lists Global Payouts alongside Connect as generally available. Other users remain in public preview and must specify a preview version. The illustrated header changed from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 81, 100, 131, 201 and 2026-12-29 lines 77, 96, 127, 197)."
+      ]
+    },
+    "review": {
+      "job_id": "S3751",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes explicit pending item inclusion, the unchanged 250-item limit, revised finalization estimates and Accounts v2 preview qualifications. It avoids inferring changed API defaults or guaranteed timing. The collection prerequisites, customer voucher payment obligation and sandbox limitation are preserved. All three quotes match their stated lines. The reciprocal route identifies the correct dated chapter and existing concept. No material issues arose from the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3751-route"
+      ]
+    },
+    "review_sha256": "dae8c0a8e428c1c6b90bc0cdf58de5319dc25dbdf2fc6a69136d573d5e5353c9",
+    "worker_sha256": "372e6672d75c722a136aa6c10acbca28370227927cde3acd5d27b372727ea58f",
+    "baseline": "1cf558bfe1c3951dfc6b24e60dce8daed7af675bc2b2bbcc315ae424388ce561"
+  }
+}

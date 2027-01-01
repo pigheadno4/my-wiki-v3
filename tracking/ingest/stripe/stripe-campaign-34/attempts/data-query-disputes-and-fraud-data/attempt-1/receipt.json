@@ -1,0 +1,77 @@
+{
+  "job_id": "data-query-disputes-and-fraud-data",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/query-disputes-and-fraud-data",
+  "raw_path": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md",
+  "raw_sha256": "1aa669f4ec2cf6e3a92ef69ffedc4d5fa5181844094310ac544d1aeb656ed38e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 395
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Each row represents a [Dispute](https://docs.stripe.com/api.md#dispute_object) object",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:9"
+    },
+    {
+      "text": "If [your plan](https://docs.stripe.com/radar/how-radar-works.md#compare-plans) supports this feature",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:43"
+    },
+    {
+      "text": "count_if(c.paid) * 1.0 / count_if(c.paid),",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:77"
+    },
+    {
+      "text": "we assume this is a US business where domestic and cross-border payments are counted",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:149"
+    },
+    {
+      "text": "-- Note different limits for Australia and 3DS regulations are not reflected here",
+      "location": "raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md:380"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "3DS Sigma source at line 471, monitoring concept at line 779, Sigma and Dashboard data analysis at lines 4981–4990",
+      "finding": "Indexes Sigma setup, authentication query and program references, without these dispute/Radar joins and estimate fixtures."
+    },
+    {
+      "path": "wiki/sources/source-stripe-data-how-sigma-works.md",
+      "scope": "November guide, lines 12–28",
+      "finding": "General interactive Sigma and Dashboard reporting scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-3ds-sigma-query.md",
+      "scope": "Key Table and definitions, lines 15–40",
+      "finding": "Owns general authentication-attempt grain and final-attempt deduplication, not this cross-table Radar query."
+    },
+    {
+      "path": "wiki/concepts/stripe-dispute-monitoring-programs.md",
+      "scope": "Overview through VAMP example, lines 8–33",
+      "finding": "Program scope and documented rules, including that daily estimates can differ from compliance reports."
+    }
+  ],
+  "findings": [
+    "The source describes Sigma/Data Pipeline joins for disputes, charges, rule decisions, authentication attempts and rule attributes, with plan-qualified Radar rule availability.",
+    "The supplied monitoring and platform examples are illustrations with evident calculation defects. The destination-charge dispute-rate branch divides paid count by itself; the monitoring windows use an unpartitioned lag that can cross networks or skip calendar months."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The capture provides retrieval-worthy dataset relationships and identifies relevant sample logic, which needs explicit limits to prevent use of plausible-looking SQL as a validated dispute-rate or compliance calculation.",
+  "proposed_routing": "Add a dated source in wiki/stripe-index.md#Sigma and Dashboard data analysis; link wiki/concepts/stripe-dispute-monitoring-programs.md#Overview and wiki/sources/source-stripe-3ds-sigma-query.md#Key Table: `authentication_report_attempts` for their separate authoritative scopes.",
+  "uncertainties": [
+    "No executed queries, current network thresholds, validated rates or supplied export data. The US/FX/period assumptions, nonpartitioned lag, payment-led joins and missing months constrain the monitoring sample.",
+    "The first sample sorts a formatted date without a within-day tie breaker, and its displayed rows repeat IDs with different check values. It is not a verified latest-five result or a uniqueness check."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/query-disputes-and-fraud-data The November 7 Sigma/Data Pipeline guide says `disputes` is one row per Dispute, with submitted evidence where available. The example joins `disputes.charge_id` to `charges.id`, filtering lost and fraudulent disputes for ZIP/CVC checks. Its sort is a formatted day, and repeated fixture IDs with different checks do not prove real results or ordering (raw lines 5-39). Where a Radar plan supports it, find custom rule IDs/predicates/actions in `radar_rules`, then use `rule_decisions` for affected activity, including 3DS rules for PaymentIntents and SetupIntents; built-in rules have fixed IDs. The separate 3DS SQL joins rule decisions to attempt rows, and the rule-attribute SQL joins `radar_rule_attributes.transaction_id` to `disputes.charge_id`. The platform example is for destination charges, but its nonzero-disputes branch divides the paid count by itself rather than counting disputes (raw lines 41-141). The Sigma monitoring sample is an estimate for a US business, with volumes versus counts, latest FX conversion, capture dates for payments and separate creation dates for early warnings and disputes. It distinguishes event classes, 3DS and prevented disputes, and cautions on recent data lag. Its supposed prior-month `lag` is ordered but not partitioned by network and can cross networks; missing months also prevent assuming a preceding row is the previous calendar month. Australia and 3DS differences are not represented by the sample. These queries do not verify network compliance or a merchant’s actual rate (raw lines 145-216, raw lines 217-335, raw lines 336-394).",
+    "Q2": "https://docs.stripe.com/data/query-disputes-and-fraud-data Use source_required. Add a dedicated route under wiki/stripe-index.md#Sigma and Dashboard data analysis. The existing Sigma overview, 3DS authentication attempt source and wiki/concepts/stripe-dispute-monitoring-programs.md#Overview cover complementary surfaces. The primary adds dataset joins, scope and methodology locators; label SQL and results as illustrative, preserving plan qualification, per-row and attempt grain, independent time windows, FX and sample logic defects. Do not present the platform query’s paid/paid expression or the monitoring sample’s unpartitioned prior-row calculation as validated rates (raw lines 9-43, raw lines 63-118, raw lines 120-149, raw lines 336-394)."
+  }
+}

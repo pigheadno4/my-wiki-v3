@@ -1,0 +1,39 @@
+--- raw/stripe-connect-platform-pricing-tools-2026-11-07.md
++++ raw/stripe-connect-platform-pricing-tools-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Set platform processing fees for your connected accounts from your Stripe Dashboard.
+ 
+-If your platform is [responsible for paying Stripe fees](https://docs.stripe.com/connect/platform-pricing-tools.md#fee-payer-reference), you can use the [platform pricing tool](https://dashboard.stripe.com/settings/connect/platform_pricing) to set pricing logic for the *application fees* (A fee that Connect platforms collect from connected accounts for each payment or payout) you charge your connected accounts. You can charge application fees for different purposes, depending on your platform’s configuration and business model. For example:
++If your platform is [responsible for paying Stripe fees](https://docs.stripe.com/connect/platform-pricing-tools.md#fee-payer-reference), you can use the [platform pricing tool](https://dashboard.stripe.com/settings/connect/platform_pricing) (in the Dashboard, go to **Settings** > **Connect** > **Platform pricing**) to set pricing logic for the *application fees* (A fee that Connect platforms collect from connected accounts for each payment or payout) you charge your connected accounts. You can charge application fees for different purposes, depending on your platform’s configuration and business model. For example:
+ 
+ - SaaS Platforms typically use application fees to charge payment processing costs or markups to their connected accounts.
+ - Marketplaces or other platforms might use application fees to charge a commission when paying out funds to their connected accounts.
+@@ -41,10 +41,14 @@
+   - You can use platform pricing tools to calculate application fees for all accounts where the `controller.fees.payer` on the account is the Connect platform (`application`).
+   - If a connected account uses destination charges, the platform is the fee payer even if you set `controller.fees.payer=account`.
+ 
+-- Standard, Custom, or Express type configuration:
+-  - Configured pricing applies to destination charges.
+-  - Configured pricing doesn’t apply to direct charges on Standard accounts.
+-  - If the platform is on *IC+ pricing* (A pricing plan where businesses pay the variable network cost for each transaction plus the Stripe fee rather than a flat rate for all transactions. This pricing model provides more visibility into payments costs), configured pricing applies to direct card charges on Custom and Express accounts. It doesn’t apply to other payment methods, and it doesn’t apply if the platform isn’t on IC+ pricing.
++#### Standard, Custom, and Express account types
++
++For Standard, Custom, and Express connected accounts, the platform pricing tool applies your pricing scheme to destination charges that meet the above [eligibility requirements](https://docs.stripe.com/connect/platform-pricing-tools.md#requirements).
++
++For direct charges, eligibility depends on the connected account type:
++
++- **Standard accounts**: Pricing schemes don’t apply to direct charges.
++- **Custom and Express accounts**: Pricing schemes apply to direct card payments only if your platform pays the Stripe fees for the payment and uses *IC+ pricing* (A pricing plan where businesses pay the variable network cost for each transaction plus the Stripe fee rather than a flat rate for all transactions. This pricing model provides more visibility into payments costs). Pricing schemes don’t apply to direct payments made with non-card payment methods.
+ 
+ ## Eligibility for Instant Payouts
+ 
+@@ -54,7 +58,7 @@
+ - Your pricing scheme is enabled.
+ - Your connected accounts are eligible for Instant Payouts.
+   - When Stripe is liable for connected account losses, [Stripe determines connected account eligibility](https://docs.stripe.com/payouts/instant-payouts.md#eligibility-and-daily-volume-limits) and volume limits. You must set up separate pricing rules for each Instant Payout currency for these connected accounts.
+-  - When your platform is liable for connected account losses, [your platform manages eligibility](https://docs.stripe.com/connect/instant-payouts.md#manage-risk-and-eligibility) for connected accounts. These connected accounts must be in the same country as the platform, so different currencies don’t apply.
++  - When your platform is liable for connected account losses, [your platform manages eligibility](https://docs.stripe.com/connect/instant-payouts.md#manage-risk-and-eligibility) for connected accounts. These connected accounts can be in [other supported countries](https://docs.stripe.com/connect/instant-payouts.md#eligible-connected-accounts) and receive Instant Payouts in their local currency, so you must set up separate pricing rules for each Instant Payout currency they use.
+   - A connected account must have an external account that [supports Instant Payouts](https://docs.stripe.com/payouts/instant-payouts-banks.md).
+ 
+ Connected accounts can’t pay out more than their available balance. Instant Payout fees reflect in the [Payout](https://docs.stripe.com/api/payouts/object.md#payout_object-application_fee) object to help with reporting and reconciliation. See [Transactions](https://dashboard.stripe.com/connect/application_fees) in the Dashboard to view your collected fees. If an Instant Payout fails, we automatically refund the application fee.

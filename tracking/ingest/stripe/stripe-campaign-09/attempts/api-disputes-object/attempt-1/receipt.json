@@ -1,0 +1,99 @@
+{
+  "job_id": "api-disputes-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/disputes/object",
+  "raw_path": "raw/stripe-api-disputes-object-2026-11-07.md",
+  "raw_sha256": "a5adef401d164d7d1c5fcd6431463fd908b170d2542189ae197c7a5e94d4c7b0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 88
+    },
+    {
+      "start": 89,
+      "end": 167
+    }
+  ],
+  "quotes": [
+    {
+      "text": "List of zero, one, or two balance transactions that show funds withdrawn and reinstated to your Stripe account as a result of this dispute.",
+      "location": "raw/stripe-api-disputes-object-2026-11-07.md:74"
+    },
+    {
+      "text": "Updating any field in the hash submits all fields in the hash for review.",
+      "location": "raw/stripe-api-disputes-object-2026-11-07.md:98"
+    },
+    {
+      "text": "You’ll let Smart Disputes submit the dispute response if it detects Stripe evidence, and won’t use the manual packet.",
+      "location": "raw/stripe-api-disputes-object-2026-11-07.md:116"
+    },
+    {
+      "text": "After the payment has been fully refunded, no further funds are withdrawn from your Stripe account as a result of this dispute.",
+      "location": "raw/stripe-api-disputes-object-2026-11-07.md:119"
+    },
+    {
+      "text": "A dispute that was prevented from becoming a formal chargeback.",
+      "location": "raw/stripe-api-disputes-object-2026-11-07.md:152"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12 and 42–50",
+      "finding": "Links Stripe’s provider catalog and the generic Disputes & Chargebacks concept."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 490–526",
+      "finding": "Routes to Disputes API, responding, withdrawal, Visa CE/compliance and Smart Disputes sources at lines 496–513."
+    },
+    {
+      "path": "wiki/concepts/disputes.md",
+      "scope": "Lines 110–141, 143–178 and 277–310",
+      "finding": "Has API response fields, inquiry and basic outcomes, open disputes and refund guidance, and separate Smart Disputes and network eligibility context. No comparable object-level appeal/prevention state route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "Lines 1–47 (complete)",
+      "finding": "Covers retrieval/update/listing, evidence inputs and nullable PaymentIntent, but the illustrative object is not a complete schema."
+    },
+    {
+      "path": "wiki/sources/source-stripe-smart-disputes-setup.md",
+      "scope": "Lines 14–60",
+      "finding": "Preview guide distinguishes packet status and describes prefer_manual and prefer_smart_disputes; its packet-merging and availability framing is richer than the object enum text."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-responding.md",
+      "scope": "Lines 12–86",
+      "finding": "Responding source explains inquiry, evidence and won/lost outcomes, retaining the difference between under-review prose and exact object enum."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-withdrawals.md",
+      "scope": "Lines 12–50",
+      "finding": "Withdrawal guide's refund block is scoped to a financial chargeback while pending issuer decision."
+    },
+    {
+      "path": "raw/stripe-api-disputes-update-2026-11-07.md",
+      "scope": "Lines 1–115 (complete in 1–65 and 66–115)",
+      "finding": "Sibling endpoint repeats the method choices and evidence hash rule but additionally documents submit=false staging and true/default bank submission at lines 89–111; object description is not the full write contract."
+    }
+  ],
+  "findings": [
+    "The Dispute object gives disputed amount (may differ from charge), zero to two balance movements, an expandable charge ID, optional-in-value expandable PaymentIntent ID, and a live/test flag.",
+    "The current status enum identifies inquiry, ordinary response/review, appeal response/review, prevention before formal chargeback, and merchant/customer outcomes. It does not specify the full transition graph or how to bring an appeal.",
+    "Eligibility enums identify three enhanced evidence categories. Evidence updates encompass the whole hash for review, while the sibling update spec documents separate control of final bank submission.",
+    "The nullable intended_submission_method field lists manual-only, two preferences, and Smart-Disputes-only when Stripe evidence is detected. The refundable indicator is conditional and identifies a full-refund limit on subsequent dispute withdrawals."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing API guide demonstrates an incomplete response and the lifecycle route focuses on inquiry and basic outcomes. The object reference directly defines appeal/prevention and review states, a machine-readable capped balance-transaction list, and the conditional refundable flag. Without it an integration could route an appeal or prevented case as an ordinary pending or lost chargeback, or apply the financial-chargeback refund block to every object.",
+  "proposed_routing": "Add the pinned dated object schema to wiki/sources/source-stripe-disputes-api.md or link an object-specific companion entry from it. Route object status and refund interpretation from the Stripe Disputes API and Stripe Implementation sections of wiki/concepts/disputes.md. Cross-link Smart Disputes Setup and retain withdrawal guidance for its financial-chargeback context.",
+  "uncertainties": [
+    "The object page does not specify an API version header, API errors, all legal state transitions, appeal authority/creation steps, complete nested schemas, or account-level enablement.",
+    "The generic object flag does not establish when a payment qualifies for a refund; preserve the financial-chargeback withdrawal guide’s separate scope.",
+    "The object describes detected Stripe evidence in method selection, while the preview setup guide discusses available packets, merchant evidence merging, and fallback. Do not infer version equivalence or enrollment from a method value."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/disputes/object defines the Dispute response object. The amount can differ from the Charge, balance_transactions has zero, one or two withdrawal/reinstatement entries, the Charge is expandable, and PaymentIntent is nullable and expandable (raw lines 70-80, raw lines 127-131). Enhanced eligibility names Mastercard compliance, Visa CE 3.0 and Visa compliance (raw lines 85-96). Updating one evidence field submits the hash for review (raw lines 97-101); the separate update endpoint documents the distinction between staging and submitting to a bank. The nullable intended_submission_method lists manual, prefer_manual, prefer_smart_disputes and smart_disputes: the manual-only and Stripe-evidence-triggered Smart-only choices differ from the two fallback preferences (raw lines 103-116). If is_charge_refundable is true, refunding is still possible, and once fully refunded the account sees no further withdrawals as a result of this dispute (raw lines 118-122). Current status distinguishes inquiry warnings, formal response/review, appeal response/review, prevention before a formal chargeback, and customer/merchant outcomes (raw lines 136-167). The example is a test-mode inquiry with a null PaymentIntent (raw lines 47-59); this object page supplies no version header, operation errors, eligibility decision rules or full transition sequence. Use the Stripe Disputes API guide and the Disputes & Chargebacks concept for procedure and lifecycle context.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/disputes/object. The Stripe catalog routes to wiki/sources/source-stripe-disputes-api.md and the root to wiki/concepts/disputes.md. Those pages cover the API workflow and major lifecycle outcomes, leaving a gap for concrete decisions such as distinguishing appeal_needs_response, appeal_under_review and prevented from ordinary response/review and lost (raw lines 136-167), and reading the conditional refund and balance effects (raw lines 73-74, raw lines 118-119). Summarize the object schema under the existing Stripe Disputes API guide and link from the concept; keep field detail and the category/field hyperlinks in the raw (raw lines 73-74, raw lines 97-101, raw lines 130-134). Preserve nullable PaymentIntent, the distinction between evidence hash review and bank submission, the separate preview Smart Disputes packet context, and the refund flag's conditional scope (raw lines 97-128). The schema and test example do not establish account eligibility, permitted transition sequences, any issuer outcome or a submitted live case (raw lines 47-59, raw lines 136-167)."
+  }
+}

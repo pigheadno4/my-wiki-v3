@@ -1,0 +1,72 @@
+{
+  "job_id": "billing-revenue-recovery-smart-retries-signal",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/revenue-recovery/smart-retries-signal",
+  "raw_path": "raw/stripe-billing-revenue-recovery-smart-retries-signal-2026-11-07.md",
+  "raw_sha256": "3656dd721d61fce0efde8de80ff6709db573687dda62776fb14089d70d7bb743",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 47
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Smart Retries Signal is in private preview and subject to change.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-signal-2026-11-07.md:9"
+    },
+    {
+      "text": "Remove enrolled payments from your normal retry schedule.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-signal-2026-11-07.md:33"
+    },
+    {
+      "text": "Stripe sends a webhook event to your configured endpoint.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-signal-2026-11-07.md:39"
+    },
+    {
+      "text": "Stripe detects the payment outcome and determines whether it needs further evaluation.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-signal-2026-11-07.md:46"
+    },
+    {
+      "text": "Update the `PaymentRetryEvaluation` to reference the `PaymentIntent` that you retried.",
+      "location": "raw/stripe-billing-revenue-recovery-smart-retries-signal-2026-11-07.md:47"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 577-583, 1748-1756",
+      "finding": "Off-Session Payments and public thin events."
+    },
+    {
+      "path": "wiki/sources/source-stripe-off-session-payments-api.md",
+      "scope": "lines 24-34",
+      "finding": "Different Stripe-managed retry strategy."
+    },
+    {
+      "path": "wiki/concepts/stripe-thin-events.md",
+      "scope": "lines 8-24",
+      "finding": "General v2 event payload and retrieval, without signal-specific lifecycle."
+    }
+  ],
+  "findings": [
+    "Private preview for merchant-managed recurring card retries using Payment Intents. Merchant removes enrolled payments from normal schedule and configures HTTPS v2 thin events.",
+    "Create PaymentRetryEvaluation after failure, act promptly on a likely-success notification, and retain responsibility for retry execution.",
+    "Same PaymentIntent retries let Stripe detect outcome; a different Intent requires updating the evaluation to reference it."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Distinct merchant/Stripe ownership, thin notification prerequisite and different-Intent update path are absent from existing Stripe-managed retry and Core Events routes.",
+  "proposed_routing": "Add Billing Smart Retries Signal under Revenue Recovery beside but separately scoped from automatic retries. Link v2 thin events.",
+  "uncertainties": [
+    "Requesting access does not establish entitlement or notification delivery. The guide gives no event-type string, endpoint method, schema, retry timing guarantee or success."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/revenue-recovery/smart-retries-signal describes a private-preview notification workflow for recurring card payments whose retry logic the merchant owns. The merchant needs the Payment Intents API, an HTTPS endpoint for v2 thin events and removal of enrolled payments from its ordinary retry schedule (raw lines 7-11 and raw lines 27-33). After failure, create a PaymentRetryEvaluation. Stripe evaluates likely retry success and sends a webhook if it determines the retry is likely to work; the merchant retries immediately after receiving the signal. For the same PaymentIntent, Stripe detects the outcome and decides if further evaluation is needed. For a different Intent, the merchant updates the evaluation's reference (raw lines 35-47). Notification is a prediction with no demonstrated delivery, retry success, specific event type or API schema in this guide.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/revenue-recovery/smart-retries-signal. Existing Off-Session Payments retries and v2 thin events are separate routes, leaving the specific evaluation and merchant-managed retry flow unindexed. Add a Revenue Recovery Signal entry beside Billing automatic retries and link public thin event concepts (raw lines 9-11 and raw lines 27-47). The access form and linked API references are navigation, with no proof of preview entitlement (raw lines 13-24 and raw lines 29-33). Preserve Signal versus Stripe-managed execution, enrolled-payment exclusion, and same versus different PaymentIntent follow-up (raw lines 27-47)."
+  }
+}

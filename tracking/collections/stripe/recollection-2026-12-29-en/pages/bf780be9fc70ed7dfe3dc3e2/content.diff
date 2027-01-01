@@ -1,0 +1,194 @@
+--- raw/stripe-payments-au-becs-debit-2026-11-07.md
++++ raw/stripe-payments-au-becs-debit-2026-12-29.md
+@@ -4,12 +4,12 @@
+ 
+ If your business is in Australia, you can accept Australia BECS Direct Debit payments from customers with an Australian bank account.
+ 
+-To debit an account, you must collect the account holder’s name, Bank-State-Branch (BSB) number, and account number, and the customer’s acceptance of a Direct Debit Request (DDR) and its Service Agreement. Checkout and the Payment Element collect these details and the mandate acceptance for you.
++To debit an account, you must collect the account holder’s name, Bank-State-Branch (BSB) number, and account number. The customer must accept a Direct Debit Request (DDR) and its Service Agreement. Checkout and the Payment Element collect these details and the mandate acceptance for you.
+ 
+ Australia BECS Direct Debit is a [reusable](https://docs.stripe.com/payments/payment-methods.md#usage), [delayed notification](https://docs.stripe.com/payments/payment-methods.md#payment-notification) payment method. It takes up to 2 business days to receive the final success or failure notification after initiating a debit.
+ Payment method family: Bank debits
+-Usability: Reusable
+-Access type: Approval required
++Single-use or reusable: Reusable
++Payment method activation: Approval required
+ Payment confirmation timing: Delayed
+ Settlement timing: Up to 2 business days (T+2)
+ Pricing: https://stripe.com/au/pricing/local-payment-methods#australia-becs-direct-debit
+@@ -17,8 +17,11 @@
+ 
+ ### Account eligibility
+ Business location: AU
+-Account type: ✓ Merchant, ✓ Platform or marketplace (Connect)
+ Business model: ✓ B2B, ✓ B2C
++Stripe’s [Prohibited and restricted businesses](https://stripe.com/restricted-businesses) list applies to Australia BECS Direct Debit.
++
++Your account might be reviewed after activation to confirm eligibility. While Australia BECS Direct Debit doesn’t enforce any additional website requirements, make sure that you provide a website that meets the [Stripe account activation requirements](https://support.stripe.com/questions/business-website-for-account-activation-faq). You can contact [Stripe support](https://support.stripe.com/) to appeal any Australia BECS Direct Debit capability restrictions.
++
+ ### Verification requirements 
+ 
+ Australia BECS Direct Debit requires additional [identity verification](https://support.stripe.com/questions/common-questions-about-stripe-identity#how-verification-works). Stripe prompts you to complete these steps after you request access in [Payment methods settings](https://dashboard.stripe.com/settings/payment_methods). If you need help, [contact support](https://support.stripe.com/contact).
+@@ -34,7 +37,7 @@
+ ### Payment support
+ Customer location: AU
+ Presentment currency: AUD
+-Geographic coverage: ✓ Domestic, ✗ Crossborder
++Cross-border payments: Not supported
+ Transaction limits: Scheme minimum: 0.50 AUD
+ 
+ Scheme maximum: 99,000,000 AUD; account limits also apply
+@@ -55,66 +58,70 @@
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✗ Manual capture
+   ✗ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
++  ✓ Full refunds
+   ✓ Partial refunds
+-  ✓ Full refunds
+   Submission window: 90 days
+-  Processing time: 5 business days
++  Processing time: Typically 5 business days
+ 
+ Disputes:
++  ✓ Full disputes
+   ✗ Partial disputes
+-  ✓ Full disputes
+ ### Refunds 
+ 
+-Submit Australia BECS Direct Debit refunds within 90 days of the original payment. Refunds typically take 5 business days to process. You can issue full or partial refunds using the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md). If you accidentally debit a customer, contact them immediately to avoid a payment dispute.
++Refunds for Australia BECS Direct Debit must be submitted within 90 days of the original payment. Refunds typically take 5 business days to process. If you accidentally debit your customer, contact them immediately to help avoid a payment dispute.
++
++You can’t cancel an Australia BECS Direct Debit refund. If the charge fails, Stripe cancels the pending refund because the customer’s bank account was never debited.
+ 
+ #### Refund process 
+ 
+-If you create a full or partial refund while the payment is still processing, the refund begins only after the [Charge](https://docs.stripe.com/api/charges/object.md) status changes to `succeeded`. If the `Charge` status changes to `failed`, Stripe cancels the pending refund because the customer’s bank account was never debited.
++You initiate a full or partial refund through Stripe using the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md). Stripe sends it as a separate credit to the customer’s bank account, not as a reversal.
++
++The credit isn’t explicitly labeled as a refund on the customer’s bank statement. Instead, it references the original payment’s statement descriptor. Notify your customer when you issue a refund so they can identify the credit. Follow the [duplicate-credit guidelines](https://docs.stripe.com/payments/au-becs-debit.md#avoid-duplicate-credits) before issuing a refund for a payment that the customer might also dispute with their bank.
+ 
+ #### Tracking refunds 
+ 
+ To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
+ 
+-Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
+-
+-#### Bank statement appearance 
+-
+-Australia BECS Direct Debit refunds are always processed as a separate credit to the customer’s bank account. Unlike card payments, they’re never issued as a reversal. The refund won’t be explicitly labeled as a refund on the customer’s bank statement. Instead, it appears as a credit referencing the original payment’s statement descriptor. Notify your customer when you issue a refund so they can identify the incoming credit.
++Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed`. If the customer was debited, Stripe returns the refund amount to your Stripe balance and you must refund the customer using another method.
+ 
+ #### Avoid duplicate credits 
+ 
+-Longer settlement times and extended dispute windows can lead a customer to contact both you and their bank about the same payment. If you issue a refund while the bank also initiates a dispute, the customer might receive two credits for the same transaction.
+-
+-To reduce this risk:
++To reduce the risk of a double credit:
+ 
+ - Confirm with your customer that you’re processing the refund so they don’t independently file a dispute with their bank.
+-- Explain the expected 5-business-day processing time so they don’t assume the refund failed.
+-- Wait until the original payment succeeds before issuing the refund, instead of refunding the customer directly outside Stripe.
+-
+-> Issuing a refund doesn’t prevent the customer’s bank from processing a dispute. A customer can still file a dispute with their bank after receiving a refund, resulting in a double credit against you.
++- Tell your customer the expected five-business-day processing time.
++- Issue the refund through Stripe only after the original payment has fully settled.
++
++> Issuing a refund doesn’t prevent a dispute from being processed. A customer can still file a dispute with their bank after receiving a refund, resulting in a double credit against you.
+ 
+ ### Disputes 
+ 
+ #### Dispute process 
+ 
+-For up to 7 years, a customer can dispute an Australia BECS Direct Debit payment through their bank on a “no questions asked” basis. The bank honors disputes within this period. When a dispute is created, Stripe deducts the disputed amount and the applicable dispute fee from your Stripe balance.
++For up to 7 years, a customer can dispute an Australia BECS Direct Debit payment through their bank on a “no questions asked” basis. The bank honors disputes within this period.
++
++Stripe doesn’t publish a fixed timeframe between a customer contacting their bank and Stripe receiving or creating the dispute. When we create a dispute, we send a [charge.dispute.created](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) event and deduct the disputed amount and applicable fee from your Stripe balance.
+ 
+ #### Dispute notifications 
+ 
+-Stripe sends both [`charge.dispute.created`](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) and [`charge.dispute.closed`](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.closed) webhook events. You can also review the dispute in the [Dashboard](https://dashboard.stripe.com/disputes). [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) before acting on events.
++Stripe sends both [charge.dispute.created](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) and [charge.dispute.closed](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.closed) webhook events. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) before acting on events.
++
++To review a dispute, open the disputed payment in the [Dashboard](https://dashboard.stripe.com/disputes) and view **Dispute details**. The reported reason is also available in the `Dispute` object’s [reason](https://docs.stripe.com/api/disputes/object.md#dispute_object-reason) property, including in the object sent with the `charge.dispute.created` event. This property identifies the reported reason category, not necessarily a detailed explanation from the customer.
+ 
+ #### Responding to disputes 
+ 
+-Contact your customer directly to resolve the dispute. Australia BECS Direct Debit disputes have no inquiry phase, and you can’t submit evidence or counter the dispute through the Dashboard or [Disputes API](https://docs.stripe.com/api/disputes.md).
++You can’t submit evidence or counter an Australia BECS Direct Debit dispute through the Dashboard or [Disputes API](https://docs.stripe.com/api/disputes.md). There isn’t a merchant appeal stage for these payment disputes. Contact your customer directly if you want to resolve the situation.
++
++Australia BECS Direct Debit disputes have no inquiry phase. There is no merchant evidence-response deadline because there is no merchant evidence-submission stage for disputes visible to you.
+ 
+ #### Dispute outcomes 
+ 
+@@ -162,21 +169,23 @@
+   ✗ Payment Method Messaging Element
+   ✓ In-app payments
+ 
+-Products:
+-  ✗ Managed Payments
+-  ✓ Billing
+-  ✓ Invoicing
+-  ✓ Customer Portal
+-  ✓ Radar
+-  ✗ Terminal
+-  ✓ Connect
+-
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✓ Payment Intents with setup_future_usage
+   ✓ Setup Intents
+-  ✗ Off-session payments
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✓ Subscriptions
++  ✓ Invoicing
++  ✓ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✓ Connect
+ ### Integration guides 
+ 
+ Follow the guide for your integration:
+@@ -207,7 +216,7 @@
+ 
+ The Australia BECS Direct Debit scheme recommends notifying customers when a mandate is established and each time you debit their account. Stripe automatically sends these emails by default.
+ 
+-To send your own notifications:
++To send custom notifications:
+ 
+ 1. Turn off Stripe emails in your [Dashboard email settings](https://dashboard.stripe.com/account/emails).
+ 2. Include a link to the mandate in the mandate notification.
+@@ -250,7 +259,15 @@
+ 
+ The customer sees that the payment is submitted or processing, not that it has succeeded. Stripe reports the final success or failure asynchronously within 2 business days.
+ 
+-### Statement descriptors 
++### Authorization and payment confirmation 
++
++In the standard flow on desktop and mobile browsers, customers enter their bank details and accept the Direct Debit Request (DDR) and its Service Agreement on your page with the Payment Element or on Stripe’s page with hosted Checkout. Neither flow requires a redirect to a bank’s website or app.
++
++After submission, show the payment as processing. Use [webhooks](https://docs.stripe.com/payments/payment-intents/verifying-status.md#webhooks) to update the customer when Stripe [later reports](https://docs.stripe.com/payments/au-becs-debit.md#timing) success or failure.
++
++By default, Stripe sends [emails](https://docs.stripe.com/payments/au-becs-debit.md#debit-notification-emails) when the mandate is established and before each debit. These emails aren’t payment-success receipts.
++
++### Transaction identifiers 
+ 
+ Each Australia BECS Direct Debit payment shows the business name and a transaction-specific lodgement reference on the customer’s bank statement. The business name comes from your account’s [statement descriptor](https://docs.stripe.com/get-started/account/statement-descriptors.md). The lodgement reference uses the first 9 alphanumeric characters of the payment’s descriptor followed by a unique suffix.
+ 

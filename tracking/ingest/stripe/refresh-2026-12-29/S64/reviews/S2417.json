@@ -1,0 +1,820 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "ee24e5e5f2032ee7d4d6433548bdf3b818938830fdc2e6750a9068f81a0e1093",
+    "decision_checks": {
+      "baseline": "cc97e1e8858089494633d4afe939438edc36ee797082757d785fcc5a1e494f56",
+      "candidate": "81124587738739860323f66ad8d5630302f1231d3ef55f1bc07a7890dbf58458",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Adds RTP and FedNow as US bank transfer network types for cash balance transactions"
+        ],
+        [
+          "rtp-fednow-support-us-bank-transfer-network-types",
+          "rtp fednow support us bank transfer network types"
+        ]
+      ],
+      "previous_locations": {
+        "network": [
+          [
+            65,
+            "## Sender Information API"
+          ],
+          [
+            69,
+            "## Sender Information API"
+          ]
+        ],
+        "sender_name": [
+          [
+            65,
+            "## Sender Information API"
+          ],
+          [
+            66,
+            "## Sender Information API"
+          ],
+          [
+            67,
+            "## Sender Information API"
+          ],
+          [
+            68,
+            "## Sender Information API"
+          ],
+          [
+            69,
+            "## Sender Information API"
+          ]
+        ]
+      },
+      "locations": {
+        "network": [
+          [
+            65,
+            "## Sender Information API"
+          ],
+          [
+            69,
+            "## Sender Information API"
+          ]
+        ],
+        "sender_name": [
+          [
+            65,
+            "## Sender Information API"
+          ],
+          [
+            66,
+            "## Sender Information API"
+          ],
+          [
+            67,
+            "## Sender Information API"
+          ],
+          [
+            68,
+            "## Sender Information API"
+          ],
+          [
+            69,
+            "## Sender Information API"
+          ]
+        ],
+        "fednow": [
+          [
+            69,
+            "## Sender Information API"
+          ],
+          [
+            193,
+            "## December 2026 documentation"
+          ]
+        ],
+        "adds rtp and fednow as us bank transfer network types for cash balance transactions": [
+          [
+            193,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2417": {
+          "operation": "Adds RTP and FedNow as US bank transfer network types for cash balance transactions",
+          "actor_conditions_exceptions_outcome": "The October 28, 2026 Stripe release `2026-10-28.endive` lets integrations reading Cash Balance Transactions identify `rtp` and `fednow` in `funded.bank_transfer.us_bank_transfer.network` when the upstream banking partner classifies the US transfer accordingly. Developers whose integrations cannot handle unknown enum values should update their parsers to accept both additions. The field reports the network used and does not establish eligibility to initiate transfers on either network. Existing transactions are unaffected (lines 7–15, 19–23).",
+          "limitation_or_failure": "For Stripe API `2026-10-28.endive`, released October 28, 2026, the upstream banking partner must classify a US transfer as RTP or FedNow for the corresponding `rtp` or `fednow` value to appear on the Cash Balance Transaction. Existing transactions are unaffected. Integrations reading `funded.bank_transfer.us_bank_transfer.network` should retain support for `ach`, `domestic_wire_us` and `swift` and update parsers that reject unknown values to accept both additions. The response field is an open enum, so the five documented values should not be treated as permanently exhaustive (lines 9–15, 19–23).",
+          "review": "Topic change. Line 69 of wiki/concepts/stripe-bank-transfers.md lists only `ach` and `domestic_wire_us` for the US network field. The December 29, 2026 capture, lines 9–15 and 23, identifies `swift` as another previously documented value and adds `rtp` and `fednow` in `2026-10-28.endive`. Qualify the row as an open response enum whose new values appear only when the upstream banking partner classifies the transfer accordingly. Existing transactions are unaffected. The source and both standalone answers are independently grounded and preserve the parser update condition, response scope and release qualifications without implying live availability. The SDK distinctions and REST upgrade instructions match lines 17–149. All four quotes and locators match the pinned evidence. The reciprocal caption accurately describes the operation and resolves to the dated chapter from the approved December 2026 documentation heading. Local checks reported no findings."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-bank-transfers.md",
+          "line": 69,
+          "old": "| US | `sender_name`, `network` (`ach` or `domestic_wire_us`) |",
+          "new": "| US | `sender_name`, `network` (open response enum). Previously `ach`, `domestic_wire_us` or `swift`. [[source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types#December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions\\|`2026-10-28.endive`]] adds `rtp` and `fednow` only when the upstream bank classifies the transfer accordingly. Existing transactions are unaffected. Handle unknown values. |",
+          "evidence": {
+            "S2417": {
+              "9": "Adds `rtp` and `fednow` to the [network](https://docs.stripe.com/api/cash_balance_transactions/object.md?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer-network) property under [funded.bank_transfer.us_bank_transfer](https://docs.stripe.com/api/cash_balance_transactions/object.md?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer) on the [Cash Balance Transaction](https://docs.stripe.com/api/cash_balance_transactions/object.md?api-version=2026-10-28.endive) object. These values represent The Clearing House Real-Time Payments (RTP) network and the Federal Reserve’s FedNow instant payment service. Previously, `network` returned only `ach`, `domestic_wire_us`, or `swift`.",
+              "11": "This additive change extends an open enum on a response property. The new values appear only when the upstream banking partner classifies the transfer as an RTP or FedNow payment. Existing transactions aren’t affected.",
+              "15": "If your integration reads the `funded.bank_transfer.us_bank_transfer.network` property on [Cash Balance Transactions](https://docs.stripe.com/api/cash_balance_transactions/object.md?api-version=2026-10-28.endive) and doesn’t handle unknown enum values, update it to accept `rtp` and `fednow`. For more information about funding with bank transfers, see [Customer balance payments](https://docs.stripe.com/payments/customer-balance.md).",
+              "23": "| `fednow`, `rtp` | Added | [CustomerCashBalanceTransaction.funded.bank_transfer.us_bank_transfer.network](/api/cash_balance_transactions/object?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer-network) |"
+            }
+          }
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2417": "b61ec59a36e89d84dbf69d131e68f3d53c3fa0706758060fdd755e55fe5b6335"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types.md": "09808f93fea3133453113abbfb067fd0c7a962ff0789fb28041accd9fed736e3",
+      "wiki/concepts/stripe-bank-transfers.md": "81124587738739860323f66ad8d5630302f1231d3ef55f1bc07a7890dbf58458"
+    },
+    "changes": {
+      "wiki/concepts/stripe-bank-transfers.md": {
+        "before": "cc97e1e8858089494633d4afe939438edc36ee797082757d785fcc5a1e494f56",
+        "after": "81124587738739860323f66ad8d5630302f1231d3ef55f1bc07a7890dbf58458",
+        "patch": "--- \n+++ \n@@ -64,11 +64,11 @@\n | --- | --- |\n | EU | `bic`, `iban_last4`, `sender_name`, `network` (sepa) |\n | GB | `account_number_last4`, `sender_name`, `sort_code` |\n | JP | `sender_bank`, `sender_branch`, `sender_name` |\n | MX | `clabe_last4`, `sender_bank`, `sender_name` |\n-| US | `sender_name`, `network` (`ach` or `domestic_wire_us`) |\n+| US | `sender_name`, `network` (open response enum). Previously `ach`, `domestic_wire_us` or `swift`. [[source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types#December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions\\|`2026-10-28.endive`]] adds `rtp` and `fednow` only when the upstream bank classifies the transfer accordingly. Existing transactions are unaffected. Handle unknown values. |\n \n ## Refunds\n \n Three distinct paths are documented in [[source-stripe-bank-transfers-refunds]]:\n \n@@ -188,8 +188,10 @@\n - [[source-stripe-bank-transfers-refunds]] — three payment-refund/cash-balance return paths, distinct cancellation routes, captured 45-day wording conflict, dated 180-day and SWIFT limits, and test helpers\n - [[source-stripe-subscriptions-bank-transfers]] — subscription setup: send_invoice+customer_balance required, days_until_due, cash balance auto-pay, reconciliation flow\n \n ## December 2026 documentation\n \n+- [[source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types#December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions|Adds RTP and FedNow as US bank transfer network types for cash balance transactions]] — Stripe `2026-10-28.endive` changelog for RTP and FedNow response values on US bank transfer Cash Balance Transactions.\n+\n - [[source-stripe-bank-transfers#December 29, 2026 · Bank transfer payments|Bank transfer payments]] — December 29, 2026 bank transfer overview covering GBP business locations including JP, activation review, customer balance reconciliation and unresolved wire and dispute limits.\n \n - [[source-stripe-invoicing-bank-transfer#December 29, 2026 · Bank transfer|Bank transfer]] — December 2026 Stripe invoice bank transfer guide covering setup, misapplied payment correction and the Connect partial-payment restriction."
+      }
+    },
+    "evidence": {
+      "S2417": "2f0c61bb139c18a6a4293388bc21d912e8afb8fd3cf021f4a7a04b5364fc47cd"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "913488bdc16730995771cc9bc4dbd4e15b352446e70e40942b3718085598fcfa",
+    "checksum": "e968dbb25727bf102f4218ad93211536ec3c297a5e52502946397a511b802388",
+    "packet": "ee24e5e5f2032ee7d4d6433548bdf3b818938830fdc2e6750a9068f81a0e1093",
+    "index": "208491c010620fbf4256d1743c42b2877b1f956da81a178b03d6ea01722161be",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 133,
+    "owners": [
+      "S2417"
+    ],
+    "start": 1906390.830334041,
+    "ready": 1906390.8605075
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S2417 resolves the incomplete US network row. The revised table preserves all three prior values, the open response enum, upstream classification condition, unchanged existing transactions and parser guidance, consistent with lines 9–15 and 23. The dated caption links to the correct chapter and release. The combined topic keeps network identification distinct from transfer initiation, account eligibility, PaymentIntent configuration and existing wire restrictions. No material conflict or navigation error remains.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2027-01-01T02:33:51+00:00",
+    "job": "S2417",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e94ac1b0cbbaa0af3ae37ced860252098fdfc9894d447bd96e1f129159fe0a39",
+    "deadline": 165,
+    "bytes": 68013,
+    "thread_sha256": "191e7eea79e7e01e60f77dbd8347466ae71d0a876d6c7aecf2b37497c2e21ecc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24377,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 112,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:34:06+00:00",
+    "elapsed": 14.837935500079766,
+    "answer": "d771e3cc2353292f43b641094c4c84068e37ee3bd600d9037deb4deaaf5f121f"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:33:51+00:00",
+    "job": "S2417",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e94ac1b0cbbaa0af3ae37ced860252098fdfc9894d447bd96e1f129159fe0a39",
+    "deadline": 165,
+    "bytes": 68013,
+    "thread_sha256": "191e7eea79e7e01e60f77dbd8347466ae71d0a876d6c7aecf2b37497c2e21ecc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24377,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 112,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:34:06+00:00",
+    "elapsed": 14.837935500079766,
+    "answer": "d771e3cc2353292f43b641094c4c84068e37ee3bd600d9037deb4deaaf5f121f"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "ee24e5e5f2032ee7d4d6433548bdf3b818938830fdc2e6750a9068f81a0e1093",
+    "outputs": {
+      "wiki/sources/source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types.md": "09808f93fea3133453113abbfb067fd0c7a962ff0789fb28041accd9fed736e3",
+      "wiki/concepts/stripe-bank-transfers.md": "81124587738739860323f66ad8d5630302f1231d3ef55f1bc07a7890dbf58458"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S2417 resolves the incomplete US network row. The revised table preserves all three prior values, the open response enum, upstream classification condition, unchanged existing transactions and parser guidance, consistent with lines 9–15 and 23. The dated caption links to the correct chapter and release. The combined topic keeps network identification distinct from transfer initiation, account eligibility, PaymentIntent configuration and existing wire restrictions. No material conflict or navigation error remains.",
+      "required_changes": []
+    }
+  },
+  "source/1/chapter-preflight.json": {
+    "title": "December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "order": "7791a6b371424c388ec6dc472ee14adf13012707390cc28e6c469125b831253e",
+    "at": "2027-01-01T02:29:24+00:00"
+  },
+  "source/1/checks.json": {
+    "job": "S2417",
+    "stage": "source",
+    "raw_sha256": "997005dd7d5307c6da3ec0521d0b3f46c6bd330c1997f8ddb6394c40472e3347",
+    "result_sha256": "8bb0cf353052de71b8df5a9f52eacedbd0fda07fa0f14b0fbd8e23a48230d7f6",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2417",
+    "receipt": "a4cfa61d1c9806b02cab3777949fcf3c252982245d4ac45fbc67721028b013fb",
+    "cues": "de4b6cca81f88479b2229c2e8f05f45bc86ef4d57ba6a90aefc754fc9f80973b",
+    "findings": [],
+    "seconds": 0.0009707498829811811
+  },
+  "source/1/handoff.json": {
+    "ready": 1906173.249541416,
+    "suffix": "a3dfbee47cdb5ecb7d31e303ddc25d550c068d8bd31a04dc41ab29d18fea0bde",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "a4cfa61d1c9806b02cab3777949fcf3c252982245d4ac45fbc67721028b013fb",
+    "input": "e41a9a816b5f68ecd640aa0a1b5e1de9de1ac645d3e2745f6d20f810c293dbfa"
+  },
+  "source/1/input.json": {
+    "job_id": "S2417",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types.md",
+    "canonical_url": "https://docs.stripe.com/changelog/endive/2026-10-28/rtp-fednow-support-us-bank-transfer-network-types",
+    "raw_path": "raw/stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29.md",
+    "raw_sha256": "997005dd7d5307c6da3ec0521d0b3f46c6bd330c1997f8ddb6394c40472e3347",
+    "concept": "stripe-bank-transfers",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "cc97e1e8858089494633d4afe939438edc36ee797082757d785fcc5a1e494f56"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "e3c0e9b4eb34a1630b1856b43222df177e04744f4709b70f56c4492b6a789109",
+      "worker": "d1ea3e109d0043034865b4061ee73f8681bba851a5faa8ef7e38e0b5f9a3b083",
+      "reviewer": "02c6055d23f204c6df8caac12eb5b9bc757db4b8f40a6c7e32051eb0cd2b5d2a",
+      "time": 1906124.059213916,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "e3c0e9b4eb34a1630b1856b43222df177e04744f4709b70f56c4492b6a789109",
+      "worker": "d1ea3e109d0043034865b4061ee73f8681bba851a5faa8ef7e38e0b5f9a3b083",
+      "reviewer": "02c6055d23f204c6df8caac12eb5b9bc757db4b8f40a6c7e32051eb0cd2b5d2a",
+      "time": 1906173.244847375,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "e3c0e9b4eb34a1630b1856b43222df177e04744f4709b70f56c4492b6a789109",
+      "worker": "d1ea3e109d0043034865b4061ee73f8681bba851a5faa8ef7e38e0b5f9a3b083",
+      "reviewer": "640f90f3c3815852670a579e092ed2a708e9f7a974d1293ab7be75958b0a3b1e",
+      "time": 1906173.252563208,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "e3c0e9b4eb34a1630b1856b43222df177e04744f4709b70f56c4492b6a789109",
+      "worker": "d1ea3e109d0043034865b4061ee73f8681bba851a5faa8ef7e38e0b5f9a3b083",
+      "reviewer": "640f90f3c3815852670a579e092ed2a708e9f7a974d1293ab7be75958b0a3b1e",
+      "time": 1906184.257641625,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S2417",
+      "target": "wiki/concepts/stripe-bank-transfers.md",
+      "version": "cc97e1e8858089494633d4afe939438edc36ee797082757d785fcc5a1e494f56",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.004187542013823986
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2417",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Adds RTP and FedNow as US bank transfer network types for cash balance transactions\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-bank-transfers]\ncanonical_url: \"https://docs.stripe.com/changelog/endive/2026-10-28/rtp-fednow-support-us-bank-transfer-network-types\"\nraw_files:\n  - \"stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29.md\"\n---\n\n## December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions\n\nStripe API `2026-10-28.endive` adds `rtp` and `fednow` to the open response enum `funded.bank_transfer.us_bank_transfer.network` on Cash Balance Transactions. The new values appear only when the upstream banking partner classifies the transfer as RTP or FedNow.\n\nThe previously documented values were `ach`, `domestic_wire_us` and `swift`. Existing transactions are unaffected. Integrations that read this field and cannot handle unknown enum values should accept both additions. The release documents network identification on incoming transfers, without establishing account eligibility or the ability to select either network.\n\nThe change tables list additions for REST, Python, PHP, Node.js and Go. Stripe says the Ruby, Java and .NET SDKs are unaffected. For a REST upgrade, check the API version in Workbench, upgrade to the corresponding SDK or send `Stripe-Version: 2026-10-28.endive` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used.\n\nEvidence — [[raw/stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29|Adds RTP and FedNow as US bank transfer network types for cash balance transactions, December 29]] · What’s new and Impact, lines 7–15. Changes, lines 17–59. Upgrade, REST API lines 63–72 and language-specific instructions lines 74–149.\n\n## Related\n\n[[stripe]] · [[stripe-bank-transfers]]\n\n## Raw Sources\n\n- [[raw/stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29|December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions]]\n\n",
+    "quotes": [
+      {
+        "text": "Previously, `network` returned only `ach`, `domestic_wire_us`, or `swift`.",
+        "location": "L9"
+      },
+      {
+        "text": "This additive change extends an open enum on a response property. The new values appear only when the upstream banking partner classifies the transfer as an RTP or FedNow payment. Existing transactions aren’t affected.",
+        "location": "L11"
+      },
+      {
+        "text": "and doesn’t handle unknown enum values, update it to accept `rtp` and `fednow`.",
+        "location": "L15"
+      },
+      {
+        "text": "| `fednow`, `rtp` | Added | [CustomerCashBalanceTransaction.funded.bank_transfer.us_bank_transfer.network](/api/cash_balance_transactions/object?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer-network) |",
+        "location": "L23"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2417-route",
+          "target_path": "wiki/concepts/stripe-bank-transfers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types#December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions|Adds RTP and FedNow as US bank transfer network types for cash balance transactions]] — Stripe `2026-10-28.endive` changelog for RTP and FedNow response values on US bank transfer Cash Balance Transactions.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29.md",
+    "raw_sha256": "997005dd7d5307c6da3ec0521d0b3f46c6bd330c1997f8ddb6394c40472e3347",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2417",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Line 69 of wiki/concepts/stripe-bank-transfers.md lists only `ach` and `domestic_wire_us` for the US network field. The December 29, 2026 capture, lines 9–15 and 23, identifies `swift` as another previously documented value and adds `rtp` and `fednow` in `2026-10-28.endive`. Qualify the row as an open response enum whose new values appear only when the upstream banking partner classifies the transfer accordingly. Existing transactions are unaffected. The source and both standalone answers are independently grounded and preserve the parser update condition, response scope and release qualifications without implying live availability. The SDK distinctions and REST upgrade instructions match lines 17–149. All four quotes and locators match the pinned evidence. The reciprocal caption accurately describes the operation and resolves to the dated chapter from the approved December 2026 documentation heading. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2417-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2027-01-01T02:30:13+00:00",
+    "job": "S2417",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "640f90f3c3815852670a579e092ed2a708e9f7a974d1293ab7be75958b0a3b1e",
+    "deadline": 165,
+    "bytes": 65661,
+    "thread_sha256": "80d01ab3ca036fb6e5946771acd495378bf26fec2fd2e49c771c0e5536e9a90b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23866,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 269,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:30:24+00:00",
+    "elapsed": 10.996518166968599,
+    "answer": "54ca84b32848ab01778c0c45ecc338da9928a0d15611e9e7cb291c19780dffa2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:30:13+00:00",
+    "job": "S2417",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "640f90f3c3815852670a579e092ed2a708e9f7a974d1293ab7be75958b0a3b1e",
+    "deadline": 165,
+    "bytes": 65661,
+    "thread_sha256": "80d01ab3ca036fb6e5946771acd495378bf26fec2fd2e49c771c0e5536e9a90b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23866,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 269,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:30:24+00:00",
+    "elapsed": 10.996518166968599,
+    "answer": "54ca84b32848ab01778c0c45ecc338da9928a0d15611e9e7cb291c19780dffa2"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2417",
+    "attempt": 1,
+    "at": "2027-01-01T02:30:24+00:00",
+    "topic": "wiki/concepts/stripe-bank-transfers.md",
+    "comparison": "64b56ccca219694e0e2f81fb51388ae7d4c5c9dd46f4387a97a640cc66c8f49f",
+    "review": "54ca84b32848ab01778c0c45ecc338da9928a0d15611e9e7cb291c19780dffa2",
+    "reason": "Topic change. Line 69 of wiki/concepts/stripe-bank-transfers.md lists only `ach` and `domestic_wire_us` for the US network field. The December 29, 2026 capture, lines 9–15 and 23, identifies `swift` as another previously documented value and adds `rtp` and `fednow` in `2026-10-28.endive`. Qualify the row as an open response enum whose new values appear only when the upstream banking partner classifies the transfer accordingly. Existing transactions are unaffected. The source and both standalone answers are independently grounded and preserve the parser update condition, response scope and release qualifications without implying live availability. The SDK distinctions and REST upgrade instructions match lines 17–149. All four quotes and locators match the pinned evidence. The reciprocal caption accurately describes the operation and resolves to the dated chapter from the approved December 2026 documentation heading. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Previously, `network` returned only `ach`, `domestic_wire_us`, or `swift`."
+      },
+      {
+        "line": 11,
+        "text": "This additive change extends an open enum on a response property. The new values appear only when the upstream banking partner classifies the transfer as an RTP or FedNow payment. Existing transactions aren’t affected."
+      },
+      {
+        "line": 15,
+        "text": "and doesn’t handle unknown enum values, update it to accept `rtp` and `fednow`."
+      },
+      {
+        "line": 23,
+        "text": "| `fednow`, `rtp` | Added | [CustomerCashBalanceTransaction.funded.bank_transfer.us_bank_transfer.network](/api/cash_balance_transactions/object?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer-network) |"
+      }
+    ],
+    "summary": "Stripe API `2026-10-28.endive` adds `rtp` and `fednow` to the open response enum `funded.bank_transfer.us_bank_transfer.network` on Cash Balance Transactions. The new values appear only when the upstream banking partner classifies the transfer as RTP or FedNow.",
+    "details": "The previously documented values were `ach`, `domestic_wire_us` and `swift`. Existing transactions are unaffected. Integrations that read this field and cannot handle unknown enum values should accept both additions. The release documents network identification on incoming transfers, without establishing account eligibility or the ability to select either network.\n\nThe change tables list additions for REST, Python, PHP, Node.js and Go. Stripe says the Ruby, Java and .NET SDKs are unaffected. For a REST upgrade, check the API version in Workbench, upgrade to the corresponding SDK or send `Stripe-Version: 2026-10-28.endive` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used.",
+    "change": "",
+    "locator": "What’s new and Impact, lines 7–15. Changes, lines 17–59. Upgrade, REST API lines 63–72 and language-specific instructions lines 74–149.",
+    "caption": "Stripe `2026-10-28.endive` changelog for RTP and FedNow response values on US bank transfer Cash Balance Transactions.",
+    "definition": "",
+    "answers": [
+      "The October 28, 2026 Stripe release `2026-10-28.endive` lets integrations reading Cash Balance Transactions identify `rtp` and `fednow` in `funded.bank_transfer.us_bank_transfer.network` when the upstream banking partner classifies the US transfer accordingly. Developers whose integrations cannot handle unknown enum values should update their parsers to accept both additions. The field reports the network used and does not establish eligibility to initiate transfers on either network. Existing transactions are unaffected (lines 7–15, 19–23).",
+      "For Stripe API `2026-10-28.endive`, released October 28, 2026, the upstream banking partner must classify a US transfer as RTP or FedNow for the corresponding `rtp` or `fednow` value to appear on the Cash Balance Transaction. Existing transactions are unaffected. Integrations reading `funded.bank_transfer.us_bank_transfer.network` should retain support for `ach`, `domestic_wire_us` and `swift` and update parsers that reject unknown values to accept both additions. The response field is an open enum, so the five documented values should not be treated as permanently exhaustive (lines 9–15, 19–23)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2027-01-01T02:29:24+00:00",
+    "job": "S2417",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d1ea3e109d0043034865b4061ee73f8681bba851a5faa8ef7e38e0b5f9a3b083",
+    "deadline": 165,
+    "bytes": 57154,
+    "thread_sha256": "f163a1c64edbfaa538f580dc7214403c391d4be2d3ee4625e6870e07fab2a3e0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21745,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 786,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:30:13+00:00",
+    "elapsed": 49.177000417141244,
+    "answer": "594444134ca22a9868b255ddaea348f5bb98ab4632ae77b706092973c3a16be6"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2027-01-01T02:29:24+00:00",
+    "job": "S2417",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d1ea3e109d0043034865b4061ee73f8681bba851a5faa8ef7e38e0b5f9a3b083",
+    "deadline": 165,
+    "bytes": 57154,
+    "thread_sha256": "f163a1c64edbfaa538f580dc7214403c391d4be2d3ee4625e6870e07fab2a3e0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21745,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 786,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:30:13+00:00",
+    "elapsed": 49.177000417141244,
+    "answer": "594444134ca22a9868b255ddaea348f5bb98ab4632ae77b706092973c3a16be6"
+  },
+  "source/approved.json": {
+    "job": "S2417",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2417",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Adds RTP and FedNow as US bank transfer network types for cash balance transactions\"\ntype: source\ndate_ingested: 2027-01-01\noriginal_format: webpage\ntags: [stripe, stripe-bank-transfers]\ncanonical_url: \"https://docs.stripe.com/changelog/endive/2026-10-28/rtp-fednow-support-us-bank-transfer-network-types\"\nraw_files:\n  - \"stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29.md\"\n---\n\n## December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions\n\nStripe API `2026-10-28.endive` adds `rtp` and `fednow` to the open response enum `funded.bank_transfer.us_bank_transfer.network` on Cash Balance Transactions. The new values appear only when the upstream banking partner classifies the transfer as RTP or FedNow.\n\nThe previously documented values were `ach`, `domestic_wire_us` and `swift`. Existing transactions are unaffected. Integrations that read this field and cannot handle unknown enum values should accept both additions. The release documents network identification on incoming transfers, without establishing account eligibility or the ability to select either network.\n\nThe change tables list additions for REST, Python, PHP, Node.js and Go. Stripe says the Ruby, Java and .NET SDKs are unaffected. For a REST upgrade, check the API version in Workbench, upgrade to the corresponding SDK or send `Stripe-Version: 2026-10-28.endive` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used.\n\nEvidence — [[raw/stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29|Adds RTP and FedNow as US bank transfer network types for cash balance transactions, December 29]] · What’s new and Impact, lines 7–15. Changes, lines 17–59. Upgrade, REST API lines 63–72 and language-specific instructions lines 74–149.\n\n## Related\n\n[[stripe]] · [[stripe-bank-transfers]]\n\n## Raw Sources\n\n- [[raw/stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29|December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions]]\n\n",
+      "quotes": [
+        {
+          "text": "Previously, `network` returned only `ach`, `domestic_wire_us`, or `swift`.",
+          "location": "L9"
+        },
+        {
+          "text": "This additive change extends an open enum on a response property. The new values appear only when the upstream banking partner classifies the transfer as an RTP or FedNow payment. Existing transactions aren’t affected.",
+          "location": "L11"
+        },
+        {
+          "text": "and doesn’t handle unknown enum values, update it to accept `rtp` and `fednow`.",
+          "location": "L15"
+        },
+        {
+          "text": "| `fednow`, `rtp` | Added | [CustomerCashBalanceTransaction.funded.bank_transfer.us_bank_transfer.network](/api/cash_balance_transactions/object?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer-network) |",
+          "location": "L23"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2417-route",
+            "target_path": "wiki/concepts/stripe-bank-transfers.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types#December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions|Adds RTP and FedNow as US bank transfer network types for cash balance transactions]] — Stripe `2026-10-28.endive` changelog for RTP and FedNow response values on US bank transfer Cash Balance Transactions.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29.md",
+      "raw_sha256": "997005dd7d5307c6da3ec0521d0b3f46c6bd330c1997f8ddb6394c40472e3347",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Previously, `network` returned only `ach`, `domestic_wire_us`, or `swift`."
+        },
+        {
+          "line": 11,
+          "text": "This additive change extends an open enum on a response property. The new values appear only when the upstream banking partner classifies the transfer as an RTP or FedNow payment. Existing transactions aren’t affected."
+        },
+        {
+          "line": 15,
+          "text": "and doesn’t handle unknown enum values, update it to accept `rtp` and `fednow`."
+        },
+        {
+          "line": 23,
+          "text": "| `fednow`, `rtp` | Added | [CustomerCashBalanceTransaction.funded.bank_transfer.us_bank_transfer.network](/api/cash_balance_transactions/object?api-version=2026-10-28.endive#customer_cash_balance_transaction_object-funded-bank_transfer-us_bank_transfer-network) |"
+        }
+      ],
+      "summary": "Stripe API `2026-10-28.endive` adds `rtp` and `fednow` to the open response enum `funded.bank_transfer.us_bank_transfer.network` on Cash Balance Transactions. The new values appear only when the upstream banking partner classifies the transfer as RTP or FedNow.",
+      "details": "The previously documented values were `ach`, `domestic_wire_us` and `swift`. Existing transactions are unaffected. Integrations that read this field and cannot handle unknown enum values should accept both additions. The release documents network identification on incoming transfers, without establishing account eligibility or the ability to select either network.\n\nThe change tables list additions for REST, Python, PHP, Node.js and Go. Stripe says the Ruby, Java and .NET SDKs are unaffected. For a REST upgrade, check the API version in Workbench, upgrade to the corresponding SDK or send `Stripe-Version: 2026-10-28.endive` without an SDK, upgrade webhook endpoint versions and test the integration, including Connect if used.",
+      "change": "",
+      "locator": "What’s new and Impact, lines 7–15. Changes, lines 17–59. Upgrade, REST API lines 63–72 and language-specific instructions lines 74–149.",
+      "caption": "Stripe `2026-10-28.endive` changelog for RTP and FedNow response values on US bank transfer Cash Balance Transactions.",
+      "definition": "",
+      "answers": [
+        "The October 28, 2026 Stripe release `2026-10-28.endive` lets integrations reading Cash Balance Transactions identify `rtp` and `fednow` in `funded.bank_transfer.us_bank_transfer.network` when the upstream banking partner classifies the US transfer accordingly. Developers whose integrations cannot handle unknown enum values should update their parsers to accept both additions. The field reports the network used and does not establish eligibility to initiate transfers on either network. Existing transactions are unaffected (lines 7–15, 19–23).",
+        "For Stripe API `2026-10-28.endive`, released October 28, 2026, the upstream banking partner must classify a US transfer as RTP or FedNow for the corresponding `rtp` or `fednow` value to appear on the Cash Balance Transaction. Existing transactions are unaffected. Integrations reading `funded.bank_transfer.us_bank_transfer.network` should retain support for `ach`, `domestic_wire_us` and `swift` and update parsers that reject unknown values to accept both additions. The response field is an open enum, so the five documented values should not be treated as permanently exhaustive (lines 9–15, 19–23)."
+      ]
+    },
+    "review": {
+      "job_id": "S2417",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Line 69 of wiki/concepts/stripe-bank-transfers.md lists only `ach` and `domestic_wire_us` for the US network field. The December 29, 2026 capture, lines 9–15 and 23, identifies `swift` as another previously documented value and adds `rtp` and `fednow` in `2026-10-28.endive`. Qualify the row as an open response enum whose new values appear only when the upstream banking partner classifies the transfer accordingly. Existing transactions are unaffected. The source and both standalone answers are independently grounded and preserve the parser update condition, response scope and release qualifications without implying live availability. The SDK distinctions and REST upgrade instructions match lines 17–149. All four quotes and locators match the pinned evidence. The reciprocal caption accurately describes the operation and resolves to the dated chapter from the approved December 2026 documentation heading. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2417-route"
+      ]
+    },
+    "review_sha256": "54ca84b32848ab01778c0c45ecc338da9928a0d15611e9e7cb291c19780dffa2",
+    "worker_sha256": "594444134ca22a9868b255ddaea348f5bb98ab4632ae77b706092973c3a16be6",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S2417",
+      "stage": "classification",
+      "raw_sha256": "997005dd7d5307c6da3ec0521d0b3f46c6bd330c1997f8ddb6394c40472e3347",
+      "result_sha256": "9cf416831f64461d703b859a86260fd97b0ed7f3f1a649088d6a1977a7f57bf4",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S2417",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "new",
+    "category": "Release notes",
+    "section": "changelog",
+    "title": "Adds RTP and FedNow as US bank transfer network types for cash balance transactions",
+    "reason": "Dated release note with an integration, availability, lifecycle or migration decision. Preserve its version and preview scope.",
+    "source_match": "New catalog URL",
+    "review_step": "Check existing coverage and new URL scope.",
+    "canonical_url": "https://docs.stripe.com/changelog/endive/2026-10-28/rtp-fednow-support-us-bank-transfer-network-types",
+    "raw_path": "raw/stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types-2026-12-29.md",
+    "current_line": "5",
+    "prior_raw": "",
+    "prior_line": "",
+    "source_paths": "",
+    "first_source_line": "",
+    "diff_path": "",
+    "matching_url_sources_raw_files": "",
+    "navigation_only": "",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "new",
+    "screen": "new",
+    "raw_sha256": "997005dd7d5307c6da3ec0521d0b3f46c6bd330c1997f8ddb6394c40472e3347",
+    "prior_sha256": "",
+    "diff_sha256": "",
+    "source_sha256": "",
+    "older_evidence_sha256": "",
+    "response_sha256": "98a50b57cebe2d7a12b312fa5a692e9b0d0d2661370dc63858e42e2a13221434",
+    "job_id": "S2417",
+    "source_target": "wiki/sources/source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types.md",
+    "concept": "stripe-bank-transfers",
+    "concept_path": "wiki/concepts/stripe-bank-transfers.md",
+    "questions": [
+      "For “Adds RTP and FedNow as US bank transfer network types for cash balance transactions”, which action or information is documented, who can use it and under what conditions?",
+      "What is a consequential limit or exception in “Adds RTP and FedNow as US bank transfer network types for cash balance transactions” and how should the reader handle it? If none is documented, state a practical prerequisite or boundary."
+    ],
+    "queue_position": 66,
+    "routing_basis": "Separate capture. Existing navigation is not factual support. Check whether a durable claim is missing or existing evidence suffices.",
+    "possible_parents": [],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The source_required classification is justified. The US row under Sender Information API at line 69 omits the prior swift value, both additions and the partner classification condition. The December 2026 documentation heading at line 191 is a suitable reciprocal route. All three quotes match the cited lines. Both answers distinguish the October release from the December capture and accurately preserve the response field, scope, conditions and applicable exceptions. No local findings remain.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2027-01-01T02:21:13+00:00",
+    "job": "S2417",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b13523d0a5afd228717551935332ddd217aa544ca9d656b816a8069709fe2657",
+    "deadline": 165,
+    "bytes": 57065,
+    "thread_sha256": "28f3c730feeedc34c76e3c1616f0cb5691461ce4a321230c73192518bf5bf138",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21693,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 103,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:21:47+00:00",
+    "elapsed": 34.06288466718979,
+    "answer": "ece86110536b20560a106e69dc3d9ac29f279aec751241c0133a806a99375c58"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:21:13+00:00",
+    "job": "S2417",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b13523d0a5afd228717551935332ddd217aa544ca9d656b816a8069709fe2657",
+    "deadline": 165,
+    "bytes": 57065,
+    "thread_sha256": "28f3c730feeedc34c76e3c1616f0cb5691461ce4a321230c73192518bf5bf138",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21693,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 103,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:21:47+00:00",
+    "elapsed": 34.06288466718979,
+    "answer": "ece86110536b20560a106e69dc3d9ac29f279aec751241c0133a806a99375c58"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The October 28, 2026 Endive release adds two US bank transfer network response values and identifies integrations that need parser changes. The existing Sender Information API table in wiki/concepts/stripe-bank-transfers.md, line 69, lists only `ach` and `domestic_wire_us`. It omits the previously documented `swift` value, the new values and the banking partner classification condition. The proposed December 2026 documentation section is suitable for the dated source link.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Previously, `network` returned only `ach`, `domestic_wire_us`, or `swift`."
+      },
+      {
+        "line": 11,
+        "text": "The new values appear only when the upstream banking partner classifies the transfer as an RTP or FedNow payment."
+      },
+      {
+        "line": 15,
+        "text": "update it to accept `rtp` and `fednow`."
+      }
+    ],
+    "q1": "The October 28, 2026 release for `2026-10-28.endive`, captured December 29, 2026, documents an open response enum for integrations reading `funded.bank_transfer.us_bank_transfer.network` on Cash Balance Transactions. Alongside `ach`, `domestic_wire_us` and `swift`, integrations can receive `rtp` or `fednow` only when the upstream banking partner classifies the transfer accordingly. The note carries no preview label and establishes no account eligibility for initiating transfers (lines 2, 9–15 and 23).",
+    "q2": "The October 28, 2026 `2026-10-28.endive` release note, captured December 29, 2026, says existing transactions remain unaffected. The new `rtp` and `fednow` values depend on upstream banking partner classification. If your integration reads `funded.bank_transfer.us_bank_transfer.network` on Cash Balance Transactions and cannot handle unknown enum values, update it to accept both values. The note identifies Ruby, Java and .NET SDKs as unaffected by this change (lines 2, 11–15, 23, 27, 43 and 59)."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2027-01-01T02:20:59+00:00",
+    "job": "S2417",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6ebbd1b2e6d76c6fe632a60505ca0cbde1bc086705272dc9f03878aa70132c45",
+    "deadline": 165,
+    "bytes": 53965,
+    "thread_sha256": "a5b3217559ac7e78ac4db3e37c5ee202b6095fabaa7eb8ffb2c12ccff055fd40",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20934,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 448,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:21:13+00:00",
+    "elapsed": 14.124187167035416,
+    "answer": "9cf416831f64461d703b859a86260fd97b0ed7f3f1a649088d6a1977a7f57bf4"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2027-01-01T02:20:59+00:00",
+    "job": "S2417",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6ebbd1b2e6d76c6fe632a60505ca0cbde1bc086705272dc9f03878aa70132c45",
+    "deadline": 165,
+    "bytes": 53965,
+    "thread_sha256": "a5b3217559ac7e78ac4db3e37c5ee202b6095fabaa7eb8ffb2c12ccff055fd40",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20934,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 448,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:21:13+00:00",
+    "elapsed": 14.124187167035416,
+    "answer": "9cf416831f64461d703b859a86260fd97b0ed7f3f1a649088d6a1977a7f57bf4"
+  },
+  "triage/approved.json": {
+    "id": "S2417",
+    "attempt": 1,
+    "worker": "9cf416831f64461d703b859a86260fd97b0ed7f3f1a649088d6a1977a7f57bf4",
+    "reviewer": "ece86110536b20560a106e69dc3d9ac29f279aec751241c0133a806a99375c58",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The October 28, 2026 Endive release adds two US bank transfer network response values and identifies integrations that need parser changes. The existing Sender Information API table in wiki/concepts/stripe-bank-transfers.md, line 69, lists only `ach` and `domestic_wire_us`. It omits the previously documented `swift` value, the new values and the banking partner classification condition. The proposed December 2026 documentation section is suitable for the dated source link.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Previously, `network` returned only `ach`, `domestic_wire_us`, or `swift`."
+        },
+        {
+          "line": 11,
+          "text": "The new values appear only when the upstream banking partner classifies the transfer as an RTP or FedNow payment."
+        },
+        {
+          "line": 15,
+          "text": "update it to accept `rtp` and `fednow`."
+        }
+      ],
+      "q1": "The October 28, 2026 release for `2026-10-28.endive`, captured December 29, 2026, documents an open response enum for integrations reading `funded.bank_transfer.us_bank_transfer.network` on Cash Balance Transactions. Alongside `ach`, `domestic_wire_us` and `swift`, integrations can receive `rtp` or `fednow` only when the upstream banking partner classifies the transfer accordingly. The note carries no preview label and establishes no account eligibility for initiating transfers (lines 2, 9–15 and 23).",
+      "q2": "The October 28, 2026 `2026-10-28.endive` release note, captured December 29, 2026, says existing transactions remain unaffected. The new `rtp` and `fednow` values depend on upstream banking partner classification. If your integration reads `funded.bank_transfer.us_bank_transfer.network` on Cash Balance Transactions and cannot handle unknown enum values, update it to accept both values. The note identifies Ruby, Java and .NET SDKs as unaffected by this change (lines 2, 11–15, 23, 27, 43 and 59)."
+    }
+  }
+}

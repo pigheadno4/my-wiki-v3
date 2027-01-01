@@ -132,3 +132,12 @@ const { error } = await checkout.confirm({ savePaymentMethod: true });
 ## Raw Sources
 
 - [[stripe-payment-element-migration-ewcs-2025]] — Full migration: one-time + future payment paths, 12 Checkout Session options, email collection, save PM, webhook events, comprehensive test tables
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-payment-element-migration-ewcs-2026-11-07|payments/payment-element/migration-ewcs · 2026-11-07]] — Migration to the Payment Element with the Checkout Sessions API for one-time payments, SetupIntents and subscriptions.
+  - One-time Payments migration `?integration-path=one-time` (uncollected)
+  - SetupIntent migration `?integration-path=future` (uncollected)
+  - Subscription migration `?integration-path=subscription` (uncollected)

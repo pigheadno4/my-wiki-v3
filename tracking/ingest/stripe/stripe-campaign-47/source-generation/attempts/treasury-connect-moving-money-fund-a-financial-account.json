@@ -1,0 +1,224 @@
+{
+  "order": {
+    "job_id": "treasury-connect-moving-money-fund-a-financial-account",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account",
+    "raw_path": "raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07.md",
+    "raw_sha256": "e4e36cfd4066413f3203a51be57d3fd2549f6226db5b6676830ff21c3d472e41",
+    "raw_lines": 604,
+    "complete_lines": [
+      1,
+      604
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-money-movement",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-treasury-connect",
+      "source-stripe-api-treasury-financial-account-features",
+      "source-stripe-api-treasury-financial-account-features-object",
+      "source-stripe-api-treasury-financial-account-features-update",
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-api-treasury-financial-accounts-create"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-moving-money-fund-a-financial-account",
+          "start": 1798262138.92541,
+          "end": 1798262206.9911659,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 68.06575584411621,
+          "bytes": 64501,
+          "usage": {
+            "input_tokens": 28681,
+            "cached_input_tokens": 7552,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1584,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "15c5a43fa4d02ab45a09adf9c14aeb2bdabf86a3f1844ce737c638ddf7080397",
+          "session_sha256": "b943ac0b99633e1bc5caadb4b03057de797627f6ef48873a681b11ff22516210",
+          "answer_sha256": "bb7da4cb7404c41482352118ce5be17e3c765b530ce11174a77fbb7482faee8e"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "You should only credit financial accounts using external bank accounts that you own.",
+              "location": "L63"
+            },
+            {
+              "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only. Consumer financial accounts aren’t supported.",
+              "location": "L184"
+            },
+            {
+              "text": "If a pending or active mandate already exists for the same user and credential, Stripe returns that existing mandate rather than creating another one.",
+              "location": "L265"
+            },
+            {
+              "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit. Otherwise, the request returns an error.",
+              "location": "L347"
+            },
+            {
+              "text": "You can also configure automatic transfer rules for users on a manual payout schedule.",
+              "location": "L528"
+            }
+          ],
+          "title": "Fund a financial account",
+          "summary": "The November 7, 2026 Treasury for platforms guide described how platforms and connected accounts could fund financial accounts through payments balances, external banks, remote check capture and other financial accounts. It combined v1 Payouts and Balance Settings examples with v2 Money Management workflows and distinguished funding initiation from availability for outbound use (L11–L23, L38–L58, L379–L400, L422–L431, L514–L539).",
+          "details": "- The guide listed instant availability for payments balance funding, transfers from existing financial accounts and automatic transfers when triggered. Bank-initiated funding through a FinancialAddress took one business day, with an initial seven days for the first 5,000 GBP. Linked-bank inbound transfers took 3–5 business days and remote check capture took 2–6 business days (L11–L19).\n- Platforms could move their own payments balance to their own financial accounts or a connected account’s balance to that account’s financial accounts. The `2026-06-24.preview` examples used `/v1/payouts` with the financial account as `payout_method` and `Stripe-Account` for the connected account. Test cards could fund the payments balance instantly for testing (L23–L58).\n- For bank-initiated funding, the guide advised using only external accounts the sender owned. It required a FinancialAddress with a type matching the financial account’s country. The `2026-06-24.preview` v2 example used `Stripe-Context`. The guide described provisioning as `pending` and instructed readers to retrieve and share credentials when `active`. US, UK and EU examples showed routing numbers, sort codes and IBANs respectively. The US retrieval example requested the account number through an `include` query parameter (L63–L82, L84–L105, L107–L129, L131–L169).\n- Inbound transfers were a US and GB private preview. The platform or connected account could initiate a debit from the connected account’s linked external bank account into its financial account. US access covered commercial financial accounts only. Connected accounts needed `money_manager` and active `business_storage.inbound.usd` in the US or `business_storage.inbound.gbp` for UK Bacs (L182–L196, L219–L225, L305–L311).\n- The US embedded flow verified ownership and debit authorization, secured a mandate and vaulted bank details as a reusable `usba_*` credential. The server created an AccountSession for `account_management` or `account_onboarding` with `external_account_collection`. Its example paired `2026-06-24.preview` with `embedded_connect_beta=v2`. The alternative API flow required microdeposit confirmation and a `verified` bank account (L190–L217).\n- UK Bacs required a valid GB account supporting Bacs debits. The platform had to present the Direct Debit Instructions, collect acceptance and record a past `accepted_at`, IP address and user agent. The captured wording left the directing party and financial account identification incomplete. It included sole-authorizer confirmation and two days’ advance notice of each debit (L223–L235).\n- The Bacs mandate example used `2026-10-28.preview` and online acceptance evidence. An optional valid reference prefix could contain at most 10 characters. Stripe checked the GB credential’s ownership within the authenticated compartment and evidence completeness, and reused a pending or active mandate for the same user and credential. A name mismatch required a matching bank account (L237–L267, L292–L294).\n- DDI acceptance could take up to three business days. The platform was to show authorization in progress and block new inbound transfers using that credential until activation. The `v2.money_management.inbound_transfer_mandate.activated` event marked the transition from `pending` to `active`. A Bacs request without an active mandate returned an error (L296–L303, L345–L347).\n- The USD embedded component offered **Move money**. The `2026-06-24.preview` USD and GBP API examples checked that `usage_status.transfers` was `eligible` and supplied the respective `usba_*` or `gbba_*` credential in `from.payment_method`, with the destination financial account and currency in `to` (L309–L342, L349–L377).\n- Inbound transfer webhooks distinguished `bank_debit_queued` from submission for settlement in `bank_debit_processing`. `bank_debit_succeeded` confirmed the bank debit, while `available` signaled usable funds. A debit could fail or the bank could return it days after initial success (L379–L390).\n- US Check Scan was a private preview requiring separate access through a Stripe representative. Connected accounts needed `money_manager`, `merchant` and active `us_paper_check_payments`. Platforms could use endorsed check images to create a US Paper Check for a PaymentIntent, with funds going to the connected account’s `payments` financial account (L392–L400).\n- For existing financial accounts, the guide directed same-owner movements through OutboundTransfer. It directed payments between different connected accounts or in either direction between a platform and a connected account through OutboundPayment (L422–L427).\n- The guide described a ReceivedCredit for each funding transaction, with source details where possible. USD ACH credits could include private-preview `bank_transfer.network_details.ach` data with sales approval. The sandbox-only credit simulation added virtual funds using a network supported for the country and currency. The `2026-06-24.preview` example used `/v2/test_helpers/financial_addresses/{id}/credit` and checked the financial account balance afterward (L18, L429–L454, L485–L512).\n- Automatic rules split a connected account’s payments balance during scheduled payouts. The guide specified at least one active financial account, currency support and one destination per currency. Rules could be configured on a manual schedule, but activation required automatic payouts. The `2026-06-24.preview` example used `/v1/balance_settings` with `Stripe-Account` (L514–L539).\n- `transfer_up_to_amount` required a bank account for the currency, sent any excess there and transferred the entire balance to the financial account if below the cap. `transfer_all` needed no external bank account. Updates required the complete configuration for the currency. The guide also showed removal and retrieval (L542–L567, L569–L604).",
+          "concept_note": "November 2026 Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.",
+          "warnings": [
+            "The captured Direct Debit Instructions contain incomplete wording at L235 and should not be treated as a complete consent template."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-moving-money-fund-a-financial-account",
+          "start": 1798262206.996537,
+          "end": 1798262238.5432,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 31.54666304588318,
+          "bytes": 70311,
+          "usage": {
+            "input_tokens": 29567,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 144,
+            "reasoning_output_tokens": 15
+          },
+          "prompt_sha256": "c36c197be93392986badd5a052ff7aac9d982af127dd6eb5a13a0a6e67a32ee4",
+          "session_sha256": "83c13d26a9c33cc4828e4fc679052a005225c816d8607e682d64e577f6b61835",
+          "answer_sha256": "423eacefd89401b43eed753d5592eaf590da483879904b563e621765fcb9f549"
+        },
+        "result": {
+          "job_id": "treasury-connect-moving-money-fund-a-financial-account",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the complete pinned guide, including preview versions, regional restrictions, funding timelines, mandate requirements, incomplete consent wording, transfer lifecycle, sandbox scope and automatic payout activation. All five quotes match the supplied evidence. The reciprocal link belongs in the Money Management v2 Overview and points to the correct source.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-moving-money-fund-a-financial-account"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-moving-money-fund-a-financial-account",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Fund a financial account\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account\"\nraw_files:\n  - \"stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07.md\"\ntags: [stripe, money-management-v2]\n---\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms guide described how platforms and connected accounts could fund financial accounts through payments balances, external banks, remote check capture and other financial accounts. It combined v1 Payouts and Balance Settings examples with v2 Money Management workflows and distinguished funding initiation from availability for outbound use (L11–L23, L38–L58, L379–L400, L422–L431, L514–L539).\n\n## Key takeaways and detail locators\n\n- The guide listed instant availability for payments balance funding, transfers from existing financial accounts and automatic transfers when triggered. Bank-initiated funding through a FinancialAddress took one business day, with an initial seven days for the first 5,000 GBP. Linked-bank inbound transfers took 3–5 business days and remote check capture took 2–6 business days (L11–L19).\n- Platforms could move their own payments balance to their own financial accounts or a connected account’s balance to that account’s financial accounts. The `2026-06-24.preview` examples used `/v1/payouts` with the financial account as `payout_method` and `Stripe-Account` for the connected account. Test cards could fund the payments balance instantly for testing (L23–L58).\n- For bank-initiated funding, the guide advised using only external accounts the sender owned. It required a FinancialAddress with a type matching the financial account’s country. The `2026-06-24.preview` v2 example used `Stripe-Context`. The guide described provisioning as `pending` and instructed readers to retrieve and share credentials when `active`. US, UK and EU examples showed routing numbers, sort codes and IBANs respectively. The US retrieval example requested the account number through an `include` query parameter (L63–L82, L84–L105, L107–L129, L131–L169).\n- Inbound transfers were a US and GB private preview. The platform or connected account could initiate a debit from the connected account’s linked external bank account into its financial account. US access covered commercial financial accounts only. Connected accounts needed `money_manager` and active `business_storage.inbound.usd` in the US or `business_storage.inbound.gbp` for UK Bacs (L182–L196, L219–L225, L305–L311).\n- The US embedded flow verified ownership and debit authorization, secured a mandate and vaulted bank details as a reusable `usba_*` credential. The server created an AccountSession for `account_management` or `account_onboarding` with `external_account_collection`. Its example paired `2026-06-24.preview` with `embedded_connect_beta=v2`. The alternative API flow required microdeposit confirmation and a `verified` bank account (L190–L217).\n- UK Bacs required a valid GB account supporting Bacs debits. The platform had to present the Direct Debit Instructions, collect acceptance and record a past `accepted_at`, IP address and user agent. The captured wording left the directing party and financial account identification incomplete. It included sole-authorizer confirmation and two days’ advance notice of each debit (L223–L235).\n- The Bacs mandate example used `2026-10-28.preview` and online acceptance evidence. An optional valid reference prefix could contain at most 10 characters. Stripe checked the GB credential’s ownership within the authenticated compartment and evidence completeness, and reused a pending or active mandate for the same user and credential. A name mismatch required a matching bank account (L237–L267, L292–L294).\n- DDI acceptance could take up to three business days. The platform was to show authorization in progress and block new inbound transfers using that credential until activation. The `v2.money_management.inbound_transfer_mandate.activated` event marked the transition from `pending` to `active`. A Bacs request without an active mandate returned an error (L296–L303, L345–L347).\n- The USD embedded component offered **Move money**. The `2026-06-24.preview` USD and GBP API examples checked that `usage_status.transfers` was `eligible` and supplied the respective `usba_*` or `gbba_*` credential in `from.payment_method`, with the destination financial account and currency in `to` (L309–L342, L349–L377).\n- Inbound transfer webhooks distinguished `bank_debit_queued` from submission for settlement in `bank_debit_processing`. `bank_debit_succeeded` confirmed the bank debit, while `available` signaled usable funds. A debit could fail or the bank could return it days after initial success (L379–L390).\n- US Check Scan was a private preview requiring separate access through a Stripe representative. Connected accounts needed `money_manager`, `merchant` and active `us_paper_check_payments`. Platforms could use endorsed check images to create a US Paper Check for a PaymentIntent, with funds going to the connected account’s `payments` financial account (L392–L400).\n- For existing financial accounts, the guide directed same-owner movements through OutboundTransfer. It directed payments between different connected accounts or in either direction between a platform and a connected account through OutboundPayment (L422–L427).\n- The guide described a ReceivedCredit for each funding transaction, with source details where possible. USD ACH credits could include private-preview `bank_transfer.network_details.ach` data with sales approval. The sandbox-only credit simulation added virtual funds using a network supported for the country and currency. The `2026-06-24.preview` example used `/v2/test_helpers/financial_addresses/{id}/credit` and checked the financial account balance afterward (L18, L429–L454, L485–L512).\n- Automatic rules split a connected account’s payments balance during scheduled payouts. The guide specified at least one active financial account, currency support and one destination per currency. Rules could be configured on a manual schedule, but activation required automatic payouts. The `2026-06-24.preview` example used `/v1/balance_settings` with `Stripe-Account` (L514–L539).\n- `transfer_up_to_amount` required a bank account for the currency, sent any excess there and transferred the entire balance to the financial account if below the cap. `transfer_all` needed no external bank account. Updates required the complete configuration for the currency. The guide also showed removal and retrieval (L542–L567, L569–L604).\n\n## Related\n\n- [[stripe]]\n- [[stripe-money-management-v2]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07|treasury/connect/moving-money/fund-a-financial-account · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "You should only credit financial accounts using external bank accounts that you own.",
+            "location": "L63"
+          },
+          {
+            "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only. Consumer financial accounts aren’t supported.",
+            "location": "L184"
+          },
+          {
+            "text": "If a pending or active mandate already exists for the same user and credential, Stripe returns that existing mandate rather than creating another one.",
+            "location": "L265"
+          },
+          {
+            "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit. Otherwise, the request returns an error.",
+            "location": "L347"
+          },
+          {
+            "text": "You can also configure automatic transfer rules for users on a manual payout schedule.",
+            "location": "L528"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-moving-money-fund-a-financial-account",
+              "target_path": "wiki/concepts/stripe-money-management-v2.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Overview",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-moving-money-fund-a-financial-account]] — November 2026 Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The captured Direct Debit Instructions contain incomplete wording at L235 and should not be treated as a complete consent template."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07.md",
+        "raw_sha256": "e4e36cfd4066413f3203a51be57d3fd2549f6226db5b6676830ff21c3d472e41",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "You should only credit financial accounts using external bank accounts that you own.",
+          "line": 63
+        },
+        {
+          "text": "In the US, inbound transfers are available in private preview for commercial financial accounts only. Consumer financial accounts aren’t supported.",
+          "line": 184
+        },
+        {
+          "text": "If a pending or active mandate already exists for the same user and credential, Stripe returns that existing mandate rather than creating another one.",
+          "line": 265
+        },
+        {
+          "text": "You must have an active mandate in place before requesting an inbound transfer using a Bacs debit. Otherwise, the request returns an error.",
+          "line": 347
+        },
+        {
+          "text": "You can also configure automatic transfer rules for users on a manual payout schedule.",
+          "line": 528
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-moving-money-fund-a-financial-account",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account",
+        "raw_path": "raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07.md",
+        "raw_sha256": "e4e36cfd4066413f3203a51be57d3fd2549f6226db5b6676830ff21c3d472e41",
+        "complete_lines": [
+          1,
+          604
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-moving-money-fund-a-financial-account.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-money-management-v2.md",
+        "concept_sha256": "fa92d11e2dfc10a2960694e2c3717c0e6d4522f586906ea0bb59afecff69ccb1",
+        "anchor": "Overview",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

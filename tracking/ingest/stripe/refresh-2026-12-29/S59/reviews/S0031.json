@@ -1,0 +1,509 @@
+{
+  "source/1/checks.json": {
+    "job": "S0031",
+    "stage": "source",
+    "raw_sha256": "a7c12dc65d432f6afdfbcc0803101607ec47ce1b6d6d741592749bd734585a0f",
+    "result_sha256": "60afae3994ae4dd23bf241066a1f897c2f6b7f82b295995f7d6ada2b10f0ba07",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0031",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-agentic-commerce-sellers-use-cases-booking.md",
+    "canonical_url": "https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking",
+    "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md",
+    "raw_sha256": "a7c12dc65d432f6afdfbcc0803101607ec47ce1b6d6d741592749bd734585a0f",
+    "concept": "stripe-agentic-commerce",
+    "source_baseline": "5a404d439981060f0c6d860b0db709612d00f1c25d3254d3648dc0f4c2f30be6",
+    "concept_baseline": "4368408b2f93477d5b3b1dba399335a2130d9c61a7a4ed901806cd8761528ea1"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0031",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Service Bookings and Payments from Agents\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking\"\nraw_files:\n  - \"stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md\"\n  - \"stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md\"\ntags: [stripe, agentic-commerce, booking, mcp, ucp, shared-payment-token]\n---\n\n## December 29, 2026 · Accept service bookings and payments from agents\n\nService businesses can support agents through their existing website, booking APIs or MCP tools. The customer authorizes payment through Link, the agent passes the credential to the business, and the business processes payment and confirms the booking.\n\n- For direct integrations, return supported handlers, the final amount, currency and credential expiry before checkout completes. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions.\n- Accept a Shared Payment Token (SPT) scoped to your Stripe profile or a tokenized card if you don’t accept SPTs. Discuss third-party SPT resolution access with Stripe. Verify both PaymentIntent success and the signed `shared_payment.granted_token.deactivated` event in sandbox testing. Live tests charge the selected payment method.\n\nNovember 7, 2026 presented a Stripe account and profile plus a booking API or MCP server as prerequisites and gave a single 180-day expiry maximum after issuance (lines 19–28, 168). December 29, 2026 adds a website route and distinguishes agent-set maxima of 365 days for non-recurring credentials and 5 years for recurring credentials after issuance, subject to country restrictions (lines 11–30, 198). Both retain the handler disclosure and payment result instructions (November lines 168, 228 and December lines 198, 258). December omits November’s explicit retry and 24-hour retention guidance while retaining example idempotency headers (November lines 250, 297, 326–330 and December lines 280, 327, 360–364).\n\nEvidence — [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29|Accept service bookings and payments from agents, December 29]] · December 29, 2026 lines 11–47, 69–89, 190–200, 256–276, 315–323 and 362–378.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes accepting agent bookings and payments through a seller’s existing API or MCP server. The seller needs a Stripe account and profile, plus a structured booking interface. Stripe specifies no mandatory endpoint names, tool names or payload schema. An agent partner can impose additional requirements (raw lines 9–28).\n\n## Booking and payment flow\n\n- Expose operations for searching availability, creating, retrieving, modifying, completing and canceling bookings. Use stable slot and booking identifiers. Return structured recoverable errors, such as a `409 slot_unavailable` in the guide’s example, so the agent can search again (raw lines 50–158).\n- Before payment completion, return supported handlers, the final amount/currency and credential expiry. The guide states a maximum expiry of 180 days from issuance. It recommends the [[ucp|UCP]] handler specification while allowing provider or bespoke handlers. The handler and booking payloads are examples.\n- Link Agent Wallet supplies either an SPT or a card credential for this flow (raw lines 160–164). An agent obtains a customer-approved credential and supplies the booking ID, handler ID, instrument type and credential. Process it, then return the booking and payment result. A Stripe [[stripe-shared-payment-tokens|SPT]] is scoped to the seller’s Stripe profile. The PaymentIntent example uses `payment_method_data[shared_payment_granted_token]` and `confirm=true`, with header `2026-09-30.preview`. For SPT resolution with another processor, the guide directs sellers to Stripe to discuss access. For a Stripe-tokenized card, use the Payment Intents API. If the seller’s or processor’s handler encrypted the credential, decrypt and process it according to that handler (raw lines 285–287). See raw lines 166–324 for the handler and booking examples.\n\n## Retries and testing\n\nFor the seller booking interface, the guide recommends using an `Idempotency-Key`: repeat the original response for the same key and payload, return HTTP 409 if the payload differs, and keep records for at least 24 hours. This is guidance for the seller’s interface (raw lines 326–330).\n\nA sandbox test helper can grant scoped test SPTs without an agent. The guide directs the seller to verify both the PaymentIntent outcome and the signed `shared_payment.granted_token.deactivated` event. Its live test uses a one-time SPT from the seller’s own Link account and charges the selected method (raw lines 332–348).\n\n## Related\n\n- [[stripe-agentic-commerce]] covers the other seller and agent-commerce paths.\n- [[source-stripe-shared-payment-tokens]] covers the separate SPT model.\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29|December 29, 2026 · Accept service bookings and payments from agents]]\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07|Stripe service booking guide, captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "Agents can reach your business by navigating your website or connecting directly to your systems.",
+        "location": "L11"
+      },
+      {
+        "text": "Agents can set a non-recurring credential expiration to a maximum of 365 days after issuance, and recurring credential expiration to a maximum of 5 years after issuance, subject to country restrictions.",
+        "location": "L198"
+      },
+      {
+        "text": "After you process the credential, return the booking state and payment result.",
+        "location": "L258"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0031-route",
+          "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-agentic-commerce-sellers-use-cases-booking#December 29, 2026 · Accept service bookings and payments from agents|Accept service bookings and payments from agents]] — December 29, 2026 Stripe seller guide to accepting agent bookings through web checkout, APIs or MCP and processing customer-approved payment credentials.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md",
+    "raw_sha256": "a7c12dc65d432f6afdfbcc0803101607ec47ce1b6d6d741592749bd734585a0f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0031",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The existing November booking reference is historical, and the other topic instructions concern distinct integrations. The three quotes and reciprocal route are accurate. The dated comparison correctly distinguishes expiry changes, example edits and omitted retry guidance. The source overgeneralizes Link authorization and sandbox verification, and the first answer overstates the third-party resolution prerequisite. Local checks reported no findings.",
+    "required_changes": [
+      "In the current chapter, describe customer authorization through Link as the typical Link Agent Wallet flow. Website support can use existing checkout flows, and the guide conditions Link Agent Wallet authorization on enabling Link (December lines 15–17, 38–47).",
+      "Scope the chapter’s PaymentIntent success and signed shared_payment.granted_token.deactivated event checks to the sandbox SPT test. The guide does not prescribe those checks for every card or third-party payment test (December lines 319–323, 364–376).",
+      "In the first answer, replace the assertion that third-party resolution requires discussing access with Stripe with the guide’s direction to contact a Stripe representative to discuss availability and access requirements (December line 276)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S0031-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:23:33+00:00",
+    "job": "S0031",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "10d1058be9112db44277e0422afa14b5f479662a1d355c8a4497c39a4b3fc296",
+    "deadline": 165,
+    "bytes": 75338,
+    "thread_sha256": "7595d7b571cd389bd11f3048ab5b21023e7aa03cc6d453de17efd19cc424a31b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25986,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 332,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-30T00:24:09+00:00",
+    "elapsed": 35.739738958887756,
+    "answer": "99636e205139d832d6197424fca5f1a0069497a7b753c518bc68b36124b61fc8"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:23:33+00:00",
+    "job": "S0031",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "10d1058be9112db44277e0422afa14b5f479662a1d355c8a4497c39a4b3fc296",
+    "deadline": 165,
+    "bytes": 75338,
+    "thread_sha256": "7595d7b571cd389bd11f3048ab5b21023e7aa03cc6d453de17efd19cc424a31b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25986,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 332,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-30T00:24:09+00:00",
+    "elapsed": 35.739738958887756,
+    "answer": "99636e205139d832d6197424fca5f1a0069497a7b753c518bc68b36124b61fc8"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0031",
+    "attempt": 1,
+    "at": "2026-12-30T00:24:09+00:00",
+    "topic": "wiki/concepts/stripe-agentic-commerce.md",
+    "comparison": "be9ff7f39cf2829f4a76b9a047d57aefc8bcba7dee12ab9f651369a4b462e48d",
+    "review": "99636e205139d832d6197424fca5f1a0069497a7b753c518bc68b36124b61fc8",
+    "reason": "Topic clear. The existing November booking reference is historical, and the other topic instructions concern distinct integrations. The three quotes and reciprocal route are accurate. The dated comparison correctly distinguishes expiry changes, example edits and omitted retry guidance. The source overgeneralizes Link authorization and sandbox verification, and the first answer overstates the third-party resolution prerequisite. Local checks reported no findings.",
+    "decisions": [
+      "In the current chapter, describe customer authorization through Link as the typical Link Agent Wallet flow. Website support can use existing checkout flows, and the guide conditions Link Agent Wallet authorization on enabling Link (December lines 15–17, 38–47).",
+      "Scope the chapter’s PaymentIntent success and signed shared_payment.granted_token.deactivated event checks to the sandbox SPT test. The guide does not prescribe those checks for every card or third-party payment test (December lines 319–323, 364–376).",
+      "In the first answer, replace the assertion that third-party resolution requires discussing access with Stripe with the guide’s direction to contact a Stripe representative to discuss availability and access requirements (December line 276)."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Agents can reach your business by navigating your website or connecting directly to your systems."
+      },
+      {
+        "line": 198,
+        "text": "Agents can set a non-recurring credential expiration to a maximum of 365 days after issuance, and recurring credential expiration to a maximum of 5 years after issuance, subject to country restrictions."
+      },
+      {
+        "line": 258,
+        "text": "After you process the credential, return the booking state and payment result."
+      }
+    ],
+    "summary": "Service businesses can support agents through their existing website, booking APIs or MCP tools. The customer authorizes payment through Link, the agent passes the credential to the business, and the business processes payment and confirms the booking.",
+    "details": "- For direct integrations, return supported handlers, the final amount, currency and credential expiry before checkout completes. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions.\n- Accept a Shared Payment Token (SPT) scoped to your Stripe profile or a tokenized card if you don’t accept SPTs. Discuss third-party SPT resolution access with Stripe. Verify both PaymentIntent success and the signed `shared_payment.granted_token.deactivated` event in sandbox testing. Live tests charge the selected payment method.",
+    "change": "November 7, 2026 presented a Stripe account and profile plus a booking API or MCP server as prerequisites and gave a single 180-day expiry maximum after issuance (lines 19–28, 168). December 29, 2026 adds a website route and distinguishes agent-set maxima of 365 days for non-recurring credentials and 5 years for recurring credentials after issuance, subject to country restrictions (lines 11–30, 198). Both retain the handler disclosure and payment result instructions (November lines 168, 228 and December lines 198, 258). December omits November’s explicit retry and 24-hour retention guidance while retaining example idempotency headers (November lines 250, 297, 326–330 and December lines 280, 327, 360–364).",
+    "locator": "December 29, 2026 lines 11–47, 69–89, 190–200, 256–276, 315–323 and 362–378.",
+    "caption": "December 29, 2026 Stripe seller guide to accepting agent bookings through web checkout, APIs or MCP and processing customer-approved payment credentials.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide lets a service business support browsing agents through its website or expose booking operations through APIs or MCP tools. Stripe Checkout UIs include WebMCP calls, and enabling Link lets customers authorize through Link Agent Wallet without additional integration work. Direct integrations can use their own schema, subject to agent-specific requirements (lines 11–34). Before direct checkout completes, the seller returns supported handlers, final amount, currency and expiry. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions (lines 192–198). The customer authorizes through Link, the agent submits the credential, and the seller processes payment and returns the booking state and payment result. Payment can accompany booking creation (lines 42–47, 258). For a profile-scoped SPT, Stripe shows `payment_method_data[shared_payment_granted_token]` with `confirm=true` using `2026-09-30.preview`. Third-party resolution requires discussing access with Stripe. If the seller doesn’t accept SPTs, the agent sends a tokenized card. The example `confirmed` and `succeeded` states illustrate success, without guaranteeing it (lines 262–276, 300–323).",
+      "November 7, 2026 listed a Stripe account and profile plus a booking API or MCP server as prerequisites. December 29, 2026 also describes website navigation and existing checkout, while retaining flexible direct interfaces and possible partner requirements (November lines 9–28 and December lines 11–34). Both require the seller to return handlers, final amount, currency and expiry before checkout completes. November gave a single maximum of 180 days after issuance. December names the agent as setting up to 365 days for non-recurring credentials or 5 years for recurring credentials after issuance, subject to country restrictions, and explicitly covers one-time, multi-use, recurring, subscription and merchant-initiated payments (November lines 162–168 and December lines 192–198). The Stripe handler example changes the Link instrument’s `network_id` to `business_profile` and the handler environment from `production` to `livemode`. These are example edits, with the SPT PaymentIntent field, `confirm=true` and `2026-09-30.preview` unchanged (November lines 193–202, 234–243 and December lines 223–232, 264–273). November advised replaying the original response for the same key and payload, returning HTTP 409 for a changed payload and retaining records for at least 24 hours. December retains example `Idempotency-Key` headers but omits that advice, which does not establish a runtime change (November lines 250, 297, 326–330 and December lines 280, 327, 360–364)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:23:05+00:00",
+    "job": "S0031",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "09ad5961a6cb25f91746d27d5559fa6d7fa68ac2700c30adeee43c3b3bc483af",
+    "deadline": 165,
+    "bytes": 66422,
+    "thread_sha256": "70c727ad625e83f0325787fe3618a6609c8d2e2d77c07c1064ab075a023bf81e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23921,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1094,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:33+00:00",
+    "elapsed": 27.81899695796892,
+    "answer": "688bedc9b5c55a179255abe5b9e481857db3733d5f968d9f459610fba0fe9e4e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:23:05+00:00",
+    "job": "S0031",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "09ad5961a6cb25f91746d27d5559fa6d7fa68ac2700c30adeee43c3b3bc483af",
+    "deadline": 165,
+    "bytes": 66422,
+    "thread_sha256": "70c727ad625e83f0325787fe3618a6609c8d2e2d77c07c1064ab075a023bf81e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23921,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1094,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:33+00:00",
+    "elapsed": 27.81899695796892,
+    "answer": "688bedc9b5c55a179255abe5b9e481857db3733d5f968d9f459610fba0fe9e4e"
+  },
+  "source/2/checks.json": {
+    "job": "S0031",
+    "stage": "source",
+    "raw_sha256": "a7c12dc65d432f6afdfbcc0803101607ec47ce1b6d6d741592749bd734585a0f",
+    "result_sha256": "7e430c313e79b0e49bfab5e08a44563a1ce9f8a5a7924e610ffad7b6a8d89148",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S0031",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-agentic-commerce-sellers-use-cases-booking.md",
+    "canonical_url": "https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking",
+    "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md",
+    "raw_sha256": "a7c12dc65d432f6afdfbcc0803101607ec47ce1b6d6d741592749bd734585a0f",
+    "concept": "stripe-agentic-commerce",
+    "source_baseline": "5a404d439981060f0c6d860b0db709612d00f1c25d3254d3648dc0f4c2f30be6",
+    "concept_baseline": "4368408b2f93477d5b3b1dba399335a2130d9c61a7a4ed901806cd8761528ea1"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S0031",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Service Bookings and Payments from Agents\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking\"\nraw_files:\n  - \"stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md\"\n  - \"stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md\"\ntags: [stripe, agentic-commerce, booking, mcp, ucp, shared-payment-token]\n---\n\n## December 29, 2026 · Accept service bookings and payments from agents\n\nService businesses can support agents through existing website checkout flows, booking APIs or MCP tools. With Link enabled, customers can authorize payments through Link Agent Wallet. In the typical wallet flow, the agent passes the approved credential to the business, which processes payment and confirms the booking.\n\n- For direct integrations, return supported handlers, the final amount, currency and credential expiry before checkout completes. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions.\n- Accept a Shared Payment Token (SPT) scoped to your Stripe profile or a tokenized card if you don’t accept SPTs. For third-party SPT resolution, contact your Stripe representative about availability and access requirements. In the sandbox SPT test, verify `PaymentIntent` success and receipt of the `shared_payment.granted_token.deactivated` event, and verify the webhook signature. The live SPT test charges the selected payment method.\n\nNovember 7, 2026 listed a Stripe account and profile plus a booking API or MCP server as prerequisites and gave a single 180-day expiry maximum after issuance (lines 19–28, 168). December 29, 2026 adds a website route and distinguishes agent-set maxima of 365 days for non-recurring credentials and 5 years for recurring credentials after issuance, subject to country restrictions (lines 11–30, 198). Both retain the handler disclosure and payment result instructions (November lines 168, 228 and December lines 198, 258). December omits November’s explicit retry and minimum 24-hour retention guidance while retaining example idempotency headers (November lines 250, 297, 326–330 and December lines 280, 327, 360–364).\n\nEvidence — [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29|Accept service bookings and payments from agents, December 29]] · December 29, 2026 lines 11–47, 69–89, 190–200, 256–276, 315–323 and 362–378.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes accepting agent bookings and payments through a seller’s existing API or MCP server. The seller needs a Stripe account and profile, plus a structured booking interface. Stripe specifies no mandatory endpoint names, tool names or payload schema. An agent partner can impose additional requirements (raw lines 9–28).\n\n## Booking and payment flow\n\n- Expose operations for searching availability, creating, retrieving, modifying, completing and canceling bookings. Use stable slot and booking identifiers. Return structured recoverable errors, such as a `409 slot_unavailable` in the guide’s example, so the agent can search again (raw lines 50–158).\n- Before payment completion, return supported handlers, the final amount/currency and credential expiry. The guide states a maximum expiry of 180 days from issuance. It recommends the [[ucp|UCP]] handler specification while allowing provider or bespoke handlers. The handler and booking payloads are examples.\n- Link Agent Wallet supplies either an SPT or a card credential for this flow (raw lines 160–164). An agent obtains a customer-approved credential and supplies the booking ID, handler ID, instrument type and credential. Process it, then return the booking and payment result. A Stripe [[stripe-shared-payment-tokens|SPT]] is scoped to the seller’s Stripe profile. The PaymentIntent example uses `payment_method_data[shared_payment_granted_token]` and `confirm=true`, with header `2026-09-30.preview`. For SPT resolution with another processor, the guide directs sellers to Stripe to discuss access. For a Stripe-tokenized card, use the Payment Intents API. If the seller’s or processor’s handler encrypted the credential, decrypt and process it according to that handler (raw lines 285–287). See raw lines 166–324 for the handler and booking examples.\n\n## Retries and testing\n\nFor the seller booking interface, the guide recommends using an `Idempotency-Key`: repeat the original response for the same key and payload, return HTTP 409 if the payload differs, and keep records for at least 24 hours. This is guidance for the seller’s interface (raw lines 326–330).\n\nA sandbox test helper can grant scoped test SPTs without an agent. The guide directs the seller to verify both the PaymentIntent outcome and the signed `shared_payment.granted_token.deactivated` event. Its live test uses a one-time SPT from the seller’s own Link account and charges the selected method (raw lines 332–348).\n\n## Related\n\n- [[stripe-agentic-commerce]] covers the other seller and agent-commerce paths.\n- [[source-stripe-shared-payment-tokens]] covers the separate SPT model.\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29|December 29, 2026 · Accept service bookings and payments from agents]]\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07|Stripe service booking guide, captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "Agents can reach your business by navigating your website or connecting directly to your systems.",
+        "location": "L11"
+      },
+      {
+        "text": "Agents can set a non-recurring credential expiration to a maximum of 365 days after issuance, and recurring credential expiration to a maximum of 5 years after issuance, subject to country restrictions.",
+        "location": "L198"
+      },
+      {
+        "text": "After you process the credential, return the booking state and payment result.",
+        "location": "L258"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0031-route",
+          "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-agentic-commerce-sellers-use-cases-booking#December 29, 2026 · Accept service bookings and payments from agents|Accept service bookings and payments from agents]] — December 29, 2026 Stripe seller guide to accepting agent bookings through web checkout, APIs or MCP and processing customer-approved payment credentials.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md",
+    "raw_sha256": "a7c12dc65d432f6afdfbcc0803101607ec47ce1b6d6d741592749bd734585a0f",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S0031",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November booking link is historically scoped, and the other integration instructions concern distinct flows. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 19–28 and 168 and December lines 11–34 and 198 support the integration choices and revised expiration limits, including the agent’s role and country restrictions. The comparison correctly separates handler example edits from unchanged PaymentIntent instructions and distinguishes omitted retry guidance from runtime changes. The payment outcomes, processor access qualification and live testing warning are accurate. All three quotes match the current lines, and the dated route resolves to the proposed chapter. The local checks found no issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0031-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:24:41+00:00",
+    "job": "S0031",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "0c1fc1e0c5a829004879b80a5d4335dab87104d3a5f687d15fd33f6aa4a6ec2d",
+    "deadline": 165,
+    "bytes": 75895,
+    "thread_sha256": "f7f57ba81894473a0d19ca6dda4bd6a2dfa6e04b00bf7aca9a5366d8cca2a811",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26082,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 209,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:15+00:00",
+    "elapsed": 33.90140154096298,
+    "answer": "a9668ac28adb8355c12846149e908bb2108cb8d688e3d958af02f4761bff6608"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:24:41+00:00",
+    "job": "S0031",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "0c1fc1e0c5a829004879b80a5d4335dab87104d3a5f687d15fd33f6aa4a6ec2d",
+    "deadline": 165,
+    "bytes": 75895,
+    "thread_sha256": "f7f57ba81894473a0d19ca6dda4bd6a2dfa6e04b00bf7aca9a5366d8cca2a811",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26082,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 209,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:15+00:00",
+    "elapsed": 33.90140154096298,
+    "answer": "a9668ac28adb8355c12846149e908bb2108cb8d688e3d958af02f4761bff6608"
+  },
+  "source/2/topic-review.json": {
+    "job": "S0031",
+    "attempt": 2,
+    "at": "2026-12-30T00:25:15+00:00",
+    "topic": "wiki/concepts/stripe-agentic-commerce.md",
+    "comparison": "be9ff7f39cf2829f4a76b9a047d57aefc8bcba7dee12ab9f651369a4b462e48d",
+    "review": "a9668ac28adb8355c12846149e908bb2108cb8d688e3d958af02f4761bff6608",
+    "reason": "Topic clear. The existing November booking link is historically scoped, and the other integration instructions concern distinct flows. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 19–28 and 168 and December lines 11–34 and 198 support the integration choices and revised expiration limits, including the agent’s role and country restrictions. The comparison correctly separates handler example edits from unchanged PaymentIntent instructions and distinguishes omitted retry guidance from runtime changes. The payment outcomes, processor access qualification and live testing warning are accurate. All three quotes match the current lines, and the dated route resolves to the proposed chapter. The local checks found no issues.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Agents can reach your business by navigating your website or connecting directly to your systems."
+      },
+      {
+        "line": 198,
+        "text": "Agents can set a non-recurring credential expiration to a maximum of 365 days after issuance, and recurring credential expiration to a maximum of 5 years after issuance, subject to country restrictions."
+      },
+      {
+        "line": 258,
+        "text": "After you process the credential, return the booking state and payment result."
+      }
+    ],
+    "summary": "Service businesses can support agents through existing website checkout flows, booking APIs or MCP tools. With Link enabled, customers can authorize payments through Link Agent Wallet. In the typical wallet flow, the agent passes the approved credential to the business, which processes payment and confirms the booking.",
+    "details": "- For direct integrations, return supported handlers, the final amount, currency and credential expiry before checkout completes. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions.\n- Accept a Shared Payment Token (SPT) scoped to your Stripe profile or a tokenized card if you don’t accept SPTs. For third-party SPT resolution, contact your Stripe representative about availability and access requirements. In the sandbox SPT test, verify `PaymentIntent` success and receipt of the `shared_payment.granted_token.deactivated` event, and verify the webhook signature. The live SPT test charges the selected payment method.",
+    "change": "November 7, 2026 listed a Stripe account and profile plus a booking API or MCP server as prerequisites and gave a single 180-day expiry maximum after issuance (lines 19–28, 168). December 29, 2026 adds a website route and distinguishes agent-set maxima of 365 days for non-recurring credentials and 5 years for recurring credentials after issuance, subject to country restrictions (lines 11–30, 198). Both retain the handler disclosure and payment result instructions (November lines 168, 228 and December lines 198, 258). December omits November’s explicit retry and minimum 24-hour retention guidance while retaining example idempotency headers (November lines 250, 297, 326–330 and December lines 280, 327, 360–364).",
+    "locator": "December 29, 2026 lines 11–47, 69–89, 190–200, 256–276, 315–323 and 362–378.",
+    "caption": "December 29, 2026 Stripe seller guide to accepting agent bookings through web checkout, APIs or MCP and processing customer-approved payment credentials.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide describes how a service business can support browsing agents through existing website checkout or expose booking operations through APIs or MCP tools. Stripe Checkout UIs include WebMCP calls, and enabling Link lets customers authorize through Link Agent Wallet without additional integration work. Direct integrations can use their own schema, subject to agent-specific requirements (lines 11–34). In the typical Link Agent Wallet flow, the customer authorizes payment, the agent passes the credential to the seller, and the seller processes payment and confirms the booking. Payment can accompany booking creation (lines 38–47). Before direct checkout completes, the seller returns supported handlers, final amount, currency and expiry. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions (lines 192–198). The seller processes the credential and returns the booking state and payment result. For an SPT scoped to the seller’s Stripe profile, the PaymentIntent example uses `payment_method_data[shared_payment_granted_token]` with `confirm=true` and `2026-09-30.preview`. For another processor, Stripe directs the seller to contact its Stripe representative to discuss SPT resolution availability and access requirements (lines 258–276). If the seller doesn’t accept SPTs, the agent sends a tokenized card. The example `confirmed` and `succeeded` states illustrate a successful outcome without guaranteeing it (lines 300–323).",
+      "November 7, 2026 listed a Stripe account and profile plus a booking API or MCP server as prerequisites. December 29, 2026 also describes website navigation and existing checkout, while retaining flexible direct interfaces and possible partner requirements (November lines 9–28 and December lines 11–34). Both direct sellers to return handlers, final amount, currency and expiry before checkout completes. November gave a single maximum of 180 days after issuance. December names the agent as setting up to 365 days for non-recurring credentials or 5 years for recurring credentials after issuance, subject to country restrictions, and explicitly describes Link Agent Wallet support for one-time, multi-use, recurring, subscription and merchant-initiated payments (November lines 162–168 and December lines 192–198). The Stripe handler example changes the Link instrument’s `network_id` to `business_profile` and the handler environment from `production` to `livemode`. These are example edits. The SPT PaymentIntent field `payment_method_data[shared_payment_granted_token]`, `confirm=true` and example version `2026-09-30.preview` remain unchanged (November lines 193–202, 234–243 and December lines 223–232, 264–273). November advised replaying the original response for the same key and payload, returning HTTP 409 for a changed payload and retaining records for at least 24 hours. December retains example `Idempotency-Key` headers but omits that advice. The omission establishes no runtime change (November lines 250, 297, 326–330 and December lines 280, 327, 360–364)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:24:09+00:00",
+    "job": "S0031",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "da2fd12fe8dd42a6f6e72e8258c388bf663e9a965e84d0f86ae2c93556b51637",
+    "deadline": 165,
+    "bytes": 73351,
+    "thread_sha256": "dc2cb0e6ba80d2c547e0d8d086984589dafefd1b7d10eb8666609d66fa1008b5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25383,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1243,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:41+00:00",
+    "elapsed": 31.972065458074212,
+    "answer": "d256d6532e639eb296dcb32b190879cfe6f2eaff3dae9aa20e1466203ed6a2cd"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:24:09+00:00",
+    "job": "S0031",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "da2fd12fe8dd42a6f6e72e8258c388bf663e9a965e84d0f86ae2c93556b51637",
+    "deadline": 165,
+    "bytes": 73351,
+    "thread_sha256": "dc2cb0e6ba80d2c547e0d8d086984589dafefd1b7d10eb8666609d66fa1008b5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25383,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1243,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:41+00:00",
+    "elapsed": 31.972065458074212,
+    "answer": "d256d6532e639eb296dcb32b190879cfe6f2eaff3dae9aa20e1466203ed6a2cd"
+  },
+  "source/approved.json": {
+    "job": "S0031",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S0031",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Service Bookings and Payments from Agents\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking\"\nraw_files:\n  - \"stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md\"\n  - \"stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md\"\ntags: [stripe, agentic-commerce, booking, mcp, ucp, shared-payment-token]\n---\n\n## December 29, 2026 · Accept service bookings and payments from agents\n\nService businesses can support agents through existing website checkout flows, booking APIs or MCP tools. With Link enabled, customers can authorize payments through Link Agent Wallet. In the typical wallet flow, the agent passes the approved credential to the business, which processes payment and confirms the booking.\n\n- For direct integrations, return supported handlers, the final amount, currency and credential expiry before checkout completes. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions.\n- Accept a Shared Payment Token (SPT) scoped to your Stripe profile or a tokenized card if you don’t accept SPTs. For third-party SPT resolution, contact your Stripe representative about availability and access requirements. In the sandbox SPT test, verify `PaymentIntent` success and receipt of the `shared_payment.granted_token.deactivated` event, and verify the webhook signature. The live SPT test charges the selected payment method.\n\nNovember 7, 2026 listed a Stripe account and profile plus a booking API or MCP server as prerequisites and gave a single 180-day expiry maximum after issuance (lines 19–28, 168). December 29, 2026 adds a website route and distinguishes agent-set maxima of 365 days for non-recurring credentials and 5 years for recurring credentials after issuance, subject to country restrictions (lines 11–30, 198). Both retain the handler disclosure and payment result instructions (November lines 168, 228 and December lines 198, 258). December omits November’s explicit retry and minimum 24-hour retention guidance while retaining example idempotency headers (November lines 250, 297, 326–330 and December lines 280, 327, 360–364).\n\nEvidence — [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29|Accept service bookings and payments from agents, December 29]] · December 29, 2026 lines 11–47, 69–89, 190–200, 256–276, 315–323 and 362–378.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes accepting agent bookings and payments through a seller’s existing API or MCP server. The seller needs a Stripe account and profile, plus a structured booking interface. Stripe specifies no mandatory endpoint names, tool names or payload schema. An agent partner can impose additional requirements (raw lines 9–28).\n\n## Booking and payment flow\n\n- Expose operations for searching availability, creating, retrieving, modifying, completing and canceling bookings. Use stable slot and booking identifiers. Return structured recoverable errors, such as a `409 slot_unavailable` in the guide’s example, so the agent can search again (raw lines 50–158).\n- Before payment completion, return supported handlers, the final amount/currency and credential expiry. The guide states a maximum expiry of 180 days from issuance. It recommends the [[ucp|UCP]] handler specification while allowing provider or bespoke handlers. The handler and booking payloads are examples.\n- Link Agent Wallet supplies either an SPT or a card credential for this flow (raw lines 160–164). An agent obtains a customer-approved credential and supplies the booking ID, handler ID, instrument type and credential. Process it, then return the booking and payment result. A Stripe [[stripe-shared-payment-tokens|SPT]] is scoped to the seller’s Stripe profile. The PaymentIntent example uses `payment_method_data[shared_payment_granted_token]` and `confirm=true`, with header `2026-09-30.preview`. For SPT resolution with another processor, the guide directs sellers to Stripe to discuss access. For a Stripe-tokenized card, use the Payment Intents API. If the seller’s or processor’s handler encrypted the credential, decrypt and process it according to that handler (raw lines 285–287). See raw lines 166–324 for the handler and booking examples.\n\n## Retries and testing\n\nFor the seller booking interface, the guide recommends using an `Idempotency-Key`: repeat the original response for the same key and payload, return HTTP 409 if the payload differs, and keep records for at least 24 hours. This is guidance for the seller’s interface (raw lines 326–330).\n\nA sandbox test helper can grant scoped test SPTs without an agent. The guide directs the seller to verify both the PaymentIntent outcome and the signed `shared_payment.granted_token.deactivated` event. Its live test uses a one-time SPT from the seller’s own Link account and charges the selected method (raw lines 332–348).\n\n## Related\n\n- [[stripe-agentic-commerce]] covers the other seller and agent-commerce paths.\n- [[source-stripe-shared-payment-tokens]] covers the separate SPT model.\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29|December 29, 2026 · Accept service bookings and payments from agents]]\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07|Stripe service booking guide, captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "Agents can reach your business by navigating your website or connecting directly to your systems.",
+          "location": "L11"
+        },
+        {
+          "text": "Agents can set a non-recurring credential expiration to a maximum of 365 days after issuance, and recurring credential expiration to a maximum of 5 years after issuance, subject to country restrictions.",
+          "location": "L198"
+        },
+        {
+          "text": "After you process the credential, return the booking state and payment result.",
+          "location": "L258"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0031-route",
+            "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-agentic-commerce-sellers-use-cases-booking#December 29, 2026 · Accept service bookings and payments from agents|Accept service bookings and payments from agents]] — December 29, 2026 Stripe seller guide to accepting agent bookings through web checkout, APIs or MCP and processing customer-approved payment credentials.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md",
+      "raw_sha256": "a7c12dc65d432f6afdfbcc0803101607ec47ce1b6d6d741592749bd734585a0f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Agents can reach your business by navigating your website or connecting directly to your systems."
+        },
+        {
+          "line": 198,
+          "text": "Agents can set a non-recurring credential expiration to a maximum of 365 days after issuance, and recurring credential expiration to a maximum of 5 years after issuance, subject to country restrictions."
+        },
+        {
+          "line": 258,
+          "text": "After you process the credential, return the booking state and payment result."
+        }
+      ],
+      "summary": "Service businesses can support agents through existing website checkout flows, booking APIs or MCP tools. With Link enabled, customers can authorize payments through Link Agent Wallet. In the typical wallet flow, the agent passes the approved credential to the business, which processes payment and confirms the booking.",
+      "details": "- For direct integrations, return supported handlers, the final amount, currency and credential expiry before checkout completes. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions.\n- Accept a Shared Payment Token (SPT) scoped to your Stripe profile or a tokenized card if you don’t accept SPTs. For third-party SPT resolution, contact your Stripe representative about availability and access requirements. In the sandbox SPT test, verify `PaymentIntent` success and receipt of the `shared_payment.granted_token.deactivated` event, and verify the webhook signature. The live SPT test charges the selected payment method.",
+      "change": "November 7, 2026 listed a Stripe account and profile plus a booking API or MCP server as prerequisites and gave a single 180-day expiry maximum after issuance (lines 19–28, 168). December 29, 2026 adds a website route and distinguishes agent-set maxima of 365 days for non-recurring credentials and 5 years for recurring credentials after issuance, subject to country restrictions (lines 11–30, 198). Both retain the handler disclosure and payment result instructions (November lines 168, 228 and December lines 198, 258). December omits November’s explicit retry and minimum 24-hour retention guidance while retaining example idempotency headers (November lines 250, 297, 326–330 and December lines 280, 327, 360–364).",
+      "locator": "December 29, 2026 lines 11–47, 69–89, 190–200, 256–276, 315–323 and 362–378.",
+      "caption": "December 29, 2026 Stripe seller guide to accepting agent bookings through web checkout, APIs or MCP and processing customer-approved payment credentials.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide describes how a service business can support browsing agents through existing website checkout or expose booking operations through APIs or MCP tools. Stripe Checkout UIs include WebMCP calls, and enabling Link lets customers authorize through Link Agent Wallet without additional integration work. Direct integrations can use their own schema, subject to agent-specific requirements (lines 11–34). In the typical Link Agent Wallet flow, the customer authorizes payment, the agent passes the credential to the seller, and the seller processes payment and confirms the booking. Payment can accompany booking creation (lines 38–47). Before direct checkout completes, the seller returns supported handlers, final amount, currency and expiry. Agents can set expiry up to 365 days after issuance for non-recurring credentials or 5 years for recurring credentials, subject to country restrictions (lines 192–198). The seller processes the credential and returns the booking state and payment result. For an SPT scoped to the seller’s Stripe profile, the PaymentIntent example uses `payment_method_data[shared_payment_granted_token]` with `confirm=true` and `2026-09-30.preview`. For another processor, Stripe directs the seller to contact its Stripe representative to discuss SPT resolution availability and access requirements (lines 258–276). If the seller doesn’t accept SPTs, the agent sends a tokenized card. The example `confirmed` and `succeeded` states illustrate a successful outcome without guaranteeing it (lines 300–323).",
+        "November 7, 2026 listed a Stripe account and profile plus a booking API or MCP server as prerequisites. December 29, 2026 also describes website navigation and existing checkout, while retaining flexible direct interfaces and possible partner requirements (November lines 9–28 and December lines 11–34). Both direct sellers to return handlers, final amount, currency and expiry before checkout completes. November gave a single maximum of 180 days after issuance. December names the agent as setting up to 365 days for non-recurring credentials or 5 years for recurring credentials after issuance, subject to country restrictions, and explicitly describes Link Agent Wallet support for one-time, multi-use, recurring, subscription and merchant-initiated payments (November lines 162–168 and December lines 192–198). The Stripe handler example changes the Link instrument’s `network_id` to `business_profile` and the handler environment from `production` to `livemode`. These are example edits. The SPT PaymentIntent field `payment_method_data[shared_payment_granted_token]`, `confirm=true` and example version `2026-09-30.preview` remain unchanged (November lines 193–202, 234–243 and December lines 223–232, 264–273). November advised replaying the original response for the same key and payload, returning HTTP 409 for a changed payload and retaining records for at least 24 hours. December retains example `Idempotency-Key` headers but omits that advice. The omission establishes no runtime change (November lines 250, 297, 326–330 and December lines 280, 327, 360–364)."
+      ]
+    },
+    "review": {
+      "job_id": "S0031",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November booking link is historically scoped, and the other integration instructions concern distinct flows. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 19–28 and 168 and December lines 11–34 and 198 support the integration choices and revised expiration limits, including the agent’s role and country restrictions. The comparison correctly separates handler example edits from unchanged PaymentIntent instructions and distinguishes omitted retry guidance from runtime changes. The payment outcomes, processor access qualification and live testing warning are accurate. All three quotes match the current lines, and the dated route resolves to the proposed chapter. The local checks found no issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0031-route"
+      ]
+    },
+    "review_sha256": "a9668ac28adb8355c12846149e908bb2108cb8d688e3d958af02f4761bff6608",
+    "worker_sha256": "d256d6532e639eb296dcb32b190879cfe6f2eaff3dae9aa20e1466203ed6a2cd",
+    "baseline": "5a404d439981060f0c6d860b0db709612d00f1c25d3254d3648dc0f4c2f30be6"
+  }
+}

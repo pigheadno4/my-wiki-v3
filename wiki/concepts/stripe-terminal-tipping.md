@@ -129,7 +129,14 @@ With tipping enabled, starting `collectPaymentMethod` while the previous sale's 
 
 The May 2026 fleet guide describes Dashboard location controls and the currency-keyed `tipping` field on the Configuration object. Its Dashboard section says settings apply on the reader within 10 minutes. See [[source-stripe-terminal-tipping-config]] for the fleet guide and November Dashboard/API index, and [[source-stripe-terminal-configurations]] for account defaults and location overrides.
 
+- [[source-stripe-terminal-tipping-config#January 2026 Clover Bulgaria Terminal tipping currency|January 2026 Clover Bulgaria Terminal tipping currency]] — The dated release removes BGN tipping settings and directs affected Bulgarian Terminal integrations to EUR.
+
 ## Sources
+
+- [[source-stripe-terminal-collect-tips#November 2026 · terminal/features/collecting-tips/overview]] — November 2026 Terminal overview comparing tipping methods, capture requirements, reader-specific markets and integrations, and payment records.
+
+> [!warning] Contradiction
+> The April 27, 2026 overview required manual capture for both methods. The November 7, 2026 comparison allowed automatic or manual capture for on-reader tipping and required manual capture for on-receipt tipping. See [[source-stripe-terminal-collect-tips#November 2026 · terminal/features/collecting-tips/overview]].
 
 - [[source-stripe-terminal-collect-tips]] — overview: method comparison, country availability, API behavior tables
 - [[source-stripe-terminal-on-reader-tipping]] — April and November on-reader guides with the payment flow, configuration, overrides, and dated availability.

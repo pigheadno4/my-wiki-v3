@@ -1,0 +1,265 @@
+--- raw/stripe-keys-permissions-reference-2026-11-07.md
++++ raw/stripe-keys-permissions-reference-2026-12-29.md
+@@ -2,11 +2,13 @@
+ 
+ Learn which permissions allow access to each API endpoint.
+ 
+-When you create a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md) (RAK), you allow it access to a specific set of API resources and methods by assigning permissions. Each permission you assign to a RAK allows it to make certain requests.
+-
+-Every Stripe API endpoint is included in at least one RAK permission.
+-
+-The following table lists the recommended RAK permission that provides access to each request. You can use all permissions for direct API calls. Permissions labeled with (Direct) can’t authorize Connect call patterns.
++When you create [a secret API key](https://docs.stripe.com/keys.md), you allow it access to a specific set of API resources and methods by assigning permissions. Each permission you assign to a key allows it to make certain requests.
++
++Every Stripe API endpoint is included in at least one key permission.
++
++The following table lists the recommended key permission that provides access to each request. You can use all permissions for direct API calls. Permissions labeled with (Direct) can’t authorize Connect call patterns.
++
++You can search for these permissions when you [create a secret key](https://docs.stripe.com/keys.md#create-a-secret-key) or edit an existing one.
+ 
+ | Method | Endpoint | Permission |
+ | --- | --- | --- |
+@@ -243,8 +245,8 @@
+ | (POST) | `/v1/financial_partner/disputes/{id}` | `financial_partner_dispute_write` |
+ | (POST) | `/v1/financial_partner/disputes/{id}/resolve` | `financial_partner_dispute_write` |
+ | (POST) | `/v1/financial_partner/express_checkout_element/session/{id}/approve` | `financial_partner_express_checkout_write` (Direct) |
+-| (GET) | `/v1/financial_partner/funding_instructions` | `top_up_read` (Direct) |
+-| (POST) | `/v1/financial_partner/funding_instructions` | `top_up_write` (Direct) |
++| (GET) | `/v1/financial_partner/funding_instructions` | `funding_instruction_read` |
++| (POST) | `/v1/financial_partner/funding_instructions` | `funding_instruction_write` |
+ | (GET) | `/v1/financial_partner/mandates/{id}` | `financial_partner_payment_authorization_read` |
+ | (POST) | `/v1/financial_partner/mandates/{id}/accept` | `financial_partner_payment_authorization_write` |
+ | (POST) | `/v1/financial_partner/mandates/{id}/delegate` | `financial_partner_payment_authorization_write` |
+@@ -265,10 +267,10 @@
+ | (GET) | `/v1/forwarding/requests` | `forwarding_request_read` |
+ | (POST) | `/v1/forwarding/requests` | `forwarding_request_write` |
+ | (GET) | `/v1/forwarding/requests/{id}` | `forwarding_request_read` |
+-| (GET) | `/v1/funding_instructions` | `top_up_read` (Direct) |
+-| (POST) | `/v1/funding_instructions` | `top_up_write` (Direct) |
+-| (GET) | `/v1/funding_instructions/{id}` | `top_up_read` (Direct) |
+-| (POST) | `/v1/funding_instructions/{id}` | `top_up_write` (Direct) |
++| (GET) | `/v1/funding_instructions` | `funding_instruction_read` |
++| (POST) | `/v1/funding_instructions` | `funding_instruction_write` |
++| (GET) | `/v1/funding_instructions/{id}` | `funding_instruction_read` |
++| (POST) | `/v1/funding_instructions/{id}` | `funding_instruction_write` |
+ | (GET) | `/v1/gift_card_operations/{id}` | `third_party_gift_card_read` |
+ | (POST) | `/v1/gift_cards` | `third_party_gift_card_write` |
+ | (GET) | `/v1/gift_cards/{id}` | `third_party_gift_card_read` |
+@@ -465,8 +467,6 @@
+ | (GET) | `/v1/quotes/{id}/lines` | `quote_read` |
+ | (GET) | `/v1/quotes/{id}/pdf` | `quote_read` |
+ | (POST) | `/v1/radar/billing_evaluations` | `radar_api_write` (Direct) |
+-| (POST) | `/v1/radar/customer_evaluations` | `radar_customer_evaluation_write` (Direct) |
+-| (POST) | `/v1/radar/customer_evaluations/{id}/report` | `radar_customer_evaluation_write` (Direct) |
+ | (GET) | `/v1/radar/early_fraud_warnings` | `charge_read` |
+ | (GET) | `/v1/radar/early_fraud_warnings/{id}` | `charge_read` |
+ | (GET) | `/v1/radar/value_list_items` | `radar_value_list_read` |
+@@ -478,11 +478,6 @@
+ | (DELETE) | `/v1/radar/value_lists/{id}` | `radar_value_list_write` |
+ | (GET) | `/v1/radar/value_lists/{id}` | `radar_value_list_read` |
+ | (POST) | `/v1/radar/value_lists/{id}` | `radar_value_list_write` |
+-| (GET) | `/v1/referral_fees/assessments` | `shared_payment_token_read` |
+-| (GET) | `/v1/referral_fees/assessments/{id}` | `shared_payment_token_read` |
+-| (GET) | `/v1/referral_fees/rates` | `shared_payment_token_read` |
+-| (POST) | `/v1/referral_fees/rates` | `shared_payment_token_write` |
+-| (GET) | `/v1/referral_fees/rates/{id}` | `shared_payment_token_read` |
+ | (GET) | `/v1/refunds` | `charge_read` |
+ | (GET) | `/v1/refunds/{id}` | `charge_read` |
+ | (POST) | `/v1/refunds/{id}` | `charge_write` |
+@@ -597,6 +592,7 @@
+ | (GET) | `/v1/terminal/device_assets/{id}` | `terminal_app_upload_read` |
+ | (GET) | `/v1/terminal/device_deploy_groups` | `terminal_app_deployment_read` |
+ | (POST) | `/v1/terminal/device_deploy_groups` | `terminal_app_deployment_write` |
++| (DELETE) | `/v1/terminal/device_deploy_groups/{id}` | `terminal_app_deployment_write` |
+ | (GET) | `/v1/terminal/device_deploy_groups/{id}` | `terminal_app_deployment_read` |
+ | (POST) | `/v1/terminal/device_deploy_groups/{id}` | `terminal_app_deployment_write` |
+ | (GET) | `/v1/terminal/hardware_order_devices` | `terminal_hardware_order_read` (Direct) |
+@@ -737,52 +733,46 @@
+ | (DELETE) | `/v1/webhook_endpoints/{id}` | `webhook_write` |
+ | (GET) | `/v1/webhook_endpoints/{id}` | `webhook_read` |
+ | (POST) | `/v1/webhook_endpoints/{id}` | `webhook_write` |
+-| (GET) | `/v2/billing/bill_settings` | `billing_settings_read` |
+-| (POST) | `/v2/billing/bill_settings` | `billing_settings_write` |
+-| (GET) | `/v2/billing/bill_settings/{bill_setting_id}/versions` | `billing_settings_read` |
+-| (GET) | `/v2/billing/bill_settings/{bill_setting_id}/versions/{id}` | `billing_settings_read` |
+-| (GET) | `/v2/billing/bill_settings/{id}` | `billing_settings_read` |
+-| (POST) | `/v2/billing/bill_settings/{id}` | `billing_settings_write` |
+-| (GET) | `/v2/billing/cadences` | `billing_intent_read` |
+-| (POST) | `/v2/billing/cadences` | `rate_card_subscription_write` |
+-| (GET) | `/v2/billing/cadences/{id}` | `billing_intent_read` |
+-| (POST) | `/v2/billing/cadences/{id}` | `rate_card_subscription_write` |
+-| (POST) | `/v2/billing/cadences/{id}/cancel` | `rate_card_subscription_write` |
+-| (GET) | `/v2/billing/collection_settings` | `billing_settings_read` |
+-| (POST) | `/v2/billing/collection_settings` | `billing_settings_write` |
+-| (GET) | `/v2/billing/collection_settings/{collection_setting_id}/versions` | `billing_settings_read` |
+-| (GET) | `/v2/billing/collection_settings/{collection_setting_id}/versions/{id}` | `billing_settings_read` |
+-| (GET) | `/v2/billing/collection_settings/{id}` | `billing_settings_read` |
+-| (POST) | `/v2/billing/collection_settings/{id}` | `billing_settings_write` |
++| (GET) | `/v2/billing/contracts` | `billing_contract_read` |
++| (POST) | `/v2/billing/contracts` | `billing_contract_write` |
++| (GET) | `/v2/billing/contracts/{contract_id}/terms` | `billing_contract_read` |
++| (GET) | `/v2/billing/contracts/{contract_id}/terms/{id}` | `billing_contract_read` |
++| (GET) | `/v2/billing/contracts/{contract_id}/terms/{term}/quantity_changes` | `billing_contract_read` |
++| (DELETE) | `/v2/billing/contracts/{id}` | `billing_contract_write` |
++| (GET) | `/v2/billing/contracts/{id}` | `billing_contract_read` |
++| (POST) | `/v2/billing/contracts/{id}` | `billing_contract_write` |
++| (POST) | `/v2/billing/contracts/{id}/activate` | `billing_contract_write` |
++| (POST) | `/v2/billing/contracts/{id}/cancel` | `billing_contract_write` |
+ | (POST) | `/v2/billing/meter_event_adjustments` | `billing_meter_event_write` |
+ | (POST) | `/v2/billing/meter_event_session` | `billing_meter_event_write` |
+ | (POST) | `/v2/billing/meter_event_stream` | `billing_meter_event_write` |
+ | (POST) | `/v2/billing/meter_events` | `billing_meter_event_write` |
+-| (GET) | `/v2/billing/profiles` | `billing_profile_read` |
+-| (POST) | `/v2/billing/profiles` | `billing_profile_write` |
+-| (GET) | `/v2/billing/profiles/{id}` | `billing_profile_read` |
+-| (POST) | `/v2/billing/profiles/{id}` | `billing_profile_write` |
+ | (GET) | `/v2/commerce/product_catalog/imports` | `product_catalog_import_read` |
+ | (POST) | `/v2/commerce/product_catalog/imports` | `product_catalog_import_write` |
+ | (GET) | `/v2/commerce/product_catalog/imports/{id}` | `product_catalog_import_read` |
+-| (POST) | `/v2/core/account_links` | `v2_account_storer_write` |
++| (POST) | `/v2/core/account_links` | `v2_account_merchant_write` |
+ | (POST) | `/v2/core/account_tokens` | `token_write` |
+ | (GET) | `/v2/core/account_tokens/{id}` | `token_read` |
+ | (GET) | `/v2/core/accounts` | `v2_account_read` |
+-| (POST) | `/v2/core/accounts` | `v2_account_storer_write` |
++| (POST) | `/v2/core/accounts` | `v2_account_merchant_write` |
+ | (POST) | `/v2/core/accounts/{account_id}/person_tokens` | `token_write` |
+ | (GET) | `/v2/core/accounts/{account_id}/person_tokens/{id}` | `token_read` |
+ | (GET) | `/v2/core/accounts/{account_id}/persons` | `v2_account_read` |
+-| (POST) | `/v2/core/accounts/{account_id}/persons` | `v2_account_storer_write` |
+-| (DELETE) | `/v2/core/accounts/{account_id}/persons/{id}` | `v2_account_storer_write` |
++| (POST) | `/v2/core/accounts/{account_id}/persons` | `v2_account_merchant_write` |
++| (DELETE) | `/v2/core/accounts/{account_id}/persons/{id}` | `v2_account_merchant_write` |
+ | (GET) | `/v2/core/accounts/{account_id}/persons/{id}` | `v2_account_read` |
+-| (POST) | `/v2/core/accounts/{account_id}/persons/{id}` | `v2_account_storer_write` |
++| (POST) | `/v2/core/accounts/{account_id}/persons/{id}` | `v2_account_merchant_write` |
+ | (GET) | `/v2/core/accounts/{id}` | `v2_account_read` |
+-| (POST) | `/v2/core/accounts/{id}` | `v2_account_storer_write` |
+-| (POST) | `/v2/core/accounts/{id}/close` | `v2_account_storer_write` |
++| (POST) | `/v2/core/accounts/{id}` | `v2_account_merchant_write` |
++| (POST) | `/v2/core/accounts/{id}/close` | `v2_account_merchant_write` |
++| (POST) | `/v2/core/accounts/{id}/reject` | `connected_account_write` (Direct) |
++| (POST) | `/v2/core/accounts/{id}/unreject` | `connected_account_write` (Direct) |
+ | (POST) | `/v2/core/batch_jobs` | `batch_run_batch_write` |
+ | (GET) | `/v2/core/batch_jobs/{id}` | `batch_read` |
+ | (POST) | `/v2/core/batch_jobs/{id}/cancel` | `batch_run_batch_write` |
++| (POST) | `/v2/core/claimable_sandboxes` | `claimable_sandbox_write` |
++| (GET) | `/v2/core/claimable_sandboxes/{id}` | `claimable_sandbox_read` |
++| (POST) | `/v2/core/claimable_sandboxes/{id}/renew_onboarding_link` | `claimable_sandbox_write` |
+ | (GET) | `/v2/core/event_destinations` | `webhook_read` |
+ | (POST) | `/v2/core/event_destinations` | `webhook_write` |
+ | (DELETE) | `/v2/core/event_destinations/{id}` | `webhook_write` |
+@@ -792,19 +782,19 @@
+ | (POST) | `/v2/core/event_destinations/{id}/enable` | `webhook_write` |
+ | (POST) | `/v2/core/event_destinations/{id}/ping` | `webhook_write` |
+ | (GET) | `/v2/core/events` | `event_read` |
+-| (GET) | `/v2/core/vault/gb_bank_accounts` | `v2_account_merchant_read` |
+-| (POST) | `/v2/core/vault/gb_bank_accounts` | `v2_account_merchant_write` |
+-| (GET) | `/v2/core/vault/gb_bank_accounts/{id}` | `v2_account_merchant_read` |
+-| (POST) | `/v2/core/vault/gb_bank_accounts/{id}/archive` | `v2_account_merchant_write` |
+-| (POST) | `/v2/core/vault/gb_bank_accounts/{id}/unarchive` | `v2_account_merchant_write` |
+-| (GET) | `/v2/core/vault/us_bank_accounts` | `v2_account_merchant_read` |
+-| (POST) | `/v2/core/vault/us_bank_accounts` | `v2_account_merchant_write` |
+-| (GET) | `/v2/core/vault/us_bank_accounts/{id}` | `v2_account_merchant_read` |
+-| (POST) | `/v2/core/vault/us_bank_accounts/{id}` | `v2_account_merchant_write` |
+-| (POST) | `/v2/core/vault/us_bank_accounts/{id}/archive` | `v2_account_merchant_write` |
+-| (POST) | `/v2/core/vault/us_bank_accounts/{id}/confirm_microdeposits` | `v2_account_merchant_write` |
+-| (POST) | `/v2/core/vault/us_bank_accounts/{id}/send_microdeposits` | `v2_account_merchant_write` |
+-| (POST) | `/v2/core/vault/us_bank_accounts/{id}/unarchive` | `v2_account_merchant_write` |
++| (GET) | `/v2/core/vault/gb_bank_accounts` | `core_vault_gb_bank_account_read` |
++| (POST) | `/v2/core/vault/gb_bank_accounts` | `core_vault_gb_bank_account_write` |
++| (GET) | `/v2/core/vault/gb_bank_accounts/{id}` | `core_vault_gb_bank_account_read` |
++| (POST) | `/v2/core/vault/gb_bank_accounts/{id}/archive` | `core_vault_gb_bank_account_write` |
++| (POST) | `/v2/core/vault/gb_bank_accounts/{id}/unarchive` | `core_vault_gb_bank_account_write` |
++| (GET) | `/v2/core/vault/us_bank_accounts` | `core_vault_gb_bank_account_read` |
++| (POST) | `/v2/core/vault/us_bank_accounts` | `core_vault_gb_bank_account_write` |
++| (GET) | `/v2/core/vault/us_bank_accounts/{id}` | `core_vault_gb_bank_account_read` |
++| (POST) | `/v2/core/vault/us_bank_accounts/{id}` | `core_vault_gb_bank_account_write` |
++| (POST) | `/v2/core/vault/us_bank_accounts/{id}/archive` | `core_vault_gb_bank_account_write` |
++| (POST) | `/v2/core/vault/us_bank_accounts/{id}/confirm_microdeposits` | `core_vault_gb_bank_account_write` |
++| (POST) | `/v2/core/vault/us_bank_accounts/{id}/send_microdeposits` | `core_vault_gb_bank_account_write` |
++| (POST) | `/v2/core/vault/us_bank_accounts/{id}/unarchive` | `core_vault_gb_bank_account_write` |
+ | (POST) | `/v2/data/analytics/metric_query` | `data_metrics_read` |
+ | (POST) | `/v2/data/query_runs` | `data_queries_read` |
+ | (GET) | `/v2/data/query_runs/{id}` | `data_queries_read` |
+@@ -812,10 +802,6 @@
+ | (GET) | `/v2/data/report_runs/{id}` | `data_reports_read` |
+ | (POST) | `/v2/data/reporting/query_runs` | `report_runs_and_report_types_write` |
+ | (GET) | `/v2/data/reporting/query_runs/{id}` | `report_runs_and_report_types_read` |
+-| (GET) | `/v2/data/reports` | `data_reports_read` |
+-| (GET) | `/v2/data/reports/{id}` | `data_reports_read` |
+-| (GET) | `/v2/data/schemas` | `data_queries_read` |
+-| (GET) | `/v2/data/schemas/{id}` | `data_queries_read` |
+ | (GET) | `/v2/extend/workflow_runs` | `settings_automation_v2_read` |
+ | (GET) | `/v2/extend/workflow_runs/{id}` | `settings_automation_v2_read` |
+ | (GET) | `/v2/extend/workflows` | `settings_automation_v2_read` |
+@@ -825,6 +811,9 @@
+ | (GET) | `/v2/iam/activity_logs/{id}` | `activity_logs_read` |
+ | (GET) | `/v2/money_management/adjustments` | `adjustment_read` |
+ | (GET) | `/v2/money_management/adjustments/{id}` | `adjustment_read` |
++| (GET) | `/v2/money_management/currency_conversions` | `currency_conversion_read` |
++| (POST) | `/v2/money_management/currency_conversions` | `currency_conversion_write` |
++| (GET) | `/v2/money_management/currency_conversions/{id}` | `currency_conversion_read` |
+ | (GET) | `/v2/money_management/financial_accounts` | `financial_account_read` |
+ | (POST) | `/v2/money_management/financial_accounts` | `money_management_financial_account_write` |
+ | (GET) | `/v2/money_management/financial_accounts/{financial_account_id}/statements` | `financial_account_read` |
+@@ -844,11 +833,12 @@
+ | (POST) | `/v2/money_management/outbound_payments` | `outbound_payment_write` |
+ | (GET) | `/v2/money_management/outbound_payments/{id}` | `outbound_payment_read` |
+ | (POST) | `/v2/money_management/outbound_payments/{id}/cancel` | `outbound_payment_write` |
+-| (GET) | `/v2/money_management/outbound_setup_intents` | `v2_account_merchant_read` |
+-| (POST) | `/v2/money_management/outbound_setup_intents` | `v2_account_merchant_write` |
+-| (GET) | `/v2/money_management/outbound_setup_intents/{id}` | `v2_account_merchant_read` |
+-| (POST) | `/v2/money_management/outbound_setup_intents/{id}` | `v2_account_merchant_write` |
+-| (POST) | `/v2/money_management/outbound_setup_intents/{id}/cancel` | `v2_account_merchant_write` |
++| (GET) | `/v2/money_management/outbound_setup_intents` | `v2_account_recipient_read` |
++| (POST) | `/v2/money_management/outbound_setup_intents` | `v2_account_recipient_write` |
++| (POST) | `/v2/money_management/outbound_setup_intents/create_from_financial_connections` | `v2_account_recipient_write` |
++| (GET) | `/v2/money_management/outbound_setup_intents/{id}` | `v2_account_recipient_read` |
++| (POST) | `/v2/money_management/outbound_setup_intents/{id}` | `v2_account_recipient_write` |
++| (POST) | `/v2/money_management/outbound_setup_intents/{id}/cancel` | `v2_account_recipient_write` |
+ | (GET) | `/v2/money_management/outbound_transfers` | `outbound_transfer_read` |
+ | (POST) | `/v2/money_management/outbound_transfers` | `outbound_transfer_write` |
+ | (GET) | `/v2/money_management/outbound_transfers/{id}` | `outbound_transfer_read` |
+@@ -874,6 +864,11 @@
+ | (POST) | `/v2/money_management/recipient_verifications` | `recipient_verification_write` |
+ | (GET) | `/v2/money_management/recipient_verifications/{id}` | `recipient_verification_read` |
+ | (POST) | `/v2/money_management/recipient_verifications/{id}/acknowledge` | `recipient_verification_write` |
++| (GET) | `/v2/money_management/spending_mandates` | `received_debit_read` |
++| (POST) | `/v2/money_management/spending_mandates` | `received_debit_write` |
++| (GET) | `/v2/money_management/spending_mandates/{id}` | `received_debit_read` |
++| (POST) | `/v2/money_management/spending_mandates/{id}` | `received_debit_write` |
++| (POST) | `/v2/money_management/spending_mandates/{id}/cancel` | `received_debit_write` |
+ | (POST) | `/v2/money_management/test_helpers/financial_addresses/{id}/credit` | `money_management_financial_address_write` |
+ | (POST) | `/v2/money_management/test_helpers/financial_addresses/{id}/generate_microdeposits` | `money_management_financial_address_write` |
+ | (GET) | `/v2/money_management/transaction_entries` | `transaction_read` |
+@@ -892,6 +887,7 @@
+ | (GET) | `/v2/payments/off_session_payments` | `off_session_payment_read` |
+ | (POST) | `/v2/payments/off_session_payments` | `off_session_payment_write` |
+ | (GET) | `/v2/payments/off_session_payments/{id}` | `off_session_payment_read` |
++| (POST) | `/v2/payments/off_session_payments/{id}` | `off_session_payment_write` |
+ | (POST) | `/v2/payments/off_session_payments/{id}/cancel` | `off_session_payment_write` |
+ | (POST) | `/v2/payments/off_session_payments/{id}/pause` | `off_session_payment_write` |
+ | (POST) | `/v2/payments/off_session_payments/{id}/resume` | `off_session_payment_write` |
+@@ -904,6 +900,21 @@
+ | (GET) | `/v2/signals/account_signals/{id}` | `account_signals_read` (Direct) |
+ | (POST) | `/v2/test_helpers/money_management/recipient_verifications` | `recipient_verification_write` |
+ 
++## Accounts v2 permissions 
++
++Accounts v2 endpoints check permissions based on the configuration you access. Assign the read or write permission for each configuration your integration uses.
++
++For background on configurations, see [Connected account configurations](https://docs.stripe.com/connect/accounts-v2/connected-account-configuration.md).
++
++| Configuration | Read permission | Write permission |
++| --- | --- | --- |
++| `merchant` (Merchant Configuration) | `v2_account_merchant_read` | `v2_account_merchant_write` |
++| `customer` (Customer Configuration) | `v2_account_customer_read` | `v2_account_customer_write` |
++| `recipient` (Recipient Configuration) | `v2_account_recipient_read` | `v2_account_recipient_write` |
++| `storer` (Money Manager Configuration) | `v2_account_storer_read` | `v2_account_storer_write` |
++| `card_creator` (Card Creator Configuration) | `v2_account_card_creator_read` | `v2_account_card_creator_write` |
++| `developer` (Developer Configuration) | `v2_account_developer_read` | `v2_account_developer_write` |
++
+ ## See also
+ 
+ - [API keys](https://docs.stripe.com/keys.md)

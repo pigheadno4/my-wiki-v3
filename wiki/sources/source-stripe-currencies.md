@@ -21,6 +21,10 @@ Stripe's supported-currencies guide describes 135+ charge currencies, payment-me
 - API `amount` uses integer minor units: `1000` means 10 USD and `10` means 10 JPY. Presentment currencies are two-decimal unless identified as zero-decimal; use lowercase three-letter ISO codes in payment requests. The zero-decimal list expresses general API support, not availability in every account country. [November capture](../../raw/stripe-currencies-2026-11-07.md#L35-L54)
 - **American Express:** an asterisk-marked currency is unsupported in every Stripe account country. An unmarked currency might still be unavailable for Amex in a particular account country. [November capture](../../raw/stripe-currencies-2026-11-07.md#L39-L41)
 
+- [[raw/stripe-changelog-2016-03-07-supported-currencies-defined-country-spec-2026-11-07]] — March 2016 archived Country Spec lookup for country-level currency availability.
+
+- [[source-stripe-connect-currencies#November 2026 Connect multiple currencies]] — Dated Connect payment, presentment and settlement currency guidance.
+
 ## Special currency rules
 
 | Currency | Rule |

@@ -1,0 +1,50 @@
+--- raw/stripe-invoicing-bank-transfer-2026-11-07.md
++++ raw/stripe-invoicing-bank-transfer-2026-12-29.md
+@@ -40,7 +40,7 @@
+ [Server] -- Responds with 200 OK --> [Stripe]
+ ```
+ 
+-To enable bank transfers, add `customer_balance` to an invoice using the API. You can then make an API call to create an invoice with bank transfers as a payment method.
++To accept bank transfers on an invoice, include `customer_balance` in `payment_settings[payment_method_types]` when you create the invoice.
+ 
+ If you represent your customers as customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md) objects instead of [Customer](https://docs.stripe.com/api/customers/object.md) objects, replace the `customer` parameter in these code examples with the `customer_account` parameter. For more details, see [Represent customers using Account objects](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md).
+ 
+@@ -273,7 +273,20 @@
+ 
+ ### Reconciliation failures 
+ 
+-When funds transferred to Stripe aren’t reconciled to any open [PaymentIntents](https://docs.stripe.com/api/payment_intents.md) or invoices, the funds are placed in the customer balance and Stripe sends the `cash_balance.funds_available` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests).
++When funds transferred to Stripe aren’t reconciled to any open [PaymentIntents](https://docs.stripe.com/api/payment_intents.md) or invoices, the funds are placed in the customer balance and Stripe sends the `cash_balance.funds_available` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination).
++
++## Fix a reconciliation mistake 
++
++If Stripe applies a bank transfer payment to the wrong invoice, you can [unapply the payment](https://docs.stripe.com/invoicing/apply-payments.md#unapply-a-payment-from-an-invoice) to reopen the invoice. Before you begin, review the [payment application limitations](https://docs.stripe.com/invoicing/apply-payments.md), including invoice eligibility and integration support.
++
++After you unapply the payment, you can reapply it to another open invoice for the same customer. On that invoice, select **Apply payment**. The payment amount can’t exceed the invoice’s remaining balance, and you can’t split an existing payment across invoices.
++
++If you do need to apply a single bank transfer payment across multiple invoices, follow these steps after you unapply the payment:
++
++1. [Set the customer’s reconciliation mode to manual](https://docs.stripe.com/payments/customer-balance/reconciliation.md#cash-override-reconciliation-behavior). This prevents Stripe from automatically applying the funds to another invoice when you refund the payment to the customer’s cash balance in the next step.
++2. [Refund the payment to the customer’s cash balance](https://docs.stripe.com/payments/customer-balance/refunding.md#refund-customer-balance-payment-customer-balance). In the refund dialog, select **Customer cash balance** as the destination instead of the customer’s bank account.
++3. In the Dashboard, open each invoice you want to pay, click **Charge customer**, and select **Cash Balance** as the payment method. The invoice must accept bank transfers, and the customer must have a cash balance in the invoice’s currency.
++4. After you allocate the funds, turn automatic reconciliation back on for the customer.
+ 
+ ## Manual reconciliation 
+ 
+@@ -305,7 +318,7 @@
+ 
+ ## Partial payments 
+ 
+-If your customer wants to pay an invoice with multiple payments, you can allow Stripe to automatically reconcile incoming bank transfer payments to open or past due invoices, even if the amount of the transfer doesn’t fully pay an invoice. We only attempt a partial reconciliation if your customer provides an invoice number in the transfer memo.
++If your customer wants to pay an invoice with multiple payments, you can allow Stripe to automatically reconcile incoming bank transfer payments to open or past due invoices, even if the amount of the transfer doesn’t fully pay an invoice. We only attempt a partial reconciliation if your customer provides an invoice number in the transfer memo. For Connect invoices, Stripe doesn’t apply cash balance funds as partial payments. The customer’s available cash balance must cover the invoice’s full remaining amount before Stripe applies the funds.
+ 
+ This setting applies when an incoming bank transfer arrives. It doesn’t cause Stripe to partially apply an existing cash balance when you finalize a new invoice.
+ 
+@@ -330,6 +343,6 @@
+ 
+ You can refund completed payments directly to the customer’s bank account or to the customer balance on Stripe. If you enabled automatic reconciliation and you send funds to the customer balance, Stripe automatically attempts to reconcile the funds to open invoices.
+ 
+-## Testing 
++## Test bank transfers 
+ 
+ You can [test an inbound transfer of funds](https://docs.stripe.com/payments/bank-transfers/accept-a-payment.md?payment-ui=direct-api#test-your-integration) in the Dashboard or with the Stripe CLI.

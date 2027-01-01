@@ -1,0 +1,349 @@
+{
+  "source/1/checks.json": {
+    "job": "S1193",
+    "stage": "source",
+    "raw_sha256": "17abcd53c54197877ad815de3b19ba329908104645e23ff3f28ccbe6221f0149",
+    "result_sha256": "8e822218ca2f8df8b9ed8be182f0fe2bc446e24b868ca522e6dc744a69580c3b",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S1193",
+    "receipt": "ac191d42bf5490cc5e7953f088b8f815676025f2d8eafce1f6faa9c1a38320de",
+    "cues": "74199e623687d121224bb3aff634a19ef12047420bb32706456a9bffe8c9905c",
+    "findings": [],
+    "seconds": 0.0011741667985916138
+  },
+  "source/1/handoff.json": {
+    "ready": 1833478.562193666,
+    "suffix": "52ecc4aacafd42491e35447c67b38e7e267ee377b8fcfcb60af645bd708029c1",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "ac191d42bf5490cc5e7953f088b8f815676025f2d8eafce1f6faa9c1a38320de",
+    "input": "555a7539a6f56cb76009b2a24e0fcfb8a1216143b9fdf531dad7b97d41108380"
+  },
+  "source/1/input.json": {
+    "job_id": "S1193",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-subscriptions-setup-intents.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/deferred-payment",
+    "raw_path": "raw/stripe-billing-subscriptions-deferred-payment-2026-12-29.md",
+    "raw_sha256": "17abcd53c54197877ad815de3b19ba329908104645e23ff3f28ccbe6221f0149",
+    "concept": "stripe-setup-intents",
+    "source_baseline": "2cd2d4521c7450cdc1bb0f333f50b85bf1ae4a2acfe15db75c4650a8afc529f8",
+    "concept_baseline": "1f27b7efd94c7d3fb53c210ad5518755a61e1e6e974db5e74fc0d6338f6f25bb"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1193",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Set Up Payment Methods for Subscriptions with No Initial Payment\"\ntype: source\ndate_ingested: 2026-05-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/deferred-payment\"\nraw_files:\n  - \"stripe-billing-subscriptions-deferred-payment-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-deferred-payment-2026-11-07.md\"\n  - \"stripe-subscriptions-setup-intents-2026.md\"\ntags: [stripe, subscriptions, setup-intent, free-trial, off-session, authentication, authorization]\n---\n\n## December 29, 2026 · Set up payment methods for subscriptions with no initial payment\n\nStripe automatically creates a SetupIntent when a subscription requires no initial payment so the integration can prepare the customer’s payment method for a future off-session charge. The December guide clarifies that customer credit balances record invoice adjustments and are distinct from billing credit grants.\n\n- When authentication and authorization succeed or are unnecessary, `subscription.pending_setup_intent` is `null`. Stripe recommends resolving failures on the front end while the customer is on-session.\n- For `requires_action`, call `stripe.confirmCardSetup` with the SetupIntent’s client secret so the customer can authenticate. Authorization follows if required. For `requires_payment_method`, collect a replacement and update the Customer’s or Subscription’s default payment method.\n- Ending a subscription does not automatically cancel its pending SetupIntent. Listen for `customer.subscription.deleted` and cancel the SetupIntent manually if needed. The older wiki summary overstated this as mandatory in every case.\n\nOn November 7, 2026, line 9 listed applied customer credit balances among the circumstances that often produce an invoice requiring no immediate payment. On December 29, 2026, line 9 added that a customer credit balance is also called a customer invoice balance and records invoice adjustments rather than billing credit grants. Both captures retain the same automatic setup, conditional cancellation and client-side recovery instructions (lines 25–27 and 31–83 in each).\n\nEvidence — [[raw/stripe-billing-subscriptions-deferred-payment-2026-12-29|Set up payment methods for subscriptions with no initial payment, December 29]] · December 29, 2026, lines 7–11 and 13–27 for credit balances, automatic setup and cancellation, lines 31–56 for authentication failures and lines 58–83 for authorization failures.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nSetupIntents for subscriptions that don't require an initial payment (free trials, usage-based, coupons, credit balances). Covers auto-creation, failure handling, and the critical cancellation footgun.\n\n## When SetupIntents Are Auto-Created\n\nStripe auto-creates a SetupIntent when a subscription has no initial payment. `subscription.pending_setup_intent` is `null` when auth + authorization succeed or aren't required.\n\n- [[source-stripe-api-setup-intents-object]] — Generic SetupIntent object fields. The subscription flow remains separate.\n\n## Critical: SetupIntent Doesn't Auto-Cancel\n\n`pending_setup_intent` does **not** cancel when the subscription ends. Must manually cancel on `customer.subscription.deleted` event.\n\nThe two guide captures say to cancel manually **if needed** after this event. See [[#November 2026 deferred subscription payment]] for both dated authorities.\n\n## Two Failure Modes\n\n| Failure | SetupIntent status | Handle by |\n| --- | --- | --- |\n| Authentication | `requires_action` | `stripe.confirmCardSetup(client_secret)` |\n| Authorization | `requires_payment_method` | Collect new payment method |\n\n```js\nconst { client_secret, status } = subscription.pending_setup_intent;\n\nif (status === 'requires_action') {\n  await stripe.confirmCardSetup(client_secret);\n} else if (status === 'requires_payment_method') {\n  // Collect new payment method\n}\n```\n\n## November 2026 deferred subscription payment\n\nThe [November 7, 2026 deferred-payment guide](https://docs.stripe.com/billing/subscriptions/deferred-payment) covers subscriptions with no initial payment, such as free trials, usage-based charges, coupons or applied customer credits. Stripe automatically creates a SetupIntent for collection, authentication and authorization without charging the first invoice. If the necessary steps succeed or are unnecessary, `subscription.pending_setup_intent` is `null`. Successful setup prepares for the first non-zero off-session payment without guaranteeing its result (November raw lines 7–25).\n\n- **Authentication failure** sets `requires_action`. While the customer is on-session, expand `pending_setup_intent` and use its client secret with `stripe.confirmCardSetup`. After authentication, authorization runs if required. The field clears if required authorization succeeds or authorization is unnecessary (November raw lines 31–56).\n- **Authorization failure** sets `requires_payment_method`. Collect a replacement and update the Customer’s or Subscription’s default payment method. The sample only marks the branch where the new method is collected (November raw lines 58–83).\n\nThe May and November captures are at distinct URLs and both qualify manual cancellation as **if needed** after `customer.subscription.deleted`. A Subscription ending leaves a pending SetupIntent outside automatic cancellation, but neither capture specifies every manual cleanup condition. Treat the older summary’s unconditional instruction as overly broad. The two captures establish the same cleanup wording (May raw line 26 and November raw line 27). See [[source-stripe-subscriptions-webhooks#Key takeaways]] for the event route and [[stripe-setup-intents#Lifecycle and confirmation]] for SetupIntent lifecycle context.\n\n## Related Pages\n\n- [[stripe-subscriptions]] — concept page (updated with SetupIntent for zero-payment subs)\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-deferred-payment-2026-12-29|December 29, 2026 · Set up payment methods for subscriptions with no initial payment]]\n\n- [[raw/stripe-billing-subscriptions-deferred-payment-2026-11-07|November 2026 deferred subscription payment guide (83 lines)]]\n- [[stripe-subscriptions-setup-intents-2026]] — verbatim guide (82 lines, 2 SVG diagrams downloaded)\n",
+    "quotes": [
+      {
+        "text": "Customer credit balance, also called a customer invoice balance, records invoice adjustments, not billing credit grants.",
+        "location": "L9"
+      },
+      {
+        "text": "Stripe automatically creates SetupIntents for subscriptions that don’t require an initial payment.",
+        "location": "L25"
+      },
+      {
+        "text": "Listen for [customer.subscription.deleted](https://docs.stripe.com/billing/subscriptions/webhooks.md#events) events and manually [cancel a subscription SetupIntent](https://docs.stripe.com/api/setup_intents/cancel.md) if needed.",
+        "location": "L27"
+      },
+      {
+        "text": "If authorization succeeds, or if it’s not required, `pending_setup_intent` is updated to `null` upon completion.",
+        "location": "L56"
+      },
+      {
+        "text": "Payment authorization failures occur when Stripe can’t verify that a card can be charged.",
+        "location": "L60"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1193-route",
+          "target_path": "wiki/concepts/stripe-setup-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-subscriptions-setup-intents#December 29, 2026 · Set up payment methods for subscriptions with no initial payment|Set up payment methods for subscriptions with no initial payment]] — December 29, 2026 Stripe Billing guide to SetupIntents for subscriptions with no initial payment, customer invoice balances and client-side failure recovery.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-deferred-payment-2026-12-29.md",
+    "raw_sha256": "17abcd53c54197877ad815de3b19ba329908104645e23ff3f28ccbe6221f0149",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1193",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept route at line 50 preserves conditional cancellation. The December source and both standalone answers are grounded in the complete captures. December 29 line 9 adds the customer invoice balance synonym and distinguishes invoice adjustments from billing credit grants. November 7 line 9 already included applied customer credit balances. Both captures retain automatic SetupIntent creation, conditional clearing, on-session recovery, distinct authentication and authorization failure handling, and manual cancellation only if needed (lines 25–27 and 31–83). The source explicitly corrects the historical unconditional cancellation instruction. All five quotes match their cited lines. The reciprocal caption accurately identifies the dated guide and resolves to its exact heading. No unsupported rollout or payment guarantee is asserted.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1193-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:45:38+00:00",
+    "job": "S1193",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c3f377a93db008da109aa55537e22436ff244ebd7d065e3487aa88829398c51b",
+    "deadline": 165,
+    "bytes": 60613,
+    "thread_sha256": "352bd52eb71956a91429de7a1826ecc8fa3a23a9cee04690f4139f13c11b07e1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22101,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 221,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:51+00:00",
+    "elapsed": 13.515659207943827,
+    "answer": "b83814e0bda6d980be3915a09a2cd77755c9de3a0b16b2c891569a5163b7370e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:45:38+00:00",
+    "job": "S1193",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c3f377a93db008da109aa55537e22436ff244ebd7d065e3487aa88829398c51b",
+    "deadline": 165,
+    "bytes": 60613,
+    "thread_sha256": "352bd52eb71956a91429de7a1826ecc8fa3a23a9cee04690f4139f13c11b07e1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22101,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 221,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:51+00:00",
+    "elapsed": 13.515659207943827,
+    "answer": "b83814e0bda6d980be3915a09a2cd77755c9de3a0b16b2c891569a5163b7370e"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1193",
+    "attempt": 1,
+    "at": "2026-12-30T14:45:51+00:00",
+    "topic": "wiki/concepts/stripe-setup-intents.md",
+    "comparison": "344b4940363f083488409af0fca23a4490afa850a00c7224c13c76af942c2334",
+    "review": "b83814e0bda6d980be3915a09a2cd77755c9de3a0b16b2c891569a5163b7370e",
+    "reason": "Topic clear. The existing concept route at line 50 preserves conditional cancellation. The December source and both standalone answers are grounded in the complete captures. December 29 line 9 adds the customer invoice balance synonym and distinguishes invoice adjustments from billing credit grants. November 7 line 9 already included applied customer credit balances. Both captures retain automatic SetupIntent creation, conditional clearing, on-session recovery, distinct authentication and authorization failure handling, and manual cancellation only if needed (lines 25–27 and 31–83). The source explicitly corrects the historical unconditional cancellation instruction. All five quotes match their cited lines. The reciprocal caption accurately identifies the dated guide and resolves to its exact heading. No unsupported rollout or payment guarantee is asserted.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Customer credit balance, also called a customer invoice balance, records invoice adjustments, not billing credit grants."
+      },
+      {
+        "line": 25,
+        "text": "Stripe automatically creates SetupIntents for subscriptions that don’t require an initial payment."
+      },
+      {
+        "line": 27,
+        "text": "Listen for [customer.subscription.deleted](https://docs.stripe.com/billing/subscriptions/webhooks.md#events) events and manually [cancel a subscription SetupIntent](https://docs.stripe.com/api/setup_intents/cancel.md) if needed."
+      },
+      {
+        "line": 56,
+        "text": "If authorization succeeds, or if it’s not required, `pending_setup_intent` is updated to `null` upon completion."
+      },
+      {
+        "line": 60,
+        "text": "Payment authorization failures occur when Stripe can’t verify that a card can be charged."
+      }
+    ],
+    "summary": "Stripe automatically creates a SetupIntent when a subscription requires no initial payment so the integration can prepare the customer’s payment method for a future off-session charge. The December guide clarifies that customer credit balances record invoice adjustments and are distinct from billing credit grants.",
+    "details": "- When authentication and authorization succeed or are unnecessary, `subscription.pending_setup_intent` is `null`. Stripe recommends resolving failures on the front end while the customer is on-session.\n- For `requires_action`, call `stripe.confirmCardSetup` with the SetupIntent’s client secret so the customer can authenticate. Authorization follows if required. For `requires_payment_method`, collect a replacement and update the Customer’s or Subscription’s default payment method.\n- Ending a subscription does not automatically cancel its pending SetupIntent. Listen for `customer.subscription.deleted` and cancel the SetupIntent manually if needed. The older wiki summary overstated this as mandatory in every case.",
+    "change": "On November 7, 2026, line 9 listed applied customer credit balances among the circumstances that often produce an invoice requiring no immediate payment. On December 29, 2026, line 9 added that a customer credit balance is also called a customer invoice balance and records invoice adjustments rather than billing credit grants. Both captures retain the same automatic setup, conditional cancellation and client-side recovery instructions (lines 25–27 and 31–83 in each).",
+    "locator": "December 29, 2026, lines 7–11 and 13–27 for credit balances, automatic setup and cancellation, lines 31–56 for authentication failures and lines 58–83 for authorization failures.",
+    "caption": "December 29, 2026 Stripe Billing guide to SetupIntents for subscriptions with no initial payment, customer invoice balances and client-side failure recovery.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide covers integrations creating subscriptions that require no initial payment. Free trials, usage-based billing, coupons and applied customer invoice balances can produce this situation. Stripe automatically creates a SetupIntent to collect payment details and authenticate and authorize the customer’s card without charging it. This can improve the chances of a successful first non-zero off-session payment (lines 7–25). If both checks succeed or are unnecessary, `subscription.pending_setup_intent` is `null` and no action is needed. Otherwise Stripe recommends resolving the failure while the customer is on-session. For `requires_action`, call `stripe.confirmCardSetup` on the front end with the client secret so the customer can authenticate. The field clears after any required authorization succeeds or if authorization is unnecessary (lines 25 and 31–56). For `requires_payment_method`, collect a replacement and update the Customer’s or Subscription’s default payment method (lines 58–63). A pending SetupIntent does not cancel automatically when the subscription ends. Listen for `customer.subscription.deleted` and cancel it manually if needed (line 27).",
+      "On November 7, 2026, the guide listed applied customer credit balances as one reason a subscription might require no immediate payment (line 9). On December 29, 2026, it added that a customer credit balance is also called a customer invoice balance and records invoice adjustments, distinct from billing credit grants (line 9). Integrators should read the example as referring to invoice adjustments. The edit establishes no new eligibility rule or change in payment behavior. Both guides say Stripe automatically creates a SetupIntent when no initial payment is required, recommend resolving failed checks while the customer is on-session and direct integrations to cancel a pending SetupIntent manually only if needed after `customer.subscription.deleted` (November 7 and December 29, lines 25–27). The client-side recovery steps and examples are unchanged (both dates, lines 31–83)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:45:09+00:00",
+    "job": "S1193",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6e186e514a4a9080a067ccf870e6b659ce3515f61fa48d578c034c26f19bc136",
+    "deadline": 165,
+    "bytes": 46718,
+    "thread_sha256": "148c5de26e24885db728b76f18c0ab58bb91cca42b510e833922c4f8df1bf0a7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19056,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 939,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:38+00:00",
+    "elapsed": 28.398118250072002,
+    "answer": "4cdce24c8bea0ab5a2f991fcf279d2f5813c519b9a657a4da51e90fe7563694a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:45:09+00:00",
+    "job": "S1193",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6e186e514a4a9080a067ccf870e6b659ce3515f61fa48d578c034c26f19bc136",
+    "deadline": 165,
+    "bytes": 46718,
+    "thread_sha256": "148c5de26e24885db728b76f18c0ab58bb91cca42b510e833922c4f8df1bf0a7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19056,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 939,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:45:38+00:00",
+    "elapsed": 28.398118250072002,
+    "answer": "4cdce24c8bea0ab5a2f991fcf279d2f5813c519b9a657a4da51e90fe7563694a"
+  },
+  "source/approved.json": {
+    "job": "S1193",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1193",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Set Up Payment Methods for Subscriptions with No Initial Payment\"\ntype: source\ndate_ingested: 2026-05-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/deferred-payment\"\nraw_files:\n  - \"stripe-billing-subscriptions-deferred-payment-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-deferred-payment-2026-11-07.md\"\n  - \"stripe-subscriptions-setup-intents-2026.md\"\ntags: [stripe, subscriptions, setup-intent, free-trial, off-session, authentication, authorization]\n---\n\n## December 29, 2026 · Set up payment methods for subscriptions with no initial payment\n\nStripe automatically creates a SetupIntent when a subscription requires no initial payment so the integration can prepare the customer’s payment method for a future off-session charge. The December guide clarifies that customer credit balances record invoice adjustments and are distinct from billing credit grants.\n\n- When authentication and authorization succeed or are unnecessary, `subscription.pending_setup_intent` is `null`. Stripe recommends resolving failures on the front end while the customer is on-session.\n- For `requires_action`, call `stripe.confirmCardSetup` with the SetupIntent’s client secret so the customer can authenticate. Authorization follows if required. For `requires_payment_method`, collect a replacement and update the Customer’s or Subscription’s default payment method.\n- Ending a subscription does not automatically cancel its pending SetupIntent. Listen for `customer.subscription.deleted` and cancel the SetupIntent manually if needed. The older wiki summary overstated this as mandatory in every case.\n\nOn November 7, 2026, line 9 listed applied customer credit balances among the circumstances that often produce an invoice requiring no immediate payment. On December 29, 2026, line 9 added that a customer credit balance is also called a customer invoice balance and records invoice adjustments rather than billing credit grants. Both captures retain the same automatic setup, conditional cancellation and client-side recovery instructions (lines 25–27 and 31–83 in each).\n\nEvidence — [[raw/stripe-billing-subscriptions-deferred-payment-2026-12-29|Set up payment methods for subscriptions with no initial payment, December 29]] · December 29, 2026, lines 7–11 and 13–27 for credit balances, automatic setup and cancellation, lines 31–56 for authentication failures and lines 58–83 for authorization failures.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nSetupIntents for subscriptions that don't require an initial payment (free trials, usage-based, coupons, credit balances). Covers auto-creation, failure handling, and the critical cancellation footgun.\n\n## When SetupIntents Are Auto-Created\n\nStripe auto-creates a SetupIntent when a subscription has no initial payment. `subscription.pending_setup_intent` is `null` when auth + authorization succeed or aren't required.\n\n- [[source-stripe-api-setup-intents-object]] — Generic SetupIntent object fields. The subscription flow remains separate.\n\n## Critical: SetupIntent Doesn't Auto-Cancel\n\n`pending_setup_intent` does **not** cancel when the subscription ends. Must manually cancel on `customer.subscription.deleted` event.\n\nThe two guide captures say to cancel manually **if needed** after this event. See [[#November 2026 deferred subscription payment]] for both dated authorities.\n\n## Two Failure Modes\n\n| Failure | SetupIntent status | Handle by |\n| --- | --- | --- |\n| Authentication | `requires_action` | `stripe.confirmCardSetup(client_secret)` |\n| Authorization | `requires_payment_method` | Collect new payment method |\n\n```js\nconst { client_secret, status } = subscription.pending_setup_intent;\n\nif (status === 'requires_action') {\n  await stripe.confirmCardSetup(client_secret);\n} else if (status === 'requires_payment_method') {\n  // Collect new payment method\n}\n```\n\n## November 2026 deferred subscription payment\n\nThe [November 7, 2026 deferred-payment guide](https://docs.stripe.com/billing/subscriptions/deferred-payment) covers subscriptions with no initial payment, such as free trials, usage-based charges, coupons or applied customer credits. Stripe automatically creates a SetupIntent for collection, authentication and authorization without charging the first invoice. If the necessary steps succeed or are unnecessary, `subscription.pending_setup_intent` is `null`. Successful setup prepares for the first non-zero off-session payment without guaranteeing its result (November raw lines 7–25).\n\n- **Authentication failure** sets `requires_action`. While the customer is on-session, expand `pending_setup_intent` and use its client secret with `stripe.confirmCardSetup`. After authentication, authorization runs if required. The field clears if required authorization succeeds or authorization is unnecessary (November raw lines 31–56).\n- **Authorization failure** sets `requires_payment_method`. Collect a replacement and update the Customer’s or Subscription’s default payment method. The sample only marks the branch where the new method is collected (November raw lines 58–83).\n\nThe May and November captures are at distinct URLs and both qualify manual cancellation as **if needed** after `customer.subscription.deleted`. A Subscription ending leaves a pending SetupIntent outside automatic cancellation, but neither capture specifies every manual cleanup condition. Treat the older summary’s unconditional instruction as overly broad. The two captures establish the same cleanup wording (May raw line 26 and November raw line 27). See [[source-stripe-subscriptions-webhooks#Key takeaways]] for the event route and [[stripe-setup-intents#Lifecycle and confirmation]] for SetupIntent lifecycle context.\n\n## Related Pages\n\n- [[stripe-subscriptions]] — concept page (updated with SetupIntent for zero-payment subs)\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-deferred-payment-2026-12-29|December 29, 2026 · Set up payment methods for subscriptions with no initial payment]]\n\n- [[raw/stripe-billing-subscriptions-deferred-payment-2026-11-07|November 2026 deferred subscription payment guide (83 lines)]]\n- [[stripe-subscriptions-setup-intents-2026]] — verbatim guide (82 lines, 2 SVG diagrams downloaded)\n",
+      "quotes": [
+        {
+          "text": "Customer credit balance, also called a customer invoice balance, records invoice adjustments, not billing credit grants.",
+          "location": "L9"
+        },
+        {
+          "text": "Stripe automatically creates SetupIntents for subscriptions that don’t require an initial payment.",
+          "location": "L25"
+        },
+        {
+          "text": "Listen for [customer.subscription.deleted](https://docs.stripe.com/billing/subscriptions/webhooks.md#events) events and manually [cancel a subscription SetupIntent](https://docs.stripe.com/api/setup_intents/cancel.md) if needed.",
+          "location": "L27"
+        },
+        {
+          "text": "If authorization succeeds, or if it’s not required, `pending_setup_intent` is updated to `null` upon completion.",
+          "location": "L56"
+        },
+        {
+          "text": "Payment authorization failures occur when Stripe can’t verify that a card can be charged.",
+          "location": "L60"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1193-route",
+            "target_path": "wiki/concepts/stripe-setup-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-subscriptions-setup-intents#December 29, 2026 · Set up payment methods for subscriptions with no initial payment|Set up payment methods for subscriptions with no initial payment]] — December 29, 2026 Stripe Billing guide to SetupIntents for subscriptions with no initial payment, customer invoice balances and client-side failure recovery.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-deferred-payment-2026-12-29.md",
+      "raw_sha256": "17abcd53c54197877ad815de3b19ba329908104645e23ff3f28ccbe6221f0149",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Customer credit balance, also called a customer invoice balance, records invoice adjustments, not billing credit grants."
+        },
+        {
+          "line": 25,
+          "text": "Stripe automatically creates SetupIntents for subscriptions that don’t require an initial payment."
+        },
+        {
+          "line": 27,
+          "text": "Listen for [customer.subscription.deleted](https://docs.stripe.com/billing/subscriptions/webhooks.md#events) events and manually [cancel a subscription SetupIntent](https://docs.stripe.com/api/setup_intents/cancel.md) if needed."
+        },
+        {
+          "line": 56,
+          "text": "If authorization succeeds, or if it’s not required, `pending_setup_intent` is updated to `null` upon completion."
+        },
+        {
+          "line": 60,
+          "text": "Payment authorization failures occur when Stripe can’t verify that a card can be charged."
+        }
+      ],
+      "summary": "Stripe automatically creates a SetupIntent when a subscription requires no initial payment so the integration can prepare the customer’s payment method for a future off-session charge. The December guide clarifies that customer credit balances record invoice adjustments and are distinct from billing credit grants.",
+      "details": "- When authentication and authorization succeed or are unnecessary, `subscription.pending_setup_intent` is `null`. Stripe recommends resolving failures on the front end while the customer is on-session.\n- For `requires_action`, call `stripe.confirmCardSetup` with the SetupIntent’s client secret so the customer can authenticate. Authorization follows if required. For `requires_payment_method`, collect a replacement and update the Customer’s or Subscription’s default payment method.\n- Ending a subscription does not automatically cancel its pending SetupIntent. Listen for `customer.subscription.deleted` and cancel the SetupIntent manually if needed. The older wiki summary overstated this as mandatory in every case.",
+      "change": "On November 7, 2026, line 9 listed applied customer credit balances among the circumstances that often produce an invoice requiring no immediate payment. On December 29, 2026, line 9 added that a customer credit balance is also called a customer invoice balance and records invoice adjustments rather than billing credit grants. Both captures retain the same automatic setup, conditional cancellation and client-side recovery instructions (lines 25–27 and 31–83 in each).",
+      "locator": "December 29, 2026, lines 7–11 and 13–27 for credit balances, automatic setup and cancellation, lines 31–56 for authentication failures and lines 58–83 for authorization failures.",
+      "caption": "December 29, 2026 Stripe Billing guide to SetupIntents for subscriptions with no initial payment, customer invoice balances and client-side failure recovery.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide covers integrations creating subscriptions that require no initial payment. Free trials, usage-based billing, coupons and applied customer invoice balances can produce this situation. Stripe automatically creates a SetupIntent to collect payment details and authenticate and authorize the customer’s card without charging it. This can improve the chances of a successful first non-zero off-session payment (lines 7–25). If both checks succeed or are unnecessary, `subscription.pending_setup_intent` is `null` and no action is needed. Otherwise Stripe recommends resolving the failure while the customer is on-session. For `requires_action`, call `stripe.confirmCardSetup` on the front end with the client secret so the customer can authenticate. The field clears after any required authorization succeeds or if authorization is unnecessary (lines 25 and 31–56). For `requires_payment_method`, collect a replacement and update the Customer’s or Subscription’s default payment method (lines 58–63). A pending SetupIntent does not cancel automatically when the subscription ends. Listen for `customer.subscription.deleted` and cancel it manually if needed (line 27).",
+        "On November 7, 2026, the guide listed applied customer credit balances as one reason a subscription might require no immediate payment (line 9). On December 29, 2026, it added that a customer credit balance is also called a customer invoice balance and records invoice adjustments, distinct from billing credit grants (line 9). Integrators should read the example as referring to invoice adjustments. The edit establishes no new eligibility rule or change in payment behavior. Both guides say Stripe automatically creates a SetupIntent when no initial payment is required, recommend resolving failed checks while the customer is on-session and direct integrations to cancel a pending SetupIntent manually only if needed after `customer.subscription.deleted` (November 7 and December 29, lines 25–27). The client-side recovery steps and examples are unchanged (both dates, lines 31–83)."
+      ]
+    },
+    "review": {
+      "job_id": "S1193",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept route at line 50 preserves conditional cancellation. The December source and both standalone answers are grounded in the complete captures. December 29 line 9 adds the customer invoice balance synonym and distinguishes invoice adjustments from billing credit grants. November 7 line 9 already included applied customer credit balances. Both captures retain automatic SetupIntent creation, conditional clearing, on-session recovery, distinct authentication and authorization failure handling, and manual cancellation only if needed (lines 25–27 and 31–83). The source explicitly corrects the historical unconditional cancellation instruction. All five quotes match their cited lines. The reciprocal caption accurately identifies the dated guide and resolves to its exact heading. No unsupported rollout or payment guarantee is asserted.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1193-route"
+      ]
+    },
+    "review_sha256": "b83814e0bda6d980be3915a09a2cd77755c9de3a0b16b2c891569a5163b7370e",
+    "worker_sha256": "4cdce24c8bea0ab5a2f991fcf279d2f5813c519b9a657a4da51e90fe7563694a",
+    "baseline": "2cd2d4521c7450cdc1bb0f333f50b85bf1ae4a2acfe15db75c4650a8afc529f8"
+  }
+}

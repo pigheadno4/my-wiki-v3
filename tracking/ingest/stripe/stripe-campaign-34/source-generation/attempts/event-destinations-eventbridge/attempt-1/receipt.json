@@ -1,0 +1,52 @@
+{
+  "job_id": "event-destinations-eventbridge",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Send events to Amazon EventBridge\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/event-destinations/eventbridge\"\nraw_files:\n  - \"stripe-event-destinations-eventbridge-2026-11-07.md\"\ntags: [stripe, events, eventbridge, workbench, connect]\n---\n\n## November 2026 Stripe Amazon EventBridge destination\n\nThe November 7 [[stripe]] guide creates an EventBridge destination in Workbench or through the Event Destinations API. Enable Workbench for the Dashboard flow. Select the event source and types, then provide the AWS account ID and region. The API example creates a thin usage-billing destination at `2026-10-28.preview`. The guide uses `@accounts` for a platform's connected accounts, `@organization_members` for an organization's member accounts, and `@organization_members/@accounts` for connected accounts across its member platforms (raw lines 9–87).\n\n### Associate the AWS source and configure rules\n\nAssociate the partner source with an AWS event bus within seven days of destination creation. If the pending source expires, AWS deletes it, Stripe disables the destination and a new destination is required. An active destination still needs the AWS association for delivery. A destination can be disabled manually or after AWS misconfiguration. After association, set up rules and targets. A rule cannot deliver event types that the Stripe destination did not enable (raw lines 89–139 and 213–218).\n\n### Delivery, replay and payloads\n\n- Live delivery retries use exponential backoff for up to three days. Sandbox retries occur three times over a few hours. If disabled or deleted when Stripe retries, future retries for the event stop. Re-enabling before the attempt can preserve them. Stripe offers no manual EventBridge resend (raw lines 178–188).\n- An AWS archive can replay events it received after creation. It cannot recover events Stripe never delivered. A rule dead-letter queue does not catch errors inside an asynchronously invoked target. Event arrival order is not guaranteed. Use Stripe event IDs to identify duplicates because distinct snapshot events can share the same `created` second (raw lines 190–207).\n- The AWS envelope wraps the Stripe event in `detail`. Thin notifications have references for fetching the full event or resource. A resource fetch obtains current state. The guide illustrates snapshot and thin triggers, plus a dated `customer.created` payload (raw lines 141–176 and 220–287).\n\n### API version and response-dependent events\n\nThe guide attributes the original Event structure to the account API version when the event occurs, independently of per-request overrides. Later upgrades or retrieval with a newer API version do not rewrite existing Events. Separately, the same guide says a test destination can use the account default or latest API version and that the outbound Event is structured for the destination's specified version (raw lines 209–211).\n\nEventBridge cannot subscribe to `issuing_authorization.request` for real-time decisions. A Checkout completion notification delivered to EventBridge cannot influence Checkout redirects. The guide uses the literal spelling `checkout_sessions.completed` in this paragraph. Use the separate Checkout reference below for its event-name guidance (raw lines 289–296).\n\n## Related Pages\n\n- [[stripe-event-destinations#Destinations and delivery|Event Destinations delivery]]\n- [[source-stripe-api-v2-core-event-destinations-create#Choose transport, payload, and event scope|Core Event Destination Create]]\n- [[source-stripe-api-checkout-sessions-object#Session status and payment status|Checkout Session event-name guidance]]\n- [[source-stripe-api-webhook-endpoints-create|Webhook Endpoint Create]]\n\n## Raw Sources\n\n- [[raw/stripe-event-destinations-eventbridge-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "you need to associate this event source with an [event bus](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html) within 7 days of the event destination’s creation.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:91"
+    },
+    {
+      "text": "You can’t manually resend events to Amazon EventBridge through Stripe.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:188"
+    },
+    {
+      "text": "A rule dead-letter queue (DLQ) doesn’t capture errors that occur inside an asynchronously invoked target.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:194"
+    },
+    {
+      "text": "Stripe doesn’t guarantee the delivery of events in the order that they’re generated.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:200"
+    },
+    {
+      "text": "wraps the Stripe `event` JSON object within a top-level `detail` field.",
+      "location": "raw/stripe-event-destinations-eventbridge-2026-11-07.md:222"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "event-destinations-eventbridge-delivery",
+        "target_path": "wiki/concepts/stripe-event-destinations.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Destinations and delivery",
+        "proposed_markdown": "- [[source-stripe-event-destinations-eventbridge#November 2026 Stripe Amazon EventBridge destination]] — November 2026 AWS source association, delivery and replay limits, event versions and response-dependent restrictions.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-event-destinations-eventbridge-2026-11-07.md",
+  "raw_sha256": "0befb817a6f4559c2c3ea7a0373dabf9221326c68192de862f281227f9f90cb3",
+  "status": "candidate_ready"
+}

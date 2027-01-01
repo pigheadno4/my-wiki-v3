@@ -1,0 +1,46 @@
+--- raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-11-07.md
++++ raw/stripe-payments-checkout-save-and-reuse-variant-51e01a55c8-2026-12-29.md
+@@ -179,7 +179,7 @@
+ 
+ After a customer successfully completes their Checkout Session, you need to retrieve the Session object. There are two ways to do this:
+ 
+-- **Asynchronously**: Handle `checkout.session.completed` *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests), which contain a Session object. Learn more about [setting up webhooks](https://docs.stripe.com/webhooks.md).
++- **Asynchronously**: Handle `checkout.session.completed` *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination), which contain a Session object. Learn more about [setting up webhooks](https://docs.stripe.com/webhooks.md).
+ - **Synchronously**: Obtain the Session ID from the `return_url` when a user redirects back to your site. Use the Session ID to [retrieve](https://docs.stripe.com/api/checkout/sessions/retrieve.md) the Session object.
+ 
+ ```curl
+@@ -232,7 +232,7 @@
+ Using the SetupIntent ID, [retrieve](https://docs.stripe.com/api/setup_intents/retrieve.md) the SetupIntent object. The returned object contains a `payment_method` ID that you can attach to a customer in the next step.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/setup_intents/{{SETUPINTENT_ID}} \
++curl https://api.stripe.com/v1/setup_intents/{{SETUP_INTENT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -240,7 +240,9 @@
+ 
+ ## Charge the payment method later [Server-side]
+ 
+-If you didn’t create the Checkout Session with an existing customer, use the ID of the PaymentMethod to [attach](https://docs.stripe.com/api/payment_methods/attach.md) the *PaymentMethod* (PaymentMethods represent your customer's payment instruments, used with the Payment Intents or Setup Intents APIs) to a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments). After you attach the PaymentMethod to a customer, you can make an *off-session* (A payment is described as off-session if it occurs without the direct involvement of the customer, using previously-collected payment information) payment using a [PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method):
++Use the [Off-Session Payments API](https://docs.stripe.com/payments/off-session-payments/integrate-with-off-session-payments.md) to charge a saved payment method when the customer isn’t present, without requiring them to complete another checkout flow.
++
++If you didn’t create the Checkout Session with an existing customer, use the ID of the PaymentMethod to [attach](https://docs.stripe.com/api/payment_methods/attach.md) the *PaymentMethod* (PaymentMethods represent your customer's payment instruments, used with the Payment Intents or Setup Intents APIs) to a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments). After you attach the PaymentMethod to a customer, you can make an *off-session* (A payment is described as off-session if it occurs without the direct involvement of the customer, using previously-collected payment information) payment using a [PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method):
+ 
+ - Set [customer](https://docs.stripe.com/api.md#create_payment_intent-customer) to the ID of the Customer and [payment_method](https://docs.stripe.com/api.md#create_payment_intent-payment_method) to the ID of the PaymentMethod.
+ - Set [off_session](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-off_session) to `true` to indicate that the customer isn’t in your checkout flow during a payment attempt and can’t fulfill an authentication request made by a partner, such as a card issuer, bank, or other payment institution. If, during your checkout flow, a partner requests authentication, Stripe requests exemptions using customer information from a previous *on-session* (A payment is described as on-session if it occurs while the customer is actively in your checkout flow and able to authenticate the payment method) transaction. If the conditions for exemption aren’t met, the PaymentIntent might throw an error.
+@@ -252,12 +254,12 @@
+   -d amount=1099 \
+   -d currency=usd \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d off_session=true \
+   -d confirm=true
+ ```
+ 
+-When a payment attempt fails, the request also fails with a 402 HTTP status code and the status of the PaymentIntent is *requires\_payment\_method* (This status appears as "requires_source" in API versions before 2019-02-11). Notify your customer to return to your application (for example, by sending an email or in-app notification) and direct your customer to a new Checkout Session to select another payment method.
++When a payment attempt fails, the request also fails with a 402 HTTP status code and the status of the PaymentIntent is *requires\_payment\_method* (The status of a payment that needs a valid payment method). Notify your customer to return to your application (for example, by sending an email or in-app notification) and direct your customer to a new Checkout Session to select another payment method.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \

@@ -1,0 +1,76 @@
+{
+  "job_id": "js-payment-intents-verify-microdeposits-for-payment",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/js/payment_intents/verify_microdeposits_for_payment",
+  "raw_path": "raw/stripe-js-payment-intents-verify-microdeposits-for-payment-2026-11-07.md",
+  "raw_sha256": "ba00d23e041600daece3213b9d04039c9c2026f1b5b74c3fabe5c07461c91251",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 31
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`stripe.verifyMicrodepositsForPayment(clientSecret: string, data?: object)`",
+      "location": "raw/stripe-js-payment-intents-verify-microdeposits-for-payment-2026-11-07.md:7"
+    },
+    {
+      "text": "It should be only called when [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) is in the `requires_action` state, and contains a `next_action` field that has a `type` equal to `verify_with_microdeposits`.",
+      "location": "raw/stripe-js-payment-intents-verify-microdeposits-for-payment-2026-11-07.md:11"
+    },
+    {
+      "text": "The failure may happen synchronously as a direct error response, or asynchronously through a `payment_intent.payment_failed` webhook event.",
+      "location": "raw/stripe-js-payment-intents-verify-microdeposits-for-payment-2026-11-07.md:14"
+    },
+    {
+      "text": "An array of two positive integers, in *cents*, equal to the values of the micro-deposits sent to the bank account.",
+      "location": "raw/stripe-js-payment-intents-verify-microdeposits-for-payment-2026-11-07.md:23"
+    },
+    {
+      "text": "A six-character code starting with SM present in the microdeposit sent to the bank account.",
+      "location": "raw/stripe-js-payment-intents-verify-microdeposits-for-payment-2026-11-07.md:25"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5-7",
+      "finding": "Routes to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "ACH, ACSS and REST microdeposit routes, lines 265, 278 and 2205",
+      "finding": "Indexes product and API sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-js.md",
+      "scope": "Retrieval, next actions and bank accounts, line 172",
+      "finding": "Already states matching Intent state and next-action prerequisite. Byte compare confirms leaf lines 5-31 match /js lines 14091-14117."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-intents-verify-microdeposits.md",
+      "scope": "Overview, lines 14-18",
+      "finding": "Separate REST route already describes input formats but leaves starting state and combined-input behavior unspecified."
+    },
+    {
+      "path": "wiki/sources/source-stripe-acss-accept-payment.md",
+      "scope": "Verification and outcome, lines 30-32",
+      "finding": "Already describes custom browser verification and failed webhook outcomes, with additional method-specific timing/attempt context."
+    }
+  ],
+  "findings": [
+    "Use the matching PaymentIntent client secret in ACSS or ACH verification only in requires_action with next_action.type verify_with_microdeposits (raw lines 7-18).",
+    "Verification failures may appear as direct errors synchronously or via payment_intent.payment_failed webhook asynchronously. Inputs list two positive cents values or six-character SM descriptor code (raw lines 14-25)."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The browser overview, separate REST input source and ACSS guide already jointly retrieve the exact gate, inputs and asynchronous failure. An exact raw locator preserves the client method contract.",
+  "proposed_routing": "wiki/sources/source-stripe-js.md#Direct PaymentIntent and SetupIntent browser methods and related ACH/ACSS verification flows.",
+  "uncertainties": [
+    "No exclusivity, combined-input behavior, specific failure codes, timeout/attempt counts or final payment success contract follows from this leaf. Example title and guides are navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/payment_intents/verify_microdeposits_for_payment documents browser microdeposit verification for ACH or ACSS with the PaymentIntent client secret, only when the Intent requires_action and next_action.type equals verify_with_microdeposits (raw lines 7-18). Verification can fail synchronously via an error or asynchronously via payment_intent.payment_failed (raw line 14). Data lists two positive deposit amounts in cents and a six-character SM descriptor code (raw lines 20-25); combined-input handling and exact result schema are unspecified. The example contains only a title.",
+    "Q2": "Use raw_reference for https://docs.stripe.com/js/payment_intents/verify_microdeposits_for_payment in the direct browser bank-verification route of wiki/sources/source-stripe-js.md. Raw lines 5-31 match the /js section, and raw lines 11-25 directly state the same starting gate, inputs and failure mode already retrievable through browser, REST and ACSS sources. Preserve the different authorities of browser and server methods, actual verification versus final debit status, and absence of timeout/attempt details in this leaf."
+  }
+}

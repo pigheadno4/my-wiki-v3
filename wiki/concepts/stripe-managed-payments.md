@@ -133,3 +133,15 @@ Stripe Tax helps the seller calculate and collect taxes. Managed Payments can ta
 - [[source-stripe-managed-payments-update-checkout]] — April and November 2026 migration guides for hosted or embedded Checkout, with mode-specific removal lists. Subscription migration applies to new subscriptions purchased through a Managed Payments Checkout Session. The older one-time table excludes two future-usage fields. The September 3, 2026 [[source-stripe-managed-payments-changelog|changelog entry]] documents `payment_intent_data.setup_future_usage` and `payment_method_options.{payment_method}.setup_future_usage` for creating a Managed Payments Checkout Session.
 - [[source-stripe-managed-payments-mobile]] — April and November 2026 iOS hosted Checkout setup for eligible digital products, with a mapped Customer and paid server fulfillment. See the dated Dashboard terms wording and November-only price and tax display settings.
 - [[source-stripe-managed-payments-payment-links]] — April/November 2026 guide to creating and sharing an eligible Managed Payments link. Create a new link to change Managed Payments state. Stripe selects methods dynamically and excludes Connect. A subscription authorizes Managed Payments charges only. Obtain separate customer consent for outside charges.
+
+- [[source-stripe-managed-payments-changelog#February 25, 2026 — Managed Payments API preview|February 25, 2026 — Managed Payments API preview]] — February 25, 2026 API preview milestone for Checkout Session Create opt-in, the terms prerequisite and related object readback.
+
+## December 2026 documentation
+
+- [[source-stripe-managed-payments-mobile#December 29, 2026 · Accept payments for digital products on iOS with Stripe as your merchant of record|Accept payments for digital products on iOS with Stripe as your merchant of record]] — December 2026 iOS Safari Checkout guide for eligible digital purchases and new Managed Payments subscriptions in countries permitting external payment links.
+- [[source-stripe-managed-payments-how-it-works#December 29, 2026 · How Managed Payments works|How Managed Payments works]] — December 2026 Managed Payments guide to refund approval settings, Klarna and Afterpay access, and three Private Preview payment methods
+- [[source-stripe-managed-payments-update-checkout#December 29, 2026 · Update a Stripe Checkout integration to use Managed Payments|Update a Stripe Checkout integration to use Managed Payments]] — December 2026 migration guide for existing hosted or embedded Checkout, covering one-time payments, new Managed Payments subscriptions and mode-specific parameter removals.
+
+- [[source-stripe-managed-payments-changelog#December 29, 2026 · Managed Payments changelog|Managed Payments changelog]] — Managed Payments changelog covering Stripe Sigma table names, Checkout future-usage options and invoice payment restrictions
+
+- [[source-stripe-managed-payments-overview#December 29, 2026 · Managed Payments|Managed Payments]] — December 2026 Managed Payments overview covering Checkout and Payment Links compatibility and excluded Elements and advanced API flows.

@@ -1,0 +1,36 @@
+{
+  "job_id": "changelog-basil-2025-03-31-invoice-preview-api-deprecations",
+  "attempt": 1,
+  "raw_sha256": "828e9b8133402b468c9e8fcb27e17d1189d1498f807bca0f51b1c91ffe8a190d",
+  "source_page": "---\ntitle: \"Stripe — Create a preview invoice\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoices/create_preview\"\nraw_files:\n  - \"stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md\"\n  - \"stripe-api-invoices-create-preview-2026-11-07.md\"\ntags: [stripe, billing, invoices, api, preview, prorations]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/invoices/create_preview`. It previews pending charges and applicable discounts for a subscription or schedule, and can model creating or updating either. A preview does not create a persistent Invoice and cannot be listed, edited or paid through the Invoice API. Currency conversion uses the latest exchange rates, so actual invoice conversion may differ (raw lines 5–15 and 24–31).\n\nThe `2026-10-28.endive` example supplies a Customer ID. Its non-live response shows an `upcoming_in_` identifier and `status=draft` in the preview representation. Those fields do not make it an editable draft invoice. The endpoint returns an invoice representation for valid customer information and otherwise raises an error (raw lines 17–38, 82–89, 109–125 and 179–181).\n\n## Next invoice or recurring estimate\n\n| Mode | What it includes |\n| --- | --- |\n| `next` (default) | The next invoice calculation with one-time and recurring items. |\n| `recurring` | An estimate of long-term recurring cost, with recurring subscription items, taxes and repeating or forever coupons. Requires `subscription` or `subscription_details.items`. Prorations, cancellations, trials and pauses are unsupported in this mode. |\n\nThe schedule and subscription parameter groups cannot be combined as described in their parameter rows. Within the subscription path, use `subscription_details.items` without an existing subscription to model creation. With neither field, the reference describes looking up the next upcoming invoice among the customer's subscriptions (raw lines 156–177).\n\n### March 2025 Basil migration from Upcoming Invoice\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil` and removes `GET /v1/invoices/upcoming` and `GET /v1/invoices/upcoming/lines`. Its migration target is Create Preview Invoice. The note describes equivalent functionality and parameters while putting an explicit limit on the migration: it says Create Preview cannot preview the next invoice across all of one customer’s subscriptions. It requires `customer` with one of `subscription`, `subscription_details.items`, `schedule`, `schedule_details.phases` or `invoice_items`. The SDK tables separately list the old methods removed (changelog raw lines 9–28, 30–70 and 74–81).\n\n> [!warning] Version-specific documentation\n> The November 7, 2026 Create Preview reference above separately illustrates a `2026-10-28.endive` request sending only `customer`, and its `subscription` parameter row describes a lookup among the customer’s subscriptions when neither `subscription` nor `subscription_details.items` is supplied (Create Preview raw lines 24–38, 173–177). The two captures leave the timing of any behavior change and the exact later runtime selection contract unresolved.\n\n## Tax identity and proration\n\nWith automatic tax enabled, the `customer` and `customer_details` entries list `customer`, `customer_details`, `subscription` or `schedule` as qualifying inputs. The `customer_account` entry also includes `customer_account`. The difference leaves the complete validation rule unresolved in this capture (raw lines 129–142).\n\nUse `parent.subscription_item_details.proration=true` to identify previewed prorations. The preview page names `subscription_details.proration_date` in its guidance about reproducing the result during the actual update. Use the separately scoped [[source-stripe-subscriptions-prorations#Preview a proration|Subscription Prorations guide]] for the actual update field and timestamp matching. The Preview page does not define the Update Subscription request schema (raw lines 9–11).\n\n- [[source-stripe-subscriptions-pause#November 2026 Subscription Resume API]] — Subscription Resume documents matching `proration_date` to the preview calculation time.\n\n## Related\n\n- [[stripe-subscriptions-invoices#Preview upcoming invoice]] — subscription preview context.\n- [[source-stripe-api-invoices-create]] — create a persistent draft Invoice.\n- [[source-stripe-api-invoices]] — Invoice endpoints and events.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07|March 31, 2025 Basil Upcoming Invoice migration changelog]]\n- [[raw/stripe-api-invoices-create-preview-2026-11-07|Create a preview invoice, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "`GET /v1/invoices/upcoming` API in favor of",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md:9"
+    },
+    {
+      "text": "can no longer preview the next invoice for a customer across all their subscriptions",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md:11"
+    },
+    {
+      "text": "`subscription`, `subscription_details.items`, `schedule`, `schedule_details.phases`, or `invoice_items`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md:16"
+    },
+    {
+      "text": "`GET /v1/invoices/upcoming/lines`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md:20"
+    },
+    {
+      "text": "`Stripe-Version: 2025-03-31.basil`",
+      "location": "raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md:78"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-03-31-invoice-preview-api-deprecations-2026-11-07.md",
+  "status": "candidate_ready"
+}

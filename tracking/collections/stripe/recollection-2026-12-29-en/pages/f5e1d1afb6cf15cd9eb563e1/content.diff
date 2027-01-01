@@ -1,0 +1,101 @@
+--- raw/stripe-stripe-apps-pkce-oauth-flow-2026-11-07.md
++++ raw/stripe-stripe-apps-pkce-oauth-flow-2026-12-29.md
+@@ -17,7 +17,7 @@
+ 
+ End users click an authorization link from your app to start the OAuth flow and give your app access to the service of the OAuth provider.
+ 
+-1. Create OAuth redirect URLs for sandboxes and live mode. Each URL includes your app’s ID. For example, if your app ID is `com.example.oauth-example`:
++1. Create OAuth redirect URLs for sandboxes and live mode. Each URL includes your app ID (`public_id`). For example, if your app ID is `com.example.oauth-example`:
+ 
+    - The sandbox URL is:
+ 
+@@ -34,6 +34,8 @@
+    The sandbox URL applies to both general sandboxes and the test mode sandbox. Keep `/test/` in the sandbox URL and `test` in the corresponding `environment.mode` check.
+ 
+ 2. Register both URLs with your OAuth provider.
++
++   Before [changing your app’s ID](https://docs.stripe.com/stripe-apps/change-app-id.md), register the URLs containing the requested ID for both sandboxes and live mode. Keep the old URLs registered while installed builds still use them. The ID change doesn’t rewrite the provider’s registrations or the redirect URLs in installed code.
+ 
+ 3. From your app’s UI extension, create a pathway that routes users from your Stripe app to authorize the OAuth provider by passing the following parameters in the OAuth redirect URLs:
+ 
+@@ -48,6 +50,8 @@
+ 
+ You can use the following code example to route users from your Stripe App to authorize a third-party app using the OAuth redirect URLs and the [Button](https://docs.stripe.com/stripe-apps/components/button.md) UI component:
+ 
++Set `appID` to the app ID used by this build. Use the same ID and redirect URL when starting the flow and exchanging the authorization code. Don’t rely on an OAuth flow started on an old build completing on a new build after an ID change.
++
+ ```ts
+ import {
+   ContextView,
+@@ -60,9 +64,10 @@
+ const {useState, useEffect} = React;
+ 
+ const clientID = 'your_client_id';
++const appID = 'com.example.oauth-example';
+ const getRedirectURL = (mode: 'live' | 'test') => `https://dashboard.stripe.com/${
+   mode === 'test' ? 'test/' : ''
+-}apps-oauth/com.example.oauth-example`;
++}apps-oauth/${appID}`;
+ const getAuthURL = (state: string, challenge: string, mode: 'live' | 'test') =>
+   `https://www.example.com/oauth2/authorize?response_type=code&client_id=${clientID}&redirect_uri=${getRedirectURL(mode)}&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
+ 
+@@ -102,6 +107,8 @@
+ 
+ You can use the following code example to retrieve an access token from an OAuth provider:
+ 
++Keep `appID` and `getRedirectURL` consistent with the authorization-link code in this build.
++
+ ```ts
+ import {ContextView} from '@stripe/ui-extension-sdk/ui';
+ import * as React from 'react';
+@@ -117,9 +124,10 @@
+ }
+ 
+ const clientID = 'your_client_id';
++const appID = 'com.example.oauth-example';
+ const getRedirectURL = (mode: 'live' | 'test') => `https://dashboard.stripe.com/${
+   mode === 'test' ? 'test/' : ''
+-}apps-oauth/com.example.oauth-example`;
++}apps-oauth/${appID}`;
+ 
+ // Fetch the authorization token from an example authorization server.
+ const getTokenFromAuthServer = async ({code, verifier, mode}: {code: string, verifier: string, mode: 'live' | 'test'}): Promise<null | TokenData> => {
+@@ -167,7 +175,7 @@
+    stripe apps grant permission "secret_write" "Allows storing secrets between page reloads"
+    ```
+ 
+-2. From your app’s UI extension, set the access token in the Secret Store API:
++2. From your app’s UI extension, set the access token in the Secret Store API. Use the same `appID` and redirect URL as when starting the OAuth flow:
+ 
+    ```ts
+    import {ContextView} from '@stripe/ui-extension-sdk/ui';
+@@ -185,9 +193,10 @@
+    }
+    
+    const clientID = 'your_client_id';
++   const appID = 'com.example.oauth-example';
+    const getRedirectURL = (mode: 'live' | 'test') => `https://dashboard.stripe.com/${
+      mode === 'test' ? 'test/' : ''
+-   }apps-oauth/com.example.oauth-example`;
++   }apps-oauth/${appID}`;
+    
+    // Fetch the authorization token from an example authorization server.
+    const getTokenFromAuthServer = async ({code, verifier, mode}: {code: string, verifier: string, mode: 'live' | 'test'}): Promise<null | TokenData> => {
+@@ -208,7 +217,7 @@
+    
+    const stripe = new Stripe(STRIPE_API_KEY, {
+      httpClient: createHttpClient(),
+-     apiVersion: '2026-10-28.endive',
++     apiVersion: '2026-12-16.endive',
+    });
+    
+    // Save the token to Secret Store API
+@@ -271,7 +280,7 @@
+    
+    const stripe = new Stripe(STRIPE_API_KEY, {
+      httpClient: createHttpClient(),
+-     apiVersion: '2026-10-28.endive',
++     apiVersion: '2026-12-16.endive',
+    });
+    
+    // Read the token from Secret Store API

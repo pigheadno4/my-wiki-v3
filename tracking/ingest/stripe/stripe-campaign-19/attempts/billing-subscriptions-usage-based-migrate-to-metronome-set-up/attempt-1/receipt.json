@@ -1,0 +1,75 @@
+{
+  "job_id": "billing-subscriptions-usage-based-migrate-to-metronome-set-up",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/set-up",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up-2026-11-07.md",
+  "raw_sha256": "c649313990bed0fc50f830a1d4ba52ace70b4a9bcb2da387b4a2e531b3fb9e4c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 186
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You must create objects in this sequence: Billable Metrics, Products, Rate Cards, Customers, Contracts.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up-2026-11-07.md:18"
+    },
+    {
+      "text": "You can’t modify group keys, aggregation type, and event type filter after creation.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up-2026-11-07.md:34"
+    },
+    {
+      "text": "Required `transaction_id` (must be unique per event)",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up-2026-11-07.md:118"
+    },
+    {
+      "text": "Don’t set the customer billing provider until you stop using Stripe usage-based billing to bill customers.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up-2026-11-07.md:139"
+    },
+    {
+      "text": "Make sure your system can differentiate between Stripe-originated webhooks (for existing subscriptions) and Metronome-originated events during the parallel run.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up-2026-11-07.md:171"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1873–1879",
+      "finding": "Indexes the migration design, existing customers, scope and parent overview, with no setup leg."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration.md",
+      "scope": "lines 16–24, 48",
+      "finding": "Maps billing objects and deduplication keys."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers.md",
+      "scope": "lines 14–30",
+      "finding": "Documents a separate customer cutover path, including configuring Stripe provider while a customer is explicitly unbillable during parity testing and the auto-recharge exception."
+    },
+    {
+      "path": "wiki/concepts/metronome/metronome-billable-metrics.md",
+      "scope": "lines 14–31",
+      "finding": "Adds provider-specific compound keys and creation-time streaming metric qualifications."
+    }
+  ],
+  "findings": [
+    "The setup guide gives ordered catalog creation, exact dual-write payload translation, billing handoff safeguards and replacement event/reporting routes."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A setup leg adds the ordered, irreversible metric configuration and explicit double-billing guard beyond existing design and existing-customer cutover references.",
+  "proposed_routing": "Add the dated setup leg to Stripe and Metronome migration in wiki/stripe-index.md, cross-linked with design and existing customers.",
+  "uncertainties": [
+    "Setup advises delaying customer provider configuration while the existing-customers guide describes configuring it alongside unbillable status. Retain separate phases as documented and avoid inferring interchangeable sequences. The linked guides do not prove a successful migration."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/set-up documents setup after scoping and design. Create Billable Metrics, Products, Rate Cards, Customers, then Contracts. Match the metric filter exactly to application event_type; group keys, aggregation type and filter are immutable after creation. Avoid high-cardinality group keys and contact Metronome if cardinality approaches 1,000. Separate pricing dimensions from presentation dimensions, then configure rate cards and Stripe invoicing, entity mappings and collection preferences as needed (raw lines 9-79). Dual-write during parallel run. The example changes Stripe event_name, Stripe Customer ID, integer epoch and string values to exact event_type, Metronome UUID or ingest alias, RFC 3339 and typed properties, with a unique required transaction_id (raw lines 81-127). Start validation with new customers, link the Stripe Customer ID, and delay setting the customer billing provider until ready and Stripe basic usage billing stops, to avoid duplicate charges. Contracts add rates, dates and optional customer terms. The guide routes Credit Grants separately, distinguishes event origins during the parallel run, and points to reporting and payment-status webhooks for payment-gated commits (raw lines 129-186). No parallel parity, successful cutover or account compatibility is demonstrated.",
+    "Q2": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/set-up warrants source_required as a dated setup leg next to the design and existing-customer migration sources in wiki/stripe-index.md. The catalog order, immutable metric fields, dual-write transformation and double-billing guard are factual setup evidence (raw lines 16-69, 81-139), while referenced API, Credit Grant, migration and test/deploy pages are navigation. Preserve the setup instruction to delay customer billing-provider configuration (raw lines 133-151). The separate existing-customers wiki route describes configuring Stripe provider with the customer explicitly unbillable during a parity path, so the different instructions need their own scopes and do not show that the setup order can safely be interchanged."
+  }
+}

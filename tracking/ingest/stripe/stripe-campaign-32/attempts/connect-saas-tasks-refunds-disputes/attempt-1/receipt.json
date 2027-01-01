@@ -1,0 +1,82 @@
+{
+  "job_id": "connect-saas-tasks-refunds-disputes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/saas/tasks/refunds-disputes",
+  "raw_path": "raw/stripe-connect-saas-tasks-refunds-disputes-2026-11-07.md",
+  "raw_sha256": "b7784153dafdd44ac7ba1f44ca924ea7b80992f8048e0c8b88e17043682eb2a3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 96
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with `charge_write` permission for connected accounts",
+      "location": "raw/stripe-connect-saas-tasks-refunds-disputes-2026-11-07.md:26"
+    },
+    {
+      "text": "Payment refunds don’t automatically return application fees to the connected account.",
+      "location": "raw/stripe-connect-saas-tasks-refunds-disputes-2026-11-07.md:30"
+    },
+    {
+      "text": "with `application_fee_write` permission on the platform account, without the `Stripe-Account` header.",
+      "location": "raw/stripe-connect-saas-tasks-refunds-disputes-2026-11-07.md:42"
+    },
+    {
+      "text": "you and your connected accounts still need to manage disputes, including accepting disputes or submitting evidence before the deadline.",
+      "location": "raw/stripe-connect-saas-tasks-refunds-disputes-2026-11-07.md:76"
+    },
+    {
+      "text": "When Stripe is responsible for negative balances, these features are required and can’t be disabled.",
+      "location": "raw/stripe-connect-saas-tasks-refunds-disputes-2026-11-07.md:80"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 4433–4449 and heading Connect platforms and marketplaces at 4465",
+      "finding": "Indexes the general Connect dispute guide and separate Marketplace refund/dispute guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-disputes.md",
+      "scope": "API context, disputed amount and fee payer",
+      "finding": "The existing broad source covers v1/v2 dispute fee collection and first debit/fallback. It lacks the separate permission contexts for payment vs application-fee refunds and the specific SaaS Managed Risk and Express scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Refunds and disputes; November 2026 Express Dashboard payment visibility",
+      "finding": "Covers charge-type debit rules and feature settings. This SaaS task gives the non-disablement condition under Stripe balance-loss responsibility."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md",
+      "scope": "November 2026 Connect direct charge fee payer behavior",
+      "finding": "Existing detailed fee payer and loss-liability route, including unified beta dispute rows."
+    }
+  ],
+  "findings": [
+    "Scope is SaaS direct charges and Express with Managed Risk under either pricing model. The first debit for both refund and disputed amount is from the connected account, with dispute losses falling back to the liable party and dispute fees separately configured (raw lines 9–22, 55–76).",
+    "Payment refund calls use connected-account context and `charge_write`. Set `refund_application_fee=true` to return proportional fee for partial or all for full refund. Separate fee refunds use platform context and `application_fee_write` without the header (raw lines 24–42).",
+    "Managed Risk still requires dispute response. Express refund/respond features cannot be disabled if Stripe is responsible for negative balances. The guide also names four embedded UI options and distinguishes the demo from production (raw lines 76–89)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The general dispute route covers the payer matrix already. The primary still adds exact identity and permission for both refund operations, partial fee behavior, Managed Risk response ownership and a non-disablement condition for Express tools.",
+  "proposed_routing": "Propose a dated SaaS direct-charge refunds and disputes section in wiki/sources/source-stripe-connect-disputes.md, with an index route at wiki/stripe-index.md#Connect platforms and marketplaces. Cross-link to wiki/sources/source-stripe-connect-charges.md#Refunds and disputes and wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md#November 2026 Connect direct charge fee payer behavior.",
+  "uncertainties": [
+    "The demo authentication note is scoped to custom accounts without Dashboard access and does not establish universal component authentication rules. The capture does not observe dispute results, refund acceptance or recovery timing (raw lines 24–42, 55–89).",
+    "The dispute fee matrix is not the ordinary card processing fee matrix. For unified accounts beta, the document still says connected-account dispute payer unless obtaining guidance from Stripe Support (raw lines 59–74)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/saas/tasks/refunds-disputes, the November 7 guide covers direct charges for SaaS, including Express accounts with Managed Risk under either pricing model. Refunds and disputed amounts debit the connected balance. If Stripe cannot debit the disputed amount, final responsibility follows the loss-liability setting. Dispute fees are separate: `application` bills the platform in Accounts v1 `controller.fees.payer` or v2 `defaults.responsibilities.fees_collector`; the direct account value (`account` in v1 or `stripe` in v2), listed legacy Custom/Express values and unified accounts beta bill the connected account. Unified beta payer changes are routed to Stripe Support (raw lines 9-22, raw lines 55-74). Use the platform key with connected-account `charge_write` and the connected account header for a payment refund. Default is full; use a positive minor-unit integer `amount` for partial. Set `refund_application_fee=true` to return the full or proportional fee; otherwise a separate application fee refund requires the platform key with platform `application_fee_write` and no connected header (raw lines 24-42). Managed Risk still requires timely acceptance or evidence. Express refunds and responses cannot be disabled when Stripe bears negative balances, and the guide lists separate embedded surfaces. The demo differs from live use and the guide gives no observed refund, dispute or fee outcome (raw lines 76-89).",
+    "Q2": "For https://docs.stripe.com/connect/saas/tasks/refunds-disputes, select source_required and add a dated SaaS direct-charge refunds and disputes section to wiki/sources/source-stripe-connect-disputes.md, where `API context, disputed amount and fee payer` already covers the matrix. Index the task under wiki/stripe-index.md#Connect platforms and marketplaces and cross-link wiki/sources/source-stripe-connect-charges.md#Refunds and disputes and wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md#November 2026 Connect direct charge fee payer behavior. Retain factual distinctions between the two permission contexts and refund paths (raw lines 24-42), dispute principal and fee/loss liability (raw lines 55-74), and operator responsibilities plus required Express controls with Managed Risk (raw lines 76-89). The webhook, component, Radar and response links route to their detailed guides (raw lines 44-53, raw lines 76-96). Preserve charge type, pricing/Managed Risk scope, demo/production authentication qualification and API version. No refund eligibility or dispute outcome is demonstrated."
+  }
+}

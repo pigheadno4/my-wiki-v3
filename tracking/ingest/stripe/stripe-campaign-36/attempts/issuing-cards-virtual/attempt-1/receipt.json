@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-cards-virtual",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/cards/virtual",
+  "raw_path": "raw/stripe-issuing-cards-virtual-2026-11-07.md",
+  "raw_sha256": "e3cac9fab5d530d261e6bd46a999a702f39fa34fcdee061ebce8f842d8820d6e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 46
+    }
+  ],
+  "quotes": [
+    {
+      "text": "After you create a virtual card, it’s generated immediately and is available for use.",
+      "location": "raw/stripe-issuing-cards-virtual-2026-11-07.md:15"
+    },
+    {
+      "text": "without this information passing through your servers.",
+      "location": "raw/stripe-issuing-cards-virtual-2026-11-07.md:19"
+    },
+    {
+      "text": "You can only retrieve these fields for physical cards in [sandboxes](https://docs.stripe.com/sandboxes.md).",
+      "location": "raw/stripe-issuing-cards-virtual-2026-11-07.md:25"
+    },
+    {
+      "text": "you might be considered a Service Provider under PCI-DSS rules.",
+      "location": "raw/stripe-issuing-cards-virtual-2026-11-07.md:36"
+    },
+    {
+      "text": "Virtual cards are 0.10 USD each in the US, 0.10 GBP in the UK and 0,10 EUR in the EU.",
+      "location": "raw/stripe-issuing-cards-virtual-2026-11-07.md:46"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23",
+      "finding": "Routes Stripe sources and Issuing concepts through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing Cards API lines 1569–1574",
+      "finding": "Indexes Create, Object and Retrieve references with distinct operations."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards lines 14–32",
+      "finding": "Routes API-level Cardholder requirements, Card state, virtual credential scope and activation effects."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-object.md",
+      "scope": "Virtual-card credential fields lines 64–68",
+      "finding": "Describes Retrieve expansions as virtual-only and does not record the separate physical sandbox exception stated in this product guide. Keep source scopes attached."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-retrieve.md",
+      "scope": "Retrieve example and credential context lines 18–20",
+      "finding": "Dated Endive example requests only ID and the linked Object scope supplies virtual-only readback. It does not test either scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-create.md",
+      "scope": "Creation and eligibility lines 18–25",
+      "finding": "Card Create schema requires a Cardholder, currency and type, and explains wallet and activation qualifications that the overview leaves to its links."
+    }
+  ],
+  "findings": [
+    "The product guide distinguishes Stripe.js Issuing Elements for displaying card details without transiting the integrator’s servers, Dashboard use, and direct API/export with encryption or password manager storage recommendations.",
+    "The guide scopes expanded full number and CVC to directly retrieving a card with explicit expand. It describes virtual-card access in live mode and physical-card access only in sandboxes, a qualification absent from the existing virtual-only object writeup.",
+    "The capture links Cardholder creation, Card creation and activation instructions and describes immediate generation. The detailed API Create route and activation requirements remain separate. PCI-DSS claims, wallet availability and regional per-card prices are dated vendor statements."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing object and endpoint references cover the mechanics of retrieval, but not the hosted-display boundary, source conflict on physical sandbox retrieval or guide-specific actor and region caveats.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-issuing-cards-virtual.md linked from wiki/concepts/stripe-issuing.md#Cardholders and cards and the provider index. Cross-link dated Card Object, Create and Retrieve references plus the upstream Issuing Elements route, keeping their mode and version scopes explicit.",
+  "uncertainties": [
+    "No successful live or sandbox credential expansion or activation is shown. The product guide’s physical sandbox exception and the Object’s virtual-only wording need independent, version-specific reconciliation before generalizing.",
+    "The guide’s compliance wording is conditional and vendor-specific. It does not determine any reader’s Service Provider status, contractual rates or wallet availability.",
+    "The overview’s Cardholders API wording routes to setup and must not be treated as an alternate card-creation endpoint."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/cards/virtual is a dated Issuing product guide for creating and showing virtual cards. It references Dashboard and Cardholders API, links the separate cardholder, card and activation workflow, and calls virtual cards immediately generated and available after creation. This overview gives no blanket replacement for Card Create or its documented activation prerequisites (raw lines 9-15). Stripe.js Issuing Elements displays card details without sending them through the integrator’s servers, and Stripe recommends Dashboard or Elements for retrieval. Stripe recommends a password manager or encryption when using API retrieval or Dashboard export. The guide says full number and CVC are omitted unless explicitly expanded on Retrieve a card, describes virtual credentials in live mode and a physical-card sandbox-only exception, and supplies a request example without a response (raw lines 17-32). Stripe distinguishes own-use Issuing from cards for other users that can make the integrator a PCI-DSS Service Provider, and says Stripe acceptance obligations are additional (raw lines 34-38). It lists Apple Pay, Google Pay and Samsung Pay with regional lead times and possible Stripe partnership, and shows per-card figures of 0.10 USD US, 0.10 GBP UK and 0.10 EUR EU (raw lines 40-46). It does not prove actual access, activation, PCI scope or pricing for an account.",
+    "Q2": "https://docs.stripe.com/issuing/cards/virtual is source_required alongside Card Create, Card Object and Retrieve in the Issuing concept’s Cardholders and cards section. The existing references cover the core expansion mechanism and narrow the Object fields to virtual cards. This guide contributes server bypass with Elements, a separately reported physical-card sandbox exception, and own-use versus possible Service Provider wording (raw lines 17-38). The setup and digital-wallet links are navigational with separate immediate-generation, wallet and quoted regional price facts (raw lines 11-15, raw lines 40-46). Preserve contradictory scope rather than applying an unsupported API version, keep the detailed Card/Create activation route, and treat wallet, price and compliance as qualified statements from this dated capture."
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0537",
+    "stage": "source",
+    "raw_sha256": "a8643c7153932172196e065929c162d2c567c93fb6d9a00a00b47aa72006bbb2",
+    "result_sha256": "3a32bda79464ad096bb85030a9e31ef9489f82dea202e30422def7a95fb5a3de",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0537",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-payment-intents-confirm.md",
+    "canonical_url": "https://docs.stripe.com/api/payment_intents/confirm",
+    "raw_path": "raw/stripe-api-payment-intents-confirm-2026-12-29.md",
+    "raw_sha256": "a8643c7153932172196e065929c162d2c567c93fb6d9a00a00b47aa72006bbb2",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "206bc3278edc546a034bd5cbfcf863893d7ef6fed18b54b16d8f631541ef1990",
+    "concept_baseline": "f294ab57d879f2da21663e31e5d80474a5fba5bc25e97731905ed5f8b34978f4"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0537",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Confirm a PaymentIntent\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment_intents/confirm\"\nraw_files:\n  - \"stripe-api-payment-intents-confirm-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-amount-confirmation-parameter-to-paymentintent-2026-11-07.md\"\n  - \"stripe-api-payment-intents-confirm-2026-11-07.md\"\ntags: [stripe, api-v1, payment-intents, confirmation, authentication]\n---\n\n## December 29, 2026 · Confirm a PaymentIntent\n\n`POST /v1/payment_intents/{id}/confirm` attempts payment on an existing Stripe PaymentIntent using its current or supplied payment method. The December reference lists `vipps` among the payment method types callers can exclude for this payment.\n\n- With automatic confirmation, the client SDK can use the client secret and handle `next_action` without reconfirming. Manual confirmation requires a secret key for every attempt and explicit server reconfirmation when completed actions return the intent to `requires_confirmation`.\n- Success yields `succeeded` or `requires_capture` for manual capture. Failure yields `requires_payment_method` or `canceled` at the variable confirmation limit. Further confirmation calls after the limit cancel the intent.\n\nOn 2026-11-07, `vipps` appeared in `allowed_payment_method_types` but was absent from `excluded_payment_method_types` (lines 391–392, 432–601). On 2026-12-29, it appeared in both lists (lines 391–392, 432–434, 594–595). The `shopeepay` description changed from Shopeepay to ShopeePay / SPayLater without changing the input value (both captures, lines 349–350). The cURL example added a trailing colon to the secret-key argument and advanced from `2026-10-28.endive` to `2026-12-16.endive` (both captures, lines 29–33). The documented transitions and return value stayed the same (both captures, lines 7–17, then 2026-11-07 line 664 and 2026-12-29 line 667).\n\nEvidence — [[raw/stripe-api-payment-intents-confirm-2026-12-29|Confirm a PaymentIntent, December 29]] · 2026-12-29 lines 7–17, 29–33, 100–104, 391–392, 421–422, 432–434, 594–595, 665–667\n\nRelated — [[stripe]] · [[stripe-payment-intents]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_intents/{id}/confirm`. It attempts payment on an existing [[stripe-payment-intents|PaymentIntent]] with its current or supplied payment method. Required customer steps set `requires_action` and give `next_action`. Failure returns the intent to `requires_payment_method` or cancels it at a variable confirmation limit. Success yields `succeeded` or `requires_capture` with manual capture. The reference gives no fixed retry count (raw lines 5–17 and 98–101).\n\n## Automatic and manual confirmation\n\n- With automatic confirmation, the client SDK can attempt payment with the client secret. Once the client completes required actions, no additional confirmation is required.\n- With manual confirmation, use a secret key for each attempt. After required actions complete, the intent returns to `requires_confirmation`. The server explicitly reconfirms it to initiate the next attempt.\n- A publishable-key request requires the `client_secret`. Set `use_stripe_sdk=true` when confirming on the server and using a supported client SDK to handle next actions. `error_on_requires_action=true` fails an attempt that transitions to `requires_action` (raw lines 11–17, 421–430 and 659–660).\n\n- [[source-stripe-api-tokens-create-cvc-update]] — Create a single-use CVC Update Token through the documented manual-confirmation route.\n\n- [[source-stripe-js-payment-intents]] — November 2026 Stripe guide — Payment Intents.\n\n## Request scope\n\n`amount_to_confirm` defaults to `amount`. The parameter prose labels `capture_method=automatic_async` the default; manual capture is limited to supporting methods. Explicit request values take precedence over duplicate ConfirmationToken properties. `allowed_payment_method_types` defines the input allowlist, from which Stripe returns compatible response `payment_method_types` based on Intent parameters. `excluded_payment_method_types` is a separate input (raw lines 103–105 and 403–434).\n\nA Customer-attached payment method must match the Intent Customer. For a supplied Customer, `setup_future_usage` supports attachment after confirmation and required actions. For non-wallet `card_present`, Stripe creates and attaches a `generated_card` instead. Once set, a publishable-key request can only change `setup_future_usage` from `on_session` to `off_session`. See the raw for off-session use, return URLs and Radar configuration (raw lines 612–660).\n\nThe `2026-10-28.endive` request fixture uses a card and return URL. The non-live response shows `succeeded` and `capture_method=automatic`. Those fixture values do not change the documented default or establish account eligibility (raw lines 19–96 and 409–419).\n\n- [[source-stripe-wechat-pay-accept-payment#March 2025 Basil WeChat Pay client timing]] — 2025-03-31.basil reference. WeChat Pay client optionality before confirmation and separate confirmation prose.\n\n- [[raw/stripe-changelog-clover-2025-09-30-exclude-payment-methods-checkout-sessions-2026-11-07]] — 2025-09-30.clover reference. Excluded payment method types on Checkout Session Create and object and PaymentIntent Update and Confirm.\n\n- [[source-stripe-radar-sessions#July 2026 Dahlia Radar referrer input]] — 2026-07-29.dahlia reference. Dated Radar referrer input and request boundary.\n\n### April 2026 preview PaymentIntent confirmation amount\n\nThe April 22, 2026 preview adds `amount_to_confirm` to PaymentIntent Confirm for secret-key callers. An explicit value selects the amount to confirm and can differ from the original amount. When omitted, it defaults to the PaymentIntent’s `amount`. The note gives adding a surcharge at confirmation as an example. See the separate [[source-stripe-surcharge#Amount, lifecycle, and capture|surcharge workflow]].\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The changelog leaves permitted adjustments, validation, stored amount changes, and payment outcomes unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Related\n\n- [[source-stripe-migrate-basic-card-integration]] — Dated migration and customer-action handling.\n- [[source-stripe-secure-remote-commerce]] — Legacy Click to Pay payload comparison. This capture lists `amount_to_confirm` and omits top-level `amount` and `currency` from its parameter list. Acceptance of the legacy inputs remains unresolved.\n- [[source-stripe-radar-multiprocessor]] — Separate Radar evaluation and processor-stage scope.\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-confirm-2026-12-29|December 29, 2026 · Confirm a PaymentIntent]]\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-amount-confirmation-parameter-to-paymentintent-2026-11-07|April 2026 preview PaymentIntent confirmation amount changelog]]\n- [[raw/stripe-api-payment-intents-confirm-2026-11-07|Confirm a PaymentIntent API, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "If the `confirmation_method` is `manual`, all payment attempts must be initiated using a secret key.",
+        "location": "L13"
+      },
+      {
+        "text": "The list of payment method types to exclude from use with this payment.",
+        "location": "L433"
+      },
+      {
+        "text": "  - `vipps`",
+        "location": "L594"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0537-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-payment-intents-confirm#December 29, 2026 · Confirm a PaymentIntent|Confirm a PaymentIntent]] — December 2026 Stripe PaymentIntent Confirm API reference for confirmation modes, retry limits and excluding Vipps from a payment.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-payment-intents-confirm-2026-12-29.md",
+    "raw_sha256": "a8643c7153932172196e065929c162d2c567c93fb6d9a00a00b47aa72006bbb2",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0537",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the operation, confirmation modes, key requirements, state transitions and variable cancellation limit. The chapter and standalone answers correctly distinguish the December Vipps exclusion entry from its earlier allowlist entry, preserve the ShopeePay input and identify the cURL changes as examples without inferring rollout or eligibility. All three quotes match their current locators. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0537-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:53:31+00:00",
+    "job": "S0537",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "95d83512c400622cf13980fc602a60667d81364d81431e2b9adfee584560694f",
+    "deadline": 165,
+    "bytes": 68231,
+    "thread_sha256": "08838dd95f32127fea4aa8e1f980da2a445235d91469481c448adff8b016c97f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26044,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:53:50+00:00",
+    "elapsed": 18.555699542164803,
+    "answer": "78f65b54446a65303221689377adc1f38cf00bb48f4d4285c78c0b20dd548d17"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:53:31+00:00",
+    "job": "S0537",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "95d83512c400622cf13980fc602a60667d81364d81431e2b9adfee584560694f",
+    "deadline": 165,
+    "bytes": 68231,
+    "thread_sha256": "08838dd95f32127fea4aa8e1f980da2a445235d91469481c448adff8b016c97f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26044,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 158,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:53:50+00:00",
+    "elapsed": 18.555699542164803,
+    "answer": "78f65b54446a65303221689377adc1f38cf00bb48f4d4285c78c0b20dd548d17"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "If the `confirmation_method` is `manual`, all payment attempts must be initiated using a secret key."
+      },
+      {
+        "line": 433,
+        "text": "The list of payment method types to exclude from use with this payment."
+      },
+      {
+        "line": 594,
+        "text": "  - `vipps`"
+      }
+    ],
+    "summary": "`POST /v1/payment_intents/{id}/confirm` attempts payment on an existing Stripe PaymentIntent using its current or supplied payment method. The December reference lists `vipps` among the payment method types callers can exclude for this payment.",
+    "details": "- With automatic confirmation, the client SDK can use the client secret and handle `next_action` without reconfirming. Manual confirmation requires a secret key for every attempt and explicit server reconfirmation when completed actions return the intent to `requires_confirmation`.\n- Success yields `succeeded` or `requires_capture` for manual capture. Failure yields `requires_payment_method` or `canceled` at the variable confirmation limit. Further confirmation calls after the limit cancel the intent.",
+    "change": "On 2026-11-07, `vipps` appeared in `allowed_payment_method_types` but was absent from `excluded_payment_method_types` (lines 391–392, 432–601). On 2026-12-29, it appeared in both lists (lines 391–392, 432–434, 594–595). The `shopeepay` description changed from Shopeepay to ShopeePay / SPayLater without changing the input value (both captures, lines 349–350). The cURL example added a trailing colon to the secret-key argument and advanced from `2026-10-28.endive` to `2026-12-16.endive` (both captures, lines 29–33). The documented transitions and return value stayed the same (both captures, lines 7–17, then 2026-11-07 line 664 and 2026-12-29 line 667).",
+    "locator": "2026-12-29 lines 7–17, 29–33, 100–104, 391–392, 421–422, 432–434, 594–595, 665–667",
+    "caption": "December 2026 Stripe PaymentIntent Confirm API reference for confirmation modes, retry limits and excluding Vipps from a payment.",
+    "definition": "",
+    "answers": [
+      "Stripe’s 2026-12-29 reference documents `POST /v1/payment_intents/{id}/confirm`. Supply the existing PaymentIntent ID to attempt payment with its current or supplied method. A publishable-key request requires `client_secret`. Automatic confirmation needs no reconfirmation after the client handles required actions. Manual confirmation requires a secret key for each attempt and server reconfirmation when the intent returns to `requires_confirmation`. Further calls after the variable confirmation limit cancel the intent (lines 7–17, 29–33, 100–101, 421–422).",
+      "On 2026-11-07, Stripe listed `vipps` as an allowed type but omitted it from the Confirm exclusion list (lines 391–392, 432–601). On 2026-12-29, Stripe also listed `vipps` under `excluded_payment_method_types` (lines 391–392, 432–434, 594–595). To exclude Vipps for this payment, include `vipps` in that array. Keep `shopeepay` as the input despite the revised ShopeePay / SPayLater label (both dates, lines 349–350). The example changed from `2026-10-28.endive` to `2026-12-16.endive` and added a trailing colon to the cURL key argument (both dates, lines 29–33). Neither capture establishes a rollout date or account eligibility. Confirmation outcomes and the returned PaymentIntent were unchanged (both dates, lines 7–17, 2026-11-07 line 664 and 2026-12-29 line 667)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:52:50+00:00",
+    "job": "S0537",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "736b5b267a349d456bb6219440ec838f59e06c9d4b27bab9abfe90f7603581bd",
+    "deadline": 165,
+    "bytes": 63095,
+    "thread_sha256": "59b55c091541979041dcd5d71ef4124f2c2d45371b5977de720dd92c1e83164d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24566,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 848,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:53:31+00:00",
+    "elapsed": 40.9500246248208,
+    "answer": "152866833098b4d87a52b9bf81bc3aa5df3f140d8027321f2dd94fba3cf8c1e5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:52:50+00:00",
+    "job": "S0537",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "736b5b267a349d456bb6219440ec838f59e06c9d4b27bab9abfe90f7603581bd",
+    "deadline": 165,
+    "bytes": 63095,
+    "thread_sha256": "59b55c091541979041dcd5d71ef4124f2c2d45371b5977de720dd92c1e83164d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24566,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 848,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:53:31+00:00",
+    "elapsed": 40.9500246248208,
+    "answer": "152866833098b4d87a52b9bf81bc3aa5df3f140d8027321f2dd94fba3cf8c1e5"
+  },
+  "source/approved.json": {
+    "job": "S0537",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0537",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Confirm a PaymentIntent\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment_intents/confirm\"\nraw_files:\n  - \"stripe-api-payment-intents-confirm-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-04-22-amount-confirmation-parameter-to-paymentintent-2026-11-07.md\"\n  - \"stripe-api-payment-intents-confirm-2026-11-07.md\"\ntags: [stripe, api-v1, payment-intents, confirmation, authentication]\n---\n\n## December 29, 2026 · Confirm a PaymentIntent\n\n`POST /v1/payment_intents/{id}/confirm` attempts payment on an existing Stripe PaymentIntent using its current or supplied payment method. The December reference lists `vipps` among the payment method types callers can exclude for this payment.\n\n- With automatic confirmation, the client SDK can use the client secret and handle `next_action` without reconfirming. Manual confirmation requires a secret key for every attempt and explicit server reconfirmation when completed actions return the intent to `requires_confirmation`.\n- Success yields `succeeded` or `requires_capture` for manual capture. Failure yields `requires_payment_method` or `canceled` at the variable confirmation limit. Further confirmation calls after the limit cancel the intent.\n\nOn 2026-11-07, `vipps` appeared in `allowed_payment_method_types` but was absent from `excluded_payment_method_types` (lines 391–392, 432–601). On 2026-12-29, it appeared in both lists (lines 391–392, 432–434, 594–595). The `shopeepay` description changed from Shopeepay to ShopeePay / SPayLater without changing the input value (both captures, lines 349–350). The cURL example added a trailing colon to the secret-key argument and advanced from `2026-10-28.endive` to `2026-12-16.endive` (both captures, lines 29–33). The documented transitions and return value stayed the same (both captures, lines 7–17, then 2026-11-07 line 664 and 2026-12-29 line 667).\n\nEvidence — [[raw/stripe-api-payment-intents-confirm-2026-12-29|Confirm a PaymentIntent, December 29]] · 2026-12-29 lines 7–17, 29–33, 100–104, 391–392, 421–422, 432–434, 594–595, 665–667\n\nRelated — [[stripe]] · [[stripe-payment-intents]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_intents/{id}/confirm`. It attempts payment on an existing [[stripe-payment-intents|PaymentIntent]] with its current or supplied payment method. Required customer steps set `requires_action` and give `next_action`. Failure returns the intent to `requires_payment_method` or cancels it at a variable confirmation limit. Success yields `succeeded` or `requires_capture` with manual capture. The reference gives no fixed retry count (raw lines 5–17 and 98–101).\n\n## Automatic and manual confirmation\n\n- With automatic confirmation, the client SDK can attempt payment with the client secret. Once the client completes required actions, no additional confirmation is required.\n- With manual confirmation, use a secret key for each attempt. After required actions complete, the intent returns to `requires_confirmation`. The server explicitly reconfirms it to initiate the next attempt.\n- A publishable-key request requires the `client_secret`. Set `use_stripe_sdk=true` when confirming on the server and using a supported client SDK to handle next actions. `error_on_requires_action=true` fails an attempt that transitions to `requires_action` (raw lines 11–17, 421–430 and 659–660).\n\n- [[source-stripe-api-tokens-create-cvc-update]] — Create a single-use CVC Update Token through the documented manual-confirmation route.\n\n- [[source-stripe-js-payment-intents]] — November 2026 Stripe guide — Payment Intents.\n\n## Request scope\n\n`amount_to_confirm` defaults to `amount`. The parameter prose labels `capture_method=automatic_async` the default; manual capture is limited to supporting methods. Explicit request values take precedence over duplicate ConfirmationToken properties. `allowed_payment_method_types` defines the input allowlist, from which Stripe returns compatible response `payment_method_types` based on Intent parameters. `excluded_payment_method_types` is a separate input (raw lines 103–105 and 403–434).\n\nA Customer-attached payment method must match the Intent Customer. For a supplied Customer, `setup_future_usage` supports attachment after confirmation and required actions. For non-wallet `card_present`, Stripe creates and attaches a `generated_card` instead. Once set, a publishable-key request can only change `setup_future_usage` from `on_session` to `off_session`. See the raw for off-session use, return URLs and Radar configuration (raw lines 612–660).\n\nThe `2026-10-28.endive` request fixture uses a card and return URL. The non-live response shows `succeeded` and `capture_method=automatic`. Those fixture values do not change the documented default or establish account eligibility (raw lines 19–96 and 409–419).\n\n- [[source-stripe-wechat-pay-accept-payment#March 2025 Basil WeChat Pay client timing]] — 2025-03-31.basil reference. WeChat Pay client optionality before confirmation and separate confirmation prose.\n\n- [[raw/stripe-changelog-clover-2025-09-30-exclude-payment-methods-checkout-sessions-2026-11-07]] — 2025-09-30.clover reference. Excluded payment method types on Checkout Session Create and object and PaymentIntent Update and Confirm.\n\n- [[source-stripe-radar-sessions#July 2026 Dahlia Radar referrer input]] — 2026-07-29.dahlia reference. Dated Radar referrer input and request boundary.\n\n### April 2026 preview PaymentIntent confirmation amount\n\nThe April 22, 2026 preview adds `amount_to_confirm` to PaymentIntent Confirm for secret-key callers. An explicit value selects the amount to confirm and can differ from the original amount. When omitted, it defaults to the PaymentIntent’s `amount`. The note gives adding a surcharge at confirmation as an example. See the separate [[source-stripe-surcharge#Amount, lifecycle, and capture|surcharge workflow]].\n\nThe direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The changelog leaves permitted adjustments, validation, stored amount changes, and payment outcomes unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Related\n\n- [[source-stripe-migrate-basic-card-integration]] — Dated migration and customer-action handling.\n- [[source-stripe-secure-remote-commerce]] — Legacy Click to Pay payload comparison. This capture lists `amount_to_confirm` and omits top-level `amount` and `currency` from its parameter list. Acceptance of the legacy inputs remains unresolved.\n- [[source-stripe-radar-multiprocessor]] — Separate Radar evaluation and processor-stage scope.\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-confirm-2026-12-29|December 29, 2026 · Confirm a PaymentIntent]]\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-amount-confirmation-parameter-to-paymentintent-2026-11-07|April 2026 preview PaymentIntent confirmation amount changelog]]\n- [[raw/stripe-api-payment-intents-confirm-2026-11-07|Confirm a PaymentIntent API, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "If the `confirmation_method` is `manual`, all payment attempts must be initiated using a secret key.",
+          "location": "L13"
+        },
+        {
+          "text": "The list of payment method types to exclude from use with this payment.",
+          "location": "L433"
+        },
+        {
+          "text": "  - `vipps`",
+          "location": "L594"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0537-route",
+            "target_path": "wiki/concepts/stripe-payment-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-payment-intents-confirm#December 29, 2026 · Confirm a PaymentIntent|Confirm a PaymentIntent]] — December 2026 Stripe PaymentIntent Confirm API reference for confirmation modes, retry limits and excluding Vipps from a payment.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-payment-intents-confirm-2026-12-29.md",
+      "raw_sha256": "a8643c7153932172196e065929c162d2c567c93fb6d9a00a00b47aa72006bbb2",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "If the `confirmation_method` is `manual`, all payment attempts must be initiated using a secret key."
+        },
+        {
+          "line": 433,
+          "text": "The list of payment method types to exclude from use with this payment."
+        },
+        {
+          "line": 594,
+          "text": "  - `vipps`"
+        }
+      ],
+      "summary": "`POST /v1/payment_intents/{id}/confirm` attempts payment on an existing Stripe PaymentIntent using its current or supplied payment method. The December reference lists `vipps` among the payment method types callers can exclude for this payment.",
+      "details": "- With automatic confirmation, the client SDK can use the client secret and handle `next_action` without reconfirming. Manual confirmation requires a secret key for every attempt and explicit server reconfirmation when completed actions return the intent to `requires_confirmation`.\n- Success yields `succeeded` or `requires_capture` for manual capture. Failure yields `requires_payment_method` or `canceled` at the variable confirmation limit. Further confirmation calls after the limit cancel the intent.",
+      "change": "On 2026-11-07, `vipps` appeared in `allowed_payment_method_types` but was absent from `excluded_payment_method_types` (lines 391–392, 432–601). On 2026-12-29, it appeared in both lists (lines 391–392, 432–434, 594–595). The `shopeepay` description changed from Shopeepay to ShopeePay / SPayLater without changing the input value (both captures, lines 349–350). The cURL example added a trailing colon to the secret-key argument and advanced from `2026-10-28.endive` to `2026-12-16.endive` (both captures, lines 29–33). The documented transitions and return value stayed the same (both captures, lines 7–17, then 2026-11-07 line 664 and 2026-12-29 line 667).",
+      "locator": "2026-12-29 lines 7–17, 29–33, 100–104, 391–392, 421–422, 432–434, 594–595, 665–667",
+      "caption": "December 2026 Stripe PaymentIntent Confirm API reference for confirmation modes, retry limits and excluding Vipps from a payment.",
+      "definition": "",
+      "answers": [
+        "Stripe’s 2026-12-29 reference documents `POST /v1/payment_intents/{id}/confirm`. Supply the existing PaymentIntent ID to attempt payment with its current or supplied method. A publishable-key request requires `client_secret`. Automatic confirmation needs no reconfirmation after the client handles required actions. Manual confirmation requires a secret key for each attempt and server reconfirmation when the intent returns to `requires_confirmation`. Further calls after the variable confirmation limit cancel the intent (lines 7–17, 29–33, 100–101, 421–422).",
+        "On 2026-11-07, Stripe listed `vipps` as an allowed type but omitted it from the Confirm exclusion list (lines 391–392, 432–601). On 2026-12-29, Stripe also listed `vipps` under `excluded_payment_method_types` (lines 391–392, 432–434, 594–595). To exclude Vipps for this payment, include `vipps` in that array. Keep `shopeepay` as the input despite the revised ShopeePay / SPayLater label (both dates, lines 349–350). The example changed from `2026-10-28.endive` to `2026-12-16.endive` and added a trailing colon to the cURL key argument (both dates, lines 29–33). Neither capture establishes a rollout date or account eligibility. Confirmation outcomes and the returned PaymentIntent were unchanged (both dates, lines 7–17, 2026-11-07 line 664 and 2026-12-29 line 667)."
+      ]
+    },
+    "review": {
+      "job_id": "S0537",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the operation, confirmation modes, key requirements, state transitions and variable cancellation limit. The chapter and standalone answers correctly distinguish the December Vipps exclusion entry from its earlier allowlist entry, preserve the ShopeePay input and identify the cURL changes as examples without inferring rollout or eligibility. All three quotes match their current locators. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0537-route"
+      ]
+    },
+    "review_sha256": "78f65b54446a65303221689377adc1f38cf00bb48f4d4285c78c0b20dd548d17",
+    "worker_sha256": "152866833098b4d87a52b9bf81bc3aa5df3f140d8027321f2dd94fba3cf8c1e5",
+    "baseline": "206bc3278edc546a034bd5cbfcf863893d7ef6fed18b54b16d8f631541ef1990"
+  }
+}

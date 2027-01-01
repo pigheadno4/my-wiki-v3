@@ -1,0 +1,542 @@
+{
+  "source/1/checks.json": {
+    "job": "S4278",
+    "stage": "source",
+    "raw_sha256": "4dce1784fb839e3d50bb8ff01b78197cd238b74606fa5f0d57ed81ab968b2797",
+    "result_sha256": "83eb5bb49fd65246996e063a62372745dd170f164837d554971d8db07ac5d569",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S4278",
+    "receipt": "1a749fba1706859b6a30154c352b0e9bb244d1d25b4d1dc8b0488b3ab7b386c3",
+    "cues": "b918042429a5812eb7e2c5b835e7ad7c640fad78c0122d915d2afc06405b27c5",
+    "findings": [],
+    "seconds": 0.0193226661067456
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "d25c354270dd61386fdfd7f21ef0bdc57b18702284b052609892faca58b6bdef",
+    "initial": {
+      "attempt": 1,
+      "job": "S4278",
+      "receipt": "1a749fba1706859b6a30154c352b0e9bb244d1d25b4d1dc8b0488b3ab7b386c3",
+      "cues": "b918042429a5812eb7e2c5b835e7ad7c640fad78c0122d915d2afc06405b27c5",
+      "findings": [],
+      "seconds": 0.007498125080019236
+    },
+    "clock": 1820739.922352625
+  },
+  "source/1/input.json": {
+    "job_id": "S4278",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-rules-supported-attributes.md",
+    "canonical_url": "https://docs.stripe.com/radar/rules/supported-attributes",
+    "raw_path": "raw/stripe-radar-rules-supported-attributes-2026-12-29.md",
+    "raw_sha256": "4dce1784fb839e3d50bb8ff01b78197cd238b74606fa5f0d57ed81ab968b2797",
+    "concept": "stripe-radar",
+    "source_baseline": "ef6e0e51d5ff7d642158e72f12b90edc8c336f956b45496c0a2e86cabcf23507",
+    "concept_baseline": "46a60b230f1d102ba00d840e99c7ae77cf8cc9bb7395401f22e6de2402355166"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4278",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Radar Supported Attributes\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/rules/supported-attributes\"\nraw_files:\n  - \"stripe-radar-rules-supported-attributes-2026-12-29.md\"\n  - \"stripe-radar-rules-supported-attributes-2026-11-07.md\"\n  - \"stripe-radar-rules-supported-attributes-2026.md\"\ntags: [stripe, radar, rules, attributes, reference, velocity, fingerprint, ip, email, distance, platform]\n---\n\n## December 29, 2026 · Supported attributes\n\nMerchants can target any payment method Radar supports for their account, including `bacs_debit` where supported. Radar treats method-specific non-Boolean attributes as missing on other methods, so rules that depend on them cannot act on those transactions.\n\n- The private-preview `bank_initiated_return_score` estimates return-related payment failure from 0 to 99. It covers ACH Direct Debit using `us_bank_account` and SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, rerouted payments count toward `blocked_transactions_*`, including fingerprint counters, without affecting charges-only blocked counters.\n- Stripe can detect free trials through Checkout or Billing. Integrators can also set `radar_options.is_free_trial` to `true` when creating a SetupIntent or PaymentIntent. `billing_reason` is missing without an associated invoice carrying a billing reason. Radar Plus and Pro expose Mastercard’s virtual-card identification from its authorization response. A `false` result or type `none` leaves physical status unconfirmed.\n\nNovember 7, 2026 listed three `payment_method_type` values. December 29, 2026 makes them examples, adds `bacs_debit` and explicitly ties support to the account (November line 170, December line 172). December adds the private-preview bank return score and reroute counting guidance while retaining the three recommended fraud scores and separate charge and transaction scopes (November lines 33–41, 450–455, December lines 33–42, 456–463). Radar Pro’s free-trial abuse levels gain `elevated` and lose the explicit card-only wording, which leaves non-card coverage uncertain. December explicitly limits name verification to cards and retains card-only bot and refund abuse attributes (November lines 213–216, December lines 215–218).\n\nEvidence — [[raw/stripe-radar-rules-supported-attributes-2026-12-29|Supported attributes, December 29]] · December 29, 2026 lines 9–15, 31–42, 167–184, 209–218, 224–228, 256–258, 289–290, 414–417, 456–463, 683–697, 716, 736–737, 801–804, 827–832 and 845–891.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe’s May 10 and November 7, 2026 captures catalog the signals merchants can use in Radar rules. Stripe evaluates each rule with the inputs available for the payment method, transaction or connected account. Consult the dated raw tables for attribute names, windows and applicability.\n\n## Attribute Categories\n\n| Category | Applies to |\n| --- | --- |\n| Transaction rule attributes | All Radar-screened payment methods, with constraints on individual attributes |\n| Cross-payment-method attributes | Shared by multiple methods, with applicability varying by attribute |\n| Payment method–specific attributes | Single payment method only. Non-Boolean attributes are missing for other methods. |\n| Payment outcome counters | Authorization, block, decline and total. Charge counters use card charges, and transaction counters cover supported methods with setup-attempt scope specified by row. |\n| Platform attributes | Connect platforms, with separate transaction, account and November Treasury scopes |\n\n## Notable Transaction Attributes\n\n**Risk.** November recommends three 0–99 rule scores. `fraudulent_dispute_score` applies to cards, ACH Direct Debit and SEPA Direct Debit. `fraudulent_payment_score` and `early_fraud_warning_score` apply to cards only. Classic `risk_level` (normal, elevated, highest, not_assessed) and `risk_score` remain supported. Both captures give adjustable classic thresholds of 65 for elevated and 75 for highest.\n\n> **Classic risk range and rule retirement (2026-11-07).** Both Supported Attributes captures list the classic `risk_score` rule attribute as 0–100. The separate November Risk Settings capture describes the classic model as 0–99, says selecting a risk setting disables the default high-risk block rule, and still documents custom `:risk_score:` rules. Whether the model emits 100 remains unresolved. See [[source-stripe-radar-risk-settings]] and its November raw lines 141–156.\n\n**Amount.** `amount_in_xyz` auto-converts using the explicit currency list (May raw line 60, November line 66). Decimal currencies use base units, such as dollars.\n\n**IP and client.** See `ip_address`, `ip_country`, `ip_state`, `ip_address_connection_type`, `is_anonymous_ip` and `is_my_login_ip`, plus `browser`, `isp`, `operating_system` and `user_agent`. November says iCloud Private Relay users can share the same IP counters. It suggests using `isp` to identify the traffic and considering exclusion from rules.\n\n**Email, distance and time.** `email`, `email_domain`, `is_disposable_email` and `email_commonality` (common, uncommon, rare, early access). Distance predicates measure billing, shipping and IP distances in km. `dispute_count_on_ip_hourly/daily/weekly/all_time` is bounded at 25. See `seconds/minutes/hours_since_email_first_seen` and the Stripe-wide and transaction variants.\n\n**Payment details.** See `payment_method_type`, `currency`, `charge_description`, `is_checkout`, `is_off_session`, `is_recurring`, `is_setup_intent` and `destination`. November adds `is_free_trial_transaction` for transactions Stripe identifies as coming from a free trial, primarily through Checkout or Billing. Both captures deprecate the payment `transaction_type` predicate, recommend `is_setup_intent` where possible, and reserve the `payment_intent` value for Request Credentials rules.\n\n> **Bacs rule example and enum (2026-05-10 and 2026-11-07).** The May and November Supported Attributes enum rows list `card`, `sepa_debit` and `us_bank_account`. The dated examples in [[source-stripe-radar-supported-payment-methods]] use `bacs_debit` in `:payment_method_type:`. The documentation leaves parser acceptance and entitlement for Bacs unresolved. See the May and November Attributes raw lines 166 and 170 and the paired Supported Payment Methods raw lines 46–48 and 43–45.\n\n**Customers.** See `customer`, `hours_since_customer_was_created`, `total_customers_for_email_weekly/yearly` and `total_customers_with_prior_fraud_activity_for_email_*`. Both captures describe Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview users must specify a preview version. November gives the Dashboard enrollment route through **Account previews and features** → **Reusable payment methods for Global Payouts**. The dated captures recommend customer-configured Account objects for most use cases.\n\nMay includes 12 yearly transaction counters for customers, emails, cards and names. November omits those rows while retaining shorter transaction windows and separately scoped yearly counters. Whether the omitted predicates still evaluate remains unresolved. See the May **Customers**, **Email usage**, **Card usage** and **Name** tables.\n\n## Cross-Payment-Method Fingerprint Attributes\n\nApplies to cards, ACH and SEPA. See `authorized/blocked/declined_transactions_per_payment_instrument_fingerprint_hourly/daily/weekly`, `average_usd_amount_attempted_on_payment_instrument_fingerprint_all_time` and `hours_since_per_payment_instrument_fingerprint_first_seen`.\n\n## Card and Radar Pro Attributes\n\n- Radar documents the results of the issuer’s address and CVC checks as post-authorization rule attributes. The `card_description`, `card_issuer` and `card_3d_secure_result` inputs remain public preview in both captures.\n- `has_liability_shift` is approximate. May starts from a non-wallet card payment’s preauthorization liability shift and allows false negatives for certain digital wallets. November describes preauthorization card liability shift, possible later downgrade under network rules and false negatives for some Google Pay payments.\n- November adds `network_token` to `digital_wallet`. In both captures the listed values require a registered-device cryptogram, with `android_pay` valid with or without one. November also adds `is_agent_initiated` for card payments Stripe identifies as initiated by an AI agent.\n- November’s Radar Pro table lists 0–99 `bot_score` and the `free_trial_abuse_risk_level` and `refund_abuse_risk_level` predicates for cards only. `name_verification` compares the supplied cardholder name with names inferred by Stripe, with separate match, unavailable and not-provided outcomes. The [[raw/stripe-radar-bot-abuse-2026-11-07|November 7, 2026 Bot Abuse capture]] names Stripe Checkout, Custom Checkout, Radar Sessions and Web Elements for bot scoring. The [[source-stripe-radar-bot-abuse|May 10, 2026 Bot Abuse guide]] documents the earlier Checkout scope.\n\n## Crypto Attributes (Early Access)\n\n`crypto_fingerprint`, `crypto_payins_network`, `crypto_payins_token_currency`\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-adds-crypto-fingerprint-support-to-radar-value-list-items-2026-11-07]] — 2026-03-25.dahlia reference. Dated Radar crypto wallet fingerprint list item enum.\n\n## Connect and Treasury Rules\n\n- **Transaction rules** can review, block or allow connected-account transactions. May names destination charges and separate charges and transfers, and requires Radar for Platforms access for direct charges. November lists all three charge types under charge-type and Radar-tier conditions. The [[raw/stripe-radar-risk-settings-2026-11-07|November 7, 2026 Risk Settings capture]] separately describes merchant-of-record scope and the platform controls that determine whose Radar rules apply to connected-account direct charges. That configuration applies only to connected accounts controlled solely by the platform.\n- **Account rules** can submit the connected account itself for review. May restricts them to Radar for Platforms and lists `account_risk_level`. November makes availability tier-dependent and lists `account_fraud_risk_level` and `account_fraud_risk_score`. Coexistence of these names, automatic migration and exact entitlement changes remain unresolved.\n- **Treasury transaction rules** are a November private preview for certain Radar plans. They can review or block connected-account Treasury transactions and list `account_risk_level` in this scope. The Treasury `transaction_type` values are `INBOUND_TRANSFER` and `RECEIVED_CREDIT`, with separate inbound and return aggregates in the raw.\n\n> **Counter descriptions (2026-05-10 and 2026-11-07).** In both captures `refund_count_on_card_all_time` refers to a billing address while companion windows refer to a card. In both platform rule tables, the daily disputed-dollar row describes the past week, and the monthly and weekly refunded-dollar rows both describe the past day. The actual counting entity and windows remain unresolved. See May raw lines 399–402, 696, 716–718, 780 and 806–808, and November raw lines 408–411, 706, 726–728, 791 and 817–819.\n\n## Related Pages\n\n- [[stripe]] — company page\n- [[stripe-radar]] — concept page\n- [[source-stripe-radar-rules-reference]] — attribute types and operators\n- [[source-stripe-radar-rules]] — how to build rules using these attributes\n\n## Raw Sources\n\n- [[raw/stripe-radar-rules-supported-attributes-2026-12-29|December 29, 2026 · Supported attributes]]\n\n- [[raw/stripe-radar-rules-supported-attributes-2026-11-07|November 7, 2026 Supported Attributes reference]]\n- [[stripe-radar-rules-supported-attributes-2026]] — May 10, 2026 verbatim supported attributes reference (827 lines)\n",
+    "quotes": [
+      {
+        "text": "Applies only to ACH Direct Debit payments using `us_bank_account` and SEPA Direct Debit payments. SEPA Direct Debit support is currently available only to businesses that process bank payments through Stripe. The legacy `ach_debit` payment method type isn’t supported.",
+        "location": "L40"
+      },
+      {
+        "text": "You can use any payment method type that [Radar supports](https://docs.stripe.com/radar/supported-payment-methods.md) for your account.",
+        "location": "L172"
+      },
+      {
+        "text": "(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected.",
+        "location": "L463"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4278-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-rules-supported-attributes#December 29, 2026 · Supported attributes|Supported attributes]] — December 29, 2026 Stripe Radar attribute reference for choosing account-supported payment methods and interpreting private-preview bank return scores and rerouted payment counters.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-rules-supported-attributes-2026-12-29.md",
+    "raw_sha256": "4dce1784fb839e3d50bb8ff01b78197cd238b74606fa5f0d57ed81ab968b2797",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4278",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The free-trial control at topic line 237 concerns a separate configuration from the transaction attribute at December line 180. The dated score discrepancy remains unresolved. The three quotes, reciprocal route and first answer are grounded. The second answer correctly identifies the counter corrections, but the new chapter leaves readers with the historical unresolved counter descriptions and omits the changed Accounts v2 eligibility guidance. The automated checks reported no findings.",
+    "required_changes": [
+      "Add a concise dated correction to the current chapter for `refund_count_on_card_all_time` and the disputed and refunded USD windows in both Connect rule tables. Readers asking which entity or period to use otherwise find only the historical unresolved warning. November lines 408, 706, 726–727, 791 and 817–818 conflict with the names. December lines 414, 716, 736–737, 801 and 827–828 specify the card, past day for daily disputed USD, and past month and week for monthly and weekly refunded USD. Limit the correction to documented descriptions.",
+      "Update the current chapter and standalone comparison answer to distinguish November’s Connect-only general availability wording for Accounts v2 from December’s inclusion of Global Payouts. Other Stripe users remain in public preview, and preview participants must specify a preview version. Both captures retain the customer-configured Account recommendation for most use cases. See lines 9–15 on both dates. The historical chapter alone would direct Global Payouts readers to the earlier eligibility description."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4278-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:13:38+00:00",
+    "job": "S4278",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c7c03d74f6acb9444dadc857f8ae3d94b61ced4caf6f3873e067de8089a3e230",
+    "deadline": 245,
+    "bytes": 225212,
+    "thread_sha256": "6e095f0fe760b0268f568d96abb73982c79347f1b7f7a754b191eede9ca49a71",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 60904,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 420,
+      "reasoning_output_tokens": 39
+    },
+    "end": "2026-12-30T11:13:55+00:00",
+    "elapsed": 17.414631416788325,
+    "answer": "4be849474f8a41e13c30e9d993536e0487e4cafb316f5337753915e676c9ee2c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:13:38+00:00",
+    "job": "S4278",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c7c03d74f6acb9444dadc857f8ae3d94b61ced4caf6f3873e067de8089a3e230",
+    "deadline": 245,
+    "bytes": 225212,
+    "thread_sha256": "6e095f0fe760b0268f568d96abb73982c79347f1b7f7a754b191eede9ca49a71",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 60904,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 420,
+      "reasoning_output_tokens": 39
+    },
+    "end": "2026-12-30T11:13:55+00:00",
+    "elapsed": 17.414631416788325,
+    "answer": "4be849474f8a41e13c30e9d993536e0487e4cafb316f5337753915e676c9ee2c"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4278",
+    "attempt": 1,
+    "at": "2026-12-30T11:13:55+00:00",
+    "topic": "wiki/concepts/stripe-radar.md",
+    "comparison": "3c8877f717dc522c0df6bd0fdd2dadb9883ff7ba790a0e5b8cdf2d7d93955cbc",
+    "review": "4be849474f8a41e13c30e9d993536e0487e4cafb316f5337753915e676c9ee2c",
+    "reason": "Topic clear. The free-trial control at topic line 237 concerns a separate configuration from the transaction attribute at December line 180. The dated score discrepancy remains unresolved. The three quotes, reciprocal route and first answer are grounded. The second answer correctly identifies the counter corrections, but the new chapter leaves readers with the historical unresolved counter descriptions and omits the changed Accounts v2 eligibility guidance. The automated checks reported no findings.",
+    "decisions": [
+      "Add a concise dated correction to the current chapter for `refund_count_on_card_all_time` and the disputed and refunded USD windows in both Connect rule tables. Readers asking which entity or period to use otherwise find only the historical unresolved warning. November lines 408, 706, 726–727, 791 and 817–818 conflict with the names. December lines 414, 716, 736–737, 801 and 827–828 specify the card, past day for daily disputed USD, and past month and week for monthly and weekly refunded USD. Limit the correction to documented descriptions.",
+      "Update the current chapter and standalone comparison answer to distinguish November’s Connect-only general availability wording for Accounts v2 from December’s inclusion of Global Payouts. Other Stripe users remain in public preview, and preview participants must specify a preview version. Both captures retain the customer-configured Account recommendation for most use cases. See lines 9–15 on both dates. The historical chapter alone would direct Global Payouts readers to the earlier eligibility description."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 40,
+        "text": "Applies only to ACH Direct Debit payments using `us_bank_account` and SEPA Direct Debit payments. SEPA Direct Debit support is currently available only to businesses that process bank payments through Stripe. The legacy `ach_debit` payment method type isn’t supported."
+      },
+      {
+        "line": 172,
+        "text": "You can use any payment method type that [Radar supports](https://docs.stripe.com/radar/supported-payment-methods.md) for your account."
+      },
+      {
+        "line": 463,
+        "text": "(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected."
+      }
+    ],
+    "summary": "Merchants can target any payment method Radar supports for their account, including `bacs_debit` where supported. Radar treats method-specific non-Boolean attributes as missing on other methods, so rules that depend on them cannot act on those transactions.",
+    "details": "- The private-preview `bank_initiated_return_score` estimates return-related payment failure from 0 to 99. It covers ACH Direct Debit using `us_bank_account` and SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, rerouted payments count toward `blocked_transactions_*`, including fingerprint counters, without affecting charges-only blocked counters.\n- Stripe can detect free trials through Checkout or Billing. Integrators can also set `radar_options.is_free_trial` to `true` when creating a SetupIntent or PaymentIntent. `billing_reason` is missing without an associated invoice carrying a billing reason. Radar Plus and Pro expose Mastercard’s virtual-card identification from its authorization response. A `false` result or type `none` leaves physical status unconfirmed.",
+    "change": "November 7, 2026 listed three `payment_method_type` values. December 29, 2026 makes them examples, adds `bacs_debit` and explicitly ties support to the account (November line 170, December line 172). December adds the private-preview bank return score and reroute counting guidance while retaining the three recommended fraud scores and separate charge and transaction scopes (November lines 33–41, 450–455, December lines 33–42, 456–463). Radar Pro’s free-trial abuse levels gain `elevated` and lose the explicit card-only wording, which leaves non-card coverage uncertain. December explicitly limits name verification to cards and retains card-only bot and refund abuse attributes (November lines 213–216, December lines 215–218).",
+    "locator": "December 29, 2026 lines 9–15, 31–42, 167–184, 209–218, 224–228, 256–258, 289–290, 414–417, 456–463, 683–697, 716, 736–737, 801–804, 827–832 and 845–891.",
+    "caption": "December 29, 2026 Stripe Radar attribute reference for choosing account-supported payment methods and interpreting private-preview bank return scores and rerouted payment counters.",
+    "definition": "",
+    "answers": [
+      "Merchants write Radar rules for screened transactions using payment methods supported for their account. `bacs_debit` is an example, and a rule dependent on a method-specific non-Boolean attribute cannot act on another method’s transactions because Radar treats that input as missing (December 29, 2026 lines 17–29, 172, 258). The private-preview `bank_initiated_return_score` estimates failure from a bank-initiated return on a 0–99 scale for ACH Direct Debit using `us_bank_account` or SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, `blocked_transactions_*` includes rerouted payments, while charges-only blocked counters remain unaffected (lines 40, 228, 456–463). Connect platforms can review, block or allow connected-account transactions subject to charge type and Radar tier. Account rules can submit the account itself for review where the tier supports them. Only certain plans have the private preview for reviewing or blocking Treasury inbound transfers and received credits (lines 683–697, 768–777, 845–866).",
+      "On November 7, 2026, `payment_method_type` listed only `card`, `sepa_debit` and `us_bank_account`. On December 29, 2026, Stripe gives examples including `bacs_debit` and permits any type Radar supports for the account. This resolves the earlier list discrepancy without establishing universal Bacs access. Method-specific non-Boolean inputs remain missing on other methods (November lines 170, 254, December lines 172, 258). Both dates recommend the same three 0–99 fraud scores and retain classic scoring. December adds a recommended private-preview 0–99 bank return score for ACH `us_bank_account` and SEPA Direct Debit, with Stripe bank payment processing required for SEPA and legacy `ach_debit` excluded. The card-charge and supported-transaction distinction remains, with December explicitly counting reroutes only in blocked transaction counters under private preview (November lines 33–41, 450–455, December lines 33–42, 456–463). December adds invoice `billing_reason`, missing when the invoice or reason is absent, and optional `radar_options.is_free_trial=true` at SetupIntent or PaymentIntent creation alongside Checkout or Billing detection. Radar Pro adds `elevated` to free-trial abuse levels and drops the card-only qualifier without confirming non-card coverage. Name verification now explicitly requires cards, as bot and refund abuse attributes already did (November lines 166–182, 213–216, December lines 167–184, 215–218). December also adds Mastercard virtual-card response fields for Plus and Pro. Lack of identification does not prove a physical card (November lines 280–287, December lines 284–293). December corrects the five-year card refund description from billing address to card and aligns daily disputed USD and monthly and weekly refunded USD with their named windows in both platform tables. These wording corrections do not establish a runtime change (November lines 408, 706, 726–727, 791, 817–818, December lines 414, 716, 736–737, 801, 827–828)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:12:21+00:00",
+    "job": "S4278",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ddfe0c84f3b1998a718d8ce0ef86d5abff6762384c9a19bd0f126d930979de62",
+    "deadline": 245,
+    "bytes": 215197,
+    "thread_sha256": "3b682060966a6bc66fd4df0185e432436053a3555e5cc0bf586cdc00a6023455",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 58477,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1350,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:12:59+00:00",
+    "elapsed": 38.05752258282155,
+    "answer": "d25c354270dd61386fdfd7f21ef0bdc57b18702284b052609892faca58b6bdef"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:12:21+00:00",
+    "job": "S4278",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ddfe0c84f3b1998a718d8ce0ef86d5abff6762384c9a19bd0f126d930979de62",
+    "deadline": 245,
+    "bytes": 215197,
+    "thread_sha256": "3b682060966a6bc66fd4df0185e432436053a3555e5cc0bf586cdc00a6023455",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 58477,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1350,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:12:59+00:00",
+    "elapsed": 38.05752258282155,
+    "answer": "d25c354270dd61386fdfd7f21ef0bdc57b18702284b052609892faca58b6bdef"
+  },
+  "source/2/checks.json": {
+    "job": "S4278",
+    "stage": "source",
+    "raw_sha256": "4dce1784fb839e3d50bb8ff01b78197cd238b74606fa5f0d57ed81ab968b2797",
+    "result_sha256": "ad830c5897d2608f12a8d6fbf204b44a9e1c9713bf82babb1898038b0e42f770",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S4278",
+    "receipt": "60e83c224f0e45bc9361058d79e440640ee1d79e9af3be546bd7de3d5b71f7f1",
+    "cues": "b918042429a5812eb7e2c5b835e7ad7c640fad78c0122d915d2afc06405b27c5",
+    "findings": [],
+    "seconds": 0.007813666015863419
+  },
+  "source/2/input.json": {
+    "job_id": "S4278",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-radar-rules-supported-attributes.md",
+    "canonical_url": "https://docs.stripe.com/radar/rules/supported-attributes",
+    "raw_path": "raw/stripe-radar-rules-supported-attributes-2026-12-29.md",
+    "raw_sha256": "4dce1784fb839e3d50bb8ff01b78197cd238b74606fa5f0d57ed81ab968b2797",
+    "concept": "stripe-radar",
+    "source_baseline": "ef6e0e51d5ff7d642158e72f12b90edc8c336f956b45496c0a2e86cabcf23507",
+    "concept_baseline": "46a60b230f1d102ba00d840e99c7ae77cf8cc9bb7395401f22e6de2402355166"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4278",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Radar Supported Attributes\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/rules/supported-attributes\"\nraw_files:\n  - \"stripe-radar-rules-supported-attributes-2026-12-29.md\"\n  - \"stripe-radar-rules-supported-attributes-2026-11-07.md\"\n  - \"stripe-radar-rules-supported-attributes-2026.md\"\ntags: [stripe, radar, rules, attributes, reference, velocity, fingerprint, ip, email, distance, platform]\n---\n\n## December 29, 2026 · Supported attributes\n\nMerchants can target any payment method Radar supports for their account, including `bacs_debit` where supported. Radar treats method-specific non-Boolean attributes as missing on other methods, so rules that depend on them cannot act on those transactions.\n\n- The private-preview `bank_initiated_return_score` estimates return-related payment failure from 0 to 99. It covers ACH Direct Debit using `us_bank_account` and SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, rerouted payments count toward `blocked_transactions_*`, including fingerprint counters, without affecting charges-only blocked counters.\n- Stripe can detect free trials through Checkout or Billing. Integrators can also set `radar_options.is_free_trial` to `true` when creating a SetupIntent or PaymentIntent. `billing_reason` is missing without an associated invoice carrying a billing reason. Radar Plus and Pro expose Mastercard’s virtual-card identification from its authorization response. A `false` result or type `none` leaves physical status unconfirmed.\n\nNovember 7, 2026 described Accounts v2 as generally available for Connect. December 29, 2026 includes Global Payouts as well. Both place other Stripe users in public preview, require preview participants to specify a preview version and recommend customer-configured Account objects for most use cases (both dates, lines 9–15).\n\nNovember listed three `payment_method_type` values. December makes them examples, adds `bacs_debit` and explicitly ties support to the account (November line 170, December line 172). December adds the private-preview bank return score and reroute counting guidance while retaining the three recommended fraud scores and separate charge and transaction scopes (November lines 33–41, 450–455, December lines 33–42, 456–463). Radar Pro’s free-trial abuse levels gain `elevated` and lose the explicit card-only wording, which leaves non-card coverage uncertain. December explicitly limits name verification to cards and retains card-only bot and refund abuse attributes (November lines 213–216, December lines 215–218).\n\nDecember resolves the earlier counter description discrepancies. `refund_count_on_card_all_time` covers refunds associated with the card over the past five years, where November described a billing address. In both Connect transaction and account rules, `usd_amount_disputed_for_account_daily` refers to the past day instead of the past week. `usd_amount_refunded_for_account_monthly` and `usd_amount_refunded_for_account_weekly` refer to the past month and past week respectively, where November described the past day for both. These corrections establish the documented scope only (November lines 408, 706, 726–727, 791, 817–818, December lines 414, 716, 736–737, 801, 827–828).\n\nEvidence — [[raw/stripe-radar-rules-supported-attributes-2026-12-29|Supported attributes, December 29]] · December 29, 2026 lines 9–15, 31–42, 167–184, 209–218, 224–228, 256–258, 289–290, 414–417, 456–463, 683–697, 716, 736–737, 768–777, 801–804, 827–832 and 845–891.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe’s May 10 and November 7, 2026 captures catalog the signals merchants can use in Radar rules. Stripe evaluates each rule with the inputs available for the payment method, transaction or connected account. Consult the dated raw tables for attribute names, windows and applicability.\n\n## Attribute Categories\n\n| Category | Applies to |\n| --- | --- |\n| Transaction rule attributes | All Radar-screened payment methods, with constraints on individual attributes |\n| Cross-payment-method attributes | Shared by multiple methods, with applicability varying by attribute |\n| Payment method–specific attributes | Single payment method only. Non-Boolean attributes are missing for other methods. |\n| Payment outcome counters | Authorization, block, decline and total. Charge counters use card charges, and transaction counters cover supported methods with setup-attempt scope specified by row. |\n| Platform attributes | Connect platforms, with separate transaction, account and November Treasury scopes |\n\n## Notable Transaction Attributes\n\n**Risk.** November recommends three 0–99 rule scores. `fraudulent_dispute_score` applies to cards, ACH Direct Debit and SEPA Direct Debit. `fraudulent_payment_score` and `early_fraud_warning_score` apply to cards only. Classic `risk_level` (normal, elevated, highest, not_assessed) and `risk_score` remain supported. Both captures give adjustable classic thresholds of 65 for elevated and 75 for highest.\n\n> **Classic risk range and rule retirement (2026-11-07).** Both Supported Attributes captures list the classic `risk_score` rule attribute as 0–100. The separate November Risk Settings capture describes the classic model as 0–99, says selecting a risk setting disables the default high-risk block rule, and still documents custom `:risk_score:` rules. Whether the model emits 100 remains unresolved. See [[source-stripe-radar-risk-settings]] and its November raw lines 141–156.\n\n**Amount.** `amount_in_xyz` auto-converts using the explicit currency list (May raw line 60, November line 66). Decimal currencies use base units, such as dollars.\n\n**IP and client.** See `ip_address`, `ip_country`, `ip_state`, `ip_address_connection_type`, `is_anonymous_ip` and `is_my_login_ip`, plus `browser`, `isp`, `operating_system` and `user_agent`. November says iCloud Private Relay users can share the same IP counters. It suggests using `isp` to identify the traffic and considering exclusion from rules.\n\n**Email, distance and time.** `email`, `email_domain`, `is_disposable_email` and `email_commonality` (common, uncommon, rare, early access). Distance predicates measure billing, shipping and IP distances in km. `dispute_count_on_ip_hourly/daily/weekly/all_time` is bounded at 25. See `seconds/minutes/hours_since_email_first_seen` and the Stripe-wide and transaction variants.\n\n**Payment details.** See `payment_method_type`, `currency`, `charge_description`, `is_checkout`, `is_off_session`, `is_recurring`, `is_setup_intent` and `destination`. November adds `is_free_trial_transaction` for transactions Stripe identifies as coming from a free trial, primarily through Checkout or Billing. Both captures deprecate the payment `transaction_type` predicate, recommend `is_setup_intent` where possible, and reserve the `payment_intent` value for Request Credentials rules.\n\n> **Bacs rule example and enum (2026-05-10 and 2026-11-07).** The May and November Supported Attributes enum rows list `card`, `sepa_debit` and `us_bank_account`. The dated examples in [[source-stripe-radar-supported-payment-methods]] use `bacs_debit` in `:payment_method_type:`. The documentation leaves parser acceptance and entitlement for Bacs unresolved. See the May and November Attributes raw lines 166 and 170 and the paired Supported Payment Methods raw lines 46–48 and 43–45.\n\n**Customers.** See `customer`, `hours_since_customer_was_created`, `total_customers_for_email_weekly/yearly` and `total_customers_with_prior_fraud_activity_for_email_*`. Both captures describe Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview users must specify a preview version. November gives the Dashboard enrollment route through **Account previews and features** → **Reusable payment methods for Global Payouts**. The dated captures recommend customer-configured Account objects for most use cases.\n\nMay includes 12 yearly transaction counters for customers, emails, cards and names. November omits those rows while retaining shorter transaction windows and separately scoped yearly counters. Whether the omitted predicates still evaluate remains unresolved. See the May **Customers**, **Email usage**, **Card usage** and **Name** tables.\n\n## Cross-Payment-Method Fingerprint Attributes\n\nApplies to cards, ACH and SEPA. See `authorized/blocked/declined_transactions_per_payment_instrument_fingerprint_hourly/daily/weekly`, `average_usd_amount_attempted_on_payment_instrument_fingerprint_all_time` and `hours_since_per_payment_instrument_fingerprint_first_seen`.\n\n## Card and Radar Pro Attributes\n\n- Radar documents the results of the issuer’s address and CVC checks as post-authorization rule attributes. The `card_description`, `card_issuer` and `card_3d_secure_result` inputs remain public preview in both captures.\n- `has_liability_shift` is approximate. May starts from a non-wallet card payment’s preauthorization liability shift and allows false negatives for certain digital wallets. November describes preauthorization card liability shift, possible later downgrade under network rules and false negatives for some Google Pay payments.\n- November adds `network_token` to `digital_wallet`. In both captures the listed values require a registered-device cryptogram, with `android_pay` valid with or without one. November also adds `is_agent_initiated` for card payments Stripe identifies as initiated by an AI agent.\n- November’s Radar Pro table lists 0–99 `bot_score` and the `free_trial_abuse_risk_level` and `refund_abuse_risk_level` predicates for cards only. `name_verification` compares the supplied cardholder name with names inferred by Stripe, with separate match, unavailable and not-provided outcomes. The [[raw/stripe-radar-bot-abuse-2026-11-07|November 7, 2026 Bot Abuse capture]] names Stripe Checkout, Custom Checkout, Radar Sessions and Web Elements for bot scoring. The [[source-stripe-radar-bot-abuse|May 10, 2026 Bot Abuse guide]] documents the earlier Checkout scope.\n\n## Crypto Attributes (Early Access)\n\n`crypto_fingerprint`, `crypto_payins_network`, `crypto_payins_token_currency`\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-adds-crypto-fingerprint-support-to-radar-value-list-items-2026-11-07]] — 2026-03-25.dahlia reference. Dated Radar crypto wallet fingerprint list item enum.\n\n## Connect and Treasury Rules\n\n- **Transaction rules** can review, block or allow connected-account transactions. May names destination charges and separate charges and transfers, and requires Radar for Platforms access for direct charges. November lists all three charge types under charge-type and Radar-tier conditions. The [[raw/stripe-radar-risk-settings-2026-11-07|November 7, 2026 Risk Settings capture]] separately describes merchant-of-record scope and the platform controls that determine whose Radar rules apply to connected-account direct charges. That configuration applies only to connected accounts controlled solely by the platform.\n- **Account rules** can submit the connected account itself for review. May restricts them to Radar for Platforms and lists `account_risk_level`. November makes availability tier-dependent and lists `account_fraud_risk_level` and `account_fraud_risk_score`. Coexistence of these names, automatic migration and exact entitlement changes remain unresolved.\n- **Treasury transaction rules** are a November private preview for certain Radar plans. They can review or block connected-account Treasury transactions and list `account_risk_level` in this scope. The Treasury `transaction_type` values are `INBOUND_TRANSFER` and `RECEIVED_CREDIT`, with separate inbound and return aggregates in the raw.\n\n> **Counter descriptions (2026-05-10 and 2026-11-07).** In both captures `refund_count_on_card_all_time` refers to a billing address while companion windows refer to a card. In both platform rule tables, the daily disputed-dollar row describes the past week, and the monthly and weekly refunded-dollar rows both describe the past day. The actual counting entity and windows remain unresolved. See May raw lines 399–402, 696, 716–718, 780 and 806–808, and November raw lines 408–411, 706, 726–728, 791 and 817–819.\n\n## Related Pages\n\n- [[stripe]] — company page\n- [[stripe-radar]] — concept page\n- [[source-stripe-radar-rules-reference]] — attribute types and operators\n- [[source-stripe-radar-rules]] — how to build rules using these attributes\n\n## Raw Sources\n\n- [[raw/stripe-radar-rules-supported-attributes-2026-12-29|December 29, 2026 · Supported attributes]]\n\n- [[raw/stripe-radar-rules-supported-attributes-2026-11-07|November 7, 2026 Supported Attributes reference]]\n- [[stripe-radar-rules-supported-attributes-2026]] — May 10, 2026 verbatim supported attributes reference (827 lines)\n",
+    "quotes": [
+      {
+        "text": "Applies only to ACH Direct Debit payments using `us_bank_account` and SEPA Direct Debit payments. SEPA Direct Debit support is currently available only to businesses that process bank payments through Stripe. The legacy `ach_debit` payment method type isn’t supported.",
+        "location": "L40"
+      },
+      {
+        "text": "You can use any payment method type that [Radar supports](https://docs.stripe.com/radar/supported-payment-methods.md) for your account.",
+        "location": "L172"
+      },
+      {
+        "text": "(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected.",
+        "location": "L463"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4278-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-rules-supported-attributes#December 29, 2026 · Supported attributes|Supported attributes]] — December 29, 2026 Stripe Radar attribute reference for choosing account-supported payment methods and interpreting private-preview bank return scores and rerouted payment counters.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-rules-supported-attributes-2026-12-29.md",
+    "raw_sha256": "4dce1784fb839e3d50bb8ff01b78197cd238b74606fa5f0d57ed81ab968b2797",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4278",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Line 237 says other integrations need metadata setup and Stripe contact. November 7 line 178 describes primarily Checkout or Billing detection. December 29 line 180 also permits explicit free-trial identification through `radar_options.is_free_trial=true` at SetupIntent or PaymentIntent creation. Qualify the older instruction by its original guide and distinguish identification from activation of the abuse control. The new source and both standalone answers are grounded in the dated captures. They preserve account-specific method support, preview restrictions, counter exceptions, plan scope and uncertainty about non-card trial coverage. The three quotes match December lines 40, 172 and 463, and the reciprocal caption accurately routes to the dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4278-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T11:14:40+00:00",
+    "job": "S4278",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b415479000dee78dbe941ab828fb6b65b52a1b2ba4a6be7e72eaad28a2159fcf",
+    "deadline": 245,
+    "bytes": 226736,
+    "thread_sha256": "339820571a3dbe578843ef2daa685b7e4274f94df3ac0f766eaf6eeab1d562dc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 61229,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 254,
+      "reasoning_output_tokens": 29
+    },
+    "end": "2026-12-30T11:14:58+00:00",
+    "elapsed": 18.23801829200238,
+    "answer": "d0022766b409bb01aaf40b90d2ab138e7fb8ff864fe58149eb37036cf3d6cb3a"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T11:14:40+00:00",
+    "job": "S4278",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b415479000dee78dbe941ab828fb6b65b52a1b2ba4a6be7e72eaad28a2159fcf",
+    "deadline": 245,
+    "bytes": 226736,
+    "thread_sha256": "339820571a3dbe578843ef2daa685b7e4274f94df3ac0f766eaf6eeab1d562dc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 61229,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 254,
+      "reasoning_output_tokens": 29
+    },
+    "end": "2026-12-30T11:14:58+00:00",
+    "elapsed": 18.23801829200238,
+    "answer": "d0022766b409bb01aaf40b90d2ab138e7fb8ff864fe58149eb37036cf3d6cb3a"
+  },
+  "source/2/topic-review.json": {
+    "job": "S4278",
+    "attempt": 2,
+    "at": "2026-12-30T11:14:58+00:00",
+    "topic": "wiki/concepts/stripe-radar.md",
+    "comparison": "3c8877f717dc522c0df6bd0fdd2dadb9883ff7ba790a0e5b8cdf2d7d93955cbc",
+    "review": "d0022766b409bb01aaf40b90d2ab138e7fb8ff864fe58149eb37036cf3d6cb3a",
+    "reason": "Topic change. Line 237 says other integrations need metadata setup and Stripe contact. November 7 line 178 describes primarily Checkout or Billing detection. December 29 line 180 also permits explicit free-trial identification through `radar_options.is_free_trial=true` at SetupIntent or PaymentIntent creation. Qualify the older instruction by its original guide and distinguish identification from activation of the abuse control. The new source and both standalone answers are grounded in the dated captures. They preserve account-specific method support, preview restrictions, counter exceptions, plan scope and uncertainty about non-card trial coverage. The three quotes match December lines 40, 172 and 463, and the reciprocal caption accurately routes to the dated chapter. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 40,
+        "text": "Applies only to ACH Direct Debit payments using `us_bank_account` and SEPA Direct Debit payments. SEPA Direct Debit support is currently available only to businesses that process bank payments through Stripe. The legacy `ach_debit` payment method type isn’t supported."
+      },
+      {
+        "line": 172,
+        "text": "You can use any payment method type that [Radar supports](https://docs.stripe.com/radar/supported-payment-methods.md) for your account."
+      },
+      {
+        "line": 463,
+        "text": "(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected."
+      }
+    ],
+    "summary": "Merchants can target any payment method Radar supports for their account, including `bacs_debit` where supported. Radar treats method-specific non-Boolean attributes as missing on other methods, so rules that depend on them cannot act on those transactions.",
+    "details": "- The private-preview `bank_initiated_return_score` estimates return-related payment failure from 0 to 99. It covers ACH Direct Debit using `us_bank_account` and SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, rerouted payments count toward `blocked_transactions_*`, including fingerprint counters, without affecting charges-only blocked counters.\n- Stripe can detect free trials through Checkout or Billing. Integrators can also set `radar_options.is_free_trial` to `true` when creating a SetupIntent or PaymentIntent. `billing_reason` is missing without an associated invoice carrying a billing reason. Radar Plus and Pro expose Mastercard’s virtual-card identification from its authorization response. A `false` result or type `none` leaves physical status unconfirmed.",
+    "change": "November 7, 2026 described Accounts v2 as generally available for Connect. December 29, 2026 includes Global Payouts as well. Both place other Stripe users in public preview, require preview participants to specify a preview version and recommend customer-configured Account objects for most use cases (both dates, lines 9–15).\n\nNovember listed three `payment_method_type` values. December makes them examples, adds `bacs_debit` and explicitly ties support to the account (November line 170, December line 172). December adds the private-preview bank return score and reroute counting guidance while retaining the three recommended fraud scores and separate charge and transaction scopes (November lines 33–41, 450–455, December lines 33–42, 456–463). Radar Pro’s free-trial abuse levels gain `elevated` and lose the explicit card-only wording, which leaves non-card coverage uncertain. December explicitly limits name verification to cards and retains card-only bot and refund abuse attributes (November lines 213–216, December lines 215–218).\n\nDecember resolves the earlier counter description discrepancies. `refund_count_on_card_all_time` covers refunds associated with the card over the past five years, where November described a billing address. In both Connect transaction and account rules, `usd_amount_disputed_for_account_daily` refers to the past day instead of the past week. `usd_amount_refunded_for_account_monthly` and `usd_amount_refunded_for_account_weekly` refer to the past month and past week respectively, where November described the past day for both. These corrections establish the documented scope only (November lines 408, 706, 726–727, 791, 817–818, December lines 414, 716, 736–737, 801, 827–828).",
+    "locator": "December 29, 2026 lines 9–15, 31–42, 167–184, 209–218, 224–228, 256–258, 289–290, 414–417, 456–463, 683–697, 716, 736–737, 768–777, 801–804, 827–832 and 845–891.",
+    "caption": "December 29, 2026 Stripe Radar attribute reference for choosing account-supported payment methods and interpreting private-preview bank return scores and rerouted payment counters.",
+    "definition": "",
+    "answers": [
+      "Merchants write Radar rules for screened transactions using payment methods supported for their account. `bacs_debit` is an example, and a rule dependent on a method-specific non-Boolean attribute cannot act on another method’s transactions because Radar treats that input as missing (December 29, 2026 lines 17–29, 172, 258). The private-preview `bank_initiated_return_score` estimates failure from a bank-initiated return on a 0–99 scale for ACH Direct Debit using `us_bank_account` or SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, `blocked_transactions_*` includes rerouted payments, while charges-only blocked counters remain unaffected (lines 40, 228, 456–463). Connect platforms can review, block or allow connected-account transactions subject to charge type and Radar tier. Account rules can submit the account itself for review where the tier supports them. Only certain plans have the private preview for reviewing or blocking Treasury inbound transfers and received credits (lines 683–697, 768–777, 845–866).",
+      "On November 7, 2026, Stripe described Accounts v2 as generally available for Connect. On December 29, 2026, it also named Global Payouts. Both captures place other Stripe users in public preview, require preview participants to specify a preview version and recommend customer-configured Account objects for most use cases (both dates, lines 9–15). November listed only `card`, `sepa_debit` and `us_bank_account` for `payment_method_type`. December gives examples including `bacs_debit` and permits any type Radar supports for the account. This resolves the earlier list discrepancy without establishing universal Bacs access. Method-specific non-Boolean inputs remain missing on other methods (November lines 170, 254, December lines 172, 258). Both dates recommend the same three 0–99 fraud scores and retain classic scoring. December adds a recommended private-preview 0–99 bank return score for ACH Direct Debit using `us_bank_account` and SEPA Direct Debit, with Stripe bank payment processing required for SEPA and legacy `ach_debit` excluded. The card-charge and supported-transaction distinction remains. December explicitly includes rerouted payments in private-preview blocked transaction counters while leaving charges-only blocked counters unaffected (November lines 33–41, 450–455, December lines 33–42, 456–463). December adds invoice `billing_reason`, missing when the invoice or reason is absent, and optional `radar_options.is_free_trial=true` at SetupIntent or PaymentIntent creation alongside Checkout or Billing detection. Radar Pro adds `elevated` to free-trial abuse levels and drops the card-only qualifier without confirming non-card coverage. Name verification now explicitly applies only to cards, as bot and refund abuse attributes already did (November lines 166–182, 213–216, December lines 167–184, 215–218). December also adds Mastercard virtual-card response fields for Plus and Pro. Lack of identification does not prove a physical card (November lines 280–287, December lines 284–293). December corrects `refund_count_on_card_all_time` from billing address to card over the past five years. In both Connect rule tables, daily disputed USD changes from the past week to the past day, and monthly and weekly refunded USD change from the past day to the past month and past week respectively. These description corrections do not establish a runtime change (November lines 408, 706, 726–727, 791, 817–818, December lines 414, 716, 736–737, 801, 827–828)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T11:13:56+00:00",
+    "job": "S4278",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "657f8c3ad6b439f7f26dc1b1da0267f18b3ea5fe3f16b24b4d707129dfec1360",
+    "deadline": 245,
+    "bytes": 223478,
+    "thread_sha256": "469160bdd8a11b3bcd7fd10d2eef876367c60a7155749cca16572eefc77d8c32",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 60270,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1667,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:14:40+00:00",
+    "elapsed": 44.00882495800033,
+    "answer": "3673a076abe06c8431f2b81e88624078cc2875146029c1ee6067fb74195c62d7"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T11:13:56+00:00",
+    "job": "S4278",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "657f8c3ad6b439f7f26dc1b1da0267f18b3ea5fe3f16b24b4d707129dfec1360",
+    "deadline": 245,
+    "bytes": 223478,
+    "thread_sha256": "469160bdd8a11b3bcd7fd10d2eef876367c60a7155749cca16572eefc77d8c32",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 60270,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1667,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:14:40+00:00",
+    "elapsed": 44.00882495800033,
+    "answer": "3673a076abe06c8431f2b81e88624078cc2875146029c1ee6067fb74195c62d7"
+  },
+  "source/approved.json": {
+    "job": "S4278",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4278",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Radar Supported Attributes\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/rules/supported-attributes\"\nraw_files:\n  - \"stripe-radar-rules-supported-attributes-2026-12-29.md\"\n  - \"stripe-radar-rules-supported-attributes-2026-11-07.md\"\n  - \"stripe-radar-rules-supported-attributes-2026.md\"\ntags: [stripe, radar, rules, attributes, reference, velocity, fingerprint, ip, email, distance, platform]\n---\n\n## December 29, 2026 · Supported attributes\n\nMerchants can target any payment method Radar supports for their account, including `bacs_debit` where supported. Radar treats method-specific non-Boolean attributes as missing on other methods, so rules that depend on them cannot act on those transactions.\n\n- The private-preview `bank_initiated_return_score` estimates return-related payment failure from 0 to 99. It covers ACH Direct Debit using `us_bank_account` and SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, rerouted payments count toward `blocked_transactions_*`, including fingerprint counters, without affecting charges-only blocked counters.\n- Stripe can detect free trials through Checkout or Billing. Integrators can also set `radar_options.is_free_trial` to `true` when creating a SetupIntent or PaymentIntent. `billing_reason` is missing without an associated invoice carrying a billing reason. Radar Plus and Pro expose Mastercard’s virtual-card identification from its authorization response. A `false` result or type `none` leaves physical status unconfirmed.\n\nNovember 7, 2026 described Accounts v2 as generally available for Connect. December 29, 2026 includes Global Payouts as well. Both place other Stripe users in public preview, require preview participants to specify a preview version and recommend customer-configured Account objects for most use cases (both dates, lines 9–15).\n\nNovember listed three `payment_method_type` values. December makes them examples, adds `bacs_debit` and explicitly ties support to the account (November line 170, December line 172). December adds the private-preview bank return score and reroute counting guidance while retaining the three recommended fraud scores and separate charge and transaction scopes (November lines 33–41, 450–455, December lines 33–42, 456–463). Radar Pro’s free-trial abuse levels gain `elevated` and lose the explicit card-only wording, which leaves non-card coverage uncertain. December explicitly limits name verification to cards and retains card-only bot and refund abuse attributes (November lines 213–216, December lines 215–218).\n\nDecember resolves the earlier counter description discrepancies. `refund_count_on_card_all_time` covers refunds associated with the card over the past five years, where November described a billing address. In both Connect transaction and account rules, `usd_amount_disputed_for_account_daily` refers to the past day instead of the past week. `usd_amount_refunded_for_account_monthly` and `usd_amount_refunded_for_account_weekly` refer to the past month and past week respectively, where November described the past day for both. These corrections establish the documented scope only (November lines 408, 706, 726–727, 791, 817–818, December lines 414, 716, 736–737, 801, 827–828).\n\nEvidence — [[raw/stripe-radar-rules-supported-attributes-2026-12-29|Supported attributes, December 29]] · December 29, 2026 lines 9–15, 31–42, 167–184, 209–218, 224–228, 256–258, 289–290, 414–417, 456–463, 683–697, 716, 736–737, 768–777, 801–804, 827–832 and 845–891.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe’s May 10 and November 7, 2026 captures catalog the signals merchants can use in Radar rules. Stripe evaluates each rule with the inputs available for the payment method, transaction or connected account. Consult the dated raw tables for attribute names, windows and applicability.\n\n## Attribute Categories\n\n| Category | Applies to |\n| --- | --- |\n| Transaction rule attributes | All Radar-screened payment methods, with constraints on individual attributes |\n| Cross-payment-method attributes | Shared by multiple methods, with applicability varying by attribute |\n| Payment method–specific attributes | Single payment method only. Non-Boolean attributes are missing for other methods. |\n| Payment outcome counters | Authorization, block, decline and total. Charge counters use card charges, and transaction counters cover supported methods with setup-attempt scope specified by row. |\n| Platform attributes | Connect platforms, with separate transaction, account and November Treasury scopes |\n\n## Notable Transaction Attributes\n\n**Risk.** November recommends three 0–99 rule scores. `fraudulent_dispute_score` applies to cards, ACH Direct Debit and SEPA Direct Debit. `fraudulent_payment_score` and `early_fraud_warning_score` apply to cards only. Classic `risk_level` (normal, elevated, highest, not_assessed) and `risk_score` remain supported. Both captures give adjustable classic thresholds of 65 for elevated and 75 for highest.\n\n> **Classic risk range and rule retirement (2026-11-07).** Both Supported Attributes captures list the classic `risk_score` rule attribute as 0–100. The separate November Risk Settings capture describes the classic model as 0–99, says selecting a risk setting disables the default high-risk block rule, and still documents custom `:risk_score:` rules. Whether the model emits 100 remains unresolved. See [[source-stripe-radar-risk-settings]] and its November raw lines 141–156.\n\n**Amount.** `amount_in_xyz` auto-converts using the explicit currency list (May raw line 60, November line 66). Decimal currencies use base units, such as dollars.\n\n**IP and client.** See `ip_address`, `ip_country`, `ip_state`, `ip_address_connection_type`, `is_anonymous_ip` and `is_my_login_ip`, plus `browser`, `isp`, `operating_system` and `user_agent`. November says iCloud Private Relay users can share the same IP counters. It suggests using `isp` to identify the traffic and considering exclusion from rules.\n\n**Email, distance and time.** `email`, `email_domain`, `is_disposable_email` and `email_commonality` (common, uncommon, rare, early access). Distance predicates measure billing, shipping and IP distances in km. `dispute_count_on_ip_hourly/daily/weekly/all_time` is bounded at 25. See `seconds/minutes/hours_since_email_first_seen` and the Stripe-wide and transaction variants.\n\n**Payment details.** See `payment_method_type`, `currency`, `charge_description`, `is_checkout`, `is_off_session`, `is_recurring`, `is_setup_intent` and `destination`. November adds `is_free_trial_transaction` for transactions Stripe identifies as coming from a free trial, primarily through Checkout or Billing. Both captures deprecate the payment `transaction_type` predicate, recommend `is_setup_intent` where possible, and reserve the `payment_intent` value for Request Credentials rules.\n\n> **Bacs rule example and enum (2026-05-10 and 2026-11-07).** The May and November Supported Attributes enum rows list `card`, `sepa_debit` and `us_bank_account`. The dated examples in [[source-stripe-radar-supported-payment-methods]] use `bacs_debit` in `:payment_method_type:`. The documentation leaves parser acceptance and entitlement for Bacs unresolved. See the May and November Attributes raw lines 166 and 170 and the paired Supported Payment Methods raw lines 46–48 and 43–45.\n\n**Customers.** See `customer`, `hours_since_customer_was_created`, `total_customers_for_email_weekly/yearly` and `total_customers_with_prior_fraud_activity_for_email_*`. Both captures describe Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview users must specify a preview version. November gives the Dashboard enrollment route through **Account previews and features** → **Reusable payment methods for Global Payouts**. The dated captures recommend customer-configured Account objects for most use cases.\n\nMay includes 12 yearly transaction counters for customers, emails, cards and names. November omits those rows while retaining shorter transaction windows and separately scoped yearly counters. Whether the omitted predicates still evaluate remains unresolved. See the May **Customers**, **Email usage**, **Card usage** and **Name** tables.\n\n## Cross-Payment-Method Fingerprint Attributes\n\nApplies to cards, ACH and SEPA. See `authorized/blocked/declined_transactions_per_payment_instrument_fingerprint_hourly/daily/weekly`, `average_usd_amount_attempted_on_payment_instrument_fingerprint_all_time` and `hours_since_per_payment_instrument_fingerprint_first_seen`.\n\n## Card and Radar Pro Attributes\n\n- Radar documents the results of the issuer’s address and CVC checks as post-authorization rule attributes. The `card_description`, `card_issuer` and `card_3d_secure_result` inputs remain public preview in both captures.\n- `has_liability_shift` is approximate. May starts from a non-wallet card payment’s preauthorization liability shift and allows false negatives for certain digital wallets. November describes preauthorization card liability shift, possible later downgrade under network rules and false negatives for some Google Pay payments.\n- November adds `network_token` to `digital_wallet`. In both captures the listed values require a registered-device cryptogram, with `android_pay` valid with or without one. November also adds `is_agent_initiated` for card payments Stripe identifies as initiated by an AI agent.\n- November’s Radar Pro table lists 0–99 `bot_score` and the `free_trial_abuse_risk_level` and `refund_abuse_risk_level` predicates for cards only. `name_verification` compares the supplied cardholder name with names inferred by Stripe, with separate match, unavailable and not-provided outcomes. The [[raw/stripe-radar-bot-abuse-2026-11-07|November 7, 2026 Bot Abuse capture]] names Stripe Checkout, Custom Checkout, Radar Sessions and Web Elements for bot scoring. The [[source-stripe-radar-bot-abuse|May 10, 2026 Bot Abuse guide]] documents the earlier Checkout scope.\n\n## Crypto Attributes (Early Access)\n\n`crypto_fingerprint`, `crypto_payins_network`, `crypto_payins_token_currency`\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-adds-crypto-fingerprint-support-to-radar-value-list-items-2026-11-07]] — 2026-03-25.dahlia reference. Dated Radar crypto wallet fingerprint list item enum.\n\n## Connect and Treasury Rules\n\n- **Transaction rules** can review, block or allow connected-account transactions. May names destination charges and separate charges and transfers, and requires Radar for Platforms access for direct charges. November lists all three charge types under charge-type and Radar-tier conditions. The [[raw/stripe-radar-risk-settings-2026-11-07|November 7, 2026 Risk Settings capture]] separately describes merchant-of-record scope and the platform controls that determine whose Radar rules apply to connected-account direct charges. That configuration applies only to connected accounts controlled solely by the platform.\n- **Account rules** can submit the connected account itself for review. May restricts them to Radar for Platforms and lists `account_risk_level`. November makes availability tier-dependent and lists `account_fraud_risk_level` and `account_fraud_risk_score`. Coexistence of these names, automatic migration and exact entitlement changes remain unresolved.\n- **Treasury transaction rules** are a November private preview for certain Radar plans. They can review or block connected-account Treasury transactions and list `account_risk_level` in this scope. The Treasury `transaction_type` values are `INBOUND_TRANSFER` and `RECEIVED_CREDIT`, with separate inbound and return aggregates in the raw.\n\n> **Counter descriptions (2026-05-10 and 2026-11-07).** In both captures `refund_count_on_card_all_time` refers to a billing address while companion windows refer to a card. In both platform rule tables, the daily disputed-dollar row describes the past week, and the monthly and weekly refunded-dollar rows both describe the past day. The actual counting entity and windows remain unresolved. See May raw lines 399–402, 696, 716–718, 780 and 806–808, and November raw lines 408–411, 706, 726–728, 791 and 817–819.\n\n## Related Pages\n\n- [[stripe]] — company page\n- [[stripe-radar]] — concept page\n- [[source-stripe-radar-rules-reference]] — attribute types and operators\n- [[source-stripe-radar-rules]] — how to build rules using these attributes\n\n## Raw Sources\n\n- [[raw/stripe-radar-rules-supported-attributes-2026-12-29|December 29, 2026 · Supported attributes]]\n\n- [[raw/stripe-radar-rules-supported-attributes-2026-11-07|November 7, 2026 Supported Attributes reference]]\n- [[stripe-radar-rules-supported-attributes-2026]] — May 10, 2026 verbatim supported attributes reference (827 lines)\n",
+      "quotes": [
+        {
+          "text": "Applies only to ACH Direct Debit payments using `us_bank_account` and SEPA Direct Debit payments. SEPA Direct Debit support is currently available only to businesses that process bank payments through Stripe. The legacy `ach_debit` payment method type isn’t supported.",
+          "location": "L40"
+        },
+        {
+          "text": "You can use any payment method type that [Radar supports](https://docs.stripe.com/radar/supported-payment-methods.md) for your account.",
+          "location": "L172"
+        },
+        {
+          "text": "(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected.",
+          "location": "L463"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4278-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-rules-supported-attributes#December 29, 2026 · Supported attributes|Supported attributes]] — December 29, 2026 Stripe Radar attribute reference for choosing account-supported payment methods and interpreting private-preview bank return scores and rerouted payment counters.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-rules-supported-attributes-2026-12-29.md",
+      "raw_sha256": "4dce1784fb839e3d50bb8ff01b78197cd238b74606fa5f0d57ed81ab968b2797",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 40,
+          "text": "Applies only to ACH Direct Debit payments using `us_bank_account` and SEPA Direct Debit payments. SEPA Direct Debit support is currently available only to businesses that process bank payments through Stripe. The legacy `ach_debit` payment method type isn’t supported."
+        },
+        {
+          "line": 172,
+          "text": "You can use any payment method type that [Radar supports](https://docs.stripe.com/radar/supported-payment-methods.md) for your account."
+        },
+        {
+          "line": 463,
+          "text": "(Private preview) Blocked transaction counters (`blocked_transactions_*`) also count payments that a [reroute rule](https://docs.stripe.com/radar/transaction-risk-prevention/bank-payments.md#create-a-rule) rerouted. Charges-only blocked counters aren’t affected."
+        }
+      ],
+      "summary": "Merchants can target any payment method Radar supports for their account, including `bacs_debit` where supported. Radar treats method-specific non-Boolean attributes as missing on other methods, so rules that depend on them cannot act on those transactions.",
+      "details": "- The private-preview `bank_initiated_return_score` estimates return-related payment failure from 0 to 99. It covers ACH Direct Debit using `us_bank_account` and SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, rerouted payments count toward `blocked_transactions_*`, including fingerprint counters, without affecting charges-only blocked counters.\n- Stripe can detect free trials through Checkout or Billing. Integrators can also set `radar_options.is_free_trial` to `true` when creating a SetupIntent or PaymentIntent. `billing_reason` is missing without an associated invoice carrying a billing reason. Radar Plus and Pro expose Mastercard’s virtual-card identification from its authorization response. A `false` result or type `none` leaves physical status unconfirmed.",
+      "change": "November 7, 2026 described Accounts v2 as generally available for Connect. December 29, 2026 includes Global Payouts as well. Both place other Stripe users in public preview, require preview participants to specify a preview version and recommend customer-configured Account objects for most use cases (both dates, lines 9–15).\n\nNovember listed three `payment_method_type` values. December makes them examples, adds `bacs_debit` and explicitly ties support to the account (November line 170, December line 172). December adds the private-preview bank return score and reroute counting guidance while retaining the three recommended fraud scores and separate charge and transaction scopes (November lines 33–41, 450–455, December lines 33–42, 456–463). Radar Pro’s free-trial abuse levels gain `elevated` and lose the explicit card-only wording, which leaves non-card coverage uncertain. December explicitly limits name verification to cards and retains card-only bot and refund abuse attributes (November lines 213–216, December lines 215–218).\n\nDecember resolves the earlier counter description discrepancies. `refund_count_on_card_all_time` covers refunds associated with the card over the past five years, where November described a billing address. In both Connect transaction and account rules, `usd_amount_disputed_for_account_daily` refers to the past day instead of the past week. `usd_amount_refunded_for_account_monthly` and `usd_amount_refunded_for_account_weekly` refer to the past month and past week respectively, where November described the past day for both. These corrections establish the documented scope only (November lines 408, 706, 726–727, 791, 817–818, December lines 414, 716, 736–737, 801, 827–828).",
+      "locator": "December 29, 2026 lines 9–15, 31–42, 167–184, 209–218, 224–228, 256–258, 289–290, 414–417, 456–463, 683–697, 716, 736–737, 768–777, 801–804, 827–832 and 845–891.",
+      "caption": "December 29, 2026 Stripe Radar attribute reference for choosing account-supported payment methods and interpreting private-preview bank return scores and rerouted payment counters.",
+      "definition": "",
+      "answers": [
+        "Merchants write Radar rules for screened transactions using payment methods supported for their account. `bacs_debit` is an example, and a rule dependent on a method-specific non-Boolean attribute cannot act on another method’s transactions because Radar treats that input as missing (December 29, 2026 lines 17–29, 172, 258). The private-preview `bank_initiated_return_score` estimates failure from a bank-initiated return on a 0–99 scale for ACH Direct Debit using `us_bank_account` or SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, `blocked_transactions_*` includes rerouted payments, while charges-only blocked counters remain unaffected (lines 40, 228, 456–463). Connect platforms can review, block or allow connected-account transactions subject to charge type and Radar tier. Account rules can submit the account itself for review where the tier supports them. Only certain plans have the private preview for reviewing or blocking Treasury inbound transfers and received credits (lines 683–697, 768–777, 845–866).",
+        "On November 7, 2026, Stripe described Accounts v2 as generally available for Connect. On December 29, 2026, it also named Global Payouts. Both captures place other Stripe users in public preview, require preview participants to specify a preview version and recommend customer-configured Account objects for most use cases (both dates, lines 9–15). November listed only `card`, `sepa_debit` and `us_bank_account` for `payment_method_type`. December gives examples including `bacs_debit` and permits any type Radar supports for the account. This resolves the earlier list discrepancy without establishing universal Bacs access. Method-specific non-Boolean inputs remain missing on other methods (November lines 170, 254, December lines 172, 258). Both dates recommend the same three 0–99 fraud scores and retain classic scoring. December adds a recommended private-preview 0–99 bank return score for ACH Direct Debit using `us_bank_account` and SEPA Direct Debit, with Stripe bank payment processing required for SEPA and legacy `ach_debit` excluded. The card-charge and supported-transaction distinction remains. December explicitly includes rerouted payments in private-preview blocked transaction counters while leaving charges-only blocked counters unaffected (November lines 33–41, 450–455, December lines 33–42, 456–463). December adds invoice `billing_reason`, missing when the invoice or reason is absent, and optional `radar_options.is_free_trial=true` at SetupIntent or PaymentIntent creation alongside Checkout or Billing detection. Radar Pro adds `elevated` to free-trial abuse levels and drops the card-only qualifier without confirming non-card coverage. Name verification now explicitly applies only to cards, as bot and refund abuse attributes already did (November lines 166–182, 213–216, December lines 167–184, 215–218). December also adds Mastercard virtual-card response fields for Plus and Pro. Lack of identification does not prove a physical card (November lines 280–287, December lines 284–293). December corrects `refund_count_on_card_all_time` from billing address to card over the past five years. In both Connect rule tables, daily disputed USD changes from the past week to the past day, and monthly and weekly refunded USD change from the past day to the past month and past week respectively. These description corrections do not establish a runtime change (November lines 408, 706, 726–727, 791, 817–818, December lines 414, 716, 736–737, 801, 827–828)."
+      ]
+    },
+    "review": {
+      "job_id": "S4278",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Line 237 says other integrations need metadata setup and Stripe contact. November 7 line 178 describes primarily Checkout or Billing detection. December 29 line 180 also permits explicit free-trial identification through `radar_options.is_free_trial=true` at SetupIntent or PaymentIntent creation. Qualify the older instruction by its original guide and distinguish identification from activation of the abuse control. The new source and both standalone answers are grounded in the dated captures. They preserve account-specific method support, preview restrictions, counter exceptions, plan scope and uncertainty about non-card trial coverage. The three quotes match December lines 40, 172 and 463, and the reciprocal caption accurately routes to the dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4278-route"
+      ]
+    },
+    "review_sha256": "d0022766b409bb01aaf40b90d2ab138e7fb8ff864fe58149eb37036cf3d6cb3a",
+    "worker_sha256": "3673a076abe06c8431f2b81e88624078cc2875146029c1ee6067fb74195c62d7",
+    "baseline": "ef6e0e51d5ff7d642158e72f12b90edc8c336f956b45496c0a2e86cabcf23507"
+  }
+}

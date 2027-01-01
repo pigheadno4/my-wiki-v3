@@ -1,0 +1,170 @@
+--- raw/stripe-js-setup-intents-2026-11-07.md
++++ raw/stripe-js-setup-intents-2026-12-29.md
+@@ -42,7 +42,7 @@
+ Details collected by Elements will override values passed here.
+ If you set any billing fields to `never` in the Payment Element's `fields` option, you must pass those values here.
+         - `allow_redisplay`
+-          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](docs/api/payment_methods/object#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
++          Indicates whether the payment method can be displayed to the customer in subsequent checkout flows. The value passed here will override the [allow_redisplay](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-allow_redisplay) determined by the provided `elements` parameter.
+       - `expand`
+         An array of pass through [SetupIntent](https://docs.stripe.com/api/setup_intents/object.md) expansion parameters ([learn more](https://docs.stripe.com/api/expanding_objects.md)).
+     - `redirect`
+@@ -98,7 +98,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions), or if you want to defer next action handling until later (e.g. for use in the [PaymentRequest API](https://docs.stripe.com/stripe-js/elements/payment-request-button.md#complete-payment-intents)).
++      Set this to `false` if you want to [handle next actions yourself](https://docs.stripe.com/payments/payment-intents/verifying-status.md#next-actions), or if you want to defer next action handling until later (e.g. for use in the [PaymentRequest API](https://docs.stripe.com/stripe-js/elements/payment-request-button.md#complete-payment)).
+ Default is `true`.
+ 
+ ### with payment data from an Element
+@@ -226,7 +226,7 @@
+       - `account_holder_type`
+         Account holder type: individual or company.
+       - `account_type`
+-        Account type: checkings or savings. Defaults to checking if omitted.
++        Account type: `checking` or `savings`. Defaults to `checking` if omitted.
+ 
+ ### Example
+ 
+@@ -588,7 +588,7 @@
+ Confirm BLIK setup
+ ```
+ 
+-## Confirm an Cash App Pay setup
++## Confirm a Cash App Pay setup
+ 
+ `stripe.confirmCashappSetup(clientSecret: string, data?: object, options?: object)`
+ 
+@@ -619,7 +619,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you would like to [handle displaying the Cash App Pay QR code or handle the authorization redirect](docs/payments/cash-app-pay/set-up-payment?platform=web&ui=API#web-create-setup-intent) yourself.
++      Set this to `false` if you would like to [handle displaying the Cash App Pay QR code or handle the authorization redirect](https://docs.stripe.com/payments/cash-app-pay/set-up-payment?payment-ui=direct-api.md#web-create-setup-intent) yourself.
+ 
+ ### Without an existing payment method
+ 
+@@ -701,22 +701,12 @@
+       Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/ideal/accept-a-payment?platform=web.md#web-handle-redirect).
+ Default is `true`.
+ 
+-### with payment data from an Element
+-
+-### Data argument properties
+-
+-- `payment_method`
+-  Pass an object to confirm using data collected by an `idealBank`
+-Element.
+-    - `ideal`
+-      An `idealBank` [Element](https://docs.stripe.com/js/element.md).
+-    - `billing_details`
+-      The customer's [billing_details](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details).
+-`name` and `email` are required.
+-      - `name`
+-        The customer's name.
+-      - `email`
+-        The customer's email.
++### with an existing payment method
++
++### Data argument properties
++
++- `payment_method`
++  The `id` of an existing `PaymentMethod`.
+ 
+ - `return_url`
+   The url your customer will be directed to after they complete authentication.
+@@ -724,22 +714,6 @@
+ ### Example
+ 
+ ```title
+-Confirm with an Element
+-```
+-
+-### with an existing payment method
+-
+-### Data argument properties
+-
+-- `payment_method`
+-  The `id` of an existing `PaymentMethod`.
+-
+-- `return_url`
+-  The url your customer will be directed to after they complete authentication.
+-
+-### Example
+-
+-```title
+ Confirm with existing payment method
+ ```
+ 
+@@ -748,8 +722,7 @@
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an object to confirm using data collected by an `idealBank`
+-Element.
++  Pass an object to confirm using data collected without an `Element`.
+     - `ideal`
+       An object detailing the customer's iDEAL bank.
+       - `bank`
+@@ -781,7 +754,7 @@
+ 
+ `stripe.confirmKlarnaSetup(clientSecret: string, data?: object)`
+ 
+-Use `stripe.confirmKlarnaSetup` in the [Klarna Payments with Setup Intents](https://docs.stripe.com/payments/klarna/set-up-payment.md) flow when the customer submits your setup form.
++Use `stripe.confirmKlarnaSetup` in the [Klarna Payments with Setup Intents](https://docs.stripe.com/payments/klarna/set-up-future-payments.md) flow when the customer submits your setup form.
+ When called, it will confirm the `SetupIntent` with `data` you provide, and it will automatically redirect the customer to authorize the setup.
+ Once authorization is complete, the customer will be redirected back to your specified `return_url`.
+ 
+@@ -860,7 +833,7 @@
+ 
+ `stripe.confirmPayPalSetup(clientSecret: string, data?: object)`
+ 
+-Use `stripe.confirmPayPalSetup` in the [PayPal Payments with Setup Intents](https://docs.stripe.com/payments/paypal/set-up-payment.md) flow when the customer submits your setup form.
++Use `stripe.confirmPayPalSetup` in the [PayPal Payments with Setup Intents](https://docs.stripe.com/payments/paypal/set-up-future-payments.md) flow when the customer submits your setup form.
+ When called, it will confirm the `SetupIntent`, and it will automatically redirect the customer to authorize the setup.
+ Once authorization is complete, the customer will be redirected back to your specified `return_url`.
+ 
+@@ -1073,8 +1046,7 @@
+ ### Data argument properties
+ 
+ - `payment_method`
+-  Pass an `object` to confirm using data collected by an `iban`
+-Element.
++  Pass an `object` to confirm using data collected without an `Element`.
+     - `sepa_debit`
+       An object of self-collected IBAN data.
+       - `iban`
+@@ -1133,7 +1105,7 @@
+ - `options`
+   An options object to control the behavior of this method.
+     - `handleActions`
+-      Set this to `false` if you want to [manually handle the authorization redirect](https://docs.stripe.com/payments/sofort/accept-a-payment?platform=web.md#handle-redirect).
++      Set this to `false` if you want to manually handle the authorization redirect.
+ Default is `true`.
+ 
+ ### with an existing payment method
+@@ -1158,8 +1130,10 @@
+ 
+ - `payment_method`
+   Pass an object to confirm with the customer's name and email.
+-    - `country`
+-      The country code where customer's bank is located.
++    - `sofort`
++      An object detailing SOFORT specific parameters.
++      - `country`
++        The country code where customer's bank is located.
+     - `billing_details`
+       The customer's [billing_details](https://docs.stripe.com/api/payment_methods/create.md#create_payment_method-billing_details).
+ `name` and `email` are required.
+@@ -1290,8 +1264,8 @@
+ It should be only called when [SetupIntent](https://docs.stripe.com/api/setup_intents.md) is in the `requires_action` state, and contains a `next_action` field that has a `type` equal to `verify_with_microdeposits`.
+ Refer to our [integration guide](https://docs.stripe.com/payments/acss-debit/set-up-payment.md) for more details.
+ 
+-> Verification can fail for several reasons. The failure may happen synchronously as a direct error response, or asynchronously through a `payment_intent.payment_failed` webhook event.
+-> Refer to our [integration guide](https://docs.stripe.com/payments/acss-debit/accept-a-payment.md) for more details.
++> Verification can fail for several reasons. The failure may happen synchronously as a direct error response, or asynchronously through a `setup_intent.setup_failed` webhook event.
++> Refer to our [integration guide](https://docs.stripe.com/payments/acss-debit/set-up-payment.md) for more details.
+ 
+ - `clientSecret`
+   The [client secret](https://docs.stripe.com/api/setup_intents/object.md#setup_intent_object-client_secret) of the `SetupIntent`.

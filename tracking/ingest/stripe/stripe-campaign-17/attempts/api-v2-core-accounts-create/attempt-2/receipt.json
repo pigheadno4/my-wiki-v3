@@ -1,0 +1,113 @@
+{
+  "job_id": "api-v2-core-accounts-create",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/accounts/create",
+  "raw_path": "raw/stripe-api-v2-core-accounts-create-2026-11-07.md",
+  "raw_sha256": "0319a0bdc0ebbffdadebe3134be920b5fbc896c6e2a3f596f07516f542e88257",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 130
+    },
+    {
+      "start": 131,
+      "end": 167
+    },
+    {
+      "start": 168,
+      "end": 196
+    },
+    {
+      "start": 197,
+      "end": 224
+    },
+    {
+      "start": 225,
+      "end": 253
+    },
+    {
+      "start": 254,
+      "end": 282
+    },
+    {
+      "start": 283,
+      "end": 311
+    },
+    {
+      "start": 312,
+      "end": 341
+    }
+  ],
+  "quotes": [
+    {
+      "text": "An account can be configured as any or all of the following configurations: Customer, Merchant and/or Recipient.",
+      "location": "raw/stripe-api-v2-core-accounts-create-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-v2-core-accounts-create-2026-11-07.md:14"
+    },
+    {
+      "text": "If `dashboard` is `express`, `fees_collector` must be `application` and `losses_collector` must be `application`.",
+      "location": "raw/stripe-api-v2-core-accounts-create-2026-11-07.md:241"
+    },
+    {
+      "text": "Terms of service must be accepted before adding merchant configuration.",
+      "location": "raw/stripe-api-v2-core-accounts-create-2026-11-07.md:258"
+    },
+    {
+      "text": "Account token required for platforms in mandated countries (e.g., France).",
+      "location": "raw/stripe-api-v2-core-accounts-create-2026-11-07.md:259"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 795–803 and 815–821",
+      "finding": "Indexes customer modeling and v2 include and version references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 14–31",
+      "finding": "Explains Customer configuration and scoped preview access. It does not cover multi-configuration Create validation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-includable-response-values.md",
+      "scope": "Lines 14–29",
+      "finding": "Explains endpoint-specific response shaping with include and a separate Create fixture."
+    },
+    {
+      "path": "raw/stripe-accounts-v2-use-accounts-as-customers-2026-11-07.md",
+      "scope": "Lines 1–197 in numbered chunks through EOF, URL header and SHA matched the S07 manifest",
+      "finding": "Lines 13–42 show Customer-only Create with identity.country and individual data using Stripe-Version 2026-10-28.preview, which appears in tension with the primary error table's customer-only wording."
+    }
+  ],
+  "findings": [
+    "POST /v2/core/accounts creates an entity Account with Customer, Merchant or Recipient configurations in any combination. It lists optional identity, token, configuration, defaults, dashboard, contacts, metadata and include as top-level fields, with additional conditional requirements documented in the errors.",
+    "The Endive test fixture requests Customer automatic indirect tax and Merchant card payments, selects dashboard full with Stripe fee/loss collection and explicitly requests both configuration subtrees, identity and defaults. The response shows applied Customer and Merchant and example active capabilities.",
+    "Express requires application fee and loss collectors. Application loss collection requires application fees collection. Errors also identify country-mandated tokens, merchant terms acceptance, account access, platform activation/verification, certain liability acknowledgements, capability restrictions, and token and idempotency boundaries.",
+    "The primary lists identity as optional and errors for missing required identity.country and customer-only identity fields. The same-date customer guide shows customer-only Create with identity.country and individual data using a preview header. The scope is unresolved."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Customer modeling and include-dependent response guidance do not expose the Create reference's role combinations, responsibility matrix, conditional token and verification rules, or diagnostic map.",
+  "proposed_routing": "Add Accounts v2 Create under the Stripe API v2/Accounts group and cross-link customer modeling, include behavior and Connect configuration references.",
+  "uncertainties": [
+    "The top-level optional list does not exhaust configuration- and country-dependent requirements. Nested schemas are linked separately.",
+    "The test fixture illustrates selected successful configurations only. It does not prove generally available account access, allowed combinations or activation for another account.",
+    "The error table identifies combinations and scenarios but does not provide a complete access or platform-country matrix. The example API version does not resolve preview enrollment described separately.",
+    "The same-date preview Customer-only identity fixture and the primary customer-only error wording cannot be reconciled into a general rule, and the different example headers do not establish the cause."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/accounts/create documents `POST /v2/core/accounts` for an entity with Customer, Merchant and Recipient configurations that can coexist. The top-level inputs are listed as optional, including `identity`, token, configuration, contacts, dashboard, defaults, metadata and response `include`. The errors can require `identity.country` and prohibit identity fields on a customer-only Account. The same-date customer modeling guide instead shows a Customer-only `2026-10-28.preview` Create with `identity.country` and individual data (companion lines 13–42). That example and the primary rule remain in tension. The primary bearer-key `2026-10-28.endive` fixture applies Customer and Merchant together and shows active capabilities in its non-live response. Express requires application fee and loss collectors, and application loss collection requires application fee collection. Platform activation is required to create connected accounts, and platform identity verification is required before creating a connected account when the platform bears negative-balance liability. The error table also addresses liability and requirement collection acknowledgements, accepted terms before adding Merchant, prohibition on accepting terms on behalf when Stripe collects requirements, and account tokens for platforms in mandated countries (e.g., France). Token reuse with a different idempotency key, expired tokens and a v1 token on v2 are documented errors, as is a 409 when retry parameters change. The captures do not establish the reason for the identity discrepancy or a full access and configuration matrix (raw lines 5-14, 43-72, 75-165, 169-233, 239-260, 293-296, 325-341).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/v2/core/accounts/create under Stripe Accounts v2 Create, cross-linked from the Stripe index's Customer modeling and include-dependent response routes. Those sources cover the Customer persona and response shaping. The Create reference adds the factual combined roles, conditional identity and onboarding rules, responsibility constraints and diagnostics. Preserve `identity` as optional at top level, `identity_country_required` as a conditional error and `unsupported_identity_field_for_configs` as the customer-only error wording. The same-date companion gives a Customer-only `2026-10-28.preview` Create with `identity.country` and individual data (companion lines 13–42), while the primary `2026-10-28.endive` fixture applies Customer and Merchant together. Preserve that unresolved scope without assigning the discrepancy to the version difference. Nested-field and Account object links are navigation, and feature activation in the non-live fixture does not establish eligibility (raw lines 5-14, 43-72, 75-165, 169-233, 239-260, 293-296, 325-341)."
+  }
+}

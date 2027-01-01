@@ -2,10 +2,11 @@
 title: "Stripe: Japan Card Installments (分割払い)"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-15
+date_updated: 2026-12-02
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/jp-installments"
 raw_files:
+  - "stripe-changelog-basil-2025-06-30-add-jp-installments-plan-types-2026-11-07.md"
   - "stripe-payments-jp-installments-2026-11-07.md"
   - "stripe-jp-installments-2025.md"
 tags: [stripe, japan, installments, jpy, bonus-payments, visa, mastercard, jcb]
@@ -28,6 +29,17 @@ The November and May brand matrices align: Visa/Mastercard list up to 60 fixed i
 
 In Stripe-hosted payment UI, the installment option appears after a supported card number is entered. For a custom Direct API UI, Stripe **recommends** collecting the card number first and then showing available plans. The linked Checkout Demo/test card is a test route, not payment or eligibility proof. See November raw lines 71–77 and May raw lines 70–76. The guide's separate accept-a-payment link is a navigation route to implementation details.
 
+### June 2025 Basil Japan installment plan types
+
+In `2025-06-30.basil`, the Japan card-installment `type` changes from the single literal `fixed_count` to an enum of `bonus`, `fixed_count`, and `revolving`. Stripe describes `bonus` as deferring payment to a date aligned with the customer’s salary bonus and `revolving` as collecting an amount monthly and rolling the remaining balance into the next month. The direct REST upgrade used `Stripe-Version: 2025-06-30.basil`. (June raw lines 7–16 and 66–75.)
+
+The REST matrix lists these response fields and request paths separately (line 24).
+
+- **Response.** Charge `payment_method_details.card.installments.plan.type`, ConfirmationToken `payment_method_options.card.installments.plan.type`, and PaymentIntent `payment_method_options.card.installments.plan.type` and `available_plans[].type` under the same installments object.
+- **Request.** ConfirmationToken test-helper Create and PaymentIntent Create, Confirm and Update use `payment_method_options.card.installments.plan.type`. Invoice Create and Update use `payment_settings.payment_method_options.card.installments.plan.type`.
+
+Use the [[source-stripe-jp-installments-accept-payment#Direct API — May 2026 guide|later Direct API guide]] for integration steps and the sections here for card eligibility and bonus windows. An enum value does not establish availability for a particular card, issuer or date.
+
 ## Bonus plan timing and outcomes
 
 The captured live bonus cycles are **December 16–June 15** and **July 16–November 15**. Bonus plans are unavailable June 16–July 15 and November 16–December 15. Sandboxes can still return bonus plans in a live-off period. When unavailable, Stripe omits bonus plans from available options, and an attempted bonus payment confirmation fails with `payment_intent_invalid_parameter`. Crossing the cutoff between viewing checkout and completing payment also fails. With separate authorization and capture, capturing after the bonus window can show as a normal card payment or in a later bonus cycle. These statements do not guarantee a particular issuer's plan or a successful capture. See November raw lines 96–117 and May raw lines 95–116.
@@ -42,5 +54,6 @@ The captures also list customer authentication, Connect, disputes, manual captur
 
 ## Raw Sources
 
+- [[raw/stripe-changelog-basil-2025-06-30-add-jp-installments-plan-types-2026-11-07|June 30, 2025 Basil Japan installment plan types changelog]]
 - [[raw/stripe-payments-jp-installments-2026-11-07|November 7, 2026 full capture]] — current pinned page, 117 lines.
 - [[raw/stripe-jp-installments-2025|May 1, 2026 full capture]] — earlier matched page, 116 lines.

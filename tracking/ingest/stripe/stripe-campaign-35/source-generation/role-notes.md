@@ -1,0 +1,115 @@
+# S35 Stripe source worker and reviewer notes
+
+Follow the trusted order, role entry, assigned generation date and accepted triage receipt. Read the exact pinned primary through EOF before the initial draft or full independent review. Use the agreed title and preserve existing canonical identity and historical evidence. In an update add its exact raw entry first and its locator under Raw Sources. Leave earlier attachments in relative order. Use exact job ID, attempt, raw hash and numbered read ranges in proof. Prefix each concept suggestion ID with the job ID and a hyphen. Use exact local heading links and keep navigation separate from factual evidence. One capture establishes only the dated documentation. No real request, account action, or current behavior testing is needed.
+
+- SCIM distinguishes SAML first-sign-in provisioning, SCIM user removal and Dashboard inactivity. Stripe deprovisioning after receipt differs from Entra's 40-minute provisioning interval. Synced group membership and roles assigned in the Dashboard differ from SAML role assertions. Preserve union and precedence conditions and live/organization limits.
+- Okta's account closure and default-bank wording must remain scoped to its guide. The general roles table separately names the account Owner's closure/ownership actions. Do not infer a changed rule for non-owner Super Admin users. SAML Required does not erase the documented Dashboard-managed role path.
+- The account setup checklist's five-letter wording conflicts with the dedicated statement descriptor guide's one-letter rule and per-component rule for prefix/suffix. Preserve both dates and separate the payout statement descriptor surface. The installed S34 checklist currently points to the exact S35 raw for the companion.
+- Managed payment-method import is distinct from self-service PAN and subscription migration. Keep each rail's consent, notification and timing scope. The AU wordings and NZ pair of timing rules need exact qualifications checked against the existing NZ guide when used.
+- Global Payouts recipient state, payout intent, payout attempt and account balances are separate objects. A posted attempt does not prove recipient receipt. Keep risk rejection before attempt creation separate from the held specific attempt and distinguish returned funds from failure/cancel transaction voiding. Separate private preview and product-specific licensing language from a claim of enrollment or availability.
+- Global Payouts testing is sandbox-only, one sandbox's keys and objects, with separate restricted live key authorization. Preserve specific permission modes, ACH/USD versus FPS/GBP and linked-bank US-only funding scope. The October preview guide gives a namespaced request with unqualified accepted object and livemode false. The September namespace changelog and Endive credit fixture's livemode true do not override that dated scope or establish availability or money movement. Preserve distinct Intent and attempt states, pre-creation vs held risk review, async immediate vs approximate 24 hours and email sandbox constraints. Use raw locators for the extensive country tables.
+- Identity review tools preserve Dashboard unverified independently of API enums, the unknown override webhook type, duplicate-session counts, blocklist matching scope and session-origin redaction deletion. Keep live session rate denominators and attempt report metrics separate. Do not infer PII access from the general guides.
+- Hosted SaaS subscriptions need a dated delayed-notification qualification before access provisioning and separate Checkout versus Test Clock scope. If retained historical provision-on-completion instructions are separate, keep the exact links/qualifications next to them and note intended placement for review.
+- Invoice bank-transfer guide's direct reference exception is invoice-specific. Its 365-day and five-invoice statements do not prove common cross-currency precedence or JPY reference support. Preserve separate same-date broader cash-balance reconciliation authority and product distinctions.
+- Stablecoin payouts split public-preview external wallet settlement and private-preview stablecoin-funded bank payout conversion. Preserve sender/recipient currency, network and capability differences, PayoutIntent versus single OutboundPayment retry scope, and a posted on-chain submission versus actual delivery.
+- Invoice sending is distinct from setting collection method. Preserve Dashboard-only additional email addressing, automation scope, invoice settings controlling the receipt PDFs, and logs versus actual email delivery.
+- SSO troubleshooting distinguishes the identity provider launching the flow from native IdP-initiated protocol support. Preserve full-team versus individual recovery, fixed session duration and delayed SAML-only removal in their stated scopes.
+- Legacy Sources-based invoice reconciliation is a dated deprecated route. Keep its source-event behavior separate from customer cash-balance reconciliation and current invoice bank transfer.
+- Invoice workflow transitions preserve the action-to-state matrix, frozen customer corrections, the separate November webhook acknowledgment conditions and the Basil removal of Invoice.payment_intent. Keep the zero-total non-live Endive Finalize fixture apart from its open Returns prose and ordinary runtime expectations.
+- CEL invoice grouping is presentation, separate from Billing Scripts invoice splitting. Preserve any contradiction between the guide's proration prose and expression semantics. Keep actual example keys, expression field scopes and policy precedence.
+- Paper checks use a guide-specific Files purpose `check_send_attachment` and connected-owner `Stripe-Account`. The same-date generic Files Create list omits that purpose. Preserve the guide's unversioned v1 Files upload fixture separately from Money Management calls that specify `2026-10-28.preview`.
+- Rendering templates, CEL dynamic grouping and early-access draft summary items are distinct. Preserve actual rule precedence, the preview API version versus separate example version, and limited Dashboard/invoice scope.
+- Hosted page payment scheduling compares initial invoice due-date eligibility, later payment date and editing before due. It differs from merchant scheduling of invoice finalization, sends or charges. Do not treat all invoice webhooks as proof of a scheduling notification.
+- Multi-currency invoicing preserves currency-matched credits, discounts and pending items, the active-subscription condition and separate Customer v1 readback versus Accounts v2 guide context.
+
+## Exact direct navigation headings
+
+- api-customers-object uses `## November 2026 Invoicing customer profiles`.
+- identity-before-going-live uses `## Production safeguards and support`.
+- invoicing-dashboard uses `## November 2026 Stripe Invoicing in Dashboard`.
+- invoicing-ach-direct-debit uses `## November 2026 invoicing with ACH Direct Debit`.
+- invoicing-customize uses `## November 2026 Stripe invoice customization`.
+
+## Exact source-section titles
+
+- get-started-account-sso-group-role-assignments uses November 2026 Stripe SCIM group role assignments in wiki/sources/source-stripe-get-started-account-sso.md.
+- get-started-account-sso-okta uses November 2026 Stripe SSO with Okta in wiki/sources/source-stripe-get-started-account-sso-okta.md.
+- get-started-account-sso-onelogin uses November 2026 Stripe SSO with OneLogin in wiki/sources/source-stripe-get-started-account-sso-onelogin.md.
+- get-started-account-sso-other uses November 2026 provider-neutral Stripe SSO setup in wiki/sources/source-stripe-get-started-account-sso-other.md.
+- get-started-account-sso-scim uses November 2026 Stripe SCIM provisioning in wiki/sources/source-stripe-get-started-account-sso-scim.md.
+- get-started-account-sso-troubleshooting uses November 2026 troubleshooting Stripe SSO in wiki/sources/source-stripe-get-started-account-sso-troubleshooting.md.
+- get-started-account-statement-descriptors uses November 2026 Stripe account statement descriptors in wiki/sources/source-stripe-get-started-account-statement-descriptors.md.
+- get-started-account-teams uses November 2026 Stripe account team access in wiki/sources/source-stripe-get-started-account-teams.md.
+- get-started-account-teams-custom-roles uses November 2026 custom roles private preview in wiki/sources/source-stripe-get-started-account-teams-custom-roles.md.
+- get-started-account-teams-roles uses November 2026 Stripe account user roles in wiki/sources/source-stripe-get-started-account-teams-roles.md.
+- get-started-api-request uses November 2026 Stripe first API request and key scope in wiki/sources/source-stripe-get-started-api-request.md.
+- get-started-checklist-website uses November 2026 Stripe business website checklist in wiki/sources/source-stripe-get-started-checklist-website.md.
+- get-started-data-migrations-export-file-formats uses November 2026 Stripe migration export file formats in wiki/sources/source-stripe-get-started-data-migrations-export-file-formats.md.
+- get-started-data-migrations-map-payment-data uses November 2026 payment data migration mapping in wiki/sources/source-stripe-get-started-data-migrations-map-payment-data.md.
+- get-started-data-migrations-overview uses November 2026 Stripe data migration planning in wiki/sources/source-stripe-get-started-data-migrations-overview.md.
+- get-started-data-migrations-pan-export uses November 2026 Stripe payment data export in wiki/sources/source-stripe-get-started-data-migrations-pan-export.md.
+- get-started-data-migrations-pan-import uses November 2026 Stripe PAN data import in wiki/sources/source-stripe-get-started-data-migrations-pan-import.md.
+- get-started-data-migrations-payment-method-imports uses November 2026 Stripe payment method imports in wiki/sources/source-stripe-get-started-data-migrations-payment-method-imports.md.
+- get-started-data-migrations-supplementary-data uses Encrypt PCI supplementary data in wiki/sources/source-stripe-get-started-data-migrations-supplementary-data.md.
+- get-started-use-cases-in-person-payments uses Direct-retail server-driven setup in wiki/sources/source-stripe-get-started-use-cases-in-person-payments.md.
+- get-started-use-cases-invoices uses November 2026 Stripe Dashboard invoicing use case in wiki/sources/source-stripe-get-started-use-cases-invoices.md.
+- get-started-use-cases-saas-subscriptions uses November 2026 hosted SaaS subscriptions in wiki/sources/source-stripe-checkout-build-subscriptions.md.
+- global-payouts uses November 2026 Stripe Global Payouts overview in wiki/sources/source-stripe-global-payouts.md.
+- global-payouts-credential-reuse uses November 2026 Global Payouts credential reuse in wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md.
+- global-payouts-manage-payouts uses November 2026 managing Stripe Global Payouts in wiki/sources/source-stripe-global-payouts-manage-payouts.md.
+- global-payouts-payout-methods uses November 2026 sender rails and capabilities in wiki/sources/source-stripe-global-payouts-payout-methods.md.
+- global-payouts-recipient-countries uses November 2026 recipient countries and currencies in wiki/sources/source-stripe-global-payouts-recipient-countries.md.
+- global-payouts-recipient-creation uses November 2026 Global Payouts recipient creation in wiki/sources/source-stripe-global-payouts-recipient-creation.md.
+- global-payouts-recipient-requirements uses November 2026 Global Payouts recipient requirements in wiki/sources/source-stripe-global-payouts-recipient-requirements.md.
+- global-payouts-send-money uses November 2026 sending Stripe Global Payouts in wiki/sources/source-stripe-global-payouts-send-money.md.
+- global-payouts-send-money-link uses November 2026 Stripe Global Payouts to Link in wiki/sources/source-stripe-global-payouts-send-money-link.md.
+- global-payouts-send-money-paper-checks uses November 2026 Global Payouts paper checks in wiki/sources/source-stripe-global-payouts-send-money-paper-checks.md.
+- global-payouts-send-money-stablecoins uses Public preview crypto wallet payouts in wiki/sources/source-stripe-global-payouts-send-money-stablecoins.md.
+- global-payouts-supplemental-pricing-information uses November 2026 Global Payouts pricing mechanics in wiki/sources/source-stripe-global-payouts-supplemental-pricing-information.md.
+- global-payouts-tax-reporting uses November 2026 US tax reporting for Global Payouts in wiki/sources/source-stripe-global-payouts-tax-reporting.md.
+- global-payouts-testing uses November 2026 Stripe Global Payouts testing in wiki/sources/source-stripe-global-payouts-testing.md.
+- health-alerts uses November 2026 Stripe health alerts in wiki/sources/source-stripe-health-alerts.md.
+- identity uses November 2026 Identity capabilities and availability in wiki/sources/source-stripe-identity.md.
+- identity-access-verification-results uses November 2026 accessing Stripe Identity verification results in wiki/sources/source-stripe-identity-access-verification-results.md.
+- identity-before-going-live uses Production safeguards and support in wiki/sources/source-stripe-identity-before-going-live.md.
+- identity-explaining-identity uses November 2026 explaining Stripe Identity to customers in wiki/sources/source-stripe-identity-explaining-identity.md.
+- identity-handle-verification-outcomes uses Verification events and result handling in wiki/sources/source-stripe-identity-handle-verification-outcomes.md.
+- identity-insights uses November 2026 Stripe Identity insights in wiki/sources/source-stripe-identity-insights.md.
+- identity-review-tools uses November 2026 Stripe Identity review tools in wiki/sources/source-stripe-identity-review-tools.md.
+- identity-use-cases uses November 2026 Stripe Identity use cases in wiki/sources/source-stripe-identity-use-cases.md.
+- identity-verification-flows uses November 2026 Stripe Identity verification flows in wiki/sources/source-stripe-identity-verification-flows.md.
+- identity-verification-sessions uses November 2026 Identity VerificationSession lifecycle in wiki/sources/source-stripe-identity-verification-sessions.md.
+- india-accept-international-payments uses November 2026 Stripe India international payments in wiki/sources/source-stripe-india-accept-international-payments.md.
+- india-network-tokenization uses November 2026 Stripe India network tokenization in wiki/sources/source-stripe-india-network-tokenization.md.
+- india-recurring-payments uses November 2026 Stripe India recurring payments in wiki/sources/source-stripe-india-recurring-payments.md.
+- invoicing-ach-direct-debit uses November 2026 invoicing with ACH Direct Debit in wiki/sources/source-stripe-invoicing-ach-direct-debit.md.
+- invoicing-apply-payments uses November 2026 applying payments to a Stripe invoice in wiki/sources/source-stripe-invoicing-apply-payments.md.
+- invoicing-australia-invoicing uses November 2026 Stripe invoicing in Australia in wiki/sources/source-stripe-invoicing-australia-invoicing.md.
+- invoicing-automatic-charging uses November 2026 automatic charging for invoices in wiki/sources/source-stripe-api-invoices.md.
+- invoicing-automatic-collection uses November 2026 one-off invoice recovery in wiki/sources/source-stripe-invoicing-automatic-collection.md.
+- invoicing-automatic-reconciliation uses November 2026 deprecated Sources invoice reconciliation in wiki/sources/source-stripe-legacy-apis.md.
+- invoicing-bank-transfer uses November 2026 bank transfer payments for invoices in wiki/sources/source-stripe-invoicing-bank-transfer.md.
+- invoicing-bulk-update-line-item uses November 2026 managing bulk invoice line items in wiki/sources/source-stripe-subscriptions-invoices.md.
+- invoicing-customer uses November 2026 Invoicing customer profiles in wiki/sources/source-stripe-api-customers-object.md.
+- invoicing-customize uses November 2026 Stripe invoice customization in wiki/sources/source-stripe-invoicing-customize.md.
+- invoicing-dashboard uses November 2026 Stripe Invoicing in Dashboard in wiki/sources/source-stripe-invoicing-dashboard.md.
+- invoicing-dashboard-credit-notes uses November 2026 Dashboard invoice credit notes in wiki/sources/source-stripe-invoicing-dashboard-credit-notes.md.
+- invoicing-dashboard-manage-invoices uses November 2026 managing Stripe invoices in Dashboard in wiki/sources/source-stripe-invoicing-dashboard-manage-invoices.md.
+- invoicing-e-invoicing uses Stripe and provider responsibilities in wiki/sources/source-stripe-invoicing-e-invoicing.md.
+- invoicing-group-line-items uses November 2026 invoice line grouping with CEL in wiki/sources/source-stripe-invoicing-group-line-items.md.
+- invoicing-hosted-invoice-page uses November 2026 Stripe Hosted Invoice Page in wiki/sources/source-stripe-invoicing-hosted-invoice-page.md.
+- invoicing-hosted-invoice-page-scheduled-payments uses November 2026 Hosted Invoice Page scheduled payments in wiki/sources/source-stripe-invoicing-hosted-invoice-page-scheduled-payments.md.
+- invoicing-integration uses Create and finalize a manual invoice in wiki/sources/source-stripe-invoicing-integration.md.
+- invoicing-integration-automatic-advancement-collection uses November 2026 automatic invoice advancement in wiki/sources/source-stripe-invoicing-integration-automatic-advancement-collection.md.
+- invoicing-integration-programmatic-credit-notes uses Credit basis and invoice status in wiki/sources/source-stripe-invoicing-integration-programmatic-credit-notes.md.
+- invoicing-integration-workflow-transitions uses Invoice actions, events and resulting states in wiki/sources/source-stripe-invoicing-integration-workflow-transitions.md.
+- invoicing-invoice-rendering-template uses November 2026 applying invoice rendering templates in wiki/sources/source-stripe-api-invoice-rendering-template-object.md.
+- invoicing-line-item-grouping uses Early access and draft invoice summary items in wiki/sources/source-stripe-invoicing-line-item-grouping.md.
+- invoicing-multi-currency-customers uses November 2026 multi-currency invoicing in wiki/sources/source-stripe-invoicing-multi-currency-customers.md.
+- invoicing-no-code-guide uses November 2026 no-code Stripe Invoicing in wiki/sources/source-stripe-invoicing-no-code-guide.md.
+- invoicing-overview uses November 2026 Stripe Invoicing lifecycle in wiki/sources/source-stripe-invoicing-overview.md.
+- invoicing-partial-payments uses November 2026 Stripe invoice partial payments in wiki/sources/source-stripe-invoicing-partial-payments.md.
+- invoicing-payment-methods uses November 2026 Invoicing payment method support in wiki/sources/source-stripe-invoicing-payment-methods.md.
+- invoicing-preview uses November 2026 invoice preview guide in wiki/sources/source-stripe-api-invoices-create-preview.md.
+- invoicing-scheduled-finalization uses November 2026 scheduled invoice finalization in wiki/sources/source-stripe-api-invoices-create.md.
+- invoicing-send-email uses November 2026 invoicing emails and recipients in wiki/sources/source-stripe-invoicing-send-email.md.

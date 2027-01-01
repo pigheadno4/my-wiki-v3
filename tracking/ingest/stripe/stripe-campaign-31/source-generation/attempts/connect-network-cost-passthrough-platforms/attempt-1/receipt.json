@@ -1,0 +1,62 @@
+{
+  "job_id": "connect-network-cost-passthrough-platforms",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"November 2026 Connect network cost passthrough\"\ntype: source\ndate_ingested: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/network-cost-passthrough-platforms\"\nraw_files:\n  - \"stripe-connect-network-cost-passthrough-platforms-2026-11-07.md\"\ntags: [stripe, connect, reporting, pricing]\n---\n\n## November 2026 Connect network cost passthrough\n\n[[stripe|Stripe]] describes IC++ for platforms that control pricing when the connected account is merchant of record. Enablement goes through the account team. Stripe first charges the platform, then recovers network costs from the connected account to the platform, including adjustments, refunds, disputes and non-transactional scheme fees. The guide describes recovery within a few hours and excludes Stripe's own fees, such as Radar and Card Account Updater. See [eligibility and costs, lines 9–21](../../raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md#L9-L21).\n\n### Manage the pricing scheme\n\nCreate a connected-account `network_costs` Pricing Config Scheme with `enabled=true` or `false`, optionally setting `starts_at`. Enablement applies from its start, including when it begins mid-month. Applications can inspect `current_scheme` and `next_scheme` on the pricing configuration or query `current_at` for a timestamp. The guide documents HTTP 400 for creating a second scheduled scheme, deleting a past scheme and querying a timestamp before the Account was created. A scheduled scheme is immutable and can be replaced by deletion and recreation. Disable an active setting with a new disabled scheme. Dashboard controls provide a separate account-level route.\n\nAdjust card-payment application fees separately in the platform's pricing engine or pricing tool. The guide recommends a dedicated rule limited to accounts with Network cost passthrough enabled. See [scheme operations, lines 23–182](../../raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md#L23-L182) and [application fees, lines 184–207](../../raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md#L184-L207).\n\n### Report and reconcile network costs\n\nUse monthly connected-account Report Runs with `connect_card_payments_fees.plan_level.1` for plan aggregates or `connect_card_payments_fees.transaction_level.1` for individual transaction costs. When pending, match `reporting.report_run.succeeded` to the Run ID and retrieve `result.url`. The sample event's `api_version` is `2025-07-30.preview; network_costs_private_preview=v1`. The request examples do not pin that as a universal request header. Sigma, Stripe Data Pipeline, the embedded reporting component and connected-account Dashboard provide other access routes.\n\nThe Activity and Payout reports use `platform_fee_transfer` for network-cost transfers, while transfers before March 2026 used `charge` or `transfer`. For the Activity join, match its `charge_id` to transactional `platform_transfer_id` for a charge, or its `transfer_id` to `platform_transfer_id` for a refund or cost adjustment. Align Activity `activity_at` with transactional `fee_incurred`. The example rows show fields such as `fee_incurred_at`, `interchange_fee`, `discount_fee` and `total_amount`; the later schema lists `fee_incurred`, `interchange_or_discount_fee` and `billing_amount`. Use the schema and the actual export when reconciling.\n\nRecovered costs can exceed the Activity report’s charged network costs for the account because the platform proportionally recovers unattributed non-transactional scheme fees that the report omits from its charged-cost totals. See [report types and category, lines 209–237](../../raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md#L209-L237), [example transaction rows, lines 437–499](../../raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md#L437-L499) and [schema and reconciliation, lines 528–594](../../raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md#L528-L594).\n\n## Related Pages\n\n- [[stripe-connect-transfers#Related routes]]\n- [[stripe-financial-reporting#Related routes]]\n- [[source-stripe-api-reporting-report-run]]\n- [[source-stripe-connect-merchant-of-record#November 2026 Connect merchant of record]]\n- [[source-stripe-connect-margin-reports#November 2026 Connect Margin Reports]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07|Network cost passthrough]]\n",
+  "quotes": [
+    {
+      "text": "It only handles the network costs.",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:13"
+    },
+    {
+      "text": "your platform controls pricing and the connected account is the [merchant of record]",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:21"
+    },
+    {
+      "text": "You can only create one scheduled scheme at a time for each connected account.",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:52"
+    },
+    {
+      "text": "Transfers prior to March 2026 have the category `charge` or `transfer`.",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:211"
+    },
+    {
+      "text": "Match the `charge_id` on the Activity report with the `platform_transfer_id` on the IC+ transactional report.",
+      "location": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md:592"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "connect-network-cost-passthrough-platforms-scheme-route",
+        "target_path": "wiki/concepts/stripe-connect-transfers.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related routes",
+        "proposed_markdown": "- [[source-stripe-connect-network-cost-passthrough-platforms#Manage the pricing scheme|Connect network cost passthrough]] — IC++ eligibility, scheduled pricing schemes and recovery transfers.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "connect-network-cost-passthrough-platforms-reporting-route",
+        "target_path": "wiki/concepts/stripe-financial-reporting.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related routes",
+        "proposed_markdown": "- [[source-stripe-connect-network-cost-passthrough-platforms#Report and reconcile network costs|IC+ network cost reports]] — Monthly Report Runs, dated reporting categories and platform reconciliation joins.",
+        "quote_indexes": [
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md",
+  "raw_sha256": "7d3075bb48e9767bbe18dbdc8b6e37381cc073e799ff89025794872e9f725bac",
+  "status": "candidate_ready"
+}

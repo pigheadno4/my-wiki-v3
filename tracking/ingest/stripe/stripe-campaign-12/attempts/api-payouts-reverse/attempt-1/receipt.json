@@ -1,0 +1,72 @@
+{
+  "job_id": "api-payouts-reverse",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payouts/reverse",
+  "raw_path": "raw/stripe-api-payouts-reverse-2026-11-07.md",
+  "raw_sha256": "aeffa788af3dd1b19fb774c13a31196d609db7f5c2aed8fa1438a2e338ea173b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    }
+  ],
+  "quotes": [
+    {
+      "text": "At this time, you can only reverse payouts for connected accounts to US and Canadian bank accounts.",
+      "location": "raw/stripe-api-payouts-reverse-2026-11-07.md:7"
+    },
+    {
+      "text": "you confirm that the authorized signatory of the selected bank account authorizes the debit",
+      "location": "raw/stripe-api-payouts-reverse-2026-11-07.md:9"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-payouts-reverse-2026-11-07.md:23"
+    },
+    {
+      "text": "\"status\": \"pending\",",
+      "location": "raw/stripe-api-payouts-reverse-2026-11-07.md:51"
+    },
+    {
+      "text": "Returns an error if the payout is already reversed or can’t be reversed.",
+      "location": "raw/stripe-api-payouts-reverse-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 549-557 and 726",
+      "finding": "Indexes general payout guides and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "lines 16, 22, 42 and 58",
+      "finding": "Explains payout movement, schedule, destination requirements and test-mode boundaries without this reversal contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "lines 44-55 and 65-69",
+      "finding": "Covers Connect payout destinations and balance transaction reversals for failed/canceled Instant Payouts, distinct from debiting a bank through this operation."
+    }
+  ],
+  "findings": [
+    "Reverse debits an eligible bank destination and is scoped to Connected Account payouts to US and Canadian banks.",
+    "A pending manual payout uses cancel. The reversal request confirms the selected bank account signatory's authorization and no other required authorization.",
+    "The documented success return is a separate reversing Payout; the illustrated test reversal has a negative amount, original_payout pointer and pending status."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing payout route covers normal payout schedules, destination rules and Instant Payout accounting. It omits the direct bank debit reversal operation and its consent and cancel boundaries.",
+  "proposed_routing": "Add a dated reversal entry via wiki/sources/source-stripe-payouts.md with a cross-reference to the separate cancel operation once independently supported.",
+  "uncertainties": [
+    "The capture gives no exhaustive status-eligibility matrix, reversal window, exact error codes or debit completion timing. The pending fixture provides no debit or settlement evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payouts/reverse reverses by debiting the destination bank account. The captured scope is connected-account payouts to US and Canadian banks, with pending manual payouts directed to /v1/payouts/{id}/cancel. By requesting reversal the caller confirms authorization from the selected bank account's authorized signatory and that no other authorization is required (raw lines 5-9). The sample creates a USD payout, then sends a secret-key POST to /v1/payouts/{id}/reverse at 2026-10-28.endive (raw lines 11-24). The ID is required and metadata is optional (raw lines 56-62). Success returns the reversing Payout and an already reversed or ineligible payout errors (raw lines 64-66). The fixture is a pending test-mode bank-account reversal with amount -1100 and an original_payout pointer (raw lines 28-53). No exact error codes, complete eligibility matrix or debit completion timing are given.",
+    "Q2": "https://docs.stripe.com/api/payouts/reverse should receive source_required through wiki/sources/source-stripe-payouts.md. General destination and schedule guidance and Instant Payout balance accounting leave a retrieval gap for the bank debit reversal and when to cancel instead. The connected-account and geography scope, signatory confirmation, endpoint and return/error boundary are factual evidence (raw lines 5-9, 18-24 and 56-66). The alternate cancel path points to a separate operation. Preserve the pending manual cancellation distinction, the test fixture's pending status (raw lines 43-52), and the exact eligibility, error and completion gaps."
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3669",
+    "stage": "source",
+    "raw_sha256": "5346e5568993af32230d637560182a2aa3ddf3301b21ee7b04dc9f38bf600b8b",
+    "result_sha256": "7463c5a6b16c1f69b05e23a7656fce1fa16b2cbacce96ba7fe610a3b385234b2",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3669",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payments-accept-a-payment-variant-bd83b80120.md",
+    "canonical_url": "https://docs.stripe.com/payments/accept-a-payment?payment-ui=mobile&platform=react-native",
+    "raw_path": "raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29.md",
+    "raw_sha256": "5346e5568993af32230d637560182a2aa3ddf3301b21ee7b04dc9f38bf600b8b",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "e1f589cf0ba973cc29adce2e66b13bbc063d71b81f5c45e60ed7983ce7fa66b0",
+    "concept_baseline": "80e1af8852a3bcd189a6801bbb51675ec1f5ce0302daf457ec406c6fe34459b8"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3669",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Accept a Payment with React Native PaymentSheet\"\ntype: source\ndate_ingested: 2026-12-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/accept-a-payment?payment-ui=mobile&platform=react-native\"\nraw_files:\n  - \"stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29.md\"\n  - \"stripe-payments-accept-a-payment-variant-bd83b80120-2026-11-07.md\"\ntags: [stripe, payment-intents]\n---\n\n## December 29, 2026 · Accept a payment\n\nStripe’s React Native mobile PaymentSheet guide creates a `PaymentIntent` on the server before presenting the sheet. The app can collect and confirm payment together or collect details first and confirm separately in its own UI.\n\n- For future reuse, attach the payment method to a `Customer`. Use the same Customer for the `CustomerSession` and `PaymentIntent`. Apps that never save cards can omit both customer objects. Customer-configured Accounts are unsupported.\n- For delayed methods, confirm the order to the customer and normally wait for `payment_intent.succeeded` before fulfillment. The webhook table suggests possible earlier delivery of digital goods during `processing`, when payment can still fail.\n\n> [!warning] Contradiction\n> The Google Pay instructions say to set `googlePay` to true, while the example passes a configuration object containing `merchantCountryCode` and `testEnv` (lines 670–681).\n\nOn November 7, 2026, the endpoint returned a CustomerSession secret but both React Native flows used an ephemeral key (lines 127–129, 229–248, 739–743). On December 29, 2026, both use `customerSessionClientSecret`, matching the endpoint (lines 129–131, 229–248, 739–743). Recurring Apple Pay prose changed from `cardItems` to `cartItems`, matching the existing sample (both dates, lines 570–597). The public-preview Android scanner example moved from `23.25.1` to `24.2.0` (both dates, lines 448–457). December also introduces a private-preview mobile Checkout Sessions alternative (lines 23–25) and omits the November `Stripe-Account` header from both Customer creation examples (November lines 142–146, 174–178 and December lines 144–147, 175–178). The examples establish no new connected-account rule.\n\nEvidence — [[raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29|Accept a payment, December 29]] · December 29, 2026, lines 19–25, 104–139, 204–248, 283–326, 376–400, 431–457, 566–597, 668–681, 723–770.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 React Native guide describes creating a PaymentIntent on the server before presenting PaymentSheet in an iOS or Android app. The sheet can collect and confirm payment together or collect details for separate confirmation in the app. The guide covers Customer-based saving, iOS redirect handling, webhook-driven fulfillment, card scanning, Link and wallet integration. Its server and client examples disagree about the customer credential.\n\n## Key takeaways and detail locators\n\n- **Set up Stripe [Server-side] [Client-side]** and **Enable payment methods** — The integration requires a Stripe account, server endpoints that communicate with Stripe, the React Native SDK and at least one enabled payment method to create a PaymentIntent. Initialize Stripe with `StripeProvider` or `initStripe` using a publishable key. Use test keys during development and live-mode keys when publishing. Install native iOS dependencies with `pod install`.\n- **Accounts v2 API support** and **Add an endpoint [Server-side]** — This PaymentSheet integration supports `Customer` objects and excludes customer-configured Accounts. Future reuse requires attaching the payment method to a Customer. The server retrieves or creates the Customer, creates a CustomerSession for temporary scoped SDK access and creates a PaymentIntent with amount, currency and the same Customer. Both customer objects can be omitted when cards are never saved.\n- **Add an endpoint [Server-side]** and **Collect payment details [Client-side]** — The endpoint instructions return the PaymentIntent client secret, CustomerSession client secret, Customer ID and publishable key. The client examples instead read `ephemeralKey` and supply it as `customerEphemeralKeySecret`. The capture does not explain how these credentials correspond.\n- **Manage payment methods from the Dashboard** and **Listing payment methods manually** — Stripe recommends automated selection unless the integration needs code-based control. Eligibility depends on factors including amount, currency and payment flow. Manual selection uses `allowed_payment_method_types`. Each method must support the Intent currency and the country where the business is based.\n- **Collect payment details [Client-side]** — Show the purchase and total, collect required shipping information and provide a checkout button. Fetch the server parameters, initialize with `initPaymentSheet` and call `presentPaymentSheet()` on checkout. Handle the optional error or show an order confirmation. With `allowsDelayedPaymentMethods: true`, the final outcome can remain unknown when the sheet closes.\n- **Optional: Complete payment in your UI** — Set `customFlow: true` during initialization. Display the initial payment option, use `presentPaymentSheet` to collect the customer's selection, update the app UI and call `confirmPaymentSheetPayment` separately. Handle the confirmation result. Delayed-payment qualifications still apply.\n- **Set up a return URL (iOS only) [Client-side]** — Register and configure a custom URL scheme, forward incoming URLs to the SDK through `handleURLCallback` and pass `returnURL` to `initPaymentSheet`. Universal links are unsupported. Without a return URL, methods requiring one cannot appear even when enabled. Expo apps configure the scheme in `app.json`.\n- **Handle post-payment events** — Use server webhooks because a client callback can be missed or manipulated. On `payment_intent.processing`, tell the customer payment is pending. The subsequent event can be `payment_intent.succeeded` or `payment_intent.payment_failed`. Fulfill on success and offer another attempt after a transition from processing to failure.\n\n> **Warning:** The delayed-payment instructions under **Collect payment details [Client-side]** and **Optional: Complete payment in your UI** say to fulfill only after success. The **Handle post-payment events** table separately suggests that merchants selling digital goods might fulfill while payment is still processing. This is an optional exception to the general waiting guidance. Processing does not establish payment success.\n\n- **Test the integration** — The Cards, Bank redirects and Bank debits tables describe expected test outcomes including authentication, declines, redirect failures and delayed SEPA Direct Debit transitions from `processing` to `succeeded` or `requires_payment_method`.\n- **Enable card scanning [Client-side]** — The November capture describes scanning as required for Apple's iOS app review and recommended for Android. On iOS, provide a camera-access reason through `NSCameraUsageDescription` in `Info.plist`. For Google Pay scanning on eligible Android devices, request production API access and use a signing key registered in the Google Pay and Wallet Console. Pre-release builds need the production key or a registered test-key fingerprint. For apps without Google Pay, the guide describes Stripe's Android scanner as a public preview.\n- **Optional: Enable Link** and **Handle user logout** — Enable Link in payment method settings. Link authenticates by email, and Stripe recommends prefilling customer information through `defaultBillingDetails`. Call `resetPaymentSheetCustomer()` at logout to clear locally remembered PaymentSheet state.\n- **Optional: Enable Apple Pay** — Register an Apple Merchant ID, obtain a certificate and enable Apple Pay in Xcode. Each CSR must issue exactly one certificate. Changing the Merchant ID requires a new CSR and certificate. Supply the merchant identifier and business country code. For recurring payments, include a recurring summary item with the intended charge amount. The prose names `cardItems`, while the sample uses `cartItems`. Merchant tokens are optional. **Order tracking** describes `setOrderTracking` on iOS 16 or later, after payment completes and before sheet dismissal.\n- **Optional: Enable Google Pay** and **Add Google Pay** — Enable the Google Pay API in `AndroidManifest.xml` and supply the business country code. The prose says to set `googlePay` to true, while the example supplies a configuration object. `testEnv` selects the test environment. Testing requires a physical Android device.\n- **Optional: Customize the sheet [Client-side]** — The guide covers appearance, merchant display name and light or dark mode. PaymentSheet follows the system appearance by default. The iOS override uses `style`, while Android uses the app's night-mode setting.\n\n## Related\n\n- [[stripe]]\n- [[stripe-payment-intents]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29|December 29, 2026 · Accept a payment]]\n\n- [[raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-11-07|payments/accept-a-payment?payment-ui=mobile&platform=react-native · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Set the same `Customer` on the `PaymentIntent` that you set on the `CustomerSession`.",
+        "location": "L131"
+      },
+      {
+        "text": "const { paymentIntent, customerSessionClientSecret, customer } = await response.json();",
+        "location": "L229"
+      },
+      {
+        "text": "you must also set `cartItems` that includes a [RecurringCartSummaryItem]",
+        "location": "L570"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3669-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payments-accept-a-payment-variant-bd83b80120#December 29, 2026 · Accept a payment|Accept a payment]] — December 29, 2026 React Native mobile PaymentSheet guide for server-created PaymentIntents, CustomerSession credentials and optional separate in-app confirmation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29.md",
+    "raw_sha256": "5346e5568993af32230d637560182a2aa3ddf3301b21ee7b04dc9f38bf600b8b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3669",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the CustomerSession credential corrections, recurring Apple Pay field correction, Android scanner example update and private-preview alternative from unchanged payment and fulfillment guidance. The Google Pay discrepancy and digital-goods exception are preserved. All three quotes match the current lines, and the reciprocal route identifies the correct integration and dated chapter. No material issues were found.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3669-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:15:48+00:00",
+    "job": "S3669",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a712b69f426866755444a61304af4e8e749106ac359f1bca9055de73c8b43967",
+    "deadline": 165,
+    "bytes": 86853,
+    "thread_sha256": "252a420e98e8cb823a33111975a3d10a7d24d80cc7858be5cfb4078d1827d857",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28104,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 161,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:16:05+00:00",
+    "elapsed": 17.2306078330148,
+    "answer": "98398a41e4529f01b4dc7c31200ebe1f578b980b596d495f12bc28dfa0d6d8a6"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:15:48+00:00",
+    "job": "S3669",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a712b69f426866755444a61304af4e8e749106ac359f1bca9055de73c8b43967",
+    "deadline": 165,
+    "bytes": 86853,
+    "thread_sha256": "252a420e98e8cb823a33111975a3d10a7d24d80cc7858be5cfb4078d1827d857",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28104,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 161,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:16:05+00:00",
+    "elapsed": 17.2306078330148,
+    "answer": "98398a41e4529f01b4dc7c31200ebe1f578b980b596d495f12bc28dfa0d6d8a6"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 131,
+        "text": "Set the same `Customer` on the `PaymentIntent` that you set on the `CustomerSession`."
+      },
+      {
+        "line": 229,
+        "text": "const { paymentIntent, customerSessionClientSecret, customer } = await response.json();"
+      },
+      {
+        "line": 570,
+        "text": "you must also set `cartItems` that includes a [RecurringCartSummaryItem]"
+      }
+    ],
+    "summary": "Stripe’s React Native mobile PaymentSheet guide creates a `PaymentIntent` on the server before presenting the sheet. The app can collect and confirm payment together or collect details first and confirm separately in its own UI.",
+    "details": "- For future reuse, attach the payment method to a `Customer`. Use the same Customer for the `CustomerSession` and `PaymentIntent`. Apps that never save cards can omit both customer objects. Customer-configured Accounts are unsupported.\n- For delayed methods, confirm the order to the customer and normally wait for `payment_intent.succeeded` before fulfillment. The webhook table suggests possible earlier delivery of digital goods during `processing`, when payment can still fail.\n\n> [!warning] Contradiction\n> The Google Pay instructions say to set `googlePay` to true, while the example passes a configuration object containing `merchantCountryCode` and `testEnv` (lines 670–681).",
+    "change": "On November 7, 2026, the endpoint returned a CustomerSession secret but both React Native flows used an ephemeral key (lines 127–129, 229–248, 739–743). On December 29, 2026, both use `customerSessionClientSecret`, matching the endpoint (lines 129–131, 229–248, 739–743). Recurring Apple Pay prose changed from `cardItems` to `cartItems`, matching the existing sample (both dates, lines 570–597). The public-preview Android scanner example moved from `23.25.1` to `24.2.0` (both dates, lines 448–457). December also introduces a private-preview mobile Checkout Sessions alternative (lines 23–25) and omits the November `Stripe-Account` header from both Customer creation examples (November lines 142–146, 174–178 and December lines 144–147, 175–178). The examples establish no new connected-account rule.",
+    "locator": "December 29, 2026, lines 19–25, 104–139, 204–248, 283–326, 376–400, 431–457, 566–597, 668–681, 723–770.",
+    "caption": "December 29, 2026 React Native mobile PaymentSheet guide for server-created PaymentIntents, CustomerSession credentials and optional separate in-app confirmation.",
+    "definition": "",
+    "answers": [
+      "To accept a payment with React Native mobile PaymentSheet, set up a Stripe account, server endpoints, the SDK and a publishable key. Enable at least one payment method and check currency and business-country support. Create the `PaymentIntent` on the server, then call `initPaymentSheet` and `presentPaymentSheet`. For separate confirmation, set `customFlow` to true and call `confirmPaymentSheetPayment` after selection (December 29, 2026, lines 27–33, 49–72, 104–139, 204–248, 283–314, 723–755). Future reuse requires a `Customer`, and customer-configured Accounts are unsupported. On iOS, methods requiring a return URL need a custom scheme and SDK callback handling (lines 19–21, 119–131, 316–339, 376–383). For delayed payments, use server webhooks to establish success before fulfillment. The guide separately suggests possible early delivery of digital goods while payment is pending. Offer another attempt if a processing payment fails (lines 314, 388–400, 770).",
+      "On November 7, 2026, the React Native mobile PaymentSheet endpoint supplied a CustomerSession secret while the standard and custom flows used `customerEphemeralKeySecret` (lines 127–129, 229–248, 739–743). On December 29, 2026, both examples use `customerSessionClientSecret` consistently with the endpoint (lines 129–131, 229–248, 739–743). December adds a private-preview mobile Checkout Sessions alternative (lines 23–25). The recurring Apple Pay prose now matches the sample’s `cartItems`, and the public-preview Android scanner example changes from `23.25.1` to `24.2.0` (November 7 and December 29, lines 448–457, 570–597). Both captures retain server creation before presentation, optional separate confirmation and the same delayed-payment fulfillment guidance, including possible early delivery of digital goods while processing (November 7, lines 112–129 and December 29, lines 114–131, plus lines 283–314, 398–400, 723–770 in both)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:14:55+00:00",
+    "job": "S3669",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "74b2bf5082530ef9c6de7b76c0442431c299695a7d6d7c37bfcd04216b626bc6",
+    "deadline": 165,
+    "bytes": 80252,
+    "thread_sha256": "7ebcd07cf8dc5d06b3aaae35f987ff0d070fe28ef956210e5275fb47a76ff8b4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26306,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1046,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:15:44+00:00",
+    "elapsed": 48.30086937500164,
+    "answer": "87c7cff36f9a91b1b6c3808ab8245b0cc7fc7fd88e6c678e921b179154817ba8"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:14:55+00:00",
+    "job": "S3669",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "74b2bf5082530ef9c6de7b76c0442431c299695a7d6d7c37bfcd04216b626bc6",
+    "deadline": 165,
+    "bytes": 80252,
+    "thread_sha256": "7ebcd07cf8dc5d06b3aaae35f987ff0d070fe28ef956210e5275fb47a76ff8b4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26306,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1046,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:15:44+00:00",
+    "elapsed": 48.30086937500164,
+    "answer": "87c7cff36f9a91b1b6c3808ab8245b0cc7fc7fd88e6c678e921b179154817ba8"
+  },
+  "source/approved.json": {
+    "job": "S3669",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3669",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Accept a Payment with React Native PaymentSheet\"\ntype: source\ndate_ingested: 2026-12-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/accept-a-payment?payment-ui=mobile&platform=react-native\"\nraw_files:\n  - \"stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29.md\"\n  - \"stripe-payments-accept-a-payment-variant-bd83b80120-2026-11-07.md\"\ntags: [stripe, payment-intents]\n---\n\n## December 29, 2026 · Accept a payment\n\nStripe’s React Native mobile PaymentSheet guide creates a `PaymentIntent` on the server before presenting the sheet. The app can collect and confirm payment together or collect details first and confirm separately in its own UI.\n\n- For future reuse, attach the payment method to a `Customer`. Use the same Customer for the `CustomerSession` and `PaymentIntent`. Apps that never save cards can omit both customer objects. Customer-configured Accounts are unsupported.\n- For delayed methods, confirm the order to the customer and normally wait for `payment_intent.succeeded` before fulfillment. The webhook table suggests possible earlier delivery of digital goods during `processing`, when payment can still fail.\n\n> [!warning] Contradiction\n> The Google Pay instructions say to set `googlePay` to true, while the example passes a configuration object containing `merchantCountryCode` and `testEnv` (lines 670–681).\n\nOn November 7, 2026, the endpoint returned a CustomerSession secret but both React Native flows used an ephemeral key (lines 127–129, 229–248, 739–743). On December 29, 2026, both use `customerSessionClientSecret`, matching the endpoint (lines 129–131, 229–248, 739–743). Recurring Apple Pay prose changed from `cardItems` to `cartItems`, matching the existing sample (both dates, lines 570–597). The public-preview Android scanner example moved from `23.25.1` to `24.2.0` (both dates, lines 448–457). December also introduces a private-preview mobile Checkout Sessions alternative (lines 23–25) and omits the November `Stripe-Account` header from both Customer creation examples (November lines 142–146, 174–178 and December lines 144–147, 175–178). The examples establish no new connected-account rule.\n\nEvidence — [[raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29|Accept a payment, December 29]] · December 29, 2026, lines 19–25, 104–139, 204–248, 283–326, 376–400, 431–457, 566–597, 668–681, 723–770.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 React Native guide describes creating a PaymentIntent on the server before presenting PaymentSheet in an iOS or Android app. The sheet can collect and confirm payment together or collect details for separate confirmation in the app. The guide covers Customer-based saving, iOS redirect handling, webhook-driven fulfillment, card scanning, Link and wallet integration. Its server and client examples disagree about the customer credential.\n\n## Key takeaways and detail locators\n\n- **Set up Stripe [Server-side] [Client-side]** and **Enable payment methods** — The integration requires a Stripe account, server endpoints that communicate with Stripe, the React Native SDK and at least one enabled payment method to create a PaymentIntent. Initialize Stripe with `StripeProvider` or `initStripe` using a publishable key. Use test keys during development and live-mode keys when publishing. Install native iOS dependencies with `pod install`.\n- **Accounts v2 API support** and **Add an endpoint [Server-side]** — This PaymentSheet integration supports `Customer` objects and excludes customer-configured Accounts. Future reuse requires attaching the payment method to a Customer. The server retrieves or creates the Customer, creates a CustomerSession for temporary scoped SDK access and creates a PaymentIntent with amount, currency and the same Customer. Both customer objects can be omitted when cards are never saved.\n- **Add an endpoint [Server-side]** and **Collect payment details [Client-side]** — The endpoint instructions return the PaymentIntent client secret, CustomerSession client secret, Customer ID and publishable key. The client examples instead read `ephemeralKey` and supply it as `customerEphemeralKeySecret`. The capture does not explain how these credentials correspond.\n- **Manage payment methods from the Dashboard** and **Listing payment methods manually** — Stripe recommends automated selection unless the integration needs code-based control. Eligibility depends on factors including amount, currency and payment flow. Manual selection uses `allowed_payment_method_types`. Each method must support the Intent currency and the country where the business is based.\n- **Collect payment details [Client-side]** — Show the purchase and total, collect required shipping information and provide a checkout button. Fetch the server parameters, initialize with `initPaymentSheet` and call `presentPaymentSheet()` on checkout. Handle the optional error or show an order confirmation. With `allowsDelayedPaymentMethods: true`, the final outcome can remain unknown when the sheet closes.\n- **Optional: Complete payment in your UI** — Set `customFlow: true` during initialization. Display the initial payment option, use `presentPaymentSheet` to collect the customer's selection, update the app UI and call `confirmPaymentSheetPayment` separately. Handle the confirmation result. Delayed-payment qualifications still apply.\n- **Set up a return URL (iOS only) [Client-side]** — Register and configure a custom URL scheme, forward incoming URLs to the SDK through `handleURLCallback` and pass `returnURL` to `initPaymentSheet`. Universal links are unsupported. Without a return URL, methods requiring one cannot appear even when enabled. Expo apps configure the scheme in `app.json`.\n- **Handle post-payment events** — Use server webhooks because a client callback can be missed or manipulated. On `payment_intent.processing`, tell the customer payment is pending. The subsequent event can be `payment_intent.succeeded` or `payment_intent.payment_failed`. Fulfill on success and offer another attempt after a transition from processing to failure.\n\n> **Warning:** The delayed-payment instructions under **Collect payment details [Client-side]** and **Optional: Complete payment in your UI** say to fulfill only after success. The **Handle post-payment events** table separately suggests that merchants selling digital goods might fulfill while payment is still processing. This is an optional exception to the general waiting guidance. Processing does not establish payment success.\n\n- **Test the integration** — The Cards, Bank redirects and Bank debits tables describe expected test outcomes including authentication, declines, redirect failures and delayed SEPA Direct Debit transitions from `processing` to `succeeded` or `requires_payment_method`.\n- **Enable card scanning [Client-side]** — The November capture describes scanning as required for Apple's iOS app review and recommended for Android. On iOS, provide a camera-access reason through `NSCameraUsageDescription` in `Info.plist`. For Google Pay scanning on eligible Android devices, request production API access and use a signing key registered in the Google Pay and Wallet Console. Pre-release builds need the production key or a registered test-key fingerprint. For apps without Google Pay, the guide describes Stripe's Android scanner as a public preview.\n- **Optional: Enable Link** and **Handle user logout** — Enable Link in payment method settings. Link authenticates by email, and Stripe recommends prefilling customer information through `defaultBillingDetails`. Call `resetPaymentSheetCustomer()` at logout to clear locally remembered PaymentSheet state.\n- **Optional: Enable Apple Pay** — Register an Apple Merchant ID, obtain a certificate and enable Apple Pay in Xcode. Each CSR must issue exactly one certificate. Changing the Merchant ID requires a new CSR and certificate. Supply the merchant identifier and business country code. For recurring payments, include a recurring summary item with the intended charge amount. The prose names `cardItems`, while the sample uses `cartItems`. Merchant tokens are optional. **Order tracking** describes `setOrderTracking` on iOS 16 or later, after payment completes and before sheet dismissal.\n- **Optional: Enable Google Pay** and **Add Google Pay** — Enable the Google Pay API in `AndroidManifest.xml` and supply the business country code. The prose says to set `googlePay` to true, while the example supplies a configuration object. `testEnv` selects the test environment. Testing requires a physical Android device.\n- **Optional: Customize the sheet [Client-side]** — The guide covers appearance, merchant display name and light or dark mode. PaymentSheet follows the system appearance by default. The iOS override uses `style`, while Android uses the app's night-mode setting.\n\n## Related\n\n- [[stripe]]\n- [[stripe-payment-intents]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29|December 29, 2026 · Accept a payment]]\n\n- [[raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-11-07|payments/accept-a-payment?payment-ui=mobile&platform=react-native · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Set the same `Customer` on the `PaymentIntent` that you set on the `CustomerSession`.",
+          "location": "L131"
+        },
+        {
+          "text": "const { paymentIntent, customerSessionClientSecret, customer } = await response.json();",
+          "location": "L229"
+        },
+        {
+          "text": "you must also set `cartItems` that includes a [RecurringCartSummaryItem]",
+          "location": "L570"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3669-route",
+            "target_path": "wiki/concepts/stripe-payment-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payments-accept-a-payment-variant-bd83b80120#December 29, 2026 · Accept a payment|Accept a payment]] — December 29, 2026 React Native mobile PaymentSheet guide for server-created PaymentIntents, CustomerSession credentials and optional separate in-app confirmation.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-accept-a-payment-variant-bd83b80120-2026-12-29.md",
+      "raw_sha256": "5346e5568993af32230d637560182a2aa3ddf3301b21ee7b04dc9f38bf600b8b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 131,
+          "text": "Set the same `Customer` on the `PaymentIntent` that you set on the `CustomerSession`."
+        },
+        {
+          "line": 229,
+          "text": "const { paymentIntent, customerSessionClientSecret, customer } = await response.json();"
+        },
+        {
+          "line": 570,
+          "text": "you must also set `cartItems` that includes a [RecurringCartSummaryItem]"
+        }
+      ],
+      "summary": "Stripe’s React Native mobile PaymentSheet guide creates a `PaymentIntent` on the server before presenting the sheet. The app can collect and confirm payment together or collect details first and confirm separately in its own UI.",
+      "details": "- For future reuse, attach the payment method to a `Customer`. Use the same Customer for the `CustomerSession` and `PaymentIntent`. Apps that never save cards can omit both customer objects. Customer-configured Accounts are unsupported.\n- For delayed methods, confirm the order to the customer and normally wait for `payment_intent.succeeded` before fulfillment. The webhook table suggests possible earlier delivery of digital goods during `processing`, when payment can still fail.\n\n> [!warning] Contradiction\n> The Google Pay instructions say to set `googlePay` to true, while the example passes a configuration object containing `merchantCountryCode` and `testEnv` (lines 670–681).",
+      "change": "On November 7, 2026, the endpoint returned a CustomerSession secret but both React Native flows used an ephemeral key (lines 127–129, 229–248, 739–743). On December 29, 2026, both use `customerSessionClientSecret`, matching the endpoint (lines 129–131, 229–248, 739–743). Recurring Apple Pay prose changed from `cardItems` to `cartItems`, matching the existing sample (both dates, lines 570–597). The public-preview Android scanner example moved from `23.25.1` to `24.2.0` (both dates, lines 448–457). December also introduces a private-preview mobile Checkout Sessions alternative (lines 23–25) and omits the November `Stripe-Account` header from both Customer creation examples (November lines 142–146, 174–178 and December lines 144–147, 175–178). The examples establish no new connected-account rule.",
+      "locator": "December 29, 2026, lines 19–25, 104–139, 204–248, 283–326, 376–400, 431–457, 566–597, 668–681, 723–770.",
+      "caption": "December 29, 2026 React Native mobile PaymentSheet guide for server-created PaymentIntents, CustomerSession credentials and optional separate in-app confirmation.",
+      "definition": "",
+      "answers": [
+        "To accept a payment with React Native mobile PaymentSheet, set up a Stripe account, server endpoints, the SDK and a publishable key. Enable at least one payment method and check currency and business-country support. Create the `PaymentIntent` on the server, then call `initPaymentSheet` and `presentPaymentSheet`. For separate confirmation, set `customFlow` to true and call `confirmPaymentSheetPayment` after selection (December 29, 2026, lines 27–33, 49–72, 104–139, 204–248, 283–314, 723–755). Future reuse requires a `Customer`, and customer-configured Accounts are unsupported. On iOS, methods requiring a return URL need a custom scheme and SDK callback handling (lines 19–21, 119–131, 316–339, 376–383). For delayed payments, use server webhooks to establish success before fulfillment. The guide separately suggests possible early delivery of digital goods while payment is pending. Offer another attempt if a processing payment fails (lines 314, 388–400, 770).",
+        "On November 7, 2026, the React Native mobile PaymentSheet endpoint supplied a CustomerSession secret while the standard and custom flows used `customerEphemeralKeySecret` (lines 127–129, 229–248, 739–743). On December 29, 2026, both examples use `customerSessionClientSecret` consistently with the endpoint (lines 129–131, 229–248, 739–743). December adds a private-preview mobile Checkout Sessions alternative (lines 23–25). The recurring Apple Pay prose now matches the sample’s `cartItems`, and the public-preview Android scanner example changes from `23.25.1` to `24.2.0` (November 7 and December 29, lines 448–457, 570–597). Both captures retain server creation before presentation, optional separate confirmation and the same delayed-payment fulfillment guidance, including possible early delivery of digital goods while processing (November 7, lines 112–129 and December 29, lines 114–131, plus lines 283–314, 398–400, 723–770 in both)."
+      ]
+    },
+    "review": {
+      "job_id": "S3669",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the CustomerSession credential corrections, recurring Apple Pay field correction, Android scanner example update and private-preview alternative from unchanged payment and fulfillment guidance. The Google Pay discrepancy and digital-goods exception are preserved. All three quotes match the current lines, and the reciprocal route identifies the correct integration and dated chapter. No material issues were found.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3669-route"
+      ]
+    },
+    "review_sha256": "98398a41e4529f01b4dc7c31200ebe1f578b980b596d495f12bc28dfa0d6d8a6",
+    "worker_sha256": "87c7cff36f9a91b1b6c3808ab8245b0cc7fc7fd88e6c678e921b179154817ba8",
+    "baseline": "e1f589cf0ba973cc29adce2e66b13bbc063d71b81f5c45e60ed7983ce7fa66b0"
+  }
+}

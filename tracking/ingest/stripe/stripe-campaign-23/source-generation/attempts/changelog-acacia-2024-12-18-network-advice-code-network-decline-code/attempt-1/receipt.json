@@ -1,0 +1,49 @@
+{
+  "job_id": "changelog-acacia-2024-12-18-network-advice-code-network-decline-code",
+  "attempt": 1,
+  "raw_sha256": "129644d6c71f77a5b7544258ba8ef25401ad0a6120bf46e5bb1da189fdce4a22",
+  "source_page": "---\ntitle: \"Stripe — REST API Errors\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-02\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/errors\"\nraw_files:\n  - \"stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md\"\n  - \"stripe-changelog-2022-11-15-adds-decline-codes-paymentintent-paymentmethod-2026-11-07.md\"\n  - \"stripe-api-request-ids-2026-11-07.md\"\n  - \"stripe-api-errors-2026-11-07.md\"\ntags: [stripe, api-v1, errors, http, declines, idempotency]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] REST reference describes HTTP status codes and API error fields. In general, `2xx` indicates request success, `4xx` indicates failure given the supplied information, and `5xx` indicates a Stripe server error. A `4xx` can be a failed payment or a request problem (raw lines 7–26).\n\n## HTTP status and error type\n\n- `401` means no valid API key was supplied, and `403` means the key lacks permission. `402` means the parameters were valid but the request failed. `409` indicates a request conflict, possibly involving an idempotency key. `424` points to a failed external dependency. For `429` rate limiting, Stripe recommends exponential backoff (raw lines 17–26).\n- The error `type` is one of `api_error`, `card_error`, `idempotency_error` or `invalid_request_error`. Stripe describes an idempotency error when an `Idempotency-Key` is reused with a request whose endpoint or parameters do not match the first request (raw lines 28–33 and 82–88).\n\n- [[raw/stripe-changelog-2011-06-21-exceptions-unrecognized-api-parameters-2026-11-07]] — 2011-06-21 historical Stripe API change. Errors now produce exceptions for unrecognized API parameters.\n\n- [[raw/stripe-changelog-2015-09-08-rate-limited-requests-return-429-no-rate-limit-2026-11-07]] — September 2015 archived change to HTTP 429 for rate-limited requests and removal of the historical `rate_limit` error code.\n\n- [[raw/stripe-changelog-2015-10-12-invalid-parameters-throw-400-error-2026-11-07]] — October 2015 archived change from HTTP 402 to 400 for missing required card or bank-account parameters in the documented creation flows.\n\n- [[raw/stripe-changelog-2016-10-19-insufficient-permissions-throw-403-error-2026-11-07]] — 2016-10-19 historical Stripe API note. Using insufficient permissions to make API requests now throws an HTTP 403 error.\n\n## Declines and diagnostic fields\n\nUse `code` for the short programmatic error identifier when present. For a card issuer decline, `decline_code` gives the reason and `advice_code` gives next-step guidance when provided. The nullable network fields have separate meanings. This REST error reference describes `network_advice_code` as two digits and `network_decline_code` as alphanumeric. The separate November [Card declines guide](https://docs.stripe.com/declines/card) describes two-to-four-digit network response codes in its declined-charge discussion. Keep the descriptions scoped to their respective sources when interpreting codes (Errors raw lines 37–59, Card declines capture lines 27–33). See [[stripe-declines]] for payment outcome and retry context.\n\nThe payload can point to a Dashboard request log via `request_log_url` or attach a nullable payment-related object when the request involves it. `payment_method_type` is only populated for invoice-related errors and applies when the error is specific to the method type (raw lines 61–80).\n\n- [[source-stripe-api-invoices-pay#December 2017 declined Invoice payment behavior]] — December 2017 Invoice Pay card error on a declined charge.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-error-code-invalid-mandate-reference-prefix-2026-11-07]] — 2024-09-30.acacia reference. Acacia invalid mandate reference prefix error.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-error-code-transaction-limit-2026-11-07]] — 2024-09-30.acacia reference. Acacia transaction-limit error.\n\n### November 2022 PaymentIntent and PaymentMethod failure codes\n\nThe `2022-11-15` release adds five decline codes to the PaymentIntent and PaymentMethod APIs (Changelog raw lines 5–19 and 23–30).\n\n- `payment_intent_payment_attempt_expired`\n- `payment_method_customer_decline`\n- `payment_method_provider_timeout`\n- `payment_method_not_available`\n- `payment_method_provider_decline`\n\nThe note lists the additions together and links to `2024-06-20` API references. It gives no example payload, mapping to a particular response property, or retry guidance. See [[source-stripe-decline-codes|Stripe decline codes]] for separate method-specific lookup.\n\n### December 2024 Acacia network advice and decline codes\n\nThe `2024-12-18.acacia` changelog adds `network_decline_code` for card-network decline reasons and `network_advice_code` for network guidance on handling a decline. The REST table lists both on `StripeError`, [[source-stripe-api-charges-object#Authorization, capture, refunds and balance|`Charge.outcome`]], `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `SetupAttempt.setup_error` and `SetupIntent.last_setup_error` (changelog raw lines 5–17, 62–69).\n\nPython lists the object locations and PHP lists `StripeError`. Consult the binding table for other SDKs. The release gives no retry map or universal population rule. See [[stripe-declines#Network Decline Codes|network-specific decline code references]] for separate interpretation guidance (changelog raw lines 19–58).\n\n### Request IDs\n\nThe [2026-11-07 Request IDs reference](https://docs.stripe.com/api/request_ids) says each API request has a request identifier. Find it in the `Request-Id` response header or in the URL of its individual Dashboard request log. Stripe asks for the identifier when contacting Support about a specific request (lines 14–16).\n\nThe curl illustration prints the response headers (lines 7–12). `Request-Id` identifies the request for troubleshooting. The separate `Idempotency-Key` request header is the input discussed under HTTP status and error type above.\n\n## Detail locators\n\n- HTTP status summary, raw lines 15–26.\n- Error type descriptions and enum, raw lines 28–33 and 82–88.\n- Field schema for advice, decline, messages, logs and related resources, raw lines 35–80.\n\n## Related\n\n- [[source-stripe-api-authentication]] — API credential and permissions context.\n- [[source-stripe-api-versions]] — request and response versioning.\n- [[source-stripe-card-declines]] — network-code interpretation and payment retry guidance.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07|Network advice and decline codes, 2024-12-18.acacia]]\n- [[raw/stripe-changelog-2022-11-15-adds-decline-codes-paymentintent-paymentmethod-2026-11-07|PaymentIntent and PaymentMethod decline codes, API 2022-11-15]]\n- [[raw/stripe-api-request-ids-2026-11-07|November Request IDs reference, 2026-11-07]]\n- [[raw/stripe-api-errors-2026-11-07|Errors, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Adds network advice and decline codes",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md:5"
+    },
+    {
+      "text": "provides more information from the card network about why the charge was declined.",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md:9"
+    },
+    {
+      "text": "`network_advice_code`, `network_decline_code` | Added",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md:17"
+    },
+    {
+      "text": "[SetupIntent.last_setup_error]",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md:17"
+    },
+    {
+      "text": "`Stripe-Version: 2024-12-18.acacia`",
+      "location": "raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md:66"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-acacia-2024-12-18-network-advice-code-network-decline-code-reciprocal",
+        "target_path": "wiki/concepts/stripe-declines.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-api-errors#December 2024 Acacia network advice and decline codes|December 2024 Acacia network advice and decline codes]] — 2024-12-18.acacia changelog for the network fields and their REST response locations.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md",
+  "status": "candidate_ready"
+}

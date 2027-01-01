@@ -1,0 +1,48 @@
+--- raw/stripe-extensions-custom-actions-build-with-remote-function-2026-11-07.md
++++ raw/stripe-extensions-custom-actions-build-with-remote-function-2026-12-29.md
+@@ -28,11 +28,11 @@
+ 
+ | Prerequisite | Setup |
+ | --- | --- |
+-| [Stripe account](https://docs.stripe.com/get-started/account/set-up.md) with access to the extensions private preview | If you don’t have access, [sign up](https://docs.stripe.com/extensions/custom-actions/build-with-remote-function.md#signup) for early access. |
+-| [Stripe CLI](https://docs.stripe.com/cli.md) v1.52.0 or later, logged into your account | `stripe version` to check. [Install](https://docs.stripe.com/cli/install) or [upgrade](https://docs.stripe.com/cli/upgrade) if needed. |
++| [Stripe account](https://docs.stripe.com/get-started/account/set-up.md) | If the feature you want to use is in private preview, [request access](https://docs.stripe.com/extensions/custom-actions/build-with-remote-function.md#scripts_preview). |
++| [Stripe CLI](https://docs.stripe.com/cli.md) v1.52.0 or later, logged into your account | `stripe version` to check. [Install](https://docs.stripe.com/cli/install) or [update](https://docs.stripe.com/cli/update) if needed. |
+ | A [sandbox](https://docs.stripe.com/sandboxes.md) (recommended for first-time setup) | Create one in the Dashboard if you don’t have one. |
+ | [Node.js](https://nodejs.org) v22 or later | `node --version` |
+-| [pnpm](https://github.com/pnpm/pnpm/releases) v10 (v11 isn’t supported) | `pnpm --version` |
++| [pnpm](https://github.com/pnpm/pnpm/releases) v10 or later | `pnpm --version` |
+ | [Stripe Apps CLI plugin](https://docs.stripe.com/stripe-apps/create-app.md#install-stripe-apps-cli) v1.19.0 or later | `stripe plugin install apps` then confirm with `stripe apps -v` |
+ | Generate plugin v0.11.5 or later | Confirm with `stripe generate --version` |
+ 
+@@ -65,7 +65,7 @@
+ 
+ This creates the app with the workspace layout needed for extension development. Follow the prompts by entering the following information:
+ 
+-- **ID**: Accept the auto-generated app ID or create a custom one. Stripe identifies your app using this ID. Your [app ID](https://docs.stripe.com/stripe-apps/reference/app-manifest.md?manifestVersion=manifest-v2#schema) must be globally unique. You can’t change this after you first upload your app.
++- **ID**: Accept the auto-generated app ID or create a custom one. Stripe identifies your app using this ID. Your [app ID](https://docs.stripe.com/stripe-apps/reference/app-manifest.md?manifestVersion=manifest-v2#schema) must be globally unique. You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it.
+ - **Display name**: Enter a display name. This is the name the Dashboard displays for your app. You can change the name later.
+ 
+ ### App directory file structure
+@@ -91,6 +91,12 @@
+ | `custom-objects/` | The directory for custom object definitions. |
+ | `shared/` | An optional directory for shared inner-libraries. |
+ | `.gitignore` | The file that tells git to ignore certain files or folders. |
++
++You can delete the `custom-objects/` workspace if your app doesn’t define custom objects, and the `ui/` workspace if your app doesn’t have Dashboard UI views. The build tools look for each feature in a fixed location, so if you add a feature later, put it in the expected path:
++
++- Script extensions in `extensions/<extension-id>/`
++- Custom object definitions in the `custom-objects/` workspace
++- Dashboard views in `ui/src/views/`
+ 
+ #### Migrate an existing app
+ 
+@@ -546,7 +552,7 @@
+ | --- | --- | --- |
+ | `2xx` with a valid success response | No retry needed | No retry needed |
+ | `400`, `401`, `403`, or `404` (permanent failures) | Not retried | Not retried |
+-| `429`, `504`, or a request timeout | Up to 3 retries | No retry-count limit while the workflow remains active, subject to the workflow’s lifetime |
++| `429`, `504`, or a request timeout | Up to 3 retries | No fixed limit on the number of retries. Retries can continue for up to 120 days, but might stop earlier. This time limit is subject to change. |
+ | Other `4xx` responses, other `5xx` responses, or a connection failure | Up to 3 retries | Up to 80 retries. This can take up to approximately 24 hours if every retry is performed. |
+ 
+ For a permanent failure, return an appropriate non-retryable status, such as `400` for invalid input.

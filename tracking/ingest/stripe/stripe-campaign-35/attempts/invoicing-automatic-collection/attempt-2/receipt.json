@@ -1,0 +1,70 @@
+{
+  "job_id": "invoicing-automatic-collection",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/invoicing/automatic-collection",
+  "raw_path": "raw/stripe-invoicing-automatic-collection-2026-11-07.md",
+  "raw_sha256": "4188f345fc9b646a12170919bad77ec4dae3e19493d638351df68569259b1781",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 44
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-invoicing-automatic-collection-2026-11-07.md:18",
+      "text": "set to `true` go through the Smart Retries flow (if enabled) for card payment methods."
+    },
+    {
+      "location": "raw/stripe-invoicing-automatic-collection-2026-11-07.md:20",
+      "text": "up to 8 retries within 2 weeks."
+    },
+    {
+      "location": "raw/stripe-invoicing-automatic-collection-2026-11-07.md:36",
+      "text": "set to `send_invoice`."
+    },
+    {
+      "location": "raw/stripe-invoicing-automatic-collection-2026-11-07.md:37",
+      "text": "past due by 30, 60, or 90 days."
+    },
+    {
+      "location": "raw/stripe-invoicing-automatic-collection-2026-11-07.md:44",
+      "text": "Stripe won’t send that reminder email to the customer"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoices; Billing Revenue Recovery",
+      "finding": "Existing invoicing API and general retry, email and reconciliation references."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-revenue-recovery-smart-retries.md",
+      "scope": "Overview; Payment method priority and retry execution",
+      "finding": "Existing default policy, one-off settings distinction and Automations event difference."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+      "scope": "Automatic reconciliation",
+      "finding": "Distinct cash reconciliation rules and partial thresholds."
+    }
+  ],
+  "findings": [
+    "One-off invoice recovery controls, threshold-credit and past-due transitions, and reminder suppression by payment state."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Detailed retry mechanics overlap existing Billing coverage, but state-specific one-off reminder suppression and configurable closeout/credit controls are distinct.",
+  "proposed_routing": "Add `wiki/sources/source-stripe-invoicing-automatic-collection.md#November 2026 one-off invoice recovery` under `wiki/stripe-index.md#api/invoices`. Reciprocate from `wiki/sources/source-stripe-billing-revenue-recovery-smart-retries.md#Overview` and `wiki/sources/source-stripe-customer-balance-reconciliation.md#Automatic reconciliation`.",
+  "uncertainties": [
+    "The guide does not give another delivery schedule, retry success or all payment eligibility. Example threshold is configurable and separate from actual default."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/automatic-collection — The November 7, 2026 guide covers one-off invoice recovery. Card Smart Retries applies with `auto_advance=true` and Smart Retries enabled. It lists configurable durations from one week to two months and a new-account default of up to eight retries in two weeks. Custom schedules override it. In the stated dunning flow `invoice.payment_failed.next_payment_attempt` gives the next attempt. The failed payment email setting can include a hosted invoice page link for an eligible one-off failure (raw lines 9-30). In Manage invoices sent to customers, always emailing finalized invoices affects `send_invoice` only. A past-due invoice can be left unchanged or configured uncollectible after 30, 60 or 90 days. A configured underpayment gap tolerance can credit the outstanding amount and mark the invoice `paid` (raw lines 32-38). One-off reminders can run before, on or after due date. Stripe suppresses the scheduled reminder for processing payments but sends it for open payments or payments needing customer confirmation or other action (raw lines 40-44). The capture supplies no actual retry, email or reconciliation outcome.",
+    "Q2": "https://docs.stripe.com/invoicing/automatic-collection — Use `source_required` at `wiki/sources/source-stripe-invoicing-automatic-collection.md#November 2026 one-off invoice recovery` under `wiki/stripe-index.md#api/invoices`. Add a reciprocal link from `wiki/sources/source-stripe-billing-revenue-recovery-smart-retries.md#Overview`, where the new-account default of eight retries in two weeks and the separate one-off settings already appear. Cross-link `wiki/sources/source-stripe-billing-revenue-recovery-smart-retries.md#Payment method priority and retry execution` for `invoice.updated` in Automations, distinct from the general dunning `invoice.payment_failed` field (raw line 22). Reciprocate separately from `wiki/sources/source-stripe-customer-balance-reconciliation.md#Automatic reconciliation`, which covers cash balance logic. The dated source adds collection-mode scope, threshold credit and exact reminder and past-due branches (raw lines 32-44). Do not treat example 20 USD as the fixed setting or paid status as exact funds received. Links for Direct Debit and Automations route to exact method and segmentation rules (raw lines 18-22)."
+  }
+}

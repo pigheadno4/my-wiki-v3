@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4255",
+    "stage": "source",
+    "raw_sha256": "949967239ec83aeca6c95a0b1881bcb69e2bb6d33154b160a363d2089ea7ba1e",
+    "result_sha256": "23c62ff9c1bfebbde3939d9bc4c6c5a7297eb9e86122ca09811996cc56e4d79a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4255",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-customer-evaluation.md",
+    "canonical_url": "https://docs.stripe.com/radar/customer-account-evaluations",
+    "raw_path": "raw/stripe-radar-customer-account-evaluations-2026-12-29.md",
+    "raw_sha256": "949967239ec83aeca6c95a0b1881bcb69e2bb6d33154b160a363d2089ea7ba1e",
+    "concept": "stripe-radar",
+    "source_baseline": "3c6530699b9fd69056568d4271d1894e1942259f28cbdebbd788edc05f736de2",
+    "concept_baseline": "e1fe73718babd385e529774b138ed9b6250fca6f142a873742242ea4c12e5c20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4255",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Multi-Account and Account Sharing Abuse Evaluation\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/customer-account-evaluations\"\nraw_files:\n  - \"stripe-radar-customer-account-evaluations-2026-12-29.md\"\n  - \"stripe-radar-customer-account-evaluations-2026-11-07.md\"\n  - \"stripe-api-radar-customer-evaluation-create-2026-11-07.md\"\n  - \"stripe-api-radar-customer-evaluation-object-2026-11-07.md\"\n  - \"stripe-api-radar-customer-evaluation-report-2026-11-07.md\"\n  - \"stripe-radar-customer-evaluation-2026.md\"\ntags: [stripe, radar, customer-evaluation, multi-accounting, account-sharing, fraud, registration, login, upfunnel]\n---\n\n## December 29, 2026 · Customer account evaluations\n\nStripe’s v2 Account Evaluations API returns registration and login risk estimates synchronously before payment collection. The business combines these estimates with its own rules to allow, restrict or block an attempt, then reports its decision.\n\n- The December 29 guide documents sandbox use on any Radar plan and live use with Radar Pro or a Radar Pro trial. Create a short-lived Radar Session with Radar.js on the web or Stripe’s iOS or Android SDK in native apps. Send its ID to the server for the attempt. If creation fails or times out, `client_details.data.ip` can substitute for `client_details.radar_session` with less device information. Correct the issue and retry session creation (lines 11, 57–69, 223–255).\n- In the `2026-12-16.preview` examples, the server posts to `/v2/signals/account_evaluations`. Use `account_details.customer` for a v1 Customer or `account_details.account` for a customer-configured v2 Account. Reuse the ID for subsequent activity and in a PaymentIntent’s `customer` or `customer_account`, respectively. Email-only registration requires `account_details.data.contact_email` and the current attempt with `client_details`. Login sharing evaluations require an object ID (lines 65–75, 148–150, 276–282, 380–382).\n- Save the evaluation ID for the matching `registration_decision` or `login_decision` activity. With `account_details`, omitting `account_evaluation` records the decision without linking it to the evaluation. Retrieval lasts up to 180 days from evaluation creation. Separately, the guide documents Sigma tables for v2 requests referencing a v1 Customer, with about a day’s delay and 180 days of retention. The two listed v1 preview endpoints do not populate them (lines 312–368, 420–430).\n\nNovember 7, 2026 documented retrieval for up to 90 days, Stripe.js session capture and an entityless request containing a registration or login attempt. Its `2026-10-28.preview` examples used a Customer ID (lines 15, 57–59, 101–157, 178–184). December 29, 2026 documents up to 180 days from evaluation creation, Radar.js and native SDKs, and `2026-12-16.preview` examples for both customer representations. It explicitly limits email-only evaluation to registration multi-accounting and requires an identified customer for login sharing (lines 57–69, 73–127, 148–202, 276–282, 366–368). Both captures return the two scores synchronously and leave access decisions to the business (November lines 48–52, 157–176 and December lines 15–17, 257–274).\n\nEvidence — [[raw/stripe-radar-customer-account-evaluations-2026-12-29|Customer account evaluations, December 29]] · December 29, 2026 lines 57–75 and 223–282 cover session capture, fallback and signal eligibility. Lines 312–388 cover decision linkage, retrieval, testing, payments and Better Auth. Lines 390–430 cover Dashboard interpretation and Sigma scope.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · radar/customer-account-evaluations\n\nThe November 7, 2026 guide described using the v2 Signals API to assess registration and login abuse before collecting payment information. It documented sandbox access on any Radar plan, live use with Radar Pro or a Radar Pro trial, and retrieval for up to 90 days after creation (lines 7–18). Its `2026-10-28.preview` AccountEvaluation examples do not establish equivalence with or replacement of the separate `2026-10-28.endive` Customer Evaluation Create examples.\n\n- The guide instructed the client to capture device metadata with Stripe.js and send the Radar Session token to the server shortly before evaluation. If session creation failed or timed out, the server could supply the user’s IP in `client_details.data` instead of `client_details.radar_session`, optionally adding `user_agent` and `referrer`. Stripe described IP-only scores as less accurate (lines 57–93).\n- The server examples posted to `/v2/signals/account_evaluations` with `account_details.customer`, `requested_signals` and the attempt in `account_activity_details`. Registration requested `user_multi_accounting` and login requested `user_account_sharing` using the same Customer ID. These two signals returned scores synchronously in `evaluated_signals` with an empty `pending_signals` array, so the business could act without polling or waiting for a webhook (lines 95–166).\n- The guide paired scores of 0–64 with `normal`, 65–74 with `elevated` and 75–100 with `highest`. The business decided whether to allow access, add friction or block. The guide listed Customer email fixtures for sandbox testing (lines 48–52, 168–176 and 246–254).\n- If a Customer or Account could not be created at registration, the guide allowed `account_details.data.contact_email` in place of the object ID. An entityless request had to include the current attempt and `client_details` because Stripe could not look up prior activity. The guide required payments to reuse the Customer ID supplied for evaluation but left payment linkage after an entityless evaluation unexplained (lines 178–212 and 256–270).\n- After acting, the business reported `allowed`, `restricted` or `blocked` by creating an `AccountActivity` of type `*_decision` referencing the evaluation. The preview example posted a blocked `registration_decision` to `/v2/signals/account_activities` (lines 214–244).\n- Evaluations could take up to two days to appear in the Dashboard’s **Customer account fraud** overview. The guide directed readers to the individual signup and login views for recent results. Without a reported outcome filter, the abuse rate covered the entire selected period regardless of other filters. With that filter, it covered matching evaluations only. The reported outcome rate measured the share of matching evaluations with a reported decision (lines 272–285).\n- The integration health indicator covered missing email, Radar Session or IP data over seven days. Abuse reasons alone did not confirm abuse. Account sharing supported only **Disposable email**, and an empty reason did not rule out risk (lines 287–300).\n\n- [[stripe]]\n\n## Summary\n\nCustomer Evaluation API provides upfunnel fraud signals at registration and login — before any payment is collected. Detects multi-accounting and account sharing abuse.\n\n## Two Abuse Signals\n\n| Signal | Event type | Detects |\n| --- | --- | --- |\n| `multi_accounting` | `registration` | Same actor registering multiple accounts |\n| `account_sharing` | `login` | Same account used from multiple locations simultaneously |\n\n## Score and Risk Level\n\nThe May guide defines the qualitative risk bands below (May lines 80–88). Both November Create examples show `risk_level: null` alongside a numerical score and leave the conditions for a populated level unresolved (November lines 38–41 and 76–79).\n\nScore 0–100. Risk levels same as payment evaluation:\n\n| Risk level | Score | Action |\n| --- | --- | --- |\n| `highest` | 75–100 | Block or require additional verification |\n| `elevated` | 65–74 | Apply friction or review |\n| `normal` | 0–64 | No additional action |\n\n## API Flow\n\nThe following workflow is from the May 2026 preview guide. In its server request, `customer` and `radar_session` are nested in separate `evaluation_context` entries (May lines 45–68).\n\n1. Client: `stripe.createRadarSession()` → get Radar Session token\n2. Server: `POST /v1/radar/customer_evaluations` with `event_type`, `customer`, `radar_session`\n3. Stripe returns signal + score + risk_level\n4. Report outcome: `POST .../report` with `registration_success|failed` or `login_success|failed`\n5. At payment time: use **same Customer ID** (required to connect registration/login/payment history)\n\n**Preview API**: requires `Stripe-Version: 2026-03-04.preview` header.\n\n- [[raw/stripe-api-radar-customer-evaluation-2026-11-07]] — Customer Evaluation API family, create, report, and related object routes.\n\n### November 2026 Create Customer Evaluation API\n\nThe [2026-11-07 Create reference](https://docs.stripe.com/api/radar/customer-evaluation/create) documents `POST /v1/radar/customer_evaluations`. It requires `event_type` (`registration` or `login`) and an `evaluation_context` array. Success returns a `CustomerEvaluation` object (lines 85–98).\n\nIn the `2026-10-28.endive` examples, the Radar Session ID is nested under the `client_details` entry, and the Customer ID is nested under the separate `customer_details` entry. The preceding May guide’s preview requests also nest those IDs under `evaluation_context` (May lines 45–68). The November examples show `multi_accounting` on registration and `account_sharing` on login. Both responses show `livemode: true` and a null `risk_level` alongside a numerical score (lines 15–45 and 53–83).\n\nThe `2026-03-04.preview` header above describes the May guide’s examples. The November header is part of its example requests and leaves account eligibility and general availability unresolved.\n\n### November 2026 Report a Customer Evaluation event API\n\nThe [2026-11-07 Report reference](https://docs.stripe.com/api/radar/customer-evaluation/report) documents `POST /v1/radar/customer_evaluations/{id}/report` with a required evaluation ID. Optional `status` reports an outcome of `allowed`, `restricted`, or `blocked`. Optional `type` reports a `login_failed`, `login_success`, `registration_failed`, or `registration_success` event. The optional `customer` field attaches a Customer to an entity-less registration evaluation (lines 40–70).\n\nThe parameter list includes event-data objects for `login_failed`, `registration_failed`, and `registration_success`. It lists `login_success` as a `type` enum but shows no separate event-data parameter for it. The reference leaves combination requirements unstated (lines 48–70).\n\nThe `2026-10-28.endive` illustration submits `status=allowed` alone and shows a live-mode registration evaluation with `status: allowed`, `events: null`, and a separate risk signal. Successful reporting returns the evaluation object. The preceding May preview example instead sends `type=registration_success` with its `2026-03-04.preview` header (November lines 11–38 and 72–74, May lines 90–108).\n\n## Critical Constraint\n\nThe May 2026 preview guide documents the following Customer linkage at payment time (May raw lines 110–112).\n\nThe `customer` parameter at payment time must match the Customer ID used in `CustomerEvaluation`. This connects all signals across the customer lifecycle.\n\n## November 2026 Customer Evaluation object\n\nThe [2026-11-07 object reference](https://docs.stripe.com/api/radar/customer-evaluation/object) defines `radar.customer_evaluation` with `event_type` of `login` or `registration`. The `customer` association, reported `events`, evaluated `signals`, and reported outcome `status` are nullable. The documented outcome values are `allowed`, `restricted`, and `blocked`. That reported outcome is separate from the risk signal (lines 28–61).\n\nThe object illustration shows a live-mode registration with `events: null`, a `multi_accounting` score of 50.1, and `risk_level: null`. It does not give a rule for when a risk level appears. The qualitative bands and preview request workflow above come from the separate May guide (Object raw lines 9–26, May raw lines 21–39 and 80–88).\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with Customer Evaluation API)\n- [[source-stripe-radar-sessions]] — Radar Sessions (prerequisite for Customer Evaluation)\n\n## Raw Sources\n\n- [[raw/stripe-radar-customer-account-evaluations-2026-12-29|December 29, 2026 · Customer account evaluations]]\n\n- [[raw/stripe-radar-customer-account-evaluations-2026-11-07|radar/customer-account-evaluations · 2026-11-07]]\n\n- [[raw/stripe-api-radar-customer-evaluation-create-2026-11-07|November Create a customer evaluation API, 2026-11-07]]\n- [[raw/stripe-api-radar-customer-evaluation-object-2026-11-07|November Customer Evaluation object, 2026-11-07]]\n- [[raw/stripe-api-radar-customer-evaluation-report-2026-11-07|November Report a Customer Evaluation event API, 2026-11-07]]\n- [[stripe-radar-customer-evaluation-2026]] — verbatim Customer Evaluation API guide\n",
+    "quotes": [
+      {
+        "text": "Stripe returns the `user_multi_accounting` and `user_account_sharing` signals synchronously in the evaluation response.",
+        "location": "L15"
+      },
+      {
+        "text": "For `user_account_sharing`, reference a `Customer` or customer-configured v2 `Account`.",
+        "location": "L278"
+      },
+      {
+        "text": "for up to 180 days after the evaluation was created.",
+        "location": "L368"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4255-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-customer-evaluation#December 29, 2026 · Customer account evaluations|Customer account evaluations]] — Stripe’s December 2026 v2 Account Evaluations guide covers registration and login risk, customer identity requirements, decision reporting and retrieval.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-customer-account-evaluations-2026-12-29.md",
+    "raw_sha256": "949967239ec83aeca6c95a0b1881bcb69e2bb6d33154b160a363d2089ea7ba1e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4255",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes the retrieval window, session libraries, customer representations and entityless eligibility while preserving unchanged plan conditions, synchronous scoring and business decisions. Decision linkage, payment identity and Sigma scope are correctly qualified. All three quotes match their cited lines. The reciprocal route identifies the correct dated chapter and topic. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4255-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:00:30+00:00",
+    "job": "S4255",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "463270d7a55634f111c4adb9429d9a0d2252e8b57e116bbca8afc0ba1b8df7bc",
+    "deadline": 165,
+    "bytes": 82009,
+    "thread_sha256": "dee3a936b414b4ac029d383225344ccb4a48ff290ef955c16750ea336441b649",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27302,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:00:48+00:00",
+    "elapsed": 18.05058570811525,
+    "answer": "b039ea8f044c1df19de7ab275c2f7846bca6bc2f3e8f44517f5333058904d620"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:00:30+00:00",
+    "job": "S4255",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "463270d7a55634f111c4adb9429d9a0d2252e8b57e116bbca8afc0ba1b8df7bc",
+    "deadline": 165,
+    "bytes": 82009,
+    "thread_sha256": "dee3a936b414b4ac029d383225344ccb4a48ff290ef955c16750ea336441b649",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27302,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 159,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:00:48+00:00",
+    "elapsed": 18.05058570811525,
+    "answer": "b039ea8f044c1df19de7ab275c2f7846bca6bc2f3e8f44517f5333058904d620"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 15,
+        "text": "Stripe returns the `user_multi_accounting` and `user_account_sharing` signals synchronously in the evaluation response."
+      },
+      {
+        "line": 278,
+        "text": "For `user_account_sharing`, reference a `Customer` or customer-configured v2 `Account`."
+      },
+      {
+        "line": 368,
+        "text": "for up to 180 days after the evaluation was created."
+      }
+    ],
+    "summary": "Stripe’s v2 Account Evaluations API returns registration and login risk estimates synchronously before payment collection. The business combines these estimates with its own rules to allow, restrict or block an attempt, then reports its decision.",
+    "details": "- The December 29 guide documents sandbox use on any Radar plan and live use with Radar Pro or a Radar Pro trial. Create a short-lived Radar Session with Radar.js on the web or Stripe’s iOS or Android SDK in native apps. Send its ID to the server for the attempt. If creation fails or times out, `client_details.data.ip` can substitute for `client_details.radar_session` with less device information. Correct the issue and retry session creation (lines 11, 57–69, 223–255).\n- In the `2026-12-16.preview` examples, the server posts to `/v2/signals/account_evaluations`. Use `account_details.customer` for a v1 Customer or `account_details.account` for a customer-configured v2 Account. Reuse the ID for subsequent activity and in a PaymentIntent’s `customer` or `customer_account`, respectively. Email-only registration requires `account_details.data.contact_email` and the current attempt with `client_details`. Login sharing evaluations require an object ID (lines 65–75, 148–150, 276–282, 380–382).\n- Save the evaluation ID for the matching `registration_decision` or `login_decision` activity. With `account_details`, omitting `account_evaluation` records the decision without linking it to the evaluation. Retrieval lasts up to 180 days from evaluation creation. Separately, the guide documents Sigma tables for v2 requests referencing a v1 Customer, with about a day’s delay and 180 days of retention. The two listed v1 preview endpoints do not populate them (lines 312–368, 420–430).",
+    "change": "November 7, 2026 documented retrieval for up to 90 days, Stripe.js session capture and an entityless request containing a registration or login attempt. Its `2026-10-28.preview` examples used a Customer ID (lines 15, 57–59, 101–157, 178–184). December 29, 2026 documents up to 180 days from evaluation creation, Radar.js and native SDKs, and `2026-12-16.preview` examples for both customer representations. It explicitly limits email-only evaluation to registration multi-accounting and requires an identified customer for login sharing (lines 57–69, 73–127, 148–202, 276–282, 366–368). Both captures return the two scores synchronously and leave access decisions to the business (November lines 48–52, 157–176 and December lines 15–17, 257–274).",
+    "locator": "December 29, 2026 lines 57–75 and 223–282 cover session capture, fallback and signal eligibility. Lines 312–388 cover decision linkage, retrieval, testing, payments and Better Auth. Lines 390–430 cover Dashboard interpretation and Sigma scope.",
+    "caption": "Stripe’s December 2026 v2 Account Evaluations guide covers registration and login risk, customer identity requirements, decision reporting and retrieval.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s v2 Account Evaluations API to assess multi-account abuse at registration (`user_multi_accounting`) or account sharing at login (`user_account_sharing`) before collecting payment information. The December 29, 2026 guide specifies any Radar plan for sandbox use and Radar Pro or a Radar Pro trial for live use. Capture a Radar Session close to the attempt and send its ID to the server. If creation fails or times out, the user’s IP can substitute with less device information (lines 7–28, 57–69, 223–255). The `2026-12-16.preview` examples use a v1 Customer or customer-configured v2 Account. If neither can be created at registration, supply `account_details.data.contact_email` and the current registration attempt with `client_details` for multi-accounting. Login sharing requires an identified customer (lines 73–127, 148–202, 276–282). Both scores arrive inline. Use business rules to allow, restrict or block, then report the actual decision through the matching `AccountActivity` with the returned `account_evaluation` ID to link the feedback. Reuse the customer identity for later payments. Evaluations can be retrieved for up to 180 days from evaluation creation (lines 15–17, 266–274, 312–368, 380–382).",
+      "November 7, 2026 documented up to 90 days of retrieval, Stripe.js capture and an entityless registration or login attempt. Its `2026-10-28.preview` examples showed a Customer ID and a registration decision referencing the evaluation (lines 15, 57–59, 101–157, 178–184, 214–234). December 29, 2026 documents up to 180 days from evaluation creation, Radar.js for web and Stripe SDKs for native apps. Its `2026-12-16.preview` examples show both v1 Customers and customer-configured v2 Accounts. Email alone is now explicitly limited to registration multi-accounting with the current attempt and client details. Login sharing needs an object ID. The guide also explains that a decision submitted with `account_details` but without `account_evaluation` remains unlinked, and maps later PaymentIntents to `customer` or `customer_account` (lines 57–69, 73–127, 148–202, 276–282, 318–356, 366–368, 380–382). December adds Better Auth guidance and Sigma coverage for v2 requests referencing a v1 Customer (lines 384–388, 420–430). Both guides retain the same sandbox and live plan conditions, synchronous scoring, risk bands and business responsibility for access decisions (November lines 11, 48–52, 157–176 and December lines 11–17, 257–274)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:59:46+00:00",
+    "job": "S4255",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cc585b609897f49df387526089d4dd6885191e7408e2a775d05480cd1a91b76d",
+    "deadline": 165,
+    "bytes": 73732,
+    "thread_sha256": "061ab0a3042b7727d776d6dc9be5d110c138ce9a7b3289822d1e426878cf28d4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28360,
+      "cached_input_tokens": 8576,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1360,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:30+00:00",
+    "elapsed": 43.987616959027946,
+    "answer": "827bfa41ac55401d82f05d09576fb25ff0aafaafb700f2241a52bba3b929776d"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:59:46+00:00",
+    "job": "S4255",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cc585b609897f49df387526089d4dd6885191e7408e2a775d05480cd1a91b76d",
+    "deadline": 165,
+    "bytes": 73732,
+    "thread_sha256": "061ab0a3042b7727d776d6dc9be5d110c138ce9a7b3289822d1e426878cf28d4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28360,
+      "cached_input_tokens": 8576,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1360,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:00:30+00:00",
+    "elapsed": 43.987616959027946,
+    "answer": "827bfa41ac55401d82f05d09576fb25ff0aafaafb700f2241a52bba3b929776d"
+  },
+  "source/approved.json": {
+    "job": "S4255",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4255",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Multi-Account and Account Sharing Abuse Evaluation\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/customer-account-evaluations\"\nraw_files:\n  - \"stripe-radar-customer-account-evaluations-2026-12-29.md\"\n  - \"stripe-radar-customer-account-evaluations-2026-11-07.md\"\n  - \"stripe-api-radar-customer-evaluation-create-2026-11-07.md\"\n  - \"stripe-api-radar-customer-evaluation-object-2026-11-07.md\"\n  - \"stripe-api-radar-customer-evaluation-report-2026-11-07.md\"\n  - \"stripe-radar-customer-evaluation-2026.md\"\ntags: [stripe, radar, customer-evaluation, multi-accounting, account-sharing, fraud, registration, login, upfunnel]\n---\n\n## December 29, 2026 · Customer account evaluations\n\nStripe’s v2 Account Evaluations API returns registration and login risk estimates synchronously before payment collection. The business combines these estimates with its own rules to allow, restrict or block an attempt, then reports its decision.\n\n- The December 29 guide documents sandbox use on any Radar plan and live use with Radar Pro or a Radar Pro trial. Create a short-lived Radar Session with Radar.js on the web or Stripe’s iOS or Android SDK in native apps. Send its ID to the server for the attempt. If creation fails or times out, `client_details.data.ip` can substitute for `client_details.radar_session` with less device information. Correct the issue and retry session creation (lines 11, 57–69, 223–255).\n- In the `2026-12-16.preview` examples, the server posts to `/v2/signals/account_evaluations`. Use `account_details.customer` for a v1 Customer or `account_details.account` for a customer-configured v2 Account. Reuse the ID for subsequent activity and in a PaymentIntent’s `customer` or `customer_account`, respectively. Email-only registration requires `account_details.data.contact_email` and the current attempt with `client_details`. Login sharing evaluations require an object ID (lines 65–75, 148–150, 276–282, 380–382).\n- Save the evaluation ID for the matching `registration_decision` or `login_decision` activity. With `account_details`, omitting `account_evaluation` records the decision without linking it to the evaluation. Retrieval lasts up to 180 days from evaluation creation. Separately, the guide documents Sigma tables for v2 requests referencing a v1 Customer, with about a day’s delay and 180 days of retention. The two listed v1 preview endpoints do not populate them (lines 312–368, 420–430).\n\nNovember 7, 2026 documented retrieval for up to 90 days, Stripe.js session capture and an entityless request containing a registration or login attempt. Its `2026-10-28.preview` examples used a Customer ID (lines 15, 57–59, 101–157, 178–184). December 29, 2026 documents up to 180 days from evaluation creation, Radar.js and native SDKs, and `2026-12-16.preview` examples for both customer representations. It explicitly limits email-only evaluation to registration multi-accounting and requires an identified customer for login sharing (lines 57–69, 73–127, 148–202, 276–282, 366–368). Both captures return the two scores synchronously and leave access decisions to the business (November lines 48–52, 157–176 and December lines 15–17, 257–274).\n\nEvidence — [[raw/stripe-radar-customer-account-evaluations-2026-12-29|Customer account evaluations, December 29]] · December 29, 2026 lines 57–75 and 223–282 cover session capture, fallback and signal eligibility. Lines 312–388 cover decision linkage, retrieval, testing, payments and Better Auth. Lines 390–430 cover Dashboard interpretation and Sigma scope.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · radar/customer-account-evaluations\n\nThe November 7, 2026 guide described using the v2 Signals API to assess registration and login abuse before collecting payment information. It documented sandbox access on any Radar plan, live use with Radar Pro or a Radar Pro trial, and retrieval for up to 90 days after creation (lines 7–18). Its `2026-10-28.preview` AccountEvaluation examples do not establish equivalence with or replacement of the separate `2026-10-28.endive` Customer Evaluation Create examples.\n\n- The guide instructed the client to capture device metadata with Stripe.js and send the Radar Session token to the server shortly before evaluation. If session creation failed or timed out, the server could supply the user’s IP in `client_details.data` instead of `client_details.radar_session`, optionally adding `user_agent` and `referrer`. Stripe described IP-only scores as less accurate (lines 57–93).\n- The server examples posted to `/v2/signals/account_evaluations` with `account_details.customer`, `requested_signals` and the attempt in `account_activity_details`. Registration requested `user_multi_accounting` and login requested `user_account_sharing` using the same Customer ID. These two signals returned scores synchronously in `evaluated_signals` with an empty `pending_signals` array, so the business could act without polling or waiting for a webhook (lines 95–166).\n- The guide paired scores of 0–64 with `normal`, 65–74 with `elevated` and 75–100 with `highest`. The business decided whether to allow access, add friction or block. The guide listed Customer email fixtures for sandbox testing (lines 48–52, 168–176 and 246–254).\n- If a Customer or Account could not be created at registration, the guide allowed `account_details.data.contact_email` in place of the object ID. An entityless request had to include the current attempt and `client_details` because Stripe could not look up prior activity. The guide required payments to reuse the Customer ID supplied for evaluation but left payment linkage after an entityless evaluation unexplained (lines 178–212 and 256–270).\n- After acting, the business reported `allowed`, `restricted` or `blocked` by creating an `AccountActivity` of type `*_decision` referencing the evaluation. The preview example posted a blocked `registration_decision` to `/v2/signals/account_activities` (lines 214–244).\n- Evaluations could take up to two days to appear in the Dashboard’s **Customer account fraud** overview. The guide directed readers to the individual signup and login views for recent results. Without a reported outcome filter, the abuse rate covered the entire selected period regardless of other filters. With that filter, it covered matching evaluations only. The reported outcome rate measured the share of matching evaluations with a reported decision (lines 272–285).\n- The integration health indicator covered missing email, Radar Session or IP data over seven days. Abuse reasons alone did not confirm abuse. Account sharing supported only **Disposable email**, and an empty reason did not rule out risk (lines 287–300).\n\n- [[stripe]]\n\n## Summary\n\nCustomer Evaluation API provides upfunnel fraud signals at registration and login — before any payment is collected. Detects multi-accounting and account sharing abuse.\n\n## Two Abuse Signals\n\n| Signal | Event type | Detects |\n| --- | --- | --- |\n| `multi_accounting` | `registration` | Same actor registering multiple accounts |\n| `account_sharing` | `login` | Same account used from multiple locations simultaneously |\n\n## Score and Risk Level\n\nThe May guide defines the qualitative risk bands below (May lines 80–88). Both November Create examples show `risk_level: null` alongside a numerical score and leave the conditions for a populated level unresolved (November lines 38–41 and 76–79).\n\nScore 0–100. Risk levels same as payment evaluation:\n\n| Risk level | Score | Action |\n| --- | --- | --- |\n| `highest` | 75–100 | Block or require additional verification |\n| `elevated` | 65–74 | Apply friction or review |\n| `normal` | 0–64 | No additional action |\n\n## API Flow\n\nThe following workflow is from the May 2026 preview guide. In its server request, `customer` and `radar_session` are nested in separate `evaluation_context` entries (May lines 45–68).\n\n1. Client: `stripe.createRadarSession()` → get Radar Session token\n2. Server: `POST /v1/radar/customer_evaluations` with `event_type`, `customer`, `radar_session`\n3. Stripe returns signal + score + risk_level\n4. Report outcome: `POST .../report` with `registration_success|failed` or `login_success|failed`\n5. At payment time: use **same Customer ID** (required to connect registration/login/payment history)\n\n**Preview API**: requires `Stripe-Version: 2026-03-04.preview` header.\n\n- [[raw/stripe-api-radar-customer-evaluation-2026-11-07]] — Customer Evaluation API family, create, report, and related object routes.\n\n### November 2026 Create Customer Evaluation API\n\nThe [2026-11-07 Create reference](https://docs.stripe.com/api/radar/customer-evaluation/create) documents `POST /v1/radar/customer_evaluations`. It requires `event_type` (`registration` or `login`) and an `evaluation_context` array. Success returns a `CustomerEvaluation` object (lines 85–98).\n\nIn the `2026-10-28.endive` examples, the Radar Session ID is nested under the `client_details` entry, and the Customer ID is nested under the separate `customer_details` entry. The preceding May guide’s preview requests also nest those IDs under `evaluation_context` (May lines 45–68). The November examples show `multi_accounting` on registration and `account_sharing` on login. Both responses show `livemode: true` and a null `risk_level` alongside a numerical score (lines 15–45 and 53–83).\n\nThe `2026-03-04.preview` header above describes the May guide’s examples. The November header is part of its example requests and leaves account eligibility and general availability unresolved.\n\n### November 2026 Report a Customer Evaluation event API\n\nThe [2026-11-07 Report reference](https://docs.stripe.com/api/radar/customer-evaluation/report) documents `POST /v1/radar/customer_evaluations/{id}/report` with a required evaluation ID. Optional `status` reports an outcome of `allowed`, `restricted`, or `blocked`. Optional `type` reports a `login_failed`, `login_success`, `registration_failed`, or `registration_success` event. The optional `customer` field attaches a Customer to an entity-less registration evaluation (lines 40–70).\n\nThe parameter list includes event-data objects for `login_failed`, `registration_failed`, and `registration_success`. It lists `login_success` as a `type` enum but shows no separate event-data parameter for it. The reference leaves combination requirements unstated (lines 48–70).\n\nThe `2026-10-28.endive` illustration submits `status=allowed` alone and shows a live-mode registration evaluation with `status: allowed`, `events: null`, and a separate risk signal. Successful reporting returns the evaluation object. The preceding May preview example instead sends `type=registration_success` with its `2026-03-04.preview` header (November lines 11–38 and 72–74, May lines 90–108).\n\n## Critical Constraint\n\nThe May 2026 preview guide documents the following Customer linkage at payment time (May raw lines 110–112).\n\nThe `customer` parameter at payment time must match the Customer ID used in `CustomerEvaluation`. This connects all signals across the customer lifecycle.\n\n## November 2026 Customer Evaluation object\n\nThe [2026-11-07 object reference](https://docs.stripe.com/api/radar/customer-evaluation/object) defines `radar.customer_evaluation` with `event_type` of `login` or `registration`. The `customer` association, reported `events`, evaluated `signals`, and reported outcome `status` are nullable. The documented outcome values are `allowed`, `restricted`, and `blocked`. That reported outcome is separate from the risk signal (lines 28–61).\n\nThe object illustration shows a live-mode registration with `events: null`, a `multi_accounting` score of 50.1, and `risk_level: null`. It does not give a rule for when a risk level appears. The qualitative bands and preview request workflow above come from the separate May guide (Object raw lines 9–26, May raw lines 21–39 and 80–88).\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with Customer Evaluation API)\n- [[source-stripe-radar-sessions]] — Radar Sessions (prerequisite for Customer Evaluation)\n\n## Raw Sources\n\n- [[raw/stripe-radar-customer-account-evaluations-2026-12-29|December 29, 2026 · Customer account evaluations]]\n\n- [[raw/stripe-radar-customer-account-evaluations-2026-11-07|radar/customer-account-evaluations · 2026-11-07]]\n\n- [[raw/stripe-api-radar-customer-evaluation-create-2026-11-07|November Create a customer evaluation API, 2026-11-07]]\n- [[raw/stripe-api-radar-customer-evaluation-object-2026-11-07|November Customer Evaluation object, 2026-11-07]]\n- [[raw/stripe-api-radar-customer-evaluation-report-2026-11-07|November Report a Customer Evaluation event API, 2026-11-07]]\n- [[stripe-radar-customer-evaluation-2026]] — verbatim Customer Evaluation API guide\n",
+      "quotes": [
+        {
+          "text": "Stripe returns the `user_multi_accounting` and `user_account_sharing` signals synchronously in the evaluation response.",
+          "location": "L15"
+        },
+        {
+          "text": "For `user_account_sharing`, reference a `Customer` or customer-configured v2 `Account`.",
+          "location": "L278"
+        },
+        {
+          "text": "for up to 180 days after the evaluation was created.",
+          "location": "L368"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4255-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-customer-evaluation#December 29, 2026 · Customer account evaluations|Customer account evaluations]] — Stripe’s December 2026 v2 Account Evaluations guide covers registration and login risk, customer identity requirements, decision reporting and retrieval.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-customer-account-evaluations-2026-12-29.md",
+      "raw_sha256": "949967239ec83aeca6c95a0b1881bcb69e2bb6d33154b160a363d2089ea7ba1e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 15,
+          "text": "Stripe returns the `user_multi_accounting` and `user_account_sharing` signals synchronously in the evaluation response."
+        },
+        {
+          "line": 278,
+          "text": "For `user_account_sharing`, reference a `Customer` or customer-configured v2 `Account`."
+        },
+        {
+          "line": 368,
+          "text": "for up to 180 days after the evaluation was created."
+        }
+      ],
+      "summary": "Stripe’s v2 Account Evaluations API returns registration and login risk estimates synchronously before payment collection. The business combines these estimates with its own rules to allow, restrict or block an attempt, then reports its decision.",
+      "details": "- The December 29 guide documents sandbox use on any Radar plan and live use with Radar Pro or a Radar Pro trial. Create a short-lived Radar Session with Radar.js on the web or Stripe’s iOS or Android SDK in native apps. Send its ID to the server for the attempt. If creation fails or times out, `client_details.data.ip` can substitute for `client_details.radar_session` with less device information. Correct the issue and retry session creation (lines 11, 57–69, 223–255).\n- In the `2026-12-16.preview` examples, the server posts to `/v2/signals/account_evaluations`. Use `account_details.customer` for a v1 Customer or `account_details.account` for a customer-configured v2 Account. Reuse the ID for subsequent activity and in a PaymentIntent’s `customer` or `customer_account`, respectively. Email-only registration requires `account_details.data.contact_email` and the current attempt with `client_details`. Login sharing evaluations require an object ID (lines 65–75, 148–150, 276–282, 380–382).\n- Save the evaluation ID for the matching `registration_decision` or `login_decision` activity. With `account_details`, omitting `account_evaluation` records the decision without linking it to the evaluation. Retrieval lasts up to 180 days from evaluation creation. Separately, the guide documents Sigma tables for v2 requests referencing a v1 Customer, with about a day’s delay and 180 days of retention. The two listed v1 preview endpoints do not populate them (lines 312–368, 420–430).",
+      "change": "November 7, 2026 documented retrieval for up to 90 days, Stripe.js session capture and an entityless request containing a registration or login attempt. Its `2026-10-28.preview` examples used a Customer ID (lines 15, 57–59, 101–157, 178–184). December 29, 2026 documents up to 180 days from evaluation creation, Radar.js and native SDKs, and `2026-12-16.preview` examples for both customer representations. It explicitly limits email-only evaluation to registration multi-accounting and requires an identified customer for login sharing (lines 57–69, 73–127, 148–202, 276–282, 366–368). Both captures return the two scores synchronously and leave access decisions to the business (November lines 48–52, 157–176 and December lines 15–17, 257–274).",
+      "locator": "December 29, 2026 lines 57–75 and 223–282 cover session capture, fallback and signal eligibility. Lines 312–388 cover decision linkage, retrieval, testing, payments and Better Auth. Lines 390–430 cover Dashboard interpretation and Sigma scope.",
+      "caption": "Stripe’s December 2026 v2 Account Evaluations guide covers registration and login risk, customer identity requirements, decision reporting and retrieval.",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s v2 Account Evaluations API to assess multi-account abuse at registration (`user_multi_accounting`) or account sharing at login (`user_account_sharing`) before collecting payment information. The December 29, 2026 guide specifies any Radar plan for sandbox use and Radar Pro or a Radar Pro trial for live use. Capture a Radar Session close to the attempt and send its ID to the server. If creation fails or times out, the user’s IP can substitute with less device information (lines 7–28, 57–69, 223–255). The `2026-12-16.preview` examples use a v1 Customer or customer-configured v2 Account. If neither can be created at registration, supply `account_details.data.contact_email` and the current registration attempt with `client_details` for multi-accounting. Login sharing requires an identified customer (lines 73–127, 148–202, 276–282). Both scores arrive inline. Use business rules to allow, restrict or block, then report the actual decision through the matching `AccountActivity` with the returned `account_evaluation` ID to link the feedback. Reuse the customer identity for later payments. Evaluations can be retrieved for up to 180 days from evaluation creation (lines 15–17, 266–274, 312–368, 380–382).",
+        "November 7, 2026 documented up to 90 days of retrieval, Stripe.js capture and an entityless registration or login attempt. Its `2026-10-28.preview` examples showed a Customer ID and a registration decision referencing the evaluation (lines 15, 57–59, 101–157, 178–184, 214–234). December 29, 2026 documents up to 180 days from evaluation creation, Radar.js for web and Stripe SDKs for native apps. Its `2026-12-16.preview` examples show both v1 Customers and customer-configured v2 Accounts. Email alone is now explicitly limited to registration multi-accounting with the current attempt and client details. Login sharing needs an object ID. The guide also explains that a decision submitted with `account_details` but without `account_evaluation` remains unlinked, and maps later PaymentIntents to `customer` or `customer_account` (lines 57–69, 73–127, 148–202, 276–282, 318–356, 366–368, 380–382). December adds Better Auth guidance and Sigma coverage for v2 requests referencing a v1 Customer (lines 384–388, 420–430). Both guides retain the same sandbox and live plan conditions, synchronous scoring, risk bands and business responsibility for access decisions (November lines 11, 48–52, 157–176 and December lines 11–17, 257–274)."
+      ]
+    },
+    "review": {
+      "job_id": "S4255",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes the retrieval window, session libraries, customer representations and entityless eligibility while preserving unchanged plan conditions, synchronous scoring and business decisions. Decision linkage, payment identity and Sigma scope are correctly qualified. All three quotes match their cited lines. The reciprocal route identifies the correct dated chapter and topic. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4255-route"
+      ]
+    },
+    "review_sha256": "b039ea8f044c1df19de7ab275c2f7846bca6bc2f3e8f44517f5333058904d620",
+    "worker_sha256": "827bfa41ac55401d82f05d09576fb25ff0aafaafb700f2241a52bba3b929776d",
+    "baseline": "3c6530699b9fd69056568d4271d1894e1942259f28cbdebbd788edc05f736de2"
+  }
+}

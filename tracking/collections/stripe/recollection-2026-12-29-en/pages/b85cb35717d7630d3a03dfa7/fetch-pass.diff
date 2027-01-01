@@ -1,0 +1,268 @@
+--- raw/stripe-terminal-features-apps-on-devices-build-2026-11-07.md
++++ raw/stripe-terminal-features-apps-on-devices-build-2026-12-29.md
+@@ -4,15 +4,13 @@
+ 
+ Access the Apps on Devices sample integration repository on [GitHub](https://github.com/stripe-samples/terminal-apps-on-devices).
+ 
+-Use your SmartPOS DevKit device to test and iterate your application without going through the deployment, app review, or signing process. If you only have a production reader, you can accept payments with a [server-driven integration](https://docs.stripe.com/terminal/designing-integration.md) or use [standalone mode](https://docs.stripe.com/terminal/payments/ready-made-apps.md) on a supported reader.
+-
+-If you need a DevKit device, you can [order up to five per user](https://docs.stripe.com/terminal/fleet/order-and-return-readers.md) from the [Readers](https://dashboard.stripe.com/terminal/shop) page in the Dashboard.
+-
+-> #### Verifone reader support
+-> 
+-> Verifone P630 and UX700 are **generally available** in the United States. Verifone V660p and M425 are in **public preview** for the United States and Canada, with V660p, P630, and UX700 also in **public preview** for Belgium, Canada, Italy, the Netherlands, New Zealand, Norway, Poland, Spain, and Sweden. V660p, UX700, and P630 are in **private preview** for Ireland and the United Kingdom, France, Singapore (V660p, P630), and Australia.
+-> 
+-> To order a Verifone reader or join a preview, you must [contact the Sales team](https://stripe.com/contact/sales).
++Use your SmartPOS DevKit device to test and iterate your application without going through the deployment, app review, or signing process. If you only have a production reader, you can accept payments with a [server-driven integration](https://docs.stripe.com/terminal/payments/setup-integration.md?terminal-sdk-platform=server-driven) or use [standalone mode](https://docs.stripe.com/terminal/payments/ready-made-apps.md) on a supported reader.
++
++## Before you begin
++
++- [Enable Apps on Devices](https://docs.stripe.com/terminal/features/apps-on-devices/overview.md#enable-apps-on-devices) for your account.
++- Confirm you have a DevKit device. Order one from the [Readers](https://dashboard.stripe.com/terminal/shop) page in the Dashboard. Each account can order a limited number of DevKits. To order more, [contact Stripe support](https://support.stripe.com/contact).
++- If you use the [Terminal Android SDK](https://github.com/stripe/stripe-terminal-android), confirm you have version `2.22.0` or later.
+ 
+ ## Set up the DevKit 
+ 
+@@ -22,7 +20,7 @@
+ 2. [Register](https://docs.stripe.com/terminal/payments/connect-reader.md?terminal-sdk-platform=android&reader-type=internet#register-reader) the device to your Stripe account.
+ 3. Install all available updates.
+ 
+-After the initial setup, you can register your DevKit to another account or location at any time. To do so, connect the DevKit to the internet and follow the steps to [register a reader](https://docs.stripe.com/terminal/payments/connect-reader.md?terminal-sdk-platform=android&reader-type=internet#register-reader).
++After the initial setup, you can register your DevKit to another account or location at any time. To do so, connect the DevKit to the internet and follow the steps to register a reader.
+ 
+ While similar to production devices, DevKit devices:
+ 
+@@ -44,18 +42,18 @@
+ 
+ ### Add dependencies
+ 
+-Add the following dependencies to your project’s Gradle build script. Apps on Devices integrations require [Terminal Android SDK](https://github.com/stripe/stripe-terminal-android) version `2.22.0` or later. We recommend that you integrate with the [latest version](https://github.com/stripe/stripe-terminal-android/releases).
++Add the following dependencies to your project’s Gradle build script. Apps on Devices integrations require Terminal Android SDK version `2.22.0` or later. Integrate with the [latest version](https://github.com/stripe/stripe-terminal-android/releases).
+ 
+ #### Kotlin
+ 
+ ```kotlin
+ dependencies {
+-   implementation("com.stripe:stripeterminal-core:6.0.0")
+-   implementation("com.stripe:stripeterminal-appsondevices:6.0.0")
+-}
+-```
+-
+-Make sure that you aren’t using any other Stripe Terminal SDK dependencies. For example, if you previously integrated the Terminal Android SDK, don’t use the top-level `com.stripe:stripeterminal` dependency (for example, `com.stripe:stripeterminal:6.0.0`).
++   implementation("com.stripe:stripeterminal-core:6.2.0")
++   implementation("com.stripe:stripeterminal-appsondevices:6.2.0")
++}
++```
++
++Make sure that you aren’t using any other Stripe Terminal SDK dependencies. For example, if you previously integrated the Terminal Android SDK, don’t use the top-level `com.stripe:stripeterminal` dependency (for example, `com.stripe:stripeterminal:6.2.0`).
+ 
+ See an example of [including dependencies in your app’s build script](https://github.com/stripe-samples/terminal-apps-on-devices/blob/718c2de38c7b8003fcf58c536c266bb990ad43a7/app/build.gradle.kts#L66).
+ 
+@@ -90,13 +88,13 @@
+ 
+ ```xml
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+-    <application android:name=".MyApp">
++    <application android:name=".MyApplication">
+     <!-- App manifest contents -->
+     </application>
+ </manifest>
+ ```
+ 
+-Learn more about [setting up your integration](https://docs.stripe.com/terminal/payments/setup-integration.md?terminal-sdk-platform=android) or see the Apps on Devices sample app GitHub repository for an example of [configuring the Application subclass](https://github.com/stripe-samples/terminal-apps-on-devices/blob/718c2de38c7b8003fcf58c536c266bb990ad43a7/app/src/main/java/com/stripe/aod/sampleapp/MyApp.kt#L10).
++See the Apps on Devices sample app for an example of [configuring the Application subclass](https://github.com/stripe-samples/terminal-apps-on-devices/blob/718c2de38c7b8003fcf58c536c266bb990ad43a7/app/src/main/java/com/stripe/aod/sampleapp/MyApp.kt#L10).
+ 
+ #### React Native
+ 
+@@ -130,25 +128,29 @@
+ </manifest>
+ ```
+ 
+-Learn more about [setting up your integration](https://docs.stripe.com/terminal/payments/setup-integration.md?terminal-sdk-platform=react-native) or see the sample app on React Native GitHub repository for an example of [configuring the Application subclass](https://github.com/stripe/stripe-terminal-react-native/blob/main/dev-app/android/app/src/main/java/com/dev/app/stripeterminalreactnative/MainApplication.java#L58).
++See the React Native SDK sample app for an example of [configuring the Application subclass](https://github.com/stripe/stripe-terminal-react-native/blob/main/dev-app/android/app/src/main/java/com/dev/app/stripeterminalreactnative/MainApplication.kt#L27).
+ 
+ ### Serverless initialization
+ 
+-For Apps on Devices, you can use `AppsOnDevicesConnectionTokenProvider` instead of a back-end token provider. This enables initialization without a back-end server providing connection tokens.
+-
+-```tsx
+-import {
+-  StripeTerminalProvider,
+-  AppsOnDevicesConnectionTokenProvider,
+-} from '@stripe/stripe-terminal-react-native';
+-
+-function Root() {
+-  return (
+-    <StripeTerminalProvider tokenProvider={AppsOnDevicesConnectionTokenProvider}>
+-      <App />
+-    </StripeTerminalProvider>
+-  );
+-}
++Serverless initialization removes the need to set up a dedicated endpoint on your back end that provides Terminal connection tokens. Instead, the SDK requests connection tokens through the Stripe Reader app. Stripe creates the connection token for the Stripe account and location where you registered the reader. This doesn’t otherwise change the back-end requirements for your integration.
++
++If you use Connect, register the reader to the account that owns the charge:
++
++- For [direct charges](https://docs.stripe.com/terminal/features/connect.md#direct-connected-account), register the reader to the connected account. The connection token and `PaymentIntent` belong to that connected account.
++- For [destination charges](https://docs.stripe.com/terminal/features/connect.md#destination-locations), register the reader to the platform account. The connection token and `PaymentIntent` belong to the platform account.
++
++Serverless initialization isn’t currently available for self-service adoption.
++
++### Register your interest in serverless initialization
++
++Enter your email to register your interest in serverless initialization for Apps on Devices. Registration doesn't provide access or imply a launch timeline. Stripe might contact you if an appropriate testing opportunity becomes available.
++
++```bash
++curl https://docs.stripe.com/preview/register \
++  -X POST \
++  -H "Content-Type: application/json" \
++  -H "Referer: https://docs.stripe.com/terminal/features/apps-on-devices/build" \
++  -d '{"email": "EMAIL", "preview": "terminal_aod_serverless_interest"}'
+ ```
+ 
+ ## Build the app [Client-side]
+@@ -163,11 +165,15 @@
+ 
+ You must register a new Stripe device to your account as a new [Reader object](https://docs.stripe.com/api/terminal/readers/object.md). Use the pairing code provided in the device’s admin settings to [create the Reader object](https://docs.stripe.com/api/terminal/readers/create.md). Your app uses the Stripe Terminal Android SDK to discover and connect to your device:
+ 
+-See an example of how to [discover and connect to a reader using easyConnect](https://github.com/stripe-samples/terminal-apps-on-devices/blob/05de97f52683130339a5973cf875cb834398f381/app/src/main/java/com/stripe/aod/sampleapp/model/MainViewModel.kt#L42-L88) in the Apps on Devices sample integration repository on [GitHub](https://github.com/stripe-samples/terminal-apps-on-devices).
++- [discoverReaders (Android)](https://stripe.dev/stripe-terminal-android/core/com.stripe.stripeterminal/-terminal/discover-readers.html)
++- [AppsOnDevicesDiscoveryConfiguration (Android)](https://stripe.dev/stripe-terminal-android/external/com.stripe.stripeterminal.external.models/-discovery-configuration/-apps-on-devices-discovery-configuration/index.html)
++- [connectReader (Android)](https://stripe.dev/stripe-terminal-android/core/com.stripe.stripeterminal/-terminal/connect-reader.html)
+ 
+ 1. Your app runs on your registered device.
+-2. Your app discovers the reader by calling [discoverReaders](https://stripe.dev/stripe-terminal-android/core/com.stripe.stripeterminal/-terminal/discover-readers.html) with [AppsOnDevicesDiscoveryConfiguration](https://stripe.dev/stripe-terminal-android/external/com.stripe.stripeterminal.external.models/-discovery-configuration/-apps-on-devices-discovery-configuration/index.html).
+-3. Your app connects to the reader by using [connectReader](https://stripe.dev/stripe-terminal-android/core/com.stripe.stripeterminal/-terminal/connect-reader.html).
++2. Your app discovers the reader by calling `discoverReaders` with `AppsOnDevicesDiscoveryConfiguration`.
++3. Your app connects to the reader by using `connectReader`.
++
++See an example of how to [discover and connect to a reader using easyConnect](https://github.com/stripe-samples/terminal-apps-on-devices/blob/05de97f52683130339a5973cf875cb834398f381/app/src/main/java/com/stripe/aod/sampleapp/model/MainViewModel.kt#L42-L88) in the sample app.
+ 
+ The following example shows how to discover and connect to a Stripe reader using handoff mode in an Android app:
+ 
+@@ -203,7 +209,7 @@
+     Terminal.getInstance().connectReader(
+         reader,
+         AppsOnDevicesConnectionConfiguration(
+-            object : AppsOnDevicesReaderListener {
++            object : AppsOnDevicesListener {
+                 override fun onDisconnect(reason: DisconnectReason) {
+                     // Optionally get notified about reader disconnects (for example, reader was rebooted)
+                 }
+@@ -232,9 +238,13 @@
+ 
+ You must register a new Stripe device to your account as a new [Reader object](https://docs.stripe.com/api/terminal/readers/object.md). Use the pairing code provided in the device’s admin settings to [create the Reader object](https://docs.stripe.com/api/terminal/readers/create.md). Your app uses the Stripe Terminal React Native SDK to discover and connect to your device:
+ 
++- [discoverReaders (React Native)](https://stripe.dev/stripe-terminal-react-native/api-reference/interfaces/WithStripeTerminalProps.html#discoverreaders)
++- [DiscoveryMethod (React Native)](https://stripe.dev/stripe-terminal-react-native/api-reference/modules/Reader.Android.html#DiscoveryMethod)
++- [connectReader (React Native)](https://stripe.dev/stripe-terminal-react-native/api-reference/interfaces/WithStripeTerminalProps.html#connectreader)
++
+ 1. Your app runs on your registered device.
+-2. Your app discovers the reader by calling [discoverReaders](https://stripe.dev/stripe-terminal-react-native/api-reference/interfaces/WithStripeTerminalProps.html#discoverreaders) with `appsOnDevices` [discovery method](https://stripe.dev/stripe-terminal-react-native/api-reference/modules/Reader.Android.html#DiscoveryMethod).
+-3. Your app connects to the reader by using [connectReader](https://stripe.dev/stripe-terminal-react-native/api-reference/interfaces/WithStripeTerminalProps.html#connectreader).
++2. Your app discovers the reader by calling `discoverReaders` with the `appsOnDevices` discovery method.
++3. Your app connects to the reader by using `connectReader`.
+ 
+ The following example shows how to discover and connect to a Stripe reader using Apps on Devices mode in a React Native app:
+ 
+@@ -286,9 +296,9 @@
+ 
+ #### Collect payments while offline
+ 
+-Apps on Devices supports [offline payment collection](https://docs.stripe.com/terminal/features/operate-offline/collect-card-payments.md?terminal-sdk-platform=android&reader-type=internet).
+-
+-## Customize app transitions [Client-side]
++Apps on Devices supports offline payment collection. If you need to collect payments while offline, see [Collect card payments while offline](https://docs.stripe.com/terminal/features/operate-offline/collect-card-payments.md?terminal-sdk-platform=android&reader-type=internet).
++
++## Optional: Customize app transitions [Client-side]
+ 
+ When a payment operation starts, the Stripe Reader app comes to the foreground and your app transitions to the background. Unless specified, the transition uses the Android system default animation, which slides from the right.
+ 
+@@ -307,7 +317,7 @@
+ ```kotlin
+ private fun connectReader(reader: Reader) {
+     val config = AppsOnDevicesConnectionConfiguration(
+-        appsOnDevicesListener = object : AppsOnDevicesReaderListener {
++        appsOnDevicesListener = object : AppsOnDevicesListener {
+             override fun onDisconnect(reason: DisconnectReason) {}
+             override fun onReportReaderEvent(event: ReaderEvent) {}
+         },
+@@ -340,7 +350,7 @@
+ 
+ ```kotlin
+ val config = AppsOnDevicesConnectionConfiguration(
+-    appsOnDevicesListener = object : AppsOnDevicesReaderListener {
++    appsOnDevicesListener = object : AppsOnDevicesListener {
+         override fun onDisconnect(reason: DisconnectReason) {}
+         override fun onReportReaderEvent(event: ReaderEvent) {}
+     },
+@@ -469,7 +479,7 @@
+ )
+ ```
+ 
+-## Device management [Client-side]
++## Optional: Device management [Client-side]
+ 
+ Your app can deep-link directly to specific device settings screens, allowing users to access the exact configuration they need without navigating the full admin menu. For example, add a “WiFi settings” button that opens network configuration, or let staff adjust screen brightness without needing to navigate through the top-level settings menu.
+ 
+@@ -527,11 +537,11 @@
+ 
+ > Only bypass the admin PIN for non-sensitive screens. All settings, network, advanced, and registration code screens always require the PIN regardless of this flag.
+ 
+-## Instrument the app [Client-side]
++## Optional: Instrument the app [Client-side]
+ 
+ Stripe doesn’t provide an application-level instrumentation solution. To keep track of crashes and other logs from your application, you can use a third-party library such as Sentry or Crashlytics.
+ 
+-## Set the device locale [Client-side]
++## Optional: Set the device locale [Client-side]
+ 
+ The device user’s language selection (not country) informs the value returned by [Locale.getDefault()](https://developer.android.com/reference/java/util/Locale#getDefault\(\)). You can change the device language in the admin settings.
+ 
+@@ -577,7 +587,7 @@
+ - [Monitor the Battery Level and Charging State](https://developer.android.com/training/monitoring-device-state/battery-monitoring)
+ - [Monitor connectivity status and connection metering](https://developer.android.com/training/monitoring-device-state/connectivity-status-type)
+ 
+-## Working with device accessories [Client-side]
++## Optional: Working with device accessories [Client-side]
+ 
+ When the Stripe reader connects or disconnects from a dock, the Android operation system triggers a [configuration change](https://developer.android.com/guide/topics/resources/runtime-changes).
+ 
+@@ -647,16 +657,16 @@
+ $ adb uninstall com.example.myapp
+ ```
+ 
+-Google’s [Android Debug Bridge documentation](https://developer.android.com/studio/command-line/adb) provides a comprehensive guide to using `adb`.
++For more about `adb`, see Google’s [Android Debug Bridge documentation](https://developer.android.com/studio/command-line/adb).
+ 
+ #### Dashboard
+ 
+ Follow these steps to test your app in the Dashboard:
+ 
+-1. In a sandbox, open the [Terminal readers](https://dashboard.stripe.com/test/terminal/readers) page.
+-2. If you haven’t already, click **Register reader** to [register](https://docs.stripe.com/terminal/payments/connect-reader.md?terminal-sdk-platform=android&reader-type=internet#register-reader) the DevKit device to your account.
+-3. Click **Terminal** > **Software**.
+-4. On the [Software](https://dashboard.stripe.com/terminal/software) tab, choose the app that you want to deploy. You can also create a new app to deploy.
++1. In the Dashboard account picker, select the general sandbox you’re using for testing. Then, go to **Terminal** > **Readers**.
++2. If you haven’t registered the DevKit device in that sandbox, click **Register reader**.
++3. Keep the same sandbox selected, then go to **Terminal** > **Software**.
++4. Select the application you want to deploy, or create a new application.
+ 5. On the app details page, click **Deploy version**.
+ 6. Choose the latest version of your app, then click **Next**.
+ 7. Choose the [deploy group](https://docs.stripe.com/terminal/features/apps-on-devices/deploy-in-dashboard.md) for your DevKit device, then click **Next**.
+@@ -666,6 +676,8 @@
+ 
+ ### Troubleshooting
+ 
++For more help, see [Troubleshooting](https://docs.stripe.com/terminal/features/apps-on-devices/troubleshooting.md).
++
+ If you previously installed your app by sideloading and attempt to deploy it again, you might receive the following error: `Failed to apply updates. Code: A9-com.example.posapp`.
+ 
+ You must manually uninstall the sideloaded app by running the following command:
+@@ -683,4 +695,7 @@
+ ## Next steps
+ 
+ - [Prepare for app review](https://docs.stripe.com/terminal/features/apps-on-devices/app-review.md)
+-- [Submit your app](https://docs.stripe.com/terminal/features/apps-on-devices/submit.md)+
++## See also
++
++- [Troubleshooting](https://docs.stripe.com/terminal/features/apps-on-devices/troubleshooting.md)

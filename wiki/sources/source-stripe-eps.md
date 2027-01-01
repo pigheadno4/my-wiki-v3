@@ -2,14 +2,30 @@
 title: "Stripe: EPS Payments"
 type: source
 date_ingested: 2026-05-03
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/eps"
 raw_files:
+  - "stripe-payments-eps-2026-12-29.md"
   - "stripe-payments-eps-2026-11-07.md"
   - "stripe-eps-2025.md"
 tags: [stripe, eps, austria, eur, bank-redirect, authenticated]
 ---
+
+## December 29, 2026 · EPS payments
+
+Businesses can submit full or partial EPS refunds within 365 days of the original payment. Stripe documents EPS subscriptions only with `send_invoice` collection, while EPS payments remain single-use.
+
+- Enable EPS in payment method settings for Stripe front-end products or configure it explicitly for manual lists. Activation is immediate subject to review. Austrian customers authorize EUR payments of at least 1.00 EUR through their bank within one hour. The result is immediate, return to the business is optional and settlement follows the standard payout schedule.
+- Submit refunds through the Dashboard or Refunds API. Submission is irreversible and total refunds cannot exceed the payment. Separate bank credits typically arrive in 1–3 days with no guaranteed maximum. Verify signatures on `refund.updated` or `refund.failed` events and check `Refund.status`. On `failed`, Stripe returns the amount to your Stripe balance and you must refund another way.
+
+On 2026-11-07 the refund window was 180 days and the `send_invoice` footnote had no clear product marker. On 2026-12-29 the window is 365 days, the footnote explicitly applies to Subscriptions and Stripe adds webhook signature verification guidance with optional IP allowlisting. Both captures exclude recurring and off-session payments. December labels the unsupported off-session entry private preview. (2026-11-07 lines 42, 57–78, 96–112 and 2026-12-29 lines 41, 56–82, 100–118.)
+
+Evidence — [[raw/stripe-payments-eps-2026-12-29|EPS payments, December 29]] · 2026-12-29 lines 9–41, 56–88, 90–118 and 119–155
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -40,6 +56,8 @@ The November matrix marks full-page Checkout, Payment Links, embedded form, Paym
 For this non-card payment, use `statement_descriptor` rather than the card-only `statement_descriptor_suffix`; an unset payment descriptor falls back to the account-level descriptor. For Connect destination charges, Stripe says the platform descriptor applies by default, or the connected-account descriptor when `on_behalf_of` is set. What appears on the bank statement varies by bank. [November raw lines 139-143]
 
 ## Raw Sources
+
+- [[raw/stripe-payments-eps-2026-12-29|December 29, 2026 · EPS payments]]
 
 - [[raw/stripe-payments-eps-2026-11-07|2026-11-07 full EPS overview]] — 149 lines; expanded eligibility, capabilities, refund lifecycle and customer experience
 - [[raw/stripe-eps-2025|2026-05-03 EPS overview]] — 156 lines; earlier properties, diagrams and invite-only Invoicing footnote

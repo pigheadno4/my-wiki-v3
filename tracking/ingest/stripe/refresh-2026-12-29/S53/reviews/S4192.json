@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4192",
+    "stage": "source",
+    "raw_sha256": "192b396a89c93b0a18310443b71c318ab398df5c2518e366e4726cb8685d0c9b",
+    "result_sha256": "0cd1e4d54728f774d416c498536ae680e1aa05b768e6db3cc0aabde39a9ae226",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4192",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-upi.md",
+    "canonical_url": "https://docs.stripe.com/payments/upi",
+    "raw_path": "raw/stripe-payments-upi-2026-12-29.md",
+    "raw_sha256": "192b396a89c93b0a18310443b71c318ab398df5c2518e366e4726cb8685d0c9b",
+    "concept": "stripe-real-time-payments",
+    "source_baseline": "cc272db918ed99d49e01391f112f6f9ee843e1dab79359731f7c8c24b012a321",
+    "concept_baseline": "08ee303e4ec5156ead342541c53575fec4fa67e07fb31d8e939328140d903c59"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4192",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: UPI Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/upi\"\nraw_files:\n  - \"stripe-payments-upi-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-03-25-adds-support-for-the-upi-payment-method-2026-11-07.md\"\n  - \"stripe-payments-upi-2026-11-07.md\"\n  - \"stripe-upi-2025.md\"\ntags: [stripe, real-time-payments, upi, india, inr, qr-code, recurring, e-mandate, connect, disputes]\n---\n\n## December 29, 2026 · UPI payments\n\nStripe’s December 29, 2026 UPI guide lets businesses assess eligibility, accept INR payments from customers in India and respond to full disputes. Stripe immediately withholds the disputed amount when the customer opens a dispute through their bank, and the business has 7 calendar days from creation to submit all evidence once.\n\n- Check the business location and merchant category code first. Prohibited codes rule out UPI. Restricted codes require additional information at account creation and may qualify. Payments range from INR 1 to INR 100,000. Manual capture is unsupported. Customers have 5 minutes to authorize on desktop or mobile. Expiry triggers `payment_intent.payment_failed`.\n- Off-session payments are in private preview. Recurring charges require an app-authorized mandate and are limited to INR 15,000 per automatic charge within its terms. Stripe or its payment partner sends a pre-debit notice and waits at least 24 hours before attempting a subsequent charge. Detaching the PaymentMethod leaves the mandate intact. Stop initiating charges if you want to stop using it. Only the buyer can cancel in the app, after which Stripe sends `mandate.updated` with status `inactive`.\n\nNovember 7, 2026 described an accepted bank or payment service provider return request as uncontestable, with immediate removal of funds (lines 118–120). December 29, 2026 documents full disputes only, filing within 90 calendar days of purchase, withholding at opening, one evidence submission within 7 calendar days of creation and a final bank decision within 30 calendar days of creation. Stripe restores the amount if the business wins and makes the debit permanent if the customer wins (lines 286–289, 309–314, 328–343). Both guides allow full and partial refunds within 60 days of the original payment, taking up to 7 business days. December explicitly rules out cancellation (November lines 45–47, 114–116, December lines 280–284, 292–303).\n\nEvidence — [[raw/stripe-payments-upi-2026-12-29|UPI payments, December 29]] · December 29, 2026 lines 13–20, 24–31 and 33–241 for eligibility and MCCs, 243–278 for markets and limits, 280–343 for refunds and disputes, 345–380 for mandates and preview scope, 392–418 for authorization and descriptors, 420–424 for enablement.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe May 6 and November 7, 2026 direct UPI method guides describe NPCI's real-time transfer system for India customers in INR. Customers approve through a participating banking or wallet app. On desktop they scan a QR code in the UPI app, and on mobile they are redirected to that app. Recurring UPI AutoPay payments require customer authorization of an e-mandate in the app, enabling later automatic charges within its terms. See [[source-stripe-upi-autopay]] for the separate recurring flow. The overviews describe standard payout timing. See May lines 8–42 and November lines 9–43.\n\n## Business locations, product scope and limits\n\nBoth captures list the same 35 Stripe account countries, separately from the India customer location. They list AT, AU, BE, BG, CA, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SG, SI, SK and US. The range is INR 1–100,000 per payment, with a recurring maximum of INR 15,000. Connect is supported, and manual capture is unsupported. See May lines 40–94 and 121–123 and November lines 41–95 and 122–124.\n\nThe guides describe Dashboard enablement for Stripe front ends, list Invoicing, Payment Links and Subscriptions and link a separate manual integration. They do not specify the Billing collection mode. The November cross-method matrix identifies `upi` and lists PaymentIntents, SetupIntents and `setup_future_usage` as supported. Its non-card/non-bank-debit footnote limits supported future usage to `off_session`. It marks Mobile Payment Element unsupported, separately from the mobile browser/app redirect in the direct UPI guide. The November acceptance capture is a variant index. See May lines 96–111, November lines 97–112, [[source-stripe-payment-method-support]] and [[source-stripe-upi-accept-payment]].\n\nThe May real-time payments hub invites UPI beta participation. The separate [March 25 Dahlia changelog](https://docs.stripe.com/changelog/dahlia/2026-03-25/adds-support-for-the-upi-payment-method) adds a versioned UPI API contract and its Impact text mentions Indian customers outside India. The dated direct overview and support matrix separately list India customer location. These records leave general availability and eligibility for a particular account unresolved. UPI as a funding source through Link has a separate eligibility and limit scope. See [[source-stripe-real-time-payments]] and [[source-stripe-link-payment-methods]].\n\n- [[source-stripe-india-recurring-payments#November 2026 Stripe India recurring payments]] — Dated India recurring payment and mandate workflows.\n\n### March 2026 Dahlia UPI payment method API support\n\nThe March 25, 2026 Dahlia changelog announces UPI for one-time and recurring payments. Its Impact section names customers in India and Indian customers outside India. The separately dated direct guides above list India as the customer location. The changelog leaves precise eligibility, account enablement, and presentment currency unspecified.\n\nThe REST table lists `upi` under Checkout Session Create and returned Checkout Session `payment_method_options`. For PaymentIntent and SetupIntent it lists `upi` within `payment_method_data` and `payment_method_options` on Create, Update, and Confirm, and within `payment_method_options` on the returned objects. It adds `upi_handle_redirect_or_display_qr_code` to both objects’ `next_action`. The table also lists UPI fields for PaymentMethod, PaymentMethodConfiguration, Mandate, Charge, ConfirmationToken, PaymentRecord, PaymentAttemptRecord, and SetupAttempt.\n\nThe separate REST enum row names `upi` for Checkout Session Create `payment_method_types`, among other surfaces. Its PaymentLink Create, Update, and object labels all point to the same PaymentLink Create `payment_method_types` fragment. That shared locator leaves the exact Update and object enum contracts unverified here. Some PaymentIntent and SetupIntent labels likewise point to Checkout exclusion fields or ConfirmationToken anchors, leaving their exact enum scope unresolved. The language binding tables have narrower coverage in places. For example, the Go parameter row omits Intent Update, and the .NET parameter row lists Intent Create and object fields without the separate Confirm and Update bindings listed in REST. The direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. See [[source-stripe-upi-accept-payment#May integration paths|May UPI integration paths]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Refunds and disputes\n\nFull and partial refunds are available up to 60 days after the original payment. Refunds are asynchronous and can take up to seven business days. Stripe sends `refund.updated` or `refund.failed` for the final state. The Refund object transitions to `succeeded` or `failed`. If it fails, Stripe returns the amount to the merchant's Stripe balance, and the merchant arranges an alternative refund. See May lines 44–50 and 113–115 and November lines 45–51 and 114–116.\n\nThe customer can dispute a charge through their bank or payment service provider. If the bank or provider accepts, the dispute cannot be contested and Stripe immediately removes funds from the merchant's Stripe account. See May lines 117–119 and November lines 118–120.\n\n## Related Pages\n\n- [[stripe-real-time-payments#UPI Details|UPI in Stripe Real-Time Payments]]\n- [[source-stripe-upi-accept-payment]] — UPI acceptance variants\n- [[source-stripe-upi-set-up-future-payments]] — Setup and saving paths\n- [[source-stripe-upi-autopay]] — UPI AutoPay e-mandates and payment flows\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-upi-2026-12-29|December 29, 2026 · UPI payments]]\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-adds-support-for-the-upi-payment-method-2026-11-07|March 2026 Dahlia UPI payment method changelog]]\n- [[raw/stripe-payments-upi-2026-11-07|November 7, 2026 UPI payments]] — Full direct method overview\n- [[raw/stripe-upi-2025|May 6, 2026 UPI payments]] — Earlier full direct method overview\n",
+    "quotes": [
+      {
+        "text": "Off-session and recurring payments confirm asynchronously.",
+        "location": "L20"
+      },
+      {
+        "text": "You can submit evidence only once for a UPI dispute.",
+        "location": "L343"
+      },
+      {
+        "text": "detaching the PaymentMethod doesn’t cancel or revoke the mandate.",
+        "location": "L359"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4192-route",
+          "target_path": "wiki/concepts/stripe-real-time-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-upi#December 29, 2026 · UPI payments|UPI payments]] — December 29, 2026 Stripe UPI guide for India customer payments in INR, business eligibility, AutoPay mandates and dispute responses",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-upi-2026-12-29.md",
+    "raw_sha256": "192b396a89c93b0a18310443b71c318ab398df5c2518e366e4726cb8685d0c9b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4192",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and standalone answers. The December chapter accurately distinguishes business eligibility from customer location, preserves payment and mandate limits, qualifies off-session availability, and explains the revised dispute process and refund restrictions. The three quotes match current lines 20, 343 and 359. The reciprocal caption and destination are accurate. Historical material is clearly separated. No material issues or local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4192-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:24:43+00:00",
+    "job": "S4192",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b03a09e175c321c09f9ff916c4308e0a24868c93132e2b82124827af8bf08d4e",
+    "deadline": 165,
+    "bytes": 68607,
+    "thread_sha256": "585642e5523cd408dbde0102aa0b6429607193eb8985e51c431c3492df2eea07",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24884,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 202,
+      "reasoning_output_tokens": 46
+    },
+    "end": "2026-12-29T13:25:02+00:00",
+    "elapsed": 19.390070082852617,
+    "answer": "7b119f365af317725cb58c159ef55944d22ee6b69243a35c93df7104e079a189"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:24:43+00:00",
+    "job": "S4192",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b03a09e175c321c09f9ff916c4308e0a24868c93132e2b82124827af8bf08d4e",
+    "deadline": 165,
+    "bytes": 68607,
+    "thread_sha256": "585642e5523cd408dbde0102aa0b6429607193eb8985e51c431c3492df2eea07",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24884,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 202,
+      "reasoning_output_tokens": 46
+    },
+    "end": "2026-12-29T13:25:02+00:00",
+    "elapsed": 19.390070082852617,
+    "answer": "7b119f365af317725cb58c159ef55944d22ee6b69243a35c93df7104e079a189"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 20,
+        "text": "Off-session and recurring payments confirm asynchronously."
+      },
+      {
+        "line": 343,
+        "text": "You can submit evidence only once for a UPI dispute."
+      },
+      {
+        "line": 359,
+        "text": "detaching the PaymentMethod doesn’t cancel or revoke the mandate."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 UPI guide lets businesses assess eligibility, accept INR payments from customers in India and respond to full disputes. Stripe immediately withholds the disputed amount when the customer opens a dispute through their bank, and the business has 7 calendar days from creation to submit all evidence once.",
+    "details": "- Check the business location and merchant category code first. Prohibited codes rule out UPI. Restricted codes require additional information at account creation and may qualify. Payments range from INR 1 to INR 100,000. Manual capture is unsupported. Customers have 5 minutes to authorize on desktop or mobile. Expiry triggers `payment_intent.payment_failed`.\n- Off-session payments are in private preview. Recurring charges require an app-authorized mandate and are limited to INR 15,000 per automatic charge within its terms. Stripe or its payment partner sends a pre-debit notice and waits at least 24 hours before attempting a subsequent charge. Detaching the PaymentMethod leaves the mandate intact. Stop initiating charges if you want to stop using it. Only the buyer can cancel in the app, after which Stripe sends `mandate.updated` with status `inactive`.",
+    "change": "November 7, 2026 described an accepted bank or payment service provider return request as uncontestable, with immediate removal of funds (lines 118–120). December 29, 2026 documents full disputes only, filing within 90 calendar days of purchase, withholding at opening, one evidence submission within 7 calendar days of creation and a final bank decision within 30 calendar days of creation. Stripe restores the amount if the business wins and makes the debit permanent if the customer wins (lines 286–289, 309–314, 328–343). Both guides allow full and partial refunds within 60 days of the original payment, taking up to 7 business days. December explicitly rules out cancellation (November lines 45–47, 114–116, December lines 280–284, 292–303).",
+    "locator": "December 29, 2026 lines 13–20, 24–31 and 33–241 for eligibility and MCCs, 243–278 for markets and limits, 280–343 for refunds and disputes, 345–380 for mandates and preview scope, 392–418 for authorization and descriptors, 420–424 for enablement.",
+    "caption": "December 29, 2026 Stripe UPI guide for India customer payments in INR, business eligibility, AutoPay mandates and dispute responses",
+    "definition": "",
+    "answers": [
+      "To accept UPI from customers in India, check Stripe’s 35 listed business locations and the merchant category table. Prohibited codes are ineligible and restricted codes require extra information at account creation. Enable UPI in Dashboard payment method settings for Stripe front ends or follow the manual integration guide. The December 29, 2026 guide lists INR 1–100,000 per payment and excludes manual capture (lines 24–31, 33–278, 420–424). Customers scan a desktop QR code or switch apps on mobile and have 5 minutes to approve by PIN. Expiry triggers `payment_intent.payment_failed` (lines 392–408). One-time and customer-present saved-method payments confirm immediately. Off-session payments are in private preview and, like recurring payments, confirm asynchronously. AutoPay requires buyer authorization in the app, caps each automatic charge at INR 15,000 within mandate terms and requires Stripe or its partner to send notice and wait at least 24 hours before attempting a subsequent charge. Detaching the PaymentMethod does not revoke the mandate. The buyer can cancel it in the app (lines 13–20, 345–363, 375–380).",
+      "On November 7, 2026, Stripe said that once a bank or payment service provider accepted a UPI return request, the business could not contest it and Stripe immediately removed funds (lines 118–120). On December 29, 2026, Stripe describes full disputes only. Customers have 90 calendar days from purchase to file through their bank. Stripe withholds funds at opening. The business can accept the loss or submit evidence once within 7 calendar days of dispute creation, without later additions. The bank decides within 30 calendar days of creation. Stripe returns funds if the business wins and makes the debit permanent if the customer wins (lines 286–289, 309–343). December also specifies asynchronous off-session and recurring confirmation, private preview for off-session payments and a wait of at least 24 hours after pre-debit notice before a subsequent AutoPay attempt (November lines 13, 25–27, December lines 20, 355, 375–380). Both captures retain India customer location, INR 1–100,000 payments, the INR 15,000 recurring limit, app authorization and no manual capture. December specifies the recurring limit per automatic charge (November lines 9–23, 53–55, 122–124, December lines 9–13, 255–262, 274–278)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:23:42+00:00",
+    "job": "S4192",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "51aa718e8115ae16c5e3012badea069bcc105571efc29623bc2837cf07d2ea92",
+    "deadline": 165,
+    "bytes": 60854,
+    "thread_sha256": "9f4bb34787d6c66ad37e3454678a2e7a8e65c937e2210de256c36edb3e0a1b35",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22952,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1110,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:24:18+00:00",
+    "elapsed": 35.51703783287667,
+    "answer": "6ce8911aa2fa6a7e1bcb469fd46be5bcc4de0f93d23924f4ff77543abe95c9ee"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:23:42+00:00",
+    "job": "S4192",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "51aa718e8115ae16c5e3012badea069bcc105571efc29623bc2837cf07d2ea92",
+    "deadline": 165,
+    "bytes": 60854,
+    "thread_sha256": "9f4bb34787d6c66ad37e3454678a2e7a8e65c937e2210de256c36edb3e0a1b35",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22952,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1110,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:24:18+00:00",
+    "elapsed": 35.51703783287667,
+    "answer": "6ce8911aa2fa6a7e1bcb469fd46be5bcc4de0f93d23924f4ff77543abe95c9ee"
+  },
+  "source/approved.json": {
+    "job": "S4192",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4192",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: UPI Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/upi\"\nraw_files:\n  - \"stripe-payments-upi-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-03-25-adds-support-for-the-upi-payment-method-2026-11-07.md\"\n  - \"stripe-payments-upi-2026-11-07.md\"\n  - \"stripe-upi-2025.md\"\ntags: [stripe, real-time-payments, upi, india, inr, qr-code, recurring, e-mandate, connect, disputes]\n---\n\n## December 29, 2026 · UPI payments\n\nStripe’s December 29, 2026 UPI guide lets businesses assess eligibility, accept INR payments from customers in India and respond to full disputes. Stripe immediately withholds the disputed amount when the customer opens a dispute through their bank, and the business has 7 calendar days from creation to submit all evidence once.\n\n- Check the business location and merchant category code first. Prohibited codes rule out UPI. Restricted codes require additional information at account creation and may qualify. Payments range from INR 1 to INR 100,000. Manual capture is unsupported. Customers have 5 minutes to authorize on desktop or mobile. Expiry triggers `payment_intent.payment_failed`.\n- Off-session payments are in private preview. Recurring charges require an app-authorized mandate and are limited to INR 15,000 per automatic charge within its terms. Stripe or its payment partner sends a pre-debit notice and waits at least 24 hours before attempting a subsequent charge. Detaching the PaymentMethod leaves the mandate intact. Stop initiating charges if you want to stop using it. Only the buyer can cancel in the app, after which Stripe sends `mandate.updated` with status `inactive`.\n\nNovember 7, 2026 described an accepted bank or payment service provider return request as uncontestable, with immediate removal of funds (lines 118–120). December 29, 2026 documents full disputes only, filing within 90 calendar days of purchase, withholding at opening, one evidence submission within 7 calendar days of creation and a final bank decision within 30 calendar days of creation. Stripe restores the amount if the business wins and makes the debit permanent if the customer wins (lines 286–289, 309–314, 328–343). Both guides allow full and partial refunds within 60 days of the original payment, taking up to 7 business days. December explicitly rules out cancellation (November lines 45–47, 114–116, December lines 280–284, 292–303).\n\nEvidence — [[raw/stripe-payments-upi-2026-12-29|UPI payments, December 29]] · December 29, 2026 lines 13–20, 24–31 and 33–241 for eligibility and MCCs, 243–278 for markets and limits, 280–343 for refunds and disputes, 345–380 for mandates and preview scope, 392–418 for authorization and descriptors, 420–424 for enablement.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe May 6 and November 7, 2026 direct UPI method guides describe NPCI's real-time transfer system for India customers in INR. Customers approve through a participating banking or wallet app. On desktop they scan a QR code in the UPI app, and on mobile they are redirected to that app. Recurring UPI AutoPay payments require customer authorization of an e-mandate in the app, enabling later automatic charges within its terms. See [[source-stripe-upi-autopay]] for the separate recurring flow. The overviews describe standard payout timing. See May lines 8–42 and November lines 9–43.\n\n## Business locations, product scope and limits\n\nBoth captures list the same 35 Stripe account countries, separately from the India customer location. They list AT, AU, BE, BG, CA, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SG, SI, SK and US. The range is INR 1–100,000 per payment, with a recurring maximum of INR 15,000. Connect is supported, and manual capture is unsupported. See May lines 40–94 and 121–123 and November lines 41–95 and 122–124.\n\nThe guides describe Dashboard enablement for Stripe front ends, list Invoicing, Payment Links and Subscriptions and link a separate manual integration. They do not specify the Billing collection mode. The November cross-method matrix identifies `upi` and lists PaymentIntents, SetupIntents and `setup_future_usage` as supported. Its non-card/non-bank-debit footnote limits supported future usage to `off_session`. It marks Mobile Payment Element unsupported, separately from the mobile browser/app redirect in the direct UPI guide. The November acceptance capture is a variant index. See May lines 96–111, November lines 97–112, [[source-stripe-payment-method-support]] and [[source-stripe-upi-accept-payment]].\n\nThe May real-time payments hub invites UPI beta participation. The separate [March 25 Dahlia changelog](https://docs.stripe.com/changelog/dahlia/2026-03-25/adds-support-for-the-upi-payment-method) adds a versioned UPI API contract and its Impact text mentions Indian customers outside India. The dated direct overview and support matrix separately list India customer location. These records leave general availability and eligibility for a particular account unresolved. UPI as a funding source through Link has a separate eligibility and limit scope. See [[source-stripe-real-time-payments]] and [[source-stripe-link-payment-methods]].\n\n- [[source-stripe-india-recurring-payments#November 2026 Stripe India recurring payments]] — Dated India recurring payment and mandate workflows.\n\n### March 2026 Dahlia UPI payment method API support\n\nThe March 25, 2026 Dahlia changelog announces UPI for one-time and recurring payments. Its Impact section names customers in India and Indian customers outside India. The separately dated direct guides above list India as the customer location. The changelog leaves precise eligibility, account enablement, and presentment currency unspecified.\n\nThe REST table lists `upi` under Checkout Session Create and returned Checkout Session `payment_method_options`. For PaymentIntent and SetupIntent it lists `upi` within `payment_method_data` and `payment_method_options` on Create, Update, and Confirm, and within `payment_method_options` on the returned objects. It adds `upi_handle_redirect_or_display_qr_code` to both objects’ `next_action`. The table also lists UPI fields for PaymentMethod, PaymentMethodConfiguration, Mandate, Charge, ConfirmationToken, PaymentRecord, PaymentAttemptRecord, and SetupAttempt.\n\nThe separate REST enum row names `upi` for Checkout Session Create `payment_method_types`, among other surfaces. Its PaymentLink Create, Update, and object labels all point to the same PaymentLink Create `payment_method_types` fragment. That shared locator leaves the exact Update and object enum contracts unverified here. Some PaymentIntent and SetupIntent labels likewise point to Checkout exclusion fields or ConfirmationToken anchors, leaving their exact enum scope unresolved. The language binding tables have narrower coverage in places. For example, the Go parameter row omits Intent Update, and the .NET parameter row lists Intent Create and object fields without the separate Confirm and Update bindings listed in REST. The direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. See [[source-stripe-upi-accept-payment#May integration paths|May UPI integration paths]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Refunds and disputes\n\nFull and partial refunds are available up to 60 days after the original payment. Refunds are asynchronous and can take up to seven business days. Stripe sends `refund.updated` or `refund.failed` for the final state. The Refund object transitions to `succeeded` or `failed`. If it fails, Stripe returns the amount to the merchant's Stripe balance, and the merchant arranges an alternative refund. See May lines 44–50 and 113–115 and November lines 45–51 and 114–116.\n\nThe customer can dispute a charge through their bank or payment service provider. If the bank or provider accepts, the dispute cannot be contested and Stripe immediately removes funds from the merchant's Stripe account. See May lines 117–119 and November lines 118–120.\n\n## Related Pages\n\n- [[stripe-real-time-payments#UPI Details|UPI in Stripe Real-Time Payments]]\n- [[source-stripe-upi-accept-payment]] — UPI acceptance variants\n- [[source-stripe-upi-set-up-future-payments]] — Setup and saving paths\n- [[source-stripe-upi-autopay]] — UPI AutoPay e-mandates and payment flows\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-upi-2026-12-29|December 29, 2026 · UPI payments]]\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-adds-support-for-the-upi-payment-method-2026-11-07|March 2026 Dahlia UPI payment method changelog]]\n- [[raw/stripe-payments-upi-2026-11-07|November 7, 2026 UPI payments]] — Full direct method overview\n- [[raw/stripe-upi-2025|May 6, 2026 UPI payments]] — Earlier full direct method overview\n",
+      "quotes": [
+        {
+          "text": "Off-session and recurring payments confirm asynchronously.",
+          "location": "L20"
+        },
+        {
+          "text": "You can submit evidence only once for a UPI dispute.",
+          "location": "L343"
+        },
+        {
+          "text": "detaching the PaymentMethod doesn’t cancel or revoke the mandate.",
+          "location": "L359"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4192-route",
+            "target_path": "wiki/concepts/stripe-real-time-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-upi#December 29, 2026 · UPI payments|UPI payments]] — December 29, 2026 Stripe UPI guide for India customer payments in INR, business eligibility, AutoPay mandates and dispute responses",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-upi-2026-12-29.md",
+      "raw_sha256": "192b396a89c93b0a18310443b71c318ab398df5c2518e366e4726cb8685d0c9b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 20,
+          "text": "Off-session and recurring payments confirm asynchronously."
+        },
+        {
+          "line": 343,
+          "text": "You can submit evidence only once for a UPI dispute."
+        },
+        {
+          "line": 359,
+          "text": "detaching the PaymentMethod doesn’t cancel or revoke the mandate."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 UPI guide lets businesses assess eligibility, accept INR payments from customers in India and respond to full disputes. Stripe immediately withholds the disputed amount when the customer opens a dispute through their bank, and the business has 7 calendar days from creation to submit all evidence once.",
+      "details": "- Check the business location and merchant category code first. Prohibited codes rule out UPI. Restricted codes require additional information at account creation and may qualify. Payments range from INR 1 to INR 100,000. Manual capture is unsupported. Customers have 5 minutes to authorize on desktop or mobile. Expiry triggers `payment_intent.payment_failed`.\n- Off-session payments are in private preview. Recurring charges require an app-authorized mandate and are limited to INR 15,000 per automatic charge within its terms. Stripe or its payment partner sends a pre-debit notice and waits at least 24 hours before attempting a subsequent charge. Detaching the PaymentMethod leaves the mandate intact. Stop initiating charges if you want to stop using it. Only the buyer can cancel in the app, after which Stripe sends `mandate.updated` with status `inactive`.",
+      "change": "November 7, 2026 described an accepted bank or payment service provider return request as uncontestable, with immediate removal of funds (lines 118–120). December 29, 2026 documents full disputes only, filing within 90 calendar days of purchase, withholding at opening, one evidence submission within 7 calendar days of creation and a final bank decision within 30 calendar days of creation. Stripe restores the amount if the business wins and makes the debit permanent if the customer wins (lines 286–289, 309–314, 328–343). Both guides allow full and partial refunds within 60 days of the original payment, taking up to 7 business days. December explicitly rules out cancellation (November lines 45–47, 114–116, December lines 280–284, 292–303).",
+      "locator": "December 29, 2026 lines 13–20, 24–31 and 33–241 for eligibility and MCCs, 243–278 for markets and limits, 280–343 for refunds and disputes, 345–380 for mandates and preview scope, 392–418 for authorization and descriptors, 420–424 for enablement.",
+      "caption": "December 29, 2026 Stripe UPI guide for India customer payments in INR, business eligibility, AutoPay mandates and dispute responses",
+      "definition": "",
+      "answers": [
+        "To accept UPI from customers in India, check Stripe’s 35 listed business locations and the merchant category table. Prohibited codes are ineligible and restricted codes require extra information at account creation. Enable UPI in Dashboard payment method settings for Stripe front ends or follow the manual integration guide. The December 29, 2026 guide lists INR 1–100,000 per payment and excludes manual capture (lines 24–31, 33–278, 420–424). Customers scan a desktop QR code or switch apps on mobile and have 5 minutes to approve by PIN. Expiry triggers `payment_intent.payment_failed` (lines 392–408). One-time and customer-present saved-method payments confirm immediately. Off-session payments are in private preview and, like recurring payments, confirm asynchronously. AutoPay requires buyer authorization in the app, caps each automatic charge at INR 15,000 within mandate terms and requires Stripe or its partner to send notice and wait at least 24 hours before attempting a subsequent charge. Detaching the PaymentMethod does not revoke the mandate. The buyer can cancel it in the app (lines 13–20, 345–363, 375–380).",
+        "On November 7, 2026, Stripe said that once a bank or payment service provider accepted a UPI return request, the business could not contest it and Stripe immediately removed funds (lines 118–120). On December 29, 2026, Stripe describes full disputes only. Customers have 90 calendar days from purchase to file through their bank. Stripe withholds funds at opening. The business can accept the loss or submit evidence once within 7 calendar days of dispute creation, without later additions. The bank decides within 30 calendar days of creation. Stripe returns funds if the business wins and makes the debit permanent if the customer wins (lines 286–289, 309–343). December also specifies asynchronous off-session and recurring confirmation, private preview for off-session payments and a wait of at least 24 hours after pre-debit notice before a subsequent AutoPay attempt (November lines 13, 25–27, December lines 20, 355, 375–380). Both captures retain India customer location, INR 1–100,000 payments, the INR 15,000 recurring limit, app authorization and no manual capture. December specifies the recurring limit per automatic charge (November lines 9–23, 53–55, 122–124, December lines 9–13, 255–262, 274–278)."
+      ]
+    },
+    "review": {
+      "job_id": "S4192",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and standalone answers. The December chapter accurately distinguishes business eligibility from customer location, preserves payment and mandate limits, qualifies off-session availability, and explains the revised dispute process and refund restrictions. The three quotes match current lines 20, 343 and 359. The reciprocal caption and destination are accurate. Historical material is clearly separated. No material issues or local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4192-route"
+      ]
+    },
+    "review_sha256": "7b119f365af317725cb58c159ef55944d22ee6b69243a35c93df7104e079a189",
+    "worker_sha256": "6ce8911aa2fa6a7e1bcb469fd46be5bcc4de0f93d23924f4ff77543abe95c9ee",
+    "baseline": "cc272db918ed99d49e01391f112f6f9ee843e1dab79359731f7c8c24b012a321"
+  }
+}

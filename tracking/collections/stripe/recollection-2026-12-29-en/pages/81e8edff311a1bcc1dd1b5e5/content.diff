@@ -1,0 +1,84 @@
+--- raw/stripe-payments-payment-intents-three-d-secure-import-2026-11-07.md
++++ raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29.md
+@@ -32,12 +32,16 @@
+ 
+ > In all the following code samples, the parameters set in the `three_d_secure` object must identically match the values returned by your 3DS provider.
+ 
++## Follow card network rules for cryptogram reuse 
++
++Before you import 3DS results, review the applicable card network rules and your 3DS provider’s documentation. Reuse a 3DS cryptogram only if the applicable network rules allow it. You’re responsible for making sure that your use of imported cryptograms complies with those rules.
++
+ ## Process a payment with card details 
+ 
+ If you handle card details on your server:
+ 
+ 1. Create and *confirm* (Confirming an intent indicates that the customer intends to use the current or provided payment method. Upon confirmation, the intent attempts to initiate the portions of the flow that have real-world side effects) a PaymentIntent with the card details and 3DS details in one API call.
+-2. When creating the PaymentIntent, set [confirm](https://docs.stripe.com/api/setup_intents/create.md#create_setup_intent-confirm) to `true`.
++2. When creating the PaymentIntent, set [confirm](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-confirm) to `true`.
+ 3. Set [error_on_requires_action](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-error_on_requires_action) to `true` when you confirm the PaymentIntent to prevent Stripe from performing a 3DS request during a soft decline.
+ 
+ ```curl
+@@ -64,7 +68,7 @@
+ If you tokenize card details with the [Payment Methods API](https://docs.stripe.com/api/payment_methods.md):
+ 
+ 1. Create and confirm a PaymentIntent with the PaymentMethod ID and 3DS details in one API call.
+-2. When creating the PaymentIntent, set [confirm](https://docs.stripe.com/api/setup_intents/create.md#create_setup_intent-confirm) to `true`.
++2. When creating the PaymentIntent, set [confirm](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-confirm) to `true`.
+ 3. Set [error_on_requires_action](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-error_on_requires_action) to `true` when you confirm the PaymentIntent to prevent Stripe from performing a 3DS request during a soft decline.
+ 
+ ```curl
+@@ -73,7 +77,7 @@
+   -d amount=2000 \
+   -d currency=eur \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "payment_method_options[card][three_d_secure][version]=2.2.0" \
+   -d "payment_method_options[card][three_d_secure][electronic_commerce_indicator]=02" \
+   --data-urlencode "payment_method_options[card][three_d_secure][cryptogram]=M6+990I6FLD8Y6rZz9d5QbfrMNY=" \
+@@ -98,7 +102,7 @@
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "payment_method_options[card][three_d_secure][version]=2.2.0" \
+   -d "payment_method_options[card][three_d_secure][electronic_commerce_indicator]=05" \
+   --data-urlencode "payment_method_options[card][three_d_secure][cryptogram]=4BQwsg4yuKt0S1LI1nDZTcO9vUM=" \
+@@ -119,7 +123,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=2000 \
+   -d currency=eur \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "payment_method_options[card][three_d_secure][version]=2.2.0" \
+   -d "payment_method_options[card][three_d_secure][electronic_commerce_indicator]=07" \
+   --data-urlencode "payment_method_options[card][three_d_secure][cryptogram]=CJSJbzXT6TRQlvZDX+ZdOG4QriE=" \
+@@ -174,15 +178,9 @@
+ | Field | Description | Optionality |
+ | --- | --- | --- |
+ | [electronic_commerce_indicator](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-electronic_commerce_indicator) | The Electronic Commerce Indicator (ECI) is returned by your 3DS provider and indicates what degree of authentication was performed. | Optional. Include this if it’s available. |
+-| [cb_avalgo](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-network_options-cartes_bancaires-cb_avalgo) | The cryptogram calculation algorithm used by the card Issuer’s ACS  to calculate the Authentication cryptogram. Also known as cavvAlgorithm.
+-
+-ARes/RReq messageExtension: `CB-AVALGO` | Required. |
+-| [cb_exemption](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-network_options-cartes_bancaires-cb_exemption) | The exemption indicator returned from Cartes Bancaires in the ARes. This is a 3 byte bitmap (lowest significant byte first and most significant bit first) that has been Base64 encoded. String (4 characters).
+-
+-ARes message extension: `CB-EXEMPTION` | Optional. Include this if it’s available. |
+-| [cb_score](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-network_options-cartes_bancaires-cb_score) | The risk score returned from Cartes Bancaires in the ARes. Numeric value 0-99.
+-
+-ARes/RReq message extension: `CB-SCORE` | Optional. Include this if it’s available. |
++| [cb_avalgo](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-network_options-cartes_bancaires-cb_avalgo) | The cryptogram calculation algorithm used by the card Issuer’s ACS  to calculate the Authentication cryptogram. Also known as cavvAlgorithm.  ARes/RReq messageExtension: `CB-AVALGO` | Required. |
++| [cb_exemption](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-network_options-cartes_bancaires-cb_exemption) | The exemption indicator returned from Cartes Bancaires in the ARes. This is a 3 byte bitmap (lowest significant byte first and most significant bit first) that has been Base64 encoded. String (4 characters).  ARes message extension: `CB-EXEMPTION` | Optional. Include this if it’s available. |
++| [cb_score](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-network_options-cartes_bancaires-cb_score) | The risk score returned from Cartes Bancaires in the ARes. Numeric value 0-99.  ARes/RReq message extension: `CB-SCORE` | Optional. Include this if it’s available. |
+ | [ares_trans_status](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-ares_trans_status) | The `transStatus` returned from the card Issuer’s ACS in the ARes. | Optional. Include this if it’s available. |
+ | [requestor_challenge_indicator](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-payment_method_options-card-three_d_secure-requestor_challenge_indicator) | The challenge indicator (`threeDSRequestorChallengeInd`) which was requested in the AReq sent to the card Issuer’s ACS. A string containing 2 digits from 01-99. | Optional. Include this if it’s available. |
+ 
+@@ -193,7 +191,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=2000 \
+   -d currency=eur \
+-  -d "payment_method={{PAYMENTMETHOD_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "payment_method_options[card][network]=cartes_bancaires" \
+   -d "payment_method_options[card][three_d_secure][version]=2.2.0" \
+   -d "payment_method_options[card][three_d_secure][electronic_commerce_indicator]=05" \

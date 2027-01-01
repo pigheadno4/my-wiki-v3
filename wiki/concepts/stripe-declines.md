@@ -7,14 +7,14 @@ tags: [stripe, declines, card-declines, radar, fraud, issuer-declines, adaptive-
 
 ## Overview
 
-Stripe surfaces three types of payment failure, each requiring different handling. The key API field is the `Charge.outcome` object, which identifies the failure type and reason regardless of the payment method.
+Stripe describes three types of payment failure. When Stripe creates a `Charge`, inspect `Charge.outcome`. If validation fails before a charge exists, inspect the API error response. See [[source-stripe-declines-how-declines-work#December 29, 2026 · How declines work|diagnosing declines]].
 
 ## Three Failure Types
 
 | Type | `outcome.type` | `network_status` | Who decides |
 | --- | --- | --- | --- |
 | Issuer decline | `issuer_declined` | `declined_by_network` | Card issuer / payment provider |
-| Blocked payment | `blocked` | `not_sent_to_network` | Stripe Radar or Adaptive Acceptance |
+| Blocked payment | `blocked` | `not_sent_to_network` | Radar, Adaptive Acceptance or a block after issuer advice against retrying the same card on this account, even for a new purchase |
 | Invalid API call | `invalid` in a separate example | `not_sent_to_network` in that example | Invalid-call category; the guide does not establish a universal malformed-request or wrong-CVC mapping |
 
 Stripe handles non-card payment-method declines similarly to card declines and returns a response code with decline information. Interpret codes and `Charge.outcome` reasons for the specific payment method; the guides do not establish that non-card and card declines use identical response-code sets. See [[source-stripe-declines-overview]] (old raw/stripe-declines-2026.md:20; new raw/stripe-declines-2026-11-07.md:27) and the method-specific tables in [[source-stripe-decline-codes]].
@@ -52,6 +52,8 @@ For issuer-declined card charges, network code fields can be null when Stripe re
 > [!warning] Contradiction
 > The May 9 capture attributed both codes to the issuing bank; November's field descriptions attribute them to the card network, while its introduction still says the issuer provides the two code types. This wording does not verify any specific response's origin or mapping. See [[source-stripe-card-declines]].
 
+- [[source-stripe-api-errors#December 2024 Acacia network advice and decline codes]] — 2024-12-18.acacia reference. Versioned network_advice_code and network_decline_code response fields.
+
 ### `advice_code` and Retry Behavior
 
 | `advice_code` | Captured advice | Action |
@@ -61,6 +63,8 @@ For issuer-declined card charges, network code fields can be null when Stripe re
 | `confirm_card_data` | Some supplied card data is wrong | Customer should validate card info |
 
 For charges that permit retries, Stripe recommends at most **eight** retries; card networks impose attempt limits, and issuers might treat additional attempts as possible fraud. This is guidance for eligible charges, not permission to retry every decline.
+
+- [[source-stripe-api-charges-object#January 2025 Acacia Charge outcome and error advice codes|January 2025 Acacia Charge outcome and error advice codes]] — 2025-01-27.acacia changelog for Charge outcome and error advice-code response paths.
 
 ### Reducing Card Declines
 
@@ -77,7 +81,7 @@ For charges that permit retries, Stripe recommends at most **eight** retries; ca
 - Iterate attempted charges → inspect `failure_message`
 - Webhook `payment_intent.payment_failed` → monitor failed attempts
 
-**On-session**: prompt customer to retry or use a different payment method.
+**On-session.** Suggest a retry only if the decline guidance permits it. When the issuer advises against retrying that card, ask for another card or payment method.
 **Off-session**: notify customer to return and update payment method; SCA may require `authentication_required` handling.
 
 ```json
@@ -106,7 +110,7 @@ outcome: {
 }
 ```
 
-**Blocked by Adaptive Acceptance** (IC+ pricing only — avoids excessive retry penalties and low-probability network costs):
+**Adaptive Acceptance blocks documented for IC+ pricing** can avoid excessive retry penalties and network costs for unlikely authorizations.
 
 ```json
 outcome: {
@@ -118,7 +122,7 @@ outcome: {
 }
 ```
 
-**Allow list**: To unblock a legitimate payment, find it in the Dashboard and click **Add to allow list**. This overrides all matching Radar rules for future attempts — it does not retry the current payment.
+**Allow list.** If a rule you configured blocks a legitimate payment, select **Add to allow list** in the Dashboard or contact Stripe if that option is missing. This overrides other rules for future attempts matching the list attribute. The blocked attempt cannot be completed. Ask the customer to make a new attempt. If the issuer advised against another try with that card, suggest a different card or payment method. See [[source-stripe-declines-how-declines-work#December 29, 2026 · How declines work|December 29 guide]].
 
 ## Invalid API Calls
 
@@ -150,6 +154,8 @@ Stripe uses its own decline codes that expand on issuer codes; optional `advice_
 
 **LPM decline-code table**: the May capture had 19 rows and 19 distinct names; the November capture has 29 rows and 27 distinct names because three Klarna outcomes share `klarna_payment_declined`. Several names, including `expired_card`, `processing_error`, and `insufficient_funds`, also appear in the card table, but their LPM outcome reasons and handling differ. See [[source-stripe-decline-codes]] for the complete row-specific messages.
 
+- [[source-stripe-api-errors#November 2022 PaymentIntent and PaymentMethod failure codes|November 2022 PaymentIntent and PaymentMethod failure codes]] — Dated list of five decline-code additions to the PaymentIntent and PaymentMethod APIs.
+
 ## Related Concepts
 
 - [[stripe-authorization-boost]] — Adaptive Acceptance and network token strategies to reduce issuer declines
@@ -160,3 +166,13 @@ Stripe uses its own decline codes that expand on issuer codes; optional `advice_
 
 - [[source-stripe-declines-overview]] — May/November 2026 decline guide: issuer versus Stripe-blocked examples, invalid-call examples, Radar allow-list scope and issuer-statement authorization caveat
 - [[source-stripe-card-declines]] — May and November 2026 card-issuer decline guide: network-code wording, conditional retry advice, and on/off-session handling
+
+- [[source-stripe-api-errors]] — November 2026 REST reference for HTTP statuses, typed errors, and decline and advice fields on the error payload.
+
+- [[source-stripe-api-errors#December 2024 Acacia network advice and decline codes|December 2024 Acacia network advice and decline codes]] — 2024-12-18.acacia changelog for the network fields and their REST response locations.
+
+## December 2026 documentation
+
+- [[source-stripe-declines-how-declines-work#December 29, 2026 · How declines work|How declines work]] — December 29, 2026 Stripe Dashboard and API guide to diagnosing failures before Charge creation and handling same-card blocks on new purchases after issuer advice against retrying.
+
+- [[source-stripe-decline-codes#December 29, 2026 · Stripe decline codes|Stripe decline codes]] — December 2026 Stripe decline-code reference for identifying code sources and handling card and local payment method failures.

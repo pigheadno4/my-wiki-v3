@@ -1,0 +1,85 @@
+{
+  "job_id": "connect-marketplace-tasks-refunds-disputes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/refunds-disputes",
+  "raw_path": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md",
+  "raw_sha256": "cc127e7b7bc21bcf5d80772b9432a244b260333c1f4745022f8566a3648fff5e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 142
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with or without `on_behalf_of`, Stripe always debits refunds, disputed amounts, and associated fees from your platform balance.",
+      "location": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md:22"
+    },
+    {
+      "text": "If you challenge the dispute, wait for the dispute outcome before reversing the transfer.",
+      "location": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md:75"
+    },
+    {
+      "text": "If your platform has an insufficient balance, the transfer fails.",
+      "location": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md:81"
+    },
+    {
+      "text": "otherwise, a proportional amount of the transfer is reversed.",
+      "location": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md:103"
+    },
+    {
+      "text": "refunding a charge doesn’t affect any associated transfers.",
+      "location": "raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md:107"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "505, 562, 4392",
+      "finding": "Disputes API, Refunds and Connect Transfers routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "28-46",
+      "finding": "Transfer reversals and related routes already describe moving funds back to the platform."
+    },
+    {
+      "path": "wiki/sources/source-stripe-refunds.md",
+      "scope": "27-31, 45-53, 156-165",
+      "finding": "Refund and application-fee semantics and the separate status evidence."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "32-38",
+      "finding": "The separate payment-dispute evidence update route is the existing accurate API touchpoint."
+    }
+  ],
+  "findings": [
+    "Marketplace indirect charges debit refunds, disputed amounts and fees from the platform regardless of on_behalf_of. Platform ultimately liable. Reserve and external-account debit attempts have balance, settings and regional scope.",
+    "Accept disputes before immediate reversal or wait for challenged outcomes. Reversing before winning may require repayment with sufficient platform funds and eligible cross-border transfer.",
+    "Destination refunds leave the transfer intact by default; reverse_transfer=true reverses all or proportionally. Separate transfer recovery remains independent. Fee refunds are opt-in and proportional. Insufficient funds and private-preview allocated funds are separate conditions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The chargeback reversal timing and recovery failures add consequential marketplace workflow guidance alongside existing general refund and reversal resources.",
+  "proposed_routing": "Link a dated source from wiki/concepts/stripe-connect-transfers.md → ## Transfer Reversals and wiki/sources/source-stripe-refunds.md → ## Connect Behavior, with the separate Disputes API reference for evidence fields.",
+  "uncertainties": [
+    "Do not promote the marketplace prose's successful label to a Refund enum or use its Issuing evidence hyperlink as an authority for payment dispute fields. The capture gives no guaranteed recovery, precise network deadlines or full error codes."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/marketplace/tasks/refunds-disputes documents indirect marketplace charges, both destination and separate charges/transfers. With or without `on_behalf_of`, the platform balance bears refunds, disputed amounts and fees, and the platform is ultimately liable for chargebacks. Stripe says it holds a reserve when the connected balance becomes negative and attempts an external-account debit for US/Canada if enabled (raw lines 9-38). Use `charge.dispute.created` to monitor disputes. If accepting, a transfer reversal can be immediate. If challenging, the guide advises waiting: reverse on loss, and skip reversal on win. Returning money after a premature reversal can fail for insufficient platform balance or cross-border restrictions (raw lines 58-82). For destination refunds the connected account retains funds by default; `reverse_transfer=true` reverses the full or proportional transfer. Separate charge refunds leave transfers unchanged, so reconcile or reverse separately. Refund application fees only when requested or through a separate transfer; automatic return with the refund is proportional. The guide describes pending platform refunds with insufficient funds and a separate private-preview funds-segregation flow (raw lines 86-135). No guaranteed recovery or network deadlines are shown. The guide's `successful` wording is not a verified API enum.",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/marketplace/tasks/refunds-disputes. Add a dated marketplace source at `wiki/concepts/stripe-connect-transfers.md` → `## Transfer Reversals`, cross-linked from `wiki/sources/source-stripe-refunds.md` → `## Connect Behavior`. The additional facts are indirect chargeback ownership, timing by dispute decision, repayment failures and distinct refund/reversal operations (raw lines 20-38, 66-82 and 86-135). Keep the documented US/Canada auto-debit qualifier and private-preview segregation separate. The guide's link for the evidence example goes to Issuing Dispute Create, so use the existing payment Disputes API reference for actual request evidence. Preserve the `successful` wording difference rather than replacing the separately documented `succeeded` enum (raw lines 62-68 and raw line 119)."
+  }
+}

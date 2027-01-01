@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4439",
+    "stage": "source",
+    "raw_sha256": "7ca321867c6637d2dd3a7ff20c6a3f5ba39d0a22e2a07a705bbd01fcde70dde5",
+    "result_sha256": "3f8c9c19e146244def825ada5a1139b1b52cc51902738c240d4943bd1ed7f847",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4439",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-apps-build-backend.md",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/build-backend",
+    "raw_path": "raw/stripe-stripe-apps-build-backend-2026-12-29.md",
+    "raw_sha256": "7ca321867c6637d2dd3a7ff20c6a3f5ba39d0a22e2a07a705bbd01fcde70dde5",
+    "concept": "stripe-apps",
+    "source_baseline": "ef028faa4fa0fcb9ae50bdf6db77ce2b77102d2516c6302ef3b35bd44b7e3418",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4439",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Add server-side logic to Stripe Apps\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/build-backend\"\nraw_files:\n  - \"stripe-stripe-apps-build-backend-2026-12-29.md\"\n  - \"stripe-stripe-apps-build-backend-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · Add server-side logic\n\nA self-hosted Stripe Apps backend can verify signed Dashboard requests, call APIs on a user’s behalf and respond to webhook events. For requests with additional signed data, preserve the supplied field order before `user_id` and `account_id` when serializing the verification payload.\n\n- Run `stripe apps upload` at least once to generate the signing secret for local preview. Verify the `Stripe-Signature` header with the app secret. Both Express examples return immediately on verification failure with HTTP 400 (L31–61, L96–127, L165–183).\n- Private apps register a webhook endpoint for their own account. Public Marketplace apps listen to connected accounts and need `event_read` plus each event’s corresponding permission. The Event payload’s `account` identifies the business that triggered it. When a public app is installed in both live mode and the test mode sandbox, its test instance sends events to both environments. `livemode=false` cannot distinguish sandbox types (L354–401, L417–427).\n\nOn November 7, 2026, the additional-data example showed the field order but passed `request.body` directly to verification. Neither Express error handler returned immediately (L123–127, L135–179). On December 29, 2026, the guide explicitly specified serialization order, read the signature header in the additional-data handler, serialized the body and returned on both errors (L123–127, L135–183). Both local listeners gained `--all-snapshot`, and the public trigger gained an explicit connected account ID after the event name (November 7 L481–505, December 29 L485–509). The Accounts v2 availability note added Global Payouts alongside Connect, retaining public preview for other Stripe users and the preview-version requirement for participants (both captures L9–15).\n\nEvidence — [[raw/stripe-stripe-apps-build-backend-2026-12-29|Add server-side logic, December 29]] · Send a signed request with additional data, L133–185. Receive events, L354–401. Event behavior depends on install mode, L417–429. Test webhooks locally, L464–509.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how a self-hosted Stripe Apps backend could authenticate Dashboard UI requests, make account-scoped API calls, integrate with external services and receive webhooks. It distinguished event delivery by app distribution and installation environment.\n\n## Key takeaways and detail locators\n\n- The guide described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. Preview participants needed a preview version in their code. Enrollment required enabling **Reusable payment methods for Global Payouts** in Dashboard account previews. Stripe recommended customer-configured Account objects for most use cases (L9–15).\n- The backend needed HTTP support. Running `stripe apps upload` at least once generated the signing secret needed for local preview without updating the live app. The UI obtained a signature through `fetchStripeSignature`, placed it in `Stripe-Signature` and included the signed-in user's `user_id` and `account_id` in the body. The backend verified the signature with the app secret, preserving those field names and that order. Users lacking API permission received a permission error (L27–61, L72–127).\n- Additional data passed to `fetchStripeSignature` was signed alongside the IDs and included in the verification body. Optional `stripe_roles` verification returned an invalid request error (400) if any supplied role was unassigned to the user (L133–185).\n- When rotating a compromised secret, the guide described immediate expiration or an update period of up to 24 hours. During the overlap, both secrets remained active and Stripe generated a signature for each until expiration (L209–219).\n- Sandboxed UI extensions had a null origin. The backend needed to allow `OPTIONS` and set `Access-Control-Allow-Origin: *` for null-origin requests. The guide limited wildcard CORS to authenticated endpoints and endpoints the extension communicated with. It warned that unauthenticated endpoints were vulnerable to CSRF without other safeguards (L221–236).\n- The UI passed the current user's `stripeAccountId` with a signed request. The guide described using an existing merchant account API key and illustrated server-side connected-account calls with the platform secret key and the user's `Stripe-Account` header. An account ID in the URL implied that scope. Server libraries also supported per-request account selection (L242–281, L294–317).\n- Public Marketplace apps needed a backend webhook handler, a Dashboard endpoint listening to connected accounts, `event_read` and the corresponding permission for each subscribed event. For private apps, the guide specified a backend handler and Dashboard endpoint registration. The event's `account` identified the business that triggered it (L350–397).\n- The guide mapped installation, update or reauthorization, and uninstallation to `apps.install.created`, `apps.install.updated` and `apps.install.deleted`, respectively. API versions before `2026-09-30` used `app.install.created`, `app.install.updated` and `app.install.deleted`. It also listed `account.application.authorized` for connection or installation and `account.application.deauthorized` for disconnection or uninstallation (L399–409).\n- General sandbox installations sent private app events only to that sandbox and public app events to the developer's managed sandbox. Live instances sent events only to live endpoints. Test mode sandbox installations without a live installation sent events only to test mode sandbox endpoints (L413–420).\n- With both live and test mode installations, a public app's test instance sent events to both environments, while its live instance sent only to live endpoints. Private app events stayed in their respective environments. `livemode=false` could not distinguish the two sandbox types (L421–425).\n- Troubleshooting covered matching webhook keys to the environment and activating the installing account for live events. Test triggers did not reproduce live behavior without explicit app configuration. Local CLI examples used `--forward-to` for private apps and `--forward-connect-to` for public apps. The public trigger example showed `--stripe-account` followed by the event name without a separate account ID (L451–458, L479–505).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-build-backend-2026-12-29|December 29, 2026 · Add server-side logic]]\n\n- [[raw/stripe-stripe-apps-build-backend-2026-11-07|stripe-apps/build-backend · 2026-11-07]]\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.\n\n- [[raw/stripe-stripe-apps-back-end-app-example-2026-11-07|stripe-apps/back-end-app-example · 2026-11-07]] — Stripe Apps back-end processing example by authentication method\n  - Platform key `?app-auth-type=platform` (uncollected)\n  - OAuth 2.0 `?app-auth-type=oauth` (uncollected)\n  - Restricted API key (RAK) `?app-auth-type=rak` (uncollected)\n",
+    "quotes": [
+      {
+        "text": "your additional fields in the order you passed them, followed by `user_id` and `account_id`.",
+        "location": "L135"
+      },
+      {
+        "text": "const payload = JSON.stringify(request.body);",
+        "location": "L173"
+      },
+      {
+        "text": "stripe trigger {{EVENT_NAME}} --stripe-account {{CONNECTED_ACCOUNT_ID}}",
+        "location": "L508"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4439-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-apps-build-backend#December 29, 2026 · Add server-side logic|Add server-side logic]] — December 2026 Stripe Apps backend guide covering signed payload verification, account-scoped API calls and local webhook testing for private and Marketplace apps.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-stripe-apps-build-backend-2026-12-29.md",
+    "raw_sha256": "7ca321867c6637d2dd3a7ff20c6a3f5ba39d0a22e2a07a705bbd01fcde70dde5",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4439",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the revised signature verification and CLI examples from unchanged webhook permissions and installation-mode routing. It preserves the Accounts v2 preview conditions and dates the expanded availability statement. All three quotes match the current lines, and the reciprocal link identifies the correct guide and chapter. The local checks reported no findings. Independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4439-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:39:50+00:00",
+    "job": "S4439",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "47a1743264de6382c1538e14b2dca0d1eb0928e36db5fed2278c9afb35ea18fc",
+    "deadline": 165,
+    "bytes": 64734,
+    "thread_sha256": "fd03f8e75fe78856f8f5095c6700b2dedbde211dd313171f50d8f4a8ed4bca65",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23965,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:40:07+00:00",
+    "elapsed": 17.02288245782256,
+    "answer": "d7463250768d48429d531178b7e99cfcd14af2c9253c44dc8eef2e00d4ec52d1"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:39:50+00:00",
+    "job": "S4439",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "47a1743264de6382c1538e14b2dca0d1eb0928e36db5fed2278c9afb35ea18fc",
+    "deadline": 165,
+    "bytes": 64734,
+    "thread_sha256": "fd03f8e75fe78856f8f5095c6700b2dedbde211dd313171f50d8f4a8ed4bca65",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23965,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:40:07+00:00",
+    "elapsed": 17.02288245782256,
+    "answer": "d7463250768d48429d531178b7e99cfcd14af2c9253c44dc8eef2e00d4ec52d1"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 135,
+        "text": "your additional fields in the order you passed them, followed by `user_id` and `account_id`."
+      },
+      {
+        "line": 173,
+        "text": "const payload = JSON.stringify(request.body);"
+      },
+      {
+        "line": 508,
+        "text": "stripe trigger {{EVENT_NAME}} --stripe-account {{CONNECTED_ACCOUNT_ID}}"
+      }
+    ],
+    "summary": "A self-hosted Stripe Apps backend can verify signed Dashboard requests, call APIs on a user’s behalf and respond to webhook events. For requests with additional signed data, preserve the supplied field order before `user_id` and `account_id` when serializing the verification payload.",
+    "details": "- Run `stripe apps upload` at least once to generate the signing secret for local preview. Verify the `Stripe-Signature` header with the app secret. Both Express examples return immediately on verification failure with HTTP 400 (L31–61, L96–127, L165–183).\n- Private apps register a webhook endpoint for their own account. Public Marketplace apps listen to connected accounts and need `event_read` plus each event’s corresponding permission. The Event payload’s `account` identifies the business that triggered it. When a public app is installed in both live mode and the test mode sandbox, its test instance sends events to both environments. `livemode=false` cannot distinguish sandbox types (L354–401, L417–427).",
+    "change": "On November 7, 2026, the additional-data example showed the field order but passed `request.body` directly to verification. Neither Express error handler returned immediately (L123–127, L135–179). On December 29, 2026, the guide explicitly specified serialization order, read the signature header in the additional-data handler, serialized the body and returned on both errors (L123–127, L135–183). Both local listeners gained `--all-snapshot`, and the public trigger gained an explicit connected account ID after the event name (November 7 L481–505, December 29 L485–509). The Accounts v2 availability note added Global Payouts alongside Connect, retaining public preview for other Stripe users and the preview-version requirement for participants (both captures L9–15).",
+    "locator": "Send a signed request with additional data, L133–185. Receive events, L354–401. Event behavior depends on install mode, L417–429. Test webhooks locally, L464–509.",
+    "caption": "December 2026 Stripe Apps backend guide covering signed payload verification, account-scoped API calls and local webhook testing for private and Marketplace apps.",
+    "definition": "",
+    "answers": [
+      "Use an HTTP backend to verify Dashboard actions and make Stripe API calls for the signed-in user. The December 29, 2026 guide requires an initial `stripe apps upload` for local signing, then sends the `fetchStripeSignature` result in `Stripe-Signature`. Verify with the app secret using additional signed fields in their original order followed by `user_id` and `account_id`. Users without API permission receive a permission error (L27–61, L96–127, L133–183). Pass the current user’s `stripeAccountId` for backend calls (L246–261, L283–285). For webhook processing, private apps listen on their own account and public Marketplace apps listen on connected accounts with `event_read` and per-event permissions. Use the Event payload’s `account` to identify the triggering business. A public app installed in both live and test mode sends test-instance events to both environments, while live-instance events go only to live endpoints (L354–401, L417–427, L464–469).",
+      "On November 7, 2026, the Stripe Apps example placed extra fields before `user_id` and `account_id` but passed `request.body` directly to verification. On December 29, 2026, the guide made that order explicit, read the signature header locally and used `JSON.stringify(request.body)`. Both Express examples now return after sending HTTP 400 (November 7 L96–127, L135–179, December 29 L96–127, L135–183). The CLI examples retained `--forward-to` for private apps and `--forward-connect-to` for public apps, adding `--all-snapshot` to both. The public trigger previously lacked a separate account ID and now places the event name before `--stripe-account` and its connected account ID (November 7 L481–505, December 29 L485–509). Webhook permissions and installation-mode routing stayed the same (November 7 L350–377, L413–423, December 29 L354–381, L417–427). The December 29 Accounts v2 note also named Global Payouts alongside Connect as generally available. The November 7 note named only Connect. Both specified public preview for other Stripe users and required preview participants to specify a preview version (both L9–15)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:39:11+00:00",
+    "job": "S4439",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "43302d0a7c854d3b36a2f621f770f756b4959242aa2a453a325a02dbe036aaf8",
+    "deadline": 165,
+    "bytes": 57884,
+    "thread_sha256": "8b95a8be6747f394e6dca31119e81b51144ca841e3e59f07e8675048426face0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22203,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1021,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:39:43+00:00",
+    "elapsed": 32.57242970797233,
+    "answer": "668b2b9614fb94a5e683719993a4c2ea020cd9f91675dd1c712f114cb7d9015a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:39:11+00:00",
+    "job": "S4439",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "43302d0a7c854d3b36a2f621f770f756b4959242aa2a453a325a02dbe036aaf8",
+    "deadline": 165,
+    "bytes": 57884,
+    "thread_sha256": "8b95a8be6747f394e6dca31119e81b51144ca841e3e59f07e8675048426face0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22203,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1021,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:39:43+00:00",
+    "elapsed": 32.57242970797233,
+    "answer": "668b2b9614fb94a5e683719993a4c2ea020cd9f91675dd1c712f114cb7d9015a"
+  },
+  "source/approved.json": {
+    "job": "S4439",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4439",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Add server-side logic to Stripe Apps\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/build-backend\"\nraw_files:\n  - \"stripe-stripe-apps-build-backend-2026-12-29.md\"\n  - \"stripe-stripe-apps-build-backend-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · Add server-side logic\n\nA self-hosted Stripe Apps backend can verify signed Dashboard requests, call APIs on a user’s behalf and respond to webhook events. For requests with additional signed data, preserve the supplied field order before `user_id` and `account_id` when serializing the verification payload.\n\n- Run `stripe apps upload` at least once to generate the signing secret for local preview. Verify the `Stripe-Signature` header with the app secret. Both Express examples return immediately on verification failure with HTTP 400 (L31–61, L96–127, L165–183).\n- Private apps register a webhook endpoint for their own account. Public Marketplace apps listen to connected accounts and need `event_read` plus each event’s corresponding permission. The Event payload’s `account` identifies the business that triggered it. When a public app is installed in both live mode and the test mode sandbox, its test instance sends events to both environments. `livemode=false` cannot distinguish sandbox types (L354–401, L417–427).\n\nOn November 7, 2026, the additional-data example showed the field order but passed `request.body` directly to verification. Neither Express error handler returned immediately (L123–127, L135–179). On December 29, 2026, the guide explicitly specified serialization order, read the signature header in the additional-data handler, serialized the body and returned on both errors (L123–127, L135–183). Both local listeners gained `--all-snapshot`, and the public trigger gained an explicit connected account ID after the event name (November 7 L481–505, December 29 L485–509). The Accounts v2 availability note added Global Payouts alongside Connect, retaining public preview for other Stripe users and the preview-version requirement for participants (both captures L9–15).\n\nEvidence — [[raw/stripe-stripe-apps-build-backend-2026-12-29|Add server-side logic, December 29]] · Send a signed request with additional data, L133–185. Receive events, L354–401. Event behavior depends on install mode, L417–429. Test webhooks locally, L464–509.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how a self-hosted Stripe Apps backend could authenticate Dashboard UI requests, make account-scoped API calls, integrate with external services and receive webhooks. It distinguished event delivery by app distribution and installation environment.\n\n## Key takeaways and detail locators\n\n- The guide described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. Preview participants needed a preview version in their code. Enrollment required enabling **Reusable payment methods for Global Payouts** in Dashboard account previews. Stripe recommended customer-configured Account objects for most use cases (L9–15).\n- The backend needed HTTP support. Running `stripe apps upload` at least once generated the signing secret needed for local preview without updating the live app. The UI obtained a signature through `fetchStripeSignature`, placed it in `Stripe-Signature` and included the signed-in user's `user_id` and `account_id` in the body. The backend verified the signature with the app secret, preserving those field names and that order. Users lacking API permission received a permission error (L27–61, L72–127).\n- Additional data passed to `fetchStripeSignature` was signed alongside the IDs and included in the verification body. Optional `stripe_roles` verification returned an invalid request error (400) if any supplied role was unassigned to the user (L133–185).\n- When rotating a compromised secret, the guide described immediate expiration or an update period of up to 24 hours. During the overlap, both secrets remained active and Stripe generated a signature for each until expiration (L209–219).\n- Sandboxed UI extensions had a null origin. The backend needed to allow `OPTIONS` and set `Access-Control-Allow-Origin: *` for null-origin requests. The guide limited wildcard CORS to authenticated endpoints and endpoints the extension communicated with. It warned that unauthenticated endpoints were vulnerable to CSRF without other safeguards (L221–236).\n- The UI passed the current user's `stripeAccountId` with a signed request. The guide described using an existing merchant account API key and illustrated server-side connected-account calls with the platform secret key and the user's `Stripe-Account` header. An account ID in the URL implied that scope. Server libraries also supported per-request account selection (L242–281, L294–317).\n- Public Marketplace apps needed a backend webhook handler, a Dashboard endpoint listening to connected accounts, `event_read` and the corresponding permission for each subscribed event. For private apps, the guide specified a backend handler and Dashboard endpoint registration. The event's `account` identified the business that triggered it (L350–397).\n- The guide mapped installation, update or reauthorization, and uninstallation to `apps.install.created`, `apps.install.updated` and `apps.install.deleted`, respectively. API versions before `2026-09-30` used `app.install.created`, `app.install.updated` and `app.install.deleted`. It also listed `account.application.authorized` for connection or installation and `account.application.deauthorized` for disconnection or uninstallation (L399–409).\n- General sandbox installations sent private app events only to that sandbox and public app events to the developer's managed sandbox. Live instances sent events only to live endpoints. Test mode sandbox installations without a live installation sent events only to test mode sandbox endpoints (L413–420).\n- With both live and test mode installations, a public app's test instance sent events to both environments, while its live instance sent only to live endpoints. Private app events stayed in their respective environments. `livemode=false` could not distinguish the two sandbox types (L421–425).\n- Troubleshooting covered matching webhook keys to the environment and activating the installing account for live events. Test triggers did not reproduce live behavior without explicit app configuration. Local CLI examples used `--forward-to` for private apps and `--forward-connect-to` for public apps. The public trigger example showed `--stripe-account` followed by the event name without a separate account ID (L451–458, L479–505).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-build-backend-2026-12-29|December 29, 2026 · Add server-side logic]]\n\n- [[raw/stripe-stripe-apps-build-backend-2026-11-07|stripe-apps/build-backend · 2026-11-07]]\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.\n\n- [[raw/stripe-stripe-apps-back-end-app-example-2026-11-07|stripe-apps/back-end-app-example · 2026-11-07]] — Stripe Apps back-end processing example by authentication method\n  - Platform key `?app-auth-type=platform` (uncollected)\n  - OAuth 2.0 `?app-auth-type=oauth` (uncollected)\n  - Restricted API key (RAK) `?app-auth-type=rak` (uncollected)\n",
+      "quotes": [
+        {
+          "text": "your additional fields in the order you passed them, followed by `user_id` and `account_id`.",
+          "location": "L135"
+        },
+        {
+          "text": "const payload = JSON.stringify(request.body);",
+          "location": "L173"
+        },
+        {
+          "text": "stripe trigger {{EVENT_NAME}} --stripe-account {{CONNECTED_ACCOUNT_ID}}",
+          "location": "L508"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4439-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-apps-build-backend#December 29, 2026 · Add server-side logic|Add server-side logic]] — December 2026 Stripe Apps backend guide covering signed payload verification, account-scoped API calls and local webhook testing for private and Marketplace apps.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-stripe-apps-build-backend-2026-12-29.md",
+      "raw_sha256": "7ca321867c6637d2dd3a7ff20c6a3f5ba39d0a22e2a07a705bbd01fcde70dde5",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 135,
+          "text": "your additional fields in the order you passed them, followed by `user_id` and `account_id`."
+        },
+        {
+          "line": 173,
+          "text": "const payload = JSON.stringify(request.body);"
+        },
+        {
+          "line": 508,
+          "text": "stripe trigger {{EVENT_NAME}} --stripe-account {{CONNECTED_ACCOUNT_ID}}"
+        }
+      ],
+      "summary": "A self-hosted Stripe Apps backend can verify signed Dashboard requests, call APIs on a user’s behalf and respond to webhook events. For requests with additional signed data, preserve the supplied field order before `user_id` and `account_id` when serializing the verification payload.",
+      "details": "- Run `stripe apps upload` at least once to generate the signing secret for local preview. Verify the `Stripe-Signature` header with the app secret. Both Express examples return immediately on verification failure with HTTP 400 (L31–61, L96–127, L165–183).\n- Private apps register a webhook endpoint for their own account. Public Marketplace apps listen to connected accounts and need `event_read` plus each event’s corresponding permission. The Event payload’s `account` identifies the business that triggered it. When a public app is installed in both live mode and the test mode sandbox, its test instance sends events to both environments. `livemode=false` cannot distinguish sandbox types (L354–401, L417–427).",
+      "change": "On November 7, 2026, the additional-data example showed the field order but passed `request.body` directly to verification. Neither Express error handler returned immediately (L123–127, L135–179). On December 29, 2026, the guide explicitly specified serialization order, read the signature header in the additional-data handler, serialized the body and returned on both errors (L123–127, L135–183). Both local listeners gained `--all-snapshot`, and the public trigger gained an explicit connected account ID after the event name (November 7 L481–505, December 29 L485–509). The Accounts v2 availability note added Global Payouts alongside Connect, retaining public preview for other Stripe users and the preview-version requirement for participants (both captures L9–15).",
+      "locator": "Send a signed request with additional data, L133–185. Receive events, L354–401. Event behavior depends on install mode, L417–429. Test webhooks locally, L464–509.",
+      "caption": "December 2026 Stripe Apps backend guide covering signed payload verification, account-scoped API calls and local webhook testing for private and Marketplace apps.",
+      "definition": "",
+      "answers": [
+        "Use an HTTP backend to verify Dashboard actions and make Stripe API calls for the signed-in user. The December 29, 2026 guide requires an initial `stripe apps upload` for local signing, then sends the `fetchStripeSignature` result in `Stripe-Signature`. Verify with the app secret using additional signed fields in their original order followed by `user_id` and `account_id`. Users without API permission receive a permission error (L27–61, L96–127, L133–183). Pass the current user’s `stripeAccountId` for backend calls (L246–261, L283–285). For webhook processing, private apps listen on their own account and public Marketplace apps listen on connected accounts with `event_read` and per-event permissions. Use the Event payload’s `account` to identify the triggering business. A public app installed in both live and test mode sends test-instance events to both environments, while live-instance events go only to live endpoints (L354–401, L417–427, L464–469).",
+        "On November 7, 2026, the Stripe Apps example placed extra fields before `user_id` and `account_id` but passed `request.body` directly to verification. On December 29, 2026, the guide made that order explicit, read the signature header locally and used `JSON.stringify(request.body)`. Both Express examples now return after sending HTTP 400 (November 7 L96–127, L135–179, December 29 L96–127, L135–183). The CLI examples retained `--forward-to` for private apps and `--forward-connect-to` for public apps, adding `--all-snapshot` to both. The public trigger previously lacked a separate account ID and now places the event name before `--stripe-account` and its connected account ID (November 7 L481–505, December 29 L485–509). Webhook permissions and installation-mode routing stayed the same (November 7 L350–377, L413–423, December 29 L354–381, L417–427). The December 29 Accounts v2 note also named Global Payouts alongside Connect as generally available. The November 7 note named only Connect. Both specified public preview for other Stripe users and required preview participants to specify a preview version (both L9–15)."
+      ]
+    },
+    "review": {
+      "job_id": "S4439",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the revised signature verification and CLI examples from unchanged webhook permissions and installation-mode routing. It preserves the Accounts v2 preview conditions and dates the expanded availability statement. All three quotes match the current lines, and the reciprocal link identifies the correct guide and chapter. The local checks reported no findings. Independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4439-route"
+      ]
+    },
+    "review_sha256": "d7463250768d48429d531178b7e99cfcd14af2c9253c44dc8eef2e00d4ec52d1",
+    "worker_sha256": "668b2b9614fb94a5e683719993a4c2ea020cd9f91675dd1c712f114cb7d9015a",
+    "baseline": "ef028faa4fa0fcb9ae50bdf6db77ce2b77102d2516c6302ef3b35bd44b7e3418"
+  }
+}

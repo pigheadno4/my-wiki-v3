@@ -1,0 +1,145 @@
+--- raw/stripe-payments-meal-vouchers-fr-meal-vouchers-accept-with-connect-2026-11-07.md
++++ raw/stripe-payments-meal-vouchers-fr-meal-vouchers-accept-with-connect-2026-12-29.md
+@@ -48,7 +48,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=1211 \
+   -d currency=eur \
+   -d "payment_details[location]=loc_xxx" \
+@@ -96,7 +96,7 @@
+     "card": {
+       "benefits": {
+         "issuer": "pluxee",
+-        "programs": "fr_meal_voucher"
++        "programs": ["fr_meal_voucher"]
+       },
+       ...
+     },
+@@ -115,32 +115,28 @@
+ 
+ Pass the connected account ID using `transfer_data[destination]`.
+ 
+-```javascript
+-const paymentIntent = await stripe.paymentIntents.create({
+-  amount: 1000,
+-  currency: 'eur',
+-  on_behalf_of: {{CONNECTED_ACCOUNT_ID}},
+-})
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=1000 \
++  -d currency=eur \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
++  -d application_fee_amount=30
+ ```
+ 
+ ### After
+ 
+ Omit `transfer_data` and `application_fee_amount` and add [payment_details[location]](https://docs.stripe.com/api/payment_intents/create.md?api-version=2026-05-27.preview#create_payment_intent-payment_details-location) with [payment_details[benefit][fr_meal_voucher][enabled]](https://docs.stripe.com/api/payment_intents/create.md?api-version=2026-05-27.preview#create_payment_intent-payment_details-benefit-fr_meal_voucher-enabled).
+ 
+-```javascript
+-const paymentIntent = await stripe.paymentIntents.create({
+-  amount: 1000,
+-  currency: 'eur',
+-  on_behalf_of: {{CONNECTED_ACCOUNT_ID}},
+-  payment_details: {
+-    location: 'loc_xxx',
+-    benefit: {
+-      fr_meal_voucher: {
+-        enabled: 'if_payment_method_is_eligible'
+-      }
+-    }
+-  }
+-});
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=1000 \
++  -d currency=eur \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
++  -d "payment_details[location]=loc_xxx" \
++  -d "payment_details[benefit][fr_meal_voucher][enabled]=if_payment_method_is_eligible"
+ ```
+ 
+ #### Separate charges and transfers
+@@ -149,33 +145,36 @@
+ 
+ Create charges on the platform, then transfer funds to the connected account.
+ 
+-```javascript
+-const paymentIntent = await stripe.paymentIntents.create({
+-  amount: 1000,
+-  currency: 'eur',
+-  on_behalf_of: {{CONNECTED_ACCOUNT_ID}},
+-})
+-
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=1000 \
++  -d currency=eur \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
++  -d transfer_group=ORDER1
++```
++
++```curl
++curl https://api.stripe.com/v1/transfers \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=7000 \
++  -d currency=eur \
++  -d transfer_group=ORDER1 \
++  -d "destination={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### After
+ 
+ Omit `transfer_group` and don’t make the transfer to the connected account. Add [payment_details[location]](https://docs.stripe.com/api/payment_intents/create.md?api-version=2026-05-27.preview#create_payment_intent-payment_details-location) with [payment_details[benefit][fr_meal_voucher][enabled]](https://docs.stripe.com/api/payment_intents/create.md?api-version=2026-05-27.preview#create_payment_intent-payment_details-benefit-fr_meal_voucher-enabled).
+ 
+-```javascript
+-const paymentIntent = await stripe.paymentIntents.create({
+-  amount: 1000,
+-  currency: 'eur',
+-  on_behalf_of: {{CONNECTED_ACCOUNT_ID}},
+-  payment_details: {
+-    location: 'loc_xxx',
+-    benefit: {
+-      fr_meal_voucher: {
+-        enabled: 'if_payment_method_is_eligible'
+-      }
+-    }
+-  }
+-});
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=1000 \
++  -d currency=eur \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
++  -d "payment_details[location]=loc_xxx" \
++  -d "payment_details[benefit][fr_meal_voucher][enabled]=if_payment_method_is_eligible"
+ ```
+ 
+ For details on how Stripe resolves the SIRET from the payment location at confirmation, see [Check the SIRET used for payment](https://docs.stripe.com/payments/meal-vouchers/fr-meal-vouchers/accept-a-payment.md#check-siret-location).
+@@ -195,7 +194,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=30 \
+   -d currency=eur \
+   -d "destination={{ACCOUNT_ID}}"
+@@ -210,7 +209,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v1/transfers/{{TRANSFER_ID}}/reversals \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Flow of funds 

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3109",
+    "stage": "source",
+    "raw_sha256": "654043c45be64372ab702c71c8afc278b6ed58b5b73c39b287095f849daeea1c",
+    "result_sha256": "6da7bcfb300f580355b605af42c0319b30dc83334c1e7639583d21ba9f0cda74",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3109",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-global-payouts-recipient-creation.md",
+    "canonical_url": "https://docs.stripe.com/global-payouts/recipient-creation",
+    "raw_path": "raw/stripe-global-payouts-recipient-creation-2026-12-29.md",
+    "raw_sha256": "654043c45be64372ab702c71c8afc278b6ed58b5b73c39b287095f849daeea1c",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "def5f61c50893af1d835e022affa4ee0643c2ee7049877e265bff2b1b9c28d8b",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3109",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Global Payouts Recipient Creation\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/recipient-creation\"\nraw_files:\n  - \"stripe-global-payouts-recipient-creation-2026-12-29.md\"\n  - \"stripe-global-payouts-recipient-creation-2026-11-07.md\"\ntags: [stripe, global-payouts, accounts-v2, recipients, account-links]\n---\n\n## December 29, 2026 · Create recipients\n\nCreate a reusable Stripe Global Payouts recipient before sending funds. Choose Stripe-hosted or self-managed collection in the Dashboard or API, then verify readiness for the intended payout method.\n\n- Dashboard creation supports bank accounts and crypto wallets only. Manual debit card entry is prohibited. Pay via email requires sender and recipient in the same country and is unavailable in the EU. Dashboard links expire at the earliest of three days, two opens or form completion (lines 33–49).\n- For live API requests, use a limited-permission secret key and check all five permissions before creating it. Request each intended capability on the v2 `Account`. The guide lists US RTP, Eurozone SEPA Instant, Pix for BRL in Brazil and stablecoin wallet payouts for US senders outside New York. Method availability also depends on recipient country (lines 67–95, 129–158).\n- Authenticate recipients before redirecting them to single-use API `AccountLink` URLs and before replacing used or expired links. These links expire after five minutes by default. Never email, message or embed them in iframes. Form submission can precede verification. Check for an `active` capability and an attached matching payout method before sending funds (lines 178–184, 350–356).\n\nOn November 7, 2026, Stripe directed live integrations to use a restricted API key and listed six bank rails. The text mentioned crypto wallets but the accompanying nonbank table listed only debit cards (lines 67–75, 135–152). On December 29, 2026, Stripe described a limited-permission secret key, added template and permission checks, and documented RTP, SEPA Instant, crypto wallet and Pix capability paths (lines 67–77, 137–158). Both captures retain the same five permissions and payout readiness checks (November 7 lines 71–75, 344–350, December 29 lines 73–77, 350–356).\n\nEvidence — [[raw/stripe-global-payouts-recipient-creation-2026-12-29|Create recipients, December 29]] · December 29, 2026, Use API keys lines 67–77, Capabilities lines 129–158 and API Confirm recipient is enabled lines 350–365.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Global Payouts recipient creation\n\nCreate a person or business as a recipient before sending a payout. The guide supports Stripe-hosted collection and merchant-managed collection in both Dashboard and API workflows. Stripe's hosted form localizes and adjusts to the recipient's country, payout methods and requested capabilities (raw lines 7–25 and 154–162).\n\n### Dashboard collection links\n\nIn **Treasury > Payouts > Recipients**, add the recipient's email and country. Use **Pay via email**, send a Dashboard-created hosted form link yourself, or enter details manually. The Dashboard link expires at the earliest of three days, two opens, or completion. The guide excludes manual debit card entry and describes bank accounts and wallets for Dashboard creation. Pay via email requires sender and recipient in the same country and the guide says it is unavailable in the EU. Verify that no information remains required and at least one payout method is enabled (raw lines 27–61).\n\n### Create and verify the API recipient\n\nThe recipient is a v2 Account with recipient capabilities. In this Global Payouts workflow, supply `identity.country`, `identity.entity_type`, `contact_email`, `display_name` and the intended `configuration.recipient.capabilities`. Set `requested=true` for each appropriate capability. Include `requirements`, `configuration.recipient` and `identity` at creation to read their values. Omitted properties are returned as null regardless of their value. In a merchant-managed flow, retrieve `requirements`, inspect entries with nonempty `impact.restricts_capabilities`, and submit the requested information through Accounts Update (raw lines 77–95, 127–152 and 262–307).\n\nUse sandbox secret keys in sandbox. Live mode requires a restricted key. The guide lists Recipient Configuration Write, Financial Accounts Read, Payout Methods Write, Outbound Payments Write and Payout Intents Write. Its versioned requests use `2026-10-28.endive` (raw lines 63–75, 97–124 and 324–340).\n\n### Hosted collection through Account Links\n\nThe API `AccountLink` is single-use and defaults to five minutes. Read `expires_at` for its actual expiry. Authenticate the recipient before browser-tab or window redirection and again at `refresh_url` before generating a replacement. Keep these API links out of email, messages and iframes. Use `account_onboarding` with the relevant return and refresh URLs for first collection and `account_update` for updates. A return can follow form completion or departure (raw lines 154–178, 194–217 and 233–260).\n\n`v2.core.account_link.returned` indicates that the hosted form was submitted. Capability verification is asynchronous and can change later. Listen for `v2.core.account[configuration.recipient].capability_status_updated` for changes. Before sending funds, retrieve the Account with `configuration.recipient` in `include`, verify that the relevant capability is `active`, and separately confirm that a payout method of the corresponding type is attached. `v2.core.account[requirements].updated` can signal later information needs (raw lines 344–359 and 413–417).\n\n### Payout methods and currency defaults\n\nUse the recipient Account ID in `Stripe-Context` to create an OutboundSetupIntent and to list the recipient's PayoutMethods. For the later PayoutIntent or OutboundPayment, use the PayoutMethod ID returned by setup (`usba_test_…` in the example). The `osi_test_…` ID identifies the OutboundSetupIntent itself. The bank account spec is the separate country-specific field and validation lookup. The guide lists bank rail and card capability paths. It mentions crypto wallets in the introductory capability prose, while the paired table prints only the debit card row (raw lines 127–152 and 309–374).\n\nSet per-currency defaults in `defaults.payout_methods` using lowercase ISO currency codes and recipient-owned PayoutMethod IDs. Specifying a PayoutMethod on a payout overrides the recipient's default for that currency (raw lines 376–410).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-api-v2-core-accounts-create#Create a configured Account]]\n- [[source-stripe-api-v2-core-account-links-create#Create a single-use hosted flow]]\n- [[source-stripe-api-v2-core-accounts-update#August 2026 preview Accounts v2 default payout methods]]\n- [[source-stripe-global-payouts-recipient-requirements#November 2026 Global Payouts recipient requirements]]\n- [[source-stripe-global-payouts-send-money#November 2026 sending Stripe Global Payouts]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-recipient-creation-2026-12-29|December 29, 2026 · Create recipients]]\n\n- [[raw/stripe-global-payouts-recipient-creation-2026-11-07|November 2026 Global Payouts recipient creation guide]]\n",
+    "quotes": [
+      {
+        "text": "For live requests, use a secret key with limited permissions.",
+        "location": "L69"
+      },
+      {
+        "text": "The capability must become `active`, and the recipient must have a corresponding payout method, before you can send payouts using it.",
+        "location": "L135"
+      },
+      {
+        "text": "Available to US senders only, excluding New York.",
+        "location": "L155"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3109-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-global-payouts-recipient-creation#December 29, 2026 · Create recipients|Create recipients]] — December 2026 Stripe Global Payouts guide to recipient onboarding, live API key permissions and payout capability checks.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-global-payouts-recipient-creation-2026-12-29.md",
+    "raw_sha256": "654043c45be64372ab702c71c8afc278b6ed58b5b73c39b287095f849daeea1c",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3109",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes revised key guidance and expanded capability tables from unchanged permissions, Dashboard options and payout readiness checks. Sender restrictions, recipient country, link lifetimes and asynchronous verification are correctly scoped. All three quotes match their cited lines. The reciprocal link resolves to the correct dated chapter and accurately describes its scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3109-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:59:22+00:00",
+    "job": "S3109",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0726653f55996b13c81558de77660d9a08375dc547c52f88d33680dacbc61d80",
+    "deadline": 165,
+    "bytes": 88044,
+    "thread_sha256": "6a1ed15121043f4746c8a50fff974ff4f221c22afa028091d6975efbda259303",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28837,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:59:38+00:00",
+    "elapsed": 15.713284792145714,
+    "answer": "a6ac8ad79e14e1a82974e99f3509126af267bf8fe50ecfc01037824ca3c32fa9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:59:22+00:00",
+    "job": "S3109",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0726653f55996b13c81558de77660d9a08375dc547c52f88d33680dacbc61d80",
+    "deadline": 165,
+    "bytes": 88044,
+    "thread_sha256": "6a1ed15121043f4746c8a50fff974ff4f221c22afa028091d6975efbda259303",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28837,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:59:38+00:00",
+    "elapsed": 15.713284792145714,
+    "answer": "a6ac8ad79e14e1a82974e99f3509126af267bf8fe50ecfc01037824ca3c32fa9"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 69,
+        "text": "For live requests, use a secret key with limited permissions."
+      },
+      {
+        "line": 135,
+        "text": "The capability must become `active`, and the recipient must have a corresponding payout method, before you can send payouts using it."
+      },
+      {
+        "line": 155,
+        "text": "Available to US senders only, excluding New York."
+      }
+    ],
+    "summary": "Create a reusable Stripe Global Payouts recipient before sending funds. Choose Stripe-hosted or self-managed collection in the Dashboard or API, then verify readiness for the intended payout method.",
+    "details": "- Dashboard creation supports bank accounts and crypto wallets only. Manual debit card entry is prohibited. Pay via email requires sender and recipient in the same country and is unavailable in the EU. Dashboard links expire at the earliest of three days, two opens or form completion (lines 33–49).\n- For live API requests, use a limited-permission secret key and check all five permissions before creating it. Request each intended capability on the v2 `Account`. The guide lists US RTP, Eurozone SEPA Instant, Pix for BRL in Brazil and stablecoin wallet payouts for US senders outside New York. Method availability also depends on recipient country (lines 67–95, 129–158).\n- Authenticate recipients before redirecting them to single-use API `AccountLink` URLs and before replacing used or expired links. These links expire after five minutes by default. Never email, message or embed them in iframes. Form submission can precede verification. Check for an `active` capability and an attached matching payout method before sending funds (lines 178–184, 350–356).",
+    "change": "On November 7, 2026, Stripe directed live integrations to use a restricted API key and listed six bank rails. The text mentioned crypto wallets but the accompanying nonbank table listed only debit cards (lines 67–75, 135–152). On December 29, 2026, Stripe described a limited-permission secret key, added template and permission checks, and documented RTP, SEPA Instant, crypto wallet and Pix capability paths (lines 67–77, 137–158). Both captures retain the same five permissions and payout readiness checks (November 7 lines 71–75, 344–350, December 29 lines 73–77, 350–356).",
+    "locator": "December 29, 2026, Use API keys lines 67–77, Capabilities lines 129–158 and API Confirm recipient is enabled lines 350–365.",
+    "caption": "December 2026 Stripe Global Payouts guide to recipient onboarding, live API key permissions and payout capability checks.",
+    "definition": "",
+    "answers": [
+      "Create the person or business as a recipient before sending a Stripe Global Payouts payout. The December 29, 2026 guide offers hosted or self-managed collection. In the Dashboard, enter email and country, then confirm no information remains due and at least one method is enabled. Dashboard creation supports only bank accounts and crypto wallets. Pay via email is domestic only and unavailable in the EU (lines 9–25, 33–61). For the API, sandbox secret keys work in sandbox. Live mode requires a limited-permission secret key with all five listed permissions. Create a v2 `Account` with `identity.country`, `identity.entity_type`, `contact_email`, `display_name` and `configuration.recipient.capabilities`. Set `requested` to `true` for the intended methods or rails. Examples use `2026-10-28.endive` (lines 67–102, 129–135). Check recipient country and any sender restrictions. Crypto wallet payouts are limited to US senders outside New York, and Pix covers BRL in Brazil (lines 150–158). Hosted form submission can precede verification. Before sending, confirm the relevant capability is `active` and a matching payout method is attached (lines 350–356).",
+      "On November 7, 2026, Stripe specified a restricted live API key. On December 29, 2026, it described a limited-permission secret key and directed readers to the Money movement template **Send payouts to recipients**. Check the template or custom key and add missing permissions before creation. Both captures exclude full-access live keys and list the same five permissions (November 7 lines 67–75, December 29 lines 67–77). The November table listed six bank rails and only debit cards in the second table despite mentioning wallets. December adds US `bank_accounts.rtp`, Eurozone `bank_accounts.sepa_instant`, `crypto_wallets` for stablecoin payouts by US senders outside New York and `pix` for BRL in Brazil under `configuration.recipient.capabilities` (November 7 lines 135–152, December 29 lines 137–158). These are documentation changes, with no rollout date established. December’s overview omits sending a Dashboard link yourself, but both detailed procedures retain it (both dates lines 15, 33–38). Both use `2026-10-28.endive` examples and require an active capability plus an attached matching method before sending funds (November 7 lines 344–359, December 29 lines 350–365)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:58:47+00:00",
+    "job": "S3109",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5b7b69f17745c91a63198d8e8dcd74128dfe7a9aea817069d00b360c83b6f90f",
+    "deadline": 165,
+    "bytes": 80574,
+    "thread_sha256": "0097b5f4a31bd97dbc77e6b94cb015a1b72b53ceb5859d654dfb4a64cfa86cd4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26954,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1082,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:59:22+00:00",
+    "elapsed": 35.17408124986105,
+    "answer": "12eae0a160f5016ddc5841003dc4cc8f56e814f520cde3971cb72694e80e2746"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:58:47+00:00",
+    "job": "S3109",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5b7b69f17745c91a63198d8e8dcd74128dfe7a9aea817069d00b360c83b6f90f",
+    "deadline": 165,
+    "bytes": 80574,
+    "thread_sha256": "0097b5f4a31bd97dbc77e6b94cb015a1b72b53ceb5859d654dfb4a64cfa86cd4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26954,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1082,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:59:22+00:00",
+    "elapsed": 35.17408124986105,
+    "answer": "12eae0a160f5016ddc5841003dc4cc8f56e814f520cde3971cb72694e80e2746"
+  },
+  "source/approved.json": {
+    "job": "S3109",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3109",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Global Payouts Recipient Creation\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/recipient-creation\"\nraw_files:\n  - \"stripe-global-payouts-recipient-creation-2026-12-29.md\"\n  - \"stripe-global-payouts-recipient-creation-2026-11-07.md\"\ntags: [stripe, global-payouts, accounts-v2, recipients, account-links]\n---\n\n## December 29, 2026 · Create recipients\n\nCreate a reusable Stripe Global Payouts recipient before sending funds. Choose Stripe-hosted or self-managed collection in the Dashboard or API, then verify readiness for the intended payout method.\n\n- Dashboard creation supports bank accounts and crypto wallets only. Manual debit card entry is prohibited. Pay via email requires sender and recipient in the same country and is unavailable in the EU. Dashboard links expire at the earliest of three days, two opens or form completion (lines 33–49).\n- For live API requests, use a limited-permission secret key and check all five permissions before creating it. Request each intended capability on the v2 `Account`. The guide lists US RTP, Eurozone SEPA Instant, Pix for BRL in Brazil and stablecoin wallet payouts for US senders outside New York. Method availability also depends on recipient country (lines 67–95, 129–158).\n- Authenticate recipients before redirecting them to single-use API `AccountLink` URLs and before replacing used or expired links. These links expire after five minutes by default. Never email, message or embed them in iframes. Form submission can precede verification. Check for an `active` capability and an attached matching payout method before sending funds (lines 178–184, 350–356).\n\nOn November 7, 2026, Stripe directed live integrations to use a restricted API key and listed six bank rails. The text mentioned crypto wallets but the accompanying nonbank table listed only debit cards (lines 67–75, 135–152). On December 29, 2026, Stripe described a limited-permission secret key, added template and permission checks, and documented RTP, SEPA Instant, crypto wallet and Pix capability paths (lines 67–77, 137–158). Both captures retain the same five permissions and payout readiness checks (November 7 lines 71–75, 344–350, December 29 lines 73–77, 350–356).\n\nEvidence — [[raw/stripe-global-payouts-recipient-creation-2026-12-29|Create recipients, December 29]] · December 29, 2026, Use API keys lines 67–77, Capabilities lines 129–158 and API Confirm recipient is enabled lines 350–365.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Global Payouts recipient creation\n\nCreate a person or business as a recipient before sending a payout. The guide supports Stripe-hosted collection and merchant-managed collection in both Dashboard and API workflows. Stripe's hosted form localizes and adjusts to the recipient's country, payout methods and requested capabilities (raw lines 7–25 and 154–162).\n\n### Dashboard collection links\n\nIn **Treasury > Payouts > Recipients**, add the recipient's email and country. Use **Pay via email**, send a Dashboard-created hosted form link yourself, or enter details manually. The Dashboard link expires at the earliest of three days, two opens, or completion. The guide excludes manual debit card entry and describes bank accounts and wallets for Dashboard creation. Pay via email requires sender and recipient in the same country and the guide says it is unavailable in the EU. Verify that no information remains required and at least one payout method is enabled (raw lines 27–61).\n\n### Create and verify the API recipient\n\nThe recipient is a v2 Account with recipient capabilities. In this Global Payouts workflow, supply `identity.country`, `identity.entity_type`, `contact_email`, `display_name` and the intended `configuration.recipient.capabilities`. Set `requested=true` for each appropriate capability. Include `requirements`, `configuration.recipient` and `identity` at creation to read their values. Omitted properties are returned as null regardless of their value. In a merchant-managed flow, retrieve `requirements`, inspect entries with nonempty `impact.restricts_capabilities`, and submit the requested information through Accounts Update (raw lines 77–95, 127–152 and 262–307).\n\nUse sandbox secret keys in sandbox. Live mode requires a restricted key. The guide lists Recipient Configuration Write, Financial Accounts Read, Payout Methods Write, Outbound Payments Write and Payout Intents Write. Its versioned requests use `2026-10-28.endive` (raw lines 63–75, 97–124 and 324–340).\n\n### Hosted collection through Account Links\n\nThe API `AccountLink` is single-use and defaults to five minutes. Read `expires_at` for its actual expiry. Authenticate the recipient before browser-tab or window redirection and again at `refresh_url` before generating a replacement. Keep these API links out of email, messages and iframes. Use `account_onboarding` with the relevant return and refresh URLs for first collection and `account_update` for updates. A return can follow form completion or departure (raw lines 154–178, 194–217 and 233–260).\n\n`v2.core.account_link.returned` indicates that the hosted form was submitted. Capability verification is asynchronous and can change later. Listen for `v2.core.account[configuration.recipient].capability_status_updated` for changes. Before sending funds, retrieve the Account with `configuration.recipient` in `include`, verify that the relevant capability is `active`, and separately confirm that a payout method of the corresponding type is attached. `v2.core.account[requirements].updated` can signal later information needs (raw lines 344–359 and 413–417).\n\n### Payout methods and currency defaults\n\nUse the recipient Account ID in `Stripe-Context` to create an OutboundSetupIntent and to list the recipient's PayoutMethods. For the later PayoutIntent or OutboundPayment, use the PayoutMethod ID returned by setup (`usba_test_…` in the example). The `osi_test_…` ID identifies the OutboundSetupIntent itself. The bank account spec is the separate country-specific field and validation lookup. The guide lists bank rail and card capability paths. It mentions crypto wallets in the introductory capability prose, while the paired table prints only the debit card row (raw lines 127–152 and 309–374).\n\nSet per-currency defaults in `defaults.payout_methods` using lowercase ISO currency codes and recipient-owned PayoutMethod IDs. Specifying a PayoutMethod on a payout overrides the recipient's default for that currency (raw lines 376–410).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-api-v2-core-accounts-create#Create a configured Account]]\n- [[source-stripe-api-v2-core-account-links-create#Create a single-use hosted flow]]\n- [[source-stripe-api-v2-core-accounts-update#August 2026 preview Accounts v2 default payout methods]]\n- [[source-stripe-global-payouts-recipient-requirements#November 2026 Global Payouts recipient requirements]]\n- [[source-stripe-global-payouts-send-money#November 2026 sending Stripe Global Payouts]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-recipient-creation-2026-12-29|December 29, 2026 · Create recipients]]\n\n- [[raw/stripe-global-payouts-recipient-creation-2026-11-07|November 2026 Global Payouts recipient creation guide]]\n",
+      "quotes": [
+        {
+          "text": "For live requests, use a secret key with limited permissions.",
+          "location": "L69"
+        },
+        {
+          "text": "The capability must become `active`, and the recipient must have a corresponding payout method, before you can send payouts using it.",
+          "location": "L135"
+        },
+        {
+          "text": "Available to US senders only, excluding New York.",
+          "location": "L155"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3109-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-global-payouts-recipient-creation#December 29, 2026 · Create recipients|Create recipients]] — December 2026 Stripe Global Payouts guide to recipient onboarding, live API key permissions and payout capability checks.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-global-payouts-recipient-creation-2026-12-29.md",
+      "raw_sha256": "654043c45be64372ab702c71c8afc278b6ed58b5b73c39b287095f849daeea1c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 69,
+          "text": "For live requests, use a secret key with limited permissions."
+        },
+        {
+          "line": 135,
+          "text": "The capability must become `active`, and the recipient must have a corresponding payout method, before you can send payouts using it."
+        },
+        {
+          "line": 155,
+          "text": "Available to US senders only, excluding New York."
+        }
+      ],
+      "summary": "Create a reusable Stripe Global Payouts recipient before sending funds. Choose Stripe-hosted or self-managed collection in the Dashboard or API, then verify readiness for the intended payout method.",
+      "details": "- Dashboard creation supports bank accounts and crypto wallets only. Manual debit card entry is prohibited. Pay via email requires sender and recipient in the same country and is unavailable in the EU. Dashboard links expire at the earliest of three days, two opens or form completion (lines 33–49).\n- For live API requests, use a limited-permission secret key and check all five permissions before creating it. Request each intended capability on the v2 `Account`. The guide lists US RTP, Eurozone SEPA Instant, Pix for BRL in Brazil and stablecoin wallet payouts for US senders outside New York. Method availability also depends on recipient country (lines 67–95, 129–158).\n- Authenticate recipients before redirecting them to single-use API `AccountLink` URLs and before replacing used or expired links. These links expire after five minutes by default. Never email, message or embed them in iframes. Form submission can precede verification. Check for an `active` capability and an attached matching payout method before sending funds (lines 178–184, 350–356).",
+      "change": "On November 7, 2026, Stripe directed live integrations to use a restricted API key and listed six bank rails. The text mentioned crypto wallets but the accompanying nonbank table listed only debit cards (lines 67–75, 135–152). On December 29, 2026, Stripe described a limited-permission secret key, added template and permission checks, and documented RTP, SEPA Instant, crypto wallet and Pix capability paths (lines 67–77, 137–158). Both captures retain the same five permissions and payout readiness checks (November 7 lines 71–75, 344–350, December 29 lines 73–77, 350–356).",
+      "locator": "December 29, 2026, Use API keys lines 67–77, Capabilities lines 129–158 and API Confirm recipient is enabled lines 350–365.",
+      "caption": "December 2026 Stripe Global Payouts guide to recipient onboarding, live API key permissions and payout capability checks.",
+      "definition": "",
+      "answers": [
+        "Create the person or business as a recipient before sending a Stripe Global Payouts payout. The December 29, 2026 guide offers hosted or self-managed collection. In the Dashboard, enter email and country, then confirm no information remains due and at least one method is enabled. Dashboard creation supports only bank accounts and crypto wallets. Pay via email is domestic only and unavailable in the EU (lines 9–25, 33–61). For the API, sandbox secret keys work in sandbox. Live mode requires a limited-permission secret key with all five listed permissions. Create a v2 `Account` with `identity.country`, `identity.entity_type`, `contact_email`, `display_name` and `configuration.recipient.capabilities`. Set `requested` to `true` for the intended methods or rails. Examples use `2026-10-28.endive` (lines 67–102, 129–135). Check recipient country and any sender restrictions. Crypto wallet payouts are limited to US senders outside New York, and Pix covers BRL in Brazil (lines 150–158). Hosted form submission can precede verification. Before sending, confirm the relevant capability is `active` and a matching payout method is attached (lines 350–356).",
+        "On November 7, 2026, Stripe specified a restricted live API key. On December 29, 2026, it described a limited-permission secret key and directed readers to the Money movement template **Send payouts to recipients**. Check the template or custom key and add missing permissions before creation. Both captures exclude full-access live keys and list the same five permissions (November 7 lines 67–75, December 29 lines 67–77). The November table listed six bank rails and only debit cards in the second table despite mentioning wallets. December adds US `bank_accounts.rtp`, Eurozone `bank_accounts.sepa_instant`, `crypto_wallets` for stablecoin payouts by US senders outside New York and `pix` for BRL in Brazil under `configuration.recipient.capabilities` (November 7 lines 135–152, December 29 lines 137–158). These are documentation changes, with no rollout date established. December’s overview omits sending a Dashboard link yourself, but both detailed procedures retain it (both dates lines 15, 33–38). Both use `2026-10-28.endive` examples and require an active capability plus an attached matching method before sending funds (November 7 lines 344–359, December 29 lines 350–365)."
+      ]
+    },
+    "review": {
+      "job_id": "S3109",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes revised key guidance and expanded capability tables from unchanged permissions, Dashboard options and payout readiness checks. Sender restrictions, recipient country, link lifetimes and asynchronous verification are correctly scoped. All three quotes match their cited lines. The reciprocal link resolves to the correct dated chapter and accurately describes its scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3109-route"
+      ]
+    },
+    "review_sha256": "a6ac8ad79e14e1a82974e99f3509126af267bf8fe50ecfc01037824ca3c32fa9",
+    "worker_sha256": "12eae0a160f5016ddc5841003dc4cc8f56e814f520cde3971cb72694e80e2746",
+    "baseline": "def5f61c50893af1d835e022affa4ee0643c2ee7049877e265bff2b1b9c28d8b"
+  }
+}

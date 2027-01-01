@@ -1,0 +1,81 @@
+{
+  "job_id": "api-invoice-line-item-invoices-remove-lines-bulk",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-line-item/invoices/remove-lines/bulk",
+  "raw_path": "raw/stripe-api-invoice-line-item-invoices-remove-lines-bulk-2026-11-07.md",
+  "raw_sha256": "fe15f403b14735c84228f52db24bc119970110ac4c7e8636e126593939161bfa",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 83
+    },
+    {
+      "start": 84,
+      "end": 161
+    },
+    {
+      "start": 162,
+      "end": 219
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Removes multiple line items from an invoice. This is only possible when an invoice is still a draft.",
+      "location": "raw/stripe-api-invoice-line-item-invoices-remove-lines-bulk-2026-11-07.md:7"
+    },
+    {
+      "text": "lines[0][behavior]=delete",
+      "location": "raw/stripe-api-invoice-line-item-invoices-remove-lines-bulk-2026-11-07.md:25"
+    },
+    {
+      "text": "lines[1][behavior]=unassign",
+      "location": "raw/stripe-api-invoice-line-item-invoices-remove-lines-bulk-2026-11-07.md:27"
+    },
+    {
+      "text": "The updated invoice without the removed line items is returned upon success.",
+      "location": "raw/stripe-api-invoice-line-item-invoices-remove-lines-bulk-2026-11-07.md:219"
+    },
+    {
+      "text": "il_1NuhUa2eZvKYlo2CC98Fg3Bo",
+      "location": "raw/stripe-api-invoice-line-item-invoices-remove-lines-bulk-2026-11-07.md:87"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 657–663 and 695–699",
+      "finding": "Routes to the subscription invoices concept and guide, but the inspected entries do not identify this operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 17–31 and 54–70",
+      "finding": "Documents ordinary finalization limits, independent finalized-invoice editing preview, adding draft items, and draft review timing."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 46–78",
+      "finding": "Draft-window and adding-charges sections cover individual additions and pending items, not bulk removal."
+    }
+  ],
+  "findings": [
+    "Bulk remove is draft-only and targets a specific invoice ID with required lines array plus optional invoice_metadata.",
+    "The request example demonstrates line IDs and both delete/unassign behavior selectors. The linked child schema is not captured.",
+    "The sample response retains both IDs targeted for removal and uses an upcoming lines URL despite prose saying a successful return omits removed lines."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The draft editing route leaves how to remove multiple lines and how to interpret the conflicting sample unresolved. Draft-only gating and the sample's direct contradiction are both material when implementing or checking this mutation.",
+  "proposed_routing": "Index the Bulk remove invoice line items endpoint in Stripe's invoice API area and link it from the Subscription Invoices draft-window section, separate from the finalized-invoice editing preview.",
+  "uncertainties": [
+    "No full child input schema, exact delete/unassign side effects, atomicity, batch limit, or error contract is established. The version is from the request example. The example response does not verify successful removal.",
+    "The invoice_metadata note uses `metadata` in its all-keys-unset wording; the capture does not resolve whether that name is literal for this request."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/invoice-line-item/invoices/remove-lines/bulk documents removing multiple invoice line items while an invoice is still a draft (raw lines 5-7). The 2026-10-28.endive example posts to /v1/invoices/{id}/remove_lines and illustrates separate line IDs with delete and unassign behaviors (raw lines 18-28). It lists required invoice ID and lines array, optional invoice_metadata, an updated invoice without removed lines on success, and an error otherwise (raw lines 206-219). The Customer and Invoice setup applies to the snippet (raw lines 9-16). Both requested line IDs reappear in the test response at raw line 87 and raw line 125, with an upcoming-lines list URL at raw line 164 and draft status at raw line 188. The response example therefore does not confirm successful removal. The capture gives no child schema, precise behavior side effects, atomicity or detailed errors.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoice-line-item/invoices/remove-lines/bulk. The indexed Stripe Subscription Invoices source and concept explain draft edits and a separate preview for finalized invoices, but do not supply this bulk removal operation or reconcile its response example. The draft-only rule and expected success shape are factual (raw line 7, raw lines 206-219), the request selectors and version are example evidence (raw lines 20-28), and the lines and error hyperlinks are navigation (raw line 211, raw line 219). Add a dedicated API route linked from Working with the draft window, preserving the contradiction that both requested removal targets appear in the sample (raw line 87, raw line 125) and the unverified behavior, batch, and error details."
+  }
+}

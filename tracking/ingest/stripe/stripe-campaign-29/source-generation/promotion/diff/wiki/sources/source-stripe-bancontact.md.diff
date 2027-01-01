@@ -1,0 +1,37 @@
+--- wiki/sources/source-stripe-bancontact.md
++++ wiki/sources/source-stripe-bancontact.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: Bancontact Payments"
+ type: source
+ date_ingested: 2026-05-03
+-date_updated: 2026-11-15
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/bancontact"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-bancontact-off-session-payments-checkout-2026-11-07.md"
+   - "stripe-payments-bancontact-2026-11-07.md"
+   - "stripe-bancontact-2025.md"
+ tags: [stripe, bancontact, belgium, eur, bank-redirect, sepa-debit, authenticated]
+@@ -27,6 +28,14 @@
+ 
+ The May overview called recurring payments possible through [[stripe-sepa-debit]], and separate May [[source-stripe-bancontact-set-up-payment|setup]] and [[source-stripe-bancontact-save-during-payment|save-during-payment]] guides describe Bancontact-initiated SetupIntent or PaymentIntent `setup_future_usage` flows that generate a SEPA Direct Debit PaymentMethod. The November overview marks native Bancontact recurring, SetupIntents and Bancontact PaymentIntents with `setup_future_usage` unsupported. These captures do not establish whether the older Bancontact-to-SEPA paths remain supported for a given account or integration. Do not reinterpret the newer exclusions as a proven ban on all SEPA reuse, or the older guides as proof of current setup support.
+ 
++### September 2026 Endive Bancontact Checkout off-session reuse
++
++The September 30, 2026 Endive changelog documents a [[source-stripe-api-checkout-sessions-create|Checkout Session Create]] path. Set `payment_method_options.bancontact.setup_future_usage` or `payment_intent_data.setup_future_usage` to `off_session`. After the customer completes the Bancontact payment, Stripe generates a reusable [[stripe-sepa-debit|SEPA Direct Debit]] payment method. Checkout can thereby collect a mandate for later recurring SEPA Direct Debit payments without requiring customers to re-authenticate. The subsequent payment method is SEPA Direct Debit (changelog raw lines 9–13).
++
++The REST and SDK tables widen the Bancontact-specific `payment_method_options.bancontact.setup_future_usage` on Checkout Session Create and the returned Session from `none` to `none` or `off_session`. The `payment_intent_data` option is separately described in the prose. The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 17–74).
++
++This release covers Checkout. The broader PaymentIntent and SetupIntent support differences above remain unresolved. The note gives no precedence if both inputs are set, account eligibility, mandate UI, generated method retrieval, or failed-payment behavior. See [[stripe-bancontact#Integration|Bancontact integrations]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
+ ## Detail locators
+ 
+ - New raw lines 18–40: account, customer and payment eligibility; lines 41–65: capability matrix.
+@@ -43,5 +52,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-bancontact-off-session-payments-checkout-2026-11-07|September 2026 Endive Bancontact Checkout off-session reuse]]
+ - [[raw/stripe-payments-bancontact-2026-11-07|Bancontact overview, captured 2026-11-07]] — full later overview and support matrix.
+ - [[raw/stripe-bancontact-2025|Bancontact overview, captured 2026-05-03]] — earlier properties, illustrated flows and historical refund limit.

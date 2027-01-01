@@ -1,0 +1,80 @@
+--- raw/stripe-billing-subscriptions-change-price-2026-11-07.md
++++ raw/stripe-billing-subscriptions-change-price-2026-12-29.md
+@@ -15,7 +15,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}}
++  -d "customer={{CUSTOMER_ID}}"
+ ```
+ 
+ The returns the set of subscriptions for the specified customer, from which you can retrieve the subscription ID (`id`), any subscription item IDs (`items.data.id`) and the subscription items price ID (`items.data.price.id`).
+@@ -27,7 +27,7 @@
+   "has_more": false,
+   "data": [
+     {
+-      "id": "su_1NXPiE2eZvKYlo2COk9fohqA",
++      "id": "{{SUBSCRIPTION_ID}}",
+       "object": "subscription",
+       "application": null,
+       "application_fee_percent": null,
+@@ -38,7 +38,7 @@
+         "object": "list",
+         "data": [
+           {
+-            "id": "si_OK3pbS1dvdQYJP",
++            "id": "{{SUBSCRIPTION_ITEM_ID}}",
+             "object": "subscription_item",
+             "billing_thresholds": null,
+             "created": 1690208774,
+@@ -66,7 +66,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "items[0][id]={{SUB_ITEM_ID}}" \
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
+   -d "items[0][price]={{NEW_PRICE_ID}}"
+ ```
+ 
+@@ -77,7 +77,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "items[0][id]={{SUB_ITEM_ID}}" \
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
+   -d "items[0][deleted]=true" \
+   -d "items[1][price]={{NEW_PRICE_ID}}"
+ ```
+@@ -92,9 +92,9 @@
+ Use this option if you don’t need to make any other changes at the subscription level.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/subscription_items/{{SUBSCRIPTIONITEM_ID}} \
++curl https://api.stripe.com/v1/subscription_items/{{SUBSCRIPTION_ITEM_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d price={{NEW_PRICE_ID}}
++  -d "price={{NEW_PRICE_ID}}"
+ ```
+ 
+ ## Billing periods
+@@ -103,7 +103,7 @@
+ 
+ ### Subscription schedules
+ 
+-If you’re changing a subscription at the end of its billing period, consider using a [subscription schedule](https://docs.stripe.com/billing/subscriptions/subscription-schedules.md#changing-subscriptions) to manage the transition. When using subscription schedules, follow [best practices](https://docs.stripe.com/billing/subscriptions/subscription-schedules.md#subscription-schedule-sub-updates) to prevent unexpected subscription overwrites.
++If you’re changing a subscription at the end of its billing period, consider using a [subscription schedule](https://docs.stripe.com/billing/subscriptions/subscription-schedules/use-cases.md#changing-subscriptions) to manage the transition. When using subscription schedules, follow [best practices](https://docs.stripe.com/billing/subscriptions/subscription-schedules.md#subscription-schedule-sub-updates) to prevent unexpected subscription overwrites.
+ 
+ ## Usage-based billing with Billing Meters
+ 
+@@ -116,9 +116,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions/{{SUBSCRIPTION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "items[0][id]={{SUB_ITEM_ID}}" \
+-  -d "items[0][price]={{NEW_PRICE_ID}}" \
+-  -d "items[0][clear_usage]=true"
++  -d "items[0][id]={{SUBSCRIPTION_ITEM_ID}}" \
++  -d "items[0][price]={{NEW_PRICE_ID}}"
+ ```
+ 
+ ## Proration

@@ -24,6 +24,8 @@ The November 7, 2026 retail guide describes four independently usable stages: ca
 
 A seller running its own UCP checkout can advertise the Stripe Payments handler and accept a card SPT on checkout completion. The seller confirms a Stripe PaymentIntent with that token. See the November 7, 2026 [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp|seller-run UCP checkout guide]] for prerequisites and the seller-side contract.
 
+- [[source-stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents#November 2026 agentic selling for Connect SaaS platforms]] — Agentic selling access, product feed and optional order hooks for Connect SaaS platforms.
+
 ## Catalog Feed API (v2)
 
 ```js
@@ -51,6 +53,8 @@ Listen to `checkout.session.completed`. Expand with `Stripe-Version: 2025-12-15.
 **Checkout customization hook**: dynamic tax rates + shipping options returned to Stripe before checkout; same idempotency requirement.
 
 The November 7, 2026 retail guide marks order approval, checkout customization, and the product price and availability hook as Frontier. Handling every checkout event through seller-hosted endpoints is a separate US-only private preview. See [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks]] for the request and response contracts and their payment boundaries.
+
+- [[source-stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents#Checkout hooks, tax and fees]] — Connect SaaS checkout hooks, separate timeout behavior and exact response scopes.
 
 ## Manual Capture
 
@@ -96,6 +100,8 @@ ACS also enables AI interfaces (agents) to embed commerce. Two modes:
 
 - [[source-stripe-agentic-commerce-agents-webmcp]] — November 2026 experimental browser WebMCP guide for Stripe payment UIs, runtime discovery and user confirmation.
 
+- [[source-stripe-agentic-commerce-for-agents#April 2026 preview Orchestrated Commerce Agreements API|April 2026 preview Orchestrated Commerce Agreements API]] — The April 22, 2026 preview documents automatic agreement confirmation on behalf of the agent at first SPT issuance to the seller, and on behalf of the seller when the SPT payment is processed.
+
 ## MCP App Monetization
 
 Stripe also supports adding checkout to **MCP apps** (Model Context Protocol hosts like ChatGPT and Claude) for one-time purchases, subscriptions, tips, and donations.
@@ -124,6 +130,9 @@ In [Stripe AI at `335fe82`](../sources/stripe/github/source-github-ai.md), Direc
 
 ## Sources
 
+- [[source-stripe-mcp]] — Related guide from November 7, 2026 on Stripe’s own MCP server for agent access to Stripe APIs and knowledge searches, including authentication and Dashboard approval.
+
+
 - [[source-stripe-agentic-commerce-for-sellers]] — seller integration guide: catalog feed upload, order fulfillment, hooks, manual capture
 - [[source-stripe-agentic-commerce-custom-integration]] — custom integration (third-party processors): reverse API hooks, SPT resolve, payment recording
 - [[source-stripe-mcp-monetize]] — MCP app monetization: Redirect vs Instant Checkout (OpenAI private beta) comparison
@@ -135,3 +144,23 @@ In [Stripe AI at `335fe82`](../sources/stripe/github/source-github-ai.md), Direc
 - [[source-stripe-agentic-commerce-sellers-use-cases-booking]] — November 2026 seller guide for agent booking interfaces, payment handlers and safe completion retries.
 
 - [[source-stripe-agentic-commerce-sellers-use-cases-retail-catalog]] — November 2026 seller guide for catalog export, price and availability checks, and promotions.
+
+## December 2026 documentation
+
+- [[source-stripe-agentic-commerce-agents-elements#December 29, 2026 · Collect cards for agentic tokens with Elements|Collect cards for agentic tokens with Elements]] — December 29, 2026 Stripe agent platform guide to saving Visa and Mastercard cards without charging through Elements and the Intents APIs, then validating them on the server for agentic token enrollment.
+- [[source-stripe-agentic-commerce-agents-embed-checkout#December 29, 2026 · Embed checkout UIs within your agent|Embed checkout UIs within your agent]] — December 29, 2026 Stripe guide to choosing an embedded form or Elements for AI assistants to collect new details or let buyers confirm saved information within requested scopes.
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet-balance-and-approval-policies#December 29, 2026 · Pay with a Link balance|Pay with a Link balance]] — December 29, 2026 Link Agent Wallet guide to automatic approval when the customer’s balance covers the purchase and the amount is within that OAuth client’s policy threshold, manual approval fallback and Mercator payment recovery.
+- [[source-stripe-agentic-commerce-concepts-agent-identification#December 29, 2026 · Agentic payment detection|Agentic payment detection]] — December 29, 2026 Stripe guide to Radar rules for agent-initiated payments, browser signal requirements and credential-based detection without a browser.
+- [[source-stripe-agentic-commerce-concepts-agentic-tokens#December 29, 2026 · Agentic tokens|Agentic tokens]] — December 2026 private-preview guide for agent platforms enrolling Visa or Mastercard cards and resolving active issued SPTs for amount-specific, single-use cryptograms.
+- [[source-stripe-agentic-commerce-sellers-one-time-payments#December 29, 2026 · Accept one-time payments from agents|Accept one-time payments from agents]] — December 29, 2026 Stripe seller guide to accepting a single agent purchase through an API or MCP server with a purchase-specific SPT and an existing Payment Intents integration, illustrated with `2026-09-30.preview`.
+- [[source-stripe-directory-inspect#December 29, 2026 · Inspect transaction routes for a business|Inspect transaction routes for a business]] — Stripe Directory Inspect preview guide (`2026-10-28.preview`) for agents checking transaction routes for a known business hostname and falling back when no usable route is listed.
+
+- [[source-stripe-agentic-commerce-agents-link-agent-wallet#December 29, 2026 · Link Agent Wallet|Link Agent Wallet]] — December 29, 2026 Link Agent Wallet guide to when an agent can spend a customer’s Link balance without approval and when a spend request needs approval.
+- [[source-stripe-agentic-commerce-sellers-use-cases-booking#December 29, 2026 · Accept service bookings and payments from agents|Accept service bookings and payments from agents]] — December 29, 2026 Stripe seller guide to accepting agent bookings through web checkout, APIs or MCP and processing customer-approved payment credentials.
+
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout#December 29, 2026 · Stripe-managed checkout for agent purchases|Stripe-managed checkout for agent purchases]] — December 2026 seller guide to Stripe-managed retail checkout for agent purchases, catalog imports, agent approval and order fulfillment
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp#December 29, 2026 · Use your own checkout|Use your own checkout]] — Stripe seller guide to configuring the payments handler and charging card SPTs in a seller-run UCP checkout.
+- [[source-stripe-agentic-commerce-sellers-use-cases-retail-how-it-works#December 29, 2026 · How selling through agents works|How selling through agents works]] — Retail guide to Stripe-managed agent purchases and seller control over catalog, checkout, payments and orders.
+
+- [[source-stripe-connect-saas-tasks-enable-in-context-selling-on-ai-agents#December 29, 2026 · Sell through agents as a SaaS platform|Sell through agents as a SaaS platform]] — Stripe Connect SaaS guide to US agent selling, connected-account catalog imports and checkout approval hooks
+- [[source-stripe-mcp#December 29, 2026 · Model Context Protocol (MCP)|Model Context Protocol (MCP)]] — December 29, 2026 guide to Stripe’s MCP server for AI agents, OAuth session expiry, API key migration and connected-account access.

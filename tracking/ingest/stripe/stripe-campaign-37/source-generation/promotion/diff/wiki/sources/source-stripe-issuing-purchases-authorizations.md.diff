@@ -1,0 +1,22 @@
+--- wiki/sources/source-stripe-issuing-purchases-authorizations.md
++++ wiki/sources/source-stripe-issuing-purchases-authorizations.md
+@@ -21,6 +21,10 @@
+ 
+ In the guide’s Basil-and-newer matrix, awaiting a decision, approved and awaiting capture, partial capture, and partial reversal can remain `pending`. Partial capture followed by full reversal of the remainder or expiry is `closed`. Partial reversal followed by capture of the remainder is `closed`, and partial reversal followed by expiry is `expired`. The late full or partial capture rows after expiry retain `expired`, as does partial reversal after expiry. Full reversal after expiry is `reversed`. Read approval separately from [[source-stripe-api-issuing-authorizations-object#Approval and lifecycle status|lifecycle status]] (raw lines 58–77).
+ 
++- [[source-stripe-issuing-purchases-transactions]] — November 2026 Stripe guide — Issuing transactions.
++
++- [[source-stripe-issuing-stablecoin-cards-authorizations]] — November 2026 Stripe guide — Authorizations and webhooks for stablecoin-backed cards.
++
+ ## Amounts, increments, and partial reversals
+ 
+ The guide describes network daily rate conversion into the card currency when holding funds. `merchant_amount` is the local purchase amount, and `amount` represents the expected amount in the card currency before capture. Partial approvals rely on `is_amount_controllable=true` and a response amount. A partial approval with cashback must cover the full `cashback_amount`. The guide also links the separate [[source-stripe-api-issuing-authorizations-approve|deprecated Approve endpoint]] and a test authorization Create example (raw lines 79–123).
+@@ -35,6 +39,8 @@
+ 
+ Stripe permits recurring authorizations on expired cards in the guide. It names Card cancellation or Cardholder deactivation to decline future recurring authorizations and separately says captures of prior approvals can proceed. Financial Account-backed authorizations use the `treasury` field for related Transaction, ReceivedCredit and ReceivedDebit references (raw lines 232–238).
+ 
++- [[source-stripe-api-issuing-authorizations-object#November 2026 enriched merchant data]] — November 2026 Stripe guide — Enriched merchant data.
++
+ ## Outcomes and declines without a record
+ 
+ The Dashboard and `request_history.reason` expose the decision reason. The guide distinguishes `network_fallback` when Stripe has a timeout or error responding to the network from `webhook_timeout` when the integrator’s decision does not arrive in time. For a dedicated BIN with Stripe Autopilot configured, the guide says the network makes its fallback decision using STIP. When the network approves despite a Stripe decline, the guide says to treat the authorization as approved. It says Stripe does not hold funds for that outcome, although the funds might still be captured (raw lines 240–265). See the separately dated [[source-stripe-api-issuing-authorizations-object#December 2024 Acacia Issuing network fallback authorizations|Acacia fallback reference]].

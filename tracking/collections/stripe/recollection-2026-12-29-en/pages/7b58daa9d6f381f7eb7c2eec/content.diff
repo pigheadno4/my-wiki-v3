@@ -1,0 +1,360 @@
+--- raw/stripe-connect-saas-quickstart-2026-11-07.md
++++ raw/stripe-connect-saas-quickstart-2026-12-29.md
+@@ -43,7 +43,7 @@
+         });
+ 
+         if (!response.ok) {
+-            console.error("Subscription failed:", data);
++            console.error("Subscription failed:", await response.text());
+             return;
+         }
+         const data = await response.json();
+@@ -120,13 +120,6 @@
+     >
+       Go to Connected Account dashboard
+     </a>
+-      {/* Show manage billing button */}
+-      <form action="/api/create-portal-session" method="POST">
+-        <input type="hidden" name="session_id" value={sessionId} />
+-        <button className="button" type="submit">
+-          Manage billing information
+-        </button>
+-      </form>
+       <Link to="/" className="button">
+         Back to products
+       </Link>
+@@ -208,6 +201,74 @@
+   };
+ const { Stripe } = require("stripe");
+ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
++app.post(
++  "/api/webhook",
++  express.raw({ type: "application/json" }),
++  (request, response) => {
++    let event = JSON.parse(request.body);
++    // Replace this endpoint secret with your endpoint's unique secret
++    // If you are testing with the CLI, find the secret by running 'stripe listen'
++    // If you are using an endpoint defined with the API or dashboard, look in your webhook settings
++    // at https://dashboard.stripe.com/webhooks
++    const endpointSecret = "placeholder_secret";
++
++    // Only verify the event if you have an endpoint secret defined.
++    // Otherwise use the basic event deserialized with JSON.parse
++    if (endpointSecret) {
++      const signature = request.headers["stripe-signature"];
++      try {
++        event = stripe.webhooks.constructEvent(
++          request.body,
++          signature,
++          endpointSecret
++        );
++      } catch (err) {
++        console.log(`⚠️  Webhook signature verification failed.`, err.message);
++        return response.sendStatus(400);
++      }
++    }
++
++    let stripeObject;
++    let status;
++    // Handle the event
++    switch (event.type) {
++      case "customer.subscription.trial_will_end":
++        stripeObject = event.data.object;
++        status = stripeObject.status;
++        console.log(`Subscription status is ${status}.`);
++        // Then define and call a method to handle the subscription trial ending.
++        // handleSubscriptionTrialEnding(stripeObject);
++        break;
++      case "customer.subscription.deleted":
++        stripeObject = event.data.object;
++        status = stripeObject.status;
++        console.log(`Subscription status is ${status}.`);
++        // Then define and call a method to handle the subscription deleted.
++        // handleSubscriptionDeleted(stripeObject);
++        break;
++      case "checkout.session.completed":
++        stripeObject = event.data.object;
++        status = stripeObject.status;
++        console.log(`Checkout Session status is ${status}.`);
++        // Then define and call a method to handle the checkout session completed.
++        // handleCheckoutSessionCompleted(stripeObject);
++        break;
++      case "checkout.session.async_payment_failed":
++        stripeObject = event.data.object;
++        status = stripeObject.status;
++        console.log(`Checkout Session status is ${status}.`);
++        // Then define and call a method to handle the checkout session failed.
++        // handleCheckoutSessionFailed(stripeObject);
++        break;
++
++      default:
++        // Unexpected event type
++        console.log(`Unhandled event type ${event.type}.`);
++    }
++    // Return a 200 response to acknowledge receipt of the event
++    response.send();
++  }
++);
+ // Create a sample product and return a price for it
+ router.post("/create-product", async (req, res) => {
+   const productName = req.body.productName;
+@@ -370,7 +431,7 @@
+     cancel_url: `${process.env.DOMAIN}`,
+     ...(mode === 'subscription' ? {
+       subscription_data: {
+-        application_fee_amount: 123,
++        application_fee_percent: 10,
+       },
+     } : {
+       payment_intent_data: {
+@@ -396,74 +457,6 @@
+   // Redirect to the billing portal
+   res.redirect(303, portalSession.url);
+ });
+-router.post(
+-  "/webhook",
+-  express.raw({ type: "application/json" }),
+-  (request, response) => {
+-    let event = request.body;
+-    // Replace this endpoint secret with your endpoint's unique secret
+-    // If you are testing with the CLI, find the secret by running 'stripe listen'
+-    // If you are using an endpoint defined with the API or dashboard, look in your webhook settings
+-    // at https://dashboard.stripe.com/webhooks
+-    const endpointSecret = "";
+-
+-    // Only verify the event if you have an endpoint secret defined.
+-    // Otherwise use the basic event deserialized with JSON.parse
+-    if (endpointSecret) {
+-      const signature = request.headers["stripe-signature"];
+-      try {
+-        event = stripe.webhooks.constructEvent(
+-          request.body,
+-          signature,
+-          endpointSecret
+-        );
+-      } catch (err) {
+-        console.log(`⚠️  Webhook signature verification failed.`, err.message);
+-        return response.sendStatus(400);
+-      }
+-    }
+-
+-    let stripeObject;
+-    let status;
+-    // Handle the event
+-    switch (event.type) {
+-      case "customer.subscription.trial_will_end":
+-        stripeObject = event.data.object;
+-        status = stripeObject.status;
+-        console.log(`Subscription status is ${status}.`);
+-        // Then define and call a method to handle the subscription trial ending.
+-        // handleSubscriptionTrialEnding(stripeObject);
+-        break;
+-      case "customer.subscription.deleted":
+-        stripeObject = event.data.object;
+-        status = stripeObject.status;
+-        console.log(`Subscription status is ${status}.`);
+-        // Then define and call a method to handle the subscription deleted.
+-        // handleSubscriptionDeleted(stripeObject);
+-        break;
+-      case "checkout.session.completed":
+-        stripeObject = event.data.object;
+-        status = stripeObject.status;
+-        console.log(`Checkout Session status is ${status}.`);
+-        // Then define and call a method to handle the subscription deleted.
+-        // handleCheckoutSessionCompleted(stripeObject);
+-        break;
+-      case "checkout.session.async_payment_failed":
+-        stripeObject = event.data.object;
+-        status = stripeObject.status;
+-        console.log(`Checkout Session status is ${status}.`);
+-        // Then define and call a method to handle the subscription deleted.
+-        // handleCheckoutSessionFailed(stripeObject);
+-        break;
+-
+-      default:
+-        // Unexpected event type
+-        console.log(`Unhandled event type ${event.type}.`);
+-    }
+-    // Return a 200 response to acknowledge receipt of the event
+-    response.send();
+-  }
+-);
+ Stripe.api_key = ENV["STRIPE_SECRET_KEY"]
+ stripe_client = Stripe::StripeClient.new(ENV["STRIPE_SECRET_KEY"])
+ \# Create a sample product and return a price for it
+@@ -635,7 +628,7 @@
+ 
+   # Add Connect-specific parameters based on payment mode
+   if mode == 'subscription'
+-    session_params[:subscription_data] = { application_fee_amount: 123 }
++    session_params[:subscription_data] = { application_fee_percent: 10 }
+   else
+     session_params[:payment_intent_data] = { application_fee_amount: 123 }
+   end
+@@ -729,7 +722,7 @@
+     halt 400
+   end
+ 
+-  if event_notif.type == "v2.account.created"
++  if event_notif.type == "v2.core.account.created"
+     stripe_object = event_notif.fetch_related_object
+     event = event_notif.fetch_event
+     # handle_v2_account_created(stripe_object)
+@@ -894,7 +887,7 @@
+       **(
+         {
+           'subscription_data': {
+-            'application_fee_amount': 123,
++            'application_fee_percent': 10,
+           }
+         } if mode == 'subscription' else {
+           'payment_intent_data': {
+@@ -975,6 +968,7 @@
+ 
+     # Return a 200 response to acknowledge receipt of the event
+     return jsonify({'status': 'success'})
++	portalSession "github.com/stripe/stripe-go/v84/billingportal/session"
+ 	stripe.Key = os.Getenv("STRIPE_SECRET_KEY")
+ 	http.HandleFunc("/api/subscribe-to-platform", subscribeToPlatform)
+ 	http.HandleFunc("/api/create-portal-session", createPortalSession)
+@@ -1201,7 +1195,7 @@
+ 	// Add Connect-specific parameters based on payment mode
+ 	if mode == "subscription" {
+ 		checkoutSessionParams.SubscriptionData = &stripe.CheckoutSessionSubscriptionDataParams{
+-			ApplicationFeeAmount: stripe.Int64(123),
++			ApplicationFeePercent: stripe.Float64(10),
+ 		}
+ 	} else {
+ 		checkoutSessionParams.PaymentIntentData = &stripe.CheckoutSessionPaymentIntentDataParams{
+@@ -1248,6 +1242,8 @@
+ 		signature := r.Header.Get("Stripe-Signature")
+ 		e, err := webhook.ConstructEvent(payload, signature, endpointSecret)
+ 		if err != nil {
++			fmt.Fprintf(os.Stderr, "Webhook signature verification failed. %v\n", err)
++			w.WriteHeader(http.StatusBadRequest)
+ 			return
+ 		}
+ 		event = e
+@@ -1471,7 +1467,7 @@
+ 
+   // Add Connect-specific parameters based on payment mode
+   if ($mode === 'subscription') {
+-    $checkout_params['subscription_data'] = ['application_fee_amount' => 123];
++    $checkout_params['subscription_data'] = ['application_fee_percent' => 10];
+   } else {
+     $checkout_params['payment_intent_data'] = ['application_fee_amount' => 123];
+   }
+@@ -1513,7 +1509,7 @@
+   if ($endpoint_secret) {
+     try {
+       $sig_header = $_SERVER['HTTP_STRIPE_SIGNATURE'];
+-      $event = $stripe->webhooks->constructEvent(
++      $event = \Stripe\Webhook::constructEvent(
+         $payload, $sig_header, $endpoint_secret
+       );
+     } catch(\UnexpectedValueException $e) {
+@@ -1728,14 +1724,15 @@
+ 
+                 for (Price price : prices.getData()) {
+                     Product product = (Product) price.getProductObject();
+-                    productsList.add(Map.of(
+-                        "id", product.getId(),
+-                        "name", product.getName(),
+-                        "description", product.getDescription(),
+-                        "price", price.getUnitAmount(),
+-                        "priceId", price.getId(),
+-                        "image", "https://i.imgur.com/6Mvijcm.png"
+-                    ));
++                    // Use a HashMap because Map.of rejects null values, such as a missing description
++                    Map<String, Object> item = new HashMap<>();
++                    item.put("id", product.getId());
++                    item.put("name", product.getName());
++                    item.put("description", product.getDescription());
++                    item.put("price", price.getUnitAmount());
++                    item.put("priceId", price.getId());
++                    item.put("image", "https://i.imgur.com/6Mvijcm.png");
++                    productsList.add(item);
+                 }
+ 
+                 return new Gson().toJson(productsList);
+@@ -2591,6 +2588,8 @@
+ 
+ Or download the stripe-node library source code directly [from GitHub](https://github.com/stripe/stripe-node).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Ruby library
+ 
+ Install the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
+@@ -2615,6 +2614,8 @@
+ 
+ Or download the stripe-ruby gem source code directly [from GitHub](https://github.com/stripe/stripe-ruby).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Java library
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
+@@ -2639,6 +2640,8 @@
+ 
+ Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/latest).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Python package
+ 
+ Install the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
+@@ -2655,6 +2658,8 @@
+ 
+ Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe PHP library
+ 
+ Install the library with composer and initialize with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
+@@ -2671,6 +2676,8 @@
+ 
+ Or download the stripe-php library source code directly [from GitHub](https://github.com/stripe/stripe-php).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Set up your server
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
+@@ -2687,6 +2694,8 @@
+ 
+ Or download the stripe-go module source code directly [from GitHub](https://github.com/stripe/stripe-go).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe.net library
+ 
+ Install the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files which contains a configured .csproj file.
+@@ -2711,6 +2720,8 @@
+ 
+ Or download the Stripe.net library source code directly [from GitHub](https://github.com/stripe/stripe-dotnet).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe libraries
+ 
+ Install the packages and import them in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the link in the code editor.
+@@ -2721,6 +2732,8 @@
+ npm install --save stripe @stripe/stripe-js next
+ ```
+ 
++Get your API keys from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Add an endpoint to create a connected account
+ 
+ Set up an endpoint on your server for your client to call to handle creating a connected account.
+@@ -2791,7 +2804,7 @@
+ 
+ ### Add an application fee amount
+ 
+-The amount that your platform plans to take from the payment.
++The fee that your platform plans to take from each payment: a fixed amount for one-time payments, or a percentage for subscriptions.
+ 
+ ### Indicate the connected account
+ 

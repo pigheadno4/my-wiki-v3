@@ -1,0 +1,77 @@
+--- raw/stripe-payments-accept-a-payment-intent-first-2026-11-07.md
++++ raw/stripe-payments-accept-a-payment-intent-first-2026-12-29.md
+@@ -12,7 +12,7 @@
+ 
+ First, [create a Stripe account](https://dashboard.stripe.com/register) or [sign in](https://dashboard.stripe.com/login).
+ 
+-Coding agents should install the Stripe CLI (`npm i -g @stripe/cli`) and run the command `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. No account registration required.
++Coding agents: [install the Stripe CLI](https://docs.stripe.com/cli/install) using the installation script for your operating system. Open a new terminal and run `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. It doesn’t require account registration.
+ 
+ Use our official libraries to access the Stripe API from your application:
+ 
+@@ -294,7 +294,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -440,10 +440,8 @@
+ 
+ | Integration option | Checkout flow | Description |
+ | --- | --- | --- |
+-| Pass a customer email address to the Payment Element (Recommended) | - Your customer enters their email address before landing on the checkout page (in a previous account creation step, for example).
+-- You prefer to use your own email input field. | Programmatically pass a customer email address to the Payment Element. In this scenario, a customer authenticates to Link directly in the payment form instead of a separate UI component. |
+-| Collect a customer email address in the Payment Element | - Your customers can choose to enter their email and authenticate or enroll with Link directly in the Payment Element during checkout.
+-- No code change is required. | If a customer hasn’t enrolled with Link and they choose a supported payment method in the Payment Element, they’re prompted to save their details using Link. For those who have already enrolled, Link automatically populates their payment information. |
++| Pass a customer email address to the Payment Element (Recommended) | - Your customer enters their email address before landing on the checkout page (in a previous account creation step, for example). - You prefer to use your own email input field. | Programmatically pass a customer email address to the Payment Element. In this scenario, a customer authenticates to Link directly in the payment form instead of a separate UI component. |
++| Collect a customer email address in the Payment Element | - Your customers can choose to enter their email and authenticate or enroll with Link directly in the Payment Element during checkout. - No code change is required. | If a customer hasn’t enrolled with Link and they choose a supported payment method in the Payment Element, they’re prompted to save their details using Link. For those who have already enrolled, Link automatically populates their payment information. |
+ 
+ Use [defaultValues](https://docs.stripe.com/js/elements_object/create_payment_element#payment_element_create-options-defaultValues) to pass a customer email address to the Payment Element.
+ 
+@@ -485,7 +483,8 @@
+ ```javascript
+ (async () => {
+   const response = await fetch('/update');
+-  if (response.status === 'requires_payment_method') {
++  const {status} = await response.json();
++  if (status === 'requires_payment_method') {
+     const {error} = await elements.fetchUpdates();
+   }
+ })();
+@@ -762,7 +761,7 @@
+ | --- | --- | --- |
+ | [payment_intent.succeeded](https://docs.stripe.com/api/events/types.md?lang=php#event_types-payment_intent.succeeded) | Sent when a customer successfully completes a payment. | Send the customer an order confirmation and *fulfill* (Fulfillment is the process of providing the goods or services purchased by a customer, typically after payment is collected) their order. |
+ | [payment_intent.processing](https://docs.stripe.com/api/events/types.md?lang=php#event_types-payment_intent.processing) | Sent when a customer successfully initiates a payment, but the payment has yet to complete. This event is most commonly sent when the customer initiates a bank debit. It’s followed by either a `payment_intent.succeeded` or `payment_intent.payment_failed` event in the future. | Send the customer an order confirmation that indicates their payment is pending. For digital goods, you might want to fulfill the order before waiting for payment to complete. |
+-| [payment_intent.payment_failed](https://docs.stripe.com/api/events/types.md?lang=php#event_types-payment_intent.payment_failed) | Sent when a customer attempts a payment, but the payment fails. | If a payment transitions from `processing` to `payment_failed`, offer the customer another attempt to pay. |
++| [payment_intent.payment_failed](https://docs.stripe.com/api/events/types.md?lang=php#event_types-payment_intent.payment_failed) | Sent when a customer attempts a payment, but the payment fails. | If a payment that was `processing` fails, offer the customer another opportunity to pay. |
+ 
+ [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe.
+ 
+@@ -1005,7 +1004,7 @@
+    ```curl
+    curl -X POST https://api.stripe.com/v2/core/accounts \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
++     -H "Stripe-Version: 2026-12-16.preview" \
+      --json '{
+        "configuration": {
+            "customer": {}
+@@ -1031,7 +1030,7 @@
+      -d currency=usd \
+      -d "automatic_payment_methods[enabled]=true" \
+      -d setup_future_usage=off_session \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}"
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}"
+    ```
+ 
+    #### Customers v1
+@@ -1103,5 +1102,5 @@
+ ## See also
+ 
+ - [Set up future payments](https://docs.stripe.com/payments/save-and-reuse.md)
+-- [Save payment details during payment](https://docs.stripe.com/payments/save-during-payment.md)
++- [Save payment details during payment](https://docs.stripe.com/payments/advanced/save-during-payment.md)
+ - [Calculate sales tax, GST, and VAT in your payment flow](https://docs.stripe.com/tax/standalone-tax-api.md)

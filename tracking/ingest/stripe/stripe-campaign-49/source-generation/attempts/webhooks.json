@@ -1,0 +1,224 @@
+{
+  "order": {
+    "job_id": "webhooks",
+    "canonical_url": "https://docs.stripe.com/webhooks",
+    "raw_path": "raw/stripe-webhooks-2026-11-07.md",
+    "raw_sha256": "81f4bed05b758c99d10bd8e52c7e530b75574853871ef877bcf43a5b1a007482",
+    "raw_lines": 802,
+    "complete_lines": [
+      1,
+      802
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-webhooks",
+      "stripe-event-destinations",
+      "stripe-thin-events",
+      "stripe-webhook-endpoints",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-cli-webhooks",
+      "source-stripe-connect-webhooks",
+      "source-stripe-subscriptions-webhooks",
+      "source-stripe-automated-testing-webhooks",
+      "source-stripe-issuing-consumer-issuing-webhooks"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "webhooks",
+          "start": 1798277249.707001,
+          "end": 1798277299.92151,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 50.21450901031494,
+          "bytes": 62544,
+          "usage": {
+            "input_tokens": 27985,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1434,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ab3c1c9e772dcbd517bbab71482602f2070691b27452d4726d37babf5a098c56",
+          "session_sha256": "e6bab1fbf115b9cab83b56aed40de200b80844bb91826eb763ef5cc768f3b126",
+          "answer_sha256": "241fb1e0b37a8a8e52556796d6ab9bc98dc95af450f0f74649760b4797ae215a"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Registered webhook endpoints must be publicly accessible HTTPS URLs.",
+              "location": "L19"
+            },
+            {
+              "text": "Stripe requires the raw body of the request to perform signature verification.",
+              "location": "L166"
+            },
+            {
+              "text": "You must set the [Stripe-Context header](https://docs.stripe.com/context.md) manually for all API calls except `.fetchRelatedObject()` and `.fetchEvent()`, which do this for you automatically.",
+              "location": "L518"
+            },
+            {
+              "text": "Stripe attempts to deliver events to your destination for up to three days with an exponential back off in live mode.",
+              "location": "L571"
+            },
+            {
+              "text": "Using a tolerance value of `0` disables the recency check entirely.",
+              "location": "L790"
+            }
+          ],
+          "title": "Receive events in your webhook endpoint",
+          "summary": "The November 7, 2026 guide described how to register, test and secure webhook endpoints, handle snapshot and thin events, select Connect and organization account scopes, and recover from delivery failures. It distinguished successful delivery from completion of downstream processing.",
+          "details": "- Stripe documented up to 16 event destinations. Registered endpoints required publicly accessible HTTPS URLs. Workbench offered thin events as the recommended format and an API version choice for snapshots. Thin events required a separate endpoint. Both own-account API registration examples used `POST /v2/core/event_destinations` with `Stripe-Version: 2026-10-28.preview` and requested the signing secret in the JSON body. L19–L22, L40–L49, L53–L114.\n- Local development could use HTTP. The CLI could forward simulated events before URL registration and supplied a signing secret. `stripe listen --forward-to` required a terminal and was unsupported in Workbench Shell. Stripe recommended sandbox or CLI testing before going live. L116–L154, L331–L366.\n- Snapshot handlers could read event-time `data.object` or retrieve the latest resource. Stripe recommended snapshots when a third-party tool required the complete Event payload or the handler needed `previous_attributes` without another API call. Clover+ thin handlers could fetch the latest related object when present and use `.fetchEvent()` for additional event data. SDKs lacking a generated event class used `UnknownEventNotification` and matched on `type`. L172–L176, L239–L243, L288–L324.\n- Connect platforms selected `@self` for platform resources and `@accounts` for connected-account resources. For Accounts v2 objects representing connected accounts, the connected-account scope received only snapshot events. Platforms might also need their own account scope for thin events concerning those objects. L368–L389.\n- Organizations could select member accounts or their connected accounts. Organization destinations could not subscribe to `issuing_authorization.request` or control embedded or hosted Checkout redirects through `checkout_sessions.completed`. An unsuccessful `invoice.created` response there could not influence automatic invoice finalization under automatic collection. The guide directed these response-dependent uses to an endpoint in a member account. L409–L431.\n- The organization snapshot Ruby example used `event.context` to look up an account-specific API key for resource retrieval. Clover+ organization thin handlers identified the account through `EventNotification.context` and had to set `Stripe-Context` manually on API calls except `.fetchRelatedObject()` and `.fetchEvent()`, which supplied it automatically. L461–L500, L516–L534.\n- Stripe called for both IP allowlisting and signature verification before acting on events. Verification required the unmodified POST body, `Stripe-Signature` and the endpoint signing secret. Secrets differed by endpoint and between test and live use. HTTPS required a valid server certificate and supported only TLS 1.2 and 1.3. Any necessary CSRF exemption applied to the webhook route. L154–L166, L619–L641, L652–L682.\n- The first Ruby snapshot example set `400` on signature failure without an explicit return, then continued to event handling and a later `200`. The dedicated verification example returned immediately after setting `400`. The examples did not establish identical rejection behavior. L206–L235, L703–L718.\n- Stripe recommended its official verification libraries. Manual verification used HMAC-SHA256 over the timestamp, a period and the raw body, compared only `v1` signatures in constant time and checked timestamp tolerance. The extra test `v0` signature was fake. Library tolerance defaulted to five minutes, and zero disabled the recency check. Each retry received a fresh timestamp and signature. Secret rotation could expire the old secret immediately or allow up to 24 hours of overlap with one signature per active secret. L643–L650, L674–L682, L737–L792.\n- Handlers had to return `2xx` promptly before complex work. Stripe recommended an asynchronous queue. Workbench showed `Delivered`, `Pending` or `Failed`, attempt status codes and pending delivery times. A `200` confirmed endpoint delivery only. Redirects counted as failures. L548–L563, L613–L617, L794–L796.\n- Automatic retries used exponential backoff for up to three days in live mode and three retries over a few hours in a sandbox. A disabled or deleted destination at retry time stopped future retries for that event. Re-enabling it before the retry preserved subsequent attempts. Manual resends were available for up to 15 days after event creation in the Dashboard and 30 days through the CLI. Even a successful manual resend did not cancel automatic retries. L569–L580.\n- Delivery order was unspecified. Snapshot `created` timestamps had second-level precision and could coincide. Stripe advised tracking processed event IDs for repeated deliveries and using the `data.object` ID with `event.type` to identify duplicates represented by separate Event objects. L582–L591, L601–L605.\n- The versioning section attributed Event structure both to the account API version at event creation and to the destination’s specified version, without resolving precedence. It said a request-specific version override did not change the generated Event and later account upgrades or newer-version retrievals did not reshape existing Events. Test destinations could select the default or latest version. L43, L593–L595.",
+          "concept_note": "Webhook receiving guide covering snapshot and Clover+ thin handlers, Connect and organization scopes, signature verification, testing and delivery recovery.",
+          "warnings": [
+            "The guide did not resolve precedence between the account and destination API versions for delivered Event structure.",
+            "The first Ruby snapshot example lacked an explicit return after signature verification failure, unlike the dedicated verification example."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "webhooks",
+          "start": 1798277299.928373,
+          "end": 1798277321.135177,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 21.206803798675537,
+          "bytes": 67820,
+          "usage": {
+            "input_tokens": 29178,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 146,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "2f9214ad13c69db8e308dacd040abbedc713a1532e0fc764e613386db4eca0c6",
+          "session_sha256": "c97572ffe3025b83baaadad6acddf135fb8eea976577ddbd9efcd70ae1c43631",
+          "answer_sha256": "0baaca095b791dff55844eacd253827b16e985c64bc6132ebcf2878e594039cb"
+        },
+        "result": {
+          "job_id": "webhooks",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "Reviewed the complete November capture, including all examples. The candidate accurately preserves registration and access requirements, preview API examples, Connect and organization scopes, Clover+ context handling, verification safeguards, environment-specific retries, and the distinction between delivery and downstream processing. It correctly identifies the differing Ruby failure paths and unresolved API version precedence. All five quotes match the supplied evidence. The general receiving guide belongs under stripe-webhooks, and the reciprocal source link accurately describes its coverage. No material omissions or routing conflicts were found.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "webhooks"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "webhooks",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Receive events in your webhook endpoint\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/webhooks\"\nraw_files:\n  - \"stripe-webhooks-2026-11-07.md\"\ntags: [stripe, webhooks]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how to register, test and secure webhook endpoints, handle snapshot and thin events, select Connect and organization account scopes, and recover from delivery failures. It distinguished successful delivery from completion of downstream processing.\n\n## Key takeaways and detail locators\n\n- Stripe documented up to 16 event destinations. Registered endpoints required publicly accessible HTTPS URLs. Workbench offered thin events as the recommended format and an API version choice for snapshots. Thin events required a separate endpoint. Both own-account API registration examples used `POST /v2/core/event_destinations` with `Stripe-Version: 2026-10-28.preview` and requested the signing secret in the JSON body. L19–L22, L40–L49, L53–L114.\n- Local development could use HTTP. The CLI could forward simulated events before URL registration and supplied a signing secret. `stripe listen --forward-to` required a terminal and was unsupported in Workbench Shell. Stripe recommended sandbox or CLI testing before going live. L116–L154, L331–L366.\n- Snapshot handlers could read event-time `data.object` or retrieve the latest resource. Stripe recommended snapshots when a third-party tool required the complete Event payload or the handler needed `previous_attributes` without another API call. Clover+ thin handlers could fetch the latest related object when present and use `.fetchEvent()` for additional event data. SDKs lacking a generated event class used `UnknownEventNotification` and matched on `type`. L172–L176, L239–L243, L288–L324.\n- Connect platforms selected `@self` for platform resources and `@accounts` for connected-account resources. For Accounts v2 objects representing connected accounts, the connected-account scope received only snapshot events. Platforms might also need their own account scope for thin events concerning those objects. L368–L389.\n- Organizations could select member accounts or their connected accounts. Organization destinations could not subscribe to `issuing_authorization.request` or control embedded or hosted Checkout redirects through `checkout_sessions.completed`. An unsuccessful `invoice.created` response there could not influence automatic invoice finalization under automatic collection. The guide directed these response-dependent uses to an endpoint in a member account. L409–L431.\n- The organization snapshot Ruby example used `event.context` to look up an account-specific API key for resource retrieval. Clover+ organization thin handlers identified the account through `EventNotification.context` and had to set `Stripe-Context` manually on API calls except `.fetchRelatedObject()` and `.fetchEvent()`, which supplied it automatically. L461–L500, L516–L534.\n- Stripe called for both IP allowlisting and signature verification before acting on events. Verification required the unmodified POST body, `Stripe-Signature` and the endpoint signing secret. Secrets differed by endpoint and between test and live use. HTTPS required a valid server certificate and supported only TLS 1.2 and 1.3. Any necessary CSRF exemption applied to the webhook route. L154–L166, L619–L641, L652–L682.\n- The first Ruby snapshot example set `400` on signature failure without an explicit return, then continued to event handling and a later `200`. The dedicated verification example returned immediately after setting `400`. The examples did not establish identical rejection behavior. L206–L235, L703–L718.\n- Stripe recommended its official verification libraries. Manual verification used HMAC-SHA256 over the timestamp, a period and the raw body, compared only `v1` signatures in constant time and checked timestamp tolerance. The extra test `v0` signature was fake. Library tolerance defaulted to five minutes, and zero disabled the recency check. Each retry received a fresh timestamp and signature. Secret rotation could expire the old secret immediately or allow up to 24 hours of overlap with one signature per active secret. L643–L650, L674–L682, L737–L792.\n- Handlers had to return `2xx` promptly before complex work. Stripe recommended an asynchronous queue. Workbench showed `Delivered`, `Pending` or `Failed`, attempt status codes and pending delivery times. A `200` confirmed endpoint delivery only. Redirects counted as failures. L548–L563, L613–L617, L794–L796.\n- Automatic retries used exponential backoff for up to three days in live mode and three retries over a few hours in a sandbox. A disabled or deleted destination at retry time stopped future retries for that event. Re-enabling it before the retry preserved subsequent attempts. Manual resends were available for up to 15 days after event creation in the Dashboard and 30 days through the CLI. Even a successful manual resend did not cancel automatic retries. L569–L580.\n- Delivery order was unspecified. Snapshot `created` timestamps had second-level precision and could coincide. Stripe advised tracking processed event IDs for repeated deliveries and using the `data.object` ID with `event.type` to identify duplicates represented by separate Event objects. L582–L591, L601–L605.\n- The versioning section attributed Event structure both to the account API version at event creation and to the destination’s specified version, without resolving precedence. It said a request-specific version override did not change the generated Event and later account upgrades or newer-version retrievals did not reshape existing Events. Test destinations could select the default or latest version. L43, L593–L595.\n\n## Related\n\n- [[stripe]]\n- [[stripe-webhooks]]\n\n## Raw Sources\n\n- [[raw/stripe-webhooks-2026-11-07|webhooks · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Registered webhook endpoints must be publicly accessible HTTPS URLs.",
+            "location": "L19"
+          },
+          {
+            "text": "Stripe requires the raw body of the request to perform signature verification.",
+            "location": "L166"
+          },
+          {
+            "text": "You must set the [Stripe-Context header](https://docs.stripe.com/context.md) manually for all API calls except `.fetchRelatedObject()` and `.fetchEvent()`, which do this for you automatically.",
+            "location": "L518"
+          },
+          {
+            "text": "Stripe attempts to deliver events to your destination for up to three days with an exponential back off in live mode.",
+            "location": "L571"
+          },
+          {
+            "text": "Using a tolerance value of `0` disables the recency check entirely.",
+            "location": "L790"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "webhooks",
+              "target_path": "wiki/concepts/stripe-webhooks.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-webhooks]] — Webhook receiving guide covering snapshot and Clover+ thin handlers, Connect and organization scopes, signature verification, testing and delivery recovery.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide did not resolve precedence between the account and destination API versions for delivered Event structure.",
+                "The first Ruby snapshot example lacked an explicit return after signature verification failure, unlike the dedicated verification example."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-webhooks-2026-11-07.md",
+        "raw_sha256": "81f4bed05b758c99d10bd8e52c7e530b75574853871ef877bcf43a5b1a007482",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Registered webhook endpoints must be publicly accessible HTTPS URLs.",
+          "line": 19
+        },
+        {
+          "text": "Stripe requires the raw body of the request to perform signature verification.",
+          "line": 166
+        },
+        {
+          "text": "You must set the [Stripe-Context header](https://docs.stripe.com/context.md) manually for all API calls except `.fetchRelatedObject()` and `.fetchEvent()`, which do this for you automatically.",
+          "line": 518
+        },
+        {
+          "text": "Stripe attempts to deliver events to your destination for up to three days with an exponential back off in live mode.",
+          "line": 571
+        },
+        {
+          "text": "Using a tolerance value of `0` disables the recency check entirely.",
+          "line": 790
+        }
+      ],
+      "input": {
+        "job_id": "webhooks",
+        "canonical_url": "https://docs.stripe.com/webhooks",
+        "raw_path": "raw/stripe-webhooks-2026-11-07.md",
+        "raw_sha256": "81f4bed05b758c99d10bd8e52c7e530b75574853871ef877bcf43a5b1a007482",
+        "complete_lines": [
+          1,
+          802
+        ],
+        "target": "wiki/sources/source-stripe-webhooks.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-webhooks.md",
+        "concept_sha256": "879dc788b01b3179e999bf8ac6898d382f2330768bb67c895d385a0c7ff10182",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

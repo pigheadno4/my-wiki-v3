@@ -2,14 +2,30 @@
 title: "Stripe: Payment Method Integration Options"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/payment-methods/integration-options"
 raw_files:
+  - "stripe-payments-payment-methods-integration-options-2026-12-29.md"
   - "stripe-payments-payment-methods-integration-options-2026-11-07.md"
   - "stripe-payment-method-integration-options-2025.md"
 tags: [stripe, payment-methods, integration, checkout, elements, payment-links, dynamic-payment-methods]
 ---
+
+## December 29, 2026 · Payment method integration options
+
+Stripe recommends Checkout for most integrations. The web comparison lists custom payment methods as supported in hosted and embedded Checkout and both custom Elements flows, but unsupported in Payment Links.
+
+- Check business eligibility, country, currency and product support. Dashboard management requires permission and a dynamic integration. Some methods require activation, approval or an invitation, and some wallets require domain registration for Elements or embedded Checkout. Connect direct charges and `on_behalf_of` use the connected account’s settings.
+- Use `excluded_payment_method_types` for transaction-specific exclusions with dynamic management. From `2026-09-30.endive`, Checkout Session, PaymentIntent and SetupIntent creation cannot accept `payment_method_types`. Use dynamic methods or `allowed_payment_method_types`. Earlier GA Checkout uses `payment_method_types`, and both Intent types accept the allowlist from `2026-07-29.dahlia`. For Checkout Sessions and PaymentIntents using the allowlist, the response’s `payment_method_types` lists the compatible subset. Allowlist order does not control display order.
+
+On November 7, 2026, Stripe linked to feature and product comparisons and said custom payment method support varied by integration (lines 92, 96–99, 108). On December 29, 2026, Stripe recommended Checkout for most integrations and explicitly marked Payment Links unsupported and the other four web paths supported for custom payment methods (lines 92, 96–99, 108). Both captures retain the same selection and API version rules (lines 35–47, 81–88).
+
+Evidence — [[raw/stripe-payments-payment-methods-integration-options-2026-12-29|Payment method integration options, December 29]] · December 29, 2026, Before you begin, lines 19–22. Add payment methods, lines 30–47 and 81–88. Choose your integration, lines 92–108 and 114–116.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -36,6 +52,16 @@ The November Checkout Session and PaymentIntent create examples send `allowed_pa
 
 See the captured [Dahlia Intent allowlist changelog](https://docs.stripe.com/changelog/dahlia/2026-07-29/allowed-payment-method-types-parameter), [Endive Checkout Session changelog](https://docs.stripe.com/changelog/endive/2026-09-30/remove-payment-method-types-checkout-sessions) and [Endive Intent changelog](https://docs.stripe.com/changelog/endive/2026-09-30/removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents).
 
+- [[raw/stripe-changelog-dahlia-2026-07-29-allowed-payment-method-types-parameter-2026-11-07]] — 2026-07-29.dahlia reference. Dated allowed payment method types request parameters.
+
+- [[raw/stripe-changelog-dahlia-2026-08-26-removes-payment-method-types-parameter-from-payment-intents-setup-intents-2026-11-07]] — 2026-08-26.preview reference. Dated August preview writable Intent payment method types removal.
+
+- [[raw/stripe-changelog-endive-2026-09-30-remove-payment-method-types-checkout-sessions-2026-11-07]] — 2026-09-30.endive reference. Dated Checkout Session payment method types migration.
+
+- [[raw/stripe-changelog-endive-2026-09-30-removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent and SetupIntent payment method types migration.
+
+- [[source-stripe-checkout-form-quickstart#November 2026 Checkout Form quickstart]] — The unversioned November Form guide suggests the older request field. The Endive request-field rule above gives the dated API behavior.
+
 ## Web integration options
 
 | Path | API | Effort | Hosting and customization |
@@ -59,6 +85,8 @@ The May table placed custom payment methods in the advanced web path only. The s
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-methods-integration-options-2026-12-29|December 29, 2026 · Payment method integration options]]
 
 - [[raw/stripe-payments-payment-methods-integration-options-2026-11-07|November 7, 2026 payment method integration options]] — Full guide and versioned cURL examples
 - [[raw/stripe-payment-method-integration-options-2025|May 1, 2026 payment method integration options]] — Earlier full comparison and Node SDK examples

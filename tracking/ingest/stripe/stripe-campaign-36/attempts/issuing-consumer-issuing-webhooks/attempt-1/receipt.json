@@ -1,0 +1,79 @@
+{
+  "job_id": "issuing-consumer-issuing-webhooks",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/consumer-issuing/webhooks",
+  "raw_path": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md",
+  "raw_sha256": "0f8302baafe6e52d901e46928e0418d274de9a5c5f4172c844b299be986fc46a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 142
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`/v1/accounts` is synchronous. Rely on the API response directly.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:15"
+    },
+    {
+      "text": "The platform account sends funding obligation webhooks because they relate to the platform’s obligations to Stripe for the issuing program.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:78"
+    },
+    {
+      "text": "When the status transitions to `unpaid`, the obligation amount is finalized and ready for repayment.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:83"
+    },
+    {
+      "text": "The `issuing.dispute` object represents the dispute state machine but doesn’t represent money movements. To track the money movement of disputes, use `credit_ledger_entries`.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:116"
+    },
+    {
+      "text": "The event object includes a `statement_pdf` URL. Also sent when the statement becomes past due.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:129"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes and Companies, lines 5–23",
+      "finding": "The root catalog routes Stripe documentation to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing and Stripe Issuing concept entry, lines 1558–1595 and 5629–5631",
+      "finding": "API object and product concept locators do not expose a dedicated Consumer Credit Issuing event route in these sections."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards, Authorizations and transactions, Disputes and Funding, lines 14–97 and 125–129",
+      "finding": "The product concept separates cards, authorizations, settlement and dispute state and routes funding instructions. The product event routing for consumer repayments, statements and funding obligations is distinct."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "Selection and preview scope and Trigger distinctions, lines 20–46",
+      "finding": "General Event Types remains authority for explicit opt-in on synchronous authorization requests and separate preview qualifications for verification authorizations."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-webhooks.md",
+      "scope": "November 2026 Connect webhooks and Environment and follow-up API requests, lines 12–22",
+      "finding": "General account and connected-account endpoint and follow-up scoping complements the consumer program’s platform funding obligation route."
+    }
+  ],
+  "findings": [
+    "Account creation and KYC changes through /v1/accounts use the synchronous API response. The guide records account.updated for deactivation of the named capability after detected abnormal activity and separates underwriting record updates from credit-policy events.",
+    "Both consumer replacement paths trigger issuing_card.updated and issuing_card.created. Platform account sends funding obligation events, with the unpaid transition finalizing the amount for repayment.",
+    "The guide separates ACH repayment initiation, settled success, failure including bank returns, and cancellation. Payment Records supplies further failure details.",
+    "A declined authorization still triggers issuing_authorization.created with approved false. Dispute state and money movement use different records. A finalized statement event can also be sent after the statement becomes past due."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The program-specific combination of event ownership, repayment transitions, dispute ledger readback and statement triggers goes beyond the general Issuing, Connect and Event Types navigation.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-consumer-issuing-webhooks.md under wiki/stripe-index.md#api/issuing and link it from wiki/concepts/stripe-issuing.md#Overview and #Funding. Cross-link wiki/sources/source-stripe-connect-webhooks.md#Environment and follow-up API requests and wiki/sources/source-stripe-api-events-types.md#Selection and preview scope.",
+  "uncertainties": [
+    "The examples do not establish live enrollment, guaranteed delivery, retry timing, ordering or an exhaustive event catalog. The policy payload is explicitly non-live.",
+    "Other provider links are locators, including Payment Records failure details and the real-time authorization response guide. Preserve the exact punctuation of each named event."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/consumer-issuing/webhooks documents how webhook events and GET calls expose Consumer Credit Issuing changes. Use the synchronous /v1/accounts response for account creation and KYC updates. The account event can show the named consumer revolving capability deactivated after abnormal activity; underwriting updates and credit policy creation and changes have separate events (raw lines 9-19). The policy fixture is non-live (raw lines 35-60). Platform and Stripe Support replacement paths both produce card updated and created events, while the platform itself sends funding obligation events and unpaid means the amount is finalized for repayment (raw lines 63-83). SetupIntent events cover method setup. The repayment lifecycle separates ACH initiation, settled success, failure including ACH returns, and cancellation, and points to Payment Records for failure details (raw lines 85-103). Declined authorizations still emit issuing_authorization.created with approved=false and transaction creation follows clearing or capture settlement (raw lines 105-112). Dispute events describe state, with credit_ledger_entries tracking funds (raw lines 114-122). Statement creation opens the period, and the finalized event includes a PDF URL and can also arrive when past due. Finance charge and balance category events cover applied charges and changes including prime rate (raw lines 124-142). The capture does not establish runtime delivery guarantees or an exhaustive event set.",
+    "Q2": "https://docs.stripe.com/issuing/consumer-issuing/webhooks is source_required under wiki/stripe-index.md#api/issuing with a dedicated wiki/sources/source-stripe-issuing-consumer-issuing-webhooks.md and reciprocal workspace navigation from wiki/concepts/stripe-issuing.md#Overview and #Funding. The product-specific platform funding stream, repayment state triggers, credit statement timing, and ledger-versus-dispute boundary add durable detail beyond the generic Event Types and Connect routing pages (raw lines 76-103, raw lines 114-142). Link wiki/sources/source-stripe-connect-webhooks.md#Environment and follow-up API requests and wiki/sources/source-stripe-api-events-types.md#Selection and preview scope for their distinct scope rules. The primary capture is factual evidence, while its links to Payment Records, replacements, real-time authorizations, and event definitions provide navigation here (raw lines 71-74, raw lines 97-111). Keep Connect account context separate from platform funding ownership, the raw event spelling, and non-live fixture scope (raw lines 35-60, raw lines 76-83)."
+  }
+}

@@ -1,0 +1,49 @@
+--- raw/stripe-tax-ship-from-address-2026-11-07.md
++++ raw/stripe-tax-ship-from-address-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Calculate tax based on the location where goods ship from.
+ 
+-If your business ships goods from locations other than your head office, you can provide a ship-from address to Stripe Tax so it can determine the correct tax origin for each transaction. This is common for businesses with multiple warehouses, fulfillment centers, or third-party logistics providers.
++If your business ships goods from locations other than your head office, you can provide a ship-from address to Stripe Tax. This lets Stripe Tax determine the correct tax origin for each transaction. This is common for businesses with multiple warehouses, fulfillment centers, or third-party logistics providers.
+ 
+ ## Ship-from compared to other addresses
+ 
+@@ -32,10 +32,10 @@
+ 
+ To add a ship-from address, include the `ship_from_details` object when you [create a tax calculation](https://docs.stripe.com/api/tax/calculations/create.md). The `ship_from_details.address` object requires a `country` field. For US addresses, you must also include `postal_code`.
+ 
+-```bash
++```curl
+ curl https://api.stripe.com/v1/tax/calculations \
+-  -u "{{SECRET_KEY}}:" \
+-  -d "currency=usd" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d currency=usd \
+   -d "line_items[0][amount]=10000" \
+   -d "line_items[0][reference]=L1" \
+   -d "customer_details[address][line1]=920 5th Ave" \
+@@ -74,20 +74,20 @@
+ 
+ For transactions where the head office, ship-from location, and customer are all in the US, Stripe Tax applies the following rules in order:
+ 
+-1. **Same-state rule**: If the head office, ship-from location, and customer are all in the same state, and that state requires ship-from sourcing in this scenario, Stripe Tax uses the ship-from address. This currently applies to Texas.
++1. **Same-state rule**: If the head office, ship-from location, and customer are all in the same state, and that state requires ship-from sourcing in this scenario, Stripe Tax uses the ship-from address. This rule applies to Texas.
+ 2. **Intrastate rule**: The intrastate rule applies if the following are true:
+ 
+ - The ship-from state differs from the head office state
+ - The ship-from state matches the customer’s state
+ - The ship-from state requires ship-from sourcing for intrastate sales
+ 
+-If all of these are true, then the intrastate rule applies and Stripe Tax uses the ship-from address. This currently applies to Arizona, Missouri, Ohio, Tennessee, Utah, and Virginia. 3. **Default**: If neither rule applies, Stripe Tax uses the head office address.
++If all of these are true, then the intrastate rule applies and Stripe Tax uses the ship-from address. This rule applies to Arizona, Missouri, Ohio, Tennessee, Utah, and Virginia. 3. **Default**: If neither rule applies, Stripe Tax uses the head office address.
+ 
+ ### European Union and rest of world
+ 
+ For transactions where all parties are outside the US, the ship-from address always takes priority over the head office address.
+ 
+-This is relevant for EU businesses using the [Import One-Stop Shop (IOSS)](https://docs.stripe.com/tax/supported-countries/european-union.md#outside-eu-businesses-ioss) scheme. If you have an EU origin address and ship goods from outside the EU to EU customers, you must use the ship-from address to indicate where goods ship from so that correct IOSS rules apply.
++This is relevant for EU businesses using the [Import One-Stop Shop (IOSS)](https://docs.stripe.com/tax/supported-countries/european-union.md#outside-eu-businesses-ioss) scheme. If you have an EU origin address and ship goods from outside the EU to EU customers, you must use the ship-from address to indicate where goods ship from. This ensures that correct IOSS rules apply.
+ 
+ ### International transactions
+ 

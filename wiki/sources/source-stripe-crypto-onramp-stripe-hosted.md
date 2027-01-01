@@ -2,13 +2,30 @@
 title: "Stripe — Crypto Onramp: Stripe-Hosted Integration"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/crypto/onramp/stripe-hosted"
 raw_files:
+  - "stripe-crypto-onramp-stripe-hosted-2026-12-29.md"
   - "stripe-crypto-onramp-stripe-hosted-2026-11-07.md"
   - "stripe-crypto-onramp-stripe-hosted-2026.md"
 tags: [stripe, crypto, onramp, fiat-to-crypto, redirect, session-api, pci]
 ---
+
+## December 29, 2026 · Use the Stripe-hosted onramp
+
+Redirect users to Stripe’s hosted crypto onramp using a frontend `Standalone` URL for light customization or a backend session for branding, wallet prefill or additional currencies. The December guide explicitly limits the frontend currency and network choices.
+
+- `Standalone` supports only `btc`, `eth`, `matic`, `sol` and `usdc` on the listed networks `bitcoin`, `ethereum`, `polygon` and `solana`. Restrict choices with `supported_destination_currencies` and `supported_destination_networks`. Supply at most one string amount through `amount.source_amount` or `amount.destination_amount`. Load both scripts directly from Stripe for compatibility and PCI compliance. Bundling or self-hosting can break the integration without warning.
+- Frontend URL generation needs no Stripe account. Onramp access, including sandbox development, requires account setup and application approval. Backend customization requires a Stripe account and a new session per visit. Redirect to the returned `redirect_url`. The changeable US and EU asset list has separate New York and EU exclusions.
+
+On November 7, 2026, the frontend example and field list used `destination_currencies` and `destination_networks` and included `source_currency`. The amount field examples used numbers although the main example already used a string (lines 71–89). On December 29, 2026, the guide uses `supported_destination_currencies` and `supported_destination_networks`, omits `source_currency` from frontend guidance, specifies string amounts and adds explicit `Standalone` limits with a backend route for other currencies (lines 71–89). Both captures retain the one-amount rule, destination defaults and per-visit backend session flow (lines 85–89 and 93–101 in November, 83–87 and 93–101 in December). December adds footnote markers to MATIC and AVAX without changing the regional exclusions (both captures, lines 34–45).
+
+Evidence — [[raw/stripe-crypto-onramp-stripe-hosted-2026-12-29|Use the Stripe-hosted onramp, December 29]] · December 29, 2026, lines 11–18, 26–45, 49–58, 68–95 and 99–114.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -45,6 +62,8 @@ Both guides list ETH (Ethereum/Base), SOL, POL, MATIC, BTC, AVAX, XLM and USDC (
 - [[stripe]]; [[stripe-crypto-onramp]]; [[source-stripe-crypto-onramp]]
 
 ## Raw Sources
+
+- [[raw/stripe-crypto-onramp-stripe-hosted-2026-12-29|December 29, 2026 · Use the Stripe-hosted onramp]]
 
 - [[raw/stripe-crypto-onramp-stripe-hosted-2026-11-07|November 7, 2026 Stripe-hosted guide]]
 - [[raw/stripe-crypto-onramp-stripe-hosted-2026|May 11, 2026 Stripe-hosted guide]]

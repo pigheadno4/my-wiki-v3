@@ -1,0 +1,72 @@
+"""Screen proposed new source routes for older guides worth comparing. No identity inference."""
+from collections import defaultdict,Counter
+from pathlib import Path
+from hashlib import sha256
+import csv,json,re,sys,unicodedata
+
+def read_json(p):
+    return json.loads(p.read_bytes())
+
+def key(title):
+    return ' '.join(re.findall(r'[a-z0-9]+',unicodedata.normalize('NFKC',title).casefold()))
+
+def extract(raw):
+    values=raw.splitlines()
+    heading=next((v.lstrip('# ').strip() for v in values if v.startswith('#')), '')
+    body='\n'.join(x for x in values if not x.startswith('<!--'))
+    words=key(body).split()
+    grams=set(zip(*(words[i:] for i in range(6))))
+    url=re.search(r'<!-- Source URL: ([^ ]+) -->',raw)
+    return (key(heading), grams, url[1] if url else '')
+
+def scan(repo,pins,jobs,targets):
+    old=defaultdict(list)
+    for name in pins:
+        if not name.startswith('wiki/sources/source-stripe-') or not name.endswith('.md'):continue
+        source=repo/name
+        if sha256(source.read_bytes()).hexdigest()!=pins[name]:
+            raise ValueError('Changed baseline source '+name)
+        fm=source.read_text().split('\n---\n',1)[0]
+        for leaf in re.findall(r'''(?m)^\s*-\s*["']?(stripe-[^/"'\n ]+\.md)["']?\s*$''',fm):
+            if '2026-11-07' not in leaf and (repo/'raw'/leaf).is_file():
+                old['raw/'+leaf].append(name)
+    by_title=defaultdict(set)
+    reverse=defaultdict(list)
+    data={}
+    for job,meta in jobs.items():
+        if targets.get(job)!='new':continue
+        t,grams,url=extract((repo/meta['raw_path']).read_text())
+        if t:by_title[t].add(job)
+        for gram in grams:reverse[gram].append(job)
+        data[job]=(t,grams,url)
+    matches=[]
+    for name,sources in sorted(old.items()):
+        raw=(repo/name).read_bytes()
+        text=raw.decode()
+        date=re.search(r'<!-- Fetched: (\d{4}-\d\d-\d\d)',text)
+        if not date or date[1]>='2026-11-07':continue
+        t,grams,url=extract(text)
+        shared=Counter(j for gram in grams for j in reverse.get(gram,[]))
+        for k in sorted(set(shared)|by_title.get(t,set())):
+            heading,new,u=data[k]
+            denom=len(new|grams)
+            score=shared[k]/denom if denom else 0
+            if not (heading==t and t) and (shared[k]<40 or score<.60):continue
+            matches.append(dict(job_id=k,canonical_url=u,prior_url=url,prior_raw=name,
+                                prior_sha256=sha256(raw).hexdigest(),source_pages=' | '.join(sources),
+                                matching_heading=bool(t and heading==t),shared_sequences=shared[k],
+                                combined_sequences=denom,similarity=round(score,4),
+                                query_variant='?' in u or '?' in url))
+    return sorted(matches,key=lambda x:(-x['similarity'],x['job_id']))
+
+if __name__=='__main__':
+    from config import R,base,run,jobs,D
+    targets={j:read_json(run/'tasks'/j/'triage.json')['target']for j in jobs}
+    matches=scan(R,read_json(base/'pins.json'),jobs,targets)
+    with (D/'legacy-matches.csv').open('w',newline='') as f:
+        w=csv.DictWriter(f,fieldnames=matches[0],lineterminator='\n')
+        w.writeheader()
+        w.writerows(matches)
+    print('screened',sum(t=='new'for t in targets.values()),'pairs',len(matches),
+          'jobs',len({r['job_id']for r in matches}))
+    for r in matches[:15]:print(r['job_id'],r['similarity'],r['prior_raw'])

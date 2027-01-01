@@ -1,0 +1,233 @@
+{
+  "stripe-customer-balance-29": {
+    "topic": "wiki/concepts/stripe-customer-balance.md",
+    "line": 29,
+    "old": "The November 2026 [[source-stripe-customer-balance#Cash Balance object and Customer deletion|Cash Balance object reference]] says a Customer with any cash balances cannot be deleted, even if the balance is zero.",
+    "new": "The [[source-stripe-customer-balance#December 29, 2026 · The Cash balance object|December 29 Cash Balance reference]] permits deleting a Customer once every cash balance is zero. A positive balance in any currency blocks deletion.\n\nThe November 2026 [[source-stripe-customer-balance#Cash Balance object and Customer deletion|Cash Balance object reference]] says a Customer with any cash balances cannot be deleted, even if the balance is zero.",
+    "evidence": {
+      "S0162": {
+        "30": "  A hash of all cash balances available to this customer. You can’t delete a customer that has a positive cash balance in any currency. You can delete it after all of its cash balances are 0. Amounts are represented in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal)."
+      }
+    }
+  },
+  "stripe-customer-balance-31": {
+    "topic": "wiki/concepts/stripe-customer-balance.md",
+    "line": 31,
+    "old": "The November Billing Customer invoice balance guide allows a Customer with a cash balance to be deleted only at zero (raw line 227), while the November Cash Balance object reference prohibits deletion even at zero (raw line 30). The Customers Delete reference leaves the issue unresolved. See [[source-stripe-customer-balance#Cash Balance object and Customer deletion]].",
+    "new": "The November Billing Customer invoice balance guide allows a Customer with a cash balance to be deleted only at zero (raw line 227), while the November Cash Balance object reference prohibits deletion even at zero (raw line 30). The November Customers Delete reference did not resolve that disagreement. See [[source-stripe-customer-balance#Cash Balance object and Customer deletion]].",
+    "evidence": {
+      "S0162": {
+        "30": "  A hash of all cash balances available to this customer. You can’t delete a customer that has a positive cash balance in any currency. You can delete it after all of its cash balances are 0. Amounts are represented in the [smallest currency unit](https://docs.stripe.com/currencies.md#zero-decimal)."
+      }
+    }
+  },
+  "stripe-subscriptions-trial-offers-61": {
+    "topic": "wiki/concepts/stripe-subscriptions-trial-offers.md",
+    "line": 61,
+    "old": "Set `cancel_at` = trial end timestamp to prevent auto-conversion to recurring subscription.",
+    "new": "To cancel the entire subscription at the end of a paid trial, set `cancel_at` to the trial end timestamp. If the offer simply expires, the item stays on the subscription at its post-trial price. To remove only that item, start a schedule phase that omits it and retains the others. Trial offers with schedules require timestamp offers and are in API-only public preview. See [[source-stripe-subscriptions-trial-offers#December 29, 2026 · Configure trial offers on subscriptions|December 29 trial offers]].",
+    "evidence": {
+      "S1248": {
+        "62": "- When a trial offer ends, Stripe removes the offer, not the subscription item. The item uses its configured post-trial price. Removing the offer doesn’t cancel the subscription.",
+        "63": "- Trial offers don’t schedule item deletion. To remove an item at trial end, use [subscription schedules](https://docs.stripe.com/billing/subscriptions/trials.md#add-a-trial-offer-to-a-subscription-schedule) to start a phase that omits it and retains the other items. Trial offers with schedules are API-only, in public preview, and require timestamp trial offers.",
+        "316": "To cancel a subscription at the end of a paid trial, set the [cancel_at](https://docs.stripe.com/api/subscriptions/update.md?#update_subscription-cancel_at) parameter to the end of the trial period:"
+      }
+    }
+  },
+  "stripe-usage-based-billing-130": {
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "line": 130,
+    "old": "**Meter event adjustment** — cancel an incorrectly recorded event within 24 hours of sending it. Must specify the event's `identifier`. Cancellations do not update finalized invoices. Negative quantities are also supported to offset incorrect usage (aggregate clamped to 0 if negative).",
+    "new": "**Meter event adjustment** — To cancel an incorrectly recorded event in the current billing period, supply its `identifier` within 24 hours of sending it. Cancellation leaves finalized invoices unchanged. Stripe does not issue a corrected invoice for the canceled usage. Billing adjustments for that usage are unsupported when the finalized invoice has been sent to the customer. For **Sum**, you can also record a negative quantity to offset usage. If total cycle usage falls below zero, the invoice line shows zero usage. For **Count**, a negative quantity does not reduce the count. Use cancellation within the limits above. The [[source-stripe-usage-based-billing-meters-configure#December 29, 2026 · Create and configure a meter|December 29 guide]] does not specify a negative-quantity correction for **Last**.",
+    "evidence": {
+      "S1271": {
+        "51": "| Aggregation formula | Specify how to aggregate usage over the billing period:  - **Sum**: Bill customers based on the sum of all usage values for the billing period. - **Count**: Bill customers based on the count of all usage for the billing period. - **Last**: Bill customers based on the most recent usage event’s value for the billing period. |",
+        "56": "If you identify incorrectly recorded events in the current billing period, you can create a [Meter Event Adjustment](https://docs.stripe.com/api/billing/meter-event-adjustment/create.md) to cancel those events. You must specify the [identifier](https://docs.stripe.com/api/billing/meter-event/object.md#billing_meter_event_object-identifier) for the meter event.",
+        "58": "You can only cancel events sent to Stripe within the last 24 hours. If you cancel usage that’s included on a finalized invoice, we won’t update the invoice or issue a corrected invoice for the canceled usage. We don’t support billing adjustments for canceled usage on a finalized invoice sent to a customer.",
+        "60": "For meters that use the **Sum** aggregation formula, you can also fix incorrectly recorded usage data by recording negative quantities. If the overall cycle usage is negative, Stripe reports the invoice line item usage quantity as 0.",
+        "62": "For meters that use the **Count** aggregation formula, cancel the incorrectly recorded events using a Meter Event Adjustment, subject to the cancellation limits in this section. Recording an event with a negative quantity doesn’t reduce the count."
+      }
+    }
+  },
+  "stripe-usage-based-billing-311": {
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "line": 311,
+    "old": "**Subscription-cycle invoices** and **subscription-schedule phase-transition invoices that modify metered items** can include usage reported during the finalization grace period. Other invoices, including **threshold invoices**, use usage recorded before invoice creation.",
+    "new": "**Subscription-cycle invoices** and **subscription-schedule phase-transition invoices that modify metered items** can include usage reported during the finalization grace period. Other invoices, including **threshold invoices**, use usage recorded before invoice creation. If you report a meter event after a threshold invoice is created and its timestamp falls in the period that invoice covers, Stripe excludes the usage from that invoice and every later invoice, even with an unchanged billing cycle anchor. See [[source-stripe-usage-based-billing-thresholds-setup#December 29, 2026 · Set up thresholds|December 29 billing thresholds]].",
+    "evidence": {
+      "S1283": {
+        "17": "> The [invoice finalization grace period](https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period.md) doesn’t give you more time to report usage for a threshold invoice.",
+        "19": "> If you report a meter event after Stripe creates a threshold invoice and the event’s timestamp falls within the time that invoice covers, Stripe doesn’t add the usage to that invoice or to any later invoice. This applies even if the billing cycle anchor stays the same."
+      }
+    }
+  },
+  "stripe-usage-based-billing-95": {
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "line": 95,
+    "old": "Timestamp constraints: within the past **35 calendar days** and no more than **5 minutes in the future** (clock drift allowance). This is an event-acceptance window, not an invoice-inclusion guarantee: Stripe might accept an event after finalization and include it in meter summaries without updating the finalized invoice or adding its usage to the next invoice. Threshold invoices include only usage Stripe receives before invoice creation; receipt before creation is not an inclusion guarantee. See [[source-stripe-usage-based-billing-recording-usage-api]] and [[source-stripe-usage-based-billing-configure-grace-period]] for dated rules and exceptions.",
+    "new": "Timestamp constraints: within the past **35 calendar days** and no more than **5 minutes in the future** (clock drift allowance). This is an event-acceptance window, not an invoice-inclusion guarantee: Stripe might accept an event after finalization and include it in meter summaries without updating the finalized invoice or adding its usage to the next invoice. Threshold invoices include only usage Stripe receives before invoice creation; earlier receipt alone does not guarantee inclusion. An event reported after creation for the period that threshold invoice covers also misses all subsequent invoices. See [[source-stripe-usage-based-billing-recording-usage-api]] and [[source-stripe-usage-based-billing-configure-grace-period]] for dated rules and exceptions.",
+    "evidence": {
+      "S1283": {
+        "17": "> The [invoice finalization grace period](https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period.md) doesn’t give you more time to report usage for a threshold invoice.",
+        "19": "> If you report a meter event after Stripe creates a threshold invoice and the event’s timestamp falls within the time that invoice covers, Stripe doesn’t add the usage to that invoice or to any later invoice. This applies even if the billing cycle anchor stays the same."
+      }
+    }
+  },
+  "stripe-customer-balance-15": {
+    "topic": "wiki/concepts/stripe-customer-balance.md",
+    "line": 15,
+    "old": "| **Invoice balance** | Liability offset between merchant and customer | No — only offsets future invoices |",
+    "new": "| **Invoice balance** | Liability offset between merchant and customer | No direct payment. The balance normally applies at the next matching-currency invoice finalization. The `2026-11-18.preview` API can apply existing credit to an eligible open invoice. |",
+    "evidence": {
+      "S1132": {
+        "63": "Keep the following details in mind when using customer invoice balances. By default:",
+        "65": "- The invoice balance automatically applies to the next invoice finalized for the customer.",
+        "66": "- A credit invoice balance is applied up to the invoice total amount.",
+        "67": "- A debit invoice balance applies the full balance to the invoice.",
+        "69": "To use the Customer Balance Transaction preview API to apply existing credit to a specific open invoice, see [Apply credit to an open invoice](https://docs.stripe.com/billing/customer/balance.md#apply-to-open-invoice).",
+        "140": "## Apply credit to an open invoice  (Public preview)",
+        "142": "You can manually apply a customer’s existing invoice credit balance to a specific open invoice instead of waiting for Stripe to apply it automatically to a new invoice.",
+        "144": "The Customer Balance Transaction preview API is available with API version `2026-11-18.preview`. You don’t need to enroll your account. Access to this preview doesn’t change the restrictions that apply to generally available API versions or the Dashboard.",
+        "152": "- Select an open invoice that belongs to the customer and uses the same account and mode. The invoice must have no pending payment, and the request currency must match the invoice currency. For a connected account, use an [account-scoped request](https://docs.stripe.com/connect/authentication.md#stripe-account-header).",
+        "153": "- Choose a positive integer amount in the currency’s [minor unit](https://docs.stripe.com/currencies.md#zero-decimal) that doesn’t exceed the invoice’s remaining unpaid amount."
+      }
+    }
+  },
+  "stripe-payment-links-68": {
+    "topic": "wiki/concepts/stripe-payment-links.md",
+    "line": 68,
+    "old": "- **Subscriptions**: add `subscription_data: { trial_period_days: N }`",
+    "new": "- **Subscriptions**: add `subscription_data: { trial_period_days: N }`. For Payment Link updates, `subscription_data` requires at least one line item with a recurring price.",
+    "evidence": {
+      "S0520": {
+        "274": "- [`subscription_data`](https://docs.stripe.com/api/payment-link/update.md?query=subscription_data) (object, optional)",
+        "275": "  When creating a subscription, the specified configuration data will be used. There must be at least one line item with a recurring price to use `subscription_data`."
+      }
+    }
+  },
+  "stripe-payment-links-100": {
+    "topic": "wiki/concepts/stripe-payment-links.md",
+    "line": 100,
+    "old": "| Automatic tax | `automatic_tax.enabled: true` | Stripe Tax product; collects billing address |",
+    "new": "| Automatic tax | `automatic_tax.enabled: true` | With the default `auto` setting, Checkout collects the minimum fields needed for tax calculation. Setting `billing_address_collection` to `required` always collects the billing address. |",
+    "evidence": {
+      "S0520": {
+        "122": "- `billing_address_collection` (enum, optional)",
+        "123": "  Configuration for collecting the customer’s billing address. Defaults to `auto`.",
+        "125": "  - `auto`",
+        "126": "    Checkout will only collect the billing address when necessary. When using [automatic_tax](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-automatic_tax-enabled), Checkout will collect the minimum number of fields required for tax calculation.",
+        "128": "  - `required`",
+        "129": "    Checkout will always collect the customer’s billing address."
+      }
+    }
+  },
+  "stripe-payment-links-102": {
+    "topic": "wiki/concepts/stripe-payment-links.md",
+    "line": 102,
+    "old": "| Custom fields | `custom_fields[]` | 3 types: text/numbers/dropdown; max 255; dropdown: 10 Dashboard / 200 API |",
+    "new": "| Custom fields | `custom_fields[]` | Payment Link updates allow up to three fields and exclude `ui_mode=elements`. Field types include text/numbers/dropdown; max 255; dropdown: 10 Dashboard / 200 API |",
+    "evidence": {
+      "S0520": {
+        "134": "- [`custom_fields`](https://docs.stripe.com/api/payment-link/update.md?query=custom_fields) (array of objects, optional)",
+        "135": "  Collect additional information from your customer using custom fields. Up to 3 fields are supported. You can’t set this parameter if `ui_mode` is `elements`."
+      }
+    }
+  },
+  "stripe-subscriptions-460": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "line": 460,
+    "old": "- [[source-stripe-subscriptions-bank-transfers]] — Bank transfer subscription: send_invoice+customer_balance required, days_until_due, cash balance auto-pay, Accounts v2 cash balance path",
+    "new": "- [[source-stripe-subscriptions-bank-transfers]] — Set `collection_method=send_invoice` and configure `days_until_due`. The bank transfer subscription examples use 30 days and `customer_balance`. The guide also covers cash balance payments and the Accounts v2 path.",
+    "evidence": {
+      "S1175": {
+        "54": "- Set [collection_method](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-collection_method) to `send_invoice`.",
+        "55": "- Set [days_until_due](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-days_until_due) to configure how many days the customer has to pay the *invoice* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice).",
+        "65": "  -d days_until_due=30 \\",
+        "66": "  -d \"payment_settings[payment_method_types][0]=customer_balance\"",
+        "77": "  -d days_until_due=30 \\",
+        "78": "  -d \"payment_settings[payment_method_types][0]=customer_balance\""
+      }
+    }
+  },
+  "stripe-usage-based-billing-282": {
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "line": 282,
+    "old": "**Billing threshold constraints**: not on trial subscriptions; not evaluated in last 24h before subscription ends; monetary threshold must exceed sum of flat rates; monetary threshold excludes taxes but includes discounts and billing credits; one monetary threshold per subscription, one usage threshold per subscription item; per-package tiered pricing unsupported; invoiced amount may slightly exceed threshold; threshold invoices don't include grace period usage.",
+    "new": "**Billing threshold constraints.** Thresholds exclude trials. Stripe skips evaluation during the final 24 hours before the subscription ends. A monetary threshold must exceed the sum of flat rates on usage-based subscription items. Stripe excludes taxes and includes discounts and billing credits from credit grants when evaluating the amount. Each subscription can have one monetary threshold and each item one usage threshold. Thresholds exclude per-package tiered pricing. Invoiced amounts or usage can slightly exceed the threshold. The finalization grace period does not extend the reporting deadline for a threshold invoice.",
+    "evidence": {
+      "S1278": {
+        "40": "- Thresholds don’t apply to [trial subscriptions](https://docs.stripe.com/billing/subscriptions/trials/free-trials.md).",
+        "41": "- Billing thresholds aren’t evaluated in the 24 hours before a subscription ends. This helps limit confusion for a customer who receives multiple invoices on the same date.",
+        "42": "- Monetary thresholds must be greater than the sum of any flat rates on usage-based subscription items.",
+        "43": "- When determining if a monetary threshold has been reached, the value we use excludes taxes but includes discounts and billing credits from [credit grants](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits.md).",
+        "44": "- Subscriptions are only allowed a single monetary threshold.",
+        "45": "- Subscription items are only allowed a single usage threshold.",
+        "46": "- Invoiced amounts or usage might be slightly higher than the specified thresholds because invoices aren’t issued at the exact moment a specified threshold is reached.",
+        "47": "- Billing thresholds don’t support per-package tiered pricing."
+      },
+      "S1283": {
+        "17": "> The [invoice finalization grace period](https://docs.stripe.com/billing/subscriptions/usage-based/configure-grace-period.md) doesn’t give you more time to report usage for a threshold invoice.",
+        "19": "> If you report a meter event after Stripe creates a threshold invoice and the event’s timestamp falls within the time that invoice covers, Stripe doesn’t add the usage to that invoice or to any later invoice. This applies even if the billing cycle anchor stays the same."
+      }
+    }
+  },
+  "stripe-usage-based-billing-354": {
+    "topic": "wiki/concepts/stripe-usage-based-billing.md",
+    "line": 354,
+    "old": "- [[source-stripe-usage-based-billing-monitor-usage-alerts]] — monitoring hub: usage alerts (25/meter+customer, retroactive eval) vs billing thresholds (invoice trigger), 8 threshold constraints",
+    "new": "- [[source-stripe-usage-based-billing-monitor-usage-alerts]] — Usage reported after alert creation triggers evaluation, including earlier reports. The limit is 25 alerts per meter and customer. Billing thresholds trigger invoices.",
+    "evidence": {
+      "S1278": {
+        "35": "- We evaluate alerts when you report usage data after you create the alert. However, the evaluation includes usage data that you reported before you created the alert.",
+        "36": "- You can create a maximum of 25 alerts for each combination of a specific meter and customer. However, you can create an alert for a specific meter for each of your customers.",
+        "40": "- Thresholds don’t apply to [trial subscriptions](https://docs.stripe.com/billing/subscriptions/trials/free-trials.md).",
+        "46": "- Invoiced amounts or usage might be slightly higher than the specified thresholds because invoices aren’t issued at the exact moment a specified threshold is reached."
+      }
+    }
+  },
+  "stripe-subscriptions-coupons-10": {
+    "topic": "wiki/concepts/stripe-subscriptions-coupons.md",
+    "line": 10,
+    "old": "Coupons define percentage or fixed-amount discounts, and customer-facing promotion codes map to coupons. The 2026-11-07 guide states up to 20 coupon- or code-derived discounts on a subscription, subscription item, **or invoice**; it does not establish one combined budget across those objects. See [[source-stripe-subscriptions-coupons]].",
+    "new": "Fixed discounts take a percentage or an amount off. The [[source-stripe-api-coupons#December 29, 2026 · Coupons|December 29 reference]] also describes custom coupons that use scripts to calculate subscription and invoice discounts dynamically. See [[source-stripe-billing-subscriptions-script-coupons]] for scope and preview limits. Customer-facing promotion codes map to coupons. The 2026-11-07 guide states up to 20 coupon- or code-derived discounts on a subscription, subscription item, **or invoice**; it does not establish one combined budget across those objects. See [[source-stripe-subscriptions-coupons]].",
+    "evidence": {
+      "S0211": {
+        "40": "A coupon defines a fixed or custom discount. Fixed discounts take a percentage or amount off, while [custom coupons](https://docs.stripe.com/billing/subscriptions/script-coupons.md) use scripts to calculate discounts dynamically for subscriptions and invoices. You can apply coupons to customers’ [subscriptions](https://docs.stripe.com/api/coupons.md#subscriptions), [invoices](https://docs.stripe.com/api/coupons.md#invoices), [Checkout Sessions](https://docs.stripe.com/api/checkout/sessions.md), [quotes](https://docs.stripe.com/api/coupons.md#quotes), and other supported billing objects. The optional [applies_to.products](https://docs.stripe.com/api/coupons/object.md#coupon_object-applies_to-products) property limits which product line items are eligible for the discount, independently of where you apply the coupon. Coupons don’t work with conventional one-off [charges](https://docs.stripe.com/api/charges/create.md) or [payment intents](https://docs.stripe.com/api/payment_intents.md)."
+      }
+    }
+  },
+  "stripe-subscriptions-398": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "line": 398,
+    "old": "Session: `mode: 'subscription'` + `ui_mode: 'elements'` + `customer` or `customer_account`. Client uses `checkout.createPaymentElement()` + `actions.confirm()`. `canConfirm` property gates the Pay button. Display `session.lineItems` and `session.total.total.amount`.",
+    "new": "**Elements with Checkout Sessions.** Create a Session with `mode: 'subscription'` + `ui_mode: 'elements'` + `customer` or `customer_account`. Client uses `checkout.createPaymentElement()` + `actions.confirm()`. `canConfirm` property gates the Pay button. Display `session.lineItems` and `session.total.total.amount`.\n\n**Embedded Checkout.** For the [[source-stripe-billing-subscriptions-build-subscriptions-variant-19f7a662a6#December 29, 2026 · Build a subscriptions integration (embedded Checkout for web)|embedded subscription page]], set `ui_mode=embedded_page` and use the returned Session `client_secret` to mount Checkout.",
+    "evidence": {
+      "S1180": {
+        "213": "- To use the embedded payment page, set [ui_mode](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-ui_mode) to `embedded_page`.",
+        "218": "To mount Checkout, use the Checkout Session’s `client_secret` returned in the response.",
+        "226": "  -d ui_mode=embedded_page \\",
+        "304": "  checkout.mount('#checkout');"
+      }
+    }
+  },
+  "stripe-subscriptions-361": {
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "line": 361,
+    "old": "Use `stripe.invoices.createPreview({ customer, subscription, subscription_details: { items: [...] } })` to show customers the prorated amount before confirming.",
+    "new": "**Customers v1.** Use `stripe.invoices.createPreview({ customer, subscription, subscription_details: { items: [...] } })` to show customers the prorated amount before confirming.\n\n**Accounts v2.** Supply the customer-configured Account ID as `customer_account`. The example preview handler reads `customerAccountId`. Check the identifier sent by the client against the handler before copying the [[source-stripe-build-subscriptions#December 29, 2026 · Build a subscriptions integration (iOS)|iOS]] or [[source-stripe-build-subscriptions#December 29, 2026 · Build a subscriptions integration (React Native)|React Native]] sample.",
+    "evidence": {
+      "S1184": {
+        "1272": "    request.httpBody = try! JSONEncoder().encode([\"subscriptionId\": subscriptionId, \"customerId\": customerId, \"newPriceId\": newPriceId])",
+        "1299": "    client.v1.invoices.create_preview(",
+        "1300": "      customer_account: data['customerAccountId'],"
+      },
+      "S1185": {
+        "1343": "When your customer changes their subscription, there’s often an adjustment to the amount they owe, known as a [proration](https://docs.stripe.com/billing/subscriptions/prorations.md). You can use the [create preview invoice endpoint](https://docs.stripe.com/api/invoices/create_preview.md) to display the adjusted amount to your customers.",
+        "1388": "    client.v1.invoices.create_preview(",
+        "1389": "      customer_account: data['customerAccountId'],",
+        "1420": "    client.v1.invoices.create_preview(",
+        "1421": "      customer: data['customerId'],"
+      }
+    }
+  }
+}

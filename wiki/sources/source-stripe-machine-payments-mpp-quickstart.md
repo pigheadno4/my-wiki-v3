@@ -2,14 +2,31 @@
 title: "Stripe — MPP Payment Endpoint Builder (Quickstart)"
 type: source
 date_ingested: 2026-05-12
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: notes
 canonical_url: "https://docs.stripe.com/payments/machine/mpp"
 raw_files:
+  - "stripe-payments-machine-mpp-2026-12-29.md"
   - "stripe-payments-machine-mpp-2026-11-07.md"
   - "stripe-machine-payments-mpp-quickstart-2026.md"
 tags: [stripe, machine-payments, mpp, hono, usdc, spt, tempo, quickstart, node]
 ---
+
+## December 29, 2026 · MPP
+
+Stripe’s MPP guide shows how to charge agents for API access through an HTTP `402` challenge and return the resource with a receipt after payment verification. The December guide lists a 0.01 OUSD stablecoin minimum and still identifies USDC.e as the token transferred on Tempo.
+
+- Create a Stripe profile and use its `profile_` ID as `networkId`. The endpoint supports card Shared Payment Tokens (SPTs) by default, with a 0.50 USD minimum. For Tempo, create or fetch an account deposit address and configure `depositAddresses.tempo`.
+- The example charges 0.50 USD for either method. Use `mppx.compose()` for different prices. Stripe-hosted fee sponsorship requires live mode Tempo, a deposit address and API key from the same account, and `hostedFeePayer: true`. It excludes Connect. Customers still sign and authorize payments.
+- Use a sandbox key, `profile_test_` ID and sandbox Tempo address for Tempo testnet. Live validation can use real funds, and the manual Tempo command moves real funds with a live mode deposit address.
+
+On November 7, 2026, lines 36 and 105 listed a 0.01 USDC minimum. On December 29, 2026, lines 36 and 105 list 0.01 OUSD. Both captures retain the 0.50 USD card minimum and identify USDC.e for Tempo transfers. For hosted fee sponsorship, November 7 line 158 specified `mppx` 0.9.2 or later. December 29 line 158 directs readers to `mppx@latest` without establishing a new minimum version. The Business Profiles lookup example switched from curl `-u` to Bearer authentication, while deposit address examples retained `-u` and changed the key placeholder. Both captures use `2026-07-29.preview` for these REST examples (lines 30–34, 113–129 and 230–235 in each). The examples establish no authentication requirement change.
+
+Evidence — [[raw/stripe-payments-machine-mpp-2026-12-29|MPP, December 29]] · December 29, 2026, lines 23–36 for the profile and minimums, 62–97 for verification, 99–152 for payment methods and pricing, 154–172 for sponsorship and 174–237 for testing and live funds.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -60,6 +77,8 @@ The sample routes return an HTTP `402` challenge or the resource with a receipt.
 - [[source-stripe-machine-payments]] — product overview, dated geographic scope and Stablecoins and Crypto approval
 
 ## Raw Sources
+
+- [[raw/stripe-payments-machine-mpp-2026-12-29|December 29, 2026 · MPP]]
 
 - [[raw/stripe-payments-machine-mpp-2026-11-07|2026-11-07 MPP implementation guide]]
 - [[raw/stripe-machine-payments-mpp-quickstart-2026|2026-05-12 structured Hono quickstart capture]]

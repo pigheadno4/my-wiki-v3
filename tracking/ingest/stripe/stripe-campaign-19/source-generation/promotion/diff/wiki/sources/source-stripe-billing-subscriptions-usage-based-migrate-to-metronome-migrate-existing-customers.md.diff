@@ -1,0 +1,21 @@
+--- wiki/sources/source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers.md
++++ wiki/sources/source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers.md
+@@ -12,6 +12,8 @@
+ ## Prepare customer and contract records
+ 
+ The November 7, 2026 [[stripe|Stripe]] guide moves existing basic usage-based billing customers to Metronome. Create a Metronome Customer with the linked `stripe_customer_id` and an ingest alias for the internal customer ID. Set the customer unbillable using `setBillableStatus` and configure Stripe as its billing provider. Create contracts using the standard rate card and original Stripe Subscription start date. In the parallel-run setup start invoice generation at the beginning of that run, reflect migrated credits or commits, and use the configured Stripe billing provider (raw lines 7–29).
++
++- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-set-up#Stripe connection and customer billing handoff]] — This existing-customer guide first sets the customer unbillable before configuring the provider. The separate new-customer setup guide leaves the provider unset until ready for live billing and after basic Stripe usage-based billing stops charging.
+ 
+ ## Validate in parallel or switch at period end
+ 
+@@ -29,6 +31,9 @@
+ 
+ The optional threshold flow starts with auto-recharge disabled through the parallel run and parity validation. At cutover, end the Stripe Subscription, migrate the remaining balance into a Metronome Commit, enable auto-recharge and set the Customer billable. This sequence is specific to the threshold branch. Metronome ignores unbillable status when contract auto-recharge is enabled, so the guide says to enable it only when ready to go live (raw lines 88–100).
+ 
++> [!warning] Contradiction
++> The optional threshold branch puts auto-recharge before billable status. The separate Stripe deployment checklist puts it after billable status. The guides give these sequences in different contexts. See [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy#Production parity and cutover]].
++
+ The guide routes to separate testing and deployment instructions and does not specify atomic cutover, rollback, historical invoice transfer or observed migration results (raw lines 41–43 and 102–104).
+ 
+ ## Related Pages

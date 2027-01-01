@@ -1,0 +1,33 @@
+--- wiki/sources/source-stripe-api-charges-object.md
++++ wiki/sources/source-stripe-api-charges-object.md
+@@ -6,6 +6,7 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/charges/object"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-view-network-response-eci-on-card-charges-2026-11-07.md"
+   - "stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07.md"
+   - "stripe-changelog-endive-2026-09-30-expand-mandate-on-card-payments-details-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-06-24-card-payment-method-details-transaction-link-id-2026-11-07.md"
+@@ -185,6 +186,14 @@
+ 
+ The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 71–78). The capture gives no liability rule, authorization guarantee or complete event inventory. See [[source-stripe-sca-exemptions#Data Only|the separate Data Only guide]] and [[source-stripe-api-payment-record-object#March 2026 Dahlia Payment Record card nullability and 3D Secure|Payment Record 3DS readback]].
+ 
++- [[source-stripe-api-charges-object#September 2026 Endive card Charge network response ECI]] — 2026-09-30.endive reference. Versioned card Charge network ECI response path and network boundary.
++
++### September 2026 Endive card Charge network response ECI
++
++The September 30, 2026 Endive REST changelog adds `payment_method_details.card.electronic_commerce_indicator` to the Charge (raw line 27). It holds the final ECI the network returned for supported Visa and Mastercard authorizations and is `null` when the network returns no ECI (line 9). Data is available for Charges starting June 10, 2026 (line 19). The direct REST upgrade instructions for requests without an SDK specify `Stripe-Version: 2026-09-30.endive` (lines 73–80, header at line 77).
++
++The existing `payment_method_details.card.three_d_secure.electronic_commerce_indicator` reflects the 3D Secure data used in the authorization request. The final network value can differ from the request value, and interpretation varies by network. An authenticated ECI alone does not determine [[stripe-3d-secure#Liability Shift]] (lines 11–17). See also [[#September 2026 Endive Data Share Only authentication result]] for the separately documented authentication result.
++
+ ### September 2026 Endive card Charge mandate expansion
+ 
+ In the September 30, 2026 Endive release, request `expand[]=payment_method_details.card.mandate` to return the full [[source-stripe-api-mandates-object#Payment permission and status|Mandate]] inline when a card Charge has an associated mandate. Without expansion, the field still returns the mandate ID when present or `null` otherwise. The REST table changes this Charge field from string to expandable Mandate (changelog raw lines 9–23).
+@@ -193,6 +202,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-view-network-response-eci-on-card-charges-2026-11-07|September 2026 Endive network response ECI changelog]]
+ - [[raw/stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07|September 2026 Endive Data Share Only authentication result]]
+ - [[raw/stripe-changelog-endive-2026-09-30-expand-mandate-on-card-payments-details-2026-11-07|September 2026 Endive card Charge mandate expansion]]
+ - [[raw/stripe-changelog-dahlia-2026-06-24-card-payment-method-details-transaction-link-id-2026-11-07|June 2026 Dahlia Mastercard and Maestro Charge transaction link ID changelog]]

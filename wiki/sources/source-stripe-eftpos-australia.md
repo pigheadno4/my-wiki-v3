@@ -2,14 +2,29 @@
 title: "Stripe: eftpos Australia"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/eftpos-australia"
 raw_files:
+  - "stripe-payments-eftpos-australia-2026-12-29.md"
   - "stripe-payments-eftpos-australia-2026-11-07.md"
   - "stripe-eftpos-australia-2025.md"
 tags: [stripe, eftpos, australia, local-card-network, least-cost-routing, debit, disclosure, apple-pay]
 ---
+
+## December 29, 2026 · eftpos Australia
+
+The December 29, 2026 eftpos Apple Pay guide labels `automatic_async` as the default for PaymentIntent `capture_method`. The optional `payment_method_options.card.capture_method` still lists `automatic` as its default.
+
+Both fields allow `automatic_async` and `automatic`. When a customer chooses eftpos on a co-branded card in Apple Pay, the token can route only over eftpos. Manual capture always fails because the token cannot fall back to Visa or Mastercard. If other card payments require manual capture, set `capture_method` to `manual` in the Payment Element configuration before rendering to hide eftpos Apple Pay. Adding `payment_method_options.card.capture_method` set to `manual` after rendering can leave eftpos Apple Pay selectable and cause failure at confirmation.
+
+On November 7, 2026, the guide labeled `automatic` as the default for both PaymentIntent `capture_method` and the optional `payment_method_options.card.capture_method` (line 175). On December 29, 2026, only the PaymentIntent default label changed to `automatic_async` (line 175). Both captures allow both automatic values and retain the same routing and manual capture restrictions (November 7 and December 29, lines 111–114, 153–155 and 173–179). Neither capture identifies an API version or rollout date for the default change.
+
+Evidence — [[raw/stripe-payments-eftpos-australia-2026-12-29|eftpos Australia, December 29]] · Apple Pay support, lines 136–179, especially Manual capture, lines 171–179. General co-branded routing appears under Understand which network processes payments, lines 109–116.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -43,6 +58,8 @@ The 2026-05-01 capture already contained the co-branding, AU/AUD, excluded MCCs,
 - [[source-stripe-cards]] — cards context.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-eftpos-australia-2026-12-29|December 29, 2026 · eftpos Australia]]
 
 - [[raw/stripe-payments-eftpos-australia-2026-11-07|2026-11-07 eftpos Australia guide]] — full capture including Apple Pay requirements and capture limits.
 - [[raw/stripe-eftpos-australia-2025|2026-05-01 eftpos Australia guide]] — older full capture of general co-branded routing and disclosure.

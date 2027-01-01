@@ -1,0 +1,50 @@
+{
+  "job_id": "changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates",
+  "attempt": 1,
+  "raw_sha256": "2550e5e7e6cc0b6c1cf9bf9019c266089c154d789688a555b86d4688ff324c99",
+  "source_page": "---\ntitle: \"Stripe Checkout: Email Receipts and Paid Invoices\"\ntype: source\ndate_ingested: 2026-04-20\ndate_updated: 2026-12-02\noriginal_format: webpage\nraw_files:\n  - \"stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07.md\"\n  - \"stripe-checkout-receipts-2025.md\"\ntags: [stripe, checkout, receipts, invoices, invoice-creation, email, localization]\n---\n\n## Summary\n\nGuide for sending email receipts and paid invoices from Stripe Checkout. Covers automated receipt setup, customization, paid invoice generation (`invoice_creation`), the `invoice_data` customization hash, delayed PM behavior, and receipt/invoice localization logic.\n\n## Key Takeaways\n\n- **Receipts**: Dashboard → Customer emails → Successful payments toggle; only sent on successful payment; customized via Branding + Public details settings\n- **`payment_intent_data.description`**: custom text on receipt (goods description, auth code, cancellation policy)\n- **Receipts from Charge**: receipt data comes from `Charge` object — to update post-charge, update Charge directly (not PaymentIntent)\n- **Paid invoices**: `invoice_creation: { enabled: true }` on session create; one-time payments only (subscriptions auto-generate); **priced separately** from Invoicing product\n- **Prerequisites for invoices**: \"Successful payments\" email toggle must be on; incompatible with `payment_intent_data.capture_method: 'manual'`\n- **Delayed PMs**: invoices sent after payment succeeds (not on session completion) — later delivery for ACH, Bacs, etc.\n- **`invoice.paid` event**: programmatic access to invoice after payment\n\n## Receipt Customization\n\n| Option | Where to configure |\n| --- | --- |\n| Logo, colors | Dashboard → Branding settings (logo max 512KB, 128×128px min, JPG/PNG/GIF) |\n| Contact info, website | Dashboard → Public details settings |\n| Custom text on receipt | `payment_intent_data.description` on session create |\n\n## Invoice Creation\n\n```js\nstripe.checkout.sessions.create({\n  mode: 'payment',\n  invoice_creation: {\n    enabled: true,\n    invoice_data: {\n      description: 'Invoice for Product X',\n      metadata: { order: 'order-xyz' },\n      account_tax_ids: ['DE123456789'],\n      custom_fields: [{ name: 'Purchase Order', value: 'PO-XYZ' }],\n      rendering_options: { amount_tax_display: 'include_inclusive_tax' },\n      footer: 'B2B Inc.',\n    },\n  },\n  ...\n})\n```\n\n`invoice_data` fields: `description`, `metadata`, `account_tax_ids`, `custom_fields`, `rendering_options`, `footer`.\n\n- [[source-stripe-api-invoice-rendering-template-object]] — Separate Invoice rendering template object and versioning.\n\n### July 2025 Basil post-payment invoice rendering templates\n\nThe July 30, 2025 Basil changelog adds `invoice_creation.invoice_data.rendering_options.template` for applying an [[source-stripe-api-invoice-rendering-template-object|Invoice Rendering Template]] to a post-payment invoice. The REST row lists [[source-stripe-api-checkout-sessions-create|Checkout Session Create]], [[source-stripe-api-payment-link-create#Line items, currency and fees|ordinary Payment Link Create]] and [[source-stripe-payment-links#Update an existing Payment Link|Payment Link Update]] as request paths. It also lists the Checkout Session and Payment Link objects for readback. The direct header is `Stripe-Version: 2025-07-30.basil`. The note gives no template precedence, value validation or issuance fixture. (Changelog raw lines 7–21 and 63–72.)\n\nRuby, Python, Java and Node.js list changes for all three request and both object bindings. Go and .NET list the object and Create-linked bindings, with no separate Update binding row. PHP lists no binding change, separately from its upgrade instructions. (Changelog raw lines 23–61 and 98–105.)\n\n## Localization Priority\n\n1. `Account.defaults.locales` (Accounts v2) or `Customer.preferred_locales` (Customers v1)\n2. Dashboard language setting (if customer set but no preferred locales)\n3. Browser locale of user opening the Checkout Session URL (if no customer set)\n\n## Related Pages\n\n- [[stripe-checkout]] — Stripe Checkout concept page\n- [[source-stripe-checkout-fulfillment]] — Post-payment fulfillment guide\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07|July 30, 2025 Basil post-payment invoice rendering templates changelog]]\n- [[stripe-checkout-receipts-2025]] — Email receipts: automatic setup, branding, custom text, paid invoice creation, invoice_data, delayed PMs, localization (3 CDN images)\n",
+  "quotes": [
+    {
+      "text": "Adds the new `template` parameter to the existing `invoice_creation[invoice_data][rendering_options]` parameter",
+      "location": "raw/stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07.md:9"
+    },
+    {
+      "text": "Checkout and Payment Link users can now use an [Invoice Rendering Template]",
+      "location": "raw/stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07.md:13"
+    },
+    {
+      "text": "`template` | Added | [Checkout.Session#create.invoice_creation.invoice_data.rendering_options]",
+      "location": "raw/stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07.md:21"
+    },
+    {
+      "text": "This change doesn’t affect the PHP SDK.",
+      "location": "raw/stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07.md:37"
+    },
+    {
+      "text": "`Stripe-Version: 2025-07-30.basil`",
+      "location": "raw/stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07.md:69"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-reciprocal",
+        "target_path": "wiki/concepts/stripe-checkout.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Checkout vs Payment Links",
+        "proposed_markdown": "- [[source-stripe-checkout-receipts#July 2025 Basil post-payment invoice rendering templates|July 2025 Basil post-payment invoice rendering templates]] — July 2025 Basil changelog for selecting post-payment invoice templates on Checkout Sessions and ordinary Payment Links.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-07-30-checkout-payment-link-invoice-rendering-templates-2026-11-07.md",
+  "status": "candidate_ready"
+}

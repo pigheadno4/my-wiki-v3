@@ -1,0 +1,68 @@
+{
+  "job_id": "billing-customer-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/customer/balance",
+  "raw_path": "raw/stripe-billing-customer-balance-2026-11-07.md",
+  "raw_sha256": "dccffe629729f1bc6adaa31ddab7a9b8a685467616d33578408d78b24a6807e6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 228
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The Customer Balance Transaction preview API is available with API version `2026-11-18.preview`. You don’t need to enroll your account.",
+      "location": "raw/stripe-billing-customer-balance-2026-11-07.md:112"
+    },
+    {
+      "text": "A positive transaction amount consumes existing credit. It doesn’t grant new credit.",
+      "location": "raw/stripe-billing-customer-balance-2026-11-07.md:128"
+    },
+    {
+      "text": "Applying the full remaining unpaid amount transitions it to `paid`",
+      "location": "raw/stripe-billing-customer-balance-2026-11-07.md:171"
+    },
+    {
+      "text": "If a request times out, retry that **same request with the same key** instead of generating a new one",
+      "location": "raw/stripe-billing-customer-balance-2026-11-07.md:184"
+    },
+    {
+      "text": "There’s no standalone API to unapply credit from an invoice.",
+      "location": "raw/stripe-billing-customer-balance-2026-11-07.md:188"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 310–312 and 757",
+      "finding": "Indexes the customer balance guide, reconciliation sources and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "lines 22–59",
+      "finding": "Explains cash vs invoice balance and the existing Endive adjustment/retrieval routes without the manual open-invoice application preview."
+    }
+  ],
+  "findings": [
+    "Invoice balance uses signed immutable adjustments with editable description/metadata, applies automatically at finalization and is separate from customer cash. Currency, revised open invoices, cash-holder and Checkout invoice_creation constraints apply.",
+    "Public preview 2026-11-18.preview without extra account enrollment applies positive available credit to the specified open same-customer/currency/account/mode invoice without pending payment. Both requests need the header; a supported preview SDK is needed when using an SDK.",
+    "Verify negative automatic/manual/total applied amounts. Full remaining application marks paid; partial normally leaves open. Retry a timeout with same key and payload. No standalone unapply; voiding eligible open invoices restores credit."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed balance page describes ordinary adjustments and automatic finalization. The separate positive manual-application preview changes invoice settlement and idempotent handling and is a distinct operation worth surfacing.",
+  "proposed_routing": "Add a manual open-invoice credit preview section to wiki/sources/source-stripe-customer-balance.md and link it from the existing Customer Balance concept.",
+  "uncertainties": [
+    "The capture does not verify preview access or successful execution. Preserve its dated API version despite the November 7 fetch header and no-enrollment wording, and keep the Accounts v2 onboarding preview separate.",
+    "The cash balance subsection's example path is balance_transactions even though it discusses cash balance. Do not derive cash retrieval behavior from that path."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/customer/balance describes a customer invoice ledger where negative adjustments credit and positive adjustments debit. The balance ordinarily applies at invoice finalization under currency and cash-holder rules, excludes Checkout invoice_creation, and can apply upon revision. Existing transactions permit description/metadata edits and opposite adjustments do not unapply credit (raw lines 9-77). Ordinary adjustment/list support customer-configured Account IDs on the Customers route (raw lines 95-106 and raw lines 195-213). The manual open-invoice preview uses 2026-11-18.preview for application and retrieval, no extra enrollment, a compatible preview SDK if used, sufficient invoice credit and an open same-customer/currency/account/mode invoice with no pending payment. A positive amount with type=applied_to_invoice spends credit (raw lines 108-143). Negative invoice fields distinguish automatic, manual and total application; full remaining application marks paid while partial normally stays open. Errors, timeout retries using identical key/request, void restoration, no unapply, tax/webhook and Sigma limits are documented (raw lines 145-193). Cash is a separate nonnegative bank-transfer balance (raw lines 215-228).",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/customer/balance. Extend the existing Customer Balance source rather than treating this as another routine adjustment reference. Its Endive sections cover the ordinary ledger; the capture adds specific manual application, invoice verification, amount-sign, idempotency, and state/outcome constraints (raw lines 108-193). Linked API and Revenue Recognition pages provide navigation. Preserve the exact preview version despite the earlier fetch date, separate Accounts v2 access, and the cash-balance subsection's unfounded equivalence if read as a balance_transactions cash retrieval contract (raw lines 13-19 and raw lines 215-228)."
+  }
+}

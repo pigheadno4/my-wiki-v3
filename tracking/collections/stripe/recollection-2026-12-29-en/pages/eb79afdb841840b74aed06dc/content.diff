@@ -1,0 +1,65 @@
+--- raw/stripe-billing-subscriptions-usage-based-recording-usage-api-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-recording-usage-api-2026-12-29.md
+@@ -45,7 +45,7 @@
+ 
+ ### Rate limits
+ 
+-Calls to the [Meter Event](https://docs.stripe.com/api/billing/meter-event/create.md) endpoint in *live mode* (Use this mode when you’re ready to launch your app. Card networks or payment providers process payments) are subject to a separate rate limit, and don’t count against your account’s global rate limit. The Meter Event limit is 1000 calls per second per Stripe account. Meter Events are additionally limited to one *concurrent* call per customer per meter.
++Calls to the [Meter Event](https://docs.stripe.com/api/billing/meter-event/create.md) endpoint in *live mode* (Use this mode when you're ready to launch your app in production. Live mode processes real payments) are subject to a separate rate limit, and don’t count against your account’s global rate limit. The Meter Event limit is 1000 calls per second per Stripe account. Meter Events are additionally limited to one *concurrent* call per customer per meter.
+ 
+ In a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes), calls to the Meter Events endpoint count toward your global rate limit. For Connect platforms, calls on a connected account to the Meter Events endpoint also count toward the basic limit.
+ 
+@@ -62,11 +62,11 @@
+ 
+ ### High-throughput ingestion with higher rate limits (API v2)
+ 
+-With the [API v2](https://docs.stripe.com/api-v2-overview.md), you can send up to 10,000 events per second to Stripe using meter event streams. This works in live mode only.
++With the [API v2](https://docs.stripe.com/api-v2-overview.md), you can send up to 10,000 requests per second to Stripe using meter event streams, with up to 100 events per request. This works in live mode only.
+ 
+ [Contact sales](https://stripe.com/contact/sales) if you need to send up to 200,000 events per second.
+ 
+-This endpoint uses stateless authentication sessions. First, create a [Meter Event Session](https://docs.stripe.com/api/v2/billing/meter-event-sessions/create.md) to receive an authentication token. Authentication tokens are only valid for 15 minutes, so you must create a new meter event session when your token expires.
++This endpoint uses stateless authentication sessions. First, create a [Meter Event Session](https://docs.stripe.com/api/v2/meter-event-streams/meter-event-sessions/create.md) to receive an authentication token. Authentication tokens are only valid for 15 minutes, so you must create a new meter event session when your token expires.
+ 
+ Next, use the returned authentication token to create your high-throughput meter events with the [Meter Event Stream](https://docs.stripe.com/api/v2/billing/meter-event-stream/create.md).
+ 
+@@ -251,7 +251,6 @@
+    ```python
+    import os
+    from stripe import StripeClient
+-   from stripe.events import V1BillingMeterErrorReportTriggeredEvent
+    
+    from flask import Flask, request, jsonify
+    
+@@ -267,12 +266,12 @@
+      sig_header = request.headers.get('Stripe-Signature')
+    
+      try:
+-       thin_event = client.parse_thin_event(webhook_body, sig_header, webhook_secret)
+-   
+-       # Fetch the event data to understand the failure
+-       event = client.v2.core.events.retrieve(thin_event.id)
+-       if isinstance(event, V1BillingMeterErrorReportTriggeredEvent):
+-         meter = event.fetch_related_object()
++       event_notif = client.parse_event_notification(webhook_body, sig_header, webhook_secret)
++   
++       if event_notif.type == 'v1.billing.meter.error_report_triggered':
++         # Fetch the event data to understand the failure
++         event = event_notif.fetch_event()
++         meter = event_notif.fetch_related_object()
+          meter_id = meter.id
+    
+          # Record the failures and alert your team
+@@ -286,10 +285,10 @@
+      app.run(port=4242)
+    ```
+ 
+-5. Test your handler by configuring a [local listener](https://docs.stripe.com/cli/listen) with the [Stripe CLI](https://docs.stripe.com/cli.md) to send events to your local machine for testing before deploying the handler to production. Use the `--forward-thin-to` flag to specify which URL to forward the `thin` events to and the `--thin-events` flag to specify which thin events to forward. You can forward all thin events with an asterisk (`*`), or a subset of thin events to your application.
++5. Test your handler by configuring a [local listener](https://docs.stripe.com/cli/listen) with the [Stripe CLI](https://docs.stripe.com/cli.md) to send events to your local machine for testing before deploying the handler to production. Use the `--forward-to` flag to specify which URL to forward events to, and the `--all-thin` flag to forward all thin events to your application. To forward a subset of thin events, use `--events` with the thin event types instead.
+ 
+    ```sh
+-   $ stripe listen --forward-thin-to localhost:4242/webhooks --thin-events "*"
++   $ stripe listen --all-thin --forward-to localhost:4242/webhook
+    ```
+ 
+ 6. Trigger test events to your handler. Use the [trigger function](https://docs.stripe.com/cli/trigger) to run the following commands, which simulates the respective events in your account for testing.

@@ -31,6 +31,8 @@ tags: [stripe, bnpl, klarna, disputes, chargebacks, inquiries, evidence]
 
 **States and reason fields**: `warning_needs_response` and `warning_closed` are inquiry states; `needs_response`, `under_review`, `lost`, and `won` are chargeback states. `charge.dispute.funds_withdrawn` marks escalation. Stripe's `reason` holds its mapped category and `payment_method_details.klarna.reason_code` holds Klarna's code, shown as **Network Reason Code** in Dashboard. For a lost chargeback, `payment_method_details.klarna.chargeback_loss_reason_code` may appear in the webhook when Klarna closes it; if the business neither countered the dispute nor accepted the loss, the field is unavailable in the webhook but eventually available through the API by fetching the Dispute object. Do not infer an outcome from evidence submission or the status alone before adjudication.
 
+- [[raw/stripe-changelog-clover-2025-09-30-chargeback-loss-reason-2026-11-07]] — 2025-09-30.clover reference. Dated Dispute.payment_method_details.klarna.chargeback_loss_reason_code for lost Klarna disputes.
+
 **Sandbox tests**: The capture lists email and phone triggers across 23 customer-country tables, with seven scenario rows per country but six distinct Stripe dispute-reason labels (`General` appears twice). A sandbox transaction can open a dispute and accept evidence; it cannot simulate the final dispute outcome. The listed test regions are capture-dated examples, not proof of current account eligibility or live availability.
 
 ## Raw Sources

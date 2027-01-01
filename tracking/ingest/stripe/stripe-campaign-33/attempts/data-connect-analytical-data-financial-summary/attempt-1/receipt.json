@@ -1,0 +1,68 @@
+{
+  "job_id": "data-connect-analytical-data-financial-summary",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/connect-analytical-data/financial-summary",
+  "raw_path": "raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md",
+  "raw_sha256": "2fa1f63980eb1332d9b8d2ae1861e5b7d350e37a39f3b168f91682984db5975d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 239
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Connect analytical data covers all connected accounts and charge flows, regardless of which party is responsible for fees.",
+      "location": "raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md:9"
+    },
+    {
+      "text": "One row per hour, connected account, metric, currency, and dimensional combination",
+      "location": "raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md:21"
+    },
+    {
+      "text": "All `amount` values are in the currency’s major unit (10.50 USD means $10.50).",
+      "location": "raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md:118"
+    },
+    {
+      "text": "-- Stripe Fees (platform-billed only; connected-account-billed rows excluded at source)",
+      "location": "raw/stripe-data-connect-analytical-data-financial-summary-2026-11-07.md:57"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 4557–4562 and 4644–4652",
+      "finding": "Routes to Connect Margin Reports and the platform earnings report but does not surface the hourly analytical table."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-margin-reports.md",
+      "scope": "lines 13–36",
+      "finding": "Related live Dashboard monthly report with its own narrower charge scope, download levels and exclusions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-platform-earnings-report.md",
+      "scope": "lines 13–29",
+      "finding": "Related live Dashboard monthly financial report, with a broader fee-payer/pricing-plan scope and its own timing and fee-column rules."
+    }
+  ],
+  "findings": [
+    "The dated guide documents an hourly vertical data table for platform connections, its dimensions and measures, and illustrative pivots for connected-account reporting.",
+    "The first pivot prose calls the output hourly and account-specific although the SQL groups by month, account and currency and comments out the account filter. Some category labels differ between the samples and reference table. The Stripe-fee pivot comment narrows its output to platform-billed fees even though general charge coverage spans fee payers."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The hourly analytical table is a distinct retrieval surface from existing Dashboard and report APIs and carries consequential grain, unit, timestamp, payer and example limitations.",
+  "proposed_routing": "Add a dated Connect analytical-data financial-summary source in wiki/stripe-index.md. Cross-link wiki/sources/source-stripe-connect-margin-reports.md#Timing and in-scope activity and wiki/sources/source-stripe-connect-platform-earnings-report.md#Dashboard and summary report as separate report routes.",
+  "uncertainties": [
+    "The guide leaves sample/reference category spelling and fee-row coverage tensions unresolved, and shows no executed result or account activation.",
+    "A chargeback count is not a rate. The fixture supplies no denominator. The source does not define FX method or equivalence to Dashboard totals."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/connect-analytical-data/financial-summary The November 7 Connect guide describes `account_financial_summary_hourly`, a vertical table covering connections to the platform across charge flows regardless of fee responsibility. Grain is hour, connected account, metric, currency and dimension combination, with coverage from January 1, 2024 and freshness around T−1 day. `category` plus `metric_type` identifies a metric and CASE pivots can present multiple measures side by side (raw lines 5-23, raw lines 84-114). Dimensions include platform, connected account, payment and charge flow, card fields where applicable, fee payer on relevant categories, `primary_revenue_date` for activity creation and `reported_at` for settlement. Use major-unit `amount` for original currency, `amount_usd` for converted comparison, plus the relevant count or tax fields (raw lines 88-127). The category reference covers pay-ins, transfers, refunds and disputes, payouts, application and other revenue, costs and revenue share (raw lines 129-196). The introductory pivot prose calls the output hourly and specific to an account, but the SQL truncates activity date to month and groups by month, connected account and currency, with the account filter commented out. Its Stripe fee comment says platform-billed only, even though the table's top-level description covers activity across fee responsibility and the schema describes a fee payer attribute. Multiple SQL category literals use underscores while the table labels use spaces, such as `PAY_OUT` versus `PAY OUT`; the guide gives no executed result to settle exact storage spelling or broad fee-row coverage (raw lines 25-82, raw lines 98-105, raw lines 145-188). The chargeback example reports sums and counts without a rate denominator (raw lines 221-239). The capture provides documented definitions and illustrations, with no proof of merchant access or reconciliation against report totals.",
+    "Q2": "https://docs.stripe.com/data/connect-analytical-data/financial-summary Use source_required. Add a dated `account_financial_summary_hourly` route in wiki/stripe-index.md with links from wiki/sources/source-stripe-connect-margin-reports.md#Timing and in-scope activity and wiki/sources/source-stripe-connect-platform-earnings-report.md#Dashboard and summary report. Those existing sources are monthly Dashboard report routes. Here the material evidence is the distinct hourly vertical table, date and freshness bounds, major-unit measures and separate creation/settlement timestamps. Keep example SQL as a locator and preserve the first sample’s monthly grouping and commented filter, category spelling differences, and its specific fee comment alongside broader charge coverage. Do not infer runtime access, SQL validation or equivalence to report exports (raw lines 9-23, raw lines 25-82, raw lines 84-127, raw lines 129-196)."
+  }
+}

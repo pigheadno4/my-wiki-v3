@@ -1,0 +1,73 @@
+{
+  "job_id": "api-invoices-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/delete",
+  "raw_path": "raw/stripe-api-invoices-delete-2026-11-07.md",
+  "raw_sha256": "2f911c6a36544a18e79ac1c84e83a187337d0341f9ff3309021fa6c6b827079e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 43
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Permanently deletes a one-off invoice draft. This cannot be undone.",
+      "location": "raw/stripe-api-invoices-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "Attempts to delete invoices that are no longer in a draft state will fail",
+      "location": "raw/stripe-api-invoices-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-invoices-delete-2026-11-07.md:32"
+    },
+    {
+      "text": "such as if the invoice has already been deleted.",
+      "location": "raw/stripe-api-invoices-delete-2026-11-07.md:43"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes through Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 659–662 and 696–698",
+      "finding": "Routes Stripe Subscription Invoices source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 26–33 and 123–132",
+      "finding": "Describes finalized-invoice update preview and subscription void effects. Does not define draft deletion."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 50–60 and 88–95",
+      "finding": "Supplies draft window and void routes for contextual linking."
+    },
+    {
+      "path": "raw/stripe-api-invoices-void-2026-11-07.md",
+      "scope": "full numbered lines 1–134 in earlier assigned job",
+      "finding": "Void is finalized-only, irreversible and preserves the invoice. The delete page's void referral does not establish an immediate void action for a subscription draft."
+    }
+  ],
+  "findings": [
+    "Deletion permanently removes a one-off draft Invoice and is not reversible. Non-draft invoices fail, and subscription invoices route to void rather than DELETE.",
+    "Valid target is required by invoice ID. The fixture shows deleted=true. An already deleted invoice is a documented error example.",
+    "The separate Void API is finalized-only and retains a paper trail; no subscription draft void eligibility is imported."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Deleting a finalized or subscription invoice is a materially wrong operation, and readers need the irreversible deletion boundary and failure behavior beside the existing void route.",
+  "proposed_routing": "Add a reviewed Delete a draft invoice subsection alongside Voiding invoices in source-stripe-subscriptions-invoices.md and a cross-link from the concept's draft window.",
+  "uncertainties": [
+    "Exact API error codes, event/disposition timing and eligible handling for an unfinalized subscription invoice are unverified."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/invoices/delete documents irreversible deletion for a one-off draft Invoice. It says non-draft deletion fails and finalized or subscription invoices are directed to the separate void route (raw line 7). The example creates Customer and Invoice, then makes authenticated DELETE /v1/invoices/{id} with Stripe-Version 2026-10-28.endive (raw lines 9-24). The Invoice ID is required. Returns a successfully deleted Invoice, illustrated with deleted=true, and raises an error otherwise, including already-deleted invoices (raw lines 26-43). The fully read void reference restricts that operation to finalized invoices, so the referral does not establish an immediate action for subscription drafts. This capture does not establish exact codes, webhook effects or runtime deletion.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/delete. The Stripe index routes Subscription Invoices to separate draft and void treatments. Add a reviewed delete subsection beside Voiding invoices for the concrete question whether a draft can be removed permanently and whether a finalized or subscription invoice qualifies (raw line 7). Preserve the required ID, version and already-deleted error (raw lines 20-24 and raw lines 36-43). The linked void and errors pages are navigation. Keep void's finalized prerequisite and retained paper trail separate from delete, preserving the evidence gap for unfinalized subscription invoices and avoiding inferred webhook or retention details."
+  }
+}

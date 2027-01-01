@@ -23,6 +23,10 @@ The 2026-05-01 Stripe guide explains cardholder network choice for co-badged car
 - **Terminal:** The May guide names WisePad 3 and Stripe Reader S700/S710 as supporting selection when applicable. Tap to Pay on iPhone instead requires the integration to collect the network choice and pass `requested_priority` before the tap.
 - **Verification examples:** The May guide shows co-badged test card numbers, tokens, PaymentMethod IDs, and a `charge.payment_method_details.card.network` example for identifying the processing network. These are test and example data, not proof of live merchant enablement, a completed payment, or successful network routing.
 
+- [[raw/stripe-changelog-acacia-2024-09-30-adds-girocard-paymentmethod-brand-network-2026-11-07]] — Acacia archived Girocard `card.network` option on specific operations and object responses.
+
+- [[raw/stripe-js-retrieve-card-networks-2026-11-07]] — November 2026 raw reference — Retrieve card networks.
+
 ## Detail locators
 
 - Regulation description, three choice requirements and regional table: May raw lines 8–26. Hosted UI and sandbox qualifications: lines 61–69.
@@ -46,3 +50,8 @@ The 2026-05-01 Stripe guide explains cardholder network choice for co-badged car
 - Web: [Payment Element](https://docs.stripe.com/co-badged-cards-compliance.md?type=web-elements&ui=payment-element), [Express Checkout Element](https://docs.stripe.com/co-badged-cards-compliance.md?type=web-elements&ui=express-checkout-element), [Card Element](https://docs.stripe.com/co-badged-cards-compliance.md?type=web-elements&ui=card-element), [Payment Request Button Element](https://docs.stripe.com/co-badged-cards-compliance.md?type=web-elements&ui=payment-request-button-element)
 - Mobile: [Payment Sheet](https://docs.stripe.com/co-badged-cards-compliance.md?type=mobile-elements&mobile-ui=payment-sheet), [Payment Element](https://docs.stripe.com/co-badged-cards-compliance.md?type=mobile-elements&mobile-ui=payment-element), [Customer Sheet](https://docs.stripe.com/co-badged-cards-compliance.md?type=mobile-elements&mobile-ui=customer-sheet), [Card Element](https://docs.stripe.com/co-badged-cards-compliance.md?type=mobile-elements&mobile-ui=card-element)
 - [Terminal](https://docs.stripe.com/co-badged-cards-compliance.md?type=terminal)
+
+- [[raw/stripe-js-element-events-on-networkschange-2026-11-07]] — November 2026 raw reference — NetworksChange event.
+
+- [[raw/stripe-js-retrieve-card-networks-intro-2026-11-07]] — November 2026 raw reference — Retrieve card networks.
+

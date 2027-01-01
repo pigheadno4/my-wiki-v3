@@ -1,0 +1,378 @@
+--- raw/stripe-connect-network-cost-passthrough-platforms-2026-11-07.md
++++ raw/stripe-connect-network-cost-passthrough-platforms-2026-12-29.md
+@@ -8,7 +8,7 @@
+ 
+ You can’t pass through Stripe fees (such as Radar or card account updater fees) to your connected accounts using network cost passthrough. It only handles the network costs.
+ 
+-To enable IC++, reach out to your account team.
++To enable IC++, contact your account team.
+ 
+ ## Demo
+ [Watch on YouTube](https://www.youtube.com/watch?v=NWFHehWXIY0)
+@@ -25,13 +25,13 @@
+ ```curl
+ curl https://api.stripe.com/v1/pricing_configs/network_costs/schemes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d enabled=true
+ ```
+ 
+ ```json
+ {
+-  "id": "pcsch_1RtBMrPGj7LS2ZC4NtVvHirY",
++  "id": "{{SCHEME_ID}}",
+   "object": "pricing_config_scheme",
+   "enabled": true,
+   "ends_at": null,
+@@ -52,7 +52,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/pricing_configs/network_costs \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "expand[]=current_scheme" \
+   -d "expand[]=next_scheme"
+ ```
+@@ -62,7 +62,7 @@
+   "id": "network_costs",
+   "object": "pricing_config",
+   "current_scheme": {
+-    "id": "pcsch_1RtBSlPGj7LS2ZC4P6VEQe8l",
++    "id": "{{SCHEME_ID}}",
+     "object": "pricing_config_scheme",
+     "enabled": false,
+     "ends_at": 1754614254,
+@@ -72,7 +72,7 @@
+   },
+   "livemode": true,
+   "next_scheme": {
+-    "id": "pcsch_1RtBhkPGj7LS2ZC4U7LWEvLX",
++    "id": "{{SCHEDULED_SCHEME_ID}}",
+     "object": "pricing_config_scheme",
+     "enabled": true,
+     "ends_at": null,
+@@ -101,13 +101,13 @@
+ ```curl
+ curl https://api.stripe.com/v1/pricing_configs/network_costs/schemes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d enabled=false
+ ```
+ 
+ ```json
+ {
+-  "id": "pcsch_1RtBSlPGj7LS2ZC4P6VEQe8l",
++  "id": "{{SCHEME_ID}}",
+   "object": "pricing_config_scheme",
+   "enabled": false,
+   "ends_at": null,
+@@ -122,14 +122,14 @@
+ To delete a scheduled scheme, use the [DELETE](https://docs.stripe.com/api/pricing-config-scheme/delete.md?api-version=preview) endpoint:
+ 
+ ```curl
+-curl -X DELETE https://api.stripe.com/v1/pricing_configs/network_costs/schemes/pcsch_1RtBWbPGj7LS2ZC4q5lrEuNG \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
+-```
+-
+-```json
+-{
+-  "id": "pcsch_1RtBWbPGj7LS2ZC4q5lrEuNG",
++curl -X DELETE https://api.stripe.com/v1/pricing_configs/network_costs/schemes/{{SCHEME_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
++```
++
++```json
++{
++  "id": "{{SCHEME_ID}}",
+   "object": "pricing_config_scheme",
+   "deleted": true
+ }
+@@ -155,19 +155,19 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/pricing_configs/network_costs/schemes/current_at \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d current_at=1754502879
+ ```
+ 
+ ```json
+ {
+-  "id": "pcsch_1RtBSlPGj7LS2ZC4P6VEQe8l",
++  "id": "{{SCHEME_ID}}",
+   "object": "pricing_config_scheme",
+-  "enabled": true,
+-  "ends_at": 1754503791,
++  "enabled": false,
++  "ends_at": 1754614254,
+   "livemode": true,
+   "pricing_config": "network_costs",
+-  "starts_at": 1754502879
++  "starts_at": 1754502559
+ }
+ ```
+ 
+@@ -214,7 +214,7 @@
+ You can get the reports for a connected account in several ways:
+ 
+ - [Reporting API](https://docs.stripe.com/api/reporting/report_run.md)
+-- Sigma or Stripe Data Pipeline (SDP)
++- Stripe Sigma or Stripe Data Pipeline (SDP)
+ - Network cost passthrough embedded component
+ - Stripe Dashboard (for connected accounts with Dashboard access)
+ 
+@@ -229,7 +229,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/reporting/report_runs \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "report_type=connect_card_payments_fees.plan_level.1" \
+   -d "parameters[interval_start]=1680000000" \
+   -d "parameters[interval_end]=1680100000"
+@@ -237,7 +237,7 @@
+ 
+ ```json
+ {
+-  "id": "frr_1RmMIdPHHHwdjQjw3kOoBamc",
++  "id": "{{REPORT_RUN_ID}}",
+   "object": "reporting.report_run",
+   "created": 1752875919,
+   "error": null,
+@@ -248,7 +248,7 @@
+   },
+   "report_type": "connect_card_payments_fees.plan_level.1",
+   "result": {
+-    "id": "file_1RmM67PHHHwdjQjwvvCB2JwD",
++    "id": "{{FILE_ID}}",
+     "object": "file",
+     "created": 1752875143,
+     "expires_at": 1784411143,
+@@ -257,13 +257,13 @@
+       "object": "list",
+       "data": [],
+       "has_more": false,
+-      "url": "/v1/file_links?file=file_1RmM67PHHHwdjQjwvvCB2JwD"
++      "url": "/v1/file_links?file={{FILE_ID}}"
+     },
+     "purpose": "finance_report_run",
+     "size": 464,
+     "title": "FinanceReportRun frr_1RmM5wPHHHwdjQjwgfvy9rXJ",
+     "type": "csv",
+-    "url": "https://files.stripe.com/v1/files/file_1RmM67PHHHwdjQjwvvCB2JwD/contents"
++    "url": "https://files.stripe.com/v1/files/{{FILE_ID}}/contents"
+   },
+   "status": "succeeded",
+   "succeeded_at": 1752875919
+@@ -276,15 +276,15 @@
+ 
+ ```json
+ {
+-  "id": "evt_1RtCRKPHHHwdjQjwfRPzuvep",
++  "id": "{{EVENT_ID}}",
+   "object": "event",
+-  "account": "acct_1234",
++  "account": "{{CONNECTED_ACCOUNT_ID}}",
+   "api_version": "2025-07-30.preview; network_costs_private_preview=v1",
+-  "context": "acct_1234",
++  "context": "{{CONTEXT}}",
+   "created": 1754506314,
+   "data": {
+     "object": {
+-      "id": "frr_1RmMIdPHHHwdjQjw3kOoBamc",
++      "id": "{{REPORT_RUN_ID}}",
+       "object": "reporting.report_run",
+       "created": 1754503324,
+       "error": null,
+@@ -295,7 +295,7 @@
+       },
+       "report_type": "connect_card_payments_fees.plan_level.1",
+       "result": {
+-        "id": "file_1RtCRKPHHHwdjQjwDeGKimBi",
++        "id": "{{FILE_ID}}",
+         "object": "file",
+         "created": 1754506314,
+         "expires_at": 1786042314,
+@@ -304,13 +304,13 @@
+           "object": "list",
+           "data": [],
+           "has_more": false,
+-          "url": "/v1/file_links?file=file_1RtCRKPHHHwdjQjwDeGKimBi"
++          "url": "/v1/file_links?file={{FILE_ID}}"
+         },
+         "purpose": "finance_report_run",
+         "size": 748,
+         "title": "FinanceReportRun frr_1RtBf6PHHHwdjQjwgr4SWj6Q",
+         "type": "csv",
+-        "url": "https://files.stripe.com/v1/files/file_1RtCRKPHHHwdjQjwDeGKimBi/contents"
++        "url": "https://files.stripe.com/v1/files/{{FILE_ID}}/contents"
+       },
+       "status": "succeeded",
+       "succeeded_at": 1754506314
+@@ -331,15 +331,16 @@
+ #### curl
+ 
+ ```bash
+-curl https://files.stripe.com/v1/files/file_1RtCRKPHHHwdjQjwDeGKimBi/contents \
+-  -u <<YOUR_SECRET_KEY>>:
++curl https://files.stripe.com/v1/files/{{FILE_ID}}/contents \
++  -u <<YOUR_SECRET_KEY>>: \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ```json
+ [
+   {
+-  "platform_id": "acct_1GcldzAppfGnVJgH",
+-  "connected_account_id": "acct_1PzmZGPHHHwdjQjw",
++  "platform_id": "{{ACCOUNT_ID}}",
++  "connected_account_id": "{{CONNECTED_ACCOUNT_ID}}",
+   "connected_account_name": null,
+   "plan_name": "All scheme fees",
+   "network_cost_category": "card_scheme",
+@@ -348,8 +349,8 @@
+   "livemode": true
+   },
+   {
+-    "platform_id": "acct_1GcldzAppfGnVJgH",
+-    "connected_account_id": "acct_1PzmZGPHHHwdjQjw",
++    "platform_id": "{{ACCOUNT_ID}}",
++    "connected_account_id": "{{CONNECTED_ACCOUNT_ID}}",
+     "connected_account_name": null,
+     "plan_name": "CPS Services",
+     "network_cost_category": "interchange",
+@@ -358,8 +359,8 @@
+     "livemode": true
+   },
+   {
+-    "platform_id": "acct_1GcldzAppfGnVJgH",
+-    "connected_account_id": "acct_1PzmZGPHHHwdjQjw",
++    "platform_id": "{{ACCOUNT_ID}}",
++    "connected_account_id": "{{CONNECTED_ACCOUNT_ID}}",
+     "connected_account_name": null,
+     "plan_name": "Visa Traditional - Product 1",
+     "network_cost_category": "interchange",
+@@ -377,7 +378,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/reporting/report_runs \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "report_type=connect_card_payments_fees.transaction_level.1" \
+   -d "parameters[interval_start]=1680000000" \
+   -d "parameters[interval_end]=1680100000"
+@@ -385,7 +386,7 @@
+ 
+ ```json
+ {
+-  "id": "frr_1RmMK3PHHHwdjQjw0pJ2Nsga",
++  "id": "{{REPORT_RUN_ID}}",
+   "object": "reporting.report_run",
+   "created": 1752876007,
+   "error": null,
+@@ -396,7 +397,7 @@
+   },
+   "report_type": "connect_card_payments_fees.transaction_level.1",
+   "result": {
+-    "id": "file_1RmM8wPHHHwdjQjwkHoUYySJ",
++    "id": "{{TRANSACTION_REPORT_FILE_ID}}",
+     "object": "file",
+     "created": 1752875318,
+     "expires_at": 1784411318,
+@@ -405,13 +406,13 @@
+       "object": "list",
+       "data": [],
+       "has_more": false,
+-      "url": "/v1/file_links?file=file_1RmM8wPHHHwdjQjwkHoUYySJ"
++      "url": "/v1/file_links?file={{TRANSACTION_REPORT_FILE_ID}}"
+     },
+     "purpose": "finance_report_run",
+     "size": 6307,
+     "title": "FinanceReportRun frr_1RmM8sPHHHwdjQjwHgTQ3dlv",
+     "type": "csv",
+-    "url": "https://files.stripe.com/v1/files/file_1RmM8wPHHHwdjQjwkHoUYySJ/contents"
++    "url": "https://files.stripe.com/v1/files/{{TRANSACTION_REPORT_FILE_ID}}/contents"
+   },
+   "status": "succeeded",
+   "succeeded_at": 1752876007
+@@ -425,26 +426,27 @@
+ #### curl
+ 
+ ```bash
+-curl https://files.stripe.com/v1/files/file_1RmM8wPHHHwdjQjwkHoUYySJ/contents \
+-  -u <<YOUR_SECRET_KEY>>:
++curl https://files.stripe.com/v1/files/{{TRANSACTION_REPORT_FILE_ID}}/contents \
++  -u <<YOUR_SECRET_KEY>>: \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ```json
+ [
+   {
+-  "platform_id": "acct_1GcldzAppfGnVJgH",
+-  "connected_account_id": "acct_1PzmZGPHHHwdjQjw",
++  "platform_id": "{{ACCOUNT_ID}}",
++  "connected_account_id": "{{CONNECTED_ACCOUNT_ID}}",
+   "connected_account_name": null,
+-  "transfer_id": "tr_1RWQcfPHHHwdjQjwZtsZqox6",
++  "transfer_id": "{{TRANSFER_ID}}",
+   "transfer_created": "2025-06-04T23:21:32.000Z",
+-  "balance_transaction_id": "txn_1RWQckPHHHwdjQjwRZSrO0tE",
++  "balance_transaction_id": "{{BALANCE_TRANSACTION_ID}}",
+   "balance_transaction_created": "2025-06-04T23:21:32.000Z",
+-  "automatic_payout_id": "po_1RXu75PHHHwdjQjwNGy9TPIx",
++  "automatic_payout_id": "{{PAYOUT_ID}}",
+   "fee_incurred_at": "2025-06-02T16:48:13.000Z",
+-  "charge_id": "ch_3RTq8hPHHHwdjQjw1qxQ9aBj",
++  "charge_id": "{{CHARGE_ID}}",
+   "captured_amount": null,
+   "captured_currency": null,
+-  "refund_id": "re_3RTq8hPHHHwdjQjw1QQUI2VO",
++  "refund_id": "{{REFUND_ID}}",
+   "dispute_id": null,
+   "card_brand": "MasterCard",
+   "bin": "545660",
+@@ -463,19 +465,19 @@
+   "livemode": true
+   },
+   {
+-   "platform_id": "acct_1GcldzAppfGnVJgH",
+-  "connected_account_id": "acct_1PzmZGPHHHwdjQjw",
++   "platform_id": "{{ACCOUNT_ID}}",
++  "connected_account_id": "{{CONNECTED_ACCOUNT_ID}}",
+     "connected_account_name": null,
+-    "transfer_id": "tr_1RWMxzPHHHwdjQjwOH8PHSiq",
++    "transfer_id": "{{SECOND_TRANSFER_ID}}",
+     "transfer_created": "2025-06-04T19:27:15.000Z",
+-    "balance_transaction_id": "txn_1RWMxzPHHHwdjQjwwZu9lZMg",
++    "balance_transaction_id": "{{SECOND_BALANCE_TRANSACTION_ID}}",
+     "balance_transaction_created": "2025-06-04T19:27:15.000Z",
+-    "automatic_payout_id": "po_1RXu75PHHHwdjQjwNGy9TPIx",
++    "automatic_payout_id": "{{PAYOUT_ID}}",
+     "fee_incurred_at": "2025-06-02T16:49:15.000Z",
+-    "charge_id": "ch_3RTq8hPHHHwdjQjw1qxQ9aBj",
++    "charge_id": "{{CHARGE_ID}}",
+     "captured_amount": null,
+     "captured_currency": null,
+-    "refund_id": "re_3RTq8hPHHHwdjQjw1QQUI2VO",
++    "refund_id": "{{REFUND_ID}}",
+     "dispute_id": null,
+     "card_brand": "MasterCard",
+     "bin": "545660",
+@@ -496,9 +498,9 @@
+ ]
+ ```
+ 
+-### Reports through Sigma or Stripe Data Pipeline (SDP)
+-
+-You can access this report data in [Sigma](https://docs.stripe.com/data/sigma.md) and [Stripe Data Pipeline](https://docs.stripe.com/data/data-pipeline.md) to run custom analyses and integrate network cost data into your existing workflows. Use the `connect_card_payments_fees_plan_level` and `connect_card_payments_fees_transaction_level` tables. In Stripe Data Pipeline, new platforms typically see data within 72 hours.
++### Reports through Stripe Sigma or Stripe Data Pipeline (SDP) 
++
++You can access this report data in [Stripe Sigma](https://docs.stripe.com/data/sigma.md) and [Stripe Data Pipeline](https://docs.stripe.com/data/data-pipeline.md) to run custom analyses and integrate network cost data into your existing workflows. Use the `connect_card_payments_fees_plan_level` and `connect_card_payments_fees_transaction_level` tables. In Stripe Data Pipeline, new platforms typically see data within 72 hours.
+ 
+ Run this query to return the first 10 rows from the `connect_card_payments_fees_plan_level` table:
+ 

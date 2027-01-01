@@ -1,0 +1,124 @@
+--- raw/stripe-custom-objects-records-2026-11-07.md
++++ raw/stripe-custom-objects-records-2026-12-29.md
+@@ -17,24 +17,26 @@
+ 
+ ## Headers
+ 
+-Every request needs API version `2026-10-28.preview` or later in the `Stripe-Version` header. Every request except delete also names the version of your custom object definitions to use, in the `Stripe-Custom-Object-Versions` header, for example `Stripe-Custom-Object-Versions: support_tickets@0.0.1`. A request without it fails with a `version_required` error. See [Version your custom objects](https://docs.stripe.com/custom-objects/versioning.md). The examples on this page read your secret key from the `STRIPE_SECRET_KEY` environment variable. To call custom object endpoints with a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), give the key `Read` or `Write` access to **Object Records**, under **Extend**. Read access lets the key retrieve, list, and search records and read your object definitions. Write access also lets it create, update, and delete records.
++Every direct request needs API version `2026-10-28.preview` or later in the `Stripe-Version` header. For direct requests other than delete, also specify the definition version in the `Stripe-Custom-Object-Versions` header, for example `Stripe-Custom-Object-Versions: support_tickets@0.0.1`. Without this header, the request fails with a `version_required` error. See [Version your custom objects](https://docs.stripe.com/custom-objects/versioning.md). The examples on this page read your secret key from the `STRIPE_SECRET_KEY` environment variable. To call custom object endpoints with a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), give the key `Read` or `Write` access to **Object Records**, under **Extend**. Read access lets the key retrieve, list, and search records and read your object definitions. Write access also lets it create, update, and delete records.
+ 
+ ## Create a record
+ 
+ Send the record’s fields in a `fields` object:
+ 
+-```bash
+-curl https://api.stripe.com/v2/extend/objects/support_tickets \
++```curl
++curl -X POST https://api.stripe.com/v2/extend/objects/support_tickets \
+   -H "Authorization: Bearer $STRIPE_SECRET_KEY" \
+   -H "Stripe-Version: 2026-10-28.preview" \
+   -H "Stripe-Custom-Object-Versions: support_tickets@0.0.1" \
+-  -H "Content-Type: application/json" \
+-  -d '{
++  --json '{
+     "fields": {
+-      "subject": "Order arrived damaged",
+-      "status": "open",
+-      "priority": 3,
+-      "customer": {"type": "customer", "id": "cus_abc123"}
++        "subject": "Order arrived damaged",
++        "status": "open",
++        "priority": 3,
++        "customer": {
++            "type": "customer",
++            "id": "{{CUSTOMER_ID}}"
++        }
+     }
+   }'
+ ```
+@@ -52,7 +54,7 @@
+     "subject": "Order arrived damaged",
+     "status": "open",
+     "priority": 3.0,
+-    "customer": {"type": "customer", "id": "cus_abc123", "url": "/v1/customers/cus_abc123"}
++    "customer": {"type": "customer", "id": "{{CUSTOMER_ID}}", "url": "/v1/customers/{{CUSTOMER_ID}}"}
+   }
+ }
+ ```
+@@ -80,22 +82,25 @@
+ - A key set to `null` clears that field. You can’t clear a required field.
+ - A key you leave out keeps its current value.
+ 
+-```bash
+-curl https://api.stripe.com/v2/extend/objects/support_tickets/objrec_test_61RfVn0yAJiQAQHk7O16UQupaQVSQsnLcmkMmyS57AbC \
++```curl
++curl -X POST https://api.stripe.com/v2/extend/objects/support_tickets/objrec_test_61RfVn0yAJiQAQHk7O16UQupaQVSQsnLcmkMmyS57AbC \
+   -H "Authorization: Bearer $STRIPE_SECRET_KEY" \
+   -H "Stripe-Version: 2026-10-28.preview" \
+   -H "Stripe-Custom-Object-Versions: support_tickets@0.0.1" \
+-  -H "Content-Type: application/json" \
+-  -d '{"fields": {"status": "resolved"}}'
++  --json '{
++    "fields": {
++        "status": "resolved"
++    }
++  }'
+ ```
+ 
+ An update can only include fields that the requested version declares. Any other field fails with an `invalid_fields` error, even if its value is `null`. When you update an array field, the value you send replaces the whole array.
+ 
+ ## Delete a record
+ 
+-Deleting a record removes it permanently. The response returns the record’s `id` and `object`, and later requests for the record return a `not_found` error. Delete requests don’t need the `Stripe-Custom-Object-Versions` header.
++Deleting a record permanently removes it. Stripe returns the record’s `id` and `object` in the response. If you retry the delete request with the same idempotency key, Stripe returns the original response. New requests for the deleted record return a `not_found` error. Delete requests don’t require the `Stripe-Custom-Object-Versions` header.
+ 
+-```bash
++```curl
+ curl -X DELETE https://api.stripe.com/v2/extend/objects/support_tickets/objrec_test_61RfVn0yAJiQAQHk7O16UQupaQVSQsnLcmkMmyS57AbC \
+   -H "Authorization: Bearer $STRIPE_SECRET_KEY" \
+   -H "Stripe-Version: 2026-10-28.preview"
+@@ -103,16 +108,15 @@
+ 
+ ## Use the generated SDK
+ 
+-The generated Node.js SDK has typed `create`, `retrieve`, `update`, `list`, and `del` methods for each object definition. The example below includes the `Stripe-Custom-Object-Versions` header in the request options. For `retrieve` and `list`, pass an empty parameters object before the request options. Object names with more than one word use camelCase (`supportTickets`). For example, in a script in your app, such as `scripts/demo.mjs`:
++The generated Node.js SDK has typed `create`, `retrieve`, `update`, `list`, and `del` methods for each object definition. Set `apiVersion` in the request options for every call, including deletion. For `retrieve`, `list`, and `del`, pass an empty parameters object before the request options. Object names with more than one word use camelCase (`supportTickets`). For example, in a script in your app, such as `scripts/demo.mjs`:
+ 
+ ```javascript
+ import SupportDesk from '../generated-sdk/node/cjs/stripe.cjs.node.js';
+ 
+-const client = new SupportDesk(process.env.STRIPE_SECRET_KEY, {
+-  apiVersion: '2026-10-28.preview',
+-  maxNetworkRetries: 0,
+-});
++const client = new SupportDesk(process.env.STRIPE_SECRET_KEY);
++const apiVersion = '2026-10-28.preview';
+ const versions = {
++  apiVersion,
+   headers: { 'Stripe-Custom-Object-Versions': 'support_tickets@0.0.1' },
+ };
+ 
+@@ -122,7 +126,7 @@
+       subject: 'Order arrived damaged',
+       status: 'open',
+       priority: 3,
+-      customer: { type: 'customer', id: 'cus_abc123' },
++      customer: { type: 'customer', id: '{{CUSTOMER_ID}}' },
+     },
+   },
+   versions,
+@@ -135,10 +139,12 @@
+ );
+ const retrieved = await client.v2.extend.objects.supportTickets.retrieve(ticket.id, {}, versions);
+ const page = await client.v2.extend.objects.supportTickets.list({}, versions);
+-await client.v2.extend.objects.supportTickets.del(ticket.id);
++await client.v2.extend.objects.supportTickets.del(ticket.id, {}, { apiVersion });
+ ```
+ 
+-The generated SDK retries some failed requests automatically. Creating a record doesn’t support idempotency keys, so a retry can create a duplicate record. This example sets `maxNetworkRetries: 0` to disable configurable retries, but the SDK can still retry one time after certain closed-connection errors. Store your own identifier in a field to reconcile an uncertain result. See [Private-preview limitations](https://docs.stripe.com/custom-objects/limitations.md).
++## Idempotency and retries
++
++Send an [idempotency key](https://docs.stripe.com/api-v2-overview.md#idempotency) with each create, update, and delete request. When you retry a request, reuse the same key and send identical parameters. If the original request included the `Stripe-Custom-Object-Versions` header, specify the same version for the object in the request path. The generated SDK sends an idempotency key with each call and reuses it for automatic retries. If your code handles retries, pass the same `idempotencyKey` in the request options for the initial call and every retry.
+ 
+ ## Field formats
+ 

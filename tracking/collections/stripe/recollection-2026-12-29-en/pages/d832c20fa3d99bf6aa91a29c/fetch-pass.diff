@@ -1,0 +1,105 @@
+--- raw/stripe-invoicing-group-line-items-2026-11-07.md
++++ raw/stripe-invoicing-group-line-items-2026-12-29.md
+@@ -5,6 +5,8 @@
+ To help your customers better understand your invoices (including PDFs, [hosted invoice page](https://docs.stripe.com/invoicing/hosted-invoice-page.md), and invoice emails), you can categorize and display invoice line items under different groups. You can also hide groups of line items. This is helpful if some line items are excessively detailed: you can configure it so that only their group-level subtotal is visible to your customers.
+ 
+ This guide describes how to organize one-time and subscription invoices by creating dynamic filters and groups in the Stripe Dashboard.
++
++To display the credit and debit from a subscription proration as a single line item, see [Combine proration line items](https://docs.stripe.com/invoicing/combine-proration-line-items.md).
+ ![](https://d37ugbyn3rpeym.cloudfront.net/videos/invoice-line-item-grouping-final.mp4)![Invoice PDF without summary items](https://b.stripecdn.com/docs-statics-srv/assets/summary-items-ungrouped.aebd6d3acceb95a1dcc27f4cb5f0e1ab.png)
+ 
+ Un-grouped line items
+@@ -25,7 +27,7 @@
+ - A template has a maximum of 10 line item grouping policies.
+ - Each CEL expression has a expansion depth limit of 1. For example, we support `line_item.invoice_item.expand().description` but not `line_item.subscription.expand().default_payment_method.expand().type`.
+ - CEL expressions don’t support every field on the invoice line item object in the public API.
+-- CEL expressions use the [API Version](https://docs.stripe.com/upgrades.md) `2022-11-15` as its underlying resource. Later API versions and preview features aren’t supported automatically for the duration of the beta.
++- CEL expressions use the [API Version](https://docs.stripe.com/upgrades.md) `2022-11-15` as its underlying resource. Later API versions and preview features aren’t supported automatically during the preview.
+ 
+ ## Group invoice line items 
+ 
+@@ -61,7 +63,7 @@
+ line_item.subscription.expand().metadata
+ ```
+ 
+-> You can only expand one level deep. For example, you can’t expand a subscription’s payment method and type fields. This isn’t currently supported: `line_item.subscription.expand().default_payment_method.expand().type`
++> You can only expand one level deep. For example, you can’t expand a subscription’s payment method and type fields. This isn’t supported: `line_item.subscription.expand().default_payment_method.expand().type`
+ 
+ ##### Stripe-specific CEL expression macros
+ 
+@@ -75,20 +77,8 @@
+ 
+ | Field | Type | Description |
+ | --- | --- | --- |
+-| **Group by** | CEL Expression `<line_item => string>` | Controls the grouping of line items. It’s evaluated against each line item on the invoice that hasn’t been filtered out and returns a string. Line items with the same result string are grouped together under a summary item, where the result string becomes the description of the summary item.
+-
+-For example, if you want to group together static line item names, like “PO Number”, the CEL expression would be `PO Number`.
+-
+-If you want to dynamically group line items using “PO” from a line item’s metadata, the CEL expression would be:
+-
+-```
+-'PO Number' + line_item.invoice_item.expand().metadata['PO']
+-```
+-
+-With this expression, a line item with `metadata['PO'] = 123` evaluates to “PO Number: 123”. If multiple line items evaluate to the exact same string, they’re grouped together under a summary item where the description is “PO Number: 123”. |
+-| **Filter by** | CEL Expression `<line_item => boolean>` | Filters line items in a policy. This expression is evaluated against each invoice line item on the invoice. If a given invoice line item matches the filter, it’s added to the invoice line item group defined for this policy.
+-
+-For example, if you want to group line items that have a PO number, use `has(line_item.invoice_item.expand().metadata.PO)`. If the line item’s invoice item resource has a metadata field of `PO`, the expression returns `true`. Otherwise, it returns `false`. |
++| **Group by** | CEL Expression `<line_item => string>` | Controls the grouping of line items. It’s evaluated against each line item on the invoice that hasn’t been filtered out and returns a string. Line items with the same result string are grouped together under a summary item, where the result string becomes the description of the summary item.  For example, if you want to group together static line item names, like “PO Number”, the CEL expression would be `PO Number`.  If you want to dynamically group line items using “PO” from a line item’s metadata, the CEL expression would be:  ``` 'PO Number' + line_item.invoice_item.expand().metadata['PO'] ```  With this expression, a line item with `metadata['PO'] = 123` evaluates to “PO Number: 123”. If multiple line items evaluate to the exact same string, they’re grouped together under a summary item where the description is “PO Number: 123”. |
++| **Filter by** | CEL Expression `<line_item => boolean>` | Filters line items in a policy. This expression is evaluated against each invoice line item on the invoice. If a given invoice line item matches the filter, it’s added to the invoice line item group defined for this policy.  For example, if you want to group line items that have a PO number, use `has(line_item.invoice_item.expand().metadata.PO)`. If the line item’s invoice item resource has a metadata field of `PO`, the expression returns `true`. Otherwise, it returns `false`. |
+ | **Hide line items** | Toggle | Controls whether to collapse or expand the summary items formed from an invoice line item grouping policy. Summary items are expanded by default. |
+ 
+ ### Apply the invoice rendering template to a one-time invoice or subscription
+@@ -107,49 +97,7 @@
+ 
+ | Use case | Details and example |
+ | --- | --- |
+-| Group by invoice line item metadata | You might have a sales-led process that ties different purchase order numbers to each of your invoice line items with a metadata named “PO”. In this example, the **Group by** field creates groups for each purchase order number and lists line items corresponding to that PO number from their metadata field.
+-
+-**Group by:**
+-
+-```
+-'PO - ' + line_item.invoice_item.expand().metadata.purchase_order_number
+-```
+-
+-**Filter by:**
+-
+-```
+-has(line_item.invoice_item.expand().metadata.purchase_order_number)
+-``` |
+-| Group by price metadata | You might want to group invoice line items by the price metadata to organize the invoice by the type of price they have purchased. The invoice is sectioned off according to the `section` string you specify in the price metadata.
+-
+-**Group by:**
+-
+-```
+-line_item.price.metadata.section
+-```
+-
+-**Filter by:**
+-
+-```
+-has(line_item.price.metadata.section)
+-``` |
+-| Group by prorations | You might have many proration line items in your subscription invoice and want to simplify your invoice for customers. This example groups line items that have a prorated amount larger than 0 USD in a group called “Credits” and negative line items in a group called “Debits”.
+-
+-**Group by:**
+-
+-```
+-'Proration ' + (line_item.amount > 0 ? 'Debits' : 'Credits')
+-```
+-
+-**Filter by:**
+-
+-```
+-line_item.proration
+-``` |
+-| Group line items by their description | All ungrouped line items are grouped under the **Other** section of a summary by default. If you want to list otherwise ungrouped line items by their description, you can expand the **Other** section under a summary. To prevent overriding any other grouping policy, make sure this is the last item in the policy list.
+-
+-**Group by:**
+-
+-```
+-line_item.description
+-``` |+| Group by invoice line item metadata | You might have a sales-led process that ties different purchase order numbers to each of your invoice line items with a metadata named “PO”. In this example, the **Group by** field creates groups for each purchase order number and lists line items corresponding to that PO number from their metadata field.  **Group by:**  ``` 'PO - ' + line_item.invoice_item.expand().metadata.purchase_order_number ```  **Filter by:**  ``` has(line_item.invoice_item.expand().metadata.purchase_order_number) ``` |
++| Group by price metadata | You might want to group invoice line items by the price metadata to organize the invoice by the type of price they have purchased. The invoice is sectioned off according to the `section` string you specify in the price metadata.  **Group by:**  ``` line_item.price.metadata.section ```  **Filter by:**  ``` has(line_item.price.metadata.section) ``` |
++| Group by prorations | You might have many proration line items in your subscription invoice and want to simplify your invoice for customers. This example groups line items that have a prorated amount larger than 0 USD in a group called “Credits” and negative line items in a group called “Debits”.  **Group by:**  ``` 'Proration ' + (line_item.amount > 0 ? 'Debits' : 'Credits') ```  **Filter by:**  ``` line_item.proration ``` |
++| Group line items by their description | All ungrouped line items are grouped under the **Other** section of a summary by default. If you want to list otherwise ungrouped line items by their description, you can expand the **Other** section under a summary. To prevent overriding any other grouping policy, make sure this is the last item in the policy list.  **Group by:**  ``` line_item.description ``` |

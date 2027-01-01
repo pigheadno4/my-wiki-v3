@@ -1,0 +1,238 @@
+--- raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-11-07.md
++++ raw/stripe-issuing-controls-real-time-authorizations-quickstart-2026-12-29.md
+@@ -82,11 +82,11 @@
+ ~~~
+ 
+ ~~~
+-stripe listen --forward-to localhost:4242/webhook.php
+-~~~
+-
+-~~~
+-stripe listen --forward-to localhost:4242/webhook
++stripe listen --all-snapshot --forward-to localhost:4242/webhook.php
++~~~
++
++~~~
++stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ ~~~
+ ### Install the Stripe Node library
+ 
+@@ -104,6 +104,8 @@
+ 
+ Or download the stripe-node library source code directly [from GitHub](https://github.com/stripe/stripe-node).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Ruby library
+ 
+ Install the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
+@@ -128,6 +130,8 @@
+ 
+ Or download the stripe-ruby gem source code directly [from GitHub](https://github.com/stripe/stripe-ruby).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Java library
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
+@@ -152,6 +156,8 @@
+ 
+ Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/latest).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Python package
+ 
+ Install the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
+@@ -168,6 +174,8 @@
+ 
+ Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe PHP library
+ 
+ Install the library with composer and initialize with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
+@@ -184,6 +192,8 @@
+ 
+ Or download the stripe-php library source code directly [from GitHub](https://github.com/stripe/stripe-php).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Set up your server
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
+@@ -200,6 +210,8 @@
+ 
+ Or download the stripe-go module source code directly [from GitHub](https://github.com/stripe/stripe-go).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe.net library
+ 
+ Install the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files which contains a configured .csproj file.
+@@ -224,6 +236,8 @@
+ 
+ Or download the Stripe.net library source code directly [from GitHub](https://github.com/stripe/stripe-dotnet).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe libraries
+ 
+ Install the packages and import them in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the link in the code editor.
+@@ -234,6 +248,8 @@
+ npm install --save stripe @stripe/stripe-js next
+ ```
+ 
++Get your API keys from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Configure your endpoint
+ 
+ Using the synchronous webhook, you can approve or decline authorization requests in real time.
+@@ -283,7 +299,7 @@
+ Build and run your server to test the endpoint at `http://localhost:4242/webhook.php`.
+ 
+ ```bash
+-php -S 127.0.0.1:4242
++php -S 127.0.0.1:4242 --docroot=public
+ ```
+ 
+ ### Run the server
+@@ -334,12 +350,14 @@
+ stripe login
+ ```
+ 
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
+ ### Forward events to your webhook
+ 
+ Set up [event forwarding](https://docs.stripe.com/webhooks.md#test-webhook) with the CLI to send all Stripe events in your sandbox to your local webhook endpoint.
+ 
+ ```bash
+-stripe listen --forward-to localhost:4242/webhook
++stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ ```
+ 
+ ### Forward events to your webhook
+@@ -347,7 +365,7 @@
+ Set up [event forwarding](https://docs.stripe.com/webhooks.md#test-webhook) with the CLI to send all Stripe events in your sandbox to your local webhook endpoint.
+ 
+ ```bash
+-stripe listen --forward-to localhost:4242/webhook.php
++stripe listen --all-snapshot --forward-to localhost:4242/webhook.php
+ ```
+ 
+ ### Simulate an authorization
+@@ -432,12 +450,13 @@
+     rescue Stripe::SignatureVerificationError => e
+       puts "⚠️  Webhook signature verification failed. #{e.message}"
+       status 400
++      return
+     end
+   end
+   \# Handle the event
+   if event['type'] == 'issuing_authorization.request'
+     auth = event['data']['object']
+-    approved = auth.amount <= 10_00
++    approved = auth.pending_request.amount <= 10_00
+     status 200
+     headers 'Stripe-Version' => '2022-08-01', 'Content-Type' => 'application/json'
+     data = { 'approved' => approved }
+@@ -506,7 +525,7 @@
+   "license": "ISC",
+   "dependencies": {
+     "express": "^4.17.1",
+-    "stripe": "^23.0.0"
++    "stripe": "^23.4.0"
+   }
+ }
+ {
+@@ -519,7 +538,7 @@
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+     "react-scripts": "^3.4.0",
+-    "stripe": "23.0.0"
++    "stripe": "23.4.0"
+   },
+   "devDependencies": {
+     "concurrently": "4.1.2"
+@@ -592,7 +611,7 @@
+ }
+ if ($event->type == 'issuing_authorization.request') {
+   $auth = $event->data->object;
+-  $approved = $auth->amount < 1000;
++  $approved = $auth->pending_request->amount <= 1000;
+   http_response_code(200);
+   header('Stripe-Version: 2022-08-01', false);
+   header('Content-Type: application/json', false);
+@@ -639,7 +658,7 @@
+             return jsonify(success=False)
+     if event["type"] == "issuing_authorization.request":
+         auth = event["data"]["object"]
+-        approved = auth.amount <= 1000
++        approved = auth["pending_request"]["amount"] <= 1000
+         return json.dumps({"approved": approved}), 200, {"Stripe-Version": "2022-08-01", "Content-Type": "application/json"}
+ certifi==2026.1.4
+ chardet==5.2.0
+@@ -650,7 +669,7 @@
+ Jinja2==3.1.6
+ MarkupSafe==3.0.3
+ requests==2.32.5
+-stripe==16.0.0
++stripe==17.2.0
+ toml==0.10.2
+ Werkzeug==3.1.5
+             // This is a public sample test API key.
+@@ -682,7 +701,7 @@
+                 if (stripeEvent.Type == EventTypes.IssuingAuthorizationRequest) {
+                     var authorization = stripeEvent.Data.Object as Authorization;
+                     bool approved = false;
+-                    if (authorization.Amount < 1000)
++                    if (authorization.PendingRequest != null && authorization.PendingRequest.Amount <= 1000)
+                     {
+                         approved = true;
+                     }
+@@ -695,7 +714,6 @@
+                 return BadRequest();
+             }
+   "github.com/stripe/stripe-go/v87"
+-  "github.com/stripe/stripe-go/v87/webhook"
+   // This is a public sample test API key.
+   // Don't submit any personally identifiable information in requests made with this key.
+   // Sign in to see your own test API key embedded in code samples.
+@@ -721,7 +739,7 @@
+   endpointSecret := os.Getenv("STRIPE_WEBHOOK_SECRET")
+ 
+   signatureHeader := req.Header.Get("Stripe-Signature")
+-  event, err := sc.ConstructEvent(payload, signatureHeader, endpointSecret)
++  event, err = sc.ConstructEvent(payload, signatureHeader, endpointSecret)
+   if err != nil {
+     fmt.Fprintf(os.Stderr, "⚠️  Webhook signature verification failed. %v\n", err)
+     w.WriteHeader(http.StatusBadRequest) // Return a 400 error on a bad signature
+@@ -736,7 +754,7 @@
+       return
+     }
+     approved := false
+-    if auth.Amount < 10000 {
++    if auth.PendingRequest != nil && auth.PendingRequest.Amount <= 1000 {
+       approved = true
+     }
+     w.Header().Set("Stripe-Version", "2022-08-01")
+@@ -746,7 +764,7 @@
+     json.NewEncoder(w).Encode(data)
+     return
+   }
+-require github.com/stripe/stripe-go/v87 v87.0.0
++require github.com/stripe/stripe-go/v87 v87.3.0
+ import com.stripe.exception.SignatureVerificationException;
+         // This is a public sample test API key.
+         // Don't submit any personally identifiable information in requests made with this key.
+@@ -794,7 +812,7 @@
+                 if (!Objects.isNull(stripeObject)) {
+                     Authorization auth = (Authorization) stripeObject;
+                     boolean approved = false;
+-                    if (auth.getAmount() < 1000) {
++                    if (auth.getPendingRequest() != null && auth.getPendingRequest().getAmount() <= 1000) {
+                         approved = true;
+                     }
+                     response.status(200);

@@ -1,0 +1,36 @@
+{
+  "job_id": "get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe Organization Sharing Behavior\"\ntype: source\ndate_ingested: 2026-12-06\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/get-started/account/orgs/sharing/customers-payment-methods/how-sharing-works\"\nraw_files:\n  - \"stripe-get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works-2026-11-07.md\"\ntags: [stripe, organizations, customers, payment-methods]\n---\n\n## November 2026 Stripe organization sharing behavior\n\nEach account can belong to one sharing group. Enabling sharing covers all Customers and supported PaymentMethods for participating accounts. The Dashboard offers no way to disable it. Contact Stripe Support to remove an account from sharing.\n\n### Customer instances and fields\n\nEach group account maintains a v1 Customer instance with the same ID. Synchronized fields include `name`, `email`, `address`, `phone`, `description`, `preferred_locales`, `metadata`, `business_name`, `shipping`, `tax_exempt`, `invoice_prefix` and Dashboard-only timezone. The November list labels the tax entry `tax_id` and links to Customer Create’s `tax_id_data`. The [[source-stripe-api-customers-object#September 2026 Endive additional shared Customer fields|September Endive changelog]] labels the entry `tax_ids`. These are the source-specific labels and do not establish a write parameter. The `default_source`, `invoice_settings.default_payment_method`, balance and discount remain account-local.\n\nThe [[source-stripe-get-started-account-orgs-sharing-customers-payment-methods#November 2026 Stripe organization customer and payment method sharing|sharing setup guide]] says new Customers and PaymentMethods are shared immediately during initial sync (setup raw line 36). This behavior guide separately says a new Customer or newly attached PaymentMethod can take a few seconds to become available to other accounts. That is possible propagation time, with no maximum specified (raw lines 53–56 and 76–78). Use each account’s `customer.created` or allow propagation time before a cross-account charge. A shared field update emits `customer.updated` in each group account. A local field update emits it only in the updating account.\n\nSharing applies to v1 Customer objects. The guide says a v2 Account cannot join a sharing group, an account that already uses v2 Accounts configured as customers cannot participate, and a participating account cannot create one.\n\n### Payment method eligibility and operations\n\nPaymentMethods are stored with the creator and become shareable only after attachment, with possible propagation delay. Group accounts can charge, update or detach shared methods. Changes affect attached Customers across the group. Listing uses the requesting account and up to four other accounts with the most recently attached methods. Stripe generates payment method action events for the originating account, including exactly one `payment_method.attached` for an attachment.\n\nModern `pm_` cards with `type=card`, including Google Pay, Apple Pay and Link, are generally available in the capture. Standalone `type=link` methods, legacy objects and unlisted types are excluded. India-issued cards cannot be charged off-session by an account in a different region. ACH and SEPA sharing are private preview. Instant Financial Connections verification is excluded for ACH sharing. The guide describes microdeposits or direct entry and checking `us_bank_account.financial_connections_account`. It recommends a common SEPA Creditor Identifier for consistent mandate references and debit notices.\n\nGroup accounts can create Checkout Sessions, charges and subscriptions using shared Customers or methods. Charges appear in the creating account’s Transactions page. Card account updater fees are billed to the account that originally created the PaymentMethod.\n\n## Related Pages\n\n- [[stripe]]\n- [[source-stripe-get-started-account-orgs-sharing-customers-payment-methods#November 2026 Stripe organization customer and payment method sharing]]\n- [[source-stripe-dashboard-basics#Organization and account scope]]\n- [[source-stripe-api-customers-object#September 2026 Endive additional shared Customer fields]]\n\n## Raw Sources\n\n- [[raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works-2026-11-07|November 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "An account can belong to only one sharing group.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works-2026-11-07.md:19"
+    },
+    {
+      "text": "you can’t disable it through the Dashboard.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works-2026-11-07.md:23"
+    },
+    {
+      "text": "all instances have the same customer ID.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works-2026-11-07.md:27"
+    },
+    {
+      "text": "ACH payment methods verified through Financial Connections (instant verification) are not supported for sharing.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works-2026-11-07.md:118"
+    },
+    {
+      "text": "a single `payment_method.attached` event for only the originating account.",
+      "location": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works-2026-11-07.md:136"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-get-started-account-orgs-sharing-customers-payment-methods-how-sharing-works-2026-11-07.md",
+  "raw_sha256": "0faacda12f891d1012b11ad4a531e30b1d1ea9d4585a9c81dc132d10a8c4c031",
+  "status": "candidate_ready"
+}

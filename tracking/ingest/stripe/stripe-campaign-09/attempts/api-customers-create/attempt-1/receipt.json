@@ -1,0 +1,82 @@
+{
+  "job_id": "api-customers-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customers/create",
+  "raw_path": "raw/stripe-api-customers-create-2026-11-07.md",
+  "raw_sha256": "e13d9928d7e2a749ccf232891b57a3b526ac2beeaf886ece16f240e37653a841",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    },
+    {
+      "start": 86,
+      "end": 142
+    }
+  ],
+  "quotes": [
+    {
+      "text": "(object, required if calculating taxes)",
+      "location": "raw/stripe-api-customers-create-2026-11-07.md:54"
+    },
+    {
+      "text": "A negative amount represents a credit that decreases the amount due on an invoice; a positive amount increases the amount due on an invoice.",
+      "location": "raw/stripe-api-customers-create-2026-11-07.md:58"
+    },
+    {
+      "text": "You must provide a source if the customer does not already have a valid source attached, and you are subscribing the customer to be charged automatically for a plan that is not free.",
+      "location": "raw/stripe-api-customers-create-2026-11-07.md:116"
+    },
+    {
+      "text": "Passing `source` will create a new source object, make it the customer default source, and delete the old customer default if one exists.",
+      "location": "raw/stripe-api-customers-create-2026-11-07.md:118"
+    },
+    {
+      "text": "If an invoice payment is due and a source is not provided, the call will raise [an error](https://docs.stripe.com/api/errors.md). If a non-existent plan or a non-existent or expired coupon is provided, the call will raise [an error](https://docs.stripe.com/api/errors.md).",
+      "location": "raw/stripe-api-customers-create-2026-11-07.md:140"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Directs the reader to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 795–806, 835–844 and 875–884; indexed mobile source line 128 and subscription concept line 910",
+      "finding": "Provides Accounts v2 and Customers v1 examples in related routes, with no dedicated Create a customer API source found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 1–35",
+      "finding": "Distinguishes the Accounts v2 customer configuration, APIs and preview scope from Customers v1 interoperability."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Lines 199–212",
+      "finding": "Shows Customers v1 create in the customer model comparison alongside a qualified Accounts v2 route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-inapp-save-card-without-auth.md",
+      "scope": "Lines 15–31",
+      "finding": "Shows server-side direct PaymentMethod attachment at Customer creation in a specific mobile workflow and qualifies its future-use implications."
+    }
+  ],
+  "findings": [
+    "Customers v1 creation creates a Customer and can attach a PaymentMethod. The sample uses a secret key, pins 2026-10-28.endive and returns a test-mode cus_ record.",
+    "The optional balance sets a signed invoice balance. Cash balance has a separately documented settings object. Address is required if calculating taxes, with tax details recommended in that case.",
+    "The legacy source path is conditional and consequential: it validates attached cards, makes the source the default and deletes an existing default when present. The returns section gives plan, coupon and payment-due error conditions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing routes show how to create a Customer or attach a PaymentMethod within particular flows. They leave a gap for retrieving the separate legacy source replacement, tax inputs and documented creation failure conditions without conflating Customers v1 with Accounts v2.",
+  "proposed_routing": "Add a dated Customers v1 Create a customer API reference under Customers in wiki/stripe-index.md. Link from the Customer Models section of wiki/concepts/stripe-subscriptions.md and relate the Accounts v2 modeling and mobile PaymentMethod guides. Leave routine parameter details to numbered raw locators.",
+  "uncertainties": [
+    "The returns text refers to plan and coupon error cases even though the shown parameter list exposes neither. Preserve this as scoped documentation wording without inferring compatible parameter shapes, error codes or a requirement in every modern payment flow.",
+    "The example pins a version and uses test-mode output; no universal version requirement or live outcome is established. Linked errors, tax requirements and separate add-card/update procedures were used only as navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customers/create describes creating a Customers v1 Customer. The authenticated POST example pins 2026-10-28.endive, sends name/email, and shows a test-mode Customer response (raw lines 5-50). Optional balance is in the smallest currency unit and signed for future invoices, with separate cash-balance settings. The address is required if calculating taxes and tax details are recommended in that case (raw lines 54-66 and raw lines 122-133). The optional payment_method attaches a PaymentMethod by ID (raw lines 101-102). The separate legacy Token/Source route says a source is needed if the customer lacks a valid one and a paid plan is automatically charged. Passing source makes the new source the default, deletes an old default if present, and attached cards are validated (raw lines 115-120). The response contract describes Customer on success and errors if an invoice payment is due without a source, the plan is nonexistent, or the coupon is nonexistent or expired. A returned default_source ID can be expanded on retrieval (raw lines 138-142). The visible inputs do not show plan or coupon and no concrete error codes or live execution are supplied.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customers/create. Route from wiki/index.md through wiki/stripe-index.md to a dated Customers v1 API entry related to stripe-subscriptions#Customer Models, the Accounts v2 customer model guide and the mobile card attachment source. Those existing routes establish identity and integration context, but leave a gap when deciding whether passing legacy source replaces a default, when the tax address is required or what creation failures are documented (raw lines 54-55, raw lines 115-123 and raw lines 138-142). Those passages are factual endpoint evidence. The linked errors, tax setup and add-card/update routes are navigation. Preserve the versioned test example, the distinct PaymentMethod attachment option, the condition on automatic paid-plan charging and the plan/coupon mismatch with the visible parameter list (raw lines 11-50, raw lines 101-102 and raw lines 115-142)."
+  }
+}

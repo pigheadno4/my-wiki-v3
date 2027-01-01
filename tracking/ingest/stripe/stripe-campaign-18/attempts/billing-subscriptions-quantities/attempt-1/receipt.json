@@ -1,0 +1,72 @@
+{
+  "job_id": "billing-subscriptions-quantities",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/quantities",
+  "raw_path": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md",
+  "raw_sha256": "c6106395d64a432a177039f6f232b497f0f5180f78db566342c9df0da7dfd68e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 298
+    }
+  ],
+  "quotes": [
+    {
+      "text": "all the prices for those products must use the same currency.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:126"
+    },
+    {
+      "text": "A subscription with flexible billing mode supports up to 100 subscription items, while a subscription with classic billing mode supports up to 20 subscription items.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:128"
+    },
+    {
+      "text": "You can only specify a quantity when creating a subscription with a `recurring[usage_type]` of `licensed`.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:156"
+    },
+    {
+      "text": "It’s incompatible with tiered pricing.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:203"
+    },
+    {
+      "text": "Each subscription has its own separate billing period, invoice, and charge, even if the underlying prices have the same billing period.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:232"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 307, 936, 1277 and 1710",
+      "finding": "Indexes usage setup, Customer Object and Subscription Create/overview."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-subscriptions-create.md",
+      "scope": "lines 14–22",
+      "finding": "Documents the direct Create reference's unqualified 20-item description."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customers-object.md",
+      "scope": "line 33",
+      "finding": "Describes Customer subscriptions as expandable and omitted by default."
+    }
+  ],
+  "findings": [
+    "One subscription combines same-currency products into an invoice; the guide reports 100 flexible versus 20 classic items. Metered previous-period usage can share the renewal invoice with fixed-rate upcoming service.",
+    "Quantity is for licensed seats. Price transform_quantity supports per-unit up/down rounding and can transform metered usage at period end, without supporting tiered pricing.",
+    "Separate subscriptions for one Customer retain independent IDs, status, billing period, invoices and charges, including when using the same Price."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The billing-mode item limit and transformation distinction matter for catalog design. The current Create route has unqualified 20-item wording requiring explicit reconciliation rather than silently selecting one assertion.",
+  "proposed_routing": "Add a Subscription Quantities source and cross-link the Subscription Create reference, Stripe Subscriptions concept and pricing route.",
+  "uncertainties": [
+    "The capture does not reconcile the 100 flexible guide with the generic Create reference's 20, or independently establish default availability of Customer.subscriptions. Fixture subscription IDs differ from the outer object."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/quantities documents subscriptions with multiple same-currency prices on one invoice. Fixed-rate prebilling can combine with prior metered usage at renewal. The guide states 100 flexible versus 20 classic subscription items and routes mixed periods separately (raw lines 11-28 and raw lines 120-147). Quantity explicitly applies to licensed prices, and changes can prorate. Price transform_quantity divides/rounds up or down before per-unit pricing, is incompatible with tiers and can transform metered usage at period end (raw lines 150-228). Multiple subscriptions retain their own IDs, state, periods, invoices and charges, even at the same price (raw lines 230-256). The capture does not reconcile its item count with the existing Create source or settle default Customer.subscriptions visibility.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/quantities. Add a quantity and grouped-versus-independent billing source linked from Stripe Subscriptions and the existing Create reference. The factual item limits, currency and recurring/usage handling, transformation scheme and separate-subscription boundaries are documented (raw lines 120-156, raw lines 176-228 and raw lines 230-256). Mixed interval and pricing URLs are navigation. Keep explicit tension with the Create source's general 20 and the Customer Object's expandable-only subscriptions wording, without generalizing the Customer response fixture (raw lines 254-292)."
+  }
+}

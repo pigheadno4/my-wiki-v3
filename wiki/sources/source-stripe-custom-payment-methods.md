@@ -2,14 +2,30 @@
 title: "Stripe Docs — Custom payment methods"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/payment-methods/custom-payment-methods"
 raw_files:
+  - "stripe-payments-payment-methods-custom-payment-methods-2026-12-29.md"
   - "stripe-payments-payment-methods-custom-payment-methods-2026-11-07.md"
   - "stripe-custom-payment-methods-2025.md"
 tags: [stripe, custom-payment-methods, cpmt, third-party, payment-element, connect, compliance]
 ---
+
+## December 29, 2026 · Custom payment methods
+
+Offer payment methods processed by your external provider. Choose between client-side processing in your payment form and a private-preview redirect integration through Checkout using an adapter you host.
+
+- For payment-form display, use the `Payment Intents API` and optionally report results through the `Payment Records API`. For provider redirects with the `Checkout Sessions API`, configure the adapter endpoint in the Dashboard. Stripe calls your adapter and redirects the customer. Your adapter must start the payment and report the result.
+- Create each type in the Dashboard and store its ID because the API cannot retrieve types. Maintain a direct PSP integration and agreement. Immediately remove the method and disable the integration if the agreement ends or Stripe gives notice of or documents a prohibition. Stripe prohibits crypto-related methods for custom payment methods and third-party processing in Indonesia and Thailand.
+
+November 7, 2026 described optional transaction recording and listed Checkout support in a single product matrix (lines 9–11, 57–63). December 29, 2026 distinguishes payment-form display from private-preview redirects, requires adapter reporting for redirects and limits Checkout support to that route (lines 13–30, 42, 93–98). External processing, Dashboard type storage and the `custom[type]` creation parameter remain unchanged (November lines 9, 21–31 and December lines 9, 43–53).
+
+Evidence — [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|Custom payment methods, December 29]] · December 29, 2026 lines 13–32 for integration choice, 36–53 for setup, 79–98 for Connect and product limits, 104–145 for compliance and PSP responsibilities.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -20,6 +36,8 @@ Custom payment methods surface payment options handled by a third-party payment 
 Create the custom payment method type in the Dashboard and store its `cpmt_` ID for later use. The type itself is unavailable through the API. The November guide directs Payment Element users to a preset and custom front ends or Payment Methods API users to a custom display name and logo. The May 8, 2026 guide described more than 50 presets. The November 7, 2026 guide retains presets without specifying the catalog count.
 
 Create and retrieve custom PaymentMethod instances through the Payment Methods API. At creation pass `type: 'custom'` and the Dashboard type ID in `custom[type]`. The new guide illustrates an HTTP request and the earlier guide shows a Node SDK call with the same type distinction. See November lines 13–55 and May lines 12–66.
+
+- [[raw/stripe-changelog-clover-2025-10-29-custom-payment-methods-2026-11-07]] — 2025-10-29.clover reference. Dated custom payment method creation and response schema and separate reporting route.
 
 ## Product support by capture
 
@@ -51,6 +69,8 @@ If the PSP agreement ends or Stripe notifies the merchant of a prohibition or do
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-12-29|December 29, 2026 · Custom payment methods]]
 
 - [[raw/stripe-payments-payment-methods-custom-payment-methods-2026-11-07|November 7, 2026 custom payment methods overview]] — Full guide with dated Checkout and Express Checkout coverage
 - [[raw/stripe-custom-payment-methods-2025|May 8, 2026 custom payment methods overview]] — Earlier full guide

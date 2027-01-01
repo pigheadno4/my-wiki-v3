@@ -1,0 +1,79 @@
+{
+  "job_id": "api-terminal-hardware-skus-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/hardware_skus/object",
+  "raw_path": "raw/stripe-api-terminal-hardware-skus-object-2026-11-07.md",
+  "raw_sha256": "a2e54be20cd6c58cf570c461132b41cf1c43b755e9f0910741ac73fe383cf8af",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 320
+    },
+    {
+      "start": 321,
+      "end": 466
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The country in which this SKU is available.",
+      "location": "raw/stripe-api-terminal-hardware-skus-object-2026-11-07.md:35"
+    },
+    {
+      "text": "The maximum quantity of this TerminalHardwareSKU that can be ordered.",
+      "location": "raw/stripe-api-terminal-hardware-skus-object-2026-11-07.md:443"
+    },
+    {
+      "text": "ID of the product for this SKU.",
+      "location": "raw/stripe-api-terminal-hardware-skus-object-2026-11-07.md:446"
+    },
+    {
+      "text": "Can no longer be used for order creation.",
+      "location": "raw/stripe-api-terminal-hardware-skus-object-2026-11-07.md:463"
+    },
+    {
+      "text": "If absent, we have no plans to make this SKU unavailable.",
+      "location": "raw/stripe-api-terminal-hardware-skus-object-2026-11-07.md:466"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Terminal hardware order source and concept at lines 194 and 1316",
+      "finding": "The provider catalog routes ordering, returns and API preview."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal-hardware-orders.md",
+      "scope": "Ordering and Hardware Orders API (Preview), lines 12–18 and 57–72",
+      "finding": "Existing workflow requires dynamic SKU discovery by country and separates Dashboard ordering from dated API preview."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-order-and-return-readers.md",
+      "scope": "Hardware Orders API Preview, lines 39–48",
+      "finding": "Covers same-provider and destination constraints and dynamic availability; leaves the SKU fields to the reference."
+    }
+  ],
+  "findings": [
+    "The SKU object declares country, price, currency, expandable product, and nullable provider.",
+    "The orderable quantity changes over time. Unavailable SKUs cannot be used in new orders, and unavailable_after is the threshold for that status."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The SKU's mutable maximum and cutover to no new orders answer purchase-time questions absent from the existing dynamic discovery overview.",
+  "proposed_routing": "Add a dated Hardware SKU object subsection to source-stripe-terminal-order-and-return-readers under Hardware Orders API Preview and route it from stripe-terminal-hardware-orders.",
+  "uncertainties": [
+    "This capture does not establish current inventory, geographical rollout, preview entitlement, or a fixed maximum. The country enum is not a list of live shipping destinations."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/hardware_skus/object defines `terminal.hardware_sku` with SKU price, country, and lowercase supported currency (raw lines 25-35, raw lines 287-288). `orderable` is a changing maximum due to inventory and other constraints, the product ID is expandable, and the provider is nullable (raw lines 442-454). `available` permits new orders. `unavailable` blocks new order creation, including after a populated `unavailable_after` timestamp. With the timestamp absent, the object says there are no plans to make the SKU unavailable (raw lines 456-466). The US quantity of 100 is illustrative (raw lines 9-21), and the capture establishes neither live stock nor account entitlement.",
+    "Q2": "https://docs.stripe.com/api/terminal/hardware_skus/object should receive `source_required` on the existing Terminal Hardware Orders Preview guide and concept route. The wiki already routes country-filtered, dynamic discovery, but the changing per-SKU order ceiling and timed status cutoff are durable constraints beyond that workflow (raw lines 442-466). Keep the Dashboard order ceiling separate, treat the country/currency enums as schema, and preserve the absence of live availability evidence (raw lines 9-21, raw lines 34-36, raw lines 287-289)."
+  }
+}

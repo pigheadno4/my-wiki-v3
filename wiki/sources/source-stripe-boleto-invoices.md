@@ -2,14 +2,31 @@
 title: "Stripe: Use Boleto with Invoices"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/boleto/set-up-invoices"
 raw_files:
+  - "stripe-payments-boleto-set-up-invoices-2026-12-29.md"
   - "stripe-payments-boleto-set-up-invoices-2026-11-07.md"
   - "stripe-boleto-invoices-2025.md"
 tags: [stripe, vouchers, boleto, brazil, brl, invoices, send-invoice, charge-automatically, auto-advance]
 ---
+
+## December 29, 2026 · Use Boleto with invoices
+
+Stripe’s Boleto invoice guide now explicitly sets `pending_invoice_items_behavior=include` for both collection methods. Even with `charge_automatically`, the customer must pay the voucher for payment to succeed.
+
+- Enable Boleto for your integration. In Subscriptions and emails settings, enable the Stripe-hosted confirmation link. Use `send_invoice` when the customer has no preferred method or required details are missing. The customer re-enters their full name, address and tax ID each period. Set `days_until_due` for the invoice. The voucher expires independently, by default after three days (lines 9–23, 316).
+- For `charge_automatically`, the customer must have chosen Boleto. With their full name, address and tax ID available, attach the Boleto PaymentMethod and make it their default. The example uses a Brazilian address. The invoice has no due date. Stripe emails a payment link (lines 21–23, 73, 150–215, 294–306).
+- With `include`, Stripe adds up to 250 pending items and carries the remainder to the next invoice. Check pending items before creation. With `auto_advance=false`, the draft remains editable until finalized. Sending finalizes it immediately and can make some fields legally unalterable. Stripe sends no sandbox emails (lines 312–318, 364–371, 422–424).
+
+On 2026-11-07, Stripe described automatic item inclusion, omitted `pending_invoice_items_behavior` from all four invoice requests and showed `auto_advance=true` only in the automatic collection requests. The prose estimated a few hours to finalization (lines 316–322, 335–361, 384–406). On 2026-12-29, all four requests explicitly set `pending_invoice_items_behavior=include` and `auto_advance=true`. The guide ties the unchanged 250-item limit and carryover to explicit inclusion and estimates about one hour to finalization (lines 312–318, 331–361, 384–408). These examples clarify what to send without establishing a changed API default. The Accounts v2 note also adds Global Payouts alongside Connect to its general availability wording. Other Stripe users remain in public preview and must specify a preview version. The sample header moves from `2026-10-28.preview` to `2026-12-16.preview` (2026-11-07 lines 79–85, 100, 131, 201 and 2026-12-29 lines 75–81, 96, 127, 197).
+
+Evidence — [[raw/stripe-payments-boleto-set-up-invoices-2026-12-29|Use Boleto with invoices, December 29]] · 2026-12-29, Decide the collection method, lines 15–23. Create and send an invoice, lines 292–306. Create an invoice, lines 310–318, 320–362 and 373–409.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -36,6 +53,8 @@ The older guide discussed Accounts v2 availability but gave Customers v1 Node ex
 - **Sending an invoice finalizes it** and sends it to the customer email. The guide warns that many jurisdictions treat a finalized invoice as a legal document with some unalterable fields. Finalization alone does not guarantee an email, voucher redemption, or payment success; even `charge_automatically` still requires voucher payment. A sent invoice that was already paid does not mention that payment in its email. (New raw lines 296-310, 418-426; old raw lines 271-284, 380-391.)
 
 ## Raw Sources
+
+- [[raw/stripe-payments-boleto-set-up-invoices-2026-12-29|December 29, 2026 · Use Boleto with invoices]]
 
 - [[raw/stripe-payments-boleto-set-up-invoices-2026-11-07|Boleto invoice guide, 2026-11-07]] — full guide with Accounts v2 and Customers v1 branches.
 - [[raw/stripe-boleto-invoices-2025|Boleto invoice guide, 2026-05-07]] — retained older guide with Customers v1 Node examples.

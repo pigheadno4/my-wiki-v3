@@ -1,0 +1,97 @@
+--- raw/stripe-data-query-issuing-data-2026-11-07.md
++++ raw/stripe-data-query-issuing-data-2026-12-29.md
+@@ -1,14 +1,14 @@
+ # Query card issuing data
+ 
+-Use Sigma or Data Pipeline to retrieve card issuing information.
++Use Stripe Sigma or Data Pipeline to retrieve card issuing information.
+ 
+-The Issuing objects represented within Sigma or Data Pipeline includes [Authorizations](https://docs.stripe.com/api/issuing/authorizations/object.md), [Transactions](https://docs.stripe.com/api/issuing/transactions/object.md), [Cards](https://docs.stripe.com/api/issuing/cards/object.md), and [Cardholders](https://docs.stripe.com/api/issuing/cardholders/object.md). Issuing-specific tables can be found within the Issuing section of the schema.
++The Issuing objects represented within Stripe Sigma or Data Pipeline includes [Authorizations](https://docs.stripe.com/api/issuing/authorizations/object.md), [Transactions](https://docs.stripe.com/api/issuing/transactions/object.md), [Cards](https://docs.stripe.com/api/issuing/cards/object.md), and [Cardholders](https://docs.stripe.com/api/issuing/cardholders/object.md). Issuing-specific tables can be found within the Issuing section of the schema.
+ 
+-Issuing data for your connected accounts can be found within tables prefaced with `connected_account_`, for example,`connected_account_issuing_authorizations`. More information about using *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) with Sigma or Data Pipeline can be found in the [Connect](https://docs.stripe.com/data/query-connect-data.md) section of the documentation.
++Issuing data for your connected accounts can be found within tables prefaced with `connected_account_`, for example,`connected_account_issuing_authorizations`. More information about using *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) with Stripe Sigma or Data Pipeline can be found in the [Connect](https://docs.stripe.com/data/query-connect-data.md) section of the documentation.
+ 
+ ## Authorizations
+ 
+-Whenever an issued card is used to make a purchase, an [Authorization](https://docs.stripe.com/api/issuing/authorizations/object.md) object is created. Each row within the `issuing_authorizations` table represents data about this object. The same information can be retrieved through the API and is available in the [Stripe Dashboard](https://dashboard.stripe.com/test/issuing/authorizations). The [request history](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-request_history) field isn’t currently available. Every authorization that has been created on your account is available in Sigma or Data Pipeline.
++Whenever an issued card is used to make a purchase, an [Authorization](https://docs.stripe.com/api/issuing/authorizations/object.md) object is created. Each row within the `issuing_authorizations` table represents data about this object. The same information can be retrieved through the API and is available in the [Stripe Dashboard](https://dashboard.stripe.com/test/issuing/authorizations). The [request history](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-request_history) field isn’t currently available. Every authorization that has been created on your account is available in Stripe Sigma or Data Pipeline.
+ 
+ The `card_id` column of this table stores the ID of the card used to make the purchase. You can find additional information about the card that initiated the authorization by joining the column with the `issuing_cards` table.
+ 
+@@ -32,14 +32,14 @@
+ 
+ | month | approved | num_authorizations |
+ | --- | --- | --- |
+-| 2026-11-01 | false | 506 |
+-| 2026-11-01 | true | 10,045 |
++| 2026-12-01 | false | 506 |
++| 2026-12-01 | true | 10,045 |
+ 
+ ## Transactions
+ 
+ An Issuing [Transaction](https://docs.stripe.com/api/issuing/transactions/object.md) object represents any use of an issued card that results in funds entering or leaving your Stripe account, such as a completed purchase or refund. The `issuing_transactions` table stores information about these objects. You can retrieve the same information through the API, and it’s also available in the [Stripe Dashboard](https://dashboard.stripe.com/test/issuing/transactions).
+ 
+-For additional details about the transaction, such as the fee, you can access the associated [balance transaction](https://docs.stripe.com/api.md#balance_transaction_object). You can do this by joining the `balance_transaction_id` column with the `id` column of the `balance_transactions` table. Balance transactions aren’t Issuing-specific objects. More information about working with balance transactions in Sigma or Data Pipeline can be found in the [Transactions](https://docs.stripe.com/data/query-transactions.md) section of the documentation.
++For additional details about the transaction, such as the fee, you can access the associated [balance transaction](https://docs.stripe.com/api.md#balance_transaction_object). You can do this by joining the `balance_transaction_id` column with the `id` column of the `balance_transactions` table. Balance transactions aren’t Issuing-specific objects. More information about working with balance transactions in Stripe Sigma or Data Pipeline can be found in the [Transactions](https://docs.stripe.com/data/query-transactions.md) section of the documentation.
+ 
+ The `authorization_id` column allows you to access the [Authorization](https://docs.stripe.com/api/issuing/authorizations/object.md) object associated with the Transaction by joining on the `id` column of the `issuing_authorizations` table. This can provide additional details about how the transaction was authorized. The `authorization_id` column on an Issuing transaction can be empty in the event of [force capture](https://docs.stripe.com/issuing/purchases/transactions.md#handling-other-transactions) and for some instances of [refunds](https://docs.stripe.com/issuing/purchases/transactions.md).
+ 
+@@ -66,11 +66,11 @@
+ 
+ | day | id | authorized_amount | captured_amount |
+ | --- | --- | --- | --- |
+-| 2026-11-06 | ipi_orWziM4j7CiRL8J | 150 | 151 |
+-| 2026-11-06 | ipi_orWziM4j7CiRL8J | 0 | 1,000 |
+-| 2026-11-06 | ipi_orWziM4j7CiRL8J | 1450 | 1050 |
++| 2026-12-29 | ipi_orWziM4j7CiRL8J | 150 | 151 |
++| 2026-12-29 | ipi_orWziM4j7CiRL8J | 0 | 1,000 |
++| 2026-12-29 | ipi_orWziM4j7CiRL8J | 1450 | 1550 |
+ 
+-One of the benefits of using Sigma or Data Pipeline with Issuing is the ability to aggregate data. The following example joins the `balance_transactions` table and aggregates each of the types of fees for Issuing transactions by month.
++One of the benefits of using Stripe Sigma or Data Pipeline with Issuing is the ability to aggregate data. The following example joins the `balance_transactions` table and aggregates each of the types of fees for Issuing transactions by month.
+ 
+ ```sql
+ select
+@@ -89,9 +89,9 @@
+ 
+ | month | fee_type | net_fees | net_amount |
+ | --- | --- | --- | --- |
+-| 2026-11-01 | stripe-fee | 590 | 10,000 |
+-| 2026-12-01 | stripe-fee | 59 | 1,000 |
+-| 2027-01-01 | stripe-fee | 590 | 10,000 |
++| 2026-12-01 | stripe_fee | 590 | 10,000 |
++| 2027-01-01 | stripe_fee | 59 | 1,000 |
++| 2027-02-01 | stripe_fee | 590 | 10,000 |
+ 
+ ## Cards
+ 
+@@ -117,14 +117,15 @@
+   type
+ from issuing_cardholders
+ where status='active'
++order by created desc
+ limit 3
+ ```
+ 
+ | day | id | email | type |
+ | --- | --- | --- | --- |
+-| 2026-11-01 | ich_orWziM4j7CiRL8J | j.smith@example.com | individual |
+-| 2026-11-01 | ich_orWziM4j7CiRL8J | entity@example.com | business_entity |
+-| 2026-11-01 | ich_orWziM4j7CiRL8J | j.doe@example.com | individual |
++| 2026-12-01 | ich_orWziM4j7CiRL8J | j.smith@example.com | individual |
++| 2026-12-01 | ich_orWziM4j7CiRL8J | entity@example.com | company |
++| 2026-12-01 | ich_orWziM4j7CiRL8J | j.doe@example.com | individual |
+ 
+ ### Metadata
+ 
+@@ -156,6 +157,6 @@
+ 
+ | day | id | amount | my_label_value |
+ | --- | --- | --- | --- |
+-| 2026-11-01 | ipi_orWziM4j7CiRL8J | 2000 | true |
+-| 2026-11-01 | ipi_orWziM4j7CiRL8J | 100 | true |
+-| 2026-11-01 | ipi_orWziM4j7CiRL8J | 10000 | false |
++| 2026-12-01 | ipi_orWziM4j7CiRL8J | 2000 | true |
++| 2026-12-01 | ipi_orWziM4j7CiRL8J | 100 | true |
++| 2026-12-01 | ipi_orWziM4j7CiRL8J | 10000 | false |

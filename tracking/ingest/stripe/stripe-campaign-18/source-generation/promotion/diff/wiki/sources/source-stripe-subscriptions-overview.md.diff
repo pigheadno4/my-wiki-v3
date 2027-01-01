@@ -1,0 +1,18 @@
+--- wiki/sources/source-stripe-subscriptions-overview.md
++++ wiki/sources/source-stripe-subscriptions-overview.md
+@@ -42,11 +42,15 @@
+ 
+ - [[raw/stripe-api-subscriptions-retrieve-2026-11-07]] — Retrieve a subscription by its Subscription ID. See the lifecycle guidance for its returned status.
+ 
++- [[source-stripe-billing-subscriptions-manage-fraud]] — November subscription risk guidance for applicable invoices and access restoration.
++
+ ## Recovery, Authentication and Access
+ 
+ For an initial card failure while `incomplete`, handle `invoice.payment_failed`, verify the webhook signature, collect a new payment method, confirm the open invoice's PaymentIntent, and update the subscription default payment method for future invoices. Listen for `invoice.paid` and confirm that the subscription is `active` before provisioning. Smart Retries and custom retry rules do **not** retry that initial payment while `incomplete`; the integration must collect it. For later recurring failures, monitor `invoice.payment_failed` and subscription status, notify the customer, and configure Smart Retries or custom rules and the final failed-payment outcome. `past_due` alone does not guarantee another retry.
+ 
+ For authentication, the 2026-11-07 capture directs the client to `stripe.handleNextAction` with the PaymentIntent client secret, then to monitor `invoice.paid` and confirm subscription `active` or active entitlements before provisioning. The 2026-05-12 capture used a Stripe.js `stripe.ConfirmCardPayment` example; this comparison does not prove SDK-wide removal or exclusivity. The newer overview says active entitlements for subscribed product features are created when a subscription becomes `active`; for paid initial-payment recovery, confirm active status or active entitlements before provisioning. Its status table separately says a `trialing` subscription can safely receive product access. Subscription creation, Checkout completion, or an isolated webhook name does not alone establish paid activation or final settlement.
++
++- [[raw/stripe-billing-revenue-recovery-2026-11-07]] — November overview of recoverability and failed-payment tools for Stripe Billing.
+ 
+ ## Earlier First-Invoice Constraints
+ 

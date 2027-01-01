@@ -1,0 +1,77 @@
+{
+  "job_id": "extensions-custom-actions-how-custom-actions-work",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/extensions/custom-actions/how-custom-actions-work",
+  "raw_path": "raw/stripe-extensions-custom-actions-how-custom-actions-work-2026-11-07.md",
+  "raw_sha256": "e9babd9550c4db3e9643ddbfd2d8ce3d2efcc340dfaa36256d82db1f89d67643",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 300
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-extensions-custom-actions-how-custom-actions-work-2026-11-07.md:15",
+      "text": "Custom actions require the `workflow_custom_action_run_write` permission."
+    },
+    {
+      "location": "raw/stripe-extensions-custom-actions-how-custom-actions-work-2026-11-07.md:191",
+      "text": "`options` and `schema` are **required** on every field config entry."
+    },
+    {
+      "location": "raw/stripe-extensions-custom-actions-how-custom-actions-work-2026-11-07.md:207",
+      "text": "Only fields declared in the output schema are passed to downstream steps — extra fields are dropped."
+    },
+    {
+      "location": "raw/stripe-extensions-custom-actions-how-custom-actions-work-2026-11-07.md:246",
+      "text": "For scripts, each call to `execute` has a 30-second timeout. For remote functions, your endpoint must respond within 20 seconds."
+    },
+    {
+      "location": "raw/stripe-extensions-custom-actions-how-custom-actions-work-2026-11-07.md:264",
+      "text": "Every request from Stripe includes an `id` field that stays the same across retries"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Extensions and plugins",
+      "finding": "Current section routes deprecated extension and plugin guides, with no custom-action lifecycle contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model; Evidence Boundaries",
+      "finding": "Existing manifest and app install context, including YAML extension schema distinct from standard App manifest."
+    },
+    {
+      "path": "wiki/sources/source-stripe-custom-objects-apps-and-workflows.md",
+      "scope": "Workflow triggers, steps and versions",
+      "finding": "Related workflow activity is scoped to custom-object steps and triggers."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-changelog.md",
+      "scope": "April 2026 preview Workflows API invocation",
+      "finding": "Programmatic invocation release covers workflow/run resource family, separate from installed action execution."
+    }
+  ],
+  "findings": [
+    "Installed Workflow action extension interface, permission, schemas and Dashboard form semantics.",
+    "Execute timeout and retry rules by implementation, request-ID idempotency, and runtime/network differences."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing Stripe Apps and Workflows sources cover app packaging, custom object steps and invoking workflows. They leave a specific retrieval gap for the generic action form, execute contract and retry behavior.",
+  "proposed_routing": "Add a dated custom-action contract route in wiki/stripe-index.md#Extensions and plugins alongside distinct legacy references, cross-linking wiki/concepts/stripe-apps.md#Application Model.",
+  "uncertainties": [
+    "The timeout figures apply to execute. The form's 500 ms recommendation is a target, not its documented timeout.",
+    "The capture supplies no retry count or schedule, signature replay window, live execution proof, or full delivery guarantee."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/extensions/custom-actions/how-custom-actions-work — The November 7, 2026 guide defines `extend.workflows.custom_action` for installed Stripe Apps. The manifest requires `workflow_custom_action_run_write` and installer consent before the action accesses workflow data. `execute` is required at runtime. Optional `get_form_state` runs on initial form load and changes; without it, schema renders a static form (raw lines 9-51, raw lines 156-163). Both input and output use JSON Schema draft-07 with string, boolean, integer, object and arrays of string/boolean/integer. Optional JSONForms UI controls dynamic selects, dynamic schema and templating. A dynamic response supplies updated values and full field config, with `options` and `schema` required even when empty. A warning allows saving; a field error prevents it. Only output-schema fields are passed downstream via `custom_output` (raw lines 47-67, raw lines 105-154, raw lines 165-199, raw lines 201-240, raw lines 284-291). `execute` times out after 30 seconds for scripts and requires remote HTTP response within 20 seconds. Stripe retries timeouts, remote 5xx and unhandled script throws. Remote 4xx and script-caught errors returned as a result are not retried. Deduplicate by request `id`, stable across retries. A success response before asynchronous work finishes prevents later failure reporting and retry by the workflow (raw lines 242-270). Scripts are managed TypeScript with `endpointFetch()` and Secret Store auth injection, no raw `fetch()` or third-party dependencies. Remote endpoints verify Stripe's request signature and manage their own calls, hosting and credential retrieval (raw lines 272-282). No retry count or schedule, exact form timeout, or independently executed outcome is shown.",
+    "Q2": "https://docs.stripe.com/extensions/custom-actions/how-custom-actions-work — Use `source_required` for the dated action contract in `wiki/stripe-index.md#Extensions and plugins`. Link from `wiki/concepts/stripe-apps.md#Application Model` for app packaging. `wiki/sources/source-stripe-custom-objects-apps-and-workflows.md#Workflow triggers, steps and versions` and `wiki/sources/source-stripe-api-changelog.md#April 2026 preview Workflows API invocation` cover separate scopes. Dedicated retrieval is warranted for consent, form state, schema output filtering, timeout/retry classification, deduplication and implementation type (raw lines 9-67, raw lines 156-215, raw lines 242-293). Preserve the form latency target as guidance and the automatic retry behavior as conditional on the reported outcome. Broader retry policies, delivered effects and latest product availability remain unverified. Build tutorials and extension-point references are navigation (raw line 11, raw lines 295-300)."
+  }
+}

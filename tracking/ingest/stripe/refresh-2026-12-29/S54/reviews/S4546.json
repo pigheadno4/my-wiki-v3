@@ -1,0 +1,592 @@
+{
+  "source/1/checks.json": {
+    "job": "S4546",
+    "stage": "source",
+    "raw_sha256": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+    "result_sha256": "cb82683cde6f309a5af168aad3fc3ec98f1be07de32d147fe10bbdb961e692c5",
+    "findings": []
+  },
+  "source/1/downstream.json": {
+    "verdict": "changes_requested",
+    "reason": "The combined December routes expose material scope ambiguities in webhook permissions, Account Session versions and app ID change requirements. The historical entries remain appropriately dated, and the other routes preserve their implementation and preview distinctions.",
+    "required_changes": [
+      "In wiki/sources/source-stripe-apps-how-stripe-apps-work.md and wiki/sources/source-stripe-apps-reference-permissions.md, distinguish the app-level object-read requirement for event subscriptions (S4509 L117) from destination payload delivery when the key lacks underlying resource read access (S4546 L155). Flag the unresolved interaction without implying that webhook_write alone satisfies every app subscription requirement.",
+      "In wiki/sources/source-stripe-apps-embedded-apps.md, qualify the instruction to list app IDs under each component’s features.allowed_apps as Account Sessions v1. S2793 and S2794 document a separate private-preview v2 flow using scopes.allowed_stripe_app_ids. The current unqualified instruction would direct v2 readers to the wrong field.",
+      "In wiki/concepts/stripe-apps.md, narrow S2889-route to apps plugin 1.25.0 or later for subsequent uploads of versioned custom objects after an app ID change. S2889 L68–72 and S4558 L82–92 distinguish that requirement from general uploads and local manifest synchronization.",
+      "In wiki/sources/source-stripe-apps-reference-cli.md, qualify the local manifest update performed by update-public-id with the apps plugin 1.29.0-or-later condition documented in S4558 L82. Keep this separate from the base Stripe CLI prerequisite and the versioned custom object upload minimum."
+    ],
+    "review_sha": "eca3dc2c1df275e73c169e132382e961422b53ec391992113e711d4ff2b41d2b",
+    "instructions": "Apply only the shared-page findings for this assigned source S4546 and any corresponding caption and answer issues. Return every field including the unchanged quotes. Preserve the primary evidence and keep existing verified guidance. Distinguish the linked sources by name with dated line references when using them. The coordinator adds links to these exact dated chapters just below the Evidence line, including their approved routing metadata, before independent review. Do not add your own wiki markup.",
+    "linked_current_evidence": {
+      "S4509": {
+        "path": "raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md",
+        "sha": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+        "url": "https://docs.stripe.com/stripe-apps/how-stripe-apps-work",
+        "lines": {
+          "116": "",
+          "117": "- Apps can listen for *webhook events* (A configurable endpoint that executes when it receives certain event notifications from an event destination) on a Stripe object only if they have permission to read the object.",
+          "118": "- Apps can make Stripe API calls only if that API grants permission to the application."
+        },
+        "dated_heading": "December 29, 2026 · How Stripe Apps work",
+        "owner": "wiki/sources/source-stripe-apps-how-stripe-apps-work.md"
+      }
+    }
+  },
+  "source/1/input.json": {
+    "job_id": "S4546",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-apps-reference-permissions.md",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/reference/permissions",
+    "raw_path": "raw/stripe-stripe-apps-reference-permissions-2026-12-29.md",
+    "raw_sha256": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+    "concept": "stripe-apps",
+    "source_baseline": "c70839c4efc0ab91c35fa5e6075afe8992e7b49a1af03a15701ad75b7a99fd88",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4546",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Apps permissions reference\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/reference/permissions\"\nraw_files:\n  - \"stripe-stripe-apps-reference-permissions-2026-12-29.md\"\n  - \"stripe-stripe-apps-reference-permissions-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · Permissions reference\n\nStripe App developers request permissions in the `permissions` array of `stripe-app.json` or through the CLI. Installing users must accept them before using the app, and an unauthorized action may raise an invalid request error.\n\n- Request at least one corresponding permission for each API object the app reads, writes or expands and each event it subscribes to. The captured Event permissions section supplies no event-by-event mapping. (L66–68, L156–163)\n- `webhook_read` covers listing and retrieving destination configurations. `webhook_write` covers creating, updating and deleting webhook endpoints and event destinations, listing and retrieving all `Event` objects and receiving payloads, including object snapshots in snapshot events. Destinations can deliver account-wide notifications even when the key lacks read access to the triggering resource. (L155)\n\n> [!warning] Contradiction\n> Secrets describes retrieval but lists only `secret_write`. Accounts, Object Definitions, Money Management Payout Intents and Recipient Verifications describe write operations but list only read permissions. The table does not identify which permissions authorize those additional operations. (L94, L121, L136–137, L145)\n\nOn November 7, 2026, Stripe described account-wide webhook subscriptions, endpoint listing and destination management. On December 29, 2026, it explicitly documented payload delivery without underlying resource read access, destination configuration retrieval, deletion and the `webhook_write` access to all `Event` objects and snapshot payloads. (November L154, December L155) December removed the unsupported Account Links read description and explicitly included report generation under Financial Reports read access, with equivalent write access. November had described report creation under write access alone. (November L86, L143, December L86, L144)\n\nEvidence — [[raw/stripe-stripe-apps-reference-permissions-2026-12-29|Permissions reference, December 29]] · Manage permissions L26–62, Object permissions L64–155, especially Invoices L76, Checkout Sessions L84, Accounts L94, Customers L102, Payment Methods L112, Payment Retry Evaluations L114, Tokens L120, Provisioning L140–142, Financial Reports L144 and Webhook Endpoints L155, Event permissions L156–158.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Stripe Apps reference documented how developers requested permissions through the app manifest or CLI, how installing users accepted them, and which permissions applied to API objects, expanded responses and event subscriptions.\n\n## Key takeaways and detail locators\n\n- Developers listed permissions in the `permissions` array of `stripe-app.json`. The CLI command `stripe apps grant permission` took a permission name and an explanation shown during installation. Developers repeated it for each permission and could remove one with `stripe apps revoke permission`. Installing users had to accept the listed permissions before using the app. An unauthorized action could raise an invalid request error. (L17–61)\n- Apps had to request at least one corresponding permission for every API object they read or wrote and for each object they expanded in a response. The resource table listed permission names and operations by product. Prices used `plan_read` and `plan_write`, for example. (L64–77, L69–154)\n- `balance_transaction_source_read` allowed expansion of the Balance Transaction `source` attribute and implied read access to Application Fees, Balance, Financing Transactions, Payouts, Transfers and Balance Transfers. (L97)\n- The reference listed `confirmation_token_client_read` and `confirmation_token_client_write` for client-side confirmation tokens and `confirmation_token_read` for server-side retrieval. It scoped `issuing_read` and `issuing_write` to the Issuing Dashboard interface. (L99–100, L127)\n- `event_read` allowed listing and retrieving all event types. Subscribing required at least one corresponding permission for each event. The captured Event permissions section supplied no event-by-event mapping. (L103, L155–162)\n- Stripe marked webhook endpoint and event destination access as sensitive because it allowed account-wide event subscriptions. `webhook_read` allowed listing endpoints and `webhook_write` allowed creating and managing destinations. (L154)\n- The reference described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. It directed preview participants to enable **Reusable payment methods for Global Payouts** under Account previews and features in the Dashboard and specify a preview version in code. Stripe recommended customer-configured Account objects for most use cases. (L9–15)\n\n> [!warning] Contradiction\n> Account Links and Secrets listed only `account_link_write` and `secret_write`, respectively, while describing read access too. Accounts, Object Definitions, Money Management Payout Intents, Recipient Verifications and Financial Reports listed only read permissions while describing write operations. The reference did not resolve which permissions authorized those additional operations. (L86, L94, L120, L135–136, L143–144)\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-reference-permissions-2026-12-29|December 29, 2026 · Permissions reference]]\n\n- [[raw/stripe-stripe-apps-reference-permissions-2026-11-07|stripe-apps/reference/permissions · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Users that install your app must accept the permissions that you list before using it.",
+        "location": "L22"
+      },
+      {
+        "text": "Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event.",
+        "location": "L155"
+      },
+      {
+        "text": "It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events.",
+        "location": "L155"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4546-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-apps-reference-permissions#December 29, 2026 · Permissions reference|Permissions reference]] — December 2026 Stripe Apps permissions reference for manifest and CLI requests, object expansions, event subscriptions and webhook payload access.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-stripe-apps-reference-permissions-2026-12-29.md",
+    "raw_sha256": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4546",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison correctly distinguishes retained permission requirements from newly documented access, including account-wide webhook delivery without underlying resource read access and object snapshots in snapshot events. The warning preserves unresolved permission discrepancies. The three quotes match current lines 22 and 155, and the reciprocal link identifies the correct dated chapter. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4546-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:37:38+00:00",
+    "job": "S4546",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ed8c292a415c56f4b883a43bfbce5840694c2934047276f6448a8edc839d561e",
+    "deadline": 165,
+    "bytes": 73594,
+    "thread_sha256": "592b5312eb7b1c7ab4e45257b923b8933d0c742a52bee62fc6a49ba76aff204d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24225,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 180,
+      "reasoning_output_tokens": 29
+    },
+    "end": "2026-12-29T13:37:53+00:00",
+    "elapsed": 15.16202437481843,
+    "answer": "ef3117ac7b2ddc14ef2f8e386a11b6704f4208f090d7341247da45747eb53fb8"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:37:38+00:00",
+    "job": "S4546",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ed8c292a415c56f4b883a43bfbce5840694c2934047276f6448a8edc839d561e",
+    "deadline": 165,
+    "bytes": 73594,
+    "thread_sha256": "592b5312eb7b1c7ab4e45257b923b8933d0c742a52bee62fc6a49ba76aff204d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24225,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 180,
+      "reasoning_output_tokens": 29
+    },
+    "end": "2026-12-29T13:37:53+00:00",
+    "elapsed": 15.16202437481843,
+    "answer": "ef3117ac7b2ddc14ef2f8e386a11b6704f4208f090d7341247da45747eb53fb8"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 22,
+        "text": "Users that install your app must accept the permissions that you list before using it."
+      },
+      {
+        "line": 155,
+        "text": "Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event."
+      },
+      {
+        "line": 155,
+        "text": "It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events."
+      }
+    ],
+    "summary": "Stripe App developers request permissions in the `permissions` array of `stripe-app.json` or through the CLI. Installing users must accept them before using the app, and an unauthorized action may raise an invalid request error.",
+    "details": "- Request at least one corresponding permission for each API object the app reads, writes or expands and each event it subscribes to. The captured Event permissions section supplies no event-by-event mapping. (L66–68, L156–163)\n- `webhook_read` covers listing and retrieving destination configurations. `webhook_write` covers creating, updating and deleting webhook endpoints and event destinations, listing and retrieving all `Event` objects and receiving payloads, including object snapshots in snapshot events. Destinations can deliver account-wide notifications even when the key lacks read access to the triggering resource. (L155)\n\n> [!warning] Contradiction\n> Secrets describes retrieval but lists only `secret_write`. Accounts, Object Definitions, Money Management Payout Intents and Recipient Verifications describe write operations but list only read permissions. The table does not identify which permissions authorize those additional operations. (L94, L121, L136–137, L145)",
+    "change": "On November 7, 2026, Stripe described account-wide webhook subscriptions, endpoint listing and destination management. On December 29, 2026, it explicitly documented payload delivery without underlying resource read access, destination configuration retrieval, deletion and the `webhook_write` access to all `Event` objects and snapshot payloads. (November L154, December L155) December removed the unsupported Account Links read description and explicitly included report generation under Financial Reports read access, with equivalent write access. November had described report creation under write access alone. (November L86, L143, December L86, L144)",
+    "locator": "Manage permissions L26–62, Object permissions L64–155, especially Invoices L76, Checkout Sessions L84, Accounts L94, Customers L102, Payment Methods L112, Payment Retry Evaluations L114, Tokens L120, Provisioning L140–142, Financial Reports L144 and Webhook Endpoints L155, Event permissions L156–158.",
+    "caption": "December 2026 Stripe Apps permissions reference for manifest and CLI requests, object expansions, event subscriptions and webhook payload access.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 Stripe Apps reference, developers list permissions in `stripe-app.json` or run `stripe apps grant permission` once per permission with an explanation shown at installation. Installing users must accept the permissions before using the app. Missing access may cause an invalid request error. (L17–39) Request at least one corresponding permission for each object read, written or expanded and each subscribed event. `event_read` permits listing and retrieving all event types. The capture gives no per-event subscription mapping. (L66–68, L103, L156–163) Review `webhook_write` carefully because it permits webhook endpoint and event destination creation, updates and deletion, listing and retrieving all `Event` objects and receiving payloads including snapshots in snapshot events. Destinations can deliver notifications across the account even without key read access to the triggering resource. (L155)",
+      "Both November 7 and December 29, 2026 required installer acceptance and corresponding permissions for each object read, written or expanded and each event subscription. (Both L22, L66–68, November L157, December L158) November described account-wide webhook subscriptions, endpoint listing and destination management. December specified destination configuration reads, endpoint and destination creation, updates and deletion, and `webhook_write` access to list and retrieve all `Event` objects and receive notification payloads, including snapshots in snapshot events. Destinations can deliver payloads without key read access to the triggering resource. (November L154, December L155) December also added Global Payouts alongside Connect to the Accounts v2 general availability description, retaining public preview and the preview-version requirement for other participants. (Both L11–13) It expanded the documented access for invoices, Checkout Sessions, customers, payment methods and tokens, added Payment Retry Evaluations with a preview API link, and replaced the provisioning account workflow descriptions with third-party provider, project and service management, including credential viewing and rotation under resource write access. (November L76, L84, L102, L112–114, L119, L139–141, December L76, L84, L102, L112–115, L120, L140–142) Account Links now describes creation only. Financial Reports now explicitly includes generation under read access and says write access is equivalent. Accounts still lists only `connected_account_read` despite adding account rejection and Account W9 Forms write access to its write description. (November L86, L94, L143, December L86, L94, L144)"
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:36:59+00:00",
+    "job": "S4546",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6e5dadf9ea58e5f1b217e02210acbc87f7667d0e32a262ef2c4f3552a35d6491",
+    "deadline": 165,
+    "bytes": 64759,
+    "thread_sha256": "f8f1e268b666fba4f707da34a1611c908e72ac2de19d0adae8349674fec12ec5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22229,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1104,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:37:38+00:00",
+    "elapsed": 39.542048833100125,
+    "answer": "7205f8748edc3119af09b339d0daf767d13b99cfdb01f1973453aded2333f41a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:36:59+00:00",
+    "job": "S4546",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6e5dadf9ea58e5f1b217e02210acbc87f7667d0e32a262ef2c4f3552a35d6491",
+    "deadline": 165,
+    "bytes": 64759,
+    "thread_sha256": "f8f1e268b666fba4f707da34a1611c908e72ac2de19d0adae8349674fec12ec5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22229,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1104,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:37:38+00:00",
+    "elapsed": 39.542048833100125,
+    "answer": "7205f8748edc3119af09b339d0daf767d13b99cfdb01f1973453aded2333f41a"
+  },
+  "source/2/checks.json": {
+    "job": "S4546",
+    "stage": "source",
+    "raw_sha256": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+    "result_sha256": "7afa637bf5b1a03971abb7db4798facd345529ef136b9a09713a4c2a741242f4",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4546",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-apps-reference-permissions.md",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/reference/permissions",
+    "raw_path": "raw/stripe-stripe-apps-reference-permissions-2026-12-29.md",
+    "raw_sha256": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+    "concept": "stripe-apps",
+    "source_baseline": "c70839c4efc0ab91c35fa5e6075afe8992e7b49a1af03a15701ad75b7a99fd88",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4546",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Apps permissions reference\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/reference/permissions\"\nraw_files:\n  - \"stripe-stripe-apps-reference-permissions-2026-12-29.md\"\n  - \"stripe-stripe-apps-reference-permissions-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · Permissions reference\n\nStripe App developers request permissions in the `permissions` array of `stripe-app.json` or through the CLI. Installing users must accept them before using the app, and an unauthorized action may raise an invalid request error.\n\n- Request at least one corresponding permission for each API object the app reads, writes or expands and each event it subscribes to. The captured Event permissions section supplies no event-by-event mapping. (L66–68, L156–163)\n- `webhook_read` covers listing and retrieving destination configurations. `webhook_write` covers creating, updating and deleting webhook endpoints and event destinations, listing and retrieving all `Event` objects and receiving payloads, including object snapshots in snapshot events. (L155)\n\n> [!warning] Contradiction\n> How Stripe Apps work requires an app to have read permission on an object to listen for its webhook events. Permissions reference says destinations can subscribe across the account and deliver payloads even when the key lacks read access to the triggering resource. The guides do not explain how these conditions interact or establish that `webhook_write` alone satisfies every app subscription requirement. Subsequent API calls require permission from the relevant API. (December 29, 2026, How Stripe Apps work L117–118, Permissions reference L155–158)\n>\n> Secrets describes retrieval but lists only `secret_write`. Accounts, Object Definitions, Money Management Payout Intents and Recipient Verifications describe write operations but list only read permissions. The table does not identify which permissions authorize those additional operations. (L94, L121, L136–137, L145)\n\nOn November 7, 2026, Stripe described account-wide webhook subscriptions, endpoint listing and destination management. On December 29, 2026, it explicitly documented destination payload delivery when the key lacks underlying resource read access, destination configuration retrieval, deletion and `webhook_write` access to all `Event` objects and snapshot payloads. (Permissions reference, November L154, December L155) How Stripe Apps work separately requires object read permission for an app to listen for webhook events. The interaction remains unresolved. (December 29, 2026, L117) December removed the unsupported Account Links read description and explicitly included report generation under Financial Reports read access, with equivalent write access. November had described report creation under write access alone. (Permissions reference, November L86, L143, December L86, L144)\n\nEvidence — [[raw/stripe-stripe-apps-reference-permissions-2026-12-29|Permissions reference, December 29]] · Manage permissions L26–62, Object permissions L64–155, especially Invoices L76, Checkout Sessions L84, Accounts L94, Customers L102, Payment Methods L112, Payment Retry Evaluations L114, Tokens L120, Provisioning L140–142, Financial Reports L144 and Webhook Endpoints L155, Event permissions L156–158.\n\nRelated December 29 guidance — [[source-stripe-apps-how-stripe-apps-work#December 29, 2026 · How Stripe Apps work|How Stripe Apps work]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Stripe Apps reference documented how developers requested permissions through the app manifest or CLI, how installing users accepted them, and which permissions applied to API objects, expanded responses and event subscriptions.\n\n## Key takeaways and detail locators\n\n- Developers listed permissions in the `permissions` array of `stripe-app.json`. The CLI command `stripe apps grant permission` took a permission name and an explanation shown during installation. Developers repeated it for each permission and could remove one with `stripe apps revoke permission`. Installing users had to accept the listed permissions before using the app. An unauthorized action could raise an invalid request error. (L17–61)\n- Apps had to request at least one corresponding permission for every API object they read or wrote and for each object they expanded in a response. The resource table listed permission names and operations by product. Prices used `plan_read` and `plan_write`, for example. (L64–77, L69–154)\n- `balance_transaction_source_read` allowed expansion of the Balance Transaction `source` attribute and implied read access to Application Fees, Balance, Financing Transactions, Payouts, Transfers and Balance Transfers. (L97)\n- The reference listed `confirmation_token_client_read` and `confirmation_token_client_write` for client-side confirmation tokens and `confirmation_token_read` for server-side retrieval. It scoped `issuing_read` and `issuing_write` to the Issuing Dashboard interface. (L99–100, L127)\n- `event_read` allowed listing and retrieving all event types. Subscribing required at least one corresponding permission for each event. The captured Event permissions section supplied no event-by-event mapping. (L103, L155–162)\n- Stripe marked webhook endpoint and event destination access as sensitive because it allowed account-wide event subscriptions. `webhook_read` allowed listing endpoints and `webhook_write` allowed creating and managing destinations. (L154)\n- The reference described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. It directed preview participants to enable **Reusable payment methods for Global Payouts** under Account previews and features in the Dashboard and specify a preview version in code. Stripe recommended customer-configured Account objects for most use cases. (L9–15)\n\n> [!warning] Contradiction\n> Account Links and Secrets listed only `account_link_write` and `secret_write`, respectively, while describing read access too. Accounts, Object Definitions, Money Management Payout Intents, Recipient Verifications and Financial Reports listed only read permissions while describing write operations. The reference did not resolve which permissions authorized those additional operations. (L86, L94, L120, L135–136, L143–144)\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-reference-permissions-2026-12-29|December 29, 2026 · Permissions reference]]\n\n- [[raw/stripe-stripe-apps-reference-permissions-2026-11-07|stripe-apps/reference/permissions · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Users that install your app must accept the permissions that you list before using it.",
+        "location": "L22"
+      },
+      {
+        "text": "Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event.",
+        "location": "L155"
+      },
+      {
+        "text": "It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events.",
+        "location": "L155"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4546-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-apps-reference-permissions#December 29, 2026 · Permissions reference|Permissions reference]] — December 2026 Stripe Apps permissions reference for manifest and CLI requests, object expansions, app subscription requirements and destination payload access.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-stripe-apps-reference-permissions-2026-12-29.md",
+    "raw_sha256": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4546",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The dated chapter and both answers distinguish app-level object read permission from destination payload delivery when the key lacks resource read access. They preserve the unresolved interaction and separate subsequent API authorization, consistent with How Stripe Apps work L117–118 and Permissions reference L155–158 on December 29. The comparison accurately identifies changed and retained permissions, including the Account Links and Financial Reports revisions and remaining table discrepancies. All three quotes match the current lines, the historical material remains dated, and the reciprocal route accurately identifies the reviewed scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4546-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:57:12+00:00",
+    "job": "S4546",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "42c04219b43dc1f406a707577389c6729564db43a690c3a009345e4ef0cbf6cf",
+    "deadline": 165,
+    "bytes": 78673,
+    "thread_sha256": "1b6e671ce30f60d5672cb81dc4a95eaa0632cdd7054635e72ba848cb95df5d9f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25334,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:30+00:00",
+    "elapsed": 18.35486195818521,
+    "answer": "adaa095f33cd273ad9512b7229189b39de63d8b29d8551d8cde91b8b3ae37dc0"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:57:12+00:00",
+    "job": "S4546",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "42c04219b43dc1f406a707577389c6729564db43a690c3a009345e4ef0cbf6cf",
+    "deadline": 165,
+    "bytes": 78673,
+    "thread_sha256": "1b6e671ce30f60d5672cb81dc4a95eaa0632cdd7054635e72ba848cb95df5d9f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25334,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:30+00:00",
+    "elapsed": 18.35486195818521,
+    "answer": "adaa095f33cd273ad9512b7229189b39de63d8b29d8551d8cde91b8b3ae37dc0"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 22,
+        "text": "Users that install your app must accept the permissions that you list before using it."
+      },
+      {
+        "line": 155,
+        "text": "Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event."
+      },
+      {
+        "line": 155,
+        "text": "It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events."
+      }
+    ],
+    "summary": "Stripe App developers request permissions in the `permissions` array of `stripe-app.json` or through the CLI. Installing users must accept them before using the app, and an unauthorized action may raise an invalid request error.",
+    "details": "- Request at least one corresponding permission for each API object the app reads, writes or expands and each event it subscribes to. The captured Event permissions section supplies no event-by-event mapping. (L66–68, L156–163)\n- `webhook_read` covers listing and retrieving destination configurations. `webhook_write` covers creating, updating and deleting webhook endpoints and event destinations, listing and retrieving all `Event` objects and receiving payloads, including object snapshots in snapshot events. (L155)\n\n> [!warning] Contradiction\n> How Stripe Apps work requires an app to have read permission on an object to listen for its webhook events. Permissions reference says destinations can subscribe across the account and deliver payloads even when the key lacks read access to the triggering resource. The guides do not explain how these conditions interact or establish that `webhook_write` alone satisfies every app subscription requirement. Subsequent API calls require permission from the relevant API. (December 29, 2026, How Stripe Apps work L117–118, Permissions reference L155–158)\n>\n> Secrets describes retrieval but lists only `secret_write`. Accounts, Object Definitions, Money Management Payout Intents and Recipient Verifications describe write operations but list only read permissions. The table does not identify which permissions authorize those additional operations. (L94, L121, L136–137, L145)",
+    "change": "On November 7, 2026, Stripe described account-wide webhook subscriptions, endpoint listing and destination management. On December 29, 2026, it explicitly documented destination payload delivery when the key lacks underlying resource read access, destination configuration retrieval, deletion and `webhook_write` access to all `Event` objects and snapshot payloads. (Permissions reference, November L154, December L155) How Stripe Apps work separately requires object read permission for an app to listen for webhook events. The interaction remains unresolved. (December 29, 2026, L117) December removed the unsupported Account Links read description and explicitly included report generation under Financial Reports read access, with equivalent write access. November had described report creation under write access alone. (Permissions reference, November L86, L143, December L86, L144)",
+    "locator": "Manage permissions L26–62, Object permissions L64–155, especially Invoices L76, Checkout Sessions L84, Accounts L94, Customers L102, Payment Methods L112, Payment Retry Evaluations L114, Tokens L120, Provisioning L140–142, Financial Reports L144 and Webhook Endpoints L155, Event permissions L156–158.",
+    "caption": "December 2026 Stripe Apps permissions reference for manifest and CLI requests, object expansions, app subscription requirements and destination payload access.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 Stripe Apps Permissions reference, developers list permissions in `stripe-app.json` or run `stripe apps grant permission` once per permission with an explanation shown at installation. Installing users must accept the permissions before using the app. Missing access may cause an invalid request error. (L17–39) Request at least one corresponding permission for each object read, written or expanded and each subscribed event. `event_read` permits listing and retrieving all event types. The capture gives no per-event subscription mapping. (L66–68, L103, L156–163) `webhook_write` permits webhook endpoint and event destination creation, updates and deletion, listing and retrieving all `Event` objects and receiving payloads including object snapshots in snapshot events. Destinations can deliver notifications across the account even when the key lacks read access to the triggering resource. (Permissions reference, December 29, 2026, L155) How Stripe Apps work requires the app to have object read permission to listen for that object's webhook events and permission from the relevant API for subsequent calls. The guides leave the interaction unresolved, so `webhook_write` alone cannot be assumed to satisfy every app subscription requirement. (How Stripe Apps work, December 29, 2026, L117–118)",
+      "Both November 7 and December 29, 2026 captures of Permissions reference required installer acceptance and corresponding permissions for each object read, written or expanded and each event subscription. (Both L22, L66–68, November L157, December L158) November described account-wide webhook subscriptions, endpoint listing and destination management. December specified destination configuration reads, endpoint and destination creation, updates and deletion, and `webhook_write` access to list and retrieve all `Event` objects and receive notification payloads, including object snapshots in snapshot events. Destinations can deliver payloads when the key lacks read access to the triggering resource. (November L154, December L155) How Stripe Apps work separately requires object read permission for the app to listen for webhook events and API permission for subsequent calls. The guides do not establish that `webhook_write` alone meets every app subscription requirement. (How Stripe Apps work, December 29, 2026, L117–118, Permissions reference, December 29, 2026, L155–158) December also added Global Payouts alongside Connect to the Accounts v2 general availability description, retaining public preview and the preview-version requirement for other participants. (Permissions reference, both L11–13) It expanded the documented access for invoices, Checkout Sessions, customers, payment methods and tokens, added Payment Retry Evaluations with a preview API link, and replaced the provisioning account workflow descriptions with third-party provider, project and service management, including credential viewing and rotation under resource write access. (November L76, L84, L102, L112–114, L119, L139–141, December L76, L84, L102, L112–115, L120, L140–142) Account Links now describes creation only. Financial Reports now explicitly includes generation under read access and says write access is equivalent. Accounts still lists only `connected_account_read` despite adding account rejection and Account W9 Forms write access to its write description. (November L86, L94, L143, December L86, L94, L144)"
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:56:22+00:00",
+    "job": "S4546",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "77a63fc13399499b0943c2d14c9ad12b178ac6bad79e64623f9669a535f3e8a2",
+    "deadline": 165,
+    "bytes": 77180,
+    "thread_sha256": "640adf015a991d53595014ac5e6eaf9bbe911a64e64f4dbee969dab46d7b8fa5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24880,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1462,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:11+00:00",
+    "elapsed": 48.52850558399223,
+    "answer": "35ab4cf80179bb16a69e3cd32162b18810a12f0d0189909546de5745ffe946ee"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:56:22+00:00",
+    "job": "S4546",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "77a63fc13399499b0943c2d14c9ad12b178ac6bad79e64623f9669a535f3e8a2",
+    "deadline": 165,
+    "bytes": 77180,
+    "thread_sha256": "640adf015a991d53595014ac5e6eaf9bbe911a64e64f4dbee969dab46d7b8fa5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24880,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1462,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:11+00:00",
+    "elapsed": 48.52850558399223,
+    "answer": "35ab4cf80179bb16a69e3cd32162b18810a12f0d0189909546de5745ffe946ee"
+  },
+  "source/approved.json": {
+    "job": "S4546",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4546",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Apps permissions reference\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/reference/permissions\"\nraw_files:\n  - \"stripe-stripe-apps-reference-permissions-2026-12-29.md\"\n  - \"stripe-stripe-apps-reference-permissions-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · Permissions reference\n\nStripe App developers request permissions in the `permissions` array of `stripe-app.json` or through the CLI. Installing users must accept them before using the app, and an unauthorized action may raise an invalid request error.\n\n- Request at least one corresponding permission for each API object the app reads, writes or expands and each event it subscribes to. The captured Event permissions section supplies no event-by-event mapping. (L66–68, L156–163)\n- `webhook_read` covers listing and retrieving destination configurations. `webhook_write` covers creating, updating and deleting webhook endpoints and event destinations, listing and retrieving all `Event` objects and receiving payloads, including object snapshots in snapshot events. (L155)\n\n> [!warning] Contradiction\n> How Stripe Apps work requires an app to have read permission on an object to listen for its webhook events. Permissions reference says destinations can subscribe across the account and deliver payloads even when the key lacks read access to the triggering resource. The guides do not explain how these conditions interact or establish that `webhook_write` alone satisfies every app subscription requirement. Subsequent API calls require permission from the relevant API. (December 29, 2026, How Stripe Apps work L117–118, Permissions reference L155–158)\n>\n> Secrets describes retrieval but lists only `secret_write`. Accounts, Object Definitions, Money Management Payout Intents and Recipient Verifications describe write operations but list only read permissions. The table does not identify which permissions authorize those additional operations. (L94, L121, L136–137, L145)\n\nOn November 7, 2026, Stripe described account-wide webhook subscriptions, endpoint listing and destination management. On December 29, 2026, it explicitly documented destination payload delivery when the key lacks underlying resource read access, destination configuration retrieval, deletion and `webhook_write` access to all `Event` objects and snapshot payloads. (Permissions reference, November L154, December L155) How Stripe Apps work separately requires object read permission for an app to listen for webhook events. The interaction remains unresolved. (December 29, 2026, L117) December removed the unsupported Account Links read description and explicitly included report generation under Financial Reports read access, with equivalent write access. November had described report creation under write access alone. (Permissions reference, November L86, L143, December L86, L144)\n\nEvidence — [[raw/stripe-stripe-apps-reference-permissions-2026-12-29|Permissions reference, December 29]] · Manage permissions L26–62, Object permissions L64–155, especially Invoices L76, Checkout Sessions L84, Accounts L94, Customers L102, Payment Methods L112, Payment Retry Evaluations L114, Tokens L120, Provisioning L140–142, Financial Reports L144 and Webhook Endpoints L155, Event permissions L156–158.\n\nRelated December 29 guidance — [[source-stripe-apps-how-stripe-apps-work#December 29, 2026 · How Stripe Apps work|How Stripe Apps work]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Stripe Apps reference documented how developers requested permissions through the app manifest or CLI, how installing users accepted them, and which permissions applied to API objects, expanded responses and event subscriptions.\n\n## Key takeaways and detail locators\n\n- Developers listed permissions in the `permissions` array of `stripe-app.json`. The CLI command `stripe apps grant permission` took a permission name and an explanation shown during installation. Developers repeated it for each permission and could remove one with `stripe apps revoke permission`. Installing users had to accept the listed permissions before using the app. An unauthorized action could raise an invalid request error. (L17–61)\n- Apps had to request at least one corresponding permission for every API object they read or wrote and for each object they expanded in a response. The resource table listed permission names and operations by product. Prices used `plan_read` and `plan_write`, for example. (L64–77, L69–154)\n- `balance_transaction_source_read` allowed expansion of the Balance Transaction `source` attribute and implied read access to Application Fees, Balance, Financing Transactions, Payouts, Transfers and Balance Transfers. (L97)\n- The reference listed `confirmation_token_client_read` and `confirmation_token_client_write` for client-side confirmation tokens and `confirmation_token_read` for server-side retrieval. It scoped `issuing_read` and `issuing_write` to the Issuing Dashboard interface. (L99–100, L127)\n- `event_read` allowed listing and retrieving all event types. Subscribing required at least one corresponding permission for each event. The captured Event permissions section supplied no event-by-event mapping. (L103, L155–162)\n- Stripe marked webhook endpoint and event destination access as sensitive because it allowed account-wide event subscriptions. `webhook_read` allowed listing endpoints and `webhook_write` allowed creating and managing destinations. (L154)\n- The reference described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. It directed preview participants to enable **Reusable payment methods for Global Payouts** under Account previews and features in the Dashboard and specify a preview version in code. Stripe recommended customer-configured Account objects for most use cases. (L9–15)\n\n> [!warning] Contradiction\n> Account Links and Secrets listed only `account_link_write` and `secret_write`, respectively, while describing read access too. Accounts, Object Definitions, Money Management Payout Intents, Recipient Verifications and Financial Reports listed only read permissions while describing write operations. The reference did not resolve which permissions authorized those additional operations. (L86, L94, L120, L135–136, L143–144)\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-reference-permissions-2026-12-29|December 29, 2026 · Permissions reference]]\n\n- [[raw/stripe-stripe-apps-reference-permissions-2026-11-07|stripe-apps/reference/permissions · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Users that install your app must accept the permissions that you list before using it.",
+          "location": "L22"
+        },
+        {
+          "text": "Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event.",
+          "location": "L155"
+        },
+        {
+          "text": "It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events.",
+          "location": "L155"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4546-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-apps-reference-permissions#December 29, 2026 · Permissions reference|Permissions reference]] — December 2026 Stripe Apps permissions reference for manifest and CLI requests, object expansions, app subscription requirements and destination payload access.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-stripe-apps-reference-permissions-2026-12-29.md",
+      "raw_sha256": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 22,
+          "text": "Users that install your app must accept the permissions that you list before using it."
+        },
+        {
+          "line": 155,
+          "text": "Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event."
+        },
+        {
+          "line": 155,
+          "text": "It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events."
+        }
+      ],
+      "summary": "Stripe App developers request permissions in the `permissions` array of `stripe-app.json` or through the CLI. Installing users must accept them before using the app, and an unauthorized action may raise an invalid request error.",
+      "details": "- Request at least one corresponding permission for each API object the app reads, writes or expands and each event it subscribes to. The captured Event permissions section supplies no event-by-event mapping. (L66–68, L156–163)\n- `webhook_read` covers listing and retrieving destination configurations. `webhook_write` covers creating, updating and deleting webhook endpoints and event destinations, listing and retrieving all `Event` objects and receiving payloads, including object snapshots in snapshot events. (L155)\n\n> [!warning] Contradiction\n> How Stripe Apps work requires an app to have read permission on an object to listen for its webhook events. Permissions reference says destinations can subscribe across the account and deliver payloads even when the key lacks read access to the triggering resource. The guides do not explain how these conditions interact or establish that `webhook_write` alone satisfies every app subscription requirement. Subsequent API calls require permission from the relevant API. (December 29, 2026, How Stripe Apps work L117–118, Permissions reference L155–158)\n>\n> Secrets describes retrieval but lists only `secret_write`. Accounts, Object Definitions, Money Management Payout Intents and Recipient Verifications describe write operations but list only read permissions. The table does not identify which permissions authorize those additional operations. (L94, L121, L136–137, L145)",
+      "change": "On November 7, 2026, Stripe described account-wide webhook subscriptions, endpoint listing and destination management. On December 29, 2026, it explicitly documented destination payload delivery when the key lacks underlying resource read access, destination configuration retrieval, deletion and `webhook_write` access to all `Event` objects and snapshot payloads. (Permissions reference, November L154, December L155) How Stripe Apps work separately requires object read permission for an app to listen for webhook events. The interaction remains unresolved. (December 29, 2026, L117) December removed the unsupported Account Links read description and explicitly included report generation under Financial Reports read access, with equivalent write access. November had described report creation under write access alone. (Permissions reference, November L86, L143, December L86, L144)",
+      "locator": "Manage permissions L26–62, Object permissions L64–155, especially Invoices L76, Checkout Sessions L84, Accounts L94, Customers L102, Payment Methods L112, Payment Retry Evaluations L114, Tokens L120, Provisioning L140–142, Financial Reports L144 and Webhook Endpoints L155, Event permissions L156–158.",
+      "caption": "December 2026 Stripe Apps permissions reference for manifest and CLI requests, object expansions, app subscription requirements and destination payload access.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 Stripe Apps Permissions reference, developers list permissions in `stripe-app.json` or run `stripe apps grant permission` once per permission with an explanation shown at installation. Installing users must accept the permissions before using the app. Missing access may cause an invalid request error. (L17–39) Request at least one corresponding permission for each object read, written or expanded and each subscribed event. `event_read` permits listing and retrieving all event types. The capture gives no per-event subscription mapping. (L66–68, L103, L156–163) `webhook_write` permits webhook endpoint and event destination creation, updates and deletion, listing and retrieving all `Event` objects and receiving payloads including object snapshots in snapshot events. Destinations can deliver notifications across the account even when the key lacks read access to the triggering resource. (Permissions reference, December 29, 2026, L155) How Stripe Apps work requires the app to have object read permission to listen for that object's webhook events and permission from the relevant API for subsequent calls. The guides leave the interaction unresolved, so `webhook_write` alone cannot be assumed to satisfy every app subscription requirement. (How Stripe Apps work, December 29, 2026, L117–118)",
+        "Both November 7 and December 29, 2026 captures of Permissions reference required installer acceptance and corresponding permissions for each object read, written or expanded and each event subscription. (Both L22, L66–68, November L157, December L158) November described account-wide webhook subscriptions, endpoint listing and destination management. December specified destination configuration reads, endpoint and destination creation, updates and deletion, and `webhook_write` access to list and retrieve all `Event` objects and receive notification payloads, including object snapshots in snapshot events. Destinations can deliver payloads when the key lacks read access to the triggering resource. (November L154, December L155) How Stripe Apps work separately requires object read permission for the app to listen for webhook events and API permission for subsequent calls. The guides do not establish that `webhook_write` alone meets every app subscription requirement. (How Stripe Apps work, December 29, 2026, L117–118, Permissions reference, December 29, 2026, L155–158) December also added Global Payouts alongside Connect to the Accounts v2 general availability description, retaining public preview and the preview-version requirement for other participants. (Permissions reference, both L11–13) It expanded the documented access for invoices, Checkout Sessions, customers, payment methods and tokens, added Payment Retry Evaluations with a preview API link, and replaced the provisioning account workflow descriptions with third-party provider, project and service management, including credential viewing and rotation under resource write access. (November L76, L84, L102, L112–114, L119, L139–141, December L76, L84, L102, L112–115, L120, L140–142) Account Links now describes creation only. Financial Reports now explicitly includes generation under read access and says write access is equivalent. Accounts still lists only `connected_account_read` despite adding account rejection and Account W9 Forms write access to its write description. (November L86, L94, L143, December L86, L94, L144)"
+      ]
+    },
+    "review": {
+      "job_id": "S4546",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The dated chapter and both answers distinguish app-level object read permission from destination payload delivery when the key lacks resource read access. They preserve the unresolved interaction and separate subsequent API authorization, consistent with How Stripe Apps work L117–118 and Permissions reference L155–158 on December 29. The comparison accurately identifies changed and retained permissions, including the Account Links and Financial Reports revisions and remaining table discrepancies. All three quotes match the current lines, the historical material remains dated, and the reciprocal route accurately identifies the reviewed scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4546-route"
+      ]
+    },
+    "review_sha256": "adaa095f33cd273ad9512b7229189b39de63d8b29d8551d8cde91b8b3ae37dc0",
+    "worker_sha256": "35ab4cf80179bb16a69e3cd32162b18810a12f0d0189909546de5745ffe946ee",
+    "baseline": "c70839c4efc0ab91c35fa5e6075afe8992e7b49a1af03a15701ad75b7a99fd88"
+  },
+  "source/before-merge-approval.json": {
+    "job": "S4546",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4546",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Apps permissions reference\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/reference/permissions\"\nraw_files:\n  - \"stripe-stripe-apps-reference-permissions-2026-12-29.md\"\n  - \"stripe-stripe-apps-reference-permissions-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · Permissions reference\n\nStripe App developers request permissions in the `permissions` array of `stripe-app.json` or through the CLI. Installing users must accept them before using the app, and an unauthorized action may raise an invalid request error.\n\n- Request at least one corresponding permission for each API object the app reads, writes or expands and each event it subscribes to. The captured Event permissions section supplies no event-by-event mapping. (L66–68, L156–163)\n- `webhook_read` covers listing and retrieving destination configurations. `webhook_write` covers creating, updating and deleting webhook endpoints and event destinations, listing and retrieving all `Event` objects and receiving payloads, including object snapshots in snapshot events. Destinations can deliver account-wide notifications even when the key lacks read access to the triggering resource. (L155)\n\n> [!warning] Contradiction\n> Secrets describes retrieval but lists only `secret_write`. Accounts, Object Definitions, Money Management Payout Intents and Recipient Verifications describe write operations but list only read permissions. The table does not identify which permissions authorize those additional operations. (L94, L121, L136–137, L145)\n\nOn November 7, 2026, Stripe described account-wide webhook subscriptions, endpoint listing and destination management. On December 29, 2026, it explicitly documented payload delivery without underlying resource read access, destination configuration retrieval, deletion and the `webhook_write` access to all `Event` objects and snapshot payloads. (November L154, December L155) December removed the unsupported Account Links read description and explicitly included report generation under Financial Reports read access, with equivalent write access. November had described report creation under write access alone. (November L86, L143, December L86, L144)\n\nEvidence — [[raw/stripe-stripe-apps-reference-permissions-2026-12-29|Permissions reference, December 29]] · Manage permissions L26–62, Object permissions L64–155, especially Invoices L76, Checkout Sessions L84, Accounts L94, Customers L102, Payment Methods L112, Payment Retry Evaluations L114, Tokens L120, Provisioning L140–142, Financial Reports L144 and Webhook Endpoints L155, Event permissions L156–158.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Stripe Apps reference documented how developers requested permissions through the app manifest or CLI, how installing users accepted them, and which permissions applied to API objects, expanded responses and event subscriptions.\n\n## Key takeaways and detail locators\n\n- Developers listed permissions in the `permissions` array of `stripe-app.json`. The CLI command `stripe apps grant permission` took a permission name and an explanation shown during installation. Developers repeated it for each permission and could remove one with `stripe apps revoke permission`. Installing users had to accept the listed permissions before using the app. An unauthorized action could raise an invalid request error. (L17–61)\n- Apps had to request at least one corresponding permission for every API object they read or wrote and for each object they expanded in a response. The resource table listed permission names and operations by product. Prices used `plan_read` and `plan_write`, for example. (L64–77, L69–154)\n- `balance_transaction_source_read` allowed expansion of the Balance Transaction `source` attribute and implied read access to Application Fees, Balance, Financing Transactions, Payouts, Transfers and Balance Transfers. (L97)\n- The reference listed `confirmation_token_client_read` and `confirmation_token_client_write` for client-side confirmation tokens and `confirmation_token_read` for server-side retrieval. It scoped `issuing_read` and `issuing_write` to the Issuing Dashboard interface. (L99–100, L127)\n- `event_read` allowed listing and retrieving all event types. Subscribing required at least one corresponding permission for each event. The captured Event permissions section supplied no event-by-event mapping. (L103, L155–162)\n- Stripe marked webhook endpoint and event destination access as sensitive because it allowed account-wide event subscriptions. `webhook_read` allowed listing endpoints and `webhook_write` allowed creating and managing destinations. (L154)\n- The reference described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. It directed preview participants to enable **Reusable payment methods for Global Payouts** under Account previews and features in the Dashboard and specify a preview version in code. Stripe recommended customer-configured Account objects for most use cases. (L9–15)\n\n> [!warning] Contradiction\n> Account Links and Secrets listed only `account_link_write` and `secret_write`, respectively, while describing read access too. Accounts, Object Definitions, Money Management Payout Intents, Recipient Verifications and Financial Reports listed only read permissions while describing write operations. The reference did not resolve which permissions authorized those additional operations. (L86, L94, L120, L135–136, L143–144)\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-reference-permissions-2026-12-29|December 29, 2026 · Permissions reference]]\n\n- [[raw/stripe-stripe-apps-reference-permissions-2026-11-07|stripe-apps/reference/permissions · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Users that install your app must accept the permissions that you list before using it.",
+          "location": "L22"
+        },
+        {
+          "text": "Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event.",
+          "location": "L155"
+        },
+        {
+          "text": "It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events.",
+          "location": "L155"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4546-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-apps-reference-permissions#December 29, 2026 · Permissions reference|Permissions reference]] — December 2026 Stripe Apps permissions reference for manifest and CLI requests, object expansions, event subscriptions and webhook payload access.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-stripe-apps-reference-permissions-2026-12-29.md",
+      "raw_sha256": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 22,
+          "text": "Users that install your app must accept the permissions that you list before using it."
+        },
+        {
+          "line": 155,
+          "text": "Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event."
+        },
+        {
+          "line": 155,
+          "text": "It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events."
+        }
+      ],
+      "summary": "Stripe App developers request permissions in the `permissions` array of `stripe-app.json` or through the CLI. Installing users must accept them before using the app, and an unauthorized action may raise an invalid request error.",
+      "details": "- Request at least one corresponding permission for each API object the app reads, writes or expands and each event it subscribes to. The captured Event permissions section supplies no event-by-event mapping. (L66–68, L156–163)\n- `webhook_read` covers listing and retrieving destination configurations. `webhook_write` covers creating, updating and deleting webhook endpoints and event destinations, listing and retrieving all `Event` objects and receiving payloads, including object snapshots in snapshot events. Destinations can deliver account-wide notifications even when the key lacks read access to the triggering resource. (L155)\n\n> [!warning] Contradiction\n> Secrets describes retrieval but lists only `secret_write`. Accounts, Object Definitions, Money Management Payout Intents and Recipient Verifications describe write operations but list only read permissions. The table does not identify which permissions authorize those additional operations. (L94, L121, L136–137, L145)",
+      "change": "On November 7, 2026, Stripe described account-wide webhook subscriptions, endpoint listing and destination management. On December 29, 2026, it explicitly documented payload delivery without underlying resource read access, destination configuration retrieval, deletion and the `webhook_write` access to all `Event` objects and snapshot payloads. (November L154, December L155) December removed the unsupported Account Links read description and explicitly included report generation under Financial Reports read access, with equivalent write access. November had described report creation under write access alone. (November L86, L143, December L86, L144)",
+      "locator": "Manage permissions L26–62, Object permissions L64–155, especially Invoices L76, Checkout Sessions L84, Accounts L94, Customers L102, Payment Methods L112, Payment Retry Evaluations L114, Tokens L120, Provisioning L140–142, Financial Reports L144 and Webhook Endpoints L155, Event permissions L156–158.",
+      "caption": "December 2026 Stripe Apps permissions reference for manifest and CLI requests, object expansions, event subscriptions and webhook payload access.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 Stripe Apps reference, developers list permissions in `stripe-app.json` or run `stripe apps grant permission` once per permission with an explanation shown at installation. Installing users must accept the permissions before using the app. Missing access may cause an invalid request error. (L17–39) Request at least one corresponding permission for each object read, written or expanded and each subscribed event. `event_read` permits listing and retrieving all event types. The capture gives no per-event subscription mapping. (L66–68, L103, L156–163) Review `webhook_write` carefully because it permits webhook endpoint and event destination creation, updates and deletion, listing and retrieving all `Event` objects and receiving payloads including snapshots in snapshot events. Destinations can deliver notifications across the account even without key read access to the triggering resource. (L155)",
+        "Both November 7 and December 29, 2026 required installer acceptance and corresponding permissions for each object read, written or expanded and each event subscription. (Both L22, L66–68, November L157, December L158) November described account-wide webhook subscriptions, endpoint listing and destination management. December specified destination configuration reads, endpoint and destination creation, updates and deletion, and `webhook_write` access to list and retrieve all `Event` objects and receive notification payloads, including snapshots in snapshot events. Destinations can deliver payloads without key read access to the triggering resource. (November L154, December L155) December also added Global Payouts alongside Connect to the Accounts v2 general availability description, retaining public preview and the preview-version requirement for other participants. (Both L11–13) It expanded the documented access for invoices, Checkout Sessions, customers, payment methods and tokens, added Payment Retry Evaluations with a preview API link, and replaced the provisioning account workflow descriptions with third-party provider, project and service management, including credential viewing and rotation under resource write access. (November L76, L84, L102, L112–114, L119, L139–141, December L76, L84, L102, L112–115, L120, L140–142) Account Links now describes creation only. Financial Reports now explicitly includes generation under read access and says write access is equivalent. Accounts still lists only `connected_account_read` despite adding account rejection and Account W9 Forms write access to its write description. (November L86, L94, L143, December L86, L94, L144)"
+      ]
+    },
+    "review": {
+      "job_id": "S4546",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison correctly distinguishes retained permission requirements from newly documented access, including account-wide webhook delivery without underlying resource read access and object snapshots in snapshot events. The warning preserves unresolved permission discrepancies. The three quotes match current lines 22 and 155, and the reciprocal link identifies the correct dated chapter. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4546-route"
+      ]
+    },
+    "review_sha256": "ef3117ac7b2ddc14ef2f8e386a11b6704f4208f090d7341247da45747eb53fb8",
+    "worker_sha256": "7205f8748edc3119af09b339d0daf767d13b99cfdb01f1973453aded2333f41a",
+    "baseline": "c70839c4efc0ab91c35fa5e6075afe8992e7b49a1af03a15701ad75b7a99fd88"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "job_id": "issuing-issuing-watchlist",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/issuing-watchlist",
+  "raw_path": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md",
+  "raw_sha256": "a103773da3f6eba897e726e3f97b6f7ab8e2ca20836f52527c7cde0c327807c3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 88
+    }
+  ],
+  "quotes": [
+    {
+      "text": "all cards decline authorizations with the `cardholder_verification_required` reason.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:15"
+    },
+    {
+      "text": "to `under_review`. This notifies the user that a screening is underway.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:21"
+    },
+    {
+      "text": "The `past_due` field contains information you need to provide before the cardholder can approve authorizations.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:39"
+    },
+    {
+      "text": "Additionally, the [status](https://docs.stripe.com/api/issuing/cardholders/object.md#issuing_cardholder_object-status) will be `blocked`.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:58"
+    },
+    {
+      "text": "with a date of birth (DOB) of `1900-01-01`.",
+      "location": "raw/stripe-issuing-issuing-watchlist-2026-11-07.md:78"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Links to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing, Cardholder entries",
+      "finding": "Indexes Cardholder create, object and update APIs, without a watchlist guide entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards",
+      "finding": "Already summarizes pending identity verification as a possible attached-card blocker and keeps Cardholder block distinct from Card status."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cardholders-object.md",
+      "scope": "Status, verification and decline reasons",
+      "finding": "Documents generic Cardholder statuses and the separate `cardholder_blocked` outcome, alongside the possible active yet verification-blocked state."
+    }
+  ],
+  "findings": [
+    "Automatic U.S. and international sanctions screening can occur at onboarding, list update, and Cardholder create or update. Flag triggers manual review, during which authorizations decline with `cardholder_verification_required`. The guide describes flagged Cardholder information updated within 24 hours (raw lines 9-15).",
+    "Listen for `issuing_cardholder.updated`; create or update sets `requirements.disabled_reason=under_review`. Most automatically clear in a few seconds, as illustrated by a null reason. Possible hits use `listed` and request data through `past_due`, with Dashboard and email notification (raw lines 17-55).",
+    "A rejected listing can give `requirements.disabled_reason=rejected.listed` and `status=blocked`. Stripe recommends collecting DOB and ships an optional physical card only after successful onboarding watchlist screening (raw lines 58-72).",
+    "In a sandbox a DOB of `1900-01-01` simulates an OFAC hit for event handling, UI and communication testing (raw lines 74-84)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Adds a dated watchlist-specific state sequence and two distinct action contracts for collecting more verification information and simulating a sandbox hit that generic Cardholder docs do not cover.",
+  "proposed_routing": "Draft wiki/sources/source-stripe-issuing-watchlist.md and link from Cardholders and cards in the Issuing concept and the Cardholder object Status, verification and decline reasons section. Index it with Issuing workflow evidence.",
+  "uncertainties": [
+    "The few-second typical automated clearance and 24-hour manual-review information update are guide statements. Neither establishes guaranteed clearance by a deadline.",
+    "DOB components in `past_due` illustrate one possible request, and dashboard image links and the support article are navigation. The capture omits complete screening criteria and all possible verification requirements."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/issuing-watchlist identifies U.S. and international list screening triggered by onboarding, list updates or Cardholder creation/update. A flag opens a manual review, during which all cards decline authorizations with `cardholder_verification_required`. Stripe describes updating flagged Cardholder information within 24 hours (raw lines 9-15). Listen for `issuing_cardholder.updated`. The create/update path sets `requirements.disabled_reason=under_review`. Automated clearance typically takes a few seconds and the example clears the reason. A possible hit sets `listed`, with required data in `past_due` and Dashboard/email follow-up. Rejection can set `rejected.listed` together with `blocked` status (raw lines 17-67). Collect DOB at creation. Optional physical cards ship only after successful onboarding screening. Sandbox DOB `1900-01-01` simulates an OFAC hit for webhook, UI and communication verification (raw lines 69-84). The guide does not give a guaranteed final decision deadline or exhaustively list verification data.",
+    "Q2": "https://docs.stripe.com/issuing/issuing-watchlist should be source_required. Route the focused workflow from the Issuing concept and generic Cardholder object status section, which already treats verification holds and blocked status as distinct. Preserve the temporary review decline code and the rejection status pair, the example nature of DOB data in `past_due`, the difference between the guide's typical and information-update times and guaranteed clearance, the physical-card shipment boundary and the sandbox-only trigger (raw lines 9-15, raw lines 19-67, raw lines 69-84). Treat the screenshot and support links as navigation (raw lines 52-56 and raw line 88)."
+  }
+}

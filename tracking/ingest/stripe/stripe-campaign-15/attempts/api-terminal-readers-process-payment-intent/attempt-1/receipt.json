@@ -1,0 +1,75 @@
+{
+  "job_id": "api-terminal-readers-process-payment-intent",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/readers/process_payment_intent",
+  "raw_path": "raw/stripe-api-terminal-readers-process-payment-intent-2026-11-07.md",
+  "raw_sha256": "fd77dc5a45643535d2a95e076136aa0fb6540d555d21b8bc74255563def31968",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 70
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Initiates a payment flow on a Reader.",
+      "location": "raw/stripe-api-terminal-readers-process-payment-intent-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"in_progress\"",
+      "location": "raw/stripe-api-terminal-readers-process-payment-intent-2026-11-07.md:41"
+    },
+    {
+      "text": "The ID of the PaymentIntent to process on the reader.",
+      "location": "raw/stripe-api-terminal-readers-process-payment-intent-2026-11-07.md:63"
+    },
+    {
+      "text": "Configuration overrides for this transaction, such as tipping and customer cancellation settings.",
+      "location": "raw/stripe-api-terminal-readers-process-payment-intent-2026-11-07.md:66"
+    },
+    {
+      "text": "Returns an updated `Reader` resource.",
+      "location": "raw/stripe-api-terminal-readers-process-payment-intent-2026-11-07.md:70"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Card payment source at line 164 and Terminal concept at line 1308",
+      "finding": "Provider index routes to the Terminal payment flow and general integration context."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal.md",
+      "scope": "Server-driven overview and limits, lines 59–67",
+      "finding": "Gives integration and reader scope for server-driven payments."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-collect-card-payment.md",
+      "scope": "Critical rules and Server-driven specifics, lines 24–49",
+      "finding": "Covers immediate vs split process and confirmation, webhook/poll verification and errors. Prose uses requires_payment_method, while the error table has an inconsistent requires_payment_intent string; this API capture supplies no eligible state enum to resolve that wording."
+    }
+  ],
+  "findings": [
+    "The Reader endpoint initiates a payment flow from a Reader ID and PaymentIntent ID. Per-transaction process_config overrides are optional, with tipping and customer cancellation as examples.",
+    "The Endive setup creates a simulated Reader and PaymentIntent. Its test response is an updated Reader whose process_payment_intent action is in_progress."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The existing card-payment guide already covers immediate vs split processing and outcome verification. The capture contributes exact REST inputs and an initial Reader response fixture.",
+  "proposed_routing": "Use wiki/stripe-index.md → source-stripe-terminal-collect-card-payment (Server-driven specifics) and wiki/concepts/stripe-terminal.md for integration scope. Use this snapshot for the process_payment_intent REST path, overrides and Reader return shape.",
+  "uncertainties": [
+    "The reference does not define processable PaymentIntent states, detailed override fields, errors or completion semantics. The sample shows an in-progress test action."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/readers/process_payment_intent initiates the payment flow on a Reader (raw line 7), requires Reader and PaymentIntent IDs, and accepts optional per-transaction process_config overrides such as tipping/customer cancellation (raw lines 57-66). It returns an updated Reader; the Endive test example has a simulated device and in_progress action, with no payment outcome established (raw lines 22-55 and raw lines 68-70). The endpoint capture does not give a PaymentIntent state eligibility list or failures.",
+    "Q2": "Use raw_reference for https://docs.stripe.com/api/terminal/readers/process_payment_intent. The provider index already links source-stripe-terminal-collect-card-payment for immediate versus split processing and webhook or poll verification. This capture supplies REST contract facts and the specific Endive fixture (raw lines 22-55 and raw lines 57-70). Preserve the difference between initial action and payment outcome, and use separate flow evidence for state eligibility and failure handling. The capture does not resolve the existing guide summary's inconsistent eligible-state spelling."
+  }
+}

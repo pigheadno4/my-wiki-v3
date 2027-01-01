@@ -1,0 +1,431 @@
+--- raw/stripe-issuing-consumer-issuing-integrate-2026-11-07.md
++++ raw/stripe-issuing-consumer-issuing-integrate-2026-12-29.md
+@@ -31,7 +31,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/programs \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_program_beta=v2"
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2"
+ ```
+ 
+ Use the `id` value from the response as the `ISSUING_PROGRAM_ID` in later steps.
+@@ -43,7 +43,7 @@
+     "object": "list",
+     "data": [
+         {
+-            "id": "iprg_1QubMYHc09eLP8enVnw6Aswz",
++            "id": "iprg_12345",
+             "object": "issuing.program",
+             "brand": "visa",
+             "capability": "card_issuing_consumer_revolving_credit_card_celtic",
+@@ -70,7 +70,7 @@
+ 
+ ```json
+ {
+-    "id": "file_1SPXMDHc09eLP8enFkiWcPNS",
++    "id": "{{FILE_ID}}",
+     "object": "file",
+     "created": 1762213217,
+     "expires_at": null,
+@@ -84,9 +84,9 @@
+ ### Set the TOS for your issuing program
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/programs/{{PROGRAMID_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_program_beta=v2" \
++curl https://api.stripe.com/v1/issuing/programs/iprg_12345 \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2" \
+   -d "platform_terms_of_service={{FILE_ID}}"
+ ```
+ 
+@@ -119,9 +119,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/programs \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_program_beta=v2" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "platform_program={{PROGRAMID_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "platform_program=iprg_12345" \
+   -d is_default=true
+ ```
+ 
+@@ -132,9 +132,9 @@
+ Stripe attempts to verify the consumer’s identity using their name, date of birth, and SSN. See [Handle identity verification](https://docs.stripe.com/connect/handling-api-verification.md#handle-identity-verification) for instructions about implementing this flow. Use the below endpoint to submit the required information. If programmatic verification isn’t possible, Stripe returns a requirement to upload a government ID.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_program_beta=v2" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2" \
+   --data-urlencode "email=jenny.rosen@example.com" \
+   -d "business_profile[name]=Jenny Rosen" \
+   -d "individual[first_name]=Jenny" \
+@@ -169,7 +169,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_application \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "application[purpose]=credit_line_opening" \
+   -d "application[submitted_at]=1687656783" \
+   -d "credit_user[name]=Jenny Rosen" \
+@@ -179,9 +179,9 @@
+ Then report the decision using the credit underwriting record ID from the response:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDITUNDERWRITINGRECORD_ID}}/report_decision \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/issuing/credit_underwriting_records/{{CREDIT_UNDERWRITING_RECORD_ID}}/report_decision \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d decided_at=1687742400 \
+   -d "decision[type]=credit_limit_approved" \
+   -d "decision[credit_limit_approved][amount]=100000" \
+@@ -202,7 +202,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_application \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "application[purpose]=credit_line_opening" \
+   -d "application[submitted_at]=1687656783" \
+   -d "credit_user[name]=Jenny Rosen" \
+@@ -219,9 +219,9 @@
+ For hosted underwriting integrations, Stripe performs the hard credit pull after TOS acceptance and sends an `issuing.credit_underwriting_record.updated` webhook confirming the result.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_program_beta=v2" \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2" \
+   -d "tos_acceptance[date]=1768908001" \
+   -d "tos_acceptance[ip]=192.168.123.132" \
+   -d "settings[card_issuing][tos_acceptances][account_holder][date]=1768908001" \
+@@ -243,8 +243,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_policies \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ Then activate it with the approved credit limit and billing cycle:
+@@ -252,8 +252,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_policies/{{CREDIT_POLICY_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d credit_limit_amount=100000 \
+   -d credit_limit_currency=usd \
+   -d credit_period_interval=month \
+@@ -282,39 +282,39 @@
+ 
+ ```curl
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+-  -u "{{SECRET_KEY}}:" \
+-  -H "Stripe-Version: 2025-01-27.acacia; issuing_program_beta=v2" \
+-  -d "email"="jenny.rosen@example.com" \
+-  -d "individual[first_name]"="{{HOSTED_UNDERWRITING_MAGIC_STRING}}" \
+-  -d "individual[last_name]"="Rosen" \
+-  -d "individual[dob][day]"=1 \
+-  -d "individual[dob][month]"=11 \
+-  -d "individual[dob][year]"=1981 \
+-  -d "individual[address][line1]"="123 Main Street" \
+-  -d "individual[address][city]"="San Francisco" \
+-  -d "individual[address][state]"="CA" \
+-  -d "individual[address][postal_code]"="94111" \
+-  -d "individual[address][country]"="US" \
+-  -d "individual[email]"="jenny.rosen@example.com" \
+-  -d "individual[phone]"="111-222-3333" \
+-  -d "individual[ssn_last_4]"="0000" \
+-  -d "individual[self_reported_income][amount]"="0000" \
+-  -d "individual[self_reported_income][currency]"="usd" \
+-  -d "individual[self_reported_monthly_housing_payment][amount]"="000" \
+-  -d "individual[self_reported_monthly_housing_payment][currency]"="usd"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2" \
++  --data-urlencode "email=jenny.rosen@example.com" \
++  -d "individual[first_name]={{HOSTED_UNDERWRITING_MAGIC_STRING}}" \
++  -d "individual[last_name]=Rosen" \
++  -d "individual[dob][day]=1" \
++  -d "individual[dob][month]=11" \
++  -d "individual[dob][year]=1981" \
++  -d "individual[address][line1]=123 Main Street" \
++  -d "individual[address][city]=San Francisco" \
++  -d "individual[address][state]=CA" \
++  -d "individual[address][postal_code]=94111" \
++  -d "individual[address][country]=US" \
++  --data-urlencode "individual[email]=jenny.rosen@example.com" \
++  -d "individual[phone]=111-222-3333" \
++  -d "individual[ssn_last_4]=0000" \
++  -d "individual[self_reported_income][amount]=0" \
++  -d "individual[self_reported_income][currency]=usd" \
++  -d "individual[self_reported_monthly_housing_payment][amount]=0" \
++  -d "individual[self_reported_monthly_housing_payment][currency]=usd"
+ ```
+ 
+ When you initiate consumer underwriting in the next step, set `underwriting_policy` to any value.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_application \
+-  -u "{{SECRET_KEY}}:" \
+-  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+-  -d "application[purpose]"=credit_line_opening \
+-  -d "application[submitted_at]"=1687656783 \
+-  -d "credit_user[name]"="Jenny Rosen" \
+-  --data-urlencode "credit_user[email]"="jenny.rosen@example.com" \
+-  -d "underwriting_policy"=mock_policy_id
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "application[purpose]=credit_line_opening" \
++  -d "application[submitted_at]=1687656783" \
++  -d "credit_user[name]=Jenny Rosen" \
++  --data-urlencode "credit_user[email]=jenny.rosen@example.com" \
++  -d underwriting_policy=mock_policy_id
+ ```
+ 
+ ### Suspend a credit policy
+@@ -326,8 +326,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_proactive_review \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "credit_user[name]=Jenny Rosen" \
+   --data-urlencode "credit_user[email]=jenny.rosen@example.com" \
+   -d decided_at=1759332619 \
+@@ -360,8 +360,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_proactive_review \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "credit_user[name]=Jenny Rosen" \
+   --data-urlencode "credit_user[email]=jenny.rosen@example.com" \
+   -d decided_at=1759332619 \
+@@ -395,8 +395,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_underwriting_records/create_from_proactive_review \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3; issuing_underwritten_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "credit_user[name]=Jenny Rosen" \
+   --data-urlencode "credit_user[email]=jenny.rosen@example.com" \
+   -d decided_at=1759332619 \
+@@ -432,14 +432,14 @@
+ curl https://api.stripe.com/v1/customers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "name=Jenny Rosen" \
+-  -d "metadata[user_id]=acct_123" \
++  -d "metadata[user_id]={{CONNECTED_ACCOUNT_ID}}" \
+   --data-urlencode "email=jenny.rosen@example.com"
+ ```
+ 
+ Next, update the metadata on the connected account to point to the `Customer` object.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/acct_123 \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "metadata[customer_id]={{CUSTOMER_ID}}"
+ ```
+@@ -451,7 +451,7 @@
+   -u "{{SECRET_KEY}}:" \
+   -d customer={{CUSTOMER_ID}} \
+   -d "payment_method_data[type]"=us_bank_account \
+-  -d "payment_method_data[us_bank_account][token]"={{stripe_bank_account_token}} \
++  -d "payment_method_data[us_bank_account][token]"={{BANK_ACCOUNT_TOKEN_ID}} \
+   -d "payment_method_data[billing_details][name]"={{CUSTOMER_NAME}} \
+   -d metadata[user_id]={{CUSTOMER_ID.metadata.user_id}}
+ ```
+@@ -464,7 +464,7 @@
+ curl -X POST https://api.stripe.com/v1/setup_intents/{{SETUP_INTENT_ID}}/confirm \
+   -u "{{SECRET_KEY}}:" \
+   -d return_url="https://example.com/return" \
+-  -d "payment_method"="{{PAYMENT_METHOD_ID_FROM_ABOVE}}" \
++  -d "payment_method"="{{PAYMENT_METHOD_ID}}" \
+   -d "mandate_data[customer_acceptance][type]"="online" \
+   -d "mandate_data[customer_acceptance][online][ip_address]"="<consumer IP address>" \
+   -d "mandate_data[customer_acceptance][online][user_agent]"="<consumer user agent such as browser info>"
+@@ -514,7 +514,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/funding_obligations \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3" \
+   -d limit=3
+ ```
+ 
+@@ -564,22 +564,22 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/funding_obligations \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d status=pending
+ ```
+ 
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_ledger_adjustments \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount_type=credit \
+   -d amount=5000 \
+   -d currency=usd \
+   -d reason=platform_issued_credit_memo \
+   -d "reason_description=Customer loyalty reward credited to account" \
+-  -d "funding_obligation={{FUNDINGOBLIGATION_ID}}"
++  -d "funding_obligation={{FUNDING_OBLIGATION_ID}}"
+ ```
+ 
+ You can also use credit ledger adjustments to make other corrections to a consumer’s credit ledger. For debits, use `reason=platform_issued_debit_memo` and set `amount_type` to `"debit"`.
+@@ -593,8 +593,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_ledger \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ Example response:
+@@ -625,8 +625,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/issuing/credit_ledger_entries \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v3" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v3" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d credit_statement=cs_123
+ ```
+ 
+@@ -644,7 +644,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_statements \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ To retrieve the current (not yet finalized) statement:
+@@ -652,21 +652,21 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_statements/current \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
+-```
+-
+-To generate an unauthenticated download link for a statement PDF, create a [file link](https://docs.stripe.com/api/file_links/create.md) using the `file` ID from the statement object.
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
++```
++
++To generate an unauthenticated download link for a statement PDF, [create a file link](https://docs.stripe.com/api/file_links/create.md) using the `File` ID (`file_...`) contained in the statement’s [statement_pdf](https://docs.stripe.com/api/issuing/credit-statement/object.md#issuing_credit_statement_object-statement_pdf) URL.
+ 
+ #### Test statements
+ 
+ To test statements in a sandbox, create backdated transactions using the test helper APIs. Create a new connected account for each scenario you want to test, because backdated transactions can only be created before any statements are finalized for a line of credit.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/test_helpers/issuing/transactions/create_force_capture \
+-  -u "{{SECRET_KEY}}:" \
+-  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++curl https://api.stripe.com/v1/test_helpers/issuing/transactions/create_force_capture \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2025-03-31.basil; issuing_credit_beta=v3" \
+-  -d card={{CARD_ID}} \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "card={{CARD_ID}}" \
+   -d currency=usd \
+   -d amount=1500 \
+   -d effective_date=2025-10-01
+@@ -676,9 +676,9 @@
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v1/test_helpers/issuing/credit_policies/{{CREDIT_POLICY_ID}}/enable_statement_generation \
+-  -u "{{SECRET_KEY}}:" \
+-  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+-  -H "Stripe-Version: 2025-03-31.basil; issuing_credit_beta=v3"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2025-03-31.basil; issuing_credit_beta=v3" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ Stripe sends `issuing_credit_statement.created` and `issuing_credit_statement.finalized` webhooks for each backdated statement period.
+@@ -690,8 +690,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_ledger_finance_charges \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v4" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v4" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ Example response:
+@@ -724,7 +724,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_repayments \
+   -u "sk_test_...:" \
+-  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "instructed_by[type]=credit_repayments_api" \
+   -d "instructed_by[credit_repayments_api][payment_method]={{PAYMENT_METHOD_ID}}" \
+@@ -738,9 +738,9 @@
+ If a repayment fails, retrieve failure details from the Payment Records API using the `payment_record` ID from the repayment object:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_records/{{PAYMENTRECORD_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; payment_records_beta=v2;"
++curl https://api.stripe.com/v1/payment_records/{{PAYMENT_RECORD_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview; payment_records_beta=v2;"
+ ```
+ 
+ ### Schedule recurring repayments
+@@ -750,7 +750,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_repayment_schedules \
+   -u "sk_test_...:" \
+-  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   -d "amount_details[type]=fixed_amount" \
+@@ -761,7 +761,7 @@
+   -d "credit_statement_descriptor=Payment received"
+ ```
+ 
+-Supported `amount_details` types include `fixed_amount`, `current_balance`, `remaining_minimum_balance`, and `remaining_statement_balance`. The `next_repayment.scheduled_on` field on the schedule shows when the next repayment will be initiated.
++Supported `amount_details` types include `fixed_amount`, `current_balance`, `remaining_minimum_payment`, and `remaining_statement_balance`. The `next_repayment.scheduled_on` field on the schedule shows when the next repayment will be initiated.
+ 
+ Scheduled repayments send the same webhooks as one-off repayments. The `Credit Repayment` object includes a `credit_repayment_schedule` field linking back to the schedule.
+ 

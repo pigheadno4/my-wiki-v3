@@ -1,0 +1,34 @@
+--- wiki/sources/source-stripe-connect-payouts-bank-accounts.md
++++ wiki/sources/source-stripe-connect-payouts-bank-accounts.md
+@@ -2,9 +2,11 @@
+ title: "Connected-account payout destinations"
+ type: source
+ date_ingested: 2026-12-05
++date_updated: 2026-12-06
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/connect/payouts-bank-accounts"
+ raw_files:
++  - "stripe-financial-connections-connect-payouts-2026-11-07.md"
+   - "stripe-connect-payouts-bank-accounts-2026-11-07.md"
+ tags: [stripe, connect, payouts, financial-connections, bank-accounts]
+ ---
+@@ -22,6 +24,12 @@
+ For platform-collected verification this guide requires live Financial Connections approval and enabling US bank account in Dashboard. Create a server-side SetupIntent with a Customer ID, `automatic_payment_methods[enabled]=true`, `flow_directions[]=outbound`, and optional Financial Connections permissions. Client variants use the SetupIntent secret and account holder’s full name. Handle cancellation, errors and missing details separately from `requires_confirmation`. Create a Bank Account Token on the server from the SetupIntent’s PaymentMethod only after confirmation succeeds, then attach the token as the external payout account. To disable manual fallback, set `payment_method_options[us_bank_account][verification_method]=instant`. The [server retrieval example](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L302-L333) expands `payment_method` and shows `payment_method.us_bank_account.financial_connections_account`, which can be null. The [Web client fixture](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L222-L226) checks `setupIntent.payment_method.financial_connections_account` directly, with no `us_bank_account` segment. The capture leaves the difference unresolved. The outbound-only setup cannot process payments. For dual use, the guide removes `flow_directions` and obtains a mandate. Manual entry in that pattern triggers microdeposit verification.
+ 
+ See [server setup and Web](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L129-L346), [iOS](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L348-L584), [Android](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L586-L790), and [React Native](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L792-L1007). For manual bank detail validation, use the [country-specific format table and cross-border qualifiers](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L1009-L2029).
++
++### November 2026 Financial Connections for Connect payouts
++
++The separate November 7 Financial Connections payout guide distinguishes accounts by platform liability for negative balances. Where the platform is liable, including its Custom and Express examples, the guide describes collecting tokenized account and routing numbers for payouts and enabling Financial Connections in hosted Connect Onboarding or the platform's own flow. Where the platform is not liable, including its Standard example, the guide says account onboarding always uses Financial Connections and the platform cannot access additional bank account data for those accounts (Financial Connections payout guide raw lines 9–19 and 28–32).
++
++In the platform-liable onboarding path, US Stripe platforms can optionally request the account's permission to retrieve additional balances, transactions and ownership data. The guide describes Link bank-detail reuse as a possible way to reduce the number of onboarding steps (Financial Connections payout guide raw lines 19–26). See [[source-stripe-financial-connections#November 2026 Stripe Financial Connections overview|Financial Connections product and geographic scope]] and [[source-stripe-api-financial-connections-accounts-object|Financial Connections Account object]] for the separate routes.
+ 
+ ### Management, currency and destination eligibility
+ 
+@@ -45,4 +53,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-financial-connections-connect-payouts-2026-11-07|November 2026 capture]]
++
+ - [[raw/stripe-connect-payouts-bank-accounts-2026-11-07|Manage payout accounts for connected accounts (2026-11-07)]]

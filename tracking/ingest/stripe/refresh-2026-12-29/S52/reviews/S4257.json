@@ -1,0 +1,300 @@
+{
+  "source/1/checks.json": {
+    "job": "S4257",
+    "stage": "source",
+    "raw_sha256": "0f775ad7a53aa9e82f313a1d72b8205f1e1debf5e4578b7b2d87ef5b92b776f9",
+    "result_sha256": "fe444893c1addebcd54fbdc5dc4545bfb1ea24e502976b46d9cbab1ee26610bf",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4257",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-customer-risk.md",
+    "canonical_url": "https://docs.stripe.com/radar/customer-risk",
+    "raw_path": "raw/stripe-radar-customer-risk-2026-12-29.md",
+    "raw_sha256": "0f775ad7a53aa9e82f313a1d72b8205f1e1debf5e4578b7b2d87ef5b92b776f9",
+    "concept": "stripe-radar",
+    "source_baseline": "74b3b703fda689c8ab65f1e35b53c5df189bb52e20d63f62393788454127aa13",
+    "concept_baseline": "e1fe73718babd385e529774b138ed9b6250fca6f142a873742242ea4c12e5c20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4257",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Radar customer risk\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/customer-risk\"\nraw_files:\n  - \"stripe-radar-customer-risk-2026-12-29.md\"\n  - \"stripe-radar-customer-risk-2026-11-07.md\"\ntags: [stripe, radar]\n---\n\n## December 29, 2026 · Customer risk\n\nStripe Radar assesses fraud and abuse risk for a Stripe `Customer` and lets businesses block or review payments based on that assessment. Joining the Radar Pro preview enables no controls, and webhook delivery requires separate approval.\n\n- To join, you need an eligible Radar Pro account and permission to manage Radar rules. In Radar Overview, select **Join preview** under **Customer risk** and confirm. Assessments require a Stripe Customer ID. Dashboard indicators provide context and might not directly affect the level. (L11–20, L30–44)\n- The default-off control blocks payments for `highest` risk. Test past payments over a chosen date range and review matches against policy and false-positive tolerance before enabling it. Custom payment rules use `customer_risk_level` with `normal`, `elevated` or `highest`. An `unknown` assessment means risk could not be determined. Backtest rules before enabling them. Block `highest` matches only when policy and results support it. For `elevated`, review manually or combine criteria. Rules act only during payment evaluation. (L36–38, L48–73)\n- After separate webhook approval, configure a thin event destination in Workbench for `v2.signals.account_signal.customer_risk_ready`. Verify signatures before processing. On a risk-level change, the unversioned notification has empty `data`. Use `related_object.id` to retrieve the `AccountSignal` with `Stripe-Version` set to `2026-10-14.preview` or a later preview. Read `account_details.customer`, `customer_risk.risk_level` and any `customer_risk.additional_details.indicators` from the signal. Updates are asynchronous. (L94–114, L131–167)\n\nOn November 7, 2026, Stripe documented an email request for the private preview, `customer_abuse_risk_level` in custom rules and a `2026-10-28.preview` retrieval example (L11–25, L47–58, L79–107). On December 29, 2026, it documented Dashboard enrollment, risk views, a separate optional blocking control and `customer_risk_level` in rules (L11–20, L40–73). It also specified separate webhook approval, a retrieval minimum of `2026-10-14.preview`, an unversioned notification and optional signal indicators. The new example uses `2026-12-16.preview` (L94–114, L131–167). Both captures retain `customer_abuse_risk_level` in Sigma and the previous 90 days of metrics (November L62–75, December L77–90).\n\nEvidence — [[raw/stripe-radar-customer-risk-2026-12-29|Customer risk, December 29]] · December 29, 2026 L13–20 for enrollment, L40–73 for Dashboard investigation and payment controls, L75–90 for Sigma, and L92–167 for webhook approval and signal retrieval.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a Radar Pro private preview for assessing fraud and abuse risk on Stripe Customer objects using activity with the business and across the Stripe network. It covered payment rules, Sigma investigations and asynchronous risk updates.\n\n## Key takeaways and detail locators\n\n- The preview required Radar Pro, private-preview access and a Stripe Customer ID. The email form requested access without establishing approval. (L11–25, L35–37)\n- Radar considered payments, registrations, refunds and disputes. It linked activity across Customer objects and businesses through identifiers such as devices, payment methods and email addresses without exposing information about other businesses or their customers. Assessments could change as new information arrived. Shared identifiers could have legitimate explanations, and related customers could receive different levels. (L29–43)\n- Radar assessed `normal`, `elevated`, `highest` or `unknown`. The last meant Radar could not determine risk. Custom payment rules supported only `normal`, `elevated` and `highest` through `customer_abuse_risk_level`. Block and Review actions applied during payment evaluation and had no effect on customers outside the payment flow. (L41–54)\n- Stripe advised backtesting against historical payments before enabling rules and considering false positives. It recommended blocking `highest` matches only when consistent with policy and backtest results, and using manual review or additional criteria for `elevated` matches. (L56–58)\n- Sigma users could investigate `elevated` and `highest` assessments in `radar_consumer_abuse_risk_levels`. Each row identified the Customer, assessment time and overall level. Metrics covering the previous 90 days included dispute, refund, authorization, suspected card testing and unpaid invoice rates. The `customer_` prefix scoped metrics to one Customer, while `entity_` aggregated related Customers associated with the same identity. (L62–75)\n- On a risk-level change, Stripe created a `customer_risk` AccountSignal and sent a thin `v2.signals.account_signal.customer_risk_ready` event with empty `data`. The guide required webhook signature verification before processing. The webhook could not serve as a synchronous risk evaluation endpoint. (L79–98, L129–131)\n- The retrieval example used `related_object.id` to fetch `/v2/signals/account_signals/{id}` with a bearer secret key and `Stripe-Version: 2026-10-28.preview`. The response identified the Customer in `account_details.customer` and the assessed level in `customer_risk.risk_level`. (L100–127)\n\n## Related\n\n- [[stripe]]\n- [[stripe-radar]]\n\n## Raw Sources\n\n- [[raw/stripe-radar-customer-risk-2026-12-29|December 29, 2026 · Customer risk]]\n\n- [[raw/stripe-radar-customer-risk-2026-11-07|radar/customer-risk · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Joining the preview doesn’t enable any risk controls.",
+        "location": "L20"
+      },
+      {
+        "text": "The customer risk control blocks a payment when Radar assigns the customer a risk level of `highest`. The control is disabled by default.",
+        "location": "L52"
+      },
+      {
+        "text": "Webhook delivery requires separate approval, even if your account already has access to the customer risk preview.",
+        "location": "L94"
+      },
+      {
+        "text": "Set the `Stripe-Version` header to `2026-10-14.preview` or a later preview version when you retrieve the `AccountSignal`. The thin webhook notification itself is unversioned.",
+        "location": "L135"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4257-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-customer-risk#December 29, 2026 · Customer risk|Customer risk]] — December 2026 Radar Pro preview guide to Customer risk assessments, Dashboard payment controls, custom rules, Sigma and separately approved webhook updates.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-customer-risk-2026-12-29.md",
+    "raw_sha256": "0f775ad7a53aa9e82f313a1d72b8205f1e1debf5e4578b7b2d87ef5b92b776f9",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4257",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. They accurately distinguish preview enrollment, payment controls, custom rule attributes, unchanged Sigma fields, separate webhook approval and signal retrieval requirements. The retrieval examples remain distinct from the documented minimum preview version. All four quotes match their supplied locations. The reciprocal link targets the correct dated chapter and preserves preview scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4257-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:09:03+00:00",
+    "job": "S4257",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b35e3ed586278b92d2badc6401fa5884bd2f5d0b93599adf61dafd49109a269a",
+    "deadline": 165,
+    "bytes": 49171,
+    "thread_sha256": "c71be01df3ac98d95291e5055326ec1be0871f493e77d7880fb5ac251a1736e2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19919,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 149,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:09:17+00:00",
+    "elapsed": 14.287432875018567,
+    "answer": "8346a26b0c7cfab3b6eaeb2e8c984f85ea2500a057e9b35403cb0985f73a839a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:09:03+00:00",
+    "job": "S4257",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b35e3ed586278b92d2badc6401fa5884bd2f5d0b93599adf61dafd49109a269a",
+    "deadline": 165,
+    "bytes": 49171,
+    "thread_sha256": "c71be01df3ac98d95291e5055326ec1be0871f493e77d7880fb5ac251a1736e2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19919,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 149,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:09:17+00:00",
+    "elapsed": 14.287432875018567,
+    "answer": "8346a26b0c7cfab3b6eaeb2e8c984f85ea2500a057e9b35403cb0985f73a839a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 20,
+        "text": "Joining the preview doesn’t enable any risk controls."
+      },
+      {
+        "line": 52,
+        "text": "The customer risk control blocks a payment when Radar assigns the customer a risk level of `highest`. The control is disabled by default."
+      },
+      {
+        "line": 94,
+        "text": "Webhook delivery requires separate approval, even if your account already has access to the customer risk preview."
+      },
+      {
+        "line": 135,
+        "text": "Set the `Stripe-Version` header to `2026-10-14.preview` or a later preview version when you retrieve the `AccountSignal`. The thin webhook notification itself is unversioned."
+      }
+    ],
+    "summary": "Stripe Radar assesses fraud and abuse risk for a Stripe `Customer` and lets businesses block or review payments based on that assessment. Joining the Radar Pro preview enables no controls, and webhook delivery requires separate approval.",
+    "details": "- To join, you need an eligible Radar Pro account and permission to manage Radar rules. In Radar Overview, select **Join preview** under **Customer risk** and confirm. Assessments require a Stripe Customer ID. Dashboard indicators provide context and might not directly affect the level. (L11–20, L30–44)\n- The default-off control blocks payments for `highest` risk. Test past payments over a chosen date range and review matches against policy and false-positive tolerance before enabling it. Custom payment rules use `customer_risk_level` with `normal`, `elevated` or `highest`. An `unknown` assessment means risk could not be determined. Backtest rules before enabling them. Block `highest` matches only when policy and results support it. For `elevated`, review manually or combine criteria. Rules act only during payment evaluation. (L36–38, L48–73)\n- After separate webhook approval, configure a thin event destination in Workbench for `v2.signals.account_signal.customer_risk_ready`. Verify signatures before processing. On a risk-level change, the unversioned notification has empty `data`. Use `related_object.id` to retrieve the `AccountSignal` with `Stripe-Version` set to `2026-10-14.preview` or a later preview. Read `account_details.customer`, `customer_risk.risk_level` and any `customer_risk.additional_details.indicators` from the signal. Updates are asynchronous. (L94–114, L131–167)",
+    "change": "On November 7, 2026, Stripe documented an email request for the private preview, `customer_abuse_risk_level` in custom rules and a `2026-10-28.preview` retrieval example (L11–25, L47–58, L79–107). On December 29, 2026, it documented Dashboard enrollment, risk views, a separate optional blocking control and `customer_risk_level` in rules (L11–20, L40–73). It also specified separate webhook approval, a retrieval minimum of `2026-10-14.preview`, an unversioned notification and optional signal indicators. The new example uses `2026-12-16.preview` (L94–114, L131–167). Both captures retain `customer_abuse_risk_level` in Sigma and the previous 90 days of metrics (November L62–75, December L77–90).",
+    "locator": "December 29, 2026 L13–20 for enrollment, L40–73 for Dashboard investigation and payment controls, L75–90 for Sigma, and L92–167 for webhook approval and signal retrieval.",
+    "caption": "December 2026 Radar Pro preview guide to Customer risk assessments, Dashboard payment controls, custom rules, Sigma and separately approved webhook updates.",
+    "definition": "",
+    "answers": [
+      "Use Radar to assess a Stripe `Customer` by Customer ID and decide whether to block or review a payment. The December 29, 2026 guide requires an eligible Radar Pro account and permission to manage Radar rules to join through Radar Overview. Joining enables no controls (L11–20, L24–32). Test the default-off `highest` blocking control against past payments and review false positives before enabling it. Backtest custom `customer_risk_level` rules, which support `normal`, `elevated` and `highest` and act only during payment evaluation. Block `highest` matches only if policy and results support it. For `elevated`, review manually or use additional criteria. `unknown` means Radar could not determine risk (L36–38, L48–73). Asynchronous webhook delivery requires separate approval and a thin event destination in Workbench. Verify signatures and use `related_object.id` from the unversioned event to retrieve the assessment and any indicators with `Stripe-Version` set to `2026-10-14.preview` or a later preview (L94–114, L131–167).",
+      "November 7, 2026 described requesting private-preview access by email and using `customer_abuse_risk_level` in payment rules (L11–25, L47–58). December 29, 2026 describes joining in the Dashboard with an eligible Radar Pro account and rule-management permission, viewing risk indicators and separately enabling a default-off control that blocks `highest` payments. Custom rules now document `customer_risk_level` (L11–20, L40–73). Both guides require a Customer ID, retain the same three rule values and backtesting advice, and use `customer_abuse_risk_level` in Sigma with 90-day metrics (November L35–75, December L30–38, L64–90). Both describe asynchronous risk changes and thin notifications with empty `data`. November showed `2026-10-28.preview` for signal retrieval (L79–131). December explicitly requires separate webhook approval and Workbench setup, identifies the notification as unversioned and specifies `2026-10-14.preview` or a later preview for retrieval. Its `2026-12-16.preview` example shows optional indicators on the signal, outside the event (L94–114, L131–167)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:08:24+00:00",
+    "job": "S4257",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7336786451501688bdd2a8318f3f21098ad0e2cf15f440040d71cd596c2481b5",
+    "deadline": 165,
+    "bytes": 41735,
+    "thread_sha256": "8fa65eca0cee4401e4eaa18426cec74d565650714485d7e963d35300d0a991a8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17999,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1249,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:09:03+00:00",
+    "elapsed": 38.83107950002886,
+    "answer": "b9fb877d6c9232663a1f5231407f0f491634bd1a6eb31cdfff32f1d94802ddf5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:08:24+00:00",
+    "job": "S4257",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7336786451501688bdd2a8318f3f21098ad0e2cf15f440040d71cd596c2481b5",
+    "deadline": 165,
+    "bytes": 41735,
+    "thread_sha256": "8fa65eca0cee4401e4eaa18426cec74d565650714485d7e963d35300d0a991a8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17999,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1249,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:09:03+00:00",
+    "elapsed": 38.83107950002886,
+    "answer": "b9fb877d6c9232663a1f5231407f0f491634bd1a6eb31cdfff32f1d94802ddf5"
+  },
+  "source/approved.json": {
+    "job": "S4257",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4257",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Radar customer risk\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/customer-risk\"\nraw_files:\n  - \"stripe-radar-customer-risk-2026-12-29.md\"\n  - \"stripe-radar-customer-risk-2026-11-07.md\"\ntags: [stripe, radar]\n---\n\n## December 29, 2026 · Customer risk\n\nStripe Radar assesses fraud and abuse risk for a Stripe `Customer` and lets businesses block or review payments based on that assessment. Joining the Radar Pro preview enables no controls, and webhook delivery requires separate approval.\n\n- To join, you need an eligible Radar Pro account and permission to manage Radar rules. In Radar Overview, select **Join preview** under **Customer risk** and confirm. Assessments require a Stripe Customer ID. Dashboard indicators provide context and might not directly affect the level. (L11–20, L30–44)\n- The default-off control blocks payments for `highest` risk. Test past payments over a chosen date range and review matches against policy and false-positive tolerance before enabling it. Custom payment rules use `customer_risk_level` with `normal`, `elevated` or `highest`. An `unknown` assessment means risk could not be determined. Backtest rules before enabling them. Block `highest` matches only when policy and results support it. For `elevated`, review manually or combine criteria. Rules act only during payment evaluation. (L36–38, L48–73)\n- After separate webhook approval, configure a thin event destination in Workbench for `v2.signals.account_signal.customer_risk_ready`. Verify signatures before processing. On a risk-level change, the unversioned notification has empty `data`. Use `related_object.id` to retrieve the `AccountSignal` with `Stripe-Version` set to `2026-10-14.preview` or a later preview. Read `account_details.customer`, `customer_risk.risk_level` and any `customer_risk.additional_details.indicators` from the signal. Updates are asynchronous. (L94–114, L131–167)\n\nOn November 7, 2026, Stripe documented an email request for the private preview, `customer_abuse_risk_level` in custom rules and a `2026-10-28.preview` retrieval example (L11–25, L47–58, L79–107). On December 29, 2026, it documented Dashboard enrollment, risk views, a separate optional blocking control and `customer_risk_level` in rules (L11–20, L40–73). It also specified separate webhook approval, a retrieval minimum of `2026-10-14.preview`, an unversioned notification and optional signal indicators. The new example uses `2026-12-16.preview` (L94–114, L131–167). Both captures retain `customer_abuse_risk_level` in Sigma and the previous 90 days of metrics (November L62–75, December L77–90).\n\nEvidence — [[raw/stripe-radar-customer-risk-2026-12-29|Customer risk, December 29]] · December 29, 2026 L13–20 for enrollment, L40–73 for Dashboard investigation and payment controls, L75–90 for Sigma, and L92–167 for webhook approval and signal retrieval.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described a Radar Pro private preview for assessing fraud and abuse risk on Stripe Customer objects using activity with the business and across the Stripe network. It covered payment rules, Sigma investigations and asynchronous risk updates.\n\n## Key takeaways and detail locators\n\n- The preview required Radar Pro, private-preview access and a Stripe Customer ID. The email form requested access without establishing approval. (L11–25, L35–37)\n- Radar considered payments, registrations, refunds and disputes. It linked activity across Customer objects and businesses through identifiers such as devices, payment methods and email addresses without exposing information about other businesses or their customers. Assessments could change as new information arrived. Shared identifiers could have legitimate explanations, and related customers could receive different levels. (L29–43)\n- Radar assessed `normal`, `elevated`, `highest` or `unknown`. The last meant Radar could not determine risk. Custom payment rules supported only `normal`, `elevated` and `highest` through `customer_abuse_risk_level`. Block and Review actions applied during payment evaluation and had no effect on customers outside the payment flow. (L41–54)\n- Stripe advised backtesting against historical payments before enabling rules and considering false positives. It recommended blocking `highest` matches only when consistent with policy and backtest results, and using manual review or additional criteria for `elevated` matches. (L56–58)\n- Sigma users could investigate `elevated` and `highest` assessments in `radar_consumer_abuse_risk_levels`. Each row identified the Customer, assessment time and overall level. Metrics covering the previous 90 days included dispute, refund, authorization, suspected card testing and unpaid invoice rates. The `customer_` prefix scoped metrics to one Customer, while `entity_` aggregated related Customers associated with the same identity. (L62–75)\n- On a risk-level change, Stripe created a `customer_risk` AccountSignal and sent a thin `v2.signals.account_signal.customer_risk_ready` event with empty `data`. The guide required webhook signature verification before processing. The webhook could not serve as a synchronous risk evaluation endpoint. (L79–98, L129–131)\n- The retrieval example used `related_object.id` to fetch `/v2/signals/account_signals/{id}` with a bearer secret key and `Stripe-Version: 2026-10-28.preview`. The response identified the Customer in `account_details.customer` and the assessed level in `customer_risk.risk_level`. (L100–127)\n\n## Related\n\n- [[stripe]]\n- [[stripe-radar]]\n\n## Raw Sources\n\n- [[raw/stripe-radar-customer-risk-2026-12-29|December 29, 2026 · Customer risk]]\n\n- [[raw/stripe-radar-customer-risk-2026-11-07|radar/customer-risk · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Joining the preview doesn’t enable any risk controls.",
+          "location": "L20"
+        },
+        {
+          "text": "The customer risk control blocks a payment when Radar assigns the customer a risk level of `highest`. The control is disabled by default.",
+          "location": "L52"
+        },
+        {
+          "text": "Webhook delivery requires separate approval, even if your account already has access to the customer risk preview.",
+          "location": "L94"
+        },
+        {
+          "text": "Set the `Stripe-Version` header to `2026-10-14.preview` or a later preview version when you retrieve the `AccountSignal`. The thin webhook notification itself is unversioned.",
+          "location": "L135"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4257-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-customer-risk#December 29, 2026 · Customer risk|Customer risk]] — December 2026 Radar Pro preview guide to Customer risk assessments, Dashboard payment controls, custom rules, Sigma and separately approved webhook updates.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-customer-risk-2026-12-29.md",
+      "raw_sha256": "0f775ad7a53aa9e82f313a1d72b8205f1e1debf5e4578b7b2d87ef5b92b776f9",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 20,
+          "text": "Joining the preview doesn’t enable any risk controls."
+        },
+        {
+          "line": 52,
+          "text": "The customer risk control blocks a payment when Radar assigns the customer a risk level of `highest`. The control is disabled by default."
+        },
+        {
+          "line": 94,
+          "text": "Webhook delivery requires separate approval, even if your account already has access to the customer risk preview."
+        },
+        {
+          "line": 135,
+          "text": "Set the `Stripe-Version` header to `2026-10-14.preview` or a later preview version when you retrieve the `AccountSignal`. The thin webhook notification itself is unversioned."
+        }
+      ],
+      "summary": "Stripe Radar assesses fraud and abuse risk for a Stripe `Customer` and lets businesses block or review payments based on that assessment. Joining the Radar Pro preview enables no controls, and webhook delivery requires separate approval.",
+      "details": "- To join, you need an eligible Radar Pro account and permission to manage Radar rules. In Radar Overview, select **Join preview** under **Customer risk** and confirm. Assessments require a Stripe Customer ID. Dashboard indicators provide context and might not directly affect the level. (L11–20, L30–44)\n- The default-off control blocks payments for `highest` risk. Test past payments over a chosen date range and review matches against policy and false-positive tolerance before enabling it. Custom payment rules use `customer_risk_level` with `normal`, `elevated` or `highest`. An `unknown` assessment means risk could not be determined. Backtest rules before enabling them. Block `highest` matches only when policy and results support it. For `elevated`, review manually or combine criteria. Rules act only during payment evaluation. (L36–38, L48–73)\n- After separate webhook approval, configure a thin event destination in Workbench for `v2.signals.account_signal.customer_risk_ready`. Verify signatures before processing. On a risk-level change, the unversioned notification has empty `data`. Use `related_object.id` to retrieve the `AccountSignal` with `Stripe-Version` set to `2026-10-14.preview` or a later preview. Read `account_details.customer`, `customer_risk.risk_level` and any `customer_risk.additional_details.indicators` from the signal. Updates are asynchronous. (L94–114, L131–167)",
+      "change": "On November 7, 2026, Stripe documented an email request for the private preview, `customer_abuse_risk_level` in custom rules and a `2026-10-28.preview` retrieval example (L11–25, L47–58, L79–107). On December 29, 2026, it documented Dashboard enrollment, risk views, a separate optional blocking control and `customer_risk_level` in rules (L11–20, L40–73). It also specified separate webhook approval, a retrieval minimum of `2026-10-14.preview`, an unversioned notification and optional signal indicators. The new example uses `2026-12-16.preview` (L94–114, L131–167). Both captures retain `customer_abuse_risk_level` in Sigma and the previous 90 days of metrics (November L62–75, December L77–90).",
+      "locator": "December 29, 2026 L13–20 for enrollment, L40–73 for Dashboard investigation and payment controls, L75–90 for Sigma, and L92–167 for webhook approval and signal retrieval.",
+      "caption": "December 2026 Radar Pro preview guide to Customer risk assessments, Dashboard payment controls, custom rules, Sigma and separately approved webhook updates.",
+      "definition": "",
+      "answers": [
+        "Use Radar to assess a Stripe `Customer` by Customer ID and decide whether to block or review a payment. The December 29, 2026 guide requires an eligible Radar Pro account and permission to manage Radar rules to join through Radar Overview. Joining enables no controls (L11–20, L24–32). Test the default-off `highest` blocking control against past payments and review false positives before enabling it. Backtest custom `customer_risk_level` rules, which support `normal`, `elevated` and `highest` and act only during payment evaluation. Block `highest` matches only if policy and results support it. For `elevated`, review manually or use additional criteria. `unknown` means Radar could not determine risk (L36–38, L48–73). Asynchronous webhook delivery requires separate approval and a thin event destination in Workbench. Verify signatures and use `related_object.id` from the unversioned event to retrieve the assessment and any indicators with `Stripe-Version` set to `2026-10-14.preview` or a later preview (L94–114, L131–167).",
+        "November 7, 2026 described requesting private-preview access by email and using `customer_abuse_risk_level` in payment rules (L11–25, L47–58). December 29, 2026 describes joining in the Dashboard with an eligible Radar Pro account and rule-management permission, viewing risk indicators and separately enabling a default-off control that blocks `highest` payments. Custom rules now document `customer_risk_level` (L11–20, L40–73). Both guides require a Customer ID, retain the same three rule values and backtesting advice, and use `customer_abuse_risk_level` in Sigma with 90-day metrics (November L35–75, December L30–38, L64–90). Both describe asynchronous risk changes and thin notifications with empty `data`. November showed `2026-10-28.preview` for signal retrieval (L79–131). December explicitly requires separate webhook approval and Workbench setup, identifies the notification as unversioned and specifies `2026-10-14.preview` or a later preview for retrieval. Its `2026-12-16.preview` example shows optional indicators on the signal, outside the event (L94–114, L131–167)."
+      ]
+    },
+    "review": {
+      "job_id": "S4257",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. They accurately distinguish preview enrollment, payment controls, custom rule attributes, unchanged Sigma fields, separate webhook approval and signal retrieval requirements. The retrieval examples remain distinct from the documented minimum preview version. All four quotes match their supplied locations. The reciprocal link targets the correct dated chapter and preserves preview scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4257-route"
+      ]
+    },
+    "review_sha256": "8346a26b0c7cfab3b6eaeb2e8c984f85ea2500a057e9b35403cb0985f73a839a",
+    "worker_sha256": "b9fb877d6c9232663a1f5231407f0f491634bd1a6eb31cdfff32f1d94802ddf5",
+    "baseline": "74b3b703fda689c8ab65f1e35b53c5df189bb52e20d63f62393788454127aa13"
+  }
+}

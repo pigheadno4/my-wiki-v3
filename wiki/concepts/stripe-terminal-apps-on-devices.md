@@ -9,7 +9,7 @@ tags: [stripe, stripe-terminal, apps-on-devices, android, smartpos, pos, connect
 
 Apps on Devices lets merchants deploy a custom Android POS app directly onto Stripe smart readers, running alongside the Stripe Reader app. It enables all-in-one POS hardware or a paired consumer-facing display architecture.
 
-**Availability**: Not available to all users. Included at no extra cost on standard card-present pricing. Contact sales for eligibility assessment.
+**Availability.** Enable Apps on Devices in the Dashboard under Terminal → Software → **Create app** before ordering a DevKit or uploading and deploying apps. If **Create app** is disabled, request access from your account manager. For Connect, enable the feature on the platform account. Platform-controlled accounts cannot enable it themselves. The November 7, 2026 guide directed readers to sales or Stripe Support and described standard card-present pricing. See [[source-stripe-terminal-apps-on-devices#December 29, 2026 · Apps on Devices|December 29 enablement]].
 
 **SDKs**: Android and React Native only.
 
@@ -59,8 +59,8 @@ Permissions are **auto-granted at install** — no runtime prompts. Apps request
 
 1. **Build and test** — using DevKit device
 2. **App review** — prepare for Stripe's review process
-3. **Submit** — upload the APK in the Dashboard and submit it to Stripe for review. Standard Stripe API uploads have a 200 MB limit. See the separate private-preview size limit above.
-4. **Deploy** — after approval, deploy to selected devices. The May overview links the Deploy API. November links [[source-stripe-terminal-apps-on-devices-deploy-dashboard|Dashboard deployment]], and the separate [[source-stripe-terminal-apps-on-devices-deploy-api|API guide]] documents private-preview access.
+3. **Submit** — enable Apps on Devices for the account if needed, check the app review guidelines and confirm the APK is a release build within the applicable size limit. Upload it in the Dashboard and submit it to Stripe for review. Standard Stripe API uploads have a 200 MB limit. See the separate private-preview size limit above.
+4. **Deploy** — after approval, deploy to selected devices. The May overview links the Deploy API. November links [[source-stripe-terminal-apps-on-devices-deploy-dashboard|Dashboard deployment]], and the November [[source-stripe-terminal-apps-on-devices-deploy-api|API guide]] described private-preview access. The [[source-stripe-changelog-endive-2026-12-16-launches-the-terminal-deploy-api-for-general-availability#December 29, 2026 · Makes Terminal app deployment by API generally available|December 16 release]] makes API deployment generally available on compatible readers. Preview users can drop the Deploy API beta flag. Apps on Devices access is still required, and Dashboard deployment is unchanged.
 5. **Monitor** — track deployment status
 
 Sample app: `github.com/stripe-samples/terminal-apps-on-devices`
@@ -73,7 +73,7 @@ For Terminal Android SDK 6.0.0 or later, use `compileSdk` 35 or higher. The guid
 
 Call `TerminalApplicationDelegate.onCreate(this)` in `Application.onCreate()`.
 
-**React Native**: use `AppsOnDevicesConnectionTokenProvider` for serverless initialization — no backend connection token server required.
+**React Native.** The December 29 guide excludes self-service adoption of serverless initialization. For accounts with access, `AppsOnDevicesConnectionTokenProvider` replaces only the backend endpoint that supplies Terminal connection tokens.
 
 **Discovery**: `AppsOnDevicesDiscoveryConfiguration` (Android) / `discoveryMethod: 'appsOnDevices'` (React Native). Discovered list contains exactly one reader.
 
@@ -91,7 +91,7 @@ When a payment starts, the Stripe Reader app takes the foreground. Custom transi
 
 ## DevKit
 
-- Sandbox only; up to 5 per user; order from Dashboard
+- Sandbox only. Order in the Dashboard. November listed five per user. The [[source-stripe-terminal-apps-on-devices-build#December 29, 2026 · Build and test your app|December 29 DevKit guide]] specifies a per-account limit without a number. Contact support for additional orders.
 - Adb + developer options enabled by default; shows on-screen watermark
 - Test via `adb install myapp.apk` or Dashboard deploy flow
 - Sideloaded apps must be uninstalled before Dashboard deployment
@@ -125,21 +125,41 @@ Stripe requires manual review before deployment for apps from users of its P2PE 
 - Use a DevKit to accept sandbox payments during development and testing so Stripe can use a physical Terminal test card. If live payments are necessary, accept a minimal charge such as 1 USD or its equivalent in another currency.
 - Fix defects before submitting (app must install, not crash, connect to reader)
 - The November 7, 2026 review guide instructs developers to allowlist `65.87.144.8/32–65.87.144.11/32` for the app.
-- Provide self-contained instructions with applicable login information, a fixed authentication code valid indefinitely if applicable, the route to the payment UI, and a test walkthrough. Reviewer credentials must prevent access to sensitive information and functionality with side effects.
+- If the app requires review, provide self-contained instructions with applicable login information, a fixed authentication code valid indefinitely if applicable, the route to the payment UI, and a test walkthrough. Reviewer credentials must prevent access to sensitive information and functionality with side effects.
 
 See [[source-stripe-terminal-apps-on-devices-app-review]] for full guidelines.
 
-**Submit via Dashboard**. In Terminal → Software, create the app, choose compatible devices, upload the APK, add reviewer instructions if review is required, enter notification email addresses and submit for review. Monitor by email, Dashboard or webhook. `terminal.device_asset_version.app_review_approved` permits deployment. `terminal.device_asset_version.app_review_rejected` requires fixing the issue and resubmitting. See [[source-stripe-terminal-apps-on-devices-submit]].
+**Submit via Dashboard**. Before upload or submission, enable Apps on Devices if needed, verify compliance with the review guidelines and check the release APK against the applicable size limit. Debug builds are unsuitable. See the [[source-stripe-terminal-apps-on-devices-submit#December 29, 2026 · Submit your app|December 29 submission guide]]. In Terminal → Software, create the app, choose compatible devices, upload the APK, add reviewer instructions if review is required, enter notification email addresses and submit for review. Monitor by email, Dashboard or webhook. `terminal.device_asset_version.app_review_approved` permits deployment. `terminal.device_asset_version.app_review_rejected` requires fixing the issue and resubmitting. See [[source-stripe-terminal-apps-on-devices-submit]].
 
-**Deploy via Dashboard**: after approval, deploy from deploy group page, Software tab, or app details page. Device reboots immediately to install; auto-reboots every 24h. Cannot downgrade versions. Failed installs after 3 attempts → user can postpone. Progressive deployments supported (staged % rollout, manual advance required). Alpha → Beta → General group best practice. See [[source-stripe-terminal-apps-on-devices-deploy-dashboard]].
+**Deploy via Dashboard**: after approval, deploy from deploy group page, Software tab, or app details page. The [[source-stripe-terminal-apps-on-devices-deploy-dashboard#December 29, 2026 · Deploy your app in the Dashboard|December 29 deployment guide]] distinguishes immediate delivery and download from installation under the mandatory update configuration. Immediate enforcement applies to newly unboxed readers, readers missing a `device_asset` in the plan and readers offline or inactive for an extended period. Cannot downgrade versions. Failed installs after 3 attempts → user can postpone. Progressive deployments supported (staged % rollout, manual advance required). Alpha → Beta → General group best practice. See [[source-stripe-terminal-apps-on-devices-deploy-dashboard]].
 
 ## Sources
+
+- [[source-stripe-terminal-apps-on-devices-deploy-dashboard#November 2026 · terminal/features/apps-on-devices/deploy-in-dashboard]] — November 2026 Dashboard guide to deploy groups, mandatory update enforcement, kiosk selection, app removal and archiving, and progressive rollouts.
+
+> [!warning] Contradiction
+> The earlier blanket claim of an immediate installation reboot conflicted with the November guide's configurable update enforcement and specified immediate enforcement exceptions (lines 11, 64–95). See [[source-stripe-terminal-apps-on-devices-deploy-dashboard#November 2026 · terminal/features/apps-on-devices/deploy-in-dashboard]].
+
+- [[source-stripe-terminal-apps-on-devices-deploy-api#November 2026 · terminal/features/apps-on-devices/deploy-with-api]] — November 2026 private-preview API deployment guide covering optional approval webhooks, deploy groups, locations and device updates.
+- [[source-stripe-terminal-fleet-organization-deployments]] — November 2026 private-preview Dashboard guide to organization-wide Terminal app deployments, Account Group boundaries, rollout monitoring and account-level failure controls.
 
 - [[source-stripe-terminal-apps-on-devices]] — May and November 2026 overview of Android POS integrations, APK upload scopes, DevKit and T600 requirements, permissions, deployment and Connect.
 - [[source-stripe-terminal-apps-on-devices-build]] — build/test: DevKit setup, SDK deps, serverless init, discovery, transition animations, adb testing
 - [[source-stripe-terminal-apps-on-devices-app-review]] — app review: automated vs manual, timeline, guidelines
 - [[source-stripe-terminal-apps-on-devices-submit]] — submit: Dashboard upload flow, status monitoring (email/Dashboard/webhook)
 - [[source-stripe-terminal-apps-on-devices-deploy-dashboard]] — deploy: deploy groups, three entry points, progressive rollout, Alpha/Beta/General best practice
-- [[source-stripe-terminal-apps-on-devices-deploy-api]] — deploy via API (private preview): same behavior as Dashboard, device deploy groups + locations
+- [[source-stripe-terminal-apps-on-devices-deploy-api]] — November 2026 private-preview instructions for device deploy groups and locations. See [[source-stripe-changelog-endive-2026-12-16-launches-the-terminal-deploy-api-for-general-availability#December 29, 2026 · Makes Terminal app deployment by API generally available|API deployment general availability]] for the subsequent access and upgrade requirements.
 - [[source-stripe-terminal-apps-on-devices-monitor]] — Dashboard deployment monitoring. The May 2026 guide lists per-release reader counts by status (Pending, Served, Installed, and Failed). Served means the app reached the device and installation will be attempted on its next reboot.
 - [[source-stripe-terminal-apps-on-devices-troubleshooting]] — May and November 2026 troubleshooting for Files API uploads, app approval, settings, multiple apps on compatible readers, kiosk selection, and restarts.
+
+## December 2026 documentation
+
+- [[source-stripe-changelog-endive-2026-12-16-launches-the-terminal-deploy-api-for-general-availability#December 29, 2026 · Makes Terminal app deployment by API generally available|Makes Terminal app deployment by API generally available]] — Stripe Terminal `2026-12-16.endive` release note on general availability of API app deployment and removal for Apps on Devices users and migration from preview.
+
+- [[source-stripe-terminal-apps-on-devices-submit#December 29, 2026 · Submit your app|Submit your app]] — December 29, 2026 Stripe Terminal Apps on Devices guide to Android APK prerequisites, Dashboard submission and review outcomes.
+
+- [[source-stripe-terminal-apps-on-devices#December 29, 2026 · Apps on Devices|Apps on Devices]] — December 2026 Stripe Terminal Apps on Devices overview covering Dashboard enablement, Android POS integration modes, supported readers, DevKit limits and Connect deployment eligibility.
+
+- [[source-stripe-terminal-apps-on-devices-build#December 29, 2026 · Build and test your app|Build and test your app]] — Stripe Terminal Apps on Devices build and test guide covering DevKit setup, Android and React Native integration, serverless access and sandbox kiosk testing
+- [[source-stripe-terminal-apps-on-devices-deploy-dashboard#December 29, 2026 · Deploy your app in the Dashboard|Deploy your app in the Dashboard]] — December 2026 Stripe Terminal Dashboard guide to deploying approved Android apps by device type and location, sharing apps across accounts and staging rollouts.
+- [[source-stripe-terminal-apps-on-devices-app-review#December 29, 2026 · Prepare for app review|Prepare for app review]] — Stripe Terminal Apps on Devices guide to review eligibility, DevKit preparation and payment UI safeguards

@@ -23,11 +23,19 @@ For HTML and JavaScript, initialize the Checkout Elements SDK with a Session cli
 
 The **2026-04-21** React example imports and calls `useCheckout()` from `@stripe/react-stripe-js/checkout`. The **2026-11-07** example imports and calls `useCheckoutElements()` from that same entrypoint. This is a dated example change. It does not prove removal of `useCheckout()`, a minimum compatible package version, or a new runtime capability; see the separately versioned React binding evidence in [[stripe-checkout]].
 
+- [[raw/stripe-js-custom-checkout-remove-promotion-code-2026-11-07]] — November 2026 raw reference — Remove a promotion code.
+
+- [[raw/stripe-js-react-stripe-js-checkout-apply-promotion-code-2026-11-07]] — November 2026 React Checkout Elements raw reference — apply promotion code.
+
 ## Session setup
 
 - To apply a coupon on the server, provide its ID as `discounts: [{ coupon: 'COUPON_ID' }]` when creating a Checkout Session.
 - To let customers enter a promotion code, set `allow_promotion_codes: true` when creating the Session; the Elements client then calls the actions above. The captured examples use `mode=payment`, `ui_mode=elements`, and a `return_url`.
 - The April capture illustrates Session and coupon creation in Node.js; the November capture illustrates corresponding requests with curl. The request parameters and discount path remain aligned, so the sample-language change alone does not imply a server API change or Node.js removal.
+
+- [[source-stripe-api-checkout-sessions-create#August 2022 Checkout coupon parameter migration]] — 2022-08-01 reference. Historical Checkout coupon location migration.
+
+- [[raw/stripe-changelog-acacia-2025-01-27-checkout-sessions-discounts-field-2026-11-07]] — 2025-01-27.acacia reference. Versioned applied discounts array on the Checkout Session object.
 
 ## Coupon and promotion-code rules
 

@@ -1,0 +1,73 @@
+{
+  "job_id": "financial-connections-testing",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/financial-connections/testing",
+  "raw_path": "raw/stripe-financial-connections-testing-2026-11-07.md",
+  "raw_sha256": "d42ff88780e88bf991dfbd9ae4943b2d4fcff59345a2104f52b4e1d7a5b3987b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 73
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Accounts and customers that you make in a sandbox are invisible to your live mode integration.",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:13"
+    },
+    {
+      "text": "we don’t recommend automated client-side testing.",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:15"
+    },
+    {
+      "text": "Entering `error` in any field ends the login session",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:36"
+    },
+    {
+      "text": "45 minutes after the account is created",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:56"
+    },
+    {
+      "text": "30 days after authentication.",
+      "location": "raw/stripe-financial-connections-testing-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1180–1191, 1957–1958, 3657, 4267 and 5083",
+      "finding": "Routes Financial Connections API, TAN lifecycle, and generic app/webhook testing."
+    },
+    {
+      "path": "wiki/concepts/stripe-automated-testing.md",
+      "scope": "Overview; Testing and webhooks",
+      "finding": "Existing CI and webhook signature guidance. Financial Connections authentication has a separate manual test boundary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-object.md",
+      "scope": "Link status and permissions; November 2025 Clover tokenized account number lifecycle; September 2026 Endive account number pending and expired states",
+      "finding": "Existing operational scopes distinguish account status and TAN state. This guide adds sandbox fixture setup, names and schedules."
+    }
+  ],
+  "findings": [
+    "Sandbox test keys give test-only institutions and data, sandbox account/customer isolation and separate webhooks. Stripe recommends avoiding automated client-side testing and accounting for rate limits (raw lines 9-23).",
+    "Named OAuth, non-OAuth and failure institutions enable manual trials of authentication. Bank Non-OAuth input keywords simulate further prompts and retry vs termination (raw lines 25-47).",
+    "Named TAN test account fixtures and deactivation institutions document test conditions and event distinctions (raw lines 49-65)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The named synthetic institutions, fixture clocks and webhook cases make lifecycle and relink conditions reproducible in sandbox. The existing testing and object pages do not route those procedures.",
+  "proposed_routing": "Add a dated source-stripe-financial-connections-testing entry at wiki/stripe-index.md#api/financial_connections and cross-link from wiki/concepts/stripe-automated-testing.md#Testing and webhooks and wiki/sources/source-stripe-api-financial-connections-accounts-object.md#Link status and permissions.",
+  "uncertainties": [
+    "The clocks and event sequences describe sandbox fixtures, not live guarantees or observed runs.",
+    "The alternate OAuth account procedure describes selecting a different set but no expected output state."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/financial-connections/testing, the November 7 guide uses a sandbox and its test API keys. A sandbox-created Session token passed to Stripe.js shows only test institutions. Accounts and customers are invisible to live, returned balances/ownership/transactions are simulated, and webhook environments are separate. Sandbox API calls are rate limited and Stripe discourages automating the changeable client auth UI (raw lines 9-23). Manual OAuth and non-OAuth fixture variants cover success, ownership states, invalid ACH and scheduled, unscheduled and error downtime. Bank (Non-OAuth) accepts arbitrary initial input for basic success or keywords for additional prompts, with `error` ending login and `incorrect` allowing retry (raw lines 25-47). The sandbox fixture named Expired Tokenized Account Number returns a TAN with `deactivated` status in the Session. The eventual-expiry fixture expires after 30 days and triggers `financial_connections.account.upcoming_account_number_expiry`. The immediate-expiry fixture and both activation fixtures trigger `financial_connections.account.account_numbers_updated`. The activation fixtures run 45 or 5 minutes after account creation (raw lines 49-57). Separate accounts turn inactive shortly after authentication and can be relinked, with the Immediately Requires Reauthentication fixture setting a one-day expected date after each reactivation. The eventual fixture deactivates after 30 days and documents upcoming account and authorization deactivation events (raw lines 59-65). To test a different account set on relink, initially select only some Bank (OAuth) accounts, create a relink session for an account or authorization, then select a different set. The guide leaves the resulting state unspecified (raw lines 67-73).",
+    "Q2": "For https://docs.stripe.com/financial-connections/testing, recommend source_required. Index a dated source-stripe-financial-connections-testing under wiki/stripe-index.md#api/financial_connections and link from wiki/concepts/stripe-automated-testing.md#Testing and webhooks and wiki/sources/source-stripe-api-financial-connections-accounts-object.md#Link status and permissions. Generic test fixtures and dated TAN/Account documentation lack this named sandbox scenario map and exact clocks, distinct webhook events and alternate relink procedure (raw lines 25-73). The general testing, scenario use-case and feature guides provide navigation (raw lines 11-15, raw lines 21-23). Preserve sandbox credentials/data/webhook separation and the guidance against automating the auth UI (raw lines 13-23). Keep sandbox-only clocks, TAN credential state (including the `deactivated` credential on the named Expired fixture) and separate top-level Account state. The guide offers no live timing guarantee or asserted result for the alternate-account relink scenario (raw lines 49-73)."
+  }
+}

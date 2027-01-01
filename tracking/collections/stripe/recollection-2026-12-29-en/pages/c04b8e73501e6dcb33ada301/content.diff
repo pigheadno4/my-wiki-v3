@@ -1,0 +1,169 @@
+--- raw/stripe-payments-sequra-2026-11-07.md
++++ raw/stripe-payments-sequra-2026-12-29.md
+@@ -2,17 +2,16 @@
+ 
+ Offer customers the ability to pay when they want while getting paid instantly.
+ 
+-SeQura is a Spanish buy now, pay later payment method that lets your customers pay in installments. When your customers select SeQura, Stripe redirects them to the SeQura payment page to choose their repayment option and complete the purchase. Stripe notifies you immediately whether the payment succeeded. SeQura payments are presented in EUR.
++SeQura is a Spanish buy now, pay later payment method that lets your customers pay in installments. When your customers select SeQura, Stripe redirects them to the SeQura payment page to choose their repayment option and complete the purchase. After the customer completes the purchase on SeQura’s page, Stripe immediately notifies you whether the payment succeeded. SeQura payments are presented in EUR.
+ Payment method family: Buy now, pay later
+-Usability: Single-use
+-Access type: Instant provisional access
++Single-use or reusable: Single-use
++Payment method activation: Immediate, subject to review
+ Payment confirmation timing: Immediate
+ Settlement timing: Standard payout schedule
+ ## Eligibility and availability 
+ 
+ ### Account eligibility
+ Business location: ES
+-Account type: ✓ Merchant, ✓ Platform or marketplace (Connect)
+ Business model: ✓ B2B, ✓ B2C
+ Business category: View list of prohibited and restricted business categories
+ In addition to businesses restricted by Stripe’s prohibited and restricted businesses policy, the following businesses are also prohibited from using SeQura:
+@@ -85,7 +84,7 @@
+ | 5111 | Stationery, Office Supplies, Printing and Writing Paper | Prohibited |
+ | 5122 | Drugs, Drug Proprietaries, and Druggist Sundries | Prohibited |
+ | 5131 | Piece Goods, Notions, and Other Dry Goods | Prohibited |
+-| 5137 | Men's Women's and Children's Uniforms and Commercial Clothing | Prohibited |
++| 5137 | Men’s Women’s and Children’s Uniforms and Commercial Clothing | Prohibited |
+ | 5139 | Commercial Footwear | Prohibited |
+ | 5169 | Chemicals and Allied Products (Not Elsewhere Classified) | Prohibited |
+ | 5172 | Petroleum and Petroleum Products | Prohibited |
+@@ -103,7 +102,7 @@
+ | 5521 | Car and Truck Dealers (Used Only) | Prohibited |
+ | 5551 | Boat Dealers | Prohibited |
+ | 5552 | Electric Vehicle Charging | Prohibited |
+-| 5561 | Motorcycle Shops, Dealers | Prohibited |
++| 5561 | Motorcycle Shops and Dealers | Prohibited |
+ | 5571 | Motorcycle Shops and Dealers | Prohibited |
+ | 5592 | Motor Homes Dealers | Prohibited |
+ | 5598 | Snowmobile Dealers | Prohibited |
+@@ -251,7 +250,7 @@
+ ### Payment support
+ Customer location: ES
+ Presentment currency: EUR
+-Geographic coverage: ✓ Domestic, ✗ Crossborder
++Cross-border payments: Not supported
+ Transaction limits: Minimum amount: 29.00 EUR
+ 
+ Maximum amount: 3,000.00 EUR
+@@ -273,23 +272,23 @@
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✓ Manual capture
+   ✓ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
++  ✓ Full refunds
+   ✓ Partial refunds
+-  ✓ Full refunds
+   Submission window: 180 days
+   Processing time: 5 minutes
+ 
+ Disputes:
++  ✓ Full disputes
+   ✗ Partial disputes
+-  ✓ Full disputes
+   Submission window: 120 days
+ ### Refunds 
+ 
+@@ -305,7 +304,12 @@
+ 
+ To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
+ 
+-Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
++Stripe sends a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event to notify you of the refund’s final status. Check the [Refund object](https://docs.stripe.com/api/refunds/object.md) status:
++
++- `succeeded`: The refund succeeded.
++- `failed`: Stripe returns the refund amount to your Stripe balance. You must refund the customer using another method.
++
++[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting.
+ 
+ ### Disputes 
+ 
+@@ -324,7 +328,7 @@
+ - The [Stripe Dashboard](https://dashboard.stripe.com/disputes)
+ - A [charge.dispute.created](https://docs.stripe.com/api/events/types.md#event_types-charge.dispute.created) event
+ 
+-The dispute reason is available in the Dashboard and in the `reason` field of the [Dispute object](https://docs.stripe.com/api/disputes/object.md). The evidence submission deadline is available in the Dashboard and in the `evidence_due_by` field of the Dispute object.
++Find the dispute reason and evidence submission deadline in the Dashboard. In the API, see `reason` and `evidence_details.due_by` on the [Dispute object](https://docs.stripe.com/api/disputes/object.md), respectively.
+ 
+ #### Responding to disputes 
+ 
+@@ -338,7 +342,10 @@
+ - Record of purchase for services or physical goods, such as phone number or proof of receipt
+ - Record of refund (for purchases you’ve already refunded)
+ 
+-You can submit evidence and manage SeQura disputes in the [Dashboard](https://dashboard.stripe.com/disputes) or programmatically using the [Disputes API](https://docs.stripe.com/api/disputes/update.md). In the Dashboard, go to the **Needs response** tab, click the disputed payment, then click **Counter dispute** to submit your evidence, or **Accept dispute** to accept the loss. To submit evidence through the API, upload supporting files using the [Files API](https://docs.stripe.com/api/files/create.md) and include the returned file IDs when you update the [Dispute Evidence object](https://docs.stripe.com/api/disputes/update.md).
++You can submit evidence and manage SeQura disputes in the [Dashboard](https://dashboard.stripe.com/disputes) or through the [Disputes API](https://docs.stripe.com/api/disputes/update.md).
++
++- **Dashboard**: On the [Disputes page](https://dashboard.stripe.com/disputes), open the **Needs response** tab and select the disputed payment. Click **Counter dispute** to submit evidence, or **Accept dispute** to accept the loss.
++- **API**: [Upload supporting files](https://docs.stripe.com/api/files/create.md), then include the returned file IDs in the `evidence` parameter when you [update the dispute](https://docs.stripe.com/api/disputes/update.md).
+ 
+ #### Dispute outcomes 
+ 
+@@ -346,7 +353,7 @@
+ 
+ If they rule in favor of the customer, the balance charge becomes permanent.
+ 
+-SeQura disputes allow only a single round of evidence submission. Make sure to gather all necessary evidence before submitting—you won’t be able to supplement it afterward.
++You can submit evidence only once for a SeQura dispute. Make sure to gather all necessary evidence before submitting because you can’t supplement it afterward.
+ 
+ ## Stripe product support 
+ Checkout UIs:
+@@ -358,26 +365,26 @@
+   ✗ Payment Method Messaging Element
+   ✓ In-app payments
+ 
+-Products:
+-  ✗ Managed Payments
+-  ✓ Billing
+-  ✓ Invoicing
+-  ✗ Customer Portal
+-  ✓ Radar
+-  ✗ Terminal
+-  ✓ Connect
+-
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✗ Payment Intents with setup_future_usage
+   ✗ Setup Intents
+-  ✗ Off-session payments
+-
+-1. Only supports send_invoice collection method.
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✗ Subscriptions
++  ✓ Invoicing
++  ✗ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✓ Connect
+ ### Invoices 
+ 
+-Invoices using SeQura only support the [`send_invoice`](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method) collection method.
++SeQura supports one-off invoices paid on the Hosted invoice page. It doesn’t support subscriptions. Invoices using SeQura only support the [send_invoice](https://docs.stripe.com/api/invoices/object.md#invoice_object-collection_method) collection method.
+ 
+ ### Payment line items 
+ 
+@@ -420,4 +427,4 @@
+ 
+ If you use Stripe front-end products, enable SeQura in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). Stripe automatically determines which payment methods are most relevant to each customer.
+ 
+-If your integration requires manually listing payment methods, you can [configure SeQura as an accepted payment method](https://docs.stripe.com/payments/sequra/accept-a-payment.md).
++If your integration lists payment methods manually, learn how to [configure SeQura as a payment method](https://docs.stripe.com/payments/sequra/accept-a-payment.md).

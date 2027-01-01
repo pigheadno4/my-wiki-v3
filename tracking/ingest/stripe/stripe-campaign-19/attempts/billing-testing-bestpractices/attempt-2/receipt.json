@@ -1,0 +1,72 @@
+{
+  "job_id": "billing-testing-bestpractices",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/testing/bestpractices",
+  "raw_path": "raw/stripe-billing-testing-bestpractices-2026-11-07.md",
+  "raw_sha256": "73891533c3e981d7f43d602cf2505d0ba276728a99073fc8a64fce9d0002dadf",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 134
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe test resources share infrastructure with live resources.",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:9"
+    },
+    {
+      "text": "Deleting it also deletes its associated test customers and cancels their subscriptions",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:19"
+    },
+    {
+      "text": "Register each object as soon as its create request succeeds.",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:62"
+    },
+    {
+      "text": "appears only when the cleanup eligibility check counts more than 1,000 subscriptions.",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:87"
+    },
+    {
+      "text": "It doesn’t affect live subscriptions or delete customers and other test data.",
+      "location": "raw/stripe-billing-testing-bestpractices-2026-11-07.md:97"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1337–1344 and 1934",
+      "finding": "Routes Billing Test Clocks API and concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-billing-test-clocks.md",
+      "scope": "lines 8–24",
+      "finding": "Covers clock creation, advancement and scheduled deletion without suite-scoped teardown or Bulk Dashboard constraints."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "lines 74 and 83",
+      "finding": "Links Billing testing and recommends separate general sandboxes for new integrations."
+    }
+  ],
+  "findings": [
+    "Test/live resources share infrastructure. Test clocks exercise time transitions and clock deletion deletes attached test customers and cancels subscriptions.",
+    "Without a clock, teardown should register IDs immediately, isolate each run and clean in dependency order despite failures. Suite/run metadata supports aged test-only cleanup if teardown is interrupted.",
+    "Dashboard cancellation requires subscription-modify permission and more than 1,000 subscriptions under its eligibility check, with age measured from creation. It runs in background and only targets cancelable test subscriptions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing clock and sandbox sources omit cleanup side effects and the guarded Dashboard bulk route. Index both for test lifecycle design.",
+  "proposed_routing": "Add Billing Test Subscription Cleanup under the Billing testing routes and link from wiki/concepts/stripe-billing-test-clocks.md.",
+  "uncertainties": [
+    "Eligibility counting details and exact cancelable statuses are unstated. CLI fixtures may reference synthetic objects and do not establish end-to-end webhook behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/testing/bestpractices explains shared test/live infrastructure and why active test subscription volume should stay low (raw lines 7-11). Use a test clock for time-dependent flows and delete it at teardown. Deletion deletes associated test customers and cancels their subscriptions (raw lines 13-26). For clockless runs, register IDs on creation, limit cancellation to the test run, clean dependency-first even after setup or assertion failure, and use metadata plus age for scheduled backup with a test key (raw lines 28-79). The Dashboard action requires permission to modify subscriptions and appears only when the cleanup eligibility check counts more than 1,000 subscriptions (raw line 87). Options cover all cancelable test subscriptions or those created over 30 days ago, and the operation leaves live and other test data alone (raw lines 89-97). The account can have only one background cleanup in flight at a time. The Dashboard sends a notification when it completes or fails (raw line 99). CLI fixtures exercise handlers without proving a complete lifecycle (raw lines 101-117).",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/testing/bestpractices. Add a cleanup source linked from the existing Billing Test Clocks concept and Billing overview testing route. The clock deletion effects, test-run scoping and Dashboard prerequisites and scope are factual (raw lines 19-30, raw lines 62-79 and raw lines 81-99). Test clock limits and Search syntax links are navigation. Preserve permission and threshold, clock deletion versus Dashboard scope and handler fixture versus end-to-end evidence (raw lines 103-117)."
+  }
+}

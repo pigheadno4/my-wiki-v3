@@ -1,0 +1,72 @@
+{
+  "job_id": "api-tokens-create-account",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tokens/create_account",
+  "raw_path": "raw/stripe-api-tokens-create-account-2026-11-07.md",
+  "raw_sha256": "b10a8244c1f3ec4f75bd3510425d5da83ab3523eb8eed1442bb36d816cc3c7a1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates a single-use token that wraps a user’s legal entity information.",
+      "location": "raw/stripe-api-tokens-create-account-2026-11-07.md:7"
+    },
+    {
+      "text": "In live mode, you can only create account tokens with your application’s publishable key.",
+      "location": "raw/stripe-api-tokens-create-account-2026-11-07.md:9"
+    },
+    {
+      "text": "In a sandbox, you can create account tokens with your secret or publishable key.",
+      "location": "raw/stripe-api-tokens-create-account-2026-11-07.md:9"
+    },
+    {
+      "text": "Information for the account this token represents.",
+      "location": "raw/stripe-api-tokens-create-account-2026-11-07.md:41"
+    },
+    {
+      "text": "Returns the created account token if it’s successful.",
+      "location": "raw/stripe-api-tokens-create-account-2026-11-07.md:45"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Legacy APIs at line 24 and Accounts v1 Create at line 825",
+      "finding": "Routes generic legacy token history and the Connect account endpoint."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-create.md",
+      "scope": "Summary and required account controls, lines 12–26",
+      "finding": "Describes creating a connected account and requirements separately from account-token creation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "Summary and dated payment migration guidance, lines 41–51",
+      "finding": "The legacy payment token narrative does not describe the Connect entity-information route."
+    }
+  ],
+  "findings": [
+    "Create Account Token wraps legal-entity information for one use creating or updating a Connect account.",
+    "Live token creation accepts only the application publishable key; sandbox permits secret or publishable. The non-live Endive fixture uses the secret-key placeholder.",
+    "Required account object and success return; nested requirements remain navigational."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Live/sandbox key permissions and purpose are important Connect integration boundaries missing from the current Create Account route.",
+  "proposed_routing": "Add a dated account-token creation source linked from the Accounts v1 Connect creation/update sources and the Legacy APIs Tokens context.",
+  "uncertainties": [
+    "The sample does not demonstrate connected-account creation, verified requirements or legal compliance. Specific nested fields and failure codes aren't shown."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tokens/create_account documents `POST /v1/tokens` with a required `account` object. The single-use token wraps legal-entity information for creating or updating a Connect account. Live token creation requires the application's publishable key. Sandbox supports secret or publishable keys (raw lines 5-9, raw lines 38-45). The `2026-10-28.endive` example uses a secret key and illustrates a non-live unused account token. It does not show successful Connect account creation or verification. Creation returns the token or raises an error (raw lines 13-36, raw lines 43-45).",
+    "Q2": "https://docs.stripe.com/api/tokens/create_account should receive `source_required` on a Connect Account Token route from the existing Accounts v1 source. This capture contributes exact key restrictions by environment and the distinct, single-use entity-information token (raw lines 5-9, raw lines 38-45). The account token guide and nested tabs are navigation. Keep the secret-key example limited to its sandbox fixture and do not infer completed onboarding or acceptance (raw lines 13-36)."
+  }
+}

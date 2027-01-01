@@ -1,0 +1,106 @@
+--- raw/stripe-payments-customer-balance-2026-11-07.md
++++ raw/stripe-payments-customer-balance-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Learn how to use the customer balance with payments.
+ 
+-Your customers might have associated balances that contain two types of funds—cash and credit.
++Your customers can have a cash balance for bank transfer funds and a customer invoice balance (also called a customer credit balance) for invoice adjustments. Billing credit grants provide separate prepaid or promotional credit for eligible usage-based charges. Compare [credit and balance types](https://docs.stripe.com/billing/customer/balance.md#choose-how-to-credit-a-customer) to choose between these mechanisms, credit notes, and refunds.
+ 
+ ## Cash balances 
+ 
+@@ -22,22 +22,21 @@
+ 
+ > #### Accounts v2 considerations
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the [Accounts v2 preview](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md), you need to [specify a preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the [Accounts v2 preview](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md), you need to [specify a preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To view the customer balance for a customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer), use the Customers API endpoint with the `Account` ID as the path parameter, for example `v1/customers/acct_xxxxx`.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}?expand[]=cash_balance \
+-  -u <<YOUR_SECRET_KEY>>: \
++```curl
++curl -G https://api.stripe.com/v1/customers/{{CUSTOMER_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "expand[]=cash_balance"
+ ```
+ 
+ #### Json
+ 
+ ```json
+ {
+-  "id": "cus_HgrkK7bxHMy65g",
++  "id": "{{CUSTOMER_ID}}",
+   "object": "customer",
+   "address": null,
+   "cash_balance": {
+@@ -90,7 +89,7 @@
+     ],
+     "has_more": false,
+     "total_count": 0,
+-    "url": "/v1/customers/cus_HgrkK7bxHMy65g/sources"
++    "url": "/v1/customers/{{CUSTOMER_ID}}/sources"
+   },
+   "subscriptions": {
+     "object": "list",
+@@ -99,7 +98,7 @@
+     ],
+     "has_more": false,
+     "total_count": 0,
+-    "url": "/v1/customers/cus_HgrkK7bxHMy65g/subscriptions"
++    "url": "/v1/customers/{{CUSTOMER_ID}}/subscriptions"
+   },
+   "tax_exempt": "none",
+   "tax_ids": {
+@@ -109,7 +108,7 @@
+     ],
+     "has_more": false,
+     "total_count": 0,
+-    "url": "/v1/customers/cus_HgrkK7bxHMy65g/tax_ids"
++    "url": "/v1/customers/{{CUSTOMER_ID}}/tax_ids"
+   },
+   "tax_info": null,
+   "tax_info_verification": null
+@@ -126,30 +125,26 @@
+ 
+ #### Accounts v2
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/payment_intents \
+-  -u <<YOUR_SECRET_KEY>>: \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=1099 \
+   -d currency=usd \
+-  -d customer_account="{{CUSTOMER_ACCOUNT_ID}}" \
+-  -d "payment_method_data[type]"=customer_balance \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "payment_method_data[type]=customer_balance" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d confirm=true
+ ```
+ 
+ #### Customers v1
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/payment_intents \
+-  -u <<YOUR_SECRET_KEY>>: \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=1099 \
+   -d currency=usd \
+-  -d customer="{{CUSTOMER_ID}}" \
+-  -d "payment_method_data[type]"=customer_balance \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "payment_method_data[type]=customer_balance" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d confirm=true
+ ```

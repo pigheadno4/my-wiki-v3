@@ -2,14 +2,30 @@
 title: "Stripe: Wallets Overview"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: https://docs.stripe.com/payments/wallets
+canonical_url: "https://docs.stripe.com/payments/wallets"
 raw_files:
+  - "stripe-payments-wallets-2026-12-29.md"
   - "stripe-payments-wallets-2026-11-07.md"
   - "stripe-wallets-2025.md"
 tags: [stripe, wallets, alipay, amazon-pay, apple-pay, cash-app, google-pay, grabpay, link, mb-way, mobilepay, paypal, paypay, revolut-pay, samsung-pay, satispay, stablecoins, twint, vipps, wechat-pay]
 ---
+
+## December 29, 2026 · Wallets
+
+Choose a Stripe wallet by market, device, payment channel and billing needs. The December preview waitlist covers one-time GCash payments in the Philippines and one-time and recurring MoMo payments in Vietnam.
+
+- GCash is in private preview. Connect is invite only. Checkout excludes subscription and setup modes. `gcash` requires a redirect and supports PaymentIntents but excludes SetupIntents, manual capture and `setup_future_usage`.
+- Vipps Invoicing requires `send_invoice`. For WeChat Pay in the Mobile Payment Element, contact Stripe Support to request the Android mobile web private preview for one-time payments only.
+
+November 7, 2026 grouped both wallets and payment frequencies in one waitlist invitation. December 29, 2026 distinguishes GCash from MoMo, adds GCash to both tables and directs readers to the TrueMoney and Touch 'n Go pages for preview requests in Thailand and Malaysia respectively. US businesses seeking PromptPay for Thai customers should contact their Stripe representative (November lines 16–30, 79–100, 106–127, December lines 16–35, 90, 118). Vipps Invoicing changed from unsupported to `send_invoice` only. WeChat Pay Mobile Payment Element changed from unsupported to a one-time Android mobile web private preview. December drops November's Terminal exclusion for Japan without establishing availability there (November lines 97–100, December lines 103–106).
+
+Evidence — [[raw/stripe-payments-wallets-2026-12-29|Wallets, December 29]] · December 29, 2026 lines 16–35, 37–52, 80–106 and 108–134
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -48,5 +64,15 @@ See May product footnotes at line 88 and API footnotes at line 113, and November
 
 ## Raw Sources
 
+- [[raw/stripe-payments-wallets-2026-12-29|December 29, 2026 · Wallets]]
+
 - [[raw/stripe-payments-wallets-2026-11-07]] — November 7, 2026 full Wallets overview and matrices
 - [[raw/stripe-wallets-2025]] — May 7, 2026 full Wallets overview and representative mobile and web illustrations
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-samsung-pay-accept-a-payment-2026-11-07|payments/samsung-pay/accept-a-payment · 2026-11-07]] — Accepting Samsung Pay payments in South Korea with Checkout or Direct API
+  - Checkout `?payment-ui=checkout` (uncollected)
+  - Direct API `?payment-ui=direct-api` (uncollected)

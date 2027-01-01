@@ -2,14 +2,30 @@
 title: "Update a Checkout Integration to Use Managed Payments"
 type: source
 date_ingested: 2026-04-23
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/managed-payments/update-checkout"
 raw_files:
+  - "stripe-payments-managed-payments-update-checkout-2026-12-29.md"
   - "stripe-payments-managed-payments-update-checkout-2026-11-07.md"
   - "stripe-managed-payments-update-checkout-2025.md"
 tags: [stripe, managed-payments, checkout, migration, unsupported-parameters, subscriptions, one-time-payments]
 ---
+
+## December 29, 2026 · Update a Stripe Checkout integration to use Managed Payments
+
+To migrate existing hosted or embedded Checkout, enable Managed Payments in the Dashboard and set `managed_payments[enabled]=true` when your server creates a Checkout Session. Remove unsupported parameters for the selected mode, including `custom_text[submit][message]` for both one-time payments and subscriptions.
+
+- Use API version `2025-03-31.basil` or later and `payment` or `subscription` mode. Only new subscriptions purchased through a Managed Payments Checkout Session qualify. Managed Payments supports digital products only and excludes Connect integrations.
+- Verify product eligibility and assign each product an eligible tax code through **Product category** in the Dashboard or `tax_code` through the API. For inline products, use `line_items[].price_data.product_data.tax_code`. Obtain appropriate customer consent before charging a subscription payment method outside Managed Payments.
+
+On November 7, 2026, the Dashboard step said **Product tax code**, and neither removal table listed `custom_text[submit][message]` (lines 31, 106–124, 126–148). On December 29, 2026, the step says **Product category**, and both tables explicitly require removing that field because custom text beside the payment confirmation button is unsupported (lines 33, 104–106, 125, 148). Both captures retain the eligible tax code requirement and API field `tax_code` (November lines 22–47, December lines 24–49).
+
+Evidence — [[raw/stripe-payments-managed-payments-update-checkout-2026-12-29|Update a Stripe Checkout integration to use Managed Payments, December 29]] · December 29, 2026, lines 11–20 for prerequisites, 24–74 for tax codes, 76–102 for Session creation, 104–127 for subscription removals, 129–152 for one-time removals and 177–179 for customer authorization.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -45,6 +61,8 @@ The April capture included a standalone Dashboard Terms-of-Service acceptance st
 - April one-time table (lines 191-217) included `payment_intent_data.setup_future_usage` and `payment_method_options.{payment_method}.setup_future_usage` among the fields to remove. The November guide and scoped September changelog above document the later status of these two fields.
 - April uses Node.js examples and November uses cURL, both with the same minimum API version. The updated sample language, step numbering and clearer test headings are presentation changes.
 
+- [[source-stripe-managed-payments-changelog#April 2026 Dahlia Managed Payments API surface]] — 2026-04-22.dahlia reference. Dated Managed Payments Checkout and Payment Link activation and object surfaces.
+
 ## Testing and Price Tax Behavior
 
 The guides describe varying billing addresses to test tax calculations and reviewing transaction details in the Dashboard. Sandbox purchases have no automatic receipt email. The Dashboard can send a receipt manually for preview. Sandbox purchases do not appear in the Link app. The guide uses a repeat Checkout Session to test Link account checkout and a live-mode Session for testing the app’s order-management tools. See April lines 219-271 and November lines 150-200.
@@ -61,6 +79,8 @@ Prices can set inclusive or exclusive `tax_behavior`. Without a price override, 
 - [[source-stripe-managed-payments-changelog]] — dated feature and API changes.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-managed-payments-update-checkout-2026-12-29|December 29, 2026 · Update a Stripe Checkout integration to use Managed Payments]]
 
 - [[raw/stripe-payments-managed-payments-update-checkout-2026-11-07|Stripe’s November 7, 2026 Managed Payments Checkout migration guide]]
 - [[raw/stripe-managed-payments-update-checkout-2025|Stripe’s April 23, 2026 Managed Payments Checkout migration guide]]

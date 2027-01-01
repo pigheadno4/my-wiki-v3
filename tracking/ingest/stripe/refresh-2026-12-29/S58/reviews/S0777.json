@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S0777",
+    "stage": "source",
+    "raw_sha256": "385d93f7042ebfdec8b6f0da3f1a5a09cb7aaf4a839eb1c133fc9f8be9ae1b34",
+    "result_sha256": "6bf58659674a3c002ec1878b70c96aec03fb27a3381b1ff4912553cae092a52c",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0777",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-tax-calculations-create.md",
+    "canonical_url": "https://docs.stripe.com/api/tax/calculations/create",
+    "raw_path": "raw/stripe-api-tax-calculations-create-2026-12-29.md",
+    "raw_sha256": "385d93f7042ebfdec8b6f0da3f1a5a09cb7aaf4a839eb1c133fc9f8be9ae1b34",
+    "concept": "stripe-tax",
+    "source_baseline": "ea4c98a42f96da5a183d4cbc58341a458229a07b471d4a887344c40bb56d5cdc",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0777",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Create a Tax Calculation\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/tax/calculations/create\"\nraw_files:\n  - \"stripe-api-tax-calculations-create-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-03-25-stripe-tax-ticket-sales-event-location-2026-11-07.md\"\n  - \"stripe-api-tax-calculations-create-2026-11-07.md\"\ntags: [stripe, api-v1, stripe-tax, tax-calculations, shipping]\n---\n\n## December 29, 2026 · Create a Calculation\n\n`POST /v1/tax/calculations` calculates tax and returns a Tax `Calculation` on success. Supply optional `tax_date` in Unix seconds. Stripe Tax interprets the timestamp in each taxing jurisdiction’s time zone.\n\n- Supply a supported lowercase three-letter ISO `currency`, `line_items` and either an existing `customer` ID or `customer_details`. The request allows 100 items, or 1,000 with an increased account limit. Expand `line_items` to include the first 100 input items in the result.\n- `tax_date` can be up to 31 days in the past or future. Stripe deploys tax changes without a fixed lead time and does not guarantee that projected rules and rates will match those in effect on a future date.\n\nOn November 7, 2026, `tax_date` was an optional integer timestamp with no explicit unit or jurisdictional time zone. The return description stated that the Calculation contained the first 100 input items (lines 228–229, 233). On December 29, 2026, the reference specifies Unix seconds and interpretation in each taxing jurisdiction’s time zone, and conditions inclusion of the first 100 items on expanding `line_items` (lines 228–229, 233). The 31-day bounds and future-rate caveat remain unchanged.\n\nEvidence — [[raw/stripe-api-tax-calculations-create-2026-12-29|Create a Calculation, December 29]] · Parameters, lines 210–229, and Returns, line 233. Both example requests expand `line_items` at lines 30 and 138.\n\nRelated — [[stripe]] · [[stripe-tax]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/tax/calculations` to calculate [[stripe-tax|tax]] from the request and return a Tax Calculation. It requires a supported lowercase currency and `line_items`. Use an existing `customer` or supply `customer_details` under the reciprocal requiredness labels. If a Customer ID is provided, its address and tax IDs are copied to `customer_details`. The capture does not specify combined-input precedence (raw lines 5–7 and 208–220).\n\n## Limits and tax date\n\nA request can contain up to 100 line items, or 1,000 if the account has an increased limit. The returned Calculation is documented as containing the first 100 input items. An invalid customer address is one example of an error (raw lines 213–214 and 231–233).\n\nSee [[raw/stripe-api-tax-calculations-line-items-2026-11-07|List an unexpired Calculation's line items]] for paginated `GET /v1/tax/calculations/{id}/line_items` (List raw lines 7, 18–22 and 49–69).\n\nOptional `ship_from_details` identifies the shipping origin and `shipping_cost` provides shipping charges for the calculation. Optional `tax_date` uses the rules and rates effective at the supplied timestamp, up to 31 days in the past or future. Stripe does not guarantee that the expected future rules and rates will match those in effect on that date (raw lines 222–229).\n\n- [[source-stripe-api-tax-calculations-retrieve]] — Separate Calculation retrieval and its documented expiration conditions.\n\n- [[source-stripe-api-errors#September 2026 Endive failed Tax Calculation error]] — 2026-09-30.endive reference. Dated diagnostic error for named Tax Calculation request scopes.\n\n## Examples and routing\n\nBoth `2026-10-28.endive` requests show test-mode calculations. The first uses a shipping address, shipping cost and `expand[0]=line_items`. The performance example still supplies `customer_details` and includes `line_items[0][performance_location]` for a concert ticket. The illustrated breakdowns are sample outputs, with no general jurisdiction rule or payment outcome established (raw lines 15–30, 35–115 and 117–206). The [line items](https://docs.stripe.com/api/tax/calculations/create.md?query=line_items) and [customer details](https://docs.stripe.com/api/tax/calculations/create.md?query=customer_details) tabs lead to nested schemas.\n\n- [[raw/stripe-changelog-basil-2025-05-28-add-metadata-on-tax-calculation-line-item-2026-11-07]] — 2025-05-28.basil reference. Optional per-line Tax Calculation metadata on Create and object.\n\n### March 2026 preview Tax Calculation event location\n\nThe March 25, 2026 preview supports venue-based tax sourcing for ticket sales and other event transactions. Create a [[source-stripe-api-tax-location-object|Tax Location]] for the venue and pass its ID in `line_items[].performance_location` on Tax Calculation Create. The REST table adds Create, List, and Retrieve for Tax Location and `performance_location` on the returned Calculation Line Item. The [[source-stripe-api-tax-codes-object#Tax location requirements|Tax Code requirement]] `requirements.performance_location` indicates whether the code supports or requires a location. This sourcing rule leaves the other request requirements to their operation references. The separately captured November ticket example above supplies `customer_details` as well as the location.\n\nThe REST table adds `tax_details` on Product Create and Update, Checkout Session Create and Update under `line_items[].price_data.product_data`, Invoice Add and Update Lines under `lines[].price_data.product_data`, Invoice Line Item Update under `price_data.product_data`, Payment Link Create under `line_items[].price_data.product_data`, Plan Create under `product[0]`, and Price Create under `product_data`. The SDK tables have their own coverage.\n\nThe REST enum row adds `performance` to the Calculation Line Item tax breakdown and the Calculation and Transaction shipping-cost tax breakdowns. The prose highlights `admissions_tax`, `entertainment_tax`, and `tourism_tax` for US registration types. The REST table lists those three plus `attendance_tax`, `gross_receipts_tax`, `hospitality_tax`, `luxury_tax`, and `resort_tax` on `Tax.Registration.country_options.us`. It also lists those eight values for Registration Create `country_options.us` and for `tax_rate_details` in Calculation Line Item, Calculation shipping and overall, and Transaction shipping breakdowns.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-03-25.preview`. The release leaves rates, jurisdiction and eligible-code coverage, complete validation, and tax collection outcomes unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n- [[source-stripe-api-tax-registrations-create#April 2026 preview ticket sales Tax Registration types]] — April preview registration inputs and the release’s separate prior-availability statement.\n\n## Related Pages\n\n- [[source-stripe-api-tax-calculations-object]] — Tax Calculation result fields.\n- [[source-stripe-api-tax-calculations-line-items-object]] — Separate calculation line item schema.\n- [[source-stripe-api-tax-location-object]] — Separate Tax Location object.\n- [[source-stripe-checkout-collect-taxes#Record Transaction]] — Separate tax transaction recording.\n- [[source-stripe-api-tax-transactions-object]] — Tax Transaction object.\n\n## Raw Sources\n\n- [[raw/stripe-api-tax-calculations-create-2026-12-29|December 29, 2026 · Create a Calculation]]\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-stripe-tax-ticket-sales-event-location-2026-11-07|March 2026 preview Stripe Tax event location changelog]]\n- [[raw/stripe-api-tax-calculations-create-2026-11-07|Create a Tax Calculation API, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Calculates tax based on the input and returns a Tax `Calculation` object.",
+        "location": "L7"
+      },
+      {
+        "text": "expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC). Stripe Tax interprets this timestamp in each taxing jurisdiction’s timezone to determine the applicable rules and rates.",
+        "location": "L229"
+      },
+      {
+        "text": "If you expand `line_items`, the `Calculation` contains the first 100 input line items.",
+        "location": "L233"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0777-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-tax-calculations-create#December 29, 2026 · Create a Calculation|Create a Calculation]] — December 2026 Stripe Tax Calculation Create API reference covering `tax_date` in Unix seconds, jurisdictional time zones and expanded line-item limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-tax-calculations-create-2026-12-29.md",
+    "raw_sha256": "385d93f7042ebfdec8b6f0da3f1a5a09cb7aaf4a839eb1c133fc9f8be9ae1b34",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0777",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The supplied concept passages contain no stale instruction for this operation. The source, both standalone answers and reciprocal caption are grounded in the paired captures. December 29 lines 228–229 and 233 explicitly document Unix seconds, jurisdictional time zones and the expansion condition absent from the November 7 descriptions. The 31-day bounds, future-rate warning and example expansions remain unchanged. The request requirements, increased account limit, success and error outcomes, and test-mode example scope are accurate. All three quotes match their current locators. The comparison makes no rollout inference. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0777-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:32:44+00:00",
+    "job": "S0777",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ebe5c9e1f1ae1e4474068e8bc29868793bf297e080deda254067941da5e7cb52",
+    "deadline": 165,
+    "bytes": 58172,
+    "thread_sha256": "9448fee97f194471d0be3e3ba972d99557d36de808aab78fabf0883ad1ebb04e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22567,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 196,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:32:58+00:00",
+    "elapsed": 14.18282787501812,
+    "answer": "57358422b437ecfcdc78be7d4b179affefc081d52c12f5965900366eb0ae0bf9"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:32:44+00:00",
+    "job": "S0777",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ebe5c9e1f1ae1e4474068e8bc29868793bf297e080deda254067941da5e7cb52",
+    "deadline": 165,
+    "bytes": 58172,
+    "thread_sha256": "9448fee97f194471d0be3e3ba972d99557d36de808aab78fabf0883ad1ebb04e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22567,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 196,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:32:58+00:00",
+    "elapsed": 14.18282787501812,
+    "answer": "57358422b437ecfcdc78be7d4b179affefc081d52c12f5965900366eb0ae0bf9"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0777",
+    "attempt": 1,
+    "at": "2026-12-29T15:32:58+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "01cd981c3f75a4701607491619e1f656b3fed123862b11df7008067a44a3c357",
+    "review": "57358422b437ecfcdc78be7d4b179affefc081d52c12f5965900366eb0ae0bf9",
+    "reason": "Topic clear. The supplied concept passages contain no stale instruction for this operation. The source, both standalone answers and reciprocal caption are grounded in the paired captures. December 29 lines 228–229 and 233 explicitly document Unix seconds, jurisdictional time zones and the expansion condition absent from the November 7 descriptions. The 31-day bounds, future-rate warning and example expansions remain unchanged. The request requirements, increased account limit, success and error outcomes, and test-mode example scope are accurate. All three quotes match their current locators. The comparison makes no rollout inference. Local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Calculates tax based on the input and returns a Tax `Calculation` object."
+      },
+      {
+        "line": 229,
+        "text": "expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC). Stripe Tax interprets this timestamp in each taxing jurisdiction’s timezone to determine the applicable rules and rates."
+      },
+      {
+        "line": 233,
+        "text": "If you expand `line_items`, the `Calculation` contains the first 100 input line items."
+      }
+    ],
+    "summary": "`POST /v1/tax/calculations` calculates tax and returns a Tax `Calculation` on success. Supply optional `tax_date` in Unix seconds. Stripe Tax interprets the timestamp in each taxing jurisdiction’s time zone.",
+    "details": "- Supply a supported lowercase three-letter ISO `currency`, `line_items` and either an existing `customer` ID or `customer_details`. The request allows 100 items, or 1,000 with an increased account limit. Expand `line_items` to include the first 100 input items in the result.\n- `tax_date` can be up to 31 days in the past or future. Stripe deploys tax changes without a fixed lead time and does not guarantee that projected rules and rates will match those in effect on a future date.",
+    "change": "On November 7, 2026, `tax_date` was an optional integer timestamp with no explicit unit or jurisdictional time zone. The return description stated that the Calculation contained the first 100 input items (lines 228–229, 233). On December 29, 2026, the reference specifies Unix seconds and interpretation in each taxing jurisdiction’s time zone, and conditions inclusion of the first 100 items on expanding `line_items` (lines 228–229, 233). The 31-day bounds and future-rate caveat remain unchanged.",
+    "locator": "Parameters, lines 210–229, and Returns, line 233. Both example requests expand `line_items` at lines 30 and 138.",
+    "caption": "December 2026 Stripe Tax Calculation Create API reference covering `tax_date` in Unix seconds, jurisdictional time zones and expanded line-item limits.",
+    "definition": "",
+    "answers": [
+      "Call `POST /v1/tax/calculations` with a supported lowercase three-letter ISO `currency`, `line_items` and either an existing `customer` ID or `customer_details`. Stripe copies the specified customer’s address and tax IDs into `customer_details`. Callers can submit up to 100 items, or 1,000 with an increased account limit. Success returns a Tax `Calculation` with the first 100 input items if `line_items` is expanded. Failure returns an error, for example for an invalid customer address. Both `2026-12-16.endive` examples expand the items and show test-mode results (December 29, 2026, lines 7, 16–30, 77, 124–138, 185, 210–220, 233).",
+      "On November 7, 2026, optional `tax_date` was an integer timestamp without an explicit unit or time-zone rule, and the return description listed the first 100 items without an expansion condition (lines 228–229, 233). On December 29, 2026, the reference specifies seconds since the Unix epoch and interpretation in each taxing jurisdiction’s time zone. Send Unix seconds and expand `line_items` to include the first 100 input items (lines 228–229, 233). Both captures allow up to 31 days in either direction and warn that future rules and rates are not guaranteed because Stripe has no fixed deployment lead time (both line 229). Both already showed expansion in the examples (lines 30, 138). The documentation changes do not establish a runtime rollout."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:32:19+00:00",
+    "job": "S0777",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8f5c40aadbb5269db2872abc1688de0cd9f95d1598adaf04f4428f03a0b3f44d",
+    "deadline": 165,
+    "bytes": 51361,
+    "thread_sha256": "51e01dab05d4f020f39d4089ff9d4a830787457e443eb2bfabba0ed539ed8771",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20802,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 791,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:32:44+00:00",
+    "elapsed": 25.418031791923568,
+    "answer": "20596dd207c524511b6586b9d02515a4d051a6f01c797589d164ba83e9f354eb"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:32:19+00:00",
+    "job": "S0777",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8f5c40aadbb5269db2872abc1688de0cd9f95d1598adaf04f4428f03a0b3f44d",
+    "deadline": 165,
+    "bytes": 51361,
+    "thread_sha256": "51e01dab05d4f020f39d4089ff9d4a830787457e443eb2bfabba0ed539ed8771",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20802,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 791,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:32:44+00:00",
+    "elapsed": 25.418031791923568,
+    "answer": "20596dd207c524511b6586b9d02515a4d051a6f01c797589d164ba83e9f354eb"
+  },
+  "source/approved.json": {
+    "job": "S0777",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0777",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Create a Tax Calculation\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/tax/calculations/create\"\nraw_files:\n  - \"stripe-api-tax-calculations-create-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-03-25-stripe-tax-ticket-sales-event-location-2026-11-07.md\"\n  - \"stripe-api-tax-calculations-create-2026-11-07.md\"\ntags: [stripe, api-v1, stripe-tax, tax-calculations, shipping]\n---\n\n## December 29, 2026 · Create a Calculation\n\n`POST /v1/tax/calculations` calculates tax and returns a Tax `Calculation` on success. Supply optional `tax_date` in Unix seconds. Stripe Tax interprets the timestamp in each taxing jurisdiction’s time zone.\n\n- Supply a supported lowercase three-letter ISO `currency`, `line_items` and either an existing `customer` ID or `customer_details`. The request allows 100 items, or 1,000 with an increased account limit. Expand `line_items` to include the first 100 input items in the result.\n- `tax_date` can be up to 31 days in the past or future. Stripe deploys tax changes without a fixed lead time and does not guarantee that projected rules and rates will match those in effect on a future date.\n\nOn November 7, 2026, `tax_date` was an optional integer timestamp with no explicit unit or jurisdictional time zone. The return description stated that the Calculation contained the first 100 input items (lines 228–229, 233). On December 29, 2026, the reference specifies Unix seconds and interpretation in each taxing jurisdiction’s time zone, and conditions inclusion of the first 100 items on expanding `line_items` (lines 228–229, 233). The 31-day bounds and future-rate caveat remain unchanged.\n\nEvidence — [[raw/stripe-api-tax-calculations-create-2026-12-29|Create a Calculation, December 29]] · Parameters, lines 210–229, and Returns, line 233. Both example requests expand `line_items` at lines 30 and 138.\n\nRelated — [[stripe]] · [[stripe-tax]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/tax/calculations` to calculate [[stripe-tax|tax]] from the request and return a Tax Calculation. It requires a supported lowercase currency and `line_items`. Use an existing `customer` or supply `customer_details` under the reciprocal requiredness labels. If a Customer ID is provided, its address and tax IDs are copied to `customer_details`. The capture does not specify combined-input precedence (raw lines 5–7 and 208–220).\n\n## Limits and tax date\n\nA request can contain up to 100 line items, or 1,000 if the account has an increased limit. The returned Calculation is documented as containing the first 100 input items. An invalid customer address is one example of an error (raw lines 213–214 and 231–233).\n\nSee [[raw/stripe-api-tax-calculations-line-items-2026-11-07|List an unexpired Calculation's line items]] for paginated `GET /v1/tax/calculations/{id}/line_items` (List raw lines 7, 18–22 and 49–69).\n\nOptional `ship_from_details` identifies the shipping origin and `shipping_cost` provides shipping charges for the calculation. Optional `tax_date` uses the rules and rates effective at the supplied timestamp, up to 31 days in the past or future. Stripe does not guarantee that the expected future rules and rates will match those in effect on that date (raw lines 222–229).\n\n- [[source-stripe-api-tax-calculations-retrieve]] — Separate Calculation retrieval and its documented expiration conditions.\n\n- [[source-stripe-api-errors#September 2026 Endive failed Tax Calculation error]] — 2026-09-30.endive reference. Dated diagnostic error for named Tax Calculation request scopes.\n\n## Examples and routing\n\nBoth `2026-10-28.endive` requests show test-mode calculations. The first uses a shipping address, shipping cost and `expand[0]=line_items`. The performance example still supplies `customer_details` and includes `line_items[0][performance_location]` for a concert ticket. The illustrated breakdowns are sample outputs, with no general jurisdiction rule or payment outcome established (raw lines 15–30, 35–115 and 117–206). The [line items](https://docs.stripe.com/api/tax/calculations/create.md?query=line_items) and [customer details](https://docs.stripe.com/api/tax/calculations/create.md?query=customer_details) tabs lead to nested schemas.\n\n- [[raw/stripe-changelog-basil-2025-05-28-add-metadata-on-tax-calculation-line-item-2026-11-07]] — 2025-05-28.basil reference. Optional per-line Tax Calculation metadata on Create and object.\n\n### March 2026 preview Tax Calculation event location\n\nThe March 25, 2026 preview supports venue-based tax sourcing for ticket sales and other event transactions. Create a [[source-stripe-api-tax-location-object|Tax Location]] for the venue and pass its ID in `line_items[].performance_location` on Tax Calculation Create. The REST table adds Create, List, and Retrieve for Tax Location and `performance_location` on the returned Calculation Line Item. The [[source-stripe-api-tax-codes-object#Tax location requirements|Tax Code requirement]] `requirements.performance_location` indicates whether the code supports or requires a location. This sourcing rule leaves the other request requirements to their operation references. The separately captured November ticket example above supplies `customer_details` as well as the location.\n\nThe REST table adds `tax_details` on Product Create and Update, Checkout Session Create and Update under `line_items[].price_data.product_data`, Invoice Add and Update Lines under `lines[].price_data.product_data`, Invoice Line Item Update under `price_data.product_data`, Payment Link Create under `line_items[].price_data.product_data`, Plan Create under `product[0]`, and Price Create under `product_data`. The SDK tables have their own coverage.\n\nThe REST enum row adds `performance` to the Calculation Line Item tax breakdown and the Calculation and Transaction shipping-cost tax breakdowns. The prose highlights `admissions_tax`, `entertainment_tax`, and `tourism_tax` for US registration types. The REST table lists those three plus `attendance_tax`, `gross_receipts_tax`, `hospitality_tax`, `luxury_tax`, and `resort_tax` on `Tax.Registration.country_options.us`. It also lists those eight values for Registration Create `country_options.us` and for `tax_rate_details` in Calculation Line Item, Calculation shipping and overall, and Transaction shipping breakdowns.\n\nThe direct REST upgrade uses `Stripe-Version: 2026-03-25.preview`. The release leaves rates, jurisdiction and eligible-code coverage, complete validation, and tax collection outcomes unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n- [[source-stripe-api-tax-registrations-create#April 2026 preview ticket sales Tax Registration types]] — April preview registration inputs and the release’s separate prior-availability statement.\n\n## Related Pages\n\n- [[source-stripe-api-tax-calculations-object]] — Tax Calculation result fields.\n- [[source-stripe-api-tax-calculations-line-items-object]] — Separate calculation line item schema.\n- [[source-stripe-api-tax-location-object]] — Separate Tax Location object.\n- [[source-stripe-checkout-collect-taxes#Record Transaction]] — Separate tax transaction recording.\n- [[source-stripe-api-tax-transactions-object]] — Tax Transaction object.\n\n## Raw Sources\n\n- [[raw/stripe-api-tax-calculations-create-2026-12-29|December 29, 2026 · Create a Calculation]]\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-stripe-tax-ticket-sales-event-location-2026-11-07|March 2026 preview Stripe Tax event location changelog]]\n- [[raw/stripe-api-tax-calculations-create-2026-11-07|Create a Tax Calculation API, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Calculates tax based on the input and returns a Tax `Calculation` object.",
+          "location": "L7"
+        },
+        {
+          "text": "expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC). Stripe Tax interprets this timestamp in each taxing jurisdiction’s timezone to determine the applicable rules and rates.",
+          "location": "L229"
+        },
+        {
+          "text": "If you expand `line_items`, the `Calculation` contains the first 100 input line items.",
+          "location": "L233"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0777-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-tax-calculations-create#December 29, 2026 · Create a Calculation|Create a Calculation]] — December 2026 Stripe Tax Calculation Create API reference covering `tax_date` in Unix seconds, jurisdictional time zones and expanded line-item limits.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-tax-calculations-create-2026-12-29.md",
+      "raw_sha256": "385d93f7042ebfdec8b6f0da3f1a5a09cb7aaf4a839eb1c133fc9f8be9ae1b34",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Calculates tax based on the input and returns a Tax `Calculation` object."
+        },
+        {
+          "line": 229,
+          "text": "expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC). Stripe Tax interprets this timestamp in each taxing jurisdiction’s timezone to determine the applicable rules and rates."
+        },
+        {
+          "line": 233,
+          "text": "If you expand `line_items`, the `Calculation` contains the first 100 input line items."
+        }
+      ],
+      "summary": "`POST /v1/tax/calculations` calculates tax and returns a Tax `Calculation` on success. Supply optional `tax_date` in Unix seconds. Stripe Tax interprets the timestamp in each taxing jurisdiction’s time zone.",
+      "details": "- Supply a supported lowercase three-letter ISO `currency`, `line_items` and either an existing `customer` ID or `customer_details`. The request allows 100 items, or 1,000 with an increased account limit. Expand `line_items` to include the first 100 input items in the result.\n- `tax_date` can be up to 31 days in the past or future. Stripe deploys tax changes without a fixed lead time and does not guarantee that projected rules and rates will match those in effect on a future date.",
+      "change": "On November 7, 2026, `tax_date` was an optional integer timestamp with no explicit unit or jurisdictional time zone. The return description stated that the Calculation contained the first 100 input items (lines 228–229, 233). On December 29, 2026, the reference specifies Unix seconds and interpretation in each taxing jurisdiction’s time zone, and conditions inclusion of the first 100 items on expanding `line_items` (lines 228–229, 233). The 31-day bounds and future-rate caveat remain unchanged.",
+      "locator": "Parameters, lines 210–229, and Returns, line 233. Both example requests expand `line_items` at lines 30 and 138.",
+      "caption": "December 2026 Stripe Tax Calculation Create API reference covering `tax_date` in Unix seconds, jurisdictional time zones and expanded line-item limits.",
+      "definition": "",
+      "answers": [
+        "Call `POST /v1/tax/calculations` with a supported lowercase three-letter ISO `currency`, `line_items` and either an existing `customer` ID or `customer_details`. Stripe copies the specified customer’s address and tax IDs into `customer_details`. Callers can submit up to 100 items, or 1,000 with an increased account limit. Success returns a Tax `Calculation` with the first 100 input items if `line_items` is expanded. Failure returns an error, for example for an invalid customer address. Both `2026-12-16.endive` examples expand the items and show test-mode results (December 29, 2026, lines 7, 16–30, 77, 124–138, 185, 210–220, 233).",
+        "On November 7, 2026, optional `tax_date` was an integer timestamp without an explicit unit or time-zone rule, and the return description listed the first 100 items without an expansion condition (lines 228–229, 233). On December 29, 2026, the reference specifies seconds since the Unix epoch and interpretation in each taxing jurisdiction’s time zone. Send Unix seconds and expand `line_items` to include the first 100 input items (lines 228–229, 233). Both captures allow up to 31 days in either direction and warn that future rules and rates are not guaranteed because Stripe has no fixed deployment lead time (both line 229). Both already showed expansion in the examples (lines 30, 138). The documentation changes do not establish a runtime rollout."
+      ]
+    },
+    "review": {
+      "job_id": "S0777",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The supplied concept passages contain no stale instruction for this operation. The source, both standalone answers and reciprocal caption are grounded in the paired captures. December 29 lines 228–229 and 233 explicitly document Unix seconds, jurisdictional time zones and the expansion condition absent from the November 7 descriptions. The 31-day bounds, future-rate warning and example expansions remain unchanged. The request requirements, increased account limit, success and error outcomes, and test-mode example scope are accurate. All three quotes match their current locators. The comparison makes no rollout inference. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0777-route"
+      ]
+    },
+    "review_sha256": "57358422b437ecfcdc78be7d4b179affefc081d52c12f5965900366eb0ae0bf9",
+    "worker_sha256": "20596dd207c524511b6586b9d02515a4d051a6f01c797589d164ba83e9f354eb",
+    "baseline": "ea4c98a42f96da5a183d4cbc58341a458229a07b471d4a887344c40bb56d5cdc"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "job_id": "api-invoice-line-item-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-line-item/update",
+  "raw_path": "raw/stripe-api-invoice-line-item-update-2026-11-07.md",
+  "raw_sha256": "96c5a36e62a93e084c9092196422e7802f534a00e47baa5cc27a900357e073ba",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    },
+    {
+      "start": 67,
+      "end": 115
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updating an invoice’s line item is only possible before the invoice is finalized.",
+      "location": "raw/stripe-api-invoice-line-item-update-2026-11-07.md:7"
+    },
+    {
+      "text": "updates on this endpoint will propagate to the invoice item as well.",
+      "location": "raw/stripe-api-invoice-line-item-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Cannot be set to true for prorations.",
+      "location": "raw/stripe-api-invoice-line-item-update-2026-11-07.md:84"
+    },
+    {
+      "text": "any existing metadata on the invoice line is merged with the incoming data.",
+      "location": "raw/stripe-api-invoice-line-item-update-2026-11-07.md:90"
+    },
+    {
+      "text": "You cannot set tax amounts if any line item has",
+      "location": "raw/stripe-api-invoice-line-item-update-2026-11-07.md:108"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "660, 683, 697",
+      "finding": "Routes to Subscription Invoices source/concept and Billing tax guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "23-29, 56-64, 109-116",
+      "finding": "Guide covers ordinary draft boundaries, separate finalized-invoice editing preview and inherited metadata. It does not specify this endpoint’s write semantics."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "46-58, 95-104",
+      "finding": "Draft and metadata sections provide precise retrieval routes. Current direct-write metadata wording needs line-type scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-taxes-collect.md",
+      "scope": "24-28",
+      "finding": "Manual-rate guide covers subscription item rate examples and draft timing, with no endpoint-specific tax_amounts incompatibility rule."
+    }
+  ],
+  "findings": [
+    "The Update Invoice Line Item REST operation can target an existing invoice line only before finalization. Line-only tax_amounts are updated through this endpoint; changes to shared fields such as amount propagate to the backing Invoice Item.",
+    "The metadata request directly sets the subscription-line value, whereas invoiceitem line metadata is merged with existing metadata. Item discounts apply before invoice discounts, and prorations cannot be made discountable.",
+    "Manual tax amounts are capped at 20 and cannot be set when any line has tax_rates or the invoice has default_tax_rates or automatic tax. Explicit line tax_rates override the invoice default for that line. Optional quantity_decimal is a nonnegative string with at most 12 decimal places while integer quantity is scheduled for future deprecation."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The pre-finalization endpoint constraint, shared-field propagation, metadata merge distinction, and invoice-wide tax incompatibility are material and currently absent from the general draft invoice route.",
+  "proposed_routing": "Add a dated invoice line-item Update API note linked from Working with the draft window and Metadata propagation in Stripe Subscription Invoices, with the Billing Tax source as related context. Keep the separately qualified finalized-invoice preview route distinct.",
+  "uncertainties": [
+    "The fixture creates a Customer and Invoice, then sends no update fields against an illustrated line ID. It does not demonstrate that a field actually changed. The generic failure prose does not identify a specific status/error code or establish that the separate later editing preview alters this endpoint."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoice-line-item/update documents the pre-finalization-only line update at raw line 7, with line-only tax_amounts and propagation of a shared amount update to the Invoice Item. The versioned POST fixture at raw lines 9-24 creates a Customer and invoice but sends no update fields; required Invoice and line IDs and negative minor-unit amount for a credit appear in raw lines 69-78. Raw lines 83-90 distinguish discountability, discount layering and clearing, and metadata replacement for subscription lines versus merging for invoiceitem lines. The planned integer quantity deprecation and 12-place decimal field are at raw lines 101-105. Raw lines 107-115 give the 20 tax amount cap, incompatibility with any line's tax_rates, invoice defaults or automatic tax, the override and clearing syntax, and generic error behavior. The fixture does not verify a mutation, and the capture does not establish any preview exception or a specific failure code.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoice-line-item/update. Raw line 7 and raw lines 83-90 and 107-111 document durable endpoint behavior, while nested-field documentation links and the general error link provide navigation. Stripe Subscription Invoices has draft and metadata routes but covers generic editing and inherited metadata. Attach a compact dated Update source there with the line-type metadata scope, Invoice Item propagation, and invoice-wide tax exclusions. Keep the pre-finalization contract separate from the Subscription Invoices guide's finalized-editing preview; the primary example and generic error do not establish preview access or runtime outcomes."
+  }
+}

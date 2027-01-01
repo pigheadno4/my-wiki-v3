@@ -1,0 +1,76 @@
+{
+  "job_id": "data-data-pipeline-real-time-sync-to-postgres-configure",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres/configure",
+  "raw_path": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md",
+  "raw_sha256": "302d64c8c05f11b6d4240f392f9ff97d99d7cbcae68e55a50287b69f24d8a7f2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 161
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Use PostgreSQL 13 or later.",
+      "location": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md:24"
+    },
+    {
+      "text": "This workflow doesn’t support IAM database authentication.",
+      "location": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md:34"
+    },
+    {
+      "text": "Use a separate schema for each pipeline, and don’t use Stripe-managed schemas for any other purpose.",
+      "location": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md:52"
+    },
+    {
+      "text": "Lakebase OAuth tokens used as database passwords expire after one hour and aren’t supported",
+      "location": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md:107"
+    },
+    {
+      "text": "external writes can cause sync errors and data inconsistencies.",
+      "location": "raw/stripe-data-data-pipeline-real-time-sync-to-postgres-configure-2026-11-07.md:161"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Sources at line 16, api/reporting at 1335 and api/sigma at 1383; Stripe Financial Reporting at 4730",
+      "finding": "Nearby reporting and querying references lack PostgreSQL Data Pipeline destination setup."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-reporting.md",
+      "scope": "Related routes, lines 38–57",
+      "finding": "Existing reporting routes can cross-link warehouse sync, which is not a Report Run or a scheduled SQL job."
+    }
+  ],
+  "findings": [
+    "An owned/managed Postgres 13+ instance, dedicated native username/password and CONNECT/CREATE permissions apply to manual configuration. Supabase and Neon have a dashboard OAuth route and can choose existing or provision new projects (raw lines 9–48, 87–103).",
+    "Use a distinct schema per pipeline. All listed live-sync inbound IPs must be allowed if using the allowlist setup. Stripe uses SSL; verify hostname plus cert when supported. Ordinary connection URL uses `sslmode=require`, Advanced offers full verification/CA and schema. Lakebase uses native password instead of one-hour OAuth and always verify-full with public trust (raw lines 50–85, 105–151).",
+    "Once connected, Stripe creates/owns configured schema and selected-object tables, backfills and then syncs near real time. A connection-string setup defaults to `stripe`. Keep schema/tables read-only to external processes to avoid errors and data inconsistency (raw lines 153–161)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The closest indexed reporting APIs do not cover persistent database ownership, security, provider authentication, schema isolation or Stripe backfill/write boundary.",
+  "proposed_routing": "Propose a dated November 2026 configure Postgres for Data Pipeline section in source-stripe-data-data-pipeline-real-time-sync-to-postgres-configure, indexed from wiki/stripe-index.md#Sources and cross-linked from wiki/concepts/stripe-financial-reporting.md#Related routes as a separate replication path.",
+  "uncertainties": [
+    "The version floor and network list reflect the dated capture. Storage estimate is described as approximate for all available tables. No pipeline grant, actual synchronization outcome, current network list or latency SLA is established (raw lines 22–30, 60–81, 153–161).",
+    "Keep Stripe-managed schemas dedicated and the distinction between encryption-only URL and identity verification in Advanced or Lakebase (raw lines 50–54, 131–147)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres/configure, Stripe’s November 7 guide describes Stripe Data Pipeline syncing to an owned or managed Postgres database. Supabase and Neon have Dashboard OAuth with an option to use or provision a project. For manual setup, use Postgres 13+, dedicated username/password, `CONNECT` and `CREATE` on the database, no IAM DB authentication and a separate schema for each pipeline. Storage guidance is approximate at one GB per 100,000 charges when syncing all available tables (raw lines 9-54, raw lines 87-103). The guide gives inbound IP allowlisting and says Stripe connects over SSL. Other providers use connection-string `sslmode=require` for encryption or Advanced certificate and server-name verification with a CA. Lakebase one-hour OAuth passwords are unsupported, so use a dedicated native role and long-lived password; Stripe connects with `verify-full` and a public certificate (raw lines 56-85, raw lines 105-151). After connectivity, Stripe creates the specified schema (default `stripe` with connection string), creates and manages enabled object tables, backfills, and syncs near real time. External writes or dropping managed tables can cause errors or inconsistent data; read-only queries are permitted (raw lines 153-161). The capture does not establish connection success, exact lag or recovery guarantees.",
+    "Q2": "For https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres/configure, select source_required. Propose a dated source-stripe-data-data-pipeline-real-time-sync-to-postgres-configure section at wiki/stripe-index.md#Sources with a cross-link from wiki/concepts/stripe-financial-reporting.md#Related routes. This is a persistent sync destination, distinct from the current reporting and query jobs. Factual material includes role, schema and credentials (raw lines 9-54), SSL and provider setup (raw lines 56-151), and Stripe ownership, backfill and write constraints (raw lines 153-161). Dashboard and setup links provide navigation, while cURL-style configuration strings, permissions and IP list are dated task evidence. Preserve managed schema isolation, provider-specific OAuth versus password distinctions and verified identity versus connection encryption, storage sizing as an estimate, and no observed provisioning or synchronization."
+  }
+}

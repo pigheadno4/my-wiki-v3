@@ -2,14 +2,32 @@
 title: "Stripe: Zip Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/zip"
 raw_files:
+  - "stripe-payments-zip-2026-12-29.md"
   - "stripe-payments-zip-2026-11-07.md"
   - "stripe-zip-2025.md"
 tags: [stripe, bnpl, zip, buy-now-pay-later, consumer, australia, us, installments, connect]
 ---
+
+## December 29, 2026 · Zip payments
+
+Offer Zip for single-use domestic purchases in Australia or the US in AUD or USD. Customers authorize a plan on Zip, and your integration displays the success or failure Stripe reports immediately after the redirect back.
+
+Check the business country's merchant category codes before enabling Zip. Prohibited categories cannot use it, and restricted categories require additional information at account creation. Activation is immediate subject to review. Stripe recommends Checkout Sessions and excludes subscription and setup modes, manual capture and off-session payments. You must use and display Zip’s branding according to the applicable country's guidance (December 29, 2026 lines 259–264).
+
+> [!warning] Contradiction
+> The Australian Zip Pay description starts at AUD 0.50, while the amount range starts at AUD 1. Both give AUD 1,000 as the maximum. The guide leaves the minimum unresolved.
+
+November 7, 2026 described instant provisional access and explicitly listed merchant and Connect platform or marketplace accounts (lines 11–21). December 29, 2026 describes immediate activation subject to review and omits the account-type row (lines 11–20). Connect remains listed as supported. December adds a private preview label to off-session payments but still marks them unsupported and explicitly lists subscriptions under unsupported Billing features. Country-specific branding remains mandatory (November lines 241–263, December lines 240–264).
+
+Evidence — [[raw/stripe-payments-zip-2026-12-29|Zip payments, December 29]] · December 29, 2026 lines 9–27, 33–109, 123–153, 155–179, 230–257, 259–264 and 266–292
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -56,6 +74,8 @@ The May guide called for delivery within 60 days and retaining transaction recor
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-zip-2026-12-29|December 29, 2026 · Zip payments]]
 
 - [[raw/stripe-payments-zip-2026-11-07|November 7, 2026 Zip payments]] — Full method guide
 - [[raw/stripe-zip-2025|May 6, 2026 Zip payments]] — Earlier full guide, including the original video URL

@@ -1,0 +1,108 @@
+{
+  "1/grounding.json": [
+    {
+      "text": "Authorized payments don’t consider whether the payments were ultimately captured.",
+      "locator": "L19"
+    },
+    {
+      "text": "To calculate the rate, we divide the number of charges authorized by the card network by the number of unique payment attempts submitted through Stripe.",
+      "locator": "L56"
+    },
+    {
+      "text": "You can’t specify an authorization rate if you set the processor filter to a non-Stripe processor.",
+      "locator": "L79"
+    },
+    {
+      "text": "The deduplicated rate groups the retried payment attempts together and calculates the acceptance rate based on the final outcome.",
+      "locator": "L111"
+    },
+    {
+      "text": "Some payments are blocked after the card issuer has authorized the payment because of a configured rule in Radar.",
+      "locator": "L269"
+    }
+  ],
+  "1/receipt.json": {
+    "job_id": "payments-analytics-acceptance",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Acceptance analytics\"\ntype: source\ndate_ingested: 2026-12-20\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/analytics/acceptance\"\nraw_files:\n  - \"stripe-payments-analytics-acceptance-2026-11-07.md\"\ntags: [stripe, payments-analytics]\n---\n\n## Overview\n\nThe November 7, 2026 Dashboard guide explains how to measure acceptance for cards and local payment methods. Payment success covers valid attempts submitted through Stripe, including failed 3DS authentication and blocks. Network authorization measures attempts reaching the card network. Authorization does not establish capture. The guide explains how retries affect both rates and how to investigate failures, declines and blocks.\n\n## Key takeaways and detail locators\n\n- **Payment success rate** — Divide charges authorized by the card network by unique payment attempts submitted through Stripe. Exclude invalid API calls. Include failed 3DS authentication, blocked payments, issuer declines and authorized payments.\n- **Authorization rate** — Divide payments authorized by the issuer by unique attempts submitted to the card network for authorization. The stated denominator excludes invalid API calls, failed 3DS authentication and blocked payments. This rate is unavailable when the processor filter is set to a non-Stripe processor.\n\n> [!WARNING]\n> **Authorization rate** describes blocks as occurring before the authorization request reaches the issuer. **Before the payment is sent to the payment provider** also describes Stripe obtaining initial authorization without charging the card. **Blocked payments report** explicitly identifies post-authorization Radar blocks. The guide does not reconcile how those blocks enter the network authorization calculation.\n\n- **Available data** — Card issuer authorization reserves funds. The authorized payment figures do not depend on whether the merchant ultimately captures the transaction.\n- **Raw rate** and **Deduplicated rate** — Raw rates count retries individually. Deduplication uses the final outcome for attempts on the same Invoice. For a customer-configured Account or Customer, Stripe groups attempts for the same customer and amount close together in time. Otherwise it uses the same card number and amount close together in time. The guide gives no exact time window. Outstanding retries can temporarily lower either deduplicated rate for the past month. For Stripe Billing dunning, Stripe highlights the affected period using the business’s Billing settings.\n- **Configure your data set**, **Specify the account type** and **Specify the currency** — Filters apply across the page. Stripe describes daily processing from 12:00 pm to 11:59 pm UTC and displays times in UTC. Organizations can select an account and change the display currency from its USD default. The currency filter selects payments made in that currency. Without that filter, the guide says payments appear in the default settlement currency.\n- **Specify Connect** and **Specify the processor** — Platforms can include or exclude aggregated direct charges across connected accounts. Standard account data requires Platform controls. Depending on configuration, the processor filter can include multiple processors.\n- **Transaction detail page** and **Key metrics report** — Expand a report to inspect underlying transactions or download all payments matching the filters. Access to chart query templates through Explore requires an active Sigma subscription. The key metrics report shows the selected rate, authorized payment count and authorized volume. Its default comparison uses the immediately preceding period of equal length.\n- **Payments breakdown report**, **Local payment method (LPM) payments** and **Card payments** — Compare rates, counts, shares and volume. Local payment method pivots include method, buyer country and currency. Card country identifies the issuer’s country. The interaction type normally reflects what Stripe sent to the network, which can differ from the API input after optimization. For blocked attempts or attempts that never reach the network, it reflects the original intended value. Retry status identifies retried transactions separately from final-outcome deduplication.\n- **Failed payments report**, **Issuer declines** and **Payment method provider declined** — Distinguish incomplete or failed authentication from issuer and local provider declines. Issuers often give generic responses, while local provider reasons and codes vary by method. For insufficient funds, the guide advises obtaining customer approval before retrying later. For a lost or stolen card, retries won’t succeed. Do not disclose the specific reason to the customer. Direct them to their issuer.\n- **Blocked payments report** — The report separates configured Radar rules, post-authorization rules requiring issuer responses, default high-risk blocks, Adaptive Acceptance blocks for IC+ pricing users and other Stripe rules. Adaptive Acceptance can block certain attempts to help avoid network costs and penalties.\n- **Acceptance analytics** — Estimated optimization effects are not guaranteed outcomes. Stripe says the calculation methodology can change without prior notice.\n\n## Related\n\n- [[stripe]]\n- [[stripe-payments-analytics]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-analytics-acceptance-2026-11-07|payments/analytics/acceptance · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Authorized payments don’t consider whether the payments were ultimately captured.",
+        "location": "Available data"
+      },
+      {
+        "text": "To calculate the rate, we divide the number of charges authorized by the card network by the number of unique payment attempts submitted through Stripe.",
+        "location": "Payment success rate"
+      },
+      {
+        "text": "You can’t specify an authorization rate if you set the processor filter to a non-Stripe processor.",
+        "location": "Authorization rate"
+      },
+      {
+        "text": "The deduplicated rate groups the retried payment attempts together and calculates the acceptance rate based on the final outcome.",
+        "location": "Deduplicated rate"
+      },
+      {
+        "text": "Some payments are blocked after the card issuer has authorized the payment because of a configured rule in Radar.",
+        "location": "Blocked payments report"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "payments-analytics-acceptance",
+          "target_path": "wiki/concepts/stripe-payments-analytics.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "Sources",
+          "proposed_markdown": "- [[source-stripe-payments-analytics-acceptance]] — November 7, 2026 Dashboard guide to card and local payment method acceptance rates, retry grouping and failure reports, including Radar blocks that can occur after authorization.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": [
+            "The guide’s authorization-rate definition treats blocks as pre-network failures, but its failure and Radar reports also describe blocks after issuer authorization. Do not assume all blocks precede authorization or infer how post-authorization blocks affect the denominator."
+          ]
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-analytics-acceptance-2026-11-07.md",
+    "raw_sha256": "17c96821cfb6d64554b9c473b4ebc87151ce697763bb3320237f95b6fa7844bd",
+    "status": "candidate_ready"
+  },
+  "1/reviewer/call.json": {
+    "kind": "source-review",
+    "model": "gpt-6.3-astra",
+    "job": "payments-analytics-acceptance",
+    "effort": "medium",
+    "prompt_sha256": "e8a2d72eede7d24131b7c458e5856c068a0446678281dedacc997999c8c1134e",
+    "start": 1797773939.912266,
+    "end": 1797773963.9630961,
+    "elapsed": 24.050830125808716,
+    "usage": {
+      "input_tokens": 25524,
+      "cached_input_tokens": 16640,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 143,
+      "reasoning_output_tokens": 0
+    },
+    "session_sha256": "c60a9624d26c99b241add9fcbed90d272703f704dbc6b66ea6e80914cc8e5796"
+  },
+  "1/reviewer/answer.json": {
+    "job_id": "payments-analytics-acceptance",
+    "attempt": 1,
+    "verdict": "approved",
+    "reason": "The candidate accurately summarizes the pinned guide, preserves the rate definitions, exclusions, retry grouping, eligibility conditions and capture distinction, and explicitly flags the unresolved treatment of post-authorization blocks. All five quotes match their stated sections. The new dated source and reciprocal link fit the supplied payments analytics route without displacing historical material.",
+    "required_changes": [],
+    "review_scope": "full",
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "payments-analytics-acceptance"
+    ]
+  }
+}

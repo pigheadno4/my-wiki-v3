@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4270",
+    "stage": "source",
+    "raw_sha256": "aa3e9ba10763a298d1b79ad1b6185008c404000427baf8f4813c6dda4150b6d8",
+    "result_sha256": "1aa7bc94a43c34e0f9e2b970ae3fa89c3c2df5ebecb7eb7459991307a8b00a61",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4270",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-sessions.md",
+    "canonical_url": "https://docs.stripe.com/radar/radar-session",
+    "raw_path": "raw/stripe-radar-radar-session-2026-12-29.md",
+    "raw_sha256": "aa3e9ba10763a298d1b79ad1b6185008c404000427baf8f4813c6dda4150b6d8",
+    "concept": "stripe-radar",
+    "source_baseline": "5a9be108dc297d78f1cd1e252d08cdefa39d117bd3878b9d840ded2ada822cae",
+    "concept_baseline": "e1fe73718babd385e529774b138ed9b6250fca6f142a873742242ea4c12e5c20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4270",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Radar Sessions (Provide Additional Fraud Data)\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/radar-session\"\nraw_files:\n  - \"stripe-radar-radar-session-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-radar-options-referrer-2026-11-07.md\"\n  - \"stripe-radar-radar-session-2026-11-07.md\"\n  - \"stripe-radar-sessions-2026.md\"\ntags: [stripe, radar, radar-sessions, fraud, device-fingerprint, tokenization, direct-api]\n---\n\n## December 29, 2026 · Collect additional fraud data with Radar.js\n\nUse standalone Radar.js to collect browser and device signals for payments that bypass Stripe tokenization. Verify a session attached through a PaymentIntent on its `latest_charge`, correcting the earlier guidance to inspect the PaymentIntent itself.\n\n- For in-house or third-party card tokenization or server-submitted raw card numbers, create a Radar Session late in checkout or when saving card details. Skip sessions for payments using a preferred Stripe integration. Signup and login follow the customer account evaluation guide.\n- Load Radar.js once per page and initialize it with your publishable key. It renders no payment UI. Pages already using Stripe.js for Elements or embedded Checkout can reuse Stripe.js instead. Load only one library. Native apps use iOS SDK v21.6.0 or later or Android SDK v16.9.0 or later. Send the returned session ID to your server.\n- For on-session payments, Stripe recommends attaching `radar_options.session` at PaymentMethod creation and PaymentIntent creation or confirmation. Creating a PaymentIntent with a session requires a charge attempt and `confirm=true`. For off-session payments, attach at PaymentMethod creation. Verify `radar_options.session` on the retrieved PaymentMethod or the Charge created by the PaymentIntent.\n\nOn 2026-11-07, the guide used Stripe.js for web collection and directed readers to check `radar_options` on the PaymentIntent or PaymentMethod (lines 22–48, 113–123). On 2026-12-29, it leads with standalone Radar.js, retains Stripe.js as an alternative for pages with payment UI and explicitly directs readers to the PaymentIntent’s `latest_charge` because the PaymentIntent does not return that field (lines 17–46, 143–157, 167–187). Mobile SDK minimums, attachment choices and PaymentMethod verification remain unchanged (2026-11-07 lines 24, 54–100, 115–121 and 2026-12-29 lines 50, 84–130, 145–151).\n\nEvidence — [[raw/stripe-radar-radar-session-2026-12-29|Collect additional fraud data with Radar.js, December 29]] · 2026-12-29 lines 9–50 for integration choice, 52–78 for client handoff, 84–130 for attachment, 143–153 for verification and 155–187 for Stripe.js reuse.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nA Radar Session captures a snapshot of browser and device details such as IP address, browser and screen information for Radar's fraud scoring. Use it when those signals are missing from a flow that tokenizes cards in-house or through a third party, or sends raw card numbers from the merchant server.\n\n## When to Use\n\nPreferred Stripe integrations such as Payment Links, Checkout, Elements and Stripe mobile SDK tokenization flows already send sufficient data and do not need an extra Radar Session. For the supplemental session flow, use Stripe.js on the web or the supported mobile SDK, iOS 21.6.0 or later or Android 16.9.0 or later.\n\n## Integration Flow\n\n1. Create the Radar Session on the client late in checkout or when saving card details. Use `stripe.createRadarSession()` on the web. The client example says a session error should typically let checkout continue.\n2. Send the Radar Session ID to the merchant server, which attaches it using `radar_options.session`.\n\n- [[raw/stripe-js-payment-intents-create-radar-session-2026-11-07]] — November 2026 raw reference — Create a Radar session.\n\n## Attachment Strategy by Scenario\n\n| Scenario | Where to attach the Radar Session |\n| --- | --- |\n| On-session | Stripe recommends attaching at PaymentMethod creation and when creating or confirming the PaymentIntent. This lets Radar compare save-time and payment-time signals. |\n| Off-session | Attach when creating the PaymentMethod. Charges using that PaymentMethod use the associated client data. |\n\nWhen creating a PaymentIntent with the session, the request must attempt a charge by setting `confirm=true`. For an existing PaymentIntent, pass the session to the separate Confirm endpoint. The Confirm example passes the session without the Create flag.\n\n### July 2026 Dahlia Radar referrer input\n\nThe July 29, 2026 changelog adds optional `radar_options.referrer` on PaymentIntent Create and Confirm. It carries the current Checkout Session’s referrer URL for risk evaluation by Radar and Supportability. A referrer already available from a Radar Session or another source takes precedence. The field is request-only and appears in neither the PaymentIntent response nor webhook events. Direct REST uses `Stripe-Version: 2026-07-29.dahlia`. See [[source-stripe-api-payment-intents-confirm#Request scope|PaymentIntent Confirm request scope]] for the separate Confirm reference. (Changelog raw lines 9–21 and 69–74.)\n\nStripe recommends Radar Sessions to collect complete browser and device information. The fallback referrer is useful when a session is unavailable or has no referrer and can replace referrer submission through the deprecated Risk Metadata API. The note gives no URL validation, retention rules, precedence among existing sources or measured risk outcome. (Changelog raw lines 9–13.)\n\n## Dated PaymentIntent Create Examples\n\nThe 2026-05-10 Node example selects card with `payment_method_types: [\"card\"]`. The 2026-11-07 cURL example uses `allowed_payment_method_types[]=card` and gives no explicit API version. The November Create reference documents `allowed_payment_method_types` as an optional request field and describes `payment_method_types` as the computed response list. See [[source-stripe-payment-intents]] for separate versioned changelog evidence about rejection of the old writable input.\n\n## Verification\n\nCheck `radar_options.session` in the PaymentIntent or PaymentMethod response, or retrieve the object with a GET. This documents whether the session attached.\n\n## Related Pages\n\n- [[stripe-radar]] — Radar concept and Radar Sessions\n- [[source-stripe-radar-optimize-risk-factors]] — automatically collected and merchant-supplied risk factors\n- [[stripe]]\n\n## Raw Sources\n\n- [[raw/stripe-radar-radar-session-2026-12-29|December 29, 2026 · Collect additional fraud data with Radar.js]]\n\n- [[raw/stripe-changelog-dahlia-2026-07-29-radar-options-referrer-2026-11-07|July 29, 2026 Dahlia Radar referrer input changelog]]\n- [[raw/stripe-radar-radar-session-2026-11-07|2026-11-07 Radar Sessions integration guide and cURL examples]]\n- [[stripe-radar-sessions-2026]] — 2026-05-10 Radar Sessions integration guide with historical Node examples\n",
+    "quotes": [
+      {
+        "text": "You can load Radar.js without Stripe.js.",
+        "location": "L17"
+      },
+      {
+        "text": "The Payment Intent object doesn’t return `radar_options`.",
+        "location": "L145"
+      },
+      {
+        "text": "Load only one of Radar.js or Stripe.js on each page.",
+        "location": "L157"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4270-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-sessions#December 29, 2026 · Collect additional fraud data with Radar.js|Collect additional fraud data with Radar.js]] — Stripe Radar Sessions payment guide covering Radar.js, Stripe.js reuse, on-session and off-session attachment, and Charge or PaymentMethod verification.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-radar-session-2026-12-29.md",
+    "raw_sha256": "aa3e9ba10763a298d1b79ad1b6185008c404000427baf8f4813c6dda4150b6d8",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4270",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and standalone answers. December introduces standalone Radar.js guidance and corrects PaymentIntent verification by directing readers to the Charge identified by `latest_charge`. The chapter preserves the preferred-integration exception, library restrictions, mobile SDK minimums, attachment conditions and PaymentMethod verification. All three quotes match their stated lines. The reciprocal route accurately identifies the guide and its scope. Local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4270-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:06:56+00:00",
+    "job": "S4270",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8cd40c746ca836052de94d3480a78d15e5ace306ee82ab54de7ee9e7acb25db0",
+    "deadline": 165,
+    "bytes": 53187,
+    "thread_sha256": "6ff4ac32730126158df67afa7aac2377eee86fbaab7b79a8be8f32ba604d870f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20800,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:07:09+00:00",
+    "elapsed": 12.71865970804356,
+    "answer": "c0345db7d26760a88b99218c773d10a0f7a21e4dfdb209e0e72358b7a8321dab"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:06:56+00:00",
+    "job": "S4270",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8cd40c746ca836052de94d3480a78d15e5ace306ee82ab54de7ee9e7acb25db0",
+    "deadline": 165,
+    "bytes": 53187,
+    "thread_sha256": "6ff4ac32730126158df67afa7aac2377eee86fbaab7b79a8be8f32ba604d870f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20800,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:07:09+00:00",
+    "elapsed": 12.71865970804356,
+    "answer": "c0345db7d26760a88b99218c773d10a0f7a21e4dfdb209e0e72358b7a8321dab"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 17,
+        "text": "You can load Radar.js without Stripe.js."
+      },
+      {
+        "line": 145,
+        "text": "The Payment Intent object doesn’t return `radar_options`."
+      },
+      {
+        "line": 157,
+        "text": "Load only one of Radar.js or Stripe.js on each page."
+      }
+    ],
+    "summary": "Use standalone Radar.js to collect browser and device signals for payments that bypass Stripe tokenization. Verify a session attached through a PaymentIntent on its `latest_charge`, correcting the earlier guidance to inspect the PaymentIntent itself.",
+    "details": "- For in-house or third-party card tokenization or server-submitted raw card numbers, create a Radar Session late in checkout or when saving card details. Skip sessions for payments using a preferred Stripe integration. Signup and login follow the customer account evaluation guide.\n- Load Radar.js once per page and initialize it with your publishable key. It renders no payment UI. Pages already using Stripe.js for Elements or embedded Checkout can reuse Stripe.js instead. Load only one library. Native apps use iOS SDK v21.6.0 or later or Android SDK v16.9.0 or later. Send the returned session ID to your server.\n- For on-session payments, Stripe recommends attaching `radar_options.session` at PaymentMethod creation and PaymentIntent creation or confirmation. Creating a PaymentIntent with a session requires a charge attempt and `confirm=true`. For off-session payments, attach at PaymentMethod creation. Verify `radar_options.session` on the retrieved PaymentMethod or the Charge created by the PaymentIntent.",
+    "change": "On 2026-11-07, the guide used Stripe.js for web collection and directed readers to check `radar_options` on the PaymentIntent or PaymentMethod (lines 22–48, 113–123). On 2026-12-29, it leads with standalone Radar.js, retains Stripe.js as an alternative for pages with payment UI and explicitly directs readers to the PaymentIntent’s `latest_charge` because the PaymentIntent does not return that field (lines 17–46, 143–157, 167–187). Mobile SDK minimums, attachment choices and PaymentMethod verification remain unchanged (2026-11-07 lines 24, 54–100, 115–121 and 2026-12-29 lines 50, 84–130, 145–151).",
+    "locator": "2026-12-29 lines 9–50 for integration choice, 52–78 for client handoff, 84–130 for attachment, 143–153 for verification and 155–187 for Stripe.js reuse.",
+    "caption": "Stripe Radar Sessions payment guide covering Radar.js, Stripe.js reuse, on-session and off-session attachment, and Charge or PaymentMethod verification.",
+    "definition": "",
+    "answers": [
+      "Collect missing browser and device signals for Radar when you tokenize cards yourself or through a third party, or send raw card numbers from your server. Skip sessions for payments using a preferred Stripe integration. For web payments, load Radar.js once with your publishable key or reuse Stripe.js on pages with payment UI. Never load both on one page. Native apps use iOS SDK v21.6.0 or later or Android SDK v16.9.0 or later (2026-12-29 lines 9–50, 155–167). Create the session late in checkout or when saving card details and send its ID to your server. The example generally advises continuing checkout on session errors (lines 52–78). For on-session payments, Stripe recommends attaching at PaymentMethod creation and PaymentIntent creation or confirmation. Creating a PaymentIntent with a session requires `confirm=true` and a charge attempt. For off-session payments, attach at PaymentMethod creation. Verify `radar_options.session` on the retrieved PaymentMethod or the PaymentIntent’s `latest_charge` (lines 84–130, 143–153).",
+      "On 2026-11-07, Stripe showed `stripe.createRadarSession()` for the web and said readers could verify attachment on the PaymentIntent or PaymentMethod (lines 22–48, 113–123). On 2026-12-29, Stripe recommends standalone `radar.createRadarSession()` for web collection without payment UI, allows Stripe.js reuse on pages with payment UI and says to load only one library per page. It explicitly tells clients to extract the session ID and send it to their server (lines 17–46, 58–78, 155–187). The December guide corrects the earlier PaymentIntent verification instruction. Retrieve the Charge identified by `latest_charge` because the PaymentIntent does not return `radar_options` (lines 143–153). Both captures retain direct PaymentMethod verification, iOS SDK v21.6.0 and Android SDK v16.9.0 minimums, recommended dual attachment for on-session payments, `confirm=true` for PaymentIntent creation with a session and PaymentMethod creation attachment for off-session payments (2026-11-07 lines 24, 54–100, 115–121 and 2026-12-29 lines 50, 84–130, 145–151)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:06:21+00:00",
+    "job": "S4270",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1ed9fbdfc23d4b970bc25bb6338bf87401985d0259c60e7dffa886c8a1bf69df",
+    "deadline": 165,
+    "bytes": 45472,
+    "thread_sha256": "ca872f2561d685b281b82d746ac4b8dce38a42a1767da3037aa7e678fece52eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18858,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1059,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:06:56+00:00",
+    "elapsed": 34.413979791803285,
+    "answer": "baa7bd67cd6e6b337d2ebff41824a2dab80208cc32362f485e00e099a1d6027b"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:06:21+00:00",
+    "job": "S4270",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1ed9fbdfc23d4b970bc25bb6338bf87401985d0259c60e7dffa886c8a1bf69df",
+    "deadline": 165,
+    "bytes": 45472,
+    "thread_sha256": "ca872f2561d685b281b82d746ac4b8dce38a42a1767da3037aa7e678fece52eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18858,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1059,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:06:56+00:00",
+    "elapsed": 34.413979791803285,
+    "answer": "baa7bd67cd6e6b337d2ebff41824a2dab80208cc32362f485e00e099a1d6027b"
+  },
+  "source/approved.json": {
+    "job": "S4270",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4270",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Radar Sessions (Provide Additional Fraud Data)\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/radar-session\"\nraw_files:\n  - \"stripe-radar-radar-session-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-radar-options-referrer-2026-11-07.md\"\n  - \"stripe-radar-radar-session-2026-11-07.md\"\n  - \"stripe-radar-sessions-2026.md\"\ntags: [stripe, radar, radar-sessions, fraud, device-fingerprint, tokenization, direct-api]\n---\n\n## December 29, 2026 · Collect additional fraud data with Radar.js\n\nUse standalone Radar.js to collect browser and device signals for payments that bypass Stripe tokenization. Verify a session attached through a PaymentIntent on its `latest_charge`, correcting the earlier guidance to inspect the PaymentIntent itself.\n\n- For in-house or third-party card tokenization or server-submitted raw card numbers, create a Radar Session late in checkout or when saving card details. Skip sessions for payments using a preferred Stripe integration. Signup and login follow the customer account evaluation guide.\n- Load Radar.js once per page and initialize it with your publishable key. It renders no payment UI. Pages already using Stripe.js for Elements or embedded Checkout can reuse Stripe.js instead. Load only one library. Native apps use iOS SDK v21.6.0 or later or Android SDK v16.9.0 or later. Send the returned session ID to your server.\n- For on-session payments, Stripe recommends attaching `radar_options.session` at PaymentMethod creation and PaymentIntent creation or confirmation. Creating a PaymentIntent with a session requires a charge attempt and `confirm=true`. For off-session payments, attach at PaymentMethod creation. Verify `radar_options.session` on the retrieved PaymentMethod or the Charge created by the PaymentIntent.\n\nOn 2026-11-07, the guide used Stripe.js for web collection and directed readers to check `radar_options` on the PaymentIntent or PaymentMethod (lines 22–48, 113–123). On 2026-12-29, it leads with standalone Radar.js, retains Stripe.js as an alternative for pages with payment UI and explicitly directs readers to the PaymentIntent’s `latest_charge` because the PaymentIntent does not return that field (lines 17–46, 143–157, 167–187). Mobile SDK minimums, attachment choices and PaymentMethod verification remain unchanged (2026-11-07 lines 24, 54–100, 115–121 and 2026-12-29 lines 50, 84–130, 145–151).\n\nEvidence — [[raw/stripe-radar-radar-session-2026-12-29|Collect additional fraud data with Radar.js, December 29]] · 2026-12-29 lines 9–50 for integration choice, 52–78 for client handoff, 84–130 for attachment, 143–153 for verification and 155–187 for Stripe.js reuse.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nA Radar Session captures a snapshot of browser and device details such as IP address, browser and screen information for Radar's fraud scoring. Use it when those signals are missing from a flow that tokenizes cards in-house or through a third party, or sends raw card numbers from the merchant server.\n\n## When to Use\n\nPreferred Stripe integrations such as Payment Links, Checkout, Elements and Stripe mobile SDK tokenization flows already send sufficient data and do not need an extra Radar Session. For the supplemental session flow, use Stripe.js on the web or the supported mobile SDK, iOS 21.6.0 or later or Android 16.9.0 or later.\n\n## Integration Flow\n\n1. Create the Radar Session on the client late in checkout or when saving card details. Use `stripe.createRadarSession()` on the web. The client example says a session error should typically let checkout continue.\n2. Send the Radar Session ID to the merchant server, which attaches it using `radar_options.session`.\n\n- [[raw/stripe-js-payment-intents-create-radar-session-2026-11-07]] — November 2026 raw reference — Create a Radar session.\n\n## Attachment Strategy by Scenario\n\n| Scenario | Where to attach the Radar Session |\n| --- | --- |\n| On-session | Stripe recommends attaching at PaymentMethod creation and when creating or confirming the PaymentIntent. This lets Radar compare save-time and payment-time signals. |\n| Off-session | Attach when creating the PaymentMethod. Charges using that PaymentMethod use the associated client data. |\n\nWhen creating a PaymentIntent with the session, the request must attempt a charge by setting `confirm=true`. For an existing PaymentIntent, pass the session to the separate Confirm endpoint. The Confirm example passes the session without the Create flag.\n\n### July 2026 Dahlia Radar referrer input\n\nThe July 29, 2026 changelog adds optional `radar_options.referrer` on PaymentIntent Create and Confirm. It carries the current Checkout Session’s referrer URL for risk evaluation by Radar and Supportability. A referrer already available from a Radar Session or another source takes precedence. The field is request-only and appears in neither the PaymentIntent response nor webhook events. Direct REST uses `Stripe-Version: 2026-07-29.dahlia`. See [[source-stripe-api-payment-intents-confirm#Request scope|PaymentIntent Confirm request scope]] for the separate Confirm reference. (Changelog raw lines 9–21 and 69–74.)\n\nStripe recommends Radar Sessions to collect complete browser and device information. The fallback referrer is useful when a session is unavailable or has no referrer and can replace referrer submission through the deprecated Risk Metadata API. The note gives no URL validation, retention rules, precedence among existing sources or measured risk outcome. (Changelog raw lines 9–13.)\n\n## Dated PaymentIntent Create Examples\n\nThe 2026-05-10 Node example selects card with `payment_method_types: [\"card\"]`. The 2026-11-07 cURL example uses `allowed_payment_method_types[]=card` and gives no explicit API version. The November Create reference documents `allowed_payment_method_types` as an optional request field and describes `payment_method_types` as the computed response list. See [[source-stripe-payment-intents]] for separate versioned changelog evidence about rejection of the old writable input.\n\n## Verification\n\nCheck `radar_options.session` in the PaymentIntent or PaymentMethod response, or retrieve the object with a GET. This documents whether the session attached.\n\n## Related Pages\n\n- [[stripe-radar]] — Radar concept and Radar Sessions\n- [[source-stripe-radar-optimize-risk-factors]] — automatically collected and merchant-supplied risk factors\n- [[stripe]]\n\n## Raw Sources\n\n- [[raw/stripe-radar-radar-session-2026-12-29|December 29, 2026 · Collect additional fraud data with Radar.js]]\n\n- [[raw/stripe-changelog-dahlia-2026-07-29-radar-options-referrer-2026-11-07|July 29, 2026 Dahlia Radar referrer input changelog]]\n- [[raw/stripe-radar-radar-session-2026-11-07|2026-11-07 Radar Sessions integration guide and cURL examples]]\n- [[stripe-radar-sessions-2026]] — 2026-05-10 Radar Sessions integration guide with historical Node examples\n",
+      "quotes": [
+        {
+          "text": "You can load Radar.js without Stripe.js.",
+          "location": "L17"
+        },
+        {
+          "text": "The Payment Intent object doesn’t return `radar_options`.",
+          "location": "L145"
+        },
+        {
+          "text": "Load only one of Radar.js or Stripe.js on each page.",
+          "location": "L157"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4270-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-sessions#December 29, 2026 · Collect additional fraud data with Radar.js|Collect additional fraud data with Radar.js]] — Stripe Radar Sessions payment guide covering Radar.js, Stripe.js reuse, on-session and off-session attachment, and Charge or PaymentMethod verification.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-radar-session-2026-12-29.md",
+      "raw_sha256": "aa3e9ba10763a298d1b79ad1b6185008c404000427baf8f4813c6dda4150b6d8",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 17,
+          "text": "You can load Radar.js without Stripe.js."
+        },
+        {
+          "line": 145,
+          "text": "The Payment Intent object doesn’t return `radar_options`."
+        },
+        {
+          "line": 157,
+          "text": "Load only one of Radar.js or Stripe.js on each page."
+        }
+      ],
+      "summary": "Use standalone Radar.js to collect browser and device signals for payments that bypass Stripe tokenization. Verify a session attached through a PaymentIntent on its `latest_charge`, correcting the earlier guidance to inspect the PaymentIntent itself.",
+      "details": "- For in-house or third-party card tokenization or server-submitted raw card numbers, create a Radar Session late in checkout or when saving card details. Skip sessions for payments using a preferred Stripe integration. Signup and login follow the customer account evaluation guide.\n- Load Radar.js once per page and initialize it with your publishable key. It renders no payment UI. Pages already using Stripe.js for Elements or embedded Checkout can reuse Stripe.js instead. Load only one library. Native apps use iOS SDK v21.6.0 or later or Android SDK v16.9.0 or later. Send the returned session ID to your server.\n- For on-session payments, Stripe recommends attaching `radar_options.session` at PaymentMethod creation and PaymentIntent creation or confirmation. Creating a PaymentIntent with a session requires a charge attempt and `confirm=true`. For off-session payments, attach at PaymentMethod creation. Verify `radar_options.session` on the retrieved PaymentMethod or the Charge created by the PaymentIntent.",
+      "change": "On 2026-11-07, the guide used Stripe.js for web collection and directed readers to check `radar_options` on the PaymentIntent or PaymentMethod (lines 22–48, 113–123). On 2026-12-29, it leads with standalone Radar.js, retains Stripe.js as an alternative for pages with payment UI and explicitly directs readers to the PaymentIntent’s `latest_charge` because the PaymentIntent does not return that field (lines 17–46, 143–157, 167–187). Mobile SDK minimums, attachment choices and PaymentMethod verification remain unchanged (2026-11-07 lines 24, 54–100, 115–121 and 2026-12-29 lines 50, 84–130, 145–151).",
+      "locator": "2026-12-29 lines 9–50 for integration choice, 52–78 for client handoff, 84–130 for attachment, 143–153 for verification and 155–187 for Stripe.js reuse.",
+      "caption": "Stripe Radar Sessions payment guide covering Radar.js, Stripe.js reuse, on-session and off-session attachment, and Charge or PaymentMethod verification.",
+      "definition": "",
+      "answers": [
+        "Collect missing browser and device signals for Radar when you tokenize cards yourself or through a third party, or send raw card numbers from your server. Skip sessions for payments using a preferred Stripe integration. For web payments, load Radar.js once with your publishable key or reuse Stripe.js on pages with payment UI. Never load both on one page. Native apps use iOS SDK v21.6.0 or later or Android SDK v16.9.0 or later (2026-12-29 lines 9–50, 155–167). Create the session late in checkout or when saving card details and send its ID to your server. The example generally advises continuing checkout on session errors (lines 52–78). For on-session payments, Stripe recommends attaching at PaymentMethod creation and PaymentIntent creation or confirmation. Creating a PaymentIntent with a session requires `confirm=true` and a charge attempt. For off-session payments, attach at PaymentMethod creation. Verify `radar_options.session` on the retrieved PaymentMethod or the PaymentIntent’s `latest_charge` (lines 84–130, 143–153).",
+        "On 2026-11-07, Stripe showed `stripe.createRadarSession()` for the web and said readers could verify attachment on the PaymentIntent or PaymentMethod (lines 22–48, 113–123). On 2026-12-29, Stripe recommends standalone `radar.createRadarSession()` for web collection without payment UI, allows Stripe.js reuse on pages with payment UI and says to load only one library per page. It explicitly tells clients to extract the session ID and send it to their server (lines 17–46, 58–78, 155–187). The December guide corrects the earlier PaymentIntent verification instruction. Retrieve the Charge identified by `latest_charge` because the PaymentIntent does not return `radar_options` (lines 143–153). Both captures retain direct PaymentMethod verification, iOS SDK v21.6.0 and Android SDK v16.9.0 minimums, recommended dual attachment for on-session payments, `confirm=true` for PaymentIntent creation with a session and PaymentMethod creation attachment for off-session payments (2026-11-07 lines 24, 54–100, 115–121 and 2026-12-29 lines 50, 84–130, 145–151)."
+      ]
+    },
+    "review": {
+      "job_id": "S4270",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and standalone answers. December introduces standalone Radar.js guidance and corrects PaymentIntent verification by directing readers to the Charge identified by `latest_charge`. The chapter preserves the preferred-integration exception, library restrictions, mobile SDK minimums, attachment conditions and PaymentMethod verification. All three quotes match their stated lines. The reciprocal route accurately identifies the guide and its scope. Local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4270-route"
+      ]
+    },
+    "review_sha256": "c0345db7d26760a88b99218c773d10a0f7a21e4dfdb209e0e72358b7a8321dab",
+    "worker_sha256": "baa7bd67cd6e6b337d2ebff41824a2dab80208cc32362f485e00e099a1d6027b",
+    "baseline": "5a9be108dc297d78f1cd1e252d08cdefa39d117bd3878b9d840ded2ada822cae"
+  }
+}

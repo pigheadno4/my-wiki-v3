@@ -2,14 +2,36 @@
 title: "Stripe Terminal: BBPOS WisePad 3"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/readers/bbpos-wisepad3"
 raw_files:
+  - "stripe-terminal-readers-bbpos-wisepad3-2026-12-29.md"
   - "stripe-terminal-readers-bbpos-wisepad3-2026-11-07.md"
   - "stripe-terminal-bbpos-wisepad3-2025.md"
 tags: [stripe, stripe-terminal, wisepad3, mobile-readers, firmware, bluetooth]
 ---
+
+## December 29, 2026 · BBPOS WisePad 3
+
+The 2026-12-29 Stripe Terminal reference lists firmware `4.01.09.00` for every BBPOS WisePad 3 country group. The changelog records its 2026-11-16 release for general bug fixes and code improvements.
+
+- Connect the handheld reader to the iOS, Android or React Native Terminal SDK over Bluetooth Low Energy. USB is limited to Android.
+- Check `deviceSoftwareVersion` on iOS or `softwareVersion` on Android. The version joins firmware, configuration name and key identifier with underscores. DE and CH each appear in two country rows without a selection rule. The CZ suffix is printed as `51001`.
+- Review and accept the Terminal Design File License Agreement before downloading the `.STP` accessory files. Downloading indicates agreement.
+
+> [!note] Unresolved availability and key identifier questions
+> The 2026-12-29 availability banner omits Mexico. The software, configuration and key tables list MX, but those entries do not establish reader availability there. The AUMYNZ and SG software rows end in `491001`, while the key table lists `490001` as the initial identifier for AUMYNZSG and associates `491001` with HK. The reference does not explain how the APAC software suffixes relate to the initial identifier.
+
+On 2026-11-07, all 19 country rows used `4.01.07.00`, while the newest changelog entry was `4.01.08.01` dated 2026-10-21 (lines 21–41, 51–54). On 2026-12-29, both the country rows and newest changelog entry show `4.01.09.00` (lines 21–41, 51–55). The 37-country banner, SDK and connection options, regional configuration names and key suffixes stayed the same (both captures, lines 8–19 and 23–41). Neither capture establishes installed firmware or rollout.
+
+Evidence — [[raw/stripe-terminal-readers-bbpos-wisepad3-2026-12-29|BBPOS WisePad 3, December 29]] · 2026-12-29 lines 8–19 cover markets, connectivity and SDK fields. Reader software releases lines 21–41 list regional versions. Firmware versions lines 45–55 cover PCI identifiers and recent releases. Configurations and Key identifiers span lines 93–148. Accessories for the reader lines 150–154 give the license condition.
+
+Related — [[stripe]] · [[stripe-terminal]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -85,6 +107,8 @@ The November configuration history adds initial entries for HK (`SZZZ_HK_v1`, 20
 For mechanical design files (.STP), Stripe requires reviewing and accepting the Terminal Design File License Agreement before downloading. The guide states that downloading indicates agreement to its terms.
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-readers-bbpos-wisepad3-2026-12-29|December 29, 2026 · BBPOS WisePad 3]]
 
 - [[raw/stripe-terminal-readers-bbpos-wisepad3-2026-11-07|2026-11-07 reader reference]]
 - [[raw/stripe-terminal-bbpos-wisepad3-2025|2026-05-01 reader reference]]

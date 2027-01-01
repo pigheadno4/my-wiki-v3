@@ -1,0 +1,51 @@
+--- raw/stripe-use-stripe-apps-netsuite-stripe-customers-netsuite-2026-11-07.md
++++ raw/stripe-use-stripe-apps-netsuite-stripe-customers-netsuite-2026-12-29.md
+@@ -4,7 +4,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -51,12 +51,8 @@
+ | Email | Email | If you don’t specify an email address in Stripe, the connector uses the Stripe customer ID. |
+ | Description | Company Name (or first and last name) | NetSuite requires a customer name. If you don’t specify a name in Stripe, the connector uses the customer’s email address. |
+ | Phone | Phone | The `Phone` field on the Stripe customer maps to the header-level `Phone` field on the NetSuite customer record. |
+-| Shipping Address | Default Shipping Address | If specified on the Stripe [customer](https://docs.stripe.com/api/customers.md), the NetSuite customer record uses this as the default shipping address. The connector uses the following fields: `Name`, `Phone`, `Address1`, `Address2`, `City`, `State`, `Zip`, and `Country`.
+-
+-The country field is optional. If you don’t specify a country in Stripe, the connector uses the default country in your NetSuite account. Use two character codes (ISO2) or full names that conform to the [ISO-3166 standard](https://en.wikipedia.org/wiki/ISO_3166-1). If the values don’t conform, the connector sets it to empty. |
+-| Billing Address | Default Billing Address | If specified on the Stripe customer’s [payment source](https://docs.stripe.com/api/payment_methods.md), the NetSuite customer record uses this as the default billing address. The connector uses the following fields: `Address1`, `City` or `Zip`, and `State`.
+-
+-The country field is optional. If you don’t specify a country in Stripe, the connector uses the default country in your NetSuite account. Use two character codes (ISO2) or full names that conform to the [ISO-3166 standard](https://en.wikipedia.org/wiki/ISO_3166-1). If the values don’t conform, the connector sets it to empty. |
++| Shipping Address | Default Shipping Address | If specified on the Stripe [customer](https://docs.stripe.com/api/customers.md), the NetSuite customer record uses this as the default shipping address. The connector uses the following fields: `Name`, `Phone`, `Address1`, `Address2`, `City`, `State`, `Zip`, and `Country`.  The country field is optional. If you don’t specify a country in Stripe, the connector uses the default country in your NetSuite account. Use two character codes (ISO2) or full names that conform to the [ISO-3166 standard](https://en.wikipedia.org/wiki/ISO_3166-1). If the values don’t conform, the connector sets it to empty. |
++| Billing Address | Default Billing Address | If specified on the Stripe customer’s [payment source](https://docs.stripe.com/api/payment_methods.md), the NetSuite customer record uses this as the default billing address. The connector uses the following fields: `Address1`, `City` or `Zip`, and `State`.  The country field is optional. If you don’t specify a country in Stripe, the connector uses the default country in your NetSuite account. Use two character codes (ISO2) or full names that conform to the [ISO-3166 standard](https://en.wikipedia.org/wiki/ISO_3166-1). If the values don’t conform, the connector sets it to empty. |
+ 
+ #### Create a customer in NetSuite
+ 
+@@ -66,22 +62,9 @@
+ 
+ | Method | Description |
+ | --- | --- |
+-| Use the `name` field on the Stripe customer | If you pass the full name in the `name` field, the connector uses the first space in the `name` to split the full name into a first name and a last name.
+-
+-For example, “Jane Sally Doe” syncs as “Jane” for the first name and “Sally Doe” for the last name. If you collect name prefixes, such as “Sir” in “Sir Richard Branson,” use metadata so that “Sir” isn’t used as the first name. |
++| Use the `name` field on the Stripe customer | If you pass the full name in the `name` field, the connector uses the first space in the `name` to split the full name into a first name and a last name.  For example, “Jane Sally Doe” syncs as “Jane” for the first name and “Sally Doe” for the last name. If you collect name prefixes, such as “Sir” in “Sir Richard Branson,” use metadata so that “Sir” isn’t used as the first name. |
+ | Use the `description` field on the Stripe customer | If you pass the full name in the `description` field, the connector uses the first space in the `description` to split the full name into a first name and a last name. |
+-| Use metadata | Here’s an example of passing the first name and last name using metadata:
+-
+-```
+-Stripe::Customer.create(
+-  description: "Sample Customer",
+-  email: "customer@example.com",
+-  metadata: {
+-    netsuite_first_name: 'First',
+-    netsuite_last_name: 'Last'
+-  }
+-)
+-``` |
++| Use metadata | Here’s an example of passing the first name and last name using metadata:  ``` Stripe::Customer.create(   description: "Sample Customer",   email: "customer@example.com",   metadata: {     netsuite_first_name: 'First',     netsuite_last_name: 'Last'   } ) ``` |
+ 
+ #### Update customer data in NetSuite
+ 

@@ -1,0 +1,70 @@
+{
+  "job_id": "api-tax-calculations-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/calculations/retrieve",
+  "raw_path": "raw/stripe-api-tax-calculations-retrieve-2026-11-07.md",
+  "raw_sha256": "5048fa574af9e4985b75d31ba28f81179c7bd3ea5fcbabc983610431beb286da",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 115
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves a Tax `Calculation` object, if the calculation hasn’t expired.",
+      "location": "raw/stripe-api-tax-calculations-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "/v1/tax/calculations/{{CALCULATION_ID}}",
+      "location": "raw/stripe-api-tax-calculations-retrieve-2026-11-07.md:19"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-tax-calculations-retrieve-2026-11-07.md:21"
+    },
+    {
+      "text": "`id` (string, required)",
+      "location": "raw/stripe-api-tax-calculations-retrieve-2026-11-07.md:110"
+    },
+    {
+      "text": "Otherwise returns a ‘not found’ error.",
+      "location": "raw/stripe-api-tax-calculations-retrieve-2026-11-07.md:115"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 683–685 and 1258",
+      "finding": "Indexes the Billing tax sources and the Stripe Tax concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "lines 59–86",
+      "finding": "Describes calculate, pay, record and reverse without the retrieval-expiry gate or failure response."
+    }
+  ],
+  "findings": [
+    "Retrieve requires a Calculation ID and works only if the calculation has not expired. The return description says found calculations are returned and otherwise a not found error is returned.",
+    "The Endive illustration shows a successful test-mode calculation with expiry and line items. Its prerequisite expands line_items but the GET does not pass expand."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "An operation-specific expiry gate prevents assuming there is a permanent direct lookup for every existing Calculation. The exact Not Found return matters to a recovery flow.",
+  "proposed_routing": "Add a concise Retrieve and expiry note under the Tax Calculation source route and link the exact raw.",
+  "uncertainties": [
+    "No exact HTTP status, error code or post-expiry reason mapping is stated. The fixture does not establish default line-item inclusion, because its create step explicitly expands them."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/calculations/retrieve documents GET /v1/tax/calculations/{id} with a required string Calculation ID. Retrieval is limited to calculations that have not expired. The return description gives the Calculation if found and a ‘not found’ error otherwise (raw line 7, raw lines 18-22 and raw lines 108-115). The Stripe-Version 2026-10-28.endive test example includes expires_at and line items; the setup request expanded line_items while the GET illustration does not include expand. It supplies no general expansion or expiry-timing rule and no exact HTTP error mapping (raw lines 13-22 and raw lines 26-69).",
+    "Q2": "https://docs.stripe.com/api/tax/calculations/retrieve is source_required as a scoped retrieval note within the Stripe Tax Calculation route. The current concept shows creating and recording a calculation but omits the expiry boundary and stated not-found response (raw line 7 and raw lines 108-115). Preserve the exact failure wording without asserting a specific post-expiry status or code, and keep the Stripe-Version 2026-10-28.endive fixture and its expansion difference illustrative (raw lines 13-22 and raw lines 47-68)."
+  }
+}

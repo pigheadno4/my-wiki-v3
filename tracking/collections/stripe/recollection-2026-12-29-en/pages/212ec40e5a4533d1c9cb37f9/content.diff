@@ -1,0 +1,181 @@
+--- raw/stripe-issuing-connect-v2-2026-11-07.md
++++ raw/stripe-issuing-connect-v2-2026-12-29.md
+@@ -35,7 +35,7 @@
+ | Capability | Description | Persona |
+ | --- | --- | --- |
+ | `configuration.card_creator.capabilities.commercial.stripe.charge_card` | Allows the connected account to create charge cards with Stripe as the BIN sponsor. | `card_creator` |
+-| `configuration.card_creator.capabilities.commercial.prepaid_card.stripe` | Allows the connected account to create prepaid cards with Stripe as the BIN sponsor. | `card_creator` |
++| `configuration.card_creator.capabilities.commercial.stripe.prepaid_card` | Allows the connected account to create prepaid cards with Stripe as the BIN sponsor. | `card_creator` |
+ 
+ > #### GB company structure requirement
+ > 
+@@ -98,16 +98,34 @@
+   }'
+ ```
+ 
+-If successful, the response you receive confirms the connected account and requested storer configuration:
++If successful, the response confirms the connected account and its applied configurations. Because `include` lists only `configuration.card_creator` and `configuration.recipient`, the response returns `configuration.merchant` as null:
+ 
+ ```json
+ {
+   "id": "acct_123",
+   "object": "v2.core.account",
+   "applied_configurations": [
+-    "card_creator", "recipient", "merchant"
++    "recipient", "merchant", "card_creator"
+   ],
+   "configuration": {
++    "card_creator": {
++      "capabilities": {
++        "commercial": {
++          "stripe": {
++            "charge_card": {
++              "requested": true,
++              "status": "restricted",
++              "status_details": [
++                {
++                  "code": "requirements_past_due",
++                  "resolution": "provide_info"
++                }
++              ]
++            }
++          }
++        }
++      }
++    },
+     "customer": null,
+     "merchant": null,
+     "recipient": {
+@@ -125,24 +143,6 @@
+           }
+         }
+       }
+-    },
+-    "card_creator": {
+-      "capabilities": {
+-        "commercial": {
+-          "stripe": {
+-            "charge_card": {
+-              "requested": true,
+-              "status": "restricted",
+-              "status_details": [
+-                {
+-                  "code": "requirements_past_due",
+-                  "resolution": "provide_info"
+-                }
+-              ]
+-            }
+-          }
+-        }
+-      }
+     }
+   },
+   "contact_email": "test@example.com",
+@@ -166,9 +166,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/programs \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_program_beta=v2" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d platform_program=iprg_123 \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "platform_program=iprg_12345" \
+   -d is_default=true
+ ```
+ 
+@@ -183,7 +183,7 @@
+ You can also use the API to retrieve the account information and verify that the capabilities property has the relevant Issuing capability requested. The capability won’t be active until all the requirements are fulfilled.
+ 
+ ```curl
+-curl -G https://api.stripe.com/v2/core/accounts/acct_1234567890 \
++curl -G https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2025-09-30.preview" \
+   -d "include[0]=identity" \
+@@ -195,7 +195,7 @@
+ If you already have a connected account, you can request to add `card_creator` capabilities for a connected account with the following request:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2025-09-30.preview" \
+   --json '{
+@@ -242,7 +242,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_links \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d account={{CONNECTED_ACCOUNT_ID}} \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   --data-urlencode "refresh_url=https://example.com/reauth" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d type=account_onboarding
+@@ -337,7 +337,7 @@
+ The following example returns the status and requirements for capabilities that belong to the `card_creator` configuration.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2025-09-30.preview" \
+   --json '{
+@@ -365,7 +365,7 @@
+ 
+ ```json
+ {
+-  "id": "{{CONNECTED_ACCOUNT}}",
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
+   "object": "v2.core.account",
+   "applied_configurations": [
+     "card_creator"
+@@ -435,7 +435,7 @@
+ }
+ ```
+ 
+-If the capability is already `active` and the account doesn’t satisfy new requirements due on that capability before the deadline, the capability becomes `inactive` until the requirements are satisfied.
++If the capability is already `active` and the account doesn’t satisfy new requirements due on that capability before the deadline, the capability becomes `restricted`, with a `status_details.code` of `requirements_past_due`, until the requirements are satisfied.
+ 
+ ### Document uploads
+ 
+@@ -443,9 +443,9 @@
+ 
+ ### Failure to verify identity within 29 days of the initial application 
+ 
+-After an account submits all the [required information](https://docs.stripe.com/issuing/connect.md#required-verification-information) for Issuing and accepts the Issuing terms of service, Stripe considers the application complete. If we can’t verify an account’s information, the capability remains `inactive` until the account provides additional information or uploads a document.
+-
+-If the account remains `inactive` 29 days after completing the application, you must send an email notice to the account informing them that we couldn’t verify their identity ([see the template](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#spend-card-application-rejected-for-failure-to-verify-identity)).
++After an account submits all the [required information](https://docs.stripe.com/issuing/connect.md#required-verification-information) for Issuing and accepts the Issuing terms of service, Stripe considers the application complete. If we can’t verify an account’s information, the capability doesn’t become `active` until the account provides additional information or uploads a document.
++
++If the capability still isn’t `active` 29 days after completing the application, you must send an email notice to the account informing them that we couldn’t verify their identity ([see the template](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#spend-card-application-rejected-for-failure-to-verify-identity)).
+ 
+ Stripe monitors for completed applications with unverified identities, and takes the following action after 29 days in live mode and after 1 hour in [sandboxes](https://docs.stripe.com/connect/testing.md):
+ 
+@@ -458,13 +458,13 @@
+ 
+ ### Terms of service violations
+ 
+-If Stripe identifies a connect account that has violated Stripe’s terms of service, Stripe sets the Issuing capability on the account to `inactive`, deactivates any cards, and notifies the account (see [the email template](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#account-closed-by-stripe-for-terms-of-service-violation)). This might happen when an account’s cards are used in relation to [prohibited or restricted businesses](https://stripe.com/legal/restricted-businesses), such as illegal activities, gambling, firearms, adult content, or cryptocurrencies, or in relation to [prohibited, abusive, or noncompliant Issuing activities](https://stripe.com/legal/restricted-businesses#additional-product-specific-prohibitions), such as consumer spending, lending, or primarily international use.
++If Stripe identifies a connected account that has violated Stripe’s terms of service, Stripe disables the card_creator capability on the account, deactivates any cards, and notifies the account (see [the email template](https://docs.stripe.com/issuing/commercial-compliance/issuing-regulated-customer-notices.md?issuing-notices-sender=stripe#account-closed-by-stripe-for-terms-of-service-violation)). This might happen when an account’s cards are used in relation to [prohibited or restricted businesses](https://stripe.com/legal/restricted-businesses), such as illegal activities, gambling, firearms, adult content, or cryptocurrencies, or in relation to [prohibited, abusive, or noncompliant Issuing activities](https://stripe.com/legal/restricted-businesses#additional-product-specific-prohibitions), such as consumer spending, lending, or primarily international use.
+ 
+ ### Accounts inactive for more than 395 days
+ 
+ Stripe disables issuing on accounts that haven’t completed any card transactions in the past 13 months (395 days). For accounts with additional capabilities, Stripe only disables Issuing if there have also been no payments or Treasury for platforms transactions in the prior 395 days, and the financial account balance is 9.99 USD or less.
+ 
+-When Issuing is disabled for inactivity, the Connect account’s card_creator capability status changes to `restricted`.
++When Issuing is disabled for inactivity, the connected account’s card_creator capability status changes to `restricted`.
+ 
+ Learn more about [managing inactive accounts](https://support.stripe.com/questions/issuing-managing-inactive-connect-accounts) with Issuing.
+ 
+@@ -482,9 +482,9 @@
+     "updated_capability": "commercial.stripe.charge_card"
+   },
+   "related_object": {
+-    "id": "acct_123",
++    "id": "{{CONNECTED_ACCOUNT_ID}}",
+     "type": "v2.core.account",
+-    "url": "/v2/core/accounts/{{CONNECTED_ACCOUNT}}?include=configuration.card_creator"
++    "url": "/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}}?include=configuration.card_creator"
+   },
+   "changes": ...,
+   ...

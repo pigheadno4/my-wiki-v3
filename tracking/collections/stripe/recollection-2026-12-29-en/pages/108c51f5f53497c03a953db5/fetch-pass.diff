@@ -1,0 +1,170 @@
+--- raw/stripe-payments-konbini-2026-11-07.md
++++ raw/stripe-payments-konbini-2026-12-29.md
+@@ -8,15 +8,18 @@
+ 
+ Customers can pay at FamilyMart, Lawson, Ministop, and Seicomart stores across Japan.
+ Payment method family: Vouchers
+-Usability: Single-use
+-Access type: Instant provisional access
+-Payment confirmation timing: Delayed
++Single-use or reusable: Single-use
++Payment method activation: Approval required
++Payment confirmation timing: Real time after in-store payment
+ Settlement timing: Standard payout schedule
++> #### Konbini for connected accounts
++> 
++> The `konbini_payments` capability is in private preview. This capability is required  to create Konbini payments on connected accounts with direct charges or `on_behalf_of`. [Contact Stripe support](https://support.stripe.com/contact/email?topic=payment_apis&subject=konbini_payments) to request access.
++
+ ## Eligibility and availability 
+ 
+ ### Account eligibility
+ Business location: JP
+-Account type: ✓ Merchant, ✓ Platform or marketplace (Connect)
+ Business model: ✓ B2B, ✓ B2C
+ Business category: View list of prohibited and restricted business categories
+ ### Unsupported businesses
+@@ -104,47 +107,54 @@
+ ### Payment support
+ Customer location: JP
+ Presentment currency: JPY
+-Geographic coverage: ✓ Domestic, ✗ Crossborder
++Cross-border payments: Not supported
+ Transaction limits: Minimum amount: 120 JPY
+ 
+ Maximum amount: 300,000 JPY
+ ## Capabilities 
+-Recurring payments: ✗ Not supported
++Recurring payments: ✓ Supported
+ 
+ Payment authorizations:
+   ✗ Extended authorizations
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✗ Manual capture
+   ✗ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
++  ✓ Full refunds
+   ✓ Partial refunds
+-  ✓ Full refunds
+-  Processing time: Varies; customer action required
++  Submission window: 2 years
++  Processing time: Typically 3–10 days after the bank transfer is sent; customer action required
+ 
+ Disputes:
++  ✗ Full disputes
+   ✗ Partial disputes
+-  ✗ Full disputes
+ ### Refunds 
+ 
+-You can refund Konbini payments through the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md). For detailed information about customer actions, refund statuses, failures, and testing, see [Refund Konbini payments](https://docs.stripe.com/payments/konbini/accept-a-payment.md?payment-ui=direct-api#refunds).
++You can refund Konbini payments within 730 days of the original payment through the [Dashboard](https://dashboard.stripe.com/payments) or [Refunds API](https://docs.stripe.com/api/refunds/create.md).
++
++You can [cancel a refund](https://docs.stripe.com/api/refunds/cancel.md) while its status is `requires_action`, before the customer provides their bank account details. After Stripe starts processing the refund and its status changes to `pending`, you can’t cancel it.
+ 
+ #### Refund process 
+ 
+-Konbini payments are made with cash, so refunds can’t be returned to the original payment source. Instead, Stripe emails your customer to collect their bank account details, then issues the refund as a bank transfer. Your customer must respond to the email and provide their bank information before the refund can be processed.
++Stripe emails the customer to request the bank account details for their refund. After the customer provides valid details, Stripe sends a bank transfer. Stripe can’t send the transfer before the original payment’s funds are available. Bank processing typically takes 3–10 days after Stripe sends the transfer. The total time from refund creation also depends on when the customer provides their bank details.
++
++The customer might receive the funds while the refund status is still `pending`. Stripe changes the status to `succeeded` after the bank’s failure-reporting window closes.
++
++For customer actions, refund statuses, failures, and testing, see [Refund Konbini payments](https://docs.stripe.com/payments/konbini/accept-a-payment.md?payment-ui=direct-api#refunds).
+ 
+ #### Tracking refunds 
+ 
+ To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
+ 
+-Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
++Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event. [Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting. When a refund succeeds, the [Refund object](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, the status changes to `failed` and Stripe returns the amount to your Stripe balance. You must refund the customer using another method.
+ 
+ ### Disputes 
+ 
+@@ -160,31 +170,29 @@
+   ✗ Payment Method Messaging Element
+   ✓ In-app payments
+ 
+-Products:
+-  ✗ Managed Payments
+-  ✓ Billing
+-  ✓ Invoicing
+-  ✗ Customer Portal
+-  ✓ Radar
+-  ✗ Terminal
+-  ✓ Connect
+-
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✗ Payment Intents with setup_future_usage
+   ✗ Setup Intents
+-  ✗ Off-session payments
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✓ Subscriptions [1]
++  ✓ Invoicing
++  ✗ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✓ Radar
++  ✗ Terminal
++  ✗ Connect
+ 
+ 1. Only supports send_invoice collection method.
+ ### Hosted invoices 
+ 
+ Customers can pay hosted invoices, including subscription invoices, with Konbini when the invoice or subscription uses `collection_method=send_invoice`. The customer must make a cash payment for each invoice. Konbini doesn’t support automatic charging or Checkout subscription mode.
+ 
+-## Connect 
+-
+-A Japanese platform can settle destination charges or separate charges and transfers on its own account using its own Konbini activation. In this case, don’t set `on_behalf_of`. The connected account doesn’t need to activate Konbini.
+-
+ ## Customer experience 
+ 
+ #### 1. Select Konbini
+@@ -193,7 +201,7 @@
+ 
+ #### 2. Receive payment instructions
+ 
+-Stripe displays payment codes, a confirmation number, and an expiration time for each supported convenience-store chain. The customer can view the instructions on desktop or mobile, or print them.
++Stripe displays payment codes, a confirmation number, and an expiration time for each supported convenience-store chain. By default, the customer has 3 calendar days to pay, until 23:59:59 JST on the expiration date. You can [configure the expiration](/payments/konbini/accept-a-payment?payment-ui=checkout#checkout-additional-options-expiration) from 1 to 60 days with `payment_method_options[konbini][expires_after_days]`. The customer can view the instructions on desktop or mobile, or print them.
+ 
+ #### 3. Pay at a convenience store
+ 
+@@ -201,7 +209,13 @@
+ 
+ #### 4. Payment complete
+ 
+-The store provides a receipt. Stripe confirms the payment asynchronously, changes the PaymentIntent status to `succeeded`, and notifies you so you can fulfill the order.
++The store provides a paper receipt. After Stripe confirms the payment, the customer receives an email receipt if you enable **Successful payments** in your [Customer emails settings](https://dashboard.stripe.com/settings/emails). You can also [send a receipt manually](/receipts#manual). Stripe changes the PaymentIntent status to `succeeded` and notifies you so you can fulfill the order.
++
++### Payment confirmation 
++
++When the customer pays at a convenience store, Stripe sends a [payment_intent.succeeded](https://docs.stripe.com/api/events/types.md#event_types-payment_intent.succeeded) webhook event. For Checkout integrations, Stripe also sends [checkout.session.async_payment_succeeded](https://docs.stripe.com/api/events/types.md#event_types-checkout.session.async_payment_succeeded). Use these events to fulfill the order and send your own customer-facing order confirmation.
++
++The `checkout.session.completed` event only means the customer submitted the Checkout form and Stripe generated a voucher. It doesn’t mean the customer has paid. Wait for payment confirmation before fulfilling the order.
+ 
+ ### Statement descriptors 
+ 
+@@ -209,8 +223,10 @@
+ 
+ These values are payment instructions, not post-payment transaction IDs.
+ 
++For general guidance on which account’s statement descriptor applies to destination charges, destination charges with `on_behalf_of`, and direct charges, see [Connect statement descriptors](https://docs.stripe.com/connect/statement-descriptors.md#statement-descriptor-usage). Konbini payments still don’t create a bank or card statement entry because the customer pays in cash.
++
+ ## Enable Konbini 
+ 
+ If you use Stripe front-end products, enable Konbini in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). Stripe automatically determines which payment methods are most relevant to each customer.
+ 
+-If your integration requires manually listing payment methods, you can [configure Konbini as an accepted payment method](https://docs.stripe.com/payments/konbini/accept-a-payment.md).+If your integration lists payment methods manually, learn how to [configure Konbini as a payment method](https://docs.stripe.com/payments/konbini/accept-a-payment.md).

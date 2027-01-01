@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4913",
+    "stage": "source",
+    "raw_sha256": "1704436de9b5461f8c5ad2a973af7d204c18b84bd42c3404339ec07cb2581621",
+    "result_sha256": "362e06d68cac1989a914477d5a35e4963bbb770f4e80089478b5122e868dd7fc",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4913",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-customer-payment-page.md",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/customer-payment-page",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29.md",
+    "raw_sha256": "1704436de9b5461f8c5ad2a973af7d204c18b84bd42c3404339ec07cb2581621",
+    "concept": "stripe-netsuite-payments",
+    "source_baseline": "623863dc5340ed8692b0836f44c8365971117cefd61837b5c2fdb54eea5a5db3",
+    "concept_baseline": "199af3095b3d5250479571e238d47442691602aff77e2b2a575951e52bcd2085"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4913",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — NetSuite customer payment page\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/customer-payment-page\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29.md\"\n  - \"stripe-use-stripe-apps-netsuite-customer-payment-page-2026-11-07.md\"\ntags: [stripe, netsuite-payments]\n---\n\n## December 29, 2026 · NetSuite customer payment page\n\nThe Stripe Connector for NetSuite lets customers pay through Checkout toward their outstanding balance. The page defaults to the full balance, but customers can reduce the amount, and the connector creates an unapplied customer payment that the business can allocate across multiple invoices.\n\n> [!warning] Contradiction\n> The workflow says creating a NetSuite customer immediately generates the link. The diagram and page details identify invoice creation as the trigger. The guide does not resolve the discrepancy. (L19, L37, L48)\n\n- Find the URL in `custentity_customer_payment_page_link`. If the remaining balance exceeds 0.50 after payment, the page becomes reusable after 24 hours. Optional NetSuite auto-apply allocates the payment to the oldest open invoices first. (L30, L48–L62)\n- Saving a method for future use requires enabling **Save payment method to Stripe customers** and obtaining advance agreement to billing outside the connector flow. For offline charges, cover authorization for specified transactions, timing and frequency, how amounts are determined and any subscription cancellation policy. Retain the customer’s written agreement. (L64, L90–L101)\n\nOn November 7, 2026, the guide distinguished existing customers’ record creation dates from new customers’ random GUIDs and listed only Connect users for Accounts v2 general availability (L50, L84). On December 29, 2026, it described a random GUID for the URL without distinguishing customer age and listed both Connect and Global Payouts for general availability (L50, L84). Both captures retained the balance cap, reuse conditions and preview-version requirement for preview participants (L11, L52, L84).\n\nEvidence — [[raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29|NetSuite customer payment page, December 29]] · How it works (L19–L43), Customer payment page details (L48–L64), Use the Accounts v2 API to represent customers (L82–L88) and Compliance (L90–L101).\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite let customers pay toward their outstanding balance through Checkout. The page defaulted to the full balance, but customers could choose any amount up to that balance. The connector created an unapplied NetSuite customer payment that the business could allocate across multiple invoices. (L11–L15, L26–L30, L39–L41)\n\n## Key takeaways and detail locators\n\n> [!warning] Contradiction\n> The workflow said that creating a NetSuite customer immediately generated the link. The diagram and page details instead identified invoice creation as the trigger. The guide did not resolve the discrepancy. (L19, L37, L48)\n\n- The unique, secure Checkout URL appeared in `custentity_customer_payment_page_link`. The page used the customer record creation date for existing customers and a randomly generated GUID in `custentity_customer_payment_page_guid` for new customers. If the remaining balance exceeded 0.50 after payment, the page became reusable after 24 hours. (L48–L52)\n- The business could share the link through an invoice email, PDF, portal or other communication. The page showed payment methods based on the customer’s region and used the NetSuite invoice currency where Stripe supported it as a presentment currency in the business’s region. The business could enable payment methods in Stripe. (L19–L26, L74–L76)\n- NetSuite auto-apply could allocate the payment to the oldest open invoices until the payment was exhausted. To enable it through the connector’s **Field mappings**, the guide mapped `metadata.netsuite_auto_apply` to `auto-apply` under `customer_payment`. Businesses could also use NetSuite settings, custom workflows or SuiteScript for allocation. (L15, L30, L54–L62)\n- Once the Stripe payout synced as a NetSuite bank deposit, the connector reconciled the payment and recorded processing fees and any currency conversion. Refunds and disputes synced automatically. Only the diagram showed Stripe sending the payout two business days later. (L32, L37–L43, L68–L70)\n- Saving a payment method required selecting **Save payment method to Stripe customers** under **Control** → **NetSuite payment pages**. Stripe saved it to a new or existing customer-configured Account or Customer object and linked it to the NetSuite customer. Auto-Pay was an example of an add-on that could use it for future invoices. (L64, L78–L80)\n- The guide described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. Joining the preview required enabling **Reusable payment methods for Global Payouts** in Dashboard account previews and features. Preview participants had to specify a preview version in code. (L82–L88)\n- The business was responsible for compliance with applicable laws, regulations and network rules. Before saving payment details for future use, it needed the customer’s agreement to billing outside the connector’s payment flow. (L90–L92)\n- For planned offline charges, the terms also had to cover at least the customer’s authorization for the business to initiate one or more payments on their behalf for specified transactions, expected timing and frequency, how amounts would be determined and, for subscriptions, the cancellation policy. The guide instructed businesses to retain a record of the customer’s written agreement to those terms. (L94–L101)\n- For automatic Stripe receipts, the business had to enable **Successful payments** in Dashboard customer email settings. The connector supplied the invoice ID and NetSuite customer email. For customized NetSuite receipts, the business had to disable Stripe email receipts and configure a NetSuite workflow. (L111–L117)\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29|December 29, 2026 · NetSuite customer payment page]]\n\n- [[raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-11-07|use-stripe-apps/netsuite/customer-payment-page · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The connector syncs the payment into NetSuite and creates an unapplied payment that’s associated with the NetSuite customer.",
+        "location": "L28"
+      },
+      {
+        "text": "The customer payment page URL uses a randomly generated GUID (`custentity_customer_payment_page_guid`).",
+        "location": "L50"
+      },
+      {
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+        "location": "L84"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4913-route",
+          "target_path": "wiki/concepts/stripe-netsuite-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-customer-payment-page#December 29, 2026 · NetSuite customer payment page|NetSuite customer payment page]] — Stripe Connector for NetSuite customer payment page guide covering balance payments, URL generation and reuse, invoice allocation and payment method consent.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29.md",
+    "raw_sha256": "1704436de9b5461f8c5ad2a973af7d204c18b84bd42c3404339ec07cb2581621",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4913",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison of GUID usage and Accounts v2 availability at L50 and L84. The chapter and standalone answers preserve the balance cap, unapplied payment workflow, optional allocation, exact reuse threshold and timing, consent requirements and unresolved link-generation conflict. All three quotes match the current lines. The reciprocal route identifies the correct guide and dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4913-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:28:33+00:00",
+    "job": "S4913",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f2ecff63d8e2cba484693d9e610a70aea9b65736615f92d37055e43d76ffeb0a",
+    "deadline": 165,
+    "bytes": 44215,
+    "thread_sha256": "4ab2b9c4794eebe7c0fd579d78149c0819b5827bde494a2cc5680a88c38ce168",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18616,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 153,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:28:53+00:00",
+    "elapsed": 19.591845791088417,
+    "answer": "e576f88c423a0ddd75eadb44032dfaf0ef2356bb3281abfa0ed7b9a4a78fbed4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:28:33+00:00",
+    "job": "S4913",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f2ecff63d8e2cba484693d9e610a70aea9b65736615f92d37055e43d76ffeb0a",
+    "deadline": 165,
+    "bytes": 44215,
+    "thread_sha256": "4ab2b9c4794eebe7c0fd579d78149c0819b5827bde494a2cc5680a88c38ce168",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18616,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 153,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:28:53+00:00",
+    "elapsed": 19.591845791088417,
+    "answer": "e576f88c423a0ddd75eadb44032dfaf0ef2356bb3281abfa0ed7b9a4a78fbed4"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 28,
+        "text": "The connector syncs the payment into NetSuite and creates an unapplied payment that’s associated with the NetSuite customer."
+      },
+      {
+        "line": 50,
+        "text": "The customer payment page URL uses a randomly generated GUID (`custentity_customer_payment_page_guid`)."
+      },
+      {
+        "line": 84,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      }
+    ],
+    "summary": "The Stripe Connector for NetSuite lets customers pay through Checkout toward their outstanding balance. The page defaults to the full balance, but customers can reduce the amount, and the connector creates an unapplied customer payment that the business can allocate across multiple invoices.",
+    "details": "> [!warning] Contradiction\n> The workflow says creating a NetSuite customer immediately generates the link. The diagram and page details identify invoice creation as the trigger. The guide does not resolve the discrepancy. (L19, L37, L48)\n\n- Find the URL in `custentity_customer_payment_page_link`. If the remaining balance exceeds 0.50 after payment, the page becomes reusable after 24 hours. Optional NetSuite auto-apply allocates the payment to the oldest open invoices first. (L30, L48–L62)\n- Saving a method for future use requires enabling **Save payment method to Stripe customers** and obtaining advance agreement to billing outside the connector flow. For offline charges, cover authorization for specified transactions, timing and frequency, how amounts are determined and any subscription cancellation policy. Retain the customer’s written agreement. (L64, L90–L101)",
+    "change": "On November 7, 2026, the guide distinguished existing customers’ record creation dates from new customers’ random GUIDs and listed only Connect users for Accounts v2 general availability (L50, L84). On December 29, 2026, it described a random GUID for the URL without distinguishing customer age and listed both Connect and Global Payouts for general availability (L50, L84). Both captures retained the balance cap, reuse conditions and preview-version requirement for preview participants (L11, L52, L84).",
+    "locator": "How it works (L19–L43), Customer payment page details (L48–L64), Use the Accounts v2 API to represent customers (L82–L88) and Compliance (L90–L101).",
+    "caption": "Stripe Connector for NetSuite customer payment page guide covering balance payments, URL generation and reuse, invoice allocation and payment method consent.",
+    "definition": "",
+    "answers": [
+      "Use the Stripe Connector for NetSuite customer payment page to collect up to the customer’s outstanding balance through Checkout. The full balance is the default. The connector creates an unapplied payment that the business can allocate across invoices or have NetSuite auto-apply to the oldest open invoices first (December 29, 2026, L11–L15, L26–L30, L39–L41). The guide disagrees on whether customer or invoice creation generates the link. Find it in `custentity_customer_payment_page_link`. The page becomes reusable after 24 hours if more than 0.50 remains after payment (L19, L37, L48–L52). Saving a method requires enabling **Save payment method to Stripe customers** and obtaining advance consent to billing outside the connector flow. Offline charges require additional terms and a record of written agreement (L64, L92–L101).",
+      "On November 7, 2026, Stripe’s NetSuite guide said the page used the record creation date for existing customers and a random GUID for new customers. It listed Connect users for Accounts v2 general availability (L50, L84). On December 29, 2026, it described the URL as using a random GUID in `custentity_customer_payment_page_guid` without distinguishing existing and new customers, and included Global Payouts alongside Connect for general availability (L50, L84). Neither passage explains whether existing links changed. Both captures retained the outstanding balance cap, reuse after 24 hours if more than 0.50 remains after payment, and public preview for other Stripe users with a preview version required in participants’ code (November 7 and December 29, L11, L52, L84)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:28:01+00:00",
+    "job": "S4913",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "69a0687f20127b913406833b244ed1265c1da3f2942cb0a3627723e63fc8efe6",
+    "deadline": 165,
+    "bytes": 37877,
+    "thread_sha256": "17bdb2d444bd439abaa0c103cb47c90dbac340f62af528d9c44a02afb7c05377",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17010,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 885,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:28:29+00:00",
+    "elapsed": 28.44114508316852,
+    "answer": "bb5601461cf2ce3a30cc2d446b207aa76295612f7ad9f19dc42ca054a93dc250"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:28:01+00:00",
+    "job": "S4913",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "69a0687f20127b913406833b244ed1265c1da3f2942cb0a3627723e63fc8efe6",
+    "deadline": 165,
+    "bytes": 37877,
+    "thread_sha256": "17bdb2d444bd439abaa0c103cb47c90dbac340f62af528d9c44a02afb7c05377",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17010,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 885,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:28:29+00:00",
+    "elapsed": 28.44114508316852,
+    "answer": "bb5601461cf2ce3a30cc2d446b207aa76295612f7ad9f19dc42ca054a93dc250"
+  },
+  "source/approved.json": {
+    "job": "S4913",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4913",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — NetSuite customer payment page\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/customer-payment-page\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29.md\"\n  - \"stripe-use-stripe-apps-netsuite-customer-payment-page-2026-11-07.md\"\ntags: [stripe, netsuite-payments]\n---\n\n## December 29, 2026 · NetSuite customer payment page\n\nThe Stripe Connector for NetSuite lets customers pay through Checkout toward their outstanding balance. The page defaults to the full balance, but customers can reduce the amount, and the connector creates an unapplied customer payment that the business can allocate across multiple invoices.\n\n> [!warning] Contradiction\n> The workflow says creating a NetSuite customer immediately generates the link. The diagram and page details identify invoice creation as the trigger. The guide does not resolve the discrepancy. (L19, L37, L48)\n\n- Find the URL in `custentity_customer_payment_page_link`. If the remaining balance exceeds 0.50 after payment, the page becomes reusable after 24 hours. Optional NetSuite auto-apply allocates the payment to the oldest open invoices first. (L30, L48–L62)\n- Saving a method for future use requires enabling **Save payment method to Stripe customers** and obtaining advance agreement to billing outside the connector flow. For offline charges, cover authorization for specified transactions, timing and frequency, how amounts are determined and any subscription cancellation policy. Retain the customer’s written agreement. (L64, L90–L101)\n\nOn November 7, 2026, the guide distinguished existing customers’ record creation dates from new customers’ random GUIDs and listed only Connect users for Accounts v2 general availability (L50, L84). On December 29, 2026, it described a random GUID for the URL without distinguishing customer age and listed both Connect and Global Payouts for general availability (L50, L84). Both captures retained the balance cap, reuse conditions and preview-version requirement for preview participants (L11, L52, L84).\n\nEvidence — [[raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29|NetSuite customer payment page, December 29]] · How it works (L19–L43), Customer payment page details (L48–L64), Use the Accounts v2 API to represent customers (L82–L88) and Compliance (L90–L101).\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite let customers pay toward their outstanding balance through Checkout. The page defaulted to the full balance, but customers could choose any amount up to that balance. The connector created an unapplied NetSuite customer payment that the business could allocate across multiple invoices. (L11–L15, L26–L30, L39–L41)\n\n## Key takeaways and detail locators\n\n> [!warning] Contradiction\n> The workflow said that creating a NetSuite customer immediately generated the link. The diagram and page details instead identified invoice creation as the trigger. The guide did not resolve the discrepancy. (L19, L37, L48)\n\n- The unique, secure Checkout URL appeared in `custentity_customer_payment_page_link`. The page used the customer record creation date for existing customers and a randomly generated GUID in `custentity_customer_payment_page_guid` for new customers. If the remaining balance exceeded 0.50 after payment, the page became reusable after 24 hours. (L48–L52)\n- The business could share the link through an invoice email, PDF, portal or other communication. The page showed payment methods based on the customer’s region and used the NetSuite invoice currency where Stripe supported it as a presentment currency in the business’s region. The business could enable payment methods in Stripe. (L19–L26, L74–L76)\n- NetSuite auto-apply could allocate the payment to the oldest open invoices until the payment was exhausted. To enable it through the connector’s **Field mappings**, the guide mapped `metadata.netsuite_auto_apply` to `auto-apply` under `customer_payment`. Businesses could also use NetSuite settings, custom workflows or SuiteScript for allocation. (L15, L30, L54–L62)\n- Once the Stripe payout synced as a NetSuite bank deposit, the connector reconciled the payment and recorded processing fees and any currency conversion. Refunds and disputes synced automatically. Only the diagram showed Stripe sending the payout two business days later. (L32, L37–L43, L68–L70)\n- Saving a payment method required selecting **Save payment method to Stripe customers** under **Control** → **NetSuite payment pages**. Stripe saved it to a new or existing customer-configured Account or Customer object and linked it to the NetSuite customer. Auto-Pay was an example of an add-on that could use it for future invoices. (L64, L78–L80)\n- The guide described Accounts v2 as generally available to Connect users and in public preview for other Stripe users. Joining the preview required enabling **Reusable payment methods for Global Payouts** in Dashboard account previews and features. Preview participants had to specify a preview version in code. (L82–L88)\n- The business was responsible for compliance with applicable laws, regulations and network rules. Before saving payment details for future use, it needed the customer’s agreement to billing outside the connector’s payment flow. (L90–L92)\n- For planned offline charges, the terms also had to cover at least the customer’s authorization for the business to initiate one or more payments on their behalf for specified transactions, expected timing and frequency, how amounts would be determined and, for subscriptions, the cancellation policy. The guide instructed businesses to retain a record of the customer’s written agreement to those terms. (L94–L101)\n- For automatic Stripe receipts, the business had to enable **Successful payments** in Dashboard customer email settings. The connector supplied the invoice ID and NetSuite customer email. For customized NetSuite receipts, the business had to disable Stripe email receipts and configure a NetSuite workflow. (L111–L117)\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-payments]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29|December 29, 2026 · NetSuite customer payment page]]\n\n- [[raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-11-07|use-stripe-apps/netsuite/customer-payment-page · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "The connector syncs the payment into NetSuite and creates an unapplied payment that’s associated with the NetSuite customer.",
+          "location": "L28"
+        },
+        {
+          "text": "The customer payment page URL uses a randomly generated GUID (`custentity_customer_payment_page_guid`).",
+          "location": "L50"
+        },
+        {
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+          "location": "L84"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4913-route",
+            "target_path": "wiki/concepts/stripe-netsuite-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-customer-payment-page#December 29, 2026 · NetSuite customer payment page|NetSuite customer payment page]] — Stripe Connector for NetSuite customer payment page guide covering balance payments, URL generation and reuse, invoice allocation and payment method consent.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-use-stripe-apps-netsuite-customer-payment-page-2026-12-29.md",
+      "raw_sha256": "1704436de9b5461f8c5ad2a973af7d204c18b84bd42c3404339ec07cb2581621",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 28,
+          "text": "The connector syncs the payment into NetSuite and creates an unapplied payment that’s associated with the NetSuite customer."
+        },
+        {
+          "line": 50,
+          "text": "The customer payment page URL uses a randomly generated GUID (`custentity_customer_payment_page_guid`)."
+        },
+        {
+          "line": 84,
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+        }
+      ],
+      "summary": "The Stripe Connector for NetSuite lets customers pay through Checkout toward their outstanding balance. The page defaults to the full balance, but customers can reduce the amount, and the connector creates an unapplied customer payment that the business can allocate across multiple invoices.",
+      "details": "> [!warning] Contradiction\n> The workflow says creating a NetSuite customer immediately generates the link. The diagram and page details identify invoice creation as the trigger. The guide does not resolve the discrepancy. (L19, L37, L48)\n\n- Find the URL in `custentity_customer_payment_page_link`. If the remaining balance exceeds 0.50 after payment, the page becomes reusable after 24 hours. Optional NetSuite auto-apply allocates the payment to the oldest open invoices first. (L30, L48–L62)\n- Saving a method for future use requires enabling **Save payment method to Stripe customers** and obtaining advance agreement to billing outside the connector flow. For offline charges, cover authorization for specified transactions, timing and frequency, how amounts are determined and any subscription cancellation policy. Retain the customer’s written agreement. (L64, L90–L101)",
+      "change": "On November 7, 2026, the guide distinguished existing customers’ record creation dates from new customers’ random GUIDs and listed only Connect users for Accounts v2 general availability (L50, L84). On December 29, 2026, it described a random GUID for the URL without distinguishing customer age and listed both Connect and Global Payouts for general availability (L50, L84). Both captures retained the balance cap, reuse conditions and preview-version requirement for preview participants (L11, L52, L84).",
+      "locator": "How it works (L19–L43), Customer payment page details (L48–L64), Use the Accounts v2 API to represent customers (L82–L88) and Compliance (L90–L101).",
+      "caption": "Stripe Connector for NetSuite customer payment page guide covering balance payments, URL generation and reuse, invoice allocation and payment method consent.",
+      "definition": "",
+      "answers": [
+        "Use the Stripe Connector for NetSuite customer payment page to collect up to the customer’s outstanding balance through Checkout. The full balance is the default. The connector creates an unapplied payment that the business can allocate across invoices or have NetSuite auto-apply to the oldest open invoices first (December 29, 2026, L11–L15, L26–L30, L39–L41). The guide disagrees on whether customer or invoice creation generates the link. Find it in `custentity_customer_payment_page_link`. The page becomes reusable after 24 hours if more than 0.50 remains after payment (L19, L37, L48–L52). Saving a method requires enabling **Save payment method to Stripe customers** and obtaining advance consent to billing outside the connector flow. Offline charges require additional terms and a record of written agreement (L64, L92–L101).",
+        "On November 7, 2026, Stripe’s NetSuite guide said the page used the record creation date for existing customers and a random GUID for new customers. It listed Connect users for Accounts v2 general availability (L50, L84). On December 29, 2026, it described the URL as using a random GUID in `custentity_customer_payment_page_guid` without distinguishing existing and new customers, and included Global Payouts alongside Connect for general availability (L50, L84). Neither passage explains whether existing links changed. Both captures retained the outstanding balance cap, reuse after 24 hours if more than 0.50 remains after payment, and public preview for other Stripe users with a preview version required in participants’ code (November 7 and December 29, L11, L52, L84)."
+      ]
+    },
+    "review": {
+      "job_id": "S4913",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison of GUID usage and Accounts v2 availability at L50 and L84. The chapter and standalone answers preserve the balance cap, unapplied payment workflow, optional allocation, exact reuse threshold and timing, consent requirements and unresolved link-generation conflict. All three quotes match the current lines. The reciprocal route identifies the correct guide and dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4913-route"
+      ]
+    },
+    "review_sha256": "e576f88c423a0ddd75eadb44032dfaf0ef2356bb3281abfa0ed7b9a4a78fbed4",
+    "worker_sha256": "bb5601461cf2ce3a30cc2d446b207aa76295612f7ad9f19dc42ca054a93dc250",
+    "baseline": "623863dc5340ed8692b0836f44c8365971117cefd61837b5c2fdb54eea5a5db3"
+  }
+}

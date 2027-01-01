@@ -1,0 +1,151 @@
+--- raw/stripe-issuing-stablecoin-cards-for-financial-accounts-2026-11-07.md
++++ raw/stripe-issuing-stablecoin-cards-for-financial-accounts-2026-12-29.md
+@@ -159,7 +159,7 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "type": "storage",
+     "storage": {
+@@ -193,7 +193,7 @@
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+   --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "type": "bank_account",
+     "bank_account": {
+         "currency": "usd"
+@@ -215,12 +215,12 @@
+   -H "Stripe-Version: 2026-09-30.preview" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+         "recipient": "{{ACCOUNT_ID}}",
+-        "payout_method": "{{FINANCIALACCOUNTID_ID}}",
++        "payout_method": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usdc"
+     },
+     "amount": {
+@@ -239,9 +239,9 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "type": "bank_account",
+     "bank_account": {
+         "currency": "usd"
+@@ -260,9 +260,9 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "type": "crypto_wallet",
+     "crypto_wallet": {
+         "network": "tempo"
+@@ -277,10 +277,10 @@
+ Check the connected account’s balance after you fund it:
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIALACCOUNTID_ID}} \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-09-30.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ## Enable crypto wallet transfers
+@@ -295,7 +295,7 @@
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "payout_method_data": {
+         "type": "crypto_wallet",
+@@ -315,10 +315,10 @@
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usdc"
+     },
+     "to": {
+@@ -345,9 +345,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/programs \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_program_beta=v2" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d platform_program=iprg_123 \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "platform_program=iprg_12345" \
+   -d is_default=true
+ ```
+ 
+@@ -365,7 +365,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cardholders \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "name=Jenny Rosen" \
+   --data-urlencode "email=jenny.rosen@example.com" \
+   --data-urlencode "phone_number=+18008675309" \
+@@ -394,9 +394,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "cardholder={{ISSUINGCARDHOLDER_ID}}" \
+-  -d "financial_account_v2={{FINANCIALACCOUNTID_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "cardholder={{CARDHOLDER_ID}}" \
++  -d "financial_account_v2={{FINANCIAL_ACCOUNT_ID}}" \
+   -d currency=usd \
+   -d status=active \
+   -d type=virtual
+@@ -439,7 +439,7 @@
+ curl https://api.stripe.com/v2/money_management/transactions/trxn_123 \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ You can find card spending in the [Received Debit v2 API](https://docs.stripe.com/api/v2/money-management/received-debits.md).
+@@ -450,7 +450,7 @@
+ curl https://api.stripe.com/v2/money_management/received_debits/rd_123 \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ## Testing

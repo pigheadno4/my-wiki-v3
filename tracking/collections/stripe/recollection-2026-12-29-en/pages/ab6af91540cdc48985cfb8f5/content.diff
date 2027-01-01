@@ -1,0 +1,135 @@
+--- raw/stripe-workflows-use-cases-2026-11-07.md
++++ raw/stripe-workflows-use-cases-2026-12-29.md
+@@ -4,22 +4,22 @@
+ 
+ The following are example workflows you can create in the [Dashboard](https://dashboard.stripe.com/workflows):
+ 
+-## Personalize orders 
+-
+-In the example workflow, you personalize your interactions with your top customers by including a handwritten note based on purchase amounts. If a successful purchase exceeds 1000 USD, we send an email to a team member to include a handwritten note with the purchase.
+-
+-For example:
+-
+-|  |
+-| **Trigger** | Payment intent succeeded. |
+-| **Trigger condition** | If `amount` *is greater than* 1,000 **AND** `currency` *is equal to* USD |
+-| **Action** | Email a team member. |
+-
+-### Personalize orders in the Dashboard
+-
+-You can access the [Personalize orders workflow](https://dashboard.stripe.com/workflows/create?recipe=order_personalization) in the Dashboard. You can edit and customize it and save it as a new workflow. You can always access this original workflow if needed.
+-
+-### Set up a workflow that personalizes orders
++## Get notified about large payments 
++
++When a payment of at least 1,000 USD succeeds, this workflow sends a notification to Slack.
++
++|  |
++| **Trigger** | Payment intent succeeded (`payment_intent.succeeded`). |
++| **Trigger condition** | `amount` *is greater than or equal to* 1,000 and `currency` *is equal to* USD. |
++| **Action** | Send a notification to a Slack channel. |
++
++### Get notified about large payments in the Dashboard
++
++Open the [Get notified about large payments workflow](https://dashboard.stripe.com/workflows/create?recipe=order_personalization) in the Dashboard to customize it and save your changes as a new workflow. You can adjust or remove the 1,000 USD threshold to change which payments send a notification.
++
++Before publishing, [set up the Slack app](https://docs.stripe.com/use-stripe-apps/stripe-workflows-slack.md#install) if needed. Then [configure the Slack action](https://docs.stripe.com/use-stripe-apps/stripe-workflows-slack.md#configure-action) with your channel and message.
++
++### Set up a workflow that notifies you about large payments
+ 
+ 1. Go to [Workflows](https://dashboard.stripe.com/workflows) in the Dashboard.
+ 
+@@ -27,43 +27,30 @@
+ 
+ 3. Click **Untitled workflow**, and enter a name for the workflow.
+ 
+-4. Click **Add a trigger** >  **Payment intent succeeded**.
+-
+-5. Under **Trigger conditions**:
+-
+-   - Select **Amount** (this is a dynamic reference to the `amount` from the payment).
+-   - Select **is greater than**.
+-   - Enter `1,000`. The currency is automatically set to the location of your business.
++4. Click **Add a trigger** > **Payment intent succeeded**.
++
++5. Under **Trigger conditions**, click **Add condition**:
++
++   - Select **Amount**.
++   - Select **is greater than or equal to**.
++   - Enter `1,000` for the amount and select **USD** for the currency.
+ 
+ 6. Click **Done**.
+ 
+-7. Click **+** > **Add action** > **Email team member**.
+-
+-   - **To**: Enter the team member who receives the email.
+-
+-   - **Body**: Instruct the team member to add a handwritten thank you note before shipping.
+-
+-   - **Append body**: Add additional details about the payment to the email.
+-
+-     - Create your first field:
+-
+-|  |
+-|  |
+-| **My label** | Enter `Key`.                                                                                            |
+-| **Value**    | Click **+**, and select `Customer ID`(this is a dynamic reference to the Customer ID from the payment). |
+-
+-     - Create your second field:
+-
+-|  |
+-|  |
+-| **My label** | Enter `Key`.                                                                                                         |
+-| **Value**    | Click the plus symbol (**+**), and select **Amount** (this is a dynamic reference to the `amount` from the payment). |
+-
+-8. (Optional) Click **Preview** to preview the email being sent to your team.
+-
+-9. Click **Done**.
+-
+-10. Click **Publish**.
++7. If needed, install the [Slack app](https://marketplace.stripe.com/apps/slack-workflows) from the Stripe App Marketplace and [connect it to your Slack workspace](https://docs.stripe.com/use-stripe-apps/stripe-workflows-slack.md#connect-to-slack).
++
++8. If the app isn’t already in your Slack channel, [invite it to the channel](https://docs.stripe.com/use-stripe-apps/stripe-workflows-slack.md#add-channel).
++
++9. Click **Add a step**, select **Add action**, and choose **Send Slack Notification**:
++
++   - **Slack channel**: Select the channel for the notification.
++   - **Message template**: Enter the notification text.
++
++   See [Slack action configuration](https://docs.stripe.com/use-stripe-apps/stripe-workflows-slack.md#configure-action) for details on all fields.
++
++10. Click **Done**.
++
++11. Click **Publish**.
+ 
+ ## Tag valuable customers 
+ 
+@@ -82,7 +69,7 @@
+ 
+ ### Tag customers in the Dashboard
+ 
+-You can access the [Tag valuable customers workflow](https://dashboard.stripe.com/workflows/create?recipe=order_personalization) in the Dashboard. You can edit and customize it and save it as a new workflow. You can always access this original workflow if needed.
++Open the [Tag valuable customers workflow](https://dashboard.stripe.com/workflows/create?recipe=customer_tagging) in the Dashboard to customize it and save your changes as a new workflow. The original remains available.
+ 
+ ### Set up a workflow to tag valuable customers
+ 
+@@ -153,9 +140,7 @@
+ |  |
+ | **Trigger** | Early fraud warning created |
+ | **Action** | Retrieve a charge. This action provides details about the charge that triggered the early fraud warning. Stripe uses a dynamic reference to the charge ID associated with the early fraud warning which provides the data Stripe needs to decide what action to take next. |
+-| **Action** | Add a condition:
+-- If condition is met (the `amount` from the charge *is less than* the dispute fee), then refund the charge.
+-- If the condition isn’t met, the workflow sends an email to a team member to investigate further. |
++| **Action** | Add a condition: - If condition is met (the `amount` from the charge *is less than* the dispute fee), then refund the charge. - If the condition isn’t met, the workflow sends an email to a team member to investigate further. |
+ | **Action** | Create a refund. This action refunds the charge by using a dynamic reference for the `amount` and the `charge ID` associated with the early fraud warning that started this workflow. |
+ | **Action** | Email a team member. |
+ 
+@@ -187,7 +172,7 @@
+ 
+    - Select **Amount** (the dynamic reference to amount from the `Charge ID`).
+    - Select **is less than**.
+-   - Enter “15” as the amount. The currency is automatically set to the location of your business. This example business is in the US, so the dispute fee is 15 USD.
++   - Enter your dispute fee amount. This example uses `15`. The currency is automatically set based on your business location. See [Stripe pricing](https://stripe.com/pricing) for dispute fees in your region.
+    - Click **Done**. This means if the `amount` from the `charge` is *less than the dispute fee*, the workflow refunds the charge.
+ 
+ 10. Click **Do this** > **Add action** > **Create a refund**:

@@ -65,6 +65,8 @@ Both captures separately list a 100+ payment-method feature/catalog figure, incl
 
 ## Related raw API references
 
+- [[raw/stripe-sdks-android-2026-11-07|sdks/android · 2026-11-07]] — Android SDK payment UI guides for recommended PaymentSheet, custom PaymentSheet FlowController UI, Mobile Payment Element, Address Element, Appearance API, Customer Sheet, Google Pay and legacy Card Element.
+
 - [[raw/stripe-payments-mobile-tap-to-add-2026-11-07|Payment Sheet tap-to-add preview guide]] — November 7, 2026 capture, lines 9-35 and 71-105.
 - [[raw/stripe-payments-mobile-embedded-tap-to-add-2026-11-07|Payment Element tap-to-add preview guide]] — November 7, 2026 capture, lines 9-35 and 71-105.
 - [[raw/stripe-changelog-endive-2026-09-30-removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents-2026-11-07|Endive removal of writable payment method types]] — November 7, 2026 capture, lines 5-36.

@@ -1,0 +1,74 @@
+{
+  "job_id": "api-customers-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customers/list",
+  "raw_path": "raw/stripe-api-customers-list-2026-11-07.md",
+  "raw_sha256": "7171c88301411dd535b9495ca0b68357cc6d2e94b5735b6f552b61e669f6902e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 82
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The customers are returned sorted by creation date, with the most recent customers appearing first.",
+      "location": "raw/stripe-api-customers-list-2026-11-07.md:7"
+    },
+    {
+      "text": "A case-sensitive filter on the list based on the customer’s `email` field.",
+      "location": "raw/stripe-api-customers-list-2026-11-07.md:64"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-customers-list-2026-11-07.md:72"
+    },
+    {
+      "text": "The response will not include customers with test clocks if this parameter is not set.",
+      "location": "raw/stripe-api-customers-list-2026-11-07.md:78"
+    },
+    {
+      "text": "If no more customers are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-customers-list-2026-11-07.md:82"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Root links to the Stripe-specific sources and concepts index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 609–614 and 798–802 plus searches for Customers list and test clock",
+      "finding": "Routes Billing object relationships and the Accounts v2 customer model. No dedicated Customers v1 list or test-clock entry surfaced."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "relevant matches at lines 15, 24, 30–31 and 48–50",
+      "finding": "Distinguishes Customers v1 Customer and v2 customer-configured Account; no listing semantics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "lines 14–20 and 24–30",
+      "finding": "Describes supported v2 identities and retrieving/updating with an Account ID through some /v1/customers paths. Those account-specific actions do not establish account inclusion in this list."
+    }
+  ],
+  "findings": [
+    "GET lists Customers newest first with optional creation dates and exact case-sensitive email filtering.",
+    "When no test_clock filter is provided, customers associated with test clocks are omitted. Specifying a test clock returns its associated customers.",
+    "Cursor pagination uses ending_before or starting_after, with limit 1–100 default 10 and an empty data array when no more are available.",
+    "The authenticated example uses 2026-10-28.endive. The sample shows Customer records in test mode and does not settle Accounts v2 list coverage."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A later reviewed Customer API summary should surface the default omission of test-clock customers, which can make a simulated customer seem missing despite the endpoint title, and the case-sensitive exact email match.",
+  "proposed_routing": "Link a Customer API summary from the Stripe index and the Customers v1 row in the Billing API overview. Include list retrieval and the test_clock exception in the same route as other material Customers API operations.",
+  "uncertainties": [
+    "The query link for created supplies nested field navigation only; the capture does not supply nested details.",
+    "No endpoint-specific failure behavior, request execution, or inclusion rules for customer-configured Accounts are established."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/customers/list documents listing your Customers by creation date, newest first (raw lines 5-7). A secret-key GET /v1/customers example uses Stripe-Version 2026-10-28.endive and limit=3 (raw lines 9-16). The optional created filter narrows by time interval, and email matches exactly with case sensitivity (raw lines 58-66 and raw line 82). Use ending_before for the previous page and starting_after for the next, with page limit 1–100 default 10 (raw lines 68-75). Specifying test_clock lists customers associated with that clock. Omitting it excludes customers with test clocks (raw lines 77-78). Returns describes an array of up to limit Customer objects in data, empty when no more are available (raw lines 80-82), and the response sample is test-mode (raw lines 20-45). The capture does not state endpoint-specific errors, show state changes or establish list inclusion for Accounts v2.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customers/list as evidence for a concise Customers API retrieval summary. The Stripe index routes through the Billing API overview and Accounts v2 customer-model source, which explain customer identities but cannot answer why a known test-clock customer is missing from the ordinary list. Raw lines 77-78 give the material default exclusion and filter; raw lines 63-66 and raw line 82 establish the exact case-sensitive email match. Route from the Billing API overview's Customers v1 row. Preserve the auth and example API-version scope (raw lines 12-15), the distinction between listing Customers and v2 account-specific operations, and the empty data behavior (raw lines 80-82). The created query link is navigation for unread nested details (raw lines 60-61)."
+  }
+}

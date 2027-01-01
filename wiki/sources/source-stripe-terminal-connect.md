@@ -53,8 +53,14 @@ Connected accounts must have the `card_payments` capability to perform Terminal 
 - Use `transfer_group` for tracking related payments and transfers
 - After capture: create transfers to connected accounts
 - **`source_transaction` trick**: tie transfer to specific charge to avoid balance timing issues (transfer executes when charge funds settle)
+
+> [!warning] Contradiction
+> The April 24 Terminal guide describes execution when the charge funds become available (Terminal raw line 519). The November 7 Create parameter says the pending balance transfers immediately and funds become available when the charge becomes available (Create raw lines 68–69). The two captures leave the execution wording unresolved. See [[source-stripe-api-transfers-create#Transfer creation and funds availability]].
+
 - Can split one payment across multiple connected accounts with separate transfers
 - Dashboard: view data logged into platform account
+
+- [[source-stripe-api-transfers-object]] — November Connect Transfer object and its separate charge and reversal identifiers.
 
 ### ConnectionToken scoping for all types
 
@@ -68,3 +74,12 @@ Use `location` parameter when creating ConnectionToken to restrict which readers
 ## Raw Sources
 
 - [[stripe-terminal-connect-2025]] — verbatim Terminal + Connect guide (all 3 charge types + platform-owned readers preview)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-features-connect-2026-11-07|terminal/features/connect · 2026-11-07]] — Stripe Terminal for Connect platforms — Direct charges, Destination charges, and Separate charges and transfers
+  - Direct charges `?connect-charge-type=direct` (uncollected)
+  - Destination charges `?connect-charge-type=destination` (uncollected)
+  - Separate charges and transfers `?connect-charge-type=separate` (uncollected)

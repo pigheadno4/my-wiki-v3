@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3176",
+    "stage": "source",
+    "raw_sha256": "dc258ae5dd2eba7c42dbce6ee90d79cc76c225b1562455f2b08d138c988271ca",
+    "result_sha256": "9f8b7b446a6e439d5de5f6076ecaad2e93f396a40226ea6cf4123b5c9b4eed09",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3176",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-invoicing-payment-methods.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/payment-methods",
+    "raw_path": "raw/stripe-invoicing-payment-methods-2026-12-29.md",
+    "raw_sha256": "dc258ae5dd2eba7c42dbce6ee90d79cc76c225b1562455f2b08d138c988271ca",
+    "concept": "stripe-subscriptions-invoices",
+    "source_baseline": "16092a33399c847038102aecc74619dc6f75fc35e69eebfbde0b0903af591d46",
+    "concept_baseline": "9d26527ef365741bd6238b91545a9486516c95d61fe5b1dc211efb401fe32eb1"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3176",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Invoicing Payment Methods\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/payment-methods\"\nraw_files:\n  - \"stripe-invoicing-payment-methods-2026-12-29.md\"\n  - stripe-invoicing-payment-methods-2026-11-07.md\ntags:\n  - stripe\n  - invoicing\n  - payment-methods\n---\n\n## December 29, 2026 · Payment methods\n\nStripe’s December 29, 2026 Invoicing guide allows bank transfer as a default for USD and GBP invoices and requires `send_invoice` for WeChat Pay. It also adds Hong Kong and Japan to the listed business locations for BLIK.\n\n- Stripe automatically skips enabled methods whose restrictions apply to the invoice. Check currency, business location, amount and collection method before choosing defaults.\n- When overriding `payment_settings.payment_method_types`, include the type of any default payment method configured on the associated customer-configured Account, Customer or Subscription. Otherwise, payment fails.\n- If restrictions exclude every automatic choice or a manually selected method, Stripe sends `invoice.finalization_failed`. Inspect `last_finalization_error` and update `payment_settings` to include at least one valid method.\n\nOn November 7, 2026, bank transfer was limited to individual invoices, BLIK omitted Hong Kong and Japan from its business locations, and WeChat Pay listed no limitations (lines 23, 26 and 48). On December 29, 2026, bank transfer can be a default for USD and GBP only, BLIK adds both locations, and WeChat Pay requires `send_invoice` (lines 23, 26 and 48). Bank transfer and BLIK still require `send_invoice`. The revised curl example retains the same payment method types and override guidance (November 7, lines 78–89 and December 29, lines 78–87).\n\nEvidence — [[raw/stripe-invoicing-payment-methods-2026-12-29|Payment methods, December 29]] · Supported payment methods, lines 15–48, especially bank transfer at 23, BLIK at 26 and WeChat Pay at 48. See lines 9 and 56–68 for defaults and lines 78–96 for overrides and finalization errors.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\nThis November 7, 2026 Stripe Docs capture describes how Stripe selects payment methods that are eligible for an invoice, how Dashboard and Connect settings affect defaults, and how invoice overrides can affect payment or finalization.\n\n## November 2026 Invoicing payment method support\n\nStripe uses invoice template defaults to select methods automatically and skips methods whose limitations apply to the invoice, such as limits based on currency or amount. The dated table lists support by method, currency, business location, and limitations. [Dated capture, lines 7–48](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L7-L48)\n\n- The rows for Affirm, Afterpay/Clearpay, bank transfer, and Klarna specify individual invoices and the `send_invoice` collection method. [Dated capture, lines 18–23 and 35](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L18-L35)\n- BLIK (PLN), Crypto, Konbini, MB WAY, Multibanco, PayNow, and PromptPay have a `send_invoice` requirement in their respective rows. The table also gives each method’s other restrictions. [Dated capture, lines 26–44](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L26-L44)\n\nThe corresponding November 2026 cross-product matrix, summarized in [[source-stripe-payment-method-support#Product and Checkout mode|Stripe payment method support]], lists BLIK as supported for Invoicing without specifying collection mode and labels Afterpay/Clearpay for Invoicing as private preview. Use the invoice-specific table for its documented collection-mode restrictions. See [[source-stripe-invoicing-link#Invoice-Specific Payment Methods|Link with Invoicing]] for the Link-specific route and [[source-stripe-subscriptions-payment-methods-setting#Ineligible types and possible errors|subscription payment method settings]] for subscription eligibility errors.\n\n## Dashboard and Connect defaults\n\nSet invoice defaults in Dashboard **Invoice settings** and save the selection. A Connect platform can enable the Stripe **Default** configuration in the Dashboard or create a custom configuration for dynamic payment methods. The platform can also manage payment methods for individual connected accounts through the Payment Method Configuration API. Connected accounts can still enable and disable individual methods after the platform enables the default. [Dated capture, lines 50–68](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L50-L68)\n\nAn unpaid invoice becomes overdue after its due date. Stripe sends reminders by default, and the Dashboard lets users disable automatic collection once an invoice is past due. [Dated capture, lines 70–72](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L70-L72)\n\n## Invoice overrides and finalization failures\n\nSet `payment_settings.payment_method_types` to override the methods on an individual invoice. If an Account (when Accounts v2 is used for customer configuration), Customer, or Subscription has a default PaymentMethod, include its type in the override or the payment fails. [Dated capture, lines 74–89](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L74-L89)\n\nInvoice finalization can fail when every automatically selected method is restricted or a manually selected method is restricted. Stripe sends `invoice.finalization_failed`. Inspect `last_finalization_error` and update `payment_settings` to include at least one valid method. Some methods also expose `payment_method_options`. See [[source-stripe-api-invoices#Invoice events|Stripe Invoices API events]] for the generic event and field. [Dated capture, lines 91–102](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L91-L102)\n\n## Related\n\n- [[stripe]]\n- [[stripe-subscriptions-invoices]]\n- [[stripe-index#Sources|Stripe sources]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-payment-methods-2026-12-29|December 29, 2026 · Payment methods]]\n\n- [[raw/stripe-invoicing-payment-methods-2026-11-07|Stripe Invoicing payment methods, November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "for USD and GBP invoices. For other currencies, you can only add it to individual invoices.",
+        "location": "L23"
+      },
+      {
+        "text": "PLN | Australia, Canada, Europe, Hong Kong, Japan, Singapore, United States",
+        "location": "L26"
+      },
+      {
+        "text": "Australia, Canada, Europe, Hong Kong, Japan, Singapore, United Kingdom, United States | Invoices that use this payment method only support the `send_invoice`",
+        "location": "L48"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3176-route",
+          "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-payment-methods#December 29, 2026 · Payment methods|Payment methods]] — December 2026 Stripe Invoicing guide to payment method eligibility, bank transfer defaults and collection restrictions.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-payment-methods-2026-12-29.md",
+    "raw_sha256": "dc258ae5dd2eba7c42dbce6ee90d79cc76c225b1562455f2b08d138c988271ca",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3176",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison at lines 23, 26 and 48. The chapter and standalone answers preserve the bank transfer currency limits, BLIK business locations and applicable send_invoice restrictions. The override warning and finalization guidance match the December capture at lines 78–96. The revised curl example retains the same payment method types. All three quotes match their stated locations. The reciprocal link accurately describes the guide and targets the dated chapter. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3176-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:34:46+00:00",
+    "job": "S3176",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e20820a6ac3c1686d58a0a072a479eeedb5aa8e522f6acddf9a491d8448c02bb",
+    "deadline": 165,
+    "bytes": 64144,
+    "thread_sha256": "4a4b24187428c2a558a320111bcb13d149f1f8d8b00e012fedb67bf11476621e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23238,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 171,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:35:05+00:00",
+    "elapsed": 18.51311970804818,
+    "answer": "36e7d847e7770c430054614be1ad27cbc30d7e6f6f4c48f33ad1c0b39204ee6f"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:34:46+00:00",
+    "job": "S3176",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e20820a6ac3c1686d58a0a072a479eeedb5aa8e522f6acddf9a491d8448c02bb",
+    "deadline": 165,
+    "bytes": 64144,
+    "thread_sha256": "4a4b24187428c2a558a320111bcb13d149f1f8d8b00e012fedb67bf11476621e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23238,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 171,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:35:05+00:00",
+    "elapsed": 18.51311970804818,
+    "answer": "36e7d847e7770c430054614be1ad27cbc30d7e6f6f4c48f33ad1c0b39204ee6f"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "for USD and GBP invoices. For other currencies, you can only add it to individual invoices."
+      },
+      {
+        "line": 26,
+        "text": "PLN | Australia, Canada, Europe, Hong Kong, Japan, Singapore, United States"
+      },
+      {
+        "line": 48,
+        "text": "Australia, Canada, Europe, Hong Kong, Japan, Singapore, United Kingdom, United States | Invoices that use this payment method only support the `send_invoice`"
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 Invoicing guide allows bank transfer as a default for USD and GBP invoices and requires `send_invoice` for WeChat Pay. It also adds Hong Kong and Japan to the listed business locations for BLIK.",
+    "details": "- Stripe automatically skips enabled methods whose restrictions apply to the invoice. Check currency, business location, amount and collection method before choosing defaults.\n- When overriding `payment_settings.payment_method_types`, include the type of any default payment method configured on the associated customer-configured Account, Customer or Subscription. Otherwise, payment fails.\n- If restrictions exclude every automatic choice or a manually selected method, Stripe sends `invoice.finalization_failed`. Inspect `last_finalization_error` and update `payment_settings` to include at least one valid method.",
+    "change": "On November 7, 2026, bank transfer was limited to individual invoices, BLIK omitted Hong Kong and Japan from its business locations, and WeChat Pay listed no limitations (lines 23, 26 and 48). On December 29, 2026, bank transfer can be a default for USD and GBP only, BLIK adds both locations, and WeChat Pay requires `send_invoice` (lines 23, 26 and 48). Bank transfer and BLIK still require `send_invoice`. The revised curl example retains the same payment method types and override guidance (November 7, lines 78–89 and December 29, lines 78–87).",
+    "locator": "Supported payment methods, lines 15–48, especially bank transfer at 23, BLIK at 26 and WeChat Pay at 48. See lines 9 and 56–68 for defaults and lines 78–96 for overrides and finalization errors.",
+    "caption": "December 2026 Stripe Invoicing guide to payment method eligibility, bank transfer defaults and collection restrictions.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 Invoicing guide to choose invoice payment methods, configure defaults and override individual invoices. Activate Dashboard defaults in the invoice payment method configuration. Stripe skips restricted methods during automatic selection. Bank transfer, BLIK and WeChat Pay all require `send_invoice`, even where bank transfer can be a default (lines 9, 23, 26, 48 and 56–58). An API override must include the type of any default payment method configured on the associated customer-configured Account, Customer or Subscription or payment fails (lines 78–87).",
+      "On November 7, 2026, Stripe’s Invoicing table restricted bank transfer to individual invoices, omitted Hong Kong and Japan from BLIK business locations and listed no WeChat Pay limitation (lines 23, 26 and 48). On December 29, 2026, the table allows bank transfer defaults for USD and GBP while retaining individual selection for other supported currencies. It adds Hong Kong and Japan as business locations for PLN BLIK payments and specifies `send_invoice` for WeChat Pay. Keep `send_invoice` for bank transfer and BLIK as before, and exclude WeChat Pay from automatic-charge configurations under the December guidance (lines 23, 26 and 48). These captures establish documented eligibility criteria, not a rollout date or account approval."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:34:05+00:00",
+    "job": "S3176",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "21caa4331a2f3b9e247dde068a2737d89ef3de54096350238246e6aea7f963c3",
+    "deadline": 165,
+    "bytes": 57476,
+    "thread_sha256": "b89d25c2529a6a72119d7f01c35cebb7817f678ea41a236fc4b520d5d98e3237",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21509,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 767,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:39+00:00",
+    "elapsed": 33.283322791801766,
+    "answer": "1daa4fd8b1edde8d9230b9995502d0fa88b8f029a71b6036a70275ada564c0dd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:34:05+00:00",
+    "job": "S3176",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "21caa4331a2f3b9e247dde068a2737d89ef3de54096350238246e6aea7f963c3",
+    "deadline": 165,
+    "bytes": 57476,
+    "thread_sha256": "b89d25c2529a6a72119d7f01c35cebb7817f678ea41a236fc4b520d5d98e3237",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21509,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 767,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:34:39+00:00",
+    "elapsed": 33.283322791801766,
+    "answer": "1daa4fd8b1edde8d9230b9995502d0fa88b8f029a71b6036a70275ada564c0dd"
+  },
+  "source/approved.json": {
+    "job": "S3176",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3176",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Invoicing Payment Methods\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/payment-methods\"\nraw_files:\n  - \"stripe-invoicing-payment-methods-2026-12-29.md\"\n  - stripe-invoicing-payment-methods-2026-11-07.md\ntags:\n  - stripe\n  - invoicing\n  - payment-methods\n---\n\n## December 29, 2026 · Payment methods\n\nStripe’s December 29, 2026 Invoicing guide allows bank transfer as a default for USD and GBP invoices and requires `send_invoice` for WeChat Pay. It also adds Hong Kong and Japan to the listed business locations for BLIK.\n\n- Stripe automatically skips enabled methods whose restrictions apply to the invoice. Check currency, business location, amount and collection method before choosing defaults.\n- When overriding `payment_settings.payment_method_types`, include the type of any default payment method configured on the associated customer-configured Account, Customer or Subscription. Otherwise, payment fails.\n- If restrictions exclude every automatic choice or a manually selected method, Stripe sends `invoice.finalization_failed`. Inspect `last_finalization_error` and update `payment_settings` to include at least one valid method.\n\nOn November 7, 2026, bank transfer was limited to individual invoices, BLIK omitted Hong Kong and Japan from its business locations, and WeChat Pay listed no limitations (lines 23, 26 and 48). On December 29, 2026, bank transfer can be a default for USD and GBP only, BLIK adds both locations, and WeChat Pay requires `send_invoice` (lines 23, 26 and 48). Bank transfer and BLIK still require `send_invoice`. The revised curl example retains the same payment method types and override guidance (November 7, lines 78–89 and December 29, lines 78–87).\n\nEvidence — [[raw/stripe-invoicing-payment-methods-2026-12-29|Payment methods, December 29]] · Supported payment methods, lines 15–48, especially bank transfer at 23, BLIK at 26 and WeChat Pay at 48. See lines 9 and 56–68 for defaults and lines 78–96 for overrides and finalization errors.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\nThis November 7, 2026 Stripe Docs capture describes how Stripe selects payment methods that are eligible for an invoice, how Dashboard and Connect settings affect defaults, and how invoice overrides can affect payment or finalization.\n\n## November 2026 Invoicing payment method support\n\nStripe uses invoice template defaults to select methods automatically and skips methods whose limitations apply to the invoice, such as limits based on currency or amount. The dated table lists support by method, currency, business location, and limitations. [Dated capture, lines 7–48](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L7-L48)\n\n- The rows for Affirm, Afterpay/Clearpay, bank transfer, and Klarna specify individual invoices and the `send_invoice` collection method. [Dated capture, lines 18–23 and 35](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L18-L35)\n- BLIK (PLN), Crypto, Konbini, MB WAY, Multibanco, PayNow, and PromptPay have a `send_invoice` requirement in their respective rows. The table also gives each method’s other restrictions. [Dated capture, lines 26–44](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L26-L44)\n\nThe corresponding November 2026 cross-product matrix, summarized in [[source-stripe-payment-method-support#Product and Checkout mode|Stripe payment method support]], lists BLIK as supported for Invoicing without specifying collection mode and labels Afterpay/Clearpay for Invoicing as private preview. Use the invoice-specific table for its documented collection-mode restrictions. See [[source-stripe-invoicing-link#Invoice-Specific Payment Methods|Link with Invoicing]] for the Link-specific route and [[source-stripe-subscriptions-payment-methods-setting#Ineligible types and possible errors|subscription payment method settings]] for subscription eligibility errors.\n\n## Dashboard and Connect defaults\n\nSet invoice defaults in Dashboard **Invoice settings** and save the selection. A Connect platform can enable the Stripe **Default** configuration in the Dashboard or create a custom configuration for dynamic payment methods. The platform can also manage payment methods for individual connected accounts through the Payment Method Configuration API. Connected accounts can still enable and disable individual methods after the platform enables the default. [Dated capture, lines 50–68](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L50-L68)\n\nAn unpaid invoice becomes overdue after its due date. Stripe sends reminders by default, and the Dashboard lets users disable automatic collection once an invoice is past due. [Dated capture, lines 70–72](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L70-L72)\n\n## Invoice overrides and finalization failures\n\nSet `payment_settings.payment_method_types` to override the methods on an individual invoice. If an Account (when Accounts v2 is used for customer configuration), Customer, or Subscription has a default PaymentMethod, include its type in the override or the payment fails. [Dated capture, lines 74–89](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L74-L89)\n\nInvoice finalization can fail when every automatically selected method is restricted or a manually selected method is restricted. Stripe sends `invoice.finalization_failed`. Inspect `last_finalization_error` and update `payment_settings` to include at least one valid method. Some methods also expose `payment_method_options`. See [[source-stripe-api-invoices#Invoice events|Stripe Invoices API events]] for the generic event and field. [Dated capture, lines 91–102](../../raw/stripe-invoicing-payment-methods-2026-11-07.md#L91-L102)\n\n## Related\n\n- [[stripe]]\n- [[stripe-subscriptions-invoices]]\n- [[stripe-index#Sources|Stripe sources]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-payment-methods-2026-12-29|December 29, 2026 · Payment methods]]\n\n- [[raw/stripe-invoicing-payment-methods-2026-11-07|Stripe Invoicing payment methods, November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "for USD and GBP invoices. For other currencies, you can only add it to individual invoices.",
+          "location": "L23"
+        },
+        {
+          "text": "PLN | Australia, Canada, Europe, Hong Kong, Japan, Singapore, United States",
+          "location": "L26"
+        },
+        {
+          "text": "Australia, Canada, Europe, Hong Kong, Japan, Singapore, United Kingdom, United States | Invoices that use this payment method only support the `send_invoice`",
+          "location": "L48"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3176-route",
+            "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-invoicing-payment-methods#December 29, 2026 · Payment methods|Payment methods]] — December 2026 Stripe Invoicing guide to payment method eligibility, bank transfer defaults and collection restrictions.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-invoicing-payment-methods-2026-12-29.md",
+      "raw_sha256": "dc258ae5dd2eba7c42dbce6ee90d79cc76c225b1562455f2b08d138c988271ca",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 23,
+          "text": "for USD and GBP invoices. For other currencies, you can only add it to individual invoices."
+        },
+        {
+          "line": 26,
+          "text": "PLN | Australia, Canada, Europe, Hong Kong, Japan, Singapore, United States"
+        },
+        {
+          "line": 48,
+          "text": "Australia, Canada, Europe, Hong Kong, Japan, Singapore, United Kingdom, United States | Invoices that use this payment method only support the `send_invoice`"
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 Invoicing guide allows bank transfer as a default for USD and GBP invoices and requires `send_invoice` for WeChat Pay. It also adds Hong Kong and Japan to the listed business locations for BLIK.",
+      "details": "- Stripe automatically skips enabled methods whose restrictions apply to the invoice. Check currency, business location, amount and collection method before choosing defaults.\n- When overriding `payment_settings.payment_method_types`, include the type of any default payment method configured on the associated customer-configured Account, Customer or Subscription. Otherwise, payment fails.\n- If restrictions exclude every automatic choice or a manually selected method, Stripe sends `invoice.finalization_failed`. Inspect `last_finalization_error` and update `payment_settings` to include at least one valid method.",
+      "change": "On November 7, 2026, bank transfer was limited to individual invoices, BLIK omitted Hong Kong and Japan from its business locations, and WeChat Pay listed no limitations (lines 23, 26 and 48). On December 29, 2026, bank transfer can be a default for USD and GBP only, BLIK adds both locations, and WeChat Pay requires `send_invoice` (lines 23, 26 and 48). Bank transfer and BLIK still require `send_invoice`. The revised curl example retains the same payment method types and override guidance (November 7, lines 78–89 and December 29, lines 78–87).",
+      "locator": "Supported payment methods, lines 15–48, especially bank transfer at 23, BLIK at 26 and WeChat Pay at 48. See lines 9 and 56–68 for defaults and lines 78–96 for overrides and finalization errors.",
+      "caption": "December 2026 Stripe Invoicing guide to payment method eligibility, bank transfer defaults and collection restrictions.",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s December 29, 2026 Invoicing guide to choose invoice payment methods, configure defaults and override individual invoices. Activate Dashboard defaults in the invoice payment method configuration. Stripe skips restricted methods during automatic selection. Bank transfer, BLIK and WeChat Pay all require `send_invoice`, even where bank transfer can be a default (lines 9, 23, 26, 48 and 56–58). An API override must include the type of any default payment method configured on the associated customer-configured Account, Customer or Subscription or payment fails (lines 78–87).",
+        "On November 7, 2026, Stripe’s Invoicing table restricted bank transfer to individual invoices, omitted Hong Kong and Japan from BLIK business locations and listed no WeChat Pay limitation (lines 23, 26 and 48). On December 29, 2026, the table allows bank transfer defaults for USD and GBP while retaining individual selection for other supported currencies. It adds Hong Kong and Japan as business locations for PLN BLIK payments and specifies `send_invoice` for WeChat Pay. Keep `send_invoice` for bank transfer and BLIK as before, and exclude WeChat Pay from automatic-charge configurations under the December guidance (lines 23, 26 and 48). These captures establish documented eligibility criteria, not a rollout date or account approval."
+      ]
+    },
+    "review": {
+      "job_id": "S3176",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison at lines 23, 26 and 48. The chapter and standalone answers preserve the bank transfer currency limits, BLIK business locations and applicable send_invoice restrictions. The override warning and finalization guidance match the December capture at lines 78–96. The revised curl example retains the same payment method types. All three quotes match their stated locations. The reciprocal link accurately describes the guide and targets the dated chapter. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3176-route"
+      ]
+    },
+    "review_sha256": "36e7d847e7770c430054614be1ad27cbc30d7e6f6f4c48f33ad1c0b39204ee6f",
+    "worker_sha256": "1daa4fd8b1edde8d9230b9995502d0fa88b8f029a71b6036a70275ada564c0dd",
+    "baseline": "16092a33399c847038102aecc74619dc6f75fc35e69eebfbde0b0903af591d46"
+  }
+}

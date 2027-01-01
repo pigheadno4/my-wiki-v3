@@ -1,0 +1,38 @@
+---
+title: "Stripe — Invoice object"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/invoices/object"
+raw_files:
+  - "stripe-api-invoices-object-2026-11-07.md"
+tags: [stripe, billing, invoices, api, payment-collection, invoice-payments]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] invoice object has `status` values `draft`, `open`, `paid`, `uncollectible`, and `void`, with timestamps in `status_transitions`. The Create Preview endpoint's response uses an `upcoming_in` ID prefix. See [[source-stripe-api-invoices-create-preview]] for the separate preview contract (raw lines 113–119 and 341–354).
+
+## Amounts and retry tracking
+
+`amount_due` is the amount currently due. It can be zero because of a minimum charge or applicable customer credit, and it takes a positive starting balance into account. `amount_paid` is the amount actually paid and `amount_remaining` is the difference between due and paid. An overpayment is credited to the customer's credit balance. Request the includable `amount_paid_off_stripe` with `expand` to see the amount paid outside Stripe. Keep these separate from `total`, which is after discounts and taxes (raw lines 130–143 and 356–375).
+
+`attempt_count` tracks the retry schedule. Any payment attempt can count as the first attempt; subsequent manual attempts do not advance the schedule. After a non-retryable failure, automatic retries can remain scheduled and the counter can increase, while execution requires a new payment method. `attempted` separately says whether a payment attempt occurred, and `next_payment_attempt` is null for `send_invoice` (raw lines 151–155 and 293–294).
+
+## Finalization and customer snapshot
+
+- `auto_advance=false` requires an explicit action for state advancement. The nullable `automatically_finalizes_at` is a future schedule for a draft. Use the `finalized_at` transition for the actual finalization time (raw lines 157–164 and 353–354).
+- Customer address, email, name, phone, shipping and tax details mirror the Customer until the invoice is finalized, after which the object reference says they stop updating. `hosted_invoice_url` and `invoice_pdf` are null before finalization (raw lines 214–237 and 269–273). See [[source-stripe-invoicing-link#Hosted URL and Invoice Status]].
+- `last_finalization_error` describes the prior finalization attempt and clears on successful finalization (raw lines 278–279). See [[source-stripe-api-invoices#Collection and customer credit]] for the family timing scope and [[stripe-subscriptions-invoices#Working with the draft window]] for the subscription workflow.
+
+## Payments and line collections
+
+Both `payments` and the nullable `confirmation_secret` are includable through `expand`. The latter is described as currently containing the client secret of the PaymentIntent created during invoice finalization. That field description does not resolve the PaymentIntent-creation scope documented at [[source-stripe-billing-apis#Billing object chain]]. The non-live draft fixture includes an empty `payments` collection, while the field schema says it is not returned by default. Use [[source-stripe-api-invoice-payment-list]] for the separate allocation collection and [[source-stripe-api-invoices-attach-payment]] for attaching a payment (raw lines 60–99, 196–197 and 305–309).
+
+`lines` lists pending Invoice Items, including prorations, in reverse chronological order, then subscription items in reverse chronological order, then items added after invoice creation in chronological order. See [[source-stripe-subscriptions-invoices#Retrieve all invoice line items]] for the full line collection (raw lines 284–285).
+
+- [[raw/stripe-changelog-2012-10-26-invoices-include-invoice-line-items-sublist-2026-11-07]] — 2012-10-26 historical Stripe API change. Invoices now include a sublist of invoice line items.
+
+## Raw Sources
+
+- [[raw/stripe-api-invoices-object-2026-11-07|Invoice object, captured 2026-11-07]]

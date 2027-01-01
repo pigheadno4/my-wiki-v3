@@ -1,0 +1,94 @@
+{
+  "job_id": "api-customer-balance-transactions-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_balance_transactions/list",
+  "raw_path": "raw/stripe-api-customer-balance-transactions-list-2026-11-07.md",
+  "raw_sha256": "7d6412b03d9a6cb765a039ad7bc147b0899fa48fe2c0f7e3dd01979bad28642f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    },
+    {
+      "start": 41,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/balance_transactions",
+      "location": "raw/stripe-api-customer-balance-transactions-list-2026-11-07.md:19"
+    },
+    {
+      "text": "Only return customer balance transactions that were created during the given date interval.",
+      "location": "raw/stripe-api-customer-balance-transactions-list-2026-11-07.md:58"
+    },
+    {
+      "text": "Only return transactions that are related to the specified invoice.",
+      "location": "raw/stripe-api-customer-balance-transactions-list-2026-11-07.md:64"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-customer-balance-transactions-list-2026-11-07.md:67"
+    },
+    {
+      "text": "Each entry in the array is a separate customer balance transaction object. If no more items are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-customer-balance-transactions-list-2026-11-07.md:74"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Root PSP catalog routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 305–315, 752–761 and 795–803",
+      "finding": "Routes the Customer Balance source, Customer Balance concept and Accounts v2 guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "Lines 1–91 (complete)",
+      "finding": "Invoice Balance (Credit Balance) at lines 55–57 distinguishes liability adjustments via Customer Balance Transactions from cash balance and bank transfers."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "Lines 1–79 (complete)",
+      "finding": "Balance types at lines 20–30 and cash transaction reference at lines 60–64 distinguish the invoice ledger from cash resources; no exact invoice transaction list locator."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 12–25",
+      "finding": "Says invoice credit balance transaction operations can use Customers v1 paths with the customer-configured Account ID, under the guide’s distinct access context."
+    },
+    {
+      "path": "raw/stripe-api-customer-balance-transactions-2026-11-07.md",
+      "scope": "Lines 1–27 (complete)",
+      "finding": "Lists the exact collection GET at lines 21–23 and defines customer Balance as an invoice debit/credit at lines 25–27, distinguishing create/update/retrieve."
+    },
+    {
+      "path": "raw/stripe-api-pagination-2026-11-07.md",
+      "scope": "Lines 1–99 (complete in 1–54 and 55–99, verified earlier in this lane)",
+      "finding": "Establishes the common v1 cursor/limit/list envelope referenced for routine pagination."
+    }
+  ],
+  "findings": [
+    "The page lists Customer Balance Transactions for a selected customer. The curl GET example uses a secret key, Stripe-Version 2026-10-28.endive and a customer ID path placeholder. Creating a Customer is the sample setup; the documented required input is the path ID.",
+    "The invoice and creation-interval filters are optional. Limit spans 1–100 with default 10, and existing object IDs delimit cursor pages.",
+    "The response contains up to the limit in separate customer_balance_transaction entries, with an empty data array when no items remain. A test-mode adjustment illustrates a result without an invoice or credit note.",
+    "The exact route concerns the invoice credit balance transaction family. It does not enumerate customer_cash_balance_transaction records and does not modify the balance."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The Credit Balance concept already explains the accounting domain and the family API index directly selects the collection GET. The leaf adds the expected customer path, routine query filters and cursor response. A labeled raw locator is enough for an auditor looking up an invoice's customer credit balance transactions and guards against selection of the cash ledger.",
+  "proposed_routing": "Use wiki/concepts/stripe-customer-balance.md under Invoice Balance (Credit Balance) and wiki/sources/source-stripe-customer-balance.md under Balance types and permitted uses. Link the Customer Balance Transactions family route with a pinned list locator for invoice and creation-time filters at lines 52–74; keep the Accounts v2 guide’s identity and preview context as a separate link.",
+  "uncertainties": [
+    "The primary list page gives a cus_ example and no explicit acct_ list example. The separate Accounts v2 guide supplies its own identity and preview scope.",
+    "The primary does not specify permissions, endpoint errors, detailed created bounds, or filter combination behavior. The sample pin does not establish minimum API version.",
+    "The test response does not demonstrate a live adjustment, an invoice match, a credit note or settlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_balance_transactions/list documents listing transactions that updated one customer's balance (raw lines 5-7). GET /v1/customers/{CUSTOMER_ID}/balance_transactions uses a required ID; the example first creates a Customer to obtain the object, then uses a secret key and Stripe-Version 2026-10-28.endive in the list request (raw lines 9-23, raw lines 52-55). Optional filters select a creation interval or a specific invoice. ending_before/starting_after use object IDs for previous/next pages, with limit 1–100 and default 10 (raw lines 57-70). The response holds up to limit customer balance transaction objects in data, empty when exhausted (raw lines 72-74). The example is a USD test-mode adjustment with no linked invoice or credit note (raw lines 25-49). The Customer Balance concept and separately read family index place these transactions in the invoice credit ledger, distinct from customer cash balance. The listing capture leaves account access, minimum API version, specific errors and state transitions unestablished.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/customer_balance_transactions/list. Follow wiki/index.md → wiki/stripe-index.md → wiki/concepts/stripe-customer-balance.md, Invoice Balance (Credit Balance), and the indexed Customer Balance source. Route those pages to the API family index, which links this exact collection GET. The primary gives the required customer path and routine optional invoice/created filters, paging and response semantics (raw lines 18-22, raw lines 52-74). The related balance-guide URL and linked created field details are navigation (raw line 7, raw line 57). Keep the invoice/cash ledger distinction, the sample version, the sample's test flag, and the separate Accounts v2 identity/access scope (raw lines 18-22, raw lines 25-49, raw lines 52-64). The primary documents neither an acct_ example nor any live adjustment or failure clause."
+  }
+}

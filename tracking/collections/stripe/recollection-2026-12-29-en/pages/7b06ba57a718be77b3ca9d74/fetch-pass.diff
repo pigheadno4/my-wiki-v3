@@ -1,0 +1,45 @@
+--- raw/stripe-payouts-reconciliation-2026-11-07.md
++++ raw/stripe-payouts-reconciliation-2026-12-29.md
+@@ -41,10 +41,12 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/balance_transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d payout=po_xxx
++  -d "payout={{PAYOUT_ID}}"
+ ```
+ 
+ If you need more results than the default 10, set the [limit](https://docs.stripe.com/api/balance_transactions/list.md#balance_transaction_list-limit) parameter in the request or use Stripe’s [auto-pagination](https://docs.stripe.com/api/pagination/auto.md).
++
++You can’t combine the `payout` and `source` parameters in the same request. To check whether a payout includes a specific object, such as a transfer, list the payout’s balance transactions and compare each `source` with the object’s ID.
+ 
+ The response returns an array of BalanceTransactions objects for the specified payout:
+ 
+@@ -85,7 +87,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/balance_transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d payout=po_xxx \
++  -d "payout={{PAYOUT_ID}}" \
+   -d "expand[]=data.source"
+ ```
+ 
+@@ -132,4 +134,19 @@
+   obj = txn['source']
+   puts "#{obj['id']} #{obj['amount']}"
+ end
+-```+```
++
++## Reconcile payouts for connected accounts
++
++If you’re a Connect platform, you can reconcile your connected accounts’ payouts with the same requests. Set the `Stripe-Account` header to the connected account’s ID and pass a payout ID from that account. Learn more about [making API calls for connected accounts](https://docs.stripe.com/connect/authentication.md#stripe-account-header).
++
++```curl
++curl -G https://api.stripe.com/v1/balance_transactions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "payout={{PAYOUT_ID}}"
++```
++
++This only works for the connected account’s automatic payouts. To itemize a connected account’s payouts, use an automatic [payout schedule](https://docs.stripe.com/connect/manage-payout-schedule.md) for that account. For manual payouts, you’re responsible for reconciling them against the connected account’s transaction history.
++
++If you use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), allow the `balance_read` [permission](https://docs.stripe.com/keys/permissions-reference.md) for connected accounts. If you expand `data.source` and the payout includes application fees, the key also needs the `application_fee_read` permission for connected accounts. Without it, the request might return a `403` error.

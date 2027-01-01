@@ -1,0 +1,79 @@
+{
+  "job_id": "connect-direct-charges-fee-payer-behavior",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/direct-charges-fee-payer-behavior",
+  "raw_path": "raw/stripe-connect-direct-charges-fee-payer-behavior-2026-11-07.md",
+  "raw_sha256": "8b79192e371df23e2f90f46a96c6ee6ffbaa97c0f5edbf26b52d3d6b4cdb8c0c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    },
+    {
+      "start": 49,
+      "end": 89
+    },
+    {
+      "start": 90,
+      "end": 120
+    }
+  ],
+  "quotes": [
+    {
+      "text": "specify `defaults` in the `include` parameter.",
+      "location": "raw/stripe-connect-direct-charges-fee-payer-behavior-2026-11-07.md:14"
+    },
+    {
+      "text": "Any activity occurring at the platform account level is billed to your platform",
+      "location": "raw/stripe-connect-direct-charges-fee-payer-behavior-2026-11-07.md:19"
+    },
+    {
+      "text": "only when you create an account.",
+      "location": "raw/stripe-connect-direct-charges-fee-payer-behavior-2026-11-07.md:39"
+    },
+    {
+      "text": "You can’t set the payer type to either value",
+      "location": "raw/stripe-connect-direct-charges-fee-payer-behavior-2026-11-07.md:71"
+    },
+    {
+      "text": "**Invoicing and Subscriptions**",
+      "location": "raw/stripe-connect-direct-charges-fee-payer-behavior-2026-11-07.md:111"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 4322 and 4329",
+      "finding": "Indexes account configuration and Connect charge types."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md",
+      "scope": "Lines 12–22, Fees and losses",
+      "finding": "Already retrieves v2 payment and application fee concepts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Lines 16–24, Direct and indirect charges",
+      "finding": "General scope leaves product-level allocation unresolved."
+    }
+  ],
+  "findings": [
+    "Fee payer is set at account creation and can be read through distinct v1 and v2 properties. Platform-level activity remains platform-billed.",
+    "This guide adds legacy payer provenance, direct-charge principal versus dispute fees, and a product category matrix."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Accounts v2 coverage retrieves the two main payment fee modes, but lacks v1 and legacy assignments and the product-specific matrix and dispute separation.",
+  "proposed_routing": "Add dated coverage adjacent to wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md#Fees and losses and link from wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges.",
+  "uncertainties": [
+    "The pricing-model warning does not override the creation-only payer rule. The product matrix does not give universal values for Varies rows or all billing behavior for unified beta, and no exact fee or account configuration is observed."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/direct-charges-fee-payer-behavior, inspect v2 defaults.responsibilities.fees_collector with include=defaults or v1 controller.fees.payer. Platform-level activity, including destination charges regardless of on_behalf_of, is always billed to the platform (raw lines 9-19). When Stripe collects fees (v2 stripe/v1 account), set the application fee to the platform fee alone; when application collects, include both platform and processing fees. Fee payer is selected only when creating the account. Legacy type=custom and type=express assign application_custom and application_express, which cannot be selected explicitly, and the guide advises using destination charges for those legacy settings (raw lines 21-75). Direct disputes first debit connected principal, subject to ultimate losses responsibility. The dispute fee uses its separate v1/v2 table, with application debiting the platform; other named values debit the connected account (raw lines 77-96). Product rows differ for legacy payer values, for example platform-billed Invoicing versus connected-billed payment processing. The guide does not establish exact fees or outcomes (raw lines 98-120).",
+    "Q2": "For https://docs.stripe.com/connect/direct-charges-fee-payer-behavior, use source_required near wiki/sources/source-stripe-connect-accounts-v2-connected-account-configuration.md#Fees and losses and cross-link wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges. Existing coverage includes application-fee arithmetic and basic payer roles. This capture adds factual v1-v2 reads, create-only selection, legacy assignment, dispute fee separation and the product matrix (raw lines 9-19, raw lines 37-75, raw lines 77-120). Pricing and reporting links provide navigation (raw lines 23-26, raw lines 55-63). Preserve the distinction between payment processing, product fees, dispute-related fees and ultimate deficit liability, and keep the unified-beta note scoped to dispute fees (raw lines 79-96)."
+  }
+}

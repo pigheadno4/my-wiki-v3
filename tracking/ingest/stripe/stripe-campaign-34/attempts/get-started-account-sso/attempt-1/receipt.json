@@ -1,0 +1,69 @@
+{
+  "job_id": "get-started-account-sso",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/account/sso",
+  "raw_path": "raw/stripe-get-started-account-sso-2026-11-07.md",
+  "raw_sha256": "3a3219b4fa179c23902a915c51bfd94a61f9695b04e5ec3b9a895f154e38be6c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe supports Security Assertion Markup Language (SAML) 2.0",
+      "location": "raw/stripe-get-started-account-sso-2026-11-07.md:9"
+    },
+    {
+      "text": "If your identity provider (IdP) is compromised, unauthorized parties could access your Stripe account.",
+      "location": "raw/stripe-get-started-account-sso-2026-11-07.md:13"
+    },
+    {
+      "text": "either mandate SSO for all users or allow sign-in using SSO or email and password.",
+      "location": "raw/stripe-get-started-account-sso-2026-11-07.md:37"
+    },
+    {
+      "text": "Stripe doesn’t receive immediate notifications if user access is revoked in the IdP.",
+      "location": "raw/stripe-get-started-account-sso-2026-11-07.md:48"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route at line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Dashboard basics entries at lines 825 and 4880",
+      "finding": "Existing account and team access route, no specific Dashboard SSO and deprovisioning entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-dashboard-basics.md",
+      "scope": "Organization and account scope at lines 14–18",
+      "finding": "Routes team access and account permissions but no SAML or SCIM behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-cli-login.md",
+      "scope": "Login overview around line 14",
+      "finding": "Separate CLI browser pairing and selected environment authorization, not Stripe Dashboard SSO."
+    }
+  ],
+  "findings": [
+    "Dashboard team login supports SAML 2.0, mandatory or mixed mode, both initiation routes, JIT team access and granular roles.",
+    "IdP compromise can expose Stripe access.",
+    "Without SCIM Stripe lacks immediate notice of IdP revocation, and the guide ties revocation to a later SSO sign-in attempt after session expiry. Remove the user from Team settings or use SCIM for immediate removal."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The concise overview documents a consequential SAML/SCIM access removal boundary and distinct sign-in policies that the Dashboard guide does not cover.",
+  "proposed_routing": "Create wiki/sources/source-stripe-get-started-account-sso.md under account security and Dashboard in wiki/stripe-index.md. Link from wiki/sources/source-stripe-dashboard-basics.md#Organization and account scope and the planned organization team guide; reserve IdP-specific configuration and consolidated SSO routes for their exact authorities.",
+  "uncertainties": [
+    "The capture supplies no session lifetime, SCIM propagation timing, account-specific settings, or observed security outcome.",
+    "The guide describes first-sign-in creation in a team member access context, without establishing that JIT creates standalone merchant accounts."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/get-started/account/sso — The November 7 guide describes SAML 2.0 for Stripe Dashboard team identity. It says any SAML 2.0 IdP works, while a compromised IdP can expose Stripe access. It lists mandatory SSO or a mixed SSO/password policy, just-in-time creation for users without existing access on first SSO sign-in, roles assigned through IdP or Dashboard, both IdP- and service-provider-initiated login, and SCIM for lifecycle synchronization (raw lines 5-13 and raw lines 33-42). Without SCIM, Stripe does not get immediate notice of IdP-side revocation. The guide says Stripe revokes access if the user attempts SSO again after session expiry. It directs immediate removal through Stripe Team settings or SCIM provisioning. It gives no session duration, SCIM latency or observed sign-in/revocation outcome (raw lines 44-48).",
+    "Q2": "https://docs.stripe.com/get-started/account/sso — Use source_required in wiki/stripe-index.md near account security and Dashboard and link from wiki/sources/source-stripe-dashboard-basics.md#Organization and account scope. The existing Dashboard tour provides team access context while provider, organization consolidation and troubleshooting URLs in this guide are navigation. The durable additions are SAML sign-in policy and initiation options, risk of an IdP compromise, SCIM versus SAML-only lifecycle and immediate removal paths. Preserve the exact post-expiry later-sign-in condition without treating IdP revocation as immediate on SAML alone or making a quantified SCIM guarantee (raw lines 9-31 and raw lines 33-48)."
+  }
+}

@@ -1,0 +1,1618 @@
+--- raw/stripe-crypto-onramp-embedded-components-quickstart-2026-11-07.md
++++ raw/stripe-crypto-onramp-embedded-components-quickstart-2026-12-29.md
+@@ -12,30 +12,210 @@
+ 
+ ### Install the Stripe Node library
+ 
+-Install the package and import it in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the Download link in the code editor.
+-
+-#### npm
++Install the private-preview release of the package and import it in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the Download link in the code editor.
++
++```bash
++npm install --save --save-exact stripe@23.2.0-alpha.3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Install the Stripe Ruby library
++
++Install the private-preview release of the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
++
++#### Terminal
++
++Install the gem:
++
++```bash
++gem install stripe -v 20.2.0-alpha.3
++```
++
++#### Bundler
++
++Add this line to your Gemfile:
++
++```bash
++gem 'stripe', '20.2.0-alpha.3'
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Install the Stripe Java library
++
++Add the private-preview release of the library to your build and import it. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
++
++#### Maven
++
++Add the following dependency to your POM:
++
++```bash
++<dependency>\n<groupId>com.stripe</groupId>\n<artifactId>stripe-java</artifactId>\n<version>34.2.0-alpha.3</version>\n</dependency>
++```
++
++#### Gradle
++
++Add the dependency to your build.gradle file:
++
++```bash
++implementation "com.stripe:stripe-java:34.2.0-alpha.3"
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Install the Stripe Python package
++
++Install the private-preview release of the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
++
++```bash
++pip3 install stripe==16.2.0a3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Install the Stripe PHP library
++
++Install the private-preview release of the library with composer and initialize it with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
++
++```bash
++composer require stripe/stripe-php:22.2.0-alpha.3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Set up your server
++
++Add the private-preview release of the module to your build and import it. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
++
++```bash
++go get github.com/stripe/stripe-go/v87@v87.2.0-alpha.3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Install the Stripe.net library
++
++Install the private-preview release of the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files, which contain a configured .csproj file.
++
++#### dotnet
+ 
+ Install the library:
+ 
+ ```bash
+-npm install --save stripe
+-```
+-
+-#### GitHub
+-
+-Or download the stripe-node library source code directly [from GitHub](https://github.com/stripe/stripe-node).
++dotnet add package Stripe.net --version 53.2.0-alpha.3
++```
++
++#### NuGet
++
++Install the library:
++
++```bash
++Install-Package Stripe.net -Version 53.2.0-alpha.3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Set the Stripe-Version header
++
++All backend requests to the Stripe API must include the `Stripe-Version` header with the `crypto_onramp_beta=v2` flag:
++
++```
++Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2
++```
++
++The server code in this quickstart sets this header by adding `crypto_onramp_beta=v2` to the API version of the private-preview SDK.
++
++### Create a LinkAuthIntent
++
++Add an endpoint that creates a [LinkAuthIntent](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#create-a-linkauthintent) with the onramp OAuth scopes described in the integration guide. The client uses the returned `authIntentId` when calling `authenticate()` from the SDK.
++
++### Exchange for access tokens
++
++After the user consents using `authenticate()` on the client, you can exchange the LinkAuthIntent for an OAuth access token using [Retrieve Access Tokens](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#retrieve-access-tokens) API. Store the access token and use it in the `Stripe-OAuth-Token` header for all subsequent crypto API calls from your back end. Don’t expose the access token to the client.
++
++### Refresh an expired access token
++
++When the access token expires, call `POST https://login.link.com/auth/token` with `grant_type=refresh_token` and the refresh token from the original token exchange response to obtain a new access token. Pass your `LINK_CLIENT_ID` and `LINK_CLIENT_SECRET` along with the same OAuth scopes used in the original request.
++
++### Retrieve a CryptoCustomer
++
++Add an endpoint that calls the [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API with the `customerId` from the authorize flow. Use the response to check the customer’s KYC and verification status so the client can prompt them complete setup (KYC, identity verification, wallet registration, payment method) before creating an onramp session.
++
++### List ConsumerWallets
++
++Add an endpoint that calls the [List ConsumerWallets](https://docs.stripe.com/api/crypto/consumer_wallets/list.md) API. Use it to see whether the user already has wallet addresses on file. If the list is empty, the client calls `registerWalletAddress()` before creating an onramp session.
++
++### List PaymentTokens
++
++Add an endpoint that calls the [List PaymentTokens](https://docs.stripe.com/api/crypto/payment_tokens/list.md) API. Use it to see which payment methods the user already has. If the list is empty, have the client call `collectPaymentMethod()` before creating an onramp session.
++
++### Create a CryptoOnrampSession
++
++Add an endpoint that creates a [CryptoOnrampSession](https://docs.stripe.com/api/crypto/onramp_sessions/create.md) with `ui_mode: headless`. Pass the `crypto_customer_id` from the authorize flow and `payment_token` from `collectPaymentMethod()` or an existing `payment_token` from [List PaymentTokens](https://docs.stripe.com/api/crypto/payment_tokens/list.md). Include the amount, currencies, network, and wallet address.
++
++### Refresh an executable quote
++
++Add an endpoint that calls the [Refresh a Quote](https://docs.stripe.com/api/crypto/onramp_sessions/quote.md) API to refresh a quote for the onramp session. Refresh the quote before it expires. Checkout will return a HTTP 400 response if you checkout with an expired quote.
++
++### Perform checkout
++
++Add an endpoint that calls the [Checkout](https://docs.stripe.com/api/crypto/onramp_sessions/checkout.md) API to confirm and fulfill the onramp session. Your back end returns the `client_secret` so the client SDK can validate and complete any required steps (for example, 3DS) using `performCheckout()`.
++
++### Load the SDK
++
++Load the SDK from `https://js.stripe.com/crypto-onramp/v1/crypto-onramp.js` in a module script, then call `window.loadCryptoOnrampAndInitialize()` with your publishable key.
++
++### Install the SDK
++
++Install the `@stripe/crypto` package.
++
++```bash
++npm install @stripe/crypto@1.1.3
++```
++
++### Authentication flow
++
++Call your server’s `/create-link-auth-intent` endpoint with the user’s email. A `404` response means the user doesn’t have a Link account — in that case, call `onramp.registerLinkUser(email, phoneNumber, country)` to create one. A successful response returns an `authIntentId` that you use in the next step.
++
++Your server creates a LinkAuthIntent and returns the `authIntentId`. Call `authenticate(authIntentId, callback)` to start the authentication flow. The SDK returns an element to mount in your page that displays the authentication UI. We recommend presenting the authentication UI in a modal. When the user completes authentication, the callback fires with `crypto_customer_id`. Store it in your back end and use for the rest of the flow.
++
++### Identity flow
++
++Check the customer’s verification status by calling your server. If KYC is missing, call `submitKycInfo()` with the customer’s personal details. If identity verification is required, call `verifyDocuments()`. After each step completes, re-check the customer status to determine the next required action.
++
++### Register a wallet address
++
++Call `registerWalletAddress(walletAddress, network)` to register the user’s wallet address for the selected network.
++
++### Payment flow
++
++You can use [List PaymentTokens](https://docs.stripe.com/api/crypto/payment_tokens/list.md) to render a list of customer payment methods. If the customer has no payment method, call `collectPaymentMethod()` to display the payment UI and collect a `cryptoPaymentToken`.
++
++### Checkout
++
++Create a CryptoOnrampSession on your server. Then call `performCheckout(sessionId, fetchClientSecret)`, passing a callback that calls your back end’s `/checkout/:sessionId` and return the `client_secret`. If the quote expires, call your server’s `/quote/:sessionId` endpoint to refresh the quote.
++
++### Install the Stripe Node library
++
++Install the private-preview release of the package and import it in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the Download link in the code editor.
++
++```bash
++npm install --save --save-exact stripe@23.2.0-alpha.3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
+ 
+ ### Install the Stripe Ruby library
+ 
+-Install the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
++Install the private-preview release of the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
+ 
+ #### Terminal
+ 
+ Install the gem:
+ 
+ ```bash
+-gem install stripe
++gem install stripe -v 20.2.0-alpha.3
+ ```
+ 
+ #### Bundler
+@@ -43,134 +223,102 @@
+ Add this line to your Gemfile:
+ 
+ ```bash
+-gem 'stripe'
+-```
+-
+-#### GitHub
+-
+-Or download the stripe-ruby gem source code directly [from GitHub](https://github.com/stripe/stripe-ruby).
++gem 'stripe', '20.2.0-alpha.3'
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
+ 
+ ### Install the Stripe Java library
+ 
+-Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
++Add the private-preview release of the library to your build and import it. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
+ 
+ #### Maven
+ 
+-Add the following dependency to your POM and replace {VERSION} with the version number you want to use.
+-
+-```bash
+-<dependency>\n<groupId>com.stripe</groupId>\n<artifactId>stripe-java</artifactId>\n<version>{VERSION}</version>\n</dependency>
++Add the following dependency to your POM:
++
++```bash
++<dependency>\n<groupId>com.stripe</groupId>\n<artifactId>stripe-java</artifactId>\n<version>34.2.0-alpha.3</version>\n</dependency>
+ ```
+ 
+ #### Gradle
+ 
+-Add the dependency to your build.gradle file and replace {VERSION} with the version number you want to use.
+-
+-```bash
+-implementation "com.stripe:stripe-java:{VERSION}"
+-```
+-
+-#### GitHub
+-
+-Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/latest).
++Add the dependency to your build.gradle file:
++
++```bash
++implementation "com.stripe:stripe-java:34.2.0-alpha.3"
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
+ 
+ ### Install the Stripe Python package
+ 
+-Install the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
+-
+-#### pip
+-
+-Install the package through pip:
+-
+-```bash
+-pip3 install stripe
+-```
+-
+-#### GitHub
+-
+-Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python).
++Install the private-preview release of the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
++
++```bash
++pip3 install stripe==16.2.0a3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
+ 
+ ### Install the Stripe PHP library
+ 
+-Install the library with composer and initialize with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
+-
+-#### Composer
++Install the private-preview release of the library with composer and initialize it with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
++
++```bash
++composer require stripe/stripe-php:22.2.0-alpha.3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Set up your server
++
++Add the private-preview release of the module to your build and import it. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
++
++```bash
++go get github.com/stripe/stripe-go/v87@v87.2.0-alpha.3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
++### Install the Stripe.net library
++
++Install the private-preview release of the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files, which contain a configured .csproj file.
++
++#### dotnet
+ 
+ Install the library:
+ 
+ ```bash
+-composer require stripe/stripe-php
+-```
+-
+-#### GitHub
+-
+-Or download the stripe-php library source code directly [from GitHub](https://github.com/stripe/stripe-php).
+-
+-### Set up your server
+-
+-Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
+-
+-#### Go
+-
+-Make sure to initialize with Go Modules:
+-
+-```bash
+-go get -u github.com/stripe/stripe-go/v87
+-```
+-
+-#### GitHub
+-
+-Or download the stripe-go module source code directly [from GitHub](https://github.com/stripe/stripe-go).
+-
+-### Install the Stripe.net library
+-
+-Install the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files which contains a configured .csproj file.
+-
+-#### dotnet
++dotnet add package Stripe.net --version 53.2.0-alpha.3
++```
++
++#### NuGet
+ 
+ Install the library:
+ 
+ ```bash
+-dotnet add package Stripe.net
+-```
+-
+-#### NuGet
+-
+-Install the library:
+-
+-```bash
+-Install-Package Stripe.net
+-```
+-
+-#### GitHub
+-
+-Or download the Stripe.net library source code directly [from GitHub](https://github.com/stripe/stripe-dotnet).
+-
+-### Install the Stripe libraries
+-
+-Install the packages and import them in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the link in the code editor.
+-
+-Install the libraries:
+-
+-```bash
+-npm install --save stripe @stripe/stripe-js next
+-```
++Install-Package Stripe.net -Version 53.2.0-alpha.3
++```
++
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
+ 
+ ### Set the Stripe-Version header
+ 
+ All backend requests to the Stripe API must include the `Stripe-Version` header with the `crypto_onramp_beta=v2` flag:
+ 
+ ```
+-Stripe-Version: 2026-03-25.dahlia;crypto_onramp_beta=v2
+-```
++Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2
++```
++
++The server code in this quickstart sets this header by adding `crypto_onramp_beta=v2` to the API version of the private-preview SDK.
+ 
+ ### Create a LinkAuthIntent
+ 
+-Add an endpoint that creates a [LinkAuthIntent](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#create-a-linkauthintent) with the onramp OAuth scopes described in the integration guide. The client uses the returned `authIntentId` when calling `authenticate()` from the SDK.
++Add an endpoint that creates a [LinkAuthIntent](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#create-a-linkauthintent) with the onramp OAuth scopes described in the integration guide. The client uses the returned `authIntentId` when calling `authorize()` from the SDK.
+ 
+ ### Exchange for access tokens
+ 
+-After the user consents using `authenticate()` on the client, you can exchange the LinkAuthIntent for an OAuth access token using [Retrieve Access Tokens](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#retrieve-access-tokens) API. Store the access token and use it in the `Stripe-OAuth-Token` header for all subsequent crypto API calls from your back end. Don’t expose the access token to the client.
++After the user consents using `authorize()` on the client, you can exchange the LinkAuthIntent for an OAuth access token using [Retrieve Access Tokens](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#retrieve-access-tokens) API. Store the access token and use it in the `Stripe-OAuth-Token` header for all subsequent crypto API calls from your back end. Don’t expose the access token to the client.
+ 
+ ### Refresh an expired access token
+ 
+@@ -202,223 +350,49 @@
+ 
+ ### Install the SDK
+ 
+-Install the `@stripe/crypto` package.
+-
+-```bash
+-npm install @stripe/crypto
+-```
+-
+-### Authentication flow
+-
+-Call your server’s `/create-link-auth-intent` endpoint with the user’s email. A `404` response means the user doesn’t have a Link account — in that case, call `onramp.registerLinkUser(email, phoneNumber, country)` to create one. A successful response returns an `authIntentId` that you use in the next step.
+-
+-Your server creates a LinkAuthIntent and returns the `authIntentId`. Call `authenticate(authIntentId, callback)` to start the authentication flow. The SDK returns an element to mount in your page that displays the authentication UI. We recommend presenting the authentication UI in a modal. When the user completes authentication, the callback fires with `crypto_customer_id`. Store it in your back end and use for the rest of the flow.
+-
+-### Identity flow
+-
+-Check the customer’s verification status by calling your server. If KYC is missing, call `submitKycInfo()` with the customer’s personal details. If identity verification is required, call `verifyDocuments()`. After each step completes, re-check the customer status to determine the next required action.
+-
+-### Register a wallet address
+-
+-Call `registerWalletAddress(walletAddress, network)` to register the user’s wallet address for the selected network.
+-
+-### Payment flow
+-
+-You can use [List PaymentTokens](https://docs.stripe.com/api/crypto/payment_tokens/list.md) to render a list of customer payment methods. If the customer has no payment method, call `collectPaymentMethod()` to display the payment UI and collect a `cryptoPaymentToken`.
+-
+-### Checkout
+-
+-Create a CryptoOnrampSession on your server. Then call `performCheckout(sessionId, fetchClientSecret)`, passing a callback that calls your back end’s `/checkout/:sessionId` and return the `client_secret`. If the quote expires, call your server’s `/quote/:sessionId` endpoint to refresh the quote.
+-
+-### Install the Stripe Node library
+-
+-Install the package and import it in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the Download link in the code editor.
+-
+-#### npm
+-
+-Install the library:
+-
+-```bash
+-npm install --save stripe
+-```
+-
+-#### GitHub
+-
+-Or download the stripe-node library source code directly [from GitHub](https://github.com/stripe/stripe-node).
+-
+-### Install the Stripe Ruby library
+-
+-Install the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
+-
+-#### Terminal
+-
+-Install the gem:
+-
+-```bash
+-gem install stripe
+-```
+-
+-#### Bundler
+-
+-Add this line to your Gemfile:
+-
+-```bash
+-gem 'stripe'
+-```
+-
+-#### GitHub
+-
+-Or download the stripe-ruby gem source code directly [from GitHub](https://github.com/stripe/stripe-ruby).
+-
+-### Install the Stripe Java library
+-
+-Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
+-
+-#### Maven
+-
+-Add the following dependency to your POM and replace {VERSION} with the version number you want to use.
+-
+-```bash
+-<dependency>\n<groupId>com.stripe</groupId>\n<artifactId>stripe-java</artifactId>\n<version>{VERSION}</version>\n</dependency>
+-```
+-
+-#### Gradle
+-
+-Add the dependency to your build.gradle file and replace {VERSION} with the version number you want to use.
+-
+-```bash
+-implementation "com.stripe:stripe-java:{VERSION}"
+-```
+-
+-#### GitHub
+-
+-Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/latest).
+-
+-### Install the Stripe Python package
+-
+-Install the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
+-
+-#### pip
+-
+-Install the package through pip:
+-
+-```bash
+-pip3 install stripe
+-```
+-
+-#### GitHub
+-
+-Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python).
+-
+-### Install the Stripe PHP library
+-
+-Install the library with composer and initialize with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
+-
+-#### Composer
+-
+-Install the library:
+-
+-```bash
+-composer require stripe/stripe-php
+-```
+-
+-#### GitHub
+-
+-Or download the stripe-php library source code directly [from GitHub](https://github.com/stripe/stripe-php).
+-
+-### Set up your server
+-
+-Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
+-
+-#### Go
+-
+-Make sure to initialize with Go Modules:
+-
+-```bash
+-go get -u github.com/stripe/stripe-go/v87
+-```
+-
+-#### GitHub
+-
+-Or download the stripe-go module source code directly [from GitHub](https://github.com/stripe/stripe-go).
+-
+-### Install the Stripe.net library
+-
+-Install the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files which contains a configured .csproj file.
+-
+-#### dotnet
+-
+-Install the library:
+-
+-```bash
+-dotnet add package Stripe.net
+-```
+-
+-#### NuGet
+-
+-Install the library:
+-
+-```bash
+-Install-Package Stripe.net
+-```
+-
+-#### GitHub
+-
+-Or download the Stripe.net library source code directly [from GitHub](https://github.com/stripe/stripe-dotnet).
+-
+-### Install the Stripe libraries
+-
+-Install the packages and import them in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the link in the code editor.
+-
+-Install the libraries:
+-
+-```bash
+-npm install --save stripe @stripe/stripe-js next
+-```
+-
+-### Set the Stripe-Version header
+-
+-All backend requests to the Stripe API must include the `Stripe-Version` header with the `crypto_onramp_beta=v2` flag:
+-
+-```
+-Stripe-Version: 2026-03-25.dahlia;crypto_onramp_beta=v2
+-```
+-
+-### Create a LinkAuthIntent
+-
+-Add an endpoint that creates a [LinkAuthIntent](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#create-a-linkauthintent) with the onramp OAuth scopes described in the integration guide. The client uses the returned `authIntentId` when calling `authorize()` from the SDK.
+-
+-### Exchange for access tokens
+-
+-After the user consents using `authorize()` on the client, you can exchange the LinkAuthIntent for an OAuth access token using [Retrieve Access Tokens](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#retrieve-access-tokens) API. Store the access token and use it in the `Stripe-OAuth-Token` header for all subsequent crypto API calls from your back end. Don’t expose the access token to the client.
+-
+-### Refresh an expired access token
+-
+-When the access token expires, call `POST https://login.link.com/auth/token` with `grant_type=refresh_token` and the refresh token from the original token exchange response to obtain a new access token. Pass your `LINK_CLIENT_ID` and `LINK_CLIENT_SECRET` along with the same OAuth scopes used in the original request.
+-
+-### Retrieve a CryptoCustomer
+-
+-Add an endpoint that calls the [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API with the `customerId` from the authorize flow. Use the response to check the customer’s KYC and verification status so the client can prompt them complete setup (KYC, identity verification, wallet registration, payment method) before creating an onramp session.
+-
+-### List ConsumerWallets
+-
+-Add an endpoint that calls the [List ConsumerWallets](https://docs.stripe.com/api/crypto/consumer_wallets/list.md) API. Use it to see whether the user already has wallet addresses on file. If the list is empty, the client calls `registerWalletAddress()` before creating an onramp session.
+-
+-### List PaymentTokens
+-
+-Add an endpoint that calls the [List PaymentTokens](https://docs.stripe.com/api/crypto/payment_tokens/list.md) API. Use it to see which payment methods the user already has. If the list is empty, have the client call `collectPaymentMethod()` before creating an onramp session.
+-
+-### Create a CryptoOnrampSession
+-
+-Add an endpoint that creates a [CryptoOnrampSession](https://docs.stripe.com/api/crypto/onramp_sessions/create.md) with `ui_mode: headless`. Pass the `crypto_customer_id` from the authorize flow and `payment_token` from `collectPaymentMethod()` or an existing `payment_token` from [List PaymentTokens](https://docs.stripe.com/api/crypto/payment_tokens/list.md). Include the amount, currencies, network, and wallet address.
+-
+-### Refresh an executable quote
+-
+-Add an endpoint that calls the [Refresh a Quote](https://docs.stripe.com/api/crypto/onramp_sessions/quote.md) API to refresh a quote for the onramp session. Refresh the quote before it expires. Checkout will return a HTTP 400 response if you checkout with an expired quote.
+-
+-### Perform checkout
+-
+-Add an endpoint that calls the [Checkout](https://docs.stripe.com/api/crypto/onramp_sessions/checkout.md) API to confirm and fulfill the onramp session. Your back end returns the `client_secret` so the client SDK can validate and complete any required steps (for example, 3DS) using `performCheckout()`.
++Install the [Stripe React Native SDK](https://github.com/stripe/stripe-react-native) 0.82.0 or later. The SDK doesn’t include the onramp module by default, so enable it. The iOS SDK also requires dynamic frameworks.
++
++#### Expo
++
++Install the SDK and `expo-build-properties`. Pass the SDK version explicitly. Otherwise, `npx expo install` installs the version bundled with your Expo SDK, which can be older than 0.82.0:
++
++```bash
++npx expo install @stripe/stripe-react-native@0.85.1 expo-build-properties
++```
++
++Add the plugins to your `app.json`, then run `npx expo prebuild`:
++
++```json
++{
++  "expo": {
++    "plugins": [
++      ["@stripe/stripe-react-native", { "merchantIdentifier": "merchant.identifier", "includeOnramp": true }],
++      ["expo-build-properties", { "ios": { "useFrameworks": "dynamic" } }]
++    ]
++  }
++}
++```
++
++#### Bare React Native
++
++Install the SDK:
++
++```bash
++npm install @stripe/stripe-react-native@0.85.1
++```
++
++Add this line to `android/gradle.properties`:
++
++```properties
++StripeSdk_includeOnramp=true
++```
++
++Add these lines to your `ios/Podfile`, then run `pod install`:
++
++```ruby
++use_frameworks! :linkage => :dynamic
++pod 'stripe-react-native/Onramp', path: '../node_modules/@stripe/stripe-react-native'
++```
+ 
+ ### Basic setup
+ 
+@@ -434,7 +408,7 @@
+ 
+ ### Authentication flow
+ 
+-Call your server’s `/create-link-auth-intent` endpoint with the user’s email. A `404` response means the user doesn’t have a Link account — in that case, call `registerLinkUser(email, phoneNumber, country)` to create one. Either way, proceed to authentication.
++Call your server’s `/create-link-auth-intent` endpoint with the user’s email. A `404` response means the user doesn’t have a Link account — in that case, call `registerLinkUser({ email, phone, country })` to create one. Either way, proceed to authentication.
+ 
+ Call `authorize(authIntentId)` to prompt the user to login into their Link account. Store the returned `customerId` in your back end and use for the rest of the flow.
+ 
+@@ -460,7 +434,7 @@
+ // Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ const secretKey = '<<YOUR_SECRET_KEY>>';
+ const oauthScopes = process.env.LINK_OAUTH_SCOPES || 'crypto:ramp,kyc.status:read';
+-// Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient to use these bindings.
++// Install the private-preview Stripe SDK pinned in this sample's build file to use these bindings.
+ const Stripe = require('stripe');
+ const stripe = Stripe(secretKey, {
+   apiVersion: `${Stripe.API_VERSION};crypto_onramp_beta=v2`,
+@@ -468,7 +442,7 @@
+ const requestOptions = oauthToken => ({
+   headers: {'Stripe-OAuth-Token': oauthToken},
+ });
+-app.post('/create-link-auth-intent', async (req, res) => {
++app.post('/create-link-auth-intent', handle(async (req, res) => {
+   const { email } = req.body;
+   const linkRes = await fetch('https://login.link.com/v1/link_auth_intent', {
+     method: 'POST',
+@@ -488,7 +462,7 @@
+   } else {
+     res.status(linkRes.status).json(data);
+   }
+-});
++}));
+ async function exchangeTokens(authIntentId) {
+   const res = await fetch(`https://login.link.com/v1/link_auth_intent/${authIntentId}/tokens`, {
+     method: 'POST',
+@@ -518,7 +492,7 @@
+   if (!data.access_token) throw new Error('Token refresh failed');
+   return data.access_token;
+ }
+-app.get('/crypto/customer/:id', async (req, res) => {
++app.get('/crypto/customer/:id', handle(async (req, res) => {
+   const oauthToken = await exchangeTokens(req.query.authIntentId);
+   const customer = await stripe.crypto.customers.retrieve(
+     req.params.id,
+@@ -526,8 +500,8 @@
+     requestOptions(oauthToken)
+   );
+   res.json(customer);
+-});
+-app.get('/crypto/customer/:id/wallets', async (req, res) => {
++}));
++app.get('/crypto/customer/:id/wallets', handle(async (req, res) => {
+   const oauthToken = await exchangeTokens(req.query.authIntentId);
+   const wallets = await stripe.crypto.customers.listConsumerWallets(
+     req.params.id,
+@@ -535,8 +509,8 @@
+     requestOptions(oauthToken)
+   );
+   res.json(wallets);
+-});
+-app.get('/crypto/customer/:id/payment-tokens', async (req, res) => {
++}));
++app.get('/crypto/customer/:id/payment-tokens', handle(async (req, res) => {
+   const oauthToken = await exchangeTokens(req.query.authIntentId);
+   const paymentTokens = await stripe.crypto.customers.listPaymentTokens(
+     req.params.id,
+@@ -544,8 +518,8 @@
+     requestOptions(oauthToken)
+   );
+   res.json(paymentTokens);
+-});
+-app.post('/create-onramp-session', async (req, res) => {
++}));
++app.post('/create-onramp-session', handle(async (req, res) => {
+   const {
+     authIntentId,
+     crypto_customer_id,
+@@ -574,12 +548,14 @@
+     },
+     requestOptions(oauthToken)
+   );
++  // The API returns transaction_details.quote_expiration in milliseconds.
++  const quoteExpiration = session.transaction_details?.quote_expiration;
+   res.json({
+     id: session.id,
+-    quote_expires_at: session.quote?.expires_at ?? null,
++    quote_expires_at: quoteExpiration ? Math.floor(quoteExpiration / 1000) : null,
+   });
+-});
+-app.post('/quote/:sessionId', async (req, res) => {
++}));
++app.post('/quote/:sessionId', handle(async (req, res) => {
+   const oauthToken = await exchangeTokens(req.body.authIntentId);
+   const session = await stripe.crypto.onrampSessions.quote(
+     req.params.sessionId,
+@@ -587,8 +563,8 @@
+     requestOptions(oauthToken)
+   );
+   res.json(session);
+-});
+-app.post('/checkout/:sessionId', async (req, res) => {
++}));
++app.post('/checkout/:sessionId', handle(async (req, res) => {
+   const oauthToken = await exchangeTokens(req.body.authIntentId);
+   const session = await stripe.crypto.onrampSessions.checkout(
+     req.params.sessionId,
+@@ -607,27 +583,27 @@
+     requestOptions(oauthToken)
+   );
+   res.json(session);
+-});
++}));
+ \# This is a public sample test API key.
+ # Don't submit any personally identifiable information in requests made with this key.
+ # Sign in to see your own test API key embedded in code samples.
+ \# Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ SECRET_KEY = '<<YOUR_SECRET_KEY>>'
+ OAUTH_SCOPES = ENV['LINK_OAUTH_SCOPES'] || 'crypto:ramp,kyc.status:read'
+-\# Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient to use these bindings.
++\# Install the private-preview Stripe SDK pinned in this sample's build file to use these bindings.
+ Stripe.add_beta_version("crypto_onramp_beta", "v2")
+-client = Stripe::StripeClient.new(SECRET_KEY)
++client = Stripe::StripeClient.new(SECRET_KEY, stripe_version: Stripe.api_version)
+ post '/create-link-auth-intent' do
+   body = JSON.parse(request.body.read)
+   uri = URI('https://login.link.com/v1/link_auth_intent')
+   req = Net::HTTP::Post.new(uri)
+   req['Authorization'] = "Bearer #{SECRET_KEY}"
+-  req['Content-Type'] = 'application/x-www-form-urlencoded'
+-  req.body = URI.encode_www_form(
++  req['Content-Type'] = 'application/json'
++  req.body = {
+     email: body['email'],
+     oauth_scopes: OAUTH_SCOPES,
+     oauth_client_id: ENV['LINK_CLIENT_ID'] || 'your_oauth_client_id'
+-  )
++  }.to_json
+   res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.request(req) }
+   data = JSON.parse(res.body)
+   data['id'] ? { authIntentId: data['id'] }.to_json : [res.code.to_i, data.to_json]
+@@ -659,7 +635,7 @@
+   customer = client.v1.crypto.customers.retrieve(
+     params['id'],
+     {},
+-    { headers: { 'Stripe-OAuth-Token' => oauth_token } }
++    { 'Stripe-OAuth-Token' => oauth_token }
+   )
+   customer.to_json
+ end
+@@ -668,7 +644,7 @@
+   wallets = client.v1.crypto.customers.consumer_wallets.list(
+     params['id'],
+     {},
+-    { headers: { 'Stripe-OAuth-Token' => oauth_token } }
++    { 'Stripe-OAuth-Token' => oauth_token }
+   )
+   wallets.to_json
+ end
+@@ -677,7 +653,7 @@
+   payment_tokens = client.v1.crypto.customers.payment_tokens.list(
+     params['id'],
+     {},
+-    { headers: { 'Stripe-OAuth-Token' => oauth_token } }
++    { 'Stripe-OAuth-Token' => oauth_token }
+   )
+   payment_tokens.to_json
+ end
+@@ -698,9 +674,12 @@
+       wallet_address: body['wallet_address'],
+       customer_ip_address: request.ip
+     },
+-    { headers: { 'Stripe-OAuth-Token' => oauth_token } }
++    { 'Stripe-OAuth-Token' => oauth_token }
+   )
+-  { id: session.id, quote_expires_at: session['quote']&.expires_at }.to_json
++  details = session[:transaction_details]
++  \# The API returns transaction_details.quote_expiration in milliseconds.
++  quote_expiration = details && details[:quote_expiration]
++  { id: session.id, quote_expires_at: quote_expiration && quote_expiration / 1000 }.to_json
+ end
+ post '/quote/:sessionId' do
+   body = JSON.parse(request.body.read)
+@@ -708,7 +687,7 @@
+   session = client.v1.crypto.onramp_sessions.quote(
+     params['sessionId'],
+     {},
+-    { headers: { 'Stripe-OAuth-Token' => oauth_token } }
++    { 'Stripe-OAuth-Token' => oauth_token }
+   )
+   session.to_json
+ end
+@@ -729,7 +708,7 @@
+         }
+       }
+     },
+-    { headers: { 'Stripe-OAuth-Token' => oauth_token } }
++    { 'Stripe-OAuth-Token' => oauth_token }
+   )
+   session.to_json
+ end
+@@ -741,13 +720,13 @@
+ \# Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ SECRET_KEY = '<<YOUR_SECRET_KEY>>'
+ OAUTH_SCOPES = os.environ.get('LINK_OAUTH_SCOPES', 'crypto:ramp,kyc.status:read')
+-\# Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient to use these bindings.
++\# Install the private-preview Stripe SDK pinned in this sample's build file to use these bindings.
+ stripe.add_beta_version("crypto_onramp_beta", "v2")
+-client = stripe.StripeClient(SECRET_KEY)
++client = stripe.StripeClient(SECRET_KEY, stripe_version=stripe.api_version)
+ @app.route('/create-link-auth-intent', methods=['POST'])
+ def create_link_auth_intent():
+     body = request.get_json()
+-    data = urllib.parse.urlencode({
++    data = json.dumps({
+         'email': body['email'],
+         'oauth_scopes': OAUTH_SCOPES,
+         'oauth_client_id': os.environ.get('LINK_CLIENT_ID', 'your_oauth_client_id'),
+@@ -757,7 +736,7 @@
+         data=data,
+         headers={
+             'Authorization': f'Bearer {SECRET_KEY}',
+-            'Content-Type': 'application/x-www-form-urlencoded',
++            'Content-Type': 'application/json',
+         },
+         method='POST'
+     )
+@@ -803,7 +782,7 @@
+         customer_id,
+         options=request_options(oauth_token),
+     )
+-    return jsonify(customer)
++    return jsonify(customer.to_dict())
+ @app.route('/crypto/customer/<customer_id>/wallets')
+ def get_wallets(customer_id):
+     oauth_token = exchange_tokens(request.args.get('authIntentId'))
+@@ -811,7 +790,7 @@
+         customer_id,
+         options=request_options(oauth_token),
+     )
+-    return jsonify(wallets)
++    return jsonify(wallets.to_dict())
+ @app.route('/crypto/customer/<customer_id>/payment-tokens')
+ def get_payment_tokens(customer_id):
+     oauth_token = exchange_tokens(request.args.get('authIntentId'))
+@@ -819,7 +798,7 @@
+         customer_id,
+         options=request_options(oauth_token),
+     )
+-    return jsonify(payment_tokens)
++    return jsonify(payment_tokens.to_dict())
+ @app.route('/create-onramp-session', methods=['POST'])
+ def create_onramp_session():
+     body = request.get_json()
+@@ -840,8 +819,13 @@
+         },
+         options=request_options(oauth_token),
+     )
+-    quote = session.get('quote') or {}
+-    return jsonify(id=session.id, quote_expires_at=quote.get('expires_at'))
++    details = session.to_dict().get('transaction_details') or {}
++    \# The API returns transaction_details.quote_expiration in milliseconds.
++    quote_expiration = details.get('quote_expiration')
++    return jsonify(
++        id=session.id,
++        quote_expires_at=quote_expiration // 1000 if quote_expiration else None,
++    )
+ @app.route('/quote/<session_id>', methods=['POST'])
+ def refresh_quote(session_id):
+     oauth_token = exchange_tokens(request.get_json()['authIntentId'])
+@@ -849,7 +833,7 @@
+         session_id,
+         options=request_options(oauth_token),
+     )
+-    return jsonify(session)
++    return jsonify(session.to_dict())
+ @app.route('/checkout/<session_id>', methods=['POST'])
+ def checkout(session_id):
+     oauth_token = exchange_tokens(request.get_json()['authIntentId'])
+@@ -869,24 +853,27 @@
+         },
+         options=request_options(oauth_token),
+     )
+-    return jsonify(session)
++    return jsonify(session.to_dict())
+ $secretKey = $stripeSecretKey;
+ $oauthScopes = getenv('LINK_OAUTH_SCOPES') ?: 'crypto:ramp,kyc.status:read';
+-// Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient to use these bindings.
++// Install the private-preview Stripe SDK pinned in this sample's build file to use these bindings.
+ \Stripe\Stripe::addBetaVersion('crypto_onramp_beta', 'v2');
+-$stripe = new \Stripe\StripeClient($secretKey);
++$stripe = new \Stripe\StripeClient([
++    'api_key' => $secretKey,
++    'stripe_version' => \Stripe\Stripe::getApiVersion(),
++]);
+ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $path === '/create-link-auth-intent') {
+     $ch = curl_init('https://login.link.com/v1/link_auth_intent');
+     curl_setopt_array($ch, [
+         CURLOPT_POST => true,
+-        CURLOPT_POSTFIELDS => http_build_query([
++        CURLOPT_POSTFIELDS => json_encode([
+             'email' => $input['email'] ?? '',
+             'oauth_scopes' => $oauthScopes,
+             'oauth_client_id' => getenv('LINK_CLIENT_ID') ?: 'your_oauth_client_id',
+         ]),
+         CURLOPT_HTTPHEADER => [
+             'Authorization: Bearer ' . $secretKey,
+-            'Content-Type: application/x-www-form-urlencoded',
++            'Content-Type: application/json',
+         ],
+         CURLOPT_RETURNTRANSFER => true,
+     ]);
+@@ -894,7 +881,7 @@
+     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+     curl_close($ch);
+     $data = json_decode($res, true);
+-    if ($data['id']) {
++    if (!empty($data['id'])) {
+         echo json_encode(['authIntentId' => $data['id']]);
+     } else {
+         http_response_code($httpCode);
+@@ -983,9 +970,11 @@
+         ],
+         ['headers' => ['Stripe-OAuth-Token' => $oauthToken]]
+     );
++    // The API returns transaction_details.quote_expiration in milliseconds.
++    $quoteExpiration = $session->transaction_details->quote_expiration ?? null;
+     echo json_encode([
+         'id' => $session->id,
+-        'quote_expires_at' => $session->quote->expires_at ?? null,
++        'quote_expires_at' => $quoteExpiration === null ? null : (int) floor($quoteExpiration / 1000),
+     ]);
+     exit;
+ }
+@@ -1036,16 +1025,26 @@
+ 	}
+ 	return "crypto:ramp,kyc.status:read"
+ }()
+-// Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient to use these bindings.
+-var sc = func() *stripe.Client {
++
++// Install the private-preview Stripe SDK pinned in this sample's build file to use these bindings.
++func init() {
+ 	stripe.AddBetaVersion("crypto_onramp_beta", "v2")
+-	return stripe.NewClient(secretKey)
+-}()
+-
+-func addRequestHeaders(params *stripe.Params, oauthToken string) {
+-	params.Headers = http.Header{
+-		"Stripe-OAuth-Token": {oauthToken},
+-	}
++}
++
++// oauthTransport sets the Stripe-OAuth-Token header on every Stripe API request.
++type oauthTransport struct{ token string }
++
++func (t oauthTransport) RoundTrip(r *http.Request) (*http.Response, error) {
++	r = r.Clone(r.Context())
++	r.Header.Set("Stripe-OAuth-Token", t.token)
++	return http.DefaultTransport.RoundTrip(r)
++}
++
++func stripeClient(oauthToken string) *stripe.Client {
++	httpClient := &http.Client{Transport: oauthTransport{token: oauthToken}}
++	return stripe.NewClient(secretKey, stripe.WithBackends(
++		stripe.NewBackendsWithConfig(&stripe.BackendConfig{HTTPClient: httpClient}),
++	))
+ }
+ 
+ func advanceList[T any](list *stripe.V1List[T]) error {
+@@ -1065,17 +1064,29 @@
+ 		Email string `json:"email"`
+ 	}
+ 	json.NewDecoder(r.Body).Decode(&body)
+-	form := url.Values{}
+-	form.Set("email", body.Email)
+-	form.Set("oauth_scopes", oauthScopes)
+-	form.Set("oauth_client_id", os.Getenv("LINK_CLIENT_ID"))
+-	req, _ := http.NewRequest("POST", "https://login.link.com/v1/link_auth_intent", strings.NewReader(form.Encode()))
++	payload, _ := json.Marshal(map[string]string{
++		"email":           body.Email,
++		"oauth_scopes":    oauthScopes,
++		"oauth_client_id": os.Getenv("LINK_CLIENT_ID"),
++	})
++	req, _ := http.NewRequest("POST", "https://login.link.com/v1/link_auth_intent", bytes.NewReader(payload))
+ 	req.Header.Set("Authorization", "Bearer "+secretKey)
+-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+-	res, _ := http.DefaultClient.Do(req)
++	req.Header.Set("Content-Type", "application/json")
++	res, err := http.DefaultClient.Do(req)
++	if err != nil {
++		http.Error(w, err.Error(), http.StatusBadGateway)
++		return
++	}
+ 	defer res.Body.Close()
++	var data map[string]interface{}
++	json.NewDecoder(res.Body).Decode(&data)
++	w.Header().Set("Content-Type", "application/json")
++	if id, ok := data["id"].(string); ok {
++		json.NewEncoder(w).Encode(map[string]string{"authIntentId": id})
++		return
++	}
+ 	w.WriteHeader(res.StatusCode)
+-	io.Copy(w, res.Body)
++	json.NewEncoder(w).Encode(data)
+ }
+ func exchangeTokens(authIntentID string) (string, error) {
+ 	req, _ := http.NewRequest("POST", "https://login.link.com/v1/link_auth_intent/"+authIntentID+"/tokens", nil)
+@@ -1125,11 +1136,11 @@
+ 		http.Error(w, err.Error(), 500)
+ 		return
+ 	}
++	sc := stripeClient(oauthToken)
+ 	w.Header().Set("Content-Type", "application/json")
+ 
+ 	if len(parts) > 1 && parts[1] == "wallets" {
+ 		params := &stripe.CryptoCustomerConsumerWalletListParams{ID: stripe.String(customerID)}
+-		addRequestHeaders(&params.Params, oauthToken)
+ 		wallets := sc.V1CryptoCustomerConsumerWallets.List(context.Background(), params)
+ 		if err := advanceList(wallets); err != nil {
+ 			http.Error(w, err.Error(), 500)
+@@ -1140,7 +1151,6 @@
+ 	}
+ 	if len(parts) > 1 && parts[1] == "payment-tokens" {
+ 		params := &stripe.CryptoCustomerPaymentTokenListParams{ID: stripe.String(customerID)}
+-		addRequestHeaders(&params.Params, oauthToken)
+ 		paymentTokens := sc.V1CryptoCustomerPaymentTokens.List(context.Background(), params)
+ 		if err := advanceList(paymentTokens); err != nil {
+ 			http.Error(w, err.Error(), 500)
+@@ -1150,9 +1160,7 @@
+ 		return
+ 	}
+ 
+-	params := &stripe.CryptoCustomerRetrieveParams{}
+-	addRequestHeaders(&params.Params, oauthToken)
+-	customer, err := sc.V1CryptoCustomers.Retrieve(context.Background(), customerID, params)
++	customer, err := sc.V1CryptoCustomers.Retrieve(context.Background(), customerID, &stripe.CryptoCustomerRetrieveParams{})
+ 	if err != nil {
+ 		http.Error(w, err.Error(), 500)
+ 		return
+@@ -1180,36 +1188,36 @@
+ 		http.Error(w, err.Error(), 500)
+ 		return
+ 	}
+-	clientIP := r.RemoteAddr
+-	if i := strings.LastIndex(clientIP, ":"); i >= 0 {
+-		clientIP = clientIP[:i]
+-	}
+ 	params := &stripe.CryptoOnrampSessionCreateParams{
+-		CustomerIPAddress:     stripe.String(clientIP),
+-		SourceAmount:          stripe.String(fmt.Sprintf("%.0f", body.SourceAmount)),
++		CustomerIPAddress:     stripe.String(clientIP(r)),
++		SourceAmount:          stripe.String(strconv.FormatFloat(body.SourceAmount, 'f', -1, 64)),
+ 		SourceCurrency:        stripe.String(body.SourceCurrency),
+ 		DestinationCurrency:   stripe.String(body.DestinationCurrency),
+ 		DestinationCurrencies: []*string{stripe.String(body.DestinationCurrency)},
+ 		DestinationNetwork:    stripe.String(body.DestinationNetwork),
+ 		DestinationNetworks:   []*string{stripe.String(body.DestinationNetwork)},
+ 	}
+-	addRequestHeaders(&params.Params, oauthToken)
+ 	params.AddExtra("ui_mode", "headless")
+ 	params.AddExtra("crypto_customer_id", body.CryptoCustomerID)
+ 	params.AddExtra("payment_token", body.PaymentToken)
+ 	params.AddExtra("wallet_address", body.WalletAddress)
+-	session, err := sc.V1CryptoOnrampSessions.Create(context.Background(), params)
++	session, err := stripeClient(oauthToken).V1CryptoOnrampSessions.Create(context.Background(), params)
+ 	if err != nil {
+ 		http.Error(w, err.Error(), 400)
+ 		return
+ 	}
+ 	var response map[string]interface{}
+ 	json.Unmarshal(session.LastResponse.RawJSON, &response)
+-	quote, _ := response["quote"].(map[string]interface{})
++	details, _ := response["transaction_details"].(map[string]interface{})
++	// The API returns transaction_details.quote_expiration in milliseconds.
++	var quoteExpiresAt interface{}
++	if ms, ok := details["quote_expiration"].(float64); ok {
++		quoteExpiresAt = int64(ms) / 1000
++	}
+ 	w.Header().Set("Content-Type", "application/json")
+ 	json.NewEncoder(w).Encode(map[string]interface{}{
+-		"id": session.ID,
+-		"quote_expires_at": quote["expires_at"],
++		"id":               session.ID,
++		"quote_expires_at": quoteExpiresAt,
+ 	})
+ }
+ func handleRefreshQuote(w http.ResponseWriter, r *http.Request) {
+@@ -1228,9 +1236,7 @@
+ 		http.Error(w, err.Error(), 500)
+ 		return
+ 	}
+-	params := &stripe.CryptoOnrampSessionQuoteParams{}
+-	addRequestHeaders(&params.Params, oauthToken)
+-	session, err := sc.V1CryptoOnrampSessions.Quote(context.Background(), sessionID, params)
++	session, err := stripeClient(oauthToken).V1CryptoOnrampSessions.Quote(context.Background(), sessionID, &stripe.CryptoOnrampSessionQuoteParams{})
+ 	if err != nil {
+ 		http.Error(w, err.Error(), 500)
+ 		return
+@@ -1254,24 +1260,19 @@
+ 		http.Error(w, err.Error(), 500)
+ 		return
+ 	}
+-	clientIP := r.RemoteAddr
+-	if i := strings.LastIndex(clientIP, ":"); i >= 0 {
+-		clientIP = clientIP[:i]
+-	}
+ 	params := &stripe.CryptoOnrampSessionCheckoutParams{
+ 		MandateData: &stripe.CryptoOnrampSessionCheckoutMandateDataParams{
+ 			CustomerAcceptance: &stripe.CryptoOnrampSessionCheckoutMandateDataCustomerAcceptanceParams{
+-				Type: stripe.String("online"),
++				Type:       stripe.String("online"),
+ 				AcceptedAt: stripe.Int64(time.Now().Unix()),
+ 				Online: &stripe.CryptoOnrampSessionCheckoutMandateDataCustomerAcceptanceOnlineParams{
+-					IPAddress: stripe.String(clientIP),
++					IPAddress: stripe.String(clientIP(r)),
+ 					UserAgent: stripe.String(r.Header.Get("User-Agent")),
+ 				},
+ 			},
+ 		},
+ 	}
+-	addRequestHeaders(&params.Params, oauthToken)
+-	session, err := sc.V1CryptoOnrampSessions.Checkout(context.Background(), sessionID, params)
++	session, err := stripeClient(oauthToken).V1CryptoOnrampSessions.Checkout(context.Background(), sessionID, params)
+ 	if err != nil {
+ 		http.Error(w, err.Error(), 500)
+ 		return
+@@ -1286,7 +1287,7 @@
+ var secretKey = "<<YOUR_SECRET_KEY>>";
+ var oauthScopes = Environment.GetEnvironmentVariable("LINK_OAUTH_SCOPES") ?? "crypto:ramp,kyc.status:read";
+ 
+-// Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient to use these bindings.
++// Install the private-preview Stripe SDK pinned in this sample's build file to use these bindings.
+ StripeConfiguration.AddBetaVersion("crypto_onramp_beta", "v2");
+ StripeClient StripeClient(string oauthToken)
+ {
+@@ -1296,17 +1297,21 @@
+ }
+ app.MapPost("/create-link-auth-intent", async (HttpRequest req) => {
+     var body = await JsonSerializer.DeserializeAsync<JsonElement>(req.Body);
+-    var content = new FormUrlEncodedContent(new[] {
+-        new KeyValuePair<string, string>("email", body.GetProperty("email").GetString()!),
+-        new KeyValuePair<string, string>("oauth_scopes", oauthScopes),
+-        new KeyValuePair<string, string>("oauth_client_id", Environment.GetEnvironmentVariable("LINK_CLIENT_ID") ?? "your_oauth_client_id"),
++    var content = JsonContent.Create(new {
++        email = body.GetProperty("email").GetString(),
++        oauth_scopes = oauthScopes,
++        oauth_client_id = Environment.GetEnvironmentVariable("LINK_CLIENT_ID") ?? "your_oauth_client_id",
+     });
+     var msg = new HttpRequestMessage(HttpMethod.Post, "https://login.link.com/v1/link_auth_intent") {
+         Content = content,
+         Headers = { { "Authorization", $"Bearer {secretKey}" } }
+     };
+     var res = await http.SendAsync(msg);
+-    return Results.Json(await res.Content.ReadFromJsonAsync<JsonElement>(), statusCode: (int)res.StatusCode);
++    var data = await res.Content.ReadFromJsonAsync<JsonElement>();
++    if (res.IsSuccessStatusCode && data.TryGetProperty("id", out var id)) {
++        return Results.Json(new { authIntentId = id.GetString() });
++    }
++    return Results.Json(data, statusCode: (int)res.StatusCode);
+ });
+ async Task<string?> exchangeTokens(string authIntentId) {
+     var msg = new HttpRequestMessage(HttpMethod.Post, $"https://login.link.com/v1/link_auth_intent/{authIntentId}/tokens") {
+@@ -1350,10 +1355,11 @@
+     options.AddExtraParam("wallet_address", body.GetProperty("wallet_address").GetString()!);
+     var service = new OnrampSessionService(StripeClient(oauthToken ?? ""));
+     var session = await service.CreateAsync(options);
+-    var quoteExpiresAt = session.RawJObject["quote"]?["expires_at"]?.ToObject<long>();
++    // The API returns transaction_details.quote_expiration in milliseconds.
++    var quoteExpiration = session.RawJObject["transaction_details"]?["quote_expiration"]?.ToObject<long?>();
+     return Results.Json(new {
+         id = session.Id,
+-        quote_expires_at = quoteExpiresAt,
++        quote_expires_at = quoteExpiration / 1000,
+     });
+ });
+ app.MapPost("/quote/{sessionId}", async (string sessionId, HttpRequest req) => {
+@@ -1370,7 +1376,7 @@
+         MandateData = new OnrampSessionMandateDataOptions {
+             CustomerAcceptance = new OnrampSessionMandateDataCustomerAcceptanceOptions {
+                 Type = "online",
+-                AcceptedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
++                AcceptedAt = DateTime.UtcNow,
+                 Online = new OnrampSessionMandateDataCustomerAcceptanceOnlineOptions {
+                     IpAddress = req.HttpContext.Connection.RemoteIpAddress?.ToString(),
+                     UserAgent = req.Headers["User-Agent"].FirstOrDefault() ?? "",
+@@ -1398,7 +1404,7 @@
+         return Results.Json(await tokenService.ListAsync(parts[0]));
+     }
+ 
+-    var customerService = new CustomerService(stripeClient);
++    var customerService = new Stripe.Crypto.CustomerService(stripeClient);
+     return Results.Json(await customerService.GetAsync(parts[0]));
+ });
+   // This is a public sample test API key.
+@@ -1409,7 +1415,7 @@
+   private static final String OAUTH_SCOPES = System.getenv("LINK_OAUTH_SCOPES") != null
+       ? System.getenv("LINK_OAUTH_SCOPES") : "crypto:ramp,kyc.status:read";
+ 
+-  // Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient to use these bindings.
++  // Install the private-preview Stripe SDK pinned in this sample's build file to use these bindings.
+   static {
+     Stripe.addBetaVersion("crypto_onramp_beta", "v2");
+   }
+@@ -1454,14 +1460,15 @@
+     post("/create-link-auth-intent", (req, res) -> {
+       JsonObject body = gson.fromJson(req.body(), JsonObject.class);
+       String clientId = System.getenv("LINK_CLIENT_ID") != null ? System.getenv("LINK_CLIENT_ID") : "your_oauth_client_id";
+-      String form = "email=" + body.get("email").getAsString()
+-          + "&oauth_scopes=" + OAUTH_SCOPES
+-          + "&oauth_client_id=" + clientId;
++      JsonObject linkBody = new JsonObject();
++      linkBody.addProperty("email", body.get("email").getAsString());
++      linkBody.addProperty("oauth_scopes", OAUTH_SCOPES);
++      linkBody.addProperty("oauth_client_id", clientId);
+       HttpRequest req2 = HttpRequest.newBuilder()
+           .uri(URI.create("https://login.link.com/v1/link_auth_intent"))
+           .header("Authorization", "Bearer " + SECRET_KEY)
+-          .header("Content-Type", "application/x-www-form-urlencoded")
+-          .POST(HttpRequest.BodyPublishers.ofString(form))
++          .header("Content-Type", "application/json")
++          .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(linkBody)))
+           .build();
+       HttpResponse<String> resp = http.send(req2, HttpResponse.BodyHandlers.ofString());
+       JsonObject data = gson.fromJson(resp.body(), JsonObject.class);
+@@ -1514,10 +1521,11 @@
+       JsonObject raw = session.getRawJsonObject();
+       JsonObject result = new JsonObject();
+       result.addProperty("id", session.getId());
+-      if (raw.has("quote") && !raw.get("quote").isJsonNull()) {
+-        JsonElement expiresAt = raw.getAsJsonObject("quote").get("expires_at");
++      if (raw.has("transaction_details") && !raw.get("transaction_details").isJsonNull()) {
++        JsonElement expiresAt = raw.getAsJsonObject("transaction_details").get("quote_expiration");
+         if (expiresAt != null && !expiresAt.isJsonNull()) {
+-          result.add("quote_expires_at", expiresAt);
++          // The API returns transaction_details.quote_expiration in milliseconds.
++          result.addProperty("quote_expires_at", expiresAt.getAsLong() / 1000);
+         }
+       }
+       return result.toString();
+@@ -1559,7 +1567,7 @@
+     loadCryptoOnrampAndInitialize('<<YOUR_PUBLISHABLE_KEY>>').then(setOnramp);
+   }, []);
+   async function handleLogin() {
+-    let res = await fetch(`${SERVER}/create-link-auth-intent`, {
++    let res = await fetch('/create-link-auth-intent', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ email }),
+@@ -1567,7 +1575,7 @@
+ 
+     if (res.status === 404) {
+       await onramp.registerLinkUser(email, '+18004444444', 'US');
+-      res = await fetch(`${SERVER}/create-link-auth-intent`, {
++      res = await fetch('/create-link-auth-intent', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({ email }),
+@@ -1576,12 +1584,13 @@
+     const { authIntentId } = await res.json();
+ 
+     setLinkAuthIntentId(authIntentId);
+-    const element = await onramp.authenticate(authIntentId, async ({ crypto_customer_id }) => {
++    const element = await onramp.authenticate(authIntentId, async ({ result, crypto_customer_id }) => {
+       setAuthElement(null);
++      if (result !== 'success') return;
+       setCryptoCustomerId(crypto_customer_id);
+       await routeNext(crypto_customer_id, authIntentId);
+     });
+-    setAuthElement(element);
++    if (element) setAuthElement(element);
+   }
+   async function handleSubmitKyc() {
+     await onramp.submitKycInfo({
+@@ -1619,7 +1628,7 @@
+     paymentRef.current?.replaceChildren(element);
+   }
+   async function handleCheckout() {
+-    const session = await fetch(`${SERVER}/create-onramp-session`, {
++    const session = await fetch('/create-onramp-session', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({
+@@ -1636,22 +1645,22 @@
+ 
+     const now = Math.floor(Date.now() / 1000);
+     if (!session.quote_expires_at || now >= session.quote_expires_at) {
+-      await fetch(`${SERVER}/quote/${session.id}`, {
++      await fetch(`/quote/${session.id}`, {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({ authIntentId: linkAuthIntentId }),
+       });
+     }
+ 
+-    await onramp.performCheckout(session.id, async () => {
+-      const { client_secret } = await fetch(`${SERVER}/checkout/${session.id}`, {
++    const { successful } = await onramp.performCheckout(session.id, async () => {
++      const { client_secret } = await fetch(`/checkout/${session.id}`, {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({ authIntentId: linkAuthIntentId }),
+       }).then(r => r.json());
+       return client_secret;
+     });
+-    setStep('complete');
++    if (successful) setStep('complete');
+   }
+     <div id="step-auth">
+       <input type="email" id="email" placeholder="Email" />
+@@ -1674,12 +1683,12 @@
+       <input id="amount" type="number" value="100" placeholder="Amount in USD" />
+       <button id="btn-checkout">Buy crypto</button>
+     </div>
++    <script type="module" src="https://js.stripe.com/crypto-onramp/v1/crypto-onramp.js"></script>
+     <script type="module" src="app.js"></script>
+-import { loadCryptoOnrampAndInitialize } from '@stripe/crypto';
+-const onramp = await loadCryptoOnrampAndInitialize('<<YOUR_PUBLISHABLE_KEY>>');
++const onramp = await window.loadCryptoOnrampAndInitialize('<<YOUR_PUBLISHABLE_KEY>>');
+ document.getElementById('btn-login').onclick = async () => {
+   const email = document.getElementById('email').value;
+-  let res = await fetch(`${SERVER}/create-link-auth-intent`, {
++  let res = await fetch('/create-link-auth-intent', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify({ email }),
+@@ -1687,7 +1696,7 @@
+ 
+   if (res.status === 404) {
+     await onramp.registerLinkUser(email, '+18004444444', 'US');
+-    res = await fetch(`${SERVER}/create-link-auth-intent`, {
++    res = await fetch('/create-link-auth-intent', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ email }),
+@@ -1696,13 +1705,14 @@
+ 
+   const { authIntentId } = await res.json();
+ 
+-  const element = await onramp.authenticate(authIntentId, async ({ crypto_customer_id }) => {
++  const element = await onramp.authenticate(authIntentId, async ({ result, crypto_customer_id }) => {
+     document.getElementById('auth-container').replaceChildren();
++    if (result !== 'success') return;
+     cryptoCustomerId = crypto_customer_id;
+     linkAuthIntentId = authIntentId;
+     await routeNext(crypto_customer_id, authIntentId);
+   });
+-  document.getElementById('auth-container').replaceChildren(element);
++  if (element) document.getElementById('auth-container').replaceChildren(element);
+ };
+ document.getElementById('btn-kyc').onclick = async () => {
+   await onramp.submitKycInfo({
+@@ -1743,7 +1753,7 @@
+ };
+ document.getElementById('btn-checkout').onclick = async () => {
+   const amount = document.getElementById('amount').value;
+-  const session = await fetch(`${SERVER}/create-onramp-session`, {
++  const session = await fetch('/create-onramp-session', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify({
+@@ -1760,22 +1770,22 @@
+ 
+   const now = Math.floor(Date.now() / 1000);
+   if (!session.quote_expires_at || now >= session.quote_expires_at) {
+-    await fetch(`${SERVER}/quote/${session.id}`, {
++    await fetch(`/quote/${session.id}`, {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ authIntentId: linkAuthIntentId }),
+     });
+   }
+ 
+-  await onramp.performCheckout(session.id, async () => {
+-    const { client_secret } = await fetch(`${SERVER}/checkout/${session.id}`, {
++  const { successful } = await onramp.performCheckout(session.id, async () => {
++    const { client_secret } = await fetch(`/checkout/${session.id}`, {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ authIntentId: linkAuthIntentId }),
+     }).then(r => r.json());
+     return client_secret;
+   });
+-  show('step-complete');
++  if (successful) show('step-complete');
+ };
+ import React from 'react';
+ import { StripeProvider } from '@stripe/stripe-react-native';
+@@ -1792,7 +1802,7 @@
+     </StripeProvider>
+   );
+ }
+-import { useOnramp } from '@stripe/stripe-react-native';
++import { useOnramp, Onramp } from '@stripe/stripe-react-native';
+ export function EmbeddedComponentsOnramp() {
+   const {
+     configure,
+@@ -1806,7 +1816,7 @@
+     performCheckout,
+   } = useOnramp();
+   useEffect(() => {
+-    configure({ merchantDisplayName: 'My Crypto App' });
++    configure({ merchantDisplayName: 'My Crypto App', appearance: {} });
+   }, [configure]);
+   async function handleLogInWithLink() {
+     let res = await fetch(SERVER_BASE_URL + '/create-link-auth-intent', {
+@@ -1815,7 +1825,8 @@
+       body: JSON.stringify({ email }),
+     });
+     if (res.status === 404) {
+-      await registerLinkUser(email, '+18004444444', 'US');
++      const registration = await registerLinkUser({ email, phone: '+18004444444', country: 'US' });
++      if (registration.error) return;
+       res = await fetch(SERVER_BASE_URL + '/create-link-auth-intent', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+@@ -1884,7 +1895,7 @@
+         source_amount: parseFloat(amount) || 100,
+         source_currency: 'usd',
+         destination_currency: 'usdc',
+-        destination_network: 'base',
++        destination_network: destinationNetwork,
+         wallet_address: walletAddress,
+       }),
+     }).then(r => r.json());
+@@ -1906,13 +1917,13 @@
+       }).then(r => r.json());
+       return client_secret;
+     });
+-    setStep('complete');
++    if (!result.error) setStep('complete');
+   }
+ {
+   "name": "stripe-sample",
+   "version": "1.0.0",
+   "description": "A sample Stripe implementation",
+-  "_comment": "Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient",
++  "_comment": "This sample pins a private-preview Stripe SDK, which includes the crypto onramp bindings. See https://docs.stripe.com/sdks/versioning#private-preview-release-channel",
+   "main": "server.js",
+   "scripts": {
+     "start": "node server.js"
+@@ -1921,26 +1932,40 @@
+   "license": "ISC",
+   "dependencies": {
+     "express": "^4.17.1",
+-    "stripe": "private-preview"
+-  }
+-}
++    "stripe": "23.2.0-alpha.3"
++  }
++}
++\# This sample pins a private-preview Stripe SDK, which includes the crypto onramp bindings.
++# See https://docs.stripe.com/sdks/versioning#private-preview-release-channel
++certifi==2026.1.4
++chardet==5.2.0
++click==8.3.1
++Flask==3.1.2
++idna==3.11
++itsdangerous==2.2.0
++Jinja2==3.1.6
++MarkupSafe==3.0.3
++requests==2.32.5
++stripe==16.2.0a3
++toml==0.10.2
++Werkzeug==3.1.5
++require github.com/stripe/stripe-go/v87 v87.2.0-alpha.3
+ {
+   "name": "stripe-sample",
+   "version": "0.1.0",
+-  "_comment": "Install the latest private-preview Stripe SDK listed at https://docs.stripe.com/sdks/server-side#stripeclient",
++  "_comment": "This sample pins a private-preview Stripe SDK, which includes the crypto onramp bindings. See https://docs.stripe.com/sdks/versioning#private-preview-release-channel",
+   "dependencies": {
+-    "@stripe/react-stripe-js": "^3.7.0",
+-    "@stripe/stripe-js": "^7.3.0",
++    "@stripe/crypto": "1.1.3",
+     "express": "^4.17.1",
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+-    "react-scripts": "^3.4.0",
+-    "stripe": "private-preview"
++    "react-scripts": "^5.0.1",
++    "stripe": "23.2.0-alpha.3"
+   },
+   "devDependencies": {
+     "concurrently": "4.1.2"
+   },
+-  "homepage": "http://localhost:3000/checkout",
++  "homepage": "http://localhost:3000",
+   "proxy": "http://localhost:4242",
+   "scripts": {
+     "start-client": "react-scripts start",
+@@ -1966,6 +1991,40 @@
+     ]
+   }
+ }
++{
++  "name": "client",
++  "version": "0.1.0",
++  "private": true,
++  "dependencies": {
++    "@stripe/crypto": "1.1.3",
++    "react": "^18.2.0",
++    "react-dom": "^18.2.0",
++    "react-scripts": "^5.0.1"
++  },
++  "homepage": "http://localhost:3000",
++  "proxy": "http://localhost:4242",
++  "scripts": {
++    "start": "react-scripts start",
++    "build": "react-scripts build",
++    "test": "react-scripts test",
++    "eject": "react-scripts eject"
++  },
++  "eslintConfig": {
++    "extends": "react-app"
++  },
++  "browserslist": {
++    "production": [
++      ">0.2%",
++      "not dead",
++      "not op_mini all"
++    ],
++    "development": [
++      "last 1 chrome version",
++      "last 1 firefox version",
++      "last 1 safari version"
++    ]
++  }
++}
+ ## Next steps
+ 
+ #### [Embedded Components onramp integration guide](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md)

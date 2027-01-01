@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4831",
+    "stage": "source",
+    "raw_sha256": "544b73dd19288d1c46c39bfaf487d6d9ab8fd7b8e75a58d26af3645b07138454",
+    "result_sha256": "931a1dfb5138029a33ced39c56cec90666a405d0ba61ce7382344ed78b5fd07a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4831",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/received-debits",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md",
+    "raw_sha256": "544b73dd19288d1c46c39bfaf487d6d9ab8fd7b8e75a58d26af3645b07138454",
+    "concept": "stripe-treasury-money-movement",
+    "source_baseline": "20c21d5fac734c3be8f57a0c01700b43b04b7a87fb80337f966d6ae85e578c7c",
+    "concept_baseline": "a78411290d3d8d7989fab9792677574aac6da95d8f17080578416ce9333b94aa"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4831",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Moving money using ReceivedDebit objects\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md\"\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## December 29, 2026 · Moving money using ReceivedDebit objects\n\nExternally initiated withdrawals from a Stripe Treasury for platforms legacy v1 financial account create `ReceivedDebit` objects. Observe creation through webhooks because you can’t create these objects directly in live mode. Stripe advises against new v1 integrations.\n\n- On `treasury.received_debit.created`, check `linked_flows.inbound_transfer`. If an ID is present, retrieve the original `InboundTransfer` to match the late return. Its status stays `succeeded` while `returned` becomes `true` (L136–L146).\n- Insufficient funds usually cause failure. Failed debits have no transaction. Check `failure_code` for the reason. In sandboxes, simulate a debit with `POST /v1/test_helpers/treasury/received_debits`, the sending `financial_account`, `network` set to `ach` and optional `source_details.aba`. Insufficient available funds cause test debits to fail (L19, L46–L49, L97–L102, L132–L134).\n\n> [!warning] Contradiction\n> The list example claims to retrieve the last successful debit before the supplied ID, but its request omits `status=succeeded`. Specify `financial_account` and apply the success filter when only successful debits qualify (L106–L130).\n\nOn November 7, 2026, the response example referred to `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` despite the webhook instructions naming `linked_flows.inbound_transfer` (L46–L49, L54–L66, L91–L105, L149). On December 29, 2026, it names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`, resolving the mismatch. The example retains `failure_code` but omits `failure_message` (L46–L49, L54–L66, L91–L103, L146). These example edits do not establish a runtime API change.\n\nEvidence — [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29|Moving money using ReceivedDebit objects, December 29]] · Retrieve a ReceivedDebit L21–L31, L46–L66, L87–L103. List ReceivedDebits L106–L130. Test ReceivedDebits and webhook handling L132–L146.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms legacy v1 guide described how externally initiated withdrawals from a financial account created ReceivedDebits and how webhooks could identify late returns of previously successful InboundTransfers. It warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L9–L19, L139–L149).\n\n## Key takeaways and detail locators\n\n- Examples included Stripe Issuing card spending, ACH debits into an external account and top-ups from a platform’s financial account into its own Stripe Payments balance. In live mode, integrations observed creation through webhooks and could not create ReceivedDebits directly. Insufficient funds caused failure in most cases (L13–L19, L137).\n- Stripe emitted `treasury.received_debit.created` on creation. For a late return, the original InboundTransfer retained `succeeded` while `returned` changed to `true`. The guide instructed recipients to inspect `linked_flows.inbound_transfer` and retrieve the InboundTransfer if an ID was present to match the debit to the original transfer (L139–L149).\n- The guide documented retrieval by ID with optional `expand[]` values (L21–L31). The debit-specific description said `transaction` was set only for successful ReceivedDebits (L104–L105). The earlier status comment referred to ReceivedCredits (L46–L49). Reversal restrictions, the deadline and the link to a DebitReversal appeared in the response example (L87–L96).\n- `GET /v1/treasury/received_debits` required `financial_account` and allowed an optional `status` filter of `succeeded` or `failed` alongside standard list parameters (L109–L121).\n- In sandboxes, `POST /v1/test_helpers/treasury/received_debits` simulated a third-party debit. The guide specified the sending account in `financial_account`, `network` set to `ach` and optional `source_details.aba`. It said test debits failed when available funds were insufficient (L135–L137).\n\n> [!warning] Contradiction\n> The response example used `linked_flows.returns_flow` for the InboundTransfer ID (L91–L96), while the late-return instructions used `linked_flows.inbound_transfer` (L149). The guide did not resolve which field to use. It also described the list example as retrieving the last successful debit, but the request supplied `limit=1` and `ending_before` without `status=succeeded` (L124–L133).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29|December 29, 2026 · Moving money using ReceivedDebit objects]]\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07|treasury/connect/legacy/v1/moving-money/out-of/received-debits · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "ReceivedDebits are created with a status of either succeeded (approved) or failed",
+        "location": "L46"
+      },
+      {
+        "text": "\"inbound_transfer\": nil | \"{{INBOUND_TRANSFER_ID}}\"",
+        "location": "L95"
+      },
+      {
+        "text": "inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return.",
+        "location": "L146"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4831-route",
+          "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits#December 29, 2026 · Moving money using ReceivedDebit objects|Moving money using ReceivedDebit objects]] — Stripe Treasury for platforms legacy v1 guide to tracking `ReceivedDebit` withdrawals, identifying late `InboundTransfer` returns and simulating debits in sandboxes.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md",
+    "raw_sha256": "544b73dd19288d1c46c39bfaf487d6d9ab8fd7b8e75a58d26af3645b07138454",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4831",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The first standalone answer makes field presence sufficient to retrieve a transfer. The December 29 response example permits a null value at L95, and L146 requires an InboundTransfer ID. The chapter and second answer preserve this condition correctly. Both captures support the dated comparison, failure handling, sandbox restrictions and continuing list-filter warning. All three quotes and the reciprocal route are accurate. Local checks reported no findings.",
+    "required_changes": [
+      "In the first answer, instruct readers to retrieve the original InboundTransfer only if `linked_flows.inbound_transfer` contains an InboundTransfer ID. A present field with a null value does not satisfy that condition."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4831-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:30:21+00:00",
+    "job": "S4831",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9404f08c8e50a138738896c477090e13198681b9b9b8a1d43b5ace108ba296be",
+    "deadline": 165,
+    "bytes": 42389,
+    "thread_sha256": "db0d2d09e3c350201092b74e22ff458919fc2325794430bd36c6efbf951eeb09",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18697,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 221,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-29T13:30:39+00:00",
+    "elapsed": 17.029857625020668,
+    "answer": "befd22036f7f9da522b4a763e168917a96c81c98a4198d623de80b85f20a5f16"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:30:21+00:00",
+    "job": "S4831",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9404f08c8e50a138738896c477090e13198681b9b9b8a1d43b5ace108ba296be",
+    "deadline": 165,
+    "bytes": 42389,
+    "thread_sha256": "db0d2d09e3c350201092b74e22ff458919fc2325794430bd36c6efbf951eeb09",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18697,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 221,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-29T13:30:39+00:00",
+    "elapsed": 17.029857625020668,
+    "answer": "befd22036f7f9da522b4a763e168917a96c81c98a4198d623de80b85f20a5f16"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 46,
+        "text": "ReceivedDebits are created with a status of either succeeded (approved) or failed"
+      },
+      {
+        "line": 95,
+        "text": "\"inbound_transfer\": nil | \"{{INBOUND_TRANSFER_ID}}\""
+      },
+      {
+        "line": 146,
+        "text": "inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return."
+      }
+    ],
+    "summary": "Externally initiated withdrawals from a Stripe Treasury for platforms legacy v1 financial account create `ReceivedDebit` objects. Observe creation through webhooks because you can’t create these objects directly in live mode. Stripe advises against new v1 integrations.",
+    "details": "- On `treasury.received_debit.created`, check `linked_flows.inbound_transfer`. If an ID is present, retrieve the original `InboundTransfer` to match the late return. Its status stays `succeeded` while `returned` becomes `true` (L136–L146).\n- Insufficient funds usually cause failure. Failed debits have no transaction. Check `failure_code` for the reason. In sandboxes, simulate a debit with `POST /v1/test_helpers/treasury/received_debits`, the sending `financial_account`, `network` set to `ach` and optional `source_details.aba`. Insufficient available funds cause test debits to fail (L19, L46–L49, L97–L102, L132–L134).\n\n> [!warning] Contradiction\n> The list example claims to retrieve the last successful debit before the supplied ID, but its request omits `status=succeeded`. Specify `financial_account` and apply the success filter when only successful debits qualify (L106–L130).",
+    "change": "On November 7, 2026, the response example referred to `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` despite the webhook instructions naming `linked_flows.inbound_transfer` (L46–L49, L54–L66, L91–L105, L149). On December 29, 2026, it names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`, resolving the mismatch. The example retains `failure_code` but omits `failure_message` (L46–L49, L54–L66, L91–L103, L146). These example edits do not establish a runtime API change.",
+    "locator": "Retrieve a ReceivedDebit L21–L31, L46–L66, L87–L103. List ReceivedDebits L106–L130. Test ReceivedDebits and webhook handling L132–L146.",
+    "caption": "Stripe Treasury for platforms legacy v1 guide to tracking `ReceivedDebit` withdrawals, identifying late `InboundTransfer` returns and simulating debits in sandboxes.",
+    "definition": "",
+    "answers": [
+      "For Stripe Treasury for platforms legacy v1, track externally initiated withdrawals through `treasury.received_debit.created` at your webhook endpoint. Direct creation is unavailable in live mode, and Stripe advises against new v1 integrations. Insufficient funds usually cause failure. Failed debits create no transaction and expose the reason in `failure_code` (December 29, 2026, L9–L19, L46–L49, L134–L140). If the event’s `ReceivedDebit` contains `linked_flows.inbound_transfer`, retrieve that transfer to match a late return. Its status stays `succeeded` while `returned` becomes `true` (L142–L146). For sandbox simulation, supply the sending `financial_account` and `network=ach` to `POST /v1/test_helpers/treasury/received_debits`. `source_details.aba` is optional. Insufficient available funds cause test debits to fail (L132–L134).",
+      "The November 7, 2026 Stripe Treasury for platforms legacy v1 response example named `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` for the original transfer (L46–L49, L54–L66, L91–L105). The December 29, 2026 example names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`. It retains `failure_code` and drops the illustrated `failure_message` (L46–L49, L54–L66, L91–L103). This resolves the field mismatch with the unchanged instruction to inspect `linked_flows.inbound_transfer` on `treasury.received_debit.created` and retrieve the transfer if an ID is present. A late return still leaves the transfer `succeeded` with `returned=true` (November 7 L139–L149, December 29 L136–L146). Both list examples omit `status=succeeded` despite claiming to select the last successful debit (November 7 L109–L133, December 29 L106–L130). The examples alone establish no runtime API change."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:29:39+00:00",
+    "job": "S4831",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "77b64d7b22a8b1554d976f53ef0037302b910eb92e3a861c90bcf597727243b7",
+    "deadline": 165,
+    "bytes": 35564,
+    "thread_sha256": "d591c15dd145582f7b254eced46b8a93c4a76b82496a666be5bdac2ceacf3278",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16855,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1068,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:30:15+00:00",
+    "elapsed": 36.296952582895756,
+    "answer": "86139fe191cc6d2ea4cfef460c1476b0a57e09f60301e7ae6f4d1874292576e3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:29:39+00:00",
+    "job": "S4831",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "77b64d7b22a8b1554d976f53ef0037302b910eb92e3a861c90bcf597727243b7",
+    "deadline": 165,
+    "bytes": 35564,
+    "thread_sha256": "d591c15dd145582f7b254eced46b8a93c4a76b82496a666be5bdac2ceacf3278",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16855,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1068,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:30:15+00:00",
+    "elapsed": 36.296952582895756,
+    "answer": "86139fe191cc6d2ea4cfef460c1476b0a57e09f60301e7ae6f4d1874292576e3"
+  },
+  "source/2/checks.json": {
+    "job": "S4831",
+    "stage": "source",
+    "raw_sha256": "544b73dd19288d1c46c39bfaf487d6d9ab8fd7b8e75a58d26af3645b07138454",
+    "result_sha256": "931a1dfb5138029a33ced39c56cec90666a405d0ba61ce7382344ed78b5fd07a",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4831",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/received-debits",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md",
+    "raw_sha256": "544b73dd19288d1c46c39bfaf487d6d9ab8fd7b8e75a58d26af3645b07138454",
+    "concept": "stripe-treasury-money-movement",
+    "source_baseline": "20c21d5fac734c3be8f57a0c01700b43b04b7a87fb80337f966d6ae85e578c7c",
+    "concept_baseline": "a78411290d3d8d7989fab9792677574aac6da95d8f17080578416ce9333b94aa"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4831",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Moving money using ReceivedDebit objects\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md\"\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## December 29, 2026 · Moving money using ReceivedDebit objects\n\nExternally initiated withdrawals from a Stripe Treasury for platforms legacy v1 financial account create `ReceivedDebit` objects. Observe creation through webhooks because you can’t create these objects directly in live mode. Stripe advises against new v1 integrations.\n\n- On `treasury.received_debit.created`, check `linked_flows.inbound_transfer`. If an ID is present, retrieve the original `InboundTransfer` to match the late return. Its status stays `succeeded` while `returned` becomes `true` (L136–L146).\n- Insufficient funds usually cause failure. Failed debits have no transaction. Check `failure_code` for the reason. In sandboxes, simulate a debit with `POST /v1/test_helpers/treasury/received_debits`, the sending `financial_account`, `network` set to `ach` and optional `source_details.aba`. Insufficient available funds cause test debits to fail (L19, L46–L49, L97–L102, L132–L134).\n\n> [!warning] Contradiction\n> The list example claims to retrieve the last successful debit before the supplied ID, but its request omits `status=succeeded`. Specify `financial_account` and apply the success filter when only successful debits qualify (L106–L130).\n\nOn November 7, 2026, the response example referred to `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` despite the webhook instructions naming `linked_flows.inbound_transfer` (L46–L49, L54–L66, L91–L105, L149). On December 29, 2026, it names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`, resolving the mismatch. The example retains `failure_code` but omits `failure_message` (L46–L49, L54–L66, L91–L103, L146). These example edits do not establish a runtime API change.\n\nEvidence — [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29|Moving money using ReceivedDebit objects, December 29]] · Retrieve a ReceivedDebit L21–L31, L46–L66, L87–L103. List ReceivedDebits L106–L130. Test ReceivedDebits and webhook handling L132–L146.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms legacy v1 guide described how externally initiated withdrawals from a financial account created ReceivedDebits and how webhooks could identify late returns of previously successful InboundTransfers. It warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L9–L19, L139–L149).\n\n## Key takeaways and detail locators\n\n- Examples included Stripe Issuing card spending, ACH debits into an external account and top-ups from a platform’s financial account into its own Stripe Payments balance. In live mode, integrations observed creation through webhooks and could not create ReceivedDebits directly. Insufficient funds caused failure in most cases (L13–L19, L137).\n- Stripe emitted `treasury.received_debit.created` on creation. For a late return, the original InboundTransfer retained `succeeded` while `returned` changed to `true`. The guide instructed recipients to inspect `linked_flows.inbound_transfer` and retrieve the InboundTransfer if an ID was present to match the debit to the original transfer (L139–L149).\n- The guide documented retrieval by ID with optional `expand[]` values (L21–L31). The debit-specific description said `transaction` was set only for successful ReceivedDebits (L104–L105). The earlier status comment referred to ReceivedCredits (L46–L49). Reversal restrictions, the deadline and the link to a DebitReversal appeared in the response example (L87–L96).\n- `GET /v1/treasury/received_debits` required `financial_account` and allowed an optional `status` filter of `succeeded` or `failed` alongside standard list parameters (L109–L121).\n- In sandboxes, `POST /v1/test_helpers/treasury/received_debits` simulated a third-party debit. The guide specified the sending account in `financial_account`, `network` set to `ach` and optional `source_details.aba`. It said test debits failed when available funds were insufficient (L135–L137).\n\n> [!warning] Contradiction\n> The response example used `linked_flows.returns_flow` for the InboundTransfer ID (L91–L96), while the late-return instructions used `linked_flows.inbound_transfer` (L149). The guide did not resolve which field to use. It also described the list example as retrieving the last successful debit, but the request supplied `limit=1` and `ending_before` without `status=succeeded` (L124–L133).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29|December 29, 2026 · Moving money using ReceivedDebit objects]]\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07|treasury/connect/legacy/v1/moving-money/out-of/received-debits · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "ReceivedDebits are created with a status of either succeeded (approved) or failed",
+        "location": "L46"
+      },
+      {
+        "text": "\"inbound_transfer\": nil | \"{{INBOUND_TRANSFER_ID}}\"",
+        "location": "L95"
+      },
+      {
+        "text": "inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return.",
+        "location": "L146"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4831-route",
+          "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits#December 29, 2026 · Moving money using ReceivedDebit objects|Moving money using ReceivedDebit objects]] — Stripe Treasury for platforms legacy v1 guide to tracking `ReceivedDebit` withdrawals, identifying late `InboundTransfer` returns and simulating debits in sandboxes.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md",
+    "raw_sha256": "544b73dd19288d1c46c39bfaf487d6d9ab8fd7b8e75a58d26af3645b07138454",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4831",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison, the corrected response example and the unchanged late-return instructions. The chapter and both answers preserve legacy v1 scope, live-mode restrictions, sandbox requirements, failure conditions and transfer status semantics. The missing success filter remains clearly flagged. All three quotes match their current locators, and the reciprocal route accurately identifies the guide and its scope. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4831-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:31:29+00:00",
+    "job": "S4831",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "cfef64f6ba45a10bcc7032ee9bf81be0527957e9490621bfecf588977db9d8c1",
+    "deadline": 165,
+    "bytes": 42514,
+    "thread_sha256": "db1c28e0fdacf26af984ce6b2236a892ef0730c3d21c40ab30b87083048887e0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18728,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:46+00:00",
+    "elapsed": 16.6643033339642,
+    "answer": "5e124fb7638c968cf51df047c435ed8c328d34e224bd2d33f5e85d5f9e27a396"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:31:29+00:00",
+    "job": "S4831",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "cfef64f6ba45a10bcc7032ee9bf81be0527957e9490621bfecf588977db9d8c1",
+    "deadline": 165,
+    "bytes": 42514,
+    "thread_sha256": "db1c28e0fdacf26af984ce6b2236a892ef0730c3d21c40ab30b87083048887e0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18728,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:46+00:00",
+    "elapsed": 16.6643033339642,
+    "answer": "5e124fb7638c968cf51df047c435ed8c328d34e224bd2d33f5e85d5f9e27a396"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 46,
+        "text": "ReceivedDebits are created with a status of either succeeded (approved) or failed"
+      },
+      {
+        "line": 95,
+        "text": "\"inbound_transfer\": nil | \"{{INBOUND_TRANSFER_ID}}\""
+      },
+      {
+        "line": 146,
+        "text": "inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return."
+      }
+    ],
+    "summary": "Externally initiated withdrawals from a Stripe Treasury for platforms legacy v1 financial account create `ReceivedDebit` objects. Observe creation through webhooks because you can’t create these objects directly in live mode. Stripe advises against new v1 integrations.",
+    "details": "- On `treasury.received_debit.created`, check `linked_flows.inbound_transfer`. If an ID is present, retrieve the original `InboundTransfer` to match the late return. Its status stays `succeeded` while `returned` becomes `true` (L136–L146).\n- Insufficient funds usually cause failure. Failed debits have no transaction. Check `failure_code` for the reason. In sandboxes, simulate a debit with `POST /v1/test_helpers/treasury/received_debits`, the sending `financial_account`, `network` set to `ach` and optional `source_details.aba`. Insufficient available funds cause test debits to fail (L19, L46–L49, L97–L102, L132–L134).\n\n> [!warning] Contradiction\n> The list example claims to retrieve the last successful debit before the supplied ID, but its request omits `status=succeeded`. Specify `financial_account` and apply the success filter when only successful debits qualify (L106–L130).",
+    "change": "On November 7, 2026, the response example referred to `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` despite the webhook instructions naming `linked_flows.inbound_transfer` (L46–L49, L54–L66, L91–L105, L149). On December 29, 2026, it names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`, resolving the mismatch. The example retains `failure_code` but omits `failure_message` (L46–L49, L54–L66, L91–L103, L146). These example edits do not establish a runtime API change.",
+    "locator": "Retrieve a ReceivedDebit L21–L31, L46–L66, L87–L103. List ReceivedDebits L106–L130. Test ReceivedDebits and webhook handling L132–L146.",
+    "caption": "Stripe Treasury for platforms legacy v1 guide to tracking `ReceivedDebit` withdrawals, identifying late `InboundTransfer` returns and simulating debits in sandboxes.",
+    "definition": "",
+    "answers": [
+      "For Stripe Treasury for platforms legacy v1, track externally initiated withdrawals through `treasury.received_debit.created` at your webhook endpoint. Direct creation is unavailable in live mode, and Stripe advises against new v1 integrations. Insufficient funds usually cause failure. Failed debits create no transaction and expose the reason in `failure_code` (December 29, 2026, L9–L19, L46–L49, L134–L140). Retrieve the original `InboundTransfer` to match a late return only if the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field contains an `InboundTransfer` ID. A null value does not qualify. A late return leaves the transfer’s status at `succeeded` while `returned` becomes `true` (L91–L96, L142–L146). For sandbox simulation, supply the sending `financial_account` and `network=ach` to `POST /v1/test_helpers/treasury/received_debits`. `source_details.aba` is optional. Insufficient available funds cause test debits to fail (L132–L134).",
+      "The November 7, 2026 Stripe Treasury for platforms legacy v1 response example named `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` for the original transfer (L46–L49, L54–L66, L91–L105). The December 29, 2026 example names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`. It retains `failure_code` and drops the illustrated `failure_message` (L46–L49, L54–L66, L91–L103). This resolves the field mismatch with the unchanged instruction to inspect `linked_flows.inbound_transfer` on `treasury.received_debit.created` and retrieve the transfer if an ID is present. A late return still leaves the transfer `succeeded` with `returned=true` (November 7 L139–L149, December 29 L136–L146). Both list examples omit `status=succeeded` despite claiming to select the last successful debit (November 7 L109–L133, December 29 L106–L130). The examples alone establish no runtime API change."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:30:47+00:00",
+    "job": "S4831",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "78c82908c7f2ab6f01071b26b2285665290e572d316ff72ecc9b42e2f9fa8134",
+    "deadline": 165,
+    "bytes": 41184,
+    "thread_sha256": "d8e3e4dd752109b63954d991b0914cddc02f10d6435892422c593d5c0ba6a5ac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18194,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1155,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:24+00:00",
+    "elapsed": 36.87391495797783,
+    "answer": "1844b0d2e9659aa65d7b86c6b3f86cef6d3e51e736dee58ec3a61ee00ae0908b"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:30:47+00:00",
+    "job": "S4831",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "78c82908c7f2ab6f01071b26b2285665290e572d316ff72ecc9b42e2f9fa8134",
+    "deadline": 165,
+    "bytes": 41184,
+    "thread_sha256": "d8e3e4dd752109b63954d991b0914cddc02f10d6435892422c593d5c0ba6a5ac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18194,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1155,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:31:24+00:00",
+    "elapsed": 36.87391495797783,
+    "answer": "1844b0d2e9659aa65d7b86c6b3f86cef6d3e51e736dee58ec3a61ee00ae0908b"
+  },
+  "source/approved.json": {
+    "job": "S4831",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4831",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Moving money using ReceivedDebit objects\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/received-debits\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md\"\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## December 29, 2026 · Moving money using ReceivedDebit objects\n\nExternally initiated withdrawals from a Stripe Treasury for platforms legacy v1 financial account create `ReceivedDebit` objects. Observe creation through webhooks because you can’t create these objects directly in live mode. Stripe advises against new v1 integrations.\n\n- On `treasury.received_debit.created`, check `linked_flows.inbound_transfer`. If an ID is present, retrieve the original `InboundTransfer` to match the late return. Its status stays `succeeded` while `returned` becomes `true` (L136–L146).\n- Insufficient funds usually cause failure. Failed debits have no transaction. Check `failure_code` for the reason. In sandboxes, simulate a debit with `POST /v1/test_helpers/treasury/received_debits`, the sending `financial_account`, `network` set to `ach` and optional `source_details.aba`. Insufficient available funds cause test debits to fail (L19, L46–L49, L97–L102, L132–L134).\n\n> [!warning] Contradiction\n> The list example claims to retrieve the last successful debit before the supplied ID, but its request omits `status=succeeded`. Specify `financial_account` and apply the success filter when only successful debits qualify (L106–L130).\n\nOn November 7, 2026, the response example referred to `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` despite the webhook instructions naming `linked_flows.inbound_transfer` (L46–L49, L54–L66, L91–L105, L149). On December 29, 2026, it names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`, resolving the mismatch. The example retains `failure_code` but omits `failure_message` (L46–L49, L54–L66, L91–L103, L146). These example edits do not establish a runtime API change.\n\nEvidence — [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29|Moving money using ReceivedDebit objects, December 29]] · Retrieve a ReceivedDebit L21–L31, L46–L66, L87–L103. List ReceivedDebits L106–L130. Test ReceivedDebits and webhook handling L132–L146.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms legacy v1 guide described how externally initiated withdrawals from a financial account created ReceivedDebits and how webhooks could identify late returns of previously successful InboundTransfers. It warned against building new v1 integrations because v1 lacked many features introduced in Treasury for platforms v2 (L9–L19, L139–L149).\n\n## Key takeaways and detail locators\n\n- Examples included Stripe Issuing card spending, ACH debits into an external account and top-ups from a platform’s financial account into its own Stripe Payments balance. In live mode, integrations observed creation through webhooks and could not create ReceivedDebits directly. Insufficient funds caused failure in most cases (L13–L19, L137).\n- Stripe emitted `treasury.received_debit.created` on creation. For a late return, the original InboundTransfer retained `succeeded` while `returned` changed to `true`. The guide instructed recipients to inspect `linked_flows.inbound_transfer` and retrieve the InboundTransfer if an ID was present to match the debit to the original transfer (L139–L149).\n- The guide documented retrieval by ID with optional `expand[]` values (L21–L31). The debit-specific description said `transaction` was set only for successful ReceivedDebits (L104–L105). The earlier status comment referred to ReceivedCredits (L46–L49). Reversal restrictions, the deadline and the link to a DebitReversal appeared in the response example (L87–L96).\n- `GET /v1/treasury/received_debits` required `financial_account` and allowed an optional `status` filter of `succeeded` or `failed` alongside standard list parameters (L109–L121).\n- In sandboxes, `POST /v1/test_helpers/treasury/received_debits` simulated a third-party debit. The guide specified the sending account in `financial_account`, `network` set to `ach` and optional `source_details.aba`. It said test debits failed when available funds were insufficient (L135–L137).\n\n> [!warning] Contradiction\n> The response example used `linked_flows.returns_flow` for the InboundTransfer ID (L91–L96), while the late-return instructions used `linked_flows.inbound_transfer` (L149). The guide did not resolve which field to use. It also described the list example as retrieving the last successful debit, but the request supplied `limit=1` and `ending_before` without `status=succeeded` (L124–L133).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29|December 29, 2026 · Moving money using ReceivedDebit objects]]\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-11-07|treasury/connect/legacy/v1/moving-money/out-of/received-debits · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "ReceivedDebits are created with a status of either succeeded (approved) or failed",
+          "location": "L46"
+        },
+        {
+          "text": "\"inbound_transfer\": nil | \"{{INBOUND_TRANSFER_ID}}\"",
+          "location": "L95"
+        },
+        {
+          "text": "inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return.",
+          "location": "L146"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4831-route",
+            "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits#December 29, 2026 · Moving money using ReceivedDebit objects|Moving money using ReceivedDebit objects]] — Stripe Treasury for platforms legacy v1 guide to tracking `ReceivedDebit` withdrawals, identifying late `InboundTransfer` returns and simulating debits in sandboxes.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-received-debits-2026-12-29.md",
+      "raw_sha256": "544b73dd19288d1c46c39bfaf487d6d9ab8fd7b8e75a58d26af3645b07138454",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 46,
+          "text": "ReceivedDebits are created with a status of either succeeded (approved) or failed"
+        },
+        {
+          "line": 95,
+          "text": "\"inbound_transfer\": nil | \"{{INBOUND_TRANSFER_ID}}\""
+        },
+        {
+          "line": 146,
+          "text": "inspect the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field to determine whether the debit is a late return."
+        }
+      ],
+      "summary": "Externally initiated withdrawals from a Stripe Treasury for platforms legacy v1 financial account create `ReceivedDebit` objects. Observe creation through webhooks because you can’t create these objects directly in live mode. Stripe advises against new v1 integrations.",
+      "details": "- On `treasury.received_debit.created`, check `linked_flows.inbound_transfer`. If an ID is present, retrieve the original `InboundTransfer` to match the late return. Its status stays `succeeded` while `returned` becomes `true` (L136–L146).\n- Insufficient funds usually cause failure. Failed debits have no transaction. Check `failure_code` for the reason. In sandboxes, simulate a debit with `POST /v1/test_helpers/treasury/received_debits`, the sending `financial_account`, `network` set to `ach` and optional `source_details.aba`. Insufficient available funds cause test debits to fail (L19, L46–L49, L97–L102, L132–L134).\n\n> [!warning] Contradiction\n> The list example claims to retrieve the last successful debit before the supplied ID, but its request omits `status=succeeded`. Specify `financial_account` and apply the success filter when only successful debits qualify (L106–L130).",
+      "change": "On November 7, 2026, the response example referred to `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` despite the webhook instructions naming `linked_flows.inbound_transfer` (L46–L49, L54–L66, L91–L105, L149). On December 29, 2026, it names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`, resolving the mismatch. The example retains `failure_code` but omits `failure_message` (L46–L49, L54–L66, L91–L103, L146). These example edits do not establish a runtime API change.",
+      "locator": "Retrieve a ReceivedDebit L21–L31, L46–L66, L87–L103. List ReceivedDebits L106–L130. Test ReceivedDebits and webhook handling L132–L146.",
+      "caption": "Stripe Treasury for platforms legacy v1 guide to tracking `ReceivedDebit` withdrawals, identifying late `InboundTransfer` returns and simulating debits in sandboxes.",
+      "definition": "",
+      "answers": [
+        "For Stripe Treasury for platforms legacy v1, track externally initiated withdrawals through `treasury.received_debit.created` at your webhook endpoint. Direct creation is unavailable in live mode, and Stripe advises against new v1 integrations. Insufficient funds usually cause failure. Failed debits create no transaction and expose the reason in `failure_code` (December 29, 2026, L9–L19, L46–L49, L134–L140). Retrieve the original `InboundTransfer` to match a late return only if the `ReceivedDebit` object’s `linked_flows.inbound_transfer` field contains an `InboundTransfer` ID. A null value does not qualify. A late return leaves the transfer’s status at `succeeded` while `returned` becomes `true` (L91–L96, L142–L146). For sandbox simulation, supply the sending `financial_account` and `network=ach` to `POST /v1/test_helpers/treasury/received_debits`. `source_details.aba` is optional. Insufficient available funds cause test debits to fail (L132–L134).",
+        "The November 7, 2026 Stripe Treasury for platforms legacy v1 response example named `ReceivedCredits`, showed `received_payment_method_details` and used `linked_flows.returns_flow` for the original transfer (L46–L49, L54–L66, L91–L105). The December 29, 2026 example names `ReceivedDebits`, shows `initiating_payment_method_details` with an initiating financial account ID and uses `linked_flows.inbound_transfer`. It retains `failure_code` and drops the illustrated `failure_message` (L46–L49, L54–L66, L91–L103). This resolves the field mismatch with the unchanged instruction to inspect `linked_flows.inbound_transfer` on `treasury.received_debit.created` and retrieve the transfer if an ID is present. A late return still leaves the transfer `succeeded` with `returned=true` (November 7 L139–L149, December 29 L136–L146). Both list examples omit `status=succeeded` despite claiming to select the last successful debit (November 7 L109–L133, December 29 L106–L130). The examples alone establish no runtime API change."
+      ]
+    },
+    "review": {
+      "job_id": "S4831",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison, the corrected response example and the unchanged late-return instructions. The chapter and both answers preserve legacy v1 scope, live-mode restrictions, sandbox requirements, failure conditions and transfer status semantics. The missing success filter remains clearly flagged. All three quotes match their current locators, and the reciprocal route accurately identifies the guide and its scope. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4831-route"
+      ]
+    },
+    "review_sha256": "5e124fb7638c968cf51df047c435ed8c328d34e224bd2d33f5e85d5f9e27a396",
+    "worker_sha256": "1844b0d2e9659aa65d7b86c6b3f86cef6d3e51e736dee58ec3a61ee00ae0908b",
+    "baseline": "20c21d5fac734c3be8f57a0c01700b43b04b7a87fb80337f966d6ae85e578c7c"
+  }
+}

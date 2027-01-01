@@ -1,0 +1,31 @@
+<!-- Source URL: https://docs.stripe.com/api/reporting/report_run -->
+<!-- Fetched: 2026-12-29 -->
+<!-- Discovery: reconciled llms.txt,sitemap.xml -->
+
+# Report Runs
+
+## Endpoints
+
+### Create a Report Run
+
+- [POST /v1/reporting/report_runs](https://docs.stripe.com/api/reporting/report_run/create.md)
+
+### Retrieve a Report Run
+
+- [GET /v1/reporting/report_runs/:id](https://docs.stripe.com/api/reporting/report_run/retrieve.md)
+
+### List all Report Runs
+
+- [GET /v1/reporting/report_runs](https://docs.stripe.com/api/reporting/report_run/list.md)
+
+## Events
+
+- `reporting.report_run.failed`
+Occurs whenever a requested `ReportRun` failed to complete.
+
+- `reporting.report_run.succeeded`
+Occurs whenever a requested `ReportRun` completed successfully.
+
+The Report Run object represents an instance of a report type generated with specific run parameters. Once the object is created, Stripe begins processing the report. When the report has finished running, it will give you a reference to a file where you can retrieve your results. For an overview, see [API Access to Reports](https://docs.stripe.com/reporting/statements/api.md).
+
+Certain report types can only be run based on your live-mode data (not sandbox data), and will error when queried without a [live-mode API key](https://docs.stripe.com/keys.md#test-live-modes).

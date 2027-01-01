@@ -1,0 +1,22 @@
+--- raw/stripe-payments-deposit-mode-stablecoin-payments-2026-11-07.md
++++ raw/stripe-payments-deposit-mode-stablecoin-payments-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Accept stablecoin payments with API-only deposit addresses.
+ 
+-Deposit mode is an API-only crypto payment flow where we return deposit addresses for each requested network. When your customer sends funds to a deposit address, we automatically *capture* (Another way to say that you receive payment for a charge is to say that you "capture" the charge. Capturing the charge is often asynchronous and takes place after authorization. The capture is what transfers the money from the customer to you) the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) after the funds settle on-chain.
++Deposit mode is an API-only crypto payment flow where we return deposit addresses for each requested network. When your customer sends funds to a deposit address, we automatically *capture* (Capturing a charge transfers authorized funds from the payer to the recipient. It can happen immediately after authorization (automatic) or asynchronously (manual)) the [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) after the funds settle on-chain.
+ 
+ ## Before you begin
+ 
+@@ -115,8 +115,8 @@
+ 
+ - **Wrong network or asset**: If your customer sends tokens on a network or with a token contract that doesn’t match the deposit address, we can’t automatically match or return the funds.
+ - **Funds after expiration**: If your customer sends funds after the `PaymentIntent` expires, we can’t automatically match or return the funds.
+-- **Overpayment or underpayment**: The token amount that your customer transfers must exactly match the amount on the `PaymentIntent`. If your customer sends more or less than the specified amount, we can’t automatically match or return the funds.
+-  - The transferred token amount must exactly match the `PaymentIntent` amount. Because fiat currencies and stablecoins use different decimal precisions, account for this difference when you calculate the transfer. For example, USD uses two decimal places, while USDC uses six. To fulfill a `PaymentIntent` for 1.01 USD (101 minor units), your customer must transfer exactly 1.010000 USDC (1,010,000 minor units).
++- **Underpayment**: If your customer sends less than the `PaymentIntent` amount, the deposit doesn’t complete the payment.
++- **Overpayment**: For USDC on Tempo, Base, or Solana, Stripe accepts deposits with an excess of less than 1 USD. Stripe completes the payment for the `PaymentIntent` amount and doesn’t automatically refund the excess. An excess of 1 USD or more doesn’t complete the payment.
+ 
+ ## Refunds
+ 

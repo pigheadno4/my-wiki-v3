@@ -1,0 +1,65 @@
+{
+  "job_id": "billing-subscriptions-kakao-pay-variant-c8486b9656",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Subscriptions — Set Up Kakao Pay Subscription\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/kakao-pay\"\nraw_files:\n  - \"stripe-billing-subscriptions-kakao-pay-variant-c8486b9656-2026-11-07.md\"\n  - \"stripe-subscriptions-kakao-pay-2026.md\"\ntags: [stripe, billing, subscriptions, kakao-pay, south-korea, krw, setup-intents, mandate]\n---\n\n## Summary\n\nThe 2026-05-13 capture is a full Kakao Pay subscription guide with SetupIntents-labeled, Subscriptions API, and Stripe-hosted Checkout variants. It documents an illustrative 100,000 KRW monthly price and says to convert prices to KRW for this payment method (old lines 8–32, 91–217). Its paths have different request examples and must not be collapsed into universal parameter requirements. The 2026-11-07 capture at the same canonical URL is **only a variant index** (new lines 5–13); it supplies navigation, not current API parameters, currency eligibility, payment outcomes, or evidence that the old content was deprecated.\n\n## May 2026 guide: path-specific evidence\n\n### SetupIntents-labeled variant\n\nThe section's concrete steps show a **server-side SetupIntent** example containing `payment_method_data[type]=kakao_pay`, `payment_method_types[]=kakao_pay`, `usage=off_session`, and online `mandate_data.customer_acceptance` fields (old lines 34–50). It says the SetupIntent `client_secret` goes to Stripe.js on the client side to redirect the buyer to Kakao Pay for mandate authorization (old line 52). A later **subscription-create** example uses the returned PaymentMethod ID as `default_payment_method` and includes `off_session: true` on that request (old lines 54–73). These fields are shown on distinct example requests; the capture does not separately establish `usage=off_session` or `off_session=true` as universal across every implementation.\n\nThe prose at old line 12 says the first call creates a Subscription and PaymentIntent, while the concrete section at old lines 34–73 starts with a SetupIntent and then creates a subscription. This internal conflict is unresolved. Do not use the summary sentence to assert a definitive runnable sequence.\n\nThe old confirmation paragraph says to set `payment_method_types=kakao_pay`, but its shown command uses unusual `payment_method_data[]` fields instead (old lines 77–87). That mismatch has not been resolved or executed. The paragraph says a `requires_action` response calls for the customer to complete Kakao Pay payment; **only after successful payment** does it describe the subscription becoming Active and saving the default method (old lines 89). No live payment or future recurring success is shown.\n\n### Subscriptions API variant\n\nThe old guide describes subscription creation with `payment_behavior=default_incomplete`, `payment_settings.save_default_payment_method=on_subscription`, and expansion of first-invoice payment and confirmation-secret fields (old lines 91–142). It then describes confirming the PaymentIntent with Kakao Pay, a return URL, and online `mandate_data` in its example (old lines 144–157). The prose says to set `payment_method_types` on confirmation, while the command shows `payment_method_data[type]=kakao_pay`; this is an unresolved prose/example mismatch, not a verified request contract. The documented `requires_action` state calls for customer authentication; **after successful payment**, the guide says the subscription becomes active and saves the payment method (old line 159).\n\n### Stripe-hosted Checkout variant\n\nThe May page uses a Checkout Session in `subscription` mode with `card` and `kakao_pay` in the example's `payment_method_types` and a recurring price line item (old lines 161–213). It says the customer must authorize future use of Kakao Pay through Checkout (old lines 185–187). Its test description has a successful authentication case moving the PaymentIntent from `requires_action` to `succeeded` (old lines 215–217). The Checkout sample does not show the direct-path `usage=off_session`, `off_session=true`, or `mandate_data` fields; absence in a sample does not establish a prohibition or default.\n\n## November 2026 Kakao Pay with Setup Intents\n\nThe [November 7, 2026 SetupIntents variant](https://docs.stripe.com/billing/subscriptions/kakao-pay?api-integration=setupintents) directs merchants to convert prices to KRW for Kakao Pay and illustrates a **100,000 KRW** monthly recurring Price (November SetupIntents raw lines 14–32).\n\nThe illustrated server request to `POST /v1/setup_intents` uses a Customer, `confirm=true`, a return URL, `usage=off_session`, `payment_method_data[type]=kakao_pay`, automatic payment methods and online acceptance data. The guide then says to pass the SetupIntent’s client secret to Stripe.js for the buyer’s Kakao Pay redirect and mandate authorization. In the separate Subscription create request, the Customer and recurring Price are supplied, the SetupIntent’s PaymentMethod ID becomes `default_payment_method`, and the example uses `off_session=true` (November SetupIntents raw lines 34–65).\n\n> [!warning] Contradiction\n> The introduction describes a two-call flow that first creates a Subscription and PaymentIntent and then confirms that payment. The worked sections put SetupIntent creation and customer mandate authorization ahead of Subscription creation and show a separate PaymentIntent confirmation step. The body describes charging the saved method at Subscription creation as well as a subsequent confirm call. The capture leaves the executable sequence unresolved (November SetupIntents raw lines 9–12 and 34–81).\n\nThe confirmation section names the PaymentIntent ID from the Subscription response and supplies a return URL. Its unusual `payment_method_data[]` form entries remain sample-only evidence with unresolved encoding. The guide says `requires_action` calls for customer completion through Kakao Pay and ties an active Subscription and saved default method to successful payment. The capture leaves the API version, full failure handling, eligibility and live renewal outcomes unspecified (November SetupIntents raw lines 67–81).\n\n## Scope and unresolved verification\n\nThe scope note below describes the original May and November base-URL ingestion. The separately retained SetupIntents variant is now covered under [[#November 2026 Kakao Pay with Setup Intents]].\n\nThe May capture's KRW instruction is dated evidence; the November index gives no currency statement. Neither capture proves any merchant's Kakao Pay eligibility, a successful live mandate or payment, settlement, or future recurring charge. The three linked November variant pages were not read for this source update, so their current client/server sequence, parameters, state behavior, and currency requirements remain unverified.\n\nThe source is comparable to [[source-stripe-subscriptions-kr-card]] only at the level of the observed **three-path organization**. This Kakao Pay evidence does not establish identical parameters, eligibility, or payment behavior across the two methods.\n\n## Related pages\n\n- [[stripe-korea-payment-methods]] — Korea payment-method concept\n- [[stripe-subscriptions]] — subscription concept\n- [[stripe]] — company page\n\n## Related raw API references\n\nThe 2026-11-07 index [[raw/stripe-billing-subscriptions-kakao-pay-2026-11-07|Kakao Pay variant index]] points to these **unread** variant URLs for separate collection; it is navigation only and is not part of factual `raw_files` provenance:\n\n- [SetupIntents API variant](https://docs.stripe.com/billing/subscriptions/kakao-pay.md?api-integration=setupintents)\n- [Subscriptions API variant](https://docs.stripe.com/billing/subscriptions/kakao-pay.md?api-integration=subscription)\n- [Stripe-hosted page variant](https://docs.stripe.com/billing/subscriptions/kakao-pay.md?api-integration=checkout)\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-kakao-pay-variant-c8486b9656-2026-11-07|November 2026 Kakao Pay SetupIntents variant (82 lines)]]\n- [[raw/stripe-subscriptions-kakao-pay-2026|2026-05-13 full Kakao Pay subscription guide]]\n",
+  "quotes": [
+    {
+      "text": "Create and confirm a Subscription using two API calls.",
+      "location": "raw/stripe-billing-subscriptions-kakao-pay-variant-c8486b9656-2026-11-07.md:12"
+    },
+    {
+      "text": "You must convert your prices to KRW to use the payment method.",
+      "location": "raw/stripe-billing-subscriptions-kakao-pay-variant-c8486b9656-2026-11-07.md:32"
+    },
+    {
+      "text": "-d usage=off_session",
+      "location": "raw/stripe-billing-subscriptions-kakao-pay-variant-c8486b9656-2026-11-07.md:43"
+    },
+    {
+      "text": "Set the value of the `default_payment_method` parameter to the PaymentMethod ID from the SetupIntent response.",
+      "location": "raw/stripe-billing-subscriptions-kakao-pay-variant-c8486b9656-2026-11-07.md:56"
+    },
+    {
+      "text": "After a successful payment, the subscription becomes active and saves the payment method as the default payment method.",
+      "location": "raw/stripe-billing-subscriptions-kakao-pay-variant-c8486b9656-2026-11-07.md:81"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-kakao-pay-variant-c8486b9656-korea-route",
+        "target_path": "wiki/concepts/stripe-korea-payment-methods.md",
+        "anchor": "### Kakao Pay — Save / Recurring (`kakao_pay`)",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-subscriptions-kakao-pay#November 2026 Kakao Pay with Setup Intents]] — KRW pricing, off-session SetupIntent and PaymentMethod reuse in the November guide. The guide’s introductory sequence and worked sections differ.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "billing-subscriptions-kakao-pay-variant-c8486b9656-subscriptions-route",
+        "target_path": "wiki/concepts/stripe-subscriptions.md",
+        "anchor": "## Sources",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-subscriptions-kakao-pay#November 2026 Kakao Pay with Setup Intents]] — November Kakao Pay SetupIntents branch. Documents separate creation and payment steps with unresolved sequence wording.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-kakao-pay-variant-c8486b9656-2026-11-07.md",
+  "raw_sha256": "4141ad46a2db765e47df6f3cdcf663e1d94aaac993fbf066a896a43fc03561b9",
+  "status": "candidate_ready"
+}

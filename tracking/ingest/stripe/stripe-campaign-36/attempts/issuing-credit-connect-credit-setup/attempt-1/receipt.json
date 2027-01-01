@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-credit-connect-credit-setup",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/credit/connect-credit-setup",
+  "raw_path": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md",
+  "raw_sha256": "349a302a067937a8455eee8707215820259cb9ce11df9ecb10a4f97b1a1d5c32",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 166
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The Issuing Credit beta is enabled for your account.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:42"
+    },
+    {
+      "text": "The `funding_credit` capability becomes active upon request.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:72"
+    },
+    {
+      "text": "Stripe then creates an empty, inactive `CreditPolicy` for the account",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:72"
+    },
+    {
+      "text": "These cards only draw on your platform’s available spend when there are insufficient funds on the connected account’s Issuing balance.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:156"
+    },
+    {
+      "text": "Stripe automatically declines authorizations.",
+      "location": "raw/stripe-issuing-credit-connect-credit-setup-2026-11-07.md:158"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Stripe index entry leads to provider source catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing and Stripe Issuing concept",
+      "finding": "Existing catalog lists Issuing object and funding endpoints without a connected credit policy activation guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Funding",
+      "finding": "Current content covers generic funding instructions rather than connected-account credit."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capabilities.md",
+      "scope": "November 2026 Connect guide to account capabilities",
+      "finding": "General capability guide distinguishes a requested setting from active capability. Keep separate from the specific beta claim of active upon request."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-create.md",
+      "scope": "Controller, capabilities, and field update restrictions",
+      "finding": "Documents general v1 Create configuration, deprecated type and unmet capability requirements. Keep the US Custom sample historical/specialized."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "Onboarding and field restrictions",
+      "finding": "Provides general v1 Account update and capability verification restrictions."
+    }
+  ],
+  "findings": [
+    "Connected credit requires enabled Issuing Credit beta, platform onboarding, and an additional funding_credit capability for charge card programs.",
+    "The guide explicitly separates specific beta capability activation upon request from the subsequent creation of an empty inactive account CreditPolicy, then its own activation and events.",
+    "Platform spend is a fallback to the connected Issuing balance up to account policy limit and platform available spend. The guide describes declines and creates an obligation for monitoring."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The two-phase activation, beta version scope, funding priority and decline conditions provide substantive documentation unavailable in the generic capability and funding references.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-credit-connect-credit-setup.md and catalog it with Stripe Issuing guidance. Add a reciprocal link from wiki/concepts/stripe-issuing.md#Funding and wiki/sources/source-stripe-api-capabilities.md#November 2026 Connect guide to account capabilities. Link separate account-obligation and credit-policy modification routes as navigation.",
+  "uncertainties": [
+    "The guide's specific beta capability activation does not establish the result of a generic Capability request or platform entitlement.",
+    "Activation examples differ in historical attribute status and example days_until_due. They do not establish defaults or mutation outcomes for an individual account.",
+    "The configured credit arithmetic, approval and later repayment timing must preserve connected-account versus platform ownership and event boundaries."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/credit/connect-credit-setup documents charge card credit for eligible connected accounts. A Connect platform needs registration, details, profile and branding plus enabled Issuing Credit beta. Request funding_credit in addition to card_issuing and transfers, using Account Create for a new account or Account Update for an existing one. In this specific beta setup, the guide says funding_credit activates on request and Stripe creates an empty inactive CreditPolicy with issuing_credit_policy.created; policy activation is a separate step (raw lines 26-76). The example scoped to a connected-account header and 2026-10-28.preview with issuing_credit_beta=v1 sets limit, currency, period/count/end day, days_until_due and active status. Month-end accepts days 1 through 28 or 31 as a last-day sentinel. Configure and activate in one call or separately, with policy-updated webhook events. The examples do not establish days_until_due defaults (raw lines 78-154). Once active, the connected Issuing balance is used first and platform available spend backs shortfall up to the connected account's credit limit. The guide describes declines when connected funds are unavailable and the limit is reached, and creates a FundingObligation for tracking spend. It also links future-dated credit periods through upcoming_attributes.effective_at (raw lines 154-166). It does not verify actual entitlement, spend or repayment.",
+    "Q2": "https://docs.stripe.com/issuing/credit/connect-credit-setup warrants source_required at wiki/sources/source-stripe-issuing-credit-connect-credit-setup.md, with reciprocal routes in wiki/concepts/stripe-issuing.md#Funding and wiki/sources/source-stripe-api-capabilities.md#November 2026 Connect guide to account capabilities. The general capability request-verification scope remains distinct from the specific beta's active funding_credit and initially inactive CreditPolicy. Preserve the prerequisites, two distinct lifecycle steps, sample preview/header, month-end sentinel, and connected-balance fallback/platform available-spend and obligation behavior (raw lines 30-94, raw lines 121-166). Link dedicated terms, obligation and card creation paths as separate authority (raw lines 74-76, raw lines 160-166)."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "job_id": "api-credit-notes-preview",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/credit_notes/preview",
+  "raw_path": "raw/stripe-api-credit-notes-preview-2026-11-07.md",
+  "raw_sha256": "5e1277e655c6eb22e3c640c62f60bdb4d30d6da340cc121c9f65c6e01a13fceb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 148
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Get a preview of a credit note without creating it.",
+      "location": "raw/stripe-api-credit-notes-preview-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -G https://api.stripe.com/v1/credit_notes/preview",
+      "location": "raw/stripe-api-credit-notes-preview-2026-11-07.md:21"
+    },
+    {
+      "text": "\"status\": \"issued\",",
+      "location": "raw/stripe-api-credit-notes-preview-2026-11-07.md:76"
+    },
+    {
+      "text": "One of `amount`, `lines`, or `shipping_cost` must be provided.",
+      "location": "raw/stripe-api-credit-notes-preview-2026-11-07.md:93"
+    },
+    {
+      "text": "Returns a credit note object.",
+      "location": "raw/stripe-api-credit-notes-preview-2026-11-07.md:148"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Root routes Stripe lookup through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 302, 642, 660, 683, and 697 plus catalog search for Credit Notes",
+      "finding": "Routes a tax refund workflow, subscription invoicing and broader Postman/credits coverage. Search did not surface a dedicated Credit Notes preview API wiki entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-taxes-collect.md",
+      "scope": "lines 12–22 and 37–43",
+      "finding": "May tax workflow recommends previewing line-item Credit Notes before issuing a line-item refund. Its November tax guide capture routes variants. The wiki passage does not document this versioned preview GET contract or address the conflicting sample."
+    }
+  ],
+  "findings": [
+    "Preview is explicitly without creation. The endpoint returns a credit note object, with an illustrative nested lines list and issued status.",
+    "The authenticated GET example follows Customer and Invoice setup and uses version 2026-10-28.endive. The input docs require invoice and at least one of amount, lines, or shipping_cost, although the request example supplies invoice alone.",
+    "Email, balance and refund parameters describe proposed credit-note treatment. Sample issued status and generic refund creation language cannot establish that the GET issues a credit note or alters financial state."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The recurring-tax guide answers when to preview in one flow. A Credit Notes API route would answer how to preview without creation, which inputs the contract lists, and how to interpret the conflicting example.",
+  "proposed_routing": "Stripe index to a later Credit Notes API summary covering preview as a distinct step before issuance. Add a route near the line-item refund guidance in the existing Stripe Billing tax source if approved.",
+  "uncertainties": [
+    "The example omits the documented amount/lines/shipping_cost condition. It does not resolve actual invoice-only behavior.",
+    "The preview response shows issued status and a test-mode object. The capture reports no executed request, endpoint-specific error outcomes, or evidence of issuance, refund, customer credit, or email delivery."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/credit_notes/preview documents previewing a credit note without creating it and says the operation returns a credit note object (raw line 7 and raw lines 146-148). Its authenticated GET /v1/credit_notes/preview example uses Stripe-Version 2026-10-28.endive and sets up a Customer and Invoice in the example (raw lines 9-25). The contract requires an invoice ID and at least one of amount in the smallest currency unit, lines, or shipping_cost (raw lines 87-93, raw lines 110-111 and raw lines 143-144). The example supplies invoice alone (raw lines 20-25). The example object includes lines, pre/post-payment amounts and status issued (raw lines 41-65 and raw lines 71-83). Read those values as illustrative. The optional balance, email and refund parameter descriptions (raw lines 95-108 and raw lines 137-141) do not resolve preview side effects beyond what the no-creation overview says. The capture gives no endpoint-specific error behavior, invoice eligibility rules, tested invoice-only result, or evidence of actual issuance or refund.",
+    "Q2": "Classify https://docs.stripe.com/api/credit_notes/preview as source_required because readers need a reviewed route for previewing the proposed credit note without creating one, including the GET identity, required alternatives and limits of the examples (raw line 7, raw lines 20-25, raw lines 87-93 and raw lines 146-148). The Stripe index already routes to the recurring-tax source, which advises previewing a line-item credit note before issuing a refund in its May 2026 tax flow. It does not supply this API contract. A later Credit Notes API summary should link from that existing guidance and preserve the stated no-creation scope beside the illustrative issued value (raw line 76), the invoice-only discrepancy, and the version shown in the request (raw line 23). The parameter detail links at raw lines 110-111 and raw lines 140-144 are navigation for unread details. Do not infer refund, balance, or email execution from the parameter prose (raw lines 95-108 and raw lines 137-141)."
+  }
+}

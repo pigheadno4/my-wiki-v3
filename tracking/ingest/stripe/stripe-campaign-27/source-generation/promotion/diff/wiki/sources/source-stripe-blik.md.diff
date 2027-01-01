@@ -1,0 +1,37 @@
+--- wiki/sources/source-stripe-blik.md
++++ wiki/sources/source-stripe-blik.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: BLIK Payments"
+ type: source
+ date_ingested: 2026-05-03
+-date_updated: 2026-11-15
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/blik"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07.md"
+   - "stripe-payments-blik-2026-11-07.md"
+   - "stripe-blik-2025.md"
+ tags: [stripe, blik, poland, pln, bank-debit, recurring, disputes, connect]
+@@ -33,6 +34,14 @@
+ 
+ **Deferred intent scope:** the old BLIK page described client-side confirmation only in private preview, while the existing wiki source also stated deferred intent unsupported. The November BLIK overview says Payment Element does not support collecting payment details before PaymentIntent creation. The November bank-redirects guide says BLIK does not support the deferred-intent creation integration path. Preserve these as path- and date-specific restrictions; do not turn the old preview wording into a blanket November support claim.
+ 
++### April 2026 preview BLIK recurring Billing payments
++
++The April 22, 2026 preview documents off-session recurring BLIK in Stripe Billing for Poland and PLN only, using Subscriptions, Invoices, and Checkout Sessions. Access requires account-level enablement through Stripe support. Model O flexible mandates allow variable amounts up to PLN 2,000 per transaction.
++
++The changelog points to `mandate_options` for customer authorization and to `expires_after` for an authorization that is not perpetual. Those linked mandate examples are on Checkout Session Create. The prose says to include `blik` in Subscription Create `payment_method_types` or in the Checkout Session configuration. The REST table adds `payment_settings.payment_method_options.blik` on Subscription and Invoice Create, Update, and object, and `payment_method_options.blik` on Checkout Session Create. Its separate `payment_method_types` enum row covers Subscription and Invoice Create, Update, and object.
++
++The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The release leaves full mandate inputs, bank and account enablement, exact variant coverage, and charge outcomes unspecified. See [[source-stripe-api-checkout-sessions-create#Session mode and payment methods|Checkout Session Create]], [[source-stripe-api-subscriptions-create|Subscription Create]], [[source-stripe-api-invoices-create|Invoice Create]], and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
+ ## Refunds and disputes
+ 
+ Full and partial refunds are supported, but a BLIK refund must be submitted within **730 days** of payment. Refunds are asynchronous, cannot be canceled, and can take up to **120 minutes** depending on the bank. Check the Refund `status` or verified `refund.updated`/`refund.failed` event for final state. On failure, the amount returns to the merchant's Stripe balance, and the page says to refund the customer another way. Submission is not proof of refund completion. The May 3 capture stated only that refunds could be immediate or take hours; retain that as dated wording. Manual, partial, multi-, and over-capture are unsupported in the November capabilities table.
+@@ -45,5 +54,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-04-22-stripe-billing-blik-recurring-payments-2026-11-07|April 2026 preview BLIK recurring Billing payments changelog]]
+ - [[raw/stripe-payments-blik-2026-11-07|BLIK overview — November 7, 2026 full capture]]
+ - [[raw/stripe-blik-2025|BLIK overview — May 3, 2026 capture; filename retains 2025 suffix]]

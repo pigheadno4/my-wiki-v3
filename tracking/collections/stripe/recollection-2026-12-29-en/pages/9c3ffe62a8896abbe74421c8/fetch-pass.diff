@@ -1,0 +1,49 @@
+--- raw/stripe-disputes-arbitration-2026-11-07.md
++++ raw/stripe-disputes-arbitration-2026-12-29.md
+@@ -33,10 +33,8 @@
+ 
+ | Stage | Description |
+ | --- | --- |
+-| Pre-arbitration | - **Visa non-fraud and Mastercard**: The issuing bank reviews your initial response and rejects it, filing pre-arbitration. The issuer provides justification for why your original evidence was invalid. You can submit a final, targeted evidence package to refute their justification within 20 days. If you don’t submit the evidence within 20 days, you implicitly assume liability.
+-- **Visa fraud**: Your initial response counts as filing for pre-arbitration. If the issuer rejects this response, you can appeal the case straight to arbitration. You must take action within 7 days of the issuer’s rejection. If you don’t appeal within 7 days, you implicitly assume liability. |
+-| Arbitration | - **Visa non-fraud and Mastercard**: The issuing bank elevates the case to the card network for a final, binding decision. Issuers have a finite window (10 days for Visa, 15 days for Mastercard) to elevate the case. If issuers don’t elevate the case within that window they implicitly assume liability.
+-- **Visa fraud**: You elevate the case to the card network for a final, binding decision. |
++| Pre-arbitration | - **Visa non-fraud and Mastercard**: The issuing bank reviews your initial response and rejects it, filing pre-arbitration. The issuer provides justification for why your original evidence was invalid. You can submit a final, targeted evidence package to refute their justification within 20 days. If you don’t submit the evidence within 20 days, you implicitly assume liability. - **Visa fraud**: Your initial response counts as filing for pre-arbitration. If the issuer rejects this response, you can appeal the case straight to arbitration. You must take action within 7 days of the issuer’s rejection. If you don’t appeal within 7 days, you implicitly assume liability. |
++| Arbitration | - **Visa non-fraud and Mastercard**: The issuing bank elevates the case to the card network for a final, binding decision. Issuers have a finite window (10 days for Visa, 15 days for Mastercard) to elevate the case. If issuers don’t elevate the case within that window they implicitly assume liability. - **Visa fraud**: You elevate the case to the card network for a final, binding decision. |
+ 
+ ## Network fees and financial liability 
+ 
+@@ -134,13 +132,26 @@
+ Use a test card to [simulate a disputed transaction](https://docs.stripe.com/testing.md?testing-method=card-numbers#disputes). For example, you can use card number `4000000000002685`, PaymentMethod `pm_card_createDisputeProductNotReceived`, or token `tok_createDisputeProductNotReceived`. Then respond to the dispute with the evidence value `losing_evidence_for_appeal`:
+ 
+ - To respond using the API, pass `losing_evidence_for_appeal` as [uncategorized_text](https://docs.stripe.com/api/disputes/update.md#update_dispute-evidence-uncategorized_text).
+-- To respond in the Dashboard, enter `losing_evidence_for_appeal` in the **Additional information** field, then click **Submit evidence**.
++- To respond in the Dashboard, complete the dispute response and go to the review step. Select **Select test outcome**, then choose **Simulate appeal**.
+ 
+ After you submit the evidence, the dispute changes from `needs_response` to `under_review`, then to `appeal_needs_response`.
+ 
++### Simulate an automatic appeal 
++
++To simulate issuer rejection followed by automatic appeal submission, create a disputed test payment using the same test card or `pm_card_createDisputeProductNotReceived`. Submit the initial dispute evidence using the API with `evidence.uncategorized_text` set to `losing_evidence_for_immediate_appeal` and `submit` set to true:
++
++```curl
++curl https://api.stripe.com/v1/disputes/{{DISPUTE_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "evidence[uncategorized_text]=losing_evidence_for_immediate_appeal" \
++  -d submit=true
++```
++
++The dispute becomes `appeal_under_review`.
++
+ ### Simulate winning or losing the appeal 
+ 
+-Use the following values to submit appeal evidence and simulate the final outcome:
++Use the following API evidence values to submit appeal evidence and simulate the final outcome:
+ 
+ | Evidence | Description |
+ | --- | --- |
+@@ -148,4 +159,4 @@
+ | `losing_evidence` | Closes the dispute as lost without crediting your account. |
+ 
+ - To respond using the API, pass the value in `evidence.appeal.card.reason_for_filing`.
+-- To respond in the Dashboard, enter the value in the **Why do you disagree with the issuer decision?** text box, then submit the appeal.+- To appeal in the Dashboard, select **Select test outcome**, then choose **Simulate win** or **Simulate loss**.

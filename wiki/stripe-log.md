@@ -6,9 +6,41 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2027-01-01] ingest | Stripe S65 documentation refresh
+
+Reviewed all 102 remaining December 29 captures. The 92 factual updates span 7 existing and 81 new sources. The other 10 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,636 sources. Topics include [[stripe-elements]], [[stripe-checkout]] and [[stripe-money-management-v2]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S65/results.md)
+
 ## [2027-01-01] ingest | Stripe AI `default-branch@335fe82`
 
 Full additive ingest of [`1bb4869` to `335fe82`](../tracking/github/repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/comparison.json) with focused reading. Reviewed all 89 current files, affected prior material and cumulative history. The [source](sources/stripe/github/source-github-ai.md) and [changelog](sources/stripe/github/changelog-github-ai.md) retain both older baselines. Updated six concepts, including [[stripe-agent-skills]] and [[stripe-accounts-v2]]. Recorded conflicting Express guidance, payment review, provider installation paths and benchmark removal. No live operations or new source pages.
+
+## [2027-01-01] ingest | Stripe S64 documentation refresh
+
+Reviewed 100 December 29 captures. The 97 factual updates span 21 existing and 68 new sources. The other 3 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,555 sources. Topics include [[stripe-mobile-checkout-elements]], [[stripe-accounts-v2]] and [[stripe-money-management-v2]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S64/results.md)
+
+## [2026-12-31] ingest | Stripe S63 documentation refresh
+
+Reviewed 100 December 29 captures. The 98 factual updates span 55 existing and 20 new sources. The other 2 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,487 sources. Topics include [[stripe-connect-embedded-components]], [[stripe-crypto-onramp]] and [[stripe-tax-reporting-forms]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S63/results.md)
+
+## [2026-12-31] maintenance | Stripe S62 navigation and promotion codes
+
+Moved five dated links to [[stripe-reserves#Reserve Hold]], [[stripe-terminal#Locations]], [[stripe-terminal#Fleet Management]] and [[stripe-cli#Checkout-Relevant Workflows]]. The independent follow-up on [[source-stripe-subscriptions-coupons#December 29, 2026 · Create a promotion code|promotion code creation]] confirmed both answers against the same linked object definition. No source wording or counts changed.
+
+## [2026-12-30] ingest | Stripe S62 documentation refresh
+
+Reviewed 100 December 29 captures. The 76 factual updates span 25 existing and 40 new sources. The other 24 captures are available for direct lookup in [[stripe-index#Related raw API references]]. The catalog now has 2,467 sources. Topics include [[stripe-customer-balance]], [[stripe-subscriptions-trial-offers]] and [[stripe-cli]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S62/results.md)
+
+## [2026-12-30] ingest | Stripe S61 documentation refresh
+
+Reviewed 100 December 29 captures, covering 0 existing sources and 100 new sources. The [[stripe-index]] catalog now has 2,427 sources. The new guides cover [[stripe-agentic-commerce]], [[stripe-mobile-checkout-elements]], [[stripe-terminal]] and [[stripe-treasury-currency-conversions]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S61/results.md)
+
+## [2026-12-30] ingest | Stripe S60 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. The refresh covers [[stripe-issuing]], [[stripe-invoicing]] and [[stripe-checkout]], with new topics for [[stripe-payment-records]] and [[stripe-payment-request]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S60/results.md)
+
+## [2026-12-30] ingest | Stripe S59 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. The refresh covers [[stripe-connect-onboarding]], [[stripe-financial-connections]], [[stripe-disputes]] and [[stripe-invoicing]], including 19 new topics across the round. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S59/results.md)
 
 ## [2026-12-30] ingest | Stripe Terminal Android 6.2.0
 
@@ -17,6 +49,14 @@ Full additive `6.1.0` -> `6.2.0` at `523074f` with focused reading. Verified 453
 ## [2026-12-29] ingest | Stripe Terminal Android 6.1.0
 
 Delta `6.0.0` -> `6.1.0` at `2258aaa` with focused reading. Verified 450 retained files and both supplements. Recorded the WisePad 3 tipping crash fix, Kotlin example plugin change, earlier line-item declarations and the 5.8.0 Japan JCB clarification. Preserved the v5 and 6.0.0 sections. See [[source-github-stripe-terminal-android]] and [[changelog-github-stripe-terminal-android]].
+
+## [2026-12-29] ingest | Stripe S58 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S58/results.md)
+
+## [2026-12-29] ingest | Stripe S56 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S56/results.md)
 
 ## [2026-12-29] ingest | Stripe Terminal iOS 6.2.0
 
@@ -29,6 +69,26 @@ Full additive `6.0.0` -> `6.1.0` at `c57f118` with focused reading. Verified 243
 ## [2026-12-29] ingest | Stripe Terminal iOS 6.0.0 notes revision
 
 Delta at `79cfb32`: one new release-note bullet confirms the offline `onBehalfOf` destination-charge fix on both branches. Reused all 243 October files and retained the original notes, branch comparisons and binary evidence limit. See [[source-github-stripe-terminal-ios]] and [[changelog-github-stripe-terminal-ios]].
+
+## [2026-12-29] ingest | Stripe S54 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S54/results.md)
+
+## [2026-12-29] ingest | Stripe S53 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S53/results.md)
+
+## [2026-12-29] ingest | Stripe S52 documentation refresh
+
+Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S52/results.md)
+
+## [2026-12-29] ingest | Stripe S51 documentation refresh
+
+Reviewed 92 December 29 captures, covering 89 existing sources and 3 new sources. The [[stripe-index]] catalog now has 2,327 sources. The December additions cover the Metronome invoice and payment reference, setup steps and contract sign-up with Checkout. See [[stripe-usage-based-billing]] and [[stripe-checkout]]. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S51/results.md)
+
+## [2026-12-29] ingest | Stripe S50 priority refresh
+
+Reviewed 23 December 29 captures, covering 10 existing sources and 12 new sources. The [[stripe-index]] catalog now has 2,324 sources. The changes include the Visa CE 3.0 lookback window, meter summary boundaries and twelve breaking release notes. See [[stripe-identity]] and [[stripe-data-migration]] for the new topics. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S50/results.md)
 
 ## [2026-12-29] ingest | React Stripe.js `default-branch@9bc4341` (unreleased)
 
@@ -82,6 +142,82 @@ Delta ingest at `1d9cc66` with focused reading. Verified separate Link/Google Pa
 
 Full additive ingest at `5b0d41f` with focused reading. Recorded deferred modes, the new native SDK requirements, private-preview Checkout Elements and Connect navigation, including the exact-SHA Onramp SPM helper. Prior history and source count preserved. See [[source-github-stripe-react-native]] and [[changelog-github-stripe-react-native]].
 
+## [2026-12-26] ingest | Stripe S49 documentation
+
+Reviewed 65 November 7 Stripe captures. Added 61 sources, updated 0 existing sources with new evidence and kept 4 captures for navigation. 61 factual contributions bring the catalog to 2,312 Stripe sources. See [[stripe-index]] and the new topics [[stripe-salesforce]], [[stripe-salesforce-commerce]], [[stripe-shopware]], [[stripe-workflows]], [[stripe-woocommerce]], [[stripe-verified]], [[stripe-webhooks]], [[stripe-workbench]], [[stripe-workload-identity-federation]].
+
+This final round covers commerce and Salesforce integrations, Stripe Verified, the deprecated Visa Checkout guide, webhooks, Workbench, Workflows and Workload Identity Federation. It completes the approved queue of 3,965 captures from S10 through S49. Navigation links preserve each guide’s scope.
+
+## [2026-12-26] ingest | Stripe S48 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 90 sources, updated 2 existing sources with new evidence and kept 8 captures for navigation. 92 factual contributions bring the catalog to 2,251 Stripe sources. See [[stripe-index]] and the new topics [[stripe-app-integrations]], [[stripe-adobe-commerce]], [[stripe-terminal-partner-apps]], [[stripe-mirakl]], [[stripe-netsuite-payments]], [[stripe-netsuite]], [[stripe-netsuite-reconciliation]].
+
+The integration guides cover Adobe Commerce plugins, retail and hotel systems, Mirakl marketplaces and the Stripe Connector for NetSuite. Other guides cover Treasury for businesses, API upgrades and payment methods. Navigation links preserve the capture’s scope. Sign-in pages do not supply the personalized instructions behind them.
+
+## [2026-12-26] ingest | Stripe S47 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 2 existing sources with new evidence and kept 7 captures for navigation. Added matching warnings to 3 earlier guides. 93 factual contributions bring the catalog to 2,161 Stripe sources. See [[stripe-index]] and the new topics [[stripe-terraform]], [[stripe-testing]], [[stripe-treasury]], [[stripe-treasury-for-platforms]].
+
+The guides cover Terminal hardware and integrations, Terraform, testing, TLS certificates and the versioned transfer and payout split. Treasury guidance distinguishes a business managing its own funds from platform services for connected accounts and preserves legacy v1 guidance separately. 4 selectors link to 10 distinct variants missing from the November inventory. Their implementation details remain unverified.
+
+## [2026-12-22] ingest | Stripe S46 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 51 sources, updated 22 existing sources with new evidence and kept 27 captures for navigation. Added matching warnings to 2 earlier guides. 73 factual contributions bring the catalog to 2,070 Stripe sources. See [[stripe-index]].
+
+The reviewed guides cover Stripe Tax registration, reporting, regional coverage and integration choices, along with Terminal payments, reader setup and fleet management. 24 selectors link to 277 distinct variants missing from the November inventory. Their implementation details remain unverified.
+
+## [2026-12-22] ingest | Stripe S45 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 92 sources, updated 1 existing sources with new evidence and kept 7 captures for navigation. Added matching warnings to 1 earlier guides. 93 factual contributions bring the catalog to 2,019 Stripe sources. See [[stripe-index]] and the new topics [[stripe-fee-credits]], [[stripe-vscode]], [[stripe-stripebot]].
+
+The reviewed guides cover Stripe Apps, developer tools, payments, reporting and Stripe Tax. Three pages link to eight variants absent from the November inventory. Their implementation details remain unverified.
+
+## [2026-12-22] ingest | Stripe S44 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 47 sources, updated 0 existing sources with new evidence and kept 53 captures for navigation. Added matching warnings to 6 earlier guides. 47 factual contributions bring the catalog to 1,927 Stripe sources. See [[stripe-index]] and the new topics [[stripe-security]], [[stripe-service-principals]], [[stripe-signals]], [[stripe-agent-skills]], [[stripe-sources]], [[stripe-stablecoins]], [[stripe-standalone-fees]], [[stripe-apps-ui]].
+
+The reviewed guides cover security, fraud signals, legacy Sources, stablecoins, standalone fees and Stripe Apps. The 49 selectors link to 104 variants absent from the November inventory. Their implementation details remain unverified.
+
+## [2026-12-21] ingest | Stripe S43 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 91 sources, updated 4 existing sources with new evidence and kept 5 captures for navigation. 95 factual contributions bring the catalog to 1,880 Stripe sources. See [[stripe-index]] and the new topics [[stripe-api-operations]], [[stripe-revenue-recognition-reports]], [[stripe-revenue-recognition]], [[stripe-revenue-recognition-data-import]], [[stripe-sandboxes]], [[stripe-sdks]].
+
+The reviewed material covers financial reports, Revenue Recognition, Radar, sandboxes and SDKs. Navigation links preserve their original November snapshots.
+
+## [2026-12-21] ingest | Stripe S42 documentation
+
+Reviewed 100 November 7 Stripe captures. Added 34 sources, updated 27 existing sources with new evidence and kept 36 captures for navigation. 64 factual contributions bring the catalog to 1,789 Stripe sources. See [[stripe-index]] and the new topics [[stripe-momo]], [[stripe-qris]], [[stripe-projects]].
+
+The Android and iOS mobile quickstart URLs returned the same multi-platform article as [[source-stripe-payments-mobile-quickstart]]. Both retain their exact URLs for navigation. Across 26 selectors, 71 distinct variant URLs remain outside the November inventory. No new collection was performed.
+
+## [2026-12-21] ingest | Stripe S41 documentation
+
+Of 100 November 7 captures, 53 contributed evidence to 35 new and 16 existing sources. The Stripe catalog now has 1,755 sources. See [[stripe-index]], [[stripe-gift-cards]] and [[stripe-gopay]]. The Checkout Studio analytics and configuration guides share one source. Two more Checkout updates share [[source-stripe-how-checkout-works]].
+
+The remaining 47 captures provide navigation. Across 37 selectors, 97 distinct linked variants are missing from the November inventory. Their implementation details remain unverified. No new collection was performed.
+
+## [2026-12-20] ingest | Stripe S40 documentation
+
+Of 100 November 7 captures, 91 contributed facts and nine remain navigation only. The 74 new sources and 17 factual updates bring the Stripe catalog to 1,720. Eight updates reuse earlier guides found under different URLs. The five Accept a payment variants retain separate implementation routes. See [[stripe-index]] and the new [[stripe-api-keys]], [[stripe-partners]], [[stripe-metadata]], [[stripe-pagination]] and [[stripe-payments-analytics]] topics.
+
+The Sigma setup example uses different multipliers for the raw and deduplicated rates. See [[source-stripe-3ds-sigma-query]] for the qualification. Four synchronous-payment selector destinations remain collection gaps. No new collection was performed.
+
+## [2026-12-19] ingest | Stripe S39 documentation
+
+Added 2 source summaries and updated 1 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-17] ingest | Stripe S38 documentation
+
+Added 3 source summaries and updated 5 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-17] ingest | Stripe S37 documentation
+
+Added 25 source summaries and updated 8 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-17] ingest | Stripe S36 documentation
+
+Added 83 source summaries and updated 5 existing summaries. See [[stripe-index]] for the sources.
+
 ## [2026-12-13] ingest | React Stripe.js `8.0.0`
 
 Full additive ingest with focused reading, `github-59106c85cb5563387aac`. Records the removed FinancialAccountDisclosure export and migration to TreasuryDisclosure. Checkout Form forwarding, peers and earlier evidence are unchanged. See [[source-github-react-stripe-js]] and [[changelog-github-react-stripe-js]].
@@ -89,6 +225,14 @@ Full additive ingest with focused reading, `github-59106c85cb5563387aac`. Record
 ## [2026-12-13] ingest | Stripe.js `10.5.0`
 
 Full additive ingest with focused reading, `github-01c837ea38b1eea70ea4`: typed card wallet response and Checkout Form amount summary option. Endive loader and earlier history retained. See [[source-github-stripe-js]] and [[changelog-github-stripe-js]].
+
+## [2026-12-12] ingest | Stripe S35 documentation
+
+Added 71 source summaries and updated 10 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-06] ingest | Stripe S34 documentation
+
+Added 60 source summaries and updated 16 existing summaries. See [[stripe-index]] for the sources.
 
 ## [2026-12-06] ingest | Stripe Android `24.0.0`
 
@@ -114,6 +258,14 @@ Full additive with focused reading, `github-030ffdd18375b6dfe208`. Updates the A
 
 Full additive with focused reading, `github-959ca4c66c6303eeb400`. Replaces the bundled TLS roots without changing the API or PHP floor. Earlier releases retained. See [[source-github-stripe-php]] and [[changelog-github-stripe-php]].
 
+## [2026-12-06] ingest | Stripe S33 documentation
+
+Added 66 source summaries and updated 12 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-06] ingest | Stripe S32 documentation
+
+Added 42 source summaries and updated 26 existing summaries. See [[stripe-index]] for the sources.
+
 ## [2026-12-05] ingest | Stripe Node `23.2.0`
 
 Full additive with focused reading, `github-055daf7e1482b7c40ffc`. Pins November Endive. Corrects event fetch scoping, improves webhook diagnostics and multipart encoding, and adds Checkout tax-address precision and PaymentIntent lodging/car-rental data. Earlier history preserved. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
@@ -126,9 +278,101 @@ Full additive with focused reading, `github-38cd7b5a7d390b4d1ea7`. Pins October 
 
 Delta with focused reading, `github-af97ef60ffbee54cce5f`. Verified webhook-secret validation, async notification handling, V2 Search pagination, and Fetch retry/status fixes. API pin unchanged. Earlier history preserved. See [[source-github-stripe-node]] and [[changelog-github-stripe-node]].
 
+## [2026-12-03] ingest | Stripe S31 documentation
+
+Added 62 source summaries and updated 10 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-03] ingest | Stripe S30 documentation
+
+Added 25 source summaries and updated 10 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-03] ingest | Stripe S29 documentation
+
+Added 0 source summaries and updated 59 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-03] ingest | Stripe S28 documentation
+
+Added 1 source summaries and updated 56 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S27 documentation
+
+Added 1 source summaries and updated 54 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S26 documentation
+
+Added 0 source summaries and updated 48 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S25 documentation
+
+Added 0 source summaries and updated 51 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S24 documentation
+
+Added 0 source summaries and updated 57 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S23 documentation
+
+Added 0 source summaries and updated 40 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-02] ingest | Stripe S22 documentation
+
+Added 0 source summaries and updated 29 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S21 documentation
+
+Added 0 source summaries and updated 6 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S20 documentation
+
+Added 0 source summaries and updated 2 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S19 documentation
+
+Added 29 source summaries and updated 2 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S18 documentation
+
+Added 55 source summaries and updated 16 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S17 documentation
+
+Added 63 source summaries and updated 1 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S16 documentation
+
+Added 64 source summaries and updated 2 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S15 documentation
+
+Added 19 source summaries and updated 9 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S14 documentation
+
+Added 37 source summaries and updated 9 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S13 documentation
+
+Added 30 source summaries and updated 11 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S12 documentation
+
+Added 35 source summaries and updated 10 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S11 documentation
+
+Added 53 source summaries and updated 2 existing summaries. See [[stripe-index]] for the sources.
+
+## [2026-12-01] ingest | Stripe S10 documentation
+
+Added 50 source summaries and updated 3 existing summaries. See [[stripe-index]] for the sources.
+
 ## [2026-11-30] ingest | Stripe Sync Engine `default-branch@559fc8e`
 
 Approved full additive ingest with focused reading, `github-a714f435f1c270aedd60`. Read all 11 changed retained files; verified 154 unchanged files and preserved the August baseline. Recorded the wizard and CLI validation changes, remote diagnostics, Supabase wrapper limits, and Postgres SSL handling. See [[source-github-sync-engine]] and [[changelog-github-sync-engine]]. No runtime checks were run.
+
+## [2026-11-30] ingest | Stripe S09 API documentation
+
+Added 28 source summaries and updated 11 existing summaries. The 50 November captures cover Coupons, Credit Notes, Crypto Onramp, Customer balances and bank accounts, Customer and Portal sessions, Customers v1, Discounts, Disputes, Entitlements, and API enums. The other 50 captures retain their raw-reference routing. See [[stripe-index]] for the source catalog.
 
 ## [2026-11-30] ingest | Stripe CLI `1.55.15`
 
@@ -651,15 +895,15 @@ Updated 97 existing summaries from 100 reviewed documentation captures. Attached
 - Preserved the proprietary-runtime boundary, backend ConnectionToken/capture/reconciliation responsibilities, preview and firmware constraints, and conditional iOS USB evidence.
 - Attributed buzzer controls, expanded SetupIntent PaymentMethods, granular logging, unknown-device handling, printer low-battery error, disconnect corrections, and the Tap to Pay crash fix specifically to `5.8.0`.
 
-## [2026-08-28] ingest | stripe/stripe-apps `default-branch@9b14b71`
-
-- Full-ingested work item `github-963480d18adba0763347` at exact SHA `9b14b71be496ca299401b3303b572856fd19baf4` after serial review of the complete 72-file retained capsule and required Stripe context.
-- Established cumulative and commit-qualified sources plus [[stripe-apps]] for standard, local-development, and extension manifests; Dashboard UI-extension architecture; and the complete retained full-page example.
 ## [2026-11-30] ingest | stripe/stripe-apps `default-branch@696d0d9`
 
 - Focused delta `github-bfbbea6ec264ed462d1b` from `9b14b71`: verified both snapshot inventories, the exact comparison, and all seven changed retained files.
 - Updated [[source-github-stripe-apps]], [[changelog-github-stripe-apps]], and [[stripe-apps]] with the example's tier query parameter, SDK pin, and upload command. Preserved the August baseline; no manifest-schema or mock-data changes.
 
+## [2026-08-28] ingest | stripe/stripe-apps `default-branch@9b14b71`
+
+- Full-ingested work item `github-963480d18adba0763347` at exact SHA `9b14b71be496ca299401b3303b572856fd19baf4` after serial review of the complete 72-file retained capsule and required Stripe context.
+- Established cumulative and commit-qualified sources plus [[stripe-apps]] for standard, local-development, and extension manifests; Dashboard UI-extension architecture; and the complete retained full-page example.
 - Preserved the mock-only data boundary, independent `@stripe/ui-extension-sdk` release history, preview-mode warning, and payment-permission versus payment-behavior distinction.
 - Recorded the contradiction between the retained standard schema and example manifest instead of presenting the example as a universal template.
 

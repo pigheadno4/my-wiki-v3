@@ -1,0 +1,72 @@
+{
+  "job_id": "api-invoice-payment",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-payment",
+  "raw_path": "raw/stripe-api-invoice-payment-2026-11-07.md",
+  "raw_sha256": "3e60f72b1748747938d4d9b53f855c58cc9b171fa8160ea1d4f40375a3f322ae",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 27
+    }
+  ],
+  "quotes": [
+    {
+      "text": "GET /v1/invoice_payments/:id",
+      "location": "raw/stripe-api-invoice-payment-2026-11-07.md:11"
+    },
+    {
+      "text": "`invoice_payment.paid`",
+      "location": "raw/stripe-api-invoice-payment-2026-11-07.md:19"
+    },
+    {
+      "text": "Occurs when an InvoicePayment is successfully paid.",
+      "location": "raw/stripe-api-invoice-payment-2026-11-07.md:20"
+    },
+    {
+      "text": "By expanding the `payments` field",
+      "location": "raw/stripe-api-invoice-payment-2026-11-07.md:24"
+    },
+    {
+      "text": "the mapping between payment objects, such as Payment Intent, and Invoices.",
+      "location": "raw/stripe-api-invoice-payment-2026-11-07.md:27"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 627, 660 and 697",
+      "finding": "Indexes subscription webhooks and invoice lifecycle. No exact Invoice Payments family source was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "lines 17–23",
+      "finding": "Describes a Basil-or-later InvoicePayment list lookup for subscription risk events and a separate invoice.paid access decision."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 23–44",
+      "finding": "Covers renewal lifecycle and invoice saved-payment-method fallback, rather than InvoicePayment association or allocation."
+    }
+  ],
+  "findings": [
+    "Invoice Payments represent payments made against invoices and expose the mapping from payment objects such as PaymentIntent to Invoices for association and allocation monitoring.",
+    "Read InvoicePayment data using Invoice.payments expansion or the standalone endpoints. The family maps GET /v1/invoice_payments/:id and GET /v1/invoice_payments, with no create or mutation called out in this capture.",
+    "The page states invoice_payment.paid occurs when an InvoicePayment is successfully paid. It gives no separate guarantee of overall invoice balance, fulfillment, refunds, or webhook order."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This canonical family defines InvoicePayment association and allocation, the expansion alternative to separate GET endpoints, and the payment-object-specific event trigger. The existing subscription risk-event guide uses a narrower versioned list lookup without the independent resource and event contract.",
+  "proposed_routing": "Add an Invoice Payments API family source, route from [[stripe-subscriptions-invoices]] and cross-link from [[source-stripe-subscriptions-webhooks]] where the scoped list lookup is used.",
+  "uncertainties": [
+    "The capture does not specify allocation math, complete payment-object types, list filters, failures, event payload version or delivery guarantees. An InvoicePayment paid trigger does not establish every associated payment or the overall Invoice paid state."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/invoice-payment explains that InvoicePayments represent payments made against invoices and map payment objects such as PaymentIntent to Invoices for tracking association and allocation (raw lines 22-27). They can be read by expanding Invoice.payments or by using standalone retrieve/list (raw lines 22-26), mapped to GET /v1/invoice_payments/:id and GET /v1/invoice_payments (raw lines 7-15). The invoice_payment.paid event occurs when the InvoicePayment is successfully paid (raw lines 17-20). The family gives no exact filter, allocation or error rules, event payload version or proof of overall invoice settlement.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/invoice-payment. Its retrieve and list links are operation navigation (raw lines 7-15). Its resource-level association and allocation model, Invoice.payments expansion option and invoice_payment.paid trigger are explicit family-level facts (raw lines 17-27). wiki/stripe-index.md points to source-stripe-subscriptions-webhooks for a narrower Basil-or-later risk-event list lookup and to stripe-subscriptions-invoices for invoice lifecycle. A family source can resolve the separate resource gap while preserving the scope of those routes and leaving complete payment types, filters, delivery and overall invoice status unresolved."
+  }
+}

@@ -1,0 +1,89 @@
+--- raw/stripe-billing-scripts-discount-calculation-2026-11-07.md
++++ raw/stripe-billing-scripts-discount-calculation-2026-12-29.md
+@@ -2,17 +2,7 @@
+ 
+ Use scripts to calculate discounts using custom coupons.
+ 
+-### Interested in getting early access to customize coupons with scripts?
+-
+-Enter your email to request access.
+-
+-```bash
+-curl https://docs.stripe.com/preview/register \
+-  -X POST \
+-  -H "Content-Type: application/json" \
+-  -H "Referer: https://docs.stripe.com/billing/scripts/discount-calculation" \
+-  -d '{"email": "EMAIL", "preview": "scripts_preview"}'
+-```
++You can use custom coupons without requesting preview access. [Create a custom coupon](https://docs.stripe.com/billing/scripts/stripe-authored/discount-calculation.md#create-a-custom-coupon) using an available Stripe-authored script, or [author your own discount calculation script](https://docs.stripe.com/billing/scripts/discount-calculation.md#author-your-own-script).
+ 
+ Discount calculation extensions let you replace the default coupon discount calculation options provided by Stripe with your own business logic. Use custom coupons to calculate discounts from customer metadata, apply different discounts to different products, or enforce a maximum discount amount.
+ 
+@@ -39,7 +29,9 @@
+ 
+ To customize discount calculation behavior, [author your own script](https://docs.stripe.com/billing/scripts/author-your-own.md#before-you-begin).
+ 
+-To create and upload the Stripe app with your script, follow the [prorations extension walkthrough](https://docs.stripe.com/extensions/scripts/build-prorations-extension.md). The same process applies to this extension point.
++1. Create and upload your app using the [prorations extension walkthrough](https://docs.stripe.com/extensions/scripts/build-prorations-extension.md), with `commerce.discount_calculation` as the extension point ID instead of `billing.prorations`.
++2. Complete [upload review](https://docs.stripe.com/extensions/scripts/build-prorations-extension.md#upload), and [install the app](https://docs.stripe.com/stripe-apps/upload-install-app.md) in the account or sandbox where you create the coupon. For live mode, Stripe must approve your script before you can install and use it.
++3. Configure the installed extension when you [create a custom coupon](https://docs.stripe.com/billing/scripts/discount-calculation.md#configure-your-extension-with-a-coupon), instead of activating it on the Billing customizations page.
+ 
+ > #### Verify your script
+ > 
+@@ -59,7 +51,6 @@
+ - The script can’t change the items included on an invoice or modify the underlying prices.
+ - Multiple custom coupons can’t be applied to the same `Subscription`.
+ - Custom coupons can’t be applied to a `Customer` directly.
+-- Custom coupons can’t be used as retention coupons in the Customer Portal.
+ - Custom coupons can’t be used to provide direct invoice item level discounts. Calculated discounts are distributed evenly across all invoice items on the invoice.
+ - The returned discount amount must use the same currency as the item’s gross amount and must be non-negative.
+ 
+@@ -267,12 +258,12 @@
+ 
+ #### Dashboard
+ 
+-1. Navigate to the Create Coupon page in the Dashboard.
+-2. Select **Custom** when selecting the coupon type.
+-3. Select your extension from the list of discount calculators.
+-4. If required, set the configuration for the extension.
+-5. Set other valid fields for the coupon.
+-6. Save and create the coupon.
++1. Go to the [Create a coupon](https://dashboard.stripe.com/coupons/create) page in the Dashboard.
++2. Enter a coupon name. Under **Type**, select **Custom**.
++3. Select **Customize**, then select **Change** in the **Discount calculator** dialog.
++4. Select your installed extension or an available Stripe-authored script, which starts app installation if needed. Wait for installation to finish.
++5. If required, set the configuration for the extension, then select **Save**.
++6. Set the coupon’s other options, then select **Create coupon**.
+ 
+ #### API
+ 
+@@ -288,12 +279,28 @@
+ 
+ After you upload and install your app, find the extension ID in the Dashboard:
+ 
+-1. Open [Installed apps](https://dashboard.stripe.com/settings/apps) in the account or sandbox where you installed your app.
++1. Open [Installed apps](https://dashboard.stripe.com/apps/installed) in the account or sandbox where you installed your app.
+ 2. Select your app, then select **Extensions**.
+ 3. Open the row actions menu for your discount calculation extension and select **Integration details**.
+ 4. Copy the **Extension ID**, which starts with `extnpro_`. Use it as `custom.extension.id` when creating the coupon.
+ 
+ Use the extension ID rather than your app ID or the extension point ID, `commerce.discount_calculation`. The **Version** field in the same dialog shows the extension’s semantic version.
++
++After creating the coupon, [apply it to a subscription](https://docs.stripe.com/billing/subscriptions/coupons.md#discount-subscriptions) in your sandbox. Check the resulting invoice to verify that the calculated discount matches your configuration before using the coupon in live mode.
++
++## Use custom coupons as retention offers
++
++Use custom coupons as retention offers in customer portal cancellation flows. These offers display the coupon’s name and duration, not a predicted discounted price or savings amount. Stripe calculates the discount after applying the coupon.
++
++To configure and test a retention offer in a sandbox:
++
++1. In your sandbox, [create a custom coupon](https://docs.stripe.com/billing/scripts/discount-calculation.md#configure-your-extension-with-a-coupon) with a descriptive **Name** that explains the discount to your customers.
++2. Open [customer portal settings](https://dashboard.stripe.com/settings/billing/portal), expand **Cancellations**, and select your coupon under **Retention Coupon**. See [Deflect cancellations in the customer portal](https://docs.stripe.com/customer-management/cancellation-page.md#cancellation-deflection).
++3. Open the [Customers page](https://dashboard.stripe.com/customers) in your sandbox and select a customer with an active subscription. On the customer’s details page, open the overflow menu and select **Open customer portal**.
++4. Start the subscription cancellation flow, verify the coupon’s name and duration, and accept the retention offer.
++5. Check the resulting invoice to verify that the calculated discount matches your coupon’s configuration.
++
++You can’t use custom coupons in customer portal subscription-update confirmation flows or as retention offers on subscriptions with active [prebilling](https://docs.stripe.com/billing/subscriptions/prebilling.md).
+ 
+ ## Best practices
+ 

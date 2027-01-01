@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4195",
+    "stage": "source",
+    "raw_sha256": "866b2267d98846848adcaf13d8a70711c812c1487e59ac4dbcb30dfd039eeddb",
+    "result_sha256": "f27d0ea22398e240ae5de9c84c91e29abb400c30cc2040550bf094777b170a9a",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4195",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-upi-autopay.md",
+    "canonical_url": "https://docs.stripe.com/payments/upi/upi-autopay",
+    "raw_path": "raw/stripe-payments-upi-upi-autopay-2026-12-29.md",
+    "raw_sha256": "866b2267d98846848adcaf13d8a70711c812c1487e59ac4dbcb30dfd039eeddb",
+    "concept": "stripe-real-time-payments",
+    "source_baseline": "e144075f393e97d67b67cb6a88d932299db51c574b709aaaddc8b768895d3686",
+    "concept_baseline": "08ee303e4ec5156ead342541c53575fec4fa67e07fb31d8e939328140d903c59"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4195",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Recurring Payments (UPI AutoPay)\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/upi/upi-autopay\"\nraw_files:\n  - \"stripe-payments-upi-upi-autopay-2026-12-29.md\"\n  - \"stripe-changelog-basil-2025-07-30-cs-upi-pmo-subscription-support-2026-11-07.md\"\n  - \"stripe-payments-upi-upi-autopay-2026-11-07.md\"\n  - \"stripe-upi-autopay-2025.md\"\ntags: [stripe, real-time-payments, upi, india, inr, upi-autopay, e-mandate, recurring, rbi, afa, pre-debit]\n---\n\n## December 29, 2026 · Recurring payments (UPI AutoPay)\n\nWhen a customer starts a UPI AutoPay subscription with Adaptive Pricing, Stripe automatically creates the e-mandate in INR. Omit mandate-specific parameters from the `Checkout Session` to let Stripe determine the exchange rate automatically. Explicit values override the automatic ones.\n\n- The customer authorizes the mandate with a UPI PIN. Stripe handles the initial charge within five minutes after setup. With a `SetupIntent`, the customer is debited and immediately refunded to avoid additional authentication for the intended later charge.\n- After you confirm a recurring `PaymentIntent`, Stripe sends the pre-debit notice and waits at least 24 hours before attempting the charge. The customer must receive an SMS or app notice with the exact amount and a mandate cancellation option at least 24 hours before each recurring charge.\n\nOn November 7, 2026, Stripe described automatic mandate creation in the selected currency if mandates supported it and advised omitting parameters for local currency and exchange-rate selection (lines 48–50). On December 29, 2026, Stripe specified INR for customer-initiated UPI AutoPay subscriptions with Adaptive Pricing and retained the exchange-rate advice and explicit parameter override (lines 48–50).\n\nEvidence — [[raw/stripe-payments-upi-upi-autopay-2026-12-29|Recurring payments (UPI AutoPay), December 29]] · How e-mandates work, lines 13–19. Initial payments and Subsequent payments, lines 23–33. Customize an e-mandate, lines 39–50.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 6 and November 7, 2026 [[stripe]] guides describe the same UPI AutoPay flow. A customer uses a UPI app to authorize an e-mandate, which supports subsequent automated payments within its terms.\n\n## Mandate setup and initial charge\n\nBoth guides attribute the additional factor authentication (AFA) requirement to Reserve Bank of India rules. The customer must enter a UPI PIN to authorize the mandate at setup. The initial charge window is up to five minutes after the mandate is set up, and Stripe handles it automatically. In the SetupIntent flow, Stripe debits and immediately refunds the customer to avoid requiring AFA for the intended later charge. Setup PIN authorization still applies.\n\n## Subsequent recurring payments\n\nBoth guides attribute the pre-debit notice requirement to the Reserve Bank of India. The customer must receive an SMS or app notice with the exact debit amount and a way to cancel the mandate at least 24 hours before each recurring charge.\n\nAfter the merchant confirms a recurring PaymentIntent, Stripe sends that notice and waits at least 24 hours before attempting the charge. The guides describe no additional merchant action after confirmation. Sending the notice does not establish delivery, compliance, or the charge outcome.\n\n- [[source-stripe-india-recurring-payments#Subscription integration and direct-API boundaries]] — The dated broader India recurring-payments guide documents card mandates and separate direct-API wording. This UPI AutoPay path remains method-specific.\n\n## Mandate customization\n\nSet `payment_method_options[upi][mandate_options]` to customize the mandate.\n\n| Field | Default and scope |\n| --- | --- |\n| `description` | `Subscription`, shown in the UPI app when the customer approves the mandate |\n| `amount` | `1500000` in minor units (15,000 INR), also the documented maximum for automatic AutoPay charges |\n| `amount_type` | `maximum` allows charges up to the amount. Set `fixed` to authorize the exact amount. |\n| `end_date` | Defaults to 10 years from mandate creation. The scheme allows up to 40 years from now. |\n\n### July 2025 preview UPI mandates on Invoices and Subscriptions\n\nThe July 30, 2025 preview changelog documents UPI support for the Invoice and Subscription APIs. Use `payment_settings.payment_method_options.upi.mandate_options` to customize the description, expiry date and maximum amount presented for an e-mandate. The REST table separately adds the `upi` enum value to `payment_settings.payment_method_types`. Both rows cover Invoice and Subscription Create and Update requests, their objects, and the row labeled `QuotePreviewInvoice`. The `QuotePreviewInvoice` links point to the Invoice object. This release maps no Checkout Session endpoint. (Changelog raw lines 7–25.)\n\nThe direct upgrade header is `Stripe-Version: 2025-07-30.preview`. PHP lists only object-side method-type enums, and Go separately lists object enum bindings and object and Create options bindings. The .NET table lists options on object and Create-related types. The capture gives neither preview enrollment criteria nor a mandate approval or debit result. See the separate [[source-stripe-api-invoices-object#Payments and line collections|Invoice]] and [[source-stripe-api-subscriptions-object#Payment defaults and related objects|Subscription]] readback routes. (Changelog raw lines 43–47 and 69–94.)\n\n## Adaptive Pricing\n\nFor a customer-initiated Adaptive Pricing subscription, Stripe automatically creates the e-mandate in the selected currency when mandates support that currency. Omit explicit mandate parameters on the Checkout Session to use the automatically determined local-currency and exchange-rate values. Explicit Checkout Session mandate parameters override the automatic values. The paired guides link to separate mandate currency guidance.\n\n## Related Pages\n\n- [[stripe-real-time-payments]] — UPI and other real-time payment methods\n- [[source-stripe-upi-set-up-future-payments]] — separate UPI setup guide\n\n## Raw Sources\n\n- [[raw/stripe-payments-upi-upi-autopay-2026-12-29|December 29, 2026 · Recurring payments (UPI AutoPay)]]\n\n- [[raw/stripe-changelog-basil-2025-07-30-cs-upi-pmo-subscription-support-2026-11-07|July 30, 2025 preview UPI payment settings for subscriptions and invoices]]\n- [[raw/stripe-payments-upi-upi-autopay-2026-11-07|November 7, 2026 UPI AutoPay guide]]\n- [[raw/stripe-upi-autopay-2025|May 6, 2026 UPI AutoPay guide]] — verbatim webpage content (49 lines)\n",
+    "quotes": [
+      {
+        "text": "This is the maximum amount that can be charged automatically with UPI AutoPay.",
+        "location": "L44"
+      },
+      {
+        "text": "Stripe automatically creates an e-mandate in INR.",
+        "location": "L48"
+      },
+      {
+        "text": "If you pass mandate-specific parameters, then mandates use those values instead of the automatic ones.",
+        "location": "L50"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4195-route",
+          "target_path": "wiki/concepts/stripe-real-time-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-upi-autopay#December 29, 2026 · Recurring payments (UPI AutoPay)|Recurring payments (UPI AutoPay)]] — UPI AutoPay guide covering INR mandates for Adaptive Pricing subscriptions, setup authorization, recurring debit notices and mandate limits",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-upi-upi-autopay-2026-12-29.md",
+    "raw_sha256": "866b2267d98846848adcaf13d8a70711c812c1487e59ac4dbcb30dfd039eeddb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4195",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the retained setup, refund, notification, timing and mandate limits. Lines 48–50 establish the change from conditional selected-currency creation on November 7 to INR for customer-initiated UPI AutoPay subscriptions with Adaptive Pricing on December 29. The exchange-rate guidance and explicit parameter override remain unchanged. The chapter and both answers preserve these distinctions. All three quotes match their current lines, the reciprocal route identifies the correct dated chapter, and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4195-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:34:33+00:00",
+    "job": "S4195",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "185975240ee23e97d6bcd5bc281ccbafa7c1265c5174d1694a1e460be4d00e2a",
+    "deadline": 165,
+    "bytes": 38584,
+    "thread_sha256": "7ca00c27cde73c328bd9a7de0e28a951be3bdacfd1db265f8465701e32c715bb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17444,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 283,
+      "reasoning_output_tokens": 107
+    },
+    "end": "2026-12-29T13:34:55+00:00",
+    "elapsed": 21.854032750008628,
+    "answer": "ac2e98954f1dff76931107b7ddfdb049026cdf75857462f5d99c4fa100aa110a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:34:33+00:00",
+    "job": "S4195",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "185975240ee23e97d6bcd5bc281ccbafa7c1265c5174d1694a1e460be4d00e2a",
+    "deadline": 165,
+    "bytes": 38584,
+    "thread_sha256": "7ca00c27cde73c328bd9a7de0e28a951be3bdacfd1db265f8465701e32c715bb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17444,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 283,
+      "reasoning_output_tokens": 107
+    },
+    "end": "2026-12-29T13:34:55+00:00",
+    "elapsed": 21.854032750008628,
+    "answer": "ac2e98954f1dff76931107b7ddfdb049026cdf75857462f5d99c4fa100aa110a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 44,
+        "text": "This is the maximum amount that can be charged automatically with UPI AutoPay."
+      },
+      {
+        "line": 48,
+        "text": "Stripe automatically creates an e-mandate in INR."
+      },
+      {
+        "line": 50,
+        "text": "If you pass mandate-specific parameters, then mandates use those values instead of the automatic ones."
+      }
+    ],
+    "summary": "When a customer starts a UPI AutoPay subscription with Adaptive Pricing, Stripe automatically creates the e-mandate in INR. Omit mandate-specific parameters from the `Checkout Session` to let Stripe determine the exchange rate automatically. Explicit values override the automatic ones.",
+    "details": "- The customer authorizes the mandate with a UPI PIN. Stripe handles the initial charge within five minutes after setup. With a `SetupIntent`, the customer is debited and immediately refunded to avoid additional authentication for the intended later charge.\n- After you confirm a recurring `PaymentIntent`, Stripe sends the pre-debit notice and waits at least 24 hours before attempting the charge. The customer must receive an SMS or app notice with the exact amount and a mandate cancellation option at least 24 hours before each recurring charge.",
+    "change": "On November 7, 2026, Stripe described automatic mandate creation in the selected currency if mandates supported it and advised omitting parameters for local currency and exchange-rate selection (lines 48–50). On December 29, 2026, Stripe specified INR for customer-initiated UPI AutoPay subscriptions with Adaptive Pricing and retained the exchange-rate advice and explicit parameter override (lines 48–50).",
+    "locator": "How e-mandates work, lines 13–19. Initial payments and Subsequent payments, lines 23–33. Customize an e-mandate, lines 39–50.",
+    "caption": "UPI AutoPay guide covering INR mandates for Adaptive Pricing subscriptions, setup authorization, recurring debit notices and mandate limits",
+    "definition": "",
+    "answers": [
+      "Set up a UPI AutoPay e-mandate for recurring charges within its terms. The customer must authorize setup with a UPI PIN. Stripe handles the initial charge up to five minutes after setup, including an immediate refund of the setup debit with a `SetupIntent` to avoid later AFA (December 29, 2026, lines 13–23). Confirm a recurring `PaymentIntent` to trigger Stripe’s automatic notice and 24-hour wait before charging. The customer must receive the exact amount and a mandate cancellation option by SMS or app at least 24 hours before each recurring charge (lines 18–19, 27–33). In `payment_method_options[upi][mandate_options]`, `amount` defaults to `1500000` (15,000 INR), the automatic charge ceiling. `amount_type` defaults to `maximum` or can be `fixed` for the exact amount. `end_date` defaults to 10 years from creation and allows up to 40 years from now (lines 39–46). For customer-initiated Adaptive Pricing subscriptions, Stripe automatically creates the UPI AutoPay mandate in INR. Omit mandate-specific `Checkout Session` parameters for automatic exchange-rate selection because explicit values take precedence (lines 48–50).",
+      "On November 7, 2026, Stripe described automatic e-mandate creation for customer-initiated Adaptive Pricing subscriptions in the selected currency if mandates supported it (lines 48–50). On December 29, 2026, the guide specifically names UPI AutoPay subscriptions and specifies automatic mandate creation in INR (lines 48–50). Both captures advise omitting mandate-specific `Checkout Session` parameters for automatic exchange-rate selection because explicit values override automatic ones. Both retain setup PIN authorization, the five-minute initial charge window, the `SetupIntent` debit and immediate refund, the 24-hour pre-debit notice requirement and the 15,000 INR automatic charge ceiling (November 7 and December 29, 2026, lines 17–23, 27–33 and 44–46)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:34:01+00:00",
+    "job": "S4195",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e31d411d4422584c1ad2252b6e5dd77830a2db882610d3382f1aa48a16d4e0de",
+    "deadline": 165,
+    "bytes": 32472,
+    "thread_sha256": "ab5297c73a7620c4604cfbcbc74688de4d555ef624819a0f04ac6b14d064938c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15855,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 824,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:34:29+00:00",
+    "elapsed": 28.16124929091893,
+    "answer": "e689526dc1e9469995227b1f4a94abc79ec8632f3797d9caa1f9d9c67b022084"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:34:01+00:00",
+    "job": "S4195",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e31d411d4422584c1ad2252b6e5dd77830a2db882610d3382f1aa48a16d4e0de",
+    "deadline": 165,
+    "bytes": 32472,
+    "thread_sha256": "ab5297c73a7620c4604cfbcbc74688de4d555ef624819a0f04ac6b14d064938c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15855,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 824,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:34:29+00:00",
+    "elapsed": 28.16124929091893,
+    "answer": "e689526dc1e9469995227b1f4a94abc79ec8632f3797d9caa1f9d9c67b022084"
+  },
+  "source/approved.json": {
+    "job": "S4195",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4195",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Recurring Payments (UPI AutoPay)\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/upi/upi-autopay\"\nraw_files:\n  - \"stripe-payments-upi-upi-autopay-2026-12-29.md\"\n  - \"stripe-changelog-basil-2025-07-30-cs-upi-pmo-subscription-support-2026-11-07.md\"\n  - \"stripe-payments-upi-upi-autopay-2026-11-07.md\"\n  - \"stripe-upi-autopay-2025.md\"\ntags: [stripe, real-time-payments, upi, india, inr, upi-autopay, e-mandate, recurring, rbi, afa, pre-debit]\n---\n\n## December 29, 2026 · Recurring payments (UPI AutoPay)\n\nWhen a customer starts a UPI AutoPay subscription with Adaptive Pricing, Stripe automatically creates the e-mandate in INR. Omit mandate-specific parameters from the `Checkout Session` to let Stripe determine the exchange rate automatically. Explicit values override the automatic ones.\n\n- The customer authorizes the mandate with a UPI PIN. Stripe handles the initial charge within five minutes after setup. With a `SetupIntent`, the customer is debited and immediately refunded to avoid additional authentication for the intended later charge.\n- After you confirm a recurring `PaymentIntent`, Stripe sends the pre-debit notice and waits at least 24 hours before attempting the charge. The customer must receive an SMS or app notice with the exact amount and a mandate cancellation option at least 24 hours before each recurring charge.\n\nOn November 7, 2026, Stripe described automatic mandate creation in the selected currency if mandates supported it and advised omitting parameters for local currency and exchange-rate selection (lines 48–50). On December 29, 2026, Stripe specified INR for customer-initiated UPI AutoPay subscriptions with Adaptive Pricing and retained the exchange-rate advice and explicit parameter override (lines 48–50).\n\nEvidence — [[raw/stripe-payments-upi-upi-autopay-2026-12-29|Recurring payments (UPI AutoPay), December 29]] · How e-mandates work, lines 13–19. Initial payments and Subsequent payments, lines 23–33. Customize an e-mandate, lines 39–50.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 6 and November 7, 2026 [[stripe]] guides describe the same UPI AutoPay flow. A customer uses a UPI app to authorize an e-mandate, which supports subsequent automated payments within its terms.\n\n## Mandate setup and initial charge\n\nBoth guides attribute the additional factor authentication (AFA) requirement to Reserve Bank of India rules. The customer must enter a UPI PIN to authorize the mandate at setup. The initial charge window is up to five minutes after the mandate is set up, and Stripe handles it automatically. In the SetupIntent flow, Stripe debits and immediately refunds the customer to avoid requiring AFA for the intended later charge. Setup PIN authorization still applies.\n\n## Subsequent recurring payments\n\nBoth guides attribute the pre-debit notice requirement to the Reserve Bank of India. The customer must receive an SMS or app notice with the exact debit amount and a way to cancel the mandate at least 24 hours before each recurring charge.\n\nAfter the merchant confirms a recurring PaymentIntent, Stripe sends that notice and waits at least 24 hours before attempting the charge. The guides describe no additional merchant action after confirmation. Sending the notice does not establish delivery, compliance, or the charge outcome.\n\n- [[source-stripe-india-recurring-payments#Subscription integration and direct-API boundaries]] — The dated broader India recurring-payments guide documents card mandates and separate direct-API wording. This UPI AutoPay path remains method-specific.\n\n## Mandate customization\n\nSet `payment_method_options[upi][mandate_options]` to customize the mandate.\n\n| Field | Default and scope |\n| --- | --- |\n| `description` | `Subscription`, shown in the UPI app when the customer approves the mandate |\n| `amount` | `1500000` in minor units (15,000 INR), also the documented maximum for automatic AutoPay charges |\n| `amount_type` | `maximum` allows charges up to the amount. Set `fixed` to authorize the exact amount. |\n| `end_date` | Defaults to 10 years from mandate creation. The scheme allows up to 40 years from now. |\n\n### July 2025 preview UPI mandates on Invoices and Subscriptions\n\nThe July 30, 2025 preview changelog documents UPI support for the Invoice and Subscription APIs. Use `payment_settings.payment_method_options.upi.mandate_options` to customize the description, expiry date and maximum amount presented for an e-mandate. The REST table separately adds the `upi` enum value to `payment_settings.payment_method_types`. Both rows cover Invoice and Subscription Create and Update requests, their objects, and the row labeled `QuotePreviewInvoice`. The `QuotePreviewInvoice` links point to the Invoice object. This release maps no Checkout Session endpoint. (Changelog raw lines 7–25.)\n\nThe direct upgrade header is `Stripe-Version: 2025-07-30.preview`. PHP lists only object-side method-type enums, and Go separately lists object enum bindings and object and Create options bindings. The .NET table lists options on object and Create-related types. The capture gives neither preview enrollment criteria nor a mandate approval or debit result. See the separate [[source-stripe-api-invoices-object#Payments and line collections|Invoice]] and [[source-stripe-api-subscriptions-object#Payment defaults and related objects|Subscription]] readback routes. (Changelog raw lines 43–47 and 69–94.)\n\n## Adaptive Pricing\n\nFor a customer-initiated Adaptive Pricing subscription, Stripe automatically creates the e-mandate in the selected currency when mandates support that currency. Omit explicit mandate parameters on the Checkout Session to use the automatically determined local-currency and exchange-rate values. Explicit Checkout Session mandate parameters override the automatic values. The paired guides link to separate mandate currency guidance.\n\n## Related Pages\n\n- [[stripe-real-time-payments]] — UPI and other real-time payment methods\n- [[source-stripe-upi-set-up-future-payments]] — separate UPI setup guide\n\n## Raw Sources\n\n- [[raw/stripe-payments-upi-upi-autopay-2026-12-29|December 29, 2026 · Recurring payments (UPI AutoPay)]]\n\n- [[raw/stripe-changelog-basil-2025-07-30-cs-upi-pmo-subscription-support-2026-11-07|July 30, 2025 preview UPI payment settings for subscriptions and invoices]]\n- [[raw/stripe-payments-upi-upi-autopay-2026-11-07|November 7, 2026 UPI AutoPay guide]]\n- [[raw/stripe-upi-autopay-2025|May 6, 2026 UPI AutoPay guide]] — verbatim webpage content (49 lines)\n",
+      "quotes": [
+        {
+          "text": "This is the maximum amount that can be charged automatically with UPI AutoPay.",
+          "location": "L44"
+        },
+        {
+          "text": "Stripe automatically creates an e-mandate in INR.",
+          "location": "L48"
+        },
+        {
+          "text": "If you pass mandate-specific parameters, then mandates use those values instead of the automatic ones.",
+          "location": "L50"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4195-route",
+            "target_path": "wiki/concepts/stripe-real-time-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-upi-autopay#December 29, 2026 · Recurring payments (UPI AutoPay)|Recurring payments (UPI AutoPay)]] — UPI AutoPay guide covering INR mandates for Adaptive Pricing subscriptions, setup authorization, recurring debit notices and mandate limits",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-upi-upi-autopay-2026-12-29.md",
+      "raw_sha256": "866b2267d98846848adcaf13d8a70711c812c1487e59ac4dbcb30dfd039eeddb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 44,
+          "text": "This is the maximum amount that can be charged automatically with UPI AutoPay."
+        },
+        {
+          "line": 48,
+          "text": "Stripe automatically creates an e-mandate in INR."
+        },
+        {
+          "line": 50,
+          "text": "If you pass mandate-specific parameters, then mandates use those values instead of the automatic ones."
+        }
+      ],
+      "summary": "When a customer starts a UPI AutoPay subscription with Adaptive Pricing, Stripe automatically creates the e-mandate in INR. Omit mandate-specific parameters from the `Checkout Session` to let Stripe determine the exchange rate automatically. Explicit values override the automatic ones.",
+      "details": "- The customer authorizes the mandate with a UPI PIN. Stripe handles the initial charge within five minutes after setup. With a `SetupIntent`, the customer is debited and immediately refunded to avoid additional authentication for the intended later charge.\n- After you confirm a recurring `PaymentIntent`, Stripe sends the pre-debit notice and waits at least 24 hours before attempting the charge. The customer must receive an SMS or app notice with the exact amount and a mandate cancellation option at least 24 hours before each recurring charge.",
+      "change": "On November 7, 2026, Stripe described automatic mandate creation in the selected currency if mandates supported it and advised omitting parameters for local currency and exchange-rate selection (lines 48–50). On December 29, 2026, Stripe specified INR for customer-initiated UPI AutoPay subscriptions with Adaptive Pricing and retained the exchange-rate advice and explicit parameter override (lines 48–50).",
+      "locator": "How e-mandates work, lines 13–19. Initial payments and Subsequent payments, lines 23–33. Customize an e-mandate, lines 39–50.",
+      "caption": "UPI AutoPay guide covering INR mandates for Adaptive Pricing subscriptions, setup authorization, recurring debit notices and mandate limits",
+      "definition": "",
+      "answers": [
+        "Set up a UPI AutoPay e-mandate for recurring charges within its terms. The customer must authorize setup with a UPI PIN. Stripe handles the initial charge up to five minutes after setup, including an immediate refund of the setup debit with a `SetupIntent` to avoid later AFA (December 29, 2026, lines 13–23). Confirm a recurring `PaymentIntent` to trigger Stripe’s automatic notice and 24-hour wait before charging. The customer must receive the exact amount and a mandate cancellation option by SMS or app at least 24 hours before each recurring charge (lines 18–19, 27–33). In `payment_method_options[upi][mandate_options]`, `amount` defaults to `1500000` (15,000 INR), the automatic charge ceiling. `amount_type` defaults to `maximum` or can be `fixed` for the exact amount. `end_date` defaults to 10 years from creation and allows up to 40 years from now (lines 39–46). For customer-initiated Adaptive Pricing subscriptions, Stripe automatically creates the UPI AutoPay mandate in INR. Omit mandate-specific `Checkout Session` parameters for automatic exchange-rate selection because explicit values take precedence (lines 48–50).",
+        "On November 7, 2026, Stripe described automatic e-mandate creation for customer-initiated Adaptive Pricing subscriptions in the selected currency if mandates supported it (lines 48–50). On December 29, 2026, the guide specifically names UPI AutoPay subscriptions and specifies automatic mandate creation in INR (lines 48–50). Both captures advise omitting mandate-specific `Checkout Session` parameters for automatic exchange-rate selection because explicit values override automatic ones. Both retain setup PIN authorization, the five-minute initial charge window, the `SetupIntent` debit and immediate refund, the 24-hour pre-debit notice requirement and the 15,000 INR automatic charge ceiling (November 7 and December 29, 2026, lines 17–23, 27–33 and 44–46)."
+      ]
+    },
+    "review": {
+      "job_id": "S4195",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the retained setup, refund, notification, timing and mandate limits. Lines 48–50 establish the change from conditional selected-currency creation on November 7 to INR for customer-initiated UPI AutoPay subscriptions with Adaptive Pricing on December 29. The exchange-rate guidance and explicit parameter override remain unchanged. The chapter and both answers preserve these distinctions. All three quotes match their current lines, the reciprocal route identifies the correct dated chapter, and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4195-route"
+      ]
+    },
+    "review_sha256": "ac2e98954f1dff76931107b7ddfdb049026cdf75857462f5d99c4fa100aa110a",
+    "worker_sha256": "e689526dc1e9469995227b1f4a94abc79ec8632f3797d9caa1f9d9c67b022084",
+    "baseline": "e144075f393e97d67b67cb6a88d932299db51c574b709aaaddc8b768895d3686"
+  }
+}

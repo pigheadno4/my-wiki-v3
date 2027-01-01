@@ -1,0 +1,29 @@
+---
+title: "Stripe API: Charge Object"
+type: source
+date_ingested: 2026-11-30
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/charges/object"
+raw_files:
+  - "stripe-api-charges-object-2026-11-07.md"
+tags: [stripe, charges, payment-intents, refunds, connect]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe]] API reference documents the `charge` object. Its nullable `payment_intent` field identifies the associated PaymentIntent when one exists. Charge `status` can be `succeeded`, `pending` or `failed` (raw lines 95–104, 172–182 and 222–227). See [[stripe-payment-intents]] for the associated Intent and [[source-stripe-legacy-apis|Stripe Legacy APIs]] for the migration and Charge-reader routes.
+
+## Authorization, capture, refunds and balance
+
+- `paid: true` can mean successful authorization for later capture as well as a successful charge. For a Charge created without capture, `captured` shows whether it has since been captured. The intended `amount`, `amount_captured` and `amount_refunded` are separate minor-unit fields. Partial capture or refund can yield a smaller captured or refunded amount (raw lines 103–110, 130–131 and 172–173).
+- `refunded` becomes true for a full refund and stays false for a partial refund. Request the refund list with `expand`. The nullable Charge `balance_transaction` describes the Charge's account-balance impact excluding refunds and disputes. `failure_balance_transaction` describes a reversal due to payment failure (raw lines 121–122, 148–149 and 199–203). See [[stripe-refunds]].
+- Nullable `failure_code`, `failure_message` and `outcome` cover failure or acceptance diagnostics (raw lines 151–155 and 169–170). See [[stripe-declines]] for interpretation.
+
+## Detail locators
+
+- Connect application fees, behalf-of account, transfer references and grouping appear on raw lines 112–119, 166–167, 211–212 and 229–236.
+- The test-mode card example shows a captured, successful Charge with no associated PaymentIntent (raw lines 9–93).
+
+## Raw Sources
+
+- [[raw/stripe-api-charges-object-2026-11-07|Charge object reference, 2026-11-07]]

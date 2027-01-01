@@ -1,0 +1,51 @@
+--- raw/stripe-payments-off-session-payments-orchestration-2026-11-07.md
++++ raw/stripe-payments-off-session-payments-orchestration-2026-12-29.md
+@@ -4,6 +4,8 @@
+ 
+ Use Orchestration with the Off-Session Payments API to route an off-session payment across supported processors. Enable Orchestration on each off-session payment request, then use your active Orchestration rules to select the processor.
+ 
++> #### Check supported features
++> 
+ > Smart Retries is incompatible with Stripe Orchestration.
+ > 
+ > Orchestration with the Off-Session Payments API only supports card payments and doesn’t support Connect or requests that contain raw card data.
+@@ -25,16 +27,24 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/payments/off_session_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-04-22.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+-    "amount": {
+-        "value": 1000,
+-        "currency": "usd"
++    "raw_amount": {
++        "amount": {
++            "value": 1000,
++            "currency": "usd"
++        }
+     },
+-    "customer": "{{CUSTOMER_ID}}",
+-    "payment_method": "{{PAYMENTMETHOD_ID}}",
+-    "cadence": "recurring",
+-    "metadata": {},
++    "customer": "cus_123",
++    "payment_method": "pm_123",
++    "retries": {
++        "enabled": false
++    },
++    "payment_method_options": {
++        "card": {
++            "stored_credential_usage": "recurring"
++        }
++    },
+     "payments_orchestration": {
+         "enabled": true
+     }
+@@ -45,4 +55,6 @@
+ 
+ ## Verify routing
+ 
++After the attempt, open the [payment details page](https://dashboard.stripe.com/test/payments) in the Dashboard. Check **Processor** and **Recent activity** for the selected processor and matching routing configuration. You can also retrieve the `PaymentRecord` identified by the off-session payment’s `payment_record` property and inspect `processor_details.type`. See [Verify your test routing](https://docs.stripe.com/payments/orchestration/route-payments.md#verify-test-rules).
++
+ Use sandbox rules and [test payment methods](https://docs.stripe.com/testing.md) to create an off-session payment. Confirm that the payment matched the intended rule and processor. Review [Orchestration feature support](https://docs.stripe.com/payments/orchestration/feature-support.md) for processor-specific limitations.

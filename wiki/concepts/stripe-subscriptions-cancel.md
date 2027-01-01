@@ -47,6 +47,8 @@ Key behaviors:
 > [!warning] Contradiction
 > The May 2026 capture calls custom-date credit prorations “always generated” but also gives a within-period prevention path in the same passage. The November 2026 guide clarifies that prevention is bounded to a date in the current period and unavailable outside it. See [[source-stripe-subscriptions-cancel]].
 
+- [[source-stripe-subscriptions-cancel#July 2025 Basil flexible billing cancellation enums|July 2025 Basil flexible billing cancellation enums]] — July 2025 Basil changelog for same-request item dates, resolved cancellation timestamps and API and SDK scope.
+
 ### Via subscription schedule
 
 Set `end_behavior=cancel`. Schedule manages `cancel_at` automatically. Adding a new phase to the last phase **removes** the cancel date.
@@ -57,7 +59,7 @@ Configurable in Dashboard (Manage disputed payments):
 - Cancel immediately (no proration)
 - Cancel at period end
 
-Limits: full-amount card disputes only; ~1h delay; incompatible with test clocks. Subs on schedules are released from the schedule first.
+Automatic cancellation requires a credit or debit card dispute for at least the original payment amount. With Adaptive Pricing, currency conversion can put a full dispute below that threshold. Cancel manually if automatic cancellation fails. Allow about an hour for processing. Test clocks are unsupported. Stripe first releases a scheduled subscription from its schedule. See [[source-stripe-subscriptions-cancel#December 29, 2026 · Cancel subscriptions|December dispute rules]].
 
 ## Invoice items on cancellation
 
@@ -66,6 +68,8 @@ Limits: full-amount card disputes only; ~1h delay; incompatible with test clocks
 - Metered usage billed at period end unless `clear_usage` is used
 - `cancel_at_period_end`: pending prorations collected at period end
 - On cancel: all `open`/`draft` invoices get `auto_advance=false` — pauses automatic collection and emails (manual still possible)
+  - The November Billing guide scopes this instruction to invoices for the canceled subscription (raw line 103). The separate Cancel API refers to finalized invoices for the customer (raw line 11). The captures leave their relationship unresolved.
+- [[source-stripe-subscriptions-cancel#November 2026 Immediate Subscription Cancel API]] — Immediate cancellation, invoice flags and the two documented collection scopes.
 
 ## Billing cycle anchor behavior
 
@@ -84,3 +88,7 @@ Limits: full-amount card disputes only; ~1h delay; incompatible with test clocks
 ## Sources
 
 - [[source-stripe-subscriptions-cancel]] — May and November 2026 cancellation guide: methods, bounded custom-date prorations, pending-item deletion routes, dispute limits and anchor behavior
+
+## December 2026 documentation
+
+- [[source-stripe-subscriptions-cancel#December 29, 2026 · Cancel subscriptions|Cancel subscriptions]] — Stripe Billing cancellation guide covering multiple live subscriptions, card dispute thresholds and the Adaptive Pricing fallback

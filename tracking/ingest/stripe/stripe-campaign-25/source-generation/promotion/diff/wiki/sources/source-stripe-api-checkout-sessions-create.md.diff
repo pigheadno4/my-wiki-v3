@@ -1,0 +1,65 @@
+--- wiki/sources/source-stripe-api-checkout-sessions-create.md
++++ wiki/sources/source-stripe-api-checkout-sessions-create.md
+@@ -6,6 +6,8 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/checkout/sessions/create"
+ raw_files:
++  - "stripe-changelog-basil-2025-07-30-checkout-origin-context-2026-11-07.md"
++  - "stripe-changelog-clover-2025-09-30-checkout-capture-method-per-payment-method-2026-11-07.md"
+   - "stripe-changelog-basil-2025-04-30-checkout-link-wallet-options-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-11-20-adaptive-pricing-param-2026-11-07.md"
+   - "stripe-changelog-acacia-2024-11-20-south-korea-payment-methods-2026-11-07.md"
+@@ -41,6 +43,16 @@
+ 
+ - [[raw/stripe-changelog-acacia-2025-02-24-checkout-add-brands-blocked-2026-11-07]] — 2025-02-24.acacia reference. Checkout Session Create card brand restriction array and object scope.
+ 
++- [[source-stripe-pix-accept-payment#July 2025 Basil Pix Checkout future-use restriction]] — 2025-07-30.basil reference. Dated Checkout Pix future-use restriction and separate save details guide.
++
++- [[raw/stripe-changelog-basil-2025-07-30-nz-bank-account-checkout-payment-links-2026-11-07]] — 2025-07-30.basil reference. Dated New Zealand BECS Debit Checkout and Payment Link product support.
++
++- [[raw/stripe-changelog-clover-2025-09-30-checkout-name-collection-2026-11-07]] — 2025-09-30.clover reference. Historical Checkout individual and business name collection.
++
++- [[raw/stripe-changelog-clover-2025-09-30-exclude-payment-methods-checkout-sessions-2026-11-07]] — 2025-09-30.clover reference. Excluded payment method types on Checkout Session Create and object and PaymentIntent Update and Confirm.
++
++- [[source-stripe-payment-line-items#September 2025 Clover inline product unit labels]] — 2025-09-30.clover reference. Dated GA-family inline product unit label and exact REST paths.
++
+ ### November 2024 Acacia Adaptive Pricing override
+ 
+ The `2024-11-20.acacia` changelog introduces a per-Session API option to enable or disable [[stripe-adaptive-pricing|Adaptive Pricing]] and says it overrides the Dashboard setting. Its REST table adds `adaptive_pricing` to Checkout Session Create and the [[source-stripe-api-checkout-sessions-object|Session object]]. The note identifies the outer field and override, with no UI-mode breakdown or omission rule (changelog raw lines 5–21, 65–72).
+@@ -61,6 +73,14 @@
+ 
+ See the separate [[source-stripe-link|Link product guide]], [[source-stripe-checkout-link|Checkout Link integration]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].
+ 
++### September 2025 Clover Checkout capture method overrides
++
++The September 30, 2025 Clover release adds per-method `payment_method_options.<method>.capture_method` on Checkout Session Create. Stripe says an integration can use manual capture for supported methods and automatic capture for others. Previously, enabling manual capture could hide unsupported methods in the UI or cause errors when those methods were explicitly requested.
++
++The REST table lists `capture_method` on Create and the [[source-stripe-api-checkout-sessions-object#Detail locators|Session object]] for `affirm`, `afterpay_clearpay`, `amazon_pay`, `card`, `cashapp`, `klarna`, `link`, `mobilepay`, and `revolut_pay`. The release prose additionally names Alma, Billie, and Satispay, whose option objects appear in a separate Create and object row without a nested `capture_method` row. The separate `demo_pay` row adds a Create option object and lists no capture field. These differences leave the REST field map for the additional methods unspecified in this note.
++
++The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The note gives no precedence relative to `payment_intent_data.capture_method`, account eligibility, or example transaction. The Acacia Korean method paths above have their own release and scope.
++
+ ## UI and URLs
+ 
+ `ui_mode` defaults to `hosted_page`. The reference also lists `embedded_page` for the full embedded form, `elements` for Checkout Elements, and `form` for the Checkout Form. For `embedded_page` and `elements`, both `success_url` and `cancel_url` are disallowed and `return_url` is required when redirect-based payment methods are enabled. The reference labels `success_url` conditionally required. Only `embedded_page` uses the documented `redirect_on_completion`, which defaults to `always`. Setting it to `never` disables redirect-based methods (Create raw lines 198–199, 464–477 and 512–531).
+@@ -72,6 +92,12 @@
+ In `2025-03-31.basil`, the REST change adds the literal `custom` value to Create Checkout Session `ui_mode` and the returned [[source-stripe-api-checkout-sessions-object#UI response fields|Checkout Session object]] `ui_mode`. Stripe describes using Elements with the Checkout Sessions API to build a checkout whose tax, discounts, shipping and currency conversion are managed by that integration. The dated REST change does not specify an initializer or alter the November Create parameter list above. (Changelog raw lines 5–21 and 63–70.)
+ 
+ The related [March 2025 `stripe.initCheckout` note](https://docs.stripe.com/changelog/basil/2025-03-31/add-init-checkout) separately introduces a Stripe.js method for Elements with Checkout Sessions. Its scope is the browser-side Elements path. See the [[source-stripe-checkout-elements-beta-changelog#Basil migration history|Elements Basil migration history]] for client migration and the [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]] for release navigation. The REST enum does not establish compatibility with later JavaScript releases or the embedded checkout initializer. (Changelog raw line 153 and related `add-init-checkout` raw lines 5–17.)
++
++### July 2025 Basil Checkout app-to-web origin context
++
++The July 30, 2025 Basil changelog adds `origin_context` on Checkout Session Create and on the [[source-stripe-api-checkout-sessions-object#UI response fields|returned Session object]]. Set `origin_context=mobile_app` to opt in to an app-to-web Checkout flow optimized for the mobile browser. The note describes linking from an iOS app to a Stripe-hosted payment page in some countries. It supplies no country list, exact rendering rules, or payment result. See the separate [[source-stripe-inapp-digital-goods-checkout#Checkout Session fields|iOS digital goods guide]] for its own integration scope. (Changelog raw lines 9–21.)
++
++The REST upgrade header is `Stripe-Version: 2025-07-30.basil`. PHP lists only the Session object binding. The other SDK tables also list params or options bindings, and the Go params link points to the object reference. Use the REST row for the documented Create and object paths. (Changelog raw lines 23–63 and 67–74.)
+ 
+ ## Detail locators
+ 
+@@ -117,6 +143,8 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-07-30-checkout-origin-context-2026-11-07|July 30, 2025 Basil Checkout app-to-web origin context changelog]]
++- [[raw/stripe-changelog-clover-2025-09-30-checkout-capture-method-per-payment-method-2026-11-07|September 30, 2025 Clover Checkout capture method overrides changelog]]
+ - [[raw/stripe-changelog-basil-2025-04-30-checkout-link-wallet-options-2026-11-07|April 30, 2025 Basil Checkout Link wallet option changelog]]
+ - [[raw/stripe-changelog-acacia-2024-11-20-adaptive-pricing-param-2026-11-07|Checkout Session Adaptive Pricing override, 2024-11-20.acacia]]
+ - [[raw/stripe-changelog-acacia-2024-11-20-south-korea-payment-methods-2026-11-07|South Korean Checkout capture and future use, 2024-11-20.acacia]]

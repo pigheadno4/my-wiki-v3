@@ -1,0 +1,176 @@
+--- raw/stripe-tax-invoicing-tax-ids-2026-11-07.md
++++ raw/stripe-tax-invoicing-tax-ids-2026-12-29.md
+@@ -23,20 +23,20 @@
+ 
+ Additionally, you can add and delete tax IDs with the [create](https://docs.stripe.com/api/tax_ids/create.md) and [delete](https://docs.stripe.com/api/tax_ids/delete.md) endpoints.
+ 
+-### Adding and removing IDs 
++### Add or remove IDs 
+ 
+ #### Dashboard
+ 
+-Visit the [invoice settings](https://dashboard.stripe.com/settings/billing/invoice) page. Click the **Tax** tab and add a new tax ID or remove an existing tax ID:
+-![Manage tax IDs in the Stripe Dashboard.](https://b.stripecdn.com/docs-statics-srv/assets/manage-add.f10a7efcaf2ce75e42bc986ff3954c0b.png)
+-
+-Manage account tax IDs in the Dashboard
++1. On the **General** tab of the [invoice settings](https://dashboard.stripe.com/settings/billing/invoices/general) page, scroll to the **Invoice tax information** section.
++2. Select the tax jurisdiction and enter the tax ID to add a new one.
++3. Click the overflow menu (⋯) of an existing tax ID you want to remove and select **Delete**.
++4. Click **Save**.
+ 
+ #### API
+ 
+ You can add and delete tax IDs using the tax ID [create](https://docs.stripe.com/api/tax_ids/create.md) and [delete](https://docs.stripe.com/api/tax_ids/delete.md) endpoints.
+ 
+-> To update a tax ID, delete the old ID and create ​​another one.
++> To update a tax ID, delete the old ID and create another one.
+ 
+ The following example creates a tax ID:
+ 
+@@ -50,21 +50,17 @@
+ The following example deletes a tax ID:
+ 
+ ```curl
+-curl -X DELETE https://api.stripe.com/v1/tax_ids/{{TAXID_ID}} \
++curl -X DELETE https://api.stripe.com/v1/tax_ids/{{TAX_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+-### Setting default tax IDs 
+-
+-On the [invoice settings](https://dashboard.stripe.com/settings/billing/invoice) page, click the **Tax** tab and locate the tax ID you want to set as the default. Click the overflow menu (⋯), select **Set as default**, and click **Save**.
+-![Set default tax ID in the Stripe Dashboard.](https://b.stripecdn.com/docs-statics-srv/assets/manage-default.c36bf6e90db0825b107b5b6d375396cf.png)
+-
+-Set default account tax ID in the Dashboard
+-
+-​​After you set a tax ID as the default, you can see a label in the tax information box:
+-![A default tax ID in the Stripe Dashboard.](https://b.stripecdn.com/docs-statics-srv/assets/manage-default-set.a1c4d9a7605eabbe0491fb64cf031397.png)
+-
+-A default account tax ID in the Dashboard
++### Set default tax IDs 
++
++1. On the **General** tab of the [invoice settings](https://dashboard.stripe.com/settings/billing/invoices/general) page, scroll to the **Invoice tax information** section.
++2. Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**.
++3. Click **Save**.
++
++After you set a tax ID as the default, the row displays the **Default** badge.
+ 
+ ## Display account tax IDs on invoices 
+ 
+@@ -82,12 +78,9 @@
+ 
+ To enable automatic tax ID display:
+ 
+-1. Go to [Invoice settings](https://dashboard.stripe.com/settings/billing/invoice).
+-2. In the **Invoice tax information** section, toggle on **Display tax IDs based on taxable location**.
++1. On the **General** tab of the [invoice settings](https://dashboard.stripe.com/settings/billing/invoices/general) page, scroll to the **Invoice tax information** section.
++2. Toggle on **Display tax IDs based on taxable location**.
+ 3. Click **Save**.
+-![Automatic tax IDs settings in the Stripe Dashboard](https://b.stripecdn.com/docs-statics-srv/assets/auto-tax-ids.a0ca1bdcf8bfa96101dc529d3fc74e16.png)
+-
+-Display tax IDs based on taxable location
+ 
+ ### Setting tax IDs manually 
+ 
+@@ -95,30 +88,29 @@
+ 
+ #### Dashboard
+ 
+-You can set a list of tax IDs in the Dashboard using the Invoice Editor. ​​You can’t modify account tax IDs after an Invoice has been finalized.
+-
+-In the Invoice Editor, scroll down to the **Advanced Options** section. Click the checkboxes to toggle which tax IDs ​​to display on that invoice. To remove tax IDs from the invoice, uncheck the boxes.
+-![Tax ID invoice settings in the Stripe Dashboard](https://b.stripecdn.com/docs-statics-srv/assets/invoice-editor.1e64187379099e87ac0eb00a4a1c0e15.png)
+-
+-Advanced Options section in the Invoice Editor
++You can set a list of tax IDs in the Dashboard using the Invoice Editor. You can’t modify account tax IDs after an Invoice has been finalized.
++
++1. In the Invoice Editor, scroll down to the **Advanced Options** section.
++2. Click the checkboxes to toggle which tax IDs to display on that invoice.
++3. To remove tax IDs from the invoice, uncheck the boxes.
+ 
+ #### API
+ 
+ #### Accounts v2
+ 
+-After you add a tax ID to your account, you can use the API to specify up to 100 tax IDs with the `account_tax_ids` parameter for creating [invoices](https://docs.stripe.com/api/invoices/create.md#create_invoice-account_tax_ids), [subscriptions](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-invoice_settings-account_tax_ids), and [subscription schedules](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-default_settings-invoice_settings-account_tax_ids). You must pass a list of object IDs to the `account_tax_ids` parameter.
++After you add a tax ID to your account, you can use the API to specify up to 100 tax IDs with the `account_tax_ids` parameter for creating [invoices](https://docs.stripe.com/api/invoices/create.md#create-account_tax_ids), [subscriptions](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-invoice_settings-account_tax_ids), and [subscription schedules](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-default_settings-invoice_settings-account_tax_ids). You must pass a list of object IDs to the `account_tax_ids` parameter.
+ 
+ The following example sets `account_tax_ids` during invoice creation:
+ 
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "account_tax_ids[0]=txi_123" \
+   -d "account_tax_ids[1]=txi_456"
+ ```
+ 
+-​​You can use the update endpoints for [invoices](https://docs.stripe.com/api/invoices/update.md#update_invoice-account_tax_ids), [subscriptions](https://docs.stripe.com/api/subscriptions/update.md#update_subscription-invoice_settings-account_tax_ids), and [subscription schedules](https://docs.stripe.com/api/subscription_schedules/update.md#update_subscription_schedule-default_settings-invoice_settings-account_tax_ids) to add, change, or remove account tax IDs.
++You can use the update endpoints for [invoices](https://docs.stripe.com/api/invoices/update.md#update_invoice-account_tax_ids), [subscriptions](https://docs.stripe.com/api/subscriptions/update.md#update_subscription-invoice_settings-account_tax_ids), and [subscription schedules](https://docs.stripe.com/api/subscription_schedules/update.md#update_subscription_schedule-default_settings-invoice_settings-account_tax_ids) to add, change, or remove account tax IDs.
+ 
+ The following example sets `account_tax_ids` on an existing subscription:
+ 
+@@ -131,7 +123,7 @@
+ 
+ #### Customers v1
+ 
+-After you add a tax ID to your account, you can use the API to specify up to 100 tax IDs with the `account_tax_ids` parameter for creating [invoices](https://docs.stripe.com/api/invoices/create.md#create_invoice-account_tax_ids), [subscriptions](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-invoice_settings-account_tax_ids), and [subscription schedules](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-default_settings-invoice_settings-account_tax_ids). You must pass a list of object IDs to the `account_tax_ids` parameter.
++After you add a tax ID to your account, you can use the API to specify up to 100 tax IDs with the `account_tax_ids` parameter for creating [invoices](https://docs.stripe.com/api/invoices/create.md#create-account_tax_ids), [subscriptions](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-invoice_settings-account_tax_ids), and [subscription schedules](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-default_settings-invoice_settings-account_tax_ids). You must pass a list of object IDs to the `account_tax_ids` parameter.
+ 
+ The following example sets `account_tax_ids` during invoice creation:
+ 
+@@ -143,7 +135,7 @@
+   -d "account_tax_ids[1]=txi_456"
+ ```
+ 
+-​​You can use the update endpoints for [invoices](https://docs.stripe.com/api/invoices/update.md#update_invoice-account_tax_ids), [subscriptions](https://docs.stripe.com/api/subscriptions/update.md#update_subscription-invoice_settings-account_tax_ids), and [subscription schedules](https://docs.stripe.com/api/subscription_schedules/update.md#update_subscription_schedule-default_settings-invoice_settings-account_tax_ids) to add, change, or remove account tax IDs.
++You can use the update endpoints for [invoices](https://docs.stripe.com/api/invoices/update.md#update_invoice-account_tax_ids), [subscriptions](https://docs.stripe.com/api/subscriptions/update.md#update_subscription-invoice_settings-account_tax_ids), and [subscription schedules](https://docs.stripe.com/api/subscription_schedules/update.md#update_subscription_schedule-default_settings-invoice_settings-account_tax_ids) to add, change, or remove account tax IDs.
+ 
+ The following example sets `account_tax_ids` on an existing subscription:
+ 
+@@ -327,7 +319,7 @@
+ | UG | ug_tin | Uganda Tax Identification Number | 1014751879 | Yes |
+ | US | us_ein | United States EIN | 12-3456789 | No |
+ | UY | uy_ruc | Uruguayan RUC number | 123456789012 | Yes |
+-| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | No |
++| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |
+ | UZ | uz_vat | Uzbekistan VAT Number | 123456789012 | Yes |
+ | VE | ve_rif | Venezuelan RIF number | A-12345678-9 | No |
+ | VN | vn_tin | Vietnamese tax ID number | 1234567890 | No |
+@@ -358,7 +350,7 @@
+ 
+ ### Australian Business Numbers (ABN)
+ 
+-Stripe automatically validates all [Australian Business Numbers (ABNs)](https://abr.gov.au/) with the Australian Business Register (ABR). This process only verifies the validity of the tax ID, and not whether the customer’s name, address, and GST registration status match what’s on the customers page in the Dashboard.
++Stripe automatically validates all [Australian Business Numbers (ABNs)](https://abr.gov.au/) with the Australian Business Register (ABR). This process only verifies the validity of the tax ID. It doesn’t check whether the customer’s name, address, and GST registration status match what’s on the customers page in the Dashboard.
+ 
+ ### European Value Added Tax (EU VAT) numbers
+ 
+@@ -392,7 +384,7 @@
+ 
+ The Dashboard displays the validation results from government databases, including the customer name and address. However, it’s your responsibility to verify whether these validation results match the address and name on the customers page in the Dashboard.
+ 
+-## Managing customer tax IDs 
++## Manage customer tax IDs 
+ 
+ You can manage tax IDs in the Customers page in the Dashboard, in the customer portal, or with the API.
+ 
+@@ -417,7 +409,7 @@
+   -d type=eu_vat \
+   -d value=DE123456789 \
+   -d "owner[type]=customer" \
+-  -d "owner[customer_account]={{CUSTOMERACCOUNT_ID}}"
++  -d "owner[customer_account]={{CUSTOMER_ACCOUNT_ID}}"
+ ```
+ 
+ #### Customers v1
+@@ -436,7 +428,7 @@
+ The following example [deletes a tax ID](https://docs.stripe.com/api/tax_ids/delete.md):
+ 
+ ```curl
+-curl -X DELETE https://api.stripe.com/v1/tax_ids/{{TAXID_ID}} \
++curl -X DELETE https://api.stripe.com/v1/tax_ids/{{TAX_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 

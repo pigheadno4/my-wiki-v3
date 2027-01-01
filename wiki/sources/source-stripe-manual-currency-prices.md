@@ -77,3 +77,12 @@ The guide lists standard payment-method fees, international-card/payment-method 
 
 - [[raw/stripe-payments-custom-localize-prices-manual-currency-prices-2026-11-07|November 7, 2026 manual currency prices guide]] — full capture with curl examples and customer-configured Account test alternative.
 - [[raw/stripe-manual-currency-prices-2025|April 21, 2026 manual currency prices guide]] — full capture with Node examples and Customer test alternative.
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-localize-prices-manual-currency-prices-2026-11-07|payments/checkout/localize-prices/manual-currency-prices · 2026-11-07]]
+  - Full hosted page `?payment-ui=stripe-hosted` (uncollected)
+  - Full embedded page `?payment-ui=embedded-page` (uncollected)
+  - Embedded form `?platform=web&payment-ui=checkout-form` (uncollected)

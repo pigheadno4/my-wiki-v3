@@ -1,0 +1,54 @@
+{
+  "job_id": "api-tax-ids-customer-delete",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Billing — Customer Tax IDs\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/customer/tax-ids\"\nraw_files:\n  - \"stripe-api-tax-ids-customer-delete-2026-11-07.md\"\n  - \"stripe-billing-customer-tax-ids-2026-11-07.md\"\n  - \"stripe-billing-customer-tax-ids-2026.md\"\ntags: [stripe, billing, tax, tax-ids, vat, eu-vat, invoices, customers, validation]\n---\n\n## Overview\n\nStripe Billing's customer tax ID guide covers storing, validating, and rendering customer tax IDs. The 2026-11-07 capture adds an explicit format-versus-government validation comparison and separate verification-event paths for v1 Customers and customer-configured Accounts. The 2026-05-13 capture remains below as historical evidence. Neither capture establishes account-specific availability or a tax outcome for a particular customer.\n\n## Key takeaways\n\n- Customer tax IDs appear in invoice and credit note PDF headers in both captures. The dated supported-type tables, enums, examples, and \"Impact in Tax Calculation\" column are in the raw pages; the November table adds types including `au_acn`, `au_wpn`, `cz_dic`, `fr_siren`, `fr_siret`, and `fr_spi`. The row examples do not establish account eligibility.\n- The table's \"Yes\" flag carries a legal-condition footnote. The November guide says Stripe Tax applies reverse charge or zero rate according to applicable laws when the number has the required format, regardless of the government verification result. A \"Yes\" row alone is not an unconditional B2B exemption or proof of government verification.\n- Stripe checks AU ABNs against the Australian Business Register, EU VAT numbers against VIES, and GB VAT numbers against HMRC. These checks establish tax ID validity, not a match of the customer's name and address; for ABNs, GST registration matching is also the user's responsibility. Other types receive format checks only, without government-database validation. The customer remains responsible for information accuracy, an invoice can show an invalid ID, and Stripe does not keep validating IDs over time.\n- For a tax ID saved to a v1 Customer, the November guide says to listen for the `customer.tax_id.updated` snapshot event and inspect `data.object.verification.status`. For a customer-configured Account, it says to listen for the `v1.customer.tax_id.updated` thin event, retrieve the Tax ID through `related_object`, then inspect `verification.status`. It says an event is sent when verification finishes; it does not establish an event for every status transition. The Account event reference linked in the capture uses `api-version=preview`; availability and rollout are not established here.\n- The listed verification statuses are `pending`, `verified`, `unverified`, and `unavailable`. Handle `unverified` according to your compliance requirements; if automatic validation is `unavailable`, manually verify the ID.\n- IDs can be managed through the Dashboard, customer portal, or Tax ID API. Updating an ID means deleting the old ID and creating another. The captured API examples distinguish `owner[customer]={{CUSTOMER_ID}}` for Customers v1 from `owner[customer_account]={{CUSTOMERACCOUNT_ID}}` for Accounts v2; the latter concerns a customer-configured Account.\n\n## Detail locators\n\n- Supported types and tax-impact footnote: November raw lines 13–182; May raw lines 12–162. The November examples include a changed `ng_tin` example (line 132 versus May line 117); treat examples as examples.\n- Validation scope, government checks, responsibility, and noncontinuous validation: November lines 184–219; May lines 164–184.\n- Sandbox magic IDs `000000000` (successful), `111111111` (unsuccessful), and `222222222` (pending indefinitely) apply to AU ABN, EU VAT, or GB VAT types: November lines 221–229; May lines 186–194. They do not demonstrate a live tax result.\n- Object-specific events, statuses, unavailable handling, and conditional Stripe Tax treatment: November lines 231–242. The May page's earlier Customer webhook wording is at lines 196–205.\n- Dashboard, portal, API management and the two owner-specific creation examples: November lines 249–295; May lines 207–253.\n- For additional tax ID types, the May capture points to `stripe-tax@stripe.com` (line 8); the November capture points to Stripe support (line 9). The change of guide text does not establish that the old address stopped working.\n\n## November 2026 Delete Customer Tax ID API\n\nThe [November 7 Customer Delete reference](https://docs.stripe.com/api/tax_ids/customer_delete) deletes an existing `tax_id` through `DELETE /v1/customers/{customer_id}/tax_ids/{tax_id}`. Both IDs are required. Success returns an object with a deletion indicator, and a nonexistent Tax ID raises an error. This is the Customer-nested v1 route in the [[source-stripe-api-tax-ids|Tax IDs family map]] (Customer Delete raw lines 5–7, 18–24, and 26–44).\n\n> [!warning] Customer ownership in the example\n> The `2026-10-28.endive` example deletes under a Customer, but its setup separately creates the Customer and submits `POST /v1/tax_ids` with no `owner` (Customer Delete raw lines 9–24). The [[#November 2026 Create Tax ID API|top-level Create reference]] defaults omitted owner to `owner[type]=self` (Create raw lines 183–184). The shown setup leaves the Customer-to-Tax-ID association unestablished. Its `deleted=true` fixture illustrates the response shape.\n\n## Related\n\n- [[stripe-tax]] — Stripe Tax concept and reciprocal source route\n- [[stripe-tax-id-element]] — Tax ID Element UI component\n- [[stripe-subscriptions]] — subscriptions concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-api-tax-ids-customer-delete-2026-11-07|Delete Customer Tax ID API, captured 2026-11-07]]\n- [[raw/stripe-billing-customer-tax-ids-2026-11-07|Stripe Billing Customer Tax IDs, captured 2026-11-07]] — full guide, 295 lines\n- [[raw/stripe-billing-customer-tax-ids-2026|Stripe Billing Customer Tax IDs, captured 2026-05-13]] — prior full guide, 253 lines\n",
+  "quotes": [
+    {
+      "text": "Deletes an existing `tax_id` object.",
+      "location": "raw/stripe-api-tax-ids-customer-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "POST /v1/tax_ids {\"type\":\"eu_vat\",\"value\":\"DE123456789\"}",
+      "location": "raw/stripe-api-tax-ids-customer-delete-2026-11-07.md:16"
+    },
+    {
+      "text": "/v1/customers/{{CUSTOMER_ID}}/tax_ids/{{TAX_ID}}",
+      "location": "raw/stripe-api-tax-ids-customer-delete-2026-11-07.md:21"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-tax-ids-customer-delete-2026-11-07.md:32"
+    },
+    {
+      "text": "If the `tax_id` object does not exist, this call raises",
+      "location": "raw/stripe-api-tax-ids-customer-delete-2026-11-07.md:44"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-tax-ids-customer-delete-customer-delete-route",
+        "target_path": "wiki/concepts/stripe-tax.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-billing-customer-tax-ids#November 2026 Delete Customer Tax ID API]] — Customer-nested deletion, missing-object error, and the example’s ownership gap.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Customer Delete raw lines 9–24 omit owner in the setup. The separate Tax ID Create raw lines 183–184 default omitted owner to self."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-tax-ids-customer-delete-2026-11-07.md",
+  "raw_sha256": "dd0c724521676c4c6925b8a84b80b19dad67ca24007c381b77f1407d950e9e98",
+  "status": "candidate_ready"
+}

@@ -39,6 +39,8 @@ Multi-platform integration guide for accepting PayPal payments via Stripe. Cover
 
 **Error codes** (7): `country_code_invalid`, `incorrect_address`, `payment_method_not_available`, `payment_method_provider_decline`, `payment_method_provider_timeout`, `payment_method_unactivated`, `payment_method_unexpected_state`.
 
+- [[source-stripe-api-charges-object#January 2025 Acacia PayPal buyer country]] — 2025-01-27.acacia reference. Read-only PayPal buyer country and separate ConfirmationToken schema row.
+
 ## Integration by Platform
 
 **Checkout**: Add `paypal` to `payment_method_types`. Supports stripe-hosted and embedded_page UI modes.
@@ -51,6 +53,21 @@ Multi-platform integration guide for accepting PayPal payments via Stripe. Cover
 
 **React Native**: `stripe.confirmPayPalPayment(clientSecret, { returnUrl })`.
 
+- [[raw/stripe-js-payment-intents-confirm-paypal-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayPal payment.
+
 ## Raw Sources
 
 - [[stripe-paypal-accept-payment-2025]] — verbatim multi-platform guide (1,609 lines); 14 italic fixes
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-paypal-accept-a-payment-2026-11-07|payments/paypal/accept-a-payment · 2026-11-07]] — Accepting a PayPal payment with Checkout, Elements (Checkout Sessions API or Payment Intents API), Direct API, or mobile (iOS, Android and React Native)
+  - Checkout `?payment-ui=checkout` (uncollected)
+  - Checkout Sessions API `?payment-ui=elements&api-integration=checkout` (uncollected)
+  - Payment Intents API `?payment-ui=elements&api-integration=paymentintents` (uncollected)
+  - Direct API `?payment-ui=direct-api` (uncollected)
+  - iOS `?payment-ui=mobile&platform=ios` (uncollected)
+  - Android `?payment-ui=mobile&platform=android` (uncollected)
+  - React Native `?payment-ui=mobile&platform=react-native` (uncollected)

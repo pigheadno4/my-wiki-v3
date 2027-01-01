@@ -1,0 +1,77 @@
+{
+  "job_id": "connect-accounts-v2-connected-account-configuration",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/accounts-v2/connected-account-configuration",
+  "raw_path": "raw/stripe-connect-accounts-v2-connected-account-configuration-2026-11-07.md",
+  "raw_sha256": "512e881059d5c7c94396961f2cf4c02e1f931f5cd73b535360dabec84bf58468",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 37
+    },
+    {
+      "start": 38,
+      "end": 76
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You must define `defaults.responsibilities` properties when you add the Merchant configuration to an account.",
+      "location": "raw/stripe-connect-accounts-v2-connected-account-configuration-2026-11-07.md:17"
+    },
+    {
+      "text": "If you set `losses_collector` to `application`, then you must also set `fees_collector` to `application`.",
+      "location": "raw/stripe-connect-accounts-v2-connected-account-configuration-2026-11-07.md:28"
+    },
+    {
+      "text": "Your platform must provide all Stripe-related functionality.",
+      "location": "raw/stripe-connect-accounts-v2-connected-account-configuration-2026-11-07.md:55"
+    },
+    {
+      "text": "Your platform is responsible only when you set `defaults.responsibilities.losses_collector` to `application` and `dashboard` to `none`.",
+      "location": "raw/stripe-connect-accounts-v2-connected-account-configuration-2026-11-07.md:63"
+    },
+    {
+      "text": "You can’t set it.",
+      "location": "raw/stripe-connect-accounts-v2-connected-account-configuration-2026-11-07.md:75"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1560-1567, 4186",
+      "finding": "Routes to Accounts v2 API operations and the Accounts v2 concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-accounts-v2.md",
+      "scope": "12-19, 92-100",
+      "finding": "Concept routes to Create and Object, with separate Requirements and events for collector history."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-v2-core-accounts-create.md",
+      "scope": "15-17, 46-59",
+      "finding": "General Create table and error conditions supply existing references, including separately dated Express preview evidence."
+    }
+  ],
+  "findings": [
+    "Define immutable responsibilities at Merchant configuration addition. With `losses_collector=application`, the platform bears connected-account negative balances and manages its risk. With `losses_collector=stripe`, Stripe bears connected-account negative balances and the platform still bears losses on its own account. Application loss collection requires application fee collection. Setting both collectors to application is recommended for destination charges.",
+    "Direct-charge pricing behavior differs based on collector, while destination and separate charge payment fees are collected from the platform.",
+    "Set a previously null dashboard on Merchant configuration or Recipient stripe_transfers request. It governs account Dashboard access and can coexist with embedded components.",
+    "KYC responsibility defaults to Stripe in most cases and belongs to the platform only with application losses and no Dashboard. The readback requirements_collector is derived, and the guide gives a v1-to-v2 map."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The operational fee and loss combinations, application fee calculation, dashboard gate and derived KYC responsibility fill the account configuration retrieval gap beyond operation shapes.",
+  "proposed_routing": "Link a dated source at wiki/concepts/stripe-accounts-v2.md → ## Accounts and configurations and cross-reference ## Requirements and events plus the Accounts v2 Create related route.",
+  "uncertainties": [
+    "The guide gives no exhaustive combinations, response error code, named REST header for the v2 guidance, actual fee amounts or account-specific eligibility. Its pricing-change caution does not establish that fees_collector can be changed after it is configured on the existing account."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/accounts-v2/connected-account-configuration documents how Accounts v2 Connect platforms set immutable `defaults.responsibilities` when adding Merchant configuration. With `losses_collector=application`, the platform bears connected-account negative balances and manages its risk. With `losses_collector=stripe`, Stripe bears connected-account negative balances and the platform still bears losses on its own account. (raw lines 23-24). Application loss collection requires application fee collection. Setting both to `application` is recommended for destination charges, while Stripe collects destination and separate charge payment fees from the platform. On direct charges with application fees, set the fee to the platform amount when Stripe is collector, or the platform amount plus Stripe processing fees when the application is collector (raw lines 15-47). Set a previously null `dashboard` when adding Merchant or requesting Recipient `stripe_transfers`; choose `express`, `full` or `none`, and embedded components are possible with any setting (raw lines 49-59). The platform collects KYC only when losses are `application` and Dashboard is `none`. Check the derived, non-settable `requirements_collector`. The guide also maps four v1 controller properties to v2 (raw lines 61-76). It gives no exhaustive setup matrix, API error schema or specific v2 version header.",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/accounts-v2/connected-account-configuration. The charge-type-specific fees, immutable responsibility settings, Dashboard gate and derived KYC assignment support a dedicated source at `wiki/concepts/stripe-accounts-v2.md` → `## Accounts and configurations`, cross-linked from `## Requirements and events` and Accounts v2 Create. Preserve the distinction between prerequisites and destination charge recommendations, the scope of platform KYC, and the v1 correspondence without treating the v1 preview links as a v2 API version. Keep the stated immutability alongside the pricing-change caution and separate versioned Express evidence (raw lines 15-76). The referenced Integration recommendations and Dashboard pages are navigation (raw lines 31 and 49-59)."
+  }
+}

@@ -1,0 +1,100 @@
+--- raw/stripe-api-v2-core-accounts-create-2026-11-07.md
++++ raw/stripe-api-v2-core-accounts-create-2026-12-29.md
+@@ -7,19 +7,19 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.endive" \
++  -H "Stripe-Version: 2026-12-16.endive" \
+   --json '{
+     "contact_email": "furever@example.com",
+     "display_name": "Furever",
+     "identity": {
+-        "country": "us",
++        "country": "US",
+         "entity_type": "company",
+         "business_details": {
+             "registered_name": "Furever",
+             "additional_addresses": [
+                 {
+                     "purpose": "principal_place_of_business",
+-                    "country": "us",
++                    "country": "US",
+                     "line1": "354 Oyster Point Blvd",
+                     "city": "South San Francisco",
+                     "state": "CA",
+@@ -27,7 +27,7 @@
+                 },
+                 {
+                     "purpose": "administrative",
+-                    "country": "us",
++                    "country": "US",
+                     "line1": "510 Townsend St",
+                     "city": "San Francisco",
+                     "state": "CA",
+@@ -80,7 +80,7 @@
+   ],
+   "configuration": {
+     "customer": {
+-      "applied": "2025-03-28T19:59:16.000Z",
++      "applied": true,
+       "automatic_indirect_tax": {
+         "exempt": "none",
+         "location_source": "identity_address"
+@@ -100,7 +100,7 @@
+       }
+     },
+     "merchant": {
+-      "applied": "2025-03-28T19:59:16.000Z",
++      "applied": true,
+       "card_payments": {
+         "decline_on": {
+           "avs_failure": false,
+@@ -177,16 +177,16 @@
+   The default contact phone for the Account.
+ 
+ - `dashboard` (enum, optional)
+-  A value indicating the Stripe dashboard this Account has access to. This will depend on which configurations are enabled for this account.
++  Specifies the account’s Stripe-hosted Dashboard access. Available values depend on the configurations enabled for the account. Learn more about [configuring Dashboard access](https://docs.stripe.com/connect/accounts-v2/connected-account-configuration.md#set-dashboard-access).
+ Possible enum values:
+   - `express`
+-    The Account has access to the Express hosted dashboard.
++    The account has access to the [Express Dashboard](https://docs.stripe.com/connect/express-dashboard.md).
+ 
+   - `full`
+-    The Account has access to the full Stripe hosted dashboard.
++    The account has access to the full [Stripe Dashboard](https://docs.stripe.com/connect/stripe-dashboard.md).
+ 
+   - `none`
+-    The Account does not have access to any Stripe hosted dashboard.
++    The account does not have access to a Stripe-hosted Dashboard.
+ 
+ - [`defaults`](https://docs.stripe.com/api/v2/core/accounts/create.md?query=defaults) (object, optional)
+   Default values to be used on Account Configurations.
+@@ -264,6 +264,7 @@
+ | 400 | cannot_create_connected_account | Platform is in an invalid state and cannot create connected accounts. |
+ | 400 | cannot_create_new_account_rejected | Platform is in a rejected state and cannot create connected accounts. |
+ | 400 | capability_cannot_be_unrequested_due_to_other_capability_requirement | Feature cannot be unrequested due to being a requirement for another feature. |
++| 400 | capability_management_not_distributable | The platform cannot request this capability for connected accounts. |
+ | 400 | capability_not_available_for_dashboard_type | Feature cannot be requested for the dashboard type. |
+ | 400 | capability_not_available_for_entity_type_in_country | Requested feature is not available for the entity type in your country. |
+ | 400 | capability_not_available_for_loss_collector | A v2 Account cannot have both the specified capability and Stripe-owned loss liability. |
+@@ -271,7 +272,9 @@
+ | 400 | capability_not_available_in_platform_country | Feature cannot be requested given the platform’s country. |
+ | 400 | capability_not_available_without_other_capability | Requested feature is not available without also requesting a different feature. |
+ | 400 | capability_not_available_without_other_capability_in_country | Requested feature is not available without also requesting a different feature in your country. |
++| 400 | capability_not_distributable | Provisioning authority is restricted or rejected. |
+ | 400 | configuration_creation_invalid | Cannot create an account with an invalid configuration. |
++| 400 | configuration_not_distributable | Provisioning authority has not been requested or is pending. |
+ | 400 | connect_identity_not_verified | Platform is not verified and cannot create connected accounts. |
+ | 400 | connect_profile_not_submitted | Platform has not completed platform questionnaire and cannot create connected accounts. |
+ | 400 | cross_border_connected_account_creation_not_allowed | Cross-border connected account creation is not allowed for this platform/account country combination. |
+@@ -325,7 +328,7 @@
+ | 400 | token_already_used | The token is re-used with a different idempotency key. |
+ | 400 | token_expired | Token has expired. |
+ | 400 | tos_acceptance_on_behalf_not_allowed | TOS cannot be accepted on behalf of accounts when requirement collection is `stripe`. |
+-| 400 | unsupported_field_for_configs | Cannot set responsibilities on the current configurations. |
++| 400 | unsupported_field_for_configs | Cannot set `dashboard` or `defaults.responsibilities` on the Account’s current configurations. |
+ | 400 | unsupported_identity_field_for_configs | Cannot set identity fields when the Account is only configured as a customer. |
+ | 400 | unsupported_postal_code | Address is in an unsupported postal code. |
+ | 400 | unsupported_state | Address is in an unsupported state. |

@@ -1,0 +1,72 @@
+{
+  "job_id": "billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/test-and-deploy",
+  "raw_path": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md",
+  "raw_sha256": "00356d300aae2d7978d4d6f08e6baa2ee872f8594578b16c05225543d6973051",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 103
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Make sure `transaction_id` is unique per event, `timestamp` is within the last 34 days",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:26"
+    },
+    {
+      "text": "Test Clocks support Subscriptions and Invoices but might not simulate Billing Meter aggregation.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:38"
+    },
+    {
+      "text": "Parallel run completed with acceptable parity (recommend <1% variance)",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:78"
+    },
+    {
+      "text": "Listen for `invoice.billing_provider_error` webhooks from Metronome (indicates Stripe sync issues).",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:92"
+    },
+    {
+      "text": "Set affected customers back to unbillable in Metronome.",
+      "location": "raw/stripe-billing-subscriptions-usage-based-migrate-to-metronome-test-and-deploy-2026-11-07.md:100"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1873-1879",
+      "finding": "Indexes Metronome scope, design and customer migration plus the raw hub."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-design-your-migration.md",
+      "scope": "line 34",
+      "finding": "Separates Metronome draft billing and grace-period finalization from Stripe collection."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-migrate-existing-customers.md",
+      "scope": "lines 14-32",
+      "finding": "Covers existing-customer migration, unbillable parity invoices and a threshold branch. Points to separate deploy instructions."
+    }
+  ],
+  "findings": [
+    "Sandbox validation covers catalog order, event contract, draft lines, Stripe synchronization after grace and finalization, credits and dashboards.",
+    "Production validation compares invoice totals, quantity and credit, customer contracts, ingestion and group rate coverage. Cutover has a recommended variance threshold and explicit cancellation, billable and routing checks.",
+    "The guide adds first-cycle monitoring and a critical-issue rollback sequence."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The migration routes cover design and customer conversion but refer onward for deploy. This capture gives an operational validation matrix, cutover prerequisites, monitoring and rollback.",
+  "proposed_routing": "Add a Test and Deploy a Migration to Metronome source under Stripe and Metronome migration in wiki/stripe-index.md, cross-linked from design and existing-customer migration.",
+  "uncertainties": [
+    "No observed parity, invoice collection, webhook reliability, atomic cutover or recovery outcomes. The separate threshold auto-recharge branch in the customer guide should remain explicitly scoped."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/test-and-deploy After setup and existing-customer migration, build the sandbox catalog in metric, product and rate-card order and connect Stripe test mode. Verify test events using unique transaction IDs, timestamps within 34 days, and matching event type and properties. Confirm draft lines, Stripe invoice totals after 24-hour grace and finalization, credit drawdown, dashboards and alerts. Test Clocks support Subscriptions and Invoices and might miss Billing Meter aggregation. Unmatched pricing group keys can show usage without charges (raw lines 9-42). Compare production-parallel totals and line quantities for the same period, credits, contract coverage, usage aggregation and group rates. Smoke-check alias resolution, payments, credit priority and delivery (raw lines 44-70). The checklist recommends under 1% variance, end-of-period Stripe cancellations, billing eligibility at period start, exclusive Metronome event routing and auto-recharge only after billable status where needed, plus feature flags, rollback preparation and conditional customer communication (raw lines 72-85). Monitor first-cycle totals, Stripe failures, Metronome webhooks including invoice.billing_provider_error, late events and group coverage. For critical issues set affected customers unbillable, recreate or reactivate Stripe subscriptions, resume Stripe events and resolve issues before retrying (raw lines 87-103). The capture shows an operational checklist without actual cutover or recovery evidence.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/usage-based/migrate-to-metronome/test-and-deploy. Use source_required under the existing Stripe and Metronome migration section, linked from migration design and existing-customer migration. The sandbox event constraints, parity matrix, cutover order, monitoring and rollback are substantive (raw lines 17-103). The sign-up, model setup, customer migration and Test Clocks links are navigation to separate instructions (raw lines 11-15 and 38). Preserve the grace and finalization dependency, Test Clock aggregation qualification, recommended variance level, and separate billable and auto-recharge controls. Scope this checklist separately from the threshold-specific branch in the customer migration source and leave real execution outcomes unverified."
+  }
+}

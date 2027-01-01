@@ -1,0 +1,86 @@
+{
+  "job_id": "api-issuing-transactions-test-mode-create-unlinked-refund",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/transactions/test_mode_create_unlinked_refund",
+  "raw_path": "raw/stripe-api-issuing-transactions-test-mode-create-unlinked-refund-2026-11-07.md",
+  "raw_sha256": "50df889b756308a5288a9d151c8a7a9f5ea07ff16795dcea42cbcd379e225e3c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 79
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Allows the user to refund an arbitrary amount",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-create-unlinked-refund-2026-11-07.md:7"
+    },
+    {
+      "text": "\"amount\": -1000",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-create-unlinked-refund-2026-11-07.md:25"
+    },
+    {
+      "text": "\"type\": \"capture\"",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-create-unlinked-refund-2026-11-07.md:55"
+    },
+    {
+      "text": "Card associated with this unlinked refund transaction.",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-create-unlinked-refund-2026-11-07.md:66"
+    },
+    {
+      "text": "If not provided, defaults to the currency of the card.",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-create-unlinked-refund-2026-11-07.md:69"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Root wiki routes Stripe through the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 520-528, 549-553, 559 and 725",
+      "finding": "Surfaces Radar for Issuing and merchant refunds but has no dedicated test-mode unlinked Issuing refund route."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "lines 12-36",
+      "finding": "Describes merchant-side refunds using the Refund object, including reversal and failure handling on that separate surface."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 11-28",
+      "finding": "Covers pre-authorization fraud scoring on the issuer side."
+    },
+    {
+      "path": "raw/stripe-api-issuing-transactions-2026-11-07.md",
+      "scope": "full capture, lines 1-46",
+      "finding": "Links unlinked refund and original-transaction refund as distinct test helpers, with input specifics left to endpoints."
+    },
+    {
+      "path": "raw/stripe-api-issuing-transactions-object-2026-11-07.md",
+      "scope": "full capture, lines 1-116, sign and type at 102-109",
+      "finding": "Object reference describes positive normal refunds and negative refund reversals, whereas the leaf's purported refund response fixture explicitly depicts a negative capture."
+    }
+  ],
+  "findings": [
+    "This test helper attempts to refund an arbitrary amount to an Issuing card without an original transaction ID in the documented request. It takes required integer amount and card and returns an Issuing Transaction object by prose.",
+    "Amount is in the smallest unit and uses the supplied supported lowercase ISO currency or the card's currency when omitted. Optional seller data and purchase details appear as expandable documentation links.",
+    "The example uses an Endive header and requests amount=1000, but the response example has livemode=false, amount=-1000, a populated authorization, and type=capture. Preserve the apparent mismatch as an unresolved example issue."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The required card rather than original transaction identifier, card-currency default, and mismatching example affect how developers construct and interpret this test. The family just names the helper and the wiki's merchant refund route handles a different resource.",
+  "proposed_routing": "Add a sourced Issuing Transactions test-helper route from the Stripe index, grouping unlinked refund separately from refunding a test-mode transaction by ID and cross-linking the Issuing Transaction object for type and sign semantics.",
+  "uncertainties": [
+    "The example does not confirm the actual type, sign, or Authorization linkage of a successful unlinked refund. The capture does not specify failure responses, amount constraints beyond integer and minor units, detailed nested fields, or any live-mode equivalent."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/transactions/test_mode_create_unlinked_refund describes an arbitrary-amount unlinked refund via a test helper and shows amount plus card in the request, with no original transaction ID (raw lines 5-17). Required amount is an integer in the smallest unit of the supplied supported lowercase ISO currency or the card's currency by default. Card is also required, merchant_data and purchase_details are optional, and the documented return is a Transaction (raw lines 60-79). The test fixture gives amount=-1000, an authorization, livemode=false and type=capture (raw lines 23-39 and 54-56), conflicting with the operation prose. No error or successful unlinked refund example resolves the resulting sign, type, or linkage.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/issuing/transactions/test_mode_create_unlinked_refund. Stripe's current wiki refund route describes merchant Refund objects and the Issuing Radar source describes pre-authorization scoring. The Issuing Transactions family links this test helper, but its parameter semantics, card currency default, and ambiguous fixture are factual retrieval gaps (raw lines 5-17, 23-39, 54-56 and 60-79). Route to Issuing Transactions testing and link the original-transaction refund helper and Transaction object separately. The nested parameter links navigate to detail. Preserve the test-only scope and unresolved sample mismatch rather than presenting the negative capture fixture as an actual refund outcome."
+  }
+}

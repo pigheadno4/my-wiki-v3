@@ -1,0 +1,82 @@
+{
+  "job_id": "capital-connect-integration",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/capital/connect-integration",
+  "raw_path": "raw/stripe-capital-connect-integration-2026-11-07.md",
+  "raw_sha256": "a3a2eb2c073673a9b1ad06dc88549bd3c541136c4f98af59ed0e7f22231f5bcd",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    },
+    {
+      "start": 81,
+      "end": 158
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Use `charges_enabled` and `payouts_enabled` to determine whether the account can accept payments and receive payouts.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:86"
+    },
+    {
+      "text": "the funds don’t appear in the connected account’s Stripe balance or payout activity.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:92"
+    },
+    {
+      "text": "aren’t available for platform-initiated payouts.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:110"
+    },
+    {
+      "text": "including any application fee.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:122"
+    },
+    {
+      "text": "existing offers remain available until they expire and active financing continues through completion.",
+      "location": "raw/stripe-capital-connect-integration-2026-11-07.md:154"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Routes to provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Capital lines 859–863 and transfers line 1942",
+      "finding": "Offer/summary/delivery API and generic Connect transfers have dedicated routes. Capital integration impact remains uncovered."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-financing-offers-mark-delivered.md",
+      "scope": "Overview lines 12–14",
+      "finding": "Documents acknowledgment of delivery by offer ID; not the full integration impact."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capital-financing-summary-object.md",
+      "scope": "Overview and Summary status lines 12–24",
+      "finding": "Defines the reporting object, not connected-account capability, payout or withholding effects."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "Overview, transfers and reversals lines 8–26",
+      "finding": "General money movement and reversal semantics do not define the Capital withholding basis."
+    }
+  ],
+  "findings": [
+    "Stripe handles Capital in full and Express Dashboards. Custom flows can use embedded components, Account Links or no-code pages after setup. When platform manages offer emails, verify webhook signatures, respond to capital.financing_offer.created, notify the merchant and mark delivered. Applications can need more information and take up to 30 days.",
+    "Starting or restarting can request/reset preview loans or cash_advances capability, add Capital requirements and emit account.updated. The Capital-specific requirement alone doesn't disable payment/payout; use charges_enabled/payouts_enabled. Reconcile account.updated/person.updated if platform manages Account/Person data. Other capabilities may acquire new requirements after data changes.",
+    "Stripe-disbursed financing uses positive financing_payout type/reporting category, isolated from regular available balances; Stripe later initiates a separate bank payout that can occur at a different time from the financing credit. Direct partner disbursement is outside Stripe balance/payout activity. Withholding for direct charges is on eligible charge including application fee; destination charges take it from amount transferred regardless of on_behalf_of, and separate charges/transfers from each eligible transfer. These differ from full platform charge amount.",
+    "Repayment can include automatic withholding, manual payments and periodic shortfall bank debit depending on financing. Stripe services through full repayment. The Express section says disabling Capital leaves existing offers until expiry and existing financing through completion."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The connected-account integration impact, finance separation and charge-specific withholding bases are operationally significant and not covered by the indexed Capital API schemas.",
+  "proposed_routing": "Add How Capital Affects Connect under Stripe Capital. Cross-link offer delivery, payouts, Connect transfers and separate reconciliation guidance.",
+  "uncertainties": [
+    "No successful financing or account state is observed. The capture links detailed reporting/reversal, capability schema, webhook verification, partner disbursement and product repayment authorities. Keep Express disable language and API preview link scoped."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/capital/connect-integration describes Capital as managed by Stripe for full and Express Dashboard users, with custom dashboards using linked embedded or hosted flows. Platform-managed email requires a verified capital.financing_offer.created webhook, connected-account notice and marking delivered. An application may need more information and review can take up to 30 days (raw lines 17-80). Starting/restarting can request or reset loans/cash_advances and add Capital requirements. A Capital-only restriction does not disable charges or payouts; check charges_enabled and payouts_enabled, reconcile Account/Person updates, and continue handling connected-account requirements for other capabilities (raw lines 82-88). Stripe-disbursed disbursement goes through a distinct positive financing_payout balance transaction and later Capital payout, inaccessible to platform-initiated payouts; direct partner disbursement leaves no Stripe balance/payout activity (raw lines 90-112). Direct charges withhold from eligible charge including application fee, destination charges from the transfer regardless of on_behalf_of, and separate charges/transfers from each eligible transfer. Manual and periodic-shortfall payments can supplement withholding. Stripe services through repayment and Express disable preserves existing offers until expiry and active financing through completion (raw lines 114-158). No observed account outcome or complete reconciliation schema is shown.",
+    "Q2": "Use source_required for https://docs.stripe.com/capital/connect-integration. The indexed Capital Financing Offer, Mark Delivered, Financing Summary and Connect Transfers routes cover individual objects and actions. Add a platform integration-effects source for Capital-only requirements versus payment/payout availability, separate finance balance and payout, partner exception, charge-type withholding bases and Express disable behavior (raw lines 82-122 and raw lines 144-158). Account Links, webhook verification and reporting guidance are separate authority reached by the page's links (raw line 64, raw lines 106-112 and raw lines 140-142). Preserve who manages email and identify Stripe versus the partner as the disbursement actor. The financing credit and bank payout are separate records and can occur at different times. The Dashboard and disablement instructions describe the accounts in those routes and establish no broader Express market eligibility (raw lines 17-46, raw lines 90-112 and raw lines 148-158)."
+  }
+}

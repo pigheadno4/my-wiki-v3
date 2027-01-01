@@ -1,0 +1,152 @@
+---
+title: "Stripe — Configure Trial Offers on Subscriptions"
+type: source
+date_ingested: 2026-05-12
+date_updated: 2026-12-01
+original_format: webpage
+raw_files:
+  - "stripe-billing-subscriptions-trials-2026-11-07.md"
+  - "stripe-billing-subscriptions-trials-compare-2026-11-07.md"
+  - "stripe-api-product-catalog-trial-offer-list-2026-11-07.md"
+  - "stripe-api-product-catalog-trial-offer-update-2026-11-07.md"
+  - "stripe-api-product-catalog-trial-offer-create-2026-11-07.md"
+  - "stripe-subscriptions-trial-offers-2026.md"
+tags: [stripe, subscriptions, trial-offers, flexible-billing, preview, discounted-trial, item-level-trial]
+---
+
+## Summary
+
+The May 12, 2026 guide supplies the following preview overview.
+
+Trial Offer API (public preview, `2026-03-25.preview`). A separate object that attaches a discounted/free price to a subscription item temporarily. Requires `billing_mode: flexible`. Four use cases: discounted, free, upgrade, and item-level trials.
+
+## Prerequisites
+
+The May 12, 2026 guide lists these prerequisites and limits (raw lines 22–35). See [[#November 2026 Create Trial Offer API]] for the separate non-live Create example with `2026-10-28.endive`.
+
+- API version `2026-03-25.preview` in request header
+- Subscription must use `billing_mode: flexible`
+- Cannot use with Checkout (use legacy `trial_end` instead)
+- Cannot combine with `trial_end` parameter
+
+See [[#November 2026 trial-offer requirements]] for the November Endive floor and the invited hosted Checkout exception.
+
+## Create a Trial Offer
+
+```js
+stripe.productCatalog.trialOffers.create({
+  price: priceId,                          // $0 for free, >$0 for paid
+  duration: { type: 'relative', relative: { iterations: 1 } },
+  // OR: { type: 'timestamp' }  (required for subscription schedules)
+  end_behavior: { transition: { price: regularPriceId } }
+})
+```
+
+- [[raw/stripe-api-product-catalog-trial-offer-2026-11-07]] — Trial Offers API family with create, list, retrieve, and update endpoints.
+
+- [[raw/stripe-api-product-catalog-trial-offer-object-2026-11-07]] — Trial Offer object and archive flag. See the separate update reference for mutation.
+
+- [[raw/stripe-api-product-catalog-trial-offer-retrieve-2026-11-07]] — Retrieve a Trial Offer by ID from the November API.
+
+- [[source-stripe-subscriptions-trial-offers#November 2026 Update Trial Offer API]] — Separate Trial Offer Update and archive-state operation.
+
+### November 2026 Create Trial Offer API
+
+The [2026-11-07 API reference](https://docs.stripe.com/api/product-catalog/trial-offer/create) documents `POST /v1/product_catalog/trial_offers`. The required inputs are the `duration` of one trial service period, its `end_behavior`, and the `price` configuration during the trial. Optional `active` controls use for new subscriptions and defaults to true. The customer-hidden `nickname` has a maximum length of 255 characters. Success returns a Trial Offer object (lines 5–7 and 51–72).
+
+The `2026-10-28.endive` example first creates a monthly USD Price, then submits two relative iterations and a transition Price. The request uses the same Price placeholder in both fields, while the test-mode response has distinct trial and transition Price IDs. The illustration leaves the relationship between permissible trial and transition IDs unresolved (lines 9–49).
+
+The preview prerequisite above reflects the earlier guide. The November version header belongs to the Create example. This capture leaves general availability and subscription attachment requirements unspecified.
+
+### November 2026 List Trial Offers API
+
+The [2026-11-07 API reference](https://docs.stripe.com/api/product-catalog/trial-offer/list) documents `GET /v1/product_catalog/trial_offers`. Omit `active` to list both active and archived offers. Pass `active=true` for active offers or `active=false` for archived offers. The `prices` filter matches Prices used during the trial period. Use `created` to filter by creation interval (lines 87–102).
+
+`starting_after` and `ending_before` page through the results. `limit` ranges from 1 to 100 and defaults to 10. The `2026-10-28.endive` example asks for three results and shows three non-live active offers with distinct trial and transition Price fields. The reference covers offer listing. See the May guide below for subscription attachment (lines 11–85 and 95–109).
+
+### November 2026 Update Trial Offer API
+
+The [2026-11-07 API reference](https://docs.stripe.com/api/product-catalog/trial-offer/update) documents `POST /v1/product_catalog/trial_offers/{id}`. Supply the Trial Offer ID and optionally set `active` to control use for new purchases. Omitted parameters stay unchanged. Success returns the Trial Offer object (lines 5–7 and 42–52).
+
+The `2026-10-28.endive` example requests `active=false` and returns a non-live offer with `active: false`, along with its duration, trial Price, and transition Price. The update reference lists only `active` as an update input and leaves the effect on subscriptions already using the offer unspecified (lines 11–40 and 42–48).
+
+## Attach to Subscription
+
+```js
+// Create
+stripe.subscriptions.create({ customer, billing_mode: { type: 'flexible' },
+  items: [{ current_trial: { trial_offer: 'to_xxx' }, quantity: 1 }] })
+
+// Update existing
+stripe.subscriptions.update(id, { items: [{ id: itemId, current_trial: { trial_offer: 'to_xxx' } }] })
+```
+
+## Subscription Schedules
+
+Only `timestamp` duration trials work with subscription schedules. Use `phases.items.trial_offer: 'to_xxx'`.
+
+## Status During an Item-Level Trial
+
+- Free ($0) → `trialing`
+- Paid (>$0) → `active`/`incomplete`/`past_due`
+
+The November implementation guide qualifies the free-trial row as a subscription with only zero-priced Trial Offers. A regular-price item also puts the subscription in the standard payment-state branch. See [[#Trial state, renewal and payment method]].
+
+## Billing Cycle Anchor After Trial
+
+Default: `now` (fresh cycle, no proration). Set `trial_settings.end_behavior.billing_cycle_anchor: 'unchanged'` to prorate instead.
+
+## Cancel at Trial End (Opt-In Pattern)
+
+Set `cancel_at` = trial end timestamp so customers aren't auto-renewed.
+
+## November 2026 trial-offer requirements
+
+The [November 7, 2026 implementation guide](https://docs.stripe.com/billing/subscriptions/trials) requires **`2026-09-30.endive` or later** in the request header for the general Trial Offer integration. It requires flexible billing for new subscriptions and upgrading existing classic subscriptions to flexible. Dashboard and Subscriptions API create/update support item-level offers. Stripe-hosted Checkout with flexible billing is a **private preview for invited accounts**. Other Checkout Sessions integrations, Pricing Tables, Payment Links and Elements with Checkout Sessions are excluded by the guide. Mixing a Trial Offer with legacy `trial_end` is unsupported. The older general preview guidance above applies to the May capture, while the separate November Create endpoint fixture uses `2026-10-28.endive` (November guide raw lines 23–43; see [[#November 2026 Create Trial Offer API]] for the endpoint fixture).
+
+### Create and attach an offer
+
+A Trial Offer uses two separate recurring Prices, one while an item is in trial and another after transition. A relative duration counts billing intervals. Timestamp durations and Trial Offers on Subscription Schedules are **public preview**. A schedule accepts only a timestamp offer and uses `phases.items.trial_offer` through the API, without Dashboard support. The November guide’s timestamp creation and schedule examples show `2026-03-25.preview` and separate `customer_account` and `customer` branches. This is a specific preview example, apart from the general Endive version floor. To prevent new use of an offer, archive it with `active=false` (raw lines 41–43, 48–61, 63–117 and 241–280).
+
+For a new or existing Subscription, set `items.current_trial.trial_offer` to the Trial Offer ID. For new subscriptions the guide separately illustrates `customer_account` for a configured Account and `customer` for a Customers API record. Add a new trial item, convert a specific item by supplying its ID, or change the item quantity. The guide excludes changing the trial length after creation and scheduling native single-item deletion at trial end. The transition Price must differ from all Prices already on the subscription. At expiration, Stripe removes the offer from the Subscription. The customer portal can view or cancel offers and reactivate subscriptions with them. Its trial-offer route excludes subscription update, pause and resume (raw lines 41–61, 119–239 and 282–290).
+
+### Trial state, renewal and payment method
+
+A Subscription containing only zero-priced Trial Offers is `trialing`. A Subscription with a regular item or a nonzero Trial Offer can be `active`, `incomplete` or `past_due`. A paid trial requires immediate successful payment to begin. During a trial, the offer item does not contribute to Billing Analytics MRR, while other items continue to contribute. To require opt-in renewal for a paid trial, the guide sets the **entire Subscription’s** `cancel_at` to trial end. A trial-price transition can emit `customer.subscription.updated` (raw lines 48–53 and 292–337 and 373–392).
+
+Adding an offer starts the item’s billing cycle at `trial_start` independently of the existing Subscription anchor. Resetting the Subscription anchor to `now` during the trial aligns the item’s billing periods while leaving trial dates intact and handling adjustments according to `proration_behavior`. At transition, `trial_settings.end_behavior.billing_cycle_anchor=now` is the default and generates a full-period invoice. `unchanged` prorates to the natural anchor (raw lines 394–431).
+
+The default `trial_settings.end_behavior.missing_payment_method=create_invoice` creates an invoice and moves the Subscription to `past_due` if the invoice can’t be paid. `cancel` and `pause` are alternatives. A discounted metered Price is shown with `recurring.usage_type=metered` and an existing Meter. The guide separately excludes metered items **for trials without a payment method**. Prebilling that extends past trial end overrides the missing-method setting, including `pause` and `cancel`. See [[source-stripe-subscriptions-free-trials#No-payment-method end behavior]] for the legacy route and [[source-stripe-subscriptions-prebilling]] for prebilling constraints (raw lines 339–369 and 433–445).
+
+## November 2026 trial-offer comparison
+
+The [November 7, 2026 comparison](https://docs.stripe.com/billing/subscriptions/trials/compare) recommends Trial Offers for new integrations. A Trial Offer sets a free or paid introductory recurring Price per item, can be reused across subscriptions, and allows items to start and end trial independently. When an item’s offer ends, it moves to the configured post-trial Price, even while another item remains in trial. A legacy free trial covers recurring charges for the entire Subscription. One-time fees or add-ons can still be billed at the start (raw lines 7–30).
+
+| Behavior | Trial Offer | Subscription-wide free period |
+| --- | --- | --- |
+| Billing mode and configuration | Flexible billing. The offer cannot combine with either `trial_end` or `trial_period_days`. | Classic or flexible. Set `trial_period_days` at creation or `trial_end` at creation or update. |
+| Length and transition | A relative duration counts trial Price intervals. The offer’s duration is fixed after creation, and an active offer cannot be scheduled to extend or shorten. When the item transitions, the default resets the billing period at trial end; keeping the anchor prorates to it. | The free period can be expressed in days or by end timestamp. Update `trial_end` to end it early or add a new trial after one ends. Billing starts when the free period ends. |
+| Subscription status and usage | All items must have zero-amount Trial Offers for `trialing`. A metered offer can bill at an introductory rate. | `trialing` during the free period. Usage recorded then is not billed. |
+| Integration scope | General Dashboard and Subscriptions API guidance uses `2026-09-30.endive` or later. Invited Stripe-hosted Checkout with flexible billing is supported in private preview. See [[#November 2026 trial-offer requirements]] (implementation guide raw line 34). Pricing Tables, Payment Links and Elements with Checkout Sessions are excluded. Schedule support is API-only public preview. | Supports the Dashboard, API, named Checkout integrations and both Dashboard and API for adding a free period to a schedule phase. |
+
+The customer portal can show and cancel subscriptions with Trial Offers and reactivate subscriptions **scheduled to cancel**. It cannot update, pause or resume a subscription while a Trial Offer is active. For a legacy trial, the portal can collect a payment method during trial and, if configured, let the customer resume a subscription paused at trial end due to a missing method (raw line 32).
+
+Both can offer a free period without collecting a payment method first. The configured `trial_settings.end_behavior.missing_payment_method` can create an invoice, cancel or pause. For Trial Offers it applies when each item’s offer ends. Both can send `customer.subscription.trial_will_end` and must follow trial and promotion compliance requirements (raw lines 34–40).
+
+For Billing Analytics, a new trial and its conversion count **per item** with a Trial Offer and **per Subscription** with a legacy free period. Revenue from items in either type of trial is excluded from MRR during that trial. This metric rule is distinct from the status of a Subscription with a paid Trial Offer (raw lines 26–28 and 39). See [[stripe-billing-analytics#Trial conversion rate]], [[source-stripe-billing-analytics#Metric definitions]] and [[source-stripe-subscriptions-free-trials#Trial period and first invoice]].
+
+## Related Pages
+
+- [[stripe-subscriptions-trial-offers]] — concept page
+- [[stripe-subscriptions]] — subscriptions context
+
+- [[source-stripe-subscriptions-trial-compliance#November 2026 trial compliance guidance]] — Billing subscriptions trials manage trial compliance.
+
+## Raw Sources
+
+- [[raw/stripe-billing-subscriptions-trials-2026-11-07|November 2026 Trial Offer implementation guide (452 lines)]]
+- [[raw/stripe-billing-subscriptions-trials-compare-2026-11-07|November 2026 Trial Offer and free trial comparison (40 lines)]]
+- [[raw/stripe-api-product-catalog-trial-offer-list-2026-11-07|November List trial offers API, 2026-11-07]]
+- [[raw/stripe-api-product-catalog-trial-offer-update-2026-11-07|November Update a trial offer API, 2026-11-07]]
+- [[raw/stripe-api-product-catalog-trial-offer-create-2026-11-07|November 7, 2026 Create a trial offer API reference, 2026-11-07]]
+- [[stripe-subscriptions-trial-offers-2026]] — verbatim trial offers guide (505 lines, 1 image)

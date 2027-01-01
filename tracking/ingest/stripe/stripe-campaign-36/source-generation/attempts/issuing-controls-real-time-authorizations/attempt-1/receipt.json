@@ -1,0 +1,52 @@
+{
+  "job_id": "issuing-controls-real-time-authorizations",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Real-time authorizations\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/controls/real-time-authorizations\"\nraw_files:\n  - \"stripe-issuing-controls-real-time-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, authorizations, webhooks, autopilot]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide covers direct responses to the synchronous `issuing_authorization.request` at a configured Issuing endpoint. Other notifications go to the regular webhook endpoint. The [[source-stripe-api-issuing-authorizations-approve#Overview|Approve]] and [[source-stripe-api-issuing-authorizations-decline#Overview|Decline]] endpoint references are deprecated and point to this response path. See [[stripe-issuing#Authorizations and transactions]] and the separate [[source-stripe-issuing-controls-real-time-authentications|synchronous Authentication guide]] for the preceding 3DS decision flow (authorization guide raw lines 5–23).\n\n## Response, amount, and timeout\n\n- Return HTTP 200 with JSON and boolean `approved`. The guide’s response table requires `Stripe-Version` and lists `Content-Type` as optional with `application/json` the sole accepted value. Optional `amount` must be positive and applies only when `pending_request.is_amount_controllable` is true. Metadata is optional. The guide’s Ruby example uses `2025-03-31.basil` (raw lines 25–45 and 84–95).\n- The incoming requested amount is in `pending_request.amount`. The request’s top-level `amount=0` and `approved=false` are initial placeholders. After a response, the decision and final amount populate the top-level fields and `pending_request` becomes null. See [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization request fields and decision history]] (guide raw lines 101–123).\n- If Stripe receives no decision within two seconds, the result follows configured timeout settings or configured Autopilot. Insufficient Issuing balance causes a denial before delivery of the request event. The [[source-stripe-issuing-controls-real-time-authorizations-quickstart|quickstart]] and the CLI forwarding and trigger examples are testing references (guide raw lines 15, 97–99 and 125–142).\n\n## Monitoring and two public-preview fallbacks\n\n- Monitor `issuing_authorization.created` and `issuing_authorization.updated` for `request_history.reason` values `webhook_error` and `webhook_timeout`, and read `request_history.reason_message` for details. An approved response state can accompany an integration error when Autopilot approves on the platform's behalf (raw lines 144–146).\n- **Autopilot** uses predefined rules when the customer integration is down, fails to answer, or provides an invalid response. The guide attributes `webhook_error` to invalid API versions or unprocessable responses, and `webhook_timeout` to its other failure modes. Configuration requires contacting Stripe Support (raw lines 148–157).\n- **Stripe Autopilot** is for dedicated BIN users when the card network cannot reach Stripe. Its created event records `network_fallback`. In the illustrated failure mode, a Stripe decline that did not reach the network can be followed by a network approval, with no Stripe hold and possible later capture. Configuration also goes through Support. See [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing network fallback reason|the dated fallback reason update]] (guide raw lines 159–167).\n\n## Webhook-triggered SMS challenges\n\nThe guide distinguishes generally available [[source-stripe-issuing-controls-fraud-challenges|fraud challenges]] from public-preview triggering through direct webhook responses. For participating Issuing customers the guide describes declining the authorization and including `send_fraud_challenges: [\"sms\"]` (raw lines 169–177).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-controls-real-time-authorizations-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "If the authorization’s `pending_request.is_amount_controllable` property is `true`",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:43"
+    },
+    {
+      "text": "within 2 seconds",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:97"
+    },
+    {
+      "text": "your webhook endpoint won’t receive the `issuing_authorization.request` event.",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:99"
+    },
+    {
+      "text": "when the card network can’t reach Stripe.",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:161"
+    },
+    {
+      "text": "include the `send_fraud_challenges` field with the `[\"sms\"]` value.",
+      "location": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md:175"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-controls-real-time-authorizations-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-issuing-controls-real-time-authorizations]] — November 2026 synchronous authorization response, two-second timeout, amount and balance rules, and distinct public-preview fallback paths.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-controls-real-time-authorizations-2026-11-07.md",
+  "raw_sha256": "650bb269f222883376a88cb9626d9d119c049adbda443bfe50446d335c45a5c7",
+  "status": "candidate_ready"
+}

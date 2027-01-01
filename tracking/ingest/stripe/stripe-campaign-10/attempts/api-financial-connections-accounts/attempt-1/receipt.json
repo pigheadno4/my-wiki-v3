@@ -1,0 +1,77 @@
+{
+  "job_id": "api-financial-connections-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/financial_connections/accounts",
+  "raw_path": "raw/stripe-api-financial-connections-accounts-2026-11-07.md",
+  "raw_sha256": "7edc2ca2bd44bff6c1616df842e50d7a33c81e902a85ac8d4cae974da466f7bb",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 71
+    }
+  ],
+  "quotes": [
+    {
+      "text": "status is updated from `active` to `inactive`.",
+      "location": "raw/stripe-api-financial-connections-accounts-2026-11-07.md:42"
+    },
+    {
+      "text": "status is updated from `inactive` to `active`.",
+      "location": "raw/stripe-api-financial-connections-accounts-2026-11-07.md:51"
+    },
+    {
+      "text": "transitions from `pending` to either `succeeded` or `failed`.",
+      "location": "raw/stripe-api-financial-connections-accounts-2026-11-07.md:54"
+    },
+    {
+      "text": "is about to become `inactive`.",
+      "location": "raw/stripe-api-financial-connections-accounts-2026-11-07.md:69"
+    },
+    {
+      "text": "represents an account that exists outside of Stripe, to which you have been granted some degree of access.",
+      "location": "raw/stripe-api-financial-connections-accounts-2026-11-07.md:71"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "242-244, 746",
+      "finding": "Routes to ACH Direct Debit and the accept/setup guides, which are entry points for Financial Connections collection and permissions."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "30-39, 126-134",
+      "finding": "ACH verification and pre-collected consent context, without a Financial Connections Account operations and event map."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-accept-payment.md",
+      "scope": "22-24",
+      "finding": "Distinguishes Financial Connections linkage and data permissions from manually entered microdeposit accounts."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-set-up-payment.md",
+      "scope": "18-30",
+      "finding": "Documents setup examples and permission scopes, with no REST account lifecycle map."
+    }
+  ],
+  "findings": [
+    "A Financial Connections Account represents an external account to which some access has been granted. The family maps Retrieve, List, Disconnect, Refresh, Subscribe, and Unsubscribe to separate v1 endpoints.",
+    "Deactivation is active-to-inactive, reactivation is inactive-to-active, and disconnection is a separately named event. An upcoming deactivation or token number expiry is advance notification.",
+    "Refreshed balance, ownership, and transaction events cover a pending-to-succeeded or pending-to-failed transition. A refresh event does not by itself indicate successful or fresh data."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The route map and refresh/account status semantics form a practical account lifecycle entry point missing from ACH collection and permission guides. The cross-product Events taxonomy separately provides event trigger lookup.",
+  "proposed_routing": "Add a dated Financial Connections Accounts API family entry in Stripe's provider API index. Link its role and event map from Financial Connections in ACH verification, alongside separate endpoint and account-object topic routes.",
+  "uncertainties": [
+    "The overview does not give consent scope for each operation, error codes, refresh prerequisites or frequency, post-disconnect behavior, or subscriber and payload details. Follow named endpoint and object references for those facts."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/financial_connections/accounts defines a Financial Connections Account as an account outside Stripe to which access was granted in raw line 71. Raw lines 7-31 map reads, disconnect, refresh and the refresh subscription operations. Raw lines 35-51 distinguish account creation, account number updates, deactivation, disconnection, scheduled-date update and reactivation. The three refresh events cover both successful and failed terminal refresh outcomes from pending in raw lines 53-60. Raw lines 62-69 distinguish a supported-payment-method change, upcoming expiry, and upcoming deactivation. The capture does not define mutation inputs, consent/scope details, retry or timeout behaviors, or how to infer usable account data from a refresh event alone.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/financial_connections/accounts. Object identity and event trigger descriptions are factual in raw lines 35-71. The six endpoint links in raw lines 7-31 provide verified route navigation. Existing ACH Direct Debit concept and Financial Connections permission guidance focus on collection; they do not expose an Account lifecycle and data-refresh route. Add that route under the Stripe API index and link to the separately scoped ACH guides. Preserve warning versus state transitions and pending-to-failure as well as pending-to-success without treating endpoint navigation as its authorization or runtime contract."
+  }
+}

@@ -1,0 +1,95 @@
+--- raw/stripe-payments-analytics-acceptance-2026-11-07.md
++++ raw/stripe-payments-analytics-acceptance-2026-12-29.md
+@@ -144,7 +144,7 @@
+ 
+ You can **Download** :download: the acceptance data that’s generated for your report. This data includes all payments that match the filters you selected.
+ 
+-If you have an active [Sigma](https://docs.stripe.com/data/how-sigma-works.md) subscription, you can click **Explore** :explorer: to access templates for the queries that represent each chart. You can use this interface to perform custom analyses on the data that populates the charts.
++If you have an active [Stripe Sigma](https://docs.stripe.com/data/how-sigma-works.md) subscription, you can click **Explore** :explorer: to access templates for the queries that represent each chart. You can use this interface to perform custom analyses on the data that populates the charts.
+ 
+ ## Key metrics report
+ 
+@@ -152,7 +152,7 @@
+ 
+ The time series compares the rate to a `previous_period`, which you can customize. By default, the comparison period starts right before your chosen timeframe and represents the same length of time.
+ 
+-You can explore trends using [Sigma](https://docs.stripe.com/data/how-sigma-works.md), or filter by available charge attributes using the itemized download. For example, [card testing](https://docs.stripe.com/disputes/prevention/card-testing.md) can lead to a reduction in the rate and a sudden spike in payment count.
++You can explore trends using [Stripe Sigma](https://docs.stripe.com/data/how-sigma-works.md), or filter by available charge attributes using the itemized download. For example, [card testing](https://docs.stripe.com/risk/fraud/card-testing.md) can lead to a reduction in the rate and a sudden spike in payment count.
+ 
+ ## Payments breakdown report
+ 
+@@ -180,43 +180,20 @@
+ | --- | --- |
+ | Card country | The country of the card issuer, rather than the physical location of your customer at the time of payment. On average, domestic success rates are higher than cross-border payments (where the card country and your business are located in different regions). This pivot might also help you identify your customers’ locations. |
+ | Card type | On average, credit success rates are higher than debit success rates, which in turn are higher than prepaid success rates. This is usually because payments made with debit and prepaid cards are more likely to be declined for having insufficient funds to complete the purchases. |
+-| CVC response | The 3 or 4 digit verification number printed on a card, usually on the signature strip or the front of the card. When Stripe sends the [CVC](https://docs.stripe.com/disputes/prevention/verification.md#cvc-check) (or CVV) to the card network for authorization, the card issuer checks the CVC against the customer information on-file as additional verification. If the provided information doesn’t match, the CVC verification check fails, which can result in a declined payment. A failed CVC check might indicate the payment is fraudulent, so review it carefully before fulfilling the order.
+-
+-Example values:
+-
+-- **Not sent** - The CVC wasn’t sent to the card networks.
+-- **Passed** - The CVC was sent to the card networks and passed validation.
+-- **Failed** - The CVC was sent to the card networks and failed validation.
+-- **Unchecked** - The CVC was sent to the card networks, but validation wasn’t performed. |
+-| Input method | Digital wallets, such as Apple Pay or Google Pay, typically have higher success rates than card payments because they’re tokenized and device-authenticated, creating a higher level of trust for the card issuer.
+-
+-If you use [Stripe Terminal](https://docs.stripe.com/terminal.md), you might also see **Card present** as an input method, which represents in-person payments. Card present success rates are typically higher than card not present transactions. The physical card must be present at the time of purchase for in-person payments, so these payments often have lower risk profiles for card issuers than online payments. |
+-| Interaction type | The card networks divide card payments into two types, based on whether the customer participates in the payment flow: [Customer-Initiated Transactions (CITs) and Merchant-Initiated Transactions (MITs)](https://docs.stripe.com/payments/cits-and-mits.md). Card issuers assign different characteristics and risk profiles to these transaction types, so you might see varying success rates between the two. Each interaction type includes granular sub-categories of interaction type entailed by this filter or pivot option.
+-
+-- **Customer-initiated payments** include one-time, saved card and recurring initial payments. A recurring initial payment is the first payment in a series of recurring payments.
+-- **Merchant-initiated payments** include recurring subsequent and unscheduled payments.
+-
+-The interaction type shown represents what Stripe sends to the card network, which might differ from what you originally set through the API. Stripe applies optimizations to maximize authorization rates, so the interaction type in the authorization message to the network can be adjusted. However, if a transaction is blocked or never reaches the network, the interaction type reflects the original value you intended to set. |
+-| Network token usage | A [network token](https://stripe.com/guides/understanding-benefits-of-network-tokens#what-are-network-tokens) (NT) is a non-sensitive, 16-digit numeric substitute for a “front-of-card” number, also referred to as a primary account number (PAN). When paired with a cryptogram, a network token can be sent to the card network in the authorization message, instead of a PAN.
+-
+-Unlike PANs, network tokens are payment credentials that you can dynamically restrict to specific businesses and channels, reducing the risk and impact of potential security breaches and intrusions. Businesses also use NTs for authorization rate uplift; networks contain the latest mapping between NTs and PANs, so Stripe can continue to use the same NT even if the underlying PAN changes, and avoid declines on legitimate payment attempts. |
+-| Postal code response | The Address Verification Service (AVS) is an identity verification tool that lets you detect and prevent potentially fraudulent credit or debit card payments by comparing the billing address provided by a customer with the billing address on-file with the customer’s card issuer, to confirm they match. Address verification is primarily supported by card issuers in the United States, Canada, and the United Kingdom.
+-
+-Example values:
+-
+-- **Not sent** - The postal code wasn’t sent to the card networks.
+-- **Passed** - The postal code was sent to the card networks and passed validation.
+-- **Failed** - The postal code was sent to the card networks and failed validation.
+-- **Unchecked** - The postal code was sent to the card networks, but validation wasn’t performed. |
++| CVC response | The 3 or 4 digit verification number printed on a card, usually on the signature strip or the front of the card. When Stripe sends the [CVC](https://docs.stripe.com/risk/fraud/verification.md#cvc-check) (or CVV) to the card network for authorization, the card issuer checks the CVC against the customer information on-file as additional verification. If the provided information doesn’t match, the CVC verification check fails, which can result in a declined payment. A failed CVC check might indicate the payment is fraudulent, so review it carefully before fulfilling the order.  Example values:  - **Not sent** - The CVC wasn’t sent to the card networks. - **Passed** - The CVC was sent to the card networks and passed validation. - **Failed** - The CVC was sent to the card networks and failed validation. - **Unchecked** - The CVC was sent to the card networks, but validation wasn’t performed. |
++| Input method | Digital wallets, such as Apple Pay or Google Pay, typically have higher success rates than card payments because they’re tokenized and device-authenticated, creating a higher level of trust for the card issuer.  If you use [Stripe Terminal](https://docs.stripe.com/terminal.md), you might also see **Card present** as an input method, which represents in-person payments. Card present success rates are typically higher than card not present transactions. The physical card must be present at the time of purchase for in-person payments, so these payments often have lower risk profiles for card issuers than online payments. |
++| Interaction type | The card networks divide card payments into two types, based on whether the customer participates in the payment flow: [Customer-Initiated Transactions (CITs) and Merchant-Initiated Transactions (MITs)](https://docs.stripe.com/payments/cits-and-mits.md). Card issuers assign different characteristics and risk profiles to these transaction types, so you might see varying success rates between the two. Each interaction type includes granular sub-categories of interaction type entailed by this filter or pivot option.  - **Customer-initiated payments** include one-time, saved card and recurring initial payments. A recurring initial payment is the first payment in a series of recurring payments. - **Merchant-initiated payments** include recurring subsequent and unscheduled payments.  The interaction type shown represents what Stripe sends to the card network, which might differ from what you originally set through the API. Stripe applies optimizations to maximize authorization rates, so the interaction type in the authorization message to the network can be adjusted. However, if a transaction is blocked or never reaches the network, the interaction type reflects the original value you intended to set. |
++| Network token usage | A [network token](https://stripe.com/guides/understanding-benefits-of-network-tokens#what-are-network-tokens) (NT) is a non-sensitive, 16-digit numeric substitute for a “front-of-card” number, also referred to as a primary account number (PAN). When paired with a cryptogram, a network token can be sent to the card network in the authorization message, instead of a PAN.  Unlike PANs, network tokens are payment credentials that you can dynamically restrict to specific businesses and channels, reducing the risk and impact of potential security breaches and intrusions. Businesses also use NTs for authorization rate uplift; networks contain the latest mapping between NTs and PANs, so Stripe can continue to use the same NT even if the underlying PAN changes, and avoid declines on legitimate payment attempts. |
++| Postal code response | The Address Verification Service (AVS) is an identity verification tool that lets you detect and prevent potentially fraudulent credit or debit card payments by comparing the billing address provided by a customer with the billing address on-file with the customer’s card issuer, to confirm they match. Address verification is primarily supported by card issuers in the United States, Canada, and the United Kingdom.  Example values:  - **Not sent** - The postal code wasn’t sent to the card networks. - **Passed** - The postal code was sent to the card networks and passed validation. - **Failed** - The postal code was sent to the card networks and failed validation. - **Unchecked** - The postal code was sent to the card networks, but validation wasn’t performed. |
+ | Processor | If your configuration includes multiple processors, you can use the [processor filter](https://docs.stripe.com/payments/analytics/acceptance.md#specify-processor) to view the Card payments breakdown report for the selected processor. |
+ | Retry status | View transactions based on whether a payment has been retried. This differs from [deduplication](https://docs.stripe.com/payments/analytics/acceptance.md#specify-raw-rate-deduplicated-rate), which is the final payment attempt and can be the first attempt with the final result. |
+-| Other | The Other category groups low volume data points that aren’t represented on the pivot report. For example, you might want to see the full set of card-issued countries in your data. To do so, you can view the data in Sigma or download the data, both available in the [transaction detail page](https://docs.stripe.com/payments/analytics/acceptance.md#transaction-detail-page). |
++| Other | The Other category groups low volume data points that aren’t represented on the pivot report. For example, you might want to see the full set of card-issued countries in your data. To do so, you can view the data in Stripe Sigma or download the data, both available in the [transaction detail page](https://docs.stripe.com/payments/analytics/acceptance.md#transaction-detail-page). |
+ 
+ ## Failed payments report
+ 
+ This report shows why payments failed or were declined, including both card and local payment method payments.
+ 
+-A payment attempt can fail at multiple stages. For card payments, it might fail even before the payment is sent to the card network, such as failing [3D Secure authentication](https://docs.stripe.com/payments/3d-secure.md) or getting blocked by *Stripe Radar* (Stripe Radar helps detect and block fraud for any type of business using machine learning that trains on data across millions of global companies. It’s built into Stripe and requires no additional setup to get started). A card network or payment provider can decline a payment for reasons such as insufficient funds, incorrect payment information, or suspected fraud. Occasionally, payment providers incorrectly decline legitimate payments for suspected fraud.
++A payment attempt can fail at multiple stages. For card payments, it might fail even before the payment is sent to the card network, such as failing [3D Secure authentication](https://docs.stripe.com/payments/3d-secure.md) or getting blocked by *Stripe Radar* (Stripe Radar helps detect and block fraud by using machine learning. It's built into Stripe and requires no additional setup to get started). A card network or payment provider can decline a payment for reasons such as insufficient funds, incorrect payment information, or suspected fraud. Occasionally, payment providers incorrectly decline legitimate payments for suspected fraud.
+ 
+ ### Before the payment is sent to the payment provider
+ 
+@@ -224,12 +201,8 @@
+ 
+ | Reason | Description |
+ | --- | --- |
+-| **Authentication failed** | You can use the API or a Radar rule to request 3D Secure (3DS) [authentication](https://docs.stripe.com/payments/3d-secure/authentication-flow.md) for payments. Stripe might also trigger 3DS to comply with certain regulations, such as [Strong Customer Authentication (SCA)](https://stripe.com/guides/strong-customer-authentication) requirements in Europe.
+-
+-This failed attempt is for situations where the customer didn’t finish the authentication steps or failed the authentication for other reasons. To learn more about authentication failures, see [Payments analytics](https://docs.stripe.com/payments/analytics.md). |
+-| **Block payments by reason** | Stripe Radar blocks high risk payments, such as payments with mismatched CVC or postal code values. This automated fraud prevention feature evaluates each payment, without requiring any action from you.
+-
+-This blocked attempt is for situations where Stripe blocks payments. We obtain initial authorization from the card issuer, but don’t charge the card. This can help prevent potential fraudulent payments that might lead to disputes. To learn more about the reasons for blocked payments, see the [Blocked card payments report](https://docs.stripe.com/payments/analytics/acceptance.md#blocked-payments-report). |
++| **Authentication failed** | You can use the API or a Radar rule to request 3D Secure (3DS) [authentication](https://docs.stripe.com/payments/3d-secure/authentication-flow.md) for payments. Stripe might also trigger 3DS to comply with certain regulations, such as [Strong Customer Authentication (SCA)](https://stripe.com/guides/strong-customer-authentication) requirements in Europe.  This failed attempt is for situations where the customer didn’t finish the authentication steps or failed the authentication for other reasons. To learn more about authentication failures, see [Payments analytics](https://docs.stripe.com/payments/analytics.md). |
++| **Block payments by reason** | Stripe Radar blocks high risk payments, such as payments with mismatched CVC or postal code values. This automated fraud prevention feature evaluates each payment, without requiring any action from you.  This blocked attempt is for situations where Stripe blocks payments. We obtain initial authorization from the card issuer, but don’t charge the card. This can help prevent potential fraudulent payments that might lead to disputes. To learn more about the reasons for blocked payments, see the [Blocked card payments report](https://docs.stripe.com/payments/analytics/acceptance.md#blocked-payments-report). |
+ 
+ ### After the payment is sent to the payment provider
+ 
+@@ -265,7 +238,7 @@
+ | Radar - Post authorization rule match | Some payments are blocked after the card issuer has authorized the payment because of a configured rule in Radar. Specifically, Radar rules that require a response from the card issuer, such as ensuring postal code or CVC match what the card issuer had on-file. This doesn’t include payments that Radar blocked by default because of their risk score. |
+ | Radar - High risk | Some payments are blocked by Radar by default because of their risk score. Radar determines this score using AI, and you can adjust the minimum score that it blocks by default. There are some Radar rules that block payments after they have been authorized. |
+ | Stripe - Adaptive Acceptance | For users with [IC+ pricing](https://support.stripe.com/questions/understanding-blended-interchange-pricing), Adaptive Acceptance blocks certain payments to help you [avoid unnecessary network costs and penalties](https://docs.stripe.com/payments/analytics/optimization.md#cost-savings-from-optimizations). For example, Adaptive Acceptance can help you avoid excessive retry penalties. Adaptive Acceptance can also help you avoid network costs by blocking payments that have low likelihood of authorization. |
+-| Stripe - Rule match | Some payments are blocked by Stripe for other reasons not included above. For example, the payment was initiated by a card on deny-lists that are globally known to be fraudulent, or from sanctioned countries. Additionally, Stripe might block payments that are suspected to be connected to [card testing](https://docs.stripe.com/disputes/prevention/card-testing.md). |
++| Stripe - Rule match | Stripe blocks some payments for other reasons not included above. For example, the payment was initiated by a card on deny-lists that are globally known to be fraudulent, or from sanctioned countries. Additionally, Stripe might block payments that are suspected to be connected to [card testing](https://docs.stripe.com/risk/fraud/card-testing.md). |
+ 
+ ## See also
+ 

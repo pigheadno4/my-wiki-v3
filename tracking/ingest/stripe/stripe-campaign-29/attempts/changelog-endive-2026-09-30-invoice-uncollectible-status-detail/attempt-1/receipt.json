@@ -1,0 +1,73 @@
+{
+  "job_id": "changelog-endive-2026-09-30-invoice-uncollectible-status-detail",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/endive/2026-09-30/invoice-uncollectible-status-detail",
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-invoice-uncollectible-status-detail-2026-11-07.md",
+  "raw_sha256": "24dc2f107f106102d65373ba4aff3bc139e4ab677abcd3e9acf7377076d6175a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 173
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This open enum has the following values:",
+      "location": "raw/stripe-changelog-endive-2026-09-30-invoice-uncollectible-status-detail-2026-11-07.md:9"
+    },
+    {
+      "text": "`subscription_paused`: The subscription associated with the invoice had `pause_collection` set.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-invoice-uncollectible-status-detail-2026-11-07.md:14"
+    },
+    {
+      "text": "We only include `status_details` when the invoice’s `status` is `uncollectible`.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-invoice-uncollectible-status-detail-2026-11-07.md:17"
+    },
+    {
+      "text": "Eligible uncollectible invoices include the new `status_details` property in the response.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-invoice-uncollectible-status-detail-2026-11-07.md:21"
+    },
+    {
+      "text": "`Stripe-Version: 2026-09-30.endive`",
+      "location": "raw/stripe-changelog-endive-2026-09-30-invoice-uncollectible-status-detail-2026-11-07.md:79"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 612 and 1064",
+      "finding": "Indexes the Subscription overview and Invoice object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-object.md",
+      "scope": "lines 24–30",
+      "finding": "Overview has Invoice status, timestamps and historical uncollectible operation, without the new diagnostic schema."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-overview.md",
+      "scope": "lines 25–29",
+      "finding": "Status Resolution and Payment Outcomes applies three reasons to subscription reactivation. It offers adjacent state-effect navigation, while this release describes object readback."
+    }
+  ],
+  "findings": [
+    "Endive adds Invoice status_details.uncollectible.reason, present only when invoice is uncollectible and a supported reason is available (raw lines 9–21 and 25–29).",
+    "The open enum lists max_payment_attempts, payment_not_received, subscription_canceled, subscription_paused for pause_collection, and user_forgiven (raw lines 9–15).",
+    "The diagnostic is separate from status_transitions timestamps. Direct REST upgrade is 2026-09-30.endive (raw lines 17 and 73–82)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing subscription lifecycle guidance uses only three reason values in reactivation context. The Invoice source lacks the full dated diagnostic path, open enum and conditional response handling, which are useful for response consumers.",
+  "proposed_routing": "wiki/sources/source-stripe-api-invoices-object.md#Overview with navigation from wiki/sources/source-stripe-subscriptions-overview.md#Status Resolution and Payment Outcomes.",
+  "uncertainties": [
+    "No payload, exact omission/null encoding for unsupported reasons, historic backfill rule, reason precedence, or dispute/payment outcome is supplied.",
+    "This is a reason readback field. The capture gives no control path to set it or behavior for subscription reactivation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/endive/2026-09-30/invoice-uncollectible-status-detail Endive adds Invoice `status_details.uncollectible.reason`. The capture limits it to invoices with `status=uncollectible` and an available supported reason. The open enum lists `max_payment_attempts` (attempt limit reached), `payment_not_received`, `subscription_canceled`, `subscription_paused` (associated Subscription had `pause_collection` set), and `user_forgiven` (user marked the invoice uncollectible). The Invoice response details explain cause. The distinct `status_transitions` property contains timestamps (raw lines 9–21 and 25–29). Direct REST upgrade uses `Stripe-Version: 2026-09-30.endive` (raw lines 73–82). The note supplies no payload, reason precedence, unsupported-reason encoding, historical coverage, or state/payout result.",
+    "Q2": "https://docs.stripe.com/changelog/endive/2026-09-30/invoice-uncollectible-status-detail Use `source_required` at `wiki/sources/source-stripe-api-invoices-object.md#Overview`, connected with `wiki/sources/source-stripe-subscriptions-overview.md#Status Resolution and Payment Outcomes`. The Invoice route already has status and timestamp guidance, while the Subscription guide uses some reason values for reactivation. This capture adds the exact dated diagnostic path, five open-enum values, and conditional readback (raw lines 9–29 and 73–82). Preserve that only eligible uncollectible invoices carry the detail, `subscription_paused` specifically refers to `pause_collection`, and this reason alone supplies no state-transition or payment outcome guarantee. Related Billing release entries are navigation only (raw lines 163–173)."
+  }
+}

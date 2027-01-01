@@ -1,0 +1,135 @@
+--- raw/stripe-connect-multiple-payment-method-configurations-2026-11-07.md
++++ raw/stripe-connect-multiple-payment-method-configurations-2026-12-29.md
+@@ -29,7 +29,6 @@
+ - **On by default** the payment method is on by default. Connected accounts can turn it on and off.
+ - **Off by default** the payment method is off by default. Connected accounts can turn it on and off.
+ - **Blocked** turns the payment method off for all connected accounts. Connected accounts can’t turn it on, but the platform can override this for individual connected accounts.
+-![Configure settings for each payment method](https://b.stripecdn.com/docs-statics-srv/assets/settings-api-wallets.956b27fd0756e064d433aaa5999130fe.png)
+ 
+ ## Allow your connected accounts to customize their payment methods
+ 
+@@ -40,56 +39,49 @@
+ Use the Payment Method Configurations API with the connected account ID and child configuration ID to read the current state of a payment method for a specific connected account on that configuration.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_method_configurations/{{PAYMENTMETHODCONFIGURATION_ID}} \
++curl https://api.stripe.com/v1/payment_method_configurations/{{PAYMENT_METHOD_CONFIGURATION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ```json
+ {
+-  "object": "list",
+-  "data": [
+-    {
+-      "id": ""{{PAYMENT_METHOD_CONFIGURATION_ID}}"",
+-      "object": "payment_method_configuration",
+-      "name": "My Custom Configuration",
+-      "active": true,
+-      "is_default": true,
+-      "livemode": false,
+-      "parent": ""{{PAYMENT_METHOD_CONFIGURATION_ID}}"",
+-      "acss_debit": {
+-        "available": false,
+-        "display_preference": {
+-          "overridable": true,
+-          "preference": "off",
+-          "value": "off"
+-        }
+-      },
+-      "affirm": {
+-        "available": false,
+-        "display_preference": {
+-          "overridable": true,
+-          "preference": "off",
+-          "value": "off"
+-        }
+-      },
+-      "afterpay_clearpay": {
+-        "available": false,
+-        "display_preference": {
+-          "overridable": true,
+-          "preference": "off",
+-          "value": "off"
+-        }
+-      },
+-      ... additional payment methods
++  "id": ""{{PAYMENT_METHOD_CONFIGURATION_ID}}"",
++  "object": "payment_method_configuration",
++  "name": "My Custom Configuration",
++  "active": true,
++  "is_default": true,
++  "livemode": false,
++  "parent": ""{{PAYMENT_METHOD_CONFIGURATION_ID}}"",
++  "acss_debit": {
++    "available": false,
++    "display_preference": {
++      "overridable": true,
++      "preference": "off",
++      "value": "off"
+     }
+-  ],
+-  "has_more": false,
+-  "url": "/v1/payment_method_configurations"
++  },
++  "affirm": {
++    "available": false,
++    "display_preference": {
++      "overridable": true,
++      "preference": "off",
++      "value": "off"
++    }
++  },
++  "afterpay_clearpay": {
++    "available": false,
++    "display_preference": {
++      "overridable": true,
++      "preference": "off",
++      "value": "off"
++    }
++  },
++  ... additional payment methods
+ }
+ ```
+ 
+-If successful, the return list displays each payment method and includes two parameters outlining availability and display preference.
++If successful, the returned configuration lists each payment method and includes two parameters outlining availability and display preference.
+ 
+ - `available` is the combination of [capability](https://docs.stripe.com/api/capabilities/object.md) value (`active`, `inactive`, `pending`, or `unrequested`) and `display_preference` value.
+ 
+@@ -108,8 +100,9 @@
+ When a connected account owner takes action to turn on or off a payment method, you can update the `display_preference.preference` property. This stores the connected account owner’s preference for that payment method, and we use it to determine whether customers see the payment method.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/payment_method_configurations/{{PAYMENTMETHODCONFIGURATION_ID}} \
++curl https://api.stripe.com/v1/payment_method_configurations/{{PAYMENT_METHOD_CONFIGURATION_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "affirm[display_preference][preference]=on"
+ ```
+ 
+@@ -165,7 +158,7 @@
+   -d "line_items[0][quantity]=1" \
+   --data-urlencode "success_url=https://example.com/success" \
+   -d currency=usd \
+-  -d "payment_method_configuration={{PAYMENTMETHODCONFIGURATION_ID}}"
++  -d "payment_method_configuration={{PAYMENT_METHOD_CONFIGURATION_ID}}"
+ ```
+ 
+ #### Payment Element
+@@ -173,11 +166,11 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=1099 \
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "payment_method_configuration={{PAYMENTMETHODCONFIGURATION_ID}}"
++  -d "payment_method_configuration={{PAYMENT_METHOD_CONFIGURATION_ID}}"
+ ```
+ 
+ If you’re using the Payment Element with the [deferred intent creation integration path](https://docs.stripe.com/payments/accept-a-payment-deferred.md), you can pass the parent ID in to your elements session options.

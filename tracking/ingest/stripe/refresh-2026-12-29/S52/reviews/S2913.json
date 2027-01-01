@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2913",
+    "stage": "source",
+    "raw_sha256": "cbbb80464093c04dd7960dabb63519982ddb3b7c4e0ce0913fa14d26e103a14c",
+    "result_sha256": "4f663443804ad6abd079c97c25168cd7d49c7bb73fb06cc1afe11e1a847a9a06",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2913",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-data-api-reports.md",
+    "canonical_url": "https://docs.stripe.com/data/api/reports",
+    "raw_path": "raw/stripe-data-api-reports-2026-12-29.md",
+    "raw_sha256": "cbbb80464093c04dd7960dabb63519982ddb3b7c4e0ce0913fa14d26e103a14c",
+    "concept": "stripe-financial-reporting",
+    "source_baseline": "1b34fb18979e036ed84dfc1078e13f97e5b778fb7cfa6656c0bacb5738b8d7fa",
+    "concept_baseline": "7da427a4aee6e08b081e63c33f57fe891d56f98dd15bccc96ed3c5c463aa4ec5"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2913",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Stripe Data API Reports v2\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/api/reports\"\nraw_files:\n  - \"stripe-data-api-reports-2026-12-29.md\"\n  - \"stripe-data-api-reports-2026-11-07.md\"\ntags: [stripe, data-api, report-runs, financial-reporting]\n---\n\n## December 29, 2026 · Run a report from the Reports v2 API\n\nStripe’s Reports v2 guide shows how to run a predefined financial report or SQL template and retrieve a file or inline rows. The December 29, 2026 capture documents shared result data limits that can block report creation until a specified reset time.\n\n- Grant `data_reports_read` on a restricted key. Inspect the template, then submit its ID or name and accepted parameters to `POST /v2/data/report_runs`. The examples use `2026-10-28.preview`. Use a query run for your own SQL.\n- Check the returned `status` before waiting. A matching cached run can already have succeeded. Otherwise, verify webhook signatures and retrieve the run after a success or failure event, or poll until `succeeded`, `failed` or `canceled`. Download URLs last five minutes and runs and results expire 90 days after completion.\n- Result data is limited to 50 GB per day and 100 GB per week across report and query runs. For `429` with `report_run_egress_limit_exceeded`, wait until the reset time in the error message. Use exponential backoff for creation-rate, concurrency or global throttling. The separate 5 GB file cap can cause `file_size_above_limit`. Request ZIP compression at creation for large results.\n\nNovember 7, 2026 documented creation, concurrency and global throttling with exponential backoff, without listing a shared result data quota (lines 289–300). December 29, 2026 adds daily and weekly result data limits shared with query runs and distinguishes the reset-dependent `429` from ordinary throttling (lines 291–303). The preview version, creation and concurrency limits, file cap and retention periods are unchanged (November 7, lines 35–38 and 294–300, December 29, lines 37–40 and 296–303).\n\nEvidence — [[raw/stripe-data-api-reports-2026-12-29|Run a report from the Reports v2 API, December 29]] · Limits, lines 296–303, especially Result data at line 299 and retry guidance at line 303. Create and retrieve runs at lines 100–177, cache matching at lines 179–196 and Organization API key scope at lines 221–289.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Data API Reports v2\n\nThe November 7, 2026 [[stripe|Stripe]] guide shows Reports v2 preview requests with `Stripe-Version: 2026-10-28.preview`. Use a restricted key with `data_reports_read` to list and retrieve report templates and create and retrieve runs. A report is a Stripe-defined report or SQL query template. The caller supplies a report ID or name and parameters. For caller-supplied SQL, follow the separate Query Runs guide. [Report and permission scope](../../raw/stripe-data-api-reports-2026-11-07.md#L5-L15) · [Preview header](../../raw/stripe-data-api-reports-2026-11-07.md#L35-L38)\n\n### Inspect a template and run it\n\n- List via `GET /v2/data/reports`. An exact `name` filter is case-sensitive. The list defaults to 10 rows and accepts 1–1,000. List responses require explicit inclusion of `parameters` or `default_sql` to populate those fields. Retrieve returns parameter definitions by default. On Retrieve, request `default_sql` explicitly for representative SQL, which can be explanatory text when the SQL cannot be exposed. To inspect the exact executed SQL when exposable, retrieve the **ReportRun** with `include[0]=sql`. [List and retrieve templates](../../raw/stripe-data-api-reports-2026-11-07.md#L17-L72) · [Retrieve run SQL](../../raw/stripe-data-api-reports-2026-11-07.md#L163-L172)\n- Create via `POST /v2/data/report_runs`. A new run starts `running` with no file. A cache match can return the same ID and creation timestamp, with status still `running` or already `succeeded`. Matching requires the same report, parameters, generated SQL, account or organization and authorized account set, mode, output format, compression and `refreshed_at`. The matching run must still be running or have succeeded less than seven days ago. Reuse emits no new `v2.data.report_run.created` event. Inspect the returned status and use available results immediately when it has already succeeded. [Create and status](../../raw/stripe-data-api-reports-2026-11-07.md#L98-L118) · [Cache match and events](../../raw/stripe-data-api-reports-2026-11-07.md#L177-L194)\n\n### Retrieve results and verify events\n\nListen for `v2.data.report_run.succeeded` and `v2.data.report_run.failed`, verifying signatures before processing, then retrieve the ReportRun. A poller tracks `succeeded`, `failed` or `canceled` and allows for additional status values. On failure read `status_details`. On success use `result.file.download_url.url`. The URL expires after five minutes and retrieving again produces a fresh URL. The run and results expire 90 days after completion and subsequent retrieval returns 404. The 5 GB file cap can cause `file_size_above_limit`. Request ZIP compression at create for large outputs. Inline pages use `include[0]=result.inline`, default 100 rows and maximum 1,000. Follow `next_page_url` with the same limit throughout the page sequence, or restart without a token to change the limit. [Events, result retrieval and retention](../../raw/stripe-data-api-reports-2026-11-07.md#L120-L175) · [Compression](../../raw/stripe-data-api-reports-2026-11-07.md#L196-L217) · [File size limit](../../raw/stripe-data-api-reports-2026-11-07.md#L289-L298)\n\n### Scope a run and handle throttling\n\n- With an Organization API key, set `Stripe-Context` to the direct account for a one-account report. When requesting a report for a connected account with a template that accepts `connected_account`, pass that account in the parameter and set `Stripe-Context` to the platform that owns it. Multi-account requests omit context. Every report supports concatenation and some support aggregation. Supply `organization_report_granularity` to select a mode when both are available, and omit it for a concatenation-only report. [Direct, connected and multi-account scope](../../raw/stripe-data-api-reports-2026-11-07.md#L219-L287)\n- Per account or organization, the guide allows five creates per second and 50 running in live mode, or one per second and 10 running in sandbox. A global cap can also cause HTTP 429 within those limits. The guide recommends exponential backoff. [Rate and concurrency limits](../../raw/stripe-data-api-reports-2026-11-07.md#L289-L300)\n\n## Related Pages\n\n- [[source-stripe-data-api#November 2026 Stripe Data API overview|Queries and Reports API overview]]\n- [[source-stripe-data-api-query-runs#November 2026 ad-hoc Data API Query Runs|Ad-hoc SQL Query Runs]]\n- [[source-stripe-api-reporting-report-run#Routes and events|Reporting API v1 routes and events]]\n- [[stripe-financial-reporting#Report Runs|Financial reporting Report Runs]]\n- [[stripe-financial-reporting#Result files and events|Financial reporting result files and events]]\n\n## Raw Sources\n\n- [[raw/stripe-data-api-reports-2026-12-29|December 29, 2026 · Run a report from the Reports v2 API]]\n\n- [[raw/stripe-data-api-reports-2026-11-07|November 7, 2026 Stripe Data API Reports v2]]\n",
+    "quotes": [
+      {
+        "text": "Check `status` in the create response before you poll or wait for a webhook.",
+        "location": "L102"
+      },
+      {
+        "text": "You can receive up to 50 GB of results per day and 100 GB per week, shared with query runs.",
+        "location": "L299"
+      },
+      {
+        "text": "Requests that exceed the result data limits also return a `429`, but retries fail until the reset time in the error message.",
+        "location": "L303"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2913-route",
+          "target_path": "wiki/concepts/stripe-financial-reporting.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-data-api-reports#December 29, 2026 · Run a report from the Reports v2 API|Run a report from the Reports v2 API]] — Stripe Reports v2 preview guide for running financial report templates, retrieving results and handling shared result data limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-data-api-reports-2026-12-29.md",
+    "raw_sha256": "cbbb80464093c04dd7960dabb63519982ddb3b7c4e0ce0913fa14d26e103a14c",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2913",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. December 29 adds shared result limits of 50 GB daily and 100 GB weekly and distinguishes reset-dependent retries from ordinary throttling. The comparison accurately preserves the unchanged preview examples, operational limits and retention periods without inferring when enforcement began. The three quotes match their cited lines. The reciprocal route identifies the correct guide and dated heading. Local checks reported no findings, and independent review found no material errors or omissions.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2913-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:02:44+00:00",
+    "job": "S2913",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "47c940bad93c3f4a8b9f3dc682e26633e9c7bc3f6c49463f5f914c0f55820b88",
+    "deadline": 165,
+    "bytes": 68246,
+    "thread_sha256": "9efe00fdca9049563963052183f7defcf732106e32b183330910a6332f5335dc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25461,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 196,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-29T13:03:09+00:00",
+    "elapsed": 25.43224958400242,
+    "answer": "a7b1bfb5e4a6f30b2b25ea266f55da28d611815b0619b5b8147b8128858a0d6f"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:02:44+00:00",
+    "job": "S2913",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "47c940bad93c3f4a8b9f3dc682e26633e9c7bc3f6c49463f5f914c0f55820b88",
+    "deadline": 165,
+    "bytes": 68246,
+    "thread_sha256": "9efe00fdca9049563963052183f7defcf732106e32b183330910a6332f5335dc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25461,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 196,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-29T13:03:09+00:00",
+    "elapsed": 25.43224958400242,
+    "answer": "a7b1bfb5e4a6f30b2b25ea266f55da28d611815b0619b5b8147b8128858a0d6f"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 102,
+        "text": "Check `status` in the create response before you poll or wait for a webhook."
+      },
+      {
+        "line": 299,
+        "text": "You can receive up to 50 GB of results per day and 100 GB per week, shared with query runs."
+      },
+      {
+        "line": 303,
+        "text": "Requests that exceed the result data limits also return a `429`, but retries fail until the reset time in the error message."
+      }
+    ],
+    "summary": "Stripe’s Reports v2 guide shows how to run a predefined financial report or SQL template and retrieve a file or inline rows. The December 29, 2026 capture documents shared result data limits that can block report creation until a specified reset time.",
+    "details": "- Grant `data_reports_read` on a restricted key. Inspect the template, then submit its ID or name and accepted parameters to `POST /v2/data/report_runs`. The examples use `2026-10-28.preview`. Use a query run for your own SQL.\n- Check the returned `status` before waiting. A matching cached run can already have succeeded. Otherwise, verify webhook signatures and retrieve the run after a success or failure event, or poll until `succeeded`, `failed` or `canceled`. Download URLs last five minutes and runs and results expire 90 days after completion.\n- Result data is limited to 50 GB per day and 100 GB per week across report and query runs. For `429` with `report_run_egress_limit_exceeded`, wait until the reset time in the error message. Use exponential backoff for creation-rate, concurrency or global throttling. The separate 5 GB file cap can cause `file_size_above_limit`. Request ZIP compression at creation for large results.",
+    "change": "November 7, 2026 documented creation, concurrency and global throttling with exponential backoff, without listing a shared result data quota (lines 289–300). December 29, 2026 adds daily and weekly result data limits shared with query runs and distinguishes the reset-dependent `429` from ordinary throttling (lines 291–303). The preview version, creation and concurrency limits, file cap and retention periods are unchanged (November 7, lines 35–38 and 294–300, December 29, lines 37–40 and 296–303).",
+    "locator": "Limits, lines 296–303, especially Result data at line 299 and retry guidance at line 303. Create and retrieve runs at lines 100–177, cache matching at lines 179–196 and Organization API key scope at lines 221–289.",
+    "caption": "Stripe Reports v2 preview guide for running financial report templates, retrieving results and handling shared result data limits.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide uses `2026-10-28.preview` examples. Grant `data_reports_read` on a restricted key, inspect the available template and create a `ReportRun` by ID or name with accepted parameters. Use a query run for your own SQL (lines 9–17, 37–40, 62–68 and 100–120). With an Organization API key, set `Stripe-Context` to the direct account or, for a supported `connected_account` parameter, its owning platform. For multi-account reports, omit context and select granularity when both concatenation and aggregation are supported (lines 221–289). Check for cached success before waiting. Retrieve the run after a verified success or failure webhook, or poll for `succeeded`, `failed` or `canceled`. Read `status_details` on failure. On success, download the file or request inline rows. Download URLs last five minutes and runs and results expire after 90 days (lines 102, 124–128 and 165–196). Per account or organization, live mode allows five creates per second and 50 running jobs, versus one per second and 10 running jobs in a sandbox. Global throttling can also return `429`. Use exponential backoff for throttling, but wait for the stated reset time if `report_run_egress_limit_exceeded` occurs. Report and query runs share 50 GB per day and 100 GB per week. Each result file is capped at 5 GB (lines 296–303).",
+      "On November 7, 2026, Stripe’s Reports v2 guide advised exponential backoff for `429` responses from creation-rate, concurrency or global throttling and listed no shared result data quota (lines 289–300). On December 29, 2026, it additionally documents 50 GB per day and 100 GB per week shared with query runs. Reaching either limit makes `ReportRun` creation return `429` with `report_run_egress_limit_exceeded` until the reset time in the error message. Earlier retries fail (lines 299–303). Both captures show `2026-10-28.preview`, five creates per second and 50 running jobs in live mode versus one per second and 10 running jobs in a sandbox per account or organization, a 5 GB file cap, 90-day retention after completion and five-minute download URLs (November 7, lines 35–38 and 294–300, December 29, lines 37–40 and 296–303). The captures establish a documentation change without dating enforcement."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:02:09+00:00",
+    "job": "S2913",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b1540d631bae56f4a5f1a342bacd873b0bbef375023da7a2282c2bcc7ddfe16c",
+    "deadline": 165,
+    "bytes": 60405,
+    "thread_sha256": "914796e0c137a3fb5b1689abd8795e4b22f7018ea431fc8826cae1e27514c297",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23417,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1108,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:44+00:00",
+    "elapsed": 35.020393792074174,
+    "answer": "c1f016701410d163710c7085616843ae1d480cef24b8e031a5877ec628aa4834"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:02:09+00:00",
+    "job": "S2913",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b1540d631bae56f4a5f1a342bacd873b0bbef375023da7a2282c2bcc7ddfe16c",
+    "deadline": 165,
+    "bytes": 60405,
+    "thread_sha256": "914796e0c137a3fb5b1689abd8795e4b22f7018ea431fc8826cae1e27514c297",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23417,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1108,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:44+00:00",
+    "elapsed": 35.020393792074174,
+    "answer": "c1f016701410d163710c7085616843ae1d480cef24b8e031a5877ec628aa4834"
+  },
+  "source/approved.json": {
+    "job": "S2913",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2913",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Stripe Data API Reports v2\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/data/api/reports\"\nraw_files:\n  - \"stripe-data-api-reports-2026-12-29.md\"\n  - \"stripe-data-api-reports-2026-11-07.md\"\ntags: [stripe, data-api, report-runs, financial-reporting]\n---\n\n## December 29, 2026 · Run a report from the Reports v2 API\n\nStripe’s Reports v2 guide shows how to run a predefined financial report or SQL template and retrieve a file or inline rows. The December 29, 2026 capture documents shared result data limits that can block report creation until a specified reset time.\n\n- Grant `data_reports_read` on a restricted key. Inspect the template, then submit its ID or name and accepted parameters to `POST /v2/data/report_runs`. The examples use `2026-10-28.preview`. Use a query run for your own SQL.\n- Check the returned `status` before waiting. A matching cached run can already have succeeded. Otherwise, verify webhook signatures and retrieve the run after a success or failure event, or poll until `succeeded`, `failed` or `canceled`. Download URLs last five minutes and runs and results expire 90 days after completion.\n- Result data is limited to 50 GB per day and 100 GB per week across report and query runs. For `429` with `report_run_egress_limit_exceeded`, wait until the reset time in the error message. Use exponential backoff for creation-rate, concurrency or global throttling. The separate 5 GB file cap can cause `file_size_above_limit`. Request ZIP compression at creation for large results.\n\nNovember 7, 2026 documented creation, concurrency and global throttling with exponential backoff, without listing a shared result data quota (lines 289–300). December 29, 2026 adds daily and weekly result data limits shared with query runs and distinguishes the reset-dependent `429` from ordinary throttling (lines 291–303). The preview version, creation and concurrency limits, file cap and retention periods are unchanged (November 7, lines 35–38 and 294–300, December 29, lines 37–40 and 296–303).\n\nEvidence — [[raw/stripe-data-api-reports-2026-12-29|Run a report from the Reports v2 API, December 29]] · Limits, lines 296–303, especially Result data at line 299 and retry guidance at line 303. Create and retrieve runs at lines 100–177, cache matching at lines 179–196 and Organization API key scope at lines 221–289.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Data API Reports v2\n\nThe November 7, 2026 [[stripe|Stripe]] guide shows Reports v2 preview requests with `Stripe-Version: 2026-10-28.preview`. Use a restricted key with `data_reports_read` to list and retrieve report templates and create and retrieve runs. A report is a Stripe-defined report or SQL query template. The caller supplies a report ID or name and parameters. For caller-supplied SQL, follow the separate Query Runs guide. [Report and permission scope](../../raw/stripe-data-api-reports-2026-11-07.md#L5-L15) · [Preview header](../../raw/stripe-data-api-reports-2026-11-07.md#L35-L38)\n\n### Inspect a template and run it\n\n- List via `GET /v2/data/reports`. An exact `name` filter is case-sensitive. The list defaults to 10 rows and accepts 1–1,000. List responses require explicit inclusion of `parameters` or `default_sql` to populate those fields. Retrieve returns parameter definitions by default. On Retrieve, request `default_sql` explicitly for representative SQL, which can be explanatory text when the SQL cannot be exposed. To inspect the exact executed SQL when exposable, retrieve the **ReportRun** with `include[0]=sql`. [List and retrieve templates](../../raw/stripe-data-api-reports-2026-11-07.md#L17-L72) · [Retrieve run SQL](../../raw/stripe-data-api-reports-2026-11-07.md#L163-L172)\n- Create via `POST /v2/data/report_runs`. A new run starts `running` with no file. A cache match can return the same ID and creation timestamp, with status still `running` or already `succeeded`. Matching requires the same report, parameters, generated SQL, account or organization and authorized account set, mode, output format, compression and `refreshed_at`. The matching run must still be running or have succeeded less than seven days ago. Reuse emits no new `v2.data.report_run.created` event. Inspect the returned status and use available results immediately when it has already succeeded. [Create and status](../../raw/stripe-data-api-reports-2026-11-07.md#L98-L118) · [Cache match and events](../../raw/stripe-data-api-reports-2026-11-07.md#L177-L194)\n\n### Retrieve results and verify events\n\nListen for `v2.data.report_run.succeeded` and `v2.data.report_run.failed`, verifying signatures before processing, then retrieve the ReportRun. A poller tracks `succeeded`, `failed` or `canceled` and allows for additional status values. On failure read `status_details`. On success use `result.file.download_url.url`. The URL expires after five minutes and retrieving again produces a fresh URL. The run and results expire 90 days after completion and subsequent retrieval returns 404. The 5 GB file cap can cause `file_size_above_limit`. Request ZIP compression at create for large outputs. Inline pages use `include[0]=result.inline`, default 100 rows and maximum 1,000. Follow `next_page_url` with the same limit throughout the page sequence, or restart without a token to change the limit. [Events, result retrieval and retention](../../raw/stripe-data-api-reports-2026-11-07.md#L120-L175) · [Compression](../../raw/stripe-data-api-reports-2026-11-07.md#L196-L217) · [File size limit](../../raw/stripe-data-api-reports-2026-11-07.md#L289-L298)\n\n### Scope a run and handle throttling\n\n- With an Organization API key, set `Stripe-Context` to the direct account for a one-account report. When requesting a report for a connected account with a template that accepts `connected_account`, pass that account in the parameter and set `Stripe-Context` to the platform that owns it. Multi-account requests omit context. Every report supports concatenation and some support aggregation. Supply `organization_report_granularity` to select a mode when both are available, and omit it for a concatenation-only report. [Direct, connected and multi-account scope](../../raw/stripe-data-api-reports-2026-11-07.md#L219-L287)\n- Per account or organization, the guide allows five creates per second and 50 running in live mode, or one per second and 10 running in sandbox. A global cap can also cause HTTP 429 within those limits. The guide recommends exponential backoff. [Rate and concurrency limits](../../raw/stripe-data-api-reports-2026-11-07.md#L289-L300)\n\n## Related Pages\n\n- [[source-stripe-data-api#November 2026 Stripe Data API overview|Queries and Reports API overview]]\n- [[source-stripe-data-api-query-runs#November 2026 ad-hoc Data API Query Runs|Ad-hoc SQL Query Runs]]\n- [[source-stripe-api-reporting-report-run#Routes and events|Reporting API v1 routes and events]]\n- [[stripe-financial-reporting#Report Runs|Financial reporting Report Runs]]\n- [[stripe-financial-reporting#Result files and events|Financial reporting result files and events]]\n\n## Raw Sources\n\n- [[raw/stripe-data-api-reports-2026-12-29|December 29, 2026 · Run a report from the Reports v2 API]]\n\n- [[raw/stripe-data-api-reports-2026-11-07|November 7, 2026 Stripe Data API Reports v2]]\n",
+      "quotes": [
+        {
+          "text": "Check `status` in the create response before you poll or wait for a webhook.",
+          "location": "L102"
+        },
+        {
+          "text": "You can receive up to 50 GB of results per day and 100 GB per week, shared with query runs.",
+          "location": "L299"
+        },
+        {
+          "text": "Requests that exceed the result data limits also return a `429`, but retries fail until the reset time in the error message.",
+          "location": "L303"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2913-route",
+            "target_path": "wiki/concepts/stripe-financial-reporting.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-data-api-reports#December 29, 2026 · Run a report from the Reports v2 API|Run a report from the Reports v2 API]] — Stripe Reports v2 preview guide for running financial report templates, retrieving results and handling shared result data limits.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-data-api-reports-2026-12-29.md",
+      "raw_sha256": "cbbb80464093c04dd7960dabb63519982ddb3b7c4e0ce0913fa14d26e103a14c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 102,
+          "text": "Check `status` in the create response before you poll or wait for a webhook."
+        },
+        {
+          "line": 299,
+          "text": "You can receive up to 50 GB of results per day and 100 GB per week, shared with query runs."
+        },
+        {
+          "line": 303,
+          "text": "Requests that exceed the result data limits also return a `429`, but retries fail until the reset time in the error message."
+        }
+      ],
+      "summary": "Stripe’s Reports v2 guide shows how to run a predefined financial report or SQL template and retrieve a file or inline rows. The December 29, 2026 capture documents shared result data limits that can block report creation until a specified reset time.",
+      "details": "- Grant `data_reports_read` on a restricted key. Inspect the template, then submit its ID or name and accepted parameters to `POST /v2/data/report_runs`. The examples use `2026-10-28.preview`. Use a query run for your own SQL.\n- Check the returned `status` before waiting. A matching cached run can already have succeeded. Otherwise, verify webhook signatures and retrieve the run after a success or failure event, or poll until `succeeded`, `failed` or `canceled`. Download URLs last five minutes and runs and results expire 90 days after completion.\n- Result data is limited to 50 GB per day and 100 GB per week across report and query runs. For `429` with `report_run_egress_limit_exceeded`, wait until the reset time in the error message. Use exponential backoff for creation-rate, concurrency or global throttling. The separate 5 GB file cap can cause `file_size_above_limit`. Request ZIP compression at creation for large results.",
+      "change": "November 7, 2026 documented creation, concurrency and global throttling with exponential backoff, without listing a shared result data quota (lines 289–300). December 29, 2026 adds daily and weekly result data limits shared with query runs and distinguishes the reset-dependent `429` from ordinary throttling (lines 291–303). The preview version, creation and concurrency limits, file cap and retention periods are unchanged (November 7, lines 35–38 and 294–300, December 29, lines 37–40 and 296–303).",
+      "locator": "Limits, lines 296–303, especially Result data at line 299 and retry guidance at line 303. Create and retrieve runs at lines 100–177, cache matching at lines 179–196 and Organization API key scope at lines 221–289.",
+      "caption": "Stripe Reports v2 preview guide for running financial report templates, retrieving results and handling shared result data limits.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide uses `2026-10-28.preview` examples. Grant `data_reports_read` on a restricted key, inspect the available template and create a `ReportRun` by ID or name with accepted parameters. Use a query run for your own SQL (lines 9–17, 37–40, 62–68 and 100–120). With an Organization API key, set `Stripe-Context` to the direct account or, for a supported `connected_account` parameter, its owning platform. For multi-account reports, omit context and select granularity when both concatenation and aggregation are supported (lines 221–289). Check for cached success before waiting. Retrieve the run after a verified success or failure webhook, or poll for `succeeded`, `failed` or `canceled`. Read `status_details` on failure. On success, download the file or request inline rows. Download URLs last five minutes and runs and results expire after 90 days (lines 102, 124–128 and 165–196). Per account or organization, live mode allows five creates per second and 50 running jobs, versus one per second and 10 running jobs in a sandbox. Global throttling can also return `429`. Use exponential backoff for throttling, but wait for the stated reset time if `report_run_egress_limit_exceeded` occurs. Report and query runs share 50 GB per day and 100 GB per week. Each result file is capped at 5 GB (lines 296–303).",
+        "On November 7, 2026, Stripe’s Reports v2 guide advised exponential backoff for `429` responses from creation-rate, concurrency or global throttling and listed no shared result data quota (lines 289–300). On December 29, 2026, it additionally documents 50 GB per day and 100 GB per week shared with query runs. Reaching either limit makes `ReportRun` creation return `429` with `report_run_egress_limit_exceeded` until the reset time in the error message. Earlier retries fail (lines 299–303). Both captures show `2026-10-28.preview`, five creates per second and 50 running jobs in live mode versus one per second and 10 running jobs in a sandbox per account or organization, a 5 GB file cap, 90-day retention after completion and five-minute download URLs (November 7, lines 35–38 and 294–300, December 29, lines 37–40 and 296–303). The captures establish a documentation change without dating enforcement."
+      ]
+    },
+    "review": {
+      "job_id": "S2913",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. December 29 adds shared result limits of 50 GB daily and 100 GB weekly and distinguishes reset-dependent retries from ordinary throttling. The comparison accurately preserves the unchanged preview examples, operational limits and retention periods without inferring when enforcement began. The three quotes match their cited lines. The reciprocal route identifies the correct guide and dated heading. Local checks reported no findings, and independent review found no material errors or omissions.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2913-route"
+      ]
+    },
+    "review_sha256": "a7b1bfb5e4a6f30b2b25ea266f55da28d611815b0619b5b8147b8128858a0d6f",
+    "worker_sha256": "c1f016701410d163710c7085616843ae1d480cef24b8e031a5877ec628aa4834",
+    "baseline": "1b34fb18979e036ed84dfc1078e13f97e5b778fb7cfa6656c0bacb5738b8d7fa"
+  }
+}

@@ -2,14 +2,32 @@
 title: "Managed Payments Changelog"
 type: source
 date_ingested: 2026-04-23
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 canonical_url: "https://docs.stripe.com/payments/managed-payments/changelog"
 original_format: webpage
 raw_files:
+  - "stripe-payments-managed-payments-changelog-2026-12-29.md"
+  - "stripe-changelog-clover-2026-02-25-managed-payments-2026-11-07.md"
+  - "stripe-changelog-dahlia-2026-04-22-managed-payments-2026-11-07.md"
   - "stripe-payments-managed-payments-changelog-2026-11-07.md"
   - "stripe-managed-payments-changelog-2026.md"
 tags: [stripe, managed-payments, merchant-of-record, changelog, timeline]
 ---
+
+## December 29, 2026 · Managed Payments changelog
+
+Use `managed_payments_enabled` in Stripe Sigma’s `payment_intents`, `setup_intents`, `checkout_sessions`, and `subscriptions` tables to identify Managed Payments transactions and subscriptions. The December capture corrects the documented Checkout table name to `checkout_sessions`.
+
+- When creating a Managed Payments Checkout Session, use `payment_intent_data.setup_future_usage` for general future usage or `payment_method_options.{payment_method}.setup_future_usage` for individual payment methods.
+- Pay Invoice finalizes and attempts payment on a Managed Payments invoice using its associated payment method. You can’t override it or supply other payment-related parameters. The attempt does not establish payment success.
+
+The 2026-11-07 capture names `checkout_session` in Sigma (lines 61–63). The 2026-12-29 capture names `checkout_sessions` in Stripe Sigma, retaining the same field and three other tables (lines 61–63). December clarifies the two future-usage options without changing the documented parameters (both captures, line 19). Managed Payments invoice payment restrictions are unchanged (both captures, line 13).
+
+Evidence — [[raw/stripe-payments-managed-payments-changelog-2026-12-29|Managed Payments changelog, December 29]] · October 5, 2026, lines 9–13 · September 3, 2026, lines 15–19 · April 22, 2026, Managed Payments data in Stripe Sigma, lines 61–63
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -17,9 +35,13 @@ The April 23 and November 7, 2026 captures track Managed Payments rollout dates.
 
 ## Timeline
 
+- [[raw/stripe-changelog-dahlia-2026-03-25-adds-support-for-managed-payments-on-payment-links-2026-11-07]] — 2026-03-25.preview reference. Dated preview Managed Payments activation on Payment Links.
+
 ### October 5, 2026 — Pay an invoice
 
 Use `POST /v1/invoices/{id}/pay` to finalize and attempt payment on a Managed Payments invoice. The endpoint uses the payment method already associated with the invoice. Managed Payments excludes payment-method overrides and other payment-related request parameters shown in the generic Invoice Pay reference, including `source` and `paid_out_of_band`. An attempt can precede a paid invoice and does not establish payment success, funds availability, or settlement. Paying an existing invoice is separate from generating a one-off invoice, which remains unsupported outside the Managed Payments subscription’s billing period.
+
+- [[source-stripe-api-invoices-pay]] — Generic Invoice Pay API reference. Managed Payments restrictions have their own scope.
 
 ### September 3, 2026 — Checkout future usage
 
@@ -45,6 +67,20 @@ The [[source-stripe-managed-payments-eligibility|eligibility guide]] separately 
 - Trial subscription confirmation email added
 - Additional digital product tax codes became eligible.
 - The November capture adds a Sigma reporting note here. The `payment_intents`, `setup_intents`, `checkout_session`, and `subscriptions` Sigma tables include `managed_payments_enabled` to identify Managed Payments transactions and subscriptions. The April capture lacks this entry.
+
+#### April 2026 Dahlia Managed Payments API surface
+
+The April 22, 2026 Dahlia API changelog documents enabling Managed Payments for digital products with `managed_payments.enabled=true` on Checkout Session Create and Payment Link Create. Stripe acts as merchant of record and handles indirect tax compliance in more than 80 countries, fraud prevention, disputes, and transaction-level customer support. That country count describes indirect tax coverage. The rollout summary above separately describes availability.
+
+The REST row lists `managed_payments` as readback on Checkout Session, Payment Link, PaymentIntent, SetupIntent, and Subscription. With Managed Payments enabled, Stripe manages certain Connect, tax, and shipping parameters that callers cannot supply manually. The release leaves their complete list, errors, and seller eligibility unspecified. See [[source-stripe-managed-payments-update-checkout#Steps to Migrate|Checkout migration]] and [[source-stripe-payment-links#Checkout customization and tax products|Payment Links tax products]] for separate integration details.
+
+The direct REST upgrade uses `Stripe-Version: 2026-04-22.dahlia`. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+
+### February 25, 2026 — Managed Payments API preview
+
+The February 25, 2026 preview says to accept the Managed Payments Terms of Service and set `managed_payments` when creating a Checkout Session. For digital product sales, Stripe describes its merchant-of-record responsibilities as indirect tax compliance, fraud prevention, customer transaction support and order management. See the separately dated setup guide’s [[source-stripe-managed-payments-setup#Prerequisites|prerequisites]] and [[source-stripe-managed-payments-setup#Create a hosted Checkout Session|hosted Checkout Session instructions]] (changelog raw lines 9–13).
+
+The REST table lists the Checkout Session Create input and `managed_payments` on the Checkout Session, PaymentIntent, SetupIntent and Subscription objects. Only Checkout Session Create is identified as an opt-in request. The direct REST upgrade specifies `Stripe-Version: 2026-02-25.preview`. The preview entry leaves omission defaults and rollout scope open. See the April general availability milestone above for its separate timeline (changelog raw lines 17–21 and 67–74).
 
 ### February 9, 2026
 
@@ -109,6 +145,10 @@ The [[source-stripe-managed-payments-eligibility|eligibility guide]] separately 
 
 ## Raw Sources
 
+- [[raw/stripe-payments-managed-payments-changelog-2026-12-29|December 29, 2026 · Managed Payments changelog]]
+
+- [[raw/stripe-changelog-clover-2026-02-25-managed-payments-2026-11-07|February 25, 2026 Managed Payments API preview changelog]]
+- [[raw/stripe-changelog-dahlia-2026-04-22-managed-payments-2026-11-07|April 2026 Dahlia Managed Payments API changelog]]
 - [[raw/stripe-payments-managed-payments-changelog-2026-11-07|2026-11-07 Managed Payments changelog]] — full capture, 166 lines
 - [[raw/stripe-managed-payments-changelog-2026|2026-04-23 Managed Payments changelog]] — verbatim changelog, 138 lines and one image
 

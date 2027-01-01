@@ -1,0 +1,345 @@
+--- raw/stripe-provisioning-2026-11-07.md
++++ raw/stripe-provisioning-2026-12-29.md
+@@ -4,9 +4,7 @@
+ 
+ > The Provisioning API is allowlisted during private preview. Contact your Stripe representative or email [provisioning-preview@stripe.com](mailto:provisioning-preview@stripe.com) for access.
+ > 
+-> During private preview, send the preview API version **2026-09-30.preview** in the `Stripe-Version` header. The API contract can change during the preview. Confirm the enabled request and response contract for your cohort before deployment, tolerate new response fields, and use returned enum values instead of assuming wire spellings.
+-> 
+-> If you have access to the private preview, see the [Provisioning API reference](https://docs.stripe.com/api/v2/provisioning/eligibilities.md?api-version=2026-09-30.preview).
++> During private preview, send the preview API version `2026-12-16.preview` in the `Stripe-Version` header. The API contract can change during the preview. Confirm the enabled request and response contract for your cohort before deployment, tolerate new response fields, and use returned enum values instead of assuming wire spellings.
+ 
+ In this flow, you authenticate with your platform’s Stripe key and use `Stripe-Context` to act on behalf of an authorized connected account. This guide doesn’t cover direct account integrations.
+ 
+@@ -34,7 +32,7 @@
+ ```
+ Authorization: Bearer {{PLATFORM_SECRET_OR_RESTRICTED_KEY}}
+ Stripe-Context: {{CONNECTED_ACCOUNT_ID}}
+-Stripe-Version: 2026-09-30.preview
++Stripe-Version: 2026-12-16.preview
+ Content-Type: application/json
+ ```
+ 
+@@ -66,11 +64,11 @@
+ 
+ Before you build a production integration, confirm the following items with the preview owner:
+ 
+-- The platform and test connected accounts are enrolled in the cohort.
++- The platform and target connected accounts are enrolled in the cohort.
+ - The preview API version is enabled for the cohort, for both the Provisioning API and the Accounts API.
+ - The approved connected account configuration and onboarding path are defined.
+ - Eligible providers and catalog partitions are defined.
+-- Paid test provisioning and platform-owned payment sources are enabled, if applicable.
++- Paid provisioning and platform-owned payment sources are enabled, if applicable.
+ 
+ The Provisioning API doesn’t self-enroll a platform or create a connected account relationship. Private preview enrollment is a Stripe-assisted allowlist step. Use the Accounts API configuration and hosted onboarding flow that your cohort explicitly approves.
+ 
+@@ -80,7 +78,7 @@
+ 
+ 1. Confirm that the platform account, the target connected accounts, and the catalog and payment cohort are allowlisted.
+ 2. Record the enabled `Stripe-Version`, and separately record the Accounts API configuration that your cohort requires. These are two independent contracts, and enabling one doesn’t enable the other.
+-3. Confirm which environments support catalog reads, free provisioning, and paid provisioning for your cohort.
++3. Use live mode for Stripe API requests and set `livemode=true` when you provision Resources.
+ 4. Check eligibility in the connected account context.
+ 5. Provision one free resource end to end before you configure a paid service.
+ 
+@@ -184,7 +182,7 @@
+ 
+ ```
+ POST /v2/core/accounts
+-Stripe-Version: 2026-09-30.preview
++Stripe-Version: 2026-12-16.preview
+ 
+ {
+   "contact_email": "{{OWNER_EMAIL}}",
+@@ -204,19 +202,85 @@
+ }
+ ```
+ 
++For accounts that use only the developer configuration, omit `defaults.responsibilities.fees_collector` and `defaults.responsibilities.losses_collector`. For Connect payment integrations, follow the [Accounts v2 configuration guidance](https://docs.stripe.com/connect/accounts-v2/connected-account-configuration.md).
++
+ The Accounts API and Provisioning API use the same preview version, but Stripe enables them separately. Confirm that Stripe has enabled the required Accounts v2 configuration and fields for your cohort. Access to one API doesn’t grant access to the other.
+ 
+ Store the returned account ID as `{{CONNECTED_ACCOUNT_ID}}` on the tenant record. Setting `contact_email` alone doesn’t establish the account owner’s identity or satisfy verification requirements.
+ 
+ If your platform already uses Accounts v1, don’t migrate or change connected-account configuration based on this guide alone. Confirm the supported preview onboarding path with your preview owner.
+ 
+-## Send the user through hosted onboarding
+-
+-Create an Account Link for account onboarding, then redirect the authenticated user to its short-lived URL:
++### What your user provides during onboarding
++
++Creating the connected account doesn’t complete onboarding. The account owner must provide the information required to activate the `projects` capability. Stripe might require their legal name, date of birth, and email verification with a one-time passcode.
++
++Requirements vary by country, entity type, account configuration, and requested capabilities. Don’t assume that every user sees the same fields.
++
++## Choose an onboarding method
++
++| Onboarding method | UX and authentication |
++| --- | --- |
++| **Embedded onboarding (recommended)** | Integrated into your platform’s UI. Your platform authenticates the user; eligible accounts can avoid Stripe login and phone OTP. |
++| **Hosted onboarding with Account Links (redirect alternative)** | A short-lived Stripe-hosted redirect that requires less frontend integration. For this method, Stripe authentication is tied to external account collection. |
++
++Both paths require the same [post-onboarding readiness checks](https://docs.stripe.com/provisioning.md#check-account-readiness). A completed browser flow isn’t proof that the account is ready for Provisioning.
++
++## Use embedded onboarding (recommended)
++
++Embed the [account onboarding component](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md) to keep onboarding within your platform’s UI. For eligible accounts where your platform is responsible for requirements collection, you can avoid a separate Stripe login and its associated phone OTP. Confirm compatibility for your developer account configuration with your preview owner.
++
++Disabling Stripe authentication doesn’t waive required identity collection, email verification using a one-time passcode, or terms acceptance. Confirm that your cohort supports completing these requirements in the embedded flow.
++
++### Create an Account Session on your server
++
++After your preview owner confirms that an account is compatible, call [Create an Account Session](https://docs.stripe.com/api/account_sessions/create.md) with `POST /v1/account_sessions`.
++
++Authenticate the tenant user and resolve `{{CONNECTED_ACCOUNT_ID}}` from your verified tenant mapping. Create the session with your platform’s restricted API key, and grant the key write access to Account Sessions. Store the key in your server environment or secrets manager.
++
++Don’t include the connected account’s `Stripe-Context` or `Stripe-Account` header in this request. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
++
++```curl
++curl https://api.stripe.com/v1/account_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
++  -d "components[account_onboarding][enabled]=true" \
++  -d "components[account_onboarding][features][disable_stripe_user_authentication]=true" \
++  -d "components[account_onboarding][features][external_account_collection]=false"
++```
++
++The settings serve different purposes:
++
++- `disable_stripe_user_authentication=true` avoids Stripe login and the associated phone OTP for eligible accounts. Your platform must authenticate and authorize the user before creating the Account Session or returning its client secret.
++- `external_account_collection=false` skips irrelevant payout bank details for developer-only accounts that don’t receive payouts. This setting isn’t required to disable Stripe authentication. Keep external-account collection enabled when the account receives payouts.
++
++Return only the session’s `client_secret` to the authenticated user who’s authorized to onboard the tenant. Use HTTPS, make sure the response isn’t cached, and don’t log or store the secret in long-lived state.
++
++Whenever Connect.js requests a client secret, verify the user’s tenant authorization again and create a new Account Session.
++
++### Render the onboarding component
++
++Install `@stripe/connect-js`, then [initialize Connect.js](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions) with your platform’s publishable key and a `fetchClientSecret` callback. The callback must call your authenticated backend session endpoint and return its `client_secret`. Apply your application’s CSRF protections to the endpoint.
++
++After initialization, render the component in a container on your onboarding page:
++
++```js
++const accountOnboarding = stripeConnectInstance.create('account-onboarding');
++accountOnboarding.setOnExit(() => {
++  window.location.assign('/onboarding/status');
++});
++document.getElementById('onboarding-container').appendChild(accountOnboarding);
++```
++
++Implement `/onboarding/status` as an authenticated page that uses your back end to run the [account readiness checks](https://docs.stripe.com/provisioning.md#check-account-readiness). The component’s exit callback only indicates that the user left the component. Don’t treat it as proof that onboarding is complete.
++
++## Use hosted onboarding with Account Links (redirect alternative)
++
++Use hosted onboarding when you prefer a short-lived Stripe-hosted redirect instead of embedding Connect components. Create an Account Link for account onboarding, then redirect the authenticated user to its URL:
+ 
+ ```
+ POST /v2/core/account_links
+-Stripe-Version: 2026-09-30.preview
++Stripe-Version: 2026-12-16.preview
+ 
+ {
+   "account": "{{CONNECTED_ACCOUNT_ID}}",
+@@ -231,11 +295,9 @@
+ }
+ ```
+ 
+-If it expires, create another link. For subsequent corrections, use `account_update`:
+-
+ ```
+ POST /v2/core/account_links
+-Stripe-Version: 2026-09-30.preview
++Stripe-Version: 2026-12-16.preview
+ 
+ {
+   "account": "{{CONNECTED_ACCOUNT_ID}}",
+@@ -249,46 +311,11 @@
+ }
+ ```
+ 
+-Authenticate both the `refresh_url` and `return_url` handlers. The refresh handler creates a new Account Link with the same intent. After the user returns, continue to [check account readiness](https://docs.stripe.com/provisioning.md#check-account-readiness).
+-
+-## Use embedded onboarding as an alternative
+-
+-For accounts that your preview owner confirms are compatible, you can embed the [account onboarding component](https://docs.stripe.com/connect/supported-embedded-components/account-onboarding.md) in your platform instead of redirecting users to hosted onboarding.
+-
+-### Create an Account Session on your server
+-
+-After your preview owner confirms that an account is compatible, call [Create an Account Session](https://docs.stripe.com/api/account_sessions/create.md) with `POST /v1/account_sessions`.
+-
+-Authenticate the tenant user and resolve `{{CONNECTED_ACCOUNT_ID}}` from your verified tenant mapping. Create the session with your platform’s restricted API key, and grant the key write access to Account Sessions. Store the key in your server environment or secrets manager.
+-
+-Don’t include the connected account’s `Stripe-Context` or `Stripe-Account` header in this request. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
+-
+-```curl
+-curl https://api.stripe.com/v1/account_sessions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d account={{CONNECTED_ACCOUNT_ID}} \
+-  -d "components[account_onboarding][enabled]=true"
+-```
+-
+-Return only the session’s `client_secret` to the authenticated user who’s authorized to onboard the tenant. Use HTTPS, make sure the response isn’t cached, and don’t log or store the secret in long-lived state.
+-
+-Whenever Connect.js requests a client secret, verify the user’s tenant authorization again and create a new Account Session.
+-
+-### Render the onboarding component
+-
+-Install `@stripe/connect-js`, then [initialize Connect.js](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions) with your platform’s publishable key and a `fetchClientSecret` callback. The callback must call your authenticated backend session endpoint and return its `client_secret`. Apply your application’s CSRF protections to the endpoint.
+-
+-After initialization, render the component in a container on your onboarding page:
+-
+-```js
+-const accountOnboarding = stripeConnectInstance.create('account-onboarding');
+-accountOnboarding.setOnExit(() => {
+-  window.location.assign('/onboarding/status');
+-});
+-document.getElementById('onboarding-container').appendChild(accountOnboarding);
+-```
+-
+-Implement `/onboarding/status` as an authenticated page that uses your back end to run the [account readiness checks](https://docs.stripe.com/provisioning.md#check-account-readiness). The component’s exit callback only indicates that the user left the component. Don’t treat it as proof that onboarding is complete.
++Avoiding Stripe authentication might require disabling **Collect external account information for accounts where the platform is responsible for collecting requirements** in your [payout onboarding settings](https://dashboard.stripe.com/settings/connect/payouts/external_accounts). This platform-wide setting also affects bank account collection in applicable hosted onboarding flows. Before you change it, confirm how it affects your other flows. Disabling it doesn’t guarantee that Stripe authentication is unnecessary.
++
++Per-link external account collection controls are gated. Use them only if your preview owner confirms that they’re available for your API version and cohort.
++
++Authenticate both the `refresh_url` and `return_url` handlers. The refresh handler must create a new Account Link with the same intent. After the user returns, [check account readiness](https://docs.stripe.com/provisioning.md#check-account-readiness).
+ 
+ ## Check account readiness after either onboarding flow
+ 
+@@ -296,14 +323,23 @@
+ 
+ ```
+ GET /v2/core/accounts/{{CONNECTED_ACCOUNT_ID}}?include=configuration.developer&include=requirements
+-Stripe-Version: 2026-09-30.preview
+-```
+-
+-Check the DeveloperConfig’s Projects capability and outstanding requirements. Neither the Account Link redirect nor the component’s exit callback confirms that onboarding is complete.
+-
+-Start provisioning only after the `projects` capability is active and the required onboarding is resolved. If your cohort has capability-status events enabled, treat an event as a prompt to retrieve the account rather than as the source of truth.
+-
+-## Check connected account eligibility
++Stripe-Version: 2026-12-16.preview
++```
++
++Check `configuration.developer.capabilities.projects.status` and the account’s returned `requirements`. Neither the Account Link redirect nor the component’s exit callback confirms that onboarding is complete.
++
++| Projects capability status | Next action |
++| --- | --- |
++| `active` | Confirm that no outstanding onboarding requirements block Projects, then check Provisioning eligibility. |
++| `restricted` | Inspect the capability’s `status_details` and `requirements.entries`. Direct the user back to onboarding for requirements that need user action, and follow the indicated resolution for other restrictions. |
++| `pending` | Stripe might still be verifying submitted information. Wait for verification, then retrieve the account again. Don’t provision yet. |
++| `unsupported` or `rejected` | Stop and inspect `status_details`. Contact your preview owner if the reason is unclear. |
++
++For each requirement affecting Projects, check its `minimum_deadline.status`, `awaiting_action_from`, and `errors`. When a `currently_due` or `past_due` requirement needs user action, direct the user back to onboarding. The account can also have `eventually_due` requirements for future use or requirements for other capabilities, so don’t require the entire `requirements.entries` array to be empty to recognize Projects readiness.
++
++Retrieve the account again after the user submits information or verification finishes. Continue to the Provisioning eligibility check only after the `projects` capability is active and the required onboarding is resolved. If your cohort has capability-status events enabled, treat an event as a prompt to retrieve the account rather than as the source of truth.
++
++### Check connected account eligibility 
+ 
+ ```
+ GET /v2/provisioning/eligibility
+@@ -350,6 +386,10 @@
+ | `constraints`, `allowed_updates` | Prevent unsupported creates and changes. |
+ | Provider `capabilities` | Enable optional behavior only when the Provider advertises it. |
+ 
++Use `service_id` as the Service’s display label. If the Provider description is empty, omit it or display **No description available**.
++
++Make sure the catalog still renders when optional metadata is missing, `null`, or blank. Optional metadata can include URLs, the Service group, and `llm_context`.
++
+ Use the same catalog partition for catalog requests and any Project or Resource requests that support it. Set `development=true` only when the user selects development-only entries.
+ 
+ #### Plan dependencies before connection or provisioning
+@@ -372,10 +412,10 @@
+ Retrieve the effective connected account’s profile first:
+ 
+ ```
+-GET /v2/provisioning/payment_profile?livemode=false
+-```
+-
+-Set `livemode` as a query parameter on every read. It doesn’t inherit from the mode the payment method was created in, and the endpoint ignores the `Stripe-Livemode` header. Send `livemode=false` to read a test-mode profile: a test-mode profile that exists returns `404` when you omit the query parameter or set it from the header alone, so a successful write looks like it silently failed.
++GET /v2/provisioning/payment_profile
++```
++
++If you omit `livemode`, Stripe uses the authenticated request’s mode. You don’t need to set `livemode=true` explicitly for live mode requests.
+ 
+ A `404 not_found` with “No payment method linked yet” is the normal starting state for an account, not an error. Treat it as “no payment method yet” and continue with one of the payment paths.
+ 
+@@ -383,7 +423,7 @@
+ 
+ | Path | Request |
+ | --- | --- |
+-| Connected-account hosted collection | Create a Payment method request with `usage_limits`; omit `payment_method_owner` and all `source_*` fields. Send the authorized user to the short-lived returned `checkout_session_url`, then poll the payment profile with the matching `livemode` query parameter. |
++| Connected-account hosted collection | Create a Payment method request with `usage_limits`; omit `payment_method_owner` and all `source_*` fields. Send the authorized user to the short-lived returned `checkout_session_url`, then poll the payment profile using the same live mode request context. |
+ | Platform-owned source | Use this flow only when Stripe explicitly enables it for your preview cohort. Before you send the write request, verify that the Customer and PaymentMethod belong to the same source account. Include `payment_method_owner: "platform"`, `source_account`, `source_customer`, `source_payment_method`, and `usage_limits` in the request. |
+ 
+ For connected-account hosted collection, send only `usage_limits`:
+@@ -392,7 +432,7 @@
+ POST /v2/provisioning/payment_method_requests
+ 
+ {
+-  "livemode": false,
++  "livemode": true,
+   "usage_limits": {
+     "max_amount": "5000",
+     "currency": "usd",
+@@ -409,7 +449,7 @@
+ POST /v2/provisioning/payment_method_requests
+ 
+ {
+-  "livemode": false,
++  "livemode": true,
+   "payment_method_owner": "platform",
+   "source_account": "{{PLATFORM_ACCOUNT_ID}}",
+   "source_customer": "{{PLATFORM_CUSTOMER_ID}}",
+@@ -519,13 +559,13 @@
+   "provider": "{{PROVIDER_ID}}",
+   "service_ref": "{{SERVICE_ID}}",
+   "project": "{{PROJECT_ID}}",
+-  "livemode": {{true|false}},
++  "livemode": true,
+   "name": "{{RESOURCE_NAME}}",
+   "configuration": {{VALIDATED_SERVICE_CONFIGURATION}}
+ }
+ ```
+ 
+-Always set `livemode` explicitly in create and link requests. If you omit it, Stripe defaults to `true`, which can create live mode Provider infrastructure and incur real charges. Set `livemode` to `false` for test provisioning.
++Set `livemode=true` explicitly in create and link requests. Provisioning supports only live mode. Live Resources can create real Provider infrastructure and incur charges.
+ 
+ The Resource `environment` field accepts only `dev` or `prod`. Map your application environment, such as preview or production, to one of these values. The `environment` and `livemode` fields are independent: `environment=dev` doesn’t mean the Resource runs in a sandbox.
+ 
+@@ -542,7 +582,7 @@
+   "project": "{{PROJECT_ID}}",
+   "environment": "{{dev|prod}}",
+   "catalog": "{{CATALOG}}",
+-  "livemode": {{true|false}}
++  "livemode": true
+ }
+ ```
+ 
+@@ -577,7 +617,7 @@
+   "object": "v2.provisioning.resource_access_configuration",
+   "created": "2026-09-21T14:00:00Z",
+   "resource": "fres_123",
+-  "livemode": false,
++  "livemode": true,
+   "configuration": {
+     "DATABASE_URL": "postgres://USER:PASSWORD@db.example.test/DATABASE"
+   },
+@@ -681,13 +721,14 @@
+ - There’s no documented client polling interval or final rate limit policy. Some Providers rate limit heavily; a caller that fans out requests across many Resources or Projects can hit this even at moderate per-user volume, so back off centrally rather than per-workflow.
+ - Provider upstream failures aren’t a stable client interface, so use the Provisioning API codes and safe messages.
+ - Pending credential rotation has no durable operation retrieval flow.
+-- Paid test provisioning and platform-owned payment sources depend on the cohort.
++- Provisioning supports only live mode.
++- Platform-owned payment sources depend on the cohort.
+ - Preview fields and enums can change, so avoid deprecated fields when a current replacement exists.
+ 
+ ## See also
+ 
+ - [Stripe Projects CLI](https://docs.stripe.com/projects.md)
+ - [Available providers](https://docs.stripe.com/projects.md#available-providers)
+-- [Provisioning API reference](https://docs.stripe.com/api/v2/provisioning/eligibilities.md?api-version=2026-09-30.preview)
++- [Provisioning API reference](https://docs.stripe.com/api/v2/provisioning/eligibilities.md?api-version=preview)
+ - [Stripe Connect](https://docs.stripe.com/connect.md)
+ - [Accounts v2](https://docs.stripe.com/connect/accounts-v2.md)

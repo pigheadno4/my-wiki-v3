@@ -7,7 +7,7 @@ tags: [stripe, industry-metadata, car-rental, lodging, flight, travel, klarna, p
 
 ## Overview
 
-Industry metadata is a PaymentIntents API feature for structured travel and entertainment transaction data. The 2026-11-07 guide documents `2026-07-29.preview` or a later preview header; the 2026-05-11 capture documented `2025-11-17.preview`. Relevant data is required for card-network compliance at supported MCCs and **might** improve Klarna authorization rates or risk assessment. Cards remain private preview; Klarna is public preview.
+Industry metadata is a PaymentIntents API feature for structured travel and entertainment transaction data. The 2026-11-07 guide documents `2026-07-29.preview` or a later preview header; the 2026-05-11 capture documented `2025-11-17.preview`. Relevant data is required for card-network compliance at supported MCCs and **might** improve Klarna authorization rates or risk assessment. The November 7 guide described cards as private preview and Klarna as public preview. The [[source-stripe-industry-metadata#December 29, 2026 · Industry metadata|December 29 guide]] limits the explicit preview instructions to flight data. The omission of broader labels leaves wider availability unresolved.
 
 > [!warning] Contradiction
 > The two dated captures give different preview headers and tax item paths (`total.tax.taxes[]` in May, `total.tax.tax_items[]` in November). Neither capture tests whether the older version or field spelling is rejected or aliased.
@@ -16,8 +16,8 @@ Industry metadata is a PaymentIntents API feature for structured travel and ente
 
 ## Status
 
-- **Cards**: private preview (requires account enablement via Stripe support)
-- **Klarna**: public preview
+- **Cards.** The November 7, 2026 guide described private preview with account enablement. The December 29 guide specifies `2026-07-29.preview` or a later preview header for flight data. For card flights, request private-preview enablement through your account team or Stripe support.
+- **Klarna.** November 7 described public preview. December 29 omits that general label. Check eligibility for the relevant vertical.
 - Cruise data not supported for cards
 
 ## Eligible MCCs
@@ -45,6 +45,10 @@ Can be passed at create, update, confirm, or capture. **Immutable after capture.
 
 - **Cards**: only the first entry (`[0]`) in each array reaches card networks — create separate PaymentIntents per booking
 - **Klarna**: all array entries are processed
+
+- [[source-stripe-industry-metadata#November 2025 preview industry fields for cards and Klarna|November 2025 preview industry fields for cards and Klarna]] — See the historical preview fields, scope of the persistence repair, and the separate Klarna option path.
+
+- [[source-stripe-industry-metadata#July 2026 preview industry metadata tax item rename|July 2026 preview industry metadata tax item rename]] — Three industry verticals move from `taxes` to `tax_items`, with the July preview rejection boundary and distinct REST and Go coverage.
 
 ## Required Fields Summary
 
@@ -75,3 +79,9 @@ Klarna also supports verticals unavailable for cards:
 ## Sources
 
 - [[source-stripe-industry-metadata]] — full field reference, required fields per vertical, code examples for car rental/lodging/flight, multi-vertical PaymentIntent
+
+## December 2026 documentation
+
+- [[source-stripe-changelog-endive-2026-11-18-car-rental-and-lodging-industry-metadata#December 29, 2026 · Adds support for car rental and lodging industry metadata|Adds support for car rental and lodging industry metadata]] — Stripe `2026-11-18.endive` release note on PaymentIntent car rental and lodging metadata and the required migration from `taxes` to `tax_items` for preview integrations using `taxes`.
+
+- [[source-stripe-industry-metadata#December 29, 2026 · Industry metadata|Industry metadata]] — Stripe Industry metadata guide for PaymentIntent booking data, card and Klarna processing, and flight preview requirements

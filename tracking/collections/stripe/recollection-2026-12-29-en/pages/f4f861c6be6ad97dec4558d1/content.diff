@@ -1,0 +1,192 @@
+--- raw/stripe-treasury-add-funds-2026-11-07.md
++++ raw/stripe-treasury-add-funds-2026-12-29.md
+@@ -1,10 +1,10 @@
+ # Fund your financial account
+ 
+-Add funds to your financial account from a crypto wallet or bank.
+-
+-> Currency support when funding financial accounts varies by region. See [regional availability](https://docs.stripe.com/treasury/add-funds.md#regional-availability) for full details.
+-
+-Adding funds to your [financial account](https://docs.stripe.com/treasury.md#account-types) lets you convert funds, send payouts, and earn rewards on your balance. Each currency in your financial account has its own account details and inbound payment methods.
++Add funds to your financial accounts from a crypto wallet or bank.
++
++Adding funds to a [financial account](https://docs.stripe.com/treasury.md#account-types) lets you convert funds, send payouts, and earn rewards on your balance. Each currency in a financial account has its own account details and inbound payment methods.
++
++To request payment from a customer and collect it in your Stripe financial account, see [Invoicing Lite with Treasury](https://docs.stripe.com/invoicing/lite.md).
+ 
+ ## Funding sources 
+ 
+@@ -47,7 +47,7 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Call the [Payouts API](https://docs.stripe.com/api/payouts/create.md) to create a payout that transfers settled funds from your payments balance. Pass your financial account ID in the `payout_method` parameter, and set `amount` to an amount up to your available [payments balance](https://docs.stripe.com/api/balance/balance_object.md).
+@@ -55,17 +55,17 @@
+ ```curl
+ curl https://api.stripe.com/v1/payouts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "payout_method={{FINANCIALACCOUNTID_ID}}" \
++  -d "payout_method={{FINANCIAL_ACCOUNT_ID}}" \
+   -d amount=250 \
+   -d currency=usd
+ ```
+ 
+-Call the [Received Credits API](https://docs.stripe.com/api/v2/money-management/received-credits/list.md) to list your current and pending ReceivedCredits for funds into your financial account. A ReceivedCredit for a transfer from your payments balance has `type` set to `balance_transfer`, and `balance_transfer.payout` contains the ID of the Payout that sent the funds.
++Call the [Received Credits API](https://docs.stripe.com/api/v2/money-management/received-credits/list.md) to list your current and pending ReceivedCredits for funds into your financial accounts. A ReceivedCredit for a transfer from your payments balance has `type` set to `balance_transfer`, and `balance_transfer.payout` contains the ID of the Payout that sent the funds.
+ 
+ ```curl
+ curl https://api.stripe.com/v2/money_management/received_credits \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ To review the transfer, [retrieve the Payout](https://docs.stripe.com/api/payouts/retrieve.md).
+@@ -74,7 +74,7 @@
+ 
+ ### Recurring transfers 
+ 
+-You can set up a recurring transfer from your payments balance to your financial account. You can set a target amount to transfer, or you can transfer all of your funds when they settle into your payments balance.
++You can set up a recurring transfer from your payments balance to a financial account. You can set a target amount to transfer, or you can transfer all of your funds when they settle into your payments balance.
+ 
+ To configure a recurring transfer from your payments balance, you must be on an automatic payout schedule.
+ 
+@@ -125,21 +125,21 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Create a financial address for a bank account by calling the [Financial Addresses API](https://docs.stripe.com/api/v2/money-management/financial-addresses/create.md). Include your financial account ID and the currency you want to receive. The following example creates a USD financial address.
+ 
+-You can optionally set `bank_account.country` to the country where you want the bank account to be domiciled. Each currency supports one country, and Stripe uses that country if you omit `bank_account.country`. Currently, Stripe provides EUR financial addresses domiciled in Germany.
+-
+-By default, your financial account can have one active financial address per currency. Addresses that are still being created also count toward this limit. If you reach the creation limit for a currency, retrieve an existing active or pending financial address instead of creating another one.
++You can optionally set `bank_account.country` to the country where you want the bank account to be domiciled. Each currency supports one country, and Stripe uses that country if you omit `bank_account.country`. Stripe provides EUR financial addresses domiciled in Germany.
++
++By default, each financial account can have one active financial address per currency. Addresses that are still being created also count toward this limit. If you reach the creation limit for a currency, retrieve an existing active or pending financial address instead of creating another one.
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "type": "bank_account",
+     "bank_account": {
+         "currency": "usd"
+@@ -154,7 +154,7 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/financial_addresses/{{FINANCIAL_ADDRESS_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Each financial address returns its bank account details in the `bank_account` hash. The response includes the full account number or IBAN by default. The `bank_account.type` field identifies which details to give your bank:
+@@ -165,7 +165,7 @@
+ | GBP | `sort_code` | `sort_code.sort_code` and `sort_code.account_number` |
+ | EUR | `iban` | `iban.iban` |
+ 
+-The `bank_account.currency` field is the currency the financial address receives, and `settlement_currency` is the currency Stripe credits to your financial account. Currently, these currencies are always the same.
++The `bank_account.currency` field is the currency the financial address receives, and `settlement_currency` is the currency Stripe credits to the financial account. These currencies are always the same.
+ 
+ Submit a request to your bank to send funds using the bank account details you retrieved.
+ 
+@@ -220,7 +220,7 @@
+ ```curl
+ curl https://api.stripe.com/v2/core/vault/us_bank_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Copy the ID of a verified bank account from the response.
+@@ -230,7 +230,7 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ After you have the verified bank account ID and the FinancialAccount ID, initiate an InboundTransfer using the verified bank account ID in the `payment_method` field.
+@@ -238,13 +238,13 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/inbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "from": {
+         "payment_method": "{{VERIFIED_BANK_ACCOUNT_ID}}"
+     },
+     "to": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -259,7 +259,7 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/inbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ To confirm that the transfer completed, [review your financial account transactions](https://docs.stripe.com/treasury/add-funds.md#view-funding-status).
+@@ -290,7 +290,7 @@
+ #### Dashboard
+ 
+ 1. Go to **Treasury** > [Overview](https://dashboard.stripe.com/treasury).
+-2. View the list of transactions into and out of your financial account.
++2. View the list of transactions into and out of the financial account.
+ 3. Click a specific funding transaction to see a timeline view, the transaction ID, and an itemized receipt with details of the transaction.
+ 
+ #### API
+@@ -302,29 +302,30 @@
+ ```curl
+ curl -G https://api.stripe.com/v2/money_management/transactions \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -d "flow={{FLOWID_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "flow={{ID}}"
+ ```
+ 
+ Each transaction’s `status` shows its balance impact: `pending`, `posted` and available for use, or `void`.
+ 
+ To retrieve an itemized receipt, use either the Inbound Transfers or Received Credits API to retrieve details of the funding attempt. The response includes a URL to an itemized receipt.
+ 
+-For funds you push from an external bank account, the [ReceivedCredit](https://docs.stripe.com/api/v2/money-management/received-credits/object.md) shows the amount Stripe credited to your financial account in `amount`, and the amount your bank sent in `amount_received`. The sender’s bank account details are in `bank_transfer.originating_bank_account`, and the payment network is in `bank_transfer.network`.
+-
+-To move funds out of your financial account, see [Transfer funds](https://docs.stripe.com/treasury/transfer.md#transfer-money). If your financial account holds a stablecoin balance, see [Move money from a stablecoin balance](https://docs.stripe.com/treasury/transfer.md#stablecoin-payouts).
++For funds you push from an external bank account, the [ReceivedCredit](https://docs.stripe.com/api/v2/money-management/received-credits/object.md) shows the amount Stripe credited to the financial account in `amount`, and the amount your bank sent in `amount_received`. The sender’s bank account details are in `bank_transfer.originating_bank_account`, and the payment network is in `bank_transfer.network`.
++
++To move funds out of a financial account, see [Transfer funds](https://docs.stripe.com/treasury/transfer.md#transfer-money). If a financial account holds a stablecoin balance, see [Move money from a stablecoin balance](https://docs.stripe.com/treasury/transfer.md#stablecoin-payouts).
+ 
+ ## Regional availability 
+ 
+ ### Supported currencies 
+ 
+-Currency support for your financial account depends on the location of both your business and your business representative:
++Currency support for financial accounts depends on the location of both your business and your business representative:
+ 
+ | Business and representative location | USD | USDC1 | GBP | EUR | AUD |
+ | --- | --- | --- | --- | --- | --- |
+ | US legal entities with US representatives | ✓ Supported | ✓ Supported | ✓ Supported | ✓ Supported | - Unsupported |
+ | US legal entities with international representatives | - Unsupported | ✓ Supported | - Unsupported | - Unsupported | - Unsupported |
+ | UK legal entities with UK representatives | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | - Unsupported |
++| [EU legal entities](https://docs.stripe.com/treasury.md#eu-countries) | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | - Unsupported |
+ | International legal entities in eligible countries | - Unsupported | ✓ Supported | - Unsupported | - Unsupported | - Unsupported |
+ | AU legal entities | ✓ Supported | - Unsupported | ✓ Supported | ✓ Supported | ✓ Supported |
+ 

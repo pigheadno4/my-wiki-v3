@@ -2,14 +2,33 @@
 title: "Stripe: Bank Transfer Payments"
 type: source
 date_ingested: 2026-05-05
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: https://docs.stripe.com/payments/bank-transfers
+canonical_url: "https://docs.stripe.com/payments/bank-transfers"
 raw_files:
+  - "stripe-payments-bank-transfers-2026-12-29.md"
   - "stripe-payments-bank-transfers-2026-11-07.md"
   - "stripe-bank-transfers-2025.md"
 tags: [stripe, bank-transfers, customer-balance, payments, ach, sepa, swift, wire, connect]
 ---
+
+## December 29, 2026 · Bank transfer payments
+
+Customers send funds to a Stripe-provided virtual bank account using a transfer reference. Stripe holds the funds in the customer balance to handle overpayments and underpayments, then reconciles them and notifies the customer of payment completion.
+
+- Enable bank transfers in Payment methods settings. Activation is immediate subject to review, confirmation is delayed and the standard payout schedule applies. Checkout requires a Customer and excludes subscription and setup modes. Invoices and Subscriptions require `send_invoice` and customers must fund each invoice. For Connect direct charges, the connected account itself must activate bank transfers. `on_behalf_of` is unsupported.
+- For EU EUR transfers, customers should enter a beneficiary name that exactly matches the merchant’s business name registered with Stripe to avoid potential screening delays. After more than 75 days, Stripe attempts to return unreconciled funds. If it cannot determine the customer’s bank account information by day 90, it sweeps those funds to the merchant’s Stripe balance.
+
+> [!warning] Contradiction
+> The guide excludes cross-border payments and international transfers yet describes US accounts receiving international SWIFT wires in USD only. Fees can reduce the amount received, settlement into the customer balance can take 3–5 business days and the merchant must handle international wire refunds. The capabilities table limits disputes to USD, but the reversal section also describes CAD ACH reversals despite CAD being absent from the presentment list. The guide leaves international eligibility and CAD applicability unresolved. US USD ACH reversals must be sent no later than 5 days after payment.
+
+On 2026-11-07 the GBP business-location list omitted JP and the properties panel described instant provisional access (lines 15–18, 64–101). On 2026-12-29 the GBP list includes JP and the panel instead describes immediate activation subject to review (lines 15–18, 31). Both retain delayed confirmation and standard payout timing. December explicitly lists Subscriptions under Billing while retaining the same `send_invoice` and Checkout restrictions (2026-11-07 lines 393–409, 2026-12-29 lines 329–341).
+
+Evidence — [[raw/stripe-payments-bank-transfers-2026-12-29|Bank transfer payments, December 29]] · 2026-12-29 lines 13–42, 60–74, 76–124, 130–132, 300–312, 314–347, 359–379
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -33,6 +52,8 @@ Stripe's bank transfer overview describes a push-payment method. Stripe supplies
 
 **Connect.** Bank transfers can be used with all Connect charge types. `on_behalf_of` is unsupported. Direct charges require the connected account itself to activate the method and have the relevant capability. Capability activation and incoming funding do not establish that a particular payment succeeded.
 
+- [[source-stripe-api-capabilities#June 2024 bank transfer capability migration]] — Separate June 2024 Connect capability migration by buyer method and currency.
+
 ## Related
 
 - [[stripe]] — Stripe company route.
@@ -40,6 +61,8 @@ Stripe's bank transfer overview describes a push-payment method. Stripe supplies
 - [[stripe-customer-balance]] — cash-balance and reconciliation concept.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-bank-transfers-2026-12-29|December 29, 2026 · Bank transfer payments]]
 
 - [[raw/stripe-payments-bank-transfers-2026-11-07|2026-11-07 full bank transfer overview]] — complete newer factual capture, 453 lines.
 - [[raw/stripe-bank-transfers-2025|2026-05-05 bank transfer overview]] — retained historical factual capture, 408 lines; includes the dated Node sender-info example.

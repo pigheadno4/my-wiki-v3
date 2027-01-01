@@ -1,0 +1,95 @@
+--- raw/stripe-connect-direct-charges-fee-payer-behavior-2026-11-07.md
++++ raw/stripe-connect-direct-charges-fee-payer-behavior-2026-12-29.md
+@@ -1,8 +1,6 @@
+ # Fee behavior on connected accounts
+ 
+ Understand how to configure the billing behavior for new connected accounts when using direct charges.
+-
+-## Identify fee collection responsibility
+ 
+ You can identify whether Stripe or your platform is responsible for fee collection on a connected account by examining its properties. The specific property you need to check depends on the version of the Accounts API:
+ 
+@@ -13,6 +11,10 @@
+ The fee collection responsibility determines the set of billing behaviors you can expect for direct charges and product usages that occur on this connected account.
+ 
+ > Any activity occurring at the platform account level is billed to your platform regardless of the entity responsible for fee collection. For example, Stripe charges the platform directly for destination charges (with or without `on_behalf_of`) and card account updates for cards stored on your platform account.
++
++## Select billing behavior 
++
++You can specify the fee payer only when you create an account.
+ 
+ ### Application fee behavior
+ 
+@@ -30,13 +32,9 @@
+ > 
+ > If you change your pricing model or fee collector configuration, you might charge your connected accounts too much or too little. Make sure your connected account configuration applies processing costs as you intend by reviewing your application fees and pricing model before you set or make changes to your responsibilities.
+ 
+-## Selecting billing behavior
+-
+-You can specify the fee payer only when you create an account.
+-
+ The following sections describe the behavior of each value.
+ 
+-### stripe (Accounts v2) or account (Accounts v1) 
++### stripe in Accounts v2 or account in Accounts v1 
+ 
+ Stripe collects fees directly from your connected account. We don’t charge any [Connect fees](https://stripe.com/connect/pricing) to it or to your platform.
+ 
+@@ -46,7 +44,7 @@
+ 
+ ### application
+ 
+-The platform pays payment fees for direct charges and fees for Stripe products like Radar, Card Account Updater, and Instant Payouts. For complete details, see [the table below](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md#fee-payer-behaviors).
++The platform pays payment fees for direct charges and fees for Stripe products such as Radar, Card Account Updater, and Instant Payouts. For complete details, see [Fee payer behaviors](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md#fee-payer-behaviors).
+ 
+ The platform also pays [Connect fees](https://stripe.com/connect/pricing) for these accounts .
+ 
+@@ -64,7 +62,14 @@
+ > 
+ > We don’t recommend using direct charges with this legacy setting. Use [destination charges](https://docs.stripe.com/connect/destination-charges.md) instead.
+ 
+-`application_custom` and `application_express` are assigned to accounts created with the legacy account types `type=custom` and `type=express`, respectively. You can’t set the payer type to either value when you create connected accounts.
++`application_custom` and `application_express` are assigned to accounts created with the legacy account types `type=custom` and `type=express`, respectively. In Accounts v1, you can’t set `controller.fees.payer` to either value.
++
++In Accounts v2, you can set `defaults.responsibilities.fees_collector` to either value when you create an account with `defaults.responsibilities.losses_collector` set to `application`:
++
++- `application_custom`: Set `dashboard` to `none`.
++- `application_express`: Set `dashboard` to `express`.
++
++You can’t change the fee payer of an account that already has a configuration. For example, you can’t switch an account from `application_express` to `application`.
+ 
+ Billing behavior for direct charges and other Stripe products matches the behavior of Custom and Express accounts. For complete details, see [Fee payer behaviors](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md#fee-payer-behaviors).
+ 
+@@ -74,22 +79,16 @@
+ 
+ For connected accounts that use [direct charges](https://docs.stripe.com/connect/direct-charges.md), Stripe always attempts to debit disputed amounts from the connected account’s balance. However, if Stripe can’t debit the amount, ultimate responsibility depends on whether Stripe or the platform is [responsible for negative balances](https://docs.stripe.com/connect/risk-management.md#identify-negative-balance-responsibility).
+ 
++Regardless of a dispute’s outcome, Stripe doesn’t automatically refund the [application fee](https://docs.stripe.com/connect/direct-charges.md#collect-fees) to the connected account. To return some or all of the application fee on a disputed charge, [refund it](https://docs.stripe.com/api/fee_refunds/create.md) from your platform account.
++
+ For dispute-related fees, responsibility depends on your connected account options. The following table shows whether Stripe debits dispute-related fees from the platform or the connected account:
+ 
+ | Account option | Dispute fee payer |
+ | --- | --- |
+ | v2 `Account` with [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector) = `application` | Platform |
+-| v2 `Account` with [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector) = any of the following values, including legacy Standard, Express, and Custom accounts:
+-- `stripe`
+-- `application_custom`
+-- `application_express` | Connected account |
+-| v2 `Account` with [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector) = `application_unified_accounts_beta` | Connected account (for information about changing the payer to your platform, [contact Stripe Support](https://support.stripe.com/)) |
++| v2 `Account` with [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector) = any of the following values, including legacy Standard, Express, and Custom accounts: - `stripe` - `application_custom` - `application_express` | Connected account |
+ | v1 `Account` with [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) = `application` | Platform |
+-| v1 `Account` with [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) = any of the following values, including legacy Standard, Express, and Custom accounts:
+-- `account`
+-- `application_custom`
+-- `application_express` | Connected account |
+-| v1 `Account` with [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) = `application_unified_accounts_beta` | Connected account (for information about changing the payer to your platform, [contact Stripe Support](https://support.stripe.com/)) |
++| v1 `Account` with [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) = any of the following values, including legacy Standard, Express, and Custom accounts: - `account` - `application_custom` - `application_express` | Connected account |
+ 
+ ## List of fee behaviors for payer values 
+ 
+@@ -113,4 +112,5 @@
+ | **Card Account Updater** | Connected Account | Platform | Platform | Platform |
+ | **Checkout Add-ons** | Connected Account | Platform | Platform | Platform |
+ | **Instant bank account verifications** | Connected Account | Platform | Platform | Platform |
+-| **Stripe currency conversion fee** | Connected Account | Platform | Connected Account | Connected Account |+| **Stripe currency conversion fee** | Connected Account | Platform | Connected Account | Connected Account |
++| **Instant currency conversion** | Connected Account | Platform | Platform | Platform |

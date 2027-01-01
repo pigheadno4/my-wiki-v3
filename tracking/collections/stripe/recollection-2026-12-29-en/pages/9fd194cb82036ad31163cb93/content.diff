@@ -1,0 +1,64 @@
+--- raw/stripe-issuing-credit-manage-credit-terms-2026-11-07.md
++++ raw/stripe-issuing-credit-manage-credit-terms-2026-12-29.md
+@@ -11,8 +11,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_policy \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d credit_limit_amount=200000
+ ```
+ 
+@@ -21,7 +21,7 @@
+ ```json
+ {
+   "livemode": true,
+-  "credit_limit_amount": 200000, // 2,000.00USD
++  "credit_limit_amount": 200000, // 2,000.00 USD
+   "credit_limit_currency": "usd",
+   "credit_period_interval": "month",
+   "credit_period_interval_count": 1,
+@@ -51,11 +51,11 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_policy \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "upcoming_attributes[credit_period_interval]=day" \
+   -d "upcoming_attributes[credit_period_interval_count]=15" \
+-  -d "upcoming_attributes[effective_at]={{EFFECTIVEATTIMESTAMP_ID}}" \
++  -d "upcoming_attributes[effective_at]=12345678" \
+   -d "upcoming_attributes[days_until_due]=0"
+ ```
+ 
+@@ -122,8 +122,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/credit_policy \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d status=inactive
+ ```
+ 
+@@ -159,7 +159,7 @@
+ You must deactivate the account’s `CreditPolicy` before you revoke the `funding_credit` capability. You can request the `funding_credit` capability again in the future for the same connected account. If you request the capability for the same connected account again, they don’t need to re-accept the terms.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTED_STRIPE_ACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "capabilities[funding_credit][requested]=false"
+ ```
+@@ -170,5 +170,5 @@
+ 
+ As a reminder, you can monitor these two webhooks:
+ 
+-- `issuing_credit_policy.created`: Triggers whenever a `CreditPolicy` is created, which happens when the capability is requested for the connected account.
++- `issuing_credit_policy.created`: Triggers whenever a `CreditPolicy` is created, which happens when the capability becomes `active` for the connected account.
+ - `issuing_credit_policy.updated`: Triggers whenever a `CreditPolicy` is updated, which can happen when the platform updates the connected account’s policy.

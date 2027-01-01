@@ -1,0 +1,492 @@
+--- raw/stripe-batch-api-create-2026-11-07.md
++++ raw/stripe-batch-api-create-2026-12-29.md
+@@ -20,7 +20,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/batch_jobs \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "endpoint": {
+         "path": "/v1/subscriptions/:id/migrate",
+@@ -30,7 +30,7 @@
+   }'
+ ```
+ 
+-The content type for this request is a JSON file. This returns a batch job object with a `ready_for_upload` status. The upload URL and its expiration time are in the `status_details` field:
++Send the request body as JSON (`Content-Type: application/json`). This returns a batch job object with a `ready_for_upload` status. The upload URL and its expiration time are in the `status_details` field:
+ 
+ ```json
+ {
+@@ -58,9 +58,9 @@
+ | --- | --- | --- |
+ | `endpoint.path` | Yes | The API endpoint to target (for example, `/v1/subscriptions/:id/migrate`). See [Supported endpoints](https://docs.stripe.com/batch-api/supported-endpoints.md). |
+ | `endpoint.http_method` | Yes | The HTTP method of the target endpoint, either `post` or `delete`. Batch jobs don’t support `get`. |
+-| `skip_validation` | No | Set to `true` to skip input file validation and start processing immediately. Defaults to `false`. |
++| `skip_validation` | Yes | Set to `true` to skip input file validation and start processing immediately, or `false` to validate the input file before processing. |
+ | `notification_suppression` | No | Controls whether webhooks from the underlying API operations are delivered. Set `{"scope": "all"}` to suppress operation-level webhooks. Batch-level events are always delivered regardless of this setting. Defaults to `{"scope": "none"}`. |
+-| `metadata` | No | Key-value pairs for your internal tracking. Metadata is included in batch job events, including failure events. |
++| `metadata` | No | Key-value pairs for your internal tracking. Metadata is returned on the batch job object. |
+ 
+ ## Upload the input file
+ 
+@@ -87,13 +87,15 @@
+ 
+ The file must be UTF-8 encoded and use JSONL format (newline-delimited JSON, one object per line). Each line represents a single API request to the target endpoint. CSV and other formats aren’t supported.
+ 
+-The file is capped at 2 million lines. Stripe counts the lines after the upload completes, and jobs that exceed the cap transition to `validation_failed` status without processing any requests. To process more than 2 million lines, split the workload into multiple batch jobs of at most 2 million lines each and submit them sequentially—wait for one job to finish before you create the next. Running several large batch jobs concurrently can be slower and less reliable than running the same work as sequential jobs. If you need more capacity than this, contact [Stripe support](https://support.stripe.com/contact).
++The default limit is 2 million lines per file, but some endpoints have lower limits. Check your target endpoint’s limit in [Supported endpoints](https://docs.stripe.com/batch-api/supported-endpoints.md). Stripe counts the lines after the upload completes, and jobs that exceed the endpoint’s limit transition to `validation_failed` status without processing any requests, even when `skip_validation` is `true`.
++
++To process more lines, split the workload into multiple batch jobs that each stay at or below the endpoint’s limit. Submit them sequentially and wait for one job to finish before you create the next. Running several large batch jobs concurrently can be slower and less reliable than running the same work as sequential jobs. If you need more capacity than this, contact [Stripe support](https://support.stripe.com/contact).
+ 
+ Each JSON object supports these fields:
+ 
+ | Field | Required | Description |
+ | --- | --- | --- |
+-| `id` | Yes | A unique identifier to correlate this request with its result. The IDs on the path parameters and the IDs on the endpoint must match, though the user is free to choose how to name them: must match `/^[A-Za-z0-9_-]+$/`. |
++| `id` | Yes | An arbitrary unique key for this input line. Use it to correlate the request with its result. It must match `/^[A-Za-z0-9_-]+$/` and doesn’t need to match an object ID or a path parameter. |
+ | `path_params` | Conditional | Path parameters for the endpoint. Required when the endpoint path includes placeholders (for example, `:id`). The keys in `path_params` must match the placeholders in the endpoint path exactly. |
+ | `params` | No | Request body parameters for the API call. Variations can occur based on the API method. |
+ | `context` | No | A Stripe account ID. Use this to execute the request against a specific account, such as a connected account. |
+@@ -144,7 +146,7 @@
+ 
+ ```json
+ {"id": "req_001", "params": {"percent_off": 25, "duration": "repeating", "duration_in_months": 3}}
+-{"id": "req_002", "context": "acct_1234567890", "params": {"amount_off": 500, "currency": "usd", "duration": "once", "name": "Summer Sale"}}
++{"id": "req_002", "context": "{{CONNECTED_ACCOUNT_ID}}", "params": {"amount_off": 500, "currency": "usd", "duration": "once", "name": "Summer Sale"}}
+ ```
+ 
+ #### Endpoint - /v1/coupons/:coupon (POST)
+@@ -174,6 +176,24 @@
+ {"id": "req_002", "params": {"invoice": "in_2BcDeFgHiJkLmNo", "amount": 500, "memo": "Service credit"}}
+ ```
+ 
++#### Endpoint - /v1/credit_notes/:id (POST)
++
++For the `POST /v1/credit_notes/:id` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"id": "cn_1AbCdEfGhIjKlMn"}, "params": {"memo": "Updated via batch"}}
++{"id": "req_002", "path_params": {"id": "cn_2BcDeFgHiJkLmNo"}, "params": {"metadata": {"order_id": "order_001"}}}
++```
++
++#### Endpoint - /v1/credit_notes/:id/void (POST)
++
++For the `POST /v1/credit_notes/:id/void` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"id": "cn_1AbCdEfGhIjKlMn"}}
++{"id": "req_002", "path_params": {"id": "cn_2BcDeFgHiJkLmNo"}}
++```
++
+ #### Endpoint - /v1/customers (POST)
+ 
+ For the `POST /v1/customers` endpoint:
+@@ -181,7 +201,7 @@
+ ```json
+ {"id": "req_001", "params": {"email": "alice@example.com", "name": "Alice Smith"}}
+ {"id": "req_002", "params": {"email": "bob@example.com", "name": "Bob Jones", "phone": "+18005550123"}}
+-{"id": "req_003", "context": "acct_1234567890", "params": {"email": "carol@example.com", "name": "Carol White", "metadata": {"import_id": "legacy_001"}}}
++{"id": "req_003", "context": "{{CONNECTED_ACCOUNT_ID}}", "params": {"email": "carol@example.com", "name": "Carol White", "metadata": {"import_id": "legacy_001"}}}
+ ```
+ 
+ #### Endpoint - /v1/customers/:customer/bank_accounts/:id (POST)
+@@ -193,6 +213,24 @@
+ {"id": "req_002", "path_params": {"customer": "cus_2BcDeFgHiJkLmNo", "id": "ba_2BcDeFgHiJkLmNo"}, "params": {"account_holder_name": "John Smith"}}
+ ```
+ 
++#### Endpoint - /v1/customers/:customer/tax_ids (POST)
++
++For the `POST /v1/customers/:customer/tax_ids` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"customer": "cus_1AbCdEfGhIjKlMn"}, "params": {"type": "eu_vat", "value": "DE123456789"}}
++{"id": "req_002", "path_params": {"customer": "cus_2BcDeFgHiJkLmNo"}, "params": {"type": "us_ein", "value": "12-3456789"}}
++```
++
++#### Endpoint - /v1/customers/:customer/tax_ids/:id (DELETE)
++
++For the `DELETE /v1/customers/:customer/tax_ids/:id` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"customer": "cus_1AbCdEfGhIjKlMn", "id": "txi_1AbCdEfGhIjKlMn"}}
++{"id": "req_002", "path_params": {"customer": "cus_2BcDeFgHiJkLmNo", "id": "txi_2BcDeFgHiJkLmNo"}}
++```
++
+ #### Endpoint - /v1/customers/:id (POST)
+ 
+ For the `POST /v1/customers/:id` endpoint:
+@@ -200,7 +238,7 @@
+ ```json
+ {"id": "req_001", "path_params": {"id": "cus_1AbCdEfGhIjKlMn"}, "params": {"name": "Jenny Rosen", "email": "jenny@example.com"}}
+ {"id": "req_002", "path_params": {"id": "cus_2BcDeFgHiJkLmNo"}, "params": {"name": "John Smith", "metadata": {"tier": "premium"}}}
+-{"id": "req_003", "context": "acct_1234567890", "path_params": {"id": "cus_3CdEfGhIjKlMnOp"}, "params": {"description": "Updated by batch"}}
++{"id": "req_003", "context": "{{CONNECTED_ACCOUNT_ID}}", "path_params": {"id": "cus_3CdEfGhIjKlMnOp"}, "params": {"description": "Updated by batch"}}
+ ```
+ 
+ #### Endpoint - /v1/customers/:id (DELETE)
+@@ -266,6 +304,15 @@
+ {"id": "req_002", "path_params": {"id": "ii_2BcDeFgHiJkLmNo"}}
+ ```
+ 
++#### Endpoint - /v1/invoices (POST)
++
++For the `POST /v1/invoices` endpoint:
++
++```json
++{"id": "req_001", "params": {"customer": "cus_1AbCdEfGhIjKlMn", "collection_method": "send_invoice", "days_until_due": 30}}
++{"id": "req_002", "params": {"customer": "cus_2BcDeFgHiJkLmNo", "collection_method": "charge_automatically", "metadata": {"order_id": "order_001"}}}
++```
++
+ #### Endpoint - /v1/invoices/:id (POST)
+ 
+ For the `POST /v1/invoices/:id` endpoint:
+@@ -311,6 +358,60 @@
+ {"id": "req_002", "path_params": {"invoice": "in_2BcDeFgHiJkLmNo"}, "params": {}}
+ ```
+ 
++#### Endpoint - /v1/issuing/cards/:card (POST)
++
++For the `POST /v1/issuing/cards/:card` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"card": "ic_1AbCdEfGhIjKlMn"}, "params": {"metadata": {"order_id": "order_001"}}}
++{"id": "req_002", "path_params": {"card": "ic_2BcDeFgHiJkLmNo"}, "params": {"metadata": {"order_id": "order_002"}}}
++```
++
++#### Endpoint - /v1/issuing/disputes (POST)
++
++For the `POST /v1/issuing/disputes` endpoint:
++
++```json
++{"id": "req_001", "params": {"transaction": "ipi_1AbCdEfGhIjKlMn", "evidence": {"reason": "fraudulent", "fraudulent": {"explanation": "I did not authorize this transaction"}}}}
++{"id": "req_002", "params": {"transaction": "ipi_2BcDeFgHiJkLmNo", "evidence": {"reason": "fraudulent", "fraudulent": {"explanation": "I did not authorize this transaction"}}}}
++```
++
++#### Endpoint - /v1/issuing/disputes/:dispute (POST)
++
++For the `POST /v1/issuing/disputes/:dispute` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"dispute": "idp_1AbCdEfGhIjKlMn"}, "params": {"metadata": {"case_id": "case_001"}}}
++{"id": "req_002", "path_params": {"dispute": "idp_2BcDeFgHiJkLmNo"}, "params": {"metadata": {"case_id": "case_002"}}}
++```
++
++#### Endpoint - /v1/issuing/disputes/:dispute/submit (POST)
++
++For the `POST /v1/issuing/disputes/:dispute/submit` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"dispute": "idp_1AbCdEfGhIjKlMn"}}
++{"id": "req_002", "path_params": {"dispute": "idp_2BcDeFgHiJkLmNo"}}
++```
++
++#### Endpoint - /v1/payment_methods (POST)
++
++For the `POST /v1/payment_methods` endpoint:
++
++```json
++{"id": "req_001", "params": {"type": "card", "card": {"token": "tok_visa"}}}
++{"id": "req_002", "params": {"type": "card", "card": {"token": "tok_mastercard"}}}
++```
++
++#### Endpoint - /v1/payment_methods/:payment_method (POST)
++
++For the `POST /v1/payment_methods/:payment_method` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"payment_method": "pm_1AbCdEfGhIjKlMn"}, "params": {"billing_details": {"name": "Jane Doe"}}}
++{"id": "req_002", "path_params": {"payment_method": "pm_2BcDeFgHiJkLmNo"}, "params": {"billing_details": {"name": "John Smith"}}}
++```
++
+ #### Endpoint - /v1/plans (POST)
+ 
+ For the `POST /v1/plans` endpoint:
+@@ -353,7 +454,7 @@
+ 
+ ```json
+ {"id": "req_001", "params": {"name": "Premium Widget"}}
+-{"id": "req_002", "context": "acct_1234567890", "params": {"name": "Basic Widget", "description": "An affordable widget", "metadata": {"category": "widgets"}}}
++{"id": "req_002", "context": "{{CONNECTED_ACCOUNT_ID}}", "params": {"name": "Basic Widget", "description": "An affordable widget", "metadata": {"category": "widgets"}}}
+ ```
+ 
+ #### Endpoint - /v1/products/:id (POST)
+@@ -410,6 +511,51 @@
+ {"id": "req_002", "path_params": {"id": "promo_2BcDeFgHiJkLmNo"}, "params": {"metadata": {"tier": "premium"}}}
+ ```
+ 
++#### Endpoint - /v1/quotes (POST)
++
++For the `POST /v1/quotes` endpoint:
++
++```json
++{"id": "req_001", "params": {"customer": "cus_1AbCdEfGhIjKlMn", "line_items": [{"price": "price_1AbCdEfGhIjKlMn", "quantity": 1}]}}
++{"id": "req_002", "params": {"customer": "cus_2BcDeFgHiJkLmNo", "line_items": [{"price": "price_2BcDeFgHiJkLmNo", "quantity": 5}], "description": "Annual renewal"}}
++```
++
++#### Endpoint - /v1/quotes/:quote (POST)
++
++For the `POST /v1/quotes/:quote` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"quote": "qt_1AbCdEfGhIjKlMn"}, "params": {"description": "Updated by batch"}}
++{"id": "req_002", "path_params": {"quote": "qt_2BcDeFgHiJkLmNo"}, "params": {"metadata": {"campaign": "q3_renewals"}}}
++```
++
++#### Endpoint - /v1/quotes/:quote/accept (POST)
++
++For the `POST /v1/quotes/:quote/accept` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"quote": "qt_1AbCdEfGhIjKlMn"}}
++{"id": "req_002", "path_params": {"quote": "qt_2BcDeFgHiJkLmNo"}}
++```
++
++#### Endpoint - /v1/quotes/:quote/cancel (POST)
++
++For the `POST /v1/quotes/:quote/cancel` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"quote": "qt_1AbCdEfGhIjKlMn"}}
++{"id": "req_002", "path_params": {"quote": "qt_2BcDeFgHiJkLmNo"}}
++```
++
++#### Endpoint - /v1/quotes/:quote/finalize (POST)
++
++For the `POST /v1/quotes/:quote/finalize` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"quote": "qt_1AbCdEfGhIjKlMn"}}
++{"id": "req_002", "path_params": {"quote": "qt_2BcDeFgHiJkLmNo"}, "params": {"expires_at": 1798761600}}
++```
++
+ #### Endpoint - /v1/radar/value_list_items (POST)
+ 
+ For the `POST /v1/radar/value_list_items` endpoint:
+@@ -419,6 +565,15 @@
+ {"id": "req_002", "params": {"value_list": "rsl_1AbCdEfGhIjKlMn", "value": "5.6.7.8"}}
+ ```
+ 
++#### Endpoint - /v1/radar/value_lists/:value_list (POST)
++
++For the `POST /v1/radar/value_lists/:value_list` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"value_list": "rsl_1AbCdEfGhIjKlMn"}, "params": {"name": "Emails for manual review"}}
++{"id": "req_002", "path_params": {"value_list": "rsl_2BcDeFgHiJkLmNo"}, "params": {"name": "IP addresses for manual review"}}
++```
++
+ #### Endpoint - /v1/subscription_items (POST)
+ 
+ For the `POST /v1/subscription_items` endpoint:
+@@ -451,8 +606,8 @@
+ For the `POST /v1/subscription_schedules` endpoint:
+ 
+ ```json
+-{"id": "req_001", "params": {"customer": "cus_1AbCdEfGhIjKlMn", "start_date": 1640995200, "phases": [{"items": [{"price": "price_1AbCdEfGhIjKlMn", "quantity": 1}], "iterations": 12}]}}
+-{"id": "req_002", "params": {"customer": "cus_2BcDeFgHiJkLmNo", "start_date": 1640995200, "phases": [{"items": [{"price": "price_2BcDeFgHiJkLmNo", "quantity": 2}], "iterations": 6}]}}
++{"id": "req_001", "params": {"customer": "cus_1AbCdEfGhIjKlMn", "start_date": 1640995200, "phases": [{"items": [{"price": "price_1AbCdEfGhIjKlMn", "quantity": 1}], "duration": {"interval": "month", "interval_count": 12}}]}}
++{"id": "req_002", "params": {"customer": "cus_2BcDeFgHiJkLmNo", "start_date": 1640995200, "phases": [{"items": [{"price": "price_2BcDeFgHiJkLmNo", "quantity": 2}], "duration": {"interval": "month", "interval_count": 6}}]}}
+ ```
+ 
+ #### Endpoint - /v1/subscription_schedules/:id (POST)
+@@ -498,7 +653,7 @@
+ ```json
+ {"id": "req_001", "path_params": {"id": "sub_1AbCdEfGhIjKlMn"}, "params": {"description": "Updated subscription description"}}
+ {"id": "req_002", "path_params": {"id": "sub_2BcDeFgHiJkLmNo"}, "params": {"metadata": {"migration_batch": "v2"}}}
+-{"id": "req_003", "context": "acct_1234567890", "path_params": {"id": "sub_3CdEfGhIjKlMnOp"}, "params": {"cancel_at_period_end": true}}
++{"id": "req_003", "context": "{{CONNECTED_ACCOUNT_ID}}", "path_params": {"id": "sub_3CdEfGhIjKlMnOp"}, "params": {"cancel_at_period_end": true}}
+ ```
+ 
+ #### Endpoint - /v1/subscriptions/:id (DELETE)
+@@ -516,7 +671,7 @@
+ 
+ ```json
+ {"id": "req_001", "path_params": {"id": "sub_1AbCdEfGhIjKlMn"}, "params": {"billing_mode": {"type": "flexible"}}}
+-{"id": "req_002", "context": "acct_1234567890", "path_params": {"id": "sub_2BcDeFgHiJkLmNo"}, "params": {"billing_mode": {"type": "flexible", "flexible": {"proration_discounts": "included"}}}}
++{"id": "req_002", "context": "{{CONNECTED_ACCOUNT_ID}}", "path_params": {"id": "sub_2BcDeFgHiJkLmNo"}, "params": {"billing_mode": {"type": "flexible", "flexible": {"proration_discounts": "included"}}}}
+ ```
+ 
+ #### Endpoint - /v1/subscriptions/:subscription/pause (POST)
+@@ -528,6 +683,15 @@
+ {"id": "req_002", "path_params": {"subscription": "sub_2BcDeFgHiJkLmNo"}, "params": {}}
+ ```
+ 
++#### Endpoint - /v1/subscriptions/:subscription/resume (POST)
++
++For the `POST /v1/subscriptions/:subscription/resume` endpoint:
++
++```json
++{"id": "req_001", "path_params": {"subscription": "sub_1AbCdEfGhIjKlMn"}, "params": {"billing_cycle_anchor": "now"}}
++{"id": "req_002", "path_params": {"subscription": "sub_2BcDeFgHiJkLmNo"}, "params": {"billing_cycle_anchor": "unchanged"}}
++```
++
+ #### Endpoint - /v1/tax/registrations (POST)
+ 
+ For the `POST /v1/tax/registrations` endpoint:
+@@ -552,6 +716,15 @@
+ 
+ ```json
+ {"id": "req_001", "params": {"defaults": {"tax_code": "txcd_10000000"}}}
++```
++
++#### Endpoint - /v1/tax/transactions/create_reversal (POST)
++
++For the `POST /v1/tax/transactions/create_reversal` endpoint:
++
++```json
++{"id": "req_001", "params": {"original_transaction": "tax_txn_1abc", "reference": "refund_001", "mode": "full"}}
++{"id": "req_002", "params": {"original_transaction": "tax_txn_2def", "reference": "refund_002", "mode": "full"}}
+ ```
+ 
+ #### Endpoint - /v1/tax_rates/:id (POST)
+@@ -592,10 +765,10 @@
+ ```curl
+ curl https://api.stripe.com/v2/core/batch_jobs/batchv2_AbCdEfGhIjKlMnOpQrStUvWxYz \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
+-```
+-
+-The content type for this request is a JSON file. While the job is running, `status_details` includes real-time progress counts:
++  -H "Stripe-Version: 2026-12-16.preview"
++```
++
++While the job is running, `status_details` includes real-time progress counts:
+ 
+ ```json
+ {
+@@ -623,21 +796,21 @@
+ | `validating` | Stripe accepted the uploaded file and is validating it. Skipped when `skip_validation` is `true`. |
+ | `in_progress` | Validation passed (or was skipped) and Stripe is processing requests. |
+ | `complete` | All requests have been processed. Results are available for download. |
+-| `cancelling` | A cancelation was requested. Stripe is finishing in-flight requests. |
++| `cancelling` | A cancellation was requested. Stripe is finishing in-flight requests. |
+ 
+ ### Terminal statuses
+ 
+ | Status | Description |
+ | --- | --- |
+-| `validation_failed` | The input file contains errors. No requests were processed. Check the batch job object for error details. This is only applicable when `skip_validation: false`. |
++| `validation_failed` | The input file contains errors or exceeds the endpoint’s line limit. Stripe processed no requests. Check the batch job object for error details. Line-limit failures can occur even when `skip_validation` is `true`. |
+ | `batch_failed` | An unexpected error occurred during processing. |
+-| `cancelled` | The batch job was canceled. Partial results might be available. |
++| `canceled` | The batch job was canceled. Partial results might be available. |
+ | `upload_timeout` | The upload URL expired before the file was uploaded. Create a new batch job. |
+ | `timeout` | The batch job exceeded the maximum processing duration of 7 days. Partial results might be available. |
+ 
+ ### Validation
+ 
+-When `skip_validation` is `false` (the default), Stripe validates the entire input file before processing any requests. This validation catches errors such as:
++When `skip_validation` is `false`, Stripe validates the entire input file before processing any requests. This validation catches errors such as:
+ 
+ - Invalid JSON on any line
+ - Missing or invalid `id` fields
+@@ -645,15 +818,19 @@
+ - Missing required `path_params` for the target endpoint
+ - Invalid `api_version` values
+ 
+-For `/v1` endpoints, validation also checks the parameters in each request, so unknown parameters and invalid parameter values fail validation. Errors that depend on the state of the objects you reference, such as migrating a subscription that isn’t active, only appear when Stripe executes the request. These failures appear in the results file with a non-`200` status. To catch them before you run a large batch, [test your input with a small batch](https://docs.stripe.com/batch-api/best-practices.md#test-with-a-small-batch-first) first.
++For `/v1` endpoints, validation also checks the parameters in each request, so unknown parameters and invalid parameter values fail validation. Errors that depend on the state of the objects you reference, such as migrating a subscription that uses an unsupported feature, only appear when Stripe executes the request. These failures appear in the results file with a non-`200` status. To catch them before you run a large batch, [test your input with a small batch](https://docs.stripe.com/batch-api/best-practices.md#test-with-a-small-batch-first) first.
++
++For `/v2` endpoints, pre-validation checks the request envelope, not the body parameters. Body parameter errors appear during execution as per-line errors in the results file, while other requests can succeed.
+ 
+ If validation fails, the status changes to `validation_failed`, and Stripe doesn’t attempt any requests. The batch job object includes details about the first error it encounters.
+ 
+-When `skip_validation` is `true`, the job transitions directly from `ready_for_upload` to `in_progress` after upload. Errors in individual requests appear in the results file instead of blocking the entire batch. A line with an invalid `api_version` returns a `400` status with `Invalid API version.` without executing its API request. Other valid lines can still run.
++When `skip_validation` is `true`, the job transitions directly from `ready_for_upload` to `in_progress` after upload, unless the file exceeds the endpoint’s line limit. Files that exceed this limit transition to `validation_failed` without processing any requests. Errors in individual requests appear in the results file instead of blocking the entire batch. A line with an invalid `api_version` returns a `400` status with `Invalid API version.` without executing its API request. Other valid lines can still run.
+ 
+ ### Webhook events
+ 
+ Batch jobs emit v2 thin events for every lifecycle transition. To receive these events, you must configure a [v2 event destination](https://docs.stripe.com/events/set-up-events.md).
++
++Before processing events, [verify webhook signatures](https://docs.stripe.com/events/set-up-events.md#signature-checking) using the signing secret for your v2 event destination.
+ 
+ Batch job events require v2 event destinations. They aren’t delivered to v1 webhook endpoints.
+ 
+@@ -672,7 +849,7 @@
+ | `v2.core.batch_job.upload_timeout` | The upload URL expired before the file was uploaded. |
+ | `v2.core.batch_job.updated` | The batch job status or progress changed. |
+ 
+-All batch job events include the metadata you provided when creating the job. Use this to correlate events with your internal systems.
++Batch job events are thin events that reference the batch job through `related_object`. To correlate an event with your internal systems, retrieve the batch job and read its `metadata` field.
+ 
+ When `notification_suppression` is set to `{"scope": "all"}`, webhooks from the underlying API operations (for example, subscription update events) are suppressed. Batch-level events listed above are always delivered regardless of this setting.
+ 
+@@ -707,9 +884,11 @@
+ Download the file using the URL in `status_details.complete.output_file.download_url.url`. Stripe provides an output file when the batch job reaches any of these states:
+ 
+ - `complete`
+-- `cancelled`
++- `canceled`
+ - `timeout`
+ - `validation_failed`
++
++If the job reaches `batch_failed` after processing some requests, `status_details.batch_failed.partial_output_file` contains the results processed before the failure. This field is absent if the job failed before producing any output.
+ 
+ To see when the download URL expires, check the `expires_at` field for the deadline.
+ 
+@@ -764,12 +943,12 @@
+   "id": "req_003",
+   "response": {
+     "error": {
+-      "message": "This subscription cannot be migrated because it is not active. Current status is canceled.",
+-      "type": "invalid_request_error",
+-      "code": "resource_invalid_state"
++      "message": "No such subscription: 'sub_3CdEfGhIjKlMnOp'",
++      "param": "subscription",
++      "type": "invalid_request_error"
+     }
+   },
+-  "status": 400
++  "status": 404
+ }
+ ```
+ 
+@@ -778,7 +957,7 @@
+ ```json
+ {
+   "id": "req_001",
+-  "context": "acct_1234567890",
++  "context": "{{CONNECTED_ACCOUNT_ID}}",
+   "response": {
+     "id": "sub_1AbCdEfGhIjKlMn",
+     "object": "subscription",
+@@ -819,10 +998,10 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/batch_jobs/batchv2_AbCdEfGhIjKlMnOpQrStUvWxYz/cancel \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
+-```
+-
+-Cancelation is asynchronous. The job first transitions to `cancelling` while in-flight requests finish, then to `cancelled`. Any partial results from requests processed before cancelation are available in the results file.
++  -H "Stripe-Version: 2026-12-16.preview"
++```
++
++Cancellation is asynchronous. The job first transitions to `cancelling` while in-flight requests finish, then to `canceled`. Any partial results from requests processed before cancellation are available in the results file.
+ 
+ ## Use with Connect
+ 
+@@ -831,8 +1010,9 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/batch_jobs \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
++    "skip_validation": false,
+     "endpoint": {
+         "path": "/v1/subscriptions/:id/migrate",
+         "http_method": "post"
+@@ -843,9 +1023,9 @@
+ In the input file, add `context` to each line that should run as a connected account:
+ 
+ ```json
+-{"id": "req_001", "context": "acct_1AbCdEfGhIjKlMn", "path_params": {"id": "sub_1AbCdEfGhIjKlMn"}, "params": {"billing_cycle_anchor": "unchanged"}}
+-{"id": "req_002", "context": "acct_2BcDeFgHiJkLmNo", "path_params": {"id": "sub_2BcDeFgHiJkLmNo"}, "params": {"billing_cycle_anchor": "unchanged"}}
+-{"id": "req_003", "path_params": {"id": "sub_3CdEfGhIjKlMnOp"}, "params": {"billing_cycle_anchor": "unchanged"}}
++{"id": "req_001", "context": "acct_1AbCdEfGhIjKlMn", "path_params": {"id": "sub_1AbCdEfGhIjKlMn"}, "params": {"billing_mode": {"type": "flexible"}}}
++{"id": "req_002", "context": "acct_2BcDeFgHiJkLmNo", "path_params": {"id": "sub_2BcDeFgHiJkLmNo"}, "params": {"billing_mode": {"type": "flexible"}}}
++{"id": "req_003", "path_params": {"id": "sub_3CdEfGhIjKlMnOp"}, "params": {"billing_mode": {"type": "flexible"}}}
+ ```
+ 
+ Lines without `context` run as the platform account. Lines with `context` run as the specified connected account. You can mix both in the same batch file.

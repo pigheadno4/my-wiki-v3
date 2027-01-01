@@ -1,0 +1,53 @@
+--- raw/stripe-payments-customer-balance-invoicing-sepa-ct-migration-2026-11-07.md
++++ raw/stripe-payments-customer-balance-invoicing-sepa-ct-migration-2026-12-29.md
+@@ -46,13 +46,13 @@
+ 
+ #### API
+ 
+-> If you previously had SEPA Credit Transfer toggled on in your [Invoice Template Settings](https://dashboard.stripe.com/settings/billing/invoice), and you were creating invoices or subscriptions without passing the [payment_settings.payment_method_types](https://docs.stripe.com/api/invoices/create.md#create_invoice-payment_settings-payment_method_types) parameter, you’ll now need to explicitly list payment_method_types in your new integration to include `customer_balance` as a payment method type as part of migrating to EUR Bank Transfers.
++> If you previously had SEPA Credit Transfer toggled on in your [Invoice Template Settings](https://dashboard.stripe.com/settings/billing/invoice), and you were creating invoices or subscriptions without passing the [payment_settings.payment_method_types](https://docs.stripe.com/api/invoices/create.md#create-payment_settings-payment_method_types) parameter, you’ll now need to explicitly list payment_method_types in your new integration to include `customer_balance` as a payment method type as part of migrating to EUR Bank Transfers.
+ 
+ 1. Create a test customer:
+ 
+    > #### Use the Accounts v2 API to represent customers
+    > 
+-   > The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++   > The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+    > 
+    > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+    > 
+@@ -63,7 +63,7 @@
+    ```curl
+    curl -X POST https://api.stripe.com/v2/core/accounts \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-     -H "Stripe-Version: 2026-10-28.preview" \
++     -H "Stripe-Version: 2026-12-16.preview" \
+      --json '{
+        "contact_email": "jenny.rosen@example.com",
+        "display_name": "Jenny Rosen",
+@@ -94,14 +94,14 @@
+      -u "<<YOUR_SECRET_KEY>>:" \
+      -d amount=1234 \
+      -d currency=eur \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+      -d "description=Professional services"
+    ```
+ 
+    ```curl
+    curl https://api.stripe.com/v1/invoices \
+      -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+      -d "payment_settings[payment_method_types][]=sepa_credit_transfer" \
+      -d collection_method=send_invoice
+    ```
+@@ -125,7 +125,7 @@
+    ```curl
+    curl https://api.stripe.com/v1/subscriptions \
+      -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+      -d "items[0][price]={{PRICE_ID}}" \
+      -d collection_method=send_invoice \
+      -d days_until_due=30 \

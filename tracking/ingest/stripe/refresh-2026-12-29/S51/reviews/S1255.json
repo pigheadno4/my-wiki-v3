@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1255",
+    "stage": "source",
+    "raw_sha256": "1bbce725a0a48e61eddddf3b3d9722bad2d31d94126599345561e3d8bcc8e7bf",
+    "result_sha256": "80c41e81759e4360cf8c7af6ceb72b69eb0f0ac890c343186509096b546671c9",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1255",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billing-subscriptions-usage-based-legacy-migration-guide.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide",
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29.md",
+    "raw_sha256": "1bbce725a0a48e61eddddf3b3d9722bad2d31d94126599345561e3d8bcc8e7bf",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "0ebd3988dcdcd5cd774b76b14dc550bc76d6aa7849be88ff8a7deaf9df00a06f",
+    "concept_baseline": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1255",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Migrate Legacy Usage Records to Billing Meters\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md\"\ntags: [stripe, billing, usage-records, meters, migration]\n---\n\n## December 29, 2026 · Migrate to billing meters\n\nStripe recommends Metronome for integrations still using legacy Usage Records that haven’t adopted Billing Meters, and for new integrations. Existing Billing Meters integrations remain fully supported, and this guide explains how to migrate to meters when choosing basic usage-based billing.\n\n- Billing Meters lack the legacy `max` aggregation formula. Create a meter and a new metered Price on the same Product as the old Price.\n- Continue sending Usage Records until migration is complete while reporting Meter Events in parallel. Meter usage stays off customer invoices until customers subscribe to the new Price.\n- Update an existing subscription schedule or create one if absent, then schedule the Price switch for the billing period end. Use API version `2025-02-24.acacia` or earlier for legacy reporting and schedule updates. Starting with `2025-03-31.basil`, Stripe removes the legacy Usage Records APIs and requires meters for metered Prices.\n\nOn November 7, 2026, the guide called Billing Meters Stripe’s “only solution” for usage-based billing (line 9). On December 29, 2026, it recommends Metronome for new integrations and Usage Records users who haven’t adopted meters, confirms continued support for existing meter integrations and makes the basic billing migration an explicit choice (lines 9–13). This resolves the earlier wording conflict. The parallel reporting and schedule update requirements remain unchanged (November lines 58–60 and 173–175, December lines 62–64 and 177–179).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29|Migrate to billing meters, December 29]] · December 29, 2026, lines 9–23 for product choice and aggregation limits, 33–74 for meter setup and parallel reporting, 90–100 and 177–235 for the scheduled switch, 237–286 for existing schedules and 288–344 for testing and SDK guidance.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Migration scope\n\nThe November 7, 2026 [[stripe|Stripe]] migration guide covers moving legacy Usage Records to basic Billing Meters. Meters can record events before a customer has a Subscription, and one Meter can track multiple customers. The guide describes high-throughput reporting and excludes the legacy `max` aggregation formula from this Meter migration path (migration raw lines 7–25).\n\n> [!warning] Contradiction\n> The migration capture calls Billing Meters Stripe’s “only solution” for usage-based billing (migration raw line 9). The separate November [[source-stripe-usage-based-billing-recording-usage#Overview|Record usage for billing guide]] recommends Metronome for most new integrations, including adding usage pricing to flat-rate subscriptions ([[raw/stripe-billing-subscriptions-usage-based-recording-usage-2026-11-07|recording raw]] lines 9–17). Use this migration workflow for moving Usage Records to Billing Meters. The two statements establish neither a universal migration requirement nor access for a particular account.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-pricing-models]] — Separate legacy pricing context as a pre-migration reference.\n\n## Prepare the Meter and report in parallel\n\n1. Create a Billing Meter. The example sets an event name and `default_aggregation.formula=sum`. Create a new metered Price with `recurring.meter` on the **same Product** as the old Price (migration raw lines 29–54).\n2. Keep submitting legacy Usage Records until migration is complete. The guide says the legacy API is removed starting with `2025-03-31.basil`. Use `2025-02-24.acacia` or earlier for the legacy requests. Begin sending Meter Events to `/v1/billing/meter_events` alongside them. Usage sent to the Meter stays off customer invoices until they subscribe to the new Price (migration raw lines 56–72).\n3. Optionally query the Meter’s event summaries by Customer and time window. The ingestion example uses a request `identifier` with an idempotency-named placeholder. The sample does not set an HTTP `Idempotency-Key` header (migration raw lines 62–84).\n\nThe migration guide’s “one-hour reporting grace” describes the default **invoice finalization** period. The separate [[source-stripe-usage-based-billing-configure-grace-period#Which invoices include usage reported during grace|finalization guide]] describes configurable delay and limits late inclusion to eligible cycle and schedule phase-transition invoices for metered items. Threshold invoices use usage before invoice creation, and a mid-cycle Price change excludes grace-period usage. These timing rules do not establish that usage sent before cutover will be billed on the old Price (migration raw lines 9–13 and 58–60; [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07|finalization raw]] lines 9–15 and 61–76).\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-recording-usage]] — Dated legacy Usage Records route for the pre-migration side of parallel reporting.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy#March 2025 Basil legacy usage billing retirement]] — 2025-03-31.basil reference. March migration from legacy Usage Records and price fields to Billing Meters.\n\n## Switch Price at a billing-period boundary\n\nList Subscriptions using the old Price and expand `data.schedule`. Update each existing schedule, or create a schedule using `from_subscription` when none exists. Keep the old Price in the current phase and add a phase with the new Price at period end. The existing-schedule example preserves the current phase’s `trial_end` (migration raw lines 86–175 and 177–282).\n\nThe surrounding prose requires a Stripe API version on or before `2025-02-24.acacia` for the schedule update. The cURL examples omit the header. Starting with `2025-03-31.basil`, metered Prices must be backed by Meters, per the capture (migration raw lines 173–175 and 222–231).\n\nTest a Customer on the old Price, create or update its schedule and simulate the phase transition, including mock usage reporting if appropriate. The guide describes a validation plan and separately links SDK-only maintenance without migrating Usage Records. No migration was observed (migration raw lines 284–340).\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade]] — Separate interim SDK compatibility guide for integrations retaining Usage Records.\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Ingestion Methods]] — Meter Events and alternate ingestion routes.\n- [[source-stripe-billing-subscriptions-usage-based-legacy#Legacy Usage Records and SDK upgrades]] — legacy operation and pre-Basil SDK maintenance.\n- [[source-stripe-usage-based-billing-recording-usage#Key takeaways]] — basic Meter usage reporting.\n- [[source-stripe-subscriptions-schedules#Updating schedules]] — phase update guidance.\n- [[source-stripe-usage-based-billing-configure-grace-period#Which invoices include usage reported during grace]] — eligible usage and finalization paths.\n\n- [[source-stripe-usage-based-billing-recording-usage-api]] — Modern usage-recording API guide.\n\n- [[source-stripe-subscriptions-schedules]] — Separate Subscription Schedules guide.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29|December 29, 2026 · Migrate to billing meters]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md).",
+        "location": "L9"
+      },
+      {
+        "text": "If you already use billing meters, you can continue using them. Basic usage-based billing remains fully supported for these integrations.",
+        "location": "L11"
+      },
+      {
+        "text": "This guide covers migration from usage records to billing meters if you choose basic usage-based billing.",
+        "location": "L13"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1255-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide#December 29, 2026 · Migrate to billing meters|Migrate to billing meters]] — Stripe migration guide for legacy Usage Records users choosing basic Billing Meters, with Metronome recommendations and pre-Basil API requirements.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29.md",
+    "raw_sha256": "1bbce725a0a48e61eddddf3b3d9722bad2d31d94126599345561e3d8bcc8e7bf",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1255",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and both standalone answers. December lines 9–13 resolve November’s exclusive wording while preserving support for existing meter integrations. The chapter accurately retains the aggregation restriction, same-Product requirement, parallel reporting, invoice timing, schedule conditions and API version limits. All three quotes match their stated locations. The reciprocal link identifies the correct migration scope and dated heading. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1255-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1255",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c0da0b5043f2afbd18ad19b368f0e5c2956dad5e1dd6447eb2080a6e356cf01f",
+    "deadline": 165,
+    "bytes": 59330,
+    "thread_sha256": "6015b0d18b60acd5a7a2e1c08f8f7a38286341b1cb315f5e758b283b01c616f5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22961,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:05+00:00",
+    "elapsed": 19.76717208395712,
+    "answer": "a9cf57cc98475860a1edacc3a471beb6b10414d9435ecd3c9f839ff5e89b3dd3"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:32:46+00:00",
+    "job": "S1255",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c0da0b5043f2afbd18ad19b368f0e5c2956dad5e1dd6447eb2080a6e356cf01f",
+    "deadline": 165,
+    "bytes": 59330,
+    "thread_sha256": "6015b0d18b60acd5a7a2e1c08f8f7a38286341b1cb315f5e758b283b01c616f5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22961,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:33:05+00:00",
+    "elapsed": 19.76717208395712,
+    "answer": "a9cf57cc98475860a1edacc3a471beb6b10414d9435ecd3c9f839ff5e89b3dd3"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md)."
+      },
+      {
+        "line": 11,
+        "text": "If you already use billing meters, you can continue using them. Basic usage-based billing remains fully supported for these integrations."
+      },
+      {
+        "line": 13,
+        "text": "This guide covers migration from usage records to billing meters if you choose basic usage-based billing."
+      }
+    ],
+    "summary": "Stripe recommends Metronome for integrations still using legacy Usage Records that haven’t adopted Billing Meters, and for new integrations. Existing Billing Meters integrations remain fully supported, and this guide explains how to migrate to meters when choosing basic usage-based billing.",
+    "details": "- Billing Meters lack the legacy `max` aggregation formula. Create a meter and a new metered Price on the same Product as the old Price.\n- Continue sending Usage Records until migration is complete while reporting Meter Events in parallel. Meter usage stays off customer invoices until customers subscribe to the new Price.\n- Update an existing subscription schedule or create one if absent, then schedule the Price switch for the billing period end. Use API version `2025-02-24.acacia` or earlier for legacy reporting and schedule updates. Starting with `2025-03-31.basil`, Stripe removes the legacy Usage Records APIs and requires meters for metered Prices.",
+    "change": "On November 7, 2026, the guide called Billing Meters Stripe’s “only solution” for usage-based billing (line 9). On December 29, 2026, it recommends Metronome for new integrations and Usage Records users who haven’t adopted meters, confirms continued support for existing meter integrations and makes the basic billing migration an explicit choice (lines 9–13). This resolves the earlier wording conflict. The parallel reporting and schedule update requirements remain unchanged (November lines 58–60 and 173–175, December lines 62–64 and 177–179).",
+    "locator": "December 29, 2026, lines 9–23 for product choice and aggregation limits, 33–74 for meter setup and parallel reporting, 90–100 and 177–235 for the scheduled switch, 237–286 for existing schedules and 288–344 for testing and SDK guidance.",
+    "caption": "Stripe migration guide for legacy Usage Records users choosing basic Billing Meters, with Metronome recommendations and pre-Basil API requirements.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how to migrate legacy Usage Records to Billing Meters when choosing basic usage-based billing. Stripe recommends Metronome for Usage Records users who haven’t adopted meters. The meter path excludes `max` aggregation and requires a new Price on the same Product. Continue legacy reporting alongside Meter Events until migration completes and switch Prices at billing period end. Legacy reporting and schedule updates require API version `2025-02-24.acacia` or earlier because `2025-03-31.basil` removes the legacy APIs and requires meters for metered Prices (lines 9–23, 45–55, 62–64, 90–92 and 177–179).",
+      "On November 7, 2026, Stripe’s migration guide called Billing Meters its “only solution” for usage-based billing (line 9). On December 29, 2026, it recommends Metronome for new integrations and Usage Records users who haven’t adopted meters, confirms full support for existing meter integrations and presents migration to meters as an option for basic billing (lines 9–13). Evaluate product compatibility before choosing the migration path. For teams choosing meters, parallel reporting and the `2025-02-24.acacia` cutoff for legacy requests and schedule updates remain unchanged (November lines 58–60 and 173–175, December lines 62–64 and 177–179)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:31:25+00:00",
+    "job": "S1255",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0cb0de20051b67a73596f3424a0eb8eaf84efd52a606bfccb0710f1f1d3b0a2d",
+    "deadline": 165,
+    "bytes": 52888,
+    "thread_sha256": "b71516b9edd9f346759972ff7777ee923f035b415e6b1bb4f5fe5e1c6b7d97eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21333,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 811,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:31:53+00:00",
+    "elapsed": 27.571407957933843,
+    "answer": "b8ec6d961a4f4f8533360e5a49336c2d68ba19dcb4c4e28277128b6f97504ebd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:31:25+00:00",
+    "job": "S1255",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0cb0de20051b67a73596f3424a0eb8eaf84efd52a606bfccb0710f1f1d3b0a2d",
+    "deadline": 165,
+    "bytes": 52888,
+    "thread_sha256": "b71516b9edd9f346759972ff7777ee923f035b415e6b1bb4f5fe5e1c6b7d97eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21333,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 811,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:31:53+00:00",
+    "elapsed": 27.571407957933843,
+    "answer": "b8ec6d961a4f4f8533360e5a49336c2d68ba19dcb4c4e28277128b6f97504ebd"
+  },
+  "source/approved.json": {
+    "job": "S1255",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1255",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Migrate Legacy Usage Records to Billing Meters\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/usage-based-legacy/migration-guide\"\nraw_files:\n  - \"stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07.md\"\ntags: [stripe, billing, usage-records, meters, migration]\n---\n\n## December 29, 2026 · Migrate to billing meters\n\nStripe recommends Metronome for integrations still using legacy Usage Records that haven’t adopted Billing Meters, and for new integrations. Existing Billing Meters integrations remain fully supported, and this guide explains how to migrate to meters when choosing basic usage-based billing.\n\n- Billing Meters lack the legacy `max` aggregation formula. Create a meter and a new metered Price on the same Product as the old Price.\n- Continue sending Usage Records until migration is complete while reporting Meter Events in parallel. Meter usage stays off customer invoices until customers subscribe to the new Price.\n- Update an existing subscription schedule or create one if absent, then schedule the Price switch for the billing period end. Use API version `2025-02-24.acacia` or earlier for legacy reporting and schedule updates. Starting with `2025-03-31.basil`, Stripe removes the legacy Usage Records APIs and requires meters for metered Prices.\n\nOn November 7, 2026, the guide called Billing Meters Stripe’s “only solution” for usage-based billing (line 9). On December 29, 2026, it recommends Metronome for new integrations and Usage Records users who haven’t adopted meters, confirms continued support for existing meter integrations and makes the basic billing migration an explicit choice (lines 9–13). This resolves the earlier wording conflict. The parallel reporting and schedule update requirements remain unchanged (November lines 58–60 and 173–175, December lines 62–64 and 177–179).\n\nEvidence — [[raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29|Migrate to billing meters, December 29]] · December 29, 2026, lines 9–23 for product choice and aggregation limits, 33–74 for meter setup and parallel reporting, 90–100 and 177–235 for the scheduled switch, 237–286 for existing schedules and 288–344 for testing and SDK guidance.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Migration scope\n\nThe November 7, 2026 [[stripe|Stripe]] migration guide covers moving legacy Usage Records to basic Billing Meters. Meters can record events before a customer has a Subscription, and one Meter can track multiple customers. The guide describes high-throughput reporting and excludes the legacy `max` aggregation formula from this Meter migration path (migration raw lines 7–25).\n\n> [!warning] Contradiction\n> The migration capture calls Billing Meters Stripe’s “only solution” for usage-based billing (migration raw line 9). The separate November [[source-stripe-usage-based-billing-recording-usage#Overview|Record usage for billing guide]] recommends Metronome for most new integrations, including adding usage pricing to flat-rate subscriptions ([[raw/stripe-billing-subscriptions-usage-based-recording-usage-2026-11-07|recording raw]] lines 9–17). Use this migration workflow for moving Usage Records to Billing Meters. The two statements establish neither a universal migration requirement nor access for a particular account.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-pricing-models]] — Separate legacy pricing context as a pre-migration reference.\n\n## Prepare the Meter and report in parallel\n\n1. Create a Billing Meter. The example sets an event name and `default_aggregation.formula=sum`. Create a new metered Price with `recurring.meter` on the **same Product** as the old Price (migration raw lines 29–54).\n2. Keep submitting legacy Usage Records until migration is complete. The guide says the legacy API is removed starting with `2025-03-31.basil`. Use `2025-02-24.acacia` or earlier for the legacy requests. Begin sending Meter Events to `/v1/billing/meter_events` alongside them. Usage sent to the Meter stays off customer invoices until they subscribe to the new Price (migration raw lines 56–72).\n3. Optionally query the Meter’s event summaries by Customer and time window. The ingestion example uses a request `identifier` with an idempotency-named placeholder. The sample does not set an HTTP `Idempotency-Key` header (migration raw lines 62–84).\n\nThe migration guide’s “one-hour reporting grace” describes the default **invoice finalization** period. The separate [[source-stripe-usage-based-billing-configure-grace-period#Which invoices include usage reported during grace|finalization guide]] describes configurable delay and limits late inclusion to eligible cycle and schedule phase-transition invoices for metered items. Threshold invoices use usage before invoice creation, and a mid-cycle Price change excludes grace-period usage. These timing rules do not establish that usage sent before cutover will be billed on the old Price (migration raw lines 9–13 and 58–60; [[raw/stripe-billing-subscriptions-usage-based-configure-grace-period-2026-11-07|finalization raw]] lines 9–15 and 61–76).\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-recording-usage]] — Dated legacy Usage Records route for the pre-migration side of parallel reporting.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy#March 2025 Basil legacy usage billing retirement]] — 2025-03-31.basil reference. March migration from legacy Usage Records and price fields to Billing Meters.\n\n## Switch Price at a billing-period boundary\n\nList Subscriptions using the old Price and expand `data.schedule`. Update each existing schedule, or create a schedule using `from_subscription` when none exists. Keep the old Price in the current phase and add a phase with the new Price at period end. The existing-schedule example preserves the current phase’s `trial_end` (migration raw lines 86–175 and 177–282).\n\nThe surrounding prose requires a Stripe API version on or before `2025-02-24.acacia` for the schedule update. The cURL examples omit the header. Starting with `2025-03-31.basil`, metered Prices must be backed by Meters, per the capture (migration raw lines 173–175 and 222–231).\n\nTest a Customer on the old Price, create or update its schedule and simulate the phase transition, including mock usage reporting if appropriate. The guide describes a validation plan and separately links SDK-only maintenance without migrating Usage Records. No migration was observed (migration raw lines 284–340).\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade]] — Separate interim SDK compatibility guide for integrations retaining Usage Records.\n\n## Related Pages\n\n- [[stripe-usage-based-billing#Ingestion Methods]] — Meter Events and alternate ingestion routes.\n- [[source-stripe-billing-subscriptions-usage-based-legacy#Legacy Usage Records and SDK upgrades]] — legacy operation and pre-Basil SDK maintenance.\n- [[source-stripe-usage-based-billing-recording-usage#Key takeaways]] — basic Meter usage reporting.\n- [[source-stripe-subscriptions-schedules#Updating schedules]] — phase update guidance.\n- [[source-stripe-usage-based-billing-configure-grace-period#Which invoices include usage reported during grace]] — eligible usage and finalization paths.\n\n- [[source-stripe-usage-based-billing-recording-usage-api]] — Modern usage-recording API guide.\n\n- [[source-stripe-subscriptions-schedules]] — Separate Subscription Schedules guide.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29|December 29, 2026 · Migrate to billing meters]]\n\n- [[raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md).",
+          "location": "L9"
+        },
+        {
+          "text": "If you already use billing meters, you can continue using them. Basic usage-based billing remains fully supported for these integrations.",
+          "location": "L11"
+        },
+        {
+          "text": "This guide covers migration from usage records to billing meters if you choose basic usage-based billing.",
+          "location": "L13"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1255-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billing-subscriptions-usage-based-legacy-migration-guide#December 29, 2026 · Migrate to billing meters|Migrate to billing meters]] — Stripe migration guide for legacy Usage Records users choosing basic Billing Meters, with Metronome recommendations and pre-Basil API requirements.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-usage-based-legacy-migration-guide-2026-12-29.md",
+      "raw_sha256": "1bbce725a0a48e61eddddf3b3d9722bad2d31d94126599345561e3d8bcc8e7bf",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "If you use usage records and haven’t adopted billing meters, Stripe recommends migrating to [Metronome](https://docs.stripe.com/billing/usage-based.md)."
+        },
+        {
+          "line": 11,
+          "text": "If you already use billing meters, you can continue using them. Basic usage-based billing remains fully supported for these integrations."
+        },
+        {
+          "line": 13,
+          "text": "This guide covers migration from usage records to billing meters if you choose basic usage-based billing."
+        }
+      ],
+      "summary": "Stripe recommends Metronome for integrations still using legacy Usage Records that haven’t adopted Billing Meters, and for new integrations. Existing Billing Meters integrations remain fully supported, and this guide explains how to migrate to meters when choosing basic usage-based billing.",
+      "details": "- Billing Meters lack the legacy `max` aggregation formula. Create a meter and a new metered Price on the same Product as the old Price.\n- Continue sending Usage Records until migration is complete while reporting Meter Events in parallel. Meter usage stays off customer invoices until customers subscribe to the new Price.\n- Update an existing subscription schedule or create one if absent, then schedule the Price switch for the billing period end. Use API version `2025-02-24.acacia` or earlier for legacy reporting and schedule updates. Starting with `2025-03-31.basil`, Stripe removes the legacy Usage Records APIs and requires meters for metered Prices.",
+      "change": "On November 7, 2026, the guide called Billing Meters Stripe’s “only solution” for usage-based billing (line 9). On December 29, 2026, it recommends Metronome for new integrations and Usage Records users who haven’t adopted meters, confirms continued support for existing meter integrations and makes the basic billing migration an explicit choice (lines 9–13). This resolves the earlier wording conflict. The parallel reporting and schedule update requirements remain unchanged (November lines 58–60 and 173–175, December lines 62–64 and 177–179).",
+      "locator": "December 29, 2026, lines 9–23 for product choice and aggregation limits, 33–74 for meter setup and parallel reporting, 90–100 and 177–235 for the scheduled switch, 237–286 for existing schedules and 288–344 for testing and SDK guidance.",
+      "caption": "Stripe migration guide for legacy Usage Records users choosing basic Billing Meters, with Metronome recommendations and pre-Basil API requirements.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide explains how to migrate legacy Usage Records to Billing Meters when choosing basic usage-based billing. Stripe recommends Metronome for Usage Records users who haven’t adopted meters. The meter path excludes `max` aggregation and requires a new Price on the same Product. Continue legacy reporting alongside Meter Events until migration completes and switch Prices at billing period end. Legacy reporting and schedule updates require API version `2025-02-24.acacia` or earlier because `2025-03-31.basil` removes the legacy APIs and requires meters for metered Prices (lines 9–23, 45–55, 62–64, 90–92 and 177–179).",
+        "On November 7, 2026, Stripe’s migration guide called Billing Meters its “only solution” for usage-based billing (line 9). On December 29, 2026, it recommends Metronome for new integrations and Usage Records users who haven’t adopted meters, confirms full support for existing meter integrations and presents migration to meters as an option for basic billing (lines 9–13). Evaluate product compatibility before choosing the migration path. For teams choosing meters, parallel reporting and the `2025-02-24.acacia` cutoff for legacy requests and schedule updates remain unchanged (November lines 58–60 and 173–175, December lines 62–64 and 177–179)."
+      ]
+    },
+    "review": {
+      "job_id": "S1255",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and both standalone answers. December lines 9–13 resolve November’s exclusive wording while preserving support for existing meter integrations. The chapter accurately retains the aggregation restriction, same-Product requirement, parallel reporting, invoice timing, schedule conditions and API version limits. All three quotes match their stated locations. The reciprocal link identifies the correct migration scope and dated heading. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1255-route"
+      ]
+    },
+    "review_sha256": "a9cf57cc98475860a1edacc3a471beb6b10414d9435ecd3c9f839ff5e89b3dd3",
+    "worker_sha256": "b8ec6d961a4f4f8533360e5a49336c2d68ba19dcb4c4e28277128b6f97504ebd",
+    "baseline": "0ebd3988dcdcd5cd774b76b14dc550bc76d6aa7849be88ff8a7deaf9df00a06f"
+  }
+}

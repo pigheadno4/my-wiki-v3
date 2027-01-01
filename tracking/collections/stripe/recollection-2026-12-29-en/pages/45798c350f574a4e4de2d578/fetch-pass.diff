@@ -1,0 +1,120 @@
+--- raw/stripe-crypto-onramp-kyc-integration-guide-2026-11-07.md
++++ raw/stripe-crypto-onramp-kyc-integration-guide-2026-12-29.md
+@@ -37,9 +37,11 @@
+ 
+ ### Use verifyIdentity for L2 KYC
+ 
+-Call `verifyIdentity` to present a Stripe-hosted flow where the customer uploads an identity document and a selfie.
++Call `verifyIdentity` (`verifyDocuments` on the web) to present a Stripe-hosted flow where the customer uploads an identity document and a selfie.
+ 
+-L2 verification is asynchronous. Your back end must call the [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API with the `customerId`. The API returns the L2 verification status in `id_document_verified`.
++L2 verification is asynchronous. Your back end must call the [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API with the `customerId` and inspect the `kyc_tiers` entry with `tier: "l2"`. Completing the SDK flow submits documents. Wait until L2 `verification_status` is `verified` before continuing.
++
++L2 can also recover an eligible US customer who fails L1 person verification. See [Offer L2 after an L1 failure](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback).
+ 
+ ### Handling KYC error for createCryptoPaymentToken
+ 
+@@ -102,13 +104,79 @@
+ | L1 | The `kyc_tiers` entry with `tier: "l1"` has `verification_status: "verified"` |
+ | L2 | The `kyc_tiers` entry with `tier: "l2"` has `verification_status: "verified"` |
+ 
+-The deprecated `verifications` field can also be used to determine verification status:
++### Offer L2 after an L1 failure 
+ 
+-| Customer | Verified |
+-| --- | --- |
+-| L0 | `kyc_verified: true`, `phone_verified: true` |
+-| L1 | `kyc_verified: true` |
+-| L2 | `kyc_verified: true`, `id_document_verified: true` |
++For eligible US customers, L2 document and selfie verification can replace failed L1 person verification.
++
++> L2 fallback is available only in live mode. It isn’t available in *sandboxes* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes).
++
++A customer can use this fallback after their first failed L1 verification attempt, provided their address validation passed. They don’t need to exhaust L1 retries before starting document verification. L1 verification remains limited to three failed attempts in total. Explicitly resubmitting full, unchanged KYC information after a completed L1 failure also consumes an attempt. Polling a verification result doesn’t consume an attempt. Address validation failures can’t be recovered through document verification.
++
++[Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) and inspect the L1 entry in `kyc_tiers`. After the first person verification failure, it has:
++
++- `verification_status: "rejected"`.
++- `person_verification_failed` in its `verification_errors` array.
++- No `address_validation_failed` error.
++
++The `user_has_reached_max_verification_attempts` error appears after three failed L1 attempts. It stops further L1 retries but isn’t required for L2 fallback.
++
++This response shows a failed L1 person check with document verification not yet started.
++
++```json
++{
++  "kyc_tiers": [
++    {
++      "tier": "l1",
++      "verification_status": "rejected",
++      "verification_errors": [
++        "person_verification_failed"
++      ]
++    },
++    {
++      "tier": "l2",
++      "verification_status": "not_started",
++      "verification_errors": []
++    }
++  ]
++}
++```
++
++A `rejected` L1 status alone doesn’t establish fallback eligibility. Invalid required KYC data can also cause rejection without a corresponding code in `verification_errors`. Correct missing or invalid data before continuing.
++
++For a live US integration with valid KYC data and passed address validation, the following example selects document collection:
++
++```javascript
++function shouldCollectFallbackDocuments(customer, {livemode}) {
++  if (customer.kyc_tiers?.some((tier) => tier.verification_status === 'pending')) {
++    return false;
++  }
++
++  const l1 = customer.kyc_tiers?.find((tier) => tier.tier === 'l1');
++  const l2 = customer.kyc_tiers?.find((tier) => tier.tier === 'l2');
++  const maxAttempts = 'user_has_reached_max_verification_attempts';
++
++  if (l2?.verification_errors?.includes(maxAttempts)) return false;
++
++  return Boolean(
++    livemode &&
++    customer.kyc_region === 'us' &&
++    l1?.verification_status === 'rejected' &&
++    l1.verification_errors?.includes('person_verification_failed') &&
++    !l1.verification_errors?.includes('address_validation_failed') &&
++    (l2?.verification_status === 'not_started' ||
++      (l2?.verification_status === 'rejected' &&
++        l2.verification_errors?.includes('id_document_verification_failed')))
++  );
++}
++```
++
++Before starting document collection, wait for any pending tier verification to finish. Handle the result with the latest tier statuses:
++
++1. If document collection is available, call `verifyIdentity` (`verifyDocuments` on the web). Stop asking the customer to resubmit their SSN after the L1 attempt limit.
++2. If L2 is `pending`, keep waiting. If L2 is `verified`, continue without collecting documents again, even if L1 remains `rejected`.
++3. If L2 is `rejected` with `id_document_verification_failed`, offer another document attempt unless L2 also reports `user_has_reached_max_verification_attempts`. At that limit, stop offering document retries.
++4. If address validation failed or required data is invalid, don’t treat document verification as recovery for failed L1 verification.
++5. After L2 is verified and no verification remains pending, refresh the customer’s transaction limits and retry the intended session. Successful fallback doesn’t guarantee that the requested purchase amount is permitted.
+ 
+ ### Interpret limit errors from CryptoOnrampSession
+ 
+@@ -125,16 +193,5 @@
+ | Error code | Meaning | Next step |
+ | --- | --- | --- |
+ | `crypto_onramp_missing_minimum_identity_verification` | The customer hasn’t yet submitted the minimum identity information required to create a session. The customer needs to provide their name, phone, email, and address. | Prompt the customer to submit their minimum identity information (name, phone, email, and address) using `attachKYCInfo`. If the customer subsequently fails L0 tier verification, they can still use the onramp by completing L1 verification (date of birth and SSN), which supersedes L0. |
+-| `crypto_onramp_missing_identity_verification` | L1 verification is required. The customer must provide full or partial L1 data to complete the transaction:
+-- The customer is at L1 and didn’t pass the L1 identity verification required to create a session.
+-- The customer is a verified L0 customer but the transaction requires L1 verification. | Inspect [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API response `kyc_tiers` to determine the next step.
+-- If the customer’s current tier is L1, prompt the customer to provide full L1 KYC information, including name, address, date of birth and Social Security number.
+-- If the customer’s current tier is L0, prompt the customer to provide only `dob`, `id_number`, `id_type`, then upload partially with `attachKYCInfo` (only include these three fields). |
+-| `crypto_onramp_missing_document_verification` | L2 verification is required. The customer must provide a photo ID and selfie to complete the transaction:
+-- The customer is at L2 and didn’t pass the L2 document identity verification required to create a session.
+-- The customer is a verified L0 customer but the transaction requires L2 verification.
+-- The customer is a verified L1 customer but the transaction requires L2 verification.
+-- Risk rules require the customer to complete an [identity challenge](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#handle-identity-challenges), even though the transaction amount is within the limit for their current tier. | Inspect [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API response `kyc_tiers` to determine the next step.
+-- If the customer’s current tier is L2, prompt the customer to complete L2 KYC verification with `verifyIdentity`.
+-- If the customer’s current tier is L0, prompt the customer to collect only `dob`, `id_number`, `id_type`, upload partially with `attachKYCInfo`, then prompt the customer to complete L2 KYC verification with `verifyIdentity`.
+-- If the customer’s current tier is L1, prompt the customer to complete L2 KYC verification with `verifyIdentity`. |+| `crypto_onramp_missing_identity_verification` | L1 verification is required. The customer must provide full or partial L1 data to complete the transaction: - The customer is at L1 and didn’t pass the L1 identity verification required to create a session. - The customer is a verified L0 customer but the transaction requires L1 verification. | Inspect [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API response `kyc_tiers` to determine the next step. - If L1 is rejected, check [L2 fallback eligibility](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback) before requesting another L1 submission. Offer document verification for eligible customers. Otherwise, let the customer correct L1 information only while attempts remain. - If the customer’s current tier is L0, prompt the customer to provide only `dob`, `id_number`, `id_type`, then upload partially with `attachKYCInfo` (only include these three fields). |
++| `crypto_onramp_missing_document_verification` | L2 verification is required. The customer must provide a photo ID and selfie to complete the transaction: - The customer is at L2 and didn’t pass the L2 document identity verification required to create a session. - The customer is a verified L0 customer but the transaction requires L2 verification. - The customer is a verified L1 customer but the transaction requires L2 verification. - Risk rules require the customer to complete an [identity challenge](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#handle-identity-challenges), even though the transaction amount is within the limit for their current tier. | Inspect [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API response `kyc_tiers` to determine the next step. - If the customer’s current tier is L2, inspect its status and errors before calling `verifyIdentity`. Wait for pending verification and stop retries when L2 reports `user_has_reached_max_verification_attempts`. - If the customer’s current tier is L0, prompt the customer to collect only `dob`, `id_number`, `id_type`, upload partially with `attachKYCInfo`, then prompt the customer to complete L2 KYC verification with `verifyIdentity`. - If L1 is verified or the customer is [eligible for L2 fallback](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback), prompt them to complete L2 verification with `verifyIdentity`. Don’t treat this session error alone as proof of fallback eligibility. |

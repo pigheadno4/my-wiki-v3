@@ -1,0 +1,76 @@
+{
+  "job_id": "api-tax-transactions-create-from-calculation",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/transactions/create_from_calculation",
+  "raw_path": "raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07.md",
+  "raw_sha256": "3be3bac6a7c932a96d5dfdb872942e09bcbf72d49da665715e85c4900782dce8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 106
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Calculations expire after 90 days.",
+      "location": "raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07.md:21"
+    },
+    {
+      "text": "Must be unique across all transactions, including reversals.",
+      "location": "raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07.md:94"
+    },
+    {
+      "text": "which determines the liability posting period and handling in tax liability reports.",
+      "location": "raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07.md:102"
+    },
+    {
+      "text": "Defaults to the current time.",
+      "location": "raw/stripe-api-tax-transactions-create-from-calculation-2026-11-07.md:102"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 90 and 1258",
+      "finding": "Indexes custom tax collection and Stripe Tax."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-collect-taxes.md",
+      "scope": "lines 98-125",
+      "finding": "Documents separate custom calculation and transaction recording after payment, including calculation expiry and a unique reference."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "lines 59-84",
+      "finding": "Shows a custom Tax API calculation and transaction reporting workflow with a distinct reversal step."
+    }
+  ],
+  "findings": [
+    "The Capture-to-record operation requires a nonexpired Tax Calculation and unique reference across original transactions and reversals. Calculations expire after 90 days.",
+    "Optional posted_at determines the liability report period and defaults to the current time with a documented tax-date range and future-date exception.",
+    "The request and response differ in address, line item and tax code; the test fixture does not verify the sample calculation's treatment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The guide already documents the calculate/pay/record pattern. This direct endpoint adds the cross-reversal uniqueness constraint, limit and posted_at reporting rule.",
+  "proposed_routing": "Extend Record Transaction in wiki/sources/source-stripe-checkout-collect-taxes.md with the dated REST contract and a Stripe Tax cross-link.",
+  "uncertainties": [
+    "Exact expired and duplicate-reference error contracts are absent. The illustrated address and product do not match setup, and the fixture does not resolve posting-timestamp behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/transactions/create_from_calculation creates a Tax Transaction from an unexpired Calculation, which expires after 90 days (raw lines 5-7). The example creates a calculation, then uses secret-key POST /v1/tax/transactions/create_from_calculation under Stripe-Version 2026-10-28.endive with calculation, reference and line_items expansion (raw lines 9-25). calculation and reference are required. The reference must be unique across transactions and reversals and at most 500 characters (raw lines 88-96). Optional posted_at governs tax liability report posting, defaults to now, and must fall between tax_date and now unless tax_date is scheduled in advance (raw lines 101-102). The returned Tax Transaction fixture is test-mode and has different address and item details from setup (raw line 14 and raw lines 30-84). Exact errors and runtime posting are unverified.",
+    "Q2": "https://docs.stripe.com/api/tax/transactions/create_from_calculation should be source_required for Record Transaction in wiki/sources/source-stripe-checkout-collect-taxes.md. The existing workflow explains why to record tax after confirmed payment and the 90-day calculation window. The direct uniqueness scope across reversals and posted_at reporting behavior are factual implementation details (raw lines 90-106); linked parameter and metadata navigation offers general detail. Preserve the future tax_date exception, distinguish recording from payment or remittance, and retain the test fixture discrepancy (raw line 14 and raw lines 36-76)."
+  }
+}

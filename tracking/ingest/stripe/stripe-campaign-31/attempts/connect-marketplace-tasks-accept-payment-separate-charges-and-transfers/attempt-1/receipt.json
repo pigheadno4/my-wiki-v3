@@ -1,0 +1,95 @@
+{
+  "job_id": "connect-marketplace-tasks-accept-payment-separate-charges-and-transfers",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers",
+  "raw_path": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md",
+  "raw_sha256": "4edc9c9512e608c6b3852940e8571e902156f0d638a2ca7c236674fb19104d63",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 109
+    },
+    {
+      "start": 110,
+      "end": 164
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The charge on your platform account is decoupled from the transfers to your connected accounts.",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md:9"
+    },
+    {
+      "text": "It doesn’t affect any standard functionality.",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md:103"
+    },
+    {
+      "text": "Stripe doesn’t automatically retry failed transfer requests.",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md:105"
+    },
+    {
+      "text": "we don’t execute the transfer until the funds from that charge are available in the platform account.",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md:107"
+    },
+    {
+      "text": "Attempting to transfer funds across unsupported borders or balances returns an error.",
+      "location": "raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md:158"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "50, 1446, 4329, 4392",
+      "finding": "Checkout Fulfillment, Transfers Create, Connect charge type and Transfers concept routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "12-26",
+      "finding": "Existing Transfers section distinguishes pending funds and related account-balance guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-transfers-create.md",
+      "scope": "12-18",
+      "finding": "General Transfer Create covers the source_transaction funding boundary."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "16-28",
+      "finding": "General charge type guide separately describes `on_behalf_of` effects on settlement and business of record."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-fulfillment.md",
+      "scope": "16-23",
+      "finding": "Related delayed Checkout and fulfillment reference."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-account-balances.md",
+      "scope": "12-14",
+      "finding": "Existing balance guide captures no automatic transfer retry."
+    }
+  ],
+  "findings": [
+    "A marketplace Checkout charge is decoupled from one or more platform-funded transfers, with platform MoR stated in this flow and platform charged fees/refunds/disputes.",
+    "Checkout and separate transfer can share a transfer_group identifier, only correlation. Delayed payments need asynchronous success/failure handling. A defined source_transaction supports waiting for its funds, distinct from an insufficient available-balance failure with no retry.",
+    "This capture lists supported regions and specific cross-border payments-balance regions. Funds segregation is private preview. Liability is recommended for use, while permitted use cases are required."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Although pieces are covered, this source provides the concrete hosted Checkout-to-separate-transfer setup, asynchronous and correlation distinctions, and documented corridor scope with evidence caveats.",
+  "proposed_routing": "Link a dated source under wiki/concepts/stripe-connect-transfers.md → ## Transfers. Cross-link from wiki/sources/source-stripe-connect-charges.md → ### Direct and indirect charges and the Checkout Fulfillment source.",
+  "uncertainties": [
+    "The completion prose and event table differ. The guide omits an actual source_transaction cURL example, exact regional error code and platform-specific eligibility. Its platform merchant-of-record language is scoped to this example, alongside separate on_behalf_of documentation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers documents marketplace Checkout with a platform charge and separate transfers to one or more connected accounts. The platform is the merchant of record in the described model, bearing Stripe fees, refunds and chargebacks. Payment funds segregation is private preview (raw lines 9-17). Create a server-side Checkout Session with `payment_intent_data[transfer_group]` and reuse it on transfers as an association. A transfer can also lack a group or charge. Checkout redirect and `checkout.session.completed` do not establish delayed payment finality here. The event table distinguishes async success and failure and advises fulfillment on success (raw lines 19-41 and 59-73). Without `source_transaction`, transfers can fail for insufficient available balance, especially if payouts consume funds, and Stripe does not automatically retry. Associating the originating charge allows request acceptance before funds are available, with execution waiting for availability (raw lines 75-109). The guide lists country support and cross-border payments-balance transfers among the US, Canada, UK, EEA and Switzerland. Elsewhere it describes same-region scope and errors across unsupported borders/balances (raw lines 111-160). The capture supplies no exact error code or account-specific approval.",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers. Add a dated marketplace workflow source under `wiki/concepts/stripe-connect-transfers.md` → `## Transfers`, cross-linking `wiki/sources/source-stripe-connect-charges.md` → `### Direct and indirect charges` and the existing Checkout Fulfillment route. Keep the distinction between group correlation and charge funding, transfer acceptance and execution, Checkout completion and payment success, and the narrower conditions for cross-border transfers and private-preview segregation. Preserve the guide's platform merchant-of-record scope alongside the separate `on_behalf_of` route (raw lines 9-17, 19-41, 59-109 and 111-160). The linked API references and next steps are navigation for separate operations (raw lines 21-23, 158-164)."
+  }
+}

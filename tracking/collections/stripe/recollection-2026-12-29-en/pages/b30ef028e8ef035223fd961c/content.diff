@@ -1,0 +1,37 @@
+--- raw/stripe-event-destinations-eventbridge-2026-11-07.md
++++ raw/stripe-event-destinations-eventbridge-2026-12-29.md
+@@ -66,7 +66,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/event_destinations \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "name": "My Event Destination",
+     "description": "This is my event destination, I like it a lot",
+@@ -124,9 +124,13 @@
+ 
+ 1. Select the [target](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-targets.html) you want this rule to send events to, then click **Next**.
+ 
+-> #### Recommendation
+-> 
+-> We recommend you [create a CloudWatch Logs target](https://repost.aws/knowledge-center/cloudwatch-log-group-eventbridge) for each event bus to enable monitoring for your event destination. Consider using other [common architecture patterns](https://docs.stripe.com/event-destinations/eventbridge.md#common-architecture) with EventBridge and Stripe events.
++We recommend [creating a CloudWatch Logs target](https://repost.aws/knowledge-center/cloudwatch-log-group-eventbridge) for each event bus to enable monitoring for your event destination.
++
++The account-level `PutEvents` graphs on your partner bus’s **Monitoring** tab [aggregate activity in your AWS account and selected Region](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-monitoring.html), not the selected Stripe partner bus. Stripe publishes through the partner event source using `PutPartnerEvents`, not your account’s `PutEvents` operation. Neither activity nor inactivity in these graphs confirms Stripe event volume or delivery health for this bus.
++
++Instead, inspect events matching a rule on your Stripe partner bus in its CloudWatch Logs target. Select **All events** for that rule to observe all subscribed Stripe events delivered to the bus. Missing log entries alone don’t prove a Stripe delivery failure because rule configuration, filtering, and target delivery affect log visibility.
++
++Consider using other [common architecture patterns](https://docs.stripe.com/event-destinations/eventbridge.md#common-architecture) with EventBridge and Stripe events.
+ ![Select rule target](https://b.stripecdn.com/docs-statics-srv/assets/aws-select-target.d9da569a26cf0d6fcc81f753b16d0e60.png)
+ 
+ 1. Add optional tags, then click **Next**.
+@@ -289,7 +293,7 @@
+ Amazon EventBridge destinations offer limited support for event types that require a response:
+ 
+ - You can’t subscribe to the `issuing_authorization.request` event type for Amazon EventBridge destinations. Instead, set up a [webhook endpoint](https://docs.stripe.com/webhooks.md) to subscribe to this event type. Use `issuing_authorization.request` to authorize purchase requests in real-time. This requires your destination to approve or decline requests by responding to the event. EventBridge handles the response to Stripe before sending it to your consumers. As a result, this destination type can’t use this event type to authorize any payments.
+-- You can subscribe to `checkout_sessions.completed` when using Amazon EventBridge. However, this doesn’t [handle redirect behavior](https://docs.stripe.com/checkout/fulfillment.md#redirect-hosted-checkout) when you embed [Checkout](https://docs.stripe.com/payments/checkout.md) directly in your website or redirect customers to a Stripe-hosted payment page. Delivering a `checkout_sessions.completed` event to Amazon EventBridge won’t affect redirect behavior. To influence Checkout redirect behavior, process this event type with a [webhook endpoint](https://docs.stripe.com/webhooks.md).
++- You can subscribe to `checkout.session.completed` when using Amazon EventBridge. However, this doesn’t [handle redirect behavior](https://docs.stripe.com/checkout/fulfillment.md#redirect-hosted-checkout) when you embed [Checkout](https://docs.stripe.com/payments/checkout.md) directly in your website or redirect customers to a Stripe-hosted payment page. Delivering a `checkout.session.completed` event to Amazon EventBridge won’t affect redirect behavior. To influence Checkout redirect behavior, process this event type with a [webhook endpoint](https://docs.stripe.com/webhooks.md).
+ 
+ ## Common architecture patterns with EventBridge and Stripe events 
+ 

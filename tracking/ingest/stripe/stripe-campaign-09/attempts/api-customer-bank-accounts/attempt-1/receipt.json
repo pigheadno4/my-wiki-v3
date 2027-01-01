@@ -1,0 +1,78 @@
+{
+  "job_id": "api-customer-bank-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_bank_accounts",
+  "raw_path": "raw/stripe-api-customer-bank-accounts-2026-11-07.md",
+  "raw_sha256": "88801bea4ae47b31949ff07d3b9cf9d815c97959212f4c403da98b70770a950f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    }
+  ],
+  "quotes": [
+    {
+      "text": "[POST /v1/customers/:id/sources]",
+      "location": "raw/stripe-api-customer-bank-accounts-2026-11-07.md:11"
+    },
+    {
+      "text": "[GET /v1/customers/:id/bank_accounts/:id]",
+      "location": "raw/stripe-api-customer-bank-accounts-2026-11-07.md:19"
+    },
+    {
+      "text": "Occurs whenever a source is removed from a customer.",
+      "location": "raw/stripe-api-customer-bank-accounts-2026-11-07.md:48"
+    },
+    {
+      "text": "These bank accounts are payment methods on `Customer` objects.",
+      "location": "raw/stripe-api-customer-bank-accounts-2026-11-07.md:53"
+    },
+    {
+      "text": "are transfer destinations on `Account` objects for connected accounts.",
+      "location": "raw/stripe-api-customer-bank-accounts-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe sources through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 240–247, 743–748 and 797–803",
+      "finding": "Routes the ACH concept, legacy guide and migration sources, without a dedicated Customer Bank Accounts map."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-deprecated.md",
+      "scope": "Lines 1–40",
+      "finding": "Provides legacy Customers/Charges collection and verification context with a Connect charge example and dated onboarding and migration limits."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-migration.md",
+      "scope": "Lines 14–39",
+      "finding": "Routes migration to newer APIs and separates mandate, payment and Connect settlement changes. It does not present the Customer source versus Account external-account event and endpoint map."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "Lines 129–139",
+      "finding": "Provides links to the legacy and migration guides, suitable for retaining a route to the older API map."
+    }
+  ],
+  "findings": [
+    "The endpoint catalog uses /sources for create, update, delete and verify, and /bank_accounts for retrieve and list.",
+    "The overview distinguishes Customer bank accounts used as payment methods from connected Account External Accounts used as transfer destinations, which can be bank accounts or debit cards.",
+    "The event section describes create/delete/update for account.external_account and customer.source separately. It provides no verification event or delivery timing contract."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The scoped legacy ACH wiki route covers bank source collection and verification. It lacks a consolidated answer for which resource owns the bank account, whether it is a payment method or transfer destination, and which resource path and event family to inspect. Choosing the wrong identity or event family would change integration behavior.",
+  "proposed_routing": "Add a dated Customer Bank Accounts API overview subsection to wiki/sources/source-stripe-ach-deprecated.md with a link from stripe-ach-direct-debit and a short related route from the Stripe API catalog. Put the endpoint map and event locators together and retain the separate Connected Account external account scope.",
+  "uncertainties": [
+    "The page lists URLs and event trigger descriptions but does not define request parameters, verification/deletion consequences, webhook delivery, account eligibility, API version or live behavior.",
+    "The Bank Debits and External Accounts targets and the individual operations were used as navigation only. The broader legacy ACH deprecation statement belongs to its separate guide."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_bank_accounts catalogs Customer bank account routes. Create, update, delete and verify run under /v1/customers/.../sources, while retrieve and list use /v1/customers/.../bank_accounts (raw lines 7-31). It describes created/deleted/updated events for account.external_account and for customer.source, with customer source creation, removal and changes scoped to the Customer (raw lines 33-51). The Customer bank accounts are payment methods on Customer objects. External Accounts serve as transfer destinations on connected Account objects and can be bank accounts or debit cards (raw lines 53-55). This overview provides no request prerequisites, operation failure or verification outcome rules, webhook delivery contract, explicit API version or proof of runtime activation.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_bank_accounts. wiki/index.md and wiki/stripe-index.md route through stripe-ach-direct-debit to source-stripe-ach-deprecated and the newer migration source. Those pages establish legacy integration context without covering the general endpoint and event map. A dated subsection should preserve the Customer payment-method versus connected Account transfer-destination identity and the two event families (raw lines 33-55), since these affect which resource and events an integration selects. The endpoint URLs are factual route identities, while their linked bodies and the related guide are navigation here (raw lines 7-31 and raw line 57). Keep the /sources versus /bank_accounts split documented there and route operation prerequisites, failures and legacy onboarding eligibility to their own evidence."
+  }
+}

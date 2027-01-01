@@ -1,0 +1,78 @@
+{
+  "job_id": "api-credit-notes-preview-lines",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/credit_notes/preview_lines",
+  "raw_path": "raw/stripe-api-credit-notes-preview-lines-2026-11-07.md",
+  "raw_sha256": "59d91931f29000536d0f787ef59b14b6d25501557bc00ff832a4232d80dd89e9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 218
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When retrieving a credit note preview, you’ll get a **lines** property containing the first handful of those items.",
+      "location": "raw/stripe-api-credit-notes-preview-lines-2026-11-07.md:7"
+    },
+    {
+      "text": "curl -G https://api.stripe.com/v1/credit_notes/preview/lines",
+      "location": "raw/stripe-api-credit-notes-preview-lines-2026-11-07.md:21"
+    },
+    {
+      "text": "One of `amount`, `lines`, or `shipping_cost` must be provided.",
+      "location": "raw/stripe-api-credit-notes-preview-lines-2026-11-07.md:154"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-credit-notes-preview-lines-2026-11-07.md:175"
+    },
+    {
+      "text": "Returns a list of [line_item objects](https://docs.stripe.com/api/credit_notes/preview_lines.md#credit_note_line_item_object).",
+      "location": "raw/stripe-api-credit-notes-preview-lines-2026-11-07.md:218"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-24",
+      "finding": "Root routes Stripe source and concept lookup through the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 658-665 and 690-701 plus catalog search for credit notes and invoicing",
+      "finding": "Nearest matches route to subscription invoices and related Billing guidance. No credit-note preview-line entry surfaced."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 8-99",
+      "finding": "Covers invoice lifecycle, draft invoice items, voiding invoices, and metadata without explaining how to paginate a credit-note preview."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 5-107",
+      "finding": "Covers subscriptions and their invoice collection, editing and void workflows. Its draft invoice-item operation cannot answer a credit-note preview retrieval question."
+    }
+  ],
+  "findings": [
+    "The capture distinguishes the truncated embedded preview list from full pagination via the dedicated GET path.",
+    "The parameters require invoice and one of amount, lines, or shipping_cost. The invoice-only curl snippet omits the documented selector and is shown under API version 2026-10-28.endive.",
+    "The Returns prose describes line-item objects, while the sample top-level data contains a credit_note with nested line items and an illustrative issued state. Retain this discrepancy without inferring response parsing guarantees or changes to financial state.",
+    "The documented backward and forward cursors are ending_before and starting_after. The page size is 1 to 100 with a default of 10."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Register the preview-specific overflow route and its request and response evidence conflicts in a reviewed Billing API summary. An implementer otherwise has no checked wiki route for retrieving all preview lines or noticing that the snippet and sample conflict with operative prose.",
+  "proposed_routing": "Stripe index to a future Credit Notes API summary route covering preview retrieval and overflow pagination, linked alongside Billing invoice guidance. Route the capture there with version and sample qualifications.",
+  "uncertainties": [
+    "The capture does not reconcile the invoice-only example with the required alternative input or the sample wrapper with Returns prose.",
+    "No runtime response or endpoint-specific error behavior was verified. The sample issued status and the generic refund, balance, and email parameter wording do not establish state changes from the preview GET."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/credit_notes/preview_lines says the credit-note preview embeds the first few lines and the dedicated route retrieves the full paginated list (raw lines 5-7). Its authenticated GET example targets /v1/credit_notes/preview/lines with Stripe-Version 2026-10-28.endive and invoice ID after example customer/invoice setup (raw lines 9-25). The parameter contract requires invoice and one of amount, lines, or shipping_cost (raw lines 148-154, raw lines 177-178 and raw lines 210-211), though the snippet passes invoice alone. Use ending_before for the previous page and starting_after for the next, with limit 1–100, default 10 (raw lines 171-175 and raw lines 213-214). The Returns text names line-item objects (raw lines 216-218), but the illustrated outer list contains a credit_note and nested lines (raw lines 29-52 and raw lines 105-144). The capture leaves the actual response shape and error behavior unverified. Its sample issued status and generic input prose about financial or email effects do not demonstrate issuance, refunds, or other state changes from this GET (raw lines 117-125, raw lines 156-169 and raw lines 204-208).",
+    "Q2": "Classify https://docs.stripe.com/api/credit_notes/preview_lines as source_required for the dedicated answer to how to retrieve all lines from a credit-note preview. The root points through the Stripe index to a subscription-invoice source and concept that cover invoice and draft-item workflows. The dated capture provides factual evidence for the preview overflow route and pagination (raw line 7, raw lines 20-25, raw lines 171-175 and raw lines 213-214). A later Credit Notes API summary should preserve the shown API version, the input conflict (raw lines 20-25 and raw lines 148-154), and the shape conflict (raw lines 29-52 and raw lines 216-218). Parameter query links at raw lines 177-178 and raw lines 207-211 provide navigation for additional details whose linked contents were not consulted. Preserve the sample-only scope of the issued state, separating preview listing from credit-note issuance (raw lines 117-125)."
+  }
+}

@@ -1,0 +1,33 @@
+--- raw/stripe-payments-customize-payment-methods-2026-11-07.md
++++ raw/stripe-payments-customize-payment-methods-2026-12-29.md
+@@ -40,6 +40,12 @@
+ When your customers pay with a card through the Payment Element, you can block specific card brands and funding types. This applies to the card input field, Apple Pay, and Google Pay.
+ 
+ When you initialize the Elements group, you can use [disallowedCardBrands](https://docs.stripe.com/js/elements_object/create#stripe_elements-options-disallowedCardBrands) and [disallowedCardFundingTypes](https://docs.stripe.com/js/elements_object/create#stripe_elements-options-disallowedCardFundingTypes) to block card brands and funding types in the Payment Element.
++
++> #### Card filtering applies only in the browser
++> 
++> These options don’t enforce your restrictions on the server. They also don’t apply to [Link](https://docs.stripe.com/payments/link.md), including cards that Link shares with your integration. To prevent customers from paying with a blocked card, [enforce your restrictions on the server](https://docs.stripe.com/payments/customize-payment-methods.md#enforce-card-restrictions).
++
++If you use Elements with Checkout Sessions, see how to [set card restrictions when you create a Checkout Session](https://docs.stripe.com/payments/checkout/customization/card-brands.md?ui=elements).
+ 
+ Pass an array to `disallowedCardBrands` with any of the following values:
+ 
+@@ -86,14 +92,14 @@
+ }
+ ```
+ 
+-### Enforce card restrictions
++### Enforce card restrictions 
+ 
+-The Payment Element validates blocked cards in the browser and shows an error while the customer enters the card. This client-side validation doesn’t enforce your payment policy on the server. If you need server-side enforcement, use one of the following options:
++The Payment Element shows an error when a customer enters a blocked card. To enforce your restrictions on the server, use one of the following options:
+ 
+ - **Radar rules:** [Screen and block payments](https://docs.stripe.com/radar/rules.md) based on card attributes, including card brand and funding type.
+ - **Server-side confirmation:** [Finalize payments on your server](https://docs.stripe.com/payments/finalize-payments-on-the-server.md?platform=web&type=payment) with a [ConfirmationToken](https://docs.stripe.com/api/confirmation_tokens.md). Create the ConfirmationToken from the Payment Element in Stripe.js, send its ID to your server, retrieve the token, inspect `payment_method_preview.card.brand` and `payment_method_preview.card.funding`, and confirm the PaymentIntent only when your policy permits it.
+ 
+-Funding can be `unknown` or unavailable. If your policy requires strict enforcement, decide whether to reject an indeterminate value.
++Funding can be `unknown` or unavailable. The Payment Element’s funding filter doesn’t block a card if it can’t determine the funding type. Decide whether to reject these cards on your server.
+ 
+ > Apple Pay doesn’t support filtering prepaid cards, and Google Pay doesn’t support filtering debit cards. For Elements with Checkout Sessions, Checkout still enforces blocked funding types when confirming a payment.
+ 

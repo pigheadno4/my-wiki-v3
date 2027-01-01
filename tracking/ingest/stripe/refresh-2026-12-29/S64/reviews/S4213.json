@@ -1,0 +1,737 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "91ce91ce74b8a3f507102df52011cdb391f2711a3cb19d0faf27de8f0a2830aa",
+    "decision_checks": {
+      "baseline": "0e986ae667bb201df583d3d816e08d9e3d3253ffebe839bbc2a97b094e65f08b",
+      "candidate": "17465ab8ce3e85dc46b165e0166219e6858373dff1101bb80a1a048ac7aefac4",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Instant Payouts for Stripe Dashboard users"
+        ],
+        [
+          "instant-payouts",
+          "instant payouts"
+        ],
+        [
+          "Institution support for Instant Payouts"
+        ],
+        [
+          "instant-payouts-banks",
+          "instant payouts banks"
+        ],
+        [
+          "Adds settlement currency management to Balance Settings"
+        ],
+        [
+          "settlement-currency-management-balance-settings",
+          "settlement currency management balance settings"
+        ]
+      ],
+      "previous_locations": {
+        "instant-payouts": [
+          [
+            5,
+            ""
+          ],
+          [
+            63,
+            "## Supported Bank Account Types"
+          ],
+          [
+            85,
+            "## Instant Payouts"
+          ],
+          [
+            89,
+            "## Instant Payouts"
+          ],
+          [
+            93,
+            "## Instant Payouts"
+          ],
+          [
+            94,
+            "## Instant Payouts"
+          ],
+          [
+            96,
+            "## Instant Payouts"
+          ],
+          [
+            100,
+            "## Next-Day Settlement"
+          ],
+          [
+            119,
+            "## Trace IDs"
+          ],
+          [
+            139,
+            "## Sources"
+          ],
+          [
+            142,
+            "## Sources"
+          ],
+          [
+            180,
+            "## December 2026 documentation"
+          ]
+        ],
+        "instant_available": [
+          [
+            87,
+            "## Instant Payouts"
+          ],
+          [
+            91,
+            "## Instant Payouts"
+          ]
+        ]
+      },
+      "locations": {
+        "instant-payouts": [
+          [
+            5,
+            ""
+          ],
+          [
+            63,
+            "## Supported Bank Account Types"
+          ],
+          [
+            85,
+            "## Instant Payouts"
+          ],
+          [
+            89,
+            "## Instant Payouts"
+          ],
+          [
+            93,
+            "## Instant Payouts"
+          ],
+          [
+            94,
+            "## Instant Payouts"
+          ],
+          [
+            96,
+            "## Instant Payouts"
+          ],
+          [
+            100,
+            "## Next-Day Settlement"
+          ],
+          [
+            119,
+            "## Trace IDs"
+          ],
+          [
+            139,
+            "## Sources"
+          ],
+          [
+            142,
+            "## Sources"
+          ],
+          [
+            178,
+            "## December 2026 documentation"
+          ],
+          [
+            179,
+            "## December 2026 documentation"
+          ],
+          [
+            184,
+            "## December 2026 documentation"
+          ]
+        ],
+        "instant_available": [
+          [
+            87,
+            "## Instant Payouts"
+          ],
+          [
+            91,
+            "## Instant Payouts"
+          ],
+          [
+            178,
+            "## December 2026 documentation"
+          ]
+        ],
+        "instant payouts for stripe dashboard users": [
+          [
+            178,
+            "## December 2026 documentation"
+          ]
+        ],
+        "institution support for instant payouts": [
+          [
+            179,
+            "## December 2026 documentation"
+          ]
+        ],
+        "adds settlement currency management to balance settings": [
+          [
+            180,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S4213": {
+          "operation": "Instant Payouts for Stripe Dashboard users",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide tells Stripe Dashboard users how to check eligibility and request an Instant Payout. The Balances API omits `instant_available` for users who are not yet eligible. Eligible users with no eligible funds see `amount` of zero. Neither response indicates that a payout has been requested. New users aren’t immediately eligible. Check the Dashboard for individual eligibility in the 36 listed account countries. Platforms offering payouts to users have separate Connect guidance. (L9–11, L21–60, L81–124, L135–139)\n\nWith a positive eligible balance and an eligible destination for the account country, use **Balances → Pay out** or call the Payout API with `method=instant` and the debit card or bank account ID as `destination`. The Dashboard prompts users to add a method if needed. Mobile users must qualify for both the app and Instant Payouts. Requests can be made any day, including holidays, and funds typically settle within 30 minutes. (L11, L62–75, L124–133, L195–203, L209–221)\n\nStripe calculates eligibility across the balance. Completed card payments, including cards used through Link, can qualify immediately. ACH and SEPA debits must fully settle. Supported payment methods, local currencies and a roughly six-business-day availability window apply. Multi-currency settlement is unsupported. Stripe withholds pending recovery debits and Capital repayments and pre-deducts the fee. Each request must fit the currency-specific transaction limits and remaining daily amount allowance, with at most 10 payouts per day. The request time determines the day, with regional resets. (L15–19, L141–169, L171–193)",
+          "limitation_or_failure": "On November 7, 2026, Stripe’s Dashboard guide said the Balances API showed `amount` of zero for users who were not yet eligible. On December 29, 2026, it says the response omits `instant_available` for those users and shows zero for eligible users without eligible funds. Check for the field before reading its amount and distinguish the two cases. Creating a payout still requires a separate request with `method=instant` and an eligible destination. (November L81–133, L195–202, December L81–133, L197–203)\n\nNovember specified midnight Paris time for the EU. December specifies midnight Bucharest time for Romania and midnight Paris time for the rest of the EU. Use the applicable local reset when assigning requests to a day. Both guides count payouts by request time and retain the daily amount limit and maximum of 10 payouts per day. (November L141–157, December L141–158)\n\nNovember described eligible funds by payment method. December explicitly says Stripe calculates `instant_available` across the entire balance and applies the card rules to card payments through Link. Both allow eligible card funds on charge completion, require full settlement for ACH and SEPA debits and retain the supported-currency, availability-window, deduction, fee and daily allowance restrictions. The comparison establishes revised documentation without identifying an API version change or when service behavior changed. (November L15–19, L159–168, December L15–19, L160–169)",
+          "review": "Topic clear. The existing concept at L87 preserves its dated coverage and accurately describes regional resets, eligible funds, destinations and request limits. The new source and both standalone answers are independently grounded in the two captures. November and December L122 support the revised distinction between ineligibility and zero eligible funds. November L141–157 and December L141–158 support Romania’s separate reset and unchanged request-time limits. November L159–168 and December L160–169 support the whole-balance and Link clarifications alongside retained restrictions. The candidate distinguishes balance checks from payout creation, preserves destination and mobile eligibility conditions, and avoids inferring rollout timing or an API version change. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the intended Dashboard guide under the approved December 2026 documentation heading. Independent review found no material issues beyond the empty automated findings."
+        },
+        "S4214": {
+          "operation": "Institution support for Instant Payouts",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Stripe guide directs eligible users to select their account country to check whether their institution supports Instant Payouts. It names Australia, Canada, supported EU countries, Hong Kong, Malaysia, Monaco, New Zealand, Norway, Singapore, the United Arab Emirates, the United Kingdom and the United States. Only listed institutions qualify, and payouts must use local currency, such as CAD for a Canadian business (L7–11, L15). Businesses interested in another country can notify Stripe (L15). The 37 country links do not themselves establish support for a particular card or account or confirm individual eligibility (L17–91).",
+          "limitation_or_failure": "The December 29, 2026 capture provides country-specific links where November 7, 2026 included institution tables and rail guidance. November distinguished all versus some debit cards or accounts, covered Canadian Visa or PLUS debit cards and required UK account institutions to use Faster Payments (November L17–21, L5672–5676, L6569–6582, L6797). December’s country links alone cannot verify those details or establish that support changed (December L17–91). November’s overview and other-country notice said “the European Union” and omitted Monaco despite an existing Monaco Accounts section (November L9, L7963–7967, L8639–8641). December explicitly names Monaco and says “supported European Union countries” (December L9, L15, L65). Both retain eligibility, local currency and listed-institution restrictions (both L9–11). The revised wording does not establish when service began in Monaco or whether any market lost support.",
+          "review": "Topic clear. The existing concept’s 36-country count concerns the dated Dashboard guides and does not conflict with the 37 directory links. The new chapter and both standalone answers are independently grounded. December L9–15 retains eligibility, local currency and listed-institution restrictions while explicitly naming Monaco and qualifying EU coverage. November L7963–7967 already contained a Monaco Accounts section despite the omission at L9 and L8641. December L17–91 replaces the captured institution tables and rail guidance with country links, which cannot establish individual destination support or service changes. The November table and rail references are accurate. All five quotes match their cited lines. The dated evidence link and reciprocal caption resolve to the correct operation and approved section. Local checks reported no findings."
+        },
+        "S2423": {
+          "operation": "Adds settlement currency management to Balance Settings",
+          "actor_conditions_exceptions_outcome": "The October 28, 2026 `2026-10-28.preview` release documents Balance Settings API controls for Connect platforms managing connected accounts without an external bank account for each settlement currency. Users who are not Connect platforms can manage their own accounts. Set `payments.settlement_currencies` to `enabled` or `disabled` for each ISO 4217 currency code and read `payments.default_settlement_currency` from the response. Use the corresponding SDK or send `Stripe-Version: 2026-10-28.preview` on direct requests, upgrade webhook endpoint versions and test the integration, including Connect if applicable. The December 29, 2026 capture documents the preview without establishing live availability (lines 2, 9–22, 30–31, 86–91).",
+          "limitation_or_failure": "In `2026-10-28.preview` dated October 28, 2026, Connect platforms updating connected accounts and other users updating their own accounts can send only `enabled` or `disabled` for each ISO 4217 code in `payments.settlement_currencies`. Treat `restricted_by_application` as a reported state and `payments.default_settlement_currency` as an always-present response field. Neither is documented as a writable choice in this update. The exception allowing Connect platforms to manage connected-account settlement currencies without a bank account for each currency does not establish that payouts can proceed without a suitable destination. Use the corresponding SDK or specify `Stripe-Version: 2026-10-28.preview` on direct requests (lines 9–22, 30–31, 86–91).",
+          "review": "Topic change. Line 48 says to add a bank account per supported settlement currency to enable additional currencies. Qualify this instruction for the bank-account setup workflow. The December 29, 2026 capture at lines 9–16 and 20–22 documents that Connect platforms using 2026-10-28.preview can manage connected-account settlement currencies without an external bank account for each currency. This exception does not establish payout eligibility or displace the payout destination guidance at line 53. The source and both standalone answers are grounded in the capture. They preserve account scope, writable states, default currency readback and preview version requirements. The chapter correctly scopes the 72-hour rollback window to the language-specific upgrade instructions. All five quotes and locators match. The reciprocal caption accurately describes the operation and resolves to the proposed chapter under the existing December 2026 documentation heading. The local checks report no findings."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-payouts.md",
+          "line": 48,
+          "old": "- In supported countries, add one bank account per supported settlement currency to enable additional currencies.",
+          "new": "- In the bank-account setup workflow, add one bank account per supported settlement currency in supported countries. Under the [[source-stripe-changelog-endive-2026-10-28-settlement-currency-management-balance-settings#December 29, 2026 · Adds settlement currency management to Balance Settings|Balance Settings preview]] (`2026-10-28.preview`), Connect platforms can enable or disable settlement currencies for connected accounts without an external bank account for each currency. Read the default currency from `payments.default_settlement_currency`. For `payments.settlement_currencies`, only `enabled` and `disabled` are writable. A response may also show `restricted_by_application`. Non-platforms can manage their own accounts. Currency configuration alone does not establish payout eligibility.",
+          "evidence": {
+            "S2423": {
+              "9": "Adds two properties to the [payments](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview#balance_settings_object-payments) hash on the [Balance Settings](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview) object:",
+              "11": "- [settlement_currencies](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview#balance_settings_object-payments-settlement_currencies): A hash of settlement currencies and their states. Each key is an ISO 4217 currency code, and each value is `enabled`, `disabled`, or `restricted_by_application`. When updating Balance Settings, you can set currencies to `enabled` or `disabled`.",
+              "12": "- [default_settlement_currency](https://docs.stripe.com/api/balance-settings/object.md?api-version=2026-10-28.preview#balance_settings_object-payments-default_settlement_currency): The account’s default settlement currency. This property is always present in the response.",
+              "14": "These properties let [Connect](https://docs.stripe.com/connect.md) platforms manage [multi-currency settlement](https://docs.stripe.com/connect/multi-currency-settlement.md) for connected accounts through the API, without requiring an external bank account for each currency.",
+              "16": "If you’re not a Connect platform, use these properties to manage [multi-currency settlement](https://docs.stripe.com/payouts/multi-currency-settlement.md) for your own account.",
+              "20": "If you’re a Connect platform, use the `settlement_currencies` and `default_settlement_currency` properties on the Balance Settings object to manage [multi-currency settlement](https://docs.stripe.com/connect/multi-currency-settlement.md) for connected accounts. You can enable or disable settlement currencies and view an account’s default settlement currency.",
+              "22": "If you’re not a Connect platform, use the same properties to manage [multi-currency settlement](https://docs.stripe.com/payouts/multi-currency-settlement.md) for your own account."
+            }
+          }
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S4213": "2ea9854e92d280efd06e92b83386e23a442bd5f16b63f0cfaa66d7622dd08c6c",
+      "S4214": "95ccda04880b3d5f50ae32ddca787e7635b3c06bbda93172a0124ffcb27e4213",
+      "S2423": "03296fc2dd09fdf2ce2a3f6b0d017c52d5adc6add965cbc9391934f10d48be2a"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-payouts-instant.md": "077334ab1dc0afa300ed9f4df0d346a2beaf5344f26acfdf419175b639785a39",
+      "wiki/sources/source-stripe-changelog-endive-2026-10-28-settlement-currency-management-balance-settings.md": "4349222848ade237cb61458b17726093495447332d347f77880af9e10f4e0071",
+      "wiki/concepts/stripe-payouts.md": "17465ab8ce3e85dc46b165e0166219e6858373dff1101bb80a1a048ac7aefac4"
+    },
+    "changes": {
+      "wiki/concepts/stripe-payouts.md": {
+        "before": "0e986ae667bb201df583d3d816e08d9e3d3253ffebe839bbc2a97b094e65f08b",
+        "after": "17465ab8ce3e85dc46b165e0166219e6858373dff1101bb80a1a048ac7aefac4",
+        "patch": "--- \n+++ \n@@ -43,11 +43,11 @@\n - [[source-stripe-connect-manage-connected-account-payouts#November 2026 managing connected-account payouts|Managing connected-account payouts]] — Dashboard control by account configuration, failed destination remediation and v1 payout events.\n - [[source-stripe-payouts#November 2026 Connect payout schedule|Connect payout schedule]] — Balance Settings, loss-liability and Platform controls, and settlement-delay override and reset.\n \n ## Settlement and Currencies\n \n-- In supported countries, add one bank account per supported settlement currency to enable additional currencies.\n+- In the bank-account setup workflow, add one bank account per supported settlement currency in supported countries. Under the [[source-stripe-changelog-endive-2026-10-28-settlement-currency-management-balance-settings#December 29, 2026 · Adds settlement currency management to Balance Settings|Balance Settings preview]] (`2026-10-28.preview`), Connect platforms can enable or disable settlement currencies for connected accounts without an external bank account for each currency. Read the default currency from `payments.default_settlement_currency`. For `payments.settlement_currencies`, only `enabled` and `disabled` are writable. A response may also show `restricted_by_application`. Non-platforms can manage their own accounts. Currency configuration alone does not establish payout eligibility.\n - Charges presented in an enabled settlement currency settle without conversion.\n - Payments presented in an unconfigured currency automatically convert to the default currency.\n - With multiple bank accounts, select a default settlement currency. You can change it at any time. See [[source-stripe-payouts#December 29, 2026 · Receive payouts from Stripe|December 29 guide]].\n \n **Account-level multi-currency settlement on December 29, 2026.** Stripe lists AE, AU, CH, EU, GB, GI, HK, LI, NO, SG and US. Enable currencies in settlement settings. Add a separate supported bank account in each payout currency in Payout settings. Payouts require the minimum balance for that currency. Avoiding conversion can save FX fees. Some non-primary currencies qualify for fee-free settlement. Where a fee applies, Stripe charges it when funds settle, before payout. The [[source-stripe-payouts#December 29, 2026 · Receive payouts from Stripe|December 29 guide]] does not enumerate the exempt currencies. See the [[source-stripe-payouts-multicurrency#December 29, 2026 · Multi-currency settlement|account-level guide]].\n@@ -173,10 +173,14 @@\n \n - [[source-stripe-payouts-statement-descriptors#November 2026 Connect payout default descriptors]] — Connect platform and connected-account default payout statement descriptors.\n \n ## December 2026 documentation\n \n+- [[source-stripe-payouts-instant#December 29, 2026 · Instant Payouts for Stripe Dashboard users|Instant Payouts for Stripe Dashboard users]] — December 29, 2026 Stripe Dashboard guide to requesting Instant Payouts, interpreting `instant_available` and applying regional daily limits.\n+- [[source-stripe-payouts-instant#December 29, 2026 · Institution support for Instant Payouts|Institution support for Instant Payouts]] — December 29, 2026 Stripe Instant Payouts institution directory covering country selection, supported markets and local currency requirements.\n+- [[source-stripe-changelog-endive-2026-10-28-settlement-currency-management-balance-settings#December 29, 2026 · Adds settlement currency management to Balance Settings|Adds settlement currency management to Balance Settings]] — October 28, 2026 `2026-10-28.preview` changelog for Balance Settings settlement currency updates and default currency lookup on connected and own accounts.\n+\n - [[source-stripe-payouts-statement-descriptors#December 29, 2026 · Payout statement descriptors|Payout statement descriptors]] — December 29, 2026 Stripe Connect guide to platform-wide payout descriptor eligibility, OAuth access and connected-account Balance Settings.\n \n - [[source-stripe-connect-instant-payouts#December 29, 2026 · Instant Payouts for Connect|Instant Payouts for Connect]] — Stripe Connect guide to checking connected-account eligibility and choosing the Instant Payout amount by fee collection method.\n - [[source-stripe-connect-payouts-bank-accounts#December 29, 2026 · Manage payout accounts for connected accounts|Manage payout accounts for connected accounts]] — Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.\n - [[source-stripe-payouts#December 29, 2026 · Receive payouts from Stripe|Receive payouts from Stripe]] — Stripe’s December 29, 2026 guide to scheduling bank payouts, qualifying for default settlement timing and handling negative payout amounts in events."
+      }
+    },
+    "evidence": {
+      "S4213": "485b8a0cac7e1cca161d3278f6a303857a4575417de2e629bc290752601b7bb7",
+      "S4214": "3b37cac1a05d645ef48098497eeb49dac319cda0d34937f3c10a2197b9e29291",
+      "S2423": "e263387ef16b6bd7fdebefb0670f64f71971aab6863beac2f2aa0e7b46abb2fb"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "80acf56516b76adea8b848eeff1c47001879b83867297e0b1d3e4880ab58390d",
+    "checksum": "2154c161bf13c350225cae3fe7d448cfabcbba9c28c1758c124e2dd4c8803e18",
+    "packet": "91ce91ce74b8a3f507102df52011cdb391f2711a3cb19d0faf27de8f0a2830aa",
+    "index": "e061002ebcd7337f81cfceca1a2b9a97c8de17b63f1e0635b113abc34bfc49e0",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 143,
+    "owners": [
+      "S4213",
+      "S4214",
+      "S2423"
+    ],
+    "start": 1906372.607006416,
+    "ready": 1906372.7269265
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "All three dated routes resolve independently to the intended operations. S4213 preserves the December eligibility distinction, regional resets, payout prerequisites and separate Connect workflow. S4214 correctly distinguishes 37 directory links from the Dashboard guide’s 36 account countries and retains local-currency and institution restrictions without implying individual eligibility. The historical guidance remains appropriately dated. S2423’s repair correctly limits the bank-account exception to connected-account settlement configuration under 2026-10-28.preview, distinguishes writable states from response fields and preserves payout destination requirements. The combined topic introduces no material workflow conflicts or misleading eligibility claims.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2027-01-01T02:33:33+00:00",
+    "job": "S4213",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "92e9aeff7710286bc3336e64793a6f739f81b4ca5f6d153998451bd8d5f07eb6",
+    "deadline": 165,
+    "bytes": 119069,
+    "thread_sha256": "738383fa6b40541868eaa3028f671bf0ea07c3be38cecd29b0fb6accb88eef1f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 36416,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:33:41+00:00",
+    "elapsed": 8.070535042090341,
+    "answer": "c44f0b9e962c8223957a032d11c6cfb61f12a69cb2baf676ead96166f9579aa6"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:33:33+00:00",
+    "job": "S4213",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "92e9aeff7710286bc3336e64793a6f739f81b4ca5f6d153998451bd8d5f07eb6",
+    "deadline": 165,
+    "bytes": 119069,
+    "thread_sha256": "738383fa6b40541868eaa3028f671bf0ea07c3be38cecd29b0fb6accb88eef1f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 36416,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:33:41+00:00",
+    "elapsed": 8.070535042090341,
+    "answer": "c44f0b9e962c8223957a032d11c6cfb61f12a69cb2baf676ead96166f9579aa6"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "91ce91ce74b8a3f507102df52011cdb391f2711a3cb19d0faf27de8f0a2830aa",
+    "outputs": {
+      "wiki/sources/source-stripe-payouts-instant.md": "077334ab1dc0afa300ed9f4df0d346a2beaf5344f26acfdf419175b639785a39",
+      "wiki/sources/source-stripe-changelog-endive-2026-10-28-settlement-currency-management-balance-settings.md": "4349222848ade237cb61458b17726093495447332d347f77880af9e10f4e0071",
+      "wiki/concepts/stripe-payouts.md": "17465ab8ce3e85dc46b165e0166219e6858373dff1101bb80a1a048ac7aefac4"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "All three dated routes resolve independently to the intended operations. S4213 preserves the December eligibility distinction, regional resets, payout prerequisites and separate Connect workflow. S4214 correctly distinguishes 37 directory links from the Dashboard guide’s 36 account countries and retains local-currency and institution restrictions without implying individual eligibility. The historical guidance remains appropriately dated. S2423’s repair correctly limits the bank-account exception to connected-account settlement configuration under 2026-10-28.preview, distinguishes writable states from response fields and preserves payout destination requirements. The combined topic introduces no material workflow conflicts or misleading eligibility claims.",
+      "required_changes": []
+    }
+  },
+  "source/1/chapter-preflight.json": {
+    "title": "December 29, 2026 · Instant Payouts for Stripe Dashboard users",
+    "baseline": "ec8ec3d1ac74b710dcf4b1713458068a7e94160ef02a5c2b3e6e731d25a1d8f5",
+    "order": "7791a6b371424c388ec6dc472ee14adf13012707390cc28e6c469125b831253e",
+    "at": "2027-01-01T02:23:35+00:00"
+  },
+  "source/1/checks.json": {
+    "job": "S4213",
+    "stage": "source",
+    "raw_sha256": "cc1afd6fdcfec5247264dc5b98b9cdfb6a863924208c8089724c981919926e28",
+    "result_sha256": "c00838f9724b3595a85567cea08d041e7f327dd512a59fc5af031f7579f04b12",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S4213",
+    "receipt": "4627112fed894cbfe2fb5104bdc24b64f1c9ac397b84fa920cb900ce7e7eef5b",
+    "cues": "3d1909333ad40de49fccee61d8ac9b8e94e386b8559bb40dbabe764b655325a5",
+    "findings": [],
+    "seconds": 0.0017340409103780985
+  },
+  "source/1/handoff.json": {
+    "ready": 1905809.67170275,
+    "suffix": "8a3104978bf878ea873881a8b71e35a1f2992ae682a606aa67f076c8bebe6836",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "4627112fed894cbfe2fb5104bdc24b64f1c9ac397b84fa920cb900ce7e7eef5b",
+    "input": "7e3b056ffbd8c4fde13daf06c8d7061389e97ae9c932218b889f3772d87a6039"
+  },
+  "source/1/input.json": {
+    "job_id": "S4213",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payouts-instant.md",
+    "canonical_url": "https://docs.stripe.com/payouts/instant-payouts",
+    "raw_path": "raw/stripe-payouts-instant-payouts-2026-12-29.md",
+    "raw_sha256": "cc1afd6fdcfec5247264dc5b98b9cdfb6a863924208c8089724c981919926e28",
+    "concept": "stripe-payouts",
+    "source_baseline": "ec8ec3d1ac74b710dcf4b1713458068a7e94160ef02a5c2b3e6e731d25a1d8f5",
+    "concept_baseline": "0e986ae667bb201df583d3d816e08d9e3d3253ffebe839bbc2a97b094e65f08b"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "8661e1aab3a3d8b4f2eaa8da7e90d84fede40185c4ced0ea39ae907f9894eb07",
+      "worker": "e1bce66b41c6972bbad2ffbf7fefd6b76853374053c7fad9c161a175f64cf697",
+      "reviewer": "a29ba6a2c32eb7e37f421db06b98a4fa0a73849686c5a7b31feaeb548328de27",
+      "time": 1905774.589638416,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "8661e1aab3a3d8b4f2eaa8da7e90d84fede40185c4ced0ea39ae907f9894eb07",
+      "worker": "e1bce66b41c6972bbad2ffbf7fefd6b76853374053c7fad9c161a175f64cf697",
+      "reviewer": "a29ba6a2c32eb7e37f421db06b98a4fa0a73849686c5a7b31feaeb548328de27",
+      "time": 1905809.662018125,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "8661e1aab3a3d8b4f2eaa8da7e90d84fede40185c4ced0ea39ae907f9894eb07",
+      "worker": "e1bce66b41c6972bbad2ffbf7fefd6b76853374053c7fad9c161a175f64cf697",
+      "reviewer": "623ef32d53bc1c38139d56aee0687da2ab9030dc508369bfae3113864c46da9c",
+      "time": 1905809.675304166,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "8661e1aab3a3d8b4f2eaa8da7e90d84fede40185c4ced0ea39ae907f9894eb07",
+      "worker": "e1bce66b41c6972bbad2ffbf7fefd6b76853374053c7fad9c161a175f64cf697",
+      "reviewer": "623ef32d53bc1c38139d56aee0687da2ab9030dc508369bfae3113864c46da9c",
+      "time": 1905821.003807791,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S4213",
+      "target": "wiki/concepts/stripe-payouts.md",
+      "version": "0e986ae667bb201df583d3d816e08d9e3d3253ffebe839bbc2a97b094e65f08b",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.004156125010922551
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4213",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Instant Payouts for Dashboard Users\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payouts/instant-payouts-with-advance-funding\"\nraw_files:\n  - \"stripe-payouts-instant-payouts-2026-12-29.md\"\n  - \"stripe-payouts-instant-payouts-with-advance-funding-2026-11-07.md\"\n  - \"stripe-payouts-instant-payouts-2026-11-07.md\"\n  - \"stripe-payouts-instant-payouts-banks-2026-11-07.md\"\n  - \"stripe-payouts-instant-2026.md\"\n  - \"stripe-payouts-instant-banks-2026.md\"\n  - \"stripe-payouts-instant-advance-funding-2026.md\"\ntags: [stripe, payouts, instant-payouts, liquidity, debit-card, api, daily-limit]\n---\n\n## December 29, 2026 · Instant Payouts for Stripe Dashboard users\n\nThe December 29, 2026 Dashboard guide distinguishes an omitted `instant_available` field for users who are not yet eligible from an `amount` of zero for eligible users without eligible funds. Stripe calculates the amount across the entire balance, and eligible users can request an Instant Payout at any time, with funds typically settling within 30 minutes.\n\n- Check eligibility in the Dashboard. New users aren’t immediately eligible. With a positive eligible balance, use **Balances → Pay out**, add an eligible destination if prompted and review the payout. The mobile app requires eligibility for both the app and Instant Payouts. Platforms offering payouts to users have separate Connect guidance. (L9–11, L62–75, L135–139, L195–203, L209–221)\n- For API requests, check `instant_available` in the Balances API response before reading `amount`. Create the payout with `method=instant` and an eligible debit card or bank account ID as `destination`. The balance response alone does not confirm a payout. (L77–133)\n- Completed card payments, including cards used through Link, can qualify immediately. ACH and SEPA debits must fully settle. Only supported methods and local Instant Payout currencies qualify, within a payout schedule window of roughly six business days. Multi-currency settlement is unsupported. Stripe withholds pending recovery debits and Capital loan repayments, pre-deducts the fee and caps the balance at the remaining daily allowance. (L15–19, L160–169)\n- Currency-specific transaction limits apply alongside a maximum of 10 Instant Payouts per day and a separate daily amount limit shown in the Dashboard. Requests count on the request date. Romania resets at midnight Bucharest time and other EU countries at midnight Paris time. (L141–158, L171–193)\n\nOn November 7, 2026, the guide said users who were not yet eligible saw `amount` of zero (L122). On December 29, 2026, it says their response omits `instant_available` and reserves zero for eligible users with no eligible funds (L122). November grouped the EU under midnight Paris time (L141–152). December specifies midnight Bucharest time for Romania and retains Paris time for other EU countries (L141–153). December also makes the whole-balance calculation and treatment of card payments through Link explicit while retaining the card completion and bank debit settlement rules (November L19, L159–168, December L19, L160–169). The edits do not establish a service rollout date or an API version change.\n\nEvidence — [[raw/stripe-payouts-instant-payouts-2026-12-29|Instant Payouts for Stripe Dashboard users, December 29]] · Request an Instant Payout → API, L77–133, especially L122. Eligibility and daily volume limits, L135–158. Funds eligibility, L160–169. Minimum and maximum amounts, L171–193. Manage payout methods, L195–207.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payouts/instant-payouts-with-advance-funding\n\nThe November 7, 2026 guide explained how Stripe used pending balances to fund Instant Payouts exceeding the available balance, tracked the resulting balance transactions and handled failures, cancellations and existing deficits.\n\n- Stripe allocated `advance_funding` debits by the original availability date of the pending funds. In the example with zero available funds, a USD 40 payout drew USD 25 from T+1 and USD 15 from T+2. One `advance` credited USD 40 to the available balance. (L13–29)\n- If the payout failed or was canceled, Stripe created offsetting transactions for the corresponding `advance` and `advance_funding` entries. The failure example restored USD 25 to T+1 and USD 15 to T+2 and deducted USD 40 from the available balance. (L31–37)\n- With a negative available balance, Stripe funded only the requested payout amount and left the existing deficit unchanged. It drew from future dates with a positive cumulative balance. In the example, the cumulative balance was negative USD 5 on T+1 and positive USD 25 on T+2, so the USD 10 payout drew from T+2, preserving earlier funds for recovery. (L39–52)\n- To reconcile the funding entries, the guide instructed users to export a date range from **Balances > All activity** and match the balance history CSV’s `source` column to the Instant Payout token. The curl example used `GET /v1/balance_transactions` with `source=po_123` as a query parameter. The May 8, 2024 example illustrated two pending funding debits, an available advance credit and an available payout debit. Its amounts, dates and statuses were illustrative. (L54–149)\n\n> [!warning] Contradiction\n> The payouts concept says failed or canceled Instant Payouts reverse all transactions. The November guide specifically documented offsetting entries for the corresponding `advance` and `advance_funding` transactions. It did not establish that every linked transaction reverses. (L31–37)\n\n## Summary\n\nThe May 11 and [November 7, 2026 Dashboard user guides](https://docs.stripe.com/payouts/instant-payouts) from [[stripe]] list the same 36 account countries. Eligible Dashboard users can request an Instant Payout at any time, including weekends and holidays, with funds typically settling at the payout destination within 30 minutes. Funds left in the balance follow the standard payout schedule.\n\n## Key Details\n\n- **Account and balance**: Check individual eligibility in the Dashboard. New users are ineligible immediately after joining. Requests require a positive eligible balance and a configured, eligible payout destination.\n- **Request paths**: Use **Pay out** in the Balances Dashboard, the mobile Dashboard app if eligible for both, or the Payouts API.\n- **Daily limits**: Up to 10 Instant Payouts per day and a separate account-specific daily maximum amount shown in the Dashboard. Each payout counts toward the day it was requested, even if it arrives on a subsequent day. Reset times depend on the account region.\n- **Currencies**: Instant Payouts cannot use multi-currency settlement.\n- **Fee**: The November guide says Stripe charges a fee per payout and pre-deducts it from the eligible balance shown. It omits the May 11, 2026 rates of 1% for CA, EU, UK, SG, NO, HK and MY, and 1.5% for US, AU, NZ and AE.\n\n## Funds Eligibility (`instant_available` balance)\n\nThe Balances API reports eligible funds before any payout is requested. A completed card charge can count immediately, including funds pending in the payout schedule window, while ACH and SEPA debits count only after full settlement. The balance covers supported payment methods and local Instant Payout currencies. It includes only funds that become available within roughly six business days, based on the payout schedule.\n\nStripe caps the amount at the remaining daily allowance and pre-deducts the fee. Stripe withholds pending recovery debits and Stripe Capital repayments to prevent negative balances. A positive `instant_available` amount identifies funds eligible to be paid out and does not indicate that a payout has started or arrived.\n\n## API\n\nRead `instant_available` using the Balances API, then request the payout with `method: 'instant'` and the ID of an eligible debit card or bank account as the destination. The May guide shows Node.js and the November guide shows curl with the same request semantics. Both use a debit card in the creation example.\n\n```js\n// Check balance\nconst balance = await stripe.balance.retrieve();\n// balance.instant_available[0].amount\n\n// Create instant payout using an eligible debit card or bank account ID\nawait stripe.payouts.create({\n  amount: 50,\n  currency: 'usd',\n  method: 'instant',\n  destination: eligibleDestinationId,\n});\n```\n\n- [[source-stripe-api-payouts-create]] — Payout Create API method and source-type fields.\n\n## Payout Methods by Country\n\nBoth dated Dashboard guides group eligible external destinations as follows.\n\n- **US, GB, Euro Area, SE, DK, AU, SG** — debit card or eligible bank account\n- **CA, CZ, HU, NO, PL, RO, NZ, MY, AE** — debit card only\n- **HK** — eligible bank accounts only\n\n## Institution and rail directory\n\nThe [institution-support directory](https://docs.stripe.com/payouts/instant-payouts-banks) captured on May 11 and November 7, 2026 covers multiple countries. Eligible Stripe users select the country and destination type and use the local currency. Check whether the applicable table lists all or some debit cards or accounts. The Canadian table covers Visa or PLUS debit cards. UK bank accounts must use Faster Payments, and the directory links the Pay.UK sort-code checker. Applicable European account sections say banks *should* support receiving SEPA Instant Payments and point to the European Payments Council register.\n\nBoth snapshots list some exact US display names under both All and Some within the same destination type. First Bank and First National Bank have conflicting debit-card rows. Bank of America N.A., Citibank Fsb, Wells Fargo Bank and Wells Fargo Bank NA have conflicting account rows. A display-name match alone does not identify the institution or establish eligibility for the specific card or account.\n\nThe November 7 United States account table adds Lead Bank as “Some accounts.” In the Germany debit-card table, N26 GMBH changes from “All debit cards” in May to “Some debit cards” in November. Use the two dated directories below for the exact listings.\n\n## Minimum and Maximum Transaction Amounts\n\nUS USD 0.50–9,999, CA CAD 0.60–9,999, GB GBP 0.40–9,999, Euro Area EUR 0.40–9,999, AU AUD 0.50–9,999, SG SGD 0.50–9,999, HK HKD 5–9,999, NZ NZD 0.50–9,999, MY MYR 2–9,999 and AE AED 2–9,999. The table also lists CZ CZK 10–99,999, DK DKK 5–9,999, HU HUF 200–999,999, NO NOK 5–9,999, PL PLN 2–9,999, RO RON 2–9,999 and SE SEK 5–9,999. Both captures list the same currency amounts.\n\n## Related Pages\n\n- [[stripe-payouts]] — Payouts concept and options comparison\n- [[source-stripe-payouts-next-day]] — Next-Day Settlement is automatic and charges a monthly percentage of the previous month's accelerated charges. The November Next-Day guide gives no rate. Instant Payouts are on demand with a fee per payout.\n- [Instant Payouts for Connect](https://docs.stripe.com/connect/instant-payouts) — separate guidance for marketplaces and platforms\n\n- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts]] — Dated platform Instant Payouts route and availability scope.\n\n- [[source-stripe-dashboard-mobile#November 2026 Stripe Dashboard mobile app]] — Stripe Dashboard mobile workflows and platform availability.\n\n## Raw Sources\n\n- [[raw/stripe-payouts-instant-payouts-2026-12-29|December 29, 2026 · Instant Payouts for Stripe Dashboard users]]\n\n- [[raw/stripe-payouts-instant-payouts-with-advance-funding-2026-11-07|payouts/instant-payouts-with-advance-funding · 2026-11-07]]\n\n- [[raw/stripe-payouts-instant-payouts-2026-11-07|November 7, 2026 Instant Payouts guide]]\n- [[raw/stripe-payouts-instant-payouts-banks-2026-11-07|November 7, 2026 institution directory]] — exact multicountry debit-card, bank-account and rail lookup\n- [[raw/stripe-payouts-instant-2026|May 11, 2026 Dashboard user guide]] — Instant Payouts, eligibility and payout methods\n- [[raw/stripe-payouts-instant-banks-2026|May 11, 2026 institution directory]] — historical multicountry debit-card, bank-account and rail lookup\n- [[raw/stripe-payouts-instant-advance-funding-2026|May 11, 2026 advance-funding guide]] — advance/advance_funding/payout balance transactions, negative balance recovery, multi-day alignment\n",
+    "quotes": [
+      {
+        "text": "If you’re not yet [eligible for Instant Payouts](https://docs.stripe.com/payouts/instant-payouts.md#eligibility-and-daily-volume-limits), the response doesn’t include `instant_available`. If you’re eligible but have no funds available for Instant Payouts, the `amount` value shows 0.",
+        "location": "L122"
+      },
+      {
+        "text": "- RO: Midnight Bucharest Time",
+        "location": "L147"
+      },
+      {
+        "text": "Stripe calculates it across your entire balance, not per payment.",
+        "location": "L162"
+      },
+      {
+        "text": "Card payments made through [Link](https://docs.stripe.com/payments/link.md) follow the same rules.",
+        "location": "L164"
+      },
+      {
+        "text": "You must have an eligible payout account to receive Instant Payouts.",
+        "location": "L197"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4213-route",
+          "target_path": "wiki/concepts/stripe-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payouts-instant#December 29, 2026 · Instant Payouts for Stripe Dashboard users|Instant Payouts for Stripe Dashboard users]] — December 29, 2026 Stripe Dashboard guide to requesting Instant Payouts, interpreting `instant_available` and applying regional daily limits.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payouts-instant-payouts-2026-12-29.md",
+    "raw_sha256": "cc1afd6fdcfec5247264dc5b98b9cdfb6a863924208c8089724c981919926e28",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4213",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept at L87 preserves its dated coverage and accurately describes regional resets, eligible funds, destinations and request limits. The new source and both standalone answers are independently grounded in the two captures. November and December L122 support the revised distinction between ineligibility and zero eligible funds. November L141–157 and December L141–158 support Romania’s separate reset and unchanged request-time limits. November L159–168 and December L160–169 support the whole-balance and Link clarifications alongside retained restrictions. The candidate distinguishes balance checks from payout creation, preserves destination and mobile eligibility conditions, and avoids inferring rollout timing or an API version change. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the intended Dashboard guide under the approved December 2026 documentation heading. Independent review found no material issues beyond the empty automated findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4213-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2027-01-01T02:24:10+00:00",
+    "job": "S4213",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "623ef32d53bc1c38139d56aee0687da2ab9030dc508369bfae3113864c46da9c",
+    "deadline": 165,
+    "bytes": 83306,
+    "thread_sha256": "b2db1c593cbcadca89b4fe180e1a02efe88c702d7a7d1d167ddb483b8ec8ef27",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28420,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:24:21+00:00",
+    "elapsed": 11.318447167053819,
+    "answer": "db469da162dece8ebb9220563ac1cbdaadf09a2e5cccf57c388cdb62a8110236"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:24:10+00:00",
+    "job": "S4213",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "623ef32d53bc1c38139d56aee0687da2ab9030dc508369bfae3113864c46da9c",
+    "deadline": 165,
+    "bytes": 83306,
+    "thread_sha256": "b2db1c593cbcadca89b4fe180e1a02efe88c702d7a7d1d167ddb483b8ec8ef27",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28420,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:24:21+00:00",
+    "elapsed": 11.318447167053819,
+    "answer": "db469da162dece8ebb9220563ac1cbdaadf09a2e5cccf57c388cdb62a8110236"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4213",
+    "attempt": 1,
+    "at": "2027-01-01T02:24:21+00:00",
+    "topic": "wiki/concepts/stripe-payouts.md",
+    "comparison": "54ec9700deacad4cc4324ed4a0badf23ac64b5a63884ada28b0ca6b0176e9777",
+    "review": "db469da162dece8ebb9220563ac1cbdaadf09a2e5cccf57c388cdb62a8110236",
+    "reason": "Topic clear. The existing concept at L87 preserves its dated coverage and accurately describes regional resets, eligible funds, destinations and request limits. The new source and both standalone answers are independently grounded in the two captures. November and December L122 support the revised distinction between ineligibility and zero eligible funds. November L141–157 and December L141–158 support Romania’s separate reset and unchanged request-time limits. November L159–168 and December L160–169 support the whole-balance and Link clarifications alongside retained restrictions. The candidate distinguishes balance checks from payout creation, preserves destination and mobile eligibility conditions, and avoids inferring rollout timing or an API version change. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the intended Dashboard guide under the approved December 2026 documentation heading. Independent review found no material issues beyond the empty automated findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 122,
+        "text": "If you’re not yet [eligible for Instant Payouts](https://docs.stripe.com/payouts/instant-payouts.md#eligibility-and-daily-volume-limits), the response doesn’t include `instant_available`. If you’re eligible but have no funds available for Instant Payouts, the `amount` value shows 0."
+      },
+      {
+        "line": 147,
+        "text": "- RO: Midnight Bucharest Time"
+      },
+      {
+        "line": 162,
+        "text": "Stripe calculates it across your entire balance, not per payment."
+      },
+      {
+        "line": 164,
+        "text": "Card payments made through [Link](https://docs.stripe.com/payments/link.md) follow the same rules."
+      },
+      {
+        "line": 197,
+        "text": "You must have an eligible payout account to receive Instant Payouts."
+      }
+    ],
+    "summary": "The December 29, 2026 Dashboard guide distinguishes an omitted `instant_available` field for users who are not yet eligible from an `amount` of zero for eligible users without eligible funds. Stripe calculates the amount across the entire balance, and eligible users can request an Instant Payout at any time, with funds typically settling within 30 minutes.",
+    "details": "- Check eligibility in the Dashboard. New users aren’t immediately eligible. With a positive eligible balance, use **Balances → Pay out**, add an eligible destination if prompted and review the payout. The mobile app requires eligibility for both the app and Instant Payouts. Platforms offering payouts to users have separate Connect guidance. (L9–11, L62–75, L135–139, L195–203, L209–221)\n- For API requests, check `instant_available` in the Balances API response before reading `amount`. Create the payout with `method=instant` and an eligible debit card or bank account ID as `destination`. The balance response alone does not confirm a payout. (L77–133)\n- Completed card payments, including cards used through Link, can qualify immediately. ACH and SEPA debits must fully settle. Only supported methods and local Instant Payout currencies qualify, within a payout schedule window of roughly six business days. Multi-currency settlement is unsupported. Stripe withholds pending recovery debits and Capital loan repayments, pre-deducts the fee and caps the balance at the remaining daily allowance. (L15–19, L160–169)\n- Currency-specific transaction limits apply alongside a maximum of 10 Instant Payouts per day and a separate daily amount limit shown in the Dashboard. Requests count on the request date. Romania resets at midnight Bucharest time and other EU countries at midnight Paris time. (L141–158, L171–193)",
+    "change": "On November 7, 2026, the guide said users who were not yet eligible saw `amount` of zero (L122). On December 29, 2026, it says their response omits `instant_available` and reserves zero for eligible users with no eligible funds (L122). November grouped the EU under midnight Paris time (L141–152). December specifies midnight Bucharest time for Romania and retains Paris time for other EU countries (L141–153). December also makes the whole-balance calculation and treatment of card payments through Link explicit while retaining the card completion and bank debit settlement rules (November L19, L159–168, December L19, L160–169). The edits do not establish a service rollout date or an API version change.",
+    "locator": "Request an Instant Payout → API, L77–133, especially L122. Eligibility and daily volume limits, L135–158. Funds eligibility, L160–169. Minimum and maximum amounts, L171–193. Manage payout methods, L195–207.",
+    "caption": "December 29, 2026 Stripe Dashboard guide to requesting Instant Payouts, interpreting `instant_available` and applying regional daily limits.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide tells Stripe Dashboard users how to check eligibility and request an Instant Payout. The Balances API omits `instant_available` for users who are not yet eligible. Eligible users with no eligible funds see `amount` of zero. Neither response indicates that a payout has been requested. New users aren’t immediately eligible. Check the Dashboard for individual eligibility in the 36 listed account countries. Platforms offering payouts to users have separate Connect guidance. (L9–11, L21–60, L81–124, L135–139)\n\nWith a positive eligible balance and an eligible destination for the account country, use **Balances → Pay out** or call the Payout API with `method=instant` and the debit card or bank account ID as `destination`. The Dashboard prompts users to add a method if needed. Mobile users must qualify for both the app and Instant Payouts. Requests can be made any day, including holidays, and funds typically settle within 30 minutes. (L11, L62–75, L124–133, L195–203, L209–221)\n\nStripe calculates eligibility across the balance. Completed card payments, including cards used through Link, can qualify immediately. ACH and SEPA debits must fully settle. Supported payment methods, local currencies and a roughly six-business-day availability window apply. Multi-currency settlement is unsupported. Stripe withholds pending recovery debits and Capital repayments and pre-deducts the fee. Each request must fit the currency-specific transaction limits and remaining daily amount allowance, with at most 10 payouts per day. The request time determines the day, with regional resets. (L15–19, L141–169, L171–193)",
+      "On November 7, 2026, Stripe’s Dashboard guide said the Balances API showed `amount` of zero for users who were not yet eligible. On December 29, 2026, it says the response omits `instant_available` for those users and shows zero for eligible users without eligible funds. Check for the field before reading its amount and distinguish the two cases. Creating a payout still requires a separate request with `method=instant` and an eligible destination. (November L81–133, L195–202, December L81–133, L197–203)\n\nNovember specified midnight Paris time for the EU. December specifies midnight Bucharest time for Romania and midnight Paris time for the rest of the EU. Use the applicable local reset when assigning requests to a day. Both guides count payouts by request time and retain the daily amount limit and maximum of 10 payouts per day. (November L141–157, December L141–158)\n\nNovember described eligible funds by payment method. December explicitly says Stripe calculates `instant_available` across the entire balance and applies the card rules to card payments through Link. Both allow eligible card funds on charge completion, require full settlement for ACH and SEPA debits and retain the supported-currency, availability-window, deduction, fee and daily allowance restrictions. The comparison establishes revised documentation without identifying an API version change or when service behavior changed. (November L15–19, L159–168, December L15–19, L160–169)"
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2027-01-01T02:23:35+00:00",
+    "job": "S4213",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e1bce66b41c6972bbad2ffbf7fefd6b76853374053c7fad9c161a175f64cf697",
+    "deadline": 165,
+    "bytes": 63167,
+    "thread_sha256": "5ff4f0d12ad94fc9f55ac2d2d59a065ff676cc61ab6413b3af28bab7ba77890c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23574,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1471,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:24:10+00:00",
+    "elapsed": 35.059979249956086,
+    "answer": "eb46b716229c9d13a02c570e3f56bbb58759d72d1206f2bb9e217cb472b9da2c"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2027-01-01T02:23:35+00:00",
+    "job": "S4213",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e1bce66b41c6972bbad2ffbf7fefd6b76853374053c7fad9c161a175f64cf697",
+    "deadline": 165,
+    "bytes": 63167,
+    "thread_sha256": "5ff4f0d12ad94fc9f55ac2d2d59a065ff676cc61ab6413b3af28bab7ba77890c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23574,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1471,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:24:10+00:00",
+    "elapsed": 35.059979249956086,
+    "answer": "eb46b716229c9d13a02c570e3f56bbb58759d72d1206f2bb9e217cb472b9da2c"
+  },
+  "source/approved.json": {
+    "job": "S4213",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4213",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Instant Payouts for Dashboard Users\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payouts/instant-payouts-with-advance-funding\"\nraw_files:\n  - \"stripe-payouts-instant-payouts-2026-12-29.md\"\n  - \"stripe-payouts-instant-payouts-with-advance-funding-2026-11-07.md\"\n  - \"stripe-payouts-instant-payouts-2026-11-07.md\"\n  - \"stripe-payouts-instant-payouts-banks-2026-11-07.md\"\n  - \"stripe-payouts-instant-2026.md\"\n  - \"stripe-payouts-instant-banks-2026.md\"\n  - \"stripe-payouts-instant-advance-funding-2026.md\"\ntags: [stripe, payouts, instant-payouts, liquidity, debit-card, api, daily-limit]\n---\n\n## December 29, 2026 · Instant Payouts for Stripe Dashboard users\n\nThe December 29, 2026 Dashboard guide distinguishes an omitted `instant_available` field for users who are not yet eligible from an `amount` of zero for eligible users without eligible funds. Stripe calculates the amount across the entire balance, and eligible users can request an Instant Payout at any time, with funds typically settling within 30 minutes.\n\n- Check eligibility in the Dashboard. New users aren’t immediately eligible. With a positive eligible balance, use **Balances → Pay out**, add an eligible destination if prompted and review the payout. The mobile app requires eligibility for both the app and Instant Payouts. Platforms offering payouts to users have separate Connect guidance. (L9–11, L62–75, L135–139, L195–203, L209–221)\n- For API requests, check `instant_available` in the Balances API response before reading `amount`. Create the payout with `method=instant` and an eligible debit card or bank account ID as `destination`. The balance response alone does not confirm a payout. (L77–133)\n- Completed card payments, including cards used through Link, can qualify immediately. ACH and SEPA debits must fully settle. Only supported methods and local Instant Payout currencies qualify, within a payout schedule window of roughly six business days. Multi-currency settlement is unsupported. Stripe withholds pending recovery debits and Capital loan repayments, pre-deducts the fee and caps the balance at the remaining daily allowance. (L15–19, L160–169)\n- Currency-specific transaction limits apply alongside a maximum of 10 Instant Payouts per day and a separate daily amount limit shown in the Dashboard. Requests count on the request date. Romania resets at midnight Bucharest time and other EU countries at midnight Paris time. (L141–158, L171–193)\n\nOn November 7, 2026, the guide said users who were not yet eligible saw `amount` of zero (L122). On December 29, 2026, it says their response omits `instant_available` and reserves zero for eligible users with no eligible funds (L122). November grouped the EU under midnight Paris time (L141–152). December specifies midnight Bucharest time for Romania and retains Paris time for other EU countries (L141–153). December also makes the whole-balance calculation and treatment of card payments through Link explicit while retaining the card completion and bank debit settlement rules (November L19, L159–168, December L19, L160–169). The edits do not establish a service rollout date or an API version change.\n\nEvidence — [[raw/stripe-payouts-instant-payouts-2026-12-29|Instant Payouts for Stripe Dashboard users, December 29]] · Request an Instant Payout → API, L77–133, especially L122. Eligibility and daily volume limits, L135–158. Funds eligibility, L160–169. Minimum and maximum amounts, L171–193. Manage payout methods, L195–207.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payouts/instant-payouts-with-advance-funding\n\nThe November 7, 2026 guide explained how Stripe used pending balances to fund Instant Payouts exceeding the available balance, tracked the resulting balance transactions and handled failures, cancellations and existing deficits.\n\n- Stripe allocated `advance_funding` debits by the original availability date of the pending funds. In the example with zero available funds, a USD 40 payout drew USD 25 from T+1 and USD 15 from T+2. One `advance` credited USD 40 to the available balance. (L13–29)\n- If the payout failed or was canceled, Stripe created offsetting transactions for the corresponding `advance` and `advance_funding` entries. The failure example restored USD 25 to T+1 and USD 15 to T+2 and deducted USD 40 from the available balance. (L31–37)\n- With a negative available balance, Stripe funded only the requested payout amount and left the existing deficit unchanged. It drew from future dates with a positive cumulative balance. In the example, the cumulative balance was negative USD 5 on T+1 and positive USD 25 on T+2, so the USD 10 payout drew from T+2, preserving earlier funds for recovery. (L39–52)\n- To reconcile the funding entries, the guide instructed users to export a date range from **Balances > All activity** and match the balance history CSV’s `source` column to the Instant Payout token. The curl example used `GET /v1/balance_transactions` with `source=po_123` as a query parameter. The May 8, 2024 example illustrated two pending funding debits, an available advance credit and an available payout debit. Its amounts, dates and statuses were illustrative. (L54–149)\n\n> [!warning] Contradiction\n> The payouts concept says failed or canceled Instant Payouts reverse all transactions. The November guide specifically documented offsetting entries for the corresponding `advance` and `advance_funding` transactions. It did not establish that every linked transaction reverses. (L31–37)\n\n## Summary\n\nThe May 11 and [November 7, 2026 Dashboard user guides](https://docs.stripe.com/payouts/instant-payouts) from [[stripe]] list the same 36 account countries. Eligible Dashboard users can request an Instant Payout at any time, including weekends and holidays, with funds typically settling at the payout destination within 30 minutes. Funds left in the balance follow the standard payout schedule.\n\n## Key Details\n\n- **Account and balance**: Check individual eligibility in the Dashboard. New users are ineligible immediately after joining. Requests require a positive eligible balance and a configured, eligible payout destination.\n- **Request paths**: Use **Pay out** in the Balances Dashboard, the mobile Dashboard app if eligible for both, or the Payouts API.\n- **Daily limits**: Up to 10 Instant Payouts per day and a separate account-specific daily maximum amount shown in the Dashboard. Each payout counts toward the day it was requested, even if it arrives on a subsequent day. Reset times depend on the account region.\n- **Currencies**: Instant Payouts cannot use multi-currency settlement.\n- **Fee**: The November guide says Stripe charges a fee per payout and pre-deducts it from the eligible balance shown. It omits the May 11, 2026 rates of 1% for CA, EU, UK, SG, NO, HK and MY, and 1.5% for US, AU, NZ and AE.\n\n## Funds Eligibility (`instant_available` balance)\n\nThe Balances API reports eligible funds before any payout is requested. A completed card charge can count immediately, including funds pending in the payout schedule window, while ACH and SEPA debits count only after full settlement. The balance covers supported payment methods and local Instant Payout currencies. It includes only funds that become available within roughly six business days, based on the payout schedule.\n\nStripe caps the amount at the remaining daily allowance and pre-deducts the fee. Stripe withholds pending recovery debits and Stripe Capital repayments to prevent negative balances. A positive `instant_available` amount identifies funds eligible to be paid out and does not indicate that a payout has started or arrived.\n\n## API\n\nRead `instant_available` using the Balances API, then request the payout with `method: 'instant'` and the ID of an eligible debit card or bank account as the destination. The May guide shows Node.js and the November guide shows curl with the same request semantics. Both use a debit card in the creation example.\n\n```js\n// Check balance\nconst balance = await stripe.balance.retrieve();\n// balance.instant_available[0].amount\n\n// Create instant payout using an eligible debit card or bank account ID\nawait stripe.payouts.create({\n  amount: 50,\n  currency: 'usd',\n  method: 'instant',\n  destination: eligibleDestinationId,\n});\n```\n\n- [[source-stripe-api-payouts-create]] — Payout Create API method and source-type fields.\n\n## Payout Methods by Country\n\nBoth dated Dashboard guides group eligible external destinations as follows.\n\n- **US, GB, Euro Area, SE, DK, AU, SG** — debit card or eligible bank account\n- **CA, CZ, HU, NO, PL, RO, NZ, MY, AE** — debit card only\n- **HK** — eligible bank accounts only\n\n## Institution and rail directory\n\nThe [institution-support directory](https://docs.stripe.com/payouts/instant-payouts-banks) captured on May 11 and November 7, 2026 covers multiple countries. Eligible Stripe users select the country and destination type and use the local currency. Check whether the applicable table lists all or some debit cards or accounts. The Canadian table covers Visa or PLUS debit cards. UK bank accounts must use Faster Payments, and the directory links the Pay.UK sort-code checker. Applicable European account sections say banks *should* support receiving SEPA Instant Payments and point to the European Payments Council register.\n\nBoth snapshots list some exact US display names under both All and Some within the same destination type. First Bank and First National Bank have conflicting debit-card rows. Bank of America N.A., Citibank Fsb, Wells Fargo Bank and Wells Fargo Bank NA have conflicting account rows. A display-name match alone does not identify the institution or establish eligibility for the specific card or account.\n\nThe November 7 United States account table adds Lead Bank as “Some accounts.” In the Germany debit-card table, N26 GMBH changes from “All debit cards” in May to “Some debit cards” in November. Use the two dated directories below for the exact listings.\n\n## Minimum and Maximum Transaction Amounts\n\nUS USD 0.50–9,999, CA CAD 0.60–9,999, GB GBP 0.40–9,999, Euro Area EUR 0.40–9,999, AU AUD 0.50–9,999, SG SGD 0.50–9,999, HK HKD 5–9,999, NZ NZD 0.50–9,999, MY MYR 2–9,999 and AE AED 2–9,999. The table also lists CZ CZK 10–99,999, DK DKK 5–9,999, HU HUF 200–999,999, NO NOK 5–9,999, PL PLN 2–9,999, RO RON 2–9,999 and SE SEK 5–9,999. Both captures list the same currency amounts.\n\n## Related Pages\n\n- [[stripe-payouts]] — Payouts concept and options comparison\n- [[source-stripe-payouts-next-day]] — Next-Day Settlement is automatic and charges a monthly percentage of the previous month's accelerated charges. The November Next-Day guide gives no rate. Instant Payouts are on demand with a fee per payout.\n- [Instant Payouts for Connect](https://docs.stripe.com/connect/instant-payouts) — separate guidance for marketplaces and platforms\n\n- [[source-stripe-connect-instant-payouts#November 2026 Connect Instant Payouts]] — Dated platform Instant Payouts route and availability scope.\n\n- [[source-stripe-dashboard-mobile#November 2026 Stripe Dashboard mobile app]] — Stripe Dashboard mobile workflows and platform availability.\n\n## Raw Sources\n\n- [[raw/stripe-payouts-instant-payouts-2026-12-29|December 29, 2026 · Instant Payouts for Stripe Dashboard users]]\n\n- [[raw/stripe-payouts-instant-payouts-with-advance-funding-2026-11-07|payouts/instant-payouts-with-advance-funding · 2026-11-07]]\n\n- [[raw/stripe-payouts-instant-payouts-2026-11-07|November 7, 2026 Instant Payouts guide]]\n- [[raw/stripe-payouts-instant-payouts-banks-2026-11-07|November 7, 2026 institution directory]] — exact multicountry debit-card, bank-account and rail lookup\n- [[raw/stripe-payouts-instant-2026|May 11, 2026 Dashboard user guide]] — Instant Payouts, eligibility and payout methods\n- [[raw/stripe-payouts-instant-banks-2026|May 11, 2026 institution directory]] — historical multicountry debit-card, bank-account and rail lookup\n- [[raw/stripe-payouts-instant-advance-funding-2026|May 11, 2026 advance-funding guide]] — advance/advance_funding/payout balance transactions, negative balance recovery, multi-day alignment\n",
+      "quotes": [
+        {
+          "text": "If you’re not yet [eligible for Instant Payouts](https://docs.stripe.com/payouts/instant-payouts.md#eligibility-and-daily-volume-limits), the response doesn’t include `instant_available`. If you’re eligible but have no funds available for Instant Payouts, the `amount` value shows 0.",
+          "location": "L122"
+        },
+        {
+          "text": "- RO: Midnight Bucharest Time",
+          "location": "L147"
+        },
+        {
+          "text": "Stripe calculates it across your entire balance, not per payment.",
+          "location": "L162"
+        },
+        {
+          "text": "Card payments made through [Link](https://docs.stripe.com/payments/link.md) follow the same rules.",
+          "location": "L164"
+        },
+        {
+          "text": "You must have an eligible payout account to receive Instant Payouts.",
+          "location": "L197"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4213-route",
+            "target_path": "wiki/concepts/stripe-payouts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payouts-instant#December 29, 2026 · Instant Payouts for Stripe Dashboard users|Instant Payouts for Stripe Dashboard users]] — December 29, 2026 Stripe Dashboard guide to requesting Instant Payouts, interpreting `instant_available` and applying regional daily limits.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payouts-instant-payouts-2026-12-29.md",
+      "raw_sha256": "cc1afd6fdcfec5247264dc5b98b9cdfb6a863924208c8089724c981919926e28",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 122,
+          "text": "If you’re not yet [eligible for Instant Payouts](https://docs.stripe.com/payouts/instant-payouts.md#eligibility-and-daily-volume-limits), the response doesn’t include `instant_available`. If you’re eligible but have no funds available for Instant Payouts, the `amount` value shows 0."
+        },
+        {
+          "line": 147,
+          "text": "- RO: Midnight Bucharest Time"
+        },
+        {
+          "line": 162,
+          "text": "Stripe calculates it across your entire balance, not per payment."
+        },
+        {
+          "line": 164,
+          "text": "Card payments made through [Link](https://docs.stripe.com/payments/link.md) follow the same rules."
+        },
+        {
+          "line": 197,
+          "text": "You must have an eligible payout account to receive Instant Payouts."
+        }
+      ],
+      "summary": "The December 29, 2026 Dashboard guide distinguishes an omitted `instant_available` field for users who are not yet eligible from an `amount` of zero for eligible users without eligible funds. Stripe calculates the amount across the entire balance, and eligible users can request an Instant Payout at any time, with funds typically settling within 30 minutes.",
+      "details": "- Check eligibility in the Dashboard. New users aren’t immediately eligible. With a positive eligible balance, use **Balances → Pay out**, add an eligible destination if prompted and review the payout. The mobile app requires eligibility for both the app and Instant Payouts. Platforms offering payouts to users have separate Connect guidance. (L9–11, L62–75, L135–139, L195–203, L209–221)\n- For API requests, check `instant_available` in the Balances API response before reading `amount`. Create the payout with `method=instant` and an eligible debit card or bank account ID as `destination`. The balance response alone does not confirm a payout. (L77–133)\n- Completed card payments, including cards used through Link, can qualify immediately. ACH and SEPA debits must fully settle. Only supported methods and local Instant Payout currencies qualify, within a payout schedule window of roughly six business days. Multi-currency settlement is unsupported. Stripe withholds pending recovery debits and Capital loan repayments, pre-deducts the fee and caps the balance at the remaining daily allowance. (L15–19, L160–169)\n- Currency-specific transaction limits apply alongside a maximum of 10 Instant Payouts per day and a separate daily amount limit shown in the Dashboard. Requests count on the request date. Romania resets at midnight Bucharest time and other EU countries at midnight Paris time. (L141–158, L171–193)",
+      "change": "On November 7, 2026, the guide said users who were not yet eligible saw `amount` of zero (L122). On December 29, 2026, it says their response omits `instant_available` and reserves zero for eligible users with no eligible funds (L122). November grouped the EU under midnight Paris time (L141–152). December specifies midnight Bucharest time for Romania and retains Paris time for other EU countries (L141–153). December also makes the whole-balance calculation and treatment of card payments through Link explicit while retaining the card completion and bank debit settlement rules (November L19, L159–168, December L19, L160–169). The edits do not establish a service rollout date or an API version change.",
+      "locator": "Request an Instant Payout → API, L77–133, especially L122. Eligibility and daily volume limits, L135–158. Funds eligibility, L160–169. Minimum and maximum amounts, L171–193. Manage payout methods, L195–207.",
+      "caption": "December 29, 2026 Stripe Dashboard guide to requesting Instant Payouts, interpreting `instant_available` and applying regional daily limits.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide tells Stripe Dashboard users how to check eligibility and request an Instant Payout. The Balances API omits `instant_available` for users who are not yet eligible. Eligible users with no eligible funds see `amount` of zero. Neither response indicates that a payout has been requested. New users aren’t immediately eligible. Check the Dashboard for individual eligibility in the 36 listed account countries. Platforms offering payouts to users have separate Connect guidance. (L9–11, L21–60, L81–124, L135–139)\n\nWith a positive eligible balance and an eligible destination for the account country, use **Balances → Pay out** or call the Payout API with `method=instant` and the debit card or bank account ID as `destination`. The Dashboard prompts users to add a method if needed. Mobile users must qualify for both the app and Instant Payouts. Requests can be made any day, including holidays, and funds typically settle within 30 minutes. (L11, L62–75, L124–133, L195–203, L209–221)\n\nStripe calculates eligibility across the balance. Completed card payments, including cards used through Link, can qualify immediately. ACH and SEPA debits must fully settle. Supported payment methods, local currencies and a roughly six-business-day availability window apply. Multi-currency settlement is unsupported. Stripe withholds pending recovery debits and Capital repayments and pre-deducts the fee. Each request must fit the currency-specific transaction limits and remaining daily amount allowance, with at most 10 payouts per day. The request time determines the day, with regional resets. (L15–19, L141–169, L171–193)",
+        "On November 7, 2026, Stripe’s Dashboard guide said the Balances API showed `amount` of zero for users who were not yet eligible. On December 29, 2026, it says the response omits `instant_available` for those users and shows zero for eligible users without eligible funds. Check for the field before reading its amount and distinguish the two cases. Creating a payout still requires a separate request with `method=instant` and an eligible destination. (November L81–133, L195–202, December L81–133, L197–203)\n\nNovember specified midnight Paris time for the EU. December specifies midnight Bucharest time for Romania and midnight Paris time for the rest of the EU. Use the applicable local reset when assigning requests to a day. Both guides count payouts by request time and retain the daily amount limit and maximum of 10 payouts per day. (November L141–157, December L141–158)\n\nNovember described eligible funds by payment method. December explicitly says Stripe calculates `instant_available` across the entire balance and applies the card rules to card payments through Link. Both allow eligible card funds on charge completion, require full settlement for ACH and SEPA debits and retain the supported-currency, availability-window, deduction, fee and daily allowance restrictions. The comparison establishes revised documentation without identifying an API version change or when service behavior changed. (November L15–19, L159–168, December L15–19, L160–169)"
+      ]
+    },
+    "review": {
+      "job_id": "S4213",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept at L87 preserves its dated coverage and accurately describes regional resets, eligible funds, destinations and request limits. The new source and both standalone answers are independently grounded in the two captures. November and December L122 support the revised distinction between ineligibility and zero eligible funds. November L141–157 and December L141–158 support Romania’s separate reset and unchanged request-time limits. November L159–168 and December L160–169 support the whole-balance and Link clarifications alongside retained restrictions. The candidate distinguishes balance checks from payout creation, preserves destination and mobile eligibility conditions, and avoids inferring rollout timing or an API version change. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the intended Dashboard guide under the approved December 2026 documentation heading. Independent review found no material issues beyond the empty automated findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4213-route"
+      ]
+    },
+    "review_sha256": "db469da162dece8ebb9220563ac1cbdaadf09a2e5cccf57c388cdb62a8110236",
+    "worker_sha256": "eb46b716229c9d13a02c570e3f56bbb58759d72d1206f2bb9e217cb472b9da2c",
+    "baseline": "ec8ec3d1ac74b710dcf4b1713458068a7e94160ef02a5c2b3e6e731d25a1d8f5"
+  }
+}

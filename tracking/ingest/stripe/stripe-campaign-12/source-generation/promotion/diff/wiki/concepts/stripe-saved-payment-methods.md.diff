@@ -1,0 +1,37 @@
+--- wiki/concepts/stripe-saved-payment-methods.md
++++ wiki/concepts/stripe-saved-payment-methods.md
+@@ -24,7 +24,7 @@
+ | --- | --- |
+ | `always` | An eligible saved PM can be redisplayed; the Checkout save-consent path sets this value when the customer selects the checkbox |
+ | `limited` | Excluded from default redisplay. In the dated existing-customer Checkout guide, a Session's `saved_payment_method_options.allow_redisplay_filters` can include `limited`; rendering a saved method still requires consent for that specific future use. |
+-| `unspecified` | Legacy PMs (saved outside checkout) — won't render by default |
++| `unspecified` | The default when the field is unset in the November 2026 [[source-stripe-api-payment-methods-object#Redisplay and custom methods\|PaymentMethod object reference]]. Its non-live, unattached example shows this value. The April 2026 [[source-stripe-payment-element-saved-pms\|Payment Element guide]] says existing saved methods with `unspecified` do not render by default in that flow, including examples from Card Element or direct API integrations. |
+ 
+ ## Checkout Sessions Path
+ 
+@@ -84,10 +84,16 @@
+ 
+ - **Checkout Sessions**: A `customer` or eligible `customer_account` identifies whose saved methods Checkout can consider, but identity alone does not make them prefill. In the 2026-04-20 [[source-stripe-accept-a-payment|Accept a payment guide]], selecting the optional save-consent checkbox sets `allow_redisplay: always`; eligible saved **cards** can then prefill returning Checkout purchases. Cards saved through `setup_future_usage` or subscription mode without that checkbox can have `limited` and do not automatically prefill. The retained 2026-05-11 existing-customer guide permits Checkout `saved_payment_method_options.allow_redisplay_filters` to include `limited`; a saved card can prefill after this display setting is adjusted if the other Checkout conditions hold, including `payment` or `subscription` mode and the required billing details. The guide states a 30-minute prefill window after Session creation. Displaying a saved method still requires consent for the specific future use. `unspecified` methods are excluded by default unless redisplay behavior is appropriately changed or overridden; Checkout prefills saved cards only.
+ - **Payment Intents**: requires CustomerSession with `payment_method_redisplay: 'enabled'`
+-- **Legacy `unspecified` PMs**: either update `allow_redisplay` to `'always'` via API, or configure CustomerSession filters
++- **Saved methods with `allow_redisplay=unspecified`**: In the April 2026 [[source-stripe-payment-element-saved-pms|Payment Element guide]], either update the method to `always` when the customer properly consented to that saved use, or configure the CustomerSession filters to include `unspecified`. Both options require a CustomerSession for Payment Element redisplay. The November 2026 [[source-stripe-payment-methods#Update an existing PaymentMethod|Update API]] requires the PaymentMethod to be attached to a customer.
+ - **Payment Element subscription or recurring checkout**: the April 21, 2026 [[source-stripe-payment-element-saved-pms|saved-methods reference]] describes redisplay starting with the most recently added payment method, with the customer's default method shown first when set.
+ - **Link PaymentIntent checkout**: the May and November 2026 integration guide describes the three most recently used saved cards alongside Link-saved methods when the customer has more than one saved method. See [[source-stripe-add-link-elements-integration#Saved-Data Redisplay and Future Link Payments|the dated Link redisplay examples]].
+ - **Subscription warning**: removing a PM from the saved section also removes it from active subscriptions — disable `payment_method_remove` and use account settings instead
++
++The November 2026 [[source-stripe-payment-methods#Detach a PaymentMethod API|Detach API]] permanently removes that PaymentMethod from its Customer and prevents future payment or reattachment with the same object.
++
++- [[raw/stripe-api-payment-methods-customer-2026-11-07]] — Customer-scoped server retrieval by two IDs. Consent and redisplay have their separate rules.
++
++- [[source-stripe-api-payment-methods-customer-list]] — Customer-scoped server list. Checkout redisplay and consent have separate criteria.
+ 
+ ## Save Without an Initial Payment (Setup Mode)
+ 
+@@ -163,3 +169,7 @@
+ - [[source-stripe-payments-existing-customers]] — The retained 2026-05-11 guide covers five on-session routes: hosted, full embedded, and Elements Checkout Sessions; a PaymentIntent with CustomerSession; and Direct API PaymentMethod listing plus PaymentIntent confirmation. Redisplay filters, card prefill and events vary by route. The 2026-11-07 canonical capture is variant navigation only, not refreshed behavior.
+ - [[source-stripe-save-card-without-auth]] — May and November 2026 basic web card-saving guides for businesses operating primarily in the US and Canada. Includes Customers v1 attachment, action-required decline and recovery, future customer-present reuse, and optional CVC re-collection.
+ - [[source-metronome-guides-customers-billing-optimize-customer-experience-india-e-mandates]] — source-scoped Indian-card SetupIntent mandate creation, activation states, invoice attachment, action-required handling, and Stripe lifecycle ownership
++
++- [[source-stripe-payment-methods#Attach a PaymentMethod API]] — November 2026 Attach API and the separate future-use setup and Customer-default steps.
++- [[source-stripe-api-payment-methods-customer-list]] — November 2026 Customer-scoped PaymentMethods list and its redisplay, type and cursor filters.
++- [[source-stripe-payment-methods#Update an existing PaymentMethod]] — November 2026 Update API, attachment requirement and redisplay field.

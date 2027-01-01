@@ -1,0 +1,78 @@
+{
+  "job_id": "api-events",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/events",
+  "raw_path": "raw/stripe-api-events-2026-11-07.md",
+  "raw_sha256": "bc5d266914bf245ed157b7465c77d645bffe78b677e44c08088de7e2e9a6fc82",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 23
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Snapshot events allow you to track and react to activity in your Stripe integration.",
+      "location": "raw/stripe-api-events-2026-11-07.md:17"
+    },
+    {
+      "text": "Some actions trigger multiple events.",
+      "location": "raw/stripe-api-events-2026-11-07.md:17"
+    },
+    {
+      "text": "These events include an account attribute that identifies the relevant connected account.",
+      "location": "raw/stripe-api-events-2026-11-07.md:21"
+    },
+    {
+      "text": "for 30 days.",
+      "location": "raw/stripe-api-events-2026-11-07.md:23"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe-specific lookup to provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "matches at 18, 627 and 820",
+      "finding": "Routes API Tour, Subscription Webhooks, and API versioning; search found no general Events API source covering the retrieval limit."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tour.md",
+      "scope": "lines 15–24 and 34–40",
+      "finding": "Covers Event object purpose and webhook reactions without v1 read horizon or Connect attribution."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-versions.md",
+      "scope": "lines 18–22",
+      "finding": "Distinguishes retrieved event schema version from webhook endpoint version, without the retrieval horizon."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "lines 17–20 and 28–34",
+      "finding": "Covers specific webhook use, connected endpoint cases and delivery retry periods. These are separate from Events API access."
+    },
+    {
+      "path": "raw/stripe-api-events-retrieve-2026-11-07.md",
+      "scope": "full lines 1–85",
+      "finding": "Confirms the read-by-ID period is based on events created in the last 30 days, and illustrates a differently versioned snapshot than the request. It does not govern delivery or replay."
+    }
+  ],
+  "findings": [
+    "Snapshot Events describe changes to another resource and can contain the resource. A single action can yield multiple events; the cited pair is examples, not an exhaustive trigger guarantee.",
+    "Connect platforms can receive events occurring in connected accounts, identified by account attribute. Read-by-ID access is stated for 30 days.",
+    "Retrieve and list routes are signposts. The 30-day timing concerns this retrieval path, not webhook retry or retention guarantees."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "One general v1 Events summary should preserve the recovery deadline and connected-account attribution. The existing API Tour, versioning and subscriber guides do not provide that combined discovery route.",
+  "proposed_routing": "Add reviewed v1 Snapshot Events API overview routed from the Stripe index, and link from API Tour's Event row and the API versioning source's retrieved-event guidance.",
+  "uncertainties": [
+    "No exact out-of-window status or error, List Events retention scope, event delivery order, exactly-once behavior or transport replay guarantee is given."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/events describes snapshot Events that Stripe creates for resource changes and that contain the affected resource, with charge.succeeded as an example. It says some actions trigger multiple events (raw line 17). Integrations can configure a destination or request individual/list events (raw line 19). Connect platforms can also receive events from connected accounts; the account attribute indicates which account (raw line 21). The overview says Retrieve Event access is 30 days (raw line 23); the fully read member page ties this to event creation. GET /v1/events/{id} and GET /v1/events are listed as member links (raw lines 7-15). The hub does not document errors, read schema/version, delivery ordering, replay, or all subscription-to-charge outcomes.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/events. The Stripe index routes to API Tour, API Versions and Subscription Webhooks. Those pages separately explain Event purpose, retrieved-versus-delivered representation and webhook retries. Add a short general Events API route to answer how far back a v1 snapshot event can be fetched by ID and how to identify its connected account (raw lines 19-23). Preserve snapshot scope and example-only multi-event/action behavior (raw line 17), with no automatic extension to thin events, List Events retention, storage lifetime or webhook delivery. Member links at raw lines 7-15 are navigation for their specific contracts, and the read-by-ID capture independently corroborates the 30-day limit."
+  }
+}

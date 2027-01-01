@@ -1,0 +1,82 @@
+{
+  "job_id": "connect-saas-tasks-accept-payment",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/saas/tasks/accept-payment",
+  "raw_path": "raw/stripe-connect-saas-tasks-accept-payment-2026-11-07.md",
+  "raw_sha256": "916242e13def6824b4b0b47ca626cb708a076af70d7ee3284c9b0d61bf6ef716",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 117
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Allow your merchant-configured connected account to accept direct charge payments using a Stripe-hosted Checkout page that reflects their branding.",
+      "location": "raw/stripe-connect-saas-tasks-accept-payment-2026-11-07.md:9"
+    },
+    {
+      "text": "This amount transfers to your platform balance after the payment completes.",
+      "location": "raw/stripe-connect-saas-tasks-accept-payment-2026-11-07.md:46"
+    },
+    {
+      "text": "Direct charges are included in reports and Sigma for connected accounts that your platform controls.",
+      "location": "raw/stripe-connect-saas-tasks-accept-payment-2026-11-07.md:52"
+    },
+    {
+      "text": "Wait for the payment to succeed or fail.",
+      "location": "raw/stripe-connect-saas-tasks-accept-payment-2026-11-07.md:64"
+    },
+    {
+      "text": "Your customer’s payment intent status transitions from `processing` to `requires_payment_method`.",
+      "location": "raw/stripe-connect-saas-tasks-accept-payment-2026-11-07.md:103"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 50, 4357–4359, and heading Connect platforms and marketplaces at 4465",
+      "finding": "Indexes generic fulfillment, Connect charge types and fully embedded guide, with a platform task destination."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-build-full-embedded-integration.md",
+      "scope": "Direct charges and payment status",
+      "finding": "Shares hosted Checkout request inputs in a broader integration. The SaaS task adds scoped reporting and its own fixture scenarios."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "Direct and indirect charges",
+      "finding": "Summarizes resource placement and direct-charge balance/fee responsibility."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-fulfillment.md",
+      "scope": "Delayed vs Immediate Payment Methods",
+      "finding": "Separate route for production fulfillment decisions across delayed and immediate methods."
+    }
+  ],
+  "findings": [
+    "The merchant-configured connected account transacts directly. Create a hosted Checkout Session server-side in connected-account context, optionally place the per-payment application fee on payment_intent_data, redirect to the returned URL, and use success URL session substitution for status display (raw lines 9–50).",
+    "Direct charges are scoped to the connected account, absent from general platform Dashboard or exports, with reports and Sigma for platform-controlled accounts and API retrieval (raw line 52).",
+    "Follow server events; reconcile the completion prose with the table instructions to await payment outcome before fulfillment. Test fixtures cover named cards, wallets, redirect, debit and voucher paths (raw lines 54–111)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The common Checkout request is already summarized in the fully embedded integration route. The SaaS task adds high-retrieval value for where the direct charges appear depending on platform control, explicit merchant/account context, outcome handling and reproduction of documented sandbox scenarios.",
+  "proposed_routing": "Propose a dated SaaS hosted Checkout direct-charge task section in source-stripe-connect-saas-tasks-accept-payment, indexed at wiki/stripe-index.md#Connect platforms and marketplaces. Route narrower charge and fulfillment questions to wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges, wiki/sources/source-stripe-connect-build-full-embedded-integration.md#Direct charges and payment status, and wiki/sources/source-stripe-checkout-fulfillment.md#Delayed vs Immediate Payment Methods.",
+  "uncertainties": [
+    "Line 56 describes completion broadly; the event table describes authorization and requires waiting for payment success or failure. The processing paragraph says ‘After the payment succeeds’ even though it also includes a failure state. Preserve the table/fixture-based outcome distinction (raw lines 54–68, 96–103).",
+    "The fixture response timing, listed method behavior and reporting distinctions are dated documentation. They do not establish current account eligibility, universal confirmation timing or observed transactions (raw lines 52, 70–111)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/saas/tasks/accept-payment, Stripe’s November 7 task describes hosted Checkout for direct charges on a merchant-configured connected account. A client button calls a server endpoint that creates the Session with `Stripe-Account`, line items and `mode=payment` and redirects to its returned URL. It documents up to 100 items, optional `payment_intent_data[application_fee_amount]` transferred after completion, and `success_url` replacement with the Session ID for server-side lookup/display. The account header determines merchant of record and branding. Direct charges are absent from the general platform Dashboard and exports. They are included in reports and Sigma for platform-controlled accounts and can be retrieved via the API (raw lines 9-52). Use server webhooks because the client can exit and some methods confirm asynchronously. The table says completed reflects authorization and to wait for outcome, async success supports fulfillment, and async failure calls for asking the customer to order again. Its surrounding completion prose is broader (raw lines 54-68). Test fixtures include authentication, decline, immediate and delayed redirects, bank-debit processing and failure, BLIK failures and voucher handling. For example, the SEPA failure fixture transitions from `processing` to `requires_payment_method` (raw lines 70-111). These are test instructions and example responses with no observed payment, method eligibility, or general timing guarantee.",
+    "Q2": "For https://docs.stripe.com/connect/saas/tasks/accept-payment, select source_required. Propose a dated SaaS hosted Checkout direct-charge task section in source-stripe-connect-saas-tasks-accept-payment under wiki/stripe-index.md#Connect platforms and marketplaces. Existing wiki/sources/source-stripe-connect-build-full-embedded-integration.md#Direct charges and payment status already gives the overlapping hosted Session request; wiki/sources/source-stripe-connect-charges.md#Direct and indirect charges and wiki/sources/source-stripe-checkout-fulfillment.md#Delayed vs Immediate Payment Methods cover related charge and fulfillment mechanics. The task adds factual merchant and reporting scope, exception for controlled accounts, the event outcomes and scoped sandbox checks (raw lines 28-68, raw lines 70-111). Preserve resource/account context, ordinary platform Dashboard/export versus controlled-account reports and Sigma, the completed versus paid distinction, and dated example-only test timing. Treat linked success customization, BLIK simulation, separate fees, Billing and payment-method guides as navigation (raw lines 43-50, raw line 94, raw lines 113-117)."
+  }
+}

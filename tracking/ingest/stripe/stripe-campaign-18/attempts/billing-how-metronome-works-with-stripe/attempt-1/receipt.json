@@ -1,0 +1,110 @@
+{
+  "job_id": "billing-how-metronome-works-with-stripe",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/how-metronome-works-with-stripe",
+  "raw_path": "raw/stripe-billing-how-metronome-works-with-stripe-2026-11-07.md",
+  "raw_sha256": "534198b912ed1bd1afdea210af75f7989ba14127dfd61160cb8cb860a9d0de2b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 26
+    },
+    {
+      "start": 27,
+      "end": 52
+    },
+    {
+      "start": 53,
+      "end": 78
+    },
+    {
+      "start": 79,
+      "end": 97
+    },
+    {
+      "start": 98,
+      "end": 118
+    },
+    {
+      "start": 119,
+      "end": 139
+    },
+    {
+      "start": 140,
+      "end": 175
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Both systems create invoices on the same Stripe Customer.",
+      "location": "raw/stripe-billing-how-metronome-works-with-stripe-2026-11-07.md:45"
+    },
+    {
+      "text": "This invoicing sync is one way, meaning Stripe doesn’t send invoice data back to Metronome.",
+      "location": "raw/stripe-billing-how-metronome-works-with-stripe-2026-11-07.md:47"
+    },
+    {
+      "text": "Stripe payment status syncs back to Metronome automatically.",
+      "location": "raw/stripe-billing-how-metronome-works-with-stripe-2026-11-07.md:49"
+    },
+    {
+      "text": "Metronome voids the invoice and disables the contract’s auto-recharge.",
+      "location": "raw/stripe-billing-how-metronome-works-with-stripe-2026-11-07.md:139"
+    },
+    {
+      "text": "Metronome and Stripe maintain independent invoice records.",
+      "location": "raw/stripe-billing-how-metronome-works-with-stripe-2026-11-07.md:157"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 11–15 and 289–297",
+      "finding": "Connects the Metronome capsule and modern Stripe Billing Meters sources."
+    },
+    {
+      "path": "wiki/metronome-index.md",
+      "scope": "Lines 168–172",
+      "finding": "Indexes native Stripe integration and distinct threshold/tax resources."
+    },
+    {
+      "path": "wiki/concepts/metronome/metronome-invoicing.md",
+      "scope": "Lines 199–215",
+      "finding": "Explains provider-specific draft tax and Metronome-side webhook status, not the Stripe guide's architecture taxonomy."
+    },
+    {
+      "path": "wiki/sources/metronome/source-metronome-integrations-invoice-integrations-stripe.md",
+      "scope": "Lines 15–25",
+      "finding": "Notes Stripe Customer routing and mapped status, and names native invoice metadata metronome_id. This is different from this capture's example keys."
+    },
+    {
+      "path": "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md",
+      "scope": "Lines 65–75",
+      "finding": "Describes gated recharge failures, voiding in both systems and merchant re-enable."
+    }
+  ],
+  "findings": [
+    "Stripe describes independent Metronome billing and side-by-side Stripe Subscriptions for seat/flat recurring billing. Side-by-side invoices attach to the same Stripe Customer while billing remains separate, with customer identity mapped and nonzero usage invoices forwarded.",
+    "Metronome finalizes its own billing record, creates Stripe InvoiceItems before the Stripe Invoice, checks totals within rounding tolerance, and auto-finalizes or leaves the Stripe invoice draft depending on setup and tax. Invoice data pushes one way, while webhook-based payment status syncs back.",
+    "Metronome manages rating/contract usage and drives fields. Stripe owns payment methods and collections. Checkout is a separate subscription/one-time path and requires custom integration for independent Metronome; Metronome invoices use Stripe invoicing collection. Stripe analytics does not cover native Metronome meter or contract data.",
+    "Automatic collections and retries belong to Stripe. Gated payments release credit after invoice payment, and failed auto-recharge voids the invoice and disables the setup until manually re-enabled. Provider dispatch errors go through the Metronome webhook, Stripe-internal errors through Stripe.",
+    "Metronome and Stripe have separate records. Void both and downstream as applicable. Refund and future usage credits have separate routes."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing native Metronome integration evidence supports detailed delivery and recovery. This Stripe guide fills the high-level, cross-provider choice between independent and alongside-Subscriptions patterns, compatibility boundaries and direction of invoice data versus payment status.",
+  "proposed_routing": "Add to Stripe Usage-Based Billing → architecture with Metronome and cross-link the native Metronome Invoicing and prepaid-recharge sources.",
+  "uncertainties": [
+    "The guide describes metadata metronome_invoice_id, client_id and environment. The native Metronome source records metronome_id for mapping. Preserve both scopes without selecting a universal reconciliation key.",
+    "Compatibility table is not account eligibility or a verified payment. Configured tax providers, ACH window and retry counts should remain scoped as described.",
+    "Linked setup, model and status map pages are navigation when no independent capture is used."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/how-metronome-works-with-stripe describes Metronome handling metering, rating, contracts and credit models, with Stripe handling tax, payment collection and related Stripe services. In the independent pattern, Metronome handles billing and pushes finalized billing invoices into Stripe. In the side-by-side pattern, Stripe Subscriptions handles fixed/seat recurring billing, and metered usage invoices are separate on the same Stripe Customer. Map the Stripe Customer ID, configure the Metronome contract and send usage. The guide says nonzero usage invoices are forwarded at period end. Invoice data moves from Metronome to Stripe, while Stripe payment status syncs back through webhooks. Metronome creates InvoiceItems before the Stripe invoice, reconciles totals, and can leave the Stripe invoice draft or defer finalization for tax. Metronome invoices collect via Stripe Invoicing, while existing Checkout subscription signup can continue. Stripe owns ordinary automatic retries and invoice follow-up. Gated credits release after payment. A failed threshold auto-recharge voids the invoice and disables the contract feature until manually re-enabled. The guide names a scoped 13-day ACH window and separates Metronome dispatch errors from Stripe failures. Void independent records in both systems and handle refunds or credits through their respective routes. The guide leaves exact status mapping and account-specific access to separate evidence (raw lines 9-38, 40-80, 95-122, 124-157, 159-175).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/billing/how-metronome-works-with-stripe under Stripe Usage-Based Billing, linked from the Stripe index to the Metronome Invoicing concept and native Stripe integration. The existing wiki records native delivery and webhook status, leaving a Stripe-authored architecture choice and product-compatibility map to retrieve. The independent versus same-Customer side-by-side models, finalization and collections boundaries, and gated recovery are factual scoped guidance. Setup and operation links are navigation. Preserve one-way invoice content versus return payment status, Metronome versus Stripe finalization, custom Checkout boundaries, and the metadata wording difference with the native Metronome wiki source. The guide does not verify account access, a universal reconciliation key, actual delivery or payment (raw lines 40-80, 95-122, 124-157)."
+  }
+}

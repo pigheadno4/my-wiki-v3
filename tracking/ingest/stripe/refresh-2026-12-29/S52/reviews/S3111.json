@@ -1,0 +1,726 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "e5695f9f606346115d275c8a5d3605a3c1ee786196120ef20f2af2003884d462",
+    "contributors": {
+      "S3111": "37e6e98fd9b324b8da9a8b2ec3c4249c0528fad61362a3da47809b0650ed4737",
+      "S3110": "86f30c1073f78901e1a56217aeb1e675098debb188bc3f8247267c91c814e711",
+      "S4842": "0b0e23df613d247a7d7e58c3db4437677dcb2d24fde190de593c29bf7a1114fa",
+      "S4841": "444fb9622b7bc03ef6514e909693def7d38e7b01e97d424e8088495cfa14588e",
+      "S3109": "c684af42de55318543d19347e9e1f4832d3c786e6277cbfcd15ec5ce812002e2",
+      "S3106": "546813685ac48b0bf23ca6e8d180be806854d57360f278cbcb045cafd09845c5",
+      "S4844": "dd206f069596e67b3d52c54b08e041448a8255789ef5f0e4d423c48dcf4f4449",
+      "S4843": "4c6b25507603c8eac0a436a7ac6b1216618a251aa36a3decad258ef786a9a0b9",
+      "S3115": "dc0d35856eaa8b33e4ac2c9825abc7c9ffa0bb73d2aa86adea62207af276c608",
+      "S3107": "39b0a3e95d933db693756e32207163fd55bea4bb5f8d1f03964ba1d0478319b7",
+      "S3108": "b56e4ba449be0a33cd62f7a1a9f01d061867ad4d36d98387df75dd28739bc298"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-global-payouts-send-money.md": "5d37d308a34438a4e6a9d230da7ff2b7a4d51226e112388c277cfeaf6c9e26ce",
+      "wiki/sources/source-stripe-global-payouts-recipient-requirements.md": "17f36055f65e7e0de7c7a2443bad29563789cf8984a9b0868018b20d9ca734de",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-out-of-outbound-payments.md": "47ba47dd51a6e395e15ba42668f522bc7a77b9858dedaa73a8d459b0f2008cf3",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-fund-a-financial-account.md": "207c254773b1148b6aa182911da130519c59f8d425d7897714727a8b1385e980",
+      "wiki/sources/source-stripe-global-payouts-recipient-creation.md": "d4d813ac366a2a303ea257e498b2c4fec19d762050ff5c5c0e80c95b7c78df27",
+      "wiki/sources/source-stripe-global-payouts-manage-payouts.md": "dfd74ccab5bb8d2f613e6535ff8459d8baff148a1cc3cfc04f165df8eeed2918",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-received-debits.md": "4e84081750811c432c83ded8eee26a8ffccc03464b2ad6f50bac009f746e28b3",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-out-of-outbound-transfers.md": "eaf03aedcba5b54cffb91fe02fb2f0a8068626cafafc34130fa61ed86c455958",
+      "wiki/sources/source-stripe-global-payouts-send-money-stablecoins.md": "52f89949810f1c124110e7af5a83f38fe8e3af2afaafda14879f7b4127bf2e30",
+      "wiki/sources/source-stripe-global-payouts-payout-methods.md": "445be6e8d004a710f049c5d2909f9be6ae7b8a5636a4bddd6e0ec3c572aec4b0",
+      "wiki/sources/source-stripe-global-payouts-recipient-countries.md": "a393c22308bf397a8985df967bb926b0aa462771f04e5eacadd1fe3cde280ddd",
+      "wiki/concepts/stripe-money-management-v2.md": "13c18428baba037d81826951af6ce2e878ffbd4d32bed5676da5e24706d49bfa"
+    },
+    "changes": {
+      "wiki/concepts/stripe-money-management-v2.md": {
+        "before": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0",
+        "after": "13c18428baba037d81826951af6ce2e878ffbd4d32bed5676da5e24706d49bfa",
+        "patch": "--- \n+++ \n@@ -71,11 +71,16 @@\n \n ## Outbound Payments\n \n Only processing v2 Outbound Payments can be canceled. The API distinguishes already canceled from ineligible for cancellation. See [[source-stripe-api-v2-money-management-outbound-payments-cancel#Cancel a processing Outbound Payment]].\n \n-v2 Create requires RecipientVerification where recipient-name verification is mandated. Separate destination-default errors cover a missing payout method with no default and missing currency plus missing payout method when the recipient has multiple currency default pairs. See [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults]].\n+The November 7 v2 Create reference required RecipientVerification where recipient-name verification was mandated. Separate destination-default errors cover a missing payout method with no default and missing currency plus missing payout method when the recipient has multiple currency default pairs. See [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults]].\n+\n+The [[source-stripe-global-payouts-send-money#December 29, 2026 · Send payouts|December 29 Global Payouts guide]] distinguishes the verification check from passing its ID when creating an `OutboundPayment`.\n+\n+- For domestic UK GBP payouts, complete Confirmation of Payee for the recipient and bank account. The ID is optional. Stripe uses the latest check by default. Creating a payout does not consume it. Repeat the check before the next payout if the legal name or business type changes.\n+- In the EU private preview, for an EU financial account paying an EU bank account, pass the Verification of Payee ID before its five-minute expiry. Each check covers one payout. Creating the payment consumes the check.\n \n v2 Outbound Payments List supports a recipient filter and an array of statuses. See [[source-stripe-api-v2-money-management-outbound-payments-list#Filters and page navigation]]. Its status descriptions distinguish a pending hold from funds that have left and a later returned payment recorded by a second posted Transaction. See [[source-stripe-api-v2-money-management-outbound-payments-list#Transaction effects by status]].\n \n The v2 Outbound Payment `posted` state means that funds left the source and the underlying Transaction posted. `returned` means the payment failed to arrive and a second posted Transaction returned funds on the same flow. See [[source-stripe-api-v2-money-management-outbound-payments-object#Payment state and Transaction effects]].\n \n@@ -175,10 +180,22 @@\n - [[source-stripe-api-changelog#June 2026 preview outbound internal review|June 2026 preview outbound internal review]] — Processing hold reasons, under-review triggers and failed-after-review reasons for preview Outbound Payments and Outbound Transfers.\n \n - [[source-stripe-api-v2-core-events-event-types#September 2026 preview Treasury transaction pointer on Money Management events|September 2026 preview Treasury transaction pointer on Money Management events]] — September 2026 preview optional Treasury Transaction ID on the Money Management v2 transaction update event\n \n ## December 2026 documentation\n+\n+- [[source-stripe-global-payouts-send-money#December 29, 2026 · Send payouts|Send payouts]] — December 2026 Stripe Global Payouts sending guide covering domestic US RTP, UK Confirmation of Payee, private-preview European Verification of Payee and scheduled payouts.\n+- [[source-stripe-global-payouts-recipient-requirements#December 29, 2026 · Recipient requirements|Recipient requirements]] — December 2026 Stripe Global Payouts recipient onboarding requirements by sender country, recipient country, business type, currency and payout method.\n+- [[source-stripe-treasury-connect-moving-money-out-of-outbound-payments#December 29, 2026 · Send money to recipients and financial accounts you don't own|Send money to recipients and financial accounts you don't own]] — December 2026 Treasury for platforms v2 guide to third-party payouts, separately owned financial accounts, US private-preview paper checks and recipient capabilities.\n+- [[source-stripe-treasury-connect-moving-money-fund-a-financial-account#December 29, 2026 · Fund a financial account|Fund a financial account]] — December 2026 Stripe Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.\n+- [[source-stripe-global-payouts-recipient-creation#December 29, 2026 · Create recipients|Create recipients]] — December 2026 Stripe Global Payouts guide to recipient onboarding, live API key permissions and payout capability checks.\n+- [[source-stripe-global-payouts-manage-payouts#December 29, 2026 · Manage payouts|Manage payouts]] — December 2026 Stripe Global Payouts guide to monitoring attempts, risk review, transaction reporting, cancellation and reversal eligibility.\n+- [[source-stripe-treasury-connect-moving-money-received-debits#December 29, 2026 · Received debits|Received debits]] — December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).\n+- [[source-stripe-treasury-connect-moving-money-out-of-outbound-transfers#December 29, 2026 · Transfer money between same-owner accounts|Transfer money between same-owner accounts]] — December 2026 Stripe Treasury for platforms v2 guide to same-owner outbound transfers, regional payee checks and US private-preview wire capability and delivery settings.\n+- [[source-stripe-global-payouts-send-money-stablecoins#December 29, 2026 · Send payouts with stablecoins|Send payouts with stablecoins]] — December 2026 Stripe Global Payouts guide to public preview wallet payouts, `2026-12-16.preview` API monitoring and private preview stablecoin-funded bank payouts.\n+- [[source-stripe-global-payouts-payout-methods#December 29, 2026 · Payout methods and limits|Payout methods and limits]] — December 2026 Stripe Global Payouts guide to US and UK sender capabilities, expected arrival and sending and receiving limits.\n+- [[source-stripe-global-payouts-recipient-countries#December 29, 2026 · Supported recipient countries|Supported recipient countries]] — December 2026 Stripe Global Payouts recipient country and currency lookup for US and UK senders, including private preview and the US-only Pix restriction.\n \n - [[source-stripe-changelog-endive-2026-10-28-deposit-insurance-eligibility-financial-accounts-create-removal#December 29, 2026 · Removes deposit insurance eligibility from the create parameters for Financial Accounts|Removes deposit insurance eligibility from the create parameters for Financial Accounts]] — Stripe `2026-10-28.preview` release note on removing deposit insurance eligibility from v2 Financial Account create requests and migrating integrations.\n - [[source-stripe-changelog-endive-2026-10-28-financial-addresses-eur-currency-sepa-networks-support#December 29, 2026 · Adds support for EUR currency and SEPA networks to Financial Addresses|Adds support for EUR currency and SEPA networks to Financial Addresses]] — Stripe Money Management API v2 `2026-10-28.preview` release note on EUR Financial Addresses and the breaking SEPA network rename for Financial Addresses and Received Credits.\n - [[source-stripe-changelog-endive-2026-10-28-financial-addresses-settlement-currency#December 29, 2026 · Updates the settlement currency property on Financial Addresses|Updates the settlement currency property on Financial Addresses]] — Stripe `2026-10-28.preview` changelog covering the breaking `settlement_currency` change and migration for Financial Addresses v2.\n - [[source-stripe-changelog-endive-2026-10-28-financial-addresses-v2-api-shape-updates#December 29, 2026 · Updates the Financial Addresses v2 API shape|Updates the Financial Addresses v2 API shape]] — Financial Addresses v2 release note for `2026-10-28.preview` covering breaking bank account field changes and migration checks."
+      }
+    },
+    "evidence": {
+      "S3111": "36dee82d1176a18c569d184ca6eecd2a54c290f3d0dca64c3d6183633729b0ce",
+      "S3110": "23e09899eca513f39d4398f92d70c87a32c839d9c9c8e9f8fa56c78c9061fd9a",
+      "S4842": "c311237c56e174cdb0169348f8fed45048245963ee32961c0a3471b2af021b9a",
+      "S4841": "515ad677aeb61ca8f6f9df817ad70ae2e44ce2dfa320f0f5928ed40997e96604",
+      "S3109": "a8a612533ff2c1aafd97a2d06b7a126b279d853dadea1a9fd145a5908744160f",
+      "S3106": "3465e2c7a84006575324b70917c8eadce900bb5172d541a61c4fde4514b7dc36",
+      "S4844": "cfa5c8b445e98c07f4ccffae822a9501f5fb2737c5abc33494fe5aaf7788dbb9",
+      "S4843": "6418109a97372f3153ddfdf35c6dc3bc2b13a732a329844f516a4250827a7bf3",
+      "S3115": "dc5efd28a4f4297b1647cd5d091ed7ad6f938e8d67a45829bdd5e23971d3afc9",
+      "S3107": "d82992e6af689f2a24deb339c135079bd472204e0b871b7e958b1348460adcba",
+      "S3108": "a58e415ad11dde8ffd8992b140b5da41ca3b10888812edfa98cfca56ab9723ef"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "changes_requested",
+    "reason": "The reciprocal routes preserve product, ownership and preview distinctions. The dated November references remain historically valid. However, the new UK verification guidance omits the same-sender restriction, and the combined recipient guides expose an unresolved private-preview eligibility discrepancy.",
+    "required_changes": [
+      "In wiki/concepts/stripe-money-management-v2.md under Outbound Payments, specify that UK Confirmation of Payee is reusable only for the same sender, recipient and bank account. S3111 does not establish reuse across senders.",
+      "Reconcile S3110 and S3108 in the December recipient requirements and supported countries chapters. The requirements matrix lists Bangladesh BDT and Brazil BRL Pix without private-preview markers, while the supported countries table places both currencies in its private-preview column. Flag the discrepancy and preserve the access-request requirement and US-sender-only Pix restriction so readers do not infer unrestricted availability from the onboarding matrix."
+    ]
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T13:17:20+00:00",
+    "job": "S3111",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b1c7d88a2f1cab51999dacea9909e19eca5411c910ac27db2d10662c922ebfe2",
+    "deadline": 165,
+    "bytes": 121585,
+    "thread_sha256": "5f37436a72711871a9a8998048c6649d7d961c08297c54bea86d39a7607370f6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 36935,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 226,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T13:17:46+00:00",
+    "elapsed": 26.110749958781525,
+    "answer": "327c4255f057b0d532dee33f8672774854b2e1a380d1b909f6808b81f59c8fb5"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:17:20+00:00",
+    "job": "S3111",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b1c7d88a2f1cab51999dacea9909e19eca5411c910ac27db2d10662c922ebfe2",
+    "deadline": 165,
+    "bytes": 121585,
+    "thread_sha256": "5f37436a72711871a9a8998048c6649d7d961c08297c54bea86d39a7607370f6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 36935,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 226,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T13:17:46+00:00",
+    "elapsed": 26.110749958781525,
+    "answer": "327c4255f057b0d532dee33f8672774854b2e1a380d1b909f6808b81f59c8fb5"
+  },
+  "merge/2/packet.json": {
+    "packet_sha256": "814e66fe8e19390c2461ec5b8e56a0a00ce18f1f0f96108d373dc394123a63fc",
+    "contributors": {
+      "S3111": "37e6e98fd9b324b8da9a8b2ec3c4249c0528fad61362a3da47809b0650ed4737",
+      "S3110": "7aada1a525c7d4807af73ddfe90fe4526874638e26d5b3f0446460378a36e045",
+      "S4842": "0b0e23df613d247a7d7e58c3db4437677dcb2d24fde190de593c29bf7a1114fa",
+      "S4841": "444fb9622b7bc03ef6514e909693def7d38e7b01e97d424e8088495cfa14588e",
+      "S3109": "c684af42de55318543d19347e9e1f4832d3c786e6277cbfcd15ec5ce812002e2",
+      "S3106": "546813685ac48b0bf23ca6e8d180be806854d57360f278cbcb045cafd09845c5",
+      "S4844": "dd206f069596e67b3d52c54b08e041448a8255789ef5f0e4d423c48dcf4f4449",
+      "S4843": "4c6b25507603c8eac0a436a7ac6b1216618a251aa36a3decad258ef786a9a0b9",
+      "S3115": "dc0d35856eaa8b33e4ac2c9825abc7c9ffa0bb73d2aa86adea62207af276c608",
+      "S3107": "39b0a3e95d933db693756e32207163fd55bea4bb5f8d1f03964ba1d0478319b7",
+      "S3108": "abb6ebb1b989fc7d3cf1a7a0ce6c831da95a730d4581590ee10f923acb64ca4e"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-global-payouts-send-money.md": "5d37d308a34438a4e6a9d230da7ff2b7a4d51226e112388c277cfeaf6c9e26ce",
+      "wiki/sources/source-stripe-global-payouts-recipient-requirements.md": "ea463cd653df85b3c710d4c7404f6462eb7546be14167f7d3274c788f218f67b",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-out-of-outbound-payments.md": "47ba47dd51a6e395e15ba42668f522bc7a77b9858dedaa73a8d459b0f2008cf3",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-fund-a-financial-account.md": "207c254773b1148b6aa182911da130519c59f8d425d7897714727a8b1385e980",
+      "wiki/sources/source-stripe-global-payouts-recipient-creation.md": "d4d813ac366a2a303ea257e498b2c4fec19d762050ff5c5c0e80c95b7c78df27",
+      "wiki/sources/source-stripe-global-payouts-manage-payouts.md": "dfd74ccab5bb8d2f613e6535ff8459d8baff148a1cc3cfc04f165df8eeed2918",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-received-debits.md": "4e84081750811c432c83ded8eee26a8ffccc03464b2ad6f50bac009f746e28b3",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-out-of-outbound-transfers.md": "eaf03aedcba5b54cffb91fe02fb2f0a8068626cafafc34130fa61ed86c455958",
+      "wiki/sources/source-stripe-global-payouts-send-money-stablecoins.md": "52f89949810f1c124110e7af5a83f38fe8e3af2afaafda14879f7b4127bf2e30",
+      "wiki/sources/source-stripe-global-payouts-payout-methods.md": "445be6e8d004a710f049c5d2909f9be6ae7b8a5636a4bddd6e0ec3c572aec4b0",
+      "wiki/sources/source-stripe-global-payouts-recipient-countries.md": "8145a2e9bed144ac03dbc73bbe42785d0af1514a33e177219c56a75e36cfb289",
+      "wiki/concepts/stripe-money-management-v2.md": "f1f0298e6057a8db6146981741bf167285e91ae1f76a0c1df8dfa33a49b1368d"
+    },
+    "changes": {
+      "wiki/concepts/stripe-money-management-v2.md": {
+        "before": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0",
+        "after": "f1f0298e6057a8db6146981741bf167285e91ae1f76a0c1df8dfa33a49b1368d",
+        "patch": "--- \n+++ \n@@ -71,11 +71,16 @@\n \n ## Outbound Payments\n \n Only processing v2 Outbound Payments can be canceled. The API distinguishes already canceled from ineligible for cancellation. See [[source-stripe-api-v2-money-management-outbound-payments-cancel#Cancel a processing Outbound Payment]].\n \n-v2 Create requires RecipientVerification where recipient-name verification is mandated. Separate destination-default errors cover a missing payout method with no default and missing currency plus missing payout method when the recipient has multiple currency default pairs. See [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults]].\n+The November 7 v2 Create reference required RecipientVerification where recipient-name verification was mandated. Separate destination-default errors cover a missing payout method with no default and missing currency plus missing payout method when the recipient has multiple currency default pairs. See [[source-stripe-api-v2-money-management-outbound-payments-create#Required request objects and destination defaults]].\n+\n+The [[source-stripe-global-payouts-send-money#December 29, 2026 · Send payouts|December 29 Global Payouts guide]] distinguishes the verification check from passing its ID when creating an `OutboundPayment`.\n+\n+- For domestic UK GBP payouts, complete Confirmation of Payee for the recipient and bank account. Only reuse the result for the same sender, recipient and bank account. The ID is optional. Stripe uses the latest check by default. Creating a payout does not consume it. Repeat the check before the next payout if the legal name or business type changes.\n+- In the EU private preview, for an EU financial account paying an EU bank account, pass the Verification of Payee ID before its five-minute expiry. Each check covers one payout. Creating the payment consumes the check.\n \n v2 Outbound Payments List supports a recipient filter and an array of statuses. See [[source-stripe-api-v2-money-management-outbound-payments-list#Filters and page navigation]]. Its status descriptions distinguish a pending hold from funds that have left and a later returned payment recorded by a second posted Transaction. See [[source-stripe-api-v2-money-management-outbound-payments-list#Transaction effects by status]].\n \n The v2 Outbound Payment `posted` state means that funds left the source and the underlying Transaction posted. `returned` means the payment failed to arrive and a second posted Transaction returned funds on the same flow. See [[source-stripe-api-v2-money-management-outbound-payments-object#Payment state and Transaction effects]].\n \n@@ -175,10 +180,22 @@\n - [[source-stripe-api-changelog#June 2026 preview outbound internal review|June 2026 preview outbound internal review]] — Processing hold reasons, under-review triggers and failed-after-review reasons for preview Outbound Payments and Outbound Transfers.\n \n - [[source-stripe-api-v2-core-events-event-types#September 2026 preview Treasury transaction pointer on Money Management events|September 2026 preview Treasury transaction pointer on Money Management events]] — September 2026 preview optional Treasury Transaction ID on the Money Management v2 transaction update event\n \n ## December 2026 documentation\n+\n+- [[source-stripe-global-payouts-send-money#December 29, 2026 · Send payouts|Send payouts]] — December 2026 Stripe Global Payouts sending guide covering domestic US RTP, UK Confirmation of Payee, private-preview European Verification of Payee and scheduled payouts.\n+- [[source-stripe-global-payouts-recipient-requirements#December 29, 2026 · Recipient requirements|Recipient requirements]] — December 2026 Stripe Global Payouts recipient onboarding matrix by sender and recipient country, business type, currency and payout method, with a private-preview discrepancy for Bangladesh BDT and Brazil BRL Pix.\n+- [[source-stripe-treasury-connect-moving-money-out-of-outbound-payments#December 29, 2026 · Send money to recipients and financial accounts you don't own|Send money to recipients and financial accounts you don't own]] — December 2026 Treasury for platforms v2 guide to third-party payouts, separately owned financial accounts, US private-preview paper checks and recipient capabilities.\n+- [[source-stripe-treasury-connect-moving-money-fund-a-financial-account#December 29, 2026 · Fund a financial account|Fund a financial account]] — December 2026 Stripe Treasury for platforms funding guide covering v1 payouts and Balance Settings, v2 bank funding, Bacs mandates, check capture and received credits.\n+- [[source-stripe-global-payouts-recipient-creation#December 29, 2026 · Create recipients|Create recipients]] — December 2026 Stripe Global Payouts guide to recipient onboarding, live API key permissions and payout capability checks.\n+- [[source-stripe-global-payouts-manage-payouts#December 29, 2026 · Manage payouts|Manage payouts]] — December 2026 Stripe Global Payouts guide to monitoring attempts, risk review, transaction reporting, cancellation and reversal eligibility.\n+- [[source-stripe-treasury-connect-moving-money-received-debits#December 29, 2026 · Received debits|Received debits]] — December 2026 Treasury for platforms v2 guide to received debits, US ACH controls, Bacs and SEPA mandates and network-specific disputes (`2026-12-16.preview` examples).\n+- [[source-stripe-treasury-connect-moving-money-out-of-outbound-transfers#December 29, 2026 · Transfer money between same-owner accounts|Transfer money between same-owner accounts]] — December 2026 Stripe Treasury for platforms v2 guide to same-owner outbound transfers, regional payee checks and US private-preview wire capability and delivery settings.\n+- [[source-stripe-global-payouts-send-money-stablecoins#December 29, 2026 · Send payouts with stablecoins|Send payouts with stablecoins]] — December 2026 Stripe Global Payouts guide to public preview wallet payouts, `2026-12-16.preview` API monitoring and private preview stablecoin-funded bank payouts.\n+- [[source-stripe-global-payouts-payout-methods#December 29, 2026 · Payout methods and limits|Payout methods and limits]] — December 2026 Stripe Global Payouts guide to US and UK sender capabilities, expected arrival and sending and receiving limits.\n+- [[source-stripe-global-payouts-recipient-countries#December 29, 2026 · Supported recipient countries|Supported recipient countries]] — December 2026 Stripe Global Payouts recipient country and currency lookup for US and UK senders, including conflicting preview markers for Bangladesh BDT and Brazil BRL Pix and the US-sender-only Pix restriction.\n \n - [[source-stripe-changelog-endive-2026-10-28-deposit-insurance-eligibility-financial-accounts-create-removal#December 29, 2026 · Removes deposit insurance eligibility from the create parameters for Financial Accounts|Removes deposit insurance eligibility from the create parameters for Financial Accounts]] — Stripe `2026-10-28.preview` release note on removing deposit insurance eligibility from v2 Financial Account create requests and migrating integrations.\n - [[source-stripe-changelog-endive-2026-10-28-financial-addresses-eur-currency-sepa-networks-support#December 29, 2026 · Adds support for EUR currency and SEPA networks to Financial Addresses|Adds support for EUR currency and SEPA networks to Financial Addresses]] — Stripe Money Management API v2 `2026-10-28.preview` release note on EUR Financial Addresses and the breaking SEPA network rename for Financial Addresses and Received Credits.\n - [[source-stripe-changelog-endive-2026-10-28-financial-addresses-settlement-currency#December 29, 2026 · Updates the settlement currency property on Financial Addresses|Updates the settlement currency property on Financial Addresses]] — Stripe `2026-10-28.preview` changelog covering the breaking `settlement_currency` change and migration for Financial Addresses v2.\n - [[source-stripe-changelog-endive-2026-10-28-financial-addresses-v2-api-shape-updates#December 29, 2026 · Updates the Financial Addresses v2 API shape|Updates the Financial Addresses v2 API shape]] — Financial Addresses v2 release note for `2026-10-28.preview` covering breaking bank account field changes and migration checks."
+      }
+    },
+    "evidence": {
+      "S3111": "36dee82d1176a18c569d184ca6eecd2a54c290f3d0dca64c3d6183633729b0ce",
+      "S3110": "101ffe8dea8b39d15edf44a30d0ded2302359f9d028cd432b80589a6688642ee",
+      "S4842": "c311237c56e174cdb0169348f8fed45048245963ee32961c0a3471b2af021b9a",
+      "S4841": "515ad677aeb61ca8f6f9df817ad70ae2e44ce2dfa320f0f5928ed40997e96604",
+      "S3109": "a8a612533ff2c1aafd97a2d06b7a126b279d853dadea1a9fd145a5908744160f",
+      "S3106": "3465e2c7a84006575324b70917c8eadce900bb5172d541a61c4fde4514b7dc36",
+      "S4844": "cfa5c8b445e98c07f4ccffae822a9501f5fb2737c5abc33494fe5aaf7788dbb9",
+      "S4843": "6418109a97372f3153ddfdf35c6dc3bc2b13a732a329844f516a4250827a7bf3",
+      "S3115": "dc5efd28a4f4297b1647cd5d091ed7ad6f938e8d67a45829bdd5e23971d3afc9",
+      "S3107": "d82992e6af689f2a24deb339c135079bd472204e0b871b7e958b1348460adcba",
+      "S3108": "35b406c6ab5a3fc1744957c2c4b23b6d211f6f76944aae88e252945fe6146406"
+    }
+  },
+  "merge/2/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "Both prior findings are resolved. UK Confirmation of Payee reuse is restricted to the same sender, recipient and bank account, while EU private-preview verification retains its five-minute expiry and single-use requirement. Both recipient guides flag the BDT and BRL Pix preview discrepancy and preserve access requirements and the US-sender-only Pix restriction. All eleven reciprocal routes accurately distinguish product scope, ownership, eligibility and preview status. The dated historical references remain compatible with the December guidance. No material combined regressions were found.",
+    "required_changes": []
+  },
+  "merge/2/reviewer/call.json": {
+    "start": "2026-12-29T13:22:23+00:00",
+    "job": "S3111",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "30779c6df29a1f8d85ac9cb257a5d697d922a970fd1c03f6eaae9a04749011ac",
+    "deadline": 165,
+    "bytes": 125513,
+    "thread_sha256": "119c494184b3ff376ba84739f1bd32aaaf00a83cec7caf73aa15e9e14ef621aa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 37799,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 134,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T13:22:42+00:00",
+    "elapsed": 18.55762729095295,
+    "answer": "d0843e0e2aa513328352946af1914f3373902d7c6fbbd25f9cca57b590128d37"
+  },
+  "merge/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:22:23+00:00",
+    "job": "S3111",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "30779c6df29a1f8d85ac9cb257a5d697d922a970fd1c03f6eaae9a04749011ac",
+    "deadline": 165,
+    "bytes": 125513,
+    "thread_sha256": "119c494184b3ff376ba84739f1bd32aaaf00a83cec7caf73aa15e9e14ef621aa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 37799,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 134,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T13:22:42+00:00",
+    "elapsed": 18.55762729095295,
+    "answer": "d0843e0e2aa513328352946af1914f3373902d7c6fbbd25f9cca57b590128d37"
+  },
+  "merge/approved.json": {
+    "attempt": 2,
+    "packet": "814e66fe8e19390c2461ec5b8e56a0a00ce18f1f0f96108d373dc394123a63fc",
+    "outputs": {
+      "wiki/sources/source-stripe-global-payouts-send-money.md": "5d37d308a34438a4e6a9d230da7ff2b7a4d51226e112388c277cfeaf6c9e26ce",
+      "wiki/sources/source-stripe-global-payouts-recipient-requirements.md": "ea463cd653df85b3c710d4c7404f6462eb7546be14167f7d3274c788f218f67b",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-out-of-outbound-payments.md": "47ba47dd51a6e395e15ba42668f522bc7a77b9858dedaa73a8d459b0f2008cf3",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-fund-a-financial-account.md": "207c254773b1148b6aa182911da130519c59f8d425d7897714727a8b1385e980",
+      "wiki/sources/source-stripe-global-payouts-recipient-creation.md": "d4d813ac366a2a303ea257e498b2c4fec19d762050ff5c5c0e80c95b7c78df27",
+      "wiki/sources/source-stripe-global-payouts-manage-payouts.md": "dfd74ccab5bb8d2f613e6535ff8459d8baff148a1cc3cfc04f165df8eeed2918",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-received-debits.md": "4e84081750811c432c83ded8eee26a8ffccc03464b2ad6f50bac009f746e28b3",
+      "wiki/sources/source-stripe-treasury-connect-moving-money-out-of-outbound-transfers.md": "eaf03aedcba5b54cffb91fe02fb2f0a8068626cafafc34130fa61ed86c455958",
+      "wiki/sources/source-stripe-global-payouts-send-money-stablecoins.md": "52f89949810f1c124110e7af5a83f38fe8e3af2afaafda14879f7b4127bf2e30",
+      "wiki/sources/source-stripe-global-payouts-payout-methods.md": "445be6e8d004a710f049c5d2909f9be6ae7b8a5636a4bddd6e0ec3c572aec4b0",
+      "wiki/sources/source-stripe-global-payouts-recipient-countries.md": "8145a2e9bed144ac03dbc73bbe42785d0af1514a33e177219c56a75e36cfb289",
+      "wiki/concepts/stripe-money-management-v2.md": "f1f0298e6057a8db6146981741bf167285e91ae1f76a0c1df8dfa33a49b1368d"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "Both prior findings are resolved. UK Confirmation of Payee reuse is restricted to the same sender, recipient and bank account, while EU private-preview verification retains its five-minute expiry and single-use requirement. Both recipient guides flag the BDT and BRL Pix preview discrepancy and preserve access requirements and the US-sender-only Pix restriction. All eleven reciprocal routes accurately distinguish product scope, ownership, eligibility and preview status. The dated historical references remain compatible with the December guidance. No material combined regressions were found.",
+      "required_changes": []
+    }
+  },
+  "merge/correction.json": {
+    "UK_sender": "You complete CoP once for each recipient and bank account. The result doesn’t expire, and creating an OutboundPayment doesn’t use it up, so it applies to all future payouts from you to that bank account. If the recipient’s legal name or business type changes, Stripe sets the RecipientVerification’s `status` to `expired`, and you must complete a new check before your next payout.",
+    "source": "S3111, current line 464",
+    "comparison": "The guide scopes repeated payouts to the same sender, recipient and bank account. The onboarding and country chapters are independently corrected together."
+  },
+  "source/1/checks.json": {
+    "job": "S3111",
+    "stage": "source",
+    "raw_sha256": "8c521c8d86f8902241800e22aa0fc933ccf6894e9d4ceb14efade2e174ebfde7",
+    "result_sha256": "f8010bd61ca8d1ff4cb272a9c3926dcad67afa1b32ada2fc0c3b6b41ee555c58",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3111",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-global-payouts-send-money.md",
+    "canonical_url": "https://docs.stripe.com/global-payouts/send-money",
+    "raw_path": "raw/stripe-global-payouts-send-money-2026-12-29.md",
+    "raw_sha256": "8c521c8d86f8902241800e22aa0fc933ccf6894e9d4ceb14efade2e174ebfde7",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "1a34af7a1f475ca6379ccef7aa3f4c0ee8965aff18061bbdf5646dcf83f4fa05",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3111",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Sending Stripe Global Payouts\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/send-money\"\nraw_files:\n  - \"stripe-global-payouts-send-money-2026-12-29.md\"\n  - \"stripe-global-payouts-send-money-2026-11-07.md\"\ntags: [stripe, global-payouts, payout-intents, outbound-payments, treasury]\n---\n\n## December 29, 2026 · Send payouts\n\nSend Stripe Global Payouts from a Treasury financial account through the Dashboard or API. The December 29, 2026 guide adds domestic US RTP instructions and private-preview Verification of Payee checks with a five-minute deadline for covered European payouts.\n\n- The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Check available funds and active recipient capabilities. Live requests need a limited-permission secret key. Each direct `OutboundPayment` is one attempt, with the integration responsible for compliance checks, rerouting and retries (lines 63–99, 396–406).\n- For domestic US RTP, include `rtp` in `to.payout_method_options.bank_account.preferred_networks`. The recipient needs active `bank_accounts.rtp` and a supporting bank. Bank support cannot be checked in advance. The `PayoutIntent` guide gives `preferred_networks_not_available` for unsupported accounts (lines 256–288, 561–593).\n- Private-preview Dashboard VoP covers SEPA payouts within the Eurozone. For an `OutboundPayment` or `OutboundTransfer` from an EU financial account to an EU bank account, create a fresh `RecipientVerification` before each payout. Omit `recipient` for transfers to your own account. Review and acknowledge a nonmatch or unavailable result to proceed, or correct the details and check again. Pass the verification ID in `recipient_verification` for the `OutboundPayment` before expiry five minutes after check creation. Either operation consumes the check. UK GBP Confirmation of Payee remains reusable for the same recipient and bank account until the legal name or business type changes. Proceed without a match only if confident of ownership because misdirected funds might be unrecoverable (lines 36–59, 449–510).\n\n> [!warning] Contradiction\n> The November 7, 2026 general `OutboundPayment` Create reference was described in the earlier chapter as requiring a verification ID wherever name verification is mandated and listing an already-consumed error. The December 29 send guide explicitly distinguishes optional ID and reusable UK CoP from mandatory ID and single-use EU VoP for `OutboundPayment` creation (lines 462–464, 484–510). The guide alone cannot establish how the earlier general requirement applies to UK CoP.\n\nNovember 7, 2026 described more than 160 recipient markets, listed neither `rtp` nor `sepa_instant` in the network tables, covered UK CoP and directed Dashboard users to contact Support for scheduling (lines 7, 32–46, 94–105, 352–423, 504–516). December 29, 2026 says more than 100 markets, adds domestic US `rtp`, Eurozone domestic and cross-border `sepa_instant`, private-preview VoP and a US Dashboard payroll checkbox, and omits the Support instruction (lines 7, 32–59, 111–122, 468–523, 638–652). These edits establish neither a market withdrawal nor universal scheduling access. The live-key instructions now describe a template and checking for missing permissions. The five permissions remain the same (November lines 56–64, December lines 71–81). Standard direct create/retrieve and both statement descriptor examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 440–469, 568–618, December lines 540–559, 595–603, 702–752). The new VoP create example uses `2026-10-28.endive` (December lines 486–508). These are example headers, with no documented migration requirement.\n\nEvidence — [[raw/stripe-global-payouts-send-money-2026-12-29|Send payouts, December 29]] · December 29, 2026 lines 32–59, 63–122, 167–191, 250–296, 331–358, 380–394, 396–414, 449–523, 561–630 and 638–686 cover payroll, keys, review, network selection, verification, recovery, events and scheduling.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 sending Stripe Global Payouts\n\nSend from a Treasury FinancialAccount to a recipient with an active capability for the selected payout method. Dashboard supports a send or receive amount for a converted payout, an optional internal note up to 50 characters and an optional recipient confirmation email. The review screen shows the finalized FX rate when applicable (raw lines 9–30 and 68–82).\n\nUse PayoutIntents for preparation, review, scheduling and retry orchestration. The guide lists US and UK senders and requires PayoutIntents for UK cross-border payouts. Each OutboundPayment is a single attempt. Direct OutboundPayments leave retry, rerouting and pre-payout checks to the integration. Sandbox secret keys work. Live mode requires a restricted key with Recipient Configuration Write, Financial Accounts Read, and Payout Methods, Outbound Payments and Payout Intents Write for the standard integration (raw lines 46–82 and 341–350).\n\n### PayoutIntent review and recovery\n\nCreate with the FinancialAccount and source currency, recipient, and amount with currency in minor units. Payout method, preferred network and confirmation method are optional. Stripe chooses among the supplied preferred bank networks, or selects based on recipient method and capabilities if omitted. Automatic confirmation is the default and the method cannot change after creation. Manual confirmation or a regulatory requirement leads to `requires_action` with `next_action.type=confirm`. Review `fields_to_review`, including the applicable estimated fees, FX quote and recipient verification. Confirming moves the Intent to `pending`. If confirmation fails with `payout_intent_fx_quote_expired`, refresh the quote and review the new quote, amounts and fees before confirming again (raw lines 84–180).\n\nStripe does not retry or reroute failed payouts automatically. For `next_action.type=handle_failure`, read `next_action.handle_failure.failure_reason`. Update an eligible Intent while `pending` or `requires_action`, or confirm it to retry unchanged after any needed FX refresh. Each retry creates a new OutboundPayment. A failed scheduled payout requires a new PayoutIntent. Direct failed or returned OutboundPayments require correcting the cause and creating a new OutboundPayment (raw lines 276–311 and 477–496).\n\n### UK Confirmation of Payee\n\nFor GBP payouts from a UK FinancialAccount to a UK bank account, compare the recipient's legal name and business type. Dashboard has a verification flow. PayoutIntents run the check and expose `recipient_verification`. An unacknowledged `close_match`, `no_match`, or `unavailable` result requires action. Confirm to acknowledge after reviewing the recipient, or correct the Account and refresh the verification, or cancel. The guide describes reuse for the same recipient and bank account until legal name or business type changes. Use `status` and `next_action` to decide whether to confirm again (raw lines 32–44 and 182–235).\n\nFor a direct GBP OutboundPayment from a UK FinancialAccount to a UK bank account with account number and sort code, complete standalone RecipientVerification before creation. A missing completed check returns `outbound_payment_recipient_verification_missing`. An exact match is `verified`. A close match, no match or unavailable result needs acknowledgement if proceeding. The guide says omitting the verification ID uses the latest CoP check for this recipient and method. It says the check remains reusable until a relevant legal-name or business-type change (raw lines 352–410).\n\n> [!warning] Verification scope\n> For the UK Confirmation of Payee flow above, the send guide says Stripe selects the latest check for the recipient and payout method when the verification ID is omitted. It describes reuse for the same recipient and bank account (send guide raw lines 404–408). The separate general Outbound Payment Create reference says a verification ID is required where recipient-name verification is mandated and lists an already-consumed error. The captures leave how these descriptions reconcile unresolved. Reuse in other verification flows is outside this evidence. [Create field description](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L96-L97) and [Create error table](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L155-L158).\n>\n> The send guide's direct OutboundPayment Create example uses `2026-10-28.preview` (send guide raw lines 440–459). The separate Create reference example uses `2026-10-28.endive`. The captures give no evidence that these headers explain the difference in wording. [Create request example](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L11-L31).\n\n### Scheduling, events and payout options\n\nDashboard scheduling requires Support access. For the API, set `schedule_options.execute_on` from tomorrow through 180 days out. Stripe does not reserve funds in advance. The Intent stays `pending` until Stripe begins execution at 09:00 in the sender country's local time zone on the scheduled date, creates an OutboundPayment and moves the Intent to `processing`. Arrival can be later. Scheduling is unavailable for Intents requiring confirmation, including manual, UK cross-border and unacknowledged relevant domestic UK CoP. Insufficient funds on the scheduled date moves the Intent to `requires_action` with `next_action.handle_failure.failure_reason=insufficient_funds`. Add funds and create a new Intent to send it (raw lines 504–552).\n\nVerify webhook signatures and retrieve the current object after a thin event. Intent-level state events and attempt-level `under_review` serve different purposes. Posting means funds left the source FinancialAccount. It does not establish recipient receipt (raw lines 313–339 and 481–496).\n\nThe guide gives ACH payroll via `preferred_networks` containing `ach` and `preferred_network_options.ach.transaction_purpose=payroll` under bank account payout options. Its statement descriptor examples use `statement_descriptor` at creation. The versioned PayoutIntent core examples, including review and scheduling, use `2026-10-28.endive`. The direct OutboundPayment create/retrieve and both descriptor fixtures shown use `2026-10-28.preview` (raw lines 237–274, 425–475, 526–548 and 554–618).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-global-payouts-recipient-creation#November 2026 Global Payouts recipient creation]]\n- [[source-stripe-global-payouts-manage-payouts#November 2026 managing Stripe Global Payouts]]\n- [[source-stripe-global-payouts-payout-methods#Sending and receiving amount limits]]\n- [[source-stripe-api-v2-money-management-outbound-payments-create#Verification, quotes and approval]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-send-money-2026-12-29|December 29, 2026 · Send payouts]]\n\n- [[raw/stripe-global-payouts-send-money-2026-11-07|November 2026 Global Payouts sending guide]]\n",
+    "quotes": [
+      {
+        "text": "To send cross-border payouts from the UK, you must use the Payout Intents API because of fee transparency requirements.",
+        "location": "L69"
+      },
+      {
+        "text": "If the recipient’s bank account doesn’t support RTP, the request fails with `preferred_networks_not_available`.",
+        "location": "L288"
+      },
+      {
+        "text": "Each VoP check applies to one payout.",
+        "location": "L510"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3111-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-global-payouts-send-money#December 29, 2026 · Send payouts|Send payouts]] — December 2026 Stripe Global Payouts sending guide covering domestic US RTP, UK Confirmation of Payee, private-preview European Verification of Payee and scheduled payouts.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-global-payouts-send-money-2026-12-29.md",
+    "raw_sha256": "8c521c8d86f8902241800e22aa0fc933ccf6894e9d4ceb14efade2e174ebfde7",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3111",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Both captures support the dated comparison, example versions and preserved verification conflict. All three quotes match their stated lines, the reciprocal route resolves and local checks found no issues. The current chapter weakens the RTP network selection instruction, and both standalone answers omit material verification scope.",
+    "required_changes": [
+      "In the current chapter, specify `rtp` as the sole preferred network when requesting RTP. Merely including it permits Stripe to select another listed network (December lines 113–122, 258–278, 514–523 and 563–583).",
+      "In both standalone answers, limit UK CoP reuse to future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes (November lines 233–235 and 408, December lines 250–252 and 464).",
+      "In the first standalone answer, explicitly identify the EU OutboundPayment and OutboundTransfer VoP instructions as private preview. The current preview qualifier attaches only to the Dashboard sentence (December lines 468–510)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3111-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:58:28+00:00",
+    "job": "S3111",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "467b0d8928493ee272ddad56a89f7f582ddf8409703c041f4fb12b998d41aaae",
+    "deadline": 165,
+    "bytes": 128030,
+    "thread_sha256": "c78ff63cdce75a83b3271a6707e057305a04d9783fe852f69cab057cb1e28a53",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 38918,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 323,
+      "reasoning_output_tokens": 30
+    },
+    "end": "2026-12-29T12:58:48+00:00",
+    "elapsed": 19.60161470901221,
+    "answer": "5ef3148d25c915227234b028803366413fe778325f061ed2e2f4fa3709495fb2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:58:28+00:00",
+    "job": "S3111",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "467b0d8928493ee272ddad56a89f7f582ddf8409703c041f4fb12b998d41aaae",
+    "deadline": 165,
+    "bytes": 128030,
+    "thread_sha256": "c78ff63cdce75a83b3271a6707e057305a04d9783fe852f69cab057cb1e28a53",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 38918,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 323,
+      "reasoning_output_tokens": 30
+    },
+    "end": "2026-12-29T12:58:48+00:00",
+    "elapsed": 19.60161470901221,
+    "answer": "5ef3148d25c915227234b028803366413fe778325f061ed2e2f4fa3709495fb2"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 69,
+        "text": "To send cross-border payouts from the UK, you must use the Payout Intents API because of fee transparency requirements."
+      },
+      {
+        "line": 288,
+        "text": "If the recipient’s bank account doesn’t support RTP, the request fails with `preferred_networks_not_available`."
+      },
+      {
+        "line": 510,
+        "text": "Each VoP check applies to one payout."
+      }
+    ],
+    "summary": "Send Stripe Global Payouts from a Treasury financial account through the Dashboard or API. The December 29, 2026 guide adds domestic US RTP instructions and private-preview Verification of Payee checks with a five-minute deadline for covered European payouts.",
+    "details": "- The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Check available funds and active recipient capabilities. Live requests need a limited-permission secret key. Each direct `OutboundPayment` is one attempt, with the integration responsible for compliance checks, rerouting and retries (lines 63–99, 396–406).\n- For domestic US RTP, include `rtp` in `to.payout_method_options.bank_account.preferred_networks`. The recipient needs active `bank_accounts.rtp` and a supporting bank. Bank support cannot be checked in advance. The `PayoutIntent` guide gives `preferred_networks_not_available` for unsupported accounts (lines 256–288, 561–593).\n- Private-preview Dashboard VoP covers SEPA payouts within the Eurozone. For an `OutboundPayment` or `OutboundTransfer` from an EU financial account to an EU bank account, create a fresh `RecipientVerification` before each payout. Omit `recipient` for transfers to your own account. Review and acknowledge a nonmatch or unavailable result to proceed, or correct the details and check again. Pass the verification ID in `recipient_verification` for the `OutboundPayment` before expiry five minutes after check creation. Either operation consumes the check. UK GBP Confirmation of Payee remains reusable for the same recipient and bank account until the legal name or business type changes. Proceed without a match only if confident of ownership because misdirected funds might be unrecoverable (lines 36–59, 449–510).\n\n> [!warning] Contradiction\n> The November 7, 2026 general `OutboundPayment` Create reference was described in the earlier chapter as requiring a verification ID wherever name verification is mandated and listing an already-consumed error. The December 29 send guide explicitly distinguishes optional ID and reusable UK CoP from mandatory ID and single-use EU VoP for `OutboundPayment` creation (lines 462–464, 484–510). The guide alone cannot establish how the earlier general requirement applies to UK CoP.",
+    "change": "November 7, 2026 described more than 160 recipient markets, listed neither `rtp` nor `sepa_instant` in the network tables, covered UK CoP and directed Dashboard users to contact Support for scheduling (lines 7, 32–46, 94–105, 352–423, 504–516). December 29, 2026 says more than 100 markets, adds domestic US `rtp`, Eurozone domestic and cross-border `sepa_instant`, private-preview VoP and a US Dashboard payroll checkbox, and omits the Support instruction (lines 7, 32–59, 111–122, 468–523, 638–652). These edits establish neither a market withdrawal nor universal scheduling access. The live-key instructions now describe a template and checking for missing permissions. The five permissions remain the same (November lines 56–64, December lines 71–81). Standard direct create/retrieve and both statement descriptor examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 440–469, 568–618, December lines 540–559, 595–603, 702–752). The new VoP create example uses `2026-10-28.endive` (December lines 486–508). These are example headers, with no documented migration requirement.",
+    "locator": "December 29, 2026 lines 32–59, 63–122, 167–191, 250–296, 331–358, 380–394, 396–414, 449–523, 561–630 and 638–686 cover payroll, keys, review, network selection, verification, recovery, events and scheduling.",
+    "caption": "December 2026 Stripe Global Payouts sending guide covering domestic US RTP, UK Confirmation of Payee, private-preview European Verification of Payee and scheduled payouts.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide explains how to pay a recipient from a Stripe Treasury financial account. In the Dashboard, select the recipient, amount and method, review the finalized exchange rate if converting currencies, then send. US businesses should mark ACH wages or salaries to US bank accounts as payroll (lines 9–34). For API payouts, check `balance.available` and active recipient capabilities. Sandbox secret keys work. Live requests require a limited-permission secret key with Financial Accounts read and Recipient Configuration, Payout Methods, Outbound Payments and Payout Intents write permissions (lines 71–99). The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Supply the financial account, source currency, recipient and amount in minor units with currency. Review `next_action.confirm.fields_to_review` when confirmation is required and refresh an expired FX lock before reconfirming (lines 63–69, 105–108, 124–137, 167–191). Domestic US RTP needs active `bank_accounts.rtp` and bank support that cannot be checked in advance (lines 256–288, 561–593). UK domestic GBP CoP checks can be reused until the recipient’s legal name or business type changes. Only proceed without a match if confident of account ownership because funds might be unrecoverable. Private-preview Dashboard SEPA payouts within the Eurozone must be sent within five minutes of VoP. EU-to-EU `OutboundPayment` and `OutboundTransfer` payouts require a fresh VoP check each time. For `OutboundPayment`, pass its ID before the five-minute expiry (lines 36–59, 199–252, 412–414, 449–510). Schedule only Intents that need no confirmation, from tomorrow through 180 days ahead. Stripe reserves no funds and starts sending at 09:00 in the sender country’s local time zone. Arrival can be later. A failed scheduled payout needs a new Intent. Other failed attempts require intervention, and direct failed or returned payouts need a new `OutboundPayment` after correction. `posted` establishes that funds left the source account, without proving receipt (lines 331–358, 380–394, 611–630, 638–686).",
+      "The November 7, 2026 guide said more than 160 recipient markets and documented UK CoP, with no RTP or SEPA Instant entries in either network table (lines 7, 32–44, 94–105, 352–423). December 29, 2026 says more than 100 markets and adds domestic US `rtp`, domestic Eurozone and cross-border `sepa_instant`, and private-preview VoP. Dashboard Eurozone SEPA payouts have a five-minute VoP deadline. EU financial account payouts to EU bank accounts by `OutboundPayment` or `OutboundTransfer` consume a fresh check per payout. UK CoP remains reusable until a legal-name or business-type change (lines 7, 50–59, 111–122, 256–288, 462–523). The figures do not establish an actual reduction in coverage. December adds **Mark as payroll expense** for US businesses paying wages or salaries by ACH to US bank accounts, while both API paths retain `transaction_purpose` set to `payroll` (November lines 15–32, 237–241, 473–475, December lines 32–34, 290–296, 607–609). December adds limited-permission key template instructions and keeps the same five permissions, sandbox support and live full-access exclusion (November lines 56–64, December lines 71–81). The Dashboard scheduling section drops November’s Support instruction without establishing access for every account. Both captures keep the 180-day maximum, no advance funds hold, API confirmation exclusions and new-Intent requirement after scheduled failure (November lines 301, 504–552, December lines 356, 638–686). Both require `PayoutIntent` for UK cross-border payouts and treat each `OutboundPayment` as one attempt (November lines 48–54, December lines 63–69). Standard direct create/retrieve and both descriptor examples change from `2026-10-28.preview` to `2026-12-16.preview`, while core Intent creation still illustrates `2026-10-28.endive` (November lines 122–125, 440–469, 568–618, December lines 139–142, 540–559, 595–603, 702–752). The captures document example changes without establishing an API migration or rollout."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:57:39+00:00",
+    "job": "S3111",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fd39d1460c654610c14c21033fa2195e8eaeafb24e6ee2ead528aac8cd9eddd4",
+    "deadline": 165,
+    "bytes": 117018,
+    "thread_sha256": "6a16ac8f9a8dda2dd98e02695757baecf11f3f7d24c1b737b2f7a69aac533659",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 36167,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1936,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:58:28+00:00",
+    "elapsed": 48.8044441670645,
+    "answer": "d13b5bdb0fc371c8c2f344994c8ca30978fd218c33a5e035ca2953261a0dd57a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:57:39+00:00",
+    "job": "S3111",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fd39d1460c654610c14c21033fa2195e8eaeafb24e6ee2ead528aac8cd9eddd4",
+    "deadline": 165,
+    "bytes": 117018,
+    "thread_sha256": "6a16ac8f9a8dda2dd98e02695757baecf11f3f7d24c1b737b2f7a69aac533659",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 36167,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1936,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:58:28+00:00",
+    "elapsed": 48.8044441670645,
+    "answer": "d13b5bdb0fc371c8c2f344994c8ca30978fd218c33a5e035ca2953261a0dd57a"
+  },
+  "source/2/checks.json": {
+    "job": "S3111",
+    "stage": "source",
+    "raw_sha256": "8c521c8d86f8902241800e22aa0fc933ccf6894e9d4ceb14efade2e174ebfde7",
+    "result_sha256": "c799691193e8ba61597251d1af62985ccf451220027040fce15e037537c59557",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S3111",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-global-payouts-send-money.md",
+    "canonical_url": "https://docs.stripe.com/global-payouts/send-money",
+    "raw_path": "raw/stripe-global-payouts-send-money-2026-12-29.md",
+    "raw_sha256": "8c521c8d86f8902241800e22aa0fc933ccf6894e9d4ceb14efade2e174ebfde7",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "1a34af7a1f475ca6379ccef7aa3f4c0ee8965aff18061bbdf5646dcf83f4fa05",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3111",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Sending Stripe Global Payouts\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/send-money\"\nraw_files:\n  - \"stripe-global-payouts-send-money-2026-12-29.md\"\n  - \"stripe-global-payouts-send-money-2026-11-07.md\"\ntags: [stripe, global-payouts, payout-intents, outbound-payments, treasury]\n---\n\n## December 29, 2026 · Send payouts\n\nSend Stripe Global Payouts from a Treasury financial account through the Dashboard or API. The December 29, 2026 guide adds domestic US RTP instructions and private-preview Verification of Payee checks with a five-minute deadline for covered European payouts.\n\n- The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Check available funds and active recipient capabilities. Live requests need a limited-permission secret key. Each direct `OutboundPayment` is one attempt, with the integration responsible for compliance checks, rerouting and retries (lines 63–99, 396–406).\n- To request domestic US RTP, set `to.payout_method_options.bank_account.preferred_networks` to `[\"rtp\"]`. Stripe can choose among networks if you supply several. The recipient needs active `bank_accounts.rtp` and a supporting bank. Bank support cannot be checked in advance. The `PayoutIntent` guide gives `preferred_networks_not_available` for unsupported accounts (lines 113–122, 256–288, 514–523, 561–593).\n- Private-preview Dashboard VoP covers SEPA payouts within the Eurozone and requires sending within five minutes of the check. Private-preview API VoP requires a fresh `RecipientVerification` before each `OutboundPayment` or `OutboundTransfer` from an EU financial account to an EU bank account. Omit `recipient` for transfers to your own account. Review and acknowledge a close match, no match or unavailable result to proceed, or correct the details and check again. Pass the verification ID in `recipient_verification` for the `OutboundPayment` before expiry five minutes after check creation. Either operation consumes the check. For GBP payouts from a UK financial account to a UK bank account, Confirmation of Payee remains reusable for future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes. Proceed without a match only if confident of ownership because misdirected funds might be unrecoverable (lines 36–59, 250–252, 414, 449–510).\n\n> [!warning] Contradiction\n> The earlier chapter describes the November 7, 2026 general `OutboundPayment` Create reference as requiring a verification ID wherever name verification is mandated and listing an already-consumed error. The December 29 send guide explicitly distinguishes optional ID and reusable UK CoP from mandatory ID and single-use EU VoP for `OutboundPayment` creation (lines 462–464, 484–510). The guide alone cannot establish how the earlier general requirement applies to UK CoP.\n\nNovember 7, 2026 described more than 160 recipient markets, listed neither `rtp` nor `sepa_instant` in the network tables, covered UK CoP and directed Dashboard users to contact Support for scheduling (lines 7, 32–46, 94–105, 352–423, 504–516). December 29, 2026 says more than 100 markets, adds domestic US `rtp`, Eurozone domestic and cross-border `sepa_instant`, private-preview VoP and a US Dashboard payroll checkbox, and omits the Support instruction (lines 7, 32–59, 111–122, 468–523, 638–652). These edits establish neither a market withdrawal nor universal scheduling access. The live-key instructions now describe a template and checking for missing permissions. The five permissions remain the same (November lines 56–64, December lines 71–81). Standard direct create/retrieve and both statement descriptor examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 440–469, 568–618, December lines 540–559, 595–603, 702–752). The new VoP `OutboundPayment` creation example uses `2026-10-28.endive` (December lines 486–508). These are example headers, with no documented migration requirement.\n\nEvidence — [[raw/stripe-global-payouts-send-money-2026-12-29|Send payouts, December 29]] · December 29, 2026 lines 32–59, 63–122, 167–191, 250–296, 331–358, 380–394, 396–414, 449–523, 561–630 and 638–686 cover payroll, keys, review, network selection, verification, recovery, events and scheduling.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 sending Stripe Global Payouts\n\nSend from a Treasury FinancialAccount to a recipient with an active capability for the selected payout method. Dashboard supports a send or receive amount for a converted payout, an optional internal note up to 50 characters and an optional recipient confirmation email. The review screen shows the finalized FX rate when applicable (raw lines 9–30 and 68–82).\n\nUse PayoutIntents for preparation, review, scheduling and retry orchestration. The guide lists US and UK senders and requires PayoutIntents for UK cross-border payouts. Each OutboundPayment is a single attempt. Direct OutboundPayments leave retry, rerouting and pre-payout checks to the integration. Sandbox secret keys work. Live mode requires a restricted key with Recipient Configuration Write, Financial Accounts Read, and Payout Methods, Outbound Payments and Payout Intents Write for the standard integration (raw lines 46–82 and 341–350).\n\n### PayoutIntent review and recovery\n\nCreate with the FinancialAccount and source currency, recipient, and amount with currency in minor units. Payout method, preferred network and confirmation method are optional. Stripe chooses among the supplied preferred bank networks, or selects based on recipient method and capabilities if omitted. Automatic confirmation is the default and the method cannot change after creation. Manual confirmation or a regulatory requirement leads to `requires_action` with `next_action.type=confirm`. Review `fields_to_review`, including the applicable estimated fees, FX quote and recipient verification. Confirming moves the Intent to `pending`. If confirmation fails with `payout_intent_fx_quote_expired`, refresh the quote and review the new quote, amounts and fees before confirming again (raw lines 84–180).\n\nStripe does not retry or reroute failed payouts automatically. For `next_action.type=handle_failure`, read `next_action.handle_failure.failure_reason`. Update an eligible Intent while `pending` or `requires_action`, or confirm it to retry unchanged after any needed FX refresh. Each retry creates a new OutboundPayment. A failed scheduled payout requires a new PayoutIntent. Direct failed or returned OutboundPayments require correcting the cause and creating a new OutboundPayment (raw lines 276–311 and 477–496).\n\n### UK Confirmation of Payee\n\nFor GBP payouts from a UK FinancialAccount to a UK bank account, compare the recipient's legal name and business type. Dashboard has a verification flow. PayoutIntents run the check and expose `recipient_verification`. An unacknowledged `close_match`, `no_match`, or `unavailable` result requires action. Confirm to acknowledge after reviewing the recipient, or correct the Account and refresh the verification, or cancel. The guide describes reuse for the same recipient and bank account until legal name or business type changes. Use `status` and `next_action` to decide whether to confirm again (raw lines 32–44 and 182–235).\n\nFor a direct GBP OutboundPayment from a UK FinancialAccount to a UK bank account with account number and sort code, complete standalone RecipientVerification before creation. A missing completed check returns `outbound_payment_recipient_verification_missing`. An exact match is `verified`. A close match, no match or unavailable result needs acknowledgement if proceeding. The guide says omitting the verification ID uses the latest CoP check for this recipient and method. It says the check remains reusable until a relevant legal-name or business-type change (raw lines 352–410).\n\n> [!warning] Verification scope\n> For the UK Confirmation of Payee flow above, the send guide says Stripe selects the latest check for the recipient and payout method when the verification ID is omitted. It describes reuse for the same recipient and bank account (send guide raw lines 404–408). The separate general Outbound Payment Create reference says a verification ID is required where recipient-name verification is mandated and lists an already-consumed error. The captures leave how these descriptions reconcile unresolved. Reuse in other verification flows is outside this evidence. [Create field description](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L96-L97) and [Create error table](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L155-L158).\n>\n> The send guide's direct OutboundPayment Create example uses `2026-10-28.preview` (send guide raw lines 440–459). The separate Create reference example uses `2026-10-28.endive`. The captures give no evidence that these headers explain the difference in wording. [Create request example](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L11-L31).\n\n### Scheduling, events and payout options\n\nDashboard scheduling requires Support access. For the API, set `schedule_options.execute_on` from tomorrow through 180 days out. Stripe does not reserve funds in advance. The Intent stays `pending` until Stripe begins execution at 09:00 in the sender country's local time zone on the scheduled date, creates an OutboundPayment and moves the Intent to `processing`. Arrival can be later. Scheduling is unavailable for Intents requiring confirmation, including manual, UK cross-border and unacknowledged relevant domestic UK CoP. Insufficient funds on the scheduled date moves the Intent to `requires_action` with `next_action.handle_failure.failure_reason=insufficient_funds`. Add funds and create a new Intent to send it (raw lines 504–552).\n\nVerify webhook signatures and retrieve the current object after a thin event. Intent-level state events and attempt-level `under_review` serve different purposes. Posting means funds left the source FinancialAccount. It does not establish recipient receipt (raw lines 313–339 and 481–496).\n\nThe guide gives ACH payroll via `preferred_networks` containing `ach` and `preferred_network_options.ach.transaction_purpose=payroll` under bank account payout options. Its statement descriptor examples use `statement_descriptor` at creation. The versioned PayoutIntent core examples, including review and scheduling, use `2026-10-28.endive`. The direct OutboundPayment create/retrieve and both descriptor fixtures shown use `2026-10-28.preview` (raw lines 237–274, 425–475, 526–548 and 554–618).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-global-payouts-recipient-creation#November 2026 Global Payouts recipient creation]]\n- [[source-stripe-global-payouts-manage-payouts#November 2026 managing Stripe Global Payouts]]\n- [[source-stripe-global-payouts-payout-methods#Sending and receiving amount limits]]\n- [[source-stripe-api-v2-money-management-outbound-payments-create#Verification, quotes and approval]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-send-money-2026-12-29|December 29, 2026 · Send payouts]]\n\n- [[raw/stripe-global-payouts-send-money-2026-11-07|November 2026 Global Payouts sending guide]]\n",
+    "quotes": [
+      {
+        "text": "To send cross-border payouts from the UK, you must use the Payout Intents API because of fee transparency requirements.",
+        "location": "L69"
+      },
+      {
+        "text": "If the recipient’s bank account doesn’t support RTP, the request fails with `preferred_networks_not_available`.",
+        "location": "L288"
+      },
+      {
+        "text": "Each VoP check applies to one payout.",
+        "location": "L510"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3111-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-global-payouts-send-money#December 29, 2026 · Send payouts|Send payouts]] — December 2026 Stripe Global Payouts sending guide covering domestic US RTP, UK Confirmation of Payee, private-preview European Verification of Payee and scheduled payouts.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-global-payouts-send-money-2026-12-29.md",
+    "raw_sha256": "8c521c8d86f8902241800e22aa0fc933ccf6894e9d4ceb14efade2e174ebfde7",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3111",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The review confirmed the RTP prerequisites, distinct UK CoP and private-preview VoP rules, scheduling restrictions, recovery paths and example versions. The chapter preserves the unresolved earlier verification-ID discrepancy without inferring live availability or an API migration. All three quotes match their stated lines. The reciprocal route targets the correct dated heading and accurately describes its scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3111-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:59:48+00:00",
+    "job": "S3111",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e6e742f62b16643c059bff5cae878e0601e955762bd49d9231bbdf5abec6f2f9",
+    "deadline": 165,
+    "bytes": 129109,
+    "thread_sha256": "dc729ab15c481fe51d170a29e3ae03983fbe9e16aa26e36e3b7a68da2684d314",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 39159,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 198,
+      "reasoning_output_tokens": 37
+    },
+    "end": "2026-12-29T13:00:07+00:00",
+    "elapsed": 19.456222917186096,
+    "answer": "75c34d6e7274ce7a581b64735e73197d6a12d0199c6995b89c48ab41565023e4"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:59:48+00:00",
+    "job": "S3111",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e6e742f62b16643c059bff5cae878e0601e955762bd49d9231bbdf5abec6f2f9",
+    "deadline": 165,
+    "bytes": 129109,
+    "thread_sha256": "dc729ab15c481fe51d170a29e3ae03983fbe9e16aa26e36e3b7a68da2684d314",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 39159,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 198,
+      "reasoning_output_tokens": 37
+    },
+    "end": "2026-12-29T13:00:07+00:00",
+    "elapsed": 19.456222917186096,
+    "answer": "75c34d6e7274ce7a581b64735e73197d6a12d0199c6995b89c48ab41565023e4"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 69,
+        "text": "To send cross-border payouts from the UK, you must use the Payout Intents API because of fee transparency requirements."
+      },
+      {
+        "line": 288,
+        "text": "If the recipient’s bank account doesn’t support RTP, the request fails with `preferred_networks_not_available`."
+      },
+      {
+        "line": 510,
+        "text": "Each VoP check applies to one payout."
+      }
+    ],
+    "summary": "Send Stripe Global Payouts from a Treasury financial account through the Dashboard or API. The December 29, 2026 guide adds domestic US RTP instructions and private-preview Verification of Payee checks with a five-minute deadline for covered European payouts.",
+    "details": "- The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Check available funds and active recipient capabilities. Live requests need a limited-permission secret key. Each direct `OutboundPayment` is one attempt, with the integration responsible for compliance checks, rerouting and retries (lines 63–99, 396–406).\n- To request domestic US RTP, set `to.payout_method_options.bank_account.preferred_networks` to `[\"rtp\"]`. Stripe can choose among networks if you supply several. The recipient needs active `bank_accounts.rtp` and a supporting bank. Bank support cannot be checked in advance. The `PayoutIntent` guide gives `preferred_networks_not_available` for unsupported accounts (lines 113–122, 256–288, 514–523, 561–593).\n- Private-preview Dashboard VoP covers SEPA payouts within the Eurozone and requires sending within five minutes of the check. Private-preview API VoP requires a fresh `RecipientVerification` before each `OutboundPayment` or `OutboundTransfer` from an EU financial account to an EU bank account. Omit `recipient` for transfers to your own account. Review and acknowledge a close match, no match or unavailable result to proceed, or correct the details and check again. Pass the verification ID in `recipient_verification` for the `OutboundPayment` before expiry five minutes after check creation. Either operation consumes the check. For GBP payouts from a UK financial account to a UK bank account, Confirmation of Payee remains reusable for future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes. Proceed without a match only if confident of ownership because misdirected funds might be unrecoverable (lines 36–59, 250–252, 414, 449–510).\n\n> [!warning] Contradiction\n> The earlier chapter describes the November 7, 2026 general `OutboundPayment` Create reference as requiring a verification ID wherever name verification is mandated and listing an already-consumed error. The December 29 send guide explicitly distinguishes optional ID and reusable UK CoP from mandatory ID and single-use EU VoP for `OutboundPayment` creation (lines 462–464, 484–510). The guide alone cannot establish how the earlier general requirement applies to UK CoP.",
+    "change": "November 7, 2026 described more than 160 recipient markets, listed neither `rtp` nor `sepa_instant` in the network tables, covered UK CoP and directed Dashboard users to contact Support for scheduling (lines 7, 32–46, 94–105, 352–423, 504–516). December 29, 2026 says more than 100 markets, adds domestic US `rtp`, Eurozone domestic and cross-border `sepa_instant`, private-preview VoP and a US Dashboard payroll checkbox, and omits the Support instruction (lines 7, 32–59, 111–122, 468–523, 638–652). These edits establish neither a market withdrawal nor universal scheduling access. The live-key instructions now describe a template and checking for missing permissions. The five permissions remain the same (November lines 56–64, December lines 71–81). Standard direct create/retrieve and both statement descriptor examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 440–469, 568–618, December lines 540–559, 595–603, 702–752). The new VoP `OutboundPayment` creation example uses `2026-10-28.endive` (December lines 486–508). These are example headers, with no documented migration requirement.",
+    "locator": "December 29, 2026 lines 32–59, 63–122, 167–191, 250–296, 331–358, 380–394, 396–414, 449–523, 561–630 and 638–686 cover payroll, keys, review, network selection, verification, recovery, events and scheduling.",
+    "caption": "December 2026 Stripe Global Payouts sending guide covering domestic US RTP, UK Confirmation of Payee, private-preview European Verification of Payee and scheduled payouts.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide explains how to pay a recipient from a Stripe Treasury financial account. In the Dashboard, select the recipient, amount and method, review the finalized exchange rate if converting currencies, then send. US businesses should mark ACH wages or salaries to US bank accounts as payroll (lines 9–34). For API payouts, check `balance.available` and active recipient capabilities. Sandbox secret keys work. Live requests require a limited-permission secret key with Financial Accounts read and Recipient Configuration, Payout Methods, Outbound Payments and Payout Intents write permissions (lines 71–99). The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Supply the financial account, source currency, recipient and amount in minor units with currency. Review `next_action.confirm.fields_to_review` when confirmation is required and refresh an expired FX lock before reconfirming (lines 63–69, 105–108, 124–137, 167–191). To request domestic US RTP, set `to.payout_method_options.bank_account.preferred_networks` to `[\"rtp\"]`. The recipient needs active `bank_accounts.rtp` and bank support that cannot be checked in advance (lines 256–288, 561–593). For GBP payouts from a UK financial account to a UK bank account, CoP results can be reused for future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes. Only proceed without a match if confident of account ownership because funds might be unrecoverable (lines 36–48, 199–252, 412–414, 449–464). Private-preview Dashboard SEPA payouts within the Eurozone must be sent within five minutes of VoP. Private-preview API VoP requires a fresh check for each `OutboundPayment` or `OutboundTransfer` from an EU financial account to an EU bank account. For `OutboundPayment`, pass its ID before the five-minute expiry (lines 50–59, 468–510). Schedule only Intents that need no confirmation, from tomorrow through 180 days ahead. Stripe reserves no funds and starts sending at 09:00 in the sender country’s local time zone. Arrival can be later. A failed scheduled payout needs a new Intent. Other failed attempts require intervention, and direct failed or returned payouts need a new `OutboundPayment` after correction. `posted` establishes that funds left the source account, without proving receipt (lines 331–358, 380–394, 611–630, 638–686).",
+      "The November 7, 2026 guide said more than 160 recipient markets and documented UK CoP, with no RTP or SEPA Instant entries in either network table (lines 7, 32–44, 94–105, 352–423). December 29, 2026 says more than 100 markets and adds domestic US `rtp`, domestic Eurozone and cross-border `sepa_instant`, and private-preview VoP. The figures do not establish an actual reduction in coverage. To request domestic US RTP, set `preferred_networks` to `[\"rtp\"]`. The recipient needs active `bank_accounts.rtp` and a supporting bank (December lines 7, 111–122, 256–288, 512–523, 561–593). Private-preview Dashboard Eurozone SEPA payouts have a five-minute VoP deadline. Private-preview API payouts from an EU financial account to an EU bank account by `OutboundPayment` or `OutboundTransfer` consume a fresh check per payout, with a five-minute expiry (December lines 50–59, 468–510). Both guides allow UK domestic GBP CoP reuse for future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes (November lines 184, 233–235, 358, 408, December lines 201, 250–252, 414, 464). December adds **Mark as payroll expense** for US businesses paying wages or salaries by ACH to US bank accounts, while both API paths retain `transaction_purpose` set to `payroll` (November lines 15–32, 237–241, 473–475, December lines 32–34, 290–296, 607–609). December adds limited-permission key template instructions and keeps the same five permissions, sandbox support and live full-access exclusion (November lines 56–64, December lines 71–81). The Dashboard scheduling section drops November’s Support instruction without establishing access for every account. Both captures keep the 180-day maximum, no advance funds hold, API confirmation exclusions and new-Intent requirement after scheduled failure (November lines 301, 504–552, December lines 356, 638–686). Both require `PayoutIntent` for UK cross-border payouts and treat each `OutboundPayment` as one attempt (November lines 48–54, December lines 63–69). Standard direct create/retrieve and both descriptor examples change from `2026-10-28.preview` to `2026-12-16.preview`, while core Intent creation still illustrates `2026-10-28.endive` (November lines 122–125, 440–469, 568–618, December lines 139–142, 540–559, 595–603, 702–752). The captures document example changes without establishing an API migration or rollout."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:58:48+00:00",
+    "job": "S3111",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ab3c26fd9619dc09ebfd77e1f5df16a0e0fe7305aa0dd7b15e1122b35316c61f",
+    "deadline": 165,
+    "bytes": 127060,
+    "thread_sha256": "a76b4d15315f9b2cb6178d8517051d80fa8189e26ebefdb45e184f0d849533ba",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 38458,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2186,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:59:48+00:00",
+    "elapsed": 59.86119870794937,
+    "answer": "3b75b04368808a08db53606cdde9655614acedbbc1aed1a418f50b0771486035"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:58:48+00:00",
+    "job": "S3111",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ab3c26fd9619dc09ebfd77e1f5df16a0e0fe7305aa0dd7b15e1122b35316c61f",
+    "deadline": 165,
+    "bytes": 127060,
+    "thread_sha256": "a76b4d15315f9b2cb6178d8517051d80fa8189e26ebefdb45e184f0d849533ba",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 38458,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2186,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:59:48+00:00",
+    "elapsed": 59.86119870794937,
+    "answer": "3b75b04368808a08db53606cdde9655614acedbbc1aed1a418f50b0771486035"
+  },
+  "source/approved.json": {
+    "job": "S3111",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3111",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Sending Stripe Global Payouts\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/send-money\"\nraw_files:\n  - \"stripe-global-payouts-send-money-2026-12-29.md\"\n  - \"stripe-global-payouts-send-money-2026-11-07.md\"\ntags: [stripe, global-payouts, payout-intents, outbound-payments, treasury]\n---\n\n## December 29, 2026 · Send payouts\n\nSend Stripe Global Payouts from a Treasury financial account through the Dashboard or API. The December 29, 2026 guide adds domestic US RTP instructions and private-preview Verification of Payee checks with a five-minute deadline for covered European payouts.\n\n- The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Check available funds and active recipient capabilities. Live requests need a limited-permission secret key. Each direct `OutboundPayment` is one attempt, with the integration responsible for compliance checks, rerouting and retries (lines 63–99, 396–406).\n- To request domestic US RTP, set `to.payout_method_options.bank_account.preferred_networks` to `[\"rtp\"]`. Stripe can choose among networks if you supply several. The recipient needs active `bank_accounts.rtp` and a supporting bank. Bank support cannot be checked in advance. The `PayoutIntent` guide gives `preferred_networks_not_available` for unsupported accounts (lines 113–122, 256–288, 514–523, 561–593).\n- Private-preview Dashboard VoP covers SEPA payouts within the Eurozone and requires sending within five minutes of the check. Private-preview API VoP requires a fresh `RecipientVerification` before each `OutboundPayment` or `OutboundTransfer` from an EU financial account to an EU bank account. Omit `recipient` for transfers to your own account. Review and acknowledge a close match, no match or unavailable result to proceed, or correct the details and check again. Pass the verification ID in `recipient_verification` for the `OutboundPayment` before expiry five minutes after check creation. Either operation consumes the check. For GBP payouts from a UK financial account to a UK bank account, Confirmation of Payee remains reusable for future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes. Proceed without a match only if confident of ownership because misdirected funds might be unrecoverable (lines 36–59, 250–252, 414, 449–510).\n\n> [!warning] Contradiction\n> The earlier chapter describes the November 7, 2026 general `OutboundPayment` Create reference as requiring a verification ID wherever name verification is mandated and listing an already-consumed error. The December 29 send guide explicitly distinguishes optional ID and reusable UK CoP from mandatory ID and single-use EU VoP for `OutboundPayment` creation (lines 462–464, 484–510). The guide alone cannot establish how the earlier general requirement applies to UK CoP.\n\nNovember 7, 2026 described more than 160 recipient markets, listed neither `rtp` nor `sepa_instant` in the network tables, covered UK CoP and directed Dashboard users to contact Support for scheduling (lines 7, 32–46, 94–105, 352–423, 504–516). December 29, 2026 says more than 100 markets, adds domestic US `rtp`, Eurozone domestic and cross-border `sepa_instant`, private-preview VoP and a US Dashboard payroll checkbox, and omits the Support instruction (lines 7, 32–59, 111–122, 468–523, 638–652). These edits establish neither a market withdrawal nor universal scheduling access. The live-key instructions now describe a template and checking for missing permissions. The five permissions remain the same (November lines 56–64, December lines 71–81). Standard direct create/retrieve and both statement descriptor examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 440–469, 568–618, December lines 540–559, 595–603, 702–752). The new VoP `OutboundPayment` creation example uses `2026-10-28.endive` (December lines 486–508). These are example headers, with no documented migration requirement.\n\nEvidence — [[raw/stripe-global-payouts-send-money-2026-12-29|Send payouts, December 29]] · December 29, 2026 lines 32–59, 63–122, 167–191, 250–296, 331–358, 380–394, 396–414, 449–523, 561–630 and 638–686 cover payroll, keys, review, network selection, verification, recovery, events and scheduling.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 sending Stripe Global Payouts\n\nSend from a Treasury FinancialAccount to a recipient with an active capability for the selected payout method. Dashboard supports a send or receive amount for a converted payout, an optional internal note up to 50 characters and an optional recipient confirmation email. The review screen shows the finalized FX rate when applicable (raw lines 9–30 and 68–82).\n\nUse PayoutIntents for preparation, review, scheduling and retry orchestration. The guide lists US and UK senders and requires PayoutIntents for UK cross-border payouts. Each OutboundPayment is a single attempt. Direct OutboundPayments leave retry, rerouting and pre-payout checks to the integration. Sandbox secret keys work. Live mode requires a restricted key with Recipient Configuration Write, Financial Accounts Read, and Payout Methods, Outbound Payments and Payout Intents Write for the standard integration (raw lines 46–82 and 341–350).\n\n### PayoutIntent review and recovery\n\nCreate with the FinancialAccount and source currency, recipient, and amount with currency in minor units. Payout method, preferred network and confirmation method are optional. Stripe chooses among the supplied preferred bank networks, or selects based on recipient method and capabilities if omitted. Automatic confirmation is the default and the method cannot change after creation. Manual confirmation or a regulatory requirement leads to `requires_action` with `next_action.type=confirm`. Review `fields_to_review`, including the applicable estimated fees, FX quote and recipient verification. Confirming moves the Intent to `pending`. If confirmation fails with `payout_intent_fx_quote_expired`, refresh the quote and review the new quote, amounts and fees before confirming again (raw lines 84–180).\n\nStripe does not retry or reroute failed payouts automatically. For `next_action.type=handle_failure`, read `next_action.handle_failure.failure_reason`. Update an eligible Intent while `pending` or `requires_action`, or confirm it to retry unchanged after any needed FX refresh. Each retry creates a new OutboundPayment. A failed scheduled payout requires a new PayoutIntent. Direct failed or returned OutboundPayments require correcting the cause and creating a new OutboundPayment (raw lines 276–311 and 477–496).\n\n### UK Confirmation of Payee\n\nFor GBP payouts from a UK FinancialAccount to a UK bank account, compare the recipient's legal name and business type. Dashboard has a verification flow. PayoutIntents run the check and expose `recipient_verification`. An unacknowledged `close_match`, `no_match`, or `unavailable` result requires action. Confirm to acknowledge after reviewing the recipient, or correct the Account and refresh the verification, or cancel. The guide describes reuse for the same recipient and bank account until legal name or business type changes. Use `status` and `next_action` to decide whether to confirm again (raw lines 32–44 and 182–235).\n\nFor a direct GBP OutboundPayment from a UK FinancialAccount to a UK bank account with account number and sort code, complete standalone RecipientVerification before creation. A missing completed check returns `outbound_payment_recipient_verification_missing`. An exact match is `verified`. A close match, no match or unavailable result needs acknowledgement if proceeding. The guide says omitting the verification ID uses the latest CoP check for this recipient and method. It says the check remains reusable until a relevant legal-name or business-type change (raw lines 352–410).\n\n> [!warning] Verification scope\n> For the UK Confirmation of Payee flow above, the send guide says Stripe selects the latest check for the recipient and payout method when the verification ID is omitted. It describes reuse for the same recipient and bank account (send guide raw lines 404–408). The separate general Outbound Payment Create reference says a verification ID is required where recipient-name verification is mandated and lists an already-consumed error. The captures leave how these descriptions reconcile unresolved. Reuse in other verification flows is outside this evidence. [Create field description](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L96-L97) and [Create error table](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L155-L158).\n>\n> The send guide's direct OutboundPayment Create example uses `2026-10-28.preview` (send guide raw lines 440–459). The separate Create reference example uses `2026-10-28.endive`. The captures give no evidence that these headers explain the difference in wording. [Create request example](../../raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md#L11-L31).\n\n### Scheduling, events and payout options\n\nDashboard scheduling requires Support access. For the API, set `schedule_options.execute_on` from tomorrow through 180 days out. Stripe does not reserve funds in advance. The Intent stays `pending` until Stripe begins execution at 09:00 in the sender country's local time zone on the scheduled date, creates an OutboundPayment and moves the Intent to `processing`. Arrival can be later. Scheduling is unavailable for Intents requiring confirmation, including manual, UK cross-border and unacknowledged relevant domestic UK CoP. Insufficient funds on the scheduled date moves the Intent to `requires_action` with `next_action.handle_failure.failure_reason=insufficient_funds`. Add funds and create a new Intent to send it (raw lines 504–552).\n\nVerify webhook signatures and retrieve the current object after a thin event. Intent-level state events and attempt-level `under_review` serve different purposes. Posting means funds left the source FinancialAccount. It does not establish recipient receipt (raw lines 313–339 and 481–496).\n\nThe guide gives ACH payroll via `preferred_networks` containing `ach` and `preferred_network_options.ach.transaction_purpose=payroll` under bank account payout options. Its statement descriptor examples use `statement_descriptor` at creation. The versioned PayoutIntent core examples, including review and scheduling, use `2026-10-28.endive`. The direct OutboundPayment create/retrieve and both descriptor fixtures shown use `2026-10-28.preview` (raw lines 237–274, 425–475, 526–548 and 554–618).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-global-payouts-recipient-creation#November 2026 Global Payouts recipient creation]]\n- [[source-stripe-global-payouts-manage-payouts#November 2026 managing Stripe Global Payouts]]\n- [[source-stripe-global-payouts-payout-methods#Sending and receiving amount limits]]\n- [[source-stripe-api-v2-money-management-outbound-payments-create#Verification, quotes and approval]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-send-money-2026-12-29|December 29, 2026 · Send payouts]]\n\n- [[raw/stripe-global-payouts-send-money-2026-11-07|November 2026 Global Payouts sending guide]]\n",
+      "quotes": [
+        {
+          "text": "To send cross-border payouts from the UK, you must use the Payout Intents API because of fee transparency requirements.",
+          "location": "L69"
+        },
+        {
+          "text": "If the recipient’s bank account doesn’t support RTP, the request fails with `preferred_networks_not_available`.",
+          "location": "L288"
+        },
+        {
+          "text": "Each VoP check applies to one payout.",
+          "location": "L510"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3111-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-global-payouts-send-money#December 29, 2026 · Send payouts|Send payouts]] — December 2026 Stripe Global Payouts sending guide covering domestic US RTP, UK Confirmation of Payee, private-preview European Verification of Payee and scheduled payouts.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-global-payouts-send-money-2026-12-29.md",
+      "raw_sha256": "8c521c8d86f8902241800e22aa0fc933ccf6894e9d4ceb14efade2e174ebfde7",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 69,
+          "text": "To send cross-border payouts from the UK, you must use the Payout Intents API because of fee transparency requirements."
+        },
+        {
+          "line": 288,
+          "text": "If the recipient’s bank account doesn’t support RTP, the request fails with `preferred_networks_not_available`."
+        },
+        {
+          "line": 510,
+          "text": "Each VoP check applies to one payout."
+        }
+      ],
+      "summary": "Send Stripe Global Payouts from a Treasury financial account through the Dashboard or API. The December 29, 2026 guide adds domestic US RTP instructions and private-preview Verification of Payee checks with a five-minute deadline for covered European payouts.",
+      "details": "- The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Check available funds and active recipient capabilities. Live requests need a limited-permission secret key. Each direct `OutboundPayment` is one attempt, with the integration responsible for compliance checks, rerouting and retries (lines 63–99, 396–406).\n- To request domestic US RTP, set `to.payout_method_options.bank_account.preferred_networks` to `[\"rtp\"]`. Stripe can choose among networks if you supply several. The recipient needs active `bank_accounts.rtp` and a supporting bank. Bank support cannot be checked in advance. The `PayoutIntent` guide gives `preferred_networks_not_available` for unsupported accounts (lines 113–122, 256–288, 514–523, 561–593).\n- Private-preview Dashboard VoP covers SEPA payouts within the Eurozone and requires sending within five minutes of the check. Private-preview API VoP requires a fresh `RecipientVerification` before each `OutboundPayment` or `OutboundTransfer` from an EU financial account to an EU bank account. Omit `recipient` for transfers to your own account. Review and acknowledge a close match, no match or unavailable result to proceed, or correct the details and check again. Pass the verification ID in `recipient_verification` for the `OutboundPayment` before expiry five minutes after check creation. Either operation consumes the check. For GBP payouts from a UK financial account to a UK bank account, Confirmation of Payee remains reusable for future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes. Proceed without a match only if confident of ownership because misdirected funds might be unrecoverable (lines 36–59, 250–252, 414, 449–510).\n\n> [!warning] Contradiction\n> The earlier chapter describes the November 7, 2026 general `OutboundPayment` Create reference as requiring a verification ID wherever name verification is mandated and listing an already-consumed error. The December 29 send guide explicitly distinguishes optional ID and reusable UK CoP from mandatory ID and single-use EU VoP for `OutboundPayment` creation (lines 462–464, 484–510). The guide alone cannot establish how the earlier general requirement applies to UK CoP.",
+      "change": "November 7, 2026 described more than 160 recipient markets, listed neither `rtp` nor `sepa_instant` in the network tables, covered UK CoP and directed Dashboard users to contact Support for scheduling (lines 7, 32–46, 94–105, 352–423, 504–516). December 29, 2026 says more than 100 markets, adds domestic US `rtp`, Eurozone domestic and cross-border `sepa_instant`, private-preview VoP and a US Dashboard payroll checkbox, and omits the Support instruction (lines 7, 32–59, 111–122, 468–523, 638–652). These edits establish neither a market withdrawal nor universal scheduling access. The live-key instructions now describe a template and checking for missing permissions. The five permissions remain the same (November lines 56–64, December lines 71–81). Standard direct create/retrieve and both statement descriptor examples move from `2026-10-28.preview` to `2026-12-16.preview` (November lines 440–469, 568–618, December lines 540–559, 595–603, 702–752). The new VoP `OutboundPayment` creation example uses `2026-10-28.endive` (December lines 486–508). These are example headers, with no documented migration requirement.",
+      "locator": "December 29, 2026 lines 32–59, 63–122, 167–191, 250–296, 331–358, 380–394, 396–414, 449–523, 561–630 and 638–686 cover payroll, keys, review, network selection, verification, recovery, events and scheduling.",
+      "caption": "December 2026 Stripe Global Payouts sending guide covering domestic US RTP, UK Confirmation of Payee, private-preview European Verification of Payee and scheduled payouts.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide explains how to pay a recipient from a Stripe Treasury financial account. In the Dashboard, select the recipient, amount and method, review the finalized exchange rate if converting currencies, then send. US businesses should mark ACH wages or salaries to US bank accounts as payroll (lines 9–34). For API payouts, check `balance.available` and active recipient capabilities. Sandbox secret keys work. Live requests require a limited-permission secret key with Financial Accounts read and Recipient Configuration, Payout Methods, Outbound Payments and Payout Intents write permissions (lines 71–99). The guide recommends `PayoutIntent` for US and UK senders and requires it for UK cross-border payouts. Supply the financial account, source currency, recipient and amount in minor units with currency. Review `next_action.confirm.fields_to_review` when confirmation is required and refresh an expired FX lock before reconfirming (lines 63–69, 105–108, 124–137, 167–191). To request domestic US RTP, set `to.payout_method_options.bank_account.preferred_networks` to `[\"rtp\"]`. The recipient needs active `bank_accounts.rtp` and bank support that cannot be checked in advance (lines 256–288, 561–593). For GBP payouts from a UK financial account to a UK bank account, CoP results can be reused for future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes. Only proceed without a match if confident of account ownership because funds might be unrecoverable (lines 36–48, 199–252, 412–414, 449–464). Private-preview Dashboard SEPA payouts within the Eurozone must be sent within five minutes of VoP. Private-preview API VoP requires a fresh check for each `OutboundPayment` or `OutboundTransfer` from an EU financial account to an EU bank account. For `OutboundPayment`, pass its ID before the five-minute expiry (lines 50–59, 468–510). Schedule only Intents that need no confirmation, from tomorrow through 180 days ahead. Stripe reserves no funds and starts sending at 09:00 in the sender country’s local time zone. Arrival can be later. A failed scheduled payout needs a new Intent. Other failed attempts require intervention, and direct failed or returned payouts need a new `OutboundPayment` after correction. `posted` establishes that funds left the source account, without proving receipt (lines 331–358, 380–394, 611–630, 638–686).",
+        "The November 7, 2026 guide said more than 160 recipient markets and documented UK CoP, with no RTP or SEPA Instant entries in either network table (lines 7, 32–44, 94–105, 352–423). December 29, 2026 says more than 100 markets and adds domestic US `rtp`, domestic Eurozone and cross-border `sepa_instant`, and private-preview VoP. The figures do not establish an actual reduction in coverage. To request domestic US RTP, set `preferred_networks` to `[\"rtp\"]`. The recipient needs active `bank_accounts.rtp` and a supporting bank (December lines 7, 111–122, 256–288, 512–523, 561–593). Private-preview Dashboard Eurozone SEPA payouts have a five-minute VoP deadline. Private-preview API payouts from an EU financial account to an EU bank account by `OutboundPayment` or `OutboundTransfer` consume a fresh check per payout, with a five-minute expiry (December lines 50–59, 468–510). Both guides allow UK domestic GBP CoP reuse for future payouts from the same sender to the same recipient and bank account until the recipient’s legal name or business type changes (November lines 184, 233–235, 358, 408, December lines 201, 250–252, 414, 464). December adds **Mark as payroll expense** for US businesses paying wages or salaries by ACH to US bank accounts, while both API paths retain `transaction_purpose` set to `payroll` (November lines 15–32, 237–241, 473–475, December lines 32–34, 290–296, 607–609). December adds limited-permission key template instructions and keeps the same five permissions, sandbox support and live full-access exclusion (November lines 56–64, December lines 71–81). The Dashboard scheduling section drops November’s Support instruction without establishing access for every account. Both captures keep the 180-day maximum, no advance funds hold, API confirmation exclusions and new-Intent requirement after scheduled failure (November lines 301, 504–552, December lines 356, 638–686). Both require `PayoutIntent` for UK cross-border payouts and treat each `OutboundPayment` as one attempt (November lines 48–54, December lines 63–69). Standard direct create/retrieve and both descriptor examples change from `2026-10-28.preview` to `2026-12-16.preview`, while core Intent creation still illustrates `2026-10-28.endive` (November lines 122–125, 440–469, 568–618, December lines 139–142, 540–559, 595–603, 702–752). The captures document example changes without establishing an API migration or rollout."
+      ]
+    },
+    "review": {
+      "job_id": "S3111",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The review confirmed the RTP prerequisites, distinct UK CoP and private-preview VoP rules, scheduling restrictions, recovery paths and example versions. The chapter preserves the unresolved earlier verification-ID discrepancy without inferring live availability or an API migration. All three quotes match their stated lines. The reciprocal route targets the correct dated heading and accurately describes its scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3111-route"
+      ]
+    },
+    "review_sha256": "75c34d6e7274ce7a581b64735e73197d6a12d0199c6995b89c48ab41565023e4",
+    "worker_sha256": "3b75b04368808a08db53606cdde9655614acedbbc1aed1a418f50b0771486035",
+    "baseline": "1a34af7a1f475ca6379ccef7aa3f4c0ee8965aff18061bbdf5646dcf83f4fa05"
+  }
+}

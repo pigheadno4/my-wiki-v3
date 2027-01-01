@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4606",
+    "stage": "source",
+    "raw_sha256": "1d49180fdeb446c021f96163a00d4ed79e25355269afa0b90059da0f394b66ed",
+    "result_sha256": "583ba3104278ae52d33d61ca335468c0e174a5ba79a7cd5ee54df4b9b8d76602",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4606",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-payment-intent-tax-ids.md",
+    "canonical_url": "https://docs.stripe.com/tax/payment-intent/tax-ids",
+    "raw_path": "raw/stripe-tax-payment-intent-tax-ids-2026-12-29.md",
+    "raw_sha256": "1d49180fdeb446c021f96163a00d4ed79e25355269afa0b90059da0f394b66ed",
+    "concept": "stripe-tax",
+    "source_baseline": "419138c07676399f64b7d3bfce90cb4fa723cf1dd4bc323b534216e449402542",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4606",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Collect customer tax IDs with Payment Intents\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/payment-intent/tax-ids\"\nraw_files:\n  - \"stripe-tax-payment-intent-tax-ids-2026-12-29.md\"\n  - \"stripe-tax-payment-intent-tax-ids-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Collect customer tax IDs with Payment Intents\n\nUse the Tax ID Element to collect business tax IDs in a Payment Intents integration. An optional `CustomerSession` enables saving and redisplay for a customer-configured Account or a Customer. Without it, read values manually with `getValue`.\n\n- Use `customer_account` for Accounts v2 or `customer` for Customers v1 on the session and server-created Intent. Both `2026-12-16.preview` session examples enable the Tax ID Element, `tax_id_save` and `tax_id_redisplay`. The Account creation example requests `automatic_indirect_tax`. Pass both client secrets to Elements. Stripe describes saving to the Customer on successful payment with the appropriate session permissions. (L17–116, L120–144, L172–174)\n- Confirmation checks format only. Stripe describes asynchronous government checks for Australian ABNs, EU VAT and GB VAT numbers. Decide how to handle `unverified` under your compliance requirements and manually verify `unavailable` results. Optional real-time checks require Tax Complete or Tax Custom pricing. If the database is unavailable, Stripe checks format immediately and verifies asynchronously. Applicable reverse charge or zero rating depends on the required format regardless of the government result. (L203–239)\n\nOn November 7, 2026, the setup examples used Customer v1 with `customer` and a `2026-10-28.preview` session, although verification already covered both owners (L23–62, L155–158). On December 29, 2026, the guide added Accounts v2 setup with `customer_account`, retained `customer` for Customer v1 and showed `2026-12-16.preview` for both sessions. The verification routes stayed the same (L23–116, L209–212). The calculation table changed Uzbekistan `uz_tin` from No to Yes and retained Yes for `uz_vat`, subject to applicable law (November 7 L301–308, December 29 L355–362).\n\nEvidence — [[raw/stripe-tax-payment-intent-tax-ids-2026-12-29|Collect customer tax IDs with Payment Intents, December 29]] · L23–116 for session and Intent examples, L203–239 for verification, L355–362 for Uzbekistan and L364–382 for reverse-charge calculations.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to collect business tax IDs with the Tax ID Element in a Payment Intents integration, save and redisplay them with a CustomerSession, and handle verification separately from Stripe Tax calculations. It also covered SetupIntent confirmation.\n\n## Key takeaways and detail locators\n\n- Merchants had to ensure that customers supplied only business tax IDs, even where personal IDs had similar formats. The Element could also collect the legal business name for invoices. (L7–15)\n- An optional `CustomerSession` gave the client temporary access to customer data without exposing the secret API key. The Customer v1 example used `2026-10-28.preview` and enabled the Tax ID Element, `tax_id_redisplay` and `tax_id_save`. Without a session, the Element supported collection and manual access through `getValue`, with no built-in saving or redisplay. (L17–46)\n- The server created a PaymentIntent or SetupIntent with the customer reference when using a session. Intent creation required no tax-ID-specific parameters. The client initialized Elements with the Intent client secret and, for saving and redisplay, `customerSessionClientSecret`. The optional Address Element let Stripe determine ID type and visibility from the address. (L48–90, L114–116)\n- On submission, `confirmPayment` or `confirmSetup` included the tax ID information. The guide tied saving to the Customer to appropriate session permissions and successful payment. Confirmation checked format only. The merchant remained responsible for the validity of customer information. (L62, L118–143, L149–151)\n- Stripe described automatic asynchronous government checks for Australian ABNs, EU VAT numbers and GB VAT numbers. For a Customer, the `customer.tax_id.updated` snapshot event exposed `data.object.verification.status`. For a customer-configured Account, the `v1.customer.tax_id.updated` thin event required retrieving the Tax ID identified by `related_object` and reading `verification.status`. (L153–158)\n- Status could be `pending`, `verified`, `unverified` or `unavailable`. Merchants had to decide how to handle `unverified` under their compliance requirements and manually verify IDs when automatic validation was `unavailable`. (L160–162)\n- Optional real-time government checks for the same three ID types required a Tax Complete subscription or Tax Custom pricing. The example set `verification.taxId.mode` to `if_supported`. Results appeared inline as the customer typed, surfaced in `change` through `verification.taxId.status` and affected the Element’s `complete` state. A database outage triggered an immediate format check followed by asynchronous verification. (L166–185)\n- Calculation impact varied by ID type. For example, the table marked Canadian GST/HST and QST numbers as affecting calculation, while Canadian BN and the listed provincial PST numbers did not. Where applicable law called for reverse charge or a zero rate, Stripe Tax used the required number format regardless of the government verification result. (L164, L187–308, especially L212–217)\n- The optional Tax Calculations API example supplied the ID type and value in `customer_details[tax_ids]` so Stripe Tax could determine whether reverse charge applied. Invalid format returned `tax_id_invalid`. Where the customer had to account for tax under reverse charge, the merchant had to issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting the tax. (L310–328)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-payment-intent-tax-ids-2026-12-29|December 29, 2026 · Collect customer tax IDs with Payment Intents]]\n\n- [[raw/stripe-tax-payment-intent-tax-ids-2026-11-07|tax/payment-intent/tax-ids · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "-d \"customer_account={{CUSTOMER_ACCOUNT_ID}}\"",
+        "location": "L57"
+      },
+      {
+        "text": "During payment or setup confirmation, Stripe verifies that the provided tax IDs are formatted correctly, but not that they’re valid.",
+        "location": "L205"
+      },
+      {
+        "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |",
+        "location": "L355"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4606-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-payment-intent-tax-ids#December 29, 2026 · Collect customer tax IDs with Payment Intents|Collect customer tax IDs with Payment Intents]] — December 2026 Payment Intents guide to business tax ID collection, Accounts v2 and Customer v1 session examples on `2026-12-16.preview`, verification and calculation impact.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-payment-intent-tax-ids-2026-12-29.md",
+    "raw_sha256": "1d49180fdeb446c021f96163a00d4ed79e25355269afa0b90059da0f394b66ed",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4606",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing PaymentIntent automatic_tax warning already identifies the unsupported instruction. Neither capture establishes that setting. The source, both answers and reciprocal caption are grounded in the supplied evidence. November 7 L23–62 and December 29 L23–116 support the added Accounts v2 examples, retained Customer v1 reference and revised session preview version. November L149–185 and December L203–239 confirm unchanged verification responsibilities, owner-specific event handling, eligibility and fallback. November L301–308 and December L355–362 establish the Uzbekistan TIN calculation change and unchanged VAT treatment. All three current quotes match their stated locations. The dated route resolves to the proposed chapter, and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4606-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:29:53+00:00",
+    "job": "S4606",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c29ea8f4699b0b50160f2ae7769d22a81b1c142a96ecdf5a084270c5c693a083",
+    "deadline": 165,
+    "bytes": 71984,
+    "thread_sha256": "c2027879f260ac059c309c7598418059184bf17fd0f57f91fb11caf42cbd9d0b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26016,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 220,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:11+00:00",
+    "elapsed": 17.294996083015576,
+    "answer": "d866efa4e30f60a2905938ebb17f5cb0d1566c132713bb53534b9a8d887dc17e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:29:53+00:00",
+    "job": "S4606",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c29ea8f4699b0b50160f2ae7769d22a81b1c142a96ecdf5a084270c5c693a083",
+    "deadline": 165,
+    "bytes": 71984,
+    "thread_sha256": "c2027879f260ac059c309c7598418059184bf17fd0f57f91fb11caf42cbd9d0b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26016,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 220,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:11+00:00",
+    "elapsed": 17.294996083015576,
+    "answer": "d866efa4e30f60a2905938ebb17f5cb0d1566c132713bb53534b9a8d887dc17e"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4606",
+    "attempt": 1,
+    "at": "2026-12-29T15:30:11+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "6a18658a1489c1f02c0e95678bd4a4d8ebcbbec85dff278f98529f223e6605fd",
+    "review": "d866efa4e30f60a2905938ebb17f5cb0d1566c132713bb53534b9a8d887dc17e",
+    "reason": "Topic clear. The existing PaymentIntent automatic_tax warning already identifies the unsupported instruction. Neither capture establishes that setting. The source, both answers and reciprocal caption are grounded in the supplied evidence. November 7 L23–62 and December 29 L23–116 support the added Accounts v2 examples, retained Customer v1 reference and revised session preview version. November L149–185 and December L203–239 confirm unchanged verification responsibilities, owner-specific event handling, eligibility and fallback. November L301–308 and December L355–362 establish the Uzbekistan TIN calculation change and unchanged VAT treatment. All three current quotes match their stated locations. The dated route resolves to the proposed chapter, and the local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 57,
+        "text": "-d \"customer_account={{CUSTOMER_ACCOUNT_ID}}\""
+      },
+      {
+        "line": 205,
+        "text": "During payment or setup confirmation, Stripe verifies that the provided tax IDs are formatted correctly, but not that they’re valid."
+      },
+      {
+        "line": 355,
+        "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |"
+      }
+    ],
+    "summary": "Use the Tax ID Element to collect business tax IDs in a Payment Intents integration. An optional `CustomerSession` enables saving and redisplay for a customer-configured Account or a Customer. Without it, read values manually with `getValue`.",
+    "details": "- Use `customer_account` for Accounts v2 or `customer` for Customers v1 on the session and server-created Intent. Both `2026-12-16.preview` session examples enable the Tax ID Element, `tax_id_save` and `tax_id_redisplay`. The Account creation example requests `automatic_indirect_tax`. Pass both client secrets to Elements. Stripe describes saving to the Customer on successful payment with the appropriate session permissions. (L17–116, L120–144, L172–174)\n- Confirmation checks format only. Stripe describes asynchronous government checks for Australian ABNs, EU VAT and GB VAT numbers. Decide how to handle `unverified` under your compliance requirements and manually verify `unavailable` results. Optional real-time checks require Tax Complete or Tax Custom pricing. If the database is unavailable, Stripe checks format immediately and verifies asynchronously. Applicable reverse charge or zero rating depends on the required format regardless of the government result. (L203–239)",
+    "change": "On November 7, 2026, the setup examples used Customer v1 with `customer` and a `2026-10-28.preview` session, although verification already covered both owners (L23–62, L155–158). On December 29, 2026, the guide added Accounts v2 setup with `customer_account`, retained `customer` for Customer v1 and showed `2026-12-16.preview` for both sessions. The verification routes stayed the same (L23–116, L209–212). The calculation table changed Uzbekistan `uz_tin` from No to Yes and retained Yes for `uz_vat`, subject to applicable law (November 7 L301–308, December 29 L355–362).",
+    "locator": "L23–116 for session and Intent examples, L203–239 for verification, L355–362 for Uzbekistan and L364–382 for reverse-charge calculations.",
+    "caption": "December 2026 Payment Intents guide to business tax ID collection, Accounts v2 and Customer v1 session examples on `2026-12-16.preview`, verification and calculation impact.",
+    "definition": "",
+    "answers": [
+      "Use the Tax ID Element to collect only business tax IDs, even where personal IDs look similar. For saving and redisplay, enable both features on a `CustomerSession`, use the same `customer_account` or `customer` reference on the session and server-created PaymentIntent or SetupIntent, and initialize Elements with both client secrets. The December 29, 2026 session examples use `2026-12-16.preview`. Only the Account creation example requests `automatic_indirect_tax`. Without a session, use `getValue` for manual handling (L7–21, L23–116, L120–144). On submission call `confirmPayment` or `confirmSetup`. The guide ties saving to the Customer to successful payment and session permissions. Confirmation checks format only, and you remain responsible for validity (L116, L172–174, L203–205). For Australian ABNs, EU VAT and GB VAT numbers, inspect `data.object.verification.status` in the Customer’s `customer.tax_id.updated` snapshot event. For a customer-configured Account, use the `v1.customer.tax_id.updated` thin event to retrieve the Tax ID referenced by `related_object` and read `verification.status`. Apply your compliance rules to `unverified` and manually verify `unavailable` results. Real-time checks require Tax Complete or Tax Custom pricing (L207–226). Where applicable law calls for reverse charge or a zero rate, Stripe Tax uses the required number format regardless of government verification. If the customer must account for tax under reverse charge, issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting tax (L218, L364–368).",
+      "On November 7, 2026, the guide showed only Customer v1 setup using `customer` and a `2026-10-28.preview` session. It already distinguished Customer snapshot events from customer-configured Account thin events (L23–62, L155–158). On December 29, 2026, it added an Accounts v2 creation example requesting `automatic_indirect_tax` and showed `customer_account` on the session and PaymentIntent. Customer v1 retained `customer`. Both session examples now use `2026-12-16.preview` and retain the save and redisplay settings. The owner-specific verification instructions remained unchanged (L23–116, L209–212). Both captures listed Uzbekistan TIN and VAT for collection. The calculation impact for `uz_tin` changed from No to Yes, while `uz_vat` stayed Yes, subject to applicable law (November 7 L191–192, L301–308, December 29 L245–246, L355–362). These are documented changes, with no rollout date established."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:29:21+00:00",
+    "job": "S4606",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "450d30fa1652ba32207d14ba55b9716fbc3ec8a780ca4ca487280dd1ab3bb978",
+    "deadline": 165,
+    "bytes": 64015,
+    "thread_sha256": "be2ab9417a76d08a1d1033a004edd2b3fca75a8788f5f5e9725de8529ab34a4c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24036,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1143,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:29:53+00:00",
+    "elapsed": 32.57085383310914,
+    "answer": "9700540c8be523fa11490165e7ce772ab33108bcc9776ac51b22e358b4b2a1d6"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:29:21+00:00",
+    "job": "S4606",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "450d30fa1652ba32207d14ba55b9716fbc3ec8a780ca4ca487280dd1ab3bb978",
+    "deadline": 165,
+    "bytes": 64015,
+    "thread_sha256": "be2ab9417a76d08a1d1033a004edd2b3fca75a8788f5f5e9725de8529ab34a4c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24036,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1143,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:29:53+00:00",
+    "elapsed": 32.57085383310914,
+    "answer": "9700540c8be523fa11490165e7ce772ab33108bcc9776ac51b22e358b4b2a1d6"
+  },
+  "source/approved.json": {
+    "job": "S4606",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4606",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Collect customer tax IDs with Payment Intents\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/payment-intent/tax-ids\"\nraw_files:\n  - \"stripe-tax-payment-intent-tax-ids-2026-12-29.md\"\n  - \"stripe-tax-payment-intent-tax-ids-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Collect customer tax IDs with Payment Intents\n\nUse the Tax ID Element to collect business tax IDs in a Payment Intents integration. An optional `CustomerSession` enables saving and redisplay for a customer-configured Account or a Customer. Without it, read values manually with `getValue`.\n\n- Use `customer_account` for Accounts v2 or `customer` for Customers v1 on the session and server-created Intent. Both `2026-12-16.preview` session examples enable the Tax ID Element, `tax_id_save` and `tax_id_redisplay`. The Account creation example requests `automatic_indirect_tax`. Pass both client secrets to Elements. Stripe describes saving to the Customer on successful payment with the appropriate session permissions. (L17–116, L120–144, L172–174)\n- Confirmation checks format only. Stripe describes asynchronous government checks for Australian ABNs, EU VAT and GB VAT numbers. Decide how to handle `unverified` under your compliance requirements and manually verify `unavailable` results. Optional real-time checks require Tax Complete or Tax Custom pricing. If the database is unavailable, Stripe checks format immediately and verifies asynchronously. Applicable reverse charge or zero rating depends on the required format regardless of the government result. (L203–239)\n\nOn November 7, 2026, the setup examples used Customer v1 with `customer` and a `2026-10-28.preview` session, although verification already covered both owners (L23–62, L155–158). On December 29, 2026, the guide added Accounts v2 setup with `customer_account`, retained `customer` for Customer v1 and showed `2026-12-16.preview` for both sessions. The verification routes stayed the same (L23–116, L209–212). The calculation table changed Uzbekistan `uz_tin` from No to Yes and retained Yes for `uz_vat`, subject to applicable law (November 7 L301–308, December 29 L355–362).\n\nEvidence — [[raw/stripe-tax-payment-intent-tax-ids-2026-12-29|Collect customer tax IDs with Payment Intents, December 29]] · L23–116 for session and Intent examples, L203–239 for verification, L355–362 for Uzbekistan and L364–382 for reverse-charge calculations.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how to collect business tax IDs with the Tax ID Element in a Payment Intents integration, save and redisplay them with a CustomerSession, and handle verification separately from Stripe Tax calculations. It also covered SetupIntent confirmation.\n\n## Key takeaways and detail locators\n\n- Merchants had to ensure that customers supplied only business tax IDs, even where personal IDs had similar formats. The Element could also collect the legal business name for invoices. (L7–15)\n- An optional `CustomerSession` gave the client temporary access to customer data without exposing the secret API key. The Customer v1 example used `2026-10-28.preview` and enabled the Tax ID Element, `tax_id_redisplay` and `tax_id_save`. Without a session, the Element supported collection and manual access through `getValue`, with no built-in saving or redisplay. (L17–46)\n- The server created a PaymentIntent or SetupIntent with the customer reference when using a session. Intent creation required no tax-ID-specific parameters. The client initialized Elements with the Intent client secret and, for saving and redisplay, `customerSessionClientSecret`. The optional Address Element let Stripe determine ID type and visibility from the address. (L48–90, L114–116)\n- On submission, `confirmPayment` or `confirmSetup` included the tax ID information. The guide tied saving to the Customer to appropriate session permissions and successful payment. Confirmation checked format only. The merchant remained responsible for the validity of customer information. (L62, L118–143, L149–151)\n- Stripe described automatic asynchronous government checks for Australian ABNs, EU VAT numbers and GB VAT numbers. For a Customer, the `customer.tax_id.updated` snapshot event exposed `data.object.verification.status`. For a customer-configured Account, the `v1.customer.tax_id.updated` thin event required retrieving the Tax ID identified by `related_object` and reading `verification.status`. (L153–158)\n- Status could be `pending`, `verified`, `unverified` or `unavailable`. Merchants had to decide how to handle `unverified` under their compliance requirements and manually verify IDs when automatic validation was `unavailable`. (L160–162)\n- Optional real-time government checks for the same three ID types required a Tax Complete subscription or Tax Custom pricing. The example set `verification.taxId.mode` to `if_supported`. Results appeared inline as the customer typed, surfaced in `change` through `verification.taxId.status` and affected the Element’s `complete` state. A database outage triggered an immediate format check followed by asynchronous verification. (L166–185)\n- Calculation impact varied by ID type. For example, the table marked Canadian GST/HST and QST numbers as affecting calculation, while Canadian BN and the listed provincial PST numbers did not. Where applicable law called for reverse charge or a zero rate, Stripe Tax used the required number format regardless of the government verification result. (L164, L187–308, especially L212–217)\n- The optional Tax Calculations API example supplied the ID type and value in `customer_details[tax_ids]` so Stripe Tax could determine whether reverse charge applied. Invalid format returned `tax_id_invalid`. Where the customer had to account for tax under reverse charge, the merchant had to issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting the tax. (L310–328)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-payment-intent-tax-ids-2026-12-29|December 29, 2026 · Collect customer tax IDs with Payment Intents]]\n\n- [[raw/stripe-tax-payment-intent-tax-ids-2026-11-07|tax/payment-intent/tax-ids · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "-d \"customer_account={{CUSTOMER_ACCOUNT_ID}}\"",
+          "location": "L57"
+        },
+        {
+          "text": "During payment or setup confirmation, Stripe verifies that the provided tax IDs are formatted correctly, but not that they’re valid.",
+          "location": "L205"
+        },
+        {
+          "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |",
+          "location": "L355"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4606-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-payment-intent-tax-ids#December 29, 2026 · Collect customer tax IDs with Payment Intents|Collect customer tax IDs with Payment Intents]] — December 2026 Payment Intents guide to business tax ID collection, Accounts v2 and Customer v1 session examples on `2026-12-16.preview`, verification and calculation impact.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-payment-intent-tax-ids-2026-12-29.md",
+      "raw_sha256": "1d49180fdeb446c021f96163a00d4ed79e25355269afa0b90059da0f394b66ed",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 57,
+          "text": "-d \"customer_account={{CUSTOMER_ACCOUNT_ID}}\""
+        },
+        {
+          "line": 205,
+          "text": "During payment or setup confirmation, Stripe verifies that the provided tax IDs are formatted correctly, but not that they’re valid."
+        },
+        {
+          "line": 355,
+          "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |"
+        }
+      ],
+      "summary": "Use the Tax ID Element to collect business tax IDs in a Payment Intents integration. An optional `CustomerSession` enables saving and redisplay for a customer-configured Account or a Customer. Without it, read values manually with `getValue`.",
+      "details": "- Use `customer_account` for Accounts v2 or `customer` for Customers v1 on the session and server-created Intent. Both `2026-12-16.preview` session examples enable the Tax ID Element, `tax_id_save` and `tax_id_redisplay`. The Account creation example requests `automatic_indirect_tax`. Pass both client secrets to Elements. Stripe describes saving to the Customer on successful payment with the appropriate session permissions. (L17–116, L120–144, L172–174)\n- Confirmation checks format only. Stripe describes asynchronous government checks for Australian ABNs, EU VAT and GB VAT numbers. Decide how to handle `unverified` under your compliance requirements and manually verify `unavailable` results. Optional real-time checks require Tax Complete or Tax Custom pricing. If the database is unavailable, Stripe checks format immediately and verifies asynchronously. Applicable reverse charge or zero rating depends on the required format regardless of the government result. (L203–239)",
+      "change": "On November 7, 2026, the setup examples used Customer v1 with `customer` and a `2026-10-28.preview` session, although verification already covered both owners (L23–62, L155–158). On December 29, 2026, the guide added Accounts v2 setup with `customer_account`, retained `customer` for Customer v1 and showed `2026-12-16.preview` for both sessions. The verification routes stayed the same (L23–116, L209–212). The calculation table changed Uzbekistan `uz_tin` from No to Yes and retained Yes for `uz_vat`, subject to applicable law (November 7 L301–308, December 29 L355–362).",
+      "locator": "L23–116 for session and Intent examples, L203–239 for verification, L355–362 for Uzbekistan and L364–382 for reverse-charge calculations.",
+      "caption": "December 2026 Payment Intents guide to business tax ID collection, Accounts v2 and Customer v1 session examples on `2026-12-16.preview`, verification and calculation impact.",
+      "definition": "",
+      "answers": [
+        "Use the Tax ID Element to collect only business tax IDs, even where personal IDs look similar. For saving and redisplay, enable both features on a `CustomerSession`, use the same `customer_account` or `customer` reference on the session and server-created PaymentIntent or SetupIntent, and initialize Elements with both client secrets. The December 29, 2026 session examples use `2026-12-16.preview`. Only the Account creation example requests `automatic_indirect_tax`. Without a session, use `getValue` for manual handling (L7–21, L23–116, L120–144). On submission call `confirmPayment` or `confirmSetup`. The guide ties saving to the Customer to successful payment and session permissions. Confirmation checks format only, and you remain responsible for validity (L116, L172–174, L203–205). For Australian ABNs, EU VAT and GB VAT numbers, inspect `data.object.verification.status` in the Customer’s `customer.tax_id.updated` snapshot event. For a customer-configured Account, use the `v1.customer.tax_id.updated` thin event to retrieve the Tax ID referenced by `related_object` and read `verification.status`. Apply your compliance rules to `unverified` and manually verify `unavailable` results. Real-time checks require Tax Complete or Tax Custom pricing (L207–226). Where applicable law calls for reverse charge or a zero rate, Stripe Tax uses the required number format regardless of government verification. If the customer must account for tax under reverse charge, issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting tax (L218, L364–368).",
+        "On November 7, 2026, the guide showed only Customer v1 setup using `customer` and a `2026-10-28.preview` session. It already distinguished Customer snapshot events from customer-configured Account thin events (L23–62, L155–158). On December 29, 2026, it added an Accounts v2 creation example requesting `automatic_indirect_tax` and showed `customer_account` on the session and PaymentIntent. Customer v1 retained `customer`. Both session examples now use `2026-12-16.preview` and retain the save and redisplay settings. The owner-specific verification instructions remained unchanged (L23–116, L209–212). Both captures listed Uzbekistan TIN and VAT for collection. The calculation impact for `uz_tin` changed from No to Yes, while `uz_vat` stayed Yes, subject to applicable law (November 7 L191–192, L301–308, December 29 L245–246, L355–362). These are documented changes, with no rollout date established."
+      ]
+    },
+    "review": {
+      "job_id": "S4606",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing PaymentIntent automatic_tax warning already identifies the unsupported instruction. Neither capture establishes that setting. The source, both answers and reciprocal caption are grounded in the supplied evidence. November 7 L23–62 and December 29 L23–116 support the added Accounts v2 examples, retained Customer v1 reference and revised session preview version. November L149–185 and December L203–239 confirm unchanged verification responsibilities, owner-specific event handling, eligibility and fallback. November L301–308 and December L355–362 establish the Uzbekistan TIN calculation change and unchanged VAT treatment. All three current quotes match their stated locations. The dated route resolves to the proposed chapter, and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4606-route"
+      ]
+    },
+    "review_sha256": "d866efa4e30f60a2905938ebb17f5cb0d1566c132713bb53534b9a8d887dc17e",
+    "worker_sha256": "9700540c8be523fa11490165e7ce772ab33108bcc9776ac51b22e358b4b2a1d6",
+    "baseline": "419138c07676399f64b7d3bfce90cb4fa723cf1dd4bc323b534216e449402542"
+  }
+}

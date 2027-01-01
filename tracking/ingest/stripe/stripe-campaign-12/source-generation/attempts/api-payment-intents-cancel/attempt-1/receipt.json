@@ -1,0 +1,50 @@
+{
+  "job_id": "api-payment-intents-cancel",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Cancel a PaymentIntent\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment_intents/cancel\"\nraw_files:\n  - \"stripe-api-payment-intents-cancel-2026-11-07.md\"\ntags: [stripe, api-v1, payment-intents, cancellation, checkout]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_intents/{id}/cancel`. A [[stripe-payment-intents|PaymentIntent]] can be canceled in `requires_payment_method`, `requires_capture`, `requires_confirmation` or `requires_action`, and rarely in `processing`. See [[source-stripe-payment-intents#Lifecycle and cancellation]] for the limited processing-cancellation window (raw lines 5–7 and 22–26).\n\n## Cancellation effects and Checkout\n\nAfter cancellation, the intent makes no additional charges. In `requires_capture`, the reference says the remaining `amount_capturable` is automatically refunded. Direct cancellation of a Checkout Session's PaymentIntent is allowed only in `requires_capture`. Otherwise use [[source-stripe-api-checkout-sessions-expire|Checkout Session expiration]]. This is the narrow PaymentIntent cancellation exception to the broader wording in the [[source-stripe-api-checkout-sessions-object#Intent control and cancellation|Checkout Session object reference]] (raw lines 9–11).\n\nThe Cancel reference says that operations on the canceled intent fail. The separate November Retrieve reference describes a general valid-ID return and a scoped publishable-key response, and its example has `status=requires_payment_method`. The two captures leave read-only retrieval for a canceled intent unresolved (Cancel raw line 9 and [Retrieve capture](../../raw/stripe-api-payment-intents-retrieve-2026-11-07.md#L90-L100), lines 5–11 and 84).\n\n## Request and return\n\nSupply the PaymentIntent ID. Optional `cancellation_reason` accepts `abandoned`, `duplicate`, `fraudulent` or `requested_by_customer`. Success returns the PaymentIntent. Repeating cancellation on an already canceled intent, or attempting it in a non-cancelable state, returns an error (raw lines 90–105).\n\nThe `2026-10-28.endive` example creates an intent before issuing the cancel request. Its non-live response shows `canceled` and zero capturable amount (raw lines 13–88). See [[source-stripe-auth-and-capture]] for the separate authorization hold and expiry paths.\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-cancel-2026-11-07|Cancel a PaymentIntent API, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "in rare cases",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:7"
+    },
+    {
+      "text": "no additional charges are made by the PaymentIntent",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:9"
+    },
+    {
+      "text": "the remaining `amount_capturable` is automatically refunded.",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:9"
+    },
+    {
+      "text": "only when the PaymentIntent has a status of `requires_capture`.",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:11"
+    },
+    {
+      "text": "Returns an error if the PaymentIntent is already canceled or isn’t in a cancelable state.",
+      "location": "raw/stripe-api-payment-intents-cancel-2026-11-07.md:105"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-payment-intents-cancel-cancel-route",
+        "target_path": "wiki/concepts/stripe-payment-intents.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## PaymentIntent Statuses",
+        "proposed_markdown": "- [[source-stripe-api-payment-intents-cancel]] — November 2026 Cancel API reference for eligible states, repeat-cancel errors and the Checkout-linked `requires_capture` exception.",
+        "quote_indexes": [
+          0,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-payment-intents-cancel-2026-11-07.md",
+  "raw_sha256": "dcdde303e33c0509010fdda99720cf34ef796c5d62cc0ab839c62f51f33b08b1",
+  "status": "candidate_ready"
+}

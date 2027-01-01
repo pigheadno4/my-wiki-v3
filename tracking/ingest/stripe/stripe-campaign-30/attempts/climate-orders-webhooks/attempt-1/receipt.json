@@ -1,0 +1,72 @@
+{
+  "job_id": "climate-orders-webhooks",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/climate/orders/webhooks",
+  "raw_path": "raw/stripe-climate-orders-webhooks-2026-11-07.md",
+  "raw_sha256": "80202fcf95b78e8b70b73e16ae8af53ef727bdc7e753cb72aa0d2f28b8bcb29c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 48
+    }
+  ],
+  "quotes": [
+    {
+      "text": "when Frontier adds a new product",
+      "location": "raw/stripe-climate-orders-webhooks-2026-11-07.md:15"
+    },
+    {
+      "text": "Prices never change for confirmed orders.",
+      "location": "raw/stripe-climate-orders-webhooks-2026-11-07.md:19"
+    },
+    {
+      "text": "This is sent within 30 days of your order for *spot purchases*",
+      "location": "raw/stripe-climate-orders-webhooks-2026-11-07.md:27"
+    },
+    {
+      "text": "The event includes the order’s updated `expected_delivery_year`.",
+      "location": "raw/stripe-climate-orders-webhooks-2026-11-07.md:31"
+    },
+    {
+      "text": "Frontier makes cancellation decisions at least 60 days before the order is due.",
+      "location": "raw/stripe-climate-orders-webhooks-2026-11-07.md:43"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5-9",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Climate Orders and products, lines 884-891",
+      "finding": "Routes to order overview, cancel and product."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-climate-order.md",
+      "scope": "Order events, lines 16-26 and Related raw API references, line 40",
+      "finding": "Already maps order event names and links raw guide, but lacks the price/availability and verified-delivery behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-climate-order-cancel.md",
+      "scope": "Refund and notice conditions, lines 16-23",
+      "finding": "Already covers delay/substitution cancellation, refund and notice with conflicting other authorities scoped separately."
+    }
+  ],
+  "findings": [
+    "Product-created and pricing-updated provide catalog signals. Pricing changes have two weeks' advance email, availability changes use the event alone, and confirmed prices do not change.",
+    "Delivered signals supplier delivery received/verified and units retired for the buyer or beneficiary. The 30-day statement applies to spot purchases.",
+    "Delay, individual supplier substitution and Frontier cancellation each have separate notice/window rules, with 30-day full-refund choice for delay and substitution."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing order and Cancel summaries lack several high-retrieval event semantics, including the product notice channel split and what delivered confirms. An additive update suffices.",
+  "proposed_routing": "Add dated Climate Orders product and delivery webhook coverage under wiki/sources/source-stripe-api-climate-order.md#Order events. Keep the cancellation precedence and refund qualifications in wiki/sources/source-stripe-api-climate-order-cancel.md#Refund and notice conditions.",
+  "uncertainties": [
+    "No payload fixture, sequencing, actual delivery or general spot rule for delay/substitution is established by this guide. It supplies no resolution of other sources' distinct cancel notice timing or amount rules."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/climate/orders/webhooks says to set up a webhook endpoint for product and order events. Product creation signals new Frontier inventory. For a price change Stripe says it emails two weeks in advance and sends climate.product.pricing_updated at the change; availability updates use that same event without email, and confirmed order prices do not change (raw lines 9-19). climate.order.delivered confirms that Frontier received and verified supplier delivery and retired units for the buyer or designated beneficiary. The event's within-30-days statement is for spot purchases (raw lines 21-27). A delay reports updated expected_delivery_year and is emailed with the event at least 60 days before delivery-year end. Individual supplier failure can lead to a similar substitute with the same notice boundary. Delay and substitution each allow cancellation within 30 days for a full refund. Without action on delay, Frontier attempts delivery by the updated year (raw lines 29-37). If Frontier cannot fulfill the order within two years of the original expected date, the guide describes full refund, cancellation decision at least 60 days before due and email plus canceled event (raw lines 39-43). It supplies no delivered payload fixture or actual fulfillment result.",
+    "Q2": "https://docs.stripe.com/climate/orders/webhooks merits source_required as a localized addition under wiki/sources/source-stripe-api-climate-order.md#Order events. The section currently names the order event types and routes to the raw guide. The capture adds the two-channel price versus availability notification rule and the verified-retirement meaning and spot duration for delivered (raw lines 11-27). Existing Cancel coverage already preserves the separate delay, substitution, Frontier cancellation and refund rules. Cross-link its section without claiming precedence (raw lines 29-43). General webhook setup and best-practice links are navigation (raw lines 45-48). Preserve product versus order triggers and the limited spot and supplier cases."
+  }
+}

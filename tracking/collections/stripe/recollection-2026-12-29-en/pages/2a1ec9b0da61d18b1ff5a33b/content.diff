@@ -1,0 +1,38 @@
+--- raw/stripe-billing-testing-bestpractices-2026-11-07.md
++++ raw/stripe-billing-testing-bestpractices-2026-12-29.md
+@@ -10,12 +10,12 @@
+ 
+ Use [test clocks](https://docs.stripe.com/billing/testing.md#test-clocks) to test subscription behavior that depends on time, including renewals, trials, prorations, and payment retries. A test clock lets you move one set of associated objects through multiple lifecycle states instead of creating a separate subscription for every state you need to test.
+ 
+-Follow the [test clock API workflow](https://docs.stripe.com/billing/testing/test-clocks/api-advanced-usage.md) to create a simulation, add a customer and subscription, advance time, and monitor the resulting changes. The amount of time you can advance depends on the shortest billing interval in the simulation. See [advance the simulated time](https://docs.stripe.com/billing/testing/test-clocks/api-advanced-usage.md#advance-clock) for details.
++Follow the [test clock API workflow](https://docs.stripe.com/billing/testing/test-clocks/api-advanced-usage.md) to create a simulation, add a customer and subscription, advance time, and monitor the resulting changes. The amount of time you can advance depends on the shortest billing interval in the simulation. See [advance the simulated time](https://docs.stripe.com/billing/testing/test-clocks/api-advanced-usage.md#advance-clock) for details. Limit the number of concurrent test clock advances. If a request returns a `429` status code, wait for the in-progress advances to finish before retrying.
+ 
+ Delete the simulation during teardown. Deleting it also deletes its associated test customers and cancels their subscriptions, preventing those resources from continuing to generate activity after the test.
+ 
+ ```curl
+-curl -X DELETE https://api.stripe.com/v1/test_helpers/test_clocks/{{CLOCK_ID}} \
++curl -X DELETE https://api.stripe.com/v1/test_helpers/test_clocks/{{TEST_CLOCK_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -64,7 +64,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]={{RECURRING_PRICE_ID}}" \
+   -d "metadata[created_by]=billing_ci_suite" \
+   -d "metadata[ci_run]={{CI_RUN_ID}}"
+@@ -100,8 +100,10 @@
+ 
+ Start your local server, then run the listener in one terminal. Replace `localhost:4242/webhook` with your local webhook URL:
+ 
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
+ ```bash
+-stripe listen --forward-to localhost:4242/webhook
++stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ ```
+ 
+ Configure your handler to verify signatures with the signing secret printed by the listener. Keep the listener running, then trigger the fixture from another terminal:

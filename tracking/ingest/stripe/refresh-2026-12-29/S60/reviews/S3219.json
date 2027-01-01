@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3219",
+    "stage": "source",
+    "raw_sha256": "fe9b2b4e53d8542cb88998ab23db1b2d882e98518a9e2ac57b1c073a4ece027d",
+    "result_sha256": "977c5d8786cde6ee5d1b1f56224bf591539ebf4310125852d17f7d06c1372d61",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3219",
+    "receipt": "f934574a618b1b9bf728caf39654d6ead1f16ad56bbebb4c068556f4ce43e7a5",
+    "cues": "612237849ab79f093fe73c33ae2e585ef6894dc84d8ead80d87b178912563d02",
+    "findings": [],
+    "seconds": 0.0005934578366577625
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "2d543f268ff6f9d480ee12031f9d96eaae730c7054727ade746f68c255f56f91",
+    "initial": {
+      "attempt": 1,
+      "job": "S3219",
+      "receipt": "f934574a618b1b9bf728caf39654d6ead1f16ad56bbebb4c068556f4ce43e7a5",
+      "cues": "612237849ab79f093fe73c33ae2e585ef6894dc84d8ead80d87b178912563d02",
+      "findings": [],
+      "seconds": 0.00044933310709893703
+    },
+    "clock": 1821244.878030041
+  },
+  "source/1/input.json": {
+    "job_id": "S3219",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-connect-cardholders-controls.md",
+    "canonical_url": "https://docs.stripe.com/issuing/connect/cardholders-controls",
+    "raw_path": "raw/stripe-issuing-connect-cardholders-controls-2026-12-29.md",
+    "raw_sha256": "fe9b2b4e53d8542cb88998ab23db1b2d882e98518a9e2ac57b1c073a4ece027d",
+    "concept": "stripe-issuing",
+    "source_baseline": "18abc0b8f7552cd8a2b2b96d03d7d45efb8340f265cd8a2fb6f753fd2bc6ff5c",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3219",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing Connect Cardholder review and validation controls\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/connect/cardholders-controls\"\nraw_files:\n  - \"stripe-issuing-connect-cardholders-controls-2026-12-29.md\"\n  - \"stripe-issuing-connect-cardholders-controls-2026-11-07.md\"\ntags: [stripe, issuing, connect, cardholders, verification]\n---\n\n## December 29, 2026 · Cardholder controls\n\nStripe screening can block authorizations on attached cards even when the platform has enabled the Cardholder with the default `active` status. Issuing and Connect integrations must handle errors when submitting first names, last names, dates of birth or billing addresses.\n\n- For a name or date-of-birth update blocked pending Stripe’s decision, wait for `issuing_cardholder.updated` before retrying. If the error requests information, check `requirements.past_due`, collect the details from the cardholder and include them in an Update Cardholder request.\n- Street addresses and expanded name restrictions apply to Cardholders created or updated after October 31, 2024. Use the individual’s name and check possible sole proprietor or special-use exceptions with Stripe. A PO box is acceptable for shipping only. Stripe can report a billing address as invalid through `issuing_cardholder.updated` after initial validation.\n\nOn November 7, 2026, the guide named `cardholder.updated` and linked to the Cardholder’s `requirements.past_due` field for review decisions and later address invalidation (lines 24, 60). On December 29, 2026, both passages name `issuing_cardholder.updated` and link to Event Types (lines 24, 60). This resolves the guide’s event-name discrepancy. The retry conditions and additional-information instructions stayed the same (both captures, lines 21–33).\n\nEvidence — [[raw/stripe-issuing-connect-cardholders-controls-2026-12-29|Cardholder controls, December 29]] · Lines 9–15 cover screening and applicability, 17–33 review errors, 35–60 name and address corrections, 62–66 sandbox testing, 68–74 authorization status and 76–78 Dashboard creation.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 2026 [[stripe|Stripe]] guide describes Issuing and Connect screening of names, dates of birth and billing addresses. Street addresses and expanded disallowed-name rules apply to newly created or updated Cardholders after October 31, 2024. Stripe applies its updated flow when creating Cardholders in the Dashboard. See [[stripe-issuing#Cardholders and cards|Issuing Cardholders]] and [[source-stripe-api-issuing-cardholders-create#Overview|Cardholder Create]] (raw lines 9–15 and 76–78).\n\n## Review and additional information\n\n- A name or DOB update error can indicate an active Stripe review without any immediate action required. Stripe decides and updates `disabled_reason`. Wait for the review decision's update event before retrying (raw lines 17–24).\n- If the error instead calls for additional details, inspect `requirements.past_due`, collect the requested details and send them through [[source-stripe-api-issuing-cardholders-update#Authorization and contact changes|Cardholder Update]]. Replaying the unchanged request leaves the documented requirement unmet (raw lines 26–33).\n\n> [!warning] Contradiction\n> The guide prints `cardholder.updated` for both the review decision and a late invalid-address finding, and links that label to the Cardholder `requirements.past_due` definition. The separately checked public v1 [[source-stripe-api-events-types|Event Types snapshot]] names the type `issuing_cardholder.updated` for the `issuing.cardholder` object (controls guide raw lines 24 and 60; Event Types raw lines 650–653).\n\n## Name, address and authorization controls\n\nVerify an invalid name with the customer and contact Stripe when a correct name is rejected. The guide uses the individual's name in place of a business name in the normal case. It describes possible sole proprietor and special-use exceptions subject to checking with Stripe (raw lines 35–49).\n\nBilling requires a valid, verifiable physical street address. The guide allows a PO box for card shipping. An address that passes initial validation may later be invalidated and reported by the update event. In sandbox billing `line1`, the guide uses `123 Fake Street` to produce undeliverable and says all other values produce deliverable (raw lines 51–66).\n\nA Cardholder's default `active` expresses platform enablement, while Stripe screening can still block attached-card authorizations. A Cardholder set to `inactive` declines attached-card authorizations with `cardholder_inactive`. See [[source-stripe-api-issuing-cardholders-object#Status, verification and decline reasons|Cardholder Object status]] (raw lines 68–74).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-connect-cardholders-controls-2026-12-29|December 29, 2026 · Cardholder controls]]\n\n- [[raw/stripe-issuing-connect-cardholders-controls-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Listen for the [issuing_cardholder.updated](https://docs.stripe.com/api/events/types.md#event_types-issuing_cardholder.updated) webhook event, which informs you of the review decision and any necessary next steps.",
+        "location": "L24"
+      },
+      {
+        "text": "Don’t resubmit the original request without including the requested information.",
+        "location": "L33"
+      },
+      {
+        "text": "If that happens, you receive an [issuing_cardholder.updated](https://docs.stripe.com/api/events/types.md#event_types-issuing_cardholder.updated) webhook event, which informs you of the invalidity of the address.",
+        "location": "L60"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3219-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-connect-cardholders-controls#December 29, 2026 · Cardholder controls|Cardholder controls]] — December 2026 Stripe Issuing and Connect guide to when to wait for `issuing_cardholder.updated` or submit requested Cardholder details.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-connect-cardholders-controls-2026-12-29.md",
+    "raw_sha256": "fe9b2b4e53d8542cb88998ab23db1b2d882e98518a9e2ac57b1c073a4ece027d",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3219",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Lines 24 and 60 on both dates establish the corrected webhook name and destination link without establishing a runtime change. Lines 9–33 preserve the screening obligations, effective date and distinct retry conditions. Lines 35–74 support the name exceptions, billing restrictions, sandbox test and authorization qualifications. All three current quotes match their stated locations. The historical discrepancy is explicitly resolved in the new chapter. No material issues emerged from the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3219-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:21:49+00:00",
+    "job": "S3219",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "635d7ae0085a90fa749ab1af75513edcc832b7b9efb307e0fcd7d39f0719d03d",
+    "deadline": 165,
+    "bytes": 56049,
+    "thread_sha256": "a3366581d1db4dbe7db0f97eb7c6b20e8aa948d7ee237aae5e5e1963dd666aff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21177,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 185,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:04+00:00",
+    "elapsed": 14.668022916885093,
+    "answer": "632712eca7c846fc54d56d18caec025e1c21a6104179f9c723ae607b02287707"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:21:49+00:00",
+    "job": "S3219",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "635d7ae0085a90fa749ab1af75513edcc832b7b9efb307e0fcd7d39f0719d03d",
+    "deadline": 165,
+    "bytes": 56049,
+    "thread_sha256": "a3366581d1db4dbe7db0f97eb7c6b20e8aa948d7ee237aae5e5e1963dd666aff",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21177,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 185,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:04+00:00",
+    "elapsed": 14.668022916885093,
+    "answer": "632712eca7c846fc54d56d18caec025e1c21a6104179f9c723ae607b02287707"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3219",
+    "attempt": 1,
+    "at": "2026-12-30T11:22:04+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "248b76b227ed4883b351337e05c443564b7e274203ef236ace8932f16aa370d0",
+    "review": "632712eca7c846fc54d56d18caec025e1c21a6104179f9c723ae607b02287707",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Lines 24 and 60 on both dates establish the corrected webhook name and destination link without establishing a runtime change. Lines 9–33 preserve the screening obligations, effective date and distinct retry conditions. Lines 35–74 support the name exceptions, billing restrictions, sandbox test and authorization qualifications. All three current quotes match their stated locations. The historical discrepancy is explicitly resolved in the new chapter. No material issues emerged from the independent review or local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 24,
+        "text": "Listen for the [issuing_cardholder.updated](https://docs.stripe.com/api/events/types.md#event_types-issuing_cardholder.updated) webhook event, which informs you of the review decision and any necessary next steps."
+      },
+      {
+        "line": 33,
+        "text": "Don’t resubmit the original request without including the requested information."
+      },
+      {
+        "line": 60,
+        "text": "If that happens, you receive an [issuing_cardholder.updated](https://docs.stripe.com/api/events/types.md#event_types-issuing_cardholder.updated) webhook event, which informs you of the invalidity of the address."
+      }
+    ],
+    "summary": "Stripe screening can block authorizations on attached cards even when the platform has enabled the Cardholder with the default `active` status. Issuing and Connect integrations must handle errors when submitting first names, last names, dates of birth or billing addresses.",
+    "details": "- For a name or date-of-birth update blocked pending Stripe’s decision, wait for `issuing_cardholder.updated` before retrying. If the error requests information, check `requirements.past_due`, collect the details from the cardholder and include them in an Update Cardholder request.\n- Street addresses and expanded name restrictions apply to Cardholders created or updated after October 31, 2024. Use the individual’s name and check possible sole proprietor or special-use exceptions with Stripe. A PO box is acceptable for shipping only. Stripe can report a billing address as invalid through `issuing_cardholder.updated` after initial validation.",
+    "change": "On November 7, 2026, the guide named `cardholder.updated` and linked to the Cardholder’s `requirements.past_due` field for review decisions and later address invalidation (lines 24, 60). On December 29, 2026, both passages name `issuing_cardholder.updated` and link to Event Types (lines 24, 60). This resolves the guide’s event-name discrepancy. The retry conditions and additional-information instructions stayed the same (both captures, lines 21–33).",
+    "locator": "Lines 9–15 cover screening and applicability, 17–33 review errors, 35–60 name and address corrections, 62–66 sandbox testing, 68–74 authorization status and 76–78 Dashboard creation.",
+    "caption": "December 2026 Stripe Issuing and Connect guide to when to wait for `issuing_cardholder.updated` or submit requested Cardholder details.",
+    "definition": "",
+    "answers": [
+      "Stripe screens Cardholders. Your Issuing and Connect integration must handle errors for first name, last name, date of birth and billing address. Street address and expanded name rules apply to Cardholders created or updated after October 31, 2024 (December 29, 2026, lines 9–15). If a name or date-of-birth error says Stripe will decide and update `disabled_reason`, take no immediate action and wait for `issuing_cardholder.updated` with the decision and next steps before retrying. If the error instead requests information, check `requirements.past_due`, collect the details from the cardholder and submit them through Update Cardholder before the Cardholder can approve authorizations (lines 17–33). Verify rejected names with the customer and contact Stripe if correct. Use the individual’s name unless an exception applies, checking with Stripe for sole proprietors or special use cases. Verify a physical billing address with the cardholder. A PO box is allowed for shipping only, and `issuing_cardholder.updated` can report later address invalidation (lines 35–60). Default `active` means the platform enabled the Cardholder, but screening can still block authorizations. Setting `inactive` declines all attached-card authorizations with `cardholder_inactive` (lines 68–74).",
+      "For Issuing and Connect, the November 7, 2026 guide directed readers to `cardholder.updated` linked to `requirements.past_due` for both Stripe’s review decision and a billing address found invalid after initial validation (lines 24, 60). The December 29, 2026 guide directs readers to `issuing_cardholder.updated` linked to Event Types in both cases (lines 24, 60). This corrects the documented webhook reference without establishing a runtime change. Both captures require handling screening errors and retain the October 31, 2024 cutoff for expanded name and street address rules (lines 9–15). Both tell you to wait for the decision event before retrying a name or date-of-birth update pending Stripe’s decision, but to collect and submit the Cardholder’s `requirements.past_due` details through Update Cardholder when requested (lines 21–33). The sandbox test also stayed the same. `123 Fake Street` in `billing[address][line1]` triggers undeliverable and other values yield deliverable in sandboxes (both captures, lines 62–66)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:21:12+00:00",
+    "job": "S3219",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9fcb149f124326e1c5246e7805615919e1cefd3efa72e313a6ef38f8d543c546",
+    "deadline": 165,
+    "bytes": 47561,
+    "thread_sha256": "679789b55f714a385938951ed80da07dcee68acf5279d2145e695b99d1b42598",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19136,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1017,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:43+00:00",
+    "elapsed": 31.02935858303681,
+    "answer": "2d543f268ff6f9d480ee12031f9d96eaae730c7054727ade746f68c255f56f91"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:21:12+00:00",
+    "job": "S3219",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9fcb149f124326e1c5246e7805615919e1cefd3efa72e313a6ef38f8d543c546",
+    "deadline": 165,
+    "bytes": 47561,
+    "thread_sha256": "679789b55f714a385938951ed80da07dcee68acf5279d2145e695b99d1b42598",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19136,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1017,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:43+00:00",
+    "elapsed": 31.02935858303681,
+    "answer": "2d543f268ff6f9d480ee12031f9d96eaae730c7054727ade746f68c255f56f91"
+  },
+  "source/approved.json": {
+    "job": "S3219",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3219",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing Connect Cardholder review and validation controls\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/connect/cardholders-controls\"\nraw_files:\n  - \"stripe-issuing-connect-cardholders-controls-2026-12-29.md\"\n  - \"stripe-issuing-connect-cardholders-controls-2026-11-07.md\"\ntags: [stripe, issuing, connect, cardholders, verification]\n---\n\n## December 29, 2026 · Cardholder controls\n\nStripe screening can block authorizations on attached cards even when the platform has enabled the Cardholder with the default `active` status. Issuing and Connect integrations must handle errors when submitting first names, last names, dates of birth or billing addresses.\n\n- For a name or date-of-birth update blocked pending Stripe’s decision, wait for `issuing_cardholder.updated` before retrying. If the error requests information, check `requirements.past_due`, collect the details from the cardholder and include them in an Update Cardholder request.\n- Street addresses and expanded name restrictions apply to Cardholders created or updated after October 31, 2024. Use the individual’s name and check possible sole proprietor or special-use exceptions with Stripe. A PO box is acceptable for shipping only. Stripe can report a billing address as invalid through `issuing_cardholder.updated` after initial validation.\n\nOn November 7, 2026, the guide named `cardholder.updated` and linked to the Cardholder’s `requirements.past_due` field for review decisions and later address invalidation (lines 24, 60). On December 29, 2026, both passages name `issuing_cardholder.updated` and link to Event Types (lines 24, 60). This resolves the guide’s event-name discrepancy. The retry conditions and additional-information instructions stayed the same (both captures, lines 21–33).\n\nEvidence — [[raw/stripe-issuing-connect-cardholders-controls-2026-12-29|Cardholder controls, December 29]] · Lines 9–15 cover screening and applicability, 17–33 review errors, 35–60 name and address corrections, 62–66 sandbox testing, 68–74 authorization status and 76–78 Dashboard creation.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 2026 [[stripe|Stripe]] guide describes Issuing and Connect screening of names, dates of birth and billing addresses. Street addresses and expanded disallowed-name rules apply to newly created or updated Cardholders after October 31, 2024. Stripe applies its updated flow when creating Cardholders in the Dashboard. See [[stripe-issuing#Cardholders and cards|Issuing Cardholders]] and [[source-stripe-api-issuing-cardholders-create#Overview|Cardholder Create]] (raw lines 9–15 and 76–78).\n\n## Review and additional information\n\n- A name or DOB update error can indicate an active Stripe review without any immediate action required. Stripe decides and updates `disabled_reason`. Wait for the review decision's update event before retrying (raw lines 17–24).\n- If the error instead calls for additional details, inspect `requirements.past_due`, collect the requested details and send them through [[source-stripe-api-issuing-cardholders-update#Authorization and contact changes|Cardholder Update]]. Replaying the unchanged request leaves the documented requirement unmet (raw lines 26–33).\n\n> [!warning] Contradiction\n> The guide prints `cardholder.updated` for both the review decision and a late invalid-address finding, and links that label to the Cardholder `requirements.past_due` definition. The separately checked public v1 [[source-stripe-api-events-types|Event Types snapshot]] names the type `issuing_cardholder.updated` for the `issuing.cardholder` object (controls guide raw lines 24 and 60; Event Types raw lines 650–653).\n\n## Name, address and authorization controls\n\nVerify an invalid name with the customer and contact Stripe when a correct name is rejected. The guide uses the individual's name in place of a business name in the normal case. It describes possible sole proprietor and special-use exceptions subject to checking with Stripe (raw lines 35–49).\n\nBilling requires a valid, verifiable physical street address. The guide allows a PO box for card shipping. An address that passes initial validation may later be invalidated and reported by the update event. In sandbox billing `line1`, the guide uses `123 Fake Street` to produce undeliverable and says all other values produce deliverable (raw lines 51–66).\n\nA Cardholder's default `active` expresses platform enablement, while Stripe screening can still block attached-card authorizations. A Cardholder set to `inactive` declines attached-card authorizations with `cardholder_inactive`. See [[source-stripe-api-issuing-cardholders-object#Status, verification and decline reasons|Cardholder Object status]] (raw lines 68–74).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-connect-cardholders-controls-2026-12-29|December 29, 2026 · Cardholder controls]]\n\n- [[raw/stripe-issuing-connect-cardholders-controls-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Listen for the [issuing_cardholder.updated](https://docs.stripe.com/api/events/types.md#event_types-issuing_cardholder.updated) webhook event, which informs you of the review decision and any necessary next steps.",
+          "location": "L24"
+        },
+        {
+          "text": "Don’t resubmit the original request without including the requested information.",
+          "location": "L33"
+        },
+        {
+          "text": "If that happens, you receive an [issuing_cardholder.updated](https://docs.stripe.com/api/events/types.md#event_types-issuing_cardholder.updated) webhook event, which informs you of the invalidity of the address.",
+          "location": "L60"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3219-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-connect-cardholders-controls#December 29, 2026 · Cardholder controls|Cardholder controls]] — December 2026 Stripe Issuing and Connect guide to when to wait for `issuing_cardholder.updated` or submit requested Cardholder details.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-connect-cardholders-controls-2026-12-29.md",
+      "raw_sha256": "fe9b2b4e53d8542cb88998ab23db1b2d882e98518a9e2ac57b1c073a4ece027d",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 24,
+          "text": "Listen for the [issuing_cardholder.updated](https://docs.stripe.com/api/events/types.md#event_types-issuing_cardholder.updated) webhook event, which informs you of the review decision and any necessary next steps."
+        },
+        {
+          "line": 33,
+          "text": "Don’t resubmit the original request without including the requested information."
+        },
+        {
+          "line": 60,
+          "text": "If that happens, you receive an [issuing_cardholder.updated](https://docs.stripe.com/api/events/types.md#event_types-issuing_cardholder.updated) webhook event, which informs you of the invalidity of the address."
+        }
+      ],
+      "summary": "Stripe screening can block authorizations on attached cards even when the platform has enabled the Cardholder with the default `active` status. Issuing and Connect integrations must handle errors when submitting first names, last names, dates of birth or billing addresses.",
+      "details": "- For a name or date-of-birth update blocked pending Stripe’s decision, wait for `issuing_cardholder.updated` before retrying. If the error requests information, check `requirements.past_due`, collect the details from the cardholder and include them in an Update Cardholder request.\n- Street addresses and expanded name restrictions apply to Cardholders created or updated after October 31, 2024. Use the individual’s name and check possible sole proprietor or special-use exceptions with Stripe. A PO box is acceptable for shipping only. Stripe can report a billing address as invalid through `issuing_cardholder.updated` after initial validation.",
+      "change": "On November 7, 2026, the guide named `cardholder.updated` and linked to the Cardholder’s `requirements.past_due` field for review decisions and later address invalidation (lines 24, 60). On December 29, 2026, both passages name `issuing_cardholder.updated` and link to Event Types (lines 24, 60). This resolves the guide’s event-name discrepancy. The retry conditions and additional-information instructions stayed the same (both captures, lines 21–33).",
+      "locator": "Lines 9–15 cover screening and applicability, 17–33 review errors, 35–60 name and address corrections, 62–66 sandbox testing, 68–74 authorization status and 76–78 Dashboard creation.",
+      "caption": "December 2026 Stripe Issuing and Connect guide to when to wait for `issuing_cardholder.updated` or submit requested Cardholder details.",
+      "definition": "",
+      "answers": [
+        "Stripe screens Cardholders. Your Issuing and Connect integration must handle errors for first name, last name, date of birth and billing address. Street address and expanded name rules apply to Cardholders created or updated after October 31, 2024 (December 29, 2026, lines 9–15). If a name or date-of-birth error says Stripe will decide and update `disabled_reason`, take no immediate action and wait for `issuing_cardholder.updated` with the decision and next steps before retrying. If the error instead requests information, check `requirements.past_due`, collect the details from the cardholder and submit them through Update Cardholder before the Cardholder can approve authorizations (lines 17–33). Verify rejected names with the customer and contact Stripe if correct. Use the individual’s name unless an exception applies, checking with Stripe for sole proprietors or special use cases. Verify a physical billing address with the cardholder. A PO box is allowed for shipping only, and `issuing_cardholder.updated` can report later address invalidation (lines 35–60). Default `active` means the platform enabled the Cardholder, but screening can still block authorizations. Setting `inactive` declines all attached-card authorizations with `cardholder_inactive` (lines 68–74).",
+        "For Issuing and Connect, the November 7, 2026 guide directed readers to `cardholder.updated` linked to `requirements.past_due` for both Stripe’s review decision and a billing address found invalid after initial validation (lines 24, 60). The December 29, 2026 guide directs readers to `issuing_cardholder.updated` linked to Event Types in both cases (lines 24, 60). This corrects the documented webhook reference without establishing a runtime change. Both captures require handling screening errors and retain the October 31, 2024 cutoff for expanded name and street address rules (lines 9–15). Both tell you to wait for the decision event before retrying a name or date-of-birth update pending Stripe’s decision, but to collect and submit the Cardholder’s `requirements.past_due` details through Update Cardholder when requested (lines 21–33). The sandbox test also stayed the same. `123 Fake Street` in `billing[address][line1]` triggers undeliverable and other values yield deliverable in sandboxes (both captures, lines 62–66)."
+      ]
+    },
+    "review": {
+      "job_id": "S3219",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. Lines 24 and 60 on both dates establish the corrected webhook name and destination link without establishing a runtime change. Lines 9–33 preserve the screening obligations, effective date and distinct retry conditions. Lines 35–74 support the name exceptions, billing restrictions, sandbox test and authorization qualifications. All three current quotes match their stated locations. The historical discrepancy is explicitly resolved in the new chapter. No material issues emerged from the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3219-route"
+      ]
+    },
+    "review_sha256": "632712eca7c846fc54d56d18caec025e1c21a6104179f9c723ae607b02287707",
+    "worker_sha256": "2d543f268ff6f9d480ee12031f9d96eaae730c7054727ade746f68c255f56f91",
+    "baseline": "18abc0b8f7552cd8a2b2b96d03d7d45efb8340f265cd8a2fb6f753fd2bc6ff5c"
+  }
+}

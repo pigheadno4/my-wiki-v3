@@ -1,0 +1,91 @@
+{
+  "job_id": "billing-contracts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/contracts",
+  "raw_path": "raw/stripe-billing-contracts-2026-11-07.md",
+  "raw_sha256": "2104dc41a6cddd26c56d1d80de9bea8c780b398b5957563dd618e5753c45ddef",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 125
+    },
+    {
+      "start": 126,
+      "end": 300
+    },
+    {
+      "start": 301,
+      "end": 448
+    },
+    {
+      "start": 449,
+      "end": 562
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This feature is in private preview.",
+      "location": "raw/stripe-billing-contracts-2026-11-07.md:11"
+    },
+    {
+      "text": "Creating and editing contracts in the Dashboard is in preview and only available in sandboxes.",
+      "location": "raw/stripe-billing-contracts-2026-11-07.md:27"
+    },
+    {
+      "text": "You also can’t remove a term after it starts. Instead, update its end date to end it.",
+      "location": "raw/stripe-billing-contracts-2026-11-07.md:194"
+    },
+    {
+      "text": "Stripe keeps new cycle invoices in draft while the contract is `unpaid`, for both collection methods.",
+      "location": "raw/stripe-billing-contracts-2026-11-07.md:258"
+    },
+    {
+      "text": "Updates replace the remaining unbilled installments. Billed installments are immutable.",
+      "location": "raw/stripe-billing-contracts-2026-11-07.md:499"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe root/provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 611-629, 682-689",
+      "finding": "Billing and schedule routes lack a dedicated Contracts guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "lines 8-27",
+      "finding": "Separate subscription states."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-schedules.md",
+      "scope": "lines 21-37",
+      "finding": "Schedules apply sequential phases."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-collection-method.md",
+      "scope": "lines 13-51",
+      "finding": "Existing collection-method guidance concerns invoices and subscriptions."
+    }
+  ],
+  "findings": [
+    "Private-preview Contracts model negotiated fixed-period terms using catalog prices and scheduled overrides.",
+    "Dashboard Create/Edit is sandbox-only and live viewing is described. API samples pin 2026-10-28.preview.",
+    "Lifecycle and collection status are independent. Unpaid drafts new cycle invoices but does not stop existing collections, suspend service automatically or cancel the contract.",
+    "Started terms and billed installments have separate mutation limits."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Contracts add a distinct preview object and term, status and billing rules beyond subscriptions or schedules.",
+  "proposed_routing": "Add Stripe Billing Contracts under Billing with collection status and mutation locators.",
+  "uncertainties": [
+    "An access request is not entitlement or proof of live API access.",
+    "The guide uses Dashboard Discount/Markup wording while its limitations rule out coupons and discounts and route to overrides."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/contracts describes private-preview negotiated contracts with recurring and pricing override terms on shared catalog prices, quantity changes, billing settings and one-time fees. Dashboard Create/Edit are sandbox-only with live viewing; the API samples use 2026-10-28.preview. Draft bills nothing; activating changes status to active and creates the first invoice when applicable. Ended reaches its end date and cancel ends early with optional credit proration (raw lines 7-67, raw lines 85-88, raw lines 159-178 and raw lines 501-529). Updates select terms by ID or lookup key. After a term starts its start date and removal are unavailable; end it via ends_at. One-time charges can be immediate or dated. Updates replace remaining unbilled installments, billed installments are immutable and term removal is only before first bill date (raw lines 181-245, raw lines 340-349 and raw lines 385-499). With send_invoice, outstanding invoices trigger past_due after due date and unpaid 30 days later. Both collection methods draft new cycle invoices while unpaid, independently of the lifecycle and existing collections (raw lines 247-258). It rules out trial status, coupons, automatic collection on mandate-requiring cards, time_until_due when automatically charging, and metered prices (raw lines 554-562). The form and samples leave actual entitlement and billing unverified.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/contracts. Stripe's current schedules and subscriptions references explain separate objects and workflows. Contracts add a private-preview object, four lifecycle statuses, negotiated terms and independent collection-state rules (raw lines 9-63 and raw lines 247-258). Add a Billing Contracts source with mutation, cancellation and collection status locators. API, test-clock and automatic collection links lead to separate documentation. Preserve sandbox-only Dashboard Create/Edit, live viewing, sample API version and started-term and billed-installment restrictions (raw lines 25-29, raw lines 85-88, raw lines 194-245 and raw line 499). Preserve Dashboard Discount/Markup wording alongside the limitations' pricing override versus ordinary coupon/discount distinction (raw lines 76-79 and raw lines 554-562)."
+  }
+}

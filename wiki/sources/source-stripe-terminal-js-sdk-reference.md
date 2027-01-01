@@ -2,14 +2,30 @@
 title: "Stripe Terminal: JavaScript SDK API Reference"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/references/api/js-sdk"
 raw_files:
+  - "stripe-terminal-references-api-js-sdk-2026-12-29.md"
   - "stripe-terminal-references-api-js-sdk-2026-11-07.md"
   - "stripe-terminal-js-sdk-reference-2025.md"
 tags: [stripe, stripe-terminal, javascript, sdk, api-reference]
 ---
+
+## December 29, 2026 · JavaScript API reference
+
+The Stripe Terminal JavaScript SDK lets an app display a surcharge notice during payment collection and separately configure customer consent during processing. Successful collection returns an updated PaymentIntent, while successful processing returns a confirmed PaymentIntent.
+
+- In `collectPaymentMethod()`, use `config_override.surcharge_notice` for the optional collection message. Set `allow_redisplay` when `setup_future_usage` is set.
+- In `processPayment()`, optional `config_override.surcharge` takes a positive `amount` in the smallest currency unit. Set `consent.collection` to `enabled` to show the reader consent screen or `disabled` to skip it. The optional `consent.notice` is limited to 220 characters.
+
+On November 7, 2026, the collection options omitted `surcharge_notice` and the processing options listed only `return_url`, although the October 30, 2025 changelog already documented surcharge consent and the 220-character message limit (lines 131–167, 209–219, 490–492). On December 29, 2026, both option descriptions and examples include the respective surcharge settings, with the same changelog entry (lines 127, 159, 408–410). The December error table also corrects November’s `cancelCollectReusableCard` to `cancelReadReusableCard`, matching the method heading on both dates and retaining the in-progress condition (November lines 296–298, 460 and December lines 232–234, 378).
+
+Evidence — [[raw/stripe-terminal-references-api-js-sdk-2026-12-29|JavaScript API reference, December 29]] · December 29, 2026 lines 118–138 for `collectPaymentMethod()`, 148–164 for `processPayment()`, 232–234 and 378 for reusable-card cancellation, and 408–410 for the surcharge changelog.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -70,6 +86,8 @@ Both captures retain these dated entries.
 - [[stripe-terminal-save-payment-details]] — separate SetupIntent and PaymentIntent saving flows
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-references-api-js-sdk-2026-12-29|December 29, 2026 · JavaScript API reference]]
 
 - [[raw/stripe-terminal-references-api-js-sdk-2026-11-07|JavaScript API reference (November 7, 2026 capture)]]
 - [[raw/stripe-terminal-js-sdk-reference-2025|JavaScript API reference (May 1, 2026 capture)]]

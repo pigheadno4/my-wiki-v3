@@ -1,0 +1,45 @@
+{
+  "job_id": "changelog-2022-08-01-deferred-paymentintent-checkout-session",
+  "attempt": 1,
+  "raw_sha256": "8e92a2eb1d22021619c7e9047e91696c56d75d6ff1ef699a047daeb34857ef5a",
+  "source_page": "---\ntitle: \"Stripe API: Checkout Session Object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/checkout/sessions/object\"\nraw_files:\n  - \"stripe-changelog-2022-08-01-deferred-paymentintent-checkout-session-2026-11-07.md\"\n  - \"stripe-api-checkout-sessions-object-2026-11-07.md\"\ntags: [stripe, checkout, checkout-sessions, payment-status, api]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe]] API reference documents the `checkout.session` response object. Its `mode` identifies one-time payment, payment-detail setup, or subscription. The nullable related IDs are `payment_intent` for `payment`, `setup_intent` for `setup`, and `subscription` for `subscription` (Object raw lines 261–271, 288–289, 356–357 and 398–399). See the [[source-stripe-checkout-sessions|Checkout Sessions overview]] for integration selection and [[source-stripe-api-checkout-sessions-create|Create API]] for request fields.\n\n### August 2022 Checkout PaymentIntent creation timing\n\nFor API version `2022-08-01`, the changelog records that Checkout creates the PaymentIntent for a `payment`-mode Session when the Session is confirmed. Before that change, Stripe created it during initial Session creation. The dated note covers PaymentIntent creation timing. See the [[source-stripe-api-checkout-sessions-create|Create Checkout Session API]] for request fields and the separate Session status and payment status discussion below for interpreting payment progress (Changelog raw lines 5–13 and 17–24).\n\n## Session status and payment status\n\nSession `status` can be `open`, `complete`, or `expired`. Payment processing can still be in progress for a complete Session. The separate `payment_status` field describes funds as available (`paid`) or not yet available (`unpaid`). For a subscription with a free trial, `paid` indicates successful processing of its $0 trial invoice. The reference describes `no_payment_required` for setup without payment due or for a no-proration billing-cycle anchor with payment collected at the anchor date (Object raw lines 312–322 and 368–378). See [[stripe-checkout#Fulfillment Pattern|Stripe Checkout fulfillment]] and the [[source-stripe-checkout-fulfillment|Checkout fulfillment guide]].\n\n## Intent control and cancellation\n\nThe object reference says callers cannot directly confirm or cancel the Session's PaymentIntent or SetupIntent and directs cancellation to [[source-stripe-api-checkout-sessions-expire|Session expiration]] (Object raw lines 288–289 and 356–357).\n\n> [!warning] PaymentIntent Cancel reference\n> The separate November PaymentIntent Cancel reference documents a narrow exception for direct cancellation of a Checkout Session-linked PaymentIntent in `requires_capture`. It directs other cases to Session expiration. The exception concerns PaymentIntent cancellation (Cancel raw lines 5–11). See [[source-stripe-api-payment-intents-cancel]] for the exact Checkout-linked Cancel endpoint qualification.\n\n## UI response fields\n\nThe reference lists `hosted_page`, `embedded_page`, `elements` and `form`, with `hosted_page` the default. The active hosted Session's `url` is the destination for the customer redirect. `client_secret` and `return_url` are scoped to `embedded_page` and `elements`. Setting `redirect_on_completion=never` on an `embedded_page` Session disables redirect-based payment methods (Object raw lines 135–136, 338–351 and 410–426).\n\n## Detail locators\n\n- The hosted example is a test-mode, open and unpaid Session (Object raw lines 9–86).\n- Omitted-by-default fields `line_items` and `optional_items` can be requested with `expand` (Object raw lines 201–202 and 276–277). Totals, automatic tax, customer/account identity, payment methods and recovery fields appear on lines 105–115, 162–181, 294–310 and 335–336.\n\n- [[raw/stripe-changelog-2020-08-27-removes-display-items-checkout-session-2026-11-07]] — 2020-08-27 archived Stripe API reference. Checkout Session display_items migration.\n\n- [[raw/stripe-changelog-2022-08-01-default-customer-creation-checkout-session-2026-11-07]] — August 2022 archived payment-mode Checkout Session Create default change from `always` to `if_required`.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-2022-08-01-deferred-paymentintent-checkout-session-2026-11-07|Deferred PaymentIntent creation in Checkout Session payment mode, API 2022-08-01]]\n- [[raw/stripe-api-checkout-sessions-object-2026-11-07|Checkout Session object reference, 2026-11-07]]\n- [[raw/stripe-api-payment-intents-cancel-2026-11-07|Cancel a PaymentIntent API, 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Deferred PaymentIntent creation in Checkout Session payment mode",
+      "location": "raw/stripe-changelog-2022-08-01-deferred-paymentintent-checkout-session-2026-11-07.md:5"
+    },
+    {
+      "text": "A PaymentIntent is no longer created during Checkout Session creation in payment mode.",
+      "location": "raw/stripe-changelog-2022-08-01-deferred-paymentintent-checkout-session-2026-11-07.md:9"
+    },
+    {
+      "text": "a PaymentIntent is created when the Session is confirmed.",
+      "location": "raw/stripe-changelog-2022-08-01-deferred-paymentintent-checkout-session-2026-11-07.md:9"
+    },
+    {
+      "text": "`Stripe-Version: 2022-08-01`",
+      "location": "raw/stripe-changelog-2022-08-01-deferred-paymentintent-checkout-session-2026-11-07.md:21"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-2022-08-01-deferred-paymentintent-checkout-session-reciprocal",
+        "target_path": "wiki/concepts/stripe-checkout.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Notable Details",
+        "proposed_markdown": "- [[source-stripe-api-checkout-sessions-object#August 2022 Checkout PaymentIntent creation timing|August 2022 Checkout PaymentIntent creation timing]] — Dated API change for PaymentIntent creation timing in Checkout payment mode.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-2022-08-01-deferred-paymentintent-checkout-session-2026-11-07.md",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,476 @@
+--- raw/stripe-crypto-onramp-embedded-2026-11-07.md
++++ raw/stripe-crypto-onramp-embedded-2026-12-29.md
+@@ -76,7 +76,7 @@
+ 
+ ### Server-side 
+ 
+-Our official libraries don’t contain built-in support for the API endpoints because the Onramp API is in public preview. As a result, our examples use curl for backend interactions.
++Only [private-preview releases](https://docs.stripe.com/sdks/versioning.md#private-preview-release-channel) of the server-side SDKs support creating an `OnrampSession`. The examples on this page use curl.
+ 
+ ## Create a crypto onramp session [server-side]
+ 
+@@ -84,11 +84,10 @@
+ 
+ [Create a crypto onramp session](https://docs.stripe.com/api/crypto/onramp_sessions/create.md) by running the following curl command in your terminal:
+ 
+-```bash
+-curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "wallet_addresses[ethereum]"="0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2"
+-  # add as many parameters as you'd like
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "wallet_addresses[ethereum]=0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2"
+ ```
+ 
+ You receive a response similar to the following:
+@@ -185,14 +184,14 @@
+ 
+ For example, a Dapp or wallet can already store a customer’s `wallet_addresses`. You can achieve this during session creation:
+ 
+-```bash
+-curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "wallet_addresses[ethereum]"="0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
+-  -d "source_currency"="usd" \
+-  -d "destination_currency"="eth" \
+-  -d "destination_network"="ethereum" \
+-  -d "destination_amount"="0.1234"
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "wallet_addresses[ethereum]=0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
++  -d source_currency=usd \
++  -d destination_currency=eth \
++  -d destination_network=ethereum \
++  -d "destination_amount=0.1234"
+ ```
+ 
+ You receive a response such as:
+@@ -267,25 +266,25 @@
+ - SSN
+ - Home address (country, address line 1, address line 2, city, state, postal code)
+ 
+-The Onramp API provides the ability to pre-populate all of those fields except for SSN. To pre-populate this information, you can provide it using the `customer_information` parameter in the OnrampSession creation API.
++The Onramp API provides the ability to pre-populate all of those fields except for SSN. To pre-populate this information, you can provide it using the `kyc_details` parameter in the OnrampSession creation API.
+ 
+ Example request:
+ 
+-```bash
+-curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer_information[email]"="john@doe.com" \
+-  -d "customer_information[first_name]"="John" \
+-  -d "customer_information[last_name]"="Doe" \
+-  -d "customer_information[dob][year]"=1990 \
+-  -d "customer_information[dob][month]"=7 \
+-  -d "customer_information[dob][day]"=4 \
+-  -d "customer_information[address][country]"="US" \
+-  -d "customer_information[address][line1]"="354 Oyster Point Blvd" \
+-  -d "customer_information[address][line2]"="Apt 1A" \
+-  -d "customer_information[address][city]"="South San Francisco" \
+-  -d "customer_information[address][state]"="CA" \
+-  -d "customer_information[address][postal_code]"="94080"
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  --data-urlencode "kyc_details[email]=john@doe.com" \
++  -d "kyc_details[first_name]=John" \
++  -d "kyc_details[last_name]=Doe" \
++  -d "kyc_details[dob][year]=1990" \
++  -d "kyc_details[dob][month]=7" \
++  -d "kyc_details[dob][day]=4" \
++  -d "kyc_details[address][country]=US" \
++  -d "kyc_details[address][line1]=354 Oyster Point Blvd" \
++  -d "kyc_details[address][line2]=Apt 1A" \
++  -d "kyc_details[address][city]=South San Francisco" \
++  -d "kyc_details[address][state]=CA" \
++  -d "kyc_details[address][postal_code]=94080"
+ ```
+ 
+ Example response:
+@@ -297,6 +296,7 @@
+   "client_secret": "cos_1MbuUeAEFtmWU4EVBFZS0gce_secret_zPsPPytwNU6mMKh1Bmz7ymXGi00ILwwyGeG",
+   "created": 1676504072,
+   "livemode": false,
++  "kyc_details_provided": true,
+   "status": "initialized",
+   "transaction_details": {
+     "destination_currency": null,
+@@ -329,18 +329,18 @@
+ 
+ We allow the following parameters to be pre-populated:
+ 
+-- `customer_information.email`—Freeform string for the customer’s email
+-- `customer_information.first_name`—Freeform string for the customer’s first name
+-- `customer_information.last_name`—Freeform string for the customer’s last name
+-- `customer_information.dob.year`—Integer for the customer’s birth year
+-- `customer_information.dob.month`—Integer for the customer’s birth month
+-- `customer_information.dob.day`—Integer for the customer’s birth day
+-- `customer_information.address.country`—String of the two letter country code for the customer’s country of residence
+-- `customer_information.address.line1`—Freeform string for the customer’s address line one
+-- `customer_information.address.line2`—Freeform string for the customer’s address line two
+-- `customer_information.address.city`—Freeform string for the customer’s city
+-- `customer_information.address.state`—String of the two letter state code for US states (the full state name also works), for example, “CA” or “California”
+-- `customer_information.address.postal_code`—Freeform string for the customer’s postal code
++- `kyc_details.email`—Freeform string for the customer’s email
++- `kyc_details.first_name`—Freeform string for the customer’s first name
++- `kyc_details.last_name`—Freeform string for the customer’s last name
++- `kyc_details.dob.year`—Integer for the customer’s birth year
++- `kyc_details.dob.month`—Integer for the customer’s birth month
++- `kyc_details.dob.day`—Integer for the customer’s birth day
++- `kyc_details.address.country`—String of the two letter country code for the customer’s country of residence
++- `kyc_details.address.line1`—Freeform string for the customer’s address line one
++- `kyc_details.address.line2`—Freeform string for the customer’s address line two
++- `kyc_details.address.city`—Freeform string for the customer’s city
++- `kyc_details.address.state`—String of the two letter state code for US states (the full state name also works), for example, “CA” or “California”
++- `kyc_details.address.postal_code`—Freeform string for the customer’s postal code
+ 
+ All of the fields are optional and you can provide any subset of them for pre-population. However, if you provide date of birth, you must also provide all three values for the following fields: `year`, `month`, and `day`.
+ 
+@@ -376,7 +376,7 @@
+ // Initialize the onramp element with a client secret
+ function initialize() {
+   // IMPORTANT: replace the following with your logic of how to mint/retrieve the client secret
+-  const clientSecret = "cos_1Lb6vsAY1pjOSNXVWF3nUtkV_secret_8fuPvTzBaxj3XRh14C6tqvdl600rpW7hG4G";
++  const clientSecret = "{{CLIENT_SECRET}}";
+   const onrampSession = stripeOnramp.createSession({clientSecret});
+   onrampSession
+     .mount("#onramp-element");
+@@ -396,7 +396,7 @@
+ 
+ export default () => {
+   // IMPORTANT: replace with your logic of how to mint/retrieve client secret
+-  const clientSecret = "cos_1Lb6vsAY1pjOSNXVWF3nUtkV_secret_8fuPvTzBaxj3XRh14C6tqvdl600rpW7hG4G";
++  const clientSecret = "{{CLIENT_SECRET}}";
+ 
+   return (
+     <CryptoElements stripeOnramp={stripeOnrampPromise}>
+@@ -513,8 +513,9 @@
+     <title>Crypto Onramp</title>
+     <meta name="description" content="A demo of the hosted onramp" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
++    <script src="https://js.stripe.com/endive/stripe.js"></script>
+     <script type="text/javascript" src="https://crypto-js.stripe.com/crypto-onramp-outer.js"></script>
+-    <script src="onramp.js" defer></script>
++    <script src="/onramp.js" defer></script>
+   </head>
+   <body>
+     <div id="onramp-element"></div>
+@@ -525,7 +526,7 @@
+ Where onramp.js consumes the `client_secret` from the URL and mounts the onramp UI:
+ 
+ ```js
+-const stripeOnramp = StripeOnramp(<<YOUR_PUBLISHABLE_KEY>>);
++const stripeOnramp = StripeOnramp("<<YOUR_PUBLISHABLE_KEY>>");
+ initialize();
+ // initialize onramp element with client secret
+ function initialize() {
+@@ -568,27 +569,25 @@
+ 
+ ### Get a conversion quote 
+ 
+-Use the [GET /v1/crypto/onramp/quotes](https://docs.stripe.com/api/crypto/onramp_quotes/retrieve.md) endpoint to get a conversion quote. The following table captures all of the available parameters for this endpoint:
++Use the [GET /v1/crypto/onramp_quotes](https://docs.stripe.com/api/crypto/onramp_quotes/retrieve.md) endpoint to get a conversion quote. The following table captures all of the available parameters for this endpoint:
+ 
+ | Parameter | Type | Default | Details |
+ | --- | --- | --- | --- |
+ | `source_currency` | String (optional) | `usd` | The [ISO-4217](https://www.iso.org/iso-4217-currency-codes.html) currency code. We currently only support `usd` and `eur`. |
+ | `source_amount` | String (optional) | `100.00` | A string representation of the fiat amount that you need to onramp. If `source_amount` is set, `destination_amount` must be null (they’re mutually exclusive, because you can only set a fixed amount for one end of the trade). |
+ | `destination_amount` | String (optional) | `null` | A string representation of the amount of `destination_currency` to be purchased. If `destination_amount` is set, `source_amount` must be null. When specifying this field, you must also set a single value for `destination_currencies` and a single value for `destination_networks` (so we know what cryptocurrency to quote). |
+-| `destination_currencies` | Array<String> (optional) | `null`
+-- `['usdc', 'ethereum']` | The list of cryptocurrencies you want to generate quotes for. If left `null`, we retrieve quotes for all `destination_currencies` that `destination_networks` supports.
+-- Currencies: `btc`, `eth`, `sol`, `matic`, `usdc`, `xlm` |
+-| `destination_networks` | Array<String> (optional) | `null`
+-- `['polygon', 'bitcoin', 'solana', 'ethereum']` | The list of cryptocurrency networks you want to generate quotes for. If left `null`, we retrieve quotes for `destination_currencies` in all networks.
+-- Networks: `bitcoin`, `ethereum`, `solana`, `polygon`, `stellar` |
++| `destination_currencies` | Array<String> (optional) | `null` - `['usdc', 'eth']` | The list of cryptocurrencies you want to generate quotes for. If left `null`, we retrieve quotes for all `destination_currencies` that `destination_networks` supports. - Currencies: `btc`, `eth`, `sol`, `matic`, `usdc`, `xlm` |
++| `destination_networks` | Array<String> (optional) | `null` - `['polygon', 'bitcoin', 'solana', 'ethereum']` | The list of cryptocurrency networks you want to generate quotes for. If left `null`, we retrieve quotes for `destination_currencies` in all networks. - Networks: `bitcoin`, `ethereum`, `solana`, `polygon`, `stellar` |
+ 
+ ### Example quote requests 
+ 
++> If your account joined the onramp pilot before general availability and your requests don’t specify an onramp beta version, use the legacy `GET /v1/crypto/onramp/quotes` path with the v1 parameter names `source_exchange_amount` and `destination_exchange_amount`. Its responses also use those v1 names. For those accounts, requests to `/v1/crypto/onramp_quotes` return an HTTP 400 `crypto_onramp_quote_incorrect_route` error.
++
+ To fetch all destination currency-network pairs with a default source amount of 100 USD, run the following command:
+ 
+-```bash
+-curl -G https://api.stripe.com/v1/crypto/onramp/quotes \
+-  -u <<YOUR_SECRET_KEY>>:
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_quotes \
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ You receive a response similar to the following:
+@@ -632,10 +631,10 @@
+ 
+ To fetch all destination currency-network pairs with a source amount of 200 USD, run the following command:
+ 
+-```bash
+-  curl -G https://api.stripe.com/v1/crypto/onramp/quotes \
+-    -u <<YOUR_SECRET_KEY>>: \
+-    -d "source_amount"="200"
++```curl
++curl -G https://api.stripe.com/v1/crypto/onramp_quotes \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d source_amount=200
+ ```
+ 
+ You receive a response similar to the following:
+@@ -679,14 +678,14 @@
+ 
+ To fetch quotes for ETH and SOL on the Ethereum and Solana networks, run the following command (which results in ETH on Ethereum and SOL on Solana). When you specify `destination_currencies` and `destination_networks`, each valid currency-network pair in their cross-product returns a quote. The default value for `destination_currencies` is all currencies, and the default value for `destination_networks` is all networks.
+ 
+-```bash
+-    curl -G https://api.stripe.com/v1/crypto/onramp/quotes \
+-      -u <<YOUR_SECRET_KEY>>: \
+-      -d "source_amount"="200" \
+-      -d "destination_currencies[]"="eth" \
+-      -d "destination_currencies[]"="sol" \
+-      -d "destination_networks[]"="ethereum" \
+-      -d "destination_networks[]"="solana"
++```curl
++curl -G https://api.stripe.com/v1/crypto/onramp_quotes \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d source_amount=200 \
++  -d "destination_currencies[]=eth" \
++  -d "destination_currencies[]=sol" \
++  -d "destination_networks[]=ethereum" \
++  -d "destination_networks[]=solana"
+ ```
+ 
+ You receive a response similar to the following:
+@@ -733,13 +732,13 @@
+ 
+ To fetch quotes for USDC on Ethereum and Solana, run the following command:
+ 
+-```bash
+-curl -G https://api.stripe.com/v1/crypto/onramp/quotes \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "source_amount"="200" \
+-  -d "destination_currencies[]"="usdc" \
+-  -d "destination_networks[]"="ethereum" \
+-  -d "destination_networks[]"="solana"
++```curl
++curl -G https://api.stripe.com/v1/crypto/onramp_quotes \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d source_amount=200 \
++  -d "destination_currencies[]=usdc" \
++  -d "destination_networks[]=ethereum" \
++  -d "destination_networks[]=solana"
+ ```
+ 
+ You receive a response similar to the following:
+@@ -786,12 +785,12 @@
+ 
+ To fetch a quote for a single destination currency-network pair (ETH on Ethereum) with `destination_amount` specified, run the following command:
+ 
+-```bash
+-curl -G https://api.stripe.com/v1/crypto/onramp/quotes \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "destination_amount"="0.42" \
+-  -d "destination_currencies[]"="eth" \
+-  -d "destination_networks[]"="ethereum"
++```curl
++curl -G https://api.stripe.com/v1/crypto/onramp_quotes \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "destination_amount=0.42" \
++  -d "destination_currencies[]=eth" \
++  -d "destination_networks[]=ethereum"
+ ```
+ 
+ You receive a response similar to the following:
+@@ -887,16 +886,6 @@
+   type: 'onramp_session_updated',
+   payload: {session: OnrampSession},
+ }
+-
+-// for modal overlay render mode only
+-{
+-  type: 'onramp_ui_modal_opened',
+-  payload: {session: OnrampSession},
+-}
+-{
+-  type: 'onramp_ui_modal_closed',
+-  payload: {session: OnrampSession},
+-}
+ ```
+ 
+ As shown above, you can subscribe or unsubscribe to events using the standard `addEventListener/removeEventListener` functions over OnrampSession. You can use `'*'` to match all events.
+@@ -909,14 +898,14 @@
+ 
+ Pass `customer_ip_address` during session creation so we can preemptively check the aforementioned limitation.
+ 
+-The endpoint returns `HTTP 400` with `code=crypto_onramp_unsupportable_customer` if the customer is in a geography we can’t support (based on `customer_ip_address`) You might want to hide the onramp option from customers in this case. Otherwise, our onramp UI renders in a `disabled` state.
++The endpoint returns `HTTP 400` with `code=crypto_onramp_unsupported_country` if the customer is in a geography we can’t support (based on `customer_ip_address`), or with `code=crypto_onramp_unsupportable_customer` if we can’t support the customer for another reason. You might want to hide the onramp option from customers in this case. Otherwise, our onramp UI renders in a `disabled` state.
+ 
+ Here’s a sample request illustrating this behavior:
+ 
+-```bash
+-curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer_ip_address"="8.8.8.8" \
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_ip_address=8.8.8.8"
+ ```
+ 
+ Sample response (400):
+@@ -925,8 +914,8 @@
+ {
+   "error": {
+     "type": "invalid_request_error",
+-    "code": "crypto_onramp_unsupportable_customer",
+-    "message": "Based on the information provided about the customer, we're currently unable to support them."
++    "code": "crypto_onramp_unsupported_country",
++    "message": "Crypto onramp transactions aren't available in this country."
+   }
+ }
+ ```
+@@ -937,9 +926,9 @@
+ 
+ If we need to shut off the API because of an unbounded fraud attack, we return the following when anyone attempts to create a new session:
+ 
+-```bash
++```curl
+ curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ You receive a response similar to the following:
+@@ -947,10 +936,9 @@
+ ```json
+ {
+   "error": {
+-    "type": "api_error",
++    "type": "invalid_request_error",
+     "code": "crypto_onramp_disabled",
+-    "message": "The v1/crypto/onramp_sessions endpoint has been disabled temporarily. Stripe will get in contact with you about details of the outage.",
+-    "updated": 1652025690
++    "message": "We temporarily disabled the `/v1/crypto/onramp_sessions` endpoint. We'll contact you with outage details."
+   }
+ }
+ ```
+@@ -961,15 +949,15 @@
+ | --- | --- | --- |
+ | We’re unable to mint new sessions because of an incident | 400 | `crypto_onramp_disabled` |
+ | Based on the `customer_ip_address` parameter, we’re unable to support the given consumer. | 400 | `crypto_onramp_unsupported_country` or `crypto_onramp_unsupportable_customer` |
+-| Malformed `customer_ip_address` is passed in to the `/v1/crypto/onramp_session` endpoint | 400 | `customer_ip_address` |
++| Malformed `customer_ip_address` is passed in to the `/v1/crypto/onramp_session` endpoint | 400 | None (`invalid_request_error` with `param: customer_ip_address`) |
+ | `source_amount` and `destination_amount` are mutually exclusive, but the platform set both. | 400 | `crypto_onramp_invalid_source_destination_pair` |
+ | One of `destination_currency` and `destination_network` is set, but the other one isn’t | 400 | `crypto_onramp_incomplete_destination_currency_and_network_pair` |
+ | The combination of `destination_currency` and `destination_network` isn’t valid | 400 | `crypto_onramp_invalid_destination_currency_and_network_pair` |
+ | `source_amount` is set, but `source_currency` isn’t set | 400 | `crypto_onramp_missing_source_currency` |
+-| `source_amount` isn’t a positive number | 400 | `crypto_onramp_invalid_source_amount` |
++| `source_amount` isn’t a positive number | 400 | `crypto_onramp_invalid_source_exchange_amount` |
+ | `destination_amount` is set, but `destination_currency` isn’t set | 400 | `crypto_onramp_missing_destination_currency` |
+-| `destination_amount` isn’t a positive number | 400 | `crypto_onramp_invalid_destination_amount` |
+-| The combination of `destination_currencies` and `destination_networks` doesn’t have any supported currencies | 400 | `crypto_onramp_invalid_destination_currencies_and_networks` |
++| `destination_amount` isn’t a positive number | 400 | `crypto_onramp_invalid_destination_exchange_amount` |
++| The combination of `destination_currencies` and `destination_networks` doesn’t have any supported currencies | 400 | `crypto_onramp_invalid_supported_destination_currencies_and_networks` |
+ | `destination_currency` isn’t included in `destination_currencies` | 400 | `crypto_onramp_conflicting_destination_currency` |
+ | `destination_network` isn’t included in `destination_networks` | 400 | `crypto_onramp_conflicting_destination_network` |
+ | At least one wallet address in `wallet_addresses` is associated with a network that isn’t included in `destination_networks` | 400 | `crypto_onramp_wallet_addresses_not_all_networks_supported` |
+@@ -1020,14 +1008,14 @@
+ 
+ The following code example shows the creation of an onramp session using several of these parameters:
+ 
+-```bash
+-curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer_ip_address"="8.8.8.8" \
+-  -d "wallet_addresses[ethereum]"="0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
+-  -d "wallet_addresses[solana]"="bufoH37MTiMTNAfBS4VEZ94dCEwMsmeSijD2vZRShuV" \
+-  -d "destination_networks[]"="ethereum" \
+-  -d "destination_networks[]"="solana"
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_ip_address=8.8.8.8" \
++  -d "wallet_addresses[ethereum]=0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
++  -d "wallet_addresses[solana]=bufoH37MTiMTNAfBS4VEZ94dCEwMsmeSijD2vZRShuV" \
++  -d "destination_networks[]=ethereum" \
++  -d "destination_networks[]=solana"
+ ```
+ 
+ ### Transaction top-ups 
+@@ -1045,16 +1033,16 @@
+ 
+ The following code example shows the creation of an onramp session using several of these parameters:
+ 
+-```bash
+-curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer_ip_address"="8.8.8.8" \
+-  -d "wallet_addresses[ethereum]"="0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
+-  -d "destination_networks[]"="ethereum" \
+-  -d "destination_currencies[]"="usdc" \
+-  -d "destination_network"="ethereum" \
+-  -d "destination_currency"="usdc" \
+-  -d "destination_amount"="10"
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_ip_address=8.8.8.8" \
++  -d "wallet_addresses[ethereum]=0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
++  -d "destination_networks[]=ethereum" \
++  -d "destination_currencies[]=usdc" \
++  -d destination_network=ethereum \
++  -d destination_currency=usdc \
++  -d destination_amount=10
+ ```
+ 
+ ## Dapp or NFT checkout 
+@@ -1072,16 +1060,16 @@
+ 
+ The following code example shows the creation of an onramp session using several of these parameters:
+ 
+-```bash
+-curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer_ip_address"="8.8.8.8" \
+-  -d "wallet_addresses[ethereum]"="0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
+-  -d "destination_networks[]"="ethereum" \
+-  -d "destination_currencies[]"="eth" \
+-  -d "destination_network"="ethereum" \
+-  -d "destination_currency"="eth" \
+-  -d "destination_amount"="0.2343"
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_ip_address=8.8.8.8" \
++  -d "wallet_addresses[ethereum]=0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
++  -d "destination_networks[]=ethereum" \
++  -d "destination_currencies[]=eth" \
++  -d destination_network=ethereum \
++  -d destination_currency=eth \
++  -d "destination_amount=0.2343"
+ ```
+ 
+ ## DEX 
+@@ -1101,13 +1089,13 @@
+ 
+ The following code example shows the creation of an onramp session using several of these parameters:
+ 
+-```bash
+-curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "customer_ip_address"="8.8.8.8" \
+-  -d "wallet_addresses[ethereum]"="0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
+-  -d "destination_networks[]"="ethereum" \
+-  -d "destination_currencies[]"="eth" \
+-  -d "destination_network"="ethereum" \
+-  -d "destination_currency"="eth"
++```curl
++curl https://api.stripe.com/v1/crypto/onramp_sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_ip_address=8.8.8.8" \
++  -d "wallet_addresses[ethereum]=0xB00F0759DbeeF5E543Cc3E3B07A6442F5f3928a2" \
++  -d "destination_networks[]=ethereum" \
++  -d "destination_currencies[]=eth" \
++  -d destination_network=ethereum \
++  -d destination_currency=eth
+ ```

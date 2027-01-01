@@ -1,0 +1,78 @@
+--- wiki/sources/source-stripe-api-checkout-sessions-create.md
++++ wiki/sources/source-stripe-api-checkout-sessions-create.md
+@@ -6,6 +6,10 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/checkout/sessions/create"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-03-25-adds-integration-identifier-parameter-to-checkout-sessions-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-03-25-adds-pending-invoice-item-interval-parameter-to-checkout-sessions-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-03-25-expands-crypto-payment-method-options-for-checkout-sessions-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-04-22-checkout-sessions-automatic-surcharge-2026-11-07.md"
+   - "stripe-changelog-basil-2025-07-30-checkout-origin-context-2026-11-07.md"
+   - "stripe-changelog-clover-2025-09-30-checkout-capture-method-per-payment-method-2026-11-07.md"
+   - "stripe-changelog-basil-2025-04-30-checkout-link-wallet-options-2026-11-07.md"
+@@ -55,6 +59,8 @@
+ 
+ - [[source-stripe-twint-save-during-payment#October 2025 Clover TWINT Checkout reuse override]] — 2025-10-29.clover reference. Dated TWINT Checkout reuse option and separately scoped one-time flow.
+ 
++- [[source-stripe-blik#April 2026 preview BLIK recurring Billing payments]] — 2026-04-22.preview reference. Dated BLIK recurring support and exact Checkout, Subscription and Invoice settings.
++
+ ### November 2024 Acacia Adaptive Pricing override
+ 
+ The `2024-11-20.acacia` changelog introduces a per-Session API option to enable or disable [[stripe-adaptive-pricing|Adaptive Pricing]] and says it overrides the Dashboard setting. Its REST table adds `adaptive_pricing` to Checkout Session Create and the [[source-stripe-api-checkout-sessions-object|Session object]]. The note identifies the outer field and override, with no UI-mode breakdown or omission rule (changelog raw lines 5–21, 65–72).
+@@ -83,11 +89,25 @@
+ 
+ The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The note gives no precedence relative to `payment_intent_data.capture_method`, account eligibility, or example transaction. The Acacia Korean method paths above have their own release and scope.
+ 
++### March 2026 Dahlia Checkout pending invoice item interval
++
++The March 25, 2026 Dahlia changelog documents `subscription_data.pending_invoice_item_interval` on Checkout Session Create for subscriptions. The supported interval units are `day`, `week`, `month`, and `year`. This lets pending invoice items follow an invoicing schedule distinct from the subscription cycle and lets the integration configure that schedule during Checkout Session creation without a follow-up Subscription Update after Checkout completes.
++
++The REST change table identifies Create `subscription_data`, and the upgrade instructions use `Stripe-Version: 2026-03-25.dahlia`. The capture leaves interval counts, defaults, and validation unspecified. See [[source-stripe-subscriptions-invoices#Adding items to invoices|subscription invoice items]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
++### March 2026 Dahlia Checkout crypto future usage override
++
++The March 25, 2026 Dahlia changelog adds `payment_method_options.crypto.setup_future_usage` to Checkout Session Create. Set it to `none` to express no intended reuse of the crypto payment method. This per-method value overrides the top-level Checkout Session future-use setting for crypto payments.
++
++The REST and SDK change tables identify the Create options block. The direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. The changelog leaves other values, omitted behavior, post-create changes, and product eligibility unspecified. See [[source-stripe-stablecoin-payments#Products and capability differences|stablecoin product capabilities]] for the separate guide and [[stripe-index#Stripe API changelog navigation|API changelog navigation]] for release lookup.
++
+ ## UI and URLs
+ 
+ `ui_mode` defaults to `hosted_page`. The reference also lists `embedded_page` for the full embedded form, `elements` for Checkout Elements, and `form` for the Checkout Form. For `embedded_page` and `elements`, both `success_url` and `cancel_url` are disallowed and `return_url` is required when redirect-based payment methods are enabled. The reference labels `success_url` conditionally required. Only `embedded_page` uses the documented `redirect_on_completion`, which defaults to `always`. Setting it to `never` disables redirect-based methods (Create raw lines 198–199, 464–477 and 512–531).
+ 
+ The separate [[source-stripe-checkout-sessions#Captured UI and Mode Examples|Checkout Sessions overview]] prints `ui_mode=custom` in its April and November metadata examples. The Create parameter list uses the four values above (April overview raw lines 40–53, November overview raw lines 41–48 and Create raw lines 518–531).
++
++- [[raw/stripe-changelog-dahlia-2026-03-25-updates-available-checkout-session-ui-modes-2026-11-07]] — 2026-03-25.dahlia reference. Dated Checkout UI mode names and separate migration scope.
+ 
+ ### March 2025 Basil Checkout custom UI mode
+ 
+@@ -138,6 +158,18 @@
+ 
+ The `2022-08-01` changelog removed `subscription_data[coupon]` from the Create Checkout Session request and directed integrations to use `discounts`. The change applies to the nested coupon input. The endpoint link points to a `2024-06-20` reference (Changelog raw lines 5–13 and 17–24). See [[source-stripe-checkout-add-discounts#Session setup|Add Discounts, Session setup]] for the separate Checkout Elements guide.
+ 
++### March 2026 Dahlia Checkout integration identifier
++
++The March 25, 2026 Dahlia release adds optional `integration_identifier` to Checkout Session Create for grouping and comparing sessions across integration flows or conversion sources. It accepts a string of at most 200 characters containing letters and numbers, dashes, underscores and periods. The REST table also lists the field on the [[source-stripe-api-checkout-sessions-object#Detail locators|Checkout Session object]] (changelog raw lines 9–23).
++
++The direct REST upgrade specifies `Stripe-Version: 2026-03-25.dahlia`. The changelog leaves empty-string handling, invalid-value errors, omitted-value readback and Update behavior unspecified. See the [[source-stripe-checkout-quickstart|Checkout quickstart]] for a separate implementation route (changelog raw lines 69–76).
++
++### April 2026 preview Checkout automatic surcharge
++
++The April 22, 2026 preview adds `automatic_surcharge` to Checkout Session Create. Set `automatic_surcharge.enabled=true` to have Stripe calculate a surcharge after the customer provides payment details and a billing address. The release describes surcharges as typically a percentage of the order amount for certain methods, primarily credit cards.
++
++The REST table separately lists `automatic_surcharge`, `surcharge_cost`, and `total_details.amount_surcharge` on the returned [[source-stripe-api-checkout-sessions-object#Detail locators|Checkout Session]]. The direct REST upgrade uses `Stripe-Version: 2026-04-22.preview`. The release leaves the actual rate, formula, account and market eligibility, UI modes, response presence conditions, and Update support unspecified. See [[stripe-surcharge#Sources|surcharge sources]] for the separate workflows and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
+ ## Related
+ 
+ - [[source-stripe-managed-payments-setup]] and [[source-stripe-managed-payments-update-checkout]] for Managed Payments setup and migration.
+@@ -145,6 +177,10 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-03-25-adds-integration-identifier-parameter-to-checkout-sessions-2026-11-07|March 25, 2026 Dahlia Checkout integration identifier changelog]]
++- [[raw/stripe-changelog-dahlia-2026-03-25-adds-pending-invoice-item-interval-parameter-to-checkout-sessions-2026-11-07|March 2026 Dahlia pending invoice item interval]]
++- [[raw/stripe-changelog-dahlia-2026-03-25-expands-crypto-payment-method-options-for-checkout-sessions-2026-11-07|March 2026 Dahlia Checkout crypto future usage override changelog]]
++- [[raw/stripe-changelog-dahlia-2026-04-22-checkout-sessions-automatic-surcharge-2026-11-07|April 2026 preview Checkout automatic surcharge changelog]]
+ - [[raw/stripe-changelog-basil-2025-07-30-checkout-origin-context-2026-11-07|July 30, 2025 Basil Checkout app-to-web origin context changelog]]
+ - [[raw/stripe-changelog-clover-2025-09-30-checkout-capture-method-per-payment-method-2026-11-07|September 30, 2025 Clover Checkout capture method overrides changelog]]
+ - [[raw/stripe-changelog-basil-2025-04-30-checkout-link-wallet-options-2026-11-07|April 30, 2025 Basil Checkout Link wallet option changelog]]

@@ -1,0 +1,85 @@
+{
+  "job_id": "api-customers-retrieve",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customers/retrieve",
+  "raw_path": "raw/stripe-api-customers-retrieve-2026-11-07.md",
+  "raw_sha256": "fc3db47e2ac19cdca3c08dd39826b8b921c91f88f130d3ba83d32e5812146953",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 64
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves a Customer object.",
+      "location": "raw/stripe-api-customers-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}",
+      "location": "raw/stripe-api-customers-retrieve-2026-11-07.md:19"
+    },
+    {
+      "text": "Unique identifier for the object.",
+      "location": "raw/stripe-api-customers-retrieve-2026-11-07.md:60"
+    },
+    {
+      "text": "If it’s for a deleted Customer, a subset of the customer’s information is returned, including a `deleted` property that’s set to true.",
+      "location": "raw/stripe-api-customers-retrieve-2026-11-07.md:64"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Root PSP catalog routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 305–313, 607–616 and 792–803",
+      "finding": "Indexes Customer Balance, Billing API overview, and customer-configured Accounts guidance. No general Customer retrieval contract found at those routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-apis.md",
+      "scope": "Lines 1–62 (complete)",
+      "finding": "The object overview distinguishes Customer from customer-configured Account and gives identity context without the deleted Customer retrieve shape."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 12–35",
+      "finding": "Separately discusses using an Account ID on supported v1 Customer calls and the dated Accounts v2 preview scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-custom-success-page.md",
+      "scope": "Lines 11–45",
+      "finding": "Hosted example calls customers.retrieve and dereferences name for display without describing a reduced deleted-customer representation."
+    },
+    {
+      "path": "raw/stripe-api-customers-2026-11-07.md",
+      "scope": "Lines 1–44 (complete)",
+      "finding": "Gives the exact GET route at lines 17–19 and separates retrieval from deletion and search."
+    },
+    {
+      "path": "raw/stripe-api-customers-delete-2026-11-07.md",
+      "scope": "Lines 1–43 (complete)",
+      "finding": "Explains deleted Customers remain retrievable for tracking history and cannot be used for further operations; its example is an outcome of DELETE, not an exhaustive shape of the GET response."
+    }
+  ],
+  "findings": [
+    "GET /v1/customers/{id} requires the object identifier. The sample creates a test Customer first to supply that ID, then uses a secret key and example version 2026-10-28.endive.",
+    "A valid ID can return a Customer object. For a deleted Customer, the call returns only a subset of customer information with deleted=true, allowing code to distinguish a deleted record from an ordinary Customer response.",
+    "The response example is a normal test-mode Customer with null and empty fields. It does not provide the complete deletion response or the error behavior for an invalid/missing ID."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A lookup for handling a deleted Customer needs an explicit response-shape branch before reading normal Customer fields like name. The existing Billing and identity routes discuss the object and identity models; the Checkout example directly reads name but offers no handling of the deleted representation. The Delete sibling corroborates continued lookup for history, while this GET leaf is the direct authority for the returned reduced representation and deleted flag.",
+  "proposed_routing": "Add a Customer retrieval and deleted Customer response section to the Stripe Customers API family or expand the Customer object route from wiki/sources/source-stripe-billing-apis.md. Link the retrieve and delete captures together for lifecycle context, and optionally route Checkout retrieve examples and the Accounts v2 guide to the scoped API reference.",
+  "uncertainties": [
+    "The capture does not enumerate which other fields survive deletion, the exact HTTP status or error code for invalid IDs, or account access.",
+    "The example API pin and cus_ identifier do not establish a minimum version, the Accounts v2 deletion response, or equivalence with Account closure.",
+    "The deleted=true flag represents a deleted Customer. A retrieval does not cause deletion or demonstrate ability to continue operations."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customers/retrieve documents retrieving a Customer by required string ID (raw lines 5-7, raw lines 57-60). In the example, creating a Customer supplies the sample ID and GET /v1/customers/{CUSTOMER_ID} uses a secret key with Stripe-Version 2026-10-28.endive (raw lines 9-22). For a valid identifier it returns a Customer. A deleted Customer is still returned in reduced form, marked deleted=true (raw lines 62-64). The illustrated normal Customer is test mode (raw lines 24-55). The page does not enumerate remaining deleted fields, invalid-ID error mapping, minimum version or a write/state transition. Use the Billing APIs object overview and the separate Accounts v2 source for model scope; neither extends the GET leaf's deleted response to an Account closure case.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customers/retrieve. Follow wiki/index.md → wiki/stripe-index.md → wiki/sources/source-stripe-billing-apis.md, 11 API objects. The existing route separates Customer from customer-configured Account, while the Checkout success example directly reads name after retrieval. A durable Customer API section should surface that deleted Customers still return reduced data with deleted=true and that a normal typed Customer should not be assumed (raw lines 57-64). The family index is navigation to the exact GET; the separately read Delete reference provides lifecycle context without defining the complete GET subset. Keep the example API version and test scope (raw lines 19-22, raw lines 26-55), the independent Accounts v2 lookup guidance, and the gaps concerning preserved fields, invalid-ID errors and Account-closure parity."
+  }
+}

@@ -1,0 +1,59 @@
+--- raw/stripe-connect-deliver-tax-forms-2026-11-07.md
++++ raw/stripe-connect-deliver-tax-forms-2026-12-29.md
+@@ -42,9 +42,8 @@
+ Make sure that the email address is available and current for the connected accounts on your platform where you own the user experience. You can confirm that an email address for an account is available. Use the following command to view the email address for a connected account:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  --data-urlencode "email=jennyrosen@gmail.com"
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ ### Turn on e-delivery 
+@@ -88,7 +87,7 @@
+ 
+ We’ll use a fictitious account StripeDelivers, a delivery platform to walk through the API.
+ 
+-### Getting started
++### Get started 
+ 
+ Stripe recommends disabling e-delivery and outreach from Stripe—otherwise your users will also have their e-delivered forms accessible through the Stripe Express Dashboard.
+ 
+@@ -97,12 +96,12 @@
+ Per [IRS requirements](https://www.irs.gov/government-entities/federal-state-local-governments/requirements-for-furnishing-form-1099-g-electronically), a StripeDelivers account holder who wants to receive tax correspondence electronically instead of by mail must opt out of receiving postal mail. When an account holder provides or revokes consent, the app sends a `POST` request to update the connected account’s tax form settings. If an account holder provides consent, Stripe doesn’t mail a copy of their 1099-K form unless you require postal mailing for all accounts in your [delivery settings](https://docs.stripe.com/connect/tax-form-settings.md#delivery-method-settings).
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "settings[tax_forms][consented_to_paperless_delivery]=true"
+ ```
+ 
+-### Retrieving tax forms
++### Retrieve tax forms 
+ 
+ StripeDelivers wants to create a view of a connected account’s filed 1099-K tax forms in their platform’s app, to satisfy the platform’s IRS tax reporting requirement and inform the account holder of their taxable income.
+ 
+@@ -111,9 +110,9 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/tax/forms \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; retrieve_tax_forms_beta=v1;" \
++  -H "Stripe-Version: 2026-12-16.preview; retrieve_tax_forms_beta=v1;" \
+   -d type=us_1099_k \
+-  -d "payee[account]={{CONNECTEDACCOUNT_ID}}"
++  -d "payee[account]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ When a user requests a PDF version of the form, the app sends a `GET` request to Stripe’s Files API, caches it, and returns it in the response.
+@@ -121,7 +120,7 @@
+ #### curl
+ 
+ ```bash
+-curl https://files.stripe.com/v1/tax/forms/taxform_123/pdf \
++curl https://files.stripe.com/v1/tax/forms/{{TAX_FORM_ID}}/pdf \
+   -u <<YOUR_SECRET_KEY>>: \
+   -H "Stripe-Version: 2022-11-15; retrieve_tax_forms_beta=v1;" \
+   -o "/tmp/tmp.pdf"

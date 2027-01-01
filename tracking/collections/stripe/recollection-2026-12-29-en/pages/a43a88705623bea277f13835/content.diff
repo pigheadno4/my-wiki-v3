@@ -1,0 +1,49 @@
+--- raw/stripe-issuing-controls-radar-2026-11-07.md
++++ raw/stripe-issuing-controls-radar-2026-12-29.md
+@@ -23,19 +23,9 @@
+ 
+ ### Use signals for your authorization logic
+ 
+-As a first step, we recommend back-testing your authorization activity and past transaction fraud against the Stripe API signals to determine the optimal approve and decline thresholds to set for your portfolio.
+-
+-When setting thresholds, set them for one of three outcomes, depending on the needs of your business:
+-
+-- **Approval rate maximization**: Best if you prefer to approve more authorizations, even if it means more transaction fraud.
+-- **Minimize fraud**: Best if you’re trying to keep fraud to a minimum, even if it means good transactions are more likely to be declined.
+-- **Balance of approval rate and fraud reduction**: Best if you want a blend of the previous two options.
+-
+-In most cases, fraud prevention and approval rate maximization are inversely related, but you might identify thresholds where you can apply both at the same time, depending on your portfolio composition. If you’re a new user without much history to backtest, see our recommended thresholds to start. We recommend refining these over time based on your fraud outcomes to layer in additional signals or adjust the thresholds based on performance.
+-
+-| Maximize approval rate | Balance approval rate and risk prevention | Maximize risk prevention |
+-| --- | --- | --- |
+-| Block authorizations with [fraud score](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-fraud_score) above 75 | Block authorizations with [fraud score](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-fraud_score) above 50 | Block authorizations with [fraud score](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-fraud_score) above 25 |
++As a first step, we recommend back-testing your authorization activity and past transaction fraud against the Stripe API signals to determine which signals and risk levels work best for your portfolio.
++
++For fraud risk, we recommend acting on the [risk_level](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-risk_level) rather than setting a fixed cutoff on the [fraud score](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-fraud_score). If you’re a new user without much history to backtest, start by blocking or challenging authorizations with a `risk_level` of `highest`. Stripe tailors this level to your portfolio’s fraud rates and dynamically recalibrates it each time we retrain the model, so it continues to target the riskiest share of your traffic without requiring you to adjust thresholds. We recommend refining your rules over time based on your fraud outcomes to layer in additional signals, such as [card testing risk](https://docs.stripe.com/issuing/controls/radar.md#card-testing-risk) or [merchant dispute risk](https://docs.stripe.com/issuing/controls/radar.md#merchant-dispute-risk).
+ 
+ You can also test API behavior by simulating authorizations with specific fraud signals in *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes) environments through either the Issuing dashboard, or using the API.
+ 
+@@ -43,7 +33,7 @@
+ 
+ Make sure to analyze a representative sample of recent transactions, but consider that disputes can take several weeks to report. We recommend looking only at transactions that occurred within the last 6 months, but not within the last 60 days.
+ 
+-For example, select a 90-day period ending 60 days ago. Within that period, compare the set of authorizations scored as [risk_level](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-risk_level) = `high` to the set of transactions that resulted in a fraud dispute. If that signal flagged 90% of transactions that resulted in a dispute, but only a small number of transactions that didn’t, then it’s probably a reliable indicator for you. Alternatively, if that signal flagged only 5% of actually disputed transactions, then it probably isn’t very reliable for you.
++For example, select a 90-day period ending 60 days ago. Within that period, compare the set of authorizations scored as [risk_level](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-risk_level) = `highest` to the set of transactions that resulted in a fraud dispute. If that signal flagged 90% of transactions that resulted in a dispute, but only a small number of transactions that didn’t, then it’s probably a reliable indicator for you. Alternatively, if that signal flagged only 5% of actually disputed transactions, then it probably isn’t very reliable for you.
+ 
+ When defining your authorization logic, implement rules that accurately prevent fraudulent disputes but have limited impact on legitimate authorizations. Aim for a precision of ~10%, meaning that at least 1 in 10 authorizations declined by your logic are actually fraudulent.
+ 
+@@ -113,10 +103,10 @@
+ 
+ You receive the fraud risk assessment with every authorization webhook in both a plain english and numerical format.
+ 
+-- If you intend to use the assessment at face value, we recommend using [level](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-risk_level) as a simplified representation of an authorization’s riskiness.
+-- If you intend to build your own modeling logic on top of our score, you can improve precision by using [score](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-score). That allows more fine-grained control over your thresholds.
+-
+-Stripe regularly updates its risk models to address fraud trends and improve performance, but that doesn’t affect the analysis of [fraud_risk_assessment](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk). When we make updates, we recalibrate our scores so that the [fraud_risk_assessment](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk) values mean the same thing over time. In other words, a [score](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-score) of `50` today indicates the same level of risk as a `score` of `50` a year in the future.
++- We recommend using [risk_level](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-risk_level) to drive your decisions. Blocking or challenging authorizations with a `risk_level` of `highest` is the simplest way to act on the riskiest share of your traffic. Stripe tailors the level to your portfolio’s specific fraud rates and dynamically recalibrates it each time we retrain the model, so you don’t need to revisit thresholds as fraud patterns change.
++- The numerical [score](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-risk_assessment-fraud_risk-score) is available if you want to build your own modeling logic on top of Stripe’s assessment. If you do, prefer combining it with other signals over applying a fixed score cutoff.
++
++Stripe regularly updates its risk models to address fraud trends and improve performance. We do our best to keep scores stable in aggregate across these updates, but across model upgrades the action rate for a specific type of traffic can shift. Using `risk_level` insulates you from most of this variation because we recalibrate it to your fraud rates with each retrain.
+ 
+ ## Merchant dispute risk 
+ 

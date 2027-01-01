@@ -1,0 +1,46 @@
+---
+title: "November 2026 Tax Rate Object"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/tax_rates/object"
+raw_files:
+  - "stripe-changelog-acacia-2024-10-28-tax-retail-delivery-fee-2026-11-07.md"
+  - "stripe-api-tax-rates-object-2026-11-07.md"
+tags: [stripe, tax, tax-rates, api]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] Tax Rate object describes inclusive or exclusive tax and whether the rate is active. `active` defaults to true. When false, the rate is unavailable for new applications and Checkout Sessions. It still works for subscriptions and invoices that already use it (raw lines 28–40 and 57–58).
+
+## Automatic tax fields
+
+With `automatic_tax[enabled]=true`, nullable `effective_percentage` represents the rate actually used given product taxability and whether the user is registered to collect in the jurisdiction. The separate `percentage` field includes the statutory percentage of non-taxable jurisdictions under automatic tax (raw lines 51–52 and 79–80).
+
+`rate_type` appears only on rates created by Stripe Tax. It distinguishes fixed `flat_amount` and `percentage`, and can be null if no tax applies to the location. The nullable `flat_amount` carries the amount and currency for a flat rate. `jurisdiction_level` is null for manually defined rates (raw lines 54–55, 63–71, and 82–89).
+
+### October 2024 Acacia retail delivery fee tax type
+
+The `2024-10-28.acacia` changelog describes representing retail delivery fees for tangible personal property in Minnesota and Colorado. The REST table adds `retail_delivery_fee` to `tax_type` on Tax Rate Create, Update and the Tax Rate object, on Invoice Add Lines and Update Lines `lines[].tax_amounts[].tax_rate_data`, and in Tax Calculation summary, shipping and calculation-line-item tax breakdown details (changelog raw lines 5–30, 95–102).
+
+The separate field row adds `flat_amount` and `rate_type` to the Tax Rate object and to [[source-stripe-api-tax-calculations-object#Overview|Tax Calculation]] `tax_breakdown[].tax_rate_details`. The flat-rate addition is scoped to those response fields. The Python enum row also names an individual Invoice Line Item Update input, outside the REST change table's listed operations (changelog raw lines 24–30 and 36–45). See the release's linked jurisdiction guidance for rules beyond the API representation.
+
+## Display fields and example
+
+The rate’s `display_name` appears on the customer’s receipt email, PDF, and hosted invoice page. The `jurisdiction` label is used for reporting and can appear on the customer’s invoice. `description` is internal. The object fixture is non-live and leaves `country` and `state` null (raw lines 9–26 and 45–61). See raw lines 94–179 for the full tax-type enum.
+
+## Related Pages
+
+- [[stripe-tax#Manual Tax Rates (Legacy Alternative)]] — automatic and manual rate routes.
+- [[source-stripe-checkout-manual-tax-rates#TaxRate Object]] — manual Checkout rates and their dedicated API sections.
+
+## Related raw API references
+
+- [[raw/stripe-api-tax-rates-2026-11-07|Tax Rates API family]] — operation and event map.
+
+## Raw Sources
+
+- [[raw/stripe-changelog-acacia-2024-10-28-tax-retail-delivery-fee-2026-11-07|Retail delivery fee tax type and flat rates, 2024-10-28.acacia]]
+- [[raw/stripe-api-tax-rates-object-2026-11-07|Tax Rate object reference, captured 2026-11-07]]

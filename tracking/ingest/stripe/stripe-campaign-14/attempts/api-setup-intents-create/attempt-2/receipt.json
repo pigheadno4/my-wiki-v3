@@ -1,0 +1,115 @@
+{
+  "job_id": "api-setup-intents-create",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/setup_intents/create",
+  "raw_path": "raw/stripe-api-setup-intents-create-2026-11-07.md",
+  "raw_sha256": "df53e0dad708600091d8413d9856bf8ee121f8cfe9adc2e55799ac8933e39f9d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 140
+    },
+    {
+      "start": 141,
+      "end": 210
+    },
+    {
+      "start": 211,
+      "end": 280
+    },
+    {
+      "start": 281,
+      "end": 350
+    },
+    {
+      "start": 351,
+      "end": 420
+    },
+    {
+      "start": 421,
+      "end": 490
+    },
+    {
+      "start": 491,
+      "end": 560
+    },
+    {
+      "start": 561,
+      "end": 618
+    }
+  ],
+  "quotes": [
+    {
+      "text": "collect any required permissions to charge the payment method later.",
+      "location": "raw/stripe-api-setup-intents-create-2026-11-07.md:9"
+    },
+    {
+      "text": "It cannot be set to true when setting up a PaymentMethod for a Customer",
+      "location": "raw/stripe-api-setup-intents-create-2026-11-07.md:365"
+    },
+    {
+      "text": "the values in this request will take precedence.",
+      "location": "raw/stripe-api-setup-intents-create-2026-11-07.md:376"
+    },
+    {
+      "text": "Payment methods attached to other Accounts cannot be used with this SetupIntent.",
+      "location": "raw/stripe-api-setup-intents-create-2026-11-07.md:386"
+    },
+    {
+      "text": "this SetupIntent generates a `single_use` mandate after successful completion.",
+      "location": "raw/stripe-api-setup-intents-create-2026-11-07.md:600"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe to its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 20-24, 124-128, 259-264 and 735-739",
+      "finding": "Indexes Intent lifecycle, token migration and NZ BECS setup sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 115-124",
+      "finding": "Describes future-use setup, usage default, consent and later payment boundaries."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 127-135",
+      "finding": "Relays no-charge preparation and usage modes, links lifecycle source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-inapp-migrate-confirmation-tokens.md",
+      "scope": "lines 37-46 and 59-65",
+      "finding": "Cites creation and token precedence with server/client branches."
+    },
+    {
+      "path": "wiki/sources/source-stripe-nz-becs-migrate-from-processor.md",
+      "scope": "lines 27-34 and 49-52",
+      "finding": "Cites owner and confirmation fields for a scoped bank migration, with mandate prerequisites."
+    }
+  ],
+  "findings": [
+    "POST /v1/setup_intents prepares a payment method for later use. Attach and confirm after creation or set confirm=true to attempt immediately. Confirm defaults false. On overlap explicit create request values override ConfirmationToken fields.",
+    "When customer or customer_account is supplied, the SetupIntent's payment method attaches to the respective Customer or Account on successful setup. Methods attached to another owner of the respective type cannot be used. attach_to_self targets the in-context Stripe Account for own money movement and cannot be true when setting up a method for a Customer. flow_directions covers origin, destination or both.",
+    "Automatic methods must be Dashboard-enabled and compatible; allowed/excluded enums describe offer inputs and do not establish eligibility. Existing payment_method or payment_method_data support attaching or creating an instrument. mandate_data and return_url are confirm-only. use_stripe_sdk applies to server confirmation with supported client SDK handling next actions.",
+    "single_use creates a mandate on successful completion only for the listed methods. usage defaults off_session, while on_session is intended for reuse only with the customer present. The Endive test fixture returns requires_payment_method, no attached method and no mandate."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing setup guides cover ordinary future use and confirmation. A scoped API section can make the separate self-attachment and money movement conditions, owner attachment, confirm-only fields and single-use mandate restrictions discoverable together.",
+  "proposed_routing": "Add a dated SetupIntent Create API section in the existing PaymentIntents and SetupIntents lifecycle source under Saving a payment method. Cross-link ConfirmationToken and NZ BECS migration examples and route nested schemas and enum inventories to raw.",
+  "uncertainties": [
+    "The capture does not establish live eligibility of listed payment methods, nested requiredness, error schemas or combinations of all optional inputs. The creation fixture proves no successful setup or subsequent payment."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/setup_intents/create documents POST /v1/setup_intents, then attaching and confirming to collect required permissions for later charging, or immediate confirmation with confirm=true (default false) (raw lines 5-18 and 370-376). Explicit request properties override matching ConfirmationToken values. When customer or customer_account is supplied, the SetupIntent's payment method attaches to the respective Customer or Account on successful setup. Methods attached to another owner of the respective type cannot be used (raw lines 378-386). attach_to_self is for the in-context Stripe Account’s own money movement and cannot be true for Customer setup (raw lines 362-386). flow_directions selects inbound, outbound or both. mandate_data and return_url require confirm=true. single_use creates a mandate after successful setup for the specified methods. usage defaults off_session, with on_session for customer-present reuse only. Server confirmation can use client SDKs to handle next actions (raw lines 562-618). Allowed and excluded types, compatible Dashboard methods and payment method inputs configure the operation without proving eligibility (raw lines 62-63, 367-368, 391-392 and 582-594). The Endive test fixture remains requires_payment_method, with no method or mandate (raw lines 22-58). Error details and live setup/payment are unverified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/setup_intents/create. The indexed Intent lifecycle, mobile token migration and NZ BECS routes already cover future-use basics, token precedence and scoped customer attachment. Add a concise Create API subsection for factual self versus customer attachment, flow directions, confirm-only gates and single-use mandate eligibility (raw lines 362-386, 562-575 and 596-618). Nested schemas and enumerated method links should remain navigation. Preserve the dated Endive sample as unconfirmed test evidence (raw lines 14-18 and 22-58) and distinguish configuration from customer authorization, completed setup and future payment."
+  }
+}

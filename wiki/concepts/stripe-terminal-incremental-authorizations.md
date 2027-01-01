@@ -17,7 +17,7 @@ Incremental authorizations allow merchants to increase the authorized amount on 
 | Mastercard | All |
 | American Express | All |
 | Discover | Transportation, hospitality, food service, car rental, recreation (restricted — see source for full list) |
-| China UnionPay (November 2026 private preview) | Car rental and automobile rental agencies, hotels, motels, resorts and steamship or cruise lines. Selected Asia-Pacific and European markets. Request access through Stripe Sales. |
+| China UnionPay | Car rental and automobile rental agencies, hotels, motels, resorts and steamship or cruise lines. November 2026 described private preview in selected Asia-Pacific and European markets through Stripe Sales. December 29 directs readers to verify country and reader availability without confirming broader access. |
 
 Additional restrictions:
 
@@ -34,7 +34,7 @@ For Android `stripeterminal@6.0.0`, the SDK builder defaults to `CaptureMethod.A
 
 ### 1. Create PaymentIntent with incremental auth support
 
-The November 2026 guide also requires explicit `captureMethod: 'manual'` for React Native SDK `0.0.1-beta.34` and later. The Swift and Kotlin creation snippets and the Swift confirmation setup omit the manual setting. Set it explicitly alongside the incremental authorization request flag. The Node example below is from the May 2026 capture. November’s server example uses `allowed_payment_method_types[]=card_present`. See [[stripe-payment-intents]] for the separate versioned Node request boundary.
+The November 2026 guide also requires explicit `captureMethod: 'manual'` for React Native SDK `0.0.1-beta.34` and later. In November the Swift and Kotlin creation snippets and the Swift confirmation setup omit the manual setting. The [[source-stripe-terminal-incremental-authorizations#December 29, 2026 · Incremental authorizations|December examples]] set manual capture on creation in Swift and Kotlin. Check the separate Swift confirmation setup as well. Set it explicitly alongside the incremental authorization request flag. The Node example below is from the May 2026 capture. November’s server example uses `allowed_payment_method_types[]=card_present`. See [[stripe-payment-intents]] for the separate versioned Node request boundary.
 
 ```javascript
 const paymentIntent = await stripe.paymentIntents.create({
@@ -94,3 +94,7 @@ For online (non-Terminal) incremental authorization, see [[stripe-incremental-au
 - [[source-stripe-terminal-incremental-authorizations]] — May and November 2026 Terminal guides for payment eligibility, versioned manual capture setup, increment, and capture outcomes.
 - [[source-stripe-terminal-on-receipt-tipping]] — mentions incremental auth as fallback when overcapture limits are exceeded
 - [[stripe-terminal-extended-authorizations]] — related: extends the capture window (vs increasing the amount)
+
+## December 2026 documentation
+
+- [[source-stripe-terminal-incremental-authorizations#December 29, 2026 · Incremental authorizations|Incremental authorizations]] — Stripe Terminal incremental authorizations guide for card-present eligibility, manual capture setup and server-side increment and capture outcomes.

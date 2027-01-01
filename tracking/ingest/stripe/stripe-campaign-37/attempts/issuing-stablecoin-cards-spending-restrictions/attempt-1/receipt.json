@@ -1,0 +1,88 @@
+{
+  "job_id": "issuing-stablecoin-cards-spending-restrictions",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/stablecoin-cards/spending-restrictions",
+  "raw_path": "raw/stripe-issuing-stablecoin-cards-spending-restrictions-2026-11-07.md",
+  "raw_sha256": "dac3a9c0e52b858f8d89efb5a75a9b71bdb73e69e220f899ca89261ba7abc1fe",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 46
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe declines authorizations that break these rules, and can add restrictions to meet evolving bank and compliance requirements.",
+      "location": "raw/stripe-issuing-stablecoin-cards-spending-restrictions-2026-11-07.md:9"
+    },
+    {
+      "text": "| 6011 | Financial institutions: automated cash disbursements (ATMs) |",
+      "location": "raw/stripe-issuing-stablecoin-cards-spending-restrictions-2026-11-07.md:21"
+    },
+    {
+      "text": "Spending at businesses in these merchant categories is limited to a weekly amount for each cardholder:",
+      "location": "raw/stripe-issuing-stablecoin-cards-spending-restrictions-2026-11-07.md:32"
+    },
+    {
+      "text": "Your spending controls can set lower limits, but they can’t raise the program limits.",
+      "location": "raw/stripe-issuing-stablecoin-cards-spending-restrictions-2026-11-07.md:42"
+    },
+    {
+      "text": "If a cardholder enters an incorrect PIN three consecutive times, the PIN becomes blocked and the card’s status is set to `inactive`.",
+      "location": "raw/stripe-issuing-stablecoin-cards-spending-restrictions-2026-11-07.md:44"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Links to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing stablecoin cards and Issuing spending controls",
+      "finding": "Routes custody and hold material and a separate general spending control guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions",
+      "finding": "Routes spending-control ordering, general ATM withdrawals and stablecoin holds."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-controls-spending-controls.md",
+      "scope": "Limits and aggregation",
+      "finding": "Gives separate general defaults with stablecoin commercial and consumer qualification but no built-in MCC matrix."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-purchases-atm-usage.md",
+      "scope": "Access and restrictions and Authorization signals",
+      "finding": "General eligible US-issued card guide identifies ATM MCC 6011. Stablecoin-specific capture explicitly blocks that code."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-cards-pin-management.md",
+      "scope": "Online and offline changes and blocks",
+      "finding": "Separately distinguishes online inactivation and offline blocking behavior from the short stablecoin guide PIN statement."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-bridge-stablecoin-cards-hold-details.md",
+      "scope": "Reserves and fee reversals",
+      "finding": "Supplies separately qualified reserve rows and fee readback."
+    }
+  ],
+  "findings": [
+    "The dated stablecoin-backed program rules apply in addition to merchant-configured spending controls and decline rule-breaking authorizations. Stripe says it may add restrictions. The blocked MCC table includes ATM 6011, manual disbursement 6010 and the other specifically listed classifications (raw lines 9-28).",
+    "MCCs 4829, 6211 and 6540 instead receive weekly per-cardholder limits. The default program maximum depends on program type. Custom controls can reduce limits but cannot raise those maximums (raw lines 30-42).",
+    "The stablecoin guide says three consecutive wrong PIN entries block the PIN and set Card status to inactive. Its linked general PIN guide separately details online and offline differences. Restaurant/car rental reserve is a hold at authorization, with separate reserve rules elsewhere (raw lines 44-46)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Rule precedence and the hard-block versus weekly-limited categories, particularly the ATM exception, carry actionable eligibility information that generic spending and ATM routes do not capture.",
+  "proposed_routing": "Draft wiki/sources/source-stripe-issuing-stablecoin-cards-spending-restrictions.md with exact blocked and limited MCC locators. Link from general spending controls and ATM eligibility, Stripe Issuing Authorizations and transactions, and the provider Issuing stablecoin cards group. Retain PIN and reserve workflow links as distinct.",
+  "uncertainties": [
+    "The capture does not specify numeric weekly cap, reset boundary, exact decline code or every possible future restriction. Keep uniform dated restrictions separate from program-specific default amounts and broader eligible Issuing products.",
+    "Its concise PIN statement does not separately resolve offline PIN behavior or recovery. Its reserve examples do not establish reserve percentages."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/stablecoin-cards/spending-restrictions documents dated Stripe-enforced restriction checks for every stablecoin-backed card program in addition to issuer-configured rules. Stripe declines violations and may add restrictions. The blocked MCC table includes 6011 ATM and 6010 manual cash disbursement among other categories (raw lines 9-28). MCCs 4829, 6211 and 6540 are weekly per-cardholder limited categories. Defaults depend on the program and configured controls can lower the ceiling without raising it (raw lines 30-42). The capture says three consecutive incorrect PIN attempts block the PIN and mark the Card inactive, and some categories with larger capture than authorization incur a reserve hold at authorization (raw lines 44-46). It gives no numerical weekly cap or exact decline code.",
+    "Q2": "https://docs.stripe.com/issuing/stablecoin-cards/spending-restrictions should be source_required. The existing spending-control and ATM guides cover general categories and eligible US-issued withdrawal access. This capture supplies a separate stablecoin restriction matrix with 6011 explicitly blocked, weekly limited MCCs, and a cannot-raise cap constraint (raw lines 9-42). Route it from those general guides, the Issuing concept and provider stablecoin catalog. Keep the short PIN inactivation statement qualified to this guide, with separate PIN blocking/unblocking and hold documentation as navigation rather than inferring offline behavior or percentages here (raw lines 44-46)."
+  }
+}

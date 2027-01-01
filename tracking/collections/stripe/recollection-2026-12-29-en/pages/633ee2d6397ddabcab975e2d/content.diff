@@ -1,0 +1,52 @@
+--- raw/stripe-financial-connections-tokenized-account-numbers-2026-11-07.md
++++ raw/stripe-financial-connections-tokenized-account-numbers-2026-12-29.md
+@@ -53,7 +53,7 @@
+ To determine if a [Financial Connections Account](https://docs.stripe.com/api/financial_connections/accounts.md) has a TAN, reference the [identifier_type](https://docs.stripe.com/api/financial_connections/accounts/object.md#financial_connections_account_object-account_numbers-identifier_type) field on the objects in the [account_numbers](https://docs.stripe.com/api/financial_connections/accounts/object.md#financial_connections_account_object-account_numbers) array,  which is set to `tokenized_account_number` if the account number is a TAN. The `identifier_type` of a real account number is set to `account_number`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIALCONNECTIONSACCOUNT_ID}} \
++curl https://api.stripe.com/v1/financial_connections/accounts/{{FINANCIAL_CONNECTIONS_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -133,7 +133,7 @@
+ > 
+ > ACH payments processed off Stripe with a deactivated or expired TAN also fail, but your processor might not reject the payment at submission. Avoid submitting payments with unusable TANs to prevent downstream failures.
+ 
+-Ask your customer to relink the bank account or link a different one, then create a PaymentMethod.
++Ask your customer to relink their bank account or link a different one. If they relink the same Financial Connections account, Stripe automatically updates the existing PaymentMethod. If they link a different account, create a new PaymentMethod.
+ 
+ ### External bank accounts
+ 
+@@ -143,7 +143,7 @@
+ 
+ To identify affected External Bank Accounts in your webhook handler, check whether the External Bank Account’s `status` is set to `tokenized_account_number_deactivated`.
+ 
+-Ask your customer to relink the bank account or link a different one, then create an External Bank Account.
++Ask your customer to relink their bank account or link a different one. If they relink the same Financial Connections account, Stripe automatically updates the existing External Bank Account. If they link a different account, create a new External Bank Account.
+ 
+ ## TAN details by bank
+ 
+@@ -151,19 +151,9 @@
+ 
+ | Institution name | Details | Effective date |
+ | --- | --- | --- |
+-| Chase | Customers can revoke access to a TAN through the Chase Security Center.
+-
+-When customers connect or reconnect a Chase account, they must choose a consent period of **6 months**, **1 year**, or **always**. If they choose 6 months or 1 year, Chase deactivates the TAN when the consent period ends. | Phased rollout from August 21 through November 2, 2026.
+-
+-Connections created before August 21, 2026, aren’t subject to time-limited consent unless the customer reconnects the account after August 21, 2026. |
+-| PNC Bank | Customers can revoke access to a TAN through PNC Online Banking.
+-
+-PNC temporarily applied time-based expiration to TANs issued after August 18, 2024, and before September 9, 2024. PNC might apply time-based expiration again.
+-
+-A new TAN can take up to 45 minutes to activate after issuance. | Accounts linked after August 18, 2024. |
+-| US Bank | US Bank TANs don’t expire, and customers can’t revoke them.
+-
+-A new TAN can take up to 45 minutes to activate after issuance. | TANs were rolled out to some accounts from November 30, 2025, through April 30, 2026. Applies to all accounts linked after April 30, 2026. |
++| Chase | Customers can revoke access to a TAN through the Chase Security Center.  When customers connect or reconnect a Chase account, they must choose a consent period of **6 months**, **1 year**, or **always**. If they choose 6 months or 1 year, Chase deactivates the TAN when the consent period ends. | Phased rollout from August 21 through November 2, 2026.  Connections created before August 21, 2026, aren’t subject to time-limited consent unless the customer reconnects the account after August 21, 2026. |
++| PNC Bank | Customers can revoke access to a TAN through PNC Online Banking.  PNC temporarily applied time-based expiration to TANs issued after August 18, 2024, and before September 9, 2024. PNC might apply time-based expiration again.  A new TAN can take up to 45 minutes to activate after issuance. | Accounts linked after August 18, 2024. |
++| US Bank | US Bank TANs don’t expire, and customers can’t revoke them.  A new TAN can take up to 45 minutes to activate after issuance. | TANs were rolled out to some accounts from November 30, 2025, through April 30, 2026. Applies to all accounts linked after April 30, 2026. |
+ 
+ ## See also
+ 

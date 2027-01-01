@@ -1,0 +1,561 @@
+--- raw/stripe-global-payouts-credential-reuse-2026-11-07.md
++++ raw/stripe-global-payouts-credential-reuse-2026-12-29.md
+@@ -11,26 +11,30 @@
+ 
+ ## Availability
+ 
+-Credential reuse for Global Payouts is in public preview, and is available to eligible users who are using v2 Accounts. Inbound-to-outbound credential reuse isn’t supported for Stripe accounts based in India. This restriction applies to your Stripe account’s country, not your customer’s location, the recipient’s country, or the card’s issuing country.
+-
+-You can reuse credentials attached to customer-configured `Account` objects that you create with Accounts v2. You can also enable **Reusable payment methods for Global Payouts** in your [Dashboard](https://dashboard.stripe.com/settings/previews) to project existing `Customer` objects and their eligible `PaymentMethod` objects to v2 `Account` and `PayoutMethod` objects.
++Credential reuse for Global Payouts is available to eligible integrations that [represent customers using the Accounts v2 API](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md). If you use the Customers API, you must first [migrate to use the Accounts v2 API](https://docs.stripe.com/global-payouts/credential-reuse.md#migrate-to-accounts-v2).
++
++Stripe accounts based in India aren’t supported. This restriction applies to your Stripe account’s country, not your customer’s location, the recipient’s country, or the card’s issuing country. For example, a US-based integration can reuse credentials for a customer `Account` in India, but an India-based integration can’t reuse credentials for any customer `Account`.
+ 
+ Use the latest preview API version compatible with your integration. The earliest supported version of credential reuse is `2026-04-22.preview`.
+ 
+-## Supported payment methods
+-
+-You can reuse credentials from [PaymentMethods](https://docs.stripe.com/api/payment_methods/object.md) for the following payment method types:
++## Supported payment method types
++
++You can reuse credentials from *PaymentMethods* (PaymentMethods represent your customer's payment instruments, used with the Payment Intents or Setup Intents APIs) for the following payment method types:
+ 
+ - US, EU, and UK debit cards
+ - US bank accounts (ACH direct debit)
+ 
++As Stripe adds support for more payment method types for credential reuse, eligible credentials of those types automatically appear in [list PayoutMethods](https://docs.stripe.com/api/v2/money-management/payout-methods/list.md?api-version=preview) responses. If your integration supports only certain payout method types, filter the results to include only those types. You must still [enable the payout method](https://docs.stripe.com/global-payouts/credential-reuse.md#enable-the-payoutmethod) before you use it for payouts.
++
+ You can’t reuse credentials from cards added through a digital wallet, such as Apple Pay or Google Pay, or from legacy [Cards](https://docs.stripe.com/api/cards.md) or [Sources](https://docs.stripe.com/api/sources.md).
+ 
+-If you [share customers and payment methods across accounts](https://docs.stripe.com/get-started/account/orgs/sharing/customers-payment-methods.md), reuse payment method credentials in the account that collected them. You can’t use them to create a payout method for a different account in the sharing group.
++If you [share customers and payment methods across accounts in your organization](https://docs.stripe.com/get-started/account/orgs/sharing/customers-payment-methods.md), you can only reuse payment method credentials in the account that collected them. You can’t use them to create a payout method for a different account in the sharing group.
+ 
+ ## Use API keys
+ 
+-Sandbox secret keys work with the Global Payouts APIs, but full-access secret keys (`sk_live_...`) don’t work in live mode. For live requests, use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md). For a standard integration, [create one in the Dashboard](https://dashboard.stripe.com/apikeys/create) with these permissions:
++Sandbox secret keys work with the Global Payouts APIs, but full-access keys don’t work in live mode. For live requests, use a secret key with limited permissions. To get started, [create a secret key](https://dashboard.stripe.com/apikeys/create) and in **Start with a template**, under **Money movement**, select **Send payouts to recipients**.
++
++The key needs these permissions. If you build a custom key, or the template doesn’t include one of them, add it before you create the key:
+ 
+ - `Recipient Configuration: Write`
+ - `Merchant Configuration: Write`
+@@ -41,39 +45,43 @@
+ 
+ ## How credential reuse works
+ 
+-Use the Accounts v2 API to represent each of your end users with one `Account` object that supports all interactions with them, including both payments and payouts.
+-
+-When you create an `Account` with the [customer configuration](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer) using the v2 API, Stripe automatically creates a v1 [Customer](https://docs.stripe.com/api/customers/object.md) object (ID prefix `cus_`) alongside the v2 `Account` object (ID prefix `acct_`).
+-
+-When you opt in to the credential reuse preview feature in [Dashboard Settings](https://dashboard.stripe.com/settings/previews), Stripe enables the Accounts v2 preview and copies each existing `Customer` object to a related v2 `Account` object with the `customer` configuration. You can find the ID of the `Account` object in the `Customer` object’s [customer_account](https://docs.stripe.com/api/customers/object.md#customer_object-customer_account) property.
+-
+-If you create a `Customer` object after opting in to the credential reuse preview, Stripe automatically creates a corresponding `Account` object with the `customer` configuration. However, we recommend that you create `Account` objects directly. If you create a `Customer`, listen for the [v2.core.account.created](https://docs.stripe.com/api/v2/core/events/event-types.md#v2_event_types-v2.core.account.created) webhook event. An event with a `related_object.id` that matches the [customer_account](https://docs.stripe.com/api/customers/object.md#customer_object-customer_account) property of the `Customer` object indicates that the related `Account` object has been created.
+-
+-The following `Customer` object properties are related to the corresponding `Account` object properties:
+-
+-| Customer property | Account property |
+-| --- | --- |
+-| [name](https://docs.stripe.com/api/customers/object.md#customer_object-name) | [display_name](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-display_name) |
+-| [email](https://docs.stripe.com/api/customers/object.md#customer_object-email) | [contact_email](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-contact_email) |
+-| [address](https://docs.stripe.com/api/customers/object.md#customer_object-address) | - [identity.individual.address](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity-individual-address) if the entity type is `individual`
+-- [identity.business_details.address](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity-business_details-address) if the entity type is any type other than `individual` |
+-| [phone](https://docs.stripe.com/api/customers/object.md#customer_object-phone) | - [identity.individual.phone](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity-individual-phone) if the entity type is `individual`
+-- [identity.business_details.phone](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity-business_details-phone) if the entity type is any type other than `individual` |
+-| [preferred_locales](https://docs.stripe.com/api/customers/object.md#customer_object-preferred_locales) | [defaults.locales](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-locales) |
+-| [metadata](https://docs.stripe.com/api/customers/object.md#customer_object-metadata) | [metadata](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-metadata) |
+-| [shipping](https://docs.stripe.com/api/customers/object.md#customer_object-shipping) | [configuration.customer.shipping](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer-shipping) |
+-| [business_name](https://docs.stripe.com/api/customers/object.md#customer_object-business_name) | [identity.business_details.registered_name](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity-business_details-registered_name) |
+-| [tax_exempt](https://docs.stripe.com/api/customers/object.md#customer_object-tax_exempt) | [configuration.customer.automatic_indirect_tax.exempt](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-automatic_indirect_tax) |
+-| [invoice_prefix](https://docs.stripe.com/api/customers/object.md#customer_object-invoice_prefix) | [configuration.customer.billing.invoice.prefix](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-billing-invoice-prefix) |
+-
+-## Create an Account
+-
+-This workflow assumes that you’re directly creating `Account` objects using the Accounts v2 API. Each Account must have the `customer` and `recipient` configurations, which you can set when you create the `Account`. You can also add them later by [updating the Account](https://docs.stripe.com/api/v2/core/accounts/update.md).
++When credential reuse is enabled, adding a `PaymentMethod` to an eligible `Account` automatically adds an associated `PayoutMethod`. However, you must enable the `PayoutMethod` before you can use it.
++
++Any updates to the `PaymentMethod` that are relevant to the `PayoutMethod`, such as the card expiration date, automatically propagate to the `PayoutMethod`. You can’t update a `PayoutMethod` directly.
++
++## Prepare your integration
++
++Before you collect payment credentials, enable the payment method types you want to support and configure event destinations for `PayoutMethod` events.
++
++### Enable payment method types
++
++Go to the [Payment methods](https://dashboard.stripe.com/settings/payment_methods) page in your Dashboard and enable the payment method types that you want to support:
++
++- **Cards** for US, EU, and UK debit cards
++- **ACH Direct Debit** for US bank accounts
++
++### Set up PayoutMethod notifications
++
++Stripe creates the `PayoutMethod` asynchronously. To be notified when a `PayoutMethod` is created, [set up an event destination](https://docs.stripe.com/events/set-up-events.md) to listen for the [v2.money_management.payout_method.created](https://docs.stripe.com/api/v2/money-management/payout-methods/event-types.md?api-version=preview#v2_payout_methods_event_types-v2.money_management.payout_method.created) event.
++
++To be notified when a `PaymentMethod` update propagates to the associated `PayoutMethod`, set up an event destination to listen for the [v2.money_management.payout_method.updated](https://docs.stripe.com/api/v2/money-management/payout-methods/event-types.md?api-version=preview#v2_payout_methods_event_types-v2.money_management.payout_method.updated) event.
++
++When you receive webhook events, make sure to [verify the event signatures](https://docs.stripe.com/webhooks.md#verify-events) and use [Stripe’s public IP address list](https://docs.stripe.com/ips.md).
++
++## Create the customer Account
++
++This workflow assumes that you’re directly creating `Account` objects using the Accounts v2 API.
++
++To represent a customer and store payment methods, an `Account` must have the `customer` configuration. To receive payouts using Global Payouts, an `Account` must have the `recipient` configuration and at least one active [payout capability](https://docs.stripe.com/global-payouts/recipient-creation.md?dashboard-or-api=api#capabilities).
++
++You can add configurations and request capabilities when you create an `Account`, or [update](https://docs.stripe.com/api/v2/core/accounts/update.md) it later. For example, you can enable Global Payouts for an existing customer `Account` by updating it to add the `recipient` configuration and request a payout capability.
++
++This example creates a customer `Account` that can receive payouts to a bank account:
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "jenny.rosen@example.com",
+     "display_name": "Jenny Rosen",
+@@ -112,94 +120,34 @@
+   }'
+ ```
+ 
+-If you create `Customer` objects instead, [retrieve the Account ID from the Customer’s customer_account property](https://docs.stripe.com/global-payouts/credential-reuse.md#retrieve-existing-ids).
+-
+-## Optional: Retrieve Account IDs for existing Customer objects
+-
+-If you have existing `Customer` objects and have opted in to the credential reuse preview feature in Settings, each of your `Customer` objects has a related `Account` object. To get the ID of the `Account` object related to a `Customer` object, [retrieve the Customer](https://docs.stripe.com/api/customers/retrieve.md) and look at the `customer_account` property.
+-
+-```curl
+-curl https://api.stripe.com/v1/customers/cus_123 \
+-  -u "<<YOUR_SECRET_KEY>>:"
+-```
+-
+-The `customer_account` property contains the `Account` ID:
+-
+-```json
+-{
+-  "id": "cus_123",
+-  "object": "customer",
+-  "customer_account": "acct_123",
+-  // other customer fields
+-}
+-```
+-
+-## Collect credentials
+-
+-### Configure webhook notifications
+-
+-Before you collect payment method information, [set up an event destination](https://docs.stripe.com/events/set-up-events.md) to receive the [v2.money_management.payout_method.created](https://docs.stripe.com/api/v2/money-management/payout-methods/event-types.md?api-version=preview#v2_payout_methods_event_types-v2.money_management.payout_method.created) event. When receiving webhooks, [verify event signatures](https://docs.stripe.com/webhooks.md#verify-events) and use [Stripe’s public IP address list](https://docs.stripe.com/ips.md).
+-
+-### Collect payment method information
+-
+-1. Enable **Cards** and **ACH Direct Debit** in the Dashboard [Payment methods](https://dashboard.stripe.com/settings/payment_methods) page.
+-2. Use the [Payment Element](https://docs.stripe.com/payments/payment-element.md) or any custom Checkout integration to collect payment method credentials. Create a [SetupIntent](https://docs.stripe.com/api/setup_intents/create.md) or [PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md) and attach it to the `Account` object using the `customer_account` parameter.
+-3. Use `payment_method_data` to specify information about the bank account or debit card. This example uses `us_bank_account`:
+-
+-```curl
+-curl https://api.stripe.com/v1/setup_intents \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -d confirm=true \
+-  -d customer_account=acct_123 \
+-  -d "mandate_data[customer_acceptance][accepted_at]=1678942624" \
+-  -d "mandate_data[customer_acceptance][type]=offline" \
+-  -d "payment_method_data[billing_details][address][line1]=123 Main St" \
+-  -d "payment_method_data[billing_details][address][postal_code]=94105" \
+-  --data-urlencode "payment_method_data[billing_details][email]=jenny.rosen@example.com" \
+-  -d "payment_method_data[billing_details][name]=Jenny Rosen" \
+-  -d "payment_method_data[type]=us_bank_account" \
+-  -d "payment_method_data[us_bank_account][account_holder_type]=individual" \
+-  -d "payment_method_data[us_bank_account][account_number]=000123456789" \
+-  -d "payment_method_data[us_bank_account][routing_number]=110000000" \
+-  -d "payment_method_options[us_bank_account][verification_method]=automatic" \
+-  --data-urlencode "return_url=https://www.stripe.com"
+-```
+-
+-```json
+-{
+-  "id": "seti_123",
+-  "object": "setup_intent",
+-  "customer_account": "acct_123",
+-  "payment_method": "pm_123",
+-  "payment_method_types": [
+-    "us_bank_account"
+-  ],
+-  // Other SetupIntent fields
+-  "status": "succeeded"
+-}
+-```
+-
+-Stripe projects the eligible `PaymentMethod` to a `PayoutMethod` asynchronously. The ID starts with a different prefix than `pm_`, depending on the credential type (for example, `usba_` or `card_`).
+-
+-### Retrieve the new payout method ID
+-
+-When Stripe finishes projecting the credential, use `related_object.id` from the `v2.money_management.payout_method.created` event as the new `PayoutMethod` ID.
+-
+-#### Webhooks
+-
+-Listen for `v2.money_management.payout_method.created`:
+-
+-```json
+-{
+-  "id": "evt_123",
++## Collect payment credentials and create the PaymentMethod
++
++You can use [any payment flow](https://docs.stripe.com/payments/use-cases/get-started.md) to collect payment method information, as long as it attaches a supported `PaymentMethod` to a v2 `Account` representing the customer. You don’t have to create a payment.
++
++In most cases, Stripe recommends that you use [dynamic payment methods](https://docs.stripe.com/payments/payment-methods/dynamic-payment-methods.md), which lets Stripe decide which payment methods to present to a given customer. To restrict the presented options to payment method types that support credential reuse, you can create a [payment method configuration](https://docs.stripe.com/payments/payment-method-configurations.md).
++
++For specific instructions, see the docs on collecting and saving [cards](https://docs.stripe.com/payments/cards/save-and-reuse.md?credential-management=stripe-managed&intent-type=save-without-charging) and [US bank accounts (ACH)](https://docs.stripe.com/payments/ach-direct-debit/set-up-payment.md?payment-ui=elements). In examples that use a `customer` parameter to provide a `Customer` ID, instead provide the ID of the v2 `Account` in the `customer_account` parameter.
++
++## Retrieve and enable the PayoutMethod
++
++Stripe automatically projects an eligible `PaymentMethod` to a `PayoutMethod`. The prefix of the `PayoutMethod` ID depends on the credential type (for example, `usba_` or `card_`). Because Stripe creates the `PayoutMethod` asynchronously, listen for the creation event to get the `PayoutMethod` ID. You can also search for it using the Payout Methods API.
++
++### Retrieve the PayoutMethod
++
++#### Listen for the event
++
++Use the [webhook](https://docs.stripe.com/webhooks.md) that you set up to listen for the `v2.money_management.payout_method.created` event. The event notification includes the `PayoutMethod` ID in its [related_object.id](https://docs.stripe.com/api/v2/core/events/event-types.md#v2_event_types-v2.money_management.payout_method.created-related_object-id) property:
++
++```json
++{
++  "id": "{{EVENT_ID}}",
+   "object": "v2.core.event",
+   "type": "v2.money_management.payout_method.created",
+   "created": "2026-04-29T12:00:00+0000",
+   "related_object": {
+-    "id": "usba_test_123", // The new v2 payout method ID
++    "id": "{{PAYOUT_METHOD_ID}}", // The new PayoutMethod ID
+     "type": "v2.money_management.payout_method",
+-    "url": "/v2/money_management/payout_methods/usba_test_123"
++    "url": "/v2/money_management/payout_methods/{{PAYOUT_METHOD_ID}}"
+   },
+   "changes": null,
+   "context": null,
+@@ -209,57 +157,40 @@
+ }
+ ```
+ 
+-A new `PayoutMethod` isn’t ready for money movement until you [enable](https://docs.stripe.com/global-payouts/credential-reuse.md#enable-the-payout-method) it. Its usage status is initially `disabled` for both payments and transfers:
+-
+-```json
+-{
+-  "id": "usba_test_123",
+-  "object": "v2.money_management.payout_method",
+-  "alternative_reference": {
+-    "id": "pm_123",
+-    "type": "payment_method"
+-  },
+-  "usage_status": {
+-    "payments": "disabled",
+-    "transfers": "disabled"
+-  }
+-}
+-```
+-
+-#### ListPayoutMethods
+-
+-Alternatively, use [List PayoutMethods](https://docs.stripe.com/api/v2/money-management/payout-methods/list.md?api-version=preview) to find the projected `PayoutMethod`. Set the `Stripe-Context` header to the customer Account ID created in Step 1, then match `alternative_reference.id` to the original `pm_` ID:
++#### Search for the PayoutMethod
++
++Search for the projected `PayoutMethod` by calling [list PayoutMethods](https://docs.stripe.com/api/v2/money-management/payout-methods/list.md?api-version=preview) and setting the `Stripe-Context` header to the customer `Account` ID. For example:
+ 
+ ```curl
+ curl https://api.stripe.com/v2/money_management/payout_methods \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
+-```
+-
+-The response contains the new `PayoutMethod` ID:
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
++```
++
++Search the results for the entry whose [alternative_reference.id](https://docs.stripe.com/api/v2/money-management/payout-methods/list.md?api-version=preview#v2_list_payout_methods-response-data-alternative_reference-id) property matches the ID of the `PaymentMethod`. That entry’s [id](https://docs.stripe.com/api/v2/money-management/payout-methods/list.md?api-version=preview#v2_list_payout_methods-response-data-id) property contains the new `PayoutMethod` ID:
+ 
+ ```json
+ {
+   "data": [
+     {
+-      "id": "usba_test_123", // The new v2 payout method ID
++      "id": "{{PAYOUT_METHOD_ID}}", // The new PayoutMethod ID
+       "object": "v2.money_management.payout_method",
+       "alternative_reference": {
+-        "id": "pm_123", // The ID of the underlying payment method
++        "id": "{{PAYMENT_METHOD_ID}}", // The ID of the associated PaymentMethod
+         "type": "payment_method"
+       },
++      "archived": false,
+       "available_payout_speeds": [
+         "instant",
+         "standard"
+       ],
+       "bank_account": {
+-        "archived": false,
+         "bank_account_type": "checking",
+         "bank_name": "STRIPE TEST BANK",
+         "branch_number": null,
+         "country": "US",
+-        "enabled_delivery_options": [
++        "enabled_delivery_schemes": [
+           "local"
+         ],
+         "financial_connections_account": null,
+@@ -284,30 +215,47 @@
+ }
+ ```
+ 
+-### Enable the payout method
+-
+-To enable a credential for outbound payments, [create an OutboundSetupIntent](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/create.md?api-version=preview) with the `PayoutMethod` ID from `related_object.id`. Set the `Stripe-Context` header to the customer Account ID:
++### Enable the PayoutMethod
++
++By default, both payments and transfers are disabled. You can’t use the `PayoutMethod` until you enable them.
++
++```json
++{
++  "id": "{{PAYOUT_METHOD_ID}}",
++  "object": "v2.money_management.payout_method",
++  "alternative_reference": {
++    "id": "{{PAYMENT_METHOD_ID}}",
++    "type": "payment_method"
++  },
++  "usage_status": {
++    "payments": "disabled",
++    "transfers": "disabled"
++  }
++}
++```
++
++To enable the `PayoutMethod`, [create an OutboundSetupIntent](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/create.md?api-version=preview). Set the `Stripe-Context` header to the customer `Account` ID and pass the `PayoutMethod` ID in the `payout_method` parameter. For example:
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+-    "payout_method": "usba_test_123",
++    "payout_method": "{{PAYOUT_METHOD_ID}}",
+     "usage_intent": "payment"
+   }'
+ ```
+ 
+-[Create an OutboundSetupIntent](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/create.md?api-version=preview) to complete setup. The OutboundSetupIntent response contains the updated `PayoutMethod`:
+-
+-```json
+-{
+-  "id": "osi_test_123",
++The response contains the updated `PayoutMethod` in its [payout_method](https://docs.stripe.com/api/v2/money-management/outbound-setup-intents/object.md?api-version=preview#v2_outbound_setup_intent_object-payout_method) property:
++
++```json
++{
++  "id": "{{OUTBOUND_SETUP_INTENT_ID}}",
+   "object": "v2.money_management.outbound_setup_intent",
+   "next_action": null,
+   "payout_method": {
+-    "id": "usba_test_123",
++    "id": "{{PAYOUT_METHOD_ID}}",
+     "object": "v2.money_management.payout_method",
+     "usage_status": {
+       "payments": "eligible",
+@@ -319,82 +267,67 @@
+ }
+ ```
+ 
+-## Send the payout to the recipient
+-
+-### Request Account recipient capabilities
+-
+-To let an `Account` receive payouts, request Global Payouts capabilities on its `recipient` configuration the same way you would for any [Global Payouts](https://docs.stripe.com/global-payouts.md) recipient, either when you create the `Account` or by updating it later. See [Create a recipient](https://docs.stripe.com/global-payouts/recipient-creation.md#create-recipients-with-no-code) for the Dashboard and API steps, and [Capabilities](https://docs.stripe.com/global-payouts/recipient-creation.md?dashboard-or-api=api#capabilities) for the full list of capabilities you can request. You can optionally set a [default payout method](https://docs.stripe.com/global-payouts/recipient-creation.md?dashboard-or-api=api#set-a-default-payout-method-for-a-recipient) for the `Account`, so Stripe knows which method to use for a currency if a payout doesn’t specify one.
++Optionally, you can make the `PayoutMethod` the customer `Account`’s [default PayoutMethod for the associated currency](https://docs.stripe.com/global-payouts/recipient-creation.md?dashboard-or-api=api#set-a-default-payout-method-for-a-recipient).
++
++## Send a payout to the recipient customer
++
++Before you send a payout, [confirm that the Global Payouts recipient capability you requested is active](https://docs.stripe.com/global-payouts/recipient-creation.md?dashboard-or-api=api#confirm-recipient-is-enabled). You can’t send a payout to the `Account` unless the capability’s `status` is `active`.
++
++If the capability is active, [send the payout](https://docs.stripe.com/global-payouts/send-money.md) normally.
++
++## Manage credential updates
++
++When a `PaymentMethod` update applies to the associated `PayoutMethod` (for example, [detaching a payment method from a customer](https://docs.stripe.com/api/payment_methods/detach.md) or [updating a card’s expiration date](https://docs.stripe.com/api/payment_methods/update.md#update_payment_method-card-exp_year)), it automatically propagates to the `PayoutMethod`. To be notified, use the [webhook](https://docs.stripe.com/webhooks.md) that you set up to listen for the `v2.money_management.payout_method.updated` event. When you receive a notification, identify the `PayoutMethod` using the notification’s [related_object.id](https://docs.stripe.com/api/v2/core/events/event-types.md#v2_event_types-v2.money_management.payout_method.updated-related_object-id) property, and use its [id](https://docs.stripe.com/api/v2/core/events/event-types.md#v2_event_types-v2.money_management.payout_method.updated-id) property to retrieve the full event. The changes appear in the full event’s [changes](https://docs.stripe.com/api/v2/core/events/event-types.md#v2_event_types-v2.money_management.payout_method.updated-changes) property.
++
++Some updates affect both objects the same way. For example, changing a card’s expiration date updates the `card.exp_month` and `card.exp_year` properties on both objects.
++
++Other updates affect the objects differently. For example, detaching the `PaymentMethod` from the `Account` updates the `PaymentMethod`’s `customer_account` property, but the `PayoutMethod` doesn’t have a `customer_account`. Instead, detaching the `PaymentMethod` changes the `PayoutMethod`’s [archived](https://docs.stripe.com/api/v2/money-management/payout-methods/object.md#v2_payout_method_object-archived) property from false to true.
++
++The following example detaches a `PaymentMethod`:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/acct_123 \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "configuration": {
+-        "recipient": {
+-            "capabilities": {
+-                "bank_accounts": {
+-                    "local": {
+-                        "requested": true
+-                    }
+-                }
+-            }
+-        }
+-    },
+-    "include": [
+-        "configuration.recipient"
+-    ]
+-  }'
+-```
+-
+-To confirm that a capability is active, [retrieve the Account and inspect its capability status](https://docs.stripe.com/global-payouts/recipient-creation.md?dashboard-or-api=api#confirm-recipient-is-enabled). Include `configuration.recipient` in the request, otherwise the property is `null`. The `status` must be `active` for the `Account` to receive payouts by that payout method.
+-
+-### Send the payout
+-
+-After the payout method is active, send the payout the same way as for any other Global Payouts recipient. See [Send payouts](https://docs.stripe.com/global-payouts/send-money.md) for the Dashboard and API steps to retrieve your FinancialAccount ID and send the payout.
+-
+-## Manage credentials
+-
+-Any updates made to the underlying v1 `PaymentMethod` get propagated to the related v2 `PayoutMethod` if they’re relevant to the payout method (for example, [detaching a payment method from a customer](https://docs.stripe.com/api/payment_methods/detach.md?api-version=.preview) or [updating a card’s expiration date](https://docs.stripe.com/api/payment_methods/update.md?api-version=preview#update_payment_method-card-exp_year)). When the payout method updates, Stripe emits a `payout_method.updated` webhook event. [Verify the webhook signature](https://docs.stripe.com/webhooks.md#verify-events) before acting on it, to make sure the event came from Stripe.
+-
+-```curl
+-curl -X POST https://api.stripe.com/v1/payment_methods/pm_123/detach \
++curl -X POST https://api.stripe.com/v1/payment_methods/{{PAYMENT_METHOD_ID}}/detach \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+-```json
+-{
+-  "id": "pm_123",
++The response shows that `customer_account` is now null:
++
++```json
++{
++  "id": "{{PAYMENT_METHOD_ID}}",
+   "object": "payment_method",
+-  "customer_account": null, // customer_account is null now that it is detached
+-  "livemode": false,
+-  "type": "card"
+-  // other PM fields
+-}
+-```
+-
+-Listen for the `v2.money_management.payout_method.updated` event:
+-
+-```json
+-{
+-  "id": "evt_456",
++  "customer_account": null,
++  "type": "us_bank_account"
++  // other PaymentMethod properties
++}
++```
++
++When the `v2.money_management.payout_method.updated` event notification arrives, retrieving the full event shows that `archived` has changed from false to true and the `usage_status` properties have changed from `eligible` to `ineligible`:
++
++```json
++{
++  "id": "{{EVENT_ID}}",
+   "object": "v2.core.event",
+   "type": "v2.money_management.payout_method.updated",
+   "created": "2026-04-30T12:00:00+0000",
+   "related_object": {
+-    "id": "usba_test_123",
++    "id": "{{PAYOUT_METHOD_ID}}",
+     "type": "v2.money_management.payout_method",
+-    "url": "/v2/money_management/payout_methods/usba_test_123"
++    "url": "/v2/money_management/payout_methods/{{PAYOUT_METHOD_ID}}"
+   },
+   "changes": {
+     "before": {
+-      "us_bank_account": {
+-        "archived": false
++      "archived": false,
++      "usage_status": {
++        "payments": "eligible",
++        "transfers": "eligible"
+       }
+     },
+     "after": {
+-      "us_bank_account": {
+-        "archived": true
++      "archived": true,
++      "usage_status": {
++        "payments": "ineligible",
++        "transfers": "ineligible"
+       }
+     }
+   },
+@@ -405,32 +338,23 @@
+ }
+ ```
+ 
+-Set the `Stripe-Context` header to the customer Account ID when you retrieve the updated `PayoutMethod`.
+-
+ The updated `PayoutMethod` looks like this:
+ 
+-```curl
+-curl https://api.stripe.com/v2/money_management/payout_methods/usba_test_123 \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
+-```
+-
+-```json
+-{
+-  "id": "usba_test_123",
++```json
++{
++  "id": "{{PAYOUT_METHOD_ID}}",
+   "object": "v2.money_management.payout_method",
+   "alternative_reference": {
+-    "id": "pm_123",
++    "id": "{{PAYMENT_METHOD_ID}}",
+     "type": "payment_method"
+   },
++  "archived": true,
+   "bank_account": {
+-    "archived": true,
+     "bank_account_type": "checking",
+     "bank_name": "STRIPE TEST BANK",
+     "branch_number": null,
+     "country": "US",
+-    "enabled_delivery_options": [
++    "enabled_delivery_schemes": [
+       "local"
+     ],
+     "financial_connections_account": null,
+@@ -445,9 +369,30 @@
+   "latest_outbound_setup_intent": null,
+   "type": "bank_account",
+   "usage_status": {
+-    "payments": "eligible",
+-    "transfers": "eligible"
++    "payments": "ineligible",
++    "transfers": "ineligible"
+   },
+   "livemode": false
+ }
+-```+```
++
++## Migrate from the Customers API to the Accounts v2 API 
++
++Credential reuse for Global Payouts requires that you use customer-configured v2 `Account` objects instead of `Customer` objects. Unlike a `Customer`, which only supports payments, a v2 `Account` supports both payments and payouts. Before setting up credential reuse, [update your integration to use the Accounts v2 preview](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md).
++
++If you enable **Reusable payment methods for Global Payouts** in your [Dashboard](https://dashboard.stripe.com/settings/previews), Stripe automatically enables the Accounts v2 preview and projects your existing `Customer` objects (ID prefix `cus_`) to v2 `Account` objects (ID prefix `acct_`). You can find each projected `Account`’s ID in the associated `Customer`’s [customer_account](https://docs.stripe.com/api/customers/object.md#customer_object-customer_account) property:
++
++```json
++{
++  "id": "{{CUSTOMER_ID}}",
++  "object": "customer",
++  "customer_account": "{{CUSTOMER_ACCOUNT_ID}}",
++  // other customer properties
++}
++```
++
++When you create a v2 `Account` with the customer *configuration* (Account configurations represent role-based functionality that you can enable for accounts, such as merchant, customer, or recipient), Stripe automatically creates an associated `Customer` object (and stores the `Account` ID in its `customer_account`).
++
++Because the preview maintains both objects for each customer, when you migrate your integration from the Customers API to the Accounts v2 API, you don’t have to update everything at the same time. Updating a v2 `Account` also updates the associated `Customer`, and vice versa, so your code can reference either object.
++
++We recommend that you create `Account` objects directly. If you create a `Customer`, listen for the [v2.core.account.created](https://docs.stripe.com/api/v2/core/events/event-types.md#v2_event_types-v2.core.account.created) webhook event. An event with a `related_object.id` that matches the [customer_account](https://docs.stripe.com/api/customers/object.md#customer_object-customer_account) property of the `Customer` object indicates that the related `Account` object has been created.

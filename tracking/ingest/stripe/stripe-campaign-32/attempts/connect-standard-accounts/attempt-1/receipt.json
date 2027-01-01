@@ -1,0 +1,72 @@
+{
+  "job_id": "connect-standard-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/standard-accounts",
+  "raw_path": "raw/stripe-connect-standard-accounts-2026-11-07.md",
+  "raw_sha256": "8a04d16138d2742cae5efa1acf95a7a6e5ad3ff654435dd7f2aa4587cbbc8386",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 134
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The information on this page applies only to platforms that already use legacy connected account types (Standard, Express, or Custom accounts).",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:13"
+    },
+    {
+      "text": "The country of the account defaults to the same country as your platform",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:42"
+    },
+    {
+      "text": "Prefill any KYC information before creating the first account link.",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:90"
+    },
+    {
+      "text": "This only means the flow was entered and exited properly.",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:102"
+    },
+    {
+      "text": "No state is passed through this URL.",
+      "location": "raw/stripe-connect-standard-accounts-2026-11-07.md:104"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 860,868,872,4467,4477–4478",
+      "finding": "Indexes Account Links, controller migration, related legacy Custom and OAuth."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-links-create.md",
+      "scope": "lines 19–35,47–57",
+      "finding": "Existing Account Link parameters and redirects, plus a separate legacy Custom hosted flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-create.md",
+      "scope": "lines 69–81",
+      "finding": "Dated v1 controller-property mapping with distinct Standard row."
+    }
+  ],
+  "findings": [
+    "Legacy Standard connected accounts have a direct Stripe relationship, full Dashboard and ability to charge on their own. New creation uses the legacy Standard flow, with a separate OAuth existing-account access route.",
+    "The first Account Link is a Standard KYC access cutoff. Authentication and single-use redirect constraints apply.",
+    "`return_url` is not verification. Check details and charging readiness, refresh invalid links server-side and offer a resumption path."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Account Links route is the right host, but omits the Standard-specific first-link KYC loss, prefill sequencing and full Dashboard onboarding/readiness decisions.",
+  "proposed_routing": "Add a dated legacy Standard subsection under wiki/sources/source-stripe-api-account-links-create.md#Redirect handling, sibling to its legacy Custom hosted section. Link from wiki/sources/source-stripe-api-accounts-create.md#November 2026 legacy account types to controller properties and wiki/stripe-index.md#Connect guides.",
+  "uncertainties": [
+    "No actual returned account, successful onboarding, link validity observation, charge or capability result. This is deprecated-type guidance for existing users."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/standard-accounts The November 7, 2026 guide is for platforms already using deprecated legacy connected-account types. Standard accounts have a direct Stripe relationship, full Dashboard access and independent charging. For legacy Standard creation the guide recommends branded Stripe-hosted onboarding; OAuth remains a route for extensions/apps needing access to existing accounts (raw lines 5–38). Create `type=standard` via `/v1/accounts`; the country defaults to the platform country and the account confirms it. Requested capabilities and prefill are optional. The prefill example creates a Person with `relationship.representative=true`; Stripe asks the holder to confirm prefill before agreeing to the service terms (raw lines 40–68). Generate the single-use Account Link with `account`, `refresh_url`, `return_url` and `type=account_onboarding`, and only redirect the authenticated holder from the platform. After the first Standard link, the platform loses KYC read/write access, so prefill it beforehand. Sandbox may use HTTP, while live uses HTTPS (raw lines 70–98). Return redirects have no payload and signal an orderly exit, so check `details_submitted` via `account.updated` or Accounts Retrieve and check `charges_enabled` for readiness. Expired, visited, inaccessible or rejected-account links refresh; the server attempts regeneration with the same parameters and redirects. Incomplete accounts can resume on a newly generated link (raw lines 100–122). Optional Tax obligation monitoring adds a tax-info step for Dashboard-enabled accounts and platform-triggered setup (raw lines 124–134). The examples do not demonstrate accepted requirements, account activation or actual charges.",
+    "Q2": "https://docs.stripe.com/connect/standard-accounts Recommend `source_required` as a dated legacy Standard subsection under `wiki/sources/source-stripe-api-account-links-create.md#Redirect handling` (lines 33–35), alongside the separately scoped `#November 2026 legacy Custom hosted onboarding` (lines 47 onward). Link from `wiki/sources/source-stripe-api-accounts-create.md#November 2026 legacy account types to controller properties` (lines 69–81) and `wiki/stripe-index.md#Connect guides`. Existing pages give common parameters, redirect behavior and controller migration. The capture adds factual Standard-specific creation, branding/default country, prefill and first-link KYC cutoff, readiness checks and existing-account OAuth distinction (raw lines 13–42,52–98,100–122). The sample project, linked API, tax monitoring and OAuth references navigate to their broader workflows. Preserve legacy-only authority, the separate v2 and controller routes for other integration scopes, authenticated single-use link ownership, post-redirect check, sandbox/live HTTPS distinction and lack of runtime evidence (raw lines 11–19,88–122,124–134)."
+  }
+}

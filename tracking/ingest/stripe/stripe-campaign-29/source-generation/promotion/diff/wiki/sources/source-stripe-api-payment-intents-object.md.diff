@@ -1,0 +1,51 @@
+--- wiki/sources/source-stripe-api-payment-intents-object.md
++++ wiki/sources/source-stripe-api-payment-intents-object.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — PaymentIntent object"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-01
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/payment_intents/object"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-payment-method-type-payment-failures-2026-11-07.md"
+   - "stripe-changelog-2022-11-15-removes-charges-attribute-paymentintent-2026-11-07.md"
+   - "stripe-api-payment-intents-object-2026-11-07.md"
+ tags: [stripe, api-v1, payment-intents, charges, payment-records]
+@@ -35,6 +36,8 @@
+ 
+ `last_payment_error` describes the previous confirmation error. Any later update clears it. Expand nullable `latest_charge` to read the linked Charge. It is null until a confirmation attempt. A linked Charge by itself does not establish success. The expandable, nullable `payment_record` points separately to a [[source-stripe-api-payment-record-object|Payment Record]]. Check `status`, and consult `next_action` and `processing` when present. In particular, `requires_capture` indicates a confirmed intent awaiting capture (raw lines 638–654, 674–681 and 715–737).
+ 
++- [[source-stripe-api-payment-intents-object#September 2026 Endive payment method type on payment failures]] — September Endive documents additional PaymentIntent failure readback after capture and multicapture.
++
+ - [[source-stripe-automatic-payment-methods#August 16, 2023 automatic payment methods changelog]] — 2023-08-16 reference. August 2023 automatic payment methods, redirect and confirmation conditions.
+ 
+ - [[raw/stripe-changelog-2024-04-10-automatic-sync-default-paymentintents-2026-11-07]] — 2024-04-10 reference. Historical PaymentIntent automatic_async default.
+@@ -45,9 +48,19 @@
+ 
+ - [[source-stripe-web-elements-overview#September 2025 Clover Stripe.js Intent state validation]] — 2025-09-30.clover Stripe.js release. Dated browser client-secret validation before rendering Elements.
+ 
++- [[source-stripe-swish-accept-payment#September 2026 Endive Swish QR expiry timestamp]] — 2026-09-30.endive reference. Dated Swish PaymentIntent QR display expiry and separate payment state.
++
++- [[raw/stripe-changelog-endive-2026-09-30-payment-records-on-payment-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent Payment Record response reference.
++
+ ### November 2022 PaymentIntent charges field removal
+ 
+ The `2022-11-15` changelog removed the `charges` response property from the PaymentIntent object. For the most recent associated charge, it directs integrations to `latest_charge`. The note links to a `2024-06-20` schema view (Changelog raw lines 5–13 and 17–24). For a separate Charge lookup, see [[source-stripe-api-charges-object|Charge object]].
++
++### September 2026 Endive payment method type on payment failures
++
++The September 30, 2026 Endive release adds `last_payment_error.payment_method_type` on the PaymentIntent object. It identifies the method used in a failed attempt, including capture and multicapture failures. Stripe gives card, iDEAL and SEPA Direct Debit as examples. Use the field to identify the type without expanding the PaymentMethod or joining another data source. `payment_intent.payment_failed` carries the same information. The change covers new failures, with no backfill for existing records (changelog raw lines 9–13).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` and separately direct integrations to upgrade webhook endpoint versions (raw lines 17–24). The November object description above separately describes the previous confirmation error. The September note gives no full enum, field presence and nullability rules, webhook example, or event replay behavior. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
+ ## Confirmation, capture and ownership
+ 
+@@ -68,5 +81,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-payment-method-type-payment-failures-2026-11-07|September 2026 Endive payment method type on payment failures]]
+ - [[raw/stripe-changelog-2022-11-15-removes-charges-attribute-paymentintent-2026-11-07|PaymentIntent charges field removal, API 2022-11-15]]
+ - [[raw/stripe-api-payment-intents-object-2026-11-07|PaymentIntent object API, captured 2026-11-07]]

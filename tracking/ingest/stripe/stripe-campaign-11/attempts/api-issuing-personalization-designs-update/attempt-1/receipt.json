@@ -1,0 +1,67 @@
+{
+  "job_id": "api-issuing-personalization-designs-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/personalization_designs/update",
+  "raw_path": "raw/stripe-api-issuing-personalization-designs-update-2026-11-07.md",
+  "raw_sha256": "396b3febcba2f329c51338b5cf84fa1e467e6d2dae9eac9d814a56844c506914",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 79
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Updates a card personalization object.",
+      "location": "raw/stripe-api-issuing-personalization-designs-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Must have a `purpose` value of `issuing_logo`.",
+      "location": "raw/stripe-api-issuing-personalization-designs-update-2026-11-07.md:50"
+    },
+    {
+      "text": "Providing an empty string will set the field to null.",
+      "location": "raw/stripe-api-issuing-personalization-designs-update-2026-11-07.md:64"
+    },
+    {
+      "text": "will atomically remove the lookup key from the existing personalization design",
+      "location": "raw/stripe-api-issuing-personalization-designs-update-2026-11-07.md:75"
+    },
+    {
+      "text": "Returns the updated personalization design object.",
+      "location": "raw/stripe-api-issuing-personalization-designs-update-2026-11-07.md:79"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 524",
+      "finding": "Routes to Issuing Radar only among the checked Issuing index entries; no personalization design update route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 11-24",
+      "finding": "Issuer-side authorization scoring is a different contract from physical card personalization and lookup-key transfer."
+    }
+  ],
+  "findings": [
+    "Raw lines 5-16 and 44-58 document update of an existing design by required ID, with logo files requiring purpose `issuing_logo` and bundle support, carrier text requiring bundle support, and a 200-character lookup key limit.",
+    "Raw lines 60-79 specify per-key and all-key metadata clearing, a display name up to 200 characters with empty string to null, a physical bundle, default-design preferences, atomic lookup-key reassignment on `transfer_lookup_key=true`, and return of the updated design.",
+    "Raw lines 12-40 show an example using `2026-10-28.endive` for a metadata-only update. The response fixture shows `livemode=true`, `status=review`, unset carrier text, `is_default=false`, and empty rejection reasons; it does not demonstrate a review-state transition, default selection, an atomic transfer, or an actual live run."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The bundle-dependent options and atomic key transfer are distinctive update behavior not covered by the available Stripe Issuing route.",
+  "proposed_routing": "Add `wiki/sources/source-stripe-api-issuing-personalization-designs-update.md` or an exact indexed Update heading in an approved personalization designs source, with separate pointers to create/object rules and the parameter query variants.",
+  "uncertainties": [
+    "The capture omits nested carrier text and preferences schemas, a review-state transition rule, atomic transfer conflict/error behavior, or account and bundle eligibility specifics. Retain the sample as a metadata update illustration."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/personalization_designs/update documents updating an existing design with `POST /v1/issuing/personalization_designs/{id}` and a required ID; the request example uses `2026-10-28.endive` (raw lines 5-16 and 44-47). A logo requires a logo-supporting bundle and a file with purpose `issuing_logo`; carrier text needs bundle support. Lookup key and friendly name each have max length 200, and empty name sets null. Empty metadata values clear a key or all keys per the stated syntax. Optional physical bundle and default-choice preferences are exposed. `transfer_lookup_key=true` atomically removes the existing design's key and assigns it to the target. Returns the updated design (raw lines 49-79). The metadata-only fixture shows `livemode=true` and `status=review` but no actual run, transfer, or review outcome (raw lines 12-40). No nested variant contracts, error semantics or bundle eligibility matrix is shown.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/issuing/personalization_designs/update. The existing Stripe index’s Issuing Radar source covers fraud decisions, leaving card personalization update rules unserved. Raw lines 44-79 provide factual bundle conditions, clear semantics and atomic key reassignment. The query links point to nested variants and do not establish those fields here. Route to an exact update source or approved family heading, preserving the metadata-only fixture scope at raw lines 12-40 and the absence of review-state, conflict or account-specific eligibility rules."
+  }
+}

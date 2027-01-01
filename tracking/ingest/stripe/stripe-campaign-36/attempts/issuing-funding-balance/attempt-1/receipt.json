@@ -1,0 +1,79 @@
+{
+  "job_id": "issuing-funding-balance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/funding/balance",
+  "raw_path": "raw/stripe-issuing-funding-balance-2026-11-07.md",
+  "raw_sha256": "5ab97ddc3c26f95b21f2c5497426bf61572255cd981f1a71084d39bde0b564ab",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 370
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The methods on this page apply to fiat-funded Issuing programs.",
+      "location": "raw/stripe-issuing-funding-balance-2026-11-07.md:13"
+    },
+    {
+      "text": "Wires from banks outside the US aren’t allowed.",
+      "location": "raw/stripe-issuing-funding-balance-2026-11-07.md:49"
+    },
+    {
+      "text": "This API is currently only available for users with an activated account in the Euro area or United Kingdom.",
+      "location": "raw/stripe-issuing-funding-balance-2026-11-07.md:70"
+    },
+    {
+      "text": "Funds won’t be available in your Issuing balance while the transfer is pending.",
+      "location": "raw/stripe-issuing-funding-balance-2026-11-07.md:263"
+    },
+    {
+      "text": "set the `source_balance` of the payout to `issuing`.",
+      "location": "raw/stripe-issuing-funding-balance-2026-11-07.md:353"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Root links to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing catalog at line 1558 and Issuing concept pointer at 5630",
+      "finding": "Routes the relevant provider references and concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Funding, lines 125–127",
+      "finding": "Existing funding subsection points to the Funding Instructions API and test helper."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-funding-instructions.md",
+      "scope": "Overview and API routes, lines 12–21",
+      "finding": "The API source explicitly refers to this separate funding workflow and distinguishes instruction generation and top-up simulation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-balance-object.md",
+      "scope": "Other balance fields, lines 21–25",
+      "finding": "Existing API object defines nullable issuing balance."
+    }
+  ],
+  "findings": [
+    "The Issuing balance reserves fiat for card spend, with a distinct route for stablecoin funded programs. Push instructions are reusable per currency. A credited transfer becomes available on receipt, while rail arrival times differ. US preview wires must originate at US banks and returned international wires can take up to three business days. See raw lines 11-49.",
+    "Funding Instructions API is scoped to activated Euro area and UK accounts. Unique instructions and a test-only Fund endpoint are separate, with repeat simulation and positive minor-unit amounts. UK fixture lists Bacs/FPS but broader guide also names CHAPS. See raw lines 53-117 and 155-219.",
+    "Internal transfers are capped at available Stripe balance, itemize source type, and remain unavailable while pending. The guide gives US instant/24x7 and UK/Euro area one-business-day scope. US-only pull top-ups debit external bank accounts and may take up to five business days before availability. See raw lines 257-301.",
+    "Balance retrieval exposes issuing, the example omits pending while prose mentions it, and pending top-ups are separately queried by status. Available Issuing funds can be paid out with source_balance=issuing. Alerts cover a fixed threshold and ratio to rolling 24-hour spend. See raw lines 303-370."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The dedicated guide adds rail and program scope, pending usability, internal versus external funding, payout direction and alerts beyond the adjacent API references.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-funding-balance.md and cross-link wiki/concepts/stripe-issuing.md#Funding and wiki/sources/source-stripe-api-issuing-funding-instructions.md#Overview.",
+  "uncertainties": [
+    "The UK sample reports Bacs and FPS while the guide also describes CHAPS. Preserve fixture and guide scope without inferring CHAPS from the illustrative funding instructions.",
+    "Some rail amounts and timing are regional descriptions or bank-dependent estimates. No transfer success or universal availability is established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/funding/balance covers fiat-funded Issuing funds separately reserved for card spend. External push uses reusable per-currency bank details, yields availability on receipt, and has regional rail arrival times and limits, including return of international wires to the sender for the US preview route (raw lines 11-49). The Funding Instructions API is scoped to activated Euro area and UK accounts, and separate test-only simulation takes positive minor-unit amount and currency and creates a new simulated transfer with each call (raw lines 68-117, raw lines 172-219). Transfers from available Stripe balance are immediate in the US according to the guide and take one business day in the UK/Euro area. Pending transfers do not fund spend. US pull top-ups debit an external bank and can take up to five business days (raw lines 257-301). The guide points to issuing balance retrieval and pending top-ups, payout of available Issuing funds and fixed or rolling-spend ratio alerts (raw lines 303-370). UK fixtures and the broader CHAPS prose have distinct scopes (raw lines 155-213).",
+    "Q2": "https://docs.stripe.com/issuing/funding/balance warrants source_required because the existing Issuing Funding Instructions and Balance Object summaries cover individual API surfaces but lack the cross-route funding behavior, pending use, payout direction and alert settings (raw lines 17-49, raw lines 257-370). Add wiki/sources/source-stripe-issuing-funding-balance.md under the Stripe Issuing catalog and cross-link the Funding subsection of wiki/concepts/stripe-issuing.md and the Funding Instructions source. Keep the fiat/stablecoin and US-preview/EU/UK distinctions, activated-account API scope and test-only status, with limits and CHAPS availability attributed to their respective guide or fixture (raw line 13, raw lines 68-117, raw lines 155-219). The linked smart-contract page is separate navigation."
+  }
+}

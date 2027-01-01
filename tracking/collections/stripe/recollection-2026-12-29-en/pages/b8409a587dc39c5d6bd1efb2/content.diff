@@ -1,0 +1,124 @@
+--- raw/stripe-connect-currencies-fx-quotes-api-2026-11-07.md
++++ raw/stripe-connect-currencies-fx-quotes-api-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Select which currencies to localize, lock in exchange rates, and decide whether to pass along fees to your customers.
+ 
+-Use the [FX Quotes API](https://docs.stripe.com/api/fx_quotes.md?api-version=2025-07-30.preview) to localize prices in your customers’ currencies and reduce any uncertainty around changing exchange rates. You can specify an FX quote when creating a [PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md) with your customer’s presentment currency. You can also specify an FX quote when [creating a transfer](https://docs.stripe.com/api/transfers/create.md) to confirm the settlement amount on the connected account. For details, see [FX quotes](https://docs.stripe.com/api/fx_quotes.md?api-version=2025-07-30.preview).
++Use the [FX Quotes API](https://docs.stripe.com/api/fx_quotes.md?api-version=preview) to localize prices in your customers’ currencies and reduce any uncertainty around changing exchange rates. You can specify an FX quote when creating a [PaymentIntent](https://docs.stripe.com/api/payment_intents/create.md?api-version=preview) with your customer’s presentment currency. You can also specify an FX quote when [creating a transfer](https://docs.stripe.com/api/transfers/create.md?api-version=preview) to confirm the settlement amount on the connected account.
+ 
+ ## Example FX scenarios 
+ 
+@@ -25,8 +25,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2025-03-31.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d to_currency=eur \
+   -d "from_currencies[]=usd" \
+   -d lock_duration=hour \
+@@ -55,19 +55,19 @@
+ 
+ For example, if a charge has a presentment currency of EUR, the platform settles in USD, and the connected account settles in GBP. An application fee is credited to the platform in GBP. An amount retained using `transfer_data[amount]` remains with the platform in USD.
+ 
+-You can use [extended rate quotes](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#quote-durations-and-rate-changes) from the FX Quotes API to reduce FX uncertainty on destination charges without `on_behalf_of`. When creating a charge, pass the [FX quote ID into the PaymentIntent](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#use-localized-prices-payments). In the above example, this gives you certainty about the FX rate used for the conversion from EUR (the end customer currency) to USD (the platform currency). In FX quotes, specify the end customer’s currency as the `from_currency`. Specify your platform’s default settlement currency as the `to_currency`. You can’t use FX quotes for any conversion occurring on the transfer from the platform to the connected account, or on any conversion of the application fees.
++You can use [extended rate quotes](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#quote-durations-and-rate-changes) from the FX Quotes API to reduce FX uncertainty on destination charges without `on_behalf_of`. When creating a charge, pass the [FX quote ID into the PaymentIntent](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#use-localized-prices-payments). In this example, this gives you certainty about the FX rate used for the conversion from EUR (the end customer currency) to USD (the platform currency). In FX quotes, specify the end customer’s currency as the `from_currency`. Specify your platform’s default settlement currency as the `to_currency`. You can’t use FX quotes for any conversion occurring on the transfer from the platform to the connected account, or on any conversion of the application fees.
+ 
+-#### Creating an FX quote
++#### Create an FX quote 
+ 
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2025-03-31.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d to_currency=usd \
+   -d "from_currencies[]=eur" \
+   -d lock_duration=hour \
+   -d "usage[type]=payment" \
+-  -d "usage[payment][destination]={{CONNECTEDACCOUNT_ID}}"
++  -d "usage[payment][destination]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Destination charges with on_behalf_of  
+@@ -81,25 +81,25 @@
+ 
+ For example, if a charge has a presentment currency of USD and the connected account settles in EUR, Stripe credits the platform in EUR for both an application fee and an amount retained using `transfer_data[amount]`.
+ 
+-You can use [extended rate quotes](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#quote-durations-and-rate-changes) from the FX Quotes API to reduce FX uncertainty on destination charges with `on_behalf_of`. When creating a charge, pass the [FX Quote ID into the PaymentIntent](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#use-localized-prices-payments). In the above example, this gives you certainty of the FX rate used for the conversion from USD (the end customer currency) to EUR (the connected account currency). In FX quotes, specify the end customer’s currency as the `from_currency`. Specify your connected account’s default settlement currency as the `to_currency`.
++You can use [extended rate quotes](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#quote-durations-and-rate-changes) from the FX Quotes API to reduce FX uncertainty on destination charges with `on_behalf_of`. When creating a charge, pass the [FX Quote ID into the PaymentIntent](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#use-localized-prices-payments). In this example, this gives you certainty of the FX rate used for the conversion from USD (the end customer currency) to EUR (the connected account currency). In FX quotes, specify the end customer’s currency as the `from_currency`. Specify your connected account’s default settlement currency as the `to_currency`.
+ 
+-#### Creating an FX quote
++#### Create an FX quote 
+ 
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2025-03-31.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d to_currency=eur \
+   -d "from_currencies[]=usd" \
+   -d lock_duration=hour \
+   -d "usage[type]=payment" \
+-  -d "usage[payment][on_behalf_of]={{CONNECTEDACCOUNT_ID}}" \
+-  -d "usage[payment][destination]={{CONNECTEDACCOUNT_ID}}"
++  -d "usage[payment][on_behalf_of]={{CONNECTED_ACCOUNT_ID}}" \
++  -d "usage[payment][destination]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If you create charges on the platform using the `destination` or `on_behalf_of` parameters, you might accumulate balances in multiple currencies. If you don’t have bank accounts for these other currencies, Stripe provides a way to pay out balances in non-default currencies to your platform’s default bank account.
+ 
+-Stripe converts the currencies and they’re represented as [manual payouts](https://docs.stripe.com/connect/currencies/fx-quotes-api.md#fx-on-payouts) with `currency` set as the currency of the source balance:
++Stripe converts the currencies and they’re represented as [manual payouts](https://docs.stripe.com/payouts.md#manual-payouts) with `currency` set as the currency of the source balance:
+ 
+ ```curl
+ curl https://api.stripe.com/v1/payouts \
+@@ -125,7 +125,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2025-03-31.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d to_currency=gbp \
+   -d "from_currencies[]=usd" \
+   -d lock_duration=hour \
+@@ -137,17 +137,17 @@
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2025-03-31.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d to_currency=eur \
+   -d "from_currencies[]=gbp" \
+   -d lock_duration=five_minutes \
+   -d "usage[type]=transfer" \
+-  -d "usage[transfer][destination]={{CONNECTEDACCOUNT_ID}}"
++  -d "usage[transfer][destination]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+-When creating a charge, pass the [FX quote ID into the PaymentIntent](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#use-localized-prices-payments). In the above example, this gives you certainty of the FX rate used for the conversion from USD (the end customer currency) to GBP (the Connect Platform currency). In FX quotes, specify the end customer’s currency as the `from_currency`. Specify your platform’s default settlement currency as the `to_currency`.
++When creating a charge, pass the [FX quote ID into the PaymentIntent](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#use-localized-prices-payments). In the USD-to-GBP charge example, this gives you certainty of the FX rate used for the conversion from USD (the end customer currency) to GBP (the Connect Platform currency). In FX quotes, specify the end customer’s currency as the `from_currency`. Specify your platform’s default settlement currency as the `to_currency`.
+ 
+-When creating a transfer, pass the [FX quote ID into the transfer](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#use-localized-prices-payments). In the above example, this gives you certainty of the FX rate used for the conversion from GBP (the Connect platform currency) to EUR (the connected account currency). In FX quotes, specify the Connect platform’s currency as the `from_currency`. Specify your connected account’s default currency as the `to_currency`.
++When creating a transfer, pass the [FX quote ID into the transfer](https://docs.stripe.com/payments/currencies/localize-prices/fx-quotes-api.md#use-localized-prices-payments). In the GBP-to-EUR transfer example, this gives you certainty of the FX rate used for the conversion from GBP (the Connect platform currency) to EUR (the connected account currency). In FX quotes, specify the Connect platform’s currency as the `from_currency`. Specify your connected account’s default currency as the `to_currency`.
+ 
+ > This charge flow is subject to Stripe’s regional policies and the policies for [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md).
+ 
+@@ -164,12 +164,12 @@
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2025-03-31.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -d to_currency=eur \
+   -d "from_currencies[]=usd" \
+   -d lock_duration=hour \
+   -d "usage[type]=payment" \
+-  -d "usage[payment][on_behalf_of]={{CONNECTEDACCOUNT_ID}}"
++  -d "usage[payment][on_behalf_of]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ > This charge flow is subject to Stripe’s regional policies and the policies for [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md).

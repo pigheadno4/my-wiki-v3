@@ -1,0 +1,65 @@
+{
+  "job_id": "billing-subscriptions-build-subscriptions-variant-ddefdc6c31",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Stripe — Build a Subscriptions Integration\"\ntype: source\ndate_ingested: 2026-05-12\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md\"\n  - \"stripe-build-subscriptions-2026.md\"\ntags: [stripe, subscriptions, billing, checkout, elements, customer-portal, billing-mode, webhooks]\n---\n\n## Summary\n\nFull step-by-step integration guide for subscriptions across three UI paths: Stripe-hosted Checkout, Embedded Checkout, and Custom Elements form. 10,049 lines; 10 CDN images not downloaded.\n\n## Three Integration Paths\n\n| Path | Key API |\n| --- | --- |\n| Stripe-hosted page | `checkout.sessions.create({ mode: 'subscription', line_items, success_url })` |\n| Embedded page | `checkout.sessions.create({ ui_mode: 'embedded_page', return_url })` → `stripe.createEmbeddedCheckoutPage({ fetchClientSecret })` |\n| Custom Elements | SetupIntent → PaymentElement → `stripe.preparePaymentMethod()` → `subscriptions.create()` |\n\n## Key Implementation Notes\n\n**`billing_mode: { type: 'flexible' }`** in `subscription_data`: more predictable subscription behavior; requires Stripe API version `2025-06-30.basil`.\n\n**Provision access**: listen to `customer.subscription.created/updated/deleted`; check `subscription.status`; store `product.id` + `subscription.id` + `customer.id` in DB. Use entitlements to gate features.\n\n**Minimum webhook events**:\n- `checkout.session.completed` — new subscription created\n- `invoice.paid` — recurring payment succeeded\n- `invoice.payment_failed` — payment failed; notify customer\n\n**Customer portal**: `stripe.billingPortal.sessions.create({ customer_account: acct_xxx })` (v2) OR `{ customer: cus_xxx }` (v1); pass `return_url`.\n\n**Test payment methods**: BECS (900123456 / BSB 000000), Credit cards (4242/3155/9995), SEPA (AT321904300235473204).\n\n## November 2026 iOS Mobile Payment Element\n\nThe [November 7, 2026 iOS capture](https://docs.stripe.com/billing/subscriptions/build-subscriptions?payment-ui=mobile&platform=ios) covers fixed-price recurring purchases with native StripePaymentSheet. Its Basic and Premium setup uses monthly Prices on separate Products. The registration and creation examples use a Customers API `Customer` and pass its ID and the chosen Price to the server. The guide describes customer-configured Accounts separately in the resource definitions and preview examples (raw lines 21–48, 123–150, 225–245 and 351–443).\n\n### Create and confirm the first invoice payment\n\nThe backend uses `payment_behavior=default_incomplete` and expands `latest_invoice.confirmation_secret`. It returns `subscription.latest_invoice.confirmation_secret.client_secret` so PaymentSheet can confirm the first invoice’s PaymentIntent and handle SCA when required. The request enables `payment_settings.save_default_payment_method=on_subscription` to save the default on successful payment. The prose calls the awaiting-payment Subscription “inactive,” but the create instructions and illustrated response use `incomplete`. The capture requires `2025-06-30.basil` or later for `billing_mode[type]=flexible`, and separately pins the Customer ephemeral-key example to `2025-06-30.basil`. The app passes the Customer ID and ephemeral key in `PaymentSheet.Configuration.customer` (raw lines 426–447, 730–733, 805–810, 856 and 864–954).\n\nFor redirect authentication, configure the app’s custom URL scheme and PaymentSheet `returnURL`, then forward the callback to `StripeAPI.handleURLCallback`. The November guide excludes Universal Links for this native return route. See [[source-stripe-inapp-digital-goods-checkout#Universal Links setup]] for the distinct app-to-web return. The guide says the iOS SDK supports iOS 13 and above, yet its instructions point to the latest version without pinning a release. Check the deployment target against the selected release in [[stripe-ios-sdk#Platform and migration history]] (raw lines 152–186 and 956–1022).\n\nOptional recurring Apple Pay has its own merchant ID, certificate, capability, and payment-request summary requirements. The sample gates the recurring summary item on iOS 15 and the recurring payment request on iOS 16. The guide also describes iOS 16 order tracking separately. The November 7 guide says to use Apple’s in-app purchase APIs for digital goods or services consumed within the app. It gives one-to-one personal services and apps based in specific regions as examples of exceptions, and links to Apple’s App Store Review Guidelines. The captured example establishes no particular app, storefront or SDK-release eligibility (raw lines 21–27 and 1024–1134).\n\n### Payment completion and access\n\n`allowsDelayedPaymentMethods` permits methods for which `PaymentSheet` can report completion before final payment success or failure. Fulfill after verified payment success. The guide tells handlers to verify webhook signatures and to use the Subscription’s status and subscribed Product to decide access. Its Ruby fixture includes a conditional unsigned branch, even though the guide calls for verification. Review [[source-stripe-subscriptions-webhooks#Key takeaways]] for the event routes. A completed sheet or an `active` Subscription alone does not prove invoice settlement. For feature-based access, retrieve verified active Entitlements or use the verified Active Entitlement Summary event. The guide’s creation example does not resolve when access can be granted. See [[stripe-subscriptions#Extensions]] for the dated entitlement-timing distinction (raw lines 123–150, 946–954 and 1136–1230).\n\n### Cancellation and plan changes\n\nThe demonstrated cancellation is immediate. After `customer.subscription.deleted`, update the stored subscription record and limit access. The guide says a canceled Subscription cannot reactivate. It calls for updated billing details and a new Subscription with the existing customer record. See [[source-stripe-subscriptions-cancel#Cancellation events and historical qualifications]] (raw lines 1232–1276).\n\nThe optional plan change updates the item on the existing Subscription and emits `customer.subscription.updated`. Its app passes `priceId`, whereas the handler reads `newPriceId`. The separate preview replaces the current item in a proposed state for a proration estimate without changing the Subscription. The app sends `customerId`; the Accounts v2 example expects `customerAccountId` and uses `customer_account`, while the Customers v1 example uses `customer`. These are separate fixture shapes. See [[source-stripe-api-invoices-create-preview#Tax identity and proration]] (raw lines 1300–1431).\n\n## Related Pages\n\n- [[stripe-subscriptions]] — concept page (updated with billing_mode, provision access pattern)\n- [[source-stripe-checkout-subscriptions-quickstart]] — simpler Checkout quickstart\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07|November 2026 iOS Mobile Payment Element subscription guide (1,523 lines)]]\n- [[stripe-build-subscriptions-2026]] — verbatim full integration guide (10,049 lines, 3 paths, 10 CDN images not downloaded)\n",
+  "quotes": [
+    {
+      "text": "create the subscription with status `incomplete` using `payment_behavior=default_incomplete`.",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:426"
+    },
+    {
+      "text": "stripe_version: '2025-06-30.basil'",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:873"
+    },
+    {
+      "text": "the final payment status isn’t known when the `PaymentSheet` completes",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:948"
+    },
+    {
+      "text": "configure a custom URL scheme",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:958"
+    },
+    {
+      "text": "and verify the signature of the event:",
+      "location": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md:1138"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-build-subscriptions-variant-ddefdc6c31-subscriptions-route",
+        "target_path": "wiki/concepts/stripe-subscriptions.md",
+        "anchor": "## Integration Paths",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-build-subscriptions#November 2026 iOS Mobile Payment Element]] — Native iOS fixed-price flow with a Customer, first-invoice confirmation secret, ephemeral key and signature-verified webhooks. Delayed PaymentSheet completion can precede the payment result.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "billing-subscriptions-build-subscriptions-variant-ddefdc6c31-in-app-route",
+        "target_path": "wiki/concepts/stripe-inapp-payments.md",
+        "anchor": "## Payment Sheet Detail",
+        "update_kind": "reciprocal_source_link",
+        "proposed_markdown": "- [[source-stripe-build-subscriptions#November 2026 iOS Mobile Payment Element]] — Native iOS recurring PaymentSheet confirmation and custom-scheme return, with server-verified payment required for delayed methods.",
+        "quote_indexes": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-build-subscriptions-variant-ddefdc6c31-2026-11-07.md",
+  "raw_sha256": "29149f7611047ccf13735d0771480374b192a5b6d340f08f3ce8d4fb8e075197",
+  "status": "candidate_ready"
+}

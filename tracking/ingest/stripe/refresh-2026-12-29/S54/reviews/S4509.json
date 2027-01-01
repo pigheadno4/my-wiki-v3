@@ -1,0 +1,592 @@
+{
+  "source/1/checks.json": {
+    "job": "S4509",
+    "stage": "source",
+    "raw_sha256": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+    "result_sha256": "dfe5237cc154a82a138fc03e33b35bf45ae80a9b20eaa1eb6bda5c28dcd1b126",
+    "findings": []
+  },
+  "source/1/downstream.json": {
+    "verdict": "changes_requested",
+    "reason": "The combined December routes expose material scope ambiguities in webhook permissions, Account Session versions and app ID change requirements. The historical entries remain appropriately dated, and the other routes preserve their implementation and preview distinctions.",
+    "required_changes": [
+      "In wiki/sources/source-stripe-apps-how-stripe-apps-work.md and wiki/sources/source-stripe-apps-reference-permissions.md, distinguish the app-level object-read requirement for event subscriptions (S4509 L117) from destination payload delivery when the key lacks underlying resource read access (S4546 L155). Flag the unresolved interaction without implying that webhook_write alone satisfies every app subscription requirement.",
+      "In wiki/sources/source-stripe-apps-embedded-apps.md, qualify the instruction to list app IDs under each component’s features.allowed_apps as Account Sessions v1. S2793 and S2794 document a separate private-preview v2 flow using scopes.allowed_stripe_app_ids. The current unqualified instruction would direct v2 readers to the wrong field.",
+      "In wiki/concepts/stripe-apps.md, narrow S2889-route to apps plugin 1.25.0 or later for subsequent uploads of versioned custom objects after an app ID change. S2889 L68–72 and S4558 L82–92 distinguish that requirement from general uploads and local manifest synchronization.",
+      "In wiki/sources/source-stripe-apps-reference-cli.md, qualify the local manifest update performed by update-public-id with the apps plugin 1.29.0-or-later condition documented in S4558 L82. Keep this separate from the base Stripe CLI prerequisite and the versioned custom object upload minimum."
+    ],
+    "review_sha": "eca3dc2c1df275e73c169e132382e961422b53ec391992113e711d4ff2b41d2b",
+    "instructions": "Apply only the shared-page findings for this assigned source S4509 and any corresponding caption and answer issues. Return every field including the unchanged quotes. Preserve the primary evidence and keep existing verified guidance. Distinguish the linked sources by name with dated line references when using them. The coordinator adds links to these exact dated chapters just below the Evidence line, including their approved routing metadata, before independent review. Do not add your own wiki markup.",
+    "linked_current_evidence": {
+      "S4546": {
+        "path": "raw/stripe-stripe-apps-reference-permissions-2026-12-29.md",
+        "sha": "922b1bd5d3473476ddf1985657b3bcab19d244bafdc280b0489dd251e1621562",
+        "url": "https://docs.stripe.com/stripe-apps/reference/permissions",
+        "lines": {
+          "154": "Treasury | Treasury Transactions | treasury_transaction_read | Treasury Transactions record all money movements within a Treasury financial account. Read access lets you list and retrieve transaction details. See <Link>Treasury Transactions|https://docs.stripe.com/api/treasury/transactions</Link>.",
+          "155": "Webhook Endpoints | Webhook Endpoints, Event Destinations | webhook_read, webhook_write | Webhook Endpoints and Event Destinations receive real-time notifications from Stripe APIs. Destinations can subscribe to events across your account and deliver their notification payloads, even when the key lacks read access to the resource that triggered the event. Read access lets you list and retrieve destination configurations. Write access lets you create, update, and delete webhook endpoints and event destinations. It also lets you list and retrieve all `Event` objects and receive their notification payloads, including the object snapshot in snapshot events. See <Link>Webhook Endpoints, Event Destinations|https://docs.stripe.com/api/webhook_endpoints</Link>.",
+          "156": "## Event permissions "
+        },
+        "dated_heading": "December 29, 2026 · Permissions reference",
+        "owner": "wiki/sources/source-stripe-apps-reference-permissions.md"
+      }
+    }
+  },
+  "source/1/input.json": {
+    "job_id": "S4509",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-apps-how-stripe-apps-work.md",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/how-stripe-apps-work",
+    "raw_path": "raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md",
+    "raw_sha256": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+    "concept": "stripe-apps",
+    "source_baseline": "d95fb5d288224d07732aea50c60976da6ef89c12f9e70a1df9e0dd2b30b14281",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4509",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — How Stripe Apps work\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/how-stripe-apps-work\"\nraw_files:\n  - \"stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md\"\n  - \"stripe-stripe-apps-how-stripe-apps-work-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · How Stripe Apps work\n\nChoose a full-stack, back-end-only or front-end-only Stripe App based on where the code needs to run. For apps with UI extensions, assign each view a viewport to control where it appears in the Dashboard.\n\n- A drawer view needs permission to access the current details page’s Stripe object. Use `stripe.dashboard.fullpage` for a dedicated Dashboard page or `settings` for configuration. An app can use multiple placements (L80–86).\n- A Connect platform installation gives no access to connected-account data or authority to act for those accounts. Direct installation requires an eligible connected account. Installation in the developer’s creating account produces no `Connection` or Connect webhooks. Developers must configure their own account’s webhooks to reproduce connected-account delivery (L92–100).\n\nAll app types need explicit data permissions. Listening for object events requires read permission. List potential third-party recipients’ URLs in the manifest or UI extension `fetch` calls to them fail. Use `stripe apps grant` before upload for a specific Stripe object or backend service (L104–117, L125–131).\n\n> [!warning] Contradiction\n> The guide requires both app and user permission for UI extension API calls, then says an authorized app can perform an action the user cannot and assigns the user permission check to the backend. It leaves unclear whether that exception applies only to backend actions (L119–121).\n\nOn November 7, 2026, Stripe described UI placement generally and directed developers to run `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained drawer, full-page and settings viewports and directed developers to run `stripe apps grant` before upload (L78–86, L131). Installation limits and the unresolved user-permission distinction remained unchanged (November 7 L80–90, L107–111, December 29 L90–100, L117–121).\n\nEvidence — [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29|How Stripe Apps work, December 29]] · December 29, 2026 L34–76 for architecture, L78–86 for Dashboard placement, L88–100 for installation limits and L102–131 for permissions and upload timing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described full-stack, back-end-only and front-end-only Stripe Apps, how the installing account affected data access and webhook delivery, and how permissions governed Stripe API calls and third-party data sharing.\n\n## Key takeaways and detail locators\n\n- Full-stack apps paired a TypeScript and React Dashboard UI extension with a backend that saved state and performed background operations. The UI authenticated to its backend using OAuth or a shared secret. Back-end-only apps could receive events and push data to Stripe without a UI. Front-end-only apps could consist solely of a Dashboard UI extension, including for API calls on behalf of a signed-in user (L34–76).\n- A Connect platform installation gave the app access to platform data but no access to connected-account data or authority to make API calls on those accounts’ behalf. The guide described full functionality when a connected account installed the app directly. Only certain accounts could install apps, including those with full Dashboard access, such as Standard accounts, or those installing through Embedded Stripe Apps (L80–84).\n- When developers installed an app in the account that created it, Stripe created no `Connection` object, sent no Connect webhooks for the installation and applied no `Connection` permission grants because the developer already had the requested permissions. Developers had to configure webhooks on their own account to reproduce connected-account webhook behavior. For restricted API key authentication, Stripe still created an installation key limited to the permissions the app requested (L86–90).\n- All app types required explicit data access permissions. Listening for webhook events required read permission on the object. API calls required permission for the relevant API. A signed-in user’s additional permissions did not give the app access it had not requested (L94–111).\n\n> [!warning] Contradiction\n> The guide required both the app and the signed-in user to have permission for UI extension API calls (L109). It then said an authorized app could perform an action the user lacked permission for and assigned the user permission check to the backend (L111). It did not clarify whether that exception applied only to backend actions.\n\n- Apps had to list URLs for non-Stripe services that could receive Stripe data. In UI extensions, Content Security Policy blocked `fetch` calls to destinations absent from the manifest. The guide directed developers to use `stripe app grant` at upload to grant permissions for a specific Stripe object or backend service (L113–121).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29|December 29, 2026 · How Stripe Apps work]]\n\n- [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-11-07|stripe-apps/how-stripe-apps-work · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The app type determines where your code runs, not where your UI appears.",
+        "location": "L80"
+      },
+      {
+        "text": "When an app calls a Stripe API from a UI extension, both the app and the signed-in user must have permission to access the API.",
+        "location": "L119"
+      },
+      {
+        "text": "To grant permissions to a specific Stripe object or back-end service, use the `stripe apps grant` command before you upload the app.",
+        "location": "L131"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4509-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-apps-how-stripe-apps-work#December 29, 2026 · How Stripe Apps work|How Stripe Apps work]] — December 2026 Stripe Apps architecture guide covering Dashboard viewports, installation limits and permissions before upload.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md",
+    "raw_sha256": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4509",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison, including the expanded Dashboard placement guidance and the change from `stripe app grant` at upload to `stripe apps grant` before upload. The chapter and both answers preserve the installation restrictions, webhook read requirement and unresolved permission conflict. All three quotes match their current line numbers. The reciprocal route accurately identifies the guide and dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4509-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:47:13+00:00",
+    "job": "S4509",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3e3f69bb03389a229f6af6f97dce07b5edf9f978f3a9ebc902101fc7081aafd8",
+    "deadline": 165,
+    "bytes": 45388,
+    "thread_sha256": "63cc44fa83740821e7b8bde36cccc7b2b39f1e197124f80c21d8e01685e9e598",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18922,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:28+00:00",
+    "elapsed": 15.40493837511167,
+    "answer": "18c0bdfd990e0becaf0fc6a45b62797daac5d9d5f944c2fa61f23aca25030883"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:47:13+00:00",
+    "job": "S4509",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3e3f69bb03389a229f6af6f97dce07b5edf9f978f3a9ebc902101fc7081aafd8",
+    "deadline": 165,
+    "bytes": 45388,
+    "thread_sha256": "63cc44fa83740821e7b8bde36cccc7b2b39f1e197124f80c21d8e01685e9e598",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18922,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:28+00:00",
+    "elapsed": 15.40493837511167,
+    "answer": "18c0bdfd990e0becaf0fc6a45b62797daac5d9d5f944c2fa61f23aca25030883"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 80,
+        "text": "The app type determines where your code runs, not where your UI appears."
+      },
+      {
+        "line": 119,
+        "text": "When an app calls a Stripe API from a UI extension, both the app and the signed-in user must have permission to access the API."
+      },
+      {
+        "line": 131,
+        "text": "To grant permissions to a specific Stripe object or back-end service, use the `stripe apps grant` command before you upload the app."
+      }
+    ],
+    "summary": "Choose a full-stack, back-end-only or front-end-only Stripe App based on where the code needs to run. For apps with UI extensions, assign each view a viewport to control where it appears in the Dashboard.",
+    "details": "- A drawer view needs permission to access the current details page’s Stripe object. Use `stripe.dashboard.fullpage` for a dedicated Dashboard page or `settings` for configuration. An app can use multiple placements (L80–86).\n- A Connect platform installation gives no access to connected-account data or authority to act for those accounts. Direct installation requires an eligible connected account. Installation in the developer’s creating account produces no `Connection` or Connect webhooks. Developers must configure their own account’s webhooks to reproduce connected-account delivery (L92–100).\n\nAll app types need explicit data permissions. Listening for object events requires read permission. List potential third-party recipients’ URLs in the manifest or UI extension `fetch` calls to them fail. Use `stripe apps grant` before upload for a specific Stripe object or backend service (L104–117, L125–131).\n\n> [!warning] Contradiction\n> The guide requires both app and user permission for UI extension API calls, then says an authorized app can perform an action the user cannot and assigns the user permission check to the backend. It leaves unclear whether that exception applies only to backend actions (L119–121).",
+    "change": "On November 7, 2026, Stripe described UI placement generally and directed developers to run `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained drawer, full-page and settings viewports and directed developers to run `stripe apps grant` before upload (L78–86, L131). Installation limits and the unresolved user-permission distinction remained unchanged (November 7 L80–90, L107–111, December 29 L90–100, L117–121).",
+    "locator": "December 29, 2026 L34–76 for architecture, L78–86 for Dashboard placement, L88–100 for installation limits and L102–131 for permissions and upload timing.",
+    "caption": "December 2026 Stripe Apps architecture guide covering Dashboard viewports, installation limits and permissions before upload.",
+    "definition": "",
+    "answers": [
+      "Choose a Stripe App architecture based on whether you need a Dashboard UI, backend processing or both. Full-stack apps authenticate the UI to the backend with OAuth or a shared secret. For either UI-bearing architecture, assign viewports for drawer, full-page or settings views. Drawer access to a details page’s object requires permission (December 29, 2026 L34–44, L48–76, L80–86). Platform installation cannot authorize connected-account access. Only eligible connected accounts can install directly. Installing in the creating account requires separate webhook configuration to reproduce connected-account delivery (L92–100). Grant explicit permissions with `stripe apps grant` before upload, request read access for object events and list third-party destination URLs in the manifest (L104–117, L125–131). The guide requires both app and user permission for UI API calls but leaves unclear whether its exception for actions beyond the user’s permissions applies only to the backend (L119–121).",
+      "On November 7, 2026, Stripe described UI placement generally and instructed developers to use `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained how viewports place views in the drawer, on a dedicated page or in settings, and changed the instruction to `stripe apps grant` before upload (L78–86, L131). Both captures retain the same three architectures, installation restrictions, object-read requirement for webhook subscriptions and unresolved tension between the dual-permission rule for UI calls and the backend’s responsibility to check user permissions (November 7 L34–76, L80–90, L107–111, December 29 L34–76, L90–100, L117–121)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:46:36+00:00",
+    "job": "S4509",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6266af279bae3bb926bcdc47dafb870c3273fabd373a2be916bad87b55705881",
+    "deadline": 165,
+    "bytes": 38526,
+    "thread_sha256": "45d368118b735d761c4d4e22698aa0195e234774ecfc2c4788c184efaebcc7dc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17200,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 930,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:13+00:00",
+    "elapsed": 37.262176665943116,
+    "answer": "e5aa7fb32420f777882e10c81f25ed4fd986003e5ccdae1612d18ac48763cbe5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:46:36+00:00",
+    "job": "S4509",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6266af279bae3bb926bcdc47dafb870c3273fabd373a2be916bad87b55705881",
+    "deadline": 165,
+    "bytes": 38526,
+    "thread_sha256": "45d368118b735d761c4d4e22698aa0195e234774ecfc2c4788c184efaebcc7dc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17200,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 930,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:13+00:00",
+    "elapsed": 37.262176665943116,
+    "answer": "e5aa7fb32420f777882e10c81f25ed4fd986003e5ccdae1612d18ac48763cbe5"
+  },
+  "source/2/checks.json": {
+    "job": "S4509",
+    "stage": "source",
+    "raw_sha256": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+    "result_sha256": "4ba567e794ed21b086bae798768c08472127106ee853dea88b1eb33358816e7d",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4509",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-apps-how-stripe-apps-work.md",
+    "canonical_url": "https://docs.stripe.com/stripe-apps/how-stripe-apps-work",
+    "raw_path": "raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md",
+    "raw_sha256": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+    "concept": "stripe-apps",
+    "source_baseline": "d95fb5d288224d07732aea50c60976da6ef89c12f9e70a1df9e0dd2b30b14281",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4509",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — How Stripe Apps work\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/how-stripe-apps-work\"\nraw_files:\n  - \"stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md\"\n  - \"stripe-stripe-apps-how-stripe-apps-work-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · How Stripe Apps work\n\nChoose a full-stack, back-end-only or front-end-only Stripe App based on where the code needs to run. For apps with UI extensions, assign each view a viewport to control where it appears in the Dashboard.\n\n- A drawer view needs permission to access the current details page’s Stripe object. Use `stripe.dashboard.fullpage` for a dedicated Dashboard page or `settings` for configuration. An app can use multiple placements (L80–86).\n- A Connect platform installation gives no access to connected-account data or authority to act for those accounts. Direct installation requires an eligible connected account. Installation in the developer’s creating account produces no `Connection` or Connect webhooks. Developers must configure their own account’s webhooks to reproduce connected-account delivery (L92–100).\n\nAll app types need explicit data permissions. List potential third-party recipients’ URLs in the manifest or UI extension `fetch` calls to them fail. Use `stripe apps grant` before upload for a specific Stripe object or backend service (L104–113, L125–131).\n\n> [!warning] Contradiction\n> How Stripe Apps work requires an app to have object-read permission to listen for that object’s webhook events (December 29, 2026 L117). The Permissions reference says webhook endpoints and event destinations can subscribe across the account and deliver notification payloads even when the key lacks read access to the triggering resource. It describes `webhook_write` as allowing receipt of payloads, including object snapshots in snapshot events (December 29, 2026 L155). The guides leave the interaction between these rules unresolved. They do not establish that `webhook_write` alone satisfies every app subscription requirement.\n>\n> The guide requires both app and user permission for UI extension API calls, then says an authorized app can perform an action the user cannot and assigns the user permission check to the backend. It leaves unclear whether that exception applies only to backend actions (L119–121).\n\nOn November 7, 2026, Stripe described UI placement generally and directed developers to run `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained drawer, full-page and settings viewports and directed developers to run `stripe apps grant` before upload (L78–86, L131). Installation limits, the app-level object-read requirement for webhook subscriptions and the unresolved user-permission distinction remained unchanged (November 7 L80–90, L107–111, December 29 L90–100, L117–121).\n\nEvidence — [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29|How Stripe Apps work, December 29]] · December 29, 2026 L34–76 for architecture, L78–86 for Dashboard placement, L88–100 for installation limits and L102–131 for permissions and upload timing. Compare the December 29, 2026 Permissions reference L155 for destination payload delivery.\n\nRelated December 29 guidance — [[source-stripe-apps-reference-permissions#December 29, 2026 · Permissions reference|Permissions reference]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described full-stack, back-end-only and front-end-only Stripe Apps, how the installing account affected data access and webhook delivery, and how permissions governed Stripe API calls and third-party data sharing.\n\n## Key takeaways and detail locators\n\n- Full-stack apps paired a TypeScript and React Dashboard UI extension with a backend that saved state and performed background operations. The UI authenticated to its backend using OAuth or a shared secret. Back-end-only apps could receive events and push data to Stripe without a UI. Front-end-only apps could consist solely of a Dashboard UI extension, including for API calls on behalf of a signed-in user (L34–76).\n- A Connect platform installation gave the app access to platform data but no access to connected-account data or authority to make API calls on those accounts’ behalf. The guide described full functionality when a connected account installed the app directly. Only certain accounts could install apps, including those with full Dashboard access, such as Standard accounts, or those installing through Embedded Stripe Apps (L80–84).\n- When developers installed an app in the account that created it, Stripe created no `Connection` object, sent no Connect webhooks for the installation and applied no `Connection` permission grants because the developer already had the requested permissions. Developers had to configure webhooks on their own account to reproduce connected-account webhook behavior. For restricted API key authentication, Stripe still created an installation key limited to the permissions the app requested (L86–90).\n- All app types required explicit data access permissions. Listening for webhook events required read permission on the object. API calls required permission for the relevant API. A signed-in user’s additional permissions did not give the app access it had not requested (L94–111).\n\n> [!warning] Contradiction\n> The guide required both the app and the signed-in user to have permission for UI extension API calls (L109). It then said an authorized app could perform an action the user lacked permission for and assigned the user permission check to the backend (L111). It did not clarify whether that exception applied only to backend actions.\n\n- Apps had to list URLs for non-Stripe services that could receive Stripe data. In UI extensions, Content Security Policy blocked `fetch` calls to destinations absent from the manifest. The guide directed developers to use `stripe app grant` at upload to grant permissions for a specific Stripe object or backend service (L113–121).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29|December 29, 2026 · How Stripe Apps work]]\n\n- [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-11-07|stripe-apps/how-stripe-apps-work · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The app type determines where your code runs, not where your UI appears.",
+        "location": "L80"
+      },
+      {
+        "text": "When an app calls a Stripe API from a UI extension, both the app and the signed-in user must have permission to access the API.",
+        "location": "L119"
+      },
+      {
+        "text": "To grant permissions to a specific Stripe object or back-end service, use the `stripe apps grant` command before you upload the app.",
+        "location": "L131"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4509-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-apps-how-stripe-apps-work#December 29, 2026 · How Stripe Apps work|How Stripe Apps work]] — December 2026 Stripe Apps architecture guide covering Dashboard viewports, installation limits, app-level webhook subscription requirements and permissions before upload.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md",
+    "raw_sha256": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4509",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The revised chapter and both answers distinguish app-level object-read requirements at December 29 L117 from destination payload delivery in the Permissions reference L155. They preserve the unresolved interaction and avoid treating webhook_write as sufficient for every subscription. Both captures support the stated architecture, installation limits, UI permission ambiguity and dated changes to viewport guidance and grant timing. All three quotes match their current locators. The reciprocal route accurately identifies the guide and its scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4509-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:57:06+00:00",
+    "job": "S4509",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "93db49dd0b2e1003c39de000819ff23040fd3e3ae5dd62563b229f8b616860f8",
+    "deadline": 165,
+    "bytes": 51386,
+    "thread_sha256": "492d512fdf572a1440d5cd061e85c0e6afdeb07427590acffd7ca9caf99f92c9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20151,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:19+00:00",
+    "elapsed": 12.455605084076524,
+    "answer": "e00e626a7b84bcbd699e22f686fa53c8a4b64b1aa577359140741234b6187001"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:57:06+00:00",
+    "job": "S4509",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "93db49dd0b2e1003c39de000819ff23040fd3e3ae5dd62563b229f8b616860f8",
+    "deadline": 165,
+    "bytes": 51386,
+    "thread_sha256": "492d512fdf572a1440d5cd061e85c0e6afdeb07427590acffd7ca9caf99f92c9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20151,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:19+00:00",
+    "elapsed": 12.455605084076524,
+    "answer": "e00e626a7b84bcbd699e22f686fa53c8a4b64b1aa577359140741234b6187001"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 80,
+        "text": "The app type determines where your code runs, not where your UI appears."
+      },
+      {
+        "line": 119,
+        "text": "When an app calls a Stripe API from a UI extension, both the app and the signed-in user must have permission to access the API."
+      },
+      {
+        "line": 131,
+        "text": "To grant permissions to a specific Stripe object or back-end service, use the `stripe apps grant` command before you upload the app."
+      }
+    ],
+    "summary": "Choose a full-stack, back-end-only or front-end-only Stripe App based on where the code needs to run. For apps with UI extensions, assign each view a viewport to control where it appears in the Dashboard.",
+    "details": "- A drawer view needs permission to access the current details page’s Stripe object. Use `stripe.dashboard.fullpage` for a dedicated Dashboard page or `settings` for configuration. An app can use multiple placements (L80–86).\n- A Connect platform installation gives no access to connected-account data or authority to act for those accounts. Direct installation requires an eligible connected account. Installation in the developer’s creating account produces no `Connection` or Connect webhooks. Developers must configure their own account’s webhooks to reproduce connected-account delivery (L92–100).\n\nAll app types need explicit data permissions. List potential third-party recipients’ URLs in the manifest or UI extension `fetch` calls to them fail. Use `stripe apps grant` before upload for a specific Stripe object or backend service (L104–113, L125–131).\n\n> [!warning] Contradiction\n> How Stripe Apps work requires an app to have object-read permission to listen for that object’s webhook events (December 29, 2026 L117). The Permissions reference says webhook endpoints and event destinations can subscribe across the account and deliver notification payloads even when the key lacks read access to the triggering resource. It describes `webhook_write` as allowing receipt of payloads, including object snapshots in snapshot events (December 29, 2026 L155). The guides leave the interaction between these rules unresolved. They do not establish that `webhook_write` alone satisfies every app subscription requirement.\n>\n> The guide requires both app and user permission for UI extension API calls, then says an authorized app can perform an action the user cannot and assigns the user permission check to the backend. It leaves unclear whether that exception applies only to backend actions (L119–121).",
+    "change": "On November 7, 2026, Stripe described UI placement generally and directed developers to run `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained drawer, full-page and settings viewports and directed developers to run `stripe apps grant` before upload (L78–86, L131). Installation limits, the app-level object-read requirement for webhook subscriptions and the unresolved user-permission distinction remained unchanged (November 7 L80–90, L107–111, December 29 L90–100, L117–121).",
+    "locator": "December 29, 2026 L34–76 for architecture, L78–86 for Dashboard placement, L88–100 for installation limits and L102–131 for permissions and upload timing. Compare the December 29, 2026 Permissions reference L155 for destination payload delivery.",
+    "caption": "December 2026 Stripe Apps architecture guide covering Dashboard viewports, installation limits, app-level webhook subscription requirements and permissions before upload.",
+    "definition": "",
+    "answers": [
+      "Choose a Stripe App architecture based on whether you need a Dashboard UI, backend processing or both. Full-stack apps authenticate the UI to the backend with OAuth or a shared secret. For either UI-bearing architecture, assign viewports for drawer, full-page or settings views. Drawer access to a details page’s object requires permission (How Stripe Apps work, December 29, 2026 L34–44, L48–76, L80–86). Platform installation cannot authorize connected-account access. Only eligible connected accounts can install directly. Installing in the creating account requires separate webhook configuration to reproduce connected-account delivery (L92–100). Grant explicit permissions with `stripe apps grant` before upload and list third-party destination URLs in the manifest (L104–113, L125–131). The guide requires both app and user permission for UI API calls but leaves unclear whether its exception for actions beyond the user’s permissions applies only to the backend (L119–121). It requires apps to have object-read permission to subscribe to that object’s webhook events (L117). The Permissions reference says account-wide event destinations can deliver payloads even when the key lacks underlying resource read access, and `webhook_write` permits receipt of payloads including snapshots in snapshot events (December 29, 2026 L155). How these rules interact remains unresolved. Do not assume `webhook_write` alone satisfies every app subscription requirement.",
+      "On November 7, 2026, How Stripe Apps work described UI placement generally and instructed developers to use `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained how viewports place views in the drawer, on a dedicated page or in settings, and changed the instruction to `stripe apps grant` before upload (L78–86, L131). Both captures retain the same three architectures, installation restrictions, app-level object-read requirement for webhook subscriptions and unresolved tension between the dual-permission rule for UI calls and the backend’s responsibility to check user permissions (November 7 L34–76, L80–90, L107–111, December 29 L34–76, L90–100, L117–121). The December 29, 2026 Permissions reference separately describes account-wide destination subscriptions and payload delivery when the key lacks read access to the triggering resource, including receipt of snapshot-event object snapshots with `webhook_write` (L155). It leaves unresolved how that delivery permission interacts with the app-level subscription requirement."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:56:21+00:00",
+    "job": "S4509",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "fee6a98f288a601919ff1bb2ebc324fa149173cb4bef3114413d86fe66b46ac1",
+    "deadline": 165,
+    "bytes": 51353,
+    "thread_sha256": "ba23a76b2d734775c0468a5797fdc357278918fa84084f588eba5e2d40cb2c63",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19957,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1290,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:06+00:00",
+    "elapsed": 45.36144566605799,
+    "answer": "7ec06609c0733c320ad9287cb3529c63329bd25c2d0c954079d23c7f03269448"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:56:21+00:00",
+    "job": "S4509",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "fee6a98f288a601919ff1bb2ebc324fa149173cb4bef3114413d86fe66b46ac1",
+    "deadline": 165,
+    "bytes": 51353,
+    "thread_sha256": "ba23a76b2d734775c0468a5797fdc357278918fa84084f588eba5e2d40cb2c63",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19957,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1290,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:06+00:00",
+    "elapsed": 45.36144566605799,
+    "answer": "7ec06609c0733c320ad9287cb3529c63329bd25c2d0c954079d23c7f03269448"
+  },
+  "source/approved.json": {
+    "job": "S4509",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4509",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — How Stripe Apps work\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/how-stripe-apps-work\"\nraw_files:\n  - \"stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md\"\n  - \"stripe-stripe-apps-how-stripe-apps-work-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · How Stripe Apps work\n\nChoose a full-stack, back-end-only or front-end-only Stripe App based on where the code needs to run. For apps with UI extensions, assign each view a viewport to control where it appears in the Dashboard.\n\n- A drawer view needs permission to access the current details page’s Stripe object. Use `stripe.dashboard.fullpage` for a dedicated Dashboard page or `settings` for configuration. An app can use multiple placements (L80–86).\n- A Connect platform installation gives no access to connected-account data or authority to act for those accounts. Direct installation requires an eligible connected account. Installation in the developer’s creating account produces no `Connection` or Connect webhooks. Developers must configure their own account’s webhooks to reproduce connected-account delivery (L92–100).\n\nAll app types need explicit data permissions. List potential third-party recipients’ URLs in the manifest or UI extension `fetch` calls to them fail. Use `stripe apps grant` before upload for a specific Stripe object or backend service (L104–113, L125–131).\n\n> [!warning] Contradiction\n> How Stripe Apps work requires an app to have object-read permission to listen for that object’s webhook events (December 29, 2026 L117). The Permissions reference says webhook endpoints and event destinations can subscribe across the account and deliver notification payloads even when the key lacks read access to the triggering resource. It describes `webhook_write` as allowing receipt of payloads, including object snapshots in snapshot events (December 29, 2026 L155). The guides leave the interaction between these rules unresolved. They do not establish that `webhook_write` alone satisfies every app subscription requirement.\n>\n> The guide requires both app and user permission for UI extension API calls, then says an authorized app can perform an action the user cannot and assigns the user permission check to the backend. It leaves unclear whether that exception applies only to backend actions (L119–121).\n\nOn November 7, 2026, Stripe described UI placement generally and directed developers to run `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained drawer, full-page and settings viewports and directed developers to run `stripe apps grant` before upload (L78–86, L131). Installation limits, the app-level object-read requirement for webhook subscriptions and the unresolved user-permission distinction remained unchanged (November 7 L80–90, L107–111, December 29 L90–100, L117–121).\n\nEvidence — [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29|How Stripe Apps work, December 29]] · December 29, 2026 L34–76 for architecture, L78–86 for Dashboard placement, L88–100 for installation limits and L102–131 for permissions and upload timing. Compare the December 29, 2026 Permissions reference L155 for destination payload delivery.\n\nRelated December 29 guidance — [[source-stripe-apps-reference-permissions#December 29, 2026 · Permissions reference|Permissions reference]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described full-stack, back-end-only and front-end-only Stripe Apps, how the installing account affected data access and webhook delivery, and how permissions governed Stripe API calls and third-party data sharing.\n\n## Key takeaways and detail locators\n\n- Full-stack apps paired a TypeScript and React Dashboard UI extension with a backend that saved state and performed background operations. The UI authenticated to its backend using OAuth or a shared secret. Back-end-only apps could receive events and push data to Stripe without a UI. Front-end-only apps could consist solely of a Dashboard UI extension, including for API calls on behalf of a signed-in user (L34–76).\n- A Connect platform installation gave the app access to platform data but no access to connected-account data or authority to make API calls on those accounts’ behalf. The guide described full functionality when a connected account installed the app directly. Only certain accounts could install apps, including those with full Dashboard access, such as Standard accounts, or those installing through Embedded Stripe Apps (L80–84).\n- When developers installed an app in the account that created it, Stripe created no `Connection` object, sent no Connect webhooks for the installation and applied no `Connection` permission grants because the developer already had the requested permissions. Developers had to configure webhooks on their own account to reproduce connected-account webhook behavior. For restricted API key authentication, Stripe still created an installation key limited to the permissions the app requested (L86–90).\n- All app types required explicit data access permissions. Listening for webhook events required read permission on the object. API calls required permission for the relevant API. A signed-in user’s additional permissions did not give the app access it had not requested (L94–111).\n\n> [!warning] Contradiction\n> The guide required both the app and the signed-in user to have permission for UI extension API calls (L109). It then said an authorized app could perform an action the user lacked permission for and assigned the user permission check to the backend (L111). It did not clarify whether that exception applied only to backend actions.\n\n- Apps had to list URLs for non-Stripe services that could receive Stripe data. In UI extensions, Content Security Policy blocked `fetch` calls to destinations absent from the manifest. The guide directed developers to use `stripe app grant` at upload to grant permissions for a specific Stripe object or backend service (L113–121).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29|December 29, 2026 · How Stripe Apps work]]\n\n- [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-11-07|stripe-apps/how-stripe-apps-work · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "The app type determines where your code runs, not where your UI appears.",
+          "location": "L80"
+        },
+        {
+          "text": "When an app calls a Stripe API from a UI extension, both the app and the signed-in user must have permission to access the API.",
+          "location": "L119"
+        },
+        {
+          "text": "To grant permissions to a specific Stripe object or back-end service, use the `stripe apps grant` command before you upload the app.",
+          "location": "L131"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4509-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-apps-how-stripe-apps-work#December 29, 2026 · How Stripe Apps work|How Stripe Apps work]] — December 2026 Stripe Apps architecture guide covering Dashboard viewports, installation limits, app-level webhook subscription requirements and permissions before upload.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md",
+      "raw_sha256": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 80,
+          "text": "The app type determines where your code runs, not where your UI appears."
+        },
+        {
+          "line": 119,
+          "text": "When an app calls a Stripe API from a UI extension, both the app and the signed-in user must have permission to access the API."
+        },
+        {
+          "line": 131,
+          "text": "To grant permissions to a specific Stripe object or back-end service, use the `stripe apps grant` command before you upload the app."
+        }
+      ],
+      "summary": "Choose a full-stack, back-end-only or front-end-only Stripe App based on where the code needs to run. For apps with UI extensions, assign each view a viewport to control where it appears in the Dashboard.",
+      "details": "- A drawer view needs permission to access the current details page’s Stripe object. Use `stripe.dashboard.fullpage` for a dedicated Dashboard page or `settings` for configuration. An app can use multiple placements (L80–86).\n- A Connect platform installation gives no access to connected-account data or authority to act for those accounts. Direct installation requires an eligible connected account. Installation in the developer’s creating account produces no `Connection` or Connect webhooks. Developers must configure their own account’s webhooks to reproduce connected-account delivery (L92–100).\n\nAll app types need explicit data permissions. List potential third-party recipients’ URLs in the manifest or UI extension `fetch` calls to them fail. Use `stripe apps grant` before upload for a specific Stripe object or backend service (L104–113, L125–131).\n\n> [!warning] Contradiction\n> How Stripe Apps work requires an app to have object-read permission to listen for that object’s webhook events (December 29, 2026 L117). The Permissions reference says webhook endpoints and event destinations can subscribe across the account and deliver notification payloads even when the key lacks read access to the triggering resource. It describes `webhook_write` as allowing receipt of payloads, including object snapshots in snapshot events (December 29, 2026 L155). The guides leave the interaction between these rules unresolved. They do not establish that `webhook_write` alone satisfies every app subscription requirement.\n>\n> The guide requires both app and user permission for UI extension API calls, then says an authorized app can perform an action the user cannot and assigns the user permission check to the backend. It leaves unclear whether that exception applies only to backend actions (L119–121).",
+      "change": "On November 7, 2026, Stripe described UI placement generally and directed developers to run `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained drawer, full-page and settings viewports and directed developers to run `stripe apps grant` before upload (L78–86, L131). Installation limits, the app-level object-read requirement for webhook subscriptions and the unresolved user-permission distinction remained unchanged (November 7 L80–90, L107–111, December 29 L90–100, L117–121).",
+      "locator": "December 29, 2026 L34–76 for architecture, L78–86 for Dashboard placement, L88–100 for installation limits and L102–131 for permissions and upload timing. Compare the December 29, 2026 Permissions reference L155 for destination payload delivery.",
+      "caption": "December 2026 Stripe Apps architecture guide covering Dashboard viewports, installation limits, app-level webhook subscription requirements and permissions before upload.",
+      "definition": "",
+      "answers": [
+        "Choose a Stripe App architecture based on whether you need a Dashboard UI, backend processing or both. Full-stack apps authenticate the UI to the backend with OAuth or a shared secret. For either UI-bearing architecture, assign viewports for drawer, full-page or settings views. Drawer access to a details page’s object requires permission (How Stripe Apps work, December 29, 2026 L34–44, L48–76, L80–86). Platform installation cannot authorize connected-account access. Only eligible connected accounts can install directly. Installing in the creating account requires separate webhook configuration to reproduce connected-account delivery (L92–100). Grant explicit permissions with `stripe apps grant` before upload and list third-party destination URLs in the manifest (L104–113, L125–131). The guide requires both app and user permission for UI API calls but leaves unclear whether its exception for actions beyond the user’s permissions applies only to the backend (L119–121). It requires apps to have object-read permission to subscribe to that object’s webhook events (L117). The Permissions reference says account-wide event destinations can deliver payloads even when the key lacks underlying resource read access, and `webhook_write` permits receipt of payloads including snapshots in snapshot events (December 29, 2026 L155). How these rules interact remains unresolved. Do not assume `webhook_write` alone satisfies every app subscription requirement.",
+        "On November 7, 2026, How Stripe Apps work described UI placement generally and instructed developers to use `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained how viewports place views in the drawer, on a dedicated page or in settings, and changed the instruction to `stripe apps grant` before upload (L78–86, L131). Both captures retain the same three architectures, installation restrictions, app-level object-read requirement for webhook subscriptions and unresolved tension between the dual-permission rule for UI calls and the backend’s responsibility to check user permissions (November 7 L34–76, L80–90, L107–111, December 29 L34–76, L90–100, L117–121). The December 29, 2026 Permissions reference separately describes account-wide destination subscriptions and payload delivery when the key lacks read access to the triggering resource, including receipt of snapshot-event object snapshots with `webhook_write` (L155). It leaves unresolved how that delivery permission interacts with the app-level subscription requirement."
+      ]
+    },
+    "review": {
+      "job_id": "S4509",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The revised chapter and both answers distinguish app-level object-read requirements at December 29 L117 from destination payload delivery in the Permissions reference L155. They preserve the unresolved interaction and avoid treating webhook_write as sufficient for every subscription. Both captures support the stated architecture, installation limits, UI permission ambiguity and dated changes to viewport guidance and grant timing. All three quotes match their current locators. The reciprocal route accurately identifies the guide and its scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4509-route"
+      ]
+    },
+    "review_sha256": "e00e626a7b84bcbd699e22f686fa53c8a4b64b1aa577359140741234b6187001",
+    "worker_sha256": "7ec06609c0733c320ad9287cb3529c63329bd25c2d0c954079d23c7f03269448",
+    "baseline": "d95fb5d288224d07732aea50c60976da6ef89c12f9e70a1df9e0dd2b30b14281"
+  },
+  "source/before-merge-approval.json": {
+    "job": "S4509",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4509",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — How Stripe Apps work\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/stripe-apps/how-stripe-apps-work\"\nraw_files:\n  - \"stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md\"\n  - \"stripe-stripe-apps-how-stripe-apps-work-2026-11-07.md\"\ntags: [stripe, apps]\n---\n\n## December 29, 2026 · How Stripe Apps work\n\nChoose a full-stack, back-end-only or front-end-only Stripe App based on where the code needs to run. For apps with UI extensions, assign each view a viewport to control where it appears in the Dashboard.\n\n- A drawer view needs permission to access the current details page’s Stripe object. Use `stripe.dashboard.fullpage` for a dedicated Dashboard page or `settings` for configuration. An app can use multiple placements (L80–86).\n- A Connect platform installation gives no access to connected-account data or authority to act for those accounts. Direct installation requires an eligible connected account. Installation in the developer’s creating account produces no `Connection` or Connect webhooks. Developers must configure their own account’s webhooks to reproduce connected-account delivery (L92–100).\n\nAll app types need explicit data permissions. Listening for object events requires read permission. List potential third-party recipients’ URLs in the manifest or UI extension `fetch` calls to them fail. Use `stripe apps grant` before upload for a specific Stripe object or backend service (L104–117, L125–131).\n\n> [!warning] Contradiction\n> The guide requires both app and user permission for UI extension API calls, then says an authorized app can perform an action the user cannot and assigns the user permission check to the backend. It leaves unclear whether that exception applies only to backend actions (L119–121).\n\nOn November 7, 2026, Stripe described UI placement generally and directed developers to run `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained drawer, full-page and settings viewports and directed developers to run `stripe apps grant` before upload (L78–86, L131). Installation limits and the unresolved user-permission distinction remained unchanged (November 7 L80–90, L107–111, December 29 L90–100, L117–121).\n\nEvidence — [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29|How Stripe Apps work, December 29]] · December 29, 2026 L34–76 for architecture, L78–86 for Dashboard placement, L88–100 for installation limits and L102–131 for permissions and upload timing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described full-stack, back-end-only and front-end-only Stripe Apps, how the installing account affected data access and webhook delivery, and how permissions governed Stripe API calls and third-party data sharing.\n\n## Key takeaways and detail locators\n\n- Full-stack apps paired a TypeScript and React Dashboard UI extension with a backend that saved state and performed background operations. The UI authenticated to its backend using OAuth or a shared secret. Back-end-only apps could receive events and push data to Stripe without a UI. Front-end-only apps could consist solely of a Dashboard UI extension, including for API calls on behalf of a signed-in user (L34–76).\n- A Connect platform installation gave the app access to platform data but no access to connected-account data or authority to make API calls on those accounts’ behalf. The guide described full functionality when a connected account installed the app directly. Only certain accounts could install apps, including those with full Dashboard access, such as Standard accounts, or those installing through Embedded Stripe Apps (L80–84).\n- When developers installed an app in the account that created it, Stripe created no `Connection` object, sent no Connect webhooks for the installation and applied no `Connection` permission grants because the developer already had the requested permissions. Developers had to configure webhooks on their own account to reproduce connected-account webhook behavior. For restricted API key authentication, Stripe still created an installation key limited to the permissions the app requested (L86–90).\n- All app types required explicit data access permissions. Listening for webhook events required read permission on the object. API calls required permission for the relevant API. A signed-in user’s additional permissions did not give the app access it had not requested (L94–111).\n\n> [!warning] Contradiction\n> The guide required both the app and the signed-in user to have permission for UI extension API calls (L109). It then said an authorized app could perform an action the user lacked permission for and assigned the user permission check to the backend (L111). It did not clarify whether that exception applied only to backend actions.\n\n- Apps had to list URLs for non-Stripe services that could receive Stripe data. In UI extensions, Content Security Policy blocked `fetch` calls to destinations absent from the manifest. The guide directed developers to use `stripe app grant` at upload to grant permissions for a specific Stripe object or backend service (L113–121).\n\n## Related\n\n- [[stripe]]\n- [[stripe-apps]]\n\n## Raw Sources\n\n- [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29|December 29, 2026 · How Stripe Apps work]]\n\n- [[raw/stripe-stripe-apps-how-stripe-apps-work-2026-11-07|stripe-apps/how-stripe-apps-work · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "The app type determines where your code runs, not where your UI appears.",
+          "location": "L80"
+        },
+        {
+          "text": "When an app calls a Stripe API from a UI extension, both the app and the signed-in user must have permission to access the API.",
+          "location": "L119"
+        },
+        {
+          "text": "To grant permissions to a specific Stripe object or back-end service, use the `stripe apps grant` command before you upload the app.",
+          "location": "L131"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4509-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-apps-how-stripe-apps-work#December 29, 2026 · How Stripe Apps work|How Stripe Apps work]] — December 2026 Stripe Apps architecture guide covering Dashboard viewports, installation limits and permissions before upload.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-stripe-apps-how-stripe-apps-work-2026-12-29.md",
+      "raw_sha256": "fb57fd64c2082366262bac59eac28b7d00648178c6eda8d90b97cb45d5c486ea",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 80,
+          "text": "The app type determines where your code runs, not where your UI appears."
+        },
+        {
+          "line": 119,
+          "text": "When an app calls a Stripe API from a UI extension, both the app and the signed-in user must have permission to access the API."
+        },
+        {
+          "line": 131,
+          "text": "To grant permissions to a specific Stripe object or back-end service, use the `stripe apps grant` command before you upload the app."
+        }
+      ],
+      "summary": "Choose a full-stack, back-end-only or front-end-only Stripe App based on where the code needs to run. For apps with UI extensions, assign each view a viewport to control where it appears in the Dashboard.",
+      "details": "- A drawer view needs permission to access the current details page’s Stripe object. Use `stripe.dashboard.fullpage` for a dedicated Dashboard page or `settings` for configuration. An app can use multiple placements (L80–86).\n- A Connect platform installation gives no access to connected-account data or authority to act for those accounts. Direct installation requires an eligible connected account. Installation in the developer’s creating account produces no `Connection` or Connect webhooks. Developers must configure their own account’s webhooks to reproduce connected-account delivery (L92–100).\n\nAll app types need explicit data permissions. Listening for object events requires read permission. List potential third-party recipients’ URLs in the manifest or UI extension `fetch` calls to them fail. Use `stripe apps grant` before upload for a specific Stripe object or backend service (L104–117, L125–131).\n\n> [!warning] Contradiction\n> The guide requires both app and user permission for UI extension API calls, then says an authorized app can perform an action the user cannot and assigns the user permission check to the backend. It leaves unclear whether that exception applies only to backend actions (L119–121).",
+      "change": "On November 7, 2026, Stripe described UI placement generally and directed developers to run `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained drawer, full-page and settings viewports and directed developers to run `stripe apps grant` before upload (L78–86, L131). Installation limits and the unresolved user-permission distinction remained unchanged (November 7 L80–90, L107–111, December 29 L90–100, L117–121).",
+      "locator": "December 29, 2026 L34–76 for architecture, L78–86 for Dashboard placement, L88–100 for installation limits and L102–131 for permissions and upload timing.",
+      "caption": "December 2026 Stripe Apps architecture guide covering Dashboard viewports, installation limits and permissions before upload.",
+      "definition": "",
+      "answers": [
+        "Choose a Stripe App architecture based on whether you need a Dashboard UI, backend processing or both. Full-stack apps authenticate the UI to the backend with OAuth or a shared secret. For either UI-bearing architecture, assign viewports for drawer, full-page or settings views. Drawer access to a details page’s object requires permission (December 29, 2026 L34–44, L48–76, L80–86). Platform installation cannot authorize connected-account access. Only eligible connected accounts can install directly. Installing in the creating account requires separate webhook configuration to reproduce connected-account delivery (L92–100). Grant explicit permissions with `stripe apps grant` before upload, request read access for object events and list third-party destination URLs in the manifest (L104–117, L125–131). The guide requires both app and user permission for UI API calls but leaves unclear whether its exception for actions beyond the user’s permissions applies only to the backend (L119–121).",
+        "On November 7, 2026, Stripe described UI placement generally and instructed developers to use `stripe app grant` when uploading (L65, L121). On December 29, 2026, it explained how viewports place views in the drawer, on a dedicated page or in settings, and changed the instruction to `stripe apps grant` before upload (L78–86, L131). Both captures retain the same three architectures, installation restrictions, object-read requirement for webhook subscriptions and unresolved tension between the dual-permission rule for UI calls and the backend’s responsibility to check user permissions (November 7 L34–76, L80–90, L107–111, December 29 L34–76, L90–100, L117–121)."
+      ]
+    },
+    "review": {
+      "job_id": "S4509",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison, including the expanded Dashboard placement guidance and the change from `stripe app grant` at upload to `stripe apps grant` before upload. The chapter and both answers preserve the installation restrictions, webhook read requirement and unresolved permission conflict. All three quotes match their current line numbers. The reciprocal route accurately identifies the guide and dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4509-route"
+      ]
+    },
+    "review_sha256": "18c0bdfd990e0becaf0fc6a45b62797daac5d9d5f944c2fa61f23aca25030883",
+    "worker_sha256": "e5aa7fb32420f777882e10c81f25ed4fd986003e5ccdae1612d18ac48763cbe5",
+    "baseline": "d95fb5d288224d07732aea50c60976da6ef89c12f9e70a1df9e0dd2b30b14281"
+  }
+}

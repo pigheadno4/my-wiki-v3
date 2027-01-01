@@ -1,0 +1,82 @@
+{
+  "job_id": "api-tax-codes-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax_codes/object",
+  "raw_path": "raw/stripe-api-tax-codes-object-2026-11-07.md",
+  "raw_sha256": "928efc65a35d6ed81a0460e6e6e43f986fac76c9045fa194ebad2bb0ed345c2d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 29
+    },
+    {
+      "start": 30,
+      "end": 55
+    }
+  ],
+  "quotes": [
+    {
+      "text": "\"id\": \"txcd_99999999\"",
+      "location": "raw/stripe-api-tax-codes-object-2026-11-07.md:15"
+    },
+    {
+      "text": "For jurisdictions that impose a tax, the standard rate is applied.",
+      "location": "raw/stripe-api-tax-codes-object-2026-11-07.md:17"
+    },
+    {
+      "text": "A physical good that can be moved or touched. Also known as tangible personal property.",
+      "location": "raw/stripe-api-tax-codes-object-2026-11-07.md:33"
+    },
+    {
+      "text": "\"performance_location\": \"optional\"",
+      "location": "raw/stripe-api-tax-codes-object-2026-11-07.md:35"
+    },
+    {
+      "text": "An object that describes more information about the tax location required for this tax code.",
+      "location": "raw/stripe-api-tax-codes-object-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1319–1323",
+      "finding": "Indexes the Stripe Tax concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "Lines 13–26",
+      "finding": "Explains tax code classification and links to performance venue sourcing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-tax-calculations-line-items-object.md",
+      "scope": "Lines 14–20",
+      "finding": "Documents the optional performance location and when it overrides customer address for a calculation line."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-products-object.md",
+      "scope": "Lines 16–20",
+      "finding": "Describes the Product's expandable Tax Code ID and its separate tax_details object."
+    }
+  ],
+  "findings": [
+    "The tax_code object has a string ID, name and description. Its requirements is a nullable object describing the tax location required for a code.",
+    "Some codes require a performance location to calculate tax correctly. The sample named General - Tangible Goods with ID txcd_99999999 shows an optional performance location in its With requirements variant.",
+    "The default fixture omits requirements and uses a different description for the same code. The capture supplies no list of codes, full requirements enum or jurisdictions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing pages describe product classification and the calculation consequences of supplying a venue, but omit the specific Tax Code object field where integrators can retrieve classification requirements.",
+  "proposed_routing": "Add the Tax Code object under Stripe Tax API reference and cross-route from the Product object and Calculation Line Item venue sourcing passages.",
+  "uncertainties": [
+    "The duplicate sample ID/name has different description strings, and the default fixture omits requirements. The page does not state when it is absent, null or populated.",
+    "The requirements expansion and required-versus-optional guide are navigation. No complete taxonomy, nested enum, or jurisdictional decision rules are captured."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax_codes/object defines a `tax_code` object with a unique string `id`, the `object` discriminator, a descriptive string and a short name. Nullable `requirements` describes the tax location required by a code. Some codes require a performance location for correct calculation. Both examples use `txcd_99999999` and `General - Tangible Goods`. The default example omits `requirements` and mentions the standard rate where a jurisdiction imposes tax. The With requirements example uses another description and shows `performance_location: optional`. The page does not state when `requirements` is populated, or provide all nested values, which codes require a location, or a calculation procedure (raw lines 5-38, 40-55).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/tax_codes/object under Stripe Tax, linked from the Product object and Calculation Line Item venue sourcing. Existing routes provide product classification and the calculation effect of optional venue inputs, but leave a retrieval gap for the Tax Code object's nullable `requirements` field. Its attribute prose and dated examples are factual evidence. The nested schema and required-versus-optional guide are navigation. Preserve the omitted field and two different descriptions in the same-code fixtures, and keep `optional` scoped to the example (raw lines 13-38, 40-55)."
+  }
+}

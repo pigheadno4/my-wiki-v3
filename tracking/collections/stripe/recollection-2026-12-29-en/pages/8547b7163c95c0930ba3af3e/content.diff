@@ -1,0 +1,735 @@
+--- raw/stripe-issuing-consumer-prepaid-debit-cards-2026-11-07.md
++++ raw/stripe-issuing-consumer-prepaid-debit-cards-2026-12-29.md
+@@ -56,20 +56,24 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-02-25.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ ### Create a v2 FinancialAddress
+ 
+-To create funding credentials, create a [v2 FinancialAddress](https://docs.stripe.com/api/v2/money-management/financial-addresses/create.md?api-version=2026-01-28.preview&lang=curl).
++To create funding credentials, create a [v2 FinancialAddress](https://docs.stripe.com/api/v2/money-management/financial-addresses/create.md).
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-01-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+-    "type": "us_bank_account"
++    "type": "bank_account",
++    "bank_account": {
++        "country": "US",
++        "currency": "usd"
++    }
+   }'
+ ```
+ 
+@@ -80,8 +84,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-01-28.preview" \
+-  -d "include[0]"="credentials.us_bank_account.account_number"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}"
+ ```
+ 
+ ### Retrieve your financial account balance
+@@ -91,7 +95,7 @@
+ ```curl
+ curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-01-28.preview"
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Example response:
+@@ -125,7 +129,7 @@
+ 
+ ## Consumer onboarding
+ 
+-Onboard each consumer by creating a connected account for them. Create an account for each consumer who wants a prepaid debit card on your platform, which we refer to as a connected account. The connected account stores know your customer (KYC) information about the consumer and enables features on the account. Request the `storage`, `card_creator`, and `recipient` capabilities for each consumer.
++Create a connected account for each individual who wants a prepaid debit card on your platform. The connected account stores know your customer (KYC) information about the individual and enables features on the account. Request the `money_manager`, `card_creator`, and `recipient` configurations for each individual.
+ 
+ > The onboarding flow uses the Stripe Accounts v2 API. Some docs reference v1 objects for backward compatibility, but for existing v1 accounts, Stripe provides projections to create consumer account configurations.
+ 
+@@ -135,151 +139,157 @@
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+--H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+--H "Stripe-Version: 2026-03-25.preview" \
+---json '{
+-  "configuration": {
+-    "storer": {
+-      "capabilities": {
+-        "consumer": {
+-          "holds_currencies": {
+-            "usd": {
+-              "requested": true
+-            },
+-          }
+-        },
+-        "outbound_transfers": {
+-          "bank_accounts": {
+-            "requested": true
+-          }
+-        }
+-      },
+-    },
+-    "card_creator": {
+-      "capabilities": {
+-        "consumer": {
+-          "lead": {
+-            "prepaid_card": {
+-              "requested": true
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "configuration": {
++        "money_manager": {
++            "capabilities": {
++                "consumer_storage": {
++                    "inbound": {
++                        "usd": {
++                            "requested": true
++                        }
++                    },
++                    "outbound": {
++                        "usd": {
++                            "requested": true
++                        }
++                    }
++                },
++                "outbound_transfers": {
++                    "bank_accounts": {
++                        "requested": true
++                    }
++                }
+             }
+-          }
+-        }
+-      }
+-    },
+-    "recipient": {
+-      "capabilities": {
+-        "stripe_balance": {
+-          "stripe_transfers": {
+-            "requested": true
+-          }
+-        }
+-      }
+-    }
+-  },
+-  "contact_email": "jenny.rosen@example.com",
+-  "dashboard": "none",
+-  "defaults": {
+-    "currency": "usd",
+-    "profile": {
+-      "business_url": "https://accessible.stripe.com"
+-    },
+-    "responsibilities": {
+-      "fees_collector": "application",
+-      "losses_collector": "application"
+-    }
+-  },
+-  "display_name": "Third J",
+-  "identity": {
+-    "country": "US",
+-    "entity_type": "individual",
+-    "individual": {
+-      "email": "jenny.rosen@example.com",
+-      "given_name": "Jenny",
+-      "surname": "Rosen",
+-      "date_of_birth": {
+-        "day": 1,
+-        "month": 1,
+-        "year": 1901
+-      },
+-      "phone": "+15555550100",
+-      "address": {
+-        "line1": "1234 Main Street",
+-        "city": "San Francisco",
+-        "state": "CA",
+-        "postal_code": "94111",
+-        "country": "US"
+-      },
+-      "id_numbers": [
+-        {
+-          "type": "us_ssn",
+-          "value": "000000000"
+-        }
+-      ]
+-    },
+- "include": [
+-    "configuration.card_creator",
+-    "configuration.recipient"
+-  ]
+-}'
+-```
+-
+-### Record terms of service
+-
+-Present the consumer with the terms of service. Collect acceptance, then record it using the `attestations` parameter on the v2 Accounts API.
+-
+-```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+--H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+--H "Stripe-Version: 2026-03-25.preview" \
+---json '{
+-  "identity": {
+-    "country": "US",
+-    "entity_type": "individual",
+-    "individual": {
+-      "email": "jenny.rosen@example.com",
+-      "given_name": "Corgi",
+-      "surname": "Cannon",
+-      "date_of_birth": {
+-        "day": 1,
+-        "month": 1,
+-        "year": 1901
+-      }
+-    },
+-    "attestations": {
+-      "terms_of_service": {
+-        "account": {
+-          "date": "2026-02-20T00:00:00.000Z",
+-          "ip": "8.8.8.8",
+-          "user_agent": "Mozilla/5.0"
+         },
+         "card_creator": {
+-          "consumer": {
+-            "account_holder": {
+-              "date": "2026-02-20T00:00:00.000Z",
+-              "ip": "8.8.8.8"
++            "capabilities": {
++                "consumer": {
++                    "lead": {
++                        "prepaid_card": {
++                            "requested": true
++                        }
++                    }
++                }
++            }
++        },
++        "recipient": {
++            "capabilities": {
++                "stripe_balance": {
++                    "stripe_transfers": {
++                        "requested": true
++                    }
++                }
++            }
++        }
++    },
++    "contact_email": "jenny.rosen@example.com",
++    "dashboard": "none",
++    "defaults": {
++        "currency": "usd",
++        "profile": {
++            "business_url": "https://accessible.stripe.com"
++        },
++        "responsibilities": {
++            "fees_collector": "application",
++            "losses_collector": "application"
++        }
++    },
++    "display_name": "Third J",
++    "identity": {
++        "country": "US",
++        "entity_type": "individual",
++        "individual": {
++            "email": "jenny.rosen@example.com",
++            "given_name": "Jenny",
++            "surname": "Rosen",
++            "date_of_birth": {
++                "day": 1,
++                "month": 1,
++                "year": 1901
+             },
+-            "lead": {
+-              "prepaid_card": {
+-                "bank_terms": {
+-                  "date": "2026-02-20T00:00:00.000Z",
+-                  "ip": "8.8.8.8"
++            "phone": "+15555550100",
++            "address": {
++                "line1": "1234 Main Street",
++                "city": "San Francisco",
++                "state": "CA",
++                "postal_code": "94111",
++                "country": "US"
++            },
++            "id_numbers": [
++                {
++                    "type": "us_ssn",
++                    "value": "000000000"
++                }
++            ]
++        }
++    },
++    "include": [
++        "configuration.card_creator",
++        "configuration.recipient"
++    ]
++  }'
++```
++
++### Record terms of service
++
++Present the consumer with the terms of service. Collect acceptance, then record it using the `attestations` parameter on the v2 Accounts API.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "identity": {
++        "country": "US",
++        "entity_type": "individual",
++        "individual": {
++            "email": "jenny.rosen@example.com",
++            "given_name": "Corgi",
++            "surname": "Cannon",
++            "date_of_birth": {
++                "day": 1,
++                "month": 1,
++                "year": 1901
++            }
++        },
++        "attestations": {
++            "terms_of_service": {
++                "account": {
++                    "date": "2026-02-20T00:00:00.000Z",
++                    "ip": "8.8.8.8",
++                    "user_agent": "Mozilla/5.0"
+                 },
+-                "platform": {
+-                  "date": "2026-02-20T00:00:00.000Z",
+-                  "ip": "8.8.8.8"
+-                },
+-                "financing_disclosures": {
+-                  "date": "2026-02-20T00:00:00.000Z",
+-                  "ip": "8.8.8.8"
++                "card_creator": {
++                    "consumer": {
++                        "account_holder": {
++                            "date": "2026-02-20T00:00:00.000Z",
++                            "ip": "8.8.8.8"
++                        },
++                        "lead": {
++                            "prepaid_card": {
++                                "bank_terms": {
++                                    "date": "2026-02-20T00:00:00.000Z",
++                                    "ip": "8.8.8.8"
++                                },
++                                "platform": {
++                                    "date": "2026-02-20T00:00:00.000Z",
++                                    "ip": "8.8.8.8"
++                                },
++                                "financing_disclosures": {
++                                    "date": "2026-02-20T00:00:00.000Z",
++                                    "ip": "8.8.8.8"
++                                }
++                            }
++                        }
++                    }
+                 }
+-              }
+             }
+-          }
+         }
+-      }
+     }
+-  }
+-}'
++  }'
+ ```
+ 
+ ### Attach the Issuing Program ID to the account
+@@ -288,18 +298,18 @@
+ 
+ ```curl
+ curl https://api.stripe.com/v1/issuing/programs \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-01-28.preview;issuing_program_beta=v2"
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2"
+ ```
+ 
+ Attach the Issuing Program ID to the connected account.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/issuing/programs \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-01-28.preview; issuing_program_beta=v2" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_program_beta=v2" \
+   -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+-  -d platform_program={{ISSUING_PROGRAM_ID}} \
++  -d "platform_program=iprg_12345" \
+   -d is_default=true
+ ```
+ 
+@@ -308,11 +318,11 @@
+ Create a v2 FinancialAccount for the connected account to hold the balance for their card. Set `funds_usage_type` to `consumer` and pass the connected account ID in the `Stripe-Context` header.
+ 
+ ```curl
+-curl "$STRIPE_API_BASE/v2/money_management/financial_accounts" \
+-  -u "$SK:" \
++curl https://api.stripe.com/v2/money_management/financial_accounts \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Content-Type: application/json" \
+-  -H "Stripe-Version: 2025-12-15.preview" \
+-  -H "Stripe-Context: $CA_ID" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONNECTED_ACCOUNT_ID}}" \
+   --json '{
+     "type": "storage",
+     "storage": {
+@@ -330,11 +340,12 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}}/close \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-01-28.preview; issuing_program_beta=v2" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "applied_configurations": [
+-      "card_creator",
+-      "recipient"
++        "card_creator",
++        "money_manager",
++        "recipient"
+     ]
+   }'
+ ```
+@@ -364,14 +375,14 @@
+ First, create a cardholder. The `Cardholder` object lets you attach multiple cardholders to a single account (for example, a primary cardholder and a secondary cardholder).
+ 
+ ```curl
+-curl "https://api.stripe.com/v1/issuing/cardholders" \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-01-28.preview" \
++curl https://api.stripe.com/v1/issuing/cardholders \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+-  -d "type=individual" \
++  -d type=individual \
+   -d "name=Jenny Rosen" \
+   --data-urlencode "email=jenny.rosen@example.com" \
+-  -d "status=active" \
++  -d status=active \
+   -d "billing[address][line1]=1234 Main Street" \
+   -d "billing[address][city]=San Francisco" \
+   -d "billing[address][state]=CA" \
+@@ -391,14 +402,14 @@
+ Issue the card and specify the currency. Attach the consumer’s v2 FinancialAccount to the card.
+ 
+ ```curl
+-curl "https://api.stripe.com/v1/issuing/cards" \
+--H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+--H "Stripe-Version: 2026-01-28.preview" \
+--H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+--d "cardholder={{CARDHOLDER_ID}}" \
+--d "financial_account_v2={{CONSUMER_FINANCIAL_ACCOUNT_ID}}" \
+--d "currency=usd" \
+--d "type=virtual"
++curl https://api.stripe.com/v1/issuing/cards \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "cardholder={{CARDHOLDER_ID}}" \
++  -d financial_account_v2={{CONSUMER_FINANCIAL_ACCOUNT_ID}} \
++  -d currency=usd \
++  -d type=virtual
+ ```
+ 
+ ### Activate the card
+@@ -406,11 +417,11 @@
+ Cards are inactive by default when Stripe creates them. To activate the card:
+ 
+ ```curl
+-curl "https://api.stripe.com/v1/issuing/cards/{{CARD_ID}}" \
+--H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+--H "Stripe-Version: 2026-01-28.preview" \
+--H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+--d status=active
++curl https://api.stripe.com/v1/issuing/cards/{{CARD_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d status=active
+ ```
+ 
+ ## Card funding
+@@ -420,16 +431,16 @@
+ Pull ACH debit funds from your external bank account into your platform financial account by creating an Inbound Transfer.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/inbound_transfer \
+-  -u "{{SECRET_KEY}}:" \
+-  -H "Stripe-Version: 2025-12-15.preview" \
++curl -X POST https://api.stripe.com/v2/money_management/inbound_transfers \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "from": {
+-        "payment_method": "{{usba_test_ID}}"
++        "payment_method": "{{PAYOUT_METHOD_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+-        "financial_account": {{PLATFORM_FINANCIAL_ACCOUNT_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -438,32 +449,31 @@
+     },
+     "description": "Earnings"
+   }'
+-
+ ```
+ 
+ ### Fund connected accounts with Outbound Payments
+ 
+-Use [v2 Outbound Payments](https://docs.stripe.com/api/v2/money-management/outbound-payments.md?api-version=2026-01-28.preview&lang=curl) to transfer funds from the platform financial account to the connected account financial account. Funds in the connected account financial account fund card activity. If the connected account financial account has insufficient funds, authorizations decline.
++Use [v2 Outbound Payments](https://docs.stripe.com/api/v2/money-management/outbound-payments.md) to transfer funds from the platform financial account to the connected account financial account. Funds in the connected account financial account fund card activity. If the connected account financial account has insufficient funds, authorizations decline.
+ 
+ You can fund this account at any time, including before you create the card.
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-01-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "amount": {
+-      "value": 100,
+-      "currency": "usd"
++        "value": 100,
++        "currency": "usd"
+     },
+     "from": {
+-      "currency": "usd",
+-      "financial_account": "{{PLATFORM_FINANCIAL_ACCOUNT_ID}}"
++        "currency": "usd",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}"
+     },
+     "to": {
+-      "currency": "usd",
+-      "payout_method": "{{CONSUMER_FINANCIAL_ACCOUNT_ID}}",
+-      "recipient": "{{CONNECTED_ACCOUNT_ID}}"
++        "currency": "usd",
++        "payout_method": "{{CONSUMER_FINANCIAL_ACCOUNT_ID}}",
++        "recipient": "{{CONNECTED_ACCOUNT_ID}}"
+     }
+   }'
+ ```
+@@ -489,20 +499,20 @@
+ You can check the consumer’s balance using their Financial Account ID.
+ 
+ ```curl
+-curl $STRIPE_API_BASE/v2/money_management/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
+-  -u "$SK:" \
+-  -H "Stripe-Context: $CA_ID" \
+-  -H "Stripe-Version: 2025-12-15.preview"
++curl https://api.stripe.com/v2/money_management/financial_accounts/{{CONSUMER_FINANCIAL_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ Additionally, you can list the consumer’s transactions:
+ 
+ ```curl
+-curl -G $STRIPE_API_BASE/v2/money_management/transactions \
+-    -u "$SK:" \
+-    -H "Stripe-Context: $CA_ID" \
+-    -H "Stripe-Version: 2026-03-25.preview" \
+-    -d "financial_account=$FA_ID"
++curl -G https://api.stripe.com/v2/money_management/transactions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONNECTED_ACCOUNT_ID}}" \
++  -d financial_account={{CONSUMER_FINANCIAL_ACCOUNT_ID}}
+ ```
+ 
+ ## Submit dispute evidence
+@@ -518,164 +528,32 @@
+ ### Dispute received
+ 
+ |  |
+-| Subject: We received your dispute
+-
+-Preheader: We’re reviewing a {currency symbol}{amount}{ISO} dispute
+-
+-<Your platform logo>
+-
+-We’re reviewing the dispute you opened for a transaction on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}.
+-
+-We’ll email you with the outcome by {{INVESTIGATION_DEADLINE}}.
+-
+-**Dispute details**
+-
+-Dispute ID: {{DisputeID}}
+-
+-Amount: {currency symbol}{amount}{ISO}
+-
+-Transaction date: {{TRANSACTION_DATE}}
+-
+-Dispute date: {{DISPUTE_DATE}}
+-
+-Reason: {{DISPUTE_REASON}}
+-
+-If you don’t recognize this transaction or think your card might be compromised, cancel your card immediately. If you have questions, contact {{PLATFORM_NAME}} support at {{SUPPORT_EMAIL}}.
+-
+-*This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
++| Subject: We received your dispute  Preheader: We’re reviewing a {currency symbol}{amount}{ISO} dispute  <Your platform logo>  We’re reviewing the dispute you opened for a transaction on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}.  We’ll email you with the outcome by {{INVESTIGATION_DEADLINE}}.  **Dispute details**  Dispute ID: {{DisputeID}}  Amount: {currency symbol}{amount}{ISO}  Transaction date: {{TRANSACTION_DATE}}  Dispute date: {{DISPUTE_DATE}}  Reason: {{DISPUTE_REASON}}  If you don’t recognize this transaction or think your card might be compromised, cancel your card immediately. If you have questions, contact {{PLATFORM_NAME}} support at {{SUPPORT_EMAIL}}.  *This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
+ 
+ ### Confirm your dispute in writing (managed support)
+ 
+ |  |
+-| Subject: Submit evidence for your dispute
+-
+-Preheader: We’re investigating the dispute on your {{PLATFORM_NAME}} account
+-
+-<Your platform logo>
+-
+-We’ve started investigating this dispute on your {{PLATFORM_NAME}} account:
+-
+-Business: {{MERCHANT_NAME}}
+-
+-Amount: {currency symbol}{amount}{ISO}
+-
+-Date: {{TRANSACTION_DATE}}
+-
+-Dispute type: {{DISPUTE_REASON}}
+-
+-Dispute ID: {{DisputeID}}
+-
+-**Submit evidence**
+-
+-To give your dispute the best chance of success, reply to this email with:
+-
+-[Agent to fill out information necessary, for example, a receipt]
+-
+-Send this evidence by {{EVIDENCE_DEADLINE}} to help us as we review your dispute. If we don’t receive the evidence by then, we’ll proceed with the information we have.
+-
+-**Send evidence by mail**
+-
+-If you prefer, you can send this information by mail. Include a signed letter with the requested information, your full name, the name of the transaction, and the last four digits of your account number. Mail it to:
+-
+-{{PLATFORM_NAME}} Support
+-
+-{{SUPPORT_MAILING_ADDRESS}}
+-
+-*This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
++| Subject: Submit evidence for your dispute  Preheader: We’re investigating the dispute on your {{PLATFORM_NAME}} account  <Your platform logo>  We’ve started investigating this dispute on your {{PLATFORM_NAME}} account:  Business: {{MERCHANT_NAME}}  Amount: {currency symbol}{amount}{ISO}  Date: {{TRANSACTION_DATE}}  Dispute type: {{DISPUTE_REASON}}  Dispute ID: {{DisputeID}}  **Submit evidence**  To give your dispute the best chance of success, reply to this email with:  [Agent to fill out information necessary, for example, a receipt]  Send this evidence by {{EVIDENCE_DEADLINE}} to help us as we review your dispute. If we don’t receive the evidence by then, we’ll proceed with the information we have.  **Send evidence by mail**  If you prefer, you can send this information by mail. Include a signed letter with the requested information, your full name, the name of the transaction, and the last four digits of your account number. Mail it to:  {{PLATFORM_NAME}} Support  {{SUPPORT_MAILING_ADDRESS}}  *This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
+ 
+ ### Provisional credit applied
+ 
+ |  |
+-| Subject: Temporary credit applied while we review your dispute
+-
+-Preheader: Your account was credited by {currency symbol}{amount}{ISO}
+-
+-<Your platform logo>
+-
+-Dispute ID: {{DisputeID}}
+-
+-We’re still reviewing the dispute you opened for a transaction on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}. We’ll email you with the outcome by {{INVESTIGATION_DEADLINE}}.
+-
+-In the meantime, your account has a temporary credit of {currency symbol}{amount}{ISO}.
+-
+-If you win the dispute, you keep the credit. If not, the credit will be reversed.
+-
+-If you have questions, contact {{PLATFORM_NAME}} support at {{SUPPORT_EMAIL}}.
+-
+-*This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your prepaid debit card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
++| Subject: Temporary credit applied while we review your dispute  Preheader: Your account was credited by {currency symbol}{amount}{ISO}  <Your platform logo>  Dispute ID: {{DisputeID}}  We’re still reviewing the dispute you opened for a transaction on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}. We’ll email you with the outcome by {{INVESTIGATION_DEADLINE}}.  In the meantime, your account has a temporary credit of {currency symbol}{amount}{ISO}.  If you win the dispute, you keep the credit. If not, the credit will be reversed.  If you have questions, contact {{PLATFORM_NAME}} support at {{SUPPORT_EMAIL}}.  *This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your prepaid debit card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
+ 
+ ### No error found — resolution notice
+ 
+ |  |
+-| Subject: Your dispute review is complete
+-
+-Preheader: We finished reviewing your dispute for your transaction
+-
+-<Your platform logo> Dispute ID: {{DisputeID}}
+-
+-We finished reviewing the dispute you opened for a transaction on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}.
+-
+-After reviewing the evidence, we found no transaction errors or unauthorized transactions on your account.
+-
+-**More details**
+-
+-{{FINDINGS_SUMMARY}}
+-
+-You can contact us to request copies of the documents used in our review.
+-
+-- **Phone:** {{SUPPORT_PHONE}} ({{SUPPORT_HOURS}})
+-- **Mail:** {{SUPPORT_MAILING_ADDRESS}}
+-
+-*This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
++| Subject: Your dispute review is complete  Preheader: We finished reviewing your dispute for your transaction  <Your platform logo> Dispute ID: {{DisputeID}}  We finished reviewing the dispute you opened for a transaction on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}.  After reviewing the evidence, we found no transaction errors or unauthorized transactions on your account.  **More details**  {{FINDINGS_SUMMARY}}  You can contact us to request copies of the documents used in our review.  - **Phone:** {{SUPPORT_PHONE}} ({{SUPPORT_HOURS}}) - **Mail:** {{SUPPORT_MAILING_ADDRESS}}  *This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
+ 
+ ### Error found — provisional credit finalized
+ 
+ |  |
+-| Subject: You won a dispute
+-
+-Preheader: You keep the {currency symbol}{amount}{ISO} account credit
+-
+-<Your platform logo>
+-
+-DisputeID: {{DisputeID}}
+-
+-You won the dispute you opened on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}.
+-
+-You keep the {currency symbol}{amount}{ISO} credit that we already applied to your account on {{PROVISIONAL_CREDIT_DATE}}. No further action is needed.
+-
+-If you have questions, contact {{PLATFORM_NAME}} support at {{SUPPORT_EMAIL}}.
+-
+-*This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
++| Subject: You won a dispute  Preheader: You keep the {currency symbol}{amount}{ISO} account credit  <Your platform logo>  DisputeID: {{DisputeID}}  You won the dispute you opened on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}.  You keep the {currency symbol}{amount}{ISO} credit that we already applied to your account on {{PROVISIONAL_CREDIT_DATE}}. No further action is needed.  If you have questions, contact {{PLATFORM_NAME}} support at {{SUPPORT_EMAIL}}.  *This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
+ 
+ ### No error found — written explanation and provisional credit reversal
+ 
+ |  |
+-| Subject: Your dispute review is complete
+-
+-Preheader: Your credit will be reversed on {{REVERSAL_DATE}}
+-
+-<Your platform logo>
+-
+-Dispute ID: {{DisputeID}}
+-
+-We finished reviewing the dispute you opened for a transaction on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}.
+-
+-After reviewing the evidence, we found no transaction errors or unauthorized transactions on your account. Because of this, the {currency symbol}{amount}{ISO} temporary credit will be reversed on {{REVERSAL_DATE}}.
+-
+-Make sure you have enough funds in your account to cover this amount.
+-
+-Until {{REVERSAL_DATE}}, we’ll still process any scheduled preauthorized transfers, even if your balance goes negative. After that, normal account terms apply.
+-
+-**More details**
+-
+-{{FINDINGS_SUMMARY}}
+-
+-You can contact us to request copies of the documents used in our review.
+-
+-- **Phone:** {{SUPPORT_PHONE}} ({{SUPPORT_HOURS}})
+-- **Mail:** {{SUPPORT_MAILING_ADDRESS}}
+-
+-*This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
++| Subject: Your dispute review is complete  Preheader: Your credit will be reversed on {{REVERSAL_DATE}}  <Your platform logo>  Dispute ID: {{DisputeID}}  We finished reviewing the dispute you opened for a transaction on your {{PLATFORM_NAME}} account ending in {{ACCOUNT_LAST_4}}.  After reviewing the evidence, we found no transaction errors or unauthorized transactions on your account. Because of this, the {currency symbol}{amount}{ISO} temporary credit will be reversed on {{REVERSAL_DATE}}.  Make sure you have enough funds in your account to cover this amount.  Until {{REVERSAL_DATE}}, we’ll still process any scheduled preauthorized transfers, even if your balance goes negative. After that, normal account terms apply.  **More details**  {{FINDINGS_SUMMARY}}  You can contact us to request copies of the documents used in our review.  - **Phone:** {{SUPPORT_PHONE}} ({{SUPPORT_HOURS}}) - **Mail:** {{SUPPORT_MAILING_ADDRESS}}  *This email was sent by Stripe for your account with {{PLATFORM\_NAME}}. Your card is issued by {{ISSUING\_BANK\_NAME}} pursuant to a license from {{CARD\_NETWORK}}.* |
+ 
+ ### Dispute resolution findings
+ 

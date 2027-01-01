@@ -1,0 +1,52 @@
+{
+  "job_id": "changelog-basil-2025-05-28-reintroduce-billing-thresholds",
+  "attempt": 2,
+  "raw_sha256": "62b4e2157f967c0ecc8925608e18f616dc70e039fa55ff4885f3d23546ee4eb4",
+  "source_page": "---\ntitle: \"Stripe: Set Up Thresholds\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-02\noriginal_format: webpage\nraw_files:\n  - \"stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md\"\n  - \"stripe-usage-based-billing-thresholds-setup-2025.md\"\ntags: [stripe, billing, usage-based, thresholds, invoicing, tiered-pricing]\n---\n\n## Summary\n\nImplementation guide for billing thresholds: monetary (subscription-level) and usage (item-level) thresholds, billing cycle anchor reset, how tiers behave across threshold invoices, and the negative line item edge case with volume tiers.\n\n## Key Details\n\n**Monetary threshold** — set on a subscription:\n- `billing_thresholds[amount_gte]=10000` (smallest currency unit; min 50 units)\n- `billing_thresholds[reset_billing_cycle_anchor]=false|true`\n- Configurable via Dashboard or API\n\n**Usage threshold** — set on a subscription item:\n- `billing_thresholds[usage_gte]=2000`\n- **API only** — Dashboard not supported\n\n**Billing cycle anchor behavior**: by default unchanged at threshold (subscription resets at natural period end). Set `reset_billing_cycle_anchor=true` to reset the cycle when the threshold is reached.\n\n**Tiers across threshold invoices**: tiers are maintained across threshold invoices — they only reset at end of billing period. To reset tiers at threshold, must set `reset_billing_cycle_anchor=true`.\n\n**Volume tiers + thresholds = negative line items**: volume tiers reprice *all* usage when a tier boundary is crossed. If a threshold invoice was already issued at the higher tier rate, the next invoice may include a negative \"amount previously billed\" line item to correct for the lower rate. Excess credit goes to customer balance for future invoices.\n\n**Threshold invoices don't include grace period usage** — only usage accrued up to the invoice creation moment.\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy]] — Separate legacy Usage Records and threshold billing scope.\n\n### May 2025 Basil billing thresholds restoration\n\nThe May 28, 2025 changelog says `billing_thresholds` is no longer deprecated after the March 31 Basil legacy usage-based billing change. Its Impact prose says threshold use is available again “as of version `2025-03-31.basil`.” The REST rows and direct upgrade header specify `2025-05-28.basil`. These are the two documented version scopes. `aggregate_usage`, legacy Usage Records endpoints, and legacy usage-based prices remain unavailable on newer API endpoints. See the [[source-stripe-billing-subscriptions-usage-based-legacy|legacy Usage Records guide]] for the separate older integration. (May raw lines 7–21 and 65–74.)\n\nThe May REST row adds `billing_thresholds` to the following paths and resources (line 21).\n\n- The Subscription object and [[source-stripe-api-subscription-items-object|SubscriptionItem object]], Subscription Create and Update and their `items[]`, and rows labeled Subscription Item Create and Update. The latter two REST links point to the parent Subscription Create or Update `items` anchors. The Ruby binding row links to separate Subscription Item Create and Update URLs, while the PHP row lists only the Subscription and Subscription Item objects (raw lines 27 and 39). The SDK links provide navigation. The May changelog leaves standalone REST request behavior unresolved.\n- Invoice Create Preview under `schedule_details.phases[]`, `schedule_details.phases[].items[]`, and `subscription_details.items[]`.\n- Quote Preview Subscription Schedule under `default_settings`, `phases[]`, and `phases[].items[]`.\n- Subscription Schedule Create and Update and the Subscription Schedule object under `default_settings`, `phases[]`, and `phases[].items[]`. See [[source-stripe-subscriptions-schedules#Phase attribute inheritance and tax|Subscription Schedule inheritance]] for separate schedule behavior.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07|May 28, 2025 Basil billing thresholds restoration changelog]]\n- [[stripe-usage-based-billing-thresholds-setup-2025]] — verbatim webpage content (112 lines); fixed 4× `_italic_` → `*italic*`\n",
+  "quotes": [
+    {
+      "text": "is no longer deprecated.",
+      "location": "raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md:9"
+    },
+    {
+      "text": "again as of version `2025-03-31.basil`.",
+      "location": "raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md:13"
+    },
+    {
+      "text": "The `aggregate_usage` parameter, legacy usage records endpoints, and legacy usage-based prices are still unavailable on newer API endpoints.",
+      "location": "raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md:13"
+    },
+    {
+      "text": "`billing_thresholds` | Added | [Invoice#create_preview.schedule_details.phases[]]",
+      "location": "raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md:21"
+    },
+    {
+      "text": "`Stripe-Version: 2025-05-28.basil`",
+      "location": "raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md:71"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-basil-2025-05-28-reintroduce-billing-thresholds-reciprocal",
+        "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Monitoring and Alerts",
+        "proposed_markdown": "- [[source-stripe-usage-based-billing-thresholds-setup#May 2025 Basil billing thresholds restoration|May 2025 Basil billing thresholds restoration]] — See the May 2025 Basil billing thresholds restoration for the dated subscription, item, and invoicing paths and the boundary with retired usage reporting.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-05-28-reintroduce-billing-thresholds-2026-11-07.md",
+  "status": "candidate_ready"
+}

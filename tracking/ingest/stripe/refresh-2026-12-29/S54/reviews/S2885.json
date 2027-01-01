@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2885",
+    "stage": "source",
+    "raw_sha256": "6929095d1d14544a66180279c7f89254d295ecb57dae216cb26aef7736b75065",
+    "result_sha256": "e77d7df3f80c4b51b60933d7996208e3ec49299610ae2059daa5f021360294ea",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2885",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-custom-objects-limitations.md",
+    "canonical_url": "https://docs.stripe.com/custom-objects/limitations",
+    "raw_path": "raw/stripe-custom-objects-limitations-2026-12-29.md",
+    "raw_sha256": "6929095d1d14544a66180279c7f89254d295ecb57dae216cb26aef7736b75065",
+    "concept": "stripe-apps",
+    "source_baseline": "e60e4d0a82f18d022c346927b94e3fff265e8a1d0bda9a2e504574037b8557c5",
+    "concept_baseline": "a7023dac7096985eca534883e7107b19999f45917d4870e8dfc33f043aa58399"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2885",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Custom Object Limits and Limitations\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/custom-objects/limitations\"\nraw_files:\n  - \"stripe-custom-objects-limitations-2026-12-29.md\"\n  - \"stripe-custom-objects-limitations-2026-11-07.md\"\ntags: [stripe, custom-objects, private-preview, limits]\n---\n\n## December 29, 2026 · Limits and limitations\n\nUse a private Stripe app installed in your own account to manage custom objects during private preview. After changing the app ID, use apps plugin 1.25.0 or later to upload versioned custom objects.\n\n- Fixed quotas allow 50 definitions per account, 100 fields per definition and 150 million records per definition. Requests allow 1,048,576 bytes and 1,000 `fields` entries, counting each field, array item and reference property.\n- Write through the API or generated SDK. The Dashboard is read-only, bulk deletion and imports are unavailable, and every field is indexed. Keep sensitive data out.\n\nOn November 7, 2026, Stripe listed bulk creation, updates, deletion and imports as unavailable and warned that creates lacked idempotency-key support and retries could produce duplicates (lines 31–33). On December 29, 2026, the list covers only bulk deletion and imports, and the retry warning is absent (lines 31–33). These omissions establish neither bulk create or update support nor safe retries. December also adds the apps plugin 1.25.0 minimum for uploading versioned custom objects after an app ID change (November lines 42–44, December lines 41–44).\n\nEvidence — [[raw/stripe-custom-objects-limitations-2026-12-29|Limits and limitations, December 29]] · Limits and quotas, lines 13–22. Integration constraints, lines 30–36. Issues and workarounds, lines 41–48.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe custom object limits and limitations\n\nThe November 7 [[stripe|Stripe]] private-preview guide sets fixed quotas: 50 definitions per account, 100 fields per definition and 150 million records per definition. Requests above 1,048,576 bytes fail with `invalid_request_json_body`. The `fields` object permits 1,000 entries counting each field, array item and property inside a reference. Object API names allow 40 characters, field API and object display names 64, and definition descriptions 100. Display names count UTF-16 code units. Each endpoint's rate limit is shared across definitions. [Quotas](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L9-L24)\n\n### Account, record and data boundaries\n\nUse a private app installed in the same account. Connect platforms cannot create or read records on connected accounts, organizations cannot share definitions across accounts, and public apps cannot use custom objects. The built-in Dashboard is read-only. Write through the API or generated SDK. Bulk writes and imports, Sigma, and Data Pipeline are unavailable. Permissions span all custom objects in the account and cannot be placed in custom roles. Stripe indexes every field and directs developers to keep sensitive data out. [Account and storage scope](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L26-L32)\n\n- **Create retries.** Create lacks idempotency-key support and retries can create duplicates. Use your own identifier to reconcile uncertain results. Search-before-create does not guarantee uniqueness because search is eventually consistent and writers can race.\n- **Retained data.** Published definition versions cannot be retired. Removing an optional field retains stored values. Clear them through a version that declares the field or delete the records. Target existence is unchecked and target deletion leaves references in place.\n- **Search consistency.** New or changed records can take up to 10 seconds to appear in search and recently deleted records may still appear. Only the first 1,024 characters of each string are searchable and returned by search. Retrieve by ID for full current state.\n\n[Create, retention and search](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L33-L36)\n\n### Publication and Dashboard workarounds\n\nUpload a new referenced definition before adding its dependent. For mutual references, add one optional reference in a later upload. Omit `custom_object_definitions.version` from `stripe-app.yaml` on the first upload. If an upload fails after Stripe accepts it, restore the manifest version to the latest published version and upload again to finish publication. The failed upload can leave a version unfinished or published in only some modes. New endpoints can return `not_found` for minutes after an upload. Dashboard lists can also take minutes after record writes. If search remains stale, the guide suggests updating the record to reindex it. [Upload and visibility](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L38-L45)\n\nLocal `stripe apps start` UI requests return 403 for custom objects. Test through an installed app in a sandbox because legacy test mode lacks the Custom Objects Dashboard pages. Manual Workflows runs with custom-object steps fail with 403 and the restriction leaves event-triggered runs unaffected. A deletion-triggered run is blocked when it cannot retrieve the record. Dashboard monetary filters take minor units while display uses major units. Saved views using removed fields can error or ignore those settings, even though search can still match a removed field. [Dashboard and Workflows](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L44-L48)\n\n## Related Pages\n\n- [[stripe-apps#Application Model]]\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]]\n- [[source-stripe-custom-objects-search#November 2026 Stripe custom object Search v2]]\n- [[source-stripe-custom-objects-versioning#November 2026 Stripe custom object schema versioning]]\n- [[source-stripe-custom-objects-apps-and-workflows#November 2026 Stripe custom objects in apps and workflows]]\n\n## Raw Sources\n\n- [[raw/stripe-custom-objects-limitations-2026-12-29|December 29, 2026 · Limits and limitations]]\n\n- [[raw/stripe-custom-objects-limitations-2026-11-07|Custom objects private-preview limits]]\n",
+    "quotes": [
+      {
+        "text": "These limits apply during private preview. You can’t request increases.",
+        "location": "L13"
+      },
+      {
+        "text": "Bulk deletion and imports aren’t available.",
+        "location": "L31"
+      },
+      {
+        "text": "Use apps plugin 1.25.0 or later to upload versioned custom objects after",
+        "location": "L43"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2885-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-custom-objects-limitations#December 29, 2026 · Limits and limitations|Limits and limitations]] — Stripe custom objects private-preview quotas, record management constraints and upload requirements after an app ID change.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-custom-objects-limitations-2026-12-29.md",
+    "raw_sha256": "6929095d1d14544a66180279c7f89254d295ecb57dae216cb26aef7736b75065",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2885",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes the removed bulk-operation and retry warnings from evidence of newly supported behavior. It preserves the unchanged preview quotas and account restrictions and correctly scopes the apps plugin 1.25.0 minimum to versioned custom object uploads after an app ID change. All three quotes match their current line numbers. The reciprocal route is accurate and relevant. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2885-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:48:53+00:00",
+    "job": "S2885",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a56de491b48c23c71e42758cd9437d4bec254ee6339b19b45b85db8438451e89",
+    "deadline": 165,
+    "bytes": 39148,
+    "thread_sha256": "8b685ee492e50e134d5ceb81096404d61c37b54bdc21a4e6d751258fd8db84b0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17321,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 160,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:49:10+00:00",
+    "elapsed": 17.213045459007844,
+    "answer": "9a8d11c864db13e59ec946d375023e5c5cd198fcaff6d7a3e9b7cf6728130f0b"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:48:53+00:00",
+    "job": "S2885",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a56de491b48c23c71e42758cd9437d4bec254ee6339b19b45b85db8438451e89",
+    "deadline": 165,
+    "bytes": 39148,
+    "thread_sha256": "8b685ee492e50e134d5ceb81096404d61c37b54bdc21a4e6d751258fd8db84b0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17321,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 160,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:49:10+00:00",
+    "elapsed": 17.213045459007844,
+    "answer": "9a8d11c864db13e59ec946d375023e5c5cd198fcaff6d7a3e9b7cf6728130f0b"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "These limits apply during private preview. You can’t request increases."
+      },
+      {
+        "line": 31,
+        "text": "Bulk deletion and imports aren’t available."
+      },
+      {
+        "line": 43,
+        "text": "Use apps plugin 1.25.0 or later to upload versioned custom objects after"
+      }
+    ],
+    "summary": "Use a private Stripe app installed in your own account to manage custom objects during private preview. After changing the app ID, use apps plugin 1.25.0 or later to upload versioned custom objects.",
+    "details": "- Fixed quotas allow 50 definitions per account, 100 fields per definition and 150 million records per definition. Requests allow 1,048,576 bytes and 1,000 `fields` entries, counting each field, array item and reference property.\n- Write through the API or generated SDK. The Dashboard is read-only, bulk deletion and imports are unavailable, and every field is indexed. Keep sensitive data out.",
+    "change": "On November 7, 2026, Stripe listed bulk creation, updates, deletion and imports as unavailable and warned that creates lacked idempotency-key support and retries could produce duplicates (lines 31–33). On December 29, 2026, the list covers only bulk deletion and imports, and the retry warning is absent (lines 31–33). These omissions establish neither bulk create or update support nor safe retries. December also adds the apps plugin 1.25.0 minimum for uploading versioned custom objects after an app ID change (November lines 42–44, December lines 41–44).",
+    "locator": "Limits and quotas, lines 13–22. Integration constraints, lines 30–36. Issues and workarounds, lines 41–48.",
+    "caption": "Stripe custom objects private-preview quotas, record management constraints and upload requirements after an app ID change.",
+    "definition": "",
+    "answers": [
+      "Plan a Stripe custom object integration using a private app installed in your own account. The December 29, 2026 private-preview guide allows no quota increases and sets limits of 50 definitions per account, 100 fields per definition, 150 million records per definition, 1,048,576 bytes per request and 1,000 `fields` entries including array items and reference properties (lines 9–22). Use the API or generated SDK for writes. The Dashboard is read-only, bulk deletion and imports are unavailable, and every field is indexed, so keep sensitive data out (lines 30–32). After changing the app ID, use apps plugin 1.25.0 or later to upload versioned custom objects (line 43).",
+      "On November 7, 2026, Stripe listed bulk creation, updates, deletion and imports as unavailable and warned that create retries could duplicate records because creates lacked idempotency-key support (lines 31–33). On December 29, 2026, only bulk deletion and imports remain on that list, and the retry warning is absent (lines 31–33). The omissions do not establish bulk create or update support or idempotent retries. December adds a requirement to use apps plugin 1.25.0 or later when uploading versioned custom objects after changing the app ID (November lines 42–44, December lines 41–44). Both captures retain the fixed private-preview quotas, same-account private app requirement and read-only Dashboard (lines 13–22 and 30–31 in both)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:48:25+00:00",
+    "job": "S2885",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "eac6a1597ff2c866d67d99ba38529bb46162c4792bb1a95bf0c595b775f87f1a",
+    "deadline": 165,
+    "bytes": 33738,
+    "thread_sha256": "9fa645939fd347ade1fb0a1296c424fbb032d7c354c2f11ed5d397eeafdcf9c3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15893,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 767,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:48:53+00:00",
+    "elapsed": 27.320626041851938,
+    "answer": "9ad5d780aad2f5613ac44ea419684fbdece3fca3eabe2d4b2a8caaf57db9babd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:48:25+00:00",
+    "job": "S2885",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "eac6a1597ff2c866d67d99ba38529bb46162c4792bb1a95bf0c595b775f87f1a",
+    "deadline": 165,
+    "bytes": 33738,
+    "thread_sha256": "9fa645939fd347ade1fb0a1296c424fbb032d7c354c2f11ed5d397eeafdcf9c3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15893,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 767,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:48:53+00:00",
+    "elapsed": 27.320626041851938,
+    "answer": "9ad5d780aad2f5613ac44ea419684fbdece3fca3eabe2d4b2a8caaf57db9babd"
+  },
+  "source/approved.json": {
+    "job": "S2885",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2885",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Custom Object Limits and Limitations\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/custom-objects/limitations\"\nraw_files:\n  - \"stripe-custom-objects-limitations-2026-12-29.md\"\n  - \"stripe-custom-objects-limitations-2026-11-07.md\"\ntags: [stripe, custom-objects, private-preview, limits]\n---\n\n## December 29, 2026 · Limits and limitations\n\nUse a private Stripe app installed in your own account to manage custom objects during private preview. After changing the app ID, use apps plugin 1.25.0 or later to upload versioned custom objects.\n\n- Fixed quotas allow 50 definitions per account, 100 fields per definition and 150 million records per definition. Requests allow 1,048,576 bytes and 1,000 `fields` entries, counting each field, array item and reference property.\n- Write through the API or generated SDK. The Dashboard is read-only, bulk deletion and imports are unavailable, and every field is indexed. Keep sensitive data out.\n\nOn November 7, 2026, Stripe listed bulk creation, updates, deletion and imports as unavailable and warned that creates lacked idempotency-key support and retries could produce duplicates (lines 31–33). On December 29, 2026, the list covers only bulk deletion and imports, and the retry warning is absent (lines 31–33). These omissions establish neither bulk create or update support nor safe retries. December also adds the apps plugin 1.25.0 minimum for uploading versioned custom objects after an app ID change (November lines 42–44, December lines 41–44).\n\nEvidence — [[raw/stripe-custom-objects-limitations-2026-12-29|Limits and limitations, December 29]] · Limits and quotas, lines 13–22. Integration constraints, lines 30–36. Issues and workarounds, lines 41–48.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe custom object limits and limitations\n\nThe November 7 [[stripe|Stripe]] private-preview guide sets fixed quotas: 50 definitions per account, 100 fields per definition and 150 million records per definition. Requests above 1,048,576 bytes fail with `invalid_request_json_body`. The `fields` object permits 1,000 entries counting each field, array item and property inside a reference. Object API names allow 40 characters, field API and object display names 64, and definition descriptions 100. Display names count UTF-16 code units. Each endpoint's rate limit is shared across definitions. [Quotas](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L9-L24)\n\n### Account, record and data boundaries\n\nUse a private app installed in the same account. Connect platforms cannot create or read records on connected accounts, organizations cannot share definitions across accounts, and public apps cannot use custom objects. The built-in Dashboard is read-only. Write through the API or generated SDK. Bulk writes and imports, Sigma, and Data Pipeline are unavailable. Permissions span all custom objects in the account and cannot be placed in custom roles. Stripe indexes every field and directs developers to keep sensitive data out. [Account and storage scope](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L26-L32)\n\n- **Create retries.** Create lacks idempotency-key support and retries can create duplicates. Use your own identifier to reconcile uncertain results. Search-before-create does not guarantee uniqueness because search is eventually consistent and writers can race.\n- **Retained data.** Published definition versions cannot be retired. Removing an optional field retains stored values. Clear them through a version that declares the field or delete the records. Target existence is unchecked and target deletion leaves references in place.\n- **Search consistency.** New or changed records can take up to 10 seconds to appear in search and recently deleted records may still appear. Only the first 1,024 characters of each string are searchable and returned by search. Retrieve by ID for full current state.\n\n[Create, retention and search](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L33-L36)\n\n### Publication and Dashboard workarounds\n\nUpload a new referenced definition before adding its dependent. For mutual references, add one optional reference in a later upload. Omit `custom_object_definitions.version` from `stripe-app.yaml` on the first upload. If an upload fails after Stripe accepts it, restore the manifest version to the latest published version and upload again to finish publication. The failed upload can leave a version unfinished or published in only some modes. New endpoints can return `not_found` for minutes after an upload. Dashboard lists can also take minutes after record writes. If search remains stale, the guide suggests updating the record to reindex it. [Upload and visibility](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L38-L45)\n\nLocal `stripe apps start` UI requests return 403 for custom objects. Test through an installed app in a sandbox because legacy test mode lacks the Custom Objects Dashboard pages. Manual Workflows runs with custom-object steps fail with 403 and the restriction leaves event-triggered runs unaffected. A deletion-triggered run is blocked when it cannot retrieve the record. Dashboard monetary filters take minor units while display uses major units. Saved views using removed fields can error or ignore those settings, even though search can still match a removed field. [Dashboard and Workflows](../../raw/stripe-custom-objects-limitations-2026-11-07.md#L44-L48)\n\n## Related Pages\n\n- [[stripe-apps#Application Model]]\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]]\n- [[source-stripe-custom-objects-search#November 2026 Stripe custom object Search v2]]\n- [[source-stripe-custom-objects-versioning#November 2026 Stripe custom object schema versioning]]\n- [[source-stripe-custom-objects-apps-and-workflows#November 2026 Stripe custom objects in apps and workflows]]\n\n## Raw Sources\n\n- [[raw/stripe-custom-objects-limitations-2026-12-29|December 29, 2026 · Limits and limitations]]\n\n- [[raw/stripe-custom-objects-limitations-2026-11-07|Custom objects private-preview limits]]\n",
+      "quotes": [
+        {
+          "text": "These limits apply during private preview. You can’t request increases.",
+          "location": "L13"
+        },
+        {
+          "text": "Bulk deletion and imports aren’t available.",
+          "location": "L31"
+        },
+        {
+          "text": "Use apps plugin 1.25.0 or later to upload versioned custom objects after",
+          "location": "L43"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2885-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-custom-objects-limitations#December 29, 2026 · Limits and limitations|Limits and limitations]] — Stripe custom objects private-preview quotas, record management constraints and upload requirements after an app ID change.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-custom-objects-limitations-2026-12-29.md",
+      "raw_sha256": "6929095d1d14544a66180279c7f89254d295ecb57dae216cb26aef7736b75065",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "These limits apply during private preview. You can’t request increases."
+        },
+        {
+          "line": 31,
+          "text": "Bulk deletion and imports aren’t available."
+        },
+        {
+          "line": 43,
+          "text": "Use apps plugin 1.25.0 or later to upload versioned custom objects after"
+        }
+      ],
+      "summary": "Use a private Stripe app installed in your own account to manage custom objects during private preview. After changing the app ID, use apps plugin 1.25.0 or later to upload versioned custom objects.",
+      "details": "- Fixed quotas allow 50 definitions per account, 100 fields per definition and 150 million records per definition. Requests allow 1,048,576 bytes and 1,000 `fields` entries, counting each field, array item and reference property.\n- Write through the API or generated SDK. The Dashboard is read-only, bulk deletion and imports are unavailable, and every field is indexed. Keep sensitive data out.",
+      "change": "On November 7, 2026, Stripe listed bulk creation, updates, deletion and imports as unavailable and warned that creates lacked idempotency-key support and retries could produce duplicates (lines 31–33). On December 29, 2026, the list covers only bulk deletion and imports, and the retry warning is absent (lines 31–33). These omissions establish neither bulk create or update support nor safe retries. December also adds the apps plugin 1.25.0 minimum for uploading versioned custom objects after an app ID change (November lines 42–44, December lines 41–44).",
+      "locator": "Limits and quotas, lines 13–22. Integration constraints, lines 30–36. Issues and workarounds, lines 41–48.",
+      "caption": "Stripe custom objects private-preview quotas, record management constraints and upload requirements after an app ID change.",
+      "definition": "",
+      "answers": [
+        "Plan a Stripe custom object integration using a private app installed in your own account. The December 29, 2026 private-preview guide allows no quota increases and sets limits of 50 definitions per account, 100 fields per definition, 150 million records per definition, 1,048,576 bytes per request and 1,000 `fields` entries including array items and reference properties (lines 9–22). Use the API or generated SDK for writes. The Dashboard is read-only, bulk deletion and imports are unavailable, and every field is indexed, so keep sensitive data out (lines 30–32). After changing the app ID, use apps plugin 1.25.0 or later to upload versioned custom objects (line 43).",
+        "On November 7, 2026, Stripe listed bulk creation, updates, deletion and imports as unavailable and warned that create retries could duplicate records because creates lacked idempotency-key support (lines 31–33). On December 29, 2026, only bulk deletion and imports remain on that list, and the retry warning is absent (lines 31–33). The omissions do not establish bulk create or update support or idempotent retries. December adds a requirement to use apps plugin 1.25.0 or later when uploading versioned custom objects after changing the app ID (November lines 42–44, December lines 41–44). Both captures retain the fixed private-preview quotas, same-account private app requirement and read-only Dashboard (lines 13–22 and 30–31 in both)."
+      ]
+    },
+    "review": {
+      "job_id": "S2885",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes the removed bulk-operation and retry warnings from evidence of newly supported behavior. It preserves the unchanged preview quotas and account restrictions and correctly scopes the apps plugin 1.25.0 minimum to versioned custom object uploads after an app ID change. All three quotes match their current line numbers. The reciprocal route is accurate and relevant. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2885-route"
+      ]
+    },
+    "review_sha256": "9a8d11c864db13e59ec946d375023e5c5cd198fcaff6d7a3e9b7cf6728130f0b",
+    "worker_sha256": "9ad5d780aad2f5613ac44ea419684fbdece3fca3eabe2d4b2a8caaf57db9babd",
+    "baseline": "e60e4d0a82f18d022c346927b94e3fff265e8a1d0bda9a2e504574037b8557c5"
+  }
+}

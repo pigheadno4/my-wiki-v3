@@ -1,0 +1,74 @@
+{
+  "job_id": "api-customer-balance-transactions-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_balance_transactions/object",
+  "raw_path": "raw/stripe-api-customer-balance-transactions-object-2026-11-07.md",
+  "raw_sha256": "1e7f0d39e17cd534227c17e9d401fcdd7b71cd30d701ad6deabc96d83486f08f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 108
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A negative value is a credit for the customer’s balance, and a positive value is a debit to the customer’s `balance`.",
+      "location": "raw/stripe-api-customer-balance-transactions-object-2026-11-07.md:36"
+    },
+    {
+      "text": "A negative value decreases the amount due on the customer’s next invoice. A positive value increases the amount due on the customer’s next invoice.",
+      "location": "raw/stripe-api-customer-balance-transactions-object-2026-11-07.md:60"
+    },
+    {
+      "text": "Traces the customer balance applied to an Invoice to be created for the linked Checkout Session.",
+      "location": "raw/stripe-api-customer-balance-transactions-object-2026-11-07.md:81"
+    },
+    {
+      "text": "Traces the reversal of an applied balance by the linked Checkout Session. Paired with an earlier ‘checkout_session_subscription_payment‘ transaction.",
+      "location": "raw/stripe-api-customer-balance-transactions-object-2026-11-07.md:84"
+    },
+    {
+      "text": "Funds migrated from the legacy customer credit balance.",
+      "location": "raw/stripe-api-customer-balance-transactions-object-2026-11-07.md:102"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–22",
+      "finding": "PSP catalog routes Stripe material to stripe-index and separately lists the Stripe company page."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 303–316 and 750–760; exact object URL, raw slug and Checkout type name search",
+      "finding": "Routes to the Customer Balance source and concept, but the exact Customer Balance Transaction object route was absent."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "Lines 1–91",
+      "finding": "The invoice balance section names Customer Balance Transactions and the separate cash transaction section covers bank-transfer cash. No signed invoice-transaction semantics or Checkout reversal pair is supplied here."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "Lines 1–79",
+      "finding": "Section on balance types identifies invoice balance adjustments, while the API object section covers the different cash-balance transaction, whose signed net amount has a different interpretation."
+    }
+  ],
+  "findings": [
+    "Customer invoice-balance transaction amount and post-transaction ending_balance have distinct signed meanings. The cash-balance transaction object uses a different field and sign interpretation.",
+    "This object records Checkout subscription invoice application and paired cancellation reversal, and separately records linked invoice credit application and reversal.",
+    "The attributes document linked Customer identity and nullable customer Account, Checkout Session, invoice and credit-note references. The example is a test-mode adjustment.",
+    "The prose type list omits migration even though the detailed enum includes it. The too-large and too-small invoice debit descriptions both include the absence of a cash balance."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Customer Balance concept retrieves the ledger distinction, but the existing source gives an API object section only for the different cash-balance transaction. The missing invoice-balance object semantics could cause a wrong sign interpretation or a missed Checkout subscription reversal during reconciliation.",
+  "proposed_routing": "Add a dated Customer Balance Transaction API object section to wiki/sources/source-stripe-customer-balance.md beside its distinctly labeled Cash Balance Transaction API object section, and route from wiki/concepts/stripe-customer-balance.md under Invoice Balance (Credit Balance). Link the pinned raw for full attributes and enum evidence.",
+  "uncertainties": [
+    "The prose enum and detailed enum disagree on migration. The snapshot supplies no API version, runtime accepted-value guarantee, or account-specific availability.",
+    "The prior guide and linked Billing types page were used only as route context; their underlying raw was not used as factual evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_balance_transactions/object describes a customer_balance_transaction response object for the customer's invoice balance (raw lines 5-36). Its integer amount is negative for credit and positive for debit. The post-transaction ending_balance is negative when it decreases the next invoice's amount due and positive when it increases it (raw line 60). The object has an expandable Customer ID and a nullable Account ID representing a customer, plus nullable linked Checkout Session, credit note and invoice fields, and a live/test marker (raw lines 38-66). The type distinguishes a manual adjustment, invoice application/reversal and the linked Checkout subscription application and paired cancellation reversal (raw lines 71-87 and raw lines 104-105). The maximum/minimum chargeable-amount cases are documented as debits when the Customer has no cash balance (raw lines 95-99). Raw lines 72-73 and raw lines 101-102 differ on whether migration appears in the type list. This dated object capture supplies a test-mode adjustment example (raw lines 9-25) and response attributes, with no endpoint request contract, failure responses, explicit API version or proof of runtime coverage.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_balance_transactions/object. Route from wiki/index.md to wiki/stripe-index.md, then to stripe-customer-balance and source-stripe-customer-balance. The concept mentions invoice-balance adjustments and the existing source documents the separate cash-balance transaction object. A new dated subsection on that source should enable queries about invoice transaction signs and the Checkout subscription cancellation reversal pair (raw line 36, raw line 60 and raw lines 80-84). These are factual object descriptions. The Billing Customer Balance link in raw line 72 is navigation. Retain the customer/account and nullable-link qualifications (raw lines 38-66), the test-mode example (raw lines 9-25), the two no-cash conditions (raw lines 95-99), and the migration list discrepancy (raw line 72 and raw lines 101-102). The capture gives no explicit API version or operation-level runtime proof."
+  }
+}

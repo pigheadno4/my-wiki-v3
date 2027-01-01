@@ -1,0 +1,71 @@
+{
+  "job_id": "api-transfer-reversals-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/transfer_reversals/object",
+  "raw_path": "raw/stripe-api-transfer-reversals-object-2026-11-07.md",
+  "raw_sha256": "b0c80775458d225b54dcff05ef9ca7dd559ee6bfd311cf14590f0648de93ed84",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 54
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Amount, in the smallest currency unit.",
+      "location": "raw/stripe-api-transfer-reversals-object-2026-11-07.md:33"
+    },
+    {
+      "text": "Balance transaction that describes the impact on your account balance.",
+      "location": "raw/stripe-api-transfer-reversals-object-2026-11-07.md:36"
+    },
+    {
+      "text": "Linked payment refund for the transfer reversal.",
+      "location": "raw/stripe-api-transfer-reversals-object-2026-11-07.md:45"
+    },
+    {
+      "text": "ID of the refund responsible for the transfer reversal.",
+      "location": "raw/stripe-api-transfer-reversals-object-2026-11-07.md:51"
+    },
+    {
+      "text": "ID of the transfer that was reversed.",
+      "location": "raw/stripe-api-transfer-reversals-object-2026-11-07.md:54"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 559 and 725 plus Transfer Reversals search",
+      "finding": "Indexes Stripe Refunds but no dedicated reversal object contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-refunds.md",
+      "scope": "lines 53–58",
+      "finding": "Describes related fee-refund and Charge Refund Create boundaries without labeling the object’s two refund fields."
+    },
+    {
+      "path": "raw/stripe-api-transfer-reversals-2026-11-07.md",
+      "scope": "lines 1–29, SHA-256 0d232acfa163650fbbe98c2ac82f38392e14de89dcb9ecb66f33bd785ea8c636",
+      "finding": "Family map covers reversal methods, application fee option, and the balance effects."
+    }
+  ],
+  "findings": [
+    "The transfer_reversal object relates a reversed transfer to its balance transaction and to separately nullable destination payment refund and source refund.",
+    "Amount uses the smallest currency unit. The four IDs are expandable, with nullable balance_transaction, source_refund and destination_payment_refund."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The two independently nullable refund relationships distinguish a linked destination refund from the refund that caused the reversal, an important reconciliation distinction absent from the indexed refund route and family overview.",
+  "proposed_routing": "Add an object/correlation section under the proposed Connect Transfer Reversals API group in wiki/stripe-index.md and cross-link Stripe Refunds.",
+  "uncertainties": [
+    "Field presence in the example does not establish when every object is populated, eligibility or settlement. The object does not document a status machine or operation failure contract."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/transfer_reversals/object defines transfer_reversal with amount in the smallest currency unit and a nullable expandable balance transaction describing impact on the account balance (raw lines 29-36). destination_payment_refund is the linked payment refund, source_refund is the refund responsible for the reversal, and transfer identifies the reversed Transfer. The two refund IDs are separately nullable and expandable, and the transfer ID is expandable (raw lines 44-54). The example has a destination refund with a null source refund (raw lines 9-21). The capture supplies no universal population rule, state transition or endpoint failure behavior.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/transfer_reversals/object. Add the object correlation contract under Connect Transfer Reversals in wiki/stripe-index.md. The current Stripe Refunds route covers charge refund and fee scope. The Transfer Reversals family map gives operation navigation and balance impact but lacks the factual split between destination payment refund and source refund (raw lines 35-36 and raw lines 44-54). Preserve nullability and avoid extrapolating the example to every reversal or a settlement outcome."
+  }
+}

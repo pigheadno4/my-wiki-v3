@@ -2,13 +2,30 @@
 title: "Stripe Subscriptions — Set Up BECS Direct Debit Subscription (Australia)"
 type: source
 date_ingested: 2026-11-08
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/subscriptions/au-becs-debit"
 raw_files:
+  - "stripe-billing-subscriptions-au-becs-debit-2026-12-29.md"
   - "stripe-billing-subscriptions-au-becs-debit-2026-11-07.md"
   - "stripe-subscriptions-becs-debit-2026.md"
 tags: [stripe, billing, subscriptions, becs, australia, aud, direct-debit, setup-intents, mandate]
 ---
+
+## December 29, 2026 · Set up a subscription with BECS Direct Debit in Australia
+
+Set up recurring Australian BECS Direct Debit payments by collecting the customer’s Direct Debit Request (DDR) through a SetupIntent, saving the payment method as the customer’s default and creating a subscription with a recurring AUD Price. Stripe directs new users to the Payment Element instead of the Elements integration shown here.
+
+- Obtain the customer’s acceptance of the DDR and service agreement before debiting their account. Keep both shareable and provide the mandate URL after successful setup.
+- Before fulfillment, verify that the subscription is `active` and either receive `invoice.paid` or confirm that the underlying PaymentIntent is `succeeded`. Stripe can automatically retry insufficient-funds failures if Direct Debit retries is enabled.
+
+On 2026-11-07, the guide described Accounts v2 as generally available for Connect users and showed `2026-10-28.preview` (lines 590–603). On 2026-12-29, it named Connect and Global Payouts and showed `2026-12-16.preview` (lines 590–603). Other Stripe users remained in public preview. The November instruction to supply a timestamp for `trial_end` became an explicit instruction to replace the sample with a future Unix timestamp in December (both captures, lines 767–786). The first-payment and retry conditions stayed the same (both captures, lines 716–720).
+
+Evidence — [[raw/stripe-billing-subscriptions-au-becs-debit-2026-12-29|Set up a subscription with BECS Direct Debit in Australia, December 29]] · Lines 9–45, 75–95, 384–435, 584–624, 690–720 and 739–789.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -66,6 +83,8 @@ The guide gives test BSB `000000` and ten test accounts. The table preserves the
 - [[stripe]] — company
 
 ## Raw Sources
+
+- [[raw/stripe-billing-subscriptions-au-becs-debit-2026-12-29|December 29, 2026 · Set up a subscription with BECS Direct Debit in Australia]]
 
 - [[raw/stripe-billing-subscriptions-au-becs-debit-2026-11-07|AU BECS subscription guide — captured 2026-11-07]]
 - [[raw/stripe-subscriptions-becs-debit-2026|AU BECS subscription guide — captured 2026-05-13]]

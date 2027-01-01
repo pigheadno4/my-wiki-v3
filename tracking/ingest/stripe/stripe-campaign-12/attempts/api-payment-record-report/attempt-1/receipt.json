@@ -1,0 +1,76 @@
+{
+  "job_id": "api-payment-record-report",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-record/report",
+  "raw_path": "raw/stripe-api-payment-record-report-2026-11-07.md",
+  "raw_sha256": "8d82bdea308359fb9c276fdd2d379781ba3a4e8005294b1153cea55a518333f5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 67
+    },
+    {
+      "start": 68,
+      "end": 136
+    }
+  ],
+  "quotes": [
+    {
+      "text": "or report Payment Records in a terminal state directly, through this method.",
+      "location": "raw/stripe-api-payment-record-report-2026-11-07.md:7"
+    },
+    {
+      "text": "`initiated_at` (timestamp, required)",
+      "location": "raw/stripe-api-payment-record-report-2026-11-07.md:83"
+    },
+    {
+      "text": "The outcome of the reported payment.",
+      "location": "raw/stripe-api-payment-record-report-2026-11-07.md:117"
+    },
+    {
+      "text": "Processor information for this payment.",
+      "location": "raw/stripe-api-payment-record-report-2026-11-07.md:129"
+    },
+    {
+      "text": "The newly created Payment Record.",
+      "location": "raw/stripe-api-payment-record-report-2026-11-07.md:136"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe material through its provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16-23 and 72-77",
+      "finding": "Routes the Payment Records source and separate web custom Payment Element flow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 21-47",
+      "finding": "Covers reportPayment, downstream attempt operations and settlement boundary. Its example highlights a reported guarantee but lacks the complete initialized or terminal report contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-element-custom-payment-methods.md",
+      "scope": "lines 60-75 and 92-96",
+      "finding": "Already cites the endpoint's initialized and terminal modes and contrasts inline custom details with an April external success example using a PaymentMethod ID."
+    }
+  ],
+  "findings": [
+    "POST /v1/payment_records/report_payment records a new payment. It accepts initial reporting followed by other report_* methods, or direct terminal-state reporting. It returns the newly created Payment Record.",
+    "Required top-level fields are amount_requested, initiated_at in Unix epoch seconds, payment_method_details, and processor_details. Optional outcome values are canceled, failed or guaranteed, with optional corresponding detail objects listed separately.",
+    "The 2026-10-28.endive sample supplies an on_session custom method and separate custom processor reference without outcome or individual PaymentMethod ID. The returned live-mode example has zero guaranteed amount and a linked latest attempt. This is evidence of the documented reporting shape."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The generic Payment Records route lacks an explicit reporting contract for initialization versus terminal outcomes and the exact required fields. Existing coverage in the web Payment Element custom-method route is scoped to a particular integration.",
+  "proposed_routing": "Add a dated Report a payment API subsection in the existing Payment Records source under Report payment activity. Cross-link the web custom-method example and the separate attempt updating operations. Locate expandable request details in raw.",
+  "uncertainties": [
+    "The capture does not define nested per-method requiredness, dependency between outcome and its detail object, sequence/validation errors, idempotency, account entitlement or downstream settlement. The shown Endive header and lack of beta suffix do not establish general access or version support."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-record/report documents POST /v1/payment_records/report_payment to create a new Payment Record, either initialized and updated later by other report_* methods or reported directly in a terminal state (raw lines 5-24 and 134-136). Required fields are amount_requested, initiated_at in Unix seconds, payment_method_details and processor_details. Optional outcome is canceled, failed or guaranteed, and separate optional detail hashes are listed (raw lines 78-90, 107-129). The Endive sample reports an on-session custom method and processor without an outcome, returns an attached latest attempt and zero guarantee, and shows livemode=true (raw lines 12-24 and 28-76). It does not establish nested requiredness, invalid combinations, error responses, access or actual charge or settlement.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment-record/report. Place the factual initialized and direct-terminal paths and required/optional input contract in the general Payment Records source under Report payment activity (raw line 7 and raw lines 78-90 and 107-136). The existing web custom-method page already uses the inline fixture; link it for the comparison with the April PaymentMethod ID example and use query links for nested details. Preserve the sample's Endive header, zero guarantee, and reporting-only evidence (raw lines 12-24 and 28-76). Account access, outcome-object conditions and processor settlement remain separate."
+  }
+}

@@ -2,14 +2,34 @@
 title: "Stripe: Buy Now, Pay Later Overview"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/buy-now-pay-later"
 raw_files:
+  - "stripe-payments-buy-now-pay-later-2026-12-29.md"
   - "stripe-payments-buy-now-pay-later-2026-11-07.md"
   - "stripe-bnpl-overview-2025.md"
 tags: [stripe, bnpl, buy-now-pay-later, klarna, affirm, afterpay, installments, payments]
 ---
+
+## December 29, 2026 · Buy now, pay later
+
+Stripe’s December 29, 2026 overview lists SeQura Subscriptions with `send_invoice` only, adds Romania to Klarna’s customer countries and raises Zip’s documented Australian transaction minimum to 0.50 AUD. Klarna transaction limits now depend on the customer’s country and payment option.
+
+- SeQura supports invoiced subscriptions in the product matrix. Checkout subscription and setup modes remain excluded, and the API matrix still marks SetupIntents and `setup_future_usage` unsupported.
+- Dynamic payment methods display eligible options for each customer. The customer can accept or decline repayment terms before returning to the business’s site. Return alone does not establish payment success.
+- The product matrix covers eleven methods. The API matrix omits Scalapay, so its PaymentIntents and redirect entries cover only the ten listed methods.
+
+> [!warning] Contradiction
+> The December overview marks Billie `setup_future_usage` supported. The BNPL concept records that the November Billie method guide marked PaymentIntents with `setup_future_usage` unsupported. The overview does not resolve that discrepancy or establish recurring payment support.
+
+On November 7, 2026, SeQura Subscriptions was unsupported. On December 29, 2026, it is supported only with `send_invoice`. Invoicing and Checkout restrictions remain unchanged (both captures, lines 41–55). November’s Klarna row omitted Romania and stated a 10 USD minimum or local equivalent, with financing above 5,000 USD possible and a customer-dependent maximum (lines 82–85). December adds Romania and directs readers to country- and option-specific limits (line 80). Zip’s Australian minimum rises from 0.01 AUD (November lines 87–89) to 0.50 AUD (December line 82). The US range remains 35–1,500 USD. Links changed at lines 9 and 59 in both captures, with no change to the API support cells or footnotes at lines 61–72.
+
+Evidence — [[raw/stripe-payments-buy-now-pay-later-2026-12-29|Buy now, pay later, December 29]] · December 29, 2026, Get started and Payments lines 19–37, Product support lines 41–55, API support lines 59–72 and Transaction support lines 76–84.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -38,6 +58,8 @@ Stripe's 7 November 2026 overview describes buy now, pay later (BNPL) methods th
 - [[stripe-bnpl]] — BNPL concept and method-specific routes
 
 ## Raw Sources
+
+- [[raw/stripe-payments-buy-now-pay-later-2026-12-29|December 29, 2026 · Buy now, pay later]]
 
 - [[raw/stripe-payments-buy-now-pay-later-2026-11-07|Stripe BNPL overview, captured 2026-11-07]] — full current captured page
 - [[raw/stripe-bnpl-overview-2025|Stripe BNPL overview, captured 2026-05-06]] — prior matched capture

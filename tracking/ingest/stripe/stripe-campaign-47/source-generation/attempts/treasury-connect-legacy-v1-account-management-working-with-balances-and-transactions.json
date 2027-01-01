@@ -1,0 +1,225 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/working-with-balances-and-transactions",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions-2026-11-07.md",
+    "raw_sha256": "0536a8be6ca35d4f80ac5ac3dc3d65fd881d17d8c5b59c8a44e704f817e3c4b6",
+    "raw_lines": 423,
+    "complete_lines": [
+      1,
+      423
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-transactions",
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-money-movement",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-connect-account-balances",
+      "source-stripe-api-treasury-transactions",
+      "source-stripe-api-treasury-transactions-list",
+      "source-stripe-connect-supported-embedded-components-account-management",
+      "source-stripe-api-treasury-transactions-object"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions",
+          "start": 1798261681.1619,
+          "end": 1798261737.107009,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 55.94510889053345,
+          "bytes": 34975,
+          "usage": {
+            "input_tokens": 21886,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1055,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "2ef8bd34bedee4607d8f9dad8cac5169a3d338e288fb418879a1604aecfb93a5",
+          "session_sha256": "b40b6b3d2287a6bd1584e6b56639ac8e891fee761148ccc00fd2dd098ea454ea",
+          "answer_sha256": "e7eb5cb969469a14987e85a0af1cf4881bb68c632838eff2bbe409a23ed2a8bd"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "After a financial account has been negative for 180 days, Stripe remediates the negative balance by moving funds from the platform reserve to cover the negative balance and bring the financial account back to zero.",
+              "location": "L54"
+            },
+            {
+              "text": "// Transactions are immutable when (posted && inbound_pending = 0) || void",
+              "location": "L113"
+            },
+            {
+              "text": "A `Transaction` in the `posted` status where all `balance_impact` is to the `cash` sub-balance won’t have any new transaction entries added to it, either.",
+              "location": "L311"
+            },
+            {
+              "text": "// status_transitions.posted_at can only be specified with order_by = 'posted_at' and status = 'posted'",
+              "location": "L190"
+            }
+          ],
+          "title": "Working with balances and transactions in Treasury for platforms legacy v1",
+          "summary": "The November 7, 2026 guide explained how financial account balances, platform reserves, transactions and transaction entries worked in Treasury for platforms legacy v1. Stripe warned against building new v1 integrations and pointed to Treasury for platforms v2 (L9–L13).",
+          "details": "- A financial account had a separate balance from its platform or connected account. `cash` was spendable immediately. `outbound_pending` held funds for pending outbound flows. When retrieving the financial account by ID, the guide required the `Stripe-Account` header for a connected account and instructed platforms to omit it for their own financial accounts (L13–L23).\n\n> [!warning] Contradiction\n> The guide described `inbound_pending` as reserved for future use and always zero (L20), yet its transaction and entry examples each showed an `inbound_pending` change of 10000 (L133–L137, L375–L380). The examples did not establish that inbound pending funds were available in practice.\n\n- The platform was responsible for restoring a connected account’s negative financial account balance to 0 USD. Stripe immediately held an equivalent amount in the platform’s connected reserve, funded from its payments balance, and released the reserve as the deficit shrank. After 180 days in deficit, Stripe moved reserve funds to bring the financial account back to zero (L50–L54).\n- Each transaction represented a change to one balance in one currency. The guide reported USD-only support. An `open` transaction changed sub-balances while its amount remained projected. A nonzero amount led to `posted`, affecting the current balance. A zero amount with all sub-balance amounts zero led to `void`, with no current balance impact (L58–L68, L109–L113, L125–L131).\n- The guide described a transaction as immutable when `void` or when `posted` with `inbound_pending` equal to zero (L109–L113). Separately, it ruled out additional entries for a `void` transaction or a `posted` transaction whose entire `balance_impact` was on `cash` (L309–L311).\n- A transaction aggregated individual entries. In the 10 USD outbound payment example, the first entry moved funds from `cash` to `outbound_pending`. Posting added a second entry that deducted the held funds (L214–L245, L255–L300). An entry’s `effective_at` marked when it affected or would affect the balance. The example labeled it `effective` if that time had passed and `scheduled` otherwise (L329–L336, L369–L375).\n- Both GET list endpoints required `financial_account`. The prose placed it in the request body, while the `curl -G` examples supplied it as a query parameter. Both lists defaulted to creation order and allowed at most one optional time filter, with matching `order_by` (L166–L205, L386–L418).\n- Transactions could be filtered by `status`, `flow` and either `created` or `status_transitions.posted_at`. Ordering by `posted_at` required `status=posted`, and filtering by posting time required both settings (L166–L191). Entries could be filtered by `transaction` and either `created` or `effective_at` (L386–L406).\n- The guide directed webhook users to the initiating money movement objects because transactions and entries had no webhooks of their own (L208–L210, L421–L423).\n- The transaction example marked `treasury.current_balance_amount` for future removal, gave no cutoff date and advised against using it in new integrations (L140–L147).",
+          "concept_note": "Legacy v1 Treasury for platforms guide to financial account balances, platform reserve liability, transaction posting and entry finality.",
+          "warnings": [
+            "The guide described inbound_pending as always zero but showed nonzero changes in two examples (L20, L133–L137, L375–L380)."
+          ],
+          "concept_warning": "The legacy v1 guide described inbound_pending as always zero, yet its transaction and entry examples showed nonzero changes."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions",
+          "start": 1798261737.111785,
+          "end": 1798261783.670895,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 46.559110164642334,
+          "bytes": 38355,
+          "usage": {
+            "input_tokens": 22821,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 149,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "6142084611d5abc4fe4b0957aca6c744c28e34aedb9fb08bc79fc66d93597d7f",
+          "session_sha256": "87d7a9d3b56c309339715ef0b3b2c4d827b3c73acb3b98e76d6e7079db3ad594",
+          "answer_sha256": "3de74d12c76398923b42d114e3e2f7e147018631d9be3a4a284b68a938a17799"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the complete pinned guide, preserves the legacy warning and inbound_pending discrepancy, and distinguishes transaction immutability from entry finality. The account header rules, reserve liability, 180-day remediation, filtering requirements and undated deprecation are supported. All five quotes match the raw. The proposed concept update provides an accurate reciprocal route and preserves the discrepancy warning.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Working with balances and transactions in Treasury for platforms legacy v1\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/account-management/working-with-balances-and-transactions\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions-2026-11-07.md\"\ntags: [stripe, treasury-transactions]\n---\n\n## Overview\n\nThe November 7, 2026 guide explained how financial account balances, platform reserves, transactions and transaction entries worked in Treasury for platforms legacy v1. Stripe warned against building new v1 integrations and pointed to Treasury for platforms v2 (L9–L13).\n\n## Key takeaways and detail locators\n\n- A financial account had a separate balance from its platform or connected account. `cash` was spendable immediately. `outbound_pending` held funds for pending outbound flows. When retrieving the financial account by ID, the guide required the `Stripe-Account` header for a connected account and instructed platforms to omit it for their own financial accounts (L13–L23).\n\n> [!warning] Contradiction\n> The guide described `inbound_pending` as reserved for future use and always zero (L20), yet its transaction and entry examples each showed an `inbound_pending` change of 10000 (L133–L137, L375–L380). The examples did not establish that inbound pending funds were available in practice.\n\n- The platform was responsible for restoring a connected account’s negative financial account balance to 0 USD. Stripe immediately held an equivalent amount in the platform’s connected reserve, funded from its payments balance, and released the reserve as the deficit shrank. After 180 days in deficit, Stripe moved reserve funds to bring the financial account back to zero (L50–L54).\n- Each transaction represented a change to one balance in one currency. The guide reported USD-only support. An `open` transaction changed sub-balances while its amount remained projected. A nonzero amount led to `posted`, affecting the current balance. A zero amount with all sub-balance amounts zero led to `void`, with no current balance impact (L58–L68, L109–L113, L125–L131).\n- The guide described a transaction as immutable when `void` or when `posted` with `inbound_pending` equal to zero (L109–L113). Separately, it ruled out additional entries for a `void` transaction or a `posted` transaction whose entire `balance_impact` was on `cash` (L309–L311).\n- A transaction aggregated individual entries. In the 10 USD outbound payment example, the first entry moved funds from `cash` to `outbound_pending`. Posting added a second entry that deducted the held funds (L214–L245, L255–L300). An entry’s `effective_at` marked when it affected or would affect the balance. The example labeled it `effective` if that time had passed and `scheduled` otherwise (L329–L336, L369–L375).\n- Both GET list endpoints required `financial_account`. The prose placed it in the request body, while the `curl -G` examples supplied it as a query parameter. Both lists defaulted to creation order and allowed at most one optional time filter, with matching `order_by` (L166–L205, L386–L418).\n- Transactions could be filtered by `status`, `flow` and either `created` or `status_transitions.posted_at`. Ordering by `posted_at` required `status=posted`, and filtering by posting time required both settings (L166–L191). Entries could be filtered by `transaction` and either `created` or `effective_at` (L386–L406).\n- The guide directed webhook users to the initiating money movement objects because transactions and entries had no webhooks of their own (L208–L210, L421–L423).\n- The transaction example marked `treasury.current_balance_amount` for future removal, gave no cutoff date and advised against using it in new integrations (L140–L147).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-transactions]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions-2026-11-07|treasury/connect/legacy/v1/account-management/working-with-balances-and-transactions · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "After a financial account has been negative for 180 days, Stripe remediates the negative balance by moving funds from the platform reserve to cover the negative balance and bring the financial account back to zero.",
+            "location": "L54"
+          },
+          {
+            "text": "// Transactions are immutable when (posted && inbound_pending = 0) || void",
+            "location": "L113"
+          },
+          {
+            "text": "A `Transaction` in the `posted` status where all `balance_impact` is to the `cash` sub-balance won’t have any new transaction entries added to it, either.",
+            "location": "L311"
+          },
+          {
+            "text": "// status_transitions.posted_at can only be specified with order_by = 'posted_at' and status = 'posted'",
+            "location": "L190"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions",
+              "target_path": "wiki/concepts/stripe-treasury-transactions.md",
+              "update_kind": "durable_fact",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions]] — Legacy v1 Treasury for platforms guide to financial account balances, platform reserve liability, transaction posting and entry finality.\n\n> [!warning] Contradiction\n> The legacy v1 guide described inbound_pending as always zero, yet its transaction and entry examples showed nonzero changes. See [[source-stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide described inbound_pending as always zero but showed nonzero changes in two examples (L20, L133–L137, L375–L380)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions-2026-11-07.md",
+        "raw_sha256": "0536a8be6ca35d4f80ac5ac3dc3d65fd881d17d8c5b59c8a44e704f817e3c4b6",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "After a financial account has been negative for 180 days, Stripe remediates the negative balance by moving funds from the platform reserve to cover the negative balance and bring the financial account back to zero.",
+          "line": 54
+        },
+        {
+          "text": "// Transactions are immutable when (posted && inbound_pending = 0) || void",
+          "line": 113
+        },
+        {
+          "text": "A `Transaction` in the `posted` status where all `balance_impact` is to the `cash` sub-balance won’t have any new transaction entries added to it, either.",
+          "line": 311
+        },
+        {
+          "text": "// status_transitions.posted_at can only be specified with order_by = 'posted_at' and status = 'posted'",
+          "line": 190
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/account-management/working-with-balances-and-transactions",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions-2026-11-07.md",
+        "raw_sha256": "0536a8be6ca35d4f80ac5ac3dc3d65fd881d17d8c5b59c8a44e704f817e3c4b6",
+        "complete_lines": [
+          1,
+          423
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-account-management-working-with-balances-and-transactions.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-transactions.md",
+        "concept_sha256": "f9b419680ce7d0c111f5e5c3c7f78e21909cd9c53bf23565a07bb0408c828a97",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

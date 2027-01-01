@@ -1,0 +1,78 @@
+--- raw/stripe-invoicing-customize-2026-11-07.md
++++ raw/stripe-invoicing-customize-2026-12-29.md
+@@ -8,19 +8,20 @@
+ - Through the invoice editor
+ - Through the subscription editor
+ - Through [invoice templates](https://docs.stripe.com/invoicing/invoice-rendering-template.md)
++- Through [combined proration line items](https://docs.stripe.com/invoicing/combine-proration-line-items.md)
+ - Through account [Invoice settings](https://dashboard.stripe.com/settings/billing/invoice)
+ 
+ You can also set a customer preferred language and include public information in your [account details](https://dashboard.stripe.com/settings/account/?support_details=true). Because you know more about your customers and your business than Stripe does, make sure your invoices include all of the required information. Your invoices must be accurate, charge the appropriate tax, and comply with all applicable laws and regulations in your region.
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+ > For most use cases, we recommend [modeling your customers as customer-configured Account objects](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) instead of using [Customer](https://docs.stripe.com/api/customers.md) objects.
+ 
+-## Branding 
++## Customize branding 
+ 
+ Stripe allows you to customize (as well as preview) email receipts, hosted invoices, invoice PDFs, and so on, in your [Branding settings](https://dashboard.stripe.com/account/branding).
+ 
+@@ -120,7 +121,7 @@
+ 
+ ### Custom fields 
+ 
+-Add custom fields to enhance your invoice PDF documents and help you comply with your business practice and tax reporting obligations. Custom fields allow you to provide up to four key-value pairs ​​that display in the invoice header. You can set up to four custom field key-value pairs in the [Invoice Editor](https://dashboard.stripe.com/invoices/create), with the [Invoices API](https://docs.stripe.com/api/invoices/create.md#create_invoice-custom_fields), or with [Invoice Templates](https://docs.stripe.com/invoicing/invoice-rendering-template.md).
++Add custom fields to enhance your invoice PDF documents and help you comply with your business practice and tax reporting obligations. Custom fields allow you to provide up to four key-value pairs ​​that display in the invoice header. You can set up to four custom field key-value pairs in the [Invoice Editor](https://dashboard.stripe.com/invoices/create), with the [Invoices API](https://docs.stripe.com/api/invoices/create.md#create-custom_fields), or with [Invoice Templates](https://docs.stripe.com/invoicing/invoice-rendering-template.md).
+ 
+ Some common uses for custom fields are:
+ 
+@@ -150,7 +151,7 @@
+ 
+ #### API
+ 
+-To set the page size using the API, you can [create](https://docs.stripe.com/api/invoices/create.md#create_invoice-rendering-pdf) or [update](https://docs.stripe.com/api/invoices/update.md#update_invoice-rendering-pdf) an invoice and set the `rendering["pdf"]["page_size"]` parameter with the preferred page size.
++To set the page size using the API, you can [create](https://docs.stripe.com/api/invoices/create.md#create-rendering-pdf) or [update](https://docs.stripe.com/api/invoices/update.md#update_invoice-rendering-pdf) an invoice and set the `rendering["pdf"]["page_size"]` parameter with the preferred page size.
+ 
+ The default PDF page size is A4 for customers with a Japanese locale and Letter for customers with other locales. You can set the `rendering["pdf"]["page_size"]` parameter back to `auto` to turn on this default behavior.
+ 
+@@ -161,7 +162,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "rendering[pdf][page_size]=a4"
+ ```
+ 
+@@ -177,6 +178,10 @@
+ ## Group line items 
+ 
+ To help your customers better understand your invoices (including PDFs, hosted invoice page, and invoice emails), categorize, and display invoice line items under different groups. You can also hide groups of line items. If some line items are excessively detailed, you can configure it so that only their group-level subtotal is visible to your customers.
++
++## Invoice PDF layout and content 
++
++In the Dashboard, you can use an invoice rendering template to reorder supported invoice sections and add plain-text content blocks. Blocks can contain static text or dynamic text from Common Expression Language (CEL) expressions, such as a shipping ID from invoice metadata. See [Customize PDF layout and content](https://docs.stripe.com/invoicing/invoice-rendering-template.md#pdf-layout).
+ 
+ ## Default payment terms 
+ 
+@@ -242,11 +247,13 @@
+ 
+ ### Shipping addresses
+ 
+-To render shipping details on the Invoice PDF, set the [shipping_details](https://docs.stripe.com/api/invoices/create.md#create_invoice-shipping_details) property. If you don’t set the invoice’s `shipping_details` property, Stripe renders the shipping address on the PDF using the shipping address from the customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-shipping) object or [Customer](https://docs.stripe.com/api/customers/object.md#customer_object-shipping) object.
++To render shipping details on the Invoice PDF, set the [shipping_details](https://docs.stripe.com/api/invoices/create.md#create-shipping_details) property. If you don’t set the invoice’s `shipping_details` property, Stripe renders the shipping address on the PDF using the shipping address from the customer-configured [Account](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-configuration-customer-shipping) object or [Customer](https://docs.stripe.com/api/customers/object.md#customer_object-shipping) object.
+ 
+ ## Public support information 
+ 
+ Invoices include any public information that you specified under [Public business information](https://dashboard.stripe.com/settings/public), such as your support email address or business website. Using these settings, you can also choose to include a support phone number in customer-facing documents—like invoice PDFs and emails—or default to your business address.
++
++To change the business name, support email, or support address on invoices, update your [Public business information](https://dashboard.stripe.com/settings/public). If you don’t set a support address, Stripe uses your business address. Draft invoices reflect changes to your business name. When you finalize an invoice, Stripe saves the business name on that invoice. Later changes to your business name don’t affect finalized invoices.
+ 
+ ## See also
+ 

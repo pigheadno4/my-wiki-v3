@@ -1,0 +1,42 @@
+--- wiki/sources/source-stripe-api-v2-core-account-links-create.md
++++ wiki/sources/source-stripe-api-v2-core-account-links-create.md
+@@ -2,10 +2,11 @@
+ title: "November 2026 Create an Accounts v2 Account Link API"
+ type: source
+ date_ingested: 2026-12-01
+-date_updated: 2026-12-03
++date_updated: 2026-12-05
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/v2/core/account-links/create"
+ raw_files:
++  - "stripe-connect-saas-tasks-onboard-2026-11-07.md"
+   - "stripe-changelog-endive-2026-09-30-removes-configurations-parameter-from-v2-core-account-links-api-2026-11-07.md"
+   - "stripe-changelog-basil-2025-07-30-enable-v2-account-links-api-for-connect-2026-11-07.md"
+   - "stripe-api-v2-core-account-links-create-2026-11-07.md"
+@@ -41,6 +42,21 @@
+ 
+ - [[source-stripe-connect-marketplace-quickstart#November 2026 Connect Marketplace quickstart]] — The unversioned November Marketplace Account Link examples still send the input this dated Create rule removes.
+ 
++- [[source-stripe-connect-onboarding-quickstart#November 2026 Connect onboarding quickstart choices]] — Interactive Connect onboarding configuration, v1 and v2 fixture boundaries, and hosted and embedded lifecycle.
++
++### November 2026 SaaS hosted onboarding preview
++
++The November 7, 2026 SaaS task starts with a connected account already created. It supports Stripe-hosted onboarding in a web browser and excludes embedded web views for that flow. The separate embedded path stays in the platform and supports iOS and Android SDKs. Optional public details include the statement descriptor and customer support contact fields. Upfront collection uses `eventually_due`; incremental uses `currently_due`. A platform that collects requirements can set `collection_options.future_requirements=include`. [SaaS raw lines 5–58.](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L5-L58)
++
++The SaaS fixture sends `POST /v2/core/account_links` with `2026-10-28.preview`, the Account ID, type `account_onboarding`, nested `collection_options.fields=eventually_due` and both redirect URLs. Authenticate the account holder before providing the single-use link. The refresh handler recreates a link with the same parameters after expiry, reuse or an automatic link preview. The return URL also receives Save for later and carries no state. Retrieve the Account’s requirements or cache state from `v2.core.account[requirements].updated`. The redirect itself does not establish readiness. [SaaS raw lines 60–85](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L60-L85) and [121–141.](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L121-L141)
++
++> [!warning] SaaS and Marketplace redirect scope
++> The SaaS guide allows HTTP redirect URLs in a sandbox and requires HTTPS live. The same-date [[source-stripe-connect-marketplace-tasks-onboard#Hosted Account Links and collection|Marketplace v2 task]] requires HTTPS in both and says Account Link creation fails with HTTP. Both fixtures show HTTPS and the same preview header. The Marketplace example prose describes `eventually_due`, while its cURL omits `collection_options` and the SaaS cURL supplies it. These captures do not establish which sandbox transport is accepted across flows. [SaaS raw lines 62–80](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L62-L80), [SaaS raw lines 121–125](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L121-L125), [Marketplace raw lines 64–86](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L64-L86) and [Marketplace raw lines 135–139.](../../raw/stripe-connect-marketplace-tasks-onboard-2026-11-07.md#L135-L139)
++
++Use `account_onboarding` for outstanding information. The `account_update` route permits editing existing values only if the platform collects requirements and the connected account has no Stripe-hosted Dashboard. With no Stripe-hosted Dashboard and Stripe liable for negative balances, the guide requires embedded components. The Accounts v2 requirements event remains the remediation signal. A requirement that remains `currently_due` at deadline becomes `past_due` and the corresponding functionality is disabled. When Stripe collects the requirements, the platform stops receiving identity-information updates after an Account Link or Account Session is created. The platform still monitors the v2 requirements event for remediation. [SaaS raw lines 87–107](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L87-L107), [143–159](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L143-L159) and [301–328.](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L301-L328)
++
++For the parallel embedded path, the guide describes networked onboarding and `exclude` or `only` collection restrictions. Platforms that collect requirements can handle agreement acceptance themselves or replace policy links, while securing acceptance of Stripe’s agreement. The server creates a v1 Account Session enabling `account_onboarding`; ConnectJS renders it and provides exit, collection-option and step handling. The embedded authentication section says Stripe authentication defaults on, with `disable_stripe_user_authentication` for supported configurations such as Custom. It recommends two-factor authentication or equivalent measures and associates eligible configurations with platform liability for unrecoverable balances. The preview/demo caveat gives a separate production example in which Custom accounts without Stripe Dashboard access require no user authentication. See [[source-stripe-connect-embedded-onboarding#Requirements and agreements|embedded requirements and agreements]] and [[source-stripe-connect-embedded-onboarding#Session, status and authentication|embedded session, status and authentication]]. [SaaS raw lines 161–189](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L161-L189), [229–299](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L229-L299) and [331–335.](../../raw/stripe-connect-saas-tasks-onboard-2026-11-07.md#L331-L335)
++
+ ## Errors
+ 
+ The v2 reference describes HTTP 400 `account_dashboard_not_supported` as the account lacking Dashboard access. The separate 400 errors `accounts_v2_access_blocked` and `configs_must_match_to_use_account_links` describe Accounts v2 disabled for the merchant and a configuration mismatch, respectively. HTTP 404 is `not_found`. The listed 429 `account_rate_limit_exceeded` describes a concurrency limit on updates and gives no separate rule for creating links. (Raw lines 62–70.)
+@@ -58,3 +74,4 @@
+ - [[raw/stripe-changelog-endive-2026-09-30-removes-configurations-parameter-from-v2-core-account-links-api-2026-11-07|September 30, 2026 Endive Account Link configurations removal changelog]]
+ - [[raw/stripe-changelog-basil-2025-07-30-enable-v2-account-links-api-for-connect-2026-11-07|July 30, 2025 preview Connect Account Links changelog]]
+ - [[raw/stripe-api-v2-core-account-links-create-2026-11-07|November 2026 Accounts v2 Create Account Link reference]]
++- [[raw/stripe-connect-saas-tasks-onboard-2026-11-07|November 7, 2026 Connect SaaS hosted and embedded onboarding task]]

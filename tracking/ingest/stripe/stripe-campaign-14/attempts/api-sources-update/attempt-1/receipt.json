@@ -1,0 +1,73 @@
+{
+  "job_id": "api-sources-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/sources/update",
+  "raw_path": "raw/stripe-api-sources-update-2026-11-07.md",
+  "raw_sha256": "e0c8cb29a78dc8945e3a4175740df3493ba870af272c1a968a63049d9d1cfc2e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    },
+    {
+      "start": 50,
+      "end": 99
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided will be left unchanged.",
+      "location": "raw/stripe-api-sources-update-2026-11-07.md:7"
+    },
+    {
+      "text": "It is also possible to update type specific information for selected payment methods.",
+      "location": "raw/stripe-api-sources-update-2026-11-07.md:9"
+    },
+    {
+      "text": "All keys can be unset by posting an empty value to `metadata`.",
+      "location": "raw/stripe-api-sources-update-2026-11-07.md:89"
+    },
+    {
+      "text": "Required for transactional credit (for example Klarna) sources before you can charge it.",
+      "location": "raw/stripe-api-sources-update-2026-11-07.md:95"
+    },
+    {
+      "text": "if update parameters are invalid.",
+      "location": "raw/stripe-api-sources-update-2026-11-07.md:99"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 23–25",
+      "finding": "Indexes the Legacy APIs source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "Lines 185–203",
+      "finding": "Provides the dated Sources migration boundary and historic method scopes. The endpoint is relevant for existing-integration maintenance and does not establish current access."
+    }
+  ],
+  "findings": [
+    "POST `/v1/sources/{id}` applies supplied fields and leaves omitted fields unchanged. The capture says selected methods support type-specific updates.",
+    "Optional fields include amount, mandate, metadata, owner and source_order. The otherwise optional source_order is required before charging a transactional credit source.",
+    "Returns the updated Source on success and errors on invalid update parameters. The Endive test example updates metadata only on a pending reusable ACH credit transfer Source.",
+    "The dated endpoint capture does not negate the migration or new-integration boundary in the separate Sources guide."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The source-order before-charge condition and selected-method mutation scope add actionable maintenance details to the existing Legacy APIs source.",
+  "proposed_routing": "Add a dated Update a Source subsection under Legacy APIs → Sources API Concepts, prominently framed by the existing migration boundary.",
+  "uncertainties": [
+    "The capture does not enumerate source-type-specific update permissions, exact validation errors or current API/account availability.",
+    "The test-only ACH credit transfer fixture does not demonstrate charging, owner updates or any transactional credit case."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/sources/update documents `POST /v1/sources/{id}` with a required Source ID, updating fields supplied and preserving omitted fields. It says selected payment methods permit type-specific updates (raw lines 5-9, raw lines 18-25, raw lines 77-80). Optional inputs include `amount`, `mandate`, `metadata`, `owner` and `source_order`. Empty values can clear one metadata key or all keys. `source_order` carries items and shipping and is required before charging a transactional credit Source, with Klarna named as an example (raw lines 82-95). A successful update returns the Source and invalid parameters raise an error. The `2026-10-28.endive` example creates an ACH credit transfer Source for snippet setup and updates metadata. The non-live response shows a pending reusable Source. The capture does not detail invalid-input codes, broader availability or actual charging (raw lines 11-25, raw lines 47-75, raw line 99).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/sources/update in the Legacy APIs Sources section. The existing wiki covers phased migration and historical method scope. This endpoint adds factual partial-update handling, the conditional order prerequisite and invalid-parameter failure for legacy maintenance. Keep the narrow transactional-credit example, and preserve the dated Endive test fixture without inferring support for new integrations or current access (raw lines 5-25, raw lines 47-75, raw lines 77-99). Method-guide and nested field links route to separately scoped detail (raw line 9, raw lines 85-95)."
+  }
+}

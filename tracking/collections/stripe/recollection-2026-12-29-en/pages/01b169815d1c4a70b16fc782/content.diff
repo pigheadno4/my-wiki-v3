@@ -1,0 +1,87 @@
+--- raw/stripe-payments-checkout-trial-offers-2026-11-07.md
++++ raw/stripe-payments-checkout-trial-offers-2026-12-29.md
+@@ -1,8 +1,8 @@
+ # Use Trial Offers with Checkout
+ 
+-Offer paid introductory prices for individual subscription items.
++Offer free or paid introductory prices for individual subscription items.
+ 
+-Use [Trial Offers](https://docs.stripe.com/billing/subscriptions/trials.md) to charge a discounted recurring price for a number of billing intervals, then transition the subscription item to its regular recurring Price.
++Use [Trial Offers](https://docs.stripe.com/billing/subscriptions/trials.md) to apply a free or paid introductory price for a number of billing intervals, then transition the subscription item to its regular recurring Price.
+ 
+ > This feature is in private preview.
+ 
+@@ -18,9 +18,9 @@
+   -d '{"email": "EMAIL", "preview": "checkout_beta_preview"}'
+ ```
+ 
+-## How paid trials work
++## How trial offers work 
+ 
+-Checkout creates the subscription after successful checkout. Stripe Billing bills the introductory price for the offer’s configured number of intervals, then transitions the item to its regular recurring price. A paid introductory period doesn’t imply that the subscription has `trialing` status. Use the subscription item’s `current_trial` to track the offer.
++Checkout creates the subscription after successful checkout. Stripe Billing bills the free or paid introductory price for the offer’s configured number of intervals, then transitions the item to its regular recurring price. Use the subscription item’s `current_trial` to track the offer. To learn how trial offers affect subscription status, events, and billing cycle anchors, see [additional considerations](https://docs.stripe.com/billing/subscriptions/trials.md#additional-considerations).
+ 
+ ## Before you begin
+ 
+@@ -39,7 +39,7 @@
+ curl https://api.stripe.com/v1/product_catalog/trial_offers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-09-30.preview" \
+-  -d price={{TRIAL_PRICE_ID}} \
++  -d "price={{TRIAL_PRICE_ID}}" \
+   -d "duration[type]=relative" \
+   -d "duration[relative][iterations]=1" \
+   -d "end_behavior[transition][price]={{REGULAR_PRICE_ID}}"
+@@ -49,9 +49,9 @@
+ 
+ ## Create a Checkout Session [Server]
+ 
+-Create a Checkout Session with `billing_mode.type` = `flexible` and `items[].subscription`. If you use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), grant it **Trial Offers: Write** (`trial_offer_write`) to create the offer and **Checkout Sessions: Write** (`checkout_session_write`) to create the Session. Store API keys in a secrets manager or environment variable, and follow the [API key security recommendations](https://docs.stripe.com/keys-best-practices.md).
++Create a Checkout Session with `billing_mode.type` = `flexible` and `items[].subscription`. If you use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), grant it **Subscriptions: Write** (`subscription_write`) to create the offer and **Checkout Sessions: Write** (`checkout_session_write`) to create the Session. Store API keys in a secrets manager or environment variable, and follow the [API key security recommendations](https://docs.stripe.com/keys-best-practices.md).
+ 
+-In this Checkout Session integration, `items` replace `mode` and `line_items`. The subscription item can contain multiple sub-items, and each sub-item can use a Trial Offer or an ordinary Price. All initial recurring prices, including trial prices, must have matching billing intervals and interval counts. A trial offer’s post-trial price can use a different interval. The top-level item creates one subscription, and its nested items describe the recurring subscription items. See the [subscription item API reference](https://docs.stripe.com/api/checkout/sessions/create.md?api-version=2026-09-30.preview#create_checkout_session-items-subscription).
++In this Checkout Session integration, `items` replace `mode` and `line_items`. The subscription item can contain multiple sub-items, and each sub-item can use a Trial Offer or an ordinary Price. All initial recurring prices, including trial prices, must have matching billing intervals and interval counts. A trial offer’s post-trial price can use a different interval. The top-level item creates one subscription, and its nested items describe the recurring subscription items. You can add `one_time_price` items to the same Checkout Session, and set `adjustable_quantity` on nested items to let customers change their quantities. See the [subscription item API reference](https://docs.stripe.com/api/checkout/sessions/create.md?api-version=2026-09-30.preview#create_checkout_session-items-subscription).
+ 
+ Attach your trial offer with `current_trial.trial_offer` in the nested `items` array. Don’t set `price` or `price_data` on that nested item.
+ 
+@@ -74,7 +74,7 @@
+ 
+ ### Update an existing Checkout integration
+ 
+-Existing subscription-mode integrations remain supported. For this paid-trial flow, change the request and the location of the created subscription reference:
++Existing subscription-mode integrations remain supported. For this trial offer flow, change the request and the location of the created subscription reference:
+ 
+ | Existing subscription integration | Trial Offer integration |
+ | --- | --- |
+@@ -140,29 +140,18 @@
+ 
+ - Hosted `ui_mode` is supported, Elements and embedded page Checkout Sessions aren’t.
+ - Payment Links and Pricing Table isn’t supported.
+-- The Checkout Session item is immutable after creation.
+-- Initial payable amount must meet the [minimum charge](https://docs.stripe.com/currencies.md#minimum-and-maximum-charge-amounts). A nonzero trial price isn’t enough if it’s below the minimum or customer credit makes the initial bill non-chargeable.
+-- Stripe Tax is supported.
+-- Discounts, promotion codes, and coupons on the Checkout Session aren’t supported.
++- Stripe Tax and manual Tax Rates are supported.
++- You can’t combine discounts or promotion codes with trial offers. A Checkout Session with a trial offer doesn’t accept the `discounts` or `allow_promotion_codes` parameters.
+ - Recurring commit schedules aren’t supported.
+ - The Checkout Session won’t support the following payment methods. If they’re passed to the Checkout Session, they’re filtered out.
+   - ACSS Debit
+-  - Konbini
+-  - Swish
+-  - Vipps
+ - The Checkout Session won’t support payment method options for the following. If they’re passed into the Checkout Session, the payment method and its corresponding payment method option is filtered out:
+   - ACSS Debit
+-  - BACS Debit
+-  - Blik
+-  - Customer Balance
+-  - Konbini
+-  - Klarna
+   - Pay By Bank
+   - PayPal
+   - Payto
+   - Pix
+   - Sepa Debit
+-  - UPI
+   - US Bank Account
+ - Card installments aren’t supported.
+ - Card brand filtering isn’t supported.

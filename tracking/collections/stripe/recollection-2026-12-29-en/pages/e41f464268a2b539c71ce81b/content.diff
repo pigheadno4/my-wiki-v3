@@ -1,0 +1,123 @@
+--- raw/stripe-global-payouts-recipient-creation-2026-11-07.md
++++ raw/stripe-global-payouts-recipient-creation-2026-12-29.md
+@@ -8,7 +8,7 @@
+ 
+ You can have the recipient enter their own information, or you can provide it to Stripe yourself. Both options work in the Dashboard and with the API.
+ 
+-- **Let Stripe handle recipient onboarding**: The recipient enters their details in a secure, co-branded form that Stripe hosts, and Stripe handles sensitive bank data and identity verification. In the Dashboard, send the recipient a link or use **Pay via email**. With the API, redirect them with an Account Link.
++- **Let Stripe handle recipient onboarding**: The recipient enters their details in a secure, co-branded form that Stripe hosts, and Stripe handles sensitive bank data and identity verification. In the Dashboard, use **Pay via email**. With the API, redirect them with an Account Link.
+ - **Control recipient onboarding**: You collect the recipient’s details and provide them to Stripe. In the Dashboard, enter the details yourself. With the API, collect them in your own UI and submit them with the Accounts API.
+ 
+ Requirements vary. See [recipient requirements](https://docs.stripe.com/global-payouts/recipient-requirements.md) for the full list of supported countries and requirements, by business type and payout method.
+@@ -62,7 +62,9 @@
+ 
+ ### Use API keys
+ 
+-Sandbox secret keys work with the Global Payouts APIs, but full-access secret keys (`sk_live_...`) don’t work in live mode. For live requests, use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md). For a standard integration, [create one in the Dashboard](https://dashboard.stripe.com/apikeys/create) with these permissions:
++Sandbox secret keys work with the Global Payouts APIs, but full-access keys don’t work in live mode. For live requests, use a secret key with limited permissions. To get started, [create a secret key](https://dashboard.stripe.com/apikeys/create) and in **Start with a template**, under **Money movement**, select **Send payouts to recipients**.
++
++The key needs these permissions. If you build a custom key, or the template doesn’t include one of them, add it before you create the key:
+ 
+ - `Recipient Configuration: Write`
+ - `Money Management Financial Accounts: Read`
+@@ -134,16 +136,20 @@
+ | --- | --- | --- |
+ | ACH (US) | `configuration.recipient.capabilities.bank_accounts.ach` | Allows the `Account` to receive payouts over the ACH network. |
+ | Fedwire (US) | `configuration.recipient.capabilities.bank_accounts.fedwire` | Allows the `Account` to receive payouts over the Fedwire network. |
++| RTP (US) | `configuration.recipient.capabilities.bank_accounts.rtp` | Allows the `Account` to receive payouts over the RTP network. |
+ | FPS (UK) | `configuration.recipient.capabilities.bank_accounts.fps` | Allows the `Account` to receive payouts over the Faster Payments Service. |
+ | SEPA (Eurozone) | `configuration.recipient.capabilities.bank_accounts.sepa` | Allows the `Account` to receive payouts over the SEPA Credit Transfer network. |
++| SEPA Instant (Eurozone) | `configuration.recipient.capabilities.bank_accounts.sepa_instant` | Allows the `Account` to receive payouts over the SEPA Instant Credit Transfer network. |
+ | Local (cross-border) | `configuration.recipient.capabilities.bank_accounts.local` | Allows the `Account` to receive cross-border payouts over local bank networks. |
+ | SWIFT (cross-border) | `configuration.recipient.capabilities.bank_accounts.swift` | Allows the `Account` to receive cross-border payouts over the SWIFT network. |
+ 
+-Debit cards and crypto wallets each have a single capability:
++Debit cards, crypto wallets, and Pix each have a single capability:
+ 
+ | Payout method | Capability | Description |
+ | --- | --- | --- |
+ | Debit card | `configuration.recipient.capabilities.cards` | Allows the `Account` to receive payouts over debit card networks, such as Visa Direct or Mastercard Send. |
++| Crypto wallet | `configuration.recipient.capabilities.crypto_wallets` | Allows the `Account` to receive payouts in *stablecoins* (A cryptocurrency pegged to a fiat currency or other asset to limit volatility. Stripe supports OUSD and USDC for stablecoin balances, although transfers on the Tempo network use USDC.e) over cryptocurrency networks. Available to US senders only, excluding New York. |
++| Pix | `configuration.recipient.capabilities.pix` | Allows the `Account` to receive payouts in BRL in Brazil. |
+ 
+ A recipient can have multiple payout methods of different types. Which payout method types are available depends on the recipient’s country. See the full list of [available payout methods by country](https://docs.stripe.com/global-payouts/recipient-requirements.md#requirements).
+ 
+@@ -201,7 +207,7 @@
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+-    "account": "{{CONNECTEDACCOUNT_ID}}",
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
+     "use_case": {
+         "type": "account_onboarding",
+         "account_onboarding": {
+@@ -242,7 +248,7 @@
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+-    "account": "{{CONNECTEDACCOUNT_ID}}",
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
+     "use_case": {
+         "type": "account_update",
+         "account_update": {
+@@ -264,7 +270,7 @@
+ [Retrieve the recipient’s Account](https://docs.stripe.com/api/v2/core/accounts/retrieve.md) with `requirements` in the `include` array to determine which information you need to collect. If you omit `requirements` from `include`, the response returns `null` for that property.
+ 
+ ```curl
+-curl -G https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -G https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+   -d "include[0]=requirements"
+@@ -277,7 +283,7 @@
+ After you collect the required information, use the [Accounts API](https://docs.stripe.com/api/v2/core/accounts/update.md) to submit it.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+@@ -321,7 +327,7 @@
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "payout_method_data": {
+         "type": "bank_account",
+@@ -346,7 +352,7 @@
+ [Retrieve the Account](https://docs.stripe.com/api/v2/core/accounts/retrieve.md) and inspect the `status` of the [capabilities](https://docs.stripe.com/global-payouts/recipient-creation.md#capabilities) you’ve requested. A capability’s `status` must be `active` for the recipient to be eligible to receive payouts by that payout method type. You must also confirm that a specific payout method of that type (for example, a bank account) is attached to the `Account` before you send funds to it. See [View all payout methods for a recipient](https://docs.stripe.com/global-payouts/recipient-creation.md#view-all-payout-methods-for-a-recipient).
+ 
+ ```curl
+-curl -G https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -G https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+   -d "include[0]=identity" \
+@@ -364,7 +370,7 @@
+ curl https://api.stripe.com/v2/money_management/payout_methods \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ The response contains a list of `PayoutMethod` objects associated with the recipient. Use a `PayoutMethod` ID to send a payout using the [Payout Intents API](https://docs.stripe.com/api/v2/money-management/payout-intents/create.md) or the [Outbound Payments API](https://docs.stripe.com/api/v2/money-management/outbound-payments/create.md). See [Send payouts](https://docs.stripe.com/global-payouts/send-money.md) for more details.
+@@ -376,13 +382,13 @@
+ Update the recipient `Account` by adding one or more payout methods to its [defaults.payout_methods](https://docs.stripe.com/api/v2/core/accounts/update.md#v2_update_accounts-defaults-payout_methods). This property is a map keyed by lowercase ISO currency code, where each value is a `PayoutMethod` ID owned by the recipient.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+     "defaults": {
+         "payout_methods": {
+-            "usd": "usba_test_..."
++            "usd": "{{RECIPIENT_PAYOUT_METHOD_ID}}"
+         }
+     },
+     "include": [

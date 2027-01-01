@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4861",
+    "stage": "source",
+    "raw_sha256": "39ff3f9c9aee99db7bc94bdcb9cef1de091798b1e9f686c4db3f7b9aa9d3cb39",
+    "result_sha256": "7f21e757755445e806245f283ff5380deab7a6ebc2cf2e16a57c3e6255801441",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4861",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-transfer.md",
+    "canonical_url": "https://docs.stripe.com/treasury/transfer",
+    "raw_path": "raw/stripe-treasury-transfer-2026-12-29.md",
+    "raw_sha256": "39ff3f9c9aee99db7bc94bdcb9cef1de091798b1e9f686c4db3f7b9aa9d3cb39",
+    "concept": "stripe-treasury",
+    "source_baseline": "18e304edc7dff1ce8e0705a1e7b6a2185a741f447eea9ed23dfb84b0417d8e05",
+    "concept_baseline": "36769506fee92d62910748367d37ea0c05e914e4e86d943df3778a40be24baba"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4861",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Transfer funds between accounts you own\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/transfer\"\nraw_files:\n  - \"stripe-treasury-transfer-2026-12-29.md\"\n  - \"stripe-treasury-transfer-2026-11-07.md\"\ntags: [stripe, treasury]\n---\n\n## December 29, 2026 · Transfer funds\n\nStripe’s December 29, 2026 Treasury guide explains how to move funds between accounts you own, including financial accounts in different currencies, and schedule transfers from your payments balance. It directs third-party payments to Global Payouts.\n\n- Use **Transfer** between financial accounts, even across currencies. For an exchange within one financial account, use the conversion flow. To fund a payments balance, use the Dashboard or `/v1/topups` with `financial_account_source`. US accounts must split USD transfers above 99,999,999 USD across requests (L19–53).\n- Same-currency transfers to your own linked bank account are free and typically take 1–2 business days. Stripe applies the current exchange rate for conversions. The minimum is 0.01 USD, GBP or EUR, one API minor unit. Local transfers are capped at 1,000,000 in each sending currency and USD wires at 10,000,000 USD (L55–111).\n- Moving a stablecoin balance was in US public preview and private preview in other eligible countries. Bank conversion estimates can change. Before sending to your own wallet, verify that the wallet or exchange accepts the asset on the chosen network. Unsupported deposits might never be credited or recovered. The Treasury table lists USDC.e on Tempo and USDC on eight other networks. Check Global Payouts separately for recipient wallets (L113–152, L170–216).\n\nNovember 7, 2026 described a recurring target amount with remaining funds sent to an external account if linked. December 29, 2026 describes a percentage of each payout with the rest sent to your external bank account. Both retain the all-revenue option, daily, weekly or monthly schedules and a 1–2 business day delay for changes (Nov L209–227, Dec L218–236). December adds instructions for transfers between financial accounts and a wallet compatibility warning, and directs readers to separate Global Payouts asset guidance where November applied the same table (Nov L7–16, L132–146, L199–207, Dec L7–17, L49–53, L138–152, L204–216). The `/v1/topups` example drops the `2026-10-28.endive` header and the `/v2/money_management/outbound_transfers` example moves from `2026-10-28.preview` to `2026-12-16.preview` (Nov L36–45, L65–84, Dec L37–45, L71–90). These example edits establish no migration requirement.\n\nEvidence — [[raw/stripe-treasury-transfer-2026-12-29|Transfer funds, December 29]] · December 29, 2026 L33–53 covers top-ups and transfers between financial accounts, L55–111 covers linked-bank transfers and limits, L113–216 covers stablecoin destinations, rails and wallet checks, and L218–236 covers recurring payout allocation.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury guide described how businesses could move funds from their financial account to their own Stripe payments balance, linked bank account or crypto wallet, and schedule recurring transfers from their payments balance into their financial account. It directed businesses paying third parties to Global Payouts (L7–L16).\n\n## Key takeaways and detail locators\n\n- Businesses could fund refunds, disputes and connected-account transfers by moving funds from their financial account to their payments balance through the Dashboard or the Top-ups API. The example used `/v1/topups` with `2026-10-28.endive` and `financial_account_source`. The top-up object tracked transfer status. For US accounts, the single-transfer limit was 99,999,999 USD, with larger amounts split across requests (L20–L47).\n- Same-currency transfers to the business’s own linked bank account were free and typically took 1–2 business days. Stripe applied the current exchange rate when converting currencies. The guide showed Dashboard steps and a `/v2/money_management/outbound_transfers` example using `2026-10-28.preview`, with the financial account as the source and a payout method as the destination (L49–L84).\n- External bank transfers had a minimum of 0.01 in USD, GBP or EUR, equivalent to one API minor unit. Local transfers had a maximum of 1,000,000 in each sending currency. The USD wire maximum was 10,000,000 USD (L86–L105).\n- Moving funds from a stablecoin balance was in public preview in the US and private preview in other eligible countries. Stripe converted bank payouts to local currency at the current exchange rate. Conversion estimates could differ from the completed amount. Wallet transfers delivered a stablecoin over a blockchain network. The asset table listed USDC.e on Tempo and USDC on the other eight listed networks (L109–L118, L132–L146, L165–L167).\n- The bank payout table listed USD via ACH or wire, EUR via SEPA and MXN via SPEI. It marked BRL via PIX, GBP via FPS, ARS and COP via local bank transfer, PHP via SWIFT and NGN via NIP as private previews. The bank destination country list appeared separately (L148–L197).\n- For an owned wallet, the Dashboard instructions used **Transfer**, selection or creation of an external account, review of details and costs, then confirmation. The wallet coverage section referred to third-party Global Payouts recipients and supplied no country list for owned wallets. Bank destinations, recipient coverage and eligibility to hold a stablecoin balance were separate questions (L120–L130, L199–L207).\n- To schedule transfers into a financial account, the business selected that account, saved daily, weekly or monthly automatic payouts, then selected and saved the destination. It could transfer all revenue or specify a recurring target amount. With a target, remaining funds went to an external account if linked. **On** indicated an enabled schedule. Changes took 1–2 business days to take effect, and the status did not establish that funds had moved (L209–L227).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-transfer-2026-12-29|December 29, 2026 · Transfer funds]]\n\n- [[raw/stripe-treasury-transfer-2026-11-07|treasury/transfer · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Use **Transfer** to move funds between financial accounts, including when the transfer converts currencies.",
+        "location": "L53"
+      },
+      {
+        "text": "Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable.",
+        "location": "L212"
+      },
+      {
+        "text": "If you select this option, enter the percentage of each payout to transfer. Stripe sends the rest to your external bank account.",
+        "location": "L232"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4861-route",
+          "target_path": "wiki/concepts/stripe-treasury.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-transfer#December 29, 2026 · Transfer funds|Transfer funds]] — December 2026 Stripe Treasury guide to transfers between owned accounts, bank limits, stablecoin wallet checks and recurring payout percentages.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-transfer-2026-12-29.md",
+    "raw_sha256": "39ff3f9c9aee99db7bc94bdcb9cef1de091798b1e9f686c4db3f7b9aa9d3cb39",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4861",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The chapter and both standalone answers accurately distinguish owned-account transfers, third-party payments, bank limits and stablecoin preview conditions. The dated comparison correctly identifies the recurring allocation change, financial-account transfer guidance, wallet warning and separate Global Payouts guidance. API example changes imply no migration requirement. All three quotes match their current locators. The reciprocal route identifies the correct dated chapter. Local checks found no issues, and independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4861-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:07:48+00:00",
+    "job": "S4861",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d44345d8dd62fbd221f349d8164c922c205549b11f79003d6179a28f2ab17a3c",
+    "deadline": 165,
+    "bytes": 57971,
+    "thread_sha256": "e667571360ea22a7e4dc9f99596b3757acd4d61ec8d9872a79fe01bc2b1d706d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22372,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:08:02+00:00",
+    "elapsed": 14.099283375078812,
+    "answer": "40cbeef9a9554b7b4608047fa5bcdce7b3ed1d7c575cacc301e6986ea3b83c22"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:07:48+00:00",
+    "job": "S4861",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d44345d8dd62fbd221f349d8164c922c205549b11f79003d6179a28f2ab17a3c",
+    "deadline": 165,
+    "bytes": 57971,
+    "thread_sha256": "e667571360ea22a7e4dc9f99596b3757acd4d61ec8d9872a79fe01bc2b1d706d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22372,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:08:02+00:00",
+    "elapsed": 14.099283375078812,
+    "answer": "40cbeef9a9554b7b4608047fa5bcdce7b3ed1d7c575cacc301e6986ea3b83c22"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 53,
+        "text": "Use **Transfer** to move funds between financial accounts, including when the transfer converts currencies."
+      },
+      {
+        "line": 212,
+        "text": "Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable."
+      },
+      {
+        "line": 232,
+        "text": "If you select this option, enter the percentage of each payout to transfer. Stripe sends the rest to your external bank account."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 Treasury guide explains how to move funds between accounts you own, including financial accounts in different currencies, and schedule transfers from your payments balance. It directs third-party payments to Global Payouts.",
+    "details": "- Use **Transfer** between financial accounts, even across currencies. For an exchange within one financial account, use the conversion flow. To fund a payments balance, use the Dashboard or `/v1/topups` with `financial_account_source`. US accounts must split USD transfers above 99,999,999 USD across requests (L19–53).\n- Same-currency transfers to your own linked bank account are free and typically take 1–2 business days. Stripe applies the current exchange rate for conversions. The minimum is 0.01 USD, GBP or EUR, one API minor unit. Local transfers are capped at 1,000,000 in each sending currency and USD wires at 10,000,000 USD (L55–111).\n- Moving a stablecoin balance was in US public preview and private preview in other eligible countries. Bank conversion estimates can change. Before sending to your own wallet, verify that the wallet or exchange accepts the asset on the chosen network. Unsupported deposits might never be credited or recovered. The Treasury table lists USDC.e on Tempo and USDC on eight other networks. Check Global Payouts separately for recipient wallets (L113–152, L170–216).",
+    "change": "November 7, 2026 described a recurring target amount with remaining funds sent to an external account if linked. December 29, 2026 describes a percentage of each payout with the rest sent to your external bank account. Both retain the all-revenue option, daily, weekly or monthly schedules and a 1–2 business day delay for changes (Nov L209–227, Dec L218–236). December adds instructions for transfers between financial accounts and a wallet compatibility warning, and directs readers to separate Global Payouts asset guidance where November applied the same table (Nov L7–16, L132–146, L199–207, Dec L7–17, L49–53, L138–152, L204–216). The `/v1/topups` example drops the `2026-10-28.endive` header and the `/v2/money_management/outbound_transfers` example moves from `2026-10-28.preview` to `2026-12-16.preview` (Nov L36–45, L65–84, Dec L37–45, L71–90). These example edits establish no migration requirement.",
+    "locator": "December 29, 2026 L33–53 covers top-ups and transfers between financial accounts, L55–111 covers linked-bank transfers and limits, L113–216 covers stablecoin destinations, rails and wallet checks, and L218–236 covers recurring payout allocation.",
+    "caption": "December 2026 Stripe Treasury guide to transfers between owned accounts, bank limits, stablecoin wallet checks and recurring payout percentages.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe Treasury guide covers moving your own funds. Use **Transfer** between financial accounts in the same or different currencies, use conversion within one account and use Global Payouts for third parties (L7–17, L49–53). To fund a payments balance, use the Dashboard or `/v1/topups` with `financial_account_source`. For US accounts, split transfers above 99,999,999 USD across requests and check the top-up object for status (L19–47). For your linked bank account, the minimum is 0.01 USD, GBP or EUR, one API minor unit. Local maxima are 1,000,000 in each sending currency and the USD wire maximum is 10,000,000 USD. Same-currency transfers are free and typically take 1–2 business days. The outbound example uses `2026-12-16.preview` (L55–111). Stablecoin transfers were in US public preview and private preview elsewhere in eligible countries. Conversion estimates can change. Verify wallet or exchange support for the selected asset and network before sending because unsupported deposits might be uncredited or unrecoverable (L113–124, L208–216). For recurring transfers from your payments balance, select the receiving financial account, save a daily, weekly or monthly schedule, then save all revenue or a percentage of each payout. Stripe sends the remainder to your external bank account. **On** indicates an enabled schedule. Changes take 1–2 business days to take effect (L218–236).",
+      "On November 7, 2026, Stripe described a recurring target amount with the remainder going to an external account if linked. On December 29, 2026, it described a percentage of each payout with the remainder going to your external bank account. Both captures retained all-revenue transfers, daily, weekly or monthly schedules and 1–2 business days for changes to take effect (Nov L209–227, Dec L218–236). December explicitly distinguishes **Transfer** between owned financial accounts, including across currencies, from conversion within one account (Nov L7–16, L47–51, Dec L7–17, L49–53). November applied the same stablecoin asset table to Global Payouts. December retains the Treasury asset list, points to separate recipient-wallet guidance and warns that unsupported asset and network combinations for your own wallet may leave deposits uncredited or unrecoverable (Nov L132–146, L199–207, Dec L138–152, L204–216). The top-up example omits November’s `2026-10-28.endive` header and the outbound transfer example advances from `2026-10-28.preview` to `2026-12-16.preview`. The US top-up cap and external bank limits are unchanged. The examples establish no required API migration (Nov L30–47, L61–105, Dec L31–47, L67–111)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:06:34+00:00",
+    "job": "S4861",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "106f7576d9e78c4e7f82e034be7a27b2073864bfe14883f2458fff0b5452482d",
+    "deadline": 165,
+    "bytes": 49978,
+    "thread_sha256": "0d966c6789b171047ba59586e124a1c63991e49fe0c24354e9019b7ea94eeabb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20356,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1346,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:07:16+00:00",
+    "elapsed": 41.76612870790996,
+    "answer": "0a0e4fa317f27dbd06363b7deb020e1416bbb745be962e82cf708bf4c75eabb4"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:06:34+00:00",
+    "job": "S4861",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "106f7576d9e78c4e7f82e034be7a27b2073864bfe14883f2458fff0b5452482d",
+    "deadline": 165,
+    "bytes": 49978,
+    "thread_sha256": "0d966c6789b171047ba59586e124a1c63991e49fe0c24354e9019b7ea94eeabb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20356,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1346,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:07:16+00:00",
+    "elapsed": 41.76612870790996,
+    "answer": "0a0e4fa317f27dbd06363b7deb020e1416bbb745be962e82cf708bf4c75eabb4"
+  },
+  "source/approved.json": {
+    "job": "S4861",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4861",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Transfer funds between accounts you own\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/transfer\"\nraw_files:\n  - \"stripe-treasury-transfer-2026-12-29.md\"\n  - \"stripe-treasury-transfer-2026-11-07.md\"\ntags: [stripe, treasury]\n---\n\n## December 29, 2026 · Transfer funds\n\nStripe’s December 29, 2026 Treasury guide explains how to move funds between accounts you own, including financial accounts in different currencies, and schedule transfers from your payments balance. It directs third-party payments to Global Payouts.\n\n- Use **Transfer** between financial accounts, even across currencies. For an exchange within one financial account, use the conversion flow. To fund a payments balance, use the Dashboard or `/v1/topups` with `financial_account_source`. US accounts must split USD transfers above 99,999,999 USD across requests (L19–53).\n- Same-currency transfers to your own linked bank account are free and typically take 1–2 business days. Stripe applies the current exchange rate for conversions. The minimum is 0.01 USD, GBP or EUR, one API minor unit. Local transfers are capped at 1,000,000 in each sending currency and USD wires at 10,000,000 USD (L55–111).\n- Moving a stablecoin balance was in US public preview and private preview in other eligible countries. Bank conversion estimates can change. Before sending to your own wallet, verify that the wallet or exchange accepts the asset on the chosen network. Unsupported deposits might never be credited or recovered. The Treasury table lists USDC.e on Tempo and USDC on eight other networks. Check Global Payouts separately for recipient wallets (L113–152, L170–216).\n\nNovember 7, 2026 described a recurring target amount with remaining funds sent to an external account if linked. December 29, 2026 describes a percentage of each payout with the rest sent to your external bank account. Both retain the all-revenue option, daily, weekly or monthly schedules and a 1–2 business day delay for changes (Nov L209–227, Dec L218–236). December adds instructions for transfers between financial accounts and a wallet compatibility warning, and directs readers to separate Global Payouts asset guidance where November applied the same table (Nov L7–16, L132–146, L199–207, Dec L7–17, L49–53, L138–152, L204–216). The `/v1/topups` example drops the `2026-10-28.endive` header and the `/v2/money_management/outbound_transfers` example moves from `2026-10-28.preview` to `2026-12-16.preview` (Nov L36–45, L65–84, Dec L37–45, L71–90). These example edits establish no migration requirement.\n\nEvidence — [[raw/stripe-treasury-transfer-2026-12-29|Transfer funds, December 29]] · December 29, 2026 L33–53 covers top-ups and transfers between financial accounts, L55–111 covers linked-bank transfers and limits, L113–216 covers stablecoin destinations, rails and wallet checks, and L218–236 covers recurring payout allocation.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury guide described how businesses could move funds from their financial account to their own Stripe payments balance, linked bank account or crypto wallet, and schedule recurring transfers from their payments balance into their financial account. It directed businesses paying third parties to Global Payouts (L7–L16).\n\n## Key takeaways and detail locators\n\n- Businesses could fund refunds, disputes and connected-account transfers by moving funds from their financial account to their payments balance through the Dashboard or the Top-ups API. The example used `/v1/topups` with `2026-10-28.endive` and `financial_account_source`. The top-up object tracked transfer status. For US accounts, the single-transfer limit was 99,999,999 USD, with larger amounts split across requests (L20–L47).\n- Same-currency transfers to the business’s own linked bank account were free and typically took 1–2 business days. Stripe applied the current exchange rate when converting currencies. The guide showed Dashboard steps and a `/v2/money_management/outbound_transfers` example using `2026-10-28.preview`, with the financial account as the source and a payout method as the destination (L49–L84).\n- External bank transfers had a minimum of 0.01 in USD, GBP or EUR, equivalent to one API minor unit. Local transfers had a maximum of 1,000,000 in each sending currency. The USD wire maximum was 10,000,000 USD (L86–L105).\n- Moving funds from a stablecoin balance was in public preview in the US and private preview in other eligible countries. Stripe converted bank payouts to local currency at the current exchange rate. Conversion estimates could differ from the completed amount. Wallet transfers delivered a stablecoin over a blockchain network. The asset table listed USDC.e on Tempo and USDC on the other eight listed networks (L109–L118, L132–L146, L165–L167).\n- The bank payout table listed USD via ACH or wire, EUR via SEPA and MXN via SPEI. It marked BRL via PIX, GBP via FPS, ARS and COP via local bank transfer, PHP via SWIFT and NGN via NIP as private previews. The bank destination country list appeared separately (L148–L197).\n- For an owned wallet, the Dashboard instructions used **Transfer**, selection or creation of an external account, review of details and costs, then confirmation. The wallet coverage section referred to third-party Global Payouts recipients and supplied no country list for owned wallets. Bank destinations, recipient coverage and eligibility to hold a stablecoin balance were separate questions (L120–L130, L199–L207).\n- To schedule transfers into a financial account, the business selected that account, saved daily, weekly or monthly automatic payouts, then selected and saved the destination. It could transfer all revenue or specify a recurring target amount. With a target, remaining funds went to an external account if linked. **On** indicated an enabled schedule. Changes took 1–2 business days to take effect, and the status did not establish that funds had moved (L209–L227).\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-transfer-2026-12-29|December 29, 2026 · Transfer funds]]\n\n- [[raw/stripe-treasury-transfer-2026-11-07|treasury/transfer · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Use **Transfer** to move funds between financial accounts, including when the transfer converts currencies.",
+          "location": "L53"
+        },
+        {
+          "text": "Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable.",
+          "location": "L212"
+        },
+        {
+          "text": "If you select this option, enter the percentage of each payout to transfer. Stripe sends the rest to your external bank account.",
+          "location": "L232"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4861-route",
+            "target_path": "wiki/concepts/stripe-treasury.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-transfer#December 29, 2026 · Transfer funds|Transfer funds]] — December 2026 Stripe Treasury guide to transfers between owned accounts, bank limits, stablecoin wallet checks and recurring payout percentages.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-transfer-2026-12-29.md",
+      "raw_sha256": "39ff3f9c9aee99db7bc94bdcb9cef1de091798b1e9f686c4db3f7b9aa9d3cb39",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 53,
+          "text": "Use **Transfer** to move funds between financial accounts, including when the transfer converts currencies."
+        },
+        {
+          "line": 212,
+          "text": "Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable."
+        },
+        {
+          "line": 232,
+          "text": "If you select this option, enter the percentage of each payout to transfer. Stripe sends the rest to your external bank account."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 Treasury guide explains how to move funds between accounts you own, including financial accounts in different currencies, and schedule transfers from your payments balance. It directs third-party payments to Global Payouts.",
+      "details": "- Use **Transfer** between financial accounts, even across currencies. For an exchange within one financial account, use the conversion flow. To fund a payments balance, use the Dashboard or `/v1/topups` with `financial_account_source`. US accounts must split USD transfers above 99,999,999 USD across requests (L19–53).\n- Same-currency transfers to your own linked bank account are free and typically take 1–2 business days. Stripe applies the current exchange rate for conversions. The minimum is 0.01 USD, GBP or EUR, one API minor unit. Local transfers are capped at 1,000,000 in each sending currency and USD wires at 10,000,000 USD (L55–111).\n- Moving a stablecoin balance was in US public preview and private preview in other eligible countries. Bank conversion estimates can change. Before sending to your own wallet, verify that the wallet or exchange accepts the asset on the chosen network. Unsupported deposits might never be credited or recovered. The Treasury table lists USDC.e on Tempo and USDC on eight other networks. Check Global Payouts separately for recipient wallets (L113–152, L170–216).",
+      "change": "November 7, 2026 described a recurring target amount with remaining funds sent to an external account if linked. December 29, 2026 describes a percentage of each payout with the rest sent to your external bank account. Both retain the all-revenue option, daily, weekly or monthly schedules and a 1–2 business day delay for changes (Nov L209–227, Dec L218–236). December adds instructions for transfers between financial accounts and a wallet compatibility warning, and directs readers to separate Global Payouts asset guidance where November applied the same table (Nov L7–16, L132–146, L199–207, Dec L7–17, L49–53, L138–152, L204–216). The `/v1/topups` example drops the `2026-10-28.endive` header and the `/v2/money_management/outbound_transfers` example moves from `2026-10-28.preview` to `2026-12-16.preview` (Nov L36–45, L65–84, Dec L37–45, L71–90). These example edits establish no migration requirement.",
+      "locator": "December 29, 2026 L33–53 covers top-ups and transfers between financial accounts, L55–111 covers linked-bank transfers and limits, L113–216 covers stablecoin destinations, rails and wallet checks, and L218–236 covers recurring payout allocation.",
+      "caption": "December 2026 Stripe Treasury guide to transfers between owned accounts, bank limits, stablecoin wallet checks and recurring payout percentages.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe Treasury guide covers moving your own funds. Use **Transfer** between financial accounts in the same or different currencies, use conversion within one account and use Global Payouts for third parties (L7–17, L49–53). To fund a payments balance, use the Dashboard or `/v1/topups` with `financial_account_source`. For US accounts, split transfers above 99,999,999 USD across requests and check the top-up object for status (L19–47). For your linked bank account, the minimum is 0.01 USD, GBP or EUR, one API minor unit. Local maxima are 1,000,000 in each sending currency and the USD wire maximum is 10,000,000 USD. Same-currency transfers are free and typically take 1–2 business days. The outbound example uses `2026-12-16.preview` (L55–111). Stablecoin transfers were in US public preview and private preview elsewhere in eligible countries. Conversion estimates can change. Verify wallet or exchange support for the selected asset and network before sending because unsupported deposits might be uncredited or unrecoverable (L113–124, L208–216). For recurring transfers from your payments balance, select the receiving financial account, save a daily, weekly or monthly schedule, then save all revenue or a percentage of each payout. Stripe sends the remainder to your external bank account. **On** indicates an enabled schedule. Changes take 1–2 business days to take effect (L218–236).",
+        "On November 7, 2026, Stripe described a recurring target amount with the remainder going to an external account if linked. On December 29, 2026, it described a percentage of each payout with the remainder going to your external bank account. Both captures retained all-revenue transfers, daily, weekly or monthly schedules and 1–2 business days for changes to take effect (Nov L209–227, Dec L218–236). December explicitly distinguishes **Transfer** between owned financial accounts, including across currencies, from conversion within one account (Nov L7–16, L47–51, Dec L7–17, L49–53). November applied the same stablecoin asset table to Global Payouts. December retains the Treasury asset list, points to separate recipient-wallet guidance and warns that unsupported asset and network combinations for your own wallet may leave deposits uncredited or unrecoverable (Nov L132–146, L199–207, Dec L138–152, L204–216). The top-up example omits November’s `2026-10-28.endive` header and the outbound transfer example advances from `2026-10-28.preview` to `2026-12-16.preview`. The US top-up cap and external bank limits are unchanged. The examples establish no required API migration (Nov L30–47, L61–105, Dec L31–47, L67–111)."
+      ]
+    },
+    "review": {
+      "job_id": "S4861",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The chapter and both standalone answers accurately distinguish owned-account transfers, third-party payments, bank limits and stablecoin preview conditions. The dated comparison correctly identifies the recurring allocation change, financial-account transfer guidance, wallet warning and separate Global Payouts guidance. API example changes imply no migration requirement. All three quotes match their current locators. The reciprocal route identifies the correct dated chapter. Local checks found no issues, and independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4861-route"
+      ]
+    },
+    "review_sha256": "40cbeef9a9554b7b4608047fa5bcdce7b3ed1d7c575cacc301e6986ea3b83c22",
+    "worker_sha256": "0a0e4fa317f27dbd06363b7deb020e1416bbb745be962e82cf708bf4c75eabb4",
+    "baseline": "18e304edc7dff1ce8e0705a1e7b6a2185a741f447eea9ed23dfb84b0417d8e05"
+  }
+}

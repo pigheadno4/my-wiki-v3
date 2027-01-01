@@ -1,0 +1,76 @@
+{
+  "job_id": "api-three-d-secure-authentication-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/three-d-secure/authentication/create",
+  "raw_path": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md",
+  "raw_sha256": "09e224eda603c9036669da75d4275ec15fbcb3b7b9a60d41a592590d37ef8a00",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 186
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can’t include this parameter if `message_category` is `non_payment_authentication`",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:101"
+    },
+    {
+      "text": "Required if acquirer_details is provided",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:106"
+    },
+    {
+      "text": "This is mutually exclusive with the `payment_method` parameter.",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:141"
+    },
+    {
+      "text": "This parameter is exclusive with `flow_preference`.",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:146"
+    },
+    {
+      "text": "(Default) This Authentication will have a `requires_submission` status upon creation.",
+      "location": "raw/stripe-api-three-d-secure-authentication-create-2026-11-07.md:182"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe route at line 7",
+      "finding": "The root index points to the Stripe provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Standalone 3DS source and concept at lines 469 and 736",
+      "finding": "The provider catalog routes standalone authentication."
+    },
+    {
+      "path": "wiki/sources/source-stripe-standalone-3ds.md",
+      "scope": "Features and Authentication Sequence, lines 19–38",
+      "finding": "Existing guide covers authentication and authorization separately and now has the exact cancellation contract."
+    },
+    {
+      "path": "wiki/concepts/stripe-3d-secure.md",
+      "scope": "Standalone 3DS section, lines 126–132",
+      "finding": "Covers availability and links the existing standalone flow and Cancel API."
+    }
+  ],
+  "findings": [
+    "Required channel and category; payment category requires amount and currency, and non-payment category excludes amount.",
+    "Choose payment method ID or method data, and reason or flow preference. Directory server is required with acquirer details.",
+    "Submit controls fingerprinting and whether submission is immediate, conditional or deferred. Default never yields requires_submission."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The exact conditional inputs, exclusive alternatives and submission defaults form a durable creation contract absent from the overview.",
+  "proposed_routing": "Add a November 2026 Create Standalone 3DS Authentication API subsection to source-stripe-standalone-3ds under Authentication Sequence and Payment Boundary, with a reciprocal route from stripe-3d-secure#Standalone 3DS.",
+  "uncertainties": [
+    "The non-live example does not establish issuer behavior, successful submission, authorization, liability shift, or rollout. Linked nested schemas do not supply additional captured parameter rules."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/three-d-secure/authentication/create creates a standalone Authentication at `POST /v1/three_d_secure/authentications`. `channel` and `message_category` are required. Payment authentication requires nonnegative `amount` in minor units and lowercase supported `currency`; non-payment authentication forbids `amount`. `directory_server` is required when `acquirer_details` is passed (raw lines 5-9, raw lines 81-107). One of `payment_method` or `payment_method_data` is required, and `reason` and `flow_preference` are mutually exclusive. `liability_shift` is an attempt and the network decides; the reference says regulatory compliance applies even without explicitly selecting it (raw lines 124-165). `submit=always` skips fingerprinting and submits immediately, `if_fingerprinting_not_supported` submits only when unavailable, and default `never` creates in `requires_submission` (raw lines 170-186). The non-live `2026-10-28.endive` example omits submit and shows `requires_submission` with a fingerprinting URL. It establishes no completed authentication, authorization or issuer outcome (raw lines 11-79).",
+    "Q2": "https://docs.stripe.com/api/three-d-secure/authentication/create should receive `source_required` on the existing standalone source and concept. The sequence is already summarized, but the Create leaf supplies exact conditions on payment versus non-payment inputs, mutually exclusive instrument and flow arguments, and the request’s default-versus-immediate submission states (raw lines 81-107, raw lines 135-165, raw lines 170-186). Preserve the version scope and the example’s non-live boundary (raw lines 13-38, raw lines 68-79). Guide and nested field links are navigation (raw lines 7-9, raw lines 124-130)."
+  }
+}

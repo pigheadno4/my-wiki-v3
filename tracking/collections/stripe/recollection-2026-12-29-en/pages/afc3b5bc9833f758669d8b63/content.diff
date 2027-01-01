@@ -1,0 +1,508 @@
+--- raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-11-07.md
++++ raw/stripe-billing-subscriptions-build-subscriptions-variant-bd83b80120-2026-12-29.md
+@@ -8,142 +8,40 @@
+ - **Elements**: Build a custom payment form with UI components. Use the Checkout Sessions API for built-in support for tax, discounts, shipping, and currency conversion, or use the Subscriptions API to create subscriptions and confirm their first payments in your own flow.
+ - **Mobile**: Collect subscription payments in an iOS, Android, or React Native app.
+ 
+-To compare and learn more, see [Online payment options](https://docs.stripe.com/payments/online-payments.md#compare-features-and-availability).
++To compare and learn more, see the options for accepting [online payments](https://docs.stripe.com/payments/online-payments.md).
+ 
+ > #### Sell subscriptions without code
+ > 
+-> You can create and share a [payment link](https://docs.stripe.com/no-code/payment-links.md) to start selling subscriptions without building a full integration. Learn more about [creating subscriptions without code](https://docs.stripe.com/no-code/subscriptions.md).
++> If you don’t want to write code, you can set up basic subscriptions [manually in the Dashboard](https://docs.stripe.com/no-code/subscriptions.md) or use [payment links](https://docs.stripe.com/payment-links.md).
+ 
+ # React Native
+ 
+ 
+-Learn how to sell fixed-price *subscriptions* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis). You’ll use the [Mobile Payment Element](https://docs.stripe.com/payments/accept-a-payment.md) to create a custom payment form that you embed in your app.
+-![Fixed-price subscription page with Mobile Payment Element](https://b.stripecdn.com/docs-statics-srv/assets/fixed-price-collect-payment-details-mobile.b11cdc8fa8952d753238df4df3375fa6.png)
+-
+-> If you’re selling digital products or services that are consumed within your app (for example, subscriptions, in-game currencies, game levels, access to premium content, or unlocking a full version), you must use Apple’s in-app purchase APIs. This rule has some exceptions, including one-to-one personal services and [apps based in specific regions](https://support.stripe.com/questions/changes-to-mobile-app-store-rules). See the [App Store review guidelines](https://developer.apple.com/app-store/review/guidelines/#payments) for more information.
+-
+-## Build your subscription 
+-
+-This guide shows you how to:
+-
+-- Model your business by building a product catalog.
+-- Create a registration process to add customers.
+-- Create subscriptions and collect payment information.
+-- Test and monitor the status of payments and subscriptions.
+-- Let customers change their plan or cancel the subscription.
+-- Learn how to use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode.md) to access enhanced billing behavior and additional features.
+-
+-## How to model it on Stripe
+-
+-[Subscriptions](https://docs.stripe.com/api/subscriptions.md) simplify your billing by automatically creating *Invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice) and [PaymentIntents](https://docs.stripe.com/api/payment_intents.md) for you.
+-
+-Before creating a subscription, you need to first create the following objects:
+-
+-- A *Product* (Products represent what your business sells—whether that's a good or a service) to model what’s being sold
+-- A *Price* (Prices define how much and how often to charge for products. This includes how much the product costs, what currency to use, and the interval if the price is for subscriptions) that determines the interval and amount to charge
+-- A `Customer` to store *PaymentMethods* (PaymentMethods represent your customer's payment instruments, used with the Payment Intents or Setup Intents APIs) used to make recurring payments
+-
+-A diagram illustrating common billing objects and their relationships (See full diagram at https://docs.stripe.com/billing/subscriptions/build-subscriptions)
+-
+-```text
+-+---------------------------------+
+-| Subscription object             |
+-+---------------------------------+
+-| id: sub_1234                    |
+-| status: active                  |
+-| latest_invoice: in_1234         |
+-| default_payment_method: pm_1234 |
+-| customer: cus_1234              |
+-| items.data.price: price_1234    |
+-+---------------------------------+
+-
+-+----------------+
+-| Invoice object |
+-+----------------+
+-| id: in_1234    |
+-| currency: usd  |
+-| status: open   |
+-+----------------+
+-
+-+----------------------+
+-| PaymentMethod object |
+-+----------------------+
+-| id: pm_1234          |
+-| type: card           |
+-| card[brand]: visa    |
+-+----------------------+
+-
+-+-------------------------------+
+-| Customer object               |
+-+-------------------------------+
+-| id: cus_1234                  |
+-| name: Jenny Rosen             |
+-| email: jennyrosen@example.com |
+-+-------------------------------+
+-
+-+--------------------+
+-| Price object       |
+-+--------------------+
+-| id: price_1234     |
+-| product: prod_1234 |
+-| type: recurring    |
+-+--------------------+
+-
+-+---------------------------+
+-| Product object            |
+-+---------------------------+
+-| id: prod_1234             |
+-| active: true              |
+-| name: Widget, blue        |
+-| default_price: price_1234 |
+-+---------------------------+
+-
+-+--------------------+
+-| PaymentIntent      |
+-+--------------------+
+-| id: pi_1234        |
+-| amount: 1000       |
+-| customer: cus_1234 |
+-| invoice: in_1234   |
+-| status: processing |
+-+--------------------+
+-
+-[Subscription object.latest_invoice] --> [Invoice object]
+-[Subscription object.default_payment_method] --> [PaymentMethod object]
+-[Subscription object.customer] --> [Customer object]
+-[Subscription object.items.data.price] --> [Price object]
+-[Price object.product] --> [Product object]
+-[PaymentIntent.invoice] --> [Invoice object]
+-```
+-
+-### API object definitions
+-
+-| Resource                                                                                                                             | Definition                                                                                                                                                                                                                                                                                                                                                                                                    |
+-| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+-| [Account configured as a customer](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration-customer) | Represents a customer in the Accounts v2 API who purchases a subscription. Configure an `Account` object as a customer and associate it with a subscription to make and track recurring charges and to manage the products that they subscribe to. For more information, see the [Use Accounts as customers guide](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md).                         |
+-| [Customer](https://docs.stripe.com/api/customers.md)                                                                                 | Represents a customer in the Customers API who purchases a subscription. Use the `Customer` object associated with a subscription to make and track recurring charges and to manage the products that they subscribe to.                                                                                                                                                                                      |
+-| [Entitlement](https://docs.stripe.com/api/entitlements/active-entitlement.md)                                                        | Represents a customer’s access to a feature included in a service product that they subscribe to. When you create a subscription for a customer’s recurring purchase of a product, an active entitlement is automatically created for each feature associated with that product. When a customer accesses your services, use their active entitlements to enable the features included in their subscription. |
+-| [Feature](https://docs.stripe.com/api/entitlements/feature.md)                                                                       | Represents a function or ability that your customers can access when they subscribe to a service product. You can include features in a product by creating ProductFeatures.                                                                                                                                                                                                                                  |
+-| [Invoice](https://docs.stripe.com/api/invoices.md)                                                                                   | A statement of amounts a customer owes that tracks payment statuses from draft through paid or otherwise finalized. Subscriptions automatically generate invoices.                                                                                                                                                                                                                                            |
+-| [PaymentIntent](https://docs.stripe.com/api/payment_intents.md)                                                                      | A way to build dynamic payment flows. A PaymentIntent tracks the lifecycle of a customer checkout flow and triggers additional authentication steps when required by regulatory mandates, custom Radar fraud rules, or redirect-based payment methods. Invoices automatically create PaymentIntents.                                                                                                          |
+-| [PaymentMethod](https://docs.stripe.com/api/payment_methods.md)                                                                      | A customer’s payment methods that they use to pay for your products. For example, you can store a credit card on a customer-configured `Account` or `Customer` object and use it to make recurring payments for that customer. Typically used with the Payment Intents or Setup Intents APIs.                                                                                                                 |
+-| [Price](https://docs.stripe.com/api/prices.md)                                                                                       | Defines the unit price, currency, and billing cycle for a product.                                                                                                                                                                                                                                                                                                                                            |
+-| [Product](https://docs.stripe.com/api/products.md)                                                                                   | A good or service that your business sells. A service product can include one or more features.                                                                                                                                                                                                                                                                                                               |
+-| [ProductFeature](https://docs.stripe.com/api/product-feature.md)                                                                     | Represents a single feature’s inclusion in a single product. Each product is associated with a ProductFeature for each feature that it includes, and each feature is associated with a ProductFeature for each product that includes it.                                                                                                                                                                      |
+-| [Subscription](https://docs.stripe.com/api/subscriptions.md)                                                                         | Represents a customer’s scheduled recurring purchase of a product. Use a subscription to collect payments and provide repeated delivery of or continuous access to a product.                                                                                                                                                                                                                                 |
+-
+-Here’s an example of how products, features, and entitlements work together. Imagine that you want to set up a recurring service that offers two tiers: a standard product with basic functionality, and an advanced product that adds extended functionality.
+-
+-1. You create two features: `basic_features` and `extended_features`.
+-2. You create two products: `standard_product` and `advanced_product`.
+-3. For the standard product, you create one ProductFeature that associates `basic_features` with `standard_product`.
+-4. For the advanced product, you create two ProductFeatures: one that associates `basic_features` with `advanced_product` and one that associates `extended_features` with `advanced_product`.
+-
+-A customer, `first_customer`, subscribes to the standard product. When you create the subscription, Stripe automatically creates an Entitlement that associates `first_customer` with `basic_features`.
+-
+-Another customer, `second_customer`, subscribes to the advanced product. When you create the Subscription, Stripe automatically creates two Entitlements: one that associates `second_customer` with `basic_features`, and one that associates `second_customer` with `extended_features`.
+-
+-You can determine which features to provision for a customer by [retrieving their active entitlements or listening to the Active Entitlement Summary event](https://docs.stripe.com/billing/entitlements.md?dashboard-or-api=api#entitlements). You don’t have to retrieve their subscriptions, products, and features.
++#### Integration effort
++
++Native app and server work. Add the Stripe SDK to your app, and build server endpoints that create customers and subscriptions.
++
++#### UI customization
++
++Customize the payment sheet with the [Appearance API](https://docs.stripe.com/elements/appearance-api/mobile.md).
++
++#### Integration type
++
++Native payment sheet with the Subscriptions API. Embed a prebuilt payment form in your app.
++
++Build a *subscription* (A Subscription represents the product details associated with the plan that your customer subscribes to. Allows you to charge the customer on a recurring basis) flow that uses the [Mobile Payment Element](https://docs.stripe.com/payments/accept-a-payment.md), a prebuilt payment form that you embed in your app, to sell fixed-price subscriptions.
++
++- **Pricing**: Model your business by building a product catalog.
++- **Signup and payment**: Create a registration process to add customers, create subscriptions, and collect payment information with the payment sheet.
++- **Lifecycle and access**: Listen for subscription events, monitor the status of payments and subscriptions, and provision access to your service.
++- **Customer management**: Let customers cancel the subscription, and optionally change their plan.
++- **Testing**: Test payment methods and monitor subscription change events.
++
++You also learn how to use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode.md) to access additional billing behavior and features.
++
++> On iOS, you generally must use Apple’s in-app purchase APIs to sell digital products or services that customers use within your app, such as subscriptions, in-game currencies, game levels, premium content, or unlocking a full version.
++> 
++> Exceptions include one-to-one personal services and [apps based in specific regions](https://support.stripe.com/questions/changes-to-mobile-app-store-rules). See the [App Store review guidelines](https://developer.apple.com/app-store/review/guidelines/#payments) for more information.
+ 
+ ## Set up Stripe
+ 
+@@ -204,22 +102,21 @@
+ 
+ And then install the Stripe CLI. The CLI provides webhook testing and you can run it to make API calls to Stripe. This guide shows how to use the CLI to set up a pricing model in a later section.
+ 
+-Install the Stripe CLI with [npm](https://www.npmjs.com/):
++Install the Stripe CLI by running the script for your operating system:
++
++#### macOS or Linux
+ 
+ ```bash
+-npm install -g @stripe/cli@latest
+-```
+-
+-After installation, log in to your Stripe account:
++curl -fsSL https://cli.stripe.com/install.sh | sh
++export PATH="$HOME/.stripe/bin:$PATH"
++```
++
++After the installation finishes, log in to your Stripe account:
+ 
+ ```bash
+ stripe login
+ ```
+ 
+-After you install the CLI, you can also install [agent tooling](https://docs.stripe.com/cli/agent/setup), or set up [autocompletion](https://docs.stripe.com/cli/completion).
+-
+-> For more installation options for Windows, macOS, Linux, and Docker, see the [Stripe CLI readme](https://github.com/stripe/stripe-cli#installation) on GitHub.
+-
+ ## Create the pricing model [Stripe CLI or Dashboard]
+ 
+ [Recurring pricing models](https://docs.stripe.com/products-prices/pricing-models.md) represent the products or services you sell, how much they cost, what currency you accept for payments, and the service period for subscriptions. To build the pricing model, create [products](https://docs.stripe.com/api/products.md) (what you sell) and [prices](https://docs.stripe.com/api/prices.md) (how much and how often to charge for your products).
+@@ -251,19 +148,23 @@
+ Create the Premium product:
+ 
+ ```curl
++# tax_code: Required for Managed Payments. Optional otherwise. This example uses the tax code for SaaS for personal use.
+ curl https://api.stripe.com/v1/products \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   --data-urlencode "name=Billing Guide: Premium Service" \
+-  -d "description=Premium service with extra features"
++  -d "description=Premium service with extra features" \
++  -d tax_code=txcd_10103000
+ ```
+ 
+ Create the Basic product:
+ 
+ ```curl
++# tax_code: Required for Managed Payments. Optional otherwise. This example uses the tax code for SaaS for personal use.
+ curl https://api.stripe.com/v1/products \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   --data-urlencode "name=Billing Guide: Basic Service" \
+-  -d "description=Basic service with minimum features"
++  -d "description=Basic service with minimum features" \
++  -d tax_code=txcd_10103000
+ ```
+ 
+ Record the product ID for each product. They look like this:
+@@ -299,7 +200,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/prices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d product={{PREMIUM_PRODUCT_ID}} \
++  -d "product={{PREMIUM_PRODUCT_ID}}" \
+   -d unit_amount=1500 \
+   -d currency=usd \
+   -d "recurring[interval]=month"
+@@ -310,7 +211,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/prices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d product={{BASIC_PRODUCT_ID}} \
++  -d "product={{BASIC_PRODUCT_ID}}" \
+   -d unit_amount=500 \
+   -d currency=usd \
+   -d "recurring[interval]=month"
+@@ -346,7 +247,7 @@
+ }
+ ```
+ 
+-## Create the customer [Client and Server]
++## Create the customer [Client and server]
+ 
+ Stripe needs a customer for each subscription. In your application front end, collect any necessary information from your users and pass it to the back end.
+ 
+@@ -417,17 +318,27 @@
+   -d "shipping[address][city]=San Francisco" \
+   -d "shipping[address][country]=US" \
+   -d "shipping[address][line1]=123 Main Street" \
+-  -d "shipping[address][postal_code]=9460" \
++  -d "shipping[address][postal_code]=94605" \
+   -d "shipping[address][state]=CA" \
+   -d "shipping[name]=Jenny Rosen" \
+   -d "address[city]=San Francisco" \
+   -d "address[country]=US" \
+   -d "address[line1]=123 Main Street" \
+-  -d "address[postal_code]=9460" \
++  -d "address[postal_code]=94605" \
+   -d "address[state]=CA"
+ ```
+ 
+-## Create the subscription [Client and Server]
++## Optional: Collect taxes [Server]
++
++If your business collects sales tax, VAT, or GST, set `automatic_tax[enabled]=true` in the request that creates the Subscription in the next step. This enables [Stripe Tax](https://docs.stripe.com/tax.md) to calculate tax.
++
++To configure your head office address, product tax codes, price tax behavior, and registrations, see [Collect taxes for recurring payments](https://docs.stripe.com/billing/taxes/collect-taxes.md).
++
++Stripe only calculates tax in jurisdictions where you have an active [tax registration](https://docs.stripe.com/tax/registering.md). Without a registration in the customer’s location, the calculation returns zero tax. To learn more, see [Understand zero tax amounts](https://docs.stripe.com/tax/zero-tax.md).
++
++Treat this step as part of the integration for any business that collects sales tax, VAT, or GST, and confirm whether the business does before leaving it out.
++
++## Create the subscription [Client and server]
+ 
+ > If you want to render the Payment Element without first creating a subscription, see [Collect payment details before creating an Intent](https://docs.stripe.com/payments/accept-a-payment-deferred.md?type=subscription).
+ 
+@@ -961,6 +872,7 @@
+   React.useEffect(() => {
+     const initializePaymentSheet = async () => {
+       const {error} = await initPaymentSheet({
++        merchantDisplayName: 'My merchant name',
+         paymentIntentClientSecret: clientSecret,
+         returnURL: 'stripe-example://payment-sheet',
+         // Set `allowsDelayedPaymentMethods` to true if your business handles
+@@ -1112,7 +1024,7 @@
+ 
+ When you call `initPaymentSheet`, pass in an [ApplePayParams](https://stripe.dev/stripe-react-native/api-reference/modules/PaymentSheet.html#ApplePayParams) with `merchantCountryCode` set to the country code of your business.
+ 
+-In accordance with [Apple’s guidelines](https://developer.apple.com/design/human-interface-guidelines/apple-pay#Supporting-subscriptions) for recurring payments, you must also set a `cardItems` that includes a [RecurringCartSummaryItem](https://stripe.dev/stripe-react-native/api-reference/modules/ApplePay.html#RecurringCartSummaryItem) with the amount you intend to charge (for example, “59.95 USD a month”).
++In accordance with [Apple’s guidelines](https://developer.apple.com/design/human-interface-guidelines/apple-pay#Supporting-subscriptions) for recurring payments, you must also set `cartItems` that includes a [RecurringCartSummaryItem](https://stripe.dev/stripe-react-native/api-reference/modules/ApplePay.html#RecurringCartSummaryItem) with the amount you intend to charge (for example, “59.95 USD a month”).
+ 
+ You can also adopt [merchant tokens](https://developer.apple.com/apple-pay/merchant-tokens/) by setting the `request` with its `type` set to `PaymentRequestType.Recurring`
+ 
+@@ -1195,89 +1107,89 @@
+ 
+ ## Listen for webhooks [Server]
+ 
+-To complete the integration, you need to process *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) sent by Stripe. These are events triggered whenever state inside of Stripe changes, such as subscriptions creating new invoices. In your application, set up an HTTP handler to accept a POST request containing the webhook event, and verify the signature of the event:
+-
+-#### Ruby
++To complete the integration, you need to process *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) sent by Stripe. These events trigger whenever the status in Stripe changes, such as subscriptions creating new invoices. In your application, set up an HTTP handler to accept a POST request containing the webhook event. Verify the signature of the event to confirm that it came from Stripe. See [verify events](https://docs.stripe.com/webhooks.md#verify-events).
++
++You need to handle the following events:
++
++| Event name                                                                                                             | Description                                                                                                                                                                                                                         | Next steps                                                                                                                                                       |
++| ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| [invoice.paid](https://docs.stripe.com/api/events/types.md#event_types-invoice.paid)                                   | The invoice was paid, for example after a trial ended or a renewal succeeded.                                                                                                                                                       | Provision your service. Store the invoice status in your database so that you don’t hit rate limits by retrieving it each time a customer accesses your service. |
++| [invoice.payment_failed](https://docs.stripe.com/api/events/types.md#event_types-invoice.payment_failed)               | The payment failed, or the customer doesn’t have a valid payment method. The subscription becomes `past_due`.                                                                                                                       | Notify the customer and ask them to provide new card details.                                                                                                    |
++| [customer.subscription.deleted](https://docs.stripe.com/api/events/types.md#event_types-customer.subscription.deleted) | The subscription ended. If the event’s `request.id` property is set, your own API request canceled the subscription. If `request.id` is `null`, Stripe canceled the subscription automatically based on your subscription settings. | Revoke access to your service. If you canceled the subscription through the API, skip any handling that you already did when you made that request.              |
++
++The `invoice.paid` and `invoice.payment_failed` events include an [Invoice](https://docs.stripe.com/api/invoices.md) object. The `customer.subscription.deleted` event includes a [Subscription](https://docs.stripe.com/api/subscriptions.md) object.
++
++The following handler verifies the signature of each event and has a placeholder for each event type.
+ 
+ ```ruby
++
++require 'json'
++require 'sinatra'
++require 'stripe'
+ 
+ # Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ # Find your keys at https://dashboard.stripe.com/apikeys.
+-client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>')
++client = Stripe::StripeClient.new('$$TEST_KEY_REPLACE_ME$$')
++
++# If you are testing your webhook locally with the Stripe CLI, you can find the
++# endpoint's secret by running `stripe listen`. Otherwise, find your
++# endpoint's secret in your webhook settings in the Developer Dashboard
++endpoint_secret = 'whsec_...'
++
++set :port, 4242
+ 
+ post '/webhook' do
+-  # You can use webhooks to receive information about asynchronous payment events.
+-  # For more about our webhook events check out https://stripe.com/docs/webhooks.
+-  webhook_secret = ENV['STRIPE_WEBHOOK_SECRET']
+   payload = request.body.read
+-  if !webhook_secret.empty?
+-    # Retrieve the event by verifying the signature using the raw body and secret if webhook signing is configured.
+-    sig_header = request.env['HTTP_STRIPE_SIGNATURE']
+-    event = nil
+-
+-    begin
+-      event = Stripe::Webhook.construct_event(
+-        payload, sig_header, webhook_secret
+-      )
+-    rescue JSON::ParserError => e
+-      # Invalid payload
+-      status 400
+-      return
+-    rescue Stripe::SignatureVerificationError => e
+-      # Invalid signature
+-      puts '⚠️  Webhook signature verification failed.'
+-      status 400
+-      return
+-    end
++  event = nil
++
++  # Verify webhook signature and extract the event
++  # See https://stripe.com/docs/webhooks#verify-events for more information.
++  sig_header = request.env['HTTP_STRIPE_SIGNATURE']
++  begin
++    event = Stripe::Webhook.construct_event(
++      payload, sig_header, endpoint_secret
++    )
++  rescue JSON::ParserError => e
++    # Invalid payload
++    status 400
++    return
++  rescue Stripe::SignatureVerificationError => e
++    # Invalid signature
++    status 400
++    return
++  end
++
++  # Handle the event
++  case event.type
++  when 'invoice.paid'
++    # TODO: define and call a function to handle the event invoice.paid
++  when 'invoice.payment_failed'
++    # TODO: define and call a function to handle the event invoice.payment_failed
++  when 'customer.subscription.deleted'
++    # TODO: define and call a function to handle the event customer.subscription.deleted
+   else
+-    data = JSON.parse(payload, symbolize_names: true)
+-    event = Stripe::Event.construct_from(data)
++    puts "Unhandled event type: #{event.type}"
+   end
+-  # Get the type of webhook event sent - used to check the status of PaymentIntents.
+-  event_type = event['type']
+-  data = event['data']
+-  data_object = data['object']
+-
+-  if event_type == 'invoice.paid'
+-    # Used to provision services after the trial has ended.
+-    # The status of the invoice will show up as paid. Store the status in your
+-    # database to reference when a user accesses your service to avoid hitting rate
+-    # limits.
+-    # puts data_object
+-  end
+-
+-  if event_type == 'invoice.payment_failed'
+-    # If the payment fails or the customer does not have a valid payment method,
+-    # an invoice.payment_failed event is sent, the subscription becomes past_due.
+-    # Use this webhook to notify your user that their payment has
+-    # failed and to retrieve new card details.
+-    # puts data_object
+-  end
+-
+-  if event_type == 'customer.subscription.deleted'
+-    # handle subscription canceled automatically based
+-    # upon your subscription settings. Or if the user cancels it.
+-    # puts data_object
+-  end
+-
+-  content_type 'application/json'
+-  { status: 'success' }.to_json
++
++  status 200
+ end
+ ```
+ 
+ During development, use the Stripe CLI to [observe webhooks and forward them to your application](https://docs.stripe.com/webhooks.md#test-webhook). Run the following in a new terminal while your development app is running:
+ 
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
+ #### curl
+ 
+ ```bash
+-  stripe listen --forward-to localhost:4242/webhook
++  stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ ```
+ 
+ For production, set up a webhook endpoint URL in the Dashboard, or use the [Webhook Endpoints API](https://docs.stripe.com/api/webhook_endpoints.md).
+ 
+ You need to listen to a few events to complete the remaining steps in this guide. See [Subscription events](https://docs.stripe.com/billing/subscriptions/webhooks.md#events) for more details about subscription-specific webhooks.
+ 
+-## Provision access to your service [Client and Server]
++## Provision access to your service [Client and server]
+ 
+ Now that the subscription is active, give your user access to your service. To do this, listen to the `customer.subscription.created`, `customer.subscription.updated`, and `customer.subscription.deleted` events. These events pass a subscription object which contains a `status` field indicating whether the subscription is active, past due, or canceled. See [the subscription lifecycle](https://docs.stripe.com/billing/subscriptions/overview.md#subscription-lifecycle) for a complete list of statuses.
+ 
+@@ -1289,12 +1201,12 @@
+ 
+ The state of a subscription might change at any point during its lifetime, even if your application doesn’t directly make any calls to Stripe. For example, a renewal might fail due to an expired credit card, which puts the subscription into a past due state. Or, if you implement the [customer portal](https://docs.stripe.com/customer-management.md), a user might cancel their subscription without directly visiting your application. Implementing your handler correctly keeps your application state in sync with Stripe.
+ 
+-## Cancel the subscription [Client and Server]
++## Cancel the subscription [Client and server]
+ 
+ It’s common to allow customers to cancel their subscriptions. This example adds a cancellation option to the account settings page.
+ 
+ The example collects the subscription ID on the front end, but your application can get this information from your database for your logged in user.
+-![Sample subscription cancelation interface.](https://b.stripecdn.com/docs-statics-srv/assets/fixed-price-subscriptions-guide-account-settings.6559626ba4b434826a67abfea165e097.png)
++![Sample subscription cancellation interface.](https://b.stripecdn.com/docs-statics-srv/assets/fixed-price-subscriptions-guide-account-settings.6559626ba4b434826a67abfea165e097.png)
+ 
+ Account settings with the ability to cancel the subscription
+ 
+@@ -1366,7 +1278,7 @@
+ 
+ For more details, see [testing your Billing integration](https://docs.stripe.com/billing/testing.md).
+ 
+-## Optional: Let customers change their plans [Client and Server]
++## Optional: Let customers change their plans [Client and server]
+ 
+ To let your customers change their subscription, collect the price ID of the option they want to change to. Then send the new price ID from the app to a backend endpoint. This example also passes the subscription ID, but you can retrieve it from your database for your logged in user.
+ 
+@@ -1422,7 +1334,7 @@
+ 
+ Your application receives a `customer.subscription.updated` event.
+ 
+-## Optional: Preview a price change [Client and Server]
++## Optional: Preview a price change [Client and server]
+ 
+ When your customer changes their subscription, there’s often an adjustment to the amount they owe, known as a [proration](https://docs.stripe.com/billing/subscriptions/prorations.md). You can use the [create preview invoice endpoint](https://docs.stripe.com/api/invoices/create_preview.md) to display the adjusted amount to your customers.
+ 
+@@ -1466,10 +1378,10 @@
+   content_type 'application/json'
+   data = JSON.parse request.body.read
+ 
+-  subscription = Stripe::Subscription.retrieve(data['subscriptionId'])
++  subscription = client.v1.subscriptions.retrieve(data['subscriptionId'])
+ 
+   invoice =
+-    Stripe::Invoice.create_preview(
++    client.v1.invoices.create_preview(
+       customer_account: data['customerAccountId'],
+       subscription: data['subscriptionId'],
+       subscription_details: {
+@@ -1516,7 +1428,7 @@
+ end
+ ```
+ 
+-## Optional: Display the customer payment method [Client and Server]
++## Optional: Display the customer payment method [Client and server]
+ 
+ Displaying the brand and last four digits of your customer’s card can help them know which card is being charged, or if they need to update their payment method.
+ 

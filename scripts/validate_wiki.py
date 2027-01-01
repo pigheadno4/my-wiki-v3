@@ -89,10 +89,14 @@ def build_link_index() -> set[str]:
 
 
 def check_file(path: Path, link_index: set[str], errors: list[str]) -> None:
+    check_text(path, path.read_text(encoding="utf-8"), link_index, errors)
+
+
+def check_text(path: Path, text: str, link_index: set[str], errors: list[str]) -> None:
+    """Validate rendered Markdown with the same rules as an installed page."""
     rel = path.relative_to(ROOT)
     if not SLUG_RE.match(path.stem):
         errors.append(f"{rel}: filename '{path.stem}' is not a lowercase-hyphenated slug")
-    text = path.read_text(encoding="utf-8")
 
     fm_raw, body = split_frontmatter(text)
     if fm_raw is None:

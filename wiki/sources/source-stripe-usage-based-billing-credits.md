@@ -2,13 +2,37 @@
 title: "Stripe: Set Up a Credit-Based Pricing Model"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/billing/subscriptions/usage-based/use-cases/credits-based-pricing-model"
 raw_files:
+  - "stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29.md"
   - "stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-11-07.md"
   - "stripe-usage-based-billing-credits-2025.md"
 tags: [stripe, billing, usage-based, meters, subscriptions, pricing, credits, credit-grants]
 ---
+
+## December 29, 2026 · Set up a credit-based pricing model
+
+Stripe’s basic Billing Meters guide shows how to grant prepaid or promotional monetary credits for eligible metered subscription usage. Credits reconcile at invoice time, so customers can exceed their balance during the billing cycle.
+
+- Billing credits apply only to subscription line items linked to meter prices. The `Usage Records API` is unsupported. Stripe recommends Metronome for new usage-based integrations unless you’re maintaining an existing Billing Meters integration.
+- The guide places credit consumption at period-end invoice creation. After finalization, Stripe applies eligible credits and updates the grant balance. For optional one-off invoice funding through the API, wait for `invoice.paid` before granting credits.
+- Available balances and custom-period usage summaries can be queried. Asynchronous meter processing can delay summaries and invoice previews, so these queries cannot establish a live reconciled balance.
+
+> [!warning] Contradiction
+> The guide says credits apply “indiscriminately across meters,” but grant eligibility can restrict them to selected usage-based prices. Check the grant’s eligible prices before assuming coverage across meters (lines 28 and 239).
+
+> [!warning] Contradiction
+> For customer-configured Accounts, the usage summary instructions specify an Account ID in `customer`, while the example still shows a Customer ID. The separate meter-event example also shows a Customer ID and leaves the Accounts v2 payload unspecified (lines 337–341 and 504–515).
+
+On November 7, 2026, Stripe described a fixed monetary usage allowance, listed Accounts v2 as generally available for Connect users and showed `2026-10-28.preview` for Account creation (lines 26, 179 and 196). On December 29, 2026, it explicitly included prepaid and promotional credit grants, listed both Connect and Global Payouts under general availability and showed `2026-12-16.preview` (lines 26, 179 and 196). Other Stripe users remained in public preview, with a preview API version required for participants. The revised example establishes no mandatory version migration. Both captures retain invoice-time reconciliation and the meter-price restriction (lines 17–18, 224–226 and 375 in each).
+
+Evidence — [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29|Set up a credit-based pricing model, December 29]] · December 29, 2026, lines 11–28 for platform choice and credit scope, 177–206 for Accounts v2, 218–269 for grant eligibility, 373–390 for application and balance, and 444–446 for optional funding.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -50,6 +74,8 @@ Stripe's May 5 and November 7, 2026 captures of this credit-based pricing guide 
 - [[source-stripe-usage-based-billing-credits-setup]] — broader Credit Grant setup
 
 ## Raw Sources
+
+- [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-12-29|December 29, 2026 · Set up a credit-based pricing model]]
 
 - [[raw/stripe-billing-subscriptions-usage-based-use-cases-credits-based-pricing-model-2026-11-07|Stripe credit-based pricing guide, captured 2026-11-07]]
 - [[raw/stripe-usage-based-billing-credits-2025|Stripe credit-based pricing guide, captured 2026-05-05]]

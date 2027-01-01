@@ -1,0 +1,54 @@
+--- wiki/sources/source-stripe-api-charges-object.md
++++ wiki/sources/source-stripe-api-charges-object.md
+@@ -2,10 +2,12 @@
+ title: "Stripe API: Charge Object"
+ type: source
+ date_ingested: 2026-11-30
+-date_updated: 2026-12-02
++date_updated: 2026-12-03
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/charges/object"
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-expand-mandate-on-card-payments-details-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-06-24-card-payment-method-details-transaction-link-id-2026-11-07.md"
+   - "stripe-changelog-clover-2026-02-25-terminal-reader-and-location-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-03-25-adds-tempo-network-enum-for-crypto-payments-2026-11-07.md"
+@@ -101,6 +103,12 @@
+ 
+ - [[raw/stripe-changelog-dahlia-2026-08-26-adds-funding-source-group-property-for-link-payments-2026-11-07]] — 2026-08-26.dahlia reference. Dated Link Charge funding source group readback.
+ 
++- [[raw/stripe-changelog-dahlia-2026-08-26-adds-funding-source-group-property-to-link-wallet-payments-on-card-charges-2026-11-07]] — 2026-08-26.dahlia reference. Dated Link wallet funding source group on card Charges.
++
++- [[source-stripe-payment-intents#September 2026 preview card-on-file usage indicators]] — 2026-09-30.preview reference. Dated card-on-file input and response evidence scopes.
++
++- [[source-stripe-api-mandates-object#September 2026 Endive inactive India card mandate readback]] — 2026-09-30.endive reference. Dated India card mandate visibility with inactive status.
++
+ ### September 2024 Acacia BLIK buyer ID
+ 
+ The `2024-09-30.acacia` changelog adds `buyer_id` to `Charge.payment_method_details.blik` as a returned field for tracking or identifying the payer of a BLIK payment. The REST change points to the Charge object. The note gives no request parameter, identifier format or uniqueness scope across accounts or merchants (Changelog raw lines 5–17 and 59–66).
+@@ -169,8 +177,24 @@
+ 
+ The REST row also names `payment_method_details.crypto` on [[source-stripe-api-payment-record-object#Amounts and reporting|PaymentRecord]] and [[source-stripe-api-payment-attempt-record-object#Overview|PaymentAttemptRecord]]. All three resource labels in that row link to the Charge network fragment. The release leaves the two Record schemas and field-population timing unspecified, as well as request-side network selection and eligibility. See [[source-stripe-stablecoin-payments#Direct checkout tokens and networks|direct Checkout token and network coverage]] for the separate guide and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
+ 
++### September 2026 Endive Data Share Only authentication result
++
++The September 30, 2026 Endive changelog adds `data_share_only` to `payment_method_details.card.three_d_secure.result` on Charge, SetupAttempt, PaymentRecord, and PaymentAttemptRecord. Stripe describes the result as an issuer using 3D Secure Data Share Only mode, where cardholder data goes to the issuer to help inform its authorization decision (changelog raw lines 9–11 and 27–31).
++
++For those transactions, Charge events such as `charge.succeeded` and `charge.captured` now include the `three_d_secure` object. Previously that object was `null` both for Data Share Only and for charges without 3DS. Update readers that branch on object presence or the enum value. Stripe limits the new readback to Data Share Only transactions **after September 30, 2026** (raw lines 13–23).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 71–78). The capture gives no liability rule, authorization guarantee or complete event inventory. See [[source-stripe-sca-exemptions#Data Only|the separate Data Only guide]] and [[source-stripe-api-payment-record-object#March 2026 Dahlia Payment Record card nullability and 3D Secure|Payment Record 3DS readback]].
++
++### September 2026 Endive card Charge mandate expansion
++
++In the September 30, 2026 Endive release, request `expand[]=payment_method_details.card.mandate` to return the full [[source-stripe-api-mandates-object#Payment permission and status|Mandate]] inline when a card Charge has an associated mandate. Without expansion, the field still returns the mandate ID when present or `null` otherwise. The REST table changes this Charge field from string to expandable Mandate (changelog raw lines 9–23).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 69–76). The note gives no exact eligible operation list or result when expansion is requested without an association. It covers Charge card details. See [[source-stripe-api-expanding-objects#Paths and limits|general expansion paths and limits]].
++
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-data-share-only-2026-11-07|September 2026 Endive Data Share Only authentication result]]
++- [[raw/stripe-changelog-endive-2026-09-30-expand-mandate-on-card-payments-details-2026-11-07|September 2026 Endive card Charge mandate expansion]]
+ - [[raw/stripe-changelog-dahlia-2026-06-24-card-payment-method-details-transaction-link-id-2026-11-07|June 2026 Dahlia Mastercard and Maestro Charge transaction link ID changelog]]
+ - [[raw/stripe-changelog-clover-2026-02-25-terminal-reader-and-location-2026-11-07|February 25, 2026 Clover Terminal reader and location readback changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-03-25-adds-tempo-network-enum-for-crypto-payments-2026-11-07|March 2026 Dahlia Tempo crypto network changelog]]

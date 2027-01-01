@@ -1,0 +1,50 @@
+{
+  "job_id": "api-idempotent-requests",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — API v1 idempotent requests\"\ntype: source\ndate_ingested: 2026-11-30\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/idempotent_requests\"\nraw_files:\n  - \"stripe-api-idempotent-requests-2026-11-07.md\"\ntags: [stripe, api-v1, idempotency, retries, errors]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes using a stable `Idempotency-Key` on a v1 `POST` so a retry of the same operation can reuse the original result. All v1 `POST` requests accept keys. Sending a key on v1 `GET` or `DELETE` has no effect (raw lines 14–18 and 26).\n\n## When Stripe saves or replays a result\n\n- Once endpoint execution begins, Stripe saves the first status code and body for the key. Repeating the request returns the saved result, including a `500` response (raw lines 18 and 24).\n- A validation failure or conflict with another concurrently executing request does not save a result when execution never begins. The reference says those requests can be retried. If incoming parameters differ from the original keyed request, the idempotency layer errors (raw lines 22–24).\n- A key can be removed after it is at least 24 hours old. Reusing a pruned key starts a new request. The capture does not guarantee the exact pruning time (raw line 22).\n\n## Key construction and related routes\n\nThe client creates a key of up to 255 characters. Stripe suggests a version 4 UUID or another high-entropy string and advises against including sensitive data. The non-live curl fixture illustrates a keyed Customer create (raw lines 7–12 and 20).\n\nThe same reference describes v2 retry behavior separately. v2 skips successful operations, retries failed portions where possible, and returns an updated response or an error. See [[source-stripe-api-v2-overview#Idempotent replay]] for the separately dated replay scope (Idempotent requests raw line 18).\n\n- [[source-stripe-api-errors]] — API error categories, including idempotency errors.\n- [[stripe-node-sdk#Retry Logic]] — versioned SDK retry and automatic-key behavior.\n\n## Raw Sources\n\n- [[raw/stripe-api-idempotent-requests-2026-11-07|Idempotent requests, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Retries with the same key return the saved response, including `500` errors.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:18"
+    },
+    {
+      "text": "Idempotency keys are up to 255 characters long.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:20"
+    },
+    {
+      "text": "We generate a new request if a key is reused after the original is pruned.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:22"
+    },
+    {
+      "text": "we don’t save the idempotent result because no API endpoint initiates the execution.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:24"
+    },
+    {
+      "text": "For API v1, all `POST` requests accept idempotency keys.",
+      "location": "raw/stripe-api-idempotent-requests-2026-11-07.md:26"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-idempotent-requests-node-retry-route",
+        "target_path": "wiki/concepts/stripe-node-sdk.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Retry Logic",
+        "proposed_markdown": "- [[source-stripe-api-idempotent-requests]] — November 2026 REST reference for API v1 keyed replay and the server's execution boundary.",
+        "quote_indexes": [
+          0,
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-idempotent-requests-2026-11-07.md",
+  "raw_sha256": "3a14082777785d7e8da363b9032a39bfb4476050a5bd7e289f33ecebb547d523",
+  "status": "candidate_ready"
+}

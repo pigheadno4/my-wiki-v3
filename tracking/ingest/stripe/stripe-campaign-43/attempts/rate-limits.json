@@ -1,0 +1,213 @@
+{
+  "order": {
+    "job_id": "rate-limits",
+    "canonical_url": "https://docs.stripe.com/rate-limits",
+    "raw_path": "raw/stripe-rate-limits-2026-11-07.md",
+    "raw_sha256": "b2c52ba342e7a71d735dda5854bc9e6e675d47d7e1277e50dec5973f636633c9",
+    "raw_lines": 134,
+    "complete_lines": [
+      1,
+      134
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-api-operations",
+      "stripe-sdks",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-api-errors",
+      "source-stripe-api-versioning",
+      "source-stripe-flat-rate-pricing",
+      "source-stripe-api-crypto-onramp-transaction-limits-retrieve",
+      "source-stripe-api-crypto-onramp-transaction-limits-object",
+      "source-stripe-3d-secure-authentication-flow",
+      "source-stripe-3ds-import"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "rate-limits",
+          "start": 1797863110.540231,
+          "end": 1797863146.500281,
+          "model": "gpt-6.3-astra",
+          "kind": "triage",
+          "effort": "low",
+          "elapsed": 35.960050106048584,
+          "bytes": 44496,
+          "usage": {
+            "input_tokens": 26887,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 703,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "700ddfeb898b1a2a771a729944d7b3f248072d2ee7e223db0cfab1cf3abbd010",
+          "session_sha256": "0e4b8a939275a6277fe67d1a704e10d01c4095da1349db2f1cb9001bf24b9b45",
+          "answer_sha256": "dfd861542fb3decd59e4d9a46249bdc75aebd76d1e92d37bd2b4971f62ef185b"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Requests to `GET /v1/payment_intents/{id}` for different PaymentIntent IDs count toward the same endpoint limit.",
+              "location": 17
+            },
+            {
+              "text": "Concurrency limits restrict the number of simultaneously active requests, separate from rate limits.",
+              "location": 43
+            },
+            {
+              "text": "If a request returns a `429` status code without these headers, it wasn’t the result of a rate limit.",
+              "location": 61
+            },
+            {
+              "text": "Your account’s read API requests must not exceed an average of 500 per transaction.",
+              "location": 107
+            },
+            {
+              "text": "If you request a large increase, contact Stripe Support at least 6 weeks in advance.",
+              "location": 134
+            }
+          ],
+          "q1": "The November 7 capture documents per-account maximums of 100 requests per second live and 25 in a sandbox, with a default of 25 per named endpoint per second. Object IDs share an operation’s limit. Resource-specific exceptions include PaymentIntent updates, subscriptions, Files, Payouts, Connect account creation for v1 and v2, Search and Issuing (lines 9–39). Standard live traffic defaults to 50 simultaneous requests, subject to account and endpoint differences (lines 41–47). The Stripe-Rate-Limited-Reason header distinguishes global and endpoint rate or concurrency limits and resource-specific limits. A 429 without that header can indicate a lock timeout. Those failed lock requests are unprocessed and receive no request ID. SDK automatic retries cover lock-timeout 429s but exclude rate-limited 429s. Stripe recommends exponential backoff with jitter for limiting and sequential mutations for contested objects (lines 49–95). Sandbox latency and limits can distort load tests, so Stripe recommends mocks calibrated to live timings (lines 97–101). GET allocations average 500 per transaction over a rolling 30 days, with a monthly minimum of 10,000 per account. Connect separates self-initiated connected-account reads from platform reads on their behalf based on aggregate connected-account transactions. Writes have no allocation limit, and Data, Reporting and Tax endpoints are excluded (lines 103–130). Large increases require contacting Support at least six weeks ahead (lines 132–134). The capture establishes neither an account’s effective limits nor approval of an increase.",
+          "q2": "Create a dedicated source under stripe-api-operations. The existing source-stripe-api-errors covers general 429 backoff and lock_timeout advice, but lacks the operational limits, diagnostic header mapping, SDK retry distinction, load-testing guidance and Connect read allocation rules (lines 15–61, 73–124). Preserve the lock-timeout exception to its general request-ID statement (line 85), the Ruby retry setting as an example (lines 87–93), environment and resource qualifications, and the distinction between allocation exemptions and request-rate limits. Support confirms effective high-volume limits and handles increase requests (lines 47, 134). This is substantive guidance with no selector variants.",
+          "disposition": "source_required",
+          "needs_summary": true,
+          "concept": "stripe-api-operations",
+          "target": "new",
+          "navigation_caption": "",
+          "scope_terms": []
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "rate-limits",
+          "start": 1797863146.503525,
+          "end": 1797863166.0853739,
+          "model": "gpt-6.3-astra",
+          "kind": "triage-review",
+          "effort": "medium",
+          "elapsed": 19.581848859786987,
+          "bytes": 50569,
+          "usage": {
+            "input_tokens": 28198,
+            "cached_input_tokens": 11136,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 152,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "57093ceb670336a292515ec29dc8dc0fc06199c2b872b6c2e65f02724c916b02",
+          "session_sha256": "de97ff9b83984575678a78cc16b6f9618cf3ba13e014c8d355a0ad6eda553cfe",
+          "answer_sha256": "f6e66f24c7a05a7552530649b427b087f1439b7e3f753b6470f5cdbe3393bec6"
+        },
+        "result": {
+          "job_id": "rate-limits",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "Both answers accurately reflect the complete capture and preserve the distinctions between rate limits, concurrency, lock timeouts and read allocations. All five quotes match their cited lines. The existing API errors guide lacks the operational limits, diagnostic header mapping, SDK retry distinction, load-testing guidance and Connect allocation rules, so a new source under stripe-api-operations is warranted. The candidate also identifies the lock-timeout exception to the existing request-ID guidance. The capture has no selector or variants, so the empty navigation caption, scope terms and variant labels are appropriate.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": []
+        }
+      },
+      "receipt": {
+        "quotes": [
+          {
+            "text": "Requests to `GET /v1/payment_intents/{id}` for different PaymentIntent IDs count toward the same endpoint limit.",
+            "location": 17
+          },
+          {
+            "text": "Concurrency limits restrict the number of simultaneously active requests, separate from rate limits.",
+            "location": 43
+          },
+          {
+            "text": "If a request returns a `429` status code without these headers, it wasn’t the result of a rate limit.",
+            "location": 61
+          },
+          {
+            "text": "Your account’s read API requests must not exceed an average of 500 per transaction.",
+            "location": 107
+          },
+          {
+            "text": "If you request a large increase, contact Stripe Support at least 6 weeks in advance.",
+            "location": 134
+          }
+        ],
+        "q1": "The November 7 capture documents per-account maximums of 100 requests per second live and 25 in a sandbox, with a default of 25 per named endpoint per second. Object IDs share an operation’s limit. Resource-specific exceptions include PaymentIntent updates, subscriptions, Files, Payouts, Connect account creation for v1 and v2, Search and Issuing (lines 9–39). Standard live traffic defaults to 50 simultaneous requests, subject to account and endpoint differences (lines 41–47). The Stripe-Rate-Limited-Reason header distinguishes global and endpoint rate or concurrency limits and resource-specific limits. A 429 without that header can indicate a lock timeout. Those failed lock requests are unprocessed and receive no request ID. SDK automatic retries cover lock-timeout 429s but exclude rate-limited 429s. Stripe recommends exponential backoff with jitter for limiting and sequential mutations for contested objects (lines 49–95). Sandbox latency and limits can distort load tests, so Stripe recommends mocks calibrated to live timings (lines 97–101). GET allocations average 500 per transaction over a rolling 30 days, with a monthly minimum of 10,000 per account. Connect separates self-initiated connected-account reads from platform reads on their behalf based on aggregate connected-account transactions. Writes have no allocation limit, and Data, Reporting and Tax endpoints are excluded (lines 103–130). Large increases require contacting Support at least six weeks ahead (lines 132–134). The capture establishes neither an account’s effective limits nor approval of an increase.",
+        "q2": "Create a dedicated source under stripe-api-operations. The existing source-stripe-api-errors covers general 429 backoff and lock_timeout advice, but lacks the operational limits, diagnostic header mapping, SDK retry distinction, load-testing guidance and Connect read allocation rules (lines 15–61, 73–124). Preserve the lock-timeout exception to its general request-ID statement (line 85), the Ruby retry setting as an example (lines 87–93), environment and resource qualifications, and the distinction between allocation exemptions and request-rate limits. Support confirms effective high-volume limits and handles increase requests (lines 47, 134). This is substantive guidance with no selector variants.",
+        "disposition": "source_required",
+        "needs_summary": true,
+        "concept": "stripe-api-operations",
+        "target": "new",
+        "navigation_caption": "",
+        "scope_terms": [],
+        "quote_lines": [
+          {
+            "text": "Requests to `GET /v1/payment_intents/{id}` for different PaymentIntent IDs count toward the same endpoint limit.",
+            "locator": "L17"
+          },
+          {
+            "text": "Concurrency limits restrict the number of simultaneously active requests, separate from rate limits.",
+            "locator": "L43"
+          },
+          {
+            "text": "If a request returns a `429` status code without these headers, it wasn’t the result of a rate limit.",
+            "locator": "L61"
+          },
+          {
+            "text": "Your account’s read API requests must not exceed an average of 500 per transaction.",
+            "locator": "L107"
+          },
+          {
+            "text": "If you request a large increase, contact Stripe Support at least 6 weeks in advance.",
+            "locator": "L134"
+          }
+        ],
+        "variant_labels": [],
+        "job_id": "rate-limits",
+        "attempt": 1,
+        "mode": "full",
+        "raw_path": "raw/stripe-rate-limits-2026-11-07.md",
+        "raw_sha256": "b2c52ba342e7a71d735dda5854bc9e6e675d47d7e1277e50dec5973f636633c9",
+        "canonical_url": "https://docs.stripe.com/rate-limits",
+        "complete_lines": [
+          1,
+          134
+        ]
+      },
+      "grounding": [
+        {
+          "text": "Requests to `GET /v1/payment_intents/{id}` for different PaymentIntent IDs count toward the same endpoint limit.",
+          "line": 17
+        },
+        {
+          "text": "Concurrency limits restrict the number of simultaneously active requests, separate from rate limits.",
+          "line": 43
+        },
+        {
+          "text": "If a request returns a `429` status code without these headers, it wasn’t the result of a rate limit.",
+          "line": 61
+        },
+        {
+          "text": "Your account’s read API requests must not exceed an average of 500 per transaction.",
+          "line": 107
+        },
+        {
+          "text": "If you request a large increase, contact Stripe Support at least 6 weeks in advance.",
+          "line": 134
+        }
+      ]
+    }
+  },
+  "accepted": 1
+}

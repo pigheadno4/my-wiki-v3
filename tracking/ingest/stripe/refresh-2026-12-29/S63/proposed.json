@@ -1,0 +1,577 @@
+{
+  "subscription": {
+    "topic": "wiki/concepts/stripe-payment-links.md",
+    "line": 68,
+    "old": "- **Subscriptions**: add `subscription_data: { trial_period_days: N }`. For Payment Link updates, `subscription_data` requires at least one line item with a recurring price.",
+    "new": "- **Subscriptions.** Include a recurring Price in `line_items` to create a subscription. To offer an optional trial, set `subscription_data.trial_period_days`. The [[source-stripe-payment-links#December 29, 2026 · Create a payment link|creation guide]] uses seven days as an example. For Payment Link updates, `subscription_data` requires at least one line item with a recurring price.",
+    "evidence": {
+      "S3645": {
+        "91": "To create a subscription using a payment link, specify a price with [type=recurring](https://docs.stripe.com/api/prices/object.md#price_object-type) for `line_items`. Use [subscription_data](https://docs.stripe.com/api/payment-link/create.md#create_payment_link-subscription_data) to specify the configuration for the subscriptions created from the payment link, including trials:",
+        "95": "  -u \"<<YOUR_SECRET_KEY>>:\" \\",
+        "96": "  -d \"line_items[0][price]={{PRICE_ID}}\" \\",
+        "97": "  -d \"line_items[0][quantity]=1\" \\",
+        "98": "  -d \"subscription_data[trial_period_days]=7\""
+      }
+    }
+  },
+  "delayed-payment": {
+    "topic": "wiki/concepts/stripe-payment-links.md",
+    "line": 171,
+    "old": "- Async payment methods (bank debits, vouchers): 2–14 days to confirm; use webhooks for fulfillment",
+    "new": "- Some bank debits and vouchers can take 2–14 days to confirm. Use webhooks to confirm the payment has cleared before fulfillment.",
+    "evidence": {
+      "S3645": {
+        "143": "Some payment methods, such as bank debits or vouchers, might take between 2 and 14 days to confirm the payment. [Set up webhooks](https://docs.stripe.com/checkout/fulfillment.md#create-payment-event-handler) to send you notifications when the payment clears, so you can begin fulfillment."
+      }
+    }
+  },
+  "shipping": {
+    "topic": "wiki/concepts/stripe-payment-links.md",
+    "line": 96,
+    "old": "| Shipping address | `shipping_address_collection.allowed_countries` | ISO 2-letter codes; saved to `shipping_details` |",
+    "new": "| Shipping address | `shipping_address_collection.allowed_countries` | Supply two-letter ISO country codes. On completion, read `collected_information.shipping_details` on the Checkout Session, also included in `checkout.session.completed`. |",
+    "evidence": {
+      "S3646": {
+        "100": "To collect a customer’s shipping address in a payment link, pass the `shipping_address_collection` parameter when you [create a payment link](https://docs.stripe.com/api/payment-link/create.md).",
+        "102": "When you collect a shipping address, you must also specify which countries to allow shipping to. Configure the `allowed_countries` property with an array of [two-letter ISO country codes](https://www.nationsonline.org/oneworld/country_code_list.htm).",
+        "104": "When the customer completes the session, the [Checkout Session](https://docs.stripe.com/api/checkout/sessions/object.md) object saves the collected shipping address on the [collected_information.shipping_details](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-collected_information-shipping_details) property and includes it in the payload of the `checkout.session.completed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination). You can also see shipping information in the payment details page in the Dashboard."
+      }
+    }
+  },
+  "wallet-sandbox": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 230,
+    "old": "> Google Pay and Apple Pay cannot be tested from Indian IP addresses, even for non-Indian Stripe accounts.",
+    "new": "> For Indian IP addresses, Apple Pay never displays. Stripe accounts based outside India can test Google Pay from those addresses in a sandbox, but live Google Pay is unavailable there. Stripe accounts based in India do not support Google Pay. See the [[source-stripe-express-checkout-element-accept-payment#December 29, 2026 · Accept a payment with the Express Checkout Element|December 29 payment guide]].",
+    "evidence": {
+      "S2996": {
+        "1019": "> Stripe accounts based in India don’t support Google Pay. For Stripe accounts based outside India, users with IP addresses in India can test Google Pay in a sandbox, but can’t use Google Pay in live mode. Apple Pay doesn’t display for IP addresses in India in any mode."
+      }
+    }
+  },
+  "element-options": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 289,
+    "old": "- Elements options (captureMethod, setupFutureUsage, paymentMethodOptions) must match PaymentIntent params on confirmation — mismatches cause errors",
+    "new": "- Match Elements options such as `captureMethod`, `setupFutureUsage` and `paymentMethodOptions` to the equivalent PaymentIntent parameters at both creation and confirmation. Mismatches can cause unexpected behavior or errors.\n\n> [!warning] Contradiction\n> The December 29 payment acceptance guide names the top-level Elements option `setupFutureUsage`. The same day’s migration examples use `setup_future_usage` on the client. Verify the client spelling against your SDK before use. The examples do not establish that both work. The PaymentIntent field on the server is `setup_future_usage` and must match the intended client value.",
+    "evidence": {
+      "S2996": {
+        "168": "Make sure the Elements options you provide (such as `captureMethod`, `setupFutureUsage`, and `paymentMethodOptions`) match the equivalent parameters you pass when creating and confirming the Intent. Mismatched parameters can result in unexpected behavior or errors.",
+        "177": "| `setupFutureUsage` | - `off_session` - `on_session` | Indicates that you intend to make future payments with the payment details collected by the Express Checkout Element. Not supported for Klarna using the Express Checkout Element. | No |"
+      },
+      "S2997": {
+        "211": "If your existing integration saves card details during payment, use the `setup_future_usage` option when creating the Elements instance, instead of passing it at the confirm payment stage with `stripe.confirmCardPayment`. Set the same value when you create the PaymentIntent.",
+        "213": "You can’t save certain payment methods during payment. You can still enable these [payment methods](https://docs.stripe.com/payments/payment-methods/integration-options.md) for other use cases, but customers won’t see them when they set up future payments.",
+        "223": "  setup_future_usage: 'off_session',",
+        "237": "  setup_future_usage: 'off_session',",
+        "249": "When you create the PaymentIntent on your server, set `setup_future_usage` to the same value that you passed to Elements:",
+        "256": "  -d setup_future_usage=off_session"
+      }
+    }
+  },
+  "onramp-version": {
+    "topic": "wiki/concepts/stripe-crypto-onramp.md",
+    "line": 110,
+    "old": "| API version | Standard | `Stripe-Version: 2026-03-25.dahlia;crypto_onramp_beta=v2` |",
+    "new": "| API version | Standard | Backend requests require `crypto_onramp_beta=v2` in `Stripe-Version`. The server adds the flag to the private-preview SDK’s API version. The November 7 quickstart example used `2026-03-25.dahlia` and the [[source-stripe-crypto-onramp-embedded-components#December 29, 2026 · Embedded Components onramp quickstart|December 29 quickstart]] uses `2026-12-16.endive`. React Native REST examples changed from `2026-10-28.endive` to `2026-12-16.endive` on the same dates. These examples do not establish a minimum version. |",
+    "evidence": {
+      "S2864": {
+        "125": "All backend requests to the Stripe API must include the `Stripe-Version` header with the `crypto_onramp_beta=v2` flag:",
+        "128": "Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2",
+        "131": "The server code in this quickstart sets this header by adding `crypto_onramp_beta=v2` to the API version of the private-preview SDK.",
+        "311": "All backend requests to the Stripe API must include the `Stripe-Version` header with the `crypto_onramp_beta=v2` flag:",
+        "314": "Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2",
+        "317": "The server code in this quickstart sets this header by adding `crypto_onramp_beta=v2` to the API version of the private-preview SDK."
+      },
+      "S2861": {
+        "417": "  -H \"Stripe-OAuth-Token: $ACCESS_TOKEN\" \\",
+        "418": "  -H \"Stripe-Version: 2026-12-16.endive;crypto_onramp_beta=v2\""
+      }
+    }
+  },
+  "fallback-us": {
+    "topic": "wiki/concepts/stripe-crypto-onramp.md",
+    "line": 116,
+    "old": "**KYC tiers in Embedded Components.** L0 (name/phone/email/address as customer information) → L1 (+ DOB/SSN) → L2 (+ photo ID/selfie). The May 2026 guide required L0 submission before payment-method collection. The November guide permits Apple Pay or Google Pay collection before Link authentication/KYC on iOS, Android and React Native, while registration/authentication plus minimum identity submission are still required before `createCryptoPaymentToken`. Wallet phone/email go to Link registration, not `attachKYCInfo`. KYC name/address go to that API. L0/L1 verification is asynchronous — poll before session creation. When document collection is available and pending verification has finished, use `verifyIdentity` for L2 or `verifyDocuments` on the web. Completing the SDK flow submits documents. The back end must retrieve the CryptoCustomer using `customerId` and wait for the `tier: \"l2\"` entry in `kyc_tiers` to show `verification_status` of `verified`. A current tier can be pending/rejected and must not be read as verified. A failed L0 can be superseded by completed L1. Session creation returns 400 on pending verification. Minimum-identity, L1 and L2 error codes require their distinct step-up paths. L2 can also be required by risk rules below a tier's amount limit. See [[source-stripe-crypto-onramp-kyc-integration]] and the [[source-stripe-crypto-onramp-kyc-integration#December 29, 2026 · Integrate the KYC tier system for the Embedded Components onramp|December 29 guide]].",
+    "new": "**KYC tiers in Embedded Components.** L0 (name/phone/email/address as customer information), L1 (+ DOB/SSN) and L2 (+ photo ID/selfie). For a US customer with rejected L1, check L2 fallback eligibility before collecting KYC again. The December 29 Android, [[source-stripe-crypto-onramp-embedded-components-integration#December 29, 2026 · Integrate the Embedded Components onramp (iOS)|iOS]], React Native and [[source-stripe-crypto-onramp-embedded-components-integration#December 29, 2026 · Integrate the Embedded Components onramp (web)|Web guides]] allow eligible customers who passed address validation to proceed to identity verification after their first failed L1 attempt. After the L2 flow, retrieve the CryptoCustomer again and confirm verified L2 before retrying session creation. The May 2026 guide required L0 submission before payment-method collection. The November guide permits Apple Pay or Google Pay collection before Link authentication/KYC on iOS, Android and React Native, while registration/authentication plus minimum identity submission are still required before `createCryptoPaymentToken`. Wallet phone/email go to Link registration, not `attachKYCInfo`. KYC name/address go to that API. L0/L1 verification is asynchronous — poll before session creation. When document collection is available and pending verification has finished, use `verifyIdentity` for L2 or `verifyDocuments` on the web. Completing the SDK flow submits documents. The back end must retrieve the CryptoCustomer using `customerId` and wait for the `tier: \"l2\"` entry in `kyc_tiers` to show `verification_status` of `verified`. A current tier can be pending/rejected and must not be read as verified. A failed L0 can be superseded by completed L1. Session creation returns 400 on pending verification. Minimum-identity, L1 and L2 error codes require their distinct step-up paths. L2 can also be required by risk rules below a tier's amount limit. See [[source-stripe-crypto-onramp-kyc-integration]] and the [[source-stripe-crypto-onramp-kyc-integration#December 29, 2026 · Integrate the KYC tier system for the Embedded Components onramp|December 29 guide]].",
+    "evidence": {
+      "S2860": {
+        "286": "Your back end calls the [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API with the `customerId`. Inspect `kyc_tiers`, including each tier’s `verification_status` and `verification_errors`. If KYC hasn’t started, go to [Collect KYC](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-collect-kyc-if-needed).",
+        "288": "For US customers with rejected L1 verification, check [L2 fallback eligibility](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback) before collecting KYC again. An eligible customer can continue to [identity verification](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed) after their first failed L1 attempt if address validation passed.",
+        "993": "Retrieve the [CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) and check their current verification tier. If the customer is only verified at L0, first prompt them to complete the [KYC collection step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-collect-kyc-if-needed) by submitting their date of birth and Social Security number.",
+        "995": "After L1 is verified, or the customer meets the [L2 fallback prerequisites](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback), prompt them to complete the [identity verification step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed), where they provide a photo ID and selfie. After they complete the flow, retrieve the CryptoCustomer again and check the L2 verification status. When the status is `verified`, retry creating the CryptoOnrampSession."
+      },
+      "S2859": {
+        "360": "For US customers with rejected L1 verification, check [L2 fallback eligibility](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback) before collecting KYC again. An eligible customer can continue to [identity verification](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed) after their first failed L1 attempt if address validation passed.",
+        "1050": "After L1 is verified, or the customer meets the [L2 fallback prerequisites](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback), prompt them to complete the [identity verification step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed), where they provide a photo ID and selfie. After they complete the flow, retrieve the CryptoCustomer again and check the L2 verification status. When the status is `verified`, retry creating the CryptoOnrampSession."
+      },
+      "S2861": {
+        "410": "For US customers with rejected L1 verification, check [L2 fallback eligibility](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback) before collecting KYC again. An eligible customer can continue to [identity verification](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed) after their first failed L1 attempt if address validation passed.",
+        "1314": "After L1 is verified, or the customer meets the [L2 fallback prerequisites](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback), prompt them to complete the [identity verification step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed), where they provide a photo ID and selfie. After they complete the flow, retrieve the CryptoCustomer again and check the L2 verification status. When the status is `verified`, retry creating the CryptoOnrampSession."
+      },
+      "S2862": {
+        "193": "Your back end calls the [Retrieve a CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) API with the `customerId`. Inspect `kyc_tiers`, including each tier’s `verification_status` and `verification_errors`. If KYC hasn’t started, proceed to [Collect KYC](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-collect-kyc-if-needed).",
+        "195": "For US customers with rejected L1 verification, check [L2 fallback eligibility](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback) before collecting KYC again. An eligible customer can continue to [document verification](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed) after their first failed L1 attempt if address validation passed.",
+        "1019": "Retrieve the [CryptoCustomer](https://docs.stripe.com/api/crypto/customers/retrieve.md) and check their current verification tier. If the customer is only verified at L0, first prompt them to complete the [KYC collection step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-collect-kyc-if-needed) by submitting their date of birth and Social Security number.",
+        "1021": "After L1 is verified, or the customer meets the [L2 fallback prerequisites](https://docs.stripe.com/crypto/onramp/kyc-integration-guide.md#l2-fallback), prompt them to complete the [identity verification step](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-verify-identity-if-needed), where they provide a photo ID and selfie. After they complete the flow, retrieve the CryptoCustomer again and check the L2 verification status. When the status is `verified`, retry creating the CryptoOnrampSession."
+      }
+    }
+  },
+  "onramp-preview": {
+    "topic": "wiki/concepts/stripe-crypto-onramp.md",
+    "line": 20,
+    "old": "| **Embedded components** (headless SDK) | May 11, 2026 overview and integration guide: private preview with separate signup; November status unverified | May full guide covers Web, React Native, Android and iOS with custom UI through SDK and API; May quickstart covers web/React Native and links native samples. November same-URL hub points to a distinct quickstart and platform guides, whose current bodies were not captured here. |",
+    "new": "| **Embedded components** (headless SDK) | The May 11 overview described private preview with separate signup. The November 7 and December 29 Android, iOS, React Native and Web guides require onboarding for the private preview even in a sandbox and limit users to the US excluding New York. Separate EU instructions leave actual EU availability unresolved. | The May guide covers Web, React Native, Android and iOS with custom UI through SDK and API. The November hub points to platform guides. The November 7 and December 29 [[source-stripe-crypto-onramp-embedded-components#December 29, 2026 · Embedded Components onramp quickstart|quickstart]] captures both cover Web and React Native. See the [[source-stripe-crypto-onramp-embedded-components-integration#December 29, 2026 · Integrate the Embedded Components onramp (React Native)|React Native guide]] for the captured instructions. |",
+    "evidence": {
+      "S2861": {
+        "16": "- The Embedded Components onramp is only available to users in the US (excluding New York).",
+        "17": "- The Embedded Components API is in private preview. No API calls succeed until onboarding is complete, including in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes). To request access:",
+        "26": "- After onboarding is complete, obtain your secret key and [publishable API key](https://docs.stripe.com/keys.md#obtain-api-keys) from the [API keys page](https://dashboard.stripe.com/apikeys).",
+        "27": "- The server-side SDK bindings in this guide are only available in private-preview releases. Install the latest private-preview version listed in the [server-side SDKs](https://docs.stripe.com/sdks/server-side.md#stripeclient)."
+      },
+      "S2864": {
+        "5": "# Embedded Components onramp quickstart",
+        "7": "Build a fiat-to-crypto onramp flow with the Embedded Components SDK.",
+        "13": "For React Native, the production SDK is [@stripe/stripe-react-native](https://github.com/stripe/stripe-react-native). For web, use [@stripe/crypto](https://www.npmjs.com/package/@stripe/crypto).",
+        "19": "Install the private-preview release of the package and import it in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the Download link in the code editor."
+      },
+      "S2859": {
+        "16": "- The Embedded Components onramp is only available to users in the US (excluding New York).",
+        "17": "- The Embedded Components API is in private preview. No API calls succeed until onboarding is complete, including in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes). To request access:"
+      },
+      "S2860": {
+        "16": "- The Embedded Components onramp is only available to users in the US (excluding New York).",
+        "17": "- The Embedded Components API is in private preview. No API calls succeed until onboarding is complete, including in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes). To request access:"
+      },
+      "S2862": {
+        "16": "- The Embedded Components onramp is only available to users in the US (excluding New York).",
+        "17": "- The Embedded Components API is in private preview. No API calls succeed until onboarding is complete, including in a *sandbox* (A sandbox is an isolated test environment that allows you to test Stripe functionality in your account without affecting your live integration. Use sandboxes to safely experiment with new features and changes). To request access:",
+        "297": "> EU sessions support card payments. Set `payment_method_types` to `['card']`. Bank account payment methods aren’t supported for EU transactions.",
+        "345": "> For EU sessions, set `source_currency` to `eur`."
+      }
+    }
+  },
+  "oauth": {
+    "topic": "wiki/concepts/stripe-crypto-onramp.md",
+    "line": 123,
+    "old": "**Access token TTL**: 1 hour; refresh token returned on each use — store the latest; use in `Stripe-OAuth-Token` header.",
+    "new": "**Access tokens.** After consent the back end obtains an access token and, when issued, a refresh token. Keep both on the server. Use the access token in `Stripe-OAuth-Token` for onramp requests. The refreshed access token expires in one hour. Store the new refresh token securely for the next refresh.",
+    "evidence": {
+      "S2861": {
+        "219": "Before your back end retrieves the customer or creates an onramp session, complete [Authorize](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#step-authorize) with a LinkAuthIntent requesting `kyc.status:read` and `crypto:ramp`, then [retrieve access tokens](https://docs.stripe.com/crypto/onramp/embedded-components-integration-guide.md#retrieve-access-tokens) after consent succeeds. This also applies to newly registered customers. Keep the tokens on your back end and use the access token in the `Stripe-OAuth-Token` header.",
+        "1164": "The Retrieve Access Tokens API returns the OAuth tokens associated with a consented `LinkAuthIntent`: an access token and, when issued, a refresh token. After the user completes authorization, your back end can call this endpoint when it needs the tokens or securely store them for reuse. To limit credential exposure, we recommend that you don’t send OAuth access tokens or refresh tokens to the client. Use the access token (for example, in the `Stripe-OAuth-Token` header) in subsequent onramp API requests for that user.",
+        "1251": "| `access_token` | string | OAuth access token. Expires in 1 hour. Send it on subsequent API requests (for example, in the `Stripe-OAuth-Token` header). |",
+        "1252": "| `refresh_token` | string | A new OAuth refresh token. Store it securely for obtaining new access tokens when the current one expires. |",
+        "1254": "| `expires_in` | integer | TTL in seconds (3600, that is, 1 hour). |"
+      },
+      "S2862": {
+        "871": "The Retrieve Access Tokens API returns the OAuth tokens associated with a consented `LinkAuthIntent`: an access token and, when issued, a refresh token. After the user completes authorization, your back end can call this endpoint when it needs the tokens or securely store them for reuse. To limit credential exposure, we recommend that you don’t send OAuth access tokens or refresh tokens to the client. Use the access token (for example, in the `Stripe-OAuth-Token` header) in subsequent onramp API requests for that user.",
+        "958": "| `access_token` | string | OAuth access token. Expires in 1 hour. Send it on subsequent API requests (for example, in the `Stripe-OAuth-Token` header). |",
+        "959": "| `refresh_token` | string | A new OAuth refresh token. Store it securely for obtaining new access tokens when the current one expires. |",
+        "961": "| `expires_in` | integer | TTL in seconds (3600, that is, 1 hour). |"
+      }
+    }
+  },
+  "save-cards": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 247,
+    "old": "| `setup_future_usage` | At confirm time | Moved to Elements instance options |",
+    "new": "| Card saving during payment | At confirm time | Set the intended future use when creating Elements and match it in the server PaymentIntent’s `setup_future_usage`. Methods that cannot be saved are hidden during future-payment setup. See the client naming discrepancy below. |",
+    "evidence": {
+      "S2997": {
+        "211": "If your existing integration saves card details during payment, use the `setup_future_usage` option when creating the Elements instance, instead of passing it at the confirm payment stage with `stripe.confirmCardPayment`. Set the same value when you create the PaymentIntent.",
+        "213": "You can’t save certain payment methods during payment. You can still enable these [payment methods](https://docs.stripe.com/payments/payment-methods/integration-options.md) for other use cases, but customers won’t see them when they set up future payments.",
+        "223": "  setup_future_usage: 'off_session',",
+        "237": "  setup_future_usage: 'off_session',",
+        "249": "When you create the PaymentIntent on your server, set `setup_future_usage` to the same value that you passed to Elements:",
+        "256": "  -d setup_future_usage=off_session"
+      },
+      "S2996": {
+        "168": "Make sure the Elements options you provide (such as `captureMethod`, `setupFutureUsage`, and `paymentMethodOptions`) match the equivalent parameters you pass when creating and confirming the Intent. Mismatched parameters can result in unexpected behavior or errors.",
+        "177": "| `setupFutureUsage` | - `off_session` - `on_session` | Indicates that you intend to make future payments with the payment details collected by the Express Checkout Element. Not supported for Klarna using the Express Checkout Element. | No |"
+      }
+    }
+  },
+  "wallet-radius": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 57,
+    "old": "Logos and brand colors are wallet-controlled and cannot be changed. Customizable: button height (`buttonHeight`), border radius (via Appearance API `variables.borderRadius`), button themes.",
+    "new": "Wallets control their logos and brand colors. You can customize `buttonHeight` and button themes. On December 29 the [[source-stripe-express-checkout-element-accept-payment#December 29, 2026 · Accept a payment with the Express Checkout Element|acceptance guide]] illustrates `variables.borderRadius` and the [[source-stripe-express-checkout-element-migration#December 29, 2026 · Migrate to the express checkout element|migration guide]] shows `buttonExpressCheckoutBorderRadius`. The guides do not specify precedence.",
+    "evidence": {
+      "S2997": {
+        "263": "You can also use the `buttonExpressCheckoutBorderRadius` variable in the [Appearance](https://docs.stripe.com/elements/appearance-api.md?platform=web#commonly-used-variables) API.",
+        "284": "```javascript",
+        "287": "    // This controls the border-radius of the rendered express checkout element.",
+        "288": "    buttonExpressCheckoutBorderRadius: '4px',",
+        "298": "const elements = stripe.elements(options);"
+      },
+      "S2996": {
+        "573": "You can [style](https://docs.stripe.com/js/elements_object/create_express_checkout_element#express_checkout_element_create-options-buttonTheme) each payment method button differently. For examples of button themes and types, see [Google’s](https://developers.google.com/pay/api/web/guides/resources/customize) and [Apple’s](https://developer.apple.com/design/human-interface-guidelines/apple-pay#Using-Apple-Pay-buttons) resources. You can also use the `borderRadius` variable in the [Appearance API](https://docs.stripe.com/elements/appearance-api.md?platform=web#commonly-used-variables):",
+        "579": "  variables: {",
+        "580": "    // This controls the border-radius of the rendered Express Checkout Element",
+        "581": "    borderRadius: '4px',",
+        "586": "const elements = stripe.elements({clientSecret, appearance});",
+        "613": "  appearance: {",
+        "615": "      // This controls the border-radius of the rendered Express Checkout Element",
+        "616": "      borderRadius: '4px'",
+        "618": "  }"
+      }
+    }
+  },
+  "dashboard": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 286,
+    "old": "- New payment methods added from Dashboard activate without frontend changes",
+    "new": "- Dashboard activation alone does not guarantee display. Currency, payment method restrictions and intended use still affect availability. Methods that cannot be saved are excluded when setting up future payments.",
+    "evidence": {
+      "S2997": {
+        "18": "Enable the payment methods you want to support in your [payment methods settings](https://dashboard.stripe.com/settings/payment_methods). You must enable at least one payment method.",
+        "26": "For example, if you pass the `eur` currency on the `PaymentIntent` and enable OXXO in the Dashboard, your customer won’t see OXXO because OXXO doesn’t support `eur` payments.",
+        "28": "Stripe evaluates the currency, payment method restrictions, and other parameters to determine the list of supported payment methods. We prioritize payment methods that increase conversion and are most relevant to the currency and customer location.",
+        "213": "You can’t save certain payment methods during payment. You can still enable these [payment methods](https://docs.stripe.com/payments/payment-methods/integration-options.md) for other use cases, but customers won’t see them when they set up future payments."
+      }
+    }
+  },
+  "consent": {
+    "topic": "wiki/concepts/stripe-payment-intents.md",
+    "line": 150,
+    "old": "// On create: setup_future_usage: 'off_session'",
+    "new": "// Save a compatible method for agreed off-session use only.\n// Explicit setup_future_usage overrides checkbox saving.\n// Do not combine it with payment_method_save_usage.\n// If the customer declines, disable setup_future_usage on the server.\n// With recorded consent for this use, set setup_future_usage to 'off_session'.",
+    "evidence": {
+      "S3698": {
+        "21": "You’re responsible for your compliance with all applicable laws, regulations, and network rules when saving a customer’s payment details for future use, such as displaying a customer’s payment method to them in the checkout flow for a future purchase or charging them when they’re not actively using your website or app. Before saving or charging a customer’s payment method, make sure you:",
+        "22": "",
+        "23": "- Add terms to your website or app that state how you plan to save payment method details, such as:",
+        "24": "  - The customer’s agreement allowing you to initiate a payment or a series of payments on their behalf for specified transactions.",
+        "30": "- Keep a record of your customer’s written agreement to your terms.",
+        "54": "When creating a [PaymentIntent](https://docs.stripe.com/api/payment_intents/.md) on your server, also create a [CustomerSession](https://docs.stripe.com/api/customer_sessions/.md) providing the customer’s ID (using either `customer` for a `Customer` object or `customer_account` for a customer-configured `Account` object) and enabling the [payment_element](https://docs.stripe.com/api/customer_sessions/object.md#customer_session_object-components-payment_element) component for your session. Configure which saved payment method [features](https://docs.stripe.com/api/customer_sessions/create.md#create_customer_session-components-payment_element-features) you want to enable. For instance, enabling [payment_method_save](https://docs.stripe.com/api/customer_sessions/create.md#create_customer_session-components-payment_element-features-payment_method_save) displays a checkbox offering customers to save their payment details for future use.",
+        "56": "You can specify `setup_future_usage` on a PaymentIntent or Checkout Session to override the default behavior for saving payment methods. This ensures that you automatically save the payment method for future use, even if the customer doesn’t explicitly choose to save it. If you intend to specify `setup_future_usage`, don’t set `payment_method_save_usage` in the same payment transaction because `setup_future_usage` controls the save behavior.",
+        "175": "When confirming the PaymentIntent, Stripe.js automatically controls setting [setup_future_usage](https://docs.stripe.com/api/payment_intents/object.md#payment_intent_object-setup_future_usage) on the PaymentIntent and [allow_redisplay](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-allow_redisplay) on the PaymentMethod, depending on whether the customer checked the box to save their payment details.",
+        "195": "You can’t make all payment methods [reusable](https://docs.stripe.com/payments/accept-a-payment.md#save-payment-method-details) by enabling `setup_future_usage` in the Payment Intent. See [Payment method support](https://docs.stripe.com/payments/payment-methods/payment-method-support.md#additional-api-supportability) to learn more about which payment methods are compatible with `setup_future_usage`.",
+        "197": "Instead, you can save payment method details only when a customer selects a payment method that supports it. For example, if you accept both card payments and Giropay (which you can’t reuse), configure `setup_future_usage=off_session` on the `payment_method_options[card]` object.",
+        "199": "If the customer declines to have their payment details saved, disable `setup_future_usage` in the PaymentIntent on the server-side. We don’t support making this adjustment on the client-side."
+      }
+    }
+  },
+  "attempt": {
+    "topic": "wiki/concepts/stripe-payment-intents.md",
+    "line": 151,
+    "old": "// To charge later: off_session: true, confirm: true",
+    "new": "// Later, set off_session and confirm to true to attempt a new payment.\n// Authentication without an applicable exemption can make the attempt fail.",
+    "evidence": {
+      "S3698": {
+        "262": "When you’re ready to charge your customer *off-session* (A payment is described as off-session if it occurs without the direct involvement of the customer, using previously-collected payment information), use the ID of the `Customer` or customer-configured `Account` and the `PaymentMethod` ID to create a `PaymentIntent` with the amount and currency of the payment. Set a few other parameters to make the off-session payment:",
+        "264": "- Set [off_session](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-off_session) to true to indicate that the customer isn’t in your checkout flow to respond to any authentication requests. If, during your checkout flow, a partner (such as a card issuer or bank) requests authentication, Stripe requests exemptions using customer information from a previous *on-session* (A payment is described as on-session if it occurs while the customer is actively in your checkout flow and able to authenticate the payment method) transaction. If the conditions for exemption aren’t met, the `PaymentIntent` might throw an error.",
+        "265": "- Set [confirm](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-confirm) to true to trigger confirmation immediately when the `PaymentIntent` is created.",
+        "266": "- Set [payment_method](https://docs.stripe.com/api.md#create_payment_intent-payment_method) to the `PaymentMethod`’s ID.",
+        "267": "- Depending on how you represent customers in your integration, set either [customer_account](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-customer_account) to the ID of the customer-configured `Account` or [customer](https://docs.stripe.com/api.md#create_payment_intent-customer) to the ID of the `Customer`."
+      }
+    }
+  },
+  "shipping-form": {
+    "topic": "wiki/concepts/stripe-address-element.md",
+    "line": 18,
+    "old": "| `shipping` | Shipping address + optional reuse as billing | `shipping`; optionally also `billing_details` |",
+    "new": "| `shipping` | Shipping address, with reuse for billing when eligible and selected | `shipping` and, on address reuse, `billing_details` |",
+    "evidence": {
+      "S2989": {
+        "124": "Create the Elements from the same `Elements` object so customers can reuse an address. Which Element can show the checkbox depends on what you mount:",
+        "126": "- **Shipping and billing Address Elements**: With `stripe.elements()`, [syncAddressCheckbox](https://docs.stripe.com/js/elements_object/create#stripe_elements-options-syncAddressCheckbox) defaults to `'billing'`: customers can use their shipping address for billing with a checkbox above the billing form. Set it to `'shipping'` to let customers use their billing address for shipping instead, or `'none'` to hide the checkbox in both forms. If you also mount the Payment Element, it never shows its own address checkbox.",
+        "127": "- **Shipping Address Element and Payment Element, without a billing Address Element**: The Payment Element can show a checkbox depending on the selected payment method and the billing fields it collects. If it collects only a billing name, the checkbox lets customers reuse the shipping name.",
+        "128": "- **Standalone Address Element, or Payment Element without a shipping Address Element**: No address checkbox appears.",
+        "130": "For the checkbox to appear above the billing form, billing must accept every country that shipping allows in [allowedCountries](https://docs.stripe.com/js/elements_object/create_address_element#address_element_create-options-allowedCountries). For example, if shipping allows the US and Canada but billing allows only the US, the billing form hides the checkbox even when the customer selects the US. If billing blocks PO boxes with [blockPoBox](https://docs.stripe.com/js/elements_object/create_address_element#address_element_create-options-blockPoBox), shipping must also block them. For a checkbox above the shipping form, the same rules apply in reverse."
+      }
+    }
+  },
+  "billing-form": {
+    "topic": "wiki/concepts/stripe-address-element.md",
+    "line": 19,
+    "old": "| `billing` | Billing address only | `billing_details` |",
+    "new": "| `billing` | Billing address, with optional reuse for shipping when enabled on the shipping form | `billing_details` |",
+    "evidence": {
+      "S2989": {
+        "124": "Create the Elements from the same `Elements` object so customers can reuse an address. Which Element can show the checkbox depends on what you mount:",
+        "126": "- **Shipping and billing Address Elements**: With `stripe.elements()`, [syncAddressCheckbox](https://docs.stripe.com/js/elements_object/create#stripe_elements-options-syncAddressCheckbox) defaults to `'billing'`: customers can use their shipping address for billing with a checkbox above the billing form. Set it to `'shipping'` to let customers use their billing address for shipping instead, or `'none'` to hide the checkbox in both forms. If you also mount the Payment Element, it never shows its own address checkbox.",
+        "130": "For the checkbox to appear above the billing form, billing must accept every country that shipping allows in [allowedCountries](https://docs.stripe.com/js/elements_object/create_address_element#address_element_create-options-allowedCountries). For example, if shipping allows the US and Canada but billing allows only the US, the billing form hides the checkbox even when the customer selects the US. If billing blocks PO boxes with [blockPoBox](https://docs.stripe.com/js/elements_object/create_address_element#address_element_create-options-blockPoBox), shipping must also block them. For a checkbox above the shipping form, the same rules apply in reverse."
+      }
+    }
+  },
+  "checkbox": {
+    "topic": "wiki/concepts/stripe-address-element.md",
+    "line": 29,
+    "old": "In shipping mode, the customer can opt to use their shipping address as billing — if they do, it populates both fields automatically.",
+    "new": "Use a single `Elements` object. With both Address Elements, `syncAddressCheckbox` defaults to `billing` so the billing form can reuse shipping details. Set it to `shipping` to reverse the direction or `none` to hide both checkboxes. The receiving form must allow every country the source allows. If the receiving form blocks PO boxes, the source must also block them. With both forms mounted, the Payment Element never shows its own checkbox.\n\nWith a shipping Address Element and a Payment Element alone, the payment method and billing fields determine whether the Payment Element shows a checkbox. If it collects only a billing name, reuse covers just the shipping name. A standalone Address Element or a Payment Element without a shipping Address Element has no checkbox. See the [[source-stripe-address-element#December 29, 2026 · Address Element|December 29 guide]].",
+    "evidence": {
+      "S2989": {
+        "124": "Create the Elements from the same `Elements` object so customers can reuse an address. Which Element can show the checkbox depends on what you mount:",
+        "126": "- **Shipping and billing Address Elements**: With `stripe.elements()`, [syncAddressCheckbox](https://docs.stripe.com/js/elements_object/create#stripe_elements-options-syncAddressCheckbox) defaults to `'billing'`: customers can use their shipping address for billing with a checkbox above the billing form. Set it to `'shipping'` to let customers use their billing address for shipping instead, or `'none'` to hide the checkbox in both forms. If you also mount the Payment Element, it never shows its own address checkbox.",
+        "127": "- **Shipping Address Element and Payment Element, without a billing Address Element**: The Payment Element can show a checkbox depending on the selected payment method and the billing fields it collects. If it collects only a billing name, the checkbox lets customers reuse the shipping name.",
+        "128": "- **Standalone Address Element, or Payment Element without a shipping Address Element**: No address checkbox appears.",
+        "130": "For the checkbox to appear above the billing form, billing must accept every country that shipping allows in [allowedCountries](https://docs.stripe.com/js/elements_object/create_address_element#address_element_create-options-allowedCountries). For example, if shipping allows the US and Canada but billing allows only the US, the billing form hides the checkbox even when the customer selects the US. If billing blocks PO boxes with [blockPoBox](https://docs.stripe.com/js/elements_object/create_address_element#address_element_create-options-blockPoBox), shipping must also block them. For a checkbox above the shipping form, the same rules apply in reverse."
+      }
+    }
+  },
+  "embedded-methods": {
+    "topic": "wiki/concepts/stripe-crypto-onramp.md",
+    "line": 91,
+    "old": "- Credit, debit, Apple Pay, ACH (US only)",
+    "new": "- The [[source-stripe-crypto-onramp-embedded-setup#December 29, 2026 · Embedded onramp|December 29 embedded widget overview]] lists credit and debit cards. Contact Stripe sales to enable Apple Pay. For the separate Web Embedded Components integration, bank account collection requires ACH Direct Debit in the default payment method configuration. For ACH, pass `mandate_data` and collect the user’s IP address and user agent.",
+    "evidence": {
+      "S2865": {
+        "9": "Embed the Stripe fiat-to-crypto onramp directly on your website or mobile webview. Your customers complete their purchase without leaving your platform. Stripe acts as the *merchant of record* (The legal entity responsible for facilitating the sale of products to a customer that handles any applicable regulations and liabilities, including sales taxes. In a Connect integration, it can be the platform or a connected account) and handles all fraud liability, regulatory requirements, *know your customer* (Know your customer (KYC) regulations require that professionals and businesses make an effort to verify the identity, suitability, and risks involved with maintaining a business relationship. The procedures fall under the broader scope of anti-money laundering (AML) policy) (KYC) verifications, and sanctions screening.",
+        "20": "| **Payment methods** | Credit and debit cards. Contact your Stripe sales associate to enable Apple Pay. All supported payment methods are eligible for instant crypto delivery after KYC completion. |"
+      },
+      "S2862": {
+        "22": "     - For bank account payment collection, you must currently enable [ACH Direct Debit](https://docs.stripe.com/payments/ach-direct-debit.md#enablement) in your account’s default payment method configuration in the [Dashboard](https://dashboard.stripe.com/settings/payment_methods).",
+        "405": "For users paying with ACH, you also need to pass `mandate_data` and collect the user’s ip address and user agent."
+      }
+    }
+  },
+  "instant": {
+    "topic": "wiki/concepts/stripe-crypto-onramp.md",
+    "line": 92,
+    "old": "- All eligible for **instant crypto delivery** after KYC completion",
+    "new": "- The widget overview describes eligibility for instant delivery after KYC for supported methods. For Web Embedded Components, a successful `performCheckout` confirms the payment step. Confirm on-chain delivery separately when the session reaches `fulfillment_complete`.",
+    "evidence": {
+      "S2865": {
+        "20": "| **Payment methods** | Credit and debit cards. Contact your Stripe sales associate to enable Apple Pay. All supported payment methods are eligible for instant crypto delivery after KYC completion. |"
+      },
+      "S2862": {
+        "401": "You must implement a client-side callback that the SDK invokes to perform the onramp checkout. Have it call your back end, which calls the [onramp session checkout endpoint](https://docs.stripe.com/api/crypto/onramp_sessions/checkout.md) with the session ID. Your back end returns the `client_secret` from the response, which your callback then returns to the SDK. This callback might be called more than once during a single checkout, for example after the SDK handles a required next action such as 3DS.",
+        "403": "> Always call the onramp session checkout endpoint from within this callback—never call it directly from your back end outside of `performCheckout`. The SDK invokes the callback because it must handle any required payment next actions, such as 3DS authentication, between checkout calls. Calling the checkout endpoint directly might appear to succeed in a sandbox (where next actions are rarely required), but the transaction isn’t considered finalized until `performCheckout` returns a successful result.",
+        "968": "The SDK’s `performCheckout` callback covers the payment step synchronously on the client. Use the webhook on your server to track asynchronous fulfillment. In particular, the transition from `fulfillment_processing` to `fulfillment_complete`, which occurs after checkout resolves as the crypto delivery is confirmed on-chain.",
+        "970": "The session `status` field progresses through these states: `initialized` > `requires_payment` > `fulfillment_processing` > `fulfillment_complete`. The session moves to `rejected` if the session is blocked."
+      }
+    }
+  },
+  "delivery-webhooks": {
+    "topic": "wiki/concepts/stripe-crypto-onramp.md",
+    "line": 95,
+    "old": "Every session status change generates a webhook.",
+    "new": "The widget overview describes webhooks on status changes. For Web Embedded Components, Stripe sends `crypto.onramp_session.updated` for changes after creation. There is no creation event. Track the transition from `fulfillment_processing` to `fulfillment_complete` on the server. A blocked session moves to `rejected`.",
+    "evidence": {
+      "S2865": {
+        "17": "| **Stripe’s checkout infrastructure** | - Pre-populate transaction parameters (wallets, source and destination currencies, source and destination amounts, and supported networks) - Every session status change generates a webhook - Returning users can check out faster with [Link](https://docs.stripe.com/payments/link.md), the Stripe consumer account infrastructure |"
+      },
+      "S2862": {
+        "966": "Stripe sends a `crypto.onramp_session.updated` webhook every time the status of an onramp session changes after creation. Stripe doesn’t send an event when a new session is created. [Configure webhooks](https://docs.stripe.com/webhooks.md) in the Dashboard.",
+        "968": "The SDK’s `performCheckout` callback covers the payment step synchronously on the client. Use the webhook on your server to track asynchronous fulfillment. In particular, the transition from `fulfillment_processing` to `fulfillment_complete`, which occurs after checkout resolves as the crypto delivery is confirmed on-chain.",
+        "970": "The session `status` field progresses through these states: `initialized` > `requires_payment` > `fulfillment_processing` > `fulfillment_complete`. The session moves to `rejected` if the session is blocked."
+      }
+    }
+  },
+  "historical-widget": {
+    "topic": "wiki/concepts/stripe-crypto-onramp.md",
+    "line": 349,
+    "old": "- [[source-stripe-crypto-onramp-embedded]] — Embedded overview: payment methods (credit/debit/ApplePay/ACH), instant delivery, Link, webhooks per status change",
+    "new": "- [[source-stripe-crypto-onramp-embedded]] — Earlier embedded overview. For the December 29 widget payment methods and instant-delivery eligibility, see the [[source-stripe-crypto-onramp-embedded-setup#December 29, 2026 · Embedded onramp|updated overview]].",
+    "evidence": {
+      "S2865": {
+        "9": "Embed the Stripe fiat-to-crypto onramp directly on your website or mobile webview. Your customers complete their purchase without leaving your platform. Stripe acts as the *merchant of record* (The legal entity responsible for facilitating the sale of products to a customer that handles any applicable regulations and liabilities, including sales taxes. In a Connect integration, it can be the platform or a connected account) and handles all fraud liability, regulatory requirements, *know your customer* (Know your customer (KYC) regulations require that professionals and businesses make an effort to verify the identity, suitability, and risks involved with maintaining a business relationship. The procedures fall under the broader scope of anti-money laundering (AML) policy) (KYC) verifications, and sanctions screening.",
+        "17": "| **Stripe’s checkout infrastructure** | - Pre-populate transaction parameters (wallets, source and destination currencies, source and destination amounts, and supported networks) - Every session status change generates a webhook - Returning users can check out faster with [Link](https://docs.stripe.com/payments/link.md), the Stripe consumer account infrastructure |",
+        "20": "| **Payment methods** | Credit and debit cards. Contact your Stripe sales associate to enable Apple Pay. All supported payment methods are eligible for instant crypto delivery after KYC completion. |"
+      }
+    }
+  },
+  "terminal-capture": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "line": 517,
+    "old": "`payment_method_types` must include `'card_present'`. Use `capture_method: 'manual_preferred'` in `payment_method_options.card_present` to prefer manual capture.",
+    "new": "For card-present payments, include `card_present` in `payment_method_types`. Set `payment_method_options.card_present.capture_method` to `manual_preferred` to prefer manual capture.\n\nFor [[source-stripe-payments-alipay-plus#December 29, 2026 · Alipay+ payments|Alipay+]], use a network-connected Terminal with private-preview approval, a supported region and completed account and location onboarding. Specify `alipay_plus` explicitly in `payment_method_types`. One-time payments use automatic capture. Manual capture, partial capture and automatic payment method selection are unsupported. Full or partial refunds are available.",
+    "evidence": {
+      "S3708": {
+        "46": "Alipay+ is available in private preview for in-person payments on Stripe Terminal only. Enter your email to request access.",
+        "61": "Payment method activation: Approval required",
+        "66": "Your business must have access to the private preview, operate in a supported [Terminal region](https://docs.stripe.com/terminal/payments/regional.md), and complete account and location onboarding for Alipay+.",
+        "89": "Alipay+ supports one-time payments with automatic capture and full or partial refunds.",
+        "100": "  ✗ Manual capture",
+        "101": "  ✗ Partial capture",
+        "124": "Alipay+ is only available for payments processed through Terminal. It isn’t an online payment method, even though it uses the Payment Intents API.",
+        "128": "| Terminal | Supported in private preview. |",
+        "134": "| Dynamic payment methods and automatic payment methods | Not supported. Specify `alipay_plus` in `payment_method_types`. |",
+        "135": "| Offline payments | Not supported. You need a network connection. |"
+      }
+    }
+  },
+  "data-models": {
+    "topic": "wiki/concepts/stripe-data-pipeline.md",
+    "line": 10,
+    "old": "Stripe Data Pipeline continuously synchronizes selected listable public Stripe API resources to a Postgres database. See [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#December 29, 2026 · Real-time sync to Postgres|Real-time sync to Postgres]].",
+    "new": "Stripe Data Pipeline has two sync models. The public-preview Postgres sync continuously copies selected public Stripe API resources that support list endpoints. It excludes derived reporting datasets. Analytical exports to a warehouse or cloud storage include API-backed and derived reporting data, with availability varying by region and product. The models differ in schema, update timing and completeness. See the [[source-stripe-data-data-pipeline#December 29, 2026 · Data Pipeline|model comparison]] and [[source-stripe-data-data-pipeline-real-time-sync-to-postgres#December 29, 2026 · Real-time sync to Postgres|Real-time sync to Postgres]].",
+    "evidence": {
+      "S2921": {
+        "9": "[Stripe Data Pipeline](https://dashboard.stripe.com/settings/stripe-data-pipeline) syncs Stripe data to Postgres, a data warehouse, or cloud storage without writing code. Use it to query API-resource data for your application or combine reporting data with other business data for financial analysis. The available datasets, schema, and update timing depend on the sync model you choose. If you have questions about support for your data destination, contact [Stripe support](https://support.stripe.com/contact/email?topic=third_party_integrations&subject=Stripe%20Data%20Pipeline%20%28SDP%29).",
+        "13": "Choose a sync model based on the data, and update timing your workload needs before you set up a destination. Real-time Postgres sync and analytical exports differ in coverage and schema, not only delivery speed.",
+        "17": "| Intended workload | Query recent invoice status for your application with [real-time Postgres sync](https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres.md). | Analyze recognized revenue alongside other business data with [warehouse exports](https://docs.stripe.com/data/access-data-in-warehouse/data-warehouses.md) or [cloud storage exports](https://docs.stripe.com/data/access-data-in-warehouse/cloud-storage.md). |",
+        "18": "| Coverage | Public Stripe API resources that support list endpoints. Doesn’t include derived reporting datasets. | API-backed data and derived reporting datasets, including Revenue Recognition and fee reporting. Availability varies by region and product. |",
+        "19": "| Schema | API resources mapped to Postgres tables. See the [real-time sync schema](https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres/schema.md). | API-backed and derived reporting tables. See the [Stripe data schema](https://docs.stripe.com/data/schema.md). |",
+        "20": "| Freshness | Usually a few seconds. Some operations can take up to 10 minutes during public preview. See [sync limitations](https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres.md#limitations). | Dataset-specific cadence and freshness measured in hours. See [dataset freshness](https://docs.stripe.com/data/data-pipeline/data-freshness.md#dataset-freshness). |",
+        "21": "| Consistency and completeness | During public preview, a row can temporarily show an earlier state. | `Data landed` is the delivery time, not `Data as of`. For API-backed data, `Data as of` indicates the timestamp through which the snapshot includes all data. This varies for derived datasets. See [data freshness](https://docs.stripe.com/data/data-pipeline/data-freshness.md). |",
+        "27": "[Sync real-time data to Postgres (Public preview)](https://docs.stripe.com/data/data-pipeline/real-time-sync-to-postgres.md): Continuously sync Stripe data to your Postgres database to power your application without maintaining webhook infrastructure."
+      }
+    }
+  },
+  "descriptor": {
+    "topic": "wiki/concepts/stripe-payouts.md",
+    "line": 115,
+    "old": "Set the account descriptor for automatic and manual payouts in Dashboard payout settings. For a single manual payout, the Dashboard balance overview or API `statement_descriptor` can override it. Stripe falls back to `STRIPE` when neither value is set. The November 7, 2026 guide maps standard US ACH payouts to the 10-character ACH Company Entry Description and says Stripe silently truncates longer values before submission. The generic payout API request maximum is 22 characters. The beneficiary bank decides what appears. See [[source-stripe-payouts-statement-descriptors]].",
+    "new": "Set the account descriptor for automatic and manual payouts in Dashboard payout settings. For a single manual payout, the Dashboard balance overview or API `statement_descriptor` can override it. For Connect, a configured platform default applies only if precedence reaches it, the platform pays Stripe fees or has platform controls for the account, and the connected account both lacks API access and cannot use `read_write` OAuth. No Dashboard access satisfies both access conditions. If no descriptor applies, the fallback is `STRIPE`, subject to external factors such as the processing bank. The November 7, 2026 guide maps standard US ACH payouts to the 10-character ACH Company Entry Description and says Stripe silently truncates longer values before submission. The generic payout API request maximum is 22 characters. The beneficiary bank decides what appears. See [[source-stripe-payouts-statement-descriptors]].",
+    "evidence": {
+      "S2734": {
+        "9": "The statement descriptor used for Connect payouts varies according to the properties of the connected account and the conditions of the payout. We use a [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) for manual and automatic payouts. Beneficiary banks don’t guarantee that they’ll display statement descriptors—while Stripe shares this information with the beneficiary’s bank, it’s up to the beneficiary bank to decide what they actually display on the bank statement.",
+        "15": "> For standard US ACH payouts, the statement descriptor maps to the ACH **Company Entry Description** field, which the NACHA standard limits to 10 characters. Stripe silently truncates any descriptor longer than 10 characters before submitting to the banking partner. To ensure your descriptor appears as intended on US ACH payouts, use 10 characters or fewer.",
+        "19": "Connect platforms can configure a platform-wide default statement descriptor in their [Connect settings](https://dashboard.stripe.com/settings/connect/payouts/statement-descriptor). The default statement descriptor only applies to a connected account’s payout if the [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) falls to it and the account meets all of the following criteria:",
+        "21": "- The connected account belongs to a [platform that pays Stripe fees](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md), or you have [platform controls](https://docs.stripe.com/connect/platform-controls-for-stripe-dashboard-accounts.md) for it.",
+        "22": "- The connected account doesn’t have access to the Stripe API. Connected accounts only have access to the Stripe API if they can access the Stripe Dashboard.",
+        "23": "- The connected account can’t use the `read_write` OAuth scope.",
+        "25": "Because both API access and the `read_write` OAuth scope require access to the Stripe Dashboard, accounts without Dashboard access meet both the API access and OAuth scope criteria.",
+        "27": "Unless all of these criteria apply, the statement descriptor defaults to STRIPE. However, this default might be subject to other external factors, such as which bank processed the payout.",
+        "60": "If you don’t define any statement descriptor for your connected accounts, we default to `STRIPE` as the descriptor shown on your connected account’s bank statement."
+      }
+    }
+  },
+  "dispute-timing": {
+    "topic": "wiki/concepts/stripe-disputes.md",
+    "line": 17,
+    "old": "> The December 29 [[source-stripe-disputes-use-smart-disputes#December 29, 2026 · Use Smart Disputes|usage guide]] says auto-respond can submit a qualifying packet **before** the deadline. The same day’s [[source-stripe-smart-disputes#December 29, 2026 · Smart Disputes|overview]] and [[source-stripe-smart-disputes-setup#December 29, 2026 · Set up and configure Smart Disputes|setup guide]] describe sending an available response **at** the deadline. The overview requires auto-respond to be enabled and excludes disputes already answered or accepted. Check the Dashboard early and avoid relying on a final editing window. If auto-respond is off, you can send an available Smart Disputes response yourself or submit your own evidence by the deadline. If no packet is available, send a manual response before the deadline to contest the dispute.",
+    "new": "> The December 29 [[source-stripe-disputes-prevention#December 29, 2026 · Dispute prevention|prevention guide]] describes automatic submission before the deadline. The [[source-stripe-disputes-use-smart-disputes#December 29, 2026 · Use Smart Disputes|usage guide]] says auto-respond can submit a qualifying packet **before** the deadline. The same day’s [[source-stripe-smart-disputes#December 29, 2026 · Smart Disputes|overview]], [[source-stripe-smart-disputes-auto-respond#December 29, 2026 · Configure auto-respond settings for Smart Disputes|auto-respond settings guide]] and [[source-stripe-smart-disputes-setup#December 29, 2026 · Set up and configure Smart Disputes|setup guide]] describe sending an available response **at** the deadline. The overview requires auto-respond to be enabled and excludes disputes already answered or accepted. For **Needs evidence**, add evidence to meet the threshold. Check the Dashboard early and avoid relying on a final editing window. If auto-respond is off, you can send an available Smart Disputes response yourself or submit your own evidence by the deadline. If no packet is available, send a manual response before the deadline to contest the dispute.",
+    "evidence": {
+      "S2980": {
+        "39": "[Smart Disputes](https://docs.stripe.com/disputes/smart-disputes.md) automates evidence collection and submission for eligible card disputes. When you receive an eligible dispute, Stripe uses an AI rules engine to build a tailored evidence packet from your transaction data, cardholder data, and Stripe network data, then submits it automatically before the deadline.",
+        "41": "Smart Disputes complements dispute prevention: dispute prevention tools reduce the number of disputes you receive, while Smart Disputes handles eligible remaining disputes. It automates the response process so you don’t miss deadlines or spend time manually assembling evidence."
+      },
+      "S2985": {
+        "9": "When Smart Disputes auto-respond is on, Stripe sends an available evidence packet at the deadline, unless you already responded or accepted the dispute. You can still review and add to the response before submission, add evidence, send your own response, or accept the dispute. If the status is **Needs evidence**, add evidence to meet the threshold so Smart Disputes can send a response. See the [Smart Dispute statuses](https://docs.stripe.com/disputes/set-up-smart-disputes.md#smart-disputes-status) for more details.",
+        "16": "Changes apply immediately to disputes that still require a response. If you turn off auto-respond, make sure you send evidence by the deadline for any dispute you want to contest. If you don’t respond by the deadline, you lose the dispute."
+      }
+    }
+  },
+  "trial-without-pm": {
+    "topic": "wiki/concepts/stripe-payment-links.md",
+    "line": 104,
+    "old": "| Free trial without PM | `payment_method_collection: 'if_required'` | Subscriptions only; set `trial_settings.end_behavior.missing_payment_method` |",
+    "new": "| Trial without payment details | `payment_method_collection` set to `if_required` | For subscription products only, set `subscription_data.trial_period_days` and `subscription_data.trial_settings.end_behavior.missing_payment_method`. |",
+    "evidence": {
+      "S3646": {
+        "324": "To configure trials without payment methods for Payment Links in the API:",
+        "326": "- Configure the duration of the trial period using [subscription_data.trial_period_days](https://docs.stripe.com/api/payment-link/create.md#create_payment_link-subscription_data-trial_period_days).",
+        "327": "- Determine what happens when the trial period ends using [subscription_data.trial_settings.end_behavior.missing_payment_method](https://docs.stripe.com/api/payment-link/create.md#create_payment_link-subscription_data-trial_settings-end_behavior-missing_payment_method).",
+        "328": "- Set [payment_method_collection](https://docs.stripe.com/api/payment-link/create.md#create_payment_link-payment_method_collection) to `if_required`.",
+        "330": "This can only be done for Payment Links with subscription products. Learn how to [collect payment method information](https://docs.stripe.com/payments/checkout/free-trials.md#collect-payment) outside of Checkout before a customer’s trial ends. Otherwise, Stripe sends your customer an invoice."
+      }
+    }
+  },
+  "link-event": {
+    "topic": "wiki/concepts/stripe-payment-links.md",
+    "line": 123,
+    "old": "  - `client-reference-id` — reconciliation string, max 200 permitted characters; invalid values are silently discarded while checkout remains usable; sent in `checkout.session.completed` on payment completion",
+    "new": "  - `client-reference-id` — reconciliation string of up to 200 permitted characters. Invalid values are silently discarded and checkout remains usable. Stripe includes valid values in `checkout.session.completed` when the customer completes the Checkout Session. Payment clearance can follow later.",
+    "evidence": {
+      "S3646": {
+        "17": "A payment link is considered “paid for” when a Checkout Session is complete. You can see the payments for completed sessions in two different ways, depending on the type of payment link:",
+        "31": "To limit the number of payments with the API, pass the `restrictions[completed_sessions][limit]` parameter when you [create](https://docs.stripe.com/api/payment-link/create.md#create_payment_link-restrictions-completed_sessions-limit) or [update](https://docs.stripe.com/api/payment-link/update.md#update_payment_link-restrictions-completed_sessions-limit) a payment link. A payment link is considered “paid for” when Stripe sends the [checkout.session.completed](https://docs.stripe.com/api/events/types.md#event_types-checkout.session.completed) *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event."
+      },
+      "S3645": {
+        "143": "Some payment methods, such as bank debits or vouchers, might take between 2 and 14 days to confirm the payment. [Set up webhooks](https://docs.stripe.com/checkout/fulfillment.md#create-payment-event-handler) to send you notifications when the payment clears, so you can begin fulfillment."
+      }
+    }
+  },
+  "css": {
+    "topic": "wiki/concepts/stripe-elements.md",
+    "line": 58,
+    "old": "- **Appearance API**: full CSS-level customization (colors, fonts, border radius, etc.)",
+    "new": "- **Appearance API.** For Payment Intents, customize supported Elements with themes, variables and supported component rules. Each Element keeps its layout. Individual payment method Elements such as `CardElement` use `Style` instead. See the [[source-stripe-elements-appearance-api#December 29, 2026 · Elements Appearance API|Appearance API guide]] for supported selectors and properties.",
+    "evidence": {
+      "S2990": {
+        "9": "Stripe Elements supports visual customization, which allows you to match the design of your site with the `appearance` option. The layout of each Element stays consistent, but you can modify colors, fonts, borders, padding, and more.",
+        "11": "1. Pick a prebuilt [theme](https://docs.stripe.com/elements/appearance-api.md#theme) that most closely resembles your website.",
+        "12": "2. Customize the theme using [inputs and labels](https://docs.stripe.com/elements/appearance-api.md#inputs-and-labels). You can also set [variables](https://docs.stripe.com/elements/appearance-api.md#variables), such as the `fontFamily` and `colorPrimary` to broadly customize components appearing throughout each Element.",
+        "13": "3. If needed, fine-tune individual components and states using [rules](https://docs.stripe.com/elements/appearance-api.md#rules).",
+        "17": "This page covers Elements integrations that use the Payment Intents API. If you use Elements with the Checkout Sessions API, see [Customize the appearance of Checkout](https://docs.stripe.com/payments/checkout/customization/appearance.md?ui=elements).",
+        "19": "> The Elements Appearance API doesn’t support individual payment method Elements (such as `CardElement`). Use the [Style](https://docs.stripe.com/js/appendix/style) object to customize your Element instead.",
+        "308": "### All rules",
+        "325": "The following is the complete list of supported class names and corresponding states, pseudo-classes, and pseudo-elements.",
+        "391": "> Dropdown styling is limited on macOS. The appearance API for dropdowns primarily affects Windows systems. On macOS, you can’t style system dropdowns, such as the country selector, using these rules because of operating system restrictions.",
+        "469": "### Supported CSS properties"
+      }
+    }
+  },
+  "dashboard-methods": {
+    "topic": "wiki/concepts/stripe-dynamic-payment-methods.md",
+    "line": 10,
+    "old": "Dynamic payment methods is the default Stripe integration model where payment method selection is managed from the Dashboard — no code changes needed to add or remove methods. Stripe uses AI to determine which eligible payment methods to display and in what order for each checkout session.",
+    "new": "With dynamic payment methods, you manage payment method selection in the Dashboard. Stripe uses AI to choose which eligible methods to display and in what order for each checkout session. If webhooks automatically fulfill orders, adding delayed-confirmation methods may require a Payment Intents integration update. Listen for `payment_intent.succeeded` for success and `payment_intent.payment_failed` for a possible failure after initial confirmation.",
+    "evidence": {
+      "S3692": {
+        "45": "## (Recommended) Handle delayed notification payment methods",
+        "47": "If you set up *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to [automatically fulfill](https://docs.stripe.com/events/set-up-events.md) orders, then adding any payment methods with delayed payment confirmation might require you to update your Payment Intents integration.",
+        "49": "Listen for the `payment_intent.succeeded` event to handle successful payments. For payment methods with delayed notifications, also listen for `payment_intent.payment_failed` to handle failed payments that might occur after the initial confirmation."
+      }
+    }
+  },
+  "billing-default": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 163,
+    "old": "- `billingAddressRequired` — defaults to `true` unless shipping/payer/lineItem options are also passed",
+    "new": "- `billingAddressRequired` defaults to `true` unless you supply one of these options at creation or update. At creation, `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `emailRequired`, `shippingRates`, `applePay`, `lineItems` or `business` make it default to `false`. For subsequent updates the exceptions are limited to `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired` and `emailRequired`.",
+    "evidence": {
+      "S2996": {
+        "245": "The `billingAddressRequired` default depends on your integration:",
+        "247": "- If you pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `shippingRates`, `emailRequired`, `applePay`, `lineItems`, or `business` when creating the Express Checkout Element, or pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, or `emailRequired` to `element.update()`, `billingAddressRequired` defaults to false.",
+        "248": "- Otherwise, `billingAddressRequired` defaults to true.",
+        "367": "The `billingAddressRequired` default depends on your integration:",
+        "369": "- If you pass `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, `shippingRates`, `emailRequired`, `applePay`, `lineItems`, or `business` when creating the Express Checkout Element, or add `allowedShippingCountries`, `phoneNumberRequired`, `shippingAddressRequired`, or `emailRequired` to its `options` later, `billingAddressRequired` defaults to false.",
+        "370": "- Otherwise, `billingAddressRequired` defaults to true."
+      }
+    }
+  },
+  "merchant-click": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 179,
+    "old": "| `click` | Customer clicks a button | Request Apple Pay merchant tokens for MIT |",
+    "new": "| `click` | Customer clicks a button | For applicable Apple Pay merchant-initiated transactions, see the merchant token guidance below. |",
+    "evidence": {
+      "S2996": {
+        "357": "### Merchant initiated transactions (MIT) ",
+        "359": "To support recurring payments, deferred payments, or automatic reloads after your customer checks out with Apple Pay, request the relevant [merchant token type](https://docs.stripe.com/apple-pay/merchant-tokens.md?pay-element=ece#configure-apple-pay-merchant-tokens). Apple Pay merchant tokens help maintain payment continuity when customers change devices.",
+        "487": "### Merchant initiated transactions (MIT) ",
+        "489": "We provide specific options to configure for Apple Pay. Set the `applePay.recurringPaymentRequest` [option](https://docs.stripe.com/js/elements_object/create_express_checkout_element#express_checkout_element_create-options-applePay-recurringPaymentRequest) to specify a request to set up a recurring payment. When specified, Apple Pay issues a [merchant token](https://developer.apple.com/apple-pay/merchant-tokens/) and provides the customer with a way to manage payment methods for a recurring payment."
+      }
+    }
+  },
+  "merchant-token": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 214,
+    "old": "For recurring, deferred, or auto-reload Apple Pay payments, request the relevant merchant token type in the `click` event. Aligns with Apple Pay's latest guidelines.",
+    "new": "For Apple Pay recurring payments, deferred payments or automatic reloads, Stripe recommends the relevant merchant token. The migration guide describes this as optional. The React recurring-payment example configures `applePay.recurringPaymentRequest` through options. A `click` handler is not a universal requirement.",
+    "evidence": {
+      "S2996": {
+        "357": "### Merchant initiated transactions (MIT) ",
+        "359": "To support recurring payments, deferred payments, or automatic reloads after your customer checks out with Apple Pay, request the relevant [merchant token type](https://docs.stripe.com/apple-pay/merchant-tokens.md?pay-element=ece#configure-apple-pay-merchant-tokens). Apple Pay merchant tokens help maintain payment continuity when customers change devices.",
+        "487": "### Merchant initiated transactions (MIT) ",
+        "489": "We provide specific options to configure for Apple Pay. Set the `applePay.recurringPaymentRequest` [option](https://docs.stripe.com/js/elements_object/create_express_checkout_element#express_checkout_element_create-options-applePay-recurringPaymentRequest) to specify a request to set up a recurring payment. When specified, Apple Pay issues a [merchant token](https://developer.apple.com/apple-pay/merchant-tokens/) and provides the customer with a way to manage payment methods for a recurring payment.",
+        "493": "  applePay: {",
+        "494": "    recurringPaymentRequest: {",
+        "495": "      paymentDescription: 'My subscription',",
+        "505": "};"
+      },
+      "S2997": {
+        "418": "## Optional: Request an Apple Pay merchant token (MPAN)",
+        "420": "The express checkout element supports Apple Pay merchant tokens, which we recommend over device tokens to enable merchant-initiated transactions (MIT), such as recurring and deferred payments and automatic reloads. Merchant tokens (MPANs) connect your business with your customer’s Apple Wallet payment method, so they work across multiple devices and keep payment information active on a new device even when it’s removed from a lost or stolen device. See [Apple Pay merchant tokens](https://docs.stripe.com/apple-pay/merchant-tokens.md?pay-element=ece) for integration details."
+      }
+    }
+  },
+  "connect-scope": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "line": 235,
+    "old": "- **Payment Intents**: pass `stripeAccount` option on the Stripe instance before creating Elements",
+    "new": "- **Payment Intents.** If the platform creates direct charges or adds the token to a customer on the connected account, set `stripeAccount` on the frontend Stripe instance before creating the Express Checkout Element. Register each domain that displays it.",
+    "evidence": {
+      "S2996": {
+        "1419": "*Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) platforms that either create direct charges or add the token to a customer on the connected account must take additional steps.",
+        "1421": "1. On your front end, before creating the `ExpressCheckoutElement`, set the `stripeAccount` option on the Stripe instance:",
+        "1430": "2. [Register all of the domains](https://docs.stripe.com/payments/payment-methods/pmd-registration.md?dashboard-or-api=api#register-your-domain-while-using-connect) where you plan to show the Express Checkout Element."
+      }
+    }
+  }
+}

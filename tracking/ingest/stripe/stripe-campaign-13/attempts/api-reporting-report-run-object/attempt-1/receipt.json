@@ -1,0 +1,77 @@
+{
+  "job_id": "api-reporting-report-run-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reporting/report_run/object",
+  "raw_path": "raw/stripe-api-reporting-report-run-object-2026-11-07.md",
+  "raw_sha256": "d45d5314ec6100d0d8226972ed8c1b0a2a9653138a394feeccb1c15c9edd5682",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 30
+    },
+    {
+      "start": 31,
+      "end": 57
+    }
+  ],
+  "quotes": [
+    {
+      "text": "a message about the failure (populated when `status=failed`).",
+      "location": "raw/stripe-api-reporting-report-run-object-2026-11-07.md:39"
+    },
+    {
+      "text": "The file object representing the result of the report run (populated when `status=succeeded`).",
+      "location": "raw/stripe-api-reporting-report-run-object-2026-11-07.md:51"
+    },
+    {
+      "text": "This will be `pending` when the run is initially created.",
+      "location": "raw/stripe-api-reporting-report-run-object-2026-11-07.md:54"
+    },
+    {
+      "text": "Timestamp at which this run successfully finished",
+      "location": "raw/stripe-api-reporting-report-run-object-2026-11-07.md:57"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe entries to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 548-552 and 952-956 and reporting lookup",
+      "finding": "Routes payout reconciliation and public v1 events, without a Report Run object entry found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "lines 14-18",
+      "finding": "Contains Report Type update opt-in context, which is distinct from the object status and success/failure fields."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "lines 14-32",
+      "finding": "Explains automatic payout reporting and transaction lookup on a separate surface."
+    },
+    {
+      "path": "raw/stripe-api-reporting-report-run-2026-11-07.md",
+      "scope": "full capture, lines 1-31",
+      "finding": "Family explains creation starts processing, eventual file reference, events, and live-only qualification for certain report types."
+    }
+  ],
+  "findings": [
+    "reporting.report_run links report_type and parameters, with livemode describing the data mode. Starts pending. Success populates the nullable file result and succeeded_at timestamp, and failure populates a nullable error message.",
+    "The test fixture shows a pending balance.summary.1 run with interval parameters and null result, error and succeeded_at.",
+    "The family separately limits certain report types to live mode. The primary object example cannot establish general test availability."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Async state and state-dependent result/error fields provide critical integration behavior for Report Run consumers. Existing reconciliation and event sources do not route these object semantics.",
+  "proposed_routing": "Add an object section or sourced entry under Reporting API Report Runs in the provider index. Link Report Types, Files and the separate family events, with payout reporting only as applicable context.",
+  "uncertainties": [
+    "The primary does not specify timing, retry policy, failure codes, file retrieval authorization, or test availability by report type. The fixture shows pending only."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reporting/report_run/object describes a reporting.report_run, with report_type, report parameters and a livemode flag indicating the source data mode (raw lines 29-48). It is initially pending. On success result holds the file object and succeeded_at records Unix seconds. On failure error is populated with a message (raw lines 38-39 and 50-57). The test fixture has balance.summary.1, an interval and no result, error or success timestamp (raw lines 9-25). The primary does not specify timing, retries, actual report availability or retrieval authorization. The family separately says some reports are live-only.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/reporting/report_run/object. The provider index routes payout reconciliation and public v1 event guidance, leaving the exact Report Run response states and fields uncovered. Add a sourced object entry under Reporting next to the family and link result File and Report Types. The pending/succeeded/failed semantics and result versus error are factual (raw lines 38-57), while the expandable schema and Report Types URLs provide navigation. Preserve the test fixture scope (raw lines 9-25) and the family’s qualification for live-only types."
+  }
+}

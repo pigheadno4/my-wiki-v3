@@ -1,0 +1,66 @@
+{
+  "job_id": "api-tokens-create-pii",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tokens/create_pii",
+  "raw_path": "raw/stripe-api-tokens-create-pii-2026-11-07.md",
+  "raw_sha256": "4317f72f814da60520f6a4f7c6bd34bbe434f2b85493c2773f2eca2ea1151993",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    }
+  ],
+  "quotes": [
+    {
+      "text": "You can only use a PII token once.",
+      "location": "raw/stripe-api-tokens-create-pii-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-tokens-create-pii-2026-11-07.md:14"
+    },
+    {
+      "text": "\"type\": \"pii\"",
+      "location": "raw/stripe-api-tokens-create-pii-2026-11-07.md:28"
+    },
+    {
+      "text": "The PII this token represents.",
+      "location": "raw/stripe-api-tokens-create-pii-2026-11-07.md:36"
+    },
+    {
+      "text": "Returns the created PII token if it’s successful.",
+      "location": "raw/stripe-api-tokens-create-pii-2026-11-07.md:40"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Legacy APIs, Accounts Update and Persons Update links at lines 24, 828 and 1153",
+      "finding": "Adjacent receiving endpoints exist; creation and single-use constraints are missing from the matched Person route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-persons-update.md",
+      "scope": "Identity fields and agreement acceptance lines 14–22",
+      "finding": "Details supported PII token inputs for Person Update and separate representative terms re-acceptance requirements."
+    }
+  ],
+  "findings": [
+    "POST /v1/tokens with required pii creates a single-use PII token substitutable for id_number or id_number_secondary in Account or Person Update API methods.",
+    "Returns the PII token or raises an error. The Endive secret-key example uses a placeholder ID number and returns a test-mode token type pii, used=false."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The single-use limitation and exact Account/Person Update scope affect onboarding workflow and are missing from the existing consuming API references.",
+  "proposed_routing": "Add PII token creation under the Stripe provider's Tokens/Connect API routes and link from Accounts Update and Persons Update. Preserve separate roles of person_token and PII token.",
+  "uncertainties": [
+    "No expiry time, error code, full nested PII schema, live access policy or verification outcome is supplied. Linked update fields and errors are navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tokens/create_pii documents a single-use PII token in place of id_number or id_number_secondary in Account and Person Update (raw line 7). It requires the pii object and returns the created token or raises an error (raw lines 33-40). The POST example uses Stripe-Version: 2026-10-28.endive and a placeholder identification number, and shows a test pii token with used=false (raw lines 11-31). It gives no expiration, specific error codes or account verification result.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/tokens/create_pii. The Stripe index links to Persons Update, whose identity field section says these two fields accept PII tokens. The Create reference adds the required pii object, single-use constraint and explicit Account or Person Update scope (raw line 7 and raw lines 33-40). Add a Tokens/Connect route from both update sources. Keep detailed field and error links as navigation and the returned test token as a fixture (raw lines 18-31)."
+  }
+}

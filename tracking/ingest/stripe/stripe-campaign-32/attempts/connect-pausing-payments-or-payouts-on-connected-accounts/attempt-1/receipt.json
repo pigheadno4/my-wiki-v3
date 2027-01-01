@@ -1,0 +1,73 @@
+{
+  "job_id": "connect-pausing-payments-or-payouts-on-connected-accounts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/pausing-payments-or-payouts-on-connected-accounts",
+  "raw_path": "raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md",
+  "raw_sha256": "138036df8cfbfc8e4bd3d31a0a3a49054fef7fbbc77c2bdf50dfa633db167438",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 56
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This workflow isn’t available when using [Accounts v2]",
+      "location": "raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md:11"
+    },
+    {
+      "text": "Stripe doesn’t enforce these pauses in a sandbox.",
+      "location": "raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md:17"
+    },
+    {
+      "text": "These payouts remain in `pending` status for up to 10 days:",
+      "location": "raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md:29"
+    },
+    {
+      "text": "the payout is canceled and the funds are returned to the connected account’s balance.",
+      "location": "raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md:32"
+    },
+    {
+      "text": "You’re responsible for notifying these accounts when you pause their payments or payouts.",
+      "location": "raw/stripe-connect-pausing-payments-or-payouts-on-connected-accounts-2026-11-07.md:56"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 4403, 4410, 4433 and 4444",
+      "finding": "Indexes the connected-account actions and payout guides in separate component and funds-flow sections."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-dashboard-managing-individual-accounts.md",
+      "scope": "Find accounts and act on requirements",
+      "finding": "General Dashboard action surface. It does not cover the dated platform-paused outcome."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-manage-connected-account-payouts.md",
+      "scope": "Payout state and external-account failure",
+      "finding": "Separate payout lifecycle and external-account failure, with no detailed Dashboard pause/resume clock."
+    }
+  ],
+  "findings": [
+    "Loss-liable platforms can pause or unpause payments and payouts on the connected account’s Dashboard details, with Accounts v2 explicitly excluded. Sandbox pause can deactivate payment capabilities with no block on charge creation, and payout pause does not prevent creation (raw lines 9–19).",
+    "Live payment pause blocks charge creation and makes transfer, card payments and other methods inactive. Live payout pause blocks automatic and manual creation and stops in-progress payouts, with documented 10-day window from payout creation for resume or cancellation and balance return (raw lines 21–32).",
+    "API surfaces the affected enabled flag as false and requirements.disabled_reason as platform_paused. Restricted accounts can be filtered, Express sees a platform-directed notice, and platforms notify accounts without Stripe-hosted Dashboard (raw lines 34–56)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Dashboard and payout-state coverage omits the explicit Accounts v2 exclusion, sandbox non-enforcement, ten-day recovery/cancellation, disabled reason and notification roles.",
+  "proposed_routing": "Propose a dated Platform pause of connected-account payments or payouts section in wiki/sources/source-stripe-connect-manage-connected-account-payouts.md, accessible from wiki/stripe-index.md#Connect charges, transfers and payouts and wiki/sources/source-stripe-connect-dashboard-managing-individual-accounts.md#Find accounts and act on requirements.",
+  "uncertainties": [
+    "The example has both enabled flags false, while the prose scopes the applicable flag to the action. Preserve the distinction (raw lines 34–45).",
+    "The guide does not establish treatment of a payout already submitted to a bank, exact enforcement for the tenth-day boundary, or full Dashboard owner notification behavior (raw lines 27–32, 52–56)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/pausing-payments-or-payouts-on-connected-accounts, the November 7 guide allows a platform liable for a connected account’s negative balance to pause or unpause payments and payouts from the account’s Dashboard details. Accounts v2 is excluded. Sandbox accepts the pause setting without enforcing it, so sandbox payment capabilities can deactivate without blocking charge creation and sandbox payouts can still be created (raw lines 9-19). In live mode, payment pause blocks charges and inactivates transfer, `card_payments` and other payment capabilities. Payout pause blocks new manual and automatic payouts and stops payouts in progress. They stay `pending` for up to 10 days from payout creation: unpause in that window to resume, otherwise Stripe cancels and returns funds to the connected balance (raw lines 21-32). Account API reflects the affected `charges_enabled` or `payouts_enabled` as false, depending on the action, with `requirements.disabled_reason=platform_paused`. Platform operators can filter restricted accounts, Express users see a notice to contact the platform, and the platform must notify connected accounts without a Stripe-hosted Dashboard, including Custom (raw lines 34-56). The capture supplies no observed payout outcome or explicit already-bank-submitted case.",
+    "Q2": "For https://docs.stripe.com/connect/pausing-payments-or-payouts-on-connected-accounts, select source_required and place a dated pause section in wiki/sources/source-stripe-connect-manage-connected-account-payouts.md under wiki/stripe-index.md#Connect charges, transfers and payouts. Cross-link wiki/sources/source-stripe-connect-dashboard-managing-individual-accounts.md#Find accounts and act on requirements for the operator surface. The account-version and loss-liability gate, live versus sandbox behavior, 10-day payout transition and role-specific notices are factual evidence (raw lines 9-32, raw lines 34-56). Dashboard list, Accounts API and capability links provide adjacent navigation. Preserve that the 10 days start at payout creation, that the flag follows the particular action despite a two-false example, and that the documentation does not establish bank-submitted behavior or a live result."
+  }
+}

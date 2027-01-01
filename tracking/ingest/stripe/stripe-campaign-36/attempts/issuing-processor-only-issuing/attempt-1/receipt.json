@@ -1,0 +1,82 @@
+{
+  "job_id": "issuing-processor-only-issuing",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/processor-only-issuing",
+  "raw_path": "raw/stripe-issuing-processor-only-issuing-2026-11-07.md",
+  "raw_sha256": "8ae54cfec1a4e70351a1248a498756953bf0c35550b8a5bcd9e107894c2e6662",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 153
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Instead, Stripe contacts your authorization endpoint so you can approve or decline transactions based on the state of the cardholder’s balance (outside of Stripe).",
+      "location": "raw/stripe-issuing-processor-only-issuing-2026-11-07.md:15"
+    },
+    {
+      "text": "Stripe calculates the amount to settle based on clearing files received from the card network so you can meet the funding obligation.",
+      "location": "raw/stripe-issuing-processor-only-issuing-2026-11-07.md:19"
+    },
+    {
+      "text": "You’re responsible for making sure that funds are in the settlement account for these transactions.",
+      "location": "raw/stripe-issuing-processor-only-issuing-2026-11-07.md:65"
+    },
+    {
+      "text": "You need to use the synchronous webhook to approve each authorization based on the available balance for your cardholder ledger.",
+      "location": "raw/stripe-issuing-processor-only-issuing-2026-11-07.md:73"
+    },
+    {
+      "text": "You and the BIN sponsor are responsible for handling the legal and compliance aspects of your card program.",
+      "location": "raw/stripe-issuing-processor-only-issuing-2026-11-07.md:127"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "The root catalog directs Stripe material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing, lines 1558–1595, and May 2026 preview route at 4334",
+      "finding": "Catalog includes API and preview Settlement sources without a separate processor-only guide in these locations."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions and Funding, lines 52–85 and 125–127",
+      "finding": "The concept routes general authorization, transaction, external settlement reporting and balance funding. This model needs its own exception and external ledger route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-settlements-object.md",
+      "scope": "May 2026 preview Issuing Settlement Mastercard network, lines 12–18",
+      "finding": "Existing source concerns the network enum and externally funded reporting. This guide places that API in a larger sponsor and issuer workflow."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions-object.md",
+      "scope": "Capture, refund and reversal signs and Links and optional fields, lines 18–38",
+      "finding": "The generic object source presents linked Balance Transaction examples. The processor-only guide provides a distinct scope where the user is told to ignore balance transactions."
+    }
+  ],
+  "findings": [
+    "With processor-only Issuing, the platform, issuer/sponsor, network and Stripe have separate funding and processing duties. Cardholder balances and program ledger live outside Stripe.",
+    "The authorizer runs a synchronous external-balance check. Clearing files drive Stripe’s calculation while the issuer holds the settlement account and the platform funds it.",
+    "Sponsor licensing, BIN installation/configuration and funded penny testing are sequential. The guide also separates externally provisioned dispute credit, end-of-day lost dispute settlement and separately approved ATM usage."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The processor-only model has durable funding, ledger, sponsor, dispute and approval boundaries that cannot be inferred from standard Issuing Balance or Settlement object references.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-processor-only-issuing.md under wiki/stripe-index.md#api/issuing with reciprocal routes from wiki/concepts/stripe-issuing.md#Funding and #Authorizations and transactions and a cross-link to the May 2026 preview Issuing Settlement Mastercard source.",
+  "uncertainties": [
+    "This dated guide does not establish program licensing, network certification, the result of a particular settlement, ATM access or legal sufficiency. The under-USD-100 testing amount is an aim.",
+    "Linked real-time authorization, transaction, dispute and integration guides provide separate contracts. External ledger and Balance Transaction applicability are model-specific."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/processor-only-issuing describes a processor-only model. Stripe connects to the network, manufacturer and BIN sponsor, but the platform owns funding methodology, money movement and external cardholder ledger. There is no central Issuing Balance in this model. The issuer holds the settlement account, the platform tops it up, and Stripe calculates amounts from network clearing files (raw lines 9-43). Obtain a BIN through the sponsor, coordinate installation and configuration, then fund the issuer account for penny testing. Under USD 100 is a testing aim, not a limit (raw lines 45-65). Use a synchronous authorization webhook to decision against the external cardholder balance; the guide says references to balance transactions do not apply to this transaction model. Create a dispute via API and provisionally credit the cardholder outside Stripe before the outcome. The guide says a lost dispute increases that day’s settlement obligation, and ATM access requires approval (raw lines 67-83). Physical and digital designs require the documented advance sponsor and network review. Hosted 3DS co-branding differs from in-app verification, and the platform and sponsor own legal/compliance framing (raw lines 109-129). Maintain the ledger, fund settlement and report to the sponsor, and use the Dashboard, Sigma, Data Pipeline, or stored events for reporting as applicable (raw lines 131-147). The capture provides no actual program license, successful test or settlement proof.",
+    "Q2": "https://docs.stripe.com/issuing/processor-only-issuing is source_required under wiki/stripe-index.md#api/issuing, with a dedicated source linked from wiki/concepts/stripe-issuing.md#Funding and #Authorizations and transactions. Cross-link wiki/sources/source-stripe-api-issuing-settlements-object.md#May 2026 preview Issuing Settlement Mastercard network and the generic Transaction object scope. The guide adds external cardholder balances, separate Stripe/issuer/platform funding responsibilities, synchronous authorization and external dispute credit/settlement effects beyond generic object and ordinary Issuing Balance routes (raw lines 11-31, raw lines 67-83, raw lines 131-139). It supplies factual evidence for these program-level mechanics, while the linked processor-only integration, API, and card guides are distinct navigation (raw lines 67-83, raw lines 149-153). Preserve program/model scope, ATM approval and the testing-amount aspiration without assuming product or legal eligibility (raw lines 45-65, raw lines 73-83)."
+  }
+}

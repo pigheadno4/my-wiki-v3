@@ -1,0 +1,43 @@
+--- raw/stripe-batch-api-best-practices-2026-11-07.md
++++ raw/stripe-batch-api-best-practices-2026-12-29.md
+@@ -4,23 +4,23 @@
+ 
+ ## Use validation for critical operations
+ 
+-Keep `skip_validation` set to `false` (the default) for operations where partial processing would cause issues. Validation ensures your entire file is well-formed before Stripe executes any requests.
++Set `skip_validation` to `false` for operations where partial processing would cause issues. Validation ensures your entire file is well-formed before Stripe executes any requests.
+ 
+ Set `skip_validation` to `true` when you’ve already validated your input data and want faster job startup, or when processing partial results is acceptable.
+ 
+ ## Split large workloads
+ 
+-Each batch job accepts an input file of up to 2 million lines and up to 5 GB. Split your workload by line count, which is easier to control than file size, and generate input files of at most 2 million lines each. If your lines are large, also confirm that each file is 5 GB or smaller.
++Each batch job accepts an input file of up to 5 GB. The default line limit is 2 million, but some endpoints have lower limits. Check your target endpoint’s limit in [Supported endpoints](https://docs.stripe.com/batch-api/supported-endpoints.md), and split your workload so each file stays within both limits.
+ 
+ Submit the batch jobs sequentially, and wait for one job to finish before you create the next. Running several large batch jobs concurrently might be slower and less reliable than running the same work as sequential jobs.
+ 
+ ## Test with a small batch first
+ 
+-Validation can’t catch errors that depend on the state of the objects you reference, such as a subscription that isn’t active. Before you submit a large job, run a batch job with a few lines and check the results file for non-`200` statuses. A test batch catches these errors before they affect your full workload.
++Validation can’t catch errors that depend on the state of the objects you reference, such as a subscription that uses a feature that flexible billing mode doesn’t support. Before you submit a large job, run a batch job with a few lines and check the results file for non-`200` statuses. A test batch catches these errors before they affect your full workload.
+ 
+ ## Verify resource state before batching
+ 
+-Confirm that all target resources are in the required state before submitting a batch. For example, subscriptions must be active before they can be migrated with `/v1/subscriptions/:id/migrate`. Batch jobs execute the target operation directly and don’t change resource state as a prerequisite.
++Confirm that all target resources are in the required state before submitting a batch. For example, `/v1/subscriptions/:id/migrate` doesn’t check a subscription’s status and also migrates canceled and incomplete subscriptions, so include only the subscriptions you want to migrate. Batch jobs execute the target operation directly and don’t change resource state as a prerequisite.
+ 
+ ## Handle errors in results
+ 
+@@ -40,10 +40,9 @@
+ 
+ Individual requests can fail if the target resource isn’t in the expected state. For example, when using `/v1/subscriptions/:id/migrate`:
+ 
+-- **Subscription isn’t active**: The subscription must have an `active` status before you can migrate it. Canceled or incomplete subscriptions return a `400` error with `resource_invalid_state`.
+-- **Subscription already migrated**: Attempting to migrate a subscription that has already been migrated returns an error.
++- **Subscription uses an unsupported feature**: Migrating a subscription that uses a feature flexible billing mode doesn’t support returns a `400` error with `param` set to `billing_mode.type`.
+ 
+-These per-request errors appear in the results file with a non-`200` status code. The batch job itself still completes successfully.
++These per-request errors appear in the results file with a non-`200` status code. The batch job itself still completes successfully. Migrating a subscription that’s already on flexible billing mode isn’t an error: the request returns `200` and leaves the subscription unchanged.
+ 
+ ### Path parameter mismatches
+ 

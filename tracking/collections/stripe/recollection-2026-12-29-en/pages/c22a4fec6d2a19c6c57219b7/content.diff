@@ -1,0 +1,76 @@
+--- raw/stripe-cli-sandbox-2026-11-07.md
++++ raw/stripe-cli-sandbox-2026-12-29.md
+@@ -1,36 +1,50 @@
+ ## sandbox
+ 
+-If your CLI isn't logged into Stripe, this command provisions a new sandbox with working test API keys, without requiring an account. This enables you, a coding agent, or an automated workflow to start building a Stripe integration immediately.
+-
+-Your temporary sandbox credentials are saved to your CLI profile so that other commands work without needing to log in. You can convert a sandbox into a full Stripe account within seven days with the `sandbox claim` command.
+-
+-If you're already [logged in](https://docs.stripe.com/cli/login.md), `sandbox create` opens the sandbox management page in your Stripe Dashboard.
+-
+-> Sandbox environments expire after 7 days. Claim your sandbox before it expires by running `stripe sandbox claim` to keep your account and data.
++Create and claim Stripe [sandboxes](https://docs.stripe.com/sandboxes.md).
+ 
+ **Command:** `stripe sandbox <command> [flags]`
+ 
+ ### Subcommands
+ 
+-- `create`
+-  Provision a new sandbox environment with test API keys. Uses a proof-of-work challenge to verify the request, then saves the keys to your current CLI profile so subsequent `stripe` commands work immediately.
++- `create [name]`
++  If you're [logged in](https://docs.stripe.com/cli/login.md) to an account, this command creates a new sandbox within it. By default, it copies the live account's settings and data. If you don't pass a name, the CLI prompts you for one.
++
++If you're logged out but [pass an API key](https://docs.stripe.com/cli/api_keys.md), this command opens the sandbox management page in the Stripe Dashboard of the associated account.
++
++If you're logged out and provide no credentials, this command creates a [claimable sandbox](https://docs.stripe.com/sandboxes/claimable-sandboxes.md), which doesn't require an account. Its credentials expire after 7 days, unless you [claim it](https://docs.stripe.com/cli/sandbox.md#sandbox-claim).
++
++Your temporary sandbox credentials are saved to your CLI profile so that other commands work without needing to log in. The test API key has these additional limits:
++
++- 1,000 requests per key in a three-day fixed window.
++- 50 requests per second per key.
+ 
+ - `claim`
+-  Open the claim URL for your active sandbox in a browser. After claiming, run `stripe login` to get permanent keys.
++  If you created a claimable sandbox, you can claim it within 7 days by linking it to a Stripe account. This command opens a claim URL in your default browser that lets you link the sandbox to a new or existing Stripe account.
++
++After claiming, replace the temporary key with a regular sandbox API key to use regular sandbox rate limits.
+ 
+ ### Flags for sandbox create
+ 
++- `--create-blank`
++  Create a blank sandbox instead of copying the active live account's settings and data. Requires `--country` and a CLI login with an active live account.
++
++- `--country <code>`
++  The two-letter country code for a blank sandbox, such as `US`. Required with `--create-blank` and only valid with that flag. Requires a CLI login with an active live account.
++
++- `-s, --show-headers`
++  Show request and response headers for sandbox creation. Requires a CLI login with an active live account.
++
+ - `--email <address>`
+-  The email address is used to prefill the account registration form when you claim the sandbox. Required unless `--from-git` is used. Mutually exclusive with `--from-git`.
++  For claimable sandbox creation, use this email address to prefill the account registration form when you claim the sandbox. Required unless `--from-git` is used. Mutually exclusive with `--from-git`.
+ 
+ - `--from-git`
+-  Infer your email and full name from `git config user.email` and `git config user.name`. Mutually exclusive with `--email`.
++  For claimable sandbox creation, infer your email and full name from `git config user.email` and `git config user.name`. Requires `git config user.email` to be set. Mutually exclusive with `--email`.
+ 
+ - `--full-name <name>`
+-  Your full name (optional). Automatically inferred if `--from-git` is used.
++  Your full name for claimable sandbox creation (optional). Overrides the name inferred when `--from-git` is used.
+ 
+ - `--non-interactive`
+-  Print output directly without waiting for input. Useful for scripting and agent-assisted workflows.
++  Skip interactive prompts. When creating a sandbox under an active live account, provide a name and run `stripe login` afterward to authorize CLI access. For claimable sandbox creation or the Dashboard fallback, print output directly without waiting for input.
+ 
+ ### Flags for sandbox claim
+ 
+@@ -60,7 +74,7 @@
+ This sandbox expires 2026-06-23 (in 7 days). Claim it before then by using the above claim_url or running `stripe sandbox claim`.
+ ```
+ 
+-**Create a sandbox using git config**
++**Create a sandbox from Git configuration**
+ 
+ ```sh
+ stripe sandbox create --from-git

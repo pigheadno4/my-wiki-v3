@@ -1,0 +1,144 @@
+--- raw/stripe-mobile-digital-goods-checkout-2026-11-07.md
++++ raw/stripe-mobile-digital-goods-checkout-2026-12-29.md
+@@ -19,13 +19,13 @@
+ This guide shows you how to:
+ 
+ - Collect payment information with Checkout.
+-- Model your credit packages with *Products* (Products represent what your business sells—whether that's a good or a service), *Prices* (Prices define how much and how often to charge for products. This includes how much the product costs, what currency to use, and the interval if the price is for subscriptions), and either *Customers* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) or *customer-configured* (Account configurations represent role-based functionality that you can enable for accounts, such as merchant, customer, or recipient) [Accounts](https://docs.stripe.com/api/v2/core/accounts.md).
++- Model your credit packages with *Products* (Products represent what your business sells—whether that's a good or a service), *Prices* (Prices define how much and how often to charge for products. This includes how much the product costs, what currency to use, and the interval if the price is for subscriptions), and either *Customers* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) or *customer-configured* (Account configurations represent role-based functionality that you can enable for accounts, such as merchant, customer, or recipient) [Accounts](https://docs.stripe.com/api/v2/core/accounts.md).
+ - Use *Universal Links* (Use Universal links on iOS and macOS to link directly to in-app content. They're standard HTTPS links, so the same URL works for your website and your app) to redirect directly to your app from Checkout.
+-- Monitor *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to update your customer’s in-app currency balance.
++- Monitor *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to update your customer’s in-app currency balance.
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -83,21 +83,20 @@
+ 
+ Next, install the Stripe CLI. The CLI provides the [webhook](https://docs.stripe.com/webhooks.md#test-webhook) testing you’ll need, and you can run it to create your products and prices.
+ 
+-Install the Stripe CLI with [npm](https://www.npmjs.com/):
++Install the Stripe CLI by running the script for your operating system:
++
++#### macOS or Linux
+ 
+ ```bash
+-npm install -g @stripe/cli@latest
+-```
+-
+-After installation, log in to your Stripe account:
++curl -fsSL https://cli.stripe.com/install.sh | sh
++export PATH="$HOME/.stripe/bin:$PATH"
++```
++
++After the installation finishes, log in to your Stripe account:
+ 
+ ```bash
+ stripe login
+ ```
+-
+-After you install the CLI, you can also install [agent tooling](https://docs.stripe.com/cli/agent/setup), or set up [autocompletion](https://docs.stripe.com/cli/completion).
+-
+-> For more installation options for Windows, macOS, Linux, and Docker, see the [Stripe CLI readme](https://github.com/stripe/stripe-cli#installation) on GitHub.
+ 
+ ## Create products and prices
+ 
+@@ -130,7 +129,7 @@
+ 
+ ```json
+ {
+-  "id": "prod_H94k5odtwJXMtQ",
++  "id": "{{PRODUCT_ID}}",
+   "object": "product",
+   "active": true,
+   "attributes": [
+@@ -156,7 +155,7 @@
+ 
+ ```bash
+   stripe prices create \
+-    -d product=prod_H94k5odtwJXMtQ \
++    -d product={{PRODUCT_ID}} \
+     -d unit_amount=1000 \
+     -d currency=usd
+ ```
+@@ -176,7 +175,7 @@
+   "metadata": {
+   },
+   "nickname": null,
+-  "product": "prod_H94k5odtwJXMtQ",
++  "product": "{{PRODUCT_ID}}",
+   "recurring": null,
+   "tax_behavior": "unspecified",
+   "tiers_mode": null,
+@@ -218,7 +217,7 @@
+ 
+ If your app doesn’t have an existing authentication provider, you can use [Sign in with Apple](https://developer.apple.com/sign-in-with-apple/).
+ 
+-You can [save payment method details](https://docs.stripe.com/payments/save-during-payment.md?platform=checkout) to have Checkout automatically attach the payment method to the `Account` for future reuse.
++You can [save payment method details](https://docs.stripe.com/payments/checkout/save-during-payment.md) to have Checkout automatically attach the payment method to the `Account` for future reuse.
+ 
+ #### Customers v1
+ 
+@@ -249,7 +248,7 @@
+ 
+ If your app doesn’t have an existing authentication provider, you can use [Sign in with Apple](https://developer.apple.com/sign-in-with-apple/).
+ 
+-You can [save payment method details](https://docs.stripe.com/payments/save-during-payment.md?platform=checkout) to have Checkout automatically attach the payment method to the `Customer` for future reuse.
++You can [save payment method details](https://docs.stripe.com/payments/checkout/save-during-payment.md) to have Checkout automatically attach the payment method to the `Customer` for future reuse.
+ 
+ ## Set up universal links [Client-side] [Server-side]
+ 
+@@ -382,7 +381,7 @@
+   const customerAccountId = user.stripeCustomerAccountID;
+ 
+   // The price ID from the previous step
+-  const priceId = '{{SUBSCRIPTION_PRICE_ID}}';
++  const priceId = '{{PRICE_ID}}';
+ 
+   const session = await stripe.checkout.sessions.create({
+     line_items: [
+@@ -489,7 +488,7 @@
+   const customerId = user.stripeCustomerID;
+ 
+   // The price ID from the previous step
+-  const priceId = '{{SUBSCRIPTION_PRICE_ID}}';
++  const priceId = '{{PRICE_ID}}';
+ 
+   const session = await stripe.checkout.sessions.create({
+     line_items: [
+@@ -576,7 +575,12 @@
+ 
+   func createCheckoutSession(completion: @escaping (URL) -> Void) {
+     // Send the login token to the `/create_checkout_session` endpoint
+-    let request = URLRequest(url: URL(string: "https://example.com/create-checkout-session?token=\(self.token)")!)
++    guard let token = self.token else {
++      // Handle the user not being logged in
++      return
++    }
++    var request = URLRequest(url: URL(string: "https://example.com/create-checkout-session?token=\(token)")!)
++    request.httpMethod = "POST"
+ 
+     let task = URLSession.shared.dataTask(with: request, completionHandler: { (data, response, error) in
+       guard let unwrappedData = data,
+@@ -615,7 +619,7 @@
+ 
+ ## Handle order fulfillment [Server-side]
+ 
+-After the purchase succeeds, Stripe sends you a `checkout.session.completed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests). When you receive this event, you can add the coins to the customer on your server.
++After the purchase succeeds, Stripe sends you a `checkout.session.completed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination). When you receive this event, you can add the coins to the customer on your server.
+ 
+ Checkout redirects your customer to the `success_url` when you [acknowledge you received the event](https://docs.stripe.com/webhooks.md#acknowledge-events-immediately). In scenarios where your endpoint is down or the event isn’t acknowledged properly, Checkout redirects the customer to the `success_url` 10 seconds after a successful payment.
+ 
+@@ -661,7 +665,7 @@
+ 
+   switch (eventType) {
+       case 'checkout.session.completed':
+-        const session = event.data.object;
++        const session = data.object;
+         // Payment is successful.
+         // Update the customer in your database to reflect this purchase.
+         const user = myUserDB.userForStripeCustomerID(session.customer);

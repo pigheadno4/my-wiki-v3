@@ -1,0 +1,82 @@
+{
+  "job_id": "api-forwarding-forwarding-requests-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/forwarding/forwarding_requests/create",
+  "raw_path": "raw/stripe-api-forwarding-forwarding-requests-create-2026-11-07.md",
+  "raw_sha256": "bc122f6ba12faf61729bf73a50657839fd508d2aa3fda6f9acfc3f52e48504e4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 61
+    },
+    {
+      "start": 62,
+      "end": 113
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The field kinds to be replaced in the forwarded request.",
+      "location": "raw/stripe-api-forwarding-forwarding-requests-create-2026-11-07.md:82"
+    },
+    {
+      "text": "Calculate and replace the request signature field",
+      "location": "raw/stripe-api-forwarding-forwarding-requests-create-2026-11-07.md:97"
+    },
+    {
+      "text": "The destination URL for the forwarded request. Must be supported by the config.",
+      "location": "raw/stripe-api-forwarding-forwarding-requests-create-2026-11-07.md:100"
+    },
+    {
+      "text": "The PaymentMethod to insert into the forwarded request. Forwarding previously consumed PaymentMethods is allowed.",
+      "location": "raw/stripe-api-forwarding-forwarding-requests-create-2026-11-07.md:106"
+    },
+    {
+      "text": "Returns a ForwardingRequest object.",
+      "location": "raw/stripe-api-forwarding-forwarding-requests-create-2026-11-07.md:113"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 568–574 and Vault and Forward concept line 722",
+      "finding": "Routes general Vault and Forward, processor and token-vault guides."
+    },
+    {
+      "path": "wiki/concepts/stripe-vault-and-forward.md",
+      "scope": "Lines 8–58",
+      "finding": "Existing flow and sensitive card/CVC/destination limits, but no explicit consumed PaymentMethod allowance or request_signature label."
+    },
+    {
+      "path": "wiki/sources/source-stripe-forwarding-third-party.md",
+      "scope": "Lines 14–37",
+      "finding": "The integration example illustrates configured third-party forwarding, optional-style sample fields and separate forwarded versus processor outcomes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-forwarding-token-vault.md",
+      "scope": "Lines 14–49",
+      "finding": "The own-vault routing gives PCI, first-request CVC and redaction boundaries that must qualify interpretation of consumed PaymentMethod forwarding."
+    }
+  ],
+  "findings": [
+    "Create ForwardingRequest requires replacements and a supported destination URL. Request body/headers, metadata and PaymentMethod are marked optional in the reference.",
+    "Forwarding a previously consumed PaymentMethod is allowed. The replacement enum includes request_signature as well as the listed card fields.",
+    "The Endive test example returns a ForwardingRequest, with separately embedded destination response details and masked example card values. It does not establish end-to-end processor execution."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed forwarding guides explain the integration and redaction boundary. This endpoint adds directly retrievable requiredness/configuration, the consumed PaymentMethod rule and request-signature replacement, which are absent from the general concept and should be kept distinct from CVC availability.",
+  "proposed_routing": "Add a dated Create ForwardingRequest API reference within source-stripe-vault-and-forward, linked from the concept's ForwardingRequest Flow and Replacement Fields. Keep own-vault CVC scope and destination-response behavior in their existing guides.",
+  "uncertainties": [
+    "No signature algorithm or configuration shape, permission upgrade or all-destinations coverage, redaction guarantee, idempotency behavior, or endpoint error contract is stated here.",
+    "The endpoint allows forwarding a consumed PaymentMethod but supplies no promise of available CVC. The nested request and metadata links provide navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/forwarding/forwarding_requests/create documents creating a ForwardingRequest. The authenticated POST /v1/forwarding/requests example pins 2026-10-28.endive and uses an illustrative destination, PaymentMethod and replacements (raw lines 5-26). Required inputs are replacements and a destination URL supported by the config. The listed replacements include card fields and calculation/replacement of request_signature. PaymentMethod, request body/headers and metadata are optional in the parameter list, which expressly permits forwarding previously consumed PaymentMethods (raw lines 79-109). Success returns a ForwardingRequest (raw lines 111-113), and the test illustration carries masked fields and separate destination response status/body (raw lines 30-68). The capture gives no exact error, authorization upgrade, signature algorithm, CVC-availability or processor settlement contract.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/forwarding/forwarding_requests/create. Through wiki/index.md and wiki/stripe-index.md, stripe-vault-and-forward and its general, processor and own-vault guides already explain the default flow and configured-destination boundary. Add a dated Create reference to surface factual supported URL scope, required replacements, request_signature and consumed PaymentMethod allowance (raw lines 81-109). Keep that last allowance distinct from the own-vault guide's separately scoped CVC availability and keep the example's destination status distinct from Stripe's API outcome or processor payment success (raw lines 30-68). The nested request query and metadata links are navigation. The example does not resolve the documented response-status wording tension."
+  }
+}

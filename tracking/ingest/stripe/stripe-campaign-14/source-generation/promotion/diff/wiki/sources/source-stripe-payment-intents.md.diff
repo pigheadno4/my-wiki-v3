@@ -1,0 +1,100 @@
+--- wiki/sources/source-stripe-payment-intents.md
++++ wiki/sources/source-stripe-payment-intents.md
+@@ -5,6 +5,10 @@
+ date_updated: 2026-12-01
+ original_format: webpage
+ raw_files:
++  - "stripe-api-setup-intents-cancel-2026-11-07.md"
++  - "stripe-api-setup-intents-create-2026-11-07.md"
++  - "stripe-api-setup-intents-retrieve-2026-11-07.md"
++  - "stripe-api-setup-intents-update-2026-11-07.md"
+   - "stripe-api-payment-intents-create-2026-11-07.md"
+   - "stripe-api-payment-intents-retrieve-2026-11-07.md"
+   - "stripe-api-payment-intents-update-2026-11-07.md"
+@@ -112,6 +116,38 @@
+ 
+ - [[source-stripe-api-payment-intents-object]] — PaymentIntent object reference, including lifecycle states and transient diagnostics.
+ 
++- [[source-stripe-api-setup-intents-confirm]] — SetupIntent Confirm API transitions, client-secret requirements, and token precedence.
++
++- [[source-stripe-api-setup-intents-object]] — SetupIntent object statuses, payment-method ownership, and preceding attempt fields.
++
++- [[source-stripe-api-setup-intents-verify-microdeposits]] — SetupIntent microdeposit verification. The PaymentIntent and mandate setup routes are separate.
++
++### November 2026 SetupIntent Cancel API
++
++The [November 7 Cancel reference](https://docs.stripe.com/api/setup_intents/cancel) documents `POST /v1/setup_intents/{id}/cancel`. The SetupIntent must be in `requires_payment_method`, `requires_confirmation` or `requires_action`. A direct cancel is unavailable for a Checkout Session's SetupIntent. The reference directs callers to [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire.md) (Cancel raw lines 5–9).
++
++The ID is required. Optional `cancellation_reason` accepts `abandoned`, `requested_by_customer` or `duplicate`. The endpoint returns the SetupIntent on success and an error if it is already canceled or outside a cancelable state. The `2026-10-28.endive` secret-key fixture illustrates `status=canceled` and a null reason in test mode (Cancel raw lines 18–24, 28–61 and 63–77).
++
++> [!warning] Canceled-state retrieval is unresolved
++> Cancel says setup is abandoned and “any operations on the SetupIntent fail with an error” (Cancel raw line 9). The separate [November 7 Retrieve reference](https://docs.stripe.com/api/setup_intents/retrieve) generally says a valid ID returns a SetupIntent. Its fixture has `requires_payment_method` (Retrieve raw lines 60 and 75). Neither fixture demonstrates retrieval after cancellation.
++
++See [[stripe-setup-intents#Lifecycle and confirmation|SetupIntent lifecycle]].
++
++- [[source-stripe-payment-intents#November 2026 SetupIntent Retrieve API]] — Separate retrieval contract and the unresolved read behavior after cancellation.
++
++### November 2026 SetupIntent Retrieve API
++
++The [November 7 Retrieve reference](https://docs.stripe.com/api/setup_intents/retrieve) documents `GET /v1/setup_intents/{id}` for a previously created SetupIntent. It requires the ID and generally says a valid ID returns the SetupIntent. Client-side retrieval with a publishable key requires the SetupIntent's `client_secret` in the API query string and returns a subset of fields (Retrieve raw lines 5–11 and 65–75). See [[source-stripe-api-setup-intents-object|SetupIntent object reference]] and the [[source-stripe-save-and-reuse-elements#Setup Intents Path|Payment Element setup path]] for separate object and integration context.
++
++The `2026-10-28.endive` server-side example uses a secret-key placeholder. Its test-mode response shows `requires_payment_method` and no latest attempt. The fixture illustrates server retrieval. It leaves the exact publishable-key response projection and error details unspecified (Retrieve raw lines 20–63 and 65–75).
++
++> [!warning] Canceled-state retrieval is unresolved
++> The [November 7 Cancel reference](https://docs.stripe.com/api/setup_intents/cancel) states that “any operations on the SetupIntent fail with an error” after cancellation (Cancel raw line 9). Retrieve gives a general valid-ID return rule and its fixture has `requires_payment_method` (Retrieve raw lines 60 and 75). Neither capture demonstrates a GET on a canceled SetupIntent.
++
++See [[stripe-setup-intents#Lifecycle and confirmation|SetupIntent lifecycle]].
++
++- [[source-stripe-payment-intents#November 2026 SetupIntent Cancel API]] — Cancel state prerequisites and its broad operations-after-cancellation wording.
++
+ ## Saving a payment method
+ 
+ The April 19 and November 7, 2026 captures of [The Setup Intents API](https://docs.stripe.com/payments/setup-intents) describe saving credentials for future use without an initial charge. Stripe updates the SetupIntent through any required customer authentication or bank validation. Set `SetupIntent.usage` to `on_session` for customer-present-only use or `off_session` for off-session or mixed use. Omission defaults to `off_session`. `PaymentIntent.setup_future_usage` describes intended reuse when saving during a payment in the separate implementation guide.
+@@ -121,6 +157,36 @@
+ `off_session` can move card authentication into setup and reduce friction later. Properly saved off-session card payments under an agreement can qualify as merchant-initiated transactions, with any SCA exemption conditional. Issuers can still decline or require later authentication. If an off-session card payment requires authentication, bring the customer back online to complete that payment.
+ 
+ - [[raw/stripe-api-setup-attempts-2026-11-07]] — Setup Attempt denotes the success or failure of an attempt to set up a payment method. See the SetupIntent guide for lifecycle context.
++
++- [[source-stripe-api-setup-intents-confirm]] — SetupIntent Confirm API transitions, client-secret requirements, and token precedence.
++
++- [[source-stripe-api-setup-intents-object]] — SetupIntent object statuses, payment-method ownership, and preceding attempt fields.
++
++- [[source-stripe-api-setup-attempts-object]] — SetupAttempt object fields for an individual attempt, including its retained per-attempt state and method details.
++
++- [[raw/stripe-api-setup-attempts-list-2026-11-07]] — List SetupAttempts by required SetupIntent ID. See the dated request and response.
++
++- [[raw/stripe-api-setup-intents-2026-11-07]] — SetupIntent family, its unconfirmed-intent guidance, and automatic Customer attachment on successful setup (raw lines 54–58).
++
++- [[source-stripe-api-setup-intents-list]] — List SetupIntents and distinguish Customer setup from in-context account money movement.
++
++### November 2026 SetupIntent Create API
++
++The [November 7 Create reference](https://docs.stripe.com/api/setup_intents/create) documents `POST /v1/setup_intents`. Attach a PaymentMethod and [[source-stripe-api-setup-intents-confirm|confirm]] to collect any required permissions for future use. `confirm=true` attempts confirmation during creation and defaults to `false`. Explicit request values override overlapping ConfirmationToken values. `mandate_data` and `return_url` require `confirm=true`. Use `use_stripe_sdk=true` when confirming server-side and handling next actions with Stripe.js, iOS or Android (raw lines 5–9, 370–376, 573–574, 596–597 and 613–618).
++
++With `customer` or `customer_account`, successful setup attaches the PaymentMethod to the specified Customer or Account. A method attached to a different owner of the corresponding type cannot be used. `attach_to_self` covers the in-context Stripe Account's own money movement. It cannot be `true` for Customer setup and defaults to `false` when attaching to a Customer. `flow_directions` separately describes inbound use, outbound use or both (raw lines 362–386 and 562–571). See [[stripe-setup-intents#Ownership and payment method setup|SetupIntent ownership]].
++
++`allowed_payment_method_types` filters offered types and `excluded_payment_method_types` identifies types to exclude. Enabling `automatic_payment_methods` uses compatible Dashboard-enabled methods. An optional `payment_method` supplies an ID, while `payment_method_data` creates and sets a method. The `single_use` input generates a mandate on successful setup for the specified eligible methods. `usage` defaults to `off_session`, with `on_session` for customer-present reuse (raw lines 62–63, 367–368, 391–392, 582–594 and 599–611).
++
++The `2026-10-28.endive` secret-key example enables automatic payment methods and shows a non-live `requires_payment_method` result with no method or mandate (raw lines 11–58). For the separate mobile and bank-debit examples, see [[source-stripe-inapp-migrate-confirmation-tokens]] and [[source-stripe-nz-becs-migrate-from-processor]].
++
++### November 2026 SetupIntent Update API
++
++The [November 7 Update reference](https://docs.stripe.com/api/setup_intents/update) documents `POST /v1/setup_intents/{id}` and returns a SetupIntent. Supply `payment_method` to attach an existing method, an empty string to unset the field to null, or `payment_method_data` to create and set a method. Empty metadata values remove individual keys, and an empty `metadata` value removes all keys (raw lines 5–7, 18–23, 64–67 and 569–588).
++
++With `customer` or `customer_account`, the method attaches to the corresponding Customer or Account on successful setup. Methods attached to a different owner of the corresponding type cannot be used. `attach_to_self` concerns the in-context Stripe Account's own money movement and cannot be `true` for Customer setup. `flow_directions` describes inbound use, outbound use or both (raw lines 369–382 and 558–567). See [[stripe-setup-intents#Ownership and payment method setup|SetupIntent ownership]].
++
++`allowed_payment_method_types` constrains which types Stripe considers offering, and `excluded_payment_method_types` lists types to exclude. See the [[stripe-payment-intents#Server SDK 23.0.0 Endive Boundary|separate server SDK boundary]] for the version-specific request and response fields. The `2026-10-28.endive` secret-key example submits only a metadata change and shows a non-live `requires_payment_method` response with no latest attempt (raw lines 9–62, 69–70 and 387–388).
+ 
+ ## Asynchronous capture
+ 
+@@ -162,6 +228,10 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-setup-intents-cancel-2026-11-07|Cancel a SetupIntent API, captured 2026-11-07]]
++- [[raw/stripe-api-setup-intents-create-2026-11-07|Create a SetupIntent API, captured 2026-11-07]]
++- [[raw/stripe-api-setup-intents-retrieve-2026-11-07|Retrieve a SetupIntent API, captured 2026-11-07]]
++- [[raw/stripe-api-setup-intents-update-2026-11-07|Update a SetupIntent API, captured 2026-11-07]]
+ - [[raw/stripe-api-payment-intents-create-2026-11-07|Create a PaymentIntent API, 2026-11-07]]
+ - [[raw/stripe-api-payment-intents-retrieve-2026-11-07|Retrieve a PaymentIntent API, 2026-11-07]]
+ - [[raw/stripe-api-payment-intents-update-2026-11-07|Update a PaymentIntent API, 2026-11-07]]

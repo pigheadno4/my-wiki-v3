@@ -1,0 +1,51 @@
+{
+  "job_id": "js-elements-object",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe.js Elements object\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/js/elements_object\"\nraw_files:\n  - \"stripe-js-elements-object-2026-11-07.md\"\ntags: [stripe, stripe-js, elements, payment-element, express-checkout, payment-intents, setup-intents]\n---\n\n## Overview\n\nThis November 7, 2026 chapter covers the [[stripe|Stripe]] browser `Elements` group created by `stripe.elements(options)`. The group creates and manages individual [[stripe-elements|Elements]] for ordinary web integrations. The [[source-stripe-js#Ordinary Elements|Stripe.js browser reference]] locates individual Elements and their instance methods, and the [[source-stripe-js-custom-checkout|Checkout Sessions browser SDK]] has its own entry points and actions.\n\n## Create an Elements instance\n\n- **With an Intent.** The Payment Element and Contact Details Element use the PaymentIntent or SetupIntent client secret. For SetupIntents using automatic payment methods, `currency` limits the Payment Element to Dashboard-enabled methods supporting that currency. The relevant CustomerSession client secret is a separate option for the Payment and Address Elements. Locale affects Stripe-rendered text and leaves wallet sheets and postal validation under their own rules. Address synchronization needs both address modes in the same group. See raw lines 11–64 and the [[raw/stripe-js-elements-object-create-2026-11-07|Intent-backed creation reference]].\n- **Without an Intent.** Deferred Payment and Express Checkout need `mode` and `currency`, and `amount` in payment or subscription mode. Subscription mode permits zero for coupons or trials. Positive amounts remain subject to the documented currency minimum. Match relevant future-use, capture and business-of-record options to the eventual Intent. The deferred factory lists `onBehalfOf` for Card Elements. See raw lines 120–178 and the [[raw/stripe-js-elements-object-create-without-intent-2026-11-07|deferred creation reference]].\n\n## Payment method configuration boundaries\n\n- Ordinary Express Checkout uses [[source-stripe-js-confirmation-tokens-create-confirmation-token|createConfirmationToken]] for Amazon Pay or Klarna when the flow would otherwise call `createPaymentMethod`. In that PaymentMethod creation context the archive also limits card installments. Separately, the general deferred card installment flag, outside Dashboard-managed payment methods, requires `mode: 'payment'` and an explicit `allowedPaymentMethodTypes` list. Missing either returns an error. `paymentMethodCreation: 'manual'` is incompatible, and showing the plan selector depends on country and issuer support. See raw lines 65–70, 261–271, 574–579 and 783–793.\n- Dashboard-registered custom methods use either `options` or its `payment` alias. The Intent-backed creation reference deprecates `externalPaymentMethodTypes` in favor of custom methods. The deferred and group-update allowed and excluded lists are separate controls. Brand and funding exclusions are client-side validation and cannot exclude all supported brands or types. See raw lines 71–112, 580–624 and 1033–1059.\n- Ordinary Payment Element configuration has separate scope for the [[source-stripe-js-elements-object-create-payment-element|individual Element factory]]. Per-method group options, including reuse overrides, PayPal capture and Financial Connections permissions, are listed in raw lines 175–551 and 685–1019.\n\n## Update Elements options\n\n`elements.update(options)` changes options on the existing group. Starting in Dahlia, the returned promise resolves after the update has been applied to all rendered Elements. The [[raw/stripe-js-element-events-on-update-end-2026-11-07|update-end event]] also signals completion. The group option set does not allow updating `onBehalfOf` when used with Card Element. The archive places `customerSessionClientSecret` under `elements.update` but uses singular `element.update()` in the prose about clearing the previous session's saved methods and rerendering. The singular receiver is preserved as archive wording. See raw lines 632–680, 1025–1032 and 1067–1084, and the [[source-stripe-js#November 2026 Elements group update|dated group update section]].\n\n## Fetch server updates and submit\n\n- [[raw/stripe-js-elements-object-fetch-updates-2026-11-07|elements.fetchUpdates]] reads changes from the associated PaymentIntent or SetupIntent on an existing group and reflects them in the Payment Element. See raw lines 1086–1098.\n- [[raw/stripe-js-elements-submit-2026-11-07|elements.submit]] validates form fields and collects required wallet data when creating Elements without an Intent. Await its promise before further operations. See raw lines 1100–1112.\n\n## Raw Sources\n\n- [[raw/stripe-js-elements-object-2026-11-07|Stripe.js Elements object (2026-11-07)]]\n",
+  "quotes": [
+    {
+      "text": "Required to use with the [Payment Element]",
+      "location": "raw/stripe-js-elements-object-2026-11-07.md:33"
+    },
+    {
+      "text": "Required when `mode` is `payment` or `subscription`.",
+      "location": "raw/stripe-js-elements-object-2026-11-07.md:150"
+    },
+    {
+      "text": "Setting installments to `true` without these settings returns an error.",
+      "location": "raw/stripe-js-elements-object-2026-11-07.md:270"
+    },
+    {
+      "text": "this method returns a `Promise` that resolves when the update has been applied to all rendered Elements.",
+      "location": "raw/stripe-js-elements-object-2026-11-07.md:638"
+    },
+    {
+      "text": "You must wait for this function's promise to resolve",
+      "location": "raw/stripe-js-elements-object-2026-11-07.md:1106"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "js-elements-object-loader-source",
+        "target_path": "wiki/concepts/stripe-elements.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Stripe.js Loader Boundary",
+        "proposed_markdown": "- [[source-stripe-js-elements-object|Stripe.js Elements object]] documents ordinary browser group creation, deferred inputs, group update completion, Intent refresh, and submission.",
+        "quote_indexes": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-js-elements-object-2026-11-07.md",
+  "raw_sha256": "2721ef5f9ffb807d093a9ca2d5bee61cb0ed1ae9798c2571200c09e540991832",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,73 @@
+--- raw/stripe-payments-machine-mpp-2026-11-07.md
++++ raw/stripe-payments-machine-mpp-2026-12-29.md
+@@ -23,13 +23,13 @@
+ 
+ You can retrieve your profile ID using [Business Profiles](https://docs.stripe.com/api/v2/network/business-profiles.md?api-version=2026-07-29.preview).
+ 
+-```bash
++```curl
+ curl https://api.stripe.com/v2/network/business_profiles/me \
+-  -u sk_test_...: \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-07-29.preview"
+ ```
+ 
+-For card payments through [Shared Payment Tokens (SPTs)](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md), the minimum amount is 0.50 USD. For [stablecoin payments](https://docs.stripe.com/payments/stablecoin-payments.md), the minimum amount is 0.01 *USDC* (A cryptocurrency pegged to a fiat currency or other asset to limit volatility. Stripe supports OUSD and USDC for stablecoin balances, although transfers on the Tempo network use USDC.e).
++For card payments through [Shared Payment Tokens (SPTs)](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md), the minimum amount is 0.50 USD. For [stablecoin payments](https://docs.stripe.com/payments/stablecoin-payments.md), the minimum amount is 0.01 *OUSD* (A cryptocurrency pegged to a fiat currency or other asset to limit volatility. Stripe supports OUSD and USDC for stablecoin balances, although transfers on the Tempo network use USDC.e).
+ 
+ ## Use a coding agent
+ 
+@@ -98,7 +98,7 @@
+ 
+ See [availability requirements for SPTs and stablecoin payments](https://docs.stripe.com/payments/machine.md#availability) to learn more.
+ 
+-By default, the endpoint you create supports SPTs. Make sure that you also add support for stablecoin payments to support agents with crypto wallets and charge for payments as low as 0.01 USDC.
++By default, the endpoint you create supports SPTs. Make sure that you also add support for stablecoin payments to support agents with crypto wallets and charge for payments as low as 0.01 OUSD.
+ 
+ ##### Create a deposit address
+ 
+@@ -106,9 +106,9 @@
+ 
+ You can manage addresses using [Crypto Deposit Addresses](https://docs.stripe.com/api/crypto/deposit-address.md?api-version=2026-07-29.preview).
+ 
+-```bash
++```curl
+ curl https://api.stripe.com/v1/crypto/deposit_addresses \
+-  -u sk_test_...: \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-07-29.preview" \
+   -d network=tempo
+ ```
+@@ -117,9 +117,9 @@
+ 
+ You can also fetch an existing deposit address that your account created previously:
+ 
+-```bash
++```curl
+ curl -G https://api.stripe.com/v1/crypto/deposit_addresses \
+-  -u sk_test_...: \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-07-29.preview" \
+   -d network=tempo
+ ```
+@@ -151,7 +151,7 @@
+ 
+ Stripe can cover your customers’ Tempo network fees so they don’t have to worry about paying gas. You don’t need to operate or fund a fee-payer wallet, and customers still sign and authorize their payments for transactions.
+ 
+-With [mppx 0.9.2](https://github.com/wevm/mppx/releases/tag/mppx%400.9.2) or later, add `hostedFeePayer: true` to your Stripe configuration:
++With the latest version of mppx (`mppx@latest`), add `hostedFeePayer: true` to your Stripe configuration.
+ 
+ ```typescript
+ const stripeMachinePayments = stripe.create({
+@@ -223,9 +223,9 @@
+ 2. Create a Stripe profile for your sandbox and use the `profile_test_` ID.
+ 3. Create a Tempo deposit address in your sandbox account:
+ 
+-```bash
++```curl
+ curl https://api.stripe.com/v1/crypto/deposit_addresses \
+-  -u sk_test_...: \
++  -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-07-29.preview" \
+   -d network=tempo
+ ```

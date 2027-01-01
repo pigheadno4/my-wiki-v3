@@ -1,0 +1,40 @@
+--- raw/stripe-terminal-references-testing-2026-11-07.md
++++ raw/stripe-terminal-references-testing-2026-12-29.md
+@@ -8,6 +8,12 @@
+ 
+ 1. Before ordering a reader, test your integration with the reader simulator.
+ 2. Test your complete hardware integration with a physical test card.
++
++Before testing, [create a general sandbox](https://docs.stripe.com/sandboxes/dashboard/manage.md#create-a-sandbox) or select an existing sandbox from the Dashboard account picker. [Get a secret API key](https://docs.stripe.com/sandboxes/dashboard/manage-access.md#manage-api-keys) from that sandbox. Store the key only on your back end in an environment variable or secrets manager. Don’t embed it in your point-of-sale application.
++
++For SDK integrations that use a back-end token provider, use the key to create connection tokens. Create `PaymentIntent` objects and any persisted reader or location resources in the same sandbox and account context. An SDK-simulated reader doesn’t require a persisted reader record.
++
++After a test payment, select the same sandbox in the Dashboard and open **Payments** to verify it. A `livemode` value of `false` indicates a non-live object, not which sandbox contains it.
+ 
+ ## Simulated reader 
+ 
+@@ -85,13 +91,13 @@
+ When using the server-driven integration, use the [present_payment_method](https://docs.stripe.com/api/terminal/readers/present_payment_method.md) endpoint to simulate a cardholder tapping or inserting their card on the reader.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/test_helpers/terminal/readers/tmr_xxx/present_payment_method \
++curl -X POST https://api.stripe.com/v1/test_helpers/terminal/readers/{{READER_ID}}/present_payment_method \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ ```json
+ {
+-  "id": "tmr_xxx",
++  "id": "{{READER_ID}}",
+   "object": "terminal.reader",
+   "action": {
+     "failure_code": null,
+@@ -117,7 +123,7 @@
+ When providing a test card number or other type-specific details, set `type` to the corresponding payment method type. For example, use this request to present a simulated Visa test card:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/test_helpers/terminal/readers/tmr_xxx/present_payment_method \
++curl https://api.stripe.com/v1/test_helpers/terminal/readers/{{READER_ID}}/present_payment_method \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d type=card_present \
+   -d "card_present[number]=4242424242424242"

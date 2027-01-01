@@ -1,0 +1,72 @@
+{
+  "job_id": "api-discounts-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/discounts/delete",
+  "raw_path": "raw/stripe-api-discounts-delete-2026-11-07.md",
+  "raw_sha256": "867c910342a08be57761ae0ed5655a22b1481e7884194d9575fbad6bcf299bd0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 40
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Removes the currently applied discount on a customer.",
+      "location": "raw/stripe-api-discounts-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "/v1/customers/{{CUSTOMER_ID}}/discount",
+      "location": "raw/stripe-api-discounts-delete-2026-11-07.md:19"
+    },
+    {
+      "text": "\"deleted\": true",
+      "location": "raw/stripe-api-discounts-delete-2026-11-07.md:29"
+    },
+    {
+      "text": "such as if no discount exists on this customer.",
+      "location": "raw/stripe-api-discounts-delete-2026-11-07.md:40"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "637-638",
+      "finding": "Routes to Subscription Coupons source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "13-28, 50-75",
+      "finding": "Distinguishes deleting the coupon from removing an application via subscription `discounts` updates. No customer-discount DELETE documented."
+    },
+    {
+      "path": "raw/stripe-api-discounts-2026-11-07.md",
+      "scope": "1-30 (complete)",
+      "finding": "Routes customer and subscription DELETE separately and describes customer.discount events and application objects."
+    },
+    {
+      "path": "raw/stripe-api-discounts-subscription-delete-2026-11-07.md",
+      "scope": "1-48 (complete)",
+      "finding": "Separate subscription ID route with success flag and error when no applied subscription discount."
+    }
+  ],
+  "findings": [
+    "Customer discount deletion removes the currently applied customer discount and takes a Customer ID as illustrated, with no request body in the example.",
+    "Success returns a deleted discount flag and an absent customer discount can return an error. The prerequisite example creates a Customer without demonstrating any attached discount."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This is the exact customer-level removal contract, with an absent-discount error relevant to cleanup and a prerequisite fixture that omits attachment. The existing Billing route documents coupon deletion and subscription changes, leaving an applied Customer discount removal gap.",
+  "proposed_routing": "Extend existing Subscription Coupons source with a compact Customer discount removal reference, alongside the separate subscription route and distinct coupon lifecycle description.",
+  "uncertainties": [
+    "No exact error code or status, retry guarantee, multiple-discount selection, or historical invoice effect is supplied. The fixture alone does not establish that the customer has a discount."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/discounts/delete says it removes the currently applied discount on a customer in raw line 7. Raw lines 18-22 show DELETE /v1/customers/{CUSTOMER_ID}/discount with secret-key authentication and a dated version header. Raw lines 33-40 label the path ID required and document deleted:true on success and error otherwise, including when no discount exists. Raw lines 9-14 show only creation of a Customer, with no coupon or applied discount established. The raw capture gives no exact error code/status, multiple-discount semantics or invoice effects.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/discounts/delete scoped to the customer-level DELETE and its missing-discount behavior in raw lines 7, 19-21 and 33-40. The family page provides route navigation and separately describes customer discount events. The current Stripe Subscription Coupons source covers deleting a coupon and updating the subscription's discounts array but omits this Customer route and failure behavior. Add the concise factual contract there while scoping the subscription DELETE, coupon deletion, and versioned fixture separately. Do not treat the prerequisite Customer creation alone as a successful removal recipe."
+  }
+}

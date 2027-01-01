@@ -1,0 +1,38 @@
+--- /dev/null
++++ wiki/sources/source-stripe-api-customers-update.md
+@@ -0,0 +1,35 @@
++---
++title: "Stripe — Update a Customer"
++type: source
++date_ingested: 2026-11-30
++original_format: webpage
++canonical_url: "https://docs.stripe.com/api/customers/update"
++raw_files:
++  - "stripe-api-customers-update-2026-11-07.md"
++tags: [stripe, customers, billing, payment-sources, invoicing, api]
++---
++
++## Overview
++
++The 2026-11-07 [[stripe|Stripe]] Customers v1 REST reference documents `POST /v1/customers/:id` with a required Customer ID. It sets supplied parameters and leaves omitted parameters alone. It returns the updated Customer or raises an error for invalid parameters, such as an invalid source (raw lines 5–9, 18–25, 62–65, 148–150).
++
++## Legacy source changes and invoice retries
++
++- Supplying `source` creates a new source, makes it the Customer's default source, and deletes the prior default if one exists. `default_source` chooses a source already attached to the Customer. The reference points PaymentMethods users to `invoice_settings.default_payment_method` (raw lines 81–88, 131–136).
++- Supplying a new valid card through `source` retries the latest open invoice with automatic collection enabled for each current subscription that bills automatically and is `past_due`. The retry does not count as an automatic retry and does not affect the next scheduled payment for that invoice. Changing `default_source` does not trigger this retry (raw line 7).
++- The `source` input is described as required if the Customer has no valid source and is being subscribed to an automatically charged non-free plan. The reference says card attachment triggers card validation (raw lines 131–136).
++
++## Other billing inputs
++
++`address` is required if calculating taxes and `tax` is recommended in that case. The optional invoice `balance` is in the smallest currency unit, with negative reducing future invoice amounts and positive increasing them. See raw lines 67–110 and 112–146 for billing, identity and metadata inputs. The fixture creates a Customer and then changes one metadata field with `2026-10-28.endive`. It illustrates a test-mode Customer and does not show a retry (raw lines 11–60).
++
++## Related
++
++- [[stripe-subscriptions-invoices#Saved-default payment method fallback]] — invoice collection fallback
++- [[stripe-subscriptions#Customer Models]] — Customers v1 and Accounts v2 routing
++- [[source-stripe-api-customers-create]] and [[source-stripe-api-customers-object]] — Create and response contracts
++- [[source-stripe-checkout-update-customer]] — separate attachment of a Customer to an existing Checkout Session
++
++## Raw Sources
++
++- [[raw/stripe-api-customers-update-2026-11-07|2026-11-07 Update a customer API reference]]

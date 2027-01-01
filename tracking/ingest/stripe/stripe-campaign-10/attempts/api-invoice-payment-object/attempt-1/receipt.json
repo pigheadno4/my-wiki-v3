@@ -1,0 +1,77 @@
+{
+  "job_id": "api-invoice-payment-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoice-payment/object",
+  "raw_path": "raw/stripe-api-invoice-payment-object-2026-11-07.md",
+  "raw_sha256": "56f6c0790a21a12e648682b0d52fef507d6e0127280bc689cf2469bf55ac645e",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This field is null until the payment is `paid`.",
+      "location": "raw/stripe-api-invoice-payment-object-2026-11-07.md:41"
+    },
+    {
+      "text": "Amount intended to be paid toward this invoice, in the smallest currency unit",
+      "location": "raw/stripe-api-invoice-payment-object-2026-11-07.md:44"
+    },
+    {
+      "text": "Stripe automatically creates a default InvoicePayment when the invoice is finalized, and keeps it synchronized with the invoice’s `amount_remaining`.",
+      "location": "raw/stripe-api-invoice-payment-object-2026-11-07.md:56"
+    },
+    {
+      "text": "The PaymentIntent associated with the default payment can’t be edited or canceled directly.",
+      "location": "raw/stripe-api-invoice-payment-object-2026-11-07.md:56"
+    },
+    {
+      "text": "The status of the payment, one of `open`, `paid`, or `canceled`.",
+      "location": "raw/stripe-api-invoice-payment-object-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes Stripe to provider-specific sources."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Invoice Payments search plus entries at lines 343, 627, 660 and 697",
+      "finding": "Lists Invoices, subscription webhooks and the unrelated consumer BNPL payment-on-invoice source."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "lines 12–31",
+      "finding": "Covers invoice status and finalization, with no distinct InvoicePayment amount/lifecycle contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "lines 17–35 and 85–87",
+      "finding": "Has draft and finalization lifecycle plus versioned subscription lookup; does not explain the automatic default InvoicePayment."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-webhooks.md",
+      "scope": "lines 19–23",
+      "finding": "Explains Basil-and-later use of paid InvoicePayments to find invoices for a PaymentIntent. Doesn't explain amount attribution or the default associated Intent restriction."
+    }
+  ],
+  "findings": [
+    "Invoice Payment records the invoice-level requested and actually paid amounts; amount_paid is null until paid and may be less when a shared Intent's received amount is insufficient for all attached invoices.",
+    "Default InvoicePayment is created at invoice finalization, synchronized with amount_remaining, and its associated PaymentIntent cannot be edited or canceled directly.",
+    "Object statuses are open, paid and canceled. The test-mode sample links the invoice to a PaymentIntent and illustrates paid."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Invoice-level reconciliation and managing a default attached PaymentIntent require the documented amount/state contract. The existing risk-event lookup and general invoice lifecycle do not provide it.",
+  "proposed_routing": "Route a reviewed Invoice Payment object source via Stripe Subscription Invoices and link from the versioned lookup in source-stripe-subscriptions-webhooks.md.",
+  "uncertainties": [
+    "The linked payment and status-transition schemas were not used for exhaustive subtype or field claims; there is no allocation algorithm, endpoint failure contract or demonstrated payout."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/invoice-payment/object describes invoice_payment and the linked invoice (raw lines 32-53). amount_requested is intended for this invoice and amount_paid is the actual amount in smallest currency units. amount_paid is null until paid and can be lower when the PaymentIntent received too little to cover all attached invoices (raw lines 40-44). On invoice finalization Stripe creates a default InvoicePayment and synchronizes it with amount_remaining; its associated PaymentIntent cannot be edited or canceled directly (raw lines 55-56). Its statuses are open, paid, and canceled and it records status-change timestamps (raw lines 61-68). The test-mode fixture is paid and shows a PaymentIntent association (raw lines 9-29). The object reference does not give allocation ordering, endpoint parameters/errors, full payment subtypes, API version or live settlement evidence.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoice-payment/object. The Stripe index routes readers to Subscription Invoices for finalization and to Subscription Webhooks for a version-qualified InvoicePayment lookup. Neither answers whether a paid InvoicePayment can differ from amount_requested or why its default PaymentIntent cannot be canceled directly. Link a reviewed object source from those exact routes, preserving unequal amounts and null-before-paid (raw lines 40-44), automatic synchronization and the direct-edit/cancel restriction (raw lines 55-56), and the object status values (raw lines 64-68). The payment/status nested links are navigation for unread schema details. Keep the sample paid state illustrative (raw lines 19-28), distinguish InvoicePayment from Invoice and PaymentIntent, and avoid inferring distribution priority or carrying the separate webhook version rule into this schema."
+  }
+}

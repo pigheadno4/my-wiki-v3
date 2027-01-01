@@ -1,0 +1,77 @@
+{
+  "job_id": "api-quotes-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/quotes/create",
+  "raw_path": "raw/stripe-api-quotes-create-2026-11-07.md",
+  "raw_sha256": "83b823e2b9b7786b59f899f5e33f0393c12b2cce6667277da27d7a8aba6ccbe9",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 59
+    },
+    {
+      "start": 60,
+      "end": 117
+    },
+    {
+      "start": 118,
+      "end": 175
+    }
+  ],
+  "quotes": [
+    {
+      "text": "There cannot be any line items with recurring prices when using this field.",
+      "location": "raw/stripe-api-quotes-create-2026-11-07.md:105"
+    },
+    {
+      "text": "There must be at least 1 line item with a recurring price to use this field.",
+      "location": "raw/stripe-api-quotes-create-2026-11-07.md:108"
+    },
+    {
+      "text": "A customer or account is required before finalizing the quote. Once specified, it cannot be changed.",
+      "location": "raw/stripe-api-quotes-create-2026-11-07.md:123"
+    },
+    {
+      "text": "When using this parameter, you cannot specify any other parameters except for `expires_at`.",
+      "location": "raw/stripe-api-quotes-create-2026-11-07.md:145"
+    },
+    {
+      "text": "A subscription schedule is created if `subscription_data[effective_date]` is present and in the future, otherwise a subscription is created.",
+      "location": "raw/stripe-api-quotes-create-2026-11-07.md:165"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 17-24 and 90-96; targeted Quotes lookup",
+      "finding": "Routes product pricing and separate FX Quotes, with no dedicated Billing Quote create contract found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "lines 17-30 and 98-113",
+      "finding": "Explains Price IDs for Quotes, relevant objects on acceptance and default currency. It does not cover the creation restrictions or schedule rule."
+    }
+  ],
+  "findings": [
+    "POST /v1/quotes models quoted prices and services and returns a Quote. The example creates a Customer and recurring Price first and submits quantity 2. The capture describes line_items, customer and customer_account as optional for creation. An identified Customer or Account is required for finalization and cannot be changed once specified.",
+    "The Dashboard quote template supplies defaults for omitted header, description, footer and expires_at. A draft/open Quote cancels at its configured future expiry. Cloning via from_quote creates a draft and excludes all additional inputs except expires_at.",
+    "The default collection method is charge_automatically. The alternative send_invoice emails instructions and marks the resulting subscription active. A fixed application fee excludes recurring prices; a fee percentage requires at least one recurring price and is a 0-100 decimal with at most two decimal places.",
+    "For subscription or subscription-schedule creation there must be a recurring item. A future subscription_data.effective_date yields a schedule; otherwise a subscription is created in this branch. Optional automatic tax, tax-rate defaults, invoice settings and transfer configuration have separately scoped fields.",
+    "The Endive request uses a recurring Price prerequisite of unit_amount 1000 and quantity two. The response fixture is non-live, draft, shows a total of 2198, computed.recurring null, and no invoice, subscription or schedule. It cannot validate the recurring example or pricing math."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The catalog route mentions Quotes after acceptance but leaves creation gates and constraints undiscoverable, in particular cloning, immutable identity, fee restrictions, and the future effective-date branch.",
+  "proposed_routing": "Add a Billing Quotes Create API source or a sourced section linked under the Products and Prices Quotes entry and Stripe's Billing API index. Cross-link lifecycle operations and subscription schedules separately.",
+  "uncertainties": [
+    "The mismatch between recurring setup and response leaves computed recurrence and total unverified. Exact API validation errors, conditions for omitting line_items, identity-field combinations and actual collection are not established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/quotes/create documents POST /v1/quotes returning a Quote. The example creates a Customer and recurring Price, then submits Customer, line item and quantity with Endive (raw lines 5-27 and 173-175). Creation labels customer, customer_account and line_items optional. Before finalization an applicable Customer or Account is required, and the specified identity cannot change. The template supplies omitted PDF text and expiry defaults. Expiry cancels draft/open quotes, and from_quote clones into draft while allowing only expires_at alongside it (raw lines 119-156). Automatic charging is the collection default. Send-invoice emails instructions and marks the resulting subscription active. Fixed application fee excludes recurring items, while percentage fee requires at least one. A recurring item is also required for subscription/schedule creation, with a future effective date selecting a schedule (raw lines 104-117 and 164-171). The example response is test draft, has computed.recurring null and total 2198, leaving the illustrated recurring price and math unresolved (raw lines 29-100). Errors, omitted-input acceptance and actual acceptance or collection are unspecified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/quotes/create. The existing Products and Prices route explains Price use and later acceptance, but the endpoint supplies substantive creation rules for customer/account finalization, template expiry, clone exclusivity, application fees and recurring schedule selection (raw lines 104-123, 128-156 and 164-171). Place it in a dedicated Billing Quotes route linked from the catalog and the provider index. Nested and Dashboard links provide navigation. Preserve the conditional recurring/identity roles, dated collection settings and the mismatched recurring prerequisite and draft fixture (raw lines 13-27 and 31-100). Quote creation does not verify acceptance or collection."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "job_id": "issuing-consumer-issuing-webhooks",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Consumer Credit Issuing webhook events\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/consumer-issuing/webhooks\"\nraw_files:\n  - \"stripe-issuing-consumer-issuing-webhooks-2026-11-07.md\"\ntags: [stripe, issuing, consumer-credit, webhooks, repayments]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture maps webhook events and GET readback for Consumer Credit Issuing. It directs platforms to use the synchronous `/v1/accounts` response for account creation and KYC changes. The guide uses `account.updated` for deactivation of the named Celtic revolving-credit capability after detected abnormal activity, `issuing.credit_underwriting_record.updated` for underwriting records, and `issuing_credit_policy.created` and `issuing_credit_policy.updated` for policy creation and changes. The illustrated suspended credit policy is a non-live fixture (raw lines 9–60).\n\nSee [[stripe-issuing#Overview]], [[source-stripe-connect-webhooks#Environment and follow-up API requests|Connect webhook account and environment rules]], and [[source-stripe-api-events-types#Selection and preview scope|Event Types selection and preview scope]] for separately scoped references.\n\n## Cards and authorizations\n\n- The guide lists `issuing_cardholder.created`, `issuing_card.created` and `issuing_card.updated`, including card shipping and tracking updates. For lost or stolen cards, either the platform cancels and creates the replacement or Stripe Support handles the API calls, depending on the channel the consumer uses. Both paths trigger card updated and created events (raw lines 63–74).\n- `issuing_authorization.created` can carry `approved: false` for a decline. The capture separately lists `issuing_authorization.updated` and the real-time `issuing_authorization.request`. The Event Types reference describes explicit selection for the synchronous request and private-preview scope for the listed created and updated events on verification authorizations. The consumer guide associates `issuing_transaction.created` with settlement driven by clearing or capture (consumer webhooks raw lines 105–112 and Event Types raw lines 620–633).\n\n## Funding obligations and repayments\n\n- Funding obligation events are attributed to the platform account, which owes Stripe. The guide lists `issuing_funding_obligation.created` and a daily `issuing_funding_obligation.updated` when the obligation changes. A transition to `unpaid` means the amount is finalized and ready for repayment. See [[stripe-issuing#Funding]] and the [[source-stripe-issuing-consumer-issuing-integrate#Funding and consumer records|consumer integration funding flow]] (webhooks raw lines 76–83).\n- SetupIntent creation, success, and failure are covered by their own events. The guide lists `issuing.credit_repayment.created`, `issuing.credit_repayment.processing` on ACH initiation, `issuing.credit_repayment.succeeded` on settlement, `issuing.credit_repayment.failed` on failure including an ACH return, and `issuing.credit_repayment.canceled`. It points to Payment Records for additional failure details. Separate `issuing.credit_repayment_schedule.created` and `issuing.credit_repayment_schedule.updated` events cover the schedule, including changes to the next repayment date (raw lines 85–103).\n\n## Disputes, statements, and finance charges\n\n- The consumer guide uses the dispute object for state and `credit_ledger_entries` for the associated money movements. It describes `issuing_dispute.created` when a dispute is submitted through the API or Dashboard and separately lists updated and closed. The [[source-stripe-api-issuing-disputes#Event triggers|Issuing Disputes API family]] lists distinct created and submitted triggers. The dated descriptions leave the overlap unresolved (consumer webhooks raw lines 114–122 and the separate API family event table).\n- `issuing_credit_statement.created` opens the billing period. The guide says `issuing_credit_statement.finalized` includes a `statement_pdf` URL at billing-cycle finalization and can also be sent when the statement becomes past due (raw lines 124–129).\n- `issuing.credit_ledger_finance_charge.created` records an applied finance charge. The guide also names `issuing.credit_balance_category.created` and `issuing.credit_balance_category.updated`, with the latter available for detecting prime rate changes (raw lines 131–142).\n\nThese are the dated capture’s event spellings and triggers. It leaves delivery order, retry timing, and full catalog coverage unspecified.\n\n## Raw Sources\n\n- [[raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07|November 7, 2026 capture]]\n",
+  "quotes": [
+    {
+      "text": "`/v1/accounts` is synchronous. Rely on the API response directly.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:15"
+    },
+    {
+      "text": "The platform account sends funding obligation webhooks",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:78"
+    },
+    {
+      "text": "When the status transitions to `unpaid`, the obligation amount is finalized and ready for repayment.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:83"
+    },
+    {
+      "text": "A declined authorization also triggers this event with `approved: false`.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:109"
+    },
+    {
+      "text": "Also sent when the statement becomes past due.",
+      "location": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md:129"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-consumer-issuing-webhooks-route-1",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Overview",
+        "proposed_markdown": "- [[source-stripe-issuing-consumer-issuing-webhooks]] — November 2026 Consumer Credit event guide covering account readback, card and authorization notifications, and statements.",
+        "quote_indexes": [
+          0,
+          3,
+          4
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "issuing-consumer-issuing-webhooks-route-2",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Funding",
+        "proposed_markdown": "- [[source-stripe-issuing-consumer-issuing-webhooks]] — November 2026 Consumer Credit webhook scope for platform FundingObligations, finalized amounts, and consumer repayment events.",
+        "quote_indexes": [
+          1,
+          2
+        ],
+        "warnings": [
+          "Platform funding obligation origin and connected-account follow-up context are separate."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-consumer-issuing-webhooks-2026-11-07.md",
+  "raw_sha256": "0f8302baafe6e52d901e46928e0418d274de9a5c5f4172c844b299be986fc46a",
+  "status": "candidate_ready"
+}

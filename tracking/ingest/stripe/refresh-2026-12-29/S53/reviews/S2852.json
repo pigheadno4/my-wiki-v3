@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2852",
+    "stage": "source",
+    "raw_sha256": "4d542732d5f046e62a84239eecb61fb47aeb342318b2fa3d7e54c6d12401ffb3",
+    "result_sha256": "3195c5ca60bf98f6854a67e91bb3f5f484d2bc4600175643d9bcd653682bc031",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2852",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-crypto-onramp-embedded-components-error-codes.md",
+    "canonical_url": "https://docs.stripe.com/crypto/onramp/embedded-components-error-codes",
+    "raw_path": "raw/stripe-crypto-onramp-embedded-components-error-codes-2026-12-29.md",
+    "raw_sha256": "4d542732d5f046e62a84239eecb61fb47aeb342318b2fa3d7e54c6d12401ffb3",
+    "concept": "stripe-crypto-onramp",
+    "source_baseline": "5f79d105f9589153bff3ee481c17d6c44ae0c85369d1e1aeda88057ae76a3ae7",
+    "concept_baseline": "eb47781b90fef09cf94078c47a49205bd26316e2b26c656451b979b870048542"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2852",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Crypto Onramp Embedded Components REST Errors\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/crypto/onramp/embedded-components-error-codes\"\nraw_files:\n  - \"stripe-crypto-onramp-embedded-components-error-codes-2026-12-29.md\"\n  - \"stripe-crypto-onramp-embedded-components-error-codes-2026-11-07.md\"\ntags: [stripe, crypto, onramp, api-errors]\n---\n\n## December 29, 2026 · Crypto onramp error codes\n\nUse the Stripe crypto onramp API error code and returned message to decide whether to correct a request, restart checkout or stop. For `crypto_onramp_ledger_live_sdk_disabled`, remove `enable_ledger_live_sdk` from the session creation request.\n\n- For `crypto_onramp_invalid_parameter`, check whether the named parameter requires `ui_mode=hosted` or a valid IPv4 or IPv6 CIDR subnet. Omit the electronic commerce indicator (ECI) for Mastercard network tokens and include it for Visa network tokens. Don’t retry an unchanged request.\n- For `crypto_onramp_unsupported`, if the message says the `PaymentMethod` can no longer be used for this purchase, create a new `PaymentMethod` and a new onramp session, then retry checkout with a fresh cryptogram. Don’t retry if Stripe doesn’t support the customer’s country or region.\n\nThe November 7, 2026 catalog lacked the hosted-mode, CIDR and network-token ECI messages, the Ledger Live SDK error and the fresh-cryptogram checkout instructions (lines 40–54, 68–70, 100–108). The December 29, 2026 catalog adds them while retaining the instructions to avoid unchanged invalid requests and stop for unsupported customer countries or regions (lines 35, 42–43, 61).\n\nEvidence — [[raw/stripe-crypto-onramp-embedded-components-error-codes-2026-12-29|Crypto onramp error codes, December 29]] · Crypto onramp error codes, lines 9, 35, 42 and 61–63\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Embedded Components onramp REST errors\n\nThe November 7 [[stripe|Stripe]] catalog documents optional `code` values on crypto onramp API errors. Its actionability column asks whether the integration or customer can correct the underlying issue. Use the returned message where the catalog gives several causes for one code. The catalog's code-based corrections are distinct from platform SDK callbacks and checkout session state. [Capture, lines 9–14, 40–54](../../raw/stripe-crypto-onramp-embedded-components-error-codes-2026-11-07.md#L9-L54)\n\n### Request correction and Quotes routes\n\n| Error area | Correction the catalog documents |\n| --- | --- |\n| Quotes path | The `crypto_onramp_invalid_parameter` message directs integrations with no beta header or with beta v1 to `/v1/crypto/onramp/quotes`. Use `/v1/crypto/onramp_quotes` with beta v2. |\n| Session amounts | Set only one of `source_total_amount`, `source_amount`, or `destination_amount`. With `source_total_amount`, also provide `source_currency`, `destination_currency`, `destination_network`, and `preferred_payment_method`. The separate `source_exchange_amount` and `destination_exchange_amount` fields are mutually exclusive. Headless amount errors specify a positive amount with up to two decimal places. |\n| Destination selection | Set both `transaction_details.destination_currency` and `transaction_details.destination_network` or omit both. Use a supported pair. A quote with `destination_exchange_amount` requires exactly one `destination_currencies` entry and one `destination_networks` entry. |\n| Wallet constraints | `wallet_address` and `wallet_addresses` are mutually exclusive. The request needs a wallet address to lock it, and the invalid-parameter messages cover incompatible networks and attempts to change a locked wallet. For `wallet_addresses`, the addressed networks must appear in `supported_destination_networks`. |\n| Skip quote screen | To set `skip_quote_screen=true`, supply `source_currency`, `destination_currency`, `destination_network`, and either `source_amount` or `destination_amount`. |\n\n[Capture, lines 18–34, 40–54, 64–83, 94, 122–123](../../raw/stripe-crypto-onramp-embedded-components-error-codes-2026-11-07.md#L18-L123)\n\n### Retry, pause, or route to support\n\n- **Refresh or correct first.** For `crypto_onramp_quote_expired`, get a fresh quote and retry the operation. For `crypto_onramp_session_error`, follow the message to create a new session, refresh the quote, or ask the customer to verify wallet ownership. For `crypto_onramp_invalid_parameter`, correct the request where possible before retrying.\n- **Back off or pause.** The service error and `zerohash_api_error` are marked non-actionable while recommending exponential backoff. If the service error persists, the row suggests a new session or Stripe support. The ZeroHash row directs persistent errors to support. For `crypto_onramp_disabled`, pause requests until Stripe confirms availability.\n- **Stop for the named errors.** The catalog says to avoid retrying blocked transactions, unsupportable customers, and unsupported-country transactions. For the broader `crypto_onramp_unsupported` code, handling depends on the message, including whether the customer can select a supported payment method, identity document, or currency.\n- **Follow the verification message.** `crypto_onramp_verification_error` can call for completing a step, waiting while verification processes, or contacting support. `crypto_onramp_identity_verification_failed` directs the customer to support without retrying identity verification. The minimum-identity row calls for completing the minimum verification before retrying, using the catalog's own wording. It gives no separate submission-versus-verified status rule for that row. See the dated KYC guide for its own payment-token and session scope.\n\n[Capture, lines 26–29, 73–75, 80–93, 95–121, 124](../../raw/stripe-crypto-onramp-embedded-components-error-codes-2026-11-07.md#L26-L124)\n\n## Related Pages\n\n- [[stripe-crypto-onramp#Quotes API]]\n- [[stripe-crypto-onramp#Embedded Components (Headless) Mode]]\n- [[source-stripe-crypto-onramp-kyc-integration#Payment-token and session errors]]\n\n## Raw Sources\n\n- [[raw/stripe-crypto-onramp-embedded-components-error-codes-2026-12-29|December 29, 2026 · Crypto onramp error codes]]\n\n- [[raw/stripe-crypto-onramp-embedded-components-error-codes-2026-11-07|Crypto onramp API error codes]]\n",
+    "quotes": [
+      {
+        "text": "Do not send an electronic commerce indicator (ECI) for Mastercard network tokens. - An electronic commerce indicator (ECI) is required for Visa network tokens.",
+        "location": "L35"
+      },
+      {
+        "text": "The Ledger Live SDK integration is disabled and can no longer be requested when creating a crypto onramp session.",
+        "location": "L42"
+      },
+      {
+        "text": "This PaymentMethod can no longer be used for this purchase. Create a new PaymentMethod and a new Onramp session, then retry checkout with a fresh cryptogram.",
+        "location": "L61"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2852-route",
+          "target_path": "wiki/concepts/stripe-crypto-onramp.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-crypto-onramp-embedded-components-error-codes#December 29, 2026 · Crypto onramp error codes|Crypto onramp error codes]] — Stripe crypto onramp API error reference for request corrections, Ledger Live SDK removal and checkout retries",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-crypto-onramp-embedded-components-error-codes-2026-12-29.md",
+    "raw_sha256": "4d542732d5f046e62a84239eecb61fb47aeb342318b2fa3d7e54c6d12401ffb3",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2852",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and unchanged retry restrictions. The chapter and both standalone answers preserve the parameter conditions, network-specific ECI rules, Ledger Live SDK removal and message-specific checkout recovery. All three quotes match December lines 35, 42 and 61. The reciprocal link targets the correct dated heading and accurately describes the reference. No material omissions, conflicts or local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2852-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:18:12+00:00",
+    "job": "S2852",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1708ddc14e55c269a5fa2bfb2e2549900c3142efa89246925b593d6a0757e173",
+    "deadline": 165,
+    "bytes": 68563,
+    "thread_sha256": "95772cdcd4bf6c5a7d963cd0ed3e7f3a71ded62bacc7cd9de490e597dbb07c7e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23775,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:18:31+00:00",
+    "elapsed": 19.64133566711098,
+    "answer": "b2adafee29bfb22d7c80155e93ae5551b9a689a21995b810f994ca890d54db32"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:18:12+00:00",
+    "job": "S2852",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1708ddc14e55c269a5fa2bfb2e2549900c3142efa89246925b593d6a0757e173",
+    "deadline": 165,
+    "bytes": 68563,
+    "thread_sha256": "95772cdcd4bf6c5a7d963cd0ed3e7f3a71ded62bacc7cd9de490e597dbb07c7e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23775,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 152,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:18:31+00:00",
+    "elapsed": 19.64133566711098,
+    "answer": "b2adafee29bfb22d7c80155e93ae5551b9a689a21995b810f994ca890d54db32"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 35,
+        "text": "Do not send an electronic commerce indicator (ECI) for Mastercard network tokens. - An electronic commerce indicator (ECI) is required for Visa network tokens."
+      },
+      {
+        "line": 42,
+        "text": "The Ledger Live SDK integration is disabled and can no longer be requested when creating a crypto onramp session."
+      },
+      {
+        "line": 61,
+        "text": "This PaymentMethod can no longer be used for this purchase. Create a new PaymentMethod and a new Onramp session, then retry checkout with a fresh cryptogram."
+      }
+    ],
+    "summary": "Use the Stripe crypto onramp API error code and returned message to decide whether to correct a request, restart checkout or stop. For `crypto_onramp_ledger_live_sdk_disabled`, remove `enable_ledger_live_sdk` from the session creation request.",
+    "details": "- For `crypto_onramp_invalid_parameter`, check whether the named parameter requires `ui_mode=hosted` or a valid IPv4 or IPv6 CIDR subnet. Omit the electronic commerce indicator (ECI) for Mastercard network tokens and include it for Visa network tokens. Don’t retry an unchanged request.\n- For `crypto_onramp_unsupported`, if the message says the `PaymentMethod` can no longer be used for this purchase, create a new `PaymentMethod` and a new onramp session, then retry checkout with a fresh cryptogram. Don’t retry if Stripe doesn’t support the customer’s country or region.",
+    "change": "The November 7, 2026 catalog lacked the hosted-mode, CIDR and network-token ECI messages, the Ledger Live SDK error and the fresh-cryptogram checkout instructions (lines 40–54, 68–70, 100–108). The December 29, 2026 catalog adds them while retaining the instructions to avoid unchanged invalid requests and stop for unsupported customer countries or regions (lines 35, 42–43, 61).",
+    "locator": "Crypto onramp error codes, lines 9, 35, 42 and 61–63",
+    "caption": "Stripe crypto onramp API error reference for request corrections, Ledger Live SDK removal and checkout retries",
+    "definition": "",
+    "answers": [
+      "Match the Stripe crypto onramp API error code, when present, to its message. For invalid parameters, check hosted-only and IPv4 or IPv6 CIDR requirements, omit ECI for Mastercard network tokens and include it for Visa network tokens. Don’t retry unchanged. Remove `enable_ledger_live_sdk` from session creation if Stripe returns `crypto_onramp_ledger_live_sdk_disabled`. For `crypto_onramp_unsupported`, create a new `PaymentMethod` and onramp session and retry checkout with a fresh cryptogram only when the message says the existing `PaymentMethod` can no longer be used for this purchase. Stop if Stripe doesn’t support the customer’s country or region (December 29, 2026, lines 9, 35, 42, 61).",
+      "Compared with November 7, 2026 (lines 40–54, 68–70, 100–108), December 29, 2026 (lines 35, 42–43, 61) adds hosted-only parameter and CIDR validation messages, tells integrations to omit ECI for Mastercard network tokens and require it for Visa network tokens, and directs them to remove `enable_ledger_live_sdk` from session creation. The December catalog also specifies a new `PaymentMethod`, a new onramp session and a fresh cryptogram for checkout when the existing `PaymentMethod` can no longer be used for that purchase. Both captures advise against retrying unchanged invalid requests or transactions in unsupported customer countries or regions."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:17:31+00:00",
+    "job": "S2852",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2d8941b3840d737b2e986d50c585588347b17d14d6715c068b17125c2ae51ef4",
+    "deadline": 165,
+    "bytes": 60285,
+    "thread_sha256": "cc828b2e08e1c925ae74f6f9001f656b194c83b22d3894978b552b1780afe73a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21654,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 767,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:17:56+00:00",
+    "elapsed": 24.98357258294709,
+    "answer": "5e74cdb28cdb3c180f8b817c2b0dc82a8d53cc35eb3aa6a71b202fed8e2fc92e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:17:31+00:00",
+    "job": "S2852",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2d8941b3840d737b2e986d50c585588347b17d14d6715c068b17125c2ae51ef4",
+    "deadline": 165,
+    "bytes": 60285,
+    "thread_sha256": "cc828b2e08e1c925ae74f6f9001f656b194c83b22d3894978b552b1780afe73a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21654,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 767,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:17:56+00:00",
+    "elapsed": 24.98357258294709,
+    "answer": "5e74cdb28cdb3c180f8b817c2b0dc82a8d53cc35eb3aa6a71b202fed8e2fc92e"
+  },
+  "source/approved.json": {
+    "job": "S2852",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2852",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Crypto Onramp Embedded Components REST Errors\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/crypto/onramp/embedded-components-error-codes\"\nraw_files:\n  - \"stripe-crypto-onramp-embedded-components-error-codes-2026-12-29.md\"\n  - \"stripe-crypto-onramp-embedded-components-error-codes-2026-11-07.md\"\ntags: [stripe, crypto, onramp, api-errors]\n---\n\n## December 29, 2026 · Crypto onramp error codes\n\nUse the Stripe crypto onramp API error code and returned message to decide whether to correct a request, restart checkout or stop. For `crypto_onramp_ledger_live_sdk_disabled`, remove `enable_ledger_live_sdk` from the session creation request.\n\n- For `crypto_onramp_invalid_parameter`, check whether the named parameter requires `ui_mode=hosted` or a valid IPv4 or IPv6 CIDR subnet. Omit the electronic commerce indicator (ECI) for Mastercard network tokens and include it for Visa network tokens. Don’t retry an unchanged request.\n- For `crypto_onramp_unsupported`, if the message says the `PaymentMethod` can no longer be used for this purchase, create a new `PaymentMethod` and a new onramp session, then retry checkout with a fresh cryptogram. Don’t retry if Stripe doesn’t support the customer’s country or region.\n\nThe November 7, 2026 catalog lacked the hosted-mode, CIDR and network-token ECI messages, the Ledger Live SDK error and the fresh-cryptogram checkout instructions (lines 40–54, 68–70, 100–108). The December 29, 2026 catalog adds them while retaining the instructions to avoid unchanged invalid requests and stop for unsupported customer countries or regions (lines 35, 42–43, 61).\n\nEvidence — [[raw/stripe-crypto-onramp-embedded-components-error-codes-2026-12-29|Crypto onramp error codes, December 29]] · Crypto onramp error codes, lines 9, 35, 42 and 61–63\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Embedded Components onramp REST errors\n\nThe November 7 [[stripe|Stripe]] catalog documents optional `code` values on crypto onramp API errors. Its actionability column asks whether the integration or customer can correct the underlying issue. Use the returned message where the catalog gives several causes for one code. The catalog's code-based corrections are distinct from platform SDK callbacks and checkout session state. [Capture, lines 9–14, 40–54](../../raw/stripe-crypto-onramp-embedded-components-error-codes-2026-11-07.md#L9-L54)\n\n### Request correction and Quotes routes\n\n| Error area | Correction the catalog documents |\n| --- | --- |\n| Quotes path | The `crypto_onramp_invalid_parameter` message directs integrations with no beta header or with beta v1 to `/v1/crypto/onramp/quotes`. Use `/v1/crypto/onramp_quotes` with beta v2. |\n| Session amounts | Set only one of `source_total_amount`, `source_amount`, or `destination_amount`. With `source_total_amount`, also provide `source_currency`, `destination_currency`, `destination_network`, and `preferred_payment_method`. The separate `source_exchange_amount` and `destination_exchange_amount` fields are mutually exclusive. Headless amount errors specify a positive amount with up to two decimal places. |\n| Destination selection | Set both `transaction_details.destination_currency` and `transaction_details.destination_network` or omit both. Use a supported pair. A quote with `destination_exchange_amount` requires exactly one `destination_currencies` entry and one `destination_networks` entry. |\n| Wallet constraints | `wallet_address` and `wallet_addresses` are mutually exclusive. The request needs a wallet address to lock it, and the invalid-parameter messages cover incompatible networks and attempts to change a locked wallet. For `wallet_addresses`, the addressed networks must appear in `supported_destination_networks`. |\n| Skip quote screen | To set `skip_quote_screen=true`, supply `source_currency`, `destination_currency`, `destination_network`, and either `source_amount` or `destination_amount`. |\n\n[Capture, lines 18–34, 40–54, 64–83, 94, 122–123](../../raw/stripe-crypto-onramp-embedded-components-error-codes-2026-11-07.md#L18-L123)\n\n### Retry, pause, or route to support\n\n- **Refresh or correct first.** For `crypto_onramp_quote_expired`, get a fresh quote and retry the operation. For `crypto_onramp_session_error`, follow the message to create a new session, refresh the quote, or ask the customer to verify wallet ownership. For `crypto_onramp_invalid_parameter`, correct the request where possible before retrying.\n- **Back off or pause.** The service error and `zerohash_api_error` are marked non-actionable while recommending exponential backoff. If the service error persists, the row suggests a new session or Stripe support. The ZeroHash row directs persistent errors to support. For `crypto_onramp_disabled`, pause requests until Stripe confirms availability.\n- **Stop for the named errors.** The catalog says to avoid retrying blocked transactions, unsupportable customers, and unsupported-country transactions. For the broader `crypto_onramp_unsupported` code, handling depends on the message, including whether the customer can select a supported payment method, identity document, or currency.\n- **Follow the verification message.** `crypto_onramp_verification_error` can call for completing a step, waiting while verification processes, or contacting support. `crypto_onramp_identity_verification_failed` directs the customer to support without retrying identity verification. The minimum-identity row calls for completing the minimum verification before retrying, using the catalog's own wording. It gives no separate submission-versus-verified status rule for that row. See the dated KYC guide for its own payment-token and session scope.\n\n[Capture, lines 26–29, 73–75, 80–93, 95–121, 124](../../raw/stripe-crypto-onramp-embedded-components-error-codes-2026-11-07.md#L26-L124)\n\n## Related Pages\n\n- [[stripe-crypto-onramp#Quotes API]]\n- [[stripe-crypto-onramp#Embedded Components (Headless) Mode]]\n- [[source-stripe-crypto-onramp-kyc-integration#Payment-token and session errors]]\n\n## Raw Sources\n\n- [[raw/stripe-crypto-onramp-embedded-components-error-codes-2026-12-29|December 29, 2026 · Crypto onramp error codes]]\n\n- [[raw/stripe-crypto-onramp-embedded-components-error-codes-2026-11-07|Crypto onramp API error codes]]\n",
+      "quotes": [
+        {
+          "text": "Do not send an electronic commerce indicator (ECI) for Mastercard network tokens. - An electronic commerce indicator (ECI) is required for Visa network tokens.",
+          "location": "L35"
+        },
+        {
+          "text": "The Ledger Live SDK integration is disabled and can no longer be requested when creating a crypto onramp session.",
+          "location": "L42"
+        },
+        {
+          "text": "This PaymentMethod can no longer be used for this purchase. Create a new PaymentMethod and a new Onramp session, then retry checkout with a fresh cryptogram.",
+          "location": "L61"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2852-route",
+            "target_path": "wiki/concepts/stripe-crypto-onramp.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-crypto-onramp-embedded-components-error-codes#December 29, 2026 · Crypto onramp error codes|Crypto onramp error codes]] — Stripe crypto onramp API error reference for request corrections, Ledger Live SDK removal and checkout retries",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-crypto-onramp-embedded-components-error-codes-2026-12-29.md",
+      "raw_sha256": "4d542732d5f046e62a84239eecb61fb47aeb342318b2fa3d7e54c6d12401ffb3",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 35,
+          "text": "Do not send an electronic commerce indicator (ECI) for Mastercard network tokens. - An electronic commerce indicator (ECI) is required for Visa network tokens."
+        },
+        {
+          "line": 42,
+          "text": "The Ledger Live SDK integration is disabled and can no longer be requested when creating a crypto onramp session."
+        },
+        {
+          "line": 61,
+          "text": "This PaymentMethod can no longer be used for this purchase. Create a new PaymentMethod and a new Onramp session, then retry checkout with a fresh cryptogram."
+        }
+      ],
+      "summary": "Use the Stripe crypto onramp API error code and returned message to decide whether to correct a request, restart checkout or stop. For `crypto_onramp_ledger_live_sdk_disabled`, remove `enable_ledger_live_sdk` from the session creation request.",
+      "details": "- For `crypto_onramp_invalid_parameter`, check whether the named parameter requires `ui_mode=hosted` or a valid IPv4 or IPv6 CIDR subnet. Omit the electronic commerce indicator (ECI) for Mastercard network tokens and include it for Visa network tokens. Don’t retry an unchanged request.\n- For `crypto_onramp_unsupported`, if the message says the `PaymentMethod` can no longer be used for this purchase, create a new `PaymentMethod` and a new onramp session, then retry checkout with a fresh cryptogram. Don’t retry if Stripe doesn’t support the customer’s country or region.",
+      "change": "The November 7, 2026 catalog lacked the hosted-mode, CIDR and network-token ECI messages, the Ledger Live SDK error and the fresh-cryptogram checkout instructions (lines 40–54, 68–70, 100–108). The December 29, 2026 catalog adds them while retaining the instructions to avoid unchanged invalid requests and stop for unsupported customer countries or regions (lines 35, 42–43, 61).",
+      "locator": "Crypto onramp error codes, lines 9, 35, 42 and 61–63",
+      "caption": "Stripe crypto onramp API error reference for request corrections, Ledger Live SDK removal and checkout retries",
+      "definition": "",
+      "answers": [
+        "Match the Stripe crypto onramp API error code, when present, to its message. For invalid parameters, check hosted-only and IPv4 or IPv6 CIDR requirements, omit ECI for Mastercard network tokens and include it for Visa network tokens. Don’t retry unchanged. Remove `enable_ledger_live_sdk` from session creation if Stripe returns `crypto_onramp_ledger_live_sdk_disabled`. For `crypto_onramp_unsupported`, create a new `PaymentMethod` and onramp session and retry checkout with a fresh cryptogram only when the message says the existing `PaymentMethod` can no longer be used for this purchase. Stop if Stripe doesn’t support the customer’s country or region (December 29, 2026, lines 9, 35, 42, 61).",
+        "Compared with November 7, 2026 (lines 40–54, 68–70, 100–108), December 29, 2026 (lines 35, 42–43, 61) adds hosted-only parameter and CIDR validation messages, tells integrations to omit ECI for Mastercard network tokens and require it for Visa network tokens, and directs them to remove `enable_ledger_live_sdk` from session creation. The December catalog also specifies a new `PaymentMethod`, a new onramp session and a fresh cryptogram for checkout when the existing `PaymentMethod` can no longer be used for that purchase. Both captures advise against retrying unchanged invalid requests or transactions in unsupported customer countries or regions."
+      ]
+    },
+    "review": {
+      "job_id": "S2852",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and unchanged retry restrictions. The chapter and both standalone answers preserve the parameter conditions, network-specific ECI rules, Ledger Live SDK removal and message-specific checkout recovery. All three quotes match December lines 35, 42 and 61. The reciprocal link targets the correct dated heading and accurately describes the reference. No material omissions, conflicts or local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2852-route"
+      ]
+    },
+    "review_sha256": "b2adafee29bfb22d7c80155e93ae5551b9a689a21995b810f994ca890d54db32",
+    "worker_sha256": "5e74cdb28cdb3c180f8b817c2b0dc82a8d53cc35eb3aa6a71b202fed8e2fc92e",
+    "baseline": "5f79d105f9589153bff3ee481c17d6c44ae0c85369d1e1aeda88057ae76a3ae7"
+  }
+}

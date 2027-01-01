@@ -11,10 +11,15 @@ Stripe's November 7, 2026 overview lists 11 buy now, pay later (BNPL) methods: c
 
 ## Supported Methods
 
+The [[source-stripe-afterpay-clearpay#December 29, 2026 · Afterpay and Clearpay payments|December 29 Afterpay guide]] gives an Australian Pay in 4 maximum of AUD 20,000, up from AUD 4,000 in the November 7 capture. The [[source-stripe-bnpl-overview#December 29, 2026 · Buy now, pay later|December 29 BNPL overview]] still lists USD 4,000 or its local equivalent as the maximum.
+
+> [!warning] Contradiction
+> The overview and Australian product guide disagree. Check the applicable market and product before quoting a limit.
+
 | Method | API enum | Countries | Transaction limits | Notable |
 | --- | --- | --- | --- | --- |
 | Affirm | `affirm` | US, CA; GB private preview | US USD 35–30k across eligible options; CA CAD 50–30k; GB preview GBP 50–30k | Single-use; no recurring payments, SetupIntents, or off-session use; Terminal listed; November overview marks Customer Portal Supported and Subscriptions Unsupported, versus May overview Subscriptions via `send_invoice` and Portal Unsupported |
-| Afterpay/Clearpay | `afterpay_clearpay` | AU, CA, NZ, UK, US | $1–$4k | — |
+| Afterpay/Clearpay | `afterpay_clearpay` | AU, CA, NZ, UK, US | See market and product limits above | — |
 | Alma | `alma` | — | — | — |
 | Billie | `billie` | 11 business/customer countries in November 2026 Billie overview | Minimum 0.01 EUR; maximum varies by country/currency | May 2026 cross-BNPL matrix marks setup_future_usage supported; November Billie-specific matrix marks PaymentIntents with it unsupported. See dated conflict below. |
 | Klarna | `klarna` | 23 customer countries (May/November 2026 overview) | See dated country/currency tables | SetupIntents, Express Checkout, setup_future_usage, Subscriptions |
@@ -32,6 +37,8 @@ Stripe's November 7, 2026 overview lists 11 buy now, pay later (BNPL) methods: c
 The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its listed methods show PaymentIntents support and redirect required; this is not an all-eleven claim. Manual capture is supported for Affirm, Afterpay/Clearpay, Alma, Billie, Klarna, Kriya, Mondu, and SeQura, and unsupported for Sunbit and Zip. Klarna alone shows SetupIntents support. `setup_future_usage` is supported for Billie, Klarna, Kriya, Mondu, and Sunbit; SeQura changed from May Supported to November Unsupported. The API footnote says non-card/bank-debit methods either do not support the parameter or support only `off_session`; it does not promise every session mode. The Billie support cell conflicts with the November method-specific Billie matrix, which marks PaymentIntents with `setup_future_usage` unsupported; both Billie overviews mark recurring payments unsupported. Preserve this dated conflict and verify the integration route rather than inferring recurring support. Klarna alone shows Express Checkout Element support in the product matrix, where saving during payment via `setup_future_usage` is excluded. See [[source-stripe-bnpl-overview]].
 
 **Dated Connect evidence.** Both BNPL overview product matrices mark all eleven methods Supported. The May 2026 Kriya, Mondu, SeQura and Scalapay method captures say No, conflicting with the May overview. The November Kriya and Mondu method captures say Yes and match their November matrix cells. November separately describes a Kriya early-access request and Mondu eligibility screening with a conditional early-access waitlist. These are dated documentation labels. Individual account eligibility and activation timing remain undetermined. See [[source-stripe-bnpl-overview]], [[source-stripe-kriya]] and [[source-stripe-mondu]].
+
+- [[source-stripe-alma#October 2024 Acacia Alma API support|October 2024 Acacia Alma API support]] — 2024-10-28.acacia changelog for the France launch and covered REST surfaces, including Payment Links, Checkout and Accounts v1.
 
 ## Affirm Details
 
@@ -67,13 +74,15 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 
 ## Alma Details
 
+**December 29, 2026.** The [[source-stripe-alma#December 29, 2026 · Alma payments|Alma guide]] includes both Connect platforms and online marketplaces. Both must request access through the Dashboard. Activation is subject to review.
+
 **Coverage and timing**: The 2026-11-07 Alma overview lists BE, ES, FR, IT, LU and NL for merchant and customer location, B2C domestic EUR transactions of 50–5,000 EUR, and interest-free Pay in 2, 3 or 4 (the first installment may be higher). Its property matrix says immediate confirmation, instant provisional access and settlement up to three business days (T+3), while the 2026-05-06 page labeled T+3 as payout timing. Upfront funds language does not prove instant settlement or actual payout arrival. See [[source-stripe-alma]].
 
 **Refunds**: 180-day window; async (up to 5 min).
 
 **Disputes and fraud**: Customers have 120 calendar days to file; merchants have 14 calendar days to submit evidence; Alma decides within 25 calendar days after submission. The 2026-11-07 overview says dispute fees are nonrefundable regardless of outcome. Alma covers losses from customer fraud, but may request that a merchant stop or pause shipment; rising fraud/dispute rates may cost access. A filing or evidence submission does not establish a winning decision. See [[source-stripe-alma]].
 
-**Connect**: Alma is for eligible online marketplaces (for example Deliveroo or ManoMano), not platforms that only onboard other businesses to accept payments directly (for example Shopify). Marketplace onboarding requires a Dashboard request. The 2026-11-07 account-type and Connect charge checkmarks do not remove this same-page business-model restriction. See [[source-stripe-alma]].
+**November 7, 2026 Connect restriction.** Alma was for eligible online marketplaces (for example Deliveroo or ManoMano), not platforms that only onboard other businesses to accept payments directly (for example Shopify). Marketplace onboarding requires a Dashboard request. The 2026-11-07 account-type and Connect charge checkmarks do not remove this same-page business-model restriction. See [[source-stripe-alma]].
 
 **Prohibited**: sole proprietorships, B2B, education, professional services, transportation, travel, telecom/utilities, veterinary.
 
@@ -96,6 +105,8 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 **Category eligibility**: November lists prohibited MCCs, including gambling, adult content, financial institutions, crypto, construction, car rental, real-estate rental and tax payments; restricted categories might require more account information. Consult the full dated table before a merchant-specific decision.
 
 **Integration notes (May 2026 guide)**: Payment terms 7–120 days (not just 30). Hosted Checkout's example uses `success_url`; Checkout Sessions with Elements examples use `return_url`, and PaymentIntent redirect confirmation provides `return_url`. Optional PaymentIntent manual capture has a 7-day window. Early-access Unified `line_items` data is recommended to improve approval rates. See [[source-stripe-billie-accept-payment]] for path details and the November 2026 navigation-only index.
+
+- [[source-stripe-billie#September 2026 Endive Billie reference and company details|September 2026 Endive Billie reference and company details]] — The September 2026 Endive release adds optional Billie company details and scopes the caller-supplied reference to PaymentIntent and Invoice.
 
 ## Kriya Details
 
@@ -133,7 +144,14 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 
 **Acceptance integration (May 2026)**: See [[source-stripe-sunbit-accept-payment]] for the May Checkout bounds and the route-specific return URL fields.
 
+- [[source-stripe-sunbit#June 2026 Dahlia Sunbit manual capture|June 2026 Dahlia Sunbit manual capture]] — Dahlia PaymentIntent manual capture and the changelog’s separate Checkout Create instructions, both subject to the authorization window.
+
+- [[source-stripe-sunbit#June 2026 Dahlia Checkout Sunbit method options]] — 2026-06-24.dahlia reference. Dated Sunbit Checkout manual capture and no-future-use overrides.
+
 ## SeQura Details
+
+> [!warning] Contradiction
+> The [[source-stripe-bnpl-overview#December 29, 2026 · Buy now, pay later|December 29 BNPL table]] lists SeQura subscriptions with `send_invoice`. The [[source-stripe-sequra#December 29, 2026 · SeQura payments|SeQura method guide]] excludes subscriptions and confirms one-off Hosted Invoice Page payments only. Subscription support remains unresolved. Separately, [[source-stripe-billie#December 29, 2026 · Billie payments|Billie]] explicitly supports Billing subscriptions with `send_invoice`.
 
 **Location and access.** The November 2026 SeQura overview lists domestic Spain, EUR 29–3,000, B2B and B2C, and Connect with `sequra_payments` enabled for accepting connected accounts. Instant provisional access can be reviewed after activation. The Platform or marketplace account type is distinct from the prohibited MCC 5262 Marketplaces category. May lists EU buyers, Spanish Stripe accounts, three interest-free or up to twelve installments, an EUR 29 minimum and no Connect. Its Connect label conflicts with the May BNPL matrix. See [[source-stripe-sequra]].
 
@@ -145,6 +163,8 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 
 ## Scalapay Details
 
+**December 29, 2026.** The [[source-stripe-scalapay#December 29, 2026 · Scalapay payments|Scalapay guide]] lists buyers in ES, FR, IT, NL and PT. It adds HK and JP to the business locations. The explicit EUR 5.00–4,999.99 transaction range still differs from the EUR 5,000 ceiling in plan tables.
+
 **November 2026 Scalapay.** Single-use B2C Pay in 3 or 4 installments with EUR presentment, separate buyer and merchant country lists, and domestic and cross-border coverage. The guide lists 33 Stripe account locations and nine buyer markets (AT, BE, DE, ES, FI, FR, IT, NL and PT). Access is provisional and subject to category and risk checks. Connect requires `scalapay_payments` on the accepting connected account. The May method guide listed 28 merchant locations and marked Connect No while the May BNPL matrix marked Supported.
 
 **Transaction limits.** The November transaction rows state EUR 5.00–4,999.99. Country option rows display a rounded EUR 5,000 ceiling.
@@ -152,6 +172,8 @@ The November 2026 overview's API matrix has ten rows, omitting Scalapay. Its lis
 **Disputes and refunds.** The November guide allows a single full dispute within 210 calendar days and one evidence submission within seven calendar days of creation. May gave 12 calendar days for evidence. Full and partial refunds have a 90-day submission window and adjust the installment plan. See [[source-stripe-scalapay]].
 
 **May 2026 acceptance paths.** Hosted Checkout and Elements with Checkout Sessions list IT, FR, ES, DE, NL, BE, IE and FI, with EUR and payment mode only. Hosted Checkout shows `success_url`. Set `return_url` when creating the Checkout Session for Elements with Checkout Sessions, or in the confirmation request for a PaymentIntent. The May Direct API currency map includes non-EUR cases. Optional PaymentIntent manual capture has a seven-day authorization window. See [[source-stripe-scalapay-accept-payment]].
+
+- [[source-stripe-scalapay#May 2026 Dahlia Scalapay API support|May 2026 Dahlia Scalapay API support]] — May 2026 Dahlia documents single-use Scalapay on the named payment surfaces and the distinct Account capability and REST method rows.
 
 ## Payment on Invoice Details
 
@@ -261,3 +283,18 @@ The Android SDK adds a compiled `PaymentMethodOptionsParams.Klarna` declaration.
 - [[source-stripe-sunbit-accept-payment]] — May 2026 full guide and November variant index for Sunbit acceptance. See dated Checkout limits, return routes, and conflicting manual-capture documentation.
 - [[source-stripe-zip]] — Zip payments in Australia and the US, country-specific disputes and refunds, and dated plan and eligibility details
 - [[source-stripe-zip-accept-payment]] — May 2026 Checkout and legacy Direct API guide, path-specific return fields, and November variant navigation
+
+## December 2026 documentation
+
+- [[source-stripe-sunbit#December 29, 2026 · Sunbit payments|Sunbit payments]] — December 29, 2026 Sunbit payments guide for domestic US B2C eligibility, USD limits, manual capture and reuse exclusions
+
+- [[source-stripe-alma#December 29, 2026 · Alma payments|Alma payments]] — December 29, 2026 Alma payments guide for domestic EUR installments and Connect platform and marketplace onboarding
+- [[source-stripe-sequra#December 29, 2026 · SeQura payments|SeQura payments]] — SeQura payments in Spain — single-use installments, one-off invoicing, refund verification and dispute evidence
+- [[source-stripe-zip#December 29, 2026 · Zip payments|Zip payments]] — December 29, 2026 Zip payments guide for domestic Australian and US purchases, activation review, branding and integration limits
+- [[source-stripe-billie#December 29, 2026 · Billie payments|Billie payments]] — December 29, 2026 Billie payments guide covering domestic B2B transaction limits and `send_invoice` subscriptions
+- [[source-stripe-scalapay#December 29, 2026 · Scalapay payments|Scalapay payments]] — December 29, 2026 Scalapay guide for Stripe account and customer markets, installment limits and single-use B2C checkout
+
+- [[source-stripe-affirm#December 29, 2026 · Affirm payments|Affirm payments]] — December 2026 Affirm overview covering country-specific MCCs, direct and platform financing limits, and dispute evidence deadlines
+- [[source-stripe-afterpay-clearpay#December 29, 2026 · Afterpay and Clearpay payments|Afterpay and Clearpay payments]] — December 2026 Afterpay and Clearpay overview covering Australian Pay in 4 limits, domestic eligibility and off-session preview wording
+- [[source-stripe-bnpl-overview#December 29, 2026 · Buy now, pay later|Buy now, pay later]] — Stripe BNPL overview for December 29, 2026 covering the disputed SeQura subscription listing, Klarna country and option limits, and Zip’s Australian minimum.
+- [[source-stripe-mondu#December 29, 2026 · Mondu payments|Mondu payments]] — Stripe’s December 29, 2026 Mondu guide covers B2B private preview eligibility, currency limits, conflicting API and checkout support, and dispute deadlines.

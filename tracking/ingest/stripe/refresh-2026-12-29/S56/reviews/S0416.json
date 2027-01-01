@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0416",
+    "stage": "source",
+    "raw_sha256": "9200ee30599310a9fcb8a8cb277dde7fd9f157aff6ed6287ffd95a2d9bc78cbf",
+    "result_sha256": "c029178388980bae367c293d7dc445fd070a1c0a1503c6e3a205d8d43e7e5c82",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0416",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-invoiceitems-object.md",
+    "canonical_url": "https://docs.stripe.com/api/invoiceitems/object",
+    "raw_path": "raw/stripe-api-invoiceitems-object-2026-12-29.md",
+    "raw_sha256": "9200ee30599310a9fcb8a8cb277dde7fd9f157aff6ed6287ffd95a2d9bc78cbf",
+    "concept": "stripe-subscriptions-invoices",
+    "source_baseline": "d520ed4abf9f8e06a089a99bafdcb6d60a72e6ba94f9afee9df810c3398520bc",
+    "concept_baseline": "763ba2027aa328520bc7f10188fbbba8ce8e282ad9e95fd7b90ecc9746f8561a"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0416",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Invoice Item object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoiceitems/object\"\nraw_files:\n  - \"stripe-api-invoiceitems-object-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-08-26-adds-frozen-fields-property-to-invoice-items-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-12-15-expandable-price-details-price-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md\"\n  - \"stripe-api-invoiceitems-object-2026-11-07.md\"\ntags: [stripe, billing, invoices, invoice-items, api]\n---\n\n## December 29, 2026 · The Invoice Item object\n\nRead the Invoice Item’s returned `amount` in its specified `currency`. The December reference drops the multiplication formula and explicitly includes sandbox objects in `livemode=false`.\n\nAll `invoicing_rules` must be satisfied before Stripe can invoice the item. Updating a field listed in `frozen_fields` returns an error. For full precision, read `quantity_decimal`, a non-negative decimal string with up to 12 decimal places. Integer `quantity` truncates fractional precision and is marked for future deprecation.\n\nOn November 7, 2026, Stripe said `amount` should always equal `unit_amount * quantity` and described `livemode=false` for test mode (lines 52–53, 89–90). On December 29, 2026, Stripe retained the integer amount in the specified currency without the formula and described `livemode=false` for every non-live object, explicitly including sandboxes (lines 52–53, 89–90). Neither edit establishes a runtime change.\n\nEvidence — [[raw/stripe-api-invoiceitems-object-2026-12-29|The Invoice Item object, December 29]] · Attributes, lines 52–56, 76–90 and 113–117\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] API reference describes the `invoiceitem` object. Its nullable, expandable `invoice` identifies the invoice it belongs to. The non-live example shows an item with no attached invoice. See [[source-stripe-api-invoice-line-item-object]] for the separate `line_item` schema and [[stripe-subscriptions-invoices#Adding charges to invoices]] for billing context (raw lines 9–42, 44–62 and 83–84).\n\n- [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration]] — 2025-03-31.basil reference. Typed parent relationships on Invoice, Invoice Item and Invoice Line Item.\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-invoice-item-proration-credited-items-2026-11-07]] — 2026-05-27.dahlia reference. Dated read-only credit proration attribution for Invoice Item readback.\n\n- [[raw/stripe-changelog-endive-2026-09-30-invoice-items-proration-details-2026-11-07]] — 2026-09-30.endive reference. Dated Invoice Item credit proration attribution.\n\n## Eligibility and frozen fields\n\nEvery `invoicing_rules` entry must be satisfied before the item is eligible for invoicing. An update to a field named in `frozen_fields` returns an error. The listed potential frozen fields are `discounts`, `pricing` and `quantity`. See raw lines 76–87 and the linked rules query for further field details.\n\n- [[source-stripe-subscriptions-invoices#September 2026 Endive Invoice Item invoicing rules clearing]] — 2026-09-30.endive reference. Dated Invoice Item Update clearing and separate deferred credit behavior.\n\n- [[raw/stripe-changelog-endive-2026-09-30-invoicing-rules-for-invoice-items-2026-11-07]] — 2026-09-30.endive reference. Dated Invoice Item invoicing rules and credit timing.\n\n### August 2026 Dahlia Invoice Item frozen fields\n\nThe August 26, 2026 Dahlia changelog adds read-only `frozen_fields` on the Invoice Item object. Only items with derived values such as prorations have entries in the array. Stripe gives `discounts`, `pricing`, and `quantity` as possible values. Check the array before writing. Modifying a listed field returns HTTP 400 on [[source-stripe-subscriptions-invoices#Update an Invoice Item|Invoice Item Update]], [[source-stripe-subscriptions-invoices#Update a single draft invoice line item|Invoice Line Item Update]], and [[source-stripe-subscriptions-invoices#Bulk update draft invoice line items|bulk line-item Update]]. The REST addition is on the Invoice Item object. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. (Changelog raw lines 9–23 and 67–76.)\n\nStripe’s documented path to change a frozen value is to [[raw/stripe-api-invoiceitems-delete-2026-11-07|delete the Invoice Item]] and then [[source-stripe-subscriptions-invoices#Create an Invoice Item|recreate it]] with the new values. The capture gives no delete eligibility, invoice-state rules, exact error code, batch atomicity or replacement outcome. (Changelog raw lines 9–23.)\n\n## Amount, discounts and quantity\n\nItem discounts apply before invoice discounts, and prorations are always `discountable=false`. `net_amount` is after discounts and before credits and taxes. It is null when `discountable=true`. Item `tax_rates` override invoice defaults for that item (raw lines 70–74, 95–96 and 119–120).\n\nInteger `quantity` truncates decimal precision and is marked for future deprecation. Read full precision from `quantity_decimal`, which is a non-negative decimal string with up to 12 places. The captured `amount` description refers to `unit_amount * quantity`, while the sample pricing shows `unit_amount_decimal`; this capture does not give a fractional rounding rule (raw lines 28–38, 52–53 and 113–117).\n\n- [[source-stripe-subscriptions-billing-mode#September 2025 Clover itemized proration discounts]] — 2025-09-30.clover reference. Dated Billing Mode proration discount representation on invoice surfaces.\n\n### March 2025 Basil invoice item pricing migration\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil` and moves Invoice Item and Invoice Line Item price data into polymorphic `pricing`. For reads, the note replaces `invoice_item.price.id` with `invoice_item.pricing.price_details.price` after checking `pricing.type=price_details`. Read unit amounts from `pricing.unit_amount_decimal`. For Invoice Item Create and Update, the note instead directs callers to write `pricing.price` in place of `price` and use the `unit_amount_decimal` request parameter in place of `unit_amount` (changelog raw lines 9–23, 100–107).\n\n| REST surface | Changelog delta |\n| --- | --- |\n| Invoice Item object | Adds `pricing`. Removes `plan`, `price`, `unit_amount` and `unit_amount_decimal` at top level. |\n| Invoice Line Item object | Adds `pricing`. The REST object row lists `plan` and `price` removed. |\n| Invoice Item Create and Update | Adds `pricing`. Removes `price` and `unit_amount`. |\n| Invoice Add Lines and Update Lines, and Invoice Line Item Update | Adds `pricing` and removes `price`. For both bulk operations, the fields are on `lines[]`. |\n\nThe REST table labels the Add Lines entries `Invoice#add_lines.lines[]` but links them to the single line Update reference. Use the label for the historical scope and the dedicated [[source-stripe-subscriptions-invoices#Bulk add invoice line items|Bulk Add Lines reference]] for the operation. SDK bindings have separate tables (changelog raw lines 27–96).\n\nThe November Invoice Item example above illustrates nested `pricing`, while its `amount` description still refers to `unit_amount * quantity`. That description establishes neither a top-level legacy field nor a fractional rounding rule (Invoice Item object raw lines 28–38, 52–53, 104–105). See [[source-stripe-api-invoice-line-item-object|Invoice Line Item object]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n### December 2025 Clover expandable invoice Price details\n\nThe December 15, 2025 Clover release makes the nested Price reference expandable on Invoice Item and [[source-stripe-api-invoice-line-item-object#Overview|Invoice Line Item]] responses. The REST row gives the full path on both objects as `pricing.price_details.price` and changes the type from string to expandable Price. The prose abbreviates the path once as `price_details.price` and elsewhere as `pricing_details.price`. To include the [[source-stripe-api-prices-object|Price]] object instead of the ID-only response formerly documented, request expansion of `pricing.price_details.price` with its parent attributes when retrieving the relevant resource. See [[source-stripe-api-expanding-objects|the separate expansion reference]] for general syntax. (December changelog lines 9–25.)\n\nThe SDK change tables likewise show both object fields. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. This note describes retrieval, with no change to the separate March write path above. It gives no response fixture, list expansion prefix, missing Price handling or error contract. (Lines 27–78.)\n\n### March 2026 Dahlia Invoice Item decimal quantity\n\nThe March 25, 2026 Dahlia changelog adds `quantity_decimal`, a decimal string with up to 12 places, for the listed Invoice Item and Invoice Line Item operations. If the request supplies a quantity, use either `quantity` or `quantity_decimal`. Supplying both in one request is invalid. Sending `quantity_decimal` also sets integer `quantity` to the truncated value. Stripe’s example sends `5.7` and sets `quantity` to `5`.\n\nThe REST table covers Invoice Item Create and Update, Invoice Line Item Update, Invoice Add Lines and Update Lines under `lines[]`, Invoice Create Preview under `invoice_items[]`, and both returned objects. See [[source-stripe-api-invoice-line-item-object#Decimal quantity|Invoice Line Item decimal readback]] and the separate [[source-stripe-subscriptions-invoices#Bulk add invoice line items|Invoice bulk line operations]].\n\nThe March changelog calls `quantity` deprecated but still available until a future breaking API version, while the November object reference above describes a future deprecation. The March direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. The changelog leaves the removal version, exact validation error, and monetary rounding unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Related\n\n- [[source-stripe-subscriptions-invoices#Create an Invoice Item]] — draft attachment and pending items.\n- [[source-stripe-api-invoiceitems-list]] — list pending or attached Invoice Items.\n\n## Raw Sources\n\n- [[raw/stripe-api-invoiceitems-object-2026-12-29|December 29, 2026 · The Invoice Item object]]\n\n- [[raw/stripe-changelog-dahlia-2026-08-26-adds-frozen-fields-property-to-invoice-items-2026-11-07|August 26, 2026 Dahlia Invoice Item frozen fields changelog]]\n- [[raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07|March 2026 Dahlia Invoice Item decimal quantity changelog]]\n- [[raw/stripe-changelog-clover-2025-12-15-expandable-price-details-price-2026-11-07|December 15, 2025 Clover expandable invoice Price details changelog]]\n- [[raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07|March 31, 2025 Basil invoice item pricing changelog]]\n- [[raw/stripe-api-invoiceitems-object-2026-11-07|Invoice Item object, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Amount (in the `currency` specified) of the invoice item.",
+        "location": "L53"
+      },
+      {
+        "text": "All rules must be satisfied for the item to be invoiced.",
+        "location": "L87"
+      },
+      {
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+        "location": "L90"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0416-route",
+          "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-invoiceitems-object#December 29, 2026 · The Invoice Item object|The Invoice Item object]] — December 29, 2026 Invoice Item object reference for amount interpretation, sandbox `livemode`, invoicing eligibility and frozen fields.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-invoiceitems-object-2026-12-29.md",
+    "raw_sha256": "9200ee30599310a9fcb8a8cb277dde7fd9f157aff6ed6287ffd95a2d9bc78cbf",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0416",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison of `amount` and `livemode` at lines 52–53 and 89–90. The chapter and both standalone answers accurately preserve object scope, invoicing eligibility, frozen-field errors and applicable precision qualifications without inferring runtime changes. All three quotes match their current locators. The reciprocal link identifies the correct reference and dated heading. Historical material remains clearly separated. Independent review found no material issues, consistent with the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0416-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:54:54+00:00",
+    "job": "S0416",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f020b651d7903eeae00f821ca2c64b78dc7c9e0ed4ae86d2e8940a39aa836173",
+    "deadline": 165,
+    "bytes": 43817,
+    "thread_sha256": "5e53be709febf4197dcfa4c553520fa6d93be25fdf2c774cb9ae26fd032cd2cb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19058,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:17+00:00",
+    "elapsed": 22.951892499811947,
+    "answer": "2ecde76d4bf9d824cea3e52964ea303fe0a51d4f931043f06cd835f7045f33e6"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:54:54+00:00",
+    "job": "S0416",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f020b651d7903eeae00f821ca2c64b78dc7c9e0ed4ae86d2e8940a39aa836173",
+    "deadline": 165,
+    "bytes": 43817,
+    "thread_sha256": "5e53be709febf4197dcfa4c553520fa6d93be25fdf2c774cb9ae26fd032cd2cb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19058,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:17+00:00",
+    "elapsed": 22.951892499811947,
+    "answer": "2ecde76d4bf9d824cea3e52964ea303fe0a51d4f931043f06cd835f7045f33e6"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 53,
+        "text": "Amount (in the `currency` specified) of the invoice item."
+      },
+      {
+        "line": 87,
+        "text": "All rules must be satisfied for the item to be invoiced."
+      },
+      {
+        "line": 90,
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+      }
+    ],
+    "summary": "Read the Invoice Item’s returned `amount` in its specified `currency`. The December reference drops the multiplication formula and explicitly includes sandbox objects in `livemode=false`.",
+    "details": "All `invoicing_rules` must be satisfied before Stripe can invoice the item. Updating a field listed in `frozen_fields` returns an error. For full precision, read `quantity_decimal`, a non-negative decimal string with up to 12 decimal places. Integer `quantity` truncates fractional precision and is marked for future deprecation.",
+    "change": "On November 7, 2026, Stripe said `amount` should always equal `unit_amount * quantity` and described `livemode=false` for test mode (lines 52–53, 89–90). On December 29, 2026, Stripe retained the integer amount in the specified currency without the formula and described `livemode=false` for every non-live object, explicitly including sandboxes (lines 52–53, 89–90). Neither edit establishes a runtime change.",
+    "locator": "Attributes, lines 52–56, 76–90 and 113–117",
+    "caption": "December 29, 2026 Invoice Item object reference for amount interpretation, sandbox `livemode`, invoicing eligibility and frozen fields.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 REST reference describes the `invoiceitem` response object. Callers can read the nullable, expandable `invoice` ID to identify the associated invoice. The non-live example shows an unattached item (lines 12, 20–21, 49–50, 83–84). Stripe can invoice the item only when all `invoicing_rules` are satisfied. A caller who tries to update a field listed in `frozen_fields` gets an error (lines 76–81, 86–87).",
+      "On November 7, 2026, `amount` was described as expected to equal `unit_amount * quantity`, and `livemode=false` was described for test mode (lines 52–53, 89–90). On December 29, 2026, the formula was absent and `livemode=false` explicitly covered all non-live objects, including sandboxes (lines 52–53, 89–90). Use the returned integer `amount` in the specified currency and avoid using `false` alone to distinguish test mode from a sandbox. The edits establish no change to request validation or runtime calculation."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:54:31+00:00",
+    "job": "S0416",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7cfe54781f14095954669e24317e8fae0e82aaee1f7faf873c9564546254d4dc",
+    "deadline": 165,
+    "bytes": 39513,
+    "thread_sha256": "3686e3a2d127debaac9422f00b52fdb936003b7b070fce02b787146518a5cffa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17794,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 578,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:54+00:00",
+    "elapsed": 22.712769042002037,
+    "answer": "8694dcc7aeaa0d3c8a3a695865b06f60d624ac3cdc9c40df35cb5f96476d2dc5"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:54:31+00:00",
+    "job": "S0416",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7cfe54781f14095954669e24317e8fae0e82aaee1f7faf873c9564546254d4dc",
+    "deadline": 165,
+    "bytes": 39513,
+    "thread_sha256": "3686e3a2d127debaac9422f00b52fdb936003b7b070fce02b787146518a5cffa",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17794,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 578,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:54+00:00",
+    "elapsed": 22.712769042002037,
+    "answer": "8694dcc7aeaa0d3c8a3a695865b06f60d624ac3cdc9c40df35cb5f96476d2dc5"
+  },
+  "source/approved.json": {
+    "job": "S0416",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0416",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Invoice Item object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoiceitems/object\"\nraw_files:\n  - \"stripe-api-invoiceitems-object-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-08-26-adds-frozen-fields-property-to-invoice-items-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-12-15-expandable-price-details-price-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07.md\"\n  - \"stripe-api-invoiceitems-object-2026-11-07.md\"\ntags: [stripe, billing, invoices, invoice-items, api]\n---\n\n## December 29, 2026 · The Invoice Item object\n\nRead the Invoice Item’s returned `amount` in its specified `currency`. The December reference drops the multiplication formula and explicitly includes sandbox objects in `livemode=false`.\n\nAll `invoicing_rules` must be satisfied before Stripe can invoice the item. Updating a field listed in `frozen_fields` returns an error. For full precision, read `quantity_decimal`, a non-negative decimal string with up to 12 decimal places. Integer `quantity` truncates fractional precision and is marked for future deprecation.\n\nOn November 7, 2026, Stripe said `amount` should always equal `unit_amount * quantity` and described `livemode=false` for test mode (lines 52–53, 89–90). On December 29, 2026, Stripe retained the integer amount in the specified currency without the formula and described `livemode=false` for every non-live object, explicitly including sandboxes (lines 52–53, 89–90). Neither edit establishes a runtime change.\n\nEvidence — [[raw/stripe-api-invoiceitems-object-2026-12-29|The Invoice Item object, December 29]] · Attributes, lines 52–56, 76–90 and 113–117\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] API reference describes the `invoiceitem` object. Its nullable, expandable `invoice` identifies the invoice it belongs to. The non-live example shows an item with no attached invoice. See [[source-stripe-api-invoice-line-item-object]] for the separate `line_item` schema and [[stripe-subscriptions-invoices#Adding charges to invoices]] for billing context (raw lines 9–42, 44–62 and 83–84).\n\n- [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration]] — 2025-03-31.basil reference. Typed parent relationships on Invoice, Invoice Item and Invoice Line Item.\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-invoice-item-proration-credited-items-2026-11-07]] — 2026-05-27.dahlia reference. Dated read-only credit proration attribution for Invoice Item readback.\n\n- [[raw/stripe-changelog-endive-2026-09-30-invoice-items-proration-details-2026-11-07]] — 2026-09-30.endive reference. Dated Invoice Item credit proration attribution.\n\n## Eligibility and frozen fields\n\nEvery `invoicing_rules` entry must be satisfied before the item is eligible for invoicing. An update to a field named in `frozen_fields` returns an error. The listed potential frozen fields are `discounts`, `pricing` and `quantity`. See raw lines 76–87 and the linked rules query for further field details.\n\n- [[source-stripe-subscriptions-invoices#September 2026 Endive Invoice Item invoicing rules clearing]] — 2026-09-30.endive reference. Dated Invoice Item Update clearing and separate deferred credit behavior.\n\n- [[raw/stripe-changelog-endive-2026-09-30-invoicing-rules-for-invoice-items-2026-11-07]] — 2026-09-30.endive reference. Dated Invoice Item invoicing rules and credit timing.\n\n### August 2026 Dahlia Invoice Item frozen fields\n\nThe August 26, 2026 Dahlia changelog adds read-only `frozen_fields` on the Invoice Item object. Only items with derived values such as prorations have entries in the array. Stripe gives `discounts`, `pricing`, and `quantity` as possible values. Check the array before writing. Modifying a listed field returns HTTP 400 on [[source-stripe-subscriptions-invoices#Update an Invoice Item|Invoice Item Update]], [[source-stripe-subscriptions-invoices#Update a single draft invoice line item|Invoice Line Item Update]], and [[source-stripe-subscriptions-invoices#Bulk update draft invoice line items|bulk line-item Update]]. The REST addition is on the Invoice Item object. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. (Changelog raw lines 9–23 and 67–76.)\n\nStripe’s documented path to change a frozen value is to [[raw/stripe-api-invoiceitems-delete-2026-11-07|delete the Invoice Item]] and then [[source-stripe-subscriptions-invoices#Create an Invoice Item|recreate it]] with the new values. The capture gives no delete eligibility, invoice-state rules, exact error code, batch atomicity or replacement outcome. (Changelog raw lines 9–23.)\n\n## Amount, discounts and quantity\n\nItem discounts apply before invoice discounts, and prorations are always `discountable=false`. `net_amount` is after discounts and before credits and taxes. It is null when `discountable=true`. Item `tax_rates` override invoice defaults for that item (raw lines 70–74, 95–96 and 119–120).\n\nInteger `quantity` truncates decimal precision and is marked for future deprecation. Read full precision from `quantity_decimal`, which is a non-negative decimal string with up to 12 places. The captured `amount` description refers to `unit_amount * quantity`, while the sample pricing shows `unit_amount_decimal`; this capture does not give a fractional rounding rule (raw lines 28–38, 52–53 and 113–117).\n\n- [[source-stripe-subscriptions-billing-mode#September 2025 Clover itemized proration discounts]] — 2025-09-30.clover reference. Dated Billing Mode proration discount representation on invoice surfaces.\n\n### March 2025 Basil invoice item pricing migration\n\nThe March 31 release pins `Stripe-Version: 2025-03-31.basil` and moves Invoice Item and Invoice Line Item price data into polymorphic `pricing`. For reads, the note replaces `invoice_item.price.id` with `invoice_item.pricing.price_details.price` after checking `pricing.type=price_details`. Read unit amounts from `pricing.unit_amount_decimal`. For Invoice Item Create and Update, the note instead directs callers to write `pricing.price` in place of `price` and use the `unit_amount_decimal` request parameter in place of `unit_amount` (changelog raw lines 9–23, 100–107).\n\n| REST surface | Changelog delta |\n| --- | --- |\n| Invoice Item object | Adds `pricing`. Removes `plan`, `price`, `unit_amount` and `unit_amount_decimal` at top level. |\n| Invoice Line Item object | Adds `pricing`. The REST object row lists `plan` and `price` removed. |\n| Invoice Item Create and Update | Adds `pricing`. Removes `price` and `unit_amount`. |\n| Invoice Add Lines and Update Lines, and Invoice Line Item Update | Adds `pricing` and removes `price`. For both bulk operations, the fields are on `lines[]`. |\n\nThe REST table labels the Add Lines entries `Invoice#add_lines.lines[]` but links them to the single line Update reference. Use the label for the historical scope and the dedicated [[source-stripe-subscriptions-invoices#Bulk add invoice line items|Bulk Add Lines reference]] for the operation. SDK bindings have separate tables (changelog raw lines 27–96).\n\nThe November Invoice Item example above illustrates nested `pricing`, while its `amount` description still refers to `unit_amount * quantity`. That description establishes neither a top-level legacy field nor a fractional rounding rule (Invoice Item object raw lines 28–38, 52–53, 104–105). See [[source-stripe-api-invoice-line-item-object|Invoice Line Item object]] and [[source-stripe-api-changelog#Named release families and preview companions|Basil release navigation]].\n\n### December 2025 Clover expandable invoice Price details\n\nThe December 15, 2025 Clover release makes the nested Price reference expandable on Invoice Item and [[source-stripe-api-invoice-line-item-object#Overview|Invoice Line Item]] responses. The REST row gives the full path on both objects as `pricing.price_details.price` and changes the type from string to expandable Price. The prose abbreviates the path once as `price_details.price` and elsewhere as `pricing_details.price`. To include the [[source-stripe-api-prices-object|Price]] object instead of the ID-only response formerly documented, request expansion of `pricing.price_details.price` with its parent attributes when retrieving the relevant resource. See [[source-stripe-api-expanding-objects|the separate expansion reference]] for general syntax. (December changelog lines 9–25.)\n\nThe SDK change tables likewise show both object fields. The direct REST upgrade uses `Stripe-Version: 2025-12-15.clover`. This note describes retrieval, with no change to the separate March write path above. It gives no response fixture, list expansion prefix, missing Price handling or error contract. (Lines 27–78.)\n\n### March 2026 Dahlia Invoice Item decimal quantity\n\nThe March 25, 2026 Dahlia changelog adds `quantity_decimal`, a decimal string with up to 12 places, for the listed Invoice Item and Invoice Line Item operations. If the request supplies a quantity, use either `quantity` or `quantity_decimal`. Supplying both in one request is invalid. Sending `quantity_decimal` also sets integer `quantity` to the truncated value. Stripe’s example sends `5.7` and sets `quantity` to `5`.\n\nThe REST table covers Invoice Item Create and Update, Invoice Line Item Update, Invoice Add Lines and Update Lines under `lines[]`, Invoice Create Preview under `invoice_items[]`, and both returned objects. See [[source-stripe-api-invoice-line-item-object#Decimal quantity|Invoice Line Item decimal readback]] and the separate [[source-stripe-subscriptions-invoices#Bulk add invoice line items|Invoice bulk line operations]].\n\nThe March changelog calls `quantity` deprecated but still available until a future breaking API version, while the November object reference above describes a future deprecation. The March direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia`. The changelog leaves the removal version, exact validation error, and monetary rounding unspecified. See [[stripe-index#Stripe API changelog navigation|API changelog navigation]].\n\n## Related\n\n- [[source-stripe-subscriptions-invoices#Create an Invoice Item]] — draft attachment and pending items.\n- [[source-stripe-api-invoiceitems-list]] — list pending or attached Invoice Items.\n\n## Raw Sources\n\n- [[raw/stripe-api-invoiceitems-object-2026-12-29|December 29, 2026 · The Invoice Item object]]\n\n- [[raw/stripe-changelog-dahlia-2026-08-26-adds-frozen-fields-property-to-invoice-items-2026-11-07|August 26, 2026 Dahlia Invoice Item frozen fields changelog]]\n- [[raw/stripe-changelog-dahlia-2026-03-25-invoice-items-decimal-quantity-2026-11-07|March 2026 Dahlia Invoice Item decimal quantity changelog]]\n- [[raw/stripe-changelog-clover-2025-12-15-expandable-price-details-price-2026-11-07|December 15, 2025 Clover expandable invoice Price details changelog]]\n- [[raw/stripe-changelog-basil-2025-03-31-invoice-pricing-configurations-2026-11-07|March 31, 2025 Basil invoice item pricing changelog]]\n- [[raw/stripe-api-invoiceitems-object-2026-11-07|Invoice Item object, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Amount (in the `currency` specified) of the invoice item.",
+          "location": "L53"
+        },
+        {
+          "text": "All rules must be satisfied for the item to be invoiced.",
+          "location": "L87"
+        },
+        {
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+          "location": "L90"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0416-route",
+            "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-invoiceitems-object#December 29, 2026 · The Invoice Item object|The Invoice Item object]] — December 29, 2026 Invoice Item object reference for amount interpretation, sandbox `livemode`, invoicing eligibility and frozen fields.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-invoiceitems-object-2026-12-29.md",
+      "raw_sha256": "9200ee30599310a9fcb8a8cb277dde7fd9f157aff6ed6287ffd95a2d9bc78cbf",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 53,
+          "text": "Amount (in the `currency` specified) of the invoice item."
+        },
+        {
+          "line": 87,
+          "text": "All rules must be satisfied for the item to be invoiced."
+        },
+        {
+          "line": 90,
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+        }
+      ],
+      "summary": "Read the Invoice Item’s returned `amount` in its specified `currency`. The December reference drops the multiplication formula and explicitly includes sandbox objects in `livemode=false`.",
+      "details": "All `invoicing_rules` must be satisfied before Stripe can invoice the item. Updating a field listed in `frozen_fields` returns an error. For full precision, read `quantity_decimal`, a non-negative decimal string with up to 12 decimal places. Integer `quantity` truncates fractional precision and is marked for future deprecation.",
+      "change": "On November 7, 2026, Stripe said `amount` should always equal `unit_amount * quantity` and described `livemode=false` for test mode (lines 52–53, 89–90). On December 29, 2026, Stripe retained the integer amount in the specified currency without the formula and described `livemode=false` for every non-live object, explicitly including sandboxes (lines 52–53, 89–90). Neither edit establishes a runtime change.",
+      "locator": "Attributes, lines 52–56, 76–90 and 113–117",
+      "caption": "December 29, 2026 Invoice Item object reference for amount interpretation, sandbox `livemode`, invoicing eligibility and frozen fields.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 REST reference describes the `invoiceitem` response object. Callers can read the nullable, expandable `invoice` ID to identify the associated invoice. The non-live example shows an unattached item (lines 12, 20–21, 49–50, 83–84). Stripe can invoice the item only when all `invoicing_rules` are satisfied. A caller who tries to update a field listed in `frozen_fields` gets an error (lines 76–81, 86–87).",
+        "On November 7, 2026, `amount` was described as expected to equal `unit_amount * quantity`, and `livemode=false` was described for test mode (lines 52–53, 89–90). On December 29, 2026, the formula was absent and `livemode=false` explicitly covered all non-live objects, including sandboxes (lines 52–53, 89–90). Use the returned integer `amount` in the specified currency and avoid using `false` alone to distinguish test mode from a sandbox. The edits establish no change to request validation or runtime calculation."
+      ]
+    },
+    "review": {
+      "job_id": "S0416",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison of `amount` and `livemode` at lines 52–53 and 89–90. The chapter and both standalone answers accurately preserve object scope, invoicing eligibility, frozen-field errors and applicable precision qualifications without inferring runtime changes. All three quotes match their current locators. The reciprocal link identifies the correct reference and dated heading. Historical material remains clearly separated. Independent review found no material issues, consistent with the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0416-route"
+      ]
+    },
+    "review_sha256": "2ecde76d4bf9d824cea3e52964ea303fe0a51d4f931043f06cd835f7045f33e6",
+    "worker_sha256": "8694dcc7aeaa0d3c8a3a695865b06f60d624ac3cdc9c40df35cb5f96476d2dc5",
+    "baseline": "d520ed4abf9f8e06a089a99bafdcb6d60a72e6ba94f9afee9df810c3398520bc"
+  }
+}

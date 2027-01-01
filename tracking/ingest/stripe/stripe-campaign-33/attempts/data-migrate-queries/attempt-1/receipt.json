@@ -1,0 +1,70 @@
+{
+  "job_id": "data-migrate-queries",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/data/migrate-queries",
+  "raw_path": "raw/stripe-data-migrate-queries-2026-11-07.md",
+  "raw_sha256": "3804ab807cbdd82117155aa0c7ea36c63130f8176c70763d73a19df0154cab93",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 178
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-data-migrate-queries-2026-11-07.md:15",
+      "text": "The `AMERICA/NEW_YORK` time zone is no longer valid in Trino v414."
+    },
+    {
+      "location": "raw/stripe-data-migrate-queries-2026-11-07.md:43",
+      "text": "Trino v414 doesn’t allow referencing column names with their originating sub-query or conditional table expression (CTE) out of scope."
+    },
+    {
+      "location": "raw/stripe-data-migrate-queries-2026-11-07.md:69",
+      "text": "-- RESULT: 1.0E2"
+    },
+    {
+      "location": "raw/stripe-data-migrate-queries-2026-11-07.md:109",
+      "text": "interpret the timestamp in UTC before calling `to_iso8601`."
+    },
+    {
+      "location": "raw/stripe-data-migrate-queries-2026-11-07.md:158",
+      "text": "Sort on a unique identifier in the window ordering for deterministic results."
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root index routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Sigma query sources at line 471; api/sigma, lines 1383-1386 and concept entry at line 4734",
+      "finding": "Indexes query examples and scheduled-query jobs without migration guidance."
+    },
+    {
+      "path": "wiki/concepts/stripe-sigma-scheduled-query-runs.md",
+      "scope": "Overview; Runs and results; Related routes, lines 8-24",
+      "finding": "Covers scheduled execution and results and routes to query examples."
+    },
+    {
+      "path": "wiki/sources/source-stripe-3ds-sigma-query.md",
+      "scope": "Key Table: `authentication_report_attempts`, lines 13-19",
+      "finding": "Distinct subject-specific SQL source."
+    }
+  ],
+  "findings": [
+    "The dated Sigma migration guide documents syntax and output differences between Presto v334 and Trino v414 and separate engine-independent nondeterminism at ordering ties."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing Sigma query/run sources do not explain compatibility differences affecting production reports and deterministic selection.",
+  "proposed_routing": "Use Related routes in wiki/concepts/stripe-sigma-scheduled-query-runs.md and add a dated Sigma SQL migration route near api/sigma in wiki/stripe-index.md.",
+  "uncertainties": [
+    "No benchmark measurements or complete grammar, dialect and timezone compatibility matrix. The failed samples' comments say Presto error while prose describes Trino compatibility, so keep literal labels scoped to the examples."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/data/migrate-queries — The November 7, 2026 Sigma guide describes migration from Presto v334 to Trino v414 and warns about some queries failing or changing result format (raw lines 5-11). Use `America/New_York` in place of uppercase `AMERICA/NEW_YORK`. Keep derived-table aliases in scope: a top-level reference cannot use the alias internal to a subquery, so refer to the column or alias the outer derived table. The failure fixture comments say Presto error while the surrounding compatibility discussion identifies Trino (raw lines 13-62). Direct double-to-varchar casting may produce scientific notation; an explicit decimal intermediate preserves illustrated formatting (raw lines 64-78). The guide shows `from_unixtime` returning a UTC suffix in Trino and casting to timestamp to remove it. For timezone-less `to_iso8601`, it shows losing the Z suffix and attaching UTC first to obtain it (raw lines 80-114). Ties in a top-K cutoff or within `row_number` ordering can be nondeterministic regardless of Sigma version. Add a unique identifier as a final ordering key, as shown for charge and per-customer cases (raw lines 116-178). The examples establish no query execution, observed runtime gain or coverage for other versions.",
+    "Q2": "https://docs.stripe.com/data/migrate-queries — Use source_required under Related routes in wiki/concepts/stripe-sigma-scheduled-query-runs.md and near api/sigma in wiki/stripe-index.md. Existing job and 3DS query routes do not answer SQL dialect failures, output changes or ordering guarantees. This guide adds version-qualified time zone spelling, alias scope and casts (raw lines 9-78), function output differences (raw lines 80-114), and tie-breaking independent of the upgrade (raw lines 116-178). External Presto, Trino and function references are navigation. Retain sample error-label and result-output wording without treating them as current provider behavior, benchmark data or uniform type-format guarantees."
+  }
+}

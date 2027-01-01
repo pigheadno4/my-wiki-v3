@@ -1,0 +1,80 @@
+{
+  "job_id": "billing-scripts-prorations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/scripts/prorations",
+  "raw_path": "raw/stripe-billing-scripts-prorations-2026-11-07.md",
+  "raw_sha256": "90d10c53502908239254257cd7b95dadd35b69c88dd615fdb835647633c1db97",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 140
+    },
+    {
+      "start": 141,
+      "end": 280
+    },
+    {
+      "start": 281,
+      "end": 412
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe defaults to standard functionality for the operation that caused the failure.",
+      "location": "raw/stripe-billing-scripts-prorations-2026-11-07.md:35"
+    },
+    {
+      "text": "You can’t apply different scripts to individual customers or subscriptions.",
+      "location": "raw/stripe-billing-scripts-prorations-2026-11-07.md:89"
+    },
+    {
+      "text": "You can’t control *when* prorations are created.",
+      "location": "raw/stripe-billing-scripts-prorations-2026-11-07.md:92"
+    },
+    {
+      "text": "DEBIT items must have a positive `prorationFactor`. CREDIT items must have a negative `prorationFactor`.",
+      "location": "raw/stripe-billing-scripts-prorations-2026-11-07.md:390"
+    },
+    {
+      "text": "The end date on the `lineItemPeriod` must equal the end date on the service period.",
+      "location": "raw/stripe-billing-scripts-prorations-2026-11-07.md:391"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Prorations source and concept lines 641 and 706",
+      "finding": "Existing default proration routes omit account-level script validation and example contradictions."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-prorations.md",
+      "scope": "Overview lines 8–19",
+      "finding": "Explains operation-based item classification and classic/stock behavior."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "Summary and Identify proration items lines 13–24",
+      "finding": "Documents default behavior, optional time granularity customization and scenario classifications without the script-specific contract."
+    }
+  ],
+  "findings": [
+    "Early access invitation. Account-level TypeScript prorateItems controls factor and displayed line period for items from proration events; one-off invoice items without a complete service period are excluded. proration_behavior still controls creation.",
+    "Debit basis is full price interval, credit basis the corresponding debit service period. Return each key, factor and period; positive debit/negative credit, 1000 maximum value, matching period end and duration ratio.",
+    "Invalid result/exception/timeout fall back to standard operation. Sign mismatch is described as ignored at line 168 but validation section broadly describes errors. Output specimen reverses input key signs, contrary to rules; code accesses optional correspondingDebit via non-null assertion."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Script hook, validation boundary, failure fallback and consequential contradictory examples add durable retrieval value beyond the existing default proration source.",
+  "proposed_routing": "Add a custom Billing proration script source under wiki/stripe-index.md and link from the Subscription Prorations concept and source. Note early access and validation tensions.",
+  "uncertainties": [
+    "The capture does not establish entitlement, all scripting limits, actual computations, abs maximum for credits or exact granularity of fallback on sign errors. Other linked scripts and deployment guides are navigation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/scripts/prorations describes early-access account-level custom TypeScript proration, scoped to eligible proration-event items. One-off items without a full service period are excluded; use proration_behavior to control creation (raw lines 9-23 and raw lines 75-92). prorateItems returns a matching key, factor and displayed period for every item. Debit factors are positive using the price interval; credit factors are negative using the corresponding debit duration. The maximum stated value is 1,000, the period end must match, and the ratio must match the returned period (raw lines 41-56, raw lines 329-349 and raw lines 383-392). Invalid outputs/exceptions/timeouts fall back to standard behavior, while one passage says wrong signs are ignored per item. The illustrative output assigns positive to the input credit and negative to the debit (raw line 35, raw line 168, raw lines 249-286 and raw lines 351-374). Exact runtime behavior for this mismatch is unverified.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/scripts/prorations. The provider's Prorations source and concept cover standard classification, calculation and creation controls, leaving factual script-specific customization, liability for configuration and fallback/validation uncovered (raw lines 31-56 and raw lines 87-92 and raw lines 383-392). Link a Billing Scripts source there. Preserve early access, scope by account, sign contradiction and difference in ignored-factor versus validation-error wording. Linked authored scripts, global limits and upload walkthrough are navigation (raw lines 9-18, raw lines 58-92 and raw line 168)."
+  }
+}

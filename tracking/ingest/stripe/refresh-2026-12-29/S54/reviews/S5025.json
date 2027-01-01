@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S5025",
+    "stage": "source",
+    "raw_sha256": "24d6f0df4291f2513a1fa572dfdaf2a1fe84e46f8f4f751d1ec321c1e5a4bac8",
+    "result_sha256": "88c24f765ad42815127e6339bfc8cbccead5eebd5f3ff0d3dd391d6137fb805e",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S5025",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-workflows-triggers.md",
+    "canonical_url": "https://docs.stripe.com/workflows/triggers",
+    "raw_path": "raw/stripe-workflows-triggers-2026-12-29.md",
+    "raw_sha256": "24d6f0df4291f2513a1fa572dfdaf2a1fe84e46f8f4f751d1ec321c1e5a4bac8",
+    "concept": "stripe-workflows",
+    "source_baseline": "5154610334ed447781165e1d6dd8f36fc5d04482658398aa7d064adcc18b4027",
+    "concept_baseline": "3abf5e63c77c56e8407e64ea5592e9d1c395bdde1866dff1df188b2c6e46fa33"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S5025",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Trigger workflows\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/workflows/triggers\"\nraw_files:\n  - \"stripe-workflows-triggers-2026-12-29.md\"\n  - \"stripe-workflows-triggers-2026-11-07.md\"\ntags: [stripe, workflows]\n---\n\n## December 29, 2026 · Trigger workflows\n\nChoose one trigger per Stripe workflow. Stripe events supply the event payload, recurring schedules supply no input, and on-demand runs accept custom input from the Dashboard or API.\n\n- Only event triggers support trigger conditions. Recurring intervals range from one hour to one year. Scheduled workflows skip missed runs during deactivation and cannot be invoked manually. Create separate workflows for different trigger types.\n- API invocation requires an `active` workflow with a manual trigger and the workflow invoke permission. Supply the configured inputs and use an `Idempotency-Key` to prevent duplicate runs. Check the returned run ID or monitor webhook events for the outcome because acceptance can precede execution.\n\nOn November 7, 2026, the invocation error table listed only `not_found` for HTTP 404, and the run-list example used `workflow` and `status` directly in the URL (L270–L273, L308). On December 29, 2026, the table also listed `invalid_object_id` for a missing or invalid workflow ID, and the example used `curl -G` with `workflow[0]` and `status[0]` (L268–L273, L308). Both captures documented filtering by one or more workflow IDs or statuses (L276–L279).\n\nEvidence — [[raw/stripe-workflows-triggers-2026-12-29|Trigger workflows, December 29]] · Trigger types L19–L26, schedule limits and timing L83–L125, API invocation L158–L178, run retrieval and listing L208–L281, idempotency and errors L283–L308, input fields and permissions L310–L341.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how Stripe Workflows started runs from Stripe events, recurring schedules or on-demand Dashboard and API invocations. Each workflow used one trigger, which determined when it ran and what input it received. The guide covered scheduling boundaries, invocation permissions, input validation and asynchronous outcome tracking.\n\n## Key takeaways and detail locators\n\n- Each matching Stripe event started one run with the event payload. Only event triggers supported optional trigger conditions. Scheduled runs had no input data. Using the same logic with different trigger types required separate workflows. L9–L30, L40–L43\n- Recurring intervals ranged from one hour to one year. Weekly and monthly schedules defaulted to the start date’s weekday or day of month when no days were selected. Changing frequency reset day selections. Months without a selected date were skipped. **Last day of the month** covered every month. L70–L94\n- Schedules followed local time in the selected time zone. Changing zones preserved the clock time. Daylight saving changes skipped nonexistent times and ran repeated times only at their first occurrence. The Dashboard displayed **Next run** in its own configured time zone. L98–L115\n- The first run fell on or after the start time. An optional end had to follow the start, and a run exactly at the end still occurred before the workflow became inactive. Deactivation paused runs. Reactivation skipped missed times and resumed at the next scheduled time. Scheduled workflows could not be started manually through the Dashboard or API. L73–L75, L94, L117–L125\n- Defining on-demand input fields was optional. A workflow configured for no fields accepted an empty payload. Otherwise, Dashboard users and API callers had to supply required values and follow the configured schema. Invalid values could return HTTP 400 `invalid_workflow_input_parameters`. In public preview, workflow configuration retrieval omitted input schemas. Users could view and configure them in the Dashboard. L144–L160, L305, L312–L326\n- `POST /v2/extend/workflows/{id}/invoke` required an `active` workflow with a manual trigger and the workflow invoke permission. The default Workflows role included that permission, and API keys could include or exclude it. Draft, inactive, archived or nonmanual workflows were ineligible. The example supplied `input_parameters` in the JSON body and left the API version unspecified. L160–L177, L306–L308, L339–L341\n- API acceptance did not establish successful completion. A run could queue briefly. Callers could monitor webhook events or retrieve `/v2/extend/workflow_runs/{id}` with the returned run ID to check `started`, `succeeded` or `failed`. Failure details included the error message in `status_details.failed`. L180, L210–L220, L249–L264\n- The run list returned newest runs first and supported `workflow` and `status` query filters. It omitted `trigger.manual.input_parameters` and `status_details`, which individual run retrieval supplied. L266–L281\n- An `Idempotency-Key` prevented duplicate runs. Reusing a key that had already created a run returned the original response for matching input and an error for different input. L283–L285\n- Workflows could not receive arbitrary HTTP POST requests as a generic webhook endpoint or start directly from third-party events. A back end could invoke an on-demand workflow by ID to handle external events. Webhook events could report outcomes. L332–L337\n\n## Related\n\n- [[stripe]]\n- [[stripe-workflows]]\n\n## Raw Sources\n\n- [[raw/stripe-workflows-triggers-2026-12-29|December 29, 2026 · Trigger workflows]]\n\n- [[raw/stripe-workflows-triggers-2026-11-07|workflows/triggers · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "A workflow uses one trigger type.",
+        "location": "L19"
+      },
+      {
+        "text": "Only workflows with a manual trigger and an `active` status can be invoked via API.",
+        "location": "L162"
+      },
+      {
+        "text": "| 404 | `not_found` or `invalid_object_id` | Workflow ID not found or invalid. |",
+        "location": "L308"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S5025-route",
+          "target_path": "wiki/concepts/stripe-workflows.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-workflows-triggers#December 29, 2026 · Trigger workflows|Trigger workflows]] — Stripe Workflows guide to choosing a trigger, scheduling runs, invoking on-demand workflows and checking outcomes.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-workflows-triggers-2026-12-29.md",
+    "raw_sha256": "24d6f0df4291f2513a1fa572dfdaf2a1fe84e46f8f4f751d1ec321c1e5a4bac8",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S5025",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the trigger choices, scheduling limits, invocation prerequisites and asynchronous outcome tracking. The chapter and standalone answers correctly distinguish the expanded 404 documentation from the revised filtering example and preserve the unchanged filter rules. All three quotes match their current locators. The reciprocal route accurately identifies the dated chapter. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S5025-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:41:41+00:00",
+    "job": "S5025",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "add8a8003be215aaae26351cdd02c1c78fb0fcfda59479aeda9a01b2fa2090ee",
+    "deadline": 165,
+    "bytes": 52346,
+    "thread_sha256": "0098fa3c20e178986945fb07713ae3f23dac154c954ad6b04fa430cbc79da5dd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21346,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 151,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:59+00:00",
+    "elapsed": 18.381416292162612,
+    "answer": "a5b25c0b7c752af2d6627691a18c2fc4cea769430b9485700b62879a836188e2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:41:41+00:00",
+    "job": "S5025",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "add8a8003be215aaae26351cdd02c1c78fb0fcfda59479aeda9a01b2fa2090ee",
+    "deadline": 165,
+    "bytes": 52346,
+    "thread_sha256": "0098fa3c20e178986945fb07713ae3f23dac154c954ad6b04fa430cbc79da5dd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21346,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 151,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:59+00:00",
+    "elapsed": 18.381416292162612,
+    "answer": "a5b25c0b7c752af2d6627691a18c2fc4cea769430b9485700b62879a836188e2"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "A workflow uses one trigger type."
+      },
+      {
+        "line": 162,
+        "text": "Only workflows with a manual trigger and an `active` status can be invoked via API."
+      },
+      {
+        "line": 308,
+        "text": "| 404 | `not_found` or `invalid_object_id` | Workflow ID not found or invalid. |"
+      }
+    ],
+    "summary": "Choose one trigger per Stripe workflow. Stripe events supply the event payload, recurring schedules supply no input, and on-demand runs accept custom input from the Dashboard or API.",
+    "details": "- Only event triggers support trigger conditions. Recurring intervals range from one hour to one year. Scheduled workflows skip missed runs during deactivation and cannot be invoked manually. Create separate workflows for different trigger types.\n- API invocation requires an `active` workflow with a manual trigger and the workflow invoke permission. Supply the configured inputs and use an `Idempotency-Key` to prevent duplicate runs. Check the returned run ID or monitor webhook events for the outcome because acceptance can precede execution.",
+    "change": "On November 7, 2026, the invocation error table listed only `not_found` for HTTP 404, and the run-list example used `workflow` and `status` directly in the URL (L270–L273, L308). On December 29, 2026, the table also listed `invalid_object_id` for a missing or invalid workflow ID, and the example used `curl -G` with `workflow[0]` and `status[0]` (L268–L273, L308). Both captures documented filtering by one or more workflow IDs or statuses (L276–L279).",
+    "locator": "Trigger types L19–L26, schedule limits and timing L83–L125, API invocation L158–L178, run retrieval and listing L208–L281, idempotency and errors L283–L308, input fields and permissions L310–L341.",
+    "caption": "Stripe Workflows guide to choosing a trigger, scheduling runs, invoking on-demand workflows and checking outcomes.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 Stripe guide, choose one trigger per workflow. Only Stripe event triggers support conditions and receive the event payload. Recurring schedules take no input, allow intervals from one hour to one year and cannot be started manually (L19–L26, L40–L43, L83–L94, L122–L125). For on-demand runs, use the Dashboard or call `POST /v2/extend/workflows/{id}/invoke` with the configured inputs. API callers need the workflow invoke permission and an `active` workflow with a manual trigger. In public preview, view input schemas in the Dashboard because workflow configuration retrieval omits them (L137–L167, L312–L326, L339–L341). API acceptance can precede execution. Retrieve the run by ID or monitor webhook events to distinguish `started` from `succeeded` or `failed` (L178, L208–L218, L247).",
+      "On November 7, 2026, Stripe listed `not_found` for HTTP 404 on workflow invocation and illustrated run filtering with unindexed `workflow` and `status` query parameters (L270–L273, L308). On December 29, 2026, Stripe also listed `invalid_object_id` and described the workflow ID as missing or invalid. The revised list example used `workflow[0]` and `status[0]` with `curl -G` (L268–L273, L308). Both guides allowed one or more workflow IDs or statuses, required an active manual workflow and invoke permission for API invocation, and described asynchronous execution (November 7 L162, L180, L276–L279, L341 and December 29 L162, L178, L276–L279, L341). The example change does not establish a new filter requirement."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:41:05+00:00",
+    "job": "S5025",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7adcd0fddc195d719bfec4a0a0e990f7071294c83fb38a85078a62843663b9f2",
+    "deadline": 165,
+    "bytes": 47041,
+    "thread_sha256": "0c403e4a31787d90c06dad3464f26c66cfbcd1d3c536b7f4fbb3d6eb6b322459",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19883,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 818,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:33+00:00",
+    "elapsed": 27.79941300000064,
+    "answer": "60e61f8260d89cd3f06f6f176fd5092906cce2108e5eecbab1ef35dca3a27ba2"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:41:05+00:00",
+    "job": "S5025",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7adcd0fddc195d719bfec4a0a0e990f7071294c83fb38a85078a62843663b9f2",
+    "deadline": 165,
+    "bytes": 47041,
+    "thread_sha256": "0c403e4a31787d90c06dad3464f26c66cfbcd1d3c536b7f4fbb3d6eb6b322459",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19883,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 818,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:41:33+00:00",
+    "elapsed": 27.79941300000064,
+    "answer": "60e61f8260d89cd3f06f6f176fd5092906cce2108e5eecbab1ef35dca3a27ba2"
+  },
+  "source/approved.json": {
+    "job": "S5025",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S5025",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Trigger workflows\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/workflows/triggers\"\nraw_files:\n  - \"stripe-workflows-triggers-2026-12-29.md\"\n  - \"stripe-workflows-triggers-2026-11-07.md\"\ntags: [stripe, workflows]\n---\n\n## December 29, 2026 · Trigger workflows\n\nChoose one trigger per Stripe workflow. Stripe events supply the event payload, recurring schedules supply no input, and on-demand runs accept custom input from the Dashboard or API.\n\n- Only event triggers support trigger conditions. Recurring intervals range from one hour to one year. Scheduled workflows skip missed runs during deactivation and cannot be invoked manually. Create separate workflows for different trigger types.\n- API invocation requires an `active` workflow with a manual trigger and the workflow invoke permission. Supply the configured inputs and use an `Idempotency-Key` to prevent duplicate runs. Check the returned run ID or monitor webhook events for the outcome because acceptance can precede execution.\n\nOn November 7, 2026, the invocation error table listed only `not_found` for HTTP 404, and the run-list example used `workflow` and `status` directly in the URL (L270–L273, L308). On December 29, 2026, the table also listed `invalid_object_id` for a missing or invalid workflow ID, and the example used `curl -G` with `workflow[0]` and `status[0]` (L268–L273, L308). Both captures documented filtering by one or more workflow IDs or statuses (L276–L279).\n\nEvidence — [[raw/stripe-workflows-triggers-2026-12-29|Trigger workflows, December 29]] · Trigger types L19–L26, schedule limits and timing L83–L125, API invocation L158–L178, run retrieval and listing L208–L281, idempotency and errors L283–L308, input fields and permissions L310–L341.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how Stripe Workflows started runs from Stripe events, recurring schedules or on-demand Dashboard and API invocations. Each workflow used one trigger, which determined when it ran and what input it received. The guide covered scheduling boundaries, invocation permissions, input validation and asynchronous outcome tracking.\n\n## Key takeaways and detail locators\n\n- Each matching Stripe event started one run with the event payload. Only event triggers supported optional trigger conditions. Scheduled runs had no input data. Using the same logic with different trigger types required separate workflows. L9–L30, L40–L43\n- Recurring intervals ranged from one hour to one year. Weekly and monthly schedules defaulted to the start date’s weekday or day of month when no days were selected. Changing frequency reset day selections. Months without a selected date were skipped. **Last day of the month** covered every month. L70–L94\n- Schedules followed local time in the selected time zone. Changing zones preserved the clock time. Daylight saving changes skipped nonexistent times and ran repeated times only at their first occurrence. The Dashboard displayed **Next run** in its own configured time zone. L98–L115\n- The first run fell on or after the start time. An optional end had to follow the start, and a run exactly at the end still occurred before the workflow became inactive. Deactivation paused runs. Reactivation skipped missed times and resumed at the next scheduled time. Scheduled workflows could not be started manually through the Dashboard or API. L73–L75, L94, L117–L125\n- Defining on-demand input fields was optional. A workflow configured for no fields accepted an empty payload. Otherwise, Dashboard users and API callers had to supply required values and follow the configured schema. Invalid values could return HTTP 400 `invalid_workflow_input_parameters`. In public preview, workflow configuration retrieval omitted input schemas. Users could view and configure them in the Dashboard. L144–L160, L305, L312–L326\n- `POST /v2/extend/workflows/{id}/invoke` required an `active` workflow with a manual trigger and the workflow invoke permission. The default Workflows role included that permission, and API keys could include or exclude it. Draft, inactive, archived or nonmanual workflows were ineligible. The example supplied `input_parameters` in the JSON body and left the API version unspecified. L160–L177, L306–L308, L339–L341\n- API acceptance did not establish successful completion. A run could queue briefly. Callers could monitor webhook events or retrieve `/v2/extend/workflow_runs/{id}` with the returned run ID to check `started`, `succeeded` or `failed`. Failure details included the error message in `status_details.failed`. L180, L210–L220, L249–L264\n- The run list returned newest runs first and supported `workflow` and `status` query filters. It omitted `trigger.manual.input_parameters` and `status_details`, which individual run retrieval supplied. L266–L281\n- An `Idempotency-Key` prevented duplicate runs. Reusing a key that had already created a run returned the original response for matching input and an error for different input. L283–L285\n- Workflows could not receive arbitrary HTTP POST requests as a generic webhook endpoint or start directly from third-party events. A back end could invoke an on-demand workflow by ID to handle external events. Webhook events could report outcomes. L332–L337\n\n## Related\n\n- [[stripe]]\n- [[stripe-workflows]]\n\n## Raw Sources\n\n- [[raw/stripe-workflows-triggers-2026-12-29|December 29, 2026 · Trigger workflows]]\n\n- [[raw/stripe-workflows-triggers-2026-11-07|workflows/triggers · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "A workflow uses one trigger type.",
+          "location": "L19"
+        },
+        {
+          "text": "Only workflows with a manual trigger and an `active` status can be invoked via API.",
+          "location": "L162"
+        },
+        {
+          "text": "| 404 | `not_found` or `invalid_object_id` | Workflow ID not found or invalid. |",
+          "location": "L308"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S5025-route",
+            "target_path": "wiki/concepts/stripe-workflows.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-workflows-triggers#December 29, 2026 · Trigger workflows|Trigger workflows]] — Stripe Workflows guide to choosing a trigger, scheduling runs, invoking on-demand workflows and checking outcomes.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-workflows-triggers-2026-12-29.md",
+      "raw_sha256": "24d6f0df4291f2513a1fa572dfdaf2a1fe84e46f8f4f751d1ec321c1e5a4bac8",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "A workflow uses one trigger type."
+        },
+        {
+          "line": 162,
+          "text": "Only workflows with a manual trigger and an `active` status can be invoked via API."
+        },
+        {
+          "line": 308,
+          "text": "| 404 | `not_found` or `invalid_object_id` | Workflow ID not found or invalid. |"
+        }
+      ],
+      "summary": "Choose one trigger per Stripe workflow. Stripe events supply the event payload, recurring schedules supply no input, and on-demand runs accept custom input from the Dashboard or API.",
+      "details": "- Only event triggers support trigger conditions. Recurring intervals range from one hour to one year. Scheduled workflows skip missed runs during deactivation and cannot be invoked manually. Create separate workflows for different trigger types.\n- API invocation requires an `active` workflow with a manual trigger and the workflow invoke permission. Supply the configured inputs and use an `Idempotency-Key` to prevent duplicate runs. Check the returned run ID or monitor webhook events for the outcome because acceptance can precede execution.",
+      "change": "On November 7, 2026, the invocation error table listed only `not_found` for HTTP 404, and the run-list example used `workflow` and `status` directly in the URL (L270–L273, L308). On December 29, 2026, the table also listed `invalid_object_id` for a missing or invalid workflow ID, and the example used `curl -G` with `workflow[0]` and `status[0]` (L268–L273, L308). Both captures documented filtering by one or more workflow IDs or statuses (L276–L279).",
+      "locator": "Trigger types L19–L26, schedule limits and timing L83–L125, API invocation L158–L178, run retrieval and listing L208–L281, idempotency and errors L283–L308, input fields and permissions L310–L341.",
+      "caption": "Stripe Workflows guide to choosing a trigger, scheduling runs, invoking on-demand workflows and checking outcomes.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 Stripe guide, choose one trigger per workflow. Only Stripe event triggers support conditions and receive the event payload. Recurring schedules take no input, allow intervals from one hour to one year and cannot be started manually (L19–L26, L40–L43, L83–L94, L122–L125). For on-demand runs, use the Dashboard or call `POST /v2/extend/workflows/{id}/invoke` with the configured inputs. API callers need the workflow invoke permission and an `active` workflow with a manual trigger. In public preview, view input schemas in the Dashboard because workflow configuration retrieval omits them (L137–L167, L312–L326, L339–L341). API acceptance can precede execution. Retrieve the run by ID or monitor webhook events to distinguish `started` from `succeeded` or `failed` (L178, L208–L218, L247).",
+        "On November 7, 2026, Stripe listed `not_found` for HTTP 404 on workflow invocation and illustrated run filtering with unindexed `workflow` and `status` query parameters (L270–L273, L308). On December 29, 2026, Stripe also listed `invalid_object_id` and described the workflow ID as missing or invalid. The revised list example used `workflow[0]` and `status[0]` with `curl -G` (L268–L273, L308). Both guides allowed one or more workflow IDs or statuses, required an active manual workflow and invoke permission for API invocation, and described asynchronous execution (November 7 L162, L180, L276–L279, L341 and December 29 L162, L178, L276–L279, L341). The example change does not establish a new filter requirement."
+      ]
+    },
+    "review": {
+      "job_id": "S5025",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the trigger choices, scheduling limits, invocation prerequisites and asynchronous outcome tracking. The chapter and standalone answers correctly distinguish the expanded 404 documentation from the revised filtering example and preserve the unchanged filter rules. All three quotes match their current locators. The reciprocal route accurately identifies the dated chapter. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S5025-route"
+      ]
+    },
+    "review_sha256": "a5b25c0b7c752af2d6627691a18c2fc4cea769430b9485700b62879a836188e2",
+    "worker_sha256": "60e61f8260d89cd3f06f6f176fd5092906cce2108e5eecbab1ef35dca3a27ba2",
+    "baseline": "5154610334ed447781165e1d6dd8f36fc5d04482658398aa7d064adcc18b4027"
+  }
+}

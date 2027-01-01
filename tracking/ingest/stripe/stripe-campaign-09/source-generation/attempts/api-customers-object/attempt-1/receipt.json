@@ -1,0 +1,63 @@
+{
+  "job_id": "api-customers-object",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Customer object\"\ntype: source\ndate_ingested: 2026-11-30\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/customers/object\"\nraw_files:\n  - \"stripe-api-customers-object-2026-11-07.md\"\ntags: [stripe, customers, billing, invoice-balance, delinquency, api]\n---\n\n## Overview\n\nThe 2026-11-07 [[stripe|Stripe]] REST reference describes the Customers v1 `customer` object. Its nullable `customer_account` identifies an Account representing a customer and can be used with a v1 API that accepts that parameter. The legacy `default_source` is an expandable source ID. For PaymentMethods API instruments, the reference points to `invoice_settings.default_payment_method` (raw lines 40–74).\n\n## Invoice balance representations\n\n| Customer field | Scope | Negative | Positive |\n| --- | --- | --- | --- |\n| `balance` | Scalar, default currency | Credit for the next invoice | Amount owed added to the next invoice |\n| `invoice_credit_balance` | Map, requested with `expand` | Amount owed in that currency | Credit in that currency |\n\nBoth fields track amounts Stripe has not yet successfully applied to an invoice. They do not represent unpaid invoices. Application occurs after finalization, with a currency match for the map. Preserve the documented opposite sign conventions when reading these fields. The separate Customer Balance Transaction API has its own amount and ending-balance fields (raw lines 51–52, 97–98).\n\nSeparately, `cash_balance` is requested using `expand`. Its funds can be applied toward PaymentIntents when the source is `cash_balance`. `settings.reconciliation_mode` describes manual or automatic application (raw lines 59–60).\n\n## Customer delinquency and subscription status\n\n`delinquent` tracks the latest state change on any invoice for the Customer. Automatic payment failure or passing the invoice due date sets it to true. Paying an invoice or marking it uncollectible through the API sets it to false, even if that invoice is unrelated to the subscription invoice being inspected. Dunning that makes an invoice uncollectible does not reset it to false. For the latest invoice on a subscription, the reference directs readers to `subscription.status` (raw lines 76–81).\n\n## Response details\n\nThe object describes `sources`, `subscriptions`, `tax`, and `tax_ids` as omitted by default and requested via `expand`. The separate Customer Bank Accounts List reference gives different wording about default source visibility. See [[source-stripe-legacy-apis#List a Customer's legacy bank accounts]] for that discrepancy. Raw lines 9–38 show one test-mode Customer, and raw lines 100–150 cover invoice settings, sequencing, shipping, taxes, sources and test clock (raw lines 130–147).\n\n## Related\n\n- [[stripe-customer-balance#Invoice Balance (Credit Balance)]] — invoice and cash balance contexts\n- [[source-stripe-customer-balance#Invoice Balance Transaction API object]] — separate transaction amount and ending balance\n- [[stripe-subscriptions#Subscription Statuses]] — status on the subscription object\n- [[source-stripe-accounts-v2-use-accounts-as-customers]] — Accounts v2 customer representation\n\n## Raw Sources\n\n- [[raw/stripe-api-customers-object-2026-11-07|2026-11-07 Customer object API reference]]\n",
+  "quotes": [
+    {
+      "text": "If negative, the customer has credit to apply to their next invoice.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:52"
+    },
+    {
+      "text": "when the source is “cash_balance”.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:60"
+    },
+    {
+      "text": "An automatic payment failure or passing the `invoice.due_date` will set this field to `true`.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:77"
+    },
+    {
+      "text": "use `subscription.status` instead.",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:81"
+    },
+    {
+      "text": "If positive in a currency, the customer has a credit",
+      "location": "raw/stripe-api-customers-object-2026-11-07.md:98"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-customers-object-customer-balance-field-signs",
+        "target_path": "wiki/concepts/stripe-customer-balance.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Invoice Balance (Credit Balance)",
+        "proposed_markdown": "The 2026-11-07 Customer object documents opposite signs for its two invoice balance fields. Negative `balance` means credit in the default currency. Positive `invoice_credit_balance` means credit in the corresponding currency. See [[source-stripe-api-customers-object#Invoice balance representations]] for the field definitions and finalization rules.",
+        "quote_indexes": [
+          0,
+          4
+        ],
+        "warnings": [
+          "Keep the two Customer fields separate from transaction object amount/ending_balance and bank-transfer cash_balance. Qualify the concept's existing reduction-only wording to account for debits. The object does not establish an underlying ledger transformation."
+        ]
+      },
+      {
+        "update_id": "api-customers-object-customer-delinquency-route",
+        "target_path": "wiki/concepts/stripe-subscriptions.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Subscription Statuses",
+        "proposed_markdown": "- [[source-stripe-api-customers-object#Customer delinquency and subscription status]] — 2026-11-07 object reference for Customer-wide invoice delinquency and the separate per-subscription status check.",
+        "quote_indexes": [
+          2,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-customers-object-2026-11-07.md",
+  "raw_sha256": "94f2f9b810f6f250e1f413fcb65c839d38fc84e1f5e28bd03552a0b1268ef441",
+  "status": "candidate_ready"
+}

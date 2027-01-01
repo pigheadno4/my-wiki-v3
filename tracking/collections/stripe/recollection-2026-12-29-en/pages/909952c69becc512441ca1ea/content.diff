@@ -1,0 +1,108 @@
+--- raw/stripe-cli-pay-send-transfer-2026-11-07.md
++++ raw/stripe-cli-pay-send-transfer-2026-12-29.md
+@@ -1,18 +1,27 @@
+ ## pay
+ 
+-Send an instant transfer from your financial account to another business identified by a Stripe profile handle or network ID.
++Send money to another business identified by a Stripe profile handle or network ID. Fees and delivery timing depend on the payment route.
+ 
+-In an interactive terminal, you can omit the recipient, amount, and currency and enter them in the interactive form. With `--agent` or `--json`, you must provide all three arguments.
++Install the plugin with `stripe plugin install pay`.
+ 
+-The command lists your eligible open financial accounts. If one account is eligible, the command selects it automatically. If multiple accounts are eligible, interactive sessions show a selector.
+-Agent and scripted runs should pass `--financial-account`.
++Financial-account transfers, including transfers to bank accounts, take priority. If the sender has no eligible financial account or the recipient isn't configured for transfers, the command returns the recipient's configured payment link, if available. Insufficient funds and currency errors alone don't trigger this fallback.
++
++The payment link fallback requires only a recipient. With `--format json`, the result has `status: payment_link_available`, `payment_link_url`, and `transfer_sent: false`. Give the user the URL to complete payment in Checkout, where they must enter the amount and check the currency. Transfer arguments don't carry over.
++
++Returning or opening the URL doesn't confirm payment, and `-y` doesn't pay the link. A `--dry-run` can return the same URL without sending money.
++
++The following instructions describe the financial-account transfer workflow.
++
++In an interactive terminal, you can omit the recipient, amount, and currency and enter them in the interactive form. For a new financial-account transfer with `--format json`, you must provide all three arguments.
++
++The command lists your eligible open financial accounts. If one account is eligible, the command selects it automatically. If multiple accounts are eligible, interactive sessions show a selector. JSON runs return the available accounts and require you to rerun with `--financial-account fa_...`. Ask the user to choose the source account instead of guessing.
+ 
+ For agent or scripted use:
+ 
+ 1. Run `stripe whoami` to verify the active Stripe account. If authentication fails, ask the user to run `stripe login`.
+-2. Run `stripe pay @recipient 10.00 usd --agent` with the exact recipient, amount, and currency that the user requested. Include `--financial-account fa_...` if the user supplied a source financial account. Agent and JSON modes return a `confirmation_required` response before sending money.
+-3. Review the returned source financial account, recipient, amount, currency, fee, delivery timing, internal note, and memo with the user.
+-4. Only after the user confirms those details, rerun the same command with `--yes`. Explicitly pass `--financial-account` with the `financial_account` value from the review response, even if the review command selected it automatically. Preserve the exact recipient, amount, currency, and source financial account.
++2. To review without sending money or submitting an approval request, run `stripe pay @recipient 10.00 usd --format json --dry-run` with the exact recipient, amount, and currency that the user requested. Include `--financial-account fa_...` if the user supplied a source financial account.
++3. Review the returned source financial account, recipient, amount, currency, fee, delivery timing, internal note, and memo with the user before submitting the transfer. Preserve the exact recipient, amount, currency, and source financial account. Explicitly pass `--financial-account` with the selected account ID when submitting.
++4. After the user confirms those details, remove `--dry-run` to submit the transfer. If the command returns `confirmation_required`, review the returned details with the user and rerun the same command with `-y`. Don't assume every transfer requires Dashboard approval.
+ 
+ If the result has `status: approval_required`, follow the contract in the returned JSON:
+ 
+@@ -21,7 +30,7 @@
+ 
+ A resume command checks approval once. If the request is still pending, return the approval link and wait instead of polling. Resumable approval requests expire after 5 minutes. If a request expires or is rejected, report that no transfer was sent and don't reuse its `--approval-id`. Only start a new transfer from the review step if the user explicitly asks to start over.
+ 
+-To verify the workflow without sending money, run `stripe pay @recipient 10.00 usd --financial-account fa_... --agent --dry-run`. Review the returned details with the user. If they want to complete the dry run, rerun the same command with `--agent --dry-run --yes`. The completed dry run resolves the profile, source financial account, recipient, transfer rail, and confirmation details, but doesn't create or send the transfer.
++To verify the workflow without sending money, run `stripe pay @recipient 10.00 usd --financial-account fa_... --format json --dry-run`. JSON dry runs complete without `-y`. They resolve the profile, source financial account, recipient, transfer rail, and confirmation details, but don't create a profile, recipient, approval request, or outbound payment.
+ 
+ Supported currencies are `usd`, `gbp`, and `usdc`.
+ 
+@@ -30,14 +39,13 @@
+ ### Arguments
+ 
+ - `[recipient]`
+-  Destination Stripe profile handle, such as `@recipient`, or profile network ID, such as `profile_...`. Optional in an interactive terminal and required with `--agent` or
+-          `--json`.
++  Destination Stripe profile handle, such as `@recipient`, or profile network ID, such as `profile_...`. Optional in an interactive terminal and required with `--format json`.
+ 
+ - `[amount]`
+-  Positive decimal amount in major units, for example `10.00`. Optional in an interactive terminal and required with `--agent` or `--json`. Precision is currency-specific.
++  Positive decimal amount in major units, for example `10.00`. Optional in an interactive terminal and required for financial-account transfers with `--format json`. Precision is currency-specific. Not used for payment links.
+ 
+ - `[currency]`
+-  Currency code to transfer. Supported values are `usd`, `gbp`, and `usdc`. Optional in an interactive terminal and required with `--agent` or `--json`.
++  Currency code to transfer. Supported values are `usd`, `gbp`, and `usdc`. Optional in an interactive terminal and required for financial-account transfers with `--format json`. For payment links, check the currency in Checkout.
+ 
+ ### Flags
+ 
+@@ -50,14 +58,14 @@
+ - `--financial-account <financial-account>`
+   Source financial account ID, such as `fa_...`. The account must be open, eligible for network transfers, and support the selected currency.
+ 
+-- `--yes, -y`
+-  Confirm the transfer without an interactive prompt. Review the transfer details before using this option.
++- `-y, --yes`
++  Confirm the transfer without an interactive prompt when required. Review the transfer details before using this option.
+ 
+-- `--agent, --json`
+-  Use non-interactive, machine-readable JSON output. Without `--yes`, the command returns `confirmation_required` and doesn't send money.
++- `--format <format>`
++  Use non-interactive, machine-readable JSON output. Follow the returned confirmation or approval instructions. Payment link results return a URL without sending money.
+ 
+ - `--dry-run`
+-  Validate and review the transfer without creating a profile, recipient, approval request, or outbound payment.
++  Validate and review the transfer without creating a profile, recipient, approval request, or outbound payment. In JSON mode, completes without `-y`.
+ 
+ - `--approval-id <approval-request>`
+   Resume a previously approved request. Use the exact command returned in `next_step.command`; the recipient, amount, currency, and financial account must match the approval.
+@@ -88,13 +96,13 @@
+ stripe pay @profile-handle 10.00 usd
+ ```
+ 
+-**Send a transfer using a profile network ID**
++**Send a transfer with a profile network ID**
+ 
+ ```sh
+ stripe pay profile_... 10.00 usd
+ ```
+ 
+-**Review a transfer without sending money**
++**Preview a transfer**
+ 
+ ```sh
+ stripe pay @profile-handle 10.00 usd \
+@@ -109,5 +117,6 @@
+ ```sh
+ stripe pay @profile-handle 10.00 usd \
+   --financial-account fa_... \
+-  --agent
++  --format json \
++  --dry-run
+ ```

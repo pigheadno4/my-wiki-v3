@@ -2,13 +2,30 @@
 title: "Stripe Glossary"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/glossary"
 raw_files:
+  - "stripe-glossary-2026-12-29.md"
   - "stripe-glossary-2026-11-07.md"
   - "stripe-glossary-2025.md"
 tags: [stripe, glossary, reference, terminology, payments]
 ---
+
+## December 29, 2026 · Stripe Glossary
+
+Use Stripe’s glossary to distinguish payment acceptance from Connect payouts and interpret payment states and event delivery. Orchestration refers to Dashboard rules for selecting a processor, with optional retry actions and analytics.
+
+- Eligible businesses can accept cross-border payments without a local legal entity in the customer’s market. Availability depends on both locations and the presentment currency. Connect platforms in certain regions can transfer funds to a connected account in another region in that account’s local currency.
+- Confirming a `PaymentIntent` attempts to initiate payment. `requires_action` means an action is pending, while `requires_payment_method` means the payment needs a valid payment method.
+
+On 2026-11-07, the glossary gave pre-2019-02-11 status names and described a webhook as an HTTPS JSON notification (lines 216–217, 292). On 2026-12-29, it explains what each status requires and defines a webhook as the endpoint that runs on receipt of certain notifications (lines 214–215, 282). Snapshot and thin event payload rules stayed the same (2026-11-07 lines 244, 273 and 2026-12-29 lines 241, 264).
+
+Evidence — [[raw/stripe-glossary-2026-12-29|Stripe Glossary, December 29]] · 2026-12-29 lines 69–70, 100, 137, 171, 214–215, 241, 264, 282
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -103,6 +120,8 @@ Other November terms include partial capture (collect part of held amount and re
 - [[stripe-orchestration]] — feature-specific Orchestration scope and constraints
 
 ## Raw Sources
+
+- [[raw/stripe-glossary-2026-12-29|December 29, 2026 · Stripe Glossary]]
 
 - [[raw/stripe-glossary-2026-11-07|2026-11-07 glossary, 286 entries]]
 - [[raw/stripe-glossary-2025|2026-04-20 glossary, 240 entries]]

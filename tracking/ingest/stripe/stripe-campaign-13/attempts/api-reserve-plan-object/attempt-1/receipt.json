@@ -1,0 +1,81 @@
+{
+  "job_id": "api-reserve-plan-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/reserve/plan/object",
+  "raw_path": "raw/stripe-api-reserve-plan-object-2026-11-07.md",
+  "raw_sha256": "a7295731ba9c37b27b47ccfced64b372d142d0f88c51cf5e027e98e8113cfca1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 57
+    },
+    {
+      "start": 58,
+      "end": 113
+    }
+  ],
+  "quotes": [
+    {
+      "text": "An unset currency indicates that the plan applies to all currencies.",
+      "location": "raw/stripe-api-reserve-plan-object-2026-11-07.md:50"
+    },
+    {
+      "text": "The percent of each Charge to reserve.",
+      "location": "raw/stripe-api-reserve-plan-object-2026-11-07.md:80"
+    },
+    {
+      "text": "The ReservePlan only affects charges if it is `active`.",
+      "location": "raw/stripe-api-reserve-plan-object-2026-11-07.md:86"
+    },
+    {
+      "text": "The ReservePlan has expired automatically and is no longer reserving funds, and its associated funds have been released.",
+      "location": "raw/stripe-api-reserve-plan-object-2026-11-07.md:95"
+    },
+    {
+      "text": "The ReservePlan releases funds when the plan is manually disabled.",
+      "location": "raw/stripe-api-reserve-plan-object-2026-11-07.md:107"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe entries through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 537-541 and 553-558 and ReservePlan lookup",
+      "finding": "Locates Radar platform reserves and the separate minimum payout balance, without a dedicated ReservePlan object route found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-for-platforms.md",
+      "scope": "lines 44-53",
+      "finding": "Lists setting reserves as an account action, but does not describe ReservePlan fields or transitions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-minimum-balance.md",
+      "scope": "lines 14-38",
+      "finding": "Covers a fixed minimum for payout disbursement, a different mechanism."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-balance-balance-object.md",
+      "scope": "lines 14-34",
+      "finding": "Describes balance categories and the separate connect_reserved response field."
+    }
+  ],
+  "findings": [
+    "reserve.plan identifies creator, optional currency scope, reserve destination and integer percent of each Charge. Unset currency means all currencies. Destination values include risk_reserved, settlement_reserved and other.",
+    "Only active plans affect Charges. Disabled plans stop reserving and have released associated funds, as have automatically expired plans. Another status is allowed without semantics here.",
+    "Types include fixed_release for fixed-duration release, manual_release on manual disable, rolling_release, and other. The fixture illustrates an application-created, active USD test rolling plan, percent 15 and days_after_charge 30, with an expiry field. Its omitted destination does not show that the attribute is optional."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing risk and payout routes do not answer what drives per-Charge reserves or how state affects holds and release. A dedicated object summary would preserve important scope and distinguish existing balance and payout mechanisms.",
+  "proposed_routing": "Add a sourced ReservePlan object route in the Stripe API index with reciprocal links from Radar for Platforms and balance source navigation. Use nested schema links for detailed release config.",
+  "uncertainties": [
+    "No role or account entitlement, release timing guarantee, priority in overlapping plans, percent bounds, or operational error contract is established. The fixture values are illustrative."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/reserve/plan/object describes reserve.plan, its application/Stripe creator, supported currency scope and reserve destinations. Unset currency applies to all currencies and percent describes the share of each Charge to reserve (raw lines 31-65 and 79-86). Only active plans affect Charges. Disabled and expired plans stop reserving and their associated funds have been released. The release types are fixed, manual on disabling, rolling and other (raw lines 85-113). The example is a test-mode USD rolling plan with percent 15, days_after_charge 30 and expires_on (raw lines 9-27). The capture does not provide current eligibility, release priority, exact timing across operations or error responses.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/reserve/plan/object. The existing Radar for Platforms route names reserves and the payout and balance pages cover separate controls and fields. Add a distinct ReservePlan object route for factual per-Charge currency and percentage scope, destinations, active-only impact and release states (raw lines 40-65 and 79-113). Preserve the test example's value scope (raw lines 9-27) and use expandable property links for nested-schema navigation (raw lines 67-74 and 82-83). The object status descriptions do not establish a time guarantee for funds movement."
+  }
+}

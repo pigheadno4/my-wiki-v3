@@ -1,0 +1,229 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/using-v2-with-v1/outbound-payments",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments-2026-11-07.md",
+    "raw_sha256": "7a9c30eebe0f06076f0aba71c238127e6cb269353e603c1134a2ada5aacb32a5",
+    "raw_lines": 1789,
+    "complete_lines": [
+      1,
+      1789
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-money-movement",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-payments",
+      "source-stripe-api-treasury-outbound-payments",
+      "source-stripe-api-treasury-outbound-payments-create",
+      "source-stripe-api-treasury-outbound-payments-cancel",
+      "source-stripe-api-treasury-outbound-payments-object"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments",
+          "start": 1798262081.0888891,
+          "end": 1798262164.961534,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 83.87264490127563,
+          "bytes": 123792,
+          "usage": {
+            "input_tokens": 51175,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1570,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ff3978e274fe061acfc8430ccea32b33aace9d0d43edc65d339f5e3f2c9314f3",
+          "session_sha256": "190e7458de07f7788ac142ea4fea4ab66a3c670ff322946ecc65266df0c3d452",
+          "answer_sha256": "9b897edb5416c84771cd4dd5f8036856fee2e5e7a1b3bd00f3c4e1370bc7d882"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "Both financial accounts must be associated with the same platform, but can’t be associated with the same connected account.",
+              "location": "L541"
+            },
+            {
+              "text": "The body of your request must be `x-www-form-urlencoded`, but the following JSON defines the data you can send.",
+              "location": "L563"
+            },
+            {
+              "text": "Keys associated with a sandbox can only operate on objects in that sandbox.",
+              "location": "L653"
+            },
+            {
+              "text": "You can’t use these test accounts in live mode.",
+              "location": "L666"
+            }
+          ],
+          "title": "Using v2 OutboundPayments with legacy Treasury for platforms v1",
+          "summary": "The November 7, 2026 guide described how existing Treasury for platforms v1 integrations could use v2 OutboundPayments to send funds from financial accounts to third parties. It warned against building new v1 integrations and showed requests using `2026-10-28.preview` (L5–L15, L147–L165).",
+          "details": "- The guide directed platforms to obtain the funding FinancialAccount ID through v1 and verify that the recipient’s desired payout capability was `active` through Accounts v2. The optional payout method lookup used `Stripe-Context` with the connected account ID followed by `/` and the recipient ID. The recipient owned the payout methods (L21–L28, L121–L129).\n- The general creation request supplied the source financial account and currency, recipient ID, amount in minor units and payout currency. Omitting `to.payout_method` selected the recipient’s default method for that currency (L134–L165).\n- For payments over the `stripe` network between financial accounts, the accounts had to belong to the same platform and different connected accounts. The guide directed transfers within one connected account to `OutboundTransfer` (L13, L539–L541).\n\n> [!warning] Contradiction\n> The financial-account instructions named `destination_payment_method_data`, but the preview curl example sent JSON with `from.financial_account` and `to.recipient`. The next passage required form encoding and illustrated a different structure with a top-level `financial_account` and `destination_payment_method_data` (L541–L579). Only the commented example specified collecting the creator’s IP for risk and compliance, passing the user’s IP with `end_user_details.present=true` when acting for a user, setting `present=false` when acting for oneself, and setting metadata only at creation (L587–L601). The guide did not reconcile these request formats.\n\n- During `processing`, funds remained in `outbound_pending`. Cancellation depended on `cancelable` being true. Network submission made it false and subsequent cancellation attempts returned an error. Failure or cancellation voided the pending transaction and restored the funds (L186–L188, L604–L615).\n- `posted` meant funds had left the financial account without guaranteeing receipt. A `returned` payout credited funds back in a separate transaction. Returns typically took 2–3 business days and could take longer depending on the recipient country (L189–L194).\n- The introduction estimated 1–2 business days for ACH (L15). The timing table separately estimated 2–3 business days for US standard payouts, one business day for US wires, immediate delivery for US instant card payouts and typically 1–7 days for standard payouts in eligible countries outside the US (L523–L529). Wire routing numbers could differ from ACH. RTP used ACH routing numbers but depended on bank support (L531–L537).\n- For US ACH payroll, the guide required the originator to identify payroll explicitly by selecting `ach` in `preferred_networks` and setting `preferred_network_options.ach.transaction_purpose` to `payroll` under `to.payout_method_options.bank_account` (L517–L519).\n- Payouts had to satisfy both sending and receiving limits. US USD limits started at 0.01 and topped out at 10 million for wires, 1 million for standard payouts and private-preview checks, and 9,999 for instant cards. UK standard limits were 0.01–1 million in GBP, EUR or USD, with GBP instant cards limited to 0.01–9,999 (L365–L391). Receiving maxima and minima appear at L393–L414 and L416–L515. Unlisted receiving currencies had no receiving maximum, though sending limits still applied (L397).\n- US paper checks were in private preview. The guide required a `check_send` payout method created in the recipient’s context, a US mailing address, a payee name of at most 35 characters and a sender signature of at most 30 characters. For a recipient belonging to a connected account, the context included both IDs (L210–L222, L246–L252). PDF attachments were limited to 5 pages for standard shipping or 50 for priority. Uploads required `purpose=check_send_attachment` and `Stripe-Account` set to the connected account that owned the financial account (L282–L296).\n- The check timing table listed shipping options of 1–2 or 3–5 business days, a 90-calendar-day deposit window and movement of funds about two hours after deposit. Delivery tracking appeared under `tracking_details.check_send` (L196–L208, L528).\n- Sandbox testing required enabling Issuing and Treasury for platforms, creating a connected account, enabling OutboundPayments and funding the sandbox financial account. Sandbox keys operated only on that sandbox’s objects. The guide said full-access live secret keys did not work with `/v2/money_management/` in live mode. Live requests required a restricted key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L641–L666).\n- Country-specific bank credentials simulated outcomes in the sandbox only (L666–L679, L680–L1779). US examples distinguished success, return, failure, a blocked method and unsupported instant delivery (L1747–L1757). The three permitted sandbox check signatures simulated success, expiry or undeliverability. Other signatures produced an error (L1781–L1789). These examples established neither live eligibility nor successful live execution.\n\n> [!warning] Contradiction\n> The general status table identified `processing` as the starting state and omitted `pending` (L180–L190). The US sandbox example for account `000666666662` said OutboundPayments and OutboundTransfers remained in `pending`, while PayoutIntents remained in `processing` (L1756). The guide did not explain the difference.",
+          "concept_note": "November 2026 guide to preview v2 OutboundPayments for existing Treasury for platforms v1 integrations, including recipient setup, payout limits, private-preview checks and sandbox testing.",
+          "warnings": [
+            "The introductory ACH estimate and the US standard payout estimate differ in scope and duration (L15, L525).",
+            "The financial-account request examples disagree on encoding and destination fields. The end-user IP and creation-only metadata instructions appear in the commented example (L541–L601).",
+            "The US sandbox example uses `pending` for OutboundPayments, while the general status table starts at `processing` (L186, L1756)."
+          ],
+          "concept_warning": "The guide gives conflicting financial-account request formats (L541–L601) and uses `pending` in a US sandbox example where the general payout table starts at `processing` (L186, L1756)."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments",
+          "start": 1798262164.966475,
+          "end": 1798262201.007701,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 36.04122591018677,
+          "bytes": 129509,
+          "usage": {
+            "input_tokens": 52151,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 174,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "c991a0a14da201d087b6b29933fec4482d49b4475b2bc460e12933e0c9b172ec",
+          "session_sha256": "e5efdd09de0d2f28e7b298da682a450eeb769ebfcda9d10c8cde760c50e6f95f",
+          "answer_sha256": "64109b78bc02bc0c0c82008c179e85dd2adbb5202f50a804af668982651a331a"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately preserves the legacy integration scope, preview version, account ownership, payout limits, check restrictions, timing estimates and sandbox versus live permissions. It identifies both unresolved contradictions and correctly qualifies the commented example’s IP and metadata instructions. All five quotes match the supplied raw. The proposed concept update provides an accurate reciprocal route and preserves the material warnings.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Using v2 OutboundPayments with legacy Treasury for platforms v1\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/using-v2-with-v1/outbound-payments\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## Overview\n\nThe November 7, 2026 guide described how existing Treasury for platforms v1 integrations could use v2 OutboundPayments to send funds from financial accounts to third parties. It warned against building new v1 integrations and showed requests using `2026-10-28.preview` (L5–L15, L147–L165).\n\n## Key takeaways and detail locators\n\n- The guide directed platforms to obtain the funding FinancialAccount ID through v1 and verify that the recipient’s desired payout capability was `active` through Accounts v2. The optional payout method lookup used `Stripe-Context` with the connected account ID followed by `/` and the recipient ID. The recipient owned the payout methods (L21–L28, L121–L129).\n- The general creation request supplied the source financial account and currency, recipient ID, amount in minor units and payout currency. Omitting `to.payout_method` selected the recipient’s default method for that currency (L134–L165).\n- For payments over the `stripe` network between financial accounts, the accounts had to belong to the same platform and different connected accounts. The guide directed transfers within one connected account to `OutboundTransfer` (L13, L539–L541).\n\n> [!warning] Contradiction\n> The financial-account instructions named `destination_payment_method_data`, but the preview curl example sent JSON with `from.financial_account` and `to.recipient`. The next passage required form encoding and illustrated a different structure with a top-level `financial_account` and `destination_payment_method_data` (L541–L579). Only the commented example specified collecting the creator’s IP for risk and compliance, passing the user’s IP with `end_user_details.present=true` when acting for a user, setting `present=false` when acting for oneself, and setting metadata only at creation (L587–L601). The guide did not reconcile these request formats.\n\n- During `processing`, funds remained in `outbound_pending`. Cancellation depended on `cancelable` being true. Network submission made it false and subsequent cancellation attempts returned an error. Failure or cancellation voided the pending transaction and restored the funds (L186–L188, L604–L615).\n- `posted` meant funds had left the financial account without guaranteeing receipt. A `returned` payout credited funds back in a separate transaction. Returns typically took 2–3 business days and could take longer depending on the recipient country (L189–L194).\n- The introduction estimated 1–2 business days for ACH (L15). The timing table separately estimated 2–3 business days for US standard payouts, one business day for US wires, immediate delivery for US instant card payouts and typically 1–7 days for standard payouts in eligible countries outside the US (L523–L529). Wire routing numbers could differ from ACH. RTP used ACH routing numbers but depended on bank support (L531–L537).\n- For US ACH payroll, the guide required the originator to identify payroll explicitly by selecting `ach` in `preferred_networks` and setting `preferred_network_options.ach.transaction_purpose` to `payroll` under `to.payout_method_options.bank_account` (L517–L519).\n- Payouts had to satisfy both sending and receiving limits. US USD limits started at 0.01 and topped out at 10 million for wires, 1 million for standard payouts and private-preview checks, and 9,999 for instant cards. UK standard limits were 0.01–1 million in GBP, EUR or USD, with GBP instant cards limited to 0.01–9,999 (L365–L391). Receiving maxima and minima appear at L393–L414 and L416–L515. Unlisted receiving currencies had no receiving maximum, though sending limits still applied (L397).\n- US paper checks were in private preview. The guide required a `check_send` payout method created in the recipient’s context, a US mailing address, a payee name of at most 35 characters and a sender signature of at most 30 characters. For a recipient belonging to a connected account, the context included both IDs (L210–L222, L246–L252). PDF attachments were limited to 5 pages for standard shipping or 50 for priority. Uploads required `purpose=check_send_attachment` and `Stripe-Account` set to the connected account that owned the financial account (L282–L296).\n- The check timing table listed shipping options of 1–2 or 3–5 business days, a 90-calendar-day deposit window and movement of funds about two hours after deposit. Delivery tracking appeared under `tracking_details.check_send` (L196–L208, L528).\n- Sandbox testing required enabling Issuing and Treasury for platforms, creating a connected account, enabling OutboundPayments and funding the sandbox financial account. Sandbox keys operated only on that sandbox’s objects. The guide said full-access live secret keys did not work with `/v2/money_management/` in live mode. Live requests required a restricted key with Money Management Financial Accounts read access and Payout Methods and Outbound Payments write access (L641–L666).\n- Country-specific bank credentials simulated outcomes in the sandbox only (L666–L679, L680–L1779). US examples distinguished success, return, failure, a blocked method and unsupported instant delivery (L1747–L1757). The three permitted sandbox check signatures simulated success, expiry or undeliverability. Other signatures produced an error (L1781–L1789). These examples established neither live eligibility nor successful live execution.\n\n> [!warning] Contradiction\n> The general status table identified `processing` as the starting state and omitted `pending` (L180–L190). The US sandbox example for account `000666666662` said OutboundPayments and OutboundTransfers remained in `pending`, while PayoutIntents remained in `processing` (L1756). The guide did not explain the difference.\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments-2026-11-07|treasury/connect/legacy/v1/using-v2-with-v1/outbound-payments · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "Both financial accounts must be associated with the same platform, but can’t be associated with the same connected account.",
+            "location": "L541"
+          },
+          {
+            "text": "The body of your request must be `x-www-form-urlencoded`, but the following JSON defines the data you can send.",
+            "location": "L563"
+          },
+          {
+            "text": "Keys associated with a sandbox can only operate on objects in that sandbox.",
+            "location": "L653"
+          },
+          {
+            "text": "You can’t use these test accounts in live mode.",
+            "location": "L666"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments",
+              "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+              "update_kind": "durable_fact",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments]] — November 2026 guide to preview v2 OutboundPayments for existing Treasury for platforms v1 integrations, including recipient setup, payout limits, private-preview checks and sandbox testing.\n\n> [!warning] Contradiction\n> The guide gives conflicting financial-account request formats (L541–L601) and uses `pending` in a US sandbox example where the general payout table starts at `processing` (L186, L1756). See [[source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The introductory ACH estimate and the US standard payout estimate differ in scope and duration (L15, L525).",
+                "The financial-account request examples disagree on encoding and destination fields. The end-user IP and creation-only metadata instructions appear in the commented example (L541–L601).",
+                "The US sandbox example uses `pending` for OutboundPayments, while the general status table starts at `processing` (L186, L1756)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments-2026-11-07.md",
+        "raw_sha256": "7a9c30eebe0f06076f0aba71c238127e6cb269353e603c1134a2ada5aacb32a5",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "Both financial accounts must be associated with the same platform, but can’t be associated with the same connected account.",
+          "line": 541
+        },
+        {
+          "text": "The body of your request must be `x-www-form-urlencoded`, but the following JSON defines the data you can send.",
+          "line": 563
+        },
+        {
+          "text": "Keys associated with a sandbox can only operate on objects in that sandbox.",
+          "line": 653
+        },
+        {
+          "text": "You can’t use these test accounts in live mode.",
+          "line": 666
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/using-v2-with-v1/outbound-payments",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments-2026-11-07.md",
+        "raw_sha256": "7a9c30eebe0f06076f0aba71c238127e6cb269353e603c1134a2ada5aacb32a5",
+        "complete_lines": [
+          1,
+          1789
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-using-v2-with-v1-outbound-payments.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-money-movement.md",
+        "concept_sha256": "24d42c18666919ece543eb52ef402092624e2b308cf2dd8876aea0bb29095798",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

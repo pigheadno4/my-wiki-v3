@@ -1,0 +1,46 @@
+--- raw/stripe-payments-link-checkout-link-2026-11-07.md
++++ raw/stripe-payments-link-checkout-link-2026-12-29.md
+@@ -48,9 +48,10 @@
+ 
+ When creating a new [Checkout Session](https://docs.stripe.com/api/checkout/sessions.md), you need to:
+ 
+-1. Add `link` to the list of `payment_method_types`.
+-2. Make sure `card` is also included in the list of `payment_method_types`.
+-3. Make sure all your `line_items` use the same currency.
++1. Enable Link in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). The `allowed_payment_method_types` parameter only filters the payment methods you’ve enabled that are also eligible for the session.
++2. Add `link` to the list of [allowed_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-allowed_payment_method_types).
++3. Make sure `card` is also included in the list of `allowed_payment_method_types`.
++4. Make sure all your `line_items` use the same currency.
+ 
+ #### Ruby
+ 
+@@ -99,9 +100,29 @@
+ 
+ ## Disable Link 
+ 
++Disable Link for all Checkout Sessions that use a payment method configuration, or for one Checkout Session at a time.
++
++### Disable Link for a payment method configuration 
++
+ You can disable Link in the Stripe Dashboard [payment method settings](https://dashboard.stripe.com/settings/payment_methods). You must change the settings for Link individually for each [payment method configuration](https://docs.stripe.com/payments/payment-method-configurations.md).
+ 
+ After you disable Link for a payment method configuration, the change might take a few minutes to take effect on your website.
++
++### Disable Link for one Checkout Session 
++
++Restricting payment method types doesn’t disable Link on its own. When a Checkout Session accepts cards, Checkout can offer Link to save and autofill card details, even if `allowed_payment_method_types` lists only `card`. Eligibility and your payment method settings still determine whether Link appears.
++
++To hide Link for one Checkout Session without changing your Dashboard settings, set [wallet_options.link.display](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-wallet_options-link-display) to `never` when you create the Checkout Session. Other payment methods that the Checkout Session accepts, including cards, remain available. For example, this session in `setup` mode saves card details without offering Link:
++
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d mode=setup \
++  -d ui_mode=embedded_page \
++  -d "allowed_payment_method_types[]=card" \
++  --data-urlencode "return_url=https://example.com/return?session_id={CHECKOUT_SESSION_ID}" \
++  -d "wallet_options[link][display]=never"
++```
+ 
+ ## See also
+ 

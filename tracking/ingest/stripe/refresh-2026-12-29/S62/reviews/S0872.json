@@ -1,0 +1,349 @@
+{
+  "source/1/checks.json": {
+    "job": "S0872",
+    "stage": "source",
+    "raw_sha256": "8e2e7c65883780369e73d78eee64e1eb0a65b44c19fa6d1b6df8c237179c8d33",
+    "result_sha256": "080dc509cecc870ea4b2e3f6bb64cc510fbc7c8cc8f212809db46aec493edb0f",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S0872",
+    "receipt": "b09f98196251c694d5f2922520ad41c92aa9f65b5f4f469c5a46a9b117861092",
+    "cues": "639c031d84ec90e1ffa727f692aa5a4050d26db5d57f134cb5049722c56d9271",
+    "findings": [],
+    "seconds": 0.0005825830157846212
+  },
+  "source/1/handoff.json": {
+    "ready": 1833660.857034791,
+    "suffix": "4c373a90ac456ea9eea17ae32296b90b51067cdce3bc429cac1dac1c81da1147",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "b09f98196251c694d5f2922520ad41c92aa9f65b5f4f469c5a46a9b117861092",
+    "input": "74498adb197a3e83d4a44354f5da1495335757fdead0c19a7d88152b64a54697"
+  },
+  "source/1/input.json": {
+    "job_id": "S0872",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-terminal-tap-to-pay.md",
+    "canonical_url": "https://docs.stripe.com/api/terminal/onboarding-link/create",
+    "raw_path": "raw/stripe-api-terminal-onboarding-link-create-2026-12-29.md",
+    "raw_sha256": "8e2e7c65883780369e73d78eee64e1eb0a65b44c19fa6d1b6df8c237179c8d33",
+    "concept": "stripe-terminal",
+    "source_baseline": "f77bf2bd6ebafb2e20caf8d7025b369ae5cce0126e07e30aaa722da0c63bb2d9",
+    "concept_baseline": "f82cfbf84e5f896f5a14645d3b5f2def1e4a2c3727f5de4b1524dc6c67c85643"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0872",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Terminal: Tap to Pay (iPhone + Android)\"\ntype: source\ndate_ingested: 2026-04-24\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/terminal/onboarding-link/create\"\nraw_files:\n  - \"stripe-api-terminal-onboarding-link-create-2026-12-29.md\"\n  - \"stripe-api-terminal-onboarding-link-create-2026-11-07.md\"\n  - \"stripe-terminal-tap-to-pay-2025.md\"\ntags: [stripe, terminal, in-person, tap-to-pay, iphone, android, nfc, contactless, pin, mobile]\n---\n\n## December 29, 2026 · Create an Onboarding Link\n\nThe Tap to Pay on iPhone onboarding URL expires 30 minutes after creation. On success, `POST /v1/terminal/onboarding_links` returns an `OnboardingLink` containing the `redirect_url`.\n\nThe caller must supply `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. Optional `on_behalf_of` identifies the Stripe account for which the caller generates the link. The example supplies `allow_relinking=true` and a merchant display name without establishing whether either nested field is required. Link creation alone does not confirm Apple terms acceptance or completed onboarding.\n\nOn November 7, 2026, the reference described the iPhone onboarding redirect without specifying its lifetime (line 7). On December 29, 2026, it explicitly states that the URL expires 30 minutes after creation (line 7). Both captures retain the same required inputs, listed link type, optional account selection and success result (lines 36–51 in each). The curl example adds a trailing colon after the secret key and moves from `2026-10-28.endive` to `2026-12-16.endive`. The example redirect host changes from `register.apple.com` to `business.apple.com` (lines 13–14 and 32 in each). These edits do not establish when expiration took effect, a required API upgrade or a fixed redirect host.\n\nEvidence — [[raw/stripe-api-terminal-onboarding-link-create-2026-12-29|Create an Onboarding Link, December 29]] · December 29, 2026, lines 5–7 for purpose and URL expiration, Request and Response lines 9–34 for examples, Parameters and Returns lines 36–51 for inputs and success.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Stripe Terminal: Tap to Pay (iPhone + Android)\n\nComplete guide for Tap to Pay on iPhone and Android — software-only contactless acceptance using compatible mobile devices.\n\n## Key Takeaways\n\n### Payment methods supported (both platforms)\n\nVisa, Mastercard, American Express, Discover (contactless), NFC wallets, QR-based payment methods, PIN entry. Regional: eftpos (AU), Interac (CA), Cartes Bancaires (FR).\n\n### Country availability comparison\n\n| Status | iPhone | Android |\n| --- | --- | --- |\n| GA (20/18) | AT, AU, BE, CA, CH, CZ, DE, DK, ES, FR, GB, IE, IT, NL, NZ, PL, PT, SE, SG, US | AT, AU, BE, CH, DE, DK, FI, FR, GB, IE, IT, MY, NL, NZ, PL, SE, SG, US |\n| Preview | BG, CY, EE, FI, HR, HU, JP, LI, LT, LU, LV, MT, MY, NO, RO, SI, SK | BG, CA, CY, CZ, EE, ES, GI, HR, HU, LI, LT, LU, LV, MT, NO, PT, RO, SI, SK |\n\nKey differences:\n- **iPhone GA, Android preview**: CA, CZ, ES, PT\n- **Android GA, iPhone preview**: FI, MY\n- **iPhone not available**: Puerto Rico (explicitly excluded)\n\n### iPhone setup requirements\n\n- Apple Developer entitlement required: `com.apple.developer.proximity-reader.payment.acceptance = true`\n- Development + distribution entitlements needed separately\n- App must be submitted to Apple for review (complex process)\n- SDKs: Terminal iOS SDK and Terminal React Native SDK\n- Minimum device: iPhone XS or later; non-beta iOS; requirements change — subscribe to terminal-announce list\n- PIN entry: iOS 16.4+ required\n- \"How to Tap\" instructional overlay: **required by Apple** before app submission; implement via `ProximityReaderDiscovery` API (iOS 18+, provide fallback UI for earlier versions)\n\n- [[source-stripe-api-terminal-onboarding-link-object]] — Apple Tap to Pay onboarding-link type, nullable account, and the URL for redirecting the user.\n\n- [[raw/stripe-api-terminal-onboarding-link-2026-11-07]] — Apple Tap to Pay onboarding-link API family and operation map.\n\n#### November 2026 Create Terminal Onboarding Link API\n\nThe [November 7 Create Onboarding Link reference](https://docs.stripe.com/api/terminal/onboarding-link/create) documents `POST /v1/terminal/onboarding_links` for Tap to Pay on iPhone. It requires `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. Optional `on_behalf_of` identifies the Stripe account for which to generate the link. On success the endpoint returns an `OnboardingLink` with a `redirect_url` (Onboarding Link raw lines 5–7 and 36–51).\n\nThe `2026-10-28.endive` example supplies `allow_relinking=true` and a merchant display name, and illustrates a redirect to Apple’s merchant landing page. The fixture leaves nested field requiredness, terms acceptance and completed onboarding unverified (Onboarding Link raw lines 9–34).\n\n- [[raw/stripe-changelog-basil-2025-07-30-terminal-onboarding-links-2026-11-07]] — 2025-07-30.preview reference. Preview Create Terminal onboarding link API.\n\n- [[raw/stripe-changelog-clover-2025-11-17-terminal-onboarding-links-2026-11-07]] — 2025-11-17.clover reference. Dated Clover Terminal onboarding link API and separate July preview.\n\n### Android setup requirements\n\n- Separate dependency: `com.stripe:stripeterminal-taptopay` (not the standard `stripeterminal` package)\n- SDKs: Terminal Android SDK and Terminal React Native SDK\n- Minimum: Android 13, NFC + ARM processor, not rooted, GMS certified (Google Play Store), hardware keystore ECDH v100+, security patch within 12 months, developer options disabled\n- Emulators not supported (same requirements enforced in simulated reader for realistic testing)\n- PIN entry: Android SDK v4.3.0+\n- Custom UX: `TapToPayUxConfiguration` — colors, dark mode, tap zone position (can be called multiple times during app lifetime)\n- PIN pad appears at random position on screen (security by design)\n\n### CVM / PIN regional gotchas (both platforms)\n\n- **UK**: some issuers require Strong Customer Authentication via card insertion — if card not inserted, payment declined with `offline_pin_required`\n- **Canada & Finland**: many cards are offline PIN only (requires physical insertion) — Tap to Pay cannot fulfill this requirement\n- Recommendation: ask customer to try different card or use a Terminal card reader / Payment Link\n\n### Android supported device requirements\n\n- NFC sensor + ARM processor; not rooted; locked bootloader\n- Android 13+; security update within 12 months\n- GMS certified + Google Play Store installed\n- Hardware keystore ECDH (`FEATURE_HARDWARE_KEYSTORE` ≥ 100)\n- Internet connection; unmodified manufacturer OS; developer options disabled\n- Device types: phones, tablets, handheld, kiosk, countertop (Sunmi, Samsung, Google Pixel, Motorola, Xiaomi, Honeywell, Zebra, and many more)\n\n## Relevant Wiki Pages\n\n- [[stripe]] — Stripe company overview\n- [[stripe-terminal]] — Stripe Terminal concept page\n\n- [[source-stripe-dashboard-mobile#November 2026 Stripe Dashboard mobile app]] — Stripe Dashboard mobile workflows and platform availability.\n\n## Raw Sources\n\n- [[raw/stripe-api-terminal-onboarding-link-create-2026-12-29|December 29, 2026 · Create an Onboarding Link]]\n\n- [[raw/stripe-api-terminal-onboarding-link-create-2026-11-07|Create Terminal Onboarding Link API, captured 2026-11-07]]\n- [[stripe-terminal-tap-to-pay-2025]] — verbatim Tap to Pay iPhone + Android combined guide\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.\n\n- [[raw/stripe-terminal-payments-setup-reader-tap-to-pay-2026-11-07|terminal/payments/setup-reader/tap-to-pay · 2026-11-07]] — Tap to Pay setup for contactless payments on a compatible iPhone or Android device\n  - iPhone `?platform=ios` (uncollected)\n  - Android `?platform=android` (uncollected)\n",
+    "quotes": [
+      {
+        "text": "Creates a new `OnboardingLink` object that contains a redirect_url used for onboarding onto Tap to Pay on iPhone. The returned URL expires 30 minutes after creation.",
+        "location": "L7"
+      },
+      {
+        "text": "[`link_options`](https://docs.stripe.com/api/terminal/onboarding-link/create.md?query=link_options) (object, required)",
+        "location": "L38"
+      },
+      {
+        "text": "`link_type` (enum, required)",
+        "location": "L41"
+      },
+      {
+        "text": "Stripe account ID to generate the link for.",
+        "location": "L47"
+      },
+      {
+        "text": "Returns an `OnboardingLink` object if creation succeeds.",
+        "location": "L51"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0872-route",
+          "target_path": "wiki/concepts/stripe-terminal.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-terminal-tap-to-pay#December 29, 2026 · Create an Onboarding Link|Create an Onboarding Link]] — December 29, 2026 Stripe Terminal Create an Onboarding Link API reference for Tap to Pay on iPhone and the 30-minute redirect URL lifetime.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-terminal-onboarding-link-create-2026-12-29.md",
+    "raw_sha256": "8e2e7c65883780369e73d78eee64e1eb0a65b44c19fa6d1b6df8c237179c8d33",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0872",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The December 29 reference explicitly documents URL expiration 30 minutes after creation, while November 7 gave no lifetime (line 7 in each). Existing concept lines 340–341 preserve historical navigation, and line 836 agrees with the documented lifetime. The source and both standalone answers are grounded in both captures. They correctly distinguish the API caller from the target Stripe account, preserve required inputs and optional account selection, and distinguish successful link creation from terms acceptance or completed onboarding (lines 36–51 in each). The example authentication syntax, API versions and redirect hosts are accurately compared without inferring rollout timing, mandatory migration or a guaranteed host (lines 13–14 and 32 in each). All five quotes match their current locators. The dated reciprocal route accurately identifies the operation, platform and expiration period. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0872-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:48:40+00:00",
+    "job": "S0872",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6dcf394ebed7cd6d5ca7a3876d15f6570155f90c814c44af6a5c3070349e8374",
+    "deadline": 165,
+    "bytes": 65254,
+    "thread_sha256": "e04f728de47dee6517131e8c2db53a285db2c427eafc5ffd2728ee822031e1c4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24068,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 247,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:48:56+00:00",
+    "elapsed": 15.75879062502645,
+    "answer": "17bd5bff45f7aa38081ae7c1d688da85aaedd2426f69b77f5ebeb432547c060e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:48:40+00:00",
+    "job": "S0872",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6dcf394ebed7cd6d5ca7a3876d15f6570155f90c814c44af6a5c3070349e8374",
+    "deadline": 165,
+    "bytes": 65254,
+    "thread_sha256": "e04f728de47dee6517131e8c2db53a285db2c427eafc5ffd2728ee822031e1c4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24068,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 247,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:48:56+00:00",
+    "elapsed": 15.75879062502645,
+    "answer": "17bd5bff45f7aa38081ae7c1d688da85aaedd2426f69b77f5ebeb432547c060e"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0872",
+    "attempt": 1,
+    "at": "2026-12-30T14:48:56+00:00",
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "comparison": "cbcd5ced359162f07d4169d08c2ad096a40ac7c772db8980ff43f5b764c5fc89",
+    "review": "17bd5bff45f7aa38081ae7c1d688da85aaedd2426f69b77f5ebeb432547c060e",
+    "reason": "Topic clear. The December 29 reference explicitly documents URL expiration 30 minutes after creation, while November 7 gave no lifetime (line 7 in each). Existing concept lines 340–341 preserve historical navigation, and line 836 agrees with the documented lifetime. The source and both standalone answers are grounded in both captures. They correctly distinguish the API caller from the target Stripe account, preserve required inputs and optional account selection, and distinguish successful link creation from terms acceptance or completed onboarding (lines 36–51 in each). The example authentication syntax, API versions and redirect hosts are accurately compared without inferring rollout timing, mandatory migration or a guaranteed host (lines 13–14 and 32 in each). All five quotes match their current locators. The dated reciprocal route accurately identifies the operation, platform and expiration period. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Creates a new `OnboardingLink` object that contains a redirect_url used for onboarding onto Tap to Pay on iPhone. The returned URL expires 30 minutes after creation."
+      },
+      {
+        "line": 38,
+        "text": "[`link_options`](https://docs.stripe.com/api/terminal/onboarding-link/create.md?query=link_options) (object, required)"
+      },
+      {
+        "line": 41,
+        "text": "`link_type` (enum, required)"
+      },
+      {
+        "line": 47,
+        "text": "Stripe account ID to generate the link for."
+      },
+      {
+        "line": 51,
+        "text": "Returns an `OnboardingLink` object if creation succeeds."
+      }
+    ],
+    "summary": "The Tap to Pay on iPhone onboarding URL expires 30 minutes after creation. On success, `POST /v1/terminal/onboarding_links` returns an `OnboardingLink` containing the `redirect_url`.",
+    "details": "The caller must supply `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. Optional `on_behalf_of` identifies the Stripe account for which the caller generates the link. The example supplies `allow_relinking=true` and a merchant display name without establishing whether either nested field is required. Link creation alone does not confirm Apple terms acceptance or completed onboarding.",
+    "change": "On November 7, 2026, the reference described the iPhone onboarding redirect without specifying its lifetime (line 7). On December 29, 2026, it explicitly states that the URL expires 30 minutes after creation (line 7). Both captures retain the same required inputs, listed link type, optional account selection and success result (lines 36–51 in each). The curl example adds a trailing colon after the secret key and moves from `2026-10-28.endive` to `2026-12-16.endive`. The example redirect host changes from `register.apple.com` to `business.apple.com` (lines 13–14 and 32 in each). These edits do not establish when expiration took effect, a required API upgrade or a fixed redirect host.",
+    "locator": "December 29, 2026, lines 5–7 for purpose and URL expiration, Request and Response lines 9–34 for examples, Parameters and Returns lines 36–51 for inputs and success.",
+    "caption": "December 29, 2026 Stripe Terminal Create an Onboarding Link API reference for Tap to Pay on iPhone and the 30-minute redirect URL lifetime.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference documents a 30-minute window from link creation to use the Tap to Pay on iPhone redirect. An API caller sends `POST /v1/terminal/onboarding_links` with required `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. The caller can supply `on_behalf_of` to identify the Stripe account for which to generate the link (lines 5–17 and 36–47). The `2026-12-16.endive` example uses a secret key, `allow_relinking=true` and a merchant display name. It does not establish nested field requiredness or account eligibility. Success returns an `OnboardingLink` with a `redirect_url` and does not confirm that the user accepted Apple’s terms or completed onboarding (lines 7, 9–34 and 49–51).",
+      "On November 7, 2026, Stripe described the Tap to Pay on iPhone redirect without giving a lifetime. On December 29, 2026, Stripe explicitly says the returned URL expires 30 minutes after creation. The caller should direct the user to the returned URL within that window. The captures do not establish when expiration began (line 7 in each). Both require `link_options` and `link_type`, list only `apple_terms_and_conditions`, allow `on_behalf_of` to identify the target Stripe account and return an `OnboardingLink` on successful creation (lines 36–51 in each). The December curl example adds a trailing colon after the secret key and changes the Stripe version from `2026-10-28.endive` to `2026-12-16.endive`. The sample redirect host changes from `register.apple.com` to `business.apple.com` (November 7 and December 29, lines 13–14 and 32). Those example changes establish neither a mandatory version migration nor a guaranteed redirect host."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:48:07+00:00",
+    "job": "S0872",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2b6e58af914876005ae80896c857aa3f5601cfdef21554118e24b9e6c9eeb703",
+    "deadline": 165,
+    "bytes": 51846,
+    "thread_sha256": "10a702293d0850fabf1a48e9d2d551f2ed554e3392e138c37803fdae48f62276",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20626,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 917,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:48:40+00:00",
+    "elapsed": 33.26582149998285,
+    "answer": "492a2b16a722dd5b65b1b7426bd4547047e6a7bfacca58a1e2ba57f874a6db29"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:48:07+00:00",
+    "job": "S0872",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2b6e58af914876005ae80896c857aa3f5601cfdef21554118e24b9e6c9eeb703",
+    "deadline": 165,
+    "bytes": 51846,
+    "thread_sha256": "10a702293d0850fabf1a48e9d2d551f2ed554e3392e138c37803fdae48f62276",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20626,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 917,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:48:40+00:00",
+    "elapsed": 33.26582149998285,
+    "answer": "492a2b16a722dd5b65b1b7426bd4547047e6a7bfacca58a1e2ba57f874a6db29"
+  },
+  "source/approved.json": {
+    "job": "S0872",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0872",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Terminal: Tap to Pay (iPhone + Android)\"\ntype: source\ndate_ingested: 2026-04-24\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/terminal/onboarding-link/create\"\nraw_files:\n  - \"stripe-api-terminal-onboarding-link-create-2026-12-29.md\"\n  - \"stripe-api-terminal-onboarding-link-create-2026-11-07.md\"\n  - \"stripe-terminal-tap-to-pay-2025.md\"\ntags: [stripe, terminal, in-person, tap-to-pay, iphone, android, nfc, contactless, pin, mobile]\n---\n\n## December 29, 2026 · Create an Onboarding Link\n\nThe Tap to Pay on iPhone onboarding URL expires 30 minutes after creation. On success, `POST /v1/terminal/onboarding_links` returns an `OnboardingLink` containing the `redirect_url`.\n\nThe caller must supply `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. Optional `on_behalf_of` identifies the Stripe account for which the caller generates the link. The example supplies `allow_relinking=true` and a merchant display name without establishing whether either nested field is required. Link creation alone does not confirm Apple terms acceptance or completed onboarding.\n\nOn November 7, 2026, the reference described the iPhone onboarding redirect without specifying its lifetime (line 7). On December 29, 2026, it explicitly states that the URL expires 30 minutes after creation (line 7). Both captures retain the same required inputs, listed link type, optional account selection and success result (lines 36–51 in each). The curl example adds a trailing colon after the secret key and moves from `2026-10-28.endive` to `2026-12-16.endive`. The example redirect host changes from `register.apple.com` to `business.apple.com` (lines 13–14 and 32 in each). These edits do not establish when expiration took effect, a required API upgrade or a fixed redirect host.\n\nEvidence — [[raw/stripe-api-terminal-onboarding-link-create-2026-12-29|Create an Onboarding Link, December 29]] · December 29, 2026, lines 5–7 for purpose and URL expiration, Request and Response lines 9–34 for examples, Parameters and Returns lines 36–51 for inputs and success.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Stripe Terminal: Tap to Pay (iPhone + Android)\n\nComplete guide for Tap to Pay on iPhone and Android — software-only contactless acceptance using compatible mobile devices.\n\n## Key Takeaways\n\n### Payment methods supported (both platforms)\n\nVisa, Mastercard, American Express, Discover (contactless), NFC wallets, QR-based payment methods, PIN entry. Regional: eftpos (AU), Interac (CA), Cartes Bancaires (FR).\n\n### Country availability comparison\n\n| Status | iPhone | Android |\n| --- | --- | --- |\n| GA (20/18) | AT, AU, BE, CA, CH, CZ, DE, DK, ES, FR, GB, IE, IT, NL, NZ, PL, PT, SE, SG, US | AT, AU, BE, CH, DE, DK, FI, FR, GB, IE, IT, MY, NL, NZ, PL, SE, SG, US |\n| Preview | BG, CY, EE, FI, HR, HU, JP, LI, LT, LU, LV, MT, MY, NO, RO, SI, SK | BG, CA, CY, CZ, EE, ES, GI, HR, HU, LI, LT, LU, LV, MT, NO, PT, RO, SI, SK |\n\nKey differences:\n- **iPhone GA, Android preview**: CA, CZ, ES, PT\n- **Android GA, iPhone preview**: FI, MY\n- **iPhone not available**: Puerto Rico (explicitly excluded)\n\n### iPhone setup requirements\n\n- Apple Developer entitlement required: `com.apple.developer.proximity-reader.payment.acceptance = true`\n- Development + distribution entitlements needed separately\n- App must be submitted to Apple for review (complex process)\n- SDKs: Terminal iOS SDK and Terminal React Native SDK\n- Minimum device: iPhone XS or later; non-beta iOS; requirements change — subscribe to terminal-announce list\n- PIN entry: iOS 16.4+ required\n- \"How to Tap\" instructional overlay: **required by Apple** before app submission; implement via `ProximityReaderDiscovery` API (iOS 18+, provide fallback UI for earlier versions)\n\n- [[source-stripe-api-terminal-onboarding-link-object]] — Apple Tap to Pay onboarding-link type, nullable account, and the URL for redirecting the user.\n\n- [[raw/stripe-api-terminal-onboarding-link-2026-11-07]] — Apple Tap to Pay onboarding-link API family and operation map.\n\n#### November 2026 Create Terminal Onboarding Link API\n\nThe [November 7 Create Onboarding Link reference](https://docs.stripe.com/api/terminal/onboarding-link/create) documents `POST /v1/terminal/onboarding_links` for Tap to Pay on iPhone. It requires `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. Optional `on_behalf_of` identifies the Stripe account for which to generate the link. On success the endpoint returns an `OnboardingLink` with a `redirect_url` (Onboarding Link raw lines 5–7 and 36–51).\n\nThe `2026-10-28.endive` example supplies `allow_relinking=true` and a merchant display name, and illustrates a redirect to Apple’s merchant landing page. The fixture leaves nested field requiredness, terms acceptance and completed onboarding unverified (Onboarding Link raw lines 9–34).\n\n- [[raw/stripe-changelog-basil-2025-07-30-terminal-onboarding-links-2026-11-07]] — 2025-07-30.preview reference. Preview Create Terminal onboarding link API.\n\n- [[raw/stripe-changelog-clover-2025-11-17-terminal-onboarding-links-2026-11-07]] — 2025-11-17.clover reference. Dated Clover Terminal onboarding link API and separate July preview.\n\n### Android setup requirements\n\n- Separate dependency: `com.stripe:stripeterminal-taptopay` (not the standard `stripeterminal` package)\n- SDKs: Terminal Android SDK and Terminal React Native SDK\n- Minimum: Android 13, NFC + ARM processor, not rooted, GMS certified (Google Play Store), hardware keystore ECDH v100+, security patch within 12 months, developer options disabled\n- Emulators not supported (same requirements enforced in simulated reader for realistic testing)\n- PIN entry: Android SDK v4.3.0+\n- Custom UX: `TapToPayUxConfiguration` — colors, dark mode, tap zone position (can be called multiple times during app lifetime)\n- PIN pad appears at random position on screen (security by design)\n\n### CVM / PIN regional gotchas (both platforms)\n\n- **UK**: some issuers require Strong Customer Authentication via card insertion — if card not inserted, payment declined with `offline_pin_required`\n- **Canada & Finland**: many cards are offline PIN only (requires physical insertion) — Tap to Pay cannot fulfill this requirement\n- Recommendation: ask customer to try different card or use a Terminal card reader / Payment Link\n\n### Android supported device requirements\n\n- NFC sensor + ARM processor; not rooted; locked bootloader\n- Android 13+; security update within 12 months\n- GMS certified + Google Play Store installed\n- Hardware keystore ECDH (`FEATURE_HARDWARE_KEYSTORE` ≥ 100)\n- Internet connection; unmodified manufacturer OS; developer options disabled\n- Device types: phones, tablets, handheld, kiosk, countertop (Sunmi, Samsung, Google Pixel, Motorola, Xiaomi, Honeywell, Zebra, and many more)\n\n## Relevant Wiki Pages\n\n- [[stripe]] — Stripe company overview\n- [[stripe-terminal]] — Stripe Terminal concept page\n\n- [[source-stripe-dashboard-mobile#November 2026 Stripe Dashboard mobile app]] — Stripe Dashboard mobile workflows and platform availability.\n\n## Raw Sources\n\n- [[raw/stripe-api-terminal-onboarding-link-create-2026-12-29|December 29, 2026 · Create an Onboarding Link]]\n\n- [[raw/stripe-api-terminal-onboarding-link-create-2026-11-07|Create Terminal Onboarding Link API, captured 2026-11-07]]\n- [[stripe-terminal-tap-to-pay-2025]] — verbatim Tap to Pay iPhone + Android combined guide\n\n## Related raw API references\n\nThe November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.\n\n- [[raw/stripe-terminal-payments-setup-reader-tap-to-pay-2026-11-07|terminal/payments/setup-reader/tap-to-pay · 2026-11-07]] — Tap to Pay setup for contactless payments on a compatible iPhone or Android device\n  - iPhone `?platform=ios` (uncollected)\n  - Android `?platform=android` (uncollected)\n",
+      "quotes": [
+        {
+          "text": "Creates a new `OnboardingLink` object that contains a redirect_url used for onboarding onto Tap to Pay on iPhone. The returned URL expires 30 minutes after creation.",
+          "location": "L7"
+        },
+        {
+          "text": "[`link_options`](https://docs.stripe.com/api/terminal/onboarding-link/create.md?query=link_options) (object, required)",
+          "location": "L38"
+        },
+        {
+          "text": "`link_type` (enum, required)",
+          "location": "L41"
+        },
+        {
+          "text": "Stripe account ID to generate the link for.",
+          "location": "L47"
+        },
+        {
+          "text": "Returns an `OnboardingLink` object if creation succeeds.",
+          "location": "L51"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0872-route",
+            "target_path": "wiki/concepts/stripe-terminal.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-terminal-tap-to-pay#December 29, 2026 · Create an Onboarding Link|Create an Onboarding Link]] — December 29, 2026 Stripe Terminal Create an Onboarding Link API reference for Tap to Pay on iPhone and the 30-minute redirect URL lifetime.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-terminal-onboarding-link-create-2026-12-29.md",
+      "raw_sha256": "8e2e7c65883780369e73d78eee64e1eb0a65b44c19fa6d1b6df8c237179c8d33",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Creates a new `OnboardingLink` object that contains a redirect_url used for onboarding onto Tap to Pay on iPhone. The returned URL expires 30 minutes after creation."
+        },
+        {
+          "line": 38,
+          "text": "[`link_options`](https://docs.stripe.com/api/terminal/onboarding-link/create.md?query=link_options) (object, required)"
+        },
+        {
+          "line": 41,
+          "text": "`link_type` (enum, required)"
+        },
+        {
+          "line": 47,
+          "text": "Stripe account ID to generate the link for."
+        },
+        {
+          "line": 51,
+          "text": "Returns an `OnboardingLink` object if creation succeeds."
+        }
+      ],
+      "summary": "The Tap to Pay on iPhone onboarding URL expires 30 minutes after creation. On success, `POST /v1/terminal/onboarding_links` returns an `OnboardingLink` containing the `redirect_url`.",
+      "details": "The caller must supply `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. Optional `on_behalf_of` identifies the Stripe account for which the caller generates the link. The example supplies `allow_relinking=true` and a merchant display name without establishing whether either nested field is required. Link creation alone does not confirm Apple terms acceptance or completed onboarding.",
+      "change": "On November 7, 2026, the reference described the iPhone onboarding redirect without specifying its lifetime (line 7). On December 29, 2026, it explicitly states that the URL expires 30 minutes after creation (line 7). Both captures retain the same required inputs, listed link type, optional account selection and success result (lines 36–51 in each). The curl example adds a trailing colon after the secret key and moves from `2026-10-28.endive` to `2026-12-16.endive`. The example redirect host changes from `register.apple.com` to `business.apple.com` (lines 13–14 and 32 in each). These edits do not establish when expiration took effect, a required API upgrade or a fixed redirect host.",
+      "locator": "December 29, 2026, lines 5–7 for purpose and URL expiration, Request and Response lines 9–34 for examples, Parameters and Returns lines 36–51 for inputs and success.",
+      "caption": "December 29, 2026 Stripe Terminal Create an Onboarding Link API reference for Tap to Pay on iPhone and the 30-minute redirect URL lifetime.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference documents a 30-minute window from link creation to use the Tap to Pay on iPhone redirect. An API caller sends `POST /v1/terminal/onboarding_links` with required `link_options` and `link_type`. The only listed type is `apple_terms_and_conditions`. The caller can supply `on_behalf_of` to identify the Stripe account for which to generate the link (lines 5–17 and 36–47). The `2026-12-16.endive` example uses a secret key, `allow_relinking=true` and a merchant display name. It does not establish nested field requiredness or account eligibility. Success returns an `OnboardingLink` with a `redirect_url` and does not confirm that the user accepted Apple’s terms or completed onboarding (lines 7, 9–34 and 49–51).",
+        "On November 7, 2026, Stripe described the Tap to Pay on iPhone redirect without giving a lifetime. On December 29, 2026, Stripe explicitly says the returned URL expires 30 minutes after creation. The caller should direct the user to the returned URL within that window. The captures do not establish when expiration began (line 7 in each). Both require `link_options` and `link_type`, list only `apple_terms_and_conditions`, allow `on_behalf_of` to identify the target Stripe account and return an `OnboardingLink` on successful creation (lines 36–51 in each). The December curl example adds a trailing colon after the secret key and changes the Stripe version from `2026-10-28.endive` to `2026-12-16.endive`. The sample redirect host changes from `register.apple.com` to `business.apple.com` (November 7 and December 29, lines 13–14 and 32). Those example changes establish neither a mandatory version migration nor a guaranteed redirect host."
+      ]
+    },
+    "review": {
+      "job_id": "S0872",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The December 29 reference explicitly documents URL expiration 30 minutes after creation, while November 7 gave no lifetime (line 7 in each). Existing concept lines 340–341 preserve historical navigation, and line 836 agrees with the documented lifetime. The source and both standalone answers are grounded in both captures. They correctly distinguish the API caller from the target Stripe account, preserve required inputs and optional account selection, and distinguish successful link creation from terms acceptance or completed onboarding (lines 36–51 in each). The example authentication syntax, API versions and redirect hosts are accurately compared without inferring rollout timing, mandatory migration or a guaranteed host (lines 13–14 and 32 in each). All five quotes match their current locators. The dated reciprocal route accurately identifies the operation, platform and expiration period. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0872-route"
+      ]
+    },
+    "review_sha256": "17bd5bff45f7aa38081ae7c1d688da85aaedd2426f69b77f5ebeb432547c060e",
+    "worker_sha256": "492a2b16a722dd5b65b1b7426bd4547047e6a7bfacca58a1e2ba57f874a6db29",
+    "baseline": "f77bf2bd6ebafb2e20caf8d7025b369ae5cce0126e07e30aaa722da0c63bb2d9"
+  }
+}

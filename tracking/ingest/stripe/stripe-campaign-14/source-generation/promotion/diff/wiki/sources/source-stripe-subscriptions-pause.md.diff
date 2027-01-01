@@ -1,0 +1,56 @@
+--- wiki/sources/source-stripe-subscriptions-pause.md
++++ wiki/sources/source-stripe-subscriptions-pause.md
+@@ -2,9 +2,12 @@
+ title: "Stripe Subscriptions — Pause Subscriptions"
+ type: source
+ date_ingested: 2026-11-08
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/pause"
+ raw_files:
++  - "stripe-api-subscriptions-pause-2026-11-07.md"
++  - "stripe-api-subscriptions-resume-2026-11-07.md"
+   - "stripe-billing-subscriptions-pause-2026-11-07.md"
+   - "stripe-subscriptions-pause-2026.md"
+ tags: [stripe, billing, subscriptions, pause, flexible-billing, webhooks]
+@@ -56,6 +59,14 @@
+ 
+ November's example omits the header and `type` parameter, while its pause API link contains `api-version=2026-07-29.preview`. The omission does not establish that May's parameters are rejected or that the endpoint is generally available.
+ 
++### November 2026 Subscription Pause API
++
++The [November 7 Pause reference](https://docs.stripe.com/api/subscriptions/pause) documents `POST /v1/subscriptions/{id}/pause` with a required Subscription ID. It transitions the Subscription to `paused` and returns it. While paused, it generates no invoices and advances to no new billing periods. Resume is a separate operation. The direct Pause API excludes Subscriptions with attached schedules (raw lines 5–7, 24–31 and 187–212).
++
++At pause initiation, `bill_for` controls what to bill. The default `invoicing_behavior=pending_invoice_item` creates pending items for current-period credits and debits. With `invoicing_behavior=invoice`, the Pause mutation bills current-period credits and debits immediately **if pausing creates invoice items**. It generates no invoice when there are no items. The guide's separate preview behavior above concerns a non-mutating request. `type=subscription` defaults and pauses collection, billing and servicing (raw lines 192–208).
++
++The `2026-10-28.endive` request supplies `type=subscription`. Its non-live result shows `status=paused`, `pause_collection=null` and `schedule=null`. Its `latest_invoice` ID does not establish invoice creation at pause initiation (raw lines 24–31, 136–141 and 170–185).
++
+ ## Resume behavior
+ 
+ The November guide provides Dashboard and API resume flows and links to a scheduled resume-attempt guide. Resume requires `charge_automatically`. If no resumption invoice is generated, status becomes `active` immediately. If one is generated, Stripe finalizes it; payment or manual uncollectible marking makes the subscription active, while voiding leaves it paused. A `200` response alone can still leave the subscription `paused` pending invoice payment: inspect `status` and `pending_update`.
+@@ -68,6 +79,17 @@
+ | Pending-update expiry | 23 hours after resume request | 1 year after resume request |
+ 
+ The May source's no-attempt, `past_due`, and 23-hour descriptions match the November **default** branch, not every resume. May's example used `Stripe-Version: preview` and `billing_cycle_anchor=unchanged`; November shows `payment_behavior=resume_on_payment_success` and `billing_cycle_anchor[type]=now`. These are dated examples, not proof that either earlier form was invalidated. The resumption invoice preview also does not mutate the subscription; see new raw lines 190–203.
++
++### November 2026 Subscription Resume API
++
++The [November 7 Resume reference](https://docs.stripe.com/api/subscriptions/resume) documents `POST /v1/subscriptions/{id}/resume` for a paused Subscription using `charge_automatically`. It requires the Subscription ID and returns the Subscription. Without a resumption invoice, status becomes `active` immediately. If an invoice is generated, Stripe finalizes it immediately. Payment or marking it uncollectible activates the Subscription, while manually voiding it leaves the Subscription paused (raw lines 5–16, 172–174 and 202–204).
++
++- `resume_on_payment_attempt` is the default. Stripe does not attempt payment on the finalized resumption invoice in the request. Use [[source-stripe-api-invoices-pay|Pay an Invoice]] to attempt it manually. Success activates the Subscription and failure sets it to `past_due`. With no attempt after 23 hours, Stripe voids the invoice and the Subscription stays `paused` (raw lines 178–182).
++- `resume_on_payment_success` immediately attempts payment on the finalized resumption invoice. Success activates the Subscription and failure leaves it `paused`; manual payment can follow. If unpaid one year after **invoice creation**, Stripe voids the invoice and leaves the Subscription `paused`. This API passage describes invoice voiding. The guide above separately describes `pending_update` expiry (raw lines 184–185).
++
++`billing_cycle_anchor` defaults to `now`, which generates no proration. With `unchanged`, `proration_behavior` applies and defaults to `create_prorations`. `always_invoice` invoices prorations immediately, and `none` disables them. `proration_date` can match the calculation time used in [[source-stripe-api-invoices-create-preview|Create Preview]] (raw lines 175–176 and 187–200).
++
++The `2026-10-28.endive` fixture sends `billing_cycle_anchor[type]=now` and shows a test-mode `active` Subscription. The fixture gives no resumption invoice payment outcome. See [[source-stripe-subscriptions-pause-payment]] for the separate collection-pause path (raw lines 11–16, 121–126 and 155–170).
+ 
+ ## Webhooks and verification
+ 
+@@ -90,5 +112,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-subscriptions-pause-2026-11-07|Pause a Subscription API, captured 2026-11-07]]
++- [[raw/stripe-api-subscriptions-resume-2026-11-07|Resume a Subscription API, captured 2026-11-07]]
+ - [[raw/stripe-billing-subscriptions-pause-2026-11-07|Stripe pause guide, November 7 2026]] — updated same-URL capture
+ - [[raw/stripe-subscriptions-pause-2026|Stripe pause guide, May 13 2026]] — historical capture

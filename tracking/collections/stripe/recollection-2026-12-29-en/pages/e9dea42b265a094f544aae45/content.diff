@@ -1,0 +1,254 @@
+--- raw/stripe-tax-checkout-page-2026-11-07.md
++++ raw/stripe-tax-checkout-page-2026-12-29.md
+@@ -1,8 +1,8 @@
+ # Automatically collect tax with the Checkout page
+ 
+-Learn how to automatically calculate taxes in Checkout using the Stripe-hosted page or full embedded page.
+-
+-This guide shows you how to calculate and verify tax for new and existing customers through the Stripe-hosted payment page or Embedded payment page. If you haven’t integrated with Stripe Checkout, start with the [Accept a Payment guide](https://docs.stripe.com/checkout/quickstart.md) first.
++Learn how to automatically calculate taxes in Checkout using a full hosted page or embedded full page.
++
++This guide shows you how to calculate and verify tax for new and existing customers through a full hosted page or embedded full page. If you haven’t integrated with Stripe Checkout, start with the [Accept a Payment guide](https://docs.stripe.com/checkout/quickstart.md) first.
+ 
+ ### Join the preview for automatic tax calculation in Checkout.
+ 
+@@ -44,7 +44,7 @@
+ 
+ ### Use automatic tax with any payment method 
+ 
+-Setting `automatic_tax.enabled` to `true` applies automatic tax to the entire Checkout Session. You don’t need to enable automatic tax separately for cards, stablecoins, or other eligible payment methods. The selected payment method doesn’t change the inputs that Stripe Tax uses: your Tax settings and registrations, the [product tax code and price tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md), the Checkout Session’s taxable amount, and the customer location that Checkout resolves using the address hierarchy above.
++Setting `automatic_tax.enabled` to `true` applies automatic tax to the entire Checkout Session. You don’t need to enable automatic tax separately for cards, stablecoins, or other eligible payment methods. The selected payment method doesn’t change the inputs that Stripe Tax uses. Those inputs are your Tax settings and registrations, the [product tax code and price tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md), the Checkout Session’s taxable amount, and the customer location that Checkout resolves using the address hierarchy above.
+ 
+ Payment methods provide different location information. Checkout reuses an existing customer address or collects a shipping or billing address according to the hierarchy above. If Checkout needs additional location information to calculate tax, it collects the required billing details.
+ 
+@@ -52,13 +52,13 @@
+ 
+ > #### Google Pay in Checkout
+ > 
+-> To make sure [Google Pay](https://docs.stripe.com/google-pay.md) is offered as a payment method while using Stripe Tax in Checkout, you must either collect a shipping address or provide an existing customer with a saved shipping address.
++> To make sure [Google Pay](https://docs.stripe.com/google-pay.md) is offered as a payment method while using Stripe Tax in Checkout, you must collect a shipping address. Alternatively, you can provide an existing customer with a saved shipping address.
+ 
+ ### Calculate tax for new customers 
+ 
+ Set `customer_creation=always` in the Checkout Session to create a customer-configured [Account](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) or [Customer](https://docs.stripe.com/api/customers.md) with their billing and shipping addresses. Checkout calculates taxes based on the shipping address (if provided) or the billing address if no shipping address has been provided.
+ 
+-#### Stripe-hosted page
++#### Full hosted page
+ 
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+@@ -71,7 +71,7 @@
+   --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+-#### Full embedded page
++#### Embedded full page
+ 
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+@@ -93,30 +93,30 @@
+ 
+ 1. If specified, Checkout uses the [collected shipping address](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-shipping_address_collection) to calculate taxes. If you collect the shipping address, you must also set `customer_update.shipping` to `auto` to add the collected shipping address to the `Account`, or update the `Account`’s existing shipping address.
+ 
+-   #### Stripe-hosted page
+-
+-   ```curl
+-   curl https://api.stripe.com/v1/checkout/sessions \
+-     -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "line_items[0][price]={{PRICE_ID}}" \
+-     -d "line_items[0][quantity]=2" \
+-     -d "automatic_tax[enabled]=true" \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-     -d "customer_update[shipping]=auto" \
+-     -d "shipping_address_collection[allowed_countries][0]=US" \
+-     -d mode=payment \
+-     --data-urlencode "success_url=https://example.com/success"
+-   ```
+-
+-   #### Full embedded page
+-
+-   ```curl
+-   curl https://api.stripe.com/v1/checkout/sessions \
+-     -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "line_items[0][price]={{PRICE_ID}}" \
+-     -d "line_items[0][quantity]=2" \
+-     -d "automatic_tax[enabled]=true" \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++   #### Full hosted page
++
++   ```curl
++   curl https://api.stripe.com/v1/checkout/sessions \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d "line_items[0][price]={{PRICE_ID}}" \
++     -d "line_items[0][quantity]=2" \
++     -d "automatic_tax[enabled]=true" \
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++     -d "customer_update[shipping]=auto" \
++     -d "shipping_address_collection[allowed_countries][0]=US" \
++     -d mode=payment \
++     --data-urlencode "success_url=https://example.com/success"
++   ```
++
++   #### Embedded full page
++
++   ```curl
++   curl https://api.stripe.com/v1/checkout/sessions \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d "line_items[0][price]={{PRICE_ID}}" \
++     -d "line_items[0][quantity]=2" \
++     -d "automatic_tax[enabled]=true" \
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+      -d "customer_update[shipping]=auto" \
+      -d "shipping_address_collection[allowed_countries][0]=US" \
+      -d mode=payment \
+@@ -128,30 +128,30 @@
+ 
+ 3. If the shipping address isn’t available, Checkout uses the billing address to calculate taxes. Set `billing_address_collection` to `required` to always collect a billing address, or `auto` (default) to collect it when needed. If Checkout collects the billing address, set `customer_update.address` to `auto` to calculate taxes using the collected billing address, or to `never` to use the `Account`’s existing address to calculate taxes.
+ 
+-   #### Stripe-hosted page
+-
+-   ```curl
+-   curl https://api.stripe.com/v1/checkout/sessions \
+-     -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "line_items[0][price]={{PRICE_ID}}" \
+-     -d "line_items[0][quantity]=2" \
+-     -d "automatic_tax[enabled]=true" \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-     -d "customer_update[address]=auto" \
+-     -d billing_address_collection=required \
+-     -d mode=payment \
+-     --data-urlencode "success_url=https://example.com/success"
+-   ```
+-
+-   #### Full embedded page
+-
+-   ```curl
+-   curl https://api.stripe.com/v1/checkout/sessions \
+-     -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "line_items[0][price]={{PRICE_ID}}" \
+-     -d "line_items[0][quantity]=2" \
+-     -d "automatic_tax[enabled]=true" \
+-     -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++   #### Full hosted page
++
++   ```curl
++   curl https://api.stripe.com/v1/checkout/sessions \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d "line_items[0][price]={{PRICE_ID}}" \
++     -d "line_items[0][quantity]=2" \
++     -d "automatic_tax[enabled]=true" \
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++     -d "customer_update[address]=auto" \
++     -d billing_address_collection=required \
++     -d mode=payment \
++     --data-urlencode "success_url=https://example.com/success"
++   ```
++
++   #### Embedded full page
++
++   ```curl
++   curl https://api.stripe.com/v1/checkout/sessions \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d "line_items[0][price]={{PRICE_ID}}" \
++     -d "line_items[0][quantity]=2" \
++     -d "automatic_tax[enabled]=true" \
++     -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+      -d "customer_update[address]=auto" \
+      -d billing_address_collection=required \
+      -d mode=payment \
+@@ -167,22 +167,22 @@
+ 
+ 1. If specified, Checkout uses the [collected shipping address](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-shipping_address_collection) to calculate taxes. If you collect the shipping address, you must also set `customer_update.shipping` to `auto` to add the collected shipping address to the `Customer` or update the `Customer`’s existing shipping address.
+ 
+-   #### Stripe-hosted page
+-
+-   ```curl
+-   curl https://api.stripe.com/v1/checkout/sessions \
+-     -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "line_items[0][price]={{PRICE_ID}}" \
+-     -d "line_items[0][quantity]=2" \
+-     -d "automatic_tax[enabled]=true" \
+-     -d "customer={{CUSTOMER_ID}}" \
+-     -d "customer_update[shipping]=auto" \
+-     -d "shipping_address_collection[allowed_countries][0]=US" \
+-     -d mode=payment \
+-     --data-urlencode "success_url=https://example.com/success"
+-   ```
+-
+-   #### Full embedded page
++   #### Full hosted page
++
++   ```curl
++   curl https://api.stripe.com/v1/checkout/sessions \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d "line_items[0][price]={{PRICE_ID}}" \
++     -d "line_items[0][quantity]=2" \
++     -d "automatic_tax[enabled]=true" \
++     -d "customer={{CUSTOMER_ID}}" \
++     -d "customer_update[shipping]=auto" \
++     -d "shipping_address_collection[allowed_countries][0]=US" \
++     -d mode=payment \
++     --data-urlencode "success_url=https://example.com/success"
++   ```
++
++   #### Embedded full page
+ 
+    ```curl
+    curl https://api.stripe.com/v1/checkout/sessions \
+@@ -202,22 +202,22 @@
+ 
+ 3. If the shipping address isn’t available, Checkout uses the billing address to calculate taxes. Set `billing_address_collection` to `required` to always collect a billing address, or `auto` (default) to collect when needed. If Checkout collects the billing address, set `customer_update.address` to `auto` to calculate taxes using the collected billing address, or to `never` to use the Customer’s existing address to calculate taxes.
+ 
+-   #### Stripe-hosted page
+-
+-   ```curl
+-   curl https://api.stripe.com/v1/checkout/sessions \
+-     -u "<<YOUR_SECRET_KEY>>:" \
+-     -d "line_items[0][price]={{PRICE_ID}}" \
+-     -d "line_items[0][quantity]=2" \
+-     -d "automatic_tax[enabled]=true" \
+-     -d "customer={{CUSTOMER_ID}}" \
+-     -d "customer_update[address]=auto" \
+-     -d billing_address_collection=required \
+-     -d mode=payment \
+-     --data-urlencode "success_url=https://example.com/success"
+-   ```
+-
+-   #### Full embedded page
++   #### Full hosted page
++
++   ```curl
++   curl https://api.stripe.com/v1/checkout/sessions \
++     -u "<<YOUR_SECRET_KEY>>:" \
++     -d "line_items[0][price]={{PRICE_ID}}" \
++     -d "line_items[0][quantity]=2" \
++     -d "automatic_tax[enabled]=true" \
++     -d "customer={{CUSTOMER_ID}}" \
++     -d "customer_update[address]=auto" \
++     -d billing_address_collection=required \
++     -d mode=payment \
++     --data-urlencode "success_url=https://example.com/success"
++   ```
++
++   #### Embedded full page
+ 
+    ```curl
+    curl https://api.stripe.com/v1/checkout/sessions \
+@@ -249,7 +249,7 @@
+ 
+ When creating a Checkout Session with [line_items.price_data.product_data](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data), you can specify a tax code directly in the request whenever you create new products instead of using existing product IDs.
+ 
+-#### Stripe-hosted page
++#### Full hosted page
+ 
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+@@ -264,7 +264,7 @@
+   --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+-#### Full embedded page
++#### Embedded full page
+ 
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \

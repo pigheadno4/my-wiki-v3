@@ -2,14 +2,30 @@
 title: "Stripe — How Radar Works"
 type: source
 date_ingested: 2026-05-10
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/radar/how-radar-works"
 raw_files:
+  - "stripe-radar-how-radar-works-2026-12-29.md"
   - "stripe-radar-how-radar-works-2026-11-07.md"
   - "stripe-radar-how-it-works-2026.md"
 tags: [stripe, radar, fraud, fraud-detection, rules-engine, risk, block-list, allow-list, 3ds]
 ---
+
+## December 29, 2026 · How Radar works
+
+Enable Radar for `SetupIntents` to screen setup attempts across all supported payment methods. To stop paying per-screen transaction fees, eligible businesses can switch to Radar Lite, which has fewer features and no additional charge.
+
+- You can’t turn off Radar in the Dashboard. Use the Radar plans page to switch to Lite if eligible. For a custom Radar plan, contact your Stripe account team to change it.
+- Standard, Plus and Pro charge per screened authorization or charge. For Stripe Billing subscriptions, Radar always screens the first payment and the first after a payment method change. Configure how many successful renewal cycles to screen before skipping later renewals without a screening fee. After a method change, the configured behavior resumes from the next payment. For free trials, screening starts when the customer is charged.
+
+November 7, 2026 excluded non-card `SetupIntents` from screening. December 29, 2026 documents screening for all supported methods when Radar for `SetupIntents` is enabled (both line 13). December specifies card payments in the Lite description and adds instructions for avoiding per-screen fees and changing custom plans (November lines 19, 78–84, December lines 19, 78–86). The plan matrices, Billing renewal rules and Connect fee allocation remain unchanged (November lines 24–76, 80–84, December lines 24–76, 80, 84–86).
+
+Evidence — [[raw/stripe-radar-how-radar-works-2026-12-29|How Radar works, December 29]] · December 29, 2026 lines 9–13, 19–22, 24–76 and 78–86
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -51,5 +67,11 @@ For Connect, Stripe charges Radar account fees to the platform and applies the c
 
 ## Raw Sources
 
+- [[raw/stripe-radar-how-radar-works-2026-12-29|December 29, 2026 · How Radar works]]
+
 - [[raw/stripe-radar-how-radar-works-2026-11-07|November 7, 2026 How Radar works]] — Full guide with plan matrices and fee documentation
 - [[raw/stripe-radar-how-it-works-2026|May 10, 2026 How Radar works]] — Earlier full overview preserving May labels and fees
+
+## Related raw API references
+
+- [[raw/stripe-radar-2026-11-07|radar · 2026-11-07]] — Stripe Radar overview for supported payment methods, buyer and connected account fraud, and customer abuse including free trials and pay-as-you-go subscriptions.

@@ -1,0 +1,16 @@
+--- raw/stripe-payments-pay-with-balance-2026-11-07.md
++++ raw/stripe-payments-pay-with-balance-2026-12-29.md
+@@ -210,9 +210,10 @@
+ 
+ Set up [webhooks](https://docs.stripe.com/webhooks.md) and [event destinations](https://docs.stripe.com/billing/subscriptions/webhooks.md#events) to receive notifications about subscription payments. Identify payment failures by listening for the `invoice.payment_failed` event. When a payment fails:
+ 
+-- The PaymentIntent status changes to `requires_action`.
+-- The Subscription status remains `incomplete` for the current invoice.
+-- The Subscription continues to generate invoices, which remain in `draft` status.
++- The PaymentIntent status changes to `requires_payment_method`.
++- If the failed invoice is the subscription’s first invoice, the Subscription status remains `incomplete`. If the invoice isn’t paid within 23 hours, the subscription becomes `incomplete_expired` and the invoice becomes `void`.
++- If the failed invoice is a renewal invoice, the invoice remains `open`. While Stripe retries the payment, the Subscription status is `past_due`.
++- If retries aren’t enabled or all retries fail, your [failed payment settings](https://dashboard.stripe.com/settings/billing/automatic#manage-failed-payments) determine whether the subscription remains `past_due`, becomes `unpaid`, or becomes `canceled`. An `unpaid` subscription continues to generate invoices each billing period, which remain in `draft` status. To learn more, see [How subscriptions work](https://docs.stripe.com/billing/subscriptions/overview.md#unpaid-subscriptions).
+ 
+ #### Automatic retries
+ 

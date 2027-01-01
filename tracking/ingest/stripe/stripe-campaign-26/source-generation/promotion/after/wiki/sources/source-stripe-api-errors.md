@@ -1,0 +1,101 @@
+---
+title: "Stripe — REST API Errors"
+type: source
+date_ingested: 2026-11-30
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/errors"
+raw_files:
+  - "stripe-changelog-clover-2025-09-30-financial-connections-payment-method-error-codes-2026-11-07.md"
+  - "stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07.md"
+  - "stripe-changelog-2022-11-15-adds-decline-codes-paymentintent-paymentmethod-2026-11-07.md"
+  - "stripe-api-request-ids-2026-11-07.md"
+  - "stripe-api-errors-2026-11-07.md"
+tags: [stripe, api-v1, errors, http, declines, idempotency]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] REST reference describes HTTP status codes and API error fields. In general, `2xx` indicates request success, `4xx` indicates failure given the supplied information, and `5xx` indicates a Stripe server error. A `4xx` can be a failed payment or a request problem (raw lines 7–26).
+
+## HTTP status and error type
+
+- `401` means no valid API key was supplied, and `403` means the key lacks permission. `402` means the parameters were valid but the request failed. `409` indicates a request conflict, possibly involving an idempotency key. `424` points to a failed external dependency. For `429` rate limiting, Stripe recommends exponential backoff (raw lines 17–26).
+- The error `type` is one of `api_error`, `card_error`, `idempotency_error` or `invalid_request_error`. Stripe describes an idempotency error when an `Idempotency-Key` is reused with a request whose endpoint or parameters do not match the first request (raw lines 28–33 and 82–88).
+
+- [[raw/stripe-changelog-2011-06-21-exceptions-unrecognized-api-parameters-2026-11-07]] — 2011-06-21 historical Stripe API change. Errors now produce exceptions for unrecognized API parameters.
+
+- [[raw/stripe-changelog-2015-09-08-rate-limited-requests-return-429-no-rate-limit-2026-11-07]] — September 2015 archived change to HTTP 429 for rate-limited requests and removal of the historical `rate_limit` error code.
+
+- [[raw/stripe-changelog-2015-10-12-invalid-parameters-throw-400-error-2026-11-07]] — October 2015 archived change from HTTP 402 to 400 for missing required card or bank-account parameters in the documented creation flows.
+
+- [[raw/stripe-changelog-2016-10-19-insufficient-permissions-throw-403-error-2026-11-07]] — 2016-10-19 historical Stripe API note. Using insufficient permissions to make API requests now throws an HTTP 403 error.
+
+## Declines and diagnostic fields
+
+Use `code` for the short programmatic error identifier when present. For a card issuer decline, `decline_code` gives the reason and `advice_code` gives next-step guidance when provided. The nullable network fields have separate meanings. This REST error reference describes `network_advice_code` as two digits and `network_decline_code` as alphanumeric. The separate November [Card declines guide](https://docs.stripe.com/declines/card) describes two-to-four-digit network response codes in its declined-charge discussion. Keep the descriptions scoped to their respective sources when interpreting codes (Errors raw lines 37–59, Card declines capture lines 27–33). See [[stripe-declines]] for payment outcome and retry context.
+
+The payload can point to a Dashboard request log via `request_log_url` or attach a nullable payment-related object when the request involves it. `payment_method_type` is only populated for invoice-related errors and applies when the error is specific to the method type (raw lines 61–80).
+
+- [[source-stripe-api-invoices-pay#December 2017 declined Invoice payment behavior]] — December 2017 Invoice Pay card error on a declined charge.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-error-code-invalid-mandate-reference-prefix-2026-11-07]] — 2024-09-30.acacia reference. Acacia invalid mandate reference prefix error.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-error-code-transaction-limit-2026-11-07]] — 2024-09-30.acacia reference. Acacia transaction-limit error.
+
+- [[source-stripe-api-charges-object#January 2025 Acacia Charge outcome and error advice codes]] — 2025-01-27.acacia reference. Charge outcome advice_code and versioned error response hashes.
+
+- [[source-stripe-api-changelog#January 2026 preview Outbound Setup Intent errors]] — 2026-01-28.preview reference. Dated preview Outbound Setup Intent error codes and separate operation scope.
+
+### November 2022 PaymentIntent and PaymentMethod failure codes
+
+The `2022-11-15` release adds five decline codes to the PaymentIntent and PaymentMethod APIs (Changelog raw lines 5–19 and 23–30).
+
+- `payment_intent_payment_attempt_expired`
+- `payment_method_customer_decline`
+- `payment_method_provider_timeout`
+- `payment_method_not_available`
+- `payment_method_provider_decline`
+
+The note lists the additions together and links to `2024-06-20` API references. It gives no example payload, mapping to a particular response property, or retry guidance. See [[source-stripe-decline-codes|Stripe decline codes]] for separate method-specific lookup.
+
+### December 2024 Acacia network advice and decline codes
+
+The `2024-12-18.acacia` changelog adds `network_decline_code` for card-network decline reasons and `network_advice_code` for network guidance on handling a decline. The REST table lists both on `StripeError`, [[source-stripe-api-charges-object#Authorization, capture, refunds and balance|`Charge.outcome`]], `Invoice.last_finalization_error`, `PaymentIntent.last_payment_error`, `SetupAttempt.setup_error` and `SetupIntent.last_setup_error` (changelog raw lines 5–17, 62–69).
+
+Python lists the object locations and PHP lists `StripeError`. Consult the binding table for other SDKs. The release gives no retry map or universal population rule. See [[stripe-declines#Network Decline Codes|network-specific decline code references]] for separate interpretation guidance (changelog raw lines 19–58).
+
+### September 2025 Clover Financial Connections payment method errors
+
+The September 30, 2025 Clover release adds specific errors for creating a `us_bank_account` PaymentMethod with `financial_connections_account` when Stripe is still retrieving the account or routing numbers or those numbers are unavailable. Previously the release says this appeared as an invalid request without a specific code.
+
+- `financial_connections_account_pending_account_numbers` means retry the request later.
+- `financial_connections_account_unavailable_account_numbers` means prompt the customer to link a different bank account.
+
+The REST table adds both codes to `StripeError`, Invoice `last_finalization_error`, PaymentIntent `last_payment_error`, SetupAttempt `setup_error`, and SetupIntent `last_setup_error`. These are schema locations. The prose describes the trigger for the PaymentMethod creation path above. Ruby, Java, and .NET are marked unaffected in Changes. The direct API upgrade uses `Stripe-Version: 2025-09-30.clover`. The release gives no HTTP status, example payload, retry interval, retry ceiling, or subsequent success guarantee. See [[source-stripe-ach-direct-debit#Timing and verification|ACH verification]] for the separate product timing guidance.
+
+### Request IDs
+
+The [2026-11-07 Request IDs reference](https://docs.stripe.com/api/request_ids) says each API request has a request identifier. Find it in the `Request-Id` response header or in the URL of its individual Dashboard request log. Stripe asks for the identifier when contacting Support about a specific request (lines 14–16).
+
+The curl illustration prints the response headers (lines 7–12). `Request-Id` identifies the request for troubleshooting. The separate `Idempotency-Key` request header is the input discussed under HTTP status and error type above.
+
+## Detail locators
+
+- HTTP status summary, raw lines 15–26.
+- Error type descriptions and enum, raw lines 28–33 and 82–88.
+- Field schema for advice, decline, messages, logs and related resources, raw lines 35–80.
+
+## Related
+
+- [[source-stripe-api-authentication]] — API credential and permissions context.
+- [[source-stripe-api-versions]] — request and response versioning.
+- [[source-stripe-card-declines]] — network-code interpretation and payment retry guidance.
+
+## Raw Sources
+
+- [[raw/stripe-changelog-clover-2025-09-30-financial-connections-payment-method-error-codes-2026-11-07|September 30, 2025 Clover Financial Connections payment method errors changelog]]
+- [[raw/stripe-changelog-acacia-2024-12-18-network-advice-code-network-decline-code-2026-11-07|Network advice and decline codes, 2024-12-18.acacia]]
+- [[raw/stripe-changelog-2022-11-15-adds-decline-codes-paymentintent-paymentmethod-2026-11-07|PaymentIntent and PaymentMethod decline codes, API 2022-11-15]]
+- [[raw/stripe-api-request-ids-2026-11-07|November Request IDs reference, 2026-11-07]]
+- [[raw/stripe-api-errors-2026-11-07|Errors, captured 2026-11-07]]

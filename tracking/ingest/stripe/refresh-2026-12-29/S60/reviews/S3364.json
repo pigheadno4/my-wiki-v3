@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3364",
+    "stage": "source",
+    "raw_sha256": "a7d2cdc328e112e5578b0e213f176b54e08ff93b844f9023ea7ec6f419300b6e",
+    "result_sha256": "cc584c4a416141bbfff21a7be74750f353b476bfd586103bb6e64a5feaa962af",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3364",
+    "receipt": "e468cf9bead8b5a88da8770cd40b0b53f239baba26a4300677531ace3c2fe254",
+    "cues": "08b3acf83ba4fafed3677b26814b54f805bee6ee48143e3530ad80fb73395088",
+    "findings": [],
+    "seconds": 0.0021754580084234476
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "302d6711324394b1018762bf04ee37262e92f3c87aa5d0965fd7e2d7db941f7f",
+    "initial": {
+      "attempt": 1,
+      "job": "S3364",
+      "receipt": "e468cf9bead8b5a88da8770cd40b0b53f239baba26a4300677531ace3c2fe254",
+      "cues": "08b3acf83ba4fafed3677b26814b54f805bee6ee48143e3530ad80fb73395088",
+      "findings": [],
+      "seconds": 0.0018037911504507065
+    },
+    "clock": 1820783.076406125
+  },
+  "source/1/input.json": {
+    "job_id": "S3364",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-js-custom-checkout-session-object.md",
+    "canonical_url": "https://docs.stripe.com/js/custom_checkout/session_object",
+    "raw_path": "raw/stripe-js-custom-checkout-session-object-2026-12-29.md",
+    "raw_sha256": "a7d2cdc328e112e5578b0e213f176b54e08ff93b844f9023ea7ec6f419300b6e",
+    "concept": "stripe-checkout",
+    "source_baseline": "e2ceffcf57877be4506b3c6b9f7756152047f788b0932da309b46282133611f9",
+    "concept_baseline": "9b2f7e7941040371662a1f7e875cd3e50eb941646acbdd16edddb6714c51b329"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3364",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe.js Custom Checkout Session object\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/js/custom_checkout/session_object\"\nraw_files:\n  - \"stripe-js-custom-checkout-session-object-2026-12-29.md\"\n  - \"stripe-js-custom-checkout-session-object-2026-11-07.md\"\ntags: [stripe, stripe-js, checkout-sessions, elements, adaptive-pricing]\n---\n\n## December 29, 2026 · The Session object\n\nUse `getSession` or subscribe to the `change` event to keep the Stripe.js checkout page in sync with the customer's Session. Use `canConfirm` to indicate readiness and check `status.paymentStatus` separately because payment processing can continue after Session completion.\n\n- At both Session and line-item level, `amountOff` gives the configured fixed discount in minor units for the active currency when available. It is omitted otherwise. Use `amount` or `minorUnitsAmount` for the applied discount, which can be zero during a free trial.\n- Read `lineItems[].isRemovable` separately from `adjustableQuantity`, which is `null` when the customer cannot adjust quantity. Saved bank details depend on the payment method type, and `cardArt` requires a card with available artwork.\n\nOn 2026-11-07, both discount descriptions referred to `duration` and specified `null` outside repeating discounts. On 2026-12-29, `recurring.durationInMonths` depends on `type=repeating` and is omitted otherwise. December also documents `amountOff`, line-item `priceId` and `isRemovable`, the `adjustableQuantity` null case and additional saved payment method details. Compare November lines 62–81, 91–96, 148–169, 194–200 and 276–315 with December lines 62–83, 93–99, 152–177, 202–207 and 283–374. Current-state retrieval and confirmation readiness remain unchanged on both dates at lines 7–13 and 40–41.\n\nEvidence — [[raw/stripe-js-custom-checkout-session-object-2026-12-29|The Session object, December 29]] · The Session object, 2026-12-29, lines 7–13, 40–41, 62–83, 88–98, 152–177, 202–207, 283–374 and 463–474.\n\nRelated — [[stripe]] · [[stripe-checkout]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Read the current browser Session\n\nThis [[stripe|Stripe]] reference describes the buyer's mutable Session view in the [[source-stripe-js-custom-checkout|Checkout Sessions browser SDK]]. Get the current state with [[raw/stripe-js-custom-checkout-session-2026-11-07|getSession]] or subscribe to the [[raw/stripe-js-custom-checkout-change-event-2026-11-07|Checkout Session change event]] instead of retaining an old object reference (2026-11-07 raw lines 5–13). See the [[source-stripe-api-checkout-sessions-object|REST Checkout Session object]] for server-side fields, and [[source-github-stripe-js|Stripe.js package declarations]] and [[source-stripe-react-stripejs|React Stripe.js]] for their distinct interfaces.\n\n## Confirmation readiness and payment status\n\n`canConfirm` is false while Checkout or any mounted Elements are missing required data or have invalid data. Stripe.js Endive and later also set it false during confirmation or while an asynchronous update is pending. `lastPaymentError.message` describes the previous confirmation error (2026-11-07 raw lines 40–41, 86–89). See the [[source-stripe-checkout-elements-quickstart#September 2026 Endive Stripe.js Checkout canConfirm during updates|Endive readiness note]] and [[source-stripe-js-custom-checkout-confirm|confirm method]].\n\n`status.type` is `open`, `expired`, or `complete`. An expired Session stops further processing. A complete Session can still have payment processing in progress, and only a complete Session contains `status.paymentStatus`. The documented values are `paid` for funds available in the account, `unpaid` for funds not yet available, and `no_payment_required` for a payment deferred to a future date or a setup-mode Session without payment currently due (2026-11-07 raw lines 404–415). Use the browser fields as status readback for the checkout UI.\n\n## Display amounts, taxes and shipping\n\n| Fields | What to read and where |\n| --- | --- |\n| Lowercase `currency`, `currencyOptions`, `minorUnitsAmountDivisor` | Adaptive Pricing conversion information is only present for the customer's currency. The divisor is the number of minor units per major unit. See raw lines 43–60 and 202–208. |\n| `discountAmounts` and `lineItems` | Discounts, inclusive and exclusive taxes, quantities, and formatted and minor-unit values. For sub-cent pricing, `unitAmountDecimal` preserves exact decimal minor units where `unitAmount.minorUnitsAmount` rounds to zero. See raw lines 62–81 and 91–200. |\n| `recurring` and `savedPaymentMethods` | Next recurring amounts, billing-cycle anchor, trial and proration. Saved methods are represented with display and billing details. See raw lines 220–315. |\n| `shipping`, `shippingAddress` and `shippingOptions` | Selected option, address, list of choices, cost and delivery estimates. See raw lines 317–402. |\n| `tax`, `taxAmounts` and `taxIdInfo` | Tax readiness can require a shipping or billing address. The automatic tax data includes the address source when applicable. See raw lines 417–469. |\n| `total` | Formatted and minor-unit amounts for a customer-facing summary including tax, shipping, discounts and signed `appliedBalance`. A positive applied balance increases the amount due and a negative balance reduces it. With `balanceAppliedToNextInvoice: true`, the amount is added to the next invoice without immediate collection, for example when the amount is below the minimum chargeable amount. See raw lines 471–518. |\n\n- [[raw/stripe-js-react-stripe-js-checkout-update-shipping-option-2026-11-07]] — November 2026 React Checkout Elements raw reference — update shipping option.\n\n## Raw Sources\n\n- [[raw/stripe-js-custom-checkout-session-object-2026-12-29|December 29, 2026 · The Session object]]\n\n- [[raw/stripe-js-custom-checkout-session-object-2026-11-07|Stripe.js Custom Checkout Session object (2026-11-07)]]\n",
+    "quotes": [
+      {
+        "text": "a reference to the Session object. Instead, call [getSession](https://docs.stripe.com/js/custom_checkout/session.md) to",
+        "location": "L11"
+      },
+      {
+        "text": "In Stripe.js `endive` or later, it's also `false` when a confirmation is in progress, or an asynchronous update is pending.",
+        "location": "L41"
+      },
+      {
+        "text": "This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total.",
+        "location": "L83"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3364-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-js-custom-checkout-session-object#December 29, 2026 · The Session object|The Session object]] — December 29, 2026 Stripe.js browser Session reference for reading the latest Checkout state with `getSession` or `change` and checking `canConfirm` before confirmation.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-js-custom-checkout-session-object-2026-12-29.md",
+    "raw_sha256": "a7d2cdc328e112e5578b0e213f176b54e08ff93b844f9023ea7ec6f419300b6e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3364",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. Both captures support the existing browser Session guidance. The source and both standalone answers accurately distinguish confirmation readiness, the Endive conditions, Session completion and payment status. The dated comparison correctly identifies the discount omission rules, configured versus applied amounts, line-item fields and conditional saved payment method details without implying a rollout or new requirement. All three quotes match the current capture at lines 11, 41 and 83. The reciprocal caption and destination are supported. Local checks reported no findings, and independent review found no material errors or missing warnings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3364-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:14:02+00:00",
+    "job": "S3364",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "13c17d9d0e35921cc5af6a05aa1bdcfe0a80f39af0c8a7e235ff08bf05366fc6",
+    "deadline": 165,
+    "bytes": 103951,
+    "thread_sha256": "9559165059603cedb707ea47066495b0a1dd7713b0ff6c440cd069bf61c2fb57",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32775,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:14:14+00:00",
+    "elapsed": 12.371260792016983,
+    "answer": "4d41817aa394494f21e245219d677db074887ba0f2483759632176028aca9f8f"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:14:02+00:00",
+    "job": "S3364",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "13c17d9d0e35921cc5af6a05aa1bdcfe0a80f39af0c8a7e235ff08bf05366fc6",
+    "deadline": 165,
+    "bytes": 103951,
+    "thread_sha256": "9559165059603cedb707ea47066495b0a1dd7713b0ff6c440cd069bf61c2fb57",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32775,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:14:14+00:00",
+    "elapsed": 12.371260792016983,
+    "answer": "4d41817aa394494f21e245219d677db074887ba0f2483759632176028aca9f8f"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3364",
+    "attempt": 1,
+    "at": "2026-12-30T11:14:14+00:00",
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "comparison": "6a44d65ac605c857ab5f4ee1136a6899638a8da38db38c5027d8b2acc9f2a78b",
+    "review": "4d41817aa394494f21e245219d677db074887ba0f2483759632176028aca9f8f",
+    "reason": "Topic clear. Both captures support the existing browser Session guidance. The source and both standalone answers accurately distinguish confirmation readiness, the Endive conditions, Session completion and payment status. The dated comparison correctly identifies the discount omission rules, configured versus applied amounts, line-item fields and conditional saved payment method details without implying a rollout or new requirement. All three quotes match the current capture at lines 11, 41 and 83. The reciprocal caption and destination are supported. Local checks reported no findings, and independent review found no material errors or missing warnings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "a reference to the Session object. Instead, call [getSession](https://docs.stripe.com/js/custom_checkout/session.md) to"
+      },
+      {
+        "line": 41,
+        "text": "In Stripe.js `endive` or later, it's also `false` when a confirmation is in progress, or an asynchronous update is pending."
+      },
+      {
+        "line": 83,
+        "text": "This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total."
+      }
+    ],
+    "summary": "Use `getSession` or subscribe to the `change` event to keep the Stripe.js checkout page in sync with the customer's Session. Use `canConfirm` to indicate readiness and check `status.paymentStatus` separately because payment processing can continue after Session completion.",
+    "details": "- At both Session and line-item level, `amountOff` gives the configured fixed discount in minor units for the active currency when available. It is omitted otherwise. Use `amount` or `minorUnitsAmount` for the applied discount, which can be zero during a free trial.\n- Read `lineItems[].isRemovable` separately from `adjustableQuantity`, which is `null` when the customer cannot adjust quantity. Saved bank details depend on the payment method type, and `cardArt` requires a card with available artwork.",
+    "change": "On 2026-11-07, both discount descriptions referred to `duration` and specified `null` outside repeating discounts. On 2026-12-29, `recurring.durationInMonths` depends on `type=repeating` and is omitted otherwise. December also documents `amountOff`, line-item `priceId` and `isRemovable`, the `adjustableQuantity` null case and additional saved payment method details. Compare November lines 62–81, 91–96, 148–169, 194–200 and 276–315 with December lines 62–83, 93–99, 152–177, 202–207 and 283–374. Current-state retrieval and confirmation readiness remain unchanged on both dates at lines 7–13 and 40–41.",
+    "locator": "The Session object, 2026-12-29, lines 7–13, 40–41, 62–83, 88–98, 152–177, 202–207, 283–374 and 463–474.",
+    "caption": "December 29, 2026 Stripe.js browser Session reference for reading the latest Checkout state with `getSession` or `change` and checking `canConfirm` before confirmation.",
+    "definition": "",
+    "answers": [
+      "The merchant's browser integration should call `getSession` or listen for `change` to read the customer's current Checkout Session because a stored reference can become stale. `canConfirm` is false when required Checkout or mounted Element data is missing or invalid. Stripe.js `endive` and later also return false during confirmation or a pending asynchronous update. Disabling the pay button is one example of how to indicate readiness. `lastPaymentError.message` describes the last confirmation error (2026-12-29, lines 7–13, 40–41 and 88–91). An `open` Session is in progress and an `expired` Session stops processing. Only `complete` exposes `status.paymentStatus`, and payment may still be processing. `paid` means funds are available in your account, `unpaid` means they are not yet available, and `no_payment_required` covers deferred payment or setup mode with nothing currently due (lines 463–474).",
+      "On 2026-11-07, Session and line-item discounts described `durationInMonths` using `duration` and returned `null` in the description for nonrepeating discounts. On 2026-12-29, both descriptions use `recurring.type=repeating` and specify omission otherwise. December adds `amountOff` for a configured fixed amount in active-currency minor units when available, omitted otherwise. `amount` and `minorUnitsAmount` still describe the applied discount. A free trial with zero applied discount is an example, not a requirement (November lines 62–81 and 150–169, December lines 62–83 and 156–177). December also identifies the backing Price or Plan through `priceId`, distinguishes customer removal through `isRemovable` and specifies `adjustableQuantity=null` when quantity cannot be changed (November lines 91–96, 148–150 and 194–200, December lines 93–99, 152–156 and 202–207). The saved-method reference adds `usBankAccount`, `sepaDebit`, `bacsDebit`, `auBecsDebit` and `nzBankAccount` only for their matching method types, plus `cardArt` only for cards with available artwork (November lines 276–315, December lines 283–374). Both dates advise browser integrations to use `getSession` or `change`. Missing or invalid required data prevents readiness, with confirmation in progress and pending asynchronous updates also blocking readiness in Stripe.js `endive` and later (both dates, lines 7–13 and 40–41). Session completion can still precede payment completion (November lines 404–415, December lines 463–474). The captures establish documentation changes only, with no rollout date or new integration requirement established."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:13:03+00:00",
+    "job": "S3364",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "70ed89c18f1639c1e932ade5cd83f52cca4646ef80919471fed47afd0bcfaf80",
+    "deadline": 165,
+    "bytes": 95553,
+    "thread_sha256": "d7541808198c3ebd1383255978437cacba3e07789b014c9c762b1373d45e9153",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30680,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1111,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:34+00:00",
+    "elapsed": 31.249664375092834,
+    "answer": "302d6711324394b1018762bf04ee37262e92f3c87aa5d0965fd7e2d7db941f7f"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:13:03+00:00",
+    "job": "S3364",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "70ed89c18f1639c1e932ade5cd83f52cca4646ef80919471fed47afd0bcfaf80",
+    "deadline": 165,
+    "bytes": 95553,
+    "thread_sha256": "d7541808198c3ebd1383255978437cacba3e07789b014c9c762b1373d45e9153",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30680,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1111,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:34+00:00",
+    "elapsed": 31.249664375092834,
+    "answer": "302d6711324394b1018762bf04ee37262e92f3c87aa5d0965fd7e2d7db941f7f"
+  },
+  "source/approved.json": {
+    "job": "S3364",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3364",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe.js Custom Checkout Session object\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/js/custom_checkout/session_object\"\nraw_files:\n  - \"stripe-js-custom-checkout-session-object-2026-12-29.md\"\n  - \"stripe-js-custom-checkout-session-object-2026-11-07.md\"\ntags: [stripe, stripe-js, checkout-sessions, elements, adaptive-pricing]\n---\n\n## December 29, 2026 · The Session object\n\nUse `getSession` or subscribe to the `change` event to keep the Stripe.js checkout page in sync with the customer's Session. Use `canConfirm` to indicate readiness and check `status.paymentStatus` separately because payment processing can continue after Session completion.\n\n- At both Session and line-item level, `amountOff` gives the configured fixed discount in minor units for the active currency when available. It is omitted otherwise. Use `amount` or `minorUnitsAmount` for the applied discount, which can be zero during a free trial.\n- Read `lineItems[].isRemovable` separately from `adjustableQuantity`, which is `null` when the customer cannot adjust quantity. Saved bank details depend on the payment method type, and `cardArt` requires a card with available artwork.\n\nOn 2026-11-07, both discount descriptions referred to `duration` and specified `null` outside repeating discounts. On 2026-12-29, `recurring.durationInMonths` depends on `type=repeating` and is omitted otherwise. December also documents `amountOff`, line-item `priceId` and `isRemovable`, the `adjustableQuantity` null case and additional saved payment method details. Compare November lines 62–81, 91–96, 148–169, 194–200 and 276–315 with December lines 62–83, 93–99, 152–177, 202–207 and 283–374. Current-state retrieval and confirmation readiness remain unchanged on both dates at lines 7–13 and 40–41.\n\nEvidence — [[raw/stripe-js-custom-checkout-session-object-2026-12-29|The Session object, December 29]] · The Session object, 2026-12-29, lines 7–13, 40–41, 62–83, 88–98, 152–177, 202–207, 283–374 and 463–474.\n\nRelated — [[stripe]] · [[stripe-checkout]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Read the current browser Session\n\nThis [[stripe|Stripe]] reference describes the buyer's mutable Session view in the [[source-stripe-js-custom-checkout|Checkout Sessions browser SDK]]. Get the current state with [[raw/stripe-js-custom-checkout-session-2026-11-07|getSession]] or subscribe to the [[raw/stripe-js-custom-checkout-change-event-2026-11-07|Checkout Session change event]] instead of retaining an old object reference (2026-11-07 raw lines 5–13). See the [[source-stripe-api-checkout-sessions-object|REST Checkout Session object]] for server-side fields, and [[source-github-stripe-js|Stripe.js package declarations]] and [[source-stripe-react-stripejs|React Stripe.js]] for their distinct interfaces.\n\n## Confirmation readiness and payment status\n\n`canConfirm` is false while Checkout or any mounted Elements are missing required data or have invalid data. Stripe.js Endive and later also set it false during confirmation or while an asynchronous update is pending. `lastPaymentError.message` describes the previous confirmation error (2026-11-07 raw lines 40–41, 86–89). See the [[source-stripe-checkout-elements-quickstart#September 2026 Endive Stripe.js Checkout canConfirm during updates|Endive readiness note]] and [[source-stripe-js-custom-checkout-confirm|confirm method]].\n\n`status.type` is `open`, `expired`, or `complete`. An expired Session stops further processing. A complete Session can still have payment processing in progress, and only a complete Session contains `status.paymentStatus`. The documented values are `paid` for funds available in the account, `unpaid` for funds not yet available, and `no_payment_required` for a payment deferred to a future date or a setup-mode Session without payment currently due (2026-11-07 raw lines 404–415). Use the browser fields as status readback for the checkout UI.\n\n## Display amounts, taxes and shipping\n\n| Fields | What to read and where |\n| --- | --- |\n| Lowercase `currency`, `currencyOptions`, `minorUnitsAmountDivisor` | Adaptive Pricing conversion information is only present for the customer's currency. The divisor is the number of minor units per major unit. See raw lines 43–60 and 202–208. |\n| `discountAmounts` and `lineItems` | Discounts, inclusive and exclusive taxes, quantities, and formatted and minor-unit values. For sub-cent pricing, `unitAmountDecimal` preserves exact decimal minor units where `unitAmount.minorUnitsAmount` rounds to zero. See raw lines 62–81 and 91–200. |\n| `recurring` and `savedPaymentMethods` | Next recurring amounts, billing-cycle anchor, trial and proration. Saved methods are represented with display and billing details. See raw lines 220–315. |\n| `shipping`, `shippingAddress` and `shippingOptions` | Selected option, address, list of choices, cost and delivery estimates. See raw lines 317–402. |\n| `tax`, `taxAmounts` and `taxIdInfo` | Tax readiness can require a shipping or billing address. The automatic tax data includes the address source when applicable. See raw lines 417–469. |\n| `total` | Formatted and minor-unit amounts for a customer-facing summary including tax, shipping, discounts and signed `appliedBalance`. A positive applied balance increases the amount due and a negative balance reduces it. With `balanceAppliedToNextInvoice: true`, the amount is added to the next invoice without immediate collection, for example when the amount is below the minimum chargeable amount. See raw lines 471–518. |\n\n- [[raw/stripe-js-react-stripe-js-checkout-update-shipping-option-2026-11-07]] — November 2026 React Checkout Elements raw reference — update shipping option.\n\n## Raw Sources\n\n- [[raw/stripe-js-custom-checkout-session-object-2026-12-29|December 29, 2026 · The Session object]]\n\n- [[raw/stripe-js-custom-checkout-session-object-2026-11-07|Stripe.js Custom Checkout Session object (2026-11-07)]]\n",
+      "quotes": [
+        {
+          "text": "a reference to the Session object. Instead, call [getSession](https://docs.stripe.com/js/custom_checkout/session.md) to",
+          "location": "L11"
+        },
+        {
+          "text": "In Stripe.js `endive` or later, it's also `false` when a confirmation is in progress, or an asynchronous update is pending.",
+          "location": "L41"
+        },
+        {
+          "text": "This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total.",
+          "location": "L83"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3364-route",
+            "target_path": "wiki/concepts/stripe-checkout.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-js-custom-checkout-session-object#December 29, 2026 · The Session object|The Session object]] — December 29, 2026 Stripe.js browser Session reference for reading the latest Checkout state with `getSession` or `change` and checking `canConfirm` before confirmation.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-js-custom-checkout-session-object-2026-12-29.md",
+      "raw_sha256": "a7d2cdc328e112e5578b0e213f176b54e08ff93b844f9023ea7ec6f419300b6e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "a reference to the Session object. Instead, call [getSession](https://docs.stripe.com/js/custom_checkout/session.md) to"
+        },
+        {
+          "line": 41,
+          "text": "In Stripe.js `endive` or later, it's also `false` when a confirmation is in progress, or an asynchronous update is pending."
+        },
+        {
+          "line": 83,
+          "text": "This differs from `amount` and `minorUnitsAmount`, which describe the discount actually applied to the current total."
+        }
+      ],
+      "summary": "Use `getSession` or subscribe to the `change` event to keep the Stripe.js checkout page in sync with the customer's Session. Use `canConfirm` to indicate readiness and check `status.paymentStatus` separately because payment processing can continue after Session completion.",
+      "details": "- At both Session and line-item level, `amountOff` gives the configured fixed discount in minor units for the active currency when available. It is omitted otherwise. Use `amount` or `minorUnitsAmount` for the applied discount, which can be zero during a free trial.\n- Read `lineItems[].isRemovable` separately from `adjustableQuantity`, which is `null` when the customer cannot adjust quantity. Saved bank details depend on the payment method type, and `cardArt` requires a card with available artwork.",
+      "change": "On 2026-11-07, both discount descriptions referred to `duration` and specified `null` outside repeating discounts. On 2026-12-29, `recurring.durationInMonths` depends on `type=repeating` and is omitted otherwise. December also documents `amountOff`, line-item `priceId` and `isRemovable`, the `adjustableQuantity` null case and additional saved payment method details. Compare November lines 62–81, 91–96, 148–169, 194–200 and 276–315 with December lines 62–83, 93–99, 152–177, 202–207 and 283–374. Current-state retrieval and confirmation readiness remain unchanged on both dates at lines 7–13 and 40–41.",
+      "locator": "The Session object, 2026-12-29, lines 7–13, 40–41, 62–83, 88–98, 152–177, 202–207, 283–374 and 463–474.",
+      "caption": "December 29, 2026 Stripe.js browser Session reference for reading the latest Checkout state with `getSession` or `change` and checking `canConfirm` before confirmation.",
+      "definition": "",
+      "answers": [
+        "The merchant's browser integration should call `getSession` or listen for `change` to read the customer's current Checkout Session because a stored reference can become stale. `canConfirm` is false when required Checkout or mounted Element data is missing or invalid. Stripe.js `endive` and later also return false during confirmation or a pending asynchronous update. Disabling the pay button is one example of how to indicate readiness. `lastPaymentError.message` describes the last confirmation error (2026-12-29, lines 7–13, 40–41 and 88–91). An `open` Session is in progress and an `expired` Session stops processing. Only `complete` exposes `status.paymentStatus`, and payment may still be processing. `paid` means funds are available in your account, `unpaid` means they are not yet available, and `no_payment_required` covers deferred payment or setup mode with nothing currently due (lines 463–474).",
+        "On 2026-11-07, Session and line-item discounts described `durationInMonths` using `duration` and returned `null` in the description for nonrepeating discounts. On 2026-12-29, both descriptions use `recurring.type=repeating` and specify omission otherwise. December adds `amountOff` for a configured fixed amount in active-currency minor units when available, omitted otherwise. `amount` and `minorUnitsAmount` still describe the applied discount. A free trial with zero applied discount is an example, not a requirement (November lines 62–81 and 150–169, December lines 62–83 and 156–177). December also identifies the backing Price or Plan through `priceId`, distinguishes customer removal through `isRemovable` and specifies `adjustableQuantity=null` when quantity cannot be changed (November lines 91–96, 148–150 and 194–200, December lines 93–99, 152–156 and 202–207). The saved-method reference adds `usBankAccount`, `sepaDebit`, `bacsDebit`, `auBecsDebit` and `nzBankAccount` only for their matching method types, plus `cardArt` only for cards with available artwork (November lines 276–315, December lines 283–374). Both dates advise browser integrations to use `getSession` or `change`. Missing or invalid required data prevents readiness, with confirmation in progress and pending asynchronous updates also blocking readiness in Stripe.js `endive` and later (both dates, lines 7–13 and 40–41). Session completion can still precede payment completion (November lines 404–415, December lines 463–474). The captures establish documentation changes only, with no rollout date or new integration requirement established."
+      ]
+    },
+    "review": {
+      "job_id": "S3364",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. Both captures support the existing browser Session guidance. The source and both standalone answers accurately distinguish confirmation readiness, the Endive conditions, Session completion and payment status. The dated comparison correctly identifies the discount omission rules, configured versus applied amounts, line-item fields and conditional saved payment method details without implying a rollout or new requirement. All three quotes match the current capture at lines 11, 41 and 83. The reciprocal caption and destination are supported. Local checks reported no findings, and independent review found no material errors or missing warnings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3364-route"
+      ]
+    },
+    "review_sha256": "4d41817aa394494f21e245219d677db074887ba0f2483759632176028aca9f8f",
+    "worker_sha256": "302d6711324394b1018762bf04ee37262e92f3c87aa5d0965fd7e2d7db941f7f",
+    "baseline": "e2ceffcf57877be4506b3c6b9f7756152047f788b0932da309b46282133611f9"
+  }
+}

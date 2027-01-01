@@ -1,0 +1,76 @@
+{
+  "job_id": "api-v2-core-events-retrieve",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/v2/core/events/retrieve",
+  "raw_path": "raw/stripe-api-v2-core-events-retrieve-2026-11-07.md",
+  "raw_sha256": "6ca083ec1b2704975100390981f7674d7aebf05f14c3b44747430a830d744d28",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Retrieves the details of an event if it was created in the last 30 days.",
+      "location": "raw/stripe-api-v2-core-events-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "which might have been delivered to your event destination.",
+      "location": "raw/stripe-api-v2-core-events-retrieve-2026-11-07.md:7"
+    },
+    {
+      "text": "\"object\": \"v2.core.event\",",
+      "location": "raw/stripe-api-v2-core-events-retrieve-2026-11-07.md:22"
+    },
+    {
+      "text": "\"type\": \"v1.billing.meter.error_report_triggered\"",
+      "location": "raw/stripe-api-v2-core-events-retrieve-2026-11-07.md:54"
+    },
+    {
+      "text": "| 404 | not_found | The resource wasn’t found. |",
+      "location": "raw/stripe-api-v2-core-events-retrieve-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 298, 475 and 950–954",
+      "finding": "Indexes the usage API, Stripe Node SDK, and v1 Snapshot Events Retrieve."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-retrieve.md",
+      "scope": "lines 14–26",
+      "finding": "Documents the separate v1 snapshot GET and its 30-day window."
+    },
+    {
+      "path": "wiki/sources/source-stripe-usage-based-billing-recording-usage-api.md",
+      "scope": "lines 24–27",
+      "finding": "Advises retrieving full thin event details on invalid asynchronously processed meter events without specifying the exact v2 URL."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-node.md",
+      "scope": "lines 124–129",
+      "finding": "The SDK source documents fetchEvent() and its existing /v2/core/events/{id} path."
+    }
+  ],
+  "findings": [
+    "GET /v2/core/events/{id} retrieves an event created in the previous 30 days, using a unique ID that might come from delivery. Error table lists 404 not_found.",
+    "The sample is a test v2.core.event with a v1-named Billing meter error type and links the related v1 Meter. This does not change the retrieval API's version."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Billing usage guide omits the v2 URL. The existing Node SDK source carries the endpoint through fetchEvent(), while the provider API reference adds the documented 30-day eligibility and generic 404.",
+  "proposed_routing": "Add a Core v2 Events Retrieve entry in wiki/stripe-index.md and cross-link from the Billing usage API's thin-event handling route.",
+  "uncertainties": [
+    "The capture does not define the exact meaning of 404 for each older or inaccessible ID or prove cross-account access. Response shape beyond this event type remains outside the fixture."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/v2/core/events/retrieve documents GET /v2/core/events/{id} for events created in the last 30 days, using the unique ID that may have been delivered to a destination. The curl sample uses a bearer secret placeholder and Stripe-Version 2026-10-28.endive (raw line 7 and raw lines 11-15). The return is an Event and the listed error is 404 not_found (raw lines 58-66). The test fixture is v2.core.event with structured meter validation details, a related v1 Meter URL and type v1.billing.meter.error_report_triggered (raw lines 20-55). The capture does not give a full per-cause 404 breakdown or prove generic payload shape.",
+    "Q2": "Use source_required for https://docs.stripe.com/api/v2/core/events/retrieve. Add the v2 by-ID lookup to Core v2 Events and cross-link the existing billing thin-event handling source. The indexed v1 Event lookup has its own route and snapshot structure. The 30-day scope, Event response and 404 are factual (raw line 7 and raw lines 58-66), while the object link is schema navigation. Preserve the v2 object with the v1-named example event type and the limited fixture evidence (raw lines 20-55). The existing Node SDK source, wiki/sources/stripe/github/source-github-stripe-node.md line 126, already documents fetchEvent() calling the exact v2 path and is indexed at wiki/stripe-index.md line 475. The Billing usage guide omits that URL. The proposed provider-reference route supplies the separate 30-day eligibility and documented 404 (raw line 7 and raw line 66)."
+  }
+}

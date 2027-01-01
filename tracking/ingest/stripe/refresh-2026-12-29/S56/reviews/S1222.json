@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1222",
+    "stage": "source",
+    "raw_sha256": "3005f7108e9d30fb1576b8504ef23998428ea5744dd87587168fdf103a3680ab",
+    "result_sha256": "3cfe0dcb665a8eb5f447907844c77aa6a8ef8eb9419c5d4e9d30217f2fb921e9",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1222",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-subscriptions-pause-payment.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/pause-payment",
+    "raw_path": "raw/stripe-billing-subscriptions-pause-payment-2026-12-29.md",
+    "raw_sha256": "3005f7108e9d30fb1576b8504ef23998428ea5744dd87587168fdf103a3680ab",
+    "concept": "stripe-subscriptions-pause",
+    "source_baseline": "f5d9a9a8cc3e9bf7dbb265c4ad098dcbe9994fa04f9b4f895df7623dcae717ba",
+    "concept_baseline": "3cd88b925a1d09b6b2ae4357a364824da933a7f01e6c790cf08b588032eeba35"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1222",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Subscriptions — Pause Payment Collection\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/pause-payment\"\nraw_files:\n  - \"stripe-billing-subscriptions-pause-payment-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-pause-payment-2026-11-07.md\"\n  - \"stripe-subscriptions-pause-payment-2026.md\"\ntags: [stripe, billing, subscriptions, pause-payment, pause-collection, grace-period, invoices]\n---\n\n## December 29, 2026 · Pause payment collection\n\nPausing payment collection keeps the subscription `active`, preserves customer access and continues invoice generation. Choose how Stripe handles new invoices and whether to resume collection manually or at a future time.\n\n- Earlier invoices remain subject to retries unless you void them. For new invoices, `void` leaves no record of charges, `keep_as_draft` sets `auto_advance=false`, and `mark_uncollectible` still applies customer balance, marking the invoice `paid` if fully covered and `uncollectible` otherwise.\n- After resuming subscription collection, enable `auto_advance` on each retained draft you want to collect. Use the Workflows template with the subscription ID only if you chose **Keep invoices as drafts** and want to charge for every paused period.\n\nOn 2026-11-07, the guide described Dashboard and API steps to enable `auto_advance` on each draft after resuming subscription collection (lines 107–136). On 2026-12-29, it retained those steps and added a no-code Workflows template for charging all paused periods when invoices were kept as drafts (lines 102–135).\n\nEvidence — [[raw/stripe-billing-subscriptions-pause-payment-2026-12-29|Pause payment collection, December 29]] · Lines 13–30, 55–77 and 83–135, especially “Use Workflows to resume automatic collection on draft invoices” at lines 133–135.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nGuide to `pause_collection` on a subscription. The 2026-11-07 capture says the subscription remains `active`, invoices continue to generate, and the customer retains service access while active collection is paused. The three `behavior` options govern invoices created during the paused period. This is distinct from the separate true-pause lifecycle operation; see [[source-stripe-subscriptions-pause]] for that operation's own evidence. Existing invoices created before pausing continue to be retried unless separately voided.\n\n## Key distinction: pause payment collection vs true pause\n\n| Feature | Pause payment collection (`pause_collection`) | True pause (`/pause` endpoint; separate guide) |\n|---|---|---|\n| Invoice generation | Continues | Halted, per [[source-stripe-subscriptions-pause]] |\n| Service delivery | Continues, per this guide | Halted, per [[source-stripe-subscriptions-pause]] |\n| Requires flexible billing | Not stated as a requirement here | See separate true-pause guide |\n| Available via | Dashboard or API | See separate true-pause guide |\n\n## Three behaviors\n\n### `behavior=void`\nInvoices created while collection is paused are voided; no record of charges is created for those periods. The 2026-05-13 guide says they are immediately marked void. The subscription remains `active`; the November capture does not specify a voiding latency.\n\n```js\nstripe.subscriptions.update(subId, { pause_collection: { behavior: 'void' } })\n```\n\n### `behavior=keep_as_draft`\nInvoices stay `draft` with `auto_advance=false`. They can be finalized and collected later. Custom invoice-finalization logic may need adjustment so it does not conflict. To collect after resuming subscription-level collection, set `auto_advance=true` on each retained draft invoice; this invoice-level change does not prove that payment succeeded.\n\n```js\n// Resume automatic collection on a specific draft invoice\nstripe.invoices.update(invoiceId, { auto_advance: true })\n```\n\n### `behavior=mark_uncollectible`\nActive collection stops for new invoices. Existing customer balance is still applied: if it pays the full invoice total, the invoice status becomes `paid`; otherwise it becomes `uncollectible`. This is a documented status rule, not evidence of a payment on a particular invoice. The subscription remains `active`.\n\n## Pause and resume\n\nPause payment collection from the Dashboard or by updating the subscription with `pause_collection[behavior]`. A Dashboard custom date or optional API `pause_collection[resumes_at]` schedules automatic resumption at a future time. Without `resumes_at`, collection remains paused until `pause_collection` is unset. Manual resumption is available in the Dashboard or API:\n\n```js\nstripe.subscriptions.update(subId, { pause_collection: '' }) // unset = resume\n```\n\nResuming subscription-level collection governs future invoices. It does not automatically advance invoices kept as drafts. Find those invoices with the subscription ID and `status=draft`, then set `auto_advance=true` on each invoice to collect; the Dashboard **Turn on automatic collection** action changes that same invoice property. These actions do not establish finalization, payment, or settlement.\n\n## Pre-pause invoices\n\nInvoices created **before** the pause continue to be retried unless separately voided.\n\n## Subscription schedules\n\nScheduled updates still take effect during a collection pause. A schedule phase transition does not automatically remove `pause_collection` set directly on the subscription. If no `resumes_at` was set, unset `pause_collection` manually when collection should resume; a configured `resumes_at` can resume it automatically. To collect retained draft invoices after either form of resumption, separately set `auto_advance=true` on each desired invoice.\n\n## Related pages\n\n- [[stripe-subscriptions-pause]] — concept page comparing collection pause with separate true pause\n- [[stripe-subscriptions-cancel]] — cancellation as alternative\n- [[stripe-subscriptions]] — concept page\n- [[stripe]] — company page\n- [[source-stripe-subscriptions-pause]] — separate true-pause evidence\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-pause-payment-2026-12-29|December 29, 2026 · Pause payment collection]]\n\n- [[raw/stripe-billing-subscriptions-pause-payment-2026-11-07|2026-11-07 pause payment collection guide]]\n- [[raw/stripe-subscriptions-pause-payment-2026|2026-05-13 pause payment collection guide]]\n",
+    "quotes": [
+      {
+        "text": "Your customer retains access to the service during this time.",
+        "location": "L11"
+      },
+      {
+        "text": "After you resume payment collection from a subscription, set `auto_advance=true` on each draft invoice.",
+        "location": "L104"
+      },
+      {
+        "text": "Use this workflow only if you paused collection with **Keep invoices as drafts**, and you want to charge the customer for those periods.",
+        "location": "L135"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1222-route",
+          "target_path": "wiki/concepts/stripe-subscriptions-pause.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-subscriptions-pause-payment#December 29, 2026 · Pause payment collection|Pause payment collection]] — Stripe subscription payment collection guide covering invoice choices and the Workflows option for charging all retained drafts after resumption",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-pause-payment-2026-12-29.md",
+    "raw_sha256": "3005f7108e9d30fb1576b8504ef23998428ea5744dd87587168fdf103a3680ab",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1222",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the retained collection rules, invoice exceptions and separate draft collection steps. December lines 133–135 add the Workflows option with the stated prerequisites and scope. Both answers correctly distinguish this documentation change from the revised curl example. The three quotes match their current lines, the reciprocal route identifies the distinct collection pause guide, and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1222-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:54:54+00:00",
+    "job": "S1222",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "66dd69e947019795f82b19b685351f609238d109e5802aeb5d2646a6c8d3fba0",
+    "deadline": 165,
+    "bytes": 45914,
+    "thread_sha256": "9c89a57be23cea899c509d01184af4fcec8546dc970bbec7df0c8bb00a2fe252",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20169,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 198,
+      "reasoning_output_tokens": 48
+    },
+    "end": "2026-12-29T14:55:09+00:00",
+    "elapsed": 14.409756500041112,
+    "answer": "1bd0bf2565cd3387bf1956b50b52f40e2055d0338da85a0d835e96857d81022a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:54:54+00:00",
+    "job": "S1222",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "66dd69e947019795f82b19b685351f609238d109e5802aeb5d2646a6c8d3fba0",
+    "deadline": 165,
+    "bytes": 45914,
+    "thread_sha256": "9c89a57be23cea899c509d01184af4fcec8546dc970bbec7df0c8bb00a2fe252",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20169,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 198,
+      "reasoning_output_tokens": 48
+    },
+    "end": "2026-12-29T14:55:09+00:00",
+    "elapsed": 14.409756500041112,
+    "answer": "1bd0bf2565cd3387bf1956b50b52f40e2055d0338da85a0d835e96857d81022a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Your customer retains access to the service during this time."
+      },
+      {
+        "line": 104,
+        "text": "After you resume payment collection from a subscription, set `auto_advance=true` on each draft invoice."
+      },
+      {
+        "line": 135,
+        "text": "Use this workflow only if you paused collection with **Keep invoices as drafts**, and you want to charge the customer for those periods."
+      }
+    ],
+    "summary": "Pausing payment collection keeps the subscription `active`, preserves customer access and continues invoice generation. Choose how Stripe handles new invoices and whether to resume collection manually or at a future time.",
+    "details": "- Earlier invoices remain subject to retries unless you void them. For new invoices, `void` leaves no record of charges, `keep_as_draft` sets `auto_advance=false`, and `mark_uncollectible` still applies customer balance, marking the invoice `paid` if fully covered and `uncollectible` otherwise.\n- After resuming subscription collection, enable `auto_advance` on each retained draft you want to collect. Use the Workflows template with the subscription ID only if you chose **Keep invoices as drafts** and want to charge for every paused period.",
+    "change": "On 2026-11-07, the guide described Dashboard and API steps to enable `auto_advance` on each draft after resuming subscription collection (lines 107–136). On 2026-12-29, it retained those steps and added a no-code Workflows template for charging all paused periods when invoices were kept as drafts (lines 102–135).",
+    "locator": "Lines 13–30, 55–77 and 83–135, especially “Use Workflows to resume automatic collection on draft invoices” at lines 133–135.",
+    "caption": "Stripe subscription payment collection guide covering invoice choices and the Workflows option for charging all retained drafts after resumption",
+    "definition": "",
+    "answers": [
+      "Use the Dashboard or update `pause_collection[behavior]` to pause collection while the subscription stays `active`, invoices continue and the customer retains access. Earlier invoices are retried unless voided. Choose `void`, `keep_as_draft` or `mark_uncollectible` for new invoices. Under `mark_uncollectible`, Stripe applies existing customer balance and marks fully covered invoices `paid`, otherwise `uncollectible` (2026-12-29, lines 9–30, 34–55). Set `pause_collection[resumes_at]` to a Unix timestamp or unset `pause_collection` to resume manually. Scheduled updates continue and phase changes do not clear a directly set pause (lines 71–77, 83–100). After resumption, set `auto_advance=true` on each draft to collect. Run the Workflows template with the subscription ID only if you kept invoices as drafts and want to charge for every paused period (lines 102–135).",
+      "On 2026-11-07, the guide directed you to resume subscription collection, then enable `auto_advance=true` on each retained draft through the Dashboard or API (lines 107–136). On 2026-12-29, those instructions remained and the guide added a no-code Workflows template that takes the subscription ID after resumption and enables automatic collection on every draft. Use it only if you chose **Keep invoices as drafts** and want to charge for all paused periods (lines 102–135). Both captures instruct you to unset `pause_collection` for manual API resumption despite the revised curl example (2026-11-07, lines 95–105 and 2026-12-29, lines 92–100)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:54:25+00:00",
+    "job": "S1222",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "879f2dcc2d2416d976e1e27b47d0098e9ba1695c5255c286ebf396d9822d2818",
+    "deadline": 165,
+    "bytes": 38254,
+    "thread_sha256": "ba7ddeccb964f40ad95bb56d2a9bd44485decdbd4db8221735b531285e27aaa5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17714,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 752,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:54+00:00",
+    "elapsed": 29.23977329209447,
+    "answer": "338c7f250675cf93e7180bdf7f2144cab4af776096b2dd52fe4fb15201ac8197"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:54:25+00:00",
+    "job": "S1222",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "879f2dcc2d2416d976e1e27b47d0098e9ba1695c5255c286ebf396d9822d2818",
+    "deadline": 165,
+    "bytes": 38254,
+    "thread_sha256": "ba7ddeccb964f40ad95bb56d2a9bd44485decdbd4db8221735b531285e27aaa5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17714,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 752,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:54:54+00:00",
+    "elapsed": 29.23977329209447,
+    "answer": "338c7f250675cf93e7180bdf7f2144cab4af776096b2dd52fe4fb15201ac8197"
+  },
+  "source/approved.json": {
+    "job": "S1222",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1222",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Subscriptions — Pause Payment Collection\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/pause-payment\"\nraw_files:\n  - \"stripe-billing-subscriptions-pause-payment-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-pause-payment-2026-11-07.md\"\n  - \"stripe-subscriptions-pause-payment-2026.md\"\ntags: [stripe, billing, subscriptions, pause-payment, pause-collection, grace-period, invoices]\n---\n\n## December 29, 2026 · Pause payment collection\n\nPausing payment collection keeps the subscription `active`, preserves customer access and continues invoice generation. Choose how Stripe handles new invoices and whether to resume collection manually or at a future time.\n\n- Earlier invoices remain subject to retries unless you void them. For new invoices, `void` leaves no record of charges, `keep_as_draft` sets `auto_advance=false`, and `mark_uncollectible` still applies customer balance, marking the invoice `paid` if fully covered and `uncollectible` otherwise.\n- After resuming subscription collection, enable `auto_advance` on each retained draft you want to collect. Use the Workflows template with the subscription ID only if you chose **Keep invoices as drafts** and want to charge for every paused period.\n\nOn 2026-11-07, the guide described Dashboard and API steps to enable `auto_advance` on each draft after resuming subscription collection (lines 107–136). On 2026-12-29, it retained those steps and added a no-code Workflows template for charging all paused periods when invoices were kept as drafts (lines 102–135).\n\nEvidence — [[raw/stripe-billing-subscriptions-pause-payment-2026-12-29|Pause payment collection, December 29]] · Lines 13–30, 55–77 and 83–135, especially “Use Workflows to resume automatic collection on draft invoices” at lines 133–135.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nGuide to `pause_collection` on a subscription. The 2026-11-07 capture says the subscription remains `active`, invoices continue to generate, and the customer retains service access while active collection is paused. The three `behavior` options govern invoices created during the paused period. This is distinct from the separate true-pause lifecycle operation; see [[source-stripe-subscriptions-pause]] for that operation's own evidence. Existing invoices created before pausing continue to be retried unless separately voided.\n\n## Key distinction: pause payment collection vs true pause\n\n| Feature | Pause payment collection (`pause_collection`) | True pause (`/pause` endpoint; separate guide) |\n|---|---|---|\n| Invoice generation | Continues | Halted, per [[source-stripe-subscriptions-pause]] |\n| Service delivery | Continues, per this guide | Halted, per [[source-stripe-subscriptions-pause]] |\n| Requires flexible billing | Not stated as a requirement here | See separate true-pause guide |\n| Available via | Dashboard or API | See separate true-pause guide |\n\n## Three behaviors\n\n### `behavior=void`\nInvoices created while collection is paused are voided; no record of charges is created for those periods. The 2026-05-13 guide says they are immediately marked void. The subscription remains `active`; the November capture does not specify a voiding latency.\n\n```js\nstripe.subscriptions.update(subId, { pause_collection: { behavior: 'void' } })\n```\n\n### `behavior=keep_as_draft`\nInvoices stay `draft` with `auto_advance=false`. They can be finalized and collected later. Custom invoice-finalization logic may need adjustment so it does not conflict. To collect after resuming subscription-level collection, set `auto_advance=true` on each retained draft invoice; this invoice-level change does not prove that payment succeeded.\n\n```js\n// Resume automatic collection on a specific draft invoice\nstripe.invoices.update(invoiceId, { auto_advance: true })\n```\n\n### `behavior=mark_uncollectible`\nActive collection stops for new invoices. Existing customer balance is still applied: if it pays the full invoice total, the invoice status becomes `paid`; otherwise it becomes `uncollectible`. This is a documented status rule, not evidence of a payment on a particular invoice. The subscription remains `active`.\n\n## Pause and resume\n\nPause payment collection from the Dashboard or by updating the subscription with `pause_collection[behavior]`. A Dashboard custom date or optional API `pause_collection[resumes_at]` schedules automatic resumption at a future time. Without `resumes_at`, collection remains paused until `pause_collection` is unset. Manual resumption is available in the Dashboard or API:\n\n```js\nstripe.subscriptions.update(subId, { pause_collection: '' }) // unset = resume\n```\n\nResuming subscription-level collection governs future invoices. It does not automatically advance invoices kept as drafts. Find those invoices with the subscription ID and `status=draft`, then set `auto_advance=true` on each invoice to collect; the Dashboard **Turn on automatic collection** action changes that same invoice property. These actions do not establish finalization, payment, or settlement.\n\n## Pre-pause invoices\n\nInvoices created **before** the pause continue to be retried unless separately voided.\n\n## Subscription schedules\n\nScheduled updates still take effect during a collection pause. A schedule phase transition does not automatically remove `pause_collection` set directly on the subscription. If no `resumes_at` was set, unset `pause_collection` manually when collection should resume; a configured `resumes_at` can resume it automatically. To collect retained draft invoices after either form of resumption, separately set `auto_advance=true` on each desired invoice.\n\n## Related pages\n\n- [[stripe-subscriptions-pause]] — concept page comparing collection pause with separate true pause\n- [[stripe-subscriptions-cancel]] — cancellation as alternative\n- [[stripe-subscriptions]] — concept page\n- [[stripe]] — company page\n- [[source-stripe-subscriptions-pause]] — separate true-pause evidence\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-pause-payment-2026-12-29|December 29, 2026 · Pause payment collection]]\n\n- [[raw/stripe-billing-subscriptions-pause-payment-2026-11-07|2026-11-07 pause payment collection guide]]\n- [[raw/stripe-subscriptions-pause-payment-2026|2026-05-13 pause payment collection guide]]\n",
+      "quotes": [
+        {
+          "text": "Your customer retains access to the service during this time.",
+          "location": "L11"
+        },
+        {
+          "text": "After you resume payment collection from a subscription, set `auto_advance=true` on each draft invoice.",
+          "location": "L104"
+        },
+        {
+          "text": "Use this workflow only if you paused collection with **Keep invoices as drafts**, and you want to charge the customer for those periods.",
+          "location": "L135"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1222-route",
+            "target_path": "wiki/concepts/stripe-subscriptions-pause.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-subscriptions-pause-payment#December 29, 2026 · Pause payment collection|Pause payment collection]] — Stripe subscription payment collection guide covering invoice choices and the Workflows option for charging all retained drafts after resumption",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-pause-payment-2026-12-29.md",
+      "raw_sha256": "3005f7108e9d30fb1576b8504ef23998428ea5744dd87587168fdf103a3680ab",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Your customer retains access to the service during this time."
+        },
+        {
+          "line": 104,
+          "text": "After you resume payment collection from a subscription, set `auto_advance=true` on each draft invoice."
+        },
+        {
+          "line": 135,
+          "text": "Use this workflow only if you paused collection with **Keep invoices as drafts**, and you want to charge the customer for those periods."
+        }
+      ],
+      "summary": "Pausing payment collection keeps the subscription `active`, preserves customer access and continues invoice generation. Choose how Stripe handles new invoices and whether to resume collection manually or at a future time.",
+      "details": "- Earlier invoices remain subject to retries unless you void them. For new invoices, `void` leaves no record of charges, `keep_as_draft` sets `auto_advance=false`, and `mark_uncollectible` still applies customer balance, marking the invoice `paid` if fully covered and `uncollectible` otherwise.\n- After resuming subscription collection, enable `auto_advance` on each retained draft you want to collect. Use the Workflows template with the subscription ID only if you chose **Keep invoices as drafts** and want to charge for every paused period.",
+      "change": "On 2026-11-07, the guide described Dashboard and API steps to enable `auto_advance` on each draft after resuming subscription collection (lines 107–136). On 2026-12-29, it retained those steps and added a no-code Workflows template for charging all paused periods when invoices were kept as drafts (lines 102–135).",
+      "locator": "Lines 13–30, 55–77 and 83–135, especially “Use Workflows to resume automatic collection on draft invoices” at lines 133–135.",
+      "caption": "Stripe subscription payment collection guide covering invoice choices and the Workflows option for charging all retained drafts after resumption",
+      "definition": "",
+      "answers": [
+        "Use the Dashboard or update `pause_collection[behavior]` to pause collection while the subscription stays `active`, invoices continue and the customer retains access. Earlier invoices are retried unless voided. Choose `void`, `keep_as_draft` or `mark_uncollectible` for new invoices. Under `mark_uncollectible`, Stripe applies existing customer balance and marks fully covered invoices `paid`, otherwise `uncollectible` (2026-12-29, lines 9–30, 34–55). Set `pause_collection[resumes_at]` to a Unix timestamp or unset `pause_collection` to resume manually. Scheduled updates continue and phase changes do not clear a directly set pause (lines 71–77, 83–100). After resumption, set `auto_advance=true` on each draft to collect. Run the Workflows template with the subscription ID only if you kept invoices as drafts and want to charge for every paused period (lines 102–135).",
+        "On 2026-11-07, the guide directed you to resume subscription collection, then enable `auto_advance=true` on each retained draft through the Dashboard or API (lines 107–136). On 2026-12-29, those instructions remained and the guide added a no-code Workflows template that takes the subscription ID after resumption and enables automatic collection on every draft. Use it only if you chose **Keep invoices as drafts** and want to charge for all paused periods (lines 102–135). Both captures instruct you to unset `pause_collection` for manual API resumption despite the revised curl example (2026-11-07, lines 95–105 and 2026-12-29, lines 92–100)."
+      ]
+    },
+    "review": {
+      "job_id": "S1222",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the retained collection rules, invoice exceptions and separate draft collection steps. December lines 133–135 add the Workflows option with the stated prerequisites and scope. Both answers correctly distinguish this documentation change from the revised curl example. The three quotes match their current lines, the reciprocal route identifies the distinct collection pause guide, and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1222-route"
+      ]
+    },
+    "review_sha256": "1bd0bf2565cd3387bf1956b50b52f40e2055d0338da85a0d835e96857d81022a",
+    "worker_sha256": "338c7f250675cf93e7180bdf7f2144cab4af776096b2dd52fe4fb15201ac8197",
+    "baseline": "f5d9a9a8cc3e9bf7dbb265c4ad098dcbe9994fa04f9b4f895df7623dcae717ba"
+  }
+}

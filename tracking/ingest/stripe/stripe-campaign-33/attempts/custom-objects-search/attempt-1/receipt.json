@@ -1,0 +1,71 @@
+{
+  "job_id": "custom-objects-search",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/custom-objects/search",
+  "raw_path": "raw/stripe-custom-objects-search-2026-11-07.md",
+  "raw_sha256": "8ca4caad5b529407685c1c3b5e0dfa087674634e5784993763170049fde90200",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 102
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Each search covers one object definition in one account and mode.",
+      "location": "raw/stripe-custom-objects-search-2026-11-07.md:9"
+    },
+    {
+      "text": "If more than 10,000 records match, `total_count` is 10,000.",
+      "location": "raw/stripe-custom-objects-search-2026-11-07.md:51"
+    },
+    {
+      "text": "If the query or sort differs from the first request, the request fails.",
+      "location": "raw/stripe-custom-objects-search-2026-11-07.md:55"
+    },
+    {
+      "text": "Search indexes only the first 1,024 characters of a value",
+      "location": "raw/stripe-custom-objects-search-2026-11-07.md:82"
+    },
+    {
+      "text": "You can search only the fields that the requested version declares.",
+      "location": "raw/stripe-custom-objects-search-2026-11-07.md:89"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/pagination, lines 1219–1223; Stripe Apps concept, lines 4689–4691",
+      "finding": "Existing index routes to v1 Search and Apps but lacks a Custom Objects Search v2 route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination-search.md",
+      "scope": "lines 14–26",
+      "finding": "API v1 resource search has a different response envelope, next-page-token traversal and optional count expansion."
+    },
+    {
+      "path": "wiki/concepts/stripe-apps.md",
+      "scope": "Application Model, lines 12–18; Evidence Boundaries, lines 42–49",
+      "finding": "Adjacent App UI retrieval context, without a REST custom-object search contract."
+    }
+  ],
+  "findings": [
+    "Custom Objects v2 Search is scoped to a definition/account/mode and returns eventually consistent, paginated matches with capped count and declared-version fields.",
+    "The POST URL and exact-body continuation contract, field-type comparison limits and distinct error families add independent retrieval value."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing v1 Search source cannot substitute for this v2 record search, which uses different pagination, version selection and result behavior.",
+  "proposed_routing": "Create a dated Custom Objects Search v2 entry in wiki/stripe-index.md, adjacent to a Custom Objects route. Cross-link wiki/sources/source-stripe-api-pagination-search.md#Search pagination and counts as the separate API v1 comparison and link from wiki/concepts/stripe-apps.md#Application Model when routing UI readers.",
+  "uncertainties": [
+    "The timing and scope are documented for the November preview example, without evidence of availability in a given account or pagination snapshot isolation."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/custom-objects/search The November 7 Custom Objects guide describes eventually consistent searches for one object definition in one account and mode. A create/update can take up to ten seconds to reflect new values and recently deleted results can remain. Retrieve by ID after writes, and use list requests to page through all records. Search posts JSON query and optional sort to `/v2/extend/objects/<plural_name>/search`, with `limit` in the URL and a `Stripe-Custom-Object-Versions` header for the version searched. The request example uses `2026-10-28.preview` (raw lines 5-29). Search returns a `v2.search_result` page with `data` and capped `total_count` up to 10,000. Default limit is ten, maximum 100. Continue by POST to `next_page_url` with the same headers and body, including unchanged query and sort; null ends traversal (raw lines 31-55). Queries allow at most ten clauses, without mixing AND and OR or using parentheses. String equality matches consecutive case-insensitive words; contains needs at least three characters. Query only declared fields. Strings index and return the first 1,024 characters; use retrieve for the rest. Monetary comparisons use amount in minor units or currency, combined AND clauses on one array must match the same item, and decimal comparison has floating-point precision. Sort supports descending prefix, excludes arrays, and defaults to newest by creation time when omitted (raw lines 57-93). Error families distinguish invalid query/fields/operators/limits, empty query, missing query or incompatible pagination body, and absent, malformed or nonexistent custom-object versions (raw lines 95-102). The examples do not establish current preview access or cross-page consistency.",
+    "Q2": "https://docs.stripe.com/custom-objects/search Use source_required. Add a dated Custom Objects Search v2 source in the provider index. The existing wiki/sources/source-stripe-api-pagination-search.md#Search pagination and counts route applies to API v1 and does not cover the v2 POST continuation, exact body, returned capped count or versioned custom-object query grammar. Keep the setup/list/versioning links as navigation. Retain one definition/account/mode, eventual consistency and deletion lag, read-after-write retrieve, amount and array precision/meaning, limit versus capped count, and exact-body paging without inferring snapshot isolation (raw lines 9-29, raw lines 31-55, raw lines 57-102)."
+  }
+}

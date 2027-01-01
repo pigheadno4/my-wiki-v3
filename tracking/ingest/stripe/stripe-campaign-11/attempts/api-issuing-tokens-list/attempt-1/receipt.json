@@ -1,0 +1,73 @@
+{
+  "job_id": "api-issuing-tokens-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/tokens/list",
+  "raw_path": "raw/stripe-api-issuing-tokens-list-2026-11-07.md",
+  "raw_sha256": "e4db73ba28658afd678678504d7db69d2d18e17c2be1078d121f47d8edf472da",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 46
+    },
+    {
+      "start": 47,
+      "end": 78
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Lists all Issuing `Token` objects for a given card.",
+      "location": "raw/stripe-api-issuing-tokens-list-2026-11-07.md:7"
+    },
+    {
+      "text": "`card` (string, required)",
+      "location": "raw/stripe-api-issuing-tokens-list-2026-11-07.md:46"
+    },
+    {
+      "text": "Only return Issuing tokens that were created during the given date interval.",
+      "location": "raw/stripe-api-issuing-tokens-list-2026-11-07.md:50"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-issuing-tokens-list-2026-11-07.md:56"
+    },
+    {
+      "text": "If no more tokens are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-issuing-tokens-list-2026-11-07.md:78"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 521–526 and endpoint search",
+      "finding": "Indexes Radar for Issuing, and a search found no Stripe route for the Issuing Token list endpoint."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–24",
+      "finding": "Mentions tokenized cards in pre-authorization fraud scoring and provides no list endpoint, card prerequisite, or status and time filters."
+    }
+  ],
+  "findings": [
+    "GET /v1/issuing/tokens lists tokens for a required Issuing card ID.",
+    "Optional creation-interval and status filters narrow results. The four statuses are active, deleted, requested, and suspended.",
+    "Object-ID cursors select previous or next page. Limit is 1–100, defaults to 10, and exhaustion returns empty data.",
+    "The versioned example shows a suspended test-mode token in a list envelope with has_more false."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "This is a bounded listing method with standard object-ID paging, no workflow or transition, and concrete card scope and filter facts that are readily retrievable in one pinned capture.",
+  "proposed_routing": "Index the dated capture with Stripe Issuing API references under token listing by card, including `card`, `created`, `status`, and both cursor names as retrieval terms.",
+  "uncertainties": [
+    "The version in the sample does not establish behavior across API versions.",
+    "The capture does not specify sorting, interactions between cursors, detailed `created` subkeys, or invalid-input errors."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/tokens/list documents `GET /v1/issuing/tokens` for a required Issuing `card` ID. The versioned example uses a secret-key placeholder and `limit=3` (raw lines 5-17, raw lines 44-47). Optional `created` filters by creation interval and optional `status` accepts `active`, `deleted`, `requested` or `suspended`, with active usable, deleted terminal, requested awaiting completed activation and suspended temporarily unusable. `ending_before` fetches the previous page and `starting_after` the next using object IDs. `limit` is 1–100 and defaults to 10 (raw lines 49-74). The response contains a `data` array of up to `limit` Issuing Token objects and returns empty `data` at exhaustion. The example shows a suspended test-mode token and `has_more: false` (raw lines 19-42, raw line 78). The capture gives no invalid-input errors, sort-order guarantee, combined-cursor semantics, or detailed `created` subkeys (raw lines 44-78).",
+    "Q2": "Recommend `raw_reference` for https://docs.stripe.com/api/issuing/tokens/list under the Stripe Issuing API reference route, where a token list entry scoped to an Issuing card would fill the observed retrieval gap. Radar for Issuing concerns fraud scoring and offers no token-list route. This is factual endpoint evidence with a narrow card-listing contract. Preserve the required card ID, optional creation and status filters, cursor directions, limit bounds and empty-array exhaustion behavior (raw lines 44-78). The linked `created` details are a navigation pointer and the versioned example is illustrative. Sort order, combined-cursor behavior and input errors remain unspecified (raw lines 11-17, raw lines 49-59, raw line 78)."
+  }
+}

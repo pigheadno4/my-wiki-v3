@@ -1,0 +1,60 @@
+--- raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-11-07.md
++++ raw/stripe-treasury-connect-legacy-v1-moving-money-into-received-credits-2026-12-29.md
+@@ -19,7 +19,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/received_credits/{{RECEIVED_CREDIT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "expand[]=transaction"
+ ```
+ 
+@@ -30,7 +30,7 @@
+ ```json
+ {
+   "id": "{{RECEIVED_CREDIT_ID}}",
+-  "object": "received_credit",
++  "object": "treasury.received_credit",
+   "livemode": true | false,
+   "created": "{{Timestamp}}",
+   // The FinancialAccount that received the funds
+@@ -46,7 +46,7 @@
+   // The network that was used for this movement
+   "network": "ach" | "stripe" | "us_domestic_wire" | "rtp",
+   // Information about the originating account of the movement
+-  "received_payment_method_details": {
++  "initiating_payment_method_details": {
+     "type": "us_bank_account" | "balance" | "financial_account",
+     // Only set if type is `us_bank_account`.
+     // This contains information of the source external bank account.
+@@ -131,8 +131,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/treasury/received_credits \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "financial_account={{TREASURYFINANCIALACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d status=failed
+ ```
+ 
+@@ -156,8 +156,8 @@
+ ```curl
+ curl https://api.stripe.com/v1/test_helpers/treasury/received_credits \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d financial_account={{DESTINATION_FINANCIAL_ACCOUNT_ID}} \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "financial_account={{DESTINATION_FINANCIAL_ACCOUNT_ID}}" \
+   -d network=ach \
+   -d amount=1234 \
+   -d currency=usd
+@@ -167,7 +167,7 @@
+ 
+ ```json
+ {
+-  "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++  "financial_account": "{{DESTINATION_FINANCIAL_ACCOUNT_ID}}",
+   "network": "ach",
+   "amount": "1234",
+   "currency": "usd",

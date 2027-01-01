@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4597",
+    "stage": "source",
+    "raw_sha256": "1e8c15541eb03cb0868659c80712e978d24c7c7f8db0e0f512783e185fe58290",
+    "result_sha256": "6971d49fee54ef27caaceead0de5774a692200280422fe9a7650c24b5133cfa8",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4597",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-invoicing-tax-ids.md",
+    "canonical_url": "https://docs.stripe.com/tax/invoicing/tax-ids",
+    "raw_path": "raw/stripe-tax-invoicing-tax-ids-2026-12-29.md",
+    "raw_sha256": "1e8c15541eb03cb0868659c80712e978d24c7c7f8db0e0f512783e185fe58290",
+    "concept": "stripe-tax",
+    "source_baseline": "e3bd7c7e5b4fd79959ab893afd8a48af244e62133c5804f7c32f6b1094b2a9ca",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4597",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Account and customer tax IDs with Invoicing\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/invoicing/tax-ids\"\nraw_files:\n  - \"stripe-tax-invoicing-tax-ids-2026-12-29.md\"\n  - \"stripe-tax-invoicing-tax-ids-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Account and customer tax IDs with Invoicing\n\nChoose which account tax IDs appear on invoices before finalization and manage customer tax IDs for invoice and credit note PDFs. The December 29, 2026 guide marks Uzbekistan TIN (`uz_tin`) as affecting Stripe Tax calculations under applicable laws.\n\n- Store up to 100 IDs per account and five per customer. Saved account ID countries and values are immutable. API updates to either kind require deleting the old ID and creating a replacement. Explicit `account_tax_ids` take priority over automatic display, then defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice and is unavailable in the Dashboard Invoice Editor. At finalization, Stripe uses head-office IDs if none match the taxable location. Finalization locks the invoice’s account IDs. (L17–26, L43, L71–81, L155, L404)\n- Stripe displays customer IDs regardless of validity. Only AU ABN, EU VAT and GB VAT receive asynchronous government checks. For a Customer, inspect `data.object.verification.status` in the `customer.tax_id.updated` snapshot event. For a customer-configured Account, the guide links to the preview reference for the `v1.customer.tax_id.updated` thin event. Retrieve the Tax ID identified by `related_object` and inspect `verification.status`. Check government results against the customer’s name and address, handle `unverified` according to your compliance requirements and manually verify `unavailable` IDs. (L338–353, L377–389)\n\nOn November 7, 2026, the calculation impact column marked `uz_tin` No and `uz_vat` Yes (L334–335, L342). On December 29, 2026, both were marked Yes under the same applicable-law footnote (L326–327, L334). For account ID management, the November Tax tab and **Set as default** instructions (L34, L63) became **General** → **Invoice tax information** → **Add to defaults**, followed by **Save** and a **Default** badge in December (L34–37, L63–67). The display priority, automatic tax prerequisite and finalization lock remained unchanged (November L22, L75–85, December L22, L71–81).\n\nEvidence — [[raw/stripe-tax-invoicing-tax-ids-2026-12-29|Account and customer tax IDs with Invoicing, December 29]] · Account ID settings and display L30–37, L61–99. Uzbekistan calculation impact and footnote L326–334. Customer validation and verification events L338–389. Accounts v2 and Customers v1 customer ID examples L406–437.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Invoicing guide covered account and customer tax ID storage, invoice and credit note PDF display, customer verification events and the distinction between government validation and Stripe Tax treatment.\n\n## Key takeaways and detail locators\n\n- Both kinds of tax ID appeared in invoice and credit note PDF headers. The guide allowed up to 100 IDs per account and five per customer. Saved account IDs had immutable countries and values. Updating either kind through the API required deleting the old ID and creating a replacement. (L11–28, L41–43, L161–169, L410–412)\n- Explicit `account_tax_ids` took priority over automatic location-based display, with default IDs as the fallback. Automatic display required `automatic_tax[enabled]=true` on the invoice and was unavailable in the Dashboard Invoice Editor. At finalization, Stripe selected IDs for the taxable location or used head-office IDs if none matched. Account IDs on a finalized invoice could no longer be added, changed or removed. (L22, L73–104)\n- The Accounts v2 and Customers v1 examples showed how to select account IDs for invoices and subscriptions. For customer VAT ID creation through `/v1/tax_ids`, both examples used `owner[type]=customer`, with `owner[customer_account]` for Accounts v2 and `owner[customer]` for Customers v1. (L109–159, L414–438)\n- The dated invoice display matrix listed country codes, ID types, examples and tax calculation impact. Its footnote qualified the entries marked Yes according to applicable laws. Checkout could collect only a subset of the displayed types. (L175–342)\n- Stripe checked all formats and asynchronously checked Australian ABNs against the ABR, EU VAT numbers against VIES and GB VAT numbers against HMRC. Other types received format checks only. Stripe attempted retries during VIES and HMRC downtime. A confirmed valid or invalid ID received no further automatic validation. (L346–381)\n- Invoice display did not depend on validity. Merchants remained responsible for customer information accuracy and for comparing government results with the customer's name and address in the Dashboard. ABN validation also did not establish a match for GST registration status. (L348, L365–375, L397)\n- For a Customer, the `customer.tax_id.updated` snapshot event carried `data.object.verification.status`. For a customer-configured Account, the guide linked to the [preview thin event reference](https://docs.stripe.com/api/v2/core/events/event-types.md?api-version=preview#v2_event_types-v1.customer.tax_id.updated) for `v1.customer.tax_id.updated`. The merchant had to retrieve the Tax ID identified by `related_object` and inspect `verification.status`. (L385–388)\n- The documented statuses were `pending`, `verified`, `unverified` and `unavailable`. Merchants determined how to handle `unverified` under their compliance requirements and had to verify IDs manually when validation was `unavailable`. For IDs with the required number format, Stripe Tax applied reverse charge or a zero rate according to applicable laws regardless of the government verification result. (L390–394)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-invoicing-tax-ids-2026-12-29|December 29, 2026 · Account and customer tax IDs with Invoicing]]\n\n- [[raw/stripe-tax-invoicing-tax-ids-2026-11-07|tax/invoicing/tax-ids · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**.",
+        "location": "L64"
+      },
+      {
+        "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |",
+        "location": "L326"
+      },
+      {
+        "text": "If you use Stripe Tax, Stripe Tax applies the reverse charge or zero rate according to applicable laws when the tax ID has the required number format, regardless of the government verification result.",
+        "location": "L386"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4597-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-invoicing-tax-ids#December 29, 2026 · Account and customer tax IDs with Invoicing|Account and customer tax IDs with Invoicing]] — December 2026 Invoicing guide to account tax ID selection, customer verification events and Uzbekistan TIN tax calculation impact.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-invoicing-tax-ids-2026-12-29.md",
+    "raw_sha256": "1e8c15541eb03cb0868659c80712e978d24c7c7f8db0e0f512783e185fe58290",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4597",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November source route at L351 remains accurate as dated navigation. Both captures support the source and standalone answers. Uzbekistan TIN calculation impact changed from No on November 7 at L334 to Yes on December 29 at L326. Uzbekistan VAT, format-only validation and applicable-law qualifications remained unchanged. The revised Dashboard instructions are grounded in December L34–37 and L63–67. The account ID limits, display priority, finalization restrictions and distinct Customer snapshot and customer-configured Account thin event instructions are accurate. All three quotes match their current locators. The reciprocal caption and destination are supported. Independent review found no material errors or unresolved local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4597-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:29:04+00:00",
+    "job": "S4597",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5bb7e51c8d2ed4020d504e436769e71c1bf8f63a4ae1b8f3fac8453a1af06962",
+    "deadline": 165,
+    "bytes": 82165,
+    "thread_sha256": "963ab97e42c8a3dfdbbb4afcc977cfd2aeea71c72a0b310396e1c96514ff7c79",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29036,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 237,
+      "reasoning_output_tokens": 24
+    },
+    "end": "2026-12-29T15:29:27+00:00",
+    "elapsed": 22.860914959106594,
+    "answer": "c26cd05c9c602beb0e8e4200513039be1fc4d38228fbefc9f0899c0a12ce1001"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:29:04+00:00",
+    "job": "S4597",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5bb7e51c8d2ed4020d504e436769e71c1bf8f63a4ae1b8f3fac8453a1af06962",
+    "deadline": 165,
+    "bytes": 82165,
+    "thread_sha256": "963ab97e42c8a3dfdbbb4afcc977cfd2aeea71c72a0b310396e1c96514ff7c79",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29036,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 237,
+      "reasoning_output_tokens": 24
+    },
+    "end": "2026-12-29T15:29:27+00:00",
+    "elapsed": 22.860914959106594,
+    "answer": "c26cd05c9c602beb0e8e4200513039be1fc4d38228fbefc9f0899c0a12ce1001"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4597",
+    "attempt": 1,
+    "at": "2026-12-29T15:29:27+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "b5753356ea4585b3ca53121dfab50a8e63e194ef896561a0e99fe5d8a10bb155",
+    "review": "c26cd05c9c602beb0e8e4200513039be1fc4d38228fbefc9f0899c0a12ce1001",
+    "reason": "Topic clear. The existing November source route at L351 remains accurate as dated navigation. Both captures support the source and standalone answers. Uzbekistan TIN calculation impact changed from No on November 7 at L334 to Yes on December 29 at L326. Uzbekistan VAT, format-only validation and applicable-law qualifications remained unchanged. The revised Dashboard instructions are grounded in December L34–37 and L63–67. The account ID limits, display priority, finalization restrictions and distinct Customer snapshot and customer-configured Account thin event instructions are accurate. All three quotes match their current locators. The reciprocal caption and destination are supported. Independent review found no material errors or unresolved local findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 64,
+        "text": "Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**."
+      },
+      {
+        "line": 326,
+        "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |"
+      },
+      {
+        "line": 386,
+        "text": "If you use Stripe Tax, Stripe Tax applies the reverse charge or zero rate according to applicable laws when the tax ID has the required number format, regardless of the government verification result."
+      }
+    ],
+    "summary": "Choose which account tax IDs appear on invoices before finalization and manage customer tax IDs for invoice and credit note PDFs. The December 29, 2026 guide marks Uzbekistan TIN (`uz_tin`) as affecting Stripe Tax calculations under applicable laws.",
+    "details": "- Store up to 100 IDs per account and five per customer. Saved account ID countries and values are immutable. API updates to either kind require deleting the old ID and creating a replacement. Explicit `account_tax_ids` take priority over automatic display, then defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice and is unavailable in the Dashboard Invoice Editor. At finalization, Stripe uses head-office IDs if none match the taxable location. Finalization locks the invoice’s account IDs. (L17–26, L43, L71–81, L155, L404)\n- Stripe displays customer IDs regardless of validity. Only AU ABN, EU VAT and GB VAT receive asynchronous government checks. For a Customer, inspect `data.object.verification.status` in the `customer.tax_id.updated` snapshot event. For a customer-configured Account, the guide links to the preview reference for the `v1.customer.tax_id.updated` thin event. Retrieve the Tax ID identified by `related_object` and inspect `verification.status`. Check government results against the customer’s name and address, handle `unverified` according to your compliance requirements and manually verify `unavailable` IDs. (L338–353, L377–389)",
+    "change": "On November 7, 2026, the calculation impact column marked `uz_tin` No and `uz_vat` Yes (L334–335, L342). On December 29, 2026, both were marked Yes under the same applicable-law footnote (L326–327, L334). For account ID management, the November Tax tab and **Set as default** instructions (L34, L63) became **General** → **Invoice tax information** → **Add to defaults**, followed by **Save** and a **Default** badge in December (L34–37, L63–67). The display priority, automatic tax prerequisite and finalization lock remained unchanged (November L22, L75–85, December L22, L71–81).",
+    "locator": "Account ID settings and display L30–37, L61–99. Uzbekistan calculation impact and footnote L326–334. Customer validation and verification events L338–389. Accounts v2 and Customers v1 customer ID examples L406–437.",
+    "caption": "December 2026 Invoicing guide to account tax ID selection, customer verification events and Uzbekistan TIN tax calculation impact.",
+    "definition": "",
+    "answers": [
+      "For invoice and credit note PDFs, you can store up to 100 account IDs and five IDs per customer. Choose account IDs before invoice finalization, which locks them. Explicit `account_tax_ids` override automatic display and defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice, is unavailable in the Dashboard Invoice Editor and uses head-office IDs if none match the taxable location at finalization. API updates to stored IDs require deletion and replacement. (December 29, 2026 L17–26, L43, L71–81, L155, L404.) Stripe displays customer IDs even when invalid and checks only AU ABN, EU VAT and GB VAT against government databases. You must check customer details, decide how to handle `unverified` and manually verify `unavailable` IDs. For qualifying IDs with the required number format, Stripe Tax applies reverse charge or a zero rate according to applicable laws regardless of government verification. (L338–353, L382–389.)",
+      "On November 7, 2026, Stripe listed Uzbekistan TIN (`uz_tin`) as having no tax calculation impact and Uzbekistan VAT (`uz_vat`) as having an impact (L334–335, L342). On December 29, 2026, both were marked Yes (L326–327, L334). Both guides conditioned tax treatment on applicable laws and the required number format regardless of government verification, and limited Uzbekistan IDs to format checks (November L381, L394, December L373, L386). The Dashboard instructions moved account ID management from the **Tax** tab and **Set as default** (November L34, L63) to **General** → **Invoice tax information** and **Add to defaults**, then **Save** (December L34–37, L63–67). Both retained manual overrides ahead of automatic display and defaults, the automatic tax prerequisite and the finalization lock (November L22, L75–85, December L22, L71–81)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:28:30+00:00",
+    "job": "S4597",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6d8e05338eed8c1b44e9e47ebe9d85d0f15f391fe7aecdd70910b4fabab2dc19",
+    "deadline": 165,
+    "bytes": 74495,
+    "thread_sha256": "bb8e617dcc3611926709ee73bcf888f1c98909e22bfe2b394647f55d6002a9a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27096,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1081,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:29:04+00:00",
+    "elapsed": 34.539085999829695,
+    "answer": "995593eee8b78bd1061598f4e2442a06e4b4cb03c76f6a9ee2213c8f825ca9f2"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:28:30+00:00",
+    "job": "S4597",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6d8e05338eed8c1b44e9e47ebe9d85d0f15f391fe7aecdd70910b4fabab2dc19",
+    "deadline": 165,
+    "bytes": 74495,
+    "thread_sha256": "bb8e617dcc3611926709ee73bcf888f1c98909e22bfe2b394647f55d6002a9a2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27096,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1081,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:29:04+00:00",
+    "elapsed": 34.539085999829695,
+    "answer": "995593eee8b78bd1061598f4e2442a06e4b4cb03c76f6a9ee2213c8f825ca9f2"
+  },
+  "source/approved.json": {
+    "job": "S4597",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4597",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Account and customer tax IDs with Invoicing\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/invoicing/tax-ids\"\nraw_files:\n  - \"stripe-tax-invoicing-tax-ids-2026-12-29.md\"\n  - \"stripe-tax-invoicing-tax-ids-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Account and customer tax IDs with Invoicing\n\nChoose which account tax IDs appear on invoices before finalization and manage customer tax IDs for invoice and credit note PDFs. The December 29, 2026 guide marks Uzbekistan TIN (`uz_tin`) as affecting Stripe Tax calculations under applicable laws.\n\n- Store up to 100 IDs per account and five per customer. Saved account ID countries and values are immutable. API updates to either kind require deleting the old ID and creating a replacement. Explicit `account_tax_ids` take priority over automatic display, then defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice and is unavailable in the Dashboard Invoice Editor. At finalization, Stripe uses head-office IDs if none match the taxable location. Finalization locks the invoice’s account IDs. (L17–26, L43, L71–81, L155, L404)\n- Stripe displays customer IDs regardless of validity. Only AU ABN, EU VAT and GB VAT receive asynchronous government checks. For a Customer, inspect `data.object.verification.status` in the `customer.tax_id.updated` snapshot event. For a customer-configured Account, the guide links to the preview reference for the `v1.customer.tax_id.updated` thin event. Retrieve the Tax ID identified by `related_object` and inspect `verification.status`. Check government results against the customer’s name and address, handle `unverified` according to your compliance requirements and manually verify `unavailable` IDs. (L338–353, L377–389)\n\nOn November 7, 2026, the calculation impact column marked `uz_tin` No and `uz_vat` Yes (L334–335, L342). On December 29, 2026, both were marked Yes under the same applicable-law footnote (L326–327, L334). For account ID management, the November Tax tab and **Set as default** instructions (L34, L63) became **General** → **Invoice tax information** → **Add to defaults**, followed by **Save** and a **Default** badge in December (L34–37, L63–67). The display priority, automatic tax prerequisite and finalization lock remained unchanged (November L22, L75–85, December L22, L71–81).\n\nEvidence — [[raw/stripe-tax-invoicing-tax-ids-2026-12-29|Account and customer tax IDs with Invoicing, December 29]] · Account ID settings and display L30–37, L61–99. Uzbekistan calculation impact and footnote L326–334. Customer validation and verification events L338–389. Accounts v2 and Customers v1 customer ID examples L406–437.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Invoicing guide covered account and customer tax ID storage, invoice and credit note PDF display, customer verification events and the distinction between government validation and Stripe Tax treatment.\n\n## Key takeaways and detail locators\n\n- Both kinds of tax ID appeared in invoice and credit note PDF headers. The guide allowed up to 100 IDs per account and five per customer. Saved account IDs had immutable countries and values. Updating either kind through the API required deleting the old ID and creating a replacement. (L11–28, L41–43, L161–169, L410–412)\n- Explicit `account_tax_ids` took priority over automatic location-based display, with default IDs as the fallback. Automatic display required `automatic_tax[enabled]=true` on the invoice and was unavailable in the Dashboard Invoice Editor. At finalization, Stripe selected IDs for the taxable location or used head-office IDs if none matched. Account IDs on a finalized invoice could no longer be added, changed or removed. (L22, L73–104)\n- The Accounts v2 and Customers v1 examples showed how to select account IDs for invoices and subscriptions. For customer VAT ID creation through `/v1/tax_ids`, both examples used `owner[type]=customer`, with `owner[customer_account]` for Accounts v2 and `owner[customer]` for Customers v1. (L109–159, L414–438)\n- The dated invoice display matrix listed country codes, ID types, examples and tax calculation impact. Its footnote qualified the entries marked Yes according to applicable laws. Checkout could collect only a subset of the displayed types. (L175–342)\n- Stripe checked all formats and asynchronously checked Australian ABNs against the ABR, EU VAT numbers against VIES and GB VAT numbers against HMRC. Other types received format checks only. Stripe attempted retries during VIES and HMRC downtime. A confirmed valid or invalid ID received no further automatic validation. (L346–381)\n- Invoice display did not depend on validity. Merchants remained responsible for customer information accuracy and for comparing government results with the customer's name and address in the Dashboard. ABN validation also did not establish a match for GST registration status. (L348, L365–375, L397)\n- For a Customer, the `customer.tax_id.updated` snapshot event carried `data.object.verification.status`. For a customer-configured Account, the guide linked to the [preview thin event reference](https://docs.stripe.com/api/v2/core/events/event-types.md?api-version=preview#v2_event_types-v1.customer.tax_id.updated) for `v1.customer.tax_id.updated`. The merchant had to retrieve the Tax ID identified by `related_object` and inspect `verification.status`. (L385–388)\n- The documented statuses were `pending`, `verified`, `unverified` and `unavailable`. Merchants determined how to handle `unverified` under their compliance requirements and had to verify IDs manually when validation was `unavailable`. For IDs with the required number format, Stripe Tax applied reverse charge or a zero rate according to applicable laws regardless of the government verification result. (L390–394)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-invoicing-tax-ids-2026-12-29|December 29, 2026 · Account and customer tax IDs with Invoicing]]\n\n- [[raw/stripe-tax-invoicing-tax-ids-2026-11-07|tax/invoicing/tax-ids · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**.",
+          "location": "L64"
+        },
+        {
+          "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |",
+          "location": "L326"
+        },
+        {
+          "text": "If you use Stripe Tax, Stripe Tax applies the reverse charge or zero rate according to applicable laws when the tax ID has the required number format, regardless of the government verification result.",
+          "location": "L386"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4597-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-invoicing-tax-ids#December 29, 2026 · Account and customer tax IDs with Invoicing|Account and customer tax IDs with Invoicing]] — December 2026 Invoicing guide to account tax ID selection, customer verification events and Uzbekistan TIN tax calculation impact.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-invoicing-tax-ids-2026-12-29.md",
+      "raw_sha256": "1e8c15541eb03cb0868659c80712e978d24c7c7f8db0e0f512783e185fe58290",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 64,
+          "text": "Click the overflow menu (⋯) of the tax ID you want to set as the default and select **Add to defaults**."
+        },
+        {
+          "line": 326,
+          "text": "| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |"
+        },
+        {
+          "line": 386,
+          "text": "If you use Stripe Tax, Stripe Tax applies the reverse charge or zero rate according to applicable laws when the tax ID has the required number format, regardless of the government verification result."
+        }
+      ],
+      "summary": "Choose which account tax IDs appear on invoices before finalization and manage customer tax IDs for invoice and credit note PDFs. The December 29, 2026 guide marks Uzbekistan TIN (`uz_tin`) as affecting Stripe Tax calculations under applicable laws.",
+      "details": "- Store up to 100 IDs per account and five per customer. Saved account ID countries and values are immutable. API updates to either kind require deleting the old ID and creating a replacement. Explicit `account_tax_ids` take priority over automatic display, then defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice and is unavailable in the Dashboard Invoice Editor. At finalization, Stripe uses head-office IDs if none match the taxable location. Finalization locks the invoice’s account IDs. (L17–26, L43, L71–81, L155, L404)\n- Stripe displays customer IDs regardless of validity. Only AU ABN, EU VAT and GB VAT receive asynchronous government checks. For a Customer, inspect `data.object.verification.status` in the `customer.tax_id.updated` snapshot event. For a customer-configured Account, the guide links to the preview reference for the `v1.customer.tax_id.updated` thin event. Retrieve the Tax ID identified by `related_object` and inspect `verification.status`. Check government results against the customer’s name and address, handle `unverified` according to your compliance requirements and manually verify `unavailable` IDs. (L338–353, L377–389)",
+      "change": "On November 7, 2026, the calculation impact column marked `uz_tin` No and `uz_vat` Yes (L334–335, L342). On December 29, 2026, both were marked Yes under the same applicable-law footnote (L326–327, L334). For account ID management, the November Tax tab and **Set as default** instructions (L34, L63) became **General** → **Invoice tax information** → **Add to defaults**, followed by **Save** and a **Default** badge in December (L34–37, L63–67). The display priority, automatic tax prerequisite and finalization lock remained unchanged (November L22, L75–85, December L22, L71–81).",
+      "locator": "Account ID settings and display L30–37, L61–99. Uzbekistan calculation impact and footnote L326–334. Customer validation and verification events L338–389. Accounts v2 and Customers v1 customer ID examples L406–437.",
+      "caption": "December 2026 Invoicing guide to account tax ID selection, customer verification events and Uzbekistan TIN tax calculation impact.",
+      "definition": "",
+      "answers": [
+        "For invoice and credit note PDFs, you can store up to 100 account IDs and five IDs per customer. Choose account IDs before invoice finalization, which locks them. Explicit `account_tax_ids` override automatic display and defaults. Automatic display requires `automatic_tax[enabled]=true` on the invoice, is unavailable in the Dashboard Invoice Editor and uses head-office IDs if none match the taxable location at finalization. API updates to stored IDs require deletion and replacement. (December 29, 2026 L17–26, L43, L71–81, L155, L404.) Stripe displays customer IDs even when invalid and checks only AU ABN, EU VAT and GB VAT against government databases. You must check customer details, decide how to handle `unverified` and manually verify `unavailable` IDs. For qualifying IDs with the required number format, Stripe Tax applies reverse charge or a zero rate according to applicable laws regardless of government verification. (L338–353, L382–389.)",
+        "On November 7, 2026, Stripe listed Uzbekistan TIN (`uz_tin`) as having no tax calculation impact and Uzbekistan VAT (`uz_vat`) as having an impact (L334–335, L342). On December 29, 2026, both were marked Yes (L326–327, L334). Both guides conditioned tax treatment on applicable laws and the required number format regardless of government verification, and limited Uzbekistan IDs to format checks (November L381, L394, December L373, L386). The Dashboard instructions moved account ID management from the **Tax** tab and **Set as default** (November L34, L63) to **General** → **Invoice tax information** and **Add to defaults**, then **Save** (December L34–37, L63–67). Both retained manual overrides ahead of automatic display and defaults, the automatic tax prerequisite and the finalization lock (November L22, L75–85, December L22, L71–81)."
+      ]
+    },
+    "review": {
+      "job_id": "S4597",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November source route at L351 remains accurate as dated navigation. Both captures support the source and standalone answers. Uzbekistan TIN calculation impact changed from No on November 7 at L334 to Yes on December 29 at L326. Uzbekistan VAT, format-only validation and applicable-law qualifications remained unchanged. The revised Dashboard instructions are grounded in December L34–37 and L63–67. The account ID limits, display priority, finalization restrictions and distinct Customer snapshot and customer-configured Account thin event instructions are accurate. All three quotes match their current locators. The reciprocal caption and destination are supported. Independent review found no material errors or unresolved local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4597-route"
+      ]
+    },
+    "review_sha256": "c26cd05c9c602beb0e8e4200513039be1fc4d38228fbefc9f0899c0a12ce1001",
+    "worker_sha256": "995593eee8b78bd1061598f4e2442a06e4b4cb03c76f6a9ee2213c8f825ca9f2",
+    "baseline": "e3bd7c7e5b4fd79959ab893afd8a48af244e62133c5804f7c32f6b1094b2a9ca"
+  }
+}

@@ -2,14 +2,31 @@
 title: "Stripe — Orchestration: Supported Features"
 type: source
 date_ingested: 2026-05-11
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/orchestration/feature-support"
 raw_files:
+  - "stripe-payments-orchestration-feature-support-2026-12-29.md"
   - "stripe-payments-orchestration-feature-support-2026-11-07.md"
   - "stripe-orchestration-feature-support-2026.md"
 tags: [stripe, orchestration, multi-processor, adyen, braintree, worldpay, feature-support, private-preview]
 ---
+
+## December 29, 2026 · Supported Orchestration features
+
+Stripe’s December 29, 2026 private-preview matrix lists live payment routing, percentage-based routing and network tokens for all five processors. Only Adyen supports dispute notifications, and Braintree alone lacks processor account overrides.
+
+- Unsupported features normally return HTTP 400 `orchestration_unsupported`, naming the first unsupported feature. A Stripe representative can enable error protection during onboarding so Stripe can route the payment to itself. This also applies to cross-processor retries unless failover began with Stripe, which avoids a duplicate Stripe attempt.
+- Manual capture excludes multicapture. `statement_descriptor_suffix_kanji` is unsupported and `statement_descriptor_suffix_kana` is limited to Adyen. Apple Pay and Google Pay DPANs exclude 3DS, and Adyen excludes Google Pay FPANs.
+- You can initiate a preemptive refund while a PaymentIntent is `processing`. Stripe submits the refund request to the corresponding processor after payment success and fails the request if the payment fails.
+
+November 7, 2026 listed Adyen, Braintree and Worldpay WPG, marked Worldpay WPG network tokens unsupported and had no separate routing or dispute notification rows (lines 35–47). December 29, 2026 adds dLocal and PXP, marks network tokens and both routing options supported across all five, and lists dispute notifications only for Adyen. Both added processors support account overrides, while Braintree remains excluded (lines 33–50). The private-preview scope and error protection rules are unchanged (both captures, lines 9–29).
+
+Evidence — [[raw/stripe-payments-orchestration-feature-support-2026-12-29|Supported Orchestration features, December 29]] · December 29, 2026, lines 9–25 for preview access and validation, Error protection line 29, Supported features lines 33–50 for the matrix and lines 52–58 for exceptions.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -58,6 +75,8 @@ The November rules guide lets a merchant select an already configured account of
 - [[stripe]] — company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-orchestration-feature-support-2026-12-29|December 29, 2026 · Supported Orchestration features]]
 
 - [[raw/stripe-payments-orchestration-feature-support-2026-11-07|November 7, 2026 feature support guide]] — full matrix and preview request
 - [[raw/stripe-orchestration-feature-support-2026|May 11, 2026 feature support guide]] — verbatim feature support guide (43 lines)

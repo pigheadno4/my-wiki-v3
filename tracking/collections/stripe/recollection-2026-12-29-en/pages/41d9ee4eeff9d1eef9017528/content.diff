@@ -1,0 +1,115 @@
+--- raw/stripe-treasury-connect-examples-multi-currency-financial-accounts-and-currency-conversion-2026-11-07.md
++++ raw/stripe-treasury-connect-examples-multi-currency-financial-accounts-and-currency-conversion-2026-12-29.md
+@@ -13,6 +13,7 @@
+ | Australia | AUD, EUR, GBP, USD |
+ | United Kingdom | EUR, GBP, USD |
+ | United States | EUR, GBP, USD |
++| Eurozone countries | EUR, GBP, USD |
+ 
+ The example integration requires the following steps:
+ 
+@@ -151,7 +152,7 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "type": "storage",
+     "storage": {
+@@ -205,9 +206,9 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "type": "gb_bank_account"
+   }'
+ ```
+@@ -221,7 +222,7 @@
+   "created": "2025-06-19T19:17:54.607Z",
+   "credentials": null,
+   "currency": "gbp",
+-  "financial_account": "fa_12345",
++  "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+   "settlement_currency": "gbp",
+   "status": "pending",
+   "livemode": false
+@@ -234,7 +235,7 @@
+ curl -X POST https://api.stripe.com/v2/test_helpers/financial_addresses/{{FINANCIAL_ADDRESS_ID}}/credit \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "amount": {
+         "value": 5000,
+@@ -246,17 +247,17 @@
+ 
+ The response indicates if the transfer of virtual funds was successful.
+ 
+-The platform listens for the `v2.money_management.received_credit.created` [webhook](https://docs.stripe.com/api/events/types.md?api-version=preview&rds=1#event_types-received_credit.created) to learn when the money movement has started.
++The platform listens for the `v2.money_management.received_credit.succeeded` [webhook](https://docs.stripe.com/api/v2/money-management/received-credits/event-types.md#v2_received_credits_event_types-v2.money_management.received_credit.succeeded) to learn when Stripe has received the funds, and for the `v2.money_management.received_credit.available` [webhook](https://docs.stripe.com/api/v2/money-management/received-credits/event-types.md#v2_received_credits_event_types-v2.money_management.received_credit.available) to learn when they’re available in the financial account.
+ 
+ ## Retrieve an exchange rate quote
+ 
+-The platform [obtains an FX quote](https://docs.stripe.com/api/fx_quotes.md?api-version=preview) to display an indicative rate to its wholesaler. This quote represents the current exchange rate, but isn’t lockable for currency conversion, which calculates its own rate at execution and might differ from the quote rate.
++The platform [obtains an FX quote](https://docs.stripe.com/api/fx_quotes.md?api-version=preview) to display an indicative rate to its wholesaler. This quote (`lock_duration: none`) represents the current exchange rate but doesn’t lock it. The currency conversion in the next step doesn’t reference the quote, so it calculates its own rate at execution, which might differ from the quote rate.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/fx_quotes \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d to_currency=eur \
+   -d "from_currencies[]=gbp" \
+   -d lock_duration=none
+@@ -264,7 +265,7 @@
+ 
+ ```json
+ {
+-  "id": "fxq_123",
++  "id": "{{FX_QUOTE_ID}}",
+   "object": "fx_quote",
+   "created": 1731498806.6424642,
+   "lock_duration": "none",
+@@ -296,9 +297,9 @@
+ curl -X POST https://api.stripe.com/v2/money_management/currency_conversions \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "from": {
+         "amount": {
+             "value": 2500,
+@@ -313,7 +314,7 @@
+ 
+ ```json
+ {
+-  "id": "cnvr_test_123",
++  "id": "{{CURRENCY_CONVERSION_ID}}",
+   "object": "v2.money_management.currency_conversion",
+   "created": "2025-11-17T14:28:48.000Z",
+   "exchange_rate": "1.1324",
+@@ -337,10 +338,10 @@
+ The platform verifies that the wholesaler’s financial account has enough EUR to pay their supplier.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIALACCOUNTID_ID}} \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-06-24.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ```json

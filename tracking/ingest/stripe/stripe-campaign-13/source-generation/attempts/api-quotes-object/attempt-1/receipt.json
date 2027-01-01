@@ -1,0 +1,72 @@
+{
+  "job_id": "api-quotes-object",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — The Billing Quote object\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/quotes/object\"\nraw_files:\n  - \"stripe-api-quotes-object-2026-11-07.md\"\ntags: [stripe, api-v1, billing, quotes]\n---\n\n## Overview\n\nThis [[stripe|Stripe]] reference was captured on 2026-11-07. The [[stripe-billing-quotes|Billing Quote]] object carries recipient fields, computed totals and line items, billing-object references, and lifecycle status. `amount_subtotal` precedes discounts and taxes, and `amount_total` follows them. `computed` is the definitive set of totals and line items used to render the Quote (lines 88–113).\n\n## Recipients and line items\n\nThe nullable `customer` field describes the recipient Customer and says a Customer is required to finalize. The separate nullable `customer_account` field describes the account representing the customer and says a Customer or account is required to finalize. Both say the supplied value cannot change once specified. The capture leaves Account-only finalization and precedence when both fields are provided unresolved (lines 121–125).\n\nThe object omits `line_items` by default. Request that field with `expand`. See the separate ordinary and computed upfront item routes below (lines 154–155).\n\n## Lifecycle and billing outcomes\n\n| Status | Meaning |\n| --- | --- |\n| `draft` | Editable and unsent. |\n| `open` | Finalized and awaiting customer action. |\n| `accepted` | Customer accepted, and an invoice, subscription, or subscription schedule has been created. |\n| `canceled` | Canceled and no longer valid. |\n\nA unique Quote number is assigned at finalization. A Quote is canceled at `expires_at` if still `open` or `draft`. `status_transitions` records status timestamps. The object reference requires at least one recurring-price line item to create a subscription or subscription schedule. Its acceptance state establishes billing-object creation. Collection is a separate outcome (lines 136–137, 163–194). The non-live example shows `draft` with null billing-object references (lines 46–76).\n\nFor Connect application fees, `application_fee_amount` applies only without recurring-price line items. `application_fee_percent` applies only with them and represents the percentage of the subscription invoice total transferred to the application owner’s Stripe account (lines 94–101).\n\n## Related Pages\n\n- [[source-stripe-api-quotes]] — API family and events.\n- [[source-stripe-api-quotes-finalize]] and [[source-stripe-api-quotes-accept]] — separate lifecycle operations.\n- [[source-stripe-api-quotes-line-items-list]] and [[source-stripe-api-quotes-line-items-upfront-list]] — ordinary and computed upfront collections.\n- [[source-stripe-products-prices]] — catalog context for Quotes.\n\n## Raw Sources\n\n- [[raw/stripe-api-quotes-object-2026-11-07|The Quote object, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "A customer is required to finalize the quote. Once specified, you can’t change it.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:122"
+    },
+    {
+      "text": "A customer or account is required to finalize the quote. Once specified, you can’t change it.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:125"
+    },
+    {
+      "text": "The customer has accepted the quote and invoice, subscription or subscription schedule has been created.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:173"
+    },
+    {
+      "text": "The quote has been finalized and is awaiting action from the customer.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:182"
+    },
+    {
+      "text": "There must be at least one line item with a recurring price for a subscription or subscription schedule to be created.",
+      "location": "raw/stripe-api-quotes-object-2026-11-07.md:191"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-quotes-object-recipient-wording",
+        "target_path": "wiki/concepts/stripe-billing-quotes.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Recipients and line items",
+        "proposed_markdown": "- The [[source-stripe-api-quotes-object#Recipients and line items|Quote object reference]] says `customer` is required to finalize in that field’s description, while `customer_account` says a Customer or account is required. Each supplied value cannot change once specified. The exact Account-only behavior and precedence remain unresolved.",
+        "quote_indexes": [
+          0,
+          1
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-quotes-object-states-results",
+        "target_path": "wiki/concepts/stripe-billing-quotes.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Quote lifecycle",
+        "proposed_markdown": "- The [[source-stripe-api-quotes-object#Lifecycle and billing outcomes|Quote object reference]] distinguishes `open`, finalized and awaiting customer action, from `accepted`, with an invoice, subscription, or subscription schedule created.",
+        "quote_indexes": [
+          2,
+          3
+        ],
+        "warnings": []
+      },
+      {
+        "update_id": "api-quotes-object-recurring-result",
+        "target_path": "wiki/concepts/stripe-billing-quotes.md",
+        "update_kind": "durable_fact",
+        "anchor": "## Resulting billing objects",
+        "proposed_markdown": "- The [[source-stripe-api-quotes-object|Quote object reference]] requires at least one recurring-price line item to create a subscription or subscription schedule.",
+        "quote_indexes": [
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-quotes-object-2026-11-07.md",
+  "raw_sha256": "5a961e6078f4ae21f17c1f77664bd1d3e6f1f0b3a34dff1f9be240873efdaf2a",
+  "status": "candidate_ready"
+}

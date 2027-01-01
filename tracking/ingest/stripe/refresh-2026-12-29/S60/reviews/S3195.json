@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3195",
+    "stage": "source",
+    "raw_sha256": "9c08d978245105a4f24e5c468848f935818f3c9cb0e3a7dddf448bb163519479",
+    "result_sha256": "6f030cf7d12ec8522e0794ebacfa7c8661069374dbc16119a2ed5c7b7f59a3ad",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3195",
+    "receipt": "09080fdd4ca2b08f8d40d5516c797ede8c9235c1f06f0101624e2cd1ffe5bfd6",
+    "cues": "e5e57f464965c18737e4753cbc1ccb47d6a1a47658375cbc622c953cff495fff",
+    "findings": [],
+    "seconds": 0.0020018331706523895
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "b73e42eb210a076b87aba3bc672cbc7ca18fad4d583813ec16f64be6dd1ce899",
+    "initial": {
+      "attempt": 1,
+      "job": "S3195",
+      "receipt": "09080fdd4ca2b08f8d40d5516c797ede8c9235c1f06f0101624e2cd1ffe5bfd6",
+      "cues": "e5e57f464965c18737e4753cbc1ccb47d6a1a47658375cbc622c953cff495fff",
+      "findings": [],
+      "seconds": 0.0008222078904509544
+    },
+    "clock": 1821158.605519208
+  },
+  "source/1/input.json": {
+    "job_id": "S3195",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-bridge-stablecoin-cards-hold-details.md",
+    "canonical_url": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/hold-details",
+    "raw_path": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29.md",
+    "raw_sha256": "9c08d978245105a4f24e5c468848f935818f3c9cb0e3a7dddf448bb163519479",
+    "concept": "stripe-issuing",
+    "source_baseline": "4c86f621d27f96c88ca15b947432b3c86dad40aff6c81d7b9f5995ee637afce1",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3195",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe stablecoin-backed Issuing authorization holds for reserves and fees\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/bridge-stablecoin-cards/hold-details\"\nraw_files:\n  - \"stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29.md\"\n  - \"stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07.md\"\ntags: [stripe, issuing, stablecoins, holds, fees]\n---\n\n## December 29, 2026 · Holds for reserves and fees\n\nStripe withdraws the network amount, any applicable reserve and estimated program fees from the stablecoin-backed cardholder’s wallet at authorization. At settlement, Stripe calculates fees from the captured amount and creates no `FeeEntry` for a fee that rounds down to 0.00 USD.\n\n- Use any preview API version to read `hold_amount` and `hold_amount_details` under `pending_request` in `issuing_authorization.request` or `request_history` on the Authorization and its created and updated events. The 20% restaurant and drinking-place reserve applies only to US cardholders. Taxis, limousines and car and truck rentals have separate 20% rows. Stripe may top up an automated fuel dispenser status check to the network-required amount.\n- Contact Stripe support to configure program fees. Partial reversals return the percentage on the reversed amount and retain the fixed fee. Full reversals refund both. Reconcile immutable settlement entries by filtering `incurred_by` with the Issuing Transaction ID and setting `Stripe-Context` to the account holding the cardholder.\n\n> [!warning] Contradiction\n> The restaurant webhook example shows a 2.90 USD fee and a 122.90 USD hold. Its stated 0.50 USD plus 2% rule on 100 USD yields 2.50 USD, as the separate fee example confirms. The guide does not explain the difference (lines 27–40 and 104–108).\n\nOn November 7, 2026, the guide described one `FeeEntry` per applied rule per settled transaction without addressing rounding (lines 115–122). On December 29, 2026, it explicitly excludes fees that round down to 0.00 USD while retaining the captured-amount basis (lines 115–124). The FeeEntry link now uses `preview` and the example replaces `ISSUING_TRANSACTION_IPI_ID` with `TRANSACTION_ID`. Both captures specify the Issuing Transaction ID, the cardholder’s account context and an example using `2026-08-26.preview` (November lines 115 and 124–132, December lines 115 and 126–134).\n\nEvidence — [[raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29|Holds for reserves and fees, December 29]] · Where to see hold details, lines 13–40. Reserves, lines 58–86. Cardholder fees, lines 90–111. Reconcile fees, lines 115–134.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] describes wallet withdrawals at authorization for stablecoin-backed cards, before final capture and settlement. The hold consists of the network amount, an applicable reserve, and estimated program-configured fees. Both `hold_amount` and `hold_amount_details` require a preview API version according to the guide, which links to `2026-08-26.preview`. Reserve, estimated fee and its per-fee breakdown are nullable when their corresponding amounts do not apply (raw lines 9–25).\n\n- Read `pending_request.hold_amount` and `pending_request.hold_amount_details` in `issuing_authorization.request`.\n- Read the corresponding `request_history` fields on the Authorization and in `issuing_authorization.created` and `issuing_authorization.updated`.\n\nSee [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization pending request and history]] and [[stripe-issuing#Authorizations and transactions|Issuing authorization and capture]] (raw lines 11–25).\n\n## Reserves and fee reversals\n\nThe guide lists 20% reserves for restaurants and drinking places for US cardholders only, and separate 20% rows for taxi/limousine and car/truck rental. The reserve scales with signed changes for increments and partial reversals in the worked example. Automated fuel dispensers use a network-required top-up on the status check when applicable. The completion example releases that reserve as the actual amount arrives (raw lines 56–86).\n\nDomestic and international transaction fees may be fixed or percentage-based. The FX fee is percentage-based. Qualifying transaction and FX fees can apply together when configured. Partial reversals return the percentage on the reversed amount and retain the fixed fee. Full reversals return the fixed fee too (raw lines 88–111).\n\nThe first restaurant fixture shows a USD 2.90 estimate and a USD 122.90 hold under stated fee terms of USD 0.50 plus 2% on a USD 100 authorization. Those terms compute to USD 2.50, as the separate fee fixture shows. The capture does not reconcile the figures (raw lines 27–49 and 104–111).\n\n## Settlement reconciliation\n\nAt settlement the final fee is based on the captured amount. Stripe records an immutable, append-only FeeEntry per applied fee rule for the settled transaction. Request-time estimates are per request and can be superseded by increments or reversals. The `2026-08-26.preview` FeeEntries list example filters `incurred_by` using the Issuing Transaction ID and sets `Stripe-Context` to the account that holds the cardholder (raw lines 113–132).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29|December 29, 2026 · Holds for reserves and fees]]\n\n- [[raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Stablecoin-backed card programs move funds out of the cardholder’s wallet upon authorization, before the transaction settles.",
+        "location": "L9"
+      },
+      {
+        "text": "Fee entries are immutable and append-only, so they’re what you reconcile your program’s fee revenue against.",
+        "location": "L115"
+      },
+      {
+        "text": "If the final fee rounds down to 0.00 USD, Stripe doesn’t create a `FeeEntry` for that fee.",
+        "location": "L117"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3195-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-bridge-stablecoin-cards-hold-details#December 29, 2026 · Holds for reserves and fees|Holds for reserves and fees]] — December 2026 Stripe stablecoin-backed card guide for reading authorization holds with a preview API and reconciling settlement fees, including the 0.00 USD rounding exception.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29.md",
+    "raw_sha256": "9c08d978245105a4f24e5c468848f935818f3c9cb0e3a7dddf448bb163519479",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3195",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November route at line 167 remains accurate. Both captures support the source and standalone answers on authorization holds, preview access, reserve conditions, fee reversals and settlement reconciliation. December line 117 explicitly documents the 0.00 USD rounding exception absent from November lines 115–122. The comparison correctly distinguishes the link and example edits from unchanged retrieval instructions. The source preserves the unexplained restaurant fee discrepancy. All three quotes match current lines 9, 115 and 117. The reciprocal caption and destination are accurate. No material issues emerged from the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3195-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:20:17+00:00",
+    "job": "S3195",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a50026584de02c312dbee638cb0d2bb4ebbcc94edd6aa45b8ed7903452c24e5c",
+    "deadline": 165,
+    "bytes": 60599,
+    "thread_sha256": "cc3e1e28a64e5fa95a2019aa9b344e2737b0998f3db2bbb1c7a635f8a0b055f9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22709,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 204,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T11:20:29+00:00",
+    "elapsed": 11.11909024999477,
+    "answer": "3a6269b8b9ad456c910b7f5f76f7c4fb43bff4ea0d295e29d788789722b93c74"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:20:17+00:00",
+    "job": "S3195",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a50026584de02c312dbee638cb0d2bb4ebbcc94edd6aa45b8ed7903452c24e5c",
+    "deadline": 165,
+    "bytes": 60599,
+    "thread_sha256": "cc3e1e28a64e5fa95a2019aa9b344e2737b0998f3db2bbb1c7a635f8a0b055f9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22709,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 204,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-30T11:20:29+00:00",
+    "elapsed": 11.11909024999477,
+    "answer": "3a6269b8b9ad456c910b7f5f76f7c4fb43bff4ea0d295e29d788789722b93c74"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3195",
+    "attempt": 1,
+    "at": "2026-12-30T11:20:29+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "7d344b2f470740754a97a875621f0feea1afa287fd9be17a4da11702a690c0e0",
+    "review": "3a6269b8b9ad456c910b7f5f76f7c4fb43bff4ea0d295e29d788789722b93c74",
+    "reason": "Topic clear. The existing November route at line 167 remains accurate. Both captures support the source and standalone answers on authorization holds, preview access, reserve conditions, fee reversals and settlement reconciliation. December line 117 explicitly documents the 0.00 USD rounding exception absent from November lines 115–122. The comparison correctly distinguishes the link and example edits from unchanged retrieval instructions. The source preserves the unexplained restaurant fee discrepancy. All three quotes match current lines 9, 115 and 117. The reciprocal caption and destination are accurate. No material issues emerged from the independent review or local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Stablecoin-backed card programs move funds out of the cardholder’s wallet upon authorization, before the transaction settles."
+      },
+      {
+        "line": 115,
+        "text": "Fee entries are immutable and append-only, so they’re what you reconcile your program’s fee revenue against."
+      },
+      {
+        "line": 117,
+        "text": "If the final fee rounds down to 0.00 USD, Stripe doesn’t create a `FeeEntry` for that fee."
+      }
+    ],
+    "summary": "Stripe withdraws the network amount, any applicable reserve and estimated program fees from the stablecoin-backed cardholder’s wallet at authorization. At settlement, Stripe calculates fees from the captured amount and creates no `FeeEntry` for a fee that rounds down to 0.00 USD.",
+    "details": "- Use any preview API version to read `hold_amount` and `hold_amount_details` under `pending_request` in `issuing_authorization.request` or `request_history` on the Authorization and its created and updated events. The 20% restaurant and drinking-place reserve applies only to US cardholders. Taxis, limousines and car and truck rentals have separate 20% rows. Stripe may top up an automated fuel dispenser status check to the network-required amount.\n- Contact Stripe support to configure program fees. Partial reversals return the percentage on the reversed amount and retain the fixed fee. Full reversals refund both. Reconcile immutable settlement entries by filtering `incurred_by` with the Issuing Transaction ID and setting `Stripe-Context` to the account holding the cardholder.\n\n> [!warning] Contradiction\n> The restaurant webhook example shows a 2.90 USD fee and a 122.90 USD hold. Its stated 0.50 USD plus 2% rule on 100 USD yields 2.50 USD, as the separate fee example confirms. The guide does not explain the difference (lines 27–40 and 104–108).",
+    "change": "On November 7, 2026, the guide described one `FeeEntry` per applied rule per settled transaction without addressing rounding (lines 115–122). On December 29, 2026, it explicitly excludes fees that round down to 0.00 USD while retaining the captured-amount basis (lines 115–124). The FeeEntry link now uses `preview` and the example replaces `ISSUING_TRANSACTION_IPI_ID` with `TRANSACTION_ID`. Both captures specify the Issuing Transaction ID, the cardholder’s account context and an example using `2026-08-26.preview` (November lines 115 and 124–132, December lines 115 and 126–134).",
+    "locator": "Where to see hold details, lines 13–40. Reserves, lines 58–86. Cardholder fees, lines 90–111. Reconcile fees, lines 115–134.",
+    "caption": "December 2026 Stripe stablecoin-backed card guide for reading authorization holds with a preview API and reconciling settlement fees, including the 0.00 USD rounding exception.",
+    "definition": "",
+    "answers": [
+      "Stripe withdraws the network amount, applicable reserves and estimated program fees from the stablecoin-backed cardholder’s wallet at authorization. Issuing merchants can contact Stripe support to configure fees. Use any preview API version to inspect `hold_amount` and `hold_amount_details` in `pending_request` on `issuing_authorization.request` or in `request_history` on the Authorization and its created and updated events (December 29, 2026, lines 9–25 and 90–100). The 20% eating-place, restaurant and drinking-place reserve is US-cardholder-only. Taxis, limousines and car and truck rentals have separate 20% reserves. For MCC 5542, Stripe may top up the fuel status check to the network-required amount. The 100 USD fuel hold is an example (lines 58–86). Partial reversals return the percentage on the reversed amount, while full reversals also refund the fixed fee. At settlement, reconcile immutable `FeeEntry` records based on the captured amount, one per applied rule unless that fee rounds down to 0.00 USD. Filter `incurred_by` by Issuing Transaction ID and set `Stripe-Context` to the account holding the cardholder (lines 102 and 115–134).",
+      "On November 7, 2026, Stripe described one immutable `FeeEntry` per applied fee rule per settled stablecoin-backed card transaction, calculated from the captured amount, without specifying what happens when a fee rounds to zero (lines 115–122). On December 29, 2026, Stripe retained that basis and explicitly said it creates no entry for a fee that rounds down to 0.00 USD (lines 115–124). Both dates require a preview API version for hold details and retain the US-cardholder restriction on the 20% restaurant reserve and the conditional fuel status-check top-up (both captures, lines 18 and 58–86). The FeeEntry link changed from `2026-08-26.preview` to `preview`, and the example changed `ISSUING_TRANSACTION_IPI_ID` to `TRANSACTION_ID`. Both still use the Issuing Transaction ID for `incurred_by`, the account holding the cardholder for `Stripe-Context` and `2026-08-26.preview` in the sample request (November lines 115 and 124–132, December lines 115 and 126–134). These edits establish no migration requirement or rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:19:45+00:00",
+    "job": "S3195",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7b465da17ce3cea956ff271907ee183691abe9d4bced2a74ac511363e742bdf4",
+    "deadline": 165,
+    "bytes": 52113,
+    "thread_sha256": "c3392a94469d451f3bda0ba2f5cdb0146eaa6ba4f0c71703ae407d7f24af4f4a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20580,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1145,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:20:17+00:00",
+    "elapsed": 32.51709520816803,
+    "answer": "b73e42eb210a076b87aba3bc672cbc7ca18fad4d583813ec16f64be6dd1ce899"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:19:45+00:00",
+    "job": "S3195",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7b465da17ce3cea956ff271907ee183691abe9d4bced2a74ac511363e742bdf4",
+    "deadline": 165,
+    "bytes": 52113,
+    "thread_sha256": "c3392a94469d451f3bda0ba2f5cdb0146eaa6ba4f0c71703ae407d7f24af4f4a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20580,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1145,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:20:17+00:00",
+    "elapsed": 32.51709520816803,
+    "answer": "b73e42eb210a076b87aba3bc672cbc7ca18fad4d583813ec16f64be6dd1ce899"
+  },
+  "source/approved.json": {
+    "job": "S3195",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3195",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe stablecoin-backed Issuing authorization holds for reserves and fees\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/bridge-stablecoin-cards/hold-details\"\nraw_files:\n  - \"stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29.md\"\n  - \"stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07.md\"\ntags: [stripe, issuing, stablecoins, holds, fees]\n---\n\n## December 29, 2026 · Holds for reserves and fees\n\nStripe withdraws the network amount, any applicable reserve and estimated program fees from the stablecoin-backed cardholder’s wallet at authorization. At settlement, Stripe calculates fees from the captured amount and creates no `FeeEntry` for a fee that rounds down to 0.00 USD.\n\n- Use any preview API version to read `hold_amount` and `hold_amount_details` under `pending_request` in `issuing_authorization.request` or `request_history` on the Authorization and its created and updated events. The 20% restaurant and drinking-place reserve applies only to US cardholders. Taxis, limousines and car and truck rentals have separate 20% rows. Stripe may top up an automated fuel dispenser status check to the network-required amount.\n- Contact Stripe support to configure program fees. Partial reversals return the percentage on the reversed amount and retain the fixed fee. Full reversals refund both. Reconcile immutable settlement entries by filtering `incurred_by` with the Issuing Transaction ID and setting `Stripe-Context` to the account holding the cardholder.\n\n> [!warning] Contradiction\n> The restaurant webhook example shows a 2.90 USD fee and a 122.90 USD hold. Its stated 0.50 USD plus 2% rule on 100 USD yields 2.50 USD, as the separate fee example confirms. The guide does not explain the difference (lines 27–40 and 104–108).\n\nOn November 7, 2026, the guide described one `FeeEntry` per applied rule per settled transaction without addressing rounding (lines 115–122). On December 29, 2026, it explicitly excludes fees that round down to 0.00 USD while retaining the captured-amount basis (lines 115–124). The FeeEntry link now uses `preview` and the example replaces `ISSUING_TRANSACTION_IPI_ID` with `TRANSACTION_ID`. Both captures specify the Issuing Transaction ID, the cardholder’s account context and an example using `2026-08-26.preview` (November lines 115 and 124–132, December lines 115 and 126–134).\n\nEvidence — [[raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29|Holds for reserves and fees, December 29]] · Where to see hold details, lines 13–40. Reserves, lines 58–86. Cardholder fees, lines 90–111. Reconcile fees, lines 115–134.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] describes wallet withdrawals at authorization for stablecoin-backed cards, before final capture and settlement. The hold consists of the network amount, an applicable reserve, and estimated program-configured fees. Both `hold_amount` and `hold_amount_details` require a preview API version according to the guide, which links to `2026-08-26.preview`. Reserve, estimated fee and its per-fee breakdown are nullable when their corresponding amounts do not apply (raw lines 9–25).\n\n- Read `pending_request.hold_amount` and `pending_request.hold_amount_details` in `issuing_authorization.request`.\n- Read the corresponding `request_history` fields on the Authorization and in `issuing_authorization.created` and `issuing_authorization.updated`.\n\nSee [[source-stripe-api-issuing-authorizations-object#Pending request and verification history|Authorization pending request and history]] and [[stripe-issuing#Authorizations and transactions|Issuing authorization and capture]] (raw lines 11–25).\n\n## Reserves and fee reversals\n\nThe guide lists 20% reserves for restaurants and drinking places for US cardholders only, and separate 20% rows for taxi/limousine and car/truck rental. The reserve scales with signed changes for increments and partial reversals in the worked example. Automated fuel dispensers use a network-required top-up on the status check when applicable. The completion example releases that reserve as the actual amount arrives (raw lines 56–86).\n\nDomestic and international transaction fees may be fixed or percentage-based. The FX fee is percentage-based. Qualifying transaction and FX fees can apply together when configured. Partial reversals return the percentage on the reversed amount and retain the fixed fee. Full reversals return the fixed fee too (raw lines 88–111).\n\nThe first restaurant fixture shows a USD 2.90 estimate and a USD 122.90 hold under stated fee terms of USD 0.50 plus 2% on a USD 100 authorization. Those terms compute to USD 2.50, as the separate fee fixture shows. The capture does not reconcile the figures (raw lines 27–49 and 104–111).\n\n## Settlement reconciliation\n\nAt settlement the final fee is based on the captured amount. Stripe records an immutable, append-only FeeEntry per applied fee rule for the settled transaction. Request-time estimates are per request and can be superseded by increments or reversals. The `2026-08-26.preview` FeeEntries list example filters `incurred_by` using the Issuing Transaction ID and sets `Stripe-Context` to the account that holds the cardholder (raw lines 113–132).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29|December 29, 2026 · Holds for reserves and fees]]\n\n- [[raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Stablecoin-backed card programs move funds out of the cardholder’s wallet upon authorization, before the transaction settles.",
+          "location": "L9"
+        },
+        {
+          "text": "Fee entries are immutable and append-only, so they’re what you reconcile your program’s fee revenue against.",
+          "location": "L115"
+        },
+        {
+          "text": "If the final fee rounds down to 0.00 USD, Stripe doesn’t create a `FeeEntry` for that fee.",
+          "location": "L117"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3195-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-bridge-stablecoin-cards-hold-details#December 29, 2026 · Holds for reserves and fees|Holds for reserves and fees]] — December 2026 Stripe stablecoin-backed card guide for reading authorization holds with a preview API and reconciling settlement fees, including the 0.00 USD rounding exception.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-12-29.md",
+      "raw_sha256": "9c08d978245105a4f24e5c468848f935818f3c9cb0e3a7dddf448bb163519479",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Stablecoin-backed card programs move funds out of the cardholder’s wallet upon authorization, before the transaction settles."
+        },
+        {
+          "line": 115,
+          "text": "Fee entries are immutable and append-only, so they’re what you reconcile your program’s fee revenue against."
+        },
+        {
+          "line": 117,
+          "text": "If the final fee rounds down to 0.00 USD, Stripe doesn’t create a `FeeEntry` for that fee."
+        }
+      ],
+      "summary": "Stripe withdraws the network amount, any applicable reserve and estimated program fees from the stablecoin-backed cardholder’s wallet at authorization. At settlement, Stripe calculates fees from the captured amount and creates no `FeeEntry` for a fee that rounds down to 0.00 USD.",
+      "details": "- Use any preview API version to read `hold_amount` and `hold_amount_details` under `pending_request` in `issuing_authorization.request` or `request_history` on the Authorization and its created and updated events. The 20% restaurant and drinking-place reserve applies only to US cardholders. Taxis, limousines and car and truck rentals have separate 20% rows. Stripe may top up an automated fuel dispenser status check to the network-required amount.\n- Contact Stripe support to configure program fees. Partial reversals return the percentage on the reversed amount and retain the fixed fee. Full reversals refund both. Reconcile immutable settlement entries by filtering `incurred_by` with the Issuing Transaction ID and setting `Stripe-Context` to the account holding the cardholder.\n\n> [!warning] Contradiction\n> The restaurant webhook example shows a 2.90 USD fee and a 122.90 USD hold. Its stated 0.50 USD plus 2% rule on 100 USD yields 2.50 USD, as the separate fee example confirms. The guide does not explain the difference (lines 27–40 and 104–108).",
+      "change": "On November 7, 2026, the guide described one `FeeEntry` per applied rule per settled transaction without addressing rounding (lines 115–122). On December 29, 2026, it explicitly excludes fees that round down to 0.00 USD while retaining the captured-amount basis (lines 115–124). The FeeEntry link now uses `preview` and the example replaces `ISSUING_TRANSACTION_IPI_ID` with `TRANSACTION_ID`. Both captures specify the Issuing Transaction ID, the cardholder’s account context and an example using `2026-08-26.preview` (November lines 115 and 124–132, December lines 115 and 126–134).",
+      "locator": "Where to see hold details, lines 13–40. Reserves, lines 58–86. Cardholder fees, lines 90–111. Reconcile fees, lines 115–134.",
+      "caption": "December 2026 Stripe stablecoin-backed card guide for reading authorization holds with a preview API and reconciling settlement fees, including the 0.00 USD rounding exception.",
+      "definition": "",
+      "answers": [
+        "Stripe withdraws the network amount, applicable reserves and estimated program fees from the stablecoin-backed cardholder’s wallet at authorization. Issuing merchants can contact Stripe support to configure fees. Use any preview API version to inspect `hold_amount` and `hold_amount_details` in `pending_request` on `issuing_authorization.request` or in `request_history` on the Authorization and its created and updated events (December 29, 2026, lines 9–25 and 90–100). The 20% eating-place, restaurant and drinking-place reserve is US-cardholder-only. Taxis, limousines and car and truck rentals have separate 20% reserves. For MCC 5542, Stripe may top up the fuel status check to the network-required amount. The 100 USD fuel hold is an example (lines 58–86). Partial reversals return the percentage on the reversed amount, while full reversals also refund the fixed fee. At settlement, reconcile immutable `FeeEntry` records based on the captured amount, one per applied rule unless that fee rounds down to 0.00 USD. Filter `incurred_by` by Issuing Transaction ID and set `Stripe-Context` to the account holding the cardholder (lines 102 and 115–134).",
+        "On November 7, 2026, Stripe described one immutable `FeeEntry` per applied fee rule per settled stablecoin-backed card transaction, calculated from the captured amount, without specifying what happens when a fee rounds to zero (lines 115–122). On December 29, 2026, Stripe retained that basis and explicitly said it creates no entry for a fee that rounds down to 0.00 USD (lines 115–124). Both dates require a preview API version for hold details and retain the US-cardholder restriction on the 20% restaurant reserve and the conditional fuel status-check top-up (both captures, lines 18 and 58–86). The FeeEntry link changed from `2026-08-26.preview` to `preview`, and the example changed `ISSUING_TRANSACTION_IPI_ID` to `TRANSACTION_ID`. Both still use the Issuing Transaction ID for `incurred_by`, the account holding the cardholder for `Stripe-Context` and `2026-08-26.preview` in the sample request (November lines 115 and 124–132, December lines 115 and 126–134). These edits establish no migration requirement or rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S3195",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November route at line 167 remains accurate. Both captures support the source and standalone answers on authorization holds, preview access, reserve conditions, fee reversals and settlement reconciliation. December line 117 explicitly documents the 0.00 USD rounding exception absent from November lines 115–122. The comparison correctly distinguishes the link and example edits from unchanged retrieval instructions. The source preserves the unexplained restaurant fee discrepancy. All three quotes match current lines 9, 115 and 117. The reciprocal caption and destination are accurate. No material issues emerged from the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3195-route"
+      ]
+    },
+    "review_sha256": "3a6269b8b9ad456c910b7f5f76f7c4fb43bff4ea0d295e29d788789722b93c74",
+    "worker_sha256": "b73e42eb210a076b87aba3bc672cbc7ca18fad4d583813ec16f64be6dd1ce899",
+    "baseline": "4c86f621d27f96c88ca15b947432b3c86dad40aff6c81d7b9f5995ee637afce1"
+  }
+}

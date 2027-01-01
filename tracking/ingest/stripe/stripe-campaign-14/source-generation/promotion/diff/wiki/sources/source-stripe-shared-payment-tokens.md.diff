@@ -1,0 +1,59 @@
+--- wiki/sources/source-stripe-shared-payment-tokens.md
++++ wiki/sources/source-stripe-shared-payment-tokens.md
+@@ -2,9 +2,11 @@
+ title: "Stripe — Shared Payment Tokens"
+ type: source
+ date_ingested: 2026-11-09
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens"
+ raw_files:
++  - "stripe-api-shared-payment-issued-token-create-2026-11-07.md"
+   - "stripe-shared-payment-tokens-2026.md"
+ tags: [stripe, spt, shared-payment-token, agentic-commerce, payment-method, agent, seller, machine-payments]
+ ---
+@@ -22,12 +24,34 @@
+ - **Separate live-mode test:** The guide labels a Link CLI flow as testing a live-mode integration. It requires logging in to a personal Link account, selecting or adding a payment method, and creating a one-time spend request with `--credential-type shared_payment_token`, a business-profile `--network-id`, and `--request-approval`. This is not interchangeable with the test-helper simulation.
+ - **Webhook:** `shared_payment.granted_token.deactivated` means the granted token was revoked or expired and can no longer be used to create a payment.
+ 
++- [[raw/stripe-api-shared-payment-granted-token-create-2026-11-07]] — Separate November test-mode Create Grant API fixture for seller-flow simulation.
++
++- [[raw/stripe-api-shared-payment-granted-token-retrieve-2026-11-07]] — Retrieve a Granted Token by token ID. Issuing and test helpers use separate routes.
++
++- [[raw/stripe-api-shared-payment-granted-token-revoke-2026-11-07]] — Separate seller-side test revoke helper. See Agent perspective for the issued-token revocation flow.
++
++- [[source-stripe-api-shared-payment-granted-token-object]] — November Granted Token object and its deactivation-reason values. The May webhook guidance has its own scope.
++
+ ## Agent perspective — May 2026 guide
+ 
+ - **Collect and issue:** Collect the seller's Stripe profile during onboarding. The Payment Element example uses `paymentMethodCreation: 'manual'` and `sellerDetails.networkBusinessProfile` to present buyer methods compatible with that seller, then `stripe.preparePaymentMethod({ elements })` and the server-side public-preview `stripe.sharedPayment.issuedTokens.create(...)` example. The issued token carries the seller profile and limits for currency, maximum amount, and expiration; the agent shares its ID with the seller for a transaction. The guide requires HTTPS before accepting live payments.
+ - **Methods in the May capture:** Its table lists cards, Link, Apple Pay, Google Pay, Klarna, and limited Affirm. The card-network footnote says Stripe might use Mastercard Agent Pay or Visa Intelligent Commerce network tokens on the agent's behalf. For Affirm, the buyer must navigate and confirm the loan-application UI; the agent might not interact with it programmatically or render it on a device browser outside its navigation control. Affirm marketing by an agent carries separate compliance guidance. The November index does not update this support list.
+ - **Next actions and revocation:** A seller payment can put the issued token into `requires_action` for 3DS or another customer redirect. The agent retrieves the token and presents the action; the guide's client example calls `stripe.handleNextAction(...)`. The `active` event follows completed customer action unless the token was deactivated, meaning the SPT can continue through the payment flow. The agent can revoke it, preventing seller use.
+ - **Agent events:** `shared_payment.issued_token.requires_action`, `.active`, `.used`, and `.deactivated` distinguish customer action, renewed token usability, seller use, and revocation/expiry. The May table defines `.used` as seller use of the SPT; it does not establish that a PaymentIntent succeeded or settled. Check payment outcome separately.
++
++- [[raw/stripe-api-shared-payment-issued-token-2026-11-07]] — November Issued Token family and issuing operations. Seller integration uses the separate Granted Token routes.
++
++- [[raw/stripe-api-shared-payment-issued-token-retrieve-2026-11-07]] — Retrieve an Issued Token by ID. See the Granted Token route for seller retrieval.
++
++- [[raw/stripe-api-shared-payment-issued-token-revoke-2026-11-07]] — Revoke an Issued Token through the issuer-side API. Test grant revocation uses a separate endpoint.
++
++- [[source-stripe-api-shared-payment-issued-token-object]] — November Issued Token status, next-action and lifecycle fields alongside the separately dated agent workflow.
++
++### November 2026 Shared Payment Issued Token Create API
++
++The [November 7 Create reference](https://docs.stripe.com/api/shared-payment/issued-token/create) documents `POST /v1/shared_payment/issued_tokens`. Supply `payment_method`, `seller_details` and `usage_limits`. The response returns the new Issued Token. Optional `setup_future_usage=on_session` signals intended later reuse while the customer is present. Optional `shared_metadata` is visible by default to the party receiving the token (raw lines 16–27 and 61–83).
++
++The `seller_details` prose names `network_id` and `external_id`. The `2026-10-28.endive` secret-key fixture sends `seller_details[network_business_profile]` and shows an `external_id` of null. This leaves the exact relationship between these names and nested requiredness unresolved in the Create capture. The fixture supplies `usage_limits[currency]`, `usage_limits[expires_at]` and `usage_limits[max_amount]`. For nested fields, see the linked [seller details](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=seller_details) and [usage limits](https://docs.stripe.com/api/shared-payment/issued-token/create.md?query=usage_limits) schema views (raw lines 23–26 and 66–70). The fixture's setup step shows a US bank PaymentMethod and its non-live response shows an active Issued Token with zero captured. It does not establish live method eligibility or a payment outcome (raw lines 9–27, 29–59 and 63–70). See the [[source-stripe-api-shared-payment-granted-token-object|seller-side Granted Token object]] for the recipient's separate view.
+ 
+ ## Detail locators
+ 
+@@ -46,6 +70,9 @@
+ - [Agents](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=agent)
+ - [Connect platforms](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=connect)
+ 
++- [[raw/stripe-api-shared-payment-granted-token-2026-11-07]] — November Granted Token API operation map. The dated seller guide supplies the workflow details.
++
+ ## Raw Sources
+ 
++- [[raw/stripe-api-shared-payment-issued-token-create-2026-11-07|Create SharedPaymentIssuedToken API, captured 2026-11-07]]
+ - [[raw/stripe-shared-payment-tokens-2026|May 12, 2026 full seller and agent guide]]

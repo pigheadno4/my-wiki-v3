@@ -1,0 +1,165 @@
+--- raw/stripe-issuing-integration-guides-fleet-2026-11-07.md
++++ raw/stripe-issuing-integration-guides-fleet-2026-12-29.md
+@@ -27,6 +27,10 @@
+ The Stripe platform provides data access to identify insights in spend patterns, mileage, maintenance, and transaction details, allowing businesses to customize their fleet program. This approach provides greater operational efficiency with realized cost savings, as well as an oversight of card-based expenditure across fuel, repairs, food, accommodation, and more.
+ 
+ ## Create connected accounts
++
++> #### Accounts v2 API compatibility
++> 
++> The Accounts v2 API doesn’t support Issuing and Treasury workflows. If you have accounts created with Accounts v2, you can use Accounts v1 to manage the `treasury` and `card_issuing` capabilities. For details, see [Use Accounts as customers](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md).
+ 
+ ### Create a connected account 
+ 
+@@ -80,7 +84,7 @@
+ If a connected account already exists, you can add the requisite capabilities by specifying the connected account `id` in the request:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "controller[stripe_dashboard][type]=none" \
+   -d "controller[fees][payer]=application" \
+@@ -109,7 +113,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_links \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d account={{CONNECTED_ACCOUNT_ID}} \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   --data-urlencode "refresh_url=https://example.com/reauth" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d type=account_onboarding
+@@ -198,7 +202,7 @@
+ 
+ The [Cardholder](https://docs.stripe.com/api/issuing/cardholders/object.md) is the individual driver (that is, employee or contractor) that’s authorized by your business customer to use card funding by the associated balance. The `Cardholder` object includes relevant details, such as a [name](https://docs.stripe.com/api/issuing/cardholders/object.md#issuing_cardholder_object-name) to display on cards and a [billing](https://docs.stripe.com/api/issuing/cardholders/object.md#issuing_cardholder_object-billing) address, which is usually the business address of the connected account or your platform.
+ 
+-Use the embedded [Issuing cards list component](https://docs.stripe.com/connect/supported-embedded-components/issuing-cards-list.md) to enable your connected accounts to create a [Card](https://docs.stripe.com/api/issuing/cards/object.md) for a Cardholder and associate it with the Financial Account.
++Use the embedded [Issuing cards list component](https://docs.stripe.com/connect/supported-embedded-components/issuing-cards-list.md) to enable your connected accounts to create a [Card](https://docs.stripe.com/api/issuing/cards/object.md) for a Cardholder.
+ 
+ Note: The following is a preview/demo component that behaves differently than live mode usage with real connected accounts. The actual component has more functionality than what might appear in this demo component. For example, for connected accounts without Stripe dashboard access (custom accounts), no user authentication is required in production.
+ 
+@@ -207,7 +211,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[issuing_cards_list][enabled]=true" \
+   -d "components[issuing_cards_list][features][card_management]=true" \
+   -d "components[issuing_cards_list][features][cardholder_management]=true" \
+@@ -228,7 +232,7 @@
+ 
+ From here, users can click **Create card** to begin creating a new Cardholder and Card. The user can also activate the card during creation, or do so afterwards.
+ 
+-At this point, there’s an active card attached to a cardholder and financial account. See the [Issuing page](https://dashboard.stripe.com/issuing/overview) for the connected account to view the card and cardholder information.
++At this point, there’s an active card attached to a cardholder. See the [Issuing page](https://dashboard.stripe.com/issuing/overview) for the connected account to view the card and cardholder information.
+ 
+ To learn more, see:
+ 
+@@ -248,7 +252,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cardholders \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "name=Jenny Rosen" \
+   --data-urlencode "email=jenny.rosen@example.com" \
+   --data-urlencode "phone_number=+18008675309" \
+@@ -277,16 +281,17 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards \
+   -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d currency=usd \
+   -d type=virtual \
+-  -d "cardholder={{ISSUINGCARDHOLDER_ID}}"
++  -d "cardholder={{CARDHOLDER_ID}}"
+ ```
+ 
+ Stripe returns a `Card` object on creation, and sends the `issuing_card.created` webhook event:
+ 
+ ```json
+ {
+-  "id": "ic_1NvPjF2SSJdH5vn2OVbE7r0b",
++  "id": "{{CARD_ID}}",
+   "object": "issuing.card",
+   "brand": "Visa",
+   ...
+@@ -298,8 +303,9 @@
+ You need to activate the card before a user can use it. While you can activate virtual cards in the same API call you used to create it, you must activate physical cards separately. When ready, activate the card by marking the `status` as `active`:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/cards/{{ISSUINGCARD_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
++curl https://api.stripe.com/v1/issuing/cards/{{CARD_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d status=active
+ ```
+ 
+@@ -307,7 +313,7 @@
+ 
+ ```json
+ {
+-  "id": "ic_1NvPjF2SSJdH5vn2OVbE7r0b",
++  "id": "{{CARD_ID}}",
+   "object": "issuing.card",
+   "brand": "Visa",
+   ...
+@@ -353,7 +359,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/test_helpers/issuing/authorizations \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "card={{ISSUINGCARD_ID}}" \
++  -d "card={{CARD_ID}}" \
+   -d amount=100 \
+   -d authorization_method=chip \
+   -d "fleet[cardholder_prompt_data][odometer]=42424" \
+@@ -371,7 +377,7 @@
+ 
+ ```json
+ {
+-  "id": "iauth_1NvPyY2SSJdH5vn2xZQE8C7k",
++  "id": "{{AUTHORIZATION_ID}}",
+   "object": "issuing.authorization",
+   "amount": 10000,
+   ...
+@@ -392,7 +398,7 @@
+ In [sandboxes](https://docs.stripe.com/sandboxes.md), you can simulate the completion of fuel being dispensed using the following code:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{ISSUINGAUTHORIZATION_ID}}/finalize_amount \
++curl https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{AUTHORIZATION_ID}}/finalize_amount \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d final_amount=1000 \
+   -d "fleet[cardholder_prompt_data][odometer]=42424" \
+@@ -412,7 +418,7 @@
+ 
+ ```json
+ {
+-  "id": "iauth_1NvPyY2SSJdH5vn2xZQE8C7k",
++  "id": "{{AUTHORIZATION_ID}}",
+   "object": "issuing.authorization",
+   "amount": 1000,
+   ...
+@@ -452,7 +458,7 @@
+ In sandboxes, you can capture the funds using the following code:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{ISSUINGAUTHORIZATION_ID}}/capture \
++curl https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{AUTHORIZATION_ID}}/capture \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "purchase_details[fleet][cardholder_prompt_data][odometer]=42424" \
+   -d "purchase_details[fleet][purchase_type]=fuel_purchase" \
+@@ -473,9 +479,9 @@
+ 
+ ```json
+ {
+-  "id": "ipi_1MykXhFtDWhhyHE1UjsZZ3xQ",
++  "id": "{{TRANSACTION_ID}}",
+   "object": "issuing.transaction",
+-  "amount": 1000,
++  "amount": -1000,
+   ...
+   "purchase_details": {
+     "fleet": {

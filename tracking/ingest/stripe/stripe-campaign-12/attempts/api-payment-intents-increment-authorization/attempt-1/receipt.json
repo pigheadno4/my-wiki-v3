@@ -1,0 +1,81 @@
+{
+  "job_id": "api-payment-intents-increment-authorization",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/increment_authorization",
+  "raw_path": "raw/stripe-api-payment-intents-increment-authorization-2026-11-07.md",
+  "raw_sha256": "55bc35d8bf935a0281a3b821797344912cbe32d22281c9a00bfaf73a3f5343fc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 125
+    }
+  ],
+  "quotes": [
+    {
+      "text": "must be `requires_capture`",
+      "location": "raw/stripe-api-payment-intents-increment-authorization-2026-11-07.md:7"
+    },
+    {
+      "text": "The PaymentIntent object remains capturable for the previously authorized amount.",
+      "location": "raw/stripe-api-payment-intents-increment-authorization-2026-11-07.md:11"
+    },
+    {
+      "text": "Each PaymentIntent can have a maximum of 10 incremental authorization attempts, including declines.",
+      "location": "raw/stripe-api-payment-intents-increment-authorization-2026-11-07.md:13"
+    },
+    {
+      "text": "This amount must be greater than the currently authorized amount.",
+      "location": "raw/stripe-api-payment-intents-increment-authorization-2026-11-07.md:92"
+    },
+    {
+      "text": "Returns an error if the incremental authorization failed or the PaymentIntent isn’t eligible for incremental authorizations.",
+      "location": "raw/stripe-api-payment-intents-increment-authorization-2026-11-07.md:125"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 178, 578, 718 and 1126",
+      "finding": "Indexes the online and Terminal source and concept routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-incremental-authorization.md",
+      "scope": "lines 39-52",
+      "finding": "The existing online route documents latest Charge eligibility, endpoint, higher total, ten attempts, successful return and decline rollback."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-incremental-authorizations.md",
+      "scope": "lines 18-37",
+      "finding": "The Terminal route documents the card_present support flag, ten attempts, higher total and decline semantics."
+    },
+    {
+      "path": "wiki/concepts/stripe-incremental-authorization.md",
+      "scope": "lines 36-44",
+      "finding": "Surfaces endpoint, limit and decline behavior from the earlier guide."
+    }
+  ],
+  "findings": [
+    "The endpoint requires an eligible PaymentIntent in requires_capture; the eligibility link specifically targets the Charge card-present support flag.",
+    "Amount is the new higher authorized total. The endpoint allows up to ten attempts per PaymentIntent including declines and stops being usable after capture.",
+    "Success returns the updated amount. A card decline leaves the previous amount capturable and does not update other PaymentIntent or Charge fields."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The indexed online and Terminal summaries already cover the operational decision and field scope. This is direct endpoint corroboration and provides lookup for its exact versioned request and optional API fields.",
+  "proposed_routing": "Retain as a dated endpoint reference via wiki/sources/source-stripe-incremental-authorization.md and the linked Terminal route. Use the raw for exact endpoint prerequisites, inputs and return.",
+  "uncertainties": [
+    "The creation-only prerequisite snippet does not create a documented eligible state by itself. The raw flag link targets card_present and the online route checks a different Charge field. The endpoint capture does not give an error code for every ineligible state or establish account or card feature availability."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/increment_authorization requires an eligible PaymentIntent in requires_capture and true incremental authorization support; its eligibility link targets the Charge card_present field (raw lines 5-7). POST /v1/payment_intents/{id}/increment_authorization takes the required ID and new integer total above the currently authorized amount (raw lines 24-30 and 89-95). Success returns the PaymentIntent with its increased amount. A decline returns card_declined, leaves the prior authorization capturable and leaves other PaymentIntent and Charge fields unchanged (raw lines 9-11). There are at most ten attempts including declines, with none after capture (raw line 13). Ineligibility also errors, with no specific ineligibility code given (raw lines 123-125). The create-only setup snippet omits how to reach the eligible authorization state (raw lines 17-22).",
+    "Q2": "https://docs.stripe.com/api/payment_intents/increment_authorization should receive raw_reference. The indexed online and Terminal summaries already cover the higher-total request, attempt limit, rollback on decline and their respective eligibility checks. This primary API is factual corroboration for the explicit requires_capture gate, prior amount retained after decline, and required inputs and returns (raw lines 5-13, 89-95, and 123-125). The two guide links are navigation to distinct integration setup paths (raw line 15). Preserve the card-present scope of the linked support flag, the incomplete creation-only setup, and the gaps for account-specific eligibility and error codes."
+  }
+}

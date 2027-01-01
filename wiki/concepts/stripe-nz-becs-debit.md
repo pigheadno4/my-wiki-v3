@@ -55,7 +55,7 @@ The May overview lists Connect, Checkout, Payment Links, Subscriptions, Invoicin
 
 ## Billing Retries
 
-The May 2026 overview labeled the insufficient-funds retry feature private preview. The November guide documents configurable automatic retries for payments that fail due to insufficient funds on recurring subscription invoices, one-off invoices, or both. Stripe can retry an eligible failure once, no more than 30 days after the original attempt. Stripe charges no debit failure fee for its automatic retries. General availability remains undetermined.
+The May 2026 overview labeled the insufficient-funds retry feature private preview. The November guide documents configurable automatic retries for payments that fail due to insufficient funds on recurring subscription invoices, one-off invoices, or both. November 2026 allowed one retry within 30 days of the original attempt. The [[source-stripe-nz-becs-debit#December 29, 2026 · New Zealand BECS Direct Debit payments|December 29 NZ BECS guide]] allows at most one automatic retry within five calendar days of the original attempt for an eligible insufficient-funds failure when retries are enabled. Stripe charges no debit failure fee for its automatic retries. General availability remains undetermined.
 
 ## Key Differences from AU BECS
 
@@ -85,3 +85,7 @@ The May 2026 overview labeled the insufficient-funds retry feature private previ
 - [[source-stripe-nz-becs-accept-payment]] — May and November 2026 PaymentIntent and Payment Element guides covering explicit and dynamic setup, Endive Create, DDA notices, target dates and sandbox tests. November describes measuring result notification from submission. Its later `off_session=true` examples conflict with the same-date overview’s Unsupported cell. May’s mandate sample says five business days and November’s says five days.
 - [[source-stripe-nz-becs-set-up-payment]] — May and November 2026 guides for SetupIntent, Payment Element, and DDA. The November Accounts v2 and Customers v1 examples show a later NZD PaymentIntent with `off_session=true`, while the same-date [[source-stripe-nz-becs-debit|method overview]] marks off-session payments unsupported and lists recurring, SetupIntents, and PaymentIntents with `setup_future_usage` as supported. The conflict leaves route and account eligibility unresolved.
 - [[source-stripe-nz-becs-migrate-from-processor]] — May and November 2026 migration guides covering original DDA retention, pre-migration and separate successful-import, per-debit and merchant first-success notices, and offline SetupIntent confirmation.
+
+## December 2026 documentation
+
+- [[source-stripe-nz-becs-debit#December 29, 2026 · New Zealand BECS Direct Debit payments|New Zealand BECS Direct Debit payments]] — Stripe’s December 2026 New Zealand BECS Direct Debit overview covers approval, delayed confirmation, the five-calendar-day retry window, refunds and final bank dispute decisions.

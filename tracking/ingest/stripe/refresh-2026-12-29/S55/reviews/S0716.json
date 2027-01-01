@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S0716",
+    "stage": "source",
+    "raw_sha256": "d2121e426fb271cdaf5dc860ea4e10b3f2147f676f7f23025b232099a554a340",
+    "result_sha256": "5540605874038a3b5b8fb2c1f2b9c17e533b5381bf085ed870ba9645d906bf94",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0716",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-setup-intents-object.md",
+    "canonical_url": "https://docs.stripe.com/api/setup_intents/object",
+    "raw_path": "raw/stripe-api-setup-intents-object-2026-12-29.md",
+    "raw_sha256": "d2121e426fb271cdaf5dc860ea4e10b3f2147f676f7f23025b232099a554a340",
+    "concept": "stripe-setup-intents",
+    "source_baseline": "25b82414d0bd60c3040e747d7d3b91f240c614a380e0ab06e10946672f2e1f1d",
+    "concept_baseline": "2dc524e19ea9c1c45db57b408773952f183e87efaa1dbc3a3fffb13ba044391b"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0716",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — SetupIntent object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/setup_intents/object\"\nraw_files:\n  - \"stripe-api-setup-intents-object-2026-12-29.md\"\n  - \"stripe-api-setup-intents-object-2026-11-07.md\"\ntags: [stripe, api-v1, setup-intents, payment-methods, mandates]\n---\n\n## December 29, 2026 · The SetupIntent object\n\nStripe’s `setup_intent` object reports payment method setup for future use. The December reference adds `vipps` to the documented exclusions and explicitly includes sandbox objects in `livemode=false`.\n\n- Check `excluded_payment_method_types` separately from `allowed_payment_method_types` and `payment_method_types`. An enum entry alone does not establish account eligibility.\n- Successful setup attaches the method to the specified `customer` or `customer_account`. Methods attached to another Customer or Account of the corresponding type cannot be used. Keep the `client_secret` out of storage and logs, expose it only to the customer and enable TLS on pages that include it.\n\nOn 2026-11-07, `vipps` appeared in the allowed list but was absent from the exclusions, and `livemode=false` described test mode (lines 340–341, 391–392, 550–554, 576–577). On 2026-12-29, the exclusions also list `vipps`, and `livemode=false` covers all non-live objects, explicitly including sandboxes (lines 340–341, 391–392, 550–557, 579–580). The `shopeepay` description now names ShopeePay / SPayLater without changing the enum key (both captures, lines 298–299). The status link changed while the six states stayed the same (2026-11-07 lines 606–614 and 2026-12-29 lines 609–617).\n\nEvidence — [[raw/stripe-api-setup-intents-object-2026-12-29|The SetupIntent object, December 29]] · Attributes, lines 52–53, 298–299, 340–341, 355–358, 370–386, 391–392, 550–557, 579–580, 594–595 and 603–622.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes the `setup_intent` object used to prepare a payment method for future use. Its statuses are `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled` and `succeeded`. `usage` defaults to `off_session` when omitted and can be set to `on_session` for customer-present-only reuse (raw lines 606–619).\n\n## Ownership and payment method setup\n\nSuccessful setup attaches the method to the specified `customer` or `customer_account` when present. Methods attached to a different Customer or Account of the corresponding type cannot be used. `attach_to_self` applies to the in-context Stripe Account's own money movement, and cannot be `true` for Customer setup. `flow_directions` records intended inbound or outbound use, or both (raw lines 355–358, 378–386 and 562–568).\n\nFor `card_present` methods outside digital wallets, the `generated_card` associated with the latest attempt attaches to the Customer instead. The object leaves digital-wallet attachment behavior unspecified. `allowed_payment_method_types` governs which types Stripe considers offering, `excluded_payment_method_types` describes exclusions, and `payment_method_types` reports the types the intent is allowed to set up (raw lines 52–53, 391–392 and 591–601).\n\n- [[raw/stripe-changelog-clover-2025-10-29-exclude-payment-methods-setup-intents-2026-11-07]] — 2025-10-29.clover reference. Dated SetupIntent payment method exclusion input and readback scope.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-adds-girocard-paymentmethod-brand-network-2026-11-07]] — Acacia archived Girocard `card.network` option on specific operations and object responses.\n\n- [[source-stripe-wechat-pay#May 2025 Basil WeChat Pay SetupIntent support]] — 2025-05-28.basil reference. Off-session WeChat Pay SetupIntent schema additions with historical scope.\n\n- [[source-stripe-api-mandates-object#September 2026 Endive inactive India card mandate readback]] — 2026-09-30.endive reference. Dated India card mandate visibility with inactive status.\n\n## Client secret and diagnostics\n\nThe SetupIntent's nullable `client_secret` supports retrieval with a publishable key and can complete setup from the frontend. Keep it out of storage and logs, expose it only to the customer, and use TLS on pages that include it (raw lines 370–373).\n\n`next_action` tells the integration how to continue setup when present. `last_setup_error` describes the previous confirmation error, and `latest_attempt` identifies the latest [[source-stripe-api-setup-attempts-object|SetupAttempt]]. `mandate` is the generated multi-use mandate and `single_use_mandate` identifies the separate generated single-use mandate (raw lines 570–586 and 603–604). The test-mode fixture shows `requires_payment_method`, `usage=off_session` and no attached payment method or mandate (raw lines 9–42).\n\n- [[raw/stripe-changelog-2022-11-15-adds-decline-codes-setupintent-2026-11-07]] — November 2022 historical SetupIntent five-code list.\n\n- [[source-stripe-web-elements-overview#September 2025 Clover Stripe.js Intent state validation]] — 2025-09-30.clover Stripe.js release. Dated browser client-secret validation before rendering Elements.\n\n## Related Pages\n\n- [[stripe-setup-intents]] — SetupIntent lifecycle, ownership and diagnostics.\n- [[source-stripe-payment-intents#Saving a payment method]] — General setup for future use.\n- [[source-stripe-checkout-save-and-reuse]] — Checkout setup mode and reuse.\n- [[source-stripe-save-and-reuse-elements#Setup Intents Path]] — Payment Element SetupIntent verification, saving and retrieval.\n- [[source-stripe-subscriptions-setup-intents]] — SetupIntents in zero-payment subscriptions.\n- [[source-stripe-nz-becs-migrate-from-processor]] — NZ BECS migration and stored methods.\n\n## Raw Sources\n\n- [[raw/stripe-api-setup-intents-object-2026-12-29|December 29, 2026 · The SetupIntent object]]\n\n- [[raw/stripe-api-setup-intents-object-2026-11-07|SetupIntent object API, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Payment method types that are excluded from this SetupIntent.",
+        "location": "L392"
+      },
+      {
+        "text": "- `vipps`",
+        "location": "L553"
+      },
+      {
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+        "location": "L580"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0716-route",
+          "target_path": "wiki/concepts/stripe-setup-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-setup-intents-object#December 29, 2026 · The SetupIntent object|The SetupIntent object]] — Stripe SetupIntent object reference for payment method exclusions, ownership, setup status and sandbox identification limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-setup-intents-object-2026-12-29.md",
+    "raw_sha256": "d2121e426fb271cdaf5dc860ea4e10b3f2147f676f7f23025b232099a554a340",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0716",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The December chapter overstates Customer attachment by omitting the non-wallet `card_present` exception documented on 2026-12-29 at lines 594–595. The first standalone answer correctly preserves that exception. Both answers, the dated comparison, all three quotes and the reciprocal route otherwise agree with the supplied captures. The local checks reported no findings.",
+    "required_changes": [
+      "Qualify the successful-setup attachment statement in the December chapter. For a `card_present` payment method that is not a digital wallet, the `generated_card` associated with `latest_attempt` attaches to the Customer instead. Preserve the separate Account scope."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S0716-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:57:40+00:00",
+    "job": "S0716",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d5f722c82d172deb02406c4a09f03263dc560a19ecbe01c582150a562cb55e11",
+    "deadline": 165,
+    "bytes": 63231,
+    "thread_sha256": "559ce235d4ec59c30eb383decea81719c9028cbec8f2e8bde9a163b987c97798",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24890,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 203,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:57+00:00",
+    "elapsed": 17.611971624894068,
+    "answer": "40b6f5dd9914a3b5e6cce2257854c30a6cff9eb86ea438a9378ebcea2f6f1704"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:57:40+00:00",
+    "job": "S0716",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d5f722c82d172deb02406c4a09f03263dc560a19ecbe01c582150a562cb55e11",
+    "deadline": 165,
+    "bytes": 63231,
+    "thread_sha256": "559ce235d4ec59c30eb383decea81719c9028cbec8f2e8bde9a163b987c97798",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24890,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 203,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:57+00:00",
+    "elapsed": 17.611971624894068,
+    "answer": "40b6f5dd9914a3b5e6cce2257854c30a6cff9eb86ea438a9378ebcea2f6f1704"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 392,
+        "text": "Payment method types that are excluded from this SetupIntent."
+      },
+      {
+        "line": 553,
+        "text": "- `vipps`"
+      },
+      {
+        "line": 580,
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+      }
+    ],
+    "summary": "Stripe’s `setup_intent` object reports payment method setup for future use. The December reference adds `vipps` to the documented exclusions and explicitly includes sandbox objects in `livemode=false`.",
+    "details": "- Check `excluded_payment_method_types` separately from `allowed_payment_method_types` and `payment_method_types`. An enum entry alone does not establish account eligibility.\n- Successful setup attaches the method to the specified `customer` or `customer_account`. Methods attached to another Customer or Account of the corresponding type cannot be used. Keep the `client_secret` out of storage and logs, expose it only to the customer and enable TLS on pages that include it.",
+    "change": "On 2026-11-07, `vipps` appeared in the allowed list but was absent from the exclusions, and `livemode=false` described test mode (lines 340–341, 391–392, 550–554, 576–577). On 2026-12-29, the exclusions also list `vipps`, and `livemode=false` covers all non-live objects, explicitly including sandboxes (lines 340–341, 391–392, 550–557, 579–580). The `shopeepay` description now names ShopeePay / SPayLater without changing the enum key (both captures, lines 298–299). The status link changed while the six states stayed the same (2026-11-07 lines 606–614 and 2026-12-29 lines 609–617).",
+    "locator": "Attributes, lines 52–53, 298–299, 340–341, 355–358, 370–386, 391–392, 550–557, 579–580, 594–595 and 603–622.",
+    "caption": "Stripe SetupIntent object reference for payment method exclusions, ownership, setup status and sandbox identification limits.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 Stripe reference documents the returned `setup_intent` object and its setup status and intended future use. For client-side retrieval with a publishable key, use the SetupIntent’s `client_secret` and protect it with TLS, customer-only disclosure and no storage or logging. When `customer` or `customer_account` is present, successful setup attaches the method to that owner, and a method belonging to another owner of the corresponding type cannot be used. For a non-wallet `card_present` method, the Customer receives the latest attempt’s `generated_card` instead (lines 49–50, 370–373, 378–386, 594–595 and 609–622).",
+      "On 2026-11-07, Stripe’s SetupIntent object listed `vipps` among allowed types but omitted it from exclusions and described `livemode=false` for test mode (lines 340–341, 391–392, 550–554 and 576–577). On 2026-12-29, `excluded_payment_method_types` also lists `vipps`, and `livemode=false` explicitly covers every non-live object, including sandboxes (lines 340–341, 391–392, 550–557 and 579–580). Handle `vipps` when reading exclusions and avoid using `false` alone to identify a particular non-live environment. Keep the `shopeepay` key despite its revised ShopeePay / SPayLater description (both dates, lines 298–299). These object descriptions establish no rollout date or change to request requirements."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:57:13+00:00",
+    "job": "S0716",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d572ac008c53874e8d491b41283bb12778479e8e5bf04de1686225a7f7ca393d",
+    "deadline": 165,
+    "bytes": 58273,
+    "thread_sha256": "bceab73dbef78e2b86b35100e0ab46efd2ba2763baa27d790e73c4971840ae66",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23463,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 794,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:40+00:00",
+    "elapsed": 26.479216458043084,
+    "answer": "8700d3e565b0a8237a19c8db8c0b10a726d5f0ae031793e21f28f5042c08c051"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:57:13+00:00",
+    "job": "S0716",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d572ac008c53874e8d491b41283bb12778479e8e5bf04de1686225a7f7ca393d",
+    "deadline": 165,
+    "bytes": 58273,
+    "thread_sha256": "bceab73dbef78e2b86b35100e0ab46efd2ba2763baa27d790e73c4971840ae66",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23463,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 794,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:40+00:00",
+    "elapsed": 26.479216458043084,
+    "answer": "8700d3e565b0a8237a19c8db8c0b10a726d5f0ae031793e21f28f5042c08c051"
+  },
+  "source/2/checks.json": {
+    "job": "S0716",
+    "stage": "source",
+    "raw_sha256": "d2121e426fb271cdaf5dc860ea4e10b3f2147f676f7f23025b232099a554a340",
+    "result_sha256": "bf555c5db05eaaf2c3eb73ffc7f684f0505cb8ee5c8d9c58c802d266d6e718cc",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S0716",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-api-setup-intents-object.md",
+    "canonical_url": "https://docs.stripe.com/api/setup_intents/object",
+    "raw_path": "raw/stripe-api-setup-intents-object-2026-12-29.md",
+    "raw_sha256": "d2121e426fb271cdaf5dc860ea4e10b3f2147f676f7f23025b232099a554a340",
+    "concept": "stripe-setup-intents",
+    "source_baseline": "25b82414d0bd60c3040e747d7d3b91f240c614a380e0ab06e10946672f2e1f1d",
+    "concept_baseline": "2dc524e19ea9c1c45db57b408773952f183e87efaa1dbc3a3fffb13ba044391b"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S0716",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — SetupIntent object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/setup_intents/object\"\nraw_files:\n  - \"stripe-api-setup-intents-object-2026-12-29.md\"\n  - \"stripe-api-setup-intents-object-2026-11-07.md\"\ntags: [stripe, api-v1, setup-intents, payment-methods, mandates]\n---\n\n## December 29, 2026 · The SetupIntent object\n\nStripe’s `setup_intent` object reports payment method setup for future use. The December reference adds `vipps` to the documented exclusions and explicitly includes sandbox objects in `livemode=false`.\n\n- Check `excluded_payment_method_types` separately from `allowed_payment_method_types` and `payment_method_types`. An enum entry alone does not establish account eligibility. Keep the `client_secret` out of storage and logs, expose it only to the customer and enable TLS on pages that include it.\n- Successful setup attaches the method to the specified `customer`. For a non-wallet `card_present` method, the `generated_card` associated with `latest_attempt` attaches to the Customer instead. When `customer_account` is specified, successful setup attaches the method to that Account. Methods attached to another Customer or Account of the corresponding type cannot be used.\n\nOn 2026-11-07, `vipps` appeared in the allowed list but was absent from the exclusions, and `livemode=false` described test mode (lines 340–341, 391–392, 550–554, 576–577). On 2026-12-29, the exclusions also list `vipps`, and `livemode=false` covers all non-live objects, explicitly including sandboxes (lines 340–341, 391–392, 550–557, 579–580). The `shopeepay` description now names ShopeePay / SPayLater without changing the enum key (both captures, lines 298–299). The status link changed while the six states stayed the same (2026-11-07 lines 606–614 and 2026-12-29 lines 609–617).\n\nEvidence — [[raw/stripe-api-setup-intents-object-2026-12-29|The SetupIntent object, December 29]] · Attributes, lines 52–53, 298–299, 340–341, 355–358, 370–386, 391–392, 550–557, 579–580, 594–595 and 603–622.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes the `setup_intent` object used to prepare a payment method for future use. Its statuses are `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled` and `succeeded`. `usage` defaults to `off_session` when omitted and can be set to `on_session` for customer-present-only reuse (raw lines 606–619).\n\n## Ownership and payment method setup\n\nSuccessful setup attaches the method to the specified `customer` or `customer_account` when present. Methods attached to a different Customer or Account of the corresponding type cannot be used. `attach_to_self` applies to the in-context Stripe Account's own money movement, and cannot be `true` for Customer setup. `flow_directions` records intended inbound or outbound use, or both (raw lines 355–358, 378–386 and 562–568).\n\nFor `card_present` methods outside digital wallets, the `generated_card` associated with the latest attempt attaches to the Customer instead. The object leaves digital-wallet attachment behavior unspecified. `allowed_payment_method_types` governs which types Stripe considers offering, `excluded_payment_method_types` describes exclusions, and `payment_method_types` reports the types the intent is allowed to set up (raw lines 52–53, 391–392 and 591–601).\n\n- [[raw/stripe-changelog-clover-2025-10-29-exclude-payment-methods-setup-intents-2026-11-07]] — 2025-10-29.clover reference. Dated SetupIntent payment method exclusion input and readback scope.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-adds-girocard-paymentmethod-brand-network-2026-11-07]] — Acacia archived Girocard `card.network` option on specific operations and object responses.\n\n- [[source-stripe-wechat-pay#May 2025 Basil WeChat Pay SetupIntent support]] — 2025-05-28.basil reference. Off-session WeChat Pay SetupIntent schema additions with historical scope.\n\n- [[source-stripe-api-mandates-object#September 2026 Endive inactive India card mandate readback]] — 2026-09-30.endive reference. Dated India card mandate visibility with inactive status.\n\n## Client secret and diagnostics\n\nThe SetupIntent's nullable `client_secret` supports retrieval with a publishable key and can complete setup from the frontend. Keep it out of storage and logs, expose it only to the customer, and use TLS on pages that include it (raw lines 370–373).\n\n`next_action` tells the integration how to continue setup when present. `last_setup_error` describes the previous confirmation error, and `latest_attempt` identifies the latest [[source-stripe-api-setup-attempts-object|SetupAttempt]]. `mandate` is the generated multi-use mandate and `single_use_mandate` identifies the separate generated single-use mandate (raw lines 570–586 and 603–604). The test-mode fixture shows `requires_payment_method`, `usage=off_session` and no attached payment method or mandate (raw lines 9–42).\n\n- [[raw/stripe-changelog-2022-11-15-adds-decline-codes-setupintent-2026-11-07]] — November 2022 historical SetupIntent five-code list.\n\n- [[source-stripe-web-elements-overview#September 2025 Clover Stripe.js Intent state validation]] — 2025-09-30.clover Stripe.js release. Dated browser client-secret validation before rendering Elements.\n\n## Related Pages\n\n- [[stripe-setup-intents]] — SetupIntent lifecycle, ownership and diagnostics.\n- [[source-stripe-payment-intents#Saving a payment method]] — General setup for future use.\n- [[source-stripe-checkout-save-and-reuse]] — Checkout setup mode and reuse.\n- [[source-stripe-save-and-reuse-elements#Setup Intents Path]] — Payment Element SetupIntent verification, saving and retrieval.\n- [[source-stripe-subscriptions-setup-intents]] — SetupIntents in zero-payment subscriptions.\n- [[source-stripe-nz-becs-migrate-from-processor]] — NZ BECS migration and stored methods.\n\n## Raw Sources\n\n- [[raw/stripe-api-setup-intents-object-2026-12-29|December 29, 2026 · The SetupIntent object]]\n\n- [[raw/stripe-api-setup-intents-object-2026-11-07|SetupIntent object API, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Payment method types that are excluded from this SetupIntent.",
+        "location": "L392"
+      },
+      {
+        "text": "- `vipps`",
+        "location": "L553"
+      },
+      {
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+        "location": "L580"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0716-route",
+          "target_path": "wiki/concepts/stripe-setup-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-setup-intents-object#December 29, 2026 · The SetupIntent object|The SetupIntent object]] — Stripe SetupIntent object reference for payment method exclusions, ownership, setup status and sandbox identification limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-setup-intents-object-2026-12-29.md",
+    "raw_sha256": "d2121e426fb271cdaf5dc860ea4e10b3f2147f676f7f23025b232099a554a340",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S0716",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison of Vipps exclusions, sandbox coverage, the ShopeePay description and unchanged setup states. The chapter and both standalone answers preserve object scope, client secret safeguards, ownership restrictions and the non-wallet card_present exception without inferring rollout or eligibility. All three quotes match the current lines. The reciprocal link resolves to the dated chapter and accurately describes its scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0716-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:58:37+00:00",
+    "job": "S0716",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "c9a62b7a5945692b87b03818f48034acf6b5035008dc9aefeb98fe1c4745c825",
+    "deadline": 165,
+    "bytes": 63429,
+    "thread_sha256": "6629055e6c26419b759de2dc11b9a4c7e393bfca05b91ded1032d70b87dd28d8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24931,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:58:54+00:00",
+    "elapsed": 16.21655708295293,
+    "answer": "721c5ec0a698f101a9cb6cbad090f296e03c5c5c2b5072c775b51e1077df0e7f"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:58:37+00:00",
+    "job": "S0716",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "c9a62b7a5945692b87b03818f48034acf6b5035008dc9aefeb98fe1c4745c825",
+    "deadline": 165,
+    "bytes": 63429,
+    "thread_sha256": "6629055e6c26419b759de2dc11b9a4c7e393bfca05b91ded1032d70b87dd28d8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24931,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:58:54+00:00",
+    "elapsed": 16.21655708295293,
+    "answer": "721c5ec0a698f101a9cb6cbad090f296e03c5c5c2b5072c775b51e1077df0e7f"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 392,
+        "text": "Payment method types that are excluded from this SetupIntent."
+      },
+      {
+        "line": 553,
+        "text": "- `vipps`"
+      },
+      {
+        "line": 580,
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+      }
+    ],
+    "summary": "Stripe’s `setup_intent` object reports payment method setup for future use. The December reference adds `vipps` to the documented exclusions and explicitly includes sandbox objects in `livemode=false`.",
+    "details": "- Check `excluded_payment_method_types` separately from `allowed_payment_method_types` and `payment_method_types`. An enum entry alone does not establish account eligibility. Keep the `client_secret` out of storage and logs, expose it only to the customer and enable TLS on pages that include it.\n- Successful setup attaches the method to the specified `customer`. For a non-wallet `card_present` method, the `generated_card` associated with `latest_attempt` attaches to the Customer instead. When `customer_account` is specified, successful setup attaches the method to that Account. Methods attached to another Customer or Account of the corresponding type cannot be used.",
+    "change": "On 2026-11-07, `vipps` appeared in the allowed list but was absent from the exclusions, and `livemode=false` described test mode (lines 340–341, 391–392, 550–554, 576–577). On 2026-12-29, the exclusions also list `vipps`, and `livemode=false` covers all non-live objects, explicitly including sandboxes (lines 340–341, 391–392, 550–557, 579–580). The `shopeepay` description now names ShopeePay / SPayLater without changing the enum key (both captures, lines 298–299). The status link changed while the six states stayed the same (2026-11-07 lines 606–614 and 2026-12-29 lines 609–617).",
+    "locator": "Attributes, lines 52–53, 298–299, 340–341, 355–358, 370–386, 391–392, 550–557, 579–580, 594–595 and 603–622.",
+    "caption": "Stripe SetupIntent object reference for payment method exclusions, ownership, setup status and sandbox identification limits.",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 Stripe reference documents the returned `setup_intent` object and its setup status and intended future use. For client-side retrieval with a publishable key, use the SetupIntent’s `client_secret` and protect it with TLS, customer-only disclosure and no storage or logging. When `customer` or `customer_account` is present, successful setup attaches the method to that owner, and a method belonging to another owner of the corresponding type cannot be used. For a non-wallet `card_present` method, the Customer receives the latest attempt’s `generated_card` instead (lines 49–50, 370–373, 378–386, 594–595 and 609–622).",
+      "On 2026-11-07, Stripe’s SetupIntent object listed `vipps` among allowed types but omitted it from exclusions and described `livemode=false` for test mode (lines 340–341, 391–392, 550–554 and 576–577). On 2026-12-29, `excluded_payment_method_types` also lists `vipps`, and `livemode=false` explicitly covers every non-live object, including sandboxes (lines 340–341, 391–392, 550–557 and 579–580). Handle `vipps` when reading exclusions and avoid using `false` alone to identify a particular non-live environment. Keep the `shopeepay` key despite its revised ShopeePay / SPayLater description (both dates, lines 298–299). These object descriptions establish no rollout date or change to request requirements."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:57:57+00:00",
+    "job": "S0716",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "21cca691c2eae2e0e9b0af141a59e4367f394792917ff5c3670572affcb9dec9",
+    "deadline": 165,
+    "bytes": 62646,
+    "thread_sha256": "df6a04bf34bdbc3a80cf754469b417f90f2f260830e9b2f67950012ae9588132",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24524,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 888,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:58:37+00:00",
+    "elapsed": 39.954347165999934,
+    "answer": "9eafa8b00ff4249624040f8e02044ce0791126208d1f010b01e4ebea8541b630"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:57:57+00:00",
+    "job": "S0716",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "21cca691c2eae2e0e9b0af141a59e4367f394792917ff5c3670572affcb9dec9",
+    "deadline": 165,
+    "bytes": 62646,
+    "thread_sha256": "df6a04bf34bdbc3a80cf754469b417f90f2f260830e9b2f67950012ae9588132",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24524,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 888,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:58:37+00:00",
+    "elapsed": 39.954347165999934,
+    "answer": "9eafa8b00ff4249624040f8e02044ce0791126208d1f010b01e4ebea8541b630"
+  },
+  "source/approved.json": {
+    "job": "S0716",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S0716",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — SetupIntent object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/setup_intents/object\"\nraw_files:\n  - \"stripe-api-setup-intents-object-2026-12-29.md\"\n  - \"stripe-api-setup-intents-object-2026-11-07.md\"\ntags: [stripe, api-v1, setup-intents, payment-methods, mandates]\n---\n\n## December 29, 2026 · The SetupIntent object\n\nStripe’s `setup_intent` object reports payment method setup for future use. The December reference adds `vipps` to the documented exclusions and explicitly includes sandbox objects in `livemode=false`.\n\n- Check `excluded_payment_method_types` separately from `allowed_payment_method_types` and `payment_method_types`. An enum entry alone does not establish account eligibility. Keep the `client_secret` out of storage and logs, expose it only to the customer and enable TLS on pages that include it.\n- Successful setup attaches the method to the specified `customer`. For a non-wallet `card_present` method, the `generated_card` associated with `latest_attempt` attaches to the Customer instead. When `customer_account` is specified, successful setup attaches the method to that Account. Methods attached to another Customer or Account of the corresponding type cannot be used.\n\nOn 2026-11-07, `vipps` appeared in the allowed list but was absent from the exclusions, and `livemode=false` described test mode (lines 340–341, 391–392, 550–554, 576–577). On 2026-12-29, the exclusions also list `vipps`, and `livemode=false` covers all non-live objects, explicitly including sandboxes (lines 340–341, 391–392, 550–557, 579–580). The `shopeepay` description now names ShopeePay / SPayLater without changing the enum key (both captures, lines 298–299). The status link changed while the six states stayed the same (2026-11-07 lines 606–614 and 2026-12-29 lines 609–617).\n\nEvidence — [[raw/stripe-api-setup-intents-object-2026-12-29|The SetupIntent object, December 29]] · Attributes, lines 52–53, 298–299, 340–341, 355–358, 370–386, 391–392, 550–557, 579–580, 594–595 and 603–622.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes the `setup_intent` object used to prepare a payment method for future use. Its statuses are `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled` and `succeeded`. `usage` defaults to `off_session` when omitted and can be set to `on_session` for customer-present-only reuse (raw lines 606–619).\n\n## Ownership and payment method setup\n\nSuccessful setup attaches the method to the specified `customer` or `customer_account` when present. Methods attached to a different Customer or Account of the corresponding type cannot be used. `attach_to_self` applies to the in-context Stripe Account's own money movement, and cannot be `true` for Customer setup. `flow_directions` records intended inbound or outbound use, or both (raw lines 355–358, 378–386 and 562–568).\n\nFor `card_present` methods outside digital wallets, the `generated_card` associated with the latest attempt attaches to the Customer instead. The object leaves digital-wallet attachment behavior unspecified. `allowed_payment_method_types` governs which types Stripe considers offering, `excluded_payment_method_types` describes exclusions, and `payment_method_types` reports the types the intent is allowed to set up (raw lines 52–53, 391–392 and 591–601).\n\n- [[raw/stripe-changelog-clover-2025-10-29-exclude-payment-methods-setup-intents-2026-11-07]] — 2025-10-29.clover reference. Dated SetupIntent payment method exclusion input and readback scope.\n\n- [[raw/stripe-changelog-acacia-2024-09-30-adds-girocard-paymentmethod-brand-network-2026-11-07]] — Acacia archived Girocard `card.network` option on specific operations and object responses.\n\n- [[source-stripe-wechat-pay#May 2025 Basil WeChat Pay SetupIntent support]] — 2025-05-28.basil reference. Off-session WeChat Pay SetupIntent schema additions with historical scope.\n\n- [[source-stripe-api-mandates-object#September 2026 Endive inactive India card mandate readback]] — 2026-09-30.endive reference. Dated India card mandate visibility with inactive status.\n\n## Client secret and diagnostics\n\nThe SetupIntent's nullable `client_secret` supports retrieval with a publishable key and can complete setup from the frontend. Keep it out of storage and logs, expose it only to the customer, and use TLS on pages that include it (raw lines 370–373).\n\n`next_action` tells the integration how to continue setup when present. `last_setup_error` describes the previous confirmation error, and `latest_attempt` identifies the latest [[source-stripe-api-setup-attempts-object|SetupAttempt]]. `mandate` is the generated multi-use mandate and `single_use_mandate` identifies the separate generated single-use mandate (raw lines 570–586 and 603–604). The test-mode fixture shows `requires_payment_method`, `usage=off_session` and no attached payment method or mandate (raw lines 9–42).\n\n- [[raw/stripe-changelog-2022-11-15-adds-decline-codes-setupintent-2026-11-07]] — November 2022 historical SetupIntent five-code list.\n\n- [[source-stripe-web-elements-overview#September 2025 Clover Stripe.js Intent state validation]] — 2025-09-30.clover Stripe.js release. Dated browser client-secret validation before rendering Elements.\n\n## Related Pages\n\n- [[stripe-setup-intents]] — SetupIntent lifecycle, ownership and diagnostics.\n- [[source-stripe-payment-intents#Saving a payment method]] — General setup for future use.\n- [[source-stripe-checkout-save-and-reuse]] — Checkout setup mode and reuse.\n- [[source-stripe-save-and-reuse-elements#Setup Intents Path]] — Payment Element SetupIntent verification, saving and retrieval.\n- [[source-stripe-subscriptions-setup-intents]] — SetupIntents in zero-payment subscriptions.\n- [[source-stripe-nz-becs-migrate-from-processor]] — NZ BECS migration and stored methods.\n\n## Raw Sources\n\n- [[raw/stripe-api-setup-intents-object-2026-12-29|December 29, 2026 · The SetupIntent object]]\n\n- [[raw/stripe-api-setup-intents-object-2026-11-07|SetupIntent object API, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Payment method types that are excluded from this SetupIntent.",
+          "location": "L392"
+        },
+        {
+          "text": "- `vipps`",
+          "location": "L553"
+        },
+        {
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+          "location": "L580"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0716-route",
+            "target_path": "wiki/concepts/stripe-setup-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-setup-intents-object#December 29, 2026 · The SetupIntent object|The SetupIntent object]] — Stripe SetupIntent object reference for payment method exclusions, ownership, setup status and sandbox identification limits.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-setup-intents-object-2026-12-29.md",
+      "raw_sha256": "d2121e426fb271cdaf5dc860ea4e10b3f2147f676f7f23025b232099a554a340",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 392,
+          "text": "Payment method types that are excluded from this SetupIntent."
+        },
+        {
+          "line": 553,
+          "text": "- `vipps`"
+        },
+        {
+          "line": 580,
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+        }
+      ],
+      "summary": "Stripe’s `setup_intent` object reports payment method setup for future use. The December reference adds `vipps` to the documented exclusions and explicitly includes sandbox objects in `livemode=false`.",
+      "details": "- Check `excluded_payment_method_types` separately from `allowed_payment_method_types` and `payment_method_types`. An enum entry alone does not establish account eligibility. Keep the `client_secret` out of storage and logs, expose it only to the customer and enable TLS on pages that include it.\n- Successful setup attaches the method to the specified `customer`. For a non-wallet `card_present` method, the `generated_card` associated with `latest_attempt` attaches to the Customer instead. When `customer_account` is specified, successful setup attaches the method to that Account. Methods attached to another Customer or Account of the corresponding type cannot be used.",
+      "change": "On 2026-11-07, `vipps` appeared in the allowed list but was absent from the exclusions, and `livemode=false` described test mode (lines 340–341, 391–392, 550–554, 576–577). On 2026-12-29, the exclusions also list `vipps`, and `livemode=false` covers all non-live objects, explicitly including sandboxes (lines 340–341, 391–392, 550–557, 579–580). The `shopeepay` description now names ShopeePay / SPayLater without changing the enum key (both captures, lines 298–299). The status link changed while the six states stayed the same (2026-11-07 lines 606–614 and 2026-12-29 lines 609–617).",
+      "locator": "Attributes, lines 52–53, 298–299, 340–341, 355–358, 370–386, 391–392, 550–557, 579–580, 594–595 and 603–622.",
+      "caption": "Stripe SetupIntent object reference for payment method exclusions, ownership, setup status and sandbox identification limits.",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 Stripe reference documents the returned `setup_intent` object and its setup status and intended future use. For client-side retrieval with a publishable key, use the SetupIntent’s `client_secret` and protect it with TLS, customer-only disclosure and no storage or logging. When `customer` or `customer_account` is present, successful setup attaches the method to that owner, and a method belonging to another owner of the corresponding type cannot be used. For a non-wallet `card_present` method, the Customer receives the latest attempt’s `generated_card` instead (lines 49–50, 370–373, 378–386, 594–595 and 609–622).",
+        "On 2026-11-07, Stripe’s SetupIntent object listed `vipps` among allowed types but omitted it from exclusions and described `livemode=false` for test mode (lines 340–341, 391–392, 550–554 and 576–577). On 2026-12-29, `excluded_payment_method_types` also lists `vipps`, and `livemode=false` explicitly covers every non-live object, including sandboxes (lines 340–341, 391–392, 550–557 and 579–580). Handle `vipps` when reading exclusions and avoid using `false` alone to identify a particular non-live environment. Keep the `shopeepay` key despite its revised ShopeePay / SPayLater description (both dates, lines 298–299). These object descriptions establish no rollout date or change to request requirements."
+      ]
+    },
+    "review": {
+      "job_id": "S0716",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison of Vipps exclusions, sandbox coverage, the ShopeePay description and unchanged setup states. The chapter and both standalone answers preserve object scope, client secret safeguards, ownership restrictions and the non-wallet card_present exception without inferring rollout or eligibility. All three quotes match the current lines. The reciprocal link resolves to the dated chapter and accurately describes its scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0716-route"
+      ]
+    },
+    "review_sha256": "721c5ec0a698f101a9cb6cbad090f296e03c5c5c2b5072c775b51e1077df0e7f",
+    "worker_sha256": "9eafa8b00ff4249624040f8e02044ce0791126208d1f010b01e4ebea8541b630",
+    "baseline": "25b82414d0bd60c3040e747d7d3b91f240c614a380e0ab06e10946672f2e1f1d"
+  }
+}

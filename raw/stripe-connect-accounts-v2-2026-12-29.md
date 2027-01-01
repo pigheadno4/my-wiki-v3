@@ -1,0 +1,154 @@
+<!-- Source URL: https://docs.stripe.com/connect/accounts-v2 -->
+<!-- Fetched: 2026-12-29 -->
+<!-- Discovery: reconciled llms.txt,sitemap.xml -->
+
+# Connect and the Accounts v2 API
+
+Create connected accounts with a unified identity across Stripe.
+
+As a Connect platform, you represent your connected accounts with `Account` objects. There are two versions of `Accounts`:
+
+- **v2**: Highly configurable and extendable support for payments to and by connected accounts, funds transfers, and other functionality
+- **v1**: Limited support for connected accounts and payments
+
+v2 `Accounts` use *configurations* (Account configurations represent role-based functionality that you can enable for accounts, such as merchant, customer, or recipient) to enable different sets of functionality. For example, adding the `merchant` configuration to a v2 `Account` enables it to receive payments. If you want to extend an existing connected account’s functionality, you can add more configurations to it.
+
+v1 `Accounts` don’t have configurations. You can only use them to manage payments for connected accounts.
+
+You can use Accounts v2 and still pass a v2 `Account` ID to an Accounts v1 API endpoint. Stripe returns the response in the v1 `Account` format and applies updates from that endpoint to the corresponding properties of the v2 `Account`.
+
+See [Accounts API v2 limitations](https://docs.stripe.com/connect/accounts-v2.md#accounts-api-v2-limitations) for features and flows that require the Accounts v1 API.
+
+## Use the Accounts v2 API to represent connected accounts
+
+The Accounts v2 API provides:
+
+- **Flexible account configurations**: Enable or change an `Account`’s capabilities and compatibility with Stripe features by updating its configurations. Each capability belongs to a particular configuration.
+- **Centralized identity data**: When you add a configuration to an existing `Account` to enable additional functionality, you don’t have to re-collect requirements that they already provided.
+- **A single API for connected accounts and customers**: In most cases, you can represent any customer with an `Account` object. That lets you use the Accounts v2 API to manage both connected accounts and customers. You don’t have to use the Customers API at all.
+
+The most common configurations include the following:
+
+- The `merchant` configuration allows an `Account` to accept payments from customers. It includes the `card_payments` and `stripe_balance.payouts` capabilities.
+- The `customer` configuration lets your platform charge an `Account` as a customer. You can use it instead of a `Customer` object when creating a subscription or invoice.
+- The `recipient` configuration allows an `Account` to receive funds transfers. It includes the `stripe_balance.stripe_transfers` (replacing v1 `transfers`) capability, which is required to use indirect charges. To create an `Account` with the `recipient` configuration, you must provide a `contact_email`, regardless of which capabilities you request.
+
+The following example creates an `Account` using API v2. Notice that its structure differs from the structure of an `Account` object in API v1.
+
+> #### API v2 response structure
+> 
+> By default, Accounts v2 API calls return values for certain properties and null for other properties, regardless of their actual values. To retrieve additional property values, request them using [the include parameter](https://docs.stripe.com/api-includable-response-values.md).
+
+```curl
+curl -X POST https://api.stripe.com/v2/core/accounts \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-12-16.preview" \
+  --json '{
+    "contact_email": "jenny.rosen@example.com",
+    "display_name": "Jenny Rosen",
+    "dashboard": "full",
+    "identity": {
+        "business_details": {
+            "registered_name": "Furever"
+        },
+        "country": "us",
+        "entity_type": "company"
+    },
+    "configuration": {
+        "merchant": {
+            "capabilities": {
+                "card_payments": {
+                    "requested": true
+                }
+            }
+        }
+    },
+    "defaults": {
+        "currency": "usd",
+        "responsibilities": {
+            "fees_collector": "stripe",
+            "losses_collector": "stripe"
+        },
+        "locales": [
+            "en-US"
+        ]
+    },
+    "include": [
+        "configuration.merchant",
+        "identity",
+        "requirements"
+    ]
+  }'
+```
+
+Specifying `requirements` in the `include` array returns any default requirements that apply to the new `Account`.
+
+## Use Accounts as customers
+
+Any API request with a `customer` parameter that accepts a `Customer` ID also has a `customer_account` parameter that accepts an `Account` ID. You can use it to provide the ID of a v2 `Account` that has the `customer` configuration instead of providing the ID of a `Customer`. For example:
+
+```curl
+curl https://api.stripe.com/v1/setup_intents \
+  -u "<<YOUR_SECRET_KEY>>:" \
+  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+  -d "automatic_payment_methods[enabled]=true" \
+  -d confirm=true \
+  -d payment_method=pm_card_visa \
+  --data-urlencode "return_url=https://example.com/return" \
+  -d usage=off_session
+```
+
+> #### Reuse payment credentials for Global Payouts
+> 
+> When you attach an eligible `PaymentMethod` to a v2 `Account` with the `customer` configuration, Stripe automatically makes it available as a `PayoutMethod`. After you complete the required recipient setup and activation, you can reuse the payout method with Global Payouts without collecting the credentials again.
+> 
+> See [Credential reuse for Global Payouts](https://docs.stripe.com/global-payouts/credential-reuse.md) for supported payment methods and setup requirements.
+
+If you use the Accounts v1 API, you can’t pass an `Account` ID to an endpoint that expects a `Customer` ID. If you want to charge your connected accounts using subscriptions, you have to create and manage separate `Customer` objects for them.
+
+Learn more about [using Accounts as customers](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md).
+
+## Existing Connect platforms using Accounts v1 and Customers v1
+
+You can [use the Accounts v2 API to manage Accounts created using the Accounts v1 API](https://docs.stripe.com/connect/accounts-v2/migrate-integration.md), including assigning them the `customer` configuration.
+
+Stripe discourages indefinitely maintaining both Accounts API versions simultaneously.
+
+## Close an account 
+
+When you no longer need a connected account, you can [close its Account](https://docs.stripe.com/api/v2/core/accounts/close.md). Closing an `Account` is permanent.
+
+As a safeguard against closing the wrong `Account`, the close request must include the `applied_configurations` parameter. Its value must list every configuration on the `Account`, matching the Account’s [applied_configurations](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-applied_configurations) property in any order. If you omit the parameter, leave out a configuration, or add one that the `Account` doesn’t have, Stripe rejects the request with a `configs_must_match_to_close` error.
+
+To get the current configurations, [retrieve the Account](https://docs.stripe.com/api/v2/core/accounts/retrieve.md) and read its `applied_configurations` property. The following example closes an `Account` that has the `customer` and `merchant` configurations:
+
+```curl
+curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}}/close \
+  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+  -H "Stripe-Version: 2026-12-16.preview" \
+  --json '{
+    "applied_configurations": [
+        "customer",
+        "merchant"
+    ]
+  }'
+```
+
+## Accounts API v2 limitations
+
+You must use Accounts v1 in the following cases:
+
+- Using [OAuth to authenticate connected accounts](https://docs.stripe.com/connect/oauth-standard-accounts.md)
+- Signing connected accounts to a [recipient service agreement](https://docs.stripe.com/connect/service-agreement-types.md#recipient)
+- To request or manage the following capabilities:
+  - `treasury`
+  - `card_issuing_*`
+  - [deprecated capabilities](https://docs.stripe.com/connect/account-capabilities.md?accounts-namespace=v2#deprecated-capabilities) such as `legacy_payments`
+  - deprecated payment methods
+  - certain payment methods in public or private preview
+
+New Connect integrations might need to [enable Accounts v1 support](https://docs.stripe.com/connect/accounts-v2/account-creation.md) before they can use the Accounts v1 API.
+
+> #### Cross-border payouts
+> 
+> To transfer funds to connected accounts in other countries, use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md). To pay recipients that aren’t connected accounts, or that are in countries that don’t support Connect cross-border payouts, use [Global Payouts](https://docs.stripe.com/global-payouts.md). For a comparison, see [Global Payouts and Connect cross-border payouts](https://docs.stripe.com/connect/cross-border-payouts-to-recipients/compare-global-payouts.md).

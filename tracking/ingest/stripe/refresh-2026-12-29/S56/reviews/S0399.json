@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0399",
+    "stage": "source",
+    "raw_sha256": "ecc8832c918ada2cee08b21bfaeef86d3223e10d22fb98354adbf9bb5a6132c5",
+    "result_sha256": "ebf8c07af65ec2701c67497649830f8e1db7a823df4e76e33098bb9d6913e9a0",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0399",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-invoice-line-item-object.md",
+    "canonical_url": "https://docs.stripe.com/api/invoice-line-item/object",
+    "raw_path": "raw/stripe-api-invoice-line-item-object-2026-12-29.md",
+    "raw_sha256": "ecc8832c918ada2cee08b21bfaeef86d3223e10d22fb98354adbf9bb5a6132c5",
+    "concept": "stripe-subscriptions-invoices",
+    "source_baseline": "792cee6ce379c748574d519a2c208a2a9d41c6ae043b6fab5fef31985e6e1907",
+    "concept_baseline": "763ba2027aa328520bc7f10188fbbba8ce8e282ad9e95fd7b90ecc9746f8561a"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0399",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Invoice Line Item object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoice-line-item/object\"\nraw_files:\n  - \"stripe-api-invoice-line-item-object-2026-12-29.md\"\n  - \"stripe-api-invoice-line-item-object-2026-11-07.md\"\ntags: [stripe, api-v1, invoices, line-items, billing, prorations]\n---\n\n## December 29, 2026 · The Invoice Line Item object\n\nInvoice Line Item `metadata` reflects current subscription metadata when `parent.type` is `subscription_item_details` and `parent.subscription_item_details.invoice_item` is null, unless the line was directly updated with different metadata after creation. The December reference resolves the earlier ambiguity about which lines inherit subscription metadata.\n\n- Check the nullable `parent` before testing both metadata conditions.\n- Interpret `livemode=false` as non-live, including sandbox objects.\n\nOn November 7, 2026, the reference used `type=subscription` for metadata inheritance and described `livemode=false` for test mode (lines 79–83). On December 29, 2026, it specifies `parent.type=subscription_item_details` with `parent.subscription_item_details.invoice_item` null and explicitly includes sandboxes among non-live objects (lines 79–83). The direct metadata override exception is unchanged.\n\nEvidence — [[raw/stripe-api-invoice-line-item-object-2026-12-29|The Invoice Line Item object, December 29]] · Attributes, lines 79–86\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes an Invoice Line Item as `line_item`. `amount` and the pre-discount, pre-tax `subtotal` are in the smallest currency unit. The nullable `invoice` identifies the containing Invoice and the nullable `parent` describes what generated the line (raw lines 50–62, 76–86 and 103–107).\n\n- [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration]] — 2025-03-31.basil reference. Typed parent relationships on Invoice, Invoice Item and Invoice Line Item.\n\n- [[source-stripe-api-invoiceitems-object#December 2025 Clover expandable invoice Price details]] — 2025-12-15.clover reference. Dated expandable nested Price in Invoice Item and Invoice Line Item readback.\n\n- [[raw/stripe-changelog-clover-2025-12-15-invoice-line-item-subtotal-2026-11-07]] — 2025-12-15.clover reference. Dated Invoice Line Item subtotal and amount distinction.\n\n## Discounts, metadata and period\n\nLine-level discounts apply before invoice discounts. The reference says prorations are always `discountable=false`. For lines with `type=subscription`, `metadata` reflects current subscription metadata unless different metadata was set directly on the line after creation (raw lines 67–74 and 82–83).\n\n> [!warning] Contradiction\n> The November metadata prose still uses top-level type=subscription. The Basil REST change lists top-level type as removed. Its typed parent guards identify provenance, while the effect on metadata inheritance remains open. See [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration]].\n\nThe `period` describes the subscription period, the span from proration calculation to period end, or an invoice item's creation time or period, depending on the line origin. Revenue Recognition uses this period to recognize and defer revenue when enabled (raw lines 85–89).\n\n- [[raw/stripe-changelog-2014-07-22-invoice-line-items-include-subscription-plans-quantities-2026-11-07]] — 2014-07-22 historical Stripe API change. Invoice line items now include subscription plans and quantities.\n\n- [[raw/stripe-changelog-2014-11-20-invoice-items-reflect-subscription-metadata-2026-11-07]] — November 2014 archived Subscription metadata on an Invoice Item of `type=subscription`.\n\n- [[raw/stripe-changelog-2015-04-07-updates-ending-periods-prorated-invoice-line-items-2026-11-07]] — 2015-04-07 historical Stripe API note. Updates how ending periods are calculated on prorated invoice line items.\n\n- [[raw/stripe-changelog-2017-12-14-invoice-line-items-must-set-description-2026-11-07]] — December 2017 archived populated Invoice Line Item `description`, including subscription-generated lines. The separately dated November 2026 object schema lists a nullable `description` (raw lines 64–65).\n\n- [[raw/stripe-changelog-2018-05-21-invoice-line-items-have-unique-ids-cannot-use-subscription-2026-11-07]] — 2018-05-21 archived Stripe API reference. Invoice Line Item identity and historical Subscription ID change.\n\n- [[raw/stripe-changelog-2018-10-31-descriptions-invoice-line-items-character-limit-2026-11-07]] — 2018-10-31 archived Stripe API reference. Invoice Line Item description length.\n\n- [[raw/stripe-changelog-2019-12-03-standardizes-invoice-line-item-ids-2026-11-07]] — 2019-12-03 archived Stripe API reference. Invoice Line Item ID formatting and response scope.\n\n- [[source-stripe-api-invoices-object#October 2024 Acacia pre-tax credit reporting]] — 2024-10-28.acacia reference. Invoice total_pretax_credit_amounts and Invoice Line Item pretax_credit_amounts.\n\n- [[source-stripe-api-invoices-object#March 2025 Basil invoice and credit note tax migration]] — 2025-03-31.basil reference. Invoice and Credit Note aggregate totals and line tax migration.\n\n- [[source-stripe-subscriptions-billing-mode#September 2025 Clover itemized proration discounts]] — 2025-09-30.clover reference. Dated Billing Mode proration discount representation on invoice surfaces.\n\n## Decimal quantity\n\nThe nullable integer `quantity` truncates the decimal precision and is planned for future deprecation. `quantity_decimal` is the nullable full-precision quantity, a non-negative decimal string with up to 12 decimal places. The reference gives no deprecation date. The non-live line fixture shows both fields and an invoice item parent (raw lines 9–48 and 97–101).\n\n- [[source-stripe-api-invoiceitems-object#March 2026 Dahlia Invoice Item decimal quantity]] — 2026-03-25.dahlia reference. Dated Invoice Item decimal-quantity inputs and readback compatibility.\n\n## Related\n\n- [[stripe-subscriptions-invoices#Metadata propagation]] — subscription metadata context.\n- [[stripe-subscriptions-prorations#Prorations and discounts]] — separate calculation and discount guidance.\n- [[source-stripe-subscriptions-invoices#Bulk update draft invoice line items]] — operation-scoped rules for updating draft lines.\n\n- [[source-stripe-api-invoiceitems-object#March 2025 Basil invoice item pricing migration]] — 2025-03-31.basil reference. Polymorphic pricing fields and separate writes and readback.\n\n## Raw Sources\n\n- [[raw/stripe-api-invoice-line-item-object-2026-12-29|December 29, 2026 · The Invoice Line Item object]]\n\n- [[raw/stripe-api-invoice-line-item-object-2026-11-07|Invoice Line Item object, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+        "location": "L80"
+      },
+      {
+        "text": "whose `parent.type` is `subscription_item_details` and that weren’t generated from an invoice item (`parent.subscription_item_details.invoice_item` is null)",
+        "location": "L83"
+      },
+      {
+        "text": "unless the invoice line was directly updated with different metadata after creation.",
+        "location": "L83"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0399-route",
+          "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-invoice-line-item-object#December 29, 2026 · The Invoice Line Item object|The Invoice Line Item object]] — December 2026 Invoice Line Item object reference for subscription metadata inheritance, direct overrides and sandbox `livemode` values.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-invoice-line-item-object-2026-12-29.md",
+    "raw_sha256": "ecc8832c918ada2cee08b21bfaeef86d3223e10d22fb98354adbf9bb5a6132c5",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0399",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison. The chapter and standalone answers correctly identify the response object, nullable parent, both metadata inheritance conditions, unchanged direct override exception and sandbox meaning of livemode=false. The example is appropriately distinguished from the inheritance rule. All three quotes match current lines 80 and 83. The reciprocal caption accurately describes the dated chapter and its placement. No rollout is inferred, and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0399-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:57:01+00:00",
+    "job": "S0399",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c4b9aa94a8f2320ece06f61b3f978cdfb7977fcb4ceecbece26649f269ce9347",
+    "deadline": 165,
+    "bytes": 40487,
+    "thread_sha256": "2125c93476dcf1385a847d959e27f204b530aad6f8778641147c874c3e61ad8e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18070,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 160,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:16+00:00",
+    "elapsed": 14.819571624975652,
+    "answer": "cdd50553b43f526a8d4bede1fae41b9ac246384ab0ad5a30939834b0ae42a1ac"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:57:01+00:00",
+    "job": "S0399",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c4b9aa94a8f2320ece06f61b3f978cdfb7977fcb4ceecbece26649f269ce9347",
+    "deadline": 165,
+    "bytes": 40487,
+    "thread_sha256": "2125c93476dcf1385a847d959e27f204b530aad6f8778641147c874c3e61ad8e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18070,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 160,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:16+00:00",
+    "elapsed": 14.819571624975652,
+    "answer": "cdd50553b43f526a8d4bede1fae41b9ac246384ab0ad5a30939834b0ae42a1ac"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 80,
+        "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+      },
+      {
+        "line": 83,
+        "text": "whose `parent.type` is `subscription_item_details` and that weren’t generated from an invoice item (`parent.subscription_item_details.invoice_item` is null)"
+      },
+      {
+        "line": 83,
+        "text": "unless the invoice line was directly updated with different metadata after creation."
+      }
+    ],
+    "summary": "Invoice Line Item `metadata` reflects current subscription metadata when `parent.type` is `subscription_item_details` and `parent.subscription_item_details.invoice_item` is null, unless the line was directly updated with different metadata after creation. The December reference resolves the earlier ambiguity about which lines inherit subscription metadata.",
+    "details": "- Check the nullable `parent` before testing both metadata conditions.\n- Interpret `livemode=false` as non-live, including sandbox objects.",
+    "change": "On November 7, 2026, the reference used `type=subscription` for metadata inheritance and described `livemode=false` for test mode (lines 79–83). On December 29, 2026, it specifies `parent.type=subscription_item_details` with `parent.subscription_item_details.invoice_item` null and explicitly includes sandboxes among non-live objects (lines 79–83). The direct metadata override exception is unchanged.",
+    "locator": "Attributes, lines 79–86",
+    "caption": "December 2026 Invoice Line Item object reference for subscription metadata inheritance, direct overrides and sandbox `livemode` values.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference describes the `line_item` response object. Callers reading its nullable `parent` should expect current subscription metadata when `parent.type` is `subscription_item_details` and `parent.subscription_item_details.invoice_item` is null, unless someone directly updated the line with different metadata after creation (lines 55–56 and 82–86). The non-live example has an `invoice_item_details` parent and does not illustrate that inheritance rule (lines 19–31).",
+      "On November 7, 2026, Stripe described subscription metadata inheritance using `type=subscription` and associated `livemode=false` with test mode (lines 79–83). On December 29, 2026, Stripe specifies that callers should check for `parent.type=subscription_item_details` and a null `parent.subscription_item_details.invoice_item` before relying on current subscription metadata, still subject to a direct update with different line metadata after creation. Treat `livemode=false` as non-live, including sandboxes (lines 79–86). These are documentation changes with no stated rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:56:21+00:00",
+    "job": "S0399",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9d5b9f21b41addf7c10e0ee7db526e451a4bb14ff7a39e3f655a4be833fd2f29",
+    "deadline": 165,
+    "bytes": 35006,
+    "thread_sha256": "f48ff277d376dd4db6323882d32f9299c96daf5cdc1a3516517cc734e7f4afc3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16676,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 541,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:01+00:00",
+    "elapsed": 40.56891412520781,
+    "answer": "13ee660e82cfbbf41d85da7bcd43ada09873ba6fc5af04e48398de2758944318"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:56:21+00:00",
+    "job": "S0399",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9d5b9f21b41addf7c10e0ee7db526e451a4bb14ff7a39e3f655a4be833fd2f29",
+    "deadline": 165,
+    "bytes": 35006,
+    "thread_sha256": "f48ff277d376dd4db6323882d32f9299c96daf5cdc1a3516517cc734e7f4afc3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16676,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 541,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:01+00:00",
+    "elapsed": 40.56891412520781,
+    "answer": "13ee660e82cfbbf41d85da7bcd43ada09873ba6fc5af04e48398de2758944318"
+  },
+  "source/approved.json": {
+    "job": "S0399",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0399",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Invoice Line Item object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoice-line-item/object\"\nraw_files:\n  - \"stripe-api-invoice-line-item-object-2026-12-29.md\"\n  - \"stripe-api-invoice-line-item-object-2026-11-07.md\"\ntags: [stripe, api-v1, invoices, line-items, billing, prorations]\n---\n\n## December 29, 2026 · The Invoice Line Item object\n\nInvoice Line Item `metadata` reflects current subscription metadata when `parent.type` is `subscription_item_details` and `parent.subscription_item_details.invoice_item` is null, unless the line was directly updated with different metadata after creation. The December reference resolves the earlier ambiguity about which lines inherit subscription metadata.\n\n- Check the nullable `parent` before testing both metadata conditions.\n- Interpret `livemode=false` as non-live, including sandbox objects.\n\nOn November 7, 2026, the reference used `type=subscription` for metadata inheritance and described `livemode=false` for test mode (lines 79–83). On December 29, 2026, it specifies `parent.type=subscription_item_details` with `parent.subscription_item_details.invoice_item` null and explicitly includes sandboxes among non-live objects (lines 79–83). The direct metadata override exception is unchanged.\n\nEvidence — [[raw/stripe-api-invoice-line-item-object-2026-12-29|The Invoice Line Item object, December 29]] · Attributes, lines 79–86\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference describes an Invoice Line Item as `line_item`. `amount` and the pre-discount, pre-tax `subtotal` are in the smallest currency unit. The nullable `invoice` identifies the containing Invoice and the nullable `parent` describes what generated the line (raw lines 50–62, 76–86 and 103–107).\n\n- [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration]] — 2025-03-31.basil reference. Typed parent relationships on Invoice, Invoice Item and Invoice Line Item.\n\n- [[source-stripe-api-invoiceitems-object#December 2025 Clover expandable invoice Price details]] — 2025-12-15.clover reference. Dated expandable nested Price in Invoice Item and Invoice Line Item readback.\n\n- [[raw/stripe-changelog-clover-2025-12-15-invoice-line-item-subtotal-2026-11-07]] — 2025-12-15.clover reference. Dated Invoice Line Item subtotal and amount distinction.\n\n## Discounts, metadata and period\n\nLine-level discounts apply before invoice discounts. The reference says prorations are always `discountable=false`. For lines with `type=subscription`, `metadata` reflects current subscription metadata unless different metadata was set directly on the line after creation (raw lines 67–74 and 82–83).\n\n> [!warning] Contradiction\n> The November metadata prose still uses top-level type=subscription. The Basil REST change lists top-level type as removed. Its typed parent guards identify provenance, while the effect on metadata inheritance remains open. See [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration]].\n\nThe `period` describes the subscription period, the span from proration calculation to period end, or an invoice item's creation time or period, depending on the line origin. Revenue Recognition uses this period to recognize and defer revenue when enabled (raw lines 85–89).\n\n- [[raw/stripe-changelog-2014-07-22-invoice-line-items-include-subscription-plans-quantities-2026-11-07]] — 2014-07-22 historical Stripe API change. Invoice line items now include subscription plans and quantities.\n\n- [[raw/stripe-changelog-2014-11-20-invoice-items-reflect-subscription-metadata-2026-11-07]] — November 2014 archived Subscription metadata on an Invoice Item of `type=subscription`.\n\n- [[raw/stripe-changelog-2015-04-07-updates-ending-periods-prorated-invoice-line-items-2026-11-07]] — 2015-04-07 historical Stripe API note. Updates how ending periods are calculated on prorated invoice line items.\n\n- [[raw/stripe-changelog-2017-12-14-invoice-line-items-must-set-description-2026-11-07]] — December 2017 archived populated Invoice Line Item `description`, including subscription-generated lines. The separately dated November 2026 object schema lists a nullable `description` (raw lines 64–65).\n\n- [[raw/stripe-changelog-2018-05-21-invoice-line-items-have-unique-ids-cannot-use-subscription-2026-11-07]] — 2018-05-21 archived Stripe API reference. Invoice Line Item identity and historical Subscription ID change.\n\n- [[raw/stripe-changelog-2018-10-31-descriptions-invoice-line-items-character-limit-2026-11-07]] — 2018-10-31 archived Stripe API reference. Invoice Line Item description length.\n\n- [[raw/stripe-changelog-2019-12-03-standardizes-invoice-line-item-ids-2026-11-07]] — 2019-12-03 archived Stripe API reference. Invoice Line Item ID formatting and response scope.\n\n- [[source-stripe-api-invoices-object#October 2024 Acacia pre-tax credit reporting]] — 2024-10-28.acacia reference. Invoice total_pretax_credit_amounts and Invoice Line Item pretax_credit_amounts.\n\n- [[source-stripe-api-invoices-object#March 2025 Basil invoice and credit note tax migration]] — 2025-03-31.basil reference. Invoice and Credit Note aggregate totals and line tax migration.\n\n- [[source-stripe-subscriptions-billing-mode#September 2025 Clover itemized proration discounts]] — 2025-09-30.clover reference. Dated Billing Mode proration discount representation on invoice surfaces.\n\n## Decimal quantity\n\nThe nullable integer `quantity` truncates the decimal precision and is planned for future deprecation. `quantity_decimal` is the nullable full-precision quantity, a non-negative decimal string with up to 12 decimal places. The reference gives no deprecation date. The non-live line fixture shows both fields and an invoice item parent (raw lines 9–48 and 97–101).\n\n- [[source-stripe-api-invoiceitems-object#March 2026 Dahlia Invoice Item decimal quantity]] — 2026-03-25.dahlia reference. Dated Invoice Item decimal-quantity inputs and readback compatibility.\n\n## Related\n\n- [[stripe-subscriptions-invoices#Metadata propagation]] — subscription metadata context.\n- [[stripe-subscriptions-prorations#Prorations and discounts]] — separate calculation and discount guidance.\n- [[source-stripe-subscriptions-invoices#Bulk update draft invoice line items]] — operation-scoped rules for updating draft lines.\n\n- [[source-stripe-api-invoiceitems-object#March 2025 Basil invoice item pricing migration]] — 2025-03-31.basil reference. Polymorphic pricing fields and separate writes and readback.\n\n## Raw Sources\n\n- [[raw/stripe-api-invoice-line-item-object-2026-12-29|December 29, 2026 · The Invoice Line Item object]]\n\n- [[raw/stripe-api-invoice-line-item-object-2026-11-07|Invoice Line Item object, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox.",
+          "location": "L80"
+        },
+        {
+          "text": "whose `parent.type` is `subscription_item_details` and that weren’t generated from an invoice item (`parent.subscription_item_details.invoice_item` is null)",
+          "location": "L83"
+        },
+        {
+          "text": "unless the invoice line was directly updated with different metadata after creation.",
+          "location": "L83"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0399-route",
+            "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-invoice-line-item-object#December 29, 2026 · The Invoice Line Item object|The Invoice Line Item object]] — December 2026 Invoice Line Item object reference for subscription metadata inheritance, direct overrides and sandbox `livemode` values.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-invoice-line-item-object-2026-12-29.md",
+      "raw_sha256": "ecc8832c918ada2cee08b21bfaeef86d3223e10d22fb98354adbf9bb5a6132c5",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 80,
+          "text": "Otherwise, the value is `false`, including for objects in a sandbox."
+        },
+        {
+          "line": 83,
+          "text": "whose `parent.type` is `subscription_item_details` and that weren’t generated from an invoice item (`parent.subscription_item_details.invoice_item` is null)"
+        },
+        {
+          "line": 83,
+          "text": "unless the invoice line was directly updated with different metadata after creation."
+        }
+      ],
+      "summary": "Invoice Line Item `metadata` reflects current subscription metadata when `parent.type` is `subscription_item_details` and `parent.subscription_item_details.invoice_item` is null, unless the line was directly updated with different metadata after creation. The December reference resolves the earlier ambiguity about which lines inherit subscription metadata.",
+      "details": "- Check the nullable `parent` before testing both metadata conditions.\n- Interpret `livemode=false` as non-live, including sandbox objects.",
+      "change": "On November 7, 2026, the reference used `type=subscription` for metadata inheritance and described `livemode=false` for test mode (lines 79–83). On December 29, 2026, it specifies `parent.type=subscription_item_details` with `parent.subscription_item_details.invoice_item` null and explicitly includes sandboxes among non-live objects (lines 79–83). The direct metadata override exception is unchanged.",
+      "locator": "Attributes, lines 79–86",
+      "caption": "December 2026 Invoice Line Item object reference for subscription metadata inheritance, direct overrides and sandbox `livemode` values.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference describes the `line_item` response object. Callers reading its nullable `parent` should expect current subscription metadata when `parent.type` is `subscription_item_details` and `parent.subscription_item_details.invoice_item` is null, unless someone directly updated the line with different metadata after creation (lines 55–56 and 82–86). The non-live example has an `invoice_item_details` parent and does not illustrate that inheritance rule (lines 19–31).",
+        "On November 7, 2026, Stripe described subscription metadata inheritance using `type=subscription` and associated `livemode=false` with test mode (lines 79–83). On December 29, 2026, Stripe specifies that callers should check for `parent.type=subscription_item_details` and a null `parent.subscription_item_details.invoice_item` before relying on current subscription metadata, still subject to a direct update with different line metadata after creation. Treat `livemode=false` as non-live, including sandboxes (lines 79–86). These are documentation changes with no stated rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S0399",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison. The chapter and standalone answers correctly identify the response object, nullable parent, both metadata inheritance conditions, unchanged direct override exception and sandbox meaning of livemode=false. The example is appropriately distinguished from the inheritance rule. All three quotes match current lines 80 and 83. The reciprocal caption accurately describes the dated chapter and its placement. No rollout is inferred, and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0399-route"
+      ]
+    },
+    "review_sha256": "cdd50553b43f526a8d4bede1fae41b9ac246384ab0ad5a30939834b0ae42a1ac",
+    "worker_sha256": "13ee660e82cfbbf41d85da7bcd43ada09873ba6fc5af04e48398de2758944318",
+    "baseline": "792cee6ce379c748574d519a2c208a2a9d41c6ae043b6fab5fef31985e6e1907"
+  }
+}

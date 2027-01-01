@@ -1,0 +1,70 @@
+{
+  "job_id": "api-treasury-outbound-payments-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/outbound_payments/object",
+  "raw_path": "raw/stripe-api-treasury-outbound-payments-object-2026-11-07.md",
+  "raw_sha256": "21c6474540f2ddeb40908b0b975dec634b1221fd2e041207b22445d3a9f21d0f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 124
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns `true` if the object can be canceled, and `false` otherwise.",
+      "location": "raw/stripe-api-treasury-outbound-payments-object-2026-11-07.md:58"
+    },
+    {
+      "text": "This field can be empty if the OutboundPayment was created using `destination_payment_method_data`.",
+      "location": "raw/stripe-api-treasury-outbound-payments-object-2026-11-07.md:73"
+    },
+    {
+      "text": "Only set when the status is `returned`.",
+      "location": "raw/stripe-api-treasury-outbound-payments-object-2026-11-07.md:103"
+    },
+    {
+      "text": "The status changes to `posted` once the OutboundPayment has been “confirmed” and funds have left the account, or to `failed` or `canceled`.",
+      "location": "raw/stripe-api-treasury-outbound-payments-object-2026-11-07.md:109"
+    },
+    {
+      "text": "If an OutboundPayment fails to arrive at its destination, its status will change to `returned`.",
+      "location": "raw/stripe-api-treasury-outbound-payments-object-2026-11-07.md:109"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "The root PSP catalog routes Stripe queries to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1–16, 479–492, 1368–1398 and Treasury/Outbound Payment/Financial Account lookup throughout",
+      "finding": "Existing Treasury-related routes point to React disclosures or Radar scope. No Treasury Outbound Payment lifecycle entry surfaced."
+    },
+    {
+      "path": "wiki/concepts/stripe-financial-account-disclosures.md",
+      "scope": "lines 1–27",
+      "finding": "React disclosure rendering and package-version limitations do not cover the server-side Outbound Payment object."
+    }
+  ],
+  "findings": [
+    "The Outbound Payment object separates whether cancellation is possible from lifecycle state. Posted records confirmation and departure of funds, while failure to arrive changes the state to returned.",
+    "A destination PaymentMethod ID can be absent for an inline-data creation and returned_details is only set in returned state."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The state distinctions and conditional fields answer practical diagnosis and reconciliation questions missing from the provider's existing disclosure and Radar routes.",
+  "proposed_routing": "A later Stripe-index Treasury Outbound Payments source entry should lead with state semantics and route to the pinned object attributes.",
+  "uncertainties": [
+    "The dated object schema and test-mode example do not establish API-version applicability, account eligibility, cancellation timing or successful delivery."
+  ],
+  "answers": {
+    "Q1": "The November 7, 2026 object snapshot at https://docs.stripe.com/api/treasury/outbound_payments/object describes a Treasury Outbound Payment tied to its funding FinancialAccount and associated expandable Transaction (raw lines 84-85 and raw lines 123-124). The `cancelable` boolean reports whether cancellation is possible (raw lines 57-58). `processing` means created and pending. A confirmed payment whose funds have left the account becomes `posted`, with `failed` and `canceled` also documented as alternatives. Failure to arrive yields `returned`; `returned_details` is only set in that state, and `status_transitions` records transition timestamps (raw lines 102-118). `expected_arrival_date` is an estimate (raw lines 81-82). The destination PaymentMethod ID may be empty for inline `destination_payment_method_data` creation, and the nullable regulatory receipt URL is provided for money movement considered regulated under Stripe’s licenses (raw lines 72-88). The test-mode example at raw lines 9-44 and the object description leave account eligibility, detailed creation/cancellation prerequisites and actual delivery unverified.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/treasury/outbound_payments/object. Root wiki/index.md routes to wiki/stripe-index.md. The closest Financial Account disclosures concept covers React UI disclosures, and indexed Radar sources concern rule scope. These routes supply context without providing a factual answer to whether `posted` proves destination arrival or what a later `returned` status signifies. The pinned object is factual evidence for the lifecycle, cancelability, conditional destination ID and receipt fields (raw lines 57-58, raw lines 72-88, and raw lines 102-124). Put the object under a Treasury Outbound Payments route and preserve the estimate, conditional fields, dated schema boundary and limited test-mode illustration (raw lines 9-44). Linked detail and regulatory references serve as navigation here."
+  }
+}

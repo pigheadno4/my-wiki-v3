@@ -1,0 +1,71 @@
+{
+  "job_id": "financial-connections-fundamentals",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/fundamentals",
+  "raw_path": "raw/stripe-financial-connections-fundamentals-2026-11-07.md",
+  "raw_sha256": "70dbf50d780d6e1b088a979eb67e0a432c91c00850f16625b9b22850852aa9f7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 161
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Return the session’s `client_secret` to your client.",
+      "location": "raw/stripe-financial-connections-fundamentals-2026-11-07.md:15"
+    },
+    {
+      "text": "Your integration doesn’t need to treat OAuth accounts differently than non-OAuth accounts.",
+      "location": "raw/stripe-financial-connections-fundamentals-2026-11-07.md:109"
+    },
+    {
+      "text": "Only cash-based accounts, such as checking and savings accounts, allow ACH",
+      "location": "raw/stripe-financial-connections-fundamentals-2026-11-07.md:124"
+    },
+    {
+      "text": "Account numbers are tokenized by default",
+      "location": "raw/stripe-financial-connections-fundamentals-2026-11-07.md:143"
+    },
+    {
+      "text": "your user needs to complete the authentication flow again with the new data permissions.",
+      "location": "raw/stripe-financial-connections-fundamentals-2026-11-07.md:159"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/financial_connections, lines 1180–1191",
+      "finding": "Routes to the individual API Session, Account and data retrieval authorities."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-sessions-create.md",
+      "scope": "Overview and Permissions and client return, lines 19–29",
+      "finding": "Provides API parameters and credential handoff, without the consent expansion and auth branch guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-accounts-refresh.md",
+      "scope": "Overview and Response and refresh status, lines 12–20",
+      "finding": "Supplies the separate asynchronous refresh and feature-state reference."
+    }
+  ],
+  "findings": [
+    "The guide establishes authentication/consent then refresh/retrieval as separate stages, including pre-collected consent gating, OAuth versus non-OAuth credential path and new consent to expand data.",
+    "Tokenized payment details and full account numbers for off-Stripe ACH have different eligibility, and only cash accounts can support ACH."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing endpoint summaries cover API shapes but do not unite user linking, OAuth/credential and approval boundaries, permission expansion and data retrieval.",
+  "proposed_routing": "Add a dated Financial Connections fundamentals route under wiki/stripe-index.md#api/financial_connections and cross-link wiki/sources/source-stripe-api-financial-connections-sessions-create.md#Permissions and client return and wiki/sources/source-stripe-api-financial-connections-accounts-refresh.md#Response and refresh status.",
+  "uncertainties": [
+    "The capture describes a Session example and only analogizes the broad flow to some Payments integrations. It does not demonstrate a specific financial institution, consent grant, data refresh, ACH movement or off-Stripe eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/financial-connections/fundamentals The November 7 guide describes two stages: server-created Financial Connections Session and client `collectFinancialConnectionsAccounts` with its `client_secret`, followed by server-initiated data refresh and retrieval after it completes. Successful linking creates an Account per authorized external account. The user selects an institution, consents, authenticates and selects accounts. Pre-collected Stripe-issued consent requires approval. SetupIntent payments can configure microdeposit fallback, and returning users can use Link with a Customer that has an email (raw lines 5-29, raw lines 31-99). Stripe typically defaults to OAuth when available. Bank-hosted flow sends Stripe a token for approved data without sharing credentials with Stripe, while non-OAuth can collect credentials at Stripe or a trusted partner. The integration treats the resulting accounts alike. Only cash-based accounts such as checking/savings allow ACH (raw lines 107-124). Last four digits, account category and available nickname come with collection. Server permissions request tokenized payment details, ownership, balances or transactions, with the user's consent. Default tokenized details can be used for ACH on Stripe; full account/routing details off Stripe have separate risk and eligibility criteria. Expanding granted data types requires the user to go through authentication with the new permissions (raw lines 126-161). The dated capture does not establish a grant or successful refresh or payment for an account.",
+    "Q2": "https://docs.stripe.com/financial-connections/fundamentals Use source_required. Add a dated fundamentals source within wiki/stripe-index.md#api/financial_connections, linked to the existing Sessions Create permissions and Account Refresh response/status anchors. The APIs give request shapes; this capture adds consent and credential boundaries, server/client stages, Link return-user context and reauthentication for more data, with approved-only exceptions and tokenized versus full details kept separate. Payment setup examples and deeper balance/use-case links are navigation (raw lines 9-29, raw lines 61-124, raw lines 126-161)."
+  }
+}

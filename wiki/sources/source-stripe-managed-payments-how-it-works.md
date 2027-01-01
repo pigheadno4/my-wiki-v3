@@ -2,14 +2,30 @@
 title: "How Managed Payments Works"
 type: source
 date_ingested: 2026-04-23
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/managed-payments/how-it-works"
 raw_files:
+  - "stripe-payments-managed-payments-how-it-works-2026-12-29.md"
   - "stripe-payments-managed-payments-how-it-works-2026-11-07.md"
   - "stripe-managed-payments-how-it-works-2025.md"
 tags: [stripe, managed-payments, merchant-of-record, link, adaptive-pricing, payment-methods, transaction-support, data-deletion]
 ---
+
+## December 29, 2026 · How Managed Payments works
+
+Stripe acts as merchant of record for digital products sold through Checkout or Payment Links. Eligible refund requests receive automatic approval without contacting the seller, who can change this preference in Managed Payments settings.
+
+- Klarna and Afterpay are disabled by default. Contact Stripe support to request access. Both are US-only, one-time methods that require local currency presentment and lack Adaptive Pricing support.
+- ACH Direct Debit (US), SEPA Direct Debit (EU plus CH, GB, GI, IS, LI, MC, NO and SM) and BLIK (Poland) are in Private Preview. All three list one-time and recurring support, require local currency presentment and support Adaptive Pricing for conversion.
+
+On November 7, 2026, the guide described conditional refunds within 60 days of the original transaction and linked to payment method settings (lines 89–91, 105–107). On December 29, 2026, it retained that refund window and documented automatic approval for eligible requests, the seller’s preference control and the support request needed for default-disabled Klarna and Afterpay (lines 89–93, 107–109). Their US one-time limits stayed the same. December added three Private Preview methods to the matrix (November lines 109–128, December lines 111–135).
+
+Evidence — [[raw/stripe-payments-managed-payments-how-it-works-2026-12-29|How Managed Payments works, December 29]] · Refund support, lines 89–93, and Payment method availability, lines 105–135
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -23,6 +39,9 @@ The separate [[source-stripe-managed-payments-setup]] guide requires eligible Pr
 - **Checkout.** Customers see **Sold through Link** and can sign in to Link, create an account, or pay as a guest. Adaptive Pricing is on by default, subject to the method's local currency and Adaptive Pricing support. The checkout footer shows standardized payment terms and can include merchant terms of service and privacy policy links configured in Checkout settings. The November guide disallows custom domains on Managed Payments checkouts.
 - **Statements and receipts.** The statement uses `LINK.COM* [Your statement descriptor]`. Link sends receipts and invoices with PDFs, and sends refund or credit-note notifications. Dashboard receipt settings do not control these notifications.
 - **Orders and subscriptions.** Customers use [Link order tools](https://link.com) to view orders and manage subscriptions, payment methods, and billing addresses. Guests are prompted to create a Link account for these tools. The seller can also offer the Customer Portal or its own subscription management. The guide broadly permits Dashboard or API subscription updates and specifically disallows direct API updates to `subscription.default_payment_method` on subscriptions created by Managed Payments-enabled Checkout Sessions. Customers can update that field through the Customer Portal.
+
+- [[source-stripe-api-subscriptions-update]] — General Subscription Update API fields. The Managed Payments Checkout-created subscription restriction on `default_payment_method` above applies separately.
+
 - **Fraud.** Stripe uses AI and real-time [Radar](https://docs.stripe.com/radar.md) monitoring for fraud. Stripe configures the rules and maintains blocklists.
 
 ## Transaction support and refunds
@@ -100,6 +119,8 @@ The November guide lists possible payment processors among Stripe's acquiring af
 - [[source-stripe-managed-payments-update-checkout]] — update an existing Checkout integration
 
 ## Raw Sources
+
+- [[raw/stripe-payments-managed-payments-how-it-works-2026-12-29|December 29, 2026 · How Managed Payments works]]
 
 - [[raw/stripe-payments-managed-payments-how-it-works-2026-11-07]] — complete November 7, 2026 operational guide
 - [[raw/stripe-managed-payments-how-it-works-2025]] — verbatim April 23, 2026 operational guide (133 lines, one checkout image)

@@ -1,0 +1,52 @@
+{
+  "job_id": "api-subscription-items-create",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Subscriptions — Modify Subscriptions\"\ntype: source\ndate_ingested: 2026-05-13\ndate_updated: 2026-12-01\noriginal_format: webpage\nraw_files:\n  - \"stripe-api-subscription-items-create-2026-11-07.md\"\n  - \"stripe-subscriptions-modify-2026.md\"\ntags: [stripe, billing, subscriptions, prorations, pending-updates, modify]\n---\n\n## Summary\n\nHub page covering how to change existing subscriptions without canceling and recreating them. Key contribution: the billing-related vs non-billing updates distinction, and how discount changes interact with prorations in the same API call.\n\n## Billing impacts\n\nTwo categories of subscription changes:\n\n- **Billing-related updates** — create prorations and can generate invoices: changing prices, quantities, billing periods, adding or removing subscription items.\n- **Non-billing updates** — apply immediately with no prorations: metadata, payment methods, tax settings, discount-only changes.\n\n### Configuration updates\n\nMetadata and payment method updates don't generate invoices even with `proration_behavior=always_invoice` because they don't change the amount owed for the current billing period.\n\n### Discount-only changes\n\nUpdating coupons or promotion codes alone doesn't create proration invoice items — the new discount applies to the next invoice only.\n\n**Mixed call behavior**: if you combine a discount change with a proration-triggering update (e.g. quantity change) in the same API call, Stripe calculates the proration using the **updated discount state**.\n\n### November 2026 Subscription Item Create API\n\nThe [November 7 Create reference](https://docs.stripe.com/api/subscription_items/create) documents `POST /v1/subscription_items`. It adds a new item to a required existing Subscription ID and leaves the other items in place. Use a Price ID or inline `price_data`. Success returns the created Subscription Item, and failure raises an error (raw lines 5–7, 26–35, 79–82, 111–115 and 138–140).\n\nFor an update requiring payment with `collection_method=charge_automatically` (raw lines 96–109):\n\n- `allow_incomplete` is the default since API version `2019-03-14`. Failed payment moves the Subscription to `past_due`, with automatic retries when configured. If payment requires action, Stripe sends `invoice.payment_action_required` and the integration handles the next action.\n- `default_incomplete` moves the Subscription to `past_due` without attempting payment. Explicitly confirm the invoice's PaymentIntent. The resulting invoice has `auto_advance=false`.\n- `error_if_incomplete` returns HTTP `402` on payment failure without applying the update. It cannot handle a payment requiring customer action and was the default before API version `2019-03-14`.\n- `pending_if_incomplete` creates a pending update on payment failure and applies it only if payment later succeeds. See [[source-stripe-subscriptions-pending-updates]] for attributes and payment method limits.\n\n`create_prorations` is the default and creates applicable items, with immediate invoicing only in qualifying cases. `always_invoice` invoices prorations immediately and `none` disables them for the request. `proration_date` calculates the amounts as of the given time and can match a preview (raw lines 117–130). See [[source-stripe-subscriptions-prorations]] for the separate guide.\n\nThe `2026-10-28.endive` secret-key fixture sends a Subscription, Price and quantity `2`. The response shows a created item with a test-mode recurring Price. It does not show a successful invoice payment (raw lines 9–77).\n\n## Pending updates\n\nFor changes that automatically trigger a new invoice, use [pending updates](https://docs.stripe.com/billing/subscriptions/pending-updates.md) so that changes only apply if the new invoice is successfully paid.\n\n## Use cases covered by sub-guides\n\n| Topic | What it covers |\n|---|---|\n| Change billing period | Adjust billing date |\n| Change prices | Upgrade / downgrade |\n| Cancel | Manually cancel subscriptions |\n| Pause payment | Temporarily stop collecting payments |\n| Apply discounts | Coupons and promotion codes |\n| Trial periods | Delay payments |\n| Quantities | Multiple quantities of a product |\n| Taxes | Stripe Billing + Stripe Tax |\n| Payment methods | Allow/restrict payment methods per subscription |\n| Prorations | Handle prorations for modified subscriptions |\n\n## Related pages\n\n- [[stripe-subscriptions]] — concept page\n- [[stripe-subscriptions-coupons]] — discount / coupon behavior\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-api-subscription-items-create-2026-11-07|Create a Subscription Item API, captured 2026-11-07]]\n- [[stripe-subscriptions-modify-2026]] — verbatim Stripe docs webpage\n",
+  "quotes": [
+    {
+      "text": "Adds a new item to an existing subscription. No existing items will be changed or replaced.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:7"
+    },
+    {
+      "text": "Controls how Stripe handles payment when a subscription update requires payment and `collection_method=charge_automatically`.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:97"
+    },
+    {
+      "text": "You must request explicit confirmation of the Invoice’s PaymentIntent.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:103"
+    },
+    {
+      "text": "If payment fails, return an HTTP `402` status code and don’t update the subscription.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:106"
+    },
+    {
+      "text": "which applies only if the payment eventually succeeds.",
+      "location": "raw/stripe-api-subscription-items-create-2026-11-07.md:109"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "api-subscription-items-create-create",
+        "target_path": "wiki/concepts/stripe-subscriptions.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-stripe-subscriptions-modify#November 2026 Subscription Item Create API]] — Item addition with payment and proration controls.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-api-subscription-items-create-2026-11-07.md",
+  "raw_sha256": "33dc1fe396ded3d3da5efe64b36df3e969a3a992cdfedd51d65f9dbf291bcaaa",
+  "status": "candidate_ready"
+}

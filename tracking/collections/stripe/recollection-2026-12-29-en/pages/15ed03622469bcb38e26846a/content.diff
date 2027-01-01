@@ -1,0 +1,85 @@
+--- raw/stripe-custom-objects-get-started-2026-11-07.md
++++ raw/stripe-custom-objects-get-started-2026-12-29.md
+@@ -9,10 +9,10 @@
+ To follow this guide, you need:
+ 
+ - Node.js 22 or later and pnpm 10.
+-- The [Stripe CLI](https://docs.stripe.com/stripe-cli.md) 1.52.1 or later, with the apps plugin 1.22.0 or later and the generate plugin 0.12.0 or later.
++- The [Stripe CLI](https://docs.stripe.com/stripe-cli.md) 1.52.1 or later, with the apps plugin 1.25.1 or later and the generate plugin 0.13.0 or later.
+ - A Stripe account with access to the custom objects private preview, and a [sandbox](https://docs.stripe.com/sandboxes.md) to build in.
+ - Your sandbox secret key in the `STRIPE_SECRET_KEY` environment variable. Use a restricted API key with `Write` access to `Object Records`, under **Extend** in the Dashboard, for record requests. The examples read the key from the environment, so you don’t put the key in your code. See [best practices for managing secret keys](https://docs.stripe.com/keys-best-practices.md).
+-- API version `2026-10-28.preview` or later. The Stripe CLI and the generated SDK don’t use this version by default, so set it on every request. Set it in the `Stripe-Version` header for API calls, with the `--stripe-version` flag for the Stripe CLI, and with `apiVersion` when you create an SDK client.
++- API version `2026-10-28.preview` or later. The Stripe CLI and the generated SDK don’t use this version by default, so set it on every request. Set it in the `Stripe-Version` header for API calls, with the `--stripe-version` flag for the Stripe CLI, and with `apiVersion` in the SDK request options.
+ 
+ ## Install the CLI plugins
+ 
+@@ -41,7 +41,7 @@
+ stripe generate app support-desk --id com.example.support-desk --display-name "Support desk"
+ ```
+ 
+-This creates a project with a `custom-objects/` folder for your definitions, a `ui/` folder for Dashboard UI, and a `stripe-app.yaml` file, which is your [app manifest](https://docs.stripe.com/stripe-apps/reference/app-manifest.md). Choose the app ID carefully. After you upload the app, you can’t change it.
++This creates a project with a `custom-objects/` folder for your definitions, a `ui/` folder for Dashboard UI, and a `stripe-app.yaml` file, which is your [app manifest](https://docs.stripe.com/stripe-apps/reference/app-manifest.md). Choose the app ID carefully. You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it.
+ 
+ ## Define a custom object
+ 
+@@ -106,18 +106,20 @@
+ 
+ Requests that create, retrieve, update, list, or search records name the version of your custom object definitions to use, in the `Stripe-Custom-Object-Versions` header:
+ 
+-```bash
+-curl https://api.stripe.com/v2/extend/objects/support_tickets \
++```curl
++curl -X POST https://api.stripe.com/v2/extend/objects/support_tickets \
+   -H "Authorization: Bearer $STRIPE_SECRET_KEY" \
+   -H "Stripe-Version: 2026-10-28.preview" \
+   -H "Stripe-Custom-Object-Versions: support_tickets@0.0.1" \
+-  -H "Content-Type: application/json" \
+-  -d '{
++  --json '{
+     "fields": {
+-      "subject": "Order arrived damaged",
+-      "status": "open",
+-      "priority": 3,
+-      "customer": {"type": "customer", "id": "cus_abc123"}
++        "subject": "Order arrived damaged",
++        "status": "open",
++        "priority": 3,
++        "customer": {
++            "type": "customer",
++            "id": "cus_abc123"
++        }
+     }
+   }'
+ ```
+@@ -137,13 +139,7 @@
+ ```javascript
+ import SupportDesk from '../generated-sdk/node/cjs/stripe.cjs.node.js';
+ 
+-const client = new SupportDesk(process.env.STRIPE_SECRET_KEY, {
+-  apiVersion: '2026-10-28.preview',
+-  maxNetworkRetries: 0,
+-});
+-const versions = {
+-  headers: { 'Stripe-Custom-Object-Versions': 'support_tickets@0.0.1' },
+-};
++const client = new SupportDesk(process.env.STRIPE_SECRET_KEY);
+ 
+ const ticket = await client.v2.extend.objects.supportTickets.create(
+   {
+@@ -154,12 +150,13 @@
+       customer: { type: 'customer', id: 'cus_abc123' },
+     },
+   },
+-  versions,
++  {
++    apiVersion: '2026-10-28.preview',
++    headers: { 'Stripe-Custom-Object-Versions': 'support_tickets@0.0.1' },
++  },
+ );
+ console.log(ticket.id);
+ ```
+-
+-The generated SDK retries some failed requests automatically. Creating a record doesn’t support idempotency keys, so a retry can create a duplicate record. This example sets `maxNetworkRetries: 0` to disable configurable retries, but the SDK can still retry one time after certain closed-connection errors. Store your own identifier in a field to reconcile an uncertain result. See [Private-preview limitations](https://docs.stripe.com/custom-objects/limitations.md).
+ 
+ Replace `cus_abc123` with the ID of a customer in your sandbox, create the `scripts` directory if it doesn’t exist, and run `node scripts/demo.mjs`. The example includes the `Stripe-Custom-Object-Versions` header in the request options. Object names with more than one word use camelCase in the SDK (`supportTickets`).
+ 

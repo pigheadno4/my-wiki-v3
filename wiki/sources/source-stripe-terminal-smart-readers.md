@@ -2,14 +2,31 @@
 title: "Stripe Terminal: Smart Readers Overview"
 type: source
 date_ingested: 2026-05-01
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/terminal/smart-readers"
 raw_files:
+  - "stripe-terminal-smart-readers-2026-12-29.md"
   - "stripe-terminal-smart-readers-2026-11-07.md"
   - "stripe-terminal-smart-readers-2025.md"
 tags: [stripe, stripe-terminal, smart-readers, s700, s710, wisepos-e, verifone]
 ---
+
+## December 29, 2026 · Stripe Terminal smart readers
+
+Stripe’s December 29 overview lists the Terminal S710 in 39 markets, up from 24 in November. The expanded list includes Germany and Japan, both absent from the November overview.
+
+- Choose a reader by market and integration. Smart readers support JavaScript, iOS, Android and React Native SDKs over the internet. Stripe also lists BBPOS WisePOS, T600, S700/S710 and Verifone readers for server-driven integration.
+- Leave idle readers powered for automatic updates at midnight in the assigned location’s time zone. An unplugged reader may update when powered on again. Reboot to check manually.
+- The overview describes a daily midnight PCI restart and morning POS app disconnection. The earlier wiki chapter separately identifies midnight as the default under the configurable reboot-window guide.
+
+The 2026-11-07 overview listed 24 S710 markets (line 17). The 2026-12-29 overview retains all 24 and adds AT, CH, CZ, DE, DK, ES, FI, IT, JP, LU, NL, NO, PL, PT and SE, bringing the total to 39 (line 17). Both captures retain the same integration guidance, other reader market lists and update and restart instructions (lines 9–16, 18–22 and 24–28). The December listing establishes neither rollout timing nor account eligibility.
+
+Evidence — [[raw/stripe-terminal-smart-readers-2026-12-29|Stripe Terminal smart readers, December 29]] · 2026-12-29 lines 9–11 for purchasing and integration, lines 13–22 for reader markets, especially S710 at line 17, and Reader software updates at lines 24–28.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -47,6 +64,8 @@ The 2026-05-01 overview listed ten S710 markets: US, CA, GB, IE, SG, AU, NZ, FR,
 - [[source-stripe-terminal-reboot-time]] — default and configurable reboot windows
 
 ## Raw Sources
+
+- [[raw/stripe-terminal-smart-readers-2026-12-29|December 29, 2026 · Stripe Terminal smart readers]]
 
 - [[raw/stripe-terminal-smart-readers-2026-11-07|Stripe Terminal smart readers overview captured 2026-11-07]]
 - [[raw/stripe-terminal-smart-readers-2025|Stripe Terminal smart readers overview captured 2026-05-01]]

@@ -1,0 +1,56 @@
+--- raw/stripe-tax-imports-2026-11-07.md
++++ raw/stripe-tax-imports-2026-12-29.md
+@@ -38,12 +38,12 @@
+ | `transaction_version` | Number (Optional) | `1`, `1712863281` (Unix timestamp) | Numeric field to specify the most recent version of the transaction. Defaults to `1`. |
+ | `provider` | Text (Required) | `amazon`, `tax_jar`, `shopify` | External source of the transaction |
+ | `liable_transaction_id` | Text (Required for Refund or Void) | `order_abc123` | Source transaction ID that this refund or void is handling |
+-| `tax_rules_at` | Date and time (`yyyy-MM-dd HH:mm:ss z`) (Required) | `2024-02-22 18:42:47 UTC` | Date used to determine the tax rules and rates |
++| `tax_rules_at` | Date and time (`yyyy-MM-dd HH:mm:ss z`) (Required) | `2024-02-22 18:42:47 UTC` | Date used to determine the tax rules and rates.6 |
+ | `created_at` | Date and time (`yyyy-MM-dd HH:mm:ss z`) (Required) | `2024-02-22 18:42:47 UTC` | Transaction creation date. Stored in transaction metadata as `external_created_at`.4 |
+-| `posted_at` | Date and time (`yyyy-MM-dd HH:mm:ss z`) (Required) | `2024-02-22 18:42:47 UTC` | The date that liability is assumed or reduced |
++| `posted_at` | Date and time (`yyyy-MM-dd HH:mm:ss z`) (Required) | `2024-02-22 18:42:47 UTC` | The date that liability is assumed or reduced.6 |
+ | `currency` | Text ([ISO 4217](https://docs.stripe.com/currencies.md)) (Required) | `USD`, `EUR`, `GBP` | Settlement currency of the transaction |
+ | `tax_exempt` | Either `exempt`, `none`, or `reverse` (Required) | `exempt` | Tax exempt status of the transaction |
+-| `line_item.id` | Text (Required) | `item_123` | ID of the line item |
++| `line_item.id` | Text (Required) | `item_123` | ID of the line item, must be unique across all line items and shipping line items. |
+ | `line_item.amount` | Decimal number1 (Optional) | `150.50` | Total amount for the line item **after applying discounts and including tax** |
+ | `line_item.product_id` | Text (Optional) | `prod_123` | Stripe product ID |
+ | `line_item.product_name` | Text (Optional) | `Premium Widget` | User-provided product name. Stored in line item metadata as `external_product_name`.4 |
+@@ -56,7 +56,7 @@
+ | `line_item.quantity` | Decimal number (Required) | `1`, `2`, `3.5` | Quantity of the unit |
+ | `line_item.amount_discount` | Decimal number1 (Optional) | `10.00` | Discount for given line item |
+ | `line_item.amount_tax` | Decimal number1 (Required) | `12.18` | Total amount of tax collected for the given line item |
+-| `shipping_line_item.id` | Text (Required if using shipping)2 | `ship_123` | External shipping line item ID |
++| `shipping_line_item.id` | Text (Required if using shipping)2 | `ship_123` | ID of the shipping line item, must be unique across all line items and shipping line items. |
+ | `shipping_line_item.tax_behavior` | Either `exclusive` (default) or `inclusive` (Optional) | `exclusive` | Tax behavior for shipping line item |
+ | `shipping_line_item.amount` | Decimal number1 (Required if using shipping) | `5.99` | Cost of shipping before applying discounts and before tax (if exclusive) or including tax (if inclusive) |
+ | `shipping_line_item.amount_tax` | Decimal number1 (Required if using shipping) | `0.48` | Tax collected for shipping line item |
+@@ -87,7 +87,9 @@
+ 
+ 4 Use retained metadata for reporting and reconciliation.
+ 
+-5 Product tax codes with **Required** in the **Performance location requirement** column of the [product tax codes table](https://docs.stripe.com/tax/tax-codes.md) aren’t supported for imported transactions because imports don’t include performance location data.
++5 Product tax codes with **Required** in the **Performance location requirement** column of the [product tax codes table](https://docs.stripe.com/tax/tax-codes.md) aren’t supported for imported transactions. Imports don’t include performance location data, so these codes aren’t supported for them.
++
++6 `tax_rules_at` and `posted_at` must be on or after October 1, 2023, and no more than 31 days in the future.
+ 
+ [Download example CSV file](https://docs.stripecdn.com/73c0497bfcbc1b8be1fbe75b3cbadfbd0119d3629f16ef97161505002f731ac8.csv)
+ 
+@@ -141,7 +143,7 @@
+   - All `tax_ids.*` fields
+   - All `shipping_line_item.*` fields
+ 
+-#### Correcting transactions
++#### Correct transactions 
+ 
+ To correct any previously imported transaction:
+ 
+@@ -229,7 +231,7 @@
+ 
+ #### Processing time
+ 
+-It takes up to 2 days for the applicable processed transactions to be reflected in some Stripe Tax reports and interfaces.
++It usually takes up to 24 hours, but sometimes up to 3 days, for the applicable processed transactions to be reflected in some Stripe Tax reports and interfaces.
+ 
+ ## See also
+ 

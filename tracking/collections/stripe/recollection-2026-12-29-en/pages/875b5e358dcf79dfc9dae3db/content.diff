@@ -1,0 +1,198 @@
+--- raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md
++++ raw/stripe-issuing-integration-guides-embedded-finance-2026-12-29.md
+@@ -19,6 +19,10 @@
+ 3. Configure your [Connect platform branding settings](https://dashboard.stripe.com/settings/connect/stripe-dashboard/branding) for your business and add an icon.
+ 
+ ## Create connected accounts
++
++> #### Accounts v2 API compatibility
++> 
++> The Accounts v2 API doesn’t support Issuing and Treasury workflows. If you have accounts created with Accounts v2, you can use Accounts v1 to manage the `treasury` and `card_issuing` capabilities. For details, see [Use Accounts as customers](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md).
+ 
+ ### Create a connected account 
+ 
+@@ -73,7 +77,7 @@
+ If a connected account already exists, you can add the requisite capabilities by specifying the connected account `id` in the request:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "controller[stripe_dashboard][type]=none" \
+   -d "controller[fees][payer]=application" \
+@@ -103,7 +107,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_links \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d account={{CONNECTED_ACCOUNT_ID}} \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   --data-urlencode "refresh_url=https://example.com/reauth" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d type=account_onboarding
+@@ -201,7 +205,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/financial_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "supported_currencies[]=usd" \
+   -d "features[card_issuing][requested]=true" \
+   -d "features[deposit_insurance][requested]=true" \
+@@ -220,7 +224,7 @@
+ {
+   "object": "treasury.financial_account",
+   "created": 1612927106,
+-  "id": "fa_123",
++  "id": "{{FINANCIAL_ACCOUNT_ID}}",
+   "country": "US",
+   "supported_currencies": ["usd"],
+   "active_features": ["card_issuing"],
+@@ -234,7 +238,7 @@
+ }
+ ```
+ 
+-Activation might be instantaneous for some features (for example, `card_issuing`). However, other features, like `financial_addresses.aba`, [activate asynchronously](https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features.md#webhooks) and might stay `pending` for up to 30 minutes while Stripe communicates with external systems. After all of the relevant features are active, you get confirmation on the `treasury.financial_account.features_status_updated` webhook listener. See [Available features](https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features.md#available-features) for more information on financial account features.
++Activation might be instantaneous for some features (for example, `card_issuing`). However, other features, such as `financial_addresses.aba`, [activate asynchronously](https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features.md#webhooks) and might stay `pending` for up to 30 minutes while Stripe communicates with external systems. After all of the relevant features are active, you get confirmation on the `treasury.financial_account.features_status_updated` webhook listener. See [Available features](https://docs.stripe.com/treasury/connect/legacy/v1/account-management/financial-account-features.md#available-features) for more information on financial account features.
+ 
+ ### Link a bank account 
+ 
+@@ -243,7 +247,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d attach_to_self=true \
+   -d "flow_directions[]=inbound" \
+   -d "flow_directions[]=outbound" \
+@@ -299,7 +303,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[financial_account][enabled]=true" \
+   -d "components[financial_account][features][send_money]=true" \
+   -d "components[financial_account][features][transfer_balance]=true" \
+@@ -326,9 +330,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/treasury/inbound_transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d origin_payment_method={{PAYMENT_METHOD_ID}} \
+-  -d financial_account={{FINANCIAL_ACCOUNT_ID}} \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "origin_payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}" \
+   -d amount=20000 \
+   -d currency=usd \
+   -d "description=Funds for repair" \
+@@ -340,7 +344,7 @@
+ ```json
+ {
+     "id": "{{INBOUND_TRANSFER_ID}}",
+-    "object": "inbound_transfer",
++    "object": "treasury.inbound_transfer",
+     "amount": 20000,
+     "created": 1648071297,
+     "currency": "usd",
+@@ -385,7 +389,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[issuing_cards_list][enabled]=true" \
+   -d "components[issuing_cards_list][features][card_management]=true" \
+   -d "components[issuing_cards_list][features][cardholder_management]=true" \
+@@ -426,7 +430,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cardholders \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "name=Jenny Rosen" \
+   --data-urlencode "email=jenny.rosen@example.com" \
+   --data-urlencode "phone_number=+18008675309" \
+@@ -455,16 +459,18 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards \
+   -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d currency=usd \
+   -d type=virtual \
+-  -d "cardholder={{ISSUINGCARDHOLDER_ID}}"
++  -d "cardholder={{CARDHOLDER_ID}}" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}"
+ ```
+ 
+ Stripe returns a `Card` object on creation, and sends the `issuing_card.created` webhook event:
+ 
+ ```json
+ {
+-  "id": "ic_1NvPjF2SSJdH5vn2OVbE7r0b",
++  "id": "{{CARD_ID}}",
+   "object": "issuing.card",
+   "brand": "Visa",
+   ...
+@@ -476,8 +482,9 @@
+ You need to activate the card before a user can use it. While you can activate virtual cards in the same API call you used to create it, you must activate physical cards separately. When ready, activate the card by marking the `status` as `active`:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/cards/{{ISSUINGCARD_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
++curl https://api.stripe.com/v1/issuing/cards/{{CARD_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d status=active
+ ```
+ 
+@@ -485,7 +492,7 @@
+ 
+ ```json
+ {
+-  "id": "ic_1NvPjF2SSJdH5vn2OVbE7r0b",
++  "id": "{{CARD_ID}}",
+   "object": "issuing.card",
+   "brand": "Visa",
+   ...
+@@ -510,7 +517,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/test_helpers/issuing/authorizations \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "card={{ISSUINGCARD_ID}}" \
++  -d "card={{CARD_ID}}" \
+   -d amount=1000 \
+   -d authorization_method=chip \
+   -d "merchant_data[category]=taxicabs_limousines" \
+@@ -526,7 +533,7 @@
+ 
+ ```json
+ {
+-  "id": "iauth_1NvPyY2SSJdH5vn2xZQE8C7k",
++  "id": "{{AUTHORIZATION_ID}}",
+   "object": "issuing.authorization",
+   "amount": 1000,
+   ...
+@@ -538,9 +545,9 @@
+ You can use retrieve the balance details of the financial account and see the impact of the authorization:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/treasury/financial_accounts/{{TREASURYFINANCIALACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++curl https://api.stripe.com/v1/treasury/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ The API response is a `FinancialAccount` object with a `balance` hash that details the funds and their availability:
+@@ -565,7 +572,7 @@
+ Capture the funds using the following code:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{ISSUINGAUTHORIZATION_ID}}/capture \
++curl -X POST https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{AUTHORIZATION_ID}}/capture \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 

@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S4285",
+    "stage": "source",
+    "raw_sha256": "91bcbbbb7ff7f22dd7a9c6aed8c1539ba9f3cbc11a43e515c3fe0fca263b3775",
+    "result_sha256": "a7832996113458d02a6d61f7045a51d2653e7c3ebfe2427da16b47eb4bb80c63",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S4285",
+    "receipt": "cf3f04a10b32eefd8a4e6e1f1c09b6b9ec77989dc86e324d079207ab1b44fd3f",
+    "cues": "9a3bd62f152ca6139c80c4e25889fd8fb952417b370ed1ee8d399d242b973623",
+    "findings": [],
+    "seconds": 0.0011310840491205454
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "4fe4b73c9b92e37f69610ffce5d84f50ad537524aace58b4c3fbcaced6c057ee",
+    "initial": {
+      "attempt": 1,
+      "job": "S4285",
+      "receipt": "cf3f04a10b32eefd8a4e6e1f1c09b6b9ec77989dc86e324d079207ab1b44fd3f",
+      "cues": "9a3bd62f152ca6139c80c4e25889fd8fb952417b370ed1ee8d399d242b973623",
+      "findings": [],
+      "seconds": 0.0011117919348180294
+    },
+    "clock": 1820956.243103166
+  },
+  "source/1/input.json": {
+    "job_id": "S4285",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-receipts.md",
+    "canonical_url": "https://docs.stripe.com/receipts",
+    "raw_path": "raw/stripe-receipts-2026-12-29.md",
+    "raw_sha256": "91bcbbbb7ff7f22dd7a9c6aed8c1539ba9f3cbc11a43e515c3fe0fca263b3775",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "2b2c2148efd2f23541b33f2407c59a99f661751db2fdb145cfe21fd51a09a149",
+    "concept_baseline": "958856a4eeb31c1f6196d91a8651dae0ef4e83a426e99361b96c7c5620d568ff"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4285",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Receipts and Paid Invoices\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/receipts\"\nraw_files:\n  - \"stripe-receipts-2026-12-29.md\"\n  - \"stripe-receipts-2026-11-07.md\"\n  - \"stripe-receipts-2026.md\"\ntags: [stripe, receipts, refunds, invoices, connect, payment-links, checkout]\n---\n\n## December 29, 2026 · Receipts and paid invoices\n\nStripe creates receipts for successful payments and refunds, but email delivery depends on the recipient, payment mode and settings. For a paid invoice, the PDF shows the payment date as the due date. Send the customer the receipt to show payment.\n\n- For Connect direct charges, platforms sending their own receipts must omit the payment’s receipt email and ensure **Successful payments** is off on the connected account. Dashboard users on that account can change the setting themselves.\n- Stripe adds a donation disclosure by default to emailed payment receipts for US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal business name and EIN. Only eligible accounts see the opt-out under **Customer emails**. Changes leave previously emailed receipts intact, while Dashboard **View receipt** uses current details and settings even for earlier payments.\n\nOn 2026-11-07, the guide described paid invoice creation, required business details and Connect settings ownership (lines 73–90, 185–194, 209–221). On 2026-12-29, it added the invoice PDF date explanation, nonprofit disclosure rules and instructions to prevent duplicate direct-charge emails (lines 81, 194–209, 238–250). The branding table was reformatted without changing image requirements (November lines 165–174, December lines 167–174).\n\nEvidence — [[raw/stripe-receipts-2026-12-29|Receipts and paid invoices, December 29]] · Paid invoice receipts, lines 73–116. Donation disclosure, lines 194–209. Connect receipts and Stop Stripe receipt emails for direct charges, lines 226–250.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe 2026-11-07 [[stripe|Stripe]] guide distinguishes creating a receipt, delivering it by email, and optionally creating an itemized paid invoice for a one-time purchase. Stripe creates receipts for all successful payments and refunds, including invoice and subscription payments. Email delivery has separate conditions.\n\n## Automatic and Manual Receipts\n\n- **Automatic email** — In the November guide, the payment needs a recipient and live-mode success, and the business needs the required public contact details. In Customer emails settings, enable **Successful payments** or **Refunds** as applicable. For delayed methods, Stripe waits for confirmation of success.\n- **Explicit recipient** — The November overview uses the payment's receipt email when supplied, otherwise the payment's Customer email. A Customer object is optional. At PaymentIntent creation, an explicit `receipt_email` sends on live-mode success even with **Successful payments** disabled. For Checkout Sessions, set `payment_intent_data.receipt_email`.\n- **Manual email** — For successful payments or refunds, use **Send receipt** in the Dashboard payment's **Receipt history**. Multiple recipients can be entered as a comma-separated list. The payment page shows up to 10 receipts. The May guide also documents a customer-page send shortcut.\n- **Refund recipient** — The May guide describes automatic refund receipts to the original charge email when **Refunds** is enabled, along with manual Dashboard sends. Both captures describe a separate Mexico Dashboard refund-receipt download that includes refund status and type.\n\n> [!warning] Dated automatic-email guidance\n> The 2026-05-11 guide describes a possible automatic test receipt when the email belongs to the operator or a verified user with testing-environment access. The 2026-11-07 guide says test payments do not trigger automatic receipt email and directs users to manual Dashboard sends.\n> The separate 2026-04-22 [[source-stripe-email-receipts|advanced Payment Intents guide]] says `receipt_email` is additional to the Customer email and any additional recipients configured for that Customer. The November general overview describes receipt-address precedence. The dates and integration scopes leave recipient multiplicity across integrations unresolved.\n\n## Receipt URLs and Downloads\n\nUse `Charge.receipt_url` from the related Charge. The May guide says the browser receipt shows the Charge's latest state, including refunds, and has a unique receipt number. November distinguishes a persistent receipt from its link, which expires after 30 days. After expiry, the customer supplies the original transaction email and Stripe emails a new link to that same address.\n\n> [!warning] Dated PDF guidance\n> The 2026-05-11 guide says Stripe-hosted browser receipts have no direct download. The 2026-11-07 overview says customers can optionally download receipts as PDFs. The captures leave the scope of PDF availability unresolved. Separately, May documents a downloadable receipt from the Hosted Invoice Page after invoice or subscription payment and describes those receipts as itemized with line items, discounts and taxes. The Mexico Dashboard refund download is a distinct path.\n\n## Paid Invoices for One-Time Purchases\n\n- **Payment Links** — Under **After payment**, enable **Create an invoice PDF** on the link. Stripe creates the paid invoice after each successful one-time payment. Enable automatic receipts to email it.\n- **Checkout** — Enable automatic receipts and set `invoice_creation[enabled]=true` on the one-time Checkout Session. After success, including delayed confirmations, Stripe sends an invoice summary with invoice and receipt PDF links. The guide points to `invoice.paid` for programmatic access and `invoice_creation.invoice_data` for customization. It describes Checkout Sessions API paid-invoice creation as separately priced from Stripe Invoicing.\n- **Manual capture** — The 2026-04-20 [[source-stripe-checkout-receipts|Checkout companion]] excludes enabling `invoice_creation` with `payment_intent_data[capture_method]=manual`. The 2026-11-07 general walkthrough leaves that condition unstated.\n\n## Receipt Settings and Language\n\nThe November **Email receipts** branding settings list PNG or JPG for the logo and icon. The 2026-04-20 Checkout companion lists JPG, PNG and GIF for the Checkout receipt logo. Each list applies to its documented context. November requires the public legal business name, support address, support email and privacy policy URL.\n\n| Surface | November locale rules |\n| --- | --- |\n| Browser receipt | For Checkout, use the recorded browser locale, then the Session locale if absent. Otherwise fall through to the payment Customer's `preferred_locales`, then the default language in Customer emails settings. |\n| Receipt email | With a Customer, use `preferred_locales` or the default language. Without a Customer, a Checkout payment receipt can use the browser or explicit Session locale, then the default. Guest refund email uses the default. |\n| Checkout paid invoice | Use Accounts v2 `defaults.locales` or Customer `preferred_locales`. If customer information exists without locale data, use the default language. When customer information is absent, use the browser locale when the Session opens. |\n\n## Connect Behavior\n\n| Charge type | Owner of Customer emails, Branding and Public details settings |\n| --- | --- |\n| Destination charges and separate charges and transfers | Platform account |\n| Direct charges | Connected account |\n\nThe November guide shows a platform passing `receipt_email` at PaymentIntent creation for a connected account. Connected accounts with the Stripe Dashboard, such as Standard accounts, configure appearance in Branding. For accounts without it, such as Express and Custom, the platform uses `settings.branding`. Branding controls appearance only.\n\n## Related Pages\n\n- [[stripe-payment-intents]] — PaymentIntent receipt recipient and Charge receipt URL\n- [[stripe-checkout]] — one-time paid invoices and Checkout receipt delivery\n- [[source-stripe-terminal-receipts]] — separate Terminal path for in-person receipts\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-receipts-2026-12-29|December 29, 2026 · Receipts and paid invoices]]\n\n- [[raw/stripe-receipts-2026-11-07|2026-11-07 Stripe receipts and paid invoices guide]] — full capture with receipt eligibility, paid invoices, language and settings\n- [[raw/stripe-receipts-2026|2026-05-11 Stripe receipts and paid invoices guide]] — full earlier capture with Charge, invoice, refund, test and Connect guidance\n",
+    "quotes": [
+      {
+        "text": "The invoice PDF for a paid invoice shows the payment date as the due date. To show that the invoice is paid, send the customer the receipt.",
+        "location": "L81"
+      },
+      {
+        "text": "By default, Stripe adds a donation disclosure to the emailed payment receipts of eligible US nonprofit organizations.",
+        "location": "L196"
+      },
+      {
+        "text": "Your platform’s own **Customer emails** settings don’t apply to direct charges.",
+        "location": "L250"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4285-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-receipts#December 29, 2026 · Receipts and paid invoices|Receipts and paid invoices]] — December 29, 2026 Stripe receipts guide for platforms sending their own direct-charge receipts. Omit the payment’s receipt email and ensure the connected account has **Successful payments** off.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-receipts-2026-12-29.md",
+    "raw_sha256": "91bcbbbb7ff7f22dd7a9c6aed8c1539ba9f3cbc11a43e515c3fe0fca263b3775",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4285",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. No stale actionable instruction was identified in the supplied concept context. The source and both standalone answers are grounded in the November 7 and December 29 captures. They preserve receipt eligibility, confirmed payment success, manual test delivery, invoice creation conditions and Connect settings ownership. December lines 81, 194–209 and 238–250 support the newly documented invoice PDF guidance, nonprofit eligibility and opt-out rules, and both steps to prevent duplicate direct-charge emails. The comparison correctly distinguishes these additions from unchanged branding requirements and avoids inferring rollout dates. All three quotes match their current line locations. The reciprocal caption accurately scopes the platform action and connected-account setting. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4285-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:16:59+00:00",
+    "job": "S4285",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "77559cdcf706df373d49372320ee13e1f7822e20ddc7b62f7edc04ad9edf4c9d",
+    "deadline": 165,
+    "bytes": 76126,
+    "thread_sha256": "e375fb87fa53341ea1c2c1a91b19b35444b933514a2ed003b3b74aa7bc006e6b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25578,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 215,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:17:14+00:00",
+    "elapsed": 14.95439354213886,
+    "answer": "1bc3768c4162cc90f833ac0d257af81219b1b47e66cbe2d2d0f3d2bb6137c4b2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:59+00:00",
+    "job": "S4285",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "77559cdcf706df373d49372320ee13e1f7822e20ddc7b62f7edc04ad9edf4c9d",
+    "deadline": 165,
+    "bytes": 76126,
+    "thread_sha256": "e375fb87fa53341ea1c2c1a91b19b35444b933514a2ed003b3b74aa7bc006e6b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25578,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 215,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:17:14+00:00",
+    "elapsed": 14.95439354213886,
+    "answer": "1bc3768c4162cc90f833ac0d257af81219b1b47e66cbe2d2d0f3d2bb6137c4b2"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4285",
+    "attempt": 1,
+    "at": "2026-12-30T11:17:14+00:00",
+    "topic": "wiki/concepts/stripe-payment-intents.md",
+    "comparison": "fe2c7295ea0ec9b7167a48751cd0f918aa98a947e4ef129ca1d3984dc4a9038d",
+    "review": "1bc3768c4162cc90f833ac0d257af81219b1b47e66cbe2d2d0f3d2bb6137c4b2",
+    "reason": "Topic clear. No stale actionable instruction was identified in the supplied concept context. The source and both standalone answers are grounded in the November 7 and December 29 captures. They preserve receipt eligibility, confirmed payment success, manual test delivery, invoice creation conditions and Connect settings ownership. December lines 81, 194–209 and 238–250 support the newly documented invoice PDF guidance, nonprofit eligibility and opt-out rules, and both steps to prevent duplicate direct-charge emails. The comparison correctly distinguishes these additions from unchanged branding requirements and avoids inferring rollout dates. All three quotes match their current line locations. The reciprocal caption accurately scopes the platform action and connected-account setting. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 81,
+        "text": "The invoice PDF for a paid invoice shows the payment date as the due date. To show that the invoice is paid, send the customer the receipt."
+      },
+      {
+        "line": 196,
+        "text": "By default, Stripe adds a donation disclosure to the emailed payment receipts of eligible US nonprofit organizations."
+      },
+      {
+        "line": 250,
+        "text": "Your platform’s own **Customer emails** settings don’t apply to direct charges."
+      }
+    ],
+    "summary": "Stripe creates receipts for successful payments and refunds, but email delivery depends on the recipient, payment mode and settings. For a paid invoice, the PDF shows the payment date as the due date. Send the customer the receipt to show payment.",
+    "details": "- For Connect direct charges, platforms sending their own receipts must omit the payment’s receipt email and ensure **Successful payments** is off on the connected account. Dashboard users on that account can change the setting themselves.\n- Stripe adds a donation disclosure by default to emailed payment receipts for US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal business name and EIN. Only eligible accounts see the opt-out under **Customer emails**. Changes leave previously emailed receipts intact, while Dashboard **View receipt** uses current details and settings even for earlier payments.",
+    "change": "On 2026-11-07, the guide described paid invoice creation, required business details and Connect settings ownership (lines 73–90, 185–194, 209–221). On 2026-12-29, it added the invoice PDF date explanation, nonprofit disclosure rules and instructions to prevent duplicate direct-charge emails (lines 81, 194–209, 238–250). The branding table was reformatted without changing image requirements (November lines 165–174, December lines 167–174).",
+    "locator": "Paid invoice receipts, lines 73–116. Donation disclosure, lines 194–209. Connect receipts and Stop Stripe receipt emails for direct charges, lines 226–250.",
+    "caption": "December 29, 2026 Stripe receipts guide for platforms sending their own direct-charge receipts. Omit the payment’s receipt email and ensure the connected account has **Successful payments** off.",
+    "definition": "",
+    "answers": [
+      "Stripe creates receipts for successful payments and refunds. For automatic email, provide the required public business details and a live-mode payment with a receipt address or a Customer email fallback. Enable **Successful payments** or **Refunds** as applicable. An explicit `receipt_email` at PaymentIntent creation sends on live success even with **Successful payments** off. Checkout uses `payment_intent_data.receipt_email`. Stripe waits for confirmed success, including delayed methods. Send test receipts manually from Dashboard **Receipt history** (2026-12-29, lines 9, 23–44, 48–63, 185–192).\n\nFor one-time purchases, enable **Create an invoice PDF** on the Payment Link or `invoice_creation[enabled]=true` on the Checkout Session and enable automatic receipts for email. After success, Checkout emails links to both PDFs. Send the receipt to demonstrate payment because the invoice PDF shows the payment date as the due date. Subscriptions generate invoices automatically (lines 73–116).\n\nFor direct charges, a platform sending its own receipts must omit the payment’s receipt email and ensure the connected account has **Successful payments** off. Its own platform setting does not apply. For eligible US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal name and EIN, emailed payment receipts include a donation disclosure by default. Eligible accounts can disable it in **Customer emails**. Previously emailed receipts remain unchanged, while Dashboard **View receipt** uses current information and settings (lines 194–209, 226–250).",
+      "On 2026-11-07 and 2026-12-29, automatic payment emails required a recipient, public contact details and live-mode success, including confirmation for delayed methods. An explicit PaymentIntent `receipt_email` bypassed the **Successful payments** switch. Test receipts required manual sending (both captures, lines 23–44, 61–63). Both guides required enabling one-time invoice creation per Payment Link or Checkout Session and automatic receipts for email. December added that the paid invoice PDF shows the payment date as the due date and directs businesses to send the receipt to show payment (November lines 73–114, December lines 73–116).\n\nNovember went directly from required contact details to localization. December documents a default disclosure on emailed payment receipts for US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal name and EIN. Only eligible accounts can opt out under **Customer emails**. Earlier emails stay unchanged, while Dashboard **View receipt** uses current settings and details. The sample disclosure illustrates the wording (November lines 185–196, December lines 185–213).\n\nBoth dates assign direct-charge email settings to the connected account and destination charges and separate charges and transfers to the platform. December explicitly tells platforms sending their own direct-charge receipts to omit the payment receipt address and ensure **Successful payments** is off on the connected account, whose Dashboard users can change it. Either trigger can cause Stripe to email after live success (November lines 209–221, December lines 226–250). These additions establish documented guidance, not rollout dates. The branding edits retain square images of at least 128 × 128 pixels, PNG recommended or JPG, and a 512 KB maximum (November lines 155–174, December lines 157–174)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:16:23+00:00",
+    "job": "S4285",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "16d00a3dc0303b645416e3d5fee029213eb7f050d076d055926a95c36a2ffc98",
+    "deadline": 165,
+    "bytes": 67319,
+    "thread_sha256": "c5d3ab7bdca315c7e8944939376d7ba6fcf999b444c363768743d795ad72b424",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23530,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1146,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:55+00:00",
+    "elapsed": 31.796137874945998,
+    "answer": "4fe4b73c9b92e37f69610ffce5d84f50ad537524aace58b4c3fbcaced6c057ee"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:16:23+00:00",
+    "job": "S4285",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "16d00a3dc0303b645416e3d5fee029213eb7f050d076d055926a95c36a2ffc98",
+    "deadline": 165,
+    "bytes": 67319,
+    "thread_sha256": "c5d3ab7bdca315c7e8944939376d7ba6fcf999b444c363768743d795ad72b424",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23530,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1146,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:55+00:00",
+    "elapsed": 31.796137874945998,
+    "answer": "4fe4b73c9b92e37f69610ffce5d84f50ad537524aace58b4c3fbcaced6c057ee"
+  },
+  "source/approved.json": {
+    "job": "S4285",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4285",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Receipts and Paid Invoices\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/receipts\"\nraw_files:\n  - \"stripe-receipts-2026-12-29.md\"\n  - \"stripe-receipts-2026-11-07.md\"\n  - \"stripe-receipts-2026.md\"\ntags: [stripe, receipts, refunds, invoices, connect, payment-links, checkout]\n---\n\n## December 29, 2026 · Receipts and paid invoices\n\nStripe creates receipts for successful payments and refunds, but email delivery depends on the recipient, payment mode and settings. For a paid invoice, the PDF shows the payment date as the due date. Send the customer the receipt to show payment.\n\n- For Connect direct charges, platforms sending their own receipts must omit the payment’s receipt email and ensure **Successful payments** is off on the connected account. Dashboard users on that account can change the setting themselves.\n- Stripe adds a donation disclosure by default to emailed payment receipts for US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal business name and EIN. Only eligible accounts see the opt-out under **Customer emails**. Changes leave previously emailed receipts intact, while Dashboard **View receipt** uses current details and settings even for earlier payments.\n\nOn 2026-11-07, the guide described paid invoice creation, required business details and Connect settings ownership (lines 73–90, 185–194, 209–221). On 2026-12-29, it added the invoice PDF date explanation, nonprofit disclosure rules and instructions to prevent duplicate direct-charge emails (lines 81, 194–209, 238–250). The branding table was reformatted without changing image requirements (November lines 165–174, December lines 167–174).\n\nEvidence — [[raw/stripe-receipts-2026-12-29|Receipts and paid invoices, December 29]] · Paid invoice receipts, lines 73–116. Donation disclosure, lines 194–209. Connect receipts and Stop Stripe receipt emails for direct charges, lines 226–250.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe 2026-11-07 [[stripe|Stripe]] guide distinguishes creating a receipt, delivering it by email, and optionally creating an itemized paid invoice for a one-time purchase. Stripe creates receipts for all successful payments and refunds, including invoice and subscription payments. Email delivery has separate conditions.\n\n## Automatic and Manual Receipts\n\n- **Automatic email** — In the November guide, the payment needs a recipient and live-mode success, and the business needs the required public contact details. In Customer emails settings, enable **Successful payments** or **Refunds** as applicable. For delayed methods, Stripe waits for confirmation of success.\n- **Explicit recipient** — The November overview uses the payment's receipt email when supplied, otherwise the payment's Customer email. A Customer object is optional. At PaymentIntent creation, an explicit `receipt_email` sends on live-mode success even with **Successful payments** disabled. For Checkout Sessions, set `payment_intent_data.receipt_email`.\n- **Manual email** — For successful payments or refunds, use **Send receipt** in the Dashboard payment's **Receipt history**. Multiple recipients can be entered as a comma-separated list. The payment page shows up to 10 receipts. The May guide also documents a customer-page send shortcut.\n- **Refund recipient** — The May guide describes automatic refund receipts to the original charge email when **Refunds** is enabled, along with manual Dashboard sends. Both captures describe a separate Mexico Dashboard refund-receipt download that includes refund status and type.\n\n> [!warning] Dated automatic-email guidance\n> The 2026-05-11 guide describes a possible automatic test receipt when the email belongs to the operator or a verified user with testing-environment access. The 2026-11-07 guide says test payments do not trigger automatic receipt email and directs users to manual Dashboard sends.\n> The separate 2026-04-22 [[source-stripe-email-receipts|advanced Payment Intents guide]] says `receipt_email` is additional to the Customer email and any additional recipients configured for that Customer. The November general overview describes receipt-address precedence. The dates and integration scopes leave recipient multiplicity across integrations unresolved.\n\n## Receipt URLs and Downloads\n\nUse `Charge.receipt_url` from the related Charge. The May guide says the browser receipt shows the Charge's latest state, including refunds, and has a unique receipt number. November distinguishes a persistent receipt from its link, which expires after 30 days. After expiry, the customer supplies the original transaction email and Stripe emails a new link to that same address.\n\n> [!warning] Dated PDF guidance\n> The 2026-05-11 guide says Stripe-hosted browser receipts have no direct download. The 2026-11-07 overview says customers can optionally download receipts as PDFs. The captures leave the scope of PDF availability unresolved. Separately, May documents a downloadable receipt from the Hosted Invoice Page after invoice or subscription payment and describes those receipts as itemized with line items, discounts and taxes. The Mexico Dashboard refund download is a distinct path.\n\n## Paid Invoices for One-Time Purchases\n\n- **Payment Links** — Under **After payment**, enable **Create an invoice PDF** on the link. Stripe creates the paid invoice after each successful one-time payment. Enable automatic receipts to email it.\n- **Checkout** — Enable automatic receipts and set `invoice_creation[enabled]=true` on the one-time Checkout Session. After success, including delayed confirmations, Stripe sends an invoice summary with invoice and receipt PDF links. The guide points to `invoice.paid` for programmatic access and `invoice_creation.invoice_data` for customization. It describes Checkout Sessions API paid-invoice creation as separately priced from Stripe Invoicing.\n- **Manual capture** — The 2026-04-20 [[source-stripe-checkout-receipts|Checkout companion]] excludes enabling `invoice_creation` with `payment_intent_data[capture_method]=manual`. The 2026-11-07 general walkthrough leaves that condition unstated.\n\n## Receipt Settings and Language\n\nThe November **Email receipts** branding settings list PNG or JPG for the logo and icon. The 2026-04-20 Checkout companion lists JPG, PNG and GIF for the Checkout receipt logo. Each list applies to its documented context. November requires the public legal business name, support address, support email and privacy policy URL.\n\n| Surface | November locale rules |\n| --- | --- |\n| Browser receipt | For Checkout, use the recorded browser locale, then the Session locale if absent. Otherwise fall through to the payment Customer's `preferred_locales`, then the default language in Customer emails settings. |\n| Receipt email | With a Customer, use `preferred_locales` or the default language. Without a Customer, a Checkout payment receipt can use the browser or explicit Session locale, then the default. Guest refund email uses the default. |\n| Checkout paid invoice | Use Accounts v2 `defaults.locales` or Customer `preferred_locales`. If customer information exists without locale data, use the default language. When customer information is absent, use the browser locale when the Session opens. |\n\n## Connect Behavior\n\n| Charge type | Owner of Customer emails, Branding and Public details settings |\n| --- | --- |\n| Destination charges and separate charges and transfers | Platform account |\n| Direct charges | Connected account |\n\nThe November guide shows a platform passing `receipt_email` at PaymentIntent creation for a connected account. Connected accounts with the Stripe Dashboard, such as Standard accounts, configure appearance in Branding. For accounts without it, such as Express and Custom, the platform uses `settings.branding`. Branding controls appearance only.\n\n## Related Pages\n\n- [[stripe-payment-intents]] — PaymentIntent receipt recipient and Charge receipt URL\n- [[stripe-checkout]] — one-time paid invoices and Checkout receipt delivery\n- [[source-stripe-terminal-receipts]] — separate Terminal path for in-person receipts\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-receipts-2026-12-29|December 29, 2026 · Receipts and paid invoices]]\n\n- [[raw/stripe-receipts-2026-11-07|2026-11-07 Stripe receipts and paid invoices guide]] — full capture with receipt eligibility, paid invoices, language and settings\n- [[raw/stripe-receipts-2026|2026-05-11 Stripe receipts and paid invoices guide]] — full earlier capture with Charge, invoice, refund, test and Connect guidance\n",
+      "quotes": [
+        {
+          "text": "The invoice PDF for a paid invoice shows the payment date as the due date. To show that the invoice is paid, send the customer the receipt.",
+          "location": "L81"
+        },
+        {
+          "text": "By default, Stripe adds a donation disclosure to the emailed payment receipts of eligible US nonprofit organizations.",
+          "location": "L196"
+        },
+        {
+          "text": "Your platform’s own **Customer emails** settings don’t apply to direct charges.",
+          "location": "L250"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4285-route",
+            "target_path": "wiki/concepts/stripe-payment-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-receipts#December 29, 2026 · Receipts and paid invoices|Receipts and paid invoices]] — December 29, 2026 Stripe receipts guide for platforms sending their own direct-charge receipts. Omit the payment’s receipt email and ensure the connected account has **Successful payments** off.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-receipts-2026-12-29.md",
+      "raw_sha256": "91bcbbbb7ff7f22dd7a9c6aed8c1539ba9f3cbc11a43e515c3fe0fca263b3775",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 81,
+          "text": "The invoice PDF for a paid invoice shows the payment date as the due date. To show that the invoice is paid, send the customer the receipt."
+        },
+        {
+          "line": 196,
+          "text": "By default, Stripe adds a donation disclosure to the emailed payment receipts of eligible US nonprofit organizations."
+        },
+        {
+          "line": 250,
+          "text": "Your platform’s own **Customer emails** settings don’t apply to direct charges."
+        }
+      ],
+      "summary": "Stripe creates receipts for successful payments and refunds, but email delivery depends on the recipient, payment mode and settings. For a paid invoice, the PDF shows the payment date as the due date. Send the customer the receipt to show payment.",
+      "details": "- For Connect direct charges, platforms sending their own receipts must omit the payment’s receipt email and ensure **Successful payments** is off on the connected account. Dashboard users on that account can change the setting themselves.\n- Stripe adds a donation disclosure by default to emailed payment receipts for US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal business name and EIN. Only eligible accounts see the opt-out under **Customer emails**. Changes leave previously emailed receipts intact, while Dashboard **View receipt** uses current details and settings even for earlier payments.",
+      "change": "On 2026-11-07, the guide described paid invoice creation, required business details and Connect settings ownership (lines 73–90, 185–194, 209–221). On 2026-12-29, it added the invoice PDF date explanation, nonprofit disclosure rules and instructions to prevent duplicate direct-charge emails (lines 81, 194–209, 238–250). The branding table was reformatted without changing image requirements (November lines 165–174, December lines 167–174).",
+      "locator": "Paid invoice receipts, lines 73–116. Donation disclosure, lines 194–209. Connect receipts and Stop Stripe receipt emails for direct charges, lines 226–250.",
+      "caption": "December 29, 2026 Stripe receipts guide for platforms sending their own direct-charge receipts. Omit the payment’s receipt email and ensure the connected account has **Successful payments** off.",
+      "definition": "",
+      "answers": [
+        "Stripe creates receipts for successful payments and refunds. For automatic email, provide the required public business details and a live-mode payment with a receipt address or a Customer email fallback. Enable **Successful payments** or **Refunds** as applicable. An explicit `receipt_email` at PaymentIntent creation sends on live success even with **Successful payments** off. Checkout uses `payment_intent_data.receipt_email`. Stripe waits for confirmed success, including delayed methods. Send test receipts manually from Dashboard **Receipt history** (2026-12-29, lines 9, 23–44, 48–63, 185–192).\n\nFor one-time purchases, enable **Create an invoice PDF** on the Payment Link or `invoice_creation[enabled]=true` on the Checkout Session and enable automatic receipts for email. After success, Checkout emails links to both PDFs. Send the receipt to demonstrate payment because the invoice PDF shows the payment date as the due date. Subscriptions generate invoices automatically (lines 73–116).\n\nFor direct charges, a platform sending its own receipts must omit the payment’s receipt email and ensure the connected account has **Successful payments** off. Its own platform setting does not apply. For eligible US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal name and EIN, emailed payment receipts include a donation disclosure by default. Eligible accounts can disable it in **Customer emails**. Previously emailed receipts remain unchanged, while Dashboard **View receipt** uses current information and settings (lines 194–209, 226–250).",
+        "On 2026-11-07 and 2026-12-29, automatic payment emails required a recipient, public contact details and live-mode success, including confirmation for delayed methods. An explicit PaymentIntent `receipt_email` bypassed the **Successful payments** switch. Test receipts required manual sending (both captures, lines 23–44, 61–63). Both guides required enabling one-time invoice creation per Payment Link or Checkout Session and automatic receipts for email. December added that the paid invoice PDF shows the payment date as the due date and directs businesses to send the receipt to show payment (November lines 73–114, December lines 73–116).\n\nNovember went directly from required contact details to localization. December documents a default disclosure on emailed payment receipts for US nonprofits with MCC `8398` or `8661` and a Stripe-verified legal name and EIN. Only eligible accounts can opt out under **Customer emails**. Earlier emails stay unchanged, while Dashboard **View receipt** uses current settings and details. The sample disclosure illustrates the wording (November lines 185–196, December lines 185–213).\n\nBoth dates assign direct-charge email settings to the connected account and destination charges and separate charges and transfers to the platform. December explicitly tells platforms sending their own direct-charge receipts to omit the payment receipt address and ensure **Successful payments** is off on the connected account, whose Dashboard users can change it. Either trigger can cause Stripe to email after live success (November lines 209–221, December lines 226–250). These additions establish documented guidance, not rollout dates. The branding edits retain square images of at least 128 × 128 pixels, PNG recommended or JPG, and a 512 KB maximum (November lines 155–174, December lines 157–174)."
+      ]
+    },
+    "review": {
+      "job_id": "S4285",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. No stale actionable instruction was identified in the supplied concept context. The source and both standalone answers are grounded in the November 7 and December 29 captures. They preserve receipt eligibility, confirmed payment success, manual test delivery, invoice creation conditions and Connect settings ownership. December lines 81, 194–209 and 238–250 support the newly documented invoice PDF guidance, nonprofit eligibility and opt-out rules, and both steps to prevent duplicate direct-charge emails. The comparison correctly distinguishes these additions from unchanged branding requirements and avoids inferring rollout dates. All three quotes match their current line locations. The reciprocal caption accurately scopes the platform action and connected-account setting. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4285-route"
+      ]
+    },
+    "review_sha256": "1bc3768c4162cc90f833ac0d257af81219b1b47e66cbe2d2d0f3d2bb6137c4b2",
+    "worker_sha256": "4fe4b73c9b92e37f69610ffce5d84f50ad537524aace58b4c3fbcaced6c057ee",
+    "baseline": "2b2c2148efd2f23541b33f2407c59a99f661751db2fdb145cfe21fd51a09a149"
+  }
+}

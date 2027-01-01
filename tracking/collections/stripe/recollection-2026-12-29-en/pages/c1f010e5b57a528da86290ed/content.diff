@@ -1,0 +1,82 @@
+--- raw/stripe-connect-supported-embedded-components-payment-details-2026-11-07.md
++++ raw/stripe-connect-supported-embedded-components-payment-details-2026-12-29.md
+@@ -14,17 +14,47 @@
+ 
+ Note: The following is a preview/demo component that behaves differently than live mode usage with real connected accounts. The actual component has more functionality than what might appear in this demo component. For example, for connected accounts without Stripe dashboard access (custom accounts), no user authentication is required in production.
+ 
++#### Account Sessions v1
++
+ When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable payment details by specifying `payment_details` in the `components` parameter. You can turn on or off an individual feature of the payment details component by specifying the `features` parameter under `payment_details`:
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[payment_details][enabled]=true" \
+   -d "components[payment_details][features][refund_management]=true" \
+   -d "components[payment_details][features][dispute_management]=true" \
+   -d "components[payment_details][features][capture_payments]=true" \
+   -d "components[payment_details][features][destination_on_behalf_of_charge_management]=false"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++When [creating an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview), enable payment details by specifying `payment_details` in the `components` parameter.
++
++Use the top-level `scopes` parameter to control capabilities across the session.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "payment_details": {
++            "enabled": true
++        }
++    },
++    "scopes": {
++        "manage_refund_payments": "enabled",
++        "manage_payment_disputes": "enabled",
++        "capture_payments": "enabled",
++        "manage_destination_on_behalf_of_charges": "disabled"
++    }
++  }'
+ ```
+ 
+ After creating the account session and [initializing ConnectJS](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions), you can render the payment details component in the front end:
+@@ -46,16 +76,30 @@
+ 
+ ### Allow your connected accounts to manage destination charges
+ 
++#### Account Sessions v1
++
+ You can set the `destination_on_behalf_of_charge_management` feature to `true` to present destination charges that have the [on_behalf_of](https://docs.stripe.com/connect/charges.md#on_behalf_of) attribute in the payment details component. You can then enable [dispute and refund management](https://docs.stripe.com/connect/supported-embedded-components/payment-details.md#disputes-and-refunds-for-destination-charges) to allow your connected accounts to handle disputes and issue refunds from within the payment details component.
+ 
+ Enabling the `destination_on_behalf_of_charge_management` feature has the following limitations:
++
++#### Account Sessions v2 [Private preview]
++
++You can set the top-level `manage_destination_on_behalf_of_charges` scope to `enabled` to present destination charges that have the [on_behalf_of](https://docs.stripe.com/connect/charges.md#on_behalf_of) attribute in the payment details component. You can then enable [dispute and refund management](https://docs.stripe.com/connect/supported-embedded-components/payment-details.md#disputes-and-refunds-for-destination-charges) to allow your connected accounts to handle disputes and issue refunds from within the payment details component.
++
++Enabling the top-level `manage_destination_on_behalf_of_charges` scope has the following limitations:
+ 
+ - You can’t filter by charge status or payment methods.
+ - You can’t export certain data columns.
+ 
+ ## Disputes and refunds for destination charges
+ 
++#### Account Sessions v1
++
+ When you enable `destination_on_behalf_of_charge_management` feature in the payment details component, you can also enable the `refund_management` and `dispute_management` features to allow your connected accounts to take action on destination charges with the `on_behalf_of` attribute set to the connected account:
++
++#### Account Sessions v2 [Private preview]
++
++Set the top-level `manage_destination_on_behalf_of_charges`, `manage_refund_payments`, and `manage_payment_disputes` scopes to `enabled` to allow your connected accounts to take action on destination charges with the `on_behalf_of` attribute set to the connected account:
+ 
+ - Issue refunds
+ - Submit and update dispute evidence

@@ -1,0 +1,69 @@
+{
+  "job_id": "api-ephemeral-keys-delete",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/ephemeral_keys/delete",
+  "raw_path": "raw/stripe-api-ephemeral-keys-delete-2026-11-07.md",
+  "raw_sha256": "49d09aba4004a541229bede76aa716d05a5ae263b14ca5b5820703b60f5f7ac2",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Immediately invalidate an ephemeral key",
+      "location": "raw/stripe-api-ephemeral-keys-delete-2026-11-07.md:5"
+    },
+    {
+      "text": "Invalidates a short-lived API key for a given resource.",
+      "location": "raw/stripe-api-ephemeral-keys-delete-2026-11-07.md:7"
+    },
+    {
+      "text": "- `id` (string, required)",
+      "location": "raw/stripe-api-ephemeral-keys-delete-2026-11-07.md:37"
+    },
+    {
+      "text": "Returns the key object.",
+      "location": "raw/stripe-api-ephemeral-keys-delete-2026-11-07.md:42"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe material through stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 105–112, 459–464, 825–833 and ephemeral delete search",
+      "finding": "Routes mobile use and API authentication, with no early invalidation operation found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-inapp-set-up-future-payments.md",
+      "scope": "Lines 59–69",
+      "finding": "Explains EphemeralKey.secret as an older mobile choice without key revocation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-authentication.md",
+      "scope": "Lines 14–22",
+      "finding": "Explains general Stripe API key classes and cloud workload tokens, without this resource-scoped invalidation operation."
+    }
+  ],
+  "findings": [
+    "The direct DELETE immediately invalidates the resource-scoped ephemeral key identified by required key ID.",
+    "The authenticated Endive sample returns the key object with associated Customer and nominal expiry metadata without showing a secret or deleted flag.",
+    "The target is the key, with no described deletion of the associated resource or established effects on other credentials."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed references cover API key handling and scoped mobile use without a route for revoking this short-lived credential before expiry. The direct invalidation operation and test response semantics are consequential for credential lifecycle.",
+  "proposed_routing": "Add a dated Ephemeral Keys invalidation reference beside creation in the Stripe API authentication route. Keep the required key ID, immediate invalidation and the associated resource's distinct identity clear.",
+  "uncertainties": [
+    "The capture gives no repeat or expired-key behavior, exact denial status, effect on in-flight requests, universally required API-version header or live access result.",
+    "The sample keeps an expires timestamp while the prose says immediately invalidate. The sample supplies no independent live operational verification."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/ephemeral_keys/delete documents immediately invalidating a short-lived API key for its resource (raw lines 5-7). The authenticated DELETE /v1/ephemeral_keys/{id} example pins 2026-10-28.endive. The key ID is required and the return is the key object (raw lines 9-15 and raw lines 35-42). The illustrative test response identifies the associated Customer and the key's created and expires timestamps without returning a secret or deletion flag (raw lines 19-33). The capture does not show repeat/expired-key failure behavior, in-flight effects or an actual access check after deletion.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/ephemeral_keys/delete. wiki/index.md and wiki/stripe-index.md route to API authentication, legacy Customer usage and the distinct mobile CustomerSession path, with no early ephemeral-key invalidation contract. Add a dated link near ephemeral-key creation. The factual evidence is the immediate invalidation, required key ID and returned key object (raw lines 5-15 and raw lines 35-42), with Endive and test example scope retained. The returned associated Customer and expires field (raw lines 23-31) do not establish removal of the resource or continued credential validity. There are no linked authorities in the capture."
+  }
+}

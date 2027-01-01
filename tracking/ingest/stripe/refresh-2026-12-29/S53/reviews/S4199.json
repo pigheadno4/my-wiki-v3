@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4199",
+    "stage": "source",
+    "raw_sha256": "ffb0d91170320cdbb42c53dd59caa91f889a6999ec3499717f2f623e4dc4a34e",
+    "result_sha256": "345ef566e3d198cdbb9da8e885e4e5b76654801ac9928c9c6284547ff8e80eae",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4199",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-vipps.md",
+    "canonical_url": "https://docs.stripe.com/payments/vipps",
+    "raw_path": "raw/stripe-payments-vipps-2026-12-29.md",
+    "raw_sha256": "ffb0d91170320cdbb42c53dd59caa91f889a6999ec3499717f2f623e4dc4a34e",
+    "concept": "stripe-wallets",
+    "source_baseline": "db9b881e14818aacf75b8396e69456fef84b386742792fbe4cd50808498e02c2",
+    "concept_baseline": "8fa61dad41738d2ac140a2e234f86b59f28cd07d19a6f34ffda64eca5af6efea"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4199",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Vipps Payments\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/vipps\"\nraw_files:\n  - \"stripe-payments-vipps-2026-12-29.md\"\n  - \"stripe-payments-vipps-2026-11-07.md\"\n  - \"stripe-vipps-2025.md\"\ntags: [stripe, wallets, vipps, norway, nok, card-wallet, private-preview, connect, disputes, refunds]\n---\n\n## December 29, 2026 · Vipps payments\n\nStripe’s December 29, 2026 overview describes a public preview for B2C businesses accepting customer-authorized, one-time Vipps payments from customers in Norway. Customers approve each payment in the Vipps app, and Stripe immediately reports success or failure.\n\n- Check account eligibility, prohibited business categories and merchant category codes before enabling Vipps. Presentment supports DKK, EUR, GBP, NOK, SEK and USD. The payout bank account’s settlement currency determines the minimum, including after conversion. NOK settlement requires at least 3.00 NOK.\n- Checkout excludes subscription and setup modes. One-time Payment Links can be created in the Dashboard or through the API. Manual and partial capture are supported. Multiple captures against one authorization require separate private-preview access through Stripe support.\n\n> [!warning] Contradiction\n> The overview excludes subscriptions from the public preview, but the Billing table marks subscriptions supported only with `send_invoice`. The guide explicitly documents one-off Hosted Invoice Page payments with customer approval for each invoice. It excludes automatic off-session collection and the Customer Portal. The table alone does not establish subscription eligibility.\n\nOn November 7, 2026, Stripe described a private preview requiring `vipps_preview=v1`, listed 29 business locations and NOK presentment, and limited Payment Links to API creation (lines 13–23, 57–109). On December 29, 2026, it describes a public preview for one-time payments, lists 37 business locations and six presentment currencies, and includes Dashboard-created one-time links (lines 9–22, 27–29, 66–83, 182–183). Both captures retain Norwegian customer scope, app approval, immediate outcome reporting, manual capture and Checkout’s subscription and setup exclusions (November lines 9–19, 49–51, 98, 114 and December lines 11, 74–80, 95–98, 183).\n\nEvidence — [[raw/stripe-payments-vipps-2026-12-29|Vipps payments, December 29]] · December 29, 2026 lines 9–22, 27–83, 85–106, 154–183 and 209–241 cover preview scope, eligibility, currencies, capture, product limits, authorization and activation.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe May 8 and November 7, 2026 overviews describe Vipps as a private-preview, single-use card wallet for customers in Norway paying in NOK. Both list the same 29 business-account locations. A customer enters the phone number linked to Vipps and approves the payment in the app after a push notification. Stripe receives the card data from Vipps and processes the underlying transaction using its Visa or Mastercard integration. The card processing is invisible to the merchant integration, and Stripe immediately reports the payment outcome. App authorization, payment confirmation, capture and payout are separate steps.\n\n## Private preview and eligibility\n\nNovember adds an email access-request route using the registration example identifier `vipps_beta_preview`. Account approval is separate. Both guides require the `vipps_preview=v1` token for API requests that include Vipps. The separately dated May 8 [[source-stripe-vipps-accept-payment|Vipps acceptance guide]] places that token with the API version in its `2026-04-22.preview` example. The November acceptance capture links Checkout, Elements and Direct API.\n\nSee the dated **Business locations** lists for eligible merchant-account countries. Both guides introduce the restricted-business list as prohibited and label cryptocurrencies **Restricted** in the first bullet. The other listed categories are stock trade, gambling, betting, bonds, money transfers, debt collection, and multi-level marketing and pyramid schemes. Review [Payment methods settings](https://dashboard.stripe.com/settings/payment_methods) for account-specific eligibility.\n\n## Products and payment outcome\n\nBoth overviews document Checkout payment mode, with setup and subscription modes excluded. Vipps supports Payment Links created through the API and Elements excluding Express Checkout Element. The [May Wallets product row](../../raw/stripe-payment-method-support-2025.md#L184-L201) and [November Wallets product row](../../raw/stripe-payments-payment-methods-payment-method-support-2026-11-07.md#L188-L206) broadly mark Payment Links supported. The dedicated overviews specify the API creation requirement. The method supports manual capture and lists recurring payments as unsupported.\n\nIn the May acceptance guide’s manual-capture flow, authorization leads to `requires_capture` and Stripe supports capture of the full amount only. In the documented `requires_action` timeout path, a five-minute lapse detaches the method and returns the PaymentIntent to `requires_payment_method`. The May Direct API example also allows a different-card retry inside Vipps after an underlying card failure. Use the `payment_intent.succeeded` event for completed payment in that guide. See the separate acceptance source for the dated integration paths and exact state transitions.\n\n## Disputes and refunds\n\nCustomers can raise suspected fraud, duplicate payments or an order amount difference with their card issuer. Merchants can submit evidence through Stripe's standard card dispute process. Both guides support full and partial refunds, including multiple partial refunds up to the original charge amount. The overview gives no explicit refund submission window.\n\n## Connect\n\nThe overviews list direct charges, destination charges and separate charges and transfers. Connected accounts with full Stripe Dashboard access can enable Vipps in [Payment methods settings](https://dashboard.stripe.com/settings/payment_methods). Accounts without full Dashboard access follow the [Connect payment-method activation route](https://docs.stripe.com/connect/account-capabilities.md). Check the `vipps_payments` capability for `active` in the account capabilities hash from account webhooks or APIs. The customer sees the connected account name during checkout and in Vipps.\n\n## Networks, fees and payout\n\nStripe processes BankAxept-branded cards through Visa or Mastercard because the BankAxept network itself is unsupported. On a successful transaction, Stripe deducts ordinary card processing fees and applicable taxes from the transaction and credits the remainder to the Stripe balance. Stripe bills the separate Vipps transaction fee daily and deducts it from the Stripe balance. The country's standard payout schedule applies.\n\n## Related\n\n- [[stripe-wallets]] — Stripe wallet and Vipps context\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-vipps-2026-12-29|December 29, 2026 · Vipps payments]]\n\n- [[raw/stripe-payments-vipps-2026-11-07|November 7, 2026 Vipps product overview]] — full capture with the access request and revised demo pointer.\n- [[raw/stripe-vipps-2025|May 8, 2026 Vipps product overview]] — full prior capture with the original local MP4 pointer in **Payment flow**.\n",
+    "quotes": [
+      {
+        "text": "Vipps is available in public preview for customer-authorized, one-time payments.",
+        "location": "L9"
+      },
+      {
+        "text": "With Vipps multicapture, you can capture a payment multiple times against a single authorization, such as when you fulfill separate shipments.",
+        "location": "L17"
+      },
+      {
+        "text": "Checkout doesn’t support Vipps in subscription mode or setup mode.",
+        "location": "L183"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4199-route",
+          "target_path": "wiki/concepts/stripe-wallets.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-vipps#December 29, 2026 · Vipps payments|Vipps payments]] — December 29, 2026 Vipps overview for Norway covering one-time public-preview payments, eligibility, invoice limits and separate private-preview multicapture.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-vipps-2026-12-29.md",
+    "raw_sha256": "ffb0d91170320cdbb42c53dd59caa91f889a6999ec3499717f2f623e4dc4a34e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4199",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison, including the expansion from 29 to 37 business locations, six presentment currencies and Dashboard creation of one-time Payment Links. The chapter and both answers preserve the relevant eligibility, authorization and capture conditions and disclose the conflict between the public-preview subscription exclusion and the Billing table’s `send_invoice` entry. All three quotes match the current lines. The reciprocal caption accurately distinguishes public-preview payments from private-preview multicapture and targets the dated chapter. The supplied provenance matches the trusted order. Local checks reported no findings, and independent review found no material blockers.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4199-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:28:15+00:00",
+    "job": "S4199",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d4e3547c4239659907eb9ba9507a9fbc1bd1d7256dfa77903dfccf63681f993c",
+    "deadline": 165,
+    "bytes": 58953,
+    "thread_sha256": "c342c050367608be5be476aa1814f2b7f8060300c52b4d1f884dd47aa26756d3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22137,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 225,
+      "reasoning_output_tokens": 32
+    },
+    "end": "2026-12-29T13:28:39+00:00",
+    "elapsed": 24.18425599997863,
+    "answer": "e9bef9d54db55b309f9fe52d45453bec97b29051b7a9822ead887064b4e42183"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:28:15+00:00",
+    "job": "S4199",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d4e3547c4239659907eb9ba9507a9fbc1bd1d7256dfa77903dfccf63681f993c",
+    "deadline": 165,
+    "bytes": 58953,
+    "thread_sha256": "c342c050367608be5be476aa1814f2b7f8060300c52b4d1f884dd47aa26756d3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22137,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 225,
+      "reasoning_output_tokens": 32
+    },
+    "end": "2026-12-29T13:28:39+00:00",
+    "elapsed": 24.18425599997863,
+    "answer": "e9bef9d54db55b309f9fe52d45453bec97b29051b7a9822ead887064b4e42183"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Vipps is available in public preview for customer-authorized, one-time payments."
+      },
+      {
+        "line": 17,
+        "text": "With Vipps multicapture, you can capture a payment multiple times against a single authorization, such as when you fulfill separate shipments."
+      },
+      {
+        "line": 183,
+        "text": "Checkout doesn’t support Vipps in subscription mode or setup mode."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 overview describes a public preview for B2C businesses accepting customer-authorized, one-time Vipps payments from customers in Norway. Customers approve each payment in the Vipps app, and Stripe immediately reports success or failure.",
+    "details": "- Check account eligibility, prohibited business categories and merchant category codes before enabling Vipps. Presentment supports DKK, EUR, GBP, NOK, SEK and USD. The payout bank account’s settlement currency determines the minimum, including after conversion. NOK settlement requires at least 3.00 NOK.\n- Checkout excludes subscription and setup modes. One-time Payment Links can be created in the Dashboard or through the API. Manual and partial capture are supported. Multiple captures against one authorization require separate private-preview access through Stripe support.\n\n> [!warning] Contradiction\n> The overview excludes subscriptions from the public preview, but the Billing table marks subscriptions supported only with `send_invoice`. The guide explicitly documents one-off Hosted Invoice Page payments with customer approval for each invoice. It excludes automatic off-session collection and the Customer Portal. The table alone does not establish subscription eligibility.",
+    "change": "On November 7, 2026, Stripe described a private preview requiring `vipps_preview=v1`, listed 29 business locations and NOK presentment, and limited Payment Links to API creation (lines 13–23, 57–109). On December 29, 2026, it describes a public preview for one-time payments, lists 37 business locations and six presentment currencies, and includes Dashboard-created one-time links (lines 9–22, 27–29, 66–83, 182–183). Both captures retain Norwegian customer scope, app approval, immediate outcome reporting, manual capture and Checkout’s subscription and setup exclusions (November lines 9–19, 49–51, 98, 114 and December lines 11, 74–80, 95–98, 183).",
+    "locator": "December 29, 2026 lines 9–22, 27–83, 85–106, 154–183 and 209–241 cover preview scope, eligibility, currencies, capture, product limits, authorization and activation.",
+    "caption": "December 29, 2026 Vipps overview for Norway covering one-time public-preview payments, eligibility, invoice limits and separate private-preview multicapture.",
+    "definition": "",
+    "answers": [
+      "To accept a one-time Vipps payment from a customer in Norway, check B2C account eligibility and prohibited categories, then enable Vipps in Stripe’s payment method settings for front-end products or configure it manually. Activation is subject to review. With the Direct API, redirect the customer to `next_action.redirect_to_url.url` for app approval and display Stripe’s reported outcome after return (December 29, 2026, lines 9–22, 27–76, 209–225, 237–241). Present in DKK, EUR, GBP, NOK, SEK or USD and meet the settlement-currency minimum after any conversion, including 3.00 NOK for NOK settlement. Manual and partial capture are supported, while multicapture requires separate private-preview access (lines 15–17, 78–98). Checkout excludes setup and subscription modes. The public preview excludes subscriptions despite a Billing row marked supported only for `send_invoice`. One-off Hosted Invoice Page payments require individual approval, and automatic off-session collection and the Customer Portal are unsupported (lines 9–13, 164–183).",
+      "On November 7, 2026, Stripe required `vipps_preview=v1` for API requests including Vipps in private preview, offered email registration, listed 29 business locations and NOK presentment, and limited Payment Links to API creation (lines 13–23, 57–109). On December 29, 2026, the overview describes a B2C public preview for customer-authorized one-time payments without repeating the header requirement. It adds AU, CA, CH, GB, HK, JP, SG and US, adds DKK, EUR, GBP, SEK and USD presentment, and allows Dashboard creation of one-time links (lines 9–22, 27–29, 66–83, 183). It also documents partial capture and a separate private preview for multicapture (lines 15–17, 95–98). Both captures retain Norwegian customer scope, app approval, immediate outcome reporting, manual capture, no recurring payments and Checkout’s setup and subscription exclusions (November lines 9–19, 33–35, 49–51, 98, 114 and December lines 9–11, 74–86, 95–98, 183). December’s Billing row lists subscriptions only with `send_invoice`, in tension with the preview exclusion. The explicit invoice instructions cover one-off customer-approved payments (lines 9–13, 171–183)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:27:33+00:00",
+    "job": "S4199",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "46fc43bf9a8ea7faeeeab3903fff4d3ce960f939af6ebb1aeec9ca188581a533",
+    "deadline": 165,
+    "bytes": 51971,
+    "thread_sha256": "0391838c5340a264d767e4cf53077d8c9d3ace1e844609fbfe0d4cecaa7c53c8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20370,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1094,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:28:11+00:00",
+    "elapsed": 37.87750754202716,
+    "answer": "90fcec879d2462cfd8fb670f0486e49bd64b2da69cd7d9155bec28edb24ccdd3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:27:33+00:00",
+    "job": "S4199",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "46fc43bf9a8ea7faeeeab3903fff4d3ce960f939af6ebb1aeec9ca188581a533",
+    "deadline": 165,
+    "bytes": 51971,
+    "thread_sha256": "0391838c5340a264d767e4cf53077d8c9d3ace1e844609fbfe0d4cecaa7c53c8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20370,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1094,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:28:11+00:00",
+    "elapsed": 37.87750754202716,
+    "answer": "90fcec879d2462cfd8fb670f0486e49bd64b2da69cd7d9155bec28edb24ccdd3"
+  },
+  "source/approved.json": {
+    "job": "S4199",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4199",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Vipps Payments\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/vipps\"\nraw_files:\n  - \"stripe-payments-vipps-2026-12-29.md\"\n  - \"stripe-payments-vipps-2026-11-07.md\"\n  - \"stripe-vipps-2025.md\"\ntags: [stripe, wallets, vipps, norway, nok, card-wallet, private-preview, connect, disputes, refunds]\n---\n\n## December 29, 2026 · Vipps payments\n\nStripe’s December 29, 2026 overview describes a public preview for B2C businesses accepting customer-authorized, one-time Vipps payments from customers in Norway. Customers approve each payment in the Vipps app, and Stripe immediately reports success or failure.\n\n- Check account eligibility, prohibited business categories and merchant category codes before enabling Vipps. Presentment supports DKK, EUR, GBP, NOK, SEK and USD. The payout bank account’s settlement currency determines the minimum, including after conversion. NOK settlement requires at least 3.00 NOK.\n- Checkout excludes subscription and setup modes. One-time Payment Links can be created in the Dashboard or through the API. Manual and partial capture are supported. Multiple captures against one authorization require separate private-preview access through Stripe support.\n\n> [!warning] Contradiction\n> The overview excludes subscriptions from the public preview, but the Billing table marks subscriptions supported only with `send_invoice`. The guide explicitly documents one-off Hosted Invoice Page payments with customer approval for each invoice. It excludes automatic off-session collection and the Customer Portal. The table alone does not establish subscription eligibility.\n\nOn November 7, 2026, Stripe described a private preview requiring `vipps_preview=v1`, listed 29 business locations and NOK presentment, and limited Payment Links to API creation (lines 13–23, 57–109). On December 29, 2026, it describes a public preview for one-time payments, lists 37 business locations and six presentment currencies, and includes Dashboard-created one-time links (lines 9–22, 27–29, 66–83, 182–183). Both captures retain Norwegian customer scope, app approval, immediate outcome reporting, manual capture and Checkout’s subscription and setup exclusions (November lines 9–19, 49–51, 98, 114 and December lines 11, 74–80, 95–98, 183).\n\nEvidence — [[raw/stripe-payments-vipps-2026-12-29|Vipps payments, December 29]] · December 29, 2026 lines 9–22, 27–83, 85–106, 154–183 and 209–241 cover preview scope, eligibility, currencies, capture, product limits, authorization and activation.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe May 8 and November 7, 2026 overviews describe Vipps as a private-preview, single-use card wallet for customers in Norway paying in NOK. Both list the same 29 business-account locations. A customer enters the phone number linked to Vipps and approves the payment in the app after a push notification. Stripe receives the card data from Vipps and processes the underlying transaction using its Visa or Mastercard integration. The card processing is invisible to the merchant integration, and Stripe immediately reports the payment outcome. App authorization, payment confirmation, capture and payout are separate steps.\n\n## Private preview and eligibility\n\nNovember adds an email access-request route using the registration example identifier `vipps_beta_preview`. Account approval is separate. Both guides require the `vipps_preview=v1` token for API requests that include Vipps. The separately dated May 8 [[source-stripe-vipps-accept-payment|Vipps acceptance guide]] places that token with the API version in its `2026-04-22.preview` example. The November acceptance capture links Checkout, Elements and Direct API.\n\nSee the dated **Business locations** lists for eligible merchant-account countries. Both guides introduce the restricted-business list as prohibited and label cryptocurrencies **Restricted** in the first bullet. The other listed categories are stock trade, gambling, betting, bonds, money transfers, debt collection, and multi-level marketing and pyramid schemes. Review [Payment methods settings](https://dashboard.stripe.com/settings/payment_methods) for account-specific eligibility.\n\n## Products and payment outcome\n\nBoth overviews document Checkout payment mode, with setup and subscription modes excluded. Vipps supports Payment Links created through the API and Elements excluding Express Checkout Element. The [May Wallets product row](../../raw/stripe-payment-method-support-2025.md#L184-L201) and [November Wallets product row](../../raw/stripe-payments-payment-methods-payment-method-support-2026-11-07.md#L188-L206) broadly mark Payment Links supported. The dedicated overviews specify the API creation requirement. The method supports manual capture and lists recurring payments as unsupported.\n\nIn the May acceptance guide’s manual-capture flow, authorization leads to `requires_capture` and Stripe supports capture of the full amount only. In the documented `requires_action` timeout path, a five-minute lapse detaches the method and returns the PaymentIntent to `requires_payment_method`. The May Direct API example also allows a different-card retry inside Vipps after an underlying card failure. Use the `payment_intent.succeeded` event for completed payment in that guide. See the separate acceptance source for the dated integration paths and exact state transitions.\n\n## Disputes and refunds\n\nCustomers can raise suspected fraud, duplicate payments or an order amount difference with their card issuer. Merchants can submit evidence through Stripe's standard card dispute process. Both guides support full and partial refunds, including multiple partial refunds up to the original charge amount. The overview gives no explicit refund submission window.\n\n## Connect\n\nThe overviews list direct charges, destination charges and separate charges and transfers. Connected accounts with full Stripe Dashboard access can enable Vipps in [Payment methods settings](https://dashboard.stripe.com/settings/payment_methods). Accounts without full Dashboard access follow the [Connect payment-method activation route](https://docs.stripe.com/connect/account-capabilities.md). Check the `vipps_payments` capability for `active` in the account capabilities hash from account webhooks or APIs. The customer sees the connected account name during checkout and in Vipps.\n\n## Networks, fees and payout\n\nStripe processes BankAxept-branded cards through Visa or Mastercard because the BankAxept network itself is unsupported. On a successful transaction, Stripe deducts ordinary card processing fees and applicable taxes from the transaction and credits the remainder to the Stripe balance. Stripe bills the separate Vipps transaction fee daily and deducts it from the Stripe balance. The country's standard payout schedule applies.\n\n## Related\n\n- [[stripe-wallets]] — Stripe wallet and Vipps context\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-vipps-2026-12-29|December 29, 2026 · Vipps payments]]\n\n- [[raw/stripe-payments-vipps-2026-11-07|November 7, 2026 Vipps product overview]] — full capture with the access request and revised demo pointer.\n- [[raw/stripe-vipps-2025|May 8, 2026 Vipps product overview]] — full prior capture with the original local MP4 pointer in **Payment flow**.\n",
+      "quotes": [
+        {
+          "text": "Vipps is available in public preview for customer-authorized, one-time payments.",
+          "location": "L9"
+        },
+        {
+          "text": "With Vipps multicapture, you can capture a payment multiple times against a single authorization, such as when you fulfill separate shipments.",
+          "location": "L17"
+        },
+        {
+          "text": "Checkout doesn’t support Vipps in subscription mode or setup mode.",
+          "location": "L183"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4199-route",
+            "target_path": "wiki/concepts/stripe-wallets.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-vipps#December 29, 2026 · Vipps payments|Vipps payments]] — December 29, 2026 Vipps overview for Norway covering one-time public-preview payments, eligibility, invoice limits and separate private-preview multicapture.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-vipps-2026-12-29.md",
+      "raw_sha256": "ffb0d91170320cdbb42c53dd59caa91f889a6999ec3499717f2f623e4dc4a34e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Vipps is available in public preview for customer-authorized, one-time payments."
+        },
+        {
+          "line": 17,
+          "text": "With Vipps multicapture, you can capture a payment multiple times against a single authorization, such as when you fulfill separate shipments."
+        },
+        {
+          "line": 183,
+          "text": "Checkout doesn’t support Vipps in subscription mode or setup mode."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 overview describes a public preview for B2C businesses accepting customer-authorized, one-time Vipps payments from customers in Norway. Customers approve each payment in the Vipps app, and Stripe immediately reports success or failure.",
+      "details": "- Check account eligibility, prohibited business categories and merchant category codes before enabling Vipps. Presentment supports DKK, EUR, GBP, NOK, SEK and USD. The payout bank account’s settlement currency determines the minimum, including after conversion. NOK settlement requires at least 3.00 NOK.\n- Checkout excludes subscription and setup modes. One-time Payment Links can be created in the Dashboard or through the API. Manual and partial capture are supported. Multiple captures against one authorization require separate private-preview access through Stripe support.\n\n> [!warning] Contradiction\n> The overview excludes subscriptions from the public preview, but the Billing table marks subscriptions supported only with `send_invoice`. The guide explicitly documents one-off Hosted Invoice Page payments with customer approval for each invoice. It excludes automatic off-session collection and the Customer Portal. The table alone does not establish subscription eligibility.",
+      "change": "On November 7, 2026, Stripe described a private preview requiring `vipps_preview=v1`, listed 29 business locations and NOK presentment, and limited Payment Links to API creation (lines 13–23, 57–109). On December 29, 2026, it describes a public preview for one-time payments, lists 37 business locations and six presentment currencies, and includes Dashboard-created one-time links (lines 9–22, 27–29, 66–83, 182–183). Both captures retain Norwegian customer scope, app approval, immediate outcome reporting, manual capture and Checkout’s subscription and setup exclusions (November lines 9–19, 49–51, 98, 114 and December lines 11, 74–80, 95–98, 183).",
+      "locator": "December 29, 2026 lines 9–22, 27–83, 85–106, 154–183 and 209–241 cover preview scope, eligibility, currencies, capture, product limits, authorization and activation.",
+      "caption": "December 29, 2026 Vipps overview for Norway covering one-time public-preview payments, eligibility, invoice limits and separate private-preview multicapture.",
+      "definition": "",
+      "answers": [
+        "To accept a one-time Vipps payment from a customer in Norway, check B2C account eligibility and prohibited categories, then enable Vipps in Stripe’s payment method settings for front-end products or configure it manually. Activation is subject to review. With the Direct API, redirect the customer to `next_action.redirect_to_url.url` for app approval and display Stripe’s reported outcome after return (December 29, 2026, lines 9–22, 27–76, 209–225, 237–241). Present in DKK, EUR, GBP, NOK, SEK or USD and meet the settlement-currency minimum after any conversion, including 3.00 NOK for NOK settlement. Manual and partial capture are supported, while multicapture requires separate private-preview access (lines 15–17, 78–98). Checkout excludes setup and subscription modes. The public preview excludes subscriptions despite a Billing row marked supported only for `send_invoice`. One-off Hosted Invoice Page payments require individual approval, and automatic off-session collection and the Customer Portal are unsupported (lines 9–13, 164–183).",
+        "On November 7, 2026, Stripe required `vipps_preview=v1` for API requests including Vipps in private preview, offered email registration, listed 29 business locations and NOK presentment, and limited Payment Links to API creation (lines 13–23, 57–109). On December 29, 2026, the overview describes a B2C public preview for customer-authorized one-time payments without repeating the header requirement. It adds AU, CA, CH, GB, HK, JP, SG and US, adds DKK, EUR, GBP, SEK and USD presentment, and allows Dashboard creation of one-time links (lines 9–22, 27–29, 66–83, 183). It also documents partial capture and a separate private preview for multicapture (lines 15–17, 95–98). Both captures retain Norwegian customer scope, app approval, immediate outcome reporting, manual capture, no recurring payments and Checkout’s setup and subscription exclusions (November lines 9–19, 33–35, 49–51, 98, 114 and December lines 9–11, 74–86, 95–98, 183). December’s Billing row lists subscriptions only with `send_invoice`, in tension with the preview exclusion. The explicit invoice instructions cover one-off customer-approved payments (lines 9–13, 171–183)."
+      ]
+    },
+    "review": {
+      "job_id": "S4199",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison, including the expansion from 29 to 37 business locations, six presentment currencies and Dashboard creation of one-time Payment Links. The chapter and both answers preserve the relevant eligibility, authorization and capture conditions and disclose the conflict between the public-preview subscription exclusion and the Billing table’s `send_invoice` entry. All three quotes match the current lines. The reciprocal caption accurately distinguishes public-preview payments from private-preview multicapture and targets the dated chapter. The supplied provenance matches the trusted order. Local checks reported no findings, and independent review found no material blockers.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4199-route"
+      ]
+    },
+    "review_sha256": "e9bef9d54db55b309f9fe52d45453bec97b29051b7a9822ead887064b4e42183",
+    "worker_sha256": "90fcec879d2462cfd8fb670f0486e49bd64b2da69cd7d9155bec28edb24ccdd3",
+    "baseline": "db9b881e14818aacf75b8396e69456fef84b386742792fbe4cd50808498e02c2"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "job_id": "api-subscriptions-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscriptions/list",
+  "raw_path": "raw/stripe-api-subscriptions-list-2026-11-07.md",
+  "raw_sha256": "bca3cda0a34d97d2f591d574d8b23b9e3079aab1973c9d3edb4c07a67700ae04",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 52
+    },
+    {
+      "start": 53,
+      "end": 106
+    },
+    {
+      "start": 107,
+      "end": 162
+    },
+    {
+      "start": 163,
+      "end": 216
+    }
+  ],
+  "quotes": [
+    {
+      "text": "returns a list of subscriptions that have not been canceled.",
+      "location": "raw/stripe-api-subscriptions-list-2026-11-07.md:7"
+    },
+    {
+      "text": "whose minimum item current_period_end falls within the given date interval.",
+      "location": "raw/stripe-api-subscriptions-list-2026-11-07.md:174"
+    },
+    {
+      "text": "whose maximum item current_period_start falls within the given date interval.",
+      "location": "raw/stripe-api-subscriptions-list-2026-11-07.md:177"
+    },
+    {
+      "text": "including those belonging to deleted customers.",
+      "location": "raw/stripe-api-subscriptions-list-2026-11-07.md:198"
+    },
+    {
+      "text": "The response will not include subscriptions with test clocks if this and the customer parameter is not set.",
+      "location": "raw/stripe-api-subscriptions-list-2026-11-07.md:212"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 610–613 and 1258–1260",
+      "finding": "Indexes the Subscription lifecycle source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-overview.md",
+      "scope": "Lines 15–27",
+      "finding": "Describes outcomes and eight state labels; does not address list-only status selectors, period aggregation or test clock coverage."
+    }
+  ],
+  "findings": [
+    "By default GET `/v1/subscriptions` excludes canceled subscriptions. `canceled` includes those belonging to deleted customers, `ended` covers canceled and incomplete-payment expirations, and `all` requests all statuses.",
+    "Period-end filters use minimum item period end and period-start filters use maximum item period start.",
+    "A `test_clock` filter selects the specified clock. When neither it nor the named customer parameter is set, the response excludes test-clock subscriptions.",
+    "Additional filters include Customer or customer-configured Account ID, recurring Price, automatic tax, collection method and creation interval. The range for cursor limit is 1–100, default 10."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The endpoint's default status and test-clock coverage rules, plus item-period aggregation semantics, matter when listing subscriptions for reconciliation or inventory.",
+  "proposed_routing": "Add a dated List subscriptions API source under Stripe Subscriptions and cross-link from lifecycle and status documentation.",
+  "uncertainties": [
+    "The test-clock visibility phrase names `customer`; it does not say `customer_account` has the same effect.",
+    "The capture does not define combined filters or exhaustive errors and sort behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscriptions/list documents `GET /v1/subscriptions`. Omitting `status` excludes canceled subscriptions. `status=canceled` includes those belonging to deleted customers, `ended` selects canceled and incomplete-payment-expired subscriptions, and `all` selects all statuses (raw lines 5-16, raw lines 197-209). `current_period_end` uses the minimum item end and `current_period_start` uses the maximum item start. Other filters include automatic tax, collection method, creation interval, recurring Price, Customer and customer-account IDs (raw lines 159-192). `test_clock` selects subscriptions for that clock. The text says the result excludes test-clock subscriptions when neither `test_clock` nor `customer` is set and does not extend that rule to `customer_account` (raw lines 211-212). Object ID cursors navigate in both directions. `limit` is 1–100 with default 10. The `2026-10-28.endive` example shows `has_more: false` and an active non-live subscription without a test clock (raw lines 11-16, raw lines 18-28, raw lines 127-145, raw lines 185-195, raw line 216). The capture does not describe validation errors or full filter interactions (raw lines 159-216).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/subscriptions/list on the Stripe Subscriptions route. The existing lifecycle guide defines subscription states, while this API provides factual list coverage and filter shape. Preserve default canceled exclusion, status selectors including deleted customers and incomplete expiration, opposite item-period aggregations, and the named test-clock and customer conditions (raw lines 173-183, raw lines 197-216). The query links are navigation to further nested filter details. The dated example supplies no account-wide completeness proof or error contract (raw lines 11-16, raw lines 127-145, raw lines 159-216)."
+  }
+}

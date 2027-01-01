@@ -1,0 +1,87 @@
+--- raw/stripe-issuing-purchases-authorizations-2026-11-07.md
++++ raw/stripe-issuing-purchases-authorizations-2026-12-29.md
+@@ -49,7 +49,7 @@
+ 
+ If the authorization request is voided, we send an `issuing_authorization.updated` [webhook](https://docs.stripe.com/webhooks.md) event with its `status` set to `reversed` and the `amount` as `0`. We add the voided amount back  to your Issuing balance, essentially undoing the balance impact of the original authorization.
+ 
+-Stripe can expire an authorization by releasing the hold on the balance of an authorization after a period of time. If the authorization request expires without capture, we send an `issuing_authorization.updated` [webhook](https://docs.stripe.com/webhooks.md) event with its `status` set to `expired` in API versions 2025-03-31.basil or later, or status set to `reversed` in API versions 2025-03-31.basil or earlier. The `amount` field represents any remaining amount authorized for possible late captures. We add the expired amount back to your Issuing balance, essentially undoing the balance impact of the original authorization.
++Stripe can expire an authorization by releasing the hold on the balance of an authorization after a period of time. If the authorization request expires without capture, we send an `issuing_authorization.updated` [webhook](https://docs.stripe.com/webhooks.md) event with its `status` set to `expired` in API versions 2025-03-31.basil or later, or status set to `reversed` in API versions earlier than 2025-03-31.basil. The `amount` field represents any remaining amount authorized for possible late captures. We add the expired amount back to your Issuing balance, essentially undoing the balance impact of the original authorization.
+ 
+ This  table describes the sequence of operations on an authorization and the status associated with each operation:
+ 
+@@ -78,7 +78,7 @@
+ 
+ The `merchant_amount` represents the cost of the purchase in the local currency. The `amount` field represents the expected amount of the `Transaction` in the card’s currency and isn’t final until the `Authorization` has been captured.
+ 
+-## Handling other authorizations
++## Handle other authorizations 
+ 
+ In addition to regular authorizations, there are a few other cases that you should be ready to handle.
+ 
+@@ -88,7 +88,7 @@
+ 
+ Fueling stations in the US are a special example of this. Learn more about [fuel dispenser authorizations](https://docs.stripe.com/issuing/purchases/authorizations.md#fuel-dispenser-authorizations).
+ 
+-When an authorization is partially authorized, the `is_amount_controllable` field on the authorization request is set to `true`. You can specify the amount you want to approve by setting the `amount` in the webhook response body or the [approve](https://docs.stripe.com/api/issuing/authorizations/approve.md) call.
++When an authorization is partially authorized, the `is_amount_controllable` field on the authorization request is set to `true`. You can specify the amount you want to approve by setting the `amount` in the webhook response body or the [approve](https://docs.stripe.com/api/issuing/authorizations/approve.md) call. The approved `amount` can’t be higher than the requested `pending_request.amount`. If you provide a higher amount, Stripe approves the requested amount.
+ 
+ If you partially approve a cashback authorization, you must approve the full cashback amount. You can’t set the approved `amount` lower than the `cashback_amount`.
+ 
+@@ -112,7 +112,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/test_helpers/issuing/authorizations \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "card={{ISSUINGCARD_ID}}" \
++  -d "card={{CARD_ID}}" \
+   -d amount=100 \
+   -d "merchant_data[category]=automated_fuel_dispensers" \
+   -d is_amount_controllable=true
+@@ -186,7 +186,7 @@
+ To simulate an increment in authorization, you can use the [Authorization Increment API](https://docs.stripe.com/api/issuing/authorizations/test_mode_increment.md) in the Issuing test helpers.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{ISSUINGAUTHORIZATION_ID}}/increment \
++curl https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{AUTHORIZATION_ID}}/increment \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d increment_amount=4242
+ ```
+@@ -202,7 +202,7 @@
+ To simulate a partial reverse of an authorization, you can use the [Authorization Reverse API](https://docs.stripe.com/api/issuing/authorizations/test_mode_reverse.md) in the Issuing test helpers. If you don’t specify the `reverse_amount` parameter, the total amount reverses.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{ISSUINGAUTHORIZATION_ID}}/reverse \
++curl https://api.stripe.com/v1/test_helpers/issuing/authorizations/{{AUTHORIZATION_ID}}/reverse \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d reverse_amount=4242
+ ```
+@@ -219,9 +219,9 @@
+ 
+ ## Fuel dispenser authorizations
+ 
+-When a cardholder attempts a purchase at a fuel dispenser ([MCC 5542](https://docs.stripe.com/issuing/categories.md)), an `issuing_authorization.request` for 1 USD is sent (called a “status check”). The default amount held is 100 USD to cover the unknown purchase amount. When the cardholder finishes pumping fuel, an `issuing_authorization.updated` event is sent to reflect the amount of the purchase.
+-
+-When the fuel dispenser allows a [partial authorization](https://docs.stripe.com/issuing/purchases/authorizations.md?issuing-authorization-type=partial_authorization#handling-other-authorizations) by setting `is_amount_controllable` to `true`, you can respond with a lower approved amount, such as 50 USD, or a higher approved amount. If you respond with a higher amount, you might lose some dispute rights. If a fuel dispenser doesn’t allow partial authorizations, you must either approve the network default amount, and Stripe ignores any amount that you specify, or decline the entire authorization.
++When a cardholder attempts a purchase at a fuel dispenser ([MCC 5542](https://docs.stripe.com/issuing/categories.md)), an `issuing_authorization.request` for 1 USD is sent (called a “status check”). The default amount held is 100 USD to cover the unknown purchase amount. When the cardholder finishes pumping fuel, an `issuing_authorization.updated` event is sent to reflect the amount of the purchase. Some fuel dispensers instead send a request for an estimated amount, such as 175 USD.
++
++When a status check allows a [partial authorization](https://docs.stripe.com/issuing/purchases/authorizations.md?issuing-authorization-type=partial_authorization#handling-other-authorizations) by setting `is_amount_controllable` to `true`, you can respond with a lower approved amount, such as 50 USD, or a higher approved amount. If you respond with a higher amount, you might lose some dispute rights. For an estimated amount, you can approve the requested amount or less. If a fuel dispenser doesn’t allow partial authorizations, you must either approve the network default amount, and Stripe ignores any amount that you specify, or decline the entire authorization.
+ 
+ For [Commercial Fleet programs](https://docs.stripe.com/issuing/customize-your-program.md#card-product-type), Stripe receives some information in the Issuing Authorization [fleet](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-fleet) and [fuel](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-fuel) hashes after the fuel has been dispensed. As a result, some of these fields won’t be populated during the `issuing_authorization.request` webhook and will be sent later in the `issuing_authorization.updated` webhook.
+ 
+@@ -229,7 +229,7 @@
+ 
+ Stripe permits recurring authorizations on expired cards. Cancel the card or deactivate the cardholder to decline all future recurring authorizations. Captures on previously approved authorizations always succeed.
+ 
+-## Using with Treasury for platforms
++## Use with Treasury for platforms 
+ 
+ Authorizations on cards that use funds stored in [FinancialAccounts](https://docs.stripe.com/api/treasury/financial_accounts.md) have a [treasury](https://docs.stripe.com/api/issuing/authorizations/object.md#issuing_authorization_object-treasury) field with references to related resources: [Transaction](https://docs.stripe.com/api/treasury/transactions.md), [ReceivedCredit](https://docs.stripe.com/api/treasury/received_credits.md), and [ReceivedDebit](https://docs.stripe.com/api/treasury/received_debits.md).
+ 
+@@ -264,7 +264,7 @@
+ 
+ In some cases, an authorization made with an Issuing Card might be declined and neither you or your connected accounts will receive a webhook event or an authorization record (`iauth_`).
+ 
+-In these cases, make sure that you collect as much information as possible about the declined authorization before reaching out to Stripe support for assistance.
++In these cases, make sure that you collect as much information as possible about the declined authorization before contacting [Stripe support](https://support.stripe.com/contact) for assistance.
+ 
+ We recommend including the following information:
+ 

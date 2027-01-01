@@ -1,0 +1,86 @@
+{
+  "job_id": "extensions-handle-errors",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/extensions/handle-errors",
+  "raw_path": "raw/stripe-extensions-handle-errors-2026-11-07.md",
+  "raw_sha256": "635e9e3813fa467124b876f81c775fe7a6adb1249c207f43f3fccefb1f976a63",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 68
+    },
+    {
+      "start": 69,
+      "end": 132
+    },
+    {
+      "start": 133,
+      "end": 199
+    },
+    {
+      "start": 200,
+      "end": 262
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Stripe only supports invoking endpoints from custom workflow actions.",
+      "location": "raw/stripe-extensions-handle-errors-2026-11-07.md:11"
+    },
+    {
+      "text": "It throws exceptions on non-2xx HTTP responses, network failures, or misconfigurations.",
+      "location": "raw/stripe-extensions-handle-errors-2026-11-07.md:13"
+    },
+    {
+      "text": "If you don’t catch the error, the script run fails with a `runtime_error` error code (non-retryable).",
+      "location": "raw/stripe-extensions-handle-errors-2026-11-07.md:183"
+    },
+    {
+      "text": "If uncaught, the script run fails with a `bad_request` error code (non-retryable).",
+      "location": "raw/stripe-extensions-handle-errors-2026-11-07.md:213"
+    },
+    {
+      "text": "Stripe immediately retries the `endpointFetch` call at most once, as long as the call has time left in its time budget.",
+      "location": "raw/stripe-extensions-handle-errors-2026-11-07.md:238"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "2173–2176",
+      "finding": "Extensions and plugins currently lists only deprecated legacy routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-node-sdk.md",
+      "scope": "131–135",
+      "finding": "Runtime Additions in 22.5.0 covers the separate SDK extensibility adapter and its configured retry default."
+    },
+    {
+      "path": "wiki/sources/stripe/github/source-github-stripe-node.md",
+      "scope": "145–159",
+      "finding": "The GitHub source separates SDK request transport and retry configuration from the script runtime."
+    }
+  ],
+  "findings": [
+    "A configured external endpoint can be invoked by a custom workflow action through runtime-injected `endpointFetch`, without importing it. `2xx` resolves to `ok`, numeric `status` and a string `body`; non-2xx responses and network or configuration failures throw (raw lines 9–17, 47–75).",
+    "HTTP exceptions have message, status-derived `EXT_*` code, numeric status, string-or-null body and V8 stack. The examples recover from 404, return a caller-owned 429 or 5xx retry signal, or propagate other cases (raw lines 15–44, 78–173).",
+    "DNS, refusal or timeout can raise `ERR_NETWORK` with generic message and stack; an uncaught error fails the script with non-retryable `runtime_error`. Missing manifest endpoint or script can raise `ERR_CONFIG` without HTTP status/body; fix deployment or manifest and uncaught runs fail with non-retryable `bad_request` (raw lines 175–234).",
+    "Request-layer retry is at most one immediate attempt for 5xx or no response, within remaining time budget. The table’s retryability labels and sample script return values should be kept separate from that call-level behavior (raw lines 122–129, 168–171, 236–254)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Custom workflow runtime failure shape and request retry policy form durable integration evidence with no dedicated wiki source. The existing SDK reference concerns SDK transport configuration.",
+  "proposed_routing": "Add dated source under wiki/stripe-index.md#Extensions and plugins, separate from the deprecated legacy sources, with optional contextual link from wiki/concepts/stripe-node-sdk.md#Runtime Additions in 22.5.0.",
+  "uncertainties": [
+    "The capture supplies no numerical budget, backoff, or idempotency guarantees. The table labels 429 and selected 503/504 errors retryable, labels 500/other 5xx non-retryable and lists a non-retryable network failure, while prose describes the bounded automatic 5xx/no-response call retry. The guide does not reconcile every use of the retryable label.",
+    "The linked automatic-retries section, script monitoring and extension guides are navigation pointers. The embedded examples illustrate handling and establish no real third-party response outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/extensions/handle-errors documents `endpointFetch` as an injected global in custom workflow actions for a previously created extension with an endpoint configured (raw lines 9–17). Successful 2xx calls resolve with `ok`, `status` and string `body`; HTTP 4xx/5xx responses throw an exception with mapped `EXT_*` code, numeric status, body string or null and V8 stack. Recovery examples include a 404 fallback, returning a 429 retry signal and marking server errors retriable in the script (raw lines 17–44, 47–173). DNS failure, connection refusal and timeout can raise `ERR_NETWORK` with the generic message and no lower-level details. Left uncaught, the script run fails as non-retryable `runtime_error`. Missing manifest endpoint or script raises `ERR_CONFIG` without HTTP status/body and uncaught becomes non-retryable `bad_request`; fix the manifest or deployment (raw lines 175–234). Stripe’s call retry is immediate and at most once on 5xx or no response when there is budget left, with no auto-retry for other failures. The table labels 429 and 503/504 retryable but 500/other 5xx and network failure non-retryable, so preserve these specific labels independently of the call retry and caller-return examples. Budget length, idempotency and a general mapping among these retry meanings are unstated (raw lines 122–129, 168–171, 236–254).",
+    "Q2": "Use source_required for https://docs.stripe.com/extensions/handle-errors. Add a dated script-endpoint error source to `wiki/stripe-index.md#Extensions and plugins`. The two existing index entries concern deprecated legacy integrations, while `wiki/concepts/stripe-node-sdk.md#Runtime Additions in 22.5.0` describes SDK transport configuration. The new evidence is scoped to custom workflow actions and their direct endpoint failure and retry mechanisms (raw lines 9–17, 78–254). Preserve the split between bounded automatic call retry, the table’s retryable column, script-level fallback and uncaught-run failure. Automation retry reference and Next steps links are navigation and the examples are illustrative (raw lines 17–44, 236–262)."
+  }
+}

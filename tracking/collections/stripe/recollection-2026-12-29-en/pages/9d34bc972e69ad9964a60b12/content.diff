@@ -1,0 +1,176 @@
+--- raw/stripe-terminal-references-api-js-sdk-2026-11-07.md
++++ raw/stripe-terminal-references-api-js-sdk-2026-12-29.md
+@@ -51,9 +51,7 @@
+ 
+ | Behavior | Description |
+ | --- | --- |
+-| **allowCustomerCancel** | A Boolean that determines whether the customer can cancel `collectPaymentMethod` from the reader’s interface. Defaults to `false`.
+-
+-**Note:** This property isn’t broadly available, and we’re not accepting users at this time. |
++| **allowCustomerCancel** | A Boolean that determines whether the customer can cancel `collectPaymentMethod` from the reader’s interface. Defaults to `false`.  **Note:** This property isn’t broadly available, and we’re not accepting users at this time. |
+ 
+ ### discoverReaders([options])  
+ 
+@@ -62,9 +60,7 @@
+ | Option | Description |
+ | --- | --- |
+ | **simulated** (optional) | A Boolean value indicating whether to discover a *simulated reader* (Stripe Terminal SDKs and server-driven integrations come with a built-in simulated card reader, so you can develop and test your app without connecting to physical hardware. Whether your integration is complete or you're still building it, use the simulated reader to emulate all the Terminal flows in your app). If left empty, this value defaults to `false`. |
+-| **location** (optional) | Return only readers assigned to the given `location`. This parameter is ignored when discovering a simulated reader.
+-
+-For more information on using locations to filter discovered readers, see [Manage locations](https://docs.stripe.com/terminal/fleet/locations-and-zones.md). |
++| **location** (optional) | Return only readers assigned to the given `location`. This parameter is ignored when discovering a simulated reader.  For more information on using locations to filter discovered readers, see [Manage locations](https://docs.stripe.com/terminal/fleet/locations-and-zones.md). |
+ 
+ Returns a `Promise` that resolves to an object with the following fields:
+ 
+@@ -124,59 +120,13 @@
+ 
+ | Option | Description |
+ | --- | --- |
+-| **config\_override** (optional) | An object that allows you to specify configuration overrides per transaction. This object defaults to null.
+-
+-`skip_tipping`
+-
+-- Optional, defaults to false. If true, the reader skips the tipping screen.
+-
+-`tipping`
+-
+-- An object that allows you to specify tipping-related options per transaction. It’s described below.
+-
+-`update_payment_intent`
+-
+-- A Boolean, when paired with `payment_intent_id`, instructs the call to update the `PaymentIntent` and return the attached `PaymentMethod` with card details.
+-
+-`enable_customer_cancellation`
+-
+-- Optional, defaults to false. If true, Android-based smart readers show a cancel button.
+-
+-`allow_redisplay`
+-
+-- Required if `setup_future_usage` is set; otherwise, it defaults to `unspecified`. An enum value indicating whether future checkout flows can show this payment method to its customer.
+-
+-`moto`
+-
+-- Optional, defaults to false. If true, Android-based smart readers start collection for a [mail order or telephone order](https://docs.stripe.com/terminal/features/mail-telephone-orders/payments.md) transaction.
+-
+-```javascript
+-{
+-  update_payment_intent: boolean,
+-  payment_intent_id: string,
+-  enable_customer_cancellation: boolean,
+-  skip_tipping: boolean,
+-  tipping: object,
+-  allow_redisplay: string,
+-  moto: boolean,
+-}
+-``` |
++| **config\_override** (optional) | An object that allows you to specify configuration overrides per transaction. This object defaults to null.  `skip_tipping`  - Optional, defaults to false. If true, the reader skips the tipping screen.  `tipping`  - An object that allows you to specify tipping-related options per transaction. It’s described below.  `update_payment_intent`  - A Boolean, when paired with `payment_intent_id`, instructs the call to update the `PaymentIntent` and return the attached `PaymentMethod` with card details.  `surcharge_notice`  - Optional notice to display on the payment collection screen to inform the customer of a surcharge.  `enable_customer_cancellation`  - Optional, defaults to false. If true, Android-based smart readers show a cancel button.  `allow_redisplay`  - Required if `setup_future_usage` is set; otherwise, it defaults to `unspecified`. An enum value indicating whether future checkout flows can show this payment method to its customer.  `moto`  - Optional, defaults to false. If true, Android-based smart readers start collection for a [mail order or telephone order](https://docs.stripe.com/terminal/features/mail-telephone-orders/payments.md) transaction.  ```javascript {   update_payment_intent: boolean,   payment_intent_id: string,   surcharge_notice: string,   enable_customer_cancellation: boolean,   skip_tipping: boolean,   tipping: object,   allow_redisplay: string,   moto: boolean, } ``` |
+ 
+ The following option is available for the `tipping` object:
+ 
+ | Option | Description |
+ | --- | --- |
+-| **eligible\_amount** (optional) | A number that allows you to specify the amount of a transaction that percentage-based tips are calculated against. Set this value to 0 or higher.
+-
+-If it’s equal to 0, tipping is skipped regardless of the value of `skip_tipping`.
+-
+-If it’s equal to the PaymentIntent amount, the parameter is ignored and the tip is calculated based on the specified amount.
+-
+-```javascript
+-{
+-  eligible_amount: number,
+-}
+-``` |
++| **eligible\_amount** (optional) | A number that allows you to specify the amount of a transaction that percentage-based tips are calculated against. Set this value to 0 or higher.  If it’s equal to 0, tipping is skipped regardless of the value of `skip_tipping`.  If it’s equal to the PaymentIntent amount, the parameter is ignored and the tip is calculated based on the specified amount.  ```javascript {   eligible_amount: number, } ``` |
+ 
+ Returns a `Promise` that resolves to an object with the following fields:
+ 
+@@ -202,17 +152,7 @@
+ 
+ | Option | Description |
+ | --- | --- |
+-| **config\_override** (optional) | An object that allows you to specify configuration overrides per transaction. This object defaults to null.
+-
+-`return_url`
+-
+-- The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method’s app or site. We only use this parameter for redirect-based payment methods. The default is null.
+-
+-```javascript
+-{
+-  return_url: string,
+-}
+-``` |
++| **config\_override** (optional) | An object that allows you to specify configuration overrides per transaction. This object defaults to null.  `surcharge`  - Optional surcharge configuration:   - `amount`: A positive surcharge amount in the smallest currency unit.   - `consent`: Customer consent configuration:     - `collection`: Set to `enabled` to show a surcharge consent screen on the reader, or `disabled` to skip it.     - `notice`: An optional custom message of up to 220 characters to show on the consent screen.  `return_url`  - The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method’s app or site. We only use this parameter for redirect-based payment methods. The default is null.  ```javascript {   surcharge: {     amount: number,     consent: {       collection: 'enabled', // or 'disabled'       notice: string,     },   },   return_url: string, } ``` |
+ 
+ Returns a `Promise` that resolves to an object with the following fields:
+ 
+@@ -239,12 +179,8 @@
+ 
+ | Option | Description |
+ | --- | --- |
+-| **enable\_customer\_cancellation** | Optional, defaults to false.
+-
+-If true, Android-based smart readers show a cancel button. |
+-| **moto** | Optional, defaults to false.
+-
+-If true, Android-based smart readers start saving a [mail order or telephone order](https://docs.stripe.com/terminal/features/mail-telephone-orders/save-directly.md) card. |
++| **enable\_customer\_cancellation** | Optional, defaults to false.  If true, Android-based smart readers show a cancel button. |
++| **moto** | Optional, defaults to false.  If true, Android-based smart readers start saving a [mail order or telephone order](https://docs.stripe.com/terminal/features/mail-telephone-orders/save-directly.md) card. |
+ 
+ Returns a `Promise` that resolves to an object with the following fields:
+ 
+@@ -344,16 +280,8 @@
+ | **testCardNumber** | Refer to the [Simulated test cards](https://docs.stripe.com/terminal/references/testing.md#simulated-test-cards) list. | Configures the simulated reader to use a test card number as the payment method presented by the user. Use it to test different scenarios in your integration, such as payments with different card brands or processing errors like a declined charge. |
+ | **testPaymentMethod** | Refer to the [Simulated test cards](https://docs.stripe.com/terminal/references/testing.md#simulated-test-cards) list. | Serves the same purpose as `testCardNumber`, but relies on test payment methods instead. |
+ | **tipAmount** | Any amount or null. | Configures the simulated reader to simulate an on-reader tip amount selected by the customer. |
+-| **collectInputsResult** | We support testing the following behaviors:
+-
+-- Succeeded:
+-  - Not skipping inputs: `{ resultType: 'succeeded', skipBehavior: 'none' }`
+-  - Skipping non-required inputs: `{ resultType: 'succeeded', skipBehavior: 'all' }`
+-- Timeout: `{ resultType: 'timeout' }`
+-
+-See [Test your integration](https://docs.stripe.com/terminal/features/collect-inputs.md?terminal-sdk-platform=js#test-your-integration) for more details. | Configures the simulated reader to simulate [collecting inputs](https://docs.stripe.com/terminal/features/collect-inputs.md?terminal-sdk-platform=js). |
+-| **paymentMethodType** (deprecated) | - `card_present` (default)
+-- `interac_present` | Determine the type of payment method created by the simulated reader when `collectPaymentMethod` is called. |
++| **collectInputsResult** | We support testing the following behaviors:  - Succeeded:   - Not skipping inputs: `{ resultType: 'succeeded', skipBehavior: 'none' }`   - Skipping non-required inputs: `{ resultType: 'succeeded', skipBehavior: 'all' }` - Timeout: `{ resultType: 'timeout' }`  See [Test your integration](https://docs.stripe.com/terminal/features/collect-inputs.md?terminal-sdk-platform=js#test-your-integration) for more details. | Configures the simulated reader to simulate [collecting inputs](https://docs.stripe.com/terminal/features/collect-inputs.md?terminal-sdk-platform=js). |
++| **paymentMethodType** (deprecated) | - `card_present` (default) - `interac_present` | Determine the type of payment method created by the simulated reader when `collectPaymentMethod` is called. |
+ 
+ ### getSimulatorConfiguration()  
+ 
+@@ -372,24 +300,14 @@
+ 
+ | Option | Description |
+ | --- | --- |
+-| **refund\_application\_fee** | Optional, defaults to false. Connect only.
+-
+-Boolean indicating whether the application fee should be refunded when refunding this charge. If a full charge refund is given, the full application fee will be refunded. Otherwise, the application fee will be refunded in an amount proportional to the amount of the charge refunded.
+-
+-An application fee can be refunded only by the application that created the charge. |
+-| **reverse\_transfer** | Optional, defaults to false. Connect only.
+-
+-Boolean indicating whether the transfer should be reversed when refunding this charge. The transfer will be reversed proportionally to the amount being refunded (either the entire or partial amount).
+-
+-A transfer can be reversed only by the application that created the charge. |
++| **refund\_application\_fee** | Optional, defaults to false. Connect only.  Boolean indicating whether the application fee should be refunded when refunding this charge. If a full charge refund is given, the full application fee will be refunded. Otherwise, the application fee will be refunded in an amount proportional to the amount of the charge refunded.  An application fee can be refunded only by the application that created the charge. |
++| **reverse\_transfer** | Optional, defaults to false. Connect only.  Boolean indicating whether the transfer should be reversed when refunding this charge. The transfer will be reversed proportionally to the amount being refunded (either the entire or partial amount).  A transfer can be reversed only by the application that created the charge. |
+ 
+ - `config`: an optional object containing collection configuration.
+ 
+ | Option | Description |
+ | --- | --- |
+-| **enable\_customer\_cancellation** | Optional, defaults to false.
+-
+-If true, Android-based smart readers show a cancel button. |
++| **enable\_customer\_cancellation** | Optional, defaults to false.  If true, Android-based smart readers show a cancel button. |
+ 
+ Returns a `Promise` that resolves to either:
+ 
+@@ -453,7 +371,7 @@
+ | --- | --- |
+ | `no_established_connection` | The command failed because no reader is connected. |
+ | `no_active_collect_payment_method_attempt` | `cancelCollectPaymentMethod` can only be called when `collectPaymentMethod` is in progress. |
+-| `no_active_read_reusable_card_attempt` | `cancelCollectReusableCard` can only be called when `readReusableCard` is in progress. |
++| `no_active_read_reusable_card_attempt` | `cancelReadReusableCard` can only be called when `readReusableCard` is in progress. |
+ | `canceled` | The command was canceled. |
+ | `cancelable_already_completed` | Cancellation failed because the operation has already completed. |
+ | `cancelable_already_canceled` | Cancellation failed because the operation has already been canceled. |

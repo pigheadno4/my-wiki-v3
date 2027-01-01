@@ -1,0 +1,505 @@
+{
+  "source/1/checks.json": {
+    "job": "S4619",
+    "stage": "source",
+    "raw_sha256": "07e736954fbea97f13cbada33518c3cdc56bdeebb55d0d6154fb6ba5834d9ce2",
+    "result_sha256": "a936f9349241915bc5eba4ddcef65c105936279fd7037d11921ab0ac7c5e2857",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4619",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-standalone-tax-api.md",
+    "canonical_url": "https://docs.stripe.com/tax/standalone-tax-api",
+    "raw_path": "raw/stripe-tax-standalone-tax-api-2026-12-29.md",
+    "raw_sha256": "07e736954fbea97f13cbada33518c3cdc56bdeebb55d0d6154fb6ba5834d9ce2",
+    "concept": "stripe-tax",
+    "source_baseline": "b7b6b8a583c2e0df5833e5f5470e8a0ad35ea9a1abffe9df7472e8af8bfa6686",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4619",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Standalone Tax APIs\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/standalone-tax-api\"\nraw_files:\n  - \"stripe-tax-standalone-tax-api-2026-12-29.md\"\n  - \"stripe-tax-standalone-tax-api-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Standalone Tax APIs\n\nUse the standalone `Tax Calculations` and `Tax Transactions` APIs with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. Without an active tax registration in the customer’s jurisdiction, the calculation returns zero tax.\n\n- For a customer-configured v2 `Account`, pass its ID to the Retrieve a Customer request and use the associated `Customer` ID as `customer` in the calculation. `customer_account` is unsupported. Use IP geolocation only for estimates before collecting a postal address (L52–56, L161–181).\n- Supply `amount` and `tax_behavior` on the line item instead of relying on an associated `Price`. An explicit line-item `tax_code` takes precedence over the Product’s code, followed by the Tax Settings default (L103, L148, L546).\n\n> [!warning] Contradiction\n> The December 29 standalone example still attributes tax to Naperville for a Florida seller shipping to Springfield, Illinois (L226–247). The earlier wiki chapter reported that the ship-from guide defaulted to the Florida head office because Illinois was absent from its exceptions. The standalone example alone cannot resolve that sourcing question.\n\nOn November 7, 2026, Stripe discouraged using IP location for final tax, described ignored Product values and documented only Customer mappings under the Account or Customer heading (L52–56, L148, L161–177). On December 29, 2026, Stripe explicitly said to avoid IP-based final tax, clarified line-item precedence over associated Price values and added the v2 Account lookup procedure. Preliminary IP estimates, Product tax-code fallback and Customer address precedence stayed the same (L52–56, L148, L161–181). December also corrected two November examples. The Illinois breakdown changed `inclusive` from `true` to `false` for 78 in exclusive tax. Colorado’s requested shipping amount changed from 400 to zero, matching the response, and the example fee rose from 28 to 31 USD cents, exclusive tax from 68 to 71 and total from 1068 to 1071 (November L230–255, L306–355, December L234–259, L310–359). These examples do not establish a rate change.\n\nEvidence — [[raw/stripe-tax-standalone-tax-api-2026-12-29|Standalone Tax APIs, December 29]] · L9–15, L52–56, L148, L161–181, L226–259, L276–300, L310–361\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described using the Tax Calculations and Tax Transactions APIs directly with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. It documented calculation inputs, reverse charges, delivery fees and error recovery. Tax calculation required an active registration in the relevant jurisdiction. Without one in the customer’s location, the calculation returned zero tax (L7–11).\n\n> [!warning] Contradiction\n> The November 7, 2026 standalone Tax API example used Naperville, Illinois as the origin for a Florida business shipping to Springfield, Illinois (L222–243). For a Florida head office, the [[source-stripe-tax-ship-from-address|ship-from guide]] would default to the head office because its US exceptions did not list Illinois (L79–88). The sourcing conflict remains unresolved.\n\n## Key takeaways and detail locators\n\n- Shipping calculations used `shipping_cost` with explicit values or an existing ShippingRate’s amount, tax code and tax behavior. The Handling Charge code `txcd_92010004` was prohibited in `line_items`. Tax was added to line and shipping amounts by default. Either could use `tax_behavior=inclusive` for tax already included in the price (L13–49, L101–144).\n- An explicit line-item tax code took precedence over the Product’s code. The calculation ignored other Product values, including price and tax behavior. If neither the request nor the Product supplied a code, the Tax Settings default applied (L146–158, L542–550).\n- The existing Customer mapping used the shipping address first and otherwise the Customer address. It also populated available IP address, exemption and tax ID fields. Despite the Account or Customer heading, the guide supplied only Customer mappings. Stripe recommended IP geolocation for preliminary estimates and discouraged using it for final tax because the location could be inaccurate (L52–56, L161–177).\n- Customer tax IDs enabled automatic reverse-charge determination. Invalid formatting returned `tax_id_invalid`. Government database verification required separate customer tax ID validation before calculation. When reverse charge applied, the customer accounted for tax and the merchant had to issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting tax (L67–99).\n- The guide illustrated `taxability_override=customer_exempt` for exempt customers and allowed `reverse_charge` to force that treatment when tax IDs were unavailable or the merchant had independently determined that reverse charge applied (L180–215).\n- `ship_from_details` could identify a shipping origin different from the main business location. The Illinois example attributed the calculation to Naperville, where the goods shipped from, rather than Springfield or the seller’s Florida business location (L218–243).\n- The guide covered flat retail delivery fees in Colorado and Minnesota after adding a `state_retail_delivery_fee` registration. Qualifying physical deliveries of taxable goods could incur the fee even with free shipping. The calculation called for a physical product tax code, such as Clothing and Footwear `txcd_30011000`. Eligibility varied by item, with separate state guidance linked at L293–296 (L272–296).\n- The merchant had to add the fee to the order total and remit it to the state. Failure to collect left the merchant liable. The guide placed the delivery-level fee in `shipping_cost.amount_tax` and a separate `tax_breakdown` entry with `rate_type=flat_amount` (L278, L315–361).\n\n> [!warning] Contradiction\n> The Illinois example requested exclusive tax and reported 78 in `tax_amount_exclusive`, yet its breakdown marked the same 78 as inclusive (L230, L248–255). The Colorado example requested shipping of 400 but returned a shipping amount of zero (L306, L319–323). Both discrepancies remain unresolved. Neither example establishes live behavior.\n\n- The top-level `tax_breakdown` supplied a display summary. Expanding `line_items.data.tax_breakdown` exposed local taxes and taxability reasons. The guide recommended localized `display_name` for checkout display and cautioned that `tax_type` could differ from reports and exports, including its lack of distinction between US sales and use tax (L366–389, L395–504).\n- For `Invalid tax code`, the guide recommended checking for empty, null, misspelled or nonexistent codes, supplying a valid code, reviewing the default and Product assignments, and tracing the value from the database or front end to the server making the API call (L515–558).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-standalone-tax-api-2026-12-29|December 29, 2026 · Standalone Tax APIs]]\n\n- [[raw/stripe-tax-standalone-tax-api-2026-11-07|tax/standalone-tax-api · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Don’t use a customer’s IP address to determine the *final* amount of tax to collect.",
+        "location": "L56"
+      },
+      {
+        "text": "The calculation uses the line item’s `amount` and `tax_behavior` parameters instead of values from a `Price` associated with the product.",
+        "location": "L148"
+      },
+      {
+        "text": "The Tax Calculations API doesn’t support the `customer_account` parameter to identify customer-configured v2 `Account` objects.",
+        "location": "L165"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4619-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-standalone-tax-api#December 29, 2026 · Standalone Tax APIs|Standalone Tax APIs]] — December 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, including v2 Account lookup, line-item pricing and IP estimate limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-standalone-tax-api-2026-12-29.md",
+    "raw_sha256": "07e736954fbea97f13cbada33518c3cdc56bdeebb55d0d6154fb6ba5834d9ce2",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4619",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic change. Topic L260 says both example discrepancies remain unresolved. November 7 L230–255 and L306–323 support that historical warning. December 29 L234–259 and L310–327 show the exclusive breakdown corrected to `inclusive=false` and the shipping request corrected to zero. The separate sourcing question at L257 remains unresolved by December L226–247. The source, dated comparison, three quotes and reciprocal caption are grounded. The first standalone answer misidentifies the retail delivery fee trigger despite the empty local findings.",
+    "required_changes": [
+      "In the first answer, replace “Even free shipping can trigger the fee” with “Qualifying physical delivery of taxable goods triggers the fee even when shipping is free.” December 29 L280 explicitly distinguishes the physical delivery from the shipping charge, and L295–300 limits eligibility by item and state."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4619-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:29:37+00:00",
+    "job": "S4619",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a740e8cfc4140fe45acb26903b0e7828ca403849964dc685726edf766bd0bbbc",
+    "deadline": 165,
+    "bytes": 81099,
+    "thread_sha256": "eb951766ccfa526764d8686ae0a8a70acfe8a4cce2bbfa3a6fa789425f49a2f2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28244,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 285,
+      "reasoning_output_tokens": 34
+    },
+    "end": "2026-12-29T15:30:02+00:00",
+    "elapsed": 24.26347929192707,
+    "answer": "3942d2cff1dd39032d6cf475f6db3327f490baed13051ac7442ae7f0378502de"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:29:37+00:00",
+    "job": "S4619",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a740e8cfc4140fe45acb26903b0e7828ca403849964dc685726edf766bd0bbbc",
+    "deadline": 165,
+    "bytes": 81099,
+    "thread_sha256": "eb951766ccfa526764d8686ae0a8a70acfe8a4cce2bbfa3a6fa789425f49a2f2",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28244,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 285,
+      "reasoning_output_tokens": 34
+    },
+    "end": "2026-12-29T15:30:02+00:00",
+    "elapsed": 24.26347929192707,
+    "answer": "3942d2cff1dd39032d6cf475f6db3327f490baed13051ac7442ae7f0378502de"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4619",
+    "attempt": 1,
+    "at": "2026-12-29T15:30:02+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "ac756c10912b707fcb33e68c98dc0b09a65187184a42e1346f9654e7818fd9ad",
+    "review": "3942d2cff1dd39032d6cf475f6db3327f490baed13051ac7442ae7f0378502de",
+    "reason": "Topic change. Topic L260 says both example discrepancies remain unresolved. November 7 L230–255 and L306–323 support that historical warning. December 29 L234–259 and L310–327 show the exclusive breakdown corrected to `inclusive=false` and the shipping request corrected to zero. The separate sourcing question at L257 remains unresolved by December L226–247. The source, dated comparison, three quotes and reciprocal caption are grounded. The first standalone answer misidentifies the retail delivery fee trigger despite the empty local findings.",
+    "decisions": [
+      "In the first answer, replace “Even free shipping can trigger the fee” with “Qualifying physical delivery of taxable goods triggers the fee even when shipping is free.” December 29 L280 explicitly distinguishes the physical delivery from the shipping charge, and L295–300 limits eligibility by item and state."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 56,
+        "text": "Don’t use a customer’s IP address to determine the *final* amount of tax to collect."
+      },
+      {
+        "line": 148,
+        "text": "The calculation uses the line item’s `amount` and `tax_behavior` parameters instead of values from a `Price` associated with the product."
+      },
+      {
+        "line": 165,
+        "text": "The Tax Calculations API doesn’t support the `customer_account` parameter to identify customer-configured v2 `Account` objects."
+      }
+    ],
+    "summary": "Use the standalone `Tax Calculations` and `Tax Transactions` APIs with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. Without an active tax registration in the customer’s jurisdiction, the calculation returns zero tax.",
+    "details": "- For a customer-configured v2 `Account`, pass its ID to the Retrieve a Customer request and use the associated `Customer` ID as `customer` in the calculation. `customer_account` is unsupported. Use IP geolocation only for estimates before collecting a postal address (L52–56, L161–181).\n- Supply `amount` and `tax_behavior` on the line item instead of relying on an associated `Price`. An explicit line-item `tax_code` takes precedence over the Product’s code, followed by the Tax Settings default (L103, L148, L546).\n\n> [!warning] Contradiction\n> The December 29 standalone example still attributes tax to Naperville for a Florida seller shipping to Springfield, Illinois (L226–247). The earlier wiki chapter reported that the ship-from guide defaulted to the Florida head office because Illinois was absent from its exceptions. The standalone example alone cannot resolve that sourcing question.",
+    "change": "On November 7, 2026, Stripe discouraged using IP location for final tax, described ignored Product values and documented only Customer mappings under the Account or Customer heading (L52–56, L148, L161–177). On December 29, 2026, Stripe explicitly said to avoid IP-based final tax, clarified line-item precedence over associated Price values and added the v2 Account lookup procedure. Preliminary IP estimates, Product tax-code fallback and Customer address precedence stayed the same (L52–56, L148, L161–181). December also corrected two November examples. The Illinois breakdown changed `inclusive` from `true` to `false` for 78 in exclusive tax. Colorado’s requested shipping amount changed from 400 to zero, matching the response, and the example fee rose from 28 to 31 USD cents, exclusive tax from 68 to 71 and total from 1068 to 1071 (November L230–255, L306–355, December L234–259, L310–359). These examples do not establish a rate change.",
+    "locator": "L9–15, L52–56, L148, L161–181, L226–259, L276–300, L310–361",
+    "caption": "December 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, including v2 Account lookup, line-item pricing and IP estimate limits.",
+    "definition": "",
+    "answers": [
+      "For PaymentIntents or off-Stripe payments, use `Tax Calculations` to calculate tax and `Tax Transactions` to record transactions and handle reversals. Stripe requires an active registration in the customer’s jurisdiction to calculate nonzero tax. Use IP location for preliminary estimates only. For a customer-configured v2 `Account`, retrieve the associated `Customer` ID using the Account ID and pass it as `customer` because `customer_account` is unsupported. The calculation prefers the Customer’s shipping address, then its address, and uses line-item `amount` and `tax_behavior` over associated Price values (December 29, 2026, L9–11, L52–56, L148, L161–181). For qualifying physical deliveries in Colorado or Minnesota, add a `state_retail_delivery_fee` registration and use a physical item tax code. Even free shipping can trigger the fee. The merchant must add it to the order and remit it, and remains liable if it goes uncollected (L276–300, L319).",
+      "On November 7, 2026, Stripe recommended against using IP location for final tax, said other Product values were ignored and gave Customer mappings without an Account lookup procedure (L52–56, L148, L161–177). On December 29, 2026, it explicitly told readers to avoid IP-based final tax, specified that line-item `amount` and `tax_behavior` take precedence over an associated `Price`, and directed users of customer-configured v2 Accounts to retrieve the associated Customer ID because `Tax Calculations` does not support `customer_account` (L52–56, L148, L161–181). Both captures retained preliminary IP estimates, explicit line-item tax-code precedence over Product codes and shipping-address priority. December corrected the Illinois exclusive-tax breakdown and matched Colorado’s shipping request to the zero returned. The illustrative Colorado fee changed from 28 to 31 USD cents, without establishing a live rate change (November L230–255, L306–355, December L234–259, L310–359)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:28:50+00:00",
+    "job": "S4619",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d4fbf6f583cc25440628c405dfae4187038c82ce3e149fce637e69e02f663b7c",
+    "deadline": 165,
+    "bytes": 72880,
+    "thread_sha256": "b1fe6ed091606629780fae5b57c64a704bfc2887cfb05bdd1b5326ce9961bb7a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26216,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1081,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:29:37+00:00",
+    "elapsed": 47.367728542070836,
+    "answer": "bb109884fa03095b3f972af9e686e27bcf68a96d02739f5e246e7c2320ba1bc3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:28:50+00:00",
+    "job": "S4619",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d4fbf6f583cc25440628c405dfae4187038c82ce3e149fce637e69e02f663b7c",
+    "deadline": 165,
+    "bytes": 72880,
+    "thread_sha256": "b1fe6ed091606629780fae5b57c64a704bfc2887cfb05bdd1b5326ce9961bb7a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26216,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1081,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:29:37+00:00",
+    "elapsed": 47.367728542070836,
+    "answer": "bb109884fa03095b3f972af9e686e27bcf68a96d02739f5e246e7c2320ba1bc3"
+  },
+  "source/2/checks.json": {
+    "job": "S4619",
+    "stage": "source",
+    "raw_sha256": "07e736954fbea97f13cbada33518c3cdc56bdeebb55d0d6154fb6ba5834d9ce2",
+    "result_sha256": "76aa29b8b43e8f62531f4958772de945290cc727e10ded88a763d6ca530c6dd5",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4619",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-tax-standalone-tax-api.md",
+    "canonical_url": "https://docs.stripe.com/tax/standalone-tax-api",
+    "raw_path": "raw/stripe-tax-standalone-tax-api-2026-12-29.md",
+    "raw_sha256": "07e736954fbea97f13cbada33518c3cdc56bdeebb55d0d6154fb6ba5834d9ce2",
+    "concept": "stripe-tax",
+    "source_baseline": "b7b6b8a583c2e0df5833e5f5470e8a0ad35ea9a1abffe9df7472e8af8bfa6686",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4619",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Standalone Tax APIs\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/standalone-tax-api\"\nraw_files:\n  - \"stripe-tax-standalone-tax-api-2026-12-29.md\"\n  - \"stripe-tax-standalone-tax-api-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Standalone Tax APIs\n\nUse the standalone `Tax Calculations` and `Tax Transactions` APIs with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. Without an active tax registration in the customer’s jurisdiction, the calculation returns zero tax.\n\n- For a customer-configured v2 `Account`, pass its ID to the Retrieve a Customer request and use the associated `Customer` ID as `customer` in the calculation. `customer_account` is unsupported. Use IP geolocation only for estimates before collecting a postal address (L52–56, L161–181).\n- The calculation uses line-item `amount` and `tax_behavior` instead of associated `Price` values. An explicit line-item `tax_code` takes precedence over the Product’s code, followed by the Tax Settings default (L103, L148, L546).\n\n> [!warning] Contradiction\n> The December 29 standalone example still attributes tax to Naperville for a Florida seller shipping to Springfield, Illinois (L226–247). The earlier wiki chapter reported that the ship-from guide defaulted to the Florida head office because Illinois was absent from its exceptions. The standalone example alone cannot resolve that sourcing question.\n\nOn November 7, 2026, Stripe discouraged using IP location for final tax, described ignored Product values and documented only Customer mappings under the Account or Customer heading (L52–56, L148, L161–177). On December 29, 2026, Stripe explicitly instructed readers against IP-based final tax, clarified line-item precedence over associated Price values and added the v2 Account lookup procedure. Preliminary IP estimates, Product tax-code fallback and Customer address precedence stayed the same (L52–56, L148, L161–181). December also corrected two November examples. The Illinois breakdown changed `inclusive` from `true` to `false` for 78 in exclusive tax. Colorado’s requested shipping amount changed from 400 to zero, matching the response, and the example fee rose from 28 to 31 USD cents, exclusive tax from 68 to 71 and total from 1068 to 1071 (November L230–255, L306–355, December L234–259, L310–359). These examples do not establish a rate change.\n\nEvidence — [[raw/stripe-tax-standalone-tax-api-2026-12-29|Standalone Tax APIs, December 29]] · L9–15, L52–56, L148, L161–181, L226–259, L276–300, L310–361\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described using the Tax Calculations and Tax Transactions APIs directly with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. It documented calculation inputs, reverse charges, delivery fees and error recovery. Tax calculation required an active registration in the relevant jurisdiction. Without one in the customer’s location, the calculation returned zero tax (L7–11).\n\n> [!warning] Contradiction\n> The November 7, 2026 standalone Tax API example used Naperville, Illinois as the origin for a Florida business shipping to Springfield, Illinois (L222–243). For a Florida head office, the [[source-stripe-tax-ship-from-address|ship-from guide]] would default to the head office because its US exceptions did not list Illinois (L79–88). The sourcing conflict remains unresolved.\n\n## Key takeaways and detail locators\n\n- Shipping calculations used `shipping_cost` with explicit values or an existing ShippingRate’s amount, tax code and tax behavior. The Handling Charge code `txcd_92010004` was prohibited in `line_items`. Tax was added to line and shipping amounts by default. Either could use `tax_behavior=inclusive` for tax already included in the price (L13–49, L101–144).\n- An explicit line-item tax code took precedence over the Product’s code. The calculation ignored other Product values, including price and tax behavior. If neither the request nor the Product supplied a code, the Tax Settings default applied (L146–158, L542–550).\n- The existing Customer mapping used the shipping address first and otherwise the Customer address. It also populated available IP address, exemption and tax ID fields. Despite the Account or Customer heading, the guide supplied only Customer mappings. Stripe recommended IP geolocation for preliminary estimates and discouraged using it for final tax because the location could be inaccurate (L52–56, L161–177).\n- Customer tax IDs enabled automatic reverse-charge determination. Invalid formatting returned `tax_id_invalid`. Government database verification required separate customer tax ID validation before calculation. When reverse charge applied, the customer accounted for tax and the merchant had to issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting tax (L67–99).\n- The guide illustrated `taxability_override=customer_exempt` for exempt customers and allowed `reverse_charge` to force that treatment when tax IDs were unavailable or the merchant had independently determined that reverse charge applied (L180–215).\n- `ship_from_details` could identify a shipping origin different from the main business location. The Illinois example attributed the calculation to Naperville, where the goods shipped from, rather than Springfield or the seller’s Florida business location (L218–243).\n- The guide covered flat retail delivery fees in Colorado and Minnesota after adding a `state_retail_delivery_fee` registration. Qualifying physical deliveries of taxable goods could incur the fee even with free shipping. The calculation called for a physical product tax code, such as Clothing and Footwear `txcd_30011000`. Eligibility varied by item, with separate state guidance linked at L293–296 (L272–296).\n- The merchant had to add the fee to the order total and remit it to the state. Failure to collect left the merchant liable. The guide placed the delivery-level fee in `shipping_cost.amount_tax` and a separate `tax_breakdown` entry with `rate_type=flat_amount` (L278, L315–361).\n\n> [!warning] Contradiction\n> The Illinois example requested exclusive tax and reported 78 in `tax_amount_exclusive`, yet its breakdown marked the same 78 as inclusive (L230, L248–255). The Colorado example requested shipping of 400 but returned a shipping amount of zero (L306, L319–323). Both discrepancies remain unresolved. Neither example establishes live behavior.\n\n- The top-level `tax_breakdown` supplied a display summary. Expanding `line_items.data.tax_breakdown` exposed local taxes and taxability reasons. The guide recommended localized `display_name` for checkout display and cautioned that `tax_type` could differ from reports and exports, including its lack of distinction between US sales and use tax (L366–389, L395–504).\n- For `Invalid tax code`, the guide recommended checking for empty, null, misspelled or nonexistent codes, supplying a valid code, reviewing the default and Product assignments, and tracing the value from the database or front end to the server making the API call (L515–558).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-standalone-tax-api-2026-12-29|December 29, 2026 · Standalone Tax APIs]]\n\n- [[raw/stripe-tax-standalone-tax-api-2026-11-07|tax/standalone-tax-api · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Don’t use a customer’s IP address to determine the *final* amount of tax to collect.",
+        "location": "L56"
+      },
+      {
+        "text": "The calculation uses the line item’s `amount` and `tax_behavior` parameters instead of values from a `Price` associated with the product.",
+        "location": "L148"
+      },
+      {
+        "text": "The Tax Calculations API doesn’t support the `customer_account` parameter to identify customer-configured v2 `Account` objects.",
+        "location": "L165"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4619-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-standalone-tax-api#December 29, 2026 · Standalone Tax APIs|Standalone Tax APIs]] — December 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, including v2 Account lookup, line-item pricing and IP estimate limits.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-standalone-tax-api-2026-12-29.md",
+    "raw_sha256": "07e736954fbea97f13cbada33518c3cdc56bdeebb55d0d6154fb6ba5834d9ce2",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4619",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. At L260, limit “Both discrepancies remain unresolved” to the November 7 examples. December 29 changed the Illinois breakdown from inclusive true to false and the Colorado shipping request from 400 to zero, matching the response (November L230–255, L306–323, December L234–259, L310–327). The separate sourcing question at L257 remains unresolved. At L29, qualify the Product or Price tax-code instruction for standalone calculations. An explicit line-item code takes precedence over the Product code, followed by the settings default (November L148, L542, December L148, L546). December L148 assigns amount and tax behavior to the line item over associated Price values. The source, both answers and reciprocal caption are grounded in the supplied captures. They preserve the registration and delivery-fee conditions, distinguish the revised IP guidance and v2 Account lookup from retained behavior, and avoid inferring a live rate change. All three quotes match the current lines. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4619-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T15:30:37+00:00",
+    "job": "S4619",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "8a88d94f3a571ba013f24dd63d8276bbb77e10c91471526cbe40054453338881",
+    "deadline": 165,
+    "bytes": 81222,
+    "thread_sha256": "b8b23009fa5b3319716032ddd0ba9d49ca6de6e0a336cdd5d1e6c3f95bc21a3d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28263,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 301,
+      "reasoning_output_tokens": 16
+    },
+    "end": "2026-12-29T15:30:51+00:00",
+    "elapsed": 14.362124959006906,
+    "answer": "c5605c2abee37d890d15062bf19155fa7e44b2fa9bb02de40c81ae2937a79480"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T15:30:37+00:00",
+    "job": "S4619",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "8a88d94f3a571ba013f24dd63d8276bbb77e10c91471526cbe40054453338881",
+    "deadline": 165,
+    "bytes": 81222,
+    "thread_sha256": "b8b23009fa5b3319716032ddd0ba9d49ca6de6e0a336cdd5d1e6c3f95bc21a3d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28263,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 301,
+      "reasoning_output_tokens": 16
+    },
+    "end": "2026-12-29T15:30:51+00:00",
+    "elapsed": 14.362124959006906,
+    "answer": "c5605c2abee37d890d15062bf19155fa7e44b2fa9bb02de40c81ae2937a79480"
+  },
+  "source/2/topic-review.json": {
+    "job": "S4619",
+    "attempt": 2,
+    "at": "2026-12-29T15:30:51+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "ac756c10912b707fcb33e68c98dc0b09a65187184a42e1346f9654e7818fd9ad",
+    "review": "c5605c2abee37d890d15062bf19155fa7e44b2fa9bb02de40c81ae2937a79480",
+    "reason": "Topic change. At L260, limit “Both discrepancies remain unresolved” to the November 7 examples. December 29 changed the Illinois breakdown from inclusive true to false and the Colorado shipping request from 400 to zero, matching the response (November L230–255, L306–323, December L234–259, L310–327). The separate sourcing question at L257 remains unresolved. At L29, qualify the Product or Price tax-code instruction for standalone calculations. An explicit line-item code takes precedence over the Product code, followed by the settings default (November L148, L542, December L148, L546). December L148 assigns amount and tax behavior to the line item over associated Price values. The source, both answers and reciprocal caption are grounded in the supplied captures. They preserve the registration and delivery-fee conditions, distinguish the revised IP guidance and v2 Account lookup from retained behavior, and avoid inferring a live rate change. All three quotes match the current lines. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 56,
+        "text": "Don’t use a customer’s IP address to determine the *final* amount of tax to collect."
+      },
+      {
+        "line": 148,
+        "text": "The calculation uses the line item’s `amount` and `tax_behavior` parameters instead of values from a `Price` associated with the product."
+      },
+      {
+        "line": 165,
+        "text": "The Tax Calculations API doesn’t support the `customer_account` parameter to identify customer-configured v2 `Account` objects."
+      }
+    ],
+    "summary": "Use the standalone `Tax Calculations` and `Tax Transactions` APIs with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. Without an active tax registration in the customer’s jurisdiction, the calculation returns zero tax.",
+    "details": "- For a customer-configured v2 `Account`, pass its ID to the Retrieve a Customer request and use the associated `Customer` ID as `customer` in the calculation. `customer_account` is unsupported. Use IP geolocation only for estimates before collecting a postal address (L52–56, L161–181).\n- The calculation uses line-item `amount` and `tax_behavior` instead of associated `Price` values. An explicit line-item `tax_code` takes precedence over the Product’s code, followed by the Tax Settings default (L103, L148, L546).\n\n> [!warning] Contradiction\n> The December 29 standalone example still attributes tax to Naperville for a Florida seller shipping to Springfield, Illinois (L226–247). The earlier wiki chapter reported that the ship-from guide defaulted to the Florida head office because Illinois was absent from its exceptions. The standalone example alone cannot resolve that sourcing question.",
+    "change": "On November 7, 2026, Stripe discouraged using IP location for final tax, described ignored Product values and documented only Customer mappings under the Account or Customer heading (L52–56, L148, L161–177). On December 29, 2026, Stripe explicitly instructed readers against IP-based final tax, clarified line-item precedence over associated Price values and added the v2 Account lookup procedure. Preliminary IP estimates, Product tax-code fallback and Customer address precedence stayed the same (L52–56, L148, L161–181). December also corrected two November examples. The Illinois breakdown changed `inclusive` from `true` to `false` for 78 in exclusive tax. Colorado’s requested shipping amount changed from 400 to zero, matching the response, and the example fee rose from 28 to 31 USD cents, exclusive tax from 68 to 71 and total from 1068 to 1071 (November L230–255, L306–355, December L234–259, L310–359). These examples do not establish a rate change.",
+    "locator": "L9–15, L52–56, L148, L161–181, L226–259, L276–300, L310–361",
+    "caption": "December 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, including v2 Account lookup, line-item pricing and IP estimate limits.",
+    "definition": "",
+    "answers": [
+      "For PaymentIntents or off-Stripe payments, use `Tax Calculations` to calculate tax and `Tax Transactions` to record transactions and handle reversals. Stripe requires an active registration in the customer’s jurisdiction to calculate nonzero tax. Use IP location for preliminary estimates only. For a customer-configured v2 `Account`, retrieve the associated `Customer` ID using the Account ID and pass it as `customer` because `customer_account` is unsupported. The calculation prefers the Customer’s shipping address, then its address, and uses line-item `amount` and `tax_behavior` over associated Price values (December 29, 2026, L9–11, L52–56, L148, L161–181). For Colorado or Minnesota, add a `state_retail_delivery_fee` registration and use a physical item tax code. Qualifying physical delivery of taxable goods triggers the fee even when shipping is free. Eligibility varies by item and state. The merchant must add the fee to the order total and remit it to the appropriate state tax authority, and remains liable if it goes uncollected (L276–300, L319).",
+      "On November 7, 2026, Stripe recommended against using IP location for final tax, said other Product values were ignored and gave Customer mappings without an Account lookup procedure (L52–56, L148, L161–177). On December 29, 2026, it explicitly instructed readers against IP-based final tax, specified that line-item `amount` and `tax_behavior` take precedence over an associated `Price`, and directed users of customer-configured v2 Accounts to retrieve the associated Customer ID because `Tax Calculations` does not support `customer_account` (L52–56, L148, L161–181). Both captures retained preliminary IP estimates, explicit line-item tax-code precedence over Product codes and shipping-address priority. December corrected the Illinois exclusive-tax breakdown and matched Colorado’s shipping request to the zero returned. The illustrative Colorado fee changed from 28 to 31 USD cents, without establishing a live rate change (November L230–255, L306–355, December L234–259, L310–359)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T15:30:02+00:00",
+    "job": "S4619",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "07392c760dd66230df51126139188cc76bfccda94ecd69de89437f4b03673ee3",
+    "deadline": 165,
+    "bytes": 79136,
+    "thread_sha256": "525bcf929aa5e7b37aeb81b7b4f6692b192b2934a58c52f47287cc60dae889d6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27611,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:37+00:00",
+    "elapsed": 35.25187670788728,
+    "answer": "59366de76cc380e7bc5be4367ba14461db500bf70f90bccfd9d9738d257cf1e8"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T15:30:02+00:00",
+    "job": "S4619",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "07392c760dd66230df51126139188cc76bfccda94ecd69de89437f4b03673ee3",
+    "deadline": 165,
+    "bytes": 79136,
+    "thread_sha256": "525bcf929aa5e7b37aeb81b7b4f6692b192b2934a58c52f47287cc60dae889d6",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27611,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:37+00:00",
+    "elapsed": 35.25187670788728,
+    "answer": "59366de76cc380e7bc5be4367ba14461db500bf70f90bccfd9d9738d257cf1e8"
+  },
+  "source/approved.json": {
+    "job": "S4619",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4619",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Standalone Tax APIs\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/standalone-tax-api\"\nraw_files:\n  - \"stripe-tax-standalone-tax-api-2026-12-29.md\"\n  - \"stripe-tax-standalone-tax-api-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Standalone Tax APIs\n\nUse the standalone `Tax Calculations` and `Tax Transactions` APIs with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. Without an active tax registration in the customer’s jurisdiction, the calculation returns zero tax.\n\n- For a customer-configured v2 `Account`, pass its ID to the Retrieve a Customer request and use the associated `Customer` ID as `customer` in the calculation. `customer_account` is unsupported. Use IP geolocation only for estimates before collecting a postal address (L52–56, L161–181).\n- The calculation uses line-item `amount` and `tax_behavior` instead of associated `Price` values. An explicit line-item `tax_code` takes precedence over the Product’s code, followed by the Tax Settings default (L103, L148, L546).\n\n> [!warning] Contradiction\n> The December 29 standalone example still attributes tax to Naperville for a Florida seller shipping to Springfield, Illinois (L226–247). The earlier wiki chapter reported that the ship-from guide defaulted to the Florida head office because Illinois was absent from its exceptions. The standalone example alone cannot resolve that sourcing question.\n\nOn November 7, 2026, Stripe discouraged using IP location for final tax, described ignored Product values and documented only Customer mappings under the Account or Customer heading (L52–56, L148, L161–177). On December 29, 2026, Stripe explicitly instructed readers against IP-based final tax, clarified line-item precedence over associated Price values and added the v2 Account lookup procedure. Preliminary IP estimates, Product tax-code fallback and Customer address precedence stayed the same (L52–56, L148, L161–181). December also corrected two November examples. The Illinois breakdown changed `inclusive` from `true` to `false` for 78 in exclusive tax. Colorado’s requested shipping amount changed from 400 to zero, matching the response, and the example fee rose from 28 to 31 USD cents, exclusive tax from 68 to 71 and total from 1068 to 1071 (November L230–255, L306–355, December L234–259, L310–359). These examples do not establish a rate change.\n\nEvidence — [[raw/stripe-tax-standalone-tax-api-2026-12-29|Standalone Tax APIs, December 29]] · L9–15, L52–56, L148, L161–181, L226–259, L276–300, L310–361\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described using the Tax Calculations and Tax Transactions APIs directly with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. It documented calculation inputs, reverse charges, delivery fees and error recovery. Tax calculation required an active registration in the relevant jurisdiction. Without one in the customer’s location, the calculation returned zero tax (L7–11).\n\n> [!warning] Contradiction\n> The November 7, 2026 standalone Tax API example used Naperville, Illinois as the origin for a Florida business shipping to Springfield, Illinois (L222–243). For a Florida head office, the [[source-stripe-tax-ship-from-address|ship-from guide]] would default to the head office because its US exceptions did not list Illinois (L79–88). The sourcing conflict remains unresolved.\n\n## Key takeaways and detail locators\n\n- Shipping calculations used `shipping_cost` with explicit values or an existing ShippingRate’s amount, tax code and tax behavior. The Handling Charge code `txcd_92010004` was prohibited in `line_items`. Tax was added to line and shipping amounts by default. Either could use `tax_behavior=inclusive` for tax already included in the price (L13–49, L101–144).\n- An explicit line-item tax code took precedence over the Product’s code. The calculation ignored other Product values, including price and tax behavior. If neither the request nor the Product supplied a code, the Tax Settings default applied (L146–158, L542–550).\n- The existing Customer mapping used the shipping address first and otherwise the Customer address. It also populated available IP address, exemption and tax ID fields. Despite the Account or Customer heading, the guide supplied only Customer mappings. Stripe recommended IP geolocation for preliminary estimates and discouraged using it for final tax because the location could be inaccurate (L52–56, L161–177).\n- Customer tax IDs enabled automatic reverse-charge determination. Invalid formatting returned `tax_id_invalid`. Government database verification required separate customer tax ID validation before calculation. When reverse charge applied, the customer accounted for tax and the merchant had to issue an invoice stating “Tax to be paid on reverse charge basis.” instead of collecting tax (L67–99).\n- The guide illustrated `taxability_override=customer_exempt` for exempt customers and allowed `reverse_charge` to force that treatment when tax IDs were unavailable or the merchant had independently determined that reverse charge applied (L180–215).\n- `ship_from_details` could identify a shipping origin different from the main business location. The Illinois example attributed the calculation to Naperville, where the goods shipped from, rather than Springfield or the seller’s Florida business location (L218–243).\n- The guide covered flat retail delivery fees in Colorado and Minnesota after adding a `state_retail_delivery_fee` registration. Qualifying physical deliveries of taxable goods could incur the fee even with free shipping. The calculation called for a physical product tax code, such as Clothing and Footwear `txcd_30011000`. Eligibility varied by item, with separate state guidance linked at L293–296 (L272–296).\n- The merchant had to add the fee to the order total and remit it to the state. Failure to collect left the merchant liable. The guide placed the delivery-level fee in `shipping_cost.amount_tax` and a separate `tax_breakdown` entry with `rate_type=flat_amount` (L278, L315–361).\n\n> [!warning] Contradiction\n> The Illinois example requested exclusive tax and reported 78 in `tax_amount_exclusive`, yet its breakdown marked the same 78 as inclusive (L230, L248–255). The Colorado example requested shipping of 400 but returned a shipping amount of zero (L306, L319–323). Both discrepancies remain unresolved. Neither example establishes live behavior.\n\n- The top-level `tax_breakdown` supplied a display summary. Expanding `line_items.data.tax_breakdown` exposed local taxes and taxability reasons. The guide recommended localized `display_name` for checkout display and cautioned that `tax_type` could differ from reports and exports, including its lack of distinction between US sales and use tax (L366–389, L395–504).\n- For `Invalid tax code`, the guide recommended checking for empty, null, misspelled or nonexistent codes, supplying a valid code, reviewing the default and Product assignments, and tracing the value from the database or front end to the server making the API call (L515–558).\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-standalone-tax-api-2026-12-29|December 29, 2026 · Standalone Tax APIs]]\n\n- [[raw/stripe-tax-standalone-tax-api-2026-11-07|tax/standalone-tax-api · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Don’t use a customer’s IP address to determine the *final* amount of tax to collect.",
+          "location": "L56"
+        },
+        {
+          "text": "The calculation uses the line item’s `amount` and `tax_behavior` parameters instead of values from a `Price` associated with the product.",
+          "location": "L148"
+        },
+        {
+          "text": "The Tax Calculations API doesn’t support the `customer_account` parameter to identify customer-configured v2 `Account` objects.",
+          "location": "L165"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4619-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-standalone-tax-api#December 29, 2026 · Standalone Tax APIs|Standalone Tax APIs]] — December 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, including v2 Account lookup, line-item pricing and IP estimate limits.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-standalone-tax-api-2026-12-29.md",
+      "raw_sha256": "07e736954fbea97f13cbada33518c3cdc56bdeebb55d0d6154fb6ba5834d9ce2",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 56,
+          "text": "Don’t use a customer’s IP address to determine the *final* amount of tax to collect."
+        },
+        {
+          "line": 148,
+          "text": "The calculation uses the line item’s `amount` and `tax_behavior` parameters instead of values from a `Price` associated with the product."
+        },
+        {
+          "line": 165,
+          "text": "The Tax Calculations API doesn’t support the `customer_account` parameter to identify customer-configured v2 `Account` objects."
+        }
+      ],
+      "summary": "Use the standalone `Tax Calculations` and `Tax Transactions` APIs with PaymentIntents or off-Stripe payments to calculate tax, record transactions and handle reversals. Without an active tax registration in the customer’s jurisdiction, the calculation returns zero tax.",
+      "details": "- For a customer-configured v2 `Account`, pass its ID to the Retrieve a Customer request and use the associated `Customer` ID as `customer` in the calculation. `customer_account` is unsupported. Use IP geolocation only for estimates before collecting a postal address (L52–56, L161–181).\n- The calculation uses line-item `amount` and `tax_behavior` instead of associated `Price` values. An explicit line-item `tax_code` takes precedence over the Product’s code, followed by the Tax Settings default (L103, L148, L546).\n\n> [!warning] Contradiction\n> The December 29 standalone example still attributes tax to Naperville for a Florida seller shipping to Springfield, Illinois (L226–247). The earlier wiki chapter reported that the ship-from guide defaulted to the Florida head office because Illinois was absent from its exceptions. The standalone example alone cannot resolve that sourcing question.",
+      "change": "On November 7, 2026, Stripe discouraged using IP location for final tax, described ignored Product values and documented only Customer mappings under the Account or Customer heading (L52–56, L148, L161–177). On December 29, 2026, Stripe explicitly instructed readers against IP-based final tax, clarified line-item precedence over associated Price values and added the v2 Account lookup procedure. Preliminary IP estimates, Product tax-code fallback and Customer address precedence stayed the same (L52–56, L148, L161–181). December also corrected two November examples. The Illinois breakdown changed `inclusive` from `true` to `false` for 78 in exclusive tax. Colorado’s requested shipping amount changed from 400 to zero, matching the response, and the example fee rose from 28 to 31 USD cents, exclusive tax from 68 to 71 and total from 1068 to 1071 (November L230–255, L306–355, December L234–259, L310–359). These examples do not establish a rate change.",
+      "locator": "L9–15, L52–56, L148, L161–181, L226–259, L276–300, L310–361",
+      "caption": "December 2026 standalone Tax APIs guide for PaymentIntents and off-Stripe payments, including v2 Account lookup, line-item pricing and IP estimate limits.",
+      "definition": "",
+      "answers": [
+        "For PaymentIntents or off-Stripe payments, use `Tax Calculations` to calculate tax and `Tax Transactions` to record transactions and handle reversals. Stripe requires an active registration in the customer’s jurisdiction to calculate nonzero tax. Use IP location for preliminary estimates only. For a customer-configured v2 `Account`, retrieve the associated `Customer` ID using the Account ID and pass it as `customer` because `customer_account` is unsupported. The calculation prefers the Customer’s shipping address, then its address, and uses line-item `amount` and `tax_behavior` over associated Price values (December 29, 2026, L9–11, L52–56, L148, L161–181). For Colorado or Minnesota, add a `state_retail_delivery_fee` registration and use a physical item tax code. Qualifying physical delivery of taxable goods triggers the fee even when shipping is free. Eligibility varies by item and state. The merchant must add the fee to the order total and remit it to the appropriate state tax authority, and remains liable if it goes uncollected (L276–300, L319).",
+        "On November 7, 2026, Stripe recommended against using IP location for final tax, said other Product values were ignored and gave Customer mappings without an Account lookup procedure (L52–56, L148, L161–177). On December 29, 2026, it explicitly instructed readers against IP-based final tax, specified that line-item `amount` and `tax_behavior` take precedence over an associated `Price`, and directed users of customer-configured v2 Accounts to retrieve the associated Customer ID because `Tax Calculations` does not support `customer_account` (L52–56, L148, L161–181). Both captures retained preliminary IP estimates, explicit line-item tax-code precedence over Product codes and shipping-address priority. December corrected the Illinois exclusive-tax breakdown and matched Colorado’s shipping request to the zero returned. The illustrative Colorado fee changed from 28 to 31 USD cents, without establishing a live rate change (November L230–255, L306–355, December L234–259, L310–359)."
+      ]
+    },
+    "review": {
+      "job_id": "S4619",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. At L260, limit “Both discrepancies remain unresolved” to the November 7 examples. December 29 changed the Illinois breakdown from inclusive true to false and the Colorado shipping request from 400 to zero, matching the response (November L230–255, L306–323, December L234–259, L310–327). The separate sourcing question at L257 remains unresolved. At L29, qualify the Product or Price tax-code instruction for standalone calculations. An explicit line-item code takes precedence over the Product code, followed by the settings default (November L148, L542, December L148, L546). December L148 assigns amount and tax behavior to the line item over associated Price values. The source, both answers and reciprocal caption are grounded in the supplied captures. They preserve the registration and delivery-fee conditions, distinguish the revised IP guidance and v2 Account lookup from retained behavior, and avoid inferring a live rate change. All three quotes match the current lines. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4619-route"
+      ]
+    },
+    "review_sha256": "c5605c2abee37d890d15062bf19155fa7e44b2fa9bb02de40c81ae2937a79480",
+    "worker_sha256": "59366de76cc380e7bc5be4367ba14461db500bf70f90bccfd9d9738d257cf1e8",
+    "baseline": "b7b6b8a583c2e0df5833e5f5470e8a0ad35ea9a1abffe9df7472e8af8bfa6686"
+  }
+}

@@ -1,0 +1,565 @@
+{
+  "source/1/checks.json": {
+    "job": "S2983",
+    "stage": "source",
+    "raw_sha256": "53f3c50db85ed784fe4fd7df1b602cb3865807f7405843a5153fe4e81e95e03a",
+    "result_sha256": "c3c0b4f82f3b9701c4ebcecd236300eaf292071c101c049b6c8dffd086ce7337",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2983",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-smart-disputes-setup.md",
+    "canonical_url": "https://docs.stripe.com/disputes/set-up-smart-disputes",
+    "raw_path": "raw/stripe-disputes-set-up-smart-disputes-2026-12-29.md",
+    "raw_sha256": "53f3c50db85ed784fe4fd7df1b602cb3865807f7405843a5153fe4e81e95e03a",
+    "concept": "stripe-disputes",
+    "source_baseline": "868be58b3c40d9f344638307dbb7dda417f8f8fd7e297cc7175257813444b3ab",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2983",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Set Up and Configure Smart Disputes\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/disputes/set-up-smart-disputes\"\nraw_files:\n  - \"stripe-disputes-set-up-smart-disputes-2026-12-29.md\"\n  - \"stripe-changelog-clover-2025-09-30-restructure-smart-disputes-recommended-evidence-2026-11-07.md\"\n  - \"stripe-disputes-set-up-smart-disputes-2026-11-07.md\"\n  - \"stripe-disputes-smart-disputes-setup-2026.md\"\ntags: [stripe, disputes, smart-disputes, api, evidence, intended-submission-method, radar-sessions]\n---\n\n## December 29, 2026 · Set up and configure Smart Disputes\n\nStripe prepares responses for eligible disputes using available data. You can review and send an available response in the Dashboard without changing your integration, or turn on auto-respond for Stripe to send it at the deadline if you haven’t submitted manually.\n\n- For **Needs evidence**, add the evidence Stripe identifies until you meet the threshold. **High impact** indicates priority only. For **Not available**, additional evidence cannot qualify the dispute. To contest it, send a manual response before the deadline.\n- The guide links to `2025-10-29.preview` for dispute updates and Smart Disputes fields. Default `prefer_manual` uses your evidence if supplied, otherwise an available Smart Disputes response. `prefer_smart_disputes` merges evidence when available and falls back to supplied manual evidence otherwise. After sending, check `evidence_details.submission_method` through the linked `2025-10-29.clover` reference.\n\nOn 2026-11-07, the guide described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, it explicitly requires auto-respond for Stripe to send an available response at the deadline if you haven’t submitted manually, and explains the Dashboard evidence threshold and optional High impact priority (lines 9–19, 70–72). The example changes `customer_email` to `customer_email_address`, retaining the alternative shipping pair and conditional re-evaluation. The curl submission is unchanged (2026-11-07 lines 133–160, 2026-12-29 lines 104–131).\n\nEvidence — [[raw/stripe-disputes-set-up-smart-disputes-2026-12-29|Set up and configure Smart Disputes, December 29]] · Check the Smart Disputes status, lines 11–19. Collect information at checkout, lines 21–64. Add evidence after you receive a dispute, lines 66–133.\n\nRelated — [[stripe]] · [[stripe-disputes]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe 2026-11-07 setup guide describes Smart Disputes enrollment, evidence packet submission choices, data-quality guidance at charge and dispute time, and `smart_disputes.status` packet availability. After enrollment, Stripe builds packets for eligible disputes when enough data is available; merchants can accept, submit manually, or let an available packet submit before the deadline. Submission is not a guarantee of a win. The guide links to preview-version Disputes API documentation; this captured link does not establish general availability.\n\n## Key API Fields\n\n### `intended_submission_method` (on dispute update)\n\n| Value | Behavior |\n| --- | --- |\n| `prefer_manual` (default) | Submits your evidence if added; otherwise submits a Smart Disputes packet only if one is available |\n| `prefer_smart_disputes` | Merges your evidence with generated Smart Disputes evidence when a packet is available; **recommended** by Stripe for stronger submissions |\n\nStripe recommends `prefer_smart_disputes` when updating a dispute to combine merchant and generated evidence. This preference does not itself make an unavailable packet eligible.\n\n- [[raw/stripe-changelog-clover-2025-09-30-dispute-submission-method-2026-11-07]] — 2025-09-30.preview reference. Dated Smart Disputes submission intent input and output fields.\n\n### `smart_disputes` on Dispute object\n\n| Field | Description |\n| --- | --- |\n| `smart_disputes.status` | `available` / `requires_evidence` / `unavailable` |\n| `smart_disputes.recommended_evidence` | Array of fields (or field groups) that would strengthen packet or make dispute eligible |\n\n**Status meanings**:\n- `available` — packet ready; auto-submitted if no action taken\n- `requires_evidence` — recommended field groups can make a packet available if the dispute's scoped rules are satisfied\n- `unavailable` — not eligible; additional evidence won't change this\n\nIf `prefer_smart_disputes` is set but status is not `available`, Stripe falls back to any manual evidence supplied while no Smart Disputes packet is available. `unavailable` cannot be changed by adding more fields.\n\n- [[raw/stripe-changelog-basil-2025-07-30-adds-smart-disputes-2026-11-07]] — 2025-07-30.preview reference. Preview Dispute smart_disputes response availability field with a mismatched nested href.\n\n### September 2025 preview Smart Disputes recommended evidence restructuring\n\nThe September 30, 2025 preview changes the [[source-stripe-disputes-api#Dispute object API reference|Dispute object’s]] `smart_disputes.recommended_evidence` from an array of strings to an array of string arrays. Each inner array groups evidence fields that must be supplied together. The REST table describes the element change as `string → array(string)`. Integrations that use recommendations to decide which evidence to supply need to parse the nested response.\n\nThe direct API upgrade uses `Stripe-Version: 2025-09-30.preview`. The release gives no response fixture, null or empty array behavior, guarantee that satisfying a group makes a packet eligible, or availability outside the preview. The evidence submission and packet status fields have their own scope.\n\nSee [[stripe]] for the provider overview.\n\n### `evidence_details.submission_method`\n\nPost-submission field on Dispute object showing how evidence was submitted.\n\n- [[raw/stripe-changelog-basil-2025-06-30-add-submission-method-to-disputes-evidence-details-2026-11-07]] — 2025-06-30.preview reference. Dispute evidence submission method response examples in the June preview.\n\n## Data to Provide at Charge Time\n\nInclude via stripe.js / Radar Sessions (for fraud signals) plus these API fields:\n\n| Data | Key fields |\n| --- | --- |\n| Customer identity | email, phone, name, billing address |\n| Product | line_items (on PaymentIntent/Checkout), product images/URL/description |\n| Shipping | shipping address, tracking_number, carrier, recipient phone |\n| Receipt | receipt_email |\n\nFor Stripe-hosted products (Checkout, Payment Links, Billing): enable cardholder name, phone, billing address, email, ToS acceptance in Dashboard settings. Add business URL to business profile.\n\n## Data to Provide at Dispute Time\n\nAt dispute time, additional evidence can strengthen an available packet or, if scoped rules are satisfied, make a `requires_evidence` packet available. The setup guide distinguishes:\n\n1. **Recommended evidence** (`smart_disputes.recommended_evidence` array) — dynamically generated field alternatives or groups based on dispute reason and network rules. In the guide's example, either `customer_email` or both `shipping_carrier` and `shipping_tracking_number` prompt re-evaluation; the move to `available` remains conditional on scoped rules. A Dashboard tracking ID can help Stripe retrieve fulfillment data such as delivery history and proof of delivery.\n2. **Additional evidence** — Dashboard context outside the recommended fields, such as screenshots, or custom fields through the Disputes API. The separate [[source-stripe-disputes-api]] capture documents `uncategorized_file` for submitting a single file; this setup capture describes an additional-evidence field but does not name that API key.\n\n## Example API Flow\n\nThe earlier 2026-05-10 capture used the Node example below. The 2026-11-07 capture renders the same evidence keys, submission preference, and `submit=true` in curl; this presentation change adds no separate runtime requirement. `evidence_details.submission_method` can be inspected after submission to see how evidence was submitted.\n\n```js\n// Set prefer_smart_disputes + provide recommended evidence\nstripe.disputes.update('dp_123', {\n  evidence: {\n    shipping_tracking_number: '123',\n    shipping_carrier: 'ups',\n  },\n  intended_submission_method: 'prefer_smart_disputes',\n  submit: true,\n})\n```\n\n## Related Pages\n\n- [[disputes]] — concept page (updated with API fields)\n- [[source-stripe-smart-disputes]] — Smart Disputes overview\n- [[source-stripe-disputes-api]] — general disputes API\n\n## Raw Sources\n\n- [[raw/stripe-disputes-set-up-smart-disputes-2026-12-29|December 29, 2026 · Set up and configure Smart Disputes]]\n\n- [[raw/stripe-changelog-clover-2025-09-30-restructure-smart-disputes-recommended-evidence-2026-11-07|September 30, 2025 preview Smart Disputes recommended evidence changelog]]\n- [[raw/stripe-disputes-set-up-smart-disputes-2026-11-07|Set up and configure Smart Disputes, 2026-11-07]] — current setup guide with corrected recommended evidence key and curl example\n- [[raw/stripe-disputes-smart-disputes-setup-2026|Set up and configure Smart Disputes, 2026-05-10]] — earlier setup guide with Node example\n",
+    "quotes": [
+      {
+        "text": "You can use Smart Disputes in the Dashboard without changing your integration.",
+        "location": "L9"
+      },
+      {
+        "text": "If Smart Disputes auto-respond is on and you haven’t submitted manually, Stripe will send it at the deadline.",
+        "location": "L17"
+      },
+      {
+        "text": "Prioritize relevant categories marked **High impact**, but don’t treat the label as a requirement.",
+        "location": "L70"
+      },
+      {
+        "text": "Supplying *either* `customer_email_address` *or both* `shipping_carrier` and `shipping_tracking_number` causes Stripe to re-evaluate the dispute",
+        "location": "L114"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2983-route",
+          "target_path": "wiki/concepts/stripe-disputes.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-smart-disputes-setup#December 29, 2026 · Set up and configure Smart Disputes|Set up and configure Smart Disputes]] — Stripe Smart Disputes setup guide covering when to add evidence, send a manual response or enable auto-respond for an available response.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2983-definition",
+          "target_path": "wiki/concepts/stripe-disputes.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe’s dispute response process lets you contest a dispute with manual evidence or use Smart Disputes to prepare a response for an eligible dispute.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-disputes-set-up-smart-disputes-2026-12-29.md",
+    "raw_sha256": "53f3c50db85ed784fe4fd7df1b602cb3865807f7405843a5153fe4e81e95e03a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2983",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The proposed topic is new, and both shared updates are grounded. The source accurately distinguishes Dashboard submission, auto-respond timing, evidence requirements, API preferences and fallback. Both standalone answers correctly preserve the eligibility condition. The source comparison incorrectly places the condition on re-evaluation instead of the transition to `available`. Both captures distinguish these events at 2026-11-07 line 143 and 2026-12-29 line 114. All four quotes match their current locations. The local checks reported no findings.",
+    "required_changes": [
+      "In the current source comparison, replace “retaining the alternative shipping pair and conditional re-evaluation” with “retaining the alternative shipping pair. Supplying either alternative triggers re-evaluation, and the status changes to `available` only if scoped rules are satisfied.”"
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2983-route",
+      "S2983-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:28:32+00:00",
+    "job": "S2983",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1914547bfb795d1bb3882083d388fec78f5fc4e53bbf4d154b485b0ee618f080",
+    "deadline": 165,
+    "bytes": 55748,
+    "thread_sha256": "67379f3c2d509f1fc3d89c8b73f0579ccca9390eca39473245451a86bfc5838b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21290,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 291,
+      "reasoning_output_tokens": 40
+    },
+    "end": "2026-12-30T00:28:44+00:00",
+    "elapsed": 12.705803625052795,
+    "answer": "2086e4c045af28af48a96cfae7aefbd56a914a9fc3f4378f7b994129d6caa74c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:28:32+00:00",
+    "job": "S2983",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1914547bfb795d1bb3882083d388fec78f5fc4e53bbf4d154b485b0ee618f080",
+    "deadline": 165,
+    "bytes": 55748,
+    "thread_sha256": "67379f3c2d509f1fc3d89c8b73f0579ccca9390eca39473245451a86bfc5838b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21290,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 291,
+      "reasoning_output_tokens": 40
+    },
+    "end": "2026-12-30T00:28:44+00:00",
+    "elapsed": 12.705803625052795,
+    "answer": "2086e4c045af28af48a96cfae7aefbd56a914a9fc3f4378f7b994129d6caa74c"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2983",
+    "attempt": 1,
+    "at": "2026-12-30T00:28:44+00:00",
+    "topic": "wiki/concepts/stripe-disputes.md",
+    "comparison": "4b5c11f84279f8a54c75283657c8a9a161563d3273f0e78912f825db55f79337",
+    "review": "2086e4c045af28af48a96cfae7aefbd56a914a9fc3f4378f7b994129d6caa74c",
+    "reason": "Topic clear. The proposed topic is new, and both shared updates are grounded. The source accurately distinguishes Dashboard submission, auto-respond timing, evidence requirements, API preferences and fallback. Both standalone answers correctly preserve the eligibility condition. The source comparison incorrectly places the condition on re-evaluation instead of the transition to `available`. Both captures distinguish these events at 2026-11-07 line 143 and 2026-12-29 line 114. All four quotes match their current locations. The local checks reported no findings.",
+    "decisions": [
+      "In the current source comparison, replace “retaining the alternative shipping pair and conditional re-evaluation” with “retaining the alternative shipping pair. Supplying either alternative triggers re-evaluation, and the status changes to `available` only if scoped rules are satisfied.”"
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "You can use Smart Disputes in the Dashboard without changing your integration."
+      },
+      {
+        "line": 17,
+        "text": "If Smart Disputes auto-respond is on and you haven’t submitted manually, Stripe will send it at the deadline."
+      },
+      {
+        "line": 70,
+        "text": "Prioritize relevant categories marked **High impact**, but don’t treat the label as a requirement."
+      },
+      {
+        "line": 114,
+        "text": "Supplying *either* `customer_email_address` *or both* `shipping_carrier` and `shipping_tracking_number` causes Stripe to re-evaluate the dispute"
+      }
+    ],
+    "summary": "Stripe prepares responses for eligible disputes using available data. You can review and send an available response in the Dashboard without changing your integration, or turn on auto-respond for Stripe to send it at the deadline if you haven’t submitted manually.",
+    "details": "- For **Needs evidence**, add the evidence Stripe identifies until you meet the threshold. **High impact** indicates priority only. For **Not available**, additional evidence cannot qualify the dispute. To contest it, send a manual response before the deadline.\n- The guide links to `2025-10-29.preview` for dispute updates and Smart Disputes fields. Default `prefer_manual` uses your evidence if supplied, otherwise an available Smart Disputes response. `prefer_smart_disputes` merges evidence when available and falls back to supplied manual evidence otherwise. After sending, check `evidence_details.submission_method` through the linked `2025-10-29.clover` reference.",
+    "change": "On 2026-11-07, the guide described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, it explicitly requires auto-respond for Stripe to send an available response at the deadline if you haven’t submitted manually, and explains the Dashboard evidence threshold and optional High impact priority (lines 9–19, 70–72). The example changes `customer_email` to `customer_email_address`, retaining the alternative shipping pair and conditional re-evaluation. The curl submission is unchanged (2026-11-07 lines 133–160, 2026-12-29 lines 104–131).",
+    "locator": "Check the Smart Disputes status, lines 11–19. Collect information at checkout, lines 21–64. Add evidence after you receive a dispute, lines 66–133.",
+    "caption": "Stripe Smart Disputes setup guide covering when to add evidence, send a manual response or enable auto-respond for an available response.",
+    "definition": "Stripe’s dispute response process lets you contest a dispute with manual evidence or use Smart Disputes to prepare a response for an eligible dispute.",
+    "answers": [
+      "After Stripe notifies you, check the dispute in the Dashboard. You can use Smart Disputes without changing your integration. Review and send an available response yourself, or enable auto-respond so Stripe sends it at the deadline if you haven’t submitted manually. For Needs evidence, add identified evidence until you meet the threshold. High impact is advisory. For Not available, contest manually before the deadline because extra evidence cannot change eligibility (2026-12-29 lines 9–19, 70–72). If you manage disputes through the API, update your integration. The linked `2025-10-29.preview` guidance recommends `prefer_smart_disputes` to combine evidence, with fallback to supplied manual evidence while the response isn’t available. The example’s evidence alternatives trigger re-evaluation and only yield `available` if scoped rules are satisfied (lines 39–46, 78–90, 101–114).",
+      "On 2026-11-07, Stripe described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, Stripe explicitly tells you to enable auto-respond and says it sends an available response at the deadline if you haven’t submitted manually. It also explains that Needs evidence requires meeting a threshold and High impact is advisory (lines 9–19, 70–72). Both captures retain the `2025-10-29.preview` submission preferences and manual fallback when `prefer_smart_disputes` cannot use an available response (2026-11-07 lines 35–42, 107–119, 2026-12-29 lines 41–46, 78–90). The example changes `customer_email` to `customer_email_address`, with no documented migration requirement. Both retain the alternative of supplying `shipping_carrier` and `shipping_tracking_number` together, conditional eligibility after re-evaluation and the same curl request with `submit=true` (2026-11-07 lines 133–160, 2026-12-29 lines 104–131)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:27:41+00:00",
+    "job": "S2983",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5c94488930c66692b45538042ab19056cd8576380ca3056d1173bf9247813c17",
+    "deadline": 165,
+    "bytes": 47035,
+    "thread_sha256": "a03207385ed1c7513050a3dd0935dd22e0f704bb13188defd2e874502a78caf4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19076,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1011,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:32+00:00",
+    "elapsed": 50.34768945793621,
+    "answer": "3914b353df6ae453c8cb46c79c0721c9534c1838a7a05c187c89e2ebfcb28329"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:27:41+00:00",
+    "job": "S2983",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5c94488930c66692b45538042ab19056cd8576380ca3056d1173bf9247813c17",
+    "deadline": 165,
+    "bytes": 47035,
+    "thread_sha256": "a03207385ed1c7513050a3dd0935dd22e0f704bb13188defd2e874502a78caf4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19076,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1011,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:28:32+00:00",
+    "elapsed": 50.34768945793621,
+    "answer": "3914b353df6ae453c8cb46c79c0721c9534c1838a7a05c187c89e2ebfcb28329"
+  },
+  "source/2/checks.json": {
+    "job": "S2983",
+    "stage": "source",
+    "raw_sha256": "53f3c50db85ed784fe4fd7df1b602cb3865807f7405843a5153fe4e81e95e03a",
+    "result_sha256": "910f4426b109504d753ce43f5a4981e2455df7d07f3cf44e218bd96062aec506",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2983",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-smart-disputes-setup.md",
+    "canonical_url": "https://docs.stripe.com/disputes/set-up-smart-disputes",
+    "raw_path": "raw/stripe-disputes-set-up-smart-disputes-2026-12-29.md",
+    "raw_sha256": "53f3c50db85ed784fe4fd7df1b602cb3865807f7405843a5153fe4e81e95e03a",
+    "concept": "stripe-disputes",
+    "source_baseline": "868be58b3c40d9f344638307dbb7dda417f8f8fd7e297cc7175257813444b3ab",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2983",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Set Up and Configure Smart Disputes\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/disputes/set-up-smart-disputes\"\nraw_files:\n  - \"stripe-disputes-set-up-smart-disputes-2026-12-29.md\"\n  - \"stripe-changelog-clover-2025-09-30-restructure-smart-disputes-recommended-evidence-2026-11-07.md\"\n  - \"stripe-disputes-set-up-smart-disputes-2026-11-07.md\"\n  - \"stripe-disputes-smart-disputes-setup-2026.md\"\ntags: [stripe, disputes, smart-disputes, api, evidence, intended-submission-method, radar-sessions]\n---\n\n## December 29, 2026 · Set up and configure Smart Disputes\n\nStripe prepares responses for eligible disputes using available data. You can review and send an available response in the Dashboard without changing your integration, or turn on auto-respond for Stripe to send it at the deadline if you haven’t submitted manually.\n\n- For **Needs evidence**, add the evidence Stripe identifies until you meet the threshold. **High impact** indicates priority only. For **Not available**, additional evidence cannot qualify the dispute. To contest it, send a manual response before the deadline.\n- The guide links to `2025-10-29.preview` for dispute updates and Smart Disputes fields. Default `prefer_manual` uses your evidence if supplied, otherwise an available Smart Disputes response. `prefer_smart_disputes` merges evidence when available and falls back to supplied manual evidence otherwise. After sending, check `evidence_details.submission_method` through the linked `2025-10-29.clover` reference.\n\nOn 2026-11-07, the guide described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, it explicitly requires auto-respond for Stripe to send an available response at the deadline if you haven’t submitted manually, and explains the Dashboard evidence threshold and optional High impact priority (lines 9–19, 70–72). The example changes `customer_email` to `customer_email_address`, retaining the alternative shipping pair. Supplying either alternative triggers re-evaluation, and the status changes to `available` only if scoped rules are satisfied. The curl submission is unchanged (2026-11-07 lines 133–160, 2026-12-29 lines 104–131).\n\nEvidence — [[raw/stripe-disputes-set-up-smart-disputes-2026-12-29|Set up and configure Smart Disputes, December 29]] · Check the Smart Disputes status, lines 11–19. Collect information at checkout, lines 21–64. Add evidence after you receive a dispute, lines 66–133.\n\nRelated — [[stripe]] · [[stripe-disputes]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe 2026-11-07 setup guide describes Smart Disputes enrollment, evidence packet submission choices, data-quality guidance at charge and dispute time, and `smart_disputes.status` packet availability. After enrollment, Stripe builds packets for eligible disputes when enough data is available; merchants can accept, submit manually, or let an available packet submit before the deadline. Submission is not a guarantee of a win. The guide links to preview-version Disputes API documentation; this captured link does not establish general availability.\n\n## Key API Fields\n\n### `intended_submission_method` (on dispute update)\n\n| Value | Behavior |\n| --- | --- |\n| `prefer_manual` (default) | Submits your evidence if added; otherwise submits a Smart Disputes packet only if one is available |\n| `prefer_smart_disputes` | Merges your evidence with generated Smart Disputes evidence when a packet is available; **recommended** by Stripe for stronger submissions |\n\nStripe recommends `prefer_smart_disputes` when updating a dispute to combine merchant and generated evidence. This preference does not itself make an unavailable packet eligible.\n\n- [[raw/stripe-changelog-clover-2025-09-30-dispute-submission-method-2026-11-07]] — 2025-09-30.preview reference. Dated Smart Disputes submission intent input and output fields.\n\n### `smart_disputes` on Dispute object\n\n| Field | Description |\n| --- | --- |\n| `smart_disputes.status` | `available` / `requires_evidence` / `unavailable` |\n| `smart_disputes.recommended_evidence` | Array of fields (or field groups) that would strengthen packet or make dispute eligible |\n\n**Status meanings**:\n- `available` — packet ready; auto-submitted if no action taken\n- `requires_evidence` — recommended field groups can make a packet available if the dispute's scoped rules are satisfied\n- `unavailable` — not eligible; additional evidence won't change this\n\nIf `prefer_smart_disputes` is set but status is not `available`, Stripe falls back to any manual evidence supplied while no Smart Disputes packet is available. `unavailable` cannot be changed by adding more fields.\n\n- [[raw/stripe-changelog-basil-2025-07-30-adds-smart-disputes-2026-11-07]] — 2025-07-30.preview reference. Preview Dispute smart_disputes response availability field with a mismatched nested href.\n\n### September 2025 preview Smart Disputes recommended evidence restructuring\n\nThe September 30, 2025 preview changes the [[source-stripe-disputes-api#Dispute object API reference|Dispute object’s]] `smart_disputes.recommended_evidence` from an array of strings to an array of string arrays. Each inner array groups evidence fields that must be supplied together. The REST table describes the element change as `string → array(string)`. Integrations that use recommendations to decide which evidence to supply need to parse the nested response.\n\nThe direct API upgrade uses `Stripe-Version: 2025-09-30.preview`. The release gives no response fixture, null or empty array behavior, guarantee that satisfying a group makes a packet eligible, or availability outside the preview. The evidence submission and packet status fields have their own scope.\n\nSee [[stripe]] for the provider overview.\n\n### `evidence_details.submission_method`\n\nPost-submission field on Dispute object showing how evidence was submitted.\n\n- [[raw/stripe-changelog-basil-2025-06-30-add-submission-method-to-disputes-evidence-details-2026-11-07]] — 2025-06-30.preview reference. Dispute evidence submission method response examples in the June preview.\n\n## Data to Provide at Charge Time\n\nInclude via stripe.js / Radar Sessions (for fraud signals) plus these API fields:\n\n| Data | Key fields |\n| --- | --- |\n| Customer identity | email, phone, name, billing address |\n| Product | line_items (on PaymentIntent/Checkout), product images/URL/description |\n| Shipping | shipping address, tracking_number, carrier, recipient phone |\n| Receipt | receipt_email |\n\nFor Stripe-hosted products (Checkout, Payment Links, Billing): enable cardholder name, phone, billing address, email, ToS acceptance in Dashboard settings. Add business URL to business profile.\n\n## Data to Provide at Dispute Time\n\nAt dispute time, additional evidence can strengthen an available packet or, if scoped rules are satisfied, make a `requires_evidence` packet available. The setup guide distinguishes:\n\n1. **Recommended evidence** (`smart_disputes.recommended_evidence` array) — dynamically generated field alternatives or groups based on dispute reason and network rules. In the guide's example, either `customer_email` or both `shipping_carrier` and `shipping_tracking_number` prompt re-evaluation; the move to `available` remains conditional on scoped rules. A Dashboard tracking ID can help Stripe retrieve fulfillment data such as delivery history and proof of delivery.\n2. **Additional evidence** — Dashboard context outside the recommended fields, such as screenshots, or custom fields through the Disputes API. The separate [[source-stripe-disputes-api]] capture documents `uncategorized_file` for submitting a single file; this setup capture describes an additional-evidence field but does not name that API key.\n\n## Example API Flow\n\nThe earlier 2026-05-10 capture used the Node example below. The 2026-11-07 capture renders the same evidence keys, submission preference, and `submit=true` in curl; this presentation change adds no separate runtime requirement. `evidence_details.submission_method` can be inspected after submission to see how evidence was submitted.\n\n```js\n// Set prefer_smart_disputes + provide recommended evidence\nstripe.disputes.update('dp_123', {\n  evidence: {\n    shipping_tracking_number: '123',\n    shipping_carrier: 'ups',\n  },\n  intended_submission_method: 'prefer_smart_disputes',\n  submit: true,\n})\n```\n\n## Related Pages\n\n- [[disputes]] — concept page (updated with API fields)\n- [[source-stripe-smart-disputes]] — Smart Disputes overview\n- [[source-stripe-disputes-api]] — general disputes API\n\n## Raw Sources\n\n- [[raw/stripe-disputes-set-up-smart-disputes-2026-12-29|December 29, 2026 · Set up and configure Smart Disputes]]\n\n- [[raw/stripe-changelog-clover-2025-09-30-restructure-smart-disputes-recommended-evidence-2026-11-07|September 30, 2025 preview Smart Disputes recommended evidence changelog]]\n- [[raw/stripe-disputes-set-up-smart-disputes-2026-11-07|Set up and configure Smart Disputes, 2026-11-07]] — current setup guide with corrected recommended evidence key and curl example\n- [[raw/stripe-disputes-smart-disputes-setup-2026|Set up and configure Smart Disputes, 2026-05-10]] — earlier setup guide with Node example\n",
+    "quotes": [
+      {
+        "text": "You can use Smart Disputes in the Dashboard without changing your integration.",
+        "location": "L9"
+      },
+      {
+        "text": "If Smart Disputes auto-respond is on and you haven’t submitted manually, Stripe will send it at the deadline.",
+        "location": "L17"
+      },
+      {
+        "text": "Prioritize relevant categories marked **High impact**, but don’t treat the label as a requirement.",
+        "location": "L70"
+      },
+      {
+        "text": "Supplying *either* `customer_email_address` *or both* `shipping_carrier` and `shipping_tracking_number` causes Stripe to re-evaluate the dispute",
+        "location": "L114"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2983-route",
+          "target_path": "wiki/concepts/stripe-disputes.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-smart-disputes-setup#December 29, 2026 · Set up and configure Smart Disputes|Set up and configure Smart Disputes]] — Stripe Smart Disputes setup guide covering when to add evidence, send a manual response or enable auto-respond for an available response.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2983-definition",
+          "target_path": "wiki/concepts/stripe-disputes.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe’s dispute response process lets you contest a dispute with manual evidence or use Smart Disputes to prepare a response for an eligible dispute.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-disputes-set-up-smart-disputes-2026-12-29.md",
+    "raw_sha256": "53f3c50db85ed784fe4fd7df1b602cb3865807f7405843a5153fe4e81e95e03a",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2983",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new and has no stale instructions. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 9–19 and 70–72 support the Dashboard conditions, deadline and evidence threshold. November lines 35–42 and 107–119 and December lines 41–46 and 78–90 confirm the retained submission preferences and fallback. The comparison correctly distinguishes the changed example field from a migration requirement and preserves conditional eligibility and the unchanged curl request. All four quotes match their current locators. Historical guidance is clearly separated. No material issues were found independently or by local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2983-route",
+      "S2983-definition"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:29:33+00:00",
+    "job": "S2983",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "fd3570075feb6fcab7cf89f2b276fb1c2ce139d3e0efc72efb2dd6e0adfcfb1a",
+    "deadline": 165,
+    "bytes": 55845,
+    "thread_sha256": "9c4b5156abfab8ba340ecbe2b341272a3a18c6fff36403f91ac8671c8fb5288c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21305,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 214,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:29:43+00:00",
+    "elapsed": 10.31971258413978,
+    "answer": "b4cebc2ac59aa3b6849d585d6bc13a2d1b9614fbba8f04a86eb83f4b04bd1724"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:29:33+00:00",
+    "job": "S2983",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "fd3570075feb6fcab7cf89f2b276fb1c2ce139d3e0efc72efb2dd6e0adfcfb1a",
+    "deadline": 165,
+    "bytes": 55845,
+    "thread_sha256": "9c4b5156abfab8ba340ecbe2b341272a3a18c6fff36403f91ac8671c8fb5288c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21305,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 214,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:29:43+00:00",
+    "elapsed": 10.31971258413978,
+    "answer": "b4cebc2ac59aa3b6849d585d6bc13a2d1b9614fbba8f04a86eb83f4b04bd1724"
+  },
+  "source/2/topic-review.json": {
+    "job": "S2983",
+    "attempt": 2,
+    "at": "2026-12-30T00:29:43+00:00",
+    "topic": "wiki/concepts/stripe-disputes.md",
+    "comparison": "4b5c11f84279f8a54c75283657c8a9a161563d3273f0e78912f825db55f79337",
+    "review": "b4cebc2ac59aa3b6849d585d6bc13a2d1b9614fbba8f04a86eb83f4b04bd1724",
+    "reason": "Topic clear. The proposed topic is new and has no stale instructions. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 9–19 and 70–72 support the Dashboard conditions, deadline and evidence threshold. November lines 35–42 and 107–119 and December lines 41–46 and 78–90 confirm the retained submission preferences and fallback. The comparison correctly distinguishes the changed example field from a migration requirement and preserves conditional eligibility and the unchanged curl request. All four quotes match their current locators. Historical guidance is clearly separated. No material issues were found independently or by local checks.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "You can use Smart Disputes in the Dashboard without changing your integration."
+      },
+      {
+        "line": 17,
+        "text": "If Smart Disputes auto-respond is on and you haven’t submitted manually, Stripe will send it at the deadline."
+      },
+      {
+        "line": 70,
+        "text": "Prioritize relevant categories marked **High impact**, but don’t treat the label as a requirement."
+      },
+      {
+        "line": 114,
+        "text": "Supplying *either* `customer_email_address` *or both* `shipping_carrier` and `shipping_tracking_number` causes Stripe to re-evaluate the dispute"
+      }
+    ],
+    "summary": "Stripe prepares responses for eligible disputes using available data. You can review and send an available response in the Dashboard without changing your integration, or turn on auto-respond for Stripe to send it at the deadline if you haven’t submitted manually.",
+    "details": "- For **Needs evidence**, add the evidence Stripe identifies until you meet the threshold. **High impact** indicates priority only. For **Not available**, additional evidence cannot qualify the dispute. To contest it, send a manual response before the deadline.\n- The guide links to `2025-10-29.preview` for dispute updates and Smart Disputes fields. Default `prefer_manual` uses your evidence if supplied, otherwise an available Smart Disputes response. `prefer_smart_disputes` merges evidence when available and falls back to supplied manual evidence otherwise. After sending, check `evidence_details.submission_method` through the linked `2025-10-29.clover` reference.",
+    "change": "On 2026-11-07, the guide described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, it explicitly requires auto-respond for Stripe to send an available response at the deadline if you haven’t submitted manually, and explains the Dashboard evidence threshold and optional High impact priority (lines 9–19, 70–72). The example changes `customer_email` to `customer_email_address`, retaining the alternative shipping pair. Supplying either alternative triggers re-evaluation, and the status changes to `available` only if scoped rules are satisfied. The curl submission is unchanged (2026-11-07 lines 133–160, 2026-12-29 lines 104–131).",
+    "locator": "Check the Smart Disputes status, lines 11–19. Collect information at checkout, lines 21–64. Add evidence after you receive a dispute, lines 66–133.",
+    "caption": "Stripe Smart Disputes setup guide covering when to add evidence, send a manual response or enable auto-respond for an available response.",
+    "definition": "Stripe’s dispute response process lets you contest a dispute with manual evidence or use Smart Disputes to prepare a response for an eligible dispute.",
+    "answers": [
+      "After Stripe notifies you, check the dispute in the Dashboard. You can use Smart Disputes without changing your integration. Review and send an available response yourself, or enable auto-respond so Stripe sends it at the deadline if you haven’t submitted manually. For Needs evidence, add identified evidence until you meet the threshold. High impact is advisory. For Not available, contest manually before the deadline because extra evidence cannot change eligibility (2026-12-29 lines 9–19, 70–72). If you manage disputes through the API, update your integration. The linked `2025-10-29.preview` guidance recommends `prefer_smart_disputes` to combine evidence, with fallback to supplied manual evidence while the response isn’t available. The example’s evidence alternatives trigger re-evaluation and only yield `available` if scoped rules are satisfied (lines 39–46, 78–90, 101–114).",
+      "On 2026-11-07, Stripe described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, Stripe explicitly tells you to enable auto-respond and says it sends an available response at the deadline if you haven’t submitted manually. It also explains that Needs evidence requires meeting a threshold and High impact is advisory (lines 9–19, 70–72). Both captures retain the `2025-10-29.preview` submission preferences and manual fallback when `prefer_smart_disputes` cannot use an available response (2026-11-07 lines 35–42, 107–119, 2026-12-29 lines 41–46, 78–90). The example changes `customer_email` to `customer_email_address`, with no documented migration requirement. Both retain the alternative of supplying `shipping_carrier` and `shipping_tracking_number` together, conditional eligibility after re-evaluation and the same curl request with `submit=true` (2026-11-07 lines 133–160, 2026-12-29 lines 104–131)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:28:44+00:00",
+    "job": "S2983",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "7a92252363c0a2c937eb544f0b7b754694a3e5cb4df59210d40ad669a3c64b9e",
+    "deadline": 165,
+    "bytes": 53004,
+    "thread_sha256": "3bc66f0b383d4fda9ff4cbb1e33ad789b049f1aba4594d3c0642c2c3dbf72b98",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20411,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1096,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:29:33+00:00",
+    "elapsed": 48.34153791703284,
+    "answer": "77d5b12920fe27b3bf1c89b24db406b0c8cf427cead77d3ce5578c853ada33eb"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:28:44+00:00",
+    "job": "S2983",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "7a92252363c0a2c937eb544f0b7b754694a3e5cb4df59210d40ad669a3c64b9e",
+    "deadline": 165,
+    "bytes": 53004,
+    "thread_sha256": "3bc66f0b383d4fda9ff4cbb1e33ad789b049f1aba4594d3c0642c2c3dbf72b98",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20411,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1096,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:29:33+00:00",
+    "elapsed": 48.34153791703284,
+    "answer": "77d5b12920fe27b3bf1c89b24db406b0c8cf427cead77d3ce5578c853ada33eb"
+  },
+  "source/approved.json": {
+    "job": "S2983",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2983",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Set Up and Configure Smart Disputes\"\ntype: source\ndate_ingested: 2026-11-09\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/disputes/set-up-smart-disputes\"\nraw_files:\n  - \"stripe-disputes-set-up-smart-disputes-2026-12-29.md\"\n  - \"stripe-changelog-clover-2025-09-30-restructure-smart-disputes-recommended-evidence-2026-11-07.md\"\n  - \"stripe-disputes-set-up-smart-disputes-2026-11-07.md\"\n  - \"stripe-disputes-smart-disputes-setup-2026.md\"\ntags: [stripe, disputes, smart-disputes, api, evidence, intended-submission-method, radar-sessions]\n---\n\n## December 29, 2026 · Set up and configure Smart Disputes\n\nStripe prepares responses for eligible disputes using available data. You can review and send an available response in the Dashboard without changing your integration, or turn on auto-respond for Stripe to send it at the deadline if you haven’t submitted manually.\n\n- For **Needs evidence**, add the evidence Stripe identifies until you meet the threshold. **High impact** indicates priority only. For **Not available**, additional evidence cannot qualify the dispute. To contest it, send a manual response before the deadline.\n- The guide links to `2025-10-29.preview` for dispute updates and Smart Disputes fields. Default `prefer_manual` uses your evidence if supplied, otherwise an available Smart Disputes response. `prefer_smart_disputes` merges evidence when available and falls back to supplied manual evidence otherwise. After sending, check `evidence_details.submission_method` through the linked `2025-10-29.clover` reference.\n\nOn 2026-11-07, the guide described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, it explicitly requires auto-respond for Stripe to send an available response at the deadline if you haven’t submitted manually, and explains the Dashboard evidence threshold and optional High impact priority (lines 9–19, 70–72). The example changes `customer_email` to `customer_email_address`, retaining the alternative shipping pair. Supplying either alternative triggers re-evaluation, and the status changes to `available` only if scoped rules are satisfied. The curl submission is unchanged (2026-11-07 lines 133–160, 2026-12-29 lines 104–131).\n\nEvidence — [[raw/stripe-disputes-set-up-smart-disputes-2026-12-29|Set up and configure Smart Disputes, December 29]] · Check the Smart Disputes status, lines 11–19. Collect information at checkout, lines 21–64. Add evidence after you receive a dispute, lines 66–133.\n\nRelated — [[stripe]] · [[stripe-disputes]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe 2026-11-07 setup guide describes Smart Disputes enrollment, evidence packet submission choices, data-quality guidance at charge and dispute time, and `smart_disputes.status` packet availability. After enrollment, Stripe builds packets for eligible disputes when enough data is available; merchants can accept, submit manually, or let an available packet submit before the deadline. Submission is not a guarantee of a win. The guide links to preview-version Disputes API documentation; this captured link does not establish general availability.\n\n## Key API Fields\n\n### `intended_submission_method` (on dispute update)\n\n| Value | Behavior |\n| --- | --- |\n| `prefer_manual` (default) | Submits your evidence if added; otherwise submits a Smart Disputes packet only if one is available |\n| `prefer_smart_disputes` | Merges your evidence with generated Smart Disputes evidence when a packet is available; **recommended** by Stripe for stronger submissions |\n\nStripe recommends `prefer_smart_disputes` when updating a dispute to combine merchant and generated evidence. This preference does not itself make an unavailable packet eligible.\n\n- [[raw/stripe-changelog-clover-2025-09-30-dispute-submission-method-2026-11-07]] — 2025-09-30.preview reference. Dated Smart Disputes submission intent input and output fields.\n\n### `smart_disputes` on Dispute object\n\n| Field | Description |\n| --- | --- |\n| `smart_disputes.status` | `available` / `requires_evidence` / `unavailable` |\n| `smart_disputes.recommended_evidence` | Array of fields (or field groups) that would strengthen packet or make dispute eligible |\n\n**Status meanings**:\n- `available` — packet ready; auto-submitted if no action taken\n- `requires_evidence` — recommended field groups can make a packet available if the dispute's scoped rules are satisfied\n- `unavailable` — not eligible; additional evidence won't change this\n\nIf `prefer_smart_disputes` is set but status is not `available`, Stripe falls back to any manual evidence supplied while no Smart Disputes packet is available. `unavailable` cannot be changed by adding more fields.\n\n- [[raw/stripe-changelog-basil-2025-07-30-adds-smart-disputes-2026-11-07]] — 2025-07-30.preview reference. Preview Dispute smart_disputes response availability field with a mismatched nested href.\n\n### September 2025 preview Smart Disputes recommended evidence restructuring\n\nThe September 30, 2025 preview changes the [[source-stripe-disputes-api#Dispute object API reference|Dispute object’s]] `smart_disputes.recommended_evidence` from an array of strings to an array of string arrays. Each inner array groups evidence fields that must be supplied together. The REST table describes the element change as `string → array(string)`. Integrations that use recommendations to decide which evidence to supply need to parse the nested response.\n\nThe direct API upgrade uses `Stripe-Version: 2025-09-30.preview`. The release gives no response fixture, null or empty array behavior, guarantee that satisfying a group makes a packet eligible, or availability outside the preview. The evidence submission and packet status fields have their own scope.\n\nSee [[stripe]] for the provider overview.\n\n### `evidence_details.submission_method`\n\nPost-submission field on Dispute object showing how evidence was submitted.\n\n- [[raw/stripe-changelog-basil-2025-06-30-add-submission-method-to-disputes-evidence-details-2026-11-07]] — 2025-06-30.preview reference. Dispute evidence submission method response examples in the June preview.\n\n## Data to Provide at Charge Time\n\nInclude via stripe.js / Radar Sessions (for fraud signals) plus these API fields:\n\n| Data | Key fields |\n| --- | --- |\n| Customer identity | email, phone, name, billing address |\n| Product | line_items (on PaymentIntent/Checkout), product images/URL/description |\n| Shipping | shipping address, tracking_number, carrier, recipient phone |\n| Receipt | receipt_email |\n\nFor Stripe-hosted products (Checkout, Payment Links, Billing): enable cardholder name, phone, billing address, email, ToS acceptance in Dashboard settings. Add business URL to business profile.\n\n## Data to Provide at Dispute Time\n\nAt dispute time, additional evidence can strengthen an available packet or, if scoped rules are satisfied, make a `requires_evidence` packet available. The setup guide distinguishes:\n\n1. **Recommended evidence** (`smart_disputes.recommended_evidence` array) — dynamically generated field alternatives or groups based on dispute reason and network rules. In the guide's example, either `customer_email` or both `shipping_carrier` and `shipping_tracking_number` prompt re-evaluation; the move to `available` remains conditional on scoped rules. A Dashboard tracking ID can help Stripe retrieve fulfillment data such as delivery history and proof of delivery.\n2. **Additional evidence** — Dashboard context outside the recommended fields, such as screenshots, or custom fields through the Disputes API. The separate [[source-stripe-disputes-api]] capture documents `uncategorized_file` for submitting a single file; this setup capture describes an additional-evidence field but does not name that API key.\n\n## Example API Flow\n\nThe earlier 2026-05-10 capture used the Node example below. The 2026-11-07 capture renders the same evidence keys, submission preference, and `submit=true` in curl; this presentation change adds no separate runtime requirement. `evidence_details.submission_method` can be inspected after submission to see how evidence was submitted.\n\n```js\n// Set prefer_smart_disputes + provide recommended evidence\nstripe.disputes.update('dp_123', {\n  evidence: {\n    shipping_tracking_number: '123',\n    shipping_carrier: 'ups',\n  },\n  intended_submission_method: 'prefer_smart_disputes',\n  submit: true,\n})\n```\n\n## Related Pages\n\n- [[disputes]] — concept page (updated with API fields)\n- [[source-stripe-smart-disputes]] — Smart Disputes overview\n- [[source-stripe-disputes-api]] — general disputes API\n\n## Raw Sources\n\n- [[raw/stripe-disputes-set-up-smart-disputes-2026-12-29|December 29, 2026 · Set up and configure Smart Disputes]]\n\n- [[raw/stripe-changelog-clover-2025-09-30-restructure-smart-disputes-recommended-evidence-2026-11-07|September 30, 2025 preview Smart Disputes recommended evidence changelog]]\n- [[raw/stripe-disputes-set-up-smart-disputes-2026-11-07|Set up and configure Smart Disputes, 2026-11-07]] — current setup guide with corrected recommended evidence key and curl example\n- [[raw/stripe-disputes-smart-disputes-setup-2026|Set up and configure Smart Disputes, 2026-05-10]] — earlier setup guide with Node example\n",
+      "quotes": [
+        {
+          "text": "You can use Smart Disputes in the Dashboard without changing your integration.",
+          "location": "L9"
+        },
+        {
+          "text": "If Smart Disputes auto-respond is on and you haven’t submitted manually, Stripe will send it at the deadline.",
+          "location": "L17"
+        },
+        {
+          "text": "Prioritize relevant categories marked **High impact**, but don’t treat the label as a requirement.",
+          "location": "L70"
+        },
+        {
+          "text": "Supplying *either* `customer_email_address` *or both* `shipping_carrier` and `shipping_tracking_number` causes Stripe to re-evaluate the dispute",
+          "location": "L114"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2983-route",
+            "target_path": "wiki/concepts/stripe-disputes.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-smart-disputes-setup#December 29, 2026 · Set up and configure Smart Disputes|Set up and configure Smart Disputes]] — Stripe Smart Disputes setup guide covering when to add evidence, send a manual response or enable auto-respond for an available response.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2983-definition",
+            "target_path": "wiki/concepts/stripe-disputes.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe’s dispute response process lets you contest a dispute with manual evidence or use Smart Disputes to prepare a response for an eligible dispute.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-disputes-set-up-smart-disputes-2026-12-29.md",
+      "raw_sha256": "53f3c50db85ed784fe4fd7df1b602cb3865807f7405843a5153fe4e81e95e03a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "You can use Smart Disputes in the Dashboard without changing your integration."
+        },
+        {
+          "line": 17,
+          "text": "If Smart Disputes auto-respond is on and you haven’t submitted manually, Stripe will send it at the deadline."
+        },
+        {
+          "line": 70,
+          "text": "Prioritize relevant categories marked **High impact**, but don’t treat the label as a requirement."
+        },
+        {
+          "line": 114,
+          "text": "Supplying *either* `customer_email_address` *or both* `shipping_carrier` and `shipping_tracking_number` causes Stripe to re-evaluate the dispute"
+        }
+      ],
+      "summary": "Stripe prepares responses for eligible disputes using available data. You can review and send an available response in the Dashboard without changing your integration, or turn on auto-respond for Stripe to send it at the deadline if you haven’t submitted manually.",
+      "details": "- For **Needs evidence**, add the evidence Stripe identifies until you meet the threshold. **High impact** indicates priority only. For **Not available**, additional evidence cannot qualify the dispute. To contest it, send a manual response before the deadline.\n- The guide links to `2025-10-29.preview` for dispute updates and Smart Disputes fields. Default `prefer_manual` uses your evidence if supplied, otherwise an available Smart Disputes response. `prefer_smart_disputes` merges evidence when available and falls back to supplied manual evidence otherwise. After sending, check `evidence_details.submission_method` through the linked `2025-10-29.clover` reference.",
+      "change": "On 2026-11-07, the guide described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, it explicitly requires auto-respond for Stripe to send an available response at the deadline if you haven’t submitted manually, and explains the Dashboard evidence threshold and optional High impact priority (lines 9–19, 70–72). The example changes `customer_email` to `customer_email_address`, retaining the alternative shipping pair. Supplying either alternative triggers re-evaluation, and the status changes to `available` only if scoped rules are satisfied. The curl submission is unchanged (2026-11-07 lines 133–160, 2026-12-29 lines 104–131).",
+      "locator": "Check the Smart Disputes status, lines 11–19. Collect information at checkout, lines 21–64. Add evidence after you receive a dispute, lines 66–133.",
+      "caption": "Stripe Smart Disputes setup guide covering when to add evidence, send a manual response or enable auto-respond for an available response.",
+      "definition": "Stripe’s dispute response process lets you contest a dispute with manual evidence or use Smart Disputes to prepare a response for an eligible dispute.",
+      "answers": [
+        "After Stripe notifies you, check the dispute in the Dashboard. You can use Smart Disputes without changing your integration. Review and send an available response yourself, or enable auto-respond so Stripe sends it at the deadline if you haven’t submitted manually. For Needs evidence, add identified evidence until you meet the threshold. High impact is advisory. For Not available, contest manually before the deadline because extra evidence cannot change eligibility (2026-12-29 lines 9–19, 70–72). If you manage disputes through the API, update your integration. The linked `2025-10-29.preview` guidance recommends `prefer_smart_disputes` to combine evidence, with fallback to supplied manual evidence while the response isn’t available. The example’s evidence alternatives trigger re-evaluation and only yield `available` if scoped rules are satisfied (lines 39–46, 78–90, 101–114).",
+        "On 2026-11-07, Stripe described automatic submission before the deadline after enrollment when enough data was available (lines 9–11, 17–27). On 2026-12-29, Stripe explicitly tells you to enable auto-respond and says it sends an available response at the deadline if you haven’t submitted manually. It also explains that Needs evidence requires meeting a threshold and High impact is advisory (lines 9–19, 70–72). Both captures retain the `2025-10-29.preview` submission preferences and manual fallback when `prefer_smart_disputes` cannot use an available response (2026-11-07 lines 35–42, 107–119, 2026-12-29 lines 41–46, 78–90). The example changes `customer_email` to `customer_email_address`, with no documented migration requirement. Both retain the alternative of supplying `shipping_carrier` and `shipping_tracking_number` together, conditional eligibility after re-evaluation and the same curl request with `submit=true` (2026-11-07 lines 133–160, 2026-12-29 lines 104–131)."
+      ]
+    },
+    "review": {
+      "job_id": "S2983",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new and has no stale instructions. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. December lines 9–19 and 70–72 support the Dashboard conditions, deadline and evidence threshold. November lines 35–42 and 107–119 and December lines 41–46 and 78–90 confirm the retained submission preferences and fallback. The comparison correctly distinguishes the changed example field from a migration requirement and preserves conditional eligibility and the unchanged curl request. All four quotes match their current locators. Historical guidance is clearly separated. No material issues were found independently or by local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2983-route",
+        "S2983-definition"
+      ]
+    },
+    "review_sha256": "b4cebc2ac59aa3b6849d585d6bc13a2d1b9614fbba8f04a86eb83f4b04bd1724",
+    "worker_sha256": "77d5b12920fe27b3bf1c89b24db406b0c8cf427cead77d3ce5578c853ada33eb",
+    "baseline": "868be58b3c40d9f344638307dbb7dda417f8f8fd7e297cc7175257813444b3ab"
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "order": {
+    "job_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-transfers",
+    "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers-2026-11-07.md",
+    "raw_sha256": "af581ab3b0bd7b5f4a1b18d50f4d11240d73339f38af7a6f5caba7da5acf9bfd",
+    "raw_lines": 412,
+    "complete_lines": [
+      1,
+      412
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-treasury-money-movement",
+      "stripe-treasury-for-platforms",
+      "stripe-treasury-financial-accounts",
+      "stripe-treasury-transactions",
+      "stripe-financial-account-disclosures",
+      "stripe-money-management-v2",
+      "stripe-issuing",
+      "stripe-accounts-v2",
+      "stripe-connect-transfers",
+      "stripe-bank-transfers"
+    ],
+    "sources": [
+      "source-stripe-api-treasury-financial-accounts",
+      "source-stripe-treasury-connect-legacy-v1",
+      "source-stripe-api-treasury-outbound-transfers",
+      "source-stripe-api-treasury-outbound-transfers-create",
+      "source-stripe-api-treasury-outbound-transfers-cancel",
+      "source-stripe-api-treasury-outbound-transfers-object",
+      "source-stripe-api-treasury-outbound-payments"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers",
+          "start": 1798261979.256556,
+          "end": 1798262035.138874,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 55.88231801986694,
+          "bytes": 49156,
+          "usage": {
+            "input_tokens": 24928,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1316,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "f84d2bbac311f65a33b3c6b8cfd83d4e07697397ec486c00b2532bf54206059e",
+          "session_sha256": "631fd1e771c7b006ac4df2a9ec0429daba27577d9aa8055567e0a1a6580336b6",
+          "answer_sha256": "869ef3f181868bd318eb12f9164c1a6f533997022201d90cacc938cbb6e7951c"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "Don’t build a new v1 integration.",
+              "location": "L11"
+            },
+            {
+              "text": "If enrolled in the Multi FA beta, you can use `OutboundTransfer` to send funds over `stripe` network rails to another financial account associated with the same connected account.",
+              "location": "L17"
+            },
+            {
+              "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+              "location": "L134"
+            },
+            {
+              "text": "After an `OutboundTransfer` submits to the network, the `cancelable` value becomes `false` and you receive an error from this endpoint for that transfer.",
+              "location": "L273"
+            },
+            {
+              "text": "Use the [test return endpoint](https://docs.stripe.com/api/treasury/outbound_transfers/test_mode_return.md) to move the identified `OutboundTransfer` from `posted` to `returned`.",
+              "location": "L372"
+            }
+          ],
+          "title": "Moving money using OutboundTransfer objects",
+          "summary": "The November 7, 2026 guide described outbound transfers for legacy Treasury for platforms v1. It warned against building a new v1 integration and linked to Treasury for platforms v2. It covered transfers from a financial account to the connected account’s own external bank account and a separate Multi FA beta route between financial accounts belonging to that same connected account (L9–L17).",
+          "details": "- ACH and domestic wires typically reached the receiving bank the same day or within two business days, depending on the network. The guide supported a `us_bank_account` PaymentMethod or an existing business-owned BankAccount used as an ExternalAccount. For Multi FA beta participants, it described transfers over the `stripe` network arriving within minutes (L13–L21).\n- `POST /v1/treasury/outbound_transfers` took an amount in cents, a three-letter ISO currency code, the source `financial_account` and one destination. `destination_payment_method` identified a PaymentMethod or BankAccount. `destination_payment_method_data` specified a financial account and excluded the bank network options. Metadata could only be set at creation (L25–L62). The ACH request and the non-live response showing a `stripe` financial-account destination were different examples, not evidence of a matching request and result (L66–L77, L91–L115).\n- Same-day ACH was a limited preview. Access requests went to treasury-support@stripe.com, and calls using the preview parameters errored until access was granted. Same-business-day arrival depended on successful completion before a linked cutoff whose time the guide did not specify. The required options under `destination_payment_method_options.us_bank_account` were `network=ach` and `ach.submission=same_day` (L130–L136).\n- A wire routing error could require a new PaymentMethod with the bank’s wire routing number. Wires required ACH metadata plus the recipient’s name and billing address. The address belonged to the receiving account holder, not the bank. A partially completed address caused an error. If all address fields were omitted, Stripe defaulted to the primary Stripe account holder’s legal entity (L138–L148).\n- Creation immediately held funds in a pending Transaction while they remained in the current balance. During `processing`, cancellation depended on `cancelable=true`. Network submission made the transfer noncancelable and subsequent cancellation attempts errored. The documented `POST /v1/treasury/outbound_transfers/{id}/cancel` operation returned `canceled` on success (L193–L200, L273–L281, L337–L338).\n- Cancellation or failure to send to the network voided the pending Transaction and released the funds. Posting adjusted the balance, but a transfer could still be returned if it failed to arrive. The original Transaction stayed posted and `returned_details.transaction` restored the funds. `canceled`, `failed` and `returned` were terminal states (L193–L200, L337–L341).\n- Retrieval supported Transaction expansion. Listing required the source `financial_account` and allowed status filtering and pagination (L150–L163, L303–L329). Expected arrival could change during processing. Network tracking details could appear after cancellation became unavailable. The guide listed webhook events for creation, status changes, revised arrival dates and tracking updates (L187–L192, L251–L265, L401–L412).\n- Sandbox test PaymentMethods initially returned `processing`. The test IDs covered posting, an arrival delay, continued processing, cancellation, failure and specific returns. Webhooks and subsequent retrieval exposed the resulting state (L343–L358). The guide listed post and fail helpers from `processing`. It mentioned cancellation without supplying a cancellation helper route. The return helper accepted an optional `returned_details.code` in the request body, defaulting to `declined`. The update helper simulated tracking details on test objects only (L360–L378, L397–L399).\n\n> [!warning] Contradiction\n> The guide described the sandbox return helper as moving an OutboundTransfer from `posted` to `returned` (L372–L374). The Treasury Money Movement concept’s test-mode Return reference says it requires `processing`. The starting state remains unresolved.",
+          "concept_note": "November 2026 legacy Treasury for platforms v1 OutboundTransfer guide covering same-owner destinations, ACH and wire requirements, cancellation, balance effects and sandbox testing.",
+          "warnings": [
+            "The guide retained the Multi FA beta enrollment condition for transfers over the `stripe` network (L17).",
+            "The same-day ACH cutoff was linked but unspecified in the guide (L136).",
+            "The sandbox helper overview mentioned cancellation without listing a cancellation helper route (L362–L374).",
+            "The ACH creation request and the illustrated `stripe` network response described different destinations (L66–L77, L91–L110)."
+          ],
+          "concept_warning": "The guide says the sandbox return helper starts from `posted` (L372–L374), while the concept’s test-mode Return reference requires `processing`. The prerequisite remains unresolved."
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers",
+          "start": 1798262035.143213,
+          "end": 1798262081.083512,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 45.94029903411865,
+          "bytes": 53629,
+          "usage": {
+            "input_tokens": 26036,
+            "cached_input_tokens": 12800,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 170,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "61da0842b4b865500fb1a057e3f870705236117f7d2684922698487b36a2d69f",
+          "session_sha256": "4cb7c08978b0bee31bacc7267ae6a135f9bb77bffceddbaed35eb21e13741371",
+          "answer_sha256": "ea83e7fd31f3a842065648318a994e9a24c5f76cde692b4a7ead170ce4834638"
+        },
+        "result": {
+          "job_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The candidate accurately summarizes the complete November guide, preserves the legacy v1 scope, beta and preview restrictions, wire validation requirements, cancellation boundary, balance effects and sandbox limitations. It distinguishes the mismatched creation examples and correctly identifies the unresolved return-helper prerequisite conflict. All five quotes match the supplied raw. The proposed reciprocal link and warning fit the Treasury Money Movement concept.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Moving money using OutboundTransfer objects\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-transfers\"\nraw_files:\n  - \"stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers-2026-11-07.md\"\ntags: [stripe, treasury-money-movement]\n---\n\n## Overview\n\nThe November 7, 2026 guide described outbound transfers for legacy Treasury for platforms v1. It warned against building a new v1 integration and linked to Treasury for platforms v2. It covered transfers from a financial account to the connected account’s own external bank account and a separate Multi FA beta route between financial accounts belonging to that same connected account (L9–L17).\n\n## Key takeaways and detail locators\n\n- ACH and domestic wires typically reached the receiving bank the same day or within two business days, depending on the network. The guide supported a `us_bank_account` PaymentMethod or an existing business-owned BankAccount used as an ExternalAccount. For Multi FA beta participants, it described transfers over the `stripe` network arriving within minutes (L13–L21).\n- `POST /v1/treasury/outbound_transfers` took an amount in cents, a three-letter ISO currency code, the source `financial_account` and one destination. `destination_payment_method` identified a PaymentMethod or BankAccount. `destination_payment_method_data` specified a financial account and excluded the bank network options. Metadata could only be set at creation (L25–L62). The ACH request and the non-live response showing a `stripe` financial-account destination were different examples, not evidence of a matching request and result (L66–L77, L91–L115).\n- Same-day ACH was a limited preview. Access requests went to treasury-support@stripe.com, and calls using the preview parameters errored until access was granted. Same-business-day arrival depended on successful completion before a linked cutoff whose time the guide did not specify. The required options under `destination_payment_method_options.us_bank_account` were `network=ach` and `ach.submission=same_day` (L130–L136).\n- A wire routing error could require a new PaymentMethod with the bank’s wire routing number. Wires required ACH metadata plus the recipient’s name and billing address. The address belonged to the receiving account holder, not the bank. A partially completed address caused an error. If all address fields were omitted, Stripe defaulted to the primary Stripe account holder’s legal entity (L138–L148).\n- Creation immediately held funds in a pending Transaction while they remained in the current balance. During `processing`, cancellation depended on `cancelable=true`. Network submission made the transfer noncancelable and subsequent cancellation attempts errored. The documented `POST /v1/treasury/outbound_transfers/{id}/cancel` operation returned `canceled` on success (L193–L200, L273–L281, L337–L338).\n- Cancellation or failure to send to the network voided the pending Transaction and released the funds. Posting adjusted the balance, but a transfer could still be returned if it failed to arrive. The original Transaction stayed posted and `returned_details.transaction` restored the funds. `canceled`, `failed` and `returned` were terminal states (L193–L200, L337–L341).\n- Retrieval supported Transaction expansion. Listing required the source `financial_account` and allowed status filtering and pagination (L150–L163, L303–L329). Expected arrival could change during processing. Network tracking details could appear after cancellation became unavailable. The guide listed webhook events for creation, status changes, revised arrival dates and tracking updates (L187–L192, L251–L265, L401–L412).\n- Sandbox test PaymentMethods initially returned `processing`. The test IDs covered posting, an arrival delay, continued processing, cancellation, failure and specific returns. Webhooks and subsequent retrieval exposed the resulting state (L343–L358). The guide listed post and fail helpers from `processing`. It mentioned cancellation without supplying a cancellation helper route. The return helper accepted an optional `returned_details.code` in the request body, defaulting to `declined`. The update helper simulated tracking details on test objects only (L360–L378, L397–L399).\n\n> [!warning] Contradiction\n> The guide described the sandbox return helper as moving an OutboundTransfer from `posted` to `returned` (L372–L374). The Treasury Money Movement concept’s test-mode Return reference says it requires `processing`. The starting state remains unresolved.\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-money-movement]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers-2026-11-07|treasury/connect/legacy/v1/moving-money/out-of/outbound-transfers · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "Don’t build a new v1 integration.",
+            "location": "L11"
+          },
+          {
+            "text": "If enrolled in the Multi FA beta, you can use `OutboundTransfer` to send funds over `stripe` network rails to another financial account associated with the same connected account.",
+            "location": "L17"
+          },
+          {
+            "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+            "location": "L134"
+          },
+          {
+            "text": "After an `OutboundTransfer` submits to the network, the `cancelable` value becomes `false` and you receive an error from this endpoint for that transfer.",
+            "location": "L273"
+          },
+          {
+            "text": "Use the [test return endpoint](https://docs.stripe.com/api/treasury/outbound_transfers/test_mode_return.md) to move the identified `OutboundTransfer` from `posted` to `returned`.",
+            "location": "L372"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers",
+              "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+              "update_kind": "durable_fact",
+              "anchor": "Related routes",
+              "proposed_markdown": "- [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers]] — November 2026 legacy Treasury for platforms v1 OutboundTransfer guide covering same-owner destinations, ACH and wire requirements, cancellation, balance effects and sandbox testing.\n\n> [!warning] Contradiction\n> The guide says the sandbox return helper starts from `posted` (L372–L374), while the concept’s test-mode Return reference requires `processing`. The prerequisite remains unresolved. See [[source-stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers]].",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The guide retained the Multi FA beta enrollment condition for transfers over the `stripe` network (L17).",
+                "The same-day ACH cutoff was linked but unspecified in the guide (L136).",
+                "The sandbox helper overview mentioned cancellation without listing a cancellation helper route (L362–L374).",
+                "The ACH creation request and the illustrated `stripe` network response described different destinations (L66–L77, L91–L110)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers-2026-11-07.md",
+        "raw_sha256": "af581ab3b0bd7b5f4a1b18d50f4d11240d73339f38af7a6f5caba7da5acf9bfd",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "Don’t build a new v1 integration.",
+          "line": 11
+        },
+        {
+          "text": "If enrolled in the Multi FA beta, you can use `OutboundTransfer` to send funds over `stripe` network rails to another financial account associated with the same connected account.",
+          "line": 17
+        },
+        {
+          "text": "API calls that include same-day ACH parameters return an error until access is granted.",
+          "line": 134
+        },
+        {
+          "text": "After an `OutboundTransfer` submits to the network, the `cancelable` value becomes `false` and you receive an error from this endpoint for that transfer.",
+          "line": 273
+        },
+        {
+          "text": "Use the [test return endpoint](https://docs.stripe.com/api/treasury/outbound_transfers/test_mode_return.md) to move the identified `OutboundTransfer` from `posted` to `returned`.",
+          "line": 372
+        }
+      ],
+      "input": {
+        "job_id": "treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers",
+        "canonical_url": "https://docs.stripe.com/treasury/connect/legacy/v1/moving-money/out-of/outbound-transfers",
+        "raw_path": "raw/stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers-2026-11-07.md",
+        "raw_sha256": "af581ab3b0bd7b5f4a1b18d50f4d11240d73339f38af7a6f5caba7da5acf9bfd",
+        "complete_lines": [
+          1,
+          412
+        ],
+        "target": "wiki/sources/source-stripe-treasury-connect-legacy-v1-moving-money-out-of-outbound-transfers.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-treasury-money-movement.md",
+        "concept_sha256": "24d42c18666919ece543eb52ef402092624e2b308cf2dd8876aea0bb29095798",
+        "anchor": "Related routes",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

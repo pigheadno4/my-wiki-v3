@@ -1,0 +1,64 @@
+--- raw/stripe-issuing-credit-manage-account-obligations-obligation-payments-2026-11-07.md
++++ raw/stripe-issuing-credit-manage-account-obligations-obligation-payments-2026-12-29.md
+@@ -19,10 +19,10 @@
+ Let’s say Barbell’s credit terms specify a 90-day period post `due_at` for the `amount_outstanding` on the `FundingObligation` to be charged off. On `past_due` over 90 days, Barbell’s `amount_outstanding` of 400 USD is charged off. 30 days after charging off the `amount_outstanding` on the `FundingObligation`, Gymbox receives a 100 USD payment from Barbell. Gymbox needs to record this repayment with the `/pay` endpoint to reduce the charged off `amount_outstanding` on the `FundingObligation`. This increases the available credit from 600 to 700 USD. If Gymbox closes Barbell’s credit line and reports the reason prior to collecting in full, the charged off `amount_outstanding` persists and subsequently recovered amounts can no longer be applied to reduce the `amount_outstanding`.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/funding_obligations/ifo_123/pay \
++curl https://api.stripe.com/v1/issuing/funding_obligations/{{FUNDING_OBLIGATION_ID}}/pay \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=50000
+ ```
+ 
+@@ -30,7 +30,7 @@
+ 
+ ```json
+ {
+-  "id": "ifo_123",
++  "id": "{{FUNDING_OBLIGATION_ID}}",
+   "status": "unpaid",
+   "amount_total": 90000,
+   "amount_outstanding": 40000,
+@@ -49,10 +49,10 @@
+ If you make an erroneous repayment or want to update the connected account’s `amount_paid` for another reason, you can do it with the `/pay` endpoint using the `amount_paid` field.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/funding_obligations/ifo_123/pay \
++curl https://api.stripe.com/v1/issuing/funding_obligations/{{FUNDING_OBLIGATION_ID}}/pay \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount_paid=45000
+ ```
+ 
+@@ -77,11 +77,11 @@
+ You can update the [metadata](https://docs.stripe.com/api/metadata.md) on a `FundingObligation` to associate additional data with a `FundingObligation`. For example, you might want to record the `OutboundPayment` ID that corresponds to a repayment.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/issuing/funding_obligations/ifo_123/ \
++curl https://api.stripe.com/v1/issuing/funding_obligations/{{FUNDING_OBLIGATION_ID}}/ \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview; issuing_credit_beta=v1" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "metadata[repayment_id]=obp_1NUy3y2eZvKYlo2C15gktUET"
++  -H "Stripe-Version: 2026-12-16.preview; issuing_credit_beta=v1" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "metadata[repayment_id]={{OUTBOUND_PAYMENT_ID}}"
+ ```
+ 
+ ### Example response 
+@@ -92,7 +92,7 @@
+   "status": "unpaid",
+   "amount_total": 90000,
+   "metadata": {
+-    "repayment_id": "obp_1NUy3y2eZvKYlo2C15gktUET"
++    "repayment_id": "{{OUTBOUND_PAYMENT_ID}}"
+   },
+   "owed_to": "acct_123",
+   // other fields

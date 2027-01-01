@@ -1,0 +1,63 @@
+<!-- Source URL: https://docs.stripe.com/api/treasury/outbound_payments/test_mode_fail -->
+<!-- Fetched: 2026-12-29 -->
+<!-- Discovery: reconciled llms.txt,sitemap.xml -->
+
+# Test helper: Fail an OutboundPayment
+
+Transitions a test `OutboundPayment` to the `failed` status. The `OutboundPayment` must already be in the `processing` state.
+
+## Request
+
+```curl
+curl -X POST https://api.stripe.com/v1/test_helpers/treasury/outbound_payments/{{OUTBOUND_PAYMENT_ID}}/fail \
+  -u "<<YOUR_SECRET_KEY>>:" \
+  -H "Stripe-Version: 2026-12-16.endive"
+```
+
+### Response
+
+```json
+{
+  "id": "obp_1MtaD72eZvKYlo2C36lgqC6Y",
+  "object": "treasury.outbound_payment",
+  "amount": 10000,
+  "cancelable": false,
+  "created": 1680716009,
+  "currency": "usd",
+  "customer": null,
+  "description": "OutboundPayment to a 3rd party",
+  "destination_payment_method": null,
+  "destination_payment_method_details": {
+    "type": "us_bank_account",
+    "destination": "ba_1MtaD62eZvKYlo2C8vwjm7bc"
+  },
+  "end_user_details": {
+    "ip_address": null,
+    "present": false
+  },
+  "expected_arrival_date": 1680716009,
+  "financial_account": "fa_1MtaD72eZvKYlo2CYKM3DnUI",
+  "hosted_regulatory_receipt_url": "https://payments.stripe.com/regulatory-receipt/CBQaFwoVYWNjdF8xMDMyRDgyZVp2S1lsbzJDKOrhtqEGMgbuLATJtPw6NZOxERTeGKynM40SUCL6A1sqeZF9vkrX4q4M0rI4eY7EhfkOVvyileEuRReLgXE2crXLg7sd",
+  "livemode": false,
+  "metadata": {},
+  "returned_details": null,
+  "statement_descriptor": "payment",
+  "status": "failed",
+  "status_transitions": {
+    "failed_at": 1680716010,
+    "posted_at": null,
+    "returned_at": null,
+    "canceled_at": null
+  },
+  "transaction": "trxn_1MtaD72eZvKYlo2CmUu4Vs5c"
+}
+```
+
+## Parameters
+
+- `id` (string, required)
+  Unique identifier for the object.
+
+## Returns
+
+Returns the `OutboundPayment` object in the `failed` state. Returns an error if the `OutboundPayment` has already been failed or can’t be failed.

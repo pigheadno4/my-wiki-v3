@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3875",
+    "stage": "source",
+    "raw_sha256": "9f7dbef3c12699080868a80a2d4ce8680066075261a72e1c5d704dc5cc3f0739",
+    "result_sha256": "1d5fb448041c8dbfadede8c7d1af23bce5b05301bee2d57699f60dc3ee0c756b",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3875",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-web-elements-overview.md",
+    "canonical_url": "https://docs.stripe.com/payments/elements",
+    "raw_path": "raw/stripe-payments-elements-2026-12-29.md",
+    "raw_sha256": "9f7dbef3c12699080868a80a2d4ce8680066075261a72e1c5d704dc5cc3f0739",
+    "concept": "stripe-elements",
+    "source_baseline": "15285cd2dd62380079e3ca130117da035ec32c91ad339ea28ad7992c6ebc9d73",
+    "concept_baseline": "05c8fa72d8f238e60501b92d505a9443581dfabccf3bc255535287f3aac41b73"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3875",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Web Elements Overview\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: notes\ncanonical_url: \"https://docs.stripe.com/payments/elements\"\nraw_files:\n  - \"stripe-payments-elements-2026-12-29.md\"\n  - \"stripe-payments-elements-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-09-30-client-secret-reuse-2026-11-07.md\"\n  - \"stripe-web-elements-overview-2025.md\"\ntags: [stripe, elements, payment-element, express-checkout, link, address-element, adaptive-pricing, checkout-sessions, payment-intents]\n---\n\n## December 29, 2026 · Stripe Elements\n\nDevelopers can build a custom web checkout with prebuilt Stripe Elements. Stripe recommends `Checkout Sessions` with the Payment Element for most integrations and directs those developers to the Elements quickstart and Stripe Checkout guides.\n\n- Use `Payment Intents` when you need to supply the final amount and build the surrounding checkout logic yourself. The overview’s feature guides cover this integration. Adaptive Pricing and the Currency Selector Element require `Checkout Sessions`.\n- With `ui_mode: \"elements\"`, the Checkout Session client secret initializes Checkout. React uses `CheckoutElementsProvider` and `checkout.confirm()`. The HTML example creates and mounts the Payment Element, awaits `checkout.loadActions()` and calls `actions.confirm()`.\n\nOn November 7, 2026, the feature list lacked an API-specific routing note and the HTML example called `createPaymentElement()` twice (L9, L19–31). On December 29, 2026, Stripe identifies the feature guides as covering `Payment Intents`, redirects `Checkout Sessions` readers to the quickstart and Checkout guides, and shows one creation call (L9, L19–33). The API recommendation and client confirmation paths stayed the same (November L9, L53–55 and December L9, L55–57).\n\nEvidence — [[raw/stripe-payments-elements-2026-12-29|Stripe Elements, December 29]] · L9 for client initialization and confirmation, L19–31 for feature guide selection, Get started L37–51 for component choices and Compatible APIs L55–67 for checkout responsibilities.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/elements\n\nThe November 7, 2026 web Elements guide recommends Checkout Sessions with the Payment Element for most integrations and describes separate React and HTML paths for initializing Checkout and confirming payment on the client.\n\n- With `ui_mode: \"elements\"`, the Checkout Session client secret initializes Checkout. The React example imports from `@stripe/react-stripe-js/checkout`, passes the secret to `CheckoutElementsProvider` and calls `checkout.confirm()`. (L9)\n- The HTML example passes a client secret promise to `stripe.initCheckoutElementsSdk()`, creates and mounts the Payment Element, then awaits `checkout.loadActions()` and calls `actions.confirm()` on the returned actions. (L9)\n- The API comparison concerns the Payment Element. Checkout Sessions supports basic payments with `price_data` and fuller checkout flows. With Payment Intents, the developer supplies the final amount and builds the surrounding checkout logic, including taxes, discounts, shipping, subscriptions and currency conversion. (L53–65)\n- Adaptive Pricing is available only with Checkout Sessions. The guide restricts the Currency Selector Element to that API for local-currency payments. (L9, L47)\n\n> [!warning] Contradiction\n> The earlier summary describes seven Elements as the complete set. The November guide explicitly points to additional Elements in the Stripe.js reference. The April 21, 2026 overview lists Link Authentication Element where the November guide lists Contact Details Element for Link autofill. The change in labels does not establish a rename, replacement or removal. (April overview, Available Elements, and November L35–49)\n\n- [[stripe]]\n\n## Summary\n\nOverview of Stripe Elements — the prebuilt UI component library built on Stripe.js. Documents all 7 elements, their compatible APIs, and the key architectural difference between Checkout Sessions API (manages customer/shipping/tax/discounts/payment) and Payment Intents API (payment step only).\n\n## Key Takeaways\n\n- **Stripe Elements** = prebuilt UI components in Stripe.js; tokenizes payment details client-side, never touches your server\n- **7 Elements** — see table below\n- **Two compatible APIs**: Checkout Sessions (recommended) vs Payment Intents (lower-level)\n- **Checkout Sessions API manages 5 concerns**: Customer, Shipping, Taxes, Discounts/coupons, Payment\n- **Payment Intents API manages 1 concern**: Payment only — you build everything else\n- **Adaptive Pricing**: only available with Checkout Sessions API\n- **Currency Selector Element**: only compatible with Checkout Sessions API\n\n### September 2025 Clover Stripe.js Intent state validation\n\nOn API version `2025-09-30.clover` and later, Stripe.js validates the state of the [[source-stripe-api-payment-intents-object#State and diagnostics|PaymentIntent]] or [[source-stripe-api-setup-intents-object#Client secret and diagnostics|SetupIntent]] when its client secret is reused to initialize Elements. The release lists `succeeded`, `canceled`, `processing`, `requires_capture`, and `requires_action` alongside a qualification for non-detachable methods such as Boleto, `knet`, OXXO, and `us_cash_voucher`. Its prose leaves the full state-by-method rule unspecified. It explicitly describes an initialization error for completed or processing Intents, where earlier versions could render a form whose payment attempt would fail.\n\nStripe directs integrations to handle initialization validation errors and initialize with a fresh Intent’s client secret after a rejection. For a new flow, use a fresh secret or verify the Intent is in a valid state, typically `requires_payment_method` or `requires_confirmation`. The note gives no exact error payload or rule for Checkout Session client secrets.\n\n## 7 Elements\n\n| Element | Purpose | API compatibility |\n| --- | --- | --- |\n| Payment Element | Accept 100+ payment methods including cards | Both |\n| Express Checkout Element | Apple Pay, Google Pay, PayPal one-click buttons | Both |\n| Link Authentication Element | Auto-fill saved payment/shipping via Link | Both |\n| Address Element | Collect billing/shipping + display Link saved addresses | Both |\n| Payment Method Messaging Element | Show Buy now, Pay later plans | Both |\n| Currency Selector Element | Local currency choice with Adaptive Pricing | Checkout Sessions only |\n| Tax ID Element | Collect business tax IDs for invoices/VAT | Both |\n\n## API Comparison (from diagram)\n\n| Checkout concern | Checkout Sessions API | Payment Intents API |\n| --- | --- | --- |\n| Customer management | ✓ Built-in | Build yourself |\n| Shipping | ✓ Built-in | Build yourself |\n| Taxes | ✓ Built-in | Build yourself |\n| Discounts and coupons | ✓ Built-in | Build yourself |\n| Payment | ✓ Built-in | ✓ Core feature |\n| Adaptive Pricing | ✓ Only here | ✗ Not available |\n\n## Features of Elements\n\n- 100+ global payment methods including Apple Pay\n- Link: auto-fill saved payment/shipping for returning customers\n- Saved payment methods: built-in save/reuse/manage\n- Compliance: globally compliant; mandates and consent notices handled automatically\n- Up-to-date forms: localized, built-in error handling, provider requirements maintained by Stripe\n- Appearance API: full CSS-level customization to match your site\n- Address collection: full or partial billing addresses\n- Other: CVC recollection, card brand control\n\n- [[raw/stripe-js-appendix-custom-font-source-object-2026-11-07]] — November 2026 raw reference — The CustomFontSource object.\n\n- [[raw/stripe-js-appendix-supported-locales-2026-11-07]] — November 2026 raw reference — Supported locales.\n\n- [[raw/stripe-js-custom-checkout-change-appearance-2026-11-07]] — November 2026 raw reference — Change the visual customization of Elements using the Appearance API.\n\n- [[raw/stripe-js-element-the-element-container-2026-11-07]] — November 2026 raw reference — Style the Element container.\n\n## Related Pages\n\n- [[stripe-elements]] — Stripe Elements concept page\n- [[stripe-checkout]] — Checkout Sessions + Elements integration\n- [[stripe-payment-intents]] — Payment Intents + Elements integration\n\n- [[raw/stripe-js-appendix-supported-browsers-2026-11-07]] — November 2026 raw reference — Supported browsers.\n\n## Raw Sources\n\n- [[raw/stripe-payments-elements-2026-12-29|December 29, 2026 · Stripe Elements]]\n\n- [[raw/stripe-payments-elements-2026-11-07|payments/elements · 2026-11-07]]\n\n- [[raw/stripe-changelog-clover-2025-09-30-client-secret-reuse-2026-11-07|September 30, 2025 Clover Stripe.js Intent state validation changelog]]\n- [[stripe-web-elements-overview-2025]] — Elements overview: 7 elements, 2 compatible APIs, API comparison diagram (Checkout Sessions vs Payment Intents), features list\n",
+    "quotes": [
+      {
+        "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents.",
+        "location": "L9"
+      },
+      {
+        "text": "The feature guides linked in this list describe how to use Elements with the Payment Intents API.",
+        "location": "L31"
+      },
+      {
+        "text": "This integration lets you pass in a final amount and build all checkout logic yourself, including tax calculation, discounts, shipping, subscriptions, and currency conversion.",
+        "location": "L57"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3875-route",
+          "target_path": "wiki/concepts/stripe-elements.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-web-elements-overview#December 29, 2026 · Stripe Elements|Stripe Elements]] — December 29, 2026 Stripe Elements web guide covering Payment Element API selection, integration-specific guides and client confirmation in React and HTML.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-elements-2026-12-29.md",
+    "raw_sha256": "9f7dbef3c12699080868a80a2d4ce8680066075261a72e1c5d704dc5cc3f0739",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3875",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the API selection guidance, Checkout Sessions restrictions and client confirmation paths. The chapter and standalone answers accurately distinguish the December feature-guide routing note and revised HTML example from unchanged integration guidance. All three quotes match the current lines, and the reciprocal caption and destination are accurate. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3875-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:55:47+00:00",
+    "job": "S3875",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4dedb6e4653a6e253aa904b6731faf2945d8fe826ea4aa5dcd5e183d2c86175d",
+    "deadline": 165,
+    "bytes": 46790,
+    "thread_sha256": "9f49e2fc23b189f7543d40b818fabbe411b791f4b793eec3eabf96232d105b30",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18993,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 182,
+      "reasoning_output_tokens": 43
+    },
+    "end": "2026-12-29T14:56:03+00:00",
+    "elapsed": 15.842505000066012,
+    "answer": "c75bec2708333d1eb3478efba3b3b9296ed7d24551de62afb02c0d1f166ecaec"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:55:47+00:00",
+    "job": "S3875",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4dedb6e4653a6e253aa904b6731faf2945d8fe826ea4aa5dcd5e183d2c86175d",
+    "deadline": 165,
+    "bytes": 46790,
+    "thread_sha256": "9f49e2fc23b189f7543d40b818fabbe411b791f4b793eec3eabf96232d105b30",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18993,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 182,
+      "reasoning_output_tokens": 43
+    },
+    "end": "2026-12-29T14:56:03+00:00",
+    "elapsed": 15.842505000066012,
+    "answer": "c75bec2708333d1eb3478efba3b3b9296ed7d24551de62afb02c0d1f166ecaec"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents."
+      },
+      {
+        "line": 31,
+        "text": "The feature guides linked in this list describe how to use Elements with the Payment Intents API."
+      },
+      {
+        "line": 57,
+        "text": "This integration lets you pass in a final amount and build all checkout logic yourself, including tax calculation, discounts, shipping, subscriptions, and currency conversion."
+      }
+    ],
+    "summary": "Developers can build a custom web checkout with prebuilt Stripe Elements. Stripe recommends `Checkout Sessions` with the Payment Element for most integrations and directs those developers to the Elements quickstart and Stripe Checkout guides.",
+    "details": "- Use `Payment Intents` when you need to supply the final amount and build the surrounding checkout logic yourself. The overview’s feature guides cover this integration. Adaptive Pricing and the Currency Selector Element require `Checkout Sessions`.\n- With `ui_mode: \"elements\"`, the Checkout Session client secret initializes Checkout. React uses `CheckoutElementsProvider` and `checkout.confirm()`. The HTML example creates and mounts the Payment Element, awaits `checkout.loadActions()` and calls `actions.confirm()`.",
+    "change": "On November 7, 2026, the feature list lacked an API-specific routing note and the HTML example called `createPaymentElement()` twice (L9, L19–31). On December 29, 2026, Stripe identifies the feature guides as covering `Payment Intents`, redirects `Checkout Sessions` readers to the quickstart and Checkout guides, and shows one creation call (L9, L19–33). The API recommendation and client confirmation paths stayed the same (November L9, L53–55 and December L9, L55–57).",
+    "locator": "L9 for client initialization and confirmation, L19–31 for feature guide selection, Get started L37–51 for component choices and Compatible APIs L55–67 for checkout responsibilities.",
+    "caption": "December 29, 2026 Stripe Elements web guide covering Payment Element API selection, integration-specific guides and client confirmation in React and HTML.",
+    "definition": "",
+    "answers": [
+      "Developers building a custom web checkout can use the Payment Element with `Checkout Sessions` for most integrations, from basic payments using `price_data` to checkout with tax, discounts and shipping. Adaptive Pricing and the Currency Selector Element require `Checkout Sessions`. Use `Payment Intents` to supply the final amount and build checkout logic yourself. The feature list links to `Payment Intents` guidance, while `Checkout Sessions` users should start with the Elements quickstart and Checkout guides (December 29, 2026, L9, L13, L31, L49, L55–57). With `ui_mode: \"elements\"`, the Checkout Session client secret initializes Checkout and the client requests confirmation through `checkout.confirm()` in React or `actions.confirm()` after `checkout.loadActions()` in the HTML example (L9).",
+      "On November 7, 2026, the feature list had no explicit API routing note and the HTML example called `createPaymentElement()` twice (L9, L19–31). On December 29, 2026, the guide identifies the feature links as `Payment Intents` guidance, directs `Checkout Sessions` users to the Elements quickstart and Checkout guides, and removes the extra creation call from the example (L9, L19–33). Both captures recommend `Checkout Sessions` with the Payment Element for most integrations and show the same React and HTML confirmation paths (November L9, L53–55 and December L9, L55–57). The example edit establishes no SDK behavior change."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:55:09+00:00",
+    "job": "S3875",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1f0d892d5ba3a9f718134f9e39d752e4f09bd44c19df617243e972796dd5e108",
+    "deadline": 165,
+    "bytes": 39562,
+    "thread_sha256": "d405668eb648875403923c78cd014b6e9cee6ccadbddffecfb451971d0750412",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17222,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 753,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:47+00:00",
+    "elapsed": 38.41409191698767,
+    "answer": "f5fa0b0da9c685605c9319bb0cf6dd1b11b607385c85c451af7d5fea9f424b38"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:55:09+00:00",
+    "job": "S3875",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1f0d892d5ba3a9f718134f9e39d752e4f09bd44c19df617243e972796dd5e108",
+    "deadline": 165,
+    "bytes": 39562,
+    "thread_sha256": "d405668eb648875403923c78cd014b6e9cee6ccadbddffecfb451971d0750412",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17222,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 753,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:55:47+00:00",
+    "elapsed": 38.41409191698767,
+    "answer": "f5fa0b0da9c685605c9319bb0cf6dd1b11b607385c85c451af7d5fea9f424b38"
+  },
+  "source/approved.json": {
+    "job": "S3875",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3875",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Web Elements Overview\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: notes\ncanonical_url: \"https://docs.stripe.com/payments/elements\"\nraw_files:\n  - \"stripe-payments-elements-2026-12-29.md\"\n  - \"stripe-payments-elements-2026-11-07.md\"\n  - \"stripe-changelog-clover-2025-09-30-client-secret-reuse-2026-11-07.md\"\n  - \"stripe-web-elements-overview-2025.md\"\ntags: [stripe, elements, payment-element, express-checkout, link, address-element, adaptive-pricing, checkout-sessions, payment-intents]\n---\n\n## December 29, 2026 · Stripe Elements\n\nDevelopers can build a custom web checkout with prebuilt Stripe Elements. Stripe recommends `Checkout Sessions` with the Payment Element for most integrations and directs those developers to the Elements quickstart and Stripe Checkout guides.\n\n- Use `Payment Intents` when you need to supply the final amount and build the surrounding checkout logic yourself. The overview’s feature guides cover this integration. Adaptive Pricing and the Currency Selector Element require `Checkout Sessions`.\n- With `ui_mode: \"elements\"`, the Checkout Session client secret initializes Checkout. React uses `CheckoutElementsProvider` and `checkout.confirm()`. The HTML example creates and mounts the Payment Element, awaits `checkout.loadActions()` and calls `actions.confirm()`.\n\nOn November 7, 2026, the feature list lacked an API-specific routing note and the HTML example called `createPaymentElement()` twice (L9, L19–31). On December 29, 2026, Stripe identifies the feature guides as covering `Payment Intents`, redirects `Checkout Sessions` readers to the quickstart and Checkout guides, and shows one creation call (L9, L19–33). The API recommendation and client confirmation paths stayed the same (November L9, L53–55 and December L9, L55–57).\n\nEvidence — [[raw/stripe-payments-elements-2026-12-29|Stripe Elements, December 29]] · L9 for client initialization and confirmation, L19–31 for feature guide selection, Get started L37–51 for component choices and Compatible APIs L55–67 for checkout responsibilities.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/elements\n\nThe November 7, 2026 web Elements guide recommends Checkout Sessions with the Payment Element for most integrations and describes separate React and HTML paths for initializing Checkout and confirming payment on the client.\n\n- With `ui_mode: \"elements\"`, the Checkout Session client secret initializes Checkout. The React example imports from `@stripe/react-stripe-js/checkout`, passes the secret to `CheckoutElementsProvider` and calls `checkout.confirm()`. (L9)\n- The HTML example passes a client secret promise to `stripe.initCheckoutElementsSdk()`, creates and mounts the Payment Element, then awaits `checkout.loadActions()` and calls `actions.confirm()` on the returned actions. (L9)\n- The API comparison concerns the Payment Element. Checkout Sessions supports basic payments with `price_data` and fuller checkout flows. With Payment Intents, the developer supplies the final amount and builds the surrounding checkout logic, including taxes, discounts, shipping, subscriptions and currency conversion. (L53–65)\n- Adaptive Pricing is available only with Checkout Sessions. The guide restricts the Currency Selector Element to that API for local-currency payments. (L9, L47)\n\n> [!warning] Contradiction\n> The earlier summary describes seven Elements as the complete set. The November guide explicitly points to additional Elements in the Stripe.js reference. The April 21, 2026 overview lists Link Authentication Element where the November guide lists Contact Details Element for Link autofill. The change in labels does not establish a rename, replacement or removal. (April overview, Available Elements, and November L35–49)\n\n- [[stripe]]\n\n## Summary\n\nOverview of Stripe Elements — the prebuilt UI component library built on Stripe.js. Documents all 7 elements, their compatible APIs, and the key architectural difference between Checkout Sessions API (manages customer/shipping/tax/discounts/payment) and Payment Intents API (payment step only).\n\n## Key Takeaways\n\n- **Stripe Elements** = prebuilt UI components in Stripe.js; tokenizes payment details client-side, never touches your server\n- **7 Elements** — see table below\n- **Two compatible APIs**: Checkout Sessions (recommended) vs Payment Intents (lower-level)\n- **Checkout Sessions API manages 5 concerns**: Customer, Shipping, Taxes, Discounts/coupons, Payment\n- **Payment Intents API manages 1 concern**: Payment only — you build everything else\n- **Adaptive Pricing**: only available with Checkout Sessions API\n- **Currency Selector Element**: only compatible with Checkout Sessions API\n\n### September 2025 Clover Stripe.js Intent state validation\n\nOn API version `2025-09-30.clover` and later, Stripe.js validates the state of the [[source-stripe-api-payment-intents-object#State and diagnostics|PaymentIntent]] or [[source-stripe-api-setup-intents-object#Client secret and diagnostics|SetupIntent]] when its client secret is reused to initialize Elements. The release lists `succeeded`, `canceled`, `processing`, `requires_capture`, and `requires_action` alongside a qualification for non-detachable methods such as Boleto, `knet`, OXXO, and `us_cash_voucher`. Its prose leaves the full state-by-method rule unspecified. It explicitly describes an initialization error for completed or processing Intents, where earlier versions could render a form whose payment attempt would fail.\n\nStripe directs integrations to handle initialization validation errors and initialize with a fresh Intent’s client secret after a rejection. For a new flow, use a fresh secret or verify the Intent is in a valid state, typically `requires_payment_method` or `requires_confirmation`. The note gives no exact error payload or rule for Checkout Session client secrets.\n\n## 7 Elements\n\n| Element | Purpose | API compatibility |\n| --- | --- | --- |\n| Payment Element | Accept 100+ payment methods including cards | Both |\n| Express Checkout Element | Apple Pay, Google Pay, PayPal one-click buttons | Both |\n| Link Authentication Element | Auto-fill saved payment/shipping via Link | Both |\n| Address Element | Collect billing/shipping + display Link saved addresses | Both |\n| Payment Method Messaging Element | Show Buy now, Pay later plans | Both |\n| Currency Selector Element | Local currency choice with Adaptive Pricing | Checkout Sessions only |\n| Tax ID Element | Collect business tax IDs for invoices/VAT | Both |\n\n## API Comparison (from diagram)\n\n| Checkout concern | Checkout Sessions API | Payment Intents API |\n| --- | --- | --- |\n| Customer management | ✓ Built-in | Build yourself |\n| Shipping | ✓ Built-in | Build yourself |\n| Taxes | ✓ Built-in | Build yourself |\n| Discounts and coupons | ✓ Built-in | Build yourself |\n| Payment | ✓ Built-in | ✓ Core feature |\n| Adaptive Pricing | ✓ Only here | ✗ Not available |\n\n## Features of Elements\n\n- 100+ global payment methods including Apple Pay\n- Link: auto-fill saved payment/shipping for returning customers\n- Saved payment methods: built-in save/reuse/manage\n- Compliance: globally compliant; mandates and consent notices handled automatically\n- Up-to-date forms: localized, built-in error handling, provider requirements maintained by Stripe\n- Appearance API: full CSS-level customization to match your site\n- Address collection: full or partial billing addresses\n- Other: CVC recollection, card brand control\n\n- [[raw/stripe-js-appendix-custom-font-source-object-2026-11-07]] — November 2026 raw reference — The CustomFontSource object.\n\n- [[raw/stripe-js-appendix-supported-locales-2026-11-07]] — November 2026 raw reference — Supported locales.\n\n- [[raw/stripe-js-custom-checkout-change-appearance-2026-11-07]] — November 2026 raw reference — Change the visual customization of Elements using the Appearance API.\n\n- [[raw/stripe-js-element-the-element-container-2026-11-07]] — November 2026 raw reference — Style the Element container.\n\n## Related Pages\n\n- [[stripe-elements]] — Stripe Elements concept page\n- [[stripe-checkout]] — Checkout Sessions + Elements integration\n- [[stripe-payment-intents]] — Payment Intents + Elements integration\n\n- [[raw/stripe-js-appendix-supported-browsers-2026-11-07]] — November 2026 raw reference — Supported browsers.\n\n## Raw Sources\n\n- [[raw/stripe-payments-elements-2026-12-29|December 29, 2026 · Stripe Elements]]\n\n- [[raw/stripe-payments-elements-2026-11-07|payments/elements · 2026-11-07]]\n\n- [[raw/stripe-changelog-clover-2025-09-30-client-secret-reuse-2026-11-07|September 30, 2025 Clover Stripe.js Intent state validation changelog]]\n- [[stripe-web-elements-overview-2025]] — Elements overview: 7 elements, 2 compatible APIs, API comparison diagram (Checkout Sessions vs Payment Intents), features list\n",
+      "quotes": [
+        {
+          "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents.",
+          "location": "L9"
+        },
+        {
+          "text": "The feature guides linked in this list describe how to use Elements with the Payment Intents API.",
+          "location": "L31"
+        },
+        {
+          "text": "This integration lets you pass in a final amount and build all checkout logic yourself, including tax calculation, discounts, shipping, subscriptions, and currency conversion.",
+          "location": "L57"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3875-route",
+            "target_path": "wiki/concepts/stripe-elements.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-web-elements-overview#December 29, 2026 · Stripe Elements|Stripe Elements]] — December 29, 2026 Stripe Elements web guide covering Payment Element API selection, integration-specific guides and client confirmation in React and HTML.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-elements-2026-12-29.md",
+      "raw_sha256": "9f7dbef3c12699080868a80a2d4ce8680066075261a72e1c5d704dc5cc3f0739",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "For most integrations, Stripe recommends using the Checkout Sessions API with the Payment Element over Payment Intents."
+        },
+        {
+          "line": 31,
+          "text": "The feature guides linked in this list describe how to use Elements with the Payment Intents API."
+        },
+        {
+          "line": 57,
+          "text": "This integration lets you pass in a final amount and build all checkout logic yourself, including tax calculation, discounts, shipping, subscriptions, and currency conversion."
+        }
+      ],
+      "summary": "Developers can build a custom web checkout with prebuilt Stripe Elements. Stripe recommends `Checkout Sessions` with the Payment Element for most integrations and directs those developers to the Elements quickstart and Stripe Checkout guides.",
+      "details": "- Use `Payment Intents` when you need to supply the final amount and build the surrounding checkout logic yourself. The overview’s feature guides cover this integration. Adaptive Pricing and the Currency Selector Element require `Checkout Sessions`.\n- With `ui_mode: \"elements\"`, the Checkout Session client secret initializes Checkout. React uses `CheckoutElementsProvider` and `checkout.confirm()`. The HTML example creates and mounts the Payment Element, awaits `checkout.loadActions()` and calls `actions.confirm()`.",
+      "change": "On November 7, 2026, the feature list lacked an API-specific routing note and the HTML example called `createPaymentElement()` twice (L9, L19–31). On December 29, 2026, Stripe identifies the feature guides as covering `Payment Intents`, redirects `Checkout Sessions` readers to the quickstart and Checkout guides, and shows one creation call (L9, L19–33). The API recommendation and client confirmation paths stayed the same (November L9, L53–55 and December L9, L55–57).",
+      "locator": "L9 for client initialization and confirmation, L19–31 for feature guide selection, Get started L37–51 for component choices and Compatible APIs L55–67 for checkout responsibilities.",
+      "caption": "December 29, 2026 Stripe Elements web guide covering Payment Element API selection, integration-specific guides and client confirmation in React and HTML.",
+      "definition": "",
+      "answers": [
+        "Developers building a custom web checkout can use the Payment Element with `Checkout Sessions` for most integrations, from basic payments using `price_data` to checkout with tax, discounts and shipping. Adaptive Pricing and the Currency Selector Element require `Checkout Sessions`. Use `Payment Intents` to supply the final amount and build checkout logic yourself. The feature list links to `Payment Intents` guidance, while `Checkout Sessions` users should start with the Elements quickstart and Checkout guides (December 29, 2026, L9, L13, L31, L49, L55–57). With `ui_mode: \"elements\"`, the Checkout Session client secret initializes Checkout and the client requests confirmation through `checkout.confirm()` in React or `actions.confirm()` after `checkout.loadActions()` in the HTML example (L9).",
+        "On November 7, 2026, the feature list had no explicit API routing note and the HTML example called `createPaymentElement()` twice (L9, L19–31). On December 29, 2026, the guide identifies the feature links as `Payment Intents` guidance, directs `Checkout Sessions` users to the Elements quickstart and Checkout guides, and removes the extra creation call from the example (L9, L19–33). Both captures recommend `Checkout Sessions` with the Payment Element for most integrations and show the same React and HTML confirmation paths (November L9, L53–55 and December L9, L55–57). The example edit establishes no SDK behavior change."
+      ]
+    },
+    "review": {
+      "job_id": "S3875",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the API selection guidance, Checkout Sessions restrictions and client confirmation paths. The chapter and standalone answers accurately distinguish the December feature-guide routing note and revised HTML example from unchanged integration guidance. All three quotes match the current lines, and the reciprocal caption and destination are accurate. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3875-route"
+      ]
+    },
+    "review_sha256": "c75bec2708333d1eb3478efba3b3b9296ed7d24551de62afb02c0d1f166ecaec",
+    "worker_sha256": "f5fa0b0da9c685605c9319bb0cf6dd1b11b607385c85c451af7d5fea9f424b38",
+    "baseline": "15285cd2dd62380079e3ca130117da035ec32c91ad339ea28ad7992c6ebc9d73"
+  }
+}

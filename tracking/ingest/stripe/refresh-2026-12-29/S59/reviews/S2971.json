@@ -1,0 +1,318 @@
+{
+  "source/1/checks.json": {
+    "job": "S2971",
+    "stage": "source",
+    "raw_sha256": "188264cf3ed78ef228092253a189c7efa3497440b0608a1e12e55a7a97f9ffd3",
+    "result_sha256": "3af15e6ea7d43e6a65119eb1fa53d794ca7e84f987a484741607d29551942f20",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2971",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-disputes-arbitration.md",
+    "canonical_url": "https://docs.stripe.com/disputes/arbitration",
+    "raw_path": "raw/stripe-disputes-arbitration-2026-12-29.md",
+    "raw_sha256": "188264cf3ed78ef228092253a189c7efa3497440b0608a1e12e55a7a97f9ffd3",
+    "concept": "stripe-disputes",
+    "source_baseline": "5c7d52e695a89dd0c07f19ae48795ea3547f2a15cced46496aa760d1a4e48812",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2971",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Manage disputes through pre-arbitration and arbitration\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/disputes/arbitration\"\nraw_files:\n  - \"stripe-disputes-arbitration-2026-12-29.md\"\n  - \"stripe-disputes-arbitration-2026-11-07.md\"\ntags: [stripe, disputes, arbitration, connect, webhooks]\n---\n\n## December 29, 2026 · Manage disputes through pre-arbitration and arbitration\n\nEligible businesses that enable appeals can respond when a dispute reaches `appeal_needs_response`. The December 29 guide revises Dashboard testing and adds an API simulation of automatic appeal submission after issuer rejection.\n\n- For indirect Connect charges, including `on_behalf_of`, only the platform manages appeals. For direct charges, enable appeals on the connected account and use its full Dashboard or the API. A platform acting through the API needs both accounts enabled and the connected account ID in `Stripe-Account` (lines 17–32).\n- Visa non-fraud and Mastercard allow 20 days to respond to issuer pre-arbitration. The issuer has 10 days for Visa or 15 days for Mastercard to escalate. For Visa fraud, the initial response counts as pre-arbitration and the business has 7 days after rejection to escalate. The party missing its window implicitly assumes liability (lines 34–41).\n\nOn November 7, 2026, Dashboard testers entered evidence strings for appeal eligibility and the final outcome (lines 136–143, 145–155). On December 29, 2026, they choose **Simulate appeal** at review and **Simulate win** or **Simulate loss** when appealing. The API values for those tests remain unchanged. A separate new API example simulates automatic submission and reaches `appeal_under_review` (lines 134–166).\n\nEvidence — [[raw/stripe-disputes-arbitration-2026-12-29|Manage disputes through pre-arbitration and arbitration, December 29]] · Testing, lines 132–166. See lines 43–57 for fees and 59–125 for appeal status, evidence submission and irreversible closure.\n\nRelated — [[stripe]] · [[stripe-disputes]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe dispute arbitration\n\nThe November 7 [[stripe]] guide covers eligible businesses that enable manual appeals in **Settings → Payments → Disputes**. For indirect Connect charges, including those using `on_behalf_of`, the platform enables and manages appeals. For direct charges, enable appeals on the connected account and use the full Dashboard or the API. Express Dashboard and embedded components lack this workflow. A platform managing direct-charge appeals through the API needs appeals enabled on both accounts and sends the connected account in `Stripe-Account`. It can also use the connected account's full Dashboard (raw lines 17–32).\n\n### Network deadlines and fees\n\n- **Visa non-fraud and Mastercard:** When the issuer rejects the initial response and files pre-arbitration, the business has 20 days to submit targeted evidence or implicitly assumes liability. If escalating to arbitration, the issuer has 10 days for Visa or 15 days for Mastercard and implicitly assumes liability if it misses that window.\n- **Visa fraud:** The business's initial response counts as pre-arbitration. If the issuer rejects it, the business has seven days to appeal directly to arbitration or implicitly assumes liability.\n- Stripe's appeal fee is nonrefundable regardless of outcome. Separate card network filing, ruling and possible technical-violation fees vary. Technical violations can incur fees even if the business wins. Stripe charges network fees after the network invoices it, generally about a month after the ruling (raw lines 34–59).\n\n### Appeal status and evidence submission\n\nAfter appeals are enabled, an eligible dispute moves from `under_review` to `appeal_needs_response`. Its `evidence_details.due_by` becomes the appeal deadline, while `payment_method_details.card.case_type` stays `chargeback`. Monitor the documented `charge.dispute.updated` snapshot or `v1.charge.dispute.updated` thin event and verify signatures before acting. After submission, status becomes `appeal_under_review` and the appeal evidence is read-only. Terminal `won` or `lost` emits `charge.dispute.closed`. Ordinary dispute evidence remains readable during an appeal and cannot be updated (raw lines 61–79).\n\nUse [[source-stripe-disputes-api#Stage or submit dispute evidence|Dispute Update]] with `evidence.appeal.card.reason_for_filing`. Submission requires a nonempty reason and permits up to five optional file IDs uploaded with purpose `dispute_evidence`. The guide supports the parameter with any GA REST API version. An SDK must target `2026-10-28.endive` or later. Specify `submit=false` to stage changes. Omitting it during an evidence update submits all staged evidence immediately. Set `submit=true` alone to submit staged evidence without changing it (raw lines 81–123).\n\n[[source-stripe-api-disputes-close#Overview|Closing the dispute]] while it is in `appeal_needs_response` irreversibly marks it `lost`. The sandbox section illustrates making a dispute eligible for appeal and simulating the outcome (raw lines 125–155).\n\n## Related Pages\n\n- [[disputes#Dispute Lifecycle|Dispute lifecycle]]\n- [[source-stripe-disputes-responding#September 2026 preview dispute appeals|September 2026 preview dispute appeals]]\n- [[source-stripe-api-files-create|Upload dispute evidence files]]\n\n## Raw Sources\n\n- [[raw/stripe-disputes-arbitration-2026-12-29|December 29, 2026 · Manage disputes through pre-arbitration and arbitration]]\n\n- [[raw/stripe-disputes-arbitration-2026-11-07|November 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Manual arbitration is available only to eligible businesses.",
+        "location": "L19"
+      },
+      {
+        "text": "Select **Select test outcome**, then choose **Simulate appeal**.",
+        "location": "L139"
+      },
+      {
+        "text": "The dispute becomes `appeal_under_review`.",
+        "location": "L154"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2971-route",
+          "target_path": "wiki/concepts/stripe-disputes.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-disputes-arbitration#December 29, 2026 · Manage disputes through pre-arbitration and arbitration|Manage disputes through pre-arbitration and arbitration]] — Stripe dispute arbitration guide for eligible businesses handling Visa and Mastercard deadlines, submitting appeals and simulating outcomes in testing.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2971-definition",
+          "target_path": "wiki/concepts/stripe-disputes.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe’s card dispute process lets eligible businesses enable appeals and respond to issuer decisions under Visa or Mastercard rules, with the card network making the final arbitration decision.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-disputes-arbitration-2026-12-29.md",
+    "raw_sha256": "188264cf3ed78ef228092253a189c7efa3497440b0608a1e12e55a7a97f9ffd3",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2971",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed topic is new. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. Both dates support the eligibility and Connect restrictions, network deadlines, liability, fees, API and SDK qualifications, submission behavior and irreversible closure. November 7 lines 136–155 and December 29 lines 134–166 establish the revised Dashboard testing instructions, unchanged API test values and newly documented automatic appeal simulation. The comparison correctly distinguishes testing guidance from production requirements. All three quotes match their current locators. The historical chapter remains clearly identified, and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2971-route",
+      "S2971-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:26:25+00:00",
+    "job": "S2971",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f76ef423be017d2840b56f19bf7de8ed893922d9a859cda239f5a8df566b0fd9",
+    "deadline": 165,
+    "bytes": 49907,
+    "thread_sha256": "4561c82a3c2336b3a6955787e9c68fff9ebab006274ea218c6d11dfdd8a8c401",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19972,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 215,
+      "reasoning_output_tokens": 8
+    },
+    "end": "2026-12-30T00:26:36+00:00",
+    "elapsed": 10.34865912492387,
+    "answer": "5daa2ca5737bf74b1de3e85316c142279445aadeaffde8edd33c6dc5d7ce0531"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:26:25+00:00",
+    "job": "S2971",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f76ef423be017d2840b56f19bf7de8ed893922d9a859cda239f5a8df566b0fd9",
+    "deadline": 165,
+    "bytes": 49907,
+    "thread_sha256": "4561c82a3c2336b3a6955787e9c68fff9ebab006274ea218c6d11dfdd8a8c401",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19972,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 215,
+      "reasoning_output_tokens": 8
+    },
+    "end": "2026-12-30T00:26:36+00:00",
+    "elapsed": 10.34865912492387,
+    "answer": "5daa2ca5737bf74b1de3e85316c142279445aadeaffde8edd33c6dc5d7ce0531"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2971",
+    "attempt": 1,
+    "at": "2026-12-30T00:26:36+00:00",
+    "topic": "wiki/concepts/stripe-disputes.md",
+    "comparison": "15b2ec0fd9661a6e3a2b8c954a852b14c35f2e873235ebb55bb198e3016305f3",
+    "review": "5daa2ca5737bf74b1de3e85316c142279445aadeaffde8edd33c6dc5d7ce0531",
+    "reason": "Topic clear. The proposed topic is new. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. Both dates support the eligibility and Connect restrictions, network deadlines, liability, fees, API and SDK qualifications, submission behavior and irreversible closure. November 7 lines 136–155 and December 29 lines 134–166 establish the revised Dashboard testing instructions, unchanged API test values and newly documented automatic appeal simulation. The comparison correctly distinguishes testing guidance from production requirements. All three quotes match their current locators. The historical chapter remains clearly identified, and the local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "Manual arbitration is available only to eligible businesses."
+      },
+      {
+        "line": 139,
+        "text": "Select **Select test outcome**, then choose **Simulate appeal**."
+      },
+      {
+        "line": 154,
+        "text": "The dispute becomes `appeal_under_review`."
+      }
+    ],
+    "summary": "Eligible businesses that enable appeals can respond when a dispute reaches `appeal_needs_response`. The December 29 guide revises Dashboard testing and adds an API simulation of automatic appeal submission after issuer rejection.",
+    "details": "- For indirect Connect charges, including `on_behalf_of`, only the platform manages appeals. For direct charges, enable appeals on the connected account and use its full Dashboard or the API. A platform acting through the API needs both accounts enabled and the connected account ID in `Stripe-Account` (lines 17–32).\n- Visa non-fraud and Mastercard allow 20 days to respond to issuer pre-arbitration. The issuer has 10 days for Visa or 15 days for Mastercard to escalate. For Visa fraud, the initial response counts as pre-arbitration and the business has 7 days after rejection to escalate. The party missing its window implicitly assumes liability (lines 34–41).",
+    "change": "On November 7, 2026, Dashboard testers entered evidence strings for appeal eligibility and the final outcome (lines 136–143, 145–155). On December 29, 2026, they choose **Simulate appeal** at review and **Simulate win** or **Simulate loss** when appealing. The API values for those tests remain unchanged. A separate new API example simulates automatic submission and reaches `appeal_under_review` (lines 134–166).",
+    "locator": "Testing, lines 132–166. See lines 43–57 for fees and 59–125 for appeal status, evidence submission and irreversible closure.",
+    "caption": "Stripe dispute arbitration guide for eligible businesses handling Visa and Mastercard deadlines, submitting appeals and simulating outcomes in testing.",
+    "definition": "Stripe’s card dispute process lets eligible businesses enable appeals and respond to issuer decisions under Visa or Mastercard rules, with the card network making the final arbitration decision.",
+    "answers": [
+      "The December 29, 2026 guide lets eligible businesses enable manual appeals. For indirect Connect charges, even with `on_behalf_of`, only the platform handles appeals. For direct charges, connected accounts use the full Dashboard or API, excluding Express and embedded components. Platforms can use the connected account’s full Dashboard or call the API with both accounts enabled and the connected account ID in `Stripe-Account` (lines 17–32). Visa non-fraud and Mastercard give the business 20 days to answer issuer pre-arbitration and the issuer 10 or 15 days respectively to escalate. For Visa fraud, the initial response counts as pre-arbitration and the business has 7 days after rejection to escalate. Missing the applicable window implies liability for that party (lines 34–41). Check `appeal_needs_response` and `evidence_details.due_by`. Submit a nonempty `evidence.appeal.card.reason_for_filing` using any GA API version or an SDK targeting `2026-10-28.endive` or later. Evidence updates submit immediately unless `submit=false`. Submission makes appeal evidence read-only and moves the dispute to `appeal_under_review`. Closing instead while awaiting an appeal irreversibly marks it `lost` (lines 59–125). Stripe’s appeal fee is nonrefundable and network fees can exceed the transaction amount, including technical violation fees even on a win (lines 43–57).",
+      "On November 7, 2026, Dashboard testers entered `losing_evidence_for_appeal` in Additional information and `winning_evidence` or `losing_evidence` in the appeal explanation (lines 136–155). On December 29, 2026, the Dashboard instructions use Select test outcome at review for Simulate appeal and at appeal for Simulate win or Simulate loss (lines 134–141, 156–166). Both captures retain the API eligibility value in `evidence.uncategorized_text` and the win or loss values in `evidence.appeal.card.reason_for_filing`. December adds a separate test example using a disputed test payment, `evidence.uncategorized_text=losing_evidence_for_immediate_appeal` and `submit=true` on the initial response to simulate issuer rejection and automatic submission into `appeal_under_review` (lines 143–154). This documents a simulation. Manual eligibility, network deadlines and API submission requirements remain unchanged (November 7 lines 17–43, 81–123 and December 29 lines 17–41, 79–121)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:25:45+00:00",
+    "job": "S2971",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f8e3ce09e8340c2ef6947860d97edc255294bd60b2a66109c27286344e9ef31b",
+    "deadline": 165,
+    "bytes": 42169,
+    "thread_sha256": "728c1caaf9e9f0e3edbaeca5c38056cfad9e877918ef96b4d73fb1c01417890c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18071,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 982,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:25+00:00",
+    "elapsed": 40.61256037489511,
+    "answer": "46b5375bdaf3004dab36799618de6fc9793556fc8a80e710f2de633b40062fb2"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:25:45+00:00",
+    "job": "S2971",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f8e3ce09e8340c2ef6947860d97edc255294bd60b2a66109c27286344e9ef31b",
+    "deadline": 165,
+    "bytes": 42169,
+    "thread_sha256": "728c1caaf9e9f0e3edbaeca5c38056cfad9e877918ef96b4d73fb1c01417890c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18071,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 982,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:25+00:00",
+    "elapsed": 40.61256037489511,
+    "answer": "46b5375bdaf3004dab36799618de6fc9793556fc8a80e710f2de633b40062fb2"
+  },
+  "source/approved.json": {
+    "job": "S2971",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2971",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Manage disputes through pre-arbitration and arbitration\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/disputes/arbitration\"\nraw_files:\n  - \"stripe-disputes-arbitration-2026-12-29.md\"\n  - \"stripe-disputes-arbitration-2026-11-07.md\"\ntags: [stripe, disputes, arbitration, connect, webhooks]\n---\n\n## December 29, 2026 · Manage disputes through pre-arbitration and arbitration\n\nEligible businesses that enable appeals can respond when a dispute reaches `appeal_needs_response`. The December 29 guide revises Dashboard testing and adds an API simulation of automatic appeal submission after issuer rejection.\n\n- For indirect Connect charges, including `on_behalf_of`, only the platform manages appeals. For direct charges, enable appeals on the connected account and use its full Dashboard or the API. A platform acting through the API needs both accounts enabled and the connected account ID in `Stripe-Account` (lines 17–32).\n- Visa non-fraud and Mastercard allow 20 days to respond to issuer pre-arbitration. The issuer has 10 days for Visa or 15 days for Mastercard to escalate. For Visa fraud, the initial response counts as pre-arbitration and the business has 7 days after rejection to escalate. The party missing its window implicitly assumes liability (lines 34–41).\n\nOn November 7, 2026, Dashboard testers entered evidence strings for appeal eligibility and the final outcome (lines 136–143, 145–155). On December 29, 2026, they choose **Simulate appeal** at review and **Simulate win** or **Simulate loss** when appealing. The API values for those tests remain unchanged. A separate new API example simulates automatic submission and reaches `appeal_under_review` (lines 134–166).\n\nEvidence — [[raw/stripe-disputes-arbitration-2026-12-29|Manage disputes through pre-arbitration and arbitration, December 29]] · Testing, lines 132–166. See lines 43–57 for fees and 59–125 for appeal status, evidence submission and irreversible closure.\n\nRelated — [[stripe]] · [[stripe-disputes]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe dispute arbitration\n\nThe November 7 [[stripe]] guide covers eligible businesses that enable manual appeals in **Settings → Payments → Disputes**. For indirect Connect charges, including those using `on_behalf_of`, the platform enables and manages appeals. For direct charges, enable appeals on the connected account and use the full Dashboard or the API. Express Dashboard and embedded components lack this workflow. A platform managing direct-charge appeals through the API needs appeals enabled on both accounts and sends the connected account in `Stripe-Account`. It can also use the connected account's full Dashboard (raw lines 17–32).\n\n### Network deadlines and fees\n\n- **Visa non-fraud and Mastercard:** When the issuer rejects the initial response and files pre-arbitration, the business has 20 days to submit targeted evidence or implicitly assumes liability. If escalating to arbitration, the issuer has 10 days for Visa or 15 days for Mastercard and implicitly assumes liability if it misses that window.\n- **Visa fraud:** The business's initial response counts as pre-arbitration. If the issuer rejects it, the business has seven days to appeal directly to arbitration or implicitly assumes liability.\n- Stripe's appeal fee is nonrefundable regardless of outcome. Separate card network filing, ruling and possible technical-violation fees vary. Technical violations can incur fees even if the business wins. Stripe charges network fees after the network invoices it, generally about a month after the ruling (raw lines 34–59).\n\n### Appeal status and evidence submission\n\nAfter appeals are enabled, an eligible dispute moves from `under_review` to `appeal_needs_response`. Its `evidence_details.due_by` becomes the appeal deadline, while `payment_method_details.card.case_type` stays `chargeback`. Monitor the documented `charge.dispute.updated` snapshot or `v1.charge.dispute.updated` thin event and verify signatures before acting. After submission, status becomes `appeal_under_review` and the appeal evidence is read-only. Terminal `won` or `lost` emits `charge.dispute.closed`. Ordinary dispute evidence remains readable during an appeal and cannot be updated (raw lines 61–79).\n\nUse [[source-stripe-disputes-api#Stage or submit dispute evidence|Dispute Update]] with `evidence.appeal.card.reason_for_filing`. Submission requires a nonempty reason and permits up to five optional file IDs uploaded with purpose `dispute_evidence`. The guide supports the parameter with any GA REST API version. An SDK must target `2026-10-28.endive` or later. Specify `submit=false` to stage changes. Omitting it during an evidence update submits all staged evidence immediately. Set `submit=true` alone to submit staged evidence without changing it (raw lines 81–123).\n\n[[source-stripe-api-disputes-close#Overview|Closing the dispute]] while it is in `appeal_needs_response` irreversibly marks it `lost`. The sandbox section illustrates making a dispute eligible for appeal and simulating the outcome (raw lines 125–155).\n\n## Related Pages\n\n- [[disputes#Dispute Lifecycle|Dispute lifecycle]]\n- [[source-stripe-disputes-responding#September 2026 preview dispute appeals|September 2026 preview dispute appeals]]\n- [[source-stripe-api-files-create|Upload dispute evidence files]]\n\n## Raw Sources\n\n- [[raw/stripe-disputes-arbitration-2026-12-29|December 29, 2026 · Manage disputes through pre-arbitration and arbitration]]\n\n- [[raw/stripe-disputes-arbitration-2026-11-07|November 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Manual arbitration is available only to eligible businesses.",
+          "location": "L19"
+        },
+        {
+          "text": "Select **Select test outcome**, then choose **Simulate appeal**.",
+          "location": "L139"
+        },
+        {
+          "text": "The dispute becomes `appeal_under_review`.",
+          "location": "L154"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2971-route",
+            "target_path": "wiki/concepts/stripe-disputes.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-disputes-arbitration#December 29, 2026 · Manage disputes through pre-arbitration and arbitration|Manage disputes through pre-arbitration and arbitration]] — Stripe dispute arbitration guide for eligible businesses handling Visa and Mastercard deadlines, submitting appeals and simulating outcomes in testing.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2971-definition",
+            "target_path": "wiki/concepts/stripe-disputes.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe’s card dispute process lets eligible businesses enable appeals and respond to issuer decisions under Visa or Mastercard rules, with the card network making the final arbitration decision.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-disputes-arbitration-2026-12-29.md",
+      "raw_sha256": "188264cf3ed78ef228092253a189c7efa3497440b0608a1e12e55a7a97f9ffd3",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "Manual arbitration is available only to eligible businesses."
+        },
+        {
+          "line": 139,
+          "text": "Select **Select test outcome**, then choose **Simulate appeal**."
+        },
+        {
+          "line": 154,
+          "text": "The dispute becomes `appeal_under_review`."
+        }
+      ],
+      "summary": "Eligible businesses that enable appeals can respond when a dispute reaches `appeal_needs_response`. The December 29 guide revises Dashboard testing and adds an API simulation of automatic appeal submission after issuer rejection.",
+      "details": "- For indirect Connect charges, including `on_behalf_of`, only the platform manages appeals. For direct charges, enable appeals on the connected account and use its full Dashboard or the API. A platform acting through the API needs both accounts enabled and the connected account ID in `Stripe-Account` (lines 17–32).\n- Visa non-fraud and Mastercard allow 20 days to respond to issuer pre-arbitration. The issuer has 10 days for Visa or 15 days for Mastercard to escalate. For Visa fraud, the initial response counts as pre-arbitration and the business has 7 days after rejection to escalate. The party missing its window implicitly assumes liability (lines 34–41).",
+      "change": "On November 7, 2026, Dashboard testers entered evidence strings for appeal eligibility and the final outcome (lines 136–143, 145–155). On December 29, 2026, they choose **Simulate appeal** at review and **Simulate win** or **Simulate loss** when appealing. The API values for those tests remain unchanged. A separate new API example simulates automatic submission and reaches `appeal_under_review` (lines 134–166).",
+      "locator": "Testing, lines 132–166. See lines 43–57 for fees and 59–125 for appeal status, evidence submission and irreversible closure.",
+      "caption": "Stripe dispute arbitration guide for eligible businesses handling Visa and Mastercard deadlines, submitting appeals and simulating outcomes in testing.",
+      "definition": "Stripe’s card dispute process lets eligible businesses enable appeals and respond to issuer decisions under Visa or Mastercard rules, with the card network making the final arbitration decision.",
+      "answers": [
+        "The December 29, 2026 guide lets eligible businesses enable manual appeals. For indirect Connect charges, even with `on_behalf_of`, only the platform handles appeals. For direct charges, connected accounts use the full Dashboard or API, excluding Express and embedded components. Platforms can use the connected account’s full Dashboard or call the API with both accounts enabled and the connected account ID in `Stripe-Account` (lines 17–32). Visa non-fraud and Mastercard give the business 20 days to answer issuer pre-arbitration and the issuer 10 or 15 days respectively to escalate. For Visa fraud, the initial response counts as pre-arbitration and the business has 7 days after rejection to escalate. Missing the applicable window implies liability for that party (lines 34–41). Check `appeal_needs_response` and `evidence_details.due_by`. Submit a nonempty `evidence.appeal.card.reason_for_filing` using any GA API version or an SDK targeting `2026-10-28.endive` or later. Evidence updates submit immediately unless `submit=false`. Submission makes appeal evidence read-only and moves the dispute to `appeal_under_review`. Closing instead while awaiting an appeal irreversibly marks it `lost` (lines 59–125). Stripe’s appeal fee is nonrefundable and network fees can exceed the transaction amount, including technical violation fees even on a win (lines 43–57).",
+        "On November 7, 2026, Dashboard testers entered `losing_evidence_for_appeal` in Additional information and `winning_evidence` or `losing_evidence` in the appeal explanation (lines 136–155). On December 29, 2026, the Dashboard instructions use Select test outcome at review for Simulate appeal and at appeal for Simulate win or Simulate loss (lines 134–141, 156–166). Both captures retain the API eligibility value in `evidence.uncategorized_text` and the win or loss values in `evidence.appeal.card.reason_for_filing`. December adds a separate test example using a disputed test payment, `evidence.uncategorized_text=losing_evidence_for_immediate_appeal` and `submit=true` on the initial response to simulate issuer rejection and automatic submission into `appeal_under_review` (lines 143–154). This documents a simulation. Manual eligibility, network deadlines and API submission requirements remain unchanged (November 7 lines 17–43, 81–123 and December 29 lines 17–41, 79–121)."
+      ]
+    },
+    "review": {
+      "job_id": "S2971",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed topic is new. The source, both standalone answers, reciprocal caption and definition are grounded in the supplied captures. Both dates support the eligibility and Connect restrictions, network deadlines, liability, fees, API and SDK qualifications, submission behavior and irreversible closure. November 7 lines 136–155 and December 29 lines 134–166 establish the revised Dashboard testing instructions, unchanged API test values and newly documented automatic appeal simulation. The comparison correctly distinguishes testing guidance from production requirements. All three quotes match their current locators. The historical chapter remains clearly identified, and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2971-route",
+        "S2971-definition"
+      ]
+    },
+    "review_sha256": "5daa2ca5737bf74b1de3e85316c142279445aadeaffde8edd33c6dc5d7ce0531",
+    "worker_sha256": "46b5375bdaf3004dab36799618de6fc9793556fc8a80e710f2de633b40062fb2",
+    "baseline": "5c7d52e695a89dd0c07f19ae48795ea3547f2a15cced46496aa760d1a4e48812"
+  }
+}

@@ -1,0 +1,505 @@
+{
+  "source/1/checks.json": {
+    "job": "S4600",
+    "stage": "source",
+    "raw_sha256": "7b478f4fab7f0aa762da5a4e0b22a20d15cb94be1a6752e3f88a21ec1e4802ce",
+    "result_sha256": "de548ef8cca0d5908b83fe249c283656ff6a83d695489bfd7652bd9d90674626",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4600",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-monitoring.md",
+    "canonical_url": "https://docs.stripe.com/tax/monitoring",
+    "raw_path": "raw/stripe-tax-monitoring-2026-12-29.md",
+    "raw_sha256": "7b478f4fab7f0aa762da5a4e0b22a20d15cb94be1a6752e3f88a21ec1e4802ce",
+    "concept": "stripe-tax",
+    "source_baseline": "343077d160e451fbe923e962ce034599323880cef14bb092d9a081beba306f1c",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4600",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Tax registration threshold monitoring\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/monitoring\"\nraw_files:\n  - \"stripe-tax-monitoring-2026-12-29.md\"\n  - \"stripe-tax-monitoring-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Monitor your obligations\n\nStripe Tax compares live-mode sales net of refunds against local registration thresholds to help businesses identify where they might need to register. Review potential obligations in the Dashboard and confirm each jurisdiction’s requirements before registering.\n\n- Monitoring covers supported locations outside your home US state or country. It assumes destination taxation and your preset tax code. Eligible outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, Stripe Tax API transactions unless excluded, and imports. PaymentRecords reported for connected accounts don’t count toward platform thresholds. (L17–30, L56–72)\n- Approaching emails cover monetary thresholds at 90% or more before exceedance, require no Stripe Tax opt-in and are limited to one per location. They stop after an exceeded email. Exceeded emails require opt-in and normally cover one unregistered location at a time, prioritizing revenue share. Connected accounts can receive several locations together. Emails aren’t real-time or guaranteed and don’t register the business or enable collection. (L163–190, L216–229)\n\n> [!warning] Contradiction\n> The guide allows up to seven days for transaction inclusion but also describes additions every 24 hours without explaining the difference (L21, L76). The Ireland example says country alone suffices yet marks the transaction “✓ Not attributed” (L116).\n\nNovember 7, 2026 described exceeded-only alerts, a previous-year revenue requirement of 10,000 USD and delivery within one or two days subject to weekly batching (L169–176, L197–209). December 29, 2026 distinguishes approaching and exceeded emails, describes less than 10,000 USD over the past 12 months as a possible reason for no email and specifies at least seven days between emails of the same type (L165–174, L216–229). December consolidates previously inconsistent outside-sales descriptions, specifies invoice linkage for Payment Records, names v2 Account alongside v1 Customer for address attribution and adds Stripe MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both retain live-mode monitoring and merchant responsibility for confirming registration requirements (November L15–17, L50–51, December L17–19, L61–62).\n\nEvidence — [[raw/stripe-tax-monitoring-2026-12-29|Monitor your obligations, December 29]] · L17–30 sales coverage, L40–72 Connect and exclusions, L74–116 attribution, L118–161 Dashboard review and downloads, L163–236 email eligibility and actions\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how Stripe Tax monitored live-mode sales for potential tax registration obligations, attributed transactions to jurisdictions, handled Connect liability and alerted account owners. Merchants remained responsible for confirming whether registration was required in each jurisdiction.\n\n## Key takeaways and detail locators\n\n- Stripe compared sales net of refunds against local thresholds using the preset tax code, customer location and jurisdiction-specific periods. The documented windows covered the previous or current calendar year, the previous calendar year alone, the last four full quarters and the last 12 months. (L15–17, L154–161)\n- The guide described monitoring primarily for Stripe-processed payments. Its opening identified off-Stripe invoices and Stripe Tax API transactions as the only outside payments included, while the exceptions section described coverage as Stripe-processed sales or imported transactions. It separately said all Stripe Tax API transactions were monitored by default and could be excluded in Tax settings. The guide did not reconcile these descriptions. (L11, L47, L163–165)\n- Monitoring covered supported locations in live mode and excluded the merchant’s home US state or country. It assumed destination taxation and the preset tax code for all sales, treated tangible products and services alike, and could not distinguish wholesale from retail or marketplace from other sales. It excluded performance-location sales and monitoring for retail delivery fee, amusement tax and parking tax thresholds. Some US jurisdictions counted nontaxable sales, potentially requiring registration and a zero or information return. (L45–61)\n- Refunds and invoice credit notes reduced sales and could reverse an exceeded status, typically within 24–48 hours. For partial refunds or credits, cumulative rounding left at least 0.01 USD in tax liability on the remaining amount. Earlier Dashboard notifications remained visible. (L21–27)\n- Connected-account transactions counted toward connected accounts’ thresholds by default. If a platform chose liability in Connect settings, destination charges counted toward its thresholds with or without `on_behalf_of`, while separate charges and transfers counted only with `on_behalf_of`. Platform application fees and PaymentRecords reported on behalf of connected accounts were excluded from platform thresholds. The guide also described circumstances where a liable platform’s location could be undetermined. (L29–43, L52, L58–59)\n- Monitoring attributed locations even when no tax was calculated. This process was separate from address validation for tax calculation. In priority order, it used a previously validated Stripe Tax address, Customer address, AVS postal code, card issuer country, country-specific payment method and finally customer IP address. Unresolved revenue was grouped globally or, where identifiable, under US unattributed revenue. (L63–79)\n- US attribution required state information, which could be derived from a 5- or 9-digit postal code. Canadian country-only information counted toward the national threshold but no provincial threshold. A valid Canadian postal code could supply the missing subdivision. (L86–116)\n\n> [!warning] Contradiction\n> The guide allowed up to seven days for new transactions to enter monitoring (L19) but also described daily attribution and addition on a 24-hour cycle (L65). It did not explain how these timings fit together. The Ireland example said country alone was sufficient for all other supported countries but marked the result “✓ Not attributed” (L118–124).\n\n- **Needs attention** covered exceeded thresholds, incomplete setup with an active registration and unsubmitted applications. **Collecting tax** required an active registration and complete setup. **Not collecting tax** could reflect an expired registration or no registration with a threshold below the limit or undetermined. **Issue** and **Registration in progress** distinguished an application problem from a submitted application being processed. (L126–144)\n- The details view offered transaction downloads for the current threshold window only. The guide warned against using them for reporting and said historical threshold reports were unsupported. (L146–152)\n- The introduction described alerts at 10,000 USD in yearly revenue. The detailed eligibility list specifically required 10,000 USD in the previous year, an exceeded threshold according to Stripe, Stripe Tax opt-in, enabled notifications, no active live-mode registration in that location and no threshold notification in the preceding seven days. (L167–169, L197–205)\n- Account owners received email and Dashboard alerts. Email listed unregistered locations generating over 5% of revenue and counted unregistered locations generating less than 5% where a threshold had recently been exceeded. Exactly 5% was unspecified. Owners could select locations or regions or opt out entirely. (L169–185, L226–231)\n- The guide described notification within one or two days of crossing a threshold. If Stripe had already sent an alert within seven days, it batched new status changes for delivery one week after the previous alert. (L207–224)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-monitoring-2026-12-29|December 29, 2026 · Monitor your obligations]]\n\n- [[raw/stripe-tax-monitoring-2026-11-07|tax/monitoring · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Payment records that aren’t linked to an invoice don’t count.",
+        "location": "L28"
+      },
+      {
+        "text": "This email helps you prepare when your sales reach at least 90% of a monetary tax threshold, but haven’t exceeded it.",
+        "location": "L167"
+      },
+      {
+        "text": "You don’t need to have opted in to Stripe Tax to receive them.",
+        "location": "L227"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4600-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-monitoring#December 29, 2026 · Monitor your obligations|Monitor your obligations]] — December 2026 Stripe Tax guide to live-mode registration threshold monitoring, outside sales, Connect liability and approaching or exceeded threshold emails.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-monitoring-2026-12-29.md",
+    "raw_sha256": "7b478f4fab7f0aa762da5a4e0b22a20d15cb94be1a6752e3f88a21ec1e4802ce",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4600",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The November monitoring entry and warning remain historically supported. The concept’s address guidance concerns tax calculation, which December L76 distinguishes from threshold attribution. The source, dated comparison and standalone answers are otherwise grounded in both captures. All three quotes match their current locators, the two documented contradictions are preserved, and the reciprocal route is accurate. The local checks reported no findings. One material qualification is missing from the source and second answer. December L190 and L198 distinguish an active registration recorded in Stripe from actual registration with a tax authority.",
+    "required_changes": [
+      "In the current chapter and second standalone answer, replace “unregistered location” with “location without an active registration recorded in Stripe.” A business already registered with the authority can still receive an exceeded email and should add its registration in the Dashboard (December L190, L198, L223)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4600-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:29:57+00:00",
+    "job": "S4600",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e13d3302986d852ec69a7484ec468b72f5eed8fa38c1ed08fa5793c94c332f74",
+    "deadline": 165,
+    "bytes": 80755,
+    "thread_sha256": "2347b8d4e5f8616246f224a92003d8eeaab976bf7ae840648e797ca669bde8de",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26260,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 279,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-29T15:30:19+00:00",
+    "elapsed": 22.60445904219523,
+    "answer": "b8986305ef0b066ff681bf58ef907d57f8a48ae87c501d4136444cc35308621c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:29:57+00:00",
+    "job": "S4600",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e13d3302986d852ec69a7484ec468b72f5eed8fa38c1ed08fa5793c94c332f74",
+    "deadline": 165,
+    "bytes": 80755,
+    "thread_sha256": "2347b8d4e5f8616246f224a92003d8eeaab976bf7ae840648e797ca669bde8de",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26260,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 279,
+      "reasoning_output_tokens": 28
+    },
+    "end": "2026-12-29T15:30:19+00:00",
+    "elapsed": 22.60445904219523,
+    "answer": "b8986305ef0b066ff681bf58ef907d57f8a48ae87c501d4136444cc35308621c"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4600",
+    "attempt": 1,
+    "at": "2026-12-29T15:30:19+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "4b3ece9532b9649d7bf971311a2c7b2ab3e5658c3095a89f81ea200f9daabb06",
+    "review": "b8986305ef0b066ff681bf58ef907d57f8a48ae87c501d4136444cc35308621c",
+    "reason": "Topic clear. The November monitoring entry and warning remain historically supported. The concept’s address guidance concerns tax calculation, which December L76 distinguishes from threshold attribution. The source, dated comparison and standalone answers are otherwise grounded in both captures. All three quotes match their current locators, the two documented contradictions are preserved, and the reciprocal route is accurate. The local checks reported no findings. One material qualification is missing from the source and second answer. December L190 and L198 distinguish an active registration recorded in Stripe from actual registration with a tax authority.",
+    "decisions": [
+      "In the current chapter and second standalone answer, replace “unregistered location” with “location without an active registration recorded in Stripe.” A business already registered with the authority can still receive an exceeded email and should add its registration in the Dashboard (December L190, L198, L223)."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 28,
+        "text": "Payment records that aren’t linked to an invoice don’t count."
+      },
+      {
+        "line": 167,
+        "text": "This email helps you prepare when your sales reach at least 90% of a monetary tax threshold, but haven’t exceeded it."
+      },
+      {
+        "line": 227,
+        "text": "You don’t need to have opted in to Stripe Tax to receive them."
+      }
+    ],
+    "summary": "Stripe Tax compares live-mode sales net of refunds against local registration thresholds to help businesses identify where they might need to register. Review potential obligations in the Dashboard and confirm each jurisdiction’s requirements before registering.",
+    "details": "- Monitoring covers supported locations outside your home US state or country. It assumes destination taxation and your preset tax code. Eligible outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, Stripe Tax API transactions unless excluded, and imports. PaymentRecords reported for connected accounts don’t count toward platform thresholds. (L17–30, L56–72)\n- Approaching emails cover monetary thresholds at 90% or more before exceedance, require no Stripe Tax opt-in and are limited to one per location. They stop after an exceeded email. Exceeded emails require opt-in and normally cover one unregistered location at a time, prioritizing revenue share. Connected accounts can receive several locations together. Emails aren’t real-time or guaranteed and don’t register the business or enable collection. (L163–190, L216–229)\n\n> [!warning] Contradiction\n> The guide allows up to seven days for transaction inclusion but also describes additions every 24 hours without explaining the difference (L21, L76). The Ireland example says country alone suffices yet marks the transaction “✓ Not attributed” (L116).",
+    "change": "November 7, 2026 described exceeded-only alerts, a previous-year revenue requirement of 10,000 USD and delivery within one or two days subject to weekly batching (L169–176, L197–209). December 29, 2026 distinguishes approaching and exceeded emails, describes less than 10,000 USD over the past 12 months as a possible reason for no email and specifies at least seven days between emails of the same type (L165–174, L216–229). December consolidates previously inconsistent outside-sales descriptions, specifies invoice linkage for Payment Records, names v2 Account alongside v1 Customer for address attribution and adds Stripe MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both retain live-mode monitoring and merchant responsibility for confirming registration requirements (November L15–17, L50–51, December L17–19, L61–62).",
+    "locator": "L17–30 sales coverage, L40–72 Connect and exclusions, L74–116 attribution, L118–161 Dashboard review and downloads, L163–236 email eligibility and actions",
+    "caption": "December 2026 Stripe Tax guide to live-mode registration threshold monitoring, outside sales, Connect liability and approaching or exceeded threshold emails.",
+    "definition": "",
+    "answers": [
+      "Use Dashboard → Needs attention to review potential registration obligations and confirm local requirements yourself. Stripe Tax compares live-mode sales net of refunds using customer location, your preset tax code and local time windows, excluding your home US state or country. Outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, imports and Tax API transactions unless excluded. Connected-account sales count toward connected accounts by default. If the platform chooses liability, destination charges count with or without `on_behalf_of`, while separate charges and transfers require it. Platform application fees and PaymentRecords reported for connected accounts remain excluded. (December 29, 2026 L17–30, L40–72, L118–134, L150–161.) Review regularly because emails aren’t guaranteed. Approaching emails apply at 90% or more of a monetary threshold before exceedance without requiring opt-in. Exceeded emails require Stripe Tax opt-in and can arrive without advance warning. Neither registers you or enables collection. Downloads cover only the current threshold window and mustn’t be used for reporting. (L142–148, L165–186, L216–229.)",
+      "November 7, 2026 required Stripe Tax opt-in for exceeded-only alerts, specified 10,000 USD in the previous year and described one- or two-day delivery with weekly batching. Emails went to the owner and grouped locations by revenue share (L169–176, L197–209). December 29, 2026 adds approaching emails at 90% or more of a monetary threshold before exceedance without requiring opt-in. Exceeded emails still require opt-in and generally prioritize one unregistered location at a time by revenue share, with several possible for connected accounts. Subscribed users also receive emails. Less than 10,000 USD over the past 12 months or little local revenue can prevent delivery, and same-type emails are at least seven days apart (L165–174, L186–190, L216–229). December clarifies outside sales including invoice-linked Payment Records, adds v2 Account as an address source and describes MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both guides retain live-mode monitoring outside the home US state or country and leave registration decisions to the business (November L15–17, L50–51, December L17–19, L61–62)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:29:19+00:00",
+    "job": "S4600",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3a2658dfbae01878078e007e06e3a9f80cf443cfdd32cc910bcd345b526f7810",
+    "deadline": 165,
+    "bytes": 72301,
+    "thread_sha256": "07671414518c7294cd3673688c98a390362a388e73a2624af3af4bd0836f46ec",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24244,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:29:57+00:00",
+    "elapsed": 37.6643848749809,
+    "answer": "fbacb97dabc3005277eae9f7ea9f8c87c67b372cfab4659bd07e644a5309ed08"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:29:19+00:00",
+    "job": "S4600",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3a2658dfbae01878078e007e06e3a9f80cf443cfdd32cc910bcd345b526f7810",
+    "deadline": 165,
+    "bytes": 72301,
+    "thread_sha256": "07671414518c7294cd3673688c98a390362a388e73a2624af3af4bd0836f46ec",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24244,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1159,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:29:57+00:00",
+    "elapsed": 37.6643848749809,
+    "answer": "fbacb97dabc3005277eae9f7ea9f8c87c67b372cfab4659bd07e644a5309ed08"
+  },
+  "source/2/checks.json": {
+    "job": "S4600",
+    "stage": "source",
+    "raw_sha256": "7b478f4fab7f0aa762da5a4e0b22a20d15cb94be1a6752e3f88a21ec1e4802ce",
+    "result_sha256": "6bbddfac8342bca0f4fd18712dcdb463ce0c133faf501f1e8fd2e9888f232740",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4600",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-tax-monitoring.md",
+    "canonical_url": "https://docs.stripe.com/tax/monitoring",
+    "raw_path": "raw/stripe-tax-monitoring-2026-12-29.md",
+    "raw_sha256": "7b478f4fab7f0aa762da5a4e0b22a20d15cb94be1a6752e3f88a21ec1e4802ce",
+    "concept": "stripe-tax",
+    "source_baseline": "343077d160e451fbe923e962ce034599323880cef14bb092d9a081beba306f1c",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4600",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Tax registration threshold monitoring\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/monitoring\"\nraw_files:\n  - \"stripe-tax-monitoring-2026-12-29.md\"\n  - \"stripe-tax-monitoring-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Monitor your obligations\n\nStripe Tax compares live-mode sales net of refunds against local registration thresholds to help businesses identify where they might need to register. Review potential obligations in the Dashboard and confirm each jurisdiction’s requirements before registering.\n\n- Monitoring covers supported locations outside your home US state or country. It assumes destination taxation and your preset tax code. Eligible outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, Stripe Tax API transactions unless excluded, and imports. PaymentRecords reported for connected accounts don’t count toward platform thresholds. (L17–30, L56–72)\n- Approaching emails cover monetary thresholds at 90% or more before exceedance, require no Stripe Tax opt-in and are limited to one per location. They stop after an exceeded email. Exceeded emails require opt-in and normally cover one location without an active registration recorded in Stripe at a time, prioritizing revenue share. Connected accounts can receive several locations together. If already registered with the authority, add your registration in the Dashboard. Emails aren’t real-time or guaranteed and don’t register the business or enable collection. (L163–198, L216–229)\n\n> [!warning] Contradiction\n> The guide allows up to seven days for transaction inclusion but also describes additions every 24 hours without explaining the difference (L21, L76). The Ireland example says country alone suffices yet marks the transaction “✓ Not attributed” (L116).\n\nNovember 7, 2026 described exceeded-only alerts, a previous-year revenue requirement of 10,000 USD and delivery within one or two days subject to weekly batching (L169–176, L197–209). December 29, 2026 distinguishes approaching and exceeded emails, describes less than 10,000 USD over the past 12 months as a possible reason for no email and specifies at least seven days between emails of the same type (L165–174, L216–229). December consolidates previously inconsistent outside-sales descriptions, specifies invoice linkage for Payment Records, names v2 Account alongside v1 Customer for address attribution and adds Stripe MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both retain live-mode monitoring and merchant responsibility for confirming registration requirements (November L15–17, L50–51, December L17–19, L61–62).\n\nEvidence — [[raw/stripe-tax-monitoring-2026-12-29|Monitor your obligations, December 29]] · L17–30 sales coverage, L40–72 Connect and exclusions, L74–116 attribution, L118–161 Dashboard review and downloads, L163–236 email eligibility and actions\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how Stripe Tax monitored live-mode sales for potential tax registration obligations, attributed transactions to jurisdictions, handled Connect liability and alerted account owners. Merchants remained responsible for confirming whether registration was required in each jurisdiction.\n\n## Key takeaways and detail locators\n\n- Stripe compared sales net of refunds against local thresholds using the preset tax code, customer location and jurisdiction-specific periods. The documented windows covered the previous or current calendar year, the previous calendar year alone, the last four full quarters and the last 12 months. (L15–17, L154–161)\n- The guide described monitoring primarily for Stripe-processed payments. Its opening identified off-Stripe invoices and Stripe Tax API transactions as the only outside payments included, while the exceptions section described coverage as Stripe-processed sales or imported transactions. It separately said all Stripe Tax API transactions were monitored by default and could be excluded in Tax settings. The guide did not reconcile these descriptions. (L11, L47, L163–165)\n- Monitoring covered supported locations in live mode and excluded the merchant’s home US state or country. It assumed destination taxation and the preset tax code for all sales, treated tangible products and services alike, and could not distinguish wholesale from retail or marketplace from other sales. It excluded performance-location sales and monitoring for retail delivery fee, amusement tax and parking tax thresholds. Some US jurisdictions counted nontaxable sales, potentially requiring registration and a zero or information return. (L45–61)\n- Refunds and invoice credit notes reduced sales and could reverse an exceeded status, typically within 24–48 hours. For partial refunds or credits, cumulative rounding left at least 0.01 USD in tax liability on the remaining amount. Earlier Dashboard notifications remained visible. (L21–27)\n- Connected-account transactions counted toward connected accounts’ thresholds by default. If a platform chose liability in Connect settings, destination charges counted toward its thresholds with or without `on_behalf_of`, while separate charges and transfers counted only with `on_behalf_of`. Platform application fees and PaymentRecords reported on behalf of connected accounts were excluded from platform thresholds. The guide also described circumstances where a liable platform’s location could be undetermined. (L29–43, L52, L58–59)\n- Monitoring attributed locations even when no tax was calculated. This process was separate from address validation for tax calculation. In priority order, it used a previously validated Stripe Tax address, Customer address, AVS postal code, card issuer country, country-specific payment method and finally customer IP address. Unresolved revenue was grouped globally or, where identifiable, under US unattributed revenue. (L63–79)\n- US attribution required state information, which could be derived from a 5- or 9-digit postal code. Canadian country-only information counted toward the national threshold but no provincial threshold. A valid Canadian postal code could supply the missing subdivision. (L86–116)\n\n> [!warning] Contradiction\n> The guide allowed up to seven days for new transactions to enter monitoring (L19) but also described daily attribution and addition on a 24-hour cycle (L65). It did not explain how these timings fit together. The Ireland example said country alone was sufficient for all other supported countries but marked the result “✓ Not attributed” (L118–124).\n\n- **Needs attention** covered exceeded thresholds, incomplete setup with an active registration and unsubmitted applications. **Collecting tax** required an active registration and complete setup. **Not collecting tax** could reflect an expired registration or no registration with a threshold below the limit or undetermined. **Issue** and **Registration in progress** distinguished an application problem from a submitted application being processed. (L126–144)\n- The details view offered transaction downloads for the current threshold window only. The guide warned against using them for reporting and said historical threshold reports were unsupported. (L146–152)\n- The introduction described alerts at 10,000 USD in yearly revenue. The detailed eligibility list specifically required 10,000 USD in the previous year, an exceeded threshold according to Stripe, Stripe Tax opt-in, enabled notifications, no active live-mode registration in that location and no threshold notification in the preceding seven days. (L167–169, L197–205)\n- Account owners received email and Dashboard alerts. Email listed unregistered locations generating over 5% of revenue and counted unregistered locations generating less than 5% where a threshold had recently been exceeded. Exactly 5% was unspecified. Owners could select locations or regions or opt out entirely. (L169–185, L226–231)\n- The guide described notification within one or two days of crossing a threshold. If Stripe had already sent an alert within seven days, it batched new status changes for delivery one week after the previous alert. (L207–224)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-monitoring-2026-12-29|December 29, 2026 · Monitor your obligations]]\n\n- [[raw/stripe-tax-monitoring-2026-11-07|tax/monitoring · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Payment records that aren’t linked to an invoice don’t count.",
+        "location": "L28"
+      },
+      {
+        "text": "This email helps you prepare when your sales reach at least 90% of a monetary tax threshold, but haven’t exceeded it.",
+        "location": "L167"
+      },
+      {
+        "text": "You don’t need to have opted in to Stripe Tax to receive them.",
+        "location": "L227"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4600-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-monitoring#December 29, 2026 · Monitor your obligations|Monitor your obligations]] — December 2026 Stripe Tax guide to live-mode registration threshold monitoring, outside sales, Connect liability and approaching or exceeded threshold emails.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-monitoring-2026-12-29.md",
+    "raw_sha256": "7b478f4fab7f0aa762da5a4e0b22a20d15cb94be1a6752e3f88a21ec1e4802ce",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4600",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing November monitoring entry and warning remain historically accurate. The concept’s tax calculation address guidance concerns a separate process from threshold attribution (December L76–87). The source and both standalone answers are grounded in the dated captures. They preserve monitoring scope, Connect exclusions, registration responsibility and the distinct email eligibility and timing rules. The comparison accurately distinguishes the December clarifications from retained conditions. Both unresolved inconsistencies are disclosed. All three current quotes match L28, L167 and L227 exactly. The reciprocal caption and destination are accurate. Independent review found no material issues beyond the empty local findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4600-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T15:30:54+00:00",
+    "job": "S4600",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "27d7357cff39edd35df32077fbafb61a50ce67b3295ce5a77128b1cae2375b03",
+    "deadline": 165,
+    "bytes": 81200,
+    "thread_sha256": "33c7ffd8d7622f5dff79745c05f154020e64396e4998dbdb609672c6d9073c50",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26334,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 205,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T15:31:21+00:00",
+    "elapsed": 27.207030958961695,
+    "answer": "d140bdb679ea5bc12872a7f3d3646e0eaef3f0459707c1cabd3ed2856fe12430"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T15:30:54+00:00",
+    "job": "S4600",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "27d7357cff39edd35df32077fbafb61a50ce67b3295ce5a77128b1cae2375b03",
+    "deadline": 165,
+    "bytes": 81200,
+    "thread_sha256": "33c7ffd8d7622f5dff79745c05f154020e64396e4998dbdb609672c6d9073c50",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26334,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 205,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T15:31:21+00:00",
+    "elapsed": 27.207030958961695,
+    "answer": "d140bdb679ea5bc12872a7f3d3646e0eaef3f0459707c1cabd3ed2856fe12430"
+  },
+  "source/2/topic-review.json": {
+    "job": "S4600",
+    "attempt": 2,
+    "at": "2026-12-29T15:31:21+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "4b3ece9532b9649d7bf971311a2c7b2ab3e5658c3095a89f81ea200f9daabb06",
+    "review": "d140bdb679ea5bc12872a7f3d3646e0eaef3f0459707c1cabd3ed2856fe12430",
+    "reason": "Topic clear. The existing November monitoring entry and warning remain historically accurate. The concept’s tax calculation address guidance concerns a separate process from threshold attribution (December L76–87). The source and both standalone answers are grounded in the dated captures. They preserve monitoring scope, Connect exclusions, registration responsibility and the distinct email eligibility and timing rules. The comparison accurately distinguishes the December clarifications from retained conditions. Both unresolved inconsistencies are disclosed. All three current quotes match L28, L167 and L227 exactly. The reciprocal caption and destination are accurate. Independent review found no material issues beyond the empty local findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 28,
+        "text": "Payment records that aren’t linked to an invoice don’t count."
+      },
+      {
+        "line": 167,
+        "text": "This email helps you prepare when your sales reach at least 90% of a monetary tax threshold, but haven’t exceeded it."
+      },
+      {
+        "line": 227,
+        "text": "You don’t need to have opted in to Stripe Tax to receive them."
+      }
+    ],
+    "summary": "Stripe Tax compares live-mode sales net of refunds against local registration thresholds to help businesses identify where they might need to register. Review potential obligations in the Dashboard and confirm each jurisdiction’s requirements before registering.",
+    "details": "- Monitoring covers supported locations outside your home US state or country. It assumes destination taxation and your preset tax code. Eligible outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, Stripe Tax API transactions unless excluded, and imports. PaymentRecords reported for connected accounts don’t count toward platform thresholds. (L17–30, L56–72)\n- Approaching emails cover monetary thresholds at 90% or more before exceedance, require no Stripe Tax opt-in and are limited to one per location. They stop after an exceeded email. Exceeded emails require opt-in and normally cover one location without an active registration recorded in Stripe at a time, prioritizing revenue share. Connected accounts can receive several locations together. If already registered with the authority, add your registration in the Dashboard. Emails aren’t real-time or guaranteed and don’t register the business or enable collection. (L163–198, L216–229)\n\n> [!warning] Contradiction\n> The guide allows up to seven days for transaction inclusion but also describes additions every 24 hours without explaining the difference (L21, L76). The Ireland example says country alone suffices yet marks the transaction “✓ Not attributed” (L116).",
+    "change": "November 7, 2026 described exceeded-only alerts, a previous-year revenue requirement of 10,000 USD and delivery within one or two days subject to weekly batching (L169–176, L197–209). December 29, 2026 distinguishes approaching and exceeded emails, describes less than 10,000 USD over the past 12 months as a possible reason for no email and specifies at least seven days between emails of the same type (L165–174, L216–229). December consolidates previously inconsistent outside-sales descriptions, specifies invoice linkage for Payment Records, names v2 Account alongside v1 Customer for address attribution and adds Stripe MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both retain live-mode monitoring and merchant responsibility for confirming registration requirements (November L15–17, L50–51, December L17–19, L61–62).",
+    "locator": "L17–30 sales coverage, L40–72 Connect and exclusions, L74–116 attribution, L118–161 Dashboard review and downloads, L163–236 email eligibility and actions",
+    "caption": "December 2026 Stripe Tax guide to live-mode registration threshold monitoring, outside sales, Connect liability and approaching or exceeded threshold emails.",
+    "definition": "",
+    "answers": [
+      "Use Dashboard → Needs attention to review potential registration obligations and confirm local requirements yourself. Stripe Tax compares live-mode sales net of refunds using customer location, your preset tax code and local time windows, excluding your home US state or country. Outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, imports and Tax API transactions unless excluded. Connected-account sales count toward connected accounts by default. If the platform chooses liability, destination charges count with or without `on_behalf_of`, while separate charges and transfers require it. Platform application fees and PaymentRecords reported for connected accounts remain excluded. (December 29, 2026 L17–30, L40–72, L118–134, L150–161.) Downloads cover only the current threshold window and mustn’t be used for reporting (L142–148). Review regularly because emails aren’t guaranteed. Approaching emails apply at 90% or more of a monetary threshold before exceedance without requiring opt-in. Exceeded emails require Stripe Tax opt-in and can arrive without advance warning for a location without an active registration recorded in Stripe. If already registered with the authority, add your registration in the Dashboard. Neither email registers you or enables collection. (L165–198, L216–229.)",
+      "November 7, 2026 required Stripe Tax opt-in for exceeded-only alerts, specified 10,000 USD in the previous year and described one- or two-day delivery with weekly batching. Emails went to the owner and grouped locations by revenue share (L169–176, L197–209). December 29, 2026 adds approaching emails at 90% or more of a monetary threshold before exceedance without requiring opt-in. Exceeded emails still require opt-in and generally prioritize one location without an active registration recorded in Stripe at a time by revenue share, with several possible for connected accounts. A business already registered with the authority can still receive an exceeded email and should add its registration in the Dashboard. Subscribed users also receive emails. Less than 10,000 USD over the past 12 months or little local revenue can prevent delivery, and same-type emails are at least seven days apart (L165–174, L186–198, L216–229). December clarifies outside sales including invoice-linked Payment Records, adds v2 Account as an address source and describes MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both guides retain live-mode monitoring outside the home US state or country and leave registration decisions to the business (November L15–17, L50–51, December L17–19, L61–62)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T15:30:19+00:00",
+    "job": "S4600",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d87d6b942db16fcc4526ddc1345f532264ef8c26660a5f7ce95ca5fd573aab60",
+    "deadline": 165,
+    "bytes": 79278,
+    "thread_sha256": "997f96bd409ab312a6611af5bf02653696cc57a0e8fe3e2dd109d5a9a7ce56c7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25717,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1286,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:54+00:00",
+    "elapsed": 35.01041925000027,
+    "answer": "757f35f2c1d2a185c0f79a8b44f0d144d8493b8b166b105ffde4337132b6fbf8"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T15:30:19+00:00",
+    "job": "S4600",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d87d6b942db16fcc4526ddc1345f532264ef8c26660a5f7ce95ca5fd573aab60",
+    "deadline": 165,
+    "bytes": 79278,
+    "thread_sha256": "997f96bd409ab312a6611af5bf02653696cc57a0e8fe3e2dd109d5a9a7ce56c7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25717,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1286,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:30:54+00:00",
+    "elapsed": 35.01041925000027,
+    "answer": "757f35f2c1d2a185c0f79a8b44f0d144d8493b8b166b105ffde4337132b6fbf8"
+  },
+  "source/approved.json": {
+    "job": "S4600",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4600",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Tax registration threshold monitoring\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/monitoring\"\nraw_files:\n  - \"stripe-tax-monitoring-2026-12-29.md\"\n  - \"stripe-tax-monitoring-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Monitor your obligations\n\nStripe Tax compares live-mode sales net of refunds against local registration thresholds to help businesses identify where they might need to register. Review potential obligations in the Dashboard and confirm each jurisdiction’s requirements before registering.\n\n- Monitoring covers supported locations outside your home US state or country. It assumes destination taxation and your preset tax code. Eligible outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, Stripe Tax API transactions unless excluded, and imports. PaymentRecords reported for connected accounts don’t count toward platform thresholds. (L17–30, L56–72)\n- Approaching emails cover monetary thresholds at 90% or more before exceedance, require no Stripe Tax opt-in and are limited to one per location. They stop after an exceeded email. Exceeded emails require opt-in and normally cover one location without an active registration recorded in Stripe at a time, prioritizing revenue share. Connected accounts can receive several locations together. If already registered with the authority, add your registration in the Dashboard. Emails aren’t real-time or guaranteed and don’t register the business or enable collection. (L163–198, L216–229)\n\n> [!warning] Contradiction\n> The guide allows up to seven days for transaction inclusion but also describes additions every 24 hours without explaining the difference (L21, L76). The Ireland example says country alone suffices yet marks the transaction “✓ Not attributed” (L116).\n\nNovember 7, 2026 described exceeded-only alerts, a previous-year revenue requirement of 10,000 USD and delivery within one or two days subject to weekly batching (L169–176, L197–209). December 29, 2026 distinguishes approaching and exceeded emails, describes less than 10,000 USD over the past 12 months as a possible reason for no email and specifies at least seven days between emails of the same type (L165–174, L216–229). December consolidates previously inconsistent outside-sales descriptions, specifies invoice linkage for Payment Records, names v2 Account alongside v1 Customer for address attribution and adds Stripe MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both retain live-mode monitoring and merchant responsibility for confirming registration requirements (November L15–17, L50–51, December L17–19, L61–62).\n\nEvidence — [[raw/stripe-tax-monitoring-2026-12-29|Monitor your obligations, December 29]] · L17–30 sales coverage, L40–72 Connect and exclusions, L74–116 attribution, L118–161 Dashboard review and downloads, L163–236 email eligibility and actions\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how Stripe Tax monitored live-mode sales for potential tax registration obligations, attributed transactions to jurisdictions, handled Connect liability and alerted account owners. Merchants remained responsible for confirming whether registration was required in each jurisdiction.\n\n## Key takeaways and detail locators\n\n- Stripe compared sales net of refunds against local thresholds using the preset tax code, customer location and jurisdiction-specific periods. The documented windows covered the previous or current calendar year, the previous calendar year alone, the last four full quarters and the last 12 months. (L15–17, L154–161)\n- The guide described monitoring primarily for Stripe-processed payments. Its opening identified off-Stripe invoices and Stripe Tax API transactions as the only outside payments included, while the exceptions section described coverage as Stripe-processed sales or imported transactions. It separately said all Stripe Tax API transactions were monitored by default and could be excluded in Tax settings. The guide did not reconcile these descriptions. (L11, L47, L163–165)\n- Monitoring covered supported locations in live mode and excluded the merchant’s home US state or country. It assumed destination taxation and the preset tax code for all sales, treated tangible products and services alike, and could not distinguish wholesale from retail or marketplace from other sales. It excluded performance-location sales and monitoring for retail delivery fee, amusement tax and parking tax thresholds. Some US jurisdictions counted nontaxable sales, potentially requiring registration and a zero or information return. (L45–61)\n- Refunds and invoice credit notes reduced sales and could reverse an exceeded status, typically within 24–48 hours. For partial refunds or credits, cumulative rounding left at least 0.01 USD in tax liability on the remaining amount. Earlier Dashboard notifications remained visible. (L21–27)\n- Connected-account transactions counted toward connected accounts’ thresholds by default. If a platform chose liability in Connect settings, destination charges counted toward its thresholds with or without `on_behalf_of`, while separate charges and transfers counted only with `on_behalf_of`. Platform application fees and PaymentRecords reported on behalf of connected accounts were excluded from platform thresholds. The guide also described circumstances where a liable platform’s location could be undetermined. (L29–43, L52, L58–59)\n- Monitoring attributed locations even when no tax was calculated. This process was separate from address validation for tax calculation. In priority order, it used a previously validated Stripe Tax address, Customer address, AVS postal code, card issuer country, country-specific payment method and finally customer IP address. Unresolved revenue was grouped globally or, where identifiable, under US unattributed revenue. (L63–79)\n- US attribution required state information, which could be derived from a 5- or 9-digit postal code. Canadian country-only information counted toward the national threshold but no provincial threshold. A valid Canadian postal code could supply the missing subdivision. (L86–116)\n\n> [!warning] Contradiction\n> The guide allowed up to seven days for new transactions to enter monitoring (L19) but also described daily attribution and addition on a 24-hour cycle (L65). It did not explain how these timings fit together. The Ireland example said country alone was sufficient for all other supported countries but marked the result “✓ Not attributed” (L118–124).\n\n- **Needs attention** covered exceeded thresholds, incomplete setup with an active registration and unsubmitted applications. **Collecting tax** required an active registration and complete setup. **Not collecting tax** could reflect an expired registration or no registration with a threshold below the limit or undetermined. **Issue** and **Registration in progress** distinguished an application problem from a submitted application being processed. (L126–144)\n- The details view offered transaction downloads for the current threshold window only. The guide warned against using them for reporting and said historical threshold reports were unsupported. (L146–152)\n- The introduction described alerts at 10,000 USD in yearly revenue. The detailed eligibility list specifically required 10,000 USD in the previous year, an exceeded threshold according to Stripe, Stripe Tax opt-in, enabled notifications, no active live-mode registration in that location and no threshold notification in the preceding seven days. (L167–169, L197–205)\n- Account owners received email and Dashboard alerts. Email listed unregistered locations generating over 5% of revenue and counted unregistered locations generating less than 5% where a threshold had recently been exceeded. Exactly 5% was unspecified. Owners could select locations or regions or opt out entirely. (L169–185, L226–231)\n- The guide described notification within one or two days of crossing a threshold. If Stripe had already sent an alert within seven days, it batched new status changes for delivery one week after the previous alert. (L207–224)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-monitoring-2026-12-29|December 29, 2026 · Monitor your obligations]]\n\n- [[raw/stripe-tax-monitoring-2026-11-07|tax/monitoring · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Payment records that aren’t linked to an invoice don’t count.",
+          "location": "L28"
+        },
+        {
+          "text": "This email helps you prepare when your sales reach at least 90% of a monetary tax threshold, but haven’t exceeded it.",
+          "location": "L167"
+        },
+        {
+          "text": "You don’t need to have opted in to Stripe Tax to receive them.",
+          "location": "L227"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4600-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-monitoring#December 29, 2026 · Monitor your obligations|Monitor your obligations]] — December 2026 Stripe Tax guide to live-mode registration threshold monitoring, outside sales, Connect liability and approaching or exceeded threshold emails.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-monitoring-2026-12-29.md",
+      "raw_sha256": "7b478f4fab7f0aa762da5a4e0b22a20d15cb94be1a6752e3f88a21ec1e4802ce",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 28,
+          "text": "Payment records that aren’t linked to an invoice don’t count."
+        },
+        {
+          "line": 167,
+          "text": "This email helps you prepare when your sales reach at least 90% of a monetary tax threshold, but haven’t exceeded it."
+        },
+        {
+          "line": 227,
+          "text": "You don’t need to have opted in to Stripe Tax to receive them."
+        }
+      ],
+      "summary": "Stripe Tax compares live-mode sales net of refunds against local registration thresholds to help businesses identify where they might need to register. Review potential obligations in the Dashboard and confirm each jurisdiction’s requirements before registering.",
+      "details": "- Monitoring covers supported locations outside your home US state or country. It assumes destination taxation and your preset tax code. Eligible outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, Stripe Tax API transactions unless excluded, and imports. PaymentRecords reported for connected accounts don’t count toward platform thresholds. (L17–30, L56–72)\n- Approaching emails cover monetary thresholds at 90% or more before exceedance, require no Stripe Tax opt-in and are limited to one per location. They stop after an exceeded email. Exceeded emails require opt-in and normally cover one location without an active registration recorded in Stripe at a time, prioritizing revenue share. Connected accounts can receive several locations together. If already registered with the authority, add your registration in the Dashboard. Emails aren’t real-time or guaranteed and don’t register the business or enable collection. (L163–198, L216–229)\n\n> [!warning] Contradiction\n> The guide allows up to seven days for transaction inclusion but also describes additions every 24 hours without explaining the difference (L21, L76). The Ireland example says country alone suffices yet marks the transaction “✓ Not attributed” (L116).",
+      "change": "November 7, 2026 described exceeded-only alerts, a previous-year revenue requirement of 10,000 USD and delivery within one or two days subject to weekly batching (L169–176, L197–209). December 29, 2026 distinguishes approaching and exceeded emails, describes less than 10,000 USD over the past 12 months as a possible reason for no email and specifies at least seven days between emails of the same type (L165–174, L216–229). December consolidates previously inconsistent outside-sales descriptions, specifies invoice linkage for Payment Records, names v2 Account alongside v1 Customer for address attribution and adds Stripe MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both retain live-mode monitoring and merchant responsibility for confirming registration requirements (November L15–17, L50–51, December L17–19, L61–62).",
+      "locator": "L17–30 sales coverage, L40–72 Connect and exclusions, L74–116 attribution, L118–161 Dashboard review and downloads, L163–236 email eligibility and actions",
+      "caption": "December 2026 Stripe Tax guide to live-mode registration threshold monitoring, outside sales, Connect liability and approaching or exceeded threshold emails.",
+      "definition": "",
+      "answers": [
+        "Use Dashboard → Needs attention to review potential registration obligations and confirm local requirements yourself. Stripe Tax compares live-mode sales net of refunds using customer location, your preset tax code and local time windows, excluding your home US state or country. Outside sales include invoices marked paid outside Stripe, invoice-linked Payment Records, imports and Tax API transactions unless excluded. Connected-account sales count toward connected accounts by default. If the platform chooses liability, destination charges count with or without `on_behalf_of`, while separate charges and transfers require it. Platform application fees and PaymentRecords reported for connected accounts remain excluded. (December 29, 2026 L17–30, L40–72, L118–134, L150–161.) Downloads cover only the current threshold window and mustn’t be used for reporting (L142–148). Review regularly because emails aren’t guaranteed. Approaching emails apply at 90% or more of a monetary threshold before exceedance without requiring opt-in. Exceeded emails require Stripe Tax opt-in and can arrive without advance warning for a location without an active registration recorded in Stripe. If already registered with the authority, add your registration in the Dashboard. Neither email registers you or enables collection. (L165–198, L216–229.)",
+        "November 7, 2026 required Stripe Tax opt-in for exceeded-only alerts, specified 10,000 USD in the previous year and described one- or two-day delivery with weekly batching. Emails went to the owner and grouped locations by revenue share (L169–176, L197–209). December 29, 2026 adds approaching emails at 90% or more of a monetary threshold before exceedance without requiring opt-in. Exceeded emails still require opt-in and generally prioritize one location without an active registration recorded in Stripe at a time by revenue share, with several possible for connected accounts. A business already registered with the authority can still receive an exceeded email and should add its registration in the Dashboard. Subscribed users also receive emails. Less than 10,000 USD over the past 12 months or little local revenue can prevent delivery, and same-type emails are at least seven days apart (L165–174, L186–198, L216–229). December clarifies outside sales including invoice-linked Payment Records, adds v2 Account as an address source and describes MCP review (November L11, L47, L71–74, L126–144, L165, December L23–30, L58, L82–84, L118–140, L161). Both guides retain live-mode monitoring outside the home US state or country and leave registration decisions to the business (November L15–17, L50–51, December L17–19, L61–62)."
+      ]
+    },
+    "review": {
+      "job_id": "S4600",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing November monitoring entry and warning remain historically accurate. The concept’s tax calculation address guidance concerns a separate process from threshold attribution (December L76–87). The source and both standalone answers are grounded in the dated captures. They preserve monitoring scope, Connect exclusions, registration responsibility and the distinct email eligibility and timing rules. The comparison accurately distinguishes the December clarifications from retained conditions. Both unresolved inconsistencies are disclosed. All three current quotes match L28, L167 and L227 exactly. The reciprocal caption and destination are accurate. Independent review found no material issues beyond the empty local findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4600-route"
+      ]
+    },
+    "review_sha256": "d140bdb679ea5bc12872a7f3d3646e0eaef3f0459707c1cabd3ed2856fe12430",
+    "worker_sha256": "757f35f2c1d2a185c0f79a8b44f0d144d8493b8b166b105ffde4337132b6fbf8",
+    "baseline": "343077d160e451fbe923e962ce034599323880cef14bb092d9a081beba306f1c"
+  }
+}

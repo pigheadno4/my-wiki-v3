@@ -1,0 +1,765 @@
+{
+  "source/1/checks.json": {
+    "job": "S2735",
+    "stage": "source",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "result_sha256": "6733f23c4d382630327ab80c6620e8b49b535cb0e1dffbbff63411fbd0601f06",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2735",
+    "receipt": "6c89235ae0e40d531314aeafeb71dd53dc46b272a94aa14f59ac95cf0827f816",
+    "cues": "b2719e580bae7233dfac4b5a17e0276e7b7641a6e14f9d417a9830e8b327debb",
+    "findings": [],
+    "seconds": 0.008451250148937106
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "5a39312ee0a2b50edf9c524b7d89b1eb6be4b398e67a060dd8434e9a86397f92",
+    "initial": {
+      "attempt": 1,
+      "job": "S2735",
+      "receipt": "6c89235ae0e40d531314aeafeb71dd53dc46b272a94aa14f59ac95cf0827f816",
+      "cues": "b2719e580bae7233dfac4b5a17e0276e7b7641a6e14f9d417a9830e8b327debb",
+      "findings": [],
+      "seconds": 0.00461958278901875
+    },
+    "clock": 1820739.924925916
+  },
+  "source/1/input.json": {
+    "job_id": "S2735",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-payouts-bank-accounts.md",
+    "canonical_url": "https://docs.stripe.com/connect/payouts-bank-accounts",
+    "raw_path": "raw/stripe-connect-payouts-bank-accounts-2026-12-29.md",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "concept": "stripe-payouts",
+    "source_baseline": "9b319d84ed5f0c79519a41ea469b42258c36c9904609a95123bb6baf0d88e862",
+    "concept_baseline": "4920743d396106d1989862c3947722e44b5ac9eec2fd67d77eefa803377eab29"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2735",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Connected-account payout destinations\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/payouts-bank-accounts\"\nraw_files:\n  - \"stripe-connect-payouts-bank-accounts-2026-12-29.md\"\n  - \"stripe-financial-connections-connect-payouts-2026-11-07.md\"\n  - \"stripe-connect-payouts-bank-accounts-2026-11-07.md\"\ntags: [stripe, connect, payouts, financial-connections, bank-accounts]\n---\n\n## December 29, 2026 · Manage payout accounts for connected accounts\n\nA Stripe Connect platform can view every connected account’s payout destinations, but can create, update or delete them only for accounts without a Stripe-hosted Dashboard. Stripe recommends the External Bank Accounts and External Account Cards APIs for Accounts v1 and v2. Existing v1 integrations managing `external_account` need no update.\n\n- Use the dedicated create endpoints to add destinations. Updating `external_account` replaces data by default and the illustrated attachment deletes the previous same-currency default. Before deleting a default in the account’s default currency or where another destination shares its currency, first designate another default for that currency.\n- The separate live-only Express update code requires platform liability for negative balances and excludes full Dashboard accounts. Verify the requester, document the request and check owner information before generating the seven-day code. The platform accepts sole legal and financial liability for errors from incorrect changes.\n\nOn November 7, 2026, viewing required absence of full Dashboard access or enabled platform controls. Direct changes required neither full nor Express Dashboard access and platform liability for negative balances (lines 2033–2035). On December 29, 2026, the guide allows viewing across all connected accounts and states only the absence of a Stripe-hosted Dashboard for direct changes (lines 2040–2042). It adds Accounts v2 customer and default-currency instructions and a preview creation example while retaining default replacement and deletion safeguards (November lines 147–161, 2099–2119 and December lines 143–167, 2095–2116).\n\nEvidence — [[raw/stripe-connect-payouts-bank-accounts-2026-12-29|Manage payout accounts for connected accounts, December 29]] · December 29, 2026, lines 9, 28–71, 131–172, 261–302, 343–352, 799–868, 2036–2116 and 2118–2151.\n\nRelated — [[stripe]] · [[stripe-payouts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 connected-account payout destinations\n\nThe November 7, 2026 [[stripe|Stripe]] Connect guide covers collecting, attaching and managing connected-account external bank accounts or debit cards for payouts. It recommends Stripe-hosted or embedded onboarding and separately recommends US Financial Connections for bank accounts. The introductory Link-reuse statement is scoped to Accounts v1. See [collection options](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L9-L57).\n\n### Stripe-hosted and embedded collection\n\nWhen the platform collects requirements, the guide allows opting out using `external_account_collection=false` in the embedded Account Session or the hosted external-account settings. Platforms liable for losses can adjust debit-card collection, require a first bank account to support auto debit and allow up to ten external accounts per currency. US Financial Connections collects bank accounts only. If instant verification fails in this flow, it falls back to manual entry, and the specified bank account attaches after onboarding. The manual form uses the country’s fields. On the server, list linked Financial Connections accounts with both `account_holder[account]` and `Stripe-Account` set to the connected Account ID. Keep the account header on later retrieval and refresh calls and use only configured data permissions. See [settings and linked-account data](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L26-L127).\n\n### Custom US bank collection and attachment\n\nFor platform-collected verification this guide requires live Financial Connections approval and enabling US bank account in Dashboard. Create a server-side SetupIntent with a Customer ID, `automatic_payment_methods[enabled]=true`, `flow_directions[]=outbound`, and optional Financial Connections permissions. Client variants use the SetupIntent secret and account holder’s full name. Handle cancellation, errors and missing details separately from `requires_confirmation`. Create a Bank Account Token on the server from the SetupIntent’s PaymentMethod only after confirmation succeeds, then attach the token as the external payout account. To disable manual fallback, set `payment_method_options[us_bank_account][verification_method]=instant`. The [server retrieval example](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L302-L333) expands `payment_method` and shows `payment_method.us_bank_account.financial_connections_account`, which can be null. The [Web client fixture](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L222-L226) checks `setupIntent.payment_method.financial_connections_account` directly, with no `us_bank_account` segment. The capture leaves the difference unresolved. The outbound-only setup cannot process payments. For dual use, the guide removes `flow_directions` and obtains a mandate. Manual entry in that pattern triggers microdeposit verification.\n\nSee [server setup and Web](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L129-L346), [iOS](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L348-L584), [Android](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L586-L790), and [React Native](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L792-L1007). For manual bank detail validation, use the [country-specific format table and cross-border qualifiers](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L1009-L2029).\n\n### November 2026 Financial Connections for Connect payouts\n\nThe separate November 7 Financial Connections payout guide distinguishes accounts by platform liability for negative balances. Where the platform is liable, including its Custom and Express examples, the guide describes collecting tokenized account and routing numbers for payouts and enabling Financial Connections in hosted Connect Onboarding or the platform's own flow. Where the platform is not liable, including its Standard example, the guide says account onboarding always uses Financial Connections and the platform cannot access additional bank account data for those accounts (Financial Connections payout guide raw lines 9–19 and 28–32).\n\nIn the platform-liable onboarding path, US Stripe platforms can optionally request the account's permission to retrieve additional balances, transactions and ownership data. The guide describes Link bank-detail reuse as a possible way to reduce the number of onboarding steps (Financial Connections payout guide raw lines 19–26). See [[source-stripe-financial-connections#November 2026 Stripe Financial Connections overview|Financial Connections product and geographic scope]] and [[source-stripe-api-financial-connections-accounts-object|Financial Connections Account object]] for the separate routes.\n\n- [[raw/stripe-js-financial-connections-collect-bank-account-token-2026-11-07]] — November 2026 raw reference — Use Financial Connections to collect a bank account Token for payouts.\n\n### Management, currency and destination eligibility\n\nThe guide permits platform viewing for accounts without full Stripe Dashboard access or with platform controls enabled. Its direct create, update and delete workflow requires accounts without either full or Express Dashboard access and platform liability for negative balances. The separate November External Bank Account Create and Delete API references name `controller.requirement_collection=application` for those operations. Their exact operation scopes and the management guide’s Dashboard/loss description should stay attributable to their own sources.\n\nUpdating the connected Account’s `external_account` replaces existing data by default. In the illustrated attach flow the new destination becomes the default for its currency and deletes any previous same-currency default. Use the dedicated External Bank Account or Card Create endpoint to add another destination. Use `default_for_currency` to route among destinations of the same currency. Before deleting a default tied to the Account’s default currency or with another same-currency destination, make another same-currency destination the default. See [Account update attachment](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L273-L298) and [management and safeguards](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2031-L2119).\n\n> [!warning] Contradiction\n> The payout-destinations capture lists non-prepaid local debit cards in Canada, Singapore and the US, with a 9,999 per-payout cap in the corresponding currency, Canada and Singapore instant-only, and other countries unsupported in its table. It rules out a negative payout against a debit card. The separate [[source-stripe-connect-instant-payouts#Account and destination eligibility|Connect Instant Payouts guide]] lists eligible debit cards for additional countries, including Great Britain and Australia. The two tables serve different documented flows and leave overlap for a specific destination unresolved. See [payout destination card restrictions](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2072-L2095) and [Instant Payouts external-account eligibility](../../raw/stripe-connect-instant-payouts-2026-11-07.md#L48-L68).\n\n### Express external-account update code\n\nThis live-only flow requires platform loss liability and excludes full Stripe Dashboard accounts. In Express, the update code takes the place of the usual prompt for existing account details or identity verification. It expires after seven days and can be replaced if it expires before use. Support Associate, Support Specialist, Developer, Administrator and Super Administrator can generate it. Verify the requester’s identity, document the request and check owner information before accepting sole legal and financial liability for errors from an incorrect change and sending the code to the connected account owner. See [update code eligibility, roles and steps](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2121-L2154). The guide shows no verified account, successful attachment, code use or payout result.\n\n## Related Pages\n\n- [[source-stripe-payouts#Bank accounts and currencies|Bank accounts and currencies]]\n- [[source-stripe-api-external-account-bank-accounts-create#Currency default|External Bank Account Create and currency default]]\n- [[source-stripe-api-external-account-bank-accounts-delete#Default-destination safeguards|External Bank Account Delete and default safeguards]]\n- [[source-stripe-connect-instant-payouts#Account and destination eligibility|Connect Instant Payouts account and destination eligibility]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-payouts-bank-accounts-2026-12-29|December 29, 2026 · Manage payout accounts for connected accounts]]\n\n- [[raw/stripe-financial-connections-connect-payouts-2026-11-07|November 2026 capture]]\n\n- [[raw/stripe-connect-payouts-bank-accounts-2026-11-07|Manage payout accounts for connected accounts (2026-11-07)]]\n",
+    "quotes": [
+      {
+        "text": "To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter.",
+        "location": "L145"
+      },
+      {
+        "text": "A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard.",
+        "location": "L2042"
+      },
+      {
+        "text": "By default, updating a connected account’s `external_account` value replaces the existing data.",
+        "location": "L2095"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2735-route",
+          "target_path": "wiki/concepts/stripe-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-payouts-bank-accounts#December 29, 2026 · Manage payout accounts for connected accounts|Manage payout accounts for connected accounts]] — Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-payouts-bank-accounts-2026-12-29.md",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2735",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The existing Accounts v1 replacement guidance at topic line 66 agrees with November lines 296 and 2099 and December lines 302 and 2095. The separate Instant Payouts destination table does not establish eligibility under this Connect guide. The dated source chapter, three quotes and reciprocal caption are grounded. The standalone answers need narrower collection conditions and an unambiguous preview header mapping. The local checks reported no findings.",
+    "required_changes": [
+      "In the first answer, specify that direct API collection through a custom form applies when the platform collects account information as requirements change. For those accounts, hosted or embedded Financial Connections onboarding requires enabling external-account collection. The hosted default and embedded opt-out alone do not establish that prerequisite. See December lines 30–32, 54–61 and 131–141.",
+      "In the second answer, explicitly assign the connected account ID to `Stripe-Account` and `2025-04-30.preview` to `Stripe-Version`. The current wording can assign the version string to both headers. See November lines 2104–2106 and December lines 2100–2104."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2735-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:13:41+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7ae3047a3e59bdc7418844ce31fc118c075ec89faee07a272be39545e611090a",
+    "deadline": 245,
+    "bytes": 199679,
+    "thread_sha256": "0e6c4dd4e45b489db7c6392f2a9f8bf925c02cecc0a7f1bc47b0f8b56b93e38e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 58118,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 349,
+      "reasoning_output_tokens": 40
+    },
+    "end": "2026-12-30T11:14:02+00:00",
+    "elapsed": 21.16480016708374,
+    "answer": "b29dee69f5d849027cf393311ffc58395cf431be23a007d36f4447aa6e04c28d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:13:41+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7ae3047a3e59bdc7418844ce31fc118c075ec89faee07a272be39545e611090a",
+    "deadline": 245,
+    "bytes": 199679,
+    "thread_sha256": "0e6c4dd4e45b489db7c6392f2a9f8bf925c02cecc0a7f1bc47b0f8b56b93e38e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 58118,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 349,
+      "reasoning_output_tokens": 40
+    },
+    "end": "2026-12-30T11:14:02+00:00",
+    "elapsed": 21.16480016708374,
+    "answer": "b29dee69f5d849027cf393311ffc58395cf431be23a007d36f4447aa6e04c28d"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2735",
+    "attempt": 1,
+    "at": "2026-12-30T11:14:02+00:00",
+    "topic": "wiki/concepts/stripe-payouts.md",
+    "comparison": "c208cbb60cb0beaf110e70e0b5460c4e661ea3a06fe0419c42f4aefc35929e9c",
+    "review": "b29dee69f5d849027cf393311ffc58395cf431be23a007d36f4447aa6e04c28d",
+    "reason": "Topic clear. The existing Accounts v1 replacement guidance at topic line 66 agrees with November lines 296 and 2099 and December lines 302 and 2095. The separate Instant Payouts destination table does not establish eligibility under this Connect guide. The dated source chapter, three quotes and reciprocal caption are grounded. The standalone answers need narrower collection conditions and an unambiguous preview header mapping. The local checks reported no findings.",
+    "decisions": [
+      "In the first answer, specify that direct API collection through a custom form applies when the platform collects account information as requirements change. For those accounts, hosted or embedded Financial Connections onboarding requires enabling external-account collection. The hosted default and embedded opt-out alone do not establish that prerequisite. See December lines 30–32, 54–61 and 131–141.",
+      "In the second answer, explicitly assign the connected account ID to `Stripe-Account` and `2025-04-30.preview` to `Stripe-Version`. The current wording can assign the version string to both headers. See November lines 2104–2106 and December lines 2100–2104."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 145,
+        "text": "To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter."
+      },
+      {
+        "line": 2042,
+        "text": "A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard."
+      },
+      {
+        "line": 2095,
+        "text": "By default, updating a connected account’s `external_account` value replaces the existing data."
+      }
+    ],
+    "summary": "A Stripe Connect platform can view every connected account’s payout destinations, but can create, update or delete them only for accounts without a Stripe-hosted Dashboard. Stripe recommends the External Bank Accounts and External Account Cards APIs for Accounts v1 and v2. Existing v1 integrations managing `external_account` need no update.",
+    "details": "- Use the dedicated create endpoints to add destinations. Updating `external_account` replaces data by default and the illustrated attachment deletes the previous same-currency default. Before deleting a default in the account’s default currency or where another destination shares its currency, first designate another default for that currency.\n- The separate live-only Express update code requires platform liability for negative balances and excludes full Dashboard accounts. Verify the requester, document the request and check owner information before generating the seven-day code. The platform accepts sole legal and financial liability for errors from incorrect changes.",
+    "change": "On November 7, 2026, viewing required absence of full Dashboard access or enabled platform controls. Direct changes required neither full nor Express Dashboard access and platform liability for negative balances (lines 2033–2035). On December 29, 2026, the guide allows viewing across all connected accounts and states only the absence of a Stripe-hosted Dashboard for direct changes (lines 2040–2042). It adds Accounts v2 customer and default-currency instructions and a preview creation example while retaining default replacement and deletion safeguards (November lines 147–161, 2099–2119 and December lines 143–167, 2095–2116).",
+    "locator": "December 29, 2026, lines 9, 28–71, 131–172, 261–302, 343–352, 799–868, 2036–2116 and 2118–2151.",
+    "caption": "Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe Connect guide allows a platform to view any of its connected accounts’ external accounts. Direct creation, updates and deletion require the connected account to lack a Stripe-hosted Dashboard. Stripe recommends dedicated bank account and card APIs for Accounts v1 and v2, with no required change for existing v1 `external_account` integrations. Use the create endpoints to add a destination. The illustrated Account update replaces the same-currency default and deletes its predecessor by default. Before deleting a default in the account’s default currency or when another destination shares that currency, first set another same-currency default (lines 9, 293–304, 2040–2042, 2066, 2095–2116).\n\nFor platform-collected requirements, hosted external-account collection is off by default and embedded collection can be disabled with `external_account_collection=false`. With US Financial Connections enabled in hosted or embedded onboarding, failed instant verification falls back to manual entry and the specified bank account attaches after onboarding. Custom US Financial Connections requires approval for live access and enabling US bank account. When using a customer-configured Accounts v2 object as the customer in a v1 request, send `customer_account` and omit `customer`. Confirm the collected SetupIntent before creating the bank token on the server and attaching it. Outbound-only setup cannot process payments. Dual use requires removing `flow_directions` and obtaining a mandate, with microdeposit verification for manual entry (lines 28–32, 38–71, 131–172, 266–302, 343–352).\n\nIn Express, an authorized platform team member can generate a live-only seven-day update code only when the platform bears negative balances, excluding full Dashboard accounts. Verify the requester, document the request, check owner information and accept sole legal and financial liability for incorrect changes before sending the code to the owner. The owner enters it instead of the usual verification. Without platform liability, standard verification or Stripe Support applies. Neither setup nor code issuance demonstrates a completed payout (lines 2118–2151).",
+      "On November 7, 2026, platforms could view destinations for accounts lacking full Dashboard access or with platform controls enabled. Direct changes required absence of both full and Express Dashboard access plus platform liability for negative balances (lines 2033–2035). On December 29, 2026, viewing covers every connected account and the direct-change rule names only absence of a Stripe-hosted Dashboard (lines 2040–2042). The separate live-only Express update code still requires platform liability, excludes full Dashboard accounts and lasts seven days (November lines 2125–2133 and December lines 2122–2130).\n\nNovember described adding `external_account` on Account creation or update and illustrated `/v1/accounts/{id}/external_accounts`. December recommends dedicated bank and card APIs for both account versions, permits existing v1 integrations to continue and illustrates `/v1/external_accounts` with `Stripe-Account` and `Stripe-Version` set to `2025-04-30.preview`. This is a preview example. Both guides retain default replacement and require a replacement default before deletion when the currency matches the account default or another destination shares it. December adds v2 `defaults.currency` alongside v1 `account.default_currency` (November lines 2070, 2099–2119 and December lines 9, 2066, 2095–2116).\n\nNovember’s custom US SetupIntent instructions used `customer`. December retains that Customer example but explicitly requires `customer_account` alone for a customer-configured v2 Account used as the customer in a v1 request (November lines 139–161 and December lines 141–167). React Native instructions change from `confirmSetup` and `SetupIntents.Status` to `confirmSetupIntent` and `SetupIntent.Status`, retaining confirmation before server token creation. Android’s dependency example moves from `23.25.1` to `24.2.0` without establishing a new minimum (November lines 607, 859–861 and December lines 614, 866–868). The mandate link changes from Elements to direct API, while dual use still requires removing `flow_directions`, obtaining a mandate and verifying manual entries by microdeposit (November lines 339–346 and December lines 345–352)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:12:21+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "862a4f78fe0ec99b504396dc064dbc9db95c25a92780710c325a12106e7d1d8b",
+    "deadline": 245,
+    "bytes": 188996,
+    "thread_sha256": "0d429bba002ac8a0e22b941ec43b66d7580e17c62c3c82df6e76470bbee75130",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 55682,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1424,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:00+00:00",
+    "elapsed": 38.20651795901358,
+    "answer": "5a39312ee0a2b50edf9c524b7d89b1eb6be4b398e67a060dd8434e9a86397f92"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:12:21+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "862a4f78fe0ec99b504396dc064dbc9db95c25a92780710c325a12106e7d1d8b",
+    "deadline": 245,
+    "bytes": 188996,
+    "thread_sha256": "0d429bba002ac8a0e22b941ec43b66d7580e17c62c3c82df6e76470bbee75130",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 55682,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1424,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:00+00:00",
+    "elapsed": 38.20651795901358,
+    "answer": "5a39312ee0a2b50edf9c524b7d89b1eb6be4b398e67a060dd8434e9a86397f92"
+  },
+  "source/2/checks.json": {
+    "job": "S2735",
+    "stage": "source",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "result_sha256": "eb2f1c976ac2fdc6bbc85d38d71c45310e5a043f6b4cf26faa36ed5d6e8e7f15",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S2735",
+    "receipt": "94eec9ada21b96623a416b76f0bccf5a198a7ac59317001a652d92a18ce1d3a9",
+    "cues": "b2719e580bae7233dfac4b5a17e0276e7b7641a6e14f9d417a9830e8b327debb",
+    "findings": [],
+    "seconds": 0.0050065419636666775
+  },
+  "source/2/input.json": {
+    "job_id": "S2735",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-connect-payouts-bank-accounts.md",
+    "canonical_url": "https://docs.stripe.com/connect/payouts-bank-accounts",
+    "raw_path": "raw/stripe-connect-payouts-bank-accounts-2026-12-29.md",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "concept": "stripe-payouts",
+    "source_baseline": "9b319d84ed5f0c79519a41ea469b42258c36c9904609a95123bb6baf0d88e862",
+    "concept_baseline": "4920743d396106d1989862c3947722e44b5ac9eec2fd67d77eefa803377eab29"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2735",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Connected-account payout destinations\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/payouts-bank-accounts\"\nraw_files:\n  - \"stripe-connect-payouts-bank-accounts-2026-12-29.md\"\n  - \"stripe-financial-connections-connect-payouts-2026-11-07.md\"\n  - \"stripe-connect-payouts-bank-accounts-2026-11-07.md\"\ntags: [stripe, connect, payouts, financial-connections, bank-accounts]\n---\n\n## December 29, 2026 · Manage payout accounts for connected accounts\n\nA Stripe Connect platform can view every connected account’s payout destinations, but can create, update or delete them only for accounts without a Stripe-hosted Dashboard. Stripe recommends the External Bank Accounts and External Account Cards APIs for Accounts v1 and v2, with no required update for existing v1 integrations managing `external_account`.\n\n- Use the dedicated create endpoints to add destinations. Updating `external_account` replaces data by default and the illustrated attachment deletes the previous same-currency default. Before deleting a default in the account’s default currency or where another destination shares its currency, first designate another default for that currency.\n- The separate live-only Express update code requires platform liability for negative balances and excludes full Dashboard accounts. Verify the requester, document the request and check owner information before generating the seven-day code. The platform accepts sole legal and financial liability for errors from incorrect changes.\n\nOn November 7, 2026, viewing required absence of full Dashboard access or enabled platform controls. Direct changes required neither full nor Express Dashboard access and platform liability for negative balances (lines 2033–2035). On December 29, 2026, the guide allows viewing across all connected accounts and states only the absence of a Stripe-hosted Dashboard for direct changes (lines 2040–2042). It adds Accounts v2 customer and default-currency instructions and a preview creation example while retaining default replacement and deletion safeguards (November lines 147–161, 2099–2119 and December lines 143–167, 2095–2116).\n\nEvidence — [[raw/stripe-connect-payouts-bank-accounts-2026-12-29|Manage payout accounts for connected accounts, December 29]] · December 29, 2026, lines 9, 28–71, 131–172, 261–302, 343–352, 799–868, 2036–2116 and 2118–2151.\n\nRelated — [[stripe]] · [[stripe-payouts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 connected-account payout destinations\n\nThe November 7, 2026 [[stripe|Stripe]] Connect guide covers collecting, attaching and managing connected-account external bank accounts or debit cards for payouts. It recommends Stripe-hosted or embedded onboarding and separately recommends US Financial Connections for bank accounts. The introductory Link-reuse statement is scoped to Accounts v1. See [collection options](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L9-L57).\n\n### Stripe-hosted and embedded collection\n\nWhen the platform collects requirements, the guide allows opting out using `external_account_collection=false` in the embedded Account Session or the hosted external-account settings. Platforms liable for losses can adjust debit-card collection, require a first bank account to support auto debit and allow up to ten external accounts per currency. US Financial Connections collects bank accounts only. If instant verification fails in this flow, it falls back to manual entry, and the specified bank account attaches after onboarding. The manual form uses the country’s fields. On the server, list linked Financial Connections accounts with both `account_holder[account]` and `Stripe-Account` set to the connected Account ID. Keep the account header on later retrieval and refresh calls and use only configured data permissions. See [settings and linked-account data](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L26-L127).\n\n### Custom US bank collection and attachment\n\nFor platform-collected verification this guide requires live Financial Connections approval and enabling US bank account in Dashboard. Create a server-side SetupIntent with a Customer ID, `automatic_payment_methods[enabled]=true`, `flow_directions[]=outbound`, and optional Financial Connections permissions. Client variants use the SetupIntent secret and account holder’s full name. Handle cancellation, errors and missing details separately from `requires_confirmation`. Create a Bank Account Token on the server from the SetupIntent’s PaymentMethod only after confirmation succeeds, then attach the token as the external payout account. To disable manual fallback, set `payment_method_options[us_bank_account][verification_method]=instant`. The [server retrieval example](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L302-L333) expands `payment_method` and shows `payment_method.us_bank_account.financial_connections_account`, which can be null. The [Web client fixture](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L222-L226) checks `setupIntent.payment_method.financial_connections_account` directly, with no `us_bank_account` segment. The capture leaves the difference unresolved. The outbound-only setup cannot process payments. For dual use, the guide removes `flow_directions` and obtains a mandate. Manual entry in that pattern triggers microdeposit verification.\n\nSee [server setup and Web](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L129-L346), [iOS](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L348-L584), [Android](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L586-L790), and [React Native](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L792-L1007). For manual bank detail validation, use the [country-specific format table and cross-border qualifiers](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L1009-L2029).\n\n### November 2026 Financial Connections for Connect payouts\n\nThe separate November 7 Financial Connections payout guide distinguishes accounts by platform liability for negative balances. Where the platform is liable, including its Custom and Express examples, the guide describes collecting tokenized account and routing numbers for payouts and enabling Financial Connections in hosted Connect Onboarding or the platform's own flow. Where the platform is not liable, including its Standard example, the guide says account onboarding always uses Financial Connections and the platform cannot access additional bank account data for those accounts (Financial Connections payout guide raw lines 9–19 and 28–32).\n\nIn the platform-liable onboarding path, US Stripe platforms can optionally request the account's permission to retrieve additional balances, transactions and ownership data. The guide describes Link bank-detail reuse as a possible way to reduce the number of onboarding steps (Financial Connections payout guide raw lines 19–26). See [[source-stripe-financial-connections#November 2026 Stripe Financial Connections overview|Financial Connections product and geographic scope]] and [[source-stripe-api-financial-connections-accounts-object|Financial Connections Account object]] for the separate routes.\n\n- [[raw/stripe-js-financial-connections-collect-bank-account-token-2026-11-07]] — November 2026 raw reference — Use Financial Connections to collect a bank account Token for payouts.\n\n### Management, currency and destination eligibility\n\nThe guide permits platform viewing for accounts without full Stripe Dashboard access or with platform controls enabled. Its direct create, update and delete workflow requires accounts without either full or Express Dashboard access and platform liability for negative balances. The separate November External Bank Account Create and Delete API references name `controller.requirement_collection=application` for those operations. Their exact operation scopes and the management guide’s Dashboard/loss description should stay attributable to their own sources.\n\nUpdating the connected Account’s `external_account` replaces existing data by default. In the illustrated attach flow the new destination becomes the default for its currency and deletes any previous same-currency default. Use the dedicated External Bank Account or Card Create endpoint to add another destination. Use `default_for_currency` to route among destinations of the same currency. Before deleting a default tied to the Account’s default currency or with another same-currency destination, make another same-currency destination the default. See [Account update attachment](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L273-L298) and [management and safeguards](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2031-L2119).\n\n> [!warning] Contradiction\n> The payout-destinations capture lists non-prepaid local debit cards in Canada, Singapore and the US, with a 9,999 per-payout cap in the corresponding currency, Canada and Singapore instant-only, and other countries unsupported in its table. It rules out a negative payout against a debit card. The separate [[source-stripe-connect-instant-payouts#Account and destination eligibility|Connect Instant Payouts guide]] lists eligible debit cards for additional countries, including Great Britain and Australia. The two tables serve different documented flows and leave overlap for a specific destination unresolved. See [payout destination card restrictions](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2072-L2095) and [Instant Payouts external-account eligibility](../../raw/stripe-connect-instant-payouts-2026-11-07.md#L48-L68).\n\n### Express external-account update code\n\nThis live-only flow requires platform loss liability and excludes full Stripe Dashboard accounts. In Express, the update code takes the place of the usual prompt for existing account details or identity verification. It expires after seven days and can be replaced if it expires before use. Support Associate, Support Specialist, Developer, Administrator and Super Administrator can generate it. Verify the requester’s identity, document the request and check owner information before accepting sole legal and financial liability for errors from an incorrect change and sending the code to the connected account owner. See [update code eligibility, roles and steps](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2121-L2154). The guide shows no verified account, successful attachment, code use or payout result.\n\n## Related Pages\n\n- [[source-stripe-payouts#Bank accounts and currencies|Bank accounts and currencies]]\n- [[source-stripe-api-external-account-bank-accounts-create#Currency default|External Bank Account Create and currency default]]\n- [[source-stripe-api-external-account-bank-accounts-delete#Default-destination safeguards|External Bank Account Delete and default safeguards]]\n- [[source-stripe-connect-instant-payouts#Account and destination eligibility|Connect Instant Payouts account and destination eligibility]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-payouts-bank-accounts-2026-12-29|December 29, 2026 · Manage payout accounts for connected accounts]]\n\n- [[raw/stripe-financial-connections-connect-payouts-2026-11-07|November 2026 capture]]\n\n- [[raw/stripe-connect-payouts-bank-accounts-2026-11-07|Manage payout accounts for connected accounts (2026-11-07)]]\n",
+    "quotes": [
+      {
+        "text": "To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter.",
+        "location": "L145"
+      },
+      {
+        "text": "A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard.",
+        "location": "L2042"
+      },
+      {
+        "text": "By default, updating a connected account’s `external_account` value replaces the existing data.",
+        "location": "L2095"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2735-route",
+          "target_path": "wiki/concepts/stripe-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-payouts-bank-accounts#December 29, 2026 · Manage payout accounts for connected accounts|Manage payout accounts for connected accounts]] — Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-payouts-bank-accounts-2026-12-29.md",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2735",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The dated Accounts v1 replacement guidance at concept line 66 agrees with November lines 296 and 2099 and December lines 302 and 2095. The source chapter, three exact quotes and reciprocal route are grounded. The local checks reported no findings. Independent review found two material qualifications missing from the standalone answers concerning deletion and the timing of identity verification.",
+    "required_changes": [
+      "In the comparison answer, specify that the replacement-default prerequisite applies when deleting the existing default external account for a currency. The current wording extends it to deletion of a nondefault destination whenever another destination shares its currency. Both captures limit the safeguard to the default destination (November lines 2111–2117 and December lines 2109–2114).",
+      "In the first answer, require verification of the requester’s identity before generating the Express update code. The current instruction places verification before sending, which permits generation too early. Document the request and check the owner information before generation, then confirm the owner information and accept liability before sending the code (December lines 2142–2151)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2735-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T11:15:07+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d2aff3dc88ba8c2ad0f0796ddc5d9dae50fced39cca039939398f34a4b5c6394",
+    "deadline": 245,
+    "bytes": 200180,
+    "thread_sha256": "05d4b7929c254ded63fe5c30dac9eb8df1da7aefb0d0ca55b65294add9edeb63",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 58213,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 353,
+      "reasoning_output_tokens": 55
+    },
+    "end": "2026-12-30T11:15:25+00:00",
+    "elapsed": 17.710271165939048,
+    "answer": "06334985dbeb1e501e7067cf56965813774d2301be2b44dc624520b756f9729b"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T11:15:07+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d2aff3dc88ba8c2ad0f0796ddc5d9dae50fced39cca039939398f34a4b5c6394",
+    "deadline": 245,
+    "bytes": 200180,
+    "thread_sha256": "05d4b7929c254ded63fe5c30dac9eb8df1da7aefb0d0ca55b65294add9edeb63",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 58213,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 353,
+      "reasoning_output_tokens": 55
+    },
+    "end": "2026-12-30T11:15:25+00:00",
+    "elapsed": 17.710271165939048,
+    "answer": "06334985dbeb1e501e7067cf56965813774d2301be2b44dc624520b756f9729b"
+  },
+  "source/2/topic-review.json": {
+    "job": "S2735",
+    "attempt": 2,
+    "at": "2026-12-30T11:15:25+00:00",
+    "topic": "wiki/concepts/stripe-payouts.md",
+    "comparison": "c208cbb60cb0beaf110e70e0b5460c4e661ea3a06fe0419c42f4aefc35929e9c",
+    "review": "06334985dbeb1e501e7067cf56965813774d2301be2b44dc624520b756f9729b",
+    "reason": "Topic clear. The dated Accounts v1 replacement guidance at concept line 66 agrees with November lines 296 and 2099 and December lines 302 and 2095. The source chapter, three exact quotes and reciprocal route are grounded. The local checks reported no findings. Independent review found two material qualifications missing from the standalone answers concerning deletion and the timing of identity verification.",
+    "decisions": [
+      "In the comparison answer, specify that the replacement-default prerequisite applies when deleting the existing default external account for a currency. The current wording extends it to deletion of a nondefault destination whenever another destination shares its currency. Both captures limit the safeguard to the default destination (November lines 2111–2117 and December lines 2109–2114).",
+      "In the first answer, require verification of the requester’s identity before generating the Express update code. The current instruction places verification before sending, which permits generation too early. Document the request and check the owner information before generation, then confirm the owner information and accept liability before sending the code (December lines 2142–2151)."
+    ]
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 145,
+        "text": "To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter."
+      },
+      {
+        "line": 2042,
+        "text": "A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard."
+      },
+      {
+        "line": 2095,
+        "text": "By default, updating a connected account’s `external_account` value replaces the existing data."
+      }
+    ],
+    "summary": "A Stripe Connect platform can view every connected account’s payout destinations, but can create, update or delete them only for accounts without a Stripe-hosted Dashboard. Stripe recommends the External Bank Accounts and External Account Cards APIs for Accounts v1 and v2, with no required update for existing v1 integrations managing `external_account`.",
+    "details": "- Use the dedicated create endpoints to add destinations. Updating `external_account` replaces data by default and the illustrated attachment deletes the previous same-currency default. Before deleting a default in the account’s default currency or where another destination shares its currency, first designate another default for that currency.\n- The separate live-only Express update code requires platform liability for negative balances and excludes full Dashboard accounts. Verify the requester, document the request and check owner information before generating the seven-day code. The platform accepts sole legal and financial liability for errors from incorrect changes.",
+    "change": "On November 7, 2026, viewing required absence of full Dashboard access or enabled platform controls. Direct changes required neither full nor Express Dashboard access and platform liability for negative balances (lines 2033–2035). On December 29, 2026, the guide allows viewing across all connected accounts and states only the absence of a Stripe-hosted Dashboard for direct changes (lines 2040–2042). It adds Accounts v2 customer and default-currency instructions and a preview creation example while retaining default replacement and deletion safeguards (November lines 147–161, 2099–2119 and December lines 143–167, 2095–2116).",
+    "locator": "December 29, 2026, lines 9, 28–71, 131–172, 261–302, 343–352, 799–868, 2036–2116 and 2118–2151.",
+    "caption": "Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe Connect guide allows a platform to view any of its connected accounts’ external accounts. Direct creation, updates and deletion require the connected account to lack a Stripe-hosted Dashboard. Stripe recommends dedicated bank account and card APIs for Accounts v1 and v2, with no required change for existing v1 `external_account` integrations. Use the create endpoints to add a destination. The illustrated Account update replaces the same-currency default and deletes its predecessor by default. Before deleting a default in the account’s default currency or when another destination shares that currency, first set another same-currency default (lines 9, 293–304, 2040–2042, 2066, 2095–2116).\n\nWhen the platform collects account information as requirements change, it can collect external account details through direct API calls from a custom form. For those accounts, hosted collection is off by default and embedded collection can be disabled with `external_account_collection=false`. To use Financial Connections in hosted or embedded onboarding, a US platform must allow external-account collection for those accounts and select Financial Connections. Failed instant bank verification falls back to manual entry, and the specified bank account attaches after onboarding (lines 28–32, 38–71, 131–141).\n\nCustom US Financial Connections requires approval for live access and enabling US bank account. When using a customer-configured Accounts v2 object as the customer in a v1 request, send its ID in `customer_account` and omit `customer`. Confirm the SetupIntent when it reaches `requires_confirmation`. After successful confirmation, the server can create a bank account token from the PaymentMethod and attach it as a payout destination. Outbound-only setup cannot process payments. Dual use requires removing `flow_directions` and obtaining a mandate, with microdeposit verification for manual entry (lines 131–172, 266–302, 343–352).\n\nIn Express, an authorized platform team member can generate a live-only seven-day update code only when the platform bears negative balances, excluding full Dashboard accounts. Verify the requester, document the request, check owner information and accept sole legal and financial liability for errors from incorrect changes before sending the code to the owner. The owner enters it in place of the usual verification. Without platform liability, standard verification or Stripe Support applies. Neither setup nor code issuance demonstrates a completed payout (lines 2118–2151).",
+      "On November 7, 2026, platforms could view destinations for accounts lacking full Dashboard access or with platform controls enabled. Direct changes required absence of both full and Express Dashboard access plus platform liability for negative balances (lines 2033–2035). On December 29, 2026, viewing covers every connected account and the direct-change rule names only absence of a Stripe-hosted Dashboard (lines 2040–2042). The separate live-only Express update code still requires platform liability, excludes full Dashboard accounts and lasts seven days (November lines 2125–2133 and December lines 2122–2130).\n\nNovember described adding `external_account` on Account creation or update and illustrated `/v1/accounts/{id}/external_accounts`. December recommends dedicated bank and card APIs for both account versions and permits existing v1 `external_account` integrations to continue. Its `/v1/external_accounts` example sets `Stripe-Account` to the connected account ID and `Stripe-Version` to `2025-04-30.preview`. This preview example establishes no general migration requirement. Both guides retain default replacement and require a replacement default before deletion when the currency matches the account default or another destination shares it. December adds v2 `defaults.currency` alongside v1 `account.default_currency` (November lines 2070, 2099–2119 and December lines 9, 2066, 2095–2116).\n\nNovember’s custom US SetupIntent instructions used `customer`. December retains that Customer example but explicitly requires `customer_account` and omission of `customer` for a customer-configured v2 Account used as the customer in a v1 request (November lines 139–161 and December lines 141–167). React Native instructions change from `confirmSetup` and `SetupIntents.Status` to `confirmSetupIntent` and `SetupIntent.Status`, retaining successful confirmation before server token creation. Android’s dependency example moves from `23.25.1` to `24.2.0` without establishing a new minimum (November lines 607, 859–861 and December lines 614, 866–868). The mandate link changes from Elements to direct API, while dual use still requires removing `flow_directions`, obtaining a mandate and verifying manual entries by microdeposit (November lines 339–346 and December lines 345–352)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T11:14:14+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9cdf200b0550984bbd60d244487f41240d38ae2b7a8def79ce030feb13613cfd",
+    "deadline": 245,
+    "bytes": 197674,
+    "thread_sha256": "8e6701385301a1c431d5f69f2561638d2f220258a4ec7880c1aca13a42bff641",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 57478,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1570,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:07+00:00",
+    "elapsed": 52.90803875005804,
+    "answer": "657ba520f4da6258dd6e2577ae29ce7c9455ef4e47998f15b37297ff3174b7b5"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T11:14:14+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "9cdf200b0550984bbd60d244487f41240d38ae2b7a8def79ce030feb13613cfd",
+    "deadline": 245,
+    "bytes": 197674,
+    "thread_sha256": "8e6701385301a1c431d5f69f2561638d2f220258a4ec7880c1aca13a42bff641",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 57478,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1570,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:07+00:00",
+    "elapsed": 52.90803875005804,
+    "answer": "657ba520f4da6258dd6e2577ae29ce7c9455ef4e47998f15b37297ff3174b7b5"
+  },
+  "source/3/checks.json": {
+    "job": "S2735",
+    "stage": "source",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "result_sha256": "e2035f9c2911c829b97a0efe24ff5cec5712c0175be1339c17f6d5223cede65f",
+    "findings": []
+  },
+  "source/3/first-pass.json": {
+    "attempt": 3,
+    "job": "S2735",
+    "receipt": "1cb39473872f07d3e5e7eb75db942c12bf1e2326bddcaae991e8d5fc979b2562",
+    "cues": "b2719e580bae7233dfac4b5a17e0276e7b7641a6e14f9d417a9830e8b327debb",
+    "findings": [],
+    "seconds": 0.004738041898235679
+  },
+  "source/3/input.json": {
+    "job_id": "S2735",
+    "attempt": 3,
+    "source_target": "wiki/sources/source-stripe-connect-payouts-bank-accounts.md",
+    "canonical_url": "https://docs.stripe.com/connect/payouts-bank-accounts",
+    "raw_path": "raw/stripe-connect-payouts-bank-accounts-2026-12-29.md",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "concept": "stripe-payouts",
+    "source_baseline": "9b319d84ed5f0c79519a41ea469b42258c36c9904609a95123bb6baf0d88e862",
+    "concept_baseline": "4920743d396106d1989862c3947722e44b5ac9eec2fd67d77eefa803377eab29"
+  },
+  "source/3/receipt.json": {
+    "job_id": "S2735",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Connected-account payout destinations\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/payouts-bank-accounts\"\nraw_files:\n  - \"stripe-connect-payouts-bank-accounts-2026-12-29.md\"\n  - \"stripe-financial-connections-connect-payouts-2026-11-07.md\"\n  - \"stripe-connect-payouts-bank-accounts-2026-11-07.md\"\ntags: [stripe, connect, payouts, financial-connections, bank-accounts]\n---\n\n## December 29, 2026 · Manage payout accounts for connected accounts\n\nA Stripe Connect platform can view every connected account’s payout destinations, but can create, update or delete them only for accounts without a Stripe-hosted Dashboard. Stripe recommends the External Bank Accounts and External Account Cards APIs for Accounts v1 and v2, with no required update for existing v1 integrations managing `external_account`.\n\n- Use the dedicated create endpoints to add destinations. Updating `external_account` replaces data by default and the illustrated attachment deletes the previous same-currency default. Before deleting a default in the account’s default currency or where another destination shares its currency, first designate another default for that currency.\n- The separate live-only Express update code requires platform liability for negative balances and excludes full Dashboard accounts. Verify the requester’s identity, document the request and check owner information before generating the seven-day code. Confirm owner information and accept sole legal and financial liability for errors from incorrect changes before sending it.\n\nOn November 7, 2026, viewing required absence of full Dashboard access or enabled platform controls. Direct changes required neither full nor Express Dashboard access and platform liability for negative balances (lines 2033–2035). On December 29, 2026, the guide allows viewing across all connected accounts and states only the absence of a Stripe-hosted Dashboard for direct changes (lines 2040–2042). It adds Accounts v2 customer and default-currency instructions and a preview creation example while retaining default replacement and safeguards for deleting default destinations (November lines 147–161, 2099–2119 and December lines 143–167, 2095–2116).\n\nEvidence — [[raw/stripe-connect-payouts-bank-accounts-2026-12-29|Manage payout accounts for connected accounts, December 29]] · December 29, 2026, lines 9, 28–71, 131–172, 261–302, 343–352, 799–868, 2036–2116 and 2118–2151.\n\nRelated — [[stripe]] · [[stripe-payouts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 connected-account payout destinations\n\nThe November 7, 2026 [[stripe|Stripe]] Connect guide covers collecting, attaching and managing connected-account external bank accounts or debit cards for payouts. It recommends Stripe-hosted or embedded onboarding and separately recommends US Financial Connections for bank accounts. The introductory Link-reuse statement is scoped to Accounts v1. See [collection options](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L9-L57).\n\n### Stripe-hosted and embedded collection\n\nWhen the platform collects requirements, the guide allows opting out using `external_account_collection=false` in the embedded Account Session or the hosted external-account settings. Platforms liable for losses can adjust debit-card collection, require a first bank account to support auto debit and allow up to ten external accounts per currency. US Financial Connections collects bank accounts only. If instant verification fails in this flow, it falls back to manual entry, and the specified bank account attaches after onboarding. The manual form uses the country’s fields. On the server, list linked Financial Connections accounts with both `account_holder[account]` and `Stripe-Account` set to the connected Account ID. Keep the account header on later retrieval and refresh calls and use only configured data permissions. See [settings and linked-account data](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L26-L127).\n\n### Custom US bank collection and attachment\n\nFor platform-collected verification this guide requires live Financial Connections approval and enabling US bank account in Dashboard. Create a server-side SetupIntent with a Customer ID, `automatic_payment_methods[enabled]=true`, `flow_directions[]=outbound`, and optional Financial Connections permissions. Client variants use the SetupIntent secret and account holder’s full name. Handle cancellation, errors and missing details separately from `requires_confirmation`. Create a Bank Account Token on the server from the SetupIntent’s PaymentMethod only after confirmation succeeds, then attach the token as the external payout account. To disable manual fallback, set `payment_method_options[us_bank_account][verification_method]=instant`. The [server retrieval example](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L302-L333) expands `payment_method` and shows `payment_method.us_bank_account.financial_connections_account`, which can be null. The [Web client fixture](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L222-L226) checks `setupIntent.payment_method.financial_connections_account` directly, with no `us_bank_account` segment. The capture leaves the difference unresolved. The outbound-only setup cannot process payments. For dual use, the guide removes `flow_directions` and obtains a mandate. Manual entry in that pattern triggers microdeposit verification.\n\nSee [server setup and Web](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L129-L346), [iOS](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L348-L584), [Android](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L586-L790), and [React Native](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L792-L1007). For manual bank detail validation, use the [country-specific format table and cross-border qualifiers](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L1009-L2029).\n\n### November 2026 Financial Connections for Connect payouts\n\nThe separate November 7 Financial Connections payout guide distinguishes accounts by platform liability for negative balances. Where the platform is liable, including its Custom and Express examples, the guide describes collecting tokenized account and routing numbers for payouts and enabling Financial Connections in hosted Connect Onboarding or the platform's own flow. Where the platform is not liable, including its Standard example, the guide says account onboarding always uses Financial Connections and the platform cannot access additional bank account data for those accounts (Financial Connections payout guide raw lines 9–19 and 28–32).\n\nIn the platform-liable onboarding path, US Stripe platforms can optionally request the account's permission to retrieve additional balances, transactions and ownership data. The guide describes Link bank-detail reuse as a possible way to reduce the number of onboarding steps (Financial Connections payout guide raw lines 19–26). See [[source-stripe-financial-connections#November 2026 Stripe Financial Connections overview|Financial Connections product and geographic scope]] and [[source-stripe-api-financial-connections-accounts-object|Financial Connections Account object]] for the separate routes.\n\n- [[raw/stripe-js-financial-connections-collect-bank-account-token-2026-11-07]] — November 2026 raw reference — Use Financial Connections to collect a bank account Token for payouts.\n\n### Management, currency and destination eligibility\n\nThe guide permits platform viewing for accounts without full Stripe Dashboard access or with platform controls enabled. Its direct create, update and delete workflow requires accounts without either full or Express Dashboard access and platform liability for negative balances. The separate November External Bank Account Create and Delete API references name `controller.requirement_collection=application` for those operations. Their exact operation scopes and the management guide’s Dashboard/loss description should stay attributable to their own sources.\n\nUpdating the connected Account’s `external_account` replaces existing data by default. In the illustrated attach flow the new destination becomes the default for its currency and deletes any previous same-currency default. Use the dedicated External Bank Account or Card Create endpoint to add another destination. Use `default_for_currency` to route among destinations of the same currency. Before deleting a default tied to the Account’s default currency or with another same-currency destination, make another same-currency destination the default. See [Account update attachment](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L273-L298) and [management and safeguards](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2031-L2119).\n\n> [!warning] Contradiction\n> The payout-destinations capture lists non-prepaid local debit cards in Canada, Singapore and the US, with a 9,999 per-payout cap in the corresponding currency, Canada and Singapore instant-only, and other countries unsupported in its table. It rules out a negative payout against a debit card. The separate [[source-stripe-connect-instant-payouts#Account and destination eligibility|Connect Instant Payouts guide]] lists eligible debit cards for additional countries, including Great Britain and Australia. The two tables serve different documented flows and leave overlap for a specific destination unresolved. See [payout destination card restrictions](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2072-L2095) and [Instant Payouts external-account eligibility](../../raw/stripe-connect-instant-payouts-2026-11-07.md#L48-L68).\n\n### Express external-account update code\n\nThis live-only flow requires platform loss liability and excludes full Stripe Dashboard accounts. In Express, the update code takes the place of the usual prompt for existing account details or identity verification. It expires after seven days and can be replaced if it expires before use. Support Associate, Support Specialist, Developer, Administrator and Super Administrator can generate it. Verify the requester’s identity, document the request and check owner information before accepting sole legal and financial liability for errors from an incorrect change and sending the code to the connected account owner. See [update code eligibility, roles and steps](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2121-L2154). The guide shows no verified account, successful attachment, code use or payout result.\n\n## Related Pages\n\n- [[source-stripe-payouts#Bank accounts and currencies|Bank accounts and currencies]]\n- [[source-stripe-api-external-account-bank-accounts-create#Currency default|External Bank Account Create and currency default]]\n- [[source-stripe-api-external-account-bank-accounts-delete#Default-destination safeguards|External Bank Account Delete and default safeguards]]\n- [[source-stripe-connect-instant-payouts#Account and destination eligibility|Connect Instant Payouts account and destination eligibility]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-payouts-bank-accounts-2026-12-29|December 29, 2026 · Manage payout accounts for connected accounts]]\n\n- [[raw/stripe-financial-connections-connect-payouts-2026-11-07|November 2026 capture]]\n\n- [[raw/stripe-connect-payouts-bank-accounts-2026-11-07|Manage payout accounts for connected accounts (2026-11-07)]]\n",
+    "quotes": [
+      {
+        "text": "To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter.",
+        "location": "L145"
+      },
+      {
+        "text": "A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard.",
+        "location": "L2042"
+      },
+      {
+        "text": "By default, updating a connected account’s `external_account` value replaces the existing data.",
+        "location": "L2095"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2735-route",
+          "target_path": "wiki/concepts/stripe-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-payouts-bank-accounts#December 29, 2026 · Manage payout accounts for connected accounts|Manage payout accounts for connected accounts]] — Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-payouts-bank-accounts-2026-12-29.md",
+    "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "S2735",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing Accounts v1 replacement warning at topic line 66 agrees with November lines 296 and 2099 and December lines 302 and 2095. The source and both standalone answers are grounded in the dated captures. They distinguish direct management permissions from Express update-code eligibility, preserve default replacement and deletion safeguards, and correctly separate Accounts v2 instructions from preview and SDK examples. The three quotes match December lines 145, 2042 and 2095. The reciprocal caption accurately scopes direct management and resolves to the dated chapter. The local checks reported no findings. Neither capture establishes live availability or payout completion.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2735-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-30T11:16:12+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "76902c5bfafce3192f3694c0771f52e8b661b7919a7def8744d7c850e75b3f4c",
+    "deadline": 245,
+    "bytes": 200471,
+    "thread_sha256": "aded211e6964dd246e4974061cb57b7b4e2e136ad40c3ac70d378658ec103799",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 58255,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 233,
+      "reasoning_output_tokens": 30
+    },
+    "end": "2026-12-30T11:16:31+00:00",
+    "elapsed": 18.581530458061025,
+    "answer": "61a933ff5cbdc04b9b43e4cac49311d9449f3c9dad65562f8ac2b721d3ce0a81"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:12+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "76902c5bfafce3192f3694c0771f52e8b661b7919a7def8744d7c850e75b3f4c",
+    "deadline": 245,
+    "bytes": 200471,
+    "thread_sha256": "aded211e6964dd246e4974061cb57b7b4e2e136ad40c3ac70d378658ec103799",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 58255,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 233,
+      "reasoning_output_tokens": 30
+    },
+    "end": "2026-12-30T11:16:31+00:00",
+    "elapsed": 18.581530458061025,
+    "answer": "61a933ff5cbdc04b9b43e4cac49311d9449f3c9dad65562f8ac2b721d3ce0a81"
+  },
+  "source/3/topic-review.json": {
+    "job": "S2735",
+    "attempt": 3,
+    "at": "2026-12-30T11:16:31+00:00",
+    "topic": "wiki/concepts/stripe-payouts.md",
+    "comparison": "c208cbb60cb0beaf110e70e0b5460c4e661ea3a06fe0419c42f4aefc35929e9c",
+    "review": "61a933ff5cbdc04b9b43e4cac49311d9449f3c9dad65562f8ac2b721d3ce0a81",
+    "reason": "Topic clear. The existing Accounts v1 replacement warning at topic line 66 agrees with November lines 296 and 2099 and December lines 302 and 2095. The source and both standalone answers are grounded in the dated captures. They distinguish direct management permissions from Express update-code eligibility, preserve default replacement and deletion safeguards, and correctly separate Accounts v2 instructions from preview and SDK examples. The three quotes match December lines 145, 2042 and 2095. The reciprocal caption accurately scopes direct management and resolves to the dated chapter. The local checks reported no findings. Neither capture establishes live availability or payout completion.",
+    "decisions": []
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 145,
+        "text": "To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter."
+      },
+      {
+        "line": 2042,
+        "text": "A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard."
+      },
+      {
+        "line": 2095,
+        "text": "By default, updating a connected account’s `external_account` value replaces the existing data."
+      }
+    ],
+    "summary": "A Stripe Connect platform can view every connected account’s payout destinations, but can create, update or delete them only for accounts without a Stripe-hosted Dashboard. Stripe recommends the External Bank Accounts and External Account Cards APIs for Accounts v1 and v2, with no required update for existing v1 integrations managing `external_account`.",
+    "details": "- Use the dedicated create endpoints to add destinations. Updating `external_account` replaces data by default and the illustrated attachment deletes the previous same-currency default. Before deleting a default in the account’s default currency or where another destination shares its currency, first designate another default for that currency.\n- The separate live-only Express update code requires platform liability for negative balances and excludes full Dashboard accounts. Verify the requester’s identity, document the request and check owner information before generating the seven-day code. Confirm owner information and accept sole legal and financial liability for errors from incorrect changes before sending it.",
+    "change": "On November 7, 2026, viewing required absence of full Dashboard access or enabled platform controls. Direct changes required neither full nor Express Dashboard access and platform liability for negative balances (lines 2033–2035). On December 29, 2026, the guide allows viewing across all connected accounts and states only the absence of a Stripe-hosted Dashboard for direct changes (lines 2040–2042). It adds Accounts v2 customer and default-currency instructions and a preview creation example while retaining default replacement and safeguards for deleting default destinations (November lines 147–161, 2099–2119 and December lines 143–167, 2095–2116).",
+    "locator": "December 29, 2026, lines 9, 28–71, 131–172, 261–302, 343–352, 799–868, 2036–2116 and 2118–2151.",
+    "caption": "Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe Connect guide allows a platform to view any of its connected accounts’ external accounts. Direct creation, updates and deletion require the connected account to lack a Stripe-hosted Dashboard. Stripe recommends dedicated bank account and card APIs for Accounts v1 and v2, with no required change for existing v1 `external_account` integrations. Use the create endpoints to add a destination. The illustrated Account update replaces the same-currency default and deletes its predecessor by default. Before deleting a default in the account’s default currency or when another destination shares that currency, first set another same-currency default (lines 9, 293–304, 2040–2042, 2066, 2095–2116).\n\nWhen the platform collects account information as requirements change, it can collect external account details through direct API calls from a custom form. For those accounts, hosted collection is off by default and embedded collection can be disabled with `external_account_collection=false`. To use Financial Connections in hosted or embedded onboarding, a US platform must allow external-account collection for those accounts and select Financial Connections. Failed instant bank verification falls back to manual entry, and the specified bank account attaches after onboarding (lines 28–32, 38–71, 131–141).\n\nCustom US Financial Connections requires approval for live access and enabling US bank account. When using a customer-configured Accounts v2 object as the customer in a v1 request, send its ID in `customer_account` and omit `customer`. Confirm the SetupIntent when it reaches `requires_confirmation`. After successful confirmation, the server can create a bank account token from the PaymentMethod and attach it as a payout destination. Outbound-only setup cannot process payments. Dual use requires removing `flow_directions` and obtaining a mandate, with microdeposit verification for manual entry (lines 131–172, 266–302, 343–352).\n\nIn Express, an authorized platform team member can generate a live-only seven-day update code only when the platform bears responsibility for negative balances, excluding full Dashboard accounts. Before generating the code, verify the requester’s identity, document the request and check that the owner information matches it. Then confirm the owner information and accept sole legal and financial liability for errors from incorrect changes before emailing the code to the owner. The owner enters it in place of the usual verification. Without platform liability, standard verification or Stripe Support applies. Neither setup nor code issuance demonstrates a completed payout (lines 2118–2151).",
+      "On November 7, 2026, platforms could view destinations for accounts lacking full Dashboard access or with platform controls enabled. Direct changes required absence of both full and Express Dashboard access plus platform liability for negative balances (lines 2033–2035). On December 29, 2026, viewing covers every connected account and the direct-change rule names only absence of a Stripe-hosted Dashboard (lines 2040–2042). The separate live-only Express update code still requires platform liability, excludes full Dashboard accounts and lasts seven days (November lines 2125–2133 and December lines 2122–2130).\n\nNovember described adding `external_account` on Account creation or update and illustrated `/v1/accounts/{id}/external_accounts`. December recommends dedicated bank and card APIs for both account versions and permits existing v1 `external_account` integrations to continue. Its `/v1/external_accounts` example sets `Stripe-Account` to the connected account ID and `Stripe-Version` to `2025-04-30.preview`. This preview example establishes no general migration requirement. Both guides retain default replacement on Account update. Before deleting the existing default external account for a currency, both require designating another default for that currency if it matches the account’s default currency or another destination shares it. December adds v2 `defaults.currency` alongside v1 `account.default_currency` (November lines 2070, 2099–2119 and December lines 9, 2066, 2095–2116).\n\nNovember’s custom US SetupIntent instructions used `customer`. December retains that Customer example but explicitly requires `customer_account` and omission of `customer` for a customer-configured v2 Account used as the customer in a v1 request (November lines 139–161 and December lines 141–167). React Native instructions change from `confirmSetup` and `SetupIntents.Status` to `confirmSetupIntent` and `SetupIntent.Status`, retaining successful confirmation before server token creation. Android’s dependency example moves from `23.25.1` to `24.2.0` without establishing a new minimum (November lines 607, 859–861 and December lines 614, 866–868). The mandate link changes from Elements to direct API, while dual use still requires removing `flow_directions`, obtaining a mandate and verifying manual entries by microdeposit (November lines 339–346 and December lines 345–352)."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-30T11:15:27+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "b6491176324086d931c73b9fa25f4940987eb0e4b77e8c0b7319fbd288bb8f0f",
+    "deadline": 245,
+    "bytes": 198234,
+    "thread_sha256": "9ddee113269be9abb0b064bb099b97f7ddedaf8421b13a034eb8c5aeaf2702d7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 57557,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1561,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:07+00:00",
+    "elapsed": 40.05654958309606,
+    "answer": "adc5bdb805195aba01f5a98dbdbf879df6d83da9a02349df7109c60e785a5f79"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-30T11:15:27+00:00",
+    "job": "S2735",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "b6491176324086d931c73b9fa25f4940987eb0e4b77e8c0b7319fbd288bb8f0f",
+    "deadline": 245,
+    "bytes": 198234,
+    "thread_sha256": "9ddee113269be9abb0b064bb099b97f7ddedaf8421b13a034eb8c5aeaf2702d7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 57557,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1561,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:07+00:00",
+    "elapsed": 40.05654958309606,
+    "answer": "adc5bdb805195aba01f5a98dbdbf879df6d83da9a02349df7109c60e785a5f79"
+  },
+  "source/approved.json": {
+    "job": "S2735",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "S2735",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"Connected-account payout destinations\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/payouts-bank-accounts\"\nraw_files:\n  - \"stripe-connect-payouts-bank-accounts-2026-12-29.md\"\n  - \"stripe-financial-connections-connect-payouts-2026-11-07.md\"\n  - \"stripe-connect-payouts-bank-accounts-2026-11-07.md\"\ntags: [stripe, connect, payouts, financial-connections, bank-accounts]\n---\n\n## December 29, 2026 · Manage payout accounts for connected accounts\n\nA Stripe Connect platform can view every connected account’s payout destinations, but can create, update or delete them only for accounts without a Stripe-hosted Dashboard. Stripe recommends the External Bank Accounts and External Account Cards APIs for Accounts v1 and v2, with no required update for existing v1 integrations managing `external_account`.\n\n- Use the dedicated create endpoints to add destinations. Updating `external_account` replaces data by default and the illustrated attachment deletes the previous same-currency default. Before deleting a default in the account’s default currency or where another destination shares its currency, first designate another default for that currency.\n- The separate live-only Express update code requires platform liability for negative balances and excludes full Dashboard accounts. Verify the requester’s identity, document the request and check owner information before generating the seven-day code. Confirm owner information and accept sole legal and financial liability for errors from incorrect changes before sending it.\n\nOn November 7, 2026, viewing required absence of full Dashboard access or enabled platform controls. Direct changes required neither full nor Express Dashboard access and platform liability for negative balances (lines 2033–2035). On December 29, 2026, the guide allows viewing across all connected accounts and states only the absence of a Stripe-hosted Dashboard for direct changes (lines 2040–2042). It adds Accounts v2 customer and default-currency instructions and a preview creation example while retaining default replacement and safeguards for deleting default destinations (November lines 147–161, 2099–2119 and December lines 143–167, 2095–2116).\n\nEvidence — [[raw/stripe-connect-payouts-bank-accounts-2026-12-29|Manage payout accounts for connected accounts, December 29]] · December 29, 2026, lines 9, 28–71, 131–172, 261–302, 343–352, 799–868, 2036–2116 and 2118–2151.\n\nRelated — [[stripe]] · [[stripe-payouts]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 connected-account payout destinations\n\nThe November 7, 2026 [[stripe|Stripe]] Connect guide covers collecting, attaching and managing connected-account external bank accounts or debit cards for payouts. It recommends Stripe-hosted or embedded onboarding and separately recommends US Financial Connections for bank accounts. The introductory Link-reuse statement is scoped to Accounts v1. See [collection options](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L9-L57).\n\n### Stripe-hosted and embedded collection\n\nWhen the platform collects requirements, the guide allows opting out using `external_account_collection=false` in the embedded Account Session or the hosted external-account settings. Platforms liable for losses can adjust debit-card collection, require a first bank account to support auto debit and allow up to ten external accounts per currency. US Financial Connections collects bank accounts only. If instant verification fails in this flow, it falls back to manual entry, and the specified bank account attaches after onboarding. The manual form uses the country’s fields. On the server, list linked Financial Connections accounts with both `account_holder[account]` and `Stripe-Account` set to the connected Account ID. Keep the account header on later retrieval and refresh calls and use only configured data permissions. See [settings and linked-account data](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L26-L127).\n\n### Custom US bank collection and attachment\n\nFor platform-collected verification this guide requires live Financial Connections approval and enabling US bank account in Dashboard. Create a server-side SetupIntent with a Customer ID, `automatic_payment_methods[enabled]=true`, `flow_directions[]=outbound`, and optional Financial Connections permissions. Client variants use the SetupIntent secret and account holder’s full name. Handle cancellation, errors and missing details separately from `requires_confirmation`. Create a Bank Account Token on the server from the SetupIntent’s PaymentMethod only after confirmation succeeds, then attach the token as the external payout account. To disable manual fallback, set `payment_method_options[us_bank_account][verification_method]=instant`. The [server retrieval example](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L302-L333) expands `payment_method` and shows `payment_method.us_bank_account.financial_connections_account`, which can be null. The [Web client fixture](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L222-L226) checks `setupIntent.payment_method.financial_connections_account` directly, with no `us_bank_account` segment. The capture leaves the difference unresolved. The outbound-only setup cannot process payments. For dual use, the guide removes `flow_directions` and obtains a mandate. Manual entry in that pattern triggers microdeposit verification.\n\nSee [server setup and Web](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L129-L346), [iOS](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L348-L584), [Android](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L586-L790), and [React Native](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L792-L1007). For manual bank detail validation, use the [country-specific format table and cross-border qualifiers](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L1009-L2029).\n\n### November 2026 Financial Connections for Connect payouts\n\nThe separate November 7 Financial Connections payout guide distinguishes accounts by platform liability for negative balances. Where the platform is liable, including its Custom and Express examples, the guide describes collecting tokenized account and routing numbers for payouts and enabling Financial Connections in hosted Connect Onboarding or the platform's own flow. Where the platform is not liable, including its Standard example, the guide says account onboarding always uses Financial Connections and the platform cannot access additional bank account data for those accounts (Financial Connections payout guide raw lines 9–19 and 28–32).\n\nIn the platform-liable onboarding path, US Stripe platforms can optionally request the account's permission to retrieve additional balances, transactions and ownership data. The guide describes Link bank-detail reuse as a possible way to reduce the number of onboarding steps (Financial Connections payout guide raw lines 19–26). See [[source-stripe-financial-connections#November 2026 Stripe Financial Connections overview|Financial Connections product and geographic scope]] and [[source-stripe-api-financial-connections-accounts-object|Financial Connections Account object]] for the separate routes.\n\n- [[raw/stripe-js-financial-connections-collect-bank-account-token-2026-11-07]] — November 2026 raw reference — Use Financial Connections to collect a bank account Token for payouts.\n\n### Management, currency and destination eligibility\n\nThe guide permits platform viewing for accounts without full Stripe Dashboard access or with platform controls enabled. Its direct create, update and delete workflow requires accounts without either full or Express Dashboard access and platform liability for negative balances. The separate November External Bank Account Create and Delete API references name `controller.requirement_collection=application` for those operations. Their exact operation scopes and the management guide’s Dashboard/loss description should stay attributable to their own sources.\n\nUpdating the connected Account’s `external_account` replaces existing data by default. In the illustrated attach flow the new destination becomes the default for its currency and deletes any previous same-currency default. Use the dedicated External Bank Account or Card Create endpoint to add another destination. Use `default_for_currency` to route among destinations of the same currency. Before deleting a default tied to the Account’s default currency or with another same-currency destination, make another same-currency destination the default. See [Account update attachment](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L273-L298) and [management and safeguards](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2031-L2119).\n\n> [!warning] Contradiction\n> The payout-destinations capture lists non-prepaid local debit cards in Canada, Singapore and the US, with a 9,999 per-payout cap in the corresponding currency, Canada and Singapore instant-only, and other countries unsupported in its table. It rules out a negative payout against a debit card. The separate [[source-stripe-connect-instant-payouts#Account and destination eligibility|Connect Instant Payouts guide]] lists eligible debit cards for additional countries, including Great Britain and Australia. The two tables serve different documented flows and leave overlap for a specific destination unresolved. See [payout destination card restrictions](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2072-L2095) and [Instant Payouts external-account eligibility](../../raw/stripe-connect-instant-payouts-2026-11-07.md#L48-L68).\n\n### Express external-account update code\n\nThis live-only flow requires platform loss liability and excludes full Stripe Dashboard accounts. In Express, the update code takes the place of the usual prompt for existing account details or identity verification. It expires after seven days and can be replaced if it expires before use. Support Associate, Support Specialist, Developer, Administrator and Super Administrator can generate it. Verify the requester’s identity, document the request and check owner information before accepting sole legal and financial liability for errors from an incorrect change and sending the code to the connected account owner. See [update code eligibility, roles and steps](../../raw/stripe-connect-payouts-bank-accounts-2026-11-07.md#L2121-L2154). The guide shows no verified account, successful attachment, code use or payout result.\n\n## Related Pages\n\n- [[source-stripe-payouts#Bank accounts and currencies|Bank accounts and currencies]]\n- [[source-stripe-api-external-account-bank-accounts-create#Currency default|External Bank Account Create and currency default]]\n- [[source-stripe-api-external-account-bank-accounts-delete#Default-destination safeguards|External Bank Account Delete and default safeguards]]\n- [[source-stripe-connect-instant-payouts#Account and destination eligibility|Connect Instant Payouts account and destination eligibility]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-payouts-bank-accounts-2026-12-29|December 29, 2026 · Manage payout accounts for connected accounts]]\n\n- [[raw/stripe-financial-connections-connect-payouts-2026-11-07|November 2026 capture]]\n\n- [[raw/stripe-connect-payouts-bank-accounts-2026-11-07|Manage payout accounts for connected accounts (2026-11-07)]]\n",
+      "quotes": [
+        {
+          "text": "To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter.",
+          "location": "L145"
+        },
+        {
+          "text": "A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard.",
+          "location": "L2042"
+        },
+        {
+          "text": "By default, updating a connected account’s `external_account` value replaces the existing data.",
+          "location": "L2095"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2735-route",
+            "target_path": "wiki/concepts/stripe-payouts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-payouts-bank-accounts#December 29, 2026 · Manage payout accounts for connected accounts|Manage payout accounts for connected accounts]] — Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-payouts-bank-accounts-2026-12-29.md",
+      "raw_sha256": "839b49d8695b95c1d09af6fa97dbfebadea054828a10b4004707f95b4b31d8c4",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 145,
+          "text": "To specify an Accounts v2 object as the customer in an API v1 request, provide its ID in the `customer_account` parameter and don’t include the `customer` parameter."
+        },
+        {
+          "line": 2042,
+          "text": "A platform can view the external accounts of any of its connected accounts. A platform can create, update, or delete external accounts only for connected accounts without access to a Stripe-hosted Dashboard."
+        },
+        {
+          "line": 2095,
+          "text": "By default, updating a connected account’s `external_account` value replaces the existing data."
+        }
+      ],
+      "summary": "A Stripe Connect platform can view every connected account’s payout destinations, but can create, update or delete them only for accounts without a Stripe-hosted Dashboard. Stripe recommends the External Bank Accounts and External Account Cards APIs for Accounts v1 and v2, with no required update for existing v1 integrations managing `external_account`.",
+      "details": "- Use the dedicated create endpoints to add destinations. Updating `external_account` replaces data by default and the illustrated attachment deletes the previous same-currency default. Before deleting a default in the account’s default currency or where another destination shares its currency, first designate another default for that currency.\n- The separate live-only Express update code requires platform liability for negative balances and excludes full Dashboard accounts. Verify the requester’s identity, document the request and check owner information before generating the seven-day code. Confirm owner information and accept sole legal and financial liability for errors from incorrect changes before sending it.",
+      "change": "On November 7, 2026, viewing required absence of full Dashboard access or enabled platform controls. Direct changes required neither full nor Express Dashboard access and platform liability for negative balances (lines 2033–2035). On December 29, 2026, the guide allows viewing across all connected accounts and states only the absence of a Stripe-hosted Dashboard for direct changes (lines 2040–2042). It adds Accounts v2 customer and default-currency instructions and a preview creation example while retaining default replacement and safeguards for deleting default destinations (November lines 147–161, 2099–2119 and December lines 143–167, 2095–2116).",
+      "locator": "December 29, 2026, lines 9, 28–71, 131–172, 261–302, 343–352, 799–868, 2036–2116 and 2118–2151.",
+      "caption": "Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe Connect guide allows a platform to view any of its connected accounts’ external accounts. Direct creation, updates and deletion require the connected account to lack a Stripe-hosted Dashboard. Stripe recommends dedicated bank account and card APIs for Accounts v1 and v2, with no required change for existing v1 `external_account` integrations. Use the create endpoints to add a destination. The illustrated Account update replaces the same-currency default and deletes its predecessor by default. Before deleting a default in the account’s default currency or when another destination shares that currency, first set another same-currency default (lines 9, 293–304, 2040–2042, 2066, 2095–2116).\n\nWhen the platform collects account information as requirements change, it can collect external account details through direct API calls from a custom form. For those accounts, hosted collection is off by default and embedded collection can be disabled with `external_account_collection=false`. To use Financial Connections in hosted or embedded onboarding, a US platform must allow external-account collection for those accounts and select Financial Connections. Failed instant bank verification falls back to manual entry, and the specified bank account attaches after onboarding (lines 28–32, 38–71, 131–141).\n\nCustom US Financial Connections requires approval for live access and enabling US bank account. When using a customer-configured Accounts v2 object as the customer in a v1 request, send its ID in `customer_account` and omit `customer`. Confirm the SetupIntent when it reaches `requires_confirmation`. After successful confirmation, the server can create a bank account token from the PaymentMethod and attach it as a payout destination. Outbound-only setup cannot process payments. Dual use requires removing `flow_directions` and obtaining a mandate, with microdeposit verification for manual entry (lines 131–172, 266–302, 343–352).\n\nIn Express, an authorized platform team member can generate a live-only seven-day update code only when the platform bears responsibility for negative balances, excluding full Dashboard accounts. Before generating the code, verify the requester’s identity, document the request and check that the owner information matches it. Then confirm the owner information and accept sole legal and financial liability for errors from incorrect changes before emailing the code to the owner. The owner enters it in place of the usual verification. Without platform liability, standard verification or Stripe Support applies. Neither setup nor code issuance demonstrates a completed payout (lines 2118–2151).",
+        "On November 7, 2026, platforms could view destinations for accounts lacking full Dashboard access or with platform controls enabled. Direct changes required absence of both full and Express Dashboard access plus platform liability for negative balances (lines 2033–2035). On December 29, 2026, viewing covers every connected account and the direct-change rule names only absence of a Stripe-hosted Dashboard (lines 2040–2042). The separate live-only Express update code still requires platform liability, excludes full Dashboard accounts and lasts seven days (November lines 2125–2133 and December lines 2122–2130).\n\nNovember described adding `external_account` on Account creation or update and illustrated `/v1/accounts/{id}/external_accounts`. December recommends dedicated bank and card APIs for both account versions and permits existing v1 `external_account` integrations to continue. Its `/v1/external_accounts` example sets `Stripe-Account` to the connected account ID and `Stripe-Version` to `2025-04-30.preview`. This preview example establishes no general migration requirement. Both guides retain default replacement on Account update. Before deleting the existing default external account for a currency, both require designating another default for that currency if it matches the account’s default currency or another destination shares it. December adds v2 `defaults.currency` alongside v1 `account.default_currency` (November lines 2070, 2099–2119 and December lines 9, 2066, 2095–2116).\n\nNovember’s custom US SetupIntent instructions used `customer`. December retains that Customer example but explicitly requires `customer_account` and omission of `customer` for a customer-configured v2 Account used as the customer in a v1 request (November lines 139–161 and December lines 141–167). React Native instructions change from `confirmSetup` and `SetupIntents.Status` to `confirmSetupIntent` and `SetupIntent.Status`, retaining successful confirmation before server token creation. Android’s dependency example moves from `23.25.1` to `24.2.0` without establishing a new minimum (November lines 607, 859–861 and December lines 614, 866–868). The mandate link changes from Elements to direct API, while dual use still requires removing `flow_directions`, obtaining a mandate and verifying manual entries by microdeposit (November lines 339–346 and December lines 345–352)."
+      ]
+    },
+    "review": {
+      "job_id": "S2735",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing Accounts v1 replacement warning at topic line 66 agrees with November lines 296 and 2099 and December lines 302 and 2095. The source and both standalone answers are grounded in the dated captures. They distinguish direct management permissions from Express update-code eligibility, preserve default replacement and deletion safeguards, and correctly separate Accounts v2 instructions from preview and SDK examples. The three quotes match December lines 145, 2042 and 2095. The reciprocal caption accurately scopes direct management and resolves to the dated chapter. The local checks reported no findings. Neither capture establishes live availability or payout completion.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2735-route"
+      ]
+    },
+    "review_sha256": "61a933ff5cbdc04b9b43e4cac49311d9449f3c9dad65562f8ac2b721d3ce0a81",
+    "worker_sha256": "adc5bdb805195aba01f5a98dbdbf879df6d83da9a02349df7109c60e785a5f79",
+    "baseline": "9b319d84ed5f0c79519a41ea469b42258c36c9904609a95123bb6baf0d88e862"
+  }
+}

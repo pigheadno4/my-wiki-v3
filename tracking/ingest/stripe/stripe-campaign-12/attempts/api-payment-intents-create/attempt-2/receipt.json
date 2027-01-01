@@ -1,0 +1,136 @@
+{
+  "job_id": "api-payment-intents-create",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/payment_intents/create",
+  "raw_path": "raw/stripe-api-payment-intents-create-2026-11-07.md",
+  "raw_sha256": "0121afab70ff12353f3d010ddfdbfbf8cd1d528e2667aac2a1e0d74ce01eea94",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    },
+    {
+      "start": 81,
+      "end": 155
+    },
+    {
+      "start": 156,
+      "end": 230
+    },
+    {
+      "start": 231,
+      "end": 305
+    },
+    {
+      "start": 306,
+      "end": 380
+    },
+    {
+      "start": 381,
+      "end": 455
+    },
+    {
+      "start": 456,
+      "end": 530
+    },
+    {
+      "start": 531,
+      "end": 605
+    },
+    {
+      "start": 606,
+      "end": 670
+    },
+    {
+      "start": 671,
+      "end": 713
+    }
+  ],
+  "quotes": [
+    {
+      "text": "it’s equivalent to creating and confirming the PaymentIntent in the same call.",
+      "location": "raw/stripe-api-payment-intents-create-2026-11-07.md:11"
+    },
+    {
+      "text": "(Default) Stripe asynchronously captures funds when the customer authorizes the payment.",
+      "location": "raw/stripe-api-payment-intents-create-2026-11-07.md:407"
+    },
+    {
+      "text": "Payment methods attached to other Accounts cannot be used with this PaymentIntent.",
+      "location": "raw/stripe-api-payment-intents-create-2026-11-07.md:442"
+    },
+    {
+      "text": "Set to `true` to fail the payment attempt if the PaymentIntent transitions into `requires_action`.",
+      "location": "raw/stripe-api-payment-intents-create-2026-11-07.md:450"
+    },
+    {
+      "text": "If you omit this parameter with `confirm=true`, `customer.default_source` attaches as this PaymentIntent’s payment instrument",
+      "location": "raw/stripe-api-payment-intents-create-2026-11-07.md:650"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe entries through the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 16-26 and entries at 126, 430, 459, 568 and 737",
+      "finding": "Routes the main Payment Intents source and concept plus integration-specific endpoint links."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 24-42, 52-66 and 80-94",
+      "finding": "Existing principal route covers intent creation and reuse, lifecycle, descriptor error, capture defaults with dated evidence, Endive parameter boundary and independent outcome verification."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "lines 120-136 and 145-165",
+      "finding": "Routes dated SDK compatibility, general method selection and manual confirmation, action failure and legacy migration guides."
+    },
+    {
+      "path": "wiki/sources/source-stripe-inapp-migrate-confirmation-tokens.md",
+      "scope": "lines 37-64",
+      "finding": "Covers server create/confirm, request-over-token precedence, separate setup and mobile action handling."
+    },
+    {
+      "path": "wiki/sources/source-stripe-migrate-basic-card-integration.md",
+      "scope": "lines 23-34",
+      "finding": "Covers manual confirmation and SDK action handling, plus allowlist compatibility and historical version distinctions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-mobile-payment-element-link.md",
+      "scope": "lines 40-60",
+      "finding": "Routes Create API for compatibility and keeps the mobile Link sandbox scope separate."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ng-card-set-up-future-payments.md",
+      "scope": "lines 28-35",
+      "finding": "Routes this reference for optional mandate_data with confirm=true and preserves saved-method consent conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "line 213",
+      "finding": "Already retains the confirm=true and omitted payment_method Customer default-source fallback."
+    }
+  ],
+  "findings": [
+    "POST /v1/payment_intents creates and returns an Intent. An unconfirmed example has no attached method and status requires_payment_method. confirm defaults false; true attempts confirmation during creation and admits confirm parameters.",
+    "Capture and confirmation settings are separate. The parameter prose names automatic_async as capture default, but the example omits capture_method and shows automatic. Automatic confirmation may use the publishable key and needs no repeat after next actions. Manual attempts require the secret key and explicit server confirmation again after actions return the Intent to requires_confirmation.",
+    "The allowlist returns a compatible subset based on remaining parameters, while exclusions and enabled Dashboard-compatible methods are separate controls. Amount and currency are marked optional in the parameter list but both appear in the example. A supplied amount is a positive integer in minor units with the described minimum and eight-digit bound.",
+    "Supplying a PaymentMethod attached to a Customer requires the matching customer ID. The separate customer_account field identifies the Account representing the customer, and methods attached to other Accounts cannot be used. With the applicable Customer or Account supplied and setup_future_usage set, the documented future-use attachment follows confirmation and required actions, with generated_card for a non-wallet card_present method instead. Request values take precedence over overlapping ConfirmationToken properties.",
+    "error_on_requires_action fails a requires_action attempt only on create with confirm=true. The same flag gates mandate, mandate_data, off_session and return_url. Omitting payment_method with confirm=true invokes the documented customer.default_source migration behavior. A card charge errors with statement_descriptor and uses statement_descriptor_suffix. Connect fee collection is capped at total captured."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The current wiki distributes Create API facts across migration, lifecycle, mobile, and specialist pages. A scoped section on the main Payment Intents source would expose cross-cutting creation choices, Account ownership and attachment behavior, confirm-only arguments and the concrete capture fixture disagreement together without restating method tables.",
+  "proposed_routing": "Add a cited Create API contract section under The Payment Intents API implementation guide in source-stripe-payment-intents.md. Cross-link the existing descriptor and asynchronous-capture sections, confirmation-token and legacy-migration references, and the separately versioned REST/SDK allowlist boundary. Use raw locators for nested schemas, enum listings, and Connect fields.",
+  "uncertainties": [
+    "The omitted capture_method example conflicts with the reference's automatic_async default prose. Keep both dated and do not derive the first affected API version or actual default from the sample.",
+    "The optional labels on amount/currency and their presence in a single sample do not establish when omission succeeds. Nested field constraints, confirmed outcome and account or method eligibility are outside this example."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment_intents/create documents POST /v1/payment_intents. Attach a payment method and confirm to continue, or create and attempt confirmation together with confirm=true, which defaults false and allows Confirm API parameters (raw lines 5-22 and 412-413). The example uses amount, currency and automatic methods, returns an unconfirmed test Intent, and shows capture_method=automatic despite automatic_async being the parameter prose's default (raw lines 15-84 and 388-410). The method allowlist returns the compatible subset; Dashboard-enabled automatic methods also require compatibility (raw lines 88-89 and 397-398). Automatic confirmation permits a publishable key without an extra confirmation after next actions. Manual attempts require the secret key and explicit server re-confirmation from requires_confirmation after actions. Values supplied directly override matching token fields (raw lines 415-427). If the supplied PaymentMethod is attached to a Customer, also supply that Customer's matching customer ID (raw line 650). The separate customer_account field identifies an Account representing the customer, and methods attached to other Accounts cannot be used (raw lines 439-444). In the applicable supplied Customer or Account branch, setup_future_usage allows attachment after confirmation and completion of required customer actions. The non-wallet card_present exception attaches a generated_card instead (raw lines 432-444 and 672-677). The requires-action failure switch is confirm-only. Mandate, mandate data, off_session and return_url are also confirm-only. The migration fallback uses customer.default_source when confirming without payment_method. Card statement_descriptor returns an error and the suffix is the card-specific field (raw lines 449-450, 626-650, 669-670 and 690-700). The return is a PaymentIntent (raw lines 711-713). The capture leaves the fixture/default disagreement, omission acceptance for amount and currency, eligibility and actual payment outcome unverified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payment_intents/create via a scoped Create API section in the existing Payment Intents implementation source and its concept route. Current entries already cover lifecycle, async capture, the descriptor error, token precedence, legacy fallback and selected integration restrictions. The capture adds a unified factual endpoint contract for confirmation/capture modes, Customer versus Account ownership and attachment, action failure and confirm-only argument gates (raw lines 388-450, 626-650 and 669-700). Use the linked enum and nested schema routes for navigation rather than treating them as eligibility. Preserve the dated 2026-10-28.endive unconfirmed fixture and its disagreement with the prose default (raw lines 15-84 and 400-410), the optional amount and currency labels, and independent evidence boundaries for Endive request version, method availability, payment success and settlement."
+  }
+}

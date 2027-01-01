@@ -1,0 +1,74 @@
+{
+  "job_id": "js-payment-intents-confirm-boleto-payment",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/js/payment_intents/confirm_boleto_payment",
+  "raw_path": "raw/stripe-js-payment-intents-confirm-boleto-payment-2026-11-07.md",
+  "raw_sha256": "85e7fe067cc4783a63bc3a64079ee5f26319e41a5ace4b36633294ade354d2a6",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 101
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`stripe.confirmBoletoPayment(clientSecret: string, data?: object, options?: object)`",
+      "location": "raw/stripe-js-payment-intents-confirm-boleto-payment-2026-11-07.md:7"
+    },
+    {
+      "text": "If you have already attached a `PaymentMethod` you can call this method without needing to provide any additional data.",
+      "location": "raw/stripe-js-payment-intents-confirm-boleto-payment-2026-11-07.md:16"
+    },
+    {
+      "text": "The Boleto private beta does not handle the next actions for you automatically",
+      "location": "raw/stripe-js-payment-intents-confirm-boleto-payment-2026-11-07.md:37"
+    },
+    {
+      "text": "Must be 8 digits long.",
+      "location": "raw/stripe-js-payment-intents-confirm-boleto-payment-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–11, read in this lane",
+      "finding": "Routes the Stripe catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Boleto sources lines 400–403",
+      "finding": "Separates Boleto product, acceptance and invoice routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-payment-intents.md",
+      "scope": "Webhook Events, lines 111–122",
+      "finding": "Classifies Boleto as delayed confirmation and separates fulfillment from client submission."
+    },
+    {
+      "path": "wiki/sources/source-stripe-boleto-accept-payment.md",
+      "scope": "Key details from the 2026-05-07 guide, line 23",
+      "finding": "The historical Direct API guide's client branch describes modal display by default and allows handleActions:false for manual display, differing from the browser leaf's private beta wording."
+    },
+    {
+      "path": "wiki/sources/source-stripe-js.md",
+      "scope": "Direct PaymentIntent and SetupIntent browser methods",
+      "finding": "Routes per-method confirm and vouchers generically without a Boleto beta caveat."
+    }
+  ],
+  "findings": [
+    "The browser confirm method accepts an Intent client secret plus collected data, an existing PaymentMethod ID, or an already attached PaymentMethod. The collected-data example lists Brazilian CPF/CNPJ, billing info, 8-digit CEP and BR country.",
+    "The dated leaf explicitly says handleActions:false for its private beta and manual next-action handling such as voucher display. The older cited product guide describes a default modal for its Direct API browser branch. Preserve both dated statements without inferring rollout, one current default, or conflicting real execution.",
+    "The callback can take several seconds and documents handling of error results. A browser call or voucher does not establish payment; the PaymentIntent concept separately covers asynchronous fulfillment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A short dated Boleto method note exposes its private-beta manual next-action instruction next to the existing guide's different modal default. That is an actionable retrieval gap despite the large /js method catalog.",
+  "proposed_routing": "Add a November Stripe.js confirmBoletoPayment distinction to wiki/sources/source-stripe-boleto-accept-payment.md near Key details from the 2026-05-07 guide, with exact raw locators and a cross-link from wiki/sources/source-stripe-js.md#Direct PaymentIntent and SetupIntent browser methods. Keep the existing asynchronous fulfillment route.",
+  "uncertainties": [
+    "The browser leaf omits additional prerequisites and does not establish whether current merchant eligibility or modal defaults changed. The historical guide's general integration statement and this private-beta wording are separate scope.",
+    "No tagged confirmation result, voucher display action payload or paid transaction is shown by this leaf."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/js/payment_intents/confirm_boleto_payment documents the browser Stripe.js confirmBoletoPayment method for a PaymentIntent. Supply the client secret and either collected payment data or an existing PaymentMethod ID; if already attached, no additional payment method data is needed. The capture says the full flow has other prerequisites elsewhere and recommends form submission guarding and visible errors while confirmation runs (raw lines 5-31, raw lines 76-95). The leaf specifically says set handleActions to false because the private beta does not handle next actions such as displaying Boleto details automatically (raw lines 33-37). Collected data includes CPF or CNPJ, billing name/email/address and Brazilian postal code/country restrictions (raw lines 39-68). The title-only examples show no observed confirmation or payment (raw lines 70-101).",
+    "Q2": "https://docs.stripe.com/js/payment_intents/confirm_boleto_payment should be source_required as a dated method note in the existing Boleto acceptance route. Its private-beta next-action instruction at raw lines 33-37 differs in scope from the May Boleto guide’s Direct API browser branch, which describes a default modal and optional manual display. Keep both dated descriptions, preserve the method's separate existing/new/attached alternatives (raw lines 14-16, raw lines 39-95), and link the S37 browser method overview. Treat linked integration prerequisites and voucher state behavior as separate navigation. The capture does not settle current availability, automatic display outside the beta, or actual voucher payment."
+  }
+}

@@ -1,0 +1,77 @@
+--- raw/stripe-connect-charges-2026-11-07.md
++++ raw/stripe-connect-charges-2026-12-29.md
+@@ -11,22 +11,13 @@
+ - [Direct charges](https://docs.stripe.com/connect/charges.md#direct): payments made directly to a connected account. Funds then transfer from the connected account to Stripe or the platform account as fees.
+ - Indirect charges: Payments made to your platform. Funds then transfer from your platform to Stripe as fees and to the connected account as its portion of the payment. Indirect charges include [destination charges](https://docs.stripe.com/connect/charges.md#destination) and [separate charges and transfers](https://docs.stripe.com/connect/charges.md#separate-charges-transfers), which differ in the way they transfer funds from your platform to connected accounts.
+ 
+-The following table describes many factors to consider when choosing which charge type to use. Your platform’s business model is particularly important because it can affect how funds flow through Stripe. To review Stripe’s recommendations for your business, refer to your [platform profile](https://dashboard.stripe.com/settings/connect/platform-setup).
++The following table describes many factors to consider when choosing which charge type to use. Your platform’s business model is particularly important because it can affect how funds flow through Stripe. To review recommendations for your business, refer to your [platform profile](https://dashboard.stripe.com/settings/connect/platform-profile).
+ 
+ | Charge type | Use cases | Examples |
+ | --- | --- | --- |
+-| [Direct charges](https://docs.stripe.com/connect/charges.md#direct) | - Your connected accounts transact directly with their customers, who are often unaware of your platform’s existence.
+-- Each transaction involves a single connected account and a single customer.
+-- You want to choose whether Stripe debits fees from your connected accounts or from your platform. | - An e-commerce platform for independent sellers.
+-- A Software as a Service (SaaS) platform, such as an accounting platform that enables invoice payments. |
+-| [Destination charges](https://docs.stripe.com/connect/charges.md#destination) | - Customers transact with your platform for products or services provided by your connected accounts.
+-- Each transaction involves a single connected account and a single customer.
+-- Stripe debits fees from your platform account. | - A branded service that uses independent contractors, such as a rideshare app.
+-- A business services marketplace, such as a website that matches contractors with homeowners. |
+-| [Separate charges and transfers](https://docs.stripe.com/connect/charges.md#separate-charges-transfers) | - Individual transactions can involve multiple connected accounts.
+-- You can create a charge before knowing the connected account.
+-- You can create a charge before being able to transfer the funds.
+-- Stripe debits fees from your platform account. | - An e-commerce marketplace that allows a single shopping cart for goods sold by multiple businesses |
++| [Direct charges](https://docs.stripe.com/connect/charges.md#direct) | - Your connected accounts transact directly with their customers, who are often unaware of your platform’s existence. - Each transaction involves a single connected account and a single customer. - You want to choose whether Stripe debits fees from your connected accounts or from your platform. | - An e-commerce platform for independent sellers. - A Software as a Service (SaaS) platform, such as an accounting platform that enables invoice payments. |
++| [Destination charges](https://docs.stripe.com/connect/charges.md#destination) | - Customers transact with your platform for products or services provided by your connected accounts. - Each transaction involves a single connected account and a single customer. - Stripe debits fees from your platform account. | - A branded service that uses independent contractors, such as a rideshare app. - A business services marketplace, such as a website that matches contractors with homeowners. |
++| [Separate charges and transfers](https://docs.stripe.com/connect/charges.md#separate-charges-transfers) | - Individual transactions can involve multiple connected accounts. - You can create a charge before knowing the connected account. - You can create a charge before being able to transfer the funds. - Stripe debits fees from your platform account. | - An e-commerce marketplace that allows a single shopping cart for goods sold by multiple businesses |
+ 
+ You can use multiple charge types if that’s appropriate for your business. Watch this video to compare the charge types and choose the appropriate option for your Connect integration.
+ [Watch on YouTube](https://www.youtube.com/watch?v=wJd9A3SQJuE)
+@@ -62,7 +53,7 @@
+ 
+ With this charge type:
+ 
+-- You create a charge on your platform, so the payment appears in your platform’s balance. A portion of the funds immediately transfers to the connected account’s balance (see the funds flow diagrams below).
++- You create a charge on your platform, so the payment appears in your platform’s balance. A portion of the funds immediately transfers to the connected account’s balance (see the destination charge funds flow diagrams).
+ - The portion of the funds that remains in your platform balance represents the fee you charge your connected account.
+ - Refunds and chargebacks reduce your platform’s balance.
+ - Stripe debits fees from your platform’s balance.
+@@ -105,7 +96,7 @@
+ 
+ Funds flow for separate charges and transfers with multiple connected accounts
+ 
+-> Separate charges and transfers support cross-region funds flows between platforms and connected accounts only in certain regions. For other regions, the platform and connected account must be in the same region unless using `on_behalf_of`. For more information about cross-region support, see [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md).
++> Separate charges and transfers support cross-region funds flows between platforms and connected accounts only in certain regions. For other regions, the platform and connected account must be in the same region. For more information about cross-region support, see [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md).
+ 
+ For more information about separate charges and transfers, see [Separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md).
+ 
+@@ -117,7 +108,7 @@
+ - Uses the fee structure for the connected account’s country.
+ - Uses the [connected account’s statement descriptor](https://docs.stripe.com/connect/statement-descriptors.md).
+ - Uses the connected account’s address and phone number (rather than the platform’s) on the customer’s statement if the connected account is in a different country than the platform.
+-- Pays out a connected account, depending on the days specified in its `delays_days` setting.
++- Pays out a connected account, depending on the days specified in its `delay_days` setting.
+ 
+ ## Stripe fees
+ 
+@@ -137,17 +128,9 @@
+ 
+ | Charge Types | Pending Refunds |
+ | --- | --- |
+-| **Direct charges** | Stripe debits the refund amount from the connected account’s balance directly when you create a refund.
+-
+-If the connected account’s balance is insufficient, we set the refund status to `pending`. When the connected account’s balance has enough funds, Stripe automatically processes pending refunds in the order they were created and updates their status to `successful`. |
+-| **Destination charges** | Stripe debits your platform balance for the refund amount. You can reverse the transfers made to your connected accounts to recover your refund cost.
+-
+-If your platform’s account balance doesn’t have the funds when you [issue the Refund](https://docs.stripe.com/connect/destination-charges.md#issue-refunds), we set the refund status to `pending`. When your platform’s balance has enough funds, Stripe automatically processes pending refunds and updates their status to `successful`.
+-
+-If the refund request also attempts a transfer reversal, but the connected account has an insufficient balance, the refund request returns an error instead of creating a refund with `pending` status. |
+-| **Separate charges and transfers** | Stripe debits your platform balance for the refund amount. You can reverse the transfers made to your connected accounts to recover your refund cost.
+-
+-If your platform’s account balance doesn’t have the funds when you [issue the Refund](https://docs.stripe.com/connect/separate-charges-and-transfers.md#issue-refunds), we set the refund status to `pending`. When your platform balance has enough funds, Stripe automatically processes pending refunds and updates their status to `successful`. |
++| **Direct charges** | Stripe debits the refund amount from the connected account’s balance directly when you create a refund.  If the connected account’s balance is insufficient, we set card refunds to `pending`, and refunds for other payment method types fail. When the connected account’s balance has enough funds, Stripe automatically processes pending refunds in the order they were created and updates their status to `succeeded`. If the connected account’s balance is still insufficient 45 days after you create the refund, the refund [fails](https://docs.stripe.com/refunds.md#failed-refunds) with a `failure_reason` of `insufficient_funds`. |
++| **Destination charges** | Stripe debits your platform balance for the refund amount. You can reverse the transfers made to your connected accounts to recover your refund cost.  If your platform’s account balance doesn’t have the funds when you [issue the Refund](https://docs.stripe.com/connect/destination-charges.md#issue-refunds), we set card refunds to `pending`, and refunds for other payment method types fail. When your platform’s balance has enough funds, Stripe automatically processes pending refunds and updates their status to `succeeded`. If your platform’s balance is still insufficient 45 days after you create the refund, the refund [fails](https://docs.stripe.com/refunds.md#failed-refunds) with a `failure_reason` of `insufficient_funds`.  If the refund request also attempts a transfer reversal, but the connected account has an insufficient balance, the refund request returns an error instead of creating a refund with `pending` status. |
++| **Separate charges and transfers** | Stripe debits your platform balance for the refund amount. You can reverse the transfers made to your connected accounts to recover your refund cost.  If your platform’s account balance doesn’t have the funds when you [issue the Refund](https://docs.stripe.com/connect/separate-charges-and-transfers.md#issue-refunds), we set card refunds to `pending`, and refunds for other payment method types fail. When your platform balance has enough funds, Stripe automatically processes pending refunds and updates their status to `succeeded`. If your platform’s balance is still insufficient 45 days after you create the refund, the refund [fails](https://docs.stripe.com/refunds.md#failed-refunds) with a `failure_reason` of `insufficient_funds`. |
+ 
+ ## Disputes and chargebacks
+ 

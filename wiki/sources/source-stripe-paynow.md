@@ -2,14 +2,30 @@
 title: "Stripe: PayNow Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: https://docs.stripe.com/payments/paynow
+canonical_url: "https://docs.stripe.com/payments/paynow"
 raw_files:
+  - "stripe-payments-paynow-2026-12-29.md"
   - "stripe-payments-paynow-2026-11-07.md"
   - "stripe-paynow-2025.md"
 tags: [stripe, real-time-payments, paynow, singapore, sgd, qr-code, connect, terminal, billing]
 ---
+
+## December 29, 2026 · PayNow payments
+
+Stripe’s December 29, 2026 guide covers single-use domestic PayNow payments from Singapore customers to Singapore businesses for SGD 0.50 to SGD 200,000.00. Customers authorize each QR payment in a participating app within 1 hour.
+
+- Activation is immediate subject to review. Contact Stripe support with questions about disabled access. PayNow prohibits MCCs 5172, 5541, 5542 and 5983 in addition to Stripe’s category restrictions.
+- For Connect, enable PayNow on the platform, request `paynow_payments` for accepting connected accounts and set correct MCCs for those without the full Stripe Dashboard. Charge type determines the merchant of record. The bank or app may show neither account’s name. The default payee is `STRIPE PAYMENTS SINGAPORE PTE. LTD.`, and `PaymentIntent.statement_descriptor` cannot change it for an individual payment.
+
+November 7, 2026 excluded Radar and said the Connect app displayed the merchant name determined by charge type (lines 120, 161, 203–207). December 29, 2026 lists Radar with plan-dependent features and separates merchant of record from the payee name shown by the bank or app (lines 137–142, 171, 213–217). Both require `send_invoice` for Billing invoices and subscriptions. December explicitly says customers authorize each invoice themselves (November lines 131–145, December lines 141–155).
+
+Evidence — [[raw/stripe-payments-paynow-2026-12-29|PayNow payments, December 29]] · December 29, 2026 lines 11–14, 24–61, 113–161, 163–171, 173–209 and 211–217.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -53,6 +69,8 @@ On the bank statement and in bank or app payment details, the customer sees `STR
 - [[source-stripe-terminal-additional-payment-methods]] — separate Terminal integration guidance
 
 ## Raw Sources
+
+- [[raw/stripe-payments-paynow-2026-12-29|December 29, 2026 · PayNow payments]]
 
 - [[raw/stripe-payments-paynow-2026-11-07]] — November 7, 2026 full PayNow overview
 - [[raw/stripe-paynow-2025]] — May 6, 2026 full PayNow overview, including dated pricing

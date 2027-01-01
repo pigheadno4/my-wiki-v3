@@ -1,0 +1,26 @@
+--- raw/stripe-billing-scripts-stripe-authored-2026-11-07.md
++++ raw/stripe-billing-scripts-stripe-authored-2026-12-29.md
+@@ -21,6 +21,8 @@
+ | Set a minimum charge threshold. | Customer balance | [Minimum amount before collection](https://docs.stripe.com/billing/scripts/stripe-authored/customer-balance.md#minimum-amount-before-collection) | Use this script to avoid collecting on small invoices by deferring them to the customer balance until the total owed reaches a threshold you define. Use it when you want to accumulate charges across billing cycles before collecting, or avoid charging customers for small amounts. |
+ | Set a maximum of credit to apply to a single invoice. | Customer balance | [Maximum credit per invoice](https://docs.stripe.com/billing/scripts/stripe-authored/customer-balance.md#maximum-credit-per-invoice) | Use this script when you want to spread credits across multiple billing cycles instead of applying them all at once, or when business rules require limiting credit usage per invoice. |
+ | Put metered usage items and licensed items on separate invoices. | Invoice item creation and routing | [Separate invoice for metered items](https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing.md#separate-invoice-for-metered-items) | Use this script when your finance team needs to reconcile usage charges separately from recurring seat or license fees, or when your customers expect different invoices for them. |
++| Skip partial-period prorations for selected products. | Invoice item creation and routing | [Skip creating a partial period proration item](https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing.md#skip-creating-partial-period-proration-item) | Use this script to skip partial-period prorations for products selected by metadata while continuing to invoice full billing periods. |
++| Omit unused metered items from invoices. | Invoice item creation and routing | [Remove zero-quantity metered items before creation](https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing.md#remove-zero-quantity-metered-items-before-creation) | Use this script to skip creating metered items with a quantity of exactly zero. Optionally restrict it to products selected by metadata. |
+ | Calculate prorations by hours, days, weeks, or months. | Proration | [Prorate by custom interval](https://docs.stripe.com/billing/scripts/stripe-authored/proration.md#prorate-by-custom-interval) | Use this script whenever your business needs proration calculated in units larger than a second, whether to match regional billing conventions, align with contractual terms, or reduce customer confusion caused by fractional amounts. |
+ | Refund or charge the full amount for some items in a subscription. | Proration | [Credit and debit full product price](https://docs.stripe.com/billing/scripts/stripe-authored/proration.md#credit-and-debit-full-product-price) | Use this script when certain products on a subscription aren’t prorated. For example, a flat support fee or a platform access charge that’s always billed in full regardless of when the subscription changes. |
+ | Apply a percentage discount with a maximum amount. | Discount calculation | [Percent off up to maximum](https://docs.stripe.com/billing/scripts/stripe-authored/discount-calculation.md#percent-off-up-to-maximum) | Use this script to offer a percentage discount while limiting the maximum discount exposure on an invoice. |
+@@ -38,12 +40,12 @@
+ 
+ ### Limitations
+ 
+-Scripts currently have the following limitations:
++Scripts have the following limitations:
+ 
+ - You can only run one script for each billing behavior or extension point at a time.
+ - Billing scripts run for subscriptions with [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode.md) (available for API versions [2025-06-30.basil](https://docs.stripe.com/changelog/basil/2025-06-30/billing-mode.md) and later). They also run for pricing plan and license fee subscriptions.
+ - **Discount calculation:** The [discount calculation extension point](https://docs.stripe.com/extensions/extension-points.md) also supports classic billing mode.
+-- Scripts don’t currently support invoices that require e-mandates for India recurring payments (invoices with INR for their currency).
++- Scripts don’t support invoices that require e-mandates for India off-session payments (invoices with INR for their currency).
+ - Scripts don’t affect standalone invoices that aren’t associated with a subscription.
+ - For Checkout Sessions, scripts that require flexible billing mode only run if [mode](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-mode) is set to `subscription` and [billing_mode](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-subscription_data-billing_mode) is set to `flexible`.
+ - Scripts can’t be shared to [connected accounts](https://docs.stripe.com/connect/saas/tasks/create.md) through [Stripe Connect](https://docs.stripe.com/connect.md).

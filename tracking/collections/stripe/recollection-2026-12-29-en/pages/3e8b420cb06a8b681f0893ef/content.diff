@@ -1,0 +1,33 @@
+--- raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-11-07.md
++++ raw/stripe-agentic-commerce-agents-link-agent-wallet-use-link-wallet-pay-online-2026-12-29.md
+@@ -17,6 +17,8 @@
+ 3. The customer approves it on the Link website or in the mobile app.
+ 4. Your agent polls until the request is approved or denied.
+ 5. Your agent retrieves the credential and pays the seller.
++
++To make purchases up to an approval threshold without asking the customer each time, [pay with Link balance](https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/balance-and-approval-policies.md).
+ 
+ ## Integration checklist
+ 
+@@ -102,7 +104,7 @@
+ | `--merchant-name` | Conditional | Required for virtual cards. Omit for `shared_payment_token` and `link_pay_token`. |
+ | `--merchant-url` | Conditional | The product or seller page. Required for virtual cards. Omit for `shared_payment_token` and `link_pay_token`. |
+ | `--credential-type` | No | `card` (default), `shared_payment_token`, or `link_pay_token`. |
+-| `--network-id` | Conditional | Required for `shared_payment_token`. Get it from `link-cli mpp decode`. |
++| `--network-id` | Conditional | Required for `shared_payment_token`. Use `link-cli mpp decode` for MPP endpoints, or parse the seller’s [payment handler](https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking.md#return-supported-payment-handlers). |
+ | `--merchant-account-id` | Conditional | The `acct_...` value read from `data-stripe-merchant-account`. Required with `--credential-type link_pay_token`. |
+ | `--currency` | No | Three-letter ISO code. Defaults to `usd`. |
+ | `--payment-method-id` | No | Which saved method to charge. Defaults to the customer’s default, or the first eligible one. |
+@@ -312,6 +314,12 @@
+ | `amount` and `currency` | The payment’s amount and currency. |
+ | `refund_details` | Amount, currency, state, and creation time, when a refund exists. |
+ 
++## Manually add a buffer to your payment limit 
++
++Tips, item substitutions, and foreign exchange can make a final charge slightly different from the price your agent sees at checkout. By default, Link adds a dynamic buffer to each spend request, so the seller can charge a little more than `amount`. Buffers are automatically computed to increase payment success rates while still protecting the customer. The spend request response shows the buffer in the `buffer_amount` field, denominated in the smallest currency unit. Buffers can’t be set for balance-transfer and machine-payment spend requests.
++
++To set the buffer yourself, pass `buffer_amount` when you create or update a spend request. The value is an integer in the smallest unit of the spend request’s currency, from `0` up to the spend request’s `amount`. You can change it until the customer approves the request. To remove automatic buffering, set `buffer_amount` to `0`.
++
+ ## Increasing the amount on an approved request 
+ 
+ Agents may not always know the final price at approval time. A checkout might need card details before it reveals shipping or tax. To increase the amount on an already approved request, update the request, then ask for approval again:

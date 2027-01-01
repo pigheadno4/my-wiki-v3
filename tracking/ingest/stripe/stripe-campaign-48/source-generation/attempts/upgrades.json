@@ -1,0 +1,227 @@
+{
+  "order": {
+    "job_id": "upgrades",
+    "canonical_url": "https://docs.stripe.com/upgrades",
+    "raw_path": "raw/stripe-upgrades-2026-11-07.md",
+    "raw_sha256": "4b5e0b065f0f353aae6c6ad6fe6d6153116678ab88218100ae309c22c5e46ba3",
+    "raw_lines": 254,
+    "complete_lines": [
+      1,
+      254
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-sdks",
+      "stripe-api-operations",
+      "stripe-3d-secure",
+      "stripe-ab-testing-payment-methods",
+      "stripe-accounts-v2",
+      "stripe-ach-direct-debit"
+    ],
+    "sources": [
+      "source-stripe-api-versioning",
+      "source-stripe-sdks-versioning",
+      "source-stripe-legacy-apis",
+      "source-stripe-3d-secure-authentication-flow",
+      "source-stripe-3ds-import",
+      "source-stripe-3ds-sigma-query",
+      "source-stripe-a-b-testing-payment-methods",
+      "source-stripe-accept-a-payment"
+    ],
+    "historical_candidates": [
+      {
+        "prior_url": "https://docs.stripe.com/payments/upgrades",
+        "prior_raw": "raw/stripe-upgrade-integration-2025.md",
+        "possible_sources": [
+          "wiki/sources/source-stripe-legacy-apis.md"
+        ]
+      }
+    ],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "upgrades",
+          "start": 1798274066.5488021,
+          "end": 1798274095.9657679,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 29.41696572303772,
+          "bytes": 36940,
+          "usage": {
+            "input_tokens": 22130,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 835,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "ceb6c9bf2fc17c78deeb59882f07baee904d837f520a3dc7f3c055be8c6d406a",
+          "session_sha256": "8c77563cf1b222048ab737d4e1902ea184de26df99848acfb800982df3a652f1",
+          "answer_sha256": "c9f753eda817183686b391908944c20e0d0451fb971a3de48e3675b83f691c8e"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "This setting is independent of the API version used by your server-side SDK. Thin event payloads are unversioned.",
+              "location": "L188"
+            },
+            {
+              "text": "You can set `snapshot_api_version` only when you create an event destination.",
+              "location": "L190"
+            },
+            {
+              "text": "For other versions, use the API to set a specific version.",
+              "location": "L202"
+            },
+            {
+              "text": "After the upgrade is successful, disable the old webhook endpoint to stop your server from returning `400` status. If you don’t disable it, this might cause issues with integrations that rely on a `200` response.",
+              "location": "L239"
+            },
+            {
+              "text": "After you disable the old webhook endpoint, Stripe won’t re-deliver events that returned a `400`.",
+              "location": "L241"
+            }
+          ],
+          "title": "API Version Selection and Integration Upgrades",
+          "summary": "The November 7, 2026 upgrade guide described how to select and test a target API version, adapt request handling, replace snapshot event destinations and migrate webhook endpoints in stages while retaining a rollback option.",
+          "details": "- Stripe recommended checking existing request versions in Workbench, reviewing relevant breaking changes in the changelog and updating code to handle changed responses. Developers could test newer API calls with the `Stripe-Version` header in live mode or a sandbox. The guide also covered SDK version constraints and overrides (L13–L23, L25–L178, L180–L184).\n- For snapshot events delivered to webhooks, Amazon EventBridge or Azure Event Grid, the destination’s `snapshot_api_version` controlled payload rendering independently of the server-side SDK version. Thin event payloads were unversioned. Developers could set the snapshot version only at creation and had to create and test a replacement before deleting the existing destination. Overlapping active destinations required an idempotent handler because both received subscribed events (L186–L190).\n- Webhook migration required verifying incoming signatures and allowing traffic from Stripe’s public IP addresses. Developers were to create a replacement with the original event subscriptions and URL, adding a query parameter to distinguish deliveries. The endpoint’s `api_version` set the target version. The Dashboard or API could create an endpoint for the latest version, while other versions required the API. The guide instructed developers to disable the replacement immediately after creation (L192–L204).\n- Before enabling the replacement, developers were to use the URL query parameter to process old-version deliveries normally and ignore new-version deliveries with a `200` response to prevent retries. Once both endpoints were enabled, each event arrived twice, once in each version (L207–L214).\n- At cutover, the handler was to process new-version deliveries and ignore old-version deliveries. Stripe recommended returning `400` for the old deliveries so automatic retries would support a rollback (L217–L222).\n- If monitoring showed incorrect processing, Stripe advised reverting the code, temporarily disabling the new endpoint and processing failed events. Automatic resending depended on having returned `400` in the preceding step. Developers were then to fix the issue, re-enable the new endpoint and resume monitoring (L225–L235).\n- After a successful upgrade, leaving the old endpoint enabled could disrupt integrations expecting `200` because the server continued returning `400`. Disabling the old endpoint stopped redelivery of events that had returned `400` (L237–L241).\n- The guide recommended sandbox testing and linked to product-specific checks for Billing subscription simulations, Invoicing notifications and failures, Connect account verification, Terminal reader updates and PaymentIntent payment simulations (L244–L254).",
+          "concept_note": "November 2026 API upgrade guide covering target version selection, snapshot destination replacement, staged webhook migration and rollback.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "upgrades",
+          "start": 1798274095.972119,
+          "end": 1798274110.541694,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 14.56957483291626,
+          "bytes": 46300,
+          "usage": {
+            "input_tokens": 24302,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 172,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "de5cb075827b5648206d9c019cd248d920b813221445f17f21ff24a84a49cbb8",
+          "session_sha256": "74cadb09fd4ab2c3fde21aa66dbabc9679fcfdccdbd889062a96dd449a4a6044",
+          "answer_sha256": "3626e63a5ee6d3ebd4870e375fe852ed2c66c9af07ab4d11b8afc0adf8a3c3b9"
+        },
+        "result": {
+          "job_id": "upgrades",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the complete capture. It preserves the developer’s responsibilities, testing environments, webhook prerequisites, independent snapshot version, creation-only setting, duplicate-delivery safeguards and API-only route for non-latest webhook versions. The migration stages correctly distinguish the initial 200 response from the recommended 400 response that supports rollback. The summary separately preserves both final warnings. Leaving the old endpoint enabled can disrupt integrations expecting 200, while disabling it stops redelivery of events that returned 400. All five quotes match the cited passages. The dated source section and reciprocal SDK concept link resolve to the intended topic and preserve the earlier material.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "upgrades"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "upgrades",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"November 2026 Stripe API Versioning by Client\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/versioning\"\nraw_files:\n  - \"stripe-upgrades-2026-11-07.md\"\n  - \"stripe-sdks-set-version-2026-11-07.md\"\n  - \"stripe-api-versioning-2026-11-07.md\"\ntags: [stripe, api-versioning, sdk, webhooks]\ndate_updated: 2026-12-26\n---\n\n## November 2026 · upgrades\n\nThe November 7, 2026 upgrade guide described how to select and test a target API version, adapt request handling, replace snapshot event destinations and migrate webhook endpoints in stages while retaining a rollback option.\n\n- Stripe recommended checking existing request versions in Workbench, reviewing relevant breaking changes in the changelog and updating code to handle changed responses. Developers could test newer API calls with the `Stripe-Version` header in live mode or a sandbox. The guide also covered SDK version constraints and overrides (L13–L23, L25–L178, L180–L184).\n- For snapshot events delivered to webhooks, Amazon EventBridge or Azure Event Grid, the destination’s `snapshot_api_version` controlled payload rendering independently of the server-side SDK version. Thin event payloads were unversioned. Developers could set the snapshot version only at creation and had to create and test a replacement before deleting the existing destination. Overlapping active destinations required an idempotent handler because both received subscribed events (L186–L190).\n- Webhook migration required verifying incoming signatures and allowing traffic from Stripe’s public IP addresses. Developers were to create a replacement with the original event subscriptions and URL, adding a query parameter to distinguish deliveries. The endpoint’s `api_version` set the target version. The Dashboard or API could create an endpoint for the latest version, while other versions required the API. The guide instructed developers to disable the replacement immediately after creation (L192–L204).\n- Before enabling the replacement, developers were to use the URL query parameter to process old-version deliveries normally and ignore new-version deliveries with a `200` response to prevent retries. Once both endpoints were enabled, each event arrived twice, once in each version (L207–L214).\n- At cutover, the handler was to process new-version deliveries and ignore old-version deliveries. Stripe recommended returning `400` for the old deliveries so automatic retries would support a rollback (L217–L222).\n- If monitoring showed incorrect processing, Stripe advised reverting the code, temporarily disabling the new endpoint and processing failed events. Automatic resending depended on having returned `400` in the preceding step. Developers were then to fix the issue, re-enable the new endpoint and resume monitoring (L225–L235).\n- After a successful upgrade, leaving the old endpoint enabled could disrupt integrations expecting `200` because the server continued returning `400`. Disabling the old endpoint stopped redelivery of events that had returned `400` (L237–L241).\n- The guide recommended sandbox testing and linked to product-specific checks for Billing subscription simulations, Invoicing notifications and failures, Connect account verification, Terminal reader updates and PaymentIntent payment simulations (L244–L254).\n\n## November 2026 · sdks/set-version\n\nThe November 7, 2026 guide described how account defaults, server-side SDK release versions and explicit request overrides determined the API version used by different clients. It also explained why targeting a different version could cause failures in strongly typed SDKs.\n\n- The guide said the first API request established the account default, which applied when requests omitted `Stripe-Version`. Sandboxes that copied settings inherited the live account’s default during setup. A default could also be chosen during sandbox creation. Events retrieved through the API retained the structure defined by the account default when the event occurred (lines 9–15).\n- Ruby v9+, Python v6+, PHP v11+ and Node.js v12+ defaulted to the API version current at SDK release. Earlier versions used the account default. All four supported global and per-request overrides. Ruby, Python and PHP returned response objects in the overridden version (lines 21–106, 114–135).\n- The Ruby and PHP prose identified `Stripe.api_version` and `\\Stripe\\Stripe::setApiVersion()` as global setters. The accompanying examples configured individual clients and did not establish global scope (lines 27–32, 86–93).\n- The guide described Java, Go and .NET as fixed to the API version current at SDK release and said they could not target another version. It also advised against changing versions because responses could mismatch SDK types. Its failure example involved a target API version requiring parameters absent from the SDK types (lines 17, 110–112, 152–160).\n- Node.js TypeScript types reflected the release-time API version recorded in `API_VERSION`. The guide recommended a default import and `new Stripe()` with that version. An `apiVersion` override could leave the types out of step with the API (lines 116–148).\n- The cURL and CLI examples explicitly selected `2026-10-28.endive` using `Stripe-Version` and `--stripe-version`, respectively. The CLI example did not resolve which version applied without the flag (lines 162–174).\n- Before upgrading the account default, the guide recommended reviewing the API changelog and the versions used by existing requests. It linked separately to the SDK versioning and support policy (lines 176–184).\n\nSee [[stripe-sdks]].\n\n## Release cadence and client defaults\n\nStripe dates this release process to `2024-09-30.acacia`, with monthly nonbreaking API updates and twice-yearly major releases that can require code changes. This capture calls `2026-10-28.endive` current. It directs upgrades through Workbench and recommends testing the desired API version before committing to an upgrade (raw lines 7–9, 67).\n\n| Client | Documented request API version and override |\n| --- | --- |\n| curl | Workbench account default unless overridden by the `Stripe-Version` header. |\n| Stripe CLI | Workbench account default unless overridden by the `stripe-version` argument in this reference. See the separate CLI package evidence below for release-specific command behavior. |\n| Ruby | Release-time pin from v9; account default on v8 and earlier. Override via `Stripe.api_version` or per request. |\n| Python | Release-time pin from v6; account default on v5 and earlier. Override via `stripe.api_version` or per request. |\n| PHP | Release-time pin from v11; account default on v10 and earlier. Override via `\\Stripe\\Stripe::setApiVersion()` or per request. |\n| Node.js | Release-time pin from v12; account default on v11 and earlier. Override via the initialization `apiVersion` option or per request. An override may give inaccurate TypeScript types. |\n| Java, Go and .NET | Requests use the API version current when the installed SDK version shipped. Change SDK versions to change the pin. |\n\nThe November `/api/versioning` client reference describes the Stripe CLI account default and `stripe-version` override (raw line 15). The November [[source-stripe-api-v2-overview#Summary|API v2 overview]] says the CLI automatically includes an API version and that upgrading the CLI changes the request and response API version (Overview raw lines 47–53). Together these captures establish no universal effective CLI default. The separate [[stripe-cli]] route carries release- and command-specific evidence.\n\nFor Ruby, Python and PHP, methods on a returned object reuse the same API version when the request specified an override (raw lines 11–24, 28–42, 46, 50–55, 59, 63).\n\n- [[source-stripe-billing-subscriptions-usage-based-legacy-sdk-upgrade]] — November legacy Usage Records SDK guide and its pre-Basil request-version boundary.\n\n- [[source-stripe-building-plugins]] — [Deprecated] Legacy plugins.\n\n- [[source-stripe-api-changelog#Named release families and preview companions]] — The dated release index distinguishes stable and preview release rows, API and Stripe.js categories, and breaking-change labels.\n\n## Separately versioned webhook events\n\nWebhook endpoint creation may specify an event API version. Otherwise, the reference gives the account default. It recommends matching the endpoint version to the client pin for Ruby v9+, Python v6+, PHP v11+, and Java, Go and .NET. The pinned versions are available through `Stripe.api_version`, `stripe.api_version`, `\\Stripe\\Stripe::getApiVersion()`, `Stripe.API_VERSION`, `stripe.apiversion`, and `StripeConfiguration.ApiVersion`, respectively. The Node.js section states the endpoint/account default rule. The separately scoped v2 thin-event payload is covered in the Core Events source (raw lines 13–17, 26, 35, 44, 48, 57, 61, 65).\n\n- [[raw/stripe-get-started-checklist-go-live-2026-11-07]] — Stripe developer go-live checklist and setup navigation.\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[source-stripe-api-versions#Request and event versions]]\n- [[stripe-cli]] for package-specific CLI evidence.\n- [[stripe-node-sdk#Versioning Boundary]]\n- [[stripe-php-sdk#Version Boundary]]\n- [[stripe-webhook-endpoints#Subscriptions and versions]]\n- [[source-stripe-api-v2-core-events#Thin events and follow-up fetches]]\n\n- [[stripe-node-sdk]] — Separate Stripe Node SDK version handling.\n\n- [[stripe-php-sdk]] — Separate Stripe PHP SDK version handling.\n\n## Raw Sources\n\n- [[raw/stripe-upgrades-2026-11-07|upgrades · 2026-11-07]]\n\n- [[raw/stripe-sdks-set-version-2026-11-07|sdks/set-version · 2026-11-07]]\n\n- [[raw/stripe-api-versioning-2026-11-07|Stripe API Versioning reference]]\n",
+        "quotes": [
+          {
+            "text": "This setting is independent of the API version used by your server-side SDK. Thin event payloads are unversioned.",
+            "location": "L188"
+          },
+          {
+            "text": "You can set `snapshot_api_version` only when you create an event destination.",
+            "location": "L190"
+          },
+          {
+            "text": "For other versions, use the API to set a specific version.",
+            "location": "L202"
+          },
+          {
+            "text": "After the upgrade is successful, disable the old webhook endpoint to stop your server from returning `400` status. If you don’t disable it, this might cause issues with integrations that rely on a `200` response.",
+            "location": "L239"
+          },
+          {
+            "text": "After you disable the old webhook endpoint, Stripe won’t re-deliver events that returned a `400`.",
+            "location": "L241"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "upgrades",
+              "target_path": "wiki/concepts/stripe-sdks.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-api-versioning#November 2026 · upgrades]] — November 2026 API upgrade guide covering target version selection, snapshot destination replacement, staged webhook migration and rollback.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-upgrades-2026-11-07.md",
+        "raw_sha256": "4b5e0b065f0f353aae6c6ad6fe6d6153116678ab88218100ae309c22c5e46ba3",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "This setting is independent of the API version used by your server-side SDK. Thin event payloads are unversioned.",
+          "line": 188
+        },
+        {
+          "text": "You can set `snapshot_api_version` only when you create an event destination.",
+          "line": 190
+        },
+        {
+          "text": "For other versions, use the API to set a specific version.",
+          "line": 202
+        },
+        {
+          "text": "After the upgrade is successful, disable the old webhook endpoint to stop your server from returning `400` status. If you don’t disable it, this might cause issues with integrations that rely on a `200` response.",
+          "line": 239
+        },
+        {
+          "text": "After you disable the old webhook endpoint, Stripe won’t re-deliver events that returned a `400`.",
+          "line": 241
+        }
+      ],
+      "input": {
+        "job_id": "upgrades",
+        "canonical_url": "https://docs.stripe.com/upgrades",
+        "raw_path": "raw/stripe-upgrades-2026-11-07.md",
+        "raw_sha256": "4b5e0b065f0f353aae6c6ad6fe6d6153116678ab88218100ae309c22c5e46ba3",
+        "complete_lines": [
+          1,
+          254
+        ],
+        "target": "wiki/sources/source-stripe-api-versioning.md",
+        "baseline_sha256": "f219dead23fe0714d624652f3e8dc15bfcf07367b38d368aeee55f5a0a3b73f1",
+        "concept": "wiki/concepts/stripe-sdks.md",
+        "concept_sha256": "b882ebdb04a007595ccf2e8cf42dc38a865bb6e760976fe351236c614befd71b",
+        "anchor": "Sources",
+        "concept_proposed": false,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

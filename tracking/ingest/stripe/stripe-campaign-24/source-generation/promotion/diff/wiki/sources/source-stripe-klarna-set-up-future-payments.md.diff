@@ -1,0 +1,49 @@
+--- wiki/sources/source-stripe-klarna-set-up-future-payments.md
++++ wiki/sources/source-stripe-klarna-set-up-future-payments.md
+@@ -2,10 +2,11 @@
+ title: "Stripe: Set Up Future Klarna Payments"
+ type: source
+ date_ingested: 2026-05-06
+-date_updated: 2026-11-15
++date_updated: 2026-12-02
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/payments/klarna/set-up-future-payments"
+ raw_files:
++  - "stripe-changelog-basil-2025-06-30-klarna-saved-payment-methods-2026-11-07.md"
+   - "stripe-klarna-set-up-future-payments-2025.md"
+ tags: [stripe, bnpl, klarna, buy-now-pay-later, subscriptions, setup-intent, recurring, on-demand]
+ ---
+@@ -25,6 +26,16 @@
+ - **On-demand:** The dated guide's charge example uses `off_session: false` for a customer in checkout. Its `payment_method_options.klarna.on_demand` details, such as expected amounts and frequency, are optional information intended to help underwriting and authorization rates; neither approval nor improved rates are guaranteed.
+ - **Upgrade and revocation:** The optional upgrade flow reauthorizes with the same reference through a PaymentIntent with `setup_future_usage` or a new SetupIntent and requires completing Klarna's redirect. For Klarna-app deactivation, handle `mandate.updated` and detach the PaymentMethod; also detach for a customer-initiated removal in your UI when supported. Detachment emits `payment_method.detached`.
+ 
++## June 2025 Basil Klarna saved payments API scope
++
++The `2025-06-30.basil` changelog announces saving Klarna payment methods and charging them later on- or off-session through Stripe Billing, through Payment Intents with `setup_future_usage`, or through Setup Intents. It gives examples of subscriptions, combining a physical sale with a subscription, and later on-demand payments. The May 2026 implementation guide above covers the separate Direct API and Checkout setup flows. (June raw lines 7–17.)
++
++- `payment_method_options.klarna.subscriptions` is added to Checkout Session Create and to PaymentIntent Create, Confirm, and Update. `payment_method_options.klarna.on_demand` is added to the same three PaymentIntent requests. (Lines 25 and 27.)
++- `klarna` is added under the Mandate object’s `payment_method_details` and under `payment_method_options` on SetupIntent Create, Confirm, Update and the returned object. (Line 26.)
++- The Klarna-specific PaymentIntent field `payment_method_options.klarna.setup_future_usage` expands from literal `none` to `none`, `off_session`, or `on_session` on Create, Confirm, Update and the PaymentIntent object. This row describes the nested method-specific option. (Line 31.)
++
++The PHP SDK section lists no change. Other binding rows vary by language, and the direct REST upgrade used `Stripe-Version: 2025-06-30.basil`. The release gives no universal eligibility or authentication rule and records no authorized future payment. (June raw lines 33–107 and 109–118.)
++
+ ## Detail locators
+ 
+ - Full guide scope, Buyer-country variation and Customer attachment: [[raw/stripe-klarna-set-up-future-payments-2025|2026-05-06 full guide]], lines 8–20 and 41–45.
+@@ -33,6 +44,8 @@
+ - Direct API initial-payment, trial and save-only paths: same raw, lines 794–1030; Stripe.js redirect example uses `dahlia`: lines 1032–1129.
+ - Dated native examples: iOS 13+ at lines 1742–1765, Android SDK `23.7.0` example at lines 2385–2428, and React Native iOS return URL conditions at lines 3040–3128. Sandbox country and outcome tables begin at lines 339–345 and do not establish current eligibility.
+ 
++- [[raw/stripe-changelog-basil-2025-06-30-klarna-saved-payment-methods-preview-2026-11-07]] — 2025-06-30.preview reference. Klarna saving and the Order Create and Update scope distinct from the named Basil release, with subscriptions and on_demand on Order inputs and setup_future_usage on listed Order inputs and readback.
++
+ ## Related
+ 
+ - [[stripe-bnpl]] — Klarna within Stripe's BNPL method map
+@@ -40,6 +53,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-basil-2025-06-30-klarna-saved-payment-methods-2026-11-07|June 30, 2025 Basil Klarna saved payments changelog]]
+ - [[raw/stripe-klarna-set-up-future-payments-2025|2026-05-06 full Klarna future-payments guide]] — factual workflow evidence, including Checkout, Direct API and mobile variants; retained capture has 3751 lines and repaired italic term markup.
+ 
+ ## Related raw API references

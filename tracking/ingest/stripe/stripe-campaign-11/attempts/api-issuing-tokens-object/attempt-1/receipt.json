@@ -1,0 +1,73 @@
+{
+  "job_id": "api-issuing-tokens-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/tokens/object",
+  "raw_path": "raw/stripe-api-issuing-tokens-object-2026-11-07.md",
+  "raw_sha256": "ae8786016d6f68b20130eac3bebd06204c70150bb96656cd5aa2a23fcdcc5dc0",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 88
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Card associated with this token.",
+      "location": "raw/stripe-api-issuing-tokens-object-2026-11-07.md:34"
+    },
+    {
+      "text": "this is only available to view in the first 24 hours after token creation",
+      "location": "raw/stripe-api-issuing-tokens-object-2026-11-07.md:58"
+    },
+    {
+      "text": "`deleted`",
+      "location": "raw/stripe-api-issuing-tokens-object-2026-11-07.md:69"
+    },
+    {
+      "text": "has not completed the activation process.",
+      "location": "raw/stripe-api-issuing-tokens-object-2026-11-07.md:73"
+    },
+    {
+      "text": "The digital wallet for this token, if one was used.",
+      "location": "raw/stripe-api-issuing-tokens-object-2026-11-07.md:79"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 514–530 and search for Issuing and token routes",
+      "finding": "Lists Radar for Issuing but no dedicated Stripe Issuing Token object route was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 1–28",
+      "finding": "Describes Issuing authorization fraud scoring and mentions tokenized cards without documenting the Token object or network data access."
+    }
+  ],
+  "findings": [
+    "The Token object associates an expandable Issuing card and includes timestamps, mode and nullable device and wallet fields.",
+    "The network_data object is available for the first 24 hours after creation, only through retrieve or status update and only with explicit expansion.",
+    "Deleted is terminal, suspended is temporary, requested is awaiting completed activation, and active is usable.",
+    "The example names the provider token_service_provider while the attribute list calls it network."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The short object reference contains a time- and endpoint-limited data access contract and token lifecycle facts absent from the adjacent Radar route.",
+  "proposed_routing": "Add a dated Issuing Token object source under the Stripe API reference, with retrieve and update pointers and explicit example-versus-attributes field names.",
+  "uncertainties": [
+    "The capture leaves the relationship between token_service_provider in the example and network in the attribute list unstated.",
+    "The capture describes states and network_data scope but does not define endpoint request shapes, errors, or allowed transitions."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/tokens/object defines `issuing.token` and its expandable associated card, creation time, nullable hashed device ID and last four digits, live/test mode, and Mastercard or Visa network (raw lines 25-55). `network_data` is nullable, omitted by default, and can be viewed during the first 24 hours from `created` only by explicitly expanding it on Retrieve a token or Update a token status (raw lines 57-58). `network_updated_at` is measured in epoch seconds (raw lines 60-61). `active` is provisioned and usable, `deleted` is terminal and unusable, `requested` is pending completed activation, and `suspended` is temporarily unusable. The nullable `wallet_provider`, if used, can be Apple Pay, Google Pay or Samsung Pay (raw lines 63-88). The example names `token_service_provider`, while the attribute list calls the network field `network`. The capture supplies no version or alias explanation, endpoint errors or allowed transition matrix (raw lines 9-23, raw lines 48-58, raw lines 63-76).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/issuing/tokens/object under the Stripe API reference. The adjacent Radar for Issuing source discusses authorization scoring for tokenized cards and supplies no retrieval route for this object. Publish the object-level status semantics and restricted `network_data` access as factual evidence. Treat retrieve and update hyperlinks as routes to separately sourced endpoint details. Preserve the first-24-hours, explicit-expand and two-endpoint conditions together, the terminal-versus-temporary states, and the example/attribute discrepancy `token_service_provider` versus `network` (raw lines 9-23, raw lines 48-58, raw lines 63-88)."
+  }
+}

@@ -44,6 +44,8 @@ Unsupported in the overview's product rows: Payment Links, Express Checkout Elem
 
 The November 7 overview lists Checkout Sessions and PaymentIntents as supported APIs; its PaymentIntent payment-method enum is `customer_balance`. SetupIntents, manual capture, and `setup_future_usage` are unsupported. Checkout excludes subscription and setup mode; Invoices and Subscriptions require `send_invoice` collection. The May 5, 2026 acceptance guide separately documents a hosted Checkout Session flow backed by a PaymentIntent. Its November variant index links an Elements Checkout Sessions route, whose detailed prerequisites and behavior were not captured. See [[source-stripe-bank-transfers-accept-payment]].
 
+- [[source-stripe-invoicing-bank-transfer#November 2026 bank transfer payments for invoices]] — Dated invoice configuration, USD and GBP default scope, and invoice-specific reconciliation controls.
+
 ## International and Domestic Wires
 
 The November 7 overview's US wire section says US bank-transfer users can accept domestic and international SWIFT wires; international wires can take 3–5 business days to settle into the cash balance, Stripe does not refund them, and US accounts accept SWIFT in USD only. The same capture also labels cross-border payments unsupported and says International transfers are unsupported. Treat exact account, currency, and rail eligibility as unresolved by this overview.
@@ -64,7 +66,7 @@ The November 7 overview's US wire section says US bank-transfer users can accept
 | GB | `account_number_last4`, `sender_name`, `sort_code` |
 | JP | `sender_bank`, `sender_branch`, `sender_name` |
 | MX | `clabe_last4`, `sender_bank`, `sender_name` |
-| US | `sender_name`, `network` (`ach` or `domestic_wire_us`) |
+| US | `sender_name`, `network` (open response enum). Previously `ach`, `domestic_wire_us` or `swift`. [[source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types#December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions\|`2026-10-28.endive`]] adds `rtp` and `fednow` only when the upstream bank classifies the transfer accordingly. Existing transactions are unaffected. Handle unknown values. |
 
 ## Refunds
 
@@ -83,6 +85,8 @@ International (SWIFT) refunds and automated refund emails are **not supported**;
 ## Connect
 
 All charge types supported. `on_behalf_of` not supported. Direct charges require the connected account to have activated the bank transfers capability.
+
+- [[source-stripe-api-capabilities#June 2024 bank transfer capability migration|June 2024 bank transfer capability migration]] — Dated bank transfer capability deprecation and buyer-location replacements.
 
 ## Virtual Bank Account Numbers (VBANs)
 
@@ -122,6 +126,9 @@ Or use `automatic_payment_methods: { enabled: true }`. If customer balance cover
 
 **Testing**: `POST /v1/test_helpers/customers/{id}/fund_cash_balance` or `stripe test_helpers customers fund_cash_balance`.
 
+- [[source-stripe-customer-balance-funding-instructions#November 2024 Acacia bank transfer beneficiary details|November 2024 Acacia bank transfer beneficiary details]] — 2024-11-20.acacia changelog for ABA and SWIFT beneficiary details in funding instructions and PaymentIntent next actions.
+- [[source-stripe-bank-transfers-accept-payment#December 2024 Acacia bank transfer beneficiary addresses|December 2024 Acacia bank transfer beneficiary addresses]] — 2024-12-18.acacia changelog for beneficiary address fields on IBAN, sort code, SPEI and zengin instructions.
+
 ## Checkout Constraints
 
 Payment mode only (no subscription/setup mode). Single currency. One-time line items only. Customer must be specified in session. Delayed notification method.
@@ -134,10 +141,57 @@ Invoice sent when due → auto-paid if cash balance sufficient → otherwise inc
 
 Accounts v2: manage cash balance via `v1/customers/acct_xxxxx/cash_balances`.
 
+- [[raw/stripe-billing-subscriptions-bank-transfer-2026-11-07]] — November guide for subscription collection using bank transfer.
+
 ## Sources
+
+- [[source-stripe-payments-mx-bank-transfers]] — November 2026 Mexico bank transfers guide covering domestic MXN payments, Citi confirmation timing, refund failures and Connect charge naming.
+
+> [!warning] Contradiction
+> The Mexico guide marked recurring payments unsupported while allowing customer-funded subscription balances, described gated access to `on_behalf_of` and prohibited refund cancellation. These qualifications conflict with the general concept’s broader statements. See [[source-stripe-payments-mx-bank-transfers]].
+
+- [[source-stripe-payments-sources-credit-transfers]] — Deprecated Sources credit transfer guide covering ACH migration, method-specific limits and Multibanco beta product support for customers in Portugal.
+
+- [[source-stripe-payments-customer-balance-ach-ct-automigration]] — Deprecated guide to automatic ACH Credit Transfer migration for USD invoices and subscriptions, including webhook and Billing API changes.
+- [[source-stripe-payments-customer-balance-direct-sepa-ct-sources-migration]] — Superseded direct SEPA Credit Transfer migration guide covering EUR bank transfers on PaymentIntents, bank-detail checks and legacy integration retirement.
+- [[source-stripe-payments-customer-balance-direct-sources-migration]] — Deprecated direct Sources or Charges migration guide for legacy ACH Credit Transfers, covering bank-detail verification and the switch to USD bank transfers on PaymentIntents.
+- [[source-stripe-payments-customer-balance-invoicing-migration]] — Deprecated Invoicing and Billing migration guide for legacy ACH Credit Transfers, covering USD bank-detail continuity, staged rollout and separate Sources API usage checks.
+- [[source-stripe-payments-customer-balance-invoicing-sepa-ct-migration]] — November 2026 Invoicing and Billing migration guide for legacy SEPA Credit Transfers, same-customer bank detail checks and individual EUR bank transfer rollout.
+
+> [!warning] Contradiction
+> The EUR SEPA migration guide’s deprecation notice addresses ACH and USD and gives no SEPA removal date. See [[source-stripe-payments-customer-balance-invoicing-sepa-ct-migration]].
+
+- [[source-stripe-payments-customer-balance-migrating-from-sepa-credit-transfer]] — Deprecated November 2026 SEPA Credit Transfer migration guide covering Source conversion, customer migration triggers and replacement EUR virtual bank accounts.
+
+> [!warning] Contradiction
+> The deprecated SEPA migration guide says old virtual accounts reject incoming funds without notice but also says new transfers to the Source account reach customer cash balance. Old-account routing remains unresolved. See [[source-stripe-payments-customer-balance-migrating-from-sepa-credit-transfer]].
+
+- [[source-stripe-payments-customer-balance-migrating-from-sources]] — Deprecated ACH Credit Transfer migration guide covering the move from Sources to USD Bank Transfers, customer migration triggers and virtual account continuity.
+
+> [!warning] Contradiction
+> The migration table describes unreconciled funds as returned to the customer, while the overview allows a sweep to the merchant’s balance if bank details remain unavailable by 90 days. See [[source-stripe-payments-customer-balance-migrating-from-sources]].
+
+- [[source-stripe-payments-customer-balance-sepa-ct-connect-migration]] — Deprecated Standard Connect guide for migrating SEPA Credit Transfer direct charges to EUR Bank Transfers, including VBAN changes and migration checks.
+- [[source-stripe-payments-customer-balance-standard-connect-migration]] — Deprecated Standard Connect direct-charge migration guide covering ACH Credit Transfers, USD Bank Transfers, bank-detail continuity and Stripe-assisted rollout.
+
+> [!warning] Contradiction
+> The mandatory migration notice conflicts with the guide’s continued legacy-use guidance. The guide also uses both `bank_transfer_payments` and `us_bank_transfer_payments` for activation checks. See [[source-stripe-payments-customer-balance-standard-connect-migration]].
+
+- [[source-stripe-bank-transfers-vban#November 2026 · payments/customer-balance/virtual-bank-account-numbers]] — November 7, 2026 customer balance guide covering VBAN allocation, invoice amount due, reconciliation and regional limits.
+
+> [!warning] Contradiction
+> The existing concept and May 5, 2026 guide list 1,000 new Japanese VBANs every 24 hours. The November 7, 2026 guide lists 600. See [[source-stripe-bank-transfers-vban#November 2026 · payments/customer-balance/virtual-bank-account-numbers]].
 
 - [[source-stripe-bank-transfers]] — May 5 and November 7, 2026 full overviews: virtual-account and customer-cash-balance model, expanded GBP account eligibility, Checkout Sessions and PaymentIntents support, sender-info examples, Connect, and unresolved cross-border/SWIFT and USD/CAD dispute contradictions.
 - [[source-stripe-bank-transfers-accept-payment]] — May 5, 2026 full PaymentIntent, Checkout and Direct API guide, plus November 7 variant-index navigation (including an unread Elements Checkout Sessions route); consult the source's dated qualifications.
 - [[source-stripe-bank-transfers-vban]] — VBAN permanence, allocation triggers, best practices, per-region daily/lifetime limits
 - [[source-stripe-bank-transfers-refunds]] — three payment-refund/cash-balance return paths, distinct cancellation routes, captured 45-day wording conflict, dated 180-day and SWIFT limits, and test helpers
 - [[source-stripe-subscriptions-bank-transfers]] — subscription setup: send_invoice+customer_balance required, days_until_due, cash balance auto-pay, reconciliation flow
+
+## December 2026 documentation
+
+- [[source-stripe-changelog-endive-2026-10-28-rtp-fednow-support-us-bank-transfer-network-types#December 29, 2026 · Adds RTP and FedNow as US bank transfer network types for cash balance transactions|Adds RTP and FedNow as US bank transfer network types for cash balance transactions]] — Stripe `2026-10-28.endive` changelog for RTP and FedNow response values on US bank transfer Cash Balance Transactions.
+
+- [[source-stripe-bank-transfers#December 29, 2026 · Bank transfer payments|Bank transfer payments]] — December 29, 2026 bank transfer overview covering GBP business locations including JP, activation review, customer balance reconciliation and unresolved wire and dispute limits.
+
+- [[source-stripe-invoicing-bank-transfer#December 29, 2026 · Bank transfer|Bank transfer]] — December 2026 Stripe invoice bank transfer guide covering setup, misapplied payment correction and the Connect partial-payment restriction.

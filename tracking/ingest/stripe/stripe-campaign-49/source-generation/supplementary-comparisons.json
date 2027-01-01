@@ -1,0 +1,177 @@
+{
+  "747d829be7d7656b8ea6831cb725deabfe2eb779523faa9d64d85e7c71797a2e": {
+    "subject": "Delivery and API version",
+    "question": "Differentiate endpoint version, fetching current state and retrieving an event. Keep old and new endpoint responses separate during cutover.",
+    "jobs": [
+      "webhooks",
+      "webhooks-migrate-snapshot-to-thin-events",
+      "webhooks-quickstart",
+      "webhooks-versioning"
+    ],
+    "evidence": [
+      {
+        "raw": "raw/stripe-webhooks-2026-11-07.md",
+        "sha256": "81f4bed05b758c99d10bd8e52c7e530b75574853871ef877bcf43a5b1a007482",
+        "capture": "<!-- Fetched: 2026-11-07 -->",
+        "lines": [
+          {
+            "line": 166,
+            "text": "> Stripe requires the raw body of the request to perform signature verification. If you’re using a framework, make sure it doesn’t manipulate the raw body. Any manipulation to the raw body of the request causes the verification to fail."
+          },
+          {
+            "line": 241,
+            "text": "When you create a thin event handler, use the `fetchRelatedObject()` method to retrieve the latest version of the object associated with the event. Events might contain [additional data](https://docs.stripe.com/events/how-events-work.md#fetch-data) that you can only retrieve through the `.fetchEvent()` instance method on `EventNotification`. The exact shape of that data depends on the `type` of the Event."
+          }
+        ],
+        "job": "webhooks",
+        "target": "wiki/sources/source-stripe-webhooks.md",
+        "concept": "wiki/concepts/stripe-webhooks.md",
+        "receipt": "0eb5acc8217a46c7e96e7118f1480dbf7fc54f53126788eb45480ba80944c84f",
+        "review": "0baaca095b791dff55844eacd253827b16e985c64bc6132ebcf2878e594039cb"
+      },
+      {
+        "raw": "raw/stripe-webhooks-migrate-snapshot-to-thin-events-2026-11-07.md",
+        "sha256": "bec0fd9351bbe5182cce46c25b6171da99916d20409a1e364f73d96dfa2235bc",
+        "capture": "<!-- Fetched: 2026-11-07 -->",
+        "lines": [
+          {
+            "line": 19,
+            "text": "If your snapshot handler reads `previous_attributes` to determine which properties changed, retrieve the complete thin `Event` and use its `changes` hash instead. Thin event notifications don’t include specific data changes."
+          },
+          {
+            "line": 41,
+            "text": "The `v1.customer.updated` thin event notification contains no `changes` hash. Retrieve the complete event with `fetchEvent()` or a `GET` request to `/v2/core/events/:id`, and read both the old and new values directly from `changes.before` and `changes.after`:"
+          },
+          {
+            "line": 77,
+            "text": "Map your existing handler logic as follows:"
+          },
+          {
+            "line": 85,
+            "text": "The `changes` hash is null on events that have no changed values to report, such as for resource creation. Check for its presence before reading from it."
+          }
+        ],
+        "job": "webhooks-migrate-snapshot-to-thin-events",
+        "target": "wiki/sources/source-stripe-webhooks-migrate-snapshot-to-thin-events.md",
+        "concept": "wiki/concepts/stripe-webhooks.md",
+        "receipt": "a18c3175b5de863bf02f1ea6c896140834a8d0eef362a9155282a1b67b26e2fa",
+        "review": "c01430041f17515a9514edb5811b0ca1a6ecce38f9ffa87d6234fcb50aadae07"
+      },
+      {
+        "raw": "raw/stripe-webhooks-quickstart-2026-11-07.md",
+        "sha256": "2588a22deb3dce3b7497750c8f82b79fc98b531155309e1379ccb565c4ad7850",
+        "capture": "<!-- Fetched: 2026-11-07 -->",
+        "lines": [
+          {
+            "line": 257,
+            "text": "A notification tells you which object changed, not what it contains. Call `fetchRelatedObject` to retrieve the current version of the object from the Stripe API using the API version configured for your client, which defaults to the version pinned by your SDK. Learn how to [set the API version](https://docs.stripe.com/sdks/set-version.md). You can also retrieve the object yourself with the `related_object.id` value and the API v1 resource method, such as `retrieve` on PaymentIntent. Because you fetch the object after the event happens, you always read its latest state. In both sandbox and live mode, use a [restricted API key](https://docs.stripe.com/keys.md#create-restricted-api-key) with **Payment Intents: Read**, **Payment Methods: Read**, and **Events: Read** permissions."
+          }
+        ],
+        "job": "webhooks-quickstart",
+        "target": "wiki/sources/source-stripe-webhooks-quickstart.md",
+        "concept": "wiki/concepts/stripe-webhooks.md",
+        "receipt": "2c8f0cd14a75b7fb1d6d1a4dedcc687cea9d08bbae7919c3016e97aaeb887f4e",
+        "review": "2d7f7083ddc96dbaf6ca9c1cba491b45e5fe97b6bd86a905c46d831121fb616f"
+      },
+      {
+        "raw": "raw/stripe-webhooks-versioning-2026-11-07.md",
+        "sha256": "3660044d0fa8ec75fd0d6ad73b66dbdd5a2a80755c53588b6a152666f404a567",
+        "capture": "<!-- Fetched: 2026-11-07 -->",
+        "lines": [
+          {
+            "line": 9,
+            "text": "Each webhook endpoint has a specific API version. Stripe uses that version to structure the event payloads it sends to the endpoint. When you upgrade your integration to a new API version, you also need to upgrade your webhook endpoints."
+          },
+          {
+            "line": 11,
+            "text": "To avoid webhook versioning, use [thin events](https://docs.stripe.com/api/v2/core/events/event-types.md). Both API v1 and API v2 resources generate thin events, and thin event notification payloads are unversioned. You can upgrade your API version or SDK without changing your event destination configuration. To move your existing webhook endpoints, see [Migrate from snapshot events to thin events](https://docs.stripe.com/webhooks/migrate-snapshot-to-thin-events.md)."
+          },
+          {
+            "line": 17,
+            "text": "> If you use the .NET, Java, or Go SDK, your webhook endpoint’s API version must match your SDK’s API version so the SDK can deserialize events."
+          },
+          {
+            "line": 43,
+            "text": "- If the query parameter is for the newer API version, ignore the event and return a 200 response to prevent delivery retries."
+          }
+        ],
+        "job": "webhooks-versioning",
+        "target": "wiki/sources/source-stripe-webhooks-versioning.md",
+        "concept": "wiki/concepts/stripe-webhooks.md",
+        "receipt": "b668dea02655750677900ac72e831c3811b556bf6564e9e663d9b9b9401c3f4d",
+        "review": "4fcb862debb11d630d17191a83a420c514268b39019962c9cdbde28607364d6e"
+      }
+    ]
+  },
+  "d45026e5d23e80614589f45a93e11f3e01f96c879c0c036423031923c0bc4185": {
+    "subject": "Package prerequisites",
+    "question": "Keep the Salesforce Billing Extension and Billing Flows Extension distinct. Do not transfer an Accounts v2 access condition to the entire app.",
+    "jobs": [
+      "use-stripe-apps-salesforce-billing-extension",
+      "use-stripe-apps-stripe-app-for-salesforce-configuration",
+      "use-stripe-apps-stripe-billing-flows-extension"
+    ],
+    "evidence": [
+      {
+        "raw": "raw/stripe-use-stripe-apps-salesforce-billing-extension-2026-11-07.md",
+        "sha256": "03b911873ff2657ba8d09600b2614c8c710eee227846c841e90819893137e985",
+        "capture": "<!-- Fetched: 2026-11-07 -->",
+        "lines": [
+          {
+            "line": 5,
+            "text": "# Salesforce Billing Extension"
+          },
+          {
+            "line": 7,
+            "text": "Learn about the Salesforce Billing Extension that you can install on top of the Stripe app for Salesforce Platform."
+          }
+        ],
+        "job": "use-stripe-apps-salesforce-billing-extension",
+        "target": "wiki/sources/source-stripe-use-stripe-apps-salesforce-billing-extension.md",
+        "concept": "wiki/concepts/stripe-salesforce.md",
+        "receipt": "9b04d2c94f2607d356f8899169be8253b189327542537e6bb055df723e5421cf",
+        "review": "c305e7f55fbbec3d4737a0088410c2cb3a1fcabb01570618844cd394b2c303bc"
+      },
+      {
+        "raw": "raw/stripe-use-stripe-apps-stripe-app-for-salesforce-configuration-2026-11-07.md",
+        "sha256": "fc37e3b13a2cea49facc3050d608a53f28838358e5abb8fde482e5dc98752ac0",
+        "capture": "<!-- Fetched: 2026-11-07 -->",
+        "lines": [
+          {
+            "line": 9,
+            "text": "> #### Use the Accounts v2 API to represent customers"
+          },
+          {
+            "line": 11,
+            "text": "> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code."
+          }
+        ],
+        "job": "use-stripe-apps-stripe-app-for-salesforce-configuration",
+        "target": "wiki/sources/source-stripe-use-stripe-apps-stripe-app-for-salesforce-configuration.md",
+        "concept": "wiki/concepts/stripe-salesforce.md",
+        "receipt": "2bedd00237f22c1a897c8af3261fac758d930fdd3604ca95bae8d9ae0f2d7328",
+        "review": "986e7663b953cd867cbf39ed9697c67232c3eafbde09ffc4b0fcc037a05419af"
+      },
+      {
+        "raw": "raw/stripe-use-stripe-apps-stripe-billing-flows-extension-2026-11-07.md",
+        "sha256": "bc934117dcfa4bc1ab267d3d38dcf90a4f621dedfc9f255bb7a366edac2188ed",
+        "capture": "<!-- Fetched: 2026-11-07 -->",
+        "lines": [
+          {
+            "line": 5,
+            "text": "# Stripe Billing Flows Extension"
+          },
+          {
+            "line": 7,
+            "text": "Learn about the Stripe Billing flows Extension that you can install on top of the Stripe app for Salesforce Platform."
+          }
+        ],
+        "job": "use-stripe-apps-stripe-billing-flows-extension",
+        "target": "wiki/sources/source-stripe-use-stripe-apps-stripe-billing-flows-extension.md",
+        "concept": "wiki/concepts/stripe-salesforce.md",
+        "receipt": "1dd6a854a3937afb59b432e89259123796366dd30118a45e9274464090883d45",
+        "review": "43a7cf771ed65fd3b7175360b974d5f63480bd28160074f31403c9f5fe823564"
+      }
+    ]
+  }
+}

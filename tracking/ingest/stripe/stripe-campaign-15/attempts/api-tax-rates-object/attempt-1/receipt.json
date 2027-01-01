@@ -1,0 +1,77 @@
+{
+  "job_id": "api-tax-rates-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax_rates/object",
+  "raw_path": "raw/stripe-api-tax-rates-object-2026-11-07.md",
+  "raw_sha256": "76cf3b3013b83d916e34dbf351345476c8666f2caa5c9e66280c95e8dbc093ba",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 179
+    }
+  ],
+  "quotes": [
+    {
+      "text": "When set to `false`, this tax rate cannot be used with new applications or Checkout Sessions, but will still work for subscriptions and invoices that already have it set.",
+      "location": "raw/stripe-api-tax-rates-object-2026-11-07.md:37"
+    },
+    {
+      "text": "this percentage reflects the rate actually used to calculate tax based on the product’s taxability and whether the user is registered to collect taxes in the corresponding jurisdiction.",
+      "location": "raw/stripe-api-tax-rates-object-2026-11-07.md:52"
+    },
+    {
+      "text": "This field exposes the amount and currency of the flat tax rate.",
+      "location": "raw/stripe-api-tax-rates-object-2026-11-07.md:55"
+    },
+    {
+      "text": "this percentage includes the statutory tax rate of non-taxable jurisdictions.",
+      "location": "raw/stripe-api-tax-rates-object-2026-11-07.md:80"
+    },
+    {
+      "text": "This value can be `null` when no tax applies to the location. This field is only present for TaxRates created by Stripe Tax.",
+      "location": "raw/stripe-api-tax-rates-object-2026-11-07.md:83"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link at line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Checkout manual-tax entry at line 40, Tax concept at line 1321, targeted search for API object",
+      "finding": "Routes to the manual guide and Tax concept without a dedicated Tax Rate API object entry."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "Manual Tax Rates, lines 149–169",
+      "finding": "Covers manual Tax Rate inputs and Checkout matching, without automatic result semantics or the documented active status effect."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-manual-tax-rates.md",
+      "scope": "Summary and TaxRate Object, lines 11–38",
+      "finding": "Manual Checkout source details its fields and the archive/new-rate practice, without distinguishing actual from statutory automatic tax percentages."
+    }
+  ],
+  "findings": [
+    "Tax Rate active defaults to true. Setting it false excludes new applications or Checkout Sessions, while subscriptions and invoices already using the rate continue to work.",
+    "With automatic tax enabled, effective_percentage reflects the percentage actually used based on product taxability and registration. The percentage field includes statutory rates of non-taxable jurisdictions.",
+    "rate_type appears only for Stripe Tax-created TaxRates and can be null when no tax applies to the location. A flat_amount rate exposes amount and currency; percentage rates can have null flat_amount.",
+    "jurisdiction_level is null for manually defined rates. The fixture has livemode false."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The official object reference fills a tax reporting and integration interpretation gap for automatic-tax rate fields and documents the scope of rate deactivation.",
+  "proposed_routing": "Route a Tax Rate object reference through wiki/stripe-index.md and wiki/concepts/stripe-tax.md alongside the existing manual Checkout guide. Keep the extensive tax_type enum and ordinary schema attributes in raw.",
+  "uncertainties": [
+    "The object reference gives no deactivation request validation, error model or live calculation outcomes. The test fixture does not establish which optional attributes occur in other objects."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax_rates/object documents active defaulting to true. Setting it false prevents new applications or Checkout Sessions while allowing subscriptions and invoices already using it to continue (raw lines 36-37). With automatic_tax enabled, effective_percentage is the percentage actually used given taxability and registration, while percentage includes statutory rates of non-taxable jurisdictions (raw lines 51-52 and raw lines 79-80). A flat rate exposes amount and currency, rate_type appears only for Stripe Tax-created rates and can be null where no tax applies, and jurisdiction_level is null for manual rates (raw lines 54-55, raw lines 63-71 and raw lines 82-89). This object page gives no update failure contract and the example is test-mode (raw line 20).",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/tax_rates/object. The existing Stripe Tax concept and manual Checkout guide cover manual inputs and archive/recreate, and this factual API reference adds existing-subscription/invoice continuity, the actual-versus-statutory distinction with automatic tax enabled, and the Stripe Tax-only rate_type with its null qualification (raw lines 36-37, raw lines 51-55 and raw lines 79-89). Add the object reference alongside those provider routes. Leave ordinary enums and the example in raw and preserve their schema and test-fixture scope (raw lines 9-26 and raw lines 94-179)."
+  }
+}

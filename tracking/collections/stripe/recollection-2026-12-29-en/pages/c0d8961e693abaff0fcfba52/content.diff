@@ -1,0 +1,49 @@
+--- raw/stripe-payments-payment-element-migration-ct-2026-11-07.md
++++ raw/stripe-payments-payment-element-migration-ct-2026-12-29.md
+@@ -99,7 +99,7 @@
+       use_stripe_sdk: true,
+     });
+     res.json({
+-      client_secret: intent.client_secret,
++      clientSecret: intent.client_secret,
+       status: intent.status
+     });
+   } catch (err) {
+@@ -127,7 +127,7 @@
+       confirmation_token: req.body.confirmationTokenId,
+     });
+     res.json({
+-      client_secret: intent.client_secret,
++      clientSecret: intent.client_secret,
+       status: intent.status
+     });
+   } catch (err) {
+@@ -148,20 +148,14 @@
+ 2. Do *not* set `setup_future_usage` or `capture_method` for the higher level parameter on the Intent (for example, `paymentIntent.create({ setup_future_usage = 'off_session'})`).
+ 3. Set `setup_future_usage` or `capture_method` parameters for each of the payment methods within the `payment_method_options` parameter of the Intent. For example:
+ 
+-```javascript
+-stripe.paymentIntents.create({
+-  amount: 100,
+-  currency: 'USD',
+-  payment_method_options: {
+-    card: {
+-      setup_future_usage:  'off_session',
+-      capture_method: 'manual'
+-    },
+-    ideal: {
+-      setup_future_usage:  'off_session'
+-    }
+-  }
+-});
++```curl
++curl https://api.stripe.com/v1/payment_intents \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d amount=100 \
++  -d currency=USD \
++  -d "payment_method_options[card][setup_future_usage]=off_session" \
++  -d "payment_method_options[card][capture_method]=manual" \
++  -d "payment_method_options[ideal][setup_future_usage]=off_session"
+ ```
+ 
+ ## See also

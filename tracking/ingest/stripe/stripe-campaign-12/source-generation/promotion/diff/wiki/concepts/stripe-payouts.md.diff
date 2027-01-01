@@ -1,0 +1,30 @@
+--- wiki/concepts/stripe-payouts.md
++++ wiki/concepts/stripe-payouts.md
+@@ -24,6 +24,12 @@
+ **Country restrictions**: Brazil and India always use automatic daily payouts. Thailand defaults to automatic daily payouts. Japan defaults to manual, allows weekly and monthly, and has no daily option. Connect cross-border rules can differ. See [[source-stripe-payouts]] for the separate dated settlement table.
+ 
+ **Key distinction**: schedule controls when funds are *sent*, not when they *become available*.
++
++A previously created payout can be canceled while `pending` if it is not an automatic Stripe payout. Canceling returns funds to the available balance. [[source-stripe-payouts#Cancel a pending payout]]
++
++- [[source-stripe-api-payouts-create]] — November 2026 Create API for balance checks, source type, destinations and initial payout state.
++
++- [[source-stripe-payouts#Reverse an eligible payout]] — November 2026 reversal API for eligible connected-account bank payouts, with the signatory requirement and pending-manual cancellation route.
+ 
+ ## Settlement and Currencies
+ 
+@@ -92,6 +98,8 @@
+ 
+ **Automatic payouts**: reconcilable via Dashboard, payout reconciliation report, or API. **Manual payouts**: Stripe cannot identify included transactions — merchant responsible.
+ 
++The November 2026 [[source-stripe-api-payouts-object#Reconciliation|Payout object reference]] scopes listing the included Balance Transactions to standard automatic payouts with `reconciliation_status=completed`. Use the separate reconciliation guide for the Dashboard/report routes and API paging.
++
+ **API flow**: get payout ID (`po_xxx`) → `stripe.balanceTransactions.list({ payout: 'po_xxx' })` → optional `expand: ['data.source']` to inline Charge/Refund objects. Listen for `payout.reconciliation_completed` webhook. This payout reconciliation flow lists `charge`, `refund`, `stripe_fee`, and `payout` as examples of BalanceTransaction `type` values. See [[source-stripe-payouts-reconciliation]].
+ 
+ The November 7, 2026 [[source-stripe-api-balance-transactions-object|Balance Transaction object reference]] defines `net = amount - fee` in the smallest currency unit. Its `status` and `available_on` describe availability of the net funds in the Stripe balance. Stripe points to `reporting_category` for accounting classification.
+@@ -109,3 +117,5 @@
+ - [[source-stripe-payouts-minimum-balance]] — May and November 2026 guides for retaining a reserve on automatic payouts, reconciling it and configuring connected-account currency settings.
+ 
+ - [[source-stripe-accounting-integrations]] — November 2026 accounting guide for QuickBooks Desktop IIF export and the distinct QuickBooks Online import route.
++
++- [[raw/stripe-api-payouts-2026-11-07]] — Payouts v1 endpoints and payout event references. See the existing reconciliation route for component transactions.

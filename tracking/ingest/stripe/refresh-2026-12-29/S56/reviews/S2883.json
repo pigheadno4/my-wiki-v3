@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S2883",
+    "stage": "source",
+    "raw_sha256": "e95b5afdff4858b2270804d82dc12c762746054208092f940bc7737b683a8d4c",
+    "result_sha256": "63f588c839c5ab1ea4bb700279cae2d92cdba5fb95f15098d45089497192ed85",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2883",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-custom-objects-get-started.md",
+    "canonical_url": "https://docs.stripe.com/custom-objects/get-started",
+    "raw_path": "raw/stripe-custom-objects-get-started-2026-12-29.md",
+    "raw_sha256": "e95b5afdff4858b2270804d82dc12c762746054208092f940bc7737b683a8d4c",
+    "concept": "stripe-apps",
+    "source_baseline": "e382b79b26976bfa261e027d8a03e7af7d71ce0ecc0d21093759ef1ba5204d39",
+    "concept_baseline": "284daca5984eb6a4842bb194f77113c0c6fceb7abded72b2c471b3a84446c912"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2883",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Get Started with Stripe Custom Objects\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/custom-objects/get-started\"\nraw_files:\n  - \"stripe-custom-objects-get-started-2026-12-29.md\"\n  - \"stripe-custom-objects-get-started-2026-11-07.md\"\ntags: [stripe, custom-objects, stripe-apps, stripe-cli, private-preview]\n---\n\n## December 29, 2026 · Get started with custom objects\n\nDefine a support ticket object in a private-preview Stripe app, upload it to a sandbox, and create records through the API or a generated Node.js SDK. The first upload publishes definition version `0.0.1` and creates the API endpoints.\n\n- Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI sandbox to `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests.\n- Give each definition exactly one `@primaryField`. Upload processing can outlast the command. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found`. Set API version `2026-10-28.preview` or later on every request and specify the definition version in `Stripe-Custom-Object-Versions` for create, retrieve, update, list and search requests.\n\nOn 2026-11-07 the minimum apps and generate plugin versions were 1.22.0 and 0.12.0, the guide said the app ID was fixed after upload, and it set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 the minimums rose to 1.25.1 and 0.13.0, the guide explicitly allows changing the uploaded app’s ID, and `apiVersion` goes in SDK request options (lines 16–19, 48, 146–161). The December example omits `maxNetworkRetries: 0` and the November warning about duplicate creates and reconciliation (2026-11-07 lines 144–166, 2026-12-29 lines 146–165). This omission establishes no change in retry or idempotency behavior.\n\nEvidence — [[raw/stripe-custom-objects-get-started-2026-12-29|Get started with custom objects, December 29]] · Before you begin and Install the CLI plugins, lines 11–38. Create a Stripe app through Check the definition, lines 40–107. Create a record through View your records in the Dashboard, lines 109–169.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe custom objects getting started\n\nThe November 7 [[stripe|Stripe]] sandbox walkthrough uses a private-preview account, Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, Apps plugin 1.22.0 or later and Generate plugin 0.12.0 or later. The CLI login and `STRIPE_SECRET_KEY` need to refer to the same sandbox. The guide calls for a restricted key with Write access to **Extend** → **Object Records** for record requests. Explicitly set API version `2026-10-28.preview` or later on each request: `Stripe-Version` for REST, `--stripe-version` for CLI, and `apiVersion` on the generated SDK client. [Sandbox and version prerequisites](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L11-L38)\n\n### Define and upload\n\nGenerate the Stripe app and TypeScript custom-object definition. The generated app has `custom-objects/`, `ui/`, and a `stripe-app.yaml` manifest. The custom-object command also adds a starter test and registers the object in that manifest. Choose the app ID before upload because it becomes fixed. Each definition requires exactly one `@primaryField`. The first upload publishes definition version 0.0.1 and creates the endpoints. The upload continues processing after command exit. Use `--wait`, or wait and retry a lookup if you cannot yet see the definition or receive `not_found`. The explicit API version is also required for the CLI definition listing. [Generation](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L40-L87) · [Upload and listing](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L89-L107)\n\n### Create and verify a record\n\nThe create, retrieve, update, list and search requests carry `Stripe-Custom-Object-Versions` alongside the API version, for example `support_tickets@0.0.1`. Use a customer reference from the same sandbox in the sample. A new record response contains its `objrec_` ID. Generate the typed Node.js SDK from the definition and pass the definition-version header in request options. The SDK exposes the example object with camelCase `supportTickets`. During preview the built-in Dashboard **More** → **Custom objects** view is read-only. Writes go through the API or generated SDK. [REST and SDK fixtures](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L109-L168) · [Dashboard scope](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L170-L172)\n\nCreate does not support idempotency keys. Although the example sets `maxNetworkRetries: 0` to disable configurable retries, the SDK can still retry once for certain closed-connection errors. The guide suggests storing your own identifier in a field to reconcile an uncertain result because retrying can duplicate creation. [Create retry scope](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L139-L168)\n\n## Related Pages\n\n- [[stripe-apps#Application Model]]\n- [[stripe-cli]]\n- [[source-stripe-custom-objects-define#November 2026 defining Stripe custom objects]]\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]]\n- [[source-stripe-custom-objects-versioning#November 2026 Stripe custom object schema versioning]]\n\n## Raw Sources\n\n- [[raw/stripe-custom-objects-get-started-2026-12-29|December 29, 2026 · Get started with custom objects]]\n\n- [[raw/stripe-custom-objects-get-started-2026-11-07|Custom objects getting started guide]]\n",
+    "quotes": [
+      {
+        "text": "with `apiVersion` in the SDK request options.",
+        "location": "L19"
+      },
+      {
+        "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it.",
+        "location": "L48"
+      },
+      {
+        "text": "Your first upload publishes version 0.0.1 of your custom object definitions and saves that version in `stripe-app.yaml`.",
+        "location": "L97"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2883-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-custom-objects-get-started#December 29, 2026 · Get started with custom objects|Get started with custom objects]] — Private-preview sandbox guide to defining and uploading a Stripe custom object and creating records with the API or generated Node.js SDK.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-custom-objects-get-started-2026-12-29.md",
+    "raw_sha256": "e95b5afdff4858b2270804d82dc12c762746054208092f940bc7737b683a8d4c",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2883",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The December chapter assigns private-preview status to the Stripe app. Lines 17 and 32 distinguish a Stripe account with custom objects private-preview access from the private app uploaded to its sandbox. Both standalone answers otherwise preserve the relevant prerequisites, dated changes and unchanged conditions. The comparison correctly avoids inferring changed retry or idempotency behavior. All three quotes match their current locations, the reciprocal route is accurate, and the local checks reported no findings.",
+    "required_changes": [
+      "Revise the December chapter opening to specify that the Stripe account needs custom objects private-preview access and that the developer uploads a private Stripe app to the sandbox. Remove the description of the app itself as private-preview."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2883-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:56:24+00:00",
+    "job": "S2883",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7efe866f86541341b1dc920c894cb8b63ae68403f89e98c5590e7cd687dbe043",
+    "deadline": 165,
+    "bytes": 43627,
+    "thread_sha256": "d60fe10e450be30cdb680b5a8e0b1ff5a9e8b89d93fa581073142b1852893b55",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19101,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 248,
+      "reasoning_output_tokens": 35
+    },
+    "end": "2026-12-29T14:56:44+00:00",
+    "elapsed": 19.503962583839893,
+    "answer": "d874dabc281ad34dc7d2fc82413ba039d7a69bcd5b6a50ce666c0a36aff156a0"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:56:24+00:00",
+    "job": "S2883",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7efe866f86541341b1dc920c894cb8b63ae68403f89e98c5590e7cd687dbe043",
+    "deadline": 165,
+    "bytes": 43627,
+    "thread_sha256": "d60fe10e450be30cdb680b5a8e0b1ff5a9e8b89d93fa581073142b1852893b55",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19101,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 248,
+      "reasoning_output_tokens": 35
+    },
+    "end": "2026-12-29T14:56:44+00:00",
+    "elapsed": 19.503962583839893,
+    "answer": "d874dabc281ad34dc7d2fc82413ba039d7a69bcd5b6a50ce666c0a36aff156a0"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "with `apiVersion` in the SDK request options."
+      },
+      {
+        "line": 48,
+        "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it."
+      },
+      {
+        "line": 97,
+        "text": "Your first upload publishes version 0.0.1 of your custom object definitions and saves that version in `stripe-app.yaml`."
+      }
+    ],
+    "summary": "Define a support ticket object in a private-preview Stripe app, upload it to a sandbox, and create records through the API or a generated Node.js SDK. The first upload publishes definition version `0.0.1` and creates the API endpoints.",
+    "details": "- Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI sandbox to `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests.\n- Give each definition exactly one `@primaryField`. Upload processing can outlast the command. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found`. Set API version `2026-10-28.preview` or later on every request and specify the definition version in `Stripe-Custom-Object-Versions` for create, retrieve, update, list and search requests.",
+    "change": "On 2026-11-07 the minimum apps and generate plugin versions were 1.22.0 and 0.12.0, the guide said the app ID was fixed after upload, and it set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 the minimums rose to 1.25.1 and 0.13.0, the guide explicitly allows changing the uploaded app’s ID, and `apiVersion` goes in SDK request options (lines 16–19, 48, 146–161). The December example omits `maxNetworkRetries: 0` and the November warning about duplicate creates and reconciliation (2026-11-07 lines 144–166, 2026-12-29 lines 146–165). This omission establishes no change in retry or idempotency behavior.",
+    "locator": "Before you begin and Install the CLI plugins, lines 11–38. Create a Stripe app through Check the definition, lines 40–107. Create a record through View your records in the Dashboard, lines 109–169.",
+    "caption": "Private-preview sandbox guide to defining and uploading a Stripe custom object and creating records with the API or generated Node.js SDK.",
+    "definition": "",
+    "answers": [
+      "In the 2026-12-29 guide, a developer with custom objects private-preview access defines a support ticket in a Stripe app, uploads it to a sandbox and creates records through the API or generated Node.js SDK. Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI login to the sandbox for `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests (lines 9–38). Each definition needs exactly one `@primaryField`. The first upload publishes `0.0.1` asynchronously. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found` (lines 87–107). Set `2026-10-28.preview` or later on every request through `Stripe-Version`, CLI `--stripe-version` or SDK request option `apiVersion`. Record creation also needs `Stripe-Custom-Object-Versions`. The example uses `support_tickets@0.0.1` and a customer from that sandbox. The response includes an `objrec_` ID. The preview Dashboard is read-only, so use the API or SDK for writes (lines 19, 109–169).",
+      "On 2026-11-07 the guide required apps plugin 1.22.0 or later and generate plugin 0.12.0 or later, said an uploaded app ID could not change and set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 it requires 1.25.1 or later and 0.13.0 or later respectively, says the app ID can change after upload and places `apiVersion` in SDK request options (lines 16–19, 48, 146–161). The November example disabled configurable retries with `maxNetworkRetries: 0` but warned that certain closed connections could still trigger one retry, create lacked idempotency keys and duplicates were possible. It advised storing an identifier for reconciliation (2026-11-07 lines 144–166). December omits the setting and warning without establishing that retry behavior or idempotency support changed (2026-12-29 lines 146–165). Both captures retain the private-preview sandbox requirement, API minimum `2026-10-28.preview`, first definition version `0.0.1`, record version header and read-only Dashboard (2026-11-07 lines 17–19, 97, 111, 172 and 2026-12-29 lines 17–19, 97, 111, 169)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:55:49+00:00",
+    "job": "S2883",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "603ae67b56fc516b476d80bd40fcd424f10ef38f5ffb6b53fd92136508931487",
+    "deadline": 165,
+    "bytes": 36315,
+    "thread_sha256": "124c0d8678690241b7c868e3d434510282f53336f54eaaba79548f85c02fae7d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17073,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:24+00:00",
+    "elapsed": 35.58446020795964,
+    "answer": "64a0fa4a2a87ca6fc260cc22f5a26e2626dbf6a1bf07e78d2e2b100a5bdce5cd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:55:49+00:00",
+    "job": "S2883",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "603ae67b56fc516b476d80bd40fcd424f10ef38f5ffb6b53fd92136508931487",
+    "deadline": 165,
+    "bytes": 36315,
+    "thread_sha256": "124c0d8678690241b7c868e3d434510282f53336f54eaaba79548f85c02fae7d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17073,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:24+00:00",
+    "elapsed": 35.58446020795964,
+    "answer": "64a0fa4a2a87ca6fc260cc22f5a26e2626dbf6a1bf07e78d2e2b100a5bdce5cd"
+  },
+  "source/2/checks.json": {
+    "job": "S2883",
+    "stage": "source",
+    "raw_sha256": "e95b5afdff4858b2270804d82dc12c762746054208092f940bc7737b683a8d4c",
+    "result_sha256": "cf00f3d00d05bf19ae44a16256ab4a5abc9bcc00a7402b12352c8eca9209ed40",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2883",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-custom-objects-get-started.md",
+    "canonical_url": "https://docs.stripe.com/custom-objects/get-started",
+    "raw_path": "raw/stripe-custom-objects-get-started-2026-12-29.md",
+    "raw_sha256": "e95b5afdff4858b2270804d82dc12c762746054208092f940bc7737b683a8d4c",
+    "concept": "stripe-apps",
+    "source_baseline": "e382b79b26976bfa261e027d8a03e7af7d71ce0ecc0d21093759ef1ba5204d39",
+    "concept_baseline": "284daca5984eb6a4842bb194f77113c0c6fceb7abded72b2c471b3a84446c912"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2883",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Get Started with Stripe Custom Objects\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/custom-objects/get-started\"\nraw_files:\n  - \"stripe-custom-objects-get-started-2026-12-29.md\"\n  - \"stripe-custom-objects-get-started-2026-11-07.md\"\ntags: [stripe, custom-objects, stripe-apps, stripe-cli, private-preview]\n---\n\n## December 29, 2026 · Get started with custom objects\n\nWith a Stripe account that has custom objects private-preview access, define a support ticket object in a private Stripe app, upload the app to your sandbox and create records through the API or a generated Node.js SDK. The first upload publishes definition version `0.0.1` and creates the API endpoints.\n\n- Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI sandbox to `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests.\n- Give each definition exactly one `@primaryField`. Upload processing can outlast the command. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found`. Set API version `2026-10-28.preview` or later on every request and specify the definition version in `Stripe-Custom-Object-Versions` for create, retrieve, update, list and search requests.\n\nOn 2026-11-07 the minimum apps and generate plugin versions were 1.22.0 and 0.12.0, the guide said the app ID was fixed after upload, and it set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 the minimums rose to 1.25.1 and 0.13.0, the guide explicitly allows changing the uploaded app’s ID, and `apiVersion` goes in SDK request options (lines 16–19, 48, 146–161). The December example omits `maxNetworkRetries: 0` and the November warning about duplicate creates and reconciliation (2026-11-07 lines 144–166, 2026-12-29 lines 146–165). This omission establishes no change in retry or idempotency behavior.\n\nEvidence — [[raw/stripe-custom-objects-get-started-2026-12-29|Get started with custom objects, December 29]] · Before you begin and Install the CLI plugins, lines 11–38. Create a Stripe app through Check the definition, lines 40–107. Create a record through View your records in the Dashboard, lines 109–169.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe custom objects getting started\n\nThe November 7 [[stripe|Stripe]] sandbox walkthrough uses a private-preview account, Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, Apps plugin 1.22.0 or later and Generate plugin 0.12.0 or later. The CLI login and `STRIPE_SECRET_KEY` need to refer to the same sandbox. The guide calls for a restricted key with Write access to **Extend** → **Object Records** for record requests. Explicitly set API version `2026-10-28.preview` or later on each request: `Stripe-Version` for REST, `--stripe-version` for CLI, and `apiVersion` on the generated SDK client. [Sandbox and version prerequisites](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L11-L38)\n\n### Define and upload\n\nGenerate the Stripe app and TypeScript custom-object definition. The generated app has `custom-objects/`, `ui/`, and a `stripe-app.yaml` manifest. The custom-object command also adds a starter test and registers the object in that manifest. Choose the app ID before upload because it becomes fixed. Each definition requires exactly one `@primaryField`. The first upload publishes definition version 0.0.1 and creates the endpoints. The upload continues processing after command exit. Use `--wait`, or wait and retry a lookup if you cannot yet see the definition or receive `not_found`. The explicit API version is also required for the CLI definition listing. [Generation](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L40-L87) · [Upload and listing](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L89-L107)\n\n### Create and verify a record\n\nThe create, retrieve, update, list and search requests carry `Stripe-Custom-Object-Versions` alongside the API version, for example `support_tickets@0.0.1`. Use a customer reference from the same sandbox in the sample. A new record response contains its `objrec_` ID. Generate the typed Node.js SDK from the definition and pass the definition-version header in request options. The SDK exposes the example object with camelCase `supportTickets`. During preview the built-in Dashboard **More** → **Custom objects** view is read-only. Writes go through the API or generated SDK. [REST and SDK fixtures](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L109-L168) · [Dashboard scope](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L170-L172)\n\nCreate does not support idempotency keys. Although the example sets `maxNetworkRetries: 0` to disable configurable retries, the SDK can still retry once for certain closed-connection errors. The guide suggests storing your own identifier in a field to reconcile an uncertain result because retrying can duplicate creation. [Create retry scope](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L139-L168)\n\n## Related Pages\n\n- [[stripe-apps#Application Model]]\n- [[stripe-cli]]\n- [[source-stripe-custom-objects-define#November 2026 defining Stripe custom objects]]\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]]\n- [[source-stripe-custom-objects-versioning#November 2026 Stripe custom object schema versioning]]\n\n## Raw Sources\n\n- [[raw/stripe-custom-objects-get-started-2026-12-29|December 29, 2026 · Get started with custom objects]]\n\n- [[raw/stripe-custom-objects-get-started-2026-11-07|Custom objects getting started guide]]\n",
+    "quotes": [
+      {
+        "text": "with `apiVersion` in the SDK request options.",
+        "location": "L19"
+      },
+      {
+        "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it.",
+        "location": "L48"
+      },
+      {
+        "text": "Your first upload publishes version 0.0.1 of your custom object definitions and saves that version in `stripe-app.yaml`.",
+        "location": "L97"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2883-route",
+          "target_path": "wiki/concepts/stripe-apps.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-custom-objects-get-started#December 29, 2026 · Get started with custom objects|Get started with custom objects]] — Sandbox guide for Stripe accounts with custom objects private-preview access, covering private app upload and record creation through the API or generated Node.js SDK.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-custom-objects-get-started-2026-12-29.md",
+    "raw_sha256": "e95b5afdff4858b2270804d82dc12c762746054208092f940bc7737b683a8d4c",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2883",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison correctly distinguishes the revised plugin minimums, app ID guidance and SDK version placement from unchanged preview requirements. It preserves the November duplicate-record warning without inferring a behavioral change from its December omission. All three quotes match the current lines, provenance is consistent and the reciprocal route accurately identifies the private-preview sandbox workflow. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2883-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T14:57:23+00:00",
+    "job": "S2883",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "68d0dc5e5123ea46617a12b36ff825289c5ba6599e9d9998a052a0b93015eff9",
+    "deadline": 165,
+    "bytes": 43813,
+    "thread_sha256": "eb7b5b0ad087ef0534201bd8a418960401a809857b9e76b0691b6ce22b0ad3b3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19134,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 153,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:42+00:00",
+    "elapsed": 19.06780349998735,
+    "answer": "1916a84a10edd69ce3f2f67264982a3ea05f199d82291814c6c840a9728acb5b"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T14:57:23+00:00",
+    "job": "S2883",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "68d0dc5e5123ea46617a12b36ff825289c5ba6599e9d9998a052a0b93015eff9",
+    "deadline": 165,
+    "bytes": 43813,
+    "thread_sha256": "eb7b5b0ad087ef0534201bd8a418960401a809857b9e76b0691b6ce22b0ad3b3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19134,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 153,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:42+00:00",
+    "elapsed": 19.06780349998735,
+    "answer": "1916a84a10edd69ce3f2f67264982a3ea05f199d82291814c6c840a9728acb5b"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "with `apiVersion` in the SDK request options."
+      },
+      {
+        "line": 48,
+        "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it."
+      },
+      {
+        "line": 97,
+        "text": "Your first upload publishes version 0.0.1 of your custom object definitions and saves that version in `stripe-app.yaml`."
+      }
+    ],
+    "summary": "With a Stripe account that has custom objects private-preview access, define a support ticket object in a private Stripe app, upload the app to your sandbox and create records through the API or a generated Node.js SDK. The first upload publishes definition version `0.0.1` and creates the API endpoints.",
+    "details": "- Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI sandbox to `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests.\n- Give each definition exactly one `@primaryField`. Upload processing can outlast the command. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found`. Set API version `2026-10-28.preview` or later on every request and specify the definition version in `Stripe-Custom-Object-Versions` for create, retrieve, update, list and search requests.",
+    "change": "On 2026-11-07 the minimum apps and generate plugin versions were 1.22.0 and 0.12.0, the guide said the app ID was fixed after upload, and it set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 the minimums rose to 1.25.1 and 0.13.0, the guide explicitly allows changing the uploaded app’s ID, and `apiVersion` goes in SDK request options (lines 16–19, 48, 146–161). The December example omits `maxNetworkRetries: 0` and the November warning about duplicate creates and reconciliation (2026-11-07 lines 144–166, 2026-12-29 lines 146–165). This omission establishes no change in retry or idempotency behavior.",
+    "locator": "Before you begin and Install the CLI plugins, lines 11–38. Create a Stripe app through Check the definition, lines 40–107. Create a record through View your records in the Dashboard, lines 109–169.",
+    "caption": "Sandbox guide for Stripe accounts with custom objects private-preview access, covering private app upload and record creation through the API or generated Node.js SDK.",
+    "definition": "",
+    "answers": [
+      "In the 2026-12-29 guide, a developer whose Stripe account has custom objects private-preview access defines a support ticket in a private Stripe app, uploads the app to a sandbox and creates records through the API or generated Node.js SDK. Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI login to the sandbox for `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests (lines 9–38). Each definition needs exactly one `@primaryField`. The first upload publishes `0.0.1` asynchronously. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found` (lines 87–107). Set `2026-10-28.preview` or later on every request through `Stripe-Version`, CLI `--stripe-version` or SDK request option `apiVersion`. Record creation also needs `Stripe-Custom-Object-Versions`. The example uses `support_tickets@0.0.1` and a customer from that sandbox. The response includes an `objrec_` ID. The preview Dashboard is read-only, so use the API or SDK for writes (lines 19, 109–169).",
+      "On 2026-11-07 the guide required apps plugin 1.22.0 or later and generate plugin 0.12.0 or later, said an uploaded app ID could not change and set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 it requires 1.25.1 or later and 0.13.0 or later respectively, says the app ID can change after upload and places `apiVersion` in SDK request options (lines 16–19, 48, 146–161). The November example disabled configurable retries with `maxNetworkRetries: 0` but warned that certain closed connections could still trigger one retry, create lacked idempotency keys and duplicates were possible. It advised storing an identifier for reconciliation (2026-11-07 lines 144–166). December omits the setting and warning without establishing that retry behavior or idempotency support changed (2026-12-29 lines 146–165). Both captures require a Stripe account with custom objects private-preview access and a sandbox. Both retain API minimum `2026-10-28.preview`, first definition version `0.0.1`, the record version header and the read-only Dashboard (2026-11-07 lines 17–19, 97, 111, 172 and 2026-12-29 lines 17–19, 97, 111, 169)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T14:56:44+00:00",
+    "job": "S2883",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "32ffd930c366629bdb1ef5426d68a6025bd667b92e647c69b2f71aa85fdecb64",
+    "deadline": 165,
+    "bytes": 42163,
+    "thread_sha256": "ea3f764a617ed926806afaabed7ba5bd259d3c26d312f1221a197d0fa0703b41",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18533,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1271,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:23+00:00",
+    "elapsed": 39.655047666979954,
+    "answer": "3d8e030c977066348779e22bd2a91f3a6093d53bc3a3e6cb7fbd3cb9b2d1eae7"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T14:56:44+00:00",
+    "job": "S2883",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "32ffd930c366629bdb1ef5426d68a6025bd667b92e647c69b2f71aa85fdecb64",
+    "deadline": 165,
+    "bytes": 42163,
+    "thread_sha256": "ea3f764a617ed926806afaabed7ba5bd259d3c26d312f1221a197d0fa0703b41",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18533,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1271,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:23+00:00",
+    "elapsed": 39.655047666979954,
+    "answer": "3d8e030c977066348779e22bd2a91f3a6093d53bc3a3e6cb7fbd3cb9b2d1eae7"
+  },
+  "source/approved.json": {
+    "job": "S2883",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2883",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Get Started with Stripe Custom Objects\"\ntype: source\ndate_ingested: 2026-12-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/custom-objects/get-started\"\nraw_files:\n  - \"stripe-custom-objects-get-started-2026-12-29.md\"\n  - \"stripe-custom-objects-get-started-2026-11-07.md\"\ntags: [stripe, custom-objects, stripe-apps, stripe-cli, private-preview]\n---\n\n## December 29, 2026 · Get started with custom objects\n\nWith a Stripe account that has custom objects private-preview access, define a support ticket object in a private Stripe app, upload the app to your sandbox and create records through the API or a generated Node.js SDK. The first upload publishes definition version `0.0.1` and creates the API endpoints.\n\n- Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI sandbox to `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests.\n- Give each definition exactly one `@primaryField`. Upload processing can outlast the command. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found`. Set API version `2026-10-28.preview` or later on every request and specify the definition version in `Stripe-Custom-Object-Versions` for create, retrieve, update, list and search requests.\n\nOn 2026-11-07 the minimum apps and generate plugin versions were 1.22.0 and 0.12.0, the guide said the app ID was fixed after upload, and it set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 the minimums rose to 1.25.1 and 0.13.0, the guide explicitly allows changing the uploaded app’s ID, and `apiVersion` goes in SDK request options (lines 16–19, 48, 146–161). The December example omits `maxNetworkRetries: 0` and the November warning about duplicate creates and reconciliation (2026-11-07 lines 144–166, 2026-12-29 lines 146–165). This omission establishes no change in retry or idempotency behavior.\n\nEvidence — [[raw/stripe-custom-objects-get-started-2026-12-29|Get started with custom objects, December 29]] · Before you begin and Install the CLI plugins, lines 11–38. Create a Stripe app through Check the definition, lines 40–107. Create a record through View your records in the Dashboard, lines 109–169.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Stripe custom objects getting started\n\nThe November 7 [[stripe|Stripe]] sandbox walkthrough uses a private-preview account, Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, Apps plugin 1.22.0 or later and Generate plugin 0.12.0 or later. The CLI login and `STRIPE_SECRET_KEY` need to refer to the same sandbox. The guide calls for a restricted key with Write access to **Extend** → **Object Records** for record requests. Explicitly set API version `2026-10-28.preview` or later on each request: `Stripe-Version` for REST, `--stripe-version` for CLI, and `apiVersion` on the generated SDK client. [Sandbox and version prerequisites](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L11-L38)\n\n### Define and upload\n\nGenerate the Stripe app and TypeScript custom-object definition. The generated app has `custom-objects/`, `ui/`, and a `stripe-app.yaml` manifest. The custom-object command also adds a starter test and registers the object in that manifest. Choose the app ID before upload because it becomes fixed. Each definition requires exactly one `@primaryField`. The first upload publishes definition version 0.0.1 and creates the endpoints. The upload continues processing after command exit. Use `--wait`, or wait and retry a lookup if you cannot yet see the definition or receive `not_found`. The explicit API version is also required for the CLI definition listing. [Generation](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L40-L87) · [Upload and listing](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L89-L107)\n\n### Create and verify a record\n\nThe create, retrieve, update, list and search requests carry `Stripe-Custom-Object-Versions` alongside the API version, for example `support_tickets@0.0.1`. Use a customer reference from the same sandbox in the sample. A new record response contains its `objrec_` ID. Generate the typed Node.js SDK from the definition and pass the definition-version header in request options. The SDK exposes the example object with camelCase `supportTickets`. During preview the built-in Dashboard **More** → **Custom objects** view is read-only. Writes go through the API or generated SDK. [REST and SDK fixtures](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L109-L168) · [Dashboard scope](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L170-L172)\n\nCreate does not support idempotency keys. Although the example sets `maxNetworkRetries: 0` to disable configurable retries, the SDK can still retry once for certain closed-connection errors. The guide suggests storing your own identifier in a field to reconcile an uncertain result because retrying can duplicate creation. [Create retry scope](../../raw/stripe-custom-objects-get-started-2026-11-07.md#L139-L168)\n\n## Related Pages\n\n- [[stripe-apps#Application Model]]\n- [[stripe-cli]]\n- [[source-stripe-custom-objects-define#November 2026 defining Stripe custom objects]]\n- [[source-stripe-custom-objects-records#November 2026 Stripe custom object records]]\n- [[source-stripe-custom-objects-versioning#November 2026 Stripe custom object schema versioning]]\n\n## Raw Sources\n\n- [[raw/stripe-custom-objects-get-started-2026-12-29|December 29, 2026 · Get started with custom objects]]\n\n- [[raw/stripe-custom-objects-get-started-2026-11-07|Custom objects getting started guide]]\n",
+      "quotes": [
+        {
+          "text": "with `apiVersion` in the SDK request options.",
+          "location": "L19"
+        },
+        {
+          "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it.",
+          "location": "L48"
+        },
+        {
+          "text": "Your first upload publishes version 0.0.1 of your custom object definitions and saves that version in `stripe-app.yaml`.",
+          "location": "L97"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2883-route",
+            "target_path": "wiki/concepts/stripe-apps.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-custom-objects-get-started#December 29, 2026 · Get started with custom objects|Get started with custom objects]] — Sandbox guide for Stripe accounts with custom objects private-preview access, covering private app upload and record creation through the API or generated Node.js SDK.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-custom-objects-get-started-2026-12-29.md",
+      "raw_sha256": "e95b5afdff4858b2270804d82dc12c762746054208092f940bc7737b683a8d4c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "with `apiVersion` in the SDK request options."
+        },
+        {
+          "line": 48,
+          "text": "You can [change its ID](https://docs.stripe.com/stripe-apps/change-app-id.md) after uploading it."
+        },
+        {
+          "line": 97,
+          "text": "Your first upload publishes version 0.0.1 of your custom object definitions and saves that version in `stripe-app.yaml`."
+        }
+      ],
+      "summary": "With a Stripe account that has custom objects private-preview access, define a support ticket object in a private Stripe app, upload the app to your sandbox and create records through the API or a generated Node.js SDK. The first upload publishes definition version `0.0.1` and creates the API endpoints.",
+      "details": "- Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI sandbox to `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests.\n- Give each definition exactly one `@primaryField`. Upload processing can outlast the command. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found`. Set API version `2026-10-28.preview` or later on every request and specify the definition version in `Stripe-Custom-Object-Versions` for create, retrieve, update, list and search requests.",
+      "change": "On 2026-11-07 the minimum apps and generate plugin versions were 1.22.0 and 0.12.0, the guide said the app ID was fixed after upload, and it set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 the minimums rose to 1.25.1 and 0.13.0, the guide explicitly allows changing the uploaded app’s ID, and `apiVersion` goes in SDK request options (lines 16–19, 48, 146–161). The December example omits `maxNetworkRetries: 0` and the November warning about duplicate creates and reconciliation (2026-11-07 lines 144–166, 2026-12-29 lines 146–165). This omission establishes no change in retry or idempotency behavior.",
+      "locator": "Before you begin and Install the CLI plugins, lines 11–38. Create a Stripe app through Check the definition, lines 40–107. Create a record through View your records in the Dashboard, lines 109–169.",
+      "caption": "Sandbox guide for Stripe accounts with custom objects private-preview access, covering private app upload and record creation through the API or generated Node.js SDK.",
+      "definition": "",
+      "answers": [
+        "In the 2026-12-29 guide, a developer whose Stripe account has custom objects private-preview access defines a support ticket in a private Stripe app, uploads the app to a sandbox and creates records through the API or generated Node.js SDK. Use Node.js 22 or later, pnpm 10, Stripe CLI 1.52.1 or later, apps plugin 1.25.1 or later and generate plugin 0.13.0 or later. Match the CLI login to the sandbox for `STRIPE_SECRET_KEY` and use a restricted key with Write access to **Extend** → **Object Records** for record requests (lines 9–38). Each definition needs exactly one `@primaryField`. The first upload publishes `0.0.1` asynchronously. Use `--wait` or wait a few minutes and retry if the definition is missing or a record request returns `not_found` (lines 87–107). Set `2026-10-28.preview` or later on every request through `Stripe-Version`, CLI `--stripe-version` or SDK request option `apiVersion`. Record creation also needs `Stripe-Custom-Object-Versions`. The example uses `support_tickets@0.0.1` and a customer from that sandbox. The response includes an `objrec_` ID. The preview Dashboard is read-only, so use the API or SDK for writes (lines 19, 109–169).",
+        "On 2026-11-07 the guide required apps plugin 1.22.0 or later and generate plugin 0.12.0 or later, said an uploaded app ID could not change and set `apiVersion` on the SDK client (lines 16–19, 48, 144–150). On 2026-12-29 it requires 1.25.1 or later and 0.13.0 or later respectively, says the app ID can change after upload and places `apiVersion` in SDK request options (lines 16–19, 48, 146–161). The November example disabled configurable retries with `maxNetworkRetries: 0` but warned that certain closed connections could still trigger one retry, create lacked idempotency keys and duplicates were possible. It advised storing an identifier for reconciliation (2026-11-07 lines 144–166). December omits the setting and warning without establishing that retry behavior or idempotency support changed (2026-12-29 lines 146–165). Both captures require a Stripe account with custom objects private-preview access and a sandbox. Both retain API minimum `2026-10-28.preview`, first definition version `0.0.1`, the record version header and the read-only Dashboard (2026-11-07 lines 17–19, 97, 111, 172 and 2026-12-29 lines 17–19, 97, 111, 169)."
+      ]
+    },
+    "review": {
+      "job_id": "S2883",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison correctly distinguishes the revised plugin minimums, app ID guidance and SDK version placement from unchanged preview requirements. It preserves the November duplicate-record warning without inferring a behavioral change from its December omission. All three quotes match the current lines, provenance is consistent and the reciprocal route accurately identifies the private-preview sandbox workflow. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2883-route"
+      ]
+    },
+    "review_sha256": "1916a84a10edd69ce3f2f67264982a3ea05f199d82291814c6c840a9728acb5b",
+    "worker_sha256": "3d8e030c977066348779e22bd2a91f3a6093d53bc3a3e6cb7fbd3cb9b2d1eae7",
+    "baseline": "e382b79b26976bfa261e027d8a03e7af7d71ce0ecc0d21093759ef1ba5204d39"
+  }
+}

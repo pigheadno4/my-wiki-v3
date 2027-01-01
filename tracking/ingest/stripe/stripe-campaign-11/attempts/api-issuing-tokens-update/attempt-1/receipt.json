@@ -1,0 +1,67 @@
+{
+  "job_id": "api-issuing-tokens-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/tokens/update",
+  "raw_path": "raw/stripe-api-issuing-tokens-update-2026-11-07.md",
+  "raw_sha256": "203785691a2b747c77e8b5d86f27b985c6617a9d7ef0d1410f0d6deca5ca4ab4",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Attempts to update",
+      "location": "raw/stripe-api-issuing-tokens-update-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"suspended\"",
+      "location": "raw/stripe-api-issuing-tokens-update-2026-11-07.md:28"
+    },
+    {
+      "text": "Token is provisioned and usable for payments.",
+      "location": "raw/stripe-api-issuing-tokens-update-2026-11-07.md:45"
+    },
+    {
+      "text": "Terminal state. Token can no longer be used.",
+      "location": "raw/stripe-api-issuing-tokens-update-2026-11-07.md:48"
+    },
+    {
+      "text": "Token temporarily cannot be used for payments.",
+      "location": "raw/stripe-api-issuing-tokens-update-2026-11-07.md:51"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 524",
+      "finding": "Routes to Stripe Issuing Radar without an Issuing Token lifecycle operation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 11-24",
+      "finding": "Covers fraud scoring on physical and tokenized cards, without token state mutations."
+    }
+  ],
+  "findings": [
+    "Raw lines 5-16 and 36-55 document an attempted update through `POST /v1/issuing/tokens/{id}`, required token ID and target status, and return of an updated Issuing Token for a valid ID.",
+    "Raw lines 41-51 distinguish `active` (provisioned and usable), terminal `deleted` (no longer usable), and `suspended` (temporarily unusable).",
+    "Raw lines 12-34 illustrate a `2026-10-28.endive` request with `status=suspended` and a non-live suspended Visa/Apple Pay token. This fixture does not establish allowed transition pairs or confirmation timing."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Terminal deletion versus temporary suspension directly affects token payment usability. The exact write operation and qualifier are missing from the tokenized-card scoring source.",
+  "proposed_routing": "Add `wiki/sources/source-stripe-api-issuing-tokens-update.md` or an exact Update status heading in an approved Issuing Tokens reference, indexed from Stripe.",
+  "uncertainties": [
+    "The capture does not document network acceptance/propagation time, error response, retries, idempotency, reactivation from each prior state, provider-specific restrictions, or production outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/tokens/update describes an attempt to change an Issuing Token through `POST /v1/issuing/tokens/{id}` (raw lines 5-16), requiring a token ID and desired status. `active` is provisioned and usable, `deleted` is terminal and unusable, and `suspended` is temporarily unusable. It returns an updated Issuing Token if the identifier is valid (raw lines 36-55). The `2026-10-28.endive` fixture requests suspension and illustrates a non-live Visa/Apple Pay token with that status (raw lines 12-34). The capture gives no full transition matrix, timing or webhook confirmation, invalid-ID errors, provider-specific behavior or live result.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/issuing/tokens/update. Adjacent Stripe Issuing Radar material covers fraud scoring on tokenized cards and lacks the token state write route. The factual endpoint, required fields and payment-usability boundaries are at raw lines 5-16 and 36-55. Add an indexed exact source or lifecycle heading preserving terminal deletion, temporary suspension and the word 'attempts'. The example at raw lines 12-34 supplies test illustration and no basis to infer guaranteed network action or transitions from every prior status."
+  }
+}

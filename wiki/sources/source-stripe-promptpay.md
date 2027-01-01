@@ -2,14 +2,30 @@
 title: "Stripe: PromptPay Payments"
 type: source
 date_ingested: 2026-05-06
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/promptpay"
 raw_files:
+  - "stripe-payments-promptpay-2026-12-29.md"
   - "stripe-payments-promptpay-2026-11-07.md"
   - "stripe-promptpay-2025.md"
 tags: [stripe, real-time-payments, promptpay, thailand, thb, qr-code, connect, billing]
 ---
+
+## December 29, 2026 · PromptPay payments
+
+Accept single-use PromptPay payments in THB from customers in Thailand. Customers scan a QR code and authorize in a participating bank app. Stripe confirms completion immediately, captures automatically and settles on the standard payout schedule.
+
+- Stripe lists Thai B2B and B2C businesses, activation subject to review, no cross-border payments and a separate US private-preview waitlist. Default limits are 10.00–999,999.99 THB for Thai businesses and 20–699,999 THB outside Thailand. The latter limits do not establish eligibility. Smaller-payment access can lower the Thai minimum, settlement currency can raise the effective minimum and banking app limits apply.
+- For hosted redirects, track asynchronous refunds through signed webhook events and the Refund status. For `promptpay_display_qr_code`, Stripe emails the customer for the original bank account number. Reusing a paid QR code can cause another debit. If Stripe credits excess funds to your balance and notifies you, refund the customer outside Stripe.
+
+November 7, 2026 described email collection of bank details for refunds generally and limited Mobile Payment Element support to iOS (lines 69, 116–118). December 29, 2026 distinguishes hosted redirects from `promptpay_display_qr_code`, lists in-app payments as one-time only without specifying an OS, and adds transaction limits and settlement timing (lines 9–14, 41–52, 81–97, 111–132). Both retain the US private-preview waitlist, `send_invoice` restriction and warning about repeat QR debits (November lines 69–73, 124–126 and December lines 21–23, 135–139, 163–165).
+
+Evidence — [[raw/stripe-payments-promptpay-2026-12-29|PromptPay payments, December 29]] · December 29, 2026 lines 9–52 for eligibility and limits, 77–101 for capture, refunds and disputes, 103–139 for product restrictions and 159–171 for descriptors, repeat debits and enablement.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview and eligibility
 
@@ -37,6 +53,8 @@ The overview marks dispute support “Not applicable” and describes lower frau
 - [[stripe]] — Stripe company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-promptpay-2026-12-29|December 29, 2026 · PromptPay payments]]
 
 - [[raw/stripe-payments-promptpay-2026-11-07|November 7, 2026 PromptPay payments]] — Full overview with the US private-preview application
 - [[raw/stripe-promptpay-2025|May 6, 2026 PromptPay payments]] — Earlier full guide, including four captured flow illustrations

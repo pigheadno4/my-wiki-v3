@@ -1,0 +1,300 @@
+{
+  "source/1/checks.json": {
+    "job": "S1176",
+    "stage": "source",
+    "raw_sha256": "513f61497c328d3d9acce8231afdca31afe092182aa5612d644812bddb8e9d8f",
+    "result_sha256": "c24113e0c821f2add08fd9aae9e785193265e22b830cb513177226ff9c070eb2",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1176",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-subscriptions-billing-cycle.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+    "raw_path": "raw/stripe-billing-subscriptions-billing-cycle-2026-12-29.md",
+    "raw_sha256": "513f61497c328d3d9acce8231afdca31afe092182aa5612d644812bddb8e9d8f",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "fb0cbe6203f76bb7244c67f37e76f63a74f3dd977d23b644e9e110a4abc72950",
+    "concept_baseline": "eb1f4646c3ee5d1a713de1fc3c111f33d0f3f919d7e12484037bfb63abd2d90e"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1176",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Set the Subscription Billing Renewal Date\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/billing-cycle\"\nraw_files:\n  - \"stripe-billing-subscriptions-billing-cycle-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-polymorphic-billing-cycle-anchor-2026-11-07.md\"\n  - \"stripe-billing-subscriptions-billing-cycle-2026-11-07.md\"\n  - \"stripe-subscriptions-billing-cycle-2026.md\"\ntags: [stripe, subscriptions, billing-cycle, billing-cycle-anchor, proration, trial]\n---\n\n## December 29, 2026 · Set the subscription billing renewal date\n\nStripe’s guide explains how to align subscription renewal dates with a billing cycle anchor. The December 29, 2026 capture documents resetting an existing subscription to a specific timestamp in public preview using `2026-12-16.preview` and flexible billing mode.\n\n- On creation, `billing_cycle_anchor_config` supports monthly and yearly subscriptions. Direct Unix timestamps also support daily and weekly intervals. The first full invoice can precede a calculated anchor (lines 30–35, 83–89).\n- For a specific-time update, set `billing_cycle_anchor.type=timestamp` and supply `billing_cycle_anchor.timestamp` in Unix seconds. Stay within one price interval of the current time, using the shortest interval for mixed prices, and after any current trial end. Stripe creates prorated credits or debits by default (lines 16, 198–217).\n- For a reset to `now`, the example uses `2026-09-30.endive`. Disabling proration risks overcharging. Flexible mode requires `proration_behavior=always_invoice` to trigger an invoice for the reset alone. Concurrent item changes whose prorations do not fully cancel trigger immediate invoicing regardless of that setting (lines 165–183).\n\nOn November 7, 2026, Stripe described specific-time subscription updates as private preview, provided an access request and specified `2026-09-30.preview` (lines 192–224). On December 29, 2026, the guide describes public preview and specifies `2026-12-16.preview` in both the requirements and request example (lines 192–212). Flexible billing mode and the timestamp limits remain unchanged (November lines 210–211, 226–235 and December lines 198–199, 214–223). The December Checkout example also explicitly instructs the integration to save the Session ID and redirect the customer to the Session `url` with HTTP 303 (November lines 124–140 and December lines 124–140).\n\nEvidence — [[raw/stripe-billing-subscriptions-billing-cycle-2026-12-29|Set the subscription billing renewal date, December 29]] · December 29, 2026, lines 192–225, “Reset the billing period to a specific time”, and lines 124–149, “Checkout” and its proration guidance.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's billing-cycle guide explains how recurring price intervals and billing-cycle anchors align future renewal dates. It documents anchor configuration and direct timestamps when creating a subscription, changing an existing cycle with a now reset or trial, and a 2026-11-07 **private preview** for a specific-timestamp update of flexible-mode subscriptions. The May and November API examples use different shapes and must be read with their capture and version context.\n\n- [[source-stripe-subscriptions-schedules#September 2025 Clover schedule phase end computation]] — 2025-09-30.clover reference. Dated schedule phase end calculation for omitted end dates.\n\n## New subscriptions: anchor configuration\n\n`billing_cycle_anchor_config` calculates an anchor for monthly or yearly subscriptions, including short months and leap years; `day_of_month=31` gives an end-of-month cycle, and `month` can align multi-month or yearly cycles. Hour, minute, and second can be specified; omitted values come from the subscription creation time, with the anchor expressed in UTC. Config does not support anchoring on a backdated start date (old lines 29–40, 60–87; new lines 30–68).\n\nA config-derived `billing_cycle_anchor` can be more than one billing period after creation. The **first full invoice** still occurs within one billing period of creation or trial end, and can precede that anchor. The guide's two-month February example has an August 31 anchor but a first full invoice in February after an initial prorated period (old lines 112–114; new lines 83–85). The anchor aligns future cycle dates; it need not equal the first full invoice date.\n\n## New subscriptions: direct timestamp\n\nOn **creation**, `billing_cycle_anchor` accepts a Unix timestamp directly through the Subscriptions API or Checkout. This option covers daily or weekly intervals as well as timestamp preference for other intervals. The page shows separate customer-configured Accounts v2 and Customers v1 creation examples (old lines 116–158; new lines 87–113). A direct arbitrary timestamp on an ordinary **update** is not established by these creation examples; see the qualified existing-subscription options below.\n\nThe 2026-05-12 capture renders creation examples in Node.js, and the 2026-11-07 capture renders them in curl. This presentation change does not establish Node SDK deprecation.\n\n## Initial proration and Checkout boundary\n\nBy default, the creation-to-first-full-invoice period gets a prorated invoice. Setting `proration_behavior=none` makes that initial interval free, with no invoice until the first full billing period. In the **Subscriptions API**, `trial_end` can be combined with an anchor; a prorated invoice can follow the trial depending on the dates (old lines 160–167; new lines 115–122).\n\nIn **Checkout subscription mode**, `subscription_data.billing_cycle_anchor` sets the anchor, but Checkout does **not** support combining a trial with it. Checkout's `proration_behavior=none` makes the initial interval free and does not generate an invoice until the first billing period; one-time prices cannot be used in that case (old lines 169–207; new lines 124–149). The Checkout trial restriction is specific to Checkout, not the Subscriptions API.\n\n- [[source-stripe-billing-subscriptions-build-subscriptions-elements-checkout-sessions]] — Separate Elements with Checkout Sessions guide and its initial invoice and payment boundary.\n\n- [[raw/stripe-changelog-2018-02-05-subscriptions-delay-first-full-invoice-future-date-2026-11-07]] — 2018-02-05 archived Stripe API reference. First full subscription invoice and future billing anchor.\n\n## Existing subscriptions: reset to now\n\nThe 2026-11-07 guide uses `billing_cycle_anchor.type=now` for an update. Its curl example pins `Stripe-Version: 2026-09-30.endive` and sets `billing_cycle_anchor[type]=now` with `proration_behavior=create_prorations` (new lines 165–183). Proration can credit days already paid; disabling it can overcharge. Do not generalize this example's parameter shape to other API versions.\n\n**Flexible-mode invoice exception:** resetting the anchor to now on `billing_mode[type]=flexible` does not automatically create an invoice. To trigger an invoice for that reset, set `proration_behavior=always_invoice`. If subscription items also change and their prorations do not fully cancel, Stripe immediately invoices regardless of `proration_behavior` (new lines 169–171). This qualifies the guide's general immediate-invoice wording at line 167.\n\nThe 2026-05-12 variant instead shows a Node.js update with scalar `billing_cycle_anchor: \"now\"` and `proration_behavior: \"create_prorations\"` (old lines 222–239). The two captures do not establish interchangeability of scalar and typed forms across API versions.\n\nThe May Dashboard path said **Bill today instead** under Billing and payment collection (old lines 241–246); November says **Reset the billing cycle** under Advanced options with a Prorate changes toggle (new lines 185–190). These are dated UI descriptions, not evidence that the old option was removed everywhere.\n\n- [[source-stripe-api-customer-portal-configurations-create#December 2025 Clover Portal billing-cycle anchor]] — 2025-12-15.clover reference. Dated Customer Portal subscription update billing-cycle anchor field.\n\n### September 2026 Endive polymorphic subscription billing cycle anchor\n\nThe September 30, 2026 Endive changelog changes the request format for `billing_cycle_anchor` on Subscription Update and Resume and `subscription_details.billing_cycle_anchor` on Invoice Create Preview. The fields now use a typed object. Replace the prior `now` and `unchanged` scalars with `{type: 'now'}` and `{type: 'unchanged'}` respectively. The specific example for previewing a new subscription’s invoice at a future timestamp replaces the scalar timestamp with `{type: 'timestamp', timestamp: 1234567890}` (changelog raw lines 9–32).\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 92–99). The future-timestamp example applies to Invoice Create Preview. The note gives no ordinary Endive Update or Resume timestamp eligibility, old-shape error code, or actual invoice and proration effects. The guide below separately describes the flexible-mode private preview for updating an existing subscription to a timestamp. See [[source-stripe-api-subscriptions-update#Proration and payment|Subscription Update]] and [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]].\n\n## Existing subscriptions: specific timestamp private preview (2026-11-07)\n\nA specific-timestamp **update** is in **private preview** and requires API version `2026-09-30.preview` and a subscription using **flexible billing mode**. The request sets `billing_cycle_anchor.type=timestamp` and `billing_cycle_anchor.timestamp`. Stripe describes credits or debits for prior/new period days through proration, with proration behavior controlling immediate invoicing or disabling prorations (new lines 192–224).\n\nThe requested timestamp must be within one price interval of the current time; for mixed intervals, the smallest price interval governs, and with a free trial it must be after the current `trial_end` (new lines 226–235). The page also mentions specific timestamps for preview-invoice creation and resuming a paused subscription (new line 237). The capture does not prove preview enrollment, account eligibility, or that any particular update succeeded.\n\n## Existing subscriptions: trial and automatic changes\n\nAdding a free trial to an existing subscription can set its anchor to `trial_end`; the guide's example shifts the next full cycle from July 23 to August 1. `proration_behavior=none` can prevent prorations for the change (old lines 248–262; new lines 239–253).\n\nAutomatic anchor changes described in the guide include adding a paid price after all prices were zero, setting or changing `cancel_at` before renewal under the stated future-anchor condition, and switching to a price with a different recurring interval (old lines 216–220; new lines 159–163). The flexible-mode statement that the anchor remains unchanged on certain create/update changes is about **automatic** changes; it does not prohibit an explicit reset-to-now or qualified preview timestamp request (new lines 159, 169–171, 210–213).\n\nThe May Dashboard trial path listed **Continue subscription and send invoice**, **Cancel subscription**, and **Pause subscription** when a trial ends without a payment method (old lines 275–288). The November path is shorter (new lines 262–268). Its omission does not establish removal of those older UI choices.\n\n## Usage-based billing and thresholds\n\nIf a changed cycle ends a usage-based service period early, the guide says usage accrued during the shortened period is charged. A subscription can also bill when an amount threshold is reached and optionally reset the service period at that threshold (old lines 290–298; new lines 270–278).\n\n## Related pages\n\n- [[stripe-subscriptions]] — subscription concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-billing-cycle-2026-12-29|December 29, 2026 · Set the subscription billing renewal date]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-polymorphic-billing-cycle-anchor-2026-11-07|September 2026 Endive polymorphic subscription billing cycle anchor]]\n- [[raw/stripe-billing-subscriptions-billing-cycle-2026-11-07|2026-11-07 billing-cycle guide capture]]\n- [[raw/stripe-subscriptions-billing-cycle-2026|2026-05-12 billing-cycle guide capture]]\n",
+    "quotes": [
+      {
+        "text": "After you create the session, save its ID in your system and send your customer to the session `url` with an HTTP 303 redirect.",
+        "location": "L138"
+      },
+      {
+        "text": "The ability to reset the billing period to a specific time is in [public preview](https://docs.stripe.com/release-phases.md).",
+        "location": "L194"
+      },
+      {
+        "text": "Use [API version](https://docs.stripe.com/api/versioning.md) `2026-12-16.preview`.",
+        "location": "L198"
+      },
+      {
+        "text": "You can only reset the billing cycle anchor to a specific time for subscriptions that use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode/compare.md).",
+        "location": "L199"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1176-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-subscriptions-billing-cycle#December 29, 2026 · Set the subscription billing renewal date|Set the subscription billing renewal date]] — Stripe renewal-date guide, December 29, 2026 — flexible-mode timestamp resets in public preview on `2026-12-16.preview` and Checkout Session redirects.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-billing-cycle-2026-12-29.md",
+    "raw_sha256": "513f61497c328d3d9acce8231afdca31afe092182aa5612d644812bddb8e9d8f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1176",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the documented transition from private preview on `2026-09-30.preview` to public preview on `2026-12-16.preview`. The chapter and both answers preserve flexible-mode eligibility, timestamp limits and trial-end restrictions. The reset-to-now warning and invoicing exception match December lines 165–183. The added Checkout redirect instruction is accurately distinguished from a runtime change. All four quotes and their locators match the supplied raw. The reciprocal route identifies the correct dated chapter and distinguishes it from the historical private-preview guidance. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1176-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:30:21+00:00",
+    "job": "S1176",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a64286bb472fd5028413da56e5c17364d89707c93f28b11c28be9cf6082c6d93",
+    "deadline": 165,
+    "bytes": 82411,
+    "thread_sha256": "129f1d3c6036c925bd9a380f874ded4df15ebeb1bd3191a91e50aa03aac4116f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27398,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 190,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:30:38+00:00",
+    "elapsed": 17.59632662497461,
+    "answer": "2e12206c6279916a8632962b1644ca07829c86e1d5e5e61a0c8127395193bed8"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:30:21+00:00",
+    "job": "S1176",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a64286bb472fd5028413da56e5c17364d89707c93f28b11c28be9cf6082c6d93",
+    "deadline": 165,
+    "bytes": 82411,
+    "thread_sha256": "129f1d3c6036c925bd9a380f874ded4df15ebeb1bd3191a91e50aa03aac4116f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27398,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 190,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:30:38+00:00",
+    "elapsed": 17.59632662497461,
+    "answer": "2e12206c6279916a8632962b1644ca07829c86e1d5e5e61a0c8127395193bed8"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 138,
+        "text": "After you create the session, save its ID in your system and send your customer to the session `url` with an HTTP 303 redirect."
+      },
+      {
+        "line": 194,
+        "text": "The ability to reset the billing period to a specific time is in [public preview](https://docs.stripe.com/release-phases.md)."
+      },
+      {
+        "line": 198,
+        "text": "Use [API version](https://docs.stripe.com/api/versioning.md) `2026-12-16.preview`."
+      },
+      {
+        "line": 199,
+        "text": "You can only reset the billing cycle anchor to a specific time for subscriptions that use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode/compare.md)."
+      }
+    ],
+    "summary": "Stripe’s guide explains how to align subscription renewal dates with a billing cycle anchor. The December 29, 2026 capture documents resetting an existing subscription to a specific timestamp in public preview using `2026-12-16.preview` and flexible billing mode.",
+    "details": "- On creation, `billing_cycle_anchor_config` supports monthly and yearly subscriptions. Direct Unix timestamps also support daily and weekly intervals. The first full invoice can precede a calculated anchor (lines 30–35, 83–89).\n- For a specific-time update, set `billing_cycle_anchor.type=timestamp` and supply `billing_cycle_anchor.timestamp` in Unix seconds. Stay within one price interval of the current time, using the shortest interval for mixed prices, and after any current trial end. Stripe creates prorated credits or debits by default (lines 16, 198–217).\n- For a reset to `now`, the example uses `2026-09-30.endive`. Disabling proration risks overcharging. Flexible mode requires `proration_behavior=always_invoice` to trigger an invoice for the reset alone. Concurrent item changes whose prorations do not fully cancel trigger immediate invoicing regardless of that setting (lines 165–183).",
+    "change": "On November 7, 2026, Stripe described specific-time subscription updates as private preview, provided an access request and specified `2026-09-30.preview` (lines 192–224). On December 29, 2026, the guide describes public preview and specifies `2026-12-16.preview` in both the requirements and request example (lines 192–212). Flexible billing mode and the timestamp limits remain unchanged (November lines 210–211, 226–235 and December lines 198–199, 214–223). The December Checkout example also explicitly instructs the integration to save the Session ID and redirect the customer to the Session `url` with HTTP 303 (November lines 124–140 and December lines 124–140).",
+    "locator": "December 29, 2026, lines 192–225, “Reset the billing period to a specific time”, and lines 124–149, “Checkout” and its proration guidance.",
+    "caption": "Stripe renewal-date guide, December 29, 2026 — flexible-mode timestamp resets in public preview on `2026-12-16.preview` and Checkout Session redirects.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s guide to set a subscription’s renewal date at creation or change an existing billing cycle. For a specific-time update, the December 29, 2026 guide requires flexible billing mode and public-preview API version `2026-12-16.preview`. Supply a Unix timestamp in seconds within one price interval of the current time, using the shortest interval for mixed prices, and after the current trial end if applicable (lines 16, 30–35, 151–157, 192–217).",
+      "For specific-time updates to flexible-mode subscriptions, the November 7, 2026 guide specified private preview with an access request and `2026-09-30.preview` (lines 192–224). The December 29, 2026 guide specifies public preview and `2026-12-16.preview` (lines 192–212). Follow the December version header while retaining the typed timestamp fields, shortest applicable interval limit and trial-end restriction (November lines 213–235 and December lines 201–223). The December Checkout instructions also add saving the Session ID and redirecting the customer to its `url` with HTTP 303 after creation (November lines 124–140 and December lines 124–140). These captures do not establish account eligibility or a change in Checkout runtime behavior."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:29:42+00:00",
+    "job": "S1176",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "caa42383eb7efef50f854f4bb524efbe6f54be89c07d6789b4f49aed9e0e2adc",
+    "deadline": 165,
+    "bytes": 76014,
+    "thread_sha256": "927118b5722ec767d602f18fcc5fe24a7d4998fbc4c24b0ce4cb0d65aa2da248",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25716,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 927,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:30:21+00:00",
+    "elapsed": 38.54284050012939,
+    "answer": "bc2fb4d600b445951cef66bfa4c301aca8bbe5f868ae710fd7cb2800110ba8fa"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:29:42+00:00",
+    "job": "S1176",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "caa42383eb7efef50f854f4bb524efbe6f54be89c07d6789b4f49aed9e0e2adc",
+    "deadline": 165,
+    "bytes": 76014,
+    "thread_sha256": "927118b5722ec767d602f18fcc5fe24a7d4998fbc4c24b0ce4cb0d65aa2da248",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25716,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 927,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:30:21+00:00",
+    "elapsed": 38.54284050012939,
+    "answer": "bc2fb4d600b445951cef66bfa4c301aca8bbe5f868ae710fd7cb2800110ba8fa"
+  },
+  "source/approved.json": {
+    "job": "S1176",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1176",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Set the Subscription Billing Renewal Date\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/billing-cycle\"\nraw_files:\n  - \"stripe-billing-subscriptions-billing-cycle-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-polymorphic-billing-cycle-anchor-2026-11-07.md\"\n  - \"stripe-billing-subscriptions-billing-cycle-2026-11-07.md\"\n  - \"stripe-subscriptions-billing-cycle-2026.md\"\ntags: [stripe, subscriptions, billing-cycle, billing-cycle-anchor, proration, trial]\n---\n\n## December 29, 2026 · Set the subscription billing renewal date\n\nStripe’s guide explains how to align subscription renewal dates with a billing cycle anchor. The December 29, 2026 capture documents resetting an existing subscription to a specific timestamp in public preview using `2026-12-16.preview` and flexible billing mode.\n\n- On creation, `billing_cycle_anchor_config` supports monthly and yearly subscriptions. Direct Unix timestamps also support daily and weekly intervals. The first full invoice can precede a calculated anchor (lines 30–35, 83–89).\n- For a specific-time update, set `billing_cycle_anchor.type=timestamp` and supply `billing_cycle_anchor.timestamp` in Unix seconds. Stay within one price interval of the current time, using the shortest interval for mixed prices, and after any current trial end. Stripe creates prorated credits or debits by default (lines 16, 198–217).\n- For a reset to `now`, the example uses `2026-09-30.endive`. Disabling proration risks overcharging. Flexible mode requires `proration_behavior=always_invoice` to trigger an invoice for the reset alone. Concurrent item changes whose prorations do not fully cancel trigger immediate invoicing regardless of that setting (lines 165–183).\n\nOn November 7, 2026, Stripe described specific-time subscription updates as private preview, provided an access request and specified `2026-09-30.preview` (lines 192–224). On December 29, 2026, the guide describes public preview and specifies `2026-12-16.preview` in both the requirements and request example (lines 192–212). Flexible billing mode and the timestamp limits remain unchanged (November lines 210–211, 226–235 and December lines 198–199, 214–223). The December Checkout example also explicitly instructs the integration to save the Session ID and redirect the customer to the Session `url` with HTTP 303 (November lines 124–140 and December lines 124–140).\n\nEvidence — [[raw/stripe-billing-subscriptions-billing-cycle-2026-12-29|Set the subscription billing renewal date, December 29]] · December 29, 2026, lines 192–225, “Reset the billing period to a specific time”, and lines 124–149, “Checkout” and its proration guidance.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's billing-cycle guide explains how recurring price intervals and billing-cycle anchors align future renewal dates. It documents anchor configuration and direct timestamps when creating a subscription, changing an existing cycle with a now reset or trial, and a 2026-11-07 **private preview** for a specific-timestamp update of flexible-mode subscriptions. The May and November API examples use different shapes and must be read with their capture and version context.\n\n- [[source-stripe-subscriptions-schedules#September 2025 Clover schedule phase end computation]] — 2025-09-30.clover reference. Dated schedule phase end calculation for omitted end dates.\n\n## New subscriptions: anchor configuration\n\n`billing_cycle_anchor_config` calculates an anchor for monthly or yearly subscriptions, including short months and leap years; `day_of_month=31` gives an end-of-month cycle, and `month` can align multi-month or yearly cycles. Hour, minute, and second can be specified; omitted values come from the subscription creation time, with the anchor expressed in UTC. Config does not support anchoring on a backdated start date (old lines 29–40, 60–87; new lines 30–68).\n\nA config-derived `billing_cycle_anchor` can be more than one billing period after creation. The **first full invoice** still occurs within one billing period of creation or trial end, and can precede that anchor. The guide's two-month February example has an August 31 anchor but a first full invoice in February after an initial prorated period (old lines 112–114; new lines 83–85). The anchor aligns future cycle dates; it need not equal the first full invoice date.\n\n## New subscriptions: direct timestamp\n\nOn **creation**, `billing_cycle_anchor` accepts a Unix timestamp directly through the Subscriptions API or Checkout. This option covers daily or weekly intervals as well as timestamp preference for other intervals. The page shows separate customer-configured Accounts v2 and Customers v1 creation examples (old lines 116–158; new lines 87–113). A direct arbitrary timestamp on an ordinary **update** is not established by these creation examples; see the qualified existing-subscription options below.\n\nThe 2026-05-12 capture renders creation examples in Node.js, and the 2026-11-07 capture renders them in curl. This presentation change does not establish Node SDK deprecation.\n\n## Initial proration and Checkout boundary\n\nBy default, the creation-to-first-full-invoice period gets a prorated invoice. Setting `proration_behavior=none` makes that initial interval free, with no invoice until the first full billing period. In the **Subscriptions API**, `trial_end` can be combined with an anchor; a prorated invoice can follow the trial depending on the dates (old lines 160–167; new lines 115–122).\n\nIn **Checkout subscription mode**, `subscription_data.billing_cycle_anchor` sets the anchor, but Checkout does **not** support combining a trial with it. Checkout's `proration_behavior=none` makes the initial interval free and does not generate an invoice until the first billing period; one-time prices cannot be used in that case (old lines 169–207; new lines 124–149). The Checkout trial restriction is specific to Checkout, not the Subscriptions API.\n\n- [[source-stripe-billing-subscriptions-build-subscriptions-elements-checkout-sessions]] — Separate Elements with Checkout Sessions guide and its initial invoice and payment boundary.\n\n- [[raw/stripe-changelog-2018-02-05-subscriptions-delay-first-full-invoice-future-date-2026-11-07]] — 2018-02-05 archived Stripe API reference. First full subscription invoice and future billing anchor.\n\n## Existing subscriptions: reset to now\n\nThe 2026-11-07 guide uses `billing_cycle_anchor.type=now` for an update. Its curl example pins `Stripe-Version: 2026-09-30.endive` and sets `billing_cycle_anchor[type]=now` with `proration_behavior=create_prorations` (new lines 165–183). Proration can credit days already paid; disabling it can overcharge. Do not generalize this example's parameter shape to other API versions.\n\n**Flexible-mode invoice exception:** resetting the anchor to now on `billing_mode[type]=flexible` does not automatically create an invoice. To trigger an invoice for that reset, set `proration_behavior=always_invoice`. If subscription items also change and their prorations do not fully cancel, Stripe immediately invoices regardless of `proration_behavior` (new lines 169–171). This qualifies the guide's general immediate-invoice wording at line 167.\n\nThe 2026-05-12 variant instead shows a Node.js update with scalar `billing_cycle_anchor: \"now\"` and `proration_behavior: \"create_prorations\"` (old lines 222–239). The two captures do not establish interchangeability of scalar and typed forms across API versions.\n\nThe May Dashboard path said **Bill today instead** under Billing and payment collection (old lines 241–246); November says **Reset the billing cycle** under Advanced options with a Prorate changes toggle (new lines 185–190). These are dated UI descriptions, not evidence that the old option was removed everywhere.\n\n- [[source-stripe-api-customer-portal-configurations-create#December 2025 Clover Portal billing-cycle anchor]] — 2025-12-15.clover reference. Dated Customer Portal subscription update billing-cycle anchor field.\n\n### September 2026 Endive polymorphic subscription billing cycle anchor\n\nThe September 30, 2026 Endive changelog changes the request format for `billing_cycle_anchor` on Subscription Update and Resume and `subscription_details.billing_cycle_anchor` on Invoice Create Preview. The fields now use a typed object. Replace the prior `now` and `unchanged` scalars with `{type: 'now'}` and `{type: 'unchanged'}` respectively. The specific example for previewing a new subscription’s invoice at a future timestamp replaces the scalar timestamp with `{type: 'timestamp', timestamp: 1234567890}` (changelog raw lines 9–32).\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 92–99). The future-timestamp example applies to Invoice Create Preview. The note gives no ordinary Endive Update or Resume timestamp eligibility, old-shape error code, or actual invoice and proration effects. The guide below separately describes the flexible-mode private preview for updating an existing subscription to a timestamp. See [[source-stripe-api-subscriptions-update#Proration and payment|Subscription Update]] and [[source-stripe-api-invoices-create-preview#Next invoice or recurring estimate|Invoice Create Preview]].\n\n## Existing subscriptions: specific timestamp private preview (2026-11-07)\n\nA specific-timestamp **update** is in **private preview** and requires API version `2026-09-30.preview` and a subscription using **flexible billing mode**. The request sets `billing_cycle_anchor.type=timestamp` and `billing_cycle_anchor.timestamp`. Stripe describes credits or debits for prior/new period days through proration, with proration behavior controlling immediate invoicing or disabling prorations (new lines 192–224).\n\nThe requested timestamp must be within one price interval of the current time; for mixed intervals, the smallest price interval governs, and with a free trial it must be after the current `trial_end` (new lines 226–235). The page also mentions specific timestamps for preview-invoice creation and resuming a paused subscription (new line 237). The capture does not prove preview enrollment, account eligibility, or that any particular update succeeded.\n\n## Existing subscriptions: trial and automatic changes\n\nAdding a free trial to an existing subscription can set its anchor to `trial_end`; the guide's example shifts the next full cycle from July 23 to August 1. `proration_behavior=none` can prevent prorations for the change (old lines 248–262; new lines 239–253).\n\nAutomatic anchor changes described in the guide include adding a paid price after all prices were zero, setting or changing `cancel_at` before renewal under the stated future-anchor condition, and switching to a price with a different recurring interval (old lines 216–220; new lines 159–163). The flexible-mode statement that the anchor remains unchanged on certain create/update changes is about **automatic** changes; it does not prohibit an explicit reset-to-now or qualified preview timestamp request (new lines 159, 169–171, 210–213).\n\nThe May Dashboard trial path listed **Continue subscription and send invoice**, **Cancel subscription**, and **Pause subscription** when a trial ends without a payment method (old lines 275–288). The November path is shorter (new lines 262–268). Its omission does not establish removal of those older UI choices.\n\n## Usage-based billing and thresholds\n\nIf a changed cycle ends a usage-based service period early, the guide says usage accrued during the shortened period is charged. A subscription can also bill when an amount threshold is reached and optionally reset the service period at that threshold (old lines 290–298; new lines 270–278).\n\n## Related pages\n\n- [[stripe-subscriptions]] — subscription concept\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-billing-cycle-2026-12-29|December 29, 2026 · Set the subscription billing renewal date]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-polymorphic-billing-cycle-anchor-2026-11-07|September 2026 Endive polymorphic subscription billing cycle anchor]]\n- [[raw/stripe-billing-subscriptions-billing-cycle-2026-11-07|2026-11-07 billing-cycle guide capture]]\n- [[raw/stripe-subscriptions-billing-cycle-2026|2026-05-12 billing-cycle guide capture]]\n",
+      "quotes": [
+        {
+          "text": "After you create the session, save its ID in your system and send your customer to the session `url` with an HTTP 303 redirect.",
+          "location": "L138"
+        },
+        {
+          "text": "The ability to reset the billing period to a specific time is in [public preview](https://docs.stripe.com/release-phases.md).",
+          "location": "L194"
+        },
+        {
+          "text": "Use [API version](https://docs.stripe.com/api/versioning.md) `2026-12-16.preview`.",
+          "location": "L198"
+        },
+        {
+          "text": "You can only reset the billing cycle anchor to a specific time for subscriptions that use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode/compare.md).",
+          "location": "L199"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1176-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-subscriptions-billing-cycle#December 29, 2026 · Set the subscription billing renewal date|Set the subscription billing renewal date]] — Stripe renewal-date guide, December 29, 2026 — flexible-mode timestamp resets in public preview on `2026-12-16.preview` and Checkout Session redirects.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-billing-cycle-2026-12-29.md",
+      "raw_sha256": "513f61497c328d3d9acce8231afdca31afe092182aa5612d644812bddb8e9d8f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 138,
+          "text": "After you create the session, save its ID in your system and send your customer to the session `url` with an HTTP 303 redirect."
+        },
+        {
+          "line": 194,
+          "text": "The ability to reset the billing period to a specific time is in [public preview](https://docs.stripe.com/release-phases.md)."
+        },
+        {
+          "line": 198,
+          "text": "Use [API version](https://docs.stripe.com/api/versioning.md) `2026-12-16.preview`."
+        },
+        {
+          "line": 199,
+          "text": "You can only reset the billing cycle anchor to a specific time for subscriptions that use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode/compare.md)."
+        }
+      ],
+      "summary": "Stripe’s guide explains how to align subscription renewal dates with a billing cycle anchor. The December 29, 2026 capture documents resetting an existing subscription to a specific timestamp in public preview using `2026-12-16.preview` and flexible billing mode.",
+      "details": "- On creation, `billing_cycle_anchor_config` supports monthly and yearly subscriptions. Direct Unix timestamps also support daily and weekly intervals. The first full invoice can precede a calculated anchor (lines 30–35, 83–89).\n- For a specific-time update, set `billing_cycle_anchor.type=timestamp` and supply `billing_cycle_anchor.timestamp` in Unix seconds. Stay within one price interval of the current time, using the shortest interval for mixed prices, and after any current trial end. Stripe creates prorated credits or debits by default (lines 16, 198–217).\n- For a reset to `now`, the example uses `2026-09-30.endive`. Disabling proration risks overcharging. Flexible mode requires `proration_behavior=always_invoice` to trigger an invoice for the reset alone. Concurrent item changes whose prorations do not fully cancel trigger immediate invoicing regardless of that setting (lines 165–183).",
+      "change": "On November 7, 2026, Stripe described specific-time subscription updates as private preview, provided an access request and specified `2026-09-30.preview` (lines 192–224). On December 29, 2026, the guide describes public preview and specifies `2026-12-16.preview` in both the requirements and request example (lines 192–212). Flexible billing mode and the timestamp limits remain unchanged (November lines 210–211, 226–235 and December lines 198–199, 214–223). The December Checkout example also explicitly instructs the integration to save the Session ID and redirect the customer to the Session `url` with HTTP 303 (November lines 124–140 and December lines 124–140).",
+      "locator": "December 29, 2026, lines 192–225, “Reset the billing period to a specific time”, and lines 124–149, “Checkout” and its proration guidance.",
+      "caption": "Stripe renewal-date guide, December 29, 2026 — flexible-mode timestamp resets in public preview on `2026-12-16.preview` and Checkout Session redirects.",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s guide to set a subscription’s renewal date at creation or change an existing billing cycle. For a specific-time update, the December 29, 2026 guide requires flexible billing mode and public-preview API version `2026-12-16.preview`. Supply a Unix timestamp in seconds within one price interval of the current time, using the shortest interval for mixed prices, and after the current trial end if applicable (lines 16, 30–35, 151–157, 192–217).",
+        "For specific-time updates to flexible-mode subscriptions, the November 7, 2026 guide specified private preview with an access request and `2026-09-30.preview` (lines 192–224). The December 29, 2026 guide specifies public preview and `2026-12-16.preview` (lines 192–212). Follow the December version header while retaining the typed timestamp fields, shortest applicable interval limit and trial-end restriction (November lines 213–235 and December lines 201–223). The December Checkout instructions also add saving the Session ID and redirecting the customer to its `url` with HTTP 303 after creation (November lines 124–140 and December lines 124–140). These captures do not establish account eligibility or a change in Checkout runtime behavior."
+      ]
+    },
+    "review": {
+      "job_id": "S1176",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the documented transition from private preview on `2026-09-30.preview` to public preview on `2026-12-16.preview`. The chapter and both answers preserve flexible-mode eligibility, timestamp limits and trial-end restrictions. The reset-to-now warning and invoicing exception match December lines 165–183. The added Checkout redirect instruction is accurately distinguished from a runtime change. All four quotes and their locators match the supplied raw. The reciprocal route identifies the correct dated chapter and distinguishes it from the historical private-preview guidance. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1176-route"
+      ]
+    },
+    "review_sha256": "2e12206c6279916a8632962b1644ca07829c86e1d5e5e61a0c8127395193bed8",
+    "worker_sha256": "bc2fb4d600b445951cef66bfa4c301aca8bbe5f868ae710fd7cb2800110ba8fa",
+    "baseline": "fb0cbe6203f76bb7244c67f37e76f63a74f3dd977d23b644e9e110a4abc72950"
+  }
+}

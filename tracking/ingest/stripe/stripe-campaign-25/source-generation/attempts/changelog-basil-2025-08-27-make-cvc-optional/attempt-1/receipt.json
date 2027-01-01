@@ -1,0 +1,46 @@
+{
+  "job_id": "changelog-basil-2025-08-27-make-cvc-optional",
+  "attempt": 1,
+  "raw_sha256": "49d26492d62652e06522de9ddafcad01fff121ad92c37f1d77c9b4ecfdbd7ecb",
+  "source_page": "---\ntitle: \"Stripe Terminal: Test Stripe Terminal\"\ntype: source\ndate_ingested: 2026-04-24\ndate_updated: 2026-12-02\noriginal_format: webpage\nraw_files:\n  - \"stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07.md\"\n  - \"stripe-terminal-testing-2025.md\"\ntags: [stripe, terminal, in-person, testing, simulated-reader, test-cards, physical-test-card, pin]\n---\n\n## Stripe Terminal: Test Stripe Terminal\n\nComplete testing reference for Stripe Terminal: simulated reader, test card numbers, physical test card amount codes, simulated update scenarios.\n\n## Key Takeaways\n\n### Testing stages\n\n1. Simulated reader (no hardware required)\n2. Physical test card (requires reader)\n\n**Mobile wallets (Apple Pay, Google Pay) cannot be tested in test mode.**\n\n### Simulated reader\n\n- Built into all SDKs + server-driven integration\n- No UI — works when SDK/API calls succeed\n- SDK integrations: auto-simulate card presentment\n- Server-driven: must call `stripe.testHelpers.terminal.readers.presentPaymentMethod('tmr_xxx')` explicitly\n- SimulatorConfiguration: test card config persists **30 minutes** across collect + confirm steps\n\n- [[raw/stripe-api-terminal-readers-present-payment-method-2026-11-07]] — Simulate presenting a payment method to a test-mode Reader.\n\n#### August 2025 Basil simulated reader CVC optionality\n\nThe August 27, 2025 Basil changelog makes `card.cvc` optional on the `present_payment_method` test helper for a simulated Terminal Reader. The direct upgrade header is `Stripe-Version: 2025-08-27.basil`. The note gives no validation behavior when CVC is supplied, action result or rule for a physical reader. (Changelog raw lines 9–21 and 61–68.)\n\nRuby, Python, Java and Node.js list changes to their corresponding request bindings. The PHP, Go and .NET change blocks list no binding change. The package upgrade blocks give separate guidance. (Changelog raw lines 23–57 and 72–147.)\n\n### Standard simulated test cards (20 cards)\n\nFull table in [[stripe-terminal-testing-2025]] raw file. Key cards:\n\n| Card number | Method | Brand |\n| --- | --- | --- |\n| 4242424242424242 | `visa` | Visa |\n| 5555555555554444 | `mastercard` | Mastercard |\n| 378282246310005 | `amex` | American Express |\n| 6011111111111117 | `discover` | Discover |\n| 4506445006931933 | `interac` | Interac |\n| 6280000360000978 | `eftpos_au_debit` | eftpos Australia |\n| 4000002500001001 | `cartes_bancaires_visa_debit` | Cartes Bancaires / Visa |\n| 4711009900000316877 | `girocard_debit` | Girocard |\n\n### PIN test cards (success cases)\n\n| Card number | Method | Simulates |\n| --- | --- | --- |\n| 4001007020000002 | `offline_pin_cvm` | Offline PIN entry |\n| 4000008260000075 | `offline_pin_sca_retry` | SCA retry → insert + offline PIN |\n| 4001000360000005 | `online_pin_cvm` | Online PIN entry |\n| 4000002760000008 | `online_pin_sca_retry` | SCA retry → online PIN |\n\n### Error test cards\n\n| Card number | Method | Result |\n| --- | --- | --- |\n| 4000000000000002 | `charge_declined` | Declined: `card_declined` |\n| 4000000000009995 | `charge_declined_insufficient_funds` | Declined: `insufficient_funds` |\n| 4000000000009987 | `charge_declined_lost_card` | Declined: `lost_card` |\n| 4000000000009979 | `charge_declined_stolen_card` | Declined: `stolen_card` |\n| 4000000000000069 | `charge_declined_expired_card` | Declined: `expired_card` |\n| 4000000000000119 | `charge_declined_processing_error` | Declined: `processing_error` |\n| 4000000000005126 | `refund_fail` | Charge succeeds; refund fails async (`expired_or_canceled_card`) |\n\n### Physical test card (sandbox only)\n\n- Works only with Stripe pre-certified readers in sandbox mode\n- Chip + contactless; PIN: **`1234`** (unless otherwise stated)\n- **Test by amount decimal**:\n\n| Last two digits | Result |\n| --- | --- |\n| **00** | Approved |\n| **01** | Declined: `call_issuer` |\n| **02** | Offline PIN flow (requires screen reader) |\n| **03** | Online PIN flow (any 4-digit PIN) |\n| **05** | Declined: `generic_decline` |\n| **55** | Declined: `incorrect_pin` |\n| **65** | Declined: `withdrawal_count_limit_exceeded` |\n| **75** | Declined: `pin_try_exceeded` |\n\nFor zero-decimal currencies (e.g. JPY), use those digits as the rightmost two digits of the full amount (e.g. 105 JPY → `generic_decline`).\n\n### Regional physical test cards\n\n- **Interac** (CA only): separate card from Dashboard; supports `interac_present` payments + refunds; no contactless\n- **eftpos** (AU only): separate card from Dashboard; same test amounts as `card_present`\n\n### Simulated reader update scenarios (7 options)\n\nConfigure before `connectReader`. Options: `None/NONE`, `Required/REQUIRED`, `RequiredForOffline/REQUIRED_FOR_OFFLINE`, `Available/UPDATE_AVAILABLE`, `LowBattery/LOW_BATTERY`, `LowBatterySucceedConnect/LOW_BATTERY_SUCCEED_CONNECT`, `Random/RANDOM`.\n\n## Relevant Wiki Pages\n\n- [[stripe]] — Stripe company overview\n- [[stripe-terminal]] — Stripe Terminal concept page\n\n## Raw Sources\n\n- [[raw/stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07|August 27, 2025 Basil simulated reader CVC optionality changelog]]\n- [[stripe-terminal-testing-2025]] — verbatim Terminal testing reference (simulated test cards, physical test card amounts, update scenarios)\n",
+  "quotes": [
+    {
+      "text": "CVC is now an optional field for [present_payment_method]",
+      "location": "raw/stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07.md:9"
+    },
+    {
+      "text": "`Terminal.Reader.testHelpers#present_payment_method.card.cvc` | Changed | `required → optional`",
+      "location": "raw/stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07.md:21"
+    },
+    {
+      "text": "This change doesn’t affect the PHP SDK.",
+      "location": "raw/stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07.md:37"
+    },
+    {
+      "text": "`Stripe-Version: 2025-08-27.basil`",
+      "location": "raw/stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07.md:65"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-basil-2025-08-27-make-cvc-optional-reciprocal",
+        "target_path": "wiki/concepts/stripe-terminal.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "### Simulated test cards",
+        "proposed_markdown": "- [[source-stripe-terminal-testing#August 2025 Basil simulated reader CVC optionality|August 2025 Basil simulated reader CVC optionality]] — August 2025 Basil changelog for optional CVC on the simulated Reader presentment test helper.",
+        "quote_indexes": [
+          0,
+          1,
+          3
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-basil-2025-08-27-make-cvc-optional-2026-11-07.md",
+  "status": "candidate_ready"
+}

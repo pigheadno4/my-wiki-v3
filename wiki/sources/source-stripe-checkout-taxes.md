@@ -55,3 +55,11 @@ Guide for enabling Stripe Tax on Checkout sessions. Covers new vs existing custo
 ## Raw Sources
 
 - [[stripe-checkout-taxes-2025]] — Collect taxes: automatic_tax param, new vs existing customers, Accounts v2 + Customers v1 paths, customer_update, Google Pay / Apple Pay constraints
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-checkout-taxes-2026-11-07|payments/checkout/taxes · 2026-11-07]]
+  - Full page `?ui=full-page` (uncollected)
+  - Embedded form `?ui=checkout-form` (uncollected)

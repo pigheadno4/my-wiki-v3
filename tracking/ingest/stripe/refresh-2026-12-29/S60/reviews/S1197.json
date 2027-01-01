@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S1197",
+    "stage": "source",
+    "raw_sha256": "d8f003fbdb02e14671d0fefac2095abf1ce279d8640ed2c1cfd676365922a4b9",
+    "result_sha256": "f1f60e6e894b9d4930a2034d4299880ca94a13bde5ffd708a42d7a98a043e5bd",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S1197",
+    "receipt": "d0cd80b7cb73f3508365fc172c626c39fac6e1290284a5a93cdbf690c497173e",
+    "cues": "14445e4873f8a85e5eea9322d025056862786f2646f3b4254b88b279e5b903f2",
+    "findings": [],
+    "seconds": 0.0032916669733822346
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "b3288fb1f10c832ebc2d38de7373caa492908774afc9776badf55505d6a3f695",
+    "initial": {
+      "attempt": 1,
+      "job": "S1197",
+      "receipt": "d0cd80b7cb73f3508365fc172c626c39fac6e1290284a5a93cdbf690c497173e",
+      "cues": "14445e4873f8a85e5eea9322d025056862786f2646f3b4254b88b279e5b903f2",
+      "findings": [],
+      "seconds": 0.002692500129342079
+    },
+    "clock": 1820766.586290583
+  },
+  "source/1/input.json": {
+    "job_id": "S1197",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-subscriptions-migration-toolkit.md",
+    "canonical_url": "https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit",
+    "raw_path": "raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29.md",
+    "raw_sha256": "d8f003fbdb02e14671d0fefac2095abf1ce279d8640ed2c1cfd676365922a4b9",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "20c65d406a165d234c4031c7a4e36b2e804ecd540845638bcb73748d12f6534b",
+    "concept_baseline": "a1391ecb3fd9977f6acb6370b435a13c7714107cfa3ec47610fb81db676ec3d1"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1197",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Billing Migration Toolkit\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit\"\nraw_files:\n  - \"stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-import-subscriptions-toolkit-2026-11-07.md\"\n  - \"stripe-subscriptions-migration-toolkit-2026.md\"\ntags: [stripe, subscriptions, migration, billing-toolkit, csv, subscription-schedule, pan-import]\n---\n\n## December 29, 2026 · Migrate subscriptions to Stripe Billing using toolkit\n\nThe Stripe Dashboard Billing migration toolkit schedules subscriptions from a third-party system, a home-grown system or another Stripe account using a validated CSV. For backdated service, you can suppress prorations or bill them on the initial invoice when the schedule starts.\n\n- Set `start_date` at least 24 hours after upload, or 1 hour in a sandbox. Keep `backdate_start_date` in the past. To bill historical service, set it to the beginning of the period to charge and use `create_prorations`. The toolkit excludes `always_invoice`. With `none`, other invoice charges can still apply.\n- Automatic collection requires a customer default payment source by the first billing date even if you bypass upload validation. `send_invoice` requires a customer email and `days_until_due` instead.\n\n> [!warning] Contradiction\n> The Basic add-on example describes 20 USD but puts 50 in `add_invoice_items.0.amount` (lines 301–308). Verify the intended one-time amount in major currency units. For recurring charges alone, omit or leave blank all three `add_invoice_items.0.*` fields (lines 484–488).\n\nOn 2026-11-07, all three templates and the full specification required `none` with `backdate_start_date`, although the past-due example paired a backdate with `create_prorations` (lines 60, 92, 130, 377–383, 500). On 2026-12-29, the field definitions retain the past-date requirement and refer readers to billing options. The paid mid-cycle example now explains how to charge for backdated time or suppress those prorations, while its CSV row still uses `none` (lines 60, 92, 130, 348–357, 480). The omitted or blank toolkit default remains `none` (November line 497, December line 477).\n\nEvidence — [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29|Migrate subscriptions to Stripe Billing using toolkit, December 29]] · Lines 147–190 cover validation and scheduling. Lines 348–371 cover paid and past-due mid-cycle migrations. Lines 449–454 and 477–488 give CSV prerequisites and billing fields.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's Dashboard Billing migration toolkit imports subscription data from a third-party, home-grown, or another Stripe account through CSV and creates scheduled Stripe subscriptions. The page describes preparation, validation, migration timing, and repair paths; an uploaded or scheduled subscription does not prove a payment was collected. See [[stripe]] and [[stripe-subscriptions]].\n\nSet up a Stripe Billing integration before migration. A payments-data import from the prior processor is required only when moving from another processor, not for Stripe-to-Stripe migration. For a third-party or home-grown system, create the new Stripe subscriptions before canceling the old ones, then cancel old subscriptions before their next charge; schedule close billing dates after the last old-system charge. These are the page's timing instructions, not evidence that any migration has run.\n\n## CSV route and defaults\n\n| Template | Recurring-price representation |\n| --- | --- |\n| Basic | Destination Stripe `customer`, future `start_date`, recurring `price`, and optional quantity/settings |\n| Multi-price items | Destination `customer`, future `start_date`, and `items.x.price` with optional quantities |\n| Ad-hoc pricing | Destination `customer`, future `start_date`, and recurring `adhoc_items.x` amount, product, interval, and currency |\n\nChoose the template that matches the recurring pricing route; the full specification lists the fields at November raw lines 476–506. The toolkit requires `start_date` at least 24 hours after CSV upload, or at least 1 hour in a sandbox. A past `backdate_start_date` requires `proration_behavior=none`. The worked January 2024 timestamps and the renewal example's \"charge immediately\" wording do not waive the future upload-time buffer.\n\n> [!warning] Contradiction\n> The 2026-05-12 toolkit page says omitted `proration_behavior` defaults to `create_prorations` (May lines 52, 77, 111, 449). The 2026-11-07 same-URL page says an omitted column or blank value defaults to `none` (November lines 57, 89, 127, 497). Use the November toolkit-specific wording for this CSV route; do not apply it to the separate Subscription Schedule API's top-level or per-phase defaults. The November past-due-cycle example explicitly sets `create_prorations` for a prorated invoice and possible dunning if unpaid (lines 377–383).\n\nThe optional `add_invoice_items.0.amount`, `.product`, and `.currency` fields add a **one-time extra** in major currency units. They are separate from recurring `adhoc_items`. Omit or leave all three blank for a recurring-only import; copying the recurring amount into the one-time field requests a second charge. The November 9.99 + 9.99 = 19.98 illustration is before taxes, discounts, or credits (lines 504–510).\n\n> [!warning] Contradiction\n> Both captures' Basic add-on example says the extra fee is **20 USD** in prose (May line 255; November line 316), but the `add_invoice_items.0.amount` CSV row contains **50** (May line 260; November line 320). The November field definition makes that a one-time amount in major units. Reconcile the intended amount and valid template before reusing the row; it is not a verified 20 USD upload example. Some other sample rows are also column-misaligned, so use the full specification and current template for exact headers.\n\nFor Stripe-to-Stripe migration, the Customer, Price, and any Coupon or Tax IDs must belong to the destination account. The older source summary wrote `metadata.source`; the November full specification writes `metadata_source` while template prose also uses `metadata.source`. The exact accepted CSV header is unresolved in these captures; do not silently normalize it in an upload template. See November lines 431–442, 474, and 491.\n\n## Payment source and collection\n\nThe November Advanced setting **Allow subscriptions without a default payment source** is unchecked by default. This blocks `charge_automatically` rows whose customer lacks a default source. `send_invoice` rows are exempt from that check and require customer email and `days_until_due`; an emailed invoice or an active subscription status does not establish payment. If the setting is checked, rows without a default source can import, but their invoices will fail to collect at billing time unless a default is set before the first billing date. This scoped validation qualifies the broad \"all customers\" wording in the CSV prerequisites table. See November lines 153–163, 465–467, 498, and 502.\n\nOn a missing-source error, download the error file, inspect `processing_error`, set a default for each affected customer, and upload the revised CSV. An already attached method can be made the default; the page gives Dashboard steps and an API update using `invoice_settings[default_payment_method]`. For data from another processor, the PAN import may need to finish first. See November lines 238–286.\n\n## Tax and other constraints\n\n> [!warning] Contradiction\n> The May 2026 external-tax example said blank `automatic_tax` and `default_tax_rate` fields would automatically follow the configured Billing tax integration after go-live (May lines 362–366). The November 2026 toolkit guidance says blanks **do not enable automatic tax for future invoices**. For a configured third-party tax app, it says set `automatic_tax=true` on the migrated subscription; installing or selecting the app alone is insufficient (November lines 412–416, 493). This is documented toolkit guidance, not an observed tax calculation.\n\nStripe Tax's automatic calculation path requires customer location data, and `default_tax_rate` is incompatible with `automatic_tax`. The toolkit supports one coupon per subscription. With a future anchor and `proration_behavior=none`, updating the schedule or subscription can unset the coupon and requires reapplying it. See November lines 59, 420, 460–474, and 499.\n\n## Timing, review, and limits\n\nThe CSV upload limit is 120 MB. The toolkit validates the file, then presents a summary to review before **Start migration**. It creates Subscription Schedules and retains a 24-hour pre-live buffer, reduced to 1 hour in a sandbox. A scheduled subscription cannot be edited in the toolkit or canceled by a customer in the portal; the page routes edits to the schedule API or Dashboard. The toolkit's **Cancel migration** action is available for 10 hours after scheduling; afterward use the schedule cancel endpoint or cancel individual subscriptions in the Dashboard. Monitor invoices, payment methods, charge dates, and amounts after go-live. See November lines 147–202 and 220–225.\n\nValidation errors include invalid dates, too-early `start_date`, missing required fields, tax/price incompatibility, and missing default payment source for `charge_automatically`. Correct the `processing_error` rows and re-upload. The guide's sample rows and status descriptions are not receipts for a successful charge, tax calculation, or account eligibility.\n\n## Related\n\n- [[stripe-subscriptions]] — subscription concept and toolkit route\n- [[stripe-subscriptions-schedules]] — schedule behavior and distinct API proration defaults\n- [[source-stripe-subscriptions-migration]] — migration overview\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29|December 29, 2026 · Migrate subscriptions to Stripe Billing using toolkit]]\n\n- [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-11-07|Billing migration toolkit, captured 2026-11-07]]\n- [[raw/stripe-subscriptions-migration-toolkit-2026|Billing migration toolkit, captured 2026-05-12]]\n",
+    "quotes": [
+      {
+        "text": "Your subscriptions can come from a third-party system, a home-grown system, or an existing Stripe account.",
+        "location": "L9"
+      },
+      {
+        "text": "To charge for backdated time, use `create_prorations`. Stripe includes these charges on the initial invoice when the schedule starts and creates the subscription.",
+        "location": "L353"
+      },
+      {
+        "text": "Set `create_prorations` to bill prorated amounts on the initial invoice, or `none` to suppress prorations. Defaults to `none` if you omit this column or leave it blank.",
+        "location": "L477"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1197-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-subscriptions-migration-toolkit#December 29, 2026 · Migrate subscriptions to Stripe Billing using toolkit|Migrate subscriptions to Stripe Billing using toolkit]] — Stripe Billing migration toolkit guide, December 29, 2026 — choose `create_prorations` to bill backdated service on the initial invoice or `none` to suppress prorations.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29.md",
+    "raw_sha256": "d8f003fbdb02e14671d0fefac2095abf1ce279d8640ed2c1cfd676365922a4b9",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1197",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing Checkout proration default at line 308 concerns a separate integration. The dated toolkit references at lines 432 and 435 remain accurate historical guidance. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 60, 92, 130 and 500 required `none` despite the conflicting past-due example. December lines 348–353 and 477–480 support both backdated billing options, the unchanged default and the initial-invoice timing. The answers preserve the scheduling conditions, collection exception and distinction between migration and payment. The add-on discrepancy remains correctly identified. All three quotes match their current locators, and the proposed route resolves to the dated chapter. No material issues emerged from the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1197-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:13:45+00:00",
+    "job": "S1197",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7c56c0c43e031f497ce9e2e0c708a083784cd5661c5b2b325d7aac6eb40599a7",
+    "deadline": 245,
+    "bytes": 197375,
+    "thread_sha256": "eb73aa238a40e4cff50a2c0a0d32efe15790f80632046dfbde71f30b40373e62",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 44508,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 295,
+      "reasoning_output_tokens": 60
+    },
+    "end": "2026-12-30T11:14:02+00:00",
+    "elapsed": 16.448069209000096,
+    "answer": "648f333a3278dcbc581a35639c45c2f915858a9156af5c1516bc340f55a71506"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:13:45+00:00",
+    "job": "S1197",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7c56c0c43e031f497ce9e2e0c708a083784cd5661c5b2b325d7aac6eb40599a7",
+    "deadline": 245,
+    "bytes": 197375,
+    "thread_sha256": "eb73aa238a40e4cff50a2c0a0d32efe15790f80632046dfbde71f30b40373e62",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 44508,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 295,
+      "reasoning_output_tokens": 60
+    },
+    "end": "2026-12-30T11:14:02+00:00",
+    "elapsed": 16.448069209000096,
+    "answer": "648f333a3278dcbc581a35639c45c2f915858a9156af5c1516bc340f55a71506"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1197",
+    "attempt": 1,
+    "at": "2026-12-30T11:14:02+00:00",
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "comparison": "0b4a42117217b0f52e1b0083305fb82bbe68ed49a9992bc8274d2b41cff8ff81",
+    "review": "648f333a3278dcbc581a35639c45c2f915858a9156af5c1516bc340f55a71506",
+    "reason": "Topic clear. The existing Checkout proration default at line 308 concerns a separate integration. The dated toolkit references at lines 432 and 435 remain accurate historical guidance. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 60, 92, 130 and 500 required `none` despite the conflicting past-due example. December lines 348–353 and 477–480 support both backdated billing options, the unchanged default and the initial-invoice timing. The answers preserve the scheduling conditions, collection exception and distinction between migration and payment. The add-on discrepancy remains correctly identified. All three quotes match their current locators, and the proposed route resolves to the dated chapter. No material issues emerged from the independent review or local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Your subscriptions can come from a third-party system, a home-grown system, or an existing Stripe account."
+      },
+      {
+        "line": 353,
+        "text": "To charge for backdated time, use `create_prorations`. Stripe includes these charges on the initial invoice when the schedule starts and creates the subscription."
+      },
+      {
+        "line": 477,
+        "text": "Set `create_prorations` to bill prorated amounts on the initial invoice, or `none` to suppress prorations. Defaults to `none` if you omit this column or leave it blank."
+      }
+    ],
+    "summary": "The Stripe Dashboard Billing migration toolkit schedules subscriptions from a third-party system, a home-grown system or another Stripe account using a validated CSV. For backdated service, you can suppress prorations or bill them on the initial invoice when the schedule starts.",
+    "details": "- Set `start_date` at least 24 hours after upload, or 1 hour in a sandbox. Keep `backdate_start_date` in the past. To bill historical service, set it to the beginning of the period to charge and use `create_prorations`. The toolkit excludes `always_invoice`. With `none`, other invoice charges can still apply.\n- Automatic collection requires a customer default payment source by the first billing date even if you bypass upload validation. `send_invoice` requires a customer email and `days_until_due` instead.\n\n> [!warning] Contradiction\n> The Basic add-on example describes 20 USD but puts 50 in `add_invoice_items.0.amount` (lines 301–308). Verify the intended one-time amount in major currency units. For recurring charges alone, omit or leave blank all three `add_invoice_items.0.*` fields (lines 484–488).",
+    "change": "On 2026-11-07, all three templates and the full specification required `none` with `backdate_start_date`, although the past-due example paired a backdate with `create_prorations` (lines 60, 92, 130, 377–383, 500). On 2026-12-29, the field definitions retain the past-date requirement and refer readers to billing options. The paid mid-cycle example now explains how to charge for backdated time or suppress those prorations, while its CSV row still uses `none` (lines 60, 92, 130, 348–357, 480). The omitted or blank toolkit default remains `none` (November line 497, December line 477).",
+    "locator": "Lines 147–190 cover validation and scheduling. Lines 348–371 cover paid and past-due mid-cycle migrations. Lines 449–454 and 477–488 give CSV prerequisites and billing fields.",
+    "caption": "Stripe Billing migration toolkit guide, December 29, 2026 — choose `create_prorations` to bill backdated service on the initial invoice or `none` to suppress prorations.",
+    "definition": "",
+    "answers": [
+      "The business running the migration sets up Stripe Billing, prepares a CSV and reviews Stripe’s validation summary before selecting **Start migration**. Request a payments data import only when changing processors. For third-party or home-grown systems, create the Stripe subscriptions first, schedule close renewals after the last old-system charge and cancel the old subscriptions before they charge again. For Stripe-to-Stripe transfers, use destination Customer, Price and applicable Coupon and Tax IDs (2026-12-29, lines 9–20, 147–179, 454). Set `start_date` at least 24 hours after upload, or 1 hour in a sandbox. A past `backdate_start_date` can preserve history without prorations using `none` (also the blank or omitted default), or mark the start of time to bill using `create_prorations`. Stripe includes those prorations on the initial invoice when the schedule starts and creates the subscription. Other charges can still apply with `none`, and the toolkit doesn’t support `always_invoice` (lines 348–353, 452, 461, 477–480). By default, Stripe blocks `charge_automatically` rows missing a customer default source. Bypassing that check permits import but collection fails without a default by the first billing date. `send_invoice` requires email and `days_until_due` and is exempt from that check. Scheduling or active status alone doesn’t establish payment (lines 155–161, 187–190, 451, 478, 482).",
+      "On 2026-11-07, the toolkit’s CSV definitions required `proration_behavior=none` whenever `backdate_start_date` was set, even though the unpaid mid-cycle example already used a backdate with `create_prorations` (lines 60, 92, 130, 377–383, 500). On 2026-12-29, those definitions retain the past-date condition and remove the mandatory `none` instruction. The revised paid mid-cycle guidance says to set the backdate to the beginning of the period to bill and use `create_prorations` for charges on the initial invoice when the schedule starts. Use `none` to avoid rebilling historical service, though other charges can apply. The toolkit doesn’t support `always_invoice` (lines 60, 92, 130, 348–353, 477–480). The paid example’s CSV still uses `none`, and the past-due example still illustrates attempted collection and dunning if unpaid (November lines 360–383, December lines 348–371). Both captures default blank or omitted proration settings to `none` and require `start_date` at least 24 hours after upload, or 1 hour in a sandbox (November lines 469, 481, 497, December lines 452, 461, 477). The revised guidance resolves the earlier inconsistency without establishing a product launch date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:12:49+00:00",
+    "job": "S1197",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "820d4e2c27ed81525ca61445726dfe4938cd7be9320b526ba4e6621752741e01",
+    "deadline": 245,
+    "bytes": 188211,
+    "thread_sha256": "682367d7e3c0789a9878e4bb2dff8a9a0ac2e742bfd009c87266888b2cf12122",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 42236,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1225,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:24+00:00",
+    "elapsed": 34.15193183301017,
+    "answer": "b3288fb1f10c832ebc2d38de7373caa492908774afc9776badf55505d6a3f695"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:12:49+00:00",
+    "job": "S1197",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "820d4e2c27ed81525ca61445726dfe4938cd7be9320b526ba4e6621752741e01",
+    "deadline": 245,
+    "bytes": 188211,
+    "thread_sha256": "682367d7e3c0789a9878e4bb2dff8a9a0ac2e742bfd009c87266888b2cf12122",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 42236,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1225,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:24+00:00",
+    "elapsed": 34.15193183301017,
+    "answer": "b3288fb1f10c832ebc2d38de7373caa492908774afc9776badf55505d6a3f695"
+  },
+  "source/approved.json": {
+    "job": "S1197",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1197",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Billing Migration Toolkit\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit\"\nraw_files:\n  - \"stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29.md\"\n  - \"stripe-billing-subscriptions-import-subscriptions-toolkit-2026-11-07.md\"\n  - \"stripe-subscriptions-migration-toolkit-2026.md\"\ntags: [stripe, subscriptions, migration, billing-toolkit, csv, subscription-schedule, pan-import]\n---\n\n## December 29, 2026 · Migrate subscriptions to Stripe Billing using toolkit\n\nThe Stripe Dashboard Billing migration toolkit schedules subscriptions from a third-party system, a home-grown system or another Stripe account using a validated CSV. For backdated service, you can suppress prorations or bill them on the initial invoice when the schedule starts.\n\n- Set `start_date` at least 24 hours after upload, or 1 hour in a sandbox. Keep `backdate_start_date` in the past. To bill historical service, set it to the beginning of the period to charge and use `create_prorations`. The toolkit excludes `always_invoice`. With `none`, other invoice charges can still apply.\n- Automatic collection requires a customer default payment source by the first billing date even if you bypass upload validation. `send_invoice` requires a customer email and `days_until_due` instead.\n\n> [!warning] Contradiction\n> The Basic add-on example describes 20 USD but puts 50 in `add_invoice_items.0.amount` (lines 301–308). Verify the intended one-time amount in major currency units. For recurring charges alone, omit or leave blank all three `add_invoice_items.0.*` fields (lines 484–488).\n\nOn 2026-11-07, all three templates and the full specification required `none` with `backdate_start_date`, although the past-due example paired a backdate with `create_prorations` (lines 60, 92, 130, 377–383, 500). On 2026-12-29, the field definitions retain the past-date requirement and refer readers to billing options. The paid mid-cycle example now explains how to charge for backdated time or suppress those prorations, while its CSV row still uses `none` (lines 60, 92, 130, 348–357, 480). The omitted or blank toolkit default remains `none` (November line 497, December line 477).\n\nEvidence — [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29|Migrate subscriptions to Stripe Billing using toolkit, December 29]] · Lines 147–190 cover validation and scheduling. Lines 348–371 cover paid and past-due mid-cycle migrations. Lines 449–454 and 477–488 give CSV prerequisites and billing fields.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe's Dashboard Billing migration toolkit imports subscription data from a third-party, home-grown, or another Stripe account through CSV and creates scheduled Stripe subscriptions. The page describes preparation, validation, migration timing, and repair paths; an uploaded or scheduled subscription does not prove a payment was collected. See [[stripe]] and [[stripe-subscriptions]].\n\nSet up a Stripe Billing integration before migration. A payments-data import from the prior processor is required only when moving from another processor, not for Stripe-to-Stripe migration. For a third-party or home-grown system, create the new Stripe subscriptions before canceling the old ones, then cancel old subscriptions before their next charge; schedule close billing dates after the last old-system charge. These are the page's timing instructions, not evidence that any migration has run.\n\n## CSV route and defaults\n\n| Template | Recurring-price representation |\n| --- | --- |\n| Basic | Destination Stripe `customer`, future `start_date`, recurring `price`, and optional quantity/settings |\n| Multi-price items | Destination `customer`, future `start_date`, and `items.x.price` with optional quantities |\n| Ad-hoc pricing | Destination `customer`, future `start_date`, and recurring `adhoc_items.x` amount, product, interval, and currency |\n\nChoose the template that matches the recurring pricing route; the full specification lists the fields at November raw lines 476–506. The toolkit requires `start_date` at least 24 hours after CSV upload, or at least 1 hour in a sandbox. A past `backdate_start_date` requires `proration_behavior=none`. The worked January 2024 timestamps and the renewal example's \"charge immediately\" wording do not waive the future upload-time buffer.\n\n> [!warning] Contradiction\n> The 2026-05-12 toolkit page says omitted `proration_behavior` defaults to `create_prorations` (May lines 52, 77, 111, 449). The 2026-11-07 same-URL page says an omitted column or blank value defaults to `none` (November lines 57, 89, 127, 497). Use the November toolkit-specific wording for this CSV route; do not apply it to the separate Subscription Schedule API's top-level or per-phase defaults. The November past-due-cycle example explicitly sets `create_prorations` for a prorated invoice and possible dunning if unpaid (lines 377–383).\n\nThe optional `add_invoice_items.0.amount`, `.product`, and `.currency` fields add a **one-time extra** in major currency units. They are separate from recurring `adhoc_items`. Omit or leave all three blank for a recurring-only import; copying the recurring amount into the one-time field requests a second charge. The November 9.99 + 9.99 = 19.98 illustration is before taxes, discounts, or credits (lines 504–510).\n\n> [!warning] Contradiction\n> Both captures' Basic add-on example says the extra fee is **20 USD** in prose (May line 255; November line 316), but the `add_invoice_items.0.amount` CSV row contains **50** (May line 260; November line 320). The November field definition makes that a one-time amount in major units. Reconcile the intended amount and valid template before reusing the row; it is not a verified 20 USD upload example. Some other sample rows are also column-misaligned, so use the full specification and current template for exact headers.\n\nFor Stripe-to-Stripe migration, the Customer, Price, and any Coupon or Tax IDs must belong to the destination account. The older source summary wrote `metadata.source`; the November full specification writes `metadata_source` while template prose also uses `metadata.source`. The exact accepted CSV header is unresolved in these captures; do not silently normalize it in an upload template. See November lines 431–442, 474, and 491.\n\n## Payment source and collection\n\nThe November Advanced setting **Allow subscriptions without a default payment source** is unchecked by default. This blocks `charge_automatically` rows whose customer lacks a default source. `send_invoice` rows are exempt from that check and require customer email and `days_until_due`; an emailed invoice or an active subscription status does not establish payment. If the setting is checked, rows without a default source can import, but their invoices will fail to collect at billing time unless a default is set before the first billing date. This scoped validation qualifies the broad \"all customers\" wording in the CSV prerequisites table. See November lines 153–163, 465–467, 498, and 502.\n\nOn a missing-source error, download the error file, inspect `processing_error`, set a default for each affected customer, and upload the revised CSV. An already attached method can be made the default; the page gives Dashboard steps and an API update using `invoice_settings[default_payment_method]`. For data from another processor, the PAN import may need to finish first. See November lines 238–286.\n\n## Tax and other constraints\n\n> [!warning] Contradiction\n> The May 2026 external-tax example said blank `automatic_tax` and `default_tax_rate` fields would automatically follow the configured Billing tax integration after go-live (May lines 362–366). The November 2026 toolkit guidance says blanks **do not enable automatic tax for future invoices**. For a configured third-party tax app, it says set `automatic_tax=true` on the migrated subscription; installing or selecting the app alone is insufficient (November lines 412–416, 493). This is documented toolkit guidance, not an observed tax calculation.\n\nStripe Tax's automatic calculation path requires customer location data, and `default_tax_rate` is incompatible with `automatic_tax`. The toolkit supports one coupon per subscription. With a future anchor and `proration_behavior=none`, updating the schedule or subscription can unset the coupon and requires reapplying it. See November lines 59, 420, 460–474, and 499.\n\n## Timing, review, and limits\n\nThe CSV upload limit is 120 MB. The toolkit validates the file, then presents a summary to review before **Start migration**. It creates Subscription Schedules and retains a 24-hour pre-live buffer, reduced to 1 hour in a sandbox. A scheduled subscription cannot be edited in the toolkit or canceled by a customer in the portal; the page routes edits to the schedule API or Dashboard. The toolkit's **Cancel migration** action is available for 10 hours after scheduling; afterward use the schedule cancel endpoint or cancel individual subscriptions in the Dashboard. Monitor invoices, payment methods, charge dates, and amounts after go-live. See November lines 147–202 and 220–225.\n\nValidation errors include invalid dates, too-early `start_date`, missing required fields, tax/price incompatibility, and missing default payment source for `charge_automatically`. Correct the `processing_error` rows and re-upload. The guide's sample rows and status descriptions are not receipts for a successful charge, tax calculation, or account eligibility.\n\n## Related\n\n- [[stripe-subscriptions]] — subscription concept and toolkit route\n- [[stripe-subscriptions-schedules]] — schedule behavior and distinct API proration defaults\n- [[source-stripe-subscriptions-migration]] — migration overview\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29|December 29, 2026 · Migrate subscriptions to Stripe Billing using toolkit]]\n\n- [[raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-11-07|Billing migration toolkit, captured 2026-11-07]]\n- [[raw/stripe-subscriptions-migration-toolkit-2026|Billing migration toolkit, captured 2026-05-12]]\n",
+      "quotes": [
+        {
+          "text": "Your subscriptions can come from a third-party system, a home-grown system, or an existing Stripe account.",
+          "location": "L9"
+        },
+        {
+          "text": "To charge for backdated time, use `create_prorations`. Stripe includes these charges on the initial invoice when the schedule starts and creates the subscription.",
+          "location": "L353"
+        },
+        {
+          "text": "Set `create_prorations` to bill prorated amounts on the initial invoice, or `none` to suppress prorations. Defaults to `none` if you omit this column or leave it blank.",
+          "location": "L477"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1197-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-subscriptions-migration-toolkit#December 29, 2026 · Migrate subscriptions to Stripe Billing using toolkit|Migrate subscriptions to Stripe Billing using toolkit]] — Stripe Billing migration toolkit guide, December 29, 2026 — choose `create_prorations` to bill backdated service on the initial invoice or `none` to suppress prorations.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-subscriptions-import-subscriptions-toolkit-2026-12-29.md",
+      "raw_sha256": "d8f003fbdb02e14671d0fefac2095abf1ce279d8640ed2c1cfd676365922a4b9",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Your subscriptions can come from a third-party system, a home-grown system, or an existing Stripe account."
+        },
+        {
+          "line": 353,
+          "text": "To charge for backdated time, use `create_prorations`. Stripe includes these charges on the initial invoice when the schedule starts and creates the subscription."
+        },
+        {
+          "line": 477,
+          "text": "Set `create_prorations` to bill prorated amounts on the initial invoice, or `none` to suppress prorations. Defaults to `none` if you omit this column or leave it blank."
+        }
+      ],
+      "summary": "The Stripe Dashboard Billing migration toolkit schedules subscriptions from a third-party system, a home-grown system or another Stripe account using a validated CSV. For backdated service, you can suppress prorations or bill them on the initial invoice when the schedule starts.",
+      "details": "- Set `start_date` at least 24 hours after upload, or 1 hour in a sandbox. Keep `backdate_start_date` in the past. To bill historical service, set it to the beginning of the period to charge and use `create_prorations`. The toolkit excludes `always_invoice`. With `none`, other invoice charges can still apply.\n- Automatic collection requires a customer default payment source by the first billing date even if you bypass upload validation. `send_invoice` requires a customer email and `days_until_due` instead.\n\n> [!warning] Contradiction\n> The Basic add-on example describes 20 USD but puts 50 in `add_invoice_items.0.amount` (lines 301–308). Verify the intended one-time amount in major currency units. For recurring charges alone, omit or leave blank all three `add_invoice_items.0.*` fields (lines 484–488).",
+      "change": "On 2026-11-07, all three templates and the full specification required `none` with `backdate_start_date`, although the past-due example paired a backdate with `create_prorations` (lines 60, 92, 130, 377–383, 500). On 2026-12-29, the field definitions retain the past-date requirement and refer readers to billing options. The paid mid-cycle example now explains how to charge for backdated time or suppress those prorations, while its CSV row still uses `none` (lines 60, 92, 130, 348–357, 480). The omitted or blank toolkit default remains `none` (November line 497, December line 477).",
+      "locator": "Lines 147–190 cover validation and scheduling. Lines 348–371 cover paid and past-due mid-cycle migrations. Lines 449–454 and 477–488 give CSV prerequisites and billing fields.",
+      "caption": "Stripe Billing migration toolkit guide, December 29, 2026 — choose `create_prorations` to bill backdated service on the initial invoice or `none` to suppress prorations.",
+      "definition": "",
+      "answers": [
+        "The business running the migration sets up Stripe Billing, prepares a CSV and reviews Stripe’s validation summary before selecting **Start migration**. Request a payments data import only when changing processors. For third-party or home-grown systems, create the Stripe subscriptions first, schedule close renewals after the last old-system charge and cancel the old subscriptions before they charge again. For Stripe-to-Stripe transfers, use destination Customer, Price and applicable Coupon and Tax IDs (2026-12-29, lines 9–20, 147–179, 454). Set `start_date` at least 24 hours after upload, or 1 hour in a sandbox. A past `backdate_start_date` can preserve history without prorations using `none` (also the blank or omitted default), or mark the start of time to bill using `create_prorations`. Stripe includes those prorations on the initial invoice when the schedule starts and creates the subscription. Other charges can still apply with `none`, and the toolkit doesn’t support `always_invoice` (lines 348–353, 452, 461, 477–480). By default, Stripe blocks `charge_automatically` rows missing a customer default source. Bypassing that check permits import but collection fails without a default by the first billing date. `send_invoice` requires email and `days_until_due` and is exempt from that check. Scheduling or active status alone doesn’t establish payment (lines 155–161, 187–190, 451, 478, 482).",
+        "On 2026-11-07, the toolkit’s CSV definitions required `proration_behavior=none` whenever `backdate_start_date` was set, even though the unpaid mid-cycle example already used a backdate with `create_prorations` (lines 60, 92, 130, 377–383, 500). On 2026-12-29, those definitions retain the past-date condition and remove the mandatory `none` instruction. The revised paid mid-cycle guidance says to set the backdate to the beginning of the period to bill and use `create_prorations` for charges on the initial invoice when the schedule starts. Use `none` to avoid rebilling historical service, though other charges can apply. The toolkit doesn’t support `always_invoice` (lines 60, 92, 130, 348–353, 477–480). The paid example’s CSV still uses `none`, and the past-due example still illustrates attempted collection and dunning if unpaid (November lines 360–383, December lines 348–371). Both captures default blank or omitted proration settings to `none` and require `start_date` at least 24 hours after upload, or 1 hour in a sandbox (November lines 469, 481, 497, December lines 452, 461, 477). The revised guidance resolves the earlier inconsistency without establishing a product launch date."
+      ]
+    },
+    "review": {
+      "job_id": "S1197",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing Checkout proration default at line 308 concerns a separate integration. The dated toolkit references at lines 432 and 435 remain accurate historical guidance. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November lines 60, 92, 130 and 500 required `none` despite the conflicting past-due example. December lines 348–353 and 477–480 support both backdated billing options, the unchanged default and the initial-invoice timing. The answers preserve the scheduling conditions, collection exception and distinction between migration and payment. The add-on discrepancy remains correctly identified. All three quotes match their current locators, and the proposed route resolves to the dated chapter. No material issues emerged from the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1197-route"
+      ]
+    },
+    "review_sha256": "648f333a3278dcbc581a35639c45c2f915858a9156af5c1516bc340f55a71506",
+    "worker_sha256": "b3288fb1f10c832ebc2d38de7373caa492908774afc9776badf55505d6a3f695",
+    "baseline": "20c65d406a165d234c4031c7a4e36b2e804ecd540845638bcb73748d12f6534b"
+  }
+}

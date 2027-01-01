@@ -47,10 +47,20 @@ Request gov ID + selfie → set enforcement (pause payouts or payouts+payments) 
 
 - Pause payments, pause payouts
 - Reject (with reason code — 7 options: fraud_card_casher, fraud_card_tester, fraud_no_intent_to_fulfill, fraud_other, credit, terms_of_service, other)
-- Set reserves
+- Set reserves. See [[source-stripe-api-reserve-hold-create]] for the separate Reserve Hold creation API.
 - Dismiss review (timed — re-evaluates later)
 
 > Rejection is hard to reverse — requires Stripe Support to un-reject.
+
+- [[source-stripe-api-reserves#Dashboard and API scope]] — Dated Reserves API family alongside the connected-account risk workflow.
+
+- [[source-stripe-api-reserve-plan]] — Connected-account Reserve Plans API and event map.
+
+- [[source-stripe-api-reserve-plan-object]] — Reserve Plan lifecycle states, funds-release scope and distinct Plan object fields.
+
+- [[source-stripe-api-reserve-plan-update]] — Update an existing Reserve Plan through the separately scoped API operation.
+
+- [[source-stripe-api-reserve-release-object]] — Reserve Release object with separate Hold, Plan and triggering-transaction fields.
 
 ## Platform Payment Controls
 
@@ -58,6 +68,8 @@ Request gov ID + selfie → set enforcement (pause payouts or payouts+payments) 
 | --- | --- |
 | Platform only | Platform rules apply to all payments incl. direct charges; connected accounts can't manage Radar |
 | Both | Platform rules run first; connected accounts can also set their own rules |
+
+- [[source-stripe-connect-integration-recommendations#Radar scope]] — The November recommendations exclude connected-account direct charges without naming a Radar mode. The May mode-specific guidance applies to accounts controlled solely by the platform.
 
 ## Permissions
 

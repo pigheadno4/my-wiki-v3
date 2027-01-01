@@ -1,0 +1,74 @@
+--- raw/stripe-billing-scripts-item-handling-2026-11-07.md
++++ raw/stripe-billing-scripts-item-handling-2026-12-29.md
+@@ -30,15 +30,17 @@
+ 
+ ### Stripe-authored scripts
+ 
+-To get you started, Stripe has authored a script that addresses a common item handling customization:
++Use these Stripe-authored scripts to control which invoice items are created and how they’re grouped on invoices:
+ 
+ - [Separate invoice for metered items](https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing.md#separate-invoice-for-metered-items): If a subscription contains both metered and licensed products, they all end up on one invoice by default. With this script, line items are routed to different invoices based on the if the price is metered or licensed. When two invoices are created, the invoice with licensed items becomes the latest invoice for the subscription.
++- [Skip creating a partial period proration item](https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing.md#skip-creating-partial-period-proration-item): Skip partial-period prorations for products selected by metadata while continuing to invoice full billing periods.
++- [Remove zero-quantity metered items before creation](https://docs.stripe.com/billing/scripts/stripe-authored/invoice-item-creation-and-routing.md#remove-zero-quantity-metered-items-before-creation): Skip creating metered items with a quantity of exactly zero. Optionally restrict it to products selected by metadata.
+ 
+ ### Author your own script
+ 
+ To further customize recurring item behavior, you can [author your own script](https://docs.stripe.com/billing/scripts/author-your-own.md#before-you-begin).
+ 
+-To create and upload the Stripe app with your script, follow the [prorations extension walkthrough](https://docs.stripe.com/extensions/scripts/build-prorations-extension.md). The same process applies to this extension point.
++To create and upload your app, follow the [prorations extension walkthrough](https://docs.stripe.com/extensions/scripts/build-prorations-extension.md) with `billing.recurring_billing_item_handling` as the extension point ID. Skip the prorations signup form: you can use recurring billing item handling in public preview without requesting access.
+ 
+ > #### Verify your script
+ > 
+@@ -67,6 +69,8 @@
+ ### Filter proration items based on product metadata
+ 
+ This example demonstrates how to implement `beforeItemCreation` to selectively suppress proration items based on product metadata:
++
++The `@displayName` TSDoc comments set field labels in the Dashboard configuration form, following the [configuration comment convention](https://docs.stripe.com/extensions/scripts/define-config-and-schemas.md#labels-and-defaults).
+ 
+ ```typescript
+ import type { Billing, Context } from '@stripe/extensibility-sdk/extensions';
+@@ -220,7 +224,7 @@
+ - **Return groups of items**: Each group in the output becomes a separate invoice.
+ - **Set `setsLatestInvoice`**: Exactly one group is set `setsLatestInvoice: true`. That group’s invoice updates the subscription’s `latest_invoice` field.
+ - **Group with item keys**: Each `GroupedItem` only needs the `key` matching an input item.
+-- **Check usage type**: Use the `Item` discriminated union to access `recurring.usageType` on `price` variants to distinguish between `LICENSED` and `METERED` items.
++- **Check usage type**: Use the `Item` discriminated union to access `recurring.usageType` on `price` variants to distinguish between `licensed` and `metered` items.
+ 
+ ### Extension method
+ 
+@@ -229,6 +233,12 @@
+ #### Execution order
+ 
+ The methods execute in order: `beforeItemCreation`, then `filterItems`, then `groupItems`. The operation inside of each function impacts the subsequent function. For example, items filtered out by `filterItems` don’t appear in the items available to `groupItems`.
++
++| Method | Effect on items | When to use it |
++| --- | --- | --- |
++| `beforeItemCreation` | Use `doNotCreate` to prevent Stripe from creating the selected item. | Skip items you don’t want to bill. To skip only prorations, check `isProration` so Stripe still creates regular recurring items. |
++| `filterItems` | Exclude selected items from the current invoice and leave them pending for a future invoice. | Defer billing, such as until you manually create a one-off invoice. |
++| `groupItems` | Split items across separate invoices without preventing item creation. | Bill items separately, such as metered and licensed items. |
+ 
+ #### beforeItemCreation 
+ 
+@@ -292,7 +302,7 @@
+ | `items` | `Array<Item>` | The list of items that are about to be created. |
+ | `key` | `string` | Unique identifier for the item. |
+ | `type` | `ItemType` | Either `credit` or `debit`. |
+-| `priceKind` | `'price' | 'rateCardRate' | 'licenseFee' | 'customPricingUnitOverageRate' | 'other'` | The discriminant that tells you which pricing payload is available on the item. |
++| `priceKind` | `'price' \| 'rateCardRate' \| 'licenseFee' \| 'customPricingUnitOverageRate' \| 'other'` | The discriminant that tells you which pricing payload is available on the item. |
+ | `isProration` | `boolean` | Whether the item was generated from a proration event. |
+ | `servicePeriod` | `AnyTimeRange` | The time period this item covers. |
+ | `prorationFactor` | `Decimal` | The fraction of the billing period that this item covers. A value of `1` represents a full period. Values less than `1` represent prorated periods. |
+@@ -398,10 +408,7 @@
+ | --- | --- | --- |
+ | `items` | `Array<ItemWithCreationStrategy>` | Your decision for each item. |
+ | `key` | `string` | Must match the key from the input item. |
+-| `creationStrategy` | `'doNotCreate' | 'invoice' | 'other'` | Your decision for how to create this item:
+-- `doNotCreate`: Skip creating this item entirely
+-- `invoice`: Create this item as an invoice item or invoice line item (default behavior)
+-- `other` : Using this option falls back to the original behavior of the item. We recommend being more explicit by using either the `doNotCreate` or `invoice` options. |
++| `creationStrategy` | `'doNotCreate' \| 'invoice' \| 'other'` | Your decision for how to create this item: - `doNotCreate`: Skip creating this item entirely - `invoice`: Create this item as an invoice item or invoice line item (default behavior) - `other` : Using this option falls back to the original behavior of the item. We recommend being more explicit by using either the `doNotCreate` or `invoice` options. |
+ 
+ ###### Example output 
+ 

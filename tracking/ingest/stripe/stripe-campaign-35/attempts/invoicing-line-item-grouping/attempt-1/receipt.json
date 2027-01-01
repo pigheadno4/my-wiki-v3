@@ -1,0 +1,72 @@
+{
+  "job_id": "invoicing-line-item-grouping",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/line-item-grouping",
+  "raw_path": "raw/stripe-invoicing-line-item-grouping-2026-11-07.md",
+  "raw_sha256": "5d7b0d33748ed8d5710bde27066f8104671d7f09c7ddc4f85ff082897e0d7849",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 103
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the `description` field of the summary item renders as the group header for these line items.",
+      "location": "raw/stripe-invoicing-line-item-grouping-2026-11-07.md:27"
+    },
+    {
+      "text": "It isn’t possible to selectively hide some line items but not others, except for line items with a value of 0 USD",
+      "location": "raw/stripe-invoicing-line-item-grouping-2026-11-07.md:29"
+    },
+    {
+      "text": "Remember to expand `rendering.summary_items` so you can see the list of summary items in the response.",
+      "location": "raw/stripe-invoicing-line-item-grouping-2026-11-07.md:49"
+    },
+    {
+      "text": "When you delete the summary items, all associated line items are no longer grouped.",
+      "location": "raw/stripe-invoicing-line-item-grouping-2026-11-07.md:84"
+    },
+    {
+      "text": "Then, if the line item is 0 USD, it’s automatically hidden anywhere the customer sees the invoice.",
+      "location": "raw/stripe-invoicing-line-item-grouping-2026-11-07.md:103"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "PSP Indexes routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoice-line-item, api/invoice-rendering-template and api/invoices, lines 1352–1368 and 1377–1384",
+      "finding": "Locates adjacent Invoice and rendering references without a summary-item path."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-rendering-template-object.md",
+      "scope": "Overview and Related, lines 12–31",
+      "finding": "Provides template object and configuration context. This candidate describes concrete group membership on an invoice."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Update a single draft invoice line item, lines 127–134",
+      "finding": "Existing single-line update route lacks summary item assignment and visibility rules."
+    }
+  ],
+  "findings": [
+    "Early access is requested. For the documented draft flow summary items group existing lines with a display header and group visibility as a whole.",
+    "Bulk creation, assignment, reorder, deletion and zero-value line hiding use separate fields; deleting summaries dissolves associated groups.",
+    "Two Invoice Update illustrations lack an invoice ID in the printed URL, so implementation detail should come from a scoped operation reference."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The group lifecycle and row visibility controls fill a durable gap between Invoice rendering-template concepts and generic draft line updates.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-invoicing-line-item-grouping.md with ## Early access and draft invoice summary items, ## Membership, reordering and deletion, and ## Visibility rules. Index in wiki/stripe-index.md#api/invoice-line-item beside Invoice Line Item. Link from wiki/sources/source-stripe-subscriptions-invoices.md#Update a single draft invoice line item and wiki/sources/source-stripe-api-invoice-rendering-template-object.md#Related, preserving the distinction from template revision and dynamic grouping.",
+  "uncertainties": [
+    "Early-access approval, API version, error responses, and behavior outside the illustrated draft workflow are not established. The two Invoice Update snippets at raw lines 67-83 omit the invoice ID. The zero line rule is written as 0 USD without a shown non-USD example."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/line-item-grouping The November 7, 2026 Invoice summary items guide documents an API grouping feature and displays an early-access email request. It links dynamic categorization as a separate guide (raw lines 5-23). Create a summary item on an existing draft invoice and use its description as the group header. Assigned lines render by default; display_items=none hides all assigned lines and shows the header, with individual hiding described only for zero-dollar lines. Alternatively bulk-create summaries with Invoice Create or Update in rendering.summary_items_data, and expand rendering.summary_items to read them (raw lines 25-49). Assign a line to the summary item by its ID in the line update rendering.summary_item field. The same endpoint can change the association or ungroup the line (raw lines 51-61). The guide describes invoice update to reorder, delete or update summaries, clearing rendering.summary_items_data to delete all and DELETE by summary ID to remove one. Deleting summary items ungroups associated lines. The reorder and clear snippets show an Invoice collection URL without an invoice ID, so they illustrate fields and sequence rather than a complete Update request (raw lines 63-91). A line with rendering.display=hidden_if_zero is automatically hidden across customer invoice views when its amount is 0 USD (raw lines 93-103). This capture gives no approved access, error contract, API version or runtime result.",
+    "Q2": "https://docs.stripe.com/invoicing/line-item-grouping Recommend source_required for the early-access summary-item API at wiki/sources/source-stripe-invoicing-line-item-grouping.md, with headings Early access and draft invoice summary items, Membership, reordering and deletion, and Visibility rules. Reach it from wiki/index.md#PSP Indexes through wiki/stripe-index.md#api/invoice-line-item, with links from wiki/sources/source-stripe-subscriptions-invoices.md#Update a single draft invoice line item and wiki/sources/source-stripe-api-invoice-rendering-template-object.md#Related. Those routes leave a gap for draft group creation, all-lines visibility control, individual zero-line exception, assignment and delete/ungroup effects (raw lines 25-103). Preserve early-access scope, the distinction from dynamic grouping, and the incomplete Invoice Update fixture URLs; the linked dynamic grouping and Create/Update references are navigation for separate workflows or contracts (raw lines 9-23, 38-49 and 63-83)."
+  }
+}

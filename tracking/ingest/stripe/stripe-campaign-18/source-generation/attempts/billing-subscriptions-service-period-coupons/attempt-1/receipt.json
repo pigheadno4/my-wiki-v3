@@ -1,0 +1,52 @@
+{
+  "job_id": "billing-subscriptions-service-period-coupons",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Service Period Coupons\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/service-period-coupons\"\nraw_files:\n  - \"stripe-billing-subscriptions-service-period-coupons-2026-11-07.md\"\ntags: [stripe, billing, subscriptions, coupons, private-preview]\n---\n\n## Discount by service dates\n\nThe November 7, 2026 [[stripe|Stripe]] guide marks service period coupons as **private preview**. They discount the portion of a subscription line item whose service dates overlap a coupon iteration. The overlap calculation follows service dates even when invoice timing or billing cadence differs (raw lines 7–11 and 36–47).\n\n## Schedule and calculation\n\nCreate with `duration=service_period`. Set `service_period.interval`, `interval_count` and finite or indefinite `iterations`. The example specifies three two-month iterations for a 20 USD amount-off allowance each time, for a maximum 60 USD over six months (raw lines 49–65).\n\n- **Percent-off** applies to the overlapping service portion. In the guide’s example, two months of a USD 240 annual line are worth USD 40, and a 50% coupon discounts USD 20.\n- **Amount-off** grants a separate upper allowance per iteration. The allowance itself is not prorated by eligible service days. Eligible charges, including debit prorations, use remaining allowance. Credit prorations restore previously consumed allowance to the same iteration (raw lines 40–44 and 67–77).\n\n## Attach a discount, choose a start, and align iterations\n\nApplying the coupon creates a `Discount` with its own schedule. Set `discounts[].settings.start_date` on the illustrated update. The choices below describe the Subscription Item service period (raw lines 79–101).\n\n| `start_date` | Documented effect |\n| --- | --- |\n| `current_period_start` | Aligns eligibility to the current service period start and creates prorations. Service consumed before the update is still undiscounted. |\n| `now` | Starts on the update date and creates prorations for eligible service on or after that date. |\n| `current_period_end` | Creates the Discount now but leaves the current period undiscounted. The guide calculates the amount at renewal. |\n\nIf a line spans the discount start, Stripe creates prorations for eligible overlap. Use `proration_behavior` to keep adjustments pending or invoice them immediately, such as with the guide’s `always_invoice` example. The same capture describes the conventional discount-only update as taking effect at a future billing event. Retain that rule within the classic coupon scope (raw lines 40–47 and 83–101).\n\nThe default on direct attachment uses the Subscription service cycle anchor, which can shorten the first iteration. A custom calendar anchor can retain a full first iteration when it aligns with the start. The guide links to preview API references including `2025-11-17.preview`. Its request examples omit a Stripe API-version header, leaving the required version for a particular account unspecified (raw lines 83–116).\n\n## Limitations\n\nThe capture excludes metered Prices with `max` or `last` aggregation and metered Prices with tiers. It does not extend that second exclusion to other pricing models. Adding these coupons to draft invoices and creating them as script coupons are unsupported. Later Subscription service cycle anchor changes leave the coupon anchor as set. Separate service periods can produce more invoice line items because Stripe does not aggregate their lines. The registration form requests access and offers no evidence of eligibility or a live invoice outcome (raw lines 9–34).\n\n## Related Pages\n\n- [[stripe-subscriptions-coupons#Stackable Discounts]] — conventional discount rules and the dated exception.\n- [[source-stripe-subscriptions-coupons#Customer portal and stacking]] — standard discount-only updates.\n- [[source-stripe-subscriptions-prorations]] — subscription proration behavior.\n- [[source-stripe-billing-subscriptions-script-coupons]] — separately scoped coupon scripts.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-service-period-coupons-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Service period coupons are in [private preview]",
+      "location": "raw/stripe-billing-subscriptions-service-period-coupons-2026-11-07.md:9"
+    },
+    {
+      "text": "Stripe discounts the portion of each subscription line item whose service dates overlap the discount’s service period schedule.",
+      "location": "raw/stripe-billing-subscriptions-service-period-coupons-2026-11-07.md:11"
+    },
+    {
+      "text": "Adding an overlapping discount creates prorations.",
+      "location": "raw/stripe-billing-subscriptions-service-period-coupons-2026-11-07.md:47"
+    },
+    {
+      "text": "Eligible charges consume the allowance, and credit prorations restore it.",
+      "location": "raw/stripe-billing-subscriptions-service-period-coupons-2026-11-07.md:77"
+    },
+    {
+      "text": "but doesn’t discount service consumed before the update.",
+      "location": "raw/stripe-billing-subscriptions-service-period-coupons-2026-11-07.md:89"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-service-period-coupons-discount-only-exception",
+        "target_path": "wiki/concepts/stripe-subscriptions-coupons.md",
+        "anchor": "## Stackable Discounts",
+        "update_kind": "durable_fact",
+        "proposed_markdown": "The separate November **private-preview** [[source-stripe-billing-subscriptions-service-period-coupons]] follows the service dates that overlap the configured discount window. Adding it during an overlapping period can create prorations. `current_period_start` can create adjustments while leaving prior consumed service undiscounted. Amount-off allowance is per iteration, and credit prorations can restore it. Apply ordinary discount-only rules within their standard coupon scope.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-service-period-coupons-2026-11-07.md",
+  "raw_sha256": "95710467687c9637760c7a282735243898cf4d65948c5300c7cd453f3e37f531",
+  "status": "candidate_ready"
+}

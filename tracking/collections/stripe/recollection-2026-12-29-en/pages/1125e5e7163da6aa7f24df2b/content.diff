@@ -1,0 +1,78 @@
+--- raw/stripe-receipts-2026-11-07.md
++++ raw/stripe-receipts-2026-12-29.md
+@@ -73,6 +73,8 @@
+ > Invoice creation for one-time payments through the [Checkout Sessions API](https://docs.stripe.com/api/checkout/sessions.md) is not an [Invoicing](https://stripe.com/invoicing) feature, and is priced separately. Review [this support article](https://support.stripe.com/questions/pricing-for-post-payment-invoices-for-one-time-purchases-via-checkout-and-payment-links) to learn more.
+ 
+ Post-payment invoice creation is available for one-time payments made with [Payment Links](https://docs.stripe.com/payment-links.md) or [Checkout](https://docs.stripe.com/payments/checkout.md). Configure it on the payment link or Checkout Session. To bill customers with invoices in other integrations, see [Invoicing](https://docs.stripe.com/invoicing.md).
++
++The invoice PDF for a paid invoice shows the payment date as the due date. To show that the invoice is paid, send the customer the receipt.
+ 
+ ### Create paid invoices with Payment Links 
+ 
+@@ -154,7 +156,7 @@
+ 
+ 1. In the Dashboard, go to **Settings** > **Business** > [Branding](https://dashboard.stripe.com/settings/branding).
+ 2. Click the **Email receipts** tab.
+-3. For the image type you want to add, click the plus icon (:plus:), then select your file. Make sure it meets all the [requirements](https://docs.stripe.com/receipts.md#image-requirements).
++3. For the image type you want to add, click the plus icon, then select your file. Make sure it meets all the [requirements](https://docs.stripe.com/receipts.md#image-requirements).
+ 4. For your color scheme, select your brand color and your accent color. You can use the dropdown color picker, or provide a color code as HEX or RGB values.
+ 5. Click **Save changes**.
+ 
+@@ -163,10 +165,8 @@
+ Image requirements are the same for both the logo and icon files, but the icon is displayed at smaller sizes.
+ 
+ |  |
+-| Dimensions | - Must be square
+-- Minimum 128 x 128 pixels |
+-| Supported file types | - PNG (recommended)
+-- JPG |
++| Dimensions | - Must be square - Minimum 128 x 128 pixels |
++| Supported file types | - PNG (recommended) - JPG |
+ | Maximum file size | 512 KB |
+ 
+ ### Business information 
+@@ -187,6 +187,23 @@
+ - Customer support email
+ - Privacy policy URL
+ 
++### Donation disclosure 
++
++By default, Stripe adds a donation disclosure to the emailed payment receipts of eligible US nonprofit organizations. It includes your legal business name, employer identification number (EIN), and statements about tax deductibility and goods or services provided in exchange for the donation. For example:
++
++|  |
++| Example Nonprofit is a registered 501©(3) nonprofit organization (EIN 12-3456789). Your donation is tax-deductible to the extent allowable by law. No goods or services were provided in exchange for this contribution. |
++
++Your account is eligible if it meets all of the following requirements:
++
++- Your business is based in the US.
++- Your merchant category code (MCC) is 8398 (Charitable and Social Service Organizations) or 8661 (Religious Organizations).
++- Stripe has verified your legal business name and EIN.
++
++To turn off donation disclosures, go to **Settings** > **Business** > [Customer emails](https://dashboard.stripe.com/settings/emails) in the Dashboard, and turn off **Donation disclosure**. This setting appears only for eligible accounts.
++
++Changes to your legal business name, EIN, or disclosure setting don’t affect receipts that Stripe has already emailed. Receipts you open with **View receipt** in the Dashboard always use your current information and setting, including receipts for earlier payments.
++
+ ### Localization 
+ 
+ Stripe determines the language of the receipt that customers view in a web browser in the following order:
+@@ -214,6 +231,20 @@
+ 
+ Connected accounts that use the Stripe Dashboard, such as Standard connected accounts, can configure the appearance of their receipts under [Branding](https://dashboard.stripe.com/settings/branding). For connected accounts that don’t use the Dashboard, such as Express and Custom connected accounts, the platform configures receipt appearance through [settings.branding](https://docs.stripe.com/api/accounts/update.md#update_account-settings-branding). Branding settings don’t control whether Stripe sends receipts.
+ 
++### Stop Stripe receipt emails for direct charges 
++
++If your platform sends its own receipts for direct charges, make sure Stripe doesn’t also email a receipt. Stripe emails a receipt when a direct charge succeeds in live mode and either of these settings are configured:
++
++- You set [receipt_email](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-receipt_email) when you create the PaymentIntent, or [payment_intent_data.receipt_email](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-payment_intent_data-receipt_email) when you create the Checkout Session.
++- The connected account has **Successful payments** turned on in its **Customer emails** settings.
++
++To send only your own receipts:
++
++- Don’t set a receipt email address on the payment.
++- Make sure **Successful payments** is turned off for the connected account.
++
++Your platform’s own **Customer emails** settings don’t apply to direct charges. Connected accounts that use the Stripe Dashboard, such as Standard connected accounts, can change their **Customer emails** settings themselves.
++
+ ## See also
+ 
+ - [Send customer emails](https://docs.stripe.com/invoicing/send-email.md)

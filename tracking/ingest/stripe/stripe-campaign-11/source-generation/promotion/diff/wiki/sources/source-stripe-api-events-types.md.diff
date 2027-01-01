@@ -1,0 +1,24 @@
+--- wiki/sources/source-stripe-api-events-types.md
++++ wiki/sources/source-stripe-api-events-types.md
+@@ -17,13 +17,19 @@
+ 
+ Stripe creates events marked **Selection required** only when at least one webhook explicitly listens for the type. A webhook configured to receive all events does not satisfy that condition. The catalog marks `identity.verification_session.redacted`, the synchronous `issuing_authorization.request`, and `reporting.report_type.updated` as requiring explicit opt-in (raw lines 9–11, 505–508, 625–628 and 965–968). The `issuing_authorization.created` and `issuing_authorization.updated` rows separately limit events for **verification authorizations** to private preview (raw lines 620–633).
+ 
++- [[source-stripe-api-issuing-authorizations-object]] — Issuing Authorization object fields and separate transaction outcome.
++
++- [[source-stripe-api-issuing-authorizations-approve]] — Legacy approval action and documented real-time webhook response migration.
++
+ ## Trigger distinctions
+ 
+ - **Checkout:** `checkout.session.completed` signals session completion. `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed` name separate delayed-payment outcomes (raw lines 215–233).
+ - **Subscriptions:** `customer.subscription.paused` and `customer.subscription.resumed` track entering and leaving `status=paused`. Pausing or resuming payment collection does not produce those events. `customer.subscription.trial_will_end` normally occurs three days before the trial ends. Ending a trial early or shortening it to fewer than three days can trigger it immediately, including in the payment transaction. Before sending a reminder from this webhook, check the subscription status and latest invoice to see whether payment was already collected (raw lines 355–378).
+-- **Invoices:** `invoice.paid` follows a successful invoice payment attempt or an out-of-band paid marking. `invoice.payment_succeeded` is tied to a successful attempt. `invoice_payment.paid` concerns an InvoicePayment object (raw lines 555–578 and 605–608).
++- **Invoices:** `invoice.paid` follows a successful invoice payment attempt or an out-of-band paid marking. `invoice.payment_succeeded` is tied to a successful attempt. `invoice_payment.paid` concerns an InvoicePayment object (raw lines 555–578 and 605–608). See [[source-stripe-api-invoices-send]] for the documented test-mode `invoice.sent` event without an email.
+ - **Payouts:** `payout.paid` signals expected availability at the destination. A later `payout.failed` can follow. Automatic payout reconciliation has its own event (raw lines 815–828).
+-- **Disputes and refunds:** The charge dispute catalog separates closure from funds withdrawal and reinstatement. `charge.refunded` includes partial refunds, and `charge.refund.updated` applies to selected payment methods. See `refund.created` and `refund.updated` for refund-object creation and updates (raw lines 155–203 and 940–953).
++- **Disputes and refunds:** The charge dispute catalog separates closure from funds withdrawal and reinstatement. `charge.refunded` includes partial refunds, and `charge.refund.updated` applies to selected payment methods. See `refund.created` and `refund.updated` for refund-object creation and updates (raw lines 155–203 and 940–953). See [[source-stripe-api-issuing-disputes]] for Issuing dispute submission, closure and funds events.
++
++- [[source-stripe-api-issuing-personalization-designs]] — Issuing Personalization Design event triggers and separate test-mode lifecycle helpers.
+ 
+ ## Related
+ 

@@ -1,0 +1,205 @@
+--- raw/stripe-stripe-apps-create-app-2026-11-07.md
++++ raw/stripe-stripe-apps-create-app-2026-12-29.md
+@@ -2,14 +2,14 @@
+ 
+ Learn the basics of app development by building, previewing, and updating a Stripe app.
+ 
+-In this guide, build a “Hello, world!” sample app with a *UI extension* (A set of APIs that allow you to inject user interface elements into the Stripe Dashboard using TypeScript and React) on the Customer details page in the Stripe Dashboard.
++Build a [full-page](https://docs.stripe.com/stripe-apps/patterns/full-page-apps.md) “Hello, world!” sample app with a *UI extension* (A set of APIs that allow you to inject user interface elements into the Stripe Dashboard using TypeScript and React) in the Stripe Dashboard.
+ 
+ ## Use a coding agent 
+ 
+ The Stripe Apps skill helps your coding agent scaffold, build, preview, and test a Stripe app using Stripe’s latest guidance. [Install Stripe’s agent skills](https://docs.stripe.com/skills.md), then start a new agent session in the directory where you want to create your app and use this prompt:
+ 
+ ```bash
+-Use the Stripe Apps skill to build a "Hello, world!" Stripe app that displays a UI extension on the Customer details page. Guide me through previewing and testing it.
++Use the Stripe Apps skill to build a full-page Stripe app, then walk me through how to preview and test it.
+ ```
+ 
+ You can also follow the step-by-step guide below.
+@@ -21,44 +21,62 @@
+ > If you have an existing *Connect* (Connect is Stripe's solution for multi-party businesses, such as marketplace or software platforms, to route payments between sellers, customers, and other recipients) extension, see [Migrate to Stripe Apps](https://docs.stripe.com/stripe-apps/migrate-connect-extension.md).
+ 
+ 1. [Sign in to the Stripe Dashboard](https://dashboard.stripe.com), or [create an account](https://dashboard.stripe.com/register/stripe_apps).
++
+ 2. [Install the Stripe CLI](https://docs.stripe.com/cli/install). If you already have it installed, verify that you’re using version 1.52.0 or newer by running:
++
+    ```bash
+    stripe version
+    ```
+-If your version is older than 1.52.0, [upgrade the Stripe CLI](https://docs.stripe.com/cli/upgrade).
++
++   If your version is older than 1.52.0, [update the Stripe CLI](https://docs.stripe.com/cli/update).
++
+ 3. Log in to the Stripe CLI by running:
++
+    ```bash
+    stripe login
+    ```
+-Follow the prompts to select the same Stripe account you’re using in the Dashboard.
++
++   Follow the prompts to log in to your Stripe account or a sandbox.
++
++   - **Private apps**: Select the account or sandbox where you want to install and test your app.
++   - **Public apps**: For live publication, select your live account. After uploading, you can share an external testing link with live or sandbox accounts, provided your app supports sandbox installs. Uploading from a supported sandbox is also supported, and restricts external testing to other sandbox or test-only accounts.
++
++   For upload prerequisites and installation instructions, see [Upload and install your Stripe App](https://docs.stripe.com/stripe-apps/upload-install-app.md).
++
+ 4. Verify that [Node.js](https://nodejs.org/) is installed by running:
++
+    ```bash
+    node -v
+    ```
+-Stripe Apps requires Node.js version `>=22`. We recommend using an [Active LTS version](https://nodejs.org/en/about/previous-releases) (22 or later). If you don’t have Node.js installed, [download and install it](https://nodejs.org/en/download/).
++
++   Stripe Apps requires Node.js version `>=22`. We recommend using an [Active LTS version](https://nodejs.org/en/about/previous-releases) (22 or later). If you don’t have Node.js installed, [download and install it](https://nodejs.org/en/download/).
++
+ 5. Install [pnpm](https://pnpm.io/installation). Stripe Apps uses pnpm as the package manager:
++
+    ```bash
+    brew install pnpm
+    ```
+-Verify the installation:
++
++   Verify the installation:
++
+    ```bash
+    pnpm --version
+    ```
+ 
+ If you plan to [publish your app to the App Marketplace](https://docs.stripe.com/stripe-apps/publish-app.md), there are additional restrictions:
+ 
+-- Your account must be [activated](https://docs.stripe.com/get-started/account/set-up.md), with a verified email address and business details.
+-- A Connect platform account can’t publish an app on the Stripe Marketplace.
++- You must have a [live Stripe account](https://docs.stripe.com/get-started/account/set-up.md), with a verified email address and business details.
++- A [Connect platform account](https://docs.stripe.com/connect.md) can’t publish an app on the Stripe Marketplace.
+ 
+ If you’re authoring an [extension](https://docs.stripe.com/extensions/how-extensions-work.md), make sure you have:
+ 
+ | Prerequisite | Setup |
+ | --- | --- |
+-| [Stripe account](https://docs.stripe.com/get-started/account/set-up.md) with access to the extensions private preview | If you don’t have access, [sign up](https://docs.stripe.com/stripe-apps/create-app.md#signup) for early access. |
+-| [Stripe CLI](https://docs.stripe.com/cli.md) v1.52.0 or later, logged into your account | `stripe version` to check. [Install](https://docs.stripe.com/cli/install) or [upgrade](https://docs.stripe.com/cli/upgrade) if needed. |
++| [Stripe account](https://docs.stripe.com/get-started/account/set-up.md) | If the feature you want to use is in private preview, [request access](https://docs.stripe.com/stripe-apps/create-app.md#scripts_preview). |
++| [Stripe CLI](https://docs.stripe.com/cli.md) v1.52.0 or later, logged into your account | `stripe version` to check. [Install](https://docs.stripe.com/cli/install) or [update](https://docs.stripe.com/cli/update) if needed. |
+ | A [sandbox](https://docs.stripe.com/sandboxes.md) (recommended for first-time setup) | Create one in the Dashboard if you don’t have one. |
+ | [Node.js](https://nodejs.org) v22 or later | `node --version` |
+-| [pnpm](https://github.com/pnpm/pnpm/releases) v10 (v11 isn’t supported) | `pnpm --version` |
++| [pnpm](https://github.com/pnpm/pnpm/releases) v10 or later | `pnpm --version` |
+ | [Stripe Apps CLI plugin](https://docs.stripe.com/stripe-apps/create-app.md#install-stripe-apps-cli) v1.19.0 or later | `stripe plugin install apps` then confirm with `stripe apps -v` |
+ | Generate plugin v0.11.5 or later | Confirm with `stripe generate --version` |
+ 
+@@ -85,9 +103,9 @@
+ 
+ ## Verify the Generate CLI plugin version
+ 
+-The Generate plugin adds code-generation commands to the Stripe CLI. Use `stripe generate app` to create your app’s initial project and configuration. The Apps plugin provides commands to develop, preview, and upload your app.
+-
+-The Generate plugin installs automatically the first time you run a `stripe generate` command. Verify that you’re on version `0.11.5` or later:
++The Generate plugin adds code-generation commands to the Stripe CLI. Use `stripe apps create` to create your app’s initial project and configuration. The Apps plugin provides commands to develop, preview, and upload your app.
++
++The Generate plugin installs automatically the first time you run a `stripe generate` command. Verify that you’re on version `0.11.5` or later.
+ 
+ ```bash
+ stripe generate --version
+@@ -102,47 +120,37 @@
+ 
+ ## Create an app
+ 
++By default, `stripe apps create` uses the `full-page` template, which creates a [full-page app](https://docs.stripe.com/stripe-apps/patterns/full-page-apps.md). To create an app with views in the Dashboard drawer instead, add `--template hello-world`.
++
+ 1. Build the basic structure of your “Hello, world!” app:
+ 
+    ```bash
+-   stripe generate app helloworld
++   stripe apps create helloworld
++   ```
++
++2. Follow the prompts by entering the following information:
++
++   - **ID**: You can accept the auto-generated app ID or customize one. This is how Stripe identifies your app. Your [app ID](https://docs.stripe.com/stripe-apps/reference/app-manifest.md?manifestVersion=manifest-v2#schema) must be globally unique.
++   - **Display name**: Enter a display name. This is the name your Dashboard displays for your app. You can always change the name later.
++
++Stripe Apps supports only React 18. Make sure any dependency you install is compatible with React 18. For details, see [How UI extensions work](https://docs.stripe.com/stripe-apps/how-ui-extensions-work.md#apps-cant-control-the-react-version).
++
++### What the full-page template creates
++
++The template creates an app with a `stripe.dashboard.fullpage` view and a few sample pages that use [routing](https://docs.stripe.com/stripe-apps/routing.md) to link to each other. To see how the pages connect, start with the routes in `src/routes.tsx`.
++
++After you [start the development server](https://docs.stripe.com/stripe-apps/create-app.md#preview-app), open the app from **Apps** in the left navigation of the Dashboard.
++
++## Preview your app
++
++You can run your app locally, update it, and preview your changes in the Dashboard:
++
++1. Go into the `helloworld` directory:
++
++   ```bash
+    cd helloworld
+    ```
+ 
+-2. Follow the prompts by entering the following information:
+-
+-   - **ID**: You can accept the auto-generated app ID or customize one. This is how Stripe identifies your app. Your [app ID](https://docs.stripe.com/stripe-apps/reference/app-manifest.md#schema) must be globally unique.
+-   - **Display name**: Enter a display name. This is the name your Dashboard displays for your app. You can always change the name later.
+-
+-### App directory file structure
+-
+-| File path | Description |
+-| --- | --- |
+-| `src/views/` | Directory for your TypeScript files that create UI elements in the Stripe Dashboard, also known as *views* (A view is a React component that creates UI extensions in the Stripe Dashboard). |
+-| `src/views/App.tsx` | The sample *view* (A view is a React component that creates UI extensions in the Stripe Dashboard) that the Customer details page renders in the Stripe Dashboard. |
+-| `src/views/App.test.tsx` | The test file for the functionality of the `App.tsx` view. |
+-| `stripe-app.json` | The *app manifest* (In a Stripe App, the app manifest is a stripe-app.json file in your app's root directory. It defines your app's ID, views, permissions, and other essential properties) file that describes how your app integrates with the Stripe platform. |
+-| `package.json` | The file that contains metadata specifically to handle app dependencies. |
+-| `yarn.lock` | The auto-generated file that lists the current versions of app dependencies. |
+-| `jest.config.ts` | The configuration file to run test files. |
+-| `images.d.ts` | The type declaration for supporting image files in your Stripe app. |
+-| `tsconfig.json` | The configuration file for compiling TypeScript files. |
+-| `.eslintrc.json` | The configuration file for linting TypeScript files. |
+-| `.vscode/extensions.json` | The file that contains recommended VS Code extensions. |
+-| `.gitignore` | The file that tells git to ignore certain files or folders. |
+-
+-Stripe Apps only supports React 17. Make sure any dependency you install is compatible with this version. For more information see [How UI extensions work](https://docs.stripe.com/stripe-apps/how-ui-extensions-work.md#apps-cant-control-the-react-version).
+-
+-## Preview your app
+-
+-You can run your app locally, update it, and preview your changes in the Dashboard:
+-
+-1. Go into the `helloworld` directory:
+-
+-   ```bash
+-   cd helloworld
+-   ```
+-
+ 2. To preview your app, start your local development server:
+ 
+    ```bash
+@@ -154,10 +162,10 @@
+    > Use a [browser that supports the Stripe Dashboard](https://docs.stripe.com/dashboard/basics.md). Safari doesn’t support the Dashboard. For more updates, see the [GitHub issue tracking browser support](https://github.com/stripe/stripe-apps/issues/146).
+ 
+ 4. Click **Continue** to preview your app in your Stripe account:
+-![Screenshot of enabling preview mode](https://b.stripecdn.com/docs-statics-srv/assets/enable_app_preview.7d71712d107d581e0a25a4ebaf71484e.png)
++![Screenshot of enabling preview mode](https://b.stripecdn.com/docs-statics-srv/assets/enable_app_preview.9be301c77a2465afc6bce1eaa55f8770.png)
+    
+    Enable app preview
+-![Hello World app](https://b.stripecdn.com/docs-statics-srv/assets/helloworld_app.7b1588ce22f93f72ab2ecd07c44dd041.png)
++![Hello World app](https://b.stripecdn.com/docs-statics-srv/assets/helloworld_app.31ac5a493dde81354f31d7c77673e83b.png)
+    
+    Your app in the Dashboard
+ 
+@@ -167,10 +175,10 @@
+ 
+ While you’re previewing your app in the Dashboard, the local development server enables real-time updates on your app:
+ 
+-1. In your `Home.tsx` file, change the title while you keep the Stripe Dashboard page open and your development server running. Save the file to see your changes in your app.
+-
+-2. In the same file, remove `>` from the `</ContextView>` closing tag, and save the file to see an error:
+-![Hello World error](https://b.stripecdn.com/docs-statics-srv/assets/helloworld_error.ee7aeea9d33b54f1e17b108f61741e97.png)
++1. Keep the Stripe Dashboard open and your development server running. Change the title in `src/pages/Home/OverviewTab.tsx`, then save the file to see the updated title in your app.
++
++2. In the same file, remove the leading `<` from the `<OverviewPage>` opening tag. Save the file to see the resulting error:
++![Hello World error](https://b.stripecdn.com/docs-statics-srv/assets/helloworld_error.10c50db7e81c11dc73631e9968fd76a0.png)
+    
+    You can resolve the error in the Stripe Dashboard, your browser developer tools, or the Stripe CLI.
+ 

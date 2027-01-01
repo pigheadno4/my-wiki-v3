@@ -1,0 +1,79 @@
+{
+  "job_id": "api-terminal-readers-confirm-payment-intent",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/terminal/readers/confirm_payment_intent",
+  "raw_path": "raw/stripe-api-terminal-readers-confirm-payment-intent-2026-11-07.md",
+  "raw_sha256": "1ddb9ea5897a71f1807a9d31882fd2011d663d9c3d7c1ef66a0614bd06ad2e2b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 35
+    },
+    {
+      "start": 36,
+      "end": 70
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Finalizes a payment on a Reader.",
+      "location": "raw/stripe-api-terminal-readers-confirm-payment-intent-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-terminal-readers-confirm-payment-intent-2026-11-07.md:25"
+    },
+    {
+      "text": "\"collect_payment_method\": {",
+      "location": "raw/stripe-api-terminal-readers-confirm-payment-intent-2026-11-07.md:38"
+    },
+    {
+      "text": "\"type\": \"confirm_payment_intent\"",
+      "location": "raw/stripe-api-terminal-readers-confirm-payment-intent-2026-11-07.md:42"
+    },
+    {
+      "text": "Configuration overrides for this confirmation, such as surcharge settings and return URL.",
+      "location": "raw/stripe-api-terminal-readers-confirm-payment-intent-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 162–165",
+      "finding": "Lists the card-payment collection guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-terminal-collect-card-payment.md",
+      "scope": "Lines 17–41",
+      "finding": "Already covers authorization with confirm after inspection in the split server-driven flow, as well as verifying Reader status."
+    },
+    {
+      "path": "wiki/concepts/stripe-terminal-save-payment-details.md",
+      "scope": "Lines 66–72",
+      "finding": "Also references separate confirmation in its dated discussion of the save-after-payment flow."
+    }
+  ],
+  "findings": [
+    "The confirm endpoint finalizes a payment on a Reader, requires the Reader ID and PaymentIntent ID, and returns an updated Reader.",
+    "Setup for the Endive example comprises a Location, a simulated Reader associated with that Location, and a PaymentIntent with automatic payment methods enabled.",
+    "Optional confirm_config overrides include surcharge settings and a return URL.",
+    "In the test fixture the Reader is online, its action is in_progress with null failure fields, and action.type is confirm_payment_intent despite a collect_payment_method payload key."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The existing card payment guide already covers the split server-driven workflow and result verification. Endpoint-level parameters and the immediate response fixture can remain in the API reference.",
+  "proposed_routing": "Stripe index → card payment collection source → Server-driven specifics and the collect–inspect–confirm route.",
+  "uncertainties": [
+    "The response fixture uses a collect_payment_method payload key with action.type confirm_payment_intent. Treat that key as fixture evidence only.",
+    "The capture omits a completed or failed confirmation response and the required pre-confirmation PaymentIntent state. The linked confirm guide is navigation for workflow details.",
+    "The expanded confirm_config schema and the supported API version range are not stated."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/terminal/readers/confirm_payment_intent documents POST `/v1/terminal/readers/{id}/confirm_payment_intent` to finalize a payment on a Reader. The example creates a Location, registers a `simulated-wpe` Reader at it and creates a PaymentIntent with automatic payment methods enabled. The request shows a secret-key placeholder and `Stripe-Version: 2026-10-28.endive`. It takes the Reader ID and required `payment_intent` ID plus optional `confirm_config` overrides such as surcharge settings and a return URL. The endpoint returns an updated Reader. In the test response it is `online`, with `confirm_payment_intent` action type, `in_progress` action status, and null failure fields. The action payload key is `collect_payment_method` in that fixture. The capture does not give the pre-confirmation PaymentIntent state, terminal outcome, or endpoint failure handling (raw lines 5-26, 31-53, 57-70).",
+    "Q2": "Use `raw_reference` for https://docs.stripe.com/api/terminal/readers/confirm_payment_intent via `wiki/stripe-index.md` and the Server-driven specifics section of `wiki/sources/source-stripe-terminal-collect-card-payment.md`. The route already covers collection, inspection, separate confirmation and Reader-state verification. The request parameters and returned Reader are factual endpoint reference, while the confirm-guide and configuration expansion links are navigation. Keep the Endive version scoped to the example, the simulated action `in_progress` separate from a completed result, and the fixture's `collect_payment_method` payload key separate from a general response guarantee (raw lines 7-26, 31-53, 57-70)."
+  }
+}

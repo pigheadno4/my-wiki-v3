@@ -1,0 +1,123 @@
+--- raw/stripe-stripe-apps-build-backend-2026-11-07.md
++++ raw/stripe-stripe-apps-build-backend-2026-12-29.md
+@@ -4,7 +4,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -13,7 +13,7 @@
+ With Stripe Apps, you can add server-side logic with a self-hosted back end. With a self-hosted backend service, you can:
+ 
+ - Integrate securely with third-party systems that require a server-side integration.
+-- Subscribe to *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) events from Stripe and synchronize Stripe with other systems.
++- Subscribe to *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) events from Stripe and synchronize Stripe with other systems.
+ - Use long-lived app logic that executes when the user closes the browser.
+ - Build apps that provide cron-job-like functionality to schedule specific actions.
+ ![App backend flowchart](https://b.stripecdn.com/docs-statics-srv/assets/app-backend.46a6d040d44872962a59728aaa65ee06.png)
+@@ -116,7 +116,7 @@
+     // Verify the payload and signature from the request with the app secret.
+     stripe.webhooks.signature.verifyHeader(payload, sig, appSecret);
+   } catch (error) {
+-    response.status(400).send(error.message);
++    return response.status(400).send(error.message);
+   }
+   // Handle the request by returning a response
+   // to acknowledge receipt of the event.
+@@ -128,7 +128,7 @@
+ 
+ ### Send a signed request with additional data
+ 
+-You can authenticate a user by sending a signed request with a payload (additional data). When you call the `fetchStripeSignature` function with an additional payload request, you create a signature with `user_id`, `account_id` and the additional payload you passed into the function. By default, Stripe apps use `user_id` and `account_id` to generate the signature string.
++You can authenticate a user by sending a signed request with a payload (additional data). When you call the `fetchStripeSignature` function with an additional payload request, you create a signature with `user_id`, `account_id` and the additional payload you passed into the function. By default, Stripe apps use `user_id` and `account_id` to generate the signature string. With an additional payload, the signed string is `JSON.stringify({...payload, user_id, account_id})`: your additional fields in the order you passed them, followed by `user_id` and `account_id`.
+ 
+ An example of generating a secret with additional payload:
+ 
+@@ -163,12 +163,16 @@
+ ```js
+ // Match the raw body to content type application/json.
+ app.post('/do_more_secret_stuff', (request, response) => {
++  const sig = request.headers['stripe-signature'];
++  // The request body contains the additional data followed by the user ID and
++  // account ID, in the same order as the signed payload.
++  const payload = JSON.stringify(request.body);
+   try {
+     // Verify the signature from the header and the request body that
+     // contains the additional data, user ID, and account ID with the app secret.
+-    stripe.webhooks.signature.verifyHeader(request.body, sig, appSecret);
++    stripe.webhooks.signature.verifyHeader(payload, sig, appSecret);
+   } catch (error) {
+-    response.status(400).send(error.message);
++    return response.status(400).send(error.message);
+   }
+   // Handle the request by returning a response
+   // to acknowledge receipt of the event.
+@@ -244,7 +248,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=1000 \
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true"
+@@ -253,7 +257,7 @@
+ The `Stripe-Account` header approach is implied in any API request that includes the Stripe account ID in the URL. Here’s an example that shows how to [Retrieve an account](https://docs.stripe.com/api/accounts/retrieve.md) with your user’s [Account](https://docs.stripe.com/api/accounts.md) identifier in the URL.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -265,11 +269,11 @@
+ client = Stripe::StripeClient.new("{{PLATFORM_SECRET_KEY}}")
+ client.v1.customers.create(
+   {email: 'person@example.com'},
+-  {stripe_account: '{{CONNECTED_STRIPE_ACCOUNT_ID}}'}
++  {stripe_account: '{{CONNECTED_ACCOUNT_ID}}'}
+ )
+ 
+ # Fetching an account just needs the ID as a parameter
+-client.v1.accounts.retrieve('{{CONNECTED_STRIPE_ACCOUNT_ID}}')
++client.v1.accounts.retrieve('{{CONNECTED_ACCOUNT_ID}}')
+ ```
+ 
+ ### Call your self-hosted back end from your UI extension 
+@@ -337,7 +341,7 @@
+ 
+ ## Receive event notifications about your app 
+ 
+-Listen for events (such as user installs or uninstalls) on your Stripe app using incoming *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) so your integration can automatically trigger reactions in your back end such as:
++Listen for events (such as user installs or uninstalls) on your Stripe app using incoming *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) so your integration can automatically trigger reactions in your back end such as:
+ 
+ - Creating user accounts
+ - Updating permissions
+@@ -477,13 +481,13 @@
+      #### Private to your account only
+ 
+      ```bash
+-       stripe listen --forward-to localhost:{{PORT}}/webhook
++       stripe listen --all-snapshot --forward-to localhost:{{PORT}}/webhook
+      ```
+ 
+      #### Public listing on App Marketplace
+ 
+      ```bash
+-     stripe listen --forward-connect-to localhost:{{PORT}}/webhook
++     stripe listen --all-snapshot --forward-connect-to localhost:{{PORT}}/webhook
+      ```
+ 
+    - In the other terminal window, [Trigger events to test your webhooks integration](https://docs.stripe.com/webhooks.md#trigger-test-events):
+@@ -497,7 +501,7 @@
+      #### Public listing on App Marketplace
+ 
+      ```bash
+-     stripe trigger --stripe-account {{EVENT_NAME}}
++     stripe trigger {{EVENT_NAME}} --stripe-account {{CONNECTED_ACCOUNT_ID}}
+      ```
+ 
+ For more information, see our docs on [testing a webhook endpoint](https://docs.stripe.com/webhooks.md#local-listener).

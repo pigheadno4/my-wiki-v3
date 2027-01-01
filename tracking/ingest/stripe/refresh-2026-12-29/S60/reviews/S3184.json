@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3184",
+    "stage": "source",
+    "raw_sha256": "f8dbb2f8801fae4554c87b1b6bde565e15fd0b7bf962c0496ba69e736cb62383",
+    "result_sha256": "917711f34218513e0b774c550a5a8bb4a71ac107548caa29ddb18100252f2636",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3184",
+    "receipt": "e449ebbe1c9ebb53b31f7cbbf95af176e51e63bebf24607ec62813678e5bd997",
+    "cues": "0b90d67d03a08ee76a3414187e41f8029d7120ba0fb42d7cd41e24f552b85479",
+    "findings": [],
+    "seconds": 0.0005310829728841782
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "70a15e9e6654b97bbce3cc887943dcc3f747a154ffd1140856ac013cb9605f48",
+    "initial": {
+      "attempt": 1,
+      "job": "S3184",
+      "receipt": "e449ebbe1c9ebb53b31f7cbbf95af176e51e63bebf24607ec62813678e5bd997",
+      "cues": "0b90d67d03a08ee76a3414187e41f8029d7120ba0fb42d7cd41e24f552b85479",
+      "findings": [],
+      "seconds": 0.0005812081508338451
+    },
+    "clock": 1821189.867018833
+  },
+  "source/1/input.json": {
+    "job_id": "S3184",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-invoicing-taxes-manual-tax-amounts.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/taxes/manual-tax-amounts",
+    "raw_path": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-12-29.md",
+    "raw_sha256": "f8dbb2f8801fae4554c87b1b6bde565e15fd0b7bf962c0496ba69e736cb62383",
+    "concept": "stripe-invoicing",
+    "source_baseline": "94bcbaba6bd30ba0facd0a577ab9477040416f5dc90901a5eda44f958ffc6534",
+    "concept_baseline": "ee6bce35d139cd0fcc084abb8c51f6544dcd41d6cb9771ad70b2c2cc50d23a31"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3184",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Billing manual invoice tax amounts\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/taxes/manual-tax-amounts\"\nraw_files:\n  - \"stripe-invoicing-taxes-manual-tax-amounts-2026-12-29.md\"\n  - \"stripe-invoicing-taxes-manual-tax-amounts-2026-11-07.md\"\ntags: [stripe, billing, invoicing, tax]\n---\n\n## December 29, 2026 · Use tax amounts from unsupported systems with Stripe Billing\n\nStripe Billing lets you apply tax calculated by a third-party engine without a supported Stripe App Marketplace app. Set `tax_amounts` with `tax_rate_data` on each applicable invoice line item before finalization and read the returned amounts from `taxes`.\n\n- Stripe uses the supplied tax `amount` for calculation. It does not validate the displayed taxable amount or rate against that amount. Manual amounts cannot coexist with a default invoice tax rate or a rate on any line and can go stale after price, amount or discount changes.\n- Stripe creates or reuses tax rates from `tax_rate_data`. Generated rates can be retrieved individually but cannot be updated directly or listed with all rates. Credit Note Create is the exception to the restriction on referencing them in invoice or payment requests. A credit note line corresponding to a manually taxed invoice line requires `tax_amounts`.\n\nNovember 7, 2026 documented `tax_amounts` in the response and showed different rate IDs despite claiming reuse. The second request supplied 50 and 500 but the response showed 10 and 100 (lines 58–77, 97–104, 117–137). December 29, 2026 documents `taxes` and shows the same `taxes[].tax_rate_details.tax_rate` ID on both lines, with 50 and 500 in the second response (lines 58–79, 99–105, 119–141). The request fields and finalization rule remain unchanged (November lines 40–58, 86 and December lines 40–58, 88).\n\nEvidence — [[raw/stripe-invoicing-taxes-manual-tax-amounts-2026-12-29|Use tax amounts from unsupported systems with Stripe Billing, December 29]] · Lines 19–58 cover invoice creation and required inputs, 67–99 cover the response, calculation and finalization, 102–141 show rate reuse, and 145–185 cover credit notes and limitations.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Billing lets you import externally calculated tax amounts from a third-party engine without a supported app. Create the invoice and attach an Invoice Item, then set `tax_amounts` with `tax_rate_data` on the resulting draft Invoice Line Item. Manual amounts cannot be set on the Invoice Item itself or changed after invoice finalization. See [[source-stripe-subscriptions-invoices#Update a single draft invoice line item|Invoice Line Item Update]] for its separate API input limits, and [[stripe-tax#How It Works|Stripe Tax]] for automated calculation (raw lines 7–40 and 84–91).\n\n## Amount, rendering and generated Tax Rates\n\nThe supplied `amount` determines the invoice's tax. Stripe uses `taxable_amount` and `tax_rate_data` for rendering and does not check their consistency with that amount. See raw lines 40–58 for the required and optional inputs. The guide says Stripe creates or deduplicates Tax Rates using percentage, inclusive, display name, jurisdiction, jurisdiction level, country, state and tax type. Its reuse prose says the two example lines share a Tax Rate ID, but the responses print different IDs. The second request's tax and taxable amounts are 50 and 500, while its response prints 10 and 100. Those examples do not verify reuse or an amount transformation (raw lines 58–82 and 93–137).\n\n## Restrictions and credit notes\n\nManual amounts cannot coexist with an invoice default Tax Rate or a Tax Rate on any line in the invoice. Existing manual amounts persist unless edited directly and may go stale after amount, discount or price changes. Automatically generated Tax Rates can be retrieved by ID. They are omitted from the all-rates endpoint, cannot be updated directly, and cannot be supplied to invoice or payment endpoints except Credit Note Create. A credit note line based on an invoice line with manual tax requires its own `tax_amounts`. The example supplies the tax amount, taxable amount and generated Tax Rate ID (raw lines 137–181). See [[source-stripe-api-credit-notes-create#Request and response locators|Credit Note Create]], [[source-stripe-billing-taxes-collect|Billing tax collection]], and [[source-stripe-api-tax-rates-object|Tax Rate Object]].\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-taxes-manual-tax-amounts-2026-12-29|December 29, 2026 · Use tax amounts from unsupported systems with Stripe Billing]]\n\n- [[raw/stripe-invoicing-taxes-manual-tax-amounts-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Manual tax amounts can only be added to invoice line items, so add an invoice item to the invoice.",
+        "location": "L27"
+      },
+      {
+        "text": "returns the tax amounts in its `taxes` field.",
+        "location": "L58"
+      },
+      {
+        "text": "Both invoice line items have the same tax rate ID in `taxes[].tax_rate_details.tax_rate`.",
+        "location": "L141"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3184-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-taxes-manual-tax-amounts#December 29, 2026 · Use tax amounts from unsupported systems with Stripe Billing|Use tax amounts from unsupported systems with Stripe Billing]] — Stripe Billing guide to setting externally calculated tax amounts on invoice line items before finalization and reading them from `taxes`.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-12-29.md",
+    "raw_sha256": "f8dbb2f8801fae4554c87b1b6bde565e15fd0b7bf962c0496ba69e736cb62383",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3184",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing invoicing topic contains no conflicting manual-tax instruction. Both captures support the source and standalone answers, including invoice-line scope, required inputs, finalization, calculation and validation limits, stale amounts, rate restrictions and the credit note exception. November lines 58–77 and 117–137 establish the earlier response field and inconsistent examples. December lines 58–79 and 119–141 establish the revised response field and corrected examples without establishing a rollout or API version change. All three quotes match their current locators. The reciprocal caption accurately describes the guide and resolves to the dated chapter. The local checks reported no findings, and independent review found no material defects.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3184-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:20:49+00:00",
+    "job": "S3184",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "689ef6dd711b2100558579a6f4972cc1f31856df1e6de7a72f67abb5e25e1c3a",
+    "deadline": 165,
+    "bytes": 52450,
+    "thread_sha256": "9783f5e76dea66db8aa1bc79a8401a5e3022b00c3da3904ddc444f1521703a22",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21192,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 212,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:05+00:00",
+    "elapsed": 16.019323917105794,
+    "answer": "890a8c3d4c4bf9d7f1ac6d86b320a4773aaf1861c280f4a82384131fbab5391a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:20:49+00:00",
+    "job": "S3184",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "689ef6dd711b2100558579a6f4972cc1f31856df1e6de7a72f67abb5e25e1c3a",
+    "deadline": 165,
+    "bytes": 52450,
+    "thread_sha256": "9783f5e76dea66db8aa1bc79a8401a5e3022b00c3da3904ddc444f1521703a22",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21192,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 212,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:21:05+00:00",
+    "elapsed": 16.019323917105794,
+    "answer": "890a8c3d4c4bf9d7f1ac6d86b320a4773aaf1861c280f4a82384131fbab5391a"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3184",
+    "attempt": 1,
+    "at": "2026-12-30T11:21:05+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "de6864ad7a5cb2253420338f4cb49d594368dd33c030c2145bbfe81ca1658b7b",
+    "review": "890a8c3d4c4bf9d7f1ac6d86b320a4773aaf1861c280f4a82384131fbab5391a",
+    "reason": "Topic clear. The existing invoicing topic contains no conflicting manual-tax instruction. Both captures support the source and standalone answers, including invoice-line scope, required inputs, finalization, calculation and validation limits, stale amounts, rate restrictions and the credit note exception. November lines 58–77 and 117–137 establish the earlier response field and inconsistent examples. December lines 58–79 and 119–141 establish the revised response field and corrected examples without establishing a rollout or API version change. All three quotes match their current locators. The reciprocal caption accurately describes the guide and resolves to the dated chapter. The local checks reported no findings, and independent review found no material defects.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 27,
+        "text": "Manual tax amounts can only be added to invoice line items, so add an invoice item to the invoice."
+      },
+      {
+        "line": 58,
+        "text": "returns the tax amounts in its `taxes` field."
+      },
+      {
+        "line": 141,
+        "text": "Both invoice line items have the same tax rate ID in `taxes[].tax_rate_details.tax_rate`."
+      }
+    ],
+    "summary": "Stripe Billing lets you apply tax calculated by a third-party engine without a supported Stripe App Marketplace app. Set `tax_amounts` with `tax_rate_data` on each applicable invoice line item before finalization and read the returned amounts from `taxes`.",
+    "details": "- Stripe uses the supplied tax `amount` for calculation. It does not validate the displayed taxable amount or rate against that amount. Manual amounts cannot coexist with a default invoice tax rate or a rate on any line and can go stale after price, amount or discount changes.\n- Stripe creates or reuses tax rates from `tax_rate_data`. Generated rates can be retrieved individually but cannot be updated directly or listed with all rates. Credit Note Create is the exception to the restriction on referencing them in invoice or payment requests. A credit note line corresponding to a manually taxed invoice line requires `tax_amounts`.",
+    "change": "November 7, 2026 documented `tax_amounts` in the response and showed different rate IDs despite claiming reuse. The second request supplied 50 and 500 but the response showed 10 and 100 (lines 58–77, 97–104, 117–137). December 29, 2026 documents `taxes` and shows the same `taxes[].tax_rate_details.tax_rate` ID on both lines, with 50 and 500 in the second response (lines 58–79, 99–105, 119–141). The request fields and finalization rule remain unchanged (November lines 40–58, 86 and December lines 40–58, 88).",
+    "locator": "Lines 19–58 cover invoice creation and required inputs, 67–99 cover the response, calculation and finalization, 102–141 show rate reuse, and 145–185 cover credit notes and limitations.",
+    "caption": "Stripe Billing guide to setting externally calculated tax amounts on invoice line items before finalization and reading them from `taxes`.",
+    "definition": "",
+    "answers": [
+      "If your third-party tax engine lacks a supported Stripe App Marketplace app, use the Stripe Billing API to create an invoice for a customer, attach an invoice item and update the resulting invoice line item with `tax_amounts` and `tax_rate_data`. Finalize after updating all applicable lines. Tax amounts then become fixed (December 29, 2026, lines 9–40, 58, 86–93). Stripe uses the supplied tax `amount`, returns tax amounts in `taxes` and does not check the displayed taxable amount or rate against the tax. You cannot mix manual amounts with a default invoice rate or a rate on any line. Review manual amounts after amount, discount or price changes because they persist until edited (lines 58–84, 169–181). Stripe creates or reuses display rates. Credit Note Create is the exception allowing their direct use on invoice or payment-related endpoints, and a credit note line for a manually taxed invoice line requires `tax_amounts` (lines 97–99, 141–160, 185).",
+      "On November 7, 2026 the guide said to read `tax_amounts` from the invoice line item. Its examples showed different rate IDs despite the reuse claim and returned tax and taxable amounts of 10 and 100 for a second request specifying 50 and 500 (lines 58–77, 97–104, 117–137). On December 29, 2026 the guide says to read `taxes`, with the rate ID at `taxes[].tax_rate_details.tax_rate`. Both examples now show the same ID and the second response matches 50 and 500 (lines 58–79, 99–105, 119–141). Both captures require `tax_amounts` with `tax_rate_data` on invoice lines before finalization, use the supplied tax amount without checking rendering data for consistency, prohibit mixing manual amounts with invoice or line rates, and require `tax_amounts` when crediting a manually taxed line. Credit Note Create remains the generated-rate exception (November lines 27–40, 58, 82–97, 137–145, 169–181 and December lines 27–40, 58, 84–99, 141–149, 173–185). The corrected examples and revised response guidance establish no rollout date or API version change."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:20:17+00:00",
+    "job": "S3184",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "92e0a3708f0a7b62abd6241b2ff23eedc40c0ac6dc927478e5ed809f111f181b",
+    "deadline": 165,
+    "bytes": 44560,
+    "thread_sha256": "80f245fdb9fc6dd43f063b14054def84b54082fadc8dd69e6bd8ea99a99644cd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19186,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1038,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:20:48+00:00",
+    "elapsed": 31.226405792171136,
+    "answer": "70a15e9e6654b97bbce3cc887943dcc3f747a154ffd1140856ac013cb9605f48"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:20:17+00:00",
+    "job": "S3184",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "92e0a3708f0a7b62abd6241b2ff23eedc40c0ac6dc927478e5ed809f111f181b",
+    "deadline": 165,
+    "bytes": 44560,
+    "thread_sha256": "80f245fdb9fc6dd43f063b14054def84b54082fadc8dd69e6bd8ea99a99644cd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19186,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1038,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:20:48+00:00",
+    "elapsed": 31.226405792171136,
+    "answer": "70a15e9e6654b97bbce3cc887943dcc3f747a154ffd1140856ac013cb9605f48"
+  },
+  "source/approved.json": {
+    "job": "S3184",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3184",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Billing manual invoice tax amounts\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/invoicing/taxes/manual-tax-amounts\"\nraw_files:\n  - \"stripe-invoicing-taxes-manual-tax-amounts-2026-12-29.md\"\n  - \"stripe-invoicing-taxes-manual-tax-amounts-2026-11-07.md\"\ntags: [stripe, billing, invoicing, tax]\n---\n\n## December 29, 2026 · Use tax amounts from unsupported systems with Stripe Billing\n\nStripe Billing lets you apply tax calculated by a third-party engine without a supported Stripe App Marketplace app. Set `tax_amounts` with `tax_rate_data` on each applicable invoice line item before finalization and read the returned amounts from `taxes`.\n\n- Stripe uses the supplied tax `amount` for calculation. It does not validate the displayed taxable amount or rate against that amount. Manual amounts cannot coexist with a default invoice tax rate or a rate on any line and can go stale after price, amount or discount changes.\n- Stripe creates or reuses tax rates from `tax_rate_data`. Generated rates can be retrieved individually but cannot be updated directly or listed with all rates. Credit Note Create is the exception to the restriction on referencing them in invoice or payment requests. A credit note line corresponding to a manually taxed invoice line requires `tax_amounts`.\n\nNovember 7, 2026 documented `tax_amounts` in the response and showed different rate IDs despite claiming reuse. The second request supplied 50 and 500 but the response showed 10 and 100 (lines 58–77, 97–104, 117–137). December 29, 2026 documents `taxes` and shows the same `taxes[].tax_rate_details.tax_rate` ID on both lines, with 50 and 500 in the second response (lines 58–79, 99–105, 119–141). The request fields and finalization rule remain unchanged (November lines 40–58, 86 and December lines 40–58, 88).\n\nEvidence — [[raw/stripe-invoicing-taxes-manual-tax-amounts-2026-12-29|Use tax amounts from unsupported systems with Stripe Billing, December 29]] · Lines 19–58 cover invoice creation and required inputs, 67–99 cover the response, calculation and finalization, 102–141 show rate reuse, and 145–185 cover credit notes and limitations.\n\nRelated — [[stripe]] · [[stripe-invoicing]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe|Stripe]] Billing lets you import externally calculated tax amounts from a third-party engine without a supported app. Create the invoice and attach an Invoice Item, then set `tax_amounts` with `tax_rate_data` on the resulting draft Invoice Line Item. Manual amounts cannot be set on the Invoice Item itself or changed after invoice finalization. See [[source-stripe-subscriptions-invoices#Update a single draft invoice line item|Invoice Line Item Update]] for its separate API input limits, and [[stripe-tax#How It Works|Stripe Tax]] for automated calculation (raw lines 7–40 and 84–91).\n\n## Amount, rendering and generated Tax Rates\n\nThe supplied `amount` determines the invoice's tax. Stripe uses `taxable_amount` and `tax_rate_data` for rendering and does not check their consistency with that amount. See raw lines 40–58 for the required and optional inputs. The guide says Stripe creates or deduplicates Tax Rates using percentage, inclusive, display name, jurisdiction, jurisdiction level, country, state and tax type. Its reuse prose says the two example lines share a Tax Rate ID, but the responses print different IDs. The second request's tax and taxable amounts are 50 and 500, while its response prints 10 and 100. Those examples do not verify reuse or an amount transformation (raw lines 58–82 and 93–137).\n\n## Restrictions and credit notes\n\nManual amounts cannot coexist with an invoice default Tax Rate or a Tax Rate on any line in the invoice. Existing manual amounts persist unless edited directly and may go stale after amount, discount or price changes. Automatically generated Tax Rates can be retrieved by ID. They are omitted from the all-rates endpoint, cannot be updated directly, and cannot be supplied to invoice or payment endpoints except Credit Note Create. A credit note line based on an invoice line with manual tax requires its own `tax_amounts`. The example supplies the tax amount, taxable amount and generated Tax Rate ID (raw lines 137–181). See [[source-stripe-api-credit-notes-create#Request and response locators|Credit Note Create]], [[source-stripe-billing-taxes-collect|Billing tax collection]], and [[source-stripe-api-tax-rates-object|Tax Rate Object]].\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-taxes-manual-tax-amounts-2026-12-29|December 29, 2026 · Use tax amounts from unsupported systems with Stripe Billing]]\n\n- [[raw/stripe-invoicing-taxes-manual-tax-amounts-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Manual tax amounts can only be added to invoice line items, so add an invoice item to the invoice.",
+          "location": "L27"
+        },
+        {
+          "text": "returns the tax amounts in its `taxes` field.",
+          "location": "L58"
+        },
+        {
+          "text": "Both invoice line items have the same tax rate ID in `taxes[].tax_rate_details.tax_rate`.",
+          "location": "L141"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3184-route",
+            "target_path": "wiki/concepts/stripe-invoicing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-invoicing-taxes-manual-tax-amounts#December 29, 2026 · Use tax amounts from unsupported systems with Stripe Billing|Use tax amounts from unsupported systems with Stripe Billing]] — Stripe Billing guide to setting externally calculated tax amounts on invoice line items before finalization and reading them from `taxes`.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-invoicing-taxes-manual-tax-amounts-2026-12-29.md",
+      "raw_sha256": "f8dbb2f8801fae4554c87b1b6bde565e15fd0b7bf962c0496ba69e736cb62383",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 27,
+          "text": "Manual tax amounts can only be added to invoice line items, so add an invoice item to the invoice."
+        },
+        {
+          "line": 58,
+          "text": "returns the tax amounts in its `taxes` field."
+        },
+        {
+          "line": 141,
+          "text": "Both invoice line items have the same tax rate ID in `taxes[].tax_rate_details.tax_rate`."
+        }
+      ],
+      "summary": "Stripe Billing lets you apply tax calculated by a third-party engine without a supported Stripe App Marketplace app. Set `tax_amounts` with `tax_rate_data` on each applicable invoice line item before finalization and read the returned amounts from `taxes`.",
+      "details": "- Stripe uses the supplied tax `amount` for calculation. It does not validate the displayed taxable amount or rate against that amount. Manual amounts cannot coexist with a default invoice tax rate or a rate on any line and can go stale after price, amount or discount changes.\n- Stripe creates or reuses tax rates from `tax_rate_data`. Generated rates can be retrieved individually but cannot be updated directly or listed with all rates. Credit Note Create is the exception to the restriction on referencing them in invoice or payment requests. A credit note line corresponding to a manually taxed invoice line requires `tax_amounts`.",
+      "change": "November 7, 2026 documented `tax_amounts` in the response and showed different rate IDs despite claiming reuse. The second request supplied 50 and 500 but the response showed 10 and 100 (lines 58–77, 97–104, 117–137). December 29, 2026 documents `taxes` and shows the same `taxes[].tax_rate_details.tax_rate` ID on both lines, with 50 and 500 in the second response (lines 58–79, 99–105, 119–141). The request fields and finalization rule remain unchanged (November lines 40–58, 86 and December lines 40–58, 88).",
+      "locator": "Lines 19–58 cover invoice creation and required inputs, 67–99 cover the response, calculation and finalization, 102–141 show rate reuse, and 145–185 cover credit notes and limitations.",
+      "caption": "Stripe Billing guide to setting externally calculated tax amounts on invoice line items before finalization and reading them from `taxes`.",
+      "definition": "",
+      "answers": [
+        "If your third-party tax engine lacks a supported Stripe App Marketplace app, use the Stripe Billing API to create an invoice for a customer, attach an invoice item and update the resulting invoice line item with `tax_amounts` and `tax_rate_data`. Finalize after updating all applicable lines. Tax amounts then become fixed (December 29, 2026, lines 9–40, 58, 86–93). Stripe uses the supplied tax `amount`, returns tax amounts in `taxes` and does not check the displayed taxable amount or rate against the tax. You cannot mix manual amounts with a default invoice rate or a rate on any line. Review manual amounts after amount, discount or price changes because they persist until edited (lines 58–84, 169–181). Stripe creates or reuses display rates. Credit Note Create is the exception allowing their direct use on invoice or payment-related endpoints, and a credit note line for a manually taxed invoice line requires `tax_amounts` (lines 97–99, 141–160, 185).",
+        "On November 7, 2026 the guide said to read `tax_amounts` from the invoice line item. Its examples showed different rate IDs despite the reuse claim and returned tax and taxable amounts of 10 and 100 for a second request specifying 50 and 500 (lines 58–77, 97–104, 117–137). On December 29, 2026 the guide says to read `taxes`, with the rate ID at `taxes[].tax_rate_details.tax_rate`. Both examples now show the same ID and the second response matches 50 and 500 (lines 58–79, 99–105, 119–141). Both captures require `tax_amounts` with `tax_rate_data` on invoice lines before finalization, use the supplied tax amount without checking rendering data for consistency, prohibit mixing manual amounts with invoice or line rates, and require `tax_amounts` when crediting a manually taxed line. Credit Note Create remains the generated-rate exception (November lines 27–40, 58, 82–97, 137–145, 169–181 and December lines 27–40, 58, 84–99, 141–149, 173–185). The corrected examples and revised response guidance establish no rollout date or API version change."
+      ]
+    },
+    "review": {
+      "job_id": "S3184",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing invoicing topic contains no conflicting manual-tax instruction. Both captures support the source and standalone answers, including invoice-line scope, required inputs, finalization, calculation and validation limits, stale amounts, rate restrictions and the credit note exception. November lines 58–77 and 117–137 establish the earlier response field and inconsistent examples. December lines 58–79 and 119–141 establish the revised response field and corrected examples without establishing a rollout or API version change. All three quotes match their current locators. The reciprocal caption accurately describes the guide and resolves to the dated chapter. The local checks reported no findings, and independent review found no material defects.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3184-route"
+      ]
+    },
+    "review_sha256": "890a8c3d4c4bf9d7f1ac6d86b320a4773aaf1861c280f4a82384131fbab5391a",
+    "worker_sha256": "70a15e9e6654b97bbce3cc887943dcc3f747a154ffd1140856ac013cb9605f48",
+    "baseline": "94bcbaba6bd30ba0facd0a577ab9477040416f5dc90901a5eda44f958ffc6534"
+  }
+}

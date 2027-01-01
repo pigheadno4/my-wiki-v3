@@ -1,0 +1,56 @@
+--- raw/stripe-connect-supported-embedded-components-tax-registrations-2026-11-07.md
++++ raw/stripe-connect-supported-embedded-components-tax-registrations-2026-12-29.md
+@@ -17,13 +17,35 @@
+ 
+ ## Integrate the tax registrations component 
+ 
++#### Account Sessions v1
++
+ When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable tax registrations by specifying `tax_registrations` in the `components` parameter.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[tax_registrations][enabled]=true"
++```
++
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++When [creating an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview), enable tax registrations by specifying `tax_registrations` in the `components` parameter.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "tax_registrations": {
++            "enabled": true
++        }
++    }
++  }'
+ ```
+ 
+ After creating the account session and [initializing ConnectJS](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions), you can render the tax registrations component in the front end:
+@@ -70,10 +92,13 @@
+ 
+ ## Limitations
+ 
+-The following features are available in the Dashboard and the API, but aren’t currently supported by the Tax registrations component:
++The tax registrations component doesn’t support every feature available in the Stripe Dashboard or the [Tax Registrations API](https://docs.stripe.com/tax/registrations-api.md). Limitations include:
+ 
+-- Scheduling start or end dates for registrations. You can only create or end registrations immediately.
+-- Specifying US state sales tax elections when creating tax registrations.
++- **Registration dates**: Connected accounts can only create or end registrations immediately. They can’t schedule start or end dates.
++- **US sales tax elections**: Connected accounts can’t select US state sales tax elections when creating a registration. These are optional, state-specific collection programs for remote sellers, such as Alabama’s Simplified Sellers Use Tax and Texas’s Single Local Use Tax Rate.
++- **Copying to live mode**: Unlike the Dashboard, the component can’t copy registrations from a sandbox to live mode.
++- **Location filtering**: You can [restrict registration countries](https://docs.stripe.com/connect/supported-embedded-components/tax-registrations.md#integration), but you can’t restrict individual states or other locations within a country.
++- **Registration types**: The component doesn’t offer every registration type available in the Dashboard or API, even in [supported countries](https://docs.stripe.com/tax/supported-countries.md). Some tax types, such as admissions tax, require enablement for your platform.
+ 
+ ## See also
+ 

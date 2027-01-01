@@ -1,0 +1,141 @@
+--- raw/stripe-treasury-connect-examples-multi-financial-accounts-2026-11-07.md
++++ raw/stripe-treasury-connect-examples-multi-financial-accounts-2026-12-29.md
+@@ -67,6 +67,9 @@
+                 "outbound_transfers": {
+                     "bank_accounts": {
+                         "requested": true
++                    },
++                    "financial_accounts": {
++                        "requested": true
+                     }
+                 },
+                 "outbound_payments": {
+@@ -138,7 +141,7 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "type": "storage",
+     "storage": {
+@@ -156,7 +159,7 @@
+ 
+ ```json
+ {
+-  "id": "fa_12345",
++  "id": "{{OPERATIONS_FINANCIAL_ACCOUNT_ID}}",
+   "object": "v2.money_management.financial_account",
+   "balance": {
+     "available": { "usd": { "value": 0, "currency": "usd" } },
+@@ -182,7 +185,7 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "type": "storage",
+     "storage": {
+@@ -200,7 +203,7 @@
+ 
+ ```json
+ {
+-  "id": "fa_67890",
++  "id": "{{TIPS_FINANCIAL_ACCOUNT_ID}}",
+   "object": "v2.money_management.financial_account",
+   "balance": {
+     "available": { "usd": { "value": 0, "currency": "usd" } },
+@@ -226,9 +229,9 @@
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
+-  --json '{
+-    "financial_account": "{{OPERATIONSFINANCIALACCOUNTID_ID}}",
++  -H "Stripe-Context: {{CONTEXT}}" \
++  --json '{
++    "financial_account": "{{OPERATIONS_FINANCIAL_ACCOUNT_ID}}",
+     "type": "us_bank_account"
+   }'
+ ```
+@@ -250,7 +253,7 @@
+     }
+   },
+   "status": "active",
+-  "financial_account": "fa_12345",
++  "financial_account": "{{OPERATIONS_FINANCIAL_ACCOUNT_ID}}",
+   "created": "2023-03-30T17:32:06.665Z",
+   "currency": "usd"
+ }
+@@ -262,7 +265,7 @@
+ curl -X POST https://api.stripe.com/v2/test_helpers/financial_addresses/{{FINANCIAL_ADDRESS_ID}}/credit \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "amount": {
+         "value": 5000,
+@@ -290,14 +293,14 @@
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_transfers \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{OPERATIONSFINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{OPERATIONS_FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "to": {
+-        "payout_method": "{{TIPSFINANCIALACCOUNTID_ID}}",
++        "payout_method": "{{TIPS_FINANCIAL_ACCOUNT_ID}}",
+         "currency": "usd"
+     },
+     "amount": {
+@@ -310,14 +313,14 @@
+ 
+ ```json
+ {
+-  "id": "obt_test_65OAfYe4XKyMwZeHlcV16NybHIZ4SQ3LORe4rpuNGDIRZw",
++  "id": "{{OUTBOUND_TRANSFER_ID}}",
+   "object": "v2.money_management.outbound_transfer",
+   "from": {
+-    "financial_account": "fa_12345",
++    "financial_account": "{{OPERATIONS_FINANCIAL_ACCOUNT_ID}}",
+     "debited": { "value": 1000, "currency": "usd" }
+   },
+   "to": {
+-    "payout_method": "fa_67890",
++    "payout_method": "{{TIPS_FINANCIAL_ACCOUNT_ID}}",
+     "credited": { "value": 1000, "currency": "usd" }
+   },
+   "amount": { "value": 1000, "currency": "usd" },
+@@ -343,14 +346,14 @@
+ curl https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ```json
+ {
+   "data": [
+     {
+-      "id": "{% identifier type=\"operationsFinancialAccountId\" /%}",
++      "id": "{{OPERATIONS_FINANCIAL_ACCOUNT_ID}}",
+       "object": "v2.money_management.financial_account",
+       "balance": {
+         "available": { "usd": { "value": 4000, "currency": "usd" } },
+@@ -364,7 +367,7 @@
+       "livemode": false
+     },
+     {
+-      "id": "{% identifier type=\"tipsFinancialAccountId\" /%}",
++      "id": "{{TIPS_FINANCIAL_ACCOUNT_ID}}",
+       "object": "v2.money_management.financial_account",
+       "balance": {
+         "available": { "usd": { "value": 1000, "currency": "usd" } },

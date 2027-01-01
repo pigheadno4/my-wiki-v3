@@ -1,0 +1,62 @@
+--- raw/stripe-connect-migrate-to-controller-properties-2026-11-07.md
++++ raw/stripe-connect-migrate-to-controller-properties-2026-12-29.md
+@@ -32,41 +32,13 @@
+ 
+ | Property | Default value | Description |
+ | --- | --- | --- |
+-| [controller.losses.payments](https://docs.stripe.com/api/accounts/create.md#create_account-controller-losses-payments) | `stripe` | Possible values:
+-- `application`: Your platform is *responsible for negative balances* (The responsibility for managing risk and recovering negative balances on connected accounts. Stripe or the Connect platform can be liable for negative balances on connected accounts) and manages credit and fraud risk on the connected account, which requires you to review and acknowledge your responsibilities in [the Dashboard](https://dashboard.stripe.com/settings/connect/platform_profile)
+-- `stripe`: Stripe is liable when this account can’t pay back negative balances resulting from payments. Your platform is still liable for a negative balance on your platform account. |
+-| [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) | `account` | Possible values:
+-
+-- `account`: The connected account pays all Stripe fees directly to Stripe, inclusive of payment processing fees
+-- `application`: The Connect platform pays all Stripe fees, inclusive of payment processing fees
+-- `application_custom`: The account was created with type=custom
+-- `application_express`: The account was created with type=express
+-
+-When you create an account, you can only specify `application` or `account`.
+-
+-`application_express` and `application_custom` aren’t valid creation parameters.
+-
+-For a comprehensive description of Stripe fee payment models, see the [fee behavior documentation](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md). |
+-| [controller.requirement_collection](https://docs.stripe.com/api/accounts/create.md#create_account-controller-requirement_collection) | `stripe` | Possible values:
+-
+-- `application`: Your platform is responsible for collecting updated information when *requirements are due or change* (The responsibility for collecting required information from connected accounts to keep their Stripe accounts active. Stripe or the Connect platform can be responsible for requirement collection)
+-- `stripe`: Stripe is responsible for collecting updated information when *requirements are due or change* (The responsibility for collecting required information from connected accounts to keep their Stripe accounts active. Stripe or the Connect platform can be responsible for requirement collection)
+-
+-A value of `application` means that your platform can fully access the [KYC properties](https://docs.stripe.com/connect/identity-verification.md) on the account, as well as attest that the account has seen and accepted the [Stripe service agreement](https://docs.stripe.com/connect/service-agreement-types.md) using the API. |
+-| [controller.stripe_dashboard.type](https://docs.stripe.com/api/accounts/create.md#create_account-controller-stripe_dashboard-type) | `full` | Possible values:
+-- `express`: The connected account can access the Express Dashboard
+-- `full`: The  connected account can access the full Stripe Dashboard
+-- `none`: The account can’t access the Express or Stripe Dashboard |
+-| [type](https://docs.stripe.com/api/accounts/create.md#create_account-type) | See the description | Possible values:
+-
+-- `custom`: The account was created as a Custom connected account
+-- `express`: The account was created as an Express connected account
+-- `standard`: The account was created as a Standard connected account or with controller properties matching Standard accounts
+-- `none`: The account was created with no type value and its controller properties don’t match any of the three account types
+-
+-Specifying `type` is optional. If you create an account using `type`, you can only specify `custom`, `express`, or `standard`. `none` isn’t a valid account creation parameter. |
+-
+-## Mapping account types to controller parameters
++| [controller.losses.payments](https://docs.stripe.com/api/accounts/create.md#create_account-controller-losses-payments) | `stripe` | Possible values: - `application`: Your platform is *responsible for negative balances* (The responsibility for managing risk and recovering negative balances on connected accounts. Stripe or the Connect platform can be liable for negative balances on connected accounts) and manages credit and fraud risk on the connected account, which requires you to review and acknowledge your responsibilities in [the Dashboard](https://dashboard.stripe.com/settings/connect/platform-profile) - `stripe`: Stripe is liable when this account can’t pay back negative balances resulting from payments. Your platform is still liable for a negative balance on your platform account. |
++| [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) | `account` | Possible values:  - `account`: The connected account pays all Stripe fees directly to Stripe, inclusive of payment processing fees - `application`: The Connect platform pays all Stripe fees, inclusive of payment processing fees - `application_custom`: The account was created with type=custom - `application_express`: The account was created with type=express  When you create an account, you can only specify `application` or `account`.  `application_express` and `application_custom` aren’t valid creation parameters.  For a comprehensive description of Stripe fee payment models, see the [fee behavior documentation](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md). |
++| [controller.requirement_collection](https://docs.stripe.com/api/accounts/create.md#create_account-controller-requirement_collection) | `stripe` | Possible values:  - `application`: Your platform is responsible for collecting updated information when *requirements are due or change* (The responsibility for collecting required information from connected accounts to keep their Stripe accounts active. Stripe or the Connect platform can be responsible for requirement collection) - `stripe`: Stripe is responsible for collecting updated information when *requirements are due or change* (The responsibility for collecting required information from connected accounts to keep their Stripe accounts active. Stripe or the Connect platform can be responsible for requirement collection)  A value of `application` means that your platform can fully access the [KYC properties](https://docs.stripe.com/connect/identity-verification.md) on the account, as well as attest that the account has seen and accepted the [Stripe service agreement](https://docs.stripe.com/connect/service-agreement-types.md) using the API. |
++| [controller.stripe_dashboard.type](https://docs.stripe.com/api/accounts/create.md#create_account-controller-stripe_dashboard-type) | `full` | Possible values: - `express`: The connected account can access the Express Dashboard - `full`: The  connected account can access the full Stripe Dashboard - `none`: The account can’t access the Express or Stripe Dashboard |
++| [type](https://docs.stripe.com/api/accounts/create.md#create_account-type) | See the description | Possible values:  - `custom`: The account was created as a Custom connected account - `express`: The account was created as an Express connected account - `standard`: The account was created as a Standard connected account or with controller properties matching Standard accounts - `none`: The account was created with no type value and its controller properties don’t match any of the three account types  Specifying `type` is optional. If you create an account using `type`, you can only specify `custom`, `express`, or `standard`. `none` isn’t a valid account creation parameter. |
++
++## Map account types to controller parameters 
+ 
+ Each of the three account types maps to values in the `controller` hash of `v1/accounts` that match the behavior of that type.
+ 
+@@ -344,6 +316,10 @@
+ 
+ - `controller.requirement_collection` = `application`
+ 
++`controller.losses.payments` = `application` isn’t compatible with the following value:
++
++- `controller.fees.payer` = `account`
++
+ `controller.stripe_dashboard.type` = `full` isn’t compatible with any of the following values:
+ 
+ - `controller.losses.payments` = `application`

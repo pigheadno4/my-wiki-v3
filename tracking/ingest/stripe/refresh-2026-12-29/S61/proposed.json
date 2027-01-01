@@ -1,0 +1,900 @@
+{
+  "stripe-radar:68": {
+    "topic": "wiki/concepts/stripe-radar.md",
+    "topic_baseline": "6f32851af0068f317b0f60e22437122e26344fdf161a30937308ac2768a6b9c7",
+    "line": 68,
+    "old": "Manual review queue for elevated-risk payments. Most PMs supported except ACH/SEPA direct debit. Two views: list (quick scan) + detailed (risk insights + related payments by email/IP/card; `J`/`K` nav).",
+    "new": "The general manual review queue covers elevated-risk payments and excludes ACH and SEPA Direct Debit. The invitation-only [[source-stripe-radar-transaction-risk-prevention-bank-payments#December 29, 2026 · Manage bank payment return risk|December 29 bank payments preview]] adds review for ACH and SEPA debits processed by Stripe. Review opens after submission and cannot hold the debit. External payment evaluations do not support review. The queue has a list view and a detailed view with risk insights and related payments by email, IP address or card. Use `J` and `K` to navigate.",
+    "evidence": {
+      "S4283": {
+        "13": "This feature is in private preview and available only to invited users. The API and Dashboard behavior described here can change before general availability. Contact your Stripe account team or fill out the form to request access.",
+        "50": "Radar’s bank payment risk signals apply to ACH Direct Debit and SEPA Direct Debit using the `us_bank_account` and `sepa_debit` payment method types. SEPA Direct Debit is available only for bank payments you process on Stripe. Radar supports bank accounts collected through Financial Connections and bank accounts entered manually as account and routing numbers. The legacy `ach_debit` payment method type isn’t supported.",
+        "56": "| Capability | Payments processed on Stripe | Payments processed elsewhere |",
+        "60": "| Review rule action | Supported, enforced by Stripe | Unsupported |",
+        "436": "We recommend rerouting payments with a high bank-initiated return score. If you also want your team to review high-risk payments, you can write a rule that places them in review after Stripe submits the debit.",
+        "440": "ACH Direct Debit and SEPA Direct Debit don’t have separate authorization and capture steps, so there’s no pending authorization for a review to hold. When a review rule matches:",
+        "442": "- Stripe submits the debit.",
+        "447": "Review flags the payment without holding it, so a bank return might still occur. Your team can refund the payment or contact the affected customer after submission."
+      }
+    },
+    "prepared": "2026-12-30T13:37:37+00:00"
+  },
+  "stripe-radar:190": {
+    "topic": "wiki/concepts/stripe-radar.md",
+    "topic_baseline": "6f32851af0068f317b0f60e22437122e26344fdf161a30937308ac2768a6b9c7",
+    "line": 190,
+    "old": "| `unknown` | Allowed (evaluation error) | `authorized` |",
+    "new": "| `unknown` | Allowed (evaluation error) | `authorized` |\n\nThe May examples above describe `Charge.outcome.risk_level`. The invitation-only [[source-stripe-radar-transaction-risk-prevention-bank-payments#December 29, 2026 · Manage bank payment return risk|December 29 guide]] describes separate bank return and fraud signals for ACH and for SEPA debits processed by Stripe. Either signal can be `not_assessed` or `unknown` when it cannot be evaluated. SEPA is unavailable for external evaluations.",
+    "evidence": {
+      "S4283": {
+        "13": "This feature is in private preview and available only to invited users. The API and Dashboard behavior described here can change before general availability. Contact your Stripe account team or fill out the form to request access.",
+        "50": "Radar’s bank payment risk signals apply to ACH Direct Debit and SEPA Direct Debit using the `us_bank_account` and `sepa_debit` payment method types. SEPA Direct Debit is available only for bank payments you process on Stripe. Radar supports bank accounts collected through Financial Connections and bank accounts entered manually as account and routing numbers. The legacy `ach_debit` payment method type isn’t supported.",
+        "56": "| Capability | Payments processed on Stripe | Payments processed elsewhere |",
+        "61": "| Risk signals in the API | `outcome.radar_scores` on the charge | `signals` on the payment evaluation |",
+        "193": "### How Radar scores bank return risk ",
+        "195": "Radar produces two scores for each bank payment:",
+        "197": "- `bank_initiated_return`",
+        "198": "- `fraudulent_dispute`",
+        "200": "The two scores are independent: a bank payment can have a high risk of a return and a low risk of fraud.",
+        "202": "Each signal has a score from 0 to 100, where a higher score means the outcome is more likely, and a risk level derived from that score: `low`, `normal`, `elevated`, or `highest`. When Radar can’t assess a signal, the risk level is `not_assessed` or `unknown`."
+      }
+    },
+    "prepared": "2026-12-30T13:37:37+00:00"
+  },
+  "stripe-subscriptions-schedules:29": {
+    "topic": "wiki/concepts/stripe-subscriptions-schedules.md",
+    "topic_baseline": "b990170795a67006ca463583f3b0af90533c311efbe09b8048317926b2a4fde7",
+    "line": 29,
+    "old": "  items: [{ price: priceId, quantity: 1 }],",
+    "new": "  items: [{ price: priceId, quantity: 1, tax_rates: [taxRateId] }],",
+    "evidence": {
+      "S1246": {
+        "293": "Set [tax_rates](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-phases-items-tax_rates) on the item in each phase using your manual tax rate IDs. This example doesn’t use automatic tax calculation.",
+        "301": "  -d \"phases[0][items][0][price]={{PRICE_ID}}\" \\",
+        "306": "  -d \"phases[1][items][0][price]={{PRICE_ID}}\" \\",
+        "308": "  -d \"phases[1][items][0][tax_rates][0]=txr_2J8lmBBGHJYyuUJqF6QJtbBB\" \\"
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-subscriptions-schedules:30": {
+    "topic": "wiki/concepts/stripe-subscriptions-schedules.md",
+    "topic_baseline": "b990170795a67006ca463583f3b0af90533c311efbe09b8048317926b2a4fde7",
+    "line": 30,
+    "old": "  duration: { interval: 'month', interval_count: 3 },  // recommended over manual start/end_date",
+    "new": "  duration: { interval: 'month', interval_count: 3 },  // API 2025-06-30.basil or later",
+    "evidence": {
+      "S1246": {
+        "405": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later. Learn how to [upgrade your API version](https://docs.stripe.com/upgrades.md)."
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-subscriptions-schedules:31": {
+    "topic": "wiki/concepts/stripe-subscriptions-schedules.md",
+    "topic_baseline": "b990170795a67006ca463583f3b0af90533c311efbe09b8048317926b2a4fde7",
+    "line": 31,
+    "old": "  // or: iterations: 6  (for installment plans)",
+    "new": "  // The legacy iterations example below predates its removal in Clover.",
+    "evidence": {
+      "S1246": {
+        "405": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later. Learn how to [upgrade your API version](https://docs.stripe.com/upgrades.md)."
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-subscriptions-schedules:36": {
+    "topic": "wiki/concepts/stripe-subscriptions-schedules.md",
+    "topic_baseline": "b990170795a67006ca463583f3b0af90533c311efbe09b8048317926b2a4fde7",
+    "line": 36,
+    "old": "  tax_rates: [taxRateId],",
+    "new": "  // This manual item-level tax example excludes automatic tax.",
+    "evidence": {
+      "S1246": {
+        "293": "Set [tax_rates](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-phases-items-tax_rates) on the item in each phase using your manual tax rate IDs. This example doesn’t use automatic tax calculation."
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-subscriptions-schedules:89": {
+    "topic": "wiki/concepts/stripe-subscriptions-schedules.md",
+    "topic_baseline": "b990170795a67006ca463583f3b0af90533c311efbe09b8048317926b2a4fde7",
+    "line": 89,
+    "old": "| Change tax rates per period | Different `tax_rates` per phase |",
+    "new": "| Change tax rates per period | Set manual `tax_rates` on the item in each phase. See [[source-stripe-billing-subscriptions-subscription-schedules-use-cases#December 29, 2026 · Subscription schedules use cases]]. |",
+    "evidence": {
+      "S1246": {
+        "293": "Set [tax_rates](https://docs.stripe.com/api/subscription_schedules/create.md#create_subscription_schedule-phases-items-tax_rates) on the item in each phase using your manual tax rate IDs. This example doesn’t use automatic tax calculation.",
+        "308": "  -d \"phases[1][items][0][tax_rates][0]=txr_2J8lmBBGHJYyuUJqF6QJtbBB\" \\",
+        "405": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later. Learn how to [upgrade your API version](https://docs.stripe.com/upgrades.md)."
+      }
+    },
+    "prepared": "2026-12-30T13:52:12+00:00"
+  },
+  "stripe-subscriptions-invoices:12": {
+    "topic": "wiki/concepts/stripe-subscriptions-invoices.md",
+    "topic_baseline": "b8122b0b6cca1beed9b5313a904e52162814a612e42fdf512b8633684130ef03",
+    "line": 12,
+    "old": "Stripe generates one invoice per subscription billing period. This page covers the invoice lifecycle, payment collection priority, draft window operations, void behavior, and metadata propagation rules.",
+    "new": "An ungrouped subscription normally produces an invoice per billing period. In the [[source-stripe-billing-subscriptions-consolidate-subscription-invoices#December 29, 2026 · Consolidate subscription invoices|Billing Groups private preview]], eligible flexible subscriptions can share a group invoice schedule while keeping their individual service periods. Direct creation can still produce separate initial invoices.",
+    "evidence": {
+      "S1190": {
+        "32": "- Obtain approved access to the Billing Groups private preview using the request form on this page.",
+        "60": "- **Billing mode**: Every subscription you create or attach must use [flexible billing mode](https://docs.stripe.com/billing/subscriptions/billing-mode.md).",
+        "90": "A Billing Group associates a customer and multiple subscriptions with shared billing settings. Configure grouping behavior with `grouping_behavior.type` set to `by_cadence` to consolidate invoices according to the group’s recurring schedule. This strategy doesn’t group invoices merely because they have the same date.",
+        "92": "A subscription’s item periods describe when you provide the service. The group’s invoice schedule describes when Stripe invoices accrued charges. Attaching a subscription doesn’t realign its [billing cycle anchor](https://docs.stripe.com/billing/subscriptions/billing-cycle.md). Review subscription item periods and the group schedule separately.",
+        "94": "Creating subscriptions directly can produce separate initial invoices, including prorations when applicable. Grouped renewals consolidate according to the group schedule. Use [Billing Intent](https://docs.stripe.com/billing/subscriptions/consolidate-subscription-invoices.md#create-with-billing-intent) when multiple subscriptions must share their initial invoice.",
+        "178": "| February 15 | The subscription renews for February 15–March 15. | Stripe holds the renewal charge for the next group invoice instead of creating a separate subscription invoice. |"
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-subscriptions-invoices:35": {
+    "topic": "wiki/concepts/stripe-subscriptions-invoices.md",
+    "topic_baseline": "b8122b0b6cca1beed9b5313a904e52162814a612e42fdf512b8633684130ef03",
+    "line": 35,
+    "old": "1. Subscription renews → invoice created with `status=draft`",
+    "new": "1. An ungrouped renewal creates a draft invoice. A grouped renewal can accrue until the next group invoice.",
+    "evidence": {
+      "S1190": {
+        "90": "A Billing Group associates a customer and multiple subscriptions with shared billing settings. Configure grouping behavior with `grouping_behavior.type` set to `by_cadence` to consolidate invoices according to the group’s recurring schedule. This strategy doesn’t group invoices merely because they have the same date.",
+        "94": "Creating subscriptions directly can produce separate initial invoices, including prorations when applicable. Grouped renewals consolidate according to the group schedule. Use [Billing Intent](https://docs.stripe.com/billing/subscriptions/consolidate-subscription-invoices.md#create-with-billing-intent) when multiple subscriptions must share their initial invoice.",
+        "178": "| February 15 | The subscription renews for February 15–March 15. | Stripe holds the renewal charge for the next group invoice instead of creating a separate subscription invoice. |"
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-subscriptions-invoices:53": {
+    "topic": "wiki/concepts/stripe-subscriptions-invoices.md",
+    "topic_baseline": "b8122b0b6cca1beed9b5313a904e52162814a612e42fdf512b8633684130ef03",
+    "line": 53,
+    "old": "For invoice collection, Stripe uses the first available saved default in this order; accepted payment method **types** are configured separately with `payment_settings.payment_method_types`:",
+    "new": "In the Billing Groups private preview the group default payment method takes precedence, followed by the customer default. Omit subscription-level payment overrides. For ungrouped invoice collection, Stripe uses the first available saved default in the order below. Configure accepted types separately with `payment_settings.payment_method_types`.",
+    "evidence": {
+      "S1190": {
+        "40": "Billing Groups is in private preview. Submit a request and the Stripe team will follow up. Submitting this form doesn't grant API access.",
+        "98": "Configure supported shared settings through the group’s inline billing settings, using `billing_settings`. These settings cover tax, invoice presentation, collection method, payment-method configuration and options, email delivery, and due terms. For example, configure Stripe Tax through `billing_settings.tax`, and automatic collection through `billing_settings.collection_method`.",
+        "100": "Omit these parameters from subscription create, update, and attachment requests:",
+        "104": "| `automatic_tax`, `default_tax_rates`, `collection_method`, `days_until_due`, `invoice_settings`, `payment_settings` | Use the supported group `billing_settings` properties. The nested property names differ from the subscription parameters. |",
+        "105": "| `default_payment_method` | Use the group’s top-level `default_payment_method`. If unset, the group uses the customer’s default payment method. |",
+        "107": "| `default_source`, `pause_collection`, `retry_settings`, `pending_invoice_item_interval` | Omit these parameters. They don’t have corresponding configurable properties in the public group settings. |"
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-subscriptions-invoices:107": {
+    "topic": "wiki/concepts/stripe-subscriptions-invoices.md",
+    "topic_baseline": "b8122b0b6cca1beed9b5313a904e52162814a612e42fdf512b8633684130ef03",
+    "line": 107,
+    "old": "- Create via subscription schedule → initial status `active` with ~1h draft invoice",
+    "new": "- Create via subscription schedule → initial status `active` with ~1h draft invoice (unavailable to grouped subscriptions in the private preview)",
+    "evidence": {
+      "S1190": {
+        "40": "Billing Groups is in private preview. Submit a request and the Stripe team will follow up. Submitting this form doesn't grant API access.",
+        "65": "- **Other preview caveats**: Don’t use `pending_if_incomplete` subscription updates or subscription schedules."
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-subscriptions-invoices:116": {
+    "topic": "wiki/concepts/stripe-subscriptions-invoices.md",
+    "topic_baseline": "b8122b0b6cca1beed9b5313a904e52162814a612e42fdf512b8633684130ef03",
+    "line": 116,
+    "old": "| `pending_invoice_item_interval` on subscription | Recurring one-off invoices on schedule |",
+    "new": "| `pending_invoice_item_interval` on subscription | Recurring one-off invoices on schedule. Omit this parameter in the Billing Groups private preview. |",
+    "evidence": {
+      "S1190": {
+        "40": "Billing Groups is in private preview. Submit a request and the Stripe team will follow up. Submitting this form doesn't grant API access.",
+        "100": "Omit these parameters from subscription create, update, and attachment requests:",
+        "107": "| `default_source`, `pause_collection`, `retry_settings`, `pending_invoice_item_interval` | Omit these parameters. They don’t have corresponding configurable properties in the public group settings. |"
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-express-checkout-element:252": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "topic_baseline": "8ccbed6a547d866ed1fd41189a0c35afdee169a7d2ce349e548396dc352d36b6",
+    "line": 252,
+    "old": "> If migrating from the Charges API, first migrate to Payment Intents before adopting ECE.",
+    "new": "> For the [[source-stripe-payments-checkout-express-checkout-element-migration#December 29, 2026 · Migrate to the Express Checkout Element with Checkout Sessions|Checkout Sessions migration]], move a Charges API integration using tokens to Checkout Sessions before adopting the Express Checkout Element. If you already use Payment Intents and want to keep it, follow the separate Payment Intents migration guide.",
+    "evidence": {
+      "S3799": {
+        "11": "This guide shows how to migrate to the Express Checkout Element with the [Checkout Sessions API](https://docs.stripe.com/api/checkout/sessions.md). If your existing integration uses the [Payment Intents API](https://docs.stripe.com/api/payment_intents.md) and you want to keep using it, see [Migrate to the Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element/migration.md). If your existing integration uses the [Charges API](https://docs.stripe.com/api/charges.md) with tokens, migrate to the Checkout Sessions API before proceeding."
+      }
+    },
+    "prepared": "2026-12-30T13:38:36+00:00"
+  },
+  "stripe-terminal:63": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "topic_baseline": "6f164f99a8b08c174ee304d4598a21bfd9b701e3b50d71445bc618d947381438",
+    "line": 63,
+    "old": "| React Native SDK | Cross-platform mobile | latest (public preview) | `requestNeededAndroidPermissions` helper; Android 12+ needs `exported=true` |",
+    "new": "| React Native SDK | Cross-platform mobile | [[source-stripe-terminal-references-react-native-migration-guide#December 29, 2026 · React Native SDK migration guide|6.0.0 was the first generally available release]] | Earlier preview notes include `requestNeededAndroidPermissions` and the Android 12+ `exported=true` requirement. Check the migration guide for changes by beta version. |",
+    "evidence": {
+      "S4759": {
+        "11": "This guide covers migrating an existing Terminal React Native integration from `0.0.1-beta.33` to `6.0.0`, the SDK’s first generally available (GA) release. Starting with `6.0.0`, this SDK’s own version numbers track the bundled native Terminal SDK’s version—expect `6.1.0`, `6.2.0`, `7.0.0`, and so on after this release, rather than further `0.0.1-beta.X` previews.",
+        "13": "If you’re already on `0.0.1-beta.34`, you’ve made most of these changes already. It’s already bundled native Terminal iOS and Android SDKs 6.0.0 and introduced most of the breaking changes below. Only the changes marked **(new in `6.0.0`)** are new to you. After installing the new package version, make the following changes to adopt the updated APIs. See the [`0.0.1-beta.34` changelog entry](https://github.com/stripe/stripe-terminal-react-native/blob/main/CHANGELOG.md#001-beta34) for its full release details."
+      }
+    },
+    "prepared": "2026-12-30T13:40:37+00:00"
+  },
+  "stripe-terminal:273": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "topic_baseline": "6f164f99a8b08c174ee304d4598a21bfd9b701e3b50d71445bc618d947381438",
+    "line": 273,
+    "old": "| React Native (Preview) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |",
+    "new": "| React Native (historical preview matrix, [[source-stripe-terminal-references-react-native-migration-guide#December 29, 2026 · React Native SDK migration guide|GA began with 6.0.0]]) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |",
+    "evidence": {
+      "S4759": {
+        "11": "This guide covers migrating an existing Terminal React Native integration from `0.0.1-beta.33` to `6.0.0`, the SDK’s first generally available (GA) release. Starting with `6.0.0`, this SDK’s own version numbers track the bundled native Terminal SDK’s version—expect `6.1.0`, `6.2.0`, `7.0.0`, and so on after this release, rather than further `0.0.1-beta.X` previews.",
+        "13": "If you’re already on `0.0.1-beta.34`, you’ve made most of these changes already. It’s already bundled native Terminal iOS and Android SDKs 6.0.0 and introduced most of the breaking changes below. Only the changes marked **(new in `6.0.0`)** are new to you. After installing the new package version, make the following changes to adopt the updated APIs. See the [`0.0.1-beta.34` changelog entry](https://github.com/stripe/stripe-terminal-react-native/blob/main/CHANGELOG.md#001-beta34) for its full release details."
+      }
+    },
+    "prepared": "2026-12-30T13:40:37+00:00"
+  },
+  "stripe-acss-debit:26": {
+    "topic": "wiki/concepts/stripe-acss-debit.md",
+    "topic_baseline": "33d99968a0d30132b5f257c84021ec9e9cefda0930fee284bcca052a95a3c1dc",
+    "line": 26,
+    "old": "Governed by Payments Canada Rule H1. Requires: institution number, transit number, account number, name, email. First debit initiated immediately after mandate acceptance. Mandate confirmation email must be sent ≤5 calendar days after acceptance.",
+    "new": "Governed by Payments Canada Rule H1. Requires: institution number, transit number, account number, name, email. Mandate acceptance is required before a debit. In the [[source-stripe-financial-connections-acss-direct-debit-payments#December 29, 2026 · Collect a bank account for Canadian pre-authorized debit payments|standalone PAD flow]], collect the details and then confirm the intent. A setup for future payments does not initiate a debit. Mandate confirmation email must be sent ≤5 calendar days after acceptance.",
+    "evidence": {
+      "S3027": {
+        "29": "| Integration | Payment | Save for future payments |",
+        "31": "| Hosted or embedded Checkout | [Checkout payment guide](https://docs.stripe.com/payments/acss-debit/accept-a-payment.md?payment-ui=checkout) | [Checkout setup guide](https://docs.stripe.com/payments/acss-debit/set-up-payment.md?payment-ui=checkout) |",
+        "34": "Checkout supports PAD in `payment` and `setup` modes. It doesn’t support PAD in Checkout’s `subscription` mode. To reuse saved details in another integration, follow the [setup guide](https://docs.stripe.com/payments/acss-debit/set-up-payment.md) and its mandate and currency requirements.",
+        "56": "Customers in Canada must agree to a pre-authorized debit (PAD) agreement before you can debit their account. Stripe collects this mandate for you in hosted flows such as Checkout and the Payment Element. Verification alone doesn’t authorize a debit.",
+        "64": "Collection doesn’t replace confirmation. Handle the collection result, then confirm the intent with [confirmAcssDebitPayment](https://docs.stripe.com/js/payment_intents/confirm_acss_debit_payment) or [confirmAcssDebitSetup](https://docs.stripe.com/js/setup_intents/confirm_acss_debit_setup), as appropriate. Only debit an account after the customer accepts the PAD agreement.",
+        "66": "Creating a `PaymentMethod` from a Financial Connections account ID alone doesn’t collect a PAD mandate. Complete the mandate and confirmation steps before charging it."
+      }
+    },
+    "prepared": "2026-12-30T13:40:37+00:00"
+  },
+  "stripe-declines:10": {
+    "topic": "wiki/concepts/stripe-declines.md",
+    "topic_baseline": "8059edc511b87c45f36e29b21e4d86c716c7585db472c675c23a480ddcc8d3c5",
+    "line": 10,
+    "old": "Stripe surfaces three types of payment failure, each requiring different handling. The key API field is the `Charge.outcome` object, which identifies the failure type and reason regardless of the payment method.",
+    "new": "Stripe describes three types of payment failure. When Stripe creates a `Charge`, inspect `Charge.outcome`. If validation fails before a charge exists, inspect the API error response. See [[source-stripe-declines-how-declines-work#December 29, 2026 · How declines work|diagnosing declines]].",
+    "evidence": {
+      "S2955": {
+        "15": "Review a payment’s details in the [Dashboard](https://dashboard.stripe.com/payments). If the payment has a `Charge` object, inspect its [outcome](https://docs.stripe.com/api/charges/object.md#charge_object-outcome) in the API for the failure type and cause. If Stripe rejects a request before creating a payment, inspect the API error response instead.",
+        "111": "If validation fails before Stripe creates a `Charge`, inspect the API error response because no `Charge` outcome exists. Separately, an invalid payment attempt that creates a `Charge` can have the following outcome:"
+      }
+    },
+    "prepared": "2026-12-30T13:42:44+00:00"
+  },
+  "stripe-declines:17": {
+    "topic": "wiki/concepts/stripe-declines.md",
+    "topic_baseline": "8059edc511b87c45f36e29b21e4d86c716c7585db472c675c23a480ddcc8d3c5",
+    "line": 17,
+    "old": "| Blocked payment | `blocked` | `not_sent_to_network` | Stripe Radar or Adaptive Acceptance |",
+    "new": "| Blocked payment | `blocked` | `not_sent_to_network` | Radar, Adaptive Acceptance or a block after issuer advice against retrying the same card on this account, even for a new purchase |",
+    "evidence": {
+      "S2955": {
+        "48": "*Stripe Radar* (Stripe Radar helps detect and block fraud by using machine learning. It's built into Stripe and requires no additional setup to get started) blocks high risk payments, including those that violate your custom rules or have high risk scores. This automated fraud prevention product evaluates each payment, without requiring any action from you.",
+        "50": "When Stripe blocks a payment, it doesn’t obtain authorization from the card issuer. This precaution helps prevent potential fraudulent payments that might lead to disputes.",
+        "52": "Stripe can also block a payment when the card issuer declined an earlier payment with the same card on your account and indicated that you shouldn’t try the card again. The block applies to later payments with that card, including payments for new purchases. To increase your chances of the payment being accepted, ask your customer to use a different card or payment method.",
+        "79": "For users with [IC+ pricing](https://support.stripe.com/questions/understanding-blended-interchange-pricing), Adaptive Acceptance blocks certain payments to help you avoid unnecessary network costs. For example, Adaptive Acceptance helps you avoid excessive retry penalties. Adaptive Acceptance can also help you avoid network costs by blocking payments that have low likelihood of authorization."
+      }
+    },
+    "prepared": "2026-12-30T13:42:44+00:00"
+  },
+  "stripe-declines:113": {
+    "topic": "wiki/concepts/stripe-declines.md",
+    "topic_baseline": "8059edc511b87c45f36e29b21e4d86c716c7585db472c675c23a480ddcc8d3c5",
+    "line": 113,
+    "old": "**Blocked by Adaptive Acceptance** (IC+ pricing only — avoids excessive retry penalties and low-probability network costs):",
+    "new": "**Adaptive Acceptance blocks documented for IC+ pricing** can avoid excessive retry penalties and network costs for unlikely authorizations.",
+    "evidence": {
+      "S2955": {
+        "79": "For users with [IC+ pricing](https://support.stripe.com/questions/understanding-blended-interchange-pricing), Adaptive Acceptance blocks certain payments to help you avoid unnecessary network costs. For example, Adaptive Acceptance helps you avoid excessive retry penalties. Adaptive Acceptance can also help you avoid network costs by blocking payments that have low likelihood of authorization."
+      }
+    },
+    "prepared": "2026-12-30T13:42:44+00:00"
+  },
+  "stripe-declines:125": {
+    "topic": "wiki/concepts/stripe-declines.md",
+    "topic_baseline": "8059edc511b87c45f36e29b21e4d86c716c7585db472c675c23a480ddcc8d3c5",
+    "line": 125,
+    "old": "**Allow list**: To unblock a legitimate payment, find it in the Dashboard and click **Add to allow list**. This overrides all matching Radar rules for future attempts — it does not retry the current payment.",
+    "new": "**Allow list.** If a rule you configured blocks a legitimate payment, select **Add to allow list** in the Dashboard or contact Stripe if that option is missing. This overrides other rules for future attempts matching the list attribute. The blocked attempt cannot be completed. Ask the customer to make a new attempt. If the issuer advised against another try with that card, suggest a different card or payment method. See [[source-stripe-declines-how-declines-work#December 29, 2026 · How declines work|December 29 guide]].",
+    "evidence": {
+      "S2955": {
+        "52": "Stripe can also block a payment when the card issuer declined an earlier payment with the same card on your account and indicated that you shouldn’t try the card again. The block applies to later payments with that card, including payments for new purchases. To increase your chances of the payment being accepted, ask your customer to use a different card or payment method.",
+        "56": "If a rule you configured blocks a payment you recognize as legitimate, you can lift the block by locating the payment in the Dashboard and clicking **Add to allow list**. This action doesn’t retry the payment. Instead, it overrides all of your other rules from blocking future payment attempts that match the list attribute.",
+        "58": "> If you don’t see **Add to allow list** on the payment details page, [contact Stripe](https://support.stripe.com/email) to add this feature to your Radar account.",
+        "60": "After Stripe blocks a payment, neither you nor Stripe can complete that payment attempt. To accept the payment, your customer must make a new payment attempt, for example, with a different payment method."
+      }
+    },
+    "prepared": "2026-12-30T13:42:44+00:00"
+  },
+  "stripe-shared-payment-tokens:24": {
+    "topic": "wiki/concepts/stripe-shared-payment-tokens.md",
+    "topic_baseline": "3471abc48783f547d852ced7834d15952e4434bc1cd385a144a09e12a2d7d6a1",
+    "line": 24,
+    "old": "// Stripe clones the PM → refunds/reporting work normally",
+    "new": "// Stripe clones the payment method. Buyer refunds do not reverse referral fees.",
+    "evidence": {
+      "S0024": {
+        "68": "Stripe applies the fee percentage to each captured amount and rounds the fee to the currency’s smallest unit. For example, a single 80.00 USD capture with a 5% fee incurs a 4.00 USD referral fee.",
+        "70": "Refunding or disputing the buyer’s payment doesn’t reverse the referral fee. Referral fee reversals aren’t supported during private preview. The token issuer and the business paying the fee must arrange any agreed upon reimbursement directly, outside the referral fee flow."
+      }
+    },
+    "prepared": "2026-12-30T13:44:27+00:00"
+  },
+  "stripe-shared-payment-tokens:25": {
+    "topic": "wiki/concepts/stripe-shared-payment-tokens.md",
+    "topic_baseline": "3471abc48783f547d852ced7834d15952e4434bc1cd385a144a09e12a2d7d6a1",
+    "line": 25,
+    "old": "```",
+    "new": "```\n\nIn the [[source-stripe-agentic-commerce-concepts-shared-payment-tokens-referral-fees#December 29, 2026 · Collect referral fees with shared payment tokens|referral fee private preview]], a buyer refund or dispute leaves the fee in place. Reversals are unavailable. The issuer and fee payer arrange any agreed reimbursement directly. Sellers and Connect platforms can match Fees API entries of type `referral_fee` to the charge using `incurred_by.id`. The token issuer checks the monthly invoice on the issuing account.",
+    "evidence": {
+      "S0024": {
+        "68": "Stripe applies the fee percentage to each captured amount and rounds the fee to the currency’s smallest unit. For example, a single 80.00 USD capture with a 5% fee incurs a 4.00 USD referral fee.",
+        "70": "Refunding or disputing the buyer’s payment doesn’t reverse the referral fee. Referral fee reversals aren’t supported during private preview. The token issuer and the business paying the fee must arrange any agreed upon reimbursement directly, outside the referral fee flow.",
+        "72": "- **Seller or Connect platform**: Use the Fees API to find entries with a `type` of `referral_fee`. Match `incurred_by.id` to the charge. When available, use `fee_batch` to identify the batch associated with the invoice. On the `FeeBatch`, `collection_records[].payable_invoice` contains the invoice number, not its API ID. The token’s usage details don’t record assessed or collected referral fees.",
+        "73": "- **Token issuer**: Review the referral fee invoice in the account you used to issue the token. Stripe batches referral fees monthly and uses the Customer or Account specified on the token to identify the billing customer. Stripe attempts to collect payment automatically using the billing customer’s default payment method. If payment fails, Stripe emails the billing customer. Track collection using the invoice, not the token’s payment status.",
+        "75": "For Connect payments, Stripe records the referral fee on the account whose credentials create the `PaymentIntent`."
+      }
+    },
+    "prepared": "2026-12-30T13:44:27+00:00"
+  },
+  "stripe-disputes:14": {
+    "topic": "wiki/concepts/stripe-disputes.md",
+    "topic_baseline": "3f0e9c110a07c5010a47de729644ae553ed07c19b8df53a6f85764c9f2c43a11",
+    "line": 14,
+    "old": "Stripe Smart Disputes prepares evidence for eligible card disputes and can send an available response at the deadline if auto-respond is enabled and you haven’t already responded or accepted the dispute. See [[source-stripe-smart-disputes#December 29, 2026 · Smart Disputes|Smart Disputes]].",
+    "new": "Stripe Smart Disputes prepares evidence for eligible card disputes. Check the packet and supply any changes before submission.\n\n> [!warning] Contradiction\n> The December 29 [[source-stripe-disputes-use-smart-disputes#December 29, 2026 · Use Smart Disputes|usage guide]] says auto-respond can submit a qualifying packet **before** the deadline. The same day’s [[source-stripe-smart-disputes#December 29, 2026 · Smart Disputes|overview]] and [[source-stripe-smart-disputes-setup#December 29, 2026 · Set up and configure Smart Disputes|setup guide]] describe sending an available response **at** the deadline. The overview requires auto-respond to be enabled and excludes disputes already answered or accepted. Check the Dashboard early and avoid relying on a final editing window. If auto-respond is off, you can send an available Smart Disputes response yourself or submit your own evidence by the deadline. If no packet is available, send a manual response before the deadline to contest the dispute.",
+    "evidence": {
+      "S2986": {
+        "9": "Smart Disputes uses AI to build evidence packets relevant to the [dispute reason](https://docs.stripe.com/disputes/reason-codes-defense-requirements.md). You can enhance these packets by reviewing, editing, or adding more evidence. If you enable auto-respond, Smart Disputes can automatically submit evidence packets for you before the dispute deadline. This can help you recover revenue you might otherwise lose to timeouts or incomplete responses. You can manually submit evidence at any time, even with auto-respond enabled.",
+        "11": " We determine Smart Disputes eligibility using multiple factors, including the dispute reason code, payment method, evidence availability, evidence relevance, and cost.  Not all disputes qualify for automatic submission.",
+        "73": "After adding evidence, resolve any highlighted issues and click **Review evidence**. To use Smart Disputes, add the required evidence to make that response option available.",
+        "75": "You can’t make changes or resubmit your evidence after sending your response, so make sure you verify the evidence is complete and accurate. This includes exclusive data from Stripe that we added to help increase the strength of your dispute response."
+      }
+    },
+    "prepared": "2026-12-30T13:51:35+00:00"
+  },
+  "stripe-invoicing:12": {
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "topic_baseline": "67b3cfb600bbda172df6871b80ee58b683438e0a19129993b0984838258f537d",
+    "line": 12,
+    "old": "Stripe Invoicing lets API users adjust or refund finalized invoices by issuing credit notes. See [[source-stripe-invoicing-integration-programmatic-credit-notes#December 29, 2026 · Generate credit notes programmatically|Generate credit notes programmatically]].",
+    "new": "Stripe Invoicing lets API users adjust or refund finalized invoices by issuing credit notes. See [[source-stripe-invoicing-integration-programmatic-credit-notes#December 29, 2026 · Generate credit notes programmatically|Generate credit notes programmatically]]. The [[source-stripe-invoicing-lite#December 29, 2026 · Invoicing Lite with Treasury|Invoicing Lite preview]] excludes credit notes and provides read-only API access for one-time invoices. This comparison excludes invoices generated by Subscriptions.",
+    "evidence": {
+      "S3171": {
+        "32": "The following feature-by-feature comparison applies only to one-time invoices, not invoices generated by Subscriptions.",
+        "37": "| **API access** | Read-only | Read and write |",
+        "47": "| **Credit notes**  Issue [credit notes](https://docs.stripe.com/invoicing/dashboard/credit-notes.md) to adjust finalized invoices. | — | ✓ Included |",
+        "54": "After you’re enrolled in the preview, go to your [Invoicing plans page](https://dashboard.stripe.com/settings/billing/plans) and select **Invoicing Lite**. The switch takes effect immediately. Lite’s access restrictions also apply to existing invoices, including read-only API access for live one-time invoices. "
+      }
+    },
+    "prepared": "2026-12-30T13:44:50+00:00"
+  },
+  "stripe-customer-balance:21": {
+    "topic": "wiki/concepts/stripe-customer-balance.md",
+    "topic_baseline": "16e0d1eb33296362c2f3716f3457ebb4406a3c6d68c7abd6ef7bc6e79c0a73da",
+    "line": 21,
+    "old": "**Constraints**: cannot be topped up directly; not a digital wallet or e-money; can only be used for future payments or returned to the customer's bank account.",
+    "new": "**Constraints.** A cash balance cannot be topped up directly. It funds future payments or returns to the customer’s bank account and is neither a digital wallet nor e-money. The Dashboard-only [[source-stripe-payments-customer-balance-move-balance#December 29, 2026 · Move funds between customer cash balances|private preview for misdirected bank transfers]] lets an Admin or Operator with enabled access and customer edit permission move available incoming funds between customers on the same Stripe account in the same currency, up to the available source balance. Unreconcile any funds already applied to a payment or invoice first.",
+    "evidence": {
+      "S3861": {
+        "7": "Move a bank transfer payment to the correct customer when funds arrive on the wrong cash balance.",
+        "11": "> Moving funds between customer cash balances is available in private preview through the Dashboard only. Request access using the form. Stripe reviews your request before enabling access.",
+        "17": "Enter your email address to request Dashboard-only access. Submitting a request doesn't automatically enable the feature.",
+        "29": "You must have [access to this feature](https://docs.stripe.com/payments/customer-balance/move-balance.md#request-access), the Admin or Operator role, and permission to edit customers to move funds between customer cash balances.",
+        "35": "- Both customers belong to the same Stripe account.",
+        "36": "- Both customer cash balances use the same currency.",
+        "37": "- The amount you move doesn’t exceed the source customer’s available cash balance.",
+        "43": "You can only move available funds from an incoming bank transfer. If Stripe already applied the funds to a payment or invoice, [unreconcile the funds](https://docs.stripe.com/payments/customer-balance/reconciliation.md) to return them to the source customer’s cash balance before continuing."
+      }
+    },
+    "prepared": "2026-12-30T13:45:36+00:00"
+  },
+  "stripe-terminal:392": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "topic_baseline": "6f164f99a8b08c174ee304d4598a21bfd9b701e3b50d71445bc618d947381438",
+    "line": 392,
+    "old": "**Universal**: Stripe account AND Location must be in the same country; local currency only.",
+    "new": "Use a Stripe account and Location in the same country and price in the local currency. For cardholder currency choice, the [[source-stripe-terminal-features-dynamic-currency-conversion#December 29, 2026 · Dynamic Currency Conversion|Dynamic Currency Conversion private preview]] requires Stripe approval even for testing. It covers eligible Visa and Mastercard transactions on smart readers or Tap to Pay on Android in supported countries. Show the original and converted prices, exchange rate and fees. The cardholder must actively choose conversion before processing.",
+    "evidence": {
+      "S4679": {
+        "9": "> #### Stripe approval required",
+        "11": "> Dynamic Currency Conversion (DCC) is in private preview. You must request access and receive Stripe approval before using DCC, including in testing. Having DCC methods available in your SDK doesn’t mean Stripe has enabled your account.",
+        "15": "- [Smart readers](https://docs.stripe.com/terminal/smart-readers.md), [Tap to Pay on Android](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay.md?platform=android)",
+        "18": "Allowing customers to pay in their local currencies can help increase conversion and revenue. Using Stripe Terminal, you can offer Dynamic Currency Conversion (DCC) to let your customers:",
+        "20": "- See the price in their own local currency.",
+        "21": "- Compare it to the price in the transaction’s original currency.",
+        "22": "- Evaluate the foreign exchange rate and associated fees.",
+        "23": "- Make a fully informed currency selection.",
+        "27": "- You must offer cardholders an informed choice to accept or decline DCC.",
+        "28": "- Cardholders must actively choose the DCC offer prior to transaction processing.",
+        "30": "Dynamic Currency Conversion is available on Visa and Mastercard transactions only. Visa and Mastercard reserve the right to withdraw a business’s eligibility for the DCC program—for example, in the event of elevated disputes, or non-compliant behavior such as verbal steering.",
+        "48": "## Country availability ",
+        "51": "- AU",
+        "73": "- US"
+      }
+    },
+    "prepared": "2026-12-30T13:46:57+00:00"
+  },
+  "stripe-terminal:172": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "topic_baseline": "6f164f99a8b08c174ee304d4598a21bfd9b701e3b50d71445bc618d947381438",
+    "line": 172,
+    "old": "| **P2PE** (point-to-point encryption) | PCI-audited; adds HSM decryption step before card networks; third-party validated; no extra integration needed | Paid (optional) |",
+    "new": "| **P2PE** (point-to-point encryption) | PCI-audited and third-party validated, with HSM decryption before the card networks. Check the Connect charge type and reader ownership before [[source-stripe-terminal-encryption-p2pe#December 29, 2026 · Use point-to-point encryption (P2PE)|enabling P2PE]]. For noncompliant Apps on Devices deployments, obtain manual approval of replacement versions, make rollout mandatory for all readers in each group and recheck after rollout. Reboot readers after enablement. | Paid (optional) |",
+    "evidence": {
+      "S4659": {
+        "11": "> If you use Connect, verify that your charge type and reader ownership model support P2PE before you enable it. See [Use P2PE with Connect](https://docs.stripe.com/terminal/encryption/p2pe-connect.md).",
+        "17": "3. After you enable P2PE, reboot your readers to apply the setting.",
+        "19": "If you already use [Apps on Devices](https://docs.stripe.com/terminal/features/apps-on-devices/overview.md), Stripe checks your app deployments for P2PE compliance. You must [update any noncompliant deployments](https://docs.stripe.com/terminal/encryption/p2pe.md#make-deployments-compliant) before you can enable P2PE.",
+        "23": "To make an app P2PE compliant, Stripe must [manually review and approve the app version](https://docs.stripe.com/terminal/features/apps-on-devices/app-review.md). After you request P2PE enablement, Stripe manually reviews all new app versions and prevents you from including noncompliant versions in new deployments.",
+        "25": "1. For each app with a previously auto-approved version, upload a new version and [submit it for manual review](https://docs.stripe.com/terminal/features/apps-on-devices/submit.md).",
+        "26": "2. After Stripe approves the new app version, [deploy it to your deploy groups](https://docs.stripe.com/terminal/features/apps-on-devices/deploy-in-dashboard.md). Make each deployment mandatory so that every reader installs the compliant version the next time it turns on.",
+        "27": "3. Roll out each deployment to all readers in its deploy group.",
+        "28": "4. After all deployments are complete, return to **Settings** > **Terminal** > **Encryption**, and click **Re-check and enable**."
+      }
+    },
+    "prepared": "2026-12-30T13:47:23+00:00"
+  },
+  "stripe-terminal:574": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "topic_baseline": "6f164f99a8b08c174ee304d4598a21bfd9b701e3b50d71445bc618d947381438",
+    "line": 574,
+    "old": "| Direct charges | ✓ Set on all requests | Connected account owns everything | None extra (ConnectionToken scopes to connected account) |",
+    "new": "| Direct charges | Set on requests for connected-account resources | For connected-account-owned readers, that account’s P2PE settings apply. In the [[source-stripe-terminal-connect|platform-owned reader preview]], the platform owns the reader and its [[source-stripe-terminal-encryption-p2pe-connect#December 29, 2026 · Point-to-point encryption (P2PE) and Connect|P2PE settings]] apply. | No extra payment parameters in the connected-account reader flow. Scope the ConnectionToken to that account. |",
+    "evidence": {
+      "S4660": {
+        "11": "## Determine which P2PE settings apply ",
+        "13": "| Charge type | Reader owner | P2PE settings |",
+        "15": "| [Direct charges](https://docs.stripe.com/connect/direct-charges.md) | Connected account | The connected account’s settings apply. |",
+        "16": "| [Direct charges with platform-owned readers](https://docs.stripe.com/terminal/features/connect.md#direct-platform) | Platform | The platform’s settings apply. |"
+      }
+    },
+    "prepared": "2026-12-30T13:48:03+00:00"
+  },
+  "stripe-radar:30": {
+    "topic": "wiki/concepts/stripe-radar.md",
+    "topic_baseline": "6f32851af0068f317b0f60e22437122e26344fdf161a30937308ac2768a6b9c7",
+    "line": 30,
+    "old": "**Transaction actions**. Custom rules depend on plan. Where supported, Request 3DS asks the issuer to authenticate for Checkout, Payment Intents and Setup Intents. The issuer might decline to perform 3DS. Radar continues to Allow, Block and Review whether or not the 3DS rule matches. Stripe also handles issuer-required 3DS and regulatory SCA when needed. Contact Stripe to create Allow rules. An Allow match skips later Radar Block and Review rules. The issuer can still decline. A Review match preserves normal payment processing and sends only successful payments to the queue. Platforms can review accounts or pause payouts and raise a review. See [[source-stripe-radar-rules]] and [[source-stripe-radar-rules-reference]].",
+    "new": "**Transaction actions**. Custom rules depend on plan. Where supported, Request 3DS asks the issuer to authenticate for Checkout, Payment Intents and Setup Intents. The issuer might decline to perform 3DS. Radar continues to Allow, Block and Review whether or not the 3DS rule matches. Stripe also handles issuer-required 3DS and regulatory SCA when needed. Contact Stripe to create Allow rules. An Allow match skips later Radar Block and Review rules. The issuer can still decline. Ordinarily a Review match preserves payment processing and queues only successful payments. The invitation-only [[source-stripe-radar-transaction-risk-prevention-bank-payments#December 29, 2026 · Manage bank payment return risk|bank payments preview]] puts matching Stripe-processed ACH and SEPA debits in review after submission, without holding the debit or waiting for settlement. Platforms can review accounts or pause payouts and raise a review. See [[source-stripe-radar-rules]] and [[source-stripe-radar-rules-reference]].",
+    "evidence": {
+      "S4283": {
+        "11": "Customer-initiated returns occur when your customer tells their bank that a debit was unauthorized. Radar’s fraud tools handle this separate risk. See [How Radar works](https://docs.stripe.com/radar/how-radar-works.md) for details.",
+        "13": "This feature is in private preview and available only to invited users. The API and Dashboard behavior described here can change before general availability. Contact your Stripe account team or fill out the form to request access.",
+        "50": "Radar’s bank payment risk signals apply to ACH Direct Debit and SEPA Direct Debit using the `us_bank_account` and `sepa_debit` payment method types. SEPA Direct Debit is available only for bank payments you process on Stripe. Radar supports bank accounts collected through Financial Connections and bank accounts entered manually as account and routing numbers. The legacy `ach_debit` payment method type isn’t supported.",
+        "56": "| Capability | Payments processed on Stripe | Payments processed elsewhere |",
+        "60": "| Review rule action | Supported, enforced by Stripe | Unsupported |",
+        "436": "We recommend rerouting payments with a high bank-initiated return score. If you also want your team to review high-risk payments, you can write a rule that places them in review after Stripe submits the debit.",
+        "440": "ACH Direct Debit and SEPA Direct Debit don’t have separate authorization and capture steps, so there’s no pending authorization for a review to hold. When a review rule matches:",
+        "442": "- Stripe submits the debit.",
+        "443": "- The `PaymentIntent` moves to `processing`, then `succeeded` if the debit clears.",
+        "444": "- The charge records an `outcome.type` of `manual_review`, an `outcome.network_status` of `approved_by_network`, and an `outcome.seller_message` of `This payment was placed in manual review`.",
+        "447": "Review flags the payment without holding it, so a bank return might still occur. Your team can refund the payment or contact the affected customer after submission."
+      }
+    },
+    "prepared": "2026-12-30T13:50:21+00:00"
+  },
+  "stripe-terminal:356": {
+    "topic": "wiki/concepts/stripe-terminal.md",
+    "topic_baseline": "6f164f99a8b08c174ee304d4598a21bfd9b701e3b50d71445bc618d947381438",
+    "line": 356,
+    "old": "Terminal **requires local currency** for all in-person transactions. Readers auto-configure for their region. NFC mobile wallets (Apple Pay, Google Pay, Samsung Pay) are supported across Terminal.",
+    "new": "Price Terminal transactions in local currency. In supported countries, the approved [[source-stripe-terminal-features-dynamic-currency-conversion#December 29, 2026 · Dynamic Currency Conversion|DCC private preview]] lets eligible Visa and Mastercard cardholders actively choose their own currency before processing on smart readers or Tap to Pay on Android. Readers auto-configure for their region. NFC mobile wallets (Apple Pay, Google Pay, Samsung Pay) are supported across Terminal.",
+    "evidence": {
+      "S4679": {
+        "9": "> #### Stripe approval required",
+        "11": "> Dynamic Currency Conversion (DCC) is in private preview. You must request access and receive Stripe approval before using DCC, including in testing. Having DCC methods available in your SDK doesn’t mean Stripe has enabled your account.",
+        "15": "- [Smart readers](https://docs.stripe.com/terminal/smart-readers.md), [Tap to Pay on Android](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay.md?platform=android)",
+        "18": "Allowing customers to pay in their local currencies can help increase conversion and revenue. Using Stripe Terminal, you can offer Dynamic Currency Conversion (DCC) to let your customers:",
+        "20": "- See the price in their own local currency.",
+        "21": "- Compare it to the price in the transaction’s original currency.",
+        "22": "- Evaluate the foreign exchange rate and associated fees.",
+        "23": "- Make a fully informed currency selection.",
+        "27": "- You must offer cardholders an informed choice to accept or decline DCC.",
+        "28": "- Cardholders must actively choose the DCC offer prior to transaction processing.",
+        "30": "Dynamic Currency Conversion is available on Visa and Mastercard transactions only. Visa and Mastercard reserve the right to withdraw a business’s eligibility for the DCC program—for example, in the event of elevated disputes, or non-compliant behavior such as verbal steering.",
+        "48": "## Country availability ",
+        "73": "- US"
+      }
+    },
+    "prepared": "2026-12-30T13:50:22+00:00"
+  },
+  "stripe-tax:52": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "4738cabd0787c73c8e4a1bcf1405f5df33d4bf289db83adc4f94d10d5c11c83e",
+    "line": 52,
+    "old": "- **Existing customers.** For [[source-stripe-tax-checkout-page#December 29, 2026 · Automatically collect tax with the Checkout page|Checkout tax calculation]], use the collected shipping address first and set `customer_update.shipping=auto` when collecting it. Otherwise Checkout uses a saved shipping address when available. Without shipping, use billing. When collecting billing, `customer_update.address=auto` uses the entered address and `never` uses the existing address. In this flow, `customer_update.shipping=auto` requires `shipping_address_collection` and replaces the saved shipping addresses. `customer_update.address=auto` replaces saved addresses with the entered billing address. See [[source-stripe-tax-checkout-tax-ids#December 29, 2026 · Collect customer tax IDs with Checkout|address replacement]].",
+    "new": "- **Existing customers.** For [[source-stripe-tax-checkout-page#December 29, 2026 · Automatically collect tax with the Checkout page|Checkout tax calculation]], the default is to use the collected shipping address first and set `customer_update.shipping=auto` when collecting it. Otherwise Checkout uses a saved shipping address when available. Without shipping, use billing. In the [[source-stripe-tax-supported-countries-united-states-california-software-tax#December 29, 2026 · Use Stripe Tax for California software tax (SB 122)|California billing priority private preview]], Stripe can configure an account to prefer billing when both addresses are available for tax and billing resolves to California. Shipping in California alone is insufficient. This can affect products beyond SB 122. Collecting shipping does not guarantee a separate billing address. When collecting billing, `customer_update.address=auto` uses the entered address and `never` uses the existing address. In this flow, `customer_update.shipping=auto` requires `shipping_address_collection` and replaces the saved shipping addresses. `customer_update.address=auto` replaces saved addresses with the entered billing address. See [[source-stripe-tax-checkout-tax-ids#December 29, 2026 · Collect customer tax IDs with Checkout|address replacement]].",
+    "evidence": {
+      "S4641": {
+        "111": "Provide complete, accurate billing and shipping addresses where applicable. Review the [address hierarchy for each integration](https://docs.stripe.com/tax/customer-locations.md#address-hierarchy), especially when billing and shipping addresses differ. Stripe Tax generally prioritizes shipping over billing for invoices and subscriptions. Checkout and payment links use addresses available during the session. In Checkout, that can include a saved shipping address for an existing customer.",
+        "113": "You don’t need the billing-priority preview if your integration already provides a complete, accurate billing address for tax calculation and doesn’t use a competing shipping address.",
+        "115": "### California billing-address priority (Private preview)",
+        "117": "If your integration has both addresses and needs to prefer billing when it resolves to California, contact [Stripe support](https://support.stripe.com/contact) or your Stripe sales or account team to request access. Stripe configures the preference for your account. There’s no Dashboard setting or API parameter to enable it.",
+        "121": "- The preference depends on the billing address resolving to California. A California shipping address alone doesn’t trigger it.",
+        "122": "- The preference isn’t limited to SB 122 product tax codes. It can affect tax calculations for other products.",
+        "123": "- Checkout can only choose between addresses available for tax calculation. Collecting shipping doesn’t guarantee that a separate billing address is available.",
+        "124": "- If you pass an address in `customer_details` to the Tax Calculations API, you supply one address and its source. Stripe uses that address instead of choosing between billing and shipping."
+      }
+    },
+    "prepared": "2026-12-30T13:50:22+00:00"
+  },
+  "stripe-tax:20": {
+    "topic": "wiki/concepts/stripe-tax.md",
+    "topic_baseline": "4738cabd0787c73c8e4a1bcf1405f5df33d4bf289db83adc4f94d10d5c11c83e",
+    "line": 20,
+    "old": "  - Payment Links use the address collected during the session. Checkout follows the collected and saved address rules in Checkout Integration below. An existing customer’s saved shipping address can take priority over entered billing, and `customer_update.address=never` uses the existing billing address when billing determines tax. For Invoicing, Subscriptions and custom payment integrations, Customers v1 checks shipping then billing. Accounts v2 checks shipping then identity. An address present but invalid at either step stops fallback. For a Tax Calculation, supply `customer_details` or use an existing Customer ID for its address and tax IDs. For a customer-configured v2 Account, pass its Account ID to Retrieve a Customer and use the associated Customer ID. Tax Calculations do not accept `customer_account`. See [[source-stripe-tax-standalone-tax-api#December 29, 2026 · Standalone Tax APIs|existing Customers and Accounts]] and [[source-stripe-tax-customer-locations#December 29, 2026 · Collect customer addresses|address precedence by integration]].",
+    "new": "  - Payment Links use the address collected during the session. Checkout follows the collected and saved address rules in Checkout Integration below. An existing customer’s saved shipping address can take priority over entered billing, and `customer_update.address=never` uses the existing billing address when billing determines tax. For Invoicing, Subscriptions and custom payment integrations, Customers v1 normally checks shipping then billing. The [[source-stripe-tax-supported-countries-united-states-california-software-tax#December 29, 2026 · Use Stripe Tax for California software tax (SB 122)|California private preview]] can prioritize billing when Stripe configures the preference, both addresses are available and billing resolves to California. If you pass an address in `customer_details` to the Tax Calculations API, Stripe uses that address directly. Accounts v2 checks shipping then identity. An address present but invalid at either step stops fallback. For a Tax Calculation, supply `customer_details` or use an existing Customer ID for its address and tax IDs. For a customer-configured v2 Account, pass its Account ID to Retrieve a Customer and use the associated Customer ID. Tax Calculations do not accept `customer_account`. See [[source-stripe-tax-standalone-tax-api#December 29, 2026 · Standalone Tax APIs|existing Customers and Accounts]] and [[source-stripe-tax-customer-locations#December 29, 2026 · Collect customer addresses|address precedence by integration]].",
+    "evidence": {
+      "S4641": {
+        "111": "Provide complete, accurate billing and shipping addresses where applicable. Review the [address hierarchy for each integration](https://docs.stripe.com/tax/customer-locations.md#address-hierarchy), especially when billing and shipping addresses differ. Stripe Tax generally prioritizes shipping over billing for invoices and subscriptions. Checkout and payment links use addresses available during the session. In Checkout, that can include a saved shipping address for an existing customer.",
+        "113": "You don’t need the billing-priority preview if your integration already provides a complete, accurate billing address for tax calculation and doesn’t use a competing shipping address.",
+        "115": "### California billing-address priority (Private preview)",
+        "117": "If your integration has both addresses and needs to prefer billing when it resolves to California, contact [Stripe support](https://support.stripe.com/contact) or your Stripe sales or account team to request access. Stripe configures the preference for your account. There’s no Dashboard setting or API parameter to enable it.",
+        "121": "- The preference depends on the billing address resolving to California. A California shipping address alone doesn’t trigger it.",
+        "122": "- The preference isn’t limited to SB 122 product tax codes. It can affect tax calculations for other products.",
+        "123": "- Checkout can only choose between addresses available for tax calculation. Collecting shipping doesn’t guarantee that a separate billing address is available.",
+        "124": "- If you pass an address in `customer_details` to the Tax Calculations API, you supply one address and its source. Stripe uses that address instead of choosing between billing and shipping."
+      }
+    },
+    "prepared": "2026-12-30T13:51:34+00:00"
+  },
+  "stripe-subscriptions-invoices:82": {
+    "topic": "wiki/concepts/stripe-subscriptions-invoices.md",
+    "topic_baseline": "b8122b0b6cca1beed9b5313a904e52162814a612e42fdf512b8633684130ef03",
+    "line": 82,
+    "old": "**Max 250 invoice items** per invoice.",
+    "new": "For a consolidated invoice, the default maximum is 250 invoice line items, including prorations and other invoice items. The group can contain up to 200 subscription items across its subscriptions. These are separate limits.",
+    "evidence": {
+      "S1190": {
+        "69": "- A Billing Group can contain a maximum of 200 subscription items across all its subscriptions. This limit counts items, not subscriptions.",
+        "70": "- Each subscription can contain a maximum of 20 items by default, including subscriptions created through Billing Intent.",
+        "72": "- A consolidated invoice can contain a maximum of 250 invoice line items by default. Prorations and other invoice items count toward this limit without increasing the group’s subscription-item count.",
+        "78": "- **Shared settings**: Subscription create, update, and attachment requests reject the [subscription-level parameters listed in this guide](https://docs.stripe.com/billing/subscriptions/consolidate-subscription-invoices.md#shared-settings), including attempts to clear them.",
+        "98": "Configure supported shared settings through the group’s inline billing settings, using `billing_settings`. These settings cover tax, invoice presentation, collection method, payment-method configuration and options, email delivery, and due terms. For example, configure Stripe Tax through `billing_settings.tax`, and automatic collection through `billing_settings.collection_method`.",
+        "100": "Omit these parameters from subscription create, update, and attachment requests:",
+        "104": "| `automatic_tax`, `default_tax_rates`, `collection_method`, `days_until_due`, `invoice_settings`, `payment_settings` | Use the supported group `billing_settings` properties. The nested property names differ from the subscription parameters. |",
+        "105": "| `default_payment_method` | Use the group’s top-level `default_payment_method`. If unset, the group uses the customer’s default payment method. |"
+      }
+    },
+    "prepared": "2026-12-30T13:51:35+00:00"
+  },
+  "stripe-subscriptions-invoices:169": {
+    "topic": "wiki/concepts/stripe-subscriptions-invoices.md",
+    "topic_baseline": "b8122b0b6cca1beed9b5313a904e52162814a612e42fdf512b8633684130ef03",
+    "line": 169,
+    "old": "`payment_settings.payment_method_types` limits allowed **types**, not the identity of a saved default method. An explicit subscription list overrides Invoice default type configuration for that subscription and passes to its SetupIntent and invoices. With `send_invoice`, customers choose eligible types on the Hosted Invoice Page; with `charge_automatically`, Stripe attempts payment without first showing a selector. Eligibility also depends on account activation, currency, amount, country, collection method, and product support. [[source-stripe-subscriptions-payment-methods-setting]]",
+    "new": "For grouped subscriptions in the [[source-stripe-billing-subscriptions-consolidate-subscription-invoices#December 29, 2026 · Consolidate subscription invoices|Billing Groups private preview]], use supported group `billing_settings` properties. Subscription create, update and attachment requests reject `payment_settings`. The following override and default-type advice applies to **ungrouped subscriptions**.\n\n`payment_settings.payment_method_types` limits allowed **types**, not the identity of a saved default method. An explicit subscription list overrides Invoice default type configuration for that subscription and passes to its SetupIntent and invoices. With `send_invoice`, customers choose eligible types on the Hosted Invoice Page; with `charge_automatically`, Stripe attempts payment without first showing a selector. Eligibility also depends on account activation, currency, amount, country, collection method, and product support. [[source-stripe-subscriptions-payment-methods-setting]]",
+    "evidence": {
+      "S1190": {
+        "69": "- A Billing Group can contain a maximum of 200 subscription items across all its subscriptions. This limit counts items, not subscriptions.",
+        "70": "- Each subscription can contain a maximum of 20 items by default, including subscriptions created through Billing Intent.",
+        "72": "- A consolidated invoice can contain a maximum of 250 invoice line items by default. Prorations and other invoice items count toward this limit without increasing the group’s subscription-item count.",
+        "78": "- **Shared settings**: Subscription create, update, and attachment requests reject the [subscription-level parameters listed in this guide](https://docs.stripe.com/billing/subscriptions/consolidate-subscription-invoices.md#shared-settings), including attempts to clear them.",
+        "98": "Configure supported shared settings through the group’s inline billing settings, using `billing_settings`. These settings cover tax, invoice presentation, collection method, payment-method configuration and options, email delivery, and due terms. For example, configure Stripe Tax through `billing_settings.tax`, and automatic collection through `billing_settings.collection_method`.",
+        "100": "Omit these parameters from subscription create, update, and attachment requests:",
+        "104": "| `automatic_tax`, `default_tax_rates`, `collection_method`, `days_until_due`, `invoice_settings`, `payment_settings` | Use the supported group `billing_settings` properties. The nested property names differ from the subscription parameters. |",
+        "105": "| `default_payment_method` | Use the group’s top-level `default_payment_method`. If unset, the group uses the customer’s default payment method. |"
+      }
+    },
+    "prepared": "2026-12-30T13:51:35+00:00"
+  },
+  "stripe-acss-debit:32": {
+    "topic": "wiki/concepts/stripe-acss-debit.md",
+    "topic_baseline": "33d99968a0d30132b5f257c84021ec9e9cefda0930fee284bcca052a95a3c1dc",
+    "line": 32,
+    "old": "- **`default_for`**: set to `['invoice', 'subscription']` to reuse for Invoicing/Subscriptions without a new mandate",
+    "new": "\n**Reuse for Invoicing or Subscriptions.** Set `default_for` to `['invoice', 'subscription']` to reuse the mandate for those products. This is separate from the two required mandate options above.",
+    "evidence": {
+      "S3027": {
+        "56": "Customers in Canada must agree to a pre-authorized debit (PAD) agreement before you can debit their account. Stripe collects this mandate for you in hosted flows such as Checkout and the Payment Element. Verification alone doesn’t authorize a debit.",
+        "58": "Supply mandate options that describe the authorized payments. Both `payment_schedule` and `transaction_type` are required. Include `interval_description` for `interval` or `combined` schedules, and omit it for `sporadic`. See [PAD mandates](https://docs.stripe.com/payments/acss-debit.md#mandates) and [Customize the PAD agreement](https://docs.stripe.com/payments/acss-debit/custom-pad-agreement.md).",
+        "78": "```curl",
+        "83": "  -d \"payment_method_options[acss_debit][currency]=cad\" \\",
+        "93": "  -d \"payment_method_options[acss_debit][financial_connections][prefetch][]=transactions\""
+      }
+    },
+    "prepared": "2026-12-30T13:51:35+00:00"
+  },
+  "stripe-declines:84": {
+    "topic": "wiki/concepts/stripe-declines.md",
+    "topic_baseline": "8059edc511b87c45f36e29b21e4d86c716c7585db472c675c23a480ddcc8d3c5",
+    "line": 84,
+    "old": "**On-session**: prompt customer to retry or use a different payment method.",
+    "new": "**On-session.** Suggest a retry only if the decline guidance permits it. When the issuer advises against retrying that card, ask for another card or payment method.",
+    "evidence": {
+      "S2955": {
+        "52": "Stripe can also block a payment when the card issuer declined an earlier payment with the same card on your account and indicated that you shouldn’t try the card again. The block applies to later payments with that card, including payments for new purchases. To increase your chances of the payment being accepted, ask your customer to use a different card or payment method."
+      }
+    },
+    "prepared": "2026-12-30T13:51:35+00:00"
+  },
+  "stripe-off-session-payments:40": {
+    "topic": "wiki/concepts/stripe-off-session-payments.md",
+    "topic_baseline": "f507e5ecc87e158ca3037c8f194ee1c9a322772423f1ec3306d0e0ea2ebc7c51",
+    "line": 40,
+    "old": "3. Stripe attempts authorization after returning the create response. A separate v2 event destination reports authorization attempts and outcomes. See [[source-stripe-off-session-payments-api#Asynchronous attempts and outcomes|the event and capture distinctions]].",
+    "new": "3. For direct creation, Stripe attempts authorization after returning the create response. For [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|bulk payments]], Stripe attempts authorization while processing each batch line. The result is a snapshot after the initial attempt. Eligible retries can continue after batch completion. A separate v2 event destination reports authorization attempts and outcomes. See [[source-stripe-off-session-payments-api#Asynchronous attempts and outcomes|the event and capture distinctions]].",
+    "evidence": {
+      "S4065": {
+        "209": "Stripe performs the first authorization attempt for each off-session payment while processing its batch line. The batch job reaches `complete` after Stripe finishes processing every line, including these initial attempts. If an initial attempt fails and the payment is eligible for retries, Stripe performs those retries asynchronously, independently of the batch job lifecycle. Retries can continue after the batch job completes.",
+        "211": "Continue listening for the following events on your v2 event destination to track retries and final payment outcomes:",
+        "215": "> The batch job reaching `complete` means every initial authorization attempt finished. It doesn’t mean every payment succeeded or reached a final state. Payments with scheduled retries continue through their authorization lifecycle independently of the batch job. Track their final outcomes through `v2.payments.off_session_payment.*` events on your v2 event destination.",
+        "265": "An HTTP `200` result means the create request succeeded; it doesn’t necessarily mean the payment succeeded. The returned `OffSessionPayment` is a snapshot after its initial authorization attempt. Later retries can change its status without changing the results file. Track the current status through events and by retrieving the payment. The following example shows a payment with `status: \"succeeded\"`:"
+      }
+    },
+    "prepared": "2026-12-30T13:51:35+00:00"
+  },
+  "stripe-shared-payment-tokens:19": {
+    "topic": "wiki/concepts/stripe-shared-payment-tokens.md",
+    "topic_baseline": "3471abc48783f547d852ced7834d15952e4434bc1cd385a144a09e12a2d7d6a1",
+    "line": 19,
+    "old": "// Use the SPT to charge",
+    "new": "// Before creating or confirming with referral fee terms, retrieve the granted token and compare referral_fee_details.rate.percentage with the agreement. If it differs, stop and ask the issuer for a corrected token.",
+    "evidence": {
+      "S0024": {
+        "45": "If you’re a seller or Connect platform, [retrieve the granted token](https://docs.stripe.com/api/shared-payment/granted-token/retrieve.md) before you use it to create or confirm a payment. Read `referral_fee_details.rate.percentage` and compare it with your agreement with the issuer.",
+        "62": "If the percentage doesn’t match your agreement, don’t use the token. Ask the issuer for a replacement with the correct terms. If the percentage matches, [process the payment with Stripe](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md?agent-seller=seller#use-a-shared-payment-token)."
+      }
+    },
+    "prepared": "2026-12-30T13:52:12+00:00"
+  },
+  "stripe-express-checkout-element:240": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "topic_baseline": "8ccbed6a547d866ed1fd41189a0c35afdee169a7d2ce349e548396dc352d36b6",
+    "line": 240,
+    "old": "The ECE replaces the older Payment Request Button Element. Key changes:",
+    "new": "The Express Checkout Element replaces the older Payment Request Button Element. The table below covers the Payment Intents path. For Checkout Sessions, use the [[source-stripe-payments-checkout-express-checkout-element-migration#December 29, 2026 · Migrate to the Express Checkout Element with Checkout Sessions|Checkout Sessions migration instructions]]. Configure amounts on the server. Check `availablePaymentMethods` in the `ready` event.",
+    "evidence": {
+      "S3799": {
+        "11": "This guide shows how to migrate to the Express Checkout Element with the [Checkout Sessions API](https://docs.stripe.com/api/checkout/sessions.md). If your existing integration uses the [Payment Intents API](https://docs.stripe.com/api/payment_intents.md) and you want to keep using it, see [Migrate to the Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element/migration.md). If your existing integration uses the [Charges API](https://docs.stripe.com/api/charges.md) with tokens, migrate to the Checkout Sessions API before proceeding.",
+        "23": "With the Checkout Sessions API, create a Checkout Session on your server instead. The Checkout Session contains the amount, line items, eligible payment methods, and checkout configuration.",
+        "24": "",
+        "25": "Create the Checkout Session with `ui_mode: 'elements'`, then send its `client_secret` to your client.",
+        "41": "With the payment request button element, your client-side `paymentRequest` object defines the payment amount, currency, requested customer details, and shipping options. With Checkout Sessions, configure these values when you create or update the Checkout Session on your server.",
+        "46": "| `currency` | Configure currency through `line_items.price` or `line_items.price_data.currency` in the Checkout Session. |",
+        "79": "const checkout = stripe.initCheckoutElementsSdk({",
+        "81": "});",
+        "177": "const expressCheckoutElement = checkout.createExpressCheckoutElement();",
+        "179": "expressCheckoutElement.mount('#express-checkout-element');",
+        "252": "If your existing integration saves payment details during payment, configure the Checkout Session to save the payment method for future use.",
+        "256": "Use `off_session` if you plan to charge the customer when they aren’t actively using your site. Use `on_session` if the customer will be present for future payments.",
+        "433": "## Optional: Adapt your UI to available payment methods",
+        "437": "The express checkout element renders the payment methods available for the customer and Checkout Session. To determine whether any express payment methods are available, listen for the [ready event](https://docs.stripe.com/js/custom_checkout/element_events/on_ready) and inspect `availablePaymentMethods`.",
+        "564": "| Payment request button configuration | Express checkout element replacement |",
+        "567": "| `canMakePayment()` result | `availablePaymentMethods` on the `ready` event |",
+        "573": "The express checkout element emits a `confirm` event instead. Pass that event to Checkout to confirm the Checkout Session. Checkout handles required customer authentication and redirects for payment methods that require them.",
+        "604": "### After",
+        "624": "});",
+        "652": "### After",
+        "685": "};"
+      }
+    },
+    "prepared": "2026-12-30T13:52:12+00:00"
+  },
+  "stripe-express-checkout-element:174": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "topic_baseline": "8ccbed6a547d866ed1fd41189a0c35afdee169a7d2ce349e548396dc352d36b6",
+    "line": 174,
+    "old": "| `confirm` | Customer confirms payment | Call `confirmPayment` or `actions.confirm()` |",
+    "new": "| `confirm` | Customer confirms payment | Use `stripe.confirmPayment` for Payment Intents. For Checkout Sessions, pass `expressCheckoutConfirmEvent` to Checkout confirmation. |",
+    "evidence": {
+      "S3799": {
+        "11": "This guide shows how to migrate to the Express Checkout Element with the [Checkout Sessions API](https://docs.stripe.com/api/checkout/sessions.md). If your existing integration uses the [Payment Intents API](https://docs.stripe.com/api/payment_intents.md) and you want to keep using it, see [Migrate to the Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element/migration.md). If your existing integration uses the [Charges API](https://docs.stripe.com/api/charges.md) with tokens, migrate to the Checkout Sessions API before proceeding.",
+        "23": "With the Checkout Sessions API, create a Checkout Session on your server instead. The Checkout Session contains the amount, line items, eligible payment methods, and checkout configuration.",
+        "24": "",
+        "25": "Create the Checkout Session with `ui_mode: 'elements'`, then send its `client_secret` to your client.",
+        "41": "With the payment request button element, your client-side `paymentRequest` object defines the payment amount, currency, requested customer details, and shipping options. With Checkout Sessions, configure these values when you create or update the Checkout Session on your server.",
+        "46": "| `currency` | Configure currency through `line_items.price` or `line_items.price_data.currency` in the Checkout Session. |",
+        "79": "const checkout = stripe.initCheckoutElementsSdk({",
+        "81": "});",
+        "177": "const expressCheckoutElement = checkout.createExpressCheckoutElement();",
+        "179": "expressCheckoutElement.mount('#express-checkout-element');",
+        "252": "If your existing integration saves payment details during payment, configure the Checkout Session to save the payment method for future use.",
+        "256": "Use `off_session` if you plan to charge the customer when they aren’t actively using your site. Use `on_session` if the customer will be present for future payments.",
+        "433": "## Optional: Adapt your UI to available payment methods",
+        "437": "The express checkout element renders the payment methods available for the customer and Checkout Session. To determine whether any express payment methods are available, listen for the [ready event](https://docs.stripe.com/js/custom_checkout/element_events/on_ready) and inspect `availablePaymentMethods`.",
+        "564": "| Payment request button configuration | Express checkout element replacement |",
+        "567": "| `canMakePayment()` result | `availablePaymentMethods` on the `ready` event |",
+        "573": "The express checkout element emits a `confirm` event instead. Pass that event to Checkout to confirm the Checkout Session. Checkout handles required customer authentication and redirects for payment methods that require them.",
+        "604": "### After",
+        "624": "});",
+        "652": "### After",
+        "685": "};"
+      }
+    },
+    "prepared": "2026-12-30T13:52:12+00:00"
+  },
+  "stripe-express-checkout-element:178": {
+    "topic": "wiki/concepts/stripe-express-checkout-element.md",
+    "topic_baseline": "8ccbed6a547d866ed1fd41189a0c35afdee169a7d2ce349e548396dc352d36b6",
+    "line": 178,
+    "old": "| `cancel` | Customer dismisses UI | Reset amount: `elements.update({amount: original})` |",
+    "new": "| `cancel` | Customer dismisses UI | In an ordinary Elements integration that changed the amount, reset it with `elements.update({amount: original})`. Checkout Sessions manage order amounts on the server. |",
+    "evidence": {
+      "S3799": {
+        "11": "This guide shows how to migrate to the Express Checkout Element with the [Checkout Sessions API](https://docs.stripe.com/api/checkout/sessions.md). If your existing integration uses the [Payment Intents API](https://docs.stripe.com/api/payment_intents.md) and you want to keep using it, see [Migrate to the Express Checkout Element](https://docs.stripe.com/elements/express-checkout-element/migration.md). If your existing integration uses the [Charges API](https://docs.stripe.com/api/charges.md) with tokens, migrate to the Checkout Sessions API before proceeding.",
+        "23": "With the Checkout Sessions API, create a Checkout Session on your server instead. The Checkout Session contains the amount, line items, eligible payment methods, and checkout configuration.",
+        "24": "",
+        "25": "Create the Checkout Session with `ui_mode: 'elements'`, then send its `client_secret` to your client.",
+        "41": "With the payment request button element, your client-side `paymentRequest` object defines the payment amount, currency, requested customer details, and shipping options. With Checkout Sessions, configure these values when you create or update the Checkout Session on your server.",
+        "46": "| `currency` | Configure currency through `line_items.price` or `line_items.price_data.currency` in the Checkout Session. |",
+        "79": "const checkout = stripe.initCheckoutElementsSdk({",
+        "81": "});",
+        "177": "const expressCheckoutElement = checkout.createExpressCheckoutElement();",
+        "179": "expressCheckoutElement.mount('#express-checkout-element');",
+        "252": "If your existing integration saves payment details during payment, configure the Checkout Session to save the payment method for future use.",
+        "256": "Use `off_session` if you plan to charge the customer when they aren’t actively using your site. Use `on_session` if the customer will be present for future payments.",
+        "433": "## Optional: Adapt your UI to available payment methods",
+        "437": "The express checkout element renders the payment methods available for the customer and Checkout Session. To determine whether any express payment methods are available, listen for the [ready event](https://docs.stripe.com/js/custom_checkout/element_events/on_ready) and inspect `availablePaymentMethods`.",
+        "564": "| Payment request button configuration | Express checkout element replacement |",
+        "567": "| `canMakePayment()` result | `availablePaymentMethods` on the `ready` event |",
+        "573": "The express checkout element emits a `confirm` event instead. Pass that event to Checkout to confirm the Checkout Session. Checkout handles required customer authentication and redirects for payment methods that require them.",
+        "604": "### After",
+        "624": "});",
+        "652": "### After",
+        "685": "};"
+      }
+    },
+    "prepared": "2026-12-30T13:52:12+00:00"
+  },
+  "stripe-subscriptions-invoices:189": {
+    "topic": "wiki/concepts/stripe-subscriptions-invoices.md",
+    "topic_baseline": "b8122b0b6cca1beed9b5313a904e52162814a612e42fdf512b8633684130ef03",
+    "line": 189,
+    "old": "- **`incomplete` restrictions**: can only update `metadata`, `save_default_payment_method`, `description` — no invoice-affecting changes.",
+    "new": "- For `incomplete` subscriptions, restrict updates to `metadata` and `description`, plus `payment_settings.save_default_payment_method` for ungrouped subscriptions only. Grouped subscriptions reject `payment_settings`. Configure supported payment settings on the group. Avoid invoice-affecting changes.",
+    "evidence": {
+      "S1190": {
+        "78": "- **Shared settings**: Subscription create, update, and attachment requests reject the [subscription-level parameters listed in this guide](https://docs.stripe.com/billing/subscriptions/consolidate-subscription-invoices.md#shared-settings), including attempts to clear them.",
+        "98": "Configure supported shared settings through the group’s inline billing settings, using `billing_settings`. These settings cover tax, invoice presentation, collection method, payment-method configuration and options, email delivery, and due terms. For example, configure Stripe Tax through `billing_settings.tax`, and automatic collection through `billing_settings.collection_method`.",
+        "100": "Omit these parameters from subscription create, update, and attachment requests:",
+        "104": "| `automatic_tax`, `default_tax_rates`, `collection_method`, `days_until_due`, `invoice_settings`, `payment_settings` | Use the supported group `billing_settings` properties. The nested property names differ from the subscription parameters. |",
+        "105": "| `default_payment_method` | Use the group’s top-level `default_payment_method`. If unset, the group uses the customer’s default payment method. |"
+      }
+    },
+    "prepared": "2026-12-30T13:53:11+00:00"
+  },
+  "stripe-custom-payment-methods:136": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "topic_baseline": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e",
+    "line": 136,
+    "old": "Decision rule:",
+    "new": "**Choosing a PayPal integration**",
+    "evidence": {
+      "S4111": {
+        "9": "Add a custom payment method to [Stripe Checkout](https://docs.stripe.com/payments/checkout/how-checkout-works.md) that redirects customers to your payment method provider, such as PayPal. Your provider processes the payment. Redirect-based payment methods require the Checkout Sessions API.",
+        "11": "When a customer pays, Stripe calls an adapter that you build and host. The adapter initiates the payment with your provider and returns a URL. Stripe redirects the customer to that URL, and the adapter reports the payment result to Stripe.",
+        "15": "Enter your email to request access.",
+        "17": "```bash",
+        "19": "  -X POST \\",
+        "21": "  -H \"Referer: https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect\" \\",
+        "23": "```"
+      }
+    },
+    "prepared": "2026-12-30T13:53:11+00:00"
+  },
+  "stripe-custom-payment-methods:138": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "topic_baseline": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e",
+    "line": 138,
+    "old": "- PayPal exclusively in supported European countries → use the **standard PayPal payment method**",
+    "new": "- For processing PayPal exclusively in supported European countries, consider the standard PayPal payment method.",
+    "evidence": {
+      "S4111": {
+        "9": "Add a custom payment method to [Stripe Checkout](https://docs.stripe.com/payments/checkout/how-checkout-works.md) that redirects customers to your payment method provider, such as PayPal. Your provider processes the payment. Redirect-based payment methods require the Checkout Sessions API.",
+        "11": "When a customer pays, Stripe calls an adapter that you build and host. The adapter initiates the payment with your provider and returns a URL. Stripe redirects the customer to that URL, and the adapter reports the payment result to Stripe.",
+        "15": "Enter your email to request access.",
+        "17": "```bash",
+        "19": "  -X POST \\",
+        "21": "  -H \"Referer: https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect\" \\",
+        "23": "```"
+      }
+    },
+    "prepared": "2026-12-30T13:53:11+00:00"
+  },
+  "stripe-custom-payment-methods:139": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "topic_baseline": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e",
+    "line": 139,
+    "old": "- Global or non-EU PayPal → use the **PayPal CPM adapter**",
+    "new": "- The PayPal adapter is a preview option requiring access. Geography alone does not establish eligibility. See [[source-stripe-payments-payment-methods-custom-payment-methods-redirect#December 29, 2026 · Redirect-based payment methods|redirect preview registration]].",
+    "evidence": {
+      "S4111": {
+        "9": "Add a custom payment method to [Stripe Checkout](https://docs.stripe.com/payments/checkout/how-checkout-works.md) that redirects customers to your payment method provider, such as PayPal. Your provider processes the payment. Redirect-based payment methods require the Checkout Sessions API.",
+        "11": "When a customer pays, Stripe calls an adapter that you build and host. The adapter initiates the payment with your provider and returns a URL. Stripe redirects the customer to that URL, and the adapter reports the payment result to Stripe.",
+        "15": "Enter your email to request access.",
+        "17": "```bash",
+        "19": "  -X POST \\",
+        "21": "  -H \"Referer: https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect\" \\",
+        "23": "```"
+      }
+    },
+    "prepared": "2026-12-30T13:53:11+00:00"
+  },
+  "stripe-custom-payment-methods:149": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "topic_baseline": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e",
+    "line": 149,
+    "old": "> [!warning] Contradiction",
+    "new": "**Historical scope.**",
+    "evidence": {
+      "S4111": {
+        "9": "Add a custom payment method to [Stripe Checkout](https://docs.stripe.com/payments/checkout/how-checkout-works.md) that redirects customers to your payment method provider, such as PayPal. Your provider processes the payment. Redirect-based payment methods require the Checkout Sessions API.",
+        "11": "When a customer pays, Stripe calls an adapter that you build and host. The adapter initiates the payment with your provider and returns a URL. Stripe redirects the customer to that URL, and the adapter reports the payment result to Stripe.",
+        "15": "Enter your email to request access.",
+        "17": "```bash",
+        "19": "  -X POST \\",
+        "21": "  -H \"Referer: https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect\" \\",
+        "23": "```"
+      }
+    },
+    "prepared": "2026-12-30T13:53:11+00:00"
+  },
+  "stripe-custom-payment-methods:150": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "topic_baseline": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e",
+    "line": 150,
+    "old": "> The global/non-EU decision rule overstates the guide’s conditional European recommendation and omits the preview access requirement. See [[source-stripe-paypal-custom-payment-method#November 2026 · payments/payment-methods/custom-payment-methods/paypal]].",
+    "new": "The [[source-stripe-paypal-custom-payment-method#November 2026 · payments/payment-methods/custom-payment-methods/paypal|November PayPal guide]] offered a conditional European recommendation and required preview access. It did not direct every other merchant to the adapter.",
+    "evidence": {
+      "S4111": {
+        "9": "Add a custom payment method to [Stripe Checkout](https://docs.stripe.com/payments/checkout/how-checkout-works.md) that redirects customers to your payment method provider, such as PayPal. Your provider processes the payment. Redirect-based payment methods require the Checkout Sessions API.",
+        "11": "When a customer pays, Stripe calls an adapter that you build and host. The adapter initiates the payment with your provider and returns a URL. Stripe redirects the customer to that URL, and the adapter reports the payment result to Stripe.",
+        "15": "Enter your email to request access.",
+        "17": "```bash",
+        "19": "  -X POST \\",
+        "21": "  -H \"Referer: https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect\" \\",
+        "23": "```"
+      }
+    },
+    "prepared": "2026-12-30T13:53:11+00:00"
+  },
+  "stripe-custom-payment-methods:156": {
+    "topic": "wiki/concepts/stripe-custom-payment-methods.md",
+    "topic_baseline": "7fd40014bc45647b389fd39be85830c40d3d573e605b40739518baddbab1b08e",
+    "line": 156,
+    "old": "- [[source-stripe-paypal-custom-payment-method]] — PayPal as CPM: low-code adapter for Checkout, decision rule (EU→standard PM vs global→CPM adapter)",
+    "new": "- [[source-stripe-paypal-custom-payment-method]] — When to consider standard PayPal in Europe and how preview access affects the adapter option.",
+    "evidence": {
+      "S4111": {
+        "9": "Add a custom payment method to [Stripe Checkout](https://docs.stripe.com/payments/checkout/how-checkout-works.md) that redirects customers to your payment method provider, such as PayPal. Your provider processes the payment. Redirect-based payment methods require the Checkout Sessions API.",
+        "11": "When a customer pays, Stripe calls an adapter that you build and host. The adapter initiates the payment with your provider and returns a URL. Stripe redirects the customer to that URL, and the adapter reports the payment result to Stripe.",
+        "15": "Enter your email to request access.",
+        "17": "```bash",
+        "19": "  -X POST \\",
+        "21": "  -H \"Referer: https://docs.stripe.com/payments/payment-methods/custom-payment-methods/redirect\" \\",
+        "23": "```"
+      }
+    },
+    "prepared": "2026-12-30T13:53:11+00:00"
+  },
+  "stripe-checkout:478": {
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "topic_baseline": "fd16286c5045362e68560731cd2440ad231cd49d0ae0bd7ac06496d67569d671",
+    "line": 478,
+    "old": "- [[source-stripe-checkout-dynamic-line-items#November 2026 · payments/advanced/dynamically-update-line-items]] — November 7, 2026 advanced Checkout Elements guide covering subscription price changes, full-array line-item updates, removal by ID omission and `runServerUpdate` failure handling.",
+    "new": "- [[source-stripe-checkout-dynamic-line-items#November 2026 · payments/advanced/dynamically-update-line-items]] — November 7, 2026 advanced Checkout Elements guide covering subscription price changes, full-array line-item updates, removal by ID omission and `runServerUpdate` failure handling.\n\n> [!warning] Contradiction\n> The [[source-stripe-payments-checkout-dynamically-update-amounts#December 29, 2026 · Dynamically update payment amounts with Elements|December 29 Node example]] sends only the new add-on. The November [[source-stripe-api-checkout-sessions-update|Update a Checkout Session reference]] requires the full `line_items` array, and the [[source-stripe-checkout-dynamic-line-items|advanced line item guide]] describes removal by ID omission. To add an item, include the IDs of all existing items you intend to keep.",
+    "evidence": {
+      "S3795": {
+        "180": "    // Add the additional product via price_data",
+        "181": "    const updated = await stripe.checkout.sessions.update(checkout_session_id, {",
+        "182": "      line_items: [",
+        "183": "        {",
+        "184": "          price_data: {",
+        "185": "            currency: 'usd',",
+        "186": "            product_data: {name: product.name},",
+        "187": "            unit_amount: product.price,",
+        "188": "          },",
+        "189": "          quantity: 1,",
+        "190": "        },",
+        "191": "      ],",
+        "192": "    });"
+      }
+    },
+    "prepared": "2026-12-30T13:53:25+00:00"
+  }
+}

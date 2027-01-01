@@ -1,0 +1,225 @@
+--- raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07.md
++++ raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md
+@@ -22,7 +22,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "include": [
+         "configuration.money_manager"
+@@ -30,7 +30,7 @@
+     "contact_email": "property.manager@example.com",
+     "display_name": "Property Manager Ltd",
+     "identity": {
+-        "country": "US",
++        "country": "GB",
+         "entity_type": "company"
+     },
+     "configuration": {
+@@ -79,7 +79,7 @@
+     },
+     "dashboard": "none",
+     "defaults": {
+-        "currency": "usd",
++        "currency": "gbp",
+         "responsibilities": {
+             "fees_collector": "application",
+             "losses_collector": "application"
+@@ -125,13 +125,13 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "type": "storage",
+     "storage": {
+         "holds_currencies": [
+-            "usd"
++            "gbp"
+         ]
+     }
+   }'
+@@ -144,15 +144,15 @@
+   "id": "{{FINANCIAL_ACCOUNT_ID}}",
+   "object": "v2.money_management.financial_account",
+   "balance": {
+-    "available": { "usd": { "value": 0, "currency": "usd" } },
+-    "inbound_pending": { "usd": { "value": 0, "currency": "usd" } },
+-    "outbound_pending": { "usd": { "value": 0, "currency": "usd" } }
+-  },
+-  "country": "US",
++    "available": { "gbp": { "value": 0, "currency": "gbp" } },
++    "inbound_pending": { "gbp": { "value": 0, "currency": "gbp" } },
++    "outbound_pending": { "gbp": { "value": 0, "currency": "gbp" } }
++  },
++  "country": "GB",
+   "created": "2025-06-18T11:05:27.930Z",
+   "status": "pending",
+   "status_details": null,
+-  "storage": { "holds_currencies": ["usd"] },
++  "storage": { "holds_currencies": ["gbp"] },
+   "type": "storage",
+   "livemode": false
+ }
+@@ -165,7 +165,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/payment_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=25000 \
+   -d currency=gbp \
+   -d confirm=true \
+@@ -183,20 +183,20 @@
+ ```curl
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "payments[payouts][schedule][interval]=daily" \
+-  -d "payments[payouts][automatic_transfer_rules_by_currency][gbp][0][payout_method]={{FINANCIALACCOUNTID_ID}}" \
++  -d "payments[payouts][automatic_transfer_rules_by_currency][gbp][0][payout_method]={{FINANCIAL_ACCOUNT_ID}}" \
+   -d "payments[payouts][automatic_transfer_rules_by_currency][gbp][0][type]=transfer_all"
+ ```
+ 
+-The platform listens for the `v2.money_management.received_credit.created` [webhook](https://docs.stripe.com/api/events/types.md?api-version=preview&rds=1#event_types-received_credit.created) to learn when the money movement has started, then lists financial accounts to verify balances:
++The platform listens for the [v2.money_management.received_credit.succeeded](https://docs.stripe.com/api/v2/money-management/received-credits/event-types.md#v2_received_credits_event_types-v2.money_management.received_credit.succeeded) webhook to learn when Stripe has received the funds. It also listens for the [v2.money_management.received_credit.available](https://docs.stripe.com/api/v2/money-management/received-credits/event-types.md#v2_received_credits_event_types-v2.money_management.received_credit.available) webhook to learn when the funds are available in the financial account, then lists financial accounts to verify balances:
+ 
+ ```curl
+ curl https://api.stripe.com/v2/money_management/financial_accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ```json
+@@ -229,7 +229,7 @@
+ - Create a recipient-configured connected account.
+ - Onboard the recipient.
+ - Add a payout method using `OutboundSetupIntents`.
+-- Create an outbound payment quote (required for cross-border OutboundPayments).
++- Create an outbound payment quote (required for cross-border OutboundPayments from UK businesses).
+ - Create an outbound payment to the recipient using the payout method and quote.
+ 
+ ### Create the landlord recipient account
+@@ -239,8 +239,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "include": [
+         "requirements"
+@@ -317,10 +317,10 @@
+ After submitting required information, the platform confirms the recipient’s capabilities are `active` before proceeding.
+ 
+ ```curl
+-curl -G https://api.stripe.com/v2/core/accounts/{{RECIPIENTACCOUNTID_ID}} \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++curl -G https://api.stripe.com/v2/core/accounts/{{RECIPIENT_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   -d "include[0]=configuration.recipient" \
+   -d "include[1]=requirements"
+ ```
+@@ -357,8 +357,8 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_setup_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "payout_method_data": {
+         "type": "bank_account",
+@@ -375,7 +375,7 @@
+ 
+ ```json
+ {
+-  "id": "osi_test_61SITWK7KhLsQIGAK16QsOpAPpE97EJALhqt1U5mC4kq",
++  "id": "{{OUTBOUND_SETUP_INTENT_ID}}",
+   "object": "v2.money_management.outbound_setup_intent",
+   "created": "2025-06-19T17:52:34.829Z",
+   "payout_method": {
+@@ -390,21 +390,21 @@
+ 
+ ### Create an outbound payment quote
+ 
+-The platform creates an [OutboundPaymentQuote](https://docs.stripe.com/api/v2/money-management/outbound-payment-quotes/object.md?api-version=preview) that contains an foreign exchange (FX) rate and fees for this cross-border OutboundPayment. Cross-border OutboundPayments require the quote, and it provides estimated fees and exchange rates.
++The platform creates an [OutboundPaymentQuote](https://docs.stripe.com/api/v2/money-management/outbound-payment-quotes/object.md?api-version=preview) that contains a foreign exchange (FX) rate and fees for this cross-border OutboundPayment. OutboundPayments from UK businesses that are cross-border or involve currency conversion require a quote, and it provides estimated fees and exchange rates.
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payment_quotes \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "gbp"
+     },
+     "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "nok"
+     },
+     "amount": {
+@@ -463,30 +463,30 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+         "currency": "gbp"
+     },
+     "to": {
+-        "recipient": "{{RECIPIENTACCOUNTID_ID}}",
+-        "payout_method": "{{RECIPIENTPAYOUTMETHODID_ID}}",
++        "recipient": "{{RECIPIENT_ACCOUNT_ID}}",
++        "payout_method": "{{RECIPIENT_PAYOUT_METHOD_ID}}",
+         "currency": "nok"
+     },
+     "amount": {
+         "value": 10000,
+         "currency": "gbp"
+     },
+-    "outbound_payment_quote": "{{OUTBOUNDPAYMENTQUOTEID_ID}}",
++    "outbound_payment_quote": "{{OUTBOUND_PAYMENT_QUOTE_ID}}",
+     "description": "Monthly rental remittance to owner (NO)"
+   }'
+ ```
+ 
+ ```json
+ {
+-  "id": "obp_test_65TMskH4DujCYIcfvYM16TMrTK0AE95w2xxtzb7EQQiNLM",
++  "id": "{{OUTBOUND_PAYMENT_ID}}",
+   "object": "v2.money_management.outbound_payment",
+   "amount": {
+     "value": 10000,

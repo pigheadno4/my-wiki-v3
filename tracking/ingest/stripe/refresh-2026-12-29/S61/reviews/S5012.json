@@ -1,0 +1,603 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "5e658e66316c8f52efca0f54f11e6b35880911222ecc8dd1da1eeabd2d64fd8a",
+    "decision_checks": {
+      "baseline": "f6a9db2ebc709972909b78a1f98538cc8432522372d8c5d6e02b04951a41cb0a",
+      "candidate": "1dd742d611ee14bd8e42ff3cb0d32812ddbbad2b60915b22e73111866138853a",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Handle duplicate snapshot and thin events"
+        ],
+        [
+          "thin-event-idempotency",
+          "thin event idempotency"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "handle duplicate snapshot and thin events": [
+          [
+            44,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S5012": {
+          "operation": "Handle duplicate snapshot and thin events",
+          "actor_conditions_exceptions_outcome": "Developers migrating Stripe webhooks from snapshot to thin events can use this pattern when Stripe may deliver both formats for the same logical event. Verify signatures and allow traffic only from Stripe’s IP addresses. Have both handlers save keys in the same store. The snapshot handler uses `event.id`. The thin handler retrieves the complete event and uses `snapshot_event`, or `event.id` if no snapshot corresponds. The first handler to save the key processes the event. A handler that finds the key returns `200` without repeating the work. If processing fails after insertion, delete the key before returning an error. The JavaScript thin handler illustrates API version `2026-09-30.endive` (December 29, 2026 capture, lines 9–17, 30–45, 48, 59, 75–101 and 109–151).",
+          "limitation_or_failure": "During a Stripe snapshot-to-thin webhook migration, a saved key can cause a retry to skip an event whose processing failed. Whichever handler inserted the key must delete it before returning an error if subsequent processing fails. This lets Stripe’s retry attempt processing again. A handler that merely finds an existing key returns `200` without processing the event or releasing that key. The snapshot handler uses `event.id`, while the thin handler uses the retrieved complete event’s `snapshot_event` or falls back to `event.id` when there is no corresponding snapshot event (December 29, 2026 capture, lines 9–15, 48–57, 81–101 and 128–151).",
+          "review": "Topic clear. The existing concept’s nullable `snapshot_event` description at line 16 agrees with the December 29 capture at lines 13 and 128–131. The source and both standalone answers accurately distinguish the handlers, shared key selection, duplicate response and failure recovery at lines 9–17, 48–57, 75–101 and 123–151. The security guidance matches line 59. The thin handler’s API version is correctly presented as an example. The capture specifies no account eligibility, SDK version or preview restriction. All five quotes and their locations match. The reciprocal link identifies a distinct migration and deduplication guide under the correct heading. No definition change is needed. Independent review found no material omissions, conflicting claims or issues missed by the local checks."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S5012": "5aa67c1dc22849f6a0c5d4c37d5043d9ff5bd5ff8e34375e838856cf3ee7ba72"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-webhooks-thin-event-idempotency.md": "d7b287f838c6834c0b21597a8394409cabe7c9debc43358100b20f693065fff6",
+      "wiki/concepts/stripe-thin-events.md": "1dd742d611ee14bd8e42ff3cb0d32812ddbbad2b60915b22e73111866138853a"
+    },
+    "changes": {
+      "wiki/concepts/stripe-thin-events.md": {
+        "before": "f6a9db2ebc709972909b78a1f98538cc8432522372d8c5d6e02b04951a41cb0a",
+        "after": "1dd742d611ee14bd8e42ff3cb0d32812ddbbad2b60915b22e73111866138853a",
+        "patch": "--- \n+++ \n@@ -39,6 +39,8 @@\n \n - [[source-stripe-api-v2-core-accounts-event-types]] — The narrower Accounts v2 thin-event reference and its configuration-related event names.\n \n ## December 2026 documentation\n \n+- [[source-stripe-webhooks-thin-event-idempotency#December 29, 2026 · Handle duplicate snapshot and thin events|Handle duplicate snapshot and thin events]] — December 2026 Stripe webhook migration guide for sharing snapshot and thin event keys, falling back to the thin event ID when unpaired and releasing keys after processing failures.\n+\n - [[source-stripe-api-v2-core-events-event-types#December 29, 2026 · Types of events|Types of events]] — December 2026 Stripe public thin event catalog for v1 and v2 resources, with trigger conditions and required retrieval during processing."
+      }
+    },
+    "evidence": {
+      "S5012": "cffde9bd62f4fd6762f6b05dbca09f6048bb5f5a6ad3f73f8e699e4100808456"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "2ee817aae7b7d063d69204200ef4a247cbc2f303913112672006ca6fe6e942fd",
+    "checksum": "6f3ab4eb991af0793c71427857d4b9365c2872b591701927989cb68bde3f0927",
+    "packet": "5e658e66316c8f52efca0f54f11e6b35880911222ecc8dd1da1eeabd2d64fd8a",
+    "index": "a48e49eb3b357a79ffb116a1f96ee394c9503df9fc8a4d86c3e52e9acd002915",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 33,
+    "owners": [
+      "S5012"
+    ],
+    "start": 1830180.9589735,
+    "ready": 1830180.980886041
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December 29 migration link accurately scopes shared-key deduplication, the unpaired thin-event ID fallback and failure recovery. The linked chapter correctly distinguishes snapshot event.id from the complete thin event’s snapshot_event, preserves duplicate acknowledgment and limits key deletion to processing failures after insertion (lines 9–15, 48–57, 81–101 and 128–151). Existing retrieval guidance and nullable snapshot_event wording are compatible with this specific workflow. Security guidance and the illustrative Endive API version remain correctly qualified. No conflicting historical instructions, account restrictions or misleading routes were found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T13:50:42+00:00",
+    "job": "S5012",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b8caae3f075f190381ef8c3722cc805a2d0d0ab03be5cc282085cc34fd1afbb1",
+    "deadline": 165,
+    "bytes": 36510,
+    "thread_sha256": "1759be5bdbe0a529411ca5461d66d7650419722b5f2bc309a8a573e57a944881",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17063,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 142,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:50:53+00:00",
+    "elapsed": 10.738837791839615,
+    "answer": "0c9decb64bf0c2d0068b5e98682c9ce15c60d69f665d7037ec8baa56823c0859"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:50:42+00:00",
+    "job": "S5012",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b8caae3f075f190381ef8c3722cc805a2d0d0ab03be5cc282085cc34fd1afbb1",
+    "deadline": 165,
+    "bytes": 36510,
+    "thread_sha256": "1759be5bdbe0a529411ca5461d66d7650419722b5f2bc309a8a573e57a944881",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17063,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 142,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:50:53+00:00",
+    "elapsed": 10.738837791839615,
+    "answer": "0c9decb64bf0c2d0068b5e98682c9ce15c60d69f665d7037ec8baa56823c0859"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "5e658e66316c8f52efca0f54f11e6b35880911222ecc8dd1da1eeabd2d64fd8a",
+    "outputs": {
+      "wiki/sources/source-stripe-webhooks-thin-event-idempotency.md": "d7b287f838c6834c0b21597a8394409cabe7c9debc43358100b20f693065fff6",
+      "wiki/concepts/stripe-thin-events.md": "1dd742d611ee14bd8e42ff3cb0d32812ddbbad2b60915b22e73111866138853a"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The December 29 migration link accurately scopes shared-key deduplication, the unpaired thin-event ID fallback and failure recovery. The linked chapter correctly distinguishes snapshot event.id from the complete thin event’s snapshot_event, preserves duplicate acknowledgment and limits key deletion to processing failures after insertion (lines 9–15, 48–57, 81–101 and 128–151). Existing retrieval guidance and nullable snapshot_event wording are compatible with this specific workflow. Security guidance and the illustrative Endive API version remain correctly qualified. No conflicting historical instructions, account restrictions or misleading routes were found.",
+      "required_changes": []
+    }
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "The dated chapter and both answers accurately preserve the migration scope, shared key selection, duplicate handling, security instructions and failure recovery. The API version is correctly qualified as an example. All five quotes match their cited lines exactly. The rendered reciprocal link resolves to the intended dated chapter, whose evidence link and line ranges identify the correct pinned raw.",
+    "checks": [
+      "Q1 covers the shared idempotency key for developers migrating Stripe webhooks from snapshot to thin events. Both handlers verify signatures and share a store that rejects duplicate inserts. Traffic is restricted to Stripe’s IP addresses. The snapshot handler uses `event.id`. The thin handler retrieves the complete event and uses `snapshot_event`, falling back to `event.id` when unpaired. The first successful insert permits processing. A duplicate receives `200` without repeated processing. The thin JavaScript example uses API version `2026-09-30.endive`. The December 29 capture supports these claims at lines 9–17, 19–45, 59, 75–101 and 109–151.",
+      "Q2 covers recovery when processing fails after a handler inserts the shared key. That handler must delete its inserted key before returning an error so Stripe’s retry can attempt processing again. A handler finding an existing key returns `200` without releasing it. The December 29 capture establishes the key selection and failure consequence at lines 9–15 and 48–57. Both handler examples distinguish duplicate detection from cleanup of an inserted key at lines 81–101 and 128–151."
+    ],
+    "changes": []
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2026-12-30T13:35:19+00:00",
+    "job": "S5012",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "330e11bb217e3240ae26d505d0df8247ee9806af0fcef9715e07736e7651cc18",
+    "deadline": 165,
+    "bytes": 35039,
+    "thread_sha256": "c0c348e25b1906961c5577b6430b14314bdf18ed7e396ee82c84acbee2253675",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16542,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 342,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:35:56+00:00",
+    "elapsed": 36.87701112497598,
+    "answer": "cec0843d8f854d81191f9fc0207c467bb541de70562cb76203a5a4f70c02052c"
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2026-12-30T13:35:19+00:00",
+    "job": "S5012",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "330e11bb217e3240ae26d505d0df8247ee9806af0fcef9715e07736e7651cc18",
+    "deadline": 165,
+    "bytes": 35039,
+    "thread_sha256": "c0c348e25b1906961c5577b6430b14314bdf18ed7e396ee82c84acbee2253675",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16542,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 342,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:35:56+00:00",
+    "elapsed": 36.87701112497598,
+    "answer": "cec0843d8f854d81191f9fc0207c467bb541de70562cb76203a5a4f70c02052c"
+  },
+  "route-audit/1/route.json": {
+    "approval": "5aa67c1dc22849f6a0c5d4c37d5043d9ff5bd5ff8e34375e838856cf3ee7ba72",
+    "context": {
+      "catalog": "wiki/stripe-index.md",
+      "concept": "wiki/concepts/stripe-thin-events.md",
+      "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-stripe-webhooks-thin-event-idempotency#December 29, 2026 · Handle duplicate snapshot and thin events|Handle duplicate snapshot and thin events]] — December 2026 Stripe webhook migration guide for sharing snapshot and thin event keys, falling back to the thin event ID when unpaired and releasing keys after processing failures.",
+      "destination": "wiki/sources/source-stripe-webhooks-thin-event-idempotency.md",
+      "chapter": "## December 29, 2026 · Handle duplicate snapshot and thin events\n\nDuring a Stripe snapshot-to-thin webhook migration, both handlers can receive the same logical event. Share an idempotency key so only the first handler to save it processes the event.\n\n- Use `event.id` for snapshot events. For thin events, retrieve the complete event and use its `snapshot_event`, falling back to `event.id` when there is no corresponding snapshot event.\n- Save the key in a shared store that rejects duplicate inserts. Return `200` for a duplicate without processing it again. If processing fails after insertion, delete the key before returning an error so Stripe’s retry can proceed.\n- Verify webhook signatures and allow traffic only from Stripe’s IP addresses. The guide illustrates the pattern with SQLite and JavaScript. The thin handler example uses API version `2026-09-30.endive`.\n\nEvidence — [[raw/stripe-webhooks-thin-event-idempotency-2026-12-29|Handle duplicate snapshot and thin events, December 29]] · Lines 5–17 cover migration, key selection and processing order. Lines 19–57 show SQLite storage, duplicate detection and failure recovery. Line 59 covers webhook security. Lines 61–105 show the snapshot handler and lines 107–155 show the thin handler.\n",
+      "questions": [
+        "For “Handle duplicate snapshot and thin events”, who can use the documented flow, what must they do and what result should they expect?",
+        "What is a consequential limit, exception or failure case in “Handle duplicate snapshot and thin events” and how should the reader handle it? If none is documented, explain a concrete prerequisite and its practical consequence."
+      ],
+      "answers": [
+        "Developers migrating Stripe webhooks from snapshot to thin events can use this pattern when Stripe may deliver both formats for the same logical event. Verify signatures and allow traffic only from Stripe’s IP addresses. Have both handlers save keys in the same store. The snapshot handler uses `event.id`. The thin handler retrieves the complete event and uses `snapshot_event`, or `event.id` if no snapshot corresponds. The first handler to save the key processes the event. A handler that finds the key returns `200` without repeating the work. If processing fails after insertion, delete the key before returning an error. The JavaScript thin handler illustrates API version `2026-09-30.endive` (December 29, 2026 capture, lines 9–17, 30–45, 48, 59, 75–101 and 109–151).",
+        "During a Stripe snapshot-to-thin webhook migration, a saved key can cause a retry to skip an event whose processing failed. Whichever handler inserted the key must delete it before returning an error if subsequent processing fails. This lets Stripe’s retry attempt processing again. A handler that merely finds an existing key returns `200` without processing the event or releasing that key. The snapshot handler uses `event.id`, while the thin handler uses the retrieved complete event’s `snapshot_event` or falls back to `event.id` when there is no corresponding snapshot event (December 29, 2026 capture, lines 9–15, 48–57, 81–101 and 128–151)."
+      ],
+      "quotes": [
+        {
+          "text": "Save one shared key so snapshot and thin handlers don't process the same event twice.",
+          "location": "L7"
+        },
+        {
+          "text": "**Snapshot handler:** Use `event.id`.",
+          "location": "L11"
+        },
+        {
+          "text": "**Thin handler:** Use `snapshot_event` from the retrieved complete event, or `event.id` if there’s no corresponding snapshot event.",
+          "location": "L13"
+        },
+        {
+          "text": "The first handler to save the key processes the event. The second handler finds the key and returns `200` without processing it again.",
+          "location": "L15"
+        },
+        {
+          "text": "If processing fails after you insert the key, delete it before returning an error. Otherwise, your handler skips the event when Stripe retries the delivery.",
+          "location": "L48"
+        }
+      ],
+      "definition": ""
+    }
+  },
+  "route-audit/approved.json": {
+    "approval": "5aa67c1dc22849f6a0c5d4c37d5043d9ff5bd5ff8e34375e838856cf3ee7ba72",
+    "route": "af06fcb8b244edb8e7ed0992d64e1a69f79d3266068ad9546c2762e4fd943802",
+    "result": {
+      "verdict": "pass",
+      "reason": "The dated chapter and both answers accurately preserve the migration scope, shared key selection, duplicate handling, security instructions and failure recovery. The API version is correctly qualified as an example. All five quotes match their cited lines exactly. The rendered reciprocal link resolves to the intended dated chapter, whose evidence link and line ranges identify the correct pinned raw.",
+      "checks": [
+        "Q1 covers the shared idempotency key for developers migrating Stripe webhooks from snapshot to thin events. Both handlers verify signatures and share a store that rejects duplicate inserts. Traffic is restricted to Stripe’s IP addresses. The snapshot handler uses `event.id`. The thin handler retrieves the complete event and uses `snapshot_event`, falling back to `event.id` when unpaired. The first successful insert permits processing. A duplicate receives `200` without repeated processing. The thin JavaScript example uses API version `2026-09-30.endive`. The December 29 capture supports these claims at lines 9–17, 19–45, 59, 75–101 and 109–151.",
+        "Q2 covers recovery when processing fails after a handler inserts the shared key. That handler must delete its inserted key before returning an error so Stripe’s retry can attempt processing again. A handler finding an existing key returns `200` without releasing it. The December 29 capture establishes the key selection and failure consequence at lines 9–15 and 48–57. Both handler examples distinguish duplicate detection from cleanup of an inserted key at lines 81–101 and 128–151."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/1/checks.json": {
+    "job": "S5012",
+    "stage": "source",
+    "raw_sha256": "122c4fc3d63e367c18c8499739b662fabcafe9a18dd9f65043448b50e157ea0d",
+    "result_sha256": "50524d759da83c7eec2ba6a163e565edf570ac16db615c3d3429600adf7fc73b",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S5012",
+    "receipt": "9e032ad456b63f4aa78e1f480bc8c6e863c6558bd8382c72082323da21af0755",
+    "cues": "7d2652d876b993edebf7a70f27a80adb2502924341dd9da7d9b8974ae3236c43",
+    "findings": [],
+    "seconds": 0.0014194999821484089
+  },
+  "source/1/handoff.json": {
+    "ready": 1829242.098799375,
+    "suffix": "331270b6b64bdc7a714a6d83acc534b290afb40b3cacff815c6645305c0a2170",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "9e032ad456b63f4aa78e1f480bc8c6e863c6558bd8382c72082323da21af0755",
+    "input": "45e858b9a998197bdc0e08e2cdaf3af3cf68a41929b08627b3ee0a37e1f1948c"
+  },
+  "source/1/input.json": {
+    "job_id": "S5012",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-webhooks-thin-event-idempotency.md",
+    "canonical_url": "https://docs.stripe.com/webhooks/thin-event-idempotency",
+    "raw_path": "raw/stripe-webhooks-thin-event-idempotency-2026-12-29.md",
+    "raw_sha256": "122c4fc3d63e367c18c8499739b662fabcafe9a18dd9f65043448b50e157ea0d",
+    "concept": "stripe-thin-events",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "f6a9db2ebc709972909b78a1f98538cc8432522372d8c5d6e02b04951a41cb0a"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S5012",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Handle duplicate snapshot and thin events\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-thin-events]\ncanonical_url: \"https://docs.stripe.com/webhooks/thin-event-idempotency\"\nraw_files:\n  - \"stripe-webhooks-thin-event-idempotency-2026-12-29.md\"\n---\n\n## December 29, 2026 · Handle duplicate snapshot and thin events\n\nDuring a Stripe snapshot-to-thin webhook migration, both handlers can receive the same logical event. Share an idempotency key so only the first handler to save it processes the event.\n\n- Use `event.id` for snapshot events. For thin events, retrieve the complete event and use its `snapshot_event`, falling back to `event.id` when there is no corresponding snapshot event.\n- Save the key in a shared store that rejects duplicate inserts. Return `200` for a duplicate without processing it again. If processing fails after insertion, delete the key before returning an error so Stripe’s retry can proceed.\n- Verify webhook signatures and allow traffic only from Stripe’s IP addresses. The guide illustrates the pattern with SQLite and JavaScript. The thin handler example uses API version `2026-09-30.endive`.\n\nEvidence — [[raw/stripe-webhooks-thin-event-idempotency-2026-12-29|Handle duplicate snapshot and thin events, December 29]] · Lines 5–17 cover migration, key selection and processing order. Lines 19–57 show SQLite storage, duplicate detection and failure recovery. Line 59 covers webhook security. Lines 61–105 show the snapshot handler and lines 107–155 show the thin handler.\n\n## Related\n\n[[stripe]] · [[stripe-thin-events]]\n\n## Raw Sources\n\n- [[raw/stripe-webhooks-thin-event-idempotency-2026-12-29|December 29, 2026 · Handle duplicate snapshot and thin events]]\n\n",
+    "quotes": [
+      {
+        "text": "Save one shared key so snapshot and thin handlers don't process the same event twice.",
+        "location": "L7"
+      },
+      {
+        "text": "**Snapshot handler:** Use `event.id`.",
+        "location": "L11"
+      },
+      {
+        "text": "**Thin handler:** Use `snapshot_event` from the retrieved complete event, or `event.id` if there’s no corresponding snapshot event.",
+        "location": "L13"
+      },
+      {
+        "text": "The first handler to save the key processes the event. The second handler finds the key and returns `200` without processing it again.",
+        "location": "L15"
+      },
+      {
+        "text": "If processing fails after you insert the key, delete it before returning an error. Otherwise, your handler skips the event when Stripe retries the delivery.",
+        "location": "L48"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S5012-route",
+          "target_path": "wiki/concepts/stripe-thin-events.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-webhooks-thin-event-idempotency#December 29, 2026 · Handle duplicate snapshot and thin events|Handle duplicate snapshot and thin events]] — December 2026 Stripe webhook migration guide for sharing snapshot and thin event keys, falling back to the thin event ID when unpaired and releasing keys after processing failures.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-webhooks-thin-event-idempotency-2026-12-29.md",
+    "raw_sha256": "122c4fc3d63e367c18c8499739b662fabcafe9a18dd9f65043448b50e157ea0d",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S5012",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept’s nullable `snapshot_event` description at line 16 agrees with the December 29 capture at lines 13 and 128–131. The source and both standalone answers accurately distinguish the handlers, shared key selection, duplicate response and failure recovery at lines 9–17, 48–57, 75–101 and 123–151. The security guidance matches line 59. The thin handler’s API version is correctly presented as an example. The capture specifies no account eligibility, SDK version or preview restriction. All five quotes and their locations match. The reciprocal link identifies a distinct migration and deduplication guide under the correct heading. No definition change is needed. Independent review found no material omissions, conflicting claims or issues missed by the local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S5012-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T13:35:01+00:00",
+    "job": "S5012",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "794ac2096465ea9a913858fbe37183b890dc5e9a8cff9ead55b4b9ada570bc57",
+    "deadline": 165,
+    "bytes": 40665,
+    "thread_sha256": "ebe099c23e4ccd23f1ffa9eeb4c2d65c668569fd098d222c9ff701749b0c0539",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17914,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 233,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:35:19+00:00",
+    "elapsed": 17.39688150002621,
+    "answer": "1f7afc0b9d9a12c792c020191e06fe03ae014121a645e6a8a5873f280a7fcbac"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:35:01+00:00",
+    "job": "S5012",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "794ac2096465ea9a913858fbe37183b890dc5e9a8cff9ead55b4b9ada570bc57",
+    "deadline": 165,
+    "bytes": 40665,
+    "thread_sha256": "ebe099c23e4ccd23f1ffa9eeb4c2d65c668569fd098d222c9ff701749b0c0539",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17914,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 233,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:35:19+00:00",
+    "elapsed": 17.39688150002621,
+    "answer": "1f7afc0b9d9a12c792c020191e06fe03ae014121a645e6a8a5873f280a7fcbac"
+  },
+  "source/1/topic-review.json": {
+    "job": "S5012",
+    "attempt": 1,
+    "at": "2026-12-30T13:35:19+00:00",
+    "topic": "wiki/concepts/stripe-thin-events.md",
+    "comparison": "3981596f42a5ef8ee94cdcf5970e6c42611eabcfb1f1aa9a76b1890e0bdd2500",
+    "review": "1f7afc0b9d9a12c792c020191e06fe03ae014121a645e6a8a5873f280a7fcbac",
+    "reason": "Topic clear. The existing concept’s nullable `snapshot_event` description at line 16 agrees with the December 29 capture at lines 13 and 128–131. The source and both standalone answers accurately distinguish the handlers, shared key selection, duplicate response and failure recovery at lines 9–17, 48–57, 75–101 and 123–151. The security guidance matches line 59. The thin handler’s API version is correctly presented as an example. The capture specifies no account eligibility, SDK version or preview restriction. All five quotes and their locations match. The reciprocal link identifies a distinct migration and deduplication guide under the correct heading. No definition change is needed. Independent review found no material omissions, conflicting claims or issues missed by the local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Save one shared key so snapshot and thin handlers don't process the same event twice."
+      },
+      {
+        "line": 11,
+        "text": "**Snapshot handler:** Use `event.id`."
+      },
+      {
+        "line": 13,
+        "text": "**Thin handler:** Use `snapshot_event` from the retrieved complete event, or `event.id` if there’s no corresponding snapshot event."
+      },
+      {
+        "line": 15,
+        "text": "The first handler to save the key processes the event. The second handler finds the key and returns `200` without processing it again."
+      },
+      {
+        "line": 48,
+        "text": "If processing fails after you insert the key, delete it before returning an error. Otherwise, your handler skips the event when Stripe retries the delivery."
+      }
+    ],
+    "summary": "During a Stripe snapshot-to-thin webhook migration, both handlers can receive the same logical event. Share an idempotency key so only the first handler to save it processes the event.",
+    "details": "- Use `event.id` for snapshot events. For thin events, retrieve the complete event and use its `snapshot_event`, falling back to `event.id` when there is no corresponding snapshot event.\n- Save the key in a shared store that rejects duplicate inserts. Return `200` for a duplicate without processing it again. If processing fails after insertion, delete the key before returning an error so Stripe’s retry can proceed.\n- Verify webhook signatures and allow traffic only from Stripe’s IP addresses. The guide illustrates the pattern with SQLite and JavaScript. The thin handler example uses API version `2026-09-30.endive`.",
+    "change": "",
+    "locator": "Lines 5–17 cover migration, key selection and processing order. Lines 19–57 show SQLite storage, duplicate detection and failure recovery. Line 59 covers webhook security. Lines 61–105 show the snapshot handler and lines 107–155 show the thin handler.",
+    "caption": "December 2026 Stripe webhook migration guide for sharing snapshot and thin event keys, falling back to the thin event ID when unpaired and releasing keys after processing failures.",
+    "definition": "",
+    "answers": [
+      "Developers migrating Stripe webhooks from snapshot to thin events can use this pattern when Stripe may deliver both formats for the same logical event. Verify signatures and allow traffic only from Stripe’s IP addresses. Have both handlers save keys in the same store. The snapshot handler uses `event.id`. The thin handler retrieves the complete event and uses `snapshot_event`, or `event.id` if no snapshot corresponds. The first handler to save the key processes the event. A handler that finds the key returns `200` without repeating the work. If processing fails after insertion, delete the key before returning an error. The JavaScript thin handler illustrates API version `2026-09-30.endive` (December 29, 2026 capture, lines 9–17, 30–45, 48, 59, 75–101 and 109–151).",
+      "During a Stripe snapshot-to-thin webhook migration, a saved key can cause a retry to skip an event whose processing failed. Whichever handler inserted the key must delete it before returning an error if subsequent processing fails. This lets Stripe’s retry attempt processing again. A handler that merely finds an existing key returns `200` without processing the event or releasing that key. The snapshot handler uses `event.id`, while the thin handler uses the retrieved complete event’s `snapshot_event` or falls back to `event.id` when there is no corresponding snapshot event (December 29, 2026 capture, lines 9–15, 48–57, 81–101 and 128–151)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T13:34:38+00:00",
+    "job": "S5012",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bd80e08098cc1171812ba7d0119e89cf9ca7cd3a780a539adb7ad1211a9109b7",
+    "deadline": 165,
+    "bytes": 32907,
+    "thread_sha256": "ac9da500aecf1229cf51409504e17d61abaf2502d93d3f323d17e5732ee939a0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16048,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 743,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:35:01+00:00",
+    "elapsed": 23.96417412511073,
+    "answer": "95fd3e853d4a6078d17d8ff50017fa33deda1c836ca24158f7a260f810c56b77"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T13:34:38+00:00",
+    "job": "S5012",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bd80e08098cc1171812ba7d0119e89cf9ca7cd3a780a539adb7ad1211a9109b7",
+    "deadline": 165,
+    "bytes": 32907,
+    "thread_sha256": "ac9da500aecf1229cf51409504e17d61abaf2502d93d3f323d17e5732ee939a0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16048,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 743,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:35:01+00:00",
+    "elapsed": 23.96417412511073,
+    "answer": "95fd3e853d4a6078d17d8ff50017fa33deda1c836ca24158f7a260f810c56b77"
+  },
+  "source/approved.json": {
+    "job": "S5012",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S5012",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Handle duplicate snapshot and thin events\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-thin-events]\ncanonical_url: \"https://docs.stripe.com/webhooks/thin-event-idempotency\"\nraw_files:\n  - \"stripe-webhooks-thin-event-idempotency-2026-12-29.md\"\n---\n\n## December 29, 2026 · Handle duplicate snapshot and thin events\n\nDuring a Stripe snapshot-to-thin webhook migration, both handlers can receive the same logical event. Share an idempotency key so only the first handler to save it processes the event.\n\n- Use `event.id` for snapshot events. For thin events, retrieve the complete event and use its `snapshot_event`, falling back to `event.id` when there is no corresponding snapshot event.\n- Save the key in a shared store that rejects duplicate inserts. Return `200` for a duplicate without processing it again. If processing fails after insertion, delete the key before returning an error so Stripe’s retry can proceed.\n- Verify webhook signatures and allow traffic only from Stripe’s IP addresses. The guide illustrates the pattern with SQLite and JavaScript. The thin handler example uses API version `2026-09-30.endive`.\n\nEvidence — [[raw/stripe-webhooks-thin-event-idempotency-2026-12-29|Handle duplicate snapshot and thin events, December 29]] · Lines 5–17 cover migration, key selection and processing order. Lines 19–57 show SQLite storage, duplicate detection and failure recovery. Line 59 covers webhook security. Lines 61–105 show the snapshot handler and lines 107–155 show the thin handler.\n\n## Related\n\n[[stripe]] · [[stripe-thin-events]]\n\n## Raw Sources\n\n- [[raw/stripe-webhooks-thin-event-idempotency-2026-12-29|December 29, 2026 · Handle duplicate snapshot and thin events]]\n\n",
+      "quotes": [
+        {
+          "text": "Save one shared key so snapshot and thin handlers don't process the same event twice.",
+          "location": "L7"
+        },
+        {
+          "text": "**Snapshot handler:** Use `event.id`.",
+          "location": "L11"
+        },
+        {
+          "text": "**Thin handler:** Use `snapshot_event` from the retrieved complete event, or `event.id` if there’s no corresponding snapshot event.",
+          "location": "L13"
+        },
+        {
+          "text": "The first handler to save the key processes the event. The second handler finds the key and returns `200` without processing it again.",
+          "location": "L15"
+        },
+        {
+          "text": "If processing fails after you insert the key, delete it before returning an error. Otherwise, your handler skips the event when Stripe retries the delivery.",
+          "location": "L48"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S5012-route",
+            "target_path": "wiki/concepts/stripe-thin-events.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-webhooks-thin-event-idempotency#December 29, 2026 · Handle duplicate snapshot and thin events|Handle duplicate snapshot and thin events]] — December 2026 Stripe webhook migration guide for sharing snapshot and thin event keys, falling back to the thin event ID when unpaired and releasing keys after processing failures.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-webhooks-thin-event-idempotency-2026-12-29.md",
+      "raw_sha256": "122c4fc3d63e367c18c8499739b662fabcafe9a18dd9f65043448b50e157ea0d",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Save one shared key so snapshot and thin handlers don't process the same event twice."
+        },
+        {
+          "line": 11,
+          "text": "**Snapshot handler:** Use `event.id`."
+        },
+        {
+          "line": 13,
+          "text": "**Thin handler:** Use `snapshot_event` from the retrieved complete event, or `event.id` if there’s no corresponding snapshot event."
+        },
+        {
+          "line": 15,
+          "text": "The first handler to save the key processes the event. The second handler finds the key and returns `200` without processing it again."
+        },
+        {
+          "line": 48,
+          "text": "If processing fails after you insert the key, delete it before returning an error. Otherwise, your handler skips the event when Stripe retries the delivery."
+        }
+      ],
+      "summary": "During a Stripe snapshot-to-thin webhook migration, both handlers can receive the same logical event. Share an idempotency key so only the first handler to save it processes the event.",
+      "details": "- Use `event.id` for snapshot events. For thin events, retrieve the complete event and use its `snapshot_event`, falling back to `event.id` when there is no corresponding snapshot event.\n- Save the key in a shared store that rejects duplicate inserts. Return `200` for a duplicate without processing it again. If processing fails after insertion, delete the key before returning an error so Stripe’s retry can proceed.\n- Verify webhook signatures and allow traffic only from Stripe’s IP addresses. The guide illustrates the pattern with SQLite and JavaScript. The thin handler example uses API version `2026-09-30.endive`.",
+      "change": "",
+      "locator": "Lines 5–17 cover migration, key selection and processing order. Lines 19–57 show SQLite storage, duplicate detection and failure recovery. Line 59 covers webhook security. Lines 61–105 show the snapshot handler and lines 107–155 show the thin handler.",
+      "caption": "December 2026 Stripe webhook migration guide for sharing snapshot and thin event keys, falling back to the thin event ID when unpaired and releasing keys after processing failures.",
+      "definition": "",
+      "answers": [
+        "Developers migrating Stripe webhooks from snapshot to thin events can use this pattern when Stripe may deliver both formats for the same logical event. Verify signatures and allow traffic only from Stripe’s IP addresses. Have both handlers save keys in the same store. The snapshot handler uses `event.id`. The thin handler retrieves the complete event and uses `snapshot_event`, or `event.id` if no snapshot corresponds. The first handler to save the key processes the event. A handler that finds the key returns `200` without repeating the work. If processing fails after insertion, delete the key before returning an error. The JavaScript thin handler illustrates API version `2026-09-30.endive` (December 29, 2026 capture, lines 9–17, 30–45, 48, 59, 75–101 and 109–151).",
+        "During a Stripe snapshot-to-thin webhook migration, a saved key can cause a retry to skip an event whose processing failed. Whichever handler inserted the key must delete it before returning an error if subsequent processing fails. This lets Stripe’s retry attempt processing again. A handler that merely finds an existing key returns `200` without processing the event or releasing that key. The snapshot handler uses `event.id`, while the thin handler uses the retrieved complete event’s `snapshot_event` or falls back to `event.id` when there is no corresponding snapshot event (December 29, 2026 capture, lines 9–15, 48–57, 81–101 and 128–151)."
+      ]
+    },
+    "review": {
+      "job_id": "S5012",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept’s nullable `snapshot_event` description at line 16 agrees with the December 29 capture at lines 13 and 128–131. The source and both standalone answers accurately distinguish the handlers, shared key selection, duplicate response and failure recovery at lines 9–17, 48–57, 75–101 and 123–151. The security guidance matches line 59. The thin handler’s API version is correctly presented as an example. The capture specifies no account eligibility, SDK version or preview restriction. All five quotes and their locations match. The reciprocal link identifies a distinct migration and deduplication guide under the correct heading. No definition change is needed. Independent review found no material omissions, conflicting claims or issues missed by the local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S5012-route"
+      ]
+    },
+    "review_sha256": "1f7afc0b9d9a12c792c020191e06fe03ae014121a645e6a8a5873f280a7fcbac",
+    "worker_sha256": "95fd3e853d4a6078d17d8ff50017fa33deda1c836ca24158f7a260f810c56b77",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

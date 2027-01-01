@@ -1,0 +1,763 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "8c54b89f28d78279902482c9919ece234bfed3d34093547e1467c25072cc5e4f",
+    "decision_checks": {
+      "baseline": "7b4c957a01e8e4a58a54db13f1057d5e51f6b4e1454486d5802868ff2cbb6815",
+      "candidate": "9cc52326a7f7c0c3eb7ec5c972a523ab96bbbcc544db8bdd3b5c06dd996da832",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "How Off-Session Payments work",
+          "How Off Session Payments work"
+        ],
+        [
+          "integrate-with-off-session-payments",
+          "integrate with off session payments"
+        ],
+        [
+          "Migrate from Payment Intents to the Off-Session Payments API",
+          "Migrate from Payment Intents to the Off Session Payments API"
+        ],
+        [
+          "migrate-from-payment-intents",
+          "migrate from payment intents"
+        ],
+        [
+          "Route off-session payments with Orchestration",
+          "Route off session payments with Orchestration"
+        ],
+        [
+          "orchestration"
+        ],
+        [
+          "Smart Retries on Off-Session Payments",
+          "Smart Retries on Off Session Payments"
+        ],
+        [
+          "smart-retries",
+          "smart retries"
+        ]
+      ],
+      "previous_locations": {
+        "smart-retries": [
+          [
+            5,
+            ""
+          ],
+          [
+            14,
+            "## Key Features"
+          ],
+          [
+            16,
+            "## Key Features"
+          ],
+          [
+            44,
+            "## Relationship to Orchestration"
+          ],
+          [
+            46,
+            "## Relationship to Orchestration"
+          ],
+          [
+            56,
+            "## Sources"
+          ]
+        ],
+        "orchestration": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            16,
+            "## Key Features"
+          ],
+          [
+            42,
+            "## Relationship to Orchestration"
+          ],
+          [
+            44,
+            "## Relationship to Orchestration"
+          ]
+        ],
+        "integrate-with-off-session-payments": [
+          [
+            50,
+            "## Sources"
+          ]
+        ],
+        "migrate-from-payment-intents": [
+          [
+            51,
+            "## Sources"
+          ],
+          [
+            54,
+            "## Sources"
+          ]
+        ]
+      },
+      "locations": {
+        "smart-retries": [
+          [
+            5,
+            ""
+          ],
+          [
+            14,
+            "## Key Features"
+          ],
+          [
+            16,
+            "## Key Features"
+          ],
+          [
+            44,
+            "## Relationship to Orchestration"
+          ],
+          [
+            46,
+            "## Relationship to Orchestration"
+          ],
+          [
+            56,
+            "## Sources"
+          ],
+          [
+            65,
+            "## December 2026 documentation"
+          ]
+        ],
+        "orchestration": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            16,
+            "## Key Features"
+          ],
+          [
+            42,
+            "## Relationship to Orchestration"
+          ],
+          [
+            44,
+            "## Relationship to Orchestration"
+          ],
+          [
+            64,
+            "## December 2026 documentation"
+          ]
+        ],
+        "integrate-with-off-session-payments": [
+          [
+            50,
+            "## Sources"
+          ]
+        ],
+        "migrate-from-payment-intents": [
+          [
+            51,
+            "## Sources"
+          ],
+          [
+            54,
+            "## Sources"
+          ],
+          [
+            63,
+            "## December 2026 documentation"
+          ]
+        ],
+        "how off-session payments work": [
+          [
+            62,
+            "## December 2026 documentation"
+          ]
+        ],
+        "migrate from payment intents to the off-session payments api": [
+          [
+            63,
+            "## December 2026 documentation"
+          ]
+        ],
+        "route off-session payments with orchestration": [
+          [
+            64,
+            "## December 2026 documentation"
+          ]
+        ],
+        "smart retries on off-session payments": [
+          [
+            65,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S4066": {
+          "operation": "How Off-Session Payments work",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide documents how a server can create an off-session payment using Stripe JSON API v2 `2026-12-16.preview` or later. Obtain the customer’s consent and attach the saved payment method to the customer in the request. For Accounts v2, use `customer_account` with that account’s attached method. The guide lists saved cards including Apple Pay and Google Pay cards, plus ACH, SEPA, Bacs, Australia BECS and New Zealand BECS direct debits. Connect supports direct charges only. The capture does not establish account eligibility or live availability. (L11–18, L168)\n\nSupply `raw_amount` or eligible one-time Price `items`. Itemized payments exclude custom unit amounts, recurring Prices, application fees, destination transfers and `on_behalf_of`. Use `Stripe-Context` for direct itemized payments on a connected account and complete the tax setup before enabling automatic tax. For cards, classify regular or irregular use with `payment_method_options.card.stored_credential_usage`. Omit it for non-cards. It does not schedule payments. Optional `target_date` must be 3–15 calendar days ahead inclusive. It schedules initial card authorization, while debit processing can begin earlier and funds availability remains uncertain. (L63–91, L124–170)\n\nConfigure a separate HTTPS v2 destination and verify signatures with its own secret. Creation does not establish success. Wait for `v2.payments.off_session_payment.succeeded` before fulfillment. Bank-debit submission can mean `processing`, with success only after guarantee and possible later returns or disputes. Smart Retries requires `retries.enabled=true` at creation. Monitor eligible retries through events. Pausing `pending_retry` does not stop the retry window. Terminal failure ends authorization attempts but still permits retrieval and description or metadata updates. Use Payment Intents or Checkout Sessions for on-session recovery. (L20–61, L174–180, L241, L285–291, L330–359, L443–449)\n\nCancel only in `pending_initial_attempt`, `pending_retry` or `paused`. Authorization can win the race, and successful payments require separate refunds. Use a distinct idempotency key per operation, reuse it for the same request and check payment status before repeating a pause, resume or cancel with an uncertain result. (L363, L429–433)",
+          "limitation_or_failure": "On November 7, 2026, Stripe specified `2026-08-26.preview` for payment requests and showed `2026-10-28.preview` for event destination creation. On December 29, 2026, the integration guide requires JSON API v2 `2026-12-16.preview` or later and illustrates that version for both operations. It explicitly directs the integration to obtain consent, attach the saved method to the customer and restrict Connect use to direct charges. It adds Bacs, Australia BECS and New Zealand BECS to the named debit methods. Separate v2 event setup remains necessary, with December adding HTTPS and verification using the destination’s own secret. (November L11–37, December L11–45)\n\nNovember’s examples used `amount`, `cadence`, `retry_details.retry_strategy=best_available` or an explicit retry policy and returned `pending`. December documents `raw_amount` or itemized one-time Prices excluding custom unit amounts, card-only stored credential classification without scheduling, and `retries.enabled=true` as a prerequisite for Smart Retries. The example returns `pending_initial_attempt`. December adds itemized payment and tax limits, `customer_account` for Accounts v2 customers with attached methods and a `target_date` 3–15 calendar days ahead inclusive. Cards use that initial authorization date, debits may start earlier and availability of funds is unguaranteed. These edits do not establish a retry default, removal of older fields, a compulsory migration or live rollout. (November L55–135, December L63–176, L449)\n\nBoth guides use asynchronous outcomes. December aligns the previously plural success prose with the singular `v2.payments.off_session_payment.succeeded` event and drops November’s capture-specific timing from the table. It explains that bank-debit submission is insufficient for success, which follows guarantee and can still be followed by a return or dispute. November already described guarantee timing for the US bank test method. Both examples retain a mismatched GET ID. (November L47–49, L135–171, L441, December L55–58, L174–211, L533)\n\nNovember said terminal payments allowed no more operations. December expressly allows retrieval and metadata or description updates while ending authorization attempts. It distinguishes missing customers from invalid payment methods, adds cancellation eligibility and race conditions, and calls for a status check before repeating uncertain pause, resume or cancel requests even with the same idempotency key. Cancellation does not refund a success. The 4–8 Smart Retries over 1 week to 2 months and failure on paused-window expiry remain unchanged. December adds event-based tracking without a next-retry timestamp and explains sandbox clock inheritance, precedence and verification. (November L296–330, L374–382, December L330–363, L403–433, L443–470)",
+          "review": "Topic change. Concept L40 directs readers to November’s capture-specific event distinctions as current workflow guidance. November 7 L49 specified automatic and manual capture timing. December 29 L57, L174–180 and L241 describe payment success, method-dependent timing and bank-debit guarantees. Route current outcome guidance to the new December chapter and identify the capture-specific wording as historical. The edit does not establish a change in capture behavior. The source and both standalone answers are independently grounded in the dated captures. They preserve the preview requirement, Connect restriction, customer attachment, deferred-payment timing, asynchronous outcomes, retry eligibility, terminal permissions and cancellation safeguards. The comparison distinguishes examples from requirements and preserves uncertainty about rollout. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the correct operation and approved section. The local checks identified no additional issues."
+        },
+        "S4067": {
+          "operation": "Migrate from Payment Intents to the Off-Session Payments API",
+          "actor_conditions_exceptions_outcome": "On December 29, 2026, Stripe directs businesses with direct Payments integrations using `off_session=true` for recurring or unscheduled business-initiated transactions to replace `POST /v1/payment_intents` with JSON `POST /v2/payments/off_session_payments` using `2026-12-16.preview` or later. The guide excludes Stripe Billing subscriptions and invoices. If capture must be delayed, use `Payment Intents` with `capture_method=manual`. The preview instructions do not establish account eligibility. (December L9–13, L33–45)\n\nCollect and save the customer’s method on-session through `Checkout Sessions` or continue directly with `Setup Intents` to save without charging or `Payment Intents` to charge and save. Later declines or authentication requests remain possible. Pass the customer and saved method IDs with `raw_amount.amount.value` in the smallest currency unit and `raw_amount.amount.currency`, or use `items` for Stripe Prices. `on_behalf_of` and `transfer_data` each require separate private preview access and cannot accompany `items`. For cards, set `payment_method_options.card.stored_credential_usage` to `recurring` or `unscheduled` according to the schedule. Omit it for non-cards. `installment` is unsupported. Explicitly set `retries.enabled` to `true` for eligible retries or `false` to disable them. (December L17–23, L45, L99–128, L177–191)\n\nBefore migrating, set up a separate v2 thin-event destination and verify signatures with its own secret. `pending_initial_attempt` acknowledges creation. Under `v2.payments.off_session_payment.*`, `succeeded` confirms success, `attempt_failed` can precede a retry and `failed` means retries are exhausted or impossible. Fetch the payment using `related_object` and follow `payment_record` when available. Charge-based workflows apply to Stripe attempts creating a `Charge`, with access to the Charge ID property also required for lookup. Other processors reached through Orchestration use payment and attempt records. (December L25–29, L47–75, L124, L132–169)\n\nTest signatures, event handling and both failure paths in the sandbox. Send `Idempotency-Key` and reuse the key, API and account or sandbox for the same operation within 30 days. Keys do not deduplicate across APIs. Keep old payments and retries with their existing handlers, exclude new v2 obligations from old jobs and reconcile by ID before replacing any payment. On rollback, redirect future obligations, continue handling existing v2 payments and retries, and cancel unresolved v2 payments if eligible before moving them back. Confirm the outcome before creating a replacement. (December L130, L193–209)",
+          "limitation_or_failure": "The December 29, 2026 migration guide requires direct integrations to choose `retries.enabled=true` for eligible failures or `false` to disable retries. On November 7, 2026, omitting `retry_details` defaulted to `none`, and `retry_details.retry_strategy=best_available` enabled automatic retries. December’s example explicitly disables retries and establishes no new default. November’s required `cadence` becomes guidance to set `payment_method_options.card.stored_credential_usage` to `recurring` or `unscheduled` for saved cards, exclude `installment` and omit the field for non-cards. December moves `amount.value` and `amount.currency` under `raw_amount.amount`, specifies the smallest currency unit for value and offers `items` for Stripe Prices. Previously listed as unchanged, `on_behalf_of` and `transfer_data` now expressly require separate private preview access and exclude `items`. (November L113–119, L166–180, December L45, L104–128, L177–191)\n\nBoth dates cover direct `off_session=true` integrations for recurring and unscheduled business-initiated payments and exclude Stripe Billing subscriptions and invoices. November required `2026-04-22.preview` for payments and showed `2026-10-28.preview` for destination creation. December specifies `2026-12-16.preview` or later for payments and shows that version for both operations. The SDK reference changes from private to public preview without establishing rollout or account access. December adds `Checkout Sessions` while retaining direct on-session collection and warns explicitly that delayed capture requires `Payment Intents` with `capture_method=manual`. Neither capture guarantees a later charge after authentication. (November L9–23, L33–43, L52–54, L98–100, December L9–23, L33–45, L54–56, L100–102)\n\nThe immediate v2 status changes from `pending` to `pending_initial_attempt`. Both guides require a separate thin-event destination with its own signing secret. `succeeded` confirms success, `attempt_failed` can precede a retry, and `failed` is terminal. November described a `Charge` on every attempt and outcome data in `payment_record`. December limits Charge-based workflows to Stripe attempts that create a `Charge`, conditions Charge ID lookup on property access and identifies `payment_record` as the associated record ID when available. Other processors reached through Orchestration use `PaymentRecord` and `PaymentAttemptRecord`. (November L25–29, L45–51, L113, L144–158, December L25–29, L47–51, L124, L155–169)\n\nNovember advised using an idempotency key and moving production traffic after sandbox validation. December specifies reusing the key, API and account or sandbox for the same operation within 30 days. It adds that keys cannot prevent duplicates across APIs. After testing signatures, event receipt and both failure paths, separate obligations at cutover, keep existing payments and retries with their original integration and reconcile by ID before replacing payments. On rollback, redirect future obligations and continue handling existing v2 payments. Cancel an unresolved v2 payment if eligible and confirm its outcome before moving the obligation back. (November L119, L182–190, December L130, L193–209)",
+          "review": "Topic change. Concept L40 directs readers to the November event and capture distinctions, which include manual capture. December 29 migration L35 explicitly excludes manual capture from Off-Session Payments and directs delayed capture to Payment Intents with `capture_method=manual`. Qualify the old route as historical and direct current readers to the December migration chapter for capture restrictions and asynchronous outcomes (December L35–37, L124, L155–157). Retain the dated November retry guidance and version discrepancy. The new source and both standalone answers are independently grounded in the complete November 7 and December 29 captures. They preserve direct integration scope, Billing exclusions, preview boundaries, required retry selection versus the earlier default, card-only classification, processor and property-access conditions, asynchronous outcomes and duplicate prevention across cutover and rollback. All five quotes match their current locations. The dated evidence link and reciprocal caption resolve to the correct operation and placement. The local checks identified no additional issues."
+        },
+        "S4068": {
+          "operation": "Route off-session payments with Orchestration",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide shows how an integration with access to both the Off-Session Payments and Stripe Orchestration private previews can route off-session card payments across supported processors. Onboard the destination processor and activate a routing configuration. Connect, requests containing raw card data and Smart Retries are excluded (L9–21). Configure sandbox rules in the Dashboard to select a main processor and optionally a retry processor (L23–25). On the server, set `payments_orchestration.enabled=true` for each `POST /v2/payments/off_session_payments` request. Active rules select the processor, so omit processor and routing-rule IDs. The `2026-12-16.preview` example sets `retries.enabled=false` (L27–58). After a test attempt, check **Processor** and **Recent activity** in the Dashboard for the selected processor and matching configuration, or retrieve the `PaymentRecord` referenced by `payment_record` and inspect `processor_details.type`. Confirm the intended routing and check processor-specific limitations. Routing verification alone does not establish payment success or live account eligibility (L60–64).",
+          "limitation_or_failure": "On November 7, 2026, Stripe told users to test with sandbox rules and test payment methods and confirm the intended rule and processor. On December 29, 2026, it added specific post-attempt checks for **Processor** and **Recent activity** in the Dashboard and an alternative lookup of `processor_details.type` on the `PaymentRecord` identified by `payment_record`. These instructions make routing easier to verify without establishing payment success (November L50–52, December L60–64). The server-side creation example moved from `2026-04-22.preview` with `amount`, `cadence=recurring` and empty `metadata` to `2026-12-16.preview` with `raw_amount.amount`, `payment_method_options.card.stored_credential_usage=recurring` and `retries.enabled=false`, omitting `metadata` (November L29–46, December L31–56). Both guides require access to both private previews, an onboarded destination processor, active routing configuration and per-request `payments_orchestration.enabled` opt-in without processor or rule IDs. Both remain card-only and exclude Connect, raw card data and Smart Retries while allowing an optional retry processor in routing rules (November L9–25, L48, December L9–27, L58). The edits establish neither a mandatory migration nor a new retry default, removal of earlier fields or broader availability.",
+          "review": "Topic clear. December 29 adds post-attempt Dashboard checks and a linked PaymentRecord lookup to November’s sandbox routing verification (November L50–52, December L60–64). The source and both standalone answers accurately distinguish routing verification from payment success and preserve both private-preview prerequisites, processor onboarding, active configuration, per-request opt-in, card-only scope, exclusions and optional routing-rule retry processor (November L9–25, L48, December L9–27, L58). The dated request examples and field changes are accurately grounded without inferring migration requirements, retry defaults or rollout (November L29–46, December L31–56). All five quotes match their current locators. Provenance, evidence links and the reciprocal caption under December 2026 documentation are correct. The existing concept’s dated routing scope remains accurate, and its general payment example concerns a separate operation context. Independent review found no material errors or omissions, consistent with the empty local findings."
+        },
+        "S4069": {
+          "operation": "Smart Retries on Off-Session Payments",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide tells merchants using Off-Session Payments to select Smart Retries in Dashboard Payment retries and set `retries.enabled=true` on `POST /v2/payments/off_session_payments` for eligible failures. Set `false` to disable retries. The recurring card example uses `2026-12-16.preview`. The private-preview interest form does not confirm account access. (L9–21, L35–67)\n\nStripe uses AI to schedule Smart Retries within 1, 2 or 3 weeks or 1 or 2 months and recommends 8 tries within 2 weeks as the default. A custom schedule replaces AI scheduling with up to 3 retries per payment and up to 9 days between attempts. For heuristic Direct Debit retries, enable the methods you use in the Dashboard and pass a Direct Debit `PaymentMethod`. Both alternatives use `retries.enabled=true`. By default, Stripe skips automatic retries for the listed issuer hard declines, including `authentication_required`. (L23–39, L69–83, L111–122)\n\nSet up destinations for the required v2 events and subscribe to `v2.payments.off_session_payment.attempt_started` for Smart Retries and custom schedules. Track authorization attempts in `retries.attempts` and inspect the linked `PaymentRecord.failure_details` using a preview API version. A `pending_retry` payment can be paused, but expiry while paused causes `exceeded_retry_window`. Monitor `succeeded` for success and `failed` for failure without further retries, potentially on the first attempt if disabled or non-retryable. Retrieve the `OffSessionPayment` for `failure_reason`. A missing customer produces `customer_invalid`, distinct from `no_valid_payment_method` for a missing method or card or an inactive mandate. (L85–109)",
+          "limitation_or_failure": "On November 7, 2026, Stripe instructed integrators to request `retry_details.retry_strategy=best_available` and inspect the response for `smart`, `scheduled` or `heuristic`. On December 29, 2026, it directs them to set `retries.enabled=true` for eligible failed Off-Session Payments or `false` to opt out. The creation example changes from `2026-04-22.preview` to `2026-12-16.preview`. The guide does not establish removal of the earlier fields, a default if omitted or a mandatory upgrade. (November L29–45, L53–61, December L41–67, L75–83)\n\nThe Dashboard link changes from Revenue Recovery to Payment retries at the same URL. November referred to subscriptions, invoice recovery and an ACH Direct Debit toggle. December describes payment recovery and enabling retries for the Direct Debit methods used. It retains heuristic retries with a Direct Debit `PaymentMethod` but omits November’s explicit AI exclusion. Neither AI support for Direct Debit nor broader eligibility follows from that omission. The Smart Retry windows of 1, 2 or 3 weeks or 1 or 2 months, recommended 8 tries within 2 weeks and custom limits of 3 retries with up to 9 days between attempts remain unchanged. December adds a private-preview interest form without confirming access. (November L9–25, L47–61, December L9–39, L69–83)\n\nNovember directed readers to `retry_details.attempts` and `last_authorization_attempt_error`. December directs them to `retries.attempts` and the linked `PaymentRecord.failure_details` retrieved with a preview API version. It retains the required event list and manual pause from `pending_retry`, including failure if the window expires while paused. It clarifies that `v2.payments.off_session_payment.failed` can occur on the first attempt when retries are disabled or impossible, beyond November’s exhaustion description. It adds `customer_invalid` for a missing customer, `payment_method_currency_invalid` for an unsupported payment currency and `rejected_by_partner` for partner rejection or an unrecoverable processing error. A missing method or card or inactive mandate remains `no_valid_payment_method`. December changes the issuer hard-decline prohibition to a default and drops `transaction_not_allowed` from the list without establishing retry eligibility for that code. (November L63–98, December L85–124)",
+          "review": "Topic clear. Concept L14 and L22–30 explicitly preserve November guidance. L20 correctly identifies the December request as an example. The new source and both standalone answers are grounded in the November 7 and December 29 captures. They distinguish retry eligibility from execution, preserve policy limits and Direct Debit prerequisites, and accurately explain the changed request fields, preview examples, failure diagnostics and first-attempt terminal failure. They preserve the December hard-decline default without inferring eligibility for the omitted code or AI support for Direct Debit. The interest form establishes no account access or rollout. All five quotes match their December locations. The dated evidence link and reciprocal caption resolve to the correct operation under the pinned December 2026 documentation heading. Independent review found no material issue beyond the empty automated findings."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-off-session-payments.md",
+          "line": 40,
+          "old": "3. For direct creation, Stripe attempts authorization after returning the create response. For [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|bulk payments]], Stripe attempts authorization while processing each batch line. The result is a snapshot after the initial attempt. Eligible retries can continue after batch completion. A separate v2 event destination reports authorization attempts and outcomes. See [[source-stripe-off-session-payments-api#Asynchronous attempts and outcomes|the event and capture distinctions]].",
+          "new": "3. For direct creation, Stripe attempts authorization after returning the create response. For [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|bulk payments]], Stripe attempts authorization while processing each batch line. The result is a snapshot after the initial attempt. Eligible retries can continue after batch completion. A separate v2 event destination reports authorization attempts and outcomes. The [[source-stripe-off-session-payments-api#December 29, 2026 · How Off-Session Payments work|December 29 integration guide]] ties fulfillment to `v2.payments.off_session_payment.succeeded`. For ACH and SEPA Direct Debit, submission to the network is not success. Stripe sends the event once the debit is guaranteed. A later return or dispute is still possible. The [[source-stripe-off-session-payments-api#December 29, 2026 · Migrate from Payment Intents to the Off-Session Payments API|December 29 migration guide]] rules out manual capture. For delayed capture use Payment Intents with `capture_method=manual`. See [[source-stripe-off-session-payments-api#Asynchronous attempts and outcomes|the November event and capture guidance]] for historical context.",
+          "evidence": {
+            "S4066": {
+              "57": "| `v2.payments.off_session_payment.succeeded` | Sent when the payment succeeds. |",
+              "174": "Stripe authorizes the payment asynchronously after responding to your create request. The timing depends on the payment method and any deferred-payment configuration. Stripe sends events to your event destination as the payment progresses.",
+              "176": "Bank-debit payments have an asynchronous lifecycle. An ACH or SEPA Direct Debit payment can remain in `pending_initial_attempt` until Stripe submits it to the payment network, then move to `processing`. Submission doesn’t mean the payment succeeded. Stripe sends `v2.payments.off_session_payment.succeeded` after the bank-debit payment is guaranteed, or handles a failure according to its retry policy. Processing times differ by payment method, and a successful payment can still be returned or disputed later.",
+              "180": "You receive a `v2.payments.off_session_payment.succeeded` event. The payload contains the ID of the `OffSessionPayment` object, which you can retrieve with the API.",
+              "241": "After you receive this event, you can move forward with fulfilling the customer’s order."
+            },
+            "S4067": {
+              "35": "- **Automatic capture**: Off-Session Payments doesn’t support manual capture. If you need to authorize a payment and capture it later, use Payment Intents with `capture_method=manual`."
+            }
+          }
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S4066": "97dc6b8a8b2db9bb8934b1a3a0b4e45b3f27480633f8e16c54be996ee8720095",
+      "S4067": "ba4c9bc75d017a04d57e2e979d09bec518d8c253667a6b1fe0b8b740dc8afb13",
+      "S4068": "22f1529da0bcf336043f638b1fb88a27e8da453e4335d85cb41af5e19eecfe93",
+      "S4069": "dd19c8e472f903dd44b2afe04f17bc09c6c55e89a8bb8a50047350426751576d"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-off-session-payments-api.md": "aab6a6cb3cdc3d954fae7366be9671c2a3232e2b49b30f874c9d4854a8193558",
+      "wiki/sources/source-stripe-payments-off-session-payments-orchestration.md": "4c0e24b23249788f77f410474ebafb7bcd8af80b3767da8aff001647baf95e45",
+      "wiki/concepts/stripe-off-session-payments.md": "9cc52326a7f7c0c3eb7ec5c972a523ab96bbbcc544db8bdd3b5c06dd996da832"
+    },
+    "changes": {
+      "wiki/concepts/stripe-off-session-payments.md": {
+        "before": "7b4c957a01e8e4a58a54db13f1057d5e51f6b4e1454486d5802868ff2cbb6815",
+        "after": "9cc52326a7f7c0c3eb7ec5c972a523ab96bbbcc544db8bdd3b5c06dd996da832",
+        "patch": "--- \n+++ \n@@ -35,11 +35,11 @@\n \n ## Workflow\n \n 1. Obtain explicit consent to save the customer’s payment method and charge it off-session. Record and retain the written agreement covering the transactions, timing, frequency, amount calculation and, for subscriptions, the cancellation policy. Charge only within the agreed terms. Save the method using Checkout Sessions, Payment Intents or Setup Intents. See [[stripe-saved-payment-methods]] and the [[source-stripe-off-session-payments-api#December 29, 2026 · The Off-Session Payments API|December 29 guide]].\n 2. Pass the saved `payment_method` ID to the Off-Session Payments API\n-3. For direct creation, Stripe attempts authorization after returning the create response. For [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|bulk payments]], Stripe attempts authorization while processing each batch line. The result is a snapshot after the initial attempt. Eligible retries can continue after batch completion. A separate v2 event destination reports authorization attempts and outcomes. See [[source-stripe-off-session-payments-api#Asynchronous attempts and outcomes|the event and capture distinctions]].\n+3. For direct creation, Stripe attempts authorization after returning the create response. For [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|bulk payments]], Stripe attempts authorization while processing each batch line. The result is a snapshot after the initial attempt. Eligible retries can continue after batch completion. A separate v2 event destination reports authorization attempts and outcomes. The [[source-stripe-off-session-payments-api#December 29, 2026 · How Off-Session Payments work|December 29 integration guide]] ties fulfillment to `v2.payments.off_session_payment.succeeded`. For ACH and SEPA Direct Debit, submission to the network is not success. Stripe sends the event once the debit is guaranteed. A later return or dispute is still possible. The [[source-stripe-off-session-payments-api#December 29, 2026 · Migrate from Payment Intents to the Off-Session Payments API|December 29 migration guide]] rules out manual capture. For delayed capture use Payment Intents with `capture_method=manual`. See [[source-stripe-off-session-payments-api#Asynchronous attempts and outcomes|the November event and capture guidance]] for historical context.\n \n ## Relationship to Orchestration\n \n The November companion describes [[stripe-orchestration|Orchestration]] for Off-Session Payments as a separate card-only routing path with access to both previews, an onboarded processor, an active configuration and per-request opt-in. It excludes Connect, raw card data and Smart Retries. A routing rule can name an optional retry processor. See [[source-stripe-off-session-payments-api#Separate Orchestration path|the dated routing scope]].\n \n@@ -57,8 +57,13 @@\n \n - [[source-stripe-off-session-payments-api]] — overview: features, API, compatible APIs, compliance\n \n ## December 2026 documentation\n \n+- [[source-stripe-off-session-payments-api#December 29, 2026 · How Off-Session Payments work|How Off-Session Payments work]] — Stripe’s server-side Off-Session Payments integration guide for API v2 `2026-12-16.preview` or later covers saved payment methods, Connect direct charges only, asynchronous outcomes and retry controls.\n+- [[source-stripe-off-session-payments-api#December 29, 2026 · Migrate from Payment Intents to the Off-Session Payments API|Migrate from Payment Intents to the Off-Session Payments API]] — Stripe migration guide for direct off-session `Payment Intents` integrations moving to `2026-12-16.preview` or later, covering automatic capture, asynchronous outcomes and duplicate prevention during cutover.\n+- [[source-stripe-payments-off-session-payments-orchestration#December 29, 2026 · Route off-session payments with Orchestration|Route off-session payments with Orchestration]] — Stripe Orchestration private-preview guide for routing off-session card payments, with a `2026-12-16.preview` server-side example and post-attempt Dashboard and `PaymentRecord` checks.\n+- [[source-stripe-off-session-payments-api#December 29, 2026 · Smart Retries on Off-Session Payments|Smart Retries on Off-Session Payments]] — Stripe Off-Session Payments Smart Retries guide covering Dashboard policies, the `2026-12-16.preview` creation example, Direct Debit retries and failure tracking.\n+\n - [[source-stripe-payments-off-session-payments-batch-payments#December 29, 2026 · Process off-session payments in bulk|Process off-session payments in bulk]] — Stripe Batch Jobs API private-preview guide for bulk off-session payments, including Connect account selection, `2026-12-16.preview` or later for job creation, final payment tracking and duplicate prevention.\n \n - [[source-stripe-off-session-payments-api#December 29, 2026 · The Off-Session Payments API|The Off-Session Payments API]] — Stripe Off-Session Payments overview covering consent to save and charge a payment method off-session and the `2026-12-16.preview` recurring card request example."
+      }
+    },
+    "evidence": {
+      "S4066": "4cb420c2cabcfed38a792456a3b3b1c18e93d11cf658d78519ae2103aa331ff4",
+      "S4067": "920a48ddb242ac5578052b167ab53ac71890aa6f86dc4bf1186f9275a9cd666f",
+      "S4068": "5d78efcefcf3a0fa687b77db21eedb05de49f4dce46710bbcf141222d69650e6",
+      "S4069": "abee056a6cb4e03d49139a47f502efa5c039d4419293457bd36ee3acc38aae3a"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "26135e032e7cd2121378d01a9eb6f1e8e5072306019ef12fc73eb52eb3346969",
+    "checksum": "715fa978b960c1b9cbbb8bb3e9093531173576e77372de70c4bc8558377429e0",
+    "packet": "8c54b89f28d78279902482c9919ece234bfed3d34093547e1467c25072cc5e4f",
+    "index": "d5b1486dd30f327f03b243eb2a5bed422b63b5a79b435bf2f050acbd4489e7fe",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 92,
+    "owners": [
+      "S4066",
+      "S4067",
+      "S4068",
+      "S4069"
+    ],
+    "start": 1906364.274504958,
+    "ready": 1906364.834566416
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "All four December 29 links resolve independently to the correct chapters with accurate operation and preview scope. The workflow repair correctly ties fulfillment to the succeeded event, preserves bank-debit guarantee and later-return qualifications, and directs delayed capture to Payment Intents with manual capture. November capture guidance, retry behavior, request examples and version discrepancies remain explicitly historical. The combined topic distinguishes direct integration from Billing, Connect direct charges from card-only Orchestration, and optional processor retries from Smart Retries. No material contradiction, misleading workflow or navigation error remains.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2027-01-01T02:33:25+00:00",
+    "job": "S4066",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "921163b6448323419ece5155c4fd957386d22ff4c448dae0b3d4f5aa6b2f05f9",
+    "deadline": 245,
+    "bytes": 156841,
+    "thread_sha256": "41a19e46d6dd9c3d09f12ccaf1a554d1361cd04a555e1f7a64a3b201c0e36d8a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 44988,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 131,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2027-01-01T02:33:33+00:00",
+    "elapsed": 8.758013834012672,
+    "answer": "6ba6dec2d87a4a2b78de491c297c7bea3dc5ec2044754af787eb89d4599e2b68"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:33:25+00:00",
+    "job": "S4066",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "921163b6448323419ece5155c4fd957386d22ff4c448dae0b3d4f5aa6b2f05f9",
+    "deadline": 245,
+    "bytes": 156841,
+    "thread_sha256": "41a19e46d6dd9c3d09f12ccaf1a554d1361cd04a555e1f7a64a3b201c0e36d8a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 44988,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 131,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2027-01-01T02:33:33+00:00",
+    "elapsed": 8.758013834012672,
+    "answer": "6ba6dec2d87a4a2b78de491c297c7bea3dc5ec2044754af787eb89d4599e2b68"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "8c54b89f28d78279902482c9919ece234bfed3d34093547e1467c25072cc5e4f",
+    "outputs": {
+      "wiki/sources/source-stripe-off-session-payments-api.md": "aab6a6cb3cdc3d954fae7366be9671c2a3232e2b49b30f874c9d4854a8193558",
+      "wiki/sources/source-stripe-payments-off-session-payments-orchestration.md": "4c0e24b23249788f77f410474ebafb7bcd8af80b3767da8aff001647baf95e45",
+      "wiki/concepts/stripe-off-session-payments.md": "9cc52326a7f7c0c3eb7ec5c972a523ab96bbbcc544db8bdd3b5c06dd996da832"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "All four December 29 links resolve independently to the correct chapters with accurate operation and preview scope. The workflow repair correctly ties fulfillment to the succeeded event, preserves bank-debit guarantee and later-return qualifications, and directs delayed capture to Payment Intents with manual capture. November capture guidance, retry behavior, request examples and version discrepancies remain explicitly historical. The combined topic distinguishes direct integration from Billing, Connect direct charges from card-only Orchestration, and optional processor retries from Smart Retries. No material contradiction, misleading workflow or navigation error remains.",
+      "required_changes": []
+    }
+  },
+  "source/1/chapter-preflight.json": {
+    "title": "December 29, 2026 · How Off-Session Payments work",
+    "baseline": "c2479cc66b8d0539a570c794cddb9f8ea2c672af458ac9c56ac7b1de294de55f",
+    "order": "7791a6b371424c388ec6dc472ee14adf13012707390cc28e6c469125b831253e",
+    "at": "2027-01-01T02:23:19+00:00"
+  },
+  "source/1/checks.json": {
+    "job": "S4066",
+    "stage": "source",
+    "raw_sha256": "408f55db0503fe0d193f2adba85929024f678b1ccc0867a92971a9ae15c6a15a",
+    "result_sha256": "14404e1956b394892b9550dc46b86f445221dbeceff8cf31bc8e4e2d5079bbed",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S4066",
+    "receipt": "0f00556f4e1c70dc00ca8513abd10c3d48962d370e78afe390064f2bf7738c29",
+    "cues": "c64898954e5fce204fa64a0daef247c67a8d90f9cb7518786661e7bd4e65ae7f",
+    "findings": [],
+    "seconds": 0.0024564159102737904
+  },
+  "source/1/handoff.json": {
+    "ready": 1905821.386777291,
+    "suffix": "9c6062e4c22bcbe80eca172b370e9b851e0cc2dd4e0287b2ec04f270f6b34a8d",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "0f00556f4e1c70dc00ca8513abd10c3d48962d370e78afe390064f2bf7738c29",
+    "input": "a558c55a6f0f81623c75173db40a3a18b7e7b59c453d50bd7cd3650e4f9eec32"
+  },
+  "source/1/input.json": {
+    "job_id": "S4066",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-off-session-payments-api.md",
+    "canonical_url": "https://docs.stripe.com/payments/off-session-payments/integrate-with-off-session-payments",
+    "raw_path": "raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29.md",
+    "raw_sha256": "408f55db0503fe0d193f2adba85929024f678b1ccc0867a92971a9ae15c6a15a",
+    "concept": "stripe-off-session-payments",
+    "source_baseline": "c2479cc66b8d0539a570c794cddb9f8ea2c672af458ac9c56ac7b1de294de55f",
+    "concept_baseline": "7b4c957a01e8e4a58a54db13f1057d5e51f6b4e1454486d5802868ff2cbb6815"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "526884ffcd716433aacf12fb1174336bb7ed830c83371466fc5b216c142df036",
+      "worker": "b9fe0fc0bf6ebe21f0f70e87396e8ced0da70690b96e50f54c8501801b1a7524",
+      "reviewer": "35be59d3adeda4aee03a8b4294c23b655c8afc4ad57b4287b17f0969c02b46fc",
+      "time": 1905758.580130416,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "526884ffcd716433aacf12fb1174336bb7ed830c83371466fc5b216c142df036",
+      "worker": "b9fe0fc0bf6ebe21f0f70e87396e8ced0da70690b96e50f54c8501801b1a7524",
+      "reviewer": "35be59d3adeda4aee03a8b4294c23b655c8afc4ad57b4287b17f0969c02b46fc",
+      "time": 1905821.378556458,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "526884ffcd716433aacf12fb1174336bb7ed830c83371466fc5b216c142df036",
+      "worker": "b9fe0fc0bf6ebe21f0f70e87396e8ced0da70690b96e50f54c8501801b1a7524",
+      "reviewer": "1c69c9273fdf67b8141573b485a649ed7305f85ef5f04c9de252b8489f04783d",
+      "time": 1905821.390277333,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "526884ffcd716433aacf12fb1174336bb7ed830c83371466fc5b216c142df036",
+      "worker": "b9fe0fc0bf6ebe21f0f70e87396e8ced0da70690b96e50f54c8501801b1a7524",
+      "reviewer": "1c69c9273fdf67b8141573b485a649ed7305f85ef5f04c9de252b8489f04783d",
+      "time": 1905834.155800166,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S4066",
+      "target": "wiki/concepts/stripe-off-session-payments.md",
+      "version": "7b4c957a01e8e4a58a54db13f1057d5e51f6b4e1454486d5802868ff2cbb6815",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.04272520891390741
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4066",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Off-Session Payments API\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/off-session-payments\"\nraw_files:\n  - \"stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29.md\"\n  - \"stripe-payments-off-session-payments-2026-12-29.md\"\n  - \"stripe-payments-off-session-payments-smart-retries-2026-11-07.md\"\n  - \"stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07.md\"\n  - \"stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07.md\"\n  - \"stripe-payments-off-session-payments-2026-11-07.md\"\n  - \"stripe-off-session-payments-api-2026.md\"\ntags: [stripe, off-session, recurring, smart-retries, multi-processor, v2-api, payment-method]\n---\n\n## December 29, 2026 · How Off-Session Payments work\n\nStripe’s December 29, 2026 integration guide explains how a server can charge a customer’s saved payment method using JSON API v2 `2026-12-16.preview` or later. Authorization runs asynchronously, so the integration must track payment outcomes through a separate v2 event destination.\n\n- Obtain consent for future off-session payments and attach the saved method to the customer being charged. For an Accounts v2 customer, use `customer_account` instead of `customer` and a method attached to that account. Supported methods include saved cards, including those saved through Apple Pay or Google Pay, and ACH, SEPA, Bacs, Australia BECS and New Zealand BECS direct debits. Connect supports direct charges only. (L11–18, L168)\n- Send `POST /v2/payments/off_session_payments` with either `raw_amount` for the final amount and currency or `items` for one-time Stripe Prices without custom unit amounts. Recurring Prices are excluded. For cards, set `payment_method_options.card.stored_credential_usage` to `recurring` or `unscheduled` according to the schedule. This classifies usage without scheduling payments. Omit it for non-card methods. (L63–91, L124–126)\n- For itemized payments directly on a connected account, use `Stripe-Context`. Itemized payments exclude application fees, destination transfers and `on_behalf_of`. Before enabling `automatic_tax.enabled`, configure Stripe Tax with the business address and ensure Stripe can determine the customer’s tax location, product tax codes and price tax behavior. Read subtotal and tax in `total_details`. (L126–166)\n- Optional `target_date` must be 3–15 calendar days ahead inclusive in `YYYY-MM-DD` format. Stripe schedules initial card authorization for that date. Bank debits can start earlier, and funds availability is unguaranteed. (L170)\n- Use HTTPS and verify signatures with the separate v2 destination’s signing secret before processing events. A successful create request produces `created`. Wait for `v2.payments.off_session_payment.succeeded` before fulfillment. ACH and SEPA debits can move from `pending_initial_attempt` to `processing` on network submission. Bank-debit success follows the guarantee, and subsequent returns or disputes remain possible. (L20–61, L174–180, L239–241)\n- Use the event’s `related_object.id` to retrieve the payment. The illustrated GET path uses `osp_test_12345abc`, while the event and response identify `osp_test_123456abcedf`. Retrieve the `PaymentRecord` referenced by `payment_record` using a preview API version and inspect `failure_details` for an attempt failure. (L180–211, L239, L245–285)\n- Smart Retries requires `retries.enabled=true` at creation. Dashboard Payment retries allows 4–8 retries over 1 week to 2 months. Track eligible attempts through events because there is no next-retry timestamp. `attempt_failed` indicates retries remain. Pause only from `pending_retry` and explicitly resume before the window expires or the payment fails with `exceeded_retry_window`. (L56–58, L287, L343–359, L443–449)\n- `failed` signals exhausted retries or a non-retryable failure. Inspect `failure_reason`. A missing customer is `customer_invalid`, distinct from `no_valid_payment_method` for a missing method or card or an inactive mandate. Terminal payments allow retrieval and metadata or description updates but no further authorization attempts. Use Payment Intents or Checkout Sessions for on-session recovery. (L58, L291, L330–339, L403–414)\n- Cancellation is possible only in `pending_initial_attempt`, `pending_retry` or `paused` and can fail if authorization starts or finishes first. Processing and terminal payments cannot be canceled. Refund successful payments separately. Use a unique `Idempotency-Key` per operation and reuse it for the same request. After an uncertain pause, resume or cancel response, retrieve the current status before retrying because even the same key cannot ensure the operation remains valid. (L363, L427–433)\n- Use a sandbox secret key for testing. An explicit `test_clock` overrides a clock inherited from the customer at creation. Later customer clock changes do not attach a clock to existing payments. After `pending_retry`, advance a separate clock by the configured retry period, wait for `ready`, then check payment status and increased `retries.attempts`. The guide supplies card and US bank account failure-then-success test methods. (L451–470, L528–533)\n\nOn November 7, 2026, the guide specified `2026-08-26.preview` for payment requests and illustrated `2026-10-28.preview` for event destination creation. On December 29, 2026, it requires `2026-12-16.preview` or later and illustrates that version for both operations. It adds explicit consent, attachment, Connect direct-charge and HTTPS signature-verification instructions and expands the named debit methods. Both captures require separate v2 event setup. (November L11–37, December L11–45)\n\nNovember illustrated `amount`, `cadence`, `retry_details.retry_strategy=best_available` or an explicit retry policy, and initial status `pending`. December documents `raw_amount` or `items`, card-only usage classification, `retries.enabled=true` for Smart Retries and an example initial status of `pending_initial_attempt`. It adds itemization and tax restrictions, Accounts v2 customer selection and deferred-payment timing. The examples alone do not establish removal of earlier fields, a retry default or a mandatory migration for existing integrations. (November L55–135, December L63–176, L449)\n\nNovember’s success prose used a plural event name despite the singular subscription, table and payload. December consistently uses `v2.payments.off_session_payment.succeeded` and replaces the capture-specific table wording with payment success. It explains bank-debit guarantees and possible later returns or disputes. Both captures retain the mismatched example GET ID. November’s blanket prohibition on further terminal operations gives way to explicit retrieval and metadata or description updates, with no further authorization attempts. December also adds cancellation limits, request retry safeguards, listing and expanded sandbox clock instructions. Smart Retry limits and the paused-window expiry consequence remain unchanged. (November L25–53, L135–171, L296–330, L374–382, L440–441, December L33–61, L174–211, L330–363, L403–470, L532–533)\n\nEvidence — [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29|How Off-Session Payments work, December 29]] · Before you begin L9–18, Register an event destination L20–61, Create an off-session payment L63–170, Listen for events L172–287, Handle terminal states L289–339, pause and cancellation L341–401, updates and listing L403–425, Handle idempotency L427–433, Payment Records and Smart Retries L435–449, sandbox and test methods L451–533\n\n## December 29, 2026 · The Off-Session Payments API\n\nA merchant can initiate a recurring or unscheduled payment against a saved payment method in one request and let Stripe handle retries. The December 29, 2026 overview illustrates a recurring card request using `2026-12-16.preview` without establishing authorization success or account eligibility.\n\n- Obtain explicit consent for both saving the payment method and charging it off-session. Use it only as agreed, retain the written agreement and comply with applicable laws, regulations and network rules. Cover the specified transactions, timing, frequency, amount calculation and, for subscriptions, cancellation policy. (L49–62)\n- Checkout Sessions can save a method with or without an initial payment and requires line item details. Payment Intents lets you calculate and supply the final amount using your own checkout logic. Setup Intents saves details without an initial charge for recurring payments or a one-time payment priced later. (L39–47)\n\nOn November 7, 2026, the `2026-04-22.preview` example used `amount`, `cadence=recurring` and `retry_details.retry_strategy=best_available` (L15–32). On December 29, 2026, the same POST example used `2026-12-16.preview`, `raw_amount.amount`, `payment_method_options.card.stored_credential_usage=recurring` and `retries.enabled=true` (L13–35). These are example changes without a stated migration requirement. December omits November’s private-preview notice and access form, which leaves availability unresolved (November L9, L61–73, December L5–11, L37, L62). December explicitly names Stripe Checkout and clarifies consent for both saving and off-session charging. The collection choices, use restrictions and written agreement obligations remain consistent (November L36–59, December L39–62).\n\nEvidence — [[raw/stripe-payments-off-session-payments-2026-12-29|The Off-Session Payments API, December 29]] · How it works L9–37, Compatible APIs L39–47, Compliance L49–62\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/off-session-payments/smart-retries\n\nThe November 7, 2026 guide described how to configure automatic retries for eligible failed Off-Session Payments, request a retry strategy through the v2 API and monitor authorization attempts and terminal failures.\n\n- In Dashboard Revenue Recovery, the guide directed users to select a Smart Retry policy for subscriptions. The available windows were 1, 2 or 3 weeks, or 1 or 2 months. Stripe recommended 8 tries within 2 weeks as the default. AI scheduling considered payment method usage, time of day and card network processing patterns. (L13–25)\n- The `POST /v2/payments/off_session_payments` example used `2026-04-22.preview` and set `retry_details.retry_strategy` to `best_available` in the JSON body to request retry eligibility. The response identified the applied strategy, with `smart` indicating AI-based retries. (L29–45)\n- Selecting **Custom retry schedule** in Revenue Recovery opted out of AI scheduling and allowed up to 3 retries per payment with up to 9 days between attempts. The request still used `best_available`, and the response showed `scheduled` for a custom schedule. (L47–53)\n- Direct Debit used rule-based heuristic retries because AI-based retries were unavailable. The Dashboard instructions specifically named the ACH Direct Debit retries toggle. The creation request used a Direct Debit `PaymentMethod` and `best_available`, with `heuristic` identifying the applied strategy. (L55–61)\n- For Smart Retries and custom schedules, the guide directed users to subscribe to `v2.payments.off_session_payment.attempt_started` to track attempts. It also required event destinations for events including `created`, `attempt_failed`, `succeeded`, `failed`, `paused` and `resumed` under the same event prefix. (L65, L77–84)\n- `retry_details.attempts` counted authorization attempts so far, and `last_authorization_attempt_error` supplied the specific decline reason. A payment awaiting retries had status `pending_retry` and could be paused manually to halt retries temporarily. The guide linked elsewhere for pause and resume procedures. (L67–75)\n- After retry exhaustion, Stripe described a `v2.payments.off_session_payment.failed` event and `failed` status. The listed `failure_reason` values were `retries_exhausted` for unsuccessful completion of all scheduled retries, `exceeded_retry_window` when the window elapsed before a paused payment resumed, and `no_valid_payment_method` when the method was detached from the customer, the underlying card was deleted or the attached mandate was deactivated. (L69–73)\n- Issuer hard declines prevented automatic retries for `incorrect_number`, `lost_card`, `pickup_card`, `stolen_card`, `revocation_of_authorization`, `revocation_of_all_authorizations`, `authentication_required`, `highest_risk_level` and `transaction_not_allowed`. (L88–98)\n\n## November 2026 · payments/off-session-payments/migrate-from-payment-intents\n\nThe November 7, 2026 migration guide covered direct Payments integrations using `off_session=true` for recurring and unscheduled business-initiated payments. It excluded Stripe Billing subscriptions and invoices. The migration moved authorization to an asynchronous v2 flow while retaining on-session payment method collection and Charge-based workflows.\n\n- The guide retained Setup Intents with `usage=off_session` for saving without charging and Payment Intents with `setup_future_usage=off_session` for charging and saving together. Issuers could still decline later payments or require further authentication. (L15–23)\n- The guide replaced `POST /v1/payment_intents` with `POST /v2/payments/off_session_payments`. It required JSON and an explicit preview version header. The create response returned `pending`, with authorization results delivered by webhook. (L33–43, L77–113)\n\n> [!warning] Contradiction\n> The migration guide required `2026-04-22.preview` for payment requests and showed it for creation and retrieval (L13, L41, L98–100, L151–153). The November integration guide specified `2026-08-26.preview` for payment requests. The captures do not reconcile these instructions. The migration guide’s `2026-10-28.preview` example was for creating an event destination (L52–54).\n\n- The JSON body mapped `amount` and `currency` to `amount.value` and `amount.currency`. Customer and saved PaymentMethod IDs carried over. The endpoint replaced `off_session=true`, authorization needed no confirmation step, and the saved method determined its type. Required `cadence` classified regular payments as `recurring` and merchant-initiated payments without a fixed schedule as `unscheduled` for network compliance. (L115, L160–179)\n- Omitting `retry_details` defaulted to `none`, disabling automatic retries. Setting `retry_details.retry_strategy=best_available` let Stripe choose a retry schedule for the payment method. The guide advised sending an idempotency key to avoid duplicate payment objects when retrying creation or encountering network failures. (L117–119, L180)\n- Before migration, the guide required a separate v2 destination for thin events and signature verification with that destination’s own signing secret. The example also subscribed to `canceled`, `paused` and `resumed` without defining those transitions. (L45–73)\n- The guide replaced off-session PaymentIntent success and failure handlers with `v2.payments.off_session_payment.*` handlers. `succeeded` indicated success, `attempt_failed` identified one failed authorization that might be retried, and `failed` indicated terminal failure when retries were exhausted or impossible. (L121–146)\n- The thin event’s `related_object` supplied the ID for fetching the full payment. `payment_record` held outcome data. For each attempt, the guide located the Charge ID at `processor_details.stripe.charge` on the Payment Attempt Record. Existing Charge-based refund, dispute, reconciliation and balance reporting workflows could continue. (L25–29, L148–158)\n- Before moving production traffic, the guide called for sandbox verification of destination signatures, event receipt and processing, and both `attempt_failed` and terminal `failed` handling. (L182–190)\n\n## November 2026 · payments/off-session-payments/integrate-with-off-session-payments\n\nThe November 7, 2026 integration guide described the server-side v2 preview flow for charging saved payment methods, tracking asynchronous authorization outcomes, managing retries and testing recovery in a sandbox.\n\n- The guide listed cards, Apple Pay, Google Pay, SEPA Direct Debit and ACH Direct Debit. It required JSON requests and responses under API v2 and specified `2026-08-26.preview` for payment requests. Its separate v2 event destination example used `2026-10-28.preview`. Existing v1 webhooks required separate v2 setup. (L11–35)\n- The server supplied the saved Customer and PaymentMethod IDs, amount and currency. The create examples showed `retry_details.retry_strategy` set to `best_available` or an optional explicit `retry_details.retry_policy` ID in the JSON body. Authorization began after the create response. (L55–75, L110–135)\n- The event table placed `succeeded` immediately after successful authorization for automatic capture or immediately after the capture endpoint call for manual capture. The guide allowed fulfillment after receiving the success event. (L49, L201–203)\n- The subscription, table and example payload used `v2.payments.off_session_payment.succeeded`, while the success prose used plural `off_session_payments`. The example's top-level `evt_` ID identified the event. `related_object.id` and `related_object.url` identified payment `osp_test_123456abcedf`. The illustrated GET URL instead used `osp_test_12345abc`, while its response returned `osp_test_123456abcedf`. (L25–32, L49, L139–171)\n- The payment's `payment_record` linked to authorization and failure information across all attempts and outcomes. For `attempt_failed` with Smart Retries remaining, the guide advised continuing to listen while Stripe retried automatically. The example showed `pending_retry`. (L48, L183–201, L205–251, L366–368)\n- A server could pause a `pending_retry` payment and explicitly resume scheduled retries. The retry window continued while paused. Expiry caused terminal failure with `exceeded_retry_window`. The cancel endpoint terminated the payment or subsequent retries. The event table also listed `paused`, `resumed` and `canceled`. (L51–53, L304–330, L360)\n- The guide described `failed` after retry exhaustion or a non-retryable decline. Other documented failure details included `retries_exhausted` and `no_valid_payment_method` following payment method detachment, card deletion or mandate deactivation. Terminal failure precluded further operations on that payment. Collecting payment back on-session required another API such as PaymentIntents or CheckoutSessions. (L50, L253–255, L296–302)\n- Dashboard Revenue Recovery settings allowed 4–8 Smart Retries over 1 week to 2 months. Stripe selected retry times within those settings. (L372–376)\n- Testing without moving real money required a sandbox and its secret key. Advancing a supplied `test_clock` triggered scheduled retries. `pm_osp_decline_then_succeed` simulated a card decline followed by success. `pm_osp_usBankAccount_decline_then_succeed` simulated insufficient funds followed by a successful retry. The test debit remained pending until network submission and succeeded only after the guarantee event. (L378–402, L436–441)\n\n## Summary\n\nStripe's November 7, 2026 overview calls the v2 Off-Session Payments API a private preview for initiating recurring or unscheduled payments against saved payment methods. It adds an email access request and registration example. Stripe describes follow-up contact after a request. May 11 linked the preview API reference without the request form.\n\n## Create an off-session payment\n\nThe November overview shows a server-side, secret-key-authenticated JSON `POST /v2/payments/off_session_payments`. Its example sends amount value and currency, Customer and saved PaymentMethod IDs, recurring cadence, metadata and `retry_details.retry_strategy` set to `best_available`. The May Node example uses `stripe.v2.payments.offSessionPayments.create` with the same example fields and links the [preview object reference](https://docs.stripe.com/api/v2/payments/off-session-payments/object.md?api-version=preview).\n\nThe November overview example uses `2026-04-22.preview`. The separate November integration guide specifies `2026-08-26.preview` for v2 payment requests and uses `2026-10-28.preview` to create a v2 event destination. These are operation-specific instructions and example headers. Compatible versions for a given account require their own evidence. [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07|November integration guide]]\n\n## Retry strategy\n\nThe `best_available` request value asks Stripe to use an eligible strategy. The companion guide documents three applied response values:\n\n| Response | Strategy |\n| --- | --- |\n| `smart` | Smart Retries chooses retry times using AI inference |\n| `scheduled` | Configured custom retry schedule |\n| `heuristic` | Rule-based retries for Direct Debit, where AI-based retries are unavailable |\n\nAn OffSessionPayment can enter `pending_retry`. A hard decline such as `authentication_required` prevents automatic retries. A scheduled attempt leaves the future authorization outcome open. [[raw/stripe-payments-off-session-payments-smart-retries-2026-11-07|November Smart Retries guide]]\n\n## Separate Orchestration path\n\nThe May overview described multi-processor routing across supported processors. The November overview omits that paragraph. The separate November routing guide documents Off-Session Payments with [[stripe-orchestration|Stripe Orchestration]] and explicitly excludes Smart Retries. This card-only path excludes Connect and requests containing raw card data.\n\nThe routing companion requires access to both private previews, an onboarded processor and an active routing configuration. Opt in per payment with `payments_orchestration.enabled`. Active rules choose the processor and may specify a separate retry processor. The optional routing-rule retry processor is distinct from Smart Retries. [[raw/stripe-payments-off-session-payments-orchestration-2026-11-07|November off-session Orchestration guide]]\n\n## Asynchronous attempts and outcomes\n\nStripe attempts authorization after returning the create response. A server-side v2 event destination, configured separately from existing v1 webhooks, receives payment-state notifications. The subscription, event table and example payload use `v2.payments.off_session_payment.*`. The integration guide's success prose uses the plural `off_session_payments`, while the subscribed and illustrated event is singular.\n\n| Event suffix | Documented state |\n| --- | --- |\n| `created` | Create request succeeded |\n| `attempt_started` | Initial authorization or retry began |\n| `attempt_failed` | Authorization attempt failed with retries remaining |\n| `failed` | Terminal failure due to exhausted retries or a non-retryable decline |\n| `succeeded` | Successful authorization for automatic capture, or the capture endpoint was called for manual capture |\n\nThe result of a create request, retry scheduling and setup success are distinct from the authorization and capture events. Settlement and payout are separate from these events. [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07|November integration guide]]\n\n## Compatible Payment Collection APIs\n\n| API | Use case |\n| --- | --- |\n| Checkout Sessions | Prebuilt checkout that can collect and save a payment method with or without an initial payment |\n| Payment Intents | Handle the payment step with the final amount supplied by the integration |\n| Setup Intents | Save payment details without charging initially, for recurring payments or a later-priced one-time payment |\n\nPassing a saved PaymentMethod to Off-Session Payments initiates a separate payment flow from saving or setting up the instrument.\n\n## Consent and terms\n\nBoth captures assign compliance with applicable laws, regulations and network rules to the merchant. The merchant collects explicit opt-in for the stated future use and retains a record of the customer's written agreement. The terms cover permission for the specified payment or series, timing and frequency, how the amount is determined, and a cancellation policy for subscriptions. A checkbox is the guide's example of collecting opt-in.\n\n## Related Pages\n\n- [[stripe-off-session-payments]] — Off-Session Payments concept and documented limits\n- [[stripe-saved-payment-methods]] — Saving a payment method for later use\n- [[stripe-orchestration]] — Separate processor routing path\n- [[stripe]] — Stripe company page\n\n- [[source-stripe-billing-revenue-recovery-smart-retries]] — Billing revenue recovery smart retries.\n\n## Raw Sources\n\n- [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29|December 29, 2026 · How Off-Session Payments work]]\n\n- [[raw/stripe-payments-off-session-payments-2026-12-29|December 29, 2026 · The Off-Session Payments API]]\n\n- [[raw/stripe-payments-off-session-payments-smart-retries-2026-11-07|payments/off-session-payments/smart-retries · 2026-11-07]]\n\n- [[raw/stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07|payments/off-session-payments/migrate-from-payment-intents · 2026-11-07]]\n\n- [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07|payments/off-session-payments/integrate-with-off-session-payments · 2026-11-07]]\n\n- [[raw/stripe-payments-off-session-payments-2026-11-07]] — 2026-11-07 full webpage capture (73 lines)\n- [[raw/stripe-off-session-payments-api-2026]] — 2026-05-11 full webpage capture (63 lines)\n\n## Related raw API references\n\n- [[raw/stripe-payments-off-session-payments-orchestration-2026-11-07|payments/off-session-payments/orchestration · 2026-11-07]] — Stripe Orchestration for off-session card payments with the Off-Session Payments API\n",
+    "quotes": [
+      {
+        "text": "Use API version `2026-12-16.preview` or later.",
+        "location": "L11"
+      },
+      {
+        "text": "If you use Connect, the Off-Session Payments API supports only [direct charges](https://docs.stripe.com/connect/direct-charges.md).",
+        "location": "L18"
+      },
+      {
+        "text": "The date must be 3–15 calendar days in the future, inclusive.",
+        "location": "L170"
+      },
+      {
+        "text": "Stripe makes no further authorization attempts after a payment reaches a terminal status. You can still retrieve the payment. You can also update its metadata or description.",
+        "location": "L330"
+      },
+      {
+        "text": "Smart Retries applies only to off-session payments created with `retries.enabled` set to `true`.",
+        "location": "L449"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4066-route",
+          "target_path": "wiki/concepts/stripe-off-session-payments.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-off-session-payments-api#December 29, 2026 · How Off-Session Payments work|How Off-Session Payments work]] — Stripe’s server-side Off-Session Payments integration guide for API v2 `2026-12-16.preview` or later covers saved payment methods, Connect direct charges only, asynchronous outcomes and retry controls.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29.md",
+    "raw_sha256": "408f55db0503fe0d193f2adba85929024f678b1ccc0867a92971a9ae15c6a15a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4066",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Concept L40 directs readers to November’s capture-specific event distinctions as current workflow guidance. November 7 L49 specified automatic and manual capture timing. December 29 L57, L174–180 and L241 describe payment success, method-dependent timing and bank-debit guarantees. Route current outcome guidance to the new December chapter and identify the capture-specific wording as historical. The edit does not establish a change in capture behavior. The source and both standalone answers are independently grounded in the dated captures. They preserve the preview requirement, Connect restriction, customer attachment, deferred-payment timing, asynchronous outcomes, retry eligibility, terminal permissions and cancellation safeguards. The comparison distinguishes examples from requirements and preserves uncertainty about rollout. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the correct operation and approved section. The local checks identified no additional issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4066-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2027-01-01T02:24:21+00:00",
+    "job": "S4066",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1c69c9273fdf67b8141573b485a649ed7305f85ef5f04c9de252b8489f04783d",
+    "deadline": 165,
+    "bytes": 126304,
+    "thread_sha256": "5d64d3ea43d0aae7c3493cbaf3f318cf07ee725df8cc291f1594cb321adc53f3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 38319,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 306,
+      "reasoning_output_tokens": 55
+    },
+    "end": "2027-01-01T02:24:34+00:00",
+    "elapsed": 12.753092082915828,
+    "answer": "fd2f3a89f5fc854b8029df2110cf72b15438a0ad8e300c3c3d866b53ef907e9b"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:24:21+00:00",
+    "job": "S4066",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1c69c9273fdf67b8141573b485a649ed7305f85ef5f04c9de252b8489f04783d",
+    "deadline": 165,
+    "bytes": 126304,
+    "thread_sha256": "5d64d3ea43d0aae7c3493cbaf3f318cf07ee725df8cc291f1594cb321adc53f3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 38319,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 306,
+      "reasoning_output_tokens": 55
+    },
+    "end": "2027-01-01T02:24:34+00:00",
+    "elapsed": 12.753092082915828,
+    "answer": "fd2f3a89f5fc854b8029df2110cf72b15438a0ad8e300c3c3d866b53ef907e9b"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4066",
+    "attempt": 1,
+    "at": "2027-01-01T02:24:34+00:00",
+    "topic": "wiki/concepts/stripe-off-session-payments.md",
+    "comparison": "18fd6594d115dc5db47a419e82d836fbde8792536de449ddf9c55d16bdd2af4e",
+    "review": "fd2f3a89f5fc854b8029df2110cf72b15438a0ad8e300c3c3d866b53ef907e9b",
+    "reason": "Topic change. Concept L40 directs readers to November’s capture-specific event distinctions as current workflow guidance. November 7 L49 specified automatic and manual capture timing. December 29 L57, L174–180 and L241 describe payment success, method-dependent timing and bank-debit guarantees. Route current outcome guidance to the new December chapter and identify the capture-specific wording as historical. The edit does not establish a change in capture behavior. The source and both standalone answers are independently grounded in the dated captures. They preserve the preview requirement, Connect restriction, customer attachment, deferred-payment timing, asynchronous outcomes, retry eligibility, terminal permissions and cancellation safeguards. The comparison distinguishes examples from requirements and preserves uncertainty about rollout. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the correct operation and approved section. The local checks identified no additional issues.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Use API version `2026-12-16.preview` or later."
+      },
+      {
+        "line": 18,
+        "text": "If you use Connect, the Off-Session Payments API supports only [direct charges](https://docs.stripe.com/connect/direct-charges.md)."
+      },
+      {
+        "line": 170,
+        "text": "The date must be 3–15 calendar days in the future, inclusive."
+      },
+      {
+        "line": 330,
+        "text": "Stripe makes no further authorization attempts after a payment reaches a terminal status. You can still retrieve the payment. You can also update its metadata or description."
+      },
+      {
+        "line": 449,
+        "text": "Smart Retries applies only to off-session payments created with `retries.enabled` set to `true`."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 integration guide explains how a server can charge a customer’s saved payment method using JSON API v2 `2026-12-16.preview` or later. Authorization runs asynchronously, so the integration must track payment outcomes through a separate v2 event destination.",
+    "details": "- Obtain consent for future off-session payments and attach the saved method to the customer being charged. For an Accounts v2 customer, use `customer_account` instead of `customer` and a method attached to that account. Supported methods include saved cards, including those saved through Apple Pay or Google Pay, and ACH, SEPA, Bacs, Australia BECS and New Zealand BECS direct debits. Connect supports direct charges only. (L11–18, L168)\n- Send `POST /v2/payments/off_session_payments` with either `raw_amount` for the final amount and currency or `items` for one-time Stripe Prices without custom unit amounts. Recurring Prices are excluded. For cards, set `payment_method_options.card.stored_credential_usage` to `recurring` or `unscheduled` according to the schedule. This classifies usage without scheduling payments. Omit it for non-card methods. (L63–91, L124–126)\n- For itemized payments directly on a connected account, use `Stripe-Context`. Itemized payments exclude application fees, destination transfers and `on_behalf_of`. Before enabling `automatic_tax.enabled`, configure Stripe Tax with the business address and ensure Stripe can determine the customer’s tax location, product tax codes and price tax behavior. Read subtotal and tax in `total_details`. (L126–166)\n- Optional `target_date` must be 3–15 calendar days ahead inclusive in `YYYY-MM-DD` format. Stripe schedules initial card authorization for that date. Bank debits can start earlier, and funds availability is unguaranteed. (L170)\n- Use HTTPS and verify signatures with the separate v2 destination’s signing secret before processing events. A successful create request produces `created`. Wait for `v2.payments.off_session_payment.succeeded` before fulfillment. ACH and SEPA debits can move from `pending_initial_attempt` to `processing` on network submission. Bank-debit success follows the guarantee, and subsequent returns or disputes remain possible. (L20–61, L174–180, L239–241)\n- Use the event’s `related_object.id` to retrieve the payment. The illustrated GET path uses `osp_test_12345abc`, while the event and response identify `osp_test_123456abcedf`. Retrieve the `PaymentRecord` referenced by `payment_record` using a preview API version and inspect `failure_details` for an attempt failure. (L180–211, L239, L245–285)\n- Smart Retries requires `retries.enabled=true` at creation. Dashboard Payment retries allows 4–8 retries over 1 week to 2 months. Track eligible attempts through events because there is no next-retry timestamp. `attempt_failed` indicates retries remain. Pause only from `pending_retry` and explicitly resume before the window expires or the payment fails with `exceeded_retry_window`. (L56–58, L287, L343–359, L443–449)\n- `failed` signals exhausted retries or a non-retryable failure. Inspect `failure_reason`. A missing customer is `customer_invalid`, distinct from `no_valid_payment_method` for a missing method or card or an inactive mandate. Terminal payments allow retrieval and metadata or description updates but no further authorization attempts. Use Payment Intents or Checkout Sessions for on-session recovery. (L58, L291, L330–339, L403–414)\n- Cancellation is possible only in `pending_initial_attempt`, `pending_retry` or `paused` and can fail if authorization starts or finishes first. Processing and terminal payments cannot be canceled. Refund successful payments separately. Use a unique `Idempotency-Key` per operation and reuse it for the same request. After an uncertain pause, resume or cancel response, retrieve the current status before retrying because even the same key cannot ensure the operation remains valid. (L363, L427–433)\n- Use a sandbox secret key for testing. An explicit `test_clock` overrides a clock inherited from the customer at creation. Later customer clock changes do not attach a clock to existing payments. After `pending_retry`, advance a separate clock by the configured retry period, wait for `ready`, then check payment status and increased `retries.attempts`. The guide supplies card and US bank account failure-then-success test methods. (L451–470, L528–533)",
+    "change": "On November 7, 2026, the guide specified `2026-08-26.preview` for payment requests and illustrated `2026-10-28.preview` for event destination creation. On December 29, 2026, it requires `2026-12-16.preview` or later and illustrates that version for both operations. It adds explicit consent, attachment, Connect direct-charge and HTTPS signature-verification instructions and expands the named debit methods. Both captures require separate v2 event setup. (November L11–37, December L11–45)\n\nNovember illustrated `amount`, `cadence`, `retry_details.retry_strategy=best_available` or an explicit retry policy, and initial status `pending`. December documents `raw_amount` or `items`, card-only usage classification, `retries.enabled=true` for Smart Retries and an example initial status of `pending_initial_attempt`. It adds itemization and tax restrictions, Accounts v2 customer selection and deferred-payment timing. The examples alone do not establish removal of earlier fields, a retry default or a mandatory migration for existing integrations. (November L55–135, December L63–176, L449)\n\nNovember’s success prose used a plural event name despite the singular subscription, table and payload. December consistently uses `v2.payments.off_session_payment.succeeded` and replaces the capture-specific table wording with payment success. It explains bank-debit guarantees and possible later returns or disputes. Both captures retain the mismatched example GET ID. November’s blanket prohibition on further terminal operations gives way to explicit retrieval and metadata or description updates, with no further authorization attempts. December also adds cancellation limits, request retry safeguards, listing and expanded sandbox clock instructions. Smart Retry limits and the paused-window expiry consequence remain unchanged. (November L25–53, L135–171, L296–330, L374–382, L440–441, December L33–61, L174–211, L330–363, L403–470, L532–533)",
+    "locator": "Before you begin L9–18, Register an event destination L20–61, Create an off-session payment L63–170, Listen for events L172–287, Handle terminal states L289–339, pause and cancellation L341–401, updates and listing L403–425, Handle idempotency L427–433, Payment Records and Smart Retries L435–449, sandbox and test methods L451–533",
+    "caption": "Stripe’s server-side Off-Session Payments integration guide for API v2 `2026-12-16.preview` or later covers saved payment methods, Connect direct charges only, asynchronous outcomes and retry controls.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide documents how a server can create an off-session payment using Stripe JSON API v2 `2026-12-16.preview` or later. Obtain the customer’s consent and attach the saved payment method to the customer in the request. For Accounts v2, use `customer_account` with that account’s attached method. The guide lists saved cards including Apple Pay and Google Pay cards, plus ACH, SEPA, Bacs, Australia BECS and New Zealand BECS direct debits. Connect supports direct charges only. The capture does not establish account eligibility or live availability. (L11–18, L168)\n\nSupply `raw_amount` or eligible one-time Price `items`. Itemized payments exclude custom unit amounts, recurring Prices, application fees, destination transfers and `on_behalf_of`. Use `Stripe-Context` for direct itemized payments on a connected account and complete the tax setup before enabling automatic tax. For cards, classify regular or irregular use with `payment_method_options.card.stored_credential_usage`. Omit it for non-cards. It does not schedule payments. Optional `target_date` must be 3–15 calendar days ahead inclusive. It schedules initial card authorization, while debit processing can begin earlier and funds availability remains uncertain. (L63–91, L124–170)\n\nConfigure a separate HTTPS v2 destination and verify signatures with its own secret. Creation does not establish success. Wait for `v2.payments.off_session_payment.succeeded` before fulfillment. Bank-debit submission can mean `processing`, with success only after guarantee and possible later returns or disputes. Smart Retries requires `retries.enabled=true` at creation. Monitor eligible retries through events. Pausing `pending_retry` does not stop the retry window. Terminal failure ends authorization attempts but still permits retrieval and description or metadata updates. Use Payment Intents or Checkout Sessions for on-session recovery. (L20–61, L174–180, L241, L285–291, L330–359, L443–449)\n\nCancel only in `pending_initial_attempt`, `pending_retry` or `paused`. Authorization can win the race, and successful payments require separate refunds. Use a distinct idempotency key per operation, reuse it for the same request and check payment status before repeating a pause, resume or cancel with an uncertain result. (L363, L429–433)",
+      "On November 7, 2026, Stripe specified `2026-08-26.preview` for payment requests and showed `2026-10-28.preview` for event destination creation. On December 29, 2026, the integration guide requires JSON API v2 `2026-12-16.preview` or later and illustrates that version for both operations. It explicitly directs the integration to obtain consent, attach the saved method to the customer and restrict Connect use to direct charges. It adds Bacs, Australia BECS and New Zealand BECS to the named debit methods. Separate v2 event setup remains necessary, with December adding HTTPS and verification using the destination’s own secret. (November L11–37, December L11–45)\n\nNovember’s examples used `amount`, `cadence`, `retry_details.retry_strategy=best_available` or an explicit retry policy and returned `pending`. December documents `raw_amount` or itemized one-time Prices excluding custom unit amounts, card-only stored credential classification without scheduling, and `retries.enabled=true` as a prerequisite for Smart Retries. The example returns `pending_initial_attempt`. December adds itemized payment and tax limits, `customer_account` for Accounts v2 customers with attached methods and a `target_date` 3–15 calendar days ahead inclusive. Cards use that initial authorization date, debits may start earlier and availability of funds is unguaranteed. These edits do not establish a retry default, removal of older fields, a compulsory migration or live rollout. (November L55–135, December L63–176, L449)\n\nBoth guides use asynchronous outcomes. December aligns the previously plural success prose with the singular `v2.payments.off_session_payment.succeeded` event and drops November’s capture-specific timing from the table. It explains that bank-debit submission is insufficient for success, which follows guarantee and can still be followed by a return or dispute. November already described guarantee timing for the US bank test method. Both examples retain a mismatched GET ID. (November L47–49, L135–171, L441, December L55–58, L174–211, L533)\n\nNovember said terminal payments allowed no more operations. December expressly allows retrieval and metadata or description updates while ending authorization attempts. It distinguishes missing customers from invalid payment methods, adds cancellation eligibility and race conditions, and calls for a status check before repeating uncertain pause, resume or cancel requests even with the same idempotency key. Cancellation does not refund a success. The 4–8 Smart Retries over 1 week to 2 months and failure on paused-window expiry remain unchanged. December adds event-based tracking without a next-retry timestamp and explains sandbox clock inheritance, precedence and verification. (November L296–330, L374–382, December L330–363, L403–433, L443–470)"
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2027-01-01T02:23:19+00:00",
+    "job": "S4066",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b9fe0fc0bf6ebe21f0f70e87396e8ced0da70690b96e50f54c8501801b1a7524",
+    "deadline": 165,
+    "bytes": 90383,
+    "thread_sha256": "0094a5a6a6ebe96869cdbe6780322267e8752ad28b25b53c4786092cefda8af7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30269,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2772,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:24:21+00:00",
+    "elapsed": 62.691434000153095,
+    "answer": "8de50b9aa139e54536fbffc850b6c8ab8e69a3c106c529bb552c56a6a6079fd9"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2027-01-01T02:23:19+00:00",
+    "job": "S4066",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b9fe0fc0bf6ebe21f0f70e87396e8ced0da70690b96e50f54c8501801b1a7524",
+    "deadline": 165,
+    "bytes": 90383,
+    "thread_sha256": "0094a5a6a6ebe96869cdbe6780322267e8752ad28b25b53c4786092cefda8af7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30269,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2772,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:24:21+00:00",
+    "elapsed": 62.691434000153095,
+    "answer": "8de50b9aa139e54536fbffc850b6c8ab8e69a3c106c529bb552c56a6a6079fd9"
+  },
+  "source/approved.json": {
+    "job": "S4066",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4066",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Off-Session Payments API\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/off-session-payments\"\nraw_files:\n  - \"stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29.md\"\n  - \"stripe-payments-off-session-payments-2026-12-29.md\"\n  - \"stripe-payments-off-session-payments-smart-retries-2026-11-07.md\"\n  - \"stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07.md\"\n  - \"stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07.md\"\n  - \"stripe-payments-off-session-payments-2026-11-07.md\"\n  - \"stripe-off-session-payments-api-2026.md\"\ntags: [stripe, off-session, recurring, smart-retries, multi-processor, v2-api, payment-method]\n---\n\n## December 29, 2026 · How Off-Session Payments work\n\nStripe’s December 29, 2026 integration guide explains how a server can charge a customer’s saved payment method using JSON API v2 `2026-12-16.preview` or later. Authorization runs asynchronously, so the integration must track payment outcomes through a separate v2 event destination.\n\n- Obtain consent for future off-session payments and attach the saved method to the customer being charged. For an Accounts v2 customer, use `customer_account` instead of `customer` and a method attached to that account. Supported methods include saved cards, including those saved through Apple Pay or Google Pay, and ACH, SEPA, Bacs, Australia BECS and New Zealand BECS direct debits. Connect supports direct charges only. (L11–18, L168)\n- Send `POST /v2/payments/off_session_payments` with either `raw_amount` for the final amount and currency or `items` for one-time Stripe Prices without custom unit amounts. Recurring Prices are excluded. For cards, set `payment_method_options.card.stored_credential_usage` to `recurring` or `unscheduled` according to the schedule. This classifies usage without scheduling payments. Omit it for non-card methods. (L63–91, L124–126)\n- For itemized payments directly on a connected account, use `Stripe-Context`. Itemized payments exclude application fees, destination transfers and `on_behalf_of`. Before enabling `automatic_tax.enabled`, configure Stripe Tax with the business address and ensure Stripe can determine the customer’s tax location, product tax codes and price tax behavior. Read subtotal and tax in `total_details`. (L126–166)\n- Optional `target_date` must be 3–15 calendar days ahead inclusive in `YYYY-MM-DD` format. Stripe schedules initial card authorization for that date. Bank debits can start earlier, and funds availability is unguaranteed. (L170)\n- Use HTTPS and verify signatures with the separate v2 destination’s signing secret before processing events. A successful create request produces `created`. Wait for `v2.payments.off_session_payment.succeeded` before fulfillment. ACH and SEPA debits can move from `pending_initial_attempt` to `processing` on network submission. Bank-debit success follows the guarantee, and subsequent returns or disputes remain possible. (L20–61, L174–180, L239–241)\n- Use the event’s `related_object.id` to retrieve the payment. The illustrated GET path uses `osp_test_12345abc`, while the event and response identify `osp_test_123456abcedf`. Retrieve the `PaymentRecord` referenced by `payment_record` using a preview API version and inspect `failure_details` for an attempt failure. (L180–211, L239, L245–285)\n- Smart Retries requires `retries.enabled=true` at creation. Dashboard Payment retries allows 4–8 retries over 1 week to 2 months. Track eligible attempts through events because there is no next-retry timestamp. `attempt_failed` indicates retries remain. Pause only from `pending_retry` and explicitly resume before the window expires or the payment fails with `exceeded_retry_window`. (L56–58, L287, L343–359, L443–449)\n- `failed` signals exhausted retries or a non-retryable failure. Inspect `failure_reason`. A missing customer is `customer_invalid`, distinct from `no_valid_payment_method` for a missing method or card or an inactive mandate. Terminal payments allow retrieval and metadata or description updates but no further authorization attempts. Use Payment Intents or Checkout Sessions for on-session recovery. (L58, L291, L330–339, L403–414)\n- Cancellation is possible only in `pending_initial_attempt`, `pending_retry` or `paused` and can fail if authorization starts or finishes first. Processing and terminal payments cannot be canceled. Refund successful payments separately. Use a unique `Idempotency-Key` per operation and reuse it for the same request. After an uncertain pause, resume or cancel response, retrieve the current status before retrying because even the same key cannot ensure the operation remains valid. (L363, L427–433)\n- Use a sandbox secret key for testing. An explicit `test_clock` overrides a clock inherited from the customer at creation. Later customer clock changes do not attach a clock to existing payments. After `pending_retry`, advance a separate clock by the configured retry period, wait for `ready`, then check payment status and increased `retries.attempts`. The guide supplies card and US bank account failure-then-success test methods. (L451–470, L528–533)\n\nOn November 7, 2026, the guide specified `2026-08-26.preview` for payment requests and illustrated `2026-10-28.preview` for event destination creation. On December 29, 2026, it requires `2026-12-16.preview` or later and illustrates that version for both operations. It adds explicit consent, attachment, Connect direct-charge and HTTPS signature-verification instructions and expands the named debit methods. Both captures require separate v2 event setup. (November L11–37, December L11–45)\n\nNovember illustrated `amount`, `cadence`, `retry_details.retry_strategy=best_available` or an explicit retry policy, and initial status `pending`. December documents `raw_amount` or `items`, card-only usage classification, `retries.enabled=true` for Smart Retries and an example initial status of `pending_initial_attempt`. It adds itemization and tax restrictions, Accounts v2 customer selection and deferred-payment timing. The examples alone do not establish removal of earlier fields, a retry default or a mandatory migration for existing integrations. (November L55–135, December L63–176, L449)\n\nNovember’s success prose used a plural event name despite the singular subscription, table and payload. December consistently uses `v2.payments.off_session_payment.succeeded` and replaces the capture-specific table wording with payment success. It explains bank-debit guarantees and possible later returns or disputes. Both captures retain the mismatched example GET ID. November’s blanket prohibition on further terminal operations gives way to explicit retrieval and metadata or description updates, with no further authorization attempts. December also adds cancellation limits, request retry safeguards, listing and expanded sandbox clock instructions. Smart Retry limits and the paused-window expiry consequence remain unchanged. (November L25–53, L135–171, L296–330, L374–382, L440–441, December L33–61, L174–211, L330–363, L403–470, L532–533)\n\nEvidence — [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29|How Off-Session Payments work, December 29]] · Before you begin L9–18, Register an event destination L20–61, Create an off-session payment L63–170, Listen for events L172–287, Handle terminal states L289–339, pause and cancellation L341–401, updates and listing L403–425, Handle idempotency L427–433, Payment Records and Smart Retries L435–449, sandbox and test methods L451–533\n\n## December 29, 2026 · The Off-Session Payments API\n\nA merchant can initiate a recurring or unscheduled payment against a saved payment method in one request and let Stripe handle retries. The December 29, 2026 overview illustrates a recurring card request using `2026-12-16.preview` without establishing authorization success or account eligibility.\n\n- Obtain explicit consent for both saving the payment method and charging it off-session. Use it only as agreed, retain the written agreement and comply with applicable laws, regulations and network rules. Cover the specified transactions, timing, frequency, amount calculation and, for subscriptions, cancellation policy. (L49–62)\n- Checkout Sessions can save a method with or without an initial payment and requires line item details. Payment Intents lets you calculate and supply the final amount using your own checkout logic. Setup Intents saves details without an initial charge for recurring payments or a one-time payment priced later. (L39–47)\n\nOn November 7, 2026, the `2026-04-22.preview` example used `amount`, `cadence=recurring` and `retry_details.retry_strategy=best_available` (L15–32). On December 29, 2026, the same POST example used `2026-12-16.preview`, `raw_amount.amount`, `payment_method_options.card.stored_credential_usage=recurring` and `retries.enabled=true` (L13–35). These are example changes without a stated migration requirement. December omits November’s private-preview notice and access form, which leaves availability unresolved (November L9, L61–73, December L5–11, L37, L62). December explicitly names Stripe Checkout and clarifies consent for both saving and off-session charging. The collection choices, use restrictions and written agreement obligations remain consistent (November L36–59, December L39–62).\n\nEvidence — [[raw/stripe-payments-off-session-payments-2026-12-29|The Off-Session Payments API, December 29]] · How it works L9–37, Compatible APIs L39–47, Compliance L49–62\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/off-session-payments/smart-retries\n\nThe November 7, 2026 guide described how to configure automatic retries for eligible failed Off-Session Payments, request a retry strategy through the v2 API and monitor authorization attempts and terminal failures.\n\n- In Dashboard Revenue Recovery, the guide directed users to select a Smart Retry policy for subscriptions. The available windows were 1, 2 or 3 weeks, or 1 or 2 months. Stripe recommended 8 tries within 2 weeks as the default. AI scheduling considered payment method usage, time of day and card network processing patterns. (L13–25)\n- The `POST /v2/payments/off_session_payments` example used `2026-04-22.preview` and set `retry_details.retry_strategy` to `best_available` in the JSON body to request retry eligibility. The response identified the applied strategy, with `smart` indicating AI-based retries. (L29–45)\n- Selecting **Custom retry schedule** in Revenue Recovery opted out of AI scheduling and allowed up to 3 retries per payment with up to 9 days between attempts. The request still used `best_available`, and the response showed `scheduled` for a custom schedule. (L47–53)\n- Direct Debit used rule-based heuristic retries because AI-based retries were unavailable. The Dashboard instructions specifically named the ACH Direct Debit retries toggle. The creation request used a Direct Debit `PaymentMethod` and `best_available`, with `heuristic` identifying the applied strategy. (L55–61)\n- For Smart Retries and custom schedules, the guide directed users to subscribe to `v2.payments.off_session_payment.attempt_started` to track attempts. It also required event destinations for events including `created`, `attempt_failed`, `succeeded`, `failed`, `paused` and `resumed` under the same event prefix. (L65, L77–84)\n- `retry_details.attempts` counted authorization attempts so far, and `last_authorization_attempt_error` supplied the specific decline reason. A payment awaiting retries had status `pending_retry` and could be paused manually to halt retries temporarily. The guide linked elsewhere for pause and resume procedures. (L67–75)\n- After retry exhaustion, Stripe described a `v2.payments.off_session_payment.failed` event and `failed` status. The listed `failure_reason` values were `retries_exhausted` for unsuccessful completion of all scheduled retries, `exceeded_retry_window` when the window elapsed before a paused payment resumed, and `no_valid_payment_method` when the method was detached from the customer, the underlying card was deleted or the attached mandate was deactivated. (L69–73)\n- Issuer hard declines prevented automatic retries for `incorrect_number`, `lost_card`, `pickup_card`, `stolen_card`, `revocation_of_authorization`, `revocation_of_all_authorizations`, `authentication_required`, `highest_risk_level` and `transaction_not_allowed`. (L88–98)\n\n## November 2026 · payments/off-session-payments/migrate-from-payment-intents\n\nThe November 7, 2026 migration guide covered direct Payments integrations using `off_session=true` for recurring and unscheduled business-initiated payments. It excluded Stripe Billing subscriptions and invoices. The migration moved authorization to an asynchronous v2 flow while retaining on-session payment method collection and Charge-based workflows.\n\n- The guide retained Setup Intents with `usage=off_session` for saving without charging and Payment Intents with `setup_future_usage=off_session` for charging and saving together. Issuers could still decline later payments or require further authentication. (L15–23)\n- The guide replaced `POST /v1/payment_intents` with `POST /v2/payments/off_session_payments`. It required JSON and an explicit preview version header. The create response returned `pending`, with authorization results delivered by webhook. (L33–43, L77–113)\n\n> [!warning] Contradiction\n> The migration guide required `2026-04-22.preview` for payment requests and showed it for creation and retrieval (L13, L41, L98–100, L151–153). The November integration guide specified `2026-08-26.preview` for payment requests. The captures do not reconcile these instructions. The migration guide’s `2026-10-28.preview` example was for creating an event destination (L52–54).\n\n- The JSON body mapped `amount` and `currency` to `amount.value` and `amount.currency`. Customer and saved PaymentMethod IDs carried over. The endpoint replaced `off_session=true`, authorization needed no confirmation step, and the saved method determined its type. Required `cadence` classified regular payments as `recurring` and merchant-initiated payments without a fixed schedule as `unscheduled` for network compliance. (L115, L160–179)\n- Omitting `retry_details` defaulted to `none`, disabling automatic retries. Setting `retry_details.retry_strategy=best_available` let Stripe choose a retry schedule for the payment method. The guide advised sending an idempotency key to avoid duplicate payment objects when retrying creation or encountering network failures. (L117–119, L180)\n- Before migration, the guide required a separate v2 destination for thin events and signature verification with that destination’s own signing secret. The example also subscribed to `canceled`, `paused` and `resumed` without defining those transitions. (L45–73)\n- The guide replaced off-session PaymentIntent success and failure handlers with `v2.payments.off_session_payment.*` handlers. `succeeded` indicated success, `attempt_failed` identified one failed authorization that might be retried, and `failed` indicated terminal failure when retries were exhausted or impossible. (L121–146)\n- The thin event’s `related_object` supplied the ID for fetching the full payment. `payment_record` held outcome data. For each attempt, the guide located the Charge ID at `processor_details.stripe.charge` on the Payment Attempt Record. Existing Charge-based refund, dispute, reconciliation and balance reporting workflows could continue. (L25–29, L148–158)\n- Before moving production traffic, the guide called for sandbox verification of destination signatures, event receipt and processing, and both `attempt_failed` and terminal `failed` handling. (L182–190)\n\n## November 2026 · payments/off-session-payments/integrate-with-off-session-payments\n\nThe November 7, 2026 integration guide described the server-side v2 preview flow for charging saved payment methods, tracking asynchronous authorization outcomes, managing retries and testing recovery in a sandbox.\n\n- The guide listed cards, Apple Pay, Google Pay, SEPA Direct Debit and ACH Direct Debit. It required JSON requests and responses under API v2 and specified `2026-08-26.preview` for payment requests. Its separate v2 event destination example used `2026-10-28.preview`. Existing v1 webhooks required separate v2 setup. (L11–35)\n- The server supplied the saved Customer and PaymentMethod IDs, amount and currency. The create examples showed `retry_details.retry_strategy` set to `best_available` or an optional explicit `retry_details.retry_policy` ID in the JSON body. Authorization began after the create response. (L55–75, L110–135)\n- The event table placed `succeeded` immediately after successful authorization for automatic capture or immediately after the capture endpoint call for manual capture. The guide allowed fulfillment after receiving the success event. (L49, L201–203)\n- The subscription, table and example payload used `v2.payments.off_session_payment.succeeded`, while the success prose used plural `off_session_payments`. The example's top-level `evt_` ID identified the event. `related_object.id` and `related_object.url` identified payment `osp_test_123456abcedf`. The illustrated GET URL instead used `osp_test_12345abc`, while its response returned `osp_test_123456abcedf`. (L25–32, L49, L139–171)\n- The payment's `payment_record` linked to authorization and failure information across all attempts and outcomes. For `attempt_failed` with Smart Retries remaining, the guide advised continuing to listen while Stripe retried automatically. The example showed `pending_retry`. (L48, L183–201, L205–251, L366–368)\n- A server could pause a `pending_retry` payment and explicitly resume scheduled retries. The retry window continued while paused. Expiry caused terminal failure with `exceeded_retry_window`. The cancel endpoint terminated the payment or subsequent retries. The event table also listed `paused`, `resumed` and `canceled`. (L51–53, L304–330, L360)\n- The guide described `failed` after retry exhaustion or a non-retryable decline. Other documented failure details included `retries_exhausted` and `no_valid_payment_method` following payment method detachment, card deletion or mandate deactivation. Terminal failure precluded further operations on that payment. Collecting payment back on-session required another API such as PaymentIntents or CheckoutSessions. (L50, L253–255, L296–302)\n- Dashboard Revenue Recovery settings allowed 4–8 Smart Retries over 1 week to 2 months. Stripe selected retry times within those settings. (L372–376)\n- Testing without moving real money required a sandbox and its secret key. Advancing a supplied `test_clock` triggered scheduled retries. `pm_osp_decline_then_succeed` simulated a card decline followed by success. `pm_osp_usBankAccount_decline_then_succeed` simulated insufficient funds followed by a successful retry. The test debit remained pending until network submission and succeeded only after the guarantee event. (L378–402, L436–441)\n\n## Summary\n\nStripe's November 7, 2026 overview calls the v2 Off-Session Payments API a private preview for initiating recurring or unscheduled payments against saved payment methods. It adds an email access request and registration example. Stripe describes follow-up contact after a request. May 11 linked the preview API reference without the request form.\n\n## Create an off-session payment\n\nThe November overview shows a server-side, secret-key-authenticated JSON `POST /v2/payments/off_session_payments`. Its example sends amount value and currency, Customer and saved PaymentMethod IDs, recurring cadence, metadata and `retry_details.retry_strategy` set to `best_available`. The May Node example uses `stripe.v2.payments.offSessionPayments.create` with the same example fields and links the [preview object reference](https://docs.stripe.com/api/v2/payments/off-session-payments/object.md?api-version=preview).\n\nThe November overview example uses `2026-04-22.preview`. The separate November integration guide specifies `2026-08-26.preview` for v2 payment requests and uses `2026-10-28.preview` to create a v2 event destination. These are operation-specific instructions and example headers. Compatible versions for a given account require their own evidence. [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07|November integration guide]]\n\n## Retry strategy\n\nThe `best_available` request value asks Stripe to use an eligible strategy. The companion guide documents three applied response values:\n\n| Response | Strategy |\n| --- | --- |\n| `smart` | Smart Retries chooses retry times using AI inference |\n| `scheduled` | Configured custom retry schedule |\n| `heuristic` | Rule-based retries for Direct Debit, where AI-based retries are unavailable |\n\nAn OffSessionPayment can enter `pending_retry`. A hard decline such as `authentication_required` prevents automatic retries. A scheduled attempt leaves the future authorization outcome open. [[raw/stripe-payments-off-session-payments-smart-retries-2026-11-07|November Smart Retries guide]]\n\n## Separate Orchestration path\n\nThe May overview described multi-processor routing across supported processors. The November overview omits that paragraph. The separate November routing guide documents Off-Session Payments with [[stripe-orchestration|Stripe Orchestration]] and explicitly excludes Smart Retries. This card-only path excludes Connect and requests containing raw card data.\n\nThe routing companion requires access to both private previews, an onboarded processor and an active routing configuration. Opt in per payment with `payments_orchestration.enabled`. Active rules choose the processor and may specify a separate retry processor. The optional routing-rule retry processor is distinct from Smart Retries. [[raw/stripe-payments-off-session-payments-orchestration-2026-11-07|November off-session Orchestration guide]]\n\n## Asynchronous attempts and outcomes\n\nStripe attempts authorization after returning the create response. A server-side v2 event destination, configured separately from existing v1 webhooks, receives payment-state notifications. The subscription, event table and example payload use `v2.payments.off_session_payment.*`. The integration guide's success prose uses the plural `off_session_payments`, while the subscribed and illustrated event is singular.\n\n| Event suffix | Documented state |\n| --- | --- |\n| `created` | Create request succeeded |\n| `attempt_started` | Initial authorization or retry began |\n| `attempt_failed` | Authorization attempt failed with retries remaining |\n| `failed` | Terminal failure due to exhausted retries or a non-retryable decline |\n| `succeeded` | Successful authorization for automatic capture, or the capture endpoint was called for manual capture |\n\nThe result of a create request, retry scheduling and setup success are distinct from the authorization and capture events. Settlement and payout are separate from these events. [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07|November integration guide]]\n\n## Compatible Payment Collection APIs\n\n| API | Use case |\n| --- | --- |\n| Checkout Sessions | Prebuilt checkout that can collect and save a payment method with or without an initial payment |\n| Payment Intents | Handle the payment step with the final amount supplied by the integration |\n| Setup Intents | Save payment details without charging initially, for recurring payments or a later-priced one-time payment |\n\nPassing a saved PaymentMethod to Off-Session Payments initiates a separate payment flow from saving or setting up the instrument.\n\n## Consent and terms\n\nBoth captures assign compliance with applicable laws, regulations and network rules to the merchant. The merchant collects explicit opt-in for the stated future use and retains a record of the customer's written agreement. The terms cover permission for the specified payment or series, timing and frequency, how the amount is determined, and a cancellation policy for subscriptions. A checkbox is the guide's example of collecting opt-in.\n\n## Related Pages\n\n- [[stripe-off-session-payments]] — Off-Session Payments concept and documented limits\n- [[stripe-saved-payment-methods]] — Saving a payment method for later use\n- [[stripe-orchestration]] — Separate processor routing path\n- [[stripe]] — Stripe company page\n\n- [[source-stripe-billing-revenue-recovery-smart-retries]] — Billing revenue recovery smart retries.\n\n## Raw Sources\n\n- [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29|December 29, 2026 · How Off-Session Payments work]]\n\n- [[raw/stripe-payments-off-session-payments-2026-12-29|December 29, 2026 · The Off-Session Payments API]]\n\n- [[raw/stripe-payments-off-session-payments-smart-retries-2026-11-07|payments/off-session-payments/smart-retries · 2026-11-07]]\n\n- [[raw/stripe-payments-off-session-payments-migrate-from-payment-intents-2026-11-07|payments/off-session-payments/migrate-from-payment-intents · 2026-11-07]]\n\n- [[raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-11-07|payments/off-session-payments/integrate-with-off-session-payments · 2026-11-07]]\n\n- [[raw/stripe-payments-off-session-payments-2026-11-07]] — 2026-11-07 full webpage capture (73 lines)\n- [[raw/stripe-off-session-payments-api-2026]] — 2026-05-11 full webpage capture (63 lines)\n\n## Related raw API references\n\n- [[raw/stripe-payments-off-session-payments-orchestration-2026-11-07|payments/off-session-payments/orchestration · 2026-11-07]] — Stripe Orchestration for off-session card payments with the Off-Session Payments API\n",
+      "quotes": [
+        {
+          "text": "Use API version `2026-12-16.preview` or later.",
+          "location": "L11"
+        },
+        {
+          "text": "If you use Connect, the Off-Session Payments API supports only [direct charges](https://docs.stripe.com/connect/direct-charges.md).",
+          "location": "L18"
+        },
+        {
+          "text": "The date must be 3–15 calendar days in the future, inclusive.",
+          "location": "L170"
+        },
+        {
+          "text": "Stripe makes no further authorization attempts after a payment reaches a terminal status. You can still retrieve the payment. You can also update its metadata or description.",
+          "location": "L330"
+        },
+        {
+          "text": "Smart Retries applies only to off-session payments created with `retries.enabled` set to `true`.",
+          "location": "L449"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4066-route",
+            "target_path": "wiki/concepts/stripe-off-session-payments.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-off-session-payments-api#December 29, 2026 · How Off-Session Payments work|How Off-Session Payments work]] — Stripe’s server-side Off-Session Payments integration guide for API v2 `2026-12-16.preview` or later covers saved payment methods, Connect direct charges only, asynchronous outcomes and retry controls.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-off-session-payments-integrate-with-off-session-payments-2026-12-29.md",
+      "raw_sha256": "408f55db0503fe0d193f2adba85929024f678b1ccc0867a92971a9ae15c6a15a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Use API version `2026-12-16.preview` or later."
+        },
+        {
+          "line": 18,
+          "text": "If you use Connect, the Off-Session Payments API supports only [direct charges](https://docs.stripe.com/connect/direct-charges.md)."
+        },
+        {
+          "line": 170,
+          "text": "The date must be 3–15 calendar days in the future, inclusive."
+        },
+        {
+          "line": 330,
+          "text": "Stripe makes no further authorization attempts after a payment reaches a terminal status. You can still retrieve the payment. You can also update its metadata or description."
+        },
+        {
+          "line": 449,
+          "text": "Smart Retries applies only to off-session payments created with `retries.enabled` set to `true`."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 integration guide explains how a server can charge a customer’s saved payment method using JSON API v2 `2026-12-16.preview` or later. Authorization runs asynchronously, so the integration must track payment outcomes through a separate v2 event destination.",
+      "details": "- Obtain consent for future off-session payments and attach the saved method to the customer being charged. For an Accounts v2 customer, use `customer_account` instead of `customer` and a method attached to that account. Supported methods include saved cards, including those saved through Apple Pay or Google Pay, and ACH, SEPA, Bacs, Australia BECS and New Zealand BECS direct debits. Connect supports direct charges only. (L11–18, L168)\n- Send `POST /v2/payments/off_session_payments` with either `raw_amount` for the final amount and currency or `items` for one-time Stripe Prices without custom unit amounts. Recurring Prices are excluded. For cards, set `payment_method_options.card.stored_credential_usage` to `recurring` or `unscheduled` according to the schedule. This classifies usage without scheduling payments. Omit it for non-card methods. (L63–91, L124–126)\n- For itemized payments directly on a connected account, use `Stripe-Context`. Itemized payments exclude application fees, destination transfers and `on_behalf_of`. Before enabling `automatic_tax.enabled`, configure Stripe Tax with the business address and ensure Stripe can determine the customer’s tax location, product tax codes and price tax behavior. Read subtotal and tax in `total_details`. (L126–166)\n- Optional `target_date` must be 3–15 calendar days ahead inclusive in `YYYY-MM-DD` format. Stripe schedules initial card authorization for that date. Bank debits can start earlier, and funds availability is unguaranteed. (L170)\n- Use HTTPS and verify signatures with the separate v2 destination’s signing secret before processing events. A successful create request produces `created`. Wait for `v2.payments.off_session_payment.succeeded` before fulfillment. ACH and SEPA debits can move from `pending_initial_attempt` to `processing` on network submission. Bank-debit success follows the guarantee, and subsequent returns or disputes remain possible. (L20–61, L174–180, L239–241)\n- Use the event’s `related_object.id` to retrieve the payment. The illustrated GET path uses `osp_test_12345abc`, while the event and response identify `osp_test_123456abcedf`. Retrieve the `PaymentRecord` referenced by `payment_record` using a preview API version and inspect `failure_details` for an attempt failure. (L180–211, L239, L245–285)\n- Smart Retries requires `retries.enabled=true` at creation. Dashboard Payment retries allows 4–8 retries over 1 week to 2 months. Track eligible attempts through events because there is no next-retry timestamp. `attempt_failed` indicates retries remain. Pause only from `pending_retry` and explicitly resume before the window expires or the payment fails with `exceeded_retry_window`. (L56–58, L287, L343–359, L443–449)\n- `failed` signals exhausted retries or a non-retryable failure. Inspect `failure_reason`. A missing customer is `customer_invalid`, distinct from `no_valid_payment_method` for a missing method or card or an inactive mandate. Terminal payments allow retrieval and metadata or description updates but no further authorization attempts. Use Payment Intents or Checkout Sessions for on-session recovery. (L58, L291, L330–339, L403–414)\n- Cancellation is possible only in `pending_initial_attempt`, `pending_retry` or `paused` and can fail if authorization starts or finishes first. Processing and terminal payments cannot be canceled. Refund successful payments separately. Use a unique `Idempotency-Key` per operation and reuse it for the same request. After an uncertain pause, resume or cancel response, retrieve the current status before retrying because even the same key cannot ensure the operation remains valid. (L363, L427–433)\n- Use a sandbox secret key for testing. An explicit `test_clock` overrides a clock inherited from the customer at creation. Later customer clock changes do not attach a clock to existing payments. After `pending_retry`, advance a separate clock by the configured retry period, wait for `ready`, then check payment status and increased `retries.attempts`. The guide supplies card and US bank account failure-then-success test methods. (L451–470, L528–533)",
+      "change": "On November 7, 2026, the guide specified `2026-08-26.preview` for payment requests and illustrated `2026-10-28.preview` for event destination creation. On December 29, 2026, it requires `2026-12-16.preview` or later and illustrates that version for both operations. It adds explicit consent, attachment, Connect direct-charge and HTTPS signature-verification instructions and expands the named debit methods. Both captures require separate v2 event setup. (November L11–37, December L11–45)\n\nNovember illustrated `amount`, `cadence`, `retry_details.retry_strategy=best_available` or an explicit retry policy, and initial status `pending`. December documents `raw_amount` or `items`, card-only usage classification, `retries.enabled=true` for Smart Retries and an example initial status of `pending_initial_attempt`. It adds itemization and tax restrictions, Accounts v2 customer selection and deferred-payment timing. The examples alone do not establish removal of earlier fields, a retry default or a mandatory migration for existing integrations. (November L55–135, December L63–176, L449)\n\nNovember’s success prose used a plural event name despite the singular subscription, table and payload. December consistently uses `v2.payments.off_session_payment.succeeded` and replaces the capture-specific table wording with payment success. It explains bank-debit guarantees and possible later returns or disputes. Both captures retain the mismatched example GET ID. November’s blanket prohibition on further terminal operations gives way to explicit retrieval and metadata or description updates, with no further authorization attempts. December also adds cancellation limits, request retry safeguards, listing and expanded sandbox clock instructions. Smart Retry limits and the paused-window expiry consequence remain unchanged. (November L25–53, L135–171, L296–330, L374–382, L440–441, December L33–61, L174–211, L330–363, L403–470, L532–533)",
+      "locator": "Before you begin L9–18, Register an event destination L20–61, Create an off-session payment L63–170, Listen for events L172–287, Handle terminal states L289–339, pause and cancellation L341–401, updates and listing L403–425, Handle idempotency L427–433, Payment Records and Smart Retries L435–449, sandbox and test methods L451–533",
+      "caption": "Stripe’s server-side Off-Session Payments integration guide for API v2 `2026-12-16.preview` or later covers saved payment methods, Connect direct charges only, asynchronous outcomes and retry controls.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide documents how a server can create an off-session payment using Stripe JSON API v2 `2026-12-16.preview` or later. Obtain the customer’s consent and attach the saved payment method to the customer in the request. For Accounts v2, use `customer_account` with that account’s attached method. The guide lists saved cards including Apple Pay and Google Pay cards, plus ACH, SEPA, Bacs, Australia BECS and New Zealand BECS direct debits. Connect supports direct charges only. The capture does not establish account eligibility or live availability. (L11–18, L168)\n\nSupply `raw_amount` or eligible one-time Price `items`. Itemized payments exclude custom unit amounts, recurring Prices, application fees, destination transfers and `on_behalf_of`. Use `Stripe-Context` for direct itemized payments on a connected account and complete the tax setup before enabling automatic tax. For cards, classify regular or irregular use with `payment_method_options.card.stored_credential_usage`. Omit it for non-cards. It does not schedule payments. Optional `target_date` must be 3–15 calendar days ahead inclusive. It schedules initial card authorization, while debit processing can begin earlier and funds availability remains uncertain. (L63–91, L124–170)\n\nConfigure a separate HTTPS v2 destination and verify signatures with its own secret. Creation does not establish success. Wait for `v2.payments.off_session_payment.succeeded` before fulfillment. Bank-debit submission can mean `processing`, with success only after guarantee and possible later returns or disputes. Smart Retries requires `retries.enabled=true` at creation. Monitor eligible retries through events. Pausing `pending_retry` does not stop the retry window. Terminal failure ends authorization attempts but still permits retrieval and description or metadata updates. Use Payment Intents or Checkout Sessions for on-session recovery. (L20–61, L174–180, L241, L285–291, L330–359, L443–449)\n\nCancel only in `pending_initial_attempt`, `pending_retry` or `paused`. Authorization can win the race, and successful payments require separate refunds. Use a distinct idempotency key per operation, reuse it for the same request and check payment status before repeating a pause, resume or cancel with an uncertain result. (L363, L429–433)",
+        "On November 7, 2026, Stripe specified `2026-08-26.preview` for payment requests and showed `2026-10-28.preview` for event destination creation. On December 29, 2026, the integration guide requires JSON API v2 `2026-12-16.preview` or later and illustrates that version for both operations. It explicitly directs the integration to obtain consent, attach the saved method to the customer and restrict Connect use to direct charges. It adds Bacs, Australia BECS and New Zealand BECS to the named debit methods. Separate v2 event setup remains necessary, with December adding HTTPS and verification using the destination’s own secret. (November L11–37, December L11–45)\n\nNovember’s examples used `amount`, `cadence`, `retry_details.retry_strategy=best_available` or an explicit retry policy and returned `pending`. December documents `raw_amount` or itemized one-time Prices excluding custom unit amounts, card-only stored credential classification without scheduling, and `retries.enabled=true` as a prerequisite for Smart Retries. The example returns `pending_initial_attempt`. December adds itemized payment and tax limits, `customer_account` for Accounts v2 customers with attached methods and a `target_date` 3–15 calendar days ahead inclusive. Cards use that initial authorization date, debits may start earlier and availability of funds is unguaranteed. These edits do not establish a retry default, removal of older fields, a compulsory migration or live rollout. (November L55–135, December L63–176, L449)\n\nBoth guides use asynchronous outcomes. December aligns the previously plural success prose with the singular `v2.payments.off_session_payment.succeeded` event and drops November’s capture-specific timing from the table. It explains that bank-debit submission is insufficient for success, which follows guarantee and can still be followed by a return or dispute. November already described guarantee timing for the US bank test method. Both examples retain a mismatched GET ID. (November L47–49, L135–171, L441, December L55–58, L174–211, L533)\n\nNovember said terminal payments allowed no more operations. December expressly allows retrieval and metadata or description updates while ending authorization attempts. It distinguishes missing customers from invalid payment methods, adds cancellation eligibility and race conditions, and calls for a status check before repeating uncertain pause, resume or cancel requests even with the same idempotency key. Cancellation does not refund a success. The 4–8 Smart Retries over 1 week to 2 months and failure on paused-window expiry remain unchanged. December adds event-based tracking without a next-retry timestamp and explains sandbox clock inheritance, precedence and verification. (November L296–330, L374–382, December L330–363, L403–433, L443–470)"
+      ]
+    },
+    "review": {
+      "job_id": "S4066",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Concept L40 directs readers to November’s capture-specific event distinctions as current workflow guidance. November 7 L49 specified automatic and manual capture timing. December 29 L57, L174–180 and L241 describe payment success, method-dependent timing and bank-debit guarantees. Route current outcome guidance to the new December chapter and identify the capture-specific wording as historical. The edit does not establish a change in capture behavior. The source and both standalone answers are independently grounded in the dated captures. They preserve the preview requirement, Connect restriction, customer attachment, deferred-payment timing, asynchronous outcomes, retry eligibility, terminal permissions and cancellation safeguards. The comparison distinguishes examples from requirements and preserves uncertainty about rollout. All five quotes match their current locators. The dated evidence link and reciprocal caption resolve to the correct operation and approved section. The local checks identified no additional issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4066-route"
+      ]
+    },
+    "review_sha256": "fd2f3a89f5fc854b8029df2110cf72b15438a0ad8e300c3c3d866b53ef907e9b",
+    "worker_sha256": "8de50b9aa139e54536fbffc850b6c8ab8e69a3c106c529bb552c56a6a6079fd9",
+    "baseline": "c2479cc66b8d0539a570c794cddb9f8ea2c672af458ac9c56ac7b1de294de55f"
+  }
+}

@@ -1,0 +1,81 @@
+--- raw/stripe-billing-retention-rules-2026-11-07.md
++++ raw/stripe-billing-retention-rules-2026-12-29.md
+@@ -1,30 +1,23 @@
+-# Retention rules
++# Configure retention rules
+ 
+ Reduce voluntary churn with targeted offers at cancellation.
+ 
+-Retention rules let you present a targeted offer when a customer attempts to cancel their subscription through the [customer portal](https://docs.stripe.com/customer-management.md). You can target offers based on cancellation reason, subscription tenure, lifetime value, and other factors to retain customers before the cancellation completes.
++Retention rules let you present a targeted offer when a customer attempts to cancel their subscription through the [customer portal](https://docs.stripe.com/customer-management.md). You can customize offers based on cancellation reason, subscription tenure, lifetime value, and other factors to retain customers before the cancellation completes.
+ 
+-## Enable retention rules
++> You can’t use retention rules and [retention coupons](https://docs.stripe.com/customer-management/cancellation-page.md#cancellation-deflection) at the same time. Enabling retention rules automatically disables existing retention coupons for cancellation flows. To use retention coupons, disable retention rules on the [Rules tab](https://dashboard.stripe.com/billing/retention/rules) in the Dashboard.
+ 
+-Retention rules replace the [retention coupon](https://docs.stripe.com/customer-management/cancellation-page.md#cancellation-deflection) setting in the customer portal configuration. When you enable retention rules, we automatically disable the existing retention coupon setting. Any previously configured retention coupons stop applying to cancellation flows.
++## Before you begin
+ 
+-To enable retention rules, go to the [Rules tab](https://dashboard.stripe.com/billing/retention/rules) in the Dashboard and enable retention rules.
+-
+-> You can’t use retention rules and retention coupons at the same time. If you need to revert to retention coupons, disable retention rules from the [Rules tab](https://dashboard.stripe.com/billing/retention/rules).
++Enable retention rules on the [Rules tab](https://dashboard.stripe.com/billing/retention/rules) in the Dashboard.
+ 
+ ## Choose a rule type
+ 
+-You can create two kinds of retention rules:
++Choose how broadly your retention rule applies:
+ 
+-- **All prices**: Applies as a default to any subscription price that doesn’t have its own rule.
+-- **Specific prices**: Applies only to subscriptions on one or more selected prices, letting you tailor the offer for those plans.
++- **Specific prices**: Choose one or more subscription prices for the offer. You can’t include the same price in two active **Specific prices** rules.
++- **All prices**: Set a default offer for subscription prices that don’t have their own rule.
+ 
+-A price can only have one active rule at a time. When a customer cancels, Stripe evaluates rules in this order:
+-
+-1. The rule for the specific price, if one exists.
+-2. The all prices rule, if no specific rule matches.
+-
+-If neither applies, the customer proceeds through the standard cancellation flow with no offer.
++When a customer cancels, Stripe checks for a specific-price rule first, then falls back to the all-prices rule. If neither applies, the customer continues through the standard cancellation flow without an offer.
+ 
+ ## Add conditions
+ 
+@@ -49,11 +42,16 @@
+ 
+ When a condition branch matches, Stripe presents an offer to the customer before proceeding to cancellation. You can choose from the following offer types:
+ 
++|  |
++| Discount | Retain customers with a limited-time discount on their existing plan. For example, offer 30% off for three months. |
++| Downgrade | Offer a lower-priced plan instead of cancellation. |
++| Pause | Let customers pause instead of canceling. For example, offer a pause for up to three months. |
++
+ ### Offer a discount
+ 
+ Offer a coupon to the customer to incentivize them to keep their subscription. You select the coupon when configuring the rule. This can be a percentage or fixed-amount discount applied to future billing cycles.
+ 
+-Discount coupons redeemed through retention offers are restricted to a single use per customer. If a customer has already redeemed a retention discount on a given subscription, they won’t see the same offer again.
++Each subscription can redeem only one retention discount. After a customer redeems a retention discount on a subscription, they no longer see discount offers for that subscription. Their other subscriptions can still receive offers.
+ 
+ ### Offer a downgrade
+ 
+@@ -69,10 +67,15 @@
+ 
+ For example, let’s say you have a Pro plan and want to retain long-tenured customers who cite price as their reason for canceling:
+ 
+-- **Rule type**: Specific price (Pro plan, monthly)
+-- **Condition branch 1**: Cancellation reason is “Too expensive” *and* months subscribed is greater than 6
+-- **Offer**: 30% discount coupon for 3 months
+-- **Condition branch 2**: Cancellation reason is “Too expensive” *and* months subscribed is greater than 3
+-- **Offer**: 15% discount coupon for 1 month
++|  |
++| Rule type | Specific price (Pro plan, monthly) |
++| Condition branch 1 | Cancellation reason is “Too expensive” *and* months subscribed is greater than 6 |
++| Offer for branch 1 | 30% discount coupon for 3 months |
++| Condition branch 2 | Cancellation reason is “Too expensive” *and* months subscribed is greater than 3 |
++| Offer for branch 2 | 15% discount coupon for 1 month |
+ 
+ Customers who don’t match either branch proceed through the standard cancellation flow.
++
++## See also
++
++- [Review retention performance](https://docs.stripe.com/billing/retention/performance.md)

@@ -1,0 +1,71 @@
+{
+  "job_id": "billing-retention-rules",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/retention/rules",
+  "raw_path": "raw/stripe-billing-retention-rules-2026-11-07.md",
+  "raw_sha256": "e0cf5ecaf24ccc371515c52297a2203df5eb9c2f9919331f23647854b9f840d8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 82
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any previously configured retention coupons stop applying to cancellation flows.",
+      "location": "raw/stripe-billing-retention-rules-2026-11-07.md:13"
+    },
+    {
+      "text": "A price can only have one active rule at a time.",
+      "location": "raw/stripe-billing-retention-rules-2026-11-07.md:26"
+    },
+    {
+      "text": "presents the offer from the first branch where all conditions are met.",
+      "location": "raw/stripe-billing-retention-rules-2026-11-07.md:50"
+    },
+    {
+      "text": "Discount coupons redeemed through retention offers are restricted to a single use per customer.",
+      "location": "raw/stripe-billing-retention-rules-2026-11-07.md:60"
+    },
+    {
+      "text": "we schedule their subscription to switch to the new plan at the end of the current billing period instead of canceling.",
+      "location": "raw/stripe-billing-retention-rules-2026-11-07.md:64"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Retention and portal lookup, lines 689–690 and 918–924",
+      "finding": "Indexes analytics and Customer Portal configuration, without an offer rule contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customer-portal-configurations-object.md",
+      "scope": "lines 12–27",
+      "finding": "Config selection and portal context, separate from targeted retention offer rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-billing-analytics.md",
+      "scope": "lines 80–86",
+      "finding": "General churn and cohort figures do not describe offer evaluation."
+    }
+  ],
+  "findings": [
+    "Enabling rules automatically disables the legacy retention coupon setting. Specific-price rules outrank the all-prices fallback and branches are ordered AND conditions.",
+    "Discounts have single-use constraints. Accepted downgrades are scheduled at the end of the current billing period."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The switch from retention coupons and the exact offer precedence materially change cancellation behavior and are missing from general portal configuration.",
+  "proposed_routing": "Add a Billing Retention Rules route beside Customer Portal and Billing Analytics and link Retention Performance separately.",
+  "uncertainties": [
+    "No live eligibility, measurable save outcome, or special handling of ambiguous multi-price selection was established."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/retention/rules describes offers on cancellation attempts in the Customer Portal. Enabling rules disables the existing retention coupon setting, and the two cannot run together. To revert, disable rules (raw lines 5–17). A price can have one active rule. An all-prices rule applies if there is no specific-price rule. Within the selected rule, Stripe uses the first branch whose conditions all match. If no branch matches, standard cancellation continues without an offer (raw lines 19–50). The condition inputs are the cancellation reason, months subscribed, total Billing spend across all subscriptions and invoices received, subscription status (`active`, `trialing`, `past due`, or `paused`), Subscription metadata, and Customer metadata (raw lines 35–46). A branch offers a future discount or a downgrade. A redeemed coupon is single-use per customer and the same offer will not reappear on that subscription. An accepted downgrade is scheduled at the end of the current billing period. Before using downgrade offers, the guide instructs the merchant to add product marketing features. It separately says that a product without marketing features displays no feature list in the offer (raw lines 52–70). Account eligibility, multi-price rule tie handling and actual retention results are unverified.",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/billing/retention/rules. Stripe index leads to portal configuration and Billing Analytics, which cover session settings and cohort metrics without the legacy coupon replacement, price precedence and first branch match (raw lines 11-17 and raw lines 19-50). The pinned guide gives factual conditions for switching and offer behavior (raw lines 52-70); Dashboard, portal and product links serve as navigation. Add Retention Rules under Billing and keep the dated Customer Portal cancellation scope. The example matches illustrate conditions without establishing actual retention or how every multi-item subscription resolves (raw lines 72-82)."
+  }
+}

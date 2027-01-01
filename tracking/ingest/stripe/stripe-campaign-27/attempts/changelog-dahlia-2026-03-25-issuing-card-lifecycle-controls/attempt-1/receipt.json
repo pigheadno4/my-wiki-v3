@@ -1,0 +1,78 @@
+{
+  "job_id": "changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/dahlia/2026-03-25/issuing-card-lifecycle-controls",
+  "raw_path": "raw/stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07.md",
+  "raw_sha256": "5db86b3b6c3b0e59b02a990cfd2089a57e7d1436f4e03e1e8ab813ce691bb772",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 159
+    }
+  ],
+  "quotes": [
+    {
+      "text": "automatically cancel virtual Issuing cards after a certain number of payments",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07.md:9"
+    },
+    {
+      "text": "when creating a card.",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07.md:9"
+    },
+    {
+      "text": "A card is automatically cancelled when it makes the specified number of non-zero payment authorizations and transactions.",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07.md:11"
+    },
+    {
+      "text": "The count includes penny authorizations, but doesn’t include non-payment actions, such as authorization advice.",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07.md:11"
+    },
+    {
+      "text": "| `lifecycle_controls` | Added |",
+      "location": "raw/stripe-changelog-dahlia-2026-03-25-issuing-card-lifecycle-controls-2026-11-07.md:23"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1078-1083",
+      "finding": "Indexes Issuing Card family, Create, Object and Update separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-object.md",
+      "scope": "lines 15-29",
+      "finding": "Card activation and cancellation covers permanent status and authorization declines, without the automatic payment-count trigger."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-create.md",
+      "scope": "lines 26-46",
+      "finding": "Replacement and optional fields gives a broad lifecycle-input locator and separate expiry feature but omits the exact payment-count trigger and counting rules."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-cards-update.md",
+      "scope": "lines 16-25",
+      "finding": "Status and cancellation documents the distinct manual Update path."
+    }
+  ],
+  "findings": [
+    "The 2026-03-25.dahlia release says to set lifecycle_controls.cancel_after.payment_count when creating a virtual Issuing Card for automatic cancellation at the threshold (raw lines 5-15 and 67-78).",
+    "The stated count includes non-zero payment authorizations and transactions, including pennies, and excludes non-payment actions such as authorization advice (raw line 11).",
+    "The REST object table lists lifecycle_controls readback, while the prose supplies the Create setting. The release does not list an Update behavior (raw lines 9 and 17-23)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "An automatic cancellation trigger and exact counting boundaries materially expand existing lifecycle coverage. The current summaries describe card status or point to broad input locators without the specific trigger.",
+  "proposed_routing": "Use wiki/sources/source-stripe-api-issuing-cards-object.md → Card activation and cancellation for the dated trigger and count scope, with wiki/sources/source-stripe-api-issuing-cards-create.md → Replacement and optional fields for the Create input route.",
+  "uncertainties": [
+    "The changelog gives no count range, pairing/deduplication between authorizations and transactions, exact timing, Update support, webhook or outcome fixture.",
+    "Links to lifecycle controls and the unrelated Visa change are navigation only here."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/dahlia/2026-03-25/issuing-card-lifecycle-controls In `2026-03-25.dahlia`, specify `lifecycle_controls.cancel_after.payment_count` when creating a virtual Issuing Card to have Stripe automatically cancel it at the specified count. The changelog includes non-zero payment authorizations and transactions, including penny authorizations, and excludes non-payment actions such as authorization advice (raw lines 5-15). The change table lists `lifecycle_controls` on the Card object, and direct REST upgrade uses `Stripe-Version: 2026-03-25.dahlia` (raw lines 17-23 and 67-78). The release does not document the allowed count range, pairing or deduplication of authorizations and transactions, Update support, or a cancellation event.",
+    "Q2": "https://docs.stripe.com/changelog/dahlia/2026-03-25/issuing-card-lifecycle-controls Use `source_required` under `Card activation and cancellation` in `wiki/sources/source-stripe-api-issuing-cards-object.md`, cross-linked from `Replacement and optional fields` in the existing Cards Create source. The current routes cover cancellation state or broad creation locators, leaving this version's automatic cancellation and precise counting boundary undiscoverable (raw lines 9-23 and 67-78). The lifecycle guide and related Visa changelog serve as navigation (raw line 9 and raw lines 157-159). Preserve virtual-only Create scope, the included/excluded actions stated in the release, and the unresolved count pairing, mutation and event behavior."
+  }
+}

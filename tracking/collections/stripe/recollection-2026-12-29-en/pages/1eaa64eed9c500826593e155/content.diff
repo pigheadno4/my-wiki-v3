@@ -1,0 +1,103 @@
+--- raw/stripe-data-query-disputes-and-fraud-data-2026-11-07.md
++++ raw/stripe-data-query-disputes-and-fraud-data-2026-12-29.md
+@@ -1,6 +1,6 @@
+ # Query disputes and fraud data
+ 
+-Use Sigma or Data Pipeline to retrieve information about disputes and fraud.
++Use Stripe Sigma or Data Pipeline to retrieve information about disputes and fraud.
+ 
+ The `disputes` table contains data about all [disputes](https://docs.stripe.com/disputes.md) on your account. Each row represents a [Dispute](https://docs.stripe.com/api.md#dispute_object) object, which is created when a charge is disputed. Each dispute also includes any available data about dispute evidence that you’ve submitted.
+ ![](https://b.stripecdn.com/docs-statics-srv/assets/disputes.f293434123d316ff4fafe2524e9b2b0d.png)
+@@ -26,13 +26,13 @@
+ 
+ | day | id | charge_id | amount | zip | cvc |
+ | --- | --- | --- | --- | --- | --- |
+-| 11/6/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 |  | pass |
+-| 11/6/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 | pass | fail |
+-| 11/6/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 | fail | fail |
+-| 11/6/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 |  | pass |
+-| 11/6/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 |  | pass |
+-
+-Using Sigma or Data Pipeline to create reports about your disputes can help you identify fraudulent payments, which you can prevent by using *Radar* (Stripe Radar helps detect and block fraud for any type of business using machine learning that trains on data across millions of global companies. It’s built into Stripe and requires no additional setup to get started).
++| 12/29/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 |  | pass |
++| 12/29/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 | pass | fail |
++| 12/29/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 | fail | fail |
++| 12/29/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 |  | pass |
++| 12/29/2026 | dp_orWziM4j7CiRL8J | ch_orWziM4j7CiRL8J | 1,000 |  | pass |
++
++Using Stripe Sigma or Data Pipeline to create reports about your disputes can help you identify fraudulent payments, which you can prevent by using *Radar* (Stripe Radar helps detect and block fraud by using machine learning. It's built into Stripe and requires no additional setup to get started).
+ 
+ ## Radar data
+ 
+@@ -68,11 +68,7 @@
+   count(*) as cnt_charges,
+   count_if(c.paid) as cnt_success_charges,
+   count_if(c.paid) * 1.0 / count(*) as success_rate,
+-  if(
+-    count_if(dispute_id is not null) > 0,
+-    count_if(c.paid) * 1.0 / count_if(c.paid),
+-    0.0
+-  ) as dispute_rate
++  count_if(c.dispute_id is not null) * 1.0 / nullif(count_if(c.paid), 0) as dispute_rate
+ from
+   charges c
+   left join charges_metadata m on m.charge_id = c.id
+@@ -87,7 +83,7 @@
+ 
+ ### 3D Secure data
+ 
+-Sigma and Data Pipelines contains data on 3D Secure Authentication (*3DS* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments)). This more complex example shows for each 3DS Rule how many times it triggered 3DS and what the outcomes were, considering there might be more than one attempt:
++Stripe Sigma and Data Pipelines contains data on 3D Secure Authentication (*3DS* (3D Secure (3DS) provides an additional layer of authentication for credit card transactions that protects businesses from liability for fraudulent card payments)). This more complex example shows for each 3DS Rule how many times it triggered 3DS and what the outcomes were, considering there might be more than one attempt:
+ 
+ ```sql
+ select
+@@ -138,11 +134,11 @@
+ 
+ For more details about the available columns, see how to continuously [improve your fraud management with Radar and Stripe Data](https://stripe.com/guides/improve-fraud-management-with-radar-and-stripe-data).
+ 
+-## Tracking monitoring programs
++## Track monitoring programs 
+ 
+ Metrics for card brand [monitoring programs](https://docs.stripe.com/disputes/monitoring-programs.md) are difficult to track because rules are specific. Closely track when to use volume or transaction count because they’re required to estimate fraud and chargeback levels and take action promptly. This is because monitoring program notifications don’t happen immediately. We recommend a [continuous process](https://stripe.com/guides/improve-fraud-management-with-radar-and-stripe-data) to track and estimate chargeback and fraud metrics.
+ 
+-With Sigma, you can write a query to estimate fraud levels that simulate how card monitoring programs might assess your payments. The query below isn’t perfect (for example, we assume this is a US business where domestic and cross-border payments are counted, but you can adjust the query for your use case). Most importantly, it takes FX (currency exchange rates) into account, and applies the same method of counting payment and fraud periods independently as the monitoring programs typically do.
++With Stripe Sigma, you can write a query to estimate fraud levels that simulate how card monitoring programs might assess your payments. The query below isn’t perfect. For example, we assume this is a US business where domestic and cross-border payments are counted. However, you can adjust the query for your use case. Most importantly, it takes FX (currency exchange rates) into account, and applies the same method of counting payment and fraud periods independently as the monitoring programs typically do.
+ 
+ ```sql
+ with exchange_rates as (
+@@ -337,9 +333,8 @@
+   -- Used for VAMP/VSEFP/ECP/ECM/HEC
+   p.sales_count,
+   lag(p.sales_count, 1) over (
+-    order by
+-      p.network,
+-      p.start_of_month
++    partition by p.network
++    order by p.start_of_month
+   ) as sales_count_prior_month,
+   p.sales_count_crossborder,
+   p.sales_count_3ds,
+@@ -363,9 +358,8 @@
+   -- we show all the values below for all networks for comparison but they're only relevant for the indicated ones
+   -- ECP/ECM/HECM based on prior month sales
+   d.dispute_count_all * 100.00 / greatest(1,lag(p.sales_count, 1) over (
+-    order by
+-      p.network,
+-      p.start_of_month
++    partition by p.network
++    order by p.start_of_month
+   )) as all_chargeback_ratio_for_mastercard_percent,
+   -- VSEFP
+   e.efw_volume_3ds_us_usd * 100.00 / greatest(1,p.sales_volume_3ds_us_usd) as fraud_ratio_for_visa_3ds_percent,
+@@ -375,9 +369,8 @@
+   -- EFM based on prior month sales
+   -- Note different limits for Australia and 3DS regulations are not reflected here
+   d.fraud_dispute_count_all * 100.00 / greatest(1,lag(p.sales_count, 1) over (
+-    order by
+-      p.network,
+-      p.start_of_month
++    partition by p.network
++    order by p.start_of_month
+   )) as fraud_ratio_for_mastercard_percent
+ from
+   payments p

@@ -1,0 +1,69 @@
+--- raw/stripe-data-query-billing-data-2026-11-07.md
++++ raw/stripe-data-query-billing-data-2026-12-29.md
+@@ -1,6 +1,6 @@
+ # Query billing data
+ 
+-Use Sigma or Data Pipeline to retrieve billing information.
++Use Stripe Sigma or Data Pipeline to retrieve billing information.
+ 
+ Billing is made up of different components that work together to provide one-off *invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice) and periodic billing, with different aspects of billing data available across a number of tables. All billing-specific tables are in the **Billing** section of the schema, with the primary tables being `subscriptions` and `invoices`.
+ 
+@@ -159,7 +159,7 @@
+ 
+ ### Invoice items
+ 
+-Data about [Invoice items](https://docs.stripe.com/api.md#invoiceitems) is provided in the `invoice_items` table. Invoice items are commonly used to specify an additional amount (or deduct an amount) that’s applied on the next invoice at the beginning of the next billing cycle. For example, you would create an invoice item if you need to bill your customer for exceeding their monthly allowance, or if you need to provide a credit on the next invoice for unused service.
++Data about [Invoice items](https://docs.stripe.com/api.md#invoiceitems) is provided in the `invoice_items` table. Invoice items are commonly used to specify an additional amount (or deduct an amount) that’s applied on the next invoice at the beginning of the next billing cycle. For example, you’d create an invoice item if you need to bill your customer for exceeding their monthly allowance. You’d also create one if you need to provide a credit on the next invoice for unused service.
+ ![](https://b.stripecdn.com/docs-statics-srv/assets/invoices.ed8822925c41f368821ba104bd52efb1.svg)
+ 
+ The following example retrieves all the invoices and associated charge IDs for a particular subscription.
+@@ -217,11 +217,11 @@
+ | in_orWziM4j7CiRL8J | 2024-06-01 | 2024-07-01 | 24.34 | usd |
+ | in_orWziM4j7CiRL8J | 2024-04-01 | 2024-05-01 | 45.96 | usd |
+ 
+-### Working with invoice dates and periods
++### Work with invoice dates and periods 
+ 
+ Subscription invoices are pre-billed, meaning the customer makes the payment at the beginning of a billing cycle. This is represented in a line item’s `period` value. For example, a customer with a monthly subscription is billed at the start of each month. If they choose to [cancel_at_period_end](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-cancel_at_period_end), their subscription stays active until the month’s end, after which the subscription ends.
+ 
+-The `period_start` and `period_end` values of an invoice represents when invoice items might have been created–it’s not always definitive of the period of service that the customer is being billed for. For example, if a customer is billed on the 1st of each month and exceeds their monthly allowance on the 15th, you might create an invoice item for any additional costs that the customer is charged for. This invoice item is then included in the next invoice, which is created on the 1st of the next month. When the next invoice is generated, the `period_start` date would be the 15th of the previous month—the date the additional line item is first created.
++The `period_start` and `period_end` values of an invoice represent when invoice items might have been created. They aren’t always definitive of the period of service that the customer is being billed for. For example, if a customer is billed on the 1st of each month and exceeds their monthly allowance on the 15th, you might create an invoice item for any additional costs that the customer is charged for. This invoice item is then included in the next invoice, which is created on the 1st of the next month. When the next invoice is generated, the `period_start` date would be the 15th of the previous month—the date the additional line item is first created.
+ 
+ ## Usage based billing
+ 
+@@ -395,7 +395,7 @@
+ 
+ ### Subscription Item Change Events v2 (Public preview)
+ 
+-The `subscription_item_change_events_v2_beta` table supersedes the `subscription_item_change_events` [table](https://docs.stripe.com/data/query-billing-data.md#subscription-item-change-events) with improved data freshness. Data in this table maintains a 3 hour freshness in Sigma and a 7 hour freshness in Stripe Data Pipeline. It shares the same schema with the existing dataset, with the addition of the [customer_change_event_type](https://docs.stripe.com/data/query-billing-data.md#customer-change-event-type) and [trial_offer_id](https://docs.stripe.com/data/query-billing-data.md#trial-offer-id) columns, and the [trial event types](https://docs.stripe.com/data/query-billing-data.md#trial-event-types). You can query it by appending the `v2_beta` suffix to the table in the same example template queries.
++The `subscription_item_change_events_v2_beta` table supersedes the `subscription_item_change_events` [table](https://docs.stripe.com/data/query-billing-data.md#subscription-item-change-events) with improved data freshness. Data in this table maintains a 3 hour freshness in Stripe Sigma and a 7 hour freshness in Stripe Data Pipeline. It shares the same schema with the existing dataset, with the addition of the [customer_change_event_type](https://docs.stripe.com/data/query-billing-data.md#customer-change-event-type) and [trial_offer_id](https://docs.stripe.com/data/query-billing-data.md#trial-offer-id) columns, and the [trial event types](https://docs.stripe.com/data/query-billing-data.md#trial-event-types). You can query it by appending the `v2_beta` suffix to the table in the same example template queries.
+ 
+ > #### Data might change
+ > 
+@@ -443,7 +443,7 @@
+ | TRIAL_END | The trial for the subscription item ended. |
+ | CONVERT_TRIAL | The subscription item converted from a trial to an active, paid subscription item. The corresponding `ACTIVE_START` event records the addition of active MRR and quantity. |
+ 
+-> Some user actions can create multiple events, so you could see an event with an `event_type` of `ACTIVE_END` on one item and then immediately an event with an `event_type` of `ACTIVE_START` on another item for the same `subscription_id`.
++> Some user actions can create multiple events. You could see an event with an `event_type` of `ACTIVE_END` on one item. Then you could immediately see an event with an `event_type` of `ACTIVE_START` on another item for the same `subscription_id`.
+ 
+ ### trial_offer_id 
+ 
+@@ -470,7 +470,7 @@
+ 
+ ### Example queries
+ 
+-For additional and most up-to-date examples, see the [Subscriptions section of query template library in Sigma sidebar](https://dashboard.stripe.com/sigma/queries).
++For additional and most up-to-date examples, see the [Subscriptions section of query template library in Stripe Sigma sidebar](https://dashboard.stripe.com/sigma/queries).
+ 
+ To calculate the monthly recurring revenue (MRR) and the number of active subscribers from this table, you’ll need to use window functions. Additionally, if you have customers using different currencies, you’ll need to perform foreign currency exchange calculations. The calculation aims to track monthly MRR and the evolution of active subscribers, distinguishing between new additions, reactivations, expansions, contractions, and churns. The final results are presented in minor currency units, such as cents for USD.
+ 
+@@ -796,7 +796,7 @@
+ | local_month_start | beginning_mrr | new_mrr | reactivation_mrr | expansion_mrr | contraction_mrr | churn_mrr | fx_adjustment_mrr | ending_mrr | beginning_subscribers | new_subscribers | reactivated_subscribers | churned_subscribers | ending_subscribers |
+ | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+ | 2024-05-01 | 100072149 | 104000 | 0 | 40000 | 0 | 0 | 0 | 100216149 | 9 | 3 | 0 | 0 | 12 |
+-| 2024-04-01 | 100065149 | 7180 | 0 | 0 | 0 | -180 | 0 | 100072149 | 7 | 3 | 0 | 0 | 12 |
++| 2024-04-01 | 100065149 | 7180 | 0 | 0 | 0 | -180 | 0 | 100072149 | 7 | 3 | 0 | 1 | 9 |
+ | 2024-03-01 | 100066099 | 124 | 0 | 0 | 0 | -1074 | 0 | 100065149 | 7 | 2 | 0 | 2 | 7 |
+ | 2024-02-01 | 100066099 | 1000 | 0 | 0 | 0 | -1000 | 0 | 100066099 | 7 | 1 | 0 | 1 | 7 |
+ | 2024-01-01 | 100038102 | 29216 | 0 | 1998 | -175 | -3042 | 0 | 100066099 | 5 | 4 | 0 | 2 | 7 |

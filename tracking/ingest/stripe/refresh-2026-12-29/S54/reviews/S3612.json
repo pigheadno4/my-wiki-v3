@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3612",
+    "stage": "source",
+    "raw_sha256": "b0096facb84b7dd7474a75bdb506592fa87b8e824eb2a07953a55aab4e600c43",
+    "result_sha256": "6691edb33ce658dcd716cefd7138e1af2a6401de553f2b44e4592295aa792d45",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3612",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-mcp.md",
+    "canonical_url": "https://docs.stripe.com/mcp",
+    "raw_path": "raw/stripe-mcp-2026-12-29.md",
+    "raw_sha256": "b0096facb84b7dd7474a75bdb506592fa87b8e824eb2a07953a55aab4e600c43",
+    "concept": "stripe-agentic-commerce",
+    "source_baseline": "982734f75014d77cf60b53b6f244ac2572560a6e0a450eafde376c222ce84160",
+    "concept_baseline": "457e307cb2af4fa44dcc164d750141852cd875be93eb6376fb1eed80e8116e20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3612",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Model Context Protocol (MCP) Server for AI Agents\"\ntype: source\ndate_ingested: 2026-12-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/mcp\"\nraw_files:\n  - \"stripe-mcp-2026-12-29.md\"\n  - \"stripe-mcp-2026-11-07.md\"\ntags: [stripe, agentic-commerce]\n---\n\n## December 29, 2026 · Model Context Protocol (MCP)\n\nStripe’s MCP server lets AI agents call Stripe APIs and search documentation and support articles. The December 29, 2026 guide directs users to replace full-access secret keys and non-agent restricted API keys before January 11, 2027.\n\n- Use OAuth for interactive clients. Reconnect and authorize again after 14 days from initial authorization, even if tokens were refreshed. For autonomous clients unable to use OAuth, send a minimally scoped agent API key as a bearer token in `Authorization`. Test replacement keys in a sandbox before expiring old keys.\n- Connect platforms acting for connected accounts must use the platform’s agent API key with the necessary connected-account permissions and pass the connected account ID in `Stripe-Account`. OAuth is unsupported for these calls.\n\nNovember 7, 2026 called for migration by November 30 and announced rejection starting in December (lines 188–190). December 29, 2026 moves the announced rejection date to January 11, 2027 and adds a 14-day OAuth session limit (lines 177–179, 216–218). Both describe a `401` with an OAuth discovery challenge for unsupported keys. Neither capture establishes actual enforcement.\n\nEvidence — [[raw/stripe-mcp-2026-12-29|Model Context Protocol (MCP), December 29]] · December 29, 2026 lines 11–27, 90–113 and 141–165 cover setup. Lines 168–218 cover access and migration, 220–406 list tools and methods, and 408–447 cover confirmation and Connect.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes how AI agents use Stripe’s MCP server to interact with the Stripe API and search documentation and support articles. It covers client setup, OAuth and agent API keys, environment-specific access controls, Dashboard confirmation and retries, and the separate authentication requirements for Connect platforms acting on behalf of connected accounts.\n\n## Key takeaways and detail locators\n\n- **Recommended setup** — `## Set up Stripe MCP with a plugin  (Recommended)` recommends installing the latest Stripe CLI with `npm install -g @stripe/cli@latest` and running `stripe agent setup`. The command detects agents and runs the applicable setup commands. Stripe plugins configure the MCP server and install and maintain Stripe skills.\n- **Manual setup** — `## Manually set up Stripe MCP` gives client-specific instructions for Cursor, Claude Code, Claude Desktop, Codex, ChatGPT, VS Code and other clients using `https://mcp.stripe.com`. Claude Code and Codex have separate environment-variable configurations for agent API keys. For Claude Team and Enterprise workspaces, an owner must add the connector before members can connect their Stripe accounts.\n- **Authentication** — `## Manage MCP access and sessions` and `## Authenticate Stripe MCP` recommend OAuth for interactive clients acting on behalf of a Stripe user. The user can authorize one or more live accounts or sandboxes and assign different permissions to each environment. Agent API keys provide independent, persistent access. Autonomous clients unable to use OAuth should send an agent API key with only the necessary permissions as a bearer token in the `Authorization` header.\n- **Key migration** — `Update API key authentication by November 30, 2026` instructed users to migrate by November 30, 2026. Stripe announced that starting in December it would reject full-access secret keys and restricted API keys without the Agent tag with a `401` response and an OAuth discovery challenge. The guide directs users to reconnect with OAuth or create new agent API keys. When replacing a key, test the new configuration in a sandbox before expiring the old key.\n- **Team access and revocation** — `### Manage MCP access for all team members`, `### Manage your sessions` and `### Manage sessions as an administrator` describe separate Dashboard controls for live mode and sandboxes. Administrators can enable or disable team access. Users can revoke their own OAuth sessions in user settings. Viewing or revoking another user’s sessions requires team-member-management permissions. Revocation applies only to the current account or organization and environment. Sessions remain active for accounts outside that scope.\n- **Tools and precautions** — `## Tools` and `### Supported API methods` list API search and parameter lookup, `stripe_api_read` for `GET`, `stripe_api_write` for `POST`, `PATCH`, `PUT` and `DELETE`, and specialized tools. Stripe recommends enabling client tool approval to review calls before execution and taking precautions against prompt injection when combining MCP servers. The guide labels Analytics capabilities as preview and Treasury as public preview. Creating a Metric Query Result is private preview and creating a Query Run is public preview.\n- **Dashboard confirmation** — `## Confirm actions by agents acting on your behalf` explains that Stripe can require Dashboard approval for particular actions by agents using the user’s credentials. The **Human confirmation** label identifies actions such as creating a refund. Other actions using the same `stripe_api_write` tool can follow a different approval flow. Stripe’s confirmation is separate from client tool approval, and account-specific rules can require additional reviews.\n- **Approval and retry** — Under `## Confirm actions by agents acting on your behalf`, the user follows the agent-provided URL, reviews the request in the Dashboard and clicks **Approve**. Stripe gives the agent an approval token. The user must then tell the agent to retry the operation, which requires no further human confirmation. An action expires if the user does not approve it within 24 hours.\n- **Connect platforms** — `## Use MCP with connected accounts` says tools default to the account associated with the OAuth session or API key. To retrieve or update resources on behalf of a connected account, a platform must authenticate with its own agent API key, grant only the necessary connected-account permissions and pass the connected account’s ID in the `Stripe-Account` header. MCP does not support OAuth for these calls.\n\n## Related\n\n- [[stripe]]\n- [[stripe-agentic-commerce]]\n\n## Raw Sources\n\n- [[raw/stripe-mcp-2026-12-29|December 29, 2026 · Model Context Protocol (MCP)]]\n\n- [[raw/stripe-mcp-2026-11-07|mcp · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization.",
+        "location": "L179"
+      },
+      {
+        "text": "Starting January 11, 2027, Stripe MCP will no longer accept full-access secret keys or non-agent restricted API keys.",
+        "location": "L218"
+      },
+      {
+        "text": "MCP doesn’t support OAuth when acting on behalf of connected accounts.",
+        "location": "L431"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3612-route",
+          "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-mcp#December 29, 2026 · Model Context Protocol (MCP)|Model Context Protocol (MCP)]] — December 29, 2026 guide to Stripe’s MCP server for AI agents, OAuth session expiry, API key migration and connected-account access.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-mcp-2026-12-29.md",
+    "raw_sha256": "b0096facb84b7dd7474a75bdb506592fa87b8e824eb2a07953a55aab4e600c43",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3612",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated migration deadlines, unchanged unsupported-key response, new 14-day OAuth session limit and connected-account restrictions. Both answers preserve the relevant authentication choices, approval timing and retry requirements. The comparison accurately distinguishes documented setup and preview changes from actual enforcement or withdrawal of support. All three quotes match the current lines, the reciprocal link identifies the correct guide and chapter, and local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3612-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:38:15+00:00",
+    "job": "S3612",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "656aa571ab5452681c0f352a2ef768eced9ee2b26ecdfe6db78a745925bcf3a6",
+    "deadline": 165,
+    "bytes": 82412,
+    "thread_sha256": "a12dbcf1a6088aa8fe886e96467beac67d5261db25a5c4260d07f8abe386f203",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28397,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 17
+    },
+    "end": "2026-12-29T13:38:39+00:00",
+    "elapsed": 23.29562041698955,
+    "answer": "5a1037fd53df5e663cd489bfa71d4108d33a03167e80f64745e2f83ce620c145"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:38:15+00:00",
+    "job": "S3612",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "656aa571ab5452681c0f352a2ef768eced9ee2b26ecdfe6db78a745925bcf3a6",
+    "deadline": 165,
+    "bytes": 82412,
+    "thread_sha256": "a12dbcf1a6088aa8fe886e96467beac67d5261db25a5c4260d07f8abe386f203",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28397,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 17
+    },
+    "end": "2026-12-29T13:38:39+00:00",
+    "elapsed": 23.29562041698955,
+    "answer": "5a1037fd53df5e663cd489bfa71d4108d33a03167e80f64745e2f83ce620c145"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 179,
+        "text": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization."
+      },
+      {
+        "line": 218,
+        "text": "Starting January 11, 2027, Stripe MCP will no longer accept full-access secret keys or non-agent restricted API keys."
+      },
+      {
+        "line": 431,
+        "text": "MCP doesn’t support OAuth when acting on behalf of connected accounts."
+      }
+    ],
+    "summary": "Stripe’s MCP server lets AI agents call Stripe APIs and search documentation and support articles. The December 29, 2026 guide directs users to replace full-access secret keys and non-agent restricted API keys before January 11, 2027.",
+    "details": "- Use OAuth for interactive clients. Reconnect and authorize again after 14 days from initial authorization, even if tokens were refreshed. For autonomous clients unable to use OAuth, send a minimally scoped agent API key as a bearer token in `Authorization`. Test replacement keys in a sandbox before expiring old keys.\n- Connect platforms acting for connected accounts must use the platform’s agent API key with the necessary connected-account permissions and pass the connected account ID in `Stripe-Account`. OAuth is unsupported for these calls.",
+    "change": "November 7, 2026 called for migration by November 30 and announced rejection starting in December (lines 188–190). December 29, 2026 moves the announced rejection date to January 11, 2027 and adds a 14-day OAuth session limit (lines 177–179, 216–218). Both describe a `401` with an OAuth discovery challenge for unsupported keys. Neither capture establishes actual enforcement.",
+    "locator": "December 29, 2026 lines 11–27, 90–113 and 141–165 cover setup. Lines 168–218 cover access and migration, 220–406 list tools and methods, and 408–447 cover confirmation and Connect.",
+    "caption": "December 29, 2026 guide to Stripe’s MCP server for AI agents, OAuth session expiry, API key migration and connected-account access.",
+    "definition": "",
+    "answers": [
+      "Configure Stripe MCP through `stripe agent setup` or point a compatible client at `https://mcp.stripe.com` to call Stripe APIs and search Stripe’s knowledge base (December 29, 2026, lines 7–27, 151–155). Interactive users can grant separate permissions for live accounts and sandboxes and must reauthorize after 14 days from initial authorization. Autonomous clients unable to use OAuth should use a minimally scoped agent API key. Replace full-access secret keys and non-agent restricted keys before January 11, 2027, testing replacement keys in a sandbox first (lines 168–179, 208–218). Enable client tool approval and guard against prompt injection when combining servers (line 224). For actions requiring Dashboard confirmation, such as creating a refund, approve within 24 hours and tell the agent to retry. Approval gives the agent a token and the retry needs no further human confirmation (lines 269, 408–423). Connect platforms acting for connected accounts must use their own agent API key with limited connected-account permissions and supply `Stripe-Account`. OAuth is unsupported for these calls (lines 425–447).",
+      "November 7, 2026 instructed readers to migrate by November 30 ahead of announced December rejection. December 29, 2026 instead directs migration before January 11, 2027, when Stripe says rejection will begin. Both identify full-access secret keys and non-agent restricted keys, offer agent keys or OAuth where supported, and describe a `401` with an OAuth discovery challenge (November lines 184–190, December lines 208–218). December adds reauthorization after 14 days from initial OAuth consent even with refreshes (November lines 146–155, December lines 168–181). It replaces the npm CLI installation example with a macOS or Linux script and PATH setup, retains `stripe agent setup`, spells out `codex mcp login stripe` for OAuth and the separate environment-variable key configuration, and adds Muse instructions (November lines 11–22, 84–104, 110–133, December lines 11–27, 90–116, 122–155). Analytics changes from preview to public preview and adds metric, table and report discovery. Stripe Directory search appears in private preview. The revised method list omits the earlier Metric Query Result and Query Run entries, which alone establishes no withdrawal of support (November lines 206–208, 332–333, December lines 234–236, 253–406). The 24-hour Dashboard approval window, user-directed retry and platform-key requirement with `Stripe-Account` for connected-account calls remain unchanged (November lines 380–419, December lines 408–447)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:37:43+00:00",
+    "job": "S3612",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "da8937b416e930536f0e54c8c50c9df1ee005fcd1fc41154a247e817aa4eba32",
+    "deadline": 165,
+    "bytes": 75584,
+    "thread_sha256": "74ff9eda89801d46cb7443e16e4a883c5e14967ed5b8a956eaff030f07b41e8f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26686,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 991,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:38:15+00:00",
+    "elapsed": 32.38710445910692,
+    "answer": "33cc2ec6d011fb7d0e8b705ebb2bbb5287ea2e1e2a0bffaa2a77950c68297261"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:37:43+00:00",
+    "job": "S3612",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "da8937b416e930536f0e54c8c50c9df1ee005fcd1fc41154a247e817aa4eba32",
+    "deadline": 165,
+    "bytes": 75584,
+    "thread_sha256": "74ff9eda89801d46cb7443e16e4a883c5e14967ed5b8a956eaff030f07b41e8f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26686,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 991,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:38:15+00:00",
+    "elapsed": 32.38710445910692,
+    "answer": "33cc2ec6d011fb7d0e8b705ebb2bbb5287ea2e1e2a0bffaa2a77950c68297261"
+  },
+  "source/approved.json": {
+    "job": "S3612",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3612",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Model Context Protocol (MCP) Server for AI Agents\"\ntype: source\ndate_ingested: 2026-12-20\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/mcp\"\nraw_files:\n  - \"stripe-mcp-2026-12-29.md\"\n  - \"stripe-mcp-2026-11-07.md\"\ntags: [stripe, agentic-commerce]\n---\n\n## December 29, 2026 · Model Context Protocol (MCP)\n\nStripe’s MCP server lets AI agents call Stripe APIs and search documentation and support articles. The December 29, 2026 guide directs users to replace full-access secret keys and non-agent restricted API keys before January 11, 2027.\n\n- Use OAuth for interactive clients. Reconnect and authorize again after 14 days from initial authorization, even if tokens were refreshed. For autonomous clients unable to use OAuth, send a minimally scoped agent API key as a bearer token in `Authorization`. Test replacement keys in a sandbox before expiring old keys.\n- Connect platforms acting for connected accounts must use the platform’s agent API key with the necessary connected-account permissions and pass the connected account ID in `Stripe-Account`. OAuth is unsupported for these calls.\n\nNovember 7, 2026 called for migration by November 30 and announced rejection starting in December (lines 188–190). December 29, 2026 moves the announced rejection date to January 11, 2027 and adds a 14-day OAuth session limit (lines 177–179, 216–218). Both describe a `401` with an OAuth discovery challenge for unsupported keys. Neither capture establishes actual enforcement.\n\nEvidence — [[raw/stripe-mcp-2026-12-29|Model Context Protocol (MCP), December 29]] · December 29, 2026 lines 11–27, 90–113 and 141–165 cover setup. Lines 168–218 cover access and migration, 220–406 list tools and methods, and 408–447 cover confirmation and Connect.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide describes how AI agents use Stripe’s MCP server to interact with the Stripe API and search documentation and support articles. It covers client setup, OAuth and agent API keys, environment-specific access controls, Dashboard confirmation and retries, and the separate authentication requirements for Connect platforms acting on behalf of connected accounts.\n\n## Key takeaways and detail locators\n\n- **Recommended setup** — `## Set up Stripe MCP with a plugin  (Recommended)` recommends installing the latest Stripe CLI with `npm install -g @stripe/cli@latest` and running `stripe agent setup`. The command detects agents and runs the applicable setup commands. Stripe plugins configure the MCP server and install and maintain Stripe skills.\n- **Manual setup** — `## Manually set up Stripe MCP` gives client-specific instructions for Cursor, Claude Code, Claude Desktop, Codex, ChatGPT, VS Code and other clients using `https://mcp.stripe.com`. Claude Code and Codex have separate environment-variable configurations for agent API keys. For Claude Team and Enterprise workspaces, an owner must add the connector before members can connect their Stripe accounts.\n- **Authentication** — `## Manage MCP access and sessions` and `## Authenticate Stripe MCP` recommend OAuth for interactive clients acting on behalf of a Stripe user. The user can authorize one or more live accounts or sandboxes and assign different permissions to each environment. Agent API keys provide independent, persistent access. Autonomous clients unable to use OAuth should send an agent API key with only the necessary permissions as a bearer token in the `Authorization` header.\n- **Key migration** — `Update API key authentication by November 30, 2026` instructed users to migrate by November 30, 2026. Stripe announced that starting in December it would reject full-access secret keys and restricted API keys without the Agent tag with a `401` response and an OAuth discovery challenge. The guide directs users to reconnect with OAuth or create new agent API keys. When replacing a key, test the new configuration in a sandbox before expiring the old key.\n- **Team access and revocation** — `### Manage MCP access for all team members`, `### Manage your sessions` and `### Manage sessions as an administrator` describe separate Dashboard controls for live mode and sandboxes. Administrators can enable or disable team access. Users can revoke their own OAuth sessions in user settings. Viewing or revoking another user’s sessions requires team-member-management permissions. Revocation applies only to the current account or organization and environment. Sessions remain active for accounts outside that scope.\n- **Tools and precautions** — `## Tools` and `### Supported API methods` list API search and parameter lookup, `stripe_api_read` for `GET`, `stripe_api_write` for `POST`, `PATCH`, `PUT` and `DELETE`, and specialized tools. Stripe recommends enabling client tool approval to review calls before execution and taking precautions against prompt injection when combining MCP servers. The guide labels Analytics capabilities as preview and Treasury as public preview. Creating a Metric Query Result is private preview and creating a Query Run is public preview.\n- **Dashboard confirmation** — `## Confirm actions by agents acting on your behalf` explains that Stripe can require Dashboard approval for particular actions by agents using the user’s credentials. The **Human confirmation** label identifies actions such as creating a refund. Other actions using the same `stripe_api_write` tool can follow a different approval flow. Stripe’s confirmation is separate from client tool approval, and account-specific rules can require additional reviews.\n- **Approval and retry** — Under `## Confirm actions by agents acting on your behalf`, the user follows the agent-provided URL, reviews the request in the Dashboard and clicks **Approve**. Stripe gives the agent an approval token. The user must then tell the agent to retry the operation, which requires no further human confirmation. An action expires if the user does not approve it within 24 hours.\n- **Connect platforms** — `## Use MCP with connected accounts` says tools default to the account associated with the OAuth session or API key. To retrieve or update resources on behalf of a connected account, a platform must authenticate with its own agent API key, grant only the necessary connected-account permissions and pass the connected account’s ID in the `Stripe-Account` header. MCP does not support OAuth for these calls.\n\n## Related\n\n- [[stripe]]\n- [[stripe-agentic-commerce]]\n\n## Raw Sources\n\n- [[raw/stripe-mcp-2026-12-29|December 29, 2026 · Model Context Protocol (MCP)]]\n\n- [[raw/stripe-mcp-2026-11-07|mcp · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization.",
+          "location": "L179"
+        },
+        {
+          "text": "Starting January 11, 2027, Stripe MCP will no longer accept full-access secret keys or non-agent restricted API keys.",
+          "location": "L218"
+        },
+        {
+          "text": "MCP doesn’t support OAuth when acting on behalf of connected accounts.",
+          "location": "L431"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3612-route",
+            "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-mcp#December 29, 2026 · Model Context Protocol (MCP)|Model Context Protocol (MCP)]] — December 29, 2026 guide to Stripe’s MCP server for AI agents, OAuth session expiry, API key migration and connected-account access.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-mcp-2026-12-29.md",
+      "raw_sha256": "b0096facb84b7dd7474a75bdb506592fa87b8e824eb2a07953a55aab4e600c43",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 179,
+          "text": "OAuth refresh tokens expire after 14 days, and refreshing tokens doesn’t extend the session beyond 14 days from your initial authorization."
+        },
+        {
+          "line": 218,
+          "text": "Starting January 11, 2027, Stripe MCP will no longer accept full-access secret keys or non-agent restricted API keys."
+        },
+        {
+          "line": 431,
+          "text": "MCP doesn’t support OAuth when acting on behalf of connected accounts."
+        }
+      ],
+      "summary": "Stripe’s MCP server lets AI agents call Stripe APIs and search documentation and support articles. The December 29, 2026 guide directs users to replace full-access secret keys and non-agent restricted API keys before January 11, 2027.",
+      "details": "- Use OAuth for interactive clients. Reconnect and authorize again after 14 days from initial authorization, even if tokens were refreshed. For autonomous clients unable to use OAuth, send a minimally scoped agent API key as a bearer token in `Authorization`. Test replacement keys in a sandbox before expiring old keys.\n- Connect platforms acting for connected accounts must use the platform’s agent API key with the necessary connected-account permissions and pass the connected account ID in `Stripe-Account`. OAuth is unsupported for these calls.",
+      "change": "November 7, 2026 called for migration by November 30 and announced rejection starting in December (lines 188–190). December 29, 2026 moves the announced rejection date to January 11, 2027 and adds a 14-day OAuth session limit (lines 177–179, 216–218). Both describe a `401` with an OAuth discovery challenge for unsupported keys. Neither capture establishes actual enforcement.",
+      "locator": "December 29, 2026 lines 11–27, 90–113 and 141–165 cover setup. Lines 168–218 cover access and migration, 220–406 list tools and methods, and 408–447 cover confirmation and Connect.",
+      "caption": "December 29, 2026 guide to Stripe’s MCP server for AI agents, OAuth session expiry, API key migration and connected-account access.",
+      "definition": "",
+      "answers": [
+        "Configure Stripe MCP through `stripe agent setup` or point a compatible client at `https://mcp.stripe.com` to call Stripe APIs and search Stripe’s knowledge base (December 29, 2026, lines 7–27, 151–155). Interactive users can grant separate permissions for live accounts and sandboxes and must reauthorize after 14 days from initial authorization. Autonomous clients unable to use OAuth should use a minimally scoped agent API key. Replace full-access secret keys and non-agent restricted keys before January 11, 2027, testing replacement keys in a sandbox first (lines 168–179, 208–218). Enable client tool approval and guard against prompt injection when combining servers (line 224). For actions requiring Dashboard confirmation, such as creating a refund, approve within 24 hours and tell the agent to retry. Approval gives the agent a token and the retry needs no further human confirmation (lines 269, 408–423). Connect platforms acting for connected accounts must use their own agent API key with limited connected-account permissions and supply `Stripe-Account`. OAuth is unsupported for these calls (lines 425–447).",
+        "November 7, 2026 instructed readers to migrate by November 30 ahead of announced December rejection. December 29, 2026 instead directs migration before January 11, 2027, when Stripe says rejection will begin. Both identify full-access secret keys and non-agent restricted keys, offer agent keys or OAuth where supported, and describe a `401` with an OAuth discovery challenge (November lines 184–190, December lines 208–218). December adds reauthorization after 14 days from initial OAuth consent even with refreshes (November lines 146–155, December lines 168–181). It replaces the npm CLI installation example with a macOS or Linux script and PATH setup, retains `stripe agent setup`, spells out `codex mcp login stripe` for OAuth and the separate environment-variable key configuration, and adds Muse instructions (November lines 11–22, 84–104, 110–133, December lines 11–27, 90–116, 122–155). Analytics changes from preview to public preview and adds metric, table and report discovery. Stripe Directory search appears in private preview. The revised method list omits the earlier Metric Query Result and Query Run entries, which alone establishes no withdrawal of support (November lines 206–208, 332–333, December lines 234–236, 253–406). The 24-hour Dashboard approval window, user-directed retry and platform-key requirement with `Stripe-Account` for connected-account calls remain unchanged (November lines 380–419, December lines 408–447)."
+      ]
+    },
+    "review": {
+      "job_id": "S3612",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated migration deadlines, unchanged unsupported-key response, new 14-day OAuth session limit and connected-account restrictions. Both answers preserve the relevant authentication choices, approval timing and retry requirements. The comparison accurately distinguishes documented setup and preview changes from actual enforcement or withdrawal of support. All three quotes match the current lines, the reciprocal link identifies the correct guide and chapter, and local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3612-route"
+      ]
+    },
+    "review_sha256": "5a1037fd53df5e663cd489bfa71d4108d33a03167e80f64745e2f83ce620c145",
+    "worker_sha256": "33cc2ec6d011fb7d0e8b705ebb2bbb5287ea2e1e2a0bffaa2a77950c68297261",
+    "baseline": "982734f75014d77cf60b53b6f244ac2572560a6e0a450eafde376c222ce84160"
+  }
+}

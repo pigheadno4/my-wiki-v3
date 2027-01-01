@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S4585",
+    "stage": "source",
+    "raw_sha256": "1b406635c33f1d57b343b856d1980f940c94749fa77c6c345c139a78409cdf6a",
+    "result_sha256": "b8c142d1948c6776fcf173819f7209958c73beb4521f6b7eeb1291aaae6b88bc",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4585",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-tax-customer-locations.md",
+    "canonical_url": "https://docs.stripe.com/tax/customer-locations",
+    "raw_path": "raw/stripe-tax-customer-locations-2026-12-29.md",
+    "raw_sha256": "1b406635c33f1d57b343b856d1980f940c94749fa77c6c345c139a78409cdf6a",
+    "concept": "stripe-tax",
+    "source_baseline": "98a95bd0678a36de0901c7d0e0dc706e808e6a7e6b4758d06a272ed140d928fc",
+    "concept_baseline": "46e21730521e87506ace2401600917bfd0f9fdee7b0313affc13ccd78e752086"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4585",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Collect customer addresses for tax calculation\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/customer-locations\"\nraw_files:\n  - \"stripe-tax-customer-locations-2026-12-29.md\"\n  - \"stripe-tax-customer-locations-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Collect customer addresses\n\nStripe Tax requires a customer location for automatic calculation even without an active registration. Without a registration in that location, the calculation returns zero tax. (L9)\n\n- Checkout and Payment Links use the session address. For Invoicing, Subscriptions and custom integrations, Stripe checks shipping, then Accounts v2 identity or Customer v1 billing, then default payment method billing details in invoice, subscription and account or customer order, then IP. An invalid shipping, identity or Customer billing address stops the search with `customer_tax_location_invalid`. The Tax API guide requires a complete request address without fallback. (L22–44, L105–121, L185–192)\n- Without a recognized location, automatic subscription invoices finalize without tax and collection proceeds as usual. Stripe disables automatic tax on the invoice, subscription and any schedule’s current phase and `default_settings`. Standalone automatic finalization and API or Dashboard finalization leave the invoice in draft. Correct and validate the address immediately or, if unobtainable, disable automatic tax on the invoice and any affected subscription before manually finalizing. (L327–366)\n\nNovember 7, 2026 documented Customer v1 location lookup, validation and draft recovery (L17–41, L306–309, L337–350). December 29, 2026 retained those instructions and added the customer-configured Accounts v2 source field, address order, update validation and recovery steps (L17–44, L105–121, L312–320, L348–366). Canadian and Indian examples changed from `province` to `state`, with `DL` replacing the Delhi name. Both dates supported country plus postal code or province and rejected country alone (November L150–202, December L207–223).\n\nEvidence — [[raw/stripe-tax-customer-locations-2026-12-29|Collect customer addresses, December 29]] · Which customer address we use (L11–44, L105–121, L183–192), Minimal address collection (L194–234), Best practices for collecting customer addresses (L298–323), Handle invoice finalization errors (L325–370)\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide documented how Stripe Tax selected customer locations across Checkout, Payment Links, Customer v1 billing and custom payment integrations, and the Tax API. It covered regional address requirements, calculation accuracy, and invoice finalization and recovery when a location was missing or invalid.\n\n## Key takeaways and detail locators\n\n- Automatic calculation required a customer location even without an active registration. Without a registration in that location, the calculation returned zero tax. Product type did not change the address hierarchy, although a performance location could override default sourcing for eligible in-person goods and services on individual lines. (L9–17)\n- Checkout collected addresses for Checkout and Payment Links and used the address collected during the session. Outside those flows, the integration was responsible for address collection. (L19–21, L298–304)\n- For Customer v1 Invoicing, Subscriptions and custom payment integrations, Stripe checked shipping, then billing, then billing details from the most specific default payment method in invoice, subscription and customer order, then customer IP. Stripe could supplement incomplete payment method billing details using information such as the card issuer’s country. (L23–41, L103)\n\n> [!warning] Contradiction\n> The Stripe Tax concept’s general shipping-to-billing fallback omits a stopping condition. For Customer v1, a present but invalid shipping or billing address raised `customer_tax_location_invalid` instead of advancing to the next source. The guide also described separate rules for Checkout, Payment Links and the Tax API. (L19–41, L105–112)\n\n- The Tax API section required a valid, complete request address, including country and applicable postal code and state. It described direct use of that address without fallback and an error for insufficient input. It did not explain how this rule interacted with the Tax Calculation Create reference’s Customer ID option. (L105–112)\n- For Customer v1, Stripe recommended collecting both country and postal code and setting `tax.validate_location` to `immediately` on creation or update. Country codes had to use ISO 3166-1 alpha-2. The guide recommended the Address Resolution API to assess precision before saving. (L116, L292–312)\n- **United States.** Country plus ZIP was supported, while country alone or country plus state was insufficient. Stripe recommended a full address for building-level accuracy and advised against relying on IP. ZIP-only calculations used the geographical center of the first five digits, ignoring the ZIP+4 suffix. Unmatched full addresses also fell back to the five-digit ZIP center. Rates could differ from those at the actual address. The guide listed states where ZIP alone was discouraged and described zero tax for overseas US military and diplomatic mail. (L118–148, L232–278)\n- **Canada and India.** Both supported country plus postal code or province and rejected country alone. Canada used the province, deriving it from the postal code when necessary. India used the postal code or province name. (L150–202)\n- **Other countries.** The table supported country alone. In Europe, collecting state or postal code helped identify excluded territories. Country alone could apply the national rate to customers in those territories. (L204–228, L280–290)\n- **Automatic subscription invoice finalization.** With no recognized customer location, the invoice finalized without tax amounts and payment collection followed the invoice’s usual collection method. Stripe disabled automatic tax on the invoice and subscription, recording `finalization_requires_location_inputs` and `requires_location_inputs` respectively. For a schedule, Stripe also disabled it on the current phase and in `default_settings`, both with `requires_location_inputs`. The guide identified the update webhooks and described Dashboard reactivation after obtaining a valid location. (L314–329)\n- **Standalone and manual finalization.** Automatic finalization of a standalone invoice left it in draft and emitted `invoice.finalization_failed` with `last_finalization_error[code]` set to `customer_tax_location_invalid`. API or Dashboard finalization also left the invoice in draft and returned an error. The API returned HTTP 400 with that code. (L331–335)\n- **Draft invoice recovery.** If an address was available or could be collected, the guide instructed the integration to update the Customer, validate immediately for Customer v1 and finalize manually. If an address could not be obtained, it instructed the integration to set `automatic_tax[enabled]=false` on the invoice and any affected subscription before manually finalizing. (L337–350)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-customer-locations-2026-12-29|December 29, 2026 · Collect customer addresses]]\n\n- [[raw/stripe-tax-customer-locations-2026-11-07|tax/customer-locations · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "If an identity address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list.",
+        "location": "L38"
+      },
+      {
+        "text": "Collect and set both the country and postal code fields in the [identity](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity) object on your `Account`.",
+        "location": "L314"
+      },
+      {
+        "text": "If you have an `Account` or a `Customer` address, or can collect one, update the `Account` or `Customer` and finalize the `Invoice` manually.",
+        "location": "L350"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4585-route",
+          "target_path": "wiki/concepts/stripe-tax.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-tax-customer-locations#December 29, 2026 · Collect customer addresses|Collect customer addresses]] — December 2026 Stripe Tax guide to customer address selection, Accounts v2 and Customer v1 validation, regional minimums and invoice recovery.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-tax-customer-locations-2026-12-29.md",
+    "raw_sha256": "1b406635c33f1d57b343b856d1980f940c94749fa77c6c345c139a78409cdf6a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4585",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. L20 gives a general shipping-to-billing fallback. November 7 L19–41 and L105–112 and December 29 L22–44, L105–121 and L185–192 distinguish session addresses, stored addresses and direct Tax API input. For Invoicing, Subscriptions and custom integrations, Customer v1 checks shipping then billing, while the December Accounts v2 instructions check shipping then identity. A present but invalid address at either step stops fallback. Extend the qualification at L23 to cover Accounts v2. The source, both answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes added Accounts v2 guidance from unchanged Customer v1 rules, regional minimums and invoice outcomes. All three quotes match their current locators. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4585-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:28:56+00:00",
+    "job": "S4585",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6bbaf0fb19f2d69a101de8f40333c03bd71bb393780770caeea1b6c1c5fd9907",
+    "deadline": 165,
+    "bytes": 88605,
+    "thread_sha256": "01c4c78e3e42108b890f1280859697e5f19dfaedee183b1bd1d3ec956b74a466",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28969,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T15:29:19+00:00",
+    "elapsed": 22.654455416835845,
+    "answer": "8f9721d6426ef44b36005a39635e48b3a613e2fa42fcdad543fc9e717c1ec49d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:28:56+00:00",
+    "job": "S4585",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6bbaf0fb19f2d69a101de8f40333c03bd71bb393780770caeea1b6c1c5fd9907",
+    "deadline": 165,
+    "bytes": 88605,
+    "thread_sha256": "01c4c78e3e42108b890f1280859697e5f19dfaedee183b1bd1d3ec956b74a466",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28969,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 253,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T15:29:19+00:00",
+    "elapsed": 22.654455416835845,
+    "answer": "8f9721d6426ef44b36005a39635e48b3a613e2fa42fcdad543fc9e717c1ec49d"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4585",
+    "attempt": 1,
+    "at": "2026-12-29T15:29:19+00:00",
+    "topic": "wiki/concepts/stripe-tax.md",
+    "comparison": "8697fa1505fb8dd3358a451535b2f6d38fe241b805bc85ba25c58cfe5b3b8995",
+    "review": "8f9721d6426ef44b36005a39635e48b3a613e2fa42fcdad543fc9e717c1ec49d",
+    "reason": "Topic change. L20 gives a general shipping-to-billing fallback. November 7 L19–41 and L105–112 and December 29 L22–44, L105–121 and L185–192 distinguish session addresses, stored addresses and direct Tax API input. For Invoicing, Subscriptions and custom integrations, Customer v1 checks shipping then billing, while the December Accounts v2 instructions check shipping then identity. A present but invalid address at either step stops fallback. Extend the qualification at L23 to cover Accounts v2. The source, both answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes added Accounts v2 guidance from unchanged Customer v1 rules, regional minimums and invoice outcomes. All three quotes match their current locators. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 38,
+        "text": "If an identity address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list."
+      },
+      {
+        "line": 314,
+        "text": "Collect and set both the country and postal code fields in the [identity](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity) object on your `Account`."
+      },
+      {
+        "line": 350,
+        "text": "If you have an `Account` or a `Customer` address, or can collect one, update the `Account` or `Customer` and finalize the `Invoice` manually."
+      }
+    ],
+    "summary": "Stripe Tax requires a customer location for automatic calculation even without an active registration. Without a registration in that location, the calculation returns zero tax. (L9)",
+    "details": "- Checkout and Payment Links use the session address. For Invoicing, Subscriptions and custom integrations, Stripe checks shipping, then Accounts v2 identity or Customer v1 billing, then default payment method billing details in invoice, subscription and account or customer order, then IP. An invalid shipping, identity or Customer billing address stops the search with `customer_tax_location_invalid`. The Tax API guide requires a complete request address without fallback. (L22–44, L105–121, L185–192)\n- Without a recognized location, automatic subscription invoices finalize without tax and collection proceeds as usual. Stripe disables automatic tax on the invoice, subscription and any schedule’s current phase and `default_settings`. Standalone automatic finalization and API or Dashboard finalization leave the invoice in draft. Correct and validate the address immediately or, if unobtainable, disable automatic tax on the invoice and any affected subscription before manually finalizing. (L327–366)",
+    "change": "November 7, 2026 documented Customer v1 location lookup, validation and draft recovery (L17–41, L306–309, L337–350). December 29, 2026 retained those instructions and added the customer-configured Accounts v2 source field, address order, update validation and recovery steps (L17–44, L105–121, L312–320, L348–366). Canadian and Indian examples changed from `province` to `state`, with `DL` replacing the Delhi name. Both dates supported country plus postal code or province and rejected country alone (November L150–202, December L207–223).",
+    "locator": "Which customer address we use (L11–44, L105–121, L183–192), Minimal address collection (L194–234), Best practices for collecting customer addresses (L298–323), Handle invoice finalization errors (L325–370)",
+    "caption": "December 2026 Stripe Tax guide to customer address selection, Accounts v2 and Customer v1 validation, regional minimums and invoice recovery.",
+    "definition": "",
+    "answers": [
+      "For automatic tax, collect a recognized customer location even without an active registration. Stripe returns zero tax without registration there. Checkout collects the session address for Checkout and Payment Links. Outside those flows, you collect the address. The Tax API guide requires a complete request address without fallback. (December 29, 2026, L9, L22–24, L185–192, L304–310)\n\nFor Invoicing, Subscriptions and custom integrations, Stripe checks shipping, then Accounts v2 identity or Customer v1 billing, then default payment method billing details in invoice, subscription and account or customer order, then IP. Invalid shipping, identity or Customer billing stops fallback. Stripe recommends country and postal code and immediate validation through `configuration.customer.automatic_indirect_tax.validate_location` on Account update or `tax.validate_location` on Customer creation or update. US addresses need at least country and ZIP, Canada and India need country plus postal code or province, and elsewhere country alone can miss excluded territories. (L28–44, L105–121, L194–232, L292–296, L312–322)\n\nWithout a recognized location, automatic subscription invoices finalize without tax and ordinary payment collection continues. Stripe disables automatic tax on the invoice, subscription and any schedule’s current phase and defaults. Automatic standalone or manual finalization leaves a draft. Update and immediately validate the Account or Customer address if obtainable, otherwise disable automatic tax on the invoice and any affected subscription, then finalize manually. (L327–366)",
+      "On November 7, 2026, the guide identified `tax.location.source` and described Customer v1 shipping, billing, payment method and IP precedence, immediate validation on creation or update and draft recovery (L17–41, L306–309, L337–350). On December 29, 2026, it retained that path and added `automatic_indirect_tax.location_source` for customer-configured Accounts v2. For Invoicing, Subscriptions and custom integrations, the account path checks shipping then identity before payment method billing details and IP. Invalid shipping or identity stops fallback. The guide recommends country and postal code in `identity` and `configuration.customer.automatic_indirect_tax.validate_location` set to `immediately` on Account update, including before manually finalizing a corrected draft (L17–44, L105–121, L312–320, L348–366).\n\nCanadian and Indian examples switched from `province` to `state`, with Delhi shown as `DL`. The supported minimum remained country plus postal code or province (November L150–202, December L207–223). Missing location still allowed automatic subscription invoices to finalize without tax while standalone automatic and manual finalization left drafts (November L316–335, December L327–346)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T15:28:19+00:00",
+    "job": "S4585",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "88427d907d90ea839c7a719b5d729baf6bc94fe6a547bb5789f3e4a71f065057",
+    "deadline": 165,
+    "bytes": 80044,
+    "thread_sha256": "68c0d1f45d4060335573430e6a02c989b23c92a19f3c52f67e96f63651c4bc88",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26953,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:28:56+00:00",
+    "elapsed": 37.17369145806879,
+    "answer": "67dcb40191f0aaa7c954c886195da2caf60637a6f233423b69a90cfa6ca74353"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T15:28:19+00:00",
+    "job": "S4585",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "88427d907d90ea839c7a719b5d729baf6bc94fe6a547bb5789f3e4a71f065057",
+    "deadline": 165,
+    "bytes": 80044,
+    "thread_sha256": "68c0d1f45d4060335573430e6a02c989b23c92a19f3c52f67e96f63651c4bc88",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26953,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:28:56+00:00",
+    "elapsed": 37.17369145806879,
+    "answer": "67dcb40191f0aaa7c954c886195da2caf60637a6f233423b69a90cfa6ca74353"
+  },
+  "source/approved.json": {
+    "job": "S4585",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4585",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Collect customer addresses for tax calculation\"\ntype: source\ndate_ingested: 2026-12-22\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/tax/customer-locations\"\nraw_files:\n  - \"stripe-tax-customer-locations-2026-12-29.md\"\n  - \"stripe-tax-customer-locations-2026-11-07.md\"\ntags: [stripe, tax]\n---\n\n## December 29, 2026 · Collect customer addresses\n\nStripe Tax requires a customer location for automatic calculation even without an active registration. Without a registration in that location, the calculation returns zero tax. (L9)\n\n- Checkout and Payment Links use the session address. For Invoicing, Subscriptions and custom integrations, Stripe checks shipping, then Accounts v2 identity or Customer v1 billing, then default payment method billing details in invoice, subscription and account or customer order, then IP. An invalid shipping, identity or Customer billing address stops the search with `customer_tax_location_invalid`. The Tax API guide requires a complete request address without fallback. (L22–44, L105–121, L185–192)\n- Without a recognized location, automatic subscription invoices finalize without tax and collection proceeds as usual. Stripe disables automatic tax on the invoice, subscription and any schedule’s current phase and `default_settings`. Standalone automatic finalization and API or Dashboard finalization leave the invoice in draft. Correct and validate the address immediately or, if unobtainable, disable automatic tax on the invoice and any affected subscription before manually finalizing. (L327–366)\n\nNovember 7, 2026 documented Customer v1 location lookup, validation and draft recovery (L17–41, L306–309, L337–350). December 29, 2026 retained those instructions and added the customer-configured Accounts v2 source field, address order, update validation and recovery steps (L17–44, L105–121, L312–320, L348–366). Canadian and Indian examples changed from `province` to `state`, with `DL` replacing the Delhi name. Both dates supported country plus postal code or province and rejected country alone (November L150–202, December L207–223).\n\nEvidence — [[raw/stripe-tax-customer-locations-2026-12-29|Collect customer addresses, December 29]] · Which customer address we use (L11–44, L105–121, L183–192), Minimal address collection (L194–234), Best practices for collecting customer addresses (L298–323), Handle invoice finalization errors (L325–370)\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide documented how Stripe Tax selected customer locations across Checkout, Payment Links, Customer v1 billing and custom payment integrations, and the Tax API. It covered regional address requirements, calculation accuracy, and invoice finalization and recovery when a location was missing or invalid.\n\n## Key takeaways and detail locators\n\n- Automatic calculation required a customer location even without an active registration. Without a registration in that location, the calculation returned zero tax. Product type did not change the address hierarchy, although a performance location could override default sourcing for eligible in-person goods and services on individual lines. (L9–17)\n- Checkout collected addresses for Checkout and Payment Links and used the address collected during the session. Outside those flows, the integration was responsible for address collection. (L19–21, L298–304)\n- For Customer v1 Invoicing, Subscriptions and custom payment integrations, Stripe checked shipping, then billing, then billing details from the most specific default payment method in invoice, subscription and customer order, then customer IP. Stripe could supplement incomplete payment method billing details using information such as the card issuer’s country. (L23–41, L103)\n\n> [!warning] Contradiction\n> The Stripe Tax concept’s general shipping-to-billing fallback omits a stopping condition. For Customer v1, a present but invalid shipping or billing address raised `customer_tax_location_invalid` instead of advancing to the next source. The guide also described separate rules for Checkout, Payment Links and the Tax API. (L19–41, L105–112)\n\n- The Tax API section required a valid, complete request address, including country and applicable postal code and state. It described direct use of that address without fallback and an error for insufficient input. It did not explain how this rule interacted with the Tax Calculation Create reference’s Customer ID option. (L105–112)\n- For Customer v1, Stripe recommended collecting both country and postal code and setting `tax.validate_location` to `immediately` on creation or update. Country codes had to use ISO 3166-1 alpha-2. The guide recommended the Address Resolution API to assess precision before saving. (L116, L292–312)\n- **United States.** Country plus ZIP was supported, while country alone or country plus state was insufficient. Stripe recommended a full address for building-level accuracy and advised against relying on IP. ZIP-only calculations used the geographical center of the first five digits, ignoring the ZIP+4 suffix. Unmatched full addresses also fell back to the five-digit ZIP center. Rates could differ from those at the actual address. The guide listed states where ZIP alone was discouraged and described zero tax for overseas US military and diplomatic mail. (L118–148, L232–278)\n- **Canada and India.** Both supported country plus postal code or province and rejected country alone. Canada used the province, deriving it from the postal code when necessary. India used the postal code or province name. (L150–202)\n- **Other countries.** The table supported country alone. In Europe, collecting state or postal code helped identify excluded territories. Country alone could apply the national rate to customers in those territories. (L204–228, L280–290)\n- **Automatic subscription invoice finalization.** With no recognized customer location, the invoice finalized without tax amounts and payment collection followed the invoice’s usual collection method. Stripe disabled automatic tax on the invoice and subscription, recording `finalization_requires_location_inputs` and `requires_location_inputs` respectively. For a schedule, Stripe also disabled it on the current phase and in `default_settings`, both with `requires_location_inputs`. The guide identified the update webhooks and described Dashboard reactivation after obtaining a valid location. (L314–329)\n- **Standalone and manual finalization.** Automatic finalization of a standalone invoice left it in draft and emitted `invoice.finalization_failed` with `last_finalization_error[code]` set to `customer_tax_location_invalid`. API or Dashboard finalization also left the invoice in draft and returned an error. The API returned HTTP 400 with that code. (L331–335)\n- **Draft invoice recovery.** If an address was available or could be collected, the guide instructed the integration to update the Customer, validate immediately for Customer v1 and finalize manually. If an address could not be obtained, it instructed the integration to set `automatic_tax[enabled]=false` on the invoice and any affected subscription before manually finalizing. (L337–350)\n\n## Related\n\n- [[stripe]]\n- [[stripe-tax]]\n\n## Raw Sources\n\n- [[raw/stripe-tax-customer-locations-2026-12-29|December 29, 2026 · Collect customer addresses]]\n\n- [[raw/stripe-tax-customer-locations-2026-11-07|tax/customer-locations · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "If an identity address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list.",
+          "location": "L38"
+        },
+        {
+          "text": "Collect and set both the country and postal code fields in the [identity](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity) object on your `Account`.",
+          "location": "L314"
+        },
+        {
+          "text": "If you have an `Account` or a `Customer` address, or can collect one, update the `Account` or `Customer` and finalize the `Invoice` manually.",
+          "location": "L350"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4585-route",
+            "target_path": "wiki/concepts/stripe-tax.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-tax-customer-locations#December 29, 2026 · Collect customer addresses|Collect customer addresses]] — December 2026 Stripe Tax guide to customer address selection, Accounts v2 and Customer v1 validation, regional minimums and invoice recovery.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-tax-customer-locations-2026-12-29.md",
+      "raw_sha256": "1b406635c33f1d57b343b856d1980f940c94749fa77c6c345c139a78409cdf6a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 38,
+          "text": "If an identity address is present but invalid, we raise a `customer_tax_location_invalid` error instead of trying the next address in this list."
+        },
+        {
+          "line": 314,
+          "text": "Collect and set both the country and postal code fields in the [identity](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-identity) object on your `Account`."
+        },
+        {
+          "line": 350,
+          "text": "If you have an `Account` or a `Customer` address, or can collect one, update the `Account` or `Customer` and finalize the `Invoice` manually."
+        }
+      ],
+      "summary": "Stripe Tax requires a customer location for automatic calculation even without an active registration. Without a registration in that location, the calculation returns zero tax. (L9)",
+      "details": "- Checkout and Payment Links use the session address. For Invoicing, Subscriptions and custom integrations, Stripe checks shipping, then Accounts v2 identity or Customer v1 billing, then default payment method billing details in invoice, subscription and account or customer order, then IP. An invalid shipping, identity or Customer billing address stops the search with `customer_tax_location_invalid`. The Tax API guide requires a complete request address without fallback. (L22–44, L105–121, L185–192)\n- Without a recognized location, automatic subscription invoices finalize without tax and collection proceeds as usual. Stripe disables automatic tax on the invoice, subscription and any schedule’s current phase and `default_settings`. Standalone automatic finalization and API or Dashboard finalization leave the invoice in draft. Correct and validate the address immediately or, if unobtainable, disable automatic tax on the invoice and any affected subscription before manually finalizing. (L327–366)",
+      "change": "November 7, 2026 documented Customer v1 location lookup, validation and draft recovery (L17–41, L306–309, L337–350). December 29, 2026 retained those instructions and added the customer-configured Accounts v2 source field, address order, update validation and recovery steps (L17–44, L105–121, L312–320, L348–366). Canadian and Indian examples changed from `province` to `state`, with `DL` replacing the Delhi name. Both dates supported country plus postal code or province and rejected country alone (November L150–202, December L207–223).",
+      "locator": "Which customer address we use (L11–44, L105–121, L183–192), Minimal address collection (L194–234), Best practices for collecting customer addresses (L298–323), Handle invoice finalization errors (L325–370)",
+      "caption": "December 2026 Stripe Tax guide to customer address selection, Accounts v2 and Customer v1 validation, regional minimums and invoice recovery.",
+      "definition": "",
+      "answers": [
+        "For automatic tax, collect a recognized customer location even without an active registration. Stripe returns zero tax without registration there. Checkout collects the session address for Checkout and Payment Links. Outside those flows, you collect the address. The Tax API guide requires a complete request address without fallback. (December 29, 2026, L9, L22–24, L185–192, L304–310)\n\nFor Invoicing, Subscriptions and custom integrations, Stripe checks shipping, then Accounts v2 identity or Customer v1 billing, then default payment method billing details in invoice, subscription and account or customer order, then IP. Invalid shipping, identity or Customer billing stops fallback. Stripe recommends country and postal code and immediate validation through `configuration.customer.automatic_indirect_tax.validate_location` on Account update or `tax.validate_location` on Customer creation or update. US addresses need at least country and ZIP, Canada and India need country plus postal code or province, and elsewhere country alone can miss excluded territories. (L28–44, L105–121, L194–232, L292–296, L312–322)\n\nWithout a recognized location, automatic subscription invoices finalize without tax and ordinary payment collection continues. Stripe disables automatic tax on the invoice, subscription and any schedule’s current phase and defaults. Automatic standalone or manual finalization leaves a draft. Update and immediately validate the Account or Customer address if obtainable, otherwise disable automatic tax on the invoice and any affected subscription, then finalize manually. (L327–366)",
+        "On November 7, 2026, the guide identified `tax.location.source` and described Customer v1 shipping, billing, payment method and IP precedence, immediate validation on creation or update and draft recovery (L17–41, L306–309, L337–350). On December 29, 2026, it retained that path and added `automatic_indirect_tax.location_source` for customer-configured Accounts v2. For Invoicing, Subscriptions and custom integrations, the account path checks shipping then identity before payment method billing details and IP. Invalid shipping or identity stops fallback. The guide recommends country and postal code in `identity` and `configuration.customer.automatic_indirect_tax.validate_location` set to `immediately` on Account update, including before manually finalizing a corrected draft (L17–44, L105–121, L312–320, L348–366).\n\nCanadian and Indian examples switched from `province` to `state`, with Delhi shown as `DL`. The supported minimum remained country plus postal code or province (November L150–202, December L207–223). Missing location still allowed automatic subscription invoices to finalize without tax while standalone automatic and manual finalization left drafts (November L316–335, December L327–346)."
+      ]
+    },
+    "review": {
+      "job_id": "S4585",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. L20 gives a general shipping-to-billing fallback. November 7 L19–41 and L105–112 and December 29 L22–44, L105–121 and L185–192 distinguish session addresses, stored addresses and direct Tax API input. For Invoicing, Subscriptions and custom integrations, Customer v1 checks shipping then billing, while the December Accounts v2 instructions check shipping then identity. A present but invalid address at either step stops fallback. Extend the qualification at L23 to cover Accounts v2. The source, both answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes added Accounts v2 guidance from unchanged Customer v1 rules, regional minimums and invoice outcomes. All three quotes match their current locators. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4585-route"
+      ]
+    },
+    "review_sha256": "8f9721d6426ef44b36005a39635e48b3a613e2fa42fcdad543fc9e717c1ec49d",
+    "worker_sha256": "67dcb40191f0aaa7c954c886195da2caf60637a6f233423b69a90cfa6ca74353",
+    "baseline": "98a95bd0678a36de0901c7d0e0dc706e808e6a7e6b4758d06a272ed140d928fc"
+  }
+}

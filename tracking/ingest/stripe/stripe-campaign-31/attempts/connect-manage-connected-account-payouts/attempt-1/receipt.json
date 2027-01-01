@@ -1,0 +1,76 @@
+{
+  "job_id": "connect-manage-connected-account-payouts",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/manage-connected-account-payouts",
+  "raw_path": "raw/stripe-connect-manage-connected-account-payouts-2026-11-07.md",
+  "raw_sha256": "2753818706afe4699c2118d2a3ce122ad1fd406238c21708ab6a25c017d28532",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 64
+    }
+  ],
+  "quotes": [
+    {
+      "text": "the platform must configure [Platform controls]",
+      "location": "raw/stripe-connect-manage-connected-account-payouts-2026-11-07.md:20"
+    },
+    {
+      "text": "the platform manages their external payout accounts",
+      "location": "raw/stripe-connect-manage-connected-account-payouts-2026-11-07.md:22"
+    },
+    {
+      "text": "the external account involved is disabled",
+      "location": "raw/stripe-connect-manage-connected-account-payouts-2026-11-07.md:39"
+    },
+    {
+      "text": "also sends an `account.external_account.updated` event",
+      "location": "raw/stripe-connect-manage-connected-account-payouts-2026-11-07.md:53"
+    },
+    {
+      "text": "They don’t have equivalent v2 events.",
+      "location": "raw/stripe-connect-manage-connected-account-payouts-2026-11-07.md:57"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 729, 1009 and 1202",
+      "finding": "Routes to payout concept, payout event list and object."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "Payout Schedule and Supported Bank Account Types",
+      "finding": "Existing schedule and external account discovery routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payouts-object.md",
+      "scope": "Lines 22–28, State and balance references",
+      "finding": "Retains possible paid-to-failed transition and separates API state from bank receipt."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "Trigger distinctions, line 42",
+      "finding": "Describes payout.paid as expected availability and notes a later failed event can follow."
+    }
+  ],
+  "findings": [
+    "Dashboard type and platform controls affect who manages external payout accounts and schedules.",
+    "Failed payouts disable the external account and trigger a separate update event. Accounts v2 integrations still consume the listed v1 payout events."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing API lifecycle and webhook routes lack the complete Connect role matrix, failure-remediation event pairing and Accounts v2 event boundary.",
+  "proposed_routing": "Add dated coverage linked from wiki/concepts/stripe-payouts.md#Payout Schedule, wiki/sources/source-stripe-api-payouts-object.md#State and balance references and wiki/sources/source-stripe-api-events-types.md#Trigger distinctions.",
+  "uncertainties": [
+    "Country/currency details are a selector link. The Connect guide's paid-arrival phrasing differs from expected-availability wording in the existing event route and cannot guarantee bank receipt."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/manage-connected-account-payouts, full and Express Dashboard holders manage external payout accounts. A platform can schedule or manually pay Express accounts, needs Platform controls for full Dashboard accounts, and manages external accounts and scheduling when the account lacks hosted Dashboard access (raw lines 9-22). Track pending, in_transit, paid, failed and canceled. A failure supplies failure_code and disables the outward account until its details are updated. Subscribe to payout.created, payout.updated, payout.paid and payout.failed. Stripe also emits account.external_account.updated on failure-related disabling. These remain v1 events for either Accounts API generation (raw lines 32-57). This guide describes paid as arrival, while the existing event and object routes preserve expected arrival and potential later failure. The capture does not guarantee bank arrival, exact payout timing or specific currencies from its table signpost (raw lines 24-30, raw lines 34-42).",
+    "Q2": "For https://docs.stripe.com/connect/manage-connected-account-payouts, use source_required linked from wiki/concepts/stripe-payouts.md#Payout Schedule and wiki/sources/source-stripe-api-payouts-object.md#State and balance references. The factual gap is account-holder/platform control by Dashboard type, disabling and remediation, the paired failure events and v1-only event namespace even for Accounts v2 (raw lines 18-22, raw lines 32-57). The currency table and next-step links provide navigation (raw lines 24-30, raw lines 59-64). Qualify the Connect guide's paid-arrival wording against wiki/sources/source-stripe-api-events-types.md#Trigger distinctions and the separate possible later failure, without inferring observed bank receipt."
+  }
+}

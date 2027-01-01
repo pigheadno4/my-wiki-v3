@@ -1,0 +1,112 @@
+--- raw/stripe-use-stripe-apps-shopify-subscriptions-2026-11-07.md
++++ raw/stripe-use-stripe-apps-shopify-subscriptions-2026-12-29.md
+@@ -289,20 +289,20 @@
+ 
+ All subscriptions created through Shopify are full Stripe subscriptions, so you can use [Stripe Sigma](https://docs.stripe.com/data/sigma.md) and Dashboard Reports to build custom reports using the Shopify metadata synced to your Stripe objects.
+ 
+-### Available Sigma tables
++### Available Stripe Sigma tables 
+ 
+ | Table | Description | Key columns |
+ | --- | --- | --- |
+ | `subscriptions` | All subscription data | `id`, `status`, `customer_id`, `created` |
+ | `subscription_items` | Line items within subscriptions | `subscription_id`, `price_id`, `quantity` |
+-| `subscription_metadata` | Metadata attached to subscriptions | `subscription_id`, `key`, `value` |
++| `subscriptions_metadata` | Metadata attached to subscriptions | `subscription_id`, `key`, `value` |
+ | `subscription_items_metadata` | Metadata on subscription items | `subscription_item_id`, `key`, `value` |
+ | `customers` | Customer information | `id`, `email`, `name` |
+-| `customer_metadata` | Metadata attached to customers | `customer_id`, `key`, `value` |
++| `customers_metadata` | Metadata attached to customers | `customer_id`, `key`, `value` |
+ | `products` | Product catalog | `id`, `name`, `description` |
+-| `product_metadata` | Metadata on products | `product_id`, `key`, `value` |
++| `products_metadata` | Metadata on products | `product_id`, `key`, `value` |
+ | `prices` | Pricing information | `id`, `product_id`, `unit_amount`, `currency` |
+-| `price_metadata` | Metadata on prices | `price_id`, `key`, `value` |
++| `prices_metadata` | Metadata on prices | `price_id`, `key`, `value` |
+ | `invoices` | Invoice data | `id`, `subscription_id`, `amount_due`, `status` |
+ 
+ ### Subscriptions by Shopify shop domain
+@@ -313,7 +313,7 @@
+   COUNT(s.id) AS subscription_count,
+   SUM(CASE WHEN s.status = 'active' THEN 1 ELSE 0 END) AS active_count
+ FROM subscriptions s
+-JOIN subscription_metadata sm
++JOIN subscriptions_metadata sm
+   ON s.id = sm.subscription_id
+   AND sm.key = 'shopify_shop_domain'
+ GROUP BY sm.value
+@@ -332,10 +332,10 @@
+   sm_domain.value AS shopify_shop_domain
+ FROM subscriptions s
+ JOIN customers c ON s.customer_id = c.id
+-LEFT JOIN subscription_metadata sm_contract
++LEFT JOIN subscriptions_metadata sm_contract
+   ON s.id = sm_contract.subscription_id
+   AND sm_contract.key = 'shopify_subscription_contract_id'
+-LEFT JOIN subscription_metadata sm_domain
++LEFT JOIN subscriptions_metadata sm_domain
+   ON s.id = sm_domain.subscription_id
+   AND sm_domain.key = 'shopify_shop_domain'
+ WHERE sm_contract.value IS NOT NULL
+@@ -349,7 +349,7 @@
+   p.name AS product_name,
+   pm.value AS shopify_product_gid
+ FROM products p
+-JOIN product_metadata pm
++JOIN products_metadata pm
+   ON p.id = pm.product_id
+   AND pm.key = 'shopify_product_gid'
+ ```
+@@ -389,7 +389,7 @@
+ FROM subscriptions s
+ JOIN subscription_items si ON s.id = si.subscription_id
+ JOIN prices pr ON si.price_id = pr.id
+-JOIN subscription_metadata sm
++JOIN subscriptions_metadata sm
+   ON s.id = sm.subscription_id
+   AND sm.key = 'shopify_shop_domain'
+ WHERE s.status = 'active'
+@@ -408,10 +408,10 @@
+   cm_shopify.value AS shopify_customer_id,
+   cm_domain.value AS shopify_shop_domain
+ FROM customers c
+-LEFT JOIN customer_metadata cm_shopify
++LEFT JOIN customers_metadata cm_shopify
+   ON c.id = cm_shopify.customer_id
+   AND cm_shopify.key = 'shopify_customer_id'
+-LEFT JOIN customer_metadata cm_domain
++LEFT JOIN customers_metadata cm_domain
+   ON c.id = cm_domain.customer_id
+   AND cm_domain.key = 'shopify_shop_domain'
+ WHERE cm_shopify.value IS NOT NULL
+@@ -428,14 +428,14 @@
+   SUM(CASE WHEN s.status = 'active' THEN 1 ELSE 0 END) AS active_subscriptions,
+   SUM(CASE WHEN s.status = 'canceled' THEN 1 ELSE 0 END) AS canceled_subscriptions
+ FROM subscriptions s
+-JOIN subscription_metadata sm_tier
++JOIN subscriptions_metadata sm_tier
+   ON s.id = sm_tier.subscription_id
+   AND sm_tier.key = 'plan_tier'
+ GROUP BY sm_tier.value
+ ORDER BY subscription_count DESC
+ ```
+ 
+-### Access Sigma
++### Access Stripe Sigma 
+ 
+ 1. Go to your [Stripe Dashboard](https://dashboard.stripe.com).
+ 2. Navigate to **Reporting** > **Sigma**.
+@@ -443,11 +443,11 @@
+ 4. Save queries for repeated use.
+ 5. Schedule queries to run automatically and export to CSV.
+ 
+-Sigma also supports an AI query assistant. You can describe what you want in plain English, and it generates the SQL for you.
++Stripe Sigma also supports an AI query assistant. You can describe what you want in plain English, and it generates the SQL for you.
+ 
+ ### Dashboard financial reports
+ 
+-In addition to Sigma, you can use Financial Reports in the Stripe Dashboard, which support metadata columns:
++In addition to Stripe Sigma, you can use Financial Reports in the Stripe Dashboard, which support metadata columns:
+ 
+ 1. Go to **Reports** > **Financial Reports**.
+ 2. Select a report type (Balance, Payout Reconciliation, or Activity).

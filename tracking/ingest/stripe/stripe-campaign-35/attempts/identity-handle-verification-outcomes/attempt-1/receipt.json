@@ -1,0 +1,72 @@
+{
+  "job_id": "identity-handle-verification-outcomes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/identity/handle-verification-outcomes",
+  "raw_path": "raw/stripe-identity-handle-verification-outcomes-2026-11-07.md",
+  "raw_sha256": "e3c044ff15e06dc7e05a2b5bb1cb4bb5473bd68c2e99b9e95d2ace1cc265fe62",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 349
+    }
+  ],
+  "quotes": [
+    {
+      "text": "[Verification checks](https://docs.stripe.com/identity/verification-checks.md) are asynchronous",
+      "location": "raw/stripe-identity-handle-verification-outcomes-2026-11-07.md:17"
+    },
+    {
+      "text": "Webhook endpoints must be publicly accessible so Stripe can send unauthenticated requests.",
+      "location": "raw/stripe-identity-handle-verification-outcomes-2026-11-07.md:41"
+    },
+    {
+      "text": "event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);",
+      "location": "raw/stripe-identity-handle-verification-outcomes-2026-11-07.md:77"
+    },
+    {
+      "text": "at least one of the checks failed.",
+      "location": "raw/stripe-identity-handle-verification-outcomes-2026-11-07.md:103"
+    },
+    {
+      "text": "We recommend that you limit the amount of submission attempts.",
+      "location": "raw/stripe-identity-handle-verification-outcomes-2026-11-07.md:310"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "PSP Indexes routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1339–1350 and 5218–5224",
+      "finding": "Locates the Identity object and general webhook delivery guides."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-object.md",
+      "scope": "Status and results, lines 21–31",
+      "finding": "Documents general session states and result/error fields without tying them to this webhook flow."
+    },
+    {
+      "path": "wiki/concepts/stripe-webhook-endpoints.md",
+      "scope": "Subscriptions and versions, lines 26–32",
+      "finding": "Provides endpoint setup and version context, leaving the Identity-specific inputs and handling to a dedicated guide."
+    }
+  ],
+  "findings": [
+    "Verification is asynchronous; the guide distinguishes positive and failed verification check events from signature rejection during webhook ingestion.",
+    "Requires-input reactions need to account for the failure reason, including session-level restrictions, invite-only address checks, and the guide's advice about retry limits and alternatives.",
+    "The production route subscribes to the two highlighted events in Workbench or via the v1 webhook endpoint API after deployment."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A dedicated outcome handling entry links verified and failed states to signed event handling, check-level fallback and production endpoint setup. The existing object and endpoint pages each supply only part of this sequence.",
+  "proposed_routing": "Propose wiki/sources/source-stripe-identity-handle-verification-outcomes.md with ## Verification events and result handling, ## Failure reasons and retry limits, and ## Signed webhooks and live setup. Index under Identity guides near wiki/stripe-index.md#api/identity and link from wiki/sources/source-stripe-api-identity-verification-sessions-object.md#Status and results and wiki/concepts/stripe-webhook-endpoints.md#Subscriptions and versions.",
+  "uncertainties": [
+    "The guide does not specify a numerical submission cap, exact result timing, full session event catalog, verified outputs exposed in every payload, or guaranteed webhook delivery. Further event and verification-result references are links."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/identity/handle-verification-outcomes The November 7, 2026 Identity guide assumes document collection is already integrated and says verification checks complete asynchronously. Status changes emit events. The server must receive them at a publicly accessible endpoint and verify that they came from Stripe. Its Node/Express example verifies the unparsed body with the stripe-signature header and endpoint secret, returns HTTP 400 for construction failure and acknowledges accepted events (raw lines 5-17 and 35-92). Session events include the VerificationSession. After processing, identity.verification_session.verified means all checks passed and identity.verification_session.requires_input means at least one failed for the outcome shown. Result data omitted from events has its own retrieval route; expanding verified_outputs and comparing expected values is an optional application action (raw lines 94-109 and 154-175). For failure handling, last_error.code supports programmatic branching and last_error.reason may be shown to users. Codes cover session, document, selfie, ID number and invite-only address checks. Consent decline may require considering an alternative non-biometric route in consultation with counsel. Optional application responses include manual review, email, an alternative method or retry, with the guide recommending limiting submission attempts without prescribing a number (raw lines 177-223 and 268-316). Deploy first, then configure live delivery through Workbench with API version, selected events and endpoint URL, or create the endpoint programmatically using the two named event subscriptions (raw lines 318-343). The capture supplies no webhook delivery guarantee, precise completion time or full verification-result and event schemas.",
+    "Q2": "https://docs.stripe.com/identity/handle-verification-outcomes Recommend source_required for an Identity-specific outcomes guide at wiki/sources/source-stripe-identity-handle-verification-outcomes.md with headings Verification events and result handling, Failure reasons and retry limits, and Signed webhooks and live setup. Reach it from wiki/index.md#PSP Indexes via wiki/stripe-index.md near its api/identity entries. Link from wiki/sources/source-stripe-api-identity-verification-sessions-object.md#Status and results and wiki/concepts/stripe-webhook-endpoints.md#Subscriptions and versions. Those references support object and endpoint lookup; this dated page adds the joined asynchronous and signed server flow, outcome-specific application handling and live subscription sequence (raw lines 17-41, 71-105, 171-223 and 310-343). Preserve the check-failure meaning of requires_input in this event path, optional reactions and retry advice, invite-only address status, signature prerequisites and the results/payload boundary. Outbound references for event catalog, further results and webhook testing serve navigation (raw lines 94-105, 219-223 and 345-349)."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "job_id": "changelog-endive-2026-09-30-add-card-on-file-usage-indicators",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/endive/2026-09-30/add-card-on-file-usage-indicators",
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07.md",
+  "raw_sha256": "a5a2830c940b762c426f49134fcdaaf216255c06e33c5d7d6895266d70b6ac34",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 185
+    }
+  ],
+  "quotes": [
+    {
+      "text": "to declare how you intend to use a customer’s saved card",
+      "location": "raw/stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07.md:11"
+    },
+    {
+      "text": "Set this when you charge a saved card off-session, to declare the usage type of the subsequent charge.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07.md:12"
+    },
+    {
+      "text": "We use this information as an input when determining how to represent the transaction to card networks, which helps support network compliance.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07.md:22"
+    },
+    {
+      "text": "Existing integrations are not affected unless they adopt these parameters.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07.md:22"
+    },
+    {
+      "text": "`Stripe-Version: 2026-09-30.preview`",
+      "location": "raw/stripe-changelog-endive-2026-09-30-add-card-on-file-usage-indicators-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 23, 1258, 3918",
+      "finding": "Routes to the PaymentIntent/SetupIntent lifecycle source, SetupIntent object, and saved-payment-method concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-intents.md",
+      "scope": "lines 190–196",
+      "finding": "Saving a payment method already distinguishes SetupIntent usage, setup_future_usage, consent and conditional off-session authentication."
+    },
+    {
+      "path": "wiki/concepts/stripe-saved-payment-methods.md",
+      "scope": "lines 126–128",
+      "finding": "Off-Session Charging distinguishes intent to reuse from current off-session confirmation."
+    }
+  ],
+  "findings": [
+    "setup_credential_usage declares intended saved-card use on a SetupIntent or a PaymentIntent using setup_future_usage. stored_credential_usage declares usage when charging a saved card off-session, and the resulting Charge returns it (raw lines 9–12).",
+    "REST lists both card fields on PaymentIntent Create/Update/Confirm/object and Charge card details, setup only for SetupIntent Create/Update/Confirm/object, and stored only on PaymentAttemptRecord and PaymentRecord card details (raw lines 26–32).",
+    "Stripe uses the information as an input for representation to card networks and says existing integrations are unaffected unless they adopt these parameters. The direct REST request header is 2026-09-30.preview (raw lines 16–22 and 90–99)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The two versioned, lifecycle-specific card inputs and their readback surfaces add reusable implementation guidance that the existing saving/charging section does not contain.",
+  "proposed_routing": "wiki/sources/source-stripe-payment-intents.md#Saving a payment method, with discovery via wiki/concepts/stripe-saved-payment-methods.md#Off-Session Charging and navigation to the SetupIntent, Charge and Payment Records sources.",
+  "uncertainties": [
+    "The capture gives no accepted-value enum, validation/default behavior, request or response example, per-network mapping or compliance outcome guarantee.",
+    "The Go and .NET table links cover fewer named Intent operations than REST. The changelog does not establish unsupported operations or missing capability from an omitted link."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/endive/2026-09-30/add-card-on-file-usage-indicators In `2026-09-30.preview`, `payment_method_options.card.setup_credential_usage` declares intended use when saving a card via SetupIntent or a PaymentIntent using `setup_future_usage`. `payment_method_options.card.stored_credential_usage` declares the use for a later off-session charge of a saved card, and Stripe says the resulting Charge returns that latter value (raw lines 9–12). The REST matrix lists both on PaymentIntent Create/Update/Confirm and object and Charge `payment_method_details.card`, setup only on SetupIntent Create/Update/Confirm and object, and stored only in the PaymentAttemptRecord and PaymentRecord card details (raw lines 26–32). The use is an input to how Stripe represents a transaction to a card network. Stripe says existing integrations are unaffected unless adopting the parameters (raw lines 16–22). The direct REST upgrade header is `Stripe-Version: 2026-09-30.preview` (raw lines 90–99). Accepted enum values, omission/error behavior, payload examples, actual network reporting and compliance or authorization results are unspecified. Go and .NET enumerate fewer linked request operations than REST (raw lines 74–88).",
+    "Q2": "https://docs.stripe.com/changelog/endive/2026-09-30/add-card-on-file-usage-indicators Use `source_required` at `wiki/sources/source-stripe-payment-intents.md#Saving a payment method`, reachable from `wiki/concepts/stripe-saved-payment-methods.md#Off-Session Charging`. The existing route explains saving, consent, `setup_future_usage` and off-session confirmation. The capture adds the exact preview saving-versus-charging inputs and the response surfaces for Intents, Charge and Payment Records (raw lines 9–32 and 90–99). Preserve that the new options qualify intended and subsequent usage, while independent consent and possible customer authentication still belong to the existing saving flow. Keep the preview and opt-in scope, missing enum and validation details, and no guaranteed network/compliance result. The save-and-reuse and related change links are navigation only here (raw lines 14, 20 and 180–185)."
+  }
+}

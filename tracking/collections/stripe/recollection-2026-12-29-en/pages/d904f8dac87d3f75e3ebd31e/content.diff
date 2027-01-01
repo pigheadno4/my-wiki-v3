@@ -1,0 +1,301 @@
+--- raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-11-07.md
++++ raw/stripe-treasury-connect-moving-money-fund-a-financial-account-2026-12-29.md
+@@ -14,6 +14,8 @@
+ | [Simulate a received credit](https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md#testingrc) (Sandbox only) | Instant | Stripe API |
+ | [Use automatic transfer rules](https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md#automatic-transfer-rules) | Instant (when rule triggers) | Stripe API |
+ 
++See [Typical transaction times](https://docs.stripe.com/treasury/add-funds.md#typical-transaction-times) for supported networks and timing by region.
++
+ ## Send funds from a Stripe Payments balance 
+ 
+ As the platform, you can move money from your payments [Balance](https://docs.stripe.com/api/balance.md) to your financial accounts or from your connected accounts’ payments balance to their financial accounts.
+@@ -39,7 +41,7 @@
+   -H "Stripe-Version: 2026-06-24.preview" \
+   -d amount=978 \
+   -d currency=usd \
+-  -d "payout_method={{FINANCIALACCOUNTID_ID}}"
++  -d "payout_method={{FINANCIAL_ACCOUNT_ID}}"
+ ```
+ 
+ To move money from your connected account’s payments balance, pass the `Stripe-Account` to identify the connected account as the target of the request:
+@@ -48,10 +50,10 @@
+ curl https://api.stripe.com/v1/payouts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d amount=78 \
+   -d currency=usd \
+-  -d "payout_method={{FINANCIALACCOUNTID_ID}}"
++  -d "payout_method={{FINANCIAL_ACCOUNT_ID}}"
+ ```
+ 
+ ## Send funds from an external bank account 
+@@ -62,15 +64,15 @@
+ 
+ To create a financial address for your financial account, use the [Create FinancialAddress](https://docs.stripe.com/api/v2/money-management/financial-addresses/create.md?api-version=preview) API.
+ 
+-Create a financial address when you need to receive funds into a financial account or enable outbound payments to third parties. Specify the `type` corresponding to the country of the financial account to make sure we provision the correct [address credentials](https://docs.stripe.com/api/v2/money-management/financial-addresses/object.md?api-version=preview#v2_financial_address_object-credentials) (such as a US routing number, British sort code, or EU IBAN).
++Create a financial address when you need to receive funds into a financial account or enable outbound payments to third parties. Specify the `type` corresponding to the country of the financial account to make sure we provision the correct [address credentials](https://docs.stripe.com/api/v2/money-management/financial-addresses/object.md?api-version=2026-06-24.preview#v2_financial_address_object-credentials) (such as a US routing number, British sort code, or EU IBAN).
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+-    "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++    "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+     "type": "us_bank_account"
+   }'
+ ```
+@@ -94,7 +96,7 @@
+     }
+   },
+   "status": "active",
+-  "financial_account": "fa_6504m3x1JLdhVIIIT1A16O0lef0dSQgZ0EhGyZsQCXQ28m",
++  "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+   "created": "2023-03-30T17:32:06.665Z",
+   "currency": "usd"
+ }
+@@ -158,7 +160,7 @@
+ curl -G https://api.stripe.com/v2/money_management/financial_addresses/{{FINANCIAL_ADDRESS_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   -d "include[0]=credentials.us_bank_account.account_number"
+ ```
+ 
+@@ -172,7 +174,7 @@
+ curl https://api.stripe.com/v2/money_management/financial_addresses \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ## Use inbound transfers from a linked external bank account  (Private preview)
+@@ -199,7 +201,7 @@
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview; embedded_connect_beta=v2" \
+-  --data-urlencode "account=identifier(connectedAccount)" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[account_management][enabled]=true" \
+   -d "components[account_management][features][external_account_collection]=true"
+ ```
+@@ -237,10 +239,10 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/inbound_transfer_mandates \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+-    "credential": "gbba_…",
++    "credential": "{{PAYOUT_METHOD_ID}}",
+     "type": "bacs",
+     "user_accepted_details": {
+         "accepted_at": "2026-08-24T12:00:00Z",
+@@ -267,7 +269,7 @@
+   "id": "{{INBOUND_TRANSFER_MANDATE_ID}}",
+   "object": "v2.money_management.inbound_transfer_mandate",
+   "livemode": true,
+-  "credential": "gbba_…",
++  "credential": "{{PAYOUT_METHOD_ID}}",
+   "created": "2026-08-24T12:00:01Z",
+   "type": "bacs",
+   "bacs": {
+@@ -313,7 +315,7 @@
+    curl https://api.stripe.com/v2/money_management/payout_methods \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+      -H "Stripe-Version: 2026-06-24.preview" \
+-     -H "Stripe-Context: {{CONTEXT_ID}}"
++     -H "Stripe-Context: {{CONTEXT}}"
+    ```
+ Make sure the `usage_status.transfers` parameter for the credential is `eligible`.
+ 2. Provide the `usba_*` credential ID as the value of the `from` parameter in the InboundTransfer request.
+@@ -321,13 +323,13 @@
+    curl -X POST https://api.stripe.com/v2/money_management/inbound_transfers \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+      -H "Stripe-Version: 2026-06-24.preview" \
+-     -H "Stripe-Context: {{CONTEXT_ID}}" \
++     -H "Stripe-Context: {{CONTEXT}}" \
+      --json '{
+        "from": {
+-           "payment_method": "usba_123456"
++           "payment_method": "{{US_BANK_ACCOUNT_ID}}"
+        },
+        "to": {
+-           "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++           "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+            "currency": "usd"
+        },
+        "amount": {
+@@ -347,7 +349,7 @@
+    curl https://api.stripe.com/v2/money_management/payout_methods \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+      -H "Stripe-Version: 2026-06-24.preview" \
+-     -H "Stripe-Context: {{CONTEXT_ID}}"
++     -H "Stripe-Context: {{CONTEXT}}"
+    ```
+ Make sure the `usage_status.transfers` parameter for the credential is `eligible`.
+ 2. Provide the `gbba_*` credential ID as the value of the `from` parameter in the `InboundTransfer` request.
+@@ -355,13 +357,13 @@
+    curl -X POST https://api.stripe.com/v2/money_management/inbound_transfers \
+      -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+      -H "Stripe-Version: 2026-06-24.preview" \
+-     -H "Stripe-Context: {{CONTEXT_ID}}" \
++     -H "Stripe-Context: {{CONTEXT}}" \
+      --json '{
+        "from": {
+-           "payment_method": "gbba_123456"
++           "payment_method": "{{PAYOUT_METHOD_ID}}"
+        },
+        "to": {
+-           "financial_account": "{{FINANCIALACCOUNTID_ID}}",
++           "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+            "currency": "gbp"
+        },
+        "amount": {
+@@ -389,14 +391,14 @@
+ Available in: US
+ > #### Request access
+ > 
+-> Check acceptance requires separate access in addition to Treasury for platforms. If you already use Treasury for platforms, contact your Stripe representative to request this feature.
++> Enabling Treasury for platforms doesn’t automatically grant access to check acceptance. Contact your Stripe representative to request access.
+ 
+ Platforms in the US can use Check Scan to fund their connected accounts’ financial accounts. Capture images of an endorsed check to create a [US Paper Check](https://docs.stripe.com/api/us-paper-check.md) object that you can include in a PaymentIntent. Payment funds become available in the connected account’s `payments` financial account.
+ 
+ Your connected account must have the `money_manager` configuration and the `merchant` configuration with an active `us_paper_check_payments` capability.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+   --json '{
+@@ -434,25 +436,25 @@
+ curl https://api.stripe.com/v2/money_management/received_credits \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ### Get a received credit
+ 
+ [Retrieve a received credit](https://docs.stripe.com/api/v2/money-management/received-credits/retrieve.md?api-version=preview) by its ID to review details such as the `amount`, `status`, and `type` of transfer.
+ 
+-> A `ReceivedCredit` from a USD ACH transfer can also include the private preview `bank_transfer.network_details.ach` property, which provides additional information like `addenda` and originator and receiver details. [Contact sales](https://stripe.com/contact/embedded-finance) for access.
++> A `ReceivedCredit` from a USD ACH transfer can also include the private preview `bank_transfer.network_details.ach` property, which provides additional information such as `addenda` and originator and receiver details. [Contact sales](https://stripe.com/contact/embedded-finance) for access.
+ 
+ ```curl
+ curl https://api.stripe.com/v2/money_management/received_credits/{{RECEIVED_CREDIT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ```json
+     {
+-      "id": "rc_test_123",
++      "id": "{{RECEIVED_CREDIT_ID}}",
+       "object": "v2.money_management.received_credit",
+       "amount": {
+         "value": 1,
+@@ -464,7 +466,7 @@
+       },
+       "created": "2025-06-11T19:25:47.222Z",
+       "description": "Received money from an FA",
+-      "financial_account": "fa_test_321",
++      "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
+       "receipt_url": "https://payments.stripe.com/transaction_receipt/…",
+       "status": "succeeded",
+       "status_details": null,
+@@ -486,7 +488,7 @@
+ curl -X POST https://api.stripe.com/v2/test_helpers/financial_addresses/{{FINANCIAL_ADDRESS_ID}}/credit \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}" \
++  -H "Stripe-Context: {{CONTEXT}}" \
+   --json '{
+     "amount": {
+         "value": 250,
+@@ -501,10 +503,10 @@
+ The response indicates if the simulation was successful, and you can check the balance of the financial account to confirm the increase.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIALACCOUNTID_ID}} \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Context: {{CONTEXT_ID}}"
++curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-06-24.preview" \
++  -H "Stripe-Context: {{CONTEXT}}"
+ ```
+ 
+ ## Set up automatic transfer rules 
+@@ -531,7 +533,7 @@
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "payments[payouts][schedule][interval]=daily"
+ ```
+ 
+@@ -543,8 +545,8 @@
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "payments[payouts][automatic_transfer_rules_by_currency][usd][0][payout_method]={{FINANCIALACCOUNTID_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "payments[payouts][automatic_transfer_rules_by_currency][usd][0][payout_method]={{FINANCIAL_ACCOUNT_ID}}" \
+   -d "payments[payouts][automatic_transfer_rules_by_currency][usd][0][type]=transfer_up_to_amount" \
+   -d "payments[payouts][automatic_transfer_rules_by_currency][usd][0][transfer_up_to_amount]=1500000"
+ ```
+@@ -557,8 +559,8 @@
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "payments[payouts][automatic_transfer_rules_by_currency][gbp][0][payout_method]={{FINANCIALACCOUNTID_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "payments[payouts][automatic_transfer_rules_by_currency][gbp][0][payout_method]={{FINANCIAL_ACCOUNT_ID}}" \
+   -d "payments[payouts][automatic_transfer_rules_by_currency][gbp][0][type]=transfer_all"
+ ```
+ 
+@@ -570,8 +572,8 @@
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "payments[payouts][automatic_transfer_rules_by_currency][usd][0][payout_method]={{FINANCIALACCOUNTID_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "payments[payouts][automatic_transfer_rules_by_currency][usd][0][payout_method]={{FINANCIAL_ACCOUNT_ID}}" \
+   -d "payments[payouts][automatic_transfer_rules_by_currency][usd][0][type]=transfer_up_to_amount" \
+   -d "payments[payouts][automatic_transfer_rules_by_currency][usd][0][transfer_up_to_amount]=2000000"
+ ```
+@@ -584,7 +586,7 @@
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "payments[payouts][automatic_transfer_rules_by_currency][gbp]="
+ ```
+ 
+@@ -596,5 +598,5 @@
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2026-06-24.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}"
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```

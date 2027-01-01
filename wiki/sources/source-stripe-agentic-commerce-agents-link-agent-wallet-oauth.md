@@ -2,12 +2,32 @@
 title: "Stripe — Link Agent Wallet OAuth for Hosted Agents"
 type: source
 date_ingested: 2026-11-29
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet/oauth"
 raw_files:
+  - "stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-12-29.md"
   - "stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07.md"
 tags: [stripe, link, agent-wallet, oauth, authorization]
 ---
+
+## December 29, 2026 · Authorize your agent with Link Agent Wallet
+
+Register a confidential OAuth application in the Stripe Dashboard in live mode and obtain Stripe approval before requesting access to a customer’s Link account for a hosted agent. The guide requires a Stripe account and customers based in the US or Canada, with financial insights limited to US customers.
+
+- Register 1 to 10 unique HTTPS redirect URIs with paths and match each callback exactly. Request only approved scopes. Payments require `payment_methods.agentic`. External account data requires Financial Connections data access registration, and financial insights require matching scopes and `authorization_details`.
+- Keep the client secret and refresh tokens server-side. Validate `state`, exchange the single-use code within 10 minutes and check the actual grant. Refresh before expiry, save each replacement refresh token immediately and revoke the grant and delete local tokens on disconnect.
+
+> [!warning] Contradiction
+> The parameter table calls PKCE optional but recommended for confidential clients. The security requirements say to always send PKCE with `code_challenge_method=S256` (lines 67–68 and 172).
+
+On November 7, 2026, the guide directed developers to apply through a form and receive credentials from Stripe (lines 21–26). On December 29, 2026, it documents live-mode Dashboard registration, Stripe review, credential retrieval after approval and reauthorization for changed scopes (lines 21–47). Customer geography, exact callback matching and the single-use 10-minute code exchange remain unchanged (November 7 lines 15–16, 24 and 77–80, December 29 lines 15–16, 28 and 97–99).
+
+Evidence — [[raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-12-29|Authorize your agent with Link Agent Wallet, December 29]] · December 29, 2026 lines 11–47 cover eligibility, registration and review, 59–85 cover parameters and scopes, 87–143 cover callback, exchange and rotation, and 145–177 cover token use, revocation and security.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -26,5 +46,7 @@ The November 7, 2026 [[stripe|Stripe]] guide covers the authorization-code flow 
 - [[stripe-link-cli]] and [[source-github-link-cli]] describe the separate versioned CLI device-code flow.
 
 ## Raw Sources
+
+- [[raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-12-29|December 29, 2026 · Authorize your agent with Link Agent Wallet]]
 
 - [[raw/stripe-agentic-commerce-agents-link-agent-wallet-oauth-2026-11-07|Stripe Link Agent Wallet hosted OAuth guide, captured November 7, 2026]]

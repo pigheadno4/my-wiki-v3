@@ -1,0 +1,107 @@
+--- raw/stripe-connect-account-tokens-2026-11-07.md
++++ raw/stripe-connect-account-tokens-2026-12-29.md
+@@ -13,12 +13,29 @@
+ You *can’t* use tokens for any other account information, including:
+ 
+ - Configuration settings on the account (for example, payout schedules)
+-- Non-sensitive information on the account (for example, support url, support phone number)
++- Non-sensitive information on the account (for example, support URL, support phone number), except for the Accounts v2 properties listed in [Use tokens with Accounts v2](https://docs.stripe.com/connect/account-tokens.md#accounts-v2)
+ - The country of the connected account
+ 
+ You create tokens using [Stripe.js](https://docs.stripe.com/payments/elements.md), [the API](https://docs.stripe.com/api/tokens.md), or one of the mobile client libraries. The process is effectively the same as tokenizing payment details or external accounts. Your connected account’s information is sent directly to Stripe and exchanged for a token that you can use in `create` and `update` API calls.
+ 
+-> French platforms must use account tokens, which are an alternative to the agent model for platform [PSD2](https://stripe.com/connect/eu-guide) compliance. The key benefit of tokens for French platforms is that information is transferred from the user directly to Stripe. Not having to store PII data is still a benefit, but not necessarily a requirement. For platforms in other countries, account tokens are optional but recommended.
++In live mode, you must create account and person tokens using a live publishable key. In a sandbox, you can create account and person tokens with secret or publishable keys. Creating these tokens with a secret key in live mode fails with a `token_must_be_created_with_publishable_key` error. These key requirements apply whether you create or update an account or person.
++
++> For Accounts v1, French platforms must use account tokens as an alternative to the agent model for platform [PSD2](https://stripe.com/connect/eu-guide) compliance. Tokens transfer information directly from the user to Stripe. For Accounts v2, see the [token requirements](https://docs.stripe.com/connect/account-tokens.md#accounts-v2).
++
++## Use tokens with Accounts v2 
++
++If you use [Accounts v2](https://docs.stripe.com/connect/accounts-v2.md), create tokens with the [create an account token](https://docs.stripe.com/api/v2/core/account-tokens/create.md) and [create a person token](https://docs.stripe.com/api/v2/core/person-tokens/create.md) endpoints. Pass the account token in the `account_token` parameter when you [create](https://docs.stripe.com/api/v2/core/accounts/create.md) or [update](https://docs.stripe.com/api/v2/core/accounts/update.md) an `Account`, and pass the person token in the `person_token` parameter when you [create](https://docs.stripe.com/api/v2/core/persons/create.md) or [update](https://docs.stripe.com/api/v2/core/persons/update.md) a `Person`.
++
++Platforms based in France must use account tokens to create or update the following connected account properties when the `Account` has the `merchant` configuration or the request adds it:
++
++- `identity`, including its nested properties, except `identity.country`
++- `display_name`
++- `contact_email`
++- `contact_phone`
++
++You can set `identity.country` directly in the request. If you pass any of the other listed parameters directly without a token, the request fails with an `account_token_required` error. If you also include an `account_token`, it fails with a `param_alongside_account_token` error instead.
++
++To create or update a [Person](https://docs.stripe.com/api/v2/core/persons.md) associated with a connected account that has the `merchant` configuration, platforms based in France must use a person token. For platforms in other countries, account and person tokens are optional but recommended.
+ 
+ ## Create and use tokens 
+ 
+@@ -132,7 +149,7 @@
+ 
+ To represent the user’s acceptance of the Stripe Connected Account Agreement, provide a top-level `tos_shown_and_accepted` property with a value of `true` (only account tokens are used for this).
+ 
+-You must still use tokens (to create or update a person) using server-side code. You can send the token ID to your server using whatever approach makes sense for your application (for example, an XHR request). For simplicity, this code example stores the token ID in a hidden form input and then submits the form.
++After your client creates the tokens, your server uses them in API calls to create or update the account and person. You can send the token IDs to your server using whatever approach makes sense for your application (for example, an XHR request). For simplicity, this code example stores the token ID in a hidden form input and then submits the form.
+ 
+ ```javascript
+ // Assumes you've already included Stripe.js!
+@@ -194,7 +211,7 @@
+   -d country=US \
+   -d "capabilities[card_payments][requested]=true" \
+   -d "capabilities[transfers][requested]=true" \
+-  -d "account_token={{ACCOUNTTOKEN_ID}}"
++  -d "account_token={{ACCOUNT_TOKEN_ID}}"
+ ```
+ 
+ #### With account type
+@@ -206,7 +223,7 @@
+   -d type=custom \
+   -d "capabilities[card_payments][requested]=true" \
+   -d "capabilities[transfers][requested]=true" \
+-  -d "account_token={{ACCOUNTTOKEN_ID}}"
++  -d "account_token={{ACCOUNT_TOKEN_ID}}"
+ ```
+ 
+ When creating an account token, setting `tos_shown_and_accepted` to true automatically populates the `date`, `ip`, and `user_agent` attributes of the `Account` object’s [tos_acceptance](https://docs.stripe.com/api/accounts/object.md#account_object-tos_acceptance) attribute. If you create an account without using an account token, you must provide values for those attributes.
+@@ -220,7 +237,7 @@
+ 
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}}/persons \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d first_name=Jane \
+   -d last_name=Diaz \
+@@ -230,6 +247,8 @@
+ ## Create account tokens with the mobile SDKs 
+ 
+ You can also create an account token with our Android or iOS SDKs (mobile only supports account tokens). This is sufficient for creating an individual account, but you must use Stripe.js to create the person token that you need for a company account.
++
++The React Native SDK doesn’t support account or person tokens. To create them from a React Native app, call the [Create an account token](https://docs.stripe.com/api/tokens/create_account.md) and [Create a person token](https://docs.stripe.com/api/tokens/create_person.md) endpoints from the app with your publishable key.
+ 
+ #### iOS
+ 
+@@ -357,14 +376,14 @@
+ 
+ ## Update legal entity and person details 
+ 
+-You can use tokens to update an existing account’s legal entity and person information. Create the tokens you need using the same combination of HTML and JavaScript as above, and then perform an [update Account](https://docs.stripe.com/api/accounts/update.md) or [update Person](https://docs.stripe.com/api/persons/update.md) call providing the new token ID.
++You can use tokens to update an existing account’s legal entity and person information. In live mode, you must create account and person tokens using a live publishable key. In a sandbox, you can create account and person tokens with secret or publishable keys. Then perform an [update Account](https://docs.stripe.com/api/accounts/update.md) or [update Person](https://docs.stripe.com/api/persons/update.md) call providing the new token ID.
+ 
+ You must create and provide a new token when updating legal entity details previously set using an account token.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account_token={{ACCOUNTTOKEN_ID}}"
++  -d "account_token={{ACCOUNT_TOKEN_ID}}"
+ ```
+ 
+ ### Retrieve legal entity and person details
+@@ -376,7 +395,8 @@
+ - An existing value is replaced with a new value.
+ - If no new value is provided, the existing value remains.
+ - You can’t unset an existing value.
+-- The `tos_shown_and_accepted` parameter is ignored and can be omitted.
++- You can optionally set `tos_shown_and_accepted` to `true` on an account token to record the `date`, `ip`, and `user_agent` attributes of the account’s [tos_acceptance](https://docs.stripe.com/api/accounts/object.md#account_object-tos_acceptance) attribute.
++- You can’t directly set `tos_acceptance` details other than `tos_acceptance.service_agreement` (the type of agreement). To record new acceptance details, create an account token with `tos_shown_and_accepted` set to `true`, and use it in the update call.
+ - You can use an account or person token for an update whether or not a token was originally used when creating the account or person.
+ - If the account or person was originally created using an account token, you can only update values using another token.
+ 

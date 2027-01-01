@@ -1,0 +1,52 @@
+{
+  "job_id": "issuing-stablecoin-cards-authorizations",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Issuing — Stablecoin card authorizations and webhooks\"\ntype: source\ndate_ingested: 2026-12-17\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/stablecoin-cards/authorizations\"\nraw_files:\n  - \"stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md\"\ntags: [stripe, issuing, stablecoins, authorizations, bridge, webhooks]\n---\n\n## Event sources\n\nThe November 7, 2026 [[stripe|Stripe]] [[stripe-issuing#Authorizations and transactions|Issuing]] guide pairs the [[source-stripe-issuing-purchases-authorizations|standard authorization lifecycle]] with Bridge wallet movements. Stripe sends `issuing_authorization.*` and `issuing_transaction.*` for purchase activity. Stripe sends `issuing_cardholder.created` when Bridge creates the Cardholder for an approved consumer customer. Bridge sends `customer.*` for onboarding, endorsement and verification changes. Configure the Stripe endpoint and Bridge customer category separately, and verify each event’s signature before acting. [November guide, lines 9–25](../../raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md#L9-L25)\n\n## Wallet movement by stage\n\nThe guide’s movement table applies to cards linked to [[source-stripe-issuing-bridge-stablecoin-cards#Card and wallet funding|Bridge or non-custodial wallets]]. Stripe checks available funds and also checks active approval for non-custodial wallets. Bridge submits the initial hold pull. Stripe can emit `issuing_authorization.created` before onchain confirmation. [November guide, lines 27–43](../../raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md#L27-L43)\n\n| Stage | Stripe event | Bridge wallet effect |\n| --- | --- | --- |\n| Authorization | `issuing_authorization.created` | Pull the hold amount. |\n| Incremental authorization | `issuing_authorization.updated` | Pull the additional amount separately for each increment’s `request_history` entry. |\n| Partial or full reversal | `issuing_authorization.updated` | Return the reversed amount. |\n| Capture | `issuing_transaction.created` | Pull the shortfall or return excess after settlement. |\n| Expiration | `issuing_authorization.updated` | Return the remaining held amount when the Authorization becomes `expired`. |\n\nFor certain merchant categories, reserves can increase the authorization hold. Any unused reserve returns after capture. Program cardholder fees can also be held at authorization. See [[source-stripe-issuing-bridge-stablecoin-cards-hold-details#Reserves and fee reversals|reserve and fee details]]. For reversal or refund of an authorization the guide describes an updated event with the new amount and asynchronous return to the linked wallet. Bridge may combine multiple refunds in one onchain transaction. Authorization and Transaction objects list the chain, amount, addresses and hash for their Bridge submissions in `crypto_transactions`. Use those details to reconcile with onchain data. [November guide, lines 31–59](../../raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md#L31-L59)\n\n## Real-time decisions\n\nReal-time authorizations start disabled. Ask a Stripe account manager to enable them, then configure the Dashboard endpoint to respond to `issuing_authorization.request` within two seconds. For non-custodial wallets the chain’s confirmation times must allow Bridge to submit within the authorization window. An endpoint approval can still be followed by Stripe’s decline, for example due to insufficient wallet funds or failed screening. Check `issuing_authorization.created` and `issuing_authorization.updated` for Stripe’s decision. A Stripe event’s arrival alone does not establish onchain confirmation. See the separate [[source-stripe-issuing-controls-real-time-authorizations|general real-time authorizations guide]]. [November guide, lines 39–43 and 61–69](../../raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md#L39-L69)\n\n## Raw Sources\n\n- [[raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07|November 7, 2026 stablecoin authorization and webhook guide]]\n",
+  "quotes": [
+    {
+      "text": "Verify the signature of every event before you act on it.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:25"
+    },
+    {
+      "text": "Stripe can send `issuing_authorization.created` before the onchain transaction confirms.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:41"
+    },
+    {
+      "text": "each entry has its own onchain pull.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:43"
+    },
+    {
+      "text": "Bridge returns the funds to the wallet asynchronously and might combine multiple refunds into one onchain transaction.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:51"
+    },
+    {
+      "text": "Real-time authorizations are turned off by default for stablecoin-backed cards.",
+      "location": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md:65"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "issuing-stablecoin-cards-authorizations-navigation",
+        "target_path": "wiki/concepts/stripe-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Authorizations and transactions",
+        "proposed_markdown": "- [[source-stripe-issuing-stablecoin-cards-authorizations]] — November 2026 Stripe and Bridge event ownership, wallet movements by authorization stage and real-time decision limits.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-issuing-stablecoin-cards-authorizations-2026-11-07.md",
+  "raw_sha256": "35ea158332f64114db102f8e8420fa22129adaba90cbc847e31935c8b2a48582",
+  "status": "candidate_ready"
+}

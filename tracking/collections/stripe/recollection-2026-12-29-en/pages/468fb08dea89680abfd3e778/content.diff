@@ -1,0 +1,76 @@
+--- raw/stripe-payments-link-save-and-reuse-2026-11-07.md
++++ raw/stripe-payments-link-save-and-reuse-2026-12-29.md
+@@ -17,7 +17,7 @@
+ 
+ First, [create a Stripe account](https://dashboard.stripe.com/register) or [sign in](https://dashboard.stripe.com/login).
+ 
+-Coding agents should install the Stripe CLI (`npm i -g @stripe/cli`) and run the command `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. No account registration required.
++Coding agents: [install the Stripe CLI](https://docs.stripe.com/cli/install) using the installation script for your operating system. Open a new terminal and run `stripe sandbox create --help` to provision an anonymous Stripe sandbox with working API keys. It doesn’t require account registration.
+ 
+ Use our official libraries to access the Stripe API from your application:
+ 
+@@ -37,7 +37,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -78,7 +78,7 @@
+ 
+ #### Customers v1
+ 
+-To set up a payment method for future payments, you must attach it to a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments). Create a `Customer` object when your customer creates an account with your business.
++To set up a payment method for future payments, you must attach it to a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments). Create a `Customer` object when your customer creates an account with your business.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/customers \
+@@ -97,7 +97,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/setup_intents \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "automatic_payment_methods[enabled]=true"
+ ```
+ 
+@@ -775,7 +775,7 @@
+   'postal_code',
+ ];
+ // We recommend updating defaultValues only onBlur
+-yourCollectionFields.forEach((key) => {
++yourCollectionFieldIds.forEach((key) => {
+   document.getElementById(key).onblur = function() {updateValues()};
+ });
+ ```
+@@ -1115,7 +1115,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/payment_methods \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d type=link
+ ```
+ 
+@@ -1148,8 +1148,8 @@
+   -d amount=1099 \
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d payment_method={{PAYMENT_METHOD_ID}} \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   --data-urlencode "return_url=https://example.com/order/123/complete" \
+   -d off_session=true \
+   -d confirm=true
+@@ -1164,7 +1164,7 @@
+   -d currency=usd \
+   -d "automatic_payment_methods[enabled]=true" \
+   -d "customer={{CUSTOMER_ID}}" \
+-  -d payment_method={{PAYMENT_METHOD_ID}} \
++  -d "payment_method={{PAYMENT_METHOD_ID}}" \
+   --data-urlencode "return_url=https://example.com/order/123/complete" \
+   -d off_session=true \
+   -d confirm=true

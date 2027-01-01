@@ -1,0 +1,768 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "1fff910c7ad05781d9e033469f1be25d08d3016661d96b7012070479436c8c3a",
+    "contributors": {
+      "S0131": "e415ffc7e711f9a348be9ad3232e751193720e07e2f6773e54bc5ce0bfaad5ec"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-api-billing-meter-event-summary-object.md": "89d0e62837e4e34644973b7a6c7637e83e00a0242ef5f99d0e39246b518521c9",
+      "wiki/sources/source-stripe-api-billing-meter-event-summary-list.md": "cca93fc82fcf63a813d7d62ccb0befe7e413a1f42253cf0b2e12e6615856bef5",
+      "wiki/concepts/stripe-usage-based-billing.md": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+    },
+    "changes": {
+      "wiki/sources/source-stripe-api-billing-meter-event-summary-list.md": {
+        "before": "3a02451d0da62eb3a0a51be3e8c712293700579f64ee2246c9fbd6dcc7a203fb",
+        "after": "cca93fc82fcf63a813d7d62ccb0befe7e413a1f42253cf0b2e12e6615856bef5",
+        "patch": "--- \n+++ \n@@ -17,11 +17,13 @@\n \n - Supply the meter ID, `customer`, and minute-aligned `start_time` and `end_time`. The List query defines the start as inclusive and the end as exclusive (List raw lines 58–70).\n - With `value_grouping_window=hour`, both timestamps must align to hour boundaries. With `day`, both must align to 00:00 UTC. The reference describes a single summary for the supplied range when grouping is omitted (List raw lines 81–88).\n - The sample setup calls Customer Create. The secret-key cURL example queries hourly summaries with `Stripe-Version: 2026-10-28.endive`, and shows test-mode summary objects. See List raw lines 9–56 for the setup, request and example response and lines 72–79 for pagination.\n \n-> [!warning] Returned summary end boundary\n+**December 29, 2026 update.** The revised object reference includes the start and excludes the end of the returned aggregation window, resolving the November wording conflict. It does not establish a runtime change. See [[source-stripe-api-billing-meter-event-summary-object#December 29, 2026 · The Billing Meter Event Summary object|The Billing Meter Event Summary object]].\n+\n+> [!note] November wording before the December clarification\n > The November Billing Meter Event Summary object reference describes `end_time` as inclusive in `aggregated_value` and exclusive in the `end_time` attribute (object raw lines 29–33). The exclusive end documented for the List query does not settle the conflicting descriptions of returned summary aggregation.\n \n - [[source-stripe-billing-subscriptions-usage-based-analytics]] — Separate analytical Meter Usage Analytics query guide.\n \n - [[source-stripe-data-query-billing-data#Usage meters and invalid events]] — The Sigma and Data Pipeline guide describes a separate hourly meter-event summary table."
+      },
+      "wiki/concepts/stripe-usage-based-billing.md": {
+        "before": "a5fda1f1e711cf01dd2186aba57e035d9c5f35696d0e0a0b3231e039a59d4128",
+        "after": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2",
+        "patch": "--- \n+++ \n@@ -114,16 +114,18 @@\n \n **Meter event summary** — retrieve a customer's aggregated usage for any custom time range. Updates asynchronously as events are processed.\n \n API: `stripe.billing.meters.listEventSummaries(METER_ID, { customer, start_time, end_time })` — Unix timestamps\n \n-The November 2026 [[source-stripe-api-billing-meter-event-summary-list#Query window|Billing Meter Event Summaries List API]] defines a minute-aligned inclusive start and exclusive end for the query, with stricter alignment for hour and UTC-day grouping. The companion object reference conflicts internally on whether returned summary aggregation includes the end timestamp.\n+**December 29, 2026 update.** The revised object reference includes the start and excludes the end of the returned aggregation window, resolving the November wording conflict. It does not establish a runtime change. See [[source-stripe-api-billing-meter-event-summary-object#December 29, 2026 · The Billing Meter Event Summary object|The Billing Meter Event Summary object]].\n+\n+The November 2026 [[source-stripe-api-billing-meter-event-summary-list#Query window|Billing Meter Event Summaries List API]] defines a minute-aligned inclusive start and exclusive end for the query, with stricter alignment for hour and UTC-day grouping. The November object reference conflicted internally on whether returned summary aggregation includes the end timestamp.\n \n - [[source-stripe-api-billing-meter-event-summary-object#Returned window boundary|Billing Meter Event Summary object]] — November 2026 API object reference with conflicting descriptions of whether the returned summary includes its end timestamp.\n \n-> [!warning] Contradiction\n-> The List reference defines the query end as exclusive. The Object reference gives both inclusive and exclusive descriptions for the returned summary end.\n+> [!note] Historical discrepancy resolved on December 29, 2026\n+> The November List reference defined the query end as exclusive. The November Object reference gave both inclusive and exclusive descriptions for the returned summary end.\n \n **Meter event adjustment** — cancel an incorrectly recorded event within 24 hours of sending it. Must specify the event's `identifier`. Cancellations do not update finalized invoices. Negative quantities are also supported to offset incorrect usage (aggregate clamped to 0 if negative).\n \n API: `stripe.billing.meterEventAdjustments.create({ type: 'cancel', event_name, cancel: { identifier } })`\n \n@@ -350,5 +352,9 @@\n - [[source-stripe-usage-based-billing-monitor-usage-alerts]] — monitoring hub: usage alerts (25/meter+customer, retroactive eval) vs billing thresholds (invoice trigger), 8 threshold constraints\n - [[source-stripe-usage-based-billing-alerts-setup]] — usage alert setup: create API, one-time per-customer type, billing.alert.triggered webhook, test clock limitation\n - [[source-stripe-usage-based-billing-thresholds-setup]] — billing thresholds setup: monetary + usage APIs, reset_billing_cycle_anchor, tiers across invoices, volume tiers negative line item edge case\n - [[source-stripe-usage-based-billing-manage-setup]] — UBB management: transform_quantity, mid-cycle price updates (flexible vs classic), backdated subscriptions, cancellation behavior\n - [[source-github-ai]] — exact-SHA implementation evidence for Stripe LLM token metering, event payloads, and fire-and-forget delivery risk\n+\n+## December 2026 documentation\n+\n+- [[source-stripe-api-billing-meter-event-summary-object#December 29, 2026 · The Billing Meter Event Summary object|The Billing Meter Event Summary object]] — December 29, 2026 Billing Meter Event Summary object reference clarifying the inclusive start and exclusive end of the returned aggregation window."
+      }
+    },
+    "evidence": {
+      "S0131": "1bd31d1c692bf2a4817925f6c6ddb683b3a0d839db5f201373705012d486cfd4"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December 29 object reference confirms an inclusive start and exclusive end for returned aggregation, resolving the November discrepancy while retaining minute alignment. Both dependent pages correctly distinguish the historical conflict from the current documentation and the List query from returned aggregation, without asserting a runtime change. The reciprocal caption accurately describes the clarification and targets the supplied December chapter. No material regressions or unresolved conflicts were found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T12:18:26+00:00",
+    "job": "S0131",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1f32b4d180969800bec9c43ee99b35a7fd840d8dbe8b7ecc269d9b33d5ec5847",
+    "deadline": 165,
+    "bytes": 32272,
+    "thread_sha256": "6c29daaf9766f835c36ec0c6fae586b9a14df6ce3219f07a249ecc435b4db225",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16503,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 92,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:18:42+00:00",
+    "elapsed": 16.068843332817778,
+    "answer": "5935586c484d1c4c609c232ab2020e39adb60af582e6650c79298eee46e1820b"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:18:26+00:00",
+    "job": "S0131",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1f32b4d180969800bec9c43ee99b35a7fd840d8dbe8b7ecc269d9b33d5ec5847",
+    "deadline": 165,
+    "bytes": 32272,
+    "thread_sha256": "6c29daaf9766f835c36ec0c6fae586b9a14df6ce3219f07a249ecc435b4db225",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16503,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 92,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:18:42+00:00",
+    "elapsed": 16.068843332817778,
+    "answer": "5935586c484d1c4c609c232ab2020e39adb60af582e6650c79298eee46e1820b"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "1fff910c7ad05781d9e033469f1be25d08d3016661d96b7012070479436c8c3a",
+    "outputs": {
+      "wiki/sources/source-stripe-api-billing-meter-event-summary-object.md": "89d0e62837e4e34644973b7a6c7637e83e00a0242ef5f99d0e39246b518521c9",
+      "wiki/sources/source-stripe-api-billing-meter-event-summary-list.md": "cca93fc82fcf63a813d7d62ccb0befe7e413a1f42253cf0b2e12e6615856bef5",
+      "wiki/concepts/stripe-usage-based-billing.md": "adc5a03d374c02369c2b28ed0ca44692b3dbb9dcb4f2194b575d56f9146f0be2"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The December 29 object reference confirms an inclusive start and exclusive end for returned aggregation, resolving the November discrepancy while retaining minute alignment. Both dependent pages correctly distinguish the historical conflict from the current documentation and the List query from returned aggregation, without asserting a runtime change. The reciprocal caption accurately describes the clarification and targets the supplied December chapter. No material regressions or unresolved conflicts were found.",
+      "required_changes": []
+    }
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "The dated chapter and both answers accurately describe the returned aggregation window and the resolved documentation conflict. All three quotes match the December 29 raw at the stated lines. The rendered reciprocal link targets the exact dated chapter, which links to the correct object raw. The comparison appropriately avoids claiming a runtime change.",
+    "checks": [
+      "Q1 — For `billing.meter_event_summary`, `aggregated_value` includes events at `start_time` and excludes events at `end_time`. Both timestamps must align with minute boundaries. The December 29 object reference confirms this at lines 29–33 and 41–42.",
+      "Q2 — For `billing.meter_event_summary`, the November 7 `aggregated_value` description included `end_time`, while the `end_time` attribute excluded it. The December 29 descriptions agree that the end is exclusive. Lines 29–33 in each capture establish the correction. Lines 32–33 and 41–42 in both captures retain an inclusive start and minute-aligned endpoints. This alignment does not require a one-minute window."
+    ],
+    "changes": []
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2026-12-29T12:11:18+00:00",
+    "job": "S0131",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "256bde6e0a6b9c8a3477407c048c35de324e53d8a9be5d30f2044a1f99a26c47",
+    "deadline": 165,
+    "bytes": 27725,
+    "thread_sha256": "dfd3790c9d5058ce9d62a29bc51fc820b2c1781a0f99b623396df77c250d576d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15210,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 246,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:11:33+00:00",
+    "elapsed": 14.84218162484467,
+    "answer": "4f7d8f47adb6f444cd0ee94d9ace96542256e584915c2b94515eb06459231efc"
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2026-12-29T12:11:18+00:00",
+    "job": "S0131",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "256bde6e0a6b9c8a3477407c048c35de324e53d8a9be5d30f2044a1f99a26c47",
+    "deadline": 165,
+    "bytes": 27725,
+    "thread_sha256": "dfd3790c9d5058ce9d62a29bc51fc820b2c1781a0f99b623396df77c250d576d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15210,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 246,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:11:33+00:00",
+    "elapsed": 14.84218162484467,
+    "answer": "4f7d8f47adb6f444cd0ee94d9ace96542256e584915c2b94515eb06459231efc"
+  },
+  "route-audit/1/route.json": {
+    "approval": "e415ffc7e711f9a348be9ad3232e751193720e07e2f6773e54bc5ce0bfaad5ec",
+    "context": {
+      "catalog": "wiki/stripe-index.md",
+      "concept": "wiki/concepts/stripe-usage-based-billing.md",
+      "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-stripe-api-billing-meter-event-summary-object#December 29, 2026 · The Billing Meter Event Summary object|The Billing Meter Event Summary object]] — December 29, 2026 Billing Meter Event Summary object reference clarifying the inclusive start and exclusive end of the returned aggregation window.",
+      "destination": "wiki/sources/source-stripe-api-billing-meter-event-summary-object.md",
+      "chapter": "## December 29, 2026 · The Billing Meter Event Summary object\n\nThe December 29, 2026 object reference includes events at `start_time` and excludes events at `end_time` when calculating `aggregated_value` for a `billing.meter_event_summary`.\n\nBoth timestamps must align with minute boundaries. The associated meter’s `default_aggregation` determines the aggregation strategy.\n\nOn November 7, 2026, the `aggregated_value` description included `end_time`, while the `end_time` attribute excluded it (lines 29–33). On December 29, 2026, both descriptions exclude `end_time` (lines 29–33). Both captures retain an inclusive start and require both timestamps to align with minute boundaries (lines 32–33 and 41–42 in each capture). The revised wording resolves the documentation conflict without establishing a runtime change.\n\nEvidence — [[raw/stripe-api-billing-meter-event-summary-object-2026-12-29|The Billing Meter Event Summary object, December 29]] · Attributes, lines 29–33 and 38–42\n",
+      "questions": [
+        "Which endpoints of the returned aggregation window count?",
+        "What discrepancy is resolved by this version and what granularity applies?"
+      ],
+      "answers": [
+        "The December 29, 2026 object reference includes events at `start_time` and excludes events at `end_time` from the returned `aggregated_value`. Both timestamps must align with minute boundaries (lines 29–33 and 41–42).",
+        "On November 7, 2026, `aggregated_value` described `end_time` as inclusive, while the `end_time` attribute described it as exclusive (lines 29–33). On December 29, 2026, both descriptions exclude the end timestamp (lines 29–33). Both captures specify an inclusive start and require both timestamps to align with minute boundaries (lines 32–33 and 41–42 in each capture). Minute alignment does not prescribe a one-minute window duration."
+      ],
+      "quotes": [
+        {
+          "text": "Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive). The aggregation strategy is defined on meter via `default_aggregation`.",
+          "location": "L30"
+        },
+        {
+          "text": "End timestamp for this event summary (exclusive). Must be aligned with minute boundaries.",
+          "location": "L33"
+        },
+        {
+          "text": "Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries.",
+          "location": "L42"
+        }
+      ],
+      "definition": ""
+    }
+  },
+  "route-audit/approved.json": {
+    "approval": "e415ffc7e711f9a348be9ad3232e751193720e07e2f6773e54bc5ce0bfaad5ec",
+    "route": "b2f6d8ad34cae29a6e139e626a099f251288affda4f0ed76e5f3c08b27984218",
+    "result": {
+      "verdict": "pass",
+      "reason": "The dated chapter and both answers accurately describe the returned aggregation window and the resolved documentation conflict. All three quotes match the December 29 raw at the stated lines. The rendered reciprocal link targets the exact dated chapter, which links to the correct object raw. The comparison appropriately avoids claiming a runtime change.",
+      "checks": [
+        "Q1 — For `billing.meter_event_summary`, `aggregated_value` includes events at `start_time` and excludes events at `end_time`. Both timestamps must align with minute boundaries. The December 29 object reference confirms this at lines 29–33 and 41–42.",
+        "Q2 — For `billing.meter_event_summary`, the November 7 `aggregated_value` description included `end_time`, while the `end_time` attribute excluded it. The December 29 descriptions agree that the end is exclusive. Lines 29–33 in each capture establish the correction. Lines 32–33 and 41–42 in both captures retain an inclusive start and minute-aligned endpoints. This alignment does not require a one-minute window."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/1/checks.json": {
+    "job": "S0131",
+    "stage": "source",
+    "raw_sha256": "c8ac9b1d5357013da1f31b223484c4b7a69cb2d8f68eee83f509956cdedbe6fb",
+    "result_sha256": "4d327464878a544c333c03f77fbbb4b8f78aa364aaa3d93f899807fde053cf30",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0131",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-billing-meter-event-summary-object.md",
+    "canonical_url": "https://docs.stripe.com/api/billing/meter-event-summary/object",
+    "raw_path": "raw/stripe-api-billing-meter-event-summary-object-2026-12-29.md",
+    "raw_sha256": "c8ac9b1d5357013da1f31b223484c4b7a69cb2d8f68eee83f509956cdedbe6fb",
+    "concept": "stripe-usage-based-billing",
+    "source_baseline": "658c00048754495113a227f2b3d913f97831af377c8e86207344f02887580f02",
+    "concept_baseline": "a5fda1f1e711cf01dd2186aba57e035d9c5f35696d0e0a0b3231e039a59d4128"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0131",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe API: Billing Meter Event Summary Object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/billing/meter-event-summary/object\"\nraw_files:\n  - \"stripe-api-billing-meter-event-summary-object-2026-12-29.md\"\n  - \"stripe-api-billing-meter-event-summary-object-2026-11-07.md\"\ntags: [stripe, billing, usage-based, meters, meter-event-summaries]\n---\n\n## December 29, 2026 · The Billing Meter Event Summary object\n\nThe December 29, 2026 object reference includes events at `start_time` and excludes events at `end_time` when calculating `aggregated_value` for a `billing.meter_event_summary`.\n\nBoth timestamps must align with minute boundaries. The associated meter’s `default_aggregation` determines the aggregation strategy.\n\nOn November 7, 2026, the `aggregated_value` description included `end_time`, while the `end_time` attribute excluded it (lines 29–33). On December 29, 2026, both descriptions exclude `end_time` (lines 29–33). Both captures retain an inclusive start and require both timestamps to align with minute boundaries (lines 32–33 and 41–42 in each capture). The revised wording resolves the documentation conflict without establishing a runtime change.\n\nEvidence — [[raw/stripe-api-billing-meter-event-summary-object-2026-12-29|The Billing Meter Event Summary object, December 29]] · Attributes, lines 29–33 and 38–42\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe]] object reference describes a `billing.meter_event_summary` for a specified meter and time range. The numeric `aggregated_value` follows the associated meter's `default_aggregation`. The example is a test-mode summary with `aggregated_value: 10` (raw lines 9–19 and 26–42). The separate Billing Meter Event Summaries overview describes asynchronous aggregation and eventual consistency (overview raw lines 13–15). See [[stripe-usage-based-billing#Core Objects|Meter event summaries]].\n\n## Returned window boundary\n\nThe object's timestamps must align with minute boundaries and its `start_time` is inclusive. The same reference describes `end_time` as inclusive in `aggregated_value` and exclusive in the `end_time` attribute (object raw lines 29–42).\n\nThe separate [[source-stripe-api-billing-meter-event-summary-list#Query window|List Billing Meter Event Summaries reference]] explicitly documents an exclusive `end_time` for the List query (List raw lines 63–70). The returned object's end-boundary behavior remains unresolved in these captures.\n\n## Raw Sources\n\n- [[raw/stripe-api-billing-meter-event-summary-object-2026-12-29|December 29, 2026 · The Billing Meter Event Summary object]]\n\n- [[raw/stripe-api-billing-meter-event-summary-object-2026-11-07|Billing Meter Event Summary object reference, 2026-11-07]]\n- [[raw/stripe-api-billing-meter-event-summary-list-2026-11-07|List Billing Meter Event Summaries API, 2026-11-07]]\n- [[raw/stripe-api-billing-meter-event-summary-2026-11-07|Billing Meter Event Summaries overview, 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive). The aggregation strategy is defined on meter via `default_aggregation`.",
+        "location": "L30"
+      },
+      {
+        "text": "End timestamp for this event summary (exclusive). Must be aligned with minute boundaries.",
+        "location": "L33"
+      },
+      {
+        "text": "Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries.",
+        "location": "L42"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0131-route",
+          "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-billing-meter-event-summary-object#December 29, 2026 · The Billing Meter Event Summary object|The Billing Meter Event Summary object]] — December 29, 2026 Billing Meter Event Summary object reference clarifying the inclusive start and exclusive end of the returned aggregation window.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-billing-meter-event-summary-object-2026-12-29.md",
+    "raw_sha256": "c8ac9b1d5357013da1f31b223484c4b7a69cb2d8f68eee83f509956cdedbe6fb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0131",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The December 29 capture confirms an inclusive start, exclusive end, minute-aligned timestamps and the meter’s default aggregation strategy. The dated chapter and both standalone answers accurately resolve the November 7 discrepancy without implying a runtime change or a fixed window duration. All three quotes match their cited lines. The historical material remains clearly distinguished, and the reciprocal link accurately identifies the dated chapter and its scope. The supplied provenance matches the trusted order, and local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0131-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:07:50+00:00",
+    "job": "S0131",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fabea3ba78d4ba61f914512e5dc9dbd8c07b4e1f88da6fd7ad219418dd930dff",
+    "deadline": 165,
+    "bytes": 32910,
+    "thread_sha256": "68121baa772a4083740531ab238235138acdd4e1e82ec249e435dc1d3b3b0820",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16540,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 168,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:08:07+00:00",
+    "elapsed": 17.213126125046983,
+    "answer": "c09f4040b06c57a1d659e818f589e95145099c5a5f2fc5fc0602f5625e7ed9f7"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:07:50+00:00",
+    "job": "S0131",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fabea3ba78d4ba61f914512e5dc9dbd8c07b4e1f88da6fd7ad219418dd930dff",
+    "deadline": 165,
+    "bytes": 32910,
+    "thread_sha256": "68121baa772a4083740531ab238235138acdd4e1e82ec249e435dc1d3b3b0820",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16540,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 168,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:08:07+00:00",
+    "elapsed": 17.213126125046983,
+    "answer": "c09f4040b06c57a1d659e818f589e95145099c5a5f2fc5fc0602f5625e7ed9f7"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 30,
+        "text": "Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive). The aggregation strategy is defined on meter via `default_aggregation`."
+      },
+      {
+        "line": 33,
+        "text": "End timestamp for this event summary (exclusive). Must be aligned with minute boundaries."
+      },
+      {
+        "line": 42,
+        "text": "Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries."
+      }
+    ],
+    "summary": "The December 29, 2026 object reference includes events at `start_time` and excludes events at `end_time` when calculating `aggregated_value` for a `billing.meter_event_summary`.",
+    "details": "Both timestamps must align with minute boundaries. The associated meter’s `default_aggregation` determines the aggregation strategy.",
+    "change": "On November 7, 2026, the `aggregated_value` description included `end_time`, while the `end_time` attribute excluded it (lines 29–33). On December 29, 2026, both descriptions exclude `end_time` (lines 29–33). Both captures retain an inclusive start and require both timestamps to align with minute boundaries (lines 32–33 and 41–42 in each capture). The revised wording resolves the documentation conflict without establishing a runtime change.",
+    "locator": "Attributes, lines 29–33 and 38–42",
+    "caption": "December 29, 2026 Billing Meter Event Summary object reference clarifying the inclusive start and exclusive end of the returned aggregation window.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 object reference includes events at `start_time` and excludes events at `end_time` from the returned `aggregated_value`. Both timestamps must align with minute boundaries (lines 29–33 and 41–42).",
+      "On November 7, 2026, `aggregated_value` described `end_time` as inclusive, while the `end_time` attribute described it as exclusive (lines 29–33). On December 29, 2026, both descriptions exclude the end timestamp (lines 29–33). Both captures specify an inclusive start and require both timestamps to align with minute boundaries (lines 32–33 and 41–42 in each capture). Minute alignment does not prescribe a one-minute window duration."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:07:22+00:00",
+    "job": "S0131",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8952ee4c87eb0cb50fdbfe1b3460e1dc784aad461c8bf02adb2dc7665d96dd71",
+    "deadline": 165,
+    "bytes": 27709,
+    "thread_sha256": "7815af772fb58fc2c0ad02934704d7f7a8e55628ecd5c19e0a5c9af234b06bcc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15127,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 534,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:07:50+00:00",
+    "elapsed": 28.145032207947224,
+    "answer": "d4cb68512964b20f0d87dcd52293440d58928f290e68ea2dacde6cb28fe421c8"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:07:22+00:00",
+    "job": "S0131",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8952ee4c87eb0cb50fdbfe1b3460e1dc784aad461c8bf02adb2dc7665d96dd71",
+    "deadline": 165,
+    "bytes": 27709,
+    "thread_sha256": "7815af772fb58fc2c0ad02934704d7f7a8e55628ecd5c19e0a5c9af234b06bcc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15127,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 534,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:07:50+00:00",
+    "elapsed": 28.145032207947224,
+    "answer": "d4cb68512964b20f0d87dcd52293440d58928f290e68ea2dacde6cb28fe421c8"
+  },
+  "source/approved.json": {
+    "job": "S0131",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0131",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe API: Billing Meter Event Summary Object\"\ntype: source\ndate_ingested: 2026-11-30\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/billing/meter-event-summary/object\"\nraw_files:\n  - \"stripe-api-billing-meter-event-summary-object-2026-12-29.md\"\n  - \"stripe-api-billing-meter-event-summary-object-2026-11-07.md\"\ntags: [stripe, billing, usage-based, meters, meter-event-summaries]\n---\n\n## December 29, 2026 · The Billing Meter Event Summary object\n\nThe December 29, 2026 object reference includes events at `start_time` and excludes events at `end_time` when calculating `aggregated_value` for a `billing.meter_event_summary`.\n\nBoth timestamps must align with minute boundaries. The associated meter’s `default_aggregation` determines the aggregation strategy.\n\nOn November 7, 2026, the `aggregated_value` description included `end_time`, while the `end_time` attribute excluded it (lines 29–33). On December 29, 2026, both descriptions exclude `end_time` (lines 29–33). Both captures retain an inclusive start and require both timestamps to align with minute boundaries (lines 32–33 and 41–42 in each capture). The revised wording resolves the documentation conflict without establishing a runtime change.\n\nEvidence — [[raw/stripe-api-billing-meter-event-summary-object-2026-12-29|The Billing Meter Event Summary object, December 29]] · Attributes, lines 29–33 and 38–42\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe]] object reference describes a `billing.meter_event_summary` for a specified meter and time range. The numeric `aggregated_value` follows the associated meter's `default_aggregation`. The example is a test-mode summary with `aggregated_value: 10` (raw lines 9–19 and 26–42). The separate Billing Meter Event Summaries overview describes asynchronous aggregation and eventual consistency (overview raw lines 13–15). See [[stripe-usage-based-billing#Core Objects|Meter event summaries]].\n\n## Returned window boundary\n\nThe object's timestamps must align with minute boundaries and its `start_time` is inclusive. The same reference describes `end_time` as inclusive in `aggregated_value` and exclusive in the `end_time` attribute (object raw lines 29–42).\n\nThe separate [[source-stripe-api-billing-meter-event-summary-list#Query window|List Billing Meter Event Summaries reference]] explicitly documents an exclusive `end_time` for the List query (List raw lines 63–70). The returned object's end-boundary behavior remains unresolved in these captures.\n\n## Raw Sources\n\n- [[raw/stripe-api-billing-meter-event-summary-object-2026-12-29|December 29, 2026 · The Billing Meter Event Summary object]]\n\n- [[raw/stripe-api-billing-meter-event-summary-object-2026-11-07|Billing Meter Event Summary object reference, 2026-11-07]]\n- [[raw/stripe-api-billing-meter-event-summary-list-2026-11-07|List Billing Meter Event Summaries API, 2026-11-07]]\n- [[raw/stripe-api-billing-meter-event-summary-2026-11-07|Billing Meter Event Summaries overview, 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive). The aggregation strategy is defined on meter via `default_aggregation`.",
+          "location": "L30"
+        },
+        {
+          "text": "End timestamp for this event summary (exclusive). Must be aligned with minute boundaries.",
+          "location": "L33"
+        },
+        {
+          "text": "Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries.",
+          "location": "L42"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0131-route",
+            "target_path": "wiki/concepts/stripe-usage-based-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-billing-meter-event-summary-object#December 29, 2026 · The Billing Meter Event Summary object|The Billing Meter Event Summary object]] — December 29, 2026 Billing Meter Event Summary object reference clarifying the inclusive start and exclusive end of the returned aggregation window.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-billing-meter-event-summary-object-2026-12-29.md",
+      "raw_sha256": "c8ac9b1d5357013da1f31b223484c4b7a69cb2d8f68eee83f509956cdedbe6fb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 30,
+          "text": "Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive). The aggregation strategy is defined on meter via `default_aggregation`."
+        },
+        {
+          "line": 33,
+          "text": "End timestamp for this event summary (exclusive). Must be aligned with minute boundaries."
+        },
+        {
+          "line": 42,
+          "text": "Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries."
+        }
+      ],
+      "summary": "The December 29, 2026 object reference includes events at `start_time` and excludes events at `end_time` when calculating `aggregated_value` for a `billing.meter_event_summary`.",
+      "details": "Both timestamps must align with minute boundaries. The associated meter’s `default_aggregation` determines the aggregation strategy.",
+      "change": "On November 7, 2026, the `aggregated_value` description included `end_time`, while the `end_time` attribute excluded it (lines 29–33). On December 29, 2026, both descriptions exclude `end_time` (lines 29–33). Both captures retain an inclusive start and require both timestamps to align with minute boundaries (lines 32–33 and 41–42 in each capture). The revised wording resolves the documentation conflict without establishing a runtime change.",
+      "locator": "Attributes, lines 29–33 and 38–42",
+      "caption": "December 29, 2026 Billing Meter Event Summary object reference clarifying the inclusive start and exclusive end of the returned aggregation window.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 object reference includes events at `start_time` and excludes events at `end_time` from the returned `aggregated_value`. Both timestamps must align with minute boundaries (lines 29–33 and 41–42).",
+        "On November 7, 2026, `aggregated_value` described `end_time` as inclusive, while the `end_time` attribute described it as exclusive (lines 29–33). On December 29, 2026, both descriptions exclude the end timestamp (lines 29–33). Both captures specify an inclusive start and require both timestamps to align with minute boundaries (lines 32–33 and 41–42 in each capture). Minute alignment does not prescribe a one-minute window duration."
+      ]
+    },
+    "review": {
+      "job_id": "S0131",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The December 29 capture confirms an inclusive start, exclusive end, minute-aligned timestamps and the meter’s default aggregation strategy. The dated chapter and both standalone answers accurately resolve the November 7 discrepancy without implying a runtime change or a fixed window duration. All three quotes match their cited lines. The historical material remains clearly distinguished, and the reciprocal link accurately identifies the dated chapter and its scope. The supplied provenance matches the trusted order, and local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0131-route"
+      ]
+    },
+    "review_sha256": "c09f4040b06c57a1d659e818f589e95145099c5a5f2fc5fc0602f5625e7ed9f7",
+    "worker_sha256": "d4cb68512964b20f0d87dcd52293440d58928f290e68ea2dacde6cb28fe421c8",
+    "baseline": "658c00048754495113a227f2b3d913f97831af377c8e86207344f02887580f02"
+  },
+  "source-audit/1/auditor/answer.json": {
+    "verdict": "partial",
+    "reason": "Both answers accurately describe the returned Billing Meter Event Summary object. All three quotes match the December capture, and the dated comparison, provenance and detail locators are accurate. The proposed reciprocal link points to the correct source heading, but its placement anchor is absent from the supplied concept headings.",
+    "checks": [
+      "Q1 passes. December lines 26–33 and 41–42 identify the object and establish that aggregated_value includes start_time and excludes end_time. Both timestamps require minute alignment.",
+      "Q2 passes. November lines 29–33 conflict over end_time inclusion. December lines 29–33 consistently exclude it. Lines 32–33 and 41–42 in both captures preserve minute alignment and an inclusive start. Neither capture prescribes a one-minute duration or establishes a runtime change."
+    ],
+    "changes": [
+      "For S0131-route, use the existing ## Core Objects heading at concept line 59 alongside the historical route at line 121, or confirm that the coordinator creates ## December 2026 documentation before applying the proposed link."
+    ]
+  },
+  "source-audit/1/auditor/call.json": {
+    "start": "2026-12-29T12:10:22+00:00",
+    "job": "S0131",
+    "phase": "source-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "60e4742c71b6e2449dbe8252a1d9d13ff78750475d02c8009117c0b15aaceccc",
+    "deadline": 165,
+    "bytes": 30058,
+    "thread_sha256": "39f1f64863179e4d70b1f9db7de914f744b099ff5c5441945526ab857e9fc429",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15843,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 264,
+      "reasoning_output_tokens": 44
+    },
+    "end": "2026-12-29T12:10:42+00:00",
+    "elapsed": 20.59810495795682,
+    "answer": "18e76167c79d520f5232b725bf91e091fa5cdffb51363410a7162169bb4dcbf5"
+  },
+  "source-audit/1/auditor/transport1.json": {
+    "start": "2026-12-29T12:10:22+00:00",
+    "job": "S0131",
+    "phase": "source-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "60e4742c71b6e2449dbe8252a1d9d13ff78750475d02c8009117c0b15aaceccc",
+    "deadline": 165,
+    "bytes": 30058,
+    "thread_sha256": "39f1f64863179e4d70b1f9db7de914f744b099ff5c5441945526ab857e9fc429",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15843,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 264,
+      "reasoning_output_tokens": 44
+    },
+    "end": "2026-12-29T12:10:42+00:00",
+    "elapsed": 20.59810495795682,
+    "answer": "18e76167c79d520f5232b725bf91e091fa5cdffb51363410a7162169bb4dcbf5"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S0131",
+      "stage": "classification",
+      "raw_sha256": "c8ac9b1d5357013da1f31b223484c4b7a69cb2d8f68eee83f509956cdedbe6fb",
+      "result_sha256": "3876739f504419358f9286e04c21c83c4d1fab1ddfe7f1cb4f33ba90f2faadd2",
+      "findings": []
+    }
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The existing Billing Meter Event Summary object source and its Core Objects caption under stripe-usage-based-billing are the correct refresh targets. All three quotes match the December 29 capture at the stated lines. Both answers accurately describe the inclusive start, exclusive end and minute alignment without imposing a one-minute duration. The November 7 contradiction and December 29 documentation correction are correctly distinguished from a runtime change. The revised livemode description does not affect either answer or the classification. No advisory findings were reported. webhook_context is inapplicable because this is an object reference with no webhook handler, event format, account-specific instruction, SDK version or preview condition.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2026-12-29T12:00:54+00:00",
+    "job": "S0131",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9e9ca95c1991b33116b1e452dbaee617355e09bcf4b578f23ae30c79e62cae42",
+    "deadline": 165,
+    "bytes": 26475,
+    "thread_sha256": "292a0569ef04679510c4332a76aeb578e8a5a3475e5237b6495c9201b2fd62a7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 14965,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:01:08+00:00",
+    "elapsed": 13.60049633285962,
+    "answer": "d574b0855a555b4f70ac502a7591de02f9a329bbad56516cd0cf9148d49ffc80"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:00:54+00:00",
+    "job": "S0131",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9e9ca95c1991b33116b1e452dbaee617355e09bcf4b578f23ae30c79e62cae42",
+    "deadline": 165,
+    "bytes": 26475,
+    "thread_sha256": "292a0569ef04679510c4332a76aeb578e8a5a3475e5237b6495c9201b2fd62a7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 14965,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:01:08+00:00",
+    "elapsed": 13.60049633285962,
+    "answer": "d574b0855a555b4f70ac502a7591de02f9a329bbad56516cd0cf9148d49ffc80"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The existing object source needs a dated refresh under stripe-usage-based-billing. The December 29 reference resolves the November 7 contradiction about the returned aggregation window. The existing Core Objects caption also needs updating. The evidence establishes a documentation correction, without establishing a runtime change.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 30,
+        "text": "Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive)."
+      },
+      {
+        "line": 33,
+        "text": "End timestamp for this event summary (exclusive). Must be aligned with minute boundaries."
+      },
+      {
+        "line": 42,
+        "text": "Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries."
+      }
+    ],
+    "q1": "The December 29 object reference includes events at `start_time` and excludes events at `end_time` from `aggregated_value`. Both timestamps must align with minute boundaries (December 29, lines 29–33 and 41–42).",
+    "q2": "On November 7, `aggregated_value` described `end_time` as inclusive while the `end_time` attribute described it as exclusive (lines 29–33). On December 29, both descriptions exclude the end timestamp (lines 29–33). Both captures retain an inclusive start and require both timestamps to align with minute boundaries (November 7 and December 29, lines 32–33 and 41–42). This alignment requirement does not prescribe a one-minute window duration."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2026-12-29T12:00:33+00:00",
+    "job": "S0131",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "74a27f519f1849a93afc3fbeeb65bbbc04e82de3f258dfacae6616f71a995538",
+    "deadline": 165,
+    "bytes": 24789,
+    "thread_sha256": "86df152b41ef5ff1571f27a10d00feec61a573e97506b6c47f4b1d67f61a371d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 14524,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 311,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:00:54+00:00",
+    "elapsed": 21.868548874976113,
+    "answer": "3876739f504419358f9286e04c21c83c4d1fab1ddfe7f1cb4f33ba90f2faadd2"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2026-12-29T12:00:33+00:00",
+    "job": "S0131",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "74a27f519f1849a93afc3fbeeb65bbbc04e82de3f258dfacae6616f71a995538",
+    "deadline": 165,
+    "bytes": 24789,
+    "thread_sha256": "86df152b41ef5ff1571f27a10d00feec61a573e97506b6c47f4b1d67f61a371d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 14524,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 311,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:00:54+00:00",
+    "elapsed": 21.868548874976113,
+    "answer": "3876739f504419358f9286e04c21c83c4d1fab1ddfe7f1cb4f33ba90f2faadd2"
+  },
+  "triage/approved.json": {
+    "id": "S0131",
+    "attempt": 1,
+    "worker": "3876739f504419358f9286e04c21c83c4d1fab1ddfe7f1cb4f33ba90f2faadd2",
+    "reviewer": "d574b0855a555b4f70ac502a7591de02f9a329bbad56516cd0cf9148d49ffc80",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The existing object source needs a dated refresh under stripe-usage-based-billing. The December 29 reference resolves the November 7 contradiction about the returned aggregation window. The existing Core Objects caption also needs updating. The evidence establishes a documentation correction, without establishing a runtime change.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 30,
+          "text": "Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive)."
+        },
+        {
+          "line": 33,
+          "text": "End timestamp for this event summary (exclusive). Must be aligned with minute boundaries."
+        },
+        {
+          "line": 42,
+          "text": "Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries."
+        }
+      ],
+      "q1": "The December 29 object reference includes events at `start_time` and excludes events at `end_time` from `aggregated_value`. Both timestamps must align with minute boundaries (December 29, lines 29–33 and 41–42).",
+      "q2": "On November 7, `aggregated_value` described `end_time` as inclusive while the `end_time` attribute described it as exclusive (lines 29–33). On December 29, both descriptions exclude the end timestamp (lines 29–33). Both captures retain an inclusive start and require both timestamps to align with minute boundaries (November 7 and December 29, lines 32–33 and 41–42). This alignment requirement does not prescribe a one-minute window duration."
+    }
+  },
+  "triage-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "The handoff correctly identifies the Billing Meter Event Summary object, the dated documentation correction and the existing source and Core Objects route. All three quotes match the December 29 capture at the stated lines. The proposed refresh preserves the historical discrepancy without claiming a runtime change.",
+    "checks": [
+      "Q1. December 29 lines 26–33 and 41–42 identify the returned billing.meter_event_summary object and establish that aggregated_value includes events at start_time and excludes events at end_time. Both timestamps must align with minute boundaries.",
+      "Q2. November 7 lines 29–33 conflict over whether the end timestamp counts. December 29 lines 29–33 resolve that conflict by making both descriptions exclusive. Lines 32–33 and 41–42 in both captures retain minute alignment and an inclusive start. Neither capture specifies a one-minute window duration."
+    ],
+    "changes": []
+  },
+  "triage-audit/1/auditor/call.json": {
+    "start": "2026-12-29T12:06:25+00:00",
+    "job": "S0131",
+    "phase": "triage-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1c2848638217979a1287fdea33ea090c92ae70222a56b144ecae5f19d933e985",
+    "deadline": 165,
+    "bytes": 26052,
+    "thread_sha256": "39614f8755bd91e411eb6a3d5a3c6a0aa4c2ca13b1d1a41b6ca58010c343d61a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 14820,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 186,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:06:40+00:00",
+    "elapsed": 14.941184957977384,
+    "answer": "9cb3dab2eabd53fd42dc645cee8f8a382597e2494780681ba90e9326b2d1524f"
+  },
+  "triage-audit/1/auditor/transport1.json": {
+    "start": "2026-12-29T12:06:25+00:00",
+    "job": "S0131",
+    "phase": "triage-audit",
+    "role": "auditor",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1c2848638217979a1287fdea33ea090c92ae70222a56b144ecae5f19d933e985",
+    "deadline": 165,
+    "bytes": 26052,
+    "thread_sha256": "39614f8755bd91e411eb6a3d5a3c6a0aa4c2ca13b1d1a41b6ca58010c343d61a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 14820,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 186,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:06:40+00:00",
+    "elapsed": 14.941184957977384,
+    "answer": "9cb3dab2eabd53fd42dc645cee8f8a382597e2494780681ba90e9326b2d1524f"
+  }
+}

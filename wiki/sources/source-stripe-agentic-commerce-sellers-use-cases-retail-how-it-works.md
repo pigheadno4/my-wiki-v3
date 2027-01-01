@@ -2,12 +2,31 @@
 title: "Stripe — How Agentic Commerce Suite works for retail"
 type: source
 date_ingested: 2026-11-29
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/how-it-works"
 raw_files:
+  - "stripe-agentic-commerce-sellers-use-cases-retail-how-it-works-2026-12-29.md"
   - "stripe-agentic-commerce-sellers-use-cases-retail-how-it-works-2026-11-07.md"
 tags: [stripe, agentic-commerce, retail, checkout, commerce-protocols, ucp]
 ---
+
+## December 29, 2026 · How selling through agents works
+
+Sellers can share a catalog feed with Stripe and let Stripe manage agent checkout and payments. When an agent completes an order, Stripe sends the seller `checkout.session.completed` for fulfillment.
+
+- Sellers can use hooks for real-time pricing and availability, order approval, dynamic taxes and shipping. Handling every checkout event through seller-hosted hooks is in US private preview (Stripe-managed checkout for agent purchases, 2026-12-29, line 64). Sellers can also capture payments later or use their own processor.
+- The four stages are independent. Examples include using only Stripe’s catalog with external checkout and payments, or running a Universal Commerce Protocol (UCP) checkout with only the Stripe Payments handler.
+
+On 2026-11-07, the introduction and setup link described Agentic Commerce Suite generally (lines 5, 9, 40). On 2026-12-29, the introduction spells out catalog sharing and fulfillment notification, and the same setup link explicitly targets sellers choosing Stripe-managed checkout and payments (lines 5, 9, 40). The default flow, seller options and independent-stage examples were unchanged on both dates (lines 13–38).
+
+Evidence — [[raw/stripe-agentic-commerce-sellers-use-cases-retail-how-it-works-2026-12-29|How selling through agents works, December 29]] · Lines 16–26 show the default purchase flow, lines 33–38 cover seller choices, and line 40 links to Stripe-managed setup.
+
+Related December 29 guidance — [[source-stripe-agentic-commerce-sellers-use-cases-retail-checkout#December 29, 2026 · Stripe-managed checkout for agent purchases|Stripe-managed checkout for agent purchases]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -36,5 +55,7 @@ The capture's stage table is at raw lines 29–36. The guide gives two modular e
 - [[ucp]] and [[source-stripe-ucp]] — UCP protocol navigation
 
 ## Raw Sources
+
+- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-how-it-works-2026-12-29|December 29, 2026 · How selling through agents works]]
 
 - [[raw/stripe-agentic-commerce-sellers-use-cases-retail-how-it-works-2026-11-07|Retail Agentic Commerce Suite architecture, captured 2026-11-07]]

@@ -1,0 +1,322 @@
+--- wiki/sources/source-stripe-api-changelog.md
++++ wiki/sources/source-stripe-api-changelog.md
+@@ -6,6 +6,11 @@
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/changelog"
+ raw_files:
++  - "stripe-changelog-dahlia-2026-08-26-disable-payout-methods-2026-11-07.md"
++  - "stripe-changelog-dahlia-2026-08-26-updates-v2-payout-method-and-vault-bank-account-resources-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-adds-network-fee-details-to-estimated-fees-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-opens-adjusted-flow-type-enum-and-changes-date-filtering-syntax-2026-11-07.md"
++  - "stripe-changelog-endive-2026-09-30-pre-ga-upgrades-v2-poms-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-07-29-change-us-bank-account-to-optional-on-received-debit-bank-transfer-to-enable-additional-bank-transfer-types-2026-11-07.md"
+@@ -460,6 +465,12 @@
+ 
+ - [[source-stripe-api-v2-core-accounts-object#April 2026 preview Global Payouts recipient expansion]] — 2026-04-22.preview reference. Dated recipient expansion and Japan bank-account enum compatibility.
+ 
++### September 2026 preview Global Payouts estimated network fee details
++
++The September 30, 2026 preview adds `network_fee` to `estimated_fees[].type` on the returned v2 Outbound Payment Quote. Update readers to accept the new value. For a `network_fee` item, the optional `estimated_fees[].network_fee_details` object identifies the network and any network-specific options. Stripe gives `ach`, `swift`, `sepa` and `rtp` as examples (changelog raw lines 9–25).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.preview` (raw lines 87–94). The note leaves the complete network enum, options schema, and when optional details are omitted unspecified. The fee is a quote estimate. The capture gives no final charge or settlement outcome. See [[stripe-money-management-v2#Outbound Payments|Outbound Payments]] and the [separate payment-network selection guide](https://docs.stripe.com/global-payouts/send-money.md#select-a-payment-network).
++
+ ### June 2025 Money Management v2 preview migration
+ 
+ The June 30, 2025 Money Management changes use `2025-06-30.preview` despite the changelog’s Basil family URL. The direct REST header specifies that preview and the language-specific upgrade instructions list beta SDK releases. The note leaves account opening latency, exact error triggers, and later availability unspecified. (June raw lines 9–14 and 249–337.)
+@@ -530,11 +541,38 @@
+ 
+ The REST change row lists `controlled_by_alternate_resource` with a blank Codes cell. Ruby, Python, Node.js and Go name `ControlledByAlternateResourceError`. PHP, Java and .NET name `ControlledByAlternateResourceException`. The direct REST upgrade uses `Stripe-Version: 2025-12-15.preview`. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]] for Payout Method and setup context and [[stripe-index#Stripe API changelog navigation|Stripe API changelog navigation]]. The cross-border and event notes are separate release routes. (Lines 27–84 and 165–168.)
+ 
++### August 2026 preview Payout Method disable and re-enable
++
++The August 26, 2026 preview adds Disable for v2 Payout Methods to prevent their use in outbound money movement. The REST table adds `disabled` to `usage_status.payments` and `usage_status.transfers` on the object and to both matching List filters. Stripe describes the status as non-terminal and says to create a new Outbound Setup Intent to re-enable the payout method. (Changelog raw lines 9–29.)
++
++The REST code table adds `default_payout_method_cannot_be_disabled` under `cannot_proceed`. This is separate from [[source-stripe-api-v2-core-accounts-update#August 2026 preview Accounts v2 default payout methods|Accounts v2 default payout assignment]] and the `restricted` property below. Direct REST uses `Stripe-Version: 2026-08-26.preview`. The capture gives no exact request path or body, HTTP status, in-flight payout handling, or re-enable conditions. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]]. (Changelog raw lines 17–33 and 109–120.)
++
+ ### March 2026 preview Payout Method restricted property
+ 
+ The March 25, 2026 preview changelog adds the Boolean `restricted` property to `V2.MoneyManagement.PayoutMethod`. A value of `true` means restrictions prevent using that payout method for payouts, even if it is correctly set up. Stripe gives denylisting as an example. The REST and SDK tables list the field on the object.
+ 
+ The direct REST upgrade uses `Stripe-Version: 2026-03-25.preview`. The release leaves eligibility when `restricted` is `false`, reason categories, update or remediation steps, transition events, and attempted-payout errors unspecified. See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]] and [[stripe-index#Stripe API changelog navigation|API changelog navigation]].
++
++### August 2026 preview Payout Method and Vault bank credentials
++
++The August 26, 2026 Global Payouts preview replaces `bank_account.enabled_delivery_options` with `bank_account.enabled_delivery_schemes` on `V2.MoneyManagement.PayoutMethod`. Update code that reads the field. The old field is removed, and Stripe warns that unchanged code can miss expected data or encounter errors (changelog raw lines 9–18 and 24–30).
++
++Separately, `V2.Core.Vault.UsBankAccount` and `V2.Core.Vault.GbBankAccount` gain the optional-to-consume Boolean `restricted` readback. It indicates whether restrictions affect use of a correctly configured bank account for money movement, including receipt of Stripe payouts. This additive Vault field is separate from the [[#March 2026 preview Payout Method restricted property|March Payout Method object flag]]. The note gives no scheme list, exact error codes, restriction reasons, remediation steps, or payout outcome guarantee (raw lines 9–30). The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-08-26.preview` (raw line 94).
++
++See [[stripe-money-management-v2#Outbound Payments|Money Management v2 Outbound Payments]] and the separately dated [[#October 2025 preview Core Vault bank account listing|Core Vault List operations]].
++
++### September 2026 preview Payout Method usage eligibility and Vault errors
++
++The September 30, 2026 preview moves `archived` to the top level of Payout Method and removes it from the `bank_account` and `card` response branches. It adds `ineligible` to `usage_status.payments` and `usage_status.transfers` and both corresponding List filters. Stripe says an archived or restricted Payout Method is ineligible (changelog raw lines 9–13 and 37–46).
++
++For GB bank-account Payout Methods, Confirmation of Payee no longer gates payment eligibility in `2026-09-30.preview` and later. For the Confirmation of Payee path described, `usage_status.payments` becomes `eligible` instead of `requires_action`, `confirmation_of_payee` no longer appears as a next action, and the Outbound Setup Intent resolves to `succeeded` instead of `requires_action`. The Confirmation of Payee change leaves `usage_status.transfers` unchanged. Confirmation of Payee can still be required to receive payouts, and the general archived-or-restricted ineligibility rule also applies (raw lines 11 and 19–27).
++
++| Vault scope | Error code or type changes listed |
++| --- | --- |
++| US bank accounts | `unsupported_us_bank` is listed under `blocked_by_stripe`. The REST row separately lists `verification_attempt_failed`, `verification_expired`, `verification_not_initiated` and `invalid_vaulted_credential`, with corresponding SDK error or exception names. |
++| GB bank accounts | `blocked_gb_bank_account` and `unsupported_gb_bank` are listed under `blocked_by_stripe`, `gb_bank_account_cannot_be_archived` under `controlled_by_alternate_resource`, and `limit_gb_bank_account` under `quota_exceeded`. |
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.preview` (raw lines 15–17, 48–54 and 167–174). The note gives no exact HTTP statuses, wider transfer or verification rule, or observed money movement. See [[stripe-money-management-v2#Outbound Payments|Outbound Payments]] and [[#August 2026 preview Payout Method and Vault bank credentials|the separate August credential changes]].
+ 
+ ### January 2026 Money Management v2 external credential references preview
+ 
+@@ -582,6 +620,14 @@
+ 
+ The REST row lists the fields on `V2.MoneyManagement.Transaction`. The direct upgrade specifies `Stripe-Version: 2026-03-25.preview`. The release leaves exact null and omission behavior unspecified. The recipient-name example gives display context without establishing a unique identity or payout outcome (changelog raw lines 20–24 and 70–77).
+ 
++### September 2026 preview Adjustment flow and Money Management date filters
++
++The September 30, 2026 preview makes Money Management v2 Adjustment `adjusted_flow.type` an open enum. Readers must accept arbitrary string values. This change is specific to the Adjustment response field (changelog raw lines 9–21).
++
++Use `created[lt]`, `created[lte]`, `created[gt]` or `created[gte]` in place of the corresponding `created_*` filters. The changelog removes the equality filter. Its REST and SDK tables specify List for Adjustments, Transactions and Transaction Entries, remove the four flat comparison keys, and change `created` from a `DateTime` to an object. The prose names Retrieve as well. The tables give no concrete Retrieve input, leaving its contract unresolved. The server-validation prose names Adjustments and Transactions and gives `invalid_filters` as an example, with no corresponding Transaction Entry error behavior or exact error body (raw lines 17–43 and 45–113).
++
++The non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.preview` (raw lines 117–124). See [[stripe-money-management-v2#March 2026 preview Transaction context|Money Management v2 Transaction context]].
++
+ ### March 2026 preview Money Management v2 multicurrency credentials
+ 
+ The March 25, 2026 preview lets v2 Payout Method credentials support foreign-currency payouts, including as an alternative to External Bank Accounts or External Account Cards for connected-account payouts. Creating a credential requires an explicit `currency`. The request fails if it omits that input. Set it at the top level for US or GB Vault Bank Account Create, or under `payout_method_data.bank_account` or `payout_method_data.card` for Outbound Setup Intent Create. The REST table also lists these branches on Outbound Setup Intent Update, while the stated requirement applies to credential creation.
+@@ -1064,6 +1110,8 @@
+ 
+ The direct REST upgrade specifies `Stripe-Version: 2025-10-29.preview`. The SDK tables also list the two resource bindings, with PHP naming its method `all`. See [[#October 2025 preview Core Vault US Bank Account microdeposits|the separate Core Vault microdeposit change]] for verification operations. Core Vault listing has a separate scope from [[source-stripe-api-financial-connections-accounts|Financial Connections Accounts]]. (Changelog raw lines 23–74 and 155–157.)
+ 
++- [[source-stripe-api-changelog#August 2026 preview Payout Method and Vault bank credentials]] — 2026-08-26.preview reference. Dated Payout Method and Core Vault bank account migration.
++
+ #### October 2025 preview Core Vault US Bank Account microdeposits
+ 
+ The October 29, 2025 preview exposes a previously Dashboard-only Core Vault US Bank Account microdeposit verification flow through the API. It adds `send_microdeposits` and `confirm_microdeposits` and returns `verification` on `V2.Core.Vault.UsBankAccount` to show needed actions, details, and progress. The prose supplies separate operation documentation links. The REST change rows name both operations and the object field but point to the object reference. No request body, exact REST operation path, verification state list, or deadline is documented here. The direct REST upgrade pins `Stripe-Version: 2025-10-29.preview`. (Changelog raw lines 9–25 and 99–106.)
+@@ -1660,6 +1708,18 @@
+ 
+ - [[raw/stripe-changelog-dahlia-2026-08-26-adds-funding-source-group-property-for-link-payments-2026-11-07]] — 2026-08-26.dahlia reference. Dated Link Charge funding source group readback.
+ 
++- [[raw/stripe-changelog-dahlia-2026-08-26-adds-funding-source-group-property-to-link-wallet-payments-on-card-charges-2026-11-07]] — 2026-08-26.dahlia reference. Dated Link wallet funding source group on card Charges.
++
++- [[source-stripe-two-step-confirmation#August 2026 Dahlia Confirmation Token metadata]] — 2026-08-26.dahlia reference. Dated Confirmation Token metadata and handoff scope.
++
++- [[source-stripe-api-errors#August 2026 Dahlia payment method error codes]] — 2026-08-26.dahlia reference. Dated payment method error code additions and diagnostic scope.
++
++- [[source-stripe-billie#August 2026 Dahlia Billie send_invoice support]] — 2026-08-26.dahlia reference. Dated Billie payment settings for Invoices and Subscriptions.
++
++- [[source-stripe-api-customer-sessions-create#August 2026 Dahlia Customer Session portal and entitlements components]] — 2026-08-26.dahlia reference. Dated Customer Session component inputs, readback and Payment Element boundary.
++
++- [[source-stripe-billing-subscriptions-quantities#August 2026 Dahlia flexible subscription item limits]] — 2026-08-26.dahlia reference. Dated subscription item limits and conflicting earlier guidance.
++
+ ### 2026-08-26.preview change notes
+ 
+ - [[source-stripe-api-accounts#August 2026 preview unsupported legacy Connect integration patterns]] — 2026-08-26.preview reference. Dated new-platform integration errors and separate existing-platform scope.
+@@ -1667,6 +1727,200 @@
+ - [[source-stripe-radar-account-risk-signals#August 2026 preview Account Signals, Evaluations and Activity]] — 2026-08-26.preview reference. Dated public preview and three Account API surfaces.
+ 
+ - [[source-stripe-api-v2-core-accounts-update#August 2026 preview Accounts v2 default payout methods]] — 2026-08-26.preview reference. Dated default payout method configuration and associated readback.
++
++- [[source-stripe-api-changelog#August 2026 preview Payout Method disable and re-enable]] — 2026-08-26.preview reference. Dated Payout Method status transition and filters.
++
++- [[source-stripe-account-approvals#August 2026 preview Approval Requests API]] — 2026-08-26.preview reference. Dated Approval Requests API operations and authorization outcomes.
++
++- [[source-stripe-api-account-sessions-object#August 2026 preview Payment Method Settings authentication control]] — 2026-08-26.preview reference. Dated embedded component authentication control and separate session workflow.
++
++- [[raw/stripe-changelog-dahlia-2026-08-26-removes-payment-method-types-parameter-from-payment-intents-setup-intents-2026-11-07]] — 2026-08-26.preview reference. Dated August preview writable Intent payment method types removal.
++
++- [[source-stripe-subscriptions-trial-offers#August 2026 preview Trial Offer deleted Price expansion]] — 2026-08-26.preview reference. Dated deleted Price readback when expanding Trial Offer phases.
++
++- [[source-stripe-api-changelog#August 2026 preview Payout Method and Vault bank credentials]] — 2026-08-26.preview reference. Dated Payout Method and Core Vault bank account migration.
++
++### 2026-09-30.endive change notes
++
++- [[source-stripe-api-payment-record-object#September 2026 Endive 3D Secure versions on Payment Records]] — 2026-09-30.endive reference. Dated Payment Record and Payment Attempt Record 3D Secure versions.
++
++- [[source-stripe-api-customers-object#September 2026 Endive additional shared Customer fields]] — 2026-09-30.endive reference. Dated cross-account Customer fields with separate update and readback scope.
++
++- [[source-stripe-api-accounts-object#September 2026 Endive Accounts address diagnostics]] — 2026-09-30.endive reference. Dated address validation diagnostics for Accounts v1 and v2.
++
++- [[raw/stripe-changelog-endive-2026-09-30-adds-a-new-outcome-type-for-rerouted-bank-payments-to-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Payment Evaluation rerouted outcome for bank payments.
++
++- [[source-stripe-api-payment-record-object#September 2026 Endive Link card wallet details on Payment Records]] — 2026-09-30.endive reference. Dated Link wallet details on card payment records.
++
++- [[source-stripe-api-payment-record-object#September 2026 Endive MoMo payment record details]] — 2026-09-30.endive reference. Dated MoMo PaymentRecord and PaymentAttemptRecord details.
++
++- [[source-stripe-bancontact#September 2026 Endive Bancontact Checkout off-session reuse]] — 2026-09-30.endive reference. Dated Checkout setup and separate generated SEPA Direct Debit.
++
++- [[source-stripe-decline-codes#September 2026 Endive granular BLIK decline codes]] — 2026-09-30.endive reference. Dated BLIK decline descriptions and API evidence.
++
++- [[source-stripe-blik#September 2026 Endive BLIK recurring off-session payments]] — 2026-09-30.endive reference. Dated BLIK mandate and off-session readback and input boundaries.
++
++- [[raw/stripe-changelog-endive-2026-09-30-card-present-and-interac-present-enum-values-for-allowed-payment-method-types-2026-11-07]] — 2026-09-30.endive reference. Dated card_present and interac_present allowlist enum support.
++
++- [[source-stripe-subscriptions-invoices#September 2026 Endive Invoice Item invoicing rules clearing]] — 2026-09-30.endive reference. Dated Invoice Item Update clearing and separate deferred credit behavior.
++
++- [[source-stripe-api-charges-object#September 2026 Endive Data Share Only authentication result]] — 2026-09-30.endive reference. Dated Data Share Only response scope and transaction date boundary.
++
++- [[source-stripe-payment-intents#September 2026 Endive India pending mandate duplicate references]] — 2026-09-30.endive reference. Dated duplicate reference validation for pending India card mandates.
++
++- [[source-stripe-api-charges-object#September 2026 Endive card Charge mandate expansion]] — 2026-09-30.endive reference. Dated Charge card-payment mandate expansion.
++
++- [[source-stripe-swish-accept-payment#September 2026 Endive Swish QR expiry timestamp]] — 2026-09-30.endive reference. Dated Swish PaymentIntent QR display expiry and separate payment state.
++
++- [[source-stripe-api-errors#September 2026 Endive failed Tax Calculation error]] — 2026-09-30.endive reference. Dated diagnostic error for named Tax Calculation request scopes.
++
++- [[source-stripe-api-customer-portal-configurations-object#September 2026 Endive portal cancellation feedback options]] — 2026-09-30.endive reference. Dated cancellation feedback options and separate SDK scope.
++
++- [[source-stripe-api-financial-connections-sessions-create#September 2026 Endive Financial Connections Session defaults]] — 2026-09-30.endive reference. Dated Financial Connections Session default settings.
++
++- [[source-stripe-api-mandates-object#September 2026 Endive India card mandate details]] — 2026-09-30.endive reference. Dated India card mandate inactive reason readback.
++
++- [[source-stripe-api-apps-installs#September 2026 Endive Apps Install API]] — 2026-09-30.endive reference. Dated App Install operations, filters and events.
++
++- [[raw/stripe-changelog-endive-2026-09-30-invoice-items-proration-details-2026-11-07]] — 2026-09-30.endive reference. Dated Invoice Item credit proration attribution.
++
++- [[source-stripe-api-invoices-object#September 2026 Endive Invoice uncollectible status detail]] — 2026-09-30.endive reference. Dated Invoice uncollectible response detail.
++
++- [[raw/stripe-changelog-endive-2026-09-30-invoicing-rules-for-invoice-items-2026-11-07]] — 2026-09-30.endive reference. Dated Invoice Item invoicing rules and credit timing.
++
++- [[source-stripe-api-payment-record-object#September 2026 Endive Link funding source groups on Payment Records]] — 2026-09-30.endive reference. Dated Link funding source group on Payment Record response resources.
++
++- [[raw/stripe-changelog-endive-2026-09-30-new-radar-signals-for-payment-evaluations-2026-11-07]] — 2026-09-30.endive reference. Dated Radar signals for Payment Evaluations.
++
++- [[raw/stripe-changelog-endive-2026-09-30-page-limit-validation-dispute-evidence-2026-11-07]] — 2026-09-30.endive reference. Dated API dispute evidence page-limit handling.
++
++- [[raw/stripe-changelog-endive-2026-09-30-pause-on-payment-failure-2026-11-07]] — 2026-09-30.endive reference. Dated pause on payment failure and separate resume outcome.
++
++- [[raw/stripe-changelog-endive-2026-09-30-pause-subscription-2026-11-07]] — 2026-09-30.endive reference. Dated subscription Pause release and separate Resume and Schedule Update routes.
++
++- [[source-stripe-radar-multiprocessor#September 2026 Endive nullable Payment Evaluation scores]] — 2026-09-30.endive reference. Dated nullable Evaluation response score and scope.
++
++- [[source-stripe-api-payment-intents-object#September 2026 Endive payment method type on payment failures]] — 2026-09-30.endive reference. Dated payment failure method-type readback and version scope.
++
++- [[raw/stripe-changelog-endive-2026-09-30-payment-records-on-payment-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent Payment Record response reference.
++
++- [[source-stripe-paypay#September 2026 Endive PayPay API support]] — 2026-09-30.endive reference. Dated PayPay API and separately scoped Connect capabilities.
++
++- [[source-stripe-api-financial-connections-accounts-object#September 2026 Endive account number pending and expired states]] — 2026-09-30.endive reference. Dated tokenized account-number status and separate account link scope.
++
++- [[source-stripe-api-accounts-object#September 2026 Endive platform account rejection reasons]] — 2026-09-30.endive reference. Dated distinction between platform and Stripe account rejection.
++
++- [[source-stripe-subscriptions-billing-cycle#September 2026 Endive polymorphic subscription billing cycle anchor]] — 2026-09-30.endive reference. Dated subscription Update and Invoice Preview billing cycle anchor inputs.
++
++- [[source-stripe-api-balance-transactions-object#September 2026 Endive Issuing dispute provisional credit transaction types]] — 2026-09-30.endive reference. Dated balance transaction types for Issuing dispute provisional credits.
++
++- [[source-stripe-billie#September 2026 Endive Billie reference and company details]] — 2026-09-30.endive reference. Dated Billie reference and company details API scope.
++
++- [[source-stripe-api-v2-core-accounts-object#September 2026 Endive Accounts v2 rejected capability status]] — 2026-09-30.endive reference. Dated stable Accounts v2 capability status, rejection details and listed events.
++
++- [[raw/stripe-changelog-endive-2026-09-30-remove-payment-method-types-checkout-sessions-2026-11-07]] — 2026-09-30.endive reference. Dated Checkout Session payment method types migration.
++
++- [[source-stripe-payto#September 2026 Endive removed PayTo fields]] — 2026-09-30.endive reference. Dated PayTo field removal and migration scope.
++
++- [[source-stripe-api-v2-core-account-links-create#September 2026 Endive Account Link configurations removal]] — 2026-09-30.endive reference. Dated Account Link configurations migration and separate errors.
++
++- [[raw/stripe-changelog-endive-2026-09-30-removes-the-payment-method-types-parameter-from-payment-intents-and-setup-intents-2026-11-07]] — 2026-09-30.endive reference. Dated PaymentIntent and SetupIntent payment method types migration.
++
++- [[source-stripe-api-financial-connections-sessions-create#September 2026 Endive Financial Connections country filter rename]] — 2026-09-30.endive reference. Dated Financial Connections Session country filter request and object coverage.
++
++- [[source-stripe-payment-records#September 2026 Endive canceled payment reporting]] — 2026-09-30.endive reference. Dated cancellation reporting scopes and nested canceled timestamp.
++
++- [[source-stripe-api-reserve-release-object#September 2026 Endive Reserve Release reason]] — 2026-09-30.endive reference. Dated Reserve Release reason readback.
++
++- [[source-stripe-api-treasury-received-credits-object#September 2026 Endive Treasury Received Credit RTP network]] — 2026-09-30.endive reference. Dated Treasury v1 RTP network readback and separate simulator scope.
++
++- [[source-stripe-satispay#September 2026 Endive Satispay Accounts v2 capability]] — 2026-09-30.endive reference. Dated Satispay Accounts v2 capability input, readback and events.
++
++- [[source-stripe-subscriptions-pending-updates#September 2026 Endive scheduled subscription cancellation]] — 2026-09-30.endive reference. Dated scheduled cancellation and pending update boundaries.
++
++- [[source-stripe-sepa-debit#September 2026 Endive SEPA Debit Accounts settings]] — 2026-09-30.endive reference. Dated SEPA Debit Accounts v1 and v2 settings mapping.
++
++- [[source-stripe-sequra#September 2026 Endive SeQura API support]] — 2026-09-30.endive reference. Dated SeQura API support and separate eligibility.
++
++- [[source-stripe-api-reserve-plan-object#September 2026 Endive settlement reserves]] — 2026-09-30.endive reference. Dated settlement Reserve Plan, Hold and Release resource changes.
++
++- [[source-stripe-api-accounts-object#September 2026 Endive eventually due requirement errors]] — 2026-09-30.endive reference. Dated Account, Person and Capability requirement errors.
++
++- [[raw/stripe-changelog-endive-2026-09-30-standalone-3ds-2026-11-07]] — 2026-09-30.endive reference. Dated Standalone 3DS release and separate payment boundary.
++
++- [[source-stripe-api-tax-rates-object#September 2026 Endive new Stripe Tax types]] — 2026-09-30.endive reference. Dated tax type enum additions across listed resources.
++
++- [[source-stripe-api-tax-location-object#September 2026 Endive ticket sales Tax Location]] — 2026-09-30.endive reference. Dated ticket-sales Tax Location and separate line and registration fields.
++
++- [[source-stripe-api-mandates-object#September 2026 Endive inactive India card mandate readback]] — 2026-09-30.endive reference. Dated India card mandate visibility with inactive status.
++
++- [[source-stripe-api-v2-core-events-event-types#September 2026 Endive thin events for v1 resources]] — 2026-09-30.endive reference. Dated general availability and named v1 resource thin events.
++
++- [[source-stripe-subscriptions-trial-offers#September 2026 Endive Trial Offers general availability]] — 2026-09-30.endive reference. Dated Trial Offers API scope and separate subscription behavior.
++
++#### 2026-09-30.endive Stripe.js change notes
++
++- [[source-stripe-checkout-elements-quickstart#September 2026 Endive Stripe.js Checkout canConfirm during updates]] — 2026-09-30.endive Stripe.js release. Dated hosted Checkout confirmation gating during pending updates.
++
++- [[raw/stripe-changelog-endive-2026-09-30-deprecate-payment-request-button-2026-11-07]] — 2026-09-30.endive Stripe.js release. Dated hosted Payment Request Button deprecation and migration.
++
++- [[source-stripe-finalize-payments-server#September 2026 Endive Stripe.js pending authorization UI]] — 2026-09-30.endive Stripe.js release. Dated hosted next-action authorization UI for MB WAY, Bizum and BLIK.
++
++- [[raw/stripe-changelog-endive-2026-09-30-remove-elements-deferred-intent-payment-method-types-2026-11-07]] — 2026-09-30.endive Stripe.js release. Dated deferred-intent Elements payment method type option migration.
++
++- [[source-stripe-collect-addresses#September 2026 Endive Stripe.js optional Checkout address validation]] — 2026-09-30.endive Stripe.js release. Dated empty versus provided optional Checkout address field validation.
++
++- [[source-stripe-payment-element-billing-details#September 2026 Endive Stripe.js required billing details]] — 2026-09-30.endive Stripe.js release. Dated hosted Checkout confirmation billing-details validation.
++
++### 2026-09-30.preview change notes
++
++- [[source-stripe-payment-intents#September 2026 preview card-on-file usage indicators]] — 2026-09-30.preview reference. Dated card-on-file input and response evidence scopes.
++
++- [[source-stripe-activity-logs#September 2026 preview Activity Logs authentication and money movement actions]] — 2026-09-30.preview reference. Dated Activity Logs action additions and separate access conditions.
++
++- [[raw/stripe-changelog-endive-2026-09-30-adds-billing-evaluations-for-assessing-non-payment-abuse-risk-2026-11-07]] — 2026-09-30.preview reference. Dated Billing Evaluation preview and non-payment abuse assessment.
++
++- [[source-stripe-api-changelog#September 2026 preview Global Payouts estimated network fee details]] — 2026-09-30.preview reference. Dated estimated network fees and separate settlement scope.
++
++- [[raw/stripe-changelog-endive-2026-09-30-adds-reference-and-company-details-payment-method-options-for-billie-2026-11-07]] — 2026-09-30.preview reference. Dated preview Billie reference and company details options.
++
++- [[source-stripe-api-customer-portal-sessions#September 2026 preview Customer Portal Session recovery]] — 2026-09-30.preview reference. Dated expired Customer Portal Session recovery and creation scope.
++
++- [[raw/stripe-changelog-endive-2026-09-30-canada-financing-disclaimer-variant-for-capital-for-platforms-2026-11-07]] — 2026-09-30.preview reference. Dated Canadian Fundbox financing disclaimer discriminator.
++
++- [[source-stripe-api-reserve-plan#September 2026 preview Reserve Plan listing access]] — 2026-09-30.preview reference. Dated Reserve Plan List access and scope.
++
++- [[source-stripe-api-v2-money-management-financial-addresses#September 2026 preview Financial Address and Received Credit shapes]] — 2026-09-30.preview reference. Dated request and response shape migrations for two v2 resources.
++
++- [[source-stripe-radar-account-risk-signals#September 2026 preview merchant and website Account Signals]] — 2026-09-30.preview reference. Dated Account Signal notification and retrieval scope.
++
++- [[source-stripe-api-treasury-financial-accounts#September 2026 preview Financial Account insurance eligibility readback]] — 2026-09-30.preview reference. Dated opt-in Financial Account insurance eligibility response.
++
++- [[raw/stripe-changelog-endive-2026-09-30-live-mode-indicator-for-fx-quotes-2026-11-07]] — 2026-09-30.preview reference. Dated FX Quote livemode on Create, Retrieve and List responses.
++
++- [[source-stripe-api-v2-money-management-financial-addresses-credit#September 2026 preview Financial Address test-helper namespace migration]] — 2026-09-30.preview reference. Dated Financial Address sandbox test-helper namespace migration.
++
++- [[source-stripe-api-changelog#September 2026 preview Adjustment flow and Money Management date filters]] — 2026-09-30.preview reference. Dated Adjustment flow enum and Money Management list date filters.
++
++- [[raw/stripe-changelog-endive-2026-09-30-page-limit-validation-for-dispute-evidence-2026-11-07]] — 2026-09-30.preview reference. Dated preview dispute evidence page-limit validation.
++
++- [[source-stripe-api-changelog#September 2026 preview Payout Method usage eligibility and Vault errors]] — 2026-09-30.preview reference. Dated Payout Method usage flags, archival migration and Vault errors.
++
++- [[source-stripe-api-v2-core-accounts-object#September 2026 preview Accounts v2 rejected capability status]] — 2026-09-30.preview reference. Dated preview Accounts v2 capability status, rejection details and listed events.
++
++- [[source-stripe-paypay#September 2026 preview PayPay capture method parameter removal]] — 2026-09-30.preview reference. Dated PayPay capture-method request migration.
++
++- [[source-stripe-api-tax-registrations-create#September 2026 preview IGIC registration outside Spain]] — 2026-09-30.preview reference. Dated registration type removal for non-Spain EU countries.
++
++- [[source-stripe-api-v2-money-management-inbound-transfers-list#September 2026 preview Inbound Transfer history and list date filters]] — 2026-09-30.preview reference. Dated history readback and Inbound Transfer and Received Credit List filter changes.
++
++- [[source-stripe-disputes-responding#September 2026 preview dispute appeals]] — 2026-09-30.preview reference. Dated dispute appeal evidence, response and outcome scope.
++
++- [[source-stripe-api-v2-core-events-event-types#September 2026 preview Treasury transaction pointer on Money Management events]] — 2026-09-30.preview reference. Dated Treasury v1 pointer on named Money Management v2 event payloads.
++
++- [[source-stripe-subscriptions-trial-offers#September 2026 preview Trial Offer archiving and trial-end behavior]] — 2026-09-30.preview reference. Dated Trial Offer lifecycle and parser migration.
++
++- [[source-stripe-api-checkout-sessions-update#September 2026 preview Checkout PaymentIntent data updates]] — 2026-09-30.preview reference. Dated Checkout Session Update PaymentIntent fields and state boundary.
+ 
+ ## Historical release references
+ 
+@@ -2333,6 +2587,11 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-dahlia-2026-08-26-disable-payout-methods-2026-11-07|August 26, 2026 preview Payout Method disable and re-enable changelog]]
++- [[raw/stripe-changelog-dahlia-2026-08-26-updates-v2-payout-method-and-vault-bank-account-resources-2026-11-07|August 2026 preview Payout Method and Vault bank credentials]]
++- [[raw/stripe-changelog-endive-2026-09-30-adds-network-fee-details-to-estimated-fees-2026-11-07|September 2026 preview Global Payouts estimated network fee details]]
++- [[raw/stripe-changelog-endive-2026-09-30-opens-adjusted-flow-type-enum-and-changes-date-filtering-syntax-2026-11-07|September 2026 preview Adjustment flow and Money Management date filters]]
++- [[raw/stripe-changelog-endive-2026-09-30-pre-ga-upgrades-v2-poms-2026-11-07|September 2026 preview Payout Method usage eligibility and Vault errors]]
+ - [[raw/stripe-changelog-dahlia-2026-06-24-received-debits-failure-reason-enum-capability-inactive-2026-11-07|June 2026 preview Received Debit inactive capability changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-06-24-under-review-status-events-for-outbound-payments-and-transfers-2026-11-07|June 2026 preview outbound internal review changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-07-29-change-us-bank-account-to-optional-on-received-debit-bank-transfer-to-enable-additional-bank-transfer-types-2026-11-07|July 2026 preview Received Debit bank transfer credential compatibility changelog]]

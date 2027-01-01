@@ -1,0 +1,245 @@
+--- raw/stripe-testing-use-cases-2026-11-07.md
++++ raw/stripe-testing-use-cases-2026-12-29.md
+@@ -12,31 +12,33 @@
+ 
+ To start accepting real payments, you need to [set up your Stripe account](https://docs.stripe.com/get-started/account/set-up.md), exit your sandbox with the account picker, and use the live API keys in your integration. Store live API keys in a secrets vault or environment variables. Don’t store keys in source code or configuration files checked into version control. For more information, see [Best practices for managing secret API keys](https://docs.stripe.com/keys-best-practices.md).
+ 
+-> #### Impact on live mode when using the test mode sandbox
++> #### Impact on live mode when using the legacy test mode sandbox
+ > 
+-> If you change settings in the Dashboard while in the *test mode sandboxes* (Every Stripe account includes the test mode sandbox. It shares some settings with live mode, has characteristics that differ from other sandboxes you create, but you can't delete it), you might also change them in live mode. Many Dashboard pages have a notification box and disable live mode settings while in the test mode sandbox. In this case, any settings still enabled are safe to use. If you don’t see the notification, assume any changes made in the test mode sandbox affect live mode settings (unless you see a test data banner).
++> When you change Dashboard settings in the *legacy test mode sandbox* (Every Stripe account includes the test mode sandbox. It shares some settings with live mode, has characteristics that differ from other sandboxes you create, but you can't delete it), those changes might also affect live mode. Many Dashboard pages display a notification and disable live mode settings when you use the legacy test mode sandbox. On those pages, you can safely change any settings that remain enabled.
++> 
++> If a page doesn’t display the notification, assume that your changes also affect live mode unless you see a test data banner.
+ 
+ ### Compare sandboxes 
+ 
+-Your Stripe account includes a test mode sandbox and the ability to create additional sandboxes. Although test mode is a sandbox, it differs from the general sandboxes that you create. Understanding these differences can help you build your testing strategy.
++General sandboxes isolate settings and data from live mode and let you create separate environments for local development, CI, and staging.
+ 
+-For new integrations, use a general sandbox instead of the test mode sandbox. General sandboxes isolate settings and data from live mode and let you create separate environments for local development, CI, and staging. Use the test mode sandbox for existing integrations that depend on it or when a required feature doesn’t support general sandboxes.
++If your account still has the legacy test mode sandbox, you can use it for existing integrations that depend on it or for features that don’t support general sandboxes. For new integrations, use a general sandbox.
+ 
+-|  | Test mode sandbox | General sandboxes |
++|  | Legacy test mode sandbox | General sandboxes |
+ | --- | --- | --- |
+-| Number of sandboxes | Use one sandbox. | Use up to five sandboxes. The test mode sandbox doesn’t count toward the limit of five. |
++| Number of sandboxes | Use one sandbox. | Use up to five sandboxes. The legacy test mode sandbox doesn’t count toward the limit of five. |
+ | Access control | Grant all users the same roles and access as live mode. | Control access more strictly. When the sandbox access level is **Private**, only administrators automatically have access. You can invite users to sandboxes only, without granting them access to live mode. When the sandbox access level is **Developer**, administrators, developers, and sandbox administrators automatically inherit the **Administrator** role in the sandbox. When the sandbox access level is **All team members**, all users with roles receive the same roles and access. |
+-| Settings | Share settings between live mode and the test mode sandbox. You can’t test many settings independently. | Isolate settings completely for each sandbox. Copy settings from live mode at creation time, and test independently from your live integration. |
++| Settings | Share settings between live mode and the legacy test mode sandbox. You can’t test many settings independently. | Isolate settings completely for each sandbox. Copy settings from live mode at creation time, and test independently from your live integration. |
+ | API support | Supports V1 and [partially supports V2](https://docs.stripe.com/api-v2-overview.md#limitations). | Supports V1 and V2. |
+ | Deletion | Can’t be deleted. | Can be deleted. |
+-| Apps | Installs require the app to support a test mode sandbox. | Installs require the app to support sandboxes. |
+-| Product limitations | You can’t test *IC+* (A pricing plan where businesses pay the variable network cost for each transaction plus the Stripe fee rather than a flat rate for all transactions. This pricing model provides more visibility into payments costs) pricing in test mode sandbox. | You can’t test *IC+* (A pricing plan where businesses pay the variable network cost for each transaction plus the Stripe fee rather than a flat rate for all transactions. This pricing model provides more visibility into payments costs) pricing in a sandbox. |
++| Apps | Installs require the app to support the legacy test mode sandbox. | Installs require the app to support sandboxes. |
++| Product limitations | You can’t test *IC+* (A pricing plan where businesses pay the variable network cost for each transaction plus the Stripe fee rather than a flat rate for all transactions. This pricing model provides more visibility into payments costs) pricing in the legacy test mode sandbox. | You can’t test *IC+* (A pricing plan where businesses pay the variable network cost for each transaction plus the Stripe fee rather than a flat rate for all transactions. This pricing model provides more visibility into payments costs) pricing in a sandbox. |
+ | Rate limits | Maintain consistent [rate limits](https://docs.stripe.com/rate-limits.md). | Maintain consistent [rate limits](https://docs.stripe.com/rate-limits.md). |
+ | Test card numbers | Use the same [test card numbers](https://docs.stripe.com/testing-use-cases.md#test-card-numbers). | Use the same [test card numbers](https://docs.stripe.com/testing-use-cases.md#test-card-numbers). |
+ 
+ ## Sandboxes versus live mode 
+ 
+-All Stripe API requests occur in either a sandbox or *live mode* (Use this mode when you’re ready to launch your app. Card networks or payment providers process payments). API objects in one mode aren’t accessible to the other. For example, a test [Product](https://docs.stripe.com/api/products/object.md) object can’t be part of a live mode payment.
++All Stripe API requests occur in either a sandbox or *live mode* (Use this mode when you're ready to launch your app in production. Live mode processes real payments). API objects in one mode aren’t accessible to the other. For example, a test [Product](https://docs.stripe.com/api/products/object.md) object can’t be part of a live mode payment.
+ 
+ | Type | When to use | Objects | How to use | Considerations |
+ | --- | --- | --- | --- | --- |
+@@ -132,170 +134,22 @@
+ 
+ | **Use case** | **Action** |
+ | --- | --- |
+-| Charge success (capturing immediately) | - No error.
+-- The charge appears as **Succeeded** in the Dashboard under [Payments](https://dashboard.stripe.com/payments).
+-- Stripe captures the charge. |
+-| PaymentIntent authorization success ([capturing funds for later](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md)) | ```json
+-{
+-  ...
+-  "capture_method": "manual",
+-  ...
+-  "status": "requires_capture",
+-  ...
+-}
+-``` |
+-| PaymentIntent capture success (capturing immediately or [capturing funds for later](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md)) | ```json
+-  {
+-    ...
+-    "status": "succeeded",
+-    ...
+-  }
+-``` |
+-| Charge fail | The charge appears as **Failed** in the Dashboard under [Payments](https://dashboard.stripe.com/payments).
+-```json
+-{
+-  "error": {
+-    "charge": "ch_orWziM4j7CiRL8J4",
+-    "code": "card_declined",
+-    "decline_code": "<<REASON HERE>>",
+-    "doc_url": "https://docs.stripe.com/error-codes#card-declined",
+-    "message": "Your card was declined.",
+-    "type": "card_error"
+-  }
+-}
+-``` |
++| Charge success (capturing immediately) | - No error. - The charge appears as **Succeeded** in the Dashboard under [Payments](https://dashboard.stripe.com/payments). - Stripe captures the charge. |
++| PaymentIntent authorization success ([capturing funds for later](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md)) | ```json {   ...   "capture_method": "manual",   ...   "status": "requires_capture",   ... } ``` |
++| PaymentIntent capture success (capturing immediately or [capturing funds for later](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md)) | ```json   {     ...     "status": "succeeded",     ...   } ``` |
++| Charge fail | The charge appears as **Failed** in the Dashboard under [Payments](https://dashboard.stripe.com/payments). ```json {   "error": {     "charge": "ch_orWziM4j7CiRL8J4",     "code": "card_declined",     "decline_code": "<<REASON HERE>>",     "doc_url": "https://docs.stripe.com/error-codes#card-declined",     "message": "Your card was declined.",     "type": "card_error"   } } ``` |
+ | Radar block | No matter which version of Radar you use, it might block a charge because of [high risk](https://docs.stripe.com/radar/transaction-risk-prevention.md#high-risk) or a [rule](https://docs.stripe.com/radar/rules.md). The response is the same as what you get when a charge fails. |
+-| Charge disputed | - The charge appears as **Disputed** in the Dashboard under [Payments](https://dashboard.stripe.com/payments).
+-- Stripe debits the charge amount plus the dispute fee from the balance, creates a `Dispute` object along with its associated `charge.dispute.created` event.
+-
+-This is an asynchronous outcome.
+-
+-```json
+-{
+-  "object": {
+-    "id": "du_orWziM4j7CiRL8J4",
+-    "object": "dispute",
+-    "charge_id": "ch_orWziM4j7CiRL8J4",
+-    ...
+-    "status": "needs_response"
+-  }
+-}
+-``` |
+-| Charge inquiry opened | Inquiries are similar to disputes, with three key distinctions: no funds are withdrawn unless we elevate an inquiry to a dispute, they remain refundable until disputed, and have a different set of statuses. In this case, Stripe fires a `charge.dispute.created` event.
+-
+-This is an asynchronous outcome.
+-
+-```json
+-{
+-  "object": {
+-    "id": "du_orWziM4j7CiRL8J4",
+-    "object": "dispute",
+-    "charge_id": "ch_orWziM4j7CiRL8J4",
+-    ...
+-    "is_charge_refundable": true,
+-    ...
+-    "status": "warning_needs_response"
+-  }
+-}
+-``` |
+-| Dispute won | - When a customer wins a dispute, the funds of the original charge are restored to the account, less the dispute fee.
+-- Stripe updates the existing `Dispute` object, and fires a `charge.dispute.closed` event.
+-
+-This is an asynchronous outcome.
+-
+-```json
+-{
+-  "object": {
+-    "id": "du_orWziM4j7CiRL8J4",
+-    "object": "dispute",
+-    "charge_id": "ch_orWziM4j7CiRL8J4",
+-    ...
+-    "status": "won"
+-  }
+-}
+-``` |
+-| Dispute lost | When a customer loses a dispute, Stripe updates the existing `Dispute` object, and fires a `charge.dispute.closed` event.
+-
+-This is an asynchronous outcome.
+-
+-```json
+-{
+-  "object": {
+-    "id": "du_orWziM4j7CiRL8J4",
+-    "object": "dispute",
+-    "charge_id": "ch_orWziM4j7CiRL8J4",
+-    ...
+-    "status": "lost"
+-  }
+-}
+-``` |
+-| Inquiry won | When you win an inquiry, your balance remains the same, as no funds were removed when you initially opened the inquiry. Stripe updates the existing `Dispute` object, and sends a `charge.dispute.closed` event.
+-
+-This is an asynchronous outcome.
+-
+-```json
+-{
+-  "object": {
+-    "id": "du_orWziM4j7CiRL8J4",
+-    "object": "dispute",
+-    "charge_id": "ch_orWziM4j7CiRL8J4",
+-    ...
+-    "status": "warning_closed"
+-  }
+-}
+-``` |
+-| Inquiry lost | - When you lose an inquiry, it escalates to a dispute.
+-- When it escalates to a dispute, its status changes with a `charge.dispute.updated` event, and funds are withdrawn in a `charge.dispute.funds_withdrawn` event:
+-
+-This is an asynchronous outcome.
+-
+-```json
+-{
+-  "object": {
+-    "id": "du_orWziM4j7CiRL8J4",
+-    "object": "dispute",
+-    "charge_id": "ch_orWziM4j7CiRL8J4",
+-    ...
+-    "status": "needs_response"
+-  }
+-}
+-``` |
+-| Charge refunded | You can see the charge as `Refunded` in the Dashboard under [Payments](https://dashboard.stripe.com/payments).
+-
+-```json
+-{
+-  "id": "re_orWziM4j7CiRL8J4",
+-  "object": "refund",
+-  "amount": "<<FULL AMOUNT>>",
+-  "charge": "ch_orWziM4j7CiRL8J4",
+-  ...
+-  "payment_intent": "pi_orWziM4j7CiRL8J4", // if you're using PaymentIntents
+-  ...
+-  "status": "succeeded"
+-}
+-``` |
+-| Charge partially refunded | - You can see the charge as `Refunded` in the Dashboard under [Payments](https://dashboard.stripe.com/payments).
+-- The refund amount is different from the charge amount, and you can still dispute partially-refunded charges.
+-
+-```json
+-{
+-  "id": "re_orWziM4j7CiRL8J4",
+-  "object": "refund",
+-  "amount": "<<PARTIAL AMOUNT>>",
+-  "charge": "ch_orWziM4j7CiRL8J4",
+-  ...
+-  "payment_intent": "pi_orWziM4j7CiRL8J4", // if you're using PaymentIntents
+-  ...
+-  "status": "succeeded"
+-}
+-``` |
++| Charge disputed | - The charge appears as **Disputed** in the Dashboard under [Payments](https://dashboard.stripe.com/payments). - Stripe debits the charge amount plus the dispute fee from the balance, creates a `Dispute` object along with its associated `charge.dispute.created` event.  This is an asynchronous outcome.  ```json {   "object": {     "id": "du_orWziM4j7CiRL8J4",     "object": "dispute",     "charge": "ch_orWziM4j7CiRL8J4",     ...     "status": "needs_response"   } } ``` |
++| Charge inquiry opened | Inquiries are similar to disputes, with three key distinctions: no funds are withdrawn unless we elevate an inquiry to a dispute, they remain refundable until disputed, and have a different set of statuses. In this case, Stripe fires a `charge.dispute.created` event.  This is an asynchronous outcome.  ```json {   "object": {     "id": "du_orWziM4j7CiRL8J4",     "object": "dispute",     "charge": "ch_orWziM4j7CiRL8J4",     ...     "is_charge_refundable": true,     ...     "status": "warning_needs_response"   } } ``` |
++| Dispute won | - When you win a dispute, the funds of the original charge are restored to the account, less the dispute fee. - Stripe updates the existing `Dispute` object, and fires a `charge.dispute.closed` event.  This is an asynchronous outcome.  ```json {   "object": {     "id": "du_orWziM4j7CiRL8J4",     "object": "dispute",     "charge": "ch_orWziM4j7CiRL8J4",     ...     "status": "won"   } } ``` |
++| Dispute lost | When you lose a dispute, Stripe updates the existing `Dispute` object, and fires a `charge.dispute.closed` event.  This is an asynchronous outcome.  ```json {   "object": {     "id": "du_orWziM4j7CiRL8J4",     "object": "dispute",     "charge": "ch_orWziM4j7CiRL8J4",     ...     "status": "lost"   } } ``` |
++| Inquiry won | When you win an inquiry, your balance remains the same, as no funds were removed when you initially opened the inquiry. Stripe updates the existing `Dispute` object, and sends a `charge.dispute.closed` event.  This is an asynchronous outcome.  ```json {   "object": {     "id": "du_orWziM4j7CiRL8J4",     "object": "dispute",     "charge": "ch_orWziM4j7CiRL8J4",     ...     "status": "warning_closed"   } } ``` |
++| Inquiry lost | - When you lose an inquiry, it escalates to a dispute. - When it escalates to a dispute, its status changes with a `charge.dispute.updated` event, and funds are withdrawn in a `charge.dispute.funds_withdrawn` event:  This is an asynchronous outcome.  ```json {   "object": {     "id": "du_orWziM4j7CiRL8J4",     "object": "dispute",     "charge": "ch_orWziM4j7CiRL8J4",     ...     "status": "needs_response"   } } ``` |
++| Charge refunded | You can see the charge as `Refunded` in the Dashboard under [Payments](https://dashboard.stripe.com/payments).  ```json {   "id": "re_orWziM4j7CiRL8J4",   "object": "refund",   "amount": "<<FULL AMOUNT>>",   "charge": "ch_orWziM4j7CiRL8J4",   ...   "payment_intent": "pi_orWziM4j7CiRL8J4", // if you're using PaymentIntents   ...   "status": "succeeded" } ``` |
++| Charge partially refunded | - You can see the charge as `Refunded` in the Dashboard under [Payments](https://dashboard.stripe.com/payments). - The refund amount is different from the charge amount, and you can still dispute partially-refunded charges.  ```json {   "id": "re_orWziM4j7CiRL8J4",   "object": "refund",   "amount": "<<PARTIAL AMOUNT>>",   "charge": "ch_orWziM4j7CiRL8J4",   ...   "payment_intent": "pi_orWziM4j7CiRL8J4", // if you're using PaymentIntents   ...   "status": "succeeded" } ``` |
+ | Account balance goes negative | Make sure to test for a negative balance on Stripe and verify that your bank accounts can accept debits from us. |
+-| Successful payout | If you enable webhooks for a [successful payout](https://docs.stripe.com/api/events/types.md#event_types-payout.paid) (recommended), test your handling of the event.
+-
+-This is an asynchronous outcome. |
+-| Failed payout | If you enable webhooks for a [failed payout](https://docs.stripe.com/api/events/types.md#event_types-payout.failed) (recommended), test your handling of the event.
+-
+-This is an asynchronous outcome. |
++| Successful payout | If you enable webhooks for a [successful payout](https://docs.stripe.com/api/events/types.md#event_types-payout.paid) (recommended), test your handling of the event.  This is an asynchronous outcome. |
++| Failed payout | If you enable webhooks for a [failed payout](https://docs.stripe.com/api/events/types.md#event_types-payout.failed) (recommended), test your handling of the event.  This is an asynchronous outcome. |
+ 
+ ## The Stripe Postman collection 
+ 
+@@ -309,7 +163,12 @@
+ 
+ ### Use the collection 
+ 
+-To use the collection, go to the collection you just imported and click **Variables**. Copy your Stripe sandbox secret key from the Stripe Dashboard, and paste it into the `Initial Value` field of the `secret_key` row. After you complete this step, you can begin making requests.
++Before making requests, configure the imported collection:
++
++1. Go to the collection and click **Variables**. Copy your Stripe sandbox secret key from the Stripe Dashboard, and paste it into the `Initial Value` field of the `secret_key` row.
++2. Open each request that creates a `PaymentIntent`: **Create a PaymentIntent (Automatic Capture)**, **Create a PaymentIntent (Auth Only)**, **Create a PaymentIntent (Failed Charge)**, and **Create a PaymentIntent (To be Refunded)**. In each request’s **Body**, add an enabled **x-www-form-urlencoded** entry with the key `allowed_payment_method_types[]` and value `card`. Remove any `payment_method_types[]` entry, then save the request.
++
++Without the card-only setting, these examples default to automatic payment methods on API versions 2023-08-16 and later. Confirmation then requires a `return_url`, even with `payment_method=pm_card_visa`. The older `payment_method_types` parameter is rejected starting with `2026-09-30.endive` for stable versions and `2026-08-26.preview` for preview versions.
+ 
+ During collection runtime, scripts populate other variables. For example, when creating a [customer](https://docs.stripe.com/api/customers/create.md), [price](https://docs.stripe.com/api/prices/create.md), [charge](https://docs.stripe.com/api/charges/object.md) or [PaymentIntent](https://docs.stripe.com/api/payment_intents/object.md), the system saves that ID through a script in the collection, making it accessible for later requests, such as issuing a refund.
+ 

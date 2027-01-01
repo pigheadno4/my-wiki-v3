@@ -1,0 +1,53 @@
+{
+  "job_id": "billing-subscriptions-credit-proration-deferral",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Defer Credit Prorations\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/credit-proration-deferral\"\nraw_files:\n  - \"stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md\"\ntags: [stripe, billing, subscriptions, prorations, public-preview]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] capture describes an account-level **public preview** that can keep a credit proration pending until the corresponding debit is paid. The setting applies to subscriptions created on the account and requires no API integration changes. The captured workflow leaves preview access and treatment of other original-invoice statuses open (raw lines 9–27).\n\n## Account setting and credit timing\n\nIn Dashboard **Settings → Billing → Subscriptions and emails**, set **Manage subscription credit prorations → Deferral behavior**. Enable it in a sandbox to test it. The setting controls newly created subscription-generated credit proration invoice items according to the source Subscription’s `collection_method` (raw lines 15 and 25–46).\n\n| Setting | Coverage |\n| --- | --- |\n| **Never deferred** (default) | Credit proration items are not deferred, even when the debit invoice is unpaid. |\n| **Deferred for charge automatically** | Defers credit proration items from `charge_automatically` subscriptions. Items from `send_invoice` subscriptions are outside this setting. |\n| **Always deferred** | Applies to subscription-generated credit proration items regardless of collection method. |\n\nCovered items carry `invoicing_rules` type `defer_until_credited_items_resolved`. The guide distinguishes three states. If the debit is still pending and uninvoiced, the debit and credit are swept onto the same invoice. If the debit is invoiced and unpaid, the credit stays pending until the debit is paid. If the debit is paid, the credit is eligible for the next invoice. The rule name and the guide’s reference to a “resolved state” leave the behavior of void and uncollectible invoices unspecified (raw lines 13–23).\n\n## Inspect or release the credit\n\nThe API response shows the gate in `invoicing_rules` and the related invoice and debit lines in `proration_details.credited_items`. To release the credit before payment, clear the rules on the **pending invoice item while it remains unattached**. The item then reports `invoicing_rules: []` and becomes eligible for the next invoice (raw lines 48–75).\n\n## Unpaid invoices, cancellation and disabling\n\nAn update while the original invoice is unpaid can leave the customer with two outstanding invoices. In the described case, the new invoice contains only the debit. Paying the original invoice releases the credit for the next invoice rather than applying it immediately to the updated invoice. Cancellation before debit payment can leave the deferred credit uninvoiced. The guide describes creating an invoice manually to pick up released credit items. Disabling the account setting stops deferral for newly created credits only. Previously tagged pending credits remain deferred until the debit is paid (raw lines 77–96).\n\n## Related Pages\n\n- [[stripe-subscriptions-prorations#Unpaid invoice edge case]] — general proration controls and the preview deferral boundary.\n- [[source-stripe-subscriptions-prorations#Unpaid invoices]] — the general guide’s separate `proration_behavior=none` route.\n- [[source-stripe-subscriptions-invoices#Update an Invoice Item]] — Invoice Item update reference.\n- [[source-stripe-api-invoiceitems-object]] — Invoice Item rule and attribution fields.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "Credit proration deferral is in [public preview]",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:9"
+    },
+    {
+      "text": "`defer_until_credited_items_resolved`",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:15"
+    },
+    {
+      "text": "Debit and credit are swept onto the same invoice together",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:20"
+    },
+    {
+      "text": "**Never deferred** (default)",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:40"
+    },
+    {
+      "text": "You can only clear rules from pending invoice items that haven’t already been attached to an invoice.",
+      "location": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md:73"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-credit-proration-deferral-unpaid-invoice-preview",
+        "target_path": "wiki/concepts/stripe-subscriptions-prorations.md",
+        "anchor": "## Unpaid invoice edge case",
+        "update_kind": "durable_fact",
+        "proposed_markdown": "The November 2026 account-level public preview offers optional **credit proration deferral** for newly created credits. Default **Never deferred**, automatic-charge subscriptions only, or all collection methods controls which generated credits carry `defer_until_credited_items_resolved`. Pending debit and credit can share one invoice. If the debit was invoiced and remains unpaid, the credit is held until payment for inclusion on the next invoice. The preview is a separate control from `proration_behavior=none`. See [[source-stripe-billing-subscriptions-credit-proration-deferral]].",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "warnings": [
+          "The preview capture documents the named original-debit states and leaves behavior for void and uncollectible invoices open."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-credit-proration-deferral-2026-11-07.md",
+  "raw_sha256": "f94dba3ed5982072c36afdf431be54b77c4a8bbf540f2180d4e610722044adeb",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,169 @@
+--- raw/stripe-issuing-for-your-business-2026-11-07.md
++++ raw/stripe-issuing-for-your-business-2026-12-29.md
+@@ -4,7 +4,7 @@
+ 
+ Use [this guide](https://docs.stripe.com/issuing.md) if you’re interested in using Issuing for other businesses or customers that are on your platform.
+ 
+-Issuing for your business lets you programmatically create virtual cards for your business, employees, contractors, or AI agents to make purchases on your behalf.
++Issuing lets you programmatically create virtual cards for your business or AI agents to make purchases on your behalf.
+ 
+ ## Get started
+ 
+@@ -21,16 +21,7 @@
+ 
+ ## Use cases
+ 
+-### Corporate expense management
+-
+-Your business can issue cards to its own employees or contractors to make purchases on behalf of the business. Your business controls what can be spent, where it can be spent, and how much your business can enforce transaction approvals at the card level. Instead of reimbursing employees after the fact as with a programmable corporate card, your business sets the rules up front and the card enforces them automatically.
+-
+-Examples:
+-
+-- An employee card locked to software subscriptions and travel
+-- A contractor card capped at 500 USD per month for office supplies
+-
+-In this use case, the cardholder and the business that benefits from the card spending are part of the same business. There’s no resale and no customer on the other end.
++The use cases listed here apply to standard programs. [Contact sales](https://stripe.com/contact/embedded-finance) to explore other use cases through a custom program.
+ 
+ ### Reseller
+ 
+@@ -54,6 +45,20 @@
+ 
+ In this use case, there’s always a customer whose need is being fulfilled. The purchase is a means to delivering a service.
+ 
++## Limits
++
++The standard program includes the following default limits:
++
++- Create 25 cards per week
++- Spend 5000 USD per week
++- Spend 500 USD per card per day
++- Reseller programs can only create virtual cards.
++- Reseller and on-demand and fulfillment programs can only create single use cards.
++
++If you’re interested in increasing or removing these limits for your standard program, contact Stripe.
++
++For more information about the custom program, [contact sales](https://stripe.com/contact/embedded-finance).
++
+ ## Fund your financial account
+ 
+ To spend money using cards, you need to add funds to the financial account associated with your account. You can use your financial account across other Stripe products, and to store funds that back your cards.
+@@ -66,8 +71,8 @@
+ 
+ ```curl
+ curl https://api.stripe.com/v2/money_management/financial_accounts \
+--H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+--H "Stripe-Version: 2026-01-28.preview"
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Example response:
+@@ -91,9 +96,9 @@
+ 
+ ```curl
+ curl -G https://api.stripe.com/v2/money_management/financial_addresses \
+--H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+--H "Stripe-Version: 2026-01-28.preview" \
+--d "include[0]"="credentials.us_bank_account.account_number"
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  -d "financial_account={{FINANCIAL_ACCOUNT_ID}}"
+ ```
+ 
+ ### Retrieve your financial account balance
+@@ -103,9 +108,9 @@
+ Use the Financial Accounts API to check your available balance.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/financial_accounts/fa_65NvTFNdpXXUx1kx1rB16NoTesLDSQ1IgNPigisRKq09iq \
+- -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+- -H "Stripe-Version: 2026-01-28.preview"
++curl https://api.stripe.com/v2/money_management/financial_accounts/{{FINANCIAL_ACCOUNT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Example response:
+@@ -141,7 +146,7 @@
+ 
+ ### Create a cardholder
+ 
+-A cardholder is an individual authorized to use the card. Create one before issuing any cards.
++A cardholder is an individual authorized to use the card. Create one before issuing any cards. Individual cardholders require a [first and last name](https://docs.stripe.com/issuing/cards/virtual/issue-cards.md?testing-method=with-code#individual-requirements). Depending on your card program, you might also need to [record acceptance of Authorized User Terms](https://docs.stripe.com/issuing/cards/virtual/issue-cards.md?testing-method=with-code#accept-authorized-user-terms) before you activate a card.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cardholders \
+@@ -151,6 +156,11 @@
+   --data-urlencode "phone_number=+18008675309" \
+   -d status=active \
+   -d type=individual \
++  -d "individual[first_name]=Jenny" \
++  -d "individual[last_name]=Rosen" \
++  -d "individual[dob][day]=1" \
++  -d "individual[dob][month]=11" \
++  -d "individual[dob][year]=1981" \
+   -d "billing[address][line1]=123 Main Street" \
+   -d "billing[address][city]=San Francisco" \
+   -d "billing[address][state]=CA" \
+@@ -161,7 +171,7 @@
+ Example response:
+ 
+ ```json
+-{ "id": "ich_123", ... }
++{ "id": "{{CARDHOLDER_ID}}", ... }
+ ```
+ 
+ ### Issue a card
+@@ -171,7 +181,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/issuing/cards \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d cardholder=ich_123 \
++  -d "cardholder={{CARDHOLDER_ID}}" \
+   -d currency=usd \
+   -d type=virtual \
+   -d status=active
+@@ -180,16 +190,16 @@
+ Example response:
+ 
+ ```json
+-{ "id": "ic_123", ... }
++{ "id": "{{CARD_ID}}", ... }
+ ```
+ 
+ ### Retrieve card number and CVC
+ 
+ ```curl
+-curl -G https://api.stripe.com/v1/issuing/cards/ic_123 \
+- -u "{{SECRET_KEY}}:" \
+- -d "expand[]=number" \
+- -d "expand[]=cvc"
++curl -G https://api.stripe.com/v1/issuing/cards/{{CARD_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "expand[]=number" \
++  -d "expand[]=cvc"
+ ```
+ 
+ ## Set controls
+@@ -204,20 +214,6 @@
+ | [Full transaction visibility](https://docs.stripe.com/issuing/purchases/transactions.md) | Track every transaction including captures, refunds, partial captures, over-captures, and force captures, and reconcile them back to the originating card and purchase using metadata. |
+ | [Advanced fraud signals](https://docs.stripe.com/issuing/controls/radar.md#get-started-with-radar) | Get machine learning-generated risk scores on every authorization, including fraud risk, merchant dispute risk, and card testing detections. Opt in from the Stripe Dashboard. |
+ 
+-## Limits
+-
+-The standard program includes the following default limits:
+-
+-- Create 25 cards per week
+-- Spend 5000 USD per week
+-- Spend 500 USD per card per day
+-- Reseller programs can only create virtual cards.
+-- Reseller and on-demand and fulfillment programs can only create single use cards.
+-
+-If you’re interested in increasing or removing these limits for your standard program, contact Stripe.
+-
+-For more information about the custom program, [contact sales](https://stripe.com/contact/embedded-finance).
+-
+ ## Activate your sandbox
+ 
+ [Sandboxes](https://docs.stripe.com/sandboxes.md) let you test your integration before going live. You can activate Issuing in a sandbox in the Stripe Dashboard without contacting sales. Sandbox access is instant. When you’re ready to go live, you can apply for an eligibility review in the Dashboard after testing your integration.

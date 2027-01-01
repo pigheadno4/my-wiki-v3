@@ -1,0 +1,70 @@
+---
+title: "Stripe — PaymentIntent object"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/payment_intents/object"
+raw_files:
+  - "stripe-changelog-2022-11-15-removes-charges-attribute-paymentintent-2026-11-07.md"
+  - "stripe-api-payment-intents-object-2026-11-07.md"
+tags: [stripe, api-v1, payment-intents, charges, payment-records]
+---
+
+## Overview
+
+The November 7, 2026 [[stripe|Stripe]] reference defines the [[stripe-payment-intents|PaymentIntent]] fields. It separates the intended amount in smallest currency units, the amount that can be captured and the amount received. Stripe returns compatible methods from nullable `allowed_payment_method_types` in `payment_method_types`, based on factors such as currency, amount and Customer. The nullable exclusion list and automatic-method settings are separate fields (raw lines 69–78, 377–396, 464–465 and 671–675). See the [[stripe-payment-intents#Server SDK 23.0.0 Endive Boundary|exact-version request and response route]] for SDK and REST request differences.
+
+- [[raw/stripe-changelog-2018-11-08-several-changes-payment-intents-private-beta-2026-11-07]] — 2018-11-08 archived Stripe API reference. PaymentIntent private beta migration restrictions.
+
+- [[raw/stripe-changelog-2019-02-11-renames-allowed-source-types-payment-method-types-2026-11-07]] — 2019-02-11 archived Stripe API reference. Historical PaymentIntent name change beside the independently scoped Checkout payment methods.
+
+- [[raw/stripe-changelog-2019-02-11-renames-authorize-with-url-redirect-to-url-2026-11-07]] — 2019-02-11 archived Stripe API reference. PaymentIntent redirect action naming.
+
+- [[raw/stripe-changelog-2019-02-11-renames-next-source-action-next-action-2026-11-07]] — 2019-02-11 archived Stripe API reference. PaymentIntent next action naming.
+
+- [[raw/stripe-changelog-2019-02-11-renames-save-source-to-customer-save-payment-method-2026-11-07]] — 2019-02-11 archived Stripe API reference. PaymentIntent payment-method saving fields.
+
+- [[raw/stripe-changelog-2019-02-11-renames-several-statuses-payment-intents-2026-11-07]] — 2019-02-11 archived Stripe API reference. PaymentIntent state names.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-adds-girocard-paymentmethod-brand-network-2026-11-07]] — Acacia archived Girocard `card.network` option on specific operations and object responses.
+
+## State and diagnostics
+
+`last_payment_error` describes the previous confirmation error. Any later update clears it. Expand nullable `latest_charge` to read the linked Charge. It is null until a confirmation attempt. A linked Charge by itself does not establish success. The expandable, nullable `payment_record` points separately to a [[source-stripe-api-payment-record-object|Payment Record]]. Check `status`, and consult `next_action` and `processing` when present. In particular, `requires_capture` indicates a confirmed intent awaiting capture (raw lines 638–654, 674–681 and 715–737).
+
+- [[source-stripe-automatic-payment-methods#August 16, 2023 automatic payment methods changelog]] — 2023-08-16 reference. August 2023 automatic payment methods, redirect and confirmation conditions.
+
+- [[raw/stripe-changelog-2024-04-10-automatic-sync-default-paymentintents-2026-11-07]] — 2024-04-10 reference. Historical PaymentIntent automatic_async default.
+
+- [[source-stripe-customer-balance-funding-instructions#November 2024 Acacia bank transfer beneficiary details]] — 2024-11-20.acacia reference. Four ABA and SWIFT beneficiary fields on two response surfaces.
+
+- [[source-stripe-api-charges-object#December 2024 Acacia Amazon Pay and Revolut Pay funding details]] — 2024-12-18.acacia reference. Charge payment-method funding details and PaymentIntent latest_charge retrieval.
+
+- [[source-stripe-web-elements-overview#September 2025 Clover Stripe.js Intent state validation]] — 2025-09-30.clover Stripe.js release. Dated browser client-secret validation before rendering Elements.
+
+### November 2022 PaymentIntent charges field removal
+
+The `2022-11-15` changelog removed the `charges` response property from the PaymentIntent object. For the most recent associated charge, it directs integrations to `latest_charge`. The note links to a `2024-06-20` schema view (Changelog raw lines 5–13 and 17–24). For a separate Charge lookup, see [[source-stripe-api-charges-object|Charge object]].
+
+## Confirmation, capture and ownership
+
+The response reference calls `automatic_async` the default capture method. Its non-live fixture instead shows `automatic`. Manual capture places a hold for later capture where supported. Automatic confirmation permits a publishable key, without a further confirmation after required actions. Manual confirmation requires a secret key and explicit server reconfirmation after actions return the intent to `requires_confirmation`. Use the client secret only with the intended customer on TLS pages and keep it out of storage and logs (raw lines 9–67 and 413–439).
+
+`customer` and `customer_account` separately identify the Customer or customer-representing Account. Methods attached to other Customers or Accounts cannot be used in the respective branch. With `setup_future_usage`, methods other than `card_present` attach to the applicable Customer or Account after confirmation and required actions. For non-digital-wallet `card_present`, Stripe creates and attaches a `generated_card` instead. The documented branches leave the digital-wallet `card_present` attachment outcome unspecified (raw lines 447–459 and 689–702).
+
+`statement_descriptor` is for non-card charges. Setting it for a card charge returns an error. Use `statement_descriptor_suffix` for card charges, where it joins the account prefix (raw lines 707–713).
+
+- [[source-stripe-industry-metadata#November 2025 preview industry fields for cards and Klarna]] — 2025-11-17.preview reference. Dated industry metadata request and response scope for cards and Klarna.
+
+- [[source-stripe-checkout-collect-taxes#November 2025 Clover automatic PaymentIntent tax commitment]] — 2025-11-17.clover reference. Dated integrated tax commitment at PaymentIntent capture and Tax Association announcement.
+
+## Related
+
+- [[source-stripe-payment-intents]] — Implementation, status monitoring and capture.
+- [[source-stripe-fr-meal-vouchers-accept-payment]] — Separate branch SIRET lookup using an expanded latest Charge.
+
+## Raw Sources
+
+- [[raw/stripe-changelog-2022-11-15-removes-charges-attribute-paymentintent-2026-11-07|PaymentIntent charges field removal, API 2022-11-15]]
+- [[raw/stripe-api-payment-intents-object-2026-11-07|PaymentIntent object API, captured 2026-11-07]]

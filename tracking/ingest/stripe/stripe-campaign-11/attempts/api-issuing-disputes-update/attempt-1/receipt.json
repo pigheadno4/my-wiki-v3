@@ -1,0 +1,74 @@
+{
+  "job_id": "api-issuing-disputes-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/disputes/update",
+  "raw_path": "raw/stripe-api-issuing-disputes-update-2026-11-07.md",
+  "raw_sha256": "8e7886201ca3c3abfe72ce2811a4e8f35d4a9b5226c56dba44da7d6341f9d170",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 42
+    },
+    {
+      "start": 43,
+      "end": 70
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Any parameters not provided will be left unchanged.",
+      "location": "raw/stripe-api-issuing-disputes-update-2026-11-07.md:7"
+    },
+    {
+      "text": "Properties on the `evidence` object can be unset by passing in an empty string.",
+      "location": "raw/stripe-api-issuing-disputes-update-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"unsubmitted\"",
+      "location": "raw/stripe-api-issuing-disputes-update-2026-11-07.md:49"
+    },
+    {
+      "text": "The dispute amount in the card’s currency",
+      "location": "raw/stripe-api-issuing-disputes-update-2026-11-07.md:60"
+    },
+    {
+      "text": "Returns an updated Issuing `Dispute` object if a valid identifier was provided.",
+      "location": "raw/stripe-api-issuing-disputes-update-2026-11-07.md:70"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 497–505 and 928–940",
+      "finding": "Indexes general Stripe Disputes API and Close a Dispute, with no dedicated Issuing dispute update route in the consulted sections."
+    },
+    {
+      "path": "wiki/sources/source-stripe-disputes-api.md",
+      "scope": "Lines 17–44",
+      "finding": "Documents the separate `/v1/disputes` API, including staging and submission. Its submission controls are not evidence for the Issuing update endpoint."
+    }
+  ],
+  "findings": [
+    "The Issuing dispute update sets passed values, leaves omitted fields unchanged, and supports unsetting evidence properties via an empty string.",
+    "A required Issuing dispute ID identifies the object. Optional amount uses the card’s currency in the smallest unit. Optional metadata supports individual or complete clearing.",
+    "The dated example adds not-received evidence and returns an unsubmitted test-mode dispute. The preceding PaymentIntent inquiry setup is explicitly for the snippet.",
+    "The reference specifies an updated object for a valid identifier and does not describe invalid-ID errors or submission eligibility."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Issuer-side evidence partial updates and clearing semantics merit their own route. The nearby general dispute workflow uses a different path and documents submission controls that cannot be applied to Issuing from this capture.",
+  "proposed_routing": "Place a dated Update an Issuing Dispute source under an Issuing Disputes API route in the Stripe index. Link the general dispute source for context with the two endpoint paths explicit.",
+  "uncertainties": [
+    "The fixture does not explain how the example PaymentIntent inquiry produces or supplies the Issuing dispute ID.",
+    "The response still displays an empty explanation string despite the unset wording. The capture does not give a general serialization guarantee for removed evidence.",
+    "The capture does not describe editable states or endpoint behavior for invalid IDs."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/disputes/update documents an update by ID on `/v1/issuing/disputes/{id}` that sets supplied parameters, leaves omitted values unchanged, and lets callers unset evidence properties with an empty string (raw line 7, raw lines 18-27, raw lines 54-63). Optional `amount` uses the card’s currency in its smallest unit. Optional `metadata` supports clearing one key or the entire map with an empty value (raw lines 54-66). The capture returns an updated Issuing Dispute for a valid ID (raw line 70). The PaymentIntent inquiry setup belongs to the dated snippet. Its response shows `not_received` evidence, an empty explanation, test mode and `unsubmitted` status (raw lines 9-27, raw lines 29-52). The capture does not explain the setup-to-Issuing-ID mapping, error details, editable states, or how every unset property serializes (raw lines 9-27, raw lines 29-70).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/issuing/disputes/update as a separately scoped Issuing Dispute update entry under the Stripe API index. The general Disputes API wiki route is adjacent and describes `/v1/disputes` evidence operations. This capture adds issuer-side partial update, empty-string evidence clearing, card-currency minor units and metadata mutation for `/v1/issuing/disputes/{id}` (raw line 7, raw lines 18-27, raw lines 54-70). Preserve the unsubmitted test response as an example and keep the PaymentIntent inquiry fixture separate from production prerequisites or submission behavior. Evidence schema and currency links route readers to details outside the capture (raw lines 9-14, raw lines 29-52, raw lines 59-66)."
+  }
+}

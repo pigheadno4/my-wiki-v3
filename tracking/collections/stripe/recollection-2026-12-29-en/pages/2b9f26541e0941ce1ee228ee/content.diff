@@ -1,0 +1,343 @@
+--- raw/stripe-billing-subscriptions-bacs-debit-2026-11-07.md
++++ raw/stripe-billing-subscriptions-bacs-debit-2026-12-29.md
+@@ -59,14 +59,12 @@
+ 
+ Next, create a [Price](https://docs.stripe.com/api/prices.md) to define how much and how often to charge for your product. This includes how much the product costs, what currency to use, and its billing interval.
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/prices \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "product"="{{ PRODUCT_ID }}" \
+-  -d "unit_amount"=1000 \
+-  -d "currency"="gbp" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "product={{PRODUCT_ID}}" \
++  -d unit_amount=1000 \
++  -d currency=gbp \
+   -d "recurring[interval]=month"
+ ```
+ 
+@@ -95,16 +93,16 @@
+ 
+ Create a Checkout Session with the ID of an existing [Price](https://docs.stripe.com/api/prices.md). Make sure that mode is set to `subscription` and you pass at least one recurring price. You can add one-time prices in addition to recurring prices. After creating the Checkout Session, redirect your customer to the [URL](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-url) returned in the response.
+ 
+-#### cURL
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
+-  -d "mode"="subscription" \
+-  -d "success_url"="https://example.com/success?session_id={CHECKOUT_SESSION_ID}" \
+-```
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
++```
++
++After you create the session, save its ID in your system and send your customer to the session `url` with an HTTP 303 redirect.
+ 
+ When your customer successfully completes their payment, they’re redirected to the `success_url`, a page on your website that informs them that their payment was successful. Make the Session ID available on your success page by including the `{CHECKOUT_SESSION_ID}` template variable in the `success_url` as in the above example.
+ 
+@@ -246,8 +244,10 @@
+ 
+ To test webhooks locally, you can use the [Stripe CLI](https://docs.stripe.com/cli.md). After you install it, you can forward events to your server:
+ 
+-```bash
+-stripe listen --forward-to localhost:4242/webhook
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
++```bash
++stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ Ready! Your webhook signing secret is '{{WEBHOOK_SIGNING_SECRET}}' (^C to quit)
+ ```
+ 
+@@ -287,50 +287,45 @@
+ 
+ In addition to passing recurring prices, you can add one-time prices in `subscription` mode. These are only on the initial *invoice* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice) created by the subscription. This is useful for adding setup fees or other one-time fees associated with a subscription.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[0][price]"="{{RECURRING_PRICE_ID}}" \
+-  -d "line_items[0][quantity]"=1 \
+-  -d "line_items[1][price]"="{{ONE_TIME_PRICE_ID}}" \
+-  -d "line_items[1][quantity]"=1 \
+-  -d "mode"="subscription" \
+-  -d "success_url"="https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{RECURRING_PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d "line_items[1][price]={{ONE_TIME_PRICE_ID}}" \
++  -d "line_items[1][quantity]=1" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
+ ```
+ 
+ ## Optional: Create prices and products inline [Server-side]
+ 
+ In addition to passing in existing price IDs, you can also define your item price at Checkout session creation. First define a [Product](https://docs.stripe.com/api/products.md). Then create a Checkout session using the product ID, by passing it into [price_data](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data) with the `unit_amount`, `currency`, and `recurring` details:
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d line_items[0][price_data][unit_amount]=5000 \
+-  -d line_items[0][price_data][currency]=gbp\
+-  -d line_items[0][price_data][product]="{{PRODUCT_ID}}" \
+-  -d line_items[0][price_data][recurring][interval]=month \
+-  -d line_items[0][quantity]=1 \
+-  -d mode=subscription \
+-  -d success_url="https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price_data][unit_amount]=5000" \
++  -d "line_items[0][price_data][currency]=gbp" \
++  -d "line_items[0][price_data][product]={{PRODUCT_ID}}" \
++  -d "line_items[0][price_data][recurring][interval]=month" \
++  -d "line_items[0][quantity]=1" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
+ ```
+ 
+ If you also need to create products inline, you can do so with [product_data](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-price_data-product_data):
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price_data][currency]"=gbp\
+-  -d "line_items[][price_data][product_data][name]"=T-shirt \
+-  -d "line_items[][price_data][unit_amount]"=2000 \
+-  -d "line_items[][quantity]"=1 \
+-  -d "mode"="subscription" \
+-  -d success_url="https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price_data][currency]=gbp" \
++  -d "line_items[0][price_data][product_data][name]=T-shirt" \
++  -d "line_items[0][price_data][unit_amount]=2000" \
++  -d "line_items[0][price_data][recurring][interval]=month" \
++  -d "line_items[0][quantity]=1" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
+ ```
+ 
+ ## Optional: Existing customers [Server-side]
+@@ -355,7 +350,7 @@
+ 
+ #### Customers v1
+ 
+-If you’ve previously created a *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) object to represent a customer, use the [customer](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-customer) argument to pass their `Customer` ID when creating a Checkout Session. This ensures that all objects created during the Session are associated with the correct `Customer` object.
++If you’ve previously created a *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) object to represent a customer, use the [customer](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-customer) argument to pass their `Customer` ID when creating a Checkout Session. This ensures that all objects created during the Session are associated with the correct `Customer` object.
+ 
+ When you pass a `Customer` ID, Stripe also uses the email stored on the `Customer` object to prefill the email field on the Checkout page. If the customer changes their email on the Checkout page, it will be updated on the `Customer` object after a successful payment.
+ 
+@@ -375,32 +370,28 @@
+ 
+ If you’ve already collected your customer’s email and want to prefill it in the Checkout Session for them, pass [customer_email](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-customer_email) when creating a Checkout Session.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d customer_email="customer@example.com" \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
+-  -d mode=subscription \
+-  -d success_url="https://example.com/success" \
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  --data-urlencode "customer_email=customer@example.com" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+ ## Optional: Handling trials [Server-side]
+ 
+ You can use [trial_end](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-subscription_data-trial_end) or [trial_period_days](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-subscription_data-trial_period_days) on the Checkout session to specify the duration of the trial period. In this example we use `trial_period_days` to create a Checkout session for a subscription with a 30 days trial.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
+-  -d "subscription_data[trial_period_days]"=30 \
+-  -d mode=subscription \
+-  -d success_url="https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d "subscription_data[trial_period_days]=30" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success?session_id={CHECKOUT_SESSION_ID}"
+ ```
+ 
+ Checkout displays the following information automatically for subscriptions with trials:
+@@ -421,33 +412,41 @@
+ 
+ Set [subscription_data.default_tax_rates](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-subscription_data-default_tax_rates) to apply a default tax rate to a subscription started with Checkout.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
+-  -d "subscription_data[default_tax_rates][]"="{{TAX_RATE_ID}}" \
+-  -d mode=subscription \
+-  -d success_url="https://example.com/success"
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d "subscription_data[default_tax_rates][0]={{TAX_RATE_ID}}" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+ You can also specify [line_items.tax_rates](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-tax_rates) or [subscription_data.items.tax_rates](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-subscription_data-items-tax_rates) to apply tax rates to specific plans or invoice line items.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
+-  -d "line_items[][tax_rates][0]"="{{TAX_RATE_ID}}" \
+-  -d "mode"="subscription" \
+-  -d "success_url"="https://example.com/success"
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d "line_items[0][tax_rates][0]={{TAX_RATE_ID}}" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+ #### Dynamic tax rates
++
++### Request to join the preview for manual tax rules
++
++We're working on manual rules, an alternative to dynamic tax rates, which are being deprecated. Join the preview if you're interested.
++
++```bash
++curl https://docs.stripe.com/preview/register \
++  -X POST \
++  -H "Content-Type: application/json" \
++  -H "Referer: https://docs.stripe.com/billing/subscriptions/bacs-debit" \
++  -d '{"email": "EMAIL", "preview": "manual_tax_rules_waitlist_dynamic_tax_rates_preview"}'
++```
+ 
+ > #### Deprecated
+ > 
+@@ -459,17 +458,16 @@
+ 
+ If you’re not collecting shipping or billing addresses, your customer’s country (and postal code where applicable) is used to determine the tax rate. If you haven’t passed a tax rate that matches your customer’s shipping address, billing address, or country, no tax rate is applied.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
+-  -d "line_items[][dynamic_tax_rates][]"="{{FIRST_TAX_RATE_ID}}" \
+-  -d "line_items[][dynamic_tax_rates][]"="{{SECOND_TAX_RATE_ID}}" \
+-  -d "mode"="subscription" \
+-  -d "success_url"="https://example.com/success"
++```curl
++# This example passes two tax rates. Pass more as needed, such as one for each region you sell to.
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d "line_items[0][dynamic_tax_rates][0]={{FIRST_TAX_RATE_ID}}" \
++  -d "line_items[0][dynamic_tax_rates][1]={{SECOND_TAX_RATE_ID}}" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+ > [subscription_data.default_tax_rates](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-subscription_data-default_tax_rates) and [line_items.tax_rates](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-tax_rates) can’t be used in combination with [line_items.dynamic_tax_rates](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-line_items-dynamic_tax_rates).
+@@ -480,35 +478,31 @@
+ 
+ You can apply [coupons](https://docs.stripe.com/billing/subscriptions/coupons.md) to subscriptions in a Checkout Session by setting [discounts](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-discounts). This coupon overrides any coupon on the customer. If you’re creating a subscription with an [existing customer](https://docs.stripe.com/billing/subscriptions/bacs-debit.md#handling-existing-customers), any coupon associated with the customer is applied to the subscription’s *invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice).
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[][price]"="{{PRICE_ID}}" \
+-  -d "line_items[][quantity]"=1 \
+-  -d "discounts[][coupon]"="{{COUPON_ID}}" \
+-  -d "mode"="subscription" \
+-  -d success_url="https://example.com/success"
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
++  -d "line_items[0][quantity]=1" \
++  -d "discounts[0][coupon]={{COUPON_ID}}" \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+ ### Adding customer-facing promotion codes
+ 
+ You can also enable user-redeemable [Promotion Codes](https://docs.stripe.com/billing/subscriptions/coupons.md#promotion-codes) using the [allow_promotion_codes](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-allow_promotion_codes) parameter in Checkout Sessions. When `allow_promotion_codes` is enabled on a Checkout Session, Checkout includes a promotion code redemption box for your customers to use. Create your [coupons](https://docs.stripe.com/billing/subscriptions/coupons.md) and promotion codes through the Dashboard or API in order for your customers to redeem them in Checkout.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/checkout/sessions \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d "line_items[0][price_data][unit_amount]"=2000 \
+-  -d "line_items[0][price_data][currency]"="gbp" \
++```curl
++curl https://api.stripe.com/v1/checkout/sessions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "line_items[0][price_data][currency]=gbp" \
++  -d "line_items[0][price_data][unit_amount]=2000" \
+   -d "line_items[0][price_data][product]={{PRODUCT_ID}}" \
+   -d "line_items[0][price_data][recurring][interval]=month" \
+-  -d "line_items[0][quantity]"=1 \
+-  -d "allow_promotion_codes"="true" \
+-  -d "mode"="subscription" \
+-  -d "success_url"="https://example.com/success"
++  -d "line_items[0][quantity]=1" \
++  -d allow_promotion_codes=true \
++  -d mode=subscription \
++  --data-urlencode "success_url=https://example.com/success"
+ ```
+ 
+ ## See also

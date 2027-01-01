@@ -16,6 +16,9 @@ tags: [stripe, multicapture, capture, payment-intents, checkout, ic-plus, connec
 
 ## Availability
 
+> [!warning] Contradiction
+> The May online guide's online-only scope and 50-capture total do not cover the November Terminal early-access guide, which documented card-present payments and up to 50 non-final captures plus one final capture. See [[source-stripe-terminal-features-multicapture]] for the November 7, 2026 evidence.
+
 - Stripe offers multicapture to users on IC+ pricing. The May guide directs blended-pricing users seeking access to contact Stripe support.
 - Multicapture supports only online card payments and requires manual capture. The guide lists Amex, Visa, Discover, Mastercard, Cartes Bancaires, Diners Club, CUP and JCB. CUP is US only. JCB is available in the US, Canada, Australia and New Zealand.
 - Up to 50 captures per PaymentIntent. Separate charges and transfers using `source_transaction` are outside the supported Connect flows.
@@ -40,6 +43,8 @@ The May sample uses `open` for remounting and `complete` for return-page messagi
 - On an **already partially captured** payment, send `amount_to_capture: 0` with `final_capture: true` to release the remainder and finalize the Intent as `succeeded`.
 
 See May raw lines 137–222 and 293–308. For the separate May beta-to-GA migration, see [[source-stripe-flexible-features-migration#Multicapture|the multicapture migration guide]]. Its preconfirmation request, example `Stripe-Version` header, HTTP 400 when attempting the full remaining amount with `final_capture: false`, non-final event change and GA release without a refund object are dated to that migration context.
+
+- [[source-stripe-api-payment-intents-capture]] — Capture API parameter reference for final_capture.
 
 ## Webhooks
 

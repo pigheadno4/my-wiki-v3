@@ -1,0 +1,36 @@
+--- raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-11-07.md
++++ raw/stripe-connect-marketplace-tasks-refunds-disputes-2026-12-29.md
+@@ -17,7 +17,7 @@
+ 
+ For payments using indirect charges, with or without `on_behalf_of`, Stripe always debits refunds, disputed amounts, and associated fees from your platform balance. In most cases, you can recover refunds and disputed funds from the connected account by reversing the transfer. Your platform balance is automatically debited for the disputed amount and fee.
+ 
+-If a connected account’s balance becomes negative (due to a dispute or refund), Stripe holds a reserve on its available balance. For accounts in the US or Canada, if [payments.debit_negative_balances](https://docs.stripe.com/api/accounts/object.md#account_object-settings-payouts-debit_negative_balances) is set to `true`, Stripe automatically attempts to debit the connected account’s external account to cover the negative balance.
++If a connected account’s balance becomes negative (due to a dispute or refund), Stripe holds a [reserve](https://docs.stripe.com/connect/account-balances.md#understanding-connected-reserve-balances) on your platform’s available balance. If [payments.debit_negative_balances](https://docs.stripe.com/api/balance-settings/object.md#balance_settings_object-payments-debit_negative_balances) is set to `true` and the connected account’s external account is in a [supported country](https://docs.stripe.com/connect/account-balances.md#automatically-debit-connected-accounts), Stripe automatically attempts to debit that external account to cover the negative balance.
+ 
+ Additionally, some actions, such as refunds and chargebacks, create negative transactions in your Stripe account. When handling these transactions, Stripe attempts to avoid causing negative balances. Learn more about [accounting for negative balances](https://docs.stripe.com/connect/account-balances.md#accounting-for-negative-balances).
+ 
+@@ -56,7 +56,7 @@
+ Follow these guidelines to effectively respond to disputes and chargebacks after they occur:
+ 
+ - If connected accounts have negative balances, Stripe can attempt to debit their external accounts if [payments.debit_negative_balances](https://docs.stripe.com/api/balance-settings/object.md?api-version=preview#balance_settings_object-payments-debit_negative_balances) is set to `true`. Use Connect embedded components to allow them to respond to disputes directly.
+-- Create a form for businesses to upload information and evidence to counter a dispute. Replicate the [dispute.evidence](https://docs.stripe.com/api/issuing/disputes/create.md?api-version=2025-07-30.preview&rds=1#create_issuing_dispute-evidence) field in the Stripe API to understand what information to collect.
++- Create a form for businesses to upload information and evidence to counter a dispute. Replicate the [evidence](https://docs.stripe.com/api/disputes/update.md#update_dispute-evidence) parameter of the Disputes API to understand what information to collect.
+ - Set up webhooks for `charge.dispute.created` events to automate your response and streamline the process.
+ 
+ Stripe debits dispute amounts and fees from your platform account if you use [destination charges](https://docs.stripe.com/connect/destination-charges.md) and [separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md). You can manage disputes through the Dashboard or the [Disputes API](https://docs.stripe.com/api/disputes.md).
+@@ -112,7 +112,7 @@
+ 
+ Stripe handles refunds for the following charge types:
+ 
+-- **For destination charges and separate charges and transfers**: If your platform’s balance doesn’t have sufficient funds when issuing the refund, the refund status is set to `pending`. After enough funds are available, Stripe processes pending refunds and updates their status to `successful`.
++- **For destination charges and separate charges and transfers**: If your platform’s balance doesn’t have sufficient funds when issuing the refund, card refunds are set to `pending`, and refunds for other payment method types fail. After enough funds are available, Stripe processes pending refunds and updates their status to `succeeded`.
+ - **For standard pricing businesses**: Fees might apply for refunds when bank transfers are used. For all other payment methods, there are no fees for issuing refunds; however, processing fees from the original transaction aren’t returned.
+ - **For custom pricing businesses**: Refund fees might vary based on your fee schedule with Stripe.
+ 
+@@ -134,5 +134,5 @@
+ 
+ - [Respond to disputes](https://docs.stripe.com/disputes/responding.md)
+ - [Dispute categories](https://docs.stripe.com/disputes/categories.md)
+-- [Prevent disputes and fraud](https://docs.stripe.com/disputes/prevention.md)
++- [Prevent disputes and fraud](https://docs.stripe.com/risk/fraud.md)
+ - [Use Radar with Connect](https://docs.stripe.com/connect/radar.md)

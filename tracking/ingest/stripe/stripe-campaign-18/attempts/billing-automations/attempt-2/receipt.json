@@ -1,0 +1,76 @@
+{
+  "job_id": "billing-automations",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/billing/automations",
+  "raw_path": "raw/stripe-billing-automations-2026-11-07.md",
+  "raw_sha256": "f4f84bd6d2c8d905ca5a61803c19fe272bd890053bdd6f246e49d6e70641d691",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 80
+    },
+    {
+      "start": 81,
+      "end": 147
+    }
+  ],
+  "quotes": [
+    {
+      "text": "is no longer set in `invoice.payment_failed` webhooks but is set in `invoice.updated` webhooks.",
+      "location": "raw/stripe-billing-automations-2026-11-07.md:27"
+    },
+    {
+      "text": "When you cancel a subscription, the Automation immediately stops running.",
+      "location": "raw/stripe-billing-automations-2026-11-07.md:69"
+    },
+    {
+      "text": "Stripe checks their filter conditions in priority order and runs the first one that matches.",
+      "location": "raw/stripe-billing-automations-2026-11-07.md:84"
+    },
+    {
+      "text": "If an automation executes, it ignores your global settings.",
+      "location": "raw/stripe-billing-automations-2026-11-07.md:86"
+    },
+    {
+      "text": "you can let them finish or immediately cancel all of them.",
+      "location": "raw/stripe-billing-automations-2026-11-07.md:96"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe link line 7",
+      "finding": "Root routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Subscription concept and relevant retry/source search",
+      "finding": "Subscription lifecycle routes exist without a matching no-code Billing Automations guide."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions.md",
+      "scope": "Source links and retry warning lines 239–251",
+      "finding": "Links lifecycle and collection rules and qualifies initial-payment recovery."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-overview.md",
+      "scope": "Payment failure guidance line 47",
+      "finding": "Covers initial vs recurring failures and Smart Retries but not automation priority and event-field change."
+    }
+  ],
+  "findings": [
+    "Dashboard Billing Automations combine a trigger, optional filters and sequenced actions/delays. Six triggers distinguish new payment failures on subscription versus standalone, invoice due/finalized/overdue and cancellation; action eligibility and termination vary.",
+    "First matching automation per event wins in priority order and skips global settings. Existing executions can finish or be canceled when switched off. next_payment_attempt shifts from invoice.payment_failed to invoice.updated when using automations.",
+    "Cancel action immediately stops the automation and disables new invoices/automatic collection. The annual-dunning recipe then places mark-uncollectible afterwards, leaving that later step's execution unclear."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Priority override, webhook field change, trigger termination and cancellation sequencing are consequential integration behaviors without dedicated current wiki coverage.",
+  "proposed_routing": "Add Billing Automations under the provider index and cross-link from Stripe Subscriptions and its subscription webhooks/source. Keep off-session and orchestration retries separately scoped.",
+  "uncertainties": [
+    "No account entitlement, exact equality behavior for the $100 example, action timing guarantee or live recovery is established. The cancel/action example conflicts with documented immediate termination."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/automations documents Dashboard rule workflows using triggers, optional filters and sequenced actions/delays (raw lines 9-25). The six triggers include due-date upcoming (collection_method=send_invoice only), finalized, overdue (send invoice type only), subscription canceled, and the first failed payment attempt of a subscription invoice or of a standalone invoice. Paid or voided terminates the documented invoice-triggered runs; turning off auto_advance also terminates finalized, overdue and both invoice payment failure runs. Those rules are stated for invoice triggers (raw lines 29-42). Filters may use customer/invoice metadata, converted amount, interval and product (raw lines 44-56). The first matching automation wins and bypasses global settings. The conditional example uses default settings when the invoice does not meet the filter, illustrating below $100 and leaving exactly $100 unstated. Switching off offers finish or cancel for in-progress executions. When using Automations, next_payment_attempt is set in invoice.updated instead of invoice.payment_failed (raw line 27 and raw lines 78-98). Cancel stops new subscription invoices, disables automatic collection of existing subscription invoices by setting auto_advance=false and immediately terminates the running automation. The annual example places mark uncollectible after cancellation, leaving that sequence unresolved (raw line 69 and raw lines 110-117).",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/automations. The provider's Subscriptions concept and overview cover recurring recovery and Smart Retries, leaving trigger priority, default override, cancellation sequencing and webhook-field placement as factual gaps (raw line 27 and raw lines 64-98). Add a Billing Automations source and route from Subscriptions and webhook coverage, preserving trigger-specific scope and the unresolved annual-dunning recipe order (raw lines 29-42, raw line 69 and raw lines 110-117). Dashboard and detail links are navigation."
+  }
+}

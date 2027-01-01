@@ -1,0 +1,51 @@
+{
+  "job_id": "changelog-endive-2026-09-30-v1-treasury-ach-return-codes",
+  "attempt": 1,
+  "raw_sha256": "41d10d12a08d2866677527609f2cb6a8e057c44acf0b4e99fd15540481fac42c",
+  "source_page": "---\ntitle: \"November 2026 Treasury InboundTransfer Object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-03\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/treasury/inbound_transfers/object\"\nraw_files:\n  - \"stripe-changelog-endive-2026-09-30-v1-treasury-ach-return-codes-2026-11-07.md\"\n  - \"stripe-changelog-acacia-2024-11-20-inbound-transfers-optional-pm-2026-11-07.md\"\n  - \"stripe-api-treasury-inbound-transfers-object-2026-11-07.md\"\ntags: [stripe, treasury, inbound-transfers, api-reference]\n---\n\n## InboundTransfer lifecycle and returns\n\nA `treasury.inbound_transfer` identifies the FinancialAccount receiving funds and exposes the nullable origin PaymentMethod to debit and its nullable details. The amount is documented in cents. `cancelable` is true if the transfer can be canceled. Some payment networks do not support the statement descriptor. (Raw lines 13–31, 39–40 and 54–64.)\n\n- [[source-stripe-api-treasury-inbound-transfers-cancel#Cancel an existing InboundTransfer]] — Cancel an Inbound Transfer that can still be canceled, using the separately documented operation.\n\nThe transfer is `processing` after creation while pending. It becomes `succeeded` once funds are confirmed and a Transaction is created and posted, or `failed` if the transfer fails. The enum also includes `canceled`. A return after success sets the separate nullable `returned` flag to true. Nullable `failure_details` is populated when `status=failed` or `returned=true`. The object also includes status-transition timestamps and a nullable, expandable associated Transaction. (Raw lines 36–37 and 60–78.)\n\n> [!warning] Contradiction\n> The Object description says returned transfers have failure details (raw lines 36–37). The non-live Return fixture shows `returned=true` with `failure_details: null` (Return raw lines 28, 34 and 61). The captures leave the cause unresolved. See [[source-stripe-api-treasury-inbound-transfers-test-mode-return#Simulate return after success]].\n\nThe JSON example is empty. Field descriptions supply the lifecycle contract and leave detailed failure reasons and return timing to other references. (Raw lines 9–11, 36–37 and 60–78.)\n\n### November 2024 Acacia InboundTransfer origin payment method\n\nThe `2024-11-20.acacia` REST table changes Treasury v1 `InboundTransfer.origin_payment_method` from `string` to `nullable(string)` on the response resource. The prose relates the change to other money movement rails such as check deposits and says ACH Inbound Transfers still require and return `origin_payment_method`. The prose hyperlink's fragment names `origin_payment_method_details`. The REST table names `origin_payment_method` as the changed field (changelog raw lines 5–23, 61–68).\n\nSee [[source-stripe-api-treasury-inbound-transfers-create|InboundTransfer Create]] for the separate v1 input requirements. The changelog records a response change and supplies no check-deposit Create workflow. The [[source-stripe-api-changelog#Named release families and preview companions|API changelog]] provides version navigation.\n\n### September 2026 Endive Treasury ACH return codes\n\nThe September 30, 2026 Endive changelog adds the raw ACH return code and reason when available on these Treasury v1 responses (changelog raw lines 9–13).\n\n| Resource and condition | Raw ACH details | Existing normalized code |\n| --- | --- | --- |\n| Returned [[source-stripe-api-treasury-outbound-payments-object#OutboundPayment lifecycle and destination arrival\\|OutboundPayment]] or [[source-stripe-api-treasury-outbound-transfers-object#OutboundTransfer lifecycle and destination arrival\\|OutboundTransfer]] | `returned_details.network_details.ach` | `returned_details.code` |\n| Failed or returned InboundTransfer | `failure_details.network_details.ach` | `failure_details.code` |\n\nStripe says integrations that only use normalized codes require no change for this addition. Direct REST without an SDK uses `Stripe-Version: 2026-09-30.endive` for the upgrade (changelog raw lines 13–24). The changelog does not enumerate ACH return codes or prescribe retries. Its qualifier “when available” leaves individual field presence and the separate InboundTransfer fixture discrepancy above unresolved.\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-treasury-money-movement#Inbound Transfers|Treasury Inbound Transfers]]\n- [[source-stripe-api-treasury-inbound-transfers|Inbound Transfers API]]\n- [[source-stripe-api-treasury-inbound-transfers-cancel|Cancel an InboundTransfer]]\n- [[source-stripe-api-treasury-inbound-transfers-test-mode-return|Test-mode InboundTransfer Return]]\n- [[stripe-treasury-transactions#Transactions|Treasury Transactions]]\n\n- [[raw/stripe-api-treasury-inbound-transfers-list-2026-11-07]] — List Inbound Transfers with the required Financial Account and optional status filter. The List introduction and v1 family describe different movement directions.\n\n- [[raw/stripe-api-treasury-inbound-transfers-retrieve-2026-11-07]] — Inbound Transfers Retrieve endpoint.\n\n- [[raw/stripe-api-treasury-inbound-transfers-test-mode-succeed-2026-11-07]] — Test helper for Inbound Transfers, succeed operation.\n\n- [[source-stripe-api-treasury-financial-account-features-object]] — Separate Treasury Financial Account Features object and detailed status fields.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-endive-2026-09-30-v1-treasury-ach-return-codes-2026-11-07|September 30, 2026 Endive Treasury v1 ACH return codes changelog]]\n- [[raw/stripe-changelog-acacia-2024-11-20-inbound-transfers-optional-pm-2026-11-07|Treasury InboundTransfer origin PaymentMethod, 2024-11-20.acacia]]\n- [[raw/stripe-api-treasury-inbound-transfers-object-2026-11-07|November 2026 Treasury InboundTransfer Object reference]]\n",
+  "quotes": [
+    {
+      "text": "raw ACH return codes and return reasons when an ACH transfer fails or is returned.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-v1-treasury-ach-return-codes-2026-11-07.md:9"
+    },
+    {
+      "text": "for returned v1 OutboundPayments and v1 OutboundTransfers",
+      "location": "raw/stripe-changelog-endive-2026-09-30-v1-treasury-ach-return-codes-2026-11-07.md:9"
+    },
+    {
+      "text": "for failed or returned v1 InboundTransfers.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-v1-treasury-ach-return-codes-2026-11-07.md:9"
+    },
+    {
+      "text": "Integrations that don’t need raw ACH details require no changes.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-v1-treasury-ach-return-codes-2026-11-07.md:13"
+    },
+    {
+      "text": "Stripe-Version: 2026-09-30.endive",
+      "location": "raw/stripe-changelog-endive-2026-09-30-v1-treasury-ach-return-codes-2026-11-07.md:21"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-endive-2026-09-30-v1-treasury-ach-return-codes-reciprocal",
+        "target_path": "wiki/concepts/stripe-treasury-money-movement.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Inbound Transfers",
+        "proposed_markdown": "- [[source-stripe-api-treasury-inbound-transfers-object#September 2026 Endive Treasury ACH return codes|September 2026 Endive Treasury ACH return codes]] — September 2026 Endive Treasury v1 ACH diagnostics with separate inbound and outbound states and paths",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-v1-treasury-ach-return-codes-2026-11-07.md",
+  "status": "candidate_ready"
+}

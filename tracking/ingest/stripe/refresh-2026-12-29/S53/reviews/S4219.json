@@ -1,0 +1,300 @@
+{
+  "source/1/checks.json": {
+    "job": "S4219",
+    "stage": "source",
+    "raw_sha256": "3806129e8fe65ecd76226c746d6f3180c5d4ac32f4c56714c1407edcbf43d311",
+    "result_sha256": "34ec37d82d01585b741e092e7b2254bff2c6b396626a51db1997f52aa40518a0",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4219",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payouts-reconciliation.md",
+    "canonical_url": "https://docs.stripe.com/payouts/reconciliation",
+    "raw_path": "raw/stripe-payouts-reconciliation-2026-12-29.md",
+    "raw_sha256": "3806129e8fe65ecd76226c746d6f3180c5d4ac32f4c56714c1407edcbf43d311",
+    "concept": "stripe-payouts",
+    "source_baseline": "50ae1cd9a2ae580c54e52d9561e6cca0971e4ac2cf4707eaffbc27b2b8f11ecb",
+    "concept_baseline": "34e46088dee534e0da5811cc79fae641565e141f37a98cedd4e249f0fee2cf90"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4219",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Payout Reconciliation\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payouts/reconciliation\"\nraw_files:\n  - \"stripe-payouts-reconciliation-2026-12-29.md\"\n  - \"stripe-payouts-reconciliation-2026-11-07.md\"\n  - \"stripe-payouts-reconciliation-2026.md\"\ntags: [stripe, payouts, reconciliation, balance-transactions, api, webhook]\n---\n\n## December 29, 2026 · Payout reconciliation\n\nIdentify the transactions in a Stripe automatic payout through the Dashboard, the payout reconciliation report or the Balance Transactions API. Reconcile manual payouts against the relevant account’s transaction history yourself.\n\n- Filter balance transactions by `payout`. To check for a specific object, compare each returned `source` with its ID across all pages. The `source` filter cannot accompany `payout`, but you can expand `data.source`.\n- Connect platforms must set `Stripe-Account` to the connected account’s ID and use a payout ID from that account. Restricted keys need `balance_read` for connected accounts. Expanding `data.source` when the payout includes application fees also requires `application_fee_read` for connected accounts or the request might return `403`.\n\nThe November 7, 2026 guide described payout filtering and source expansion and ended with a Ruby example (lines 41–53, 85–98, 130–139). The December 29, 2026 guide retains that flow, clarifies how to check for a specific object without combining filters and adds Connect account scope and restricted-key permissions (lines 41–55, 87–98, 143–156).\n\nEvidence — [[raw/stripe-payouts-reconciliation-2026-12-29|Payout reconciliation, December 29]] · Lines 17–29, 41–53, 87–98 and 143–156.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides explain how to identify the transactions in a [[stripe]] automatic payout through the Dashboard, the payout reconciliation report, or the Balance Transactions API.\n\n## Key Rules\n\n- **Automatic payouts** — Stripe tracks the transactions included in payouts it makes on the account's payout schedule.\n- **Manual payouts** — the merchant controls timing and amount and reconciles the payout against its own transaction history.\n- **`payout.reconciliation_completed` webhook** — one way to obtain the payout ID for reconciliation.\n\n- [[source-stripe-data-query-transactions#November 2026 Stripe transactional data queries]] — Balance ledger SQL, transaction joins and automatic payout reconciliation scope.\n\n## API Flow\n\nThe Node.js request examples come from the May guide. The November guide shows the same list and expansion parameters in cURL. See [[source-stripe-api-payouts-object]] for the `reconciliation_status=completed` condition for listing components of a standard automatic payout.\n\n1. Get the payout ID (`po_xxx`) from `payout.reconciliation_completed`, the List Payouts API, or your database. Retrieving that Payout returns properties such as amount, currency, and status. Use the Balance Transactions list for its component entries.\n2. List BalanceTransactions with the automatic payout's ID in the `payout` filter. The default is up to 10 results. Set `limit` to change the page size, and use Stripe's auto-pagination to retrieve every page when reconciling the full payout. See the [November List Balance Transactions API reference](../../raw/stripe-api-balance-transactions-list-2026-11-07.md#L60-L70).\n   ```js\n   stripe.balanceTransactions.list({ payout: 'po_xxx' })\n   ```\n3. Optionally expand source objects inline:\n   ```js\n   stripe.balanceTransactions.list({ payout: 'po_xxx', expand: ['data.source'] })\n   ```\n\n- [[source-stripe-api-expanding-objects#November 2026 response expansion use cases]] — Response expansion use cases, including payouts and source-object access.\n\n## BalanceTransaction `type` Values\n\nExamples include `charge`, `refund`, `stripe_fee`, and `payout` for the payout itself.\n\n## `source` Property\n\nIdentifies the underlying object, such as `ch_xxx` for a Charge or `re_xxx` for a Refund. Expanding `data.source` includes those objects without a separate retrieval call for each entry.\n\n## Related Pages\n\n- [[stripe-payouts]] — payout reconciliation concept\n- [[source-stripe-payouts]] — payout overview\n\n- [[source-stripe-api-reporting-report-run]] — Financial Reporting API Report Runs and result files. Payout reconciliation still uses its documented balance-transaction flow.\n\n- [[source-stripe-api-account-sessions-object#November 2026 Connect embedded payout reconciliation report]] — Embedded payout reconciliation report, capability and Account Session permission.\n\n- [[source-stripe-get-started-account-add-funds#November 2026 adding funds to a Stripe balance]] — Merchant balance funding, eligibility and distinction from Connect funding.\n\n## Raw Sources\n\n- [[raw/stripe-payouts-reconciliation-2026-12-29|December 29, 2026 · Payout reconciliation]]\n\n- [[raw/stripe-payouts-reconciliation-2026-11-07|November 7, 2026 payout reconciliation guide]]\n- [[raw/stripe-payouts-reconciliation-2026|May 11, 2026 payout reconciliation guide]] — verbatim payout reconciliation guide\n",
+    "quotes": [
+      {
+        "text": "You can’t combine the `payout` and `source` parameters in the same request.",
+        "location": "L53"
+      },
+      {
+        "text": "Set the `Stripe-Account` header to the connected account’s ID and pass a payout ID from that account.",
+        "location": "L145"
+      },
+      {
+        "text": "This only works for the connected account’s automatic payouts.",
+        "location": "L154"
+      },
+      {
+        "text": "If you expand `data.source` and the payout includes application fees, the key also needs the `application_fee_read` permission for connected accounts.",
+        "location": "L156"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4219-route",
+          "target_path": "wiki/concepts/stripe-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payouts-reconciliation#December 29, 2026 · Payout reconciliation|Payout reconciliation]] — Stripe payout reconciliation guide for automatic payout itemization, source matching and Connect account permissions.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payouts-reconciliation-2026-12-29.md",
+    "raw_sha256": "3806129e8fe65ecd76226c746d6f3180c5d4ac32f4c56714c1407edcbf43d311",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4219",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the retained automatic payout workflow, pagination, optional source expansion and manual reconciliation responsibility. The December 29 additions at lines 53 and 143–156 support the filter restriction, source matching, connected-account scope and conditional restricted-key permissions. The chapter and both answers preserve these distinctions and the possible 403 response. The dated comparison accurately distinguishes new guidance from unchanged behavior. All four quotes match their current line numbers. The reciprocal route identifies the correct topic and dated chapter. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4219-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:32:28+00:00",
+    "job": "S4219",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8f5fa5da5c0b4faeb3a923bcf6c6c35b730db8f43e4f246f694ea25e34482951",
+    "deadline": 165,
+    "bytes": 40170,
+    "thread_sha256": "5ce891ba9f3f76a92df738df4017e32418be8385617505c0fba1dae9e27b6d6e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18016,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 186,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:32:42+00:00",
+    "elapsed": 14.247687000082806,
+    "answer": "84897b9498402ab9f914b2064a1344904869a4dc804ef87a27f1b9ccbb81cba2"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:32:28+00:00",
+    "job": "S4219",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8f5fa5da5c0b4faeb3a923bcf6c6c35b730db8f43e4f246f694ea25e34482951",
+    "deadline": 165,
+    "bytes": 40170,
+    "thread_sha256": "5ce891ba9f3f76a92df738df4017e32418be8385617505c0fba1dae9e27b6d6e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18016,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 186,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:32:42+00:00",
+    "elapsed": 14.247687000082806,
+    "answer": "84897b9498402ab9f914b2064a1344904869a4dc804ef87a27f1b9ccbb81cba2"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 53,
+        "text": "You can’t combine the `payout` and `source` parameters in the same request."
+      },
+      {
+        "line": 145,
+        "text": "Set the `Stripe-Account` header to the connected account’s ID and pass a payout ID from that account."
+      },
+      {
+        "line": 154,
+        "text": "This only works for the connected account’s automatic payouts."
+      },
+      {
+        "line": 156,
+        "text": "If you expand `data.source` and the payout includes application fees, the key also needs the `application_fee_read` permission for connected accounts."
+      }
+    ],
+    "summary": "Identify the transactions in a Stripe automatic payout through the Dashboard, the payout reconciliation report or the Balance Transactions API. Reconcile manual payouts against the relevant account’s transaction history yourself.",
+    "details": "- Filter balance transactions by `payout`. To check for a specific object, compare each returned `source` with its ID across all pages. The `source` filter cannot accompany `payout`, but you can expand `data.source`.\n- Connect platforms must set `Stripe-Account` to the connected account’s ID and use a payout ID from that account. Restricted keys need `balance_read` for connected accounts. Expanding `data.source` when the payout includes application fees also requires `application_fee_read` for connected accounts or the request might return `403`.",
+    "change": "The November 7, 2026 guide described payout filtering and source expansion and ended with a Ruby example (lines 41–53, 85–98, 130–139). The December 29, 2026 guide retains that flow, clarifies how to check for a specific object without combining filters and adds Connect account scope and restricted-key permissions (lines 41–55, 87–98, 143–156).",
+    "locator": "Lines 17–29, 41–53, 87–98 and 143–156.",
+    "caption": "Stripe payout reconciliation guide for automatic payout itemization, source matching and Connect account permissions.",
+    "definition": "",
+    "answers": [
+      "To identify transactions in a Stripe automatic payout, open it in the Dashboard, use the reconciliation report or list balance transactions filtered by `payout`. Get the ID from `payout.reconciliation_completed`, List Payouts or your database. Retrieving the Payout alone omits its components. The list defaults to 10 results. Adjust `limit` or use auto-pagination and check every page for a complete match. Compare `source` values with the object ID because the `source` and `payout` filters cannot be combined (December 29, 2026, lines 9–29, 41–53). Connect platforms must use the connected account’s `Stripe-Account` header and its own payout ID. Restricted keys need `balance_read` for connected accounts and also `application_fee_read` for connected accounts when expanding `data.source` on payouts containing application fees, or that expansion might return `403`. Reconcile manual payouts yourself against the account’s transaction history (lines 17–19, 143–156).",
+      "Both captures describe automatic payout itemization by payout ID, a default of 10 results, optional `data.source` expansion and responsibility for reconciling manual payouts against your own records (November 7, 2026, lines 11–29, 41–51, 85–96 and December 29, 2026, lines 11–29, 41–51, 87–98). November ended with the Ruby example (lines 130–139). December explicitly rules out combining `payout` and `source` filters and directs readers to compare returned source IDs instead (line 53). It also explains how Connect platforms itemize only automatic payouts using `Stripe-Account` and a payout ID from the same connected account. Restricted keys need connected-account `balance_read` and, when expanding `data.source` for payouts containing application fees, connected-account `application_fee_read` to avoid a possible `403`. Platforms reconcile manual payouts against the connected account’s history (lines 143–156)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:31:59+00:00",
+    "job": "S4219",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d682e0f0521140f210b5e1503546b2f9651e6bbd3bd10e15a78d6be304226adc",
+    "deadline": 165,
+    "bytes": 33465,
+    "thread_sha256": "83af6c27b4677aa9e509437cd43781f30754ef2dfd117800f2fa3ece166b0044",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16307,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 833,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:32:27+00:00",
+    "elapsed": 27.857872583903372,
+    "answer": "28c9789d8cba7f3a79b39544c347894a077d4fb05536e984b74e35e6301b7f44"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:31:59+00:00",
+    "job": "S4219",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d682e0f0521140f210b5e1503546b2f9651e6bbd3bd10e15a78d6be304226adc",
+    "deadline": 165,
+    "bytes": 33465,
+    "thread_sha256": "83af6c27b4677aa9e509437cd43781f30754ef2dfd117800f2fa3ece166b0044",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16307,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 833,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:32:27+00:00",
+    "elapsed": 27.857872583903372,
+    "answer": "28c9789d8cba7f3a79b39544c347894a077d4fb05536e984b74e35e6301b7f44"
+  },
+  "source/approved.json": {
+    "job": "S4219",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4219",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Payout Reconciliation\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payouts/reconciliation\"\nraw_files:\n  - \"stripe-payouts-reconciliation-2026-12-29.md\"\n  - \"stripe-payouts-reconciliation-2026-11-07.md\"\n  - \"stripe-payouts-reconciliation-2026.md\"\ntags: [stripe, payouts, reconciliation, balance-transactions, api, webhook]\n---\n\n## December 29, 2026 · Payout reconciliation\n\nIdentify the transactions in a Stripe automatic payout through the Dashboard, the payout reconciliation report or the Balance Transactions API. Reconcile manual payouts against the relevant account’s transaction history yourself.\n\n- Filter balance transactions by `payout`. To check for a specific object, compare each returned `source` with its ID across all pages. The `source` filter cannot accompany `payout`, but you can expand `data.source`.\n- Connect platforms must set `Stripe-Account` to the connected account’s ID and use a payout ID from that account. Restricted keys need `balance_read` for connected accounts. Expanding `data.source` when the payout includes application fees also requires `application_fee_read` for connected accounts or the request might return `403`.\n\nThe November 7, 2026 guide described payout filtering and source expansion and ended with a Ruby example (lines 41–53, 85–98, 130–139). The December 29, 2026 guide retains that flow, clarifies how to check for a specific object without combining filters and adds Connect account scope and restricted-key permissions (lines 41–55, 87–98, 143–156).\n\nEvidence — [[raw/stripe-payouts-reconciliation-2026-12-29|Payout reconciliation, December 29]] · Lines 17–29, 41–53, 87–98 and 143–156.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides explain how to identify the transactions in a [[stripe]] automatic payout through the Dashboard, the payout reconciliation report, or the Balance Transactions API.\n\n## Key Rules\n\n- **Automatic payouts** — Stripe tracks the transactions included in payouts it makes on the account's payout schedule.\n- **Manual payouts** — the merchant controls timing and amount and reconciles the payout against its own transaction history.\n- **`payout.reconciliation_completed` webhook** — one way to obtain the payout ID for reconciliation.\n\n- [[source-stripe-data-query-transactions#November 2026 Stripe transactional data queries]] — Balance ledger SQL, transaction joins and automatic payout reconciliation scope.\n\n## API Flow\n\nThe Node.js request examples come from the May guide. The November guide shows the same list and expansion parameters in cURL. See [[source-stripe-api-payouts-object]] for the `reconciliation_status=completed` condition for listing components of a standard automatic payout.\n\n1. Get the payout ID (`po_xxx`) from `payout.reconciliation_completed`, the List Payouts API, or your database. Retrieving that Payout returns properties such as amount, currency, and status. Use the Balance Transactions list for its component entries.\n2. List BalanceTransactions with the automatic payout's ID in the `payout` filter. The default is up to 10 results. Set `limit` to change the page size, and use Stripe's auto-pagination to retrieve every page when reconciling the full payout. See the [November List Balance Transactions API reference](../../raw/stripe-api-balance-transactions-list-2026-11-07.md#L60-L70).\n   ```js\n   stripe.balanceTransactions.list({ payout: 'po_xxx' })\n   ```\n3. Optionally expand source objects inline:\n   ```js\n   stripe.balanceTransactions.list({ payout: 'po_xxx', expand: ['data.source'] })\n   ```\n\n- [[source-stripe-api-expanding-objects#November 2026 response expansion use cases]] — Response expansion use cases, including payouts and source-object access.\n\n## BalanceTransaction `type` Values\n\nExamples include `charge`, `refund`, `stripe_fee`, and `payout` for the payout itself.\n\n## `source` Property\n\nIdentifies the underlying object, such as `ch_xxx` for a Charge or `re_xxx` for a Refund. Expanding `data.source` includes those objects without a separate retrieval call for each entry.\n\n## Related Pages\n\n- [[stripe-payouts]] — payout reconciliation concept\n- [[source-stripe-payouts]] — payout overview\n\n- [[source-stripe-api-reporting-report-run]] — Financial Reporting API Report Runs and result files. Payout reconciliation still uses its documented balance-transaction flow.\n\n- [[source-stripe-api-account-sessions-object#November 2026 Connect embedded payout reconciliation report]] — Embedded payout reconciliation report, capability and Account Session permission.\n\n- [[source-stripe-get-started-account-add-funds#November 2026 adding funds to a Stripe balance]] — Merchant balance funding, eligibility and distinction from Connect funding.\n\n## Raw Sources\n\n- [[raw/stripe-payouts-reconciliation-2026-12-29|December 29, 2026 · Payout reconciliation]]\n\n- [[raw/stripe-payouts-reconciliation-2026-11-07|November 7, 2026 payout reconciliation guide]]\n- [[raw/stripe-payouts-reconciliation-2026|May 11, 2026 payout reconciliation guide]] — verbatim payout reconciliation guide\n",
+      "quotes": [
+        {
+          "text": "You can’t combine the `payout` and `source` parameters in the same request.",
+          "location": "L53"
+        },
+        {
+          "text": "Set the `Stripe-Account` header to the connected account’s ID and pass a payout ID from that account.",
+          "location": "L145"
+        },
+        {
+          "text": "This only works for the connected account’s automatic payouts.",
+          "location": "L154"
+        },
+        {
+          "text": "If you expand `data.source` and the payout includes application fees, the key also needs the `application_fee_read` permission for connected accounts.",
+          "location": "L156"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4219-route",
+            "target_path": "wiki/concepts/stripe-payouts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payouts-reconciliation#December 29, 2026 · Payout reconciliation|Payout reconciliation]] — Stripe payout reconciliation guide for automatic payout itemization, source matching and Connect account permissions.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payouts-reconciliation-2026-12-29.md",
+      "raw_sha256": "3806129e8fe65ecd76226c746d6f3180c5d4ac32f4c56714c1407edcbf43d311",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 53,
+          "text": "You can’t combine the `payout` and `source` parameters in the same request."
+        },
+        {
+          "line": 145,
+          "text": "Set the `Stripe-Account` header to the connected account’s ID and pass a payout ID from that account."
+        },
+        {
+          "line": 154,
+          "text": "This only works for the connected account’s automatic payouts."
+        },
+        {
+          "line": 156,
+          "text": "If you expand `data.source` and the payout includes application fees, the key also needs the `application_fee_read` permission for connected accounts."
+        }
+      ],
+      "summary": "Identify the transactions in a Stripe automatic payout through the Dashboard, the payout reconciliation report or the Balance Transactions API. Reconcile manual payouts against the relevant account’s transaction history yourself.",
+      "details": "- Filter balance transactions by `payout`. To check for a specific object, compare each returned `source` with its ID across all pages. The `source` filter cannot accompany `payout`, but you can expand `data.source`.\n- Connect platforms must set `Stripe-Account` to the connected account’s ID and use a payout ID from that account. Restricted keys need `balance_read` for connected accounts. Expanding `data.source` when the payout includes application fees also requires `application_fee_read` for connected accounts or the request might return `403`.",
+      "change": "The November 7, 2026 guide described payout filtering and source expansion and ended with a Ruby example (lines 41–53, 85–98, 130–139). The December 29, 2026 guide retains that flow, clarifies how to check for a specific object without combining filters and adds Connect account scope and restricted-key permissions (lines 41–55, 87–98, 143–156).",
+      "locator": "Lines 17–29, 41–53, 87–98 and 143–156.",
+      "caption": "Stripe payout reconciliation guide for automatic payout itemization, source matching and Connect account permissions.",
+      "definition": "",
+      "answers": [
+        "To identify transactions in a Stripe automatic payout, open it in the Dashboard, use the reconciliation report or list balance transactions filtered by `payout`. Get the ID from `payout.reconciliation_completed`, List Payouts or your database. Retrieving the Payout alone omits its components. The list defaults to 10 results. Adjust `limit` or use auto-pagination and check every page for a complete match. Compare `source` values with the object ID because the `source` and `payout` filters cannot be combined (December 29, 2026, lines 9–29, 41–53). Connect platforms must use the connected account’s `Stripe-Account` header and its own payout ID. Restricted keys need `balance_read` for connected accounts and also `application_fee_read` for connected accounts when expanding `data.source` on payouts containing application fees, or that expansion might return `403`. Reconcile manual payouts yourself against the account’s transaction history (lines 17–19, 143–156).",
+        "Both captures describe automatic payout itemization by payout ID, a default of 10 results, optional `data.source` expansion and responsibility for reconciling manual payouts against your own records (November 7, 2026, lines 11–29, 41–51, 85–96 and December 29, 2026, lines 11–29, 41–51, 87–98). November ended with the Ruby example (lines 130–139). December explicitly rules out combining `payout` and `source` filters and directs readers to compare returned source IDs instead (line 53). It also explains how Connect platforms itemize only automatic payouts using `Stripe-Account` and a payout ID from the same connected account. Restricted keys need connected-account `balance_read` and, when expanding `data.source` for payouts containing application fees, connected-account `application_fee_read` to avoid a possible `403`. Platforms reconcile manual payouts against the connected account’s history (lines 143–156)."
+      ]
+    },
+    "review": {
+      "job_id": "S4219",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the retained automatic payout workflow, pagination, optional source expansion and manual reconciliation responsibility. The December 29 additions at lines 53 and 143–156 support the filter restriction, source matching, connected-account scope and conditional restricted-key permissions. The chapter and both answers preserve these distinctions and the possible 403 response. The dated comparison accurately distinguishes new guidance from unchanged behavior. All four quotes match their current line numbers. The reciprocal route identifies the correct topic and dated chapter. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4219-route"
+      ]
+    },
+    "review_sha256": "84897b9498402ab9f914b2064a1344904869a4dc804ef87a27f1b9ccbb81cba2",
+    "worker_sha256": "28c9789d8cba7f3a79b39544c347894a077d4fb05536e984b74e35e6301b7f44",
+    "baseline": "50ae1cd9a2ae580c54e52d9561e6cca0971e4ac2cf4707eaffbc27b2b8f11ecb"
+  }
+}

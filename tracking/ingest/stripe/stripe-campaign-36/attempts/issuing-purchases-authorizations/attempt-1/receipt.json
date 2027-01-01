@@ -1,0 +1,74 @@
+{
+  "job_id": "issuing-purchases-authorizations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/purchases/authorizations",
+  "raw_path": "raw/stripe-issuing-purchases-authorizations-2026-11-07.md",
+  "raw_sha256": "c90f858e2b9c4b3599280f91dc7ae4c4ce57a407682ea25a6d138ffe52c5034d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 283
+    }
+  ],
+  "quotes": [
+    {
+      "text": "If you don’t approve or decline the `issuing_authorization.request` within 2 seconds",
+      "location": "raw/stripe-issuing-purchases-authorizations-2026-11-07.md:19"
+    },
+    {
+      "text": "the `amount` as `0`",
+      "location": "raw/stripe-issuing-purchases-authorizations-2026-11-07.md:54"
+    },
+    {
+      "text": "`pending_request.amount` corresponding to the requested incremental amount",
+      "location": "raw/stripe-issuing-purchases-authorizations-2026-11-07.md:144"
+    },
+    {
+      "text": "Surplus held funds release back to your available balance immediately.",
+      "location": "raw/stripe-issuing-purchases-authorizations-2026-11-07.md:202"
+    },
+    {
+      "text": "neither you or your connected accounts will receive a webhook event or an authorization record",
+      "location": "raw/stripe-issuing-purchases-authorizations-2026-11-07.md:269"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Routes to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Stripe Issuing concept route at line 5630",
+      "finding": "Provider index points to the Issuing concept."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions, lines 52–85",
+      "finding": "Concept makes approval and capture distinct and locates API evidence, but lacks the complete guide matrix and no-record distinction."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Approval and lifecycle status, March 2025 Basil Issuing authorization expiry status, Pending request and verification history, lines 34–55",
+      "finding": "API source covers status meanings, the exact Basil changelog, and webhook-only pending request scope. It is the comparison route for reconciling the guide's inclusive version wording."
+    }
+  ],
+  "findings": [
+    "There is a pre-webhook gate on funds, card status and spending controls. Some decisions skip the real-time request, but a created event is still sent in the cases described in that section. Separately, declines that never reach Stripe may have neither event nor Authorization record. See raw lines 9-42 and 267-283.",
+    "An approved amount is reserved until capture, void, or uncaptured expiry. A declined Authorization is closed without a hold. Full void returns funds and reports reversed with amount 0. The new-version transition table includes partial capture/reversal and later capture after expiry, and the expiry prose has overlapping version wording at the Basil boundary. See raw lines 48-77.",
+    "For partial authorizations actionable amount depends on is_amount_controllable, with a cashback floor. Incremental requests reuse the original Authorization, and their pending_request amount is incremental, not the top-level approved total. An approved increment extends expiry and affects held balance. Partial reversals affect the original amount and release excess funds immediately. See raw lines 85-211.",
+    "Zero-amount verifications have their own visibility and approval scope. Fuel cases distinguish a status-check amount and default reserve from the final amount, and Fleet hash fields may appear only in an update. The guide distinguishes recurring requests on expired cards, Treasury field references, and request-history outcome diagnostics. See raw lines 214-265."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The normal and exceptional request flow, detailed state matrix, amount controls and no-record boundary extend the existing Authorization object and concept enough to deserve a distinct guide summary.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-purchases-authorizations.md under the Stripe provider index. Cross-link wiki/concepts/stripe-issuing.md#Authorizations and transactions and wiki/sources/source-stripe-api-issuing-authorizations-object.md#Approval and lifecycle status plus #Pending request and verification history.",
+  "uncertainties": [
+    "The guide says Basil or later and Basil or earlier in the same expiry sentence, while its table is Basil and newer. Retain this overlap and separately route the precise existing March release evidence.",
+    "Network fallback can differ from Stripe decisions and the raw includes no account-specific runtime outcome, exceptional late-capture deadline, or proof that an unrecorded decline reached Stripe."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/purchases/authorizations describes a dated Issuing flow checking funds, active card and spending controls before any real-time request. Qualifying requests can be handled via a direct webhook response, with a two-second deadline and timeout settings. Some decisions skip the request event yet retain a created event. Other declines can have neither a webhook nor Authorization record (raw lines 9-42, raw lines 267-283). Approval reserves funds through capture, void or expiry; decline closes without a hold, void returns the amount and sends reversed status, and newer status outcomes depend on full versus partial reversals/captures and expiry. The expiry wording overlaps at the 2025-03-31.basil boundary (raw lines 48-77). The guide distinguishes merchant versus card currency, controllable partial approvals and the full cashback floor, incremental requests on the same object with pending incremental rather than top-level aggregate amount, and release on a partial reversal (raw lines 79-211). It also covers zero-amount verification visibility, fuel pre-holds and later Fleet fields, recurring requests on expired cards, Treasury resource links and request-history outcomes including network fallback (raw lines 214-265).",
+    "Q2": "https://docs.stripe.com/issuing/purchases/authorizations warrants source_required for the operational state matrix, special amount and recurring cases, and distinction between no real-time request and no Authorization record (raw lines 35-77, raw lines 85-238, raw lines 267-283). Add wiki/sources/source-stripe-issuing-purchases-authorizations.md linked from the Stripe index, wiki/concepts/stripe-issuing.md#Authorizations and transactions and the relevant Authorization object headings. Use this dated primary for the guide-level lifecycle, while keeping the exact Basil changelog route to resolve the comparison and linked real-time, spending and test-helper pages as navigation. Preserve the overlapping Basil prose, approval-state and amount distinction, conditional network fallback, and absence of account-specific evidence (raw lines 48-77, raw lines 144-186, raw lines 240-265)."
+  }
+}

@@ -51,6 +51,8 @@ For cancellation, the November guide permits disabling proration only when `canc
 - Discounts already on the subscription are baked into the proration amount
 - **Mixed-call rule**: if a discount change and a proration trigger happen in the same API call, the proration is calculated using the **modified discount state**
 
+- [[source-stripe-subscriptions-billing-mode#September 2025 Clover itemized proration discounts|September 2025 Clover itemized proration discounts]] — The September 30, 2025 Clover release documents gross and net fields for itemized flexible-mode prorations, the included default in its request example, and a one-way migration that can leave mixed line representations.
+
 ## Preview
 
 ```js
@@ -65,11 +67,19 @@ Doesn't modify the subscription. Stripe prorates to the second — lock with `pr
 
 ## Unpaid invoice edge case
 
-Stripe credits for unused time even if the prior invoice is unpaid. To avoid crediting for time not yet paid:
+Under the standard proration behavior described in the May and November guides, a subscription change can credit unused time while the current-period invoice is unpaid. The standard guide gives these steps to avoid that outcome.
 
 1. Set `proration_behavior=none` on the update
 2. Either create a one-off invoice manually (keeps billing period) or set `billing_cycle_anchor=now` (resets period)
 3. Void the old invoice to prevent double-payment if customer later pays
+
+The November 2026 account-level public preview offers optional **credit proration deferral** for newly created credits. Default **Never deferred**, automatic-charge subscriptions only, or all collection methods controls which generated credits carry `defer_until_credited_items_resolved`. Pending debit and credit can share one invoice. If the debit was invoiced and remains unpaid, the credit is held until payment for inclusion on the next invoice. The preview is a separate control from `proration_behavior=none`. See [[source-stripe-billing-subscriptions-credit-proration-deferral]].
+
+- [[source-stripe-billing-subscriptions-manage-fraud#Payment-gated updates and credits]] — Unpaid-service credits alongside the nonpayment risk controls.
+
+- [[source-stripe-billing-scripts-prorations]] — Billing scripts prorations.
+
+- [[raw/stripe-changelog-endive-2026-09-30-invoicing-rules-for-invoice-items-2026-11-07]] — 2026-09-30.endive reference. Dated Invoice Item invoicing rules and credit timing.
 
 ## Credit prorations: classic vs flexible billing_mode
 
@@ -91,8 +101,14 @@ The flexible example uses proportional `discount_amounts` from the original invo
 
 ## Manual prorations
 
-To calculate an adjustment outside Stripe, pass `add_invoice_items` with a negative `unit_amount` to CreateSubscription, UpdateSubscription, CreateSubscriptionSchedule, or UpdateSubscriptionSchedule. A manually created negative invoice item is not automatically classified as a Stripe proration; see [[source-stripe-subscriptions-prorations]].
+For a manually calculated credit, use a negative `unit_amount`. Pass `add_invoice_items` when creating or updating a subscription and `phases.add_invoice_items` when creating or updating a subscription schedule. Stripe does not automatically classify a manual negative item as a proration. See [[source-stripe-subscriptions-prorations#December 29, 2026 · Prorations|manual adjustment fields]].
 
 ## Sources
 
 - [[source-stripe-subscriptions-prorations]] — May and November 2026 Stripe guide captures: item classification, behavior controls, credit attribution, classic/flexible examples, preview and unpaid-invoice handling
+
+## December 2026 documentation
+
+- [[source-stripe-invoicing-combine-proration-line-items#December 29, 2026 · Combine proration line items|Combine proration line items]] — Stripe Invoicing private preview guide for enabling account-wide Dashboard grouping of credit and debit pairs per subsequent change to each flexible-mode subscription item, with no change to billed amounts or API resources.
+
+- [[source-stripe-subscriptions-prorations#December 29, 2026 · Prorations|Prorations]] — Stripe subscription prorations guide covering invoice display, manual subscription and schedule credits, previews and per-request billing controls.

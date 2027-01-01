@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S1139",
+    "stage": "source",
+    "raw_sha256": "abd702b9142f722b5caf2166927f8c02292c6682a4993c25a71f17cefef1c4cb",
+    "result_sha256": "cfd02d794c6ee7e3c1b741dd50350f100be8873b2b979a2065c49bc87826171e",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1139",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-checkout-subscriptions-quickstart.md",
+    "canonical_url": "https://docs.stripe.com/billing/quickstart",
+    "raw_path": "raw/stripe-billing-quickstart-2026-12-29.md",
+    "raw_sha256": "abd702b9142f722b5caf2166927f8c02292c6682a4993c25a71f17cefef1c4cb",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "27c3852452bd613824054859a4c4780cd3f5371bfb940dd3f696b7d782be4284",
+    "concept_baseline": "e6ea96a33f7cccc55319d9129b5edeabd7927efcc094e9ee38c1c73b3136e073"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1139",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Prebuilt Subscription Page with Checkout (Quickstart)\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/quickstart\"\nraw_files:\n  - \"stripe-billing-quickstart-2026-12-29.md\"\n  - \"stripe-billing-quickstart-2026-11-07.md\"\n  - \"stripe-checkout-subscriptions-quickstart-2026.md\"\ntags: [stripe, subscriptions, checkout, billing, quickstart, entitlements, customer-portal, trial, automatic-tax]\n---\n\n## December 29, 2026 · Build a prebuilt subscription page with Stripe Checkout\n\nThe developer creates a subscription-mode Checkout Session using a recurring Price resolved on the server and redirects the customer to Stripe-hosted Checkout. After successful payment and the success-page redirect, the application must verify that the subscription is `active` before granting paid access.\n\n- Configure the customer portal in the same sandbox as the API keys and recurring Price before testing it. Use the corresponding Customer or customer-configured Account identity to create the portal Session. Stripe recommends storing that identity with the authenticated user in production.\n- Set `STRIPE_WEBHOOK_SECRET` for `/webhook`. For feature access, listen for `entitlements.active_entitlement_summary.updated` and list the customer's active entitlements. The sample handlers log events or leave fulfillment calls commented out. A success message alone cannot establish access eligibility.\n\nOn 2026-11-07 the portal example retrieved `customer_id` and the React server instructions described automatic browser startup (lines 63, 235–241, 261–265). On 2026-12-29 the example retrieves `customer_account`, portal testing explicitly requires matching sandbox configuration, and React testing calls for Node.js 22.12 or later with both processes running (lines 63, 251–259, 279–289, 411–423). Both captures retain both customer models and the post-payment `active` check (November lines 17, 245 and December lines 17, 263).\n\nEvidence — [[raw/stripe-billing-quickstart-2026-12-29|Build a prebuilt subscription page with Stripe Checkout, December 29]] · 2026-12-29 lines 23–37, 51–63, 227–267 and 411–423 cover pricing, entitlements, portal setup, fulfillment and React testing. Lines 578–705 show the Node.js Session alternatives and webhook handler.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe Billing's hosted [[stripe-checkout]] subscription quickstart demonstrates a product with a recurring Price, a Checkout Session in `subscription` mode, a customer portal, and webhook and entitlement guidance. Its event-handler snippets log events or leave fulfillment calls commented; they do not implement entitlement grants. It is a sample integration, not a separate product or proof of successful payment. The 2026-11-07 webpage capture expands the visible instructions and snippets; the 2026-05-12 structured-UI capture remains separate historical evidence. See [[stripe-subscriptions]] and [[stripe-entitlements]].\n\n## Key takeaways\n\n- For the November sample, create or select a Product with a recurring Price and set the Price's lookup key. The server resolves that key to a Price ID for the Checkout Session. Keep authoritative price, availability, and other sensitive inventory information on the server; the client submits a lookup key, not a trusted amount. Set `mode: 'subscription'` and redirect to the returned hosted Session URL. The success URL must be publicly accessible; the sample puts `session_id={CHECKOUT_SESSION_ID}` in its query string.\n- The sample presents either a customer-configured Account or a Customer identity. Its portal flow creates a portal Session for the corresponding identity and redirects to that Session's URL. The example derives the customer from the Checkout Session ID, while recommending that production integrations store the identity with the authenticated user. The May capture called Accounts v2 “recommended in most cases”; that is dated May wording, absent from the November capture, not evidence of reversal.\n- A success-page message or redirect is not an access decision. The November quickstart says that after successful payment and redirect, the sample should verify the subscription is `active` before granting subscribed products and features. For feature entitlements it directs listening to active-entitlement summary events and using the list active entitlements API for the customer. Its `/webhook` instruction calls for the signing secret in `STRIPE_WEBHOOK_SECRET`. See [[stripe-checkout]] for the broader webhook and delayed-payment fulfillment pattern.\n- The May capture's detailed React client and Node.js/Express excerpt is one visible choice, while its structured-UI header also lists HTML/React frontends and Ruby, Node.js, PHP, Python, Go, .NET, and Java backends. The November flattened capture exposes more language and UI variants, but repeats `success_url`, `subscription_data`, `customer`/`customer_account`, and portal creation alternatives in adjacent code. These are not a single copy-paste runnable program. The May Node portal excerpt retrieves a Checkout Session but does not create the portal Session before redirecting to `portalSession.url`.\n\n## Detail locators\n\n- November setup and flow: Product, recurring Price, lookup key, features and payment methods (raw lines 23–41); preview, Checkout, success, and portal pages (43–63); server-side Price selection, subscription mode, success URL, redirects and active-status check (211–249).\n- November code variants: library setup (65–209); HTML/React and multi-language snippets (427–1530); duplicated Node identity/portal branches (620–665); run variants (1531–1718). Use the interactive builder's chosen variant rather than combining the flattened alternatives.\n- November optional features and tests: three test-card scenarios (387–395); trial days must be at least 1, with `pause` or `cancel` for a trial without a payment method at its end (401–409); billing-cycle anchor (411–417); activate Stripe Tax before enabling automatic tax (419–425).\n- May historical capture: structured UI choices (3–4), Accounts v2 wording (12), five named webhook events and signature-verification description (68–78), test cards (80–90), optional trial/anchor/tax notes (92–96), React excerpt (98–182), Node excerpt and incomplete portal branch (184–285).\n\n## Related\n\n- [[stripe]] — company\n- [[stripe-subscriptions]] — subscription lifecycle and provisioning\n- [[stripe-checkout]] — hosted Checkout and broader fulfillment states\n- [[stripe-entitlements]] — feature access and active-entitlement routes\n- [[source-stripe-subscriptions-overview]] — lifecycle and status guide\n\n## Raw Sources\n\n- [[raw/stripe-billing-quickstart-2026-12-29|December 29, 2026 · Build a prebuilt subscription page with Stripe Checkout]]\n\n- [[raw/stripe-billing-quickstart-2026-11-07|Stripe Billing hosted subscription quickstart — captured 2026-11-07]]\n- [[raw/stripe-checkout-subscriptions-quickstart-2026|Structured-UI quickstart and React/Node excerpt — captured 2026-05-12]]\n",
+    "quotes": [
+      {
+        "text": "in the same sandbox as your API keys and recurring price.",
+        "location": "L253"
+      },
+      {
+        "text": "After a successful payment and redirect to the success page, verify that the subscription status is `active` and grant your customer access to the products and features they subscribed to.",
+        "location": "L263"
+      },
+      {
+        "text": "Install Node.js 22.12 or later. Keep your server running.",
+        "location": "L413"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1139-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-checkout-subscriptions-quickstart#December 29, 2026 · Build a prebuilt subscription page with Stripe Checkout|Build a prebuilt subscription page with Stripe Checkout]] — Stripe’s December 29, 2026 hosted Checkout subscription quickstart covers same-sandbox portal testing and the `active` status check after successful payment and redirect.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-billing-quickstart-2026-12-29.md",
+    "raw_sha256": "abd702b9142f722b5caf2166927f8c02292c6682a4993c25a71f17cefef1c4cb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1139",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. Both captures support the existing hosted Checkout fulfillment guidance at topic line 158. The source and both standalone answers accurately distinguish the changed portal example, sandbox prerequisite, React setup and conditional Java signature handling from the retained customer models and post-payment access check. The three quotes match December lines 253, 263 and 413. The reciprocal caption preserves the testing and fulfillment conditions and resolves to the dated chapter. Local checks reported no findings. No material grounding or navigation issues remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1139-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:22:19+00:00",
+    "job": "S1139",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e97271da894ee0211d2fe2b73110c8220a6833d78bc5b0b208e26d7c1df4475e",
+    "deadline": 245,
+    "bytes": 165878,
+    "thread_sha256": "c5b5ff3031726b6370187c5ac17b7ad4172c1185edc7a8f39a53f06cab3fd381",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 49005,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 187,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-30T00:22:29+00:00",
+    "elapsed": 9.745640625013039,
+    "answer": "7784ba3ac7743f592eab0669d45e0912df32c931a29cc91449d470235b54c811"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:22:19+00:00",
+    "job": "S1139",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e97271da894ee0211d2fe2b73110c8220a6833d78bc5b0b208e26d7c1df4475e",
+    "deadline": 245,
+    "bytes": 165878,
+    "thread_sha256": "c5b5ff3031726b6370187c5ac17b7ad4172c1185edc7a8f39a53f06cab3fd381",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 49005,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 187,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-30T00:22:29+00:00",
+    "elapsed": 9.745640625013039,
+    "answer": "7784ba3ac7743f592eab0669d45e0912df32c931a29cc91449d470235b54c811"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1139",
+    "attempt": 1,
+    "at": "2026-12-30T00:22:29+00:00",
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "comparison": "7d9d7f782b0d20d2a04f54904a549e5731b2aeb0bcffcfe735e6a817b5861904",
+    "review": "7784ba3ac7743f592eab0669d45e0912df32c931a29cc91449d470235b54c811",
+    "reason": "Topic clear. Both captures support the existing hosted Checkout fulfillment guidance at topic line 158. The source and both standalone answers accurately distinguish the changed portal example, sandbox prerequisite, React setup and conditional Java signature handling from the retained customer models and post-payment access check. The three quotes match December lines 253, 263 and 413. The reciprocal caption preserves the testing and fulfillment conditions and resolves to the dated chapter. Local checks reported no findings. No material grounding or navigation issues remain.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 253,
+        "text": "in the same sandbox as your API keys and recurring price."
+      },
+      {
+        "line": 263,
+        "text": "After a successful payment and redirect to the success page, verify that the subscription status is `active` and grant your customer access to the products and features they subscribed to."
+      },
+      {
+        "line": 413,
+        "text": "Install Node.js 22.12 or later. Keep your server running."
+      }
+    ],
+    "summary": "The developer creates a subscription-mode Checkout Session using a recurring Price resolved on the server and redirects the customer to Stripe-hosted Checkout. After successful payment and the success-page redirect, the application must verify that the subscription is `active` before granting paid access.",
+    "details": "- Configure the customer portal in the same sandbox as the API keys and recurring Price before testing it. Use the corresponding Customer or customer-configured Account identity to create the portal Session. Stripe recommends storing that identity with the authenticated user in production.\n- Set `STRIPE_WEBHOOK_SECRET` for `/webhook`. For feature access, listen for `entitlements.active_entitlement_summary.updated` and list the customer's active entitlements. The sample handlers log events or leave fulfillment calls commented out. A success message alone cannot establish access eligibility.",
+    "change": "On 2026-11-07 the portal example retrieved `customer_id` and the React server instructions described automatic browser startup (lines 63, 235–241, 261–265). On 2026-12-29 the example retrieves `customer_account`, portal testing explicitly requires matching sandbox configuration, and React testing calls for Node.js 22.12 or later with both processes running (lines 63, 251–259, 279–289, 411–423). Both captures retain both customer models and the post-payment `active` check (November lines 17, 245 and December lines 17, 263).",
+    "locator": "2026-12-29 lines 23–37, 51–63, 227–267 and 411–423 cover pricing, entitlements, portal setup, fulfillment and React testing. Lines 578–705 show the Node.js Session alternatives and webhook handler.",
+    "caption": "Stripe’s December 29, 2026 hosted Checkout subscription quickstart covers same-sandbox portal testing and the `active` status check after successful payment and redirect.",
+    "definition": "",
+    "answers": [
+      "In the 2026-12-29 hosted Checkout sample, the developer sets a lookup key on a recurring Price, resolves the Price ID on the server, creates a Session in `subscription` mode with a publicly accessible success URL and redirects the customer to the returned Session URL (lines 23–29, 227–245, 578–610). Before portal testing, configure the portal in the same sandbox as the API keys and recurring Price (lines 251–259). After successful payment and redirect, the application verifies `active` before granting paid access. For feature fulfillment, listen for active entitlement summary updates at the event destination and list the customer's active entitlements. The Node.js handler only logs updates and leaves fulfillment calls commented out (lines 33–37, 261–267, 663–703).",
+      "On 2026-11-07 the portal example retrieved `customer_id`. On 2026-12-29 it retrieves `customer_account` and explicitly directs developers to configure the portal in the same sandbox as the API keys and recurring Price before testing. Both dates allow either customer model and recommend storing the identity with the authenticated user in production (November lines 17, 63, 235–241 and December lines 17, 63, 251–259). November's React instructions described the server opening the browser. December specifies Node.js 22.12 or later and keeping the server and React client running, with a separate terminal for the standalone client (November lines 261–265, 1588–1600 and December lines 279–289, 411–423). The Java sample now returns HTTP 400 for a missing signature header when an endpoint secret is configured, where November checked signatures only when both were present (November lines 1473–1485 and December lines 1441–1459). This example edit leaves the guide's signing-secret setup and post-payment `active` check unchanged (November lines 243–249 and December lines 261–267)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:21:53+00:00",
+    "job": "S1139",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "da55482e83b3e01c9de5eacc5cc1b2dab7b12d042c36ed560c087d24a0329a86",
+    "deadline": 245,
+    "bytes": 158344,
+    "thread_sha256": "9ccde8776561a1d424402fc4b8a888d973c577e8bcc53d4e49fc779ed6bb0817",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 47191,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 894,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:22:19+00:00",
+    "elapsed": 25.92435129196383,
+    "answer": "0b89eae0ee44d5a292e39629b39a732efdb3ab77c7d57d90669ab80d3b14c598"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:21:53+00:00",
+    "job": "S1139",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "da55482e83b3e01c9de5eacc5cc1b2dab7b12d042c36ed560c087d24a0329a86",
+    "deadline": 245,
+    "bytes": 158344,
+    "thread_sha256": "9ccde8776561a1d424402fc4b8a888d973c577e8bcc53d4e49fc779ed6bb0817",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 47191,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 894,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:22:19+00:00",
+    "elapsed": 25.92435129196383,
+    "answer": "0b89eae0ee44d5a292e39629b39a732efdb3ab77c7d57d90669ab80d3b14c598"
+  },
+  "source/approved.json": {
+    "job": "S1139",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1139",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Prebuilt Subscription Page with Checkout (Quickstart)\"\ntype: source\ndate_ingested: 2026-11-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/quickstart\"\nraw_files:\n  - \"stripe-billing-quickstart-2026-12-29.md\"\n  - \"stripe-billing-quickstart-2026-11-07.md\"\n  - \"stripe-checkout-subscriptions-quickstart-2026.md\"\ntags: [stripe, subscriptions, checkout, billing, quickstart, entitlements, customer-portal, trial, automatic-tax]\n---\n\n## December 29, 2026 · Build a prebuilt subscription page with Stripe Checkout\n\nThe developer creates a subscription-mode Checkout Session using a recurring Price resolved on the server and redirects the customer to Stripe-hosted Checkout. After successful payment and the success-page redirect, the application must verify that the subscription is `active` before granting paid access.\n\n- Configure the customer portal in the same sandbox as the API keys and recurring Price before testing it. Use the corresponding Customer or customer-configured Account identity to create the portal Session. Stripe recommends storing that identity with the authenticated user in production.\n- Set `STRIPE_WEBHOOK_SECRET` for `/webhook`. For feature access, listen for `entitlements.active_entitlement_summary.updated` and list the customer's active entitlements. The sample handlers log events or leave fulfillment calls commented out. A success message alone cannot establish access eligibility.\n\nOn 2026-11-07 the portal example retrieved `customer_id` and the React server instructions described automatic browser startup (lines 63, 235–241, 261–265). On 2026-12-29 the example retrieves `customer_account`, portal testing explicitly requires matching sandbox configuration, and React testing calls for Node.js 22.12 or later with both processes running (lines 63, 251–259, 279–289, 411–423). Both captures retain both customer models and the post-payment `active` check (November lines 17, 245 and December lines 17, 263).\n\nEvidence — [[raw/stripe-billing-quickstart-2026-12-29|Build a prebuilt subscription page with Stripe Checkout, December 29]] · 2026-12-29 lines 23–37, 51–63, 227–267 and 411–423 cover pricing, entitlements, portal setup, fulfillment and React testing. Lines 578–705 show the Node.js Session alternatives and webhook handler.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nStripe Billing's hosted [[stripe-checkout]] subscription quickstart demonstrates a product with a recurring Price, a Checkout Session in `subscription` mode, a customer portal, and webhook and entitlement guidance. Its event-handler snippets log events or leave fulfillment calls commented; they do not implement entitlement grants. It is a sample integration, not a separate product or proof of successful payment. The 2026-11-07 webpage capture expands the visible instructions and snippets; the 2026-05-12 structured-UI capture remains separate historical evidence. See [[stripe-subscriptions]] and [[stripe-entitlements]].\n\n## Key takeaways\n\n- For the November sample, create or select a Product with a recurring Price and set the Price's lookup key. The server resolves that key to a Price ID for the Checkout Session. Keep authoritative price, availability, and other sensitive inventory information on the server; the client submits a lookup key, not a trusted amount. Set `mode: 'subscription'` and redirect to the returned hosted Session URL. The success URL must be publicly accessible; the sample puts `session_id={CHECKOUT_SESSION_ID}` in its query string.\n- The sample presents either a customer-configured Account or a Customer identity. Its portal flow creates a portal Session for the corresponding identity and redirects to that Session's URL. The example derives the customer from the Checkout Session ID, while recommending that production integrations store the identity with the authenticated user. The May capture called Accounts v2 “recommended in most cases”; that is dated May wording, absent from the November capture, not evidence of reversal.\n- A success-page message or redirect is not an access decision. The November quickstart says that after successful payment and redirect, the sample should verify the subscription is `active` before granting subscribed products and features. For feature entitlements it directs listening to active-entitlement summary events and using the list active entitlements API for the customer. Its `/webhook` instruction calls for the signing secret in `STRIPE_WEBHOOK_SECRET`. See [[stripe-checkout]] for the broader webhook and delayed-payment fulfillment pattern.\n- The May capture's detailed React client and Node.js/Express excerpt is one visible choice, while its structured-UI header also lists HTML/React frontends and Ruby, Node.js, PHP, Python, Go, .NET, and Java backends. The November flattened capture exposes more language and UI variants, but repeats `success_url`, `subscription_data`, `customer`/`customer_account`, and portal creation alternatives in adjacent code. These are not a single copy-paste runnable program. The May Node portal excerpt retrieves a Checkout Session but does not create the portal Session before redirecting to `portalSession.url`.\n\n## Detail locators\n\n- November setup and flow: Product, recurring Price, lookup key, features and payment methods (raw lines 23–41); preview, Checkout, success, and portal pages (43–63); server-side Price selection, subscription mode, success URL, redirects and active-status check (211–249).\n- November code variants: library setup (65–209); HTML/React and multi-language snippets (427–1530); duplicated Node identity/portal branches (620–665); run variants (1531–1718). Use the interactive builder's chosen variant rather than combining the flattened alternatives.\n- November optional features and tests: three test-card scenarios (387–395); trial days must be at least 1, with `pause` or `cancel` for a trial without a payment method at its end (401–409); billing-cycle anchor (411–417); activate Stripe Tax before enabling automatic tax (419–425).\n- May historical capture: structured UI choices (3–4), Accounts v2 wording (12), five named webhook events and signature-verification description (68–78), test cards (80–90), optional trial/anchor/tax notes (92–96), React excerpt (98–182), Node excerpt and incomplete portal branch (184–285).\n\n## Related\n\n- [[stripe]] — company\n- [[stripe-subscriptions]] — subscription lifecycle and provisioning\n- [[stripe-checkout]] — hosted Checkout and broader fulfillment states\n- [[stripe-entitlements]] — feature access and active-entitlement routes\n- [[source-stripe-subscriptions-overview]] — lifecycle and status guide\n\n## Raw Sources\n\n- [[raw/stripe-billing-quickstart-2026-12-29|December 29, 2026 · Build a prebuilt subscription page with Stripe Checkout]]\n\n- [[raw/stripe-billing-quickstart-2026-11-07|Stripe Billing hosted subscription quickstart — captured 2026-11-07]]\n- [[raw/stripe-checkout-subscriptions-quickstart-2026|Structured-UI quickstart and React/Node excerpt — captured 2026-05-12]]\n",
+      "quotes": [
+        {
+          "text": "in the same sandbox as your API keys and recurring price.",
+          "location": "L253"
+        },
+        {
+          "text": "After a successful payment and redirect to the success page, verify that the subscription status is `active` and grant your customer access to the products and features they subscribed to.",
+          "location": "L263"
+        },
+        {
+          "text": "Install Node.js 22.12 or later. Keep your server running.",
+          "location": "L413"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1139-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-checkout-subscriptions-quickstart#December 29, 2026 · Build a prebuilt subscription page with Stripe Checkout|Build a prebuilt subscription page with Stripe Checkout]] — Stripe’s December 29, 2026 hosted Checkout subscription quickstart covers same-sandbox portal testing and the `active` status check after successful payment and redirect.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-billing-quickstart-2026-12-29.md",
+      "raw_sha256": "abd702b9142f722b5caf2166927f8c02292c6682a4993c25a71f17cefef1c4cb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 253,
+          "text": "in the same sandbox as your API keys and recurring price."
+        },
+        {
+          "line": 263,
+          "text": "After a successful payment and redirect to the success page, verify that the subscription status is `active` and grant your customer access to the products and features they subscribed to."
+        },
+        {
+          "line": 413,
+          "text": "Install Node.js 22.12 or later. Keep your server running."
+        }
+      ],
+      "summary": "The developer creates a subscription-mode Checkout Session using a recurring Price resolved on the server and redirects the customer to Stripe-hosted Checkout. After successful payment and the success-page redirect, the application must verify that the subscription is `active` before granting paid access.",
+      "details": "- Configure the customer portal in the same sandbox as the API keys and recurring Price before testing it. Use the corresponding Customer or customer-configured Account identity to create the portal Session. Stripe recommends storing that identity with the authenticated user in production.\n- Set `STRIPE_WEBHOOK_SECRET` for `/webhook`. For feature access, listen for `entitlements.active_entitlement_summary.updated` and list the customer's active entitlements. The sample handlers log events or leave fulfillment calls commented out. A success message alone cannot establish access eligibility.",
+      "change": "On 2026-11-07 the portal example retrieved `customer_id` and the React server instructions described automatic browser startup (lines 63, 235–241, 261–265). On 2026-12-29 the example retrieves `customer_account`, portal testing explicitly requires matching sandbox configuration, and React testing calls for Node.js 22.12 or later with both processes running (lines 63, 251–259, 279–289, 411–423). Both captures retain both customer models and the post-payment `active` check (November lines 17, 245 and December lines 17, 263).",
+      "locator": "2026-12-29 lines 23–37, 51–63, 227–267 and 411–423 cover pricing, entitlements, portal setup, fulfillment and React testing. Lines 578–705 show the Node.js Session alternatives and webhook handler.",
+      "caption": "Stripe’s December 29, 2026 hosted Checkout subscription quickstart covers same-sandbox portal testing and the `active` status check after successful payment and redirect.",
+      "definition": "",
+      "answers": [
+        "In the 2026-12-29 hosted Checkout sample, the developer sets a lookup key on a recurring Price, resolves the Price ID on the server, creates a Session in `subscription` mode with a publicly accessible success URL and redirects the customer to the returned Session URL (lines 23–29, 227–245, 578–610). Before portal testing, configure the portal in the same sandbox as the API keys and recurring Price (lines 251–259). After successful payment and redirect, the application verifies `active` before granting paid access. For feature fulfillment, listen for active entitlement summary updates at the event destination and list the customer's active entitlements. The Node.js handler only logs updates and leaves fulfillment calls commented out (lines 33–37, 261–267, 663–703).",
+        "On 2026-11-07 the portal example retrieved `customer_id`. On 2026-12-29 it retrieves `customer_account` and explicitly directs developers to configure the portal in the same sandbox as the API keys and recurring Price before testing. Both dates allow either customer model and recommend storing the identity with the authenticated user in production (November lines 17, 63, 235–241 and December lines 17, 63, 251–259). November's React instructions described the server opening the browser. December specifies Node.js 22.12 or later and keeping the server and React client running, with a separate terminal for the standalone client (November lines 261–265, 1588–1600 and December lines 279–289, 411–423). The Java sample now returns HTTP 400 for a missing signature header when an endpoint secret is configured, where November checked signatures only when both were present (November lines 1473–1485 and December lines 1441–1459). This example edit leaves the guide's signing-secret setup and post-payment `active` check unchanged (November lines 243–249 and December lines 261–267)."
+      ]
+    },
+    "review": {
+      "job_id": "S1139",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. Both captures support the existing hosted Checkout fulfillment guidance at topic line 158. The source and both standalone answers accurately distinguish the changed portal example, sandbox prerequisite, React setup and conditional Java signature handling from the retained customer models and post-payment access check. The three quotes match December lines 253, 263 and 413. The reciprocal caption preserves the testing and fulfillment conditions and resolves to the dated chapter. Local checks reported no findings. No material grounding or navigation issues remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1139-route"
+      ]
+    },
+    "review_sha256": "7784ba3ac7743f592eab0669d45e0912df32c931a29cc91449d470235b54c811",
+    "worker_sha256": "0b89eae0ee44d5a292e39629b39a732efdb3ab77c7d57d90669ab80d3b14c598",
+    "baseline": "27c3852452bd613824054859a4c4780cd3f5371bfb940dd3f696b7d782be4284"
+  }
+}

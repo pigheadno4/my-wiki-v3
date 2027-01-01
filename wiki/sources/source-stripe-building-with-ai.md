@@ -21,6 +21,8 @@ Stripe's AI developer tooling overview — MCP server, agent skills, AI coding p
 - **Plain text docs**: add `.md` to any Stripe docs URL; `/llms.txt` follows emerging standard
 - **VS Code AI Assistant**: Stripe VS Code extension; Copilot (`@stripe`) or standalone chat
 
+- [[source-stripe-issuing-agents-mcp]] — November 2026 Stripe guide — Manage Issuing cards with AI agents.
+
 ## Agent Skills Install Methods
 
 | Method | Command |
@@ -44,6 +46,8 @@ Stripe's AI developer tooling overview — MCP server, agent skills, AI coding p
 - [[ai-developer-tools]] — AI developer tools for payments: MCP, agent skills, LLM integrations across platforms
 - [[agentic-commerce]] — Agentic commerce: AI agents as buyers (distinct from AI as dev tool)
 - [[stripe]] — Stripe company page
+
+- [[source-stripe-assistant]] — Separate Dashboard assistant for support, Payments analytics and confirmed account actions.
 
 ## Raw Sources
 

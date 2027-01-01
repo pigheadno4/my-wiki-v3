@@ -35,6 +35,8 @@ POST /payment_intents/:id/capture
 - To finalize an already partially captured Intent without taking more funds, use `amount_to_capture: 0` and `final_capture: true`.
 - The separate May [[source-stripe-flexible-features-migration#Multicapture|beta-to-GA migration guide]] documents HTTP 400 for a non-final capture of the entire remaining amount in its GA flow.
 
+- [[source-stripe-api-payment-intents-capture]] — November 2026 Capture API reference for the `final_capture` flag and capture request contract.
+
 ## Key Webhooks
 
 | Event | Fires |
@@ -48,6 +50,8 @@ The May guide describes `refund.created` for each partial refund separately from
 ## Partial Refunds Limitation
 
 Cannot use `refund_application_fee=true` or `reverse_transfer=true` for partial refunds. Use application fee refund and transfer reversal endpoints manually instead. After using those, further refunds with those flags are blocked.
+
+- [[source-stripe-api-transfer-reversals-create#Create a reversal]] — Connect Transfer Reversal creation and its separate linked refund and platform-balance behavior.
 
 ## Connect
 
@@ -63,6 +67,11 @@ Merchant is responsible for network compliance. Most networks restrict to card-n
 - [[stripe-overcapture]] — capture above authorized amount (single capture); contrast with multicapture (multiple captures up to authorized amount)
 
 ## Sources
+
+- [[source-stripe-terminal-features-multicapture]] — November 2026 Terminal early-access guide to card-present multicapture eligibility, authorization windows and server-side capture limits.
+
+> [!warning] Contradiction
+> The May online guide's online-only scope and 50-capture total do not cover the November Terminal early-access guide, which documented card-present payments and up to 50 non-final captures plus one final capture. See [[source-stripe-terminal-features-multicapture]].
 
 - [[source-stripe-multicapture]] — May 2026 full web guide for hosted Checkout, embedded Checkout and direct PaymentIntents. November 2026 adds a variant index.
 - [[source-stripe-payment-line-items-flexible]] — multicapture with payment line items (aggregation rules)

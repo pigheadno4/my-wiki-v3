@@ -1,0 +1,79 @@
+{
+  "job_id": "api-customer-balance-transactions-create",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/api/customer_balance_transactions/create",
+  "raw_path": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md",
+  "raw_sha256": "9accd7233562389ceb91b3aedee0c8c0c8b1d2828ba2d204c8c40b0e0fa79b2a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 67
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Creates an immutable transaction that updates the customer’s credit [balance](https://docs.stripe.com/billing/customer/balance.md).",
+      "location": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md:7"
+    },
+    {
+      "text": "The integer amount in **the smallest currency unit** to apply to the customer’s credit balance.",
+      "location": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md:49"
+    },
+    {
+      "text": "If the customer’s `currency` is not set, it will be updated to this value.",
+      "location": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md:52"
+    },
+    {
+      "text": "Returns a customer balance transaction object if the call succeeded.",
+      "location": "raw/stripe-api-customer-balance-transactions-create-2026-11-07.md:67"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 3–10",
+      "finding": "Routes Stripe source discovery to stripe-index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 307–313, 753–759 and 797–802",
+      "finding": "Provides the Customer Balance guide and concept and a separate Accounts v2 customer model route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-customer-balance.md",
+      "scope": "Lines 18–37 and 59–68",
+      "finding": "Explains the cash and invoice balance distinction and a separate cash transaction object. It does not identify the currency-setting side effect of the invoice transaction create endpoint."
+    },
+    {
+      "path": "wiki/concepts/stripe-customer-balance.md",
+      "scope": "Lines 53–72",
+      "finding": "The Invoice Balance (Credit Balance) heading and line 57 route to adjustments, but line 57 calls invoice balance distinct from credit balance. The create capture names the customer's credit balance and identifies it as invoice_credit_balance; cash balance is a separate ledger."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounts-v2-use-accounts-as-customers.md",
+      "scope": "Lines 14–21",
+      "finding": "Separately routes account-ID interoperability for invoice credit balance transactions. The primary example itself uses a cus_ ID."
+    },
+    {
+      "path": "raw/stripe-api-customer-balance-transactions-update-2026-11-07.md",
+      "scope": "Full numbered read, lines 1–65",
+      "finding": "Line 7 and lines 49–61 qualify the creation page's immutability shorthand: the existing transaction's description and metadata are editable, with a separate metadata-only test illustration."
+    }
+  ],
+  "findings": [
+    "The server-side create operation records an invoice credit balance transaction whose ledger fields are immutable; the separate Update reference explicitly permits editing description and metadata. The path targets a Customer and the version-pinned test response shows an adjustment.",
+    "The smallest-currency-unit amount and supported lowercase currency are required. Currency selects the invoice_credit_balance and also sets customer currency when it was unset.",
+    "Metadata and description are optional. The endpoint describes a successful return but omits a runtime success trace, error contract and existing-currency mismatch behavior."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Invoice balance adjustments are already named in the wiki, but its concept has conflicting credit-balance wording. The capture establishes the invoice_credit_balance identity, the immutable adjustment with editable descriptive fields documented separately, and the conditional change to an unset Customer currency.",
+  "proposed_routing": "Add a dated Create an invoice balance adjustment subsection to wiki/sources/source-stripe-customer-balance.md, linking from the Stripe index and the Invoice Balance (Credit Balance) concept anchor. Flag the wording at wiki/concepts/stripe-customer-balance.md:57 for later reconciliation with the invoice_credit_balance identity. Scope the separate editable description/metadata exception to the Update reference. Cash Balance and Accounts v2 identity have separate dated routes.",
+  "uncertainties": [
+    "The primary gives a generic required id description and identifies the Customer path via its example. The newly created transaction ID is a different response field. No behavior is given for a different existing customer currency or failure responses.",
+    "The linked balance guide, attribute expansion, currencies and metadata pages were treated as navigation. The separately cited Update endpoint was fully read and supplies the editable-field qualification."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/customer_balance_transactions/create describes an immutable transaction that updates customer credit balance (raw lines 5-7). The separate Update capture qualifies that wording: most fields are immutable, while description and metadata can be edited (raw/stripe-api-customer-balance-transactions-update-2026-11-07.md:7 and :49–61). This Create snippet first creates a Customer and then sends an authenticated POST to /v1/customers/{CUSTOMER_ID}/balance_transactions pinned to 2026-10-28.endive with amount=-500 and currency=usd. The response shows a test-mode adjustment and ending_balance of -500 (raw lines 9-44). The path targets the Customer. The required integer amount uses the smallest currency unit, and the required supported lowercase currency selects invoice_credit_balance and sets Customer currency when unset (raw lines 46-55). Description up to 350 characters and metadata are optional, and a successful call returns the transaction object (raw lines 57-67). Mismatched existing currency behavior, error responses and live invoice outcome remain unverified.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/customer_balance_transactions/create, reached through wiki/index.md and wiki/stripe-index.md to source-stripe-customer-balance and stripe-customer-balance#Invoice Balance (Credit Balance). Flag wiki/concepts/stripe-customer-balance.md line 57: its wording distinguishes invoice balance from credit balance, while the heading and factual Create evidence identify this adjustment as changing the customer’s credit balance, specifically invoice_credit_balance (raw line 7 and raw lines 48-52). Keep the separate cash-balance ledger clear. Surface the consequential unset Customer currency side effect and qualify the immutable financial record with the separately documented editable description/metadata exception (raw lines 48-63; update raw/stripe-api-customer-balance-transactions-update-2026-11-07.md:7 and :49–61). The linked balance, currency and Customer attribute targets are navigation within the Create capture. Preserve the Customer path and example version and test scope, with mismatch/error and runtime behavior unverified (raw lines 18-44 and raw lines 46-67)."
+  }
+}

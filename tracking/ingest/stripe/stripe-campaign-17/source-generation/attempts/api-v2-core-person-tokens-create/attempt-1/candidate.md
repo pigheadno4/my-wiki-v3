@@ -1,0 +1,33 @@
+---
+title: "November 2026 Create an Account v2 Person Token"
+type: source
+date_ingested: 2026-12-01
+original_format: webpage
+canonical_url: "https://docs.stripe.com/api/v2/core/person-tokens/create"
+raw_files:
+  - "stripe-api-v2-core-person-tokens-create-2026-11-07.md"
+tags: [stripe, connect, accounts, api-v2]
+---
+
+## Create a single-use Person Token
+
+`POST /v2/core/accounts/{account_id}/person_tokens` creates a single-use token representing person details for creating or updating a Person associated with Account v2. The prose scopes publishable-key creation to live mode and secret-key creation to test mode (raw lines 5–14). The request table marks the listed identity, contact, evidence, terms-of-service, relationship and metadata inputs optional (raw lines 54–120). The endpoint returns a Person Token object (raw lines 122–124).
+
+> [!warning] Contradiction
+> The `2026-10-28.endive` request illustrates a secret-key placeholder, while the response shows `livemode=true`. The response illustrates an unused `v2.core.account_person_token` with expiry ten minutes after creation. The prose's mode-specific rules govern the written contract. The example leaves live secret-key acceptance and the general expiry duration unverified (raw lines 7, 11–14, 41–52).
+
+## Documented errors
+
+The 400 codes cover Connect version or onboarding (`non_connect_platform_accounts_v2_access_blocked`), direct merchant Connect registration (`platform_registration_required`), and key choice (`token_must_be_created_with_publishable_key`). The 404 is generic `not_found`. The 429 `account_rate_limit_exceeded` describes a configured concurrency limit on account updates (raw lines 126–134).
+
+## Related Pages
+
+- [[stripe|Stripe]]
+- [[stripe-accounts-v2#Account and Person Tokens]]
+- [[source-stripe-api-v2-core-person-tokens-object]]
+- [[source-stripe-api-v2-core-persons]]
+- [[source-stripe-api-tokens-create-person]] for the v1 Connect Person Token operation.
+
+## Raw Sources
+
+- [[raw/stripe-api-v2-core-person-tokens-create-2026-11-07|Create a person token API reference]]

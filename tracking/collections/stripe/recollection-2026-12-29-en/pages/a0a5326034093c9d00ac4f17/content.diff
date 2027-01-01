@@ -1,0 +1,48 @@
+--- raw/stripe-extensions-scripts-define-config-and-schemas-2026-11-07.md
++++ raw/stripe-extensions-scripts-define-config-and-schemas-2026-12-29.md
+@@ -47,6 +47,25 @@
+ }
+ ```
+ 
++### Labels and defaults
++
++Use these TSDoc annotations to control how a field appears in the Dashboard configuration form:
++
++- `@displayName <text>`: Sets the field label in the form. On the config interface itself, it sets the form title.
++- `@defaultValue <value>`: Sets the default value for an optional field.
++
++```ts
++interface MyExtensionConfig extends Record<string, unknown> {
++  /**
++   * @displayName Maximum retries
++   * @defaultValue 3
++   * @minimum 0
++   * @maximum 10
++   */
++  maxRetries?: number;
++}
++```
++
+ ## Supported types for configuration
+ 
+ You can use standard TypeScript types such as `string`, `number`, and `boolean`. Import Stripe-specific types such as `MonetaryAmount`, `Currency`, `Percent`, `Integer`, and `Decimal` from `@stripe/extensibility-sdk`.
+@@ -55,16 +74,11 @@
+ 
+ | Type | Validators |
+ | --- | --- |
+-| String | - `@minLength`
+-- `@maxLength`
+-- `@pattern` |
++| String | - `@minLength` - `@maxLength` - `@pattern` |
++| Number | - `@minimum` - `@maximum` |
+ | Boolean | Validated to `true` or `false` by default |
+ | Enum | Validated to the declared string union values by default |
+-| Decimal | - `@minimum`
+-- `@maximum`
+-- `@exclusiveMinimum`
+-- `@exclusiveMaximum`
+-- `@multipleOf` |
++| Decimal | - `@minimum` - `@maximum` - `@exclusiveMinimum` - `@exclusiveMaximum` - `@multipleOf` |
+ 
+ The following image shows how the Dashboard renders the different supported data types. The example also shows how validations like maximum character length for the string field and maximum value for the number field appear.
+ ![Configuration form with string, number, boolean, enum, monetary amount, and decimal field types in the Dashboard.](https://b.stripecdn.com/docs-statics-srv/assets/config-form.b900919bbb731c531f6679ef9edda8db.png)

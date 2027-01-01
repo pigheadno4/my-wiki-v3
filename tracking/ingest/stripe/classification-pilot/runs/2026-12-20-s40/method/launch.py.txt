@@ -1,0 +1,9 @@
+from config import *
+check(statepins()==load(D/'before.json'),'baseline changed')
+check(not (D/'HOLD').exists() and not (run/'events.jsonl').exists(),'already started')
+check(all(h(W/f)==v for f,v in load(D/'code.json').items()),'changed method')
+print('Starting disposable eight-slot S40 trial',flush=True)
+with (W/'ingest.log').open('x') as f:
+ subprocess.run([sys.executable,'-B','-u','run.py'],cwd=W,stdout=f,stderr=subprocess.STDOUT,check=True)
+closed=load(run/'closed.json')
+print('Closed',closed['elapsed'],closed['unresolved'],flush=True)

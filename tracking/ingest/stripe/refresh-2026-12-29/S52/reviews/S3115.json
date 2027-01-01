@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3115",
+    "stage": "source",
+    "raw_sha256": "f642854a4bb365719c6692ef3d6c43b2fac448215f580dd1e3c870f511ec331b",
+    "result_sha256": "92db2c2ecf604b372370dbe215482ed1fd318b65f5b95cef0eb3bb3f641f62e1",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3115",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-global-payouts-send-money-stablecoins.md",
+    "canonical_url": "https://docs.stripe.com/global-payouts/send-money/stablecoins",
+    "raw_path": "raw/stripe-global-payouts-send-money-stablecoins-2026-12-29.md",
+    "raw_sha256": "f642854a4bb365719c6692ef3d6c43b2fac448215f580dd1e3c870f511ec331b",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "82a0001889decb294e0a77ab0e9056710b7673476018bc32b2640877e9332c5e",
+    "concept_baseline": "e659332dd2d37d3d7d3d3f338d8143fe75f5cebe1971868e1676bafbbf4d8ee0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3115",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Global Payouts with stablecoins\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/send-money/stablecoins\"\nraw_files:\n  - \"stripe-global-payouts-send-money-stablecoins-2026-12-29.md\"\n  - \"stripe-global-payouts-send-money-stablecoins-2026-11-07.md\"\ntags: [stripe, global-payouts, stablecoins, money-management]\n---\n\n## December 29, 2026 · Send payouts with stablecoins\n\nThe December 29, 2026 Stripe Global Payouts guide describes how US businesses can fund external wallet payouts from USD, USDC or OUSD and send stablecoin balances to bank accounts in local currency. Wallet payouts are in public preview with a New York exclusion, while bank payouts require separate private preview access.\n\n- For wallet payouts to more than 160 markets, verify the address and network with the recipient before creating or confirming the payout. Confirm that the wallet or exchange accepts the asset on that network. Unsupported deposits might never be credited or recovered. The guide notes that Tempo transfers use USDC.e (lines 9–47, 78–84, 127, 160–324).\n- The wallet API walkthrough uses `2026-12-16.preview` and minor units for `amount.value`. Live requests require a limited-permission secret key. Provide the recipient’s name and address, wait for `crypto_wallets` to become `active` and select a wallet with `usage_status.payments` set to `eligible`. A `PayoutIntent` manages failed attempts on one object and allows manual review. Each `OutboundPayment` represents one attempt with caller-managed retries. `posted` means on-chain submission, and wallet receipt can still be delayed (lines 90–154).\n- For bank payouts, check account access, recipient country and destination method support. Select the recipient’s bank account in the Dashboard. Stripe converts the balance during payout, and the final amount can vary with the exchange rate at completion. Arrival depends on the destination and bank network (lines 326–448).\n\nNovember 7, 2026 listed USD and USDC wallet funding, used `2026-10-28.preview`, directed live users to a restricted key and gave one minimum webhook list including `.created` (lines 20, 89–110, 131–138). December 29, 2026 adds OUSD funding, uses `2026-12-16.preview`, describes a limited-permission key template and separates webhook guidance by API. For `OutboundPayment`, `.under_review` joins the minimum list, `.canceled` applies when canceling payouts, and `.created` and `.updated` are optional (lines 20, 101–124, 145–154). The wallet compatibility check now explicitly covers exchanges and warns of unrecoverable deposits (November 7 lines 41, 72, December 29 lines 45–47, 78–84). The bank section replaces the currency-to-network table with a destination country and region list while retaining access and conversion caveats (November 7 lines 326–346, December 29 lines 342–418).\n\nEvidence — [[raw/stripe-global-payouts-send-money-stablecoins-2026-12-29|Send payouts with stablecoins, December 29]] · December 29, 2026 lines 18–47 and 160–324 cover wallet access, networks and markets. Lines 90–154 cover API selection, permissions, funding and monitoring. Lines 326–448 cover bank access, destinations, conversion and submission.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\nThe November 7, 2026 guide describes two Stripe Treasury financial-account payout paths for US businesses, with separate wallet and bank preview access (raw lines 5–20 and 310–324).\n\n## Public preview crypto wallet payouts\n\nPay an external wallet in one of more than 160 listed recipient markets using a USD or USDC funding balance. The guide excludes New York businesses from this availability statement and directs them to request access or a notification. Check the recipient's wallet, asset and network before submitting. The guide lists USDC over Arbitrum, Avalanche C-Chain, Base, Ethereum, Optimism, Polygon, Solana, Stellar and Tempo, and OUSD over Base, Ethereum, Solana and Tempo. It separately notes that Tempo transfers use USDC.e. The Dashboard path adds or reuses the recipient and their wallet, then selects that wallet and reviews the payout before submission (raw lines 9–76 and 144–308).\n\n## API prerequisites and payout states\n\n- The dated wallet walkthrough uses `Stripe-Version: 2026-10-28.preview` and minor units for `amount.value`. The API accepts sandbox secret keys in the guide. Live use requires a restricted key with Recipient Configuration, Money Management Payout Methods, Outbound Payments and Payout Intents **Write**, and Money Management Financial Accounts **Read** permissions for the standard integration (raw lines 89–101).\n- Retrieve the funding FinancialAccount and request the recipient's `crypto_wallets` capability. Add a wallet using a hosted AccountLink or an OutboundSetupIntent when collecting the address yourself. Use the recipient's `acct_` ID in `Stripe-Context` for recipient-scoped calls. Provide name and address for asynchronous activation, observe the `v2.core.account[configuration.recipient].capability_status_updated` event, confirm the capability is `active`, and select a `cwa_` wallet method with `usage_status.payments=eligible` (raw lines 103–107).\n- A PayoutIntent handles failed attempts on the same object and can be reviewed before sending with `confirmation_method=manual`. Each OutboundPayment is one attempt, with the caller handling retries and rerouting. For OutboundPayment, set `amount.currency` and `from.currency` to `usd` or `usdc` according to the funding balance and `to.currency` to `usdc` or `ousd` according to the recipient's asset. Stripe converts if these currencies differ (raw lines 78–87 and 108–113).\n- Retrieve `latest_payout.outbound_payment` from the PayoutIntent or retrieve the OutboundPayment directly. `processing` holds funds in outbound pending balance. `posted` means funds left and Stripe submitted the payout on-chain, with wallet or network delays still possible. `failed` restores available funds before they leave. `returned` follows posting and returns funds in a separate transaction. The guide recommends monitoring signed `v2.money_management.outbound_payment` thin events with suffixes `.created`, `.posted`, `.failed` and `.returned`, then retrieving the complete API resource (raw lines 115–142).\n\n## Private preview stablecoin-funded bank payouts\n\nIn the separate Dashboard path, select the recipient's external bank account and send from the stablecoin balance. Stripe converts the balance into supported fiat during payout and charges in the balance currency. The captured currency-to-network table includes ARS and COP via local bank transfer, BRL via Pix, EUR via SEPA, GBP via Faster Payments, MXN via SPEI, NGN via NIP, PHP via SWIFT and USD via ACH or Fedwire. Availability depends on account access and recipient country. The estimate can change at the exchange rate when the payout completes, and arrival depends on the destination and bank network. The bank section leaves the API sequence and any New York-specific access rule open (raw lines 310–376).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#Money Management Outbound Payments API (v2)|Money Management v2 Outbound Payments index]]\n- [[stripe-money-management-v2#Outbound Payments|Outbound Payments resources and states]]\n- [[source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts#Timing, risk and recipient setup|Global Payouts and Connect comparison]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-send-money-stablecoins-2026-12-29|December 29, 2026 · Send payouts with stablecoins]]\n\n- [[raw/stripe-global-payouts-send-money-stablecoins-2026-11-07|November 2026 stablecoin payout guide]]\n",
+    "quotes": [
+      {
+        "text": "You can fund payouts from a USD, USDC or OUSD balance in your financial account.",
+        "location": "L20"
+      },
+      {
+        "text": "Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable.",
+        "location": "L47"
+      },
+      {
+        "text": "If you cancel payouts, also listen for `v2.money_management.outbound_payment.canceled`. The `v2.money_management.outbound_payment.created` and `v2.money_management.outbound_payment.updated` events are optional.",
+        "location": "L152"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3115-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-global-payouts-send-money-stablecoins#December 29, 2026 · Send payouts with stablecoins|Send payouts with stablecoins]] — December 2026 Stripe Global Payouts guide to public preview wallet payouts, `2026-12-16.preview` API monitoring and private preview stablecoin-funded bank payouts.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-global-payouts-send-money-stablecoins-2026-12-29.md",
+    "raw_sha256": "f642854a4bb365719c6692ef3d6c43b2fac448215f580dd1e3c870f511ec331b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3115",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes expanded wallet funding, the preview version, key setup, deposit warnings, API-specific webhook guidance and revised bank destination documentation from unchanged requirements. The source preserves the US and New York restrictions, separate preview scopes, recipient eligibility, on-chain submission and bank conversion qualifications. All three quotes match their current locators. The reciprocal route identifies the correct chapter and scope. Local checks reported no findings, and independent review found no material errors or unresolved conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3115-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:04:29+00:00",
+    "job": "S3115",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "84bea2bfe84daf3342a6094fec27696d5abc4b73e03620a360e02296750ab461",
+    "deadline": 165,
+    "bytes": 68881,
+    "thread_sha256": "579bbeba7a2fe0471ae5dd3462a7a59cd327ae0e987e048ec6e4e95767d2dea9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25225,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 185,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:04:46+00:00",
+    "elapsed": 16.104415540816262,
+    "answer": "5fb885bf20c9b996e09f9e0a595eb24511a4e411bd8b624b664221e50a2d807b"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:04:29+00:00",
+    "job": "S3115",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "84bea2bfe84daf3342a6094fec27696d5abc4b73e03620a360e02296750ab461",
+    "deadline": 165,
+    "bytes": 68881,
+    "thread_sha256": "579bbeba7a2fe0471ae5dd3462a7a59cd327ae0e987e048ec6e4e95767d2dea9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25225,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 185,
+      "reasoning_output_tokens": 6
+    },
+    "end": "2026-12-29T13:04:46+00:00",
+    "elapsed": 16.104415540816262,
+    "answer": "5fb885bf20c9b996e09f9e0a595eb24511a4e411bd8b624b664221e50a2d807b"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 20,
+        "text": "You can fund payouts from a USD, USDC or OUSD balance in your financial account."
+      },
+      {
+        "line": 47,
+        "text": "Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable."
+      },
+      {
+        "line": 152,
+        "text": "If you cancel payouts, also listen for `v2.money_management.outbound_payment.canceled`. The `v2.money_management.outbound_payment.created` and `v2.money_management.outbound_payment.updated` events are optional."
+      }
+    ],
+    "summary": "The December 29, 2026 Stripe Global Payouts guide describes how US businesses can fund external wallet payouts from USD, USDC or OUSD and send stablecoin balances to bank accounts in local currency. Wallet payouts are in public preview with a New York exclusion, while bank payouts require separate private preview access.",
+    "details": "- For wallet payouts to more than 160 markets, verify the address and network with the recipient before creating or confirming the payout. Confirm that the wallet or exchange accepts the asset on that network. Unsupported deposits might never be credited or recovered. The guide notes that Tempo transfers use USDC.e (lines 9–47, 78–84, 127, 160–324).\n- The wallet API walkthrough uses `2026-12-16.preview` and minor units for `amount.value`. Live requests require a limited-permission secret key. Provide the recipient’s name and address, wait for `crypto_wallets` to become `active` and select a wallet with `usage_status.payments` set to `eligible`. A `PayoutIntent` manages failed attempts on one object and allows manual review. Each `OutboundPayment` represents one attempt with caller-managed retries. `posted` means on-chain submission, and wallet receipt can still be delayed (lines 90–154).\n- For bank payouts, check account access, recipient country and destination method support. Select the recipient’s bank account in the Dashboard. Stripe converts the balance during payout, and the final amount can vary with the exchange rate at completion. Arrival depends on the destination and bank network (lines 326–448).",
+    "change": "November 7, 2026 listed USD and USDC wallet funding, used `2026-10-28.preview`, directed live users to a restricted key and gave one minimum webhook list including `.created` (lines 20, 89–110, 131–138). December 29, 2026 adds OUSD funding, uses `2026-12-16.preview`, describes a limited-permission key template and separates webhook guidance by API. For `OutboundPayment`, `.under_review` joins the minimum list, `.canceled` applies when canceling payouts, and `.created` and `.updated` are optional (lines 20, 101–124, 145–154). The wallet compatibility check now explicitly covers exchanges and warns of unrecoverable deposits (November 7 lines 41, 72, December 29 lines 45–47, 78–84). The bank section replaces the currency-to-network table with a destination country and region list while retaining access and conversion caveats (November 7 lines 326–346, December 29 lines 342–418).",
+    "locator": "December 29, 2026 lines 18–47 and 160–324 cover wallet access, networks and markets. Lines 90–154 cover API selection, permissions, funding and monitoring. Lines 326–448 cover bank access, destinations, conversion and submission.",
+    "caption": "December 2026 Stripe Global Payouts guide to public preview wallet payouts, `2026-12-16.preview` API monitoring and private preview stablecoin-funded bank payouts.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide covers US businesses paying recipients from a Treasury financial account. Public preview wallet payouts exclude New York businesses, which can request access or notification. Fund from USD, USDC or OUSD and send USDC or OUSD over a supported network to a listed recipient market. Verify the wallet address, asset and network before sending because unsupported deposits might be unrecoverable (lines 9–47, 78–84, 124–127, 160–324). For the wallet API, use `2026-12-16.preview`, currency minor units and a limited-permission live secret key. Provide the recipient’s name and address, confirm asynchronous `crypto_wallets` activation and select an eligible wallet. Choose `PayoutIntent` for managed attempts or `OutboundPayment` for caller-managed retries. Monitor the chosen API’s events and distinguish `posted` from final wallet receipt (lines 90–154). The separate private preview bank route requires account access and destination support. Stripe converts stablecoins during the Dashboard payout, with the final exchange rate and bank delivery timing subject to variation (lines 326–448).",
+      "On November 7, 2026 Stripe listed USD and USDC wallet funding and `2026-10-28.preview`. On December 29, 2026 it added OUSD to funding and to `OutboundPayment` fields `amount.currency` and `from.currency`, while `to.currency` remained `usdc` or `ousd`. The walkthrough moved to `2026-12-16.preview` and added live key template instructions with the same five permissions and minor-unit convention (November 7 lines 20, 89–110, December 29 lines 20, 101–124). The existing wallet check now includes exchanges and explicitly warns that unsupported deposits might be unrecoverable (November 7 lines 41, 72, December 29 lines 45–47, 78–84). November’s shared minimum webhook list included `.created`. December directs `PayoutIntent` users to its own event guide and lists `.posted`, `.failed`, `.returned` and `.under_review` as the `OutboundPayment` minimum, plus `.canceled` if canceling. `.created` and `.updated` are optional. Both captures instruct readers to verify signatures and retrieve complete resources for thin events (November 7 lines 131–138, December 29 lines 145–154). The private preview bank guide replaces currency and network mappings with destination countries and regions. Account access, recipient country and exchange-rate caveats remain unchanged (November 7 lines 310–346, December 29 lines 326–418)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:02:11+00:00",
+    "job": "S3115",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1300c9c9e3fe3bd6c0d7eafa38efee2ed339f4c633a135e2f2007b5b1f57f2c1",
+    "deadline": 165,
+    "bytes": 60584,
+    "thread_sha256": "4c193dff07ccded7ca29fdc51aaed3f40cf00635c1969dcf8db6f0019bba9de8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23164,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1332,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:53+00:00",
+    "elapsed": 41.41449933312833,
+    "answer": "c9b449f9cf5e3c8aeba4df6e6e7e07bb669843fefa86c4129450713be99277e3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:02:11+00:00",
+    "job": "S3115",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1300c9c9e3fe3bd6c0d7eafa38efee2ed339f4c633a135e2f2007b5b1f57f2c1",
+    "deadline": 165,
+    "bytes": 60584,
+    "thread_sha256": "4c193dff07ccded7ca29fdc51aaed3f40cf00635c1969dcf8db6f0019bba9de8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23164,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1332,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:02:53+00:00",
+    "elapsed": 41.41449933312833,
+    "answer": "c9b449f9cf5e3c8aeba4df6e6e7e07bb669843fefa86c4129450713be99277e3"
+  },
+  "source/approved.json": {
+    "job": "S3115",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3115",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Global Payouts with stablecoins\"\ntype: source\ndate_ingested: 2026-12-12\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/global-payouts/send-money/stablecoins\"\nraw_files:\n  - \"stripe-global-payouts-send-money-stablecoins-2026-12-29.md\"\n  - \"stripe-global-payouts-send-money-stablecoins-2026-11-07.md\"\ntags: [stripe, global-payouts, stablecoins, money-management]\n---\n\n## December 29, 2026 · Send payouts with stablecoins\n\nThe December 29, 2026 Stripe Global Payouts guide describes how US businesses can fund external wallet payouts from USD, USDC or OUSD and send stablecoin balances to bank accounts in local currency. Wallet payouts are in public preview with a New York exclusion, while bank payouts require separate private preview access.\n\n- For wallet payouts to more than 160 markets, verify the address and network with the recipient before creating or confirming the payout. Confirm that the wallet or exchange accepts the asset on that network. Unsupported deposits might never be credited or recovered. The guide notes that Tempo transfers use USDC.e (lines 9–47, 78–84, 127, 160–324).\n- The wallet API walkthrough uses `2026-12-16.preview` and minor units for `amount.value`. Live requests require a limited-permission secret key. Provide the recipient’s name and address, wait for `crypto_wallets` to become `active` and select a wallet with `usage_status.payments` set to `eligible`. A `PayoutIntent` manages failed attempts on one object and allows manual review. Each `OutboundPayment` represents one attempt with caller-managed retries. `posted` means on-chain submission, and wallet receipt can still be delayed (lines 90–154).\n- For bank payouts, check account access, recipient country and destination method support. Select the recipient’s bank account in the Dashboard. Stripe converts the balance during payout, and the final amount can vary with the exchange rate at completion. Arrival depends on the destination and bank network (lines 326–448).\n\nNovember 7, 2026 listed USD and USDC wallet funding, used `2026-10-28.preview`, directed live users to a restricted key and gave one minimum webhook list including `.created` (lines 20, 89–110, 131–138). December 29, 2026 adds OUSD funding, uses `2026-12-16.preview`, describes a limited-permission key template and separates webhook guidance by API. For `OutboundPayment`, `.under_review` joins the minimum list, `.canceled` applies when canceling payouts, and `.created` and `.updated` are optional (lines 20, 101–124, 145–154). The wallet compatibility check now explicitly covers exchanges and warns of unrecoverable deposits (November 7 lines 41, 72, December 29 lines 45–47, 78–84). The bank section replaces the currency-to-network table with a destination country and region list while retaining access and conversion caveats (November 7 lines 326–346, December 29 lines 342–418).\n\nEvidence — [[raw/stripe-global-payouts-send-money-stablecoins-2026-12-29|Send payouts with stablecoins, December 29]] · December 29, 2026 lines 18–47 and 160–324 cover wallet access, networks and markets. Lines 90–154 cover API selection, permissions, funding and monitoring. Lines 326–448 cover bank access, destinations, conversion and submission.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\nThe November 7, 2026 guide describes two Stripe Treasury financial-account payout paths for US businesses, with separate wallet and bank preview access (raw lines 5–20 and 310–324).\n\n## Public preview crypto wallet payouts\n\nPay an external wallet in one of more than 160 listed recipient markets using a USD or USDC funding balance. The guide excludes New York businesses from this availability statement and directs them to request access or a notification. Check the recipient's wallet, asset and network before submitting. The guide lists USDC over Arbitrum, Avalanche C-Chain, Base, Ethereum, Optimism, Polygon, Solana, Stellar and Tempo, and OUSD over Base, Ethereum, Solana and Tempo. It separately notes that Tempo transfers use USDC.e. The Dashboard path adds or reuses the recipient and their wallet, then selects that wallet and reviews the payout before submission (raw lines 9–76 and 144–308).\n\n## API prerequisites and payout states\n\n- The dated wallet walkthrough uses `Stripe-Version: 2026-10-28.preview` and minor units for `amount.value`. The API accepts sandbox secret keys in the guide. Live use requires a restricted key with Recipient Configuration, Money Management Payout Methods, Outbound Payments and Payout Intents **Write**, and Money Management Financial Accounts **Read** permissions for the standard integration (raw lines 89–101).\n- Retrieve the funding FinancialAccount and request the recipient's `crypto_wallets` capability. Add a wallet using a hosted AccountLink or an OutboundSetupIntent when collecting the address yourself. Use the recipient's `acct_` ID in `Stripe-Context` for recipient-scoped calls. Provide name and address for asynchronous activation, observe the `v2.core.account[configuration.recipient].capability_status_updated` event, confirm the capability is `active`, and select a `cwa_` wallet method with `usage_status.payments=eligible` (raw lines 103–107).\n- A PayoutIntent handles failed attempts on the same object and can be reviewed before sending with `confirmation_method=manual`. Each OutboundPayment is one attempt, with the caller handling retries and rerouting. For OutboundPayment, set `amount.currency` and `from.currency` to `usd` or `usdc` according to the funding balance and `to.currency` to `usdc` or `ousd` according to the recipient's asset. Stripe converts if these currencies differ (raw lines 78–87 and 108–113).\n- Retrieve `latest_payout.outbound_payment` from the PayoutIntent or retrieve the OutboundPayment directly. `processing` holds funds in outbound pending balance. `posted` means funds left and Stripe submitted the payout on-chain, with wallet or network delays still possible. `failed` restores available funds before they leave. `returned` follows posting and returns funds in a separate transaction. The guide recommends monitoring signed `v2.money_management.outbound_payment` thin events with suffixes `.created`, `.posted`, `.failed` and `.returned`, then retrieving the complete API resource (raw lines 115–142).\n\n## Private preview stablecoin-funded bank payouts\n\nIn the separate Dashboard path, select the recipient's external bank account and send from the stablecoin balance. Stripe converts the balance into supported fiat during payout and charges in the balance currency. The captured currency-to-network table includes ARS and COP via local bank transfer, BRL via Pix, EUR via SEPA, GBP via Faster Payments, MXN via SPEI, NGN via NIP, PHP via SWIFT and USD via ACH or Fedwire. Availability depends on account access and recipient country. The estimate can change at the exchange rate when the payout completes, and arrival depends on the destination and bank network. The bank section leaves the API sequence and any New York-specific access rule open (raw lines 310–376).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#Money Management Outbound Payments API (v2)|Money Management v2 Outbound Payments index]]\n- [[stripe-money-management-v2#Outbound Payments|Outbound Payments resources and states]]\n- [[source-stripe-connect-cross-border-payouts-to-recipients-compare-global-payouts#Timing, risk and recipient setup|Global Payouts and Connect comparison]]\n\n## Raw Sources\n\n- [[raw/stripe-global-payouts-send-money-stablecoins-2026-12-29|December 29, 2026 · Send payouts with stablecoins]]\n\n- [[raw/stripe-global-payouts-send-money-stablecoins-2026-11-07|November 2026 stablecoin payout guide]]\n",
+      "quotes": [
+        {
+          "text": "You can fund payouts from a USD, USDC or OUSD balance in your financial account.",
+          "location": "L20"
+        },
+        {
+          "text": "Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable.",
+          "location": "L47"
+        },
+        {
+          "text": "If you cancel payouts, also listen for `v2.money_management.outbound_payment.canceled`. The `v2.money_management.outbound_payment.created` and `v2.money_management.outbound_payment.updated` events are optional.",
+          "location": "L152"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3115-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-global-payouts-send-money-stablecoins#December 29, 2026 · Send payouts with stablecoins|Send payouts with stablecoins]] — December 2026 Stripe Global Payouts guide to public preview wallet payouts, `2026-12-16.preview` API monitoring and private preview stablecoin-funded bank payouts.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-global-payouts-send-money-stablecoins-2026-12-29.md",
+      "raw_sha256": "f642854a4bb365719c6692ef3d6c43b2fac448215f580dd1e3c870f511ec331b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 20,
+          "text": "You can fund payouts from a USD, USDC or OUSD balance in your financial account."
+        },
+        {
+          "line": 47,
+          "text": "Before sending funds, confirm that the receiving wallet or exchange accepts the selected stablecoin on the selected network. Unsupported deposits might not be credited or recoverable."
+        },
+        {
+          "line": 152,
+          "text": "If you cancel payouts, also listen for `v2.money_management.outbound_payment.canceled`. The `v2.money_management.outbound_payment.created` and `v2.money_management.outbound_payment.updated` events are optional."
+        }
+      ],
+      "summary": "The December 29, 2026 Stripe Global Payouts guide describes how US businesses can fund external wallet payouts from USD, USDC or OUSD and send stablecoin balances to bank accounts in local currency. Wallet payouts are in public preview with a New York exclusion, while bank payouts require separate private preview access.",
+      "details": "- For wallet payouts to more than 160 markets, verify the address and network with the recipient before creating or confirming the payout. Confirm that the wallet or exchange accepts the asset on that network. Unsupported deposits might never be credited or recovered. The guide notes that Tempo transfers use USDC.e (lines 9–47, 78–84, 127, 160–324).\n- The wallet API walkthrough uses `2026-12-16.preview` and minor units for `amount.value`. Live requests require a limited-permission secret key. Provide the recipient’s name and address, wait for `crypto_wallets` to become `active` and select a wallet with `usage_status.payments` set to `eligible`. A `PayoutIntent` manages failed attempts on one object and allows manual review. Each `OutboundPayment` represents one attempt with caller-managed retries. `posted` means on-chain submission, and wallet receipt can still be delayed (lines 90–154).\n- For bank payouts, check account access, recipient country and destination method support. Select the recipient’s bank account in the Dashboard. Stripe converts the balance during payout, and the final amount can vary with the exchange rate at completion. Arrival depends on the destination and bank network (lines 326–448).",
+      "change": "November 7, 2026 listed USD and USDC wallet funding, used `2026-10-28.preview`, directed live users to a restricted key and gave one minimum webhook list including `.created` (lines 20, 89–110, 131–138). December 29, 2026 adds OUSD funding, uses `2026-12-16.preview`, describes a limited-permission key template and separates webhook guidance by API. For `OutboundPayment`, `.under_review` joins the minimum list, `.canceled` applies when canceling payouts, and `.created` and `.updated` are optional (lines 20, 101–124, 145–154). The wallet compatibility check now explicitly covers exchanges and warns of unrecoverable deposits (November 7 lines 41, 72, December 29 lines 45–47, 78–84). The bank section replaces the currency-to-network table with a destination country and region list while retaining access and conversion caveats (November 7 lines 326–346, December 29 lines 342–418).",
+      "locator": "December 29, 2026 lines 18–47 and 160–324 cover wallet access, networks and markets. Lines 90–154 cover API selection, permissions, funding and monitoring. Lines 326–448 cover bank access, destinations, conversion and submission.",
+      "caption": "December 2026 Stripe Global Payouts guide to public preview wallet payouts, `2026-12-16.preview` API monitoring and private preview stablecoin-funded bank payouts.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide covers US businesses paying recipients from a Treasury financial account. Public preview wallet payouts exclude New York businesses, which can request access or notification. Fund from USD, USDC or OUSD and send USDC or OUSD over a supported network to a listed recipient market. Verify the wallet address, asset and network before sending because unsupported deposits might be unrecoverable (lines 9–47, 78–84, 124–127, 160–324). For the wallet API, use `2026-12-16.preview`, currency minor units and a limited-permission live secret key. Provide the recipient’s name and address, confirm asynchronous `crypto_wallets` activation and select an eligible wallet. Choose `PayoutIntent` for managed attempts or `OutboundPayment` for caller-managed retries. Monitor the chosen API’s events and distinguish `posted` from final wallet receipt (lines 90–154). The separate private preview bank route requires account access and destination support. Stripe converts stablecoins during the Dashboard payout, with the final exchange rate and bank delivery timing subject to variation (lines 326–448).",
+        "On November 7, 2026 Stripe listed USD and USDC wallet funding and `2026-10-28.preview`. On December 29, 2026 it added OUSD to funding and to `OutboundPayment` fields `amount.currency` and `from.currency`, while `to.currency` remained `usdc` or `ousd`. The walkthrough moved to `2026-12-16.preview` and added live key template instructions with the same five permissions and minor-unit convention (November 7 lines 20, 89–110, December 29 lines 20, 101–124). The existing wallet check now includes exchanges and explicitly warns that unsupported deposits might be unrecoverable (November 7 lines 41, 72, December 29 lines 45–47, 78–84). November’s shared minimum webhook list included `.created`. December directs `PayoutIntent` users to its own event guide and lists `.posted`, `.failed`, `.returned` and `.under_review` as the `OutboundPayment` minimum, plus `.canceled` if canceling. `.created` and `.updated` are optional. Both captures instruct readers to verify signatures and retrieve complete resources for thin events (November 7 lines 131–138, December 29 lines 145–154). The private preview bank guide replaces currency and network mappings with destination countries and regions. Account access, recipient country and exchange-rate caveats remain unchanged (November 7 lines 310–346, December 29 lines 326–418)."
+      ]
+    },
+    "review": {
+      "job_id": "S3115",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The comparison accurately distinguishes expanded wallet funding, the preview version, key setup, deposit warnings, API-specific webhook guidance and revised bank destination documentation from unchanged requirements. The source preserves the US and New York restrictions, separate preview scopes, recipient eligibility, on-chain submission and bank conversion qualifications. All three quotes match their current locators. The reciprocal route identifies the correct chapter and scope. Local checks reported no findings, and independent review found no material errors or unresolved conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3115-route"
+      ]
+    },
+    "review_sha256": "5fb885bf20c9b996e09f9e0a595eb24511a4e411bd8b624b664221e50a2d807b",
+    "worker_sha256": "c9b449f9cf5e3c8aeba4df6e6e7e07bb669843fefa86c4129450713be99277e3",
+    "baseline": "82a0001889decb294e0a77ab0e9056710b7673476018bc32b2640877e9332c5e"
+  }
+}

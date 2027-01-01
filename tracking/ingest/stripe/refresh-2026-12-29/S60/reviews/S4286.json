@@ -1,0 +1,569 @@
+{
+  "source/1/checks.json": {
+    "job": "S4286",
+    "stage": "source",
+    "raw_sha256": "7fe079a49d019fdcac75928f9cf204b11016994a07741f101d865cf265544dd0",
+    "result_sha256": "e57ed8f678e5c50b396629cd7a9eda45e86bb3d2b478b061d47420ba40ae21eb",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S4286",
+    "receipt": "e7b2277bc8def35ffb77d0b07642976f172ed4c5ca1fa30e3c24502e7fc3da7c",
+    "cues": "24900e38d871d718fd1b928ba196cac90ba8273d091724d6f84c82504c212118",
+    "findings": [],
+    "seconds": 0.0032713329419493675
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "c8e0854ffc18f3069ffc9ca3594b341200e9bb8f6973ab6c3e85e9971885392e",
+    "initial": {
+      "attempt": 1,
+      "job": "S4286",
+      "receipt": "e7b2277bc8def35ffb77d0b07642976f172ed4c5ca1fa30e3c24502e7fc3da7c",
+      "cues": "24900e38d871d718fd1b928ba196cac90ba8273d091724d6f84c82504c212118",
+      "findings": [],
+      "seconds": 0.00534854200668633
+    },
+    "clock": 1820778.972184208
+  },
+  "source/1/input.json": {
+    "job_id": "S4286",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-recurring-payments-overview.md",
+    "canonical_url": "https://docs.stripe.com/recurring-payments",
+    "raw_path": "raw/stripe-recurring-payments-2026-12-29.md",
+    "raw_sha256": "7fe079a49d019fdcac75928f9cf204b11016994a07741f101d865cf265544dd0",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "a7481b1423ce22152b3b6bd9933d0615c80f5584d2414fe48ca153afbb6fd0e7",
+    "concept_baseline": "a1391ecb3fd9977f6acb6370b435a13c7714107cfa3ec47610fb81db676ec3d1"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4286",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Recurring Payments Overview\"\ntype: source\ndate_ingested: 2026-04-23\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/recurring-payments\"\nraw_files:\n  - \"stripe-recurring-payments-2026-12-29.md\"\n  - \"stripe-recurring-payments-2026-11-07.md\"\n  - \"stripe-recurring-payments-overview-2025.md\"\ntags: [stripe, recurring-payments, subscriptions, invoices, installments, billing, checkout, elements, payment-links]\n---\n\n## December 29, 2026 · Recurring payments\n\nStripe Billing generates an invoice each subscription cycle. Merchants can send invoices on configured terms, automatically charge a saved payment method or manage their own charging schedule using the Off-Session Payments API or Payment Intents API.\n\n- For `send_invoice`, set `days_until_due` or `due_date` so Stripe can mark an unpaid invoice past due. The API example uses 30 days. The guide limits invoices to 250 items and customer scheduling of future payments on the hosted invoice page to the US.\n- For a finite Billing installment plan, the examples use a monthly recurring Price or inline `price_data`, a six-month phase and `end_behavior=cancel`. Setting phase `duration` requires Stripe API `2025-06-30.basil` or later. Cancellation occurs at phase end, without establishing that every payment succeeded.\n\n> [!warning] Contradiction\n> The subscription type table says a website is required, while the Subscriptions product row says it is optional. The guide explicitly lists Payment Links and Invoicing as no-website options and Checkout, Elements and API integrations as requiring a website (lines 38 and 71–76).\n\nOn 2026-11-07 the saved-method overview described PaymentIntents, the `send_invoice` instructions required `days_until_due` for past-due marking, and installment examples used `iterations=6` (lines 91–101, 162, 1286 and 1377–1437). On 2026-12-29 the guide also directs merchants to the Off-Session Payments API, allows `due_date` as an alternative and illustrates six monthly payments with phase `duration`, which requires API `2025-06-30.basil` or later (lines 61–63, 80, 1187 and 1276–1344). Both retain PaymentIntents and cancellation at the end of the six-month example. December does not establish that `iterations` was withdrawn.\n\nEvidence — [[raw/stripe-recurring-payments-2026-12-29|Recurring payments, December 29]] · December 29 lines 61–80 cover saved-method options, 118–170 cover Checkout and Elements, 1062–1139 cover saving and reusing payment details, 1181–1255 cover invoice collection and 1261–1344 show the actual `POST /v1/subscription_schedules` requests.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\n[[stripe|Stripe]]'s guide compares four recurring payment types and six products, then shows subscription creation via Dashboard, Payment Links, Checkout, and Elements. The 2026-11-07 capture expands the Installments tab already present on 2026-04-23 and adds a finite installment plan using Stripe Billing's Subscription Schedules API.\n\n## Use Cases\n\n1. Accept recurring payments\n2. Split purchases into installments\n3. Enable customers to manage subscriptions (customer portal)\n4. Accept recurring donations\n5. Migrate existing subscriptions to Stripe\n\n## Four Payment Types\n\n| Type | Key Feature |\n| --- | --- |\n| **Subscriptions** (Stripe Billing) | Full lifecycle management, Dashboard + API, Connect support |\n| **Installments** | Finite Stripe Billing schedule, buy now, pay later (BNPL), or eligible Mexico card installments |\n| **Recurring invoices** | A subscription generates invoices each cycle. Send the invoice under configured terms or automatically charge a saved method. |\n| **Charges on saved PMs** | PaymentIntents API, `save_during_payment` or `save_and_reuse` patterns |\n\n### Billing installment plans\n\nThe 2026-11-07 guide uses a reusable recurring Price or inline `price_data` for the installment amount and cadence. The examples create a schedule through `POST /v1/subscription_schedules` for a customer-configured Account or Customer, set the phase to six monthly iterations, and use `end_behavior=cancel` to cancel the subscription after the final iteration. See [[stripe-subscriptions-schedules]].\n\n> [!warning] Dated network-rule guidance\n> The 2026-04-23 capture says some markets' network rules prohibit subscription schedules for installment plans because the charges might be mistaken for an ongoing subscription (April raw lines 52–54 and 1445–1447). The 2026-11-07 capture omits that warning and shows the workflow (November raw lines 1356–1437). The captures leave the affected markets and current applicability unresolved.\n\n### BNPL and Mexico card installments\n\nBNPL allows the buyer to pay over time while the guide describes the merchant as paid immediately and in full. Mexico card installments (*meses sin intereses*) require a Stripe Mexico account, MXN above the plan minimum, and a Mexico-issued consumer credit card from a supported issuer. Stripe determines eligibility and adds a fee to the standard card fee. The separate 2026-05-01 [[source-stripe-mx-installments-accept-payment|Mexico integration guide]] scopes hosted Checkout to `payment` mode and Invoicing to individual `send_invoice` invoices. See [[stripe-installments]] for card-installment eligibility and integration details.\n\n## Product Comparison\n\n| Product | Code required | Website | Notes |\n| --- | --- | --- | --- |\n| Payment Links | None | No | Share via SMS/email/social |\n| Invoicing | Minimal/none | No | Stripe hosts payment page |\n| Subscriptions | None/optional | No | Most flexible |\n| Checkout | Minimal | Yes (Stripe hosts) | Stripe Tax supported |\n| Elements | More | Yes | Full appearance customization |\n| API | Most | Yes | Own UI, maximum control |\n\n## Subscription Creation Patterns\n\n### Dashboard\nCreate via Dashboard → Subscriptions → +Create subscription. Organizations can view and filter subscriptions across accounts. Creation and analysis are account-level. The billing-cycle date determines when Stripe generates the next invoice and can trigger a saved-method charge, depending on settings.\n\n### Payment Links\nSelect \"Sell a subscription\" when creating the payment link.\n\n### Checkout\nCreate a `mode=subscription` Checkout Session on the backend. After payment succeeds, the guide says the subscription becomes active and the Session references the Account or Customer and Subscription.\n\nNode.js example based on the 2026-04-23 capture. The 2026-11-07 capture illustrates this path in Ruby.\n\n```javascript\nstripe.checkout.sessions.create({\n    mode: 'subscription',\n    line_items: [{ price: priceId, quantity: 1 }], // Omit quantity for usage-based billing\n    subscription_data: { billing_mode: { type: 'flexible' } },\n    success_url: 'https://example.com/success?session_id={CHECKOUT_SESSION_ID}',\n})\n```\n\n### Elements (Subscriptions API)\nSend the selected Price ID and customer record ID to the backend. The illustrated `default_incomplete` subscription has API status `incomplete` while awaiting payment.\n\nNode.js example based on the 2026-04-23 capture. The 2026-11-07 capture illustrates both customer models in cURL.\n\n```javascript\n// Accounts v2\nstripe.subscriptions.create({\n    customer_account: customerAccountId,  // Accounts v2\n    items: [{ price: priceId }],\n    payment_behavior: 'default_incomplete',\n    payment_settings: { save_default_payment_method: 'on_subscription' },\n    billing_mode: { type: 'flexible' },\n    expand: ['latest_invoice.confirmation_secret'],\n})\n\n// Customers v1: use customer: customerId instead\n```\n\nExpand `latest_invoice.confirmation_secret` and pass `subscription.latest_invoice.confirmation_secret.client_secret` to the frontend for payment confirmation. April already illustrates the expansion. November names the full client-secret path, and both November invoice response examples contain `confirmation_secret` and `payment_intent`.\n\n## Key Facts\n\n- The illustrated subscription requests select `billing_mode: { type: 'flexible' }`. The examples pass `customer_account` for Accounts v2 or `customer` for Customers v1.\n- For a merchant-managed recurring charge, the guide shows an initial on-session PaymentIntent with `setup_future_usage` (generally `off_session` for recurring use) and association of the saved method with the customer. The outside-checkout route uses a server-created SetupIntent attached to the customer. The later charge attempt uses a separate PaymentIntent with that saved method. The during-checkout save-and-reuse example specifies `off_session=true` and `confirm=true` on the later attempt.\n- The guide limits customer scheduling of a future payment on the hosted invoice page to the US. Subscription-generated recurring invoices have their own collection settings.\n- The merchant activates, configures and shares Stripe's hosted customer portal for customer self-service. Recurring donation Payment Links use a recurring product. The guide routes existing-subscription migrations to a separate Billing guide.\n\n## Detail Locators\n\n- The November guide's **Stripe products for recurring payments** section compares the six products. Its **Save and reuse payment information for recurring charges** and **Create an invoice through the API** sections give cURL and collection details.\n- In both captures, the examples under **Create subscriptions with the Subscription Schedules API** create a Subscription. For the actual schedule endpoint, use November's **Create an installment plan with Subscription Schedules** section.\n\n## Related Pages\n\n- [[recurring-payments]] — generic recurring payments concept page\n- [[stripe-subscriptions]] — Stripe subscriptions concept page\n- [[stripe-subscriptions-schedules]] — phases, end behavior and finite Billing installment plans\n- [[stripe-installments]] — card installment products and regional eligibility\n\n## Raw Sources\n\n- [[raw/stripe-recurring-payments-2026-12-29|December 29, 2026 · Recurring payments]]\n\n- [[raw/stripe-recurring-payments-2026-11-07|2026-11-07 Stripe recurring payments guide]] — full November capture with the Billing installment workflow, Ruby Checkout and cURL API examples\n- [[raw/stripe-recurring-payments-overview-2025|2026-04-23 Stripe recurring payments guide]] — full April capture with the network-rule warning, product comparison and Node.js examples\n",
+    "quotes": [
+      {
+        "text": "Use the Setup Intents API to save payment methods and the Off-Session Payments API to charge them later when the customer isn’t present.",
+        "location": "L80"
+      },
+      {
+        "text": "For Stripe to mark an invoice as past due, set a due date with the [days_until_due](https://docs.stripe.com/api/invoices/create.md#create-days_until_due) or [due_date](https://docs.stripe.com/api/invoices/create.md#create-due_date) parameter.",
+        "location": "L1187"
+      },
+      {
+        "text": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later.",
+        "location": "L1278"
+      },
+      {
+        "text": "Set the phase’s `duration` to 6 months to collect 6 monthly payments at the recurring price. Set `end_behavior` to `cancel` to cancel the subscription when the phase ends.",
+        "location": "L1308"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4286-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-recurring-payments-overview#December 29, 2026 · Recurring payments|Recurring payments]] — Stripe’s December 2026 recurring payments guide explains when to charge saved methods off-session and how to end a finite installment subscription using phase `duration` on API `2025-06-30.basil` or later.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-recurring-payments-2026-12-29.md",
+    "raw_sha256": "7fe079a49d019fdcac75928f9cf204b11016994a07741f101d865cf265544dd0",
+    "status": "candidate_ready"
+  },
+  "source/1/reconciled.json": {
+    "target": "wiki/concepts/stripe-subscriptions.md",
+    "heading": "## December 2026 documentation",
+    "baseline": "a1391ecb3fd9977f6acb6370b435a13c7714107cfa3ec47610fb81db676ec3d1",
+    "owner": "a7481b1423ce22152b3b6bd9933d0615c80f5584d2414fe48ca153afbb6fd0e7",
+    "report": "e83711e121c734b939b05c4409666fa5b6f9afd4df73e359c1a79a6503a09b60",
+    "review_scope": "full",
+    "reason": "The placement and factual owner are correct. The rejection concerns content and the revised caption requires a new full review. Apply all findings. Distinguish duration (minimum API version) from cancellation at phase end via end_behavior. Keep off-session customer absence explicit.",
+    "raw": {
+      "80": "Accept recurring payments using Subscriptions with Stripe Billing, the Payment Intents API, Invoicing, or the [Off-Session Payments API](https://docs.stripe.com/payments/off-session-payments/integrate-with-off-session-payments.md). Use the Setup Intents API to save payment methods and the Off-Session Payments API to charge them later when the customer isn’t present.",
+      "1278": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later. Learn how to [upgrade your API version](https://docs.stripe.com/upgrades.md).",
+      "1308": "Set the phase’s `duration` to 6 months to collect 6 monthly payments at the recurring price. Set `end_behavior` to `cancel` to cancel the subscription when the phase ends."
+    }
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4286",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The source and dated comparison are grounded in both captures. All four quotes match their current locations. The website contradiction, invoice due-date alternatives, installment version boundary and Elements status correction are supported. The local checks found no issues. The proposed caption attributes cancellation to phase duration, although December line 1308 assigns cancellation to `end_behavior=cancel`. The first standalone answer also omits the customer-absence condition for the Off-Session Payments API.",
+    "required_changes": [
+      "In the reciprocal caption, distinguish the phase length set by `duration` from subscription cancellation at phase end through `end_behavior=cancel`. Keep the API `2025-06-30.basil` minimum attached to setting `duration` (December lines 1278 and 1308).",
+      "In the first standalone answer, specify that the merchant uses the Off-Session Payments API to charge a saved method later when the customer is absent (December line 80)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      {
+        "update_id": "S4286-route",
+        "verdict": "rejected",
+        "reason": "The caption implies that phase `duration` ends the subscription. December line 1308 distinguishes the six-month phase from `end_behavior=cancel`, which cancels the subscription when the phase ends."
+      }
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:13:58+00:00",
+    "job": "S4286",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "05e1e09245e49de1fc57f71558b8b311b54dcebe88654e293a2935f2f59283f5",
+    "deadline": 245,
+    "bytes": 164334,
+    "thread_sha256": "cf002987e7d7aab0756d801119b4d0c13b2d8a45756eec2a1aab1f0e4cf0254d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 49609,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 375,
+      "reasoning_output_tokens": 43
+    },
+    "end": "2026-12-30T11:14:16+00:00",
+    "elapsed": 17.95524933282286,
+    "answer": "e83711e121c734b939b05c4409666fa5b6f9afd4df73e359c1a79a6503a09b60"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:13:58+00:00",
+    "job": "S4286",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "05e1e09245e49de1fc57f71558b8b311b54dcebe88654e293a2935f2f59283f5",
+    "deadline": 245,
+    "bytes": 164334,
+    "thread_sha256": "cf002987e7d7aab0756d801119b4d0c13b2d8a45756eec2a1aab1f0e4cf0254d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 49609,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 375,
+      "reasoning_output_tokens": 43
+    },
+    "end": "2026-12-30T11:14:16+00:00",
+    "elapsed": 17.95524933282286,
+    "answer": "e83711e121c734b939b05c4409666fa5b6f9afd4df73e359c1a79a6503a09b60"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4286",
+    "attempt": 1,
+    "at": "2026-12-30T11:14:16+00:00",
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "comparison": "a1d3e7f841434b6c933f72224b7a1043e120d10288e1f54ca15933ba6583639e",
+    "review": "e83711e121c734b939b05c4409666fa5b6f9afd4df73e359c1a79a6503a09b60",
+    "reason": "Topic clear. The source and dated comparison are grounded in both captures. All four quotes match their current locations. The website contradiction, invoice due-date alternatives, installment version boundary and Elements status correction are supported. The local checks found no issues. The proposed caption attributes cancellation to phase duration, although December line 1308 assigns cancellation to `end_behavior=cancel`. The first standalone answer also omits the customer-absence condition for the Off-Session Payments API.",
+    "decisions": [
+      "In the reciprocal caption, distinguish the phase length set by `duration` from subscription cancellation at phase end through `end_behavior=cancel`. Keep the API `2025-06-30.basil` minimum attached to setting `duration` (December lines 1278 and 1308).",
+      "In the first standalone answer, specify that the merchant uses the Off-Session Payments API to charge a saved method later when the customer is absent (December line 80)."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 80,
+        "text": "Use the Setup Intents API to save payment methods and the Off-Session Payments API to charge them later when the customer isn’t present."
+      },
+      {
+        "line": 1187,
+        "text": "For Stripe to mark an invoice as past due, set a due date with the [days_until_due](https://docs.stripe.com/api/invoices/create.md#create-days_until_due) or [due_date](https://docs.stripe.com/api/invoices/create.md#create-due_date) parameter."
+      },
+      {
+        "line": 1278,
+        "text": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later."
+      },
+      {
+        "line": 1308,
+        "text": "Set the phase’s `duration` to 6 months to collect 6 monthly payments at the recurring price. Set `end_behavior` to `cancel` to cancel the subscription when the phase ends."
+      }
+    ],
+    "summary": "Stripe Billing generates an invoice each subscription cycle. Merchants can send invoices on configured terms, automatically charge a saved payment method or manage their own charging schedule using the Off-Session Payments API or Payment Intents API.",
+    "details": "- For `send_invoice`, set `days_until_due` or `due_date` so Stripe can mark an unpaid invoice past due. The API example uses 30 days. The guide limits invoices to 250 items and customer scheduling of future payments on the hosted invoice page to the US.\n- For a finite Billing installment plan, the examples use a monthly recurring Price or inline `price_data`, a six-month phase and `end_behavior=cancel`. Setting phase `duration` requires Stripe API `2025-06-30.basil` or later. Cancellation occurs at phase end, without establishing that every payment succeeded.\n\n> [!warning] Contradiction\n> The subscription type table says a website is required, while the Subscriptions product row says it is optional. The guide explicitly lists Payment Links and Invoicing as no-website options and Checkout, Elements and API integrations as requiring a website (lines 38 and 71–76).",
+    "change": "On 2026-11-07 the saved-method overview described PaymentIntents, the `send_invoice` instructions required `days_until_due` for past-due marking, and installment examples used `iterations=6` (lines 91–101, 162, 1286 and 1377–1437). On 2026-12-29 the guide also directs merchants to the Off-Session Payments API, allows `due_date` as an alternative and illustrates six monthly payments with phase `duration`, which requires API `2025-06-30.basil` or later (lines 61–63, 80, 1187 and 1276–1344). Both retain PaymentIntents and cancellation at the end of the six-month example. December does not establish that `iterations` was withdrawn.",
+    "locator": "December 29 lines 61–80 cover saved-method options, 118–170 cover Checkout and Elements, 1062–1139 cover saving and reusing payment details, 1181–1255 cover invoice collection and 1261–1344 show the actual `POST /v1/subscription_schedules` requests.",
+    "caption": "Stripe’s December 2026 recurring payments guide explains when to charge saved methods off-session and how to end a finite installment subscription using phase `duration` on API `2025-06-30.basil` or later.",
+    "definition": "",
+    "answers": [
+      "The merchant creates a subscription and chooses whether Stripe sends each cycle’s invoice on configured terms or automatically charges the customer’s saved method. Organizations can view subscriptions across accounts but must create and analyze them at account level. For Checkout, the backend creates a Session with `mode=subscription`, omits `quantity` for usage-based prices and preserves `{CHECKOUT_SESSION_ID}` in the success URL. The guide ties activation to successful payment. In the illustrated Elements flow, the backend creates an `incomplete` subscription with `payment_behavior=default_incomplete` and returns `subscription.latest_invoice.confirmation_secret.client_secret` for frontend confirmation (2026-12-29 lines 86–104, 118–170 and 1242–1255). Merchants controlling their own schedule can save details with a SetupIntent outside checkout or a PaymentIntent during checkout and attempt a later charge through the Off-Session Payments API or Payment Intents API. Saving details alone does not establish payment success (lines 61–63, 80 and 1062–1139). For a finite Billing plan, setting phase `duration` requires API `2025-06-30.basil` or later. The six-month example uses monthly pricing and `end_behavior=cancel` to cancel the subscription at phase end (lines 1276–1344).",
+      "On 2026-11-07 the guide described PaymentIntents for saved-method charges and SetupIntents for collecting details outside checkout. On 2026-12-29 it also directs merchants to the Off-Session Payments API when the customer is absent, while retaining the PaymentIntent flow (November lines 91–101, 162 and 1161–1238, December lines 61–63, 80 and 1062–1139). For `send_invoice`, November required `days_until_due` for Stripe to mark an invoice past due. December accepts either `days_until_due` or `due_date`. Both illustrate 30 days (November lines 1286–1306, December lines 1187–1207). The installment examples replace `iterations=6` with `duration.interval=month` and `duration.interval_count=6`. December requires API `2025-06-30.basil` or later to set `duration`. Both show six monthly payments and cancellation at phase end, with no evidence that `iterations` was removed (November lines 1375–1437, December lines 1276–1344). Checkout switches from Ruby to cURL, retains subscription mode and the usage-based quantity exception, and explicitly explains the success URL template. December also corrects November’s Elements prose from `inactive` to `incomplete`, matching both captures’ response examples (November lines 202–241, 269, 680 and 1097, December lines 120–142, 170, 581 and 998)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:12:55+00:00",
+    "job": "S4286",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7950c87719a006bf2f2cd437a354e7c88ae26bcb4a2353067d26b08a03d1fc45",
+    "deadline": 245,
+    "bytes": 154652,
+    "thread_sha256": "4786c9e6237e0d3fe7dc3c67fd3312a3a26a216d13fb7ebbf97fed4921c75836",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 47142,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1339,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:31+00:00",
+    "elapsed": 35.895440249936655,
+    "answer": "c8e0854ffc18f3069ffc9ca3594b341200e9bb8f6973ab6c3e85e9971885392e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:12:55+00:00",
+    "job": "S4286",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7950c87719a006bf2f2cd437a354e7c88ae26bcb4a2353067d26b08a03d1fc45",
+    "deadline": 245,
+    "bytes": 154652,
+    "thread_sha256": "4786c9e6237e0d3fe7dc3c67fd3312a3a26a216d13fb7ebbf97fed4921c75836",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 47142,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1339,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:13:31+00:00",
+    "elapsed": 35.895440249936655,
+    "answer": "c8e0854ffc18f3069ffc9ca3594b341200e9bb8f6973ab6c3e85e9971885392e"
+  },
+  "source/2/checks.json": {
+    "job": "S4286",
+    "stage": "source",
+    "raw_sha256": "7fe079a49d019fdcac75928f9cf204b11016994a07741f101d865cf265544dd0",
+    "result_sha256": "9526178dac1eed05a7b6f28101f9cedf5eab669cadb8f12de3df5b895472cab7",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S4286",
+    "receipt": "51ed98edd87bfa295948ebe7b55406447ec3899724301fa115cad72213b9b472",
+    "cues": "24900e38d871d718fd1b928ba196cac90ba8273d091724d6f84c82504c212118",
+    "findings": [],
+    "seconds": 0.005852875066921115
+  },
+  "source/2/input.json": {
+    "job_id": "S4286",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-recurring-payments-overview.md",
+    "canonical_url": "https://docs.stripe.com/recurring-payments",
+    "raw_path": "raw/stripe-recurring-payments-2026-12-29.md",
+    "raw_sha256": "7fe079a49d019fdcac75928f9cf204b11016994a07741f101d865cf265544dd0",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "a7481b1423ce22152b3b6bd9933d0615c80f5584d2414fe48ca153afbb6fd0e7",
+    "concept_baseline": "a1391ecb3fd9977f6acb6370b435a13c7714107cfa3ec47610fb81db676ec3d1"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4286",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Recurring Payments Overview\"\ntype: source\ndate_ingested: 2026-04-23\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/recurring-payments\"\nraw_files:\n  - \"stripe-recurring-payments-2026-12-29.md\"\n  - \"stripe-recurring-payments-2026-11-07.md\"\n  - \"stripe-recurring-payments-overview-2025.md\"\ntags: [stripe, recurring-payments, subscriptions, invoices, installments, billing, checkout, elements, payment-links]\n---\n\n## December 29, 2026 · Recurring payments\n\nStripe Billing generates an invoice each subscription cycle. Merchants can send invoices on configured terms, automatically charge a saved payment method or control their own charging schedule using the Payment Intents API or, when the customer is absent, the Off-Session Payments API.\n\n- For `send_invoice`, set `days_until_due` or `due_date` so Stripe can mark an unpaid invoice past due. The API example uses 30 days. The guide limits invoices to 250 items and customer scheduling of future payments on the hosted invoice page to the US.\n- The Billing installment examples use a monthly recurring Price or inline `price_data`. Setting phase `duration` requires Stripe API `2025-06-30.basil` or later. The examples set a six-month phase and use `end_behavior=cancel` to cancel the subscription at phase end. Cancellation does not establish that all payments succeeded.\n\n> [!warning] Contradiction\n> The subscription type table requires a website, while the Subscriptions product row says a website is optional. The guide lists Payment Links and Invoicing as no-website options and Checkout, Elements and API integrations as requiring a website (lines 38 and 71–76).\n\nOn 2026-11-07 the saved-method overview described PaymentIntents, the `send_invoice` instructions required `days_until_due` for past-due marking, and installment examples used `iterations=6` (lines 91–101, 162, 1286 and 1377–1437). On 2026-12-29 the guide also directs merchants to the Off-Session Payments API when the customer is absent, allows `due_date` as an alternative and illustrates six monthly payments with phase `duration`, which requires API `2025-06-30.basil` or later (lines 61–63, 80, 1187 and 1276–1344). Both retain PaymentIntents and use `end_behavior=cancel` to cancel the subscription at the end of the six-month example. December does not establish that `iterations` was withdrawn.\n\nEvidence — [[raw/stripe-recurring-payments-2026-12-29|Recurring payments, December 29]] · 2026-12-29 lines 61–80 cover saved-method options, 118–170 cover Checkout and Elements, 1062–1139 cover saving and reusing payment details, 1181–1255 cover invoice collection and 1261–1344 show the `POST /v1/subscription_schedules` requests.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\n[[stripe|Stripe]]'s guide compares four recurring payment types and six products, then shows subscription creation via Dashboard, Payment Links, Checkout, and Elements. The 2026-11-07 capture expands the Installments tab already present on 2026-04-23 and adds a finite installment plan using Stripe Billing's Subscription Schedules API.\n\n## Use Cases\n\n1. Accept recurring payments\n2. Split purchases into installments\n3. Enable customers to manage subscriptions (customer portal)\n4. Accept recurring donations\n5. Migrate existing subscriptions to Stripe\n\n## Four Payment Types\n\n| Type | Key Feature |\n| --- | --- |\n| **Subscriptions** (Stripe Billing) | Full lifecycle management, Dashboard + API, Connect support |\n| **Installments** | Finite Stripe Billing schedule, buy now, pay later (BNPL), or eligible Mexico card installments |\n| **Recurring invoices** | A subscription generates invoices each cycle. Send the invoice under configured terms or automatically charge a saved method. |\n| **Charges on saved PMs** | PaymentIntents API, `save_during_payment` or `save_and_reuse` patterns |\n\n### Billing installment plans\n\nThe 2026-11-07 guide uses a reusable recurring Price or inline `price_data` for the installment amount and cadence. The examples create a schedule through `POST /v1/subscription_schedules` for a customer-configured Account or Customer, set the phase to six monthly iterations, and use `end_behavior=cancel` to cancel the subscription after the final iteration. See [[stripe-subscriptions-schedules]].\n\n> [!warning] Dated network-rule guidance\n> The 2026-04-23 capture says some markets' network rules prohibit subscription schedules for installment plans because the charges might be mistaken for an ongoing subscription (April raw lines 52–54 and 1445–1447). The 2026-11-07 capture omits that warning and shows the workflow (November raw lines 1356–1437). The captures leave the affected markets and current applicability unresolved.\n\n### BNPL and Mexico card installments\n\nBNPL allows the buyer to pay over time while the guide describes the merchant as paid immediately and in full. Mexico card installments (*meses sin intereses*) require a Stripe Mexico account, MXN above the plan minimum, and a Mexico-issued consumer credit card from a supported issuer. Stripe determines eligibility and adds a fee to the standard card fee. The separate 2026-05-01 [[source-stripe-mx-installments-accept-payment|Mexico integration guide]] scopes hosted Checkout to `payment` mode and Invoicing to individual `send_invoice` invoices. See [[stripe-installments]] for card-installment eligibility and integration details.\n\n## Product Comparison\n\n| Product | Code required | Website | Notes |\n| --- | --- | --- | --- |\n| Payment Links | None | No | Share via SMS/email/social |\n| Invoicing | Minimal/none | No | Stripe hosts payment page |\n| Subscriptions | None/optional | No | Most flexible |\n| Checkout | Minimal | Yes (Stripe hosts) | Stripe Tax supported |\n| Elements | More | Yes | Full appearance customization |\n| API | Most | Yes | Own UI, maximum control |\n\n## Subscription Creation Patterns\n\n### Dashboard\nCreate via Dashboard → Subscriptions → +Create subscription. Organizations can view and filter subscriptions across accounts. Creation and analysis are account-level. The billing-cycle date determines when Stripe generates the next invoice and can trigger a saved-method charge, depending on settings.\n\n### Payment Links\nSelect \"Sell a subscription\" when creating the payment link.\n\n### Checkout\nCreate a `mode=subscription` Checkout Session on the backend. After payment succeeds, the guide says the subscription becomes active and the Session references the Account or Customer and Subscription.\n\nNode.js example based on the 2026-04-23 capture. The 2026-11-07 capture illustrates this path in Ruby.\n\n```javascript\nstripe.checkout.sessions.create({\n    mode: 'subscription',\n    line_items: [{ price: priceId, quantity: 1 }], // Omit quantity for usage-based billing\n    subscription_data: { billing_mode: { type: 'flexible' } },\n    success_url: 'https://example.com/success?session_id={CHECKOUT_SESSION_ID}',\n})\n```\n\n### Elements (Subscriptions API)\nSend the selected Price ID and customer record ID to the backend. The illustrated `default_incomplete` subscription has API status `incomplete` while awaiting payment.\n\nNode.js example based on the 2026-04-23 capture. The 2026-11-07 capture illustrates both customer models in cURL.\n\n```javascript\n// Accounts v2\nstripe.subscriptions.create({\n    customer_account: customerAccountId,  // Accounts v2\n    items: [{ price: priceId }],\n    payment_behavior: 'default_incomplete',\n    payment_settings: { save_default_payment_method: 'on_subscription' },\n    billing_mode: { type: 'flexible' },\n    expand: ['latest_invoice.confirmation_secret'],\n})\n\n// Customers v1: use customer: customerId instead\n```\n\nExpand `latest_invoice.confirmation_secret` and pass `subscription.latest_invoice.confirmation_secret.client_secret` to the frontend for payment confirmation. April already illustrates the expansion. November names the full client-secret path, and both November invoice response examples contain `confirmation_secret` and `payment_intent`.\n\n## Key Facts\n\n- The illustrated subscription requests select `billing_mode: { type: 'flexible' }`. The examples pass `customer_account` for Accounts v2 or `customer` for Customers v1.\n- For a merchant-managed recurring charge, the guide shows an initial on-session PaymentIntent with `setup_future_usage` (generally `off_session` for recurring use) and association of the saved method with the customer. The outside-checkout route uses a server-created SetupIntent attached to the customer. The later charge attempt uses a separate PaymentIntent with that saved method. The during-checkout save-and-reuse example specifies `off_session=true` and `confirm=true` on the later attempt.\n- The guide limits customer scheduling of a future payment on the hosted invoice page to the US. Subscription-generated recurring invoices have their own collection settings.\n- The merchant activates, configures and shares Stripe's hosted customer portal for customer self-service. Recurring donation Payment Links use a recurring product. The guide routes existing-subscription migrations to a separate Billing guide.\n\n## Detail Locators\n\n- The November guide's **Stripe products for recurring payments** section compares the six products. Its **Save and reuse payment information for recurring charges** and **Create an invoice through the API** sections give cURL and collection details.\n- In both captures, the examples under **Create subscriptions with the Subscription Schedules API** create a Subscription. For the actual schedule endpoint, use November's **Create an installment plan with Subscription Schedules** section.\n\n## Related Pages\n\n- [[recurring-payments]] — generic recurring payments concept page\n- [[stripe-subscriptions]] — Stripe subscriptions concept page\n- [[stripe-subscriptions-schedules]] — phases, end behavior and finite Billing installment plans\n- [[stripe-installments]] — card installment products and regional eligibility\n\n## Raw Sources\n\n- [[raw/stripe-recurring-payments-2026-12-29|December 29, 2026 · Recurring payments]]\n\n- [[raw/stripe-recurring-payments-2026-11-07|2026-11-07 Stripe recurring payments guide]] — full November capture with the Billing installment workflow, Ruby Checkout and cURL API examples\n- [[raw/stripe-recurring-payments-overview-2025|2026-04-23 Stripe recurring payments guide]] — full April capture with the network-rule warning, product comparison and Node.js examples\n",
+    "quotes": [
+      {
+        "text": "Use the Setup Intents API to save payment methods and the Off-Session Payments API to charge them later when the customer isn’t present.",
+        "location": "L80"
+      },
+      {
+        "text": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later.",
+        "location": "L1278"
+      },
+      {
+        "text": "Set the phase’s `duration` to 6 months to collect 6 monthly payments at the recurring price. Set `end_behavior` to `cancel` to cancel the subscription when the phase ends.",
+        "location": "L1308"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4286-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-recurring-payments-overview#December 29, 2026 · Recurring payments|Recurring payments]] — Stripe’s December 2026 recurring payments guide covers charging saved methods when customers are absent, setting installment phase `duration` on API `2025-06-30.basil` or later and using `end_behavior=cancel` to cancel the subscription at phase end.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-recurring-payments-2026-12-29.md",
+    "raw_sha256": "7fe079a49d019fdcac75928f9cf204b11016994a07741f101d865cf265544dd0",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4286",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The supplied concept contains no stale actionable instruction established by these captures. The source and both standalone answers accurately distinguish saved-method setup from later charging, preserve customer absence for the Off-Session Payments API, and separate the phase duration version requirement from cancellation at phase end. The dated comparison correctly distinguishes invoice due-date guidance, installment example changes, Checkout instructions and the Elements status correction. The source preserves the website requirement conflict and applicable invoice limits. All three quotes match December lines 80, 1278 and 1308. The revised caption is supported by those passages and resolves to the correct dated chapter under the approved heading. No definition is needed for the existing concept. Independent review found no material issue beyond the empty local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4286-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T11:15:43+00:00",
+    "job": "S4286",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "4a1d2c1d8441894fa96ffaf17c3786616969e412f1f916c4662b28edbe285a9b",
+    "deadline": 245,
+    "bytes": 165767,
+    "thread_sha256": "a526e9fe390c2568a898b4a52d72c4d00cb4d45a172b230b6a2b02211d3d89a8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 49985,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 222,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:55+00:00",
+    "elapsed": 11.947259958134964,
+    "answer": "7bf32a7b72b834ab3f99448bd2715ef54f315ee8dac8087d6ae7c83656a96bc3"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T11:15:43+00:00",
+    "job": "S4286",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "4a1d2c1d8441894fa96ffaf17c3786616969e412f1f916c4662b28edbe285a9b",
+    "deadline": 245,
+    "bytes": 165767,
+    "thread_sha256": "a526e9fe390c2568a898b4a52d72c4d00cb4d45a172b230b6a2b02211d3d89a8",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 49985,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 222,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:55+00:00",
+    "elapsed": 11.947259958134964,
+    "answer": "7bf32a7b72b834ab3f99448bd2715ef54f315ee8dac8087d6ae7c83656a96bc3"
+  },
+  "source/2/topic-review.json": {
+    "job": "S4286",
+    "attempt": 2,
+    "at": "2026-12-30T11:15:55+00:00",
+    "topic": "wiki/concepts/stripe-subscriptions.md",
+    "comparison": "a1d3e7f841434b6c933f72224b7a1043e120d10288e1f54ca15933ba6583639e",
+    "review": "7bf32a7b72b834ab3f99448bd2715ef54f315ee8dac8087d6ae7c83656a96bc3",
+    "reason": "Topic clear. The supplied concept contains no stale actionable instruction established by these captures. The source and both standalone answers accurately distinguish saved-method setup from later charging, preserve customer absence for the Off-Session Payments API, and separate the phase duration version requirement from cancellation at phase end. The dated comparison correctly distinguishes invoice due-date guidance, installment example changes, Checkout instructions and the Elements status correction. The source preserves the website requirement conflict and applicable invoice limits. All three quotes match December lines 80, 1278 and 1308. The revised caption is supported by those passages and resolves to the correct dated chapter under the approved heading. No definition is needed for the existing concept. Independent review found no material issue beyond the empty local checks.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 80,
+        "text": "Use the Setup Intents API to save payment methods and the Off-Session Payments API to charge them later when the customer isn’t present."
+      },
+      {
+        "line": 1278,
+        "text": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later."
+      },
+      {
+        "line": 1308,
+        "text": "Set the phase’s `duration` to 6 months to collect 6 monthly payments at the recurring price. Set `end_behavior` to `cancel` to cancel the subscription when the phase ends."
+      }
+    ],
+    "summary": "Stripe Billing generates an invoice each subscription cycle. Merchants can send invoices on configured terms, automatically charge a saved payment method or control their own charging schedule using the Payment Intents API or, when the customer is absent, the Off-Session Payments API.",
+    "details": "- For `send_invoice`, set `days_until_due` or `due_date` so Stripe can mark an unpaid invoice past due. The API example uses 30 days. The guide limits invoices to 250 items and customer scheduling of future payments on the hosted invoice page to the US.\n- The Billing installment examples use a monthly recurring Price or inline `price_data`. Setting phase `duration` requires Stripe API `2025-06-30.basil` or later. The examples set a six-month phase and use `end_behavior=cancel` to cancel the subscription at phase end. Cancellation does not establish that all payments succeeded.\n\n> [!warning] Contradiction\n> The subscription type table requires a website, while the Subscriptions product row says a website is optional. The guide lists Payment Links and Invoicing as no-website options and Checkout, Elements and API integrations as requiring a website (lines 38 and 71–76).",
+    "change": "On 2026-11-07 the saved-method overview described PaymentIntents, the `send_invoice` instructions required `days_until_due` for past-due marking, and installment examples used `iterations=6` (lines 91–101, 162, 1286 and 1377–1437). On 2026-12-29 the guide also directs merchants to the Off-Session Payments API when the customer is absent, allows `due_date` as an alternative and illustrates six monthly payments with phase `duration`, which requires API `2025-06-30.basil` or later (lines 61–63, 80, 1187 and 1276–1344). Both retain PaymentIntents and use `end_behavior=cancel` to cancel the subscription at the end of the six-month example. December does not establish that `iterations` was withdrawn.",
+    "locator": "2026-12-29 lines 61–80 cover saved-method options, 118–170 cover Checkout and Elements, 1062–1139 cover saving and reusing payment details, 1181–1255 cover invoice collection and 1261–1344 show the `POST /v1/subscription_schedules` requests.",
+    "caption": "Stripe’s December 2026 recurring payments guide covers charging saved methods when customers are absent, setting installment phase `duration` on API `2025-06-30.basil` or later and using `end_behavior=cancel` to cancel the subscription at phase end.",
+    "definition": "",
+    "answers": [
+      "The merchant creates a subscription and chooses whether Stripe sends each cycle’s invoice on configured terms or automatically charges the customer’s saved method. Organizations can view subscriptions across accounts but must create and analyze them at account level. For Checkout, the backend creates a Session with `mode=subscription`, omits `quantity` for usage-based prices and preserves `{CHECKOUT_SESSION_ID}` in the illustrated `success_url`. The guide ties activation to successful payment. In the illustrated Elements flow, the backend creates an `incomplete` subscription with `payment_behavior=default_incomplete` and returns `subscription.latest_invoice.confirmation_secret.client_secret` for frontend payment confirmation (2026-12-29 lines 86–104, 118–170 and 1242–1255). Merchants controlling their own schedule can save a payment method with the Setup Intents API outside checkout and use the Off-Session Payments API to charge it later when the customer is absent. The guide also shows saving details during checkout with a PaymentIntent and creating another PaymentIntent for the later charge. Saving details alone does not establish payment success (lines 61–63, 80 and 1062–1139). For a finite Billing plan, setting phase `duration` requires API `2025-06-30.basil` or later. The six-month example uses monthly pricing and `end_behavior=cancel` to cancel the subscription at phase end (lines 1276–1344).",
+      "On 2026-11-07 the guide described PaymentIntents for saved-method charges and SetupIntents for collecting details outside checkout. On 2026-12-29 it also directs merchants to the Off-Session Payments API when the customer is absent, while retaining the PaymentIntent flow (November lines 91–101, 162 and 1161–1238, December lines 61–63, 80 and 1062–1139). For `send_invoice`, November required `days_until_due` for Stripe to mark an invoice past due. December accepts either `days_until_due` or `due_date`. Both illustrate 30 days (November lines 1286–1306, December lines 1187–1207). The installment examples replace `iterations=6` with `duration.interval=month` and `duration.interval_count=6`. December requires API `2025-06-30.basil` or later to set `duration`. Both illustrate six monthly payments and use `end_behavior=cancel` to cancel the subscription at phase end. The example change does not establish that `iterations` was removed (November lines 1375–1437, December lines 1276–1344). Checkout switches from Ruby to cURL, retains `mode=subscription` and the instruction to omit `quantity` for usage-based prices, and explicitly explains that Checkout replaces `{CHECKOUT_SESSION_ID}` on redirect. December also corrects November’s Elements prose from `inactive` to `incomplete` while awaiting payment, matching both captures’ response examples (November lines 202–241, 269, 680 and 1097, December lines 120–142, 170, 581 and 998)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T11:15:09+00:00",
+    "job": "S4286",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "5355313cd61e526454fd34665db5658be5700f1b45f24c8da3d2fae52aceabf0",
+    "deadline": 245,
+    "bytes": 164044,
+    "thread_sha256": "3d44b09c7f5c9d3cfe3437bbd2f8bc883936eaad14f9f1e349000986a8484b26",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 49371,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1362,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:43+00:00",
+    "elapsed": 34.2891241251491,
+    "answer": "5ea9d3bcccfd35a34923e7d093221bb3c6697d4eda96415d0888cfb2764a61c5"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T11:15:09+00:00",
+    "job": "S4286",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "5355313cd61e526454fd34665db5658be5700f1b45f24c8da3d2fae52aceabf0",
+    "deadline": 245,
+    "bytes": 164044,
+    "thread_sha256": "3d44b09c7f5c9d3cfe3437bbd2f8bc883936eaad14f9f1e349000986a8484b26",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 49371,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1362,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:15:43+00:00",
+    "elapsed": 34.2891241251491,
+    "answer": "5ea9d3bcccfd35a34923e7d093221bb3c6697d4eda96415d0888cfb2764a61c5"
+  },
+  "source/approved.json": {
+    "job": "S4286",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4286",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Recurring Payments Overview\"\ntype: source\ndate_ingested: 2026-04-23\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/recurring-payments\"\nraw_files:\n  - \"stripe-recurring-payments-2026-12-29.md\"\n  - \"stripe-recurring-payments-2026-11-07.md\"\n  - \"stripe-recurring-payments-overview-2025.md\"\ntags: [stripe, recurring-payments, subscriptions, invoices, installments, billing, checkout, elements, payment-links]\n---\n\n## December 29, 2026 · Recurring payments\n\nStripe Billing generates an invoice each subscription cycle. Merchants can send invoices on configured terms, automatically charge a saved payment method or control their own charging schedule using the Payment Intents API or, when the customer is absent, the Off-Session Payments API.\n\n- For `send_invoice`, set `days_until_due` or `due_date` so Stripe can mark an unpaid invoice past due. The API example uses 30 days. The guide limits invoices to 250 items and customer scheduling of future payments on the hosted invoice page to the US.\n- The Billing installment examples use a monthly recurring Price or inline `price_data`. Setting phase `duration` requires Stripe API `2025-06-30.basil` or later. The examples set a six-month phase and use `end_behavior=cancel` to cancel the subscription at phase end. Cancellation does not establish that all payments succeeded.\n\n> [!warning] Contradiction\n> The subscription type table requires a website, while the Subscriptions product row says a website is optional. The guide lists Payment Links and Invoicing as no-website options and Checkout, Elements and API integrations as requiring a website (lines 38 and 71–76).\n\nOn 2026-11-07 the saved-method overview described PaymentIntents, the `send_invoice` instructions required `days_until_due` for past-due marking, and installment examples used `iterations=6` (lines 91–101, 162, 1286 and 1377–1437). On 2026-12-29 the guide also directs merchants to the Off-Session Payments API when the customer is absent, allows `due_date` as an alternative and illustrates six monthly payments with phase `duration`, which requires API `2025-06-30.basil` or later (lines 61–63, 80, 1187 and 1276–1344). Both retain PaymentIntents and use `end_behavior=cancel` to cancel the subscription at the end of the six-month example. December does not establish that `iterations` was withdrawn.\n\nEvidence — [[raw/stripe-recurring-payments-2026-12-29|Recurring payments, December 29]] · 2026-12-29 lines 61–80 cover saved-method options, 118–170 cover Checkout and Elements, 1062–1139 cover saving and reusing payment details, 1181–1255 cover invoice collection and 1261–1344 show the `POST /v1/subscription_schedules` requests.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\n[[stripe|Stripe]]'s guide compares four recurring payment types and six products, then shows subscription creation via Dashboard, Payment Links, Checkout, and Elements. The 2026-11-07 capture expands the Installments tab already present on 2026-04-23 and adds a finite installment plan using Stripe Billing's Subscription Schedules API.\n\n## Use Cases\n\n1. Accept recurring payments\n2. Split purchases into installments\n3. Enable customers to manage subscriptions (customer portal)\n4. Accept recurring donations\n5. Migrate existing subscriptions to Stripe\n\n## Four Payment Types\n\n| Type | Key Feature |\n| --- | --- |\n| **Subscriptions** (Stripe Billing) | Full lifecycle management, Dashboard + API, Connect support |\n| **Installments** | Finite Stripe Billing schedule, buy now, pay later (BNPL), or eligible Mexico card installments |\n| **Recurring invoices** | A subscription generates invoices each cycle. Send the invoice under configured terms or automatically charge a saved method. |\n| **Charges on saved PMs** | PaymentIntents API, `save_during_payment` or `save_and_reuse` patterns |\n\n### Billing installment plans\n\nThe 2026-11-07 guide uses a reusable recurring Price or inline `price_data` for the installment amount and cadence. The examples create a schedule through `POST /v1/subscription_schedules` for a customer-configured Account or Customer, set the phase to six monthly iterations, and use `end_behavior=cancel` to cancel the subscription after the final iteration. See [[stripe-subscriptions-schedules]].\n\n> [!warning] Dated network-rule guidance\n> The 2026-04-23 capture says some markets' network rules prohibit subscription schedules for installment plans because the charges might be mistaken for an ongoing subscription (April raw lines 52–54 and 1445–1447). The 2026-11-07 capture omits that warning and shows the workflow (November raw lines 1356–1437). The captures leave the affected markets and current applicability unresolved.\n\n### BNPL and Mexico card installments\n\nBNPL allows the buyer to pay over time while the guide describes the merchant as paid immediately and in full. Mexico card installments (*meses sin intereses*) require a Stripe Mexico account, MXN above the plan minimum, and a Mexico-issued consumer credit card from a supported issuer. Stripe determines eligibility and adds a fee to the standard card fee. The separate 2026-05-01 [[source-stripe-mx-installments-accept-payment|Mexico integration guide]] scopes hosted Checkout to `payment` mode and Invoicing to individual `send_invoice` invoices. See [[stripe-installments]] for card-installment eligibility and integration details.\n\n## Product Comparison\n\n| Product | Code required | Website | Notes |\n| --- | --- | --- | --- |\n| Payment Links | None | No | Share via SMS/email/social |\n| Invoicing | Minimal/none | No | Stripe hosts payment page |\n| Subscriptions | None/optional | No | Most flexible |\n| Checkout | Minimal | Yes (Stripe hosts) | Stripe Tax supported |\n| Elements | More | Yes | Full appearance customization |\n| API | Most | Yes | Own UI, maximum control |\n\n## Subscription Creation Patterns\n\n### Dashboard\nCreate via Dashboard → Subscriptions → +Create subscription. Organizations can view and filter subscriptions across accounts. Creation and analysis are account-level. The billing-cycle date determines when Stripe generates the next invoice and can trigger a saved-method charge, depending on settings.\n\n### Payment Links\nSelect \"Sell a subscription\" when creating the payment link.\n\n### Checkout\nCreate a `mode=subscription` Checkout Session on the backend. After payment succeeds, the guide says the subscription becomes active and the Session references the Account or Customer and Subscription.\n\nNode.js example based on the 2026-04-23 capture. The 2026-11-07 capture illustrates this path in Ruby.\n\n```javascript\nstripe.checkout.sessions.create({\n    mode: 'subscription',\n    line_items: [{ price: priceId, quantity: 1 }], // Omit quantity for usage-based billing\n    subscription_data: { billing_mode: { type: 'flexible' } },\n    success_url: 'https://example.com/success?session_id={CHECKOUT_SESSION_ID}',\n})\n```\n\n### Elements (Subscriptions API)\nSend the selected Price ID and customer record ID to the backend. The illustrated `default_incomplete` subscription has API status `incomplete` while awaiting payment.\n\nNode.js example based on the 2026-04-23 capture. The 2026-11-07 capture illustrates both customer models in cURL.\n\n```javascript\n// Accounts v2\nstripe.subscriptions.create({\n    customer_account: customerAccountId,  // Accounts v2\n    items: [{ price: priceId }],\n    payment_behavior: 'default_incomplete',\n    payment_settings: { save_default_payment_method: 'on_subscription' },\n    billing_mode: { type: 'flexible' },\n    expand: ['latest_invoice.confirmation_secret'],\n})\n\n// Customers v1: use customer: customerId instead\n```\n\nExpand `latest_invoice.confirmation_secret` and pass `subscription.latest_invoice.confirmation_secret.client_secret` to the frontend for payment confirmation. April already illustrates the expansion. November names the full client-secret path, and both November invoice response examples contain `confirmation_secret` and `payment_intent`.\n\n## Key Facts\n\n- The illustrated subscription requests select `billing_mode: { type: 'flexible' }`. The examples pass `customer_account` for Accounts v2 or `customer` for Customers v1.\n- For a merchant-managed recurring charge, the guide shows an initial on-session PaymentIntent with `setup_future_usage` (generally `off_session` for recurring use) and association of the saved method with the customer. The outside-checkout route uses a server-created SetupIntent attached to the customer. The later charge attempt uses a separate PaymentIntent with that saved method. The during-checkout save-and-reuse example specifies `off_session=true` and `confirm=true` on the later attempt.\n- The guide limits customer scheduling of a future payment on the hosted invoice page to the US. Subscription-generated recurring invoices have their own collection settings.\n- The merchant activates, configures and shares Stripe's hosted customer portal for customer self-service. Recurring donation Payment Links use a recurring product. The guide routes existing-subscription migrations to a separate Billing guide.\n\n## Detail Locators\n\n- The November guide's **Stripe products for recurring payments** section compares the six products. Its **Save and reuse payment information for recurring charges** and **Create an invoice through the API** sections give cURL and collection details.\n- In both captures, the examples under **Create subscriptions with the Subscription Schedules API** create a Subscription. For the actual schedule endpoint, use November's **Create an installment plan with Subscription Schedules** section.\n\n## Related Pages\n\n- [[recurring-payments]] — generic recurring payments concept page\n- [[stripe-subscriptions]] — Stripe subscriptions concept page\n- [[stripe-subscriptions-schedules]] — phases, end behavior and finite Billing installment plans\n- [[stripe-installments]] — card installment products and regional eligibility\n\n## Raw Sources\n\n- [[raw/stripe-recurring-payments-2026-12-29|December 29, 2026 · Recurring payments]]\n\n- [[raw/stripe-recurring-payments-2026-11-07|2026-11-07 Stripe recurring payments guide]] — full November capture with the Billing installment workflow, Ruby Checkout and cURL API examples\n- [[raw/stripe-recurring-payments-overview-2025|2026-04-23 Stripe recurring payments guide]] — full April capture with the network-rule warning, product comparison and Node.js examples\n",
+      "quotes": [
+        {
+          "text": "Use the Setup Intents API to save payment methods and the Off-Session Payments API to charge them later when the customer isn’t present.",
+          "location": "L80"
+        },
+        {
+          "text": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later.",
+          "location": "L1278"
+        },
+        {
+          "text": "Set the phase’s `duration` to 6 months to collect 6 monthly payments at the recurring price. Set `end_behavior` to `cancel` to cancel the subscription when the phase ends.",
+          "location": "L1308"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4286-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-recurring-payments-overview#December 29, 2026 · Recurring payments|Recurring payments]] — Stripe’s December 2026 recurring payments guide covers charging saved methods when customers are absent, setting installment phase `duration` on API `2025-06-30.basil` or later and using `end_behavior=cancel` to cancel the subscription at phase end.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-recurring-payments-2026-12-29.md",
+      "raw_sha256": "7fe079a49d019fdcac75928f9cf204b11016994a07741f101d865cf265544dd0",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 80,
+          "text": "Use the Setup Intents API to save payment methods and the Off-Session Payments API to charge them later when the customer isn’t present."
+        },
+        {
+          "line": 1278,
+          "text": "To set a phase `duration`, your integration must be on Stripe API version [2025-06-30.basil](https://docs.stripe.com/changelog/basil.md#2025-06-30.basil) or later."
+        },
+        {
+          "line": 1308,
+          "text": "Set the phase’s `duration` to 6 months to collect 6 monthly payments at the recurring price. Set `end_behavior` to `cancel` to cancel the subscription when the phase ends."
+        }
+      ],
+      "summary": "Stripe Billing generates an invoice each subscription cycle. Merchants can send invoices on configured terms, automatically charge a saved payment method or control their own charging schedule using the Payment Intents API or, when the customer is absent, the Off-Session Payments API.",
+      "details": "- For `send_invoice`, set `days_until_due` or `due_date` so Stripe can mark an unpaid invoice past due. The API example uses 30 days. The guide limits invoices to 250 items and customer scheduling of future payments on the hosted invoice page to the US.\n- The Billing installment examples use a monthly recurring Price or inline `price_data`. Setting phase `duration` requires Stripe API `2025-06-30.basil` or later. The examples set a six-month phase and use `end_behavior=cancel` to cancel the subscription at phase end. Cancellation does not establish that all payments succeeded.\n\n> [!warning] Contradiction\n> The subscription type table requires a website, while the Subscriptions product row says a website is optional. The guide lists Payment Links and Invoicing as no-website options and Checkout, Elements and API integrations as requiring a website (lines 38 and 71–76).",
+      "change": "On 2026-11-07 the saved-method overview described PaymentIntents, the `send_invoice` instructions required `days_until_due` for past-due marking, and installment examples used `iterations=6` (lines 91–101, 162, 1286 and 1377–1437). On 2026-12-29 the guide also directs merchants to the Off-Session Payments API when the customer is absent, allows `due_date` as an alternative and illustrates six monthly payments with phase `duration`, which requires API `2025-06-30.basil` or later (lines 61–63, 80, 1187 and 1276–1344). Both retain PaymentIntents and use `end_behavior=cancel` to cancel the subscription at the end of the six-month example. December does not establish that `iterations` was withdrawn.",
+      "locator": "2026-12-29 lines 61–80 cover saved-method options, 118–170 cover Checkout and Elements, 1062–1139 cover saving and reusing payment details, 1181–1255 cover invoice collection and 1261–1344 show the `POST /v1/subscription_schedules` requests.",
+      "caption": "Stripe’s December 2026 recurring payments guide covers charging saved methods when customers are absent, setting installment phase `duration` on API `2025-06-30.basil` or later and using `end_behavior=cancel` to cancel the subscription at phase end.",
+      "definition": "",
+      "answers": [
+        "The merchant creates a subscription and chooses whether Stripe sends each cycle’s invoice on configured terms or automatically charges the customer’s saved method. Organizations can view subscriptions across accounts but must create and analyze them at account level. For Checkout, the backend creates a Session with `mode=subscription`, omits `quantity` for usage-based prices and preserves `{CHECKOUT_SESSION_ID}` in the illustrated `success_url`. The guide ties activation to successful payment. In the illustrated Elements flow, the backend creates an `incomplete` subscription with `payment_behavior=default_incomplete` and returns `subscription.latest_invoice.confirmation_secret.client_secret` for frontend payment confirmation (2026-12-29 lines 86–104, 118–170 and 1242–1255). Merchants controlling their own schedule can save a payment method with the Setup Intents API outside checkout and use the Off-Session Payments API to charge it later when the customer is absent. The guide also shows saving details during checkout with a PaymentIntent and creating another PaymentIntent for the later charge. Saving details alone does not establish payment success (lines 61–63, 80 and 1062–1139). For a finite Billing plan, setting phase `duration` requires API `2025-06-30.basil` or later. The six-month example uses monthly pricing and `end_behavior=cancel` to cancel the subscription at phase end (lines 1276–1344).",
+        "On 2026-11-07 the guide described PaymentIntents for saved-method charges and SetupIntents for collecting details outside checkout. On 2026-12-29 it also directs merchants to the Off-Session Payments API when the customer is absent, while retaining the PaymentIntent flow (November lines 91–101, 162 and 1161–1238, December lines 61–63, 80 and 1062–1139). For `send_invoice`, November required `days_until_due` for Stripe to mark an invoice past due. December accepts either `days_until_due` or `due_date`. Both illustrate 30 days (November lines 1286–1306, December lines 1187–1207). The installment examples replace `iterations=6` with `duration.interval=month` and `duration.interval_count=6`. December requires API `2025-06-30.basil` or later to set `duration`. Both illustrate six monthly payments and use `end_behavior=cancel` to cancel the subscription at phase end. The example change does not establish that `iterations` was removed (November lines 1375–1437, December lines 1276–1344). Checkout switches from Ruby to cURL, retains `mode=subscription` and the instruction to omit `quantity` for usage-based prices, and explicitly explains that Checkout replaces `{CHECKOUT_SESSION_ID}` on redirect. December also corrects November’s Elements prose from `inactive` to `incomplete` while awaiting payment, matching both captures’ response examples (November lines 202–241, 269, 680 and 1097, December lines 120–142, 170, 581 and 998)."
+      ]
+    },
+    "review": {
+      "job_id": "S4286",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The supplied concept contains no stale actionable instruction established by these captures. The source and both standalone answers accurately distinguish saved-method setup from later charging, preserve customer absence for the Off-Session Payments API, and separate the phase duration version requirement from cancellation at phase end. The dated comparison correctly distinguishes invoice due-date guidance, installment example changes, Checkout instructions and the Elements status correction. The source preserves the website requirement conflict and applicable invoice limits. All three quotes match December lines 80, 1278 and 1308. The revised caption is supported by those passages and resolves to the correct dated chapter under the approved heading. No definition is needed for the existing concept. Independent review found no material issue beyond the empty local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4286-route"
+      ]
+    },
+    "review_sha256": "7bf32a7b72b834ab3f99448bd2715ef54f315ee8dac8087d6ae7c83656a96bc3",
+    "worker_sha256": "5ea9d3bcccfd35a34923e7d093221bb3c6697d4eda96415d0888cfb2764a61c5",
+    "baseline": "a7481b1423ce22152b3b6bd9933d0615c80f5584d2414fe48ca153afbb6fd0e7"
+  }
+}

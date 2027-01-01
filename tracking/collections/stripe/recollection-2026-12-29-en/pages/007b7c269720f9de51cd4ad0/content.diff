@@ -1,0 +1,388 @@
+--- raw/stripe-connect-subscriptions-2026-11-07.md
++++ raw/stripe-connect-subscriptions-2026-12-29.md
+@@ -26,9 +26,9 @@
+ | [Create subscriptions to bill platform end customers](https://docs.stripe.com/connect/subscriptions.md#customer-platform) | Marketplaces can directly offer membership subscriptions without involving your connected account. In this example, [Prices](https://docs.stripe.com/api/prices.md) reside on the platform. |
+ | [Create subscriptions to bill connected accounts](https://docs.stripe.com/connect/subscriptions.md#connected-account-platform) | Platforms can create subscriptions for their connected accounts. In this example, [Prices](https://docs.stripe.com/api/prices.md) reside on the platform. |
+ 
+-### Restrictions
+-
+-Using subscriptions with Connect has these restrictions:
++### Limitations 
++
++Using subscriptions with Connect has these limitations:
+ 
+ - Your platform can’t update or cancel a subscription that another platform created.
+ - Your platform can’t add an `application_fee_amount` to an invoice that it didn’t create, nor to an invoice that contains invoice items the platform didn’t create.
+@@ -84,15 +84,27 @@
+ 
+ For an end-to-end example of how to implement a subscription signup and payment flow in your application, see the [subscriptions integration](https://docs.stripe.com/billing/subscriptions/build-subscriptions.md) guide.
+ 
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "customer={{CUSTOMER_ID}}" \
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "expand[0]=latest_invoice.confirmation_secret"
+ ```
+ 
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "expand[0]=latest_invoice.confirmation_secret"
++```
++
+ Optionally, you can [specify a percentage of the invoice amount to collect as an application fee](https://docs.stripe.com/connect/subscriptions.md#collect-fees).
+ 
+ ### Use destination charges to create a subscription
+@@ -105,13 +117,26 @@
+ 
+ Optionally, you can [specify a percentage of the invoice amount to collect as an application fee](https://docs.stripe.com/connect/subscriptions.md#collect-fees).
+ 
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer={{CUSTOMER_ID}}" \
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "expand[0]=latest_invoice.confirmation_secret" \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}"
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}"
++```
++
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "expand[0]=latest_invoice.confirmation_secret" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ### Make the connected account the *merchant of record* (The legal entity responsible for facilitating the sale of products to a customer that handles any applicable regulations and liabilities, including sales taxes. In a Connect integration, it can be the platform or a connected account) with on_behalf_of 
+@@ -125,7 +150,7 @@
+ - The connected account’s payout delay settings determine how long it takes for the charge funds to become available for payout.
+ - Hosted resources, including email receipts, invoices, and the customer portal, can use the connected account’s branding.
+ 
+-The connected account must have a [payments capability](https://docs.stripe.com/connect/account-capabilities.md#payment-methods) such as `card_payments`. If the connected account uses Accounts v2, it must also have the `merchant` configuration; otherwise, payments fail. For destination charges or separate charges and transfers, the Accounts v2 connected account also needs the `recipient` configuration with an active `stripe_balance.stripe_transfers` capability. Accounts under the [recipient service agreement](https://docs.stripe.com/connect/service-agreement-types.md#recipient) can’t request payments capabilities and can’t use `on_behalf_of`.
++The connected account must have a [payments capability](https://docs.stripe.com/connect/account-capabilities.md#payment-methods) such as `card_payments`. If the connected account uses Accounts v2, it must also have the `merchant` configuration. Otherwise, payments fail. For destination charges or separate charges and transfers, the Accounts v2 connected account also needs the `recipient` configuration with an active `stripe_balance.stripe_transfers` capability. Accounts under the [recipient service agreement](https://docs.stripe.com/connect/service-agreement-types.md#recipient) can’t request payments capabilities and can’t use `on_behalf_of`.
+ 
+ For more details, see [Charge on behalf of a connected account](https://docs.stripe.com/connect/charges.md#on_behalf_of), [separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md#settlement-merchant), and the connected account’s [branding settings](https://docs.stripe.com/api/accounts/object.md#account_object-settings-branding).
+ 
+@@ -135,25 +160,51 @@
+ 
+ Create the subscription on the platform with both `on_behalf_of` and `transfer_data[destination]` set to the connected account ID. This example also includes an optional `application_fee_percent`:
+ 
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer={{CUSTOMER_ID}}" \
+-  -d "on_behalf_of={{CONNECTEDACCOUNT_ID}}" \
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
+   -d application_fee_percent=10 \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}" \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}"
+ ```
+ 
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
++  -d application_fee_percent=10 \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}"
++```
++
+ #### Create separate charges and transfers with on_behalf_of
+ 
+ For [separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md), create the subscription on the platform with `on_behalf_of`, without a `Stripe-Account` header. This example doesn’t transfer funds automatically. Create transfers separately to send funds to the connected account.
+ 
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer={{CUSTOMER_ID}}" \
+-  -d "on_behalf_of={{CONNECTEDACCOUNT_ID}}" \
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}"
++```
++
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "on_behalf_of={{CONNECTED_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}"
+ ```
+ 
+@@ -215,35 +266,55 @@
+ 1. Create a pricing model. For this example, we create a flat-rate [pricing model](https://docs.stripe.com/products-prices/pricing-models.md#flat-rate) to charge customers a fee on a recurring basis, but per-seat and usage-based pricing are also supported.
+ 2. Create a customer on the platform with the intended payment method for each connected account you want to bill. In the gym management software example, you create a customer for each gym business:
+ 
+-### Create a Customer object to represent the connected account
++### Create a Customer or customer-configured Account object to represent the connected account
++
++#### Accounts v2
++
++To represent each gym business, you need to create an Account object with both the `customer` and `merchant` [configurations](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-configuration). The `customer` configuration allows the platform to collect recurring payments from the Account, and the `merchant` configuration allows the Account to collect payments from its own customers. Create only one Account to represent each business entity instead of creating a separate Account for each owner, manager, or operator of the business.
++
++#### Customers v1
+ 
+ To create a subscription for the connected account to pay a recurring fee to the platform, you must create a [Customer](https://docs.stripe.com/api/customers/create.md) object to represent the connected account. The Account object allows the connected account to collect payments from its customers, but the platform can’t use it to collect recurring payments from the connected account. Create only one Customer to represent each business entity instead of creating a Customer to represent each owner, manager, or operator of the business.
+ 
+ ### Create a subscription for the connected account
+ 
+-To create a subscription where your platform receives the funds from your connected accounts, follow the [Subscriptions guide](https://docs.stripe.com/billing/subscriptions/build-subscriptions.md) to create a subscription with Stripe Billing. Pass the Customer object representing the connected account in the `customer` parameter.
++To create a subscription where your platform receives the funds from your connected accounts, follow the [Subscriptions guide](https://docs.stripe.com/billing/subscriptions/build-subscriptions.md) to create a subscription with Stripe Billing. Pass the Account or the Customer object representing the connected account in the `customer_account` or `customer` parameter.
+ 
+ ## Enable your integration to receive event notifications 
+ 
+-Stripe creates event notifications when changes happen in your account, like when a recurring payment succeeds or when a payout fails. To receive these notifications and use them to automate your integration, set up a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) endpoint. For example, you could provision access to your service when you receive the `invoice.paid` event.
++Stripe creates event notifications when changes happen in your account, such as when a recurring payment succeeds or when a payout fails. To receive these notifications and use them to automate your integration, set up a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) endpoint. For example, you could provision access to your service when you receive the `invoice.paid` event.
+ 
+ ### Event notifications for Connect and subscriptions integrations
+ 
+ Here are the event notifications that Connect integrations typically use.
++
++#### Accounts v2
+ 
+ | Event | data.object type | Description |
+ | --- | --- | --- |
+-| `account.application.deauthorized` | `application` | Occurs when a connected account disconnects from your platform. You can use it to trigger cleanup on your server. Available for connected accounts with access to the Stripe Dashboard, which includes [Standard accounts](https://docs.stripe.com/connect/standard-accounts.md). |
++| `v2.core.account.closed` | `v2.core.account` | Occurs when a connected account is closed, including when an Express account self-closes through the Express Dashboard. You can use it to trigger cleanup on your server. |
++| - `v2.core.account[configuration.customer].capability_status_updated` - `v2.core.account[configuration.merchant].capability_status_updated` - `v2.core.account[configuration.recipient].capability_status_updated` | `v2.core.account` | Occurs when a capability belonging to the corresponding configuration is updated. |
++| `v2.core.account.updated` | `v2.core.account` | Occurs when one of the following `Account` properties is updated: - `display_name` - `contact_email` - `metadata` - `applied_configurations` - `dashboard` |
++| `balance.available` | `balance` | Occurs when your Stripe balance has been updated (for example, when [funds you’ve added from your bank account](https://docs.stripe.com/connect/top-ups.md) are available for transfer to your connected account). |
++| `payment_intent.succeeded` | `payment_intent` | Occurs when a payment intent results in a successful charge. Available for all payments, including [destination](https://docs.stripe.com/connect/destination-charges.md) and [direct](https://docs.stripe.com/connect/direct-charges.md) charges. |
++| `payout.failed` | `payout` | Occurs when [a payout fails](https://docs.stripe.com/connect/manage-connected-account-payouts.md#webhooks). When a payout fails, the external account involved is disabled, and no automatic or manual payouts can be processed until the external account is updated. |
++| `v2.core.account_person.updated` | `v2.core.account_person` | Occurs when a `Person` associated with the `Account` is updated. If you [use the Persons API to handle requirements](https://docs.stripe.com/connect/handling-api-verification.md?accounts-namespace=v2#person-information), listen for this event to monitor changes to requirements and status changes for individuals. Available for connected accounts that your platform controls. |
++
++#### Accounts v1
++
++| Event | data.object type | Description |
++| --- | --- | --- |
++| `account.application.deauthorized` | `application` | Occurs when a connected account disconnects from your platform, including when the connected account is closed (for example, when an Express account self-closes through the Express Dashboard). You can use it to trigger cleanup on your server. Connected accounts with access to the Stripe Dashboard, which includes [Standard accounts](https://docs.stripe.com/connect/standard-accounts.md), can also disconnect from your platform themselves. |
+ | `account.external_account.updated` | An external account, such as `card` or `bank_account` | Occurs when [a bank account or debit card attached to a connected account is updated](https://docs.stripe.com/connect/payouts-bank-accounts.md), which can impact payouts. Available for connected accounts that your platform controls, which includes Custom and Express accounts, and Standard accounts with [platform controls](https://docs.stripe.com/connect/platform-controls-for-stripe-dashboard-accounts.md) enabled. |
+ | `account.updated` | `account` | Allows you to monitor changes to connected account requirements and status changes. Available for all connected accounts. |
+ | `balance.available` | `balance` | Occurs when your Stripe balance has been updated. For example, when [funds you’ve added from your bank account](https://docs.stripe.com/connect/top-ups.md) are available for transfer to your connected account. |
+ | `payment_intent.succeeded` | `payment_intent` | Occurs when a payment intent results in a successful charge. Available for all payments, including [destination](https://docs.stripe.com/connect/destination-charges.md) and [direct](https://docs.stripe.com/connect/direct-charges.md) charges. |
+ | `payout.failed` | `payout` | Occurs when [a payout fails](https://docs.stripe.com/connect/manage-connected-account-payouts.md#webhooks). When a payout fails, the external account involved is disabled, and no automatic or manual payouts can be processed until the external account is updated. |
+-| `person.updated` | `person` | Occurs when a `Person` associated with the `Account` is updated. If you [use the Persons API to handle requirements](https://docs.stripe.com/connect/handling-api-verification.md#verification-process), listen for this event to monitor changes to requirements and status changes for individuals. Available for connected accounts that your platform controls, which includes Custom and Express accounts, and Standard accounts with [platform controls](https://docs.stripe.com/connect/platform-controls-for-stripe-dashboard-accounts.md) enabled. |
++| `person.updated` | `person` | Occurs when a `Person` associated with the `Account` is updated. If you [use the Persons API to handle requirements](https://docs.stripe.com/connect/handling-api-verification.md?accounts-namespace=v1#verification-process), listen for this event to monitor changes to requirements and status changes for individuals. Available for connected accounts that your platform controls, which includes Custom and Express accounts, and Standard accounts with [platform controls](https://docs.stripe.com/connect/platform-controls-for-stripe-dashboard-accounts.md) enabled. |
+ 
+ Here are the event notifications that subscriptions integrations typically use.
+ 
+-> The Accounts v2 API is in GA for Connect users, and in public preview for other Stripe users.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.
+ > 
+ > Regardless of whether you use [Accounts v2](https://docs.stripe.com/accounts-v2/use-accounts-as-customers.md) objects or [Customer](https://docs.stripe.com/api/customers.md) objects to represent your customers, use the `customer.subscription` events to track subscription events.
+ 
+@@ -258,26 +329,14 @@
+ | `customer.subscription.trial_will_end` | Sent 3 days before the [trial period ends](https://docs.stripe.com/billing/subscriptions/trials.md). If the trial is less than 3 days, this event is triggered. |
+ | `customer.subscription.updated` | Sent when a subscription starts or [changes](https://docs.stripe.com/billing/subscriptions/change.md). For example, renewing a subscription, adding a coupon, applying a discount, adding an invoice item, and changing plans all trigger this event. |
+ | `entitlements.active_entitlement_summary.updated` | Sent when a customer’s active entitlements are updated. When you receive this event, you can provision or de-provision access to your product’s features. Read more about [integrating with entitlements](https://docs.stripe.com/billing/entitlements.md). |
+-| `invoice.created` | Sent when an invoice is created for a new or renewing subscription. If Stripe fails to receive a successful response to `invoice.created`, then finalizing all invoices with [automatic collection](https://docs.stripe.com/invoicing/integration/automatic-advancement-collection.md) is delayed for up to 72 hours. Read more about [finalizing invoices](https://docs.stripe.com/invoicing/integration/workflow-transitions.md#finalized).
+-- Respond to the notification by sending a request to the [Finalize an invoice](https://docs.stripe.com/api/invoices/finalize.md) API. |
+-| `invoice.finalized` | Sent when an invoice is successfully finalized and ready to be paid.
+-- You can send the invoice to the customer. View [invoice finalization](https://docs.stripe.com/invoicing/integration/workflow-transitions.md#finalized) to learn more.
+-- Depending on your settings, we automatically charge the default payment method or attempt collection. View [emails after finalization](https://docs.stripe.com/invoicing/integration/workflow-transitions.md#emails) to learn more. |
+-| `invoice.finalization_failed` | The invoice failed to finalize. Learn more about [how to handle invoice finalization failures](https://docs.stripe.com/tax/customer-locations.md#finalizing-invoices-with-finalization-failures) and [invoice finalization](https://docs.stripe.com/invoicing/integration/workflow-transitions.md#finalized).
+-- Inspect the invoice’s [last_finalization_error](https://docs.stripe.com/api/invoices/object.md#invoice_object-last_finalization_error) to determine the cause of the error.
+-- If you’re using Stripe Tax, check the `Invoice` object’s [automatic_tax](https://docs.stripe.com/api/invoices/object.md#invoice_object-last_finalization_error) field.
+-- If `automatic_tax[status]=requires_location_inputs`, the invoice fails to finalize and payments can’t be collected. Notify your customer, and collect the required [customer location](https://docs.stripe.com/tax/customer-locations.md).
+-- If `automatic_tax[status]=failed`, retry the request later. |
++| `invoice.created` | Sent when an invoice is created for a new or renewing subscription. If Stripe fails to receive a successful response to `invoice.created`, then finalizing all invoices with [automatic collection](https://docs.stripe.com/invoicing/integration/automatic-advancement-collection.md) is delayed for up to 72 hours. Read more about [finalizing invoices](https://docs.stripe.com/invoicing/integration/workflow-transitions.md#finalized). - Respond to the notification by sending a request to the [Finalize an invoice](https://docs.stripe.com/api/invoices/finalize.md) API. |
++| `invoice.finalized` | Sent when an invoice is successfully finalized and ready to be paid. - You can send the invoice to the customer. View [invoice finalization](https://docs.stripe.com/invoicing/integration/workflow-transitions.md#finalized) to learn more. - Depending on your settings, we automatically charge the default payment method or attempt collection. View [emails after finalization](https://docs.stripe.com/invoicing/integration/workflow-transitions.md#emails) to learn more. |
++| `invoice.finalization_failed` | The invoice failed to finalize. Learn more about [how to handle invoice finalization failures](https://docs.stripe.com/tax/customer-locations.md#finalizing-invoices-with-finalization-failures) and [invoice finalization](https://docs.stripe.com/invoicing/integration/workflow-transitions.md#finalized). - Inspect the invoice’s [last_finalization_error](https://docs.stripe.com/api/invoices/object.md#invoice_object-last_finalization_error) to determine the cause of the error. - If you’re using Stripe Tax, check the `Invoice` object’s [automatic_tax](https://docs.stripe.com/api/invoices/object.md#invoice_object-automatic_tax) field. - If `automatic_tax[status]=requires_location_inputs`, the invoice fails to finalize and payments can’t be collected. Notify your customer, and collect the required [customer location](https://docs.stripe.com/tax/customer-locations.md). - If `automatic_tax[status]=failed`, retry the request later. |
+ | `invoice.paid` | Sent when the invoice is successfully paid. You can provision access to your product when you receive this event and the subscription `status` is `active`. |
+ | `invoice.payment_action_required` | Sent when the invoice requires customer authentication. Learn how to handle the subscription when the invoice [requires action](https://docs.stripe.com/billing/subscriptions/overview.md#requires-action). |
+-| `invoice.payment_failed` | A payment for an invoice failed. The PaymentIntent status changes to `requires_action`. The status of the subscription continues to be `incomplete` *only* for the subscription’s first invoice. If a payment fails, you can take several possible actions:
+-
+-- Notify the customer.
+-- Configure your [subscription settings](https://dashboard.stripe.com/settings/billing/automatic) in the Dashboard to enable [Smart Retries](https://docs.stripe.com/billing/revenue-recovery/smart-retries.md) and other revenue recovery features.
+-- If you’re using PaymentIntents, collect new payment information and [confirm the PaymentIntent](https://docs.stripe.com/api/payment_intents/confirm.md).
+-- Update the [default payment method](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-default_payment_method) on the subscription. |
++| `invoice.payment_failed` | A payment for an invoice failed. See [Handle payment failures](https://docs.stripe.com/billing/subscriptions/webhooks.md#payment-failures) for PaymentIntent and subscription statuses. You can take several possible actions:  - Notify the customer. - Configure your [subscription settings](https://dashboard.stripe.com/settings/billing/automatic) in the Dashboard to enable [Smart Retries](https://docs.stripe.com/billing/revenue-recovery/smart-retries.md) and other revenue recovery features. - If you’re using PaymentIntents, collect new payment information and [confirm the PaymentIntent](https://docs.stripe.com/api/payment_intents/confirm.md). - Update the [default payment method](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-default_payment_method) on the subscription. |
+ | `invoice.upcoming` | Sent a few days prior to the renewal of the subscription. The number of days is based on the number set for **Upcoming renewal events** in the [Dashboard](https://dashboard.stripe.com/settings/billing/automatic). For existing subscriptions, changing the number of days takes effect on the next billing period. You can still add [extra invoice items](https://docs.stripe.com/billing/invoices/subscription.md#adding-upcoming-invoice-items), if needed. |
+-| `invoice.updated` | Sent when a payment succeeds or fails. If payment is successful the `paid` attribute is set to `true` and the `status` is `paid`. If payment fails, `paid` is set to `false` and the `status` remains `open`. Payment failures also trigger  an `invoice.payment_failed` event. |
++| `invoice.updated` | Sent when a payment succeeds or fails. If payment is successful, the invoice `status` is `paid`. If payment fails, the `status` remains `open`. Payment failures also trigger  an `invoice.payment_failed` event. |
+ | `payment_intent.created` | Sent when a [PaymentIntent](https://docs.stripe.com/api/payment_intents.md) is created. |
+ | `payment_intent.succeeded` | Sent when a PaymentIntent has successfully completed payment. |
+ | `subscription_schedule.aborted` | Sent when a subscription schedule is canceled because payment delinquency terminated the related subscription. |
+@@ -309,29 +368,57 @@
+ 
+ This example shows `application_fee_percent` for subscriptions that use direct charges on connected accounts:
+ 
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "customer={{CUSTOMER_ID}}" \
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "expand[0]=latest_invoice.confirmation_secret" \
+   -d application_fee_percent=10
+ ```
+ 
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "expand[0]=latest_invoice.confirmation_secret" \
++  -d application_fee_percent=10
++```
++
+ This example shows `application_fee_percent` for subscriptions that use destination charges:
+ 
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer={{CUSTOMER_ID}}" \
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "expand[0]=latest_invoice.confirmation_secret" \
+   -d application_fee_percent=10 \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}"
+-```
+-
+-### Calculating application fee percent
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}"
++```
++
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "expand[0]=latest_invoice.confirmation_secret" \
++  -d application_fee_percent=10 \
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}"
++```
++
++### Calculate application fee percent 
+ 
+ To see how we calculate `application_fee_percent`, consider this scenario:
+ 
+@@ -359,7 +446,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d application_fee_amount=100
+ ```
+ 
+@@ -369,10 +456,10 @@
+ curl https://api.stripe.com/v1/invoices/{{INVOICE_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d application_fee_amount=100 \
+-  -d "transfer_data[destination]={{CONNECTEDACCOUNT_ID}}"
+-```
+-
+-To automatically charge an `application_fee_amount`, create a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) that listens for the `invoice.created` event. You can also do this manually by creating an invoice for pending invoice items and setting an application fee on it.
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}"
++```
++
++To automatically charge an `application_fee_amount`, create a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) that listens for the `invoice.created` event. You can also do this manually by creating an invoice for pending invoice items and setting an application fee on it.
+ 
+ The `application_fee_amount` set directly on an invoice overrides any application fee amount calculated with `application_fee_percent` and is capped at the invoice’s final charge amount.
+ 
+@@ -382,17 +469,30 @@
+ 
+ ### Use trial periods
+ 
+-You can start a customer’s [subscription](https://docs.stripe.com/billing/subscriptions/overview.md) with a free trial period by providing a `trial_end` argument when [creating the subscription](https://docs.stripe.com/api.md#create_subscription):
+-
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
+-  -d "customer={{CUSTOMER_ID}}" \
++You can start a customer’s [subscription](https://docs.stripe.com/billing/subscriptions/overview.md) with a free trial period by providing a `trial_end` argument when [creating the subscription](https://docs.stripe.com/api.md#create_subscription). The `trial_end` value must be a future Unix timestamp, so replace the example timestamp in the following code with your own value:
++
++#### Accounts v2
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d trial_end=1610403705
+ ```
+ 
++#### Customers v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d trial_end=1610403705
++```
++
+ The `trial_end` parameter takes a timestamp indicating the exact moment the trial ends. When creating a subscription, you can alternatively use the [trial_period_days](https://docs.stripe.com/api.md#create_subscription-trial_period_days) argument: an integer representing the number of days the trial lasts, from the current moment.
+ 
+ When creating a subscription with a trial period, we don’t require a payment method for the customer. We still create an immediate [invoice](https://docs.stripe.com/api/invoices.md), but for 0 USD.
+@@ -420,7 +520,7 @@
+ We send notifications to your app using [webhooks](https://docs.stripe.com/webhooks.md). Webhooks are especially important for [subscriptions](https://docs.stripe.com/billing/subscriptions/overview.md), where most activity occurs asynchronously. To use webhooks with your subscriptions:
+ 
+ 1. Create a webhook endpoint in your app.
+-2. Add logic to handle Stripe events. For subscriptions, these include payment failures and subscription state changes (like moving from trial to an active state).
++2. Add logic to handle Stripe events. For subscriptions, these include payment failures and subscription state changes (such as moving from trial to an active state).
+ 3. Test your webhook endpoint to confirm that it’s working as expected.
+ 
+ Learn to use webhooks to [receive notifications of subscription activity](https://docs.stripe.com/billing/subscriptions/webhooks.md).

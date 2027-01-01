@@ -1,0 +1,349 @@
+{
+  "source/1/checks.json": {
+    "job": "S0534",
+    "stage": "source",
+    "raw_sha256": "5a0b3213ee4f3f99a037e1044b7657c7982bbae6f1789bff40ffdecff5c72552",
+    "result_sha256": "d25811164ad209c39cfae8fe36780bc846da4dcb9bba6253ae3fc95bf444c7b9",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S0534",
+    "receipt": "fffb8cdba7607ade469e8207969c37ffe960daf4a8d020bab5ff0761e23df95d",
+    "cues": "e636da88b3e7108ec639b409a3717a3428b0e0d18eb8eac785d57dab546272de",
+    "findings": [],
+    "seconds": 0.0018342090770602226
+  },
+  "source/1/handoff.json": {
+    "ready": 1833561.179931958,
+    "suffix": "b99925fb5b01dc6df82157324dd195767e6f870e038428191aa55746252cbecc",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "fffb8cdba7607ade469e8207969c37ffe960daf4a8d020bab5ff0761e23df95d",
+    "input": "bacb22c050a369863fa218622838ab3dcd139e3fb84abdf1b5fac4fdbbc7bcce"
+  },
+  "source/1/input.json": {
+    "job_id": "S0534",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-customer-balance-reconciliation.md",
+    "canonical_url": "https://docs.stripe.com/api/payment_intents/apply_customer_balance",
+    "raw_path": "raw/stripe-api-payment-intents-apply-customer-balance-2026-12-29.md",
+    "raw_sha256": "5a0b3213ee4f3f99a037e1044b7657c7982bbae6f1789bff40ffdecff5c72552",
+    "concept": "stripe-customer-balance",
+    "source_baseline": "173c87d78d3689d3a0b1021bf65f6aa58bb4454752a5fe4b0336ad9c3396e304",
+    "concept_baseline": "b93a50208fdc5410d208cf89348654561d55a12e8a6553afab328218ad31f4ba"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0534",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Customer Balance Reconciliation\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/customer-balance/reconciliation\"\nraw_files:\n  - \"stripe-api-payment-intents-apply-customer-balance-2026-12-29.md\"\n  - \"stripe-payments-customer-balance-reconciliation-2026-12-29.md\"\n  - \"stripe-api-payment-intents-apply-customer-balance-2026-11-07.md\"\n  - \"stripe-api-cash-balance-2026-11-07.md\"\n  - \"stripe-payments-customer-balance-reconciliation-2026-11-07.md\"\n  - \"stripe-customer-balance-reconciliation-2025.md\"\ntags: [stripe, customer-balance, bank-transfers, reconciliation, webhooks, invoicing]\n---\n\n## December 29, 2026 · Reconcile a customer_balance PaymentIntent\n\nWhen manually applying a customer’s cash balance to a `customer_balance` PaymentIntent, cap the requested `amount` at the amount remaining. For an Invoice-created PaymentIntent, Stripe says it applies the full PaymentIntent amount regardless of the supplied `amount`.\n\nCall `POST /v1/payment_intents/{id}/apply_customer_balance` with the required PaymentIntent ID. The optional `amount` is a positive integer in the smallest currency unit and defaults to the remaining requested amount. Optional `currency` must be a supported lowercase three-letter ISO code. The endpoint returns a PaymentIntent. Check its actual status before treating the payment as successful.\n\nOn November 7, 2026, the reference capped `amount` at the PaymentIntent amount. On December 29, 2026, it capped `amount` at the amount remaining, which can be lower after partial funding. Both retain the omission default and Invoice-created exception (both captures, lines 82–93). The cURL example adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive`. The non-live response changes from a card PaymentIntent with zero received and `requires_payment_method` to a `customer_balance` PaymentIntent with US bank-transfer funding, 1000 received against 1000 requested and `succeeded` (both captures, lines 18–21, 28–35, 45–65 and 74). These examples establish neither a version-specific enforcement date nor guaranteed success.\n\nEvidence — [[raw/stripe-api-payment-intents-apply-customer-balance-2026-12-29|Reconcile a customer_balance PaymentIntent, December 29]] · Lines 5–7 for purpose, 9–21 for prerequisite creation and the cURL request, 24–78 for the example response, 80–93 for parameters and 95–97 for the return object.\n\n## December 29, 2026 · Reconciliation\n\nStripe requires the customer’s cash balance to cover the full remaining amount of a Connect invoice before applying funds. For other invoices, the Dashboard supports partial or full funding when the invoice accepts bank transfers and the customer has a cash balance in the invoice currency.\n\n- Stripe reconciles automatically by default. For non-Connect invoices, automatic partial payment requires you to enable automatic partial reconciliation and the customer to include the invoice number in the transfer memo. At finalization, Stripe leaves existing funds unapplied unless they cover the invoice after the configured underpayment threshold. The guide gives no threshold exception to the Connect full-coverage rule.\n- In manual mode, Stripe leaves funds unapplied until you act. Select the open invoice in the Dashboard, choose **Charge customer**, then **Cash Balance**. If a transfer reached the wrong customer’s balance, you can request access to move it in the Dashboard. The request alone does not move funds.\n\nOn November 7, 2026, the guide described automatic and Dashboard partial invoice payments without distinguishing Connect invoices (lines 50–52, 102–104). On December 29, 2026, it explicitly required full remaining coverage for Connect invoices and documented when the Dashboard offers **Cash Balance** (lines 50–52, 102–106). Both captures retain the automatic partial-payment setting and memo conditions for eligible invoices. December also adds Global Payouts to the Accounts v2 general-availability wording, updates the Ruby retrieval example and adds a wrong-customer access request (November lines 71, 185–197, December lines 71, 187–201).\n\nEvidence — [[raw/stripe-payments-customer-balance-reconciliation-2026-12-29|Reconciliation, December 29]] · December 29, 2026 lines 18–52 for automatic matching and partial payments, 67–81 for customer overrides, 85–119 for manual funding, 123–199 for the webhook example and transfer correction, 205–211 for aged funds and 220–222 for invoice credits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe documents how incoming bank transfer funds in a customer's cash balance are applied to incomplete PaymentIntents and open invoices. The November 7, 2026 capture describes automatic reconciliation, manual application through the Dashboard or API, a transaction-level webhook example, and the separate aging of unreconciled funds. This is documentation of reconciliation behavior, not evidence that a particular payment succeeded or that funds settled. See [[stripe]] and [[stripe-customer-balance]].\n\n## Automatic reconciliation\n\nThe default is `automatic` for all customers; the merchant can change the Bank Transfers reconciliation setting and override an individual customer's mode in the Dashboard or Customers API. Set `reconciliation_mode: manual` to override, or `merchant_default` to return to the merchant setting. Automatic reconciliation considers the entire available cash balance in the payment currency, including earlier unreconciled transfers. It considers incomplete PaymentIntents and `open` invoices that are current or became overdue within the last **365 days**. These eligibility and application rules are from the November 7, 2026 capture; the May 5, 2026 capture said **30 days**.\n\n- [[source-stripe-invoicing-bank-transfer#Automatic invoice matching]] — The dated invoice-only guide describes a direct transfer-memo reference match that bypasses the 365-day limit. That guide leaves reference support for JPY unresolved.\n\nFor bank transfers in the US, UK, EU, and MX, Stripe applies funds in this order:\n\n1. Match the transfer reference to one invoice number. Reference matching can apply no more than the amount of the triggering transfer.\n2. Otherwise match it to one incomplete PaymentIntent's `display_bank_transfer_instructions.reference`, with the same transfer-amount cap.\n3. If there is no single reference match, find a group of one to five invoices and PaymentIntents for the **exact available cash balance**, preferring the smallest group, then the most invoices, then the oldest PaymentIntents.\n4. Fully fund eligible invoices, beginning with the oldest **due** invoices.\n5. Apply remaining funds to incomplete PaymentIntents, beginning with the oldest.\n\nThe later steps consider remaining available cash balance, including older funds. In JPY, Stripe does not use reference matching: it finds an exact-balance group with the same tie breaks, then fully funds invoices by oldest **finalization** time, then applies remaining funds to incomplete PaymentIntents by oldest **confirmation** time. The older capture described exact matching against the amount the customer sent, and described US/UK/EU/MX invoice fallback by oldest finalization time. Keep those as dated historical descriptions rather than current rules.\n\nWhen funds arrive, automatic reconciliation can partially fund an incomplete PaymentIntent. It applies an incoming transfer as a **partial invoice payment** only when automatic partial reconciliation is enabled and the customer includes the invoice number in the transfer memo. At invoice finalization, existing cash balance is applied only if it can fully pay the invoice after the configured underpayment threshold; otherwise Stripe leaves it unapplied. These automatic invoice conditions do not prohibit manual partial invoice funding in the Dashboard.\n\n- [[raw/stripe-invoicing-automated-collections-2026-11-07]] — Dated navigation to invoice collection and reconciliation guides.\n\n- [[source-stripe-invoicing-automatic-collection#November 2026 one-off invoice recovery]] — Standalone invoice retry settings, communications and collection constraints.\n\n- [[source-stripe-legacy-apis#November 2026 deprecated Sources invoice reconciliation]] — Historical ACH Credit Transfer Sources invoice reconciliation and current guide handoff.\n\n- [[source-stripe-invoicing-no-code-guide#November 2026 no-code Stripe Invoicing]] — No-code invoice setup and separate collection, retries and reconciliation paths.\n\n## Manual reconciliation and identities\n\nIn `manual` mode, Stripe does not automatically apply the cash balance. The Dashboard or API can apply funds to an incomplete or partially funded PaymentIntent or an open invoice, including an overdue open invoice. In the Dashboard, use **Fund from cash balance** on a payment, or **Charge customer** then **Cash Balance** on an invoice; the invoice flow can fund it partially or fully. The payment button does not appear without available cash balance. For a PaymentIntent, the API is `POST /v1/payment_intents/{id}/apply_customer_balance` with `currency` and optional `amount`; omitted `amount` defaults to its remaining requested amount. The page's API example addresses a PaymentIntent, while the described invoice partial-payment control is in the Dashboard.\n\nThe November reconciliation guide includes `currency` in its cURL example (guide lines 108–117). The exact endpoint marks `currency` optional. See [[#Apply cash balance to a PaymentIntent]] for that request contract and the separate Invoice-created PaymentIntent rule.\n\nFor a customer-configured Account under Accounts v2, manage cash balance settings through the Customers API with the **Account ID** as the path parameter, for example `v1/customers/acct_xxxxx`. The November capture says Accounts v2 is generally available for Connect users and in public preview for other Stripe users; preview participants need to specify a preview version. In the webhook example, expand the event's Customer to obtain its `customer_account` property when an Account ID is needed to retrieve cash balance. Do not substitute the Customer ID for that Account ID.\n\n### Apply cash balance to a PaymentIntent\n\nThe November 7, 2026 [Reconcile a customer_balance PaymentIntent API reference](https://docs.stripe.com/api/payment_intents/apply_customer_balance) documents `POST /v1/payment_intents/{id}/apply_customer_balance` for manual reconciliation of a `customer_balance` PaymentIntent. The ID is required. The endpoint marks supported lowercase `currency` as optional. The optional positive `amount` uses the smallest currency unit, with the PaymentIntent amount as its maximum. Omission defaults to the remaining requested amount. For an Invoice-created PaymentIntent, the reference says it applies the full PaymentIntent amount regardless of the supplied `amount` (raw lines 5–7 and 80–97). This rule concerns that endpoint; see the separate Dashboard invoice controls above for partial invoice funding.\n\nThe `2026-10-28.endive` cURL fixture supplies the ID without a body. Its separate response shows a non-live, card-only PaymentIntent with zero received, so it does not demonstrate successful cash-balance application (raw lines 9–78).\n\n## Manual webhook example\n\nThe November page's **Ruby example** receives `customer_cash_balance_transaction.created`. Its event contains one `CustomerCashBalanceTransaction`, with that transaction's `customer` and `currency`; the handler verifies the signature and processes only `type: funded`. It lists that customer's PaymentIntents, filters to the same currency, `customer_balance` payment method, and `requires_payment_method` or `requires_action` status, applies balance to the oldest first, and retrieves cash balance again after each application. The oldest-first choice is an example policy, not a mandatory manual priority rule. A funded-transaction event records incoming funds; it is not a paid-PaymentIntent or invoice outcome.\n\nThe May 5, 2026 page instead showed a **Node.js example** using `cash_balance.funds_available`, whose event object represented the entire current CashBalance, including older funds. The November page's use of a different event and language does not establish that the older event was removed or deprecated. Implementations must preserve the distinction between transaction-level detail and an aggregate balance snapshot.\n\n### Cash Balance API funds-available trigger\n\nThe [November 7, 2026 Cash Balances API overview](https://docs.stripe.com/api/cash_balance) documents `cash_balance.funds_available` for both reconciliation modes. In automatic mode, it occurs when a positive cash balance remains after Stripe automatically reconciles new funds. In manual mode, it fires whenever new funds enter the cash balance (raw lines 17–22). See the webhook examples above for the separate transaction-event and aggregate balance payloads.\n\n## Unreconciled funds and credit balance\n\nThe merchant remains responsible for timely reconciliation. At **75 days** Stripe attempts to return the **aged portion** of unreconciled funds to the customer's bank account; a bank return can fail. Newer funds retain their own 75-day timeline. If Stripe lacks bank details it may contact the customer. At **90 days**, any still-unreconciled aged portion is transferred to the merchant's Stripe balance; this is not a second return attempt or proof that the customer received money. The May 5, 2026 capture described these dates for a customer balance more generally; the November capture makes the per-portion aging explicit.\n\nCustomer **credit balance** is distinct from cash balance. It is an invoices-only merchant/customer liability applied when an invoice is finalized to reduce the amount due.\n\n## Related raw API references\n\nThe family overview routes to the customer cash-balance subresource (raw lines 7–15).\n\n- [[raw/stripe-api-cash-balance-retrieve-2026-11-07|GET /v1/customers/:id/cash_balance]]\n- [[raw/stripe-api-cash-balance-update-2026-11-07|POST /v1/customers/:id/cash_balance]]\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-apply-customer-balance-2026-12-29|December 29, 2026 · Reconcile a customer_balance PaymentIntent]]\n\n- [[raw/stripe-payments-customer-balance-reconciliation-2026-12-29|December 29, 2026 · Reconciliation]]\n\n- [[raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07|Apply customer balance API, 2026-11-07]]\n- [[raw/stripe-api-cash-balance-2026-11-07|Cash Balances API overview, 2026-11-07]]\n- [[raw/stripe-payments-customer-balance-reconciliation-2026-11-07|Stripe customer balance reconciliation — November 7, 2026 full capture]]\n- [[raw/stripe-customer-balance-reconciliation-2025|Stripe customer balance reconciliation — May 5, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Manually reconcile the remaining amount for a `customer_balance` PaymentIntent.",
+        "location": "L7"
+      },
+      {
+        "text": "If the PaymentIntent was created by an Invoice, the full amount of the PaymentIntent is applied regardless of this parameter.",
+        "location": "L86"
+      },
+      {
+        "text": "The maximum amount is the amount remaining on the PaymentIntent.",
+        "location": "L88"
+      },
+      {
+        "text": "When you omit the amount, it defaults to the remaining amount requested on the PaymentIntent.",
+        "location": "L90"
+      },
+      {
+        "text": "Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://docs.stripe.com/currencies.md).",
+        "location": "L93"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0534-route",
+          "target_path": "wiki/concepts/stripe-customer-balance.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-customer-balance-reconciliation#December 29, 2026 · Reconcile a customer_balance PaymentIntent|Reconcile a customer_balance PaymentIntent]] — December 29, 2026 Stripe REST reference for manually applying customer cash balance to a PaymentIntent, including the remaining-amount limit and Invoice-created exception.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-payment-intents-apply-customer-balance-2026-12-29.md",
+    "raw_sha256": "5a0b3213ee4f3f99a037e1044b7657c7982bbae6f1789bff40ffdecff5c72552",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0534",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept line 57 accurately preserves the November endpoint rules and distinguishes Dashboard invoice funding. The new source and both standalone answers are independently grounded in both complete captures. November 7 line 88 caps the requested amount at the PaymentIntent amount. December 29 line 88 limits it to the amount remaining, which can be lower after partial funding. Both captures retain the required PaymentIntent ID, optional positive integer amount in the smallest currency unit, omission default, Invoice-created exception and optional supported lowercase three-letter currency code at lines 82–93. The chapter and answers accurately distinguish the API caller’s manual request from the returned PaymentIntent and the non-live example outcome. The example version and response changes are supported by lines 18–21, 28–65 and 74 without inferring enforcement timing, account eligibility or guaranteed success. All five quotes match their current locations. The dated evidence link and reciprocal caption identify the correct operation and owner. The historical chapter remains appropriately dated. No material conflict, missing restriction or unresolved local finding was identified.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0534-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T14:47:00+00:00",
+    "job": "S0534",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b04f1c06f643c3a34a7386fc029bc06c04d5e5a4e97b3a9f4b76c6cad0d57520",
+    "deadline": 165,
+    "bytes": 81316,
+    "thread_sha256": "5e60ba22180611306dd20c8521d87e51cabd121c5d20e107a61b1d105ce335a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26819,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 288,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:47:16+00:00",
+    "elapsed": 15.522909459192306,
+    "answer": "8ca27bc2d6c268dc7903ddeae8e91148fe22e9b302e4a9341117bd694cc3e3c0"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T14:47:00+00:00",
+    "job": "S0534",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b04f1c06f643c3a34a7386fc029bc06c04d5e5a4e97b3a9f4b76c6cad0d57520",
+    "deadline": 165,
+    "bytes": 81316,
+    "thread_sha256": "5e60ba22180611306dd20c8521d87e51cabd121c5d20e107a61b1d105ce335a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26819,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 288,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:47:16+00:00",
+    "elapsed": 15.522909459192306,
+    "answer": "8ca27bc2d6c268dc7903ddeae8e91148fe22e9b302e4a9341117bd694cc3e3c0"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0534",
+    "attempt": 1,
+    "at": "2026-12-30T14:47:16+00:00",
+    "topic": "wiki/concepts/stripe-customer-balance.md",
+    "comparison": "6912e637b9cbfc42b4b3994f128a157977d0ab2c88197c467d0b602d83ec335a",
+    "review": "8ca27bc2d6c268dc7903ddeae8e91148fe22e9b302e4a9341117bd694cc3e3c0",
+    "reason": "Topic clear. The existing concept line 57 accurately preserves the November endpoint rules and distinguishes Dashboard invoice funding. The new source and both standalone answers are independently grounded in both complete captures. November 7 line 88 caps the requested amount at the PaymentIntent amount. December 29 line 88 limits it to the amount remaining, which can be lower after partial funding. Both captures retain the required PaymentIntent ID, optional positive integer amount in the smallest currency unit, omission default, Invoice-created exception and optional supported lowercase three-letter currency code at lines 82–93. The chapter and answers accurately distinguish the API caller’s manual request from the returned PaymentIntent and the non-live example outcome. The example version and response changes are supported by lines 18–21, 28–65 and 74 without inferring enforcement timing, account eligibility or guaranteed success. All five quotes match their current locations. The dated evidence link and reciprocal caption identify the correct operation and owner. The historical chapter remains appropriately dated. No material conflict, missing restriction or unresolved local finding was identified.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Manually reconcile the remaining amount for a `customer_balance` PaymentIntent."
+      },
+      {
+        "line": 86,
+        "text": "If the PaymentIntent was created by an Invoice, the full amount of the PaymentIntent is applied regardless of this parameter."
+      },
+      {
+        "line": 88,
+        "text": "The maximum amount is the amount remaining on the PaymentIntent."
+      },
+      {
+        "line": 90,
+        "text": "When you omit the amount, it defaults to the remaining amount requested on the PaymentIntent."
+      },
+      {
+        "line": 93,
+        "text": "Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://docs.stripe.com/currencies.md)."
+      }
+    ],
+    "summary": "When manually applying a customer’s cash balance to a `customer_balance` PaymentIntent, cap the requested `amount` at the amount remaining. For an Invoice-created PaymentIntent, Stripe says it applies the full PaymentIntent amount regardless of the supplied `amount`.",
+    "details": "Call `POST /v1/payment_intents/{id}/apply_customer_balance` with the required PaymentIntent ID. The optional `amount` is a positive integer in the smallest currency unit and defaults to the remaining requested amount. Optional `currency` must be a supported lowercase three-letter ISO code. The endpoint returns a PaymentIntent. Check its actual status before treating the payment as successful.",
+    "change": "On November 7, 2026, the reference capped `amount` at the PaymentIntent amount. On December 29, 2026, it capped `amount` at the amount remaining, which can be lower after partial funding. Both retain the omission default and Invoice-created exception (both captures, lines 82–93). The cURL example adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive`. The non-live response changes from a card PaymentIntent with zero received and `requires_payment_method` to a `customer_balance` PaymentIntent with US bank-transfer funding, 1000 received against 1000 requested and `succeeded` (both captures, lines 18–21, 28–35, 45–65 and 74). These examples establish neither a version-specific enforcement date nor guaranteed success.",
+    "locator": "Lines 5–7 for purpose, 9–21 for prerequisite creation and the cURL request, 24–78 for the example response, 80–93 for parameters and 95–97 for the return object.",
+    "caption": "December 29, 2026 Stripe REST reference for manually applying customer cash balance to a PaymentIntent, including the remaining-amount limit and Invoice-created exception.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe REST reference lets an API caller manually apply a customer’s cash balance to an existing `customer_balance` PaymentIntent through `POST /v1/payment_intents/{id}/apply_customer_balance`. The PaymentIntent ID is required. The example first creates a PaymentIntent and uses a secret key with `2026-12-16.endive` (lines 5–21 and 82–83). Optional `amount` must be a positive integer in the smallest currency unit, at most the amount remaining. Omission defaults to the remaining requested amount. For an Invoice-created PaymentIntent, Stripe says it applies the full PaymentIntent amount regardless of `amount`. Optional `currency` must be a supported lowercase three-letter ISO code (lines 85–93). The API returns a PaymentIntent. The non-live example shows `succeeded`, so check the actual returned status to determine the outcome of your request (lines 30–35, 50, 55–65, 74 and 95–97).",
+      "On November 7, 2026, Stripe documented the maximum manual cash-balance `amount` as the PaymentIntent amount. On December 29, 2026, Stripe specified the amount remaining. For a partially funded `customer_balance` PaymentIntent, the caller should limit an explicit request to the outstanding amount. Both references require the PaymentIntent ID, keep `amount` optional and positive in the smallest currency unit, default omission to the remaining requested amount and say an Invoice-created PaymentIntent receives its full amount regardless of `amount`. Supported lowercase three-letter ISO `currency` remains optional (both dates, lines 5–7 and 80–97). The cURL example adds a trailing colon to the secret-key argument and moves from `2026-10-28.endive` to `2026-12-16.endive`. November’s non-live card response showed zero received and `requires_payment_method`. December’s non-live `customer_balance` response shows US bank-transfer funding, populated customer, latest charge and payment method IDs, 1000 received against 1000 requested and `succeeded` (both dates, lines 18–21, 28–35, 45–65 and 74). The edits do not establish when Stripe began enforcing the limit, how an excessive request fails, a required API version or success for an actual payment."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T14:46:27+00:00",
+    "job": "S0534",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "825b0f0ceef2663a5882801305189f43e8df170922a2d6284c0cbb8564b2d03b",
+    "deadline": 165,
+    "bytes": 59837,
+    "thread_sha256": "05523a95137bd1246d41ef598369236689e63ce05075e9ebc89ea3fcb3090be9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21942,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1059,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:47:00+00:00",
+    "elapsed": 33.07685225014575,
+    "answer": "6a3671e5e8baf3e2d00b99aeb0718ada91632d4984dd63e830b609ef9e705ebc"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T14:46:27+00:00",
+    "job": "S0534",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "825b0f0ceef2663a5882801305189f43e8df170922a2d6284c0cbb8564b2d03b",
+    "deadline": 165,
+    "bytes": 59837,
+    "thread_sha256": "05523a95137bd1246d41ef598369236689e63ce05075e9ebc89ea3fcb3090be9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21942,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1059,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T14:47:00+00:00",
+    "elapsed": 33.07685225014575,
+    "answer": "6a3671e5e8baf3e2d00b99aeb0718ada91632d4984dd63e830b609ef9e705ebc"
+  },
+  "source/approved.json": {
+    "job": "S0534",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0534",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Customer Balance Reconciliation\"\ntype: source\ndate_ingested: 2026-05-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/customer-balance/reconciliation\"\nraw_files:\n  - \"stripe-api-payment-intents-apply-customer-balance-2026-12-29.md\"\n  - \"stripe-payments-customer-balance-reconciliation-2026-12-29.md\"\n  - \"stripe-api-payment-intents-apply-customer-balance-2026-11-07.md\"\n  - \"stripe-api-cash-balance-2026-11-07.md\"\n  - \"stripe-payments-customer-balance-reconciliation-2026-11-07.md\"\n  - \"stripe-customer-balance-reconciliation-2025.md\"\ntags: [stripe, customer-balance, bank-transfers, reconciliation, webhooks, invoicing]\n---\n\n## December 29, 2026 · Reconcile a customer_balance PaymentIntent\n\nWhen manually applying a customer’s cash balance to a `customer_balance` PaymentIntent, cap the requested `amount` at the amount remaining. For an Invoice-created PaymentIntent, Stripe says it applies the full PaymentIntent amount regardless of the supplied `amount`.\n\nCall `POST /v1/payment_intents/{id}/apply_customer_balance` with the required PaymentIntent ID. The optional `amount` is a positive integer in the smallest currency unit and defaults to the remaining requested amount. Optional `currency` must be a supported lowercase three-letter ISO code. The endpoint returns a PaymentIntent. Check its actual status before treating the payment as successful.\n\nOn November 7, 2026, the reference capped `amount` at the PaymentIntent amount. On December 29, 2026, it capped `amount` at the amount remaining, which can be lower after partial funding. Both retain the omission default and Invoice-created exception (both captures, lines 82–93). The cURL example adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive`. The non-live response changes from a card PaymentIntent with zero received and `requires_payment_method` to a `customer_balance` PaymentIntent with US bank-transfer funding, 1000 received against 1000 requested and `succeeded` (both captures, lines 18–21, 28–35, 45–65 and 74). These examples establish neither a version-specific enforcement date nor guaranteed success.\n\nEvidence — [[raw/stripe-api-payment-intents-apply-customer-balance-2026-12-29|Reconcile a customer_balance PaymentIntent, December 29]] · Lines 5–7 for purpose, 9–21 for prerequisite creation and the cURL request, 24–78 for the example response, 80–93 for parameters and 95–97 for the return object.\n\n## December 29, 2026 · Reconciliation\n\nStripe requires the customer’s cash balance to cover the full remaining amount of a Connect invoice before applying funds. For other invoices, the Dashboard supports partial or full funding when the invoice accepts bank transfers and the customer has a cash balance in the invoice currency.\n\n- Stripe reconciles automatically by default. For non-Connect invoices, automatic partial payment requires you to enable automatic partial reconciliation and the customer to include the invoice number in the transfer memo. At finalization, Stripe leaves existing funds unapplied unless they cover the invoice after the configured underpayment threshold. The guide gives no threshold exception to the Connect full-coverage rule.\n- In manual mode, Stripe leaves funds unapplied until you act. Select the open invoice in the Dashboard, choose **Charge customer**, then **Cash Balance**. If a transfer reached the wrong customer’s balance, you can request access to move it in the Dashboard. The request alone does not move funds.\n\nOn November 7, 2026, the guide described automatic and Dashboard partial invoice payments without distinguishing Connect invoices (lines 50–52, 102–104). On December 29, 2026, it explicitly required full remaining coverage for Connect invoices and documented when the Dashboard offers **Cash Balance** (lines 50–52, 102–106). Both captures retain the automatic partial-payment setting and memo conditions for eligible invoices. December also adds Global Payouts to the Accounts v2 general-availability wording, updates the Ruby retrieval example and adds a wrong-customer access request (November lines 71, 185–197, December lines 71, 187–201).\n\nEvidence — [[raw/stripe-payments-customer-balance-reconciliation-2026-12-29|Reconciliation, December 29]] · December 29, 2026 lines 18–52 for automatic matching and partial payments, 67–81 for customer overrides, 85–119 for manual funding, 123–199 for the webhook example and transfer correction, 205–211 for aged funds and 220–222 for invoice credits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe documents how incoming bank transfer funds in a customer's cash balance are applied to incomplete PaymentIntents and open invoices. The November 7, 2026 capture describes automatic reconciliation, manual application through the Dashboard or API, a transaction-level webhook example, and the separate aging of unreconciled funds. This is documentation of reconciliation behavior, not evidence that a particular payment succeeded or that funds settled. See [[stripe]] and [[stripe-customer-balance]].\n\n## Automatic reconciliation\n\nThe default is `automatic` for all customers; the merchant can change the Bank Transfers reconciliation setting and override an individual customer's mode in the Dashboard or Customers API. Set `reconciliation_mode: manual` to override, or `merchant_default` to return to the merchant setting. Automatic reconciliation considers the entire available cash balance in the payment currency, including earlier unreconciled transfers. It considers incomplete PaymentIntents and `open` invoices that are current or became overdue within the last **365 days**. These eligibility and application rules are from the November 7, 2026 capture; the May 5, 2026 capture said **30 days**.\n\n- [[source-stripe-invoicing-bank-transfer#Automatic invoice matching]] — The dated invoice-only guide describes a direct transfer-memo reference match that bypasses the 365-day limit. That guide leaves reference support for JPY unresolved.\n\nFor bank transfers in the US, UK, EU, and MX, Stripe applies funds in this order:\n\n1. Match the transfer reference to one invoice number. Reference matching can apply no more than the amount of the triggering transfer.\n2. Otherwise match it to one incomplete PaymentIntent's `display_bank_transfer_instructions.reference`, with the same transfer-amount cap.\n3. If there is no single reference match, find a group of one to five invoices and PaymentIntents for the **exact available cash balance**, preferring the smallest group, then the most invoices, then the oldest PaymentIntents.\n4. Fully fund eligible invoices, beginning with the oldest **due** invoices.\n5. Apply remaining funds to incomplete PaymentIntents, beginning with the oldest.\n\nThe later steps consider remaining available cash balance, including older funds. In JPY, Stripe does not use reference matching: it finds an exact-balance group with the same tie breaks, then fully funds invoices by oldest **finalization** time, then applies remaining funds to incomplete PaymentIntents by oldest **confirmation** time. The older capture described exact matching against the amount the customer sent, and described US/UK/EU/MX invoice fallback by oldest finalization time. Keep those as dated historical descriptions rather than current rules.\n\nWhen funds arrive, automatic reconciliation can partially fund an incomplete PaymentIntent. It applies an incoming transfer as a **partial invoice payment** only when automatic partial reconciliation is enabled and the customer includes the invoice number in the transfer memo. At invoice finalization, existing cash balance is applied only if it can fully pay the invoice after the configured underpayment threshold; otherwise Stripe leaves it unapplied. These automatic invoice conditions do not prohibit manual partial invoice funding in the Dashboard.\n\n- [[raw/stripe-invoicing-automated-collections-2026-11-07]] — Dated navigation to invoice collection and reconciliation guides.\n\n- [[source-stripe-invoicing-automatic-collection#November 2026 one-off invoice recovery]] — Standalone invoice retry settings, communications and collection constraints.\n\n- [[source-stripe-legacy-apis#November 2026 deprecated Sources invoice reconciliation]] — Historical ACH Credit Transfer Sources invoice reconciliation and current guide handoff.\n\n- [[source-stripe-invoicing-no-code-guide#November 2026 no-code Stripe Invoicing]] — No-code invoice setup and separate collection, retries and reconciliation paths.\n\n## Manual reconciliation and identities\n\nIn `manual` mode, Stripe does not automatically apply the cash balance. The Dashboard or API can apply funds to an incomplete or partially funded PaymentIntent or an open invoice, including an overdue open invoice. In the Dashboard, use **Fund from cash balance** on a payment, or **Charge customer** then **Cash Balance** on an invoice; the invoice flow can fund it partially or fully. The payment button does not appear without available cash balance. For a PaymentIntent, the API is `POST /v1/payment_intents/{id}/apply_customer_balance` with `currency` and optional `amount`; omitted `amount` defaults to its remaining requested amount. The page's API example addresses a PaymentIntent, while the described invoice partial-payment control is in the Dashboard.\n\nThe November reconciliation guide includes `currency` in its cURL example (guide lines 108–117). The exact endpoint marks `currency` optional. See [[#Apply cash balance to a PaymentIntent]] for that request contract and the separate Invoice-created PaymentIntent rule.\n\nFor a customer-configured Account under Accounts v2, manage cash balance settings through the Customers API with the **Account ID** as the path parameter, for example `v1/customers/acct_xxxxx`. The November capture says Accounts v2 is generally available for Connect users and in public preview for other Stripe users; preview participants need to specify a preview version. In the webhook example, expand the event's Customer to obtain its `customer_account` property when an Account ID is needed to retrieve cash balance. Do not substitute the Customer ID for that Account ID.\n\n### Apply cash balance to a PaymentIntent\n\nThe November 7, 2026 [Reconcile a customer_balance PaymentIntent API reference](https://docs.stripe.com/api/payment_intents/apply_customer_balance) documents `POST /v1/payment_intents/{id}/apply_customer_balance` for manual reconciliation of a `customer_balance` PaymentIntent. The ID is required. The endpoint marks supported lowercase `currency` as optional. The optional positive `amount` uses the smallest currency unit, with the PaymentIntent amount as its maximum. Omission defaults to the remaining requested amount. For an Invoice-created PaymentIntent, the reference says it applies the full PaymentIntent amount regardless of the supplied `amount` (raw lines 5–7 and 80–97). This rule concerns that endpoint; see the separate Dashboard invoice controls above for partial invoice funding.\n\nThe `2026-10-28.endive` cURL fixture supplies the ID without a body. Its separate response shows a non-live, card-only PaymentIntent with zero received, so it does not demonstrate successful cash-balance application (raw lines 9–78).\n\n## Manual webhook example\n\nThe November page's **Ruby example** receives `customer_cash_balance_transaction.created`. Its event contains one `CustomerCashBalanceTransaction`, with that transaction's `customer` and `currency`; the handler verifies the signature and processes only `type: funded`. It lists that customer's PaymentIntents, filters to the same currency, `customer_balance` payment method, and `requires_payment_method` or `requires_action` status, applies balance to the oldest first, and retrieves cash balance again after each application. The oldest-first choice is an example policy, not a mandatory manual priority rule. A funded-transaction event records incoming funds; it is not a paid-PaymentIntent or invoice outcome.\n\nThe May 5, 2026 page instead showed a **Node.js example** using `cash_balance.funds_available`, whose event object represented the entire current CashBalance, including older funds. The November page's use of a different event and language does not establish that the older event was removed or deprecated. Implementations must preserve the distinction between transaction-level detail and an aggregate balance snapshot.\n\n### Cash Balance API funds-available trigger\n\nThe [November 7, 2026 Cash Balances API overview](https://docs.stripe.com/api/cash_balance) documents `cash_balance.funds_available` for both reconciliation modes. In automatic mode, it occurs when a positive cash balance remains after Stripe automatically reconciles new funds. In manual mode, it fires whenever new funds enter the cash balance (raw lines 17–22). See the webhook examples above for the separate transaction-event and aggregate balance payloads.\n\n## Unreconciled funds and credit balance\n\nThe merchant remains responsible for timely reconciliation. At **75 days** Stripe attempts to return the **aged portion** of unreconciled funds to the customer's bank account; a bank return can fail. Newer funds retain their own 75-day timeline. If Stripe lacks bank details it may contact the customer. At **90 days**, any still-unreconciled aged portion is transferred to the merchant's Stripe balance; this is not a second return attempt or proof that the customer received money. The May 5, 2026 capture described these dates for a customer balance more generally; the November capture makes the per-portion aging explicit.\n\nCustomer **credit balance** is distinct from cash balance. It is an invoices-only merchant/customer liability applied when an invoice is finalized to reduce the amount due.\n\n## Related raw API references\n\nThe family overview routes to the customer cash-balance subresource (raw lines 7–15).\n\n- [[raw/stripe-api-cash-balance-retrieve-2026-11-07|GET /v1/customers/:id/cash_balance]]\n- [[raw/stripe-api-cash-balance-update-2026-11-07|POST /v1/customers/:id/cash_balance]]\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-apply-customer-balance-2026-12-29|December 29, 2026 · Reconcile a customer_balance PaymentIntent]]\n\n- [[raw/stripe-payments-customer-balance-reconciliation-2026-12-29|December 29, 2026 · Reconciliation]]\n\n- [[raw/stripe-api-payment-intents-apply-customer-balance-2026-11-07|Apply customer balance API, 2026-11-07]]\n- [[raw/stripe-api-cash-balance-2026-11-07|Cash Balances API overview, 2026-11-07]]\n- [[raw/stripe-payments-customer-balance-reconciliation-2026-11-07|Stripe customer balance reconciliation — November 7, 2026 full capture]]\n- [[raw/stripe-customer-balance-reconciliation-2025|Stripe customer balance reconciliation — May 5, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Manually reconcile the remaining amount for a `customer_balance` PaymentIntent.",
+          "location": "L7"
+        },
+        {
+          "text": "If the PaymentIntent was created by an Invoice, the full amount of the PaymentIntent is applied regardless of this parameter.",
+          "location": "L86"
+        },
+        {
+          "text": "The maximum amount is the amount remaining on the PaymentIntent.",
+          "location": "L88"
+        },
+        {
+          "text": "When you omit the amount, it defaults to the remaining amount requested on the PaymentIntent.",
+          "location": "L90"
+        },
+        {
+          "text": "Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://docs.stripe.com/currencies.md).",
+          "location": "L93"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0534-route",
+            "target_path": "wiki/concepts/stripe-customer-balance.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-customer-balance-reconciliation#December 29, 2026 · Reconcile a customer_balance PaymentIntent|Reconcile a customer_balance PaymentIntent]] — December 29, 2026 Stripe REST reference for manually applying customer cash balance to a PaymentIntent, including the remaining-amount limit and Invoice-created exception.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-payment-intents-apply-customer-balance-2026-12-29.md",
+      "raw_sha256": "5a0b3213ee4f3f99a037e1044b7657c7982bbae6f1789bff40ffdecff5c72552",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Manually reconcile the remaining amount for a `customer_balance` PaymentIntent."
+        },
+        {
+          "line": 86,
+          "text": "If the PaymentIntent was created by an Invoice, the full amount of the PaymentIntent is applied regardless of this parameter."
+        },
+        {
+          "line": 88,
+          "text": "The maximum amount is the amount remaining on the PaymentIntent."
+        },
+        {
+          "line": 90,
+          "text": "When you omit the amount, it defaults to the remaining amount requested on the PaymentIntent."
+        },
+        {
+          "line": 93,
+          "text": "Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://docs.stripe.com/currencies.md)."
+        }
+      ],
+      "summary": "When manually applying a customer’s cash balance to a `customer_balance` PaymentIntent, cap the requested `amount` at the amount remaining. For an Invoice-created PaymentIntent, Stripe says it applies the full PaymentIntent amount regardless of the supplied `amount`.",
+      "details": "Call `POST /v1/payment_intents/{id}/apply_customer_balance` with the required PaymentIntent ID. The optional `amount` is a positive integer in the smallest currency unit and defaults to the remaining requested amount. Optional `currency` must be a supported lowercase three-letter ISO code. The endpoint returns a PaymentIntent. Check its actual status before treating the payment as successful.",
+      "change": "On November 7, 2026, the reference capped `amount` at the PaymentIntent amount. On December 29, 2026, it capped `amount` at the amount remaining, which can be lower after partial funding. Both retain the omission default and Invoice-created exception (both captures, lines 82–93). The cURL example adds a trailing colon to the secret-key argument and changes `Stripe-Version` from `2026-10-28.endive` to `2026-12-16.endive`. The non-live response changes from a card PaymentIntent with zero received and `requires_payment_method` to a `customer_balance` PaymentIntent with US bank-transfer funding, 1000 received against 1000 requested and `succeeded` (both captures, lines 18–21, 28–35, 45–65 and 74). These examples establish neither a version-specific enforcement date nor guaranteed success.",
+      "locator": "Lines 5–7 for purpose, 9–21 for prerequisite creation and the cURL request, 24–78 for the example response, 80–93 for parameters and 95–97 for the return object.",
+      "caption": "December 29, 2026 Stripe REST reference for manually applying customer cash balance to a PaymentIntent, including the remaining-amount limit and Invoice-created exception.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe REST reference lets an API caller manually apply a customer’s cash balance to an existing `customer_balance` PaymentIntent through `POST /v1/payment_intents/{id}/apply_customer_balance`. The PaymentIntent ID is required. The example first creates a PaymentIntent and uses a secret key with `2026-12-16.endive` (lines 5–21 and 82–83). Optional `amount` must be a positive integer in the smallest currency unit, at most the amount remaining. Omission defaults to the remaining requested amount. For an Invoice-created PaymentIntent, Stripe says it applies the full PaymentIntent amount regardless of `amount`. Optional `currency` must be a supported lowercase three-letter ISO code (lines 85–93). The API returns a PaymentIntent. The non-live example shows `succeeded`, so check the actual returned status to determine the outcome of your request (lines 30–35, 50, 55–65, 74 and 95–97).",
+        "On November 7, 2026, Stripe documented the maximum manual cash-balance `amount` as the PaymentIntent amount. On December 29, 2026, Stripe specified the amount remaining. For a partially funded `customer_balance` PaymentIntent, the caller should limit an explicit request to the outstanding amount. Both references require the PaymentIntent ID, keep `amount` optional and positive in the smallest currency unit, default omission to the remaining requested amount and say an Invoice-created PaymentIntent receives its full amount regardless of `amount`. Supported lowercase three-letter ISO `currency` remains optional (both dates, lines 5–7 and 80–97). The cURL example adds a trailing colon to the secret-key argument and moves from `2026-10-28.endive` to `2026-12-16.endive`. November’s non-live card response showed zero received and `requires_payment_method`. December’s non-live `customer_balance` response shows US bank-transfer funding, populated customer, latest charge and payment method IDs, 1000 received against 1000 requested and `succeeded` (both dates, lines 18–21, 28–35, 45–65 and 74). The edits do not establish when Stripe began enforcing the limit, how an excessive request fails, a required API version or success for an actual payment."
+      ]
+    },
+    "review": {
+      "job_id": "S0534",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept line 57 accurately preserves the November endpoint rules and distinguishes Dashboard invoice funding. The new source and both standalone answers are independently grounded in both complete captures. November 7 line 88 caps the requested amount at the PaymentIntent amount. December 29 line 88 limits it to the amount remaining, which can be lower after partial funding. Both captures retain the required PaymentIntent ID, optional positive integer amount in the smallest currency unit, omission default, Invoice-created exception and optional supported lowercase three-letter currency code at lines 82–93. The chapter and answers accurately distinguish the API caller’s manual request from the returned PaymentIntent and the non-live example outcome. The example version and response changes are supported by lines 18–21, 28–65 and 74 without inferring enforcement timing, account eligibility or guaranteed success. All five quotes match their current locations. The dated evidence link and reciprocal caption identify the correct operation and owner. The historical chapter remains appropriately dated. No material conflict, missing restriction or unresolved local finding was identified.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0534-route"
+      ]
+    },
+    "review_sha256": "8ca27bc2d6c268dc7903ddeae8e91148fe22e9b302e4a9341117bd694cc3e3c0",
+    "worker_sha256": "6a3671e5e8baf3e2d00b99aeb0718ada91632d4984dd63e830b609ef9e705ebc",
+    "baseline": "173c87d78d3689d3a0b1021bf65f6aa58bb4454752a5fe4b0336ad9c3396e304"
+  }
+}

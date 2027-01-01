@@ -56,6 +56,8 @@ If an explicitly configured type is ineligible, Stripe **might** return an error
 
 For payment-method-specific options, see `payment_settings.payment_method_options`.
 
+- [[source-stripe-invoicing-payment-methods#November 2026 Invoicing payment method support]] — Invoice payment method support, Dashboard and Connect defaults and finalization errors.
+
 ## Related pages
 
 - [[stripe-subscriptions-invoices]] — invoice collection and payment-method settings

@@ -1,0 +1,325 @@
+{
+  "source/2/checks.json": {
+    "job": "S0536",
+    "stage": "source",
+    "raw_sha256": "2ba79dc5a4e6bd6ea1f39dbe21d7f6313d58b9bcceb84afbe04d0f0572180931",
+    "result_sha256": "5b6fe13a233bf039a48ac151a23c3a29b75cafb1067489e33bf3ea43f16c9ffb",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S0536",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-api-payment-intents-capture.md",
+    "canonical_url": "https://docs.stripe.com/api/payment_intents/capture",
+    "raw_path": "raw/stripe-api-payment-intents-capture-2026-12-29.md",
+    "raw_sha256": "2ba79dc5a4e6bd6ea1f39dbe21d7f6313d58b9bcceb84afbe04d0f0572180931",
+    "concept": "stripe-payment-intents",
+    "source_baseline": "092cba74c41ce331b94bb98df1a365361d30f2c707ae13fbdb1d1a6f4628cd70",
+    "concept_baseline": "e441bc4e1104d2fc1c995fb0ca9393f42e4e6b6b43a1cb6ec1df55470c3c8de8"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S0536",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Capture a PaymentIntent\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment_intents/capture\"\nraw_files:\n  - \"stripe-api-payment-intents-capture-2026-12-29.md\"\n  - \"stripe-api-payment-intents-capture-2026-11-07.md\"\ntags: [stripe, api-v1, payment-intents, authorization, capture]\n---\n\n## December 29, 2026 · Capture a PaymentIntent\n\nStripe’s `POST /v1/payment_intents/{id}/capture` captures funds from an existing uncaptured PaymentIntent in `requires_capture`. For card charges, Stripe uses `statement_descriptor` as a fallback suffix only when neither the capture request nor the PaymentIntent specifies `statement_descriptor_suffix`.\n\n- Set `statement_descriptor_suffix` for an explicit card suffix. For non-card charges, `statement_descriptor` overrides the account default. Each field has a documented maximum of 22 characters.\n- `amount_to_capture` defaults to the full `amount_capturable` and must not exceed the original amount under the generic parameter rule. `final_capture` defaults to `true`. Set it to `false` only when multicapture is available to retain remaining funds for later capture.\n\nOn 2026-11-07, supplying `statement_descriptor` for a card charge was documented to return an error (lines 103–106). On 2026-12-29, Stripe documents that it ignores the field if either the capture request or the PaymentIntent specifies `statement_descriptor_suffix` and uses it as the suffix otherwise (lines 103–106). Both references retain the non-card override and 22-character field limits (lines 103–113). The example API version changed from `2026-10-28.endive` to `2026-12-16.endive` and the example response’s `capture_method` changed from `automatic` to `manual` (both dates, lines 25 and 45). These examples establish no rollout date or new capture prerequisite.\n\nEvidence — [[raw/stripe-api-payment-intents-capture-2026-12-29|Capture a PaymentIntent, December 29]] · 2026-12-29 lines 7–9, 17–25, 34–45, 54, 71, 79–80, 85–92, 103–113 and 118–120.\n\nRelated — [[stripe]] · [[stripe-payment-intents]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_intents/{id}/capture` for an existing uncaptured [[stripe-payment-intents|PaymentIntent]] in `requires_capture`. It says uncaptured intents are canceled a set time after creation, seven days by default. See [[source-stripe-auth-and-capture|Authorization and capture]] for the separate payment-method authorization windows (raw lines 5–11 and 22–26).\n\n## Capture amount and finality\n\nWith `amount_to_capture` omitted, the endpoint uses the full `amount_capturable`. The generic parameter description caps an explicit amount at the original amount. Use [[source-stripe-overcapture|Overcapture]] for the separate feature-specific eligibility and amount rules (raw lines 85–86).\n\n`final_capture` defaults to true. When multicapture is available, false retains the remaining uncaptured funds for later requests. The generic Returns section describes `succeeded` for a capturable intent and errors for a non-capturable intent or invalid amount. It does not detail non-final status; see the separate [[source-stripe-multicapture|Multicapture guide]] for that flow (raw lines 91–92 and 118–120).\n\n- [[source-stripe-refunds#March 2025 Basil partial capture and cancellation refund changes]] — 2025-03-31.basil reference. Partial capture and cancellation Refund, Charge, balance and event changes.\n\n## Other request boundaries\n\n- `application_fee_amount` is capped at the amount captured. `transfer_data` can create a transfer after capture (raw lines 88–89 and 115–116).\n- `statement_descriptor` is for non-card charges. Supplying it for a card charge returns an error. Card charges use `statement_descriptor_suffix`, appended to the account descriptor prefix (raw lines 103–113).\n\nThe `2026-10-28.endive` example uses a required PaymentIntent ID. The setup shows a create call without showing separate authorization. Its non-live response shows a succeeded intent with `capture_method=automatic` and a different amount from the setup. The fixtures do not demonstrate the required pre-capture state or a continuous transaction (raw lines 13–80). See the [[source-stripe-api-charges-object|Charge object reference]] for Charge-specific capture data and [[source-stripe-legacy-apis#Capture a legacy Charge API|Capture a legacy Charge]] for the separate Charge capture operation.\n\n- [[source-stripe-checkout-collect-taxes#November 2025 Clover automatic PaymentIntent tax commitment]] — 2025-11-17.clover reference. Dated integrated tax commitment at PaymentIntent capture and Tax Association announcement.\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-capture-2026-12-29|December 29, 2026 · Capture a PaymentIntent]]\n\n- [[raw/stripe-api-payment-intents-capture-2026-11-07|Capture a PaymentIntent API, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`.",
+        "location": "L7"
+      },
+      {
+        "text": "Defaults to the full `amount_capturable` if it’s not provided.",
+        "location": "L86"
+      },
+      {
+        "text": "For a card charge, this value is ignored unless neither this request nor the PaymentIntent specifies a `statement_descriptor_suffix`, in which case this value is used as the suffix.",
+        "location": "L106"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0536-route",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-payment-intents-capture#December 29, 2026 · Capture a PaymentIntent|Capture a PaymentIntent]] — December 2026 Stripe PaymentIntent capture API reference covering `requires_capture`, capture amounts, multicapture and card statement descriptor fallback.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-payment-intents-capture-2026-12-29.md",
+    "raw_sha256": "2ba79dc5a4e6bd6ea1f39dbe21d7f6313d58b9bcceb84afbe04d0f0572180931",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S0536",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing `requires_capture` guidance at topic line 97 agrees with both captures at line 7. The source, both standalone answers and reciprocal caption are grounded in the supplied evidence. The comparison accurately distinguishes the November 7 card descriptor error from the December 29 fallback rule at lines 103–106, preserves unchanged limits and prerequisites, and correctly treats the version and capture method changes as examples. The amount, cancellation timing, multicapture restriction and generic return qualifications are accurate. All three quotes match their current locators. The historical wording is clearly separated, the reciprocal route resolves to the dated chapter, and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0536-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T15:33:07+00:00",
+    "job": "S0536",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "856d3236979ec1d3f335dfd899fcb1b84773fafa0937252d0e868dbc6f911684",
+    "deadline": 165,
+    "bytes": 57556,
+    "thread_sha256": "8089c7c49c02639e8495c3224c62331baceb47c416919bc7b93e7a5a05b07624",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21862,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 207,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:22+00:00",
+    "elapsed": 15.339927833061665,
+    "answer": "24e131bb740f32341ec566c481c47bcdac9838de8fb42f00b8e1c5de0a86eec6"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T15:33:07+00:00",
+    "job": "S0536",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "856d3236979ec1d3f335dfd899fcb1b84773fafa0937252d0e868dbc6f911684",
+    "deadline": 165,
+    "bytes": 57556,
+    "thread_sha256": "8089c7c49c02639e8495c3224c62331baceb47c416919bc7b93e7a5a05b07624",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21862,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 207,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:22+00:00",
+    "elapsed": 15.339927833061665,
+    "answer": "24e131bb740f32341ec566c481c47bcdac9838de8fb42f00b8e1c5de0a86eec6"
+  },
+  "source/2/topic-review.json": {
+    "job": "S0536",
+    "attempt": 2,
+    "at": "2026-12-29T15:33:22+00:00",
+    "topic": "wiki/concepts/stripe-payment-intents.md",
+    "comparison": "764d5ebb5c571cd1ad8b93c640af15683c17578d62dfb67e084027406f86d5f2",
+    "review": "24e131bb740f32341ec566c481c47bcdac9838de8fb42f00b8e1c5de0a86eec6",
+    "reason": "Topic clear. The existing `requires_capture` guidance at topic line 97 agrees with both captures at line 7. The source, both standalone answers and reciprocal caption are grounded in the supplied evidence. The comparison accurately distinguishes the November 7 card descriptor error from the December 29 fallback rule at lines 103–106, preserves unchanged limits and prerequisites, and correctly treats the version and capture method changes as examples. The amount, cancellation timing, multicapture restriction and generic return qualifications are accurate. All three quotes match their current locators. The historical wording is clearly separated, the reciprocal route resolves to the dated chapter, and the local checks reported no findings.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 7,
+        "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`."
+      },
+      {
+        "line": 86,
+        "text": "Defaults to the full `amount_capturable` if it’s not provided."
+      },
+      {
+        "line": 106,
+        "text": "For a card charge, this value is ignored unless neither this request nor the PaymentIntent specifies a `statement_descriptor_suffix`, in which case this value is used as the suffix."
+      }
+    ],
+    "summary": "Stripe’s `POST /v1/payment_intents/{id}/capture` captures funds from an existing uncaptured PaymentIntent in `requires_capture`. For card charges, Stripe uses `statement_descriptor` as a fallback suffix only when neither the capture request nor the PaymentIntent specifies `statement_descriptor_suffix`.",
+    "details": "- Set `statement_descriptor_suffix` for an explicit card suffix. For non-card charges, `statement_descriptor` overrides the account default. Each field has a documented maximum of 22 characters.\n- `amount_to_capture` defaults to the full `amount_capturable` and must not exceed the original amount under the generic parameter rule. `final_capture` defaults to `true`. Set it to `false` only when multicapture is available to retain remaining funds for later capture.",
+    "change": "On 2026-11-07, supplying `statement_descriptor` for a card charge was documented to return an error (lines 103–106). On 2026-12-29, Stripe documents that it ignores the field if either the capture request or the PaymentIntent specifies `statement_descriptor_suffix` and uses it as the suffix otherwise (lines 103–106). Both references retain the non-card override and 22-character field limits (lines 103–113). The example API version changed from `2026-10-28.endive` to `2026-12-16.endive` and the example response’s `capture_method` changed from `automatic` to `manual` (both dates, lines 25 and 45). These examples establish no rollout date or new capture prerequisite.",
+    "locator": "2026-12-29 lines 7–9, 17–25, 34–45, 54, 71, 79–80, 85–92, 103–113 and 118–120.",
+    "caption": "December 2026 Stripe PaymentIntent capture API reference covering `requires_capture`, capture amounts, multicapture and card statement descriptor fallback.",
+    "definition": "",
+    "answers": [
+      "Call Stripe’s `POST /v1/payment_intents/{id}/capture` with the required ID of an existing uncaptured PaymentIntent in `requires_capture`. Stripe cancels uncaptured PaymentIntents seven days after creation by default. Omitting `amount_to_capture` captures the full `amount_capturable`. Only when multicapture is available can you set `final_capture=false` to retain remaining funds. The generic Returns section specifies `succeeded` for a capturable PaymentIntent and an error for a non-capturable intent or invalid amount. It leaves the non-final multicapture status unspecified (2026-12-29, lines 7–9, 23–25, 79–80, 85–92 and 118–120).",
+      "For card charges on Stripe’s PaymentIntent capture endpoint, the 2026-11-07 reference said supplying `statement_descriptor` returned an error (lines 103–106). The 2026-12-29 reference says Stripe uses it as the suffix only when neither the capture request nor the PaymentIntent specifies `statement_descriptor_suffix`. Otherwise Stripe ignores it (lines 103–106). Set `statement_descriptor_suffix` explicitly for cards. Both dates retain the non-card `statement_descriptor` override and a 22-character maximum for each field (lines 103–113). The example changed from `2026-10-28.endive` with `capture_method=automatic` to `2026-12-16.endive` with `capture_method=manual` (both dates, lines 25 and 45). The documented `requires_capture` prerequisite and generic return rules remain unchanged (both dates, lines 7 and 118–120). The examples establish no rollout date or new capture requirement."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T15:32:38+00:00",
+    "job": "S0536",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "4be354e444f09ad059738ec4783cb14ef9f4c3de87bece7912803f3e5e698915",
+    "deadline": 165,
+    "bytes": 50808,
+    "thread_sha256": "a820d760c1982fb74bdf4ddd76cb1bf055e6117049c86d32a2a6bb1b2a25cd8a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20128,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 923,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:07+00:00",
+    "elapsed": 28.459910416044295,
+    "answer": "417b00d758aa724fefbe052cb083bb455c014468dfe7d6d41cf4b6f494c56976"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T15:32:38+00:00",
+    "job": "S0536",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "4be354e444f09ad059738ec4783cb14ef9f4c3de87bece7912803f3e5e698915",
+    "deadline": 165,
+    "bytes": 50808,
+    "thread_sha256": "a820d760c1982fb74bdf4ddd76cb1bf055e6117049c86d32a2a6bb1b2a25cd8a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20128,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 923,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:07+00:00",
+    "elapsed": 28.459910416044295,
+    "answer": "417b00d758aa724fefbe052cb083bb455c014468dfe7d6d41cf4b6f494c56976"
+  },
+  "source/approved.json": {
+    "job": "S0536",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S0536",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Capture a PaymentIntent\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment_intents/capture\"\nraw_files:\n  - \"stripe-api-payment-intents-capture-2026-12-29.md\"\n  - \"stripe-api-payment-intents-capture-2026-11-07.md\"\ntags: [stripe, api-v1, payment-intents, authorization, capture]\n---\n\n## December 29, 2026 · Capture a PaymentIntent\n\nStripe’s `POST /v1/payment_intents/{id}/capture` captures funds from an existing uncaptured PaymentIntent in `requires_capture`. For card charges, Stripe uses `statement_descriptor` as a fallback suffix only when neither the capture request nor the PaymentIntent specifies `statement_descriptor_suffix`.\n\n- Set `statement_descriptor_suffix` for an explicit card suffix. For non-card charges, `statement_descriptor` overrides the account default. Each field has a documented maximum of 22 characters.\n- `amount_to_capture` defaults to the full `amount_capturable` and must not exceed the original amount under the generic parameter rule. `final_capture` defaults to `true`. Set it to `false` only when multicapture is available to retain remaining funds for later capture.\n\nOn 2026-11-07, supplying `statement_descriptor` for a card charge was documented to return an error (lines 103–106). On 2026-12-29, Stripe documents that it ignores the field if either the capture request or the PaymentIntent specifies `statement_descriptor_suffix` and uses it as the suffix otherwise (lines 103–106). Both references retain the non-card override and 22-character field limits (lines 103–113). The example API version changed from `2026-10-28.endive` to `2026-12-16.endive` and the example response’s `capture_method` changed from `automatic` to `manual` (both dates, lines 25 and 45). These examples establish no rollout date or new capture prerequisite.\n\nEvidence — [[raw/stripe-api-payment-intents-capture-2026-12-29|Capture a PaymentIntent, December 29]] · 2026-12-29 lines 7–9, 17–25, 34–45, 54, 71, 79–80, 85–92, 103–113 and 118–120.\n\nRelated — [[stripe]] · [[stripe-payment-intents]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] reference documents `POST /v1/payment_intents/{id}/capture` for an existing uncaptured [[stripe-payment-intents|PaymentIntent]] in `requires_capture`. It says uncaptured intents are canceled a set time after creation, seven days by default. See [[source-stripe-auth-and-capture|Authorization and capture]] for the separate payment-method authorization windows (raw lines 5–11 and 22–26).\n\n## Capture amount and finality\n\nWith `amount_to_capture` omitted, the endpoint uses the full `amount_capturable`. The generic parameter description caps an explicit amount at the original amount. Use [[source-stripe-overcapture|Overcapture]] for the separate feature-specific eligibility and amount rules (raw lines 85–86).\n\n`final_capture` defaults to true. When multicapture is available, false retains the remaining uncaptured funds for later requests. The generic Returns section describes `succeeded` for a capturable intent and errors for a non-capturable intent or invalid amount. It does not detail non-final status; see the separate [[source-stripe-multicapture|Multicapture guide]] for that flow (raw lines 91–92 and 118–120).\n\n- [[source-stripe-refunds#March 2025 Basil partial capture and cancellation refund changes]] — 2025-03-31.basil reference. Partial capture and cancellation Refund, Charge, balance and event changes.\n\n## Other request boundaries\n\n- `application_fee_amount` is capped at the amount captured. `transfer_data` can create a transfer after capture (raw lines 88–89 and 115–116).\n- `statement_descriptor` is for non-card charges. Supplying it for a card charge returns an error. Card charges use `statement_descriptor_suffix`, appended to the account descriptor prefix (raw lines 103–113).\n\nThe `2026-10-28.endive` example uses a required PaymentIntent ID. The setup shows a create call without showing separate authorization. Its non-live response shows a succeeded intent with `capture_method=automatic` and a different amount from the setup. The fixtures do not demonstrate the required pre-capture state or a continuous transaction (raw lines 13–80). See the [[source-stripe-api-charges-object|Charge object reference]] for Charge-specific capture data and [[source-stripe-legacy-apis#Capture a legacy Charge API|Capture a legacy Charge]] for the separate Charge capture operation.\n\n- [[source-stripe-checkout-collect-taxes#November 2025 Clover automatic PaymentIntent tax commitment]] — 2025-11-17.clover reference. Dated integrated tax commitment at PaymentIntent capture and Tax Association announcement.\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-capture-2026-12-29|December 29, 2026 · Capture a PaymentIntent]]\n\n- [[raw/stripe-api-payment-intents-capture-2026-11-07|Capture a PaymentIntent API, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`.",
+          "location": "L7"
+        },
+        {
+          "text": "Defaults to the full `amount_capturable` if it’s not provided.",
+          "location": "L86"
+        },
+        {
+          "text": "For a card charge, this value is ignored unless neither this request nor the PaymentIntent specifies a `statement_descriptor_suffix`, in which case this value is used as the suffix.",
+          "location": "L106"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0536-route",
+            "target_path": "wiki/concepts/stripe-payment-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-payment-intents-capture#December 29, 2026 · Capture a PaymentIntent|Capture a PaymentIntent]] — December 2026 Stripe PaymentIntent capture API reference covering `requires_capture`, capture amounts, multicapture and card statement descriptor fallback.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-payment-intents-capture-2026-12-29.md",
+      "raw_sha256": "2ba79dc5a4e6bd6ea1f39dbe21d7f6313d58b9bcceb84afbe04d0f0572180931",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`."
+        },
+        {
+          "line": 86,
+          "text": "Defaults to the full `amount_capturable` if it’s not provided."
+        },
+        {
+          "line": 106,
+          "text": "For a card charge, this value is ignored unless neither this request nor the PaymentIntent specifies a `statement_descriptor_suffix`, in which case this value is used as the suffix."
+        }
+      ],
+      "summary": "Stripe’s `POST /v1/payment_intents/{id}/capture` captures funds from an existing uncaptured PaymentIntent in `requires_capture`. For card charges, Stripe uses `statement_descriptor` as a fallback suffix only when neither the capture request nor the PaymentIntent specifies `statement_descriptor_suffix`.",
+      "details": "- Set `statement_descriptor_suffix` for an explicit card suffix. For non-card charges, `statement_descriptor` overrides the account default. Each field has a documented maximum of 22 characters.\n- `amount_to_capture` defaults to the full `amount_capturable` and must not exceed the original amount under the generic parameter rule. `final_capture` defaults to `true`. Set it to `false` only when multicapture is available to retain remaining funds for later capture.",
+      "change": "On 2026-11-07, supplying `statement_descriptor` for a card charge was documented to return an error (lines 103–106). On 2026-12-29, Stripe documents that it ignores the field if either the capture request or the PaymentIntent specifies `statement_descriptor_suffix` and uses it as the suffix otherwise (lines 103–106). Both references retain the non-card override and 22-character field limits (lines 103–113). The example API version changed from `2026-10-28.endive` to `2026-12-16.endive` and the example response’s `capture_method` changed from `automatic` to `manual` (both dates, lines 25 and 45). These examples establish no rollout date or new capture prerequisite.",
+      "locator": "2026-12-29 lines 7–9, 17–25, 34–45, 54, 71, 79–80, 85–92, 103–113 and 118–120.",
+      "caption": "December 2026 Stripe PaymentIntent capture API reference covering `requires_capture`, capture amounts, multicapture and card statement descriptor fallback.",
+      "definition": "",
+      "answers": [
+        "Call Stripe’s `POST /v1/payment_intents/{id}/capture` with the required ID of an existing uncaptured PaymentIntent in `requires_capture`. Stripe cancels uncaptured PaymentIntents seven days after creation by default. Omitting `amount_to_capture` captures the full `amount_capturable`. Only when multicapture is available can you set `final_capture=false` to retain remaining funds. The generic Returns section specifies `succeeded` for a capturable PaymentIntent and an error for a non-capturable intent or invalid amount. It leaves the non-final multicapture status unspecified (2026-12-29, lines 7–9, 23–25, 79–80, 85–92 and 118–120).",
+        "For card charges on Stripe’s PaymentIntent capture endpoint, the 2026-11-07 reference said supplying `statement_descriptor` returned an error (lines 103–106). The 2026-12-29 reference says Stripe uses it as the suffix only when neither the capture request nor the PaymentIntent specifies `statement_descriptor_suffix`. Otherwise Stripe ignores it (lines 103–106). Set `statement_descriptor_suffix` explicitly for cards. Both dates retain the non-card `statement_descriptor` override and a 22-character maximum for each field (lines 103–113). The example changed from `2026-10-28.endive` with `capture_method=automatic` to `2026-12-16.endive` with `capture_method=manual` (both dates, lines 25 and 45). The documented `requires_capture` prerequisite and generic return rules remain unchanged (both dates, lines 7 and 118–120). The examples establish no rollout date or new capture requirement."
+      ]
+    },
+    "review": {
+      "job_id": "S0536",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing `requires_capture` guidance at topic line 97 agrees with both captures at line 7. The source, both standalone answers and reciprocal caption are grounded in the supplied evidence. The comparison accurately distinguishes the November 7 card descriptor error from the December 29 fallback rule at lines 103–106, preserves unchanged limits and prerequisites, and correctly treats the version and capture method changes as examples. The amount, cancellation timing, multicapture restriction and generic return qualifications are accurate. All three quotes match their current locators. The historical wording is clearly separated, the reciprocal route resolves to the dated chapter, and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0536-route"
+      ]
+    },
+    "review_sha256": "24e131bb740f32341ec566c481c47bcdac9838de8fb42f00b8e1c5de0a86eec6",
+    "worker_sha256": "417b00d758aa724fefbe052cb083bb455c014468dfe7d6d41cf4b6f494c56976",
+    "baseline": "092cba74c41ce331b94bb98df1a365361d30f2c707ae13fbdb1d1a6f4628cd70"
+  },
+  "source/topic-drift.json": {
+    "earlier_body": {
+      "quotes": [
+        {
+          "line": 7,
+          "text": "Capture the funds of an existing uncaptured PaymentIntent when its status is `requires_capture`."
+        },
+        {
+          "line": 86,
+          "text": "Defaults to the full `amount_capturable` if it’s not provided."
+        },
+        {
+          "line": 106,
+          "text": "For a card charge, this value is ignored unless neither this request nor the PaymentIntent specifies a `statement_descriptor_suffix`, in which case this value is used as the suffix."
+        }
+      ],
+      "summary": "Stripe’s `POST /v1/payment_intents/{id}/capture` captures funds from an existing uncaptured PaymentIntent in `requires_capture`. For card charges, `statement_descriptor` now serves as a fallback suffix only when neither the capture request nor the PaymentIntent specifies `statement_descriptor_suffix`.",
+      "details": "- Use `statement_descriptor_suffix` for an explicit card suffix. For non-card charges, `statement_descriptor` overrides the account default. Each field has a documented maximum of 22 characters.\n- Omitting `amount_to_capture` captures the full `amount_capturable`. Set `final_capture=false` only when multicapture is available to retain remaining funds for later capture.",
+      "change": "On 2026-11-07, Stripe documented an error when callers supplied `statement_descriptor` for a card charge (lines 103–106). On 2026-12-29, Stripe documented that the field is ignored if either the request or the PaymentIntent specifies `statement_descriptor_suffix` and used as the suffix otherwise (lines 103–106). The example changed from `2026-10-28.endive` and `capture_method=automatic` to `2026-12-16.endive` and `capture_method=manual` (both captures, lines 25 and 45). These examples do not establish a rollout date or a new capture prerequisite.",
+      "locator": "2026-12-29 lines 7–9, 23–25, 45, 79–80, 85–92, 103–113 and 118–120.",
+      "caption": "Stripe PaymentIntent capture API reference covering `requires_capture`, capture amounts, multicapture and card statement descriptor fallback.",
+      "definition": "",
+      "answers": [
+        "Call Stripe’s `POST /v1/payment_intents/{id}/capture` with the required ID of an existing uncaptured PaymentIntent in `requires_capture`. Stripe cancels uncaptured PaymentIntents seven days after creation by default. The generic return description gives `succeeded` for a capturable intent and an error for a non-capturable intent or invalid capture amount. It does not specify the status after a non-final multicapture (2026-12-29, lines 7–9, 23–25, 79–80, 91–92 and 118–120).",
+        "For card charges on Stripe’s PaymentIntent capture endpoint, the 2026-11-07 reference said `statement_descriptor` returned an error (lines 103–106). The 2026-12-29 reference says Stripe uses it as the suffix only if neither the capture request nor the PaymentIntent specifies `statement_descriptor_suffix`. Otherwise Stripe ignores it. Set `statement_descriptor_suffix` explicitly for cards and use `statement_descriptor` to override the non-card account default (lines 103–113). The example API version changed from `2026-10-28.endive` to `2026-12-16.endive` and the response example’s `capture_method` changed from `automatic` to `manual` (both dates, lines 25 and 45). These examples establish neither a rollout date nor a new capture requirement."
+      ]
+    },
+    "prior": "7fa1c0e770fb1f4dec7472b81f29d1d9db10a675642ce05eef9d62d9f69a0842",
+    "old": "f294ab57d879f2da21663e31e5d80474a5fba5bc25e97731905ed5f8b34978f4",
+    "current": "e441bc4e1104d2fc1c995fb0ca9393f42e4e6b6b43a1cb6ec1df55470c3c8de8"
+  }
+}

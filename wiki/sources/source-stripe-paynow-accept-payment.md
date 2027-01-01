@@ -42,3 +42,6 @@ For fulfillment, verify success on the server. When the customer completes payme
 ## Related raw API references
 
 - [[raw/stripe-payments-paynow-accept-a-payment-2026-11-07|November 7, 2026 PayNow acceptance variant index]] — navigation to Checkout and Direct API.
+
+- [[raw/stripe-js-payment-intents-confirm-paynow-payment-2026-11-07]] — November 2026 raw reference — Confirm a PayNow payment.
+

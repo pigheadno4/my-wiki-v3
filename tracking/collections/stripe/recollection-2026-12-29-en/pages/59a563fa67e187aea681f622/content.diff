@@ -1,0 +1,65 @@
+--- raw/stripe-billing-subscriptions-quantities-2026-11-07.md
++++ raw/stripe-billing-subscriptions-quantities-2026-12-29.md
+@@ -117,7 +117,7 @@
+ 
+ Subscriptions that charge a fixed rate on an interval are billed at the start of each [billing period (cycle)](https://docs.stripe.com/billing/subscriptions/billing-cycle.md). With each invoice, the customer effectively pays for the next interval of service. With [usage-based billing](https://docs.stripe.com/products-prices/pricing-models.md#usage-based-pricing), the amount paid by the customer varies based on consumption during the billing period, so the customer pays for their usage at the end.
+ 
+-When a subscription combines a fixed rate with usage-based billing, metered usage from the previous billing period is charged alongside the fixed rate for the new billing period at the start of each renewal. The usage-based billing and fixed rate are combined in a single invoice.
++When a subscription combines a fixed rate with usage-based billing, metered usage from the previous billing period is charged at the start of each renewal. The fixed rate for the new billing period is charged at the same time. The usage-based billing and fixed rate are combined in a single invoice.
+ 
+ Using multiple products with a subscription results in a single invoice and payment, meaning all the prices for those products must use the same currency.
+ 
+@@ -129,14 +129,14 @@
+ 
+ When using multiple products, you can also create [discounts](https://docs.stripe.com/billing/subscriptions/coupons.md), charge [taxes](https://docs.stripe.com/billing/taxes/collect-taxes.md), and use [trial periods](https://docs.stripe.com/billing/subscriptions/trials/free-trials.md) the same way you would with a single-product subscription.
+ 
+-Provide these arguments when you [create](https://docs.stripe.com/api/subscriptions/create.md) or [update](https://docs.stripe.com/api/subscriptions/update.md) a subscription to apply them to the whole subscription, or provide them at the item level to only discount a specific item.
++Provide these arguments when you [create](https://docs.stripe.com/api/subscriptions/create.md) or [update](https://docs.stripe.com/api/subscriptions/update.md) a subscription to apply them to the whole subscription, or provide them at the item level to only discount a specific item. Replace the example `trial_end` timestamp in the following code with your own future Unix timestamp.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "discounts[0][coupon]={{COUPON_ID}}" \
+-  -d "default_tax_rates[0]=txr_1EO66sClCIKljWvs98IiVfHW" \
++  -d "default_tax_rates[0]={{TAX_RATE_ID}}" \
+   -d trial_end=1610403705 \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "items[1][price]={{PRICE_ID}}" \
+@@ -147,7 +147,7 @@
+ 
+ Setting a quantity on a subscription is often described as “per-seat licensing”, which has a linear cost increase: 10 uses incurs a cost of 10 times the base price.
+ 
+-By default, each subscription is for one product, but Stripe allows you to subscribe a customer to multiple quantities of an item. For example, say you run a hosting company and your customers host sites through it at a cost of 9.99 USD per site, per month. Most customers host a single site, while some host many. You could create prices for one site (9.99 USD), two sites (19.98 USD), and so forth, but a better approach is to subscribe customers to a quantity with a 9.99 USD unit price.
++By default, each subscription is for one product, but Stripe allows you to subscribe a customer to multiple quantities of an item. For example, say you run a hosting company and your customers host sites through it at a cost of 9.99 USD per site, per month. Most customers host a single site, while some host many. You could create prices for one site (9.99 USD), two sites (19.98 USD), and so forth. A better approach is to subscribe customers to a quantity with a 9.99 USD unit price.
+ 
+ Subscriptions have two kinds of usage-based billing: metered and per-seat licensing. You can enable these billing models by setting the value of the `recurring[usage_type]` attribute when creating a price. You can only specify a quantity when creating a subscription with a `recurring[usage_type]` of `licensed`. If you want to have granular billing for usage that fluctuates within a billing interval, consider using [usage-based billing](https://docs.stripe.com/products-prices/pricing-models.md#usage-based-pricing) instead of quantities.
+ 
+@@ -193,7 +193,7 @@
+   -d currency=usd \
+   -d "recurring[interval]=month" \
+   -d "recurring[usage_type]=licensed" \
+-  -d product={{PRODUCTIVITY_SUITE_ID}}
++  -d "product={{PRODUCTIVITY_SUITE_ID}}"
+ ```
+ 
+ You can only use `transform_quantity` with [billing_scheme=per_unit](https://docs.stripe.com/api/prices/create.md#create_price-billing_scheme). It’s incompatible with tiered pricing.
+@@ -205,6 +205,8 @@
+ #### Metered usage
+ 
+ You can also apply `transform_quantity` in conjunction with usage-based billing. This transformation applies to prices with `recurring[usage_type]=metered` at the end of a billing period in the same way it applies to `quantity` for prices with `recurring[usage_type]=licensed`.
++
++Before you create the price, [create a meter](https://docs.stripe.com/billing/subscriptions/usage-based/implementation-guide.md#create-meter) with `sum` aggregation to track the number of emails sent. Use the meter’s ID as `recurring[meter]`.
+ 
+ A marketing email service that creates a metered price to charge 0.10 USD for every 1000 emails sent might look like:
+ 
+@@ -218,7 +220,8 @@
+   -d currency=usd \
+   -d "recurring[interval]=month" \
+   -d "recurring[usage_type]=metered" \
+-  -d product={{MARKETING_EMAILS_ID}}
++  -d "recurring[meter]={{METER_ID}}" \
++  -d "product={{MARKETING_EMAILS_ID}}"
+ ```
+ 
+ With this subscription, usage can be reported per email and you can bill the customer 0.10 USD for every 1000 emails they send.

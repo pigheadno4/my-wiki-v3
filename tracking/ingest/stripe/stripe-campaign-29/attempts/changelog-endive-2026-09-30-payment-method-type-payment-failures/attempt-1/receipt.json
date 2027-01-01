@@ -1,0 +1,75 @@
+{
+  "job_id": "changelog-endive-2026-09-30-payment-method-type-payment-failures",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/endive/2026-09-30/payment-method-type-payment-failures",
+  "raw_path": "raw/stripe-changelog-endive-2026-09-30-payment-method-type-payment-failures-2026-11-07.md",
+  "raw_sha256": "58963186dc6935fabfebfaac6efea82227021f3dd46121e10e9e3e3b316dfa3d",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 102
+    },
+    {
+      "start": 103,
+      "end": 130
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Adds payment method type information for failed payments",
+      "location": "raw/stripe-changelog-endive-2026-09-30-payment-method-type-payment-failures-2026-11-07.md:5"
+    },
+    {
+      "text": "including for failures that occur during capture and multicapture attempts.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-payment-method-type-payment-failures-2026-11-07.md:9"
+    },
+    {
+      "text": "The same information is included in the `payment_intent.payment_failed` event.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-payment-method-type-payment-failures-2026-11-07.md:9"
+    },
+    {
+      "text": "This applies to new payment failures going forward; existing records aren’t backfilled.",
+      "location": "raw/stripe-changelog-endive-2026-09-30-payment-method-type-payment-failures-2026-11-07.md:13"
+    },
+    {
+      "text": "`Stripe-Version: 2026-09-30.endive`",
+      "location": "raw/stripe-changelog-endive-2026-09-30-payment-method-type-payment-failures-2026-11-07.md:21"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "1143",
+      "finding": "Routes PaymentIntent object readers to the Stripe API source page."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-payment-intents-object.md",
+      "scope": "34-46",
+      "finding": "State and diagnostics covers last_payment_error already but lacks the Endive field, event and no-backfill scope."
+    }
+  ],
+  "findings": [
+    "PaymentIntent last_payment_error.payment_method_type identifies the method used in a failed attempt, including capture and multicapture failures.",
+    "The same information appears on payment_intent.payment_failed, with no backfill of existing records.",
+    "The direct REST upgrade path for users without an SDK specifies Stripe-Version: 2026-09-30.endive."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A durable failure diagnostics field and event contract fills a gap under an existing PaymentIntent diagnostics route.",
+  "proposed_routing": "Link an Endive source at wiki/sources/source-stripe-api-payment-intents-object.md under ## State and diagnostics, accessible via wiki/stripe-index.md.",
+  "uncertainties": [
+    "The capture does not define an exhaustive type enum, nullable or missing cases for eligible failures, a sample full webhook payload, or the treatment of existing versioned event replays."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/endive/2026-09-30/payment-method-type-payment-failures documents `last_payment_error.payment_method_type` on PaymentIntent for the payment method used in a failed attempt, including capture and multicapture failures. The same information appears in `payment_intent.payment_failed`. A reader can identify the method without expanding the PaymentMethod or joining separate data (raw line 9 and raw line 13). Only new failures are covered, with no backfill of existing records (raw line 13). For direct REST upgrades without an SDK, Stripe specifies `Stripe-Version: 2026-09-30.endive` and separately calls for upgrading webhook endpoint versions (raw lines 17-24). The note provides examples of methods but no exhaustive type enum, field nullability/presence rules, payload example or replay semantics.",
+    "Q2": "Use source_required for https://docs.stripe.com/changelog/endive/2026-09-30/payment-method-type-payment-failures. Add a dated source for the new PaymentIntent diagnostics field and event contract under `wiki/sources/source-stripe-api-payment-intents-object.md` → `## State and diagnostics`, with access from `wiki/stripe-index.md`. Keep the `2026-09-30.endive` scope, capture and multicapture inclusion, new failures only and no backfill, and limit the event claim to `payment_intent.payment_failed` (raw lines 5-24). A summary should retain the missing enum, nullable/presence and replay details. The sibling changelog links provide release navigation (raw lines 105-130)."
+  }
+}

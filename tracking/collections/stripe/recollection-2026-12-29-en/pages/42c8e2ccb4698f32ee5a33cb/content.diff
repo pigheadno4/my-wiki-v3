@@ -1,0 +1,481 @@
+--- raw/stripe-global-payouts-send-money-2026-11-07.md
++++ raw/stripe-global-payouts-send-money-2026-12-29.md
+@@ -1,6 +1,6 @@
+ # Send payouts
+ 
+-Learn how to send payouts to recipients in more than 160 markets.
++Learn how to send payouts to recipients in more than 100 markets.
+ 
+ Send payouts to recipients from your [financial account](https://docs.stripe.com/treasury.md#account-types) in Stripe Treasury. Speed and cost vary by [payout method](https://docs.stripe.com/global-payouts/payout-methods.md).
+ 
+@@ -25,6 +25,10 @@
+ 
+ After you send the payout to the recipient, track your payout status on the [Payouts](https://dashboard.stripe.com/global-payouts/payouts) page. See [Monitor and manage payouts](https://docs.stripe.com/global-payouts/manage-payouts.md#view-payout-status) for more detail on payout statuses and how to view them.
+ 
++## NACHA payroll compliance 
++
++NACHA rules require you to identify payroll payouts to recipients in the US. If your business is in the US, select **Mark as payroll expense** for ACH payouts of wages or salaries to a US bank account.
++
+ ## Confirmation of Payee (UK only)
+ 
+ When you send a GBP payout from a UK financial account to a UK bank account, Confirmation of Payee (CoP) requires you to check that the recipient’s legal name and business type match the details their bank has on file.
+@@ -39,19 +43,32 @@
+ 
+ Only continue without a match if you’re confident the bank account belongs to the intended recipient. Funds sent to the wrong bank account might not be recoverable.
+ 
++## Verification of Payee (Private preview)
++
++When you use SEPA to send payouts from the Eurozone to recipients in the Eurozone, Verification of Payee (VoP) requires you to confirm that the recipient name matches the account holder name of the IBAN. Before transaction initiation, Stripe returns a VoP check response indicating the degree to which the name and IBAN match. If necessary, you can edit the recipient details before sending the payout. You must send the payout within 5 minutes of the VoP check.
++
++The VoP check responds with one of the following results:
++
++- **Match**: The recipient name matches the name associated with the bank account.
++- **No Match**: The recipient name doesn’t match the name associated with the bank account.
++- **Close Match**: The recipient name closely resembles the name associated with the bank account.
++- **Verification check not possible**: Stripe couldn’t retrieve information associated with the bank account.
++
+ #### API
+ 
+ ## Send payouts with the API
+ 
+-The Payout Intents API is the recommended API for sending payouts to recipients. A PayoutIntent guides you through each stage of a payout, from preparation and review to sending and handling failures. Use it to preview fees and exchange rates before you send a payout, schedule payouts, and handle failed and returned payouts on the same object.
++The Payout Intents API is the recommended way to [send payouts to recipients](https://docs.stripe.com/global-payouts/send-money.md?dashboard-or-api=api&payout-api=payout-intents#submit-a-payout-with-payoutintents). A PayoutIntent guides you through each stage of a payout, from preparation and review to sending and handling failures. Use it to preview fees and exchange rates before you send a payout, schedule payouts, and handle failed and returned payouts on the same object.
+ 
+ The Payout Intents API is available for senders in the US and the UK.
+ 
+-Each payout attempt is an OutboundPayment. Use the Outbound Payments API to see the details of each attempt. In most cases, you can also create OutboundPayments directly. To send cross-border payouts from the UK, you must use the Payout Intents API because of fee transparency requirements.
++Each payout attempt is an OutboundPayment. Use the Outbound Payments API to see the details of each attempt. In most cases, you can also [create OutboundPayments directly](https://docs.stripe.com/global-payouts/send-money.md?dashboard-or-api=api&payout-api=outbound-payments#submit-a-payout). To send cross-border payouts from the UK, you must use the Payout Intents API because of fee transparency requirements.
+ 
+ ## Use API keys
+ 
+-Sandbox secret keys work with the Global Payouts APIs, but full-access secret keys (`sk_live_...`) don’t work in live mode. For live requests, use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md). For a standard integration, [create one in the Dashboard](https://dashboard.stripe.com/apikeys/create) with these permissions:
++Sandbox secret keys work with the Global Payouts APIs, but full-access keys don’t work in live mode. For live requests, use a secret key with limited permissions. To get started, [create a secret key](https://dashboard.stripe.com/apikeys/create) and in **Start with a template**, under **Money movement**, select **Send payouts to recipients**.
++
++The key needs these permissions. If you build a custom key, or the template doesn’t include one of them, add it before you create the key:
+ 
+ - `Recipient Configuration: Write`
+ - `Money Management Financial Accounts: Read`
+@@ -93,10 +110,10 @@
+ 
+ | Sender country | Available networks |
+ | --- | --- |
+-| United States (domestic) | `ach`, `fedwire` |
++| United States (domestic) | `ach`, `fedwire`, `rtp` |
+ | United Kingdom (domestic) | `fps` |
+-| Eurozone (domestic) | `sepa` |
+-| Cross-border | `ach`, `fps`, `sepa`, `swift` |
++| Eurozone (domestic) | `sepa`, `sepa_instant` |
++| Cross-border | `ach`, `fps`, `sepa`, `sepa_instant`, `swift` |
+ 
+ If you don’t specify `preferred_networks`, Stripe selects the most appropriate network based on the recipient’s payout method and capabilities.
+ 
+@@ -121,12 +138,12 @@
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-        "payout_method": "{{PAYOUTMETHODID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}",
+         "payout_method_options": {
+             "bank_account": {
+                 "preferred_networks": [
+@@ -162,7 +179,7 @@
+ After you review the details, confirm the PayoutIntent. Confirming moves the PayoutIntent to `pending`. If `fields_to_review` includes `recipient_verification`, confirming also acknowledges the Confirmation of Payee result.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234/confirm \
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}}/confirm \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive"
+ ```
+@@ -170,7 +187,7 @@
+ If the exchange rate lock expired before you confirm, the request fails with `payout_intent_fx_quote_expired`. Get a new rate with [refresh FX quote](https://docs.stripe.com/api/v2/money-management/payout-intents/fx-quote.md), review the updated `fx_quote`, amounts, and `estimated_fees`, then confirm again.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234/refresh_fx_quote \
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}}/refresh_fx_quote \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive"
+ ```
+@@ -190,7 +207,7 @@
+ 
+ ```json
+ {
+-  "id": "poi_1234",
++  "id": "{{PAYOUT_INTENT_ID}}",
+   "object": "v2.money_management.payout_intent",
+   "status": "requires_action",
+   "next_action": {
+@@ -221,7 +238,7 @@
+ - **Don’t send the payout**: [Cancel the PayoutIntent](https://docs.stripe.com/global-payouts/send-money.md#handle-payouts-that-require-action).
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234/refresh_recipient_verification \
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}}/refresh_recipient_verification \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive"
+ ```
+@@ -230,11 +247,49 @@
+ 
+ When you confirm a PayoutIntent to acknowledge a `close_match`, `no_match`, or `unavailable` result, Stripe reuses that acknowledged result for later payouts to the same recipient and bank account. Those PayoutIntents don’t require CoP confirmation, even though `match_result` still shows the original result. Check `status` and `next_action` rather than `match_result` to decide whether to confirm.
+ 
++In a sandbox, use [test bank account details](https://docs.stripe.com/global-payouts/testing.md#test-confirmation-of-payee) to simulate each CoP result.
++
++## Submit an RTP payout 
++
++To send a payout using an instant bank transfer through RTP, set `preferred_networks` to `rtp`. The recipient must have an active `bank_accounts.rtp` capability, and their bank must support instant bank transfers through RTP. RTP payouts are only available for domestic US bank accounts.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-10-28.endive" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}",
++        "payout_method_options": {
++            "bank_account": {
++                "preferred_networks": [
++                    "rtp"
++                ]
++            }
++        }
++    },
++    "amount": {
++        "value": 1999,
++        "currency": "usd"
++    },
++    "description": "Streamer earnings"
++  }'
++```
++
++You can’t check in advance whether a recipient’s bank supports RTP. If the recipient’s bank account doesn’t support RTP, the request fails with `preferred_networks_not_available`.
++
+ ## Set additional ACH options 
+ 
+-For ACH payouts to US bank accounts, set `preferred_networks` to `ach` and use `to.payout_method_options.bank_account.preferred_network_options.ach` to control how Stripe sends the payout:
+-
+-- `transaction_purpose`: Set to `payroll` for payroll payouts. NACHA rules require originators to identify payroll payouts to recipients in the US.
++For ACH payouts to US bank accounts, include `ach` in `preferred_networks` and set ACH-specific options in `to.payout_method_options.bank_account.preferred_network_options.ach`.
++
++### NACHA payroll compliance 
++
++NACHA rules require you to identify payroll payouts to recipients in the US. Set `transaction_purpose` to `payroll` for payroll payouts.
+ 
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/payout_intents \
+@@ -242,12 +297,12 @@
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-        "payout_method": "{{PAYOUTMETHODID_ID}}",
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}",
+         "payout_method_options": {
+             "bank_account": {
+                 "preferred_networks": [
+@@ -279,12 +334,12 @@
+ To fix a failed payout, [update the PayoutIntent](https://docs.stripe.com/api/v2/money-management/payout-intents/update.md), for example, with a different `to.payout_method`. You can update a PayoutIntent while its status is `pending` or `requires_action`.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234 \
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+     "to": {
+-        "payout_method": "{{PAYOUTMETHODID_ID}}"
++        "payout_method": "{{PAYOUT_METHOD_ID}}"
+     }
+   }'
+ ```
+@@ -301,7 +356,7 @@
+ If you don’t want to send the payout, cancel the PayoutIntent.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/payout_intents/poi_1234/cancel \
++curl -X POST https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}}/cancel \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive"
+ ```
+@@ -311,7 +366,7 @@
+ Call the [Payout Intents API](https://docs.stripe.com/api/v2/money-management/payout-intents/retrieve.md) to inspect payouts, including their status. Specify the PayoutIntent ID in the request.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/payout_intents/poi_1234 \
++curl https://api.stripe.com/v2/money_management/payout_intents/{{PAYOUT_INTENT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive"
+ ```
+@@ -341,6 +396,7 @@
+ To send a payout with the Outbound Payments API:
+ 
+ - If you pay a UK bank account in GBP from a UK financial account, [complete a Confirmation of Payee check](https://docs.stripe.com/global-payouts/send-money.md#confirmation-of-payee-outbound-payments) for the recipient’s bank account.
++- If you pay a bank account in the EU from an EU financial account, [complete a Verification of Payee check](https://docs.stripe.com/global-payouts/send-money.md#verification-of-payee-outbound-payments) before each payout.
+ - (Optional) [Choose payment networks](https://docs.stripe.com/global-payouts/send-money.md#select-a-payment-network-outbound-payments) for the payout.
+ - [Submit the payout](https://docs.stripe.com/global-payouts/send-money.md#submit-a-payout).
+ - [Inspect the payout status](https://docs.stripe.com/global-payouts/send-money.md#inspect-payout-status), and [handle failed or returned payouts](https://docs.stripe.com/global-payouts/send-money.md#handle-failed-and-returned-outbound-payments).
+@@ -360,8 +416,8 @@
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+-    "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-    "payout_method": "{{PAYOUTMETHODID_ID}}"
++    "recipient": "{{ACCOUNT_ID}}",
++    "payout_method": "{{PAYOUT_METHOD_ID}}"
+   }'
+ ```
+ 
+@@ -392,7 +448,7 @@
+ - **Send the payout anyway**: Acknowledge the RecipientVerification. Only acknowledge the result if you’re confident that the bank account belongs to the intended recipient. Funds sent to the wrong bank account might not be recoverable.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications/{{RECIPIENTVERIFICATIONID_ID}}/acknowledge \
++curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications/{{RECIPIENT_VERIFICATION_ID}}/acknowledge \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-10-28.endive"
+ ```
+@@ -403,7 +459,51 @@
+ 
+ You complete CoP once for each recipient and bank account. The result doesn’t expire, and creating an OutboundPayment doesn’t use it up, so it applies to all future payouts from you to that bank account. If the recipient’s legal name or business type changes, Stripe sets the RecipientVerification’s `status` to `expired`, and you must complete a new check before your next payout.
+ 
+-In a sandbox, use the [test helper](https://docs.stripe.com/api/v2/money-management/recipient-verifications/test-helper-create.md) to create a RecipientVerification with a specific `match_result`.
++In a sandbox, use the [test helper](https://docs.stripe.com/api/v2/money-management/recipient-verifications/test-helper-create.md) to create a RecipientVerification with a specific `match_result`, or use [test bank account details](https://docs.stripe.com/global-payouts/testing.md#test-confirmation-of-payee) to simulate each CoP result.
++
++### Verification of Payee (Private preview) 
++
++When you send an OutboundPayment or OutboundTransfer from an EU financial account to a bank account in the EU, you must complete a Verification of Payee (VoP) check before each payout. VoP checks that the recipient’s name matches the account holder name of the IBAN.
++
++Create a RecipientVerification with the recipient’s Account ID and PayoutMethod ID. For payouts to your own bank account with an OutboundTransfer, omit `recipient`.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/recipient_verifications \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-10-28.endive" \
++  --json '{
++    "recipient": "{{ACCOUNT_ID}}",
++    "payout_method": "{{PAYOUT_METHOD_ID}}"
++  }'
++```
++
++For VoP, `verification_type` is `verification_of_payee`, and `expires_at` shows when the check expires, 5 minutes after Stripe creates it. If `match_result` is `match`, `status` is `verified`. For `close_match`, `no_match`, or `unavailable`, `status` is `awaiting_acknowledgement`. Review `match_result_details`, then either correct the recipient’s details and create a new RecipientVerification, or [acknowledge the RecipientVerification](https://docs.stripe.com/api/v2/money-management/recipient-verifications/acknowledge.md) to proceed.
++
++Before the check expires, pass the RecipientVerification ID in `recipient_verification` when you create the OutboundPayment:
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-10-28.endive" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "eur"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}",
++        "currency": "eur"
++    },
++    "amount": {
++        "value": 10000,
++        "currency": "eur"
++    },
++    "recipient_verification": "{{RECIPIENT_VERIFICATION_ID}}"
++  }'
++```
++
++Each VoP check applies to one payout. When you create the OutboundPayment or OutboundTransfer, Stripe sets the RecipientVerification’s `status` to `consumed`, and you must create a new check for your next payout. If the check is missing, expired, already used, not acknowledged, or the recipient’s name changed after the check, the request fails with an error such as `outbound_payment_recipient_verification_expired` (or `outbound_transfer_recipient_verification_expired` for an OutboundTransfer).
+ 
+ ## Select a payment network 
+ 
+@@ -411,10 +511,10 @@
+ 
+ | Sender country | Available networks |
+ | --- | --- |
+-| United States (domestic) | `ach`, `fedwire` |
++| United States (domestic) | `ach`, `fedwire`, `rtp` |
+ | United Kingdom (domestic) | `fps` |
+-| Eurozone (domestic) | `sepa` |
+-| Cross-border | `ach`, `fps`, `sepa`, `swift` |
++| Eurozone (domestic) | `sepa`, `sepa_instant` |
++| Cross-border | `ach`, `fps`, `sepa`, `sepa_instant`, `swift` |
+ 
+ If you don’t specify `preferred_networks`, Stripe selects the most appropriate network based on the recipient’s payout method and capabilities.
+ 
+@@ -436,15 +536,15 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-        "payout_method": "{{PAYOUTMETHODID_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}"
+     },
+     "amount": {
+         "value": 1999,
+@@ -454,14 +554,48 @@
+   }'
+ ```
+ 
++### Submit an RTP payout 
++
++To send a payout using an instant bank transfer through RTP, set `to.payout_method_options.bank_account.preferred_networks` to `rtp` when you create an OutboundPayment. The recipient must have an active `bank_accounts.rtp` capability, and their bank must support instant bank transfers through RTP.
++
++```curl
++curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}",
++        "payout_method_options": {
++            "bank_account": {
++                "preferred_networks": [
++                    "rtp"
++                ]
++            }
++        }
++    },
++    "amount": {
++        "value": 1999,
++        "currency": "usd"
++    },
++    "description": "Streamer earnings"
++  }'
++```
++
++RTP payouts typically arrive within seconds to minutes and are only available for domestic US bank accounts. You can’t check in advance whether a recipient’s bank supports RTP.
++
+ ## Inspect payout status
+ 
+ Call the [Outbound Payments API](https://docs.stripe.com/api/v2/money-management/outbound-payments/retrieve.md) to inspect a payout, including its status. Specify the OutboundPayment ID in the request.
+ 
+ ```curl
+-curl https://api.stripe.com/v2/money_management/outbound_payments/obp_1234 \
+-  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview"
++curl https://api.stripe.com/v2/money_management/outbound_payments/{{OUTBOUND_PAYMENT_ID}} \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview"
+ ```
+ 
+ Learn more about [managing payouts](https://docs.stripe.com/global-payouts/manage-payouts.md).
+@@ -503,7 +637,7 @@
+ 
+ #### Dashboard
+ 
+-[Contact support](https://support.stripe.com/) to get access to this feature. If you have insufficient funds on the scheduled payout date, the payout fails and you receive an email.
++If you have insufficient funds on the scheduled payout date, the payout fails and you receive an email.
+ 
+ To schedule a future payout:
+ 
+@@ -525,12 +659,12 @@
+   -H "Stripe-Version: 2026-10-28.endive" \
+   --json '{
+     "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-        "payout_method": "{{PAYOUTMETHODID_ID}}"
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}"
+     },
+     "amount": {
+         "value": 1999,
+@@ -568,15 +702,15 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/payout_intents \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-        "payout_method": "{{PAYOUTMETHODID_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}"
+     },
+     "amount": {
+         "value": 1999,
+@@ -594,15 +728,15 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/money_management/outbound_payments \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
+-  --json '{
+-    "from": {
+-        "financial_account": "{{FINANCIALACCOUNTID_ID}}",
+-        "currency": "usd"
+-    },
+-    "to": {
+-        "recipient": "{{ACCOUNTIDGLOBALPAYOUTS_ID}}",
+-        "payout_method": "{{PAYOUTMETHODID_ID}}"
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "from": {
++        "financial_account": "{{FINANCIAL_ACCOUNT_ID}}",
++        "currency": "usd"
++    },
++    "to": {
++        "recipient": "{{ACCOUNT_ID}}",
++        "payout_method": "{{PAYOUT_METHOD_ID}}"
+     },
+     "amount": {
+         "value": 1999,

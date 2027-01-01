@@ -7,7 +7,7 @@ tags: [stripe, twint, switzerland, chf, bank-redirect, recurring, disputes, conn
 
 ## Definition
 
-TWINT is Switzerland's dominant mobile payment method. Customers authenticate via a TWINT app — either by mobile redirect or by scanning a desktop QR code. API enum: `twint`. Customer-initiated, immediate notification.
+TWINT is Switzerland's dominant mobile payment method. Customers authenticate via a TWINT app — either by mobile redirect or by scanning a desktop QR code. API enum: `twint`. Customers authorize checkout payments. In the December 29 private preview, merchants can initiate off-session payments under a mandate.
 
 **Currency**: CHF. **Customers**: Switzerland. **Business locations**: 35. The November 7, 2026 overview lists approval-required B2C payments from CHF 0.50 to CHF 5,000.
 
@@ -33,7 +33,7 @@ Must comply *before* requesting access or capability stays `pending`:
 
 ## Connect
 
-`twint_payments` is required. The May 3, 2026 overview names direct charges, destination charges, and separate charges and transfers. The November 7, 2026 overview gives the default name as the connected account for direct charges and charges using `on_behalf_of`, or the platform for destination and separate charges and transfers without `on_behalf_of`. TWINT may choose whether to display a forwarded custom descriptor.
+`twint_payments` is required. The May 3, 2026 overview names direct charges, destination charges, and separate charges and transfers. The November 7, 2026 overview gives the default name as the connected account for direct charges and charges using `on_behalf_of`, or the platform for destination and separate charges and transfers without `on_behalf_of`. The November 7, 2026 overview said TWINT could choose whether to display a forwarded custom descriptor. The [[source-stripe-twint#December 29, 2026 · TWINT payments|December 29 TWINT guide]] excludes custom descriptors. Setting `statement_descriptor` does not change the displayed business name.
 
 ## Integration
 
@@ -47,6 +47,8 @@ Must comply *before* requesting access or capability stays `pending`:
 
 **Saved TWINT return URL (May 2026)**. The guides make `return_url` optional for reuse when TWINT was previously set up via a SetupIntent or a PaymentIntent with `setup_future_usage`. See [[source-stripe-twint-save-during-payment]] and [[source-stripe-twint-set-up-future-payments]].
 
+- [[source-stripe-twint-save-during-payment#October 2025 Clover TWINT Checkout reuse override|October 2025 Clover TWINT Checkout reuse override]] — October 2025 Clover per-method TWINT Checkout reuse override and its distinct API scope.
+
 ## Sources
 
 - [[source-stripe-twint]] — May and November overviews covering eligibility, hosted authorization, mandate lifecycle, refunds, disputes, and Connect.
@@ -57,3 +59,7 @@ Must comply *before* requesting access or capability stays `pending`:
 
 > [!warning] Contradiction
 > The earlier source summary treated mandate_data and return_url as universal TWINT subscription requirements, but the May Checkout example has neither while the direct API examples include both. The November index has no variant bodies, so current requiredness remains unverified; see [[source-stripe-subscriptions-twint]].
+
+## December 2026 documentation
+
+- [[source-stripe-twint#December 29, 2026 · TWINT payments|TWINT payments]] — December 2026 TWINT overview covering Swiss CHF payments, off-session private preview, mandate limits and Connect statement names.

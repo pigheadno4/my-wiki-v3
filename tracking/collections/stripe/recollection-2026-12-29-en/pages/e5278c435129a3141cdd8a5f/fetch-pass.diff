@@ -1,0 +1,43 @@
+--- raw/stripe-payments-3d-secure-authentication-flow-2026-11-07.md
++++ raw/stripe-payments-3d-secure-authentication-flow-2026-12-29.md
+@@ -70,7 +70,7 @@
+    - **Authenticated**: Stripe attempts the charge and the PaymentIntent transitions to a status of `processing`.
+    - **Failure**: The PaymentIntent transitions to a status of `requires_payment_method`, indicating that you need to try a different payment method, or you can retry 3DS by reconfirming.
+    - **Other scenarios**: Depending on the reason the payment triggered 3DS, it might be permissible to continue authorization for the charge in [edge cases](https://docs.stripe.com/api/charges/object.md#charge_object-payment_method_details-card-three_d_secure-result). For example, a result of `attempt_acknowledged` leads to a charge and the PaymentIntent transitions to a status of `processing`.
+-     - An exception is when creating [Indian e-mandates for recurring payments](https://docs.stripe.com/india-recurring-payments.md). Anything but an `authenticated` result is treated as failure.
++     - An exception is when creating [Indian e-mandates for off-session payments](https://docs.stripe.com/india-recurring-payments.md). Anything but an `authenticated` result is treated as failure.
+ 6. The PaymentIntent transitions to one of the following statuses, depending on the outcome of the payment: `succeeded`, `requires_capture`, or `requires_payment_method`.
+ 
+ To track whether 3DS was supported and attempted on a card payment, read the [three_d_secure](https://docs.stripe.com/api/charges/object.md#charge_object-payment_method_details-card-three_d_secure) property on the card information in the Charge’s `payment_method_details`. Stripe populates the `three_d_secure` property when the customer attempts to authenticate the card—`three_d_secure.result` indicates the authentication outcome.
+@@ -152,7 +152,7 @@
+ 
+ To redirect your customer to the 3DS authentication page, pass a `return_url` to the PaymentIntent when confirming [on the server](https://docs.stripe.com/api/payment_intents/confirm.md#confirm_payment_intent-return_url) or on the [client](https://docs.stripe.com/js/payment_intents/confirm_card_payment).
+ 
+-After confirmation, if a PaymentIntent has a *requires\_action* (This status appears as "requires_source_action" in API versions before 2019-02-11) status, inspect the PaymentIntent’s `next_action`. If it contains `redirect_to_url`, that means 3DS is required.
++After confirmation, if a PaymentIntent has a *requires\_action* (The status of a payment that is awaiting some action, such as confirmation by the customer) status, inspect the PaymentIntent’s `next_action`. If it contains `redirect_to_url`, that means 3DS is required.
+ 
+ ```js
+ next_action: {
+@@ -223,7 +223,7 @@
+ | `requires_action` | An additional step such as 3DS is required to complete the payment. Ask the customer to return to your application to complete payment. |
+ | `succeeded` | The payment completed, creating a Charge with the supplied payment method. No further steps are required. |
+ 
+-On versions of the API before [2019-02-11](https://docs.stripe.com/upgrades.md#2019-02-11), `requires_payment_method` appears as `requires_source` and `requires_action` appears as `requires_source_action`.
++On versions of the API before [2019-02-11](https://docs.stripe.com/changelog/2019-02-11/renames-several-statuses-payment-intents.md), `requires_payment_method` appears as `requires_source` and `requires_action` appears as `requires_source_action`.
+ 
+ #### Render the 3DS iframe  (Client-side)
+ 
+@@ -351,7 +351,7 @@
+ 
+ [PaymentAuthConfig.Stripe3ds2Config](https://stripe.dev/stripe-android/payments-core/com.stripe.android/-payment-auth-config/-stripe3ds2-config/index.html) contains the customizable items for 3DS authentication interactions.
+ 
+-The [timeout property](https://stripe.dev/stripe-android/payments-core/com.stripe.android/-payment-auth-config/-stripe3ds2-config/-builder/set-timeout.html) controls how long the 3DS authentication process runs before it times out. This duration includes both network round trips and awaiting customer input. This value must be at least 5 minutes to remain compliant with Strong *Customer* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) Authentication regulation. A value less than 5 minutes results in an error.
++The [timeout property](https://stripe.dev/stripe-android/payments-core/com.stripe.android/-payment-auth-config/-stripe3ds2-config/-builder/set-timeout.html) controls how long the 3DS authentication process runs before it times out. This duration includes both network round trips and awaiting customer input. This value must be at least 5 minutes to remain compliant with Strong *Customer* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) Authentication regulation. A value less than 5 minutes results in an error.
+ 
+ The [uiCustomization](https://stripe.dev/stripe-android/payments-core/com.stripe.android/-payment-auth-config/-stripe3ds2-config/-builder/set-ui-customization.html) property allows you to provide a `StripeUiCustomization` instance to control the look of views presented by the Android SDK during 3DS authentication. Stripe currently supports customization parameters for colors, fonts, text, borders on app bars, labels, text fields, and buttons. For a full explanation of each parameter, see the [Android SDK](https://stripe.dev/stripe-android/) reference.
+ 
+@@ -533,4 +533,4 @@
+ - [Import 3DS results](https://docs.stripe.com/payments/payment-intents/three-d-secure-import.md)
+ - [Authentication analytics](https://docs.stripe.com/payments/analytics/authentication.md)
+ - [Strong Customer Authentication (SCA) readiness](https://docs.stripe.com/strong-customer-authentication.md)
+-- [Prevent disputes and fraud](https://docs.stripe.com/disputes/prevention.md)+- [Prevent disputes and fraud](https://docs.stripe.com/risk/fraud.md)

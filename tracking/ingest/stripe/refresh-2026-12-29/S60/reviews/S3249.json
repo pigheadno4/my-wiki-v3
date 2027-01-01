@@ -1,0 +1,540 @@
+{
+  "source/1/checks.json": {
+    "job": "S3249",
+    "stage": "source",
+    "raw_sha256": "be17140a608b63725c0331ca25a84168ffb11a7baf79770c54fe4b97a4e600f8",
+    "result_sha256": "cea91f0aa460bb4946be7974c94168b578708b27ead503546d7454521ddec12b",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3249",
+    "receipt": "9571e6dbf02fe40aa30ef6c4bf1325501f7c03ebb7c450733b35e145f87ec0ed",
+    "cues": "f1fac7d35e9e9eac83afde55466c83057707419932ba2fa88e86ab3ceb60ffe6",
+    "findings": [],
+    "seconds": 0.001640707952901721
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "a4913c91eebbabf08b08a0ee188887883ff335424b01fec4eba3ad50852e2279",
+    "initial": {
+      "attempt": 1,
+      "job": "S3249",
+      "receipt": "9571e6dbf02fe40aa30ef6c4bf1325501f7c03ebb7c450733b35e145f87ec0ed",
+      "cues": "f1fac7d35e9e9eac83afde55466c83057707419932ba2fa88e86ab3ceb60ffe6",
+      "findings": [],
+      "seconds": 0.0015036249533295631
+    },
+    "clock": 1820913.610690666
+  },
+  "source/1/input.json": {
+    "job_id": "S3249",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-credit-manage-account-obligations.md",
+    "canonical_url": "https://docs.stripe.com/issuing/credit/manage-account-obligations",
+    "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-2026-12-29.md",
+    "raw_sha256": "be17140a608b63725c0331ca25a84168ffb11a7baf79770c54fe4b97a4e600f8",
+    "concept": "stripe-issuing",
+    "source_baseline": "ed29c003b7481974d6b0cfb61f5564117196b63842f8e7f31621853a8cb869ec",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3249",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Manage connected-account obligations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/manage-account-obligations\"\nraw_files:\n  - \"stripe-issuing-credit-manage-account-obligations-2026-12-29.md\"\n  - \"stripe-issuing-credit-manage-account-obligations-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, connect, funding-obligations]\n---\n\n## December 29, 2026 · Manage account obligations\n\nStripe creates a `FundingObligation` after the platform activates the connected account’s `CreditPolicy`. It tracks cleared spend owed to the platform for each credit period and excludes pending authorizations.\n\n- Stripe associates `issuing_credit_policy.created` with the connected account’s capability becoming `active`. At each period boundary, Stripe finalizes the previous obligation’s `amount_total` and creates a new obligation.\n- The platform must separately record successful collections through `/pay`. If it closes the credit line and reports the reason before collecting in full, later recoveries cannot reduce the remaining charged-off balance.\n\n> [!warning] Contradiction\n> The December 29 guide says Stripe provides no available-credit field and gives `credit_limit_amount` minus the sum of all connected-account obligations’ `amount_outstanding` (lines 279–288). The earlier November wiki entry identifies a preview Credit Ledger `credit_available` field in the companion guide. This capture does not resolve the difference.\n\nNovember 7, 2026 tied `issuing_credit_policy.created` to requesting the connected account’s capability (line 175). December 29, 2026 ties it to the capability becoming `active` (line 173). Both distinguish policy activation from policy creation and require separate repayment recording (November lines 9–11, 186–196, December lines 9–11, 184–194). The examples advance from `2026-10-28.preview` to `2026-12-16.preview`, retain `issuing_credit_beta=v1` and revise sample identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). They establish no migration requirement.\n\nEvidence — [[raw/stripe-issuing-credit-manage-account-obligations-2026-12-29|Manage account obligations, December 29]] · Lines 9–11, 42–81, 169–194 and 218–224 cover activation, lifecycle, webhooks and repayment. Lines 279–288 and 489–509 cover available credit, refunds, disputes and declines.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes FundingObligations for connected accounts using [[source-stripe-issuing-credit|Issuing Credit]]. An activated `CreditPolicy` defines the limit and terms. A `FundingObligation` tracks what the connected account owes the platform over one credit period and includes cleared transactions. Pending authorizations are tracked separately. At the period boundary, Stripe finalizes the prior obligation total and creates a new obligation, with `issuing_funding_obligation.created` (raw lines 5–49). See [[stripe-issuing#Funding]] and the separate [[source-stripe-issuing-consumer-issuing-data-schema#Funding and consumer statements|Consumer Credit analytics scope]].\n\n## Status and lookup\n\n- `pending` accrues current-period spend. `unpaid` has a finalized `amount_total` and must be fully paid by `due_at`, which depends on the credit period end and CreditPolicy `days_until_due`. `past_due` follows an unmet due date. `charged_off` follows the program’s verified written schedule, and collection can continue in that state. Stripe might report past-due or charged-off obligations to bank partners. `needs_refund` is a negative total when refunds or won disputes exceed spend and the platform owes the connected account. The diagram also includes changes away from `paid` (raw lines 51–83 and 180–188).\n- The connected-account List example that purports to retrieve the current period uses only `limit=1` and displays an `unpaid` obligation. The separate `past_due` example includes a status filter. These requests use the connected account header and `2026-10-28.preview` with `issuing_credit_beta=v1`. The Transaction List example filters `funding_obligation_for_account` and illustrates separate account and platform obligation IDs. See [[source-stripe-api-issuing-transactions-object#Links and optional fields|the separate Transaction object links]] for general schema (obligation guide raw lines 85–169).\n- The guide lists `issuing_credit_policy.created` and `issuing_credit_policy.updated` for program policy changes, and `issuing_funding_obligation.created` and `issuing_funding_obligation.updated` for obligation creation and status, amount, or repayment changes (raw lines 171–178).\n\n## Collection and repayment recording\n\nThe platform collects repayment from the connected account and separately records successful payments on the FundingObligation. The guide says Stripe Payments APIs do not automatically update the obligation. It shows `/pay` with incremental `amount`, which increases `amount_paid` and reduces `amount_outstanding`. Full payment sets `paid` from `unpaid`, `past_due`, or `charged_off` and triggers `issuing_funding_obligation.updated`. The same `/pay` route uses `amount_paid` to correct the recorded total. Metadata uses a separate update example that also emits the obligation updated event (raw lines 180–279).\n\nThe guide’s charged-off example permits recording later collections before the platform closes the credit line and reports the reason. If the platform closes the line and reports the reason before full collection, the remaining charged-off outstanding amount persists and later collections cannot be applied to reduce it (raw lines 190–222).\n\n## Available credit and flow of funds\n\n- In this workflow, available credit is `credit_limit_amount` minus the sum of `amount_outstanding` across the connected account’s FundingObligations. The guide describes it alongside available Issuing balance. It cites exceeding available credit or both available platform and connected-account Issuing balances being zero as potential decline causes. See [[source-stripe-issuing-credit-available-credit|the dedicated available-credit guide]] (obligation guide raw lines 281–290, 506–511).\n\n> [!warning] Contradiction\n> The November 2026 account-obligations guide says it supplies no available-credit field and gives the calculation above. The companion [[source-stripe-issuing-credit-available-credit#Overview|available-credit guide]] recommends the preview Credit Ledger field. The captures leave the difference unresolved (account-obligations raw lines 281–290, available-credit raw lines 9–35).\n\n- The platform-funded example describes a hold reserving funds in the platform’s Issuing balance at authorization. The guide says Stripe transfers funds to the connected Issuing account before capture and creation of the Issuing Transaction, then releases the platform hold. The obligation accrues the cleared transaction (raw lines 38–41, 329, 368 and 441–489). The guide also says the transfer and transaction-creation flow can apply when there was no original authorization and connected-account funds are insufficient. See [[source-stripe-issuing-credit-obligation-adjustments|the separate adjustments guide]] for its accounting detail (account obligations raw lines 292–489).\n- If Stripe determines a refunded purchase was funded by the connected account, it credits that account’s balance. For platform-funded spend, the guide describes reducing the connected account’s obligation and transferring the refund back to the platform. Lost disputes produce no credit. Won disputes follow the refund-style treatment. Refunds exceeding spend can make the obligation total negative (raw lines 491–504).\n\n## Related raw references\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-obligation-payments-2026-11-07|Obligation payments]] — Dated companion selector for repayment collection and obligation recording.\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-2026-12-29|December 29, 2026 · Manage account obligations]]\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "that allows you to track how much the account owes you throughout a credit period.",
+        "location": "L9"
+      },
+      {
+        "text": "which happens when the capability becomes `active` for the connected account.",
+        "location": "L173"
+      },
+      {
+        "text": "After successfully collecting payment, make sure you update the `FundingObligation` to reflect this.",
+        "location": "L186"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3249-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-credit-manage-account-obligations#December 29, 2026 · Manage account obligations|Manage account obligations]] — December 2026 Stripe Issuing Credit guide to connected-account policy creation when the capability becomes active and recording repayments after collection.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-2026-12-29.md",
+    "raw_sha256": "be17140a608b63725c0331ca25a84168ffb11a7baf79770c54fe4b97a4e600f8",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3249",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The source and reciprocal caption are grounded in the supplied captures. The three quotes match December lines 9, 173 and 186. The chapter accurately distinguishes capability activation from policy activation, separates example edits from requirements and preserves the unresolved available-credit discrepancy. The first answer correctly explains repayment and its charged-off exception. The second answer omits the charged-off scope of the recovery restriction, which both captures explicitly retain. The local checks reported no findings.",
+    "required_changes": [
+      "In the second standalone answer, specify that closing the credit line and reporting the reason before full collection prevents later recoveries from reducing the remaining charged-off `amount_outstanding`. Both November 7 line 196 and December 29 line 194 limit this restriction to the charged-off balance."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3249-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:16:17+00:00",
+    "job": "S3249",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a2eb08b7a551cc42f3190801e903da2a608b00736fa9d6e0926b893b9a64adbf",
+    "deadline": 165,
+    "bytes": 83107,
+    "thread_sha256": "bd5d45907993c0e8da5b8a7bbf292ff522d2bc425d665256bef287040575506b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28729,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 244,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-30T11:16:28+00:00",
+    "elapsed": 11.484619375085458,
+    "answer": "00b39664e4ce4d077ab3d3110d1a0c1eea1f42b3911bfd48b97eb3f4720ff15e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:17+00:00",
+    "job": "S3249",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a2eb08b7a551cc42f3190801e903da2a608b00736fa9d6e0926b893b9a64adbf",
+    "deadline": 165,
+    "bytes": 83107,
+    "thread_sha256": "bd5d45907993c0e8da5b8a7bbf292ff522d2bc425d665256bef287040575506b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28729,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 244,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-30T11:16:28+00:00",
+    "elapsed": 11.484619375085458,
+    "answer": "00b39664e4ce4d077ab3d3110d1a0c1eea1f42b3911bfd48b97eb3f4720ff15e"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3249",
+    "attempt": 1,
+    "at": "2026-12-30T11:16:28+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "9542e384df984c072fd6cec38b4e48c3995b1be02c251bdcbfb4d3b6827400c0",
+    "review": "00b39664e4ce4d077ab3d3110d1a0c1eea1f42b3911bfd48b97eb3f4720ff15e",
+    "reason": "Topic clear. The source and reciprocal caption are grounded in the supplied captures. The three quotes match December lines 9, 173 and 186. The chapter accurately distinguishes capability activation from policy activation, separates example edits from requirements and preserves the unresolved available-credit discrepancy. The first answer correctly explains repayment and its charged-off exception. The second answer omits the charged-off scope of the recovery restriction, which both captures explicitly retain. The local checks reported no findings.",
+    "decisions": [
+      "In the second standalone answer, specify that closing the credit line and reporting the reason before full collection prevents later recoveries from reducing the remaining charged-off `amount_outstanding`. Both November 7 line 196 and December 29 line 194 limit this restriction to the charged-off balance."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "that allows you to track how much the account owes you throughout a credit period."
+      },
+      {
+        "line": 173,
+        "text": "which happens when the capability becomes `active` for the connected account."
+      },
+      {
+        "line": 186,
+        "text": "After successfully collecting payment, make sure you update the `FundingObligation` to reflect this."
+      }
+    ],
+    "summary": "Stripe creates a `FundingObligation` after the platform activates the connected account’s `CreditPolicy`. It tracks cleared spend owed to the platform for each credit period and excludes pending authorizations.",
+    "details": "- Stripe associates `issuing_credit_policy.created` with the connected account’s capability becoming `active`. At each period boundary, Stripe finalizes the previous obligation’s `amount_total` and creates a new obligation.\n- The platform must separately record successful collections through `/pay`. If it closes the credit line and reports the reason before collecting in full, later recoveries cannot reduce the remaining charged-off balance.\n\n> [!warning] Contradiction\n> The December 29 guide says Stripe provides no available-credit field and gives `credit_limit_amount` minus the sum of all connected-account obligations’ `amount_outstanding` (lines 279–288). The earlier November wiki entry identifies a preview Credit Ledger `credit_available` field in the companion guide. This capture does not resolve the difference.",
+    "change": "November 7, 2026 tied `issuing_credit_policy.created` to requesting the connected account’s capability (line 175). December 29, 2026 ties it to the capability becoming `active` (line 173). Both distinguish policy activation from policy creation and require separate repayment recording (November lines 9–11, 186–196, December lines 9–11, 184–194). The examples advance from `2026-10-28.preview` to `2026-12-16.preview`, retain `issuing_credit_beta=v1` and revise sample identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). They establish no migration requirement.",
+    "locator": "Lines 9–11, 42–81, 169–194 and 218–224 cover activation, lifecycle, webhooks and repayment. Lines 279–288 and 489–509 cover available credit, refunds, disputes and declines.",
+    "caption": "December 2026 Stripe Issuing Credit guide to connected-account policy creation when the capability becomes active and recording repayments after collection.",
+    "definition": "",
+    "answers": [
+      "The platform manages the connected account’s `CreditPolicy`. Stripe documents `issuing_credit_policy.created` when the capability becomes `active`. After the platform activates the policy, Stripe creates a `FundingObligation` for cleared transactions only, finalizes the total at period end and opens the next period’s obligation (December 29, 2026, lines 9–11, 28–31, 44–47, 173–176). The platform collects repayment and then records it separately through `/pay`, even when using Stripe Payments APIs. Recording `amount` increases `amount_paid` and reduces `amount_outstanding`. When `amount_paid=amount_total`, Stripe changes `unpaid`, `past_due` or `charged_off` to `paid` and emits `issuing_funding_obligation.updated`. If the platform closes the credit line and reports the reason before full collection, later recoveries cannot reduce the remaining charged-off amount (lines 180–201, 218–224).",
+      "On November 7, 2026, Stripe described `issuing_credit_policy.created` as occurring when the connected account’s capability was requested (line 175). On December 29, 2026, it says the capability must become `active` for that creation event (line 173). Both captures describe a separate step in which the platform activates the policy, after which Stripe creates an obligation tracking cleared spend only. Both require the platform to record successful collections separately, even with Stripe Payments APIs, and preserve the restriction on applying later recoveries after closing the credit line and reporting the reason before full collection (November lines 9–11, 188–196, December lines 9–11, 186–194). The request examples change from `2026-10-28.preview` to `2026-12-16.preview`, keep `issuing_credit_beta=v1` and revise account, obligation and repayment identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). These edits establish neither a required upgrade nor a rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:15:43+00:00",
+    "job": "S3249",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5cf861459c710a453b65e845f73f35334fadca9867362d266cd754592a63044a",
+    "deadline": 165,
+    "bytes": 74624,
+    "thread_sha256": "81ae375e4758c30d3d550626c9153b3251137432bd343d95f7e19ce07889169b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26668,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 989,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:12+00:00",
+    "elapsed": 29.102709124796093,
+    "answer": "a4913c91eebbabf08b08a0ee188887883ff335424b01fec4eba3ad50852e2279"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:15:43+00:00",
+    "job": "S3249",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5cf861459c710a453b65e845f73f35334fadca9867362d266cd754592a63044a",
+    "deadline": 165,
+    "bytes": 74624,
+    "thread_sha256": "81ae375e4758c30d3d550626c9153b3251137432bd343d95f7e19ce07889169b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26668,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 989,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:12+00:00",
+    "elapsed": 29.102709124796093,
+    "answer": "a4913c91eebbabf08b08a0ee188887883ff335424b01fec4eba3ad50852e2279"
+  },
+  "source/2/checks.json": {
+    "job": "S3249",
+    "stage": "source",
+    "raw_sha256": "be17140a608b63725c0331ca25a84168ffb11a7baf79770c54fe4b97a4e600f8",
+    "result_sha256": "cea91f0aa460bb4946be7974c94168b578708b27ead503546d7454521ddec12b",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S3249",
+    "receipt": "e46033b1d0a5f8964516c0fe0791b82ed3b3493ab0d30ca5df93bff2a145160c",
+    "cues": "f1fac7d35e9e9eac83afde55466c83057707419932ba2fa88e86ab3ceb60ffe6",
+    "findings": [],
+    "seconds": 0.00157512491568923
+  },
+  "source/2/input.json": {
+    "job_id": "S3249",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-issuing-credit-manage-account-obligations.md",
+    "canonical_url": "https://docs.stripe.com/issuing/credit/manage-account-obligations",
+    "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-2026-12-29.md",
+    "raw_sha256": "be17140a608b63725c0331ca25a84168ffb11a7baf79770c54fe4b97a4e600f8",
+    "concept": "stripe-issuing",
+    "source_baseline": "ed29c003b7481974d6b0cfb61f5564117196b63842f8e7f31621853a8cb869ec",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3249",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe Issuing — Manage connected-account obligations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/manage-account-obligations\"\nraw_files:\n  - \"stripe-issuing-credit-manage-account-obligations-2026-12-29.md\"\n  - \"stripe-issuing-credit-manage-account-obligations-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, connect, funding-obligations]\n---\n\n## December 29, 2026 · Manage account obligations\n\nStripe creates a `FundingObligation` after the platform activates the connected account’s `CreditPolicy`. It tracks cleared spend owed to the platform for each credit period and excludes pending authorizations.\n\n- Stripe associates `issuing_credit_policy.created` with the connected account’s capability becoming `active`. At each period boundary, Stripe finalizes the previous obligation’s `amount_total` and creates a new obligation.\n- The platform must separately record successful collections through `/pay`. If it closes the credit line and reports the reason before collecting in full, later recoveries cannot reduce the remaining charged-off balance.\n\n> [!warning] Contradiction\n> The December 29 guide says Stripe provides no available-credit field and gives `credit_limit_amount` minus the sum of all connected-account obligations’ `amount_outstanding` (lines 279–288). The earlier November wiki entry identifies a preview Credit Ledger `credit_available` field in the companion guide. This capture does not resolve the difference.\n\nNovember 7, 2026 tied `issuing_credit_policy.created` to requesting the connected account’s capability (line 175). December 29, 2026 ties it to the capability becoming `active` (line 173). Both distinguish policy activation from policy creation and require separate repayment recording (November lines 9–11, 186–196, December lines 9–11, 184–194). The examples advance from `2026-10-28.preview` to `2026-12-16.preview`, retain `issuing_credit_beta=v1` and revise sample identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). They establish no migration requirement.\n\nEvidence — [[raw/stripe-issuing-credit-manage-account-obligations-2026-12-29|Manage account obligations, December 29]] · Lines 9–11, 42–81, 169–194 and 218–224 cover activation, lifecycle, webhooks and repayment. Lines 279–288 and 489–509 cover available credit, refunds, disputes and declines.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes FundingObligations for connected accounts using [[source-stripe-issuing-credit|Issuing Credit]]. An activated `CreditPolicy` defines the limit and terms. A `FundingObligation` tracks what the connected account owes the platform over one credit period and includes cleared transactions. Pending authorizations are tracked separately. At the period boundary, Stripe finalizes the prior obligation total and creates a new obligation, with `issuing_funding_obligation.created` (raw lines 5–49). See [[stripe-issuing#Funding]] and the separate [[source-stripe-issuing-consumer-issuing-data-schema#Funding and consumer statements|Consumer Credit analytics scope]].\n\n## Status and lookup\n\n- `pending` accrues current-period spend. `unpaid` has a finalized `amount_total` and must be fully paid by `due_at`, which depends on the credit period end and CreditPolicy `days_until_due`. `past_due` follows an unmet due date. `charged_off` follows the program’s verified written schedule, and collection can continue in that state. Stripe might report past-due or charged-off obligations to bank partners. `needs_refund` is a negative total when refunds or won disputes exceed spend and the platform owes the connected account. The diagram also includes changes away from `paid` (raw lines 51–83 and 180–188).\n- The connected-account List example that purports to retrieve the current period uses only `limit=1` and displays an `unpaid` obligation. The separate `past_due` example includes a status filter. These requests use the connected account header and `2026-10-28.preview` with `issuing_credit_beta=v1`. The Transaction List example filters `funding_obligation_for_account` and illustrates separate account and platform obligation IDs. See [[source-stripe-api-issuing-transactions-object#Links and optional fields|the separate Transaction object links]] for general schema (obligation guide raw lines 85–169).\n- The guide lists `issuing_credit_policy.created` and `issuing_credit_policy.updated` for program policy changes, and `issuing_funding_obligation.created` and `issuing_funding_obligation.updated` for obligation creation and status, amount, or repayment changes (raw lines 171–178).\n\n## Collection and repayment recording\n\nThe platform collects repayment from the connected account and separately records successful payments on the FundingObligation. The guide says Stripe Payments APIs do not automatically update the obligation. It shows `/pay` with incremental `amount`, which increases `amount_paid` and reduces `amount_outstanding`. Full payment sets `paid` from `unpaid`, `past_due`, or `charged_off` and triggers `issuing_funding_obligation.updated`. The same `/pay` route uses `amount_paid` to correct the recorded total. Metadata uses a separate update example that also emits the obligation updated event (raw lines 180–279).\n\nThe guide’s charged-off example permits recording later collections before the platform closes the credit line and reports the reason. If the platform closes the line and reports the reason before full collection, the remaining charged-off outstanding amount persists and later collections cannot be applied to reduce it (raw lines 190–222).\n\n## Available credit and flow of funds\n\n- In this workflow, available credit is `credit_limit_amount` minus the sum of `amount_outstanding` across the connected account’s FundingObligations. The guide describes it alongside available Issuing balance. It cites exceeding available credit or both available platform and connected-account Issuing balances being zero as potential decline causes. See [[source-stripe-issuing-credit-available-credit|the dedicated available-credit guide]] (obligation guide raw lines 281–290, 506–511).\n\n> [!warning] Contradiction\n> The November 2026 account-obligations guide says it supplies no available-credit field and gives the calculation above. The companion [[source-stripe-issuing-credit-available-credit#Overview|available-credit guide]] recommends the preview Credit Ledger field. The captures leave the difference unresolved (account-obligations raw lines 281–290, available-credit raw lines 9–35).\n\n- The platform-funded example describes a hold reserving funds in the platform’s Issuing balance at authorization. The guide says Stripe transfers funds to the connected Issuing account before capture and creation of the Issuing Transaction, then releases the platform hold. The obligation accrues the cleared transaction (raw lines 38–41, 329, 368 and 441–489). The guide also says the transfer and transaction-creation flow can apply when there was no original authorization and connected-account funds are insufficient. See [[source-stripe-issuing-credit-obligation-adjustments|the separate adjustments guide]] for its accounting detail (account obligations raw lines 292–489).\n- If Stripe determines a refunded purchase was funded by the connected account, it credits that account’s balance. For platform-funded spend, the guide describes reducing the connected account’s obligation and transferring the refund back to the platform. Lost disputes produce no credit. Won disputes follow the refund-style treatment. Refunds exceeding spend can make the obligation total negative (raw lines 491–504).\n\n## Related raw references\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-obligation-payments-2026-11-07|Obligation payments]] — Dated companion selector for repayment collection and obligation recording.\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-2026-12-29|December 29, 2026 · Manage account obligations]]\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "that allows you to track how much the account owes you throughout a credit period.",
+        "location": "L9"
+      },
+      {
+        "text": "which happens when the capability becomes `active` for the connected account.",
+        "location": "L173"
+      },
+      {
+        "text": "After successfully collecting payment, make sure you update the `FundingObligation` to reflect this.",
+        "location": "L186"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3249-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-credit-manage-account-obligations#December 29, 2026 · Manage account obligations|Manage account obligations]] — December 2026 Stripe Issuing Credit guide to connected-account policy creation when the capability becomes active and recording repayments after collection.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-2026-12-29.md",
+    "raw_sha256": "be17140a608b63725c0331ca25a84168ffb11a7baf79770c54fe4b97a4e600f8",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3249",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November line 175 and December line 173 establish the change from capability request to active status for policy creation. Both captures distinguish policy activation, cleared spend, separate repayment recording and the charged-off recovery exception. The preview versions and identifier changes are correctly treated as examples. The available-credit discrepancy remains explicitly unresolved. All three quotes match their current locations, and the proposed route targets the correct chapter. Independent review found no material issues beyond the empty local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3249-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T11:16:59+00:00",
+    "job": "S3249",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d978a32941d021ac0a81fe1e94f43b7f0b2dbc17ed7efd4bd6b9a110586cb95a",
+    "deadline": 165,
+    "bytes": 83134,
+    "thread_sha256": "3c2ae42c45adc1132f5add7e985d3ba1d215d61266f152e8d999dc08af94f716",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28737,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:17:11+00:00",
+    "elapsed": 11.938891832949594,
+    "answer": "d258b42c03f4ecb0e02600d2d91319737c3df88f99b45f7fdae063404bc45eee"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T11:16:59+00:00",
+    "job": "S3249",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d978a32941d021ac0a81fe1e94f43b7f0b2dbc17ed7efd4bd6b9a110586cb95a",
+    "deadline": 165,
+    "bytes": 83134,
+    "thread_sha256": "3c2ae42c45adc1132f5add7e985d3ba1d215d61266f152e8d999dc08af94f716",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28737,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 184,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:17:11+00:00",
+    "elapsed": 11.938891832949594,
+    "answer": "d258b42c03f4ecb0e02600d2d91319737c3df88f99b45f7fdae063404bc45eee"
+  },
+  "source/2/topic-review.json": {
+    "job": "S3249",
+    "attempt": 2,
+    "at": "2026-12-30T11:17:11+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "9542e384df984c072fd6cec38b4e48c3995b1be02c251bdcbfb4d3b6827400c0",
+    "review": "d258b42c03f4ecb0e02600d2d91319737c3df88f99b45f7fdae063404bc45eee",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November line 175 and December line 173 establish the change from capability request to active status for policy creation. Both captures distinguish policy activation, cleared spend, separate repayment recording and the charged-off recovery exception. The preview versions and identifier changes are correctly treated as examples. The available-credit discrepancy remains explicitly unresolved. All three quotes match their current locations, and the proposed route targets the correct chapter. Independent review found no material issues beyond the empty local checks.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "that allows you to track how much the account owes you throughout a credit period."
+      },
+      {
+        "line": 173,
+        "text": "which happens when the capability becomes `active` for the connected account."
+      },
+      {
+        "line": 186,
+        "text": "After successfully collecting payment, make sure you update the `FundingObligation` to reflect this."
+      }
+    ],
+    "summary": "Stripe creates a `FundingObligation` after the platform activates the connected account’s `CreditPolicy`. It tracks cleared spend owed to the platform for each credit period and excludes pending authorizations.",
+    "details": "- Stripe associates `issuing_credit_policy.created` with the connected account’s capability becoming `active`. At each period boundary, Stripe finalizes the previous obligation’s `amount_total` and creates a new obligation.\n- The platform must separately record successful collections through `/pay`. If it closes the credit line and reports the reason before collecting in full, later recoveries cannot reduce the remaining charged-off balance.\n\n> [!warning] Contradiction\n> The December 29 guide says Stripe provides no available-credit field and gives `credit_limit_amount` minus the sum of all connected-account obligations’ `amount_outstanding` (lines 279–288). The earlier November wiki entry identifies a preview Credit Ledger `credit_available` field in the companion guide. This capture does not resolve the difference.",
+    "change": "November 7, 2026 tied `issuing_credit_policy.created` to requesting the connected account’s capability (line 175). December 29, 2026 ties it to the capability becoming `active` (line 173). Both distinguish policy activation from policy creation and require separate repayment recording (November lines 9–11, 186–196, December lines 9–11, 184–194). The examples advance from `2026-10-28.preview` to `2026-12-16.preview`, retain `issuing_credit_beta=v1` and revise sample identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). They establish no migration requirement.",
+    "locator": "Lines 9–11, 42–81, 169–194 and 218–224 cover activation, lifecycle, webhooks and repayment. Lines 279–288 and 489–509 cover available credit, refunds, disputes and declines.",
+    "caption": "December 2026 Stripe Issuing Credit guide to connected-account policy creation when the capability becomes active and recording repayments after collection.",
+    "definition": "",
+    "answers": [
+      "The platform manages the connected account’s `CreditPolicy`. Stripe documents `issuing_credit_policy.created` when the capability becomes `active`. After the platform activates the policy, Stripe creates a `FundingObligation` for cleared transactions only, finalizes the total at period end and opens the next period’s obligation (December 29, 2026, lines 9–11, 28–31, 44–47, 173–176). The platform collects repayment and then records it separately through `/pay`, even when using Stripe Payments APIs. Recording `amount` increases `amount_paid` and reduces `amount_outstanding`. When `amount_paid=amount_total`, Stripe changes `unpaid`, `past_due` or `charged_off` to `paid` and emits `issuing_funding_obligation.updated`. If the platform closes the credit line and reports the reason before full collection, later recoveries cannot reduce the remaining charged-off amount (lines 180–201, 218–224).",
+      "On November 7, 2026, Stripe described `issuing_credit_policy.created` as occurring when the connected account’s capability was requested (line 175). On December 29, 2026, it ties that creation event to the capability becoming `active` (line 173). Both captures describe a separate step in which the platform activates the policy, after which Stripe creates an obligation tracking cleared spend only. Both require the platform to record successful collections separately, even with Stripe Payments APIs. If the platform closes the credit line and reports the reason before collecting in full, later recoveries cannot reduce the remaining charged-off `amount_outstanding` (November lines 9–11, 188–196, December lines 9–11, 186–194). The request examples change from `2026-10-28.preview` to `2026-12-16.preview`, keep `issuing_credit_beta=v1` and revise account, obligation and repayment identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). These edits establish neither a required upgrade nor a rollout date."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T11:16:29+00:00",
+    "job": "S3249",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "5077282641fcbd700144d2f117e5403367d456e33de45018873662c827bc9b39",
+    "deadline": 165,
+    "bytes": 80443,
+    "thread_sha256": "2a398dced7a5670205144b4ef54970c330c28c6c6257d921fbfc169e5e588bea",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27951,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1052,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:59+00:00",
+    "elapsed": 29.71594470902346,
+    "answer": "4e1631cbde8fbeedd09f0a715f045b8c7a0b500e34e972ea78ef5b6c94688445"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T11:16:29+00:00",
+    "job": "S3249",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "5077282641fcbd700144d2f117e5403367d456e33de45018873662c827bc9b39",
+    "deadline": 165,
+    "bytes": 80443,
+    "thread_sha256": "2a398dced7a5670205144b4ef54970c330c28c6c6257d921fbfc169e5e588bea",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27951,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1052,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:16:59+00:00",
+    "elapsed": 29.71594470902346,
+    "answer": "4e1631cbde8fbeedd09f0a715f045b8c7a0b500e34e972ea78ef5b6c94688445"
+  },
+  "source/approved.json": {
+    "job": "S3249",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3249",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe Issuing — Manage connected-account obligations\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/credit/manage-account-obligations\"\nraw_files:\n  - \"stripe-issuing-credit-manage-account-obligations-2026-12-29.md\"\n  - \"stripe-issuing-credit-manage-account-obligations-2026-11-07.md\"\ntags: [stripe, issuing, issuing-credit, connect, funding-obligations]\n---\n\n## December 29, 2026 · Manage account obligations\n\nStripe creates a `FundingObligation` after the platform activates the connected account’s `CreditPolicy`. It tracks cleared spend owed to the platform for each credit period and excludes pending authorizations.\n\n- Stripe associates `issuing_credit_policy.created` with the connected account’s capability becoming `active`. At each period boundary, Stripe finalizes the previous obligation’s `amount_total` and creates a new obligation.\n- The platform must separately record successful collections through `/pay`. If it closes the credit line and reports the reason before collecting in full, later recoveries cannot reduce the remaining charged-off balance.\n\n> [!warning] Contradiction\n> The December 29 guide says Stripe provides no available-credit field and gives `credit_limit_amount` minus the sum of all connected-account obligations’ `amount_outstanding` (lines 279–288). The earlier November wiki entry identifies a preview Credit Ledger `credit_available` field in the companion guide. This capture does not resolve the difference.\n\nNovember 7, 2026 tied `issuing_credit_policy.created` to requesting the connected account’s capability (line 175). December 29, 2026 ties it to the capability becoming `active` (line 173). Both distinguish policy activation from policy creation and require separate repayment recording (November lines 9–11, 186–196, December lines 9–11, 184–194). The examples advance from `2026-10-28.preview` to `2026-12-16.preview`, retain `issuing_credit_beta=v1` and revise sample identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). They establish no migration requirement.\n\nEvidence — [[raw/stripe-issuing-credit-manage-account-obligations-2026-12-29|Manage account obligations, December 29]] · Lines 9–11, 42–81, 169–194 and 218–224 cover activation, lifecycle, webhooks and repayment. Lines 279–288 and 489–509 cover available credit, refunds, disputes and declines.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes FundingObligations for connected accounts using [[source-stripe-issuing-credit|Issuing Credit]]. An activated `CreditPolicy` defines the limit and terms. A `FundingObligation` tracks what the connected account owes the platform over one credit period and includes cleared transactions. Pending authorizations are tracked separately. At the period boundary, Stripe finalizes the prior obligation total and creates a new obligation, with `issuing_funding_obligation.created` (raw lines 5–49). See [[stripe-issuing#Funding]] and the separate [[source-stripe-issuing-consumer-issuing-data-schema#Funding and consumer statements|Consumer Credit analytics scope]].\n\n## Status and lookup\n\n- `pending` accrues current-period spend. `unpaid` has a finalized `amount_total` and must be fully paid by `due_at`, which depends on the credit period end and CreditPolicy `days_until_due`. `past_due` follows an unmet due date. `charged_off` follows the program’s verified written schedule, and collection can continue in that state. Stripe might report past-due or charged-off obligations to bank partners. `needs_refund` is a negative total when refunds or won disputes exceed spend and the platform owes the connected account. The diagram also includes changes away from `paid` (raw lines 51–83 and 180–188).\n- The connected-account List example that purports to retrieve the current period uses only `limit=1` and displays an `unpaid` obligation. The separate `past_due` example includes a status filter. These requests use the connected account header and `2026-10-28.preview` with `issuing_credit_beta=v1`. The Transaction List example filters `funding_obligation_for_account` and illustrates separate account and platform obligation IDs. See [[source-stripe-api-issuing-transactions-object#Links and optional fields|the separate Transaction object links]] for general schema (obligation guide raw lines 85–169).\n- The guide lists `issuing_credit_policy.created` and `issuing_credit_policy.updated` for program policy changes, and `issuing_funding_obligation.created` and `issuing_funding_obligation.updated` for obligation creation and status, amount, or repayment changes (raw lines 171–178).\n\n## Collection and repayment recording\n\nThe platform collects repayment from the connected account and separately records successful payments on the FundingObligation. The guide says Stripe Payments APIs do not automatically update the obligation. It shows `/pay` with incremental `amount`, which increases `amount_paid` and reduces `amount_outstanding`. Full payment sets `paid` from `unpaid`, `past_due`, or `charged_off` and triggers `issuing_funding_obligation.updated`. The same `/pay` route uses `amount_paid` to correct the recorded total. Metadata uses a separate update example that also emits the obligation updated event (raw lines 180–279).\n\nThe guide’s charged-off example permits recording later collections before the platform closes the credit line and reports the reason. If the platform closes the line and reports the reason before full collection, the remaining charged-off outstanding amount persists and later collections cannot be applied to reduce it (raw lines 190–222).\n\n## Available credit and flow of funds\n\n- In this workflow, available credit is `credit_limit_amount` minus the sum of `amount_outstanding` across the connected account’s FundingObligations. The guide describes it alongside available Issuing balance. It cites exceeding available credit or both available platform and connected-account Issuing balances being zero as potential decline causes. See [[source-stripe-issuing-credit-available-credit|the dedicated available-credit guide]] (obligation guide raw lines 281–290, 506–511).\n\n> [!warning] Contradiction\n> The November 2026 account-obligations guide says it supplies no available-credit field and gives the calculation above. The companion [[source-stripe-issuing-credit-available-credit#Overview|available-credit guide]] recommends the preview Credit Ledger field. The captures leave the difference unresolved (account-obligations raw lines 281–290, available-credit raw lines 9–35).\n\n- The platform-funded example describes a hold reserving funds in the platform’s Issuing balance at authorization. The guide says Stripe transfers funds to the connected Issuing account before capture and creation of the Issuing Transaction, then releases the platform hold. The obligation accrues the cleared transaction (raw lines 38–41, 329, 368 and 441–489). The guide also says the transfer and transaction-creation flow can apply when there was no original authorization and connected-account funds are insufficient. See [[source-stripe-issuing-credit-obligation-adjustments|the separate adjustments guide]] for its accounting detail (account obligations raw lines 292–489).\n- If Stripe determines a refunded purchase was funded by the connected account, it credits that account’s balance. For platform-funded spend, the guide describes reducing the connected account’s obligation and transferring the refund back to the platform. Lost disputes produce no credit. Won disputes follow the refund-style treatment. Refunds exceeding spend can make the obligation total negative (raw lines 491–504).\n\n## Related raw references\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-obligation-payments-2026-11-07|Obligation payments]] — Dated companion selector for repayment collection and obligation recording.\n\n## Raw Sources\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-2026-12-29|December 29, 2026 · Manage account obligations]]\n\n- [[raw/stripe-issuing-credit-manage-account-obligations-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "that allows you to track how much the account owes you throughout a credit period.",
+          "location": "L9"
+        },
+        {
+          "text": "which happens when the capability becomes `active` for the connected account.",
+          "location": "L173"
+        },
+        {
+          "text": "After successfully collecting payment, make sure you update the `FundingObligation` to reflect this.",
+          "location": "L186"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3249-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-credit-manage-account-obligations#December 29, 2026 · Manage account obligations|Manage account obligations]] — December 2026 Stripe Issuing Credit guide to connected-account policy creation when the capability becomes active and recording repayments after collection.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-2026-12-29.md",
+      "raw_sha256": "be17140a608b63725c0331ca25a84168ffb11a7baf79770c54fe4b97a4e600f8",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "that allows you to track how much the account owes you throughout a credit period."
+        },
+        {
+          "line": 173,
+          "text": "which happens when the capability becomes `active` for the connected account."
+        },
+        {
+          "line": 186,
+          "text": "After successfully collecting payment, make sure you update the `FundingObligation` to reflect this."
+        }
+      ],
+      "summary": "Stripe creates a `FundingObligation` after the platform activates the connected account’s `CreditPolicy`. It tracks cleared spend owed to the platform for each credit period and excludes pending authorizations.",
+      "details": "- Stripe associates `issuing_credit_policy.created` with the connected account’s capability becoming `active`. At each period boundary, Stripe finalizes the previous obligation’s `amount_total` and creates a new obligation.\n- The platform must separately record successful collections through `/pay`. If it closes the credit line and reports the reason before collecting in full, later recoveries cannot reduce the remaining charged-off balance.\n\n> [!warning] Contradiction\n> The December 29 guide says Stripe provides no available-credit field and gives `credit_limit_amount` minus the sum of all connected-account obligations’ `amount_outstanding` (lines 279–288). The earlier November wiki entry identifies a preview Credit Ledger `credit_available` field in the companion guide. This capture does not resolve the difference.",
+      "change": "November 7, 2026 tied `issuing_credit_policy.created` to requesting the connected account’s capability (line 175). December 29, 2026 ties it to the capability becoming `active` (line 173). Both distinguish policy activation from policy creation and require separate repayment recording (November lines 9–11, 186–196, December lines 9–11, 184–194). The examples advance from `2026-10-28.preview` to `2026-12-16.preview`, retain `issuing_credit_beta=v1` and revise sample identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). They establish no migration requirement.",
+      "locator": "Lines 9–11, 42–81, 169–194 and 218–224 cover activation, lifecycle, webhooks and repayment. Lines 279–288 and 489–509 cover available credit, refunds, disputes and declines.",
+      "caption": "December 2026 Stripe Issuing Credit guide to connected-account policy creation when the capability becomes active and recording repayments after collection.",
+      "definition": "",
+      "answers": [
+        "The platform manages the connected account’s `CreditPolicy`. Stripe documents `issuing_credit_policy.created` when the capability becomes `active`. After the platform activates the policy, Stripe creates a `FundingObligation` for cleared transactions only, finalizes the total at period end and opens the next period’s obligation (December 29, 2026, lines 9–11, 28–31, 44–47, 173–176). The platform collects repayment and then records it separately through `/pay`, even when using Stripe Payments APIs. Recording `amount` increases `amount_paid` and reduces `amount_outstanding`. When `amount_paid=amount_total`, Stripe changes `unpaid`, `past_due` or `charged_off` to `paid` and emits `issuing_funding_obligation.updated`. If the platform closes the credit line and reports the reason before full collection, later recoveries cannot reduce the remaining charged-off amount (lines 180–201, 218–224).",
+        "On November 7, 2026, Stripe described `issuing_credit_policy.created` as occurring when the connected account’s capability was requested (line 175). On December 29, 2026, it ties that creation event to the capability becoming `active` (line 173). Both captures describe a separate step in which the platform activates the policy, after which Stripe creates an obligation tracking cleared spend only. Both require the platform to record successful collections separately, even with Stripe Payments APIs. If the platform closes the credit line and reports the reason before collecting in full, later recoveries cannot reduce the remaining charged-off `amount_outstanding` (November lines 9–11, 188–196, December lines 9–11, 186–194). The request examples change from `2026-10-28.preview` to `2026-12-16.preview`, keep `issuing_credit_beta=v1` and revise account, obligation and repayment identifiers (November lines 92–94, 137–139, 199–205, 257–261, December lines 90–92, 135–137, 197–203, 255–259). These edits establish neither a required upgrade nor a rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S3249",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. November line 175 and December line 173 establish the change from capability request to active status for policy creation. Both captures distinguish policy activation, cleared spend, separate repayment recording and the charged-off recovery exception. The preview versions and identifier changes are correctly treated as examples. The available-credit discrepancy remains explicitly unresolved. All three quotes match their current locations, and the proposed route targets the correct chapter. Independent review found no material issues beyond the empty local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3249-route"
+      ]
+    },
+    "review_sha256": "d258b42c03f4ecb0e02600d2d91319737c3df88f99b45f7fdae063404bc45eee",
+    "worker_sha256": "4e1631cbde8fbeedd09f0a715f045b8c7a0b500e34e972ea78ef5b6c94688445",
+    "baseline": "ed29c003b7481974d6b0cfb61f5564117196b63842f8e7f31621853a8cb869ec"
+  }
+}

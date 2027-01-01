@@ -1,0 +1,664 @@
+--- raw/stripe-billing-quickstart-2026-11-07.md
++++ raw/stripe-billing-quickstart-2026-12-29.md
+@@ -56,7 +56,7 @@
+ 
+ ### Redirect to the customer portal session
+ 
+-Make a request to the endpoint on your server to redirect to a new customer portal session. This example uses the `session_id` from the [Checkout session](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-id) to demonstrate retrieving the `customer_id`. In a production environment, we recommend that you store this value alongside the authenticated user in your database.
++Make a request to the endpoint on your server to redirect to a new customer portal session. This example uses the `session_id` from the [Checkout Session](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-id) to demonstrate retrieving the `customer_account`. In a production environment, we recommend that you store this value alongside the authenticated user in your database.
+ 
+ ### Install the Stripe Node library
+ 
+@@ -74,6 +74,8 @@
+ 
+ Or download the stripe-node library source code directly [from GitHub](https://github.com/stripe/stripe-node).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Ruby library
+ 
+ Install the Stripe ruby gem and require it in your code. Alternatively, if you’re starting from scratch and need a Gemfile, download the project files using the link in the code editor.
+@@ -98,6 +100,8 @@
+ 
+ Or download the stripe-ruby gem source code directly [from GitHub](https://github.com/stripe/stripe-ruby).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Java library
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a sample pom.xml file (for Maven), download the project files using the link in the code editor.
+@@ -122,6 +126,8 @@
+ 
+ Download the JAR directly [from GitHub](https://github.com/stripe/stripe-java/releases/latest).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe Python package
+ 
+ Install the Stripe package and import it in your code. Alternatively, if you’re starting from scratch and need a requirements.txt file, download the project files using the link in the code editor.
+@@ -138,6 +144,8 @@
+ 
+ Download the stripe-python library source code directly [from GitHub](https://github.com/stripe/stripe-python).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe PHP library
+ 
+ Install the library with composer and initialize with your secret API key. Alternatively, if you’re starting from scratch and need a `composer.json` file, download the files using the link in the code editor.
+@@ -154,6 +162,8 @@
+ 
+ Or download the stripe-php library source code directly [from GitHub](https://github.com/stripe/stripe-php).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Set up your server
+ 
+ Add the dependency to your build and import the library. Alternatively, if you’re starting from scratch and need a go.mod file, download the project files using the link in the code editor.
+@@ -170,6 +180,8 @@
+ 
+ Or download the stripe-go module source code directly [from GitHub](https://github.com/stripe/stripe-go).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe.net library
+ 
+ Install the package with .NET or NuGet. Alternatively, if you’re starting from scratch, download the files which contains a configured .csproj file.
+@@ -194,6 +206,8 @@
+ 
+ Or download the Stripe.net library source code directly [from GitHub](https://github.com/stripe/stripe-dotnet).
+ 
++Get your API key from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Install the Stripe libraries
+ 
+ Install the packages and import them in your code. Alternatively, if you’re starting from scratch and need a `package.json` file, download the project files using the link in the code editor.
+@@ -204,6 +218,8 @@
+ npm install --save stripe @stripe/stripe-js next
+ ```
+ 
++Get your API keys from the [Dashboard](https://dashboard.stripe.com/apikeys) under **Developers** > **API keys**.
++
+ ### Create a Checkout Session
+ 
+ The [Checkout Session](https://docs.stripe.com/api/checkout/sessions.md) controls what your customer sees in the Stripe-hosted payment page such as line items, the order amount and currency, and acceptable payment methods.
+@@ -218,7 +234,7 @@
+ 
+ ### Set the mode
+ 
+-Set the mode to `subscription`. Checkout also supports [payment](https://docs.stripe.com/checkout/quickstart.md) and [setup](https://docs.stripe.com/payments/save-and-reuse.md) modes for non-recurring payments.
++Set the mode to `subscription`. Checkout also supports [payment](https://docs.stripe.com/checkout/quickstart.md) and [setup](https://docs.stripe.com/payments/checkout/save-and-reuse.md) modes for non-recurring payments.
+ 
+ ### Supply success URL
+ 
+@@ -230,6 +246,8 @@
+ 
+ ### Create a customer portal session
+ 
++Before testing this step, [configure the customer portal](https://docs.stripe.com/customer-management/integrate-customer-portal.md#configure) in the same sandbox as your API keys and recurring price.
++
+ Initiate a secure, Stripe-hosted [customer portal session](https://docs.stripe.com/api/customer_portal/sessions/create.md) that lets your customers manage their subscriptions and billing details.
+ 
+ ### Redirect to customer portal
+@@ -254,7 +272,13 @@
+ 
+ Set the `STRIPE_WEBHOOK_SECRET` environment variable to your webhook signing secret. Find this secret in the [Webhooks](https://dashboard.stripe.com/webhooks) tab in Workbench.
+ 
+-Start your server. It automatically opens a browser window to <http://localhost:3000/checkout>
++Install Node.js 22.12 or later and install the downloaded sample’s dependencies.
++
++```bash
++npm install
++```
++
++Start your server and React client. Keep both running while you test. The React client automatically opens a browser window to <http://localhost:3000/checkout>
+ 
+ ```bash
+ npm start
+@@ -274,7 +298,7 @@
+ 
+ Set the `STRIPE_WEBHOOK_SECRET` environment variable to your webhook signing secret. Find this secret in the [Webhooks](https://dashboard.stripe.com/webhooks) tab in Workbench.
+ 
+-Start your server. It automatically opens a browser window to <http://localhost:3000/checkout>
++Start your server.
+ 
+ ```bash
+ ruby server.rb
+@@ -287,17 +311,17 @@
+ Start your server and go to <http://localhost:4242/>
+ 
+ ```bash
+-python3 -m flask run --port=4242
++python3 -m flask --app server run --port=4242
+ ```
+ 
+ ### Run the server
+ 
+ Set the `STRIPE_WEBHOOK_SECRET` environment variable to your webhook signing secret. Find this secret in the [Webhooks](https://dashboard.stripe.com/webhooks) tab in Workbench.
+ 
+-Start your server. It automatically opens a browser window to <http://localhost:3000/checkout>
+-
+-```bash
+-python3 -m flask run --port=4242
++Start your server.
++
++```bash
++python3 -m flask --app server run --port=4242
+ ```
+ 
+ ### Run the server
+@@ -314,7 +338,7 @@
+ 
+ Set the `STRIPE_WEBHOOK_SECRET` environment variable to your webhook signing secret. Find this secret in the [Webhooks](https://dashboard.stripe.com/webhooks) tab in Workbench.
+ 
+-Start your server. It automatically opens a browser window to <http://localhost:3000/checkout>
++Start your server.
+ 
+ ```bash
+ php -S 127.0.0.1:4242 --docroot=public
+@@ -334,7 +358,7 @@
+ 
+ Set the `STRIPE_WEBHOOK_SECRET` environment variable to your webhook signing secret. Find this secret in the [Webhooks](https://dashboard.stripe.com/webhooks) tab in Workbench.
+ 
+-Start your server. It automatically opens a browser window to <http://localhost:3000/checkout>
++Start your server.
+ 
+ ```bash
+ dotnet run
+@@ -354,7 +378,7 @@
+ 
+ Set the `STRIPE_WEBHOOK_SECRET` environment variable to your webhook signing secret. Find this secret in the [Webhooks](https://dashboard.stripe.com/webhooks) tab in Workbench.
+ 
+-Start your server. It automatically opens a browser window to <http://localhost:3000/checkout>
++Start your server.
+ 
+ ```bash
+ go run server.go
+@@ -374,10 +398,24 @@
+ 
+ Set the `STRIPE_WEBHOOK_SECRET` environment variable to your webhook signing secret. Find this secret in the [Webhooks](https://dashboard.stripe.com/webhooks) tab in Workbench.
+ 
+-Start your server. It automatically opens a browser window to <http://localhost:3000/checkout>
++Start your server.
+ 
+ ```bash
+ java -cp target/sample-jar-with-dependencies.jar com.stripe.sample.Server
++```
++
++### Run the React client
++
++Install Node.js 22.12 or later. Keep your server running. In a separate terminal, open the sample directory and install the client dependencies.
++
++```bash
++npm install
++```
++
++Start the React client. It automatically opens a browser window to <http://localhost:3000/checkout>.
++
++```bash
++npm start
+ ```
+ 
+ ### Try it out
+@@ -396,17 +434,17 @@
+ 
+ ### Add trials
+ 
+-Attach a trial period to a Checkout session.
++Attach a trial period to a Checkout Session.
+ 
+ ### Add a trial period
+ 
+ Use `subscription_data` to add an integer representing the number of `trial_period_days` before charging the customer for the first time. This must be at least `1`.
+ 
+-If you start a free trial without a payment method, set the `trial_settings[end_behavior][missing_payment_method]` field to `pause` or `cancel` so the subscription doesn’t continue if the trial ends with no payment method. Pass this parameter into `subscription_data` when you create a Checkout session, or update it on the subscription at another time. See [Use trial periods](https://docs.stripe.com/billing/subscriptions/trials/free-trials.md#create-free-trials-without-payment) for more information.
++If you start a free trial without a payment method, set the `trial_settings[end_behavior][missing_payment_method]` field to `pause` or `cancel` so the subscription doesn’t continue if the trial ends with no payment method. Pass this parameter into `subscription_data` when you create a Checkout Session, or update it on the subscription at another time. See [Use trial periods](https://docs.stripe.com/billing/subscriptions/trials/free-trials.md#create-free-trials-without-payment) for more information.
+ 
+ ### Set billing cycle date
+ 
+-Specify a billing cycle anchor when creating a Checkout session.
++Specify a billing cycle anchor when creating a Checkout Session.
+ 
+ ### Anchor the subscription billing cycle
+ 
+@@ -526,82 +564,6 @@
+         </button>
+       </form>
+     </section>
+-{
+-  "name": "stripe-sample",
+-  "version": "0.1.0",
+-  "dependencies": {
+-    "@stripe/react-stripe-js": "^3.7.0",
+-    "@stripe/stripe-js": "^7.3.0",
+-    "express": "^4.17.1",
+-    "react": "^18.2.0",
+-    "react-dom": "^18.2.0",
+-    "react-scripts": "^5.0.1",
+-    "stripe": "^8.202.0"
+-  },
+-  "devDependencies": {
+-    "concurrently": "4.1.2"
+-  },
+-  "homepage": "http://localhost:3000/checkout",
+-  "proxy": "http://127.0.0.1:4242",
+-  "scripts": {
+-    "start-client": "react-scripts start",
+-    "start-server": "node server.js",
+-    "build": "react-scripts build",
+-    "test": "react-scripts test",
+-    "eject": "react-scripts eject",
+-    "start": "concurrently \"yarn start-client\" \"yarn start-server\""
+-  },
+-  "eslintConfig": {
+-    "extends": "react-app"
+-  },
+-  "browserslist": {
+-    "production": [
+-      ">0.2%",
+-      "not dead",
+-      "not op_mini all"
+-    ],
+-    "development": [
+-      "last 1 chrome version",
+-      "last 1 firefox version",
+-      "last 1 safari version"
+-    ]
+-  }
+-}
+-{
+-  "name": "client",
+-  "version": "0.1.0",
+-  "private": true,
+-  "dependencies": {
+-    "@stripe/react-stripe-js": "^3.7.0",
+-    "@stripe/stripe-js": "^7.3.0",
+-    "react": "^18.2.0",
+-    "react-dom": "^18.2.0",
+-    "react-scripts": "^5.0.1"
+-  },
+-  "homepage": "http://localhost:3000/checkout",
+-  "proxy": "http://127.0.0.1:4242",
+-  "scripts": {
+-    "start": "react-scripts start",
+-    "build": "react-scripts build",
+-    "test": "react-scripts test",
+-    "eject": "react-scripts eject"
+-  },
+-  "eslintConfig": {
+-    "extends": "react-app"
+-  },
+-  "browserslist": {
+-    "production": [
+-      ">0.2%",
+-      "not dead",
+-      "not op_mini all"
+-    ],
+-    "development": [
+-      "last 1 chrome version",
+-      "last 1 firefox version",
+-      "last 1 safari version"
+-    ]
+-  }
+-}
+ // This is a public sample test API key.
+ // Don't submit any personally identifiable information in requests made with this key.
+ // Sign in to see your own test API key embedded in code samples.
+@@ -663,7 +625,7 @@
+   '/webhook',
+   express.raw({ type: 'application/json' }),
+   (request, response) => {
+-    let event = request.body;
++    let event = JSON.parse(request.body);
+ 
+     // To run this example, set an environment variable STRIPE_WEBHOOK_SECRET to
+     // your endpoint's unique secret.
+@@ -749,7 +711,7 @@
+   "license": "ISC",
+   "dependencies": {
+     "express": "^4.17.1",
+-    "stripe": "^23.0.0"
++    "stripe": "^23.4.0"
+   }
+ }
+ {
+@@ -761,36 +723,21 @@
+     "express": "^4.17.1",
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+-    "react-scripts": "^5.0.1",
+-    "stripe": "23.0.0"
++    "stripe": "23.4.0"
+   },
+   "devDependencies": {
+-    "concurrently": "4.1.2"
++    "@vitejs/plugin-react": "^6.1.1",
++    "concurrently": "^10.0.5",
++    "vite": "^8.3.1"
+   },
+-  "homepage": "http://localhost:3000/checkout",
+-  "proxy": "http://localhost:4242",
+   "scripts": {
+-    "start-client": "react-scripts start",
++    "start-client": "vite",
+     "start-server": "node server.js",
+-    "build": "react-scripts build",
+-    "test": "react-scripts test",
+-    "eject": "react-scripts eject",
++    "build": "vite build",
+     "start": "concurrently \"npm run start-client\" \"npm run start-server\""
+   },
+-  "eslintConfig": {
+-    "extends": "react-app"
+-  },
+-  "browserslist": {
+-    "production": [
+-      ">0.2%",
+-      "not dead",
+-      "not op_mini all"
+-    ],
+-    "development": [
+-      "last 1 chrome version",
+-      "last 1 firefox version",
+-      "last 1 safari version"
+-    ]
++  "engines": {
++    "node": ">=22.12.0"
+   }
+ }
+ \# This is a public sample test API key.
+@@ -920,6 +867,10 @@
+ # Sign in to see your own test API key embedded in code samples.
+ \# Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ client = stripe.StripeClient('<<YOUR_SECRET_KEY>>')
++YOUR_DOMAIN = 'http://localhost:4242'
++YOUR_DOMAIN = 'http://localhost:3000'
++    return current_app.send_static_file('checkout.html')
++    return redirect(YOUR_DOMAIN, code=303)
+     try:
+         prices = client.v1.prices.list(params={
+             'lookup_keys': [request.form['lookup_key']],
+@@ -988,10 +939,11 @@
+                 payload=request.data, sig_header=signature, secret=webhook_secret)
+             data = event['data']
+         except Exception as e:
+-            return e
++            return jsonify({'error': str(e)}), 400
+         # Get the type of webhook event sent - used to check the status of PaymentIntents.
+         event_type = event['type']
+     else:
++        event = request_data
+         data = request_data['data']
+         event_type = request_data['type']
+     data_object = data['object']
+@@ -1003,16 +955,16 @@
+     elif event_type == 'customer.subscription.trial_will_end':
+         print('Subscription trial will end')
+     elif event_type == 'customer.subscription.created':
+-        print('Subscription created %s', event.id)
++        print('Subscription created %s' % event['id'])
+     elif event_type == 'customer.subscription.updated':
+-        print('Subscription created %s', event.id)
++        print('Subscription updated %s' % event['id'])
+     elif event_type == 'customer.subscription.deleted':
+         # handle subscription canceled automatically based
+         # upon your subscription settings. Or if the user cancels it.
+-        print('Subscription canceled: %s', event.id)
++        print('Subscription canceled: %s' % event['id'])
+     elif event_type == 'entitlements.active_entitlement_summary.updated':
+         # handle active entitlement summary updated
+-        print('Active entitlement summary updated: %s', event.id)
++        print('Active entitlement summary updated: %s' % event['id'])
+ 
+     return jsonify({'status': 'success'})
+ certifi==2026.1.4
+@@ -1024,9 +976,11 @@
+ Jinja2==3.1.6
+ MarkupSafe==3.0.3
+ requests==2.32.5
+-stripe==16.0.0
++stripe==17.2.0
+ toml==0.10.2
+ Werkzeug==3.1.5
++$YOUR_DOMAIN = 'http://localhost:4242/checkout.html';
++$YOUR_DOMAIN = 'http://localhost:3000';
+   $session = $stripe->billingPortal->sessions->create([
+     'customer' => $checkout_session->customer,
+     'return_url' => $return_url,
+@@ -1059,6 +1013,21 @@
+   echo '⚠️  Webhook error while parsing basic request.';
+   http_response_code(400);
+   exit();
++}
++if ($endpoint_secret) {
++  // Only verify the event if there is an endpoint secret defined.
++  // Otherwise use the basic decoded event.
++  $sig_header = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
++  try {
++    $event = \Stripe\Webhook::constructEvent(
++      $payload, $sig_header, $endpoint_secret
++    );
++  } catch(\Stripe\Exception\SignatureVerificationException $e) {
++    // Invalid signature
++    echo '⚠️  Webhook error while validating signature.';
++    http_response_code(400);
++    exit();
++  }
+ }
+ // Handle the event
+ switch ($event->type) {
+@@ -1083,7 +1052,7 @@
+     // handleSubscriptionUpdated($subscription);
+     break;
+   case 'entitlements.active_entitlement_summary.updated':
+-    $subscription = $event->data->object; // contains a \Stripe\Subscription
++    $subscription = $event->data->object; // contains a \Stripe\Entitlements\ActiveEntitlementSummary
+     // Then define and call a method to handle active entitlement summary updated.
+     // handleEntitlementUpdated($subscription);
+     break;
+@@ -1095,6 +1064,8 @@
+ // Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ $stripeSecretKey = '<<YOUR_SECRET_KEY>>';
+ $stripe = new \Stripe\StripeClient($stripeSecretKey);
++$YOUR_DOMAIN = 'http://localhost:4242';
++$YOUR_DOMAIN = 'http://localhost:3000';
+   $prices = $stripe->prices->all([
+     // retrieve lookup_key from form data POST body
+     'lookup_keys' => [$_POST['lookup_key']],
+@@ -1119,6 +1090,7 @@
+         'coupon' => '{{COUPON_ID}}',
+     ]],
+     'customer' => 'cus_123',
++    'customer_account' => 'acct_123',
+     'automatic_tax' => [
+       'enabled' => true,
+     ],
+@@ -1160,9 +1132,8 @@
+                     BillingCycleAnchor = 1672531200,
+                 },
+                 Customer = "cus_123",
+-      CustomerAccount: stripe.String("acct_123"),
++                CustomerAccount = "acct_123",
+                 AutomaticTax = new SessionAutomaticTaxOptions { Enabled = true },
+-                CustomerAccount = "acct_123",
+             };
+             Session session = _client.V1.Checkout.Sessions.Create(options);
+             Response.Headers.Add("Location", session.Url);
+@@ -1235,9 +1206,9 @@
+                     // Then define and call a method to handle the successful payment intent.
+                     // handleSubscriptionUpdated(subscription);
+                 }
+-                else if (stripeEvent.Type == EventTypes.ActiveEntitlementSummaryUpdated)
++                else if (stripeEvent.Type == EventTypes.EntitlementsActiveEntitlementSummaryUpdated)
+                 {
+-                    var summary = stripeEvent.Data.Object as ActiveEntitlementSummary;
++                    var summary = stripeEvent.Data.Object as Stripe.Entitlements.ActiveEntitlementSummary;
+                     Console.WriteLine("Active entitlement summary updated for customer", summary.Customer);
+                     // Then define and call a method to handle active entitlement summary updated.
+                     // handleEntitlementUpdated($subscription);
+@@ -1255,7 +1226,6 @@
+             }
+         }
+     "github.com/stripe/stripe-go/v87"
+-    "github.com/stripe/stripe-go/v87/webhook"
+     // This is a public sample test API key.
+     // Don't submit any personally identifiable information in requests made with this key.
+     // Sign in to see your own test API key embedded in code samples.
+@@ -1316,15 +1286,13 @@
+       Customer:  stripe.String(s.Customer.ID),
+       ReturnURL: stripe.String(domain),
+     }
+-    ps, _ := sc.V1BillingPortalSessions.Create(context.TODO(), params)
+-    log.Printf("sc.V1BillingPortalSessions.Create: %v", ps.URL)
++    ps, err := sc.V1BillingPortalSessions.Create(context.TODO(), params)
+     // Authenticate your user.
+     params := &stripe.BillingPortalSessionCreateParams{
+       CustomerAccount: stripe.String(s.CustomerAccount),
+       ReturnURL: stripe.String(domain),
+     }
+-    ps, _ := sc.V1BillingPortalSessions.Create(context.TODO(), params)
+-    log.Printf("sc.V1BillingPortalSessions.Create: %v", ps.URL)
++    ps, err := sc.V1BillingPortalSessions.Create(context.TODO(), params)
+     http.Redirect(w, r, ps.URL, http.StatusSeeOther)
+ func handleWebhook(w http.ResponseWriter, req *http.Request) {
+     const MaxBodyBytes = int64(65536)
+@@ -1363,7 +1331,7 @@
+         w.WriteHeader(http.StatusBadRequest)
+         return
+       }
+-      log.Printf("Subscription deleted for %d.", subscription.ID)
++      log.Printf("Subscription deleted for %s.", subscription.ID)
+       // Then define and call a func to handle the deleted subscription.
+       // handleSubscriptionCanceled(subscription)
+     case "customer.subscription.updated":
+@@ -1374,7 +1342,7 @@
+         w.WriteHeader(http.StatusBadRequest)
+         return
+       }
+-      log.Printf("Subscription updated for %d.", subscription.ID)
++      log.Printf("Subscription updated for %s.", subscription.ID)
+       // Then define and call a func to handle the successful attachment of a PaymentMethod.
+       // handleSubscriptionUpdated(subscription)
+     case "customer.subscription.created":
+@@ -1385,7 +1353,7 @@
+         w.WriteHeader(http.StatusBadRequest)
+         return
+       }
+-      log.Printf("Subscription created for %d.", subscription.ID)
++      log.Printf("Subscription created for %s.", subscription.ID)
+       // Then define and call a func to handle the successful attachment of a PaymentMethod.
+       // handleSubscriptionCreated(subscription)
+     case "customer.subscription.trial_will_end":
+@@ -1396,26 +1364,26 @@
+         w.WriteHeader(http.StatusBadRequest)
+         return
+       }
+-      log.Printf("Subscription trial will end for %d.", subscription.ID)
++      log.Printf("Subscription trial will end for %s.", subscription.ID)
+       // Then define and call a func to handle the successful attachment of a PaymentMethod.
+       // handleSubscriptionTrialWillEnd(subscription)
+     case "entitlements.active_entitlement_summary.updated":
+-      var subscription stripe.Subscription
+-      err := json.Unmarshal(event.Data.Raw, &subscription)
++      var summary stripe.EntitlementsActiveEntitlementSummary
++      err := json.Unmarshal(event.Data.Raw, &summary)
+       if err != nil {
+         fmt.Fprintf(os.Stderr, "Error parsing webhook JSON: %v\n", err)
+         w.WriteHeader(http.StatusBadRequest)
+         return
+       }
+-      log.Printf("Active entitlement summary updated for %d.", subscription.ID)
++      log.Printf("Active entitlement summary updated for %s.", summary.Customer)
+       // Then define and call a func to handle active entitlement summary updated.
+-      // handleEntitlementUpdated(subscription)
++      // handleEntitlementUpdated(summary)
+     default:
+       fmt.Fprintf(os.Stderr, "Unhandled event type: %s\n", event.Type)
+     }
+     w.WriteHeader(http.StatusOK)
+   }
+-require github.com/stripe/stripe-go/v87 v87.0.0
++require github.com/stripe/stripe-go/v87 v87.3.0
+     // This is a public sample test API key.
+     // Don't submit any personally identifiable information in requests made with this key.
+     // Sign in to see your own test API key embedded in code samples.
+@@ -1429,8 +1397,8 @@
+           .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
+           .setSuccessUrl(YOUR_DOMAIN + "/success.html?session_id={CHECKOUT_SESSION_ID}")
+           .setSuccessUrl(YOUR_DOMAIN + "?success=true&session_id={CHECKOUT_SESSION_ID}")
+-          .setSubscriptionData(SessionCreateParams.SubscriptionData.builder().setTrialPeriodDays(7L).setBillingCycleAnchor(1672531200).build())
+-          .setSubscriptionData(SessionCreateParams.SubscriptionData.builder().setBillingCycleAnchor(1672531200).build())
++          .setSubscriptionData(SessionCreateParams.SubscriptionData.builder().setTrialPeriodDays(7L).setBillingCycleAnchor(1672531200L).build())
++          .setSubscriptionData(SessionCreateParams.SubscriptionData.builder().setBillingCycleAnchor(1672531200L).build())
+           .addDiscount(SessionCreateParams.Discount.builder().setCoupon("{{COUPON_ID}}").build())
+           .setCustomer("cus_JyTTNqVDAoRYE1")
+           .setCustomerAccount("acct_123")
+@@ -1467,9 +1435,15 @@
+         return "";
+       }
+       String sigHeader = request.headers("Stripe-Signature");
+-      if (endpointSecret != null && sigHeader != null) {
++      if (endpointSecret != null) {
+         // Only verify the event if you have an endpoint secret defined.
+         // Otherwise use the basic event deserialized with GSON.
++        if (sigHeader == null) {
++          // Missing signature header
++          System.out.println("⚠️  Webhook error: missing Stripe-Signature header.");
++          response.status(400);
++          return "";
++        }
+         try {
+           event = client.constructEvent(payload, sigHeader, endpointSecret);
+         } catch (SignatureVerificationException e) {
+@@ -1497,26 +1471,31 @@
+           // Then define and call a function to handle the event
+           // customer.subscription.deleted
+           // handleSubscriptionTrialEnding(subscription);
++          break;
+         case "customer.subscription.trial_will_end":
+           subscription = (Subscription) stripeObject;
+           // Then define and call a function to handle the event
+           // customer.subscription.trial_will_end
+           // handleSubscriptionDeleted(subscriptionDeleted);
++          break;
+         case "customer.subscription.created":
+           subscription = (Subscription) stripeObject;
+           // Then define and call a function to handle the event
+           // customer.subscription.created
+           // handleSubscriptionCreated(subscription);
++          break;
+         case "customer.subscription.updated":
+           subscription = (Subscription) stripeObject;
+           // Then define and call a function to handle the event
+           // customer.subscription.updated
+           // handleSubscriptionUpdated(subscription);
++          break;
+         case "entitlements.active_entitlement_summary.updated":
+-          subscription = (Subscription) stripeObject;
++          ActiveEntitlementSummary activeEntitlementSummary = (ActiveEntitlementSummary) stripeObject;
+           // Then define and call a function to handle the event
+           // entitlements.active_entitlement_summary.updated
+-          // handleEntitlementUpdated(subscription);
++          // handleEntitlementUpdated(activeEntitlementSummary);
++          break;
+           // ... handle other event types
+         default:
+           System.out.println("Unhandled event type: " + event.getType());
+@@ -1524,6 +1503,8 @@
+       response.status(200);
+       return "";
+     });
++Install Node.js 22.12 or later to run the React client.
++Keep the server running and use a separate terminal in the same directory for the React client. Both processes must stay running while you test the sample.
+ 1. Build the server
+ 
+ ~~~
+@@ -1553,8 +1534,7 @@
+ 2. Run the server
+ 
+ ~~~
+-export FLASK_APP=server.py
+-python3 -m flask run --port=4242
++python3 -m flask --app server run --port=4242
+ ~~~
+ 
+ 2. Run the server

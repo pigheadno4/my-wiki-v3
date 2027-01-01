@@ -2,13 +2,30 @@
 title: "Stripe — Crypto Onramp: Embedded Quickstart"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/crypto/onramp/embedded-quickstart"
 raw_files:
+  - "stripe-crypto-onramp-embedded-quickstart-2026-12-29.md"
   - "stripe-crypto-onramp-embedded-quickstart-2026-11-07.md"
   - "stripe-crypto-onramp-embedded-quickstart-2026.md"
 tags: [stripe, crypto, onramp, embedded, react, node, fiat-to-crypto, session-api]
 ---
+
+## December 29, 2026 · Fiat-to-crypto onramp
+
+Embed Stripe’s fiat-to-crypto onramp in a test web page by creating an `OnrampSession` on the server and returning its client secret to the React or direct-script client. Upgrade a beta integration before using the December samples, which require private-preview server SDK bindings and send top-level destination parameters.
+
+- Allowlist the hosting domains and give the sample server a restricted API key with only `Crypto Onramp Sessions` write permission. Keep keys out of code and never send personal information with the public sample test key.
+- Use the pinned private-preview server SDK for your language. The samples send `destination_currency`, `destination_amount` and `destination_network` alongside `customer_ip_address`. The beta expects nested `transaction_details` and rejects the new top-level parameters with `parameter_unknown`. For the direct-script client, load both scripts from Stripe’s domains without bundling or self-hosting them.
+
+On November 7, 2026, the Node sample extended `StripeResource` and used nested `transaction_details.destination_exchange_amount`. The limited-beta note denied built-in SDK support despite Java and .NET service examples (lines 14–36, 139–166, 848–852). On December 29, 2026, Stripe specifies private-preview server SDKs, including Node `23.2.0-alpha.3`, documents restricted-key permissions and shows top-level `destination_amount` with an explicit beta upgrade warning (lines 15–32, 661–669, 767–775). Both retain the test-key setup, domain allowlist and client-secret handoff to an embedded iframe (November lines 9, 850, 880–902, December lines 9, 769, 801–825).
+
+Evidence — [[raw/stripe-crypto-onramp-embedded-quickstart-2026-12-29|Fiat-to-crypto onramp, December 29]] · Lines 9–32, 156–185 and 295–329 cover setup and sample requests. Lines 661–775 cover server SDK versions, key permissions and beta migration. Lines 777–825 cover React and direct-script mounting.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -38,6 +55,8 @@ Stripe's [[stripe]] embedded fiat-to-crypto onramp quickstart describes a test-k
 - [[source-stripe-crypto-onramp-embedded]] — embedded onramp overview.
 
 ## Raw Sources
+
+- [[raw/stripe-crypto-onramp-embedded-quickstart-2026-12-29|December 29, 2026 · Fiat-to-crypto onramp]]
 
 - [[raw/stripe-crypto-onramp-embedded-quickstart-2026-11-07|Stripe embedded onramp quickstart, 2026-11-07]]
 - [[raw/stripe-crypto-onramp-embedded-quickstart-2026|Stripe embedded onramp quickstart, 2026-05-11]]

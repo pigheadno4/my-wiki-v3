@@ -49,3 +49,6 @@ The 2026-11-07 base capture is a directory to the same four variants. The integr
 ## Related raw API references
 
 - [[raw/stripe-payments-multibanco-accept-a-payment-2026-11-07|Multibanco acceptance variant directory]] — 2026-11-07 navigation for Checkout, Direct API, iOS and Android.
+
+- [[raw/stripe-js-payment-intents-confirm-multibanco-payment-2026-11-07]] — November 2026 raw reference — Confirm a Multibanco payment.
+

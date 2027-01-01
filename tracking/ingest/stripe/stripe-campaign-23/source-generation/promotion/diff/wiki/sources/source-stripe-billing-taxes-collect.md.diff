@@ -1,0 +1,11 @@
+--- wiki/sources/source-stripe-billing-taxes-collect.md
++++ wiki/sources/source-stripe-billing-taxes-collect.md
+@@ -23,6 +23,8 @@
+ 4. **Create the subscription on the server.** The May Node example sets `automatic_tax.enabled=true`, `customer`, `items`, `payment_settings.save_default_payment_method='on_subscription'`, and expands `latest_invoice.confirmation_secret`. It **does not** set `payment_behavior`. The following prose says an existing default payment method can pay the first invoice automatically; if the checkout should instead use newly collected payment details, pass `payment_behavior='default_incomplete'` so the first invoice is not paid automatically, then confirm its PaymentIntent. Check `latest_invoice.status`; no payment success is established by the sample. Pass the confirmation client secret only to that customer over TLS; do not store, log or expose it to others. See May lines 246–278.
+ 5. **Handle tax and invoice exceptions.** The May guide says product tax code and tax behavior inform calculation, with a Tax Settings default if omitted (lines 280–284). On `invoice.finalization_failed` with `automatic_tax.status=requires_location_inputs`, Stripe cannot calculate tax, finalize the invoice or collect payment until the customer supplies a valid location (lines 405–411). Its refund path uses Credit Notes to record tax-liability changes; `refund_amount` creates an accompanying refund, while an existing manual refund is passed through `refunds` without `refund_amount`. Preview a line-item Credit Note before issuing a line-item refund (lines 286–403).
+ 
++- [[source-stripe-api-customers-update#October 2024 Acacia automatic tax location validation]] — 2024-10-28.acacia reference. Customer Update tax.validate_location auto eligibility and HTTP 400 behavior.
++
+ ## Tax Rates — manual route in the May capture
+ 
+ - A subscription may have `default_tax_rates`; item-level `tax_rates` override the subscription default for that item. The May guide allows up to five rates per subscription item (lines 413–460).

@@ -1,0 +1,109 @@
+--- raw/stripe-mobile-digital-goods-custom-checkout-2026-11-07.md
++++ raw/stripe-mobile-digital-goods-custom-checkout-2026-12-29.md
+@@ -20,11 +20,11 @@
+ 
+ - Collect payment information with your own checkout page using [Elements](https://docs.stripe.com/payments/elements.md).
+ 
+-- Model your subscriptions with *Products* (Products represent what your business sells—whether that's a good or a service), *Prices* (Prices define how much and how often to charge for products. This includes how much the product costs, what currency to use, and the interval if the price is for subscriptions), and either *Customers* (Customer objects represent customers of your business. They let you reuse payment methods and give you the ability to track multiple payments) or *customer-configured* (Account configurations represent role-based functionality that you can enable for accounts, such as merchant, customer, or recipient) [Accounts](https://docs.stripe.com/api/v2/core/accounts.md).
++- Model your subscriptions with *Products* (Products represent what your business sells—whether that's a good or a service), *Prices* (Prices define how much and how often to charge for products. This includes how much the product costs, what currency to use, and the interval if the price is for subscriptions), and either *Customers* (Customer objects and some v2 Account objects represent customers of your business. They let you reuse payment methods and track multiple payments) or *customer-configured* (Account configurations represent role-based functionality that you can enable for accounts, such as merchant, customer, or recipient) [Accounts](https://docs.stripe.com/api/v2/core/accounts.md).
+ 
+ - Use *universal links* (Use Universal links on iOS and macOS to link directly to in-app content. They're standard HTTPS links, so the same URL works for your website and your app) to redirect directly to your app from Checkout.
+ 
+-- Monitor *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) to update your customers’ in-app subscriptions.
++- Monitor *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination) to update your customers’ in-app subscriptions.
+ 
+ This guide only describes the process for selling in-app digital goods. If you sell any of the following, use the [native iOS payment guide](https://docs.stripe.com/payments/mobile.md) instead:
+ 
+@@ -34,7 +34,7 @@
+ 
+ > #### Use the Accounts v2 API to represent customers
+ > 
+-> The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
++> The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users. If you’re part of the Accounts v2 preview, you need to specify a [preview version](https://docs.stripe.com/api-v2-overview.md#sdk-and-api-versioning) in your code.
+ > 
+ > To join the Accounts v2 preview, go to [Account previews and features](https://dashboard.stripe.com/settings/previews) in your Dashboard and enable **Reusable payment methods for Global Payouts**.
+ > 
+@@ -60,21 +60,20 @@
+ 
+ Next, install the Stripe CLI. The CLI provides the required [webhook](https://docs.stripe.com/webhooks.md#test-webhook) testing, and you can run it to create your products and prices.
+ 
+-Install the Stripe CLI with [npm](https://www.npmjs.com/):
++Install the Stripe CLI by running the script for your operating system:
++
++#### macOS or Linux
+ 
+ ```bash
+-npm install -g @stripe/cli@latest
+-```
+-
+-After installation, log in to your Stripe account:
++curl -fsSL https://cli.stripe.com/install.sh | sh
++export PATH="$HOME/.stripe/bin:$PATH"
++```
++
++After the installation finishes, log in to your Stripe account:
+ 
+ ```bash
+ stripe login
+ ```
+-
+-After you install the CLI, you can also install [agent tooling](https://docs.stripe.com/cli/agent/setup), or set up [autocompletion](https://docs.stripe.com/cli/completion).
+-
+-> For more installation options for Windows, macOS, Linux, and Docker, see the [Stripe CLI readme](https://github.com/stripe/stripe-cli#installation) on GitHub.
+ 
+ ## Create products and prices
+ 
+@@ -189,15 +188,14 @@
+    customer_account: customerAccountId,
+    items: [{ price: priceId }],
+    payment_behavior: 'default_incomplete',
+-   expand: ['latest_invoice.payment_intent'],
++   expand: ['latest_invoice.confirmation_secret'],
+  });
+ 
+  // Associate the subscription ID with the user in your database
+  myUserDB.addUserSubscription("jennyrosen", subscription.id);
+ 
+  // Get the PaymentIntent client secret
+- const paymentIntent = subscription.latest_invoice.payment_intent;
+- const clientSecret = paymentIntent.client_secret;
++ const clientSecret = subscription.latest_invoice.confirmation_secret.client_secret;
+ 
+  return res.json({
+    subscriptionId: subscription.id,
+@@ -241,15 +239,14 @@
+    customer: customerId,
+    items: [{ price: priceId }],
+    payment_behavior: 'default_incomplete',
+-   expand: ['latest_invoice.payment_intent'],
++   expand: ['latest_invoice.confirmation_secret'],
+  });
+ 
+  // Associate the subscription ID with the user in your database
+  myUserDB.addUserSubscription("jennyrosen", subscription.id);
+ 
+  // Get the PaymentIntent client secret
+- const paymentIntent = subscription.latest_invoice.payment_intent;
+- const clientSecret = paymentIntent.client_secret;
++ const clientSecret = subscription.latest_invoice.confirmation_secret.client_secret;
+ 
+  return res.json({
+    subscriptionId: subscription.id,
+@@ -344,7 +341,7 @@
+                Text("Payment complete!")
+            } else {
+                Button {
+-                   UIApplication.shared.open("https://example.com/checkout", options: [:], completionHandler: nil)
++                   UIApplication.shared.open(URL(string: "https://example.com/checkout")!, options: [:], completionHandler: nil)
+                } label: {
+                    Text("Subscribe")
+                }.onOpenURL { url in
+@@ -410,7 +407,7 @@
+    case 'invoice.payment_succeeded': {
+      const invoice = event.data.object;
+      // Mark subscription as active in your database
+-     // For example, invoice.subscription -> "sub_abc123"
++     // For example, invoice.parent.subscription_details.subscription -> "sub_abc123"
+      console.log('Payment succeeded');
+      break;
+    }

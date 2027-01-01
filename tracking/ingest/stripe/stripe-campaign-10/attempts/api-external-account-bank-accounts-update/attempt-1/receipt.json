@@ -1,0 +1,77 @@
+{
+  "job_id": "api-external-account-bank-accounts-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/external_account_bank_accounts/update",
+  "raw_path": "raw/stripe-api-external-account-bank-accounts-update-2026-11-07.md",
+  "raw_sha256": "8e9ff406d3788aaab96d9679b0f7836367fd05b467848e24efb10ccc06c71cbe",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 76
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Other bank account details are not editable by design.",
+      "location": "raw/stripe-api-external-account-bank-accounts-update-2026-11-07.md:7"
+    },
+    {
+      "text": "You can re-enable a disabled bank account by performing an update call without providing any arguments or changes.",
+      "location": "raw/stripe-api-external-account-bank-accounts-update-2026-11-07.md:11"
+    },
+    {
+      "text": "When set to true, this becomes the default external account for its currency.",
+      "location": "raw/stripe-api-external-account-bank-accounts-update-2026-11-07.md:66"
+    },
+    {
+      "text": "Documents that may be submitted to satisfy various informational requests.",
+      "location": "raw/stripe-api-external-account-bank-accounts-update-2026-11-07.md:69"
+    },
+    {
+      "text": "Returns the bank account object.",
+      "location": "raw/stripe-api-external-account-bank-accounts-update-2026-11-07.md:76"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Points to Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 548–553, 725–728 and 906–908",
+      "finding": "Routes payouts and the published bank object source."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "lines 37–48",
+      "finding": "Distinguishes bank destinations, default replacement on Accounts update and External Account remediation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-customer-bank-accounts-object.md",
+      "scope": "lines 20–29",
+      "finding": "Bank object source describes external payout failure and updating bank details but no no-change update path."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "lines 16–26",
+      "finding": "Describes separately updating an Account and attaching/replacing a payout destination. Does not supply the dedicated bank-account update or empty update path."
+    }
+  ],
+  "findings": [
+    "Dedicated POST targets an existing connected Account's external Bank Account, restricted to controller.requirement_collection=application, including Custom.",
+    "An update without any arguments or changes can re-enable a disabled bank account. Setting default_for_currency=true makes it the currency default.",
+    "The overview limits editable details, while parameters also list account_type and documents. Retain both without extending to changes in routing or account number."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Payouts route describes failed destinations and separate replacement. A reviewed addition should tell operators which account controls permit an in-place update and the documented payload-free re-enable action.",
+  "proposed_routing": "Add a reviewed external Bank Account update route from Stripe Payouts → Supported Bank Account Types, next to the existing status/remediation source and distinct Accounts v1 attachment/replacement route.",
+  "uncertainties": [
+    "The capture does not define which disable causes are remediable, exact state after an empty update, schedules restarting, detailed failures or what all additional listed inputs can edit."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/external_account_bank_accounts/update documents updating an existing connected Account’s external bank account where account.controller.requirement_collection=application, including Custom. Its overview names metadata and holder details, plus optional currency default, and says other bank details are not editable. It documents re-enabling a disabled bank account with an update that supplies no arguments or changes (raw lines 5-11). The secret-key POST /v1/accounts/{account_id}/external_accounts/{id} sample updates metadata in 2026-10-28.endive and shows status new (raw lines 13-41). Both IDs are required; the parameter list also includes optional account_type and documents despite the narrower overview, plus default_for_currency=true to set that currency's default and metadata (raw lines 44-72). Returns a bank account object (raw lines 74-76). No exact failure, eligibility for a particular disabled state or successful payout restart is shown.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/external_account_bank_accounts/update. The Stripe index leads to Payouts' Supported Bank Account Types, which links the existing remediation source and discusses attachment/replacement through Account update. The missing capability is the dedicated existing-destination update and how it can re-enable a disabled destination without a payload, under application requirement collection (raw lines 7-11 and raw lines 15-20). Add a reviewed route there preserving the distinct IDs and currency-specific default (raw lines 46-47 and raw lines 65-66), the shown API version, and the overview alongside the separately listed account_type/documents fields (raw lines 57-69). The documents link is navigation. Do not infer arbitrary routing number edits, a verified new state from the metadata example, or resumption of a real payout."
+  }
+}

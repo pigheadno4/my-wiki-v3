@@ -1,0 +1,40 @@
+--- wiki/sources/source-stripe-subscriptions-pause.md
++++ wiki/sources/source-stripe-subscriptions-pause.md
+@@ -2,10 +2,11 @@
+ title: "Stripe Subscriptions — Pause Subscriptions"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-01
++date_updated: 2026-12-06
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/pause"
+ raw_files:
++  - "stripe-customer-management-pause-subscriptions-2026-11-07.md"
+   - "stripe-api-subscriptions-pause-2026-11-07.md"
+   - "stripe-api-subscriptions-resume-2026-11-07.md"
+   - "stripe-billing-subscriptions-pause-2026-11-07.md"
+@@ -28,7 +29,19 @@
+ > [!warning] Contradiction
+ > The May 13 capture said the portal only displayed paused status and subscribers could not self-pause, and described manual API resumption. The November 7 same-URL guide explicitly permits configured customer-portal self-pause and points to scheduled pause and resume attempts. The linked portal and schedule guides were not reviewed here, so their detailed eligibility, configuration, and outcome are not established by this page.
+ 
++The callout above records the scope of the earlier May and November True Pause comparison. See [[source-stripe-subscriptions-pause#November 2026 Customer Portal subscription self-pause|the separately reviewed November 7 Portal guide and its configuration and eligibility details]].
++
+ - [[raw/stripe-changelog-dahlia-2026-05-27-pause-subscriptions-2026-11-07]] — 2026-05-27.preview reference. Dated subscription Pause and Resume preview.
++
++### November 2026 Customer Portal subscription self-pause
++
++The separate November 7 Customer Portal self-pause capture documents the Portal-specific flow. See the [[stripe-subscriptions-pause#Pause API|Pause API concept]] for the related subscription API. The May 13 display-only description and the earlier comparison above remain dated. The November Portal guide says customers can self-pause only in the redesigned portal. When the pause takes effect, status becomes `paused`, new invoices and billing-period advancement stop, and the integration controls service access. Previously created invoices remain open to collection. [Portal pause scope](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L9-L13) · [Existing invoices](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L81-L83)
++
++- **Eligibility.** Require flexible billing mode, `charge_automatically`, `active` or `past_due`, no active trial offer, no scheduled cancellation and no attached subscription schedule, including one created for a portal downgrade. Live mode allows a pause only once every 12 months per subscription. Sandbox permits repeated pauses. [Eligibility](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L15-L28) · [Sandbox recurrence](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L102-L112)
++- **Configuration.** Enable pause and choose durations in Dashboard or on Portal Configuration Create or Update. Set `features.subscription_pause.enabled=true` and `features.subscription_pause.duration.interval_options`. The default is one month. Up to five unique durations are allowed, each at most three years. See [[source-stripe-api-customer-portal-configurations-create#Overview]]. [Configuration, default and fixture](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L30-L59)
++- **Scheduling and resume.** The portal creates a Subscription Schedule with a pause at the end of the current billing period. Before then, the customer can remove the upcoming pause. During pause, customers can resume early or cancel and cannot change plans. The guide specifies `resume_at.type=duration`, `billing_cycle_anchor=resume_at`, `payment_behavior=resume_on_payment_success`, and `proration_behavior=create_prorations`. A pending required resumption payment leaves the subscription paused after the planned date until payment succeeds. Check actual status. See the separate [[source-stripe-billing-subscriptions-pause-schedules]] guide for general scheduling. [Portal sequence and settings](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L62-L83)
++
++For access, verify webhook signatures and wait for the actual `customer.subscription.paused` event before suspending service. Restore it on `customer.subscription.resumed`. The guide also lists `customer.subscription.updated` on both transitions. The scheduling event table says the subscription stays active until the pause date. Separately, the guide lists `past_due` as eligible and says the subscription retains its current status before the pause. The schedule-created event marks the planned pause; `subscription_schedule.updated` or `subscription_schedule.released` covers removing a scheduled pause or resuming early. A Portal Session with flow type `subscription_pause` deep-links to the pause flow. The test-clock steps are a sandbox procedure. [Status before pause](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L62-L68) · [Events and deep link](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L85-L100) · [Sandbox procedure](../../raw/stripe-customer-management-pause-subscriptions-2026-11-07.md#L102-L112)
+ 
+ ## Requirements and limitations
+ 
+@@ -131,3 +144,4 @@
+ - [[raw/stripe-api-subscriptions-resume-2026-11-07|Resume a Subscription API, captured 2026-11-07]]
+ - [[raw/stripe-billing-subscriptions-pause-2026-11-07|Stripe pause guide, November 7 2026]] — updated same-URL capture
+ - [[raw/stripe-subscriptions-pause-2026|Stripe pause guide, May 13 2026]] — historical capture
++- [[raw/stripe-customer-management-pause-subscriptions-2026-11-07|November 2026 Customer Portal subscription self-pause guide]]

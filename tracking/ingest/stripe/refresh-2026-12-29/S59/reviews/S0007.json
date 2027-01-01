@@ -1,0 +1,505 @@
+{
+  "source/1/checks.json": {
+    "job": "S0007",
+    "stage": "source",
+    "raw_sha256": "4a2e52fdcf433db84876eb02d05b9dd758f15e59f386af50d3b4c2c8cf8ab4eb",
+    "result_sha256": "b17305a51bb121d36e28cf2cbe72879103c6e97885655eb4ecd5bf167ec37b96",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0007",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-activity-logs.md",
+    "canonical_url": "https://docs.stripe.com/activity-logs",
+    "raw_path": "raw/stripe-activity-logs-2026-12-29.md",
+    "raw_sha256": "4a2e52fdcf433db84876eb02d05b9dd758f15e59f386af50d3b4c2c8cf8ab4eb",
+    "concept": "stripe-security",
+    "source_baseline": "1e95501a1848fe67f18a90afc9893ee572db228751aed49f7885f15698abe84f",
+    "concept_baseline": "ae8502f011f2814e74130a004d5a302aebdabfebe880dc51244013114bec566a"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0007",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Activity Logs API\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/activity-logs\"\nraw_files:\n  - \"stripe-activity-logs-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-adds-authentication-and-money-movement-actions-to-activity-logs-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-activity-logs-scim-and-sso-user-role-change-actions-2026-11-07.md\"\n  - \"stripe-activity-logs-2026-11-07.md\"\ntags: [stripe, activity-logs, account-security, audit, iam]\n---\n\n## December 29, 2026 · Activity logs\n\nThe Activity Logs API lets you audit Stripe account security events. For an organization-wide stream, request both `@self` and `@organization_members` in `logs_from` because the default excludes member accounts.\n\nUse a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Organization requests require an organization API key with that permission and `2026-11-18.preview` or a later version supporting `logs_from`.\n\n- `logs_from` cannot be empty. `@organization_members` alone excludes direct organization activity. Targeting an account with `Stripe-Context` returns only that account’s logs and precludes `@organization_members`. One identity action can produce distinct records across accounts. Use each record’s `id` and `context` to distinguish them.\n- Allow at least 10 minutes for list visibility plus the polling interval for alerts. Reuse `next_page_url` with unchanged filters for up to 10 days, then restart pagination. Changing filters with the same token returns `400` with `invalid_fields`. Retrieval by ID returns `not_found` for missing records, records outside six months or records belonging to another account.\n\nNovember 7, 2026 required `2026-09-30.preview` and described ascending `created` order (lines 20, 150–152). December 29, 2026 requires `2026-11-18.preview`, documents organization scope and no longer states a sort order (lines 20, 235–261). Both retain Read permission, six-month retention, the minimum 10-minute list delay and the 10-day polling URL limit (November lines 20, 144, 152–158, December lines 20, 28, 261–267). The December action list adds user access, email verification, password reset requests, two-step method changes, payout configuration, Apps, Connect, data export requests, event destinations and Radar (November lines 28–142, December lines 60–68, 93–151, 172–229).\n\nEvidence — [[raw/stripe-activity-logs-2026-12-29|Activity logs, December 29]] · Get started, line 20. Tracked action types, lines 22–229. Retrieve organization activity, lines 237–257. Event availability through Use cases, lines 259–280.\n\nRelated — [[stripe]] · [[stripe-security]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes preview API access to an account’s security history. Activity Logs include an actor, timestamp, affected resources and contextual details. The guide requires a secret API key with **Activity logs → Read** and `Stripe-Version: 2026-09-30.preview` for requests. Stripe retains logs for six months (raw lines 7–24 and 144–148).\n\n## List, poll and retrieve\n\n- List results are in ascending `created` order. Events take at least 10 minutes to appear in the list. The polling interval adds to the delay.\n- The list always returns `next_page_url`, including at the end of available logs. Persist it and reuse it to poll for up to 10 days. After that, restart pagination from the beginning. Reuse the original filters with the page token. Changed filters return HTTP 400 with `invalid_fields`.\n- Retrieving a log by ID returns `not_found` if it does not exist, is outside the six-month window, or does not belong to the requested account.\n\nSee raw lines 146–170 for access and monitoring behavior.\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-activity-logs-api-retrieve-endpoint-2026-11-07]] — 2026-05-27.preview reference. Dated Activity Logs Retrieve introduction preview.\n\n- [[source-stripe-activity-logs#September 2026 preview Activity Logs authentication and money movement actions]] — 2026-09-30.preview reference. Dated Activity Logs action additions and separate access conditions.\n\n## Action coverage\n\nThe API returns the action types listed in the guide. Additional SDK enum values do not establish API coverage. Filter by `action_groups` for the group in `details.type`, or use `actions` for the individual log `type` (raw lines 22–26).\n\nThe list covers API key, invitations and roles, SSO, SCIM groups, profiles, account security, authentication, and Issuing actions. Account key rotation may be absent. If logged, it appears as a deletion and a creation. Revealing a sandbox key does not produce the live-mode key-view action. Coverage dates vary by action group. See raw lines 28–142 for the dates, action names and Issuing related-object conditions.\n\n### July 2026 preview Activity Logs SCIM and SSO role actions\n\nThe July 29, 2026 preview adds SCIM and SSO user-role update and deletion actions to Activity Logs. The changelog uses the returned `details.user_roles.source` field to distinguish where a role change was made. Its three values are `dashboard` for Stripe Dashboard, `scim` for SCIM and `sso` for SSO (changelog raw lines 9–17).\n\nThe REST row adds the field on the Activity Log object and the seven SDK tables list their corresponding object bindings. Direct REST upgrade uses `Stripe-Version: 2026-07-29.preview`. This is returned audit metadata. The release gives no server-side `source` filter, full payload, action identifiers, nullability or backfill rule. The November guide above separately describes action filters, coverage and its request version. See [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]] (changelog raw lines 21–78).\n\n- [[source-stripe-get-started-account-sso-scim#November 2026 Stripe SCIM provisioning]] — SCIM user and group lifecycle, organization scope and role assignment.\n\n### September 2026 preview Activity Logs authentication and money movement actions\n\nThe September 30, 2026 preview adds `sso`, `scim`, `user_profile`, `account_security`, `authentication`, `payout` and `issuing` to both the Activity Logs List `action_groups` filter and the returned `details.type` enum. It adds 50 individual action values to the object’s `type` and the List `actions` filter. The REST row includes, for example, `user_auth_challenge_failed`, `payout_destination_added` and `issuing_card_created` (changelog raw lines 9–13 and 29–40).\n\nThe five new structured `details` branches are `sso`, `scim`, `user_profile`, `account_security` and `authentication`. The prose gives examples such as SSO enforcement levels, SCIM group membership changes and the authentication challenge type. `actor.type=stripe_action` identifies an action by a Stripe system or support. `related_object` carries the related resource’s ID and type, and `request` carries the ID of the API request that initiated the action (raw lines 15–21 and 29–39).\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.preview` (raw lines 122–129). The release leaves availability dates and backfill per action, field presence per entry, related-resource access, and delivery unspecified. See [[#List, poll and retrieve|List, poll and retrieve]] for the guide’s separate access and polling conditions.\n\n## Related API references\n\n- [Activity Logs API overview](https://docs.stripe.com/api/v2/iam/activity-logs.md?api-version=2026-09-30.preview)\n- [List activity logs](https://docs.stripe.com/api/v2/iam/activity-logs/list.md?api-version=2026-09-30.preview)\n- [Retrieve an activity log](https://docs.stripe.com/api/v2/iam/activity-logs/retrieve.md?api-version=2026-09-30.preview)\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-programmatic-access-to-activity-logs-2026-11-07]] — 2026-04-22.preview reference. Dated Activity Logs API preview and separate operational routes.\n\n## Raw Sources\n\n- [[raw/stripe-activity-logs-2026-12-29|December 29, 2026 · Activity logs]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-adds-authentication-and-money-movement-actions-to-activity-logs-2026-11-07|September 2026 preview Activity Logs authentication and money movement actions]]\n- [[raw/stripe-changelog-dahlia-2026-07-29-activity-logs-scim-and-sso-user-role-change-actions-2026-11-07|July 2026 preview Activity Logs SCIM and SSO user role changes]]\n- [[raw/stripe-activity-logs-2026-11-07|Stripe Activity Logs guide, captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "Include the `Stripe-Version: 2026-11-18.preview` header in all requests.",
+        "location": "L20"
+      },
+      {
+        "text": "If you omit `logs_from`, the API defaults to `[\"@self\"]` and excludes member account logs.",
+        "location": "L247"
+      },
+      {
+        "text": "Requests that use `Stripe-Context` to target a specific account retrieve that account’s logs instead, and don’t support `@organization_members`.",
+        "location": "L257"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0007-route",
+          "target_path": "wiki/concepts/stripe-security.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-activity-logs#December 29, 2026 · Activity logs|Activity logs]] — Activity Logs preview guide covering how to include member accounts in organization audits with `logs_from` on `2026-11-18.preview` or a later supporting version.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-activity-logs-2026-12-29.md",
+    "raw_sha256": "4a2e52fdcf433db84876eb02d05b9dd758f15e59f386af50d3b4c2c8cf8ab4eb",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0007",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The source, answers and reciprocal route are grounded in the captures except for one overbroad comparison. November 7 already listed updates to existing two-step authentication methods at line 114. December 29 retains that action at line 125 and adds method addition, removal and reset at lines 124–127 and 136. The source’s wording could lead readers to date all method changes to the December revision. The three quotes match their current lines. The organization scope, preview requirements, polling limits and distinction between documented ordering and actual behavior are supported. Local checks reported no findings.",
+    "required_changes": [
+      "In the December chapter’s comparison, replace “two-step method changes” with “two-step authentication method additions, removals and resets” to distinguish the newly listed actions from previously documented updates."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S0007-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:24:58+00:00",
+    "job": "S0007",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6e14bf22897ae4dd02715bff0f7c9bf4aa5c4091ddf5f53b96fa326ff9a77887",
+    "deadline": 165,
+    "bytes": 60828,
+    "thread_sha256": "2c0702d6f9901ac51a3c19083e39f3e250434fd6fdc54f88ffe67d6c6aa6be6f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22749,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 267,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-30T00:25:11+00:00",
+    "elapsed": 12.430545625044033,
+    "answer": "0ca7de9677adecb5600ac54ac717b4aaa59b62c17b2ec4de2e8449697121017b"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:24:58+00:00",
+    "job": "S0007",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "6e14bf22897ae4dd02715bff0f7c9bf4aa5c4091ddf5f53b96fa326ff9a77887",
+    "deadline": 165,
+    "bytes": 60828,
+    "thread_sha256": "2c0702d6f9901ac51a3c19083e39f3e250434fd6fdc54f88ffe67d6c6aa6be6f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22749,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 267,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-30T00:25:11+00:00",
+    "elapsed": 12.430545625044033,
+    "answer": "0ca7de9677adecb5600ac54ac717b4aaa59b62c17b2ec4de2e8449697121017b"
+  },
+  "source/1/topic-review.json": {
+    "job": "S0007",
+    "attempt": 1,
+    "at": "2026-12-30T00:25:11+00:00",
+    "topic": "wiki/concepts/stripe-security.md",
+    "comparison": "60f7f7e255e9d1e5cb200b5be8609c494ef16556706fee875ca9baeddf5cb6ca",
+    "review": "0ca7de9677adecb5600ac54ac717b4aaa59b62c17b2ec4de2e8449697121017b",
+    "reason": "Topic clear. The source, answers and reciprocal route are grounded in the captures except for one overbroad comparison. November 7 already listed updates to existing two-step authentication methods at line 114. December 29 retains that action at line 125 and adds method addition, removal and reset at lines 124–127 and 136. The source’s wording could lead readers to date all method changes to the December revision. The three quotes match their current lines. The organization scope, preview requirements, polling limits and distinction between documented ordering and actual behavior are supported. Local checks reported no findings.",
+    "decisions": [
+      "In the December chapter’s comparison, replace “two-step method changes” with “two-step authentication method additions, removals and resets” to distinguish the newly listed actions from previously documented updates."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 20,
+        "text": "Include the `Stripe-Version: 2026-11-18.preview` header in all requests."
+      },
+      {
+        "line": 247,
+        "text": "If you omit `logs_from`, the API defaults to `[\"@self\"]` and excludes member account logs."
+      },
+      {
+        "line": 257,
+        "text": "Requests that use `Stripe-Context` to target a specific account retrieve that account’s logs instead, and don’t support `@organization_members`."
+      }
+    ],
+    "summary": "The Activity Logs API lets you audit Stripe account security events. For an organization-wide stream, request both `@self` and `@organization_members` in `logs_from` because the default excludes member accounts.",
+    "details": "Use a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Organization requests require an organization API key with that permission and `2026-11-18.preview` or a later version supporting `logs_from`.\n\n- `logs_from` cannot be empty. `@organization_members` alone excludes direct organization activity. Targeting an account with `Stripe-Context` returns only that account’s logs and precludes `@organization_members`. One identity action can produce distinct records across accounts. Use each record’s `id` and `context` to distinguish them.\n- Allow at least 10 minutes for list visibility plus the polling interval for alerts. Reuse `next_page_url` with unchanged filters for up to 10 days, then restart pagination. Changing filters with the same token returns `400` with `invalid_fields`. Retrieval by ID returns `not_found` for missing records, records outside six months or records belonging to another account.",
+    "change": "November 7, 2026 required `2026-09-30.preview` and described ascending `created` order (lines 20, 150–152). December 29, 2026 requires `2026-11-18.preview`, documents organization scope and no longer states a sort order (lines 20, 235–261). Both retain Read permission, six-month retention, the minimum 10-minute list delay and the 10-day polling URL limit (November lines 20, 144, 152–158, December lines 20, 28, 261–267). The December action list adds user access, email verification, password reset requests, two-step method changes, payout configuration, Apps, Connect, data export requests, event destinations and Radar (November lines 28–142, December lines 60–68, 93–151, 172–229).",
+    "locator": "Get started, line 20. Tracked action types, lines 22–229. Retrieve organization activity, lines 237–257. Event availability through Use cases, lines 259–280.",
+    "caption": "Activity Logs preview guide covering how to include member accounts in organization audits with `logs_from` on `2026-11-18.preview` or a later supporting version.",
+    "definition": "",
+    "answers": [
+      "To audit account security activity, use a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Logs identify the actor, timestamp, affected resources and context. For organization activity, use an organization API key with Read permission and `2026-11-18.preview` or a later version supporting `logs_from`. Omission returns only direct organization logs. Specify both `@self` and `@organization_members` for all activity, or `@organization_members` for member accounts alone. An empty array is invalid. Targeting one account with `Stripe-Context` excludes organization-wide retrieval. One identity action can yield multiple records with distinct IDs and account contexts. List visibility takes at least 10 minutes, and polling adds delay. Retrieval by ID returns `not_found` for missing, out-of-window or wrong-account records (December 29, 2026, lines 20, 28, 233–261, 269–279).",
+      "November 7, 2026 specified `2026-09-30.preview` and ascending `created` order (lines 20, 150–152). December 29, 2026 specifies `2026-11-18.preview` for requests and omits the ordering statement. It newly explains that organization callers need an organization key with **Activity logs → Read** and `2026-11-18.preview` or a later supporting version. Include both `@self` and `@organization_members` in `logs_from` to cover the organization and its accounts. The default excludes member accounts. The three-account password example illustrates possible multiple records per action (lines 20, 235–261). Compared with November’s action list (lines 28–142), December documents user access since October 15 with `2026-10-28.preview` or later, additional profile and authentication actions plus payout, App, Connect, data export and event destination actions since November 23, and Radar actions since December 11 (lines 60–68, 93–151, 172–229). Both guides retain Read permission, six-month retention, at least 10 minutes before list visibility and up to 10 days of polling with the same URL and unchanged filters before restarting pagination (November lines 20, 144, 152–158, December lines 20, 28, 261–267)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:24:30+00:00",
+    "job": "S0007",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9d427385217f12c8c40a08ef734adac3dc63b1d994242ac117581ce76c6f2447",
+    "deadline": 165,
+    "bytes": 52973,
+    "thread_sha256": "5955c776dc8d4181e2bcc0a840367c1ade1a20c37811d56a1984eb75f6d2f725",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20733,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1124,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:58+00:00",
+    "elapsed": 28.176763999974355,
+    "answer": "86937d521e9efbfd0d0a9d60e1c90a05f9376b4f9c6da2915ded7d0cf3ba5c07"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:24:30+00:00",
+    "job": "S0007",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9d427385217f12c8c40a08ef734adac3dc63b1d994242ac117581ce76c6f2447",
+    "deadline": 165,
+    "bytes": 52973,
+    "thread_sha256": "5955c776dc8d4181e2bcc0a840367c1ade1a20c37811d56a1984eb75f6d2f725",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20733,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1124,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:58+00:00",
+    "elapsed": 28.176763999974355,
+    "answer": "86937d521e9efbfd0d0a9d60e1c90a05f9376b4f9c6da2915ded7d0cf3ba5c07"
+  },
+  "source/2/checks.json": {
+    "job": "S0007",
+    "stage": "source",
+    "raw_sha256": "4a2e52fdcf433db84876eb02d05b9dd758f15e59f386af50d3b4c2c8cf8ab4eb",
+    "result_sha256": "c6a8a988d76faea053249e0a2ef3b9e05558cacc8ee2cfa8ce485e8e2301d85b",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S0007",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-activity-logs.md",
+    "canonical_url": "https://docs.stripe.com/activity-logs",
+    "raw_path": "raw/stripe-activity-logs-2026-12-29.md",
+    "raw_sha256": "4a2e52fdcf433db84876eb02d05b9dd758f15e59f386af50d3b4c2c8cf8ab4eb",
+    "concept": "stripe-security",
+    "source_baseline": "1e95501a1848fe67f18a90afc9893ee572db228751aed49f7885f15698abe84f",
+    "concept_baseline": "ae8502f011f2814e74130a004d5a302aebdabfebe880dc51244013114bec566a"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S0007",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Activity Logs API\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/activity-logs\"\nraw_files:\n  - \"stripe-activity-logs-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-adds-authentication-and-money-movement-actions-to-activity-logs-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-activity-logs-scim-and-sso-user-role-change-actions-2026-11-07.md\"\n  - \"stripe-activity-logs-2026-11-07.md\"\ntags: [stripe, activity-logs, account-security, audit, iam]\n---\n\n## December 29, 2026 · Activity logs\n\nThe Activity Logs API lets you audit Stripe account security events. For an organization-wide stream, request both `@self` and `@organization_members` in `logs_from` because the default excludes member accounts.\n\nUse a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Organization requests require an organization API key with that permission and `2026-11-18.preview` or a later version supporting `logs_from`.\n\n- `logs_from` cannot be empty. `@organization_members` alone excludes direct organization activity. Targeting an account with `Stripe-Context` returns only that account’s logs and precludes `@organization_members`. One identity action can produce distinct records across accounts. Use each record’s `id` and `context` to distinguish them.\n- Allow at least 10 minutes for list visibility plus the polling interval for alerts. Reuse `next_page_url` with unchanged filters for up to 10 days, then restart pagination. Changing filters with the same token returns `400` with `invalid_fields`. Retrieval by ID returns `not_found` for missing records, records outside the six-month retention window or records belonging to another account.\n\nNovember 7, 2026 required `2026-09-30.preview` and described ascending `created` order (lines 20, 150–152). December 29, 2026 requires `2026-11-18.preview`, documents organization scope and no longer states a sort order (lines 20, 235–261). Both retain Read permission, six-month retention, the minimum 10-minute list delay and the 10-day polling URL limit (November lines 20, 144, 152–158, December lines 20, 28, 261–267). The December action list adds user access, email verification, password reset requests, two-step authentication method additions, removals and resets, payout configuration, Apps, Connect, data export requests, event destinations and Radar (November lines 28–142, December lines 60–68, 93–151, 172–229). Updates to existing two-step authentication methods were already listed in November (November line 114, December line 125).\n\nEvidence — [[raw/stripe-activity-logs-2026-12-29|Activity logs, December 29]] · Get started, line 20. Tracked action types, lines 22–229. Retrieve organization activity, lines 237–257. Event availability through Use cases, lines 259–280.\n\nRelated — [[stripe]] · [[stripe-security]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes preview API access to an account’s security history. Activity Logs include an actor, timestamp, affected resources and contextual details. The guide requires a secret API key with **Activity logs → Read** and `Stripe-Version: 2026-09-30.preview` for requests. Stripe retains logs for six months (raw lines 7–24 and 144–148).\n\n## List, poll and retrieve\n\n- List results are in ascending `created` order. Events take at least 10 minutes to appear in the list. The polling interval adds to the delay.\n- The list always returns `next_page_url`, including at the end of available logs. Persist it and reuse it to poll for up to 10 days. After that, restart pagination from the beginning. Reuse the original filters with the page token. Changed filters return HTTP 400 with `invalid_fields`.\n- Retrieving a log by ID returns `not_found` if it does not exist, is outside the six-month window, or does not belong to the requested account.\n\nSee raw lines 146–170 for access and monitoring behavior.\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-activity-logs-api-retrieve-endpoint-2026-11-07]] — 2026-05-27.preview reference. Dated Activity Logs Retrieve introduction preview.\n\n- [[source-stripe-activity-logs#September 2026 preview Activity Logs authentication and money movement actions]] — 2026-09-30.preview reference. Dated Activity Logs action additions and separate access conditions.\n\n## Action coverage\n\nThe API returns the action types listed in the guide. Additional SDK enum values do not establish API coverage. Filter by `action_groups` for the group in `details.type`, or use `actions` for the individual log `type` (raw lines 22–26).\n\nThe list covers API key, invitations and roles, SSO, SCIM groups, profiles, account security, authentication, and Issuing actions. Account key rotation may be absent. If logged, it appears as a deletion and a creation. Revealing a sandbox key does not produce the live-mode key-view action. Coverage dates vary by action group. See raw lines 28–142 for the dates, action names and Issuing related-object conditions.\n\n### July 2026 preview Activity Logs SCIM and SSO role actions\n\nThe July 29, 2026 preview adds SCIM and SSO user-role update and deletion actions to Activity Logs. The changelog uses the returned `details.user_roles.source` field to distinguish where a role change was made. Its three values are `dashboard` for Stripe Dashboard, `scim` for SCIM and `sso` for SSO (changelog raw lines 9–17).\n\nThe REST row adds the field on the Activity Log object and the seven SDK tables list their corresponding object bindings. Direct REST upgrade uses `Stripe-Version: 2026-07-29.preview`. This is returned audit metadata. The release gives no server-side `source` filter, full payload, action identifiers, nullability or backfill rule. The November guide above separately describes action filters, coverage and its request version. See [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]] (changelog raw lines 21–78).\n\n- [[source-stripe-get-started-account-sso-scim#November 2026 Stripe SCIM provisioning]] — SCIM user and group lifecycle, organization scope and role assignment.\n\n### September 2026 preview Activity Logs authentication and money movement actions\n\nThe September 30, 2026 preview adds `sso`, `scim`, `user_profile`, `account_security`, `authentication`, `payout` and `issuing` to both the Activity Logs List `action_groups` filter and the returned `details.type` enum. It adds 50 individual action values to the object’s `type` and the List `actions` filter. The REST row includes, for example, `user_auth_challenge_failed`, `payout_destination_added` and `issuing_card_created` (changelog raw lines 9–13 and 29–40).\n\nThe five new structured `details` branches are `sso`, `scim`, `user_profile`, `account_security` and `authentication`. The prose gives examples such as SSO enforcement levels, SCIM group membership changes and the authentication challenge type. `actor.type=stripe_action` identifies an action by a Stripe system or support. `related_object` carries the related resource’s ID and type, and `request` carries the ID of the API request that initiated the action (raw lines 15–21 and 29–39).\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.preview` (raw lines 122–129). The release leaves availability dates and backfill per action, field presence per entry, related-resource access, and delivery unspecified. See [[#List, poll and retrieve|List, poll and retrieve]] for the guide’s separate access and polling conditions.\n\n## Related API references\n\n- [Activity Logs API overview](https://docs.stripe.com/api/v2/iam/activity-logs.md?api-version=2026-09-30.preview)\n- [List activity logs](https://docs.stripe.com/api/v2/iam/activity-logs/list.md?api-version=2026-09-30.preview)\n- [Retrieve an activity log](https://docs.stripe.com/api/v2/iam/activity-logs/retrieve.md?api-version=2026-09-30.preview)\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-programmatic-access-to-activity-logs-2026-11-07]] — 2026-04-22.preview reference. Dated Activity Logs API preview and separate operational routes.\n\n## Raw Sources\n\n- [[raw/stripe-activity-logs-2026-12-29|December 29, 2026 · Activity logs]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-adds-authentication-and-money-movement-actions-to-activity-logs-2026-11-07|September 2026 preview Activity Logs authentication and money movement actions]]\n- [[raw/stripe-changelog-dahlia-2026-07-29-activity-logs-scim-and-sso-user-role-change-actions-2026-11-07|July 2026 preview Activity Logs SCIM and SSO user role changes]]\n- [[raw/stripe-activity-logs-2026-11-07|Stripe Activity Logs guide, captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "Include the `Stripe-Version: 2026-11-18.preview` header in all requests.",
+        "location": "L20"
+      },
+      {
+        "text": "If you omit `logs_from`, the API defaults to `[\"@self\"]` and excludes member account logs.",
+        "location": "L247"
+      },
+      {
+        "text": "Requests that use `Stripe-Context` to target a specific account retrieve that account’s logs instead, and don’t support `@organization_members`.",
+        "location": "L257"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0007-route",
+          "target_path": "wiki/concepts/stripe-security.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-activity-logs#December 29, 2026 · Activity logs|Activity logs]] — Activity Logs preview guide covering how to include member accounts in organization audits with `logs_from` on `2026-11-18.preview` or a later supporting version.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-activity-logs-2026-12-29.md",
+    "raw_sha256": "4a2e52fdcf433db84876eb02d05b9dd758f15e59f386af50d3b4c2c8cf8ab4eb",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S0007",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing security topic contains no conflicting Activity Logs instruction. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes the revised preview header, newly documented organization scope and expanded action coverage from unchanged permissions, retention and polling limits. It accurately describes the removal of the ordering statement without inferring a runtime change. The organization defaults, account targeting exception, possible multiple records and retrieval errors match the December guide. All three quotes match current lines 20, 247 and 257. The local checks reported no findings, and independent review found no material omissions or misleading claims.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0007-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:25:41+00:00",
+    "job": "S0007",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b2d407064afa353e15f0f3ee13d7eafde8f15478cb7fe839b3eff97aff4d1b18",
+    "deadline": 165,
+    "bytes": 61289,
+    "thread_sha256": "8f4b6b87ceff8d713cfacaf5627d67f1925271d2e07a71156f3ff3847cfb5129",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22837,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 199,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:09+00:00",
+    "elapsed": 28.309941499959677,
+    "answer": "2ed0dfb60abd9634612c07a65caba2a895bba910985a6265ef8699adf7c65faa"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:25:41+00:00",
+    "job": "S0007",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "b2d407064afa353e15f0f3ee13d7eafde8f15478cb7fe839b3eff97aff4d1b18",
+    "deadline": 165,
+    "bytes": 61289,
+    "thread_sha256": "8f4b6b87ceff8d713cfacaf5627d67f1925271d2e07a71156f3ff3847cfb5129",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22837,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 199,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:26:09+00:00",
+    "elapsed": 28.309941499959677,
+    "answer": "2ed0dfb60abd9634612c07a65caba2a895bba910985a6265ef8699adf7c65faa"
+  },
+  "source/2/topic-review.json": {
+    "job": "S0007",
+    "attempt": 2,
+    "at": "2026-12-30T00:26:09+00:00",
+    "topic": "wiki/concepts/stripe-security.md",
+    "comparison": "60f7f7e255e9d1e5cb200b5be8609c494ef16556706fee875ca9baeddf5cb6ca",
+    "review": "2ed0dfb60abd9634612c07a65caba2a895bba910985a6265ef8699adf7c65faa",
+    "reason": "Topic clear. The existing security topic contains no conflicting Activity Logs instruction. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes the revised preview header, newly documented organization scope and expanded action coverage from unchanged permissions, retention and polling limits. It accurately describes the removal of the ordering statement without inferring a runtime change. The organization defaults, account targeting exception, possible multiple records and retrieval errors match the December guide. All three quotes match current lines 20, 247 and 257. The local checks reported no findings, and independent review found no material omissions or misleading claims.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 20,
+        "text": "Include the `Stripe-Version: 2026-11-18.preview` header in all requests."
+      },
+      {
+        "line": 247,
+        "text": "If you omit `logs_from`, the API defaults to `[\"@self\"]` and excludes member account logs."
+      },
+      {
+        "line": 257,
+        "text": "Requests that use `Stripe-Context` to target a specific account retrieve that account’s logs instead, and don’t support `@organization_members`."
+      }
+    ],
+    "summary": "The Activity Logs API lets you audit Stripe account security events. For an organization-wide stream, request both `@self` and `@organization_members` in `logs_from` because the default excludes member accounts.",
+    "details": "Use a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Organization requests require an organization API key with that permission and `2026-11-18.preview` or a later version supporting `logs_from`.\n\n- `logs_from` cannot be empty. `@organization_members` alone excludes direct organization activity. Targeting an account with `Stripe-Context` returns only that account’s logs and precludes `@organization_members`. One identity action can produce distinct records across accounts. Use each record’s `id` and `context` to distinguish them.\n- Allow at least 10 minutes for list visibility plus the polling interval for alerts. Reuse `next_page_url` with unchanged filters for up to 10 days, then restart pagination. Changing filters with the same token returns `400` with `invalid_fields`. Retrieval by ID returns `not_found` for missing records, records outside the six-month retention window or records belonging to another account.",
+    "change": "November 7, 2026 required `2026-09-30.preview` and described ascending `created` order (lines 20, 150–152). December 29, 2026 requires `2026-11-18.preview`, documents organization scope and no longer states a sort order (lines 20, 235–261). Both retain Read permission, six-month retention, the minimum 10-minute list delay and the 10-day polling URL limit (November lines 20, 144, 152–158, December lines 20, 28, 261–267). The December action list adds user access, email verification, password reset requests, two-step authentication method additions, removals and resets, payout configuration, Apps, Connect, data export requests, event destinations and Radar (November lines 28–142, December lines 60–68, 93–151, 172–229). Updates to existing two-step authentication methods were already listed in November (November line 114, December line 125).",
+    "locator": "Get started, line 20. Tracked action types, lines 22–229. Retrieve organization activity, lines 237–257. Event availability through Use cases, lines 259–280.",
+    "caption": "Activity Logs preview guide covering how to include member accounts in organization audits with `logs_from` on `2026-11-18.preview` or a later supporting version.",
+    "definition": "",
+    "answers": [
+      "To audit account security activity, use a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Logs identify the actor, timestamp, affected resources and context. For organization activity, use an organization API key with Read permission and `2026-11-18.preview` or a later version supporting `logs_from`. Omission returns only direct organization logs. Specify both `@self` and `@organization_members` for organization-wide activity, or `@organization_members` for member accounts alone. An empty array is invalid. Targeting one account with `Stripe-Context` returns only that account’s logs and precludes `@organization_members`. One identity action can yield multiple records with distinct IDs and account contexts. List visibility takes at least 10 minutes, and polling adds delay. Retrieval by ID returns `not_found` for missing records, records outside the six-month retention window or records belonging to another account (December 29, 2026, lines 20, 28, 233–261, 269–279).",
+      "November 7, 2026 specified `2026-09-30.preview` and ascending `created` order (lines 20, 150–152). December 29, 2026 specifies `2026-11-18.preview` for requests and omits the ordering statement. It newly explains that organization callers need an organization API key with **Activity logs → Read** and `2026-11-18.preview` or a later version supporting `logs_from`. Include both `@self` and `@organization_members` to cover the organization and its accounts. The default excludes member accounts. The three-account password example illustrates possible multiple records per action (December lines 20, 235–261). Compared with November’s action list (lines 28–142), December documents user access since October 15 with `2026-10-28.preview` or later, email verification, password reset requests, two-step authentication method additions, removals and resets, payout, App, Connect, data export and event destination actions since November 23, and Radar actions since December 11 (December lines 60–68, 93–151, 172–229). Both list updates to existing two-step authentication methods (November line 114, December line 125). Both retain Read permission, six-month retention, at least 10 minutes before list visibility and up to 10 days of polling with the stored URL and unchanged filters before restarting pagination (November lines 20, 144, 152–158, December lines 20, 28, 261–267)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:25:11+00:00",
+    "job": "S0007",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d08fe88e831697500fc3bd6a399d97aae3205326304a1ed27576781fbbc6f5d5",
+    "deadline": 165,
+    "bytes": 59217,
+    "thread_sha256": "798c9e3fd75a831688bf05c81eebfcba8037b9714384c0bdba13f7775de582fd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22161,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1205,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:41+00:00",
+    "elapsed": 30.397444542031735,
+    "answer": "6d5b1ee794fb9f496d1d364c6d6c095905cc95258905741eba8b0aae12059fd5"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:25:11+00:00",
+    "job": "S0007",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d08fe88e831697500fc3bd6a399d97aae3205326304a1ed27576781fbbc6f5d5",
+    "deadline": 165,
+    "bytes": 59217,
+    "thread_sha256": "798c9e3fd75a831688bf05c81eebfcba8037b9714384c0bdba13f7775de582fd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22161,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1205,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:41+00:00",
+    "elapsed": 30.397444542031735,
+    "answer": "6d5b1ee794fb9f496d1d364c6d6c095905cc95258905741eba8b0aae12059fd5"
+  },
+  "source/approved.json": {
+    "job": "S0007",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S0007",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Activity Logs API\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/activity-logs\"\nraw_files:\n  - \"stripe-activity-logs-2026-12-29.md\"\n  - \"stripe-changelog-endive-2026-09-30-adds-authentication-and-money-movement-actions-to-activity-logs-2026-11-07.md\"\n  - \"stripe-changelog-dahlia-2026-07-29-activity-logs-scim-and-sso-user-role-change-actions-2026-11-07.md\"\n  - \"stripe-activity-logs-2026-11-07.md\"\ntags: [stripe, activity-logs, account-security, audit, iam]\n---\n\n## December 29, 2026 · Activity logs\n\nThe Activity Logs API lets you audit Stripe account security events. For an organization-wide stream, request both `@self` and `@organization_members` in `logs_from` because the default excludes member accounts.\n\nUse a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Organization requests require an organization API key with that permission and `2026-11-18.preview` or a later version supporting `logs_from`.\n\n- `logs_from` cannot be empty. `@organization_members` alone excludes direct organization activity. Targeting an account with `Stripe-Context` returns only that account’s logs and precludes `@organization_members`. One identity action can produce distinct records across accounts. Use each record’s `id` and `context` to distinguish them.\n- Allow at least 10 minutes for list visibility plus the polling interval for alerts. Reuse `next_page_url` with unchanged filters for up to 10 days, then restart pagination. Changing filters with the same token returns `400` with `invalid_fields`. Retrieval by ID returns `not_found` for missing records, records outside the six-month retention window or records belonging to another account.\n\nNovember 7, 2026 required `2026-09-30.preview` and described ascending `created` order (lines 20, 150–152). December 29, 2026 requires `2026-11-18.preview`, documents organization scope and no longer states a sort order (lines 20, 235–261). Both retain Read permission, six-month retention, the minimum 10-minute list delay and the 10-day polling URL limit (November lines 20, 144, 152–158, December lines 20, 28, 261–267). The December action list adds user access, email verification, password reset requests, two-step authentication method additions, removals and resets, payout configuration, Apps, Connect, data export requests, event destinations and Radar (November lines 28–142, December lines 60–68, 93–151, 172–229). Updates to existing two-step authentication methods were already listed in November (November line 114, December line 125).\n\nEvidence — [[raw/stripe-activity-logs-2026-12-29|Activity logs, December 29]] · Get started, line 20. Tracked action types, lines 22–229. Retrieve organization activity, lines 237–257. Event availability through Use cases, lines 259–280.\n\nRelated — [[stripe]] · [[stripe-security]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes preview API access to an account’s security history. Activity Logs include an actor, timestamp, affected resources and contextual details. The guide requires a secret API key with **Activity logs → Read** and `Stripe-Version: 2026-09-30.preview` for requests. Stripe retains logs for six months (raw lines 7–24 and 144–148).\n\n## List, poll and retrieve\n\n- List results are in ascending `created` order. Events take at least 10 minutes to appear in the list. The polling interval adds to the delay.\n- The list always returns `next_page_url`, including at the end of available logs. Persist it and reuse it to poll for up to 10 days. After that, restart pagination from the beginning. Reuse the original filters with the page token. Changed filters return HTTP 400 with `invalid_fields`.\n- Retrieving a log by ID returns `not_found` if it does not exist, is outside the six-month window, or does not belong to the requested account.\n\nSee raw lines 146–170 for access and monitoring behavior.\n\n- [[raw/stripe-changelog-dahlia-2026-05-27-activity-logs-api-retrieve-endpoint-2026-11-07]] — 2026-05-27.preview reference. Dated Activity Logs Retrieve introduction preview.\n\n- [[source-stripe-activity-logs#September 2026 preview Activity Logs authentication and money movement actions]] — 2026-09-30.preview reference. Dated Activity Logs action additions and separate access conditions.\n\n## Action coverage\n\nThe API returns the action types listed in the guide. Additional SDK enum values do not establish API coverage. Filter by `action_groups` for the group in `details.type`, or use `actions` for the individual log `type` (raw lines 22–26).\n\nThe list covers API key, invitations and roles, SSO, SCIM groups, profiles, account security, authentication, and Issuing actions. Account key rotation may be absent. If logged, it appears as a deletion and a creation. Revealing a sandbox key does not produce the live-mode key-view action. Coverage dates vary by action group. See raw lines 28–142 for the dates, action names and Issuing related-object conditions.\n\n### July 2026 preview Activity Logs SCIM and SSO role actions\n\nThe July 29, 2026 preview adds SCIM and SSO user-role update and deletion actions to Activity Logs. The changelog uses the returned `details.user_roles.source` field to distinguish where a role change was made. Its three values are `dashboard` for Stripe Dashboard, `scim` for SCIM and `sso` for SSO (changelog raw lines 9–17).\n\nThe REST row adds the field on the Activity Log object and the seven SDK tables list their corresponding object bindings. Direct REST upgrade uses `Stripe-Version: 2026-07-29.preview`. This is returned audit metadata. The release gives no server-side `source` filter, full payload, action identifiers, nullability or backfill rule. The November guide above separately describes action filters, coverage and its request version. See [[source-stripe-api-changelog#Named release families and preview companions|API changelog navigation]] (changelog raw lines 21–78).\n\n- [[source-stripe-get-started-account-sso-scim#November 2026 Stripe SCIM provisioning]] — SCIM user and group lifecycle, organization scope and role assignment.\n\n### September 2026 preview Activity Logs authentication and money movement actions\n\nThe September 30, 2026 preview adds `sso`, `scim`, `user_profile`, `account_security`, `authentication`, `payout` and `issuing` to both the Activity Logs List `action_groups` filter and the returned `details.type` enum. It adds 50 individual action values to the object’s `type` and the List `actions` filter. The REST row includes, for example, `user_auth_challenge_failed`, `payout_destination_added` and `issuing_card_created` (changelog raw lines 9–13 and 29–40).\n\nThe five new structured `details` branches are `sso`, `scim`, `user_profile`, `account_security` and `authentication`. The prose gives examples such as SSO enforcement levels, SCIM group membership changes and the authentication challenge type. `actor.type=stripe_action` identifies an action by a Stripe system or support. `related_object` carries the related resource’s ID and type, and `request` carries the ID of the API request that initiated the action (raw lines 15–21 and 29–39).\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.preview` (raw lines 122–129). The release leaves availability dates and backfill per action, field presence per entry, related-resource access, and delivery unspecified. See [[#List, poll and retrieve|List, poll and retrieve]] for the guide’s separate access and polling conditions.\n\n## Related API references\n\n- [Activity Logs API overview](https://docs.stripe.com/api/v2/iam/activity-logs.md?api-version=2026-09-30.preview)\n- [List activity logs](https://docs.stripe.com/api/v2/iam/activity-logs/list.md?api-version=2026-09-30.preview)\n- [Retrieve an activity log](https://docs.stripe.com/api/v2/iam/activity-logs/retrieve.md?api-version=2026-09-30.preview)\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-programmatic-access-to-activity-logs-2026-11-07]] — 2026-04-22.preview reference. Dated Activity Logs API preview and separate operational routes.\n\n## Raw Sources\n\n- [[raw/stripe-activity-logs-2026-12-29|December 29, 2026 · Activity logs]]\n\n- [[raw/stripe-changelog-endive-2026-09-30-adds-authentication-and-money-movement-actions-to-activity-logs-2026-11-07|September 2026 preview Activity Logs authentication and money movement actions]]\n- [[raw/stripe-changelog-dahlia-2026-07-29-activity-logs-scim-and-sso-user-role-change-actions-2026-11-07|July 2026 preview Activity Logs SCIM and SSO user role changes]]\n- [[raw/stripe-activity-logs-2026-11-07|Stripe Activity Logs guide, captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "Include the `Stripe-Version: 2026-11-18.preview` header in all requests.",
+          "location": "L20"
+        },
+        {
+          "text": "If you omit `logs_from`, the API defaults to `[\"@self\"]` and excludes member account logs.",
+          "location": "L247"
+        },
+        {
+          "text": "Requests that use `Stripe-Context` to target a specific account retrieve that account’s logs instead, and don’t support `@organization_members`.",
+          "location": "L257"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0007-route",
+            "target_path": "wiki/concepts/stripe-security.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-activity-logs#December 29, 2026 · Activity logs|Activity logs]] — Activity Logs preview guide covering how to include member accounts in organization audits with `logs_from` on `2026-11-18.preview` or a later supporting version.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-activity-logs-2026-12-29.md",
+      "raw_sha256": "4a2e52fdcf433db84876eb02d05b9dd758f15e59f386af50d3b4c2c8cf8ab4eb",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 20,
+          "text": "Include the `Stripe-Version: 2026-11-18.preview` header in all requests."
+        },
+        {
+          "line": 247,
+          "text": "If you omit `logs_from`, the API defaults to `[\"@self\"]` and excludes member account logs."
+        },
+        {
+          "line": 257,
+          "text": "Requests that use `Stripe-Context` to target a specific account retrieve that account’s logs instead, and don’t support `@organization_members`."
+        }
+      ],
+      "summary": "The Activity Logs API lets you audit Stripe account security events. For an organization-wide stream, request both `@self` and `@organization_members` in `logs_from` because the default excludes member accounts.",
+      "details": "Use a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Organization requests require an organization API key with that permission and `2026-11-18.preview` or a later version supporting `logs_from`.\n\n- `logs_from` cannot be empty. `@organization_members` alone excludes direct organization activity. Targeting an account with `Stripe-Context` returns only that account’s logs and precludes `@organization_members`. One identity action can produce distinct records across accounts. Use each record’s `id` and `context` to distinguish them.\n- Allow at least 10 minutes for list visibility plus the polling interval for alerts. Reuse `next_page_url` with unchanged filters for up to 10 days, then restart pagination. Changing filters with the same token returns `400` with `invalid_fields`. Retrieval by ID returns `not_found` for missing records, records outside the six-month retention window or records belonging to another account.",
+      "change": "November 7, 2026 required `2026-09-30.preview` and described ascending `created` order (lines 20, 150–152). December 29, 2026 requires `2026-11-18.preview`, documents organization scope and no longer states a sort order (lines 20, 235–261). Both retain Read permission, six-month retention, the minimum 10-minute list delay and the 10-day polling URL limit (November lines 20, 144, 152–158, December lines 20, 28, 261–267). The December action list adds user access, email verification, password reset requests, two-step authentication method additions, removals and resets, payout configuration, Apps, Connect, data export requests, event destinations and Radar (November lines 28–142, December lines 60–68, 93–151, 172–229). Updates to existing two-step authentication methods were already listed in November (November line 114, December line 125).",
+      "locator": "Get started, line 20. Tracked action types, lines 22–229. Retrieve organization activity, lines 237–257. Event availability through Use cases, lines 259–280.",
+      "caption": "Activity Logs preview guide covering how to include member accounts in organization audits with `logs_from` on `2026-11-18.preview` or a later supporting version.",
+      "definition": "",
+      "answers": [
+        "To audit account security activity, use a secret API key with **Activity logs → Read** and send `Stripe-Version: 2026-11-18.preview` on every request. Logs identify the actor, timestamp, affected resources and context. For organization activity, use an organization API key with Read permission and `2026-11-18.preview` or a later version supporting `logs_from`. Omission returns only direct organization logs. Specify both `@self` and `@organization_members` for organization-wide activity, or `@organization_members` for member accounts alone. An empty array is invalid. Targeting one account with `Stripe-Context` returns only that account’s logs and precludes `@organization_members`. One identity action can yield multiple records with distinct IDs and account contexts. List visibility takes at least 10 minutes, and polling adds delay. Retrieval by ID returns `not_found` for missing records, records outside the six-month retention window or records belonging to another account (December 29, 2026, lines 20, 28, 233–261, 269–279).",
+        "November 7, 2026 specified `2026-09-30.preview` and ascending `created` order (lines 20, 150–152). December 29, 2026 specifies `2026-11-18.preview` for requests and omits the ordering statement. It newly explains that organization callers need an organization API key with **Activity logs → Read** and `2026-11-18.preview` or a later version supporting `logs_from`. Include both `@self` and `@organization_members` to cover the organization and its accounts. The default excludes member accounts. The three-account password example illustrates possible multiple records per action (December lines 20, 235–261). Compared with November’s action list (lines 28–142), December documents user access since October 15 with `2026-10-28.preview` or later, email verification, password reset requests, two-step authentication method additions, removals and resets, payout, App, Connect, data export and event destination actions since November 23, and Radar actions since December 11 (December lines 60–68, 93–151, 172–229). Both list updates to existing two-step authentication methods (November line 114, December line 125). Both retain Read permission, six-month retention, at least 10 minutes before list visibility and up to 10 days of polling with the stored URL and unchanged filters before restarting pagination (November lines 20, 144, 152–158, December lines 20, 28, 261–267)."
+      ]
+    },
+    "review": {
+      "job_id": "S0007",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing security topic contains no conflicting Activity Logs instruction. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. The comparison correctly distinguishes the revised preview header, newly documented organization scope and expanded action coverage from unchanged permissions, retention and polling limits. It accurately describes the removal of the ordering statement without inferring a runtime change. The organization defaults, account targeting exception, possible multiple records and retrieval errors match the December guide. All three quotes match current lines 20, 247 and 257. The local checks reported no findings, and independent review found no material omissions or misleading claims.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0007-route"
+      ]
+    },
+    "review_sha256": "2ed0dfb60abd9634612c07a65caba2a895bba910985a6265ef8699adf7c65faa",
+    "worker_sha256": "6d5b1ee794fb9f496d1d364c6d6c095905cc95258905741eba8b0aae12059fd5",
+    "baseline": "1e95501a1848fe67f18a90afc9893ee572db228751aed49f7885f15698abe84f"
+  }
+}

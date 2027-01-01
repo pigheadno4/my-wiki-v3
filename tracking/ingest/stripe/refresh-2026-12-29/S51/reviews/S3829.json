@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3829",
+    "stage": "source",
+    "raw_sha256": "b2e3a6a3d99f979a2af470280cdefebd77a7937399e93101d27bda443634e9bc",
+    "result_sha256": "133a1274c4cb7916c8ed00f2c07a9ff32f3f5aeb269e94f424e15c67a99ce1a5",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3829",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payments-checkout-subscriptions-update-payment-details.md",
+    "canonical_url": "https://docs.stripe.com/payments/checkout/subscriptions/update-payment-details",
+    "raw_path": "raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29.md",
+    "raw_sha256": "b2e3a6a3d99f979a2af470280cdefebd77a7937399e93101d27bda443634e9bc",
+    "concept": "stripe-subscriptions",
+    "source_baseline": "62df39e55be2ea2ee110cbc5c4816737b557dcf1b5912630acf4ac70cf41e6da",
+    "concept_baseline": "eb1f4646c3ee5d1a713de1fc3c111f33d0f3f919d7e12484037bfb63abd2d90e"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3829",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Update subscription payment details with Checkout\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/subscriptions/update-payment-details\"\nraw_files:\n  - \"stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29.md\"\n  - \"stripe-payments-checkout-subscriptions-update-payment-details-2026-11-07.md\"\ntags: [stripe, subscriptions]\n---\n\n## December 29, 2026 · Update payment details\n\nUse Stripe Checkout in `setup` mode to collect a new payment method, then update the Customer or Subscription default through the REST API for future invoices. A Subscription default takes precedence over the Customer default for that subscription.\n\n- When creating the Session on the server, pass `currency`, usually the subscription’s currency, so Checkout can choose which methods to offer. To specify methods yourself, pass `allowed_payment_method_types` and omit `currency`. The example carries the existing subscription ID in `setup_intent_data.metadata`, but you can provide it to the server another way. (L31–48)\n- Redirect the customer to the Session URL. After completion, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `success_url`. Webhooks cover customers who close the tab before returning. Retrieve or synchronously expand `setup_intent` to obtain the PaymentMethod ID. (L51–57, L102–116, L154–193)\n- Set `invoice_settings.default_payment_method` on the Customer for a customer-wide default or `default_payment_method` on the Subscription for a single subscription. The test-mode SetupIntent example shows successful setup, which does not establish invoice payment. (L163–188, L195–228)\n\nOn November 7, 2026, the guide specified `mode=setup` and showed neither `currency` nor an explicit payment method list in the Session request (L31–48). On December 29, 2026, it explains how to choose between passing `currency` for Checkout selection and passing `allowed_payment_method_types` without `currency` for explicit selection. The example uses `usd` (L31–49). The Subscription default still overrides the Customer default (November 7 L194–203, December 29 L195–204).\n\nEvidence — [[raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29|Update payment details, December 29]] · Create a Checkout Session [Server-side], L31–49, especially L33 and L45. Set a default payment method [Server-side], L195–228.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide explains how to collect a new payment method for an existing subscription through setup-mode Checkout, then use the REST API to change the default for future invoices at the Customer or Subscription level.\n\n## Key takeaways and detail locators\n\n- The server creates a Checkout Session with `mode=setup` and includes `{CHECKOUT_SESSION_ID}` in the `success_url`. The example passes the existing subscription ID through `setup_intent_data.metadata`, but the server can receive it another way. The client redirects the customer to the returned Session URL. (L31–56)\n- After Checkout completes, the server can obtain the Session from a `checkout.session.completed` webhook or retrieve it using the Session ID from the success URL. Webhooks cover customers who close the tab before the redirect. (L101–115)\n- Retrieve the SetupIntent using the Session’s `setup_intent` ID to obtain the PaymentMethod ID, Customer ID and, in this example, the subscription ID from metadata. A synchronous Session request can expand the SetupIntent to avoid a second request. (L153–192)\n- Update `invoice_settings.default_payment_method` through `/v1/customers/:id` for the customer’s future invoices, or update `default_payment_method` through `/v1/subscriptions/:id` for one subscription. The subscription setting takes precedence over the customer default for that subscription’s future invoices. (L194–230)\n- The example webhook and SetupIntent payloads use test mode. The successful setup example does not establish that a live invoice was paid or that a failed payment was recovered. (L117–148, L162–188, L234–236)\n\n## Related\n\n- [[stripe]]\n- [[stripe-subscriptions]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29|December 29, 2026 · Update payment details]]\n\n- [[raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-11-07|payments/checkout/subscriptions/update-payment-details · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "usually the currency of the subscription you’re updating, so Checkout can determine which payment methods to offer.",
+        "location": "L33"
+      },
+      {
+        "text": "To offer specific payment methods instead, pass [allowed_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-allowed_payment_method_types) and omit `currency`.",
+        "location": "L33"
+      },
+      {
+        "text": "overriding any `invoice_settings.default_payment_method` set on the associated Customer.",
+        "location": "L204"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3829-route",
+          "target_path": "wiki/concepts/stripe-subscriptions.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payments-checkout-subscriptions-update-payment-details#December 29, 2026 · Update payment details|Update payment details]] — December 2026 Stripe Checkout guide to choosing payment methods in setup mode and updating Customer or Subscription defaults for future invoices.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29.md",
+    "raw_sha256": "b2e3a6a3d99f979a2af470280cdefebd77a7937399e93101d27bda443634e9bc",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3829",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the setup-mode Checkout flow, subsequent REST updates and Subscription default precedence. December 29 L33 and L45 establish the added payment method selection guidance and illustrative currency. November 7 L31–48 leaves that choice unspecified. The chapter and both standalone answers preserve the relevant scope, distinguish successful setup from invoice payment and avoid inferring an API enforcement change. All three quotes match their stated locations. The reciprocal link targets the correct dated chapter and accurately describes its purpose. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3829-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:41:14+00:00",
+    "job": "S3829",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9b94226d471e2fd1d503c9a944fe6e0d3d26bb7d3180a71f9f0d4e353bad9536",
+    "deadline": 165,
+    "bytes": 53862,
+    "thread_sha256": "1aa876c6826778760a82d154e7b45f94f60a2096b844311b365ce277d15b3d07",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21235,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 177,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:41:37+00:00",
+    "elapsed": 22.94587374990806,
+    "answer": "64d589a7383f37bf0560705795d8b0ca70c0624f6756518976c1ee50c5d969d8"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:41:14+00:00",
+    "job": "S3829",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "9b94226d471e2fd1d503c9a944fe6e0d3d26bb7d3180a71f9f0d4e353bad9536",
+    "deadline": 165,
+    "bytes": 53862,
+    "thread_sha256": "1aa876c6826778760a82d154e7b45f94f60a2096b844311b365ce277d15b3d07",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21235,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 177,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:41:37+00:00",
+    "elapsed": 22.94587374990806,
+    "answer": "64d589a7383f37bf0560705795d8b0ca70c0624f6756518976c1ee50c5d969d8"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 33,
+        "text": "usually the currency of the subscription you’re updating, so Checkout can determine which payment methods to offer."
+      },
+      {
+        "line": 33,
+        "text": "To offer specific payment methods instead, pass [allowed_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-allowed_payment_method_types) and omit `currency`."
+      },
+      {
+        "line": 204,
+        "text": "overriding any `invoice_settings.default_payment_method` set on the associated Customer."
+      }
+    ],
+    "summary": "Use Stripe Checkout in `setup` mode to collect a new payment method, then update the Customer or Subscription default through the REST API for future invoices. A Subscription default takes precedence over the Customer default for that subscription.",
+    "details": "- When creating the Session on the server, pass `currency`, usually the subscription’s currency, so Checkout can choose which methods to offer. To specify methods yourself, pass `allowed_payment_method_types` and omit `currency`. The example carries the existing subscription ID in `setup_intent_data.metadata`, but you can provide it to the server another way. (L31–48)\n- Redirect the customer to the Session URL. After completion, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `success_url`. Webhooks cover customers who close the tab before returning. Retrieve or synchronously expand `setup_intent` to obtain the PaymentMethod ID. (L51–57, L102–116, L154–193)\n- Set `invoice_settings.default_payment_method` on the Customer for a customer-wide default or `default_payment_method` on the Subscription for a single subscription. The test-mode SetupIntent example shows successful setup, which does not establish invoice payment. (L163–188, L195–228)",
+    "change": "On November 7, 2026, the guide specified `mode=setup` and showed neither `currency` nor an explicit payment method list in the Session request (L31–48). On December 29, 2026, it explains how to choose between passing `currency` for Checkout selection and passing `allowed_payment_method_types` without `currency` for explicit selection. The example uses `usd` (L31–49). The Subscription default still overrides the Customer default (November 7 L194–203, December 29 L195–204).",
+    "locator": "Create a Checkout Session [Server-side], L31–49, especially L33 and L45. Set a default payment method [Server-side], L195–228.",
+    "caption": "December 2026 Stripe Checkout guide to choosing payment methods in setup mode and updating Customer or Subscription defaults for future invoices.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how to collect a replacement payment method for an existing subscription using `mode=setup` and then update the default for future invoices through the REST API. To limit the change to one subscription, identify that subscription and set its `default_payment_method`. This overrides the Customer’s `invoice_settings.default_payment_method` for that subscription. Checkout completion alone does not establish invoice payment. (L7–11, L31–48, L102–116, L163–188, L195–228)",
+      "On November 7, 2026, Stripe’s setup-mode Session instructions and example left payment method selection unspecified (L31–48). On December 29, 2026, Stripe directs the server to pass `currency`, usually the subscription’s currency, for Checkout to select methods, or to pass `allowed_payment_method_types` and omit `currency` to offer specific methods (L31–49, especially L33). Choose the request fields according to who selects the methods. The example’s `usd` is illustrative. The captures establish a documentation change, not a new API enforcement date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:40:43+00:00",
+    "job": "S3829",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e3882a2573ee4a2e8ed1954739bf22bd14071f35460d52e721956123cdd9e577",
+    "deadline": 165,
+    "bytes": 46824,
+    "thread_sha256": "1d8bdc7660295ff0e3d945a167cef7baa2bee7c7ce21300b65bf421a1cac5121",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19529,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 788,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:41:14+00:00",
+    "elapsed": 31.215053458930925,
+    "answer": "63feb8dc67d161457ef736c58a14b6380794740e2016a0dbe779db4ca42c4eba"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:40:43+00:00",
+    "job": "S3829",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e3882a2573ee4a2e8ed1954739bf22bd14071f35460d52e721956123cdd9e577",
+    "deadline": 165,
+    "bytes": 46824,
+    "thread_sha256": "1d8bdc7660295ff0e3d945a167cef7baa2bee7c7ce21300b65bf421a1cac5121",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19529,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 788,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:41:14+00:00",
+    "elapsed": 31.215053458930925,
+    "answer": "63feb8dc67d161457ef736c58a14b6380794740e2016a0dbe779db4ca42c4eba"
+  },
+  "source/approved.json": {
+    "job": "S3829",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3829",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Update subscription payment details with Checkout\"\ntype: source\ndate_ingested: 2026-12-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/checkout/subscriptions/update-payment-details\"\nraw_files:\n  - \"stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29.md\"\n  - \"stripe-payments-checkout-subscriptions-update-payment-details-2026-11-07.md\"\ntags: [stripe, subscriptions]\n---\n\n## December 29, 2026 · Update payment details\n\nUse Stripe Checkout in `setup` mode to collect a new payment method, then update the Customer or Subscription default through the REST API for future invoices. A Subscription default takes precedence over the Customer default for that subscription.\n\n- When creating the Session on the server, pass `currency`, usually the subscription’s currency, so Checkout can choose which methods to offer. To specify methods yourself, pass `allowed_payment_method_types` and omit `currency`. The example carries the existing subscription ID in `setup_intent_data.metadata`, but you can provide it to the server another way. (L31–48)\n- Redirect the customer to the Session URL. After completion, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `success_url`. Webhooks cover customers who close the tab before returning. Retrieve or synchronously expand `setup_intent` to obtain the PaymentMethod ID. (L51–57, L102–116, L154–193)\n- Set `invoice_settings.default_payment_method` on the Customer for a customer-wide default or `default_payment_method` on the Subscription for a single subscription. The test-mode SetupIntent example shows successful setup, which does not establish invoice payment. (L163–188, L195–228)\n\nOn November 7, 2026, the guide specified `mode=setup` and showed neither `currency` nor an explicit payment method list in the Session request (L31–48). On December 29, 2026, it explains how to choose between passing `currency` for Checkout selection and passing `allowed_payment_method_types` without `currency` for explicit selection. The example uses `usd` (L31–49). The Subscription default still overrides the Customer default (November 7 L194–203, December 29 L195–204).\n\nEvidence — [[raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29|Update payment details, December 29]] · Create a Checkout Session [Server-side], L31–49, especially L33 and L45. Set a default payment method [Server-side], L195–228.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide explains how to collect a new payment method for an existing subscription through setup-mode Checkout, then use the REST API to change the default for future invoices at the Customer or Subscription level.\n\n## Key takeaways and detail locators\n\n- The server creates a Checkout Session with `mode=setup` and includes `{CHECKOUT_SESSION_ID}` in the `success_url`. The example passes the existing subscription ID through `setup_intent_data.metadata`, but the server can receive it another way. The client redirects the customer to the returned Session URL. (L31–56)\n- After Checkout completes, the server can obtain the Session from a `checkout.session.completed` webhook or retrieve it using the Session ID from the success URL. Webhooks cover customers who close the tab before the redirect. (L101–115)\n- Retrieve the SetupIntent using the Session’s `setup_intent` ID to obtain the PaymentMethod ID, Customer ID and, in this example, the subscription ID from metadata. A synchronous Session request can expand the SetupIntent to avoid a second request. (L153–192)\n- Update `invoice_settings.default_payment_method` through `/v1/customers/:id` for the customer’s future invoices, or update `default_payment_method` through `/v1/subscriptions/:id` for one subscription. The subscription setting takes precedence over the customer default for that subscription’s future invoices. (L194–230)\n- The example webhook and SetupIntent payloads use test mode. The successful setup example does not establish that a live invoice was paid or that a failed payment was recovered. (L117–148, L162–188, L234–236)\n\n## Related\n\n- [[stripe]]\n- [[stripe-subscriptions]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29|December 29, 2026 · Update payment details]]\n\n- [[raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-11-07|payments/checkout/subscriptions/update-payment-details · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "usually the currency of the subscription you’re updating, so Checkout can determine which payment methods to offer.",
+          "location": "L33"
+        },
+        {
+          "text": "To offer specific payment methods instead, pass [allowed_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-allowed_payment_method_types) and omit `currency`.",
+          "location": "L33"
+        },
+        {
+          "text": "overriding any `invoice_settings.default_payment_method` set on the associated Customer.",
+          "location": "L204"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3829-route",
+            "target_path": "wiki/concepts/stripe-subscriptions.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payments-checkout-subscriptions-update-payment-details#December 29, 2026 · Update payment details|Update payment details]] — December 2026 Stripe Checkout guide to choosing payment methods in setup mode and updating Customer or Subscription defaults for future invoices.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-checkout-subscriptions-update-payment-details-2026-12-29.md",
+      "raw_sha256": "b2e3a6a3d99f979a2af470280cdefebd77a7937399e93101d27bda443634e9bc",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 33,
+          "text": "usually the currency of the subscription you’re updating, so Checkout can determine which payment methods to offer."
+        },
+        {
+          "line": 33,
+          "text": "To offer specific payment methods instead, pass [allowed_payment_method_types](https://docs.stripe.com/api/checkout/sessions/create.md#create_checkout_session-allowed_payment_method_types) and omit `currency`."
+        },
+        {
+          "line": 204,
+          "text": "overriding any `invoice_settings.default_payment_method` set on the associated Customer."
+        }
+      ],
+      "summary": "Use Stripe Checkout in `setup` mode to collect a new payment method, then update the Customer or Subscription default through the REST API for future invoices. A Subscription default takes precedence over the Customer default for that subscription.",
+      "details": "- When creating the Session on the server, pass `currency`, usually the subscription’s currency, so Checkout can choose which methods to offer. To specify methods yourself, pass `allowed_payment_method_types` and omit `currency`. The example carries the existing subscription ID in `setup_intent_data.metadata`, but you can provide it to the server another way. (L31–48)\n- Redirect the customer to the Session URL. After completion, obtain the Session from `checkout.session.completed` or retrieve it using the ID from `success_url`. Webhooks cover customers who close the tab before returning. Retrieve or synchronously expand `setup_intent` to obtain the PaymentMethod ID. (L51–57, L102–116, L154–193)\n- Set `invoice_settings.default_payment_method` on the Customer for a customer-wide default or `default_payment_method` on the Subscription for a single subscription. The test-mode SetupIntent example shows successful setup, which does not establish invoice payment. (L163–188, L195–228)",
+      "change": "On November 7, 2026, the guide specified `mode=setup` and showed neither `currency` nor an explicit payment method list in the Session request (L31–48). On December 29, 2026, it explains how to choose between passing `currency` for Checkout selection and passing `allowed_payment_method_types` without `currency` for explicit selection. The example uses `usd` (L31–49). The Subscription default still overrides the Customer default (November 7 L194–203, December 29 L195–204).",
+      "locator": "Create a Checkout Session [Server-side], L31–49, especially L33 and L45. Set a default payment method [Server-side], L195–228.",
+      "caption": "December 2026 Stripe Checkout guide to choosing payment methods in setup mode and updating Customer or Subscription defaults for future invoices.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide explains how to collect a replacement payment method for an existing subscription using `mode=setup` and then update the default for future invoices through the REST API. To limit the change to one subscription, identify that subscription and set its `default_payment_method`. This overrides the Customer’s `invoice_settings.default_payment_method` for that subscription. Checkout completion alone does not establish invoice payment. (L7–11, L31–48, L102–116, L163–188, L195–228)",
+        "On November 7, 2026, Stripe’s setup-mode Session instructions and example left payment method selection unspecified (L31–48). On December 29, 2026, Stripe directs the server to pass `currency`, usually the subscription’s currency, for Checkout to select methods, or to pass `allowed_payment_method_types` and omit `currency` to offer specific methods (L31–49, especially L33). Choose the request fields according to who selects the methods. The example’s `usd` is illustrative. The captures establish a documentation change, not a new API enforcement date."
+      ]
+    },
+    "review": {
+      "job_id": "S3829",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the setup-mode Checkout flow, subsequent REST updates and Subscription default precedence. December 29 L33 and L45 establish the added payment method selection guidance and illustrative currency. November 7 L31–48 leaves that choice unspecified. The chapter and both standalone answers preserve the relevant scope, distinguish successful setup from invoice payment and avoid inferring an API enforcement change. All three quotes match their stated locations. The reciprocal link targets the correct dated chapter and accurately describes its purpose. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3829-route"
+      ]
+    },
+    "review_sha256": "64d589a7383f37bf0560705795d8b0ca70c0624f6756518976c1ee50c5d969d8",
+    "worker_sha256": "63feb8dc67d161457ef736c58a14b6380794740e2016a0dbe779db4ca42c4eba",
+    "baseline": "62df39e55be2ea2ee110cbc5c4816737b557dcf1b5912630acf4ac70cf41e6da"
+  }
+}

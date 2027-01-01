@@ -1,0 +1,96 @@
+{
+  "ordered_target": "wiki/sources/source-stripe-api-payment-intents-create.md",
+  "prior": null,
+  "concept": "wiki/concepts/stripe-payment-intents.md",
+  "receipt": {
+    "job_id": "api-payment-intents-create",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Create a PaymentIntent\"\ntype: source\ndate_ingested: 2026-12-20\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/payment_intents/create\"\nraw_files:\n  - \"stripe-api-payment-intents-create-2026-11-07.md\"\ntags: [stripe, payment-intents]\n---\n\n## Overview\n\nThe 2026-11-07 API reference describes creating a PaymentIntent at `/v1/payment_intents`. Creation returns a PaymentIntent and defaults to `confirm=false`. Supply `confirm=true` to attempt confirmation in the same request and use confirmation parameters. The reference covers payment method selection and ownership, customer actions, capture timing and saving payment methods for future use.\n\n## Key takeaways and detail locators\n\n- **Amount and currency** (`## Parameters` → `amount`, `currency`). The capture labels both fields optional without explaining when either can be omitted. The amount is a positive integer in the smallest currency unit, with a minimum of US$0.50 or its equivalent and a maximum of eight digits. Supply a supported lowercase three-letter ISO currency code.\n- **Payment method selection** (`## Parameters` → `allowed_payment_method_types`, `automatic_payment_methods`, `excluded_payment_method_types`, `payment_method_configuration`). Stripe returns compatible entries from the allowlist in the response’s `payment_method_types`, considering other parameters such as currency, amount and customer. Enabling automatic payment methods accepts compatible methods enabled in the Dashboard. The reference also documents exclusions and a configuration ID.\n- **Immediate confirmation** (`# Create a PaymentIntent`, `## Parameters` → `confirm`, `confirmation_token`, `mandate`, `mandate_data`, `off_session`, `return_url`, `error_on_requires_action`). Only requests with `confirm=true` can use `mandate`, `mandate_data`, `off_session`, `return_url` or `error_on_requires_action`. Explicit request values take precedence over corresponding ConfirmationToken properties. Set `off_session=true` when the customer is outside checkout and cannot authenticate. Setting `error_on_requires_action=true` fails the attempt if the Intent enters `requires_action`.\n- **Who confirms** (`## Parameters` → `confirmation_method`, `use_stripe_sdk`). The default `automatic` mode permits confirmation with a publishable key and requires no further confirmation after next actions are handled. In `manual` mode, every attempt requires a secret key. After next actions, the Intent returns to `requires_confirmation` and the server must explicitly confirm again. Set `use_stripe_sdk=true` when confirming on the server and using Stripe.js, iOS or Android SDKs on the client to handle next actions.\n- **Payment method ownership and fallback** (`## Parameters` → `payment_method`, `customer`, `customer_account`, `payment_method_data`). A method already attached to a Customer requires that Customer’s ID in `customer`. Methods attached to other Customers or other Accounts cannot be used. Omitting `payment_method` with `confirm=true` invokes the documented `customer.default_source` fallback for Charges API migration. Stripe recommends supplying `payment_method` explicitly. `payment_method_data` creates a new PaymentMethod that appears on the Intent.\n- **Future use** (`## Parameters` → `setup_future_usage`, `customer`, `customer_account`). Use `on_session` for customer-present-only reuse and `off_session` when the customer might be absent. With `setup_future_usage` set, a non-`card_present` method attaches to the supplied Customer or customer Account after confirmation and completion of required customer actions. For a non-wallet `card_present` payment, Stripe creates and attaches a `generated_card` instead. Without a Customer, the method can still be attached to a Customer after the transaction completes.\n- **Capture and application fees** (`## Parameters` → `capture_method`, `application_fee_amount`). The parameter description identifies `automatic_async` as the default and recommends it for improved latency. `automatic` captures funds when the customer authorizes payment. Where supported, `manual` holds authorized funds for later capture. The application fee collected cannot exceed the total captured.\n- **Statements and receipts** (`## Parameters` → `statement_descriptor`, `statement_descriptor_suffix`, `receipt_email`). For non-card charges, `statement_descriptor` overrides the account default. Setting it for a card charge returns an error. Use `statement_descriptor_suffix` for card charges, which Stripe combines with the account prefix. The reference lists a 22-character maximum for each field. Supplying `receipt_email` for a live-mode payment sends a receipt regardless of email settings.\n- **Example and return value** (`## Request`, `### Response`, `## Returns`). The example request specifies `Stripe-Version: 2026-10-28.endive`. Its non-live response shows `requires_payment_method`, zero amount received and `capture_method` set to `automatic`. The endpoint returns a PaymentIntent object.\n\n> **Warning:** The example response shows `automatic` even though the `capture_method` parameter description names `automatic_async` as the default. Keep the example value separate from the documented default.\n\n## Related\n\n- [[stripe]]\n- [[stripe-payment-intents]]\n\n## Raw Sources\n\n- [[raw/stripe-api-payment-intents-create-2026-11-07|api/payment_intents/create · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "When you use `confirm=true` during creation, it’s equivalent to creating and confirming the PaymentIntent in the same call.",
+        "location": "# Create a PaymentIntent, L11"
+      },
+      {
+        "text": "The PaymentIntent returns to the `requires_confirmation` state after handling `next_action`s, and requires your server to initiate each payment attempt with an explicit confirmation.",
+        "location": "## Parameters, `confirmation_method` → `manual`, L422"
+      },
+      {
+        "text": "Set to `true` to fail the payment attempt if the PaymentIntent transitions into `requires_action`.",
+        "location": "## Parameters, `error_on_requires_action`, L450"
+      },
+      {
+        "text": "If you omit this parameter with `confirm=true`, `customer.default_source` attaches as this PaymentIntent’s payment instrument to improve migration for users of the Charges API.",
+        "location": "## Parameters, `payment_method`, L650"
+      },
+      {
+        "text": "If you don’t provide a Customer, you can still [attach](https://docs.stripe.com/api/payment_methods/attach.md) the payment method to a Customer after the transaction completes.",
+        "location": "## Parameters, `setup_future_usage`, L675"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "api-payment-intents-create",
+          "target_path": "wiki/concepts/stripe-payment-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "Sources",
+          "proposed_markdown": "- [[source-stripe-api-payment-intents-create]] — Add a reciprocal source route under `stripe-payment-intents` → `## Sources` for the 2026-11-07 creation API reference covering immediate confirmation, payment method ownership, future-use attachment and capture defaults. Retain the existing dated SDK and REST version boundaries.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": [
+            "The parameter text names `automatic_async` as the capture default, while the example response shows `automatic`. The example does not establish a different default.",
+            "The capture labels `amount` and `currency` optional but does not specify when omission is valid.",
+            "The example request’s API version and non-live response do not establish successful payment execution or account eligibility for listed payment methods."
+          ]
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-payment-intents-create-2026-11-07.md",
+    "raw_sha256": "0121afab70ff12353f3d010ddfdbfbf8cd1d528e2667aac2a1e0d74ce01eea94",
+    "status": "candidate_ready"
+  },
+  "body": {
+    "quotes": [
+      {
+        "text": "When you use `confirm=true` during creation, it’s equivalent to creating and confirming the PaymentIntent in the same call.",
+        "location": "# Create a PaymentIntent, L11"
+      },
+      {
+        "text": "The PaymentIntent returns to the `requires_confirmation` state after handling `next_action`s, and requires your server to initiate each payment attempt with an explicit confirmation.",
+        "location": "## Parameters, `confirmation_method` → `manual`, L422"
+      },
+      {
+        "text": "Set to `true` to fail the payment attempt if the PaymentIntent transitions into `requires_action`.",
+        "location": "## Parameters, `error_on_requires_action`, L450"
+      },
+      {
+        "text": "If you omit this parameter with `confirm=true`, `customer.default_source` attaches as this PaymentIntent’s payment instrument to improve migration for users of the Charges API.",
+        "location": "## Parameters, `payment_method`, L650"
+      },
+      {
+        "text": "If you don’t provide a Customer, you can still [attach](https://docs.stripe.com/api/payment_methods/attach.md) the payment method to a Customer after the transaction completes.",
+        "location": "## Parameters, `setup_future_usage`, L675"
+      }
+    ],
+    "title": "Create a PaymentIntent",
+    "summary": "The 2026-11-07 API reference describes creating a PaymentIntent at `/v1/payment_intents`. Creation returns a PaymentIntent and defaults to `confirm=false`. Supply `confirm=true` to attempt confirmation in the same request and use confirmation parameters. The reference covers payment method selection and ownership, customer actions, capture timing and saving payment methods for future use.",
+    "details": "- **Amount and currency** (`## Parameters` → `amount`, `currency`). The capture labels both fields optional without explaining when either can be omitted. The amount is a positive integer in the smallest currency unit, with a minimum of US$0.50 or its equivalent and a maximum of eight digits. Supply a supported lowercase three-letter ISO currency code.\n- **Payment method selection** (`## Parameters` → `allowed_payment_method_types`, `automatic_payment_methods`, `excluded_payment_method_types`, `payment_method_configuration`). Stripe returns compatible entries from the allowlist in the response’s `payment_method_types`, considering other parameters such as currency, amount and customer. Enabling automatic payment methods accepts compatible methods enabled in the Dashboard. The reference also documents exclusions and a configuration ID.\n- **Immediate confirmation** (`# Create a PaymentIntent`, `## Parameters` → `confirm`, `confirmation_token`, `mandate`, `mandate_data`, `off_session`, `return_url`, `error_on_requires_action`). Only requests with `confirm=true` can use `mandate`, `mandate_data`, `off_session`, `return_url` or `error_on_requires_action`. Explicit request values take precedence over corresponding ConfirmationToken properties. Set `off_session=true` when the customer is outside checkout and cannot authenticate. Setting `error_on_requires_action=true` fails the attempt if the Intent enters `requires_action`.\n- **Who confirms** (`## Parameters` → `confirmation_method`, `use_stripe_sdk`). The default `automatic` mode permits confirmation with a publishable key and requires no further confirmation after next actions are handled. In `manual` mode, every attempt requires a secret key. After next actions, the Intent returns to `requires_confirmation` and the server must explicitly confirm again. Set `use_stripe_sdk=true` when confirming on the server and using Stripe.js, iOS or Android SDKs on the client to handle next actions.\n- **Payment method ownership and fallback** (`## Parameters` → `payment_method`, `customer`, `customer_account`, `payment_method_data`). A method already attached to a Customer requires that Customer’s ID in `customer`. Methods attached to other Customers or other Accounts cannot be used. Omitting `payment_method` with `confirm=true` invokes the documented `customer.default_source` fallback for Charges API migration. Stripe recommends supplying `payment_method` explicitly. `payment_method_data` creates a new PaymentMethod that appears on the Intent.\n- **Future use** (`## Parameters` → `setup_future_usage`, `customer`, `customer_account`). Use `on_session` for customer-present-only reuse and `off_session` when the customer might be absent. With `setup_future_usage` set, a non-`card_present` method attaches to the supplied Customer or customer Account after confirmation and completion of required customer actions. For a non-wallet `card_present` payment, Stripe creates and attaches a `generated_card` instead. Without a Customer, the method can still be attached to a Customer after the transaction completes.\n- **Capture and application fees** (`## Parameters` → `capture_method`, `application_fee_amount`). The parameter description identifies `automatic_async` as the default and recommends it for improved latency. `automatic` captures funds when the customer authorizes payment. Where supported, `manual` holds authorized funds for later capture. The application fee collected cannot exceed the total captured.\n- **Statements and receipts** (`## Parameters` → `statement_descriptor`, `statement_descriptor_suffix`, `receipt_email`). For non-card charges, `statement_descriptor` overrides the account default. Setting it for a card charge returns an error. Use `statement_descriptor_suffix` for card charges, which Stripe combines with the account prefix. The reference lists a 22-character maximum for each field. Supplying `receipt_email` for a live-mode payment sends a receipt regardless of email settings.\n- **Example and return value** (`## Request`, `### Response`, `## Returns`). The example request specifies `Stripe-Version: 2026-10-28.endive`. Its non-live response shows `requires_payment_method`, zero amount received and `capture_method` set to `automatic`. The endpoint returns a PaymentIntent object.\n\n> **Warning:** The example response shows `automatic` even though the `capture_method` parameter description names `automatic_async` as the default. Keep the example value separate from the documented default.",
+    "concept_note": "Add a reciprocal source route under `stripe-payment-intents` → `## Sources` for the 2026-11-07 creation API reference covering immediate confirmation, payment method ownership, future-use attachment and capture defaults. Retain the existing dated SDK and REST version boundaries.",
+    "warnings": [
+      "The parameter text names `automatic_async` as the capture default, while the example response shows `automatic`. The example does not establish a different default.",
+      "The capture labels `amount` and `currency` optional but does not specify when omission is valid.",
+      "The example request’s API version and non-live response do not establish successful payment execution or account eligibility for listed payment methods."
+    ]
+  },
+  "hash": "a7dfa9877d4dfc33d3dbcf600a9c7e6b7e9892e75a0d7135a88caee31b6c6153",
+  "review": "27f5096499757709c3d6ba0abce9d95cc6e9f5cba98ec5309c20c77417b4da9e"
+}

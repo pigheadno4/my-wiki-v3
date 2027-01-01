@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S1121",
+    "stage": "source",
+    "raw_sha256": "6d6bff68fafff746080e79db0859c3fc17d91b6469b6942332b11ed72efad72f",
+    "result_sha256": "b64164d0eb6417d5d596f44e4ed5f91062ec8ceb373c7009509006accd36946e",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1121",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-batch-api.md",
+    "canonical_url": "https://docs.stripe.com/batch-api",
+    "raw_path": "raw/stripe-batch-api-2026-12-29.md",
+    "raw_sha256": "6d6bff68fafff746080e79db0859c3fc17d91b6469b6942332b11ed72efad72f",
+    "concept": "stripe-batch-jobs",
+    "source_baseline": "96b0dfbe87a41ff089c948404735841360fc1a979ec54ebc0ef9cae589f9d7ba",
+    "concept_baseline": "d93069422d0d862ac07836c61e89e71b37e186935a7ed5f7fdc95b1680c408b0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1121",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Batch Jobs Overview\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/batch-api\"\nraw_files:\n  - \"stripe-batch-api-2026-12-29.md\"\n  - \"stripe-batch-api-2026-11-07.md\"\ntags: [stripe, batch-jobs, bulk-operations, api]\n---\n\n## December 29, 2026 · Batch jobs\n\nStripe Batch Jobs process bulk API requests asynchronously from one JSONL file per supported endpoint. Check the endpoint’s line limit before uploading because some endpoints allow fewer than the default 2 million lines per run.\n\n- Keep files within 5 GB and use only `POST` or `DELETE` for request rows. Split workloads exceeding the endpoint’s line limit into sequential jobs. The overview says over-limit jobs fail validation before any requests run and does not address skipped validation.\n- Upload with `PUT` within 5 minutes of job creation or create a new job after `upload_timeout`. Separate dependent steps and avoid repeated updates to one object because processing order is unspecified. Match results by `id`. Jobs exceeding 7 days enter `timeout` with partial results. Downloads remain available for 30 days after completion.\n\nNovember 7, 2026 described a uniform cap of 2 million lines per run and said exceeding it failed validation and created no resources (line 57). December 29, 2026 describes that figure as the default, identifies lower endpoint limits and says exceeding the applicable limit fails validation without processing any requests (line 57). Both recommend sequential jobs for larger workloads and retain the 5 GB file limit (lines 45 and 57 in both captures).\n\nEvidence — [[raw/stripe-batch-api-2026-12-29|Batch jobs, December 29]] · When to use batch jobs, lines 20–24. How batch jobs work and Supported endpoints, lines 30–39. Limitations, lines 45–63, especially line 57.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe [[stripe|Stripe]] [[stripe-batch-jobs|Batch Jobs]] guide captured November 7, 2026 describes uploading a file to run many API operations asynchronously. A job targets one supported endpoint. The guide recommends batching for migrations and mass updates. Use separate jobs for dependent steps, and avoid multiple updates to the same object within a single job because processing order is unspecified (raw lines 7–39).\n\n## Input, lifecycle and correlation\n\nCreate the job and choose the endpoint, upload the input, monitor status with polling or webhooks, then download the results (raw lines 26–39). The input is JSONL, with a 5 GB maximum and at most 2 million lines per run. Each request uses `POST` or `DELETE` against the selected endpoint. The upload itself uses HTTP `PUT` to the upload URL. Processing and output order are unspecified. Use the client-supplied `id` to correlate each result to its request (raw lines 45–57 and 63).\n\nThe overview says exceeding the line cap fails validation and creates no resources (raw line 57). The [running guide’s input file section](../../raw/stripe-batch-api-create-2026-11-07.md#L90-L95) also gives the cap and describes `validation_failed` before processing. Its [lifecycle table](../../raw/stripe-batch-api-create-2026-11-07.md#L625-L636) limits `validation_failed` to `skip_validation: false`. The captures leave the outcome for an over-cap file with validation skipped unresolved. See [[source-stripe-batch-api-create]] for the separate running guide.\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-batch-jobs-v2-api-2026-11-07]] — 2026-03-25.preview reference. Dated preview v2 Batch Jobs input, lifecycle and correlation.\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-batch-api-delete-method-2026-11-07]] — 2026-04-22.preview reference. Dated Batch API support for DELETE request rows.\n\n## Time limits and partial results\n\nThe upload URL expires five minutes after creation. The job moves to `upload_timeout` if its upload window expires, and you need a new job. Processing is limited to seven days. A job that exceeds it moves to `timeout` with partial output available. Results remain downloadable for 30 days after the job finishes, and obtaining the job again returns a new download URL (raw lines 55–63).\n\n## Related Pages\n\n- [[stripe-batch-jobs]] — Lifecycle, inputs and outcomes.\n- [[source-stripe-batch-api-create]] — Run a batch job.\n- [[source-stripe-batch-api-best-practices]] — Plan and monitor batch workloads.\n\n- [[raw/stripe-batch-api-supported-endpoints-2026-11-07]] — Batch api supported endpoints.\n\n## Related raw API references\n\n- [[raw/stripe-batch-api-supported-endpoints-2026-11-07|Supported endpoints reference]]\n\n## Raw Sources\n\n- [[raw/stripe-batch-api-2026-12-29|December 29, 2026 · Batch jobs]]\n\n- [[raw/stripe-batch-api-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+    "quotes": [
+      {
+        "text": "Each batch job targets a single endpoint, and all requests in the batch go to that endpoint.",
+        "location": "L37"
+      },
+      {
+        "text": "Batch jobs have a default limit of 2 million lines per run, with lower limits for some [supported endpoints](https://docs.stripe.com/batch-api/supported-endpoints.md).",
+        "location": "L57"
+      },
+      {
+        "text": "Jobs that exceed their endpoint’s limit fail validation without processing any requests.",
+        "location": "L57"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1121-route",
+          "target_path": "wiki/concepts/stripe-batch-jobs.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-batch-api#December 29, 2026 · Batch jobs|Batch jobs]] — Stripe Batch Jobs overview covering endpoint-specific line limits, asynchronous file processing and result retrieval.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-batch-api-2026-12-29.md",
+    "raw_sha256": "6d6bff68fafff746080e79db0859c3fc17d91b6469b6942332b11ed72efad72f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1121",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. Line 57 changes the November 7 uniform cap to a December 29 default of 2 million lines with lower limits for some endpoints. The comparison accurately preserves the dated validation wording and leaves skipped validation unresolved. The unchanged file, method, ordering and timing restrictions are accurate. All three quotes match the current lines, and the reciprocal route identifies the correct chapter and scope. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1121-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:51:06+00:00",
+    "job": "S1121",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d9ee1dd06621d55f21483a256cb3e6524d7330fef42b6669f70e72cbba575f5c",
+    "deadline": 165,
+    "bytes": 36471,
+    "thread_sha256": "55f85d88479284fb9f55e6641640b934776d7dfa907dc7e84af829c591e9149e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16990,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 164,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:51:21+00:00",
+    "elapsed": 15.110578334191814,
+    "answer": "c899453f94368404e14add3f230154b75afa331fd38fd22ad7ade3a2c3c61d45"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:51:06+00:00",
+    "job": "S1121",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d9ee1dd06621d55f21483a256cb3e6524d7330fef42b6669f70e72cbba575f5c",
+    "deadline": 165,
+    "bytes": 36471,
+    "thread_sha256": "55f85d88479284fb9f55e6641640b934776d7dfa907dc7e84af829c591e9149e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16990,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 164,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:51:21+00:00",
+    "elapsed": 15.110578334191814,
+    "answer": "c899453f94368404e14add3f230154b75afa331fd38fd22ad7ade3a2c3c61d45"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 37,
+        "text": "Each batch job targets a single endpoint, and all requests in the batch go to that endpoint."
+      },
+      {
+        "line": 57,
+        "text": "Batch jobs have a default limit of 2 million lines per run, with lower limits for some [supported endpoints](https://docs.stripe.com/batch-api/supported-endpoints.md)."
+      },
+      {
+        "line": 57,
+        "text": "Jobs that exceed their endpoint’s limit fail validation without processing any requests."
+      }
+    ],
+    "summary": "Stripe Batch Jobs process bulk API requests asynchronously from one JSONL file per supported endpoint. Check the endpoint’s line limit before uploading because some endpoints allow fewer than the default 2 million lines per run.",
+    "details": "- Keep files within 5 GB and use only `POST` or `DELETE` for request rows. Split workloads exceeding the endpoint’s line limit into sequential jobs. The overview says over-limit jobs fail validation before any requests run and does not address skipped validation.\n- Upload with `PUT` within 5 minutes of job creation or create a new job after `upload_timeout`. Separate dependent steps and avoid repeated updates to one object because processing order is unspecified. Match results by `id`. Jobs exceeding 7 days enter `timeout` with partial results. Downloads remain available for 30 days after completion.",
+    "change": "November 7, 2026 described a uniform cap of 2 million lines per run and said exceeding it failed validation and created no resources (line 57). December 29, 2026 describes that figure as the default, identifies lower endpoint limits and says exceeding the applicable limit fails validation without processing any requests (line 57). Both recommend sequential jobs for larger workloads and retain the 5 GB file limit (lines 45 and 57 in both captures).",
+    "locator": "When to use batch jobs, lines 20–24. How batch jobs work and Supported endpoints, lines 30–39. Limitations, lines 45–63, especially line 57.",
+    "caption": "Stripe Batch Jobs overview covering endpoint-specific line limits, asynchronous file processing and result retrieval.",
+    "definition": "",
+    "answers": [
+      "Use Stripe Batch Jobs for asynchronous migrations or mass updates against one supported endpoint. Separate dependent steps and avoid multiple updates to the same object because processing order is unspecified (December 29, 2026, lines 7–24 and 30–39). Upload a JSONL file of up to 5 GB using `PUT` within 5 minutes of job creation. Request rows allow only `POST` or `DELETE`. Check the endpoint’s line limit, which can be lower than the default 2 million per run, and split larger workloads into sequential jobs. The overview says exceeding that limit fails validation before any requests run and does not specify what happens when validation is skipped. Match results by `id`. Processing times out after 7 days with partial results available, and downloads remain available for 30 days after the job finishes (lines 45–63).",
+      "On November 7, 2026, Stripe described a cap of 2 million lines per batch run and said exceeding it failed validation and created no resources (line 57). On December 29, 2026, Stripe called 2 million the default and documented lower limits for some endpoints. Check the selected endpoint’s limit because exceeding it fails validation without processing any requests (line 57). Neither overview specifies the outcome with validation skipped. Both retain the 5 GB JSONL file limit, one endpoint per job, `POST` or `DELETE` request rows and sequential splitting for excess lines (November 7 and December 29, 2026, lines 45–51 and 57)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:50:39+00:00",
+    "job": "S1121",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e8e4291b63d4569d2098e41ecf6552b02d86ce6cc15dba67d6745f0eca6c94a3",
+    "deadline": 165,
+    "bytes": 30388,
+    "thread_sha256": "100b8525e55e7e8b428a639dfb90327b4595dd1346153ac76d1ca278e41d2071",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15442,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 746,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:51:06+00:00",
+    "elapsed": 27.158974332967773,
+    "answer": "3c0ec9986f4d9e1be4aa2e384eb8d961cbe711721c6b3f3b91d1f7a1c4fbc080"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:50:39+00:00",
+    "job": "S1121",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e8e4291b63d4569d2098e41ecf6552b02d86ce6cc15dba67d6745f0eca6c94a3",
+    "deadline": 165,
+    "bytes": 30388,
+    "thread_sha256": "100b8525e55e7e8b428a639dfb90327b4595dd1346153ac76d1ca278e41d2071",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 15442,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 746,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:51:06+00:00",
+    "elapsed": 27.158974332967773,
+    "answer": "3c0ec9986f4d9e1be4aa2e384eb8d961cbe711721c6b3f3b91d1f7a1c4fbc080"
+  },
+  "source/approved.json": {
+    "job": "S1121",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1121",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Batch Jobs Overview\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/batch-api\"\nraw_files:\n  - \"stripe-batch-api-2026-12-29.md\"\n  - \"stripe-batch-api-2026-11-07.md\"\ntags: [stripe, batch-jobs, bulk-operations, api]\n---\n\n## December 29, 2026 · Batch jobs\n\nStripe Batch Jobs process bulk API requests asynchronously from one JSONL file per supported endpoint. Check the endpoint’s line limit before uploading because some endpoints allow fewer than the default 2 million lines per run.\n\n- Keep files within 5 GB and use only `POST` or `DELETE` for request rows. Split workloads exceeding the endpoint’s line limit into sequential jobs. The overview says over-limit jobs fail validation before any requests run and does not address skipped validation.\n- Upload with `PUT` within 5 minutes of job creation or create a new job after `upload_timeout`. Separate dependent steps and avoid repeated updates to one object because processing order is unspecified. Match results by `id`. Jobs exceeding 7 days enter `timeout` with partial results. Downloads remain available for 30 days after completion.\n\nNovember 7, 2026 described a uniform cap of 2 million lines per run and said exceeding it failed validation and created no resources (line 57). December 29, 2026 describes that figure as the default, identifies lower endpoint limits and says exceeding the applicable limit fails validation without processing any requests (line 57). Both recommend sequential jobs for larger workloads and retain the 5 GB file limit (lines 45 and 57 in both captures).\n\nEvidence — [[raw/stripe-batch-api-2026-12-29|Batch jobs, December 29]] · When to use batch jobs, lines 20–24. How batch jobs work and Supported endpoints, lines 30–39. Limitations, lines 45–63, especially line 57.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe [[stripe|Stripe]] [[stripe-batch-jobs|Batch Jobs]] guide captured November 7, 2026 describes uploading a file to run many API operations asynchronously. A job targets one supported endpoint. The guide recommends batching for migrations and mass updates. Use separate jobs for dependent steps, and avoid multiple updates to the same object within a single job because processing order is unspecified (raw lines 7–39).\n\n## Input, lifecycle and correlation\n\nCreate the job and choose the endpoint, upload the input, monitor status with polling or webhooks, then download the results (raw lines 26–39). The input is JSONL, with a 5 GB maximum and at most 2 million lines per run. Each request uses `POST` or `DELETE` against the selected endpoint. The upload itself uses HTTP `PUT` to the upload URL. Processing and output order are unspecified. Use the client-supplied `id` to correlate each result to its request (raw lines 45–57 and 63).\n\nThe overview says exceeding the line cap fails validation and creates no resources (raw line 57). The [running guide’s input file section](../../raw/stripe-batch-api-create-2026-11-07.md#L90-L95) also gives the cap and describes `validation_failed` before processing. Its [lifecycle table](../../raw/stripe-batch-api-create-2026-11-07.md#L625-L636) limits `validation_failed` to `skip_validation: false`. The captures leave the outcome for an over-cap file with validation skipped unresolved. See [[source-stripe-batch-api-create]] for the separate running guide.\n\n- [[raw/stripe-changelog-dahlia-2026-03-25-batch-jobs-v2-api-2026-11-07]] — 2026-03-25.preview reference. Dated preview v2 Batch Jobs input, lifecycle and correlation.\n\n- [[raw/stripe-changelog-dahlia-2026-04-22-batch-api-delete-method-2026-11-07]] — 2026-04-22.preview reference. Dated Batch API support for DELETE request rows.\n\n## Time limits and partial results\n\nThe upload URL expires five minutes after creation. The job moves to `upload_timeout` if its upload window expires, and you need a new job. Processing is limited to seven days. A job that exceeds it moves to `timeout` with partial output available. Results remain downloadable for 30 days after the job finishes, and obtaining the job again returns a new download URL (raw lines 55–63).\n\n## Related Pages\n\n- [[stripe-batch-jobs]] — Lifecycle, inputs and outcomes.\n- [[source-stripe-batch-api-create]] — Run a batch job.\n- [[source-stripe-batch-api-best-practices]] — Plan and monitor batch workloads.\n\n- [[raw/stripe-batch-api-supported-endpoints-2026-11-07]] — Batch api supported endpoints.\n\n## Related raw API references\n\n- [[raw/stripe-batch-api-supported-endpoints-2026-11-07|Supported endpoints reference]]\n\n## Raw Sources\n\n- [[raw/stripe-batch-api-2026-12-29|December 29, 2026 · Batch jobs]]\n\n- [[raw/stripe-batch-api-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+      "quotes": [
+        {
+          "text": "Each batch job targets a single endpoint, and all requests in the batch go to that endpoint.",
+          "location": "L37"
+        },
+        {
+          "text": "Batch jobs have a default limit of 2 million lines per run, with lower limits for some [supported endpoints](https://docs.stripe.com/batch-api/supported-endpoints.md).",
+          "location": "L57"
+        },
+        {
+          "text": "Jobs that exceed their endpoint’s limit fail validation without processing any requests.",
+          "location": "L57"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1121-route",
+            "target_path": "wiki/concepts/stripe-batch-jobs.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-batch-api#December 29, 2026 · Batch jobs|Batch jobs]] — Stripe Batch Jobs overview covering endpoint-specific line limits, asynchronous file processing and result retrieval.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-batch-api-2026-12-29.md",
+      "raw_sha256": "6d6bff68fafff746080e79db0859c3fc17d91b6469b6942332b11ed72efad72f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 37,
+          "text": "Each batch job targets a single endpoint, and all requests in the batch go to that endpoint."
+        },
+        {
+          "line": 57,
+          "text": "Batch jobs have a default limit of 2 million lines per run, with lower limits for some [supported endpoints](https://docs.stripe.com/batch-api/supported-endpoints.md)."
+        },
+        {
+          "line": 57,
+          "text": "Jobs that exceed their endpoint’s limit fail validation without processing any requests."
+        }
+      ],
+      "summary": "Stripe Batch Jobs process bulk API requests asynchronously from one JSONL file per supported endpoint. Check the endpoint’s line limit before uploading because some endpoints allow fewer than the default 2 million lines per run.",
+      "details": "- Keep files within 5 GB and use only `POST` or `DELETE` for request rows. Split workloads exceeding the endpoint’s line limit into sequential jobs. The overview says over-limit jobs fail validation before any requests run and does not address skipped validation.\n- Upload with `PUT` within 5 minutes of job creation or create a new job after `upload_timeout`. Separate dependent steps and avoid repeated updates to one object because processing order is unspecified. Match results by `id`. Jobs exceeding 7 days enter `timeout` with partial results. Downloads remain available for 30 days after completion.",
+      "change": "November 7, 2026 described a uniform cap of 2 million lines per run and said exceeding it failed validation and created no resources (line 57). December 29, 2026 describes that figure as the default, identifies lower endpoint limits and says exceeding the applicable limit fails validation without processing any requests (line 57). Both recommend sequential jobs for larger workloads and retain the 5 GB file limit (lines 45 and 57 in both captures).",
+      "locator": "When to use batch jobs, lines 20–24. How batch jobs work and Supported endpoints, lines 30–39. Limitations, lines 45–63, especially line 57.",
+      "caption": "Stripe Batch Jobs overview covering endpoint-specific line limits, asynchronous file processing and result retrieval.",
+      "definition": "",
+      "answers": [
+        "Use Stripe Batch Jobs for asynchronous migrations or mass updates against one supported endpoint. Separate dependent steps and avoid multiple updates to the same object because processing order is unspecified (December 29, 2026, lines 7–24 and 30–39). Upload a JSONL file of up to 5 GB using `PUT` within 5 minutes of job creation. Request rows allow only `POST` or `DELETE`. Check the endpoint’s line limit, which can be lower than the default 2 million per run, and split larger workloads into sequential jobs. The overview says exceeding that limit fails validation before any requests run and does not specify what happens when validation is skipped. Match results by `id`. Processing times out after 7 days with partial results available, and downloads remain available for 30 days after the job finishes (lines 45–63).",
+        "On November 7, 2026, Stripe described a cap of 2 million lines per batch run and said exceeding it failed validation and created no resources (line 57). On December 29, 2026, Stripe called 2 million the default and documented lower limits for some endpoints. Check the selected endpoint’s limit because exceeding it fails validation without processing any requests (line 57). Neither overview specifies the outcome with validation skipped. Both retain the 5 GB JSONL file limit, one endpoint per job, `POST` or `DELETE` request rows and sequential splitting for excess lines (November 7 and December 29, 2026, lines 45–51 and 57)."
+      ]
+    },
+    "review": {
+      "job_id": "S1121",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. Line 57 changes the November 7 uniform cap to a December 29 default of 2 million lines with lower limits for some endpoints. The comparison accurately preserves the dated validation wording and leaves skipped validation unresolved. The unchanged file, method, ordering and timing restrictions are accurate. All three quotes match the current lines, and the reciprocal route identifies the correct chapter and scope. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1121-route"
+      ]
+    },
+    "review_sha256": "c899453f94368404e14add3f230154b75afa331fd38fd22ad7ade3a2c3c61d45",
+    "worker_sha256": "3c0ec9986f4d9e1be4aa2e384eb8d961cbe711721c6b3f3b91d1f7a1c4fbc080",
+    "baseline": "96b0dfbe87a41ff089c948404735841360fc1a979ec54ebc0ef9cae589f9d7ba"
+  }
+}

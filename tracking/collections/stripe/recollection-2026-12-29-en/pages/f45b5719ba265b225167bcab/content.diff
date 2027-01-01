@@ -1,0 +1,50 @@
+--- raw/stripe-connect-payout-statement-descriptors-2026-11-07.md
++++ raw/stripe-connect-payout-statement-descriptors-2026-12-29.md
+@@ -12,11 +12,13 @@
+ 
+ ## Default statement descriptor
+ 
+-Connect platforms can configure a platform-wide default statement descriptor in their [Connect settings](https://dashboard.stripe.com/settings/connect/payouts/statement-descriptor), which is also used under certain criteria. Even when the precedence order falls to it, the default statement descriptor configured in your platform’s [Connect settings](https://dashboard.stripe.com/settings/connect/payouts/statement-descriptor) only applies to a connected account’s payout under certain criteria.
++Connect platforms can configure a platform-wide default statement descriptor in their [Connect settings](https://dashboard.stripe.com/settings/connect/payouts/statement-descriptor). The default statement descriptor only applies to a connected account’s payout if the [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) falls to it and the account meets all of the following criteria:
+ 
+-- The connected account belongs to a [platform that pays Stripe fees](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md#identify-fee-collection-responsibility), or you have [platform controls](https://docs.stripe.com/connect/platform-controls-for-stripe-dashboard-accounts.md) for it.
++- The connected account belongs to a [platform that pays Stripe fees](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md), or you have [platform controls](https://docs.stripe.com/connect/platform-controls-for-stripe-dashboard-accounts.md) for it.
+ - The connected account doesn’t have access to the Stripe API. Connected accounts only have access to the Stripe API if they can access the Stripe Dashboard.
+-- The connected account isn’t restricted from using the `read_write` OAuth scope. Connected accounts can use the `read_write` OAuth scope if they have access to the Stripe Dashboard and aren’t explicitly restricted from using it with platform controls.
++- The connected account can’t use the `read_write` OAuth scope.
++
++Because both API access and the `read_write` OAuth scope require access to the Stripe Dashboard, accounts without Dashboard access meet both the API access and OAuth scope criteria.
+ 
+ Unless all of these criteria apply, the statement descriptor defaults to STRIPE. However, this default might be subject to other external factors, such as which bank processed the payout.
+ 
+@@ -29,7 +31,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "payments[payouts][statement_descriptor]=Cactus Payouts"
+ ```
+ 
+@@ -37,15 +39,13 @@
+ 
+ ```json
+ {
+-  "id": "{{ACCOUNT_ID}}",
+   "object": "balance_settings",
+-  ...
+-  "settings": {
+-    "payments": {
+-      "payouts": {
+-        "statement_descriptor": "Cactus Payouts"
+-      }
+-    }
++  "payments": {
++    "payouts": {
++      "statement_descriptor": "Cactus Payouts",
++      ...
++    },
++    ...
+   }
+ }
+ 

@@ -1,0 +1,80 @@
+{
+  "job_id": "get-started-account-sso-google-workspace",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/get-started/account/sso/google-workspace",
+  "raw_path": "raw/stripe-get-started-account-sso-google-workspace-2026-11-07.md",
+  "raw_sha256": "c1b4cb2a3a2959b4826d14531ced3f2e76438516c0f5fbd6635fa2c7faab3f69",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 75
+    },
+    {
+      "start": 76,
+      "end": 154
+    },
+    {
+      "start": 155,
+      "end": 230
+    },
+    {
+      "start": 231,
+      "end": 326
+    }
+  ],
+  "quotes": [
+    {
+      "text": "don’t delete the `TXT` record",
+      "location": "raw/stripe-get-started-account-sso-google-workspace-2026-11-07.md:31"
+    },
+    {
+      "text": "The format is `Stripe-Role-`.",
+      "location": "raw/stripe-get-started-account-sso-google-workspace-2026-11-07.md:102"
+    },
+    {
+      "text": "Existing role assignments carry over when you switch.",
+      "location": "raw/stripe-get-started-account-sso-google-workspace-2026-11-07.md:169"
+    },
+    {
+      "text": "team members with missing or incorrect SAML role attributes can be locked out",
+      "location": "raw/stripe-get-started-account-sso-google-workspace-2026-11-07.md:181"
+    },
+    {
+      "text": "You can’t revoke access for the owner of a Stripe account.",
+      "location": "raw/stripe-get-started-account-sso-google-workspace-2026-11-07.md:271"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 823–830, 898–906 and 4880–4883",
+      "finding": "Indexes Dashboard basics and the proposed Additional Stripe documentation route; no matching Google Workspace setup entry was found."
+    },
+    {
+      "path": "wiki/sources/source-stripe-dashboard-basics.md",
+      "scope": "Organization and account scope; Related Pages",
+      "finding": "Provides a route from team access and organizational scope but does not summarize SAML/DNS or certificate transitions."
+    }
+  ],
+  "findings": [
+    "Set up every sign-in email domain and retain DNS verification TXT after success. Configure the Google SAML app and Stripe URL, issuer, and signing certificate before testing (raw lines 15-63, raw lines 183-216).",
+    "Dashboard role assignment preserves existing access on switching from the IdP; reverting during Required enforcement can lock out even administrators with incorrect or missing assertions (raw lines 167-181).",
+    "The account-specific `none` assertion and blocking authentication in Required mode are separate revocation paths. Rotation tests the new certificate before setting it primary in Stripe (raw lines 260-326)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The provider-specific SAML settings, access lockout and planned certificate change have durable retrieval value absent from the adjacent Dashboard basics source.",
+  "proposed_routing": "Add dated source-stripe-get-started-account-sso-google-workspace under wiki/stripe-index.md#Additional Stripe documentation and cross-link from wiki/sources/source-stripe-dashboard-basics.md#Organization and account scope.",
+  "uncertainties": [
+    "The introduction frames required SSO around IdP role management, while the specific Dashboard-managed roles section documents an alternative and a qualification on changing back. Preserve authentication enforcement separately from role authority (raw line 11, raw lines 167-181, raw lines 218-226).",
+    "The first attribute mapping format is abbreviated, with a full account-suffixed example later. The guide does not establish account-owner revocation or when active sessions end (raw lines 100-113, raw lines 260-275)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/get-started/account/sso/google-workspace, the November 7 Google Workspace guide requires verifying each business sign-in domain with a Stripe TXT record and retaining it after verification because deletion can cost Dashboard access. DNS verification can take 24 hours or more (raw lines 15-35). Configure a Google Workspace custom SAML app with ACS `https://dashboard.stripe.com/login/saml/consume`, entity ID `https://dashboard.stripe.com/saml/metadata`, and Primary Email Name ID with EMAIL format. Stripe uses Google's SSO URL, Entity ID and X.509 certificate. Test before saving, and adjust and retest after failure (raw lines 37-70, raw lines 183-216). For IdP-managed roles, map one custom attribute per Stripe account, set role values in Google and add multiple roles with semicolon separators. Updated SAML roles appear after signing in again (raw line 11, raw lines 72-136). Dashboard-managed roles retain existing access when switching from IdP, and group assignment can use SCIM. Switching back while SSO is Required can lock out users including admins with missing or bad SAML attributes (raw lines 167-181). Off permits regular authentication only, Optional permits both, and Required permits SSO only (raw lines 218-226). The direct login URL takes domain and account ID (raw lines 242-254). Actively revoke an account role with `none` using `Stripe-Role-STRIPE-ACCOUNT-ID` while respecting the account-owner exclusion. In Required mode, blocking IdP authentication provides passive revocation (raw lines 260-275). To rotate, add the new certificate as secondary in Stripe, activate it in Google, sign out of both and test SSO, then set it primary in Stripe with optional old certificate deletion (raw lines 277-326). The capture supplies no live validation or session termination timing.",
+    "Q2": "For https://docs.stripe.com/get-started/account/sso/google-workspace, recommend source_required. Index a dated source-stripe-get-started-account-sso-google-workspace under wiki/stripe-index.md#Additional Stripe documentation, with a route from wiki/sources/source-stripe-dashboard-basics.md#Organization and account scope. The existing Dashboard route identifies team access without the factual provider setup and enforcement/role transitions (raw lines 21-63, raw lines 167-226), account revocation and safe rotation order (raw lines 256-326). Links to organization setup, group roles and lockout troubleshooting are navigation (raw line 35, raw line 177, raw line 181). Preserve account scope, DNS retention, Required-mode regular-login exclusion, the distinction between authenticating and assigning roles, the owner exception and secondary-to-primary test sequence. The full SAML example resolves the initial abbreviated mapping label without showing an observed assertion exchange (raw lines 100-113, raw lines 260-271)."
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "job_id": "connect-w8-w9-tax-forms-connected-accounts",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/w8-w9-tax-forms/connected-accounts",
+  "raw_path": "raw/stripe-connect-w8-w9-tax-forms-connected-accounts-2026-11-07.md",
+  "raw_sha256": "38439ba3bb376748d435a82d15eed3a3eb3694ed1bd48403e06673f52caace71",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 69
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Don’t rely on Stripe to tell your connected accounts about a request.",
+      "location": "raw/stripe-connect-w8-w9-tax-forms-connected-accounts-2026-11-07.md:13"
+    },
+    {
+      "text": "only: ['us_w8_or_w9_tax_form']",
+      "location": "raw/stripe-connect-w8-w9-tax-forms-connected-accounts-2026-11-07.md:33"
+    },
+    {
+      "text": "Stripe doesn’t prefill the TIN, but uses it if the connected account doesn’t enter one.",
+      "location": "raw/stripe-connect-w8-w9-tax-forms-connected-accounts-2026-11-07.md:44"
+    },
+    {
+      "text": "A W-9 from a US connected account satisfies it only after TIN matching confirms the name and TIN",
+      "location": "raw/stripe-connect-w8-w9-tax-forms-connected-accounts-2026-11-07.md:61"
+    },
+    {
+      "text": "A connected account can update its form up to five times in 24 hours.",
+      "location": "raw/stripe-connect-w8-w9-tax-forms-connected-accounts-2026-11-07.md:65"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–23, PSP Indexes and Companies",
+      "finding": "The root catalog routes Stripe documentation through the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 894 and lines 4550–4559",
+      "finding": "Routes Accounts v1 additional verification and the Connect tax reporting Dashboard collection separately."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-enable-w8-w9-tax-forms.md",
+      "scope": "lines 12–29, Dashboard collection, enforcement and CSV",
+      "finding": "Covers creation of a request and enforcement setup, without connected-account submission, state and update details."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-update.md",
+      "scope": "lines 98–106, November 2026 Connect W-8 and W-9 requirements guide",
+      "finding": "Provides separate Accounts v1 API request and verification context."
+    }
+  ],
+  "findings": [
+    "Account-facing completion and acceptance semantics differ by form and account country.",
+    "The guide separates a platform request notification from a Stripe live Express post-submission message and spells out a completion-only embedded filter."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The Dashboard setup and Accounts API routes lack the user-facing channels, post-submit enforcement states and update rate limit.",
+  "proposed_routing": "Add a dated Connected account W-8 and W-9 submission section in wiki/sources/source-stripe-connect-enable-w8-w9-tax-forms.md, indexed at wiki/stripe-index.md#Connect tax reporting and cross-linked to wiki/sources/source-stripe-api-accounts-update.md#November 2026 Connect W-8 and W-9 requirements guide.",
+  "uncertainties": [
+    "The guide gives no account-specific tax classification, verified IRS result or observed enforcement. Existing Accounts v1 collection email wording should not be generalized to all request notifications."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/w8-w9-tax-forms/connected-accounts says requesting a W-8/W-9 creates a connected-account requirement, with the platform expected to notify the account. Completion can use Express Tax forms, hosted onboarding through an Account Link, or embedded onboarding/Notification banner/Account management. The onboarding example filters currently_due with requirements.only containing us_w8_or_w9_tax_form (raw lines 9-37). The account selects the US-person/W-9 or other/W-8 branch unless the platform has fixed the form type. It reviews prefilled information. In the standard W-8 branch an individual completes W-8BEN and an entity completes W-8BEN-E. To claim reduced treaty withholding, select the treaty country, income type and rate. The signer certifies under penalties of perjury and signs electronically. An individual signs with the legal name exactly as it appears on the form. Name, TIN, entity type, country and address on the form must match the connected account’s details. Stripe can use an existing W-9 TIN when omitted without prefilling it; the W-8 cannot show the US as country or a US permanent or mailing address. A post-submission link is emailed only to live Express users (raw lines 39-50). W-8 and non-US account W-9 satisfy the request on submission. A US-account W-9 satisfies it only after IRS name/TIN matching. Mismatch can leave Submitted with a review message; it requires correcting account details and updating the form. A requested correction moves to Needs attention and requires resubmission. Configured enforcement can pause payouts or payouts and payments even while Submitted. Updating a submitted or accepted form creates a new request, with up to five updates in 24 hours (raw lines 52-65). The guide shows no actual form acceptance or enforcement.",
+    "Q2": "Select source_required for https://docs.stripe.com/connect/w8-w9-tax-forms/connected-accounts. Add a dated connected-account submission subsection under the Dashboard W-8/W-9 collection source and index through #Connect tax reporting. Cross-link the existing Accounts v1 request guide. The primary adds direct UI routes, exact embedded filter, form acceptance state and update limit, beyond the existing request and enforcement rules (raw lines 15-37, 52-65). Support, enrollment, onboarding/management component and manage-forms links route to separate docs (raw lines 9-24, 67-69). Preserve account/country distinctions, notification versus post-submission email, Submitted versus accepted, and consequences conditioned on the configured limit (raw lines 13, 43-65)."
+  }
+}

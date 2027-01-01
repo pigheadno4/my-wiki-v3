@@ -1,0 +1,55 @@
+--- raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-11-07.md
++++ raw/stripe-connect-marketplace-tasks-accept-payment-separate-charges-and-transfers-2026-12-29.md
+@@ -10,13 +10,13 @@
+ 
+ This charge type helps marketplaces split payments between multiple parties. For example, a restaurant delivery platform that splits payments between the restaurant and the deliverer.
+ 
+-> [Funds segregation](https://docs.stripe.com/connect/funds-segregation.md) is a private preview feature that keeps payment funds in a protected holding state before you transfer them to connected accounts. This prevents allocated funds from being used for unrelated platform operations. Contact your Stripe account manager to request access.
++> [Funds segregation](https://docs.stripe.com/connect/funds-segregation.md) is a private preview feature that keeps payment funds in a protected holding state before you transfer them to connected accounts. This prevents allocated funds from being used for unrelated platform operations. To request access, contact your Stripe representative or [Stripe sales](https://stripe.com/contact/sales).
+ 
+ ## Create a Checkout Session [Server-side]
+ 
+ A [Checkout Session](https://docs.stripe.com/api/checkout/sessions.md) controls what your customer sees in the payment form such as line items, the order amount and currency, and acceptable payment methods. Add a checkout button to your website that calls a server-side endpoint to create a Checkout Session.
+ 
+-On your server, create a Checkout Session and redirect your customer to the [URL](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-url) returned in the response.
++On your server, create the Checkout Session on your platform account, not on a connected account. For direct HTTP requests, omit the `Stripe-Account` header. Redirect your customer to the [URL](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-url) Stripe returns.
+ 
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+@@ -70,14 +70,16 @@
+ 
+ ## Create a transfer [Server-side]
+ 
+-On your server, send funds from your account to a connected account by creating a [Transfer](https://docs.stripe.com/api/transfers/create.md) and specifying the `transfer_group` used.
++Wait for the payment to succeed. If your business requires delivery before transferring funds, wait for the order to be delivered as well.
++
++Then, create a [Transfer](https://docs.stripe.com/api/transfers/create.md) on your server to send funds from your platform account to the connected account. Set `transfer_group` to the same value as the charge to associate them. By default, your platform’s available balance must cover the transfer amount. See [Transfer options](https://docs.stripe.com/connect/marketplace/tasks/accept-payment/separate-charges-and-transfers.md#transfer-options).
+ 
+ ```curl
+ curl https://api.stripe.com/v1/transfers \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=7000 \
+   -d currency=usd \
+-  -d "destination={{CONNECTEDACCOUNT_ID}}" \
++  -d "destination={{CONNECTED_ACCOUNT_ID}}" \
+   -d transfer_group=ORDER100
+ ```
+ 
+@@ -88,7 +90,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d amount=2000 \
+   -d currency=usd \
+-  -d destination={{OTHER_CONNECTED_ACCOUNT_ID}} \
++  -d "destination={{OTHER_CONNECTED_ACCOUNT_ID}}" \
+   -d transfer_group=ORDER100
+ ```
+ 
+@@ -151,7 +153,7 @@
+ - SK
+ - US
+ 
+-Stripe supports cross-border transfers on the payments balance between the United States, Canada, United Kingdom, EEA, and Switzerland. In other scenarios, your platform and any connected account must be in the same region. Attempting to transfer funds across unsupported borders or balances returns an error. See [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md) for supported funds flows between other regions.
++Stripe supports *cross-border payouts* (Lets Connect platforms in certain regions transfer funds to a connected account in a different region using the account's local currency) on the payments balance between the United States, Canada, United Kingdom, EEA, and Switzerland. In other scenarios, your platform and any connected account must be in the same region. Attempting to transfer funds across unsupported borders or balances returns an error. See [Global Payouts](https://docs.stripe.com/global-payouts.md) for supported funds flows between other regions.
+ 
+ You must only use transfers in combination with the permitted use cases for [charges](https://docs.stripe.com/connect/charges.md), [tops-ups](https://docs.stripe.com/connect/top-ups.md) and [fees](https://docs.stripe.com/connect/separate-charges-and-transfers.md#collect-fees). We recommend using separate charges and transfers only when you’re responsible for negative balances of your connected accounts.
+ 

@@ -1,0 +1,37 @@
+--- raw/stripe-connect-oauth-standard-accounts-2026-11-07.md
++++ raw/stripe-connect-oauth-standard-accounts-2026-12-29.md
+@@ -43,7 +43,7 @@
+ 2. Your `client_id`
+ 3. `scope`, with a value of **read\_write**
+ 
+-The `scope` parameter dictates what your platform can do on behalf of the connected account, with **read\_only** being the default.
++The `scope` parameter determines what your platform can do on behalf of the connected account. Platforms must set `scope` to **read\_write**. The default value, **read\_only**, is available only to applications registered as [extensions](https://docs.stripe.com/connect/oauth-changes-for-standard-platforms.md). If a platform omits `scope` or requests **read\_only**, Stripe displays an error instead of the authorization page.
+ 
+ To prevent CSRF attacks, add the `state` parameter, passing along a unique token as the value. We’ll include the `state` you gave us when we redirect the user back to your site. Your site should confirm the `state` parameter hasn’t been modified.
+ 
+@@ -94,11 +94,11 @@
+ ```bash
+ curl https://connect.stripe.com/oauth/token \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -d "code"="ac_123456789" \
++  -d "code"="{{OAUTH_AUTHORIZATION_CODE}}" \
+   -d "grant_type"="authorization_code"
+ ```
+ 
+-You’ll make the request with your live or test secret API key, depending on whether you want to get a live or test access token back.
++Make the request with your live or test secret API key, depending on whether you want to get a live or test access token back. You can also use a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md) in the same mode if it has the **Write** permission for the **Connect OAuth** resource.
+ 
+ Stripe returns a response that includes the account ID (`stripe_user_id`) for the user:
+ 
+@@ -140,8 +140,10 @@
+ curl https://connect.stripe.com/oauth/deauthorize \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d client_id="ca_FkyHCg7X8mlvCUdMDao4mMxagUfhIwXb" \
+-  -d stripe_user_id=acct_ON3nXtRQkhmUIQ
++  -d stripe_user_id={{CONNECTED_ACCOUNT_ID}}
+ ```
++
++To make this request with a [restricted API key](https://docs.stripe.com/keys/restricted-api-keys.md), give the key the **Write** permission for the **Connect OAuth** resource.
+ 
+ You can use the API on your user’s behalf to accept payments, set up recurring billing, fetch account data, and so on.
+ 

@@ -1,0 +1,58 @@
+--- raw/stripe-radar-account-fraud-prevention-2026-11-07.md
++++ raw/stripe-radar-account-fraud-prevention-2026-12-29.md
+@@ -40,7 +40,7 @@
+ #### Treasury transactions (Private preview)
+ 
+ - Block
+-- Review
++- Review with optional hold
+ 
+ For a complete list of supported attributes in rule creation, see our [transaction rule attributes](https://docs.stripe.com/radar/rules/supported-attributes.md) and [connected account rule attributes](https://docs.stripe.com/radar/rules/supported-attributes.md?payment-method=card&radar-rules=account#attributes-for-platforms).
+ 
+@@ -50,7 +50,7 @@
+ 
+ ### Treasury transaction reviews (Private preview)
+ 
+-After you create your Treasury review rules, you can view all matching Treasury transactions by going to the **Reviews** tab in Radar and selecting **Treasury reviews**. Matching a review rule doesn’t automatically block a transaction. Treasury transactions flagged for review might still be processed as usual.
++After you create your Treasury review rules, you can view all matching Treasury transactions by going to the **Reviews** tab in Radar and selecting **Treasury reviews**. Matching a review rule doesn’t automatically block a transaction. Treasury transactions flagged for review might still be processed as usual. See the [Rules reference](https://docs.stripe.com/radar/rules/reference.md#treasury-transaction-actions) for more information on how to process reviews.
+ 
+ ## Investigate a connected account
+ 
+@@ -117,27 +117,31 @@
+ | **Raise a review** | Flag the account for manual investigation by your risk team. |
+ | **Pause payouts** | Hold funds while you investigate to reduce potential losses. |
+ | **Pause payments** | Stop the account from processing new transactions. |
+-| **Reject the account** | Permanently disable the account if you confirm it’s fraudulent. |
++| **Reject the account** | Stop the account from accepting payments and moving money when you confirm fraud, credit, or terms-of-service risk. You can unreject it later. |
+ | **Set reserves** | Require a percentage of each transaction to be held as a reserve against future losses. |
+ | **Request identity verification** | Ask the connected account to verify their identity with a government-issued document and selfie, if you use [Stripe Identity](https://docs.stripe.com/identity.md). |
+ 
+ ### Reject a connected account
+ 
+-Rejecting the account disables payments (and optionally, payouts). Stripe uses this risk factor to continue to improve our detection of financially risky accounts. Choose one of the following reasons as your primary determination of risk:
++Rejection applies to the whole connected account, not just its payments and payouts. A rejected account can’t accept payments or move money out of its balance, including through payouts. The account can still update its information.
++
++By default, rejecting an account also pauses its payouts. To let the account withdraw its remaining balance, clear **Pause payouts** when you reject it. Other payout restrictions still apply.
++
++Stripe uses this risk factor to continue to improve our detection of financially risky accounts. Choose one of the following reasons as your primary determination of risk:
+ 
+ | Reason | Description |
+ | --- | --- |
+-| **fraud\_card\_casher** | The business’s behavior suggests they’re processing several stolen credit cards in a short amount of time with the intent of cashing out. For example, the business is both the buyer and the seller and uses stolen credit cards to quickly buy a large volume of goods. |
+-| **fraud\_card\_tester** | The business processes small (often in 0 USD - 5 USD range), repeated transactions (which often fail) from stolen credit cards in a short amount of time. |
++| **fraud\_payment\_method\_casher** | The business’s behavior suggests they’re processing several stolen credit cards in a short amount of time with the intent of cashing out. For example, the business is both the buyer and the seller and uses stolen credit cards to quickly buy a large volume of goods. |
++| **fraud\_payment\_method\_tester** | The business processes small (often in 0 USD - 5 USD range), repeated transactions (which often fail) from stolen credit cards in a short amount of time. |
+ | **fraud\_no\_intent\_to\_fulfill** | The business scams legitimate cardholders by tricking them into making purchases the business has no intention to fulfill or intends to fulfill with low quality or fake goods. |
+ | **fraud\_other** | You don’t know which fraud bucket qualifies. For example, the business’s KYC data looks fake. |
+ | **credit** | The business is legitimate, but at risk of delinquency. |
+ | **terms\_of\_service** | The business is prohibited or has other terms-of-service violations. |
+ | **other** | You reject the business for a reason unrelated to fraud, credit, or terms-of-service risk. |
+ 
+-> If you reject a connected account, you must contact Stripe Support to reverse the rejection.
++Click **Reject account**. Refresh the page to confirm the updated connected account status. If the account has a positive balance, your team can decide how to proceed. For example, you can transfer the balance to your platform to refund customers or pay out the balance to the business.
+ 
+-Click **Reject**. Refresh the page to confirm the updated connected account status. If the account has a positive balance, your team can decide how to proceed. For example, you can transfer the balance to your platform to refund customers or to payout the balance to the business.
++> To reverse your platform’s rejection, click **Unreject account** on the connected account details page. Unrejecting removes only your platform’s rejection. Restrictions that Stripe applied stay in place, and the account still needs to complete any outstanding verification requirements.
+ 
+ ### Dismiss risk review
+ 

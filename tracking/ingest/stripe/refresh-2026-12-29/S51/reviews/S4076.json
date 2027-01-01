@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4076",
+    "stage": "source",
+    "raw_sha256": "fb36df0111ac4cf1e4c344d6ce4669253848df4e87a4cb0c6acfbba6f4e40716",
+    "result_sha256": "87d19871e211e7de41acda80ad67e1a6d471cfcf18360f8ffec14b3963da3541",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4076",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-orchestration-rules.md",
+    "canonical_url": "https://docs.stripe.com/payments/orchestration/rules",
+    "raw_path": "raw/stripe-payments-orchestration-rules-2026-12-29.md",
+    "raw_sha256": "fb36df0111ac4cf1e4c344d6ce4669253848df4e87a4cb0c6acfbba6f4e40716",
+    "concept": "stripe-orchestration",
+    "source_baseline": "7a7f13208e8789b9fe3e8eac7d6da925c5bba962b148a450ad6f7e0169a36150",
+    "concept_baseline": "6f9c2cf59785bc5e97f32f84970f4147eb725f514181101ccdce060193e04852"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4076",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Orchestration: Manage Rules\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/orchestration/rules\"\nraw_files:\n  - \"stripe-payments-orchestration-rules-2026-12-29.md\"\n  - \"stripe-payments-orchestration-rules-2026-11-07.md\"\n  - \"stripe-orchestration-rules-2026.md\"\ntags: [stripe, orchestration, rules, routing, multi-processor, private-preview]\n---\n\n## December 29, 2026 · Manage rules\n\nCreating and managing Stripe Orchestration routing rules requires the Super administrator, Administrator, or Developer role in the Dashboard. The December 29, 2026 guide describes Orchestration as a private preview.\n\n- In **Payments > Orchestration**, order conditions from left to right. Stripe applies the first matching action. Configure main and retry processors separately for matching payments and payments that meet no conditions.\n- For supported processors, select a configured processor account independently for each main or retry action. Leaving an account unset preserves onboarding logic for that action.\n- Activate and verify rules in a sandbox before recreating and activating them in live mode. Each sandbox and live mode can have one active set. Activation replaces the active set in that environment. Without active rules, payments route to Stripe.\n\nThe November 7, 2026 guide went directly from Dashboard setup to rule conditions without specifying a required role (lines 25–31). The December 29, 2026 guide explicitly requires the Super administrator, Administrator, or Developer Dashboard role (lines 13–21). Check the operator’s role before assigning rule management. The private-preview email request remains documented, with the registration example moved from November lines 9–23 to December lines 81–93 and the preview notice retained at December lines 9–11.\n\nEvidence — [[raw/stripe-payments-orchestration-rules-2026-12-29|Manage rules, December 29]] · Before you begin, lines 17–19. Rule conditions and actions, lines 21–35. Override processor account logic, lines 37–49. Set the order through Deactivate rules, lines 51–79.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides describe Stripe Orchestration as a private-preview feature for configuring routing rules in **Payments > Orchestration** in Dashboard. November adds an [email request for preview access](https://docs.stripe.com/payments/orchestration/rules.md#orchestration_preview), account overrides for supported processors and explicit sandbox and live rule controls. The registration example requests access through the documentation. Destination-processor support, Stripe account onboarding and integration eligibility are separate prerequisites. See [[source-stripe-orchestration-route-payments]].\n\n## Rule Conditions\n\n| Condition | Notes |\n| --- | --- |\n| Amount | Specify both amount and currency |\n| BIN | First 6 or 8 card digits |\n| Card country | Card's issuing country |\n| Card issuer | Issuing financial institution |\n| Card type | Credit, debit or prepaid |\n| Currency | Supported presentment currency |\n| Metadata | Request metadata, such as order details attached to a PaymentIntent |\n\n## Execution Model\n\nStripe evaluates conditions left to right and applies the first matching action. Use the condition's overflow menu to move it left or right. Set a main processor and, optionally, a retry processor for a matching action. Configure the main and optional retry processors for the no-match action separately. With no active rules in the relevant environment, payments route to Stripe.\n\n## Override Processor Account Logic\n\nBy default, Stripe uses the processor account logic configured during onboarding. In the November Dashboard flow, select a supported processor in the main or retry action, choose **Override processor account** under **Processor account logic**, and select an already configured account under **Processor account**. The selector shows accounts for the selected processor. Set accounts independently for the main and retry actions. Leaving either selection unset preserves the processor account logic from onboarding for that action. Contact your Stripe representative if the needed account is unavailable.\n\nThe November feature matrix supports processor account overrides for Adyen and Worldpay WPG and lists them as unsupported for Braintree. See [[source-stripe-orchestration-feature-support]]. An account override selects among the accounts of a chosen processor. The retry action governs whether a failed payment can be attempted on another processor. Error protection is a separate onboarding opt-in that can route a payment to Stripe when the chosen processor lacks a requested feature. Each mechanism has its own trigger, as do the no-match action and the no-active-rules fallback.\n\n## Rule Lifecycle by Environment\n\n- **Draft.** Choose **Save changes** to keep an editable draft. Drafts take effect only after activation.\n- **Sandbox.** Open or create a sandbox, create the rules there and choose **Activate test rules**. Verify the routing behavior in that sandbox before proceeding. Sandbox rules affect only that sandbox.\n- **Live.** After the test produces expected results, switch to live mode, recreate the rules and choose **Activate rules**.\n- **Replace or reactivate.** Stripe allows one active set per sandbox and one in live mode. Activation replaces the current active set in the same environment. A deactivated set can be reactivated later.\n- **Duplicate.** Active sets are read-only. From the set's overflow menu, select **Duplicate test rules** in the sandbox or **Duplicate rules** in live mode. Confirm in the dialog and edit the resulting draft.\n- **Deactivate.** In the active set's overflow menu, choose **Deactivate test rules** or **Deactivate rules** for that environment, and confirm in the dialog. When no active set remains there, payments route to Stripe.\n\nThe May rules guide recommended sandbox testing and described generic **Activate rules**, **Duplicate rules** and **Deactivate rules** labels. The separate May routing guide already showed **Activate test rules**. The November rules capture provides explicit per-environment instructions.\n\n## Payment Enablement and Test Evidence\n\nActivating a Dashboard ruleset configures routing in that environment. A directly created server-side PaymentIntent includes `payments_orchestration[enabled]=true` to opt in. Contact a Stripe representative for the documented enablement route for PaymentIntents automatically created by Billing, Checkout Sessions, Payment Links or Dashboard payments. Link transactions are excluded from routing rules and always process on Stripe because Link credentials cannot be transferred between processors. See [[source-stripe-orchestration-route-payments]].\n\nThe November routing guide uses test cards to verify which processor handled a sandbox payment. On the Dashboard payment details page, **Processor** shows the routed processor and **Recent activity** shows the processor and the rules that routed it. The Payment Record from the PaymentIntent exposes processor-level history through `processor_details.type`. These views establish which processor the test routed to. They leave the specific processor account, actual override execution, retry success, live payment and settlement unverified.\n\n## Related Pages\n\n- [[stripe-orchestration]] — product concept and routing boundaries\n- [[source-stripe-orchestration-route-payments]] — PaymentIntent enablement and sandbox verification\n- [[source-stripe-orchestration-feature-support]] — dated processor account compatibility and error protection\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-orchestration-rules-2026-12-29|December 29, 2026 · Manage rules]]\n\n- [[raw/stripe-payments-orchestration-rules-2026-11-07|November 7, 2026 Manage rules guide]] — full capture with account selection and environment controls\n- [[raw/stripe-orchestration-rules-2026|May 11, 2026 Manage rules guide]] — verbatim historical capture, 58 numbered lines\n",
+    "quotes": [
+      {
+        "text": "You must have the Super administrator, Administrator, or Developer [role](https://docs.stripe.com/get-started/account/teams/roles.md) in the Dashboard to create and manage rules.",
+        "location": "L19"
+      },
+      {
+        "text": "Stripe executes your conditions in order, from left to right, and applies the first action that matches a payment’s condition.",
+        "location": "L53"
+      },
+      {
+        "text": "You can only have one active set of rules in each sandbox and in live mode.",
+        "location": "L67"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4076-route",
+          "target_path": "wiki/concepts/stripe-orchestration.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-orchestration-rules#December 29, 2026 · Manage rules|Manage rules]] — Stripe Orchestration private-preview Dashboard guide for rule management permissions, routing order and sandbox and live activation.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-orchestration-rules-2026-12-29.md",
+    "raw_sha256": "fb36df0111ac4cf1e4c344d6ce4669253848df4e87a4cb0c6acfbba6f4e40716",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4076",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and both standalone answers. December lines 17–19 explicitly add the Dashboard role requirement without establishing when enforcement began. The chapter accurately preserves private-preview status, routing order, processor account override limits, sandbox testing, live activation and the fallback to Stripe. The registration example moved without changing its purpose. All three quotes match their stated lines. The reciprocal link identifies the correct dated chapter and scope. Local checks found no issues, and independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4076-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:46:21+00:00",
+    "job": "S4076",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a978f2db566b855ca65c9fcc874fd9229c511c85f3264fc1f5636d65d0244b37",
+    "deadline": 165,
+    "bytes": 46829,
+    "thread_sha256": "4c07a35d022574a2b263228381800538508a8d65e5bf173e0c06bdffd2b834ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19063,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:37+00:00",
+    "elapsed": 16.076795750064775,
+    "answer": "a9438596922a6e06964912d99f932647f6ad7cb38e807a7897d184e11c890b1a"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:46:21+00:00",
+    "job": "S4076",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a978f2db566b855ca65c9fcc874fd9229c511c85f3264fc1f5636d65d0244b37",
+    "deadline": 165,
+    "bytes": 46829,
+    "thread_sha256": "4c07a35d022574a2b263228381800538508a8d65e5bf173e0c06bdffd2b834ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19063,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:37+00:00",
+    "elapsed": 16.076795750064775,
+    "answer": "a9438596922a6e06964912d99f932647f6ad7cb38e807a7897d184e11c890b1a"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "You must have the Super administrator, Administrator, or Developer [role](https://docs.stripe.com/get-started/account/teams/roles.md) in the Dashboard to create and manage rules."
+      },
+      {
+        "line": 53,
+        "text": "Stripe executes your conditions in order, from left to right, and applies the first action that matches a payment’s condition."
+      },
+      {
+        "line": 67,
+        "text": "You can only have one active set of rules in each sandbox and in live mode."
+      }
+    ],
+    "summary": "Creating and managing Stripe Orchestration routing rules requires the Super administrator, Administrator, or Developer role in the Dashboard. The December 29, 2026 guide describes Orchestration as a private preview.",
+    "details": "- In **Payments > Orchestration**, order conditions from left to right. Stripe applies the first matching action. Configure main and retry processors separately for matching payments and payments that meet no conditions.\n- For supported processors, select a configured processor account independently for each main or retry action. Leaving an account unset preserves onboarding logic for that action.\n- Activate and verify rules in a sandbox before recreating and activating them in live mode. Each sandbox and live mode can have one active set. Activation replaces the active set in that environment. Without active rules, payments route to Stripe.",
+    "change": "The November 7, 2026 guide went directly from Dashboard setup to rule conditions without specifying a required role (lines 25–31). The December 29, 2026 guide explicitly requires the Super administrator, Administrator, or Developer Dashboard role (lines 13–21). Check the operator’s role before assigning rule management. The private-preview email request remains documented, with the registration example moved from November lines 9–23 to December lines 81–93 and the preview notice retained at December lines 9–11.",
+    "locator": "Before you begin, lines 17–19. Rule conditions and actions, lines 21–35. Override processor account logic, lines 37–49. Set the order through Deactivate rules, lines 51–79.",
+    "caption": "Stripe Orchestration private-preview Dashboard guide for rule management permissions, routing order and sandbox and live activation.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how to create, order, test and activate payment routing rules in **Payments > Orchestration**. Orchestration is in private preview, and the Dashboard user creating or managing rules must have the Super administrator, Administrator, or Developer role (lines 9–19). Test rules in a sandbox before recreating and activating them in live mode (lines 59–67).",
+      "The November 7, 2026 Stripe guide described Dashboard rule creation without naming a required role (lines 25–31). The December 29, 2026 guide adds an explicit requirement for the Super administrator, Administrator, or Developer Dashboard role (lines 13–21). Verify the intended operator’s role before assigning rule management. The captures establish a documentation change, not when Stripe began enforcing the requirement. Sandbox testing and separate live activation remain unchanged (November lines 67–77 and December lines 59–69)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:45:52+00:00",
+    "job": "S4076",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5470d92f0d46d24bc72a2c8429c1395e47ee4af4728f603d9140155c2a3d00d5",
+    "deadline": 165,
+    "bytes": 41335,
+    "thread_sha256": "9f9d27e2c29e9fbc2839499deedbb5468223a50eadfebcfaada293abde9f79dd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17657,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 652,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:21+00:00",
+    "elapsed": 29.172607667045668,
+    "answer": "76c86bd4f0442ee6a4614afa17443fdf7078b07c4c3bd1a0c9f6787a15323c17"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:45:52+00:00",
+    "job": "S4076",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5470d92f0d46d24bc72a2c8429c1395e47ee4af4728f603d9140155c2a3d00d5",
+    "deadline": 165,
+    "bytes": 41335,
+    "thread_sha256": "9f9d27e2c29e9fbc2839499deedbb5468223a50eadfebcfaada293abde9f79dd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17657,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 652,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:21+00:00",
+    "elapsed": 29.172607667045668,
+    "answer": "76c86bd4f0442ee6a4614afa17443fdf7078b07c4c3bd1a0c9f6787a15323c17"
+  },
+  "source/approved.json": {
+    "job": "S4076",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4076",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Orchestration: Manage Rules\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/orchestration/rules\"\nraw_files:\n  - \"stripe-payments-orchestration-rules-2026-12-29.md\"\n  - \"stripe-payments-orchestration-rules-2026-11-07.md\"\n  - \"stripe-orchestration-rules-2026.md\"\ntags: [stripe, orchestration, rules, routing, multi-processor, private-preview]\n---\n\n## December 29, 2026 · Manage rules\n\nCreating and managing Stripe Orchestration routing rules requires the Super administrator, Administrator, or Developer role in the Dashboard. The December 29, 2026 guide describes Orchestration as a private preview.\n\n- In **Payments > Orchestration**, order conditions from left to right. Stripe applies the first matching action. Configure main and retry processors separately for matching payments and payments that meet no conditions.\n- For supported processors, select a configured processor account independently for each main or retry action. Leaving an account unset preserves onboarding logic for that action.\n- Activate and verify rules in a sandbox before recreating and activating them in live mode. Each sandbox and live mode can have one active set. Activation replaces the active set in that environment. Without active rules, payments route to Stripe.\n\nThe November 7, 2026 guide went directly from Dashboard setup to rule conditions without specifying a required role (lines 25–31). The December 29, 2026 guide explicitly requires the Super administrator, Administrator, or Developer Dashboard role (lines 13–21). Check the operator’s role before assigning rule management. The private-preview email request remains documented, with the registration example moved from November lines 9–23 to December lines 81–93 and the preview notice retained at December lines 9–11.\n\nEvidence — [[raw/stripe-payments-orchestration-rules-2026-12-29|Manage rules, December 29]] · Before you begin, lines 17–19. Rule conditions and actions, lines 21–35. Override processor account logic, lines 37–49. Set the order through Deactivate rules, lines 51–79.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides describe Stripe Orchestration as a private-preview feature for configuring routing rules in **Payments > Orchestration** in Dashboard. November adds an [email request for preview access](https://docs.stripe.com/payments/orchestration/rules.md#orchestration_preview), account overrides for supported processors and explicit sandbox and live rule controls. The registration example requests access through the documentation. Destination-processor support, Stripe account onboarding and integration eligibility are separate prerequisites. See [[source-stripe-orchestration-route-payments]].\n\n## Rule Conditions\n\n| Condition | Notes |\n| --- | --- |\n| Amount | Specify both amount and currency |\n| BIN | First 6 or 8 card digits |\n| Card country | Card's issuing country |\n| Card issuer | Issuing financial institution |\n| Card type | Credit, debit or prepaid |\n| Currency | Supported presentment currency |\n| Metadata | Request metadata, such as order details attached to a PaymentIntent |\n\n## Execution Model\n\nStripe evaluates conditions left to right and applies the first matching action. Use the condition's overflow menu to move it left or right. Set a main processor and, optionally, a retry processor for a matching action. Configure the main and optional retry processors for the no-match action separately. With no active rules in the relevant environment, payments route to Stripe.\n\n## Override Processor Account Logic\n\nBy default, Stripe uses the processor account logic configured during onboarding. In the November Dashboard flow, select a supported processor in the main or retry action, choose **Override processor account** under **Processor account logic**, and select an already configured account under **Processor account**. The selector shows accounts for the selected processor. Set accounts independently for the main and retry actions. Leaving either selection unset preserves the processor account logic from onboarding for that action. Contact your Stripe representative if the needed account is unavailable.\n\nThe November feature matrix supports processor account overrides for Adyen and Worldpay WPG and lists them as unsupported for Braintree. See [[source-stripe-orchestration-feature-support]]. An account override selects among the accounts of a chosen processor. The retry action governs whether a failed payment can be attempted on another processor. Error protection is a separate onboarding opt-in that can route a payment to Stripe when the chosen processor lacks a requested feature. Each mechanism has its own trigger, as do the no-match action and the no-active-rules fallback.\n\n## Rule Lifecycle by Environment\n\n- **Draft.** Choose **Save changes** to keep an editable draft. Drafts take effect only after activation.\n- **Sandbox.** Open or create a sandbox, create the rules there and choose **Activate test rules**. Verify the routing behavior in that sandbox before proceeding. Sandbox rules affect only that sandbox.\n- **Live.** After the test produces expected results, switch to live mode, recreate the rules and choose **Activate rules**.\n- **Replace or reactivate.** Stripe allows one active set per sandbox and one in live mode. Activation replaces the current active set in the same environment. A deactivated set can be reactivated later.\n- **Duplicate.** Active sets are read-only. From the set's overflow menu, select **Duplicate test rules** in the sandbox or **Duplicate rules** in live mode. Confirm in the dialog and edit the resulting draft.\n- **Deactivate.** In the active set's overflow menu, choose **Deactivate test rules** or **Deactivate rules** for that environment, and confirm in the dialog. When no active set remains there, payments route to Stripe.\n\nThe May rules guide recommended sandbox testing and described generic **Activate rules**, **Duplicate rules** and **Deactivate rules** labels. The separate May routing guide already showed **Activate test rules**. The November rules capture provides explicit per-environment instructions.\n\n## Payment Enablement and Test Evidence\n\nActivating a Dashboard ruleset configures routing in that environment. A directly created server-side PaymentIntent includes `payments_orchestration[enabled]=true` to opt in. Contact a Stripe representative for the documented enablement route for PaymentIntents automatically created by Billing, Checkout Sessions, Payment Links or Dashboard payments. Link transactions are excluded from routing rules and always process on Stripe because Link credentials cannot be transferred between processors. See [[source-stripe-orchestration-route-payments]].\n\nThe November routing guide uses test cards to verify which processor handled a sandbox payment. On the Dashboard payment details page, **Processor** shows the routed processor and **Recent activity** shows the processor and the rules that routed it. The Payment Record from the PaymentIntent exposes processor-level history through `processor_details.type`. These views establish which processor the test routed to. They leave the specific processor account, actual override execution, retry success, live payment and settlement unverified.\n\n## Related Pages\n\n- [[stripe-orchestration]] — product concept and routing boundaries\n- [[source-stripe-orchestration-route-payments]] — PaymentIntent enablement and sandbox verification\n- [[source-stripe-orchestration-feature-support]] — dated processor account compatibility and error protection\n- [[stripe]] — company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-orchestration-rules-2026-12-29|December 29, 2026 · Manage rules]]\n\n- [[raw/stripe-payments-orchestration-rules-2026-11-07|November 7, 2026 Manage rules guide]] — full capture with account selection and environment controls\n- [[raw/stripe-orchestration-rules-2026|May 11, 2026 Manage rules guide]] — verbatim historical capture, 58 numbered lines\n",
+      "quotes": [
+        {
+          "text": "You must have the Super administrator, Administrator, or Developer [role](https://docs.stripe.com/get-started/account/teams/roles.md) in the Dashboard to create and manage rules.",
+          "location": "L19"
+        },
+        {
+          "text": "Stripe executes your conditions in order, from left to right, and applies the first action that matches a payment’s condition.",
+          "location": "L53"
+        },
+        {
+          "text": "You can only have one active set of rules in each sandbox and in live mode.",
+          "location": "L67"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4076-route",
+            "target_path": "wiki/concepts/stripe-orchestration.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-orchestration-rules#December 29, 2026 · Manage rules|Manage rules]] — Stripe Orchestration private-preview Dashboard guide for rule management permissions, routing order and sandbox and live activation.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-orchestration-rules-2026-12-29.md",
+      "raw_sha256": "fb36df0111ac4cf1e4c344d6ce4669253848df4e87a4cb0c6acfbba6f4e40716",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "You must have the Super administrator, Administrator, or Developer [role](https://docs.stripe.com/get-started/account/teams/roles.md) in the Dashboard to create and manage rules."
+        },
+        {
+          "line": 53,
+          "text": "Stripe executes your conditions in order, from left to right, and applies the first action that matches a payment’s condition."
+        },
+        {
+          "line": 67,
+          "text": "You can only have one active set of rules in each sandbox and in live mode."
+        }
+      ],
+      "summary": "Creating and managing Stripe Orchestration routing rules requires the Super administrator, Administrator, or Developer role in the Dashboard. The December 29, 2026 guide describes Orchestration as a private preview.",
+      "details": "- In **Payments > Orchestration**, order conditions from left to right. Stripe applies the first matching action. Configure main and retry processors separately for matching payments and payments that meet no conditions.\n- For supported processors, select a configured processor account independently for each main or retry action. Leaving an account unset preserves onboarding logic for that action.\n- Activate and verify rules in a sandbox before recreating and activating them in live mode. Each sandbox and live mode can have one active set. Activation replaces the active set in that environment. Without active rules, payments route to Stripe.",
+      "change": "The November 7, 2026 guide went directly from Dashboard setup to rule conditions without specifying a required role (lines 25–31). The December 29, 2026 guide explicitly requires the Super administrator, Administrator, or Developer Dashboard role (lines 13–21). Check the operator’s role before assigning rule management. The private-preview email request remains documented, with the registration example moved from November lines 9–23 to December lines 81–93 and the preview notice retained at December lines 9–11.",
+      "locator": "Before you begin, lines 17–19. Rule conditions and actions, lines 21–35. Override processor account logic, lines 37–49. Set the order through Deactivate rules, lines 51–79.",
+      "caption": "Stripe Orchestration private-preview Dashboard guide for rule management permissions, routing order and sandbox and live activation.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide explains how to create, order, test and activate payment routing rules in **Payments > Orchestration**. Orchestration is in private preview, and the Dashboard user creating or managing rules must have the Super administrator, Administrator, or Developer role (lines 9–19). Test rules in a sandbox before recreating and activating them in live mode (lines 59–67).",
+        "The November 7, 2026 Stripe guide described Dashboard rule creation without naming a required role (lines 25–31). The December 29, 2026 guide adds an explicit requirement for the Super administrator, Administrator, or Developer Dashboard role (lines 13–21). Verify the intended operator’s role before assigning rule management. The captures establish a documentation change, not when Stripe began enforcing the requirement. Sandbox testing and separate live activation remain unchanged (November lines 67–77 and December lines 59–69)."
+      ]
+    },
+    "review": {
+      "job_id": "S4076",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and both standalone answers. December lines 17–19 explicitly add the Dashboard role requirement without establishing when enforcement began. The chapter accurately preserves private-preview status, routing order, processor account override limits, sandbox testing, live activation and the fallback to Stripe. The registration example moved without changing its purpose. All three quotes match their stated lines. The reciprocal link identifies the correct dated chapter and scope. Local checks found no issues, and independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4076-route"
+      ]
+    },
+    "review_sha256": "a9438596922a6e06964912d99f932647f6ad7cb38e807a7897d184e11c890b1a",
+    "worker_sha256": "76c86bd4f0442ee6a4614afa17443fdf7078b07c4c3bd1a0c9f6787a15323c17",
+    "baseline": "7a7f13208e8789b9fe3e8eac7d6da925c5bba962b148a450ad6f7e0169a36150"
+  }
+}

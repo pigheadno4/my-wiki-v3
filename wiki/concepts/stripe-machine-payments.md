@@ -7,7 +7,7 @@ tags: [stripe, machine-payments, mpp, x402, agentic-commerce, usdc, stablecoin, 
 
 ## Overview
 
-Stripe Machine Payments ("Frontier") enables **machine-to-machine payments** — AI agents pay for API calls and services programmatically using crypto (USDC) or Stripe card networks. Payments settle in fiat directly into the seller's Stripe balance.
+Stripe Machine Payments ("Frontier") enables **machine-to-machine payments** — AI agents pay for API calls and services programmatically using supported stablecoins or Stripe card networks. Payments settle in fiat directly into the seller's Stripe balance.
 
 ## Two Roles
 
@@ -17,11 +17,13 @@ Stripe Machine Payments ("Frontier") enables **machine-to-machine payments** —
 
 ## Supported Networks and Protocols
 
+The [[source-stripe-machine-payments#December 29, 2026 · Machine payments|December 29 guide]] lists OUSD on all three networks. Check Open Standard’s geographic restrictions and prohibited uses before integrating OUSD. The Tempo table lists OUSD and USDC.e, but the transfer description names only USDC.e and leaves OUSD handling unresolved.
+
 | Network | Protocol | Currency |
 | --- | --- | --- |
-| Base | x402 | USDC |
-| Solana | MPP | USDC |
-| Tempo | MPP | USDC.e in the November 2026 guide |
+| Base | x402 | OUSD, USDC |
+| Solana | MPP | OUSD, USDC |
+| Tempo | MPP | OUSD, USDC.e |
 | Stripe card networks | MPP | Stripe currencies |
 
 **MPP** (Machine Payments Protocol): multi-network; covers Solana, Tempo, and Stripe card networks.
@@ -35,6 +37,8 @@ Stripe Machine Payments ("Frontier") enables **machine-to-machine payments** —
 | Tempo | `0x20c000000000000000000000b9537d11c60e8b50` |
 | Base | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
 | Solana | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` |
+
+- [[source-stripe-machine-payments-x402-quickstart#Token and API operation scope]] — separate November 2026 Create Deposit Address REST contract for network and Customer scoping.
 
 ## Key Features
 
@@ -63,6 +67,14 @@ HTTP 402 middleware pattern: `Mppx.create({ methods, secretKey })` → `mppx.cha
 
 ## Sources
 
+- [[source-stripe-machine-payments#November 2026 · payments/machine]] — May and November 2026 machine payments overviews covering agent credentials, payment minimums, network currencies, geographic access and Directory submission.
+
+> [!warning] Contradiction
+> The May source’s US-only framing, New York and Texas stablecoin exclusions and Tempo USDC label differ from the November overview’s non-US access routes, New York-only US exclusion and Tempo USDC.e label. See [[source-stripe-machine-payments#November 2026 · payments/machine]].
+
+- [[source-stripe-payments-machine-mpp-collect-customer-information]] — November 2026 MPP endpoint guide covering fulfillment validation, deferred Customer association and SPT billing details.
+- [[source-stripe-payments-machine-mpp-sessions]] — November 2026 MPP sessions guide for Tempo escrow, per-event streaming charges, whole-cent settlement and sub-cent forfeiture.
+
 - [[source-stripe-machine-payments]] — overview: seller/agent use cases, networks, protocols, geo restrictions
 - [[source-stripe-machine-payments-mpp]] — MPP implementation: mppx library, crypto + SPT payment flows, PaymentIntent, testing with link-cli
 - [[source-stripe-machine-payments-mpp-quickstart]] — May 2026 structured Hono quickstart and November 2026 MPP guide with a Stripe profile, default SPTs, configured Tempo addresses, fee sponsorship limits and sandbox/live testing.
@@ -71,3 +83,14 @@ HTTP 402 middleware pattern: `Mppx.create({ methods, secretKey })` → `mppx.cha
 - [[source-github-link-cli]] — Link CLI `0.13.0` implementation of the Stripe MPP agent payment flow
 
 - [[source-stripe-agentic-commerce-agents-link-agent-wallet-machine-payments]] — November 2026 Link Agent Wallet guide for buyer-side Stripe MPP challenges, SPT approval, retry and continuation handling.
+
+## December 2026 documentation
+
+- [[source-stripe-payments-machine-mpp-tax#December 29, 2026 · Use Stripe Tax with machine payments|Use Stripe Tax with machine payments]] — December 2026 Stripe Tax guide for MPP sellers covering active registrations, tax-exclusive calculation before the challenge, tax-inclusive calculation after credential submission and recording on PaymentIntent success.
+
+- [[source-stripe-agentic-commerce-monetize-mcp#December 29, 2026 · Monetize your Model Context Protocol (MCP) server|Monetize your Model Context Protocol (MCP) server]] — December 2026 experimental MCP guide for one-time MPP purchases, including how Connect charge type affects the SPT network ID.
+
+- [[source-stripe-machine-payments#December 29, 2026 · Machine payments|Machine payments]] — December 2026 Stripe machine payments overview for MPP and x402, covering OUSD network listings, payment and settlement minimums, and access checks.
+
+- [[source-stripe-machine-payments-mpp-quickstart#December 29, 2026 · MPP|MPP]] — Stripe MPP endpoint guide for card SPTs and Tempo, including December 2026 minimums, hosted fee sponsorship and sandbox testing.
+- [[source-stripe-payments-machine-mpp-sessions#December 29, 2026 · Accept streaming payments|Accept streaming payments]] — December 2026 Stripe MPP sessions guide for OUSD escrow on Tempo, per-event billing and whole-cent settlement.

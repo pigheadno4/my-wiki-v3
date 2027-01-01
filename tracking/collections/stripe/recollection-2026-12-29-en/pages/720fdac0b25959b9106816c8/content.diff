@@ -1,0 +1,92 @@
+--- raw/stripe-keys-restricted-api-keys-2026-11-07.md
++++ raw/stripe-keys-restricted-api-keys-2026-12-29.md
+@@ -2,7 +2,11 @@
+ 
+ Use restricted API keys to control your application's access to&nbsp;the Stripe API.
+ 
+-You can use a restricted API key (RAK) to assign specific Stripe API permissions to your API keys. RAKs are the recommended type of key for [API keys you give to AI agents](https://docs.stripe.com/keys.md#agent-keys). Using a RAK limits the potential damage to your business if an API key is exposed to a bad actor. If a restricted API key doesn’t have the correct permissions to complete an API request, Stripe returns an [invalid request error](https://docs.stripe.com/error-handling.md#invalid-request-errors).
++> #### Restricted API keys are now secret keys
++> 
++> If you’re a new user, Stripe now refers to restricted keys as secret keys. Go to [Create a secret key](https://docs.stripe.com/keys.md#create-a-secret-key) to learn how to create one and choose its permissions.
++
++You can use a restricted API key (RAK) to assign specific Stripe API permissions to your API keys. RAKs are the recommended type of key for [API keys you give to AI agents](https://docs.stripe.com/keys.md#agent-keys). Using a RAK limits the potential damage to your business if an API key is exposed to a bad actor. If a restricted API key doesn’t have the correct permissions to complete an API request, Stripe returns a [permission error](https://docs.stripe.com/error-handling.md#permission-errors).
+ 
+ ## What is a restricted API key?
+ 
+@@ -28,17 +32,18 @@
+ 
+ ## Create a restricted API key
+ 
++You create an API key by clicking **Create secret key** and then assigning permissions. To create a restricted key, grant the key only the access it needs instead of choosing full access.
++
+ 1. On the [API keys](https://dashboard.stripe.com/apikeys) tab, do one of the following:
+-   - To create a new restricted key, click **Create restricted key**.
++   - To create a new key, click **Create secret key**.
+    - To clone an existing key, click the overflow menu (⋯), then select **Duplicate key** for the key you want to clone. The default value for each permission is the value from the cloned key.
+-2. If you’re creating a new key, you can choose from a preconfigured set of permissions or start from zero permissions.
++2. On the **Assign permissions to your key** screen, start from a template or choose custom permissions. Both options create a restricted key that has only the access you grant it. Don’t choose the full-access option, which creates an unrestricted secret key.
+ 3. Enter a name in the **Key name** field. If you cloned an existing key, the default name is the cloned key’s name.
+-4. For each resource you want the new key to access, select the appropriate permission: **None**, **Read**, or **Write**. If you use Connect, you can also select the permission to allow for this key when accessing connected accounts. The default value for all permissions is **None**.
++4. For each resource you want the new key to access, select the appropriate permission: **None**, **Read**, or **Write**. If you use Connect, you can also select the permission to allow for this key when accessing connected accounts. All permissions default to **None** when you start from zero permissions, but review permissions from cloned keys or templates and remove access you don’t need.
+ 5. Click **Create key**.
+ 6. In the dialog, complete the two-factor verification we send you.
+ 7. Click the key value to copy it.
+ 8. Save the key value. You can’t retrieve it later.
+-9. In the **Add a note** field, enter the location where you saved the key, then click **Done**.
+ 
+ ## Migrate from a secret key to a restricted key
+ 
+@@ -50,9 +55,10 @@
+ 
+ Create a restricted API key in a [sandbox](https://docs.stripe.com/keys.md#test-live-modes) before creating a live-mode key.
+ 
+-1. On the [API keys page](https://dashboard.stripe.com/apikeys) in the Stripe Dashboard, click **Create restricted key**.
+-2. Give the new key a descriptive name, such as `billing-service-test`.
+-3. Don’t give the key any permissions yet. You set the permissions after reviewing the secret key’s existing usage.
++1. On the [API keys page](https://dashboard.stripe.com/apikeys) in the Stripe Dashboard, click **Create secret key**.
++2. On the **Assign permissions to your key** screen, choose custom permissions to create a restricted key.
++3. Give the new key a descriptive name, such as `billing-service-test`.
++4. Don’t give the key any permissions yet. You set the permissions after reviewing the secret key’s existing usage.
+ 
+ ### Review the secret key’s API usage
+ 
+@@ -85,7 +91,11 @@
+ 2. Select **Edit key**.
+ 3. Repeat your tests in a sandbox to confirm that you have assigned the restricted key the correct permissions.
+ 
+-Check your application logs for Stripe API errors. If the restricted&nbsp;key sent with a request doesn’t have the correct permissions, the response body includes an error message explaining which permissions to add.
++Check your application logs for Stripe API errors. If a request fails because the restricted key lacks permissions, the error message might identify which permissions to add.
++
++> #### Accounts v2 permissions
++> 
++> For Accounts v2, an error might indicate that your key lacks access without naming a specific permission. Assign the read or write permission for each configuration your integration uses. See [Accounts v2 permissions](https://docs.stripe.com/keys/permissions-reference.md#accounts-v2).
+ 
+ ### Create a live-mode restricted key
+ 
+@@ -97,11 +107,25 @@
+ 
+ ### Retire the old secret key
+ 
+-When you’re confident everything works in your sandbox, [rotate](https://docs.stripe.com/keys.md#rolling-keys) or [expire](https://docs.stripe.com/keys.md#delete-secret-key) your old secret key in the Dashboard. This ensures that no one can use it in the future. You can set a delayed expiration (up to 7 days) if you want a safety window during which you can still revert to the secret key.
++Verify that your live integration works with the new restricted key. [Check the old secret key’s request logs](https://docs.stripe.com/keys.md#view-request-logs) until it’s no longer used, then [expire it](https://docs.stripe.com/keys.md#delete-secret-key) in the Dashboard to prevent further use.
+ 
+ ## Assign permissions to a restricted API key 
+ 
+ You can configure restricted keys to fit your specific use cases in line with the principle of least privilege: a key should have the minimum permissions necessary to do its job, and no more. Here are several practical approaches to assign permissions.
++
++### Elevated risk permissions
++
++When you assign permissions, Stripe marks certain resources with an **Elevated risk** warning. These permissions can move money, grant broad control over your account or connected accounts, or expose sensitive personal data. Because a compromised key with these permissions can cause outsized harm, grant them only when a service genuinely needs them, prefer **Read** over **Write** whenever possible, and isolate them in a dedicated key (see [Use one restricted key per service or use case](https://docs.stripe.com/keys/restricted-api-keys.md#use-one-restricted-key-per-service-or-use-case)).
++
++Elevated risk permissions include:
++
++- **Money movement**: Money Management (financial accounts, financial addresses, inbound and outbound transfers, outbound payments, and payout methods), Treasury, Payouts, Transfers, Platform Transfers, Top-ups, and Balance Transfers. A leaked key with **Write** access can send funds out of your account.
++- **Card issuing**: Issuing, which can create and manage spending cards and controls.
++- **Account and platform control**: Connect Platform permissions, which can act across your connected accounts.
++- **Credentials and access management**: API keys and other account access (IAM) permissions, which can create or modify keys and team access—effectively escalating a key’s own reach.
++- **Sensitive identity data**: Identity verification PII and KYC data, including identity document numbers and raw bank account details. Some of these require an IP allowlist and can’t be combined with other permissions on the same key.
++
++Before you create the key, the summary screen shows the elevated risk permissions the key includes so you can review them.
+ 
+ ### Audit request logs to determine permissions
+ 

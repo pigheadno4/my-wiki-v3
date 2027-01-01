@@ -1,0 +1,45 @@
+--- raw/stripe-connect-saas-tasks-refunds-disputes-2026-11-07.md
++++ raw/stripe-connect-saas-tasks-refunds-disputes-2026-12-29.md
+@@ -28,7 +28,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/refunds \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "charge={{CHARGE_ID}}" \
+   -d refund_application_fee=true
+ ```
+@@ -52,22 +52,16 @@
+ 
+ For connected accounts that use [direct charges](https://docs.stripe.com/connect/direct-charges.md), Stripe always attempts to debit disputed amounts from the connected account’s balance. However, if Stripe can’t debit the amount, ultimate responsibility depends on whether Stripe or the platform is [responsible for negative balances](https://docs.stripe.com/connect/risk-management.md#identify-negative-balance-responsibility).
+ 
++Regardless of a dispute’s outcome, Stripe doesn’t automatically refund the [application fee](https://docs.stripe.com/connect/direct-charges.md#collect-fees) to the connected account. To return some or all of the application fee on a disputed charge, [refund it](https://docs.stripe.com/api/fee_refunds/create.md) from your platform account.
++
+ For dispute-related fees, responsibility depends on your connected account options. The following table shows whether Stripe debits dispute-related fees from the platform or the connected account:
+ 
+ | Account option | Dispute fee payer |
+ | --- | --- |
+ | v2 `Account` with [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector) = `application` | Platform |
+-| v2 `Account` with [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector) = any of the following values, including legacy Standard, Express, and Custom accounts:
+-- `stripe`
+-- `application_custom`
+-- `application_express` | Connected account |
+-| v2 `Account` with [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector) = `application_unified_accounts_beta` | Connected account (for information about changing the payer to your platform, [contact Stripe Support](https://support.stripe.com/)) |
++| v2 `Account` with [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-defaults-responsibilities-fees_collector) = any of the following values, including legacy Standard, Express, and Custom accounts: - `stripe` - `application_custom` - `application_express` | Connected account |
+ | v1 `Account` with [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) = `application` | Platform |
+-| v1 `Account` with [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) = any of the following values, including legacy Standard, Express, and Custom accounts:
+-- `account`
+-- `application_custom`
+-- `application_express` | Connected account |
+-| v1 `Account` with [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) = `application_unified_accounts_beta` | Connected account (for information about changing the payer to your platform, [contact Stripe Support](https://support.stripe.com/)) |
++| v1 `Account` with [controller.fees.payer](https://docs.stripe.com/api/accounts/create.md#create_account-controller-fees-payer) = any of the following values, including legacy Standard, Express, and Custom accounts: - `account` - `application_custom` - `application_express` | Connected account |
+ 
+ When you use Managed Risk, you and your connected accounts still need to manage disputes, including accepting disputes or submitting evidence before the deadline. See [Respond to disputes](https://docs.stripe.com/disputes/responding.md).
+ 
+@@ -88,5 +82,5 @@
+ 
+ - [Respond to disputes](https://docs.stripe.com/disputes/responding.md)
+ - [Dispute categories](https://docs.stripe.com/disputes/categories.md)
+-- [Prevent disputes and fraud](https://docs.stripe.com/disputes/prevention.md)
++- [Prevent disputes and fraud](https://docs.stripe.com/risk/fraud.md)
+ - [Use Radar with Connect](https://docs.stripe.com/connect/radar.md)

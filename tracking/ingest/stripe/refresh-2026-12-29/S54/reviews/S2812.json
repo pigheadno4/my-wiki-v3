@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S2812",
+    "stage": "source",
+    "raw_sha256": "59754d8c80b09a5f91f60f8cc25d6d2bc44fd28d74e1955f64aea89576d34ec7",
+    "result_sha256": "34cf730cef69fe09e6d150a086334cc963babc99c9b10e705eb54ceaf6034a79",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2812",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-connect-supported-embedded-components-issuing-cards-list.md",
+    "canonical_url": "https://docs.stripe.com/connect/supported-embedded-components/issuing-cards-list",
+    "raw_path": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29.md",
+    "raw_sha256": "59754d8c80b09a5f91f60f8cc25d6d2bc44fd28d74e1955f64aea89576d34ec7",
+    "concept": "stripe-issuing",
+    "source_baseline": "b184c28234b05e5b19b37b2a9402e7f248b53b832c14686ad7e7f8948a294178",
+    "concept_baseline": "c7dec804ae2852424ec65cfb16373bb6d31afc9a432725d0bfda44641b3ec1ff"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2812",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Connect embedded Issuing cards list\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/supported-embedded-components/issuing-cards-list\"\nraw_files:\n  - \"stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29.md\"\n  - \"stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md\"\ntags: [stripe, connect, issuing]\n---\n\n## December 29, 2026 · Issuing cards list\n\nStripe’s `issuing-cards-list` displays every issued card in a connected account. Show it only to users authorized for all those cards, enable `issuing_cards_list` in the Account Session and mount the component after initializing ConnectJS.\n\n- Use `showSpendControls` to display spending controls. Editing requires the component feature `spend_control_management=true` in Account Sessions v1 or the top-level scope `manage_issuing_spending_controls` set to `enabled` in Account Sessions v2 private preview. The v2 creation link specifies `2026-11-18.preview`, while both curl examples use `2026-12-16.preview`.\n- `disable_stripe_user_authentication` defaults to `false` and can be `true` only when `controller.requirement_collection` for Accounts v1 or `defaults.responsibilities.requirements_collector` for Accounts v2 is `application`. Stripe recommends 2FA or equivalent. For configurations supporting this feature, the platform bears liability for connected accounts’ unpaid negative balances.\n\nOn 2026-11-07 the guide showed `/v1/account_sessions`, named only `controller.requirement_collection` and illustrated URL-encoded parsing with `2026-10-28.endive` for ephemeral keys (lines 15–25, 39–47, 61–68, 86–112). On 2026-12-29 it retains v1, adds private-preview v2 session scopes and the Accounts v2 collector field, and explicitly requires JSON containing `card_id` and `nonce`. The Node.js example now uses `express.json()` and `2026-12-16.endive` (lines 15–56, 69–77, 91–124, 141–166). The account-wide permission boundary and valid-key condition for `Show numbers` remain unchanged (2026-11-07 lines 13, 82 and 2026-12-29 lines 13, 137).\n\nEvidence — [[raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29|Issuing cards list, December 29]] · 2026-12-29 lines 9–17, 30–66, 69–81, 91–124 and 126–202. The callback takes `issuingCard`, while the JSON endpoint expects `card_id`. The sample leaves that mapping implicit and mounts `issuing-card` even though the prose covers both components.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect embedded Issuing cards list\n\nThe [[stripe|Stripe]] component displays the connected account’s issued cards in a table. Its permission boundary covers the whole connected account. Show it only to users authorized for every card in that account. The guide distinguishes the preview demo from production and gives Custom accounts without Dashboard access as a production example that needs no user authentication. [Table, permission and demo scope](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L5-L13)\n\nEnable `issuing_cards_list` in [[source-stripe-api-account-sessions#January 2025 Acacia Issuing and Treasury embedded components|the Account Session]]. The example enables `card_management`, `cardholder_management`, `card_spend_dispute_management` and `spend_control_management`. After ConnectJS initialization, mount `issuing-cards-list`. Use `showSpendControls` to display spending controls. Editing requires the session feature `spend_control_management=true`. [Session and component example](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L15-L37) · [View and edit spending controls](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L49-L69)\n\nThe optional session feature `disable_stripe_user_authentication` defaults to `false` and can be `true` only with `controller.requirement_collection=application`. The guide recommends platform 2FA or equivalent. In account configurations supporting the feature, such as Custom, it says the platform covers negative balances if the connected account cannot repay them. [Authentication setting, safeguards and liability](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L39-L47)\n\nFor virtual cards the PAN and CVV or CVC render inside Stripe-hosted iframes. When a card loads or is selected, Stripe generates a nonce from its card ID. The async callback accepts `issuingCard` and `nonce` and returns these plus `ephemeralKeySecret`. A valid key enables Show numbers. The server example expects `card_id` and `nonce` and creates the key in the connected account’s context with `2026-10-28.endive`. The illustrated server adapter leaves the field-name conversion implicit. The prose covers both components, while the callback sample mounts `issuing-card`. The capture supplies no list-specific response or invalid-key error contract. [Virtual-card display and key flow](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L71-L86) · [Server and callback examples](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L104-L148)\n\n- [[source-stripe-issuing-integration-guides-fleet]] — November 2026 Stripe guide — Fleet integration guide.\n\n## Related Pages\n\n- [[stripe-issuing#Cardholders and cards]]\n- [[source-stripe-api-account-sessions#January 2025 Acacia Issuing and Treasury embedded components]]\n- [[source-stripe-api-account-sessions-object#November 2026 Connect embedded issuing card]]\n- [[source-stripe-api-ephemeral-keys-create#Resource scope]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29|December 29, 2026 · Issuing cards list]]\n\n- [[raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07|Connect embedded Issuing cards list]]\n",
+    "quotes": [
+      {
+        "text": "The permission boundary for this component is at the connected account level, not at the individual card level.",
+        "location": "L13"
+      },
+      {
+        "text": "To enable editing spending controls, set the top-level `manage_issuing_spending_controls` scope to `enabled`.",
+        "location": "L107"
+      },
+      {
+        "text": "Your server-side endpoint needs to accept a JSON request containing a [Card ID](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-id) (`card_id`) and a `nonce`.",
+        "location": "L141"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2812-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-connect-supported-embedded-components-issuing-cards-list#December 29, 2026 · Issuing cards list|Issuing cards list]] — December 2026 Stripe Connect guide to the account-wide Issuing cards list, Account Sessions v1 and private-preview v2, and virtual-card number display.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29.md",
+    "raw_sha256": "59754d8c80b09a5f91f60f8cc25d6d2bc44fd28d74e1955f64aea89576d34ec7",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2812",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and both standalone answers. The chapter preserves account-wide access, session and account version distinctions, private-preview status, authentication safeguards and liability. It accurately identifies the differing preview versions, JSON exchange requirement and callback example limitations. All three quotes match their current line numbers. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2812-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:47:52+00:00",
+    "job": "S2812",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "203a856b4227396d3cad5095bda346bfbcc127550ba833714850f62340345409",
+    "deadline": 165,
+    "bytes": 43911,
+    "thread_sha256": "8e35e4f01d90079cbabc8b656323cad9a01392ffa7c80f51b713c50f67493011",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19001,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 147,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:48:15+00:00",
+    "elapsed": 22.94381433306262,
+    "answer": "97da197c83da1ad93843249c6295708467b4a3796d7a133a81cf5e9fd1381934"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:47:52+00:00",
+    "job": "S2812",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "203a856b4227396d3cad5095bda346bfbcc127550ba833714850f62340345409",
+    "deadline": 165,
+    "bytes": 43911,
+    "thread_sha256": "8e35e4f01d90079cbabc8b656323cad9a01392ffa7c80f51b713c50f67493011",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19001,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 147,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:48:15+00:00",
+    "elapsed": 22.94381433306262,
+    "answer": "97da197c83da1ad93843249c6295708467b4a3796d7a133a81cf5e9fd1381934"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 13,
+        "text": "The permission boundary for this component is at the connected account level, not at the individual card level."
+      },
+      {
+        "line": 107,
+        "text": "To enable editing spending controls, set the top-level `manage_issuing_spending_controls` scope to `enabled`."
+      },
+      {
+        "line": 141,
+        "text": "Your server-side endpoint needs to accept a JSON request containing a [Card ID](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-id) (`card_id`) and a `nonce`."
+      }
+    ],
+    "summary": "Stripe’s `issuing-cards-list` displays every issued card in a connected account. Show it only to users authorized for all those cards, enable `issuing_cards_list` in the Account Session and mount the component after initializing ConnectJS.",
+    "details": "- Use `showSpendControls` to display spending controls. Editing requires the component feature `spend_control_management=true` in Account Sessions v1 or the top-level scope `manage_issuing_spending_controls` set to `enabled` in Account Sessions v2 private preview. The v2 creation link specifies `2026-11-18.preview`, while both curl examples use `2026-12-16.preview`.\n- `disable_stripe_user_authentication` defaults to `false` and can be `true` only when `controller.requirement_collection` for Accounts v1 or `defaults.responsibilities.requirements_collector` for Accounts v2 is `application`. Stripe recommends 2FA or equivalent. For configurations supporting this feature, the platform bears liability for connected accounts’ unpaid negative balances.",
+    "change": "On 2026-11-07 the guide showed `/v1/account_sessions`, named only `controller.requirement_collection` and illustrated URL-encoded parsing with `2026-10-28.endive` for ephemeral keys (lines 15–25, 39–47, 61–68, 86–112). On 2026-12-29 it retains v1, adds private-preview v2 session scopes and the Accounts v2 collector field, and explicitly requires JSON containing `card_id` and `nonce`. The Node.js example now uses `express.json()` and `2026-12-16.endive` (lines 15–56, 69–77, 91–124, 141–166). The account-wide permission boundary and valid-key condition for `Show numbers` remain unchanged (2026-11-07 lines 13, 82 and 2026-12-29 lines 13, 137).",
+    "locator": "2026-12-29 lines 9–17, 30–66, 69–81, 91–124 and 126–202. The callback takes `issuingCard`, while the JSON endpoint expects `card_id`. The sample leaves that mapping implicit and mounts `issuing-card` even though the prose covers both components.",
+    "caption": "December 2026 Stripe Connect guide to the account-wide Issuing cards list, Account Sessions v1 and private-preview v2, and virtual-card number display.",
+    "definition": "",
+    "answers": [
+      "Embed `issuing-cards-list` only for users who may see every card in the connected account. Enable `issuing_cards_list` in the Account Session and initialize ConnectJS before mounting it. To edit displayed spending controls, enable `spend_control_management` under the v1 component’s features or set the v2 session scope `manage_issuing_spending_controls` to `enabled`. Account Sessions v2 requires private-preview access (2026-12-29 lines 9–36, 58–67, 79–107). Disabling Stripe authentication defaults to `false` and requires `application` in Accounts v1 `controller.requirement_collection` or Accounts v2 `defaults.responsibilities.requirements_collector`. Stripe recommends 2FA or equivalent and assigns the platform liability for unpaid connected-account negative balances in supporting configurations (lines 69–77). To let admins view virtual-card numbers in Stripe-hosted iframes, provide a server-side JSON exchange for `card_id` and `nonce` and an async callback returning `issuingCard`, `nonce` and `ephemeralKeySecret`. A valid key enables `Show numbers` (lines 126–141, 158–179).",
+      "On 2026-11-07 Stripe showed v1 component features for the Issuing cards list, including `spend_control_management` for editing, and documented only `controller.requirement_collection=application` for disabling Stripe authentication (lines 15–25, 39–47, 61–68). On 2026-12-29 it retains those instructions and adds private-preview Account Sessions v2 with top-level scopes, including `manage_issuing_spending_controls` set to `enabled` for editing. The creation link names `2026-11-18.preview`, while the examples use `2026-12-16.preview`. For Accounts v2 the authentication condition is `defaults.responsibilities.requirements_collector=application` (lines 15–56, 69–77, 91–124). The ephemeral-key endpoint now explicitly accepts JSON with `card_id` and `nonce`. The Node.js sample changed from URL-encoded parsing and `2026-10-28.endive` to JSON parsing and `2026-12-16.endive` (2026-11-07 lines 86–112, 2026-12-29 lines 141–166). Both captures restrict the list to users with account-wide card access and show `Show numbers` only with a valid ephemeral key (2026-11-07 lines 13, 82 and 2026-12-29 lines 13, 137)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:47:19+00:00",
+    "job": "S2812",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3b2a2967e71263804f8a87d480af11dec4b3a62d8768c34a893c59657950484f",
+    "deadline": 165,
+    "bytes": 36813,
+    "thread_sha256": "ebe199f61c1e31c927df48a63c930c2055b2a1bdb42c43fa6cfa4dc509fc66a0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17076,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1195,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:52+00:00",
+    "elapsed": 33.137297166045755,
+    "answer": "875f9067df0060de9a935c7cdb742cab4cbbae46b8797f2686d593f7024f7fd1"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:47:19+00:00",
+    "job": "S2812",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3b2a2967e71263804f8a87d480af11dec4b3a62d8768c34a893c59657950484f",
+    "deadline": 165,
+    "bytes": 36813,
+    "thread_sha256": "ebe199f61c1e31c927df48a63c930c2055b2a1bdb42c43fa6cfa4dc509fc66a0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17076,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1195,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:47:52+00:00",
+    "elapsed": 33.137297166045755,
+    "answer": "875f9067df0060de9a935c7cdb742cab4cbbae46b8797f2686d593f7024f7fd1"
+  },
+  "source/approved.json": {
+    "job": "S2812",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2812",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Connect embedded Issuing cards list\"\ntype: source\ndate_ingested: 2026-12-05\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/connect/supported-embedded-components/issuing-cards-list\"\nraw_files:\n  - \"stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29.md\"\n  - \"stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md\"\ntags: [stripe, connect, issuing]\n---\n\n## December 29, 2026 · Issuing cards list\n\nStripe’s `issuing-cards-list` displays every issued card in a connected account. Show it only to users authorized for all those cards, enable `issuing_cards_list` in the Account Session and mount the component after initializing ConnectJS.\n\n- Use `showSpendControls` to display spending controls. Editing requires the component feature `spend_control_management=true` in Account Sessions v1 or the top-level scope `manage_issuing_spending_controls` set to `enabled` in Account Sessions v2 private preview. The v2 creation link specifies `2026-11-18.preview`, while both curl examples use `2026-12-16.preview`.\n- `disable_stripe_user_authentication` defaults to `false` and can be `true` only when `controller.requirement_collection` for Accounts v1 or `defaults.responsibilities.requirements_collector` for Accounts v2 is `application`. Stripe recommends 2FA or equivalent. For configurations supporting this feature, the platform bears liability for connected accounts’ unpaid negative balances.\n\nOn 2026-11-07 the guide showed `/v1/account_sessions`, named only `controller.requirement_collection` and illustrated URL-encoded parsing with `2026-10-28.endive` for ephemeral keys (lines 15–25, 39–47, 61–68, 86–112). On 2026-12-29 it retains v1, adds private-preview v2 session scopes and the Accounts v2 collector field, and explicitly requires JSON containing `card_id` and `nonce`. The Node.js example now uses `express.json()` and `2026-12-16.endive` (lines 15–56, 69–77, 91–124, 141–166). The account-wide permission boundary and valid-key condition for `Show numbers` remain unchanged (2026-11-07 lines 13, 82 and 2026-12-29 lines 13, 137).\n\nEvidence — [[raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29|Issuing cards list, December 29]] · 2026-12-29 lines 9–17, 30–66, 69–81, 91–124 and 126–202. The callback takes `issuingCard`, while the JSON endpoint expects `card_id`. The sample leaves that mapping implicit and mounts `issuing-card` even though the prose covers both components.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Connect embedded Issuing cards list\n\nThe [[stripe|Stripe]] component displays the connected account’s issued cards in a table. Its permission boundary covers the whole connected account. Show it only to users authorized for every card in that account. The guide distinguishes the preview demo from production and gives Custom accounts without Dashboard access as a production example that needs no user authentication. [Table, permission and demo scope](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L5-L13)\n\nEnable `issuing_cards_list` in [[source-stripe-api-account-sessions#January 2025 Acacia Issuing and Treasury embedded components|the Account Session]]. The example enables `card_management`, `cardholder_management`, `card_spend_dispute_management` and `spend_control_management`. After ConnectJS initialization, mount `issuing-cards-list`. Use `showSpendControls` to display spending controls. Editing requires the session feature `spend_control_management=true`. [Session and component example](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L15-L37) · [View and edit spending controls](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L49-L69)\n\nThe optional session feature `disable_stripe_user_authentication` defaults to `false` and can be `true` only with `controller.requirement_collection=application`. The guide recommends platform 2FA or equivalent. In account configurations supporting the feature, such as Custom, it says the platform covers negative balances if the connected account cannot repay them. [Authentication setting, safeguards and liability](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L39-L47)\n\nFor virtual cards the PAN and CVV or CVC render inside Stripe-hosted iframes. When a card loads or is selected, Stripe generates a nonce from its card ID. The async callback accepts `issuingCard` and `nonce` and returns these plus `ephemeralKeySecret`. A valid key enables Show numbers. The server example expects `card_id` and `nonce` and creates the key in the connected account’s context with `2026-10-28.endive`. The illustrated server adapter leaves the field-name conversion implicit. The prose covers both components, while the callback sample mounts `issuing-card`. The capture supplies no list-specific response or invalid-key error contract. [Virtual-card display and key flow](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L71-L86) · [Server and callback examples](../../raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md#L104-L148)\n\n- [[source-stripe-issuing-integration-guides-fleet]] — November 2026 Stripe guide — Fleet integration guide.\n\n## Related Pages\n\n- [[stripe-issuing#Cardholders and cards]]\n- [[source-stripe-api-account-sessions#January 2025 Acacia Issuing and Treasury embedded components]]\n- [[source-stripe-api-account-sessions-object#November 2026 Connect embedded issuing card]]\n- [[source-stripe-api-ephemeral-keys-create#Resource scope]]\n\n## Raw Sources\n\n- [[raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29|December 29, 2026 · Issuing cards list]]\n\n- [[raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07|Connect embedded Issuing cards list]]\n",
+      "quotes": [
+        {
+          "text": "The permission boundary for this component is at the connected account level, not at the individual card level.",
+          "location": "L13"
+        },
+        {
+          "text": "To enable editing spending controls, set the top-level `manage_issuing_spending_controls` scope to `enabled`.",
+          "location": "L107"
+        },
+        {
+          "text": "Your server-side endpoint needs to accept a JSON request containing a [Card ID](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-id) (`card_id`) and a `nonce`.",
+          "location": "L141"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2812-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-connect-supported-embedded-components-issuing-cards-list#December 29, 2026 · Issuing cards list|Issuing cards list]] — December 2026 Stripe Connect guide to the account-wide Issuing cards list, Account Sessions v1 and private-preview v2, and virtual-card number display.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-12-29.md",
+      "raw_sha256": "59754d8c80b09a5f91f60f8cc25d6d2bc44fd28d74e1955f64aea89576d34ec7",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 13,
+          "text": "The permission boundary for this component is at the connected account level, not at the individual card level."
+        },
+        {
+          "line": 107,
+          "text": "To enable editing spending controls, set the top-level `manage_issuing_spending_controls` scope to `enabled`."
+        },
+        {
+          "line": 141,
+          "text": "Your server-side endpoint needs to accept a JSON request containing a [Card ID](https://docs.stripe.com/api/issuing/cards/object.md#issuing_card_object-id) (`card_id`) and a `nonce`."
+        }
+      ],
+      "summary": "Stripe’s `issuing-cards-list` displays every issued card in a connected account. Show it only to users authorized for all those cards, enable `issuing_cards_list` in the Account Session and mount the component after initializing ConnectJS.",
+      "details": "- Use `showSpendControls` to display spending controls. Editing requires the component feature `spend_control_management=true` in Account Sessions v1 or the top-level scope `manage_issuing_spending_controls` set to `enabled` in Account Sessions v2 private preview. The v2 creation link specifies `2026-11-18.preview`, while both curl examples use `2026-12-16.preview`.\n- `disable_stripe_user_authentication` defaults to `false` and can be `true` only when `controller.requirement_collection` for Accounts v1 or `defaults.responsibilities.requirements_collector` for Accounts v2 is `application`. Stripe recommends 2FA or equivalent. For configurations supporting this feature, the platform bears liability for connected accounts’ unpaid negative balances.",
+      "change": "On 2026-11-07 the guide showed `/v1/account_sessions`, named only `controller.requirement_collection` and illustrated URL-encoded parsing with `2026-10-28.endive` for ephemeral keys (lines 15–25, 39–47, 61–68, 86–112). On 2026-12-29 it retains v1, adds private-preview v2 session scopes and the Accounts v2 collector field, and explicitly requires JSON containing `card_id` and `nonce`. The Node.js example now uses `express.json()` and `2026-12-16.endive` (lines 15–56, 69–77, 91–124, 141–166). The account-wide permission boundary and valid-key condition for `Show numbers` remain unchanged (2026-11-07 lines 13, 82 and 2026-12-29 lines 13, 137).",
+      "locator": "2026-12-29 lines 9–17, 30–66, 69–81, 91–124 and 126–202. The callback takes `issuingCard`, while the JSON endpoint expects `card_id`. The sample leaves that mapping implicit and mounts `issuing-card` even though the prose covers both components.",
+      "caption": "December 2026 Stripe Connect guide to the account-wide Issuing cards list, Account Sessions v1 and private-preview v2, and virtual-card number display.",
+      "definition": "",
+      "answers": [
+        "Embed `issuing-cards-list` only for users who may see every card in the connected account. Enable `issuing_cards_list` in the Account Session and initialize ConnectJS before mounting it. To edit displayed spending controls, enable `spend_control_management` under the v1 component’s features or set the v2 session scope `manage_issuing_spending_controls` to `enabled`. Account Sessions v2 requires private-preview access (2026-12-29 lines 9–36, 58–67, 79–107). Disabling Stripe authentication defaults to `false` and requires `application` in Accounts v1 `controller.requirement_collection` or Accounts v2 `defaults.responsibilities.requirements_collector`. Stripe recommends 2FA or equivalent and assigns the platform liability for unpaid connected-account negative balances in supporting configurations (lines 69–77). To let admins view virtual-card numbers in Stripe-hosted iframes, provide a server-side JSON exchange for `card_id` and `nonce` and an async callback returning `issuingCard`, `nonce` and `ephemeralKeySecret`. A valid key enables `Show numbers` (lines 126–141, 158–179).",
+        "On 2026-11-07 Stripe showed v1 component features for the Issuing cards list, including `spend_control_management` for editing, and documented only `controller.requirement_collection=application` for disabling Stripe authentication (lines 15–25, 39–47, 61–68). On 2026-12-29 it retains those instructions and adds private-preview Account Sessions v2 with top-level scopes, including `manage_issuing_spending_controls` set to `enabled` for editing. The creation link names `2026-11-18.preview`, while the examples use `2026-12-16.preview`. For Accounts v2 the authentication condition is `defaults.responsibilities.requirements_collector=application` (lines 15–56, 69–77, 91–124). The ephemeral-key endpoint now explicitly accepts JSON with `card_id` and `nonce`. The Node.js sample changed from URL-encoded parsing and `2026-10-28.endive` to JSON parsing and `2026-12-16.endive` (2026-11-07 lines 86–112, 2026-12-29 lines 141–166). Both captures restrict the list to users with account-wide card access and show `Show numbers` only with a valid ephemeral key (2026-11-07 lines 13, 82 and 2026-12-29 lines 13, 137)."
+      ]
+    },
+    "review": {
+      "job_id": "S2812",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and both standalone answers. The chapter preserves account-wide access, session and account version distinctions, private-preview status, authentication safeguards and liability. It accurately identifies the differing preview versions, JSON exchange requirement and callback example limitations. All three quotes match their current line numbers. The reciprocal caption and destination are accurate. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2812-route"
+      ]
+    },
+    "review_sha256": "97da197c83da1ad93843249c6295708467b4a3796d7a133a81cf5e9fd1381934",
+    "worker_sha256": "875f9067df0060de9a935c7cdb742cab4cbbae46b8797f2686d593f7024f7fd1",
+    "baseline": "b184c28234b05e5b19b37b2a9402e7f248b53b832c14686ad7e7f8948a294178"
+  }
+}

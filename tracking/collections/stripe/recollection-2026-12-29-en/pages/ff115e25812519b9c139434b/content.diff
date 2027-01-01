@@ -1,0 +1,88 @@
+--- raw/stripe-tax-checkout-tax-ids-2026-11-07.md
++++ raw/stripe-tax-checkout-tax-ids-2026-12-29.md
+@@ -2,11 +2,11 @@
+ 
+ Learn how to collect VAT and other customer tax IDs during checkout.
+ 
+-Displaying a customer’s tax ID and legal business name on *invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice) is a common requirement that you can satisfy by enabling tax ID collection in Checkout. Tax ID collection works with all Checkout integration types: the hosted page, embedded page, and elements mode.
++Displaying a customer’s tax ID and legal business name on *invoices* (Invoices are statements of amounts owed by a customer. They track the status of payments from draft through paid or otherwise finalized. Subscriptions automatically generate invoices, or you can manually create a one-off invoice) is a common requirement that you can satisfy by enabling tax ID collection in Checkout. Tax ID collection works with all Checkout integration types: the full hosted page, embedded full page, embedded form, and Elements.
+ 
+ > #### Business tax IDs only
+ > 
+-> The Checkout Sessions API only collects business tax IDs, which might have formats similar to personal tax IDs in certain jurisdictions. You must make sure that only business tax IDs, as designated for this field, are provided when using this feature.
++> The Checkout Sessions API only collects business tax IDs, which might have formats similar to personal tax IDs in certain jurisdictions. You must make sure that you provide only business tax IDs, as designated for this field, when using this feature.
+ 
+ ## Enable tax ID collection [Server-side]
+ 
+@@ -48,7 +48,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "line_items[0][price]={{PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d "tax_id_collection[enabled]=true" \
+@@ -90,11 +90,13 @@
+ 
+ ## Optional: Collect tax IDs in the payment form
+ 
+-If you use hosted or embedded checkout pages and enable tax ID collection, the UI automatically renders a form to collect tax IDs. If you use elements mode (`ui_mode: 'elements'`), you can render the [Tax ID Element](https://docs.stripe.com/js/custom_checkout/create_tax_id_element) to collect tax IDs directly in your payment form. See [Render the Tax ID element](https://docs.stripe.com/tax/checkout/elements.md#render-tax-id-element) for client-side setup instructions.
++If you use a full hosted page, embedded full page, or embedded form and enable tax ID collection, the UI automatically renders a form to collect tax IDs. If you use Elements with the Checkout Sessions API (`ui_mode: 'elements'`), you can render the [Tax ID Element](https://docs.stripe.com/js/custom_checkout/create_tax_id_element) to collect tax IDs directly in your payment form. See [Render the Tax ID element](https://docs.stripe.com/tax/checkout/elements.md#render-tax-id-element) for client-side setup instructions.
+ 
+ ## Retrieve customer tax ID details after a session
+ 
+-Checkout includes provided tax IDs on the resulting [Session](https://docs.stripe.com/api/checkout/sessions/object.md) object. After each completed Session, Checkout emits a [checkout.session.completed](https://docs.stripe.com/api/events/types.md#event_types-checkout.session.completed) event that you can listen for in a *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) endpoint. If you want to retrieve the collected tax ID from the Session object, it’s available under the Session’s [customer_details.tax_ids](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-customer_details-tax_ids) array:
++Checkout includes provided tax IDs on the resulting [Session](https://docs.stripe.com/api/checkout/sessions/object.md) object. After each completed Session, Checkout emits a [checkout.session.completed](https://docs.stripe.com/api/events/types.md#event_types-checkout.session.completed) event that you can listen for in a *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) endpoint. If you want to retrieve the collected tax ID from the Session object, it’s available under the Session’s [customer_details.tax_ids](https://docs.stripe.com/api/checkout/sessions/object.md#checkout_session_object-customer_details-tax_ids) array:
++
++#### Accounts v2
+ 
+ ```json
+ {
+@@ -102,7 +104,36 @@
+     "id": "cs_test_a1dJwt0TCJTBsDkbK7RcoyJ91vJxe2Y",
+     "object": "checkout.session",
+     ...
+-    "customer": {{CUSTOMER_ID}},
++    "customer_account": "{{CUSTOMER_ACCOUNT_ID}}",
++    "customer_details": {
++      ...
++      "tax_ids": [
++        {
++          "type": "eu_vat",
++          "value": "FRAB123456789"
++        }
++      ]
++    },
++    ...
++    "tax_id_collection": {
++      "enabled": true
++    }
++    ...
++  }
++}
++```
++
++Checkout saves collected tax IDs and business names to the [v2 Account](https://docs.stripe.com/api/v2/core/accounts/object.md) object when you associate the Checkout Session with a v2 Account. You can retrieve all tax IDs associated with a v2 Account using the [Tax IDs](https://docs.stripe.com/api/tax_ids/list.md) resource by setting [owner.type](https://docs.stripe.com/api/tax_ids/list.md#list_tax_ids-owner-type) to `customer` and [owner.customer_account](https://docs.stripe.com/api/tax_ids/list.md#list_tax_ids-owner-customer_account) to the Account ID. Checkout saves the business name to the v2 Account’s [display_name](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-display_name) and [registered_name](https://docs.stripe.com/api/v2/core/accounts/object.md#v2_account_object-registered_name) properties. Your subscription invoices always show the collected legal business name.
++
++#### Customer v1
++
++```json
++{
++  "object": {
++    "id": "cs_test_a1dJwt0TCJTBsDkbK7RcoyJ91vJxe2Y",
++    "object": "checkout.session",
++    ...
++    "customer": "{{CUSTOMER_ID}}",
+     "customer_details": {
+       ...
+       "tax_ids": [
+@@ -260,7 +291,7 @@
+ | UA | ua_vat | Ukrainian VAT | 123456789 | Yes |
+ | UG | ug_tin | Uganda Tax Identification Number | 1014751879 | Yes |
+ | UY | uy_ruc | Uruguayan RUC number | 123456789012 | Yes |
+-| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | No |
++| UZ | uz_tin | Uzbekistan TIN Number | 123456789 | Yes |
+ | UZ | uz_vat | Uzbekistan VAT Number | 123456789012 | Yes |
+ | VN | vn_tin | Vietnamese tax ID number | 1234567890 | No |
+ | ZA | za_vat | South African VAT number | 4123456789 | Yes |

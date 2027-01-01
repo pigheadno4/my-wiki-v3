@@ -1,0 +1,38 @@
+--- raw/stripe-ach-deprecated-2026-11-07.md
++++ raw/stripe-ach-deprecated-2026-12-29.md
+@@ -164,7 +164,7 @@
+ curl https://api.stripe.com/v1/customers \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "name"="Jenny Rosen" \
+-  -d "source"="btok_4XNshPRgmDRCVi"
++  -d "source"="{{BANK_ACCOUNT_TOKEN_ID}}"
+ ```
+ 
+ Customer bank accounts require verification. When using Stripe without Plaid, Stripe automatically sends two small deposits for this purpose. These deposits take 1-2 business days to appear on the customer’s online statement. The statement has a description that includes `ACCTVERIFY`. Your customer must relay these amounts to you.
+@@ -174,7 +174,7 @@
+ #### curl
+ 
+ ```bash
+-curl https://api.stripe.com/v1/customers/cus_AFGbOSiITuJVDs/sources/ba_17SHwa2eZvKYlo2CUx7nphbZ/verify \
++curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/sources/{{BANK_ACCOUNT_ID}}/verify \
+   -u <<YOUR_SECRET_KEY>>: \
+   -d "amounts[]"=32 \
+   -d "amounts[]"=45
+@@ -260,7 +260,7 @@
+ 
+ ## ACH-specific webhook notifications
+ 
+-When using ACH, you’ll receive many of the standard charge *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) notifications, with a couple of notable differences:
++When using ACH, you’ll receive many of the standard charge *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) notifications, with a couple of notable differences:
+ 
+ - After creating the charge, you receive a `charge.pending` notification. You won’t receive `charge.succeeded` or `charge.failed` notification until up to 5 business days later.
+ - You receive a `charge.succeeded` notification after the charge has transitioned to `succeeded` and the funds are available in your balance.
+@@ -282,7 +282,7 @@
+   -d currency=usd \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "transfer_data[amount]=850" \
+-  -d "transfer_data[destination]={{CONNECTED_STRIPE_ACCOUNT_ID}}"
++  -d "transfer_data[destination]={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ ## Services Agreement

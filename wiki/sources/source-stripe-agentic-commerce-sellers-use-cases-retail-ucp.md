@@ -2,12 +2,29 @@
 title: "Stripe — Accept Stripe payments in your own UCP checkout"
 type: source
 date_ingested: 2026-11-29
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp"
 raw_files:
+  - "stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29.md"
   - "stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md"
 tags: [stripe, agentic-commerce, retail, ucp, checkout, shared-payment-tokens]
 ---
+
+## December 29, 2026 · Use your own checkout
+
+Sellers running their own UCP checkout can accept agent payments through `com.stripe.payments`. For cards, the agent supplies a Shared Payment Token (SPT) at checkout completion and the seller charges it through Stripe.
+
+- Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`. Card tokenization requires a confirmed commerce relationship with each agent in the same environment.
+- Advertise `apple_pay` in the Stripe handler and use `com.google.pay` for Google Pay completion. Wallet credentials are separate from SPTs.
+
+On 2026-11-07, line 28 specified `sandbox` or `production` for `config.environment`. On 2026-12-29, line 28 specified `testmode` or `livemode`. The payment section was renamed from “Accept programmatic payments” to “Accept agentic payments” at line 32. The card payment and testing instructions remained unchanged on both dates (lines 34–96).
+
+Evidence — [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29|Use your own checkout, December 29]] · Lines 18–30 cover prerequisites and handler configuration, lines 34–78 cover card completion and payment processing, and lines 80–96 cover sandbox and live testing.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -39,5 +56,7 @@ The sandbox helper grants an SPT without an agent. Set usage limits for currency
 - [[source-stripe-agentic-commerce-sellers-use-cases-retail-how-it-works]] — ownership of retail stages
 
 ## Raw Sources
+
+- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29|December 29, 2026 · Use your own checkout]]
 
 - [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07|Seller-run UCP checkout guide, captured 2026-11-07]]

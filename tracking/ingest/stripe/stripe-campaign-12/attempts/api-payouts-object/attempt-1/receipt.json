@@ -1,0 +1,87 @@
+{
+  "job_id": "api-payouts-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payouts/object",
+  "raw_path": "raw/stripe-api-payouts-object-2026-11-07.md",
+  "raw_sha256": "32f0e1fb6556ed6674bb7305ba8bd8e4792a49cf07cb07943d90ce0c27aa93f8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 130
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Date that you can expect the payout to arrive in the bank.",
+      "location": "raw/stripe-api-payouts-object-2026-11-07.md:55"
+    },
+    {
+      "text": "reverses the initial balance transaction and returns the funds from the failed payout back in your balance.",
+      "location": "raw/stripe-api-payouts-object-2026-11-07.md:76"
+    },
+    {
+      "text": "ID of the v2 FinancialAccount the funds are sent to.",
+      "location": "raw/stripe-api-payouts-object-2026-11-07.md:97"
+    },
+    {
+      "text": "We only support this for standard automatic payouts.",
+      "location": "raw/stripe-api-payouts-object-2026-11-07.md:109"
+    },
+    {
+      "text": "Some payouts that fail might initially show as `paid`, then change to `failed`.",
+      "location": "raw/stripe-api-payouts-object-2026-11-07.md:121"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Provider routing to Stripe."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 546-557 and concept entry at 726",
+      "finding": "Routes payout timing, instant payouts, trace IDs, reconciliation and the Payouts concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts.md",
+      "scope": "lines 14-38 and 56-67",
+      "finding": "Separates schedule and settlement and already warns of an initially paid payout becoming failed, with test and bank timing qualifications."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payouts-reconciliation.md",
+      "scope": "lines 14-36",
+      "finding": "Covers automatic payout filtering and manual accounting. It lacks the explicit standard-automatic-only accessor condition and reconciliation_status enum."
+    },
+    {
+      "path": "wiki/concepts/stripe-payouts.md",
+      "scope": "lines 87-104",
+      "finding": "Routes trace IDs and balance reconciliation. Gives a broad automatic/manual split that the object reference narrows for component listing."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-events-types.md",
+      "scope": "payout events at line 29",
+      "finding": "Distinguishes expected availability, later failed events, and the reconciliation event."
+    }
+  ],
+  "findings": [
+    "Payout tracks a transfer to a bank account or card in minor currency units. arrival_date is expected bank arrival, automatic distinguishes scheduled from manual, and method is standard or instant subject to eligible destination and country. Nullable payout_method identifies a v2 FinancialAccount separately from the bank/card destination field.",
+    "Lifecycle spans pending before bank submission, in_transit after, then paid, failed or canceled under documented timing. Some failed payouts first show paid. The example is a pending, manual, standard bank-account payout in test mode.",
+    "balance_transaction describes the balance impact. On a failed or canceled payout, failure_balance_transaction references the reversal entry restoring funds. original_payout and reversed_by separately identify the two directions of an explicit payout reversal.",
+    "reconciliation_status=completed allows listing included Balance Transactions, in_progress indicates future availability, and not_applicable indicates unsupported listing. The capture limits this listing to standard automatic payouts. trace_id is a nullable bank-originated tracking value."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The object adds a material standard-automatic-only restriction to the wiki's automatic payout reconciliation workflow and identifies balance reversal versus reciprocal payout reversal links. The existing sources contain broad payout process and bank timing, not these fields together.",
+  "proposed_routing": "Add a Payout object section under the Payouts concept and API source route, with a reciprocal clarification in the existing payout reconciliation source for the standard automatic method and completed status. Link trace and instant guides for destination/eligibility detail.",
+  "uncertainties": [
+    "The capture provides no timing guarantee for in_progress reconciliation, error schema or completion guarantee for a particular payout. Expected arrival, paid state and actual beneficiary bank receipt are separate. Eligibility for specific instant destinations and v2 FinancialAccounts is unproven."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payouts/object defines amount in minor units, expected arrival accounting for weekends or holidays, automatic versus manual scheduling, nullable bank/card destination and balance transaction (raw lines 45-76). Method is standard or instant, with limited destination and country support. A separate nullable payout_method points to a v2 FinancialAccount. A failure or cancellation balance transaction reverses the initial balance entry; original_payout and reversed_by describe explicit reversing-payout links (raw lines 75-82 and 90-115). A payout is pending before bank submission, in_transit once submitted, and moves to paid, failed or canceled as documented, including some paid-to-failed cases (raw lines 120-124). Completed reconciliation permits component Balance Transactions listing; in_progress means later, and not_applicable means unsupported, with listing limited to standard automatic payouts (raw lines 99-109). The fixture is pending, manual, standard and test mode (raw lines 9-35). The capture does not verify bank receipt, individual eligibility or when an in-progress reconciliation completes.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/payouts/object. The Stripe index routes to Payouts and Payout reconciliation, which already cover schedule, paid-to-failed behavior and the listing flow. Add the factual completed and standard-automatic conditions, plus the failure and explicit reversal link differences that the existing routes do not surface together (raw lines 75-82 and 93-112). Link the Payout object from the concept and reconcile the API wording in the existing reconciliation route. Bank-support and trace detail links provide navigation (raw lines 90-91 and 123-124). Preserve the fixture's test scope, method/automatic distinction and expected arrival versus paid or bank receipt qualifications (raw lines 9-35, 54-58 and 120-121)."
+  }
+}

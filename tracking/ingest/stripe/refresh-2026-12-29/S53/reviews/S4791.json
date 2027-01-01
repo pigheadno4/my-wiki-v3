@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4791",
+    "stage": "source",
+    "raw_sha256": "f298f874aa22d6b15b512aa0fa7a39fb92865366d904d525867028000744b2b5",
+    "result_sha256": "1f2abe1c083fe24a745c468d99c5161e4e0c8f86f390f2fcec5950a1249578cb",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4791",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/examples/cross-border-and-automatic-transfer-rules",
+    "raw_path": "raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md",
+    "raw_sha256": "f298f874aa22d6b15b512aa0fa7a39fb92865366d904d525867028000744b2b5",
+    "concept": "stripe-treasury-for-platforms",
+    "source_baseline": "843623c39e310395cb1e60a72fbdbe7e2fb3bca37ad9fa32c427922fbc9b4ccd",
+    "concept_baseline": "0327913b00f801c6f5de904a6556165f81e1744174c3a40b01ae17c2f83233f0"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4791",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Cross-border payouts and automatic transfer rules\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/examples/cross-border-and-automatic-transfer-rules\"\nraw_files:\n  - \"stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md\"\n  - \"stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Cross-border payouts and automatic transfer rules\n\nA Connect platform automates transfers of rental income from a UK property manager’s payments balance to a GBP financial account, then initiates a GBP-to-NOK `OutboundPayment` to a Norwegian landlord. The Stripe Treasury for platforms example requires an enabled sandbox and its test API keys for every request.\n\n- The platform requests `merchant` and `money_manager` configurations, onboards the manager and confirms capability activation through `v2.core.account[configuration.money_manager].capability_status_updated`. Automatic transfers require scheduled payouts. The example uses `daily` and `transfer_all` for GBP. `v2.money_management.received_credit.succeeded` signals Stripe’s receipt of funds and `v2.money_management.received_credit.available` signals availability in the financial account. The platform then verifies balances (L22–L24, L113–L127, L180–L203).\n- The platform creates the landlord as the manager’s recipient, uses both account IDs in `Stripe-Context` for onboarding updates and payout method setup, confirms active recipient capabilities and adds the Norwegian bank account using an `OutboundSetupIntent`. UK businesses need an `OutboundPaymentQuote` for cross-border payments or currency conversion. The platform supplies the quote and payout method when initiating payment (L229–L241, L313–L321, L357–L374, L395–L418, L463–L488).\n\n> [!warning] Contradiction\n> The test `PaymentIntent` prose specifies `Stripe-Context`, while the command uses `Stripe-Account` (L167–L172). The recipient’s local bank capability is `active` with empty requirement entries, yet the deadline summary says `past_due` (L338–L352). The September 9, 2025 quote shows a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1, 2025 payment response shows 10000 GBP and 131129 NOK and describes streamer earnings despite the rental request. Its status is `processing` and `posted_at` is null. These samples do not establish a single completed payment or guaranteed pricing (L431–L456, L487–L509, L513–L526).\n\nOn 2026-11-07, the `2026-10-28.preview` examples used US/USD for the manager and storage setup despite the UK/GBP scenario, watched `received_credit.created` for movement starting and described quotes as required for cross-border `OutboundPayments` generally (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, the `2026-12-16.preview` examples align setup with GB/GBP, distinguish Stripe’s receipt from financial account availability through `received_credit.succeeded` and `received_credit.available`, and specify the quote requirement for UK businesses when either cross-border movement or currency conversion applies (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts and show the same daily GBP transfer rule and processing payment response (both L182–L194, L513–L521).\n\nEvidence — [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29|Cross-border payouts and automatic transfer rules, December 29]] · L18–L24, L113–L127, L165–L203, L229–L241, L313–L321, L357–L374, L395–L418, L463–L488, L513–L526\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms sandbox example showed how a Connect platform could automate transfers of rental income into a property manager’s financial account and initiate a GBP-to-NOK payment to a Norwegian landlord. It used v2 preview APIs alongside v1 PaymentIntents and balance settings. The example required a sandbox with Treasury for platforms access and its test API keys for all requests (L7–L20, L127–L140, L165–L194, L465–L488).\n\n## Key takeaways and detail locators\n\n- The platform requested `merchant` and `money_manager` configurations for the property manager. The initial response showed restricted GBP storage capabilities. The platform could collect onboarding information itself or use a Stripe-hosted account link, then confirm capability activation through the money manager capability status webhook (L22–L29, L95–L109, L113–L123).\n- The platform used the manager’s `Stripe-Context` to create the storage financial account and simulated rental income with a confirmed test PaymentIntent. Automatic transfers required scheduled payouts. The example selected daily payouts and `transfer_all` for GBP from the manager’s payments balance to the financial account. The `v2.money_management.received_credit.created` event indicated movement had started. The platform then listed financial accounts to verify balances (L125–L140, L165–L177, L180–L203).\n- The platform created the Norwegian landlord as a recipient account under the property manager. It used both account IDs in `Stripe-Context` for recipient onboarding and payout method setup, checked that recipient capabilities were active, and used an `OutboundSetupIntent` to add the Norwegian bank account (L229–L247, L313–L329, L357–L391).\n- The cross-border `OutboundPayment` required an `OutboundPaymentQuote` with estimated fees and exchange rates. The platform supplied the manager’s financial account, the recipient, the payout method and the quote in the payment request. The quote and payment requests used `2026-10-28.preview`. The sandbox payment response showed `processing` with no posting timestamp (L395–L418, L463–L489, L513–L526).\n\n> [!warning] Contradiction\n> The UK/GBP scenario conflicted with the US identity and USD default in the manager request and the US/USD storage account creation example. The later balance showed GB/GBP (L9, L37, L86, L127–L161, L210–L221). The PaymentIntent prose specified `Stripe-Context`, while the command used `Stripe-Account` (L167–L174). The recipient’s local bank capability appeared active with no requirement entries, yet the deadline summary remained `past_due` (L338–L352).\n>\n> The September 9, 2025 quote showed a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1 payment response showed 10000 GBP and 131129 NOK. The request described rental remittance, while the response said “Streamer earnings” (L431–L456, L487–L509, L520–L526). These samples did not establish one completed payment, guaranteed pricing or live eligibility.\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29|December 29, 2026 · Cross-border payouts and automatic transfer rules]]\n\n- [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07|treasury/connect/examples/cross-border-and-automatic-transfer-rules · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Automatic transfer rules require scheduled payouts (not `manual`).",
+        "location": "L182"
+      },
+      {
+        "text": "webhook to learn when the funds are available in the financial account, then lists financial accounts to verify balances",
+        "location": "L197"
+      },
+      {
+        "text": "OutboundPayments from UK businesses that are cross-border or involve currency conversion require a quote, and it provides estimated fees and exchange rates.",
+        "location": "L397"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4791-route",
+          "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules#December 29, 2026 · Cross-border payouts and automatic transfer rules|Cross-border payouts and automatic transfer rules]] — Stripe Treasury for platforms `2026-12-16.preview` sandbox guide to scheduled GBP transfers, received-credit events and a UK-to-Norway landlord payout.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md",
+    "raw_sha256": "f298f874aa22d6b15b512aa0fa7a39fb92865366d904d525867028000744b2b5",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4791",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Both captures support the dated setup and webhook changes, unchanged scheduled payout requirement, processing response and retained sample conflicts. The three current quotes and reciprocal route are accurate. The local checks found no issues. However, the current chapter and both standalone answers broaden the UK quote requirement beyond the OutboundPayments covered by December L397.",
+    "required_changes": [
+      "In the current chapter, its dated comparison and both standalone answers, state that OutboundPayments from UK businesses require a quote when they are cross-border or involve currency conversion. Keep both conditions attached to OutboundPayments so readers cannot infer a general quote requirement for currency conversion or other payment operations."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4791-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:19:52+00:00",
+    "job": "S4791",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7c5a8ff52467880a70b650ad51897dde65259a3fc113aa0773d40d2863f738c6",
+    "deadline": 165,
+    "bytes": 62836,
+    "thread_sha256": "1d5d6b921468541b5129a4a474632770aab51d033f5d5d011503134f77ca3810",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24269,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 245,
+      "reasoning_output_tokens": 40
+    },
+    "end": "2026-12-29T13:20:10+00:00",
+    "elapsed": 17.85050329193473,
+    "answer": "e95bd1485a516452e66082af68666ae09a9a927aca0fd67a2a5c4d9a88c8f69d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:19:52+00:00",
+    "job": "S4791",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7c5a8ff52467880a70b650ad51897dde65259a3fc113aa0773d40d2863f738c6",
+    "deadline": 165,
+    "bytes": 62836,
+    "thread_sha256": "1d5d6b921468541b5129a4a474632770aab51d033f5d5d011503134f77ca3810",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24269,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 245,
+      "reasoning_output_tokens": 40
+    },
+    "end": "2026-12-29T13:20:10+00:00",
+    "elapsed": 17.85050329193473,
+    "answer": "e95bd1485a516452e66082af68666ae09a9a927aca0fd67a2a5c4d9a88c8f69d"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 182,
+        "text": "Automatic transfer rules require scheduled payouts (not `manual`)."
+      },
+      {
+        "line": 197,
+        "text": "webhook to learn when the funds are available in the financial account, then lists financial accounts to verify balances"
+      },
+      {
+        "line": 397,
+        "text": "OutboundPayments from UK businesses that are cross-border or involve currency conversion require a quote, and it provides estimated fees and exchange rates."
+      }
+    ],
+    "summary": "A Connect platform automates transfers of rental income from a UK property manager’s payments balance to a GBP financial account, then initiates a GBP-to-NOK `OutboundPayment` to a Norwegian landlord. The Stripe Treasury for platforms example requires an enabled sandbox and its test API keys for every request.",
+    "details": "- The platform requests `merchant` and `money_manager` configurations, onboards the manager and confirms capability activation through `v2.core.account[configuration.money_manager].capability_status_updated`. Automatic transfers require scheduled payouts. The example uses `daily` and `transfer_all` for GBP. `v2.money_management.received_credit.succeeded` signals Stripe’s receipt of funds and `v2.money_management.received_credit.available` signals availability in the financial account. The platform then verifies balances (L22–L24, L113–L127, L180–L203).\n- The platform creates the landlord as the manager’s recipient, uses both account IDs in `Stripe-Context` for onboarding updates and payout method setup, confirms active recipient capabilities and adds the Norwegian bank account using an `OutboundSetupIntent`. UK businesses need an `OutboundPaymentQuote` for cross-border payments or currency conversion. The platform supplies the quote and payout method when initiating payment (L229–L241, L313–L321, L357–L374, L395–L418, L463–L488).\n\n> [!warning] Contradiction\n> The test `PaymentIntent` prose specifies `Stripe-Context`, while the command uses `Stripe-Account` (L167–L172). The recipient’s local bank capability is `active` with empty requirement entries, yet the deadline summary says `past_due` (L338–L352). The September 9, 2025 quote shows a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1, 2025 payment response shows 10000 GBP and 131129 NOK and describes streamer earnings despite the rental request. Its status is `processing` and `posted_at` is null. These samples do not establish a single completed payment or guaranteed pricing (L431–L456, L487–L509, L513–L526).",
+    "change": "On 2026-11-07, the `2026-10-28.preview` examples used US/USD for the manager and storage setup despite the UK/GBP scenario, watched `received_credit.created` for movement starting and described quotes as required for cross-border `OutboundPayments` generally (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, the `2026-12-16.preview` examples align setup with GB/GBP, distinguish Stripe’s receipt from financial account availability through `received_credit.succeeded` and `received_credit.available`, and specify the quote requirement for UK businesses when either cross-border movement or currency conversion applies (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts and show the same daily GBP transfer rule and processing payment response (both L182–L194, L513–L521).",
+    "locator": "L18–L24, L113–L127, L165–L203, L229–L241, L313–L321, L357–L374, L395–L418, L463–L488, L513–L526",
+    "caption": "Stripe Treasury for platforms `2026-12-16.preview` sandbox guide to scheduled GBP transfers, received-credit events and a UK-to-Norway landlord payout.",
+    "definition": "",
+    "answers": [
+      "In Stripe’s 2026-12-29 `2026-12-16.preview` example, a Connect platform uses a Treasury-enabled sandbox and its test keys to onboard a UK property manager with `merchant` and `money_manager` configurations, confirm capability activation and create a GBP storage account (L9–L29, L113–L138). Automatic transfers require scheduled payouts. The example transfers all GBP daily, checks `v2.money_management.received_credit.succeeded` for Stripe’s receipt and `v2.money_management.received_credit.available` for availability, then verifies balances (L180–L203). The platform onboards the Norwegian landlord under the manager, confirms active recipient capabilities and adds a bank payout method through an `OutboundSetupIntent` (L239–L241, L313–L321, L357–L374). UK businesses need a quote for cross-border `OutboundPayments` or currency conversion. The platform uses the quote and payout method for the GBP-to-NOK request. The sandbox response shows `processing` with no posting timestamp and does not establish delivery or live eligibility (L395–L418, L463–L488, L513–L526).",
+      "On 2026-11-07, Stripe’s `2026-10-28.preview` sandbox guide used US/USD setup examples for a UK manager, watched `v2.money_management.received_credit.created` for movement starting and stated a general cross-border quote requirement (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, `2026-12-16.preview` uses GB/GBP consistently for setup, directs the platform to `v2.money_management.received_credit.succeeded` for Stripe’s receipt and `v2.money_management.received_credit.available` for financial account availability, and specifies that UK businesses require a quote for cross-border `OutboundPayments` or currency conversion (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts, illustrate daily `transfer_all` for GBP, verify balances and use the Norwegian recipient’s payout method and quote. Both payment responses remain `processing` with `posted_at` null (2026-11-07 and 2026-12-29, L182–L203, L463–L488, L513–L518)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:18:43+00:00",
+    "job": "S4791",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "74901be51d58bc29f421279621cfa3ca9a9420c549c43dc766792ccdc799fdf8",
+    "deadline": 165,
+    "bytes": 53939,
+    "thread_sha256": "f19b6bb3f0aaaf9335194c3ff3e46302635d4c5f4f5abb794e2a24bf2e6e7171",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22020,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1365,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:19:28+00:00",
+    "elapsed": 45.61520908307284,
+    "answer": "1079c5e6a07334e4af73e0ddfd5b8db1c7205641039094d489a60780028b9521"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:18:43+00:00",
+    "job": "S4791",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "74901be51d58bc29f421279621cfa3ca9a9420c549c43dc766792ccdc799fdf8",
+    "deadline": 165,
+    "bytes": 53939,
+    "thread_sha256": "f19b6bb3f0aaaf9335194c3ff3e46302635d4c5f4f5abb794e2a24bf2e6e7171",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22020,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1365,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:19:28+00:00",
+    "elapsed": 45.61520908307284,
+    "answer": "1079c5e6a07334e4af73e0ddfd5b8db1c7205641039094d489a60780028b9521"
+  },
+  "source/2/checks.json": {
+    "job": "S4791",
+    "stage": "source",
+    "raw_sha256": "f298f874aa22d6b15b512aa0fa7a39fb92865366d904d525867028000744b2b5",
+    "result_sha256": "d1febba77ced12d0d2a7f214378d1a945750872333933d2293b4a96e4ee9be5e",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4791",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules.md",
+    "canonical_url": "https://docs.stripe.com/treasury/connect/examples/cross-border-and-automatic-transfer-rules",
+    "raw_path": "raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md",
+    "raw_sha256": "f298f874aa22d6b15b512aa0fa7a39fb92865366d904d525867028000744b2b5",
+    "concept": "stripe-treasury-for-platforms",
+    "source_baseline": "843623c39e310395cb1e60a72fbdbe7e2fb3bca37ad9fa32c427922fbc9b4ccd",
+    "concept_baseline": "0327913b00f801c6f5de904a6556165f81e1744174c3a40b01ae17c2f83233f0"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4791",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Cross-border payouts and automatic transfer rules\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/examples/cross-border-and-automatic-transfer-rules\"\nraw_files:\n  - \"stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md\"\n  - \"stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Cross-border payouts and automatic transfer rules\n\nA Connect platform automates transfers of rental income from a UK property manager’s payments balance to a GBP financial account, then initiates a GBP-to-NOK `OutboundPayment` to a Norwegian landlord. The Stripe Treasury for platforms example requires a sandbox with Treasury for platforms access and its test API keys for every request.\n\n- The platform requests `merchant` and `money_manager` configurations, onboards the manager and confirms capability activation through `v2.core.account[configuration.money_manager].capability_status_updated`. Automatic transfers require scheduled payouts. The example uses `daily` and `transfer_all` for GBP. `v2.money_management.received_credit.succeeded` signals Stripe’s receipt of funds and `v2.money_management.received_credit.available` signals availability in the financial account. The platform then verifies balances (L22–L24, L113–L127, L180–L203).\n- The platform creates the landlord as the manager’s recipient, uses both account IDs in `Stripe-Context` for onboarding updates and payout method setup, confirms active recipient capabilities and adds the Norwegian bank account using an `OutboundSetupIntent`. `OutboundPayments` from UK businesses require an `OutboundPaymentQuote` when they are cross-border or involve currency conversion. The platform supplies the quote and payout method when initiating payment (L229–L241, L313–L321, L357–L374, L395–L418, L463–L488).\n\n> [!warning] Contradiction\n> The test `PaymentIntent` prose specifies `Stripe-Context`, while the command uses `Stripe-Account` (L167–L172). The recipient’s local bank capability is `active` with empty requirement entries, yet the deadline summary says `past_due` (L338–L352). The September 9, 2025 quote shows a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1, 2025 payment response shows 10000 GBP and 131129 NOK and describes streamer earnings despite the rental request. Its status is `processing` and `posted_at` is null. These samples do not establish a single completed payment or guaranteed pricing (L431–L456, L487–L509, L513–L526).\n\nOn 2026-11-07, the `2026-10-28.preview` examples used US/USD for the manager and storage setup despite the UK/GBP scenario, watched `received_credit.created` for movement starting and described quotes as required for cross-border `OutboundPayments` generally (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, the `2026-12-16.preview` examples align setup with GB/GBP and distinguish Stripe’s receipt from financial account availability through `received_credit.succeeded` and `received_credit.available`. The guide now specifies that `OutboundPayments` from UK businesses require a quote when they are cross-border or involve currency conversion (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts and show the same daily GBP transfer rule and processing payment status (both L182–L194, L513–L521).\n\nEvidence — [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29|Cross-border payouts and automatic transfer rules, December 29]] · L18–L24, L113–L127, L165–L203, L229–L241, L313–L321, L357–L374, L395–L418, L463–L488, L513–L526\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms sandbox example showed how a Connect platform could automate transfers of rental income into a property manager’s financial account and initiate a GBP-to-NOK payment to a Norwegian landlord. It used v2 preview APIs alongside v1 PaymentIntents and balance settings. The example required a sandbox with Treasury for platforms access and its test API keys for all requests (L7–L20, L127–L140, L165–L194, L465–L488).\n\n## Key takeaways and detail locators\n\n- The platform requested `merchant` and `money_manager` configurations for the property manager. The initial response showed restricted GBP storage capabilities. The platform could collect onboarding information itself or use a Stripe-hosted account link, then confirm capability activation through the money manager capability status webhook (L22–L29, L95–L109, L113–L123).\n- The platform used the manager’s `Stripe-Context` to create the storage financial account and simulated rental income with a confirmed test PaymentIntent. Automatic transfers required scheduled payouts. The example selected daily payouts and `transfer_all` for GBP from the manager’s payments balance to the financial account. The `v2.money_management.received_credit.created` event indicated movement had started. The platform then listed financial accounts to verify balances (L125–L140, L165–L177, L180–L203).\n- The platform created the Norwegian landlord as a recipient account under the property manager. It used both account IDs in `Stripe-Context` for recipient onboarding and payout method setup, checked that recipient capabilities were active, and used an `OutboundSetupIntent` to add the Norwegian bank account (L229–L247, L313–L329, L357–L391).\n- The cross-border `OutboundPayment` required an `OutboundPaymentQuote` with estimated fees and exchange rates. The platform supplied the manager’s financial account, the recipient, the payout method and the quote in the payment request. The quote and payment requests used `2026-10-28.preview`. The sandbox payment response showed `processing` with no posting timestamp (L395–L418, L463–L489, L513–L526).\n\n> [!warning] Contradiction\n> The UK/GBP scenario conflicted with the US identity and USD default in the manager request and the US/USD storage account creation example. The later balance showed GB/GBP (L9, L37, L86, L127–L161, L210–L221). The PaymentIntent prose specified `Stripe-Context`, while the command used `Stripe-Account` (L167–L174). The recipient’s local bank capability appeared active with no requirement entries, yet the deadline summary remained `past_due` (L338–L352).\n>\n> The September 9, 2025 quote showed a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1 payment response showed 10000 GBP and 131129 NOK. The request described rental remittance, while the response said “Streamer earnings” (L431–L456, L487–L509, L520–L526). These samples did not establish one completed payment, guaranteed pricing or live eligibility.\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29|December 29, 2026 · Cross-border payouts and automatic transfer rules]]\n\n- [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07|treasury/connect/examples/cross-border-and-automatic-transfer-rules · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "Automatic transfer rules require scheduled payouts (not `manual`).",
+        "location": "L182"
+      },
+      {
+        "text": "webhook to learn when the funds are available in the financial account, then lists financial accounts to verify balances",
+        "location": "L197"
+      },
+      {
+        "text": "OutboundPayments from UK businesses that are cross-border or involve currency conversion require a quote, and it provides estimated fees and exchange rates.",
+        "location": "L397"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4791-route",
+          "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules#December 29, 2026 · Cross-border payouts and automatic transfer rules|Cross-border payouts and automatic transfer rules]] — Stripe Treasury for platforms `2026-12-16.preview` sandbox guide to scheduled GBP transfers, received-credit events and a UK-to-Norway landlord payout.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md",
+    "raw_sha256": "f298f874aa22d6b15b512aa0fa7a39fb92865366d904d525867028000744b2b5",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4791",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated setup changes, received-credit event distinctions and revised UK quote requirement. The chapter and standalone answers preserve the scheduled payout prerequisite, capability checks, sandbox scope and processing status. The chapter identifies the remaining header, onboarding and payment sample inconsistencies. All three quotes match their current locators. The reciprocal route accurately identifies the preview guide and dated chapter. Local checks found no issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4791-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:22:43+00:00",
+    "job": "S4791",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "041c29c288ac260c0f98883b60c99d19d2ad662a2166344f51c8d1812faf5c8a",
+    "deadline": 165,
+    "bytes": 63063,
+    "thread_sha256": "9661a184741338416305651400b6377baa8fa464e88fd7451654c15a961266f4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24309,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:23:03+00:00",
+    "elapsed": 20.371860708110034,
+    "answer": "cf30194cee72c108af56547a290c6d1e7835677fc77c2bf47f45b1ff9d1da0a6"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:22:43+00:00",
+    "job": "S4791",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "041c29c288ac260c0f98883b60c99d19d2ad662a2166344f51c8d1812faf5c8a",
+    "deadline": 165,
+    "bytes": 63063,
+    "thread_sha256": "9661a184741338416305651400b6377baa8fa464e88fd7451654c15a961266f4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24309,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 154,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:23:03+00:00",
+    "elapsed": 20.371860708110034,
+    "answer": "cf30194cee72c108af56547a290c6d1e7835677fc77c2bf47f45b1ff9d1da0a6"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 182,
+        "text": "Automatic transfer rules require scheduled payouts (not `manual`)."
+      },
+      {
+        "line": 197,
+        "text": "webhook to learn when the funds are available in the financial account, then lists financial accounts to verify balances"
+      },
+      {
+        "line": 397,
+        "text": "OutboundPayments from UK businesses that are cross-border or involve currency conversion require a quote, and it provides estimated fees and exchange rates."
+      }
+    ],
+    "summary": "A Connect platform automates transfers of rental income from a UK property manager’s payments balance to a GBP financial account, then initiates a GBP-to-NOK `OutboundPayment` to a Norwegian landlord. The Stripe Treasury for platforms example requires a sandbox with Treasury for platforms access and its test API keys for every request.",
+    "details": "- The platform requests `merchant` and `money_manager` configurations, onboards the manager and confirms capability activation through `v2.core.account[configuration.money_manager].capability_status_updated`. Automatic transfers require scheduled payouts. The example uses `daily` and `transfer_all` for GBP. `v2.money_management.received_credit.succeeded` signals Stripe’s receipt of funds and `v2.money_management.received_credit.available` signals availability in the financial account. The platform then verifies balances (L22–L24, L113–L127, L180–L203).\n- The platform creates the landlord as the manager’s recipient, uses both account IDs in `Stripe-Context` for onboarding updates and payout method setup, confirms active recipient capabilities and adds the Norwegian bank account using an `OutboundSetupIntent`. `OutboundPayments` from UK businesses require an `OutboundPaymentQuote` when they are cross-border or involve currency conversion. The platform supplies the quote and payout method when initiating payment (L229–L241, L313–L321, L357–L374, L395–L418, L463–L488).\n\n> [!warning] Contradiction\n> The test `PaymentIntent` prose specifies `Stripe-Context`, while the command uses `Stripe-Account` (L167–L172). The recipient’s local bank capability is `active` with empty requirement entries, yet the deadline summary says `past_due` (L338–L352). The September 9, 2025 quote shows a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1, 2025 payment response shows 10000 GBP and 131129 NOK and describes streamer earnings despite the rental request. Its status is `processing` and `posted_at` is null. These samples do not establish a single completed payment or guaranteed pricing (L431–L456, L487–L509, L513–L526).",
+    "change": "On 2026-11-07, the `2026-10-28.preview` examples used US/USD for the manager and storage setup despite the UK/GBP scenario, watched `received_credit.created` for movement starting and described quotes as required for cross-border `OutboundPayments` generally (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, the `2026-12-16.preview` examples align setup with GB/GBP and distinguish Stripe’s receipt from financial account availability through `received_credit.succeeded` and `received_credit.available`. The guide now specifies that `OutboundPayments` from UK businesses require a quote when they are cross-border or involve currency conversion (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts and show the same daily GBP transfer rule and processing payment status (both L182–L194, L513–L521).",
+    "locator": "L18–L24, L113–L127, L165–L203, L229–L241, L313–L321, L357–L374, L395–L418, L463–L488, L513–L526",
+    "caption": "Stripe Treasury for platforms `2026-12-16.preview` sandbox guide to scheduled GBP transfers, received-credit events and a UK-to-Norway landlord payout.",
+    "definition": "",
+    "answers": [
+      "In Stripe’s 2026-12-29 `2026-12-16.preview` example, a Connect platform uses a Treasury for platforms sandbox and its test keys for every request to onboard a UK property manager with `merchant` and `money_manager` configurations, confirm capability activation and create a GBP storage account (L9–L29, L113–L138). Automatic transfers require scheduled payouts. The example transfers all GBP daily, checks `v2.money_management.received_credit.succeeded` for Stripe’s receipt and `v2.money_management.received_credit.available` for financial account availability, then verifies balances (L180–L203). The platform onboards the Norwegian landlord under the manager, confirms active recipient capabilities and adds a bank payout method through an `OutboundSetupIntent` (L239–L241, L313–L321, L357–L374). `OutboundPayments` from UK businesses require a quote when they are cross-border or involve currency conversion. The platform uses the quote and payout method for the GBP-to-NOK request. The sandbox response shows `processing` with no posting timestamp and does not establish delivery or live eligibility (L395–L418, L463–L488, L513–L526).",
+      "On 2026-11-07, Stripe’s `2026-10-28.preview` sandbox guide used US/USD setup examples for a UK manager, watched `v2.money_management.received_credit.created` for movement starting and described quotes as required for cross-border `OutboundPayments` generally (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, the `2026-12-16.preview` examples use GB/GBP consistently for setup and direct the platform to `v2.money_management.received_credit.succeeded` for Stripe’s receipt and `v2.money_management.received_credit.available` for financial account availability. The guide now specifies that `OutboundPayments` from UK businesses require a quote when they are cross-border or involve currency conversion (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts, illustrate daily `transfer_all` for GBP, verify balances and use the Norwegian recipient’s payout method and quote. Both payment responses show `processing` with `posted_at` null (2026-11-07 and 2026-12-29, L182–L203, L463–L488, L513–L518)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:21:36+00:00",
+    "job": "S4791",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a6706a90da1e7669e357cf10bff78c22b3ec59b0dad849e2c32424bec1123296",
+    "deadline": 165,
+    "bytes": 60965,
+    "thread_sha256": "32fba98004fa9d51ce73768ce4fbf0dbeab527dcaf3a6661fa2f3d0fb7bb7849",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23655,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1464,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:22:23+00:00",
+    "elapsed": 47.060263708932325,
+    "answer": "061ff984878ec32a483584172a073d9b88920c3303b7008b53cf8efe3a7926ae"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:21:36+00:00",
+    "job": "S4791",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a6706a90da1e7669e357cf10bff78c22b3ec59b0dad849e2c32424bec1123296",
+    "deadline": 165,
+    "bytes": 60965,
+    "thread_sha256": "32fba98004fa9d51ce73768ce4fbf0dbeab527dcaf3a6661fa2f3d0fb7bb7849",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23655,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1464,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:22:23+00:00",
+    "elapsed": 47.060263708932325,
+    "answer": "061ff984878ec32a483584172a073d9b88920c3303b7008b53cf8efe3a7926ae"
+  },
+  "source/approved.json": {
+    "job": "S4791",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4791",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Cross-border payouts and automatic transfer rules\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/treasury/connect/examples/cross-border-and-automatic-transfer-rules\"\nraw_files:\n  - \"stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md\"\n  - \"stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07.md\"\ntags: [stripe, treasury-for-platforms]\n---\n\n## December 29, 2026 · Cross-border payouts and automatic transfer rules\n\nA Connect platform automates transfers of rental income from a UK property manager’s payments balance to a GBP financial account, then initiates a GBP-to-NOK `OutboundPayment` to a Norwegian landlord. The Stripe Treasury for platforms example requires a sandbox with Treasury for platforms access and its test API keys for every request.\n\n- The platform requests `merchant` and `money_manager` configurations, onboards the manager and confirms capability activation through `v2.core.account[configuration.money_manager].capability_status_updated`. Automatic transfers require scheduled payouts. The example uses `daily` and `transfer_all` for GBP. `v2.money_management.received_credit.succeeded` signals Stripe’s receipt of funds and `v2.money_management.received_credit.available` signals availability in the financial account. The platform then verifies balances (L22–L24, L113–L127, L180–L203).\n- The platform creates the landlord as the manager’s recipient, uses both account IDs in `Stripe-Context` for onboarding updates and payout method setup, confirms active recipient capabilities and adds the Norwegian bank account using an `OutboundSetupIntent`. `OutboundPayments` from UK businesses require an `OutboundPaymentQuote` when they are cross-border or involve currency conversion. The platform supplies the quote and payout method when initiating payment (L229–L241, L313–L321, L357–L374, L395–L418, L463–L488).\n\n> [!warning] Contradiction\n> The test `PaymentIntent` prose specifies `Stripe-Context`, while the command uses `Stripe-Account` (L167–L172). The recipient’s local bank capability is `active` with empty requirement entries, yet the deadline summary says `past_due` (L338–L352). The September 9, 2025 quote shows a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1, 2025 payment response shows 10000 GBP and 131129 NOK and describes streamer earnings despite the rental request. Its status is `processing` and `posted_at` is null. These samples do not establish a single completed payment or guaranteed pricing (L431–L456, L487–L509, L513–L526).\n\nOn 2026-11-07, the `2026-10-28.preview` examples used US/USD for the manager and storage setup despite the UK/GBP scenario, watched `received_credit.created` for movement starting and described quotes as required for cross-border `OutboundPayments` generally (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, the `2026-12-16.preview` examples align setup with GB/GBP and distinguish Stripe’s receipt from financial account availability through `received_credit.succeeded` and `received_credit.available`. The guide now specifies that `OutboundPayments` from UK businesses require a quote when they are cross-border or involve currency conversion (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts and show the same daily GBP transfer rule and processing payment status (both L182–L194, L513–L521).\n\nEvidence — [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29|Cross-border payouts and automatic transfer rules, December 29]] · L18–L24, L113–L127, L165–L203, L229–L241, L313–L321, L357–L374, L395–L418, L463–L488, L513–L526\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 Treasury for platforms sandbox example showed how a Connect platform could automate transfers of rental income into a property manager’s financial account and initiate a GBP-to-NOK payment to a Norwegian landlord. It used v2 preview APIs alongside v1 PaymentIntents and balance settings. The example required a sandbox with Treasury for platforms access and its test API keys for all requests (L7–L20, L127–L140, L165–L194, L465–L488).\n\n## Key takeaways and detail locators\n\n- The platform requested `merchant` and `money_manager` configurations for the property manager. The initial response showed restricted GBP storage capabilities. The platform could collect onboarding information itself or use a Stripe-hosted account link, then confirm capability activation through the money manager capability status webhook (L22–L29, L95–L109, L113–L123).\n- The platform used the manager’s `Stripe-Context` to create the storage financial account and simulated rental income with a confirmed test PaymentIntent. Automatic transfers required scheduled payouts. The example selected daily payouts and `transfer_all` for GBP from the manager’s payments balance to the financial account. The `v2.money_management.received_credit.created` event indicated movement had started. The platform then listed financial accounts to verify balances (L125–L140, L165–L177, L180–L203).\n- The platform created the Norwegian landlord as a recipient account under the property manager. It used both account IDs in `Stripe-Context` for recipient onboarding and payout method setup, checked that recipient capabilities were active, and used an `OutboundSetupIntent` to add the Norwegian bank account (L229–L247, L313–L329, L357–L391).\n- The cross-border `OutboundPayment` required an `OutboundPaymentQuote` with estimated fees and exchange rates. The platform supplied the manager’s financial account, the recipient, the payout method and the quote in the payment request. The quote and payment requests used `2026-10-28.preview`. The sandbox payment response showed `processing` with no posting timestamp (L395–L418, L463–L489, L513–L526).\n\n> [!warning] Contradiction\n> The UK/GBP scenario conflicted with the US identity and USD default in the manager request and the US/USD storage account creation example. The later balance showed GB/GBP (L9, L37, L86, L127–L161, L210–L221). The PaymentIntent prose specified `Stripe-Context`, while the command used `Stripe-Account` (L167–L174). The recipient’s local bank capability appeared active with no requirement entries, yet the deadline summary remained `past_due` (L338–L352).\n>\n> The September 9, 2025 quote showed a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1 payment response showed 10000 GBP and 131129 NOK. The request described rental remittance, while the response said “Streamer earnings” (L431–L456, L487–L509, L520–L526). These samples did not establish one completed payment, guaranteed pricing or live eligibility.\n\n## Related\n\n- [[stripe]]\n- [[stripe-treasury-for-platforms]]\n\n## Raw Sources\n\n- [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29|December 29, 2026 · Cross-border payouts and automatic transfer rules]]\n\n- [[raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-11-07|treasury/connect/examples/cross-border-and-automatic-transfer-rules · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "Automatic transfer rules require scheduled payouts (not `manual`).",
+          "location": "L182"
+        },
+        {
+          "text": "webhook to learn when the funds are available in the financial account, then lists financial accounts to verify balances",
+          "location": "L197"
+        },
+        {
+          "text": "OutboundPayments from UK businesses that are cross-border or involve currency conversion require a quote, and it provides estimated fees and exchange rates.",
+          "location": "L397"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4791-route",
+            "target_path": "wiki/concepts/stripe-treasury-for-platforms.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules#December 29, 2026 · Cross-border payouts and automatic transfer rules|Cross-border payouts and automatic transfer rules]] — Stripe Treasury for platforms `2026-12-16.preview` sandbox guide to scheduled GBP transfers, received-credit events and a UK-to-Norway landlord payout.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-treasury-connect-examples-cross-border-and-automatic-transfer-rules-2026-12-29.md",
+      "raw_sha256": "f298f874aa22d6b15b512aa0fa7a39fb92865366d904d525867028000744b2b5",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 182,
+          "text": "Automatic transfer rules require scheduled payouts (not `manual`)."
+        },
+        {
+          "line": 197,
+          "text": "webhook to learn when the funds are available in the financial account, then lists financial accounts to verify balances"
+        },
+        {
+          "line": 397,
+          "text": "OutboundPayments from UK businesses that are cross-border or involve currency conversion require a quote, and it provides estimated fees and exchange rates."
+        }
+      ],
+      "summary": "A Connect platform automates transfers of rental income from a UK property manager’s payments balance to a GBP financial account, then initiates a GBP-to-NOK `OutboundPayment` to a Norwegian landlord. The Stripe Treasury for platforms example requires a sandbox with Treasury for platforms access and its test API keys for every request.",
+      "details": "- The platform requests `merchant` and `money_manager` configurations, onboards the manager and confirms capability activation through `v2.core.account[configuration.money_manager].capability_status_updated`. Automatic transfers require scheduled payouts. The example uses `daily` and `transfer_all` for GBP. `v2.money_management.received_credit.succeeded` signals Stripe’s receipt of funds and `v2.money_management.received_credit.available` signals availability in the financial account. The platform then verifies balances (L22–L24, L113–L127, L180–L203).\n- The platform creates the landlord as the manager’s recipient, uses both account IDs in `Stripe-Context` for onboarding updates and payout method setup, confirms active recipient capabilities and adds the Norwegian bank account using an `OutboundSetupIntent`. `OutboundPayments` from UK businesses require an `OutboundPaymentQuote` when they are cross-border or involve currency conversion. The platform supplies the quote and payout method when initiating payment (L229–L241, L313–L321, L357–L374, L395–L418, L463–L488).\n\n> [!warning] Contradiction\n> The test `PaymentIntent` prose specifies `Stripe-Context`, while the command uses `Stripe-Account` (L167–L172). The recipient’s local bank capability is `active` with empty requirement entries, yet the deadline summary says `past_due` (L338–L352). The September 9, 2025 quote shows a five-minute FX lock and raw debit and credit values of 10250 GBP and 130000 NOK. The October 1, 2025 payment response shows 10000 GBP and 131129 NOK and describes streamer earnings despite the rental request. Its status is `processing` and `posted_at` is null. These samples do not establish a single completed payment or guaranteed pricing (L431–L456, L487–L509, L513–L526).",
+      "change": "On 2026-11-07, the `2026-10-28.preview` examples used US/USD for the manager and storage setup despite the UK/GBP scenario, watched `received_credit.created` for movement starting and described quotes as required for cross-border `OutboundPayments` generally (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, the `2026-12-16.preview` examples align setup with GB/GBP and distinguish Stripe’s receipt from financial account availability through `received_credit.succeeded` and `received_credit.available`. The guide now specifies that `OutboundPayments` from UK businesses require a quote when they are cross-border or involve currency conversion (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts and show the same daily GBP transfer rule and processing payment status (both L182–L194, L513–L521).",
+      "locator": "L18–L24, L113–L127, L165–L203, L229–L241, L313–L321, L357–L374, L395–L418, L463–L488, L513–L526",
+      "caption": "Stripe Treasury for platforms `2026-12-16.preview` sandbox guide to scheduled GBP transfers, received-credit events and a UK-to-Norway landlord payout.",
+      "definition": "",
+      "answers": [
+        "In Stripe’s 2026-12-29 `2026-12-16.preview` example, a Connect platform uses a Treasury for platforms sandbox and its test keys for every request to onboard a UK property manager with `merchant` and `money_manager` configurations, confirm capability activation and create a GBP storage account (L9–L29, L113–L138). Automatic transfers require scheduled payouts. The example transfers all GBP daily, checks `v2.money_management.received_credit.succeeded` for Stripe’s receipt and `v2.money_management.received_credit.available` for financial account availability, then verifies balances (L180–L203). The platform onboards the Norwegian landlord under the manager, confirms active recipient capabilities and adds a bank payout method through an `OutboundSetupIntent` (L239–L241, L313–L321, L357–L374). `OutboundPayments` from UK businesses require a quote when they are cross-border or involve currency conversion. The platform uses the quote and payout method for the GBP-to-NOK request. The sandbox response shows `processing` with no posting timestamp and does not establish delivery or live eligibility (L395–L418, L463–L488, L513–L526).",
+        "On 2026-11-07, Stripe’s `2026-10-28.preview` sandbox guide used US/USD setup examples for a UK manager, watched `v2.money_management.received_credit.created` for movement starting and described quotes as required for cross-border `OutboundPayments` generally (L9, L29–L37, L86, L127–L159, L197, L236, L397). On 2026-12-29, the `2026-12-16.preview` examples use GB/GBP consistently for setup and direct the platform to `v2.money_management.received_credit.succeeded` for Stripe’s receipt and `v2.money_management.received_credit.available` for financial account availability. The guide now specifies that `OutboundPayments` from UK businesses require a quote when they are cross-border or involve currency conversion (L29–L37, L86, L127–L159, L197, L236, L397). Both captures require scheduled payouts, illustrate daily `transfer_all` for GBP, verify balances and use the Norwegian recipient’s payout method and quote. Both payment responses show `processing` with `posted_at` null (2026-11-07 and 2026-12-29, L182–L203, L463–L488, L513–L518)."
+      ]
+    },
+    "review": {
+      "job_id": "S4791",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated setup changes, received-credit event distinctions and revised UK quote requirement. The chapter and standalone answers preserve the scheduled payout prerequisite, capability checks, sandbox scope and processing status. The chapter identifies the remaining header, onboarding and payment sample inconsistencies. All three quotes match their current locators. The reciprocal route accurately identifies the preview guide and dated chapter. Local checks found no issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4791-route"
+      ]
+    },
+    "review_sha256": "cf30194cee72c108af56547a290c6d1e7835677fc77c2bf47f45b1ff9d1da0a6",
+    "worker_sha256": "061ff984878ec32a483584172a073d9b88920c3303b7008b53cf8efe3a7926ae",
+    "baseline": "843623c39e310395cb1e60a72fbdbe7e2fb3bca37ad9fa32c427922fbc9b4ccd"
+  }
+}

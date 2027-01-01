@@ -1,0 +1,933 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "5ac7e7b7631860ffea0d36f71369c7e395cfda09f49c1b98e03925efe2117614",
+    "decision_checks": {
+      "baseline": "67b3cfb600bbda172df6871b80ee58b683438e0a19129993b0984838258f537d",
+      "candidate": "52a0a73b70db6e26aca4c3e5e53a333973b578122e47ff4a7b67d5d308bfeffe",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "hosted invoice",
+          "hosted_invoice_url"
+        ],
+        [
+          "credit note",
+          "credit_note"
+        ],
+        [
+          "automatic",
+          "charge_automatically"
+        ],
+        [
+          "refund",
+          "credit_amount",
+          "out_of_band_amount"
+        ],
+        [
+          "open",
+          "paid",
+          "void"
+        ],
+        [
+          "Integrate India e-mandates",
+          "Integrate India e mandates"
+        ],
+        [
+          "india-emandate-guide",
+          "india emandate guide"
+        ],
+        [
+          "Invoicing Lite with Treasury"
+        ],
+        [
+          "lite"
+        ]
+      ],
+      "previous_locations": {
+        "automatic": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            32,
+            "## December 2026 documentation"
+          ]
+        ],
+        "credit note": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            19,
+            "## December 2026 documentation"
+          ],
+          [
+            27,
+            "## December 2026 documentation"
+          ],
+          [
+            30,
+            "## December 2026 documentation"
+          ]
+        ],
+        "refund": [
+          [
+            12,
+            "## Overview"
+          ]
+        ],
+        "open": [
+          [
+            18,
+            "## December 2026 documentation"
+          ],
+          [
+            27,
+            "## December 2026 documentation"
+          ],
+          [
+            30,
+            "## December 2026 documentation"
+          ]
+        ],
+        "hosted invoice": [
+          [
+            26,
+            "## December 2026 documentation"
+          ],
+          [
+            29,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "locations": {
+        "automatic": [
+          [
+            10,
+            "## Overview"
+          ],
+          [
+            17,
+            "## December 2026 documentation"
+          ],
+          [
+            35,
+            "## December 2026 documentation"
+          ]
+        ],
+        "credit note": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            22,
+            "## December 2026 documentation"
+          ],
+          [
+            30,
+            "## December 2026 documentation"
+          ],
+          [
+            33,
+            "## December 2026 documentation"
+          ]
+        ],
+        "lite": [
+          [
+            12,
+            "## Overview"
+          ],
+          [
+            17,
+            "## December 2026 documentation"
+          ]
+        ],
+        "refund": [
+          [
+            12,
+            "## Overview"
+          ]
+        ],
+        "integrate india e-mandates": [
+          [
+            16,
+            "## December 2026 documentation"
+          ]
+        ],
+        "invoicing lite with treasury": [
+          [
+            17,
+            "## December 2026 documentation"
+          ]
+        ],
+        "open": [
+          [
+            17,
+            "## December 2026 documentation"
+          ],
+          [
+            21,
+            "## December 2026 documentation"
+          ],
+          [
+            30,
+            "## December 2026 documentation"
+          ],
+          [
+            33,
+            "## December 2026 documentation"
+          ]
+        ],
+        "hosted invoice": [
+          [
+            29,
+            "## December 2026 documentation"
+          ],
+          [
+            32,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S3161": {
+          "operation": "Integrate India e-mandates",
+          "actor_conditions_exceptions_outcome": "Stripe Invoicing API users can integrate India e-mandates for one-time off-session invoice payments. While the customer is signed in, create a SetupIntent with the payment method ID and mandate details, using a start timestamp within one day of the request date. Collect details with the Payment Element and call `stripe.confirmSetup`. When the SetupIntent enters `requires_action`, follow `next_action`. Successful cardholder 3DS authentication makes the SetupIntent `succeeded` and Stripe creates the mandate (lines 11–19, 38, 55, 87). Set the invoice’s `payment_settings[default_mandate]` at creation or update. Stripe recommends setting the matching `default_payment_method` when using invoice defaults (lines 116–128). Alternatively, explicitly pass both top-level `mandate` and `payment_method` to Invoice Pay (lines 134–140), or provide `mandate` when confirming the invoice’s PaymentIntent (lines 143, 173–176). For a charge within an active mandate’s original amount and frequency limits, the guide describes customer notification, an opportunity to modify or cancel the mandate, then a card charge and `paid` invoice after 26 hours (lines 128, 179–181).",
+          "limitation_or_failure": "For one-time India e-mandate payments through the Stripe Invoicing API, use a start timestamp within one day of the SetupIntent request date (lines 11, 17–19). Successful cardholder 3DS authentication establishes the mandate, while invoice collection is a separate step (lines 55, 87, 126). Check that the mandate remains active and the proposed charge fits its original amount and frequency. If the mandate was unavailable at invoice creation, you can update the invoice defaults, explicitly pass both top-level `mandate` and `payment_method` to Invoice Pay, or provide `mandate` when confirming the invoice’s PaymentIntent (lines 128–143, 173–176). Allow for the 26-hour waiting period after notification, during which the customer can modify or cancel the mandate. The guide describes the invoice becoming `paid` when the card is charged after that wait (lines 179–181).",
+          "review": "Topic clear. The existing Stripe Invoicing concept has no conflicting instruction or duplicate route. The December 29 capture supports the source, both standalone answers and the reciprocal caption. Lines 11–19, 38, 55 and 87 establish the API-only one-time payment scope, signed-in setup, start timestamp restriction and successful cardholder authentication. Line 112 confines the non-Indian card exception to subscription registrations. Lines 116–176 distinguish recommended invoice defaults from explicit Invoice Pay parameters and PaymentIntent confirmation. Lines 128 and 179–181 support the active mandate limits, customer notification and cancellation opportunity, and the documented charge and paid transition after 26 hours. All five quotes match their stated locations. The evidence locators and reciprocal heading resolve correctly. No preview restriction is stated. Independent review found no material omissions or additional issues beyond the clean local checks."
+        },
+        "S3171": {
+          "operation": "Invoicing Lite with Treasury",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Invoicing Lite preview guide covers Stripe Treasury users where Treasury is available. You need an active Stripe financial account and must route all revenue to a Stripe financial account. Request access by email, then select Invoicing Lite on the Invoicing plans page after preview enrollment. The switch takes effect immediately (lines 11–28, 54). Use the Dashboard to create and send invoices. Customers can pay by card, bank transfer or other supported methods, and you can collect payments directly in your financial account (lines 5–9, 58–64). One-time invoices carry no Lite invoicing fees, although standard processing fees apply. API access for live one-time invoices is read-only, including existing invoices. The plan comparison excludes subscription-generated invoices (lines 32–37, 52–54).",
+          "limitation_or_failure": "Under the December 29, 2026 Stripe Treasury Invoicing Lite preview, keep an active Stripe financial account and configure payouts to transfer all revenue to a Stripe financial account. If you change the destination to an external account or select manual payouts, you lose eligibility and Stripe automatically moves you to Invoicing Starter and charges Starter fees (lines 23–28, 54–56). Before selecting Lite after preview enrollment, account for the immediate restrictions on existing invoices. Use the Dashboard to create and send one-time invoices because live one-time invoice API access is read-only. The feature comparison excludes subscription-generated invoices (lines 7–9, 32–37, 54, 58–64).",
+          "review": "Topic change. Concept line 12 says API users can issue credit notes to adjust or refund finalized invoices. Qualify this general statement to exclude Invoicing Lite one-time invoices. The December 29, 2026 capture limits the comparison to one-time invoices, lists Lite API access as read-only and excludes credit notes from Lite (lines 32, 37, 47, 54). The source, both standalone answers and reciprocal caption are grounded in the capture. They preserve Treasury preview eligibility, enrollment and immediate activation, existing invoice restrictions, payment-processing fees where discussed, and the automatic switch to paid Starter after either documented payout change. All five quotes and their locations match. The distinct eligibility and plan transition rules justify a dedicated source under Stripe Invoicing. No new definition is needed. The local checks raised no findings."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-invoicing.md",
+          "topic_baseline": "67b3cfb600bbda172df6871b80ee58b683438e0a19129993b0984838258f537d",
+          "line": 12,
+          "old": "Stripe Invoicing lets API users adjust or refund finalized invoices by issuing credit notes. See [[source-stripe-invoicing-integration-programmatic-credit-notes#December 29, 2026 · Generate credit notes programmatically|Generate credit notes programmatically]].",
+          "new": "Stripe Invoicing lets API users adjust or refund finalized invoices by issuing credit notes. See [[source-stripe-invoicing-integration-programmatic-credit-notes#December 29, 2026 · Generate credit notes programmatically|Generate credit notes programmatically]]. The [[source-stripe-invoicing-lite#December 29, 2026 · Invoicing Lite with Treasury|Invoicing Lite preview]] excludes credit notes and provides read-only API access for one-time invoices. This comparison excludes invoices generated by Subscriptions.",
+          "evidence": {
+            "S3171": {
+              "32": "The following feature-by-feature comparison applies only to one-time invoices, not invoices generated by Subscriptions.",
+              "37": "| **API access** | Read-only | Read and write |",
+              "47": "| **Credit notes**  Issue [credit notes](https://docs.stripe.com/invoicing/dashboard/credit-notes.md) to adjust finalized invoices. | — | ✓ Included |",
+              "54": "After you’re enrolled in the preview, go to your [Invoicing plans page](https://dashboard.stripe.com/settings/billing/plans) and select **Invoicing Lite**. The switch takes effect immediately. Lite’s access restrictions also apply to existing invoices, including read-only API access for live one-time invoices. "
+            }
+          },
+          "prepared": "2026-12-30T13:44:50+00:00"
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S3161": "8324e4c714076cfc4026c3b7e461de3fd2a781134352f3a1596b8b7189e66000",
+      "S3171": "0c4b3fa11d44dfd0dd034b755f387de94d6292fcf3b89f0d3b1bd042fbb37ac7"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-invoicing-india-emandate-guide.md": "7529c5ca8ea0cc806a87d89f973b844182b1b5449f0ca9e6ced2cc99ca0a7544",
+      "wiki/sources/source-stripe-invoicing-lite.md": "83730efd03b7cf5c0a73566396f9ed66c5a81f74c775b6726d8bd6dbe39e70d0",
+      "wiki/concepts/stripe-invoicing.md": "52a0a73b70db6e26aca4c3e5e53a333973b578122e47ff4a7b67d5d308bfeffe"
+    },
+    "changes": {
+      "wiki/concepts/stripe-invoicing.md": {
+        "before": "67b3cfb600bbda172df6871b80ee58b683438e0a19129993b0984838258f537d",
+        "after": "52a0a73b70db6e26aca4c3e5e53a333973b578122e47ff4a7b67d5d308bfeffe",
+        "patch": "--- \n+++ \n@@ -7,13 +7,16 @@\n \n ## Overview\n \n Stripe Invoicing supports manually created one-off invoices and automatically generated subscription invoices that track amounts owed and payment status. See [[source-stripe-invoicing-customize#December 29, 2026 · Customize invoices|Customize invoices]].\n \n-Stripe Invoicing lets API users adjust or refund finalized invoices by issuing credit notes. See [[source-stripe-invoicing-integration-programmatic-credit-notes#December 29, 2026 · Generate credit notes programmatically|Generate credit notes programmatically]].\n+Stripe Invoicing lets API users adjust or refund finalized invoices by issuing credit notes. See [[source-stripe-invoicing-integration-programmatic-credit-notes#December 29, 2026 · Generate credit notes programmatically|Generate credit notes programmatically]]. The [[source-stripe-invoicing-lite#December 29, 2026 · Invoicing Lite with Treasury|Invoicing Lite preview]] excludes credit notes and provides read-only API access for one-time invoices. This comparison excludes invoices generated by Subscriptions.\n \n ## December 2026 documentation\n+\n+- [[source-stripe-invoicing-india-emandate-guide#December 29, 2026 · Integrate India e-mandates|Integrate India e-mandates]] — Stripe Invoicing API-only guide to India e-mandates for one-time off-session invoice payments, including 3DS setup, active mandate amount and frequency limits, and the 26-hour wait before charging.\n+- [[source-stripe-invoicing-lite#December 29, 2026 · Invoicing Lite with Treasury|Invoicing Lite with Treasury]] — Stripe Treasury Invoicing Lite preview guide for Dashboard invoicing with all revenue routed to a Stripe financial account, read-only API access for live one-time invoices and automatic transfer to paid Starter if payout eligibility ends.\n \n - [[source-stripe-invoicing-integration-workflow-transitions#December 29, 2026 · Status transitions and finalization|Status transitions and finalization]] — Stripe invoice workflow guide covering when to finalize a draft and how to check the expanded PaymentIntent for asynchronous payments.\n - [[source-stripe-invoicing-multi-currency-customers#December 29, 2026 · Multi-currency customers|Multi-currency customers]] — Stripe Invoicing API guide to setting `currency` when billing an existing customer in a currency different from their default.\n - [[source-stripe-invoicing-overview#December 29, 2026 · How invoicing works|How invoicing works]] — Stripe Invoicing lifecycle guide to reopening a paid invoice by unapplying payments and distinguishing paid status from a successful payment.\n - [[source-stripe-invoicing-partial-payments#December 29, 2026 · Accept partial payments for invoices|Accept partial payments for invoices]] — Stripe Invoicing guide to attaching a separate PaymentIntent for partial payment and using a credit note to reduce the remaining balance after payment."
+      }
+    },
+    "evidence": {
+      "S3161": "46a4b8b2dbae8d0cd3c7c7a466eee54919293b6bc2ababd57a43822147caf498",
+      "S3171": "7362763fb65ad58e3e7523447fbe36667ff6e35110aa44fa97e509affe402864"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "814bff1ac2d275a808e7a82f373129558817e3e72a09f3a0aeacf7bdae292389",
+    "checksum": "d28e164c04dd304a06989e7c762f70d5b1062610de6816d74203001ed763eb59",
+    "packet": "5ac7e7b7631860ffea0d36f71369c7e395cfda09f49c1b98e03925efe2117614",
+    "index": "8c8894be5f0de6214955e155ea1cab199baeca77e7ee3af063bf70acda51ac03",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 40,
+    "owners": [
+      "S3161",
+      "S3171"
+    ],
+    "start": 1830121.675709875,
+    "ready": 1830121.716316166
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The Overview repair resolves the credit-note conflict by explicitly excluding Lite one-time invoices and preserving the subscription comparison boundary (S3171 lines 32, 37, 47, 54). The Lite caption and chapter correctly distinguish Dashboard invoicing, Treasury payout eligibility, read-only API access, and automatic migration to paid Starter. Existing general credit-note, partial-payment, multicurrency and automatic-collection routes do not claim Lite availability. The India e-mandate route preserves API-only one-time off-session scope, cardholder authentication, active mandate limits and the 26-hour waiting period (S3161 lines 11–19, 87, 128, 181). Its chapter distinguishes mandate creation from payment completion and confines the non-Indian-card exception to subscription registration. Both dated routes are accurate and distinct. No material contradiction or misleading workflow remains.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T13:49:41+00:00",
+    "job": "S3161",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c137e3e0ae0cf7ad1e29792c68849b3798530e3e3282d4b81bb96a4be3523fa3",
+    "deadline": 165,
+    "bytes": 62618,
+    "thread_sha256": "e1d3f9188c751810c573222ac5ceef22fe7272f197f39887bca03ad4e31d0a2b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23141,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 196,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:49:53+00:00",
+    "elapsed": 12.38371262489818,
+    "answer": "7bef79c4af6b47ebca13f2d71817d50d04bd494ae26aaa9201cb74707c96dff0"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:49:41+00:00",
+    "job": "S3161",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c137e3e0ae0cf7ad1e29792c68849b3798530e3e3282d4b81bb96a4be3523fa3",
+    "deadline": 165,
+    "bytes": 62618,
+    "thread_sha256": "e1d3f9188c751810c573222ac5ceef22fe7272f197f39887bca03ad4e31d0a2b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23141,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 196,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:49:53+00:00",
+    "elapsed": 12.38371262489818,
+    "answer": "7bef79c4af6b47ebca13f2d71817d50d04bd494ae26aaa9201cb74707c96dff0"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "5ac7e7b7631860ffea0d36f71369c7e395cfda09f49c1b98e03925efe2117614",
+    "outputs": {
+      "wiki/sources/source-stripe-invoicing-india-emandate-guide.md": "7529c5ca8ea0cc806a87d89f973b844182b1b5449f0ca9e6ced2cc99ca0a7544",
+      "wiki/sources/source-stripe-invoicing-lite.md": "83730efd03b7cf5c0a73566396f9ed66c5a81f74c775b6726d8bd6dbe39e70d0",
+      "wiki/concepts/stripe-invoicing.md": "52a0a73b70db6e26aca4c3e5e53a333973b578122e47ff4a7b67d5d308bfeffe"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The Overview repair resolves the credit-note conflict by explicitly excluding Lite one-time invoices and preserving the subscription comparison boundary (S3171 lines 32, 37, 47, 54). The Lite caption and chapter correctly distinguish Dashboard invoicing, Treasury payout eligibility, read-only API access, and automatic migration to paid Starter. Existing general credit-note, partial-payment, multicurrency and automatic-collection routes do not claim Lite availability. The India e-mandate route preserves API-only one-time off-session scope, cardholder authentication, active mandate limits and the 26-hour waiting period (S3161 lines 11–19, 87, 128, 181). Its chapter distinguishes mandate creation from payment completion and confines the non-Indian-card exception to subscription registration. Both dated routes are accurate and distinct. No material contradiction or misleading workflow remains.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S3161",
+    "stage": "source",
+    "raw_sha256": "5b2f5a49241005b719d0aa254691aaa382391ec52229adac293fd198ddc6536e",
+    "result_sha256": "cd6b09b0e485291d15faa03fa00bfe977805d2a68d8c03bddff0bb97dffc446a",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3161",
+    "receipt": "a83af02f2396522148cf20c0750231ac2c5163f5c5f334483d24d0f0a207e9c8",
+    "cues": "fe7ba86abc60fb5128fcd58e7acf266bbd7ccf2db7e7b85c03fc33720ec0ba8e",
+    "findings": [],
+    "seconds": 0.0008696250151842833
+  },
+  "source/1/handoff.json": {
+    "ready": 1829556.543180916,
+    "suffix": "f4c9acd6e52e2f41886af8bc0625bcb0a119eeb5ace64e32a8a715d0516c0294",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "a83af02f2396522148cf20c0750231ac2c5163f5c5f334483d24d0f0a207e9c8",
+    "input": "38cf00153423352ec8865b449527232cc33c40d8d7732e8a83fcbc6be3719e8b"
+  },
+  "source/1/input.json": {
+    "job_id": "S3161",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-invoicing-india-emandate-guide.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/india-emandate-guide",
+    "raw_path": "raw/stripe-invoicing-india-emandate-guide-2026-12-29.md",
+    "raw_sha256": "5b2f5a49241005b719d0aa254691aaa382391ec52229adac293fd198ddc6536e",
+    "concept": "stripe-invoicing",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "67b3cfb600bbda172df6871b80ee58b683438e0a19129993b0984838258f537d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3161",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Integrate India e-mandates\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-invoicing]\ncanonical_url: \"https://docs.stripe.com/invoicing/india-emandate-guide\"\nraw_files:\n  - \"stripe-invoicing-india-emandate-guide-2026-12-29.md\"\n---\n\n## December 29, 2026 · Integrate India e-mandates\n\nStripe Invoicing documents an API-only integration for using India e-mandates to collect one-time invoice payments off-session. The cardholder authenticates the mandate during setup, and customers receive advance notice before the charge.\n\n- While the customer is signed in, create a SetupIntent with the payment method ID and mandate details. Supply a start timestamp within one day of the request date. Collect payment details with the Payment Element and call `stripe.confirmSetup`. Follow `next_action` when the SetupIntent enters `requires_action`. Successful cardholder authentication through 3DS makes the SetupIntent `succeeded` and exposes the mandate on it.\n- Set `payment_settings[default_mandate]` when creating or updating the invoice. Stripe recommends setting the corresponding `default_payment_method`. Alternatively, pass `mandate` and `payment_method` to Invoice Pay, or pass `mandate` when confirming the invoice’s PaymentIntent.\n- The mandate must remain active and the charge must fit its original amount and frequency. Customers can modify or cancel the mandate after notification. The guide describes the card charge and transition to `paid` after 26 hours.\n- The separate exception for non-Indian cards concerns subscription registration requests, where Stripe ignores the card mandate options.\n\nEvidence — [[raw/stripe-invoicing-india-emandate-guide-2026-12-29|Integrate India e-mandates, December 29]] · Lines 11–13 cover API-only one-time payments and off-session scope. Lines 15–38, 55 and 87–112 cover mandate setup, authentication and the subscription-specific exception. Lines 114–128 cover invoice defaults and charge conditions. Lines 130–177 cover Invoice Pay and PaymentIntent confirmation. Lines 179–181 cover notification and the 26-hour wait.\n\n## Related\n\n[[stripe]] · [[stripe-invoicing]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-india-emandate-guide-2026-12-29|December 29, 2026 · Integrate India e-mandates]]\n\n",
+    "quotes": [
+      {
+        "text": "This guide provides an overview of how to generate and use India e-mandates with Stripe Invoicing for one-time payments. You can only integrate with India e-mandates through the API.",
+        "location": "L11"
+      },
+      {
+        "text": "When you submit a request to create a SetupIntent, the start date must be a timestamp and within 1 day of today.",
+        "location": "L19"
+      },
+      {
+        "text": "Upon successful completion of AFA (3DS) by the cardholder, the SetupIntent transitions to a `succeeded` state and Stripe creates a mandate.",
+        "location": "L87"
+      },
+      {
+        "text": "As long as the mandate remains active—and the charge falls within the mandate’s initial parameters in terms of the amount and frequency—the charge is successfully processed.",
+        "location": "L128"
+      },
+      {
+        "text": "Customers are also given the chance to modify or cancel the mandate. After 26 hours pass, the amount is charged to the customer’s card and the invoice is moved into a `paid` state.",
+        "location": "L181"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3161-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-india-emandate-guide#December 29, 2026 · Integrate India e-mandates|Integrate India e-mandates]] — Stripe Invoicing API-only guide to India e-mandates for one-time off-session invoice payments, including 3DS setup, mandate limits and the 26-hour wait before charging.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-india-emandate-guide-2026-12-29.md",
+    "raw_sha256": "5b2f5a49241005b719d0aa254691aaa382391ec52229adac293fd198ddc6536e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3161",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The December 29 capture supports a distinct Stripe Invoicing source and the proposed reciprocal route. The chapter, five literal quotes, locators and second answer are grounded. The chapter correctly confines the non-Indian card exception to subscription registration. The first standalone answer omits the explicit payment method instruction for Invoice Pay, which matters because the PaymentIntent confirmation example supplies only the mandate. The local checks reported no findings.",
+    "required_changes": [
+      "In the first standalone answer, distinguish the two later payment routes. Explicitly pass both top-level `mandate` and `payment_method` to Invoice Pay (lines 134–140), or provide `mandate` when confirming the invoice’s PaymentIntent (lines 143, 173–176). Keep the recommendation about `default_payment_method` specific to invoice defaults (lines 116–124)."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S3161-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T13:40:16+00:00",
+    "job": "S3161",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "72557e1d5ade99cb11f457a2ba14024de09175e7a4f4b408abf20d14e0fed91f",
+    "deadline": 165,
+    "bytes": 46514,
+    "thread_sha256": "95d3497762e270e6ac7068705bfc24bfde78f8e4fbd4cb074501fe0d0c6fcd58",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19309,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 312,
+      "reasoning_output_tokens": 61
+    },
+    "end": "2026-12-30T13:40:34+00:00",
+    "elapsed": 17.886525833047926,
+    "answer": "37e18c859ebcf39da957cf285d72ec8c4096098be9df34e9de8d8e51dcafd01c"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:40:16+00:00",
+    "job": "S3161",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "72557e1d5ade99cb11f457a2ba14024de09175e7a4f4b408abf20d14e0fed91f",
+    "deadline": 165,
+    "bytes": 46514,
+    "thread_sha256": "95d3497762e270e6ac7068705bfc24bfde78f8e4fbd4cb074501fe0d0c6fcd58",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19309,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 312,
+      "reasoning_output_tokens": 61
+    },
+    "end": "2026-12-30T13:40:34+00:00",
+    "elapsed": 17.886525833047926,
+    "answer": "37e18c859ebcf39da957cf285d72ec8c4096098be9df34e9de8d8e51dcafd01c"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3161",
+    "attempt": 1,
+    "at": "2026-12-30T13:40:34+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "d19f479e110823150f15ebfd58bb68d7998db421f49637bb8027a7c467a3b035",
+    "review": "37e18c859ebcf39da957cf285d72ec8c4096098be9df34e9de8d8e51dcafd01c",
+    "reason": "Topic clear. The December 29 capture supports a distinct Stripe Invoicing source and the proposed reciprocal route. The chapter, five literal quotes, locators and second answer are grounded. The chapter correctly confines the non-Indian card exception to subscription registration. The first standalone answer omits the explicit payment method instruction for Invoice Pay, which matters because the PaymentIntent confirmation example supplies only the mandate. The local checks reported no findings.",
+    "decisions": [
+      "In the first standalone answer, distinguish the two later payment routes. Explicitly pass both top-level `mandate` and `payment_method` to Invoice Pay (lines 134–140), or provide `mandate` when confirming the invoice’s PaymentIntent (lines 143, 173–176). Keep the recommendation about `default_payment_method` specific to invoice defaults (lines 116–124)."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "This guide provides an overview of how to generate and use India e-mandates with Stripe Invoicing for one-time payments. You can only integrate with India e-mandates through the API."
+      },
+      {
+        "line": 19,
+        "text": "When you submit a request to create a SetupIntent, the start date must be a timestamp and within 1 day of today."
+      },
+      {
+        "line": 87,
+        "text": "Upon successful completion of AFA (3DS) by the cardholder, the SetupIntent transitions to a `succeeded` state and Stripe creates a mandate."
+      },
+      {
+        "line": 128,
+        "text": "As long as the mandate remains active—and the charge falls within the mandate’s initial parameters in terms of the amount and frequency—the charge is successfully processed."
+      },
+      {
+        "line": 181,
+        "text": "Customers are also given the chance to modify or cancel the mandate. After 26 hours pass, the amount is charged to the customer’s card and the invoice is moved into a `paid` state."
+      }
+    ],
+    "summary": "Stripe Invoicing documents an API-only integration for using India e-mandates to collect one-time invoice payments off-session. The cardholder authenticates the mandate during setup, and customers receive advance notice before the charge.",
+    "details": "- While the customer is signed in, create a SetupIntent with the payment method ID and mandate details. Supply a start timestamp within one day of the request date. Collect payment details with the Payment Element and call `stripe.confirmSetup`. Follow `next_action` when the SetupIntent enters `requires_action`. Successful cardholder authentication through 3DS makes the SetupIntent `succeeded` and exposes the mandate on it.\n- Set `payment_settings[default_mandate]` when creating or updating the invoice. Stripe recommends setting the corresponding `default_payment_method`. Alternatively, pass `mandate` and `payment_method` to Invoice Pay, or pass `mandate` when confirming the invoice’s PaymentIntent.\n- The mandate must remain active and the charge must fit its original amount and frequency. Customers can modify or cancel the mandate after notification. The guide describes the card charge and transition to `paid` after 26 hours.\n- The separate exception for non-Indian cards concerns subscription registration requests, where Stripe ignores the card mandate options.",
+    "change": "",
+    "locator": "Lines 11–13 cover API-only one-time payments and off-session scope. Lines 15–38, 55 and 87–112 cover mandate setup, authentication and the subscription-specific exception. Lines 114–128 cover invoice defaults and charge conditions. Lines 130–177 cover Invoice Pay and PaymentIntent confirmation. Lines 179–181 cover notification and the 26-hour wait.",
+    "caption": "Stripe Invoicing API-only guide to India e-mandates for one-time off-session invoice payments, including 3DS setup, mandate limits and the 26-hour wait before charging.",
+    "definition": "",
+    "answers": [
+      "Stripe Invoicing API users can integrate India e-mandates for one-time off-session invoice payments. While the customer is signed in, create a SetupIntent with the payment method ID and mandate details, using a start timestamp within one day of the request date. Collect details with the Payment Element and call `stripe.confirmSetup`. When the SetupIntent enters `requires_action`, follow `next_action`. Successful cardholder 3DS authentication makes the SetupIntent `succeeded` and Stripe creates the mandate (lines 11–19, 38, 55, 87). Set the invoice’s `payment_settings[default_mandate]`, preferably with the matching `default_payment_method`, or supply the mandate through Invoice Pay or PaymentIntent confirmation (lines 116–128, 134–143, 173–176). For an active mandate within its original amount and frequency limits, the guide describes customer notification, an opportunity to modify or cancel, then a card charge and `paid` invoice after 26 hours (lines 128, 179–181).",
+      "For one-time India e-mandate payments through the Stripe Invoicing API, use a start timestamp within one day of the SetupIntent request date (lines 11, 17–19). Successful cardholder 3DS authentication establishes the mandate, while invoice collection is a separate step (lines 55, 87, 126). Check that the mandate remains active and the proposed charge fits its original amount and frequency. If the mandate was unavailable at invoice creation, you can update the invoice defaults, explicitly pass `mandate` and `payment_method` to Invoice Pay, or provide `mandate` when confirming the invoice’s PaymentIntent (lines 128–143, 173–176). Allow for the 26-hour waiting period after notification, during which the customer can modify or cancel the mandate. The guide describes the invoice becoming `paid` when the card is charged after that wait (lines 179–181)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T13:39:39+00:00",
+    "job": "S3161",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f9b4042d90084f3364c1b64dada2bac4718eb6c33015304f9178e00041be8113",
+    "deadline": 165,
+    "bytes": 37108,
+    "thread_sha256": "e19bb5d4f63ce5decfcdb1e4b5955d7d32941eeedad288c4d83900a31aee4219",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17066,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1005,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:40:16+00:00",
+    "elapsed": 37.156920874956995,
+    "answer": "50be046bbcdc142daf1e128cdd69fed5677fff7131e0ea35f2bbdd8e21d6968e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T13:39:39+00:00",
+    "job": "S3161",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f9b4042d90084f3364c1b64dada2bac4718eb6c33015304f9178e00041be8113",
+    "deadline": 165,
+    "bytes": 37108,
+    "thread_sha256": "e19bb5d4f63ce5decfcdb1e4b5955d7d32941eeedad288c4d83900a31aee4219",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17066,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1005,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:40:16+00:00",
+    "elapsed": 37.156920874956995,
+    "answer": "50be046bbcdc142daf1e128cdd69fed5677fff7131e0ea35f2bbdd8e21d6968e"
+  },
+  "source/2/checks.json": {
+    "job": "S3161",
+    "stage": "source",
+    "raw_sha256": "5b2f5a49241005b719d0aa254691aaa382391ec52229adac293fd198ddc6536e",
+    "result_sha256": "63e0f987a185ee8d84be3c2e0ab9ca034cb96c7598ca3db6177f50efd1f63bf1",
+    "findings": []
+  },
+  "source/2/first-pass.json": {
+    "attempt": 2,
+    "job": "S3161",
+    "receipt": "0be338b1ecad5c6533ef5cb9e6b0ee37677dfb2863f276fa53f7e71d3331be3a",
+    "cues": "fe7ba86abc60fb5128fcd58e7acf266bbd7ccf2db7e7b85c03fc33720ec0ba8e",
+    "findings": [],
+    "seconds": 0.0008953330107033253
+  },
+  "source/2/handoff.json": {
+    "ready": 1829607.19064225,
+    "suffix": "5eddd9ba5963f1b3dc51dc4868af9e85aaa0a7deb21fa660065c164861cce367",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "0be338b1ecad5c6533ef5cb9e6b0ee37677dfb2863f276fa53f7e71d3331be3a",
+    "input": "8ac3f195afc6610ea5c87d862799df093053225bc12f51e8c5eed9aae6179f85"
+  },
+  "source/2/input.json": {
+    "job_id": "S3161",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-invoicing-india-emandate-guide.md",
+    "canonical_url": "https://docs.stripe.com/invoicing/india-emandate-guide",
+    "raw_path": "raw/stripe-invoicing-india-emandate-guide-2026-12-29.md",
+    "raw_sha256": "5b2f5a49241005b719d0aa254691aaa382391ec52229adac293fd198ddc6536e",
+    "concept": "stripe-invoicing",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "67b3cfb600bbda172df6871b80ee58b683438e0a19129993b0984838258f537d"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S3161",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Integrate India e-mandates\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-invoicing]\ncanonical_url: \"https://docs.stripe.com/invoicing/india-emandate-guide\"\nraw_files:\n  - \"stripe-invoicing-india-emandate-guide-2026-12-29.md\"\n---\n\n## December 29, 2026 · Integrate India e-mandates\n\nStripe Invoicing documents an API-only integration for using India e-mandates to collect one-time invoice payments off-session. The cardholder authenticates the mandate during setup, and customers receive advance notice before the charge.\n\n- While the customer is signed in, create a SetupIntent with the payment method ID and mandate details. Supply a start timestamp within one day of the request date. Collect payment details with the Payment Element and call `stripe.confirmSetup`. Follow `next_action` when the SetupIntent enters `requires_action`. Successful cardholder authentication through 3DS makes the SetupIntent `succeeded` and exposes the mandate on it.\n- Set `payment_settings[default_mandate]` when creating or updating the invoice. Stripe recommends setting the corresponding `default_payment_method`. Alternatively, pass both top-level `mandate` and `payment_method` to Invoice Pay, or pass `mandate` when confirming the invoice’s PaymentIntent.\n- The mandate must remain active and the charge must fit its original amount and frequency. Customers can modify or cancel the mandate after notification. The guide describes the card charge and transition to `paid` after 26 hours.\n- The separate exception for non-Indian cards concerns subscription registration requests, where Stripe ignores the card mandate options.\n\nEvidence — [[raw/stripe-invoicing-india-emandate-guide-2026-12-29|Integrate India e-mandates, December 29]] · Lines 11–13 cover API-only one-time payments and off-session scope. Lines 15–38, 55 and 87–112 cover mandate setup, authentication and the subscription-specific exception. Lines 114–128 cover invoice defaults and charge conditions. Lines 130–140 cover Invoice Pay. Lines 143–177 cover PaymentIntent confirmation. Lines 179–181 cover notification and the 26-hour wait.\n\n## Related\n\n[[stripe]] · [[stripe-invoicing]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-india-emandate-guide-2026-12-29|December 29, 2026 · Integrate India e-mandates]]\n\n",
+    "quotes": [
+      {
+        "text": "This guide provides an overview of how to generate and use India e-mandates with Stripe Invoicing for one-time payments. You can only integrate with India e-mandates through the API.",
+        "location": "L11"
+      },
+      {
+        "text": "When you submit a request to create a SetupIntent, the start date must be a timestamp and within 1 day of today.",
+        "location": "L19"
+      },
+      {
+        "text": "Upon successful completion of AFA (3DS) by the cardholder, the SetupIntent transitions to a `succeeded` state and Stripe creates a mandate.",
+        "location": "L87"
+      },
+      {
+        "text": "As long as the mandate remains active—and the charge falls within the mandate’s initial parameters in terms of the amount and frequency—the charge is successfully processed.",
+        "location": "L128"
+      },
+      {
+        "text": "Customers are also given the chance to modify or cancel the mandate. After 26 hours pass, the amount is charged to the customer’s card and the invoice is moved into a `paid` state.",
+        "location": "L181"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3161-route",
+          "target_path": "wiki/concepts/stripe-invoicing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-invoicing-india-emandate-guide#December 29, 2026 · Integrate India e-mandates|Integrate India e-mandates]] — Stripe Invoicing API-only guide to India e-mandates for one-time off-session invoice payments, including 3DS setup, active mandate amount and frequency limits, and the 26-hour wait before charging.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-invoicing-india-emandate-guide-2026-12-29.md",
+    "raw_sha256": "5b2f5a49241005b719d0aa254691aaa382391ec52229adac293fd198ddc6536e",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S3161",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing Stripe Invoicing concept has no conflicting instruction or duplicate route. The December 29 capture supports the source, both standalone answers and the reciprocal caption. Lines 11–19, 38, 55 and 87 establish the API-only one-time payment scope, signed-in setup, start timestamp restriction and successful cardholder authentication. Line 112 confines the non-Indian card exception to subscription registrations. Lines 116–176 distinguish recommended invoice defaults from explicit Invoice Pay parameters and PaymentIntent confirmation. Lines 128 and 179–181 support the active mandate limits, customer notification and cancellation opportunity, and the documented charge and paid transition after 26 hours. All five quotes match their stated locations. The evidence locators and reciprocal heading resolve correctly. No preview restriction is stated. Independent review found no material omissions or additional issues beyond the clean local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3161-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T13:41:07+00:00",
+    "job": "S3161",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "300c6138b3fa5636492b11d12dfa4bf21a8125edb80984a82b074424afb78d58",
+    "deadline": 165,
+    "bytes": 46780,
+    "thread_sha256": "f6f90f4bc112bcf6e11d85cec286cbc2be3bae28627fc32066d00c6f205721d0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19371,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 250,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:41:23+00:00",
+    "elapsed": 16.606938458047807,
+    "answer": "da29df799daa4b8dd01b1cd3e7ddc24497a823f7a936762d133889fe1cf93fb2"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T13:41:07+00:00",
+    "job": "S3161",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "300c6138b3fa5636492b11d12dfa4bf21a8125edb80984a82b074424afb78d58",
+    "deadline": 165,
+    "bytes": 46780,
+    "thread_sha256": "f6f90f4bc112bcf6e11d85cec286cbc2be3bae28627fc32066d00c6f205721d0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19371,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 250,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:41:23+00:00",
+    "elapsed": 16.606938458047807,
+    "answer": "da29df799daa4b8dd01b1cd3e7ddc24497a823f7a936762d133889fe1cf93fb2"
+  },
+  "source/2/topic-review.json": {
+    "job": "S3161",
+    "attempt": 2,
+    "at": "2026-12-30T13:41:23+00:00",
+    "topic": "wiki/concepts/stripe-invoicing.md",
+    "comparison": "d19f479e110823150f15ebfd58bb68d7998db421f49637bb8027a7c467a3b035",
+    "review": "da29df799daa4b8dd01b1cd3e7ddc24497a823f7a936762d133889fe1cf93fb2",
+    "reason": "Topic clear. The existing Stripe Invoicing concept has no conflicting instruction or duplicate route. The December 29 capture supports the source, both standalone answers and the reciprocal caption. Lines 11–19, 38, 55 and 87 establish the API-only one-time payment scope, signed-in setup, start timestamp restriction and successful cardholder authentication. Line 112 confines the non-Indian card exception to subscription registrations. Lines 116–176 distinguish recommended invoice defaults from explicit Invoice Pay parameters and PaymentIntent confirmation. Lines 128 and 179–181 support the active mandate limits, customer notification and cancellation opportunity, and the documented charge and paid transition after 26 hours. All five quotes match their stated locations. The evidence locators and reciprocal heading resolve correctly. No preview restriction is stated. Independent review found no material omissions or additional issues beyond the clean local checks.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "This guide provides an overview of how to generate and use India e-mandates with Stripe Invoicing for one-time payments. You can only integrate with India e-mandates through the API."
+      },
+      {
+        "line": 19,
+        "text": "When you submit a request to create a SetupIntent, the start date must be a timestamp and within 1 day of today."
+      },
+      {
+        "line": 87,
+        "text": "Upon successful completion of AFA (3DS) by the cardholder, the SetupIntent transitions to a `succeeded` state and Stripe creates a mandate."
+      },
+      {
+        "line": 128,
+        "text": "As long as the mandate remains active—and the charge falls within the mandate’s initial parameters in terms of the amount and frequency—the charge is successfully processed."
+      },
+      {
+        "line": 181,
+        "text": "Customers are also given the chance to modify or cancel the mandate. After 26 hours pass, the amount is charged to the customer’s card and the invoice is moved into a `paid` state."
+      }
+    ],
+    "summary": "Stripe Invoicing documents an API-only integration for using India e-mandates to collect one-time invoice payments off-session. The cardholder authenticates the mandate during setup, and customers receive advance notice before the charge.",
+    "details": "- While the customer is signed in, create a SetupIntent with the payment method ID and mandate details. Supply a start timestamp within one day of the request date. Collect payment details with the Payment Element and call `stripe.confirmSetup`. Follow `next_action` when the SetupIntent enters `requires_action`. Successful cardholder authentication through 3DS makes the SetupIntent `succeeded` and exposes the mandate on it.\n- Set `payment_settings[default_mandate]` when creating or updating the invoice. Stripe recommends setting the corresponding `default_payment_method`. Alternatively, pass both top-level `mandate` and `payment_method` to Invoice Pay, or pass `mandate` when confirming the invoice’s PaymentIntent.\n- The mandate must remain active and the charge must fit its original amount and frequency. Customers can modify or cancel the mandate after notification. The guide describes the card charge and transition to `paid` after 26 hours.\n- The separate exception for non-Indian cards concerns subscription registration requests, where Stripe ignores the card mandate options.",
+    "change": "",
+    "locator": "Lines 11–13 cover API-only one-time payments and off-session scope. Lines 15–38, 55 and 87–112 cover mandate setup, authentication and the subscription-specific exception. Lines 114–128 cover invoice defaults and charge conditions. Lines 130–140 cover Invoice Pay. Lines 143–177 cover PaymentIntent confirmation. Lines 179–181 cover notification and the 26-hour wait.",
+    "caption": "Stripe Invoicing API-only guide to India e-mandates for one-time off-session invoice payments, including 3DS setup, active mandate amount and frequency limits, and the 26-hour wait before charging.",
+    "definition": "",
+    "answers": [
+      "Stripe Invoicing API users can integrate India e-mandates for one-time off-session invoice payments. While the customer is signed in, create a SetupIntent with the payment method ID and mandate details, using a start timestamp within one day of the request date. Collect details with the Payment Element and call `stripe.confirmSetup`. When the SetupIntent enters `requires_action`, follow `next_action`. Successful cardholder 3DS authentication makes the SetupIntent `succeeded` and Stripe creates the mandate (lines 11–19, 38, 55, 87). Set the invoice’s `payment_settings[default_mandate]` at creation or update. Stripe recommends setting the matching `default_payment_method` when using invoice defaults (lines 116–128). Alternatively, explicitly pass both top-level `mandate` and `payment_method` to Invoice Pay (lines 134–140), or provide `mandate` when confirming the invoice’s PaymentIntent (lines 143, 173–176). For a charge within an active mandate’s original amount and frequency limits, the guide describes customer notification, an opportunity to modify or cancel the mandate, then a card charge and `paid` invoice after 26 hours (lines 128, 179–181).",
+      "For one-time India e-mandate payments through the Stripe Invoicing API, use a start timestamp within one day of the SetupIntent request date (lines 11, 17–19). Successful cardholder 3DS authentication establishes the mandate, while invoice collection is a separate step (lines 55, 87, 126). Check that the mandate remains active and the proposed charge fits its original amount and frequency. If the mandate was unavailable at invoice creation, you can update the invoice defaults, explicitly pass both top-level `mandate` and `payment_method` to Invoice Pay, or provide `mandate` when confirming the invoice’s PaymentIntent (lines 128–143, 173–176). Allow for the 26-hour waiting period after notification, during which the customer can modify or cancel the mandate. The guide describes the invoice becoming `paid` when the card is charged after that wait (lines 179–181)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T13:40:34+00:00",
+    "job": "S3161",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a21588f6240c20439dbd4d2731ff242b14a4ecda6c018b01df5c7e10fc96e3de",
+    "deadline": 165,
+    "bytes": 43267,
+    "thread_sha256": "9a770e6c19a73d2f0e755b282dd7d49a2acfb01e80a13959991a80cb760a9a32",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18403,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1138,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:41:07+00:00",
+    "elapsed": 32.7497898330912,
+    "answer": "5444e608f7e8762819b247b9249b1750183e93c17a4f34461de2de1898ecd284"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T13:40:34+00:00",
+    "job": "S3161",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "a21588f6240c20439dbd4d2731ff242b14a4ecda6c018b01df5c7e10fc96e3de",
+    "deadline": 165,
+    "bytes": 43267,
+    "thread_sha256": "9a770e6c19a73d2f0e755b282dd7d49a2acfb01e80a13959991a80cb760a9a32",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18403,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1138,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:41:07+00:00",
+    "elapsed": 32.7497898330912,
+    "answer": "5444e608f7e8762819b247b9249b1750183e93c17a4f34461de2de1898ecd284"
+  },
+  "source/approved.json": {
+    "job": "S3161",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S3161",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Integrate India e-mandates\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-invoicing]\ncanonical_url: \"https://docs.stripe.com/invoicing/india-emandate-guide\"\nraw_files:\n  - \"stripe-invoicing-india-emandate-guide-2026-12-29.md\"\n---\n\n## December 29, 2026 · Integrate India e-mandates\n\nStripe Invoicing documents an API-only integration for using India e-mandates to collect one-time invoice payments off-session. The cardholder authenticates the mandate during setup, and customers receive advance notice before the charge.\n\n- While the customer is signed in, create a SetupIntent with the payment method ID and mandate details. Supply a start timestamp within one day of the request date. Collect payment details with the Payment Element and call `stripe.confirmSetup`. Follow `next_action` when the SetupIntent enters `requires_action`. Successful cardholder authentication through 3DS makes the SetupIntent `succeeded` and exposes the mandate on it.\n- Set `payment_settings[default_mandate]` when creating or updating the invoice. Stripe recommends setting the corresponding `default_payment_method`. Alternatively, pass both top-level `mandate` and `payment_method` to Invoice Pay, or pass `mandate` when confirming the invoice’s PaymentIntent.\n- The mandate must remain active and the charge must fit its original amount and frequency. Customers can modify or cancel the mandate after notification. The guide describes the card charge and transition to `paid` after 26 hours.\n- The separate exception for non-Indian cards concerns subscription registration requests, where Stripe ignores the card mandate options.\n\nEvidence — [[raw/stripe-invoicing-india-emandate-guide-2026-12-29|Integrate India e-mandates, December 29]] · Lines 11–13 cover API-only one-time payments and off-session scope. Lines 15–38, 55 and 87–112 cover mandate setup, authentication and the subscription-specific exception. Lines 114–128 cover invoice defaults and charge conditions. Lines 130–140 cover Invoice Pay. Lines 143–177 cover PaymentIntent confirmation. Lines 179–181 cover notification and the 26-hour wait.\n\n## Related\n\n[[stripe]] · [[stripe-invoicing]]\n\n## Raw Sources\n\n- [[raw/stripe-invoicing-india-emandate-guide-2026-12-29|December 29, 2026 · Integrate India e-mandates]]\n\n",
+      "quotes": [
+        {
+          "text": "This guide provides an overview of how to generate and use India e-mandates with Stripe Invoicing for one-time payments. You can only integrate with India e-mandates through the API.",
+          "location": "L11"
+        },
+        {
+          "text": "When you submit a request to create a SetupIntent, the start date must be a timestamp and within 1 day of today.",
+          "location": "L19"
+        },
+        {
+          "text": "Upon successful completion of AFA (3DS) by the cardholder, the SetupIntent transitions to a `succeeded` state and Stripe creates a mandate.",
+          "location": "L87"
+        },
+        {
+          "text": "As long as the mandate remains active—and the charge falls within the mandate’s initial parameters in terms of the amount and frequency—the charge is successfully processed.",
+          "location": "L128"
+        },
+        {
+          "text": "Customers are also given the chance to modify or cancel the mandate. After 26 hours pass, the amount is charged to the customer’s card and the invoice is moved into a `paid` state.",
+          "location": "L181"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3161-route",
+            "target_path": "wiki/concepts/stripe-invoicing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-invoicing-india-emandate-guide#December 29, 2026 · Integrate India e-mandates|Integrate India e-mandates]] — Stripe Invoicing API-only guide to India e-mandates for one-time off-session invoice payments, including 3DS setup, active mandate amount and frequency limits, and the 26-hour wait before charging.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-invoicing-india-emandate-guide-2026-12-29.md",
+      "raw_sha256": "5b2f5a49241005b719d0aa254691aaa382391ec52229adac293fd198ddc6536e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "This guide provides an overview of how to generate and use India e-mandates with Stripe Invoicing for one-time payments. You can only integrate with India e-mandates through the API."
+        },
+        {
+          "line": 19,
+          "text": "When you submit a request to create a SetupIntent, the start date must be a timestamp and within 1 day of today."
+        },
+        {
+          "line": 87,
+          "text": "Upon successful completion of AFA (3DS) by the cardholder, the SetupIntent transitions to a `succeeded` state and Stripe creates a mandate."
+        },
+        {
+          "line": 128,
+          "text": "As long as the mandate remains active—and the charge falls within the mandate’s initial parameters in terms of the amount and frequency—the charge is successfully processed."
+        },
+        {
+          "line": 181,
+          "text": "Customers are also given the chance to modify or cancel the mandate. After 26 hours pass, the amount is charged to the customer’s card and the invoice is moved into a `paid` state."
+        }
+      ],
+      "summary": "Stripe Invoicing documents an API-only integration for using India e-mandates to collect one-time invoice payments off-session. The cardholder authenticates the mandate during setup, and customers receive advance notice before the charge.",
+      "details": "- While the customer is signed in, create a SetupIntent with the payment method ID and mandate details. Supply a start timestamp within one day of the request date. Collect payment details with the Payment Element and call `stripe.confirmSetup`. Follow `next_action` when the SetupIntent enters `requires_action`. Successful cardholder authentication through 3DS makes the SetupIntent `succeeded` and exposes the mandate on it.\n- Set `payment_settings[default_mandate]` when creating or updating the invoice. Stripe recommends setting the corresponding `default_payment_method`. Alternatively, pass both top-level `mandate` and `payment_method` to Invoice Pay, or pass `mandate` when confirming the invoice’s PaymentIntent.\n- The mandate must remain active and the charge must fit its original amount and frequency. Customers can modify or cancel the mandate after notification. The guide describes the card charge and transition to `paid` after 26 hours.\n- The separate exception for non-Indian cards concerns subscription registration requests, where Stripe ignores the card mandate options.",
+      "change": "",
+      "locator": "Lines 11–13 cover API-only one-time payments and off-session scope. Lines 15–38, 55 and 87–112 cover mandate setup, authentication and the subscription-specific exception. Lines 114–128 cover invoice defaults and charge conditions. Lines 130–140 cover Invoice Pay. Lines 143–177 cover PaymentIntent confirmation. Lines 179–181 cover notification and the 26-hour wait.",
+      "caption": "Stripe Invoicing API-only guide to India e-mandates for one-time off-session invoice payments, including 3DS setup, active mandate amount and frequency limits, and the 26-hour wait before charging.",
+      "definition": "",
+      "answers": [
+        "Stripe Invoicing API users can integrate India e-mandates for one-time off-session invoice payments. While the customer is signed in, create a SetupIntent with the payment method ID and mandate details, using a start timestamp within one day of the request date. Collect details with the Payment Element and call `stripe.confirmSetup`. When the SetupIntent enters `requires_action`, follow `next_action`. Successful cardholder 3DS authentication makes the SetupIntent `succeeded` and Stripe creates the mandate (lines 11–19, 38, 55, 87). Set the invoice’s `payment_settings[default_mandate]` at creation or update. Stripe recommends setting the matching `default_payment_method` when using invoice defaults (lines 116–128). Alternatively, explicitly pass both top-level `mandate` and `payment_method` to Invoice Pay (lines 134–140), or provide `mandate` when confirming the invoice’s PaymentIntent (lines 143, 173–176). For a charge within an active mandate’s original amount and frequency limits, the guide describes customer notification, an opportunity to modify or cancel the mandate, then a card charge and `paid` invoice after 26 hours (lines 128, 179–181).",
+        "For one-time India e-mandate payments through the Stripe Invoicing API, use a start timestamp within one day of the SetupIntent request date (lines 11, 17–19). Successful cardholder 3DS authentication establishes the mandate, while invoice collection is a separate step (lines 55, 87, 126). Check that the mandate remains active and the proposed charge fits its original amount and frequency. If the mandate was unavailable at invoice creation, you can update the invoice defaults, explicitly pass both top-level `mandate` and `payment_method` to Invoice Pay, or provide `mandate` when confirming the invoice’s PaymentIntent (lines 128–143, 173–176). Allow for the 26-hour waiting period after notification, during which the customer can modify or cancel the mandate. The guide describes the invoice becoming `paid` when the card is charged after that wait (lines 179–181)."
+      ]
+    },
+    "review": {
+      "job_id": "S3161",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing Stripe Invoicing concept has no conflicting instruction or duplicate route. The December 29 capture supports the source, both standalone answers and the reciprocal caption. Lines 11–19, 38, 55 and 87 establish the API-only one-time payment scope, signed-in setup, start timestamp restriction and successful cardholder authentication. Line 112 confines the non-Indian card exception to subscription registrations. Lines 116–176 distinguish recommended invoice defaults from explicit Invoice Pay parameters and PaymentIntent confirmation. Lines 128 and 179–181 support the active mandate limits, customer notification and cancellation opportunity, and the documented charge and paid transition after 26 hours. All five quotes match their stated locations. The evidence locators and reciprocal heading resolve correctly. No preview restriction is stated. Independent review found no material omissions or additional issues beyond the clean local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3161-route"
+      ]
+    },
+    "review_sha256": "da29df799daa4b8dd01b1cd3e7ddc24497a823f7a936762d133889fe1cf93fb2",
+    "worker_sha256": "5444e608f7e8762819b247b9249b1750183e93c17a4f34461de2de1898ecd284",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

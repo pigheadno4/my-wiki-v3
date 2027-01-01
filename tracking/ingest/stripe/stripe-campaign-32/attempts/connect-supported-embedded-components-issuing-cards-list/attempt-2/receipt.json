@@ -1,0 +1,81 @@
+{
+  "job_id": "connect-supported-embedded-components-issuing-cards-list",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/supported-embedded-components/issuing-cards-list",
+  "raw_path": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md",
+  "raw_sha256": "6841db24c8f31d801aceb8a161085a14fe34708c74b54a98328bf2250ab4015a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 122
+    },
+    {
+      "start": 123,
+      "end": 148
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The permission boundary for this component is at the connected account level, not at the individual card level.",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md:13"
+    },
+    {
+      "text": "This value can only be true for accounts where `controller.requirement_collection` is `application`.",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md:45"
+    },
+    {
+      "text": "To enable editing spend controls in the component, pass `spend_control_management: true` as a feature",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md:61"
+    },
+    {
+      "text": "The sensitive data renders inside Stripe-hosted iframes and never touches your servers.",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md:73"
+    },
+    {
+      "text": "const issuingCard = stripeConnectInstance.create('issuing-card');",
+      "location": "raw/stripe-connect-supported-embedded-components-issuing-cards-list-2026-11-07.md:132"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Line 2912, heading Connect Dashboard and embedded components at 4403, and line 4513",
+      "finding": "Routes the versioned Account Session components and Issuing concept. A dated frontend list guide is a separate retrieval need."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-sessions.md",
+      "scope": "January 2025 Acacia Issuing and Treasury embedded components; Session lifecycle",
+      "finding": "Provides historical component enablement and account session context. It does not cover frontend list visibility, spend-control separation or sensitive-data display."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards",
+      "finding": "Indexes Issuing cards and related REST readback/spend-control routes, distinct from the embedded list UI."
+    }
+  ],
+  "findings": [
+    "The Issuing list renders a table of all cards for the connected account. Restrict its audience to users entitled to all cards; there is no per-card permission boundary (raw lines 5–15).",
+    "Enable `issuing_cards_list` in the Account Session with management features. `disable_stripe_user_authentication` defaults false and can be true only where the platform collects requirements, with platform negative-balance liability qualification and 2FA recommended. Viewing and editing spend controls use distinct frontend and server gates (raw lines 15–69).",
+    "Hosted iframe sensitive data display uses a card-bound nonce and ephemeral key with an asynchronous callback. The server example is dated and connected-account-scoped, while the callback example renders the single-card component despite the prose describing both (raw lines 71–148)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Account Sessions release and Issuing REST cards routes leave distinctive list-level permissions, optional authentication ownership, spend control display vs edit, and a documentation gap for binding the sensitive-data example to the cards list.",
+  "proposed_routing": "Propose a dated November 2026 Connect Issuing cards list section in source-stripe-connect-supported-embedded-components-issuing-cards-list, indexed from wiki/stripe-index.md#Connect Dashboard and embedded components and linked from wiki/concepts/stripe-issuing.md#Cardholders and cards and wiki/sources/source-stripe-api-account-sessions.md#January 2025 Acacia Issuing and Treasury embedded components.",
+  "uncertainties": [
+    "The demo says no production user authentication is required for Custom/no Dashboard accounts, while the feature documentation says the disabling flag defaults false and is limited to application-collected requirements. Preserve both scopes without asserting that every live flow omits Stripe authentication (raw lines 11, 39–47).",
+    "The callback example instantiates `issuing-card`, while the prose covers both that and `issuing-cards-list`. The server sample reads `card_id` while the client snippet names `issuingCard` via an unspecified wrapper. Do not infer a complete list-specific invocation, endpoint authorization, or observed credential rendering from the snippets (raw lines 71–148)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/supported-embedded-components/issuing-cards-list, the November 7 capture describes the Issuing Cards List and its connected-account-wide permission boundary. It should only be shown to users authorized for all cards, since the account boundary cannot limit access to one card. Enable `issuing_cards_list` in Account Session and choose card, cardholder, spend dispute and spend control management features. The client attribute `showSpendControls` displays controls, and editing also needs `spend_control_management` in the Account Session (raw lines 5-37, raw lines 49-69). The optional `disable_stripe_user_authentication` defaults false and is available to set true only when `controller.requirement_collection=application`; the guide separately recommends platform 2FA or equivalent. In configurations supporting disabled Stripe authentication, such as Custom, the platform assumes liability when connected accounts cannot repay their negative balances. Its earlier demo note separately mentions no required production user authentication for Custom accounts (raw line 11, raw lines 39-47). For virtual-card PAN/CVC, Stripe-hosted iframes keep the underlying sensitive values from the platform server. A server exchange and async callback use the selected or loaded card ID and Stripe nonce, with a valid ephemeral key required for the Show numbers button. The sample exchange is connected-account-scoped and versioned `2026-10-28.endive`. The callback sample mounts `issuing-card`, while the preceding prose covers both experiences. The capture supplies no observed list-specific response or precise invalid-key error (raw lines 71-148).",
+    "Q2": "For https://docs.stripe.com/connect/supported-embedded-components/issuing-cards-list, select source_required. Propose a dated source-stripe-connect-supported-embedded-components-issuing-cards-list section at wiki/stripe-index.md#Connect Dashboard and embedded components, linked from wiki/concepts/stripe-issuing.md#Cardholders and cards and wiki/sources/source-stripe-api-account-sessions.md#January 2025 Acacia Issuing and Treasury embedded components. This primary supplies the factual access boundary, authentication controls, spend-control gates and iframe/ephemeral-key conditions (raw lines 9-82). General account sessions, issuing elements and spend control links provide navigation (raw lines 15-28, raw lines 41-51, raw lines 71-86). Preserve the account-wide permission instead of equating UI filtering with single-card authorization, the disable-auth gate and default `false`, platform 2FA or equivalent as a recommendation, and platform liability when connected accounts cannot repay negative balances in supported configurations such as Custom (raw lines 39-47). Keep the separate no-Dashboard demo caveat, and the version and component scope of the sample. The prose spans list and card, the callback shows only `issuing-card`, and the request field-name conversion is outside the sample (raw lines 104-148)."
+  }
+}

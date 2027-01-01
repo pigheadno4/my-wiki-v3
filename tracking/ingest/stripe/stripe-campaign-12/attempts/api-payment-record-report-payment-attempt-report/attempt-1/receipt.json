@@ -1,0 +1,71 @@
+{
+  "job_id": "api-payment-record-report-payment-attempt-report",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/payment-record/report-payment-attempt/report",
+  "raw_path": "raw/stripe-api-payment-record-report-payment-attempt-report-2026-11-07.md",
+  "raw_sha256": "7e7bcf1bfeeaaa08154298ab57a9f832f32ef7575f510bb60a19589c0466775a",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 95
+    },
+    {
+      "start": 96,
+      "end": 113
+    }
+  ],
+  "quotes": [
+    {
+      "text": "A new payment attempt can only be specified if all other payment attempts are canceled or failed.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-report-2026-11-07.md:7"
+    },
+    {
+      "text": "-H \"Stripe-Version: 2026-10-28.endive\"",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-report-2026-11-07.md:14"
+    },
+    {
+      "text": "Measured in seconds since the Unix epoch.",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-report-2026-11-07.md:76"
+    },
+    {
+      "text": "The updated Payment Record object with a new latest_payment_attempt_record",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-report-2026-11-07.md:113"
+    },
+    {
+      "text": "if the Payment Record already has funds guaranteed",
+      "location": "raw/stripe-api-payment-record-report-payment-attempt-report-2026-11-07.md:113"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 20, 582 and 714",
+      "finding": "Indexes Payment Records and its adjacent Orchestration source and concept."
+    },
+    {
+      "path": "wiki/sources/source-stripe-payment-records.md",
+      "scope": "lines 17-47",
+      "finding": "Describes external payment history, record hierarchy, one guaranteed attempt, and same-record retry reporting without the explicit all-other-attempts gate."
+    }
+  ],
+  "findings": [
+    "The endpoint reports a new attempt on an existing Payment Record once all other attempts are canceled or failed.",
+    "The secret-key example is on 2026-10-28.endive and shows a new latest_payment_attempt_record in the returned Payment Record. Required inputs are the Payment Record ID and initiated_at in Unix seconds.",
+    "The operation reports outcomes, with an already guaranteed record given as an error example."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The existing Report payment activity section identifies the workflow but lacks the explicit precondition, required timestamp and REST return/error contract for creating another attempt.",
+  "proposed_routing": "Add a dated endpoint note under Report payment activity in wiki/sources/source-stripe-payment-records.md.",
+  "uncertainties": [
+    "The capture does not specify the default omitted outcome, nested outcome field requirements, idempotency behavior or exact error codes. A live-mode fixture or guaranteed amount provides no settlement evidence and no account-eligibility proof."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/payment-record/report-payment-attempt/report documents reporting a new attempt on an existing Payment Record only if all other attempts are canceled or failed (raw lines 5-7). A secret-key POST to /v1/payment_records/{id}/report_payment_attempt uses Stripe-Version 2026-10-28.endive and submits initiated_at (raw lines 9-16). The ID and initiated_at in Unix seconds are required (raw lines 70-76). Optional outcome values are canceled, failed or guaranteed, with separate optional detail objects (raw lines 78-103). The example returns a live-mode Payment Record with a new latest_payment_attempt_record and zero guaranteed amount (raw lines 20-49). The documented return is the updated Payment Record with the new pointer, or an error such as when the record already has guaranteed funds (raw lines 111-113). The capture leaves the omitted-outcome default, nested requirements, idempotency and exact errors unspecified.",
+    "Q2": "https://docs.stripe.com/api/payment-record/report-payment-attempt/report is source_required for the existing wiki/sources/source-stripe-payment-records.md Report payment activity section. The guide already describes reporting on the same record and limits guaranteed funds to one attempt. The direct all-other-attempts rule, required Unix-seconds timestamp, request and return/error condition add factual implementation details (raw lines 5-16, 70-76, and 111-113). Query links to expanded parameter pages are navigation. Preserve that the recorded attempt and any reported guarantee carry no evidence of funds movement or settlement, and keep missing error, omitted-outcome, and account eligibility details open."
+  }
+}

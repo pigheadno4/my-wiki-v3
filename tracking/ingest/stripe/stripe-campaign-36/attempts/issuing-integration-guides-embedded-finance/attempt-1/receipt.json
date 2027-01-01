@@ -1,0 +1,80 @@
+{
+  "job_id": "issuing-integration-guides-embedded-finance",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/integration-guides/embedded-finance",
+  "raw_path": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md",
+  "raw_sha256": "f2f07727f377e58370179fb450fd1e78ae01613bf65461119aeb5b70013a2f7c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 597
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Use Issuing to create cards, and Treasury for platforms to store balances and fund card spend.",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:11"
+    },
+    {
+      "text": "Issuing only supports connected accounts that don’t use a Stripe-hosted Dashboard",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:33"
+    },
+    {
+      "text": "A financial account operates a distinct",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:199"
+    },
+    {
+      "text": "After Stripe adds the `treasury` capability to an account and it’s marked `active`, you can create a `FinancialAccount` object for the connected account.",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:203"
+    },
+    {
+      "text": "the `status` of the authorization is set to `closed`, and a `ReceivedDebit` webhook is created with these details.",
+      "location": "raw/stripe-issuing-integration-guides-embedded-finance-2026-11-07.md:576"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes, lines 5–8",
+      "finding": "Provider index is the starting route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Concept pointers, lines 5628–5654",
+      "finding": "Stripe Issuing and Treasury Financial Accounts are indexed separately."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Cardholders and cards and Authorizations and transactions, lines 14–85",
+      "finding": "Routes individual card, account session and authorization references. The combined Treasury funding and sandbox hold/capture sequence lacks a locator in these sections."
+    },
+    {
+      "path": "wiki/concepts/stripe-treasury-financial-accounts.md",
+      "scope": "Overview, Balances and financial addresses, Feature activation and restrictions and Financial Account operations, lines 8–38",
+      "finding": "Existing summary separates legacy v1 from v2 and documents distinct balances and feature availability."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-supported-embedded-components-issuing-cards-list.md",
+      "scope": "November 2026 Connect embedded Issuing cards list, lines 12–20",
+      "finding": "Existing component-specific route documents Account Session permissions, account-wide card access and security scope. Keep its API and UI component details separate from the guide demo."
+    }
+  ],
+  "findings": [
+    "The walkthrough combines US platform Connect accounts, legacy Treasury v1 and Issuing in an activated sandbox. Supported accounts have no Stripe-hosted Dashboard and platform responsibility for requirements and payment losses. Existing mismatched accounts need recreation. Hosted, embedded and API onboarding are distinct paths. See raw lines 7-184.",
+    "The connected account's Payments balance and its FinancialAccount balance remain separate. After treasury capability is active the platform can provision a FinancialAccount and request its Features. The guide distinguishes active, pending and restricted features and attributes possible asynchronous ABA activation to the feature-status webhook. See raw lines 193-241.",
+    "For owned bank funding the guide uses attach_to_self, inbound and outbound directions, and a verified US bank account. It shows either an embedded component or an API InboundTransfer where the scoped account owns both the payment method and FinancialAccount. The non-live fixture remains processing despite the later walkthrough's funded narrative. See raw lines 243-365.",
+    "The embedded path scopes card list features via Account Session. The API path creates a Cardholder and virtual card, with physical activation separate. The test authorizations path shows a pending hold in outbound_pending and the later capture creates a transaction, closes the Authorization, emits ReceivedDebit webhook detail and removes the pending hold in the example. See raw lines 377-589."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The platform-level workflow joins independently documented objects with account, capability, funding and capture conditions not gathered in the current concept routes.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-integration-guides-embedded-finance.md in the Stripe provider index. Cross-link wiki/concepts/stripe-issuing.md#Cardholders and cards and wiki/concepts/stripe-treasury-financial-accounts.md#Feature activation and restrictions. Add contextual links to dedicated embedded components, Treasury InboundTransfer and test-authorization references.",
+  "uncertainties": [
+    "The sandbox walkthrough includes a FinancialAccount response with livemode true and a separate InboundTransfer fixture with livemode false and status processing. Treat examples independently and avoid inferring live operation or immediate available funding.",
+    "The card creation example omits explicit FinancialAccount linkage and connected-account header despite prose describing both context and attachment. Treat as an incomplete illustration, not a complete required-fields or authorization contract.",
+    "The general guide links to dedicated authentication, onboarding, API and feature authority. Its demo behavior and non-live capture are not eligibility, legal permission or production success evidence."
+  ],
+  "answers": {
+    "Q1": "The https://docs.stripe.com/issuing/integration-guides/embedded-finance capture describes a US sandbox walkthrough joining Connect, Issuing and legacy Treasury for platforms. Eligible accounts have no Stripe-hosted Dashboard and platform requirements collection and payment-loss responsibility. It shows requested v1 capabilities, authenticated account links, embedded onboarding, and API onboarding terms acceptance (raw lines 7-184). Active treasury allows provisioning a connected-account FinancialAccount with requested features. Its balance stays separate from the Payments balance, and the guide describes asynchronously activated features and a features-status event (raw lines 193-241). The transfer examples scope a verified, self-owned US bank method to the same connected account as the FinancialAccount and show either an embedded transfer or an API InboundTransfer with a receipt link. The fixture remains processing and shows no completed transfer (raw lines 243-365). The guide then scopes Issuing cards list features through Account Session, distinguishes its demo and API paths, and separates virtual card activation from physical-card activation (raw lines 377-506). The sandbox approval/capture example explains how a pending authorization hold and later capture appear in the FinancialAccount balance, Issuing Transaction, Authorization status and ReceivedDebit webhook (raw lines 508-589). The example does not verify any production transfer or availability.",
+    "Q2": "The https://docs.stripe.com/issuing/integration-guides/embedded-finance capture is source_required because it supplies a joined, dated v1 embedded finance workflow covering account scope, feature activation, bank funding and the sandbox capture balance impact (raw lines 27-48, raw lines 193-241, raw lines 243-365, raw lines 508-589). Create wiki/sources/source-stripe-issuing-integration-guides-embedded-finance.md and reciprocal routes from wiki/concepts/stripe-issuing.md#Cardholders and cards and wiki/concepts/stripe-treasury-financial-accounts.md#Feature activation and restrictions. Preserve sandbox versus fixture mode, processing versus available funding, incomplete illustrative request context, and legacy Treasury v1 versus v2 scope (raw lines 11-22, raw lines 221-241, raw lines 328-365, raw lines 453-488). Keep linked onboarding, API, and fraud guides navigational and point to their dedicated authority for separate behavior (raw lines 186-191, raw lines 367-375, raw lines 591-597)."
+  }
+}

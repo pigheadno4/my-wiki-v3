@@ -1,0 +1,90 @@
+{
+  "job_id": "issuing-connect",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/issuing/connect",
+  "raw_path": "raw/stripe-issuing-connect-2026-11-07.md",
+  "raw_sha256": "e521b2c8b7cad8454ba2473a735fafdd06b7d51e3150ce1af115ef358bb03f21",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 319
+    }
+  ],
+  "quotes": [
+    {
+      "text": "All accounts must request the `card_issuing` and `transfers`",
+      "location": "raw/stripe-issuing-connect-2026-11-07.md:21"
+    },
+    {
+      "text": "The capability won’t be active until all the requirements are fulfilled.",
+      "location": "raw/stripe-issuing-connect-2026-11-07.md:55"
+    },
+    {
+      "text": "If no individual owns more than 25% of the company, you don’t need to provide owner details.",
+      "location": "raw/stripe-issuing-connect-2026-11-07.md:222"
+    },
+    {
+      "text": "If the capability is already `active` and the account doesn’t satisfy new requirements due on that capability before the",
+      "location": "raw/stripe-issuing-connect-2026-11-07.md:240"
+    },
+    {
+      "text": "Stripe disables issuing on accounts that haven’t completed any card transactions in the past 13 months (395 days).",
+      "location": "raw/stripe-issuing-connect-2026-11-07.md:267"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes and Companies, lines 5–23",
+      "finding": "The general wiki sends Stripe readers to the provider catalog."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Connect Accounts v1 entries around lines 987–1020 and api/issuing at lines 1558–1595",
+      "finding": "Existing v1 account and Issuing object coverage needs a product-specific integration route."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Overview, Cardholders and cards, and Funding, lines 8–28 and 125–127",
+      "finding": "Existing concept has product resource and funding locators but no visible scoped Connect setup route at these anchors."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-accounts-create.md",
+      "scope": "Controller, capabilities, and field update restrictions, lines 21–25 and legacy migration, lines 69–81",
+      "finding": "General v1 controller field semantics and per-capability state complement the Issuing-only setup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-capabilities-object.md",
+      "scope": "Overview and Status and example, lines 15–37",
+      "finding": "Capabilities Object is the separate API scope for lifecycle and requirement readback."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-links-create.md",
+      "scope": "Required fields and update eligibility and November 2026 legacy Custom hosted onboarding, lines 20–26 and 48–54",
+      "finding": "Provides separate general/Custom onboarding conditions and authenticated Account Link delivery."
+    }
+  ],
+  "findings": [
+    "Accounts v1 guide baseline is Custom-like, with platform requirements and losses, no Stripe-hosted Dashboard, and card_issuing plus transfers requests. Non-Custom access is a separate support-gated note.",
+    "Request and activation are distinct, requirements can become due after activation, and the guide distinguishes completed unverified applications, ToS violations and extended inactivity.",
+    "Completed applications include supplied required information and accepted terms. The platform must email the connected account about failed identity verification if Issuing remains inactive 29 days after completion. Stripe separately generates a notice and clears acceptance after 29 days live or one hour in sandbox. Reapplication can use updated details and new acceptance.",
+    "Connected-account fiat Issuing balance is separate, with separate stablecoin and Bridge-managed consumer branches.",
+    "Accounts with additional capabilities have the 395-day card inactivity condition plus no payments or Treasury for platforms transactions in that same period and Financial Account balance at or below USD 9.99."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The documented Accounts v1 product controls, timing and account-versus-capability decisions are not supplied by the general object descriptions, and determine which setup and lifecycle path a reader should select.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-connect.md under wiki/stripe-index.md#api/issuing. Link from wiki/concepts/stripe-issuing.md#Overview and #Funding, and cross-link the v1 Account Create controller and Capabilities Object sections and legacy Custom Account Link setup.",
+  "uncertainties": [
+    "The heading refers to initial application but timing prose is keyed to completing the application. Preserve the prose trigger and the precise difference in how the platform notice and Stripe notice-generation actions are stated.",
+    "The page does not resolve support-gated non-Custom eligibility, live account activation, actual notice delivery or apply the v1 requirements to Accounts v2. The fixtures do not establish account-specific eligibility.",
+    "Stablecoin-backed funding scope, competition with separately documented account types and complete Bridge rules need their own sources."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/connect documents a legacy Accounts v1 route in which the platform calls on behalf of a business’s connected account. The baseline has no Stripe-hosted Dashboard, assigns requirements and loss liability to the platform, and requests card_issuing and transfers. It separately calls non-Custom access a support request. A requested capability remains inactive until requirements are met (raw lines 9-55). Hosted, embedded and API onboarding are separate surfaces, and API onboarding shows required terms and records acceptance in settings.card_issuing.tos_acceptance. Authenticated application delivery is the documented Account Link recommendation (raw lines 95-190). Inspect capability requirements. The external-account past-due exception is scoped to the case without payouts to an external account. A representative is mandatory for companies and nonprofits and owner information is conditional above 25%, with an attestation if none qualify (raw lines 192-234). New capability requirements can turn active to inactive after the deadline. If the capability remains inactive 29 days after completing the application, the platform must email the connected account that its identity could not be verified. Stripe separately monitors and generates an account notice and clears the Issuing terms acceptance hash after 29 days live or one hour in sandbox. Notice generation does not establish email delivery. New information and new acceptance can support reapplication (raw lines 236-259). The guide separately documents terms violations and 395-day inactivity, including rejected.inactivity readback. For accounts with additional capabilities the same 395 days must also have no payments or Treasury for platforms transactions and the Financial Account balance must be USD 9.99 or less (raw lines 261-269). Funds draw on a separate Issuing balance in the fiat case, with alternate stablecoin and Bridge consumer cardholder arrangements. A Dashboard restricted label can reflect other capability requirements while card_issuing remains active (raw lines 271-319). This is a guide and illustrated v1 requests, with no observed activation, notice delivery or account eligibility outcome.",
+    "Q2": "https://docs.stripe.com/issuing/connect is source_required. Add wiki/sources/source-stripe-issuing-connect.md under wiki/stripe-index.md#api/issuing with reciprocal links at wiki/concepts/stripe-issuing.md#Overview and #Funding. Cross-link wiki/sources/source-stripe-api-accounts-create.md#Controller, capabilities, and field update restrictions, wiki/sources/source-stripe-api-capabilities-object.md#Status and example, and wiki/sources/source-stripe-api-account-links-create.md#November 2026 legacy Custom hosted onboarding. Generic object pages give additional navigation while this raw is factual evidence for the v1 Issuing-specific capability setup, payout exception, complete-application countdown and capability status consequences (raw lines 19-55, raw lines 192-222, raw lines 236-269). Retain the distinction between default Custom-like settings and support-gated non-Custom access, the platform’s email duty at 29 days after completion versus Stripe’s notice generation and acceptance clearance at 29 days live or one hour in sandbox, and the separate fiat and stablecoin branches without inferring program eligibility (raw lines 19-29, raw lines 246-259, raw lines 271-285)."
+  }
+}

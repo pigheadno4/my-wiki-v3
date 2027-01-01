@@ -1,0 +1,483 @@
+{
+  "source/1/checks.json": {
+    "job": "S4047",
+    "stage": "source",
+    "raw_sha256": "4e35efc2294dcad8f74b220b7e625eb8781190fbdca894c942e0251d4f31b88b",
+    "result_sha256": "840c23d7b0bda4b320320a2f73a0c1b71fa0b21aed096205d37c9b4c3949e8a7",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4047",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-mondu.md",
+    "canonical_url": "https://docs.stripe.com/payments/mondu",
+    "raw_path": "raw/stripe-payments-mondu-2026-12-29.md",
+    "raw_sha256": "4e35efc2294dcad8f74b220b7e625eb8781190fbdca894c942e0251d4f31b88b",
+    "concept": "stripe-bnpl",
+    "source_baseline": "7de46c8d46d84af582761e6103a7406c69c9fcb24bb30deb3913ff8ae91b8943",
+    "concept_baseline": "e00f73ea1b8c264081c4a56d849dfa9e7e9a8cc2acc71dd68f0d47703f213882"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4047",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Mondu Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/mondu\"\nraw_files:\n  - \"stripe-payments-mondu-2026-12-29.md\"\n  - \"stripe-payments-mondu-2026-11-07.md\"\n  - \"stripe-mondu-2025.md\"\ntags: [stripe, bnpl, mondu, buy-now-pay-later, b2b, europe, uk, disputes, refunds]\n---\n\n## December 29, 2026 · Mondu payments\n\nStripe’s December 29, 2026 guide requires private preview access to offer Mondu’s single-use, 30-day B2B invoice payments. Buyers authorize payment on Mondu’s website after a credit check. Merchants receive immediate notice of success or failure and payouts follow their standard schedule.\n\n- Merchants must display a privacy policy, meet Stripe account activation requirements and check business location and category eligibility. Qualifying for the waitlist does not establish preview access. Stripe may review an account after activation. Check buyer and business currency tables separately. GBP buyers are limited to England and Wales. The documented range is 0.50–19,999.99 in each of EUR, CHF and GBP.\n- Buyers have about one hour to authorize. Mondu supports full disputes only. Customers have 120 calendar days from purchase to file. Merchants have 15 calendar days from opening to submit evidence and can check `evidence_details.due_by`. Stripe withholds the disputed amount pending Mondu’s decision, which cannot be appealed through Stripe’s dispute process.\n- Full and partial refunds remain available up to 180 days after purchase and take up to five minutes asynchronously. Verify webhook signatures before acting on `refund.updated`, `refund.failed` or `charge.dispute.created`. Check `Refund.status` for `succeeded` or `failed`. On failure Stripe returns the funds to the merchant’s Stripe balance and the merchant must arrange another refund method.\n\n> [!warning] Contradiction\n> The December 29 product table recommends Checkout Sessions but marks every listed checkout UI unsupported, including full page, Payment Links and Payment Element. The same guide links to Checkout, Elements and Payment Links and describes a Stripe-hosted Checkout return after success. These links and the return description leave UI support unresolved. Verify the intended integration before relying on it (lines 278–320, 336–338, 346–350).\n\nNovember 7, 2026 described upfront payment with standard payout timing, listed Connect and manual capture as supported, and offered early-access screening (lines 7–9, 33–47, 82–84). December 29, 2026 distinguishes immediate confirmation from standard payouts, requires private preview access and B2B sales, and marks Connect and manual capture unsupported (lines 9–21, 210–214, 300–304). November gave a maximum of 19,999.99 EUR or equivalent and no minimum (lines 113–115). December specifies 0.50–19,999.99 in each supported currency (lines 184–198). The 15-day evidence period now explicitly starts when the dispute opens (November lines 234–256, December lines 243–248, 260–264).\n\nEvidence — [[raw/stripe-payments-mondu-2026-12-29|Mondu payments, December 29]] · December 29, 2026 lines 7–39 for timing and eligibility, 41–178 for buyer markets and MCCs, 180–198 for business markets and limits, 200–276 for capabilities, refunds and disputes, and 278–350 for product support, integration guidance and authorization.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nMondu offers businesses and marketplaces B2B invoice payment on 30-day net terms for the buyer. The buyer initiates payment, follows a redirect to Mondu for a credit check, then returns to the merchant. Check the payment status after the redirect to determine the outcome. The May and November 2026 guides describe upfront merchant payment and label payout timing Standard. The captures give no bank payout schedule.\n\n## Key Details\n\n- **Availability.** Customer locations are EU and UK. Separately, the guides list 14 Stripe-account business locations (AT, BE, CH, DE, DK, ES, FI, FR, GB, IT, NL, NO, PL and SE). The method lists EUR, CHF and GBP presentment, with EUR as default. Its map lists EUR for DE, NL, FR, FI, AT, IT, ES, BE, PL, NO, DK, SE and CH, CHF for CH, and GBP for GB. The May acceptance guide separately lists EUR for Checkout and the Elements route using Checkout Sessions. See [[source-stripe-mondu-accept-payment]] for the dated integration variants.\n- **Connect.** The November 7 method capture says Yes. It adds an email-based early-access route with eligibility screening and a waitlist for applicants who qualify, alongside Dashboard enablement and dynamic display for eligible payments. The capture does not specify eligible Connect account configurations, charge types or provisioning dates. The May 6 method capture said No while the May cross-method matrix said Supported. The November method and cross-method labels agree.\n- **Products and payment behavior.** The method overview lists Payment Links, Checkout and Elements. This excludes Checkout setup and subscription modes and the Express Checkout Element. The guides describe customer-initiated confirmation, no recurring payments, manual capture support and a manual configuration route when integrations list methods explicitly.\n- **Stripe product and API matrices.** The May and November BNPL product matrices both list Stripe Invoicing and Stripe Subscriptions as Unsupported for Mondu. The buyer’s Mondu invoice is a separate product. Both API matrices list PaymentIntents, manual capture, redirect and `setup_future_usage`, with the latter limited by the footnote to `off_session` for supported non-card/non-bank-debit methods. They list SetupIntents as Unsupported. Mobile Payment Element changes from Unsupported in May to Supported in November in the product matrix. The matrix does not specify a Mondu mobile integration or account entitlement. See [[source-stripe-bnpl-overview]] for the dated tables.\n- **Charge limit and prohibited categories.** The November maximum is 19,999.99 EUR or the equivalent in supported currencies. Neither capture gives a minimum. Consult “Prohibited and restricted business categories” in the method capture and Stripe’s linked restrictions. Mondu reserves discretion to prohibit other categories. The method list is unchanged between captures.\n- **Disputes.** November gives customers 120 calendar days from the transaction to initiate a dispute and merchants 15 calendar days to submit evidence. The start of the merchant evidence clock is unspecified. The May capture gave merchants 12 calendar days and did not state a customer filing window. Stripe notifies by email, Dashboard or configured `charge.dispute.created` webhook and holds the disputed amount until Mondu resolves the case. Merchants can submit evidence through Dashboard or the disputes API. A merchant win returns the amount to the Stripe balance. A customer win leaves it with the customer.\n- **Refunds.** Full and partial refunds are available up to 180 days after purchase. The documented asynchronous completion time is up to five minutes. Use `refund.updated` or `refund.failed` and the final `Refund.status` to determine the outcome. On success the status is `succeeded`. On failure the amount returns to the Stripe balance and the merchant must arrange an alternative refund.\n\n## Related\n\n- [[stripe]] — Stripe company profile\n- [[stripe-bnpl]] — Stripe BNPL concept and dated product and API boundaries\n\n## Raw Sources\n\n- [[raw/stripe-payments-mondu-2026-12-29|December 29, 2026 · Mondu payments]]\n\n- [[raw/stripe-payments-mondu-2026-11-07|Stripe Mondu payments, captured 2026-11-07]] — full method overview (273 lines)\n- [[raw/stripe-mondu-2025|Stripe Mondu payments, captured 2026-05-06]] — verbatim webpage content (261 lines); fixed `_webhook_` → `*webhook*`; MP4 video URL left as-is\n",
+    "quotes": [
+      {
+        "text": "To accept Mondu, your business must have access to the private preview and sell to other businesses.",
+        "location": "L17"
+      },
+      {
+        "text": "✗ Manual capture",
+        "location": "L211"
+      },
+      {
+        "text": "You have 15 calendar days from the opening of the dispute to submit evidence.",
+        "location": "L262"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4047-route",
+          "target_path": "wiki/concepts/stripe-bnpl.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-mondu#December 29, 2026 · Mondu payments|Mondu payments]] — Stripe’s December 29, 2026 Mondu guide covers private preview eligibility for B2B invoices, currency limits, conflicting checkout support and dispute deadlines.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-mondu-2026-12-29.md",
+    "raw_sha256": "4e35efc2294dcad8f74b220b7e625eb8781190fbdca894c942e0251d4f31b88b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4047",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The current chapter omits a material API conflict that the second standalone answer correctly identifies. December lines 288–293 recommend Checkout Sessions and mark Payment Intents, including use with setup_future_usage, unsupported. The preserved earlier chapter describes PaymentIntents support in the BNPL matrices, and the supplied concept describes PaymentIntent integration routes. A reader deciding whether to retain a PaymentIntent integration could rely on that earlier guidance because the current warning addresses checkout UIs alone. The broad product-support locator does not identify this separate conflict. The remaining dated comparisons, eligibility conditions, payment timing, dispute and refund guidance, both answers, three quotes and reciprocal route are supported. Local checks reported no findings.",
+    "required_changes": [
+      "In the December chapter, explicitly state that the December method guide marks Payment Intents and Payment Intents with setup_future_usage unsupported, citing lines 288–293. Identify the conflict with the earlier wiki’s BNPL matrix summary and dated PaymentIntent integration guidance. Keep the conclusion limited to the documented labels without inferring a runtime change."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S4047-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:44:46+00:00",
+    "job": "S4047",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0fc215744e5f238582cacc9f05633a0f26fcd11bf464605875ecba552abea122",
+    "deadline": 165,
+    "bytes": 62647,
+    "thread_sha256": "12951815060fd77a535ff385d81f8eb409836b0771d42eca80dd08cee4dfcb44",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23487,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 305,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T12:45:10+00:00",
+    "elapsed": 23.819741166895255,
+    "answer": "7eb92677f8e2967c35470f45d203de28d69516485064cce4e0df391438490ef3"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:44:46+00:00",
+    "job": "S4047",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0fc215744e5f238582cacc9f05633a0f26fcd11bf464605875ecba552abea122",
+    "deadline": 165,
+    "bytes": 62647,
+    "thread_sha256": "12951815060fd77a535ff385d81f8eb409836b0771d42eca80dd08cee4dfcb44",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23487,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 305,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T12:45:10+00:00",
+    "elapsed": 23.819741166895255,
+    "answer": "7eb92677f8e2967c35470f45d203de28d69516485064cce4e0df391438490ef3"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 17,
+        "text": "To accept Mondu, your business must have access to the private preview and sell to other businesses."
+      },
+      {
+        "line": 211,
+        "text": "✗ Manual capture"
+      },
+      {
+        "line": 262,
+        "text": "You have 15 calendar days from the opening of the dispute to submit evidence."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide requires private preview access to offer Mondu’s single-use, 30-day B2B invoice payments. Buyers authorize payment on Mondu’s website after a credit check. Merchants receive immediate notice of success or failure and payouts follow their standard schedule.",
+    "details": "- Merchants must display a privacy policy, meet Stripe account activation requirements and check business location and category eligibility. Qualifying for the waitlist does not establish preview access. Stripe may review an account after activation. Check buyer and business currency tables separately. GBP buyers are limited to England and Wales. The documented range is 0.50–19,999.99 in each of EUR, CHF and GBP.\n- Buyers have about one hour to authorize. Mondu supports full disputes only. Customers have 120 calendar days from purchase to file. Merchants have 15 calendar days from opening to submit evidence and can check `evidence_details.due_by`. Stripe withholds the disputed amount pending Mondu’s decision, which cannot be appealed through Stripe’s dispute process.\n- Full and partial refunds remain available up to 180 days after purchase and take up to five minutes asynchronously. Verify webhook signatures before acting on `refund.updated`, `refund.failed` or `charge.dispute.created`. Check `Refund.status` for `succeeded` or `failed`. On failure Stripe returns the funds to the merchant’s Stripe balance and the merchant must arrange another refund method.\n\n> [!warning] Contradiction\n> The December 29 product table recommends Checkout Sessions but marks every listed checkout UI unsupported, including full page, Payment Links and Payment Element. The same guide links to Checkout, Elements and Payment Links and describes a Stripe-hosted Checkout return after success. These links and the return description leave UI support unresolved. Verify the intended integration before relying on it (lines 278–320, 336–338, 346–350).",
+    "change": "November 7, 2026 described upfront payment with standard payout timing, listed Connect and manual capture as supported, and offered early-access screening (lines 7–9, 33–47, 82–84). December 29, 2026 distinguishes immediate confirmation from standard payouts, requires private preview access and B2B sales, and marks Connect and manual capture unsupported (lines 9–21, 210–214, 300–304). November gave a maximum of 19,999.99 EUR or equivalent and no minimum (lines 113–115). December specifies 0.50–19,999.99 in each supported currency (lines 184–198). The 15-day evidence period now explicitly starts when the dispute opens (November lines 234–256, December lines 243–248, 260–264).",
+    "locator": "December 29, 2026 lines 7–39 for timing and eligibility, 41–178 for buyer markets and MCCs, 180–198 for business markets and limits, 200–276 for capabilities, refunds and disputes, and 278–350 for product support, integration guidance and authorization.",
+    "caption": "Stripe’s December 29, 2026 Mondu guide covers private preview eligibility for B2B invoices, currency limits, conflicting checkout support and dispute deadlines.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 Mondu guide to assess whether a merchant can offer single-use, 30-day invoice payments to business buyers. The merchant must have private preview access, sell B2B, display a privacy policy and meet Stripe account activation requirements. Screening may lead to a waitlist. Check the merchant’s location and category separately from the buyer’s country and currency. For example, the GBP business location is the UK, while GBP buyers must be in England or Wales. Buyers authorize on Mondu’s website within about one hour. Immediate confirmation reports success or failure and payouts follow the standard schedule (lines 7–39, 41–58, 60–198, 322–350).",
+      "On November 7, 2026 Stripe listed Connect, manual capture, Payment Links, Checkout and Elements as supported, with exclusions for Checkout setup and subscription modes and Express Checkout Element (lines 37–47, 72–80). On December 29, 2026 the guide requires B2B private preview access, marks Connect, manual capture and Payment Intents unsupported, and recommends Checkout Sessions. Its checkout UI table conflicts with its integration links and hosted Checkout example, so verify the intended UI before selecting a route (lines 15–25, 210–214, 278–320, 336–338). For amount validation, November’s 19,999.99 EUR or equivalent ceiling becomes an explicit 0.50–19,999.99 range in each of EUR, CHF and GBP (November lines 113–115, December lines 184–198). For disputes, the unchanged 15-calendar-day evidence period now runs explicitly from opening. Check `evidence_details.due_by` for the deadline (November lines 234–256, December lines 243–248, 260–264). These are documentation changes and do not establish a rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:43:44+00:00",
+    "job": "S4047",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0b03118466c1e32a3b3afd45d2127e88b69ee87b85918de71862a8bccdd5a7ab",
+    "deadline": 165,
+    "bytes": 55641,
+    "thread_sha256": "11357bbaca2b219cc92f204a07cb94887979eebdb25e6690fdd2070e5b84001c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21708,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1136,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:44:22+00:00",
+    "elapsed": 38.03167570801452,
+    "answer": "7d92dede1bb53a96521a2ee99e423957a09a64b1fb39aaceb82ec7c1cfe744fe"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:43:44+00:00",
+    "job": "S4047",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0b03118466c1e32a3b3afd45d2127e88b69ee87b85918de71862a8bccdd5a7ab",
+    "deadline": 165,
+    "bytes": 55641,
+    "thread_sha256": "11357bbaca2b219cc92f204a07cb94887979eebdb25e6690fdd2070e5b84001c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21708,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1136,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:44:22+00:00",
+    "elapsed": 38.03167570801452,
+    "answer": "7d92dede1bb53a96521a2ee99e423957a09a64b1fb39aaceb82ec7c1cfe744fe"
+  },
+  "source/2/checks.json": {
+    "job": "S4047",
+    "stage": "source",
+    "raw_sha256": "4e35efc2294dcad8f74b220b7e625eb8781190fbdca894c942e0251d4f31b88b",
+    "result_sha256": "7d5c2086e345e81834c2337d9188c61724dd59fc5199c07e330a67993bb5da9b",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4047",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-mondu.md",
+    "canonical_url": "https://docs.stripe.com/payments/mondu",
+    "raw_path": "raw/stripe-payments-mondu-2026-12-29.md",
+    "raw_sha256": "4e35efc2294dcad8f74b220b7e625eb8781190fbdca894c942e0251d4f31b88b",
+    "concept": "stripe-bnpl",
+    "source_baseline": "7de46c8d46d84af582761e6103a7406c69c9fcb24bb30deb3913ff8ae91b8943",
+    "concept_baseline": "e00f73ea1b8c264081c4a56d849dfa9e7e9a8cc2acc71dd68f0d47703f213882"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4047",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe: Mondu Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/mondu\"\nraw_files:\n  - \"stripe-payments-mondu-2026-12-29.md\"\n  - \"stripe-payments-mondu-2026-11-07.md\"\n  - \"stripe-mondu-2025.md\"\ntags: [stripe, bnpl, mondu, buy-now-pay-later, b2b, europe, uk, disputes, refunds]\n---\n\n## December 29, 2026 · Mondu payments\n\nStripe’s December 29, 2026 guide requires private preview access to offer Mondu’s single-use, 30-day B2B invoice payments. Buyers authorize payment on Mondu’s website during a credit check, merchants receive immediate notice of success or failure, and payouts follow the standard schedule.\n\n- Merchants must display a privacy policy, meet Stripe account activation requirements and check business location and category eligibility. Qualifying for the waitlist does not establish preview access. Stripe may review an account after activation. Check buyer and business currency tables separately. GBP buyers are limited to England and Wales. The documented range is 0.50–19,999.99 in each of EUR, CHF and GBP.\n- Buyers have about one hour to authorize. Mondu supports full disputes only. Customers have 120 calendar days from purchase to file. Merchants have 15 calendar days from opening to submit evidence and can check `evidence_details.due_by`. Stripe withholds the disputed amount pending Mondu’s decision, which cannot be appealed through Stripe’s dispute process.\n- Full and partial refunds remain available up to 180 days after purchase and take up to five minutes asynchronously. Verify webhook signatures before acting on `refund.updated`, `refund.failed` or `charge.dispute.created`. Check `Refund.status` for `succeeded` or `failed`. On failure Stripe returns the funds to the merchant’s Stripe balance and the merchant must arrange another refund method.\n\n> [!warning] Contradiction\n> The December 29 method guide recommends Checkout Sessions and marks Payment Intents and Payment Intents with `setup_future_usage` unsupported (lines 288–293). The earlier wiki’s May and November 2026 BNPL matrix summary lists `PaymentIntents` and `setup_future_usage` support, with an `off_session` qualification for the latter. The BNPL topic also describes May 6, 2026 `PaymentIntent` integration routes. These conflicting descriptions do not establish a runtime change. Verify API support before retaining a `PaymentIntent` integration.\n>\n> The December product table marks every listed checkout UI unsupported, including full page, Payment Links and Payment Element. The same guide links to Checkout, Elements and Payment Links and describes a Stripe-hosted Checkout return after success. UI support remains unresolved. Verify the intended integration before relying on it (lines 278–320, 336–338, 346–350).\n\nNovember 7, 2026 described upfront payment with standard payout timing, listed Connect and manual capture as supported, and offered early-access screening (lines 7–9, 33–47, 82–84). December 29, 2026 distinguishes immediate confirmation from standard payouts, requires private preview access and B2B sales, and marks Connect and manual capture unsupported (lines 9–21, 210–214, 300–304). November gave a maximum of 19,999.99 EUR or equivalent and no minimum (lines 113–115). December specifies 0.50–19,999.99 in each supported currency (lines 184–198). The 15-calendar-day evidence period now explicitly starts when the dispute opens (November lines 234–256, December lines 243–248, 260–264).\n\nEvidence — [[raw/stripe-payments-mondu-2026-12-29|Mondu payments, December 29]] · December 29, 2026 lines 7–39 for timing and eligibility, 41–178 for buyer markets and MCCs, 180–198 for business markets and limits, 200–276 for capabilities, refunds and disputes, 288–293 for API support, and 278–286, 295–350 for product support, integration guidance and authorization.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nMondu offers businesses and marketplaces B2B invoice payment on 30-day net terms for the buyer. The buyer initiates payment, follows a redirect to Mondu for a credit check, then returns to the merchant. Check the payment status after the redirect to determine the outcome. The May and November 2026 guides describe upfront merchant payment and label payout timing Standard. The captures give no bank payout schedule.\n\n## Key Details\n\n- **Availability.** Customer locations are EU and UK. Separately, the guides list 14 Stripe-account business locations (AT, BE, CH, DE, DK, ES, FI, FR, GB, IT, NL, NO, PL and SE). The method lists EUR, CHF and GBP presentment, with EUR as default. Its map lists EUR for DE, NL, FR, FI, AT, IT, ES, BE, PL, NO, DK, SE and CH, CHF for CH, and GBP for GB. The May acceptance guide separately lists EUR for Checkout and the Elements route using Checkout Sessions. See [[source-stripe-mondu-accept-payment]] for the dated integration variants.\n- **Connect.** The November 7 method capture says Yes. It adds an email-based early-access route with eligibility screening and a waitlist for applicants who qualify, alongside Dashboard enablement and dynamic display for eligible payments. The capture does not specify eligible Connect account configurations, charge types or provisioning dates. The May 6 method capture said No while the May cross-method matrix said Supported. The November method and cross-method labels agree.\n- **Products and payment behavior.** The method overview lists Payment Links, Checkout and Elements. This excludes Checkout setup and subscription modes and the Express Checkout Element. The guides describe customer-initiated confirmation, no recurring payments, manual capture support and a manual configuration route when integrations list methods explicitly.\n- **Stripe product and API matrices.** The May and November BNPL product matrices both list Stripe Invoicing and Stripe Subscriptions as Unsupported for Mondu. The buyer’s Mondu invoice is a separate product. Both API matrices list PaymentIntents, manual capture, redirect and `setup_future_usage`, with the latter limited by the footnote to `off_session` for supported non-card/non-bank-debit methods. They list SetupIntents as Unsupported. Mobile Payment Element changes from Unsupported in May to Supported in November in the product matrix. The matrix does not specify a Mondu mobile integration or account entitlement. See [[source-stripe-bnpl-overview]] for the dated tables.\n- **Charge limit and prohibited categories.** The November maximum is 19,999.99 EUR or the equivalent in supported currencies. Neither capture gives a minimum. Consult “Prohibited and restricted business categories” in the method capture and Stripe’s linked restrictions. Mondu reserves discretion to prohibit other categories. The method list is unchanged between captures.\n- **Disputes.** November gives customers 120 calendar days from the transaction to initiate a dispute and merchants 15 calendar days to submit evidence. The start of the merchant evidence clock is unspecified. The May capture gave merchants 12 calendar days and did not state a customer filing window. Stripe notifies by email, Dashboard or configured `charge.dispute.created` webhook and holds the disputed amount until Mondu resolves the case. Merchants can submit evidence through Dashboard or the disputes API. A merchant win returns the amount to the Stripe balance. A customer win leaves it with the customer.\n- **Refunds.** Full and partial refunds are available up to 180 days after purchase. The documented asynchronous completion time is up to five minutes. Use `refund.updated` or `refund.failed` and the final `Refund.status` to determine the outcome. On success the status is `succeeded`. On failure the amount returns to the Stripe balance and the merchant must arrange an alternative refund.\n\n## Related\n\n- [[stripe]] — Stripe company profile\n- [[stripe-bnpl]] — Stripe BNPL concept and dated product and API boundaries\n\n## Raw Sources\n\n- [[raw/stripe-payments-mondu-2026-12-29|December 29, 2026 · Mondu payments]]\n\n- [[raw/stripe-payments-mondu-2026-11-07|Stripe Mondu payments, captured 2026-11-07]] — full method overview (273 lines)\n- [[raw/stripe-mondu-2025|Stripe Mondu payments, captured 2026-05-06]] — verbatim webpage content (261 lines); fixed `_webhook_` → `*webhook*`; MP4 video URL left as-is\n",
+    "quotes": [
+      {
+        "text": "To accept Mondu, your business must have access to the private preview and sell to other businesses.",
+        "location": "L17"
+      },
+      {
+        "text": "✗ Payment Intents with setup_future_usage",
+        "location": "L291"
+      },
+      {
+        "text": "You have 15 calendar days from the opening of the dispute to submit evidence.",
+        "location": "L262"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4047-route",
+          "target_path": "wiki/concepts/stripe-bnpl.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-mondu#December 29, 2026 · Mondu payments|Mondu payments]] — Stripe’s December 29, 2026 Mondu guide covers B2B private preview eligibility, currency limits, conflicting API and checkout support, and dispute deadlines.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-mondu-2026-12-29.md",
+    "raw_sha256": "4e35efc2294dcad8f74b220b7e625eb8781190fbdca894c942e0251d4f31b88b",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4047",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The current chapter and both standalone answers accurately distinguish private preview eligibility, buyer and merchant markets, authorization, confirmation and payout timing. The dated comparison preserves the changes to capture, Connect, transaction limits and dispute deadlines. It identifies the conflicting API and checkout guidance without inferring live availability or runtime changes. Refund and dispute safeguards are accurate. All three quotes match their cited lines, and the reciprocal link resolves to the correct dated chapter. The local checks reported no findings. No material omissions or misleading claims remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4047-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:45:48+00:00",
+    "job": "S4047",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "98205cf0c24933cc4caaaecd92ee1933ce9fae39b301fc09b2267d1e1459e710",
+    "deadline": 165,
+    "bytes": 63454,
+    "thread_sha256": "4d254ccbcabea54722000a69bd4edcc8b9a9abf7dbe6d18eb53c1641663111ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23666,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:09+00:00",
+    "elapsed": 20.99844166683033,
+    "answer": "42f3db6e793c65c5919b9fe8c265b9c32deaac43e2ed483e77a7c140579a4c0f"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:45:48+00:00",
+    "job": "S4047",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "98205cf0c24933cc4caaaecd92ee1933ce9fae39b301fc09b2267d1e1459e710",
+    "deadline": 165,
+    "bytes": 63454,
+    "thread_sha256": "4d254ccbcabea54722000a69bd4edcc8b9a9abf7dbe6d18eb53c1641663111ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23666,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:46:09+00:00",
+    "elapsed": 20.99844166683033,
+    "answer": "42f3db6e793c65c5919b9fe8c265b9c32deaac43e2ed483e77a7c140579a4c0f"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 17,
+        "text": "To accept Mondu, your business must have access to the private preview and sell to other businesses."
+      },
+      {
+        "line": 291,
+        "text": "✗ Payment Intents with setup_future_usage"
+      },
+      {
+        "line": 262,
+        "text": "You have 15 calendar days from the opening of the dispute to submit evidence."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide requires private preview access to offer Mondu’s single-use, 30-day B2B invoice payments. Buyers authorize payment on Mondu’s website during a credit check, merchants receive immediate notice of success or failure, and payouts follow the standard schedule.",
+    "details": "- Merchants must display a privacy policy, meet Stripe account activation requirements and check business location and category eligibility. Qualifying for the waitlist does not establish preview access. Stripe may review an account after activation. Check buyer and business currency tables separately. GBP buyers are limited to England and Wales. The documented range is 0.50–19,999.99 in each of EUR, CHF and GBP.\n- Buyers have about one hour to authorize. Mondu supports full disputes only. Customers have 120 calendar days from purchase to file. Merchants have 15 calendar days from opening to submit evidence and can check `evidence_details.due_by`. Stripe withholds the disputed amount pending Mondu’s decision, which cannot be appealed through Stripe’s dispute process.\n- Full and partial refunds remain available up to 180 days after purchase and take up to five minutes asynchronously. Verify webhook signatures before acting on `refund.updated`, `refund.failed` or `charge.dispute.created`. Check `Refund.status` for `succeeded` or `failed`. On failure Stripe returns the funds to the merchant’s Stripe balance and the merchant must arrange another refund method.\n\n> [!warning] Contradiction\n> The December 29 method guide recommends Checkout Sessions and marks Payment Intents and Payment Intents with `setup_future_usage` unsupported (lines 288–293). The earlier wiki’s May and November 2026 BNPL matrix summary lists `PaymentIntents` and `setup_future_usage` support, with an `off_session` qualification for the latter. The BNPL topic also describes May 6, 2026 `PaymentIntent` integration routes. These conflicting descriptions do not establish a runtime change. Verify API support before retaining a `PaymentIntent` integration.\n>\n> The December product table marks every listed checkout UI unsupported, including full page, Payment Links and Payment Element. The same guide links to Checkout, Elements and Payment Links and describes a Stripe-hosted Checkout return after success. UI support remains unresolved. Verify the intended integration before relying on it (lines 278–320, 336–338, 346–350).",
+    "change": "November 7, 2026 described upfront payment with standard payout timing, listed Connect and manual capture as supported, and offered early-access screening (lines 7–9, 33–47, 82–84). December 29, 2026 distinguishes immediate confirmation from standard payouts, requires private preview access and B2B sales, and marks Connect and manual capture unsupported (lines 9–21, 210–214, 300–304). November gave a maximum of 19,999.99 EUR or equivalent and no minimum (lines 113–115). December specifies 0.50–19,999.99 in each supported currency (lines 184–198). The 15-calendar-day evidence period now explicitly starts when the dispute opens (November lines 234–256, December lines 243–248, 260–264).",
+    "locator": "December 29, 2026 lines 7–39 for timing and eligibility, 41–178 for buyer markets and MCCs, 180–198 for business markets and limits, 200–276 for capabilities, refunds and disputes, 288–293 for API support, and 278–286, 295–350 for product support, integration guidance and authorization.",
+    "caption": "Stripe’s December 29, 2026 Mondu guide covers B2B private preview eligibility, currency limits, conflicting API and checkout support, and dispute deadlines.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s December 29, 2026 Mondu guide to assess whether a merchant can offer single-use, 30-day invoice payments to business buyers. The merchant must have private preview access, sell B2B, display a privacy policy and meet Stripe account activation requirements. Screening may lead to a waitlist. Check the merchant’s location and category separately from the buyer’s country and currency. For example, the GBP business location is the UK, while GBP buyers must be in England or Wales. Buyers have about one hour to authorize on Mondu’s website. Immediate confirmation reports success or failure and payouts follow the standard schedule (lines 7–39, 41–58, 60–198, 322–350).",
+      "On November 7, 2026 Stripe listed Connect, manual capture, Payment Links, Checkout and Elements as supported, with exclusions for Checkout setup and subscription modes and Express Checkout Element (lines 37–47, 72–80). On December 29, 2026 the guide requires B2B private preview access, marks Connect and manual capture unsupported, and recommends Checkout Sessions (lines 15–25, 210–214, 288–304). It marks Payment Intents and Payment Intents with `setup_future_usage` unsupported (lines 288–293), conflicting with the earlier wiki’s BNPL matrix summary and May 6, 2026 `PaymentIntent` integration guidance. Its checkout UI table also conflicts with its integration links and hosted Checkout example (lines 278–286, 305–320, 336–338). Verify the intended API and UI before choosing or retaining an integration. November’s 19,999.99 EUR or equivalent ceiling becomes an explicit 0.50–19,999.99 range in each of EUR, CHF and GBP (November lines 113–115, December lines 184–198). The unchanged 15-calendar-day dispute evidence period now runs explicitly from opening. Check `evidence_details.due_by` for the deadline (November lines 234–256, December lines 243–248, 260–264). These documentation changes do not establish a runtime change or rollout date."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:45:10+00:00",
+    "job": "S4047",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "7295ef5b880947c730d45310f4e1a25f2cf3b00efeeec4ed829e52e00601e6cd",
+    "deadline": 165,
+    "bytes": 62555,
+    "thread_sha256": "8dae40e4ffcd5016654a0d5179407f4914cb37f24bb013d2d8a88ce0dbaedb1b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23194,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1372,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:48+00:00",
+    "elapsed": 38.3579416659195,
+    "answer": "25f02f025445d7e3bda365b85daf5e2662c05e7e3f09a51dd2bee3db836cc5f0"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:45:10+00:00",
+    "job": "S4047",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "7295ef5b880947c730d45310f4e1a25f2cf3b00efeeec4ed829e52e00601e6cd",
+    "deadline": 165,
+    "bytes": 62555,
+    "thread_sha256": "8dae40e4ffcd5016654a0d5179407f4914cb37f24bb013d2d8a88ce0dbaedb1b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23194,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1372,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:48+00:00",
+    "elapsed": 38.3579416659195,
+    "answer": "25f02f025445d7e3bda365b85daf5e2662c05e7e3f09a51dd2bee3db836cc5f0"
+  },
+  "source/approved.json": {
+    "job": "S4047",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4047",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe: Mondu Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/mondu\"\nraw_files:\n  - \"stripe-payments-mondu-2026-12-29.md\"\n  - \"stripe-payments-mondu-2026-11-07.md\"\n  - \"stripe-mondu-2025.md\"\ntags: [stripe, bnpl, mondu, buy-now-pay-later, b2b, europe, uk, disputes, refunds]\n---\n\n## December 29, 2026 · Mondu payments\n\nStripe’s December 29, 2026 guide requires private preview access to offer Mondu’s single-use, 30-day B2B invoice payments. Buyers authorize payment on Mondu’s website during a credit check, merchants receive immediate notice of success or failure, and payouts follow the standard schedule.\n\n- Merchants must display a privacy policy, meet Stripe account activation requirements and check business location and category eligibility. Qualifying for the waitlist does not establish preview access. Stripe may review an account after activation. Check buyer and business currency tables separately. GBP buyers are limited to England and Wales. The documented range is 0.50–19,999.99 in each of EUR, CHF and GBP.\n- Buyers have about one hour to authorize. Mondu supports full disputes only. Customers have 120 calendar days from purchase to file. Merchants have 15 calendar days from opening to submit evidence and can check `evidence_details.due_by`. Stripe withholds the disputed amount pending Mondu’s decision, which cannot be appealed through Stripe’s dispute process.\n- Full and partial refunds remain available up to 180 days after purchase and take up to five minutes asynchronously. Verify webhook signatures before acting on `refund.updated`, `refund.failed` or `charge.dispute.created`. Check `Refund.status` for `succeeded` or `failed`. On failure Stripe returns the funds to the merchant’s Stripe balance and the merchant must arrange another refund method.\n\n> [!warning] Contradiction\n> The December 29 method guide recommends Checkout Sessions and marks Payment Intents and Payment Intents with `setup_future_usage` unsupported (lines 288–293). The earlier wiki’s May and November 2026 BNPL matrix summary lists `PaymentIntents` and `setup_future_usage` support, with an `off_session` qualification for the latter. The BNPL topic also describes May 6, 2026 `PaymentIntent` integration routes. These conflicting descriptions do not establish a runtime change. Verify API support before retaining a `PaymentIntent` integration.\n>\n> The December product table marks every listed checkout UI unsupported, including full page, Payment Links and Payment Element. The same guide links to Checkout, Elements and Payment Links and describes a Stripe-hosted Checkout return after success. UI support remains unresolved. Verify the intended integration before relying on it (lines 278–320, 336–338, 346–350).\n\nNovember 7, 2026 described upfront payment with standard payout timing, listed Connect and manual capture as supported, and offered early-access screening (lines 7–9, 33–47, 82–84). December 29, 2026 distinguishes immediate confirmation from standard payouts, requires private preview access and B2B sales, and marks Connect and manual capture unsupported (lines 9–21, 210–214, 300–304). November gave a maximum of 19,999.99 EUR or equivalent and no minimum (lines 113–115). December specifies 0.50–19,999.99 in each supported currency (lines 184–198). The 15-calendar-day evidence period now explicitly starts when the dispute opens (November lines 234–256, December lines 243–248, 260–264).\n\nEvidence — [[raw/stripe-payments-mondu-2026-12-29|Mondu payments, December 29]] · December 29, 2026 lines 7–39 for timing and eligibility, 41–178 for buyer markets and MCCs, 180–198 for business markets and limits, 200–276 for capabilities, refunds and disputes, 288–293 for API support, and 278–286, 295–350 for product support, integration guidance and authorization.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nMondu offers businesses and marketplaces B2B invoice payment on 30-day net terms for the buyer. The buyer initiates payment, follows a redirect to Mondu for a credit check, then returns to the merchant. Check the payment status after the redirect to determine the outcome. The May and November 2026 guides describe upfront merchant payment and label payout timing Standard. The captures give no bank payout schedule.\n\n## Key Details\n\n- **Availability.** Customer locations are EU and UK. Separately, the guides list 14 Stripe-account business locations (AT, BE, CH, DE, DK, ES, FI, FR, GB, IT, NL, NO, PL and SE). The method lists EUR, CHF and GBP presentment, with EUR as default. Its map lists EUR for DE, NL, FR, FI, AT, IT, ES, BE, PL, NO, DK, SE and CH, CHF for CH, and GBP for GB. The May acceptance guide separately lists EUR for Checkout and the Elements route using Checkout Sessions. See [[source-stripe-mondu-accept-payment]] for the dated integration variants.\n- **Connect.** The November 7 method capture says Yes. It adds an email-based early-access route with eligibility screening and a waitlist for applicants who qualify, alongside Dashboard enablement and dynamic display for eligible payments. The capture does not specify eligible Connect account configurations, charge types or provisioning dates. The May 6 method capture said No while the May cross-method matrix said Supported. The November method and cross-method labels agree.\n- **Products and payment behavior.** The method overview lists Payment Links, Checkout and Elements. This excludes Checkout setup and subscription modes and the Express Checkout Element. The guides describe customer-initiated confirmation, no recurring payments, manual capture support and a manual configuration route when integrations list methods explicitly.\n- **Stripe product and API matrices.** The May and November BNPL product matrices both list Stripe Invoicing and Stripe Subscriptions as Unsupported for Mondu. The buyer’s Mondu invoice is a separate product. Both API matrices list PaymentIntents, manual capture, redirect and `setup_future_usage`, with the latter limited by the footnote to `off_session` for supported non-card/non-bank-debit methods. They list SetupIntents as Unsupported. Mobile Payment Element changes from Unsupported in May to Supported in November in the product matrix. The matrix does not specify a Mondu mobile integration or account entitlement. See [[source-stripe-bnpl-overview]] for the dated tables.\n- **Charge limit and prohibited categories.** The November maximum is 19,999.99 EUR or the equivalent in supported currencies. Neither capture gives a minimum. Consult “Prohibited and restricted business categories” in the method capture and Stripe’s linked restrictions. Mondu reserves discretion to prohibit other categories. The method list is unchanged between captures.\n- **Disputes.** November gives customers 120 calendar days from the transaction to initiate a dispute and merchants 15 calendar days to submit evidence. The start of the merchant evidence clock is unspecified. The May capture gave merchants 12 calendar days and did not state a customer filing window. Stripe notifies by email, Dashboard or configured `charge.dispute.created` webhook and holds the disputed amount until Mondu resolves the case. Merchants can submit evidence through Dashboard or the disputes API. A merchant win returns the amount to the Stripe balance. A customer win leaves it with the customer.\n- **Refunds.** Full and partial refunds are available up to 180 days after purchase. The documented asynchronous completion time is up to five minutes. Use `refund.updated` or `refund.failed` and the final `Refund.status` to determine the outcome. On success the status is `succeeded`. On failure the amount returns to the Stripe balance and the merchant must arrange an alternative refund.\n\n## Related\n\n- [[stripe]] — Stripe company profile\n- [[stripe-bnpl]] — Stripe BNPL concept and dated product and API boundaries\n\n## Raw Sources\n\n- [[raw/stripe-payments-mondu-2026-12-29|December 29, 2026 · Mondu payments]]\n\n- [[raw/stripe-payments-mondu-2026-11-07|Stripe Mondu payments, captured 2026-11-07]] — full method overview (273 lines)\n- [[raw/stripe-mondu-2025|Stripe Mondu payments, captured 2026-05-06]] — verbatim webpage content (261 lines); fixed `_webhook_` → `*webhook*`; MP4 video URL left as-is\n",
+      "quotes": [
+        {
+          "text": "To accept Mondu, your business must have access to the private preview and sell to other businesses.",
+          "location": "L17"
+        },
+        {
+          "text": "✗ Payment Intents with setup_future_usage",
+          "location": "L291"
+        },
+        {
+          "text": "You have 15 calendar days from the opening of the dispute to submit evidence.",
+          "location": "L262"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4047-route",
+            "target_path": "wiki/concepts/stripe-bnpl.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-mondu#December 29, 2026 · Mondu payments|Mondu payments]] — Stripe’s December 29, 2026 Mondu guide covers B2B private preview eligibility, currency limits, conflicting API and checkout support, and dispute deadlines.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-mondu-2026-12-29.md",
+      "raw_sha256": "4e35efc2294dcad8f74b220b7e625eb8781190fbdca894c942e0251d4f31b88b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 17,
+          "text": "To accept Mondu, your business must have access to the private preview and sell to other businesses."
+        },
+        {
+          "line": 291,
+          "text": "✗ Payment Intents with setup_future_usage"
+        },
+        {
+          "line": 262,
+          "text": "You have 15 calendar days from the opening of the dispute to submit evidence."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 guide requires private preview access to offer Mondu’s single-use, 30-day B2B invoice payments. Buyers authorize payment on Mondu’s website during a credit check, merchants receive immediate notice of success or failure, and payouts follow the standard schedule.",
+      "details": "- Merchants must display a privacy policy, meet Stripe account activation requirements and check business location and category eligibility. Qualifying for the waitlist does not establish preview access. Stripe may review an account after activation. Check buyer and business currency tables separately. GBP buyers are limited to England and Wales. The documented range is 0.50–19,999.99 in each of EUR, CHF and GBP.\n- Buyers have about one hour to authorize. Mondu supports full disputes only. Customers have 120 calendar days from purchase to file. Merchants have 15 calendar days from opening to submit evidence and can check `evidence_details.due_by`. Stripe withholds the disputed amount pending Mondu’s decision, which cannot be appealed through Stripe’s dispute process.\n- Full and partial refunds remain available up to 180 days after purchase and take up to five minutes asynchronously. Verify webhook signatures before acting on `refund.updated`, `refund.failed` or `charge.dispute.created`. Check `Refund.status` for `succeeded` or `failed`. On failure Stripe returns the funds to the merchant’s Stripe balance and the merchant must arrange another refund method.\n\n> [!warning] Contradiction\n> The December 29 method guide recommends Checkout Sessions and marks Payment Intents and Payment Intents with `setup_future_usage` unsupported (lines 288–293). The earlier wiki’s May and November 2026 BNPL matrix summary lists `PaymentIntents` and `setup_future_usage` support, with an `off_session` qualification for the latter. The BNPL topic also describes May 6, 2026 `PaymentIntent` integration routes. These conflicting descriptions do not establish a runtime change. Verify API support before retaining a `PaymentIntent` integration.\n>\n> The December product table marks every listed checkout UI unsupported, including full page, Payment Links and Payment Element. The same guide links to Checkout, Elements and Payment Links and describes a Stripe-hosted Checkout return after success. UI support remains unresolved. Verify the intended integration before relying on it (lines 278–320, 336–338, 346–350).",
+      "change": "November 7, 2026 described upfront payment with standard payout timing, listed Connect and manual capture as supported, and offered early-access screening (lines 7–9, 33–47, 82–84). December 29, 2026 distinguishes immediate confirmation from standard payouts, requires private preview access and B2B sales, and marks Connect and manual capture unsupported (lines 9–21, 210–214, 300–304). November gave a maximum of 19,999.99 EUR or equivalent and no minimum (lines 113–115). December specifies 0.50–19,999.99 in each supported currency (lines 184–198). The 15-calendar-day evidence period now explicitly starts when the dispute opens (November lines 234–256, December lines 243–248, 260–264).",
+      "locator": "December 29, 2026 lines 7–39 for timing and eligibility, 41–178 for buyer markets and MCCs, 180–198 for business markets and limits, 200–276 for capabilities, refunds and disputes, 288–293 for API support, and 278–286, 295–350 for product support, integration guidance and authorization.",
+      "caption": "Stripe’s December 29, 2026 Mondu guide covers B2B private preview eligibility, currency limits, conflicting API and checkout support, and dispute deadlines.",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s December 29, 2026 Mondu guide to assess whether a merchant can offer single-use, 30-day invoice payments to business buyers. The merchant must have private preview access, sell B2B, display a privacy policy and meet Stripe account activation requirements. Screening may lead to a waitlist. Check the merchant’s location and category separately from the buyer’s country and currency. For example, the GBP business location is the UK, while GBP buyers must be in England or Wales. Buyers have about one hour to authorize on Mondu’s website. Immediate confirmation reports success or failure and payouts follow the standard schedule (lines 7–39, 41–58, 60–198, 322–350).",
+        "On November 7, 2026 Stripe listed Connect, manual capture, Payment Links, Checkout and Elements as supported, with exclusions for Checkout setup and subscription modes and Express Checkout Element (lines 37–47, 72–80). On December 29, 2026 the guide requires B2B private preview access, marks Connect and manual capture unsupported, and recommends Checkout Sessions (lines 15–25, 210–214, 288–304). It marks Payment Intents and Payment Intents with `setup_future_usage` unsupported (lines 288–293), conflicting with the earlier wiki’s BNPL matrix summary and May 6, 2026 `PaymentIntent` integration guidance. Its checkout UI table also conflicts with its integration links and hosted Checkout example (lines 278–286, 305–320, 336–338). Verify the intended API and UI before choosing or retaining an integration. November’s 19,999.99 EUR or equivalent ceiling becomes an explicit 0.50–19,999.99 range in each of EUR, CHF and GBP (November lines 113–115, December lines 184–198). The unchanged 15-calendar-day dispute evidence period now runs explicitly from opening. Check `evidence_details.due_by` for the deadline (November lines 234–256, December lines 243–248, 260–264). These documentation changes do not establish a runtime change or rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S4047",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The current chapter and both standalone answers accurately distinguish private preview eligibility, buyer and merchant markets, authorization, confirmation and payout timing. The dated comparison preserves the changes to capture, Connect, transaction limits and dispute deadlines. It identifies the conflicting API and checkout guidance without inferring live availability or runtime changes. Refund and dispute safeguards are accurate. All three quotes match their cited lines, and the reciprocal link resolves to the correct dated chapter. The local checks reported no findings. No material omissions or misleading claims remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4047-route"
+      ]
+    },
+    "review_sha256": "42f3db6e793c65c5919b9fe8c265b9c32deaac43e2ed483e77a7c140579a4c0f",
+    "worker_sha256": "25f02f025445d7e3bda365b85daf5e2662c05e7e3f09a51dd2bee3db836cc5f0",
+    "baseline": "7de46c8d46d84af582761e6103a7406c69c9fcb24bb30deb3913ff8ae91b8943"
+  }
+}

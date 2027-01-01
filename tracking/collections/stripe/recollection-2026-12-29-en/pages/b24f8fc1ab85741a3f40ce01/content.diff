@@ -1,0 +1,114 @@
+--- raw/stripe-use-stripe-apps-netsuite-customer-payment-page-setup-2026-11-07.md
++++ raw/stripe-use-stripe-apps-netsuite-customer-payment-page-setup-2026-12-29.md
+@@ -30,59 +30,78 @@
+ 
+  
+ 
+-1. After installing the `Stripe Customer Payment Page` bundle, go to **Customization** > **Lists, Records, & Fields** > **Entity Fields**.
++1. For customer records created before you installed the **Stripe Customer Payment Page** bundle, [run the GUID backfill](https://docs.stripe.com/use-stripe-apps/netsuite/customer-payment-page-setup.md#backfill-payment-page-guids) if their **Stripe Customer Payment Page GUID** field is blank. Verify the field before you update the payment page formula. New customer records receive GUIDs automatically.
+ 
+-2. Edit the `Stripe Customer Payment Page` field with the `custentity_customer_payment_page_link` ID.
++2. After installing the `Stripe Customer Payment Page` bundle, go to **Customization** > **Lists, Records, & Fields** > **Entity Fields**.
+ 
+-3. On the `Validation & Defaulting` tab, update the `Default Value` field as follows:
++3. Edit the `Stripe Customer Payment Page` field with the `custentity_customer_payment_page_link` ID.
+ 
+-   - For a single Stripe account using the Customer Payment Page, replace the `acct_REPLACE_ME` placeholders with the appropriate Stripe account ID, as shown below. Verify that the `test` or `live` values match the environment where you’ll use this formula.
++4. On the `Validation & Defaulting` tab, update the `Default Value` field as follows:
++
++   - For a single Stripe account using the Customer Payment Page, replace the `acct_REPLACE_ME` placeholder with the appropriate Stripe account ID, as shown below. Verify that the `test` or `live` values match the environment where you use this formula.
+ 
+    ```sql
+-   CASE
+-   WHEN {custentity_customer_payment_page_guid} is NULL
+-   THEN 'https://netsuite-connector.stripe.com/payment/
+-     acct_1M6zZFLzNi11nE9A // Your single Stripe account id
+-     /test/customer/'||{id}||'/'|| // Hardcode either 'test' or 'live' depending on the environment being used.
+-     (to_number(({datecreated} - to_date('01-JAN-1970','DD-MON-YYYY')) * (86400)))
+-   ELSE
+-     'https://netsuite-connector.stripe.com/payment/
+-     acct_1M6zZFLzNi11nE9A // Your single Stripe account id
+-     /test/customer/'||{id}||'/'||{custentity_customer_payment_page_guid} // Hardcode either 'test' or 'live' depending on the environment being used.
+-   END
++   'https://netsuite-connector.stripe.com/payment/
++   acct_1M6zZFLzNi11nE9A // Your single Stripe account ID
++   /test/customer/'||{id}||'/'||{custentity_customer_payment_page_guid} // Hardcode either 'test' or 'live' depending on the environment being used.
+    ```
+ 
+-   - (Optional) For multiple Stripe accounts using the Customer Payment Page, replace the `acct_REPLACE_ME` placeholders with the dynamic Stripe account value `'||{subsidiary.custrecord_stripe_account_id}||'`, as shown below. Verify that the `test` or `live` values match the environment where you’ll use this formula.
++   - (Optional) For multiple Stripe accounts using the Customer Payment Page, replace the `acct_REPLACE_ME` placeholder with the dynamic Stripe account value `'||{subsidiary.custrecord_stripe_account_id}||'`, as shown below. Verify that the `test` or `live` values match the environment where you use this formula.
+ 
+    ```sql
+-   CASE
+-   WHEN {custentity_customer_payment_page_guid} is NULL
+-   THEN 'https://netsuite-connector.stripe.com/payment/
+-     '||{subsidiary.custrecord_stripe_account_id}||' // Use the dynamic Stripe account value, which pulls the appropriate Stripe account id from the related subsidiary record.
+-     /test/customer/'||{id}||'/'|| // Hardcode either 'test' or 'live' depending on the environment being used.
+-     (to_number(({datecreated} - to_date('01-JAN-1970','DD-MON-YYYY')) * (86400)))
+-   ELSE
+-     'https://netsuite-connector.stripe.com/payment/
+-     '||{subsidiary.custrecord_stripe_account_id}||' // Use the dynamic Stripe account value, which pulls the appropriate Stripe account id from the related subsidiary record.
+-     /test/customer/'||{id}||'/'||{custentity_customer_payment_page_guid} // Hardcode either 'test' or 'live' depending on the environment being used.
+-   END
++   'https://netsuite-connector.stripe.com/payment/
++   '||{subsidiary.custrecord_stripe_account_id}||' // Use the dynamic Stripe account value, which pulls the appropriate Stripe account ID from the related subsidiary record.
++   /test/customer/'||{id}||'/'||{custentity_customer_payment_page_guid} // Hardcode either 'test' or 'live' depending on the environment being used.
+    ```
+ 
+-   The formula has two instances of the Stripe account value and two instances of the `test` or `live` identifier. Use the same values for both.
++   The URL uses a globally unique identifier (GUID) from the **Stripe Customer Payment Page GUID** field (`custentity_customer_payment_page_guid`). For customer records created after you install the bundle, this field is populated automatically.
+ 
+-   The formula has conditional logic to make sure the URL has a random value. For customer records created after you install the bundle, a globally unique identifier (GUID) is added automatically by the hidden customer record `Stripe Payment Page GUID` field with a `custentity_customer_payment_page_guid` ID. For customer records created before you installed the bundle, the creation date generates the identifier within the URL.
++5. In the `Stripe Customer Payment Page` field settings, make sure to uncheck the **Store Value** checkbox (`false`) and configure the `Type` field to `Hyperlink`. After verifying the configuration, click **Save**.
+ 
+-4. In the `Stripe Customer Payment Page` field settings, make sure to uncheck the **Store Value** checkbox (`false`) and configure the `Type` field to `Hyperlink`. After verifying the configuration, click **Save**.
++6. On the customer forms that you want to use to collect payment, add the `Stripe Customer Payment Page` and the `Stripe Customer Payment Page GUID` entity fields.
+ 
+-5. On the customer forms that you want to use to collect payment, add the `Stripe Customer Payment Page` and the `Stripe Customer Payment Page GUID` entity fields.
+-
+-6. (Optional) If you previously installed the `Stripe Subsidiary Account ID` bundle with ID `218349`, edit each subsidiary record that uses the Customer Payment Page, and add the Stripe account ID that corresponds to the subsidiary in the `Stripe Account ID` field.  
++7. (Optional) If you previously installed the `Stripe Subsidiary Account ID` bundle with ID `218349`, edit each subsidiary record that uses the Customer Payment Page, and add the Stripe account ID that corresponds to the subsidiary in the `Stripe Account ID` field.  
+ 
+    > The SCN App also uses this bundle for the Invoice Payment Page and Sales Order Payment Page.
+ 
+ 
+ 
+ 
++
++## Backfill payment page GUIDs
++
++The **Stripe Customer Payment Page** bundle (`497039`) automatically fills the **Stripe Customer Payment Page GUID** field (`custentity_customer_payment_page_guid`) for new customer records. Use the separate **Stripe Payment Page GUID Backfill** bundle (`581482`) as a one-time setup step to populate blank GUIDs on customer records that existed before installation.
++
++The script scans eligible records across your account. The backfill fills blank GUID fields on existing customers and eligible transactions, including invoices and sales orders. It doesn’t change existing GUIDs.
++
++### Install the backfill bundle for the first time
++
++If you haven’t installed the backfill bundle, install it in your NetSuite account.
++
++1. In NetSuite, go to **Customization** > **SuiteBundler** > **Search & Install Bundles**.
++2. Search for bundle ID `581482` and install **Stripe Payment Page GUID Backfill**.
++3. At its scheduled start time, NetSuite queues the backfill. [Check the backfill results](https://docs.stripe.com/use-stripe-apps/netsuite/customer-payment-page-setup.md#check-the-backfill-results) to confirm it finished and verify your customer records.
++
++### Update an older backfill bundle 
++
++If you still need to populate GUIDs on older records and have an installed version of **Stripe Payment Page GUID Backfill** (`581482`) earlier than `2026.12.14`, update the existing bundle in place. The update automatically deploys the backfill script. If your installed version is that version or later, you don’t need to update for this change.
++
++1. Go to **Customization** > **SuiteBundler** > **Search & Install Bundles** > **List**. From the action menu for **Stripe Payment Page GUID Backfill** (`581482`), select **Update** if an update is available. Review the preview, select **Update Bundle**, and wait for the update to finish.
++2. [Find the script deployment](https://docs.stripe.com/use-stripe-apps/netsuite/customer-payment-page-setup.md#find-the-script-deployment), then [check the backfill results](https://docs.stripe.com/use-stripe-apps/netsuite/customer-payment-page-setup.md#check-the-backfill-results) to confirm it finished and verify your customer records.
++
++### Find the script deployment
++
++Open the deployment from the script record to view its settings and execution status.
++
++1. Go to **Customization** > **Scripting** > **Scripts**. If needed, filter **Type** to **Scheduled**.
++2. Select **View** for **Stripe Payment Page GUID Backfill SCH** to open the script record.
++3. On the script record, select the **Deployments** tab and open the existing deployment. Use the tab on the script record, because the **Deployments** shortcut on the **Scripts** list opens a different list that might hide deployments with a status of **Not Scheduled**.
++
++### Check the backfill results
++
++Open the deployment’s **Status Page** to see its executions. The backfill might take multiple executions. A row marked **Complete** means that execution finished. Leave the deployment enabled for any remaining batches.
++
++The script owner receives a summary email when the full backfill finishes, and the script clears **Deployed** so it stops scheduling new executions. Review the summary for records the script couldn’t update. Check that the customer records you want to use have a value in **Stripe Customer Payment Page GUID** before you configure or validate the payment page link.
+ 
+ ## Turn on Customer Payment Page creation
+ 

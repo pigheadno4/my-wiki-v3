@@ -1,0 +1,81 @@
+--- raw/stripe-connect-platform-pricing-tools-pricing-groups-2026-11-07.md
++++ raw/stripe-connect-platform-pricing-tools-pricing-groups-2026-12-29.md
+@@ -33,6 +33,12 @@
+ 
+ Recent group assignment changes take up to 24 hours to reflect in CSV exports.
+ 
++### Add an account with a pricing override to a group
++
++If a connected account has a pricing override, Stripe automatically removes the override when you add the account to a pricing group. The account then uses the pricing scheme assigned to the group.
++
++Stripe doesn’t restore the override if you later remove the account from the group. To keep any rates from the override, include them in the pricing scheme for the group before you add the account. This change applies to every account in the group.
++
+ ### CSV Import
+ 
+ Use the Dashboard to import a CSV file defining the connected accounts to add to a group.
+@@ -61,9 +67,9 @@
+ 2. [Expand](https://docs.stripe.com/expand.md) the `groups` object to request the `groups` parameter in the response.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "groups[payments_pricing]=acctgrp_NrikrzNEvHZ4go" \
++  -d "groups[payments_pricing]={{PRICING_GROUP_ID}}" \
+   -d "expand[]=groups"
+ ```
+ 
+@@ -73,7 +79,7 @@
+ {
+   // ...
+   "groups": {
+-    "payments_pricing": "acctgrp_NrikrzNEvHZ4go"
++    "payments_pricing": "{{PRICING_GROUP_ID}}"
+   }
+ }
+ ```
+@@ -84,7 +90,7 @@
+ > 
+ > The Accounts v2 API doesn’t support pricing groups. Use the Accounts v1 API to manage pricing groups for your `Accounts`.
+ 
+-1. Populate the `groups.payments_pricing` parameter of the [create Account](https://docs.stripe.com/api/accounts/update.md) call with the `ID` of the group to assign the `Account` to.
++1. Populate the `groups.payments_pricing` parameter of the [create Account](https://docs.stripe.com/api/accounts/create.md) call with the `ID` of the group to assign the `Account` to.
+ 
+    Alternatively, omit the `groups` parameter during account creation to automatically assign the account to the default group. All eligible connected accounts without a specific group designation belong to the default group.
+ 
+@@ -93,7 +99,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "groups[payments_pricing]=acctgrp_NrikrzNEvHZ4go" \
++  -d "groups[payments_pricing]={{PRICING_GROUP_ID}}" \
+   -d "expand[]=groups"
+ ```
+ 
+@@ -103,7 +109,7 @@
+ {
+   // ...
+   "groups": {
+-    "payments_pricing": "acctgrp_NrikrzNEvHZ4go"
++    "payments_pricing": "{{PRICING_GROUP_ID}}"
+   }
+ }
+ ```
+@@ -113,7 +119,7 @@
+ Expand the `groups` parameter in the Accounts lookup call to see the account’s pricing group. If the `payments_pricing` group has a null value, the connected account has a [pricing override](https://docs.stripe.com/connect/platform-pricing-tools/pricing-schemes.md#override-a-specific-account).
+ 
+ ```curl
+-curl -G https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl -G https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "expand[]=groups"
+ ```
+@@ -124,7 +130,7 @@
+ {
+   // ...
+   "groups": {
+-    "payments_pricing": "acctgrp_NrikrzNEvHZ4go"
++    "payments_pricing": "{{PRICING_GROUP_ID}}"
+   }
+ }
+ ```

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4280",
+    "stage": "source",
+    "raw_sha256": "1c96d607e4bd4d0c8a1bf41dda3279c53b2a796db1b173c3a56971f756d044ad",
+    "result_sha256": "1ac28366640322276b081afef17c324cbb987397dbe4e8c41adf29b3e4de6731",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4280",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-testing.md",
+    "canonical_url": "https://docs.stripe.com/radar/testing",
+    "raw_path": "raw/stripe-radar-testing-2026-12-29.md",
+    "raw_sha256": "1c96d607e4bd4d0c8a1bf41dda3279c53b2a796db1b173c3a56971f756d044ad",
+    "concept": "stripe-radar",
+    "source_baseline": "9b23a651687c4663967367a294c2f8aa43b260f13f6e6f74ef8eaa3edd2832a6",
+    "concept_baseline": "e1fe73718babd385e529774b138ed9b6250fca6f142a873742242ea4c12e5c20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4280",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Testing Stripe Radar\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/testing\"\nraw_files:\n  - \"stripe-radar-testing-2026-12-29.md\"\n  - \"stripe-radar-testing-2026-11-07.md\"\n  - \"stripe-radar-testing-2026.md\"\ntags: [stripe, radar, testing, sandbox, test-cards, risk-level, backtesting]\n---\n\n## December 29, 2026 · Testing Stripe Radar\n\nStripe Radar lets you simulate risk signals and name verification in a sandbox and assess proposed rules against historical live-mode payments. For accounts in the reroute rules private preview, rerouting ends the charge without submitting it to the bank or moving funds.\n\n- The `Payment Evaluation API` alone supports the new `highest` signal fixtures. Use `4000008400002205` or `pm_card_highBotScore` for `bot` and `4000008400002965` or `pm_card_highCardTestingScore` for `card_testing`.\n- For sandbox name verification, use `4000001240002006`. Stripe infers Oscar Pops. The submitted name determines whether the result is `pass`, `partial_match`, `fail` or `not_provided`.\n- Consider rerouting for bank-initiated returns such as insufficient funds, which need not indicate fraud. In the private preview, **Blocked, rerouted, or failed payments** includes payments rerouted by Stripe and a **Rerouted by Radar** breakdown. The charge cannot be retried. The customer must use another payment method to complete the purchase.\n\nOn 2026-11-07, the guide covered `fraudulent_payment` tests, sandbox direct-debit blocks and four rule types, with a **Blocked and failed payments** metric (lines 9–49, 53–77). On 2026-12-29, it retained those tests and rule decisions and added `Payment Evaluation API` fixtures for `bot`, `card_testing` and name verification, plus a private-preview reroute decision and expanded metric for participating accounts (lines 9–51, 53–67, 71–93).\n\nEvidence — [[raw/stripe-radar-testing-2026-12-29|Testing Stripe Radar, December 29]] · 2026-12-29, Card numbers and PaymentMethods lines 15–19 and 33–37, Name verification lines 39–49, Rules lines 71–80 and 85–93.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May and November 2026 [[stripe]] Radar guides cover sandbox test payments and testing proposed rules against historical live-mode payments. November adds test card use with the Payment Evaluation API and sandbox block cases for SEPA Direct Debit and ACH Direct Debit.\n\n## Sandbox Test Payments\n\nBoth guides document creating sandbox card payments in the Dashboard or with the create-charge API using a test key. The **Card numbers**, **Tokens**, and **PaymentMethods** tables provide inputs for three cases.\n\n- **Rule-dependent highest risk.** The test produces a `highest` risk charge that can be blocked depending on rules. The guide uses the legacy `Block if :risk_level: = 'highest'` rule as an example. The November [[source-stripe-radar-risk-settings|risk settings guide]] explains when the rule may still be enabled.\n- **Always-blocked highest risk.** The test produces a `highest` risk charge that is blocked regardless of rules.\n- **Elevated risk.** The test produces an `elevated` risk charge. The fixture description establishes the risk level only.\n\nThe November guide also says to use the documented test card numbers with the Payment Evaluation API to force the corresponding `fraudulent_payment` risk level. See [[source-stripe-radar-multiprocessor]] for API access, sandbox test keys and processor outcome boundaries.\n\nFor November’s non-card sandbox block cases, see **SEPA Direct Debit** for the test IBAN and **ACH Direct Debit** for the test account and routing numbers. The fixtures simulate Radar blocks in a sandbox.\n\n## Rule Backtesting\n\nBefore adding or updating a rule, Stripe searches matching historical live-mode payments. Operators can inspect the matching payments and compare counts and volume for disputes or early fraud warnings, refunds, blocked and failed payments, and succeeded payments. **Blocked and failed** includes payments blocked by Radar or Stripe and payments declined by issuers. **Succeeded** includes successfully processed payments that have yet to be identified as fraudulent or refunded. **Overrides** on an Allow backtest are payments previously blocked by Radar that the proposed rule would allow.\n\nThe separate November [[source-stripe-radar-rules|rules guide]] describes a six-month simulation in its Review rules section (lines 270–278 of the November rules capture). The testing guides describe historical live-mode payments without specifying a time window.\n\n## When to Implement Each Rule Type\n\n| Rule type | Considerations |\n| --- | --- |\n| Block | Weigh the fraud, early warnings, fraudulent refunds or issuer declines matched by the rule against the cost of blocking legitimate payments. |\n| Review | Use relevant disputes, early fraud warnings or fraudulent refunds to identify cases that merit closer human inspection. |\n| Request 3DS | Balance the fraud signals matched and the cost to legitimate customers. A 3DS request may be frictionless. A fraud-liability shift after frictionless authentication can still coexist with an early fraud warning. |\n| Allow | Review previously blocked matches and Overrides. The backtest cannot determine which previously blocked charges would have been fraudulent if allowed. |\n\n## Related Pages\n\n- [[stripe-radar]] — Radar concept and testing scope\n- [[source-stripe-radar-rules]] — rule creation and historical simulation guidance\n- [[source-stripe-radar-multiprocessor]] — Payment Evaluation API scope and sandbox testing\n\n## Raw Sources\n\n- [[raw/stripe-radar-testing-2026-12-29|December 29, 2026 · Testing Stripe Radar]]\n\n- [[raw/stripe-radar-testing-2026-11-07|Stripe Radar testing guide captured 2026-11-07]]\n- [[raw/stripe-radar-testing-2026|Stripe Radar testing guide captured 2026-05-10]] — includes the backtesting screenshot\n",
+    "quotes": [
+      {
+        "text": "`pm_card_highBotScore`",
+        "location": "L36"
+      },
+      {
+        "text": "For this card, Stripe always uses Oscar Pops as the inferred cardholder name.",
+        "location": "L41"
+      },
+      {
+        "text": "A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried.",
+        "location": "L93"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4280-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-testing#December 29, 2026 · Testing Stripe Radar|Testing Stripe Radar]] — December 2026 Stripe Radar testing guide for sandbox payment evaluations, historical rule backtesting and private-preview rerouting.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-testing-2026-12-29.md",
+    "raw_sha256": "1c96d607e4bd4d0c8a1bf41dda3279c53b2a796db1b173c3a56971f756d044ad",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4280",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both dated captures support the chapter and standalone answers. The December additions preserve Payment Evaluation API scope, sandbox name verification, private-preview eligibility, the expanded metric and the final, non-retryable reroute outcome. The comparison accurately distinguishes retained guidance from new documentation. All three quotes match their cited lines. The reciprocal link targets the correct dated heading and accurately describes the guide. Local checks found no issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4280-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:11:13+00:00",
+    "job": "S4280",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0e4e7299e28e81137de930e43e46e3e4577270db12f91216e3856afd20440592",
+    "deadline": 165,
+    "bytes": 48661,
+    "thread_sha256": "735c7ecad8b59c4e751faacd765b7cccc2287a8e4df391ff623060fe75ea6305",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19770,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 155,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:33+00:00",
+    "elapsed": 20.088777208933607,
+    "answer": "63b46fa94f0580c4e7d6a8dec17ea9eee4b2211cefe56461cd30bf271c814335"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:11:13+00:00",
+    "job": "S4280",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0e4e7299e28e81137de930e43e46e3e4577270db12f91216e3856afd20440592",
+    "deadline": 165,
+    "bytes": 48661,
+    "thread_sha256": "735c7ecad8b59c4e751faacd765b7cccc2287a8e4df391ff623060fe75ea6305",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19770,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 155,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:33+00:00",
+    "elapsed": 20.088777208933607,
+    "answer": "63b46fa94f0580c4e7d6a8dec17ea9eee4b2211cefe56461cd30bf271c814335"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 36,
+        "text": "`pm_card_highBotScore`"
+      },
+      {
+        "line": 41,
+        "text": "For this card, Stripe always uses Oscar Pops as the inferred cardholder name."
+      },
+      {
+        "line": 93,
+        "text": "A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried."
+      }
+    ],
+    "summary": "Stripe Radar lets you simulate risk signals and name verification in a sandbox and assess proposed rules against historical live-mode payments. For accounts in the reroute rules private preview, rerouting ends the charge without submitting it to the bank or moving funds.",
+    "details": "- The `Payment Evaluation API` alone supports the new `highest` signal fixtures. Use `4000008400002205` or `pm_card_highBotScore` for `bot` and `4000008400002965` or `pm_card_highCardTestingScore` for `card_testing`.\n- For sandbox name verification, use `4000001240002006`. Stripe infers Oscar Pops. The submitted name determines whether the result is `pass`, `partial_match`, `fail` or `not_provided`.\n- Consider rerouting for bank-initiated returns such as insufficient funds, which need not indicate fraud. In the private preview, **Blocked, rerouted, or failed payments** includes payments rerouted by Stripe and a **Rerouted by Radar** breakdown. The charge cannot be retried. The customer must use another payment method to complete the purchase.",
+    "change": "On 2026-11-07, the guide covered `fraudulent_payment` tests, sandbox direct-debit blocks and four rule types, with a **Blocked and failed payments** metric (lines 9–49, 53–77). On 2026-12-29, it retained those tests and rule decisions and added `Payment Evaluation API` fixtures for `bot`, `card_testing` and name verification, plus a private-preview reroute decision and expanded metric for participating accounts (lines 9–51, 53–67, 71–93).",
+    "locator": "2026-12-29, Card numbers and PaymentMethods lines 15–19 and 33–37, Name verification lines 39–49, Rules lines 71–80 and 85–93.",
+    "caption": "December 2026 Stripe Radar testing guide for sandbox payment evaluations, historical rule backtesting and private-preview rerouting.",
+    "definition": "",
+    "answers": [
+      "Use the sandbox Dashboard or create a charge with a test API key to distinguish rule-dependent `highest` risk, always-blocked `highest` risk and `elevated` risk. The `bot` and `card_testing` fixtures apply only to the `Payment Evaluation API`. For name verification, create a sandbox evaluation with `4000001240002006`, which uses Oscar Pops as the inferred name (2026-12-29, lines 9–49). Before adding or updating a rule, inspect historical live-mode matches and weigh fraud prevention against the cost to legitimate customers. An Allow backtest cannot reveal which blocked charges would have been fraudulent. For accounts in the reroute rules private preview, consider bank returns such as insufficient funds. Rerouting sends nothing to the bank, moves no funds and leaves a final charge that cannot be retried. The customer must pay another way (lines 71–93).",
+      "On 2026-11-07, Stripe documented `fraudulent_payment` card tests, SEPA and ACH sandbox blocks, historical live-mode backtesting and decisions for Block, Review, Request 3DS and Allow. **Blocked and failed payments** covered Radar or Stripe blocks and issuer declines (lines 9–49, 53–77). The 2026-12-29 guide retains that guidance and adds `Payment Evaluation API` tests for `highest` `bot` and `card_testing` signals and sandbox name verification (lines 9–67, 71–92). For accounts in the reroute rules private preview, the renamed **Blocked, rerouted, or failed payments** metric also counts Stripe reroutes and shows a **Rerouted by Radar** breakdown. The new Reroute row explains that the charge is final, no bank submission or funds movement occurs, and the customer must use another payment method (lines 77 and 93)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:10:40+00:00",
+    "job": "S4280",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "921faa41b5fae65dcb7cb6636ae632482029bd33f29143075263f4e46592854d",
+    "deadline": 165,
+    "bytes": 42560,
+    "thread_sha256": "6ad5d9a85ec5f518b3e6ce94e165e6262c78c790d7cdad3d36e978882f5081fc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18129,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 898,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:13+00:00",
+    "elapsed": 33.00654633389786,
+    "answer": "a56bf709757abb6d4a1d1dcc1523452b6c21b1ba8131dd53ce49606649ab9632"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:10:40+00:00",
+    "job": "S4280",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "921faa41b5fae65dcb7cb6636ae632482029bd33f29143075263f4e46592854d",
+    "deadline": 165,
+    "bytes": 42560,
+    "thread_sha256": "6ad5d9a85ec5f518b3e6ce94e165e6262c78c790d7cdad3d36e978882f5081fc",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18129,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 898,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:11:13+00:00",
+    "elapsed": 33.00654633389786,
+    "answer": "a56bf709757abb6d4a1d1dcc1523452b6c21b1ba8131dd53ce49606649ab9632"
+  },
+  "source/approved.json": {
+    "job": "S4280",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4280",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Testing Stripe Radar\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/testing\"\nraw_files:\n  - \"stripe-radar-testing-2026-12-29.md\"\n  - \"stripe-radar-testing-2026-11-07.md\"\n  - \"stripe-radar-testing-2026.md\"\ntags: [stripe, radar, testing, sandbox, test-cards, risk-level, backtesting]\n---\n\n## December 29, 2026 · Testing Stripe Radar\n\nStripe Radar lets you simulate risk signals and name verification in a sandbox and assess proposed rules against historical live-mode payments. For accounts in the reroute rules private preview, rerouting ends the charge without submitting it to the bank or moving funds.\n\n- The `Payment Evaluation API` alone supports the new `highest` signal fixtures. Use `4000008400002205` or `pm_card_highBotScore` for `bot` and `4000008400002965` or `pm_card_highCardTestingScore` for `card_testing`.\n- For sandbox name verification, use `4000001240002006`. Stripe infers Oscar Pops. The submitted name determines whether the result is `pass`, `partial_match`, `fail` or `not_provided`.\n- Consider rerouting for bank-initiated returns such as insufficient funds, which need not indicate fraud. In the private preview, **Blocked, rerouted, or failed payments** includes payments rerouted by Stripe and a **Rerouted by Radar** breakdown. The charge cannot be retried. The customer must use another payment method to complete the purchase.\n\nOn 2026-11-07, the guide covered `fraudulent_payment` tests, sandbox direct-debit blocks and four rule types, with a **Blocked and failed payments** metric (lines 9–49, 53–77). On 2026-12-29, it retained those tests and rule decisions and added `Payment Evaluation API` fixtures for `bot`, `card_testing` and name verification, plus a private-preview reroute decision and expanded metric for participating accounts (lines 9–51, 53–67, 71–93).\n\nEvidence — [[raw/stripe-radar-testing-2026-12-29|Testing Stripe Radar, December 29]] · 2026-12-29, Card numbers and PaymentMethods lines 15–19 and 33–37, Name verification lines 39–49, Rules lines 71–80 and 85–93.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May and November 2026 [[stripe]] Radar guides cover sandbox test payments and testing proposed rules against historical live-mode payments. November adds test card use with the Payment Evaluation API and sandbox block cases for SEPA Direct Debit and ACH Direct Debit.\n\n## Sandbox Test Payments\n\nBoth guides document creating sandbox card payments in the Dashboard or with the create-charge API using a test key. The **Card numbers**, **Tokens**, and **PaymentMethods** tables provide inputs for three cases.\n\n- **Rule-dependent highest risk.** The test produces a `highest` risk charge that can be blocked depending on rules. The guide uses the legacy `Block if :risk_level: = 'highest'` rule as an example. The November [[source-stripe-radar-risk-settings|risk settings guide]] explains when the rule may still be enabled.\n- **Always-blocked highest risk.** The test produces a `highest` risk charge that is blocked regardless of rules.\n- **Elevated risk.** The test produces an `elevated` risk charge. The fixture description establishes the risk level only.\n\nThe November guide also says to use the documented test card numbers with the Payment Evaluation API to force the corresponding `fraudulent_payment` risk level. See [[source-stripe-radar-multiprocessor]] for API access, sandbox test keys and processor outcome boundaries.\n\nFor November’s non-card sandbox block cases, see **SEPA Direct Debit** for the test IBAN and **ACH Direct Debit** for the test account and routing numbers. The fixtures simulate Radar blocks in a sandbox.\n\n## Rule Backtesting\n\nBefore adding or updating a rule, Stripe searches matching historical live-mode payments. Operators can inspect the matching payments and compare counts and volume for disputes or early fraud warnings, refunds, blocked and failed payments, and succeeded payments. **Blocked and failed** includes payments blocked by Radar or Stripe and payments declined by issuers. **Succeeded** includes successfully processed payments that have yet to be identified as fraudulent or refunded. **Overrides** on an Allow backtest are payments previously blocked by Radar that the proposed rule would allow.\n\nThe separate November [[source-stripe-radar-rules|rules guide]] describes a six-month simulation in its Review rules section (lines 270–278 of the November rules capture). The testing guides describe historical live-mode payments without specifying a time window.\n\n## When to Implement Each Rule Type\n\n| Rule type | Considerations |\n| --- | --- |\n| Block | Weigh the fraud, early warnings, fraudulent refunds or issuer declines matched by the rule against the cost of blocking legitimate payments. |\n| Review | Use relevant disputes, early fraud warnings or fraudulent refunds to identify cases that merit closer human inspection. |\n| Request 3DS | Balance the fraud signals matched and the cost to legitimate customers. A 3DS request may be frictionless. A fraud-liability shift after frictionless authentication can still coexist with an early fraud warning. |\n| Allow | Review previously blocked matches and Overrides. The backtest cannot determine which previously blocked charges would have been fraudulent if allowed. |\n\n## Related Pages\n\n- [[stripe-radar]] — Radar concept and testing scope\n- [[source-stripe-radar-rules]] — rule creation and historical simulation guidance\n- [[source-stripe-radar-multiprocessor]] — Payment Evaluation API scope and sandbox testing\n\n## Raw Sources\n\n- [[raw/stripe-radar-testing-2026-12-29|December 29, 2026 · Testing Stripe Radar]]\n\n- [[raw/stripe-radar-testing-2026-11-07|Stripe Radar testing guide captured 2026-11-07]]\n- [[raw/stripe-radar-testing-2026|Stripe Radar testing guide captured 2026-05-10]] — includes the backtesting screenshot\n",
+      "quotes": [
+        {
+          "text": "`pm_card_highBotScore`",
+          "location": "L36"
+        },
+        {
+          "text": "For this card, Stripe always uses Oscar Pops as the inferred cardholder name.",
+          "location": "L41"
+        },
+        {
+          "text": "A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried.",
+          "location": "L93"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4280-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-testing#December 29, 2026 · Testing Stripe Radar|Testing Stripe Radar]] — December 2026 Stripe Radar testing guide for sandbox payment evaluations, historical rule backtesting and private-preview rerouting.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-testing-2026-12-29.md",
+      "raw_sha256": "1c96d607e4bd4d0c8a1bf41dda3279c53b2a796db1b173c3a56971f756d044ad",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 36,
+          "text": "`pm_card_highBotScore`"
+        },
+        {
+          "line": 41,
+          "text": "For this card, Stripe always uses Oscar Pops as the inferred cardholder name."
+        },
+        {
+          "line": 93,
+          "text": "A rerouted payment isn’t submitted to the bank and no funds move. A rerouted charge is a final state and can’t be retried."
+        }
+      ],
+      "summary": "Stripe Radar lets you simulate risk signals and name verification in a sandbox and assess proposed rules against historical live-mode payments. For accounts in the reroute rules private preview, rerouting ends the charge without submitting it to the bank or moving funds.",
+      "details": "- The `Payment Evaluation API` alone supports the new `highest` signal fixtures. Use `4000008400002205` or `pm_card_highBotScore` for `bot` and `4000008400002965` or `pm_card_highCardTestingScore` for `card_testing`.\n- For sandbox name verification, use `4000001240002006`. Stripe infers Oscar Pops. The submitted name determines whether the result is `pass`, `partial_match`, `fail` or `not_provided`.\n- Consider rerouting for bank-initiated returns such as insufficient funds, which need not indicate fraud. In the private preview, **Blocked, rerouted, or failed payments** includes payments rerouted by Stripe and a **Rerouted by Radar** breakdown. The charge cannot be retried. The customer must use another payment method to complete the purchase.",
+      "change": "On 2026-11-07, the guide covered `fraudulent_payment` tests, sandbox direct-debit blocks and four rule types, with a **Blocked and failed payments** metric (lines 9–49, 53–77). On 2026-12-29, it retained those tests and rule decisions and added `Payment Evaluation API` fixtures for `bot`, `card_testing` and name verification, plus a private-preview reroute decision and expanded metric for participating accounts (lines 9–51, 53–67, 71–93).",
+      "locator": "2026-12-29, Card numbers and PaymentMethods lines 15–19 and 33–37, Name verification lines 39–49, Rules lines 71–80 and 85–93.",
+      "caption": "December 2026 Stripe Radar testing guide for sandbox payment evaluations, historical rule backtesting and private-preview rerouting.",
+      "definition": "",
+      "answers": [
+        "Use the sandbox Dashboard or create a charge with a test API key to distinguish rule-dependent `highest` risk, always-blocked `highest` risk and `elevated` risk. The `bot` and `card_testing` fixtures apply only to the `Payment Evaluation API`. For name verification, create a sandbox evaluation with `4000001240002006`, which uses Oscar Pops as the inferred name (2026-12-29, lines 9–49). Before adding or updating a rule, inspect historical live-mode matches and weigh fraud prevention against the cost to legitimate customers. An Allow backtest cannot reveal which blocked charges would have been fraudulent. For accounts in the reroute rules private preview, consider bank returns such as insufficient funds. Rerouting sends nothing to the bank, moves no funds and leaves a final charge that cannot be retried. The customer must pay another way (lines 71–93).",
+        "On 2026-11-07, Stripe documented `fraudulent_payment` card tests, SEPA and ACH sandbox blocks, historical live-mode backtesting and decisions for Block, Review, Request 3DS and Allow. **Blocked and failed payments** covered Radar or Stripe blocks and issuer declines (lines 9–49, 53–77). The 2026-12-29 guide retains that guidance and adds `Payment Evaluation API` tests for `highest` `bot` and `card_testing` signals and sandbox name verification (lines 9–67, 71–92). For accounts in the reroute rules private preview, the renamed **Blocked, rerouted, or failed payments** metric also counts Stripe reroutes and shows a **Rerouted by Radar** breakdown. The new Reroute row explains that the charge is final, no bank submission or funds movement occurs, and the customer must use another payment method (lines 77 and 93)."
+      ]
+    },
+    "review": {
+      "job_id": "S4280",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both dated captures support the chapter and standalone answers. The December additions preserve Payment Evaluation API scope, sandbox name verification, private-preview eligibility, the expanded metric and the final, non-retryable reroute outcome. The comparison accurately distinguishes retained guidance from new documentation. All three quotes match their cited lines. The reciprocal link targets the correct dated heading and accurately describes the guide. Local checks found no issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4280-route"
+      ]
+    },
+    "review_sha256": "63b46fa94f0580c4e7d6a8dec17ea9eee4b2211cefe56461cd30bf271c814335",
+    "worker_sha256": "a56bf709757abb6d4a1d1dcc1523452b6c21b1ba8131dd53ce49606649ab9632",
+    "baseline": "9b23a651687c4663967367a294c2f8aa43b260f13f6e6f74ef8eaa3edd2832a6"
+  }
+}

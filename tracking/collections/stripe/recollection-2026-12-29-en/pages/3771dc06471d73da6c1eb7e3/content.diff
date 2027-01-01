@@ -1,0 +1,34 @@
+--- raw/stripe-payouts-instant-payouts-2026-11-07.md
++++ raw/stripe-payouts-instant-payouts-2026-12-29.md
+@@ -115,7 +115,7 @@
+ 
+ ```
+ 
+-If you’re not yet [eligible for Instant Payouts](https://docs.stripe.com/payouts/instant-payouts.md#eligibility-and-daily-volume-limits), the `amount` value shows 0.
++If you’re not yet [eligible for Instant Payouts](https://docs.stripe.com/payouts/instant-payouts.md#eligibility-and-daily-volume-limits), the response doesn’t include `instant_available`. If you’re eligible but have no funds available for Instant Payouts, the `amount` value shows 0.
+ 
+ 1. Call the [Payout API](https://docs.stripe.com/api/payouts/create.md) and specify `instant` for the `method` property and enter the debit card or bank account to pay out to as the value of the `destination` property.
+ 
+@@ -140,7 +140,8 @@
+ - GB: Midnight London Time
+ - SG: Midnight Singapore Time
+ - AU: Midnight Sydney Time
+-- European Union: Midnight Paris Time
++- RO: Midnight Bucharest Time
++- Other European Union countries: Midnight Paris Time
+ - NO: Midnight Oslo Time
+ - NZ: Midnight Auckland Time
+ - MY: Midnight Kuala Lumpur Time
+@@ -154,9 +155,9 @@
+ 
+ ## Funds eligibility
+ 
+-The `instant_available` balance reflects only funds eligible for Instant Payouts. The following rules determine what’s included:
+-
+-- **Payment method:** Card payment funds are available immediately, including pending funds within your payout schedule window. Bank debit funds (ACH, SEPA) are only included after they fully settle, since they can be reversed before that point. Funds from unsupported payment methods are excluded entirely.
++The `instant_available` balance includes only funds eligible for Instant Payouts. Stripe calculates it across your entire balance, not per payment. The following rules determine what’s included:
++
++- **Payment method:** Funds from card payments are available immediately, including pending funds within your payout schedule window. Card payments made through [Link](https://docs.stripe.com/payments/link.md) follow the same rules. Funds from bank debits (ACH and SEPA) aren’t available until they fully settle because the debits can be reversed before then. Funds from unsupported payment methods aren’t available.
+ - **Currency:** Only currencies Stripe supports for Instant Payouts in your country are included (for example, USD for US accounts).
+ - **Availability window:** Only funds that become available within roughly 6 business days are included, based on your [payout schedule](https://docs.stripe.com/payouts.md#payout-schedule).
+ - **Deductions:** Stripe withholds amounts for pending recovery debits and pending [Stripe Capital](https://docs.stripe.com/capital.md) loan repayments to prevent negative balances.

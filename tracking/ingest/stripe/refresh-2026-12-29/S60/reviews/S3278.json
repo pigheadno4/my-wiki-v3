@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3278",
+    "stage": "source",
+    "raw_sha256": "3ba12fb54e82d74748c9478c8024d1ad4d53a99805e319b3d553b18a9efc2297",
+    "result_sha256": "1c01bd90b4148f5341b81ec6fc0584deda6fa1f829de2c9fcbd299bf3e8da49d",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3278",
+    "receipt": "c11e45bd29cdcbff61d04c3bf13e1931e3ca635f87d6afc124b4e0609c504f7d",
+    "cues": "01e3e601f851939e3105d46e0c6aced32e8915b4e86f5c95b640bb0f3affee72",
+    "findings": [],
+    "seconds": 0.001051291823387146
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "f78c7c44defe84177c264d82c64e35754c5899743fb7c54d77a9b9ec811a46ba",
+    "initial": {
+      "attempt": 1,
+      "job": "S3278",
+      "receipt": "c11e45bd29cdcbff61d04c3bf13e1931e3ca635f87d6afc124b4e0609c504f7d",
+      "cues": "01e3e601f851939e3105d46e0c6aced32e8915b4e86f5c95b640bb0f3affee72",
+      "findings": [],
+      "seconds": 0.0008082499261945486
+    },
+    "clock": 1821099.747411958
+  },
+  "source/1/input.json": {
+    "job_id": "S3278",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-issuing-processor-only-issuing.md",
+    "canonical_url": "https://docs.stripe.com/issuing/processor-only-issuing",
+    "raw_path": "raw/stripe-issuing-processor-only-issuing-2026-12-29.md",
+    "raw_sha256": "3ba12fb54e82d74748c9478c8024d1ad4d53a99805e319b3d553b18a9efc2297",
+    "concept": "stripe-issuing",
+    "source_baseline": "0d1107a3169e9190b17dfa8c74952d47ed5bd9d29002a34055a17d08466af697",
+    "concept_baseline": "d44bc3c094389efb43a0e7eb90f79359531fe907640598feb18e5b039664780d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3278",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Issuing — Processor-only Issuing\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/processor-only-issuing\"\nraw_files:\n  - \"stripe-issuing-processor-only-issuing-2026-12-29.md\"\n  - \"stripe-issuing-processor-only-issuing-2026-11-07.md\"\ntags: [stripe, issuing, processor-only, settlement, funding]\n---\n\n## December 29, 2026 · Processor-only Issuing\n\nIn processor-only Issuing, the program operator makes synchronous authorization decisions against an external cardholder ledger and funds the issuer’s settlement account. Stripe processes network messages and calculates settlement amounts from clearing files.\n\n- Establish a real-time authorization endpoint and integrate with the Transaction APIs. Stripe can also process messages according to preconfigured spend controls or fraud tools. Generic balance transaction references do not apply to this model.\n- Request approval for ATM withdrawals, which are disabled by default. For disputes, provisionally credit the cardholder outside Stripe before the outcome. If the dispute is `lost`, the network adds the disputed amount to the operator’s end-of-day settlement obligation.\n\nNovember 7, 2026 called transaction handling four parts while listing five (lines 73–83). December 29, 2026 corrects the count to five (lines 73–83). Both captures list the same five activities and require the same synchronous authorization decisions.\n\nEvidence — [[raw/stripe-issuing-processor-only-issuing-2026-12-29|Processor-only Issuing, December 29]] · Overview, lines 13–19. Handle transactions, lines 73–83. BIN sponsor settlement, lines 137–139.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes processor-only [[stripe-issuing#Authorizations and transactions|Issuing]]. Stripe acts as issuer processor and integrates with the network, manufacturer and BIN sponsor through the program operator. Stripe describes issuing on the BIN sponsor’s behalf. The cardholder balance and operator ledger are outside Stripe. This model has neither funded cards or cardholder accounts at Stripe nor a central Stripe-partner Issuing Balance (raw lines 7–19).\n\n## Program funding and sponsor settlement\n\nThe operator runs the bank program, owns funding methodology and money movement, and maintains the balance ledger. The issuer holds the network settlement account. The operator sends daily top-ups, and Stripe calculates the amount to settle from card network clearing files. The guide describes moving funds from individual demand deposit accounts at settlement and reporting program details to the sponsor. See [[stripe-issuing#Funding|Issuing funding references]] and the separate [[source-stripe-api-issuing-settlements-object#May 2026 preview Issuing Settlement Mastercard network|May 2026 preview Mastercard reporting source]] (raw lines 11–43 and 131–147).\n\n## BIN setup and testing\n\nThe guide starts with Stripe account creation and sandbox Issuing activation. It describes signing a sponsor in a licensed country and deploying locally, licensing the BIN through the network, sharing details with Stripe for installation and configuring the BIN with the network and sponsor. Program setup also includes KYC, compliance procedures, a settlement account and wallet certification where applicable (raw lines 21–59).\n\nAfter configuration, Stripe describes executing test transactions on the operator’s behalf. Once Stripe notifies the operator that the integration is ready for penny testing, the operator coordinates timing and funding with the BIN sponsor and ensures the settlement account is funded. The guide states an aim of keeping the total below USD 100 (raw lines 61–65).\n\n## Authorizations, disputes, and operating controls\n\nUse the synchronous authorization webhook to decide against the external cardholder ledger’s available balance. In this model the guide says generic references to balance transactions do not apply. See the [[source-stripe-issuing-processor-only-integration-guide|processor-only integration steps]] and the separate [[source-stripe-api-issuing-transactions-object#Links and optional fields|Transaction object reference]] (raw lines 67–77).\n\nFor a dispute, use the Disputes API, provisionally credit the cardholder outside Stripe before the outcome, and track the result. The guide says a lost dispute increases that day’s end-of-day settlement obligation by the disputed amount and says the operator can recover the funds from the cardholder. ATM withdrawals require approval. The operating controls also cover PIN management, verification mismatches, merchant and country restrictions, SMS challenges, card activation and deactivation, token management and optional 3DS enrollment (raw lines 79–107).\n\n## Card design, authentication, and program oversight\n\nThe guide requires advance BIN sponsor and network review of card designs and describes the same process for digital art. It distinguishes partially co-branded hosted 3DS flows for enabled accounts from in-app Issuer App Authentication. The operator and sponsor own the program’s legal and compliance work, including agreements and terms, and the operator coordinates marketing with the sponsor. The guide lists the Dashboard, Sigma, Data Pipeline and stored authorization and transaction messages as reporting options (raw lines 109–147).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-processor-only-issuing-2026-12-29|December 29, 2026 · Processor-only Issuing]]\n\n- [[raw/stripe-issuing-processor-only-issuing-2026-11-07|November 7, 2026 capture]]\n",
+    "quotes": [
+      {
+        "text": "Stripe contacts your authorization endpoint so you can approve or decline transactions based on the state of the cardholder’s balance (outside of Stripe).",
+        "location": "L15"
+      },
+      {
+        "text": "Stripe calculates the amount to settle based on clearing files received from the card network so you can meet the funding obligation.",
+        "location": "L19"
+      },
+      {
+        "text": "You need to use the synchronous webhook to approve each authorization based on the available balance for your cardholder ledger. Handling transactions has five distinct parts:",
+        "location": "L73"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3278-route",
+          "target_path": "wiki/concepts/stripe-issuing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-issuing-processor-only-issuing#December 29, 2026 · Processor-only Issuing|Processor-only Issuing]] — December 2026 processor-only Issuing guide for operators using the synchronous authorization webhook to check external cardholder balances and funding issuer settlement from network clearing data.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-issuing-processor-only-issuing-2026-12-29.md",
+    "raw_sha256": "3ba12fb54e82d74748c9478c8024d1ad4d53a99805e319b3d553b18a9efc2297",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3278",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing dated routes at lines 183 and 275 remain consistent with both captures. The source, standalone answers and reciprocal caption accurately distinguish operator authorization and funding duties from Stripe’s processing and settlement calculations. Both captures preserve the external ledger, alternative processing controls, dispute consequences and ATM approval condition. Lines 73–83 confirm that December corrected the count from four to five without changing the listed activities, requirements or examples. All three quotes match their current locators. The local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3278-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:19:19+00:00",
+    "job": "S3278",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bb393270bcd87a34676e695bf1aab27d9efc4a60bed391de8105d8dd135d5637",
+    "deadline": 165,
+    "bytes": 60580,
+    "thread_sha256": "33567d63d5094ba89fb316df17e5f7cd8eda6ed70b7153969cfd5dc11c2886c7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21938,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 185,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:47+00:00",
+    "elapsed": 28.46719383285381,
+    "answer": "4cdb44b895c45d4a72b620544bd5dfb3da5cf07e7a678a37b970f3fa51adad4e"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:19:19+00:00",
+    "job": "S3278",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bb393270bcd87a34676e695bf1aab27d9efc4a60bed391de8105d8dd135d5637",
+    "deadline": 165,
+    "bytes": 60580,
+    "thread_sha256": "33567d63d5094ba89fb316df17e5f7cd8eda6ed70b7153969cfd5dc11c2886c7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21938,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 185,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:47+00:00",
+    "elapsed": 28.46719383285381,
+    "answer": "4cdb44b895c45d4a72b620544bd5dfb3da5cf07e7a678a37b970f3fa51adad4e"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3278",
+    "attempt": 1,
+    "at": "2026-12-30T11:19:47+00:00",
+    "topic": "wiki/concepts/stripe-issuing.md",
+    "comparison": "fa70e1d09a97f8cd0caf3354ba596464651b40381cb894c2a101400dc6360d80",
+    "review": "4cdb44b895c45d4a72b620544bd5dfb3da5cf07e7a678a37b970f3fa51adad4e",
+    "reason": "Topic clear. The existing dated routes at lines 183 and 275 remain consistent with both captures. The source, standalone answers and reciprocal caption accurately distinguish operator authorization and funding duties from Stripe’s processing and settlement calculations. Both captures preserve the external ledger, alternative processing controls, dispute consequences and ATM approval condition. Lines 73–83 confirm that December corrected the count from four to five without changing the listed activities, requirements or examples. All three quotes match their current locators. The local checks reported no findings, and independent review found no material issues.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 15,
+        "text": "Stripe contacts your authorization endpoint so you can approve or decline transactions based on the state of the cardholder’s balance (outside of Stripe)."
+      },
+      {
+        "line": 19,
+        "text": "Stripe calculates the amount to settle based on clearing files received from the card network so you can meet the funding obligation."
+      },
+      {
+        "line": 73,
+        "text": "You need to use the synchronous webhook to approve each authorization based on the available balance for your cardholder ledger. Handling transactions has five distinct parts:"
+      }
+    ],
+    "summary": "In processor-only Issuing, the program operator makes synchronous authorization decisions against an external cardholder ledger and funds the issuer’s settlement account. Stripe processes network messages and calculates settlement amounts from clearing files.",
+    "details": "- Establish a real-time authorization endpoint and integrate with the Transaction APIs. Stripe can also process messages according to preconfigured spend controls or fraud tools. Generic balance transaction references do not apply to this model.\n- Request approval for ATM withdrawals, which are disabled by default. For disputes, provisionally credit the cardholder outside Stripe before the outcome. If the dispute is `lost`, the network adds the disputed amount to the operator’s end-of-day settlement obligation.",
+    "change": "November 7, 2026 called transaction handling four parts while listing five (lines 73–83). December 29, 2026 corrects the count to five (lines 73–83). Both captures list the same five activities and require the same synchronous authorization decisions.",
+    "locator": "Overview, lines 13–19. Handle transactions, lines 73–83. BIN sponsor settlement, lines 137–139.",
+    "caption": "December 2026 processor-only Issuing guide for operators using the synchronous authorization webhook to check external cardholder balances and funding issuer settlement from network clearing data.",
+    "definition": "",
+    "answers": [
+      "In the December 29, 2026 processor-only Issuing guide, the operator establishes a real-time authorization endpoint, integrates with the Transaction APIs and uses the synchronous webhook to approve or decline authorizations against the available balance in its external cardholder ledger. Stripe processes network messages using the operator’s responses or preconfigured spend controls or fraud tools. Stripe calculates settlement from network clearing files, and the operator sends daily top-ups to the issuer’s settlement account. ATM withdrawals are disabled by default and require a request for approval (lines 13–19, 73–81, 137–139).",
+      "On November 7, 2026, the guide said transaction handling had four parts but listed real-time authorizations, transactions, disputes, ATM withdrawals and PIN management (lines 73–83). On December 29, 2026, it said five and retained the same list (lines 73–83). Both require synchronous authorization decisions against the available cardholder ledger balance and a request for approval for ATM withdrawals, which are disabled by default. The count correction adds no requirement or example."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:18:57+00:00",
+    "job": "S3278",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "81c205fec63b280d928828d12e59ba6610b19e17834d3b344f7d562448ec6f39",
+    "deadline": 165,
+    "bytes": 53971,
+    "thread_sha256": "ff71b2748fbfb2071c9976e8a1e683877f93aa823c6ca2bb9039269c0239cc49",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20375,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 592,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:18+00:00",
+    "elapsed": 21.600284415995702,
+    "answer": "f78c7c44defe84177c264d82c64e35754c5899743fb7c54d77a9b9ec811a46ba"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:18:57+00:00",
+    "job": "S3278",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "81c205fec63b280d928828d12e59ba6610b19e17834d3b344f7d562448ec6f39",
+    "deadline": 165,
+    "bytes": 53971,
+    "thread_sha256": "ff71b2748fbfb2071c9976e8a1e683877f93aa823c6ca2bb9039269c0239cc49",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20375,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 592,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:19:18+00:00",
+    "elapsed": 21.600284415995702,
+    "answer": "f78c7c44defe84177c264d82c64e35754c5899743fb7c54d77a9b9ec811a46ba"
+  },
+  "source/approved.json": {
+    "job": "S3278",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3278",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Issuing — Processor-only Issuing\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/issuing/processor-only-issuing\"\nraw_files:\n  - \"stripe-issuing-processor-only-issuing-2026-12-29.md\"\n  - \"stripe-issuing-processor-only-issuing-2026-11-07.md\"\ntags: [stripe, issuing, processor-only, settlement, funding]\n---\n\n## December 29, 2026 · Processor-only Issuing\n\nIn processor-only Issuing, the program operator makes synchronous authorization decisions against an external cardholder ledger and funds the issuer’s settlement account. Stripe processes network messages and calculates settlement amounts from clearing files.\n\n- Establish a real-time authorization endpoint and integrate with the Transaction APIs. Stripe can also process messages according to preconfigured spend controls or fraud tools. Generic balance transaction references do not apply to this model.\n- Request approval for ATM withdrawals, which are disabled by default. For disputes, provisionally credit the cardholder outside Stripe before the outcome. If the dispute is `lost`, the network adds the disputed amount to the operator’s end-of-day settlement obligation.\n\nNovember 7, 2026 called transaction handling four parts while listing five (lines 73–83). December 29, 2026 corrects the count to five (lines 73–83). Both captures list the same five activities and require the same synchronous authorization decisions.\n\nEvidence — [[raw/stripe-issuing-processor-only-issuing-2026-12-29|Processor-only Issuing, December 29]] · Overview, lines 13–19. Handle transactions, lines 73–83. BIN sponsor settlement, lines 137–139.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] guide describes processor-only [[stripe-issuing#Authorizations and transactions|Issuing]]. Stripe acts as issuer processor and integrates with the network, manufacturer and BIN sponsor through the program operator. Stripe describes issuing on the BIN sponsor’s behalf. The cardholder balance and operator ledger are outside Stripe. This model has neither funded cards or cardholder accounts at Stripe nor a central Stripe-partner Issuing Balance (raw lines 7–19).\n\n## Program funding and sponsor settlement\n\nThe operator runs the bank program, owns funding methodology and money movement, and maintains the balance ledger. The issuer holds the network settlement account. The operator sends daily top-ups, and Stripe calculates the amount to settle from card network clearing files. The guide describes moving funds from individual demand deposit accounts at settlement and reporting program details to the sponsor. See [[stripe-issuing#Funding|Issuing funding references]] and the separate [[source-stripe-api-issuing-settlements-object#May 2026 preview Issuing Settlement Mastercard network|May 2026 preview Mastercard reporting source]] (raw lines 11–43 and 131–147).\n\n## BIN setup and testing\n\nThe guide starts with Stripe account creation and sandbox Issuing activation. It describes signing a sponsor in a licensed country and deploying locally, licensing the BIN through the network, sharing details with Stripe for installation and configuring the BIN with the network and sponsor. Program setup also includes KYC, compliance procedures, a settlement account and wallet certification where applicable (raw lines 21–59).\n\nAfter configuration, Stripe describes executing test transactions on the operator’s behalf. Once Stripe notifies the operator that the integration is ready for penny testing, the operator coordinates timing and funding with the BIN sponsor and ensures the settlement account is funded. The guide states an aim of keeping the total below USD 100 (raw lines 61–65).\n\n## Authorizations, disputes, and operating controls\n\nUse the synchronous authorization webhook to decide against the external cardholder ledger’s available balance. In this model the guide says generic references to balance transactions do not apply. See the [[source-stripe-issuing-processor-only-integration-guide|processor-only integration steps]] and the separate [[source-stripe-api-issuing-transactions-object#Links and optional fields|Transaction object reference]] (raw lines 67–77).\n\nFor a dispute, use the Disputes API, provisionally credit the cardholder outside Stripe before the outcome, and track the result. The guide says a lost dispute increases that day’s end-of-day settlement obligation by the disputed amount and says the operator can recover the funds from the cardholder. ATM withdrawals require approval. The operating controls also cover PIN management, verification mismatches, merchant and country restrictions, SMS challenges, card activation and deactivation, token management and optional 3DS enrollment (raw lines 79–107).\n\n## Card design, authentication, and program oversight\n\nThe guide requires advance BIN sponsor and network review of card designs and describes the same process for digital art. It distinguishes partially co-branded hosted 3DS flows for enabled accounts from in-app Issuer App Authentication. The operator and sponsor own the program’s legal and compliance work, including agreements and terms, and the operator coordinates marketing with the sponsor. The guide lists the Dashboard, Sigma, Data Pipeline and stored authorization and transaction messages as reporting options (raw lines 109–147).\n\n## Raw Sources\n\n- [[raw/stripe-issuing-processor-only-issuing-2026-12-29|December 29, 2026 · Processor-only Issuing]]\n\n- [[raw/stripe-issuing-processor-only-issuing-2026-11-07|November 7, 2026 capture]]\n",
+      "quotes": [
+        {
+          "text": "Stripe contacts your authorization endpoint so you can approve or decline transactions based on the state of the cardholder’s balance (outside of Stripe).",
+          "location": "L15"
+        },
+        {
+          "text": "Stripe calculates the amount to settle based on clearing files received from the card network so you can meet the funding obligation.",
+          "location": "L19"
+        },
+        {
+          "text": "You need to use the synchronous webhook to approve each authorization based on the available balance for your cardholder ledger. Handling transactions has five distinct parts:",
+          "location": "L73"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3278-route",
+            "target_path": "wiki/concepts/stripe-issuing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-issuing-processor-only-issuing#December 29, 2026 · Processor-only Issuing|Processor-only Issuing]] — December 2026 processor-only Issuing guide for operators using the synchronous authorization webhook to check external cardholder balances and funding issuer settlement from network clearing data.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-issuing-processor-only-issuing-2026-12-29.md",
+      "raw_sha256": "3ba12fb54e82d74748c9478c8024d1ad4d53a99805e319b3d553b18a9efc2297",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 15,
+          "text": "Stripe contacts your authorization endpoint so you can approve or decline transactions based on the state of the cardholder’s balance (outside of Stripe)."
+        },
+        {
+          "line": 19,
+          "text": "Stripe calculates the amount to settle based on clearing files received from the card network so you can meet the funding obligation."
+        },
+        {
+          "line": 73,
+          "text": "You need to use the synchronous webhook to approve each authorization based on the available balance for your cardholder ledger. Handling transactions has five distinct parts:"
+        }
+      ],
+      "summary": "In processor-only Issuing, the program operator makes synchronous authorization decisions against an external cardholder ledger and funds the issuer’s settlement account. Stripe processes network messages and calculates settlement amounts from clearing files.",
+      "details": "- Establish a real-time authorization endpoint and integrate with the Transaction APIs. Stripe can also process messages according to preconfigured spend controls or fraud tools. Generic balance transaction references do not apply to this model.\n- Request approval for ATM withdrawals, which are disabled by default. For disputes, provisionally credit the cardholder outside Stripe before the outcome. If the dispute is `lost`, the network adds the disputed amount to the operator’s end-of-day settlement obligation.",
+      "change": "November 7, 2026 called transaction handling four parts while listing five (lines 73–83). December 29, 2026 corrects the count to five (lines 73–83). Both captures list the same five activities and require the same synchronous authorization decisions.",
+      "locator": "Overview, lines 13–19. Handle transactions, lines 73–83. BIN sponsor settlement, lines 137–139.",
+      "caption": "December 2026 processor-only Issuing guide for operators using the synchronous authorization webhook to check external cardholder balances and funding issuer settlement from network clearing data.",
+      "definition": "",
+      "answers": [
+        "In the December 29, 2026 processor-only Issuing guide, the operator establishes a real-time authorization endpoint, integrates with the Transaction APIs and uses the synchronous webhook to approve or decline authorizations against the available balance in its external cardholder ledger. Stripe processes network messages using the operator’s responses or preconfigured spend controls or fraud tools. Stripe calculates settlement from network clearing files, and the operator sends daily top-ups to the issuer’s settlement account. ATM withdrawals are disabled by default and require a request for approval (lines 13–19, 73–81, 137–139).",
+        "On November 7, 2026, the guide said transaction handling had four parts but listed real-time authorizations, transactions, disputes, ATM withdrawals and PIN management (lines 73–83). On December 29, 2026, it said five and retained the same list (lines 73–83). Both require synchronous authorization decisions against the available cardholder ledger balance and a request for approval for ATM withdrawals, which are disabled by default. The count correction adds no requirement or example."
+      ]
+    },
+    "review": {
+      "job_id": "S3278",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing dated routes at lines 183 and 275 remain consistent with both captures. The source, standalone answers and reciprocal caption accurately distinguish operator authorization and funding duties from Stripe’s processing and settlement calculations. Both captures preserve the external ledger, alternative processing controls, dispute consequences and ATM approval condition. Lines 73–83 confirm that December corrected the count from four to five without changing the listed activities, requirements or examples. All three quotes match their current locators. The local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3278-route"
+      ]
+    },
+    "review_sha256": "4cdb44b895c45d4a72b620544bd5dfb3da5cf07e7a678a37b970f3fa51adad4e",
+    "worker_sha256": "f78c7c44defe84177c264d82c64e35754c5899743fb7c54d77a9b9ec811a46ba",
+    "baseline": "0d1107a3169e9190b17dfa8c74952d47ed5bd9d29002a34055a17d08466af697"
+  }
+}

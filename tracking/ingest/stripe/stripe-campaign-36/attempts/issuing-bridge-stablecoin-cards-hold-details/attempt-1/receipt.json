@@ -1,0 +1,73 @@
+{
+  "job_id": "issuing-bridge-stablecoin-cards-hold-details",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/hold-details",
+  "raw_path": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07.md",
+  "raw_sha256": "289fcc21a3cbadc24304e5db0f8b6e7d7b3f9605e85c2e3ba369b0016589f371",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 132
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Both `hold_amount` and `hold_amount_details` require using any preview API version.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07.md:18"
+    },
+    {
+      "text": "20% of the authorization amount, for US cardholders only",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07.md:62"
+    },
+    {
+      "text": "For partial reversals, the percentage on the reversed amount is returned but the fixed portion is kept.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07.md:102"
+    },
+    {
+      "text": "Fee entries are immutable and append-only, so they’re what you reconcile your program’s fee revenue against.",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07.md:115"
+    },
+    {
+      "text": "Stripe bills these fees to the account that holds the cardholder, so set `Stripe-Context` to that account",
+      "location": "raw/stripe-issuing-bridge-stablecoin-cards-hold-details-2026-11-07.md:124"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes lines 5–11",
+      "finding": "Provider catalog route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing lines 1558–1566",
+      "finding": "Catalog provides Authorization object route. The bridge hold lifecycle can be added next to it."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Authorizations and transactions lines 52–66",
+      "finding": "Existing concept distinguishes authorization from capture without stablecoin wallet hold economics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-authorizations-object.md",
+      "scope": "Pending request and verification history",
+      "finding": "Existing webhook-only pending_request and historical request objects give a matching routing anchor, but not the preview hold details or final FeeEntry story."
+    }
+  ],
+  "findings": [
+    "Dated guide maps preview stablecoin hold amounts to pending_request on request webhook and request_history on object and created/updated events. Network, reserve and estimated program fees are separate components.",
+    "The reserve category and fuel advice examples show signed increment and reversal mechanics. Fees apply by program and can stack. Fixed portion remains for partial but reverts on full reversal.",
+    "Final captured-amount FeeEntries are immutable reconciliation records with account-scoped preview lookup, distinct from request-time estimates."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Stablecoin wallet holds, the preview sub-fields and lifecycle, separate fee reversal/reconciliation, and region/category details are durable distinctions beyond the general Authorization object.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-bridge-stablecoin-cards-hold-details.md under wiki/stripe-index.md#api/issuing and cross-link wiki/concepts/stripe-issuing.md#Authorizations and transactions and wiki/sources/source-stripe-api-issuing-authorizations-object.md#Pending request and verification history.",
+  "uncertainties": [
+    "The first illustrative restaurant fixture’s stated USD 0.50 plus 2% terms would imply USD 2.50 on USD 100, while it shows USD 2.90 and a USD 122.90 total. The guide’s separate fee example shows USD 2.50. Preserve the discrepancy without inferring an extra fee rule.",
+    "The guide says any preview version for hold fields; it links and illustrates 2026-08-26.preview. This does not establish actual entitlement, current fees or settlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/hold-details describes the authorization-time stablecoin withdrawal and pending_request hold fields on the request webhook versus request_history on Authorization readback and created/updated events. The dated guide requires a preview API version, defines hold_amount as network plus reserve plus estimated fee, and separates nullable reserve and fee fields and the per-fee details (raw lines 9-25). Restaurants hold 20% only for US cardholders, with separate 20% taxi and rental rows and fuel-specific network top-up. Increments and partial reversals have signed hold changes, and the fuel completion example releases the initial reserve (raw lines 56-86). Program-level domestic or international transaction fees and FX fees can stack. Partial reversal returns the percentage attributable to the reversed amount and retains the fixed portion; full reversal refunds both (raw lines 88-111). At settlement FeeEntries are immutable/append-only and based on captured amount per applied rule, distinct from per-request estimates, and List uses incurred_by with the Issuing Transaction ID and Stripe-Context of the account that holds the cardholder in the pinned preview example (raw lines 113-132). The first fixture has an arithmetic discrepancy between USD 0.50 plus 2% on USD 100 and the displayed USD 2.90 estimate; the separate fee fixture gives USD 2.50 under those stated terms (raw lines 27-49, raw lines 104-111). No live fee assessment is shown.",
+    "Q2": "https://docs.stripe.com/issuing/bridge-stablecoin-cards/hold-details warrants source_required under api/issuing with reciprocal links from the Issuing concept and Authorization pending/request-history source. Preserve preview scopes, body paths and route of each webhook/readback, signed reserves and fee reversal distinctions, and final FeeEntry lookup/version/context (raw lines 11-25, raw lines 56-86, raw lines 88-132). Preserve the initial fixture amount discrepancy (raw lines 27-49, raw lines 104-111). Linked API and fuel references are navigation unless separately read (raw lines 13-16, raw line 78, raw lines 113-124)."
+  }
+}

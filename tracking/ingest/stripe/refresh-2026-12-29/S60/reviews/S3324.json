@@ -1,0 +1,319 @@
+{
+  "source/1/checks.json": {
+    "job": "S3324",
+    "stage": "source",
+    "raw_sha256": "f9071f47186efccf8f21741fbeda2783a5433ae24aebea937bcfc92b295ec191",
+    "result_sha256": "a0cf5c97662d173ef5177bf6936840a37509a2111eb5cce35818d4474285631d",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3324",
+    "receipt": "bc82df0a0ddb04bbae5cc33f412a0e13660459e268fd84e2ca11f8ed38d7286a",
+    "cues": "d5f5160f18667e13aafc0a8ad53408fb95433dbeeed6c945708b3b38f642276b",
+    "findings": [],
+    "seconds": 0.000293124932795763
+  },
+  "source/1/handoff-resume.json": {
+    "issue": "Legacy claim checks return a mapping. Standalone alerts return a list. Forward both as separate fields to the initial reviewer.",
+    "worker": "7097feb4c01b738d51e22a2348b1e25e8b3eded9feb744fad26084d66e9c9dc8",
+    "initial": {
+      "attempt": 1,
+      "job": "S3324",
+      "receipt": "bc82df0a0ddb04bbae5cc33f412a0e13660459e268fd84e2ca11f8ed38d7286a",
+      "cues": "d5f5160f18667e13aafc0a8ad53408fb95433dbeeed6c945708b3b38f642276b",
+      "findings": [],
+      "seconds": 0.0002961249556392431
+    },
+    "clock": 1821262.048792041
+  },
+  "source/1/input.json": {
+    "job_id": "S3324",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-js-custom-checkout-confirm.md",
+    "canonical_url": "https://docs.stripe.com/js/custom_checkout/confirm",
+    "raw_path": "raw/stripe-js-custom-checkout-confirm-2026-12-29.md",
+    "raw_sha256": "f9071f47186efccf8f21741fbeda2783a5433ae24aebea937bcfc92b295ec191",
+    "concept": "stripe-checkout",
+    "source_baseline": "449c8280a855760cd554fcaca6331c5b3bed8ead796b4061f3d9a574826ac2af",
+    "concept_baseline": "9b2f7e7941040371662a1f7e875cd3e50eb941646acbdd16edddb6714c51b329"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3324",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe.js Confirm the Checkout Session\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/js/custom_checkout/confirm\"\nraw_files:\n  - \"stripe-js-custom-checkout-confirm-2026-12-29.md\"\n  - \"stripe-js-custom-checkout-confirm-2026-11-07.md\"\ntags: [stripe, stripe-js, checkout-sessions, elements, checkout-form]\n---\n\n## December 29, 2026 · Confirm the Checkout Session\n\nStripe.js `actions.confirm()` confirms the Checkout Session. Pass `phoneNumber` only when the Session enables phone collection and no mounted Address Element collects a phone number. Otherwise, omit it.\n\n- Read and display `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor` from the checkout object. Omitting this step causes an error.\n- Supply `returnUrl` if Session creation omitted `return_url`. Successful confirmation redirects by default. With `redirect: \"if_required\"`, only redirect-based payment methods trigger a redirect.\n\nOn November 7, 2026, the reference said a supplied `phoneNumber` overrides `updatePhoneNumber` (lines 31–34). On December 29, 2026, it requires `phone_number_collection.enabled` to be `true` and limits the override to cases where no mounted Address Element collects a phone number. Otherwise, omit `phoneNumber` because Checkout uses the Element’s value automatically (lines 31–36). Both captures retain the amount-display and redirect rules (lines 11, 15–16 and 25–26).\n\nEvidence — [[raw/stripe-js-custom-checkout-confirm-2026-12-29|Confirm the Checkout Session, December 29]] · December 29, 2026, lines 7–11 for confirmation and amount display, 15–26 for return and payment method options, 27–76 for contact and address overrides, and 77–80 for Express Checkout Element and Embedded form events.\n\nRelated — [[stripe]] · [[stripe-checkout]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Amount display is required\n\nIn the [[source-stripe-js-custom-checkout|Stripe.js Checkout Sessions browser SDK]], `actions.confirm(options?: object)` confirms a [[stripe-checkout|Stripe Checkout Session]]. Read and display either `total.total.amount` or the combination of `total.total.minorUnitsAmount`, `currency`, and `minorUnitsAmountDivisor` from the checkout object. The method throws if the required read and display are omitted. See the [[source-stripe-js-custom-checkout-session-object|client Session fields]] for those values (2026-11-07 raw lines 5–11).\n\n## Return, payment method and overrides\n\n| Option | Dated browser contract |\n| --- | --- |\n| `returnUrl` and `redirect` | Supply `returnUrl` if Session creation omitted `return_url`. The URL brings the customer back after external authentication or cancellation. Successful confirmation redirects by default. With `redirect: \"if_required\"`, only redirect-based payment methods trigger the redirect. See raw lines 15–16 and 25–26. |\n| `paymentMethod` and `savePaymentMethod` | Passing a previously collected PaymentMethod ID substitutes it for the Payment Element's selection. `savePaymentMethod` records whether the customer gave consent to save the method. See raw lines 17–24. |\n| `email`, `phoneNumber`, `billingAddress`, `shippingAddress` | When supplied at confirm time, each overrides its earlier corresponding update action. The billing and shipping objects include a name and structured address. See raw lines 27–74. |\n\n## Component event inputs\n\nPass the event from an Express Checkout Element confirm handler as `expressCheckoutConfirmEvent`. Pass the event from a prebuilt Form confirm handler as `formConfirmEvent` (2026-11-07 raw lines 75–78). Use the [[source-stripe-checkout-elements-quickstart|Checkout Elements quickstart]], [[source-stripe-checkout-form-quickstart|Checkout Form quickstart]], and [[source-stripe-express-checkout-element-accept-payment|Express Checkout payment guide]] for their integration paths. The archived method example contains a title without a response fixture (raw lines 80–84).\n\n## Raw Sources\n\n- [[raw/stripe-js-custom-checkout-confirm-2026-12-29|December 29, 2026 · Confirm the Checkout Session]]\n\n- [[raw/stripe-js-custom-checkout-confirm-2026-11-07|Stripe.js Confirm the Checkout Session (2026-11-07)]]\n",
+    "quotes": [
+      {
+        "text": "Use this method to confirm the Checkout Session.",
+        "location": "L9"
+      },
+      {
+        "text": "Requires `phone_number_collection.enabled` to be `true` on the Checkout Session.",
+        "location": "L34"
+      },
+      {
+        "text": "Otherwise, omit this option. Checkout uses the phone number collected by the Address Element automatically.",
+        "location": "L36"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3324-route",
+          "target_path": "wiki/concepts/stripe-checkout.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-js-custom-checkout-confirm#December 29, 2026 · Confirm the Checkout Session|Confirm the Checkout Session]] — December 29, 2026 Stripe.js confirmation reference for when to pass `phoneNumber` and when to let Checkout use the Address Element’s value.",
+          "quote_indexes": [
+            0,
+            1,
+            2
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-js-custom-checkout-confirm-2026-12-29.md",
+    "raw_sha256": "f9071f47186efccf8f21741fbeda2783a5433ae24aebea937bcfc92b295ec191",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3324",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December lines 31–36 add the Session phone collection prerequisite and qualify November’s override rule at lines 31–34. Both captures retain the amount-display requirement and error, conditional return URL requirement and redirect behavior at lines 11, 16 and 26. Both examples contain only a title. The comparison correctly avoids inferring a runtime rollout. All three quotes match their current locators, and the reciprocal route resolves to the dated chapter. No material findings arose from the independent review or local checks.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3324-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T11:22:03+00:00",
+    "job": "S3324",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e38100d3c80f06e682918dc874bf73b2f3abd7616797b4d1baaa364e749f804d",
+    "deadline": 165,
+    "bytes": 66393,
+    "thread_sha256": "3724869841cbe77af6763b2f8c2021cdb57d947527298d69e2e1ede00c06f65f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23395,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 195,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:17+00:00",
+    "elapsed": 13.913781832903624,
+    "answer": "f6ef88a5ddd256c4c41a596ad2a5a1aafef62c92b6e7e20fff7154cb7d7a9c03"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T11:22:03+00:00",
+    "job": "S3324",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "e38100d3c80f06e682918dc874bf73b2f3abd7616797b4d1baaa364e749f804d",
+    "deadline": 165,
+    "bytes": 66393,
+    "thread_sha256": "3724869841cbe77af6763b2f8c2021cdb57d947527298d69e2e1ede00c06f65f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23395,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 195,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:17+00:00",
+    "elapsed": 13.913781832903624,
+    "answer": "f6ef88a5ddd256c4c41a596ad2a5a1aafef62c92b6e7e20fff7154cb7d7a9c03"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3324",
+    "attempt": 1,
+    "at": "2026-12-30T11:22:17+00:00",
+    "topic": "wiki/concepts/stripe-checkout.md",
+    "comparison": "e7c7d4ea3fbfc414cacc2b01f051242f277ad9f5cfb01697b24605915e9eac16",
+    "review": "f6ef88a5ddd256c4c41a596ad2a5a1aafef62c92b6e7e20fff7154cb7d7a9c03",
+    "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December lines 31–36 add the Session phone collection prerequisite and qualify November’s override rule at lines 31–34. Both captures retain the amount-display requirement and error, conditional return URL requirement and redirect behavior at lines 11, 16 and 26. Both examples contain only a title. The comparison correctly avoids inferring a runtime rollout. All three quotes match their current locators, and the reciprocal route resolves to the dated chapter. No material findings arose from the independent review or local checks.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 9,
+        "text": "Use this method to confirm the Checkout Session."
+      },
+      {
+        "line": 34,
+        "text": "Requires `phone_number_collection.enabled` to be `true` on the Checkout Session."
+      },
+      {
+        "line": 36,
+        "text": "Otherwise, omit this option. Checkout uses the phone number collected by the Address Element automatically."
+      }
+    ],
+    "summary": "Stripe.js `actions.confirm()` confirms the Checkout Session. Pass `phoneNumber` only when the Session enables phone collection and no mounted Address Element collects a phone number. Otherwise, omit it.",
+    "details": "- Read and display `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor` from the checkout object. Omitting this step causes an error.\n- Supply `returnUrl` if Session creation omitted `return_url`. Successful confirmation redirects by default. With `redirect: \"if_required\"`, only redirect-based payment methods trigger a redirect.",
+    "change": "On November 7, 2026, the reference said a supplied `phoneNumber` overrides `updatePhoneNumber` (lines 31–34). On December 29, 2026, it requires `phone_number_collection.enabled` to be `true` and limits the override to cases where no mounted Address Element collects a phone number. Otherwise, omit `phoneNumber` because Checkout uses the Element’s value automatically (lines 31–36). Both captures retain the amount-display and redirect rules (lines 11, 15–16 and 25–26).",
+    "locator": "December 29, 2026, lines 7–11 for confirmation and amount display, 15–26 for return and payment method options, 27–76 for contact and address overrides, and 77–80 for Express Checkout Element and Embedded form events.",
+    "caption": "December 29, 2026 Stripe.js confirmation reference for when to pass `phoneNumber` and when to let Checkout use the Address Element’s value.",
+    "definition": "",
+    "answers": [
+      "The browser integration calls Stripe.js `actions.confirm()` on the Checkout Session. It must read and display `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor` from the checkout object or an error is thrown (December 29, 2026, lines 7–11). Pass `phoneNumber` only with `phone_number_collection.enabled` set to `true` and no mounted Address Element collecting a phone number. It then overrides `updatePhoneNumber`. If the Element collects the number, omit the option and Checkout uses that number automatically (lines 31–36). Supply `returnUrl` if Session creation omitted `return_url`. Successful confirmation redirects by default, while `redirect: \"if_required\"` redirects only for a redirect-based payment method (lines 15–16 and 25–26).",
+      "On November 7, 2026, Stripe.js documented that a supplied `phoneNumber` overrides an earlier `updatePhoneNumber` value (lines 31–34). On December 29, 2026, it explicitly requires `phone_number_collection.enabled` to be `true` and retains that override only when no mounted Address Element collects a phone number. Otherwise, omit `phoneNumber` and Checkout automatically uses the Element’s number (lines 31–36). Both dates require reading and displaying `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor` to avoid an error. Both require `returnUrl` if Session creation omitted `return_url` and redirect after successful confirmation by default, with `redirect: \"if_required\"` limiting redirects to redirect-based methods (both captures, lines 11, 15–16 and 25–26). The phone guidance changed in the option description. Both examples contain only a title (November lines 80–84 and December lines 82–86), and the captures establish no runtime rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T11:21:35+00:00",
+    "job": "S3324",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b7b540543982a09d1f6d01d11772c0e286ac43c95e0e7eca0855faa720a60b8a",
+    "deadline": 165,
+    "bytes": 59646,
+    "thread_sha256": "2e81e10dba70db2e393423c8a5aa651e258ca5f8204896716ad8e21bff9a8830",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21728,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 821,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:01+00:00",
+    "elapsed": 25.172170375008136,
+    "answer": "7097feb4c01b738d51e22a2348b1e25e8b3eded9feb744fad26084d66e9c9dc8"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T11:21:35+00:00",
+    "job": "S3324",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b7b540543982a09d1f6d01d11772c0e286ac43c95e0e7eca0855faa720a60b8a",
+    "deadline": 165,
+    "bytes": 59646,
+    "thread_sha256": "2e81e10dba70db2e393423c8a5aa651e258ca5f8204896716ad8e21bff9a8830",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21728,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 821,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T11:22:01+00:00",
+    "elapsed": 25.172170375008136,
+    "answer": "7097feb4c01b738d51e22a2348b1e25e8b3eded9feb744fad26084d66e9c9dc8"
+  },
+  "source/approved.json": {
+    "job": "S3324",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3324",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe.js Confirm the Checkout Session\"\ntype: source\ndate_ingested: 2026-12-17\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/js/custom_checkout/confirm\"\nraw_files:\n  - \"stripe-js-custom-checkout-confirm-2026-12-29.md\"\n  - \"stripe-js-custom-checkout-confirm-2026-11-07.md\"\ntags: [stripe, stripe-js, checkout-sessions, elements, checkout-form]\n---\n\n## December 29, 2026 · Confirm the Checkout Session\n\nStripe.js `actions.confirm()` confirms the Checkout Session. Pass `phoneNumber` only when the Session enables phone collection and no mounted Address Element collects a phone number. Otherwise, omit it.\n\n- Read and display `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor` from the checkout object. Omitting this step causes an error.\n- Supply `returnUrl` if Session creation omitted `return_url`. Successful confirmation redirects by default. With `redirect: \"if_required\"`, only redirect-based payment methods trigger a redirect.\n\nOn November 7, 2026, the reference said a supplied `phoneNumber` overrides `updatePhoneNumber` (lines 31–34). On December 29, 2026, it requires `phone_number_collection.enabled` to be `true` and limits the override to cases where no mounted Address Element collects a phone number. Otherwise, omit `phoneNumber` because Checkout uses the Element’s value automatically (lines 31–36). Both captures retain the amount-display and redirect rules (lines 11, 15–16 and 25–26).\n\nEvidence — [[raw/stripe-js-custom-checkout-confirm-2026-12-29|Confirm the Checkout Session, December 29]] · December 29, 2026, lines 7–11 for confirmation and amount display, 15–26 for return and payment method options, 27–76 for contact and address overrides, and 77–80 for Express Checkout Element and Embedded form events.\n\nRelated — [[stripe]] · [[stripe-checkout]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Amount display is required\n\nIn the [[source-stripe-js-custom-checkout|Stripe.js Checkout Sessions browser SDK]], `actions.confirm(options?: object)` confirms a [[stripe-checkout|Stripe Checkout Session]]. Read and display either `total.total.amount` or the combination of `total.total.minorUnitsAmount`, `currency`, and `minorUnitsAmountDivisor` from the checkout object. The method throws if the required read and display are omitted. See the [[source-stripe-js-custom-checkout-session-object|client Session fields]] for those values (2026-11-07 raw lines 5–11).\n\n## Return, payment method and overrides\n\n| Option | Dated browser contract |\n| --- | --- |\n| `returnUrl` and `redirect` | Supply `returnUrl` if Session creation omitted `return_url`. The URL brings the customer back after external authentication or cancellation. Successful confirmation redirects by default. With `redirect: \"if_required\"`, only redirect-based payment methods trigger the redirect. See raw lines 15–16 and 25–26. |\n| `paymentMethod` and `savePaymentMethod` | Passing a previously collected PaymentMethod ID substitutes it for the Payment Element's selection. `savePaymentMethod` records whether the customer gave consent to save the method. See raw lines 17–24. |\n| `email`, `phoneNumber`, `billingAddress`, `shippingAddress` | When supplied at confirm time, each overrides its earlier corresponding update action. The billing and shipping objects include a name and structured address. See raw lines 27–74. |\n\n## Component event inputs\n\nPass the event from an Express Checkout Element confirm handler as `expressCheckoutConfirmEvent`. Pass the event from a prebuilt Form confirm handler as `formConfirmEvent` (2026-11-07 raw lines 75–78). Use the [[source-stripe-checkout-elements-quickstart|Checkout Elements quickstart]], [[source-stripe-checkout-form-quickstart|Checkout Form quickstart]], and [[source-stripe-express-checkout-element-accept-payment|Express Checkout payment guide]] for their integration paths. The archived method example contains a title without a response fixture (raw lines 80–84).\n\n## Raw Sources\n\n- [[raw/stripe-js-custom-checkout-confirm-2026-12-29|December 29, 2026 · Confirm the Checkout Session]]\n\n- [[raw/stripe-js-custom-checkout-confirm-2026-11-07|Stripe.js Confirm the Checkout Session (2026-11-07)]]\n",
+      "quotes": [
+        {
+          "text": "Use this method to confirm the Checkout Session.",
+          "location": "L9"
+        },
+        {
+          "text": "Requires `phone_number_collection.enabled` to be `true` on the Checkout Session.",
+          "location": "L34"
+        },
+        {
+          "text": "Otherwise, omit this option. Checkout uses the phone number collected by the Address Element automatically.",
+          "location": "L36"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3324-route",
+            "target_path": "wiki/concepts/stripe-checkout.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-js-custom-checkout-confirm#December 29, 2026 · Confirm the Checkout Session|Confirm the Checkout Session]] — December 29, 2026 Stripe.js confirmation reference for when to pass `phoneNumber` and when to let Checkout use the Address Element’s value.",
+            "quote_indexes": [
+              0,
+              1,
+              2
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-js-custom-checkout-confirm-2026-12-29.md",
+      "raw_sha256": "f9071f47186efccf8f21741fbeda2783a5433ae24aebea937bcfc92b295ec191",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 9,
+          "text": "Use this method to confirm the Checkout Session."
+        },
+        {
+          "line": 34,
+          "text": "Requires `phone_number_collection.enabled` to be `true` on the Checkout Session."
+        },
+        {
+          "line": 36,
+          "text": "Otherwise, omit this option. Checkout uses the phone number collected by the Address Element automatically."
+        }
+      ],
+      "summary": "Stripe.js `actions.confirm()` confirms the Checkout Session. Pass `phoneNumber` only when the Session enables phone collection and no mounted Address Element collects a phone number. Otherwise, omit it.",
+      "details": "- Read and display `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor` from the checkout object. Omitting this step causes an error.\n- Supply `returnUrl` if Session creation omitted `return_url`. Successful confirmation redirects by default. With `redirect: \"if_required\"`, only redirect-based payment methods trigger a redirect.",
+      "change": "On November 7, 2026, the reference said a supplied `phoneNumber` overrides `updatePhoneNumber` (lines 31–34). On December 29, 2026, it requires `phone_number_collection.enabled` to be `true` and limits the override to cases where no mounted Address Element collects a phone number. Otherwise, omit `phoneNumber` because Checkout uses the Element’s value automatically (lines 31–36). Both captures retain the amount-display and redirect rules (lines 11, 15–16 and 25–26).",
+      "locator": "December 29, 2026, lines 7–11 for confirmation and amount display, 15–26 for return and payment method options, 27–76 for contact and address overrides, and 77–80 for Express Checkout Element and Embedded form events.",
+      "caption": "December 29, 2026 Stripe.js confirmation reference for when to pass `phoneNumber` and when to let Checkout use the Address Element’s value.",
+      "definition": "",
+      "answers": [
+        "The browser integration calls Stripe.js `actions.confirm()` on the Checkout Session. It must read and display `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor` from the checkout object or an error is thrown (December 29, 2026, lines 7–11). Pass `phoneNumber` only with `phone_number_collection.enabled` set to `true` and no mounted Address Element collecting a phone number. It then overrides `updatePhoneNumber`. If the Element collects the number, omit the option and Checkout uses that number automatically (lines 31–36). Supply `returnUrl` if Session creation omitted `return_url`. Successful confirmation redirects by default, while `redirect: \"if_required\"` redirects only for a redirect-based payment method (lines 15–16 and 25–26).",
+        "On November 7, 2026, Stripe.js documented that a supplied `phoneNumber` overrides an earlier `updatePhoneNumber` value (lines 31–34). On December 29, 2026, it explicitly requires `phone_number_collection.enabled` to be `true` and retains that override only when no mounted Address Element collects a phone number. Otherwise, omit `phoneNumber` and Checkout automatically uses the Element’s number (lines 31–36). Both dates require reading and displaying `total.total.amount` or all three of `total.total.minorUnitsAmount`, `currency` and `minorUnitsAmountDivisor` to avoid an error. Both require `returnUrl` if Session creation omitted `return_url` and redirect after successful confirmation by default, with `redirect: \"if_required\"` limiting redirects to redirect-based methods (both captures, lines 11, 15–16 and 25–26). The phone guidance changed in the option description. Both examples contain only a title (November lines 80–84 and December lines 82–86), and the captures establish no runtime rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S3324",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both standalone answers and reciprocal caption are grounded in the supplied captures. December lines 31–36 add the Session phone collection prerequisite and qualify November’s override rule at lines 31–34. Both captures retain the amount-display requirement and error, conditional return URL requirement and redirect behavior at lines 11, 16 and 26. Both examples contain only a title. The comparison correctly avoids inferring a runtime rollout. All three quotes match their current locators, and the reciprocal route resolves to the dated chapter. No material findings arose from the independent review or local checks.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3324-route"
+      ]
+    },
+    "review_sha256": "f6ef88a5ddd256c4c41a596ad2a5a1aafef62c92b6e7e20fff7154cb7d7a9c03",
+    "worker_sha256": "7097feb4c01b738d51e22a2348b1e25e8b3eded9feb744fad26084d66e9c9dc8",
+    "baseline": "449c8280a855760cd554fcaca6331c5b3bed8ead796b4061f3d9a574826ac2af"
+  }
+}

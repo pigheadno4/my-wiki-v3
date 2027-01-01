@@ -1,0 +1,36 @@
+--- wiki/sources/source-stripe-subscriptions-pending-updates.md
++++ wiki/sources/source-stripe-subscriptions-pending-updates.md
+@@ -2,11 +2,11 @@
+ title: "Stripe Subscriptions — Pending Updates"
+ type: source
+ date_ingested: 2026-11-08
+-date_updated: 2026-12-02
+ date_updated: 2026-12-03
+ canonical_url: https://docs.stripe.com/billing/subscriptions/pending-updates
+ original_format: webpage
+ raw_files:
++  - "stripe-changelog-endive-2026-09-30-scheduled-subscription-cancellation-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-05-27-pending-subscription-update-metadata-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-05-27-pending-subscription-updates-discount-and-discounts-properties-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-07-29-item-level-discounts-for-pending-updates-2026-11-07.md"
+@@ -92,6 +92,12 @@
+ 
+ Direct REST uses `Stripe-Version: 2026-07-29.dahlia`. The capture gives no nested discount response schema, precedence with subscription-level discounts, event order or worked application after successful payment. (Changelog raw lines 9–26.)
+ 
++### September 2026 Endive scheduled subscription cancellation
++
++The September 30, 2026 Endive changelog supports passing `cancel_at_period_end` on [[source-stripe-api-subscriptions-update#Proration and payment|Subscription Update]] with `payment_behavior=pending_if_incomplete`. The combination previously returned an error. If the Invoice payment fails or needs customer action, Stripe stores the setting under `pending_update`. The [[source-stripe-api-subscriptions-object#Payment defaults and related objects|Subscription object]] adds nullable Boolean `pending_update.cancel_at_period_end`. In this payment-gated flow, a successful Invoice payment applies the update. A requested cancellation then takes effect at the end of the current billing period (changelog raw lines 9–25).
++
++A later update with a conflicting `cancel_at_period_end` value expires the existing pending update. Direct REST uses `Stripe-Version: 2026-09-30.endive` for the upgrade. This note leaves the old error code, expiry interval, unset-value representation, and event sequence unspecified. See the separate [[#When an update generates an invoice|invoice triggers]] and [[#Summary|paused-resumption qualification]] for their own scope (changelog raw lines 13–17 and 69–78).
++
+ ## Expiration and automatic removal
+ 
+ The `expires_at` time is the first trial end or earliest subscription-item current-period end if one falls within 23 hours of the update request; otherwise it is 23 hours after the request. The May prose spells this `expired_at`, while its JSON example and the November prose use `expires_at`.
+@@ -119,6 +125,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-changelog-endive-2026-09-30-scheduled-subscription-cancellation-2026-11-07|September 30, 2026 Endive scheduled Subscription cancellation changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-05-27-pending-subscription-update-metadata-2026-11-07|May 2026 pending subscription update metadata changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-05-27-pending-subscription-updates-discount-and-discounts-properties-2026-11-07|May 2026 pending subscription update discounts changelog]]
+ - [[raw/stripe-changelog-dahlia-2026-07-29-item-level-discounts-for-pending-updates-2026-11-07|July 29, 2026 Dahlia pending update item-level discounts changelog]]

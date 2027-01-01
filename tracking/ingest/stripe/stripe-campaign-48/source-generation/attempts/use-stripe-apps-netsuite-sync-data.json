@@ -1,0 +1,220 @@
+{
+  "order": {
+    "job_id": "use-stripe-apps-netsuite-sync-data",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/sync-data",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-sync-data-2026-11-07.md",
+    "raw_sha256": "3495d42da9e2da81222c72d4554270305db38c4913ade909e210c28649efc539",
+    "raw_lines": 87,
+    "complete_lines": [
+      1,
+      87
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-netsuite-reconciliation",
+      "stripe-netsuite",
+      "stripe-netsuite-payments",
+      "stripe-app-integrations",
+      "stripe-apps",
+      "stripe-apps-ui",
+      "stripe-terminal-apps-on-devices",
+      "stripe-revenue-recognition-data-import"
+    ],
+    "sources": [
+      "source-stripe-use-stripe-apps-netsuite-overview",
+      "source-stripe-use-stripe-apps",
+      "source-stripe-data-data-pipeline-real-time-sync-to-postgres",
+      "source-stripe-data-data-pipeline-real-time-sync-to-postgres-configure",
+      "source-stripe-data-data-pipeline-real-time-sync-to-postgres-schema",
+      "source-stripe-apps",
+      "source-stripe-data-api"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-sync-data",
+          "start": 1798274504.483872,
+          "end": 1798274533.399184,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 28.91531205177307,
+          "bytes": 19281,
+          "usage": {
+            "input_tokens": 17758,
+            "cached_input_tokens": 5888,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 873,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "f58a3e9e70279dd02384082a02114671fa05ecb391045fb47f298bb3accf9470",
+          "session_sha256": "bf2c3d9ee54e2c69c27bdb60713a6540dc9526022855ba94e15dc1ebf6f620ca",
+          "answer_sha256": "ed799c6d47a24447e12fdbf327e30f9b0346256567144bc4877cfdac601cbaa2"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users.",
+              "location": "L11"
+            },
+            {
+              "text": "For charges that aren’t associated with a Stripe invoice, the connector creates a `CustomerRefund` for the `CustomerPayment`.",
+              "location": "L32"
+            },
+            {
+              "text": "The invoice remains open until it’s paid.",
+              "location": "L62"
+            },
+            {
+              "text": "The connector validates the payout’s underlying transactions, but doesn’t sync the payout. This includes connect payouts.",
+              "location": "L83"
+            },
+            {
+              "text": "The connector syncs the payout, if it hasn’t already synced successfully.",
+              "location": "L87"
+            }
+          ],
+          "title": "Sync Stripe data to NetSuite",
+          "summary": "The November 7, 2026 guide mapped Stripe webhook events to actions taken by the Stripe Connector for NetSuite when syncing data from Stripe into NetSuite. It covered record creation, matching, invoice and payment handling, and payout reconciliation.",
+          "details": "- The guide separately described Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview participants had to specify a preview version in code. To join, users had to enable **Reusable payment methods for Global Payouts** under Dashboard account previews and features. Stripe recommended customer-configured Account objects for most use cases. L9–L17\n- For `charge.captured`, `charge.succeeded` and `charge.updated`, the connector created a `CustomerPayment`, created a NetSuite invoice for a charge associated with a Stripe invoice, and created a `Customer` if missing. It took no action on `charge.failed` because it synced only successful payments. L30–L34\n- For `charge.refunded`, `charge.dispute.created` and `charge.dispute.funds_withdrawn`, an associated Stripe invoice led to a `CreditMemo` for the invoice and a `CustomerRefund` for that memo. Without an associated invoice, the refund applied to the `CustomerPayment`. Dispute closure and funds reinstatement triggered no direct action. The respective funds appeared as line items on the payout that included them. Dispute updates followed the creation or reinstatement logic depending on the change. L32–L39\n- On `customer.created`, the connector could create a NetSuite `Customer`, take no action with the global customer workflow enabled, or associate an existing NetSuite customer ID through customer matching or the `netsuite_customer_id` metadata key supplied at creation. L43–L47\n- The connector synced only finalized invoices. `invoice.created` triggered no action. Both successful and failed invoice payments created the customer and invoice in NetSuite. On success, the connector represented each `InvoiceItem` as a `ServiceSaleItem` and applied a `CustomerPayment` to the invoice. On failure, the invoice stayed open until paid. For `invoice.updated`, it checked for changes that might affect the general ledger and updated NetSuite as needed. L60–L63\n- The connector synced subscription invoices rather than subscriptions and did not represent customer payment sources in NetSuite. Only invoice-associated coupons synced as `DiscountItem` records. Coupon and customer deletion events did not delete or deactivate NetSuite records. L40–L42, L48–L59\n- The connector synced child prices rather than products. On `price.created`, it could create a `ServiceSaleItem`, take no action with the global price workflow enabled, or associate an existing NetSuite item ID through price matching or creation metadata. The supported keys were `netsuite_service_sale_item_id`, `netsuite_service_resale_item_id`, `netsuite_non_inventory_sale_item_id` and `netsuite_non_inventory_resale_item_id`. Price deletion left the item status unchanged. L67–L82\n- On `payout.created`, including Connect payouts, the connector validated underlying transactions without syncing the payout. On `payout.paid`, it validated the transactions and created deposits for successful payouts. It ignored failed payouts and took no action on reversals. On `payout.updated`, it synced the payout only if it had not already synced successfully. L83–L87",
+          "concept_note": "Webhook event guide for Stripe-to-NetSuite record mapping, matching settings and payout reconciliation.",
+          "warnings": [],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "use-stripe-apps-netsuite-sync-data",
+          "start": 1798274533.4044852,
+          "end": 1798274550.159188,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 16.75470280647278,
+          "bytes": 22702,
+          "usage": {
+            "input_tokens": 18612,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 185,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "1b6783c28d6e64bd15bd6a9f5420310fc7890a380dd844863fdba012ed281d5c",
+          "session_sha256": "97560e855f5ad218f3b3a9d258620c0516ae2a56b155b025a877df889595a103",
+          "answer_sha256": "df80d2e0e8581c543cb15765ba0d166a243ebb1aff7e6c1f0f1c72166e6e948c"
+        },
+        "result": {
+          "job_id": "use-stripe-apps-netsuite-sync-data",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November 7 summary accurately identifies the connector as the actor and preserves the direction of synchronization, event-specific actions, matching settings and metadata keys. It distinguishes failed charges from failed invoice payments, preserves invoice-dependent refund and dispute handling, and separates payout validation, deposit creation and conditional synchronization. The Accounts v2 guidance correctly states Connect availability, preview access for other users, enrollment and version requirements separately from connector behavior. All five quotes match the supplied capture and locators. The source and reciprocal link resolve to the assigned destinations, and the proposed Sources entry accurately describes the guide. No material omissions or conflicting claims were found.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "use-stripe-apps-netsuite-sync-data"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "use-stripe-apps-netsuite-sync-data",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Sync Stripe data to NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/sync-data\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-sync-data-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## Overview\n\nThe November 7, 2026 guide mapped Stripe webhook events to actions taken by the Stripe Connector for NetSuite when syncing data from Stripe into NetSuite. It covered record creation, matching, invoice and payment handling, and payout reconciliation.\n\n## Key takeaways and detail locators\n\n- The guide separately described Accounts v2 as generally available for Connect users and in public preview for other Stripe users. Preview participants had to specify a preview version in code. To join, users had to enable **Reusable payment methods for Global Payouts** under Dashboard account previews and features. Stripe recommended customer-configured Account objects for most use cases. L9–L17\n- For `charge.captured`, `charge.succeeded` and `charge.updated`, the connector created a `CustomerPayment`, created a NetSuite invoice for a charge associated with a Stripe invoice, and created a `Customer` if missing. It took no action on `charge.failed` because it synced only successful payments. L30–L34\n- For `charge.refunded`, `charge.dispute.created` and `charge.dispute.funds_withdrawn`, an associated Stripe invoice led to a `CreditMemo` for the invoice and a `CustomerRefund` for that memo. Without an associated invoice, the refund applied to the `CustomerPayment`. Dispute closure and funds reinstatement triggered no direct action. The respective funds appeared as line items on the payout that included them. Dispute updates followed the creation or reinstatement logic depending on the change. L32–L39\n- On `customer.created`, the connector could create a NetSuite `Customer`, take no action with the global customer workflow enabled, or associate an existing NetSuite customer ID through customer matching or the `netsuite_customer_id` metadata key supplied at creation. L43–L47\n- The connector synced only finalized invoices. `invoice.created` triggered no action. Both successful and failed invoice payments created the customer and invoice in NetSuite. On success, the connector represented each `InvoiceItem` as a `ServiceSaleItem` and applied a `CustomerPayment` to the invoice. On failure, the invoice stayed open until paid. For `invoice.updated`, it checked for changes that might affect the general ledger and updated NetSuite as needed. L60–L63\n- The connector synced subscription invoices rather than subscriptions and did not represent customer payment sources in NetSuite. Only invoice-associated coupons synced as `DiscountItem` records. Coupon and customer deletion events did not delete or deactivate NetSuite records. L40–L42, L48–L59\n- The connector synced child prices rather than products. On `price.created`, it could create a `ServiceSaleItem`, take no action with the global price workflow enabled, or associate an existing NetSuite item ID through price matching or creation metadata. The supported keys were `netsuite_service_sale_item_id`, `netsuite_service_resale_item_id`, `netsuite_non_inventory_sale_item_id` and `netsuite_non_inventory_resale_item_id`. Price deletion left the item status unchanged. L67–L82\n- On `payout.created`, including Connect payouts, the connector validated underlying transactions without syncing the payout. On `payout.paid`, it validated the transactions and created deposits for successful payouts. It ignored failed payouts and took no action on reversals. On `payout.updated`, it synced the payout only if it had not already synced successfully. L83–L87\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-sync-data-2026-11-07|use-stripe-apps/netsuite/sync-data · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users.",
+            "location": "L11"
+          },
+          {
+            "text": "For charges that aren’t associated with a Stripe invoice, the connector creates a `CustomerRefund` for the `CustomerPayment`.",
+            "location": "L32"
+          },
+          {
+            "text": "The invoice remains open until it’s paid.",
+            "location": "L62"
+          },
+          {
+            "text": "The connector validates the payout’s underlying transactions, but doesn’t sync the payout. This includes connect payouts.",
+            "location": "L83"
+          },
+          {
+            "text": "The connector syncs the payout, if it hasn’t already synced successfully.",
+            "location": "L87"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "use-stripe-apps-netsuite-sync-data",
+              "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-sync-data]] — Webhook event guide for Stripe-to-NetSuite record mapping, matching settings and payout reconciliation.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": []
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-sync-data-2026-11-07.md",
+        "raw_sha256": "3495d42da9e2da81222c72d4554270305db38c4913ade909e210c28649efc539",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "The Accounts v2 API is generally available for Connect users, and in public preview for other Stripe users.",
+          "line": 11
+        },
+        {
+          "text": "For charges that aren’t associated with a Stripe invoice, the connector creates a `CustomerRefund` for the `CustomerPayment`.",
+          "line": 32
+        },
+        {
+          "text": "The invoice remains open until it’s paid.",
+          "line": 62
+        },
+        {
+          "text": "The connector validates the payout’s underlying transactions, but doesn’t sync the payout. This includes connect payouts.",
+          "line": 83
+        },
+        {
+          "text": "The connector syncs the payout, if it hasn’t already synced successfully.",
+          "line": 87
+        }
+      ],
+      "input": {
+        "job_id": "use-stripe-apps-netsuite-sync-data",
+        "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/sync-data",
+        "raw_path": "raw/stripe-use-stripe-apps-netsuite-sync-data-2026-11-07.md",
+        "raw_sha256": "3495d42da9e2da81222c72d4554270305db38c4913ade909e210c28649efc539",
+        "complete_lines": [
+          1,
+          87
+        ],
+        "target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-sync-data.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-netsuite-reconciliation.md",
+        "concept_sha256": "71ebe2d32800ee088f0ab8dbe923eee8f2ee674bb0e87090b2950e71ba216e50",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

@@ -1,0 +1,86 @@
+{
+  "job_id": "api-treasury-inbound-transfers-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/treasury/inbound_transfers/list",
+  "raw_path": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md",
+  "raw_sha256": "0c40ce4467071c0047227697d3fe1a0e0f14806abd2e33ce79f97d6a1fb36fa1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 35
+    },
+    {
+      "start": 36,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 105
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of InboundTransfers sent from the specified FinancialAccount.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:7"
+    },
+    {
+      "text": "Stripe-Version: 2026-10-28.endive",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:14"
+    },
+    {
+      "text": "Returns objects associated with this FinancialAccount.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:84"
+    },
+    {
+      "text": "Only return InboundTransfers that have the given status: `processing`, `succeeded`, `failed` or `canceled`.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:96"
+    },
+    {
+      "text": "If no more InboundTransfers are available, the resulting array is empty.",
+      "location": "raw/stripe-api-treasury-inbound-transfers-list-2026-11-07.md:105"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 530–534 and 1100–1104",
+      "finding": "Indexes the adjacent Treasury Radar and general v1 list-pagination routes."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-pagination.md",
+      "scope": "Lines 14–28",
+      "finding": "Provides the shared pagination behavior, without resource-specific filters."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-rules-reference.md",
+      "scope": "Lines 28–35",
+      "finding": "Discusses inbound transfers under separate Radar private-preview actions."
+    },
+    {
+      "path": "wiki/sources/source-github-stripe-postman.md",
+      "scope": "Lines 28–33",
+      "finding": "Mentions InboundTransfers in an API group inventory without listing behavior."
+    }
+  ],
+  "findings": [
+    "GET /v1/treasury/inbound_transfers requires financial_account and optionally accepts status, object-ID cursors and limit between 1 and 100 with default 10.",
+    "The status filter lists processing, succeeded, failed and canceled. The non-live Endive sample shows processing, cancelable true and returned false, with a US bank account origin and no success or failure timestamp.",
+    "The intro says transfers are sent from the FinancialAccount, the parameters say associated with it, and the specimen shows a bank-account origin."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The nearby pages only give common cursor mechanics or Treasury Radar rule scope. The known FinancialAccount selector and exact resource-specific status set answer a separate retrieval need in Treasury reconciliation.",
+  "proposed_routing": "Add an InboundTransfers List section to a Stripe Treasury InboundTransfer source route, cross-linked to general API v1 pagination.",
+  "uncertainties": [
+    "Opening direction wording and fixture origin differ. The capture does not define universal funds direction or account ownership.",
+    "The page omits endpoint-specific errors and explicit ordering. The fixture does not establish universal cancelability or settlement."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/treasury/inbound_transfers/list documents GET `/v1/treasury/inbound_transfers`, with required `financial_account` to select associated InboundTransfers. The optional `status` filter accepts `processing`, `succeeded`, `failed` or `canceled`. Object-ID `ending_before` and `starting_after` select previous and next pages. `limit` ranges from 1 to 100 and defaults to 10. The response has up to `limit` objects in `data`, which is empty when no more transfers remain. The Endive secret-key example requests `limit=3` and shows one non-live ACH-origin transfer in `processing`, with `cancelable: true`, `returned: false`, and `has_more: false`. The opening says 'sent from' the FinancialAccount, the filter says 'associated with', and the fixture shows a bank-account origin. The capture gives no error response or universal transfer direction or settlement rule (raw lines 5-16, 21-41, 43-78, 81-105).",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/treasury/inbound_transfers/list under a Stripe Treasury InboundTransfer List section. API v1 pagination covers cursors, and Treasury Radar and Postman pages only cover rule scope or API group navigation. The required FinancialAccount selector and exact status filter are factual and lack an existing retrieval route. Preserve the direction wording alongside the association parameter and sample bank-account origin. Keep the processing, returned and cancelable fields within the non-live fixture, and leave failure and ordering details unresolved (raw lines 7-16, 28-41, 43-75, 81-105)."
+  }
+}

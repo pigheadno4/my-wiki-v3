@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S1076",
+    "stage": "source",
+    "raw_sha256": "753cbaf974ae2372f261106ea13765b99aaabd2e3497b163daeae9f5ecf7ce2f",
+    "result_sha256": "2249f8fc9c480d7273b8afef0824df73123aba71680f4eaff45732acdf48addb",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1076",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-v2-money-management-outbound-payments-create.md",
+    "canonical_url": "https://docs.stripe.com/api/v2/money-management/outbound-payments/create",
+    "raw_path": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-12-29.md",
+    "raw_sha256": "753cbaf974ae2372f261106ea13765b99aaabd2e3497b163daeae9f5ecf7ce2f",
+    "concept": "stripe-money-management-v2",
+    "source_baseline": "0bc03d4e8e5c88af66d425183afc1ea70f8dce60b402c2b0e44b1d1c1556c6cf",
+    "concept_baseline": "96d1b7fcdadc027f1af12162dcbce33f5a28ac4f72b0b8c6eee733fd5d9d81e4"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1076",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Create a Stripe Money Management v2 Outbound Payment\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/money-management/outbound-payments/create\"\nraw_files:\n  - \"stripe-api-v2-money-management-outbound-payments-create-2026-12-29.md\"\n  - \"stripe-changelog-clover-2026-02-25-outbound-payments-purpose-2026-11-07.md\"\n  - \"stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md\"\ntags: [stripe, money-management, api-v2]\n---\n\n## December 29, 2026 · Create an Outbound Payment\n\n`POST /v2/money_management/outbound_payments` creates a Stripe Money Management v2 Outbound Payment from a Financial Account. The December reference adds two account sending-limit errors and a Dashboard confirmation requirement when `hitl_confirmation_required` is returned.\n\n- Supply `amount`, `from` and `to`. The destination account must be configured as a recipient. Supply `recipient_verification` where recipient-name verification is mandated.\n- Distinguish HTTP 400 account sending-limit errors from recipient amount and count limits. For HTTP 403 `hitl_confirmation_required`, the requester must confirm the operation in the Dashboard before execution.\n\nNovember 7, 2026 listed recipient amount and count limits and approval errors (lines 142–143, 170–172, 178–185). December 29, 2026 retains those conditions and adds `outbound_payment_amount_limit_exceeded`, `transaction_limit_exceeded` and `hitl_confirmation_required` (lines 143, 171–173, 180, 184–187). The request example moves from `2026-10-28.endive` to `2026-12-16.endive` and substitutes placeholders for two test IDs. The required objects and response example remain unchanged. The descriptor wording changes from destinations to payout methods without changing the stated limits (both captures, lines 14–27, 33–85, 99–100).\n\nEvidence — [[raw/stripe-api-v2-money-management-outbound-payments-create-2026-12-29|Create an Outbound Payment, December 29]] · Request and Response lines 11–74, Parameters lines 76–100, Returns lines 102–104, Error Codes lines 110, 120–121, 143, 171–176, 180–187.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Required request objects and destination defaults\n\n`POST /v2/money_management/outbound_payments` creates an Outbound Payment. It requires `amount` with currency, `from` for the Financial Account and balance type, and `to` for destination details. The error table qualifies omission of a payout method: `default_payout_method_config_not_found` applies when the recipient has no default, and `currency_required` applies when destination currency and payout method are both omitted and the recipient has multiple currency default pairs. The table gives no universal fallback guarantee (raw lines 5–31, 76–85, 120–121).\n\nOptional fields include description, metadata, recipient notifications and statement descriptor. The descriptor must contain 3–22 characters for most destinations, has a stated 500-character allowance for Financial Account destinations, and cannot contain profanity (raw lines 87–100).\n\n- [[source-stripe-api-changelog#April 2025 Global Payouts preview launch]] — 2025-04-30.preview reference. Dated US and UK Global Payouts launch and Money Management v2 operation map.\n\n- [[source-stripe-api-changelog#July 2025 Money Management v2 financial address requirement preview]] — 2025-07-30.preview reference. Outbound payment and transfer financial_address_creation_required error and remediation scope.\n\n- [[source-stripe-api-changelog#December 2025 Money Management v2 cross-border payout preview]] — 2025-12-15.preview reference. Dated recipient-country expansion and exact money movement resource scope.\n\n- [[source-stripe-api-v2-core-accounts-object#February 2026 preview Global Payouts recipient expansion]] — 2026-02-25.preview reference. Dated February recipient-country expansion and readback scope.\n\n- [[source-stripe-api-v2-core-accounts-object#March 2026 preview Global Payouts recipient expansion]] — 2026-03-25.preview reference. Dated March recipient-country expansion and readback scope.\n\n- [[source-stripe-api-v2-core-accounts-object#April 2026 preview Global Payouts recipient expansion]] — 2026-04-22.preview reference. Dated recipient expansion and Japan bank-account enum compatibility.\n\n- [[source-stripe-global-payouts-send-money-link#November 2026 Stripe Global Payouts to Link]] — Link payout preview, recipient capability and grant scope.\n\n- [[source-stripe-global-payouts-send-money-paper-checks#November 2026 Global Payouts paper checks]] — Paper check setup, preview payout scope and file attachment qualification.\n\n### February 2026 preview Outbound Payment purpose\n\nThe February 25, 2026 preview adds optional `purpose` to Money Management v2 Outbound Payment Create and the returned Outbound Payment object. For US ACH payroll payments, the release says an integration can set `purpose=payroll` to help address upcoming NACHA requirements. The changelog leaves other values, validation failures and the exact compliance requirements unspecified (changelog raw lines 9–21).\n\nThe direct REST upgrade specifies `Stripe-Version: 2026-02-25.preview`. See the [[source-stripe-api-v2-money-management-outbound-payments-object#Arrival, verification and status fields|Outbound Payment object readback]] and [[stripe-money-management-v2#Outbound Payments|Money Management v2 outbound routes]] (changelog raw lines 67–74).\n\n## Verification, quotes and approval\n\nSupply a RecipientVerification ID where recipient-name verification is mandated. Separate rows cover a missing, consumed, unacknowledged, expired, unknown, mismatched or outdated verification. When a cross-border payment requires fee and amount estimates before initiation, the table includes a missing-quote error. It also lists quote expiry and mismatch on `from`, `to`, `amount` or `delivery_options`. A distinct error describes an outbound payment requiring upfront fee and FX disclosure where a Payout Intent with an FX Quote is available to review them before payment confirmation (raw lines 96–97, 130, 153–162, 187).\n\n- [[source-stripe-global-payouts-send-money#November 2026 sending Stripe Global Payouts]] — The dated UK Confirmation of Payee flow describes latest-result selection when the ID is omitted and scoped reuse. The two captures leave the overlap unresolved.\n\nThe destination Account must be configured as a recipient (`account_not_configured_as_recipient`, raw line 110). Separate errors address inactive recipient capabilities or features (raw lines 171, 174–175). The error table also covers source balance and insufficient funds, inactive or restricted account capabilities, incompatible delivery or payout methods, mutually exclusive `delivery_options` and `payout_method_options`, approval required or blocked (403), approval-request conflict (409) and two distinct 409 idempotency outcomes for a resource conflict or changed retry parameters (raw lines 106–192).\n\n- [[source-stripe-api-changelog#June 2025 Money Management v2 preview migration]] — June 2025 preview Outbound Payment Create error-code changes and their operation scope.\n\n## Endive example\n\nThe `2026-10-28.endive` request uses a USD Financial Account source and a bank payout method for the recipient. The non-live example returns an Outbound Payment with `status=processing`, `cancelable=true` and an expected arrival date. It leaves actual arrival and availability in a particular market unverified (raw lines 11–74, 102–104).\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-api-v2-money-management-outbound-payments-object]]\n- [[source-stripe-api-v2-money-management-outbound-payments-cancel]]\n- [[stripe-treasury-money-movement#Outbound Payments]]\n- [[source-stripe-account-approvals#Rule and reviewer scope|Two-Party Approvals and agent-tagged payout actions]] for the separately documented governance workflow.\n- [[source-stripe-api-treasury-outbound-payments-create]] for v1 Create.\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-money-management-outbound-payments-create-2026-12-29|December 29, 2026 · Create an Outbound Payment]]\n\n- [[raw/stripe-changelog-clover-2026-02-25-outbound-payments-purpose-2026-11-07|February 25, 2026 preview Outbound Payment purpose changelog]]\n- [[raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07|Create an Outbound Payment API reference]]\n",
+    "quotes": [
+      {
+        "text": "Error returned when the OutboundPayment would exceed a sending limit on your account.",
+        "location": "L143"
+      },
+      {
+        "text": "Error returned when the OutboundPayment/OutboundTransfer would exceed a sending limit on your account.",
+        "location": "L180"
+      },
+      {
+        "text": "The requester must confirm the operation in the Dashboard before it can execute.",
+        "location": "L187"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1076-route",
+          "target_path": "wiki/concepts/stripe-money-management-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-v2-money-management-outbound-payments-create#December 29, 2026 · Create an Outbound Payment|Create an Outbound Payment]] — Stripe Money Management v2 Outbound Payment Create reference covering account sending limits and when the requester must confirm in the Dashboard.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-12-29.md",
+    "raw_sha256": "753cbaf974ae2372f261106ea13765b99aaabd2e3497b163daeae9f5ecf7ce2f",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1076",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The source, both answers and reciprocal caption are grounded in the supplied captures. Topic line 76 retains the verification and destination-default conditions documented on both dates at lines 96–97 and 120–121. The dated preview claims concern separate versions. December 29 lines 143, 180 and 187 support all three exact quotes, distinguish account sending limits from recipient limits and identify the requester’s conditional Dashboard confirmation duty. The comparison correctly preserves the descriptor bounds and distinguishes example changes from rollout or payment completion. No material omissions, stale instructions or local findings require correction.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1076-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:25:21+00:00",
+    "job": "S1076",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0ac83cbe726ad42c17aab417b7f788428f6b60f1403e56ac9cccf394d8479563",
+    "deadline": 165,
+    "bytes": 69932,
+    "thread_sha256": "7e88cabe9003b2409b5494b4291393085b60e2241c4a92e3593db2610de376cb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24443,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 192,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:31+00:00",
+    "elapsed": 10.31958125019446,
+    "answer": "80b8e608176433043dd4f2ac4284ba08d8a24914f61fb6373992ddca5fb6d4a5"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:25:21+00:00",
+    "job": "S1076",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0ac83cbe726ad42c17aab417b7f788428f6b60f1403e56ac9cccf394d8479563",
+    "deadline": 165,
+    "bytes": 69932,
+    "thread_sha256": "7e88cabe9003b2409b5494b4291393085b60e2241c4a92e3593db2610de376cb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24443,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 192,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:31+00:00",
+    "elapsed": 10.31958125019446,
+    "answer": "80b8e608176433043dd4f2ac4284ba08d8a24914f61fb6373992ddca5fb6d4a5"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1076",
+    "attempt": 1,
+    "at": "2026-12-30T00:25:31+00:00",
+    "topic": "wiki/concepts/stripe-money-management-v2.md",
+    "comparison": "2802a906c63d8aaf7f231a1182fbb7e3a8540036a53c847c43c0f8699cd6a18c",
+    "review": "80b8e608176433043dd4f2ac4284ba08d8a24914f61fb6373992ddca5fb6d4a5",
+    "reason": "Topic clear. The source, both answers and reciprocal caption are grounded in the supplied captures. Topic line 76 retains the verification and destination-default conditions documented on both dates at lines 96–97 and 120–121. The dated preview claims concern separate versions. December 29 lines 143, 180 and 187 support all three exact quotes, distinguish account sending limits from recipient limits and identify the requester’s conditional Dashboard confirmation duty. The comparison correctly preserves the descriptor bounds and distinguishes example changes from rollout or payment completion. No material omissions, stale instructions or local findings require correction.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 143,
+        "text": "Error returned when the OutboundPayment would exceed a sending limit on your account."
+      },
+      {
+        "line": 180,
+        "text": "Error returned when the OutboundPayment/OutboundTransfer would exceed a sending limit on your account."
+      },
+      {
+        "line": 187,
+        "text": "The requester must confirm the operation in the Dashboard before it can execute."
+      }
+    ],
+    "summary": "`POST /v2/money_management/outbound_payments` creates a Stripe Money Management v2 Outbound Payment from a Financial Account. The December reference adds two account sending-limit errors and a Dashboard confirmation requirement when `hitl_confirmation_required` is returned.",
+    "details": "- Supply `amount`, `from` and `to`. The destination account must be configured as a recipient. Supply `recipient_verification` where recipient-name verification is mandated.\n- Distinguish HTTP 400 account sending-limit errors from recipient amount and count limits. For HTTP 403 `hitl_confirmation_required`, the requester must confirm the operation in the Dashboard before execution.",
+    "change": "November 7, 2026 listed recipient amount and count limits and approval errors (lines 142–143, 170–172, 178–185). December 29, 2026 retains those conditions and adds `outbound_payment_amount_limit_exceeded`, `transaction_limit_exceeded` and `hitl_confirmation_required` (lines 143, 171–173, 180, 184–187). The request example moves from `2026-10-28.endive` to `2026-12-16.endive` and substitutes placeholders for two test IDs. The required objects and response example remain unchanged. The descriptor wording changes from destinations to payout methods without changing the stated limits (both captures, lines 14–27, 33–85, 99–100).",
+    "locator": "Request and Response lines 11–74, Parameters lines 76–100, Returns lines 102–104, Error Codes lines 110, 120–121, 143, 171–176, 180–187.",
+    "caption": "Stripe Money Management v2 Outbound Payment Create reference covering account sending limits and when the requester must confirm in the Dashboard.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 reference documents `POST /v2/money_management/outbound_payments`. Supply `amount` with currency, `from` for the source Financial Account and balance type, and `to` for the payout destination. The recipient account must be configured as a recipient and have the capabilities and features required for this payment. Supply `recipient_verification` where recipient-name verification is mandated. If `hitl_confirmation_required` is returned, the requester must confirm in the Dashboard before execution. Creation returns an Outbound Payment object. The `2026-12-16.endive` USD example shows `livemode=false` and `status=processing`, which does not establish arrival (lines 11–29, 62–72, 78–85, 96–104, 110, 172–176, 187).",
+      "November 7, 2026 documented recipient amount and count limits and approval errors (lines 142–143, 170–172, 178–185). December 29, 2026 retains them and adds HTTP 400 `outbound_payment_amount_limit_exceeded` for an Outbound Payment and `transaction_limit_exceeded` for an Outbound Payment or Outbound Transfer that would exceed a sending limit on your account. Handle these separately from recipient limits. On HTTP 403 `hitl_confirmation_required`, the requester must confirm the operation in the Dashboard before it can execute (lines 143, 171–173, 180, 184–187). The example changes from `2026-10-28.endive` to `2026-12-16.endive` and replaces two test IDs with placeholders. Both captures retain the same required objects, non-live processing response and descriptor restrictions of 3–22 characters for most payout methods, 500 for FinancialAccount payout methods and no profanity (both dates, lines 14–27, 33–85, 99–100). These documentation changes do not date a rollout."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:24:43+00:00",
+    "job": "S1076",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "281a6640b168736f48f60d0236312cf9be0edb11096363acfc7b94ed1a35cb53",
+    "deadline": 165,
+    "bytes": 63131,
+    "thread_sha256": "5b74ba94c0693138650ff0861846ae03c47b2e8cda3b9a30660fdea8ef8959a5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22705,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 866,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:21+00:00",
+    "elapsed": 38.504905165871605,
+    "answer": "fe4a5f4c751e84454398f9b7a848e8bc548744d71c8f7ad0d228cfdfe893f12d"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:24:43+00:00",
+    "job": "S1076",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "281a6640b168736f48f60d0236312cf9be0edb11096363acfc7b94ed1a35cb53",
+    "deadline": 165,
+    "bytes": 63131,
+    "thread_sha256": "5b74ba94c0693138650ff0861846ae03c47b2e8cda3b9a30660fdea8ef8959a5",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22705,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 866,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:25:21+00:00",
+    "elapsed": 38.504905165871605,
+    "answer": "fe4a5f4c751e84454398f9b7a848e8bc548744d71c8f7ad0d228cfdfe893f12d"
+  },
+  "source/approved.json": {
+    "job": "S1076",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1076",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Create a Stripe Money Management v2 Outbound Payment\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/money-management/outbound-payments/create\"\nraw_files:\n  - \"stripe-api-v2-money-management-outbound-payments-create-2026-12-29.md\"\n  - \"stripe-changelog-clover-2026-02-25-outbound-payments-purpose-2026-11-07.md\"\n  - \"stripe-api-v2-money-management-outbound-payments-create-2026-11-07.md\"\ntags: [stripe, money-management, api-v2]\n---\n\n## December 29, 2026 · Create an Outbound Payment\n\n`POST /v2/money_management/outbound_payments` creates a Stripe Money Management v2 Outbound Payment from a Financial Account. The December reference adds two account sending-limit errors and a Dashboard confirmation requirement when `hitl_confirmation_required` is returned.\n\n- Supply `amount`, `from` and `to`. The destination account must be configured as a recipient. Supply `recipient_verification` where recipient-name verification is mandated.\n- Distinguish HTTP 400 account sending-limit errors from recipient amount and count limits. For HTTP 403 `hitl_confirmation_required`, the requester must confirm the operation in the Dashboard before execution.\n\nNovember 7, 2026 listed recipient amount and count limits and approval errors (lines 142–143, 170–172, 178–185). December 29, 2026 retains those conditions and adds `outbound_payment_amount_limit_exceeded`, `transaction_limit_exceeded` and `hitl_confirmation_required` (lines 143, 171–173, 180, 184–187). The request example moves from `2026-10-28.endive` to `2026-12-16.endive` and substitutes placeholders for two test IDs. The required objects and response example remain unchanged. The descriptor wording changes from destinations to payout methods without changing the stated limits (both captures, lines 14–27, 33–85, 99–100).\n\nEvidence — [[raw/stripe-api-v2-money-management-outbound-payments-create-2026-12-29|Create an Outbound Payment, December 29]] · Request and Response lines 11–74, Parameters lines 76–100, Returns lines 102–104, Error Codes lines 110, 120–121, 143, 171–176, 180–187.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Required request objects and destination defaults\n\n`POST /v2/money_management/outbound_payments` creates an Outbound Payment. It requires `amount` with currency, `from` for the Financial Account and balance type, and `to` for destination details. The error table qualifies omission of a payout method: `default_payout_method_config_not_found` applies when the recipient has no default, and `currency_required` applies when destination currency and payout method are both omitted and the recipient has multiple currency default pairs. The table gives no universal fallback guarantee (raw lines 5–31, 76–85, 120–121).\n\nOptional fields include description, metadata, recipient notifications and statement descriptor. The descriptor must contain 3–22 characters for most destinations, has a stated 500-character allowance for Financial Account destinations, and cannot contain profanity (raw lines 87–100).\n\n- [[source-stripe-api-changelog#April 2025 Global Payouts preview launch]] — 2025-04-30.preview reference. Dated US and UK Global Payouts launch and Money Management v2 operation map.\n\n- [[source-stripe-api-changelog#July 2025 Money Management v2 financial address requirement preview]] — 2025-07-30.preview reference. Outbound payment and transfer financial_address_creation_required error and remediation scope.\n\n- [[source-stripe-api-changelog#December 2025 Money Management v2 cross-border payout preview]] — 2025-12-15.preview reference. Dated recipient-country expansion and exact money movement resource scope.\n\n- [[source-stripe-api-v2-core-accounts-object#February 2026 preview Global Payouts recipient expansion]] — 2026-02-25.preview reference. Dated February recipient-country expansion and readback scope.\n\n- [[source-stripe-api-v2-core-accounts-object#March 2026 preview Global Payouts recipient expansion]] — 2026-03-25.preview reference. Dated March recipient-country expansion and readback scope.\n\n- [[source-stripe-api-v2-core-accounts-object#April 2026 preview Global Payouts recipient expansion]] — 2026-04-22.preview reference. Dated recipient expansion and Japan bank-account enum compatibility.\n\n- [[source-stripe-global-payouts-send-money-link#November 2026 Stripe Global Payouts to Link]] — Link payout preview, recipient capability and grant scope.\n\n- [[source-stripe-global-payouts-send-money-paper-checks#November 2026 Global Payouts paper checks]] — Paper check setup, preview payout scope and file attachment qualification.\n\n### February 2026 preview Outbound Payment purpose\n\nThe February 25, 2026 preview adds optional `purpose` to Money Management v2 Outbound Payment Create and the returned Outbound Payment object. For US ACH payroll payments, the release says an integration can set `purpose=payroll` to help address upcoming NACHA requirements. The changelog leaves other values, validation failures and the exact compliance requirements unspecified (changelog raw lines 9–21).\n\nThe direct REST upgrade specifies `Stripe-Version: 2026-02-25.preview`. See the [[source-stripe-api-v2-money-management-outbound-payments-object#Arrival, verification and status fields|Outbound Payment object readback]] and [[stripe-money-management-v2#Outbound Payments|Money Management v2 outbound routes]] (changelog raw lines 67–74).\n\n## Verification, quotes and approval\n\nSupply a RecipientVerification ID where recipient-name verification is mandated. Separate rows cover a missing, consumed, unacknowledged, expired, unknown, mismatched or outdated verification. When a cross-border payment requires fee and amount estimates before initiation, the table includes a missing-quote error. It also lists quote expiry and mismatch on `from`, `to`, `amount` or `delivery_options`. A distinct error describes an outbound payment requiring upfront fee and FX disclosure where a Payout Intent with an FX Quote is available to review them before payment confirmation (raw lines 96–97, 130, 153–162, 187).\n\n- [[source-stripe-global-payouts-send-money#November 2026 sending Stripe Global Payouts]] — The dated UK Confirmation of Payee flow describes latest-result selection when the ID is omitted and scoped reuse. The two captures leave the overlap unresolved.\n\nThe destination Account must be configured as a recipient (`account_not_configured_as_recipient`, raw line 110). Separate errors address inactive recipient capabilities or features (raw lines 171, 174–175). The error table also covers source balance and insufficient funds, inactive or restricted account capabilities, incompatible delivery or payout methods, mutually exclusive `delivery_options` and `payout_method_options`, approval required or blocked (403), approval-request conflict (409) and two distinct 409 idempotency outcomes for a resource conflict or changed retry parameters (raw lines 106–192).\n\n- [[source-stripe-api-changelog#June 2025 Money Management v2 preview migration]] — June 2025 preview Outbound Payment Create error-code changes and their operation scope.\n\n## Endive example\n\nThe `2026-10-28.endive` request uses a USD Financial Account source and a bank payout method for the recipient. The non-live example returns an Outbound Payment with `status=processing`, `cancelable=true` and an expected arrival date. It leaves actual arrival and availability in a particular market unverified (raw lines 11–74, 102–104).\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-money-management-v2#Outbound Payments]]\n- [[source-stripe-api-v2-money-management-outbound-payments-object]]\n- [[source-stripe-api-v2-money-management-outbound-payments-cancel]]\n- [[stripe-treasury-money-movement#Outbound Payments]]\n- [[source-stripe-account-approvals#Rule and reviewer scope|Two-Party Approvals and agent-tagged payout actions]] for the separately documented governance workflow.\n- [[source-stripe-api-treasury-outbound-payments-create]] for v1 Create.\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-money-management-outbound-payments-create-2026-12-29|December 29, 2026 · Create an Outbound Payment]]\n\n- [[raw/stripe-changelog-clover-2026-02-25-outbound-payments-purpose-2026-11-07|February 25, 2026 preview Outbound Payment purpose changelog]]\n- [[raw/stripe-api-v2-money-management-outbound-payments-create-2026-11-07|Create an Outbound Payment API reference]]\n",
+      "quotes": [
+        {
+          "text": "Error returned when the OutboundPayment would exceed a sending limit on your account.",
+          "location": "L143"
+        },
+        {
+          "text": "Error returned when the OutboundPayment/OutboundTransfer would exceed a sending limit on your account.",
+          "location": "L180"
+        },
+        {
+          "text": "The requester must confirm the operation in the Dashboard before it can execute.",
+          "location": "L187"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1076-route",
+            "target_path": "wiki/concepts/stripe-money-management-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-v2-money-management-outbound-payments-create#December 29, 2026 · Create an Outbound Payment|Create an Outbound Payment]] — Stripe Money Management v2 Outbound Payment Create reference covering account sending limits and when the requester must confirm in the Dashboard.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-v2-money-management-outbound-payments-create-2026-12-29.md",
+      "raw_sha256": "753cbaf974ae2372f261106ea13765b99aaabd2e3497b163daeae9f5ecf7ce2f",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 143,
+          "text": "Error returned when the OutboundPayment would exceed a sending limit on your account."
+        },
+        {
+          "line": 180,
+          "text": "Error returned when the OutboundPayment/OutboundTransfer would exceed a sending limit on your account."
+        },
+        {
+          "line": 187,
+          "text": "The requester must confirm the operation in the Dashboard before it can execute."
+        }
+      ],
+      "summary": "`POST /v2/money_management/outbound_payments` creates a Stripe Money Management v2 Outbound Payment from a Financial Account. The December reference adds two account sending-limit errors and a Dashboard confirmation requirement when `hitl_confirmation_required` is returned.",
+      "details": "- Supply `amount`, `from` and `to`. The destination account must be configured as a recipient. Supply `recipient_verification` where recipient-name verification is mandated.\n- Distinguish HTTP 400 account sending-limit errors from recipient amount and count limits. For HTTP 403 `hitl_confirmation_required`, the requester must confirm the operation in the Dashboard before execution.",
+      "change": "November 7, 2026 listed recipient amount and count limits and approval errors (lines 142–143, 170–172, 178–185). December 29, 2026 retains those conditions and adds `outbound_payment_amount_limit_exceeded`, `transaction_limit_exceeded` and `hitl_confirmation_required` (lines 143, 171–173, 180, 184–187). The request example moves from `2026-10-28.endive` to `2026-12-16.endive` and substitutes placeholders for two test IDs. The required objects and response example remain unchanged. The descriptor wording changes from destinations to payout methods without changing the stated limits (both captures, lines 14–27, 33–85, 99–100).",
+      "locator": "Request and Response lines 11–74, Parameters lines 76–100, Returns lines 102–104, Error Codes lines 110, 120–121, 143, 171–176, 180–187.",
+      "caption": "Stripe Money Management v2 Outbound Payment Create reference covering account sending limits and when the requester must confirm in the Dashboard.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 reference documents `POST /v2/money_management/outbound_payments`. Supply `amount` with currency, `from` for the source Financial Account and balance type, and `to` for the payout destination. The recipient account must be configured as a recipient and have the capabilities and features required for this payment. Supply `recipient_verification` where recipient-name verification is mandated. If `hitl_confirmation_required` is returned, the requester must confirm in the Dashboard before execution. Creation returns an Outbound Payment object. The `2026-12-16.endive` USD example shows `livemode=false` and `status=processing`, which does not establish arrival (lines 11–29, 62–72, 78–85, 96–104, 110, 172–176, 187).",
+        "November 7, 2026 documented recipient amount and count limits and approval errors (lines 142–143, 170–172, 178–185). December 29, 2026 retains them and adds HTTP 400 `outbound_payment_amount_limit_exceeded` for an Outbound Payment and `transaction_limit_exceeded` for an Outbound Payment or Outbound Transfer that would exceed a sending limit on your account. Handle these separately from recipient limits. On HTTP 403 `hitl_confirmation_required`, the requester must confirm the operation in the Dashboard before it can execute (lines 143, 171–173, 180, 184–187). The example changes from `2026-10-28.endive` to `2026-12-16.endive` and replaces two test IDs with placeholders. Both captures retain the same required objects, non-live processing response and descriptor restrictions of 3–22 characters for most payout methods, 500 for FinancialAccount payout methods and no profanity (both dates, lines 14–27, 33–85, 99–100). These documentation changes do not date a rollout."
+      ]
+    },
+    "review": {
+      "job_id": "S1076",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The source, both answers and reciprocal caption are grounded in the supplied captures. Topic line 76 retains the verification and destination-default conditions documented on both dates at lines 96–97 and 120–121. The dated preview claims concern separate versions. December 29 lines 143, 180 and 187 support all three exact quotes, distinguish account sending limits from recipient limits and identify the requester’s conditional Dashboard confirmation duty. The comparison correctly preserves the descriptor bounds and distinguishes example changes from rollout or payment completion. No material omissions, stale instructions or local findings require correction.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1076-route"
+      ]
+    },
+    "review_sha256": "80b8e608176433043dd4f2ac4284ba08d8a24914f61fb6373992ddca5fb6d4a5",
+    "worker_sha256": "fe4a5f4c751e84454398f9b7a848e8bc548744d71c8f7ad0d228cfdfe893f12d",
+    "baseline": "0bc03d4e8e5c88af66d425183afc1ea70f8dce60b402c2b0e44b1d1c1556c6cf"
+  }
+}

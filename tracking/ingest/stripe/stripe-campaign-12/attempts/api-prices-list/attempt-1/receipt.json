@@ -1,0 +1,74 @@
+{
+  "job_id": "api-prices-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/prices/list",
+  "raw_path": "raw/stripe-api-prices-list-2026-11-07.md",
+  "raw_sha256": "f0f4399cd0cbc266a44bd84e2e2325fbbf73b8473dc4f3cd51cf1088832488f1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 93
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Returns a list of your active prices, excluding",
+      "location": "raw/stripe-api-prices-list-2026-11-07.md:7"
+    },
+    {
+      "text": "pass `false` to list all inactive prices",
+      "location": "raw/stripe-api-prices-list-2026-11-07.md:59"
+    },
+    {
+      "text": "Limit can range between 1 and 100, and the default is 10.",
+      "location": "raw/stripe-api-prices-list-2026-11-07.md:71"
+    },
+    {
+      "text": "You can specify up to 10 lookup_keys.",
+      "location": "raw/stripe-api-prices-list-2026-11-07.md:74"
+    },
+    {
+      "text": "If no more prices are available, the resulting array will be empty.",
+      "location": "raw/stripe-api-prices-list-2026-11-07.md:93"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 17–21 plus exact endpoint search",
+      "finding": "Routes to the Product and Price models. The specific List all prices capture did not surface."
+    },
+    {
+      "path": "wiki/sources/source-stripe-products-prices.md",
+      "scope": "Lines 39–53 and 93–95",
+      "finding": "Covers price types and Dashboard inline-price visibility. It does not state the API list’s active and inline result scope or lookup-key cap."
+    }
+  ],
+  "findings": [
+    "GET `/v1/prices` returns active Prices excluding inline Prices by default. The reference directs readers to `active=false` for inactive Prices.",
+    "Filters include created, currency, up to 10 lookup_keys, product, recurring fields and recurring versus one_time type.",
+    "Object ID cursors select previous or next results. Limit accepts 1–100, defaults to 10 and exhaustion yields empty data.",
+    "The example shows a test-mode active recurring monthly Price and has_more false."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The direct result-coverage contract can prevent an incomplete catalog inventory. The existing Product and Price source discusses Dashboard inline visibility but lacks this exact API exclusion and key-filter limit.",
+  "proposed_routing": "Add a dated List all prices API entry or integrate it under an explicit List Prices subsection in the Product and Price source, with the active default and inline omission prominent.",
+  "uncertainties": [
+    "The passage explicitly excludes inline prices from the active list and does not state whether inactive listing ever returns them.",
+    "The heading types created as object or integer while explanatory text describes a string containing an integer timestamp. The child query links are not captured nested schemas.",
+    "The capture does not specify exhaustive sort or failure behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/prices/list documents `GET /v1/prices` for listing active Prices excluding inline Prices, with `active=false` for inactive Prices (raw lines 5-16, raw lines 56-59). Optional filters include `created`, `currency`, up to ten `lookup_keys`, `product`, recurring fields, and `type` as `recurring` or `one_time`. The `created` parameter heading lists object or integer, while the description calls the scalar a string with an integer Unix timestamp (raw lines 61-65, raw lines 73-89). `ending_before` gets the previous page and `starting_after` the next. `limit` is 1–100 and defaults to 10. The `data` array is empty at exhaustion (raw lines 67-71, raw lines 82-93). The versioned example shows one test-mode active monthly Price and `has_more: false` (raw lines 11-16, raw lines 18-54). The capture does not state whether the inactive list can return inline Prices or describe an error contract (raw line 7, raw lines 56-93).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/prices/list via Stripe Product and Price models under a dedicated List Prices API heading. The wiki’s existing inline-price guidance covers Dashboard catalog visibility. The API result coverage has its own factual active default, inline exclusion on the active list, inactive opt-in, lookup-key ceiling and pagination (raw line 7, raw lines 56-93). Keep the example and enum bounded to the capture. Treat inline pricing and nested query links as navigation. Preserve the unspecified inactive-inline interaction and timestamp type wording (raw line 7, raw lines 58-62, raw lines 79-80)."
+  }
+}

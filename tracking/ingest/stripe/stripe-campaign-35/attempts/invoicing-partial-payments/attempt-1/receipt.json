@@ -1,0 +1,77 @@
+{
+  "job_id": "invoicing-partial-payments",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/invoicing/partial-payments",
+  "raw_path": "raw/stripe-invoicing-partial-payments-2026-11-07.md",
+  "raw_sha256": "9275ab0f99362ae3b6394148ecdc958f38529470d2053f18d37b1103f8c283b1",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 177
+    }
+  ],
+  "quotes": [
+    {
+      "location": "raw/stripe-invoicing-partial-payments-2026-11-07.md:27",
+      "text": "you can create and attach a separate PaymentIntent to your invoice."
+    },
+    {
+      "location": "raw/stripe-invoicing-partial-payments-2026-11-07.md:90",
+      "text": "Attaching a `succeeded` PaymentIntent to an invoice updates the invoice immediately."
+    },
+    {
+      "location": "raw/stripe-invoicing-partial-payments-2026-11-07.md:96",
+      "text": "Partial payments aren’t supported for subscription invoices that are"
+    },
+    {
+      "location": "raw/stripe-invoicing-partial-payments-2026-11-07.md:118",
+      "text": "When an invoice has `open` or `paid` payments, you can’t void or"
+    },
+    {
+      "location": "raw/stripe-invoicing-partial-payments-2026-11-07.md:145",
+      "text": "Stripe automatically credits the excess funds to the customer’s"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-10",
+      "finding": "Routes to Stripe's index"
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/invoices",
+      "finding": "Routes Attach Payment and Invoice object, with no partial-payment integration source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-attach-payment.md",
+      "scope": "When a PaymentIntent is credited",
+      "finding": "Exact attach timing, with a fixture discrepancy."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoice-payment-object.md",
+      "scope": "Default InvoicePayment; Requested and paid amounts",
+      "finding": "Existing default payment edit/cancel restrictions and amount distinctions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-credit-notes-create.md",
+      "scope": "Credit allocation and existing refunds",
+      "finding": "Additional post-payment allocation options relative to this partial payment example."
+    }
+  ],
+  "findings": [
+    "Partial charge and attach workflow with identity matching, subscription scope and restrictions on invoice actions.",
+    "Overpayment credit handling and refund recovery, plus invoice versus InvoicePayment display and state caveats."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Attach endpoint and InvoicePayment already explain mechanics. The guide adds subscription availability, portal and status distinctions, action restrictions and overpayment recovery.",
+  "proposed_routing": "Add dated partial-payments workflow under wiki/stripe-index.md#api/invoices with InvoicePayment and Credit Note links.",
+  "uncertainties": [
+    "The guide says full payment makes the invoice paid, then says subscription invoice status does not change after a payment is applied. It also describes partly paid edit actions after saying open or paid payments block editing. Preserve the distinction and scope without universalizing either sentence.",
+    "The guide's refund behavior is narrower than the API Credit Note allocation options."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/invoicing/partial-payments — The November 7, 2026 guide allows a Dashboard charge against an open invoice with a saved method and amount up to the remainder. Finalization creates a default payment whose Intent cannot be edited directly. For API partial payment create a separate Intent in the same currency and with matching `customer_account` or `customer`, and pass its client secret to the front end. Attach it to add an InvoicePayment. A succeeded Intent credits immediately; otherwise wait for success to update paid/remaining. A full payment sets the Invoice paid (raw lines 9-90). Active subscription invoices use `send_invoice`; auto-charge partial payment is private preview, outside baseline support. A fully paid subscription invoice requires `amount_remaining=0` and status paid (raw lines 92-110). A payment's `open` or `paid` status blocks void/edit per the guide; an open payment blocks marking uncollectible. Cancel a nondefault Intent to cancel its open InvoicePayment. The capture also says status for subscription invoices won’t change after a payment is applied and lists certain partial invoice edits. Those lines need scoping against its preceding rules. Portal shows partly paid, overdue takes precedence, and API fields supply amounts and payments (raw lines 112-139). Multiple open payments risk overpayment; Stripe credits excess as `invoice_overpaid`. A custom refund flow uses `invoice.overpaid` and current customer credit before subtracting it and creating a refund. For credit-note refunds, `refund_amount` targets the most recent payment and can fail if already refunded or insufficient; create and link separate `refunds` when needed (raw lines 141-169). NetSuite connector does not support partial payments; Hosted Invoice Page needs an enabled setting (raw lines 171-177). The capture does not execute a payment or settle its status/edit tensions.",
+    "Q2": "https://docs.stripe.com/invoicing/partial-payments — Use `source_required` under `wiki/stripe-index.md#api/invoices`. Link `wiki/sources/source-stripe-api-invoices-attach-payment.md#When a PaymentIntent is credited`, `wiki/sources/source-stripe-api-invoice-payment-object.md#Default InvoicePayment` and `wiki/sources/source-stripe-api-credit-notes-create.md#Credit allocation and existing refunds`. Retain separate status layers, explicit subscription and private-preview boundaries, invoice actions and overpayment credit/remedy (raw lines 79-123, raw lines 125-167). Keep credit-note example language separately scoped from the wider API allocation route. The preview form and other integration links are navigational to their exact access and product details (raw line 77, raw lines 98-108, raw lines 163-177)."
+  }
+}

@@ -2,14 +2,34 @@
 title: "Stripe — Radar Supported Attributes"
 type: source
 date_ingested: 2026-05-10
-date_updated: 2026-11-24
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/radar/rules/supported-attributes"
 raw_files:
+  - "stripe-radar-rules-supported-attributes-2026-12-29.md"
   - "stripe-radar-rules-supported-attributes-2026-11-07.md"
   - "stripe-radar-rules-supported-attributes-2026.md"
 tags: [stripe, radar, rules, attributes, reference, velocity, fingerprint, ip, email, distance, platform]
 ---
+
+## December 29, 2026 · Supported attributes
+
+Merchants can target any payment method Radar supports for their account, including `bacs_debit` where supported. Radar treats method-specific non-Boolean attributes as missing on other methods, so rules that depend on them cannot act on those transactions.
+
+- The private-preview `bank_initiated_return_score` estimates return-related payment failure from 0 to 99. It covers ACH Direct Debit using `us_bank_account` and SEPA Direct Debit for businesses processing bank payments through Stripe. Legacy `ach_debit` is excluded. In private preview, rerouted payments count toward `blocked_transactions_*`, including fingerprint counters, without affecting charges-only blocked counters.
+- Stripe can detect free trials through Checkout or Billing. Integrators can also set `radar_options.is_free_trial` to `true` when creating a SetupIntent or PaymentIntent. `billing_reason` is missing without an associated invoice carrying a billing reason. Radar Plus and Pro expose Mastercard’s virtual-card identification from its authorization response. A `false` result or type `none` leaves physical status unconfirmed.
+
+November 7, 2026 described Accounts v2 as generally available for Connect. December 29, 2026 includes Global Payouts as well. Both place other Stripe users in public preview, require preview participants to specify a preview version and recommend customer-configured Account objects for most use cases (both dates, lines 9–15).
+
+November listed three `payment_method_type` values. December makes them examples, adds `bacs_debit` and explicitly ties support to the account (November line 170, December line 172). December adds the private-preview bank return score and reroute counting guidance while retaining the three recommended fraud scores and separate charge and transaction scopes (November lines 33–41, 450–455, December lines 33–42, 456–463). Radar Pro’s free-trial abuse levels gain `elevated` and lose the explicit card-only wording, which leaves non-card coverage uncertain. December explicitly limits name verification to cards and retains card-only bot and refund abuse attributes (November lines 213–216, December lines 215–218).
+
+December resolves the earlier counter description discrepancies. `refund_count_on_card_all_time` covers refunds associated with the card over the past five years, where November described a billing address. In both Connect transaction and account rules, `usd_amount_disputed_for_account_daily` refers to the past day instead of the past week. `usd_amount_refunded_for_account_monthly` and `usd_amount_refunded_for_account_weekly` refer to the past month and past week respectively, where November described the past day for both. These corrections establish the documented scope only (November lines 408, 706, 726–727, 791, 817–818, December lines 414, 716, 736–737, 801, 827–828).
+
+Evidence — [[raw/stripe-radar-rules-supported-attributes-2026-12-29|Supported attributes, December 29]] · December 29, 2026 lines 9–15, 31–42, 167–184, 209–218, 224–228, 256–258, 289–290, 414–417, 456–463, 683–697, 716, 736–737, 768–777, 801–804, 827–832 and 845–891.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -60,6 +80,8 @@ Applies to cards, ACH and SEPA. See `authorized/blocked/declined_transactions_pe
 
 `crypto_fingerprint`, `crypto_payins_network`, `crypto_payins_token_currency`
 
+- [[raw/stripe-changelog-dahlia-2026-03-25-adds-crypto-fingerprint-support-to-radar-value-list-items-2026-11-07]] — 2026-03-25.dahlia reference. Dated Radar crypto wallet fingerprint list item enum.
+
 ## Connect and Treasury Rules
 
 - **Transaction rules** can review, block or allow connected-account transactions. May names destination charges and separate charges and transfers, and requires Radar for Platforms access for direct charges. November lists all three charge types under charge-type and Radar-tier conditions. The [[raw/stripe-radar-risk-settings-2026-11-07|November 7, 2026 Risk Settings capture]] separately describes merchant-of-record scope and the platform controls that determine whose Radar rules apply to connected-account direct charges. That configuration applies only to connected accounts controlled solely by the platform.
@@ -76,6 +98,8 @@ Applies to cards, ACH and SEPA. See `authorized/blocked/declined_transactions_pe
 - [[source-stripe-radar-rules]] — how to build rules using these attributes
 
 ## Raw Sources
+
+- [[raw/stripe-radar-rules-supported-attributes-2026-12-29|December 29, 2026 · Supported attributes]]
 
 - [[raw/stripe-radar-rules-supported-attributes-2026-11-07|November 7, 2026 Supported Attributes reference]]
 - [[stripe-radar-rules-supported-attributes-2026]] — May 10, 2026 verbatim supported attributes reference (827 lines)

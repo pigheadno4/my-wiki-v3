@@ -1,0 +1,201 @@
+{
+  "hashes": {
+    "concept": "f0397a5f52a5985c43524787dfa5b089e01cc344dacd8e307c7b332c76ddccea",
+    "previous": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "current": "19e9fad9f97ef3172cda8386b36bb1d01196d7ea2db47e37c27c42c1d4381aff"
+  },
+  "title": "Save a customer's payment method when they use it for a payment",
+  "aliases": [
+    "save-during-payment"
+  ],
+  "matches": [
+    {
+      "line": 150,
+      "heading": "## Save Payment Method",
+      "text": "// On create: setup_future_usage: 'off_session'",
+      "previous": null,
+      "current": {
+        "line": 197,
+        "heading": "## Save only payment methods that support reuse [Server-side]",
+        "text": "Instead, you can save payment method details only when a customer selects a payment method that supports it. For example, if you accept both card payments and Giropay (which you can’t reuse), configure `setup_future_usage=off_session` on the `payment_method_options[card]` object.",
+        "changed": true
+      }
+    },
+    {
+      "line": 56,
+      "heading": "## Core Flow",
+      "text": "1. **Server**: `stripe.paymentIntents.create({ amount, currency, automatic_payment_methods: { enabled: true } })` → returns `client_secret`",
+      "previous": null,
+      "current": {
+        "line": 80,
+        "heading": "# Find your keys at https://dashboard.stripe.com/apikeys.",
+        "text": "    automatic_payment_methods: {enabled: true},",
+        "changed": true
+      }
+    },
+    {
+      "line": 125,
+      "heading": "## Webhook Events",
+      "text": "**Delayed notification payment methods** (9 methods — funds not immediate): Bacs Direct Debit, Bank transfers, Boleto, Canadian pre-authorized debits, Konbini, OXXO, Pay by Bank, SEPA Direct Debit, ACH Direct Debit. For these, generally delay fulfillment until `payment_intent.succeeded` fires (may be days after `processing`).",
+      "previous": null,
+      "current": {
+        "line": 332,
+        "heading": "### Test charging a saved SEPA Debit PaymentMethod",
+        "text": "SEPA Direct Debit is a [delayed notification](https://docs.stripe.com/payments/payment-methods.md#payment-notification) payment method that transitions to an intermediate `processing` state before transitioning several days later to a `succeeded` or `requires_payment_method` state.",
+        "changed": true
+      }
+    },
+    {
+      "line": 95,
+      "heading": "## PaymentIntent Statuses",
+      "text": "| `requires_action` | The customer must take an additional step. Examples include 3DS and redirects. |",
+      "previous": null,
+      "current": {
+        "line": 307,
+        "heading": "#### Cards",
+        "text": "| Credit card | The card setup succeeds and doesn’t require *authentication* (Strong Customer Authentication (SCA) is a regulatory requirement in effect as of September 14, 2019, that impacts many European online payments. It requires customers to use two-factor authentication like 3D Secure to verify their purchase). | Fill out the credit card form using the credit card number `4242 4242 4242 4242` with any expiration, CVC, and postal code. |",
+        "changed": true
+      }
+    },
+    {
+      "line": 220,
+      "heading": "## Sources",
+      "text": "- [[source-stripe-migrate-payment-methods-dashboard]] — Migrate to Dashboard payment methods: remove payment_method_types, Google Pay disabled by default, delayed notification PM list + webhook pattern",
+      "previous": null,
+      "current": {
+        "line": 332,
+        "heading": "### Test charging a saved SEPA Debit PaymentMethod",
+        "text": "SEPA Direct Debit is a [delayed notification](https://docs.stripe.com/payments/payment-methods.md#payment-notification) payment method that transitions to an intermediate `processing` state before transitioning several days later to a `succeeded` or `requires_payment_method` state.",
+        "changed": true
+      }
+    },
+    {
+      "line": 154,
+      "heading": "## Save Payment Method",
+      "text": "The April and November 2026 Setup Intents guides separately describe no-charge setup. `SetupIntent.usage` uses `on_session` for customer-present-only reuse and `off_session` for off-session or mixed use. It defaults to `off_session`. Get an agreement for off-session charging and bring the customer back online if the issuer requires authentication on a later off-session card payment. See [[source-stripe-payment-intents#Saving a payment method|the Setup Intents guide summary]].",
+      "previous": null,
+      "current": {
+        "line": 197,
+        "heading": "## Save only payment methods that support reuse [Server-side]",
+        "text": "Instead, you can save payment method details only when a customer selects a payment method that supports it. For example, if you accept both card payments and Giropay (which you can’t reuse), configure `setup_future_usage=off_session` on the `payment_method_options[card]` object.",
+        "changed": true
+      }
+    },
+    {
+      "line": 243,
+      "heading": "## Sources",
+      "text": "- [[source-stripe-api-payment-intents-object]] — November 2026 object reference for compatible methods, Customer and Account fields, diagnostics and related Charge and Payment Record IDs.",
+      "previous": null,
+      "current": {
+        "line": 234,
+        "heading": "## Charge the saved payment method later [Server-side]",
+        "text": "To find a payment method to charge, list the payment methods associated with your customer. This example lists cards, but you can list any supported [type](https://docs.stripe.com/api/payment_methods/object.md#payment_method_object-type).",
+        "changed": true
+      }
+    },
+    {
+      "line": 269,
+      "heading": "## December 2026 documentation",
+      "text": "- [[source-stripe-payments-without-auth#December 29, 2026 · Card payments without bank authentication|Card payments without bank authentication]] — Stripe’s December 2026 guide to synchronous US and Canadian card payments explains the card-only PaymentIntent restriction for `error_on_requires_action`.",
+      "previous": null,
+      "current": {
+        "line": 264,
+        "heading": "#### Customers v1",
+        "text": "- Set [off_session](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-off_session) to true to indicate that the customer isn’t in your checkout flow to respond to any authentication requests. If, during your checkout flow, a partner (such as a card issuer or bank) requests authentication, Stripe requests exemptions using customer information from a previous *on-session* (A payment is described as on-session if it occurs while the customer is actively in your checkout flow and able to authenticate the payment method) transaction. If the conditions for exemption aren’t met, the `PaymentIntent` might throw an error.",
+        "changed": true
+      }
+    },
+    {
+      "line": 245,
+      "heading": "## Sources",
+      "text": "- [[source-stripe-payment-intents#August 2025 Basil PaymentIntent payment method exclusions|August 2025 Basil PaymentIntent payment method exclusions]] — August 2025 Basil changelog for transaction-level method exclusions on PaymentIntent Create and the object.",
+      "previous": null,
+      "current": {
+        "line": 264,
+        "heading": "#### Customers v1",
+        "text": "- Set [off_session](https://docs.stripe.com/api/payment_intents/create.md#create_payment_intent-off_session) to true to indicate that the customer isn’t in your checkout flow to respond to any authentication requests. If, during your checkout flow, a partner (such as a card issuer or bank) requests authentication, Stripe requests exemptions using customer information from a previous *on-session* (A payment is described as on-session if it occurs while the customer is actively in your checkout flow and able to authenticate the payment method) transaction. If the conditions for exemption aren’t met, the `PaymentIntent` might throw an error.",
+        "changed": true
+      }
+    },
+    {
+      "line": 236,
+      "heading": "## Sources",
+      "text": "- [[source-stripe-legacy-apis#Capture a legacy Charge API|Capture a legacy Charge API]] — November 2026 endpoint reference for the deprecated Charge-level capture method and its errors.",
+      "previous": null,
+      "current": {
+        "line": 144,
+        "heading": "# Find your keys at https://dashboard.stripe.com/apikeys.",
+        "text": "Your Elements instance uses the CustomerSession’s *client secret* (A client secret is used with your publishable key to authenticate a request for a single object. Each client secret is unique to the object it's associated with) to access that customer’s saved payment methods. [Handle errors](https://docs.stripe.com/error-handling.md) properly when you create the CustomerSession. If an error occurs, you don’t need to provide the CustomerSession client secret to the Elements instance, as it’s optional.",
+        "changed": true
+      }
+    }
+  ],
+  "compared": 137,
+  "covered_lines": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    23,
+    30,
+    54,
+    55,
+    56,
+    57,
+    67,
+    89,
+    94,
+    95,
+    96,
+    113,
+    124,
+    125,
+    126,
+    129,
+    147,
+    149,
+    150,
+    151,
+    153,
+    154,
+    155,
+    158,
+    165,
+    169,
+    173,
+    177,
+    181,
+    189,
+    194,
+    219,
+    220,
+    221,
+    235,
+    236,
+    237,
+    242,
+    243,
+    244,
+    245,
+    246,
+    249,
+    268,
+    269,
+    270
+  ],
+  "owner": "wiki/sources/source-stripe-save-during-payment-elements.md",
+  "path": "wiki/concepts/stripe-payment-intents.md",
+  "job": "S3698"
+}

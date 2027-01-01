@@ -2,13 +2,30 @@
 title: "Stripe: Canadian Pre-Authorized Debit Payments (ACSS)"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/acss-debit"
 raw_files:
+  - "stripe-payments-acss-debit-2026-12-29.md"
   - "stripe-payments-acss-debit-2026-11-07.md"
   - "stripe-acss-debit-2025.md"
 tags: [stripe, acss, acss-debit, canada, cad, bank-debit, mandates, pad, disputes, refunds, connect]
 ---
+
+## December 29, 2026 · Canadian pre-authorized debit payments
+
+Businesses in Canada and the US can accept Stripe pre-authorized debits from customers in Canada with Canadian bank accounts after bank verification and mandate acceptance. The December guide names Financial Connections as an instant verification option and distinguishes Billing subscriptions from Checkout subscription mode.
+
+- Use CAD unless the account accepts USD debits. The minimum is 0.50 in the applicable currency and the default maximum is 999,999.99. Only Stripe-enabled increased limits allow up to 9,999,999.99 for two-decimal currencies. Merchant or platform Risk limits can lower the maximum.
+- The API matrix marks off-session payments unsupported and adds a private preview label. The guide separately documents invoice and subscription reuse with `default_for` set to `['invoice', 'subscription']`. Checkout supports payment and setup modes only.
+
+On November 7, 2026, Stripe described instant verification without naming Financial Connections, listed Billing generally and marked off-session payments unsupported (lines 13, 210–224, 286–290). On December 29, 2026, Stripe explicitly named Financial Connections, listed Subscriptions under Billing and added a private preview label beside the unchanged unsupported mark (lines 22–24, 213–223). Both captures exclude Checkout subscription mode and require asynchronous payment confirmation (November lines 238–242, 302–311 and December lines 243–247, 307–316).
+
+Evidence — [[raw/stripe-payments-acss-debit-2026-12-29|Canadian pre-authorized debit payments, December 29]] · December 29, 2026 lines 9–24, 28–31, 35–44, 45–55, 178–180, 213–223, 243–247 and 289–316
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -55,6 +72,8 @@ The descriptor uses the first 15 alphanumeric characters on bank statements and 
 - [[stripe]] — company page
 
 ## Raw Sources
+
+- [[raw/stripe-payments-acss-debit-2026-12-29|December 29, 2026 · Canadian pre-authorized debit payments]]
 
 - [[raw/stripe-payments-acss-debit-2026-11-07|November 7, 2026 Canadian PAD guide]] — full webpage content (346 lines)
 - [[raw/stripe-acss-debit-2025|May 2, 2026 Canadian PAD guide]] — historical webpage content (271 lines; three local flow diagrams)

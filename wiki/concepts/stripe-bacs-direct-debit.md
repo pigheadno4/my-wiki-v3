@@ -9,7 +9,7 @@ tags: [stripe, bacs, bank-debit, uk, gbp, mandates, disputes]
 
 Bacs Direct Debit lets businesses in the November 2026 supported-location list debit customers' UK bank accounts in GBP under a Direct Debit Instruction mandate. API enum: `bacs_debit`. It is reusable and delayed; disputes are final and cannot be countered or appealed. The May guide described UK Stripe businesses and an outside-UK platform path for UK connected accounts; see [[source-stripe-bacs-direct-debit]] for the dated change.
 
-**Currency/customer**: GBP presentment and GB bank-account customers. **Merchant location**: May listed UK Stripe accounts plus outside-UK platforms for UK connected accounts; November lists additional supported merchant countries and cross-border coverage, subject to approval, identity verification and account/MCC conditions.
+**Currency/customer**: GBP presentment and GB bank-account customers. **Merchant location**: May listed UK Stripe accounts plus outside-UK platforms for UK connected accounts; November lists additional supported merchant countries and cross-border coverage, subject to approval, identity verification and account/MCC conditions. The [[source-stripe-bacs-direct-debit#December 29, 2026 · Bacs Direct Debit payments|December 29 Bacs guide]] also lists Switzerland, Hong Kong and Japan as business locations. The customer still needs a UK bank account and presentment stays in GBP.
 
 ## Limits
 
@@ -40,9 +40,15 @@ Mandate events:
 | `mandate.updated` | Rejected, canceled, or reactivated by Bacs network | Yes, if new status is `active` |
 | `payment_method.automatically_updated` | Customer's bank account details changed | Yes |
 
+- [[source-stripe-api-mandates-object#February 2026 Clover Bacs mandate display name and service user number|February 2026 Clover Bacs mandate display name and service user number]] — February 2026 Clover adds display name and service user number readback to the Bacs Mandate details.
+
 ## Debit Notifications
 
-Bacs requires notice when bank details are collected/confirmed and before each debit. May said Stripe emailed by default; November excepts enterprise accounts with a custom service user number (SUN) from Stripe's default sending. Sending your own notices requires eligibility and approval. These mandate/advance-debit notices are not payment-success receipts; the SUN exception does not remove the notice duty.
+> [!warning] Contradiction
+> The November 7 customization guide qualifies the general notice rule. When both the recurring amount and schedule stay unchanged, one advance notice before the first payment can cover subsequent debits. Include the collection frequency. See [[source-stripe-payments-bacs-debit-email-customization]].
+
+
+Bacs requires notice when bank details are collected/confirmed and generally before each debit, subject to the recurring-payment exception above. May said Stripe emailed by default; November excepts enterprise accounts with a custom service user number (SUN) from Stripe's default sending. Sending your own notices requires eligibility and approval. These mandate/advance-debit notices are not payment-success receipts; the SUN exception does not remove the notice duty.
 
 ## Disputes
 
@@ -114,6 +120,18 @@ The 2026-05-13 and 2026-11-07 Bacs subscription guide documents a Checkout path 
 
 ## Sources
 
+- [[source-stripe-payments-bacs-debit-email-customization]] — November 7, 2026 guide to custom Bacs notification approval, mandatory email content, webhook timing and combined notices. For recurring debits with an unchanged amount and schedule, one advance notice before the first payment suffices.
+- [[source-stripe-payments-bacs-debit-export-data]] — November 7, 2026 guide to outbound Bacs bulk changes, sponsor bank approvals, payer notice and secure data transfer. Customers can continue with the new processor without renewed authorization. Stripe’s cancellation cutoff is disputed within the guide.
+- [[source-stripe-payments-bacs-debit-mandate-collection-requirements]] — November 7, 2026 guide to merchant-hosted online Bacs mandate forms, including payer information, prescribed checkbox wording, required disclosures and setup confirmation timing.
+- [[source-stripe-payments-bacs-debit-save-bank-details]] — November 7, 2026 hosted Checkout guide for saving Bacs bank details in `setup` mode, retrieving the PaymentMethod through the SetupIntent, checking mandate usability and initiating later debits.
+
+
 - [[source-stripe-bacs-direct-debit]] — 2026-05-02 and 2026-11-07 Bacs overview: dated merchant scope and limits, DDI mandate/notice conditions, delayed outcomes, refunds/disputes, Connect, branding and retries
 - [[source-stripe-bacs-accept-payment]] — May 2, 2026 full Checkout and web Elements Bacs payment guide, including delayed payment states, sandbox cases, optional target dates, and mandate prefix rules; November 7 capture is a Checkout/Elements variant index for navigation only.
 - [[source-stripe-subscriptions-bacs-debit]] — Bacs subscription Checkout guide (2026-05-13 and 2026-11-07): delayed fulfillment, sandbox-copy change, nine test accounts, and deprecated dynamic tax-rate field
+
+## December 2026 documentation
+
+- [[source-stripe-subscriptions-bacs-debit#December 29, 2026 · Set up a subscription with Bacs Direct Debit|Set up a subscription with Bacs Direct Debit]] — December 29, 2026 Stripe Checkout guide for Bacs Direct Debit subscriptions, delayed payment confirmation and local webhook testing
+
+- [[source-stripe-bacs-direct-debit#December 29, 2026 · Bacs Direct Debit payments|Bacs Direct Debit payments]] — Stripe Bacs Direct Debit guide, 2026-12-29, covering UK account mandates, delayed GBP payment outcomes, refund handling and Connect branding.

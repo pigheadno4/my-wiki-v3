@@ -2,12 +2,29 @@
 title: "Stripe — List Stripe App installs"
 type: source
 date_ingested: 2026-11-29
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/api/apps/installs/list"
 raw_files:
+  - "stripe-api-apps-installs-list-2026-12-29.md"
   - "stripe-api-apps-installs-list-2026-11-07.md"
 tags: [stripe, stripe-apps, app-installs, connect, authorization, pagination]
 ---
+
+## December 29, 2026 · List all app installs
+
+`GET /v1/apps/installs` lists app installs visible to the caller. With the app’s managed-sandbox key and an `app` filter, results span every sandbox and also include that app’s legacy test mode installs when the developer has no legacy test mode.
+
+- An app developer using its own key and filtering by its own app can list installs across installing accounts and narrow them with `account`. Other lists accept only the authenticated account for `account`.
+- A developer using `Stripe-Account` and filtering by its app sees that connected account’s installs of the app. An embedding platform acting on a connected account sees only installs it created there. Other callers see their own account’s installs. Live keys list live installs and test keys list test installs.
+
+On 2026-11-07, line 7 documented all sandboxes for the app’s managed-sandbox key with an `app` filter. On 2026-12-29, line 7 also includes that app’s legacy test mode installs when the developer has no legacy test mode. The example changed from `2026-10-28.endive` to `2026-12-16.endive` and added a trailing colon to the curl username argument (both captures, lines 13–14). The parameters and return contract are unchanged (both captures, lines 65–117).
+
+Evidence — [[raw/stripe-api-apps-installs-list-2026-12-29|List all app installs, December 29]] · Lines 7–16 cover caller scope and the example request. Parameters, lines 67–71, covers `account` and `app`. Returns, line 117, describes the `data` array.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -31,6 +48,8 @@ The reference also lists `approval_required` for pending permissions, Content Se
 
 The result includes a `data` array of up to `limit` install objects and the sample envelope shows `has_more`. The guide says the array is empty if no more app installs are available (raw lines 19–63 and 115–117).
 
+- [[source-stripe-api-apps-installs#September 2026 Endive Apps Install API]] — 2026-09-30.endive reference. Dated App Install operations, filters and events.
+
 ## Related Pages
 
 - [[stripe]]
@@ -39,5 +58,7 @@ The result includes a `data` array of up to `limit` install objects and the samp
 - [[source-stripe-api-apps-installs-create]] — installation actors and channels
 
 ## Raw Sources
+
+- [[raw/stripe-api-apps-installs-list-2026-12-29|December 29, 2026 · List all app installs]]
 
 - [[raw/stripe-api-apps-installs-list-2026-11-07|List app installs API reference, captured 2026-11-07]]

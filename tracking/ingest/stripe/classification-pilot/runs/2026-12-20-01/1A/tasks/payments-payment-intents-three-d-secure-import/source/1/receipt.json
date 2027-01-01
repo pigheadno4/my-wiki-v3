@@ -1,0 +1,57 @@
+{
+  "job_id": "payments-payment-intents-three-d-secure-import",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe Docs — Import 3D Secure results\"\ntype: source\ndate_ingested: 2026-05-08\noriginal_format: webpage\nraw_files:\n  - \"stripe-payments-payment-intents-three-d-secure-import-2026-11-07.md\"\n  - \"stripe-3ds-import-2025.md\"\ntags: [stripe, 3d-secure, 3ds-import, travel, cryptogram, cartes-bancaires, pci-dss, exemption]\ndate_updated: 2026-12-20\n---\n\n## November 2026 · payments/payment-intents/three-d-secure-import\n\nThe 2026-11-07 guide explains how businesses receiving card details and cryptograms from travel aggregators or using third-party 3DS providers can import external authentication results into PaymentIntents and SetupIntents. It changes the 2026-05-08 beta designation for other supported card-payment countries to private preview and clarifies the sandbox scope of exemption tests. The payment, future-payment setup, exemption and raw card access instructions remain materially unchanged.\n\n> [!WARNING]\n> The historical summary overstates availability and confirmation requirements. Neither capture labels the listed markets GA. The two confirmation flags apply together to the documented PaymentIntent import paths. Future-payment setup has separate SetupIntent instructions.\n\n- **Availability — Import 3D Secure results, L16–35.** Both captures list AU, CA, CH, EU, GB, HK, MX, NZ, SG and US as available and exclude IN, MY and TH. For remaining countries where Stripe supports card payments, the 2026-05-08 guide says beta and the 2026-11-07 guide says private preview.\n- **Provider values — Import 3D Secure results, L37.** The guide requires the parameters supplied in `payment_method_options.card.three_d_secure` to match the external 3DS provider’s returned values exactly. The examples show `version`, `electronic_commerce_indicator`, `cryptogram` and `transaction_id`.\n- **Payment imports — Process a payment with card details and Process a payment with a PaymentMethod.** Create and confirm a PaymentIntent in one API call with the 3DS details and either server-handled card details or a PaymentMethod ID. Set `confirm=true` at creation and `error_on_requires_action=true` at confirmation to prevent another Stripe 3DS request during a soft decline. The guide recommends raw card data when processing a payment shortly after tokenization, subject to raw card API access requirements.\n- **Future payments — Set up future payments, L99.** Create and confirm a SetupIntent with the non-payment authentication cryptogram and either card details or a PaymentMethod ID. The guide distinguishes identity verification and account confirmation from payment authentication during a transaction.\n- **Low-risk exemptions — Import 3DS exempted outcomes.** Flag an external low-risk SCA exemption with `exemption_indicator=low_risk`. Stripe requests the exemption from the issuer if its real-time transaction risk analysis supports doing so. Expand `latest_charge` and inspect `payment_method_details.card.three_d_secure.exemption_indicator_applied` to determine whether Stripe requested the exemption. This field describes Stripe’s request, not issuer approval.\n- **Cartes Bancaires — Importing Cartes Bancaires outcomes.** For both PaymentIntents and SetupIntents, explicitly pass the authenticated network using `network=cartes_bancaires` and supply the cryptogram calculation algorithm in `cb_avalgo`. The field table identifies additional recommended data to include when available, including ECI, the exemption bitmap, risk score, authentication response status and challenge indicator.\n- **Granted Cartes Bancaires exemptions — Exemptions with Cartes Bancaires.** Submit `cb_exemption`, `exemption_indicator` or both when an SCA exemption was granted through 3DS. If `cb_exemption` is available, the guide recommends sending it alone so Stripe can infer the indicator. If both are supplied, they must agree. Stripe rejects `exemption_indicator=none` paired with a low-risk `cb_exemption` bitmap. Stripe reassesses the transaction when either field indicates a low-risk exemption based on acquirer transaction risk analysis.\n- **Sandbox behavior — Testing, Exemptions granted through 3DS and Cartes Bancaires.** The simulation accepts any correctly formatted 3DS result. The November guide explicitly scopes the exemption test to a sandbox. The usual `exemption_indicator_applied=true` result has a documented exception. Card `4000 0000 0001 6123` with `exemption_indicator=low_risk` simulates a failed internal risk check and returns false. It is also the only listed test card returning false for a low-risk `cb_exemption`. The Card numbers, Tokens and PaymentMethods tables provide co-badged test inputs.\n- **Raw card access and costs — Raw PAN usage.** Access requires PCI DSS compliance validation, submission to Stripe’s review process and agreement to maintain additional controls beyond Stripe’s default security settings. For custom-priced accounts that specify Stripe as the acquirer in the 3DS request, Stripe passes through applicable 3DS network costs under the account’s agreement.\n- **Example changes — Process a payment with card details, Process a payment with a PaymentMethod and Set up future payments.** The November cURL examples replace the May Node examples, add `return_url` and omit `payment_method_types`. These sample changes do not establish changes to API requirements.\n\n## Summary\n\nIntegration guide for importing external 3DS authentication results into Stripe's Payment Intents API. Used by travel industry (aggregators like Expedia/Sabre) or businesses using third-party 3DS providers.\n\n## Key Facts\n\n- **Availability**: AU/CA/CH/EU/GB/HK/MX/NZ/SG/US (GA); beta elsewhere; excluded: IN/MY/TH\n- **Raw card data**: requires PCI DSS validation + Stripe review process\n- **Always required**: `confirm: true` + `error_on_requires_action: true`\n- **3DS params**: `payment_method_options.card.three_d_secure: { version, electronic_commerce_indicator, cryptogram, transaction_id }`\n\n## Three Integration Paths\n\n1. **Raw card data**: `payment_method_data.card` + `three_d_secure` in one PaymentIntent\n2. **PaymentMethod ID**: existing `payment_method` + `three_d_secure`\n3. **SetupIntent** (future payments): non-payment authentication cryptogram\n\n## Exemption Import\n\nSet `exemption_indicator: 'low_risk'` → Stripe re-assesses via TRA. Check `exemption_indicator_applied` on Charge via `expand: ['latest_charge']`.\n\n## Cartes Bancaires\n\nMust add `network: 'cartes_bancaires'` plus:\n\n| Field | Required |\n| --- | --- |\n| `cb_avalgo` | Required |\n| `cb_exemption` | Optional |\n| `cb_score` | Optional |\n| `ares_trans_status` | Optional |\n| `requestor_challenge_indicator` | Optional |\n| `electronic_commerce_indicator` | Optional |\n\n## Test Values\n\nCard: `4000002760003184` or `pm_card_authenticationRequired`\n\nSample (v2.1.0): ECI=`02`, cryptogram=`M6+990I6FLD8Y6rZz9d5QbfrMNY=`, txn_id=`5f5d08f2-...`\n\nSample (v2.2.0): ECI=`05`, cryptogram=`4BQwsg4yuKt0S1LI1nDZTcO9vUM=`, txn_id=`f879ea1c-...`\n\nCartes Bancaires test cards: `4000002500001001` (CB/Visa), `5555552500001001` (CB/MC), `4000000000016123` (exempt not applied)\n\n## Related Pages\n\n- [[stripe-3d-secure]] — 3D Secure concept page (Import 3DS section)\n- [[source-stripe-standalone-3ds]] — Standalone 3DS (run auth on Stripe for any PSP)\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n- [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-11-07|payments/payment-intents/three-d-secure-import · 2026-11-07]]\n\n- [[stripe-3ds-import-2025]] — verbatim webpage content (354 lines; standard linter reformatting)\n",
+  "quotes": [
+    {
+      "text": "(Private preview) All other countries in which Stripe supports card payments.",
+      "location": "# Import 3D Secure results, L29"
+    },
+    {
+      "text": "the parameters set in the `three_d_secure` object must identically match the values returned by your 3DS provider.",
+      "location": "# Import 3D Secure results, L37"
+    },
+    {
+      "text": "Create and confirm a PaymentIntent with the PaymentMethod ID and 3DS details in one API call.",
+      "location": "## Process a payment with a PaymentMethod"
+    },
+    {
+      "text": "include the non-payment authentication cryptogram and either the card details or PaymentMethod ID",
+      "location": "## Set up future payments, L99"
+    },
+    {
+      "text": "If there’s a mismatch where `exemption_indicator=none` and the bitmap in `cb_exemption` indicates that the applied exemption is a low risk exemption, Stripe rejects the request.",
+      "location": "### Exemptions with Cartes Bancaires, L222"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "payments-payment-intents-three-d-secure-import",
+        "target_path": "wiki/concepts/stripe-3d-secure.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "Sources",
+        "proposed_markdown": "- [[source-stripe-3ds-import]] — Update the existing Import 3DS Results (External Auth) section in stripe-3d-secure and retain its source route. Replace GA with available, preserve the 2026-05-08 beta designation as historical and record private preview on 2026-11-07 for remaining supported markets outside the exclusions. Scope the paired flags to PaymentIntent imports and distinguish SetupIntent non-payment authentication. Include exact provider matching, additional raw PAN controls and the conditional Cartes Bancaires exemption requirements. Keep standalone 3DS availability separate.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The historical source and concept both use an unsupported GA label and describe the paired confirmation flags as universally required. Preserve the dated body with the explicit correction.",
+          "Both captures link the PaymentIntent `confirm` instruction to a SetupIntent API reference. The surrounding instructions and examples explicitly concern PaymentIntents. The linked page supplies navigation only.",
+          "The general Cartes Bancaires field table marks `cb_exemption` optional, but the exemption subsection requires at least one indicator when an SCA exemption has been granted.",
+          "The sandbox statement that all cards return true must be read with the documented failed-risk-check exception for `4000 0000 0001 6123`."
+        ]
+      }
+    ]
+  },
+  "raw_path": "raw/stripe-payments-payment-intents-three-d-secure-import-2026-11-07.md",
+  "raw_sha256": "0fbb56335a4143c31c1079e5dde2bc0be9dccb741b61cdef317d64c16dbfe121",
+  "status": "candidate_ready"
+}

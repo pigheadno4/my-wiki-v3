@@ -79,6 +79,11 @@ Supported charge types: **platform charges** and **direct charges** only. Destin
 
 ## Sources
 
+- [[source-stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api]] — November 2026 private preview Payment Locations API guide for per-branch voucher onboarding, capability monitoring, corrections, Connect account headers and sandbox fixtures.
+
+> [!warning] Contradiction
+> The setup API guide mentions destination charges with `on_behalf_of` as an onboarding example, while the Connect payment guide excludes voucher destination charges. See [[source-stripe-payments-meal-vouchers-fr-meal-vouchers-set-up-restaurant-api]].
+
 - [[source-stripe-fr-meal-vouchers]] — overview: issuers, CNTR requirements, SIRET provisioning, settlement model, no refunds, balance cap, split tender
 - [[source-stripe-fr-meal-vouchers-accept-payment]] — May and November 2026 Payment Element acceptance guides covering the dated SIRET and preview PaymentLocation paths, confirmation-time lookup and same-sandbox testing.
 - [[source-stripe-fr-meal-vouchers-connect]] — May 2026 literal SIRET and November 2026 Payment Location preview (`2026-05-27.preview` or later). Dated classifier shapes, direct and platform charge scope, per-location activation, and application-fee transfer separate from issuer settlement.

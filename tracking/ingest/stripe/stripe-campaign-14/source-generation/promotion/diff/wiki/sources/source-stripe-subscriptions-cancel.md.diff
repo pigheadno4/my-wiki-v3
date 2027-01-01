@@ -1,0 +1,48 @@
+--- wiki/sources/source-stripe-subscriptions-cancel.md
++++ wiki/sources/source-stripe-subscriptions-cancel.md
+@@ -2,9 +2,11 @@
+ title: "Stripe Subscriptions — Cancel Subscriptions"
+ type: source
+ date_ingested: 2026-11-08
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/cancel"
+ raw_files:
++  - "stripe-api-subscriptions-cancel-2026-11-07.md"
+   - "stripe-billing-subscriptions-cancel-2026-11-07.md"
+   - "stripe-subscriptions-cancel-2026.md"
+ tags: [stripe, billing, subscriptions, cancellation, prorations, webhooks]
+@@ -21,6 +23,8 @@
+ - The Dashboard can be configured to cancel after a dispute, but only for full-amount credit or debit card disputes. Test clocks are excluded; changes take approximately one hour. A scheduled subscription is released from its schedule before cancellation, so later schedule phases do not apply. This does not show any merchant enabled the setting.
+ - The guide also describes automatic cancellation after up to eight failed billing attempts, with the attempt count configurable in Dashboard settings. Pausing payment collection is distinct from canceling and does not itself change subscription status.
+ 
++- [[source-stripe-subscriptions-schedules#November 2026 Subscription Schedule Cancel API]] — Separate Schedule Cancel controls for a subscription attached to an active schedule.
++
+ ## Custom cancel date and prorations
+ 
+ A future `cancel_at` can shorten `items.current_period_end`, which creates prorations unless the update disables them where allowed. The guide says a custom cancel date does not offer a refund. Its November text permits prevention of the credit proration only when `cancel_at` is within the **current billing period**; being within that period alone does not suppress it. The May capture explicitly names `proration_behavior=none` as the within-period suppression path. For a cancel date outside the current period, November says prorations cannot be disabled. When `cancel_at` shortens the current period, disabling prorations can affect invoice lines differently by billing mode; this capture does not define the complete per-mode effects.
+@@ -35,6 +39,17 @@
+ Pending invoice items can still be billed if cancellation includes a final invoice or the customer has another active subscription. The guide's manual route deletes the pending items to avoid that billing. The November capture adds an optional **Workflows** template that runs **when the subscription ends** and deletes **only its pending invoice items**. The template's presence does not establish that it was installed or run, that earlier items were retroactively deleted, or that existing invoices were erased. Metered usage can bill at period end unless `clear_usage` is used on an update; `invoice_now` can create a final invoice.
+ 
+ For period-end cancellation, pending prorations remain to be collected at period end. For an early cancellation, invoice items remain unprocessed unless specifically invoiced. Cancellation sets `auto_advance=false` on open and draft invoices for that subscription, pausing automatic collection and reminder emails; manual collection and emails remain possible. This does not void those invoices or discharge amounts owed.
++
++### November 2026 Immediate Subscription Cancel API
++
++The [November 7 Cancel reference](https://docs.stripe.com/api/subscriptions/cancel) documents `DELETE /v1/subscriptions/{id}` with a required Subscription ID. It cancels immediately and returns a Subscription with `status=canceled`. After cancellation, `metadata` and `cancellation_details` remain editable (Cancel API raw lines 5–7, 30–34 and 190–206).
++
++`invoice_now=true` generates a final invoice for un-invoiced metered usage and new or pending proration invoice items. `prorate=true` creates a credit proration for unused time through period end. Both default to `false`. With immediate cancellation, setting both flags to `false` removes pending prorations. Period-end cancellation leaves pending prorations to be collected at the period end. Other pending invoice items can appear on a final invoice or remain pending for another Customer invoice unless manually deleted (Cancel API raw lines 9 and 198–202).
++
++> [!warning] Automatic invoice collection scope
++> The Cancel API says Stripe stops automatic collection of “all finalized invoices for the customer” by default, and automatic collection can be resumed manually (Cancel API raw line 11). The [[raw/stripe-billing-subscriptions-cancel-2026-11-07|November Billing cancellation guide]] says `auto_advance=false` for all `open` and `draft` invoices “for that subscription”, pausing collection and reminder emails. Manual collection and emails remain possible (Billing guide raw line 103). The captures leave the relationship between these invoice scopes unresolved.
++
++The `2026-10-28.endive` request shows immediate cancellation with a non-live `canceled` response. The prerequisite Price lists `unit_amount=2000` and the response's Price shows `unit_amount=1099`. The fixture does not establish final invoice generation, collection or discharge of amounts owed (Cancel API raw lines 23–34, 104–128 and 139–176).
+ 
+ ## Cancellation events and historical qualifications
+ 
+@@ -57,5 +72,6 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-api-subscriptions-cancel-2026-11-07|Cancel a Subscription API, captured 2026-11-07]]
+ - [[raw/stripe-billing-subscriptions-cancel-2026-11-07|Cancellation guide — captured 2026-11-07]]
+ - [[raw/stripe-subscriptions-cancel-2026|Cancellation guide — captured 2026-05-13]]

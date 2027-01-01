@@ -1,0 +1,76 @@
+{
+  "job_id": "api-invoices-finalize",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/invoices/finalize",
+  "raw_path": "raw/stripe-api-invoices-finalize-2026-11-07.md",
+  "raw_sha256": "712c13d68a4e3143d93e1a590925399eb0ae7fd3967b9ec1a65c8b4796129a21",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 67
+    },
+    {
+      "start": 68,
+      "end": 133
+    }
+  ],
+  "quotes": [
+    {
+      "text": "if you’d like to finalize a draft invoice manually, you can do so using this method.",
+      "location": "raw/stripe-api-invoices-finalize-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"paid\"",
+      "location": "raw/stripe-api-invoices-finalize-2026-11-07.md:105"
+    },
+    {
+      "text": "If `false`, the invoice’s state doesn’t automatically advance without an explicit action.",
+      "location": "raw/stripe-api-invoices-finalize-2026-11-07.md:129"
+    },
+    {
+      "text": "Returns an invoice object with `status=open`.",
+      "location": "raw/stripe-api-invoices-finalize-2026-11-07.md:133"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 657–662 and 695–700",
+      "finding": "Routes to Subscription Invoices and Billing collection method."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-invoices.md",
+      "scope": "Lines 22–41 and 61–69",
+      "finding": "Explains subscription draft windows, automatic lifecycle, and separate finalized-invoice preview. It does not give manual endpoint semantics."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-invoices.md",
+      "scope": "Lines 50–64",
+      "finding": "Explains draft review and distinguishes automatic advancement behavior from an explicit finalization."
+    },
+    {
+      "path": "raw/stripe-api-invoices-2026-11-07.md",
+      "scope": "Fully read lines 1–65 and 66–126 during prior assignment",
+      "finding": "Lists the explicit finalize endpoint and describes invoice.finalized as a draft-to-open event at lines 72–73."
+    }
+  ],
+  "findings": [
+    "POST explicitly finalizes a draft invoice. It requires an Invoice ID and optionally controls future automatic state advancement via auto_advance.",
+    "Returns prose says open, but the test zero-value send_invoice fixture shows paid. Neither unconditional output nor collected funds are established by the fixture."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Manual finalization and later automatic progression are distinct integration choices. A dedicated summary or scoped existing section is warranted for the auto_advance rule and discrepant return state.",
+  "proposed_routing": "Add the exact finalization reference under Subscription Invoices draft window or an indexed Invoices API source. Link the family event and separate pay/send references.",
+  "uncertainties": [
+    "The sample revision is not an API version requirement. No exact status exception or error codes, payment or delivery, or account eligibility is shown."
+  ],
+  "answers": {
+    "Q1": "The November 7 capture of https://docs.stripe.com/api/invoices/finalize documents manually finalizing a draft invoice. Snippet setup creates a Customer and Invoice for it, and the example posts to /v1/invoices/{id}/finalize with 2026-10-28.endive (raw lines 5-24). The ID is required. Optional auto_advance controls automatic collection; if false, the state does not automatically advance without explicit action (raw lines 123-129). Returns prose says the Invoice is open, but the non-live zero-amount send_invoice response illustrates paid and zero paid amount (raw lines 33-50, raw lines 85-115, raw lines 131-133). The capture does not reconcile the two states or give exact failures or payment outcome evidence.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/invoices/finalize. Stripe Subscription Invoices explains draft settings and automated finalization and the family signposts the explicit API. The manual operation and optional no-auto-progression rule, together with contradictory return and example statuses, are material to state handling (raw lines 5-7, raw lines 123-133, raw lines 105-111). Add this route from the draft-window material. Preserve the zero-amount fixture and example version (raw lines 20-24, raw lines 33-50), no proven payment, and the separate automatic collection guide as navigation (raw line 129)."
+  }
+}

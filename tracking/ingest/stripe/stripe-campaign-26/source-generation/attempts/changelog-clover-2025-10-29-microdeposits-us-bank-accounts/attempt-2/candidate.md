@@ -1,0 +1,1517 @@
+---
+title: "Stripe API Changelog"
+type: source
+date_ingested: 2026-12-01
+date_updated: 2026-12-02
+original_format: webpage
+canonical_url: "https://docs.stripe.com/changelog"
+raw_files:
+  - "stripe-changelog-clover-2025-10-29-microdeposits-us-bank-accounts-2026-11-07.md"
+  - "stripe-changelog-basil-2025-04-30-adds-support-for-global-payouts-2026-11-07.md"
+  - "stripe-changelog-basil-2025-06-30-enhance-money-management-apis-2026-11-07.md"
+  - "stripe-changelog-basil-2025-07-30-add-financial-address-requirement-2026-11-07.md"
+  - "stripe-changelog-2026-11-07.md"
+tags: [stripe, api, changelog, versioning, migration]
+---
+
+## How to read the changelog
+
+The November 7, 2026 capture is an index of Stripe changes by release. Each row records the change title, affected products, breaking-change label, and category. Start with the exact dated version heading, then use the category to distinguish `api` changes from `stripejs` changes. Follow a verified change note for migration steps and the relevant API reference or SDK documentation for operation or package behavior.
+
+## Named release families and preview companions
+
+| Release family | Selected rows in the captured index |
+| --- | --- |
+| Endive | `2026-10-28.endive` lists expired Customer Portal session recovery and subscription pausing as non-breaking Billing API changes. `2026-10-28.preview` separately lists breaking Treasury and v2 changes, including Financial Address and Received Credit shape updates. `2026-09-30.endive` marks Trial Offer and v1 thin-event general availability as non-breaking API changes. Its Checkout Session and Payment/Setup Intent payment method type removals are breaking API rows, while the related Elements removal is a breaking Stripe.js row. `2026-09-30.preview` separately lists Trial Offer archiving and end-behavior settings as a breaking Billing API change (lines 11–50, 116–226). |
+| Dahlia | `2026-07-29.dahlia` lists adding the allowed payment method types parameter for Payment and Setup Intents as a non-breaking API change. `2026-08-26.preview` separately lists removing support for specifying payment method types for those Intents as a breaking API change. `2026-08-26.dahlia` lists the subscription item limit increase as a non-breaking API change. `2026-03-25.dahlia` lists the Checkout Session UI mode enum update as a breaking API change and the Embedded Checkout initializer rename as a breaking Stripe.js change (lines 274–369, 627–653). |
+| Clover | `2025-09-30.clover` lists flexible billing by default for new subscriptions as a breaking API change. In the same release, removal of `redirectToCheckout` and the change to synchronous `initCheckout` are breaking Stripe.js rows (lines 1048–1069). |
+| Basil | `2025-03-31.basil` lists the move from Upcoming Invoice methods to Create Preview Invoice and removal of legacy usage-based billing as breaking API changes. That release lists adding Checkout Session custom UI mode as a non-breaking API change and adding `initCheckout` as a non-breaking Stripe.js change (lines 1452–1493). See [[raw/stripe-changelog-basil-2026-11-07]] for the complete Basil family matrix. |
+| Acacia | `2024-09-30.acacia` lists Meter Event v2 endpoints as a non-breaking Billing API addition and consent modeling when saving cards with Terminal as a breaking Terminal API change (lines 1762–1813). See [[raw/stripe-changelog-acacia-2026-11-07]] for the complete Acacia family matrix. |
+
+The `2026-09-30.endive` Trial Offer general-availability row gives a release classification. The November [[source-stripe-subscriptions-trial-offers#November 2026 trial-offer requirements|Trial Offers guide]] supplies the integration scope. It specifies `2026-09-30.endive` or later and flexible billing for subscription use, private preview for invited accounts using flexible-billing Stripe-hosted Checkout, and separate public preview for API-only subscription schedules with timestamp offers. Its schedule examples pin `2026-03-25.preview` (November Trials guide lines 25–43 and 241–279).
+
+### 2024-09-30.acacia change notes
+
+- [[source-stripe-api-account-links-create#September 2024 Acacia Account Link collection fields]] — 2024-09-30.acacia reference. Acacia v1 Account Link collection_options fields default.
+
+- [[source-stripe-api-accounts-object#September 2024 Acacia risk verification details]] — 2024-09-30.acacia reference. Acacia risk verification requirements and historical Account API scope.
+
+- [[source-stripe-usage-based-billing-alerts-setup#September 2024 Acacia Billing Alert resource and operations]] — 2024-09-30.acacia reference. Acacia Billing Alert operations and lifecycle coverage.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-adds-girocard-paymentmethod-brand-network-2026-11-07]] — Acacia archived Girocard `card.network` option on specific operations and object responses.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-adds-offline-details-card-present-paymentmethods-2026-11-07]] — Acacia card_present wallet-detail note behind an offline-themed URL. The REST rows cover Charge, PaymentMethod, and ConfirmationToken.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-adds-tax-id-type-hr-oib-croatian-personal-id-number-2026-11-07]] — 2024-09-30.acacia reference. Acacia Croatian OIB type.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-affirm-transaction-id-dashboard-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for Affirm transaction IDs.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-api-v2-thin-events-2026-11-07]] — 2024-09-30.acacia reference. Acacia API v2 thin-event retrieval; current envelope and delivery authorities remain separate.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-automatically-finalizes-at-invoice-2026-11-07]] — 2024-09-30.acacia reference. Acacia invoice automatically_finalizes_at scheduling.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-alert-trigger-event-2026-11-07]] — 2024-09-30.acacia reference. Acacia billing.alert.triggered event envelope.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-alert-webhook-listener-2026-11-07]] — 2024-09-30.acacia reference. Acacia billing.alert.triggered registration in WebhookEndpoint create and update.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-alerts-api-2026-11-07]] — 2024-09-30.acacia reference. Acacia Alert API versions and operations.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-alerts-contextualizing-filters-2026-11-07]] — 2024-09-30.acacia reference. Acacia contextual Alert filter migration.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-alerts-subscription-items-subscriptions-2026-11-07]] — 2024-09-30.acacia reference. Acacia subscription and subscription-item Alert applicability.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-due-date-webhooks-2026-11-07]] — 2024-09-30.acacia reference. Acacia invoice due and overdue event types.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-billing-mutlibanco-support-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for using the Multibanco payment method with  billing.
+
+- [[source-stripe-api-customer-portal-configurations-create#September 2024 Acacia Portal subscription update options]] — 2024-09-30.acacia reference. Acacia optional Portal subscription update product and price choices.
+
+- [[source-stripe-api-charges-object#September 2024 Acacia BLIK buyer ID]] — 2024-09-30.acacia reference. Acacia BLIK Charge buyer identifier scope.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-card-interac-present-support-2026-11-07]] — 2024-09-30.acacia reference. Acacia card-present Interac branch.
+
+- [[source-stripe-api-issuing-cards-create#September 2024 Acacia Issuing shipping validation]] — 2024-09-30.acacia reference. Acacia physical Issuing shipping validation default and submitted enum.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-charges-klarna-payer-details-country-2026-11-07]] — 2024-09-30.acacia reference. Acacia Klarna payer country on Charge.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-checkout-update-method-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds a method to update the metadata for Checkout Sessions.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-credit-note-email-type-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for email types to Credit Notes.
+
+- [[source-stripe-api-checkout-sessions-object#September 2024 Acacia Checkout line item description]] — 2024-09-30.acacia reference. Acacia optional Checkout Session LineItem description response field.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-display-amazonpay-dispute-type-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on displays Amazon Pay dispute type on Disputes.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-displays-authorization-code-for-charges-2026-11-07]] — Acacia archived card-only Charge `payment_method_details.card.authorization_code` path.
+
+- [[source-stripe-api-treasury-outbound-payments-object#September 2024 CHIPS wire tracking and nullable IMAD]] — 2024-09-30.acacia reference. Treasury v1 domestic CHIPS tracing and test-helper scope.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-disputes-case-type-card-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for identifying the case type for card disputes.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-ef-features-2026-11-07]] — Acacia note centered on ReceivedDebit. Its REST table adds `international_transaction` to both ReceivedDebit and ReceivedCredit failure_code (raw lines 19–22).
+
+- [[raw/stripe-changelog-acacia-2024-09-30-error-code-invalid-mandate-reference-prefix-2026-11-07]] — 2024-09-30.acacia reference. Acacia invalid mandate reference prefix error.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-error-code-transaction-limit-2026-11-07]] — 2024-09-30.acacia reference. Acacia transaction-limit error.
+
+- [[source-stripe-api-financial-connections-sessions-create#September 2024 Acacia standalone Session subcategory filters]] — 2024-09-30.acacia reference. Acacia standalone Financial Connections Session filter scope.
+
+- [[source-stripe-ach-direct-debit#September 2024 Acacia Financial Connections payment-method filters]] — 2024-09-30.acacia reference. Financial Connections subcategory filters for payment-method creation.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-identity-verification-session-related-customer-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds parameter to link Verification Sessions to Customers.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-invoice-rendering-template-methods-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds retrieve and archive methods for Invoice Rendering Templates.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-invoice-rendering-template-parameter-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for templates to Invoices and Customers.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-invoice-rendering-template-resource-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds Invoice Rendering Templates for Invoices.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-invoice-rendering-template-version-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds version support for Invoice Rendering Templates.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-invoicing-bulk-line-item-operations-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for bulk invoice line item operations.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-issuing-address-validation-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds address validation for physical cards.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-issuing-webhook-fund-deduction-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds a new webhook event for when funds are deducted as part of a dispute.
+
+- [[source-stripe-api-test-clocks-object#September 2024 Acacia Test Clock status details]] — 2024-09-30.acacia reference. Acacia required Test Clock status_details resource hash.
+
+- [[source-stripe-api-payment-link-create#September 2024 Acacia Payment Link payment methods]] — 2024-09-30.acacia reference. Acacia Multibanco, Twint and Zip Payment Link enum scope.
+
+- [[source-stripe-products-prices#September 2024 Acacia inline default Price custom amount]] — 2024-09-30.acacia reference. Acacia Product Create inline default Price custom_unit_amount.
+
+- [[source-stripe-checkout-collect-taxes#September 2024 Acacia required Tax IDs]] — 2024-09-30.acacia reference. Acacia Checkout and ordinary Payment Link tax ID requirement.
+
+- [[source-stripe-api-tax-calculations-retrieve#September 2024 Acacia Tax Calculation retrieval window]] — 2024-09-30.acacia reference. Acacia Tax Calculation retrieval by ID and 90-day window.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-support-customer-payment-method-preview-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds customer ID to payment method preview on a confirmation token.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-support-payment-element-customer-session-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for the Payment Element on a Customer Session.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-support-payment-method-options-confirmation-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds option to retrieve CVC tokens on Confirmation Tokens.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-support-status-details-test-clock-2026-11-07]] — Acacia Test Clock advance target_frozen_time in the title and addition of the status_details resource hash in the REST table.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-support-us-state-sales-tax-elections-api-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for specifying US state sales tax elections while creating tax registrations.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-switzerland-tax-uid-2026-11-07]] — 2024-09-30.acacia reference. Acacia Switzerland UID.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-tax-posting-time-on-creation-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for posting time on tax transaction creation.
+
+- [[source-stripe-api-account-sessions-object#September 2024 Acacia tax embedded components]] — 2024-09-30.acacia reference. Acacia Account Session Tax Settings and Tax Registrations.
+
+- [[source-stripe-api-payment-methods-object#September 2024 Acacia offline collection details]] — 2024-09-30.acacia reference. Acacia offline collection details on card_present PaymentMethods.
+
+- [[source-stripe-api-terminal-readers-object#September 2024 Acacia Terminal S700 reader type]] — 2024-09-30.acacia reference. Acacia Terminal Reader device_type and distinct S700 hardware context.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-terminal-reboot-window-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds support for configuring the reboot time setting.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-terminal-remove-customer-consent-require-allow-redisplay-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on updates consent modeling for saving cards with Terminal.
+
+- [[raw/stripe-changelog-acacia-2024-09-30-twint-support-payment-method-configuration-2026-11-07]] — 2024-09-30.acacia reference. Archived change note on adds Twint to the PaymentMethodConfiguration API.
+
+- [[source-stripe-usage-based-billing-recording-usage-api#September 2024 Acacia Meter Event Stream launch]] — 2024-09-30.acacia reference. Meter Event Streams launch and historically distinct throughput statements.
+
+### 2024-10-28.acacia change notes
+
+- [[source-stripe-alma#October 2024 Acacia Alma API support]] — 2024-10-28.acacia reference. Alma in France and scoped Account, Checkout and ordinary Payment Link API changes.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-amazon-pay-domain-registration-2026-11-07]] — 2024-10-28.acacia reference. Amazon Pay domain registration and PaymentMethodDomain activation status.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-billing-credits-apis-2026-11-07]] — 2024-10-28.acacia reference. Dated introduction of Credit Grant and related Billing Credits APIs.
+
+- [[source-stripe-api-credit-notes-object#October 2024 Acacia Credit Note pre-tax credits]] — 2024-10-28.acacia reference. CreditNote and CreditNoteLineItem pretax_credit_amounts reporting.
+
+- [[source-stripe-api-invoices-object#October 2024 Acacia pre-tax credit reporting]] — 2024-10-28.acacia reference. Invoice total_pretax_credit_amounts and Invoice Line Item pretax_credit_amounts.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-customer-portal-config-business-profile-2026-11-07]] — 2024-10-28.acacia reference. Customer Portal Configuration Create business_profile optionality.
+
+- [[source-stripe-api-customer-portal-configurations-create#October 2024 Acacia scheduled Portal downgrades]] — 2024-10-28.acacia reference. Portal Configuration downgrade scheduling at period end.
+
+- [[source-stripe-api-account-sessions-object#October 2024 Acacia component authentication controls]] — 2024-10-28.acacia reference. Versioned disable_stripe_user_authentication features and component scope.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-event-destinations-api-2026-11-07]] — 2024-10-28.acacia reference. Event Destinations v2 rollout for webhook and Amazon EventBridge subscriptions.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-forwarding-api-metadata-field-2026-11-07]] — 2024-10-28.acacia reference. ForwardingRequest Create and object metadata for reconciliation.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-issuing-transactions-updated-receipt-event-2026-11-07]] — 2024-10-28.acacia reference. Issuing Transaction receipt update event and WebhookEndpoint registration enum.
+
+- [[source-stripe-api-accounts-object#October 2024 Acacia Account pricing groups]] — 2024-10-28.acacia reference. Connected Account pricing group assignment and readback.
+
+- [[source-stripe-refunds#October 2024 Acacia refund webhook coverage]] — 2024-10-28.acacia reference. Historical expansion of refund.created, refund.updated and refund.failed.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-schedule-invoice-finalization-2026-11-07]] — 2024-10-28.acacia reference. Invoice Create and Update automatically_finalizes_at scheduling input.
+
+- [[source-stripe-korea-payment-methods#October 2024 Acacia South Korean payment method API surfaces]] — 2024-10-28.acacia reference. Five payment methods and distinct Account, Checkout, Invoice and Subscription API surfaces.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-tax-ids-2026-11-07]] — 2024-10-28.acacia reference. Versioned Tax ID enum additions for the listed country and identifier pairs.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-tax-registration-new-countries-2026-11-07]] — 2024-10-28.acacia reference. Nine dated Tax Registration country_options additions on Create and object.
+
+- [[source-stripe-api-tax-rates-object#October 2024 Acacia retail delivery fee tax type]] — 2024-10-28.acacia reference. retail_delivery_fee and flat-rate additions across Tax Rates, Tax Calculations and bulk Invoice line requests.
+
+- [[source-stripe-api-customers-update#October 2024 Acacia automatic tax location validation]] — 2024-10-28.acacia reference. Customer Update tax.validate_location auto eligibility and HTTP 400 behavior.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-terminal-tipping-pln-2026-11-07]] — 2024-10-28.acacia reference. PLN on-reader tipping option in Terminal Configuration Create, Update and object.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-testmode-helper-shipping-status-2026-11-07]] — 2024-10-28.acacia reference. Physical Issuing Card test helper for the submitted state.
+
+- [[raw/stripe-changelog-acacia-2024-10-28-visa-compelling-evidence-3-0-2026-11-07]] — 2024-10-28.acacia reference. Visa Compelling Evidence 3.0 Dispute evidence and eligibility field additions.
+
+### 2024-11-20.acacia change notes
+
+- [[source-stripe-api-accounts-object#November 2024 Acacia Account disabled reason types]] — 2024-11-20.acacia reference. Account requirements and future_requirements disabled_reason changed from string to enum.
+
+- [[source-stripe-api-account-sessions-object#November 2024 Acacia Account Session authentication response]] — 2024-11-20.acacia reference. Required authentication response field on five listed embedded components.
+
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia Adaptive Pricing override]] — 2024-11-20.acacia reference. Checkout Session Adaptive Pricing override of Dashboard setting.
+
+- [[source-stripe-api-issuing-authorizations-test-mode-create#November 2024 Acacia test-mode authorization amounts]] — 2024-11-20.acacia reference. Test-mode Issuing Authorization Create merchant_amount, merchant_currency and optional amount.
+
+- [[raw/stripe-changelog-acacia-2024-11-20-advanced-card-features-2026-11-07]] — 2024-11-20.acacia reference. Four Checkout card authorization and capture options for IC+ payment-mode manual-capture Sessions.
+
+- [[source-stripe-api-persons-object#November 2024 Acacia Person authorizer relationship]] — 2024-11-20.acacia reference. Person authorizer eligibility and operation-specific evidence.
+
+- [[raw/stripe-changelog-acacia-2024-11-20-checkout-sessions-sepa-debit-bacs-debit-mandate-options-2026-11-07]] — 2024-11-20.acacia reference. Checkout Session SEPA and Bacs mandate-option changes.
+
+- [[source-stripe-api-treasury-inbound-transfers-object#November 2024 Acacia InboundTransfer origin payment method]] — 2024-11-20.acacia reference. Nullable Treasury v1 response origin_payment_method with separate ACH requirement.
+
+- [[raw/stripe-changelog-acacia-2024-11-20-issuing-fraud-challenges-2026-11-07]] — 2024-11-20.acacia reference. Two Issuing Authorization fraud challenge evidence fields.
+
+- [[raw/stripe-changelog-acacia-2024-11-20-li-vat-2026-11-07]] — 2024-11-20.acacia reference. Liechtenstein VAT Tax ID type.
+
+- [[raw/stripe-changelog-acacia-2024-11-20-link-card-brand-2026-11-07]] — 2024-11-20.acacia reference. Link card brand rendering on specified Charge and PaymentMethod card schemas.
+
+- [[source-stripe-customer-balance-funding-instructions#November 2024 Acacia bank transfer beneficiary details]] — 2024-11-20.acacia reference. Four ABA and SWIFT beneficiary fields on two response surfaces.
+
+- [[raw/stripe-changelog-acacia-2024-11-20-payout-trace-id-api-2026-11-07]] — 2024-11-20.acacia reference. Historical payout trace_id lookup and distinct retrieval status.
+
+- [[source-stripe-refunds#November 2024 Acacia refund network decline codes]] — 2024-11-20.acacia reference. BLIK and Swish Refund destination_details network_decline_code.
+
+- [[source-stripe-api-tax-rates-object#November 2024 Acacia service tax type]] — 2024-11-20.acacia reference. service_tax on Tax Rates, bulk Invoice line requests and the listed calculation and transaction breakdowns.
+
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia South Korean Checkout capture and saving]] — 2024-11-20.acacia reference. Five manual capture options and three documented future-use options for South Korean Checkout payment methods.
+
+- [[source-stripe-api-checkout-sessions-create#November 2024 Acacia recurring Checkout submit type]] — 2024-11-20.acacia reference. Recurring Checkout and ordinary Payment Link submit_type additions.
+
+### 2024-12-18.acacia change notes
+
+- [[source-stripe-api-invoices-object#December 2024 Acacia automatic tax disabled reason]] — 2024-12-18.acacia reference. Invoice, Subscription and Subscription Schedule automatic-tax disabled_reason fields.
+
+- [[source-stripe-payment-links#December 2024 Acacia Payment Link trial period update]] — 2024-12-18.acacia reference. Payment Link Update trial_period_days and scope for future subscriptions.
+
+- [[source-stripe-usage-based-billing-credits-overview#December 2024 Acacia billing credits after invoice voiding]] — 2024-12-18.acacia reference. Reinstated grant balance, expiry and credit ledger enum on Invoice void.
+
+- [[source-stripe-api-accounts-object#December 2024 Acacia optional business profile response fields]] — 2024-12-18.acacia reference. Account annual_revenue and estimated_worker_count returned, null or omitted.
+
+- [[source-stripe-api-cards-object#December 2024 Acacia Card and Source redisplay controls]] — 2024-12-18.acacia reference. Card and Source allow_redisplay and qualified PaymentMethod Update linkage.
+
+- [[source-stripe-api-charges-object#December 2024 Acacia Charge network transaction ID]] — 2024-12-18.acacia reference. Charge network transaction ID population and reference-path qualification.
+
+- [[source-stripe-api-charges-object#December 2024 Acacia Amazon Pay and Revolut Pay funding details]] — 2024-12-18.acacia reference. Charge payment-method funding details and PaymentIntent latest_charge retrieval.
+
+- [[source-stripe-api-issuing-authorizations-object#December 2024 Acacia Issuing network fallback authorizations]] — 2024-12-18.acacia reference. Issuing Authorization network fallback outcomes and webhook distinctions.
+
+- [[source-stripe-api-issuing-authorizations-object#December 2024 Acacia Issuing merchant tax ID]] — 2024-12-18.acacia reference. Issuing Authorization and Transaction merchant_data tax_id with French-seller population prose.
+
+- [[raw/stripe-changelog-acacia-2024-12-18-mandate-reference-prefix-2026-11-07]] — 2024-12-18.acacia reference. Versioned SEPA Direct Debit and Bacs Direct Debit mandate reference prefixes.
+
+- [[source-stripe-api-errors#December 2024 Acacia network advice and decline codes]] — 2024-12-18.acacia reference. Versioned network_advice_code and network_decline_code response fields.
+
+- [[source-stripe-bank-transfers-accept-payment#December 2024 Acacia bank transfer beneficiary addresses]] — 2024-12-18.acacia reference. Beneficiary addresses on the listed FundingInstructions and PaymentIntent financial address shapes.
+
+- [[source-stripe-payouts-minimum-balance#December 2024 Acacia payout minimum balance transactions]] — 2024-12-18.acacia reference. Automatic payout minimum balance hold and release transaction types.
+
+- [[source-stripe-api-customer-portal-configurations-object#December 2024 Acacia Portal schedule response requiredness]] — 2024-12-18.acacia reference. Required schedule_at_period_end configuration response field.
+
+- [[raw/stripe-changelog-acacia-2024-12-18-regulated-status-2026-11-07]] — 2024-12-18.acacia reference. regulated_status on the listed Issuing Card, Charge, ConfirmationToken and PaymentMethod card surfaces.
+
+- [[source-stripe-billing-customer-tax-ids#December 2024 Acacia tax IDs for 19 countries]] — 2024-12-18.acacia reference. Versioned tax ID enum and country scope.
+
+- [[raw/stripe-changelog-acacia-2024-12-18-tax-registration-21-new-countries-2026-11-07]] — 2024-12-18.acacia reference. Tax Registration country and country-specific options matrix.
+
+- [[source-stripe-api-payouts-object#December 2024 Acacia payout trace ID requiredness]] — 2024-12-18.acacia reference. Payout trace_id response requiredness and separate bank trace availability.
+
+- [[raw/stripe-changelog-acacia-2024-12-18-vault-and-forward-request-signature-replacement-2026-11-07]] — 2024-12-18.acacia reference. ForwardingRequest request_signature replacement on Create and object.
+
+- [[raw/stripe-changelog-acacia-2024-12-18-visa-compliance-2026-11-07]] — 2024-12-18.acacia reference. Versioned Dispute evidence and eligibility fields for Visa compliance.
+
+### 2025-01-27.acacia change notes
+
+- [[source-stripe-payment-links#January 2025 Acacia Payment Link phone collection update]] — 2025-01-27.acacia reference. Phone number collection control for existing ordinary Payment Links.
+
+- [[source-stripe-api-charges-object#January 2025 Acacia Charge outcome and error advice codes]] — 2025-01-27.acacia reference. Charge outcome advice_code and versioned error response hashes.
+
+- [[raw/stripe-changelog-acacia-2025-01-27-checkout-sessions-discounts-field-2026-11-07]] — 2025-01-27.acacia reference. Versioned applied discounts array on the Checkout Session object.
+
+- [[raw/stripe-changelog-acacia-2025-01-27-checkout-sudan-shipping-support-2026-11-07]] — 2025-01-27.acacia reference. Versioned SD shipping country enum in Checkout Sessions and ordinary Payment Links.
+
+- [[source-stripe-api-accounts-object#January 2025 Acacia directorship declaration]] — 2025-01-27.acacia reference. Versioned directorship declaration fields in Accounts v1.
+
+- [[source-stripe-api-account-sessions#January 2025 Acacia Issuing and Treasury embedded components]] — 2025-01-27.acacia reference. Four Issuing and Treasury Account Session Create component controls.
+
+- [[source-stripe-api-treasury-financial-accounts#January 2025 Acacia multiple Treasury Financial Accounts]] — 2025-01-27.acacia reference. Multiple Treasury v1 Financial Accounts, closure and linked-transfer field additions.
+
+- [[source-stripe-api-accounts-object#January 2025 Acacia ownership exemption reason]] — 2025-01-27.acacia reference. Accounts v1 ownership exemption reason and verification scope.
+
+- [[source-stripe-pay-by-bank#January 2025 Acacia Pay by Bank API support]] — 2025-01-27.acacia reference. Pay by Bank launch and versioned API resource scope.
+
+- [[source-stripe-api-charges-object#January 2025 Acacia PayPal buyer country]] — 2025-01-27.acacia reference. Read-only PayPal buyer country and separate ConfirmationToken schema row.
+
+- [[source-stripe-api-accounts-object#January 2025 Acacia beneficial ownership document]] — 2025-01-27.acacia reference. Accounts v1 proof_of_ultimate_beneficial_ownership request fields.
+
+- [[raw/stripe-changelog-acacia-2025-01-27-terminal-jp-supported-country-2026-11-07]] — 2025-01-27.acacia reference. JPY on-reader tipping option in Terminal Configuration Create, Update and object.
+
+### 2025-02-24.acacia change notes
+
+- [[raw/stripe-changelog-acacia-2025-02-24-afterpay-shipping-details-optional-2026-11-07]] — 2025-02-24.acacia reference. Afterpay PaymentIntent shipping optionality and address fields when supplied.
+
+- [[source-stripe-usage-based-billing-credits-setup#February 2025 Acacia Billing Credit price scope]] — 2025-02-24.acacia reference. Credit Grant metered prices or price_type and balance-summary applicability filter.
+
+- [[raw/stripe-changelog-acacia-2025-02-24-billing-credits-priority-2026-11-07]] — 2025-02-24.acacia reference. Credit Grant priority order and Create and object scope.
+
+- [[source-stripe-api-checkout-sessions-object#February 2025 Acacia Checkout collected information]] — 2025-02-24.acacia reference. Checkout shipping details introduced under collected_information before the Basil removal.
+
+- [[raw/stripe-changelog-acacia-2025-02-24-checkout-add-brands-blocked-2026-11-07]] — 2025-02-24.acacia reference. Checkout Session Create card brand restriction array and object scope.
+
+- [[source-stripe-klarna-accept-payment#February 2025 Acacia Klarna optional billing fields]] — 2025-02-24.acacia reference. Dated Klarna billing country and email optionality and currency scope.
+
+- [[source-stripe-products-prices#February 2025 Acacia inline default Price metadata]] — 2025-02-24.acacia reference. Product Create default_price_data.metadata for the inline Price.
+
+- [[source-stripe-bank-debits#February 2025 Acacia bank debit target date]] — 2025-02-24.acacia reference. Historical target_date parameter and Debit payment-method scope.
+
+#### 2025-02-24.acacia Stripe.js change notes
+
+- [[raw/stripe-changelog-acacia-2025-02-24-stripe-js-versioning-2026-11-07]] — 2025-02-24.acacia reference. Hosted Stripe.js versioning and twice-yearly major update cadence.
+
+### 2025-03-31.basil change notes
+
+- [[source-stripe-billie#March 2025 Basil Billie API support]] — 2025-03-31.basil reference. Billie REST method and capability additions and single-use scope.
+
+- [[source-stripe-api-checkout-sessions-create#March 2025 Basil Checkout custom UI mode]] — 2025-03-31.basil reference. Historical Checkout Session Create and object custom ui_mode value.
+
+- [[source-stripe-api-invoices-object#March 2025 Basil multiple partial payments on invoices]] — 2025-03-31.basil reference. InvoicePayment resource and migration from single-payment assumptions.
+
+- [[source-stripe-api-balance-transactions-object#March 2025 Basil Pay with Stripe Balance transaction types]] — 2025-03-31.basil reference. Connect payment debit and refund reversal signs by account side.
+
+- [[source-stripe-adaptive-pricing#March 2025 Basil Adaptive Pricing presentment details]] — 2025-03-31.basil reference. Adaptive Pricing reporting migration using presentment_details and Session currency.
+
+- [[source-stripe-api-invoices-object#March 2025 Basil invoicing parent migration]] — 2025-03-31.basil reference. Typed parent relationships on Invoice, Invoice Item and Invoice Line Item.
+
+- [[source-stripe-api-accounts-object#March 2025 Basil requirement error codes]] — 2025-03-31.basil reference. Accounts v1, Capability, Person and external bank account requirement error codes.
+
+- [[source-stripe-api-accounts-object#March 2025 Basil read-only KYC fields]] — 2025-03-31.basil reference. Listed Account and Person read-only KYC fields across requirement collection modes.
+
+- [[source-stripe-api-events-types#March 2025 Basil Billing Credit webhook types]] — 2025-03-31.basil reference. Credit Grant created and updated and Credit Balance Transaction created webhooks.
+
+- [[raw/stripe-changelog-basil-2025-03-31-billing-meter-webhooks-2026-11-07]] — 2025-03-31.basil reference. Four Billing Meter lifecycle webhook event types.
+
+- [[source-stripe-api-checkout-sessions-object#March 2025 Basil subscription Checkout completion]] — 2025-03-31.basil reference. Versioned subscription and invoice creation timing around Checkout completion.
+
+- [[source-stripe-api-checkout-sessions-object#March 2025 Basil Checkout shipping details migration]] — 2025-03-31.basil reference. Checkout Session shipping_details migration to collected_information.
+
+- [[raw/stripe-changelog-basil-2025-03-31-checkout-session-shipping-options-update-param-2026-11-07]] — 2025-03-31.basil reference. Historical shipping_options input on Checkout Session Update.
+
+- [[raw/stripe-changelog-basil-2025-03-31-checkout-optional-items-2026-11-07]] — 2025-03-31.basil reference. Versioned Checkout Session and ordinary Payment Link optional_items.
+
+- [[raw/stripe-changelog-basil-2025-03-31-cs-add-checkout-session-permissions-2026-11-07]] — 2025-03-31.basil reference. Checkout Session shipping-update permissions and server_only behavior.
+
+- [[source-stripe-payment-links#March 2025 Basil Payment Link custom field defaults]] — 2025-03-31.basil reference. Text, numeric and dropdown custom field default_value on ordinary Payment Links.
+
+- [[source-stripe-terminal-regional#March 2025 Basil Interac capture method migration]] — 2025-03-31.basil reference. Interac top-level manual capture removal and separate card_present override.
+
+- [[source-stripe-billing-subscriptions-usage-based-legacy#March 2025 Basil legacy usage billing retirement]] — 2025-03-31.basil reference. March migration from legacy Usage Records and price fields to Billing Meters.
+
+- [[source-stripe-subscriptions-coupons#March 2025 Basil stackable discount migration]] — 2025-03-31.basil reference. Operation-scoped replacement of singular coupon, promotion code and discount fields.
+
+- [[source-stripe-api-subscriptions-object#March 2025 Basil subscription item periods]] — 2025-03-31.basil reference. Subscription billing period migration to SubscriptionItem and event change.
+
+- [[source-stripe-api-pagination#March 2025 Basil List total_count expansion removal]] — 2025-03-31.basil reference. List total_count expansion removal, has_more migration and nested-list exception.
+
+- [[source-stripe-api-accounts-update#March 2025 Basil Hosted Invoice Page payment method saving]] — 2025-03-31.basil reference. Accounts v1 control for saving payment methods after one-time hosted invoice payments.
+
+- [[source-stripe-subscriptions-invoices#March 2025 Basil manual invoice line tax fields]] — 2025-03-31.basil reference. Manual invoice line taxability_reason and jurisdiction_level on single and bulk requests.
+
+- [[source-stripe-api-invoices-create-preview#March 2025 Basil migration from Upcoming Invoice]] — 2025-03-31.basil reference. Removal of both Upcoming Invoice routes and the scoped Create Preview selectors.
+
+- [[source-stripe-api-invoiceitems-object#March 2025 Basil invoice item pricing migration]] — 2025-03-31.basil reference. Polymorphic pricing fields and separate writes and readback.
+
+- [[source-stripe-api-invoices-object#March 2025 Basil invoice and credit note tax migration]] — 2025-03-31.basil reference. Invoice and Credit Note aggregate totals and line tax migration.
+
+- [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing authorization expiry status]] — 2025-03-31.basil reference. Issuing authorization expired versus reversed and the List status enum.
+
+- [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing authorization JSON response]] — 2025-03-31.basil reference. Issuing authorization request webhook JSON negotiation and scoped 406 behavior.
+
+- [[source-stripe-klarna#March 2025 Basil Klarna on the Hosted Invoice Page]] — 2025-03-31.basil reference. Klarna for hosted send-invoice collection and scoped Invoice and Subscription settings.
+
+- [[source-stripe-wechat-pay-accept-payment#March 2025 Basil WeChat Pay client timing]] — 2025-03-31.basil reference. WeChat Pay client optionality before confirmation and separate confirmation prose.
+
+- [[source-stripe-usage-based-billing-meters-configure#March 2025 Basil last meter aggregation]] — 2025-03-31.basil reference. Billing Meter last formula and separate existing meter boundary.
+
+- [[source-stripe-payment-methods#March 2025 Basil Naver Pay PaymentMethod update restriction]] — 2025-03-31.basil reference. Naver Pay-specific PaymentMethod creation fields removed from Update.
+
+- [[source-stripe-naver-pay-set-up-future-payments#March 2025 Basil Naver Pay saving and reuse]] — 2025-03-31.basil reference. Naver Pay save paths and buyer identifier evidence with distinct API roles.
+
+- [[source-stripe-customer-balance#March 2025 Basil Checkout subscription balance transactions]] — 2025-03-31.basil reference. Checkout subscription CustomerBalanceTransaction entries and paired expiry reversals.
+
+- [[source-stripe-api-issuing-authorizations-object#March 2025 Basil Issuing network fallback reason]] — 2025-03-31.basil reference. Issuing Authorization request_history network_fallback enum and dated scope.
+
+- [[source-stripe-nz-becs-debit#March 2025 Basil New Zealand BECS Debit API support]] — 2025-03-31.basil reference. New Zealand BECS Debit historical API and capability additions.
+
+- [[source-stripe-api-persons-object#March 2025 Basil Person political exposure enum]] — 2025-03-31.basil reference. Person political_exposure wording and Token Create REST enum scope.
+
+- [[source-stripe-api-v2-overview#March 2025 Basil v2 Events and Event Destinations pagination]] — 2025-03-31.basil reference. Historical page token removal on two v2 List endpoints and later parameter discrepancy.
+
+- [[source-stripe-refunds#March 2025 Basil partial capture and cancellation refund changes]] — 2025-03-31.basil reference. Partial capture and cancellation Refund, Charge, balance and event changes.
+
+- [[source-stripe-subscriptions-coupons#March 2025 Basil coupon duration restriction and reversal]] — 2025-03-31.basil reference. Historical amount-off forever coupon restrictions and January 2026 Clover reversal.
+
+- [[raw/stripe-changelog-basil-2025-03-31-satispay-lpm-2026-11-07]] — 2025-03-31.basil reference. Historical Satispay single-use launch for businesses in Italy accepting EU buyers.
+
+- [[source-stripe-terminal-save-directly#March 2025 Basil Terminal mobile wallet setup error]] — 2025-03-31.basil reference. Terminal mobile-wallet setup failure and separate error-enum surfaces.
+
+- [[raw/stripe-changelog-basil-2025-03-31-terminal-wifi-configuration-2026-11-07]] — 2025-03-31.basil reference. Terminal Configuration Wi-Fi branch and historical reader bootstrap.
+
+- [[source-stripe-vault-and-forward#March 2025 Basil Vault and Forward preconnection timeouts]] — 2025-03-31.basil reference. HTTP 402 for preconnection timeout and narrow documented retry boundary.
+
+#### 2025-03-31.basil Stripe.js change notes
+
+- [[raw/stripe-changelog-basil-2025-03-31-add-init-checkout-2026-11-07]] — 2025-03-31.basil reference. Historical Stripe.js initCheckout for Elements with Checkout Sessions.
+
+- [[source-stripe-payment-element#March 2025 Basil Payment Element layout defaults]] — 2025-03-31.basil reference. Historical Stripe.js accordion default and collapse migration wording.
+
+### April 2025 Global Payouts preview launch
+
+The April 30 changelog announces a US and UK launch for sending money directly to third parties. It describes no-code, hosted and API paths for sending and tracking payouts without using Stripe to accept payments. The REST change matrix and upgrade instructions use `Stripe-Version: 2025-04-30.preview`. The release URL is under Basil. The REST table adds v2 Core Account Link Create, and the prose identifies Account Links as a route to Stripe-hosted Recipient Onboarding (changelog raw lines 9–26, 30–38 and 258–265).
+
+- Financial Accounts configure money movement and Financial Addresses supply information for sending funds to them. Inbound Transfers move funds from the user’s own PaymentMethod to that user’s Financial Account. Outbound Payments send funds from a Financial Account to a third party. Outbound Transfers send funds from that account to oneself (changelog raw lines 15–20).
+- Adjustments record Stripe-initiated credits or debits. Received Credits and Debits identify funds sent into or debited from a Financial Account. Transactions describe changes to its balance over time. Transaction Entries describe individual movements across states within a Transaction (changelog raw lines 15, 21–24).
+- The REST operation rows list Cancel, Create, List and Retrieve for both Outbound Payments and Outbound Transfers. Outbound Payment Quotes list Create and Retrieve. Payout Methods list Archive, List, Retrieve and Unarchive. Financial Address test helpers separately list `credit` and `generate_microdeposits` (changelog raw lines 36–48).
+- The REST event inventory lists Posted, Returned and Failed event classes for both Outbound Payment and Outbound Transfer, among other additions. The REST error inventory includes `feature_not_enabled`, `insufficient_funds`, `not_cancelable` and `recipient_not_notifiable`. These tables give no event order or per-operation error mapping. The .NET SDK table also names Core Account, Account Link and Account Person event classes absent from the REST event row. SDK binding names and beta upgrade instructions have their own scope (changelog raw lines 50–56, 58–254 and 269–344).
+
+For separately dated operation evidence, see [[stripe-money-management-v2#Outbound Payments|Money Management v2 operation routes]], [[source-stripe-api-v2-money-management-outbound-payments-create|Outbound Payment Create]] and [[source-stripe-api-v2-core-account-links-create|Core Account Link Create]]. The April note gives no current account access, destination coverage, timing or settlement outcome.
+
+- [[source-stripe-api-v2-core-events-event-types#July 2025 preview Global Payouts payout method update event]] — 2025-07-30.preview reference. Dated payout-method thin event and trigger scope.
+
+### June 2025 Money Management v2 preview migration
+
+The June 30, 2025 Money Management changes use `2025-06-30.preview` despite the changelog’s Basil family URL. The direct REST header specifies that preview and the language-specific upgrade instructions list beta SDK releases. The note leaves account opening latency, exact error triggers, and later availability unspecified. (June raw lines 9–14 and 249–337.)
+
+- **Financial Account.** A created account that is still opening can have `status=pending`. The response object gains `metadata` and loses `description`. (Lines 11–12, 27–28 and 35–43.)
+- **Received Credit.** The `balance_transfer` object gains `from_account`, `outbound_payment`, and `outbound_transfer`. Its `type` expands from the literal `payout_v1` to `outbound_payment`, `outbound_transfer`, or `payout_v1`; the `payout_v1` field changes from a string to a nullable string. See [[source-stripe-api-v2-money-management-received-credits-object#Credited amount and originating flow|Received Credit object]] for the later capture. (Lines 13, 39 and 45–48.)
+
+The changelog gives these error-code migrations for Create Outbound Transfer and [[source-stripe-api-v2-money-management-outbound-payments-create|Create Outbound Payment]] (June raw lines 14–29 and 50–60).
+
+| Operation | Previous code | June preview code |
+| --- | --- | --- |
+| Outbound Transfer Create | `outbound_transfer_insufficient_funds` | `insufficient_funds` |
+| Outbound Payment Create | `outbound_payment_insufficient_funds` | `insufficient_funds` |
+| Outbound Payment Create | `outbound_payment_recipient_amount_limit_exceeded` | `recipient_amount_limit_exceeded` |
+| Outbound Payment Create | `outbound_payment_recipient_count_limit_exceeded` | `recipient_count_limit_exceeded` |
+| Outbound Payment Create | `outbound_payment_recipient_email_does_not_exist` | `recipient_email_does_not_exist` |
+| Outbound Payment Create | `outbound_payment_recipient_feature_not_active` | `recipient_feature_not_active` |
+
+The REST `Error.code` rows separately add `storer_capability_missing` and `storer_capability_not_active`, with no per-operation mapping there. See [[stripe-money-management-v2#Overview|Money Management v2]] for the product and API family routes.
+
+### July 2025 Money Management v2 financial address requirement preview
+
+In `2025-07-30.preview`, Money Management v2 Outbound Payments and Outbound Transfers return HTTP 400 `financial_address_creation_required` when an active FinancialAddress is required and missing. Stripe says this replaces silent failure in that case and ties the active-address requirement to wire-transfer funds traceability in some markets. Its remediation is to create a new FinancialAddress. The capture supplies no list of affected markets, activation timing, or guarantee of a successful retry. The direct REST upgrade used `Stripe-Version: 2025-07-30.preview`. (July raw lines 7–23.)
+
+For navigation, see the Create row in the [[source-stripe-api-v2-money-management-financial-addresses#Financial Address endpoint map|Financial Address endpoint map]] and [[source-stripe-api-v2-money-management-outbound-payments-create|v2 Outbound Payment Create]]. The [[source-stripe-api-v2-money-management-financial-addresses-credit#Simulate a Sandbox credit|Financial Address credit simulation]] is a separate Sandbox test helper. [[source-stripe-api-treasury-outbound-transfers#Treasury v1 routes|Treasury v1 Outbound Transfers]] has its own API routes.
+
+- [[raw/stripe-changelog-clover-2025-09-30-outbound-setup-intents-2026-11-07]] — 2025-09-30.preview reference. Dated preview Outbound SetupIntents for payment credential setup.
+
+### 2025-04-30.basil change notes
+
+- [[source-stripe-api-accounts-object#April 2025 Basil Account business ownership designations]] — 2025-04-30.basil reference. Accounts v1 business-profile ownership designation fields.
+
+- [[source-stripe-api-payment-methods-object#April 2025 Basil PaymentMethod billing tax ID]] — 2025-04-30.basil reference. Dated Pix billing tax ID requirement and prohibited-use validation.
+
+- [[source-stripe-billing-customer-tax-ids#April 2025 Basil tax ID enum additions]] — 2025-04-30.basil reference. Ten dated Tax ID enum additions and the separate eleven-country prose discrepancy.
+
+- [[source-stripe-api-persons-object#April 2025 Basil Person US CFPB data]] — 2025-04-30.basil reference. Dated Person demographic fields and v1 Person Token Create branch.
+
+- [[raw/stripe-changelog-basil-2025-04-30-add-pix-to-payment-method-configuration-2026-11-07]] — 2025-04-30.basil reference. Basil Pix Configuration Create, Update and object option for dynamic payment methods.
+
+- [[source-stripe-api-events-object#April 2025 Basil organization Connect event context]] — 2025-04-30.basil reference. v1 Event context, Connect account and organization webhook Stripe-Context scope.
+
+- [[raw/stripe-changelog-basil-2025-04-30-additional-tax-registration-countries-2026-11-07]] — 2025-04-30.basil reference. Twelve Tax Registration Create and object country_options additions. See raw lines 15–34 for the exact dated list.
+
+- [[source-stripe-affirm#April 2025 Basil Affirm on the Hosted Invoice Page]] — 2025-04-30.basil reference. Historical Affirm send_invoice support and later product-scope differences.
+
+- [[raw/stripe-changelog-basil-2025-04-30-billie-capture-method-option-2026-11-07]] — 2025-04-30.basil reference. Billie-specific PaymentIntent capture_method scope.
+
+- [[source-stripe-api-checkout-sessions-create#April 2025 Basil Checkout Link wallet option]] — 2025-04-30.basil reference. Checkout Session Create wallet_options for disabling Link on one Session.
+
+- [[raw/stripe-changelog-basil-2025-04-30-cs-document-event-destination-ping-event-2026-11-07]] — 2025-04-30.basil reference. Event Destination ping test and published v2 event type.
+
+- [[source-stripe-two-step-confirmation#April 2025 Basil ConfirmationToken card installments]] — 2025-04-30.basil reference. ConfirmationToken card installment readback and test-helper plan input.
+
+- [[raw/stripe-changelog-basil-2025-04-30-refund-pending-reason-2026-11-07]] — 2025-04-30.basil reference. Refund pending_reason and three documented returned reasons.
+
+- [[raw/stripe-changelog-basil-2025-04-30-us-cfpb-2026-11-07]] — 2025-04-30.basil reference. Dated business registration_date in Accounts v1 and Account Token Create.
+
+### 2025-04-30.preview change notes
+
+- [[source-stripe-api-v2-core-accounts#April 2025 Accounts v2 third-party tax preview]] — 2025-04-30.preview reference. Accounts v2 third-party tax preview announcement with narrow provider and operation scope.
+
+- [[source-stripe-api-changelog#April 2025 Global Payouts preview launch]] — 2025-04-30.preview reference. Dated US and UK Global Payouts launch and Money Management v2 operation map.
+
+- [[source-stripe-fx-quotes-api#April 2025 FX Quote API preview]] — 2025-04-30.preview reference. FX Quote preview rate durations, operations and payment or transfer linkage.
+
+- [[raw/stripe-changelog-basil-2025-04-30-new-accounts-v2-events-2026-11-07]] — 2025-04-30.preview reference. Four Accounts v2 event additions, including v2.core.account[defaults].updated for defaults-hash integration changes.
+
+- [[source-stripe-payment-line-items#April 2025 PaymentIntent line items preview]] — 2025-04-30.preview reference. Historical PaymentIntent line items resource, List route and request field coverage.
+
+- [[source-stripe-api-v2-core-accounts-object#April 2025 preview Accounts v2 payouts capability]] — 2025-04-30.preview reference. Dated Accounts v2 payouts capability and distinct account configuration scope.
+
+- [[source-stripe-pix#April 2025 Pix cross-border preview]] — 2025-04-30.preview reference. Historical US seller and Brazilian buyer Pix PaymentMethodConfiguration preview.
+
+- [[source-stripe-billing-subscriptions-script-coupons#April 2025 preview script coupon configuration]] — 2025-04-30.preview reference. Preview Coupon Create and object script configuration and required nested fields.
+
+- [[source-stripe-subscriptions-billing-mode#April 2025 flexible billing preview]] — 2025-04-30.preview reference. Preview flexible billing API surfaces, credit prorations and three anchor scenarios.
+
+- [[source-stripe-billing-taxes-collect#April 2025 preview automatic tax providers]] — 2025-04-30.preview reference. Automatic tax app installation and provider response fields on Checkout Session, Invoice and Quote.
+
+- [[source-stripe-api-v2-core-accounts-update#April 2025 preview Stripe Tax identity address validation]] — 2025-04-30.preview reference. Historical Accounts v2 Customer configuration validate_location and separately dated update restrictions.
+
+### 2025-05-28.basil change notes
+
+- [[raw/stripe-changelog-basil-2025-05-28-add-balance-type-to-balance-transactions-2026-11-07]] — 2025-05-28.basil reference. BalanceTransaction balance_type addition and separately documented later enum.
+
+- [[raw/stripe-changelog-basil-2025-05-28-add-metadata-on-tax-calculation-line-item-2026-11-07]] — 2025-05-28.basil reference. Optional per-line Tax Calculation metadata on Create and object.
+
+- [[raw/stripe-changelog-basil-2025-05-28-add-refund-and-dispute-prefunding-to-balances-2026-11-07]] — 2025-05-28.basil reference. Balance response refund and dispute prefunding field.
+
+- [[raw/stripe-changelog-basil-2025-05-28-adds-pix-capability-for-us-sellers-2026-11-07]] — 2025-05-28.basil reference. Historical US Connect Pix capability request for Brazilian buyer coverage.
+
+- [[raw/stripe-changelog-basil-2025-05-28-checkout-payment-method-remove-2026-11-07]] — 2025-05-28.basil reference. Checkout Session Create save-option payment_method_remove.
+
+- [[raw/stripe-changelog-basil-2025-05-28-collect-inputs-2026-11-07]] — 2025-05-28.basil reference. Terminal Reader form inputs, action fields and device-free test helpers.
+
+- [[source-stripe-api-account-sessions-object#May 2025 Basil Connect embedded disputes components]] — 2025-05-28.basil reference. Account Session Create and response scope for embedded disputes.
+
+- [[source-stripe-api-identity-verification-reports-object#May 2025 Basil Identity document output fields]] — 2025-05-28.basil reference. Versioned document and session outputs with restricted-key and expansion scope.
+
+- [[raw/stripe-changelog-basil-2025-05-28-korea-payment-method-configuration-2026-11-07]] — 2025-05-28.basil reference. Five South Korean PaymentMethodConfiguration Create, Update and object branches.
+
+- [[source-stripe-naver-pay-set-up-future-payments#May 2025 Basil Naver Pay Checkout saving and buyer ID]] — 2025-05-28.basil reference. Checkout Naver Pay future-use option and required buyer ID on named response branches.
+
+- [[source-stripe-api-invoices-object#May 2025 Basil attachment of invoice payments]] — 2025-05-28.basil reference. Invoice attach_payment, attached payment event and mixed Credit Note allocation.
+
+- [[source-stripe-refunds#May 2025 Basil PayPal refund network decline code]] — 2025-05-28.basil reference. PayPal branch of Refund destination_details network_decline_code.
+
+- [[source-stripe-usage-based-billing-thresholds-setup#May 2025 Basil billing thresholds restoration]] — 2025-05-28.basil reference. Billing threshold restoration and distinct legacy usage retirement.
+
+- [[raw/stripe-changelog-basil-2025-05-28-satispay-capture-method-option-2026-11-07]] — 2025-05-28.basil reference. Satispay-specific PaymentIntent capture_method option and listed REST branches.
+
+- [[source-stripe-wechat-pay#May 2025 Basil WeChat Pay SetupIntent support]] — 2025-05-28.basil reference. Off-session WeChat Pay SetupIntent schema additions with historical scope.
+
+- [[raw/stripe-changelog-basil-2025-05-28-simulated-s700-device-type-2026-11-07]] — 2025-05-28.basil reference. Simulated S700 Reader device_type on List and object.
+
+### 2025-05-28.preview change notes
+
+- [[source-stripe-subscriptions-cancel#May 2025 preview flexible billing cancel date enums]] — 2025-05-28.preview reference. Flexible cancel_at period-end helpers and mixed-item scope.
+
+- [[source-stripe-api-tax-associations-object#May 2025 preview Tax Association transaction attempts]] — 2025-05-28.preview reference. Preview Tax Association object replacement of status fields with tax_transaction_attempts.
+
+- [[source-stripe-subscriptions-billing-mode#May 2025 preview flexible subscription migration]] — 2025-05-28.preview reference. Classic to flexible preview endpoint and historical billing_mode_details.updated_at response path.
+
+- [[source-stripe-api-privacy-redaction-job-validation-error-object#May 2025 redaction validation error object preview]] — 2025-05-28.preview reference. Typed redaction validation error object and separately documented nullability.
+
+- [[source-stripe-checkout-collect-taxes#May 2025 PaymentIntent tax linking preview migration]] — 2025-05-28.preview reference. Private-preview rename from async_workflows to hooks.
+
+- [[source-stripe-terminal-additional-payment-methods#May 2025 Terminal WeChat Pay and Affirm preview]] — 2025-05-28.preview reference. Smart-reader WeChat Pay and Affirm preview with distinct Reader Confirm and Process configuration.
+
+### 2025-06-30.basil change notes
+
+- [[source-stripe-api-accounts-update#June 2025 Basil Accounts v1 proof of address]] — 2025-06-30.basil reference. Accounts v1 Create and Update proof_of_address input and physical presence scope.
+
+- [[source-stripe-jp-installments#June 2025 Basil Japan installment plan types]] — 2025-06-30.basil reference. Japan installment bonus and revolving plans with dated API field scope.
+
+- [[source-stripe-subscriptions-billing-mode#June 2025 Basil flexible billing launch and migration]] — 2025-06-30.basil reference. Flexible billing opt-in, classic default and one-way migration at launch.
+
+- [[source-stripe-stablecoin-payments#June 2025 Basil crypto payment method API support]] — 2025-06-30.basil reference. Historical crypto payment method and Account capability with fiat Stripe-balance settlement.
+
+- [[raw/stripe-changelog-basil-2025-06-30-financial-accounts-status-filter-2026-11-07]] — 2025-06-30.basil reference. Treasury v1 FinancialAccount List open and closed status filter.
+
+- [[source-stripe-payouts#June 2025 Basil flexible payout schedules]] — 2025-06-30.basil reference. Accounts v1 monthly and weekly multiple payout day fields.
+
+- [[raw/stripe-changelog-basil-2025-06-30-ideal-buut-support-2026-11-07]] — 2025-06-30.basil reference. iDEAL BUUT bank and readback-only BIC additions.
+
+- [[source-stripe-api-identity-verification-sessions-create#June 2025 Basil Identity verification for related persons]] — 2025-06-30.basil reference. Connect onboarding VerificationSession related_person scope.
+
+- [[source-stripe-klarna-set-up-future-payments#June 2025 Basil Klarna saved payments API scope]] — 2025-06-30.basil reference. Basil Klarna saving, subscriptions and on-demand API scope.
+
+- [[source-stripe-api-terminal-readers-object#June 2025 Basil Terminal server-driven card payments]] — 2025-06-30.basil reference. Server-driven Reader collect and confirm actions and action_updated event scope.
+
+- [[raw/stripe-changelog-basil-2025-06-30-visa-compliance-disputes-2026-11-07]] — 2025-06-30.basil reference. Visa compliance fee acknowledgment input and recorded status.
+
+### 2025-06-30.preview change notes
+
+- [[source-stripe-api-v2-core-accounts-object#June 2025 Accounts v2 proof of address preview]] — 2025-06-30.preview reference. Versioned Accounts v2 proof_of_address field and qualified endpoint links.
+
+- [[raw/stripe-changelog-basil-2025-06-30-add-submission-method-to-disputes-evidence-details-2026-11-07]] — 2025-06-30.preview reference. Dispute evidence submission method response examples in the June preview.
+
+- [[source-stripe-api-v2-core-accounts-update#June 2025 preview unsupported capability status]] — 2025-06-30.preview reference. Accounts v2 unsupported capability status and configuration reasons.
+
+- [[source-stripe-subscriptions-billing-mode#June 2025 preview billing mode object migration]] — 2025-06-30.preview reference. Preview billing_mode string-to-object and timestamp migration and requiredness scope.
+
+- [[source-stripe-api-changelog#June 2025 Money Management v2 preview migration]] — 2025-06-30.preview reference. Preview Financial Account, ReceivedCredit and outbound error changes.
+
+- [[raw/stripe-changelog-basil-2025-06-30-klarna-saved-payment-methods-preview-2026-11-07]] — 2025-06-30.preview reference. Klarna saving and the Order Create and Update scope distinct from the named Basil release, with subscriptions and on_demand on Order inputs and setup_future_usage on listed Order inputs and readback.
+
+### 2025-07-30.basil change notes
+
+- [[raw/stripe-changelog-basil-2025-07-30-ad-hoc-prices-for-payment-links-2026-11-07]] — 2025-07-30.basil reference. Payment Link Create inline price_data and optional price selector.
+
+- [[source-stripe-api-charges-object#July 2025 Basil Cash App Charge transaction ID]] — 2025-07-30.basil reference. Cash App-assigned identifier on the Charge cashapp method branch.
+
+- [[raw/stripe-changelog-basil-2025-07-30-add-new-enum-to-payment-review-close-reason-2026-11-07]] — 2025-07-30.basil reference. Basil Review closure-reason prose, no-impact REST row and separate Go Reason change.
+
+- [[source-stripe-subscriptions-schedules#July 2025 Basil schedule phase duration]] — 2025-07-30.basil reference. Time-based phase duration and iterations deprecation across Schedule and Invoice Preview inputs.
+
+- [[raw/stripe-changelog-basil-2025-07-30-add-terminal-tipping-currency-aed-bgn-huf-chf-ron-2026-11-07]] — 2025-07-30.basil reference. Terminal tipping additions AED, BGN, HUF and RON. The URL also includes CHF, absent from the body and tables.
+
+- [[raw/stripe-changelog-basil-2025-07-30-america-coyhaique-timezone-2026-11-07]] — 2025-07-30.basil reference. America/Coyhaique Report Run Create parameter addition.
+
+- [[source-stripe-usage-based-billing-thresholds-setup#July 2025 Basil flexible-billing thresholds]] — 2025-07-30.basil reference. Dated thresholds support with flexible billing.
+
+- [[source-stripe-subscriptions-cancel#July 2025 Basil flexible billing cancellation enums]] — 2025-07-30.basil reference. Dated cancellation enum rollout and scope for flexible billing.
+
+- [[source-stripe-api-checkout-sessions-create#July 2025 Basil Checkout app-to-web origin context]] — 2025-07-30.basil reference. Historical Checkout origin context for app-to-web requests and Session readback.
+
+- [[source-stripe-checkout-receipts#July 2025 Basil post-payment invoice rendering templates]] — 2025-07-30.basil reference. Checkout and Payment Link invoice rendering template selection.
+
+- [[source-stripe-api-customer-portal-configurations-create#July 2025 Basil Portal quantity adjustment]] — 2025-07-30.basil reference. Dated customer portal quantity adjustment limits and exact API coverage.
+
+- [[source-stripe-pix-accept-payment#July 2025 Basil Pix Checkout future-use restriction]] — 2025-07-30.basil reference. Dated Checkout Pix future-use restriction and separate save details guide.
+
+- [[source-stripe-api-account-sessions-object#July 2025 Basil embedded Instant Payouts promotion]] — 2025-07-30.basil reference. Basil Instant Payouts promotion component and Account Session surface.
+
+- [[raw/stripe-changelog-basil-2025-07-30-nz-bank-account-checkout-payment-links-2026-11-07]] — 2025-07-30.basil reference. Dated New Zealand BECS Debit Checkout and Payment Link product support.
+
+- [[source-stripe-subscriptions-mixed-interval#July 2025 Basil mixed interval subscriptions]] — 2025-07-30.basil reference. Dated mixed-interval subscription support and item-level periods.
+
+### 2025-07-30.preview change notes
+
+- [[source-stripe-api-changelog#July 2025 Money Management v2 financial address requirement preview]] — 2025-07-30.preview reference. Outbound payment and transfer financial_address_creation_required error and remediation scope.
+
+- [[source-stripe-radar-reviews#July 2025 Radar Review closure reasons preview discrepancy]] — 2025-07-30.preview reference. Radar Review preview prose adds closure reasons while the change tables show removed fields.
+
+- [[raw/stripe-changelog-basil-2025-07-30-adds-smart-disputes-2026-11-07]] — 2025-07-30.preview reference. Preview Dispute smart_disputes response availability field with a mismatched nested href.
+
+- [[source-stripe-payouts#July 2025 preview Balance Settings settlement timing rename]] — 2025-07-30.preview reference. Accounts v2 preview settlement delay rename and separate payout authority.
+
+- [[source-stripe-upi-autopay#July 2025 preview UPI mandates on Invoices and Subscriptions]] — 2025-07-30.preview reference. Preview UPI mandate options and readback on Invoices and Subscriptions.
+
+- [[source-stripe-api-v2-core-account-links-create#July 2025 preview Connect Account Links]] — 2025-07-30.preview reference. Accounts v2 hosted onboarding and account update flows.
+
+- [[raw/stripe-changelog-basil-2025-07-30-increase-payment-line-items-limit-to-200-2026-11-07]] — 2025-07-30.preview reference. Dated preview PaymentIntent line-item limit of 200.
+
+- [[source-stripe-api-account-sessions-object#July 2025 preview embedded Instant Payouts promotion]] — 2025-07-30.preview reference. Dated Instant Payouts promotion component and Account Session permissions.
+
+- [[raw/stripe-changelog-basil-2025-07-30-payment-line-items-increment-authorization-2026-11-07]] — 2025-07-30.preview reference. Preview incremental authorization inputs for amount_details and payment_details.
+
+- [[raw/stripe-changelog-basil-2025-07-30-payment-line-items-multicapture-2026-11-07]] — 2025-07-30.preview reference. Dated preview PaymentIntent multicapture field support.
+
+- [[source-stripe-api-v2-core-events-event-types#July 2025 preview Global Payouts payout method update event]] — 2025-07-30.preview reference. Dated payout-method thin event and trigger scope.
+
+- [[source-stripe-payouts#July 2025 preview Balance Settings payout schedule]] — 2025-07-30.preview reference. Preview Balance Settings payout schedule customization, separate from June Accounts v1.
+
+- [[raw/stripe-changelog-basil-2025-07-30-terminal-onboarding-links-2026-11-07]] — 2025-07-30.preview reference. Preview Create Terminal onboarding link API.
+
+### 2025-08-27.basil change notes
+
+- [[source-stripe-subscriptions-billing-mode#August 2025 Basil flexible billing third-party tax]] — 2025-08-27.basil reference. Dated third-party tax support for flexible billing and separate Accounts v2 preview.
+
+- [[raw/stripe-changelog-basil-2025-08-27-add-payout-method-to-payouts-2026-11-07]] — 2025-08-27.basil reference. Dated Payout Create and object payout_method field for a v2 FinancialAccount.
+
+- [[source-stripe-disputes-api#August 2025 Basil Dispute Preventions]] — 2025-08-27.basil reference. Dated dispute prevention case-type values and separately described statuses.
+
+- [[source-stripe-subscriptions-schedules#August 2025 Basil schedule invoice item metadata and period]] — 2025-08-27.basil reference. Phase invoice-item metadata and service period inputs.
+
+- [[source-stripe-paypay#August 2025 Basil PayPay Accounts v1 onboarding]] — 2025-08-27.basil reference. PayPay merchant settings and capability additions for Accounts v1.
+
+- [[raw/stripe-changelog-basil-2025-08-27-alma-installments-2026-11-07]] — 2025-08-27.basil reference. Dated Alma installment selection and response scope.
+
+- [[raw/stripe-changelog-basil-2025-08-27-card-present-payment-method-2026-11-07]] — 2025-08-27.basil reference. Historical card_present PaymentMethod input for the simulated reader.
+
+- [[source-stripe-payment-intents#August 2025 Basil PaymentIntent payment method exclusions]] — 2025-08-27.basil reference. Dated PaymentIntent exclusions and separate Checkout coverage.
+
+- [[raw/stripe-changelog-basil-2025-08-27-customer-portal-config-name-2026-11-07]] — 2025-08-27.basil reference. Dated internal-only Customer Portal configuration name.
+
+- [[source-stripe-api-account-sessions-object#August 2025 Basil embedded Payout Details]] — 2025-08-27.basil reference. Dated Payout Details component and Account Session request and response surfaces.
+
+- [[source-stripe-api-account-sessions-object#August 2025 Basil embedded Payout Details public preview]] — 2025-08-27.basil reference. Public-preview Payout Details component under the Basil API header.
+
+- [[source-stripe-api-issuing-cards-create#August 2025 Basil Issuing virtual card expiration]] — 2025-08-27.basil reference. Dated optional virtual-card expiration request and response fields.
+
+- [[source-stripe-terminal-testing#August 2025 Basil simulated reader CVC optionality]] — 2025-08-27.basil reference. Dated CVC optionality on the simulated reader test helper.
+
+- [[source-stripe-pix#August 2025 Basil Pix IOF tax fields]] — 2025-08-27.basil reference. Dated Pix IOF tax field map by operation and resource.
+
+- [[raw/stripe-changelog-basil-2025-08-27-terminal-android-apk-file-purpose-2026-11-07]] — 2025-08-27.basil reference. Dated terminal_android_apk File purpose on upload and readback.
+
+- [[source-stripe-api-charges-object#August 2025 Basil Terminal PayNow Charge details]] — 2025-08-27.basil reference. Dated Terminal-specific PayNow Charge details and reader surface.
+
+- [[raw/stripe-changelog-basil-2025-08-27-terminal-tipping-configuration-mxn-2026-11-07]] — 2025-08-27.basil reference. Historical MXN tipping configuration addition.
+
+- [[source-stripe-api-charges-object#August 2025 Basil Charge payment-method transaction IDs]] — 2025-08-27.basil reference. Method-specific Charge transaction ID readback.
+
+### 2025-08-27.preview change notes
+
+- [[raw/stripe-changelog-basil-2025-08-27-accounts-v2-support-more-id-types-2026-11-07]] — 2025-08-27.preview reference. Dated Accounts v2 preview business and individual identity document types.
+
+- [[source-stripe-payouts-minimum-balance#August 2025 preview Balance Settings payments wrapper]] — 2025-08-27.preview reference. Dated Balance Settings payments wrapper and operation scope.
+
+- [[raw/stripe-changelog-basil-2025-08-27-billing-mode-default-flexible-2026-11-07]] — 2025-08-27.preview reference. Dated preview flexible-billing default and distinct later Clover rollout.
+
+- [[source-stripe-api-treasury-financial-accounts#August 2025 preview Money Management FinancialAccount display name]] — 2025-08-27.preview reference. Preview FinancialAccount display name scoped to Money Management v2.
+
+- [[source-stripe-api-mandates-object#August 2025 preview Mandates List and latest active mandate]] — 2025-08-27.preview reference. Dated Mandates List operation and latest active mandate lookup.
+
+- [[raw/stripe-changelog-basil-2025-08-27-payment-line-items-overcapture-2026-11-07]] — 2025-08-27.preview reference. Dated preview PaymentIntent overcapture line-item support.
+
+- [[source-stripe-payment-records#August 2025 preview Payment Records field migration]] — 2025-08-27.preview reference. Dated Payment Record and Payment Attempt Record field migration.
+
+- [[raw/stripe-changelog-basil-2025-08-27-payout-payout-method-2026-11-07]] — 2025-08-27.preview reference. Dated preview Payout response field presence and distinct identifier population.
+
+- [[source-stripe-subscriptions-schedules#August 2025 preview schedule iterations removal]] — 2025-08-27.preview reference. Dated preview replacement of schedule phase iterations by duration.
+
+- [[raw/stripe-changelog-basil-2025-08-27-terminal-configurable-admin-menu-passcode-2026-11-07]] — 2025-08-27.preview reference. Dated Terminal admin menu passcode configuration preview.
+
+- [[source-stripe-api-v2-core-accounts-update#August 2025 preview Accounts v2 configuration deactivation]] — 2025-08-27.preview reference. Configuration deactivation conditions and operation scope.
+
+### 2025-09-30.clover change notes
+
+- [[source-stripe-api-discounts-object#September 2025 Clover Discount source migration]] — 2025-09-30.clover reference. Discount source hash and coupon expansion migration.
+
+- [[source-stripe-terminal-locations-and-zones#September 2025 Clover Terminal Location fields in Japan]] — 2025-09-30.clover reference. Dated Terminal Location address and display-name fields for Japan.
+
+- [[source-stripe-payouts#September 2025 Clover Balance Settings launch]] — 2025-09-30.clover reference. Dated Balance Settings release alongside the July preview.
+
+- [[source-stripe-subscriptions-schedules#September 2025 Clover schedule phase end computation]] — 2025-09-30.clover reference. Dated schedule phase end calculation for omitted end dates.
+
+- [[source-stripe-subscriptions-billing-mode#September 2025 Clover flexible billing default]] — 2025-09-30.clover reference. Dated change to the default billing mode and affected creation scope.
+
+- [[source-stripe-api-accounts-object#September 2025 Clover business type verification error]] — 2025-09-30.clover reference. Dated business type verification error and REST and SDK coverage.
+
+- [[raw/stripe-changelog-clover-2025-09-30-chargeback-loss-reason-2026-11-07]] — 2025-09-30.clover reference. Dated Dispute.payment_method_details.klarna.chargeback_loss_reason_code for lost Klarna disputes.
+
+- [[source-stripe-api-checkout-sessions-create#September 2025 Clover Checkout capture method overrides]] — 2025-09-30.clover reference. Per-method Checkout capture overrides and Session readback.
+
+- [[raw/stripe-changelog-clover-2025-09-30-checkout-name-collection-2026-11-07]] — 2025-09-30.clover reference. Historical Checkout individual and business name collection.
+
+- [[raw/stripe-changelog-clover-2025-09-30-checkout-sessions-branding-settings-2026-11-07]] — 2025-09-30.clover reference. Historical Checkout Session branding settings.
+
+- [[raw/stripe-changelog-clover-2025-09-30-crypto-cash-value-2026-11-07]] — 2025-09-30.clover reference. The dated Charge payment_method_details.crypto.token_currency enum adds cash.
+
+- [[raw/stripe-changelog-clover-2025-09-30-custom-bbpos-wisepad3-splash-screens-2026-11-07]] — 2025-09-30.clover reference. Historical BBPOS WisePad 3 custom splash-screen configuration.
+
+- [[source-stripe-api-customers-create#September 2025 Clover Customer business and individual names]] — 2025-09-30.clover reference. Dated Customers v1 name fields and separate request and response paths.
+
+- [[source-stripe-api-customer-portal-configurations-create#September 2025 Clover Portal trial update behavior]] — 2025-09-30.clover reference. Dated trial behavior for Portal subscription updates.
+
+- [[raw/stripe-changelog-clover-2025-09-30-exclude-payment-methods-checkout-sessions-2026-11-07]] — 2025-09-30.clover reference. Excluded payment method types on Checkout Session Create and object and PaymentIntent Update and Confirm.
+
+- [[source-stripe-api-accounts-object#September 2025 Clover risk review and legal hold requirements]] — 2025-09-30.clover reference. Dated Accounts v1 risk review and legal hold requirements.
+
+- [[source-stripe-api-errors#September 2025 Clover Financial Connections payment method errors]] — 2025-09-30.clover reference. Dated PaymentMethod validation codes for Financial Connections.
+
+- [[source-stripe-api-issuing-cards-object#September 2025 Clover Issuing Card second line]] — 2025-09-30.clover reference. Dated optional physical card second-line text and bundle requirement.
+
+- [[source-stripe-subscriptions-billing-mode#September 2025 Clover itemized proration discounts]] — 2025-09-30.clover reference. Dated Billing Mode proration discount representation on invoice surfaces.
+
+- [[raw/stripe-changelog-clover-2025-09-30-lpm-descriptive-decline-codes-2026-11-07]] — 2025-09-30.clover reference. Dated local-method outcome reason expansion and client compatibility.
+
+- [[raw/stripe-changelog-clover-2025-09-30-mb-way-payments-2026-11-07]] — 2025-09-30.clover reference. Historical MB WAY payment support.
+
+- [[source-stripe-subscriptions-coupons#September 2025 Clover promotion code coupon migration]] — 2025-09-30.clover reference. Dated Promotion Code coupon-to-promotion migration and exact API scope.
+
+- [[source-stripe-payment-line-items#September 2025 Clover inline product unit labels]] — 2025-09-30.clover reference. Dated GA-family inline product unit label and exact REST paths.
+
+- [[source-stripe-radar-reviews#September 2025 Clover Radar Review closure reason enum]] — 2025-09-30.clover reference. Dated Review.closed_reason additions and developer compatibility scope.
+
+- [[source-stripe-adaptive-pricing#September 2025 Clover Checkout currency conversion removal]] — 2025-09-30.clover reference. Dated Checkout conversion removal and Adaptive Pricing reporting fields.
+
+- [[source-stripe-subscriptions-schedules#September 2025 Clover schedule iterations removal]] — 2025-09-30.clover reference. Dated replacement of phase iterations by explicit duration.
+
+- [[source-stripe-api-issuing-authorizations-object#September 2025 Clover Issuing authorization risk levels]] — 2025-09-30.clover reference. Dated Issuing risk readback and specific test-mode simulation fields.
+
+- [[raw/stripe-changelog-clover-2025-09-30-stablecoin-payments-processing-status-2026-11-07]] — 2025-09-30.clover reference. Dated crypto PaymentIntent processing and cancellation exception.
+
+- [[source-stripe-api-tax-settings-object#September 2025 Clover default Tax calculation provider]] — 2025-09-30.clover reference. Dated Tax Settings response field for the account-default calculation provider.
+
+#### 2025-09-30.clover Stripe.js change notes
+
+- [[source-stripe-web-elements-overview#September 2025 Clover Stripe.js Intent state validation]] — 2025-09-30.clover Stripe.js release. Dated browser client-secret validation before rendering Elements.
+
+- [[source-stripe-save-during-payment-elements#September 2025 Clover Stripe.js saved payment method defaults]] — 2025-09-30.clover Stripe.js release. Dated Checkout Session save and redisplay triggers and explicit browser opt-out.
+
+- [[source-stripe-how-checkout-works#September 2025 Clover Stripe.js regional card postal codes]] — 2025-09-30.clover Stripe.js release. Dated card postal collection changes in two integration paths.
+
+- [[source-stripe-checkout-quickstart#September 2025 Clover Stripe.js Checkout redirect removal]] — 2025-09-30.clover Stripe.js release. Dated redirectToCheckout removal and hosted redirect routes.
+
+- [[raw/stripe-changelog-clover-2025-09-30-stripe-js-developer-assistant-2026-11-07]] — 2025-09-30.clover Stripe.js release. Dated sandbox Elements with Intents testing assistant.
+
+- [[source-stripe-payment-element#September 2025 Clover Stripe.js deprecated Element removal]] — 2025-09-30.clover Stripe.js release. Dated removal of legacy messaging and bank elements and replacement functions.
+
+- [[raw/stripe-changelog-clover-2025-09-30-update-init-checkout-synchronous-2026-11-07]] — 2025-09-30.clover Stripe.js release. Dated synchronous initCheckout and loadActions migration.
+
+### 2025-09-30.preview change notes
+
+- [[source-stripe-paypay#September 2025 PayPay single-use preview]] — 2025-09-30.preview reference. Single-use PayPay for Japan-based businesses and dated API enum additions.
+
+- [[source-stripe-products-prices#September 2025 preview inline product unit labels]] — 2025-09-30.preview reference. Preview inline product unit labels and the separate documented REST surface.
+
+- [[source-stripe-api-checkout-sessions-update#September 2025 preview Checkout Session tax and invoice updates]] — 2025-09-30.preview reference. Dated Checkout Session updates to three tax and invoice settings.
+
+- [[raw/stripe-changelog-clover-2025-09-30-dispute-submission-method-2026-11-07]] — 2025-09-30.preview reference. Dated Smart Disputes submission intent input and output fields.
+
+- [[source-stripe-payouts-minimum-balance#September 2025 preview per-currency payout minimums]] — 2025-09-30.preview reference. Preview per-currency amounts retained after automatic payouts on connected accounts.
+
+- [[source-stripe-api-v2-core-accounts-object#September 2025 preview Accounts v2 defaults profile migration]] — 2025-09-30.preview reference. Dated move of Accounts v2 business identity fields to the defaults profile.
+
+- [[raw/stripe-changelog-clover-2025-09-30-outbound-setup-intents-2026-11-07]] — 2025-09-30.preview reference. Dated preview Outbound SetupIntents for payment credential setup.
+
+- [[source-stripe-api-balance-balance-object#September 2025 preview Balance Settings payments optionality]] — 2025-09-30.preview reference. Dated omission of the payments field on Balance Settings Update.
+
+- [[source-stripe-smart-disputes-setup#September 2025 preview Smart Disputes recommended evidence restructuring]] — 2025-09-30.preview reference. Dated Smart Disputes evidence response structure.
+
+- [[raw/stripe-changelog-clover-2025-09-30-subscriptions-prebilling-2026-11-07]] — 2025-09-30.preview reference. Dated Subscription Items prebilling preview.
+
+- [[source-stripe-billing-subscriptions-usage-based-analytics#September 2025 preview Meter Usage result fields]] — 2025-09-30.preview reference. Dated Meter Usage API result compatibility changes.
+
+### 2025-10-29.clover change notes
+
+- [[raw/stripe-changelog-clover-2025-10-29-automatic-tax-provider-2026-11-07]] — 2025-10-29.clover reference. Dated automatic tax provider fields following the separate April preview.
+
+- [[source-stripe-api-events-types#October 2025 Clover Balance Settings update event]] — 2025-10-29.clover reference. Dated Balance Settings change event and separate endpoint configuration.
+
+- [[source-stripe-usage-based-billing-credits-setup#October 2025 Clover Credit Grant optional category]] — 2025-10-29.clover reference. Credit Grant Create makes category optional and defaults an omitted category to paid.
+
+- [[source-stripe-api-charges-object#October 2025 Clover Solana Charge network]] — 2025-10-29.clover reference. Dated Solana enum addition on the Charge crypto network field.
+
+### 2025-10-29.preview change notes
+
+- [[source-stripe-api-accounts-object#October 2025 preview Account verification data error]] — 2025-10-29.preview reference. Dated Accounts v1 verification-data error and source qualifiers.
+
+#### October 2025 preview Core Vault US Bank Account microdeposits
+
+The October 29, 2025 preview exposes a previously Dashboard-only Core Vault US Bank Account microdeposit verification flow through the API. It adds `send_microdeposits` and `confirm_microdeposits` and returns `verification` on `V2.Core.Vault.UsBankAccount` to show needed actions, details, and progress. The prose supplies separate operation documentation links. The REST change rows name both operations and the object field but point to the object reference. No request body, exact REST operation path, verification state list, or deadline is documented here. The direct REST upgrade pins `Stripe-Version: 2025-10-29.preview`. (Changelog raw lines 9–25 and 99–106.)
+
+In the October changelog, each SDK table lists both operations and the verification field on its Core Vault US Bank Account binding. Go and .NET use `SendMicrodeposits`, `ConfirmMicrodeposits`, and `Verification`. (Changelog raw lines 27–95.)
+
+See [[#October 2025 preview Core Vault bank account listing|Core Vault bank account listing]] for the companion List change. The [[source-stripe-api-payment-intents-verify-microdeposits#Overview|PaymentIntent]] and [[source-stripe-api-setup-intents-verify-microdeposits#Overview|SetupIntent]] verification APIs concern different v1 resources.
+
+## Historical release references
+
+The archive runs from the date-only releases in 2024 back to 2011. For example, `2022-11-15` lists the end of automatic refund expansion on Charges and removal of the PaymentIntent `charges` attribute as separate breaking rows (lines 1937–1944).
+
+> [!warning] Archive link mismatches
+> The captured `2019-08-14` capability-rename row points to a person account-opener file, and the next row about account openers points to a file about specifying capabilities. The `2019-05-16` bank-pull refunds row points to a capability-rename file (lines 2049–2064). Use the visible release and row text as the index evidence and independently verify a linked note before relying on its operational details.
+
+- [[source-stripe-refunds#May 2019 internal refunds on failed bank-pull payments]] — Body-verified historical refund note behind the May 2019 capability-themed URL.
+
+### 2011 and 2012
+
+See the raw archive from lines 2717–2807. The `2012-11-07` row renames the Charge field from `disputed` to `dispute`. The `2011-06-21` row records exceptions for unrecognized API parameters.
+
+- [[raw/stripe-changelog-2011-06-21-2026-11-07]] — Historical 2011-06-21 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2011-06-21-exceptions-unrecognized-api-parameters-2026-11-07]] — 2011-06-21 historical Stripe API change. Errors now produce exceptions for unrecognized API parameters.
+
+- [[raw/stripe-changelog-2011-06-28-2026-11-07]] — Historical 2011-06-28 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2011-06-28-plans-no-longer-identifier-field-2026-11-07]] — 2011-06-28 historical Stripe API change. Plans no longer include the identifier field.
+
+- [[raw/stripe-changelog-2011-08-01-2026-11-07]] — Historical 2011-08-01 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2011-08-01-lists-provide-total-count-data-field-2026-11-07]] — 2011-08-01 historical Stripe API change. Lists now provide a total count of items and a data field.
+
+- [[raw/stripe-changelog-2011-09-15-2026-11-07]] — Historical 2011-09-15 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2011-09-15-cards-validate-differently-creating-tokens-2026-11-07]] — 2011-09-15 historical Stripe API change. Cards validate differently when creating tokens.
+
+- [[raw/stripe-changelog-2012-02-23-2026-11-07]] — Historical 2012-02-23 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2012-02-23-fields-null-values-included-api-responses-2026-11-07]] — 2012-02-23 historical Stripe API change. Fields with null values are now included in API responses.
+
+- [[raw/stripe-changelog-2012-03-25-2026-11-07]] — Historical 2012-03-25 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2012-03-25-customers-no-longer-next-recurring-charge-field-2026-11-07]] — 2012-03-25 historical Stripe API change. Customers no longer include a next_recurring_charge field.
+
+- [[source-stripe-api-invoices-create-preview]] — Separate current invoice preview workflow for upcoming invoice information.
+
+- [[source-stripe-api-customers-object]] — Separate current Customer object and response fields.
+
+- [[raw/stripe-changelog-2012-06-18-2026-11-07]] — Historical 2012-06-18 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2012-06-18-tokens-no-longer-amount-currency-fields-2026-11-07]] — 2012-06-18 historical Stripe API change. Tokens no longer include the amount and currency properties.
+
+- [[raw/stripe-changelog-2012-07-09-2026-11-07]] — Historical 2012-07-09 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2012-07-09-customers-no-longer-uncaptured-field-2026-11-07]] — 2012-07-09 historical Stripe API change. Customers no longer include the uncaptured field.
+
+- [[raw/stripe-changelog-2012-09-24-2026-11-07]] — Historical 2012-09-24 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2012-09-24-discounts-no-longer-extraneous-id-field-2026-11-07]] — 2012-09-24 historical Stripe API change. Discounts no longer include an extraneous id field.
+
+- [[raw/stripe-changelog-2012-10-26-2026-11-07]] — Historical 2012-10-26 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2012-10-26-invoices-include-invoice-line-items-sublist-2026-11-07]] — 2012-10-26 historical Stripe API change. Invoices now include a sublist of invoice line items.
+
+- [[raw/stripe-changelog-2012-11-07-2026-11-07]] — Historical 2012-11-07 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2012-11-07-renames-disputed-field-charges-dispute-2026-11-07]] — 2012-11-07 historical Stripe API change. Renames the disputed field for Charges to dispute.
+
+### 2013
+
+See the raw archive from lines 2657–2715. The `2013-12-03` rows describe an expandable `account` on application fees and proportional application fee refunds.
+
+- [[raw/stripe-changelog-2013-02-11-2026-11-07]] — Historical 2013-02-11 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2013-02-11-failed-invoice-payments-return-http-error-2026-11-07]] — 2013-02-11 historical Stripe API change. Failed invoice payments now return an HTTP error.
+
+- [[raw/stripe-changelog-2013-02-13-2026-11-07]] — Historical 2013-02-13 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2013-02-13-disputes-tracked-stripe-fee-field-fee-total-2026-11-07]] — 2013-02-13 historical Stripe API change. Disputes on charges are now tracked through the stripe_fee field and included in the fee total.
+
+- [[raw/stripe-changelog-2013-07-05-2026-11-07]] — Historical 2013-07-05 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2013-07-05-customers-include-cards-sublist-default-card-field-2026-11-07]] — 2013-07-05 historical Stripe API change. Customers now include a cards sublist and default_card field.
+
+- [[raw/stripe-changelog-2013-08-12-2026-11-07]] — Historical 2013-08-12 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2013-08-12-allows-description-email-fields-null-2026-11-07]] — 2013-08-12 historical Stripe API change. Lets the description and email fields be null on several objects.
+
+- [[raw/stripe-changelog-2013-08-13-2026-11-07]] — Historical 2013-08-13 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2013-08-13-fee-details-moved-balance-transactions-2026-11-07]] — 2013-08-13 historical Stripe API change. Fee details have moved from charges to their corresponding balance transactions.
+
+- [[raw/stripe-changelog-2013-08-13-fee-details-moved-balance-transactions-transfers-2026-11-07]] — 2013-08-13 historical Stripe API change. Fee details have moved from transfers to their corresponding balance transactions.
+
+- [[raw/stripe-changelog-2013-10-29-2026-11-07]] — Historical 2013-10-29 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2013-10-29-coupons-apply-invoice-total-balance-2026-11-07]] — 2013-10-29 historical Stripe API change. Coupons only apply to an invoice's total balance, no longer applying to zero-cost invoices.
+
+- [[raw/stripe-changelog-2013-12-03-2026-11-07]] — Historical 2013-12-03 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2013-12-03-application-fee-refunds-proportional-charged-amount-2026-11-07]] — 2013-12-03 historical Stripe API change. Application fee refunds are now proportional to the charged amount.
+
+- [[raw/stripe-changelog-2013-12-03-application-fees-provide-expandable-account-field-2026-11-07]] — 2013-12-03 historical Stripe API change. Application fees now provide an expandable account field to obtain user details.
+
+### 2014
+
+See the raw archive from lines 2513–2655. Among the historical Connect rows, `2014-08-04` indexes balance-history retrieval in place of relying on Transfer fields (line 2590).
+
+- [[raw/stripe-changelog-2014-01-31-2026-11-07]] — Historical 2014-01-31 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-01-31-customers-support-multiple-subscriptions-2026-11-07]] — 2014-01-31 historical Stripe API change. Customers now support multiple subscriptions.
+
+- [[raw/stripe-changelog-2014-01-31-trial-end-dates-canceled-subscriptions-2026-11-07]] — 2014-01-31 historical Stripe API change. Trial end dates are no longer computed for canceled subscriptions.
+
+- [[raw/stripe-changelog-2014-03-13-2026-11-07]] — Historical 2014-03-13 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-03-13-renames-statement-descriptor-field-transfers-2026-11-07]] — 2014-03-13 historical Stripe API change. Renames the statement descriptor field.
+
+- [[raw/stripe-changelog-2014-03-28-2026-11-07]] — Historical 2014-03-28 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-03-28-lists-no-longer-include-count-field-2026-11-07]] — 2014-03-28 historical Stripe API change. Lists no longer include the count field.
+
+- [[raw/stripe-changelog-2014-05-19-2026-11-07]] — Historical 2014-05-19 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-05-19-renames-account-field-transfers-bank-account-2026-11-07]] — 2014-05-19 historical Stripe API change. Replaces the account field on transfers.
+
+- [[raw/stripe-changelog-2014-06-13-2026-11-07]] — Historical 2014-06-13 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-06-13-renames-type-field-cards-brand-2026-11-07]] — 2014-06-13 historical Stripe API change. Renames the type field on cards to brand.
+
+- [[raw/stripe-changelog-2014-06-17-2026-11-07]] — Historical 2014-06-17 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-06-17-invoices-include-refunds-sublist-refunds-field-2026-11-07]] — 2014-06-17 historical Stripe API change. Charges now include a sublist of refunds through the refunds field.
+
+- [[raw/stripe-changelog-2014-07-22-2026-11-07]] — Historical 2014-07-22 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-07-22-invoice-line-items-include-subscription-plans-quantities-2026-11-07]] — 2014-07-22 historical Stripe API change. Invoice line items now include subscription plans and quantities.
+
+- [[raw/stripe-changelog-2014-07-26-2026-11-07]] — Historical 2014-07-26 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-07-26-application-fees-include-refunds-sublist-refunds-field-2026-11-07]] — 2014-07-26 historical Stripe API change. Application fees now include a sublist of refunds through the refunds field.
+
+- [[raw/stripe-changelog-2014-08-04-2026-11-07]] — Historical 2014-08-04 release navigator and linked change notes.
+
+- [[source-stripe-api-transfers#August 2014 transfer balance-history change]] — 2014-08-04 historical Stripe API change. You can now retrieve balance histories rather than relying on Transfer fields.
+
+- [[raw/stripe-changelog-2014-08-20-2026-11-07]] — Historical 2014-08-20 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-08-20-disputes-include-multiple-balance-transactions-2026-11-07]] — 2014-08-20 historical Stripe API change. Disputes now include multiple balance transactions.
+
+- [[raw/stripe-changelog-2014-08-20-disputes-provide-several-new-statuses-2026-11-07]] — 2014-08-20 historical Stripe API change. Disputes now provide several new statuses.
+
+- [[raw/stripe-changelog-2014-09-08-2026-11-07]] — Historical 2014-09-08 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-09-08-bank-accounts-include-status-enum-2026-11-07]] — 2014-09-08 historical Stripe API change. Bank Accounts now include a status enum that replace multiple fields.
+
+- [[raw/stripe-changelog-2014-10-07-2026-11-07]] — Historical 2014-10-07 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-10-07-create-card-bank-account-omit-fingerprints-2026-11-07]] — 2014-10-07 historical Stripe API change. Creating a Card or Bank Account with a publishable key omits fingerprints in API responses.
+
+- [[raw/stripe-changelog-2014-10-07-no-longer-retrieve-tokens-publishable-keys-2026-11-07]] — 2014-10-07 historical Stripe API change. You can no longer retrieve tokens with publishable keys.
+
+- [[raw/stripe-changelog-2014-11-05-2026-11-07]] — Historical 2014-11-05 release navigator and linked change notes.
+
+- [[raw/stripe-changelog-2014-11-05-renames-charge-account-enabled-fields-2026-11-07]] — 2014-11-05 historical Stripe API note. Account activation status terms updated for payments and transfers.
+
+- [[raw/stripe-changelog-2014-11-20-2026-11-07]] — Historical 2014-11-20 release navigator.
+
+- [[raw/stripe-changelog-2014-11-20-disputes-reported-won-refunded-charge-2026-11-07]] — November 2014 archived rule that a dispute already won retains `won` when the charge is refunded.
+
+- [[raw/stripe-changelog-2014-11-20-invoice-items-reflect-subscription-metadata-2026-11-07]] — November 2014 archived Subscription metadata on an Invoice Item of `type=subscription`.
+
+- [[raw/stripe-changelog-2014-12-08-2026-11-07]] — Historical 2014-12-08 release navigator.
+
+- [[raw/stripe-changelog-2014-12-08-disputes-include-evidence-details-object-2026-11-07]] — 2014-12-08 historical Stripe API note. Disputes now include an evidence_details object for evidence documentation.
+
+- [[raw/stripe-changelog-2014-12-17-2026-11-07]] — Historical 2014-12-17 release navigator.
+
+- [[raw/stripe-changelog-2014-12-17-creating-accounts-requires-2014-12-17-version-2026-11-07]] — 2014-12-17 historical Stripe API note. Creating accounts using the API requires the 2014-12-17 version or newer.
+
+- [[raw/stripe-changelog-2014-12-17-introduces-statement-description-field-logic-2026-11-07]] — December 2014 statement descriptor history. The capture’s heading and body describe the change differently. The body describes the move from `statement_description` to `statement_descriptor` and separate legacy behavior.
+
+- [[raw/stripe-changelog-2014-12-22-2026-11-07]] — Historical 2014-12-22 release navigator.
+
+- [[raw/stripe-changelog-2014-12-22-cards-use-unchecked-unavailable-address-cvc-checks-2026-11-07]] — 2014-12-22 historical Stripe API note. Cards now use both the unchecked and unavailable values to describe address and CVC checks by issuing banks.
+
+- [[raw/stripe-changelog-2014-12-22-tokens-cards-no-longer-include-customer-field-2026-11-07]] — December 2014 archived removal of the `customer` property from the Card nested in a Token response.
+
+### 2015
+
+- [[raw/stripe-changelog-2015-01-11-2026-11-07]] — Historical 2015-01-11 release navigator.
+
+- [[raw/stripe-changelog-2015-01-11-file-uploads-describe-type-format-2026-11-07]] — 2015-01-11 historical Stripe API note. File uploads describe their file type with the simpler type field and format.
+
+- [[raw/stripe-changelog-2015-01-26-2026-11-07]] — Historical 2015-01-26 release navigator.
+
+- [[raw/stripe-changelog-2015-01-26-events-previous-attributes-render-differences-2026-11-07]] — 2015-01-26 historical Stripe API note. Events with the previous_attributes field now only render the differences to objects across updates.
+
+- [[raw/stripe-changelog-2015-01-26-subscriptions-report-api-invoice-failures-2026-11-07]] — January 2015 archived Subscription change to `canceled_at` for the API call or invoice-payment failure that canceled it. The `ended_at` field still recorded the actual stop.
+
+- [[raw/stripe-changelog-2015-02-10-2026-11-07]] — Historical 2015-02-10 release navigator.
+
+- [[raw/stripe-changelog-2015-02-10-dispute-statuses-include-warning-closed-2026-11-07]] — 2015-02-10 historical Stripe API note. Dispute statuses now include the warning_closed value.
+
+- [[raw/stripe-changelog-2015-02-10-transfers-require-sufficient-balance-test-mode-2026-11-07]] — 2015-02-10 historical Stripe API note. Transfers now require a sufficient account balance in test mode to better simulate live mode.
+
+- [[raw/stripe-changelog-2015-02-16-2026-11-07]] — Historical 2015-02-16 release navigator.
+
+- [[raw/stripe-changelog-2015-02-16-renames-transfer-canceled-event-transfer-reversed-2026-11-07]] — 2015-02-16 historical Stripe API note. Renames the transfer.canceled event type to transfer.reversed.
+
+- [[raw/stripe-changelog-2015-02-18-2026-11-07]] — Historical 2015-02-18 release navigator.
+
+- [[raw/stripe-changelog-2015-02-18-charges-have-source-field-accepts-source-card-2026-11-07]] — 2015-02-18 historical Stripe API note. Charges now have a source field that accepts a source or card.
+
+- [[raw/stripe-changelog-2015-02-18-charges-succeed-have-succeeded-status-2026-11-07]] — 2015-02-18 historical Stripe API note. Charges that succeed now have a succeeded status.
+
+- [[raw/stripe-changelog-2015-02-18-customers-have-source-field-accepts-source-card-2026-11-07]] — February 2015 archived Customer `sources` and `default_source` fields and the `customer.source.*` event renames.
+
+- [[raw/stripe-changelog-2015-03-24-2026-11-07]] — Historical 2015-03-24 release navigator.
+
+- [[raw/stripe-changelog-2015-03-24-coupons-no-longer-apply-negative-invoice-items-2026-11-07]] — 2015-03-24 historical Stripe API note. By default, coupons no longer apply to invoice items with negative amounts.
+
+- [[raw/stripe-changelog-2015-04-07-2026-11-07]] — Historical 2015-04-07 release navigator.
+
+- [[raw/stripe-changelog-2015-04-07-changes-sorting-order-lines-invoices-2026-11-07]] — 2015-04-07 historical Stripe API note. Changes the sorting order of lines for invoices.
+
+- [[raw/stripe-changelog-2015-04-07-updates-ending-periods-prorated-invoice-line-items-2026-11-07]] — 2015-04-07 historical Stripe API note. Updates how ending periods are calculated on prorated invoice line items.
+
+- [[raw/stripe-changelog-2015-06-15-2026-11-07]] — Historical 2015-06-15 release navigator.
+
+- [[raw/stripe-changelog-2015-06-15-accounts-manual-payout-schedules-throw-error-2026-11-07]] — 2015-06-15 historical Stripe API note. Accounts on manual payout schedules now throw a new error.
+
+- [[raw/stripe-changelog-2015-07-07-2026-11-07]] — Historical 2015-07-07 release navigator.
+
+- [[raw/stripe-changelog-2015-07-07-transfers-in-transit-provide-status-2026-11-07]] — 2015-07-07 historical Stripe API note. Transfers submitted to the bank that haven't arrived now provide an in_transit status.
+
+- [[raw/stripe-changelog-2015-07-13-2026-11-07]] — Historical 2015-07-13 release navigator.
+
+- [[raw/stripe-changelog-2015-07-13-accounts-include-verification-disabled-reason-field-2026-11-07]] — 2015-07-13 historical Stripe API note. Accounts now include the verification[disabled_reason] field to describe why they can't make transfers or charges.
+
+- [[raw/stripe-changelog-2015-07-28-2026-11-07]] — Historical 2015-07-28 release navigator.
+
+- [[raw/stripe-changelog-2015-07-28-transfers-immediately-processed-trigger-balance-available-2026-11-07]] — 2015-07-28 historical Stripe API note. Transfers that are immediately processed now trigger the balance.available event.
+
+- [[raw/stripe-changelog-2015-08-07-2026-11-07]] — Historical 2015-08-07 release navigator.
+
+- [[raw/stripe-changelog-2015-08-07-stripe-ensures-tos-acceptance-date-valid-timestamp-2026-11-07]] — 2015-08-07 historical Stripe API note. Stripe now ensures the tos_acceptance[date] field on accounts is a valid timestamp.
+
+- [[raw/stripe-changelog-2015-08-19-2026-11-07]] — Historical 2015-08-19 release navigator.
+
+- [[raw/stripe-changelog-2015-08-19-balance-transactions-refunds-disputes-specify-source-2026-11-07]] — 2015-08-19 historical Stripe API note. Balance transactions with refunds or disputes now specify the corresponding ID in the source field.
+
+- [[raw/stripe-changelog-2015-09-03-2026-11-07]] — Historical 2015-09-03 release navigator.
+
+- [[raw/stripe-changelog-2015-09-03-reuse-idempotency-tokens-alter-error-2026-11-07]] — 2015-09-03 historical Stripe API note. Requests that reuse idempotency tokens but alter request parameters now throw an error.
+
+- [[raw/stripe-changelog-2015-09-08-2026-11-07]] — Historical 2015-09-08 release navigator.
+
+- [[raw/stripe-changelog-2015-09-08-rate-limited-requests-return-429-no-rate-limit-2026-11-07]] — September 2015 archived change to HTTP 429 for rate-limited requests and removal of the historical `rate_limit` error code.
+
+- [[raw/stripe-changelog-2015-09-23-2026-11-07]] — Historical 2015-09-23 release navigator.
+
+- [[raw/stripe-changelog-2015-09-23-charges-support-offset-list-pagination-source-2026-11-07]] — September 2015 archived List Charges rule requiring a source-type filter when using the deprecated `offset` parameter.
+
+- [[raw/stripe-changelog-2015-09-23-invoice-charge-field-reflect-latest-charge-2026-11-07]] — 2015-09-23 historical Stripe API note. The charge field now always reflects the latest charge on invoices.
+
+- [[raw/stripe-changelog-2015-09-23-invoices-no-longer-include-payment-field-2026-11-07]] — 2015-09-23 historical Stripe API note. Invoices no longer include the payment property.
+
+- [[raw/stripe-changelog-2015-09-23-listing-charges-includes-payments-funding-sources-2026-11-07]] — 2015-09-23 historical Stripe API note. Listing all charges now includes payments from all funding sources.
+
+- [[raw/stripe-changelog-2015-10-01-2026-11-07]] — Historical 2015-10-01 release navigator.
+
+- [[raw/stripe-changelog-2015-10-01-accounts-include-external-accounts-field-2026-11-07]] — October 2015 archived replacement of the Account object’s `bank_accounts` property with `external_accounts`.
+
+- [[raw/stripe-changelog-2015-10-01-accounts-specify-additional-fields-bank-accounts-2026-11-07]] — October 2015 archived replacement of the `fields_needed` value `bank_account` with `external_account`.
+
+- [[raw/stripe-changelog-2015-10-12-2026-11-07]] — Historical 2015-10-12 release navigator.
+
+- [[raw/stripe-changelog-2015-10-12-invalid-parameters-throw-400-error-2026-11-07]] — October 2015 archived change from HTTP 402 to 400 for missing required card or bank-account parameters in the documented creation flows.
+
+- [[raw/stripe-changelog-2015-10-16-2026-11-07]] — Historical 2015-10-16 release navigator.
+
+- [[raw/stripe-changelog-2015-10-16-customers-must-include-plan-tax-percentage-2026-11-07]] — 2015-10-16 historical Stripe API note. Creating or updating customers must now include a plan if a tax percentage is specified.
+
+### 2016
+
+- [[raw/stripe-changelog-2016-02-03-2026-11-07]] — Historical 2016-02-03 release navigator.
+
+- [[raw/stripe-changelog-2016-02-03-accounts-only-show-country-fields-legal-entity-2026-11-07]] — February 2016 archived `legal_entity` response visibility for country-applicable or previously supplied fields.
+
+- [[raw/stripe-changelog-2016-02-19-2026-11-07]] — Historical 2016-02-19 release navigator.
+
+- [[raw/stripe-changelog-2016-02-19-renames-name-field-bank-accounts-account-holder-name-2026-11-07]] — 2016-02-19 historical Stripe API note. Renames the name field on Bank Accounts to account_holder_name.
+
+- [[raw/stripe-changelog-2016-02-22-2026-11-07]] — Historical 2016-02-22 release navigator.
+
+- [[raw/stripe-changelog-2016-02-22-no-more-than-250-invoice-items-2026-11-07]] — 2016-02-22 historical Stripe API note. You can no longer add more than 250 invoice items to an invoice.
+
+- [[raw/stripe-changelog-2016-02-23-2026-11-07]] — Historical 2016-02-23 release navigator.
+
+- [[raw/stripe-changelog-2016-02-23-orders-paid-fulfilled-refund-associated-charges-2026-11-07]] — 2016-02-23 historical Stripe API note. Orders that are paid or fulfilled, and then become canceled or returned, now automatically refund associated charges.
+
+- [[raw/stripe-changelog-2016-02-29-2026-11-07]] — Historical 2016-02-29 release navigator.
+
+- [[raw/stripe-changelog-2016-02-29-creating-updating-account-validates-postal-code-2026-11-07]] — 2016-02-29 historical Stripe API note. Creating or updating an account now validates the postal code for its legal entity.
+
+- [[raw/stripe-changelog-2016-03-07-2026-11-07]] — Historical 2016-03-07 release navigator.
+
+- [[raw/stripe-changelog-2016-03-07-supported-currencies-defined-country-spec-2026-11-07]] — 2016-03-07 historical Stripe API note. Supported currencies are defined on the country spec for an account's country.
+
+- [[raw/stripe-changelog-2016-06-15-2026-11-07]] — Historical 2016-06-15 release navigator.
+
+- [[raw/stripe-changelog-2016-06-15-deactivating-product-deactivates-skus-2026-11-07]] — 2016-06-15 historical Stripe API note. Deactivating a product no longer automatically deactivates its SKUs.
+
+- [[raw/stripe-changelog-2016-07-06-2026-11-07]] — Historical 2016-07-06 release navigator.
+
+- [[raw/stripe-changelog-2016-07-06-filter-canceled-subscriptions-retrieve-individually-2026-11-07]] — 2016-07-06 historical Stripe API note. Filter lists of subscriptions for canceled subscriptions.
+
+- [[raw/stripe-changelog-2016-10-19-2026-11-07]] — Historical 2016-10-19 release navigator.
+
+- [[raw/stripe-changelog-2016-10-19-insufficient-permissions-throw-403-error-2026-11-07]] — 2016-10-19 historical Stripe API note. Using insufficient permissions to make API requests now throws an HTTP 403 error.
+
+### 2017
+
+- [[raw/stripe-changelog-2017-01-27-2026-11-07]] — Historical 2017-01-27 release navigator.
+
+- [[raw/stripe-changelog-2017-01-27-balance-transactions-no-longer-include-sourced-transfers-2026-11-07]] — 2017-01-27 historical Stripe API note. Balance transactions no longer include the sourced_transfers field.
+
+- [[raw/stripe-changelog-2017-02-14-2026-11-07]] — Historical 2017-02-14 release navigator.
+
+- [[raw/stripe-changelog-2017-02-14-charges-specify-dispute-associated-transaction-2026-11-07]] — 2017-02-14 historical Stripe API note. Charges now specify the ID for the dispute associated with a transaction, which can be expanded.
+
+- [[raw/stripe-changelog-2017-02-14-charges-specify-rule-blocking-transaction-2026-11-07]] — 2017-02-14 historical Stripe API note. Charges now specify the ID for the rule blocking a transaction, which can be expanded.
+
+- [[raw/stripe-changelog-2017-04-06-2026-11-07]] — Historical 2017-04-06 release navigator.
+
+- [[raw/stripe-changelog-2017-04-06-transfers-split-payouts-transfers-2026-11-07]] — 2017-04-06 historical Stripe API note. Transfers are now split into payouts and transfers.
+
+- [[raw/stripe-changelog-2017-05-25-2026-11-07]] — Historical 2017-05-25 release navigator.
+
+- [[raw/stripe-changelog-2017-05-25-accounts-specify-type-standard-express-custom-2026-11-07]] — May 2017 archived Account create requirement for `standard`, `express` or `custom`.
+
+- [[raw/stripe-changelog-2017-05-25-events-connect-specify-originating-account-2026-11-07]] — 2017-05-25 historical Stripe API note. Events for Connect now specify the originating connected account using the account field.
+
+- [[raw/stripe-changelog-2017-05-25-events-previous-attributes-render-complete-sub-array-2026-11-07]] — 2017-05-25 historical Stripe API note. Events with the previous_attributes field now render the complete affected sub-array.
+
+- [[raw/stripe-changelog-2017-05-25-events-specify-request-id-idempotency-key-2026-11-07]] — 2017-05-25 historical Stripe API note. The request field of the Events object now specifies both the request ID and idempotency key.
+
+- [[raw/stripe-changelog-2017-06-05-2026-11-07]] — Historical 2017-06-05 release navigator.
+
+- [[raw/stripe-changelog-2017-06-05-accounts-specify-under-review-reason-2026-11-07]] — 2017-06-05 historical Stripe API note. Accounts can now specify why an account isn't enabled with the new reason under_review.
+
+- [[raw/stripe-changelog-2017-08-15-2026-11-07]] — Historical 2017-08-15 release navigator.
+
+- [[raw/stripe-changelog-2017-08-15-sources-specify-no-authentication-redirect-required-2026-11-07]] — 2017-08-15 historical Stripe API note. Sources can now specify that an authentication redirect isn't required.
+
+- [[raw/stripe-changelog-2017-12-14-2026-11-07]] — Historical 2017-12-14 release navigator.
+
+- [[raw/stripe-changelog-2017-12-14-invoice-line-items-must-set-description-2026-11-07]] — December 2017 archived populated Invoice Line Item `description`, including subscription-generated lines.
+
+- [[source-stripe-api-invoices-pay#December 2017 declined Invoice payment behavior]] — December 2017 Invoice Pay card error on a declined charge.
+
+### 2018
+
+- [[raw/stripe-changelog-2018-01-23-2026-11-07]] — Historical 2018-01-23 release navigator.
+
+- [[source-stripe-api-cards-object#January 2018 Connect fingerprint scope]] — January 2018 Connect fingerprint scope across connected accounts.
+
+- [[raw/stripe-changelog-2018-02-05-2026-11-07]] — Historical 2018-02-05 release navigator.
+
+- [[raw/stripe-changelog-2018-02-05-free-plans-with-prorations-produce-zero-dollar-invoices-2026-11-07]] — 2018-02-05 historical Stripe API note. Free plans with prorations now produce zero-dollar invoices.
+
+- [[raw/stripe-changelog-2018-02-05-plans-link-individual-products-several-fields-moved-2026-11-07]] — 2018-02-05 archived Stripe API reference. Plan-to-Product relationship and field migration.
+
+- [[raw/stripe-changelog-2018-02-05-products-require-type-field-differentiating-use-2026-11-07]] — 2018-02-05 archived Stripe API reference. Historical Product type distinction.
+
+- [[raw/stripe-changelog-2018-02-05-subscriptions-delay-first-full-invoice-future-date-2026-11-07]] — 2018-02-05 archived Stripe API reference. First full subscription invoice and future billing anchor.
+
+- [[raw/stripe-changelog-2018-02-06-2026-11-07]] — 2018-02-06 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2018-02-06-sources-provide-recommended-use-3d-secure-2026-11-07]] — 2018-02-06 archived Stripe API reference. Legacy Source card 3DS advisory enum, including issuer recommendation.
+
+- [[raw/stripe-changelog-2018-02-28-2026-11-07]] — 2018-02-28 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2018-02-28-updating-canceled-subscription-no-longer-resets-status-2026-11-07]] — February 2018 archived update of a Subscription scheduled to cancel. The legacy clear action is `cancel_at_period_end=false`.
+
+- [[raw/stripe-changelog-2018-05-21-2026-11-07]] — 2018-05-21 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2018-05-21-changing-subscription-new-plan-extends-trial-2026-11-07]] — May 2018 archived plan switch with explicit `trial_from_plan=true` grants the new Plan’s full trial period without subtracting time already served.
+
+- [[raw/stripe-changelog-2018-05-21-invoice-line-items-have-unique-ids-cannot-use-subscription-2026-11-07]] — 2018-05-21 archived Stripe API reference. Invoice Line Item identity and historical Subscription ID change.
+
+- [[raw/stripe-changelog-2018-05-21-products-no-longer-embed-sku-lists-2026-11-07]] — 2018-05-21 archived Stripe API reference. Product SKU-list response change.
+
+- [[source-stripe-subscriptions-free-trials#May 2018 trial_from_plan default and exception]] — 2018-05-21 archived Stripe API reference. Legacy plan-supplied trial default and the already-trialing plan-change exception.
+
+- [[raw/stripe-changelog-2018-05-21-valid-characters-ids-coupons-skus-customers-products-plans-2026-11-07]] — 2018-05-21 archived Stripe API reference. Custom IDs and historical character restrictions.
+
+- [[raw/stripe-changelog-2018-07-27-2026-11-07]] — 2018-07-27 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2018-07-27-coupons-use-floats-specify-percent-off-2026-11-07]] — 2018-07-27 archived Stripe API reference. Coupon percent_off representation.
+
+- [[raw/stripe-changelog-2018-07-27-ending-subscription-trial-uses-request-timestamp-2026-11-07]] — 2018-07-27 archived Stripe API reference. Immediate trial termination timestamp.
+
+- [[raw/stripe-changelog-2018-07-27-stripe-validates-email-addresses-customers-2026-11-07]] — 2018-07-27 archived Stripe API reference. Customer email validation.
+
+- [[raw/stripe-changelog-2018-07-27-subscriptions-no-longer-support-modifying-source-2026-11-07]] — 2018-07-27 archived Stripe API reference. Subscription payment source update restrictions.
+
+- [[raw/stripe-changelog-2018-08-23-2026-11-07]] — 2018-08-23 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2018-08-23-customers-provide-tax-info-object-2026-11-07]] — 2018-08-23 archived Stripe API reference. Historical Customer tax information.
+
+- [[raw/stripe-changelog-2018-08-23-renames-amount-field-plan-tiers-unit-amount-2026-11-07]] — 2018-08-23 archived Stripe API reference. Legacy Plan tier unit amount name.
+
+- [[raw/stripe-changelog-2018-08-23-subscription-ending-period-cannot-configured-canceling-2026-11-07]] — 2018-08-23 archived Stripe API reference. Subscription cancel operation and period-end controls.
+
+- [[raw/stripe-changelog-2018-09-06-2026-11-07]] — 2018-09-06 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2018-09-06-sku-values-no-longer-need-unique-2026-11-07]] — 2018-09-06 archived Stripe API reference. Historical SKU value uniqueness.
+
+- [[raw/stripe-changelog-2018-09-24-2026-11-07]] — 2018-09-24 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2018-09-24-file-uploads-renamed-files-require-secret-keys-2026-11-07]] — 2018-09-24 archived Stripe API reference. FileUpload-to-File rename. The title and Impact say File.url needs a secret key, while the change text says the authenticated URL eliminates that need. The separate File Link supplies a public URL.
+
+- [[raw/stripe-changelog-2018-10-31-2026-11-07]] — 2018-10-31 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2018-10-31-descriptions-customers-character-limit-2026-11-07]] — October 2018 archived 350-character limit for Customer `description`.
+
+- [[raw/stripe-changelog-2018-10-31-descriptions-invoice-line-items-character-limit-2026-11-07]] — 2018-10-31 archived Stripe API reference. Invoice Line Item description length.
+
+- [[raw/stripe-changelog-2018-10-31-first-invoice-subscription-billing-reason-subscription-create-2026-11-07]] — 2018-10-31 archived Stripe API reference. First subscription invoice billing_reason.
+
+- [[raw/stripe-changelog-2018-10-31-names-products-character-limit-2026-11-07]] — 2018-10-31 archived Stripe API reference. Product name length.
+
+- [[raw/stripe-changelog-2018-11-08-2026-11-07]] — 2018-11-08 archived Stripe API reference. release navigator.
+
+- [[source-stripe-api-invoices-object#November 2018 invoice automatic collection change]] — 2018-11-08 archived Stripe API reference. Invoice closed and auto_advance field migration.
+
+- [[raw/stripe-changelog-2018-11-08-mark-invoice-uncollectible-instead-forgiven-2026-11-07]] — 2018-11-08 archived Stripe API reference. Invoice uncollectible operation and legacy forgiveness.
+
+- [[raw/stripe-changelog-2018-11-08-one-off-invoices-no-longer-auto-collect-payment-2026-11-07]] — November 2018 archived `auto_advance=false` default for one-off invoices.
+
+- [[raw/stripe-changelog-2018-11-08-renames-invoice-error-code-invoice-already-finalized-2026-11-07]] — 2018-11-08 archived Stripe API reference. Invoice finalization error code.
+
+- [[raw/stripe-changelog-2018-11-08-several-changes-payment-intents-private-beta-2026-11-07]] — 2018-11-08 archived Stripe API reference. PaymentIntent private beta migration restrictions.
+
+### 2019
+
+- [[raw/stripe-changelog-2019-02-11-2026-11-07]] — 2019-02-11 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2019-02-11-renames-allowed-source-types-payment-method-types-2026-11-07]] — 2019-02-11 archived Stripe API reference. Historical PaymentIntent name change beside the independently scoped Checkout payment methods.
+
+- [[raw/stripe-changelog-2019-02-11-renames-authorize-with-url-redirect-to-url-2026-11-07]] — 2019-02-11 archived Stripe API reference. PaymentIntent redirect action naming.
+
+- [[raw/stripe-changelog-2019-02-11-renames-next-source-action-next-action-2026-11-07]] — 2019-02-11 archived Stripe API reference. PaymentIntent next action naming.
+
+- [[raw/stripe-changelog-2019-02-11-renames-save-source-to-customer-save-payment-method-2026-11-07]] — 2019-02-11 archived Stripe API reference. PaymentIntent payment-method saving fields.
+
+- [[raw/stripe-changelog-2019-02-11-renames-several-statuses-payment-intents-2026-11-07]] — 2019-02-11 archived Stripe API reference. PaymentIntent state names.
+
+- [[raw/stripe-changelog-2019-02-19-2026-11-07]] — 2019-02-19 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2019-02-19-accounts-no-longer-provide-keys-field-2026-11-07]] — February 2019 Account creation note. The heading and Impact describe removal of `keys`, while What’s new uses rename wording. The note directs platforms to use their own key with `Stripe-Account`.
+
+- [[raw/stripe-changelog-2019-02-19-accounts-us-require-specifying-capabilities-creation-2026-11-07]] — 2019-02-19 archived Stripe API reference. Creation-time capabilities for US Accounts.
+
+- [[raw/stripe-changelog-2019-02-19-business-details-moved-business-profile-object-2026-11-07]] — 2019-02-19 archived Stripe API reference. Account business_profile migration.
+
+- [[raw/stripe-changelog-2019-02-19-changes-statement-descriptor-behaviors-charges-2026-11-07]] — 2019-02-19 archived Stripe API reference. Charge statement descriptor composition.
+
+- [[raw/stripe-changelog-2019-02-19-renames-business-id-number-business-registration-number-2026-11-07]] — February 2019 archived Account `legal_entity[business_id_number]` rename to `legal_entity[business_registration_number]`.
+
+- [[source-stripe-api-accounts-object#February 2019 Account field refactor]] — 2019-02-19 archived Stripe API reference. Account legal entity, requirements and settings migration.
+
+- [[raw/stripe-changelog-2019-02-19-verification-accounts-persons-supports-front-back-2026-11-07]] — 2019-02-19 archived Stripe API reference. Historical verification document hash, front/back slots and error codes.
+
+- [[raw/stripe-changelog-2019-03-14-2026-11-07]] — 2019-03-14 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2019-03-14-invoices-provide-timestamps-state-transitions-2026-11-07]] — 2019-03-14 archived Stripe API reference. Invoice status-transition timestamps.
+
+- [[raw/stripe-changelog-2019-03-14-invoices-specify-finalized-alongside-status-transitions-2026-11-07]] — March 2019 archived move of Invoice root `finalized_at` into `status_transitions.finalized_at`.
+
+- [[raw/stripe-changelog-2019-03-14-renames-application-fee-invoices-application-fee-amount-2026-11-07]] — 2019-03-14 archived Stripe API reference. Invoice application-fee amount field.
+
+- [[raw/stripe-changelog-2019-03-14-renames-date-field-invoices-created-2026-11-07]] — 2019-03-14 archived Stripe API reference. Invoice date versus creation timestamp.
+
+- [[raw/stripe-changelog-2019-03-14-subscriptions-successfully-created-first-payment-fails-2026-11-07]] — 2019-03-14 archived Stripe API reference. Subscription creation on initial payment failure.
+
+- [[raw/stripe-changelog-2019-05-16-2026-11-07]] — May 2019 release navigator. The bank-pull refund row links to a capability-themed URL whose body describes refunds.
+
+- [[source-stripe-refunds#May 2019 internal refunds on failed bank-pull payments]] — 2019-05-16 archived Stripe API reference. Bank-pull refund visibility under a mismatched capability URL.
+
+- [[raw/stripe-changelog-2019-08-14-2026-11-07]] — August 2019 release navigator. The captured capability and Person rows have mismatched titles and destinations.
+
+- [[raw/stripe-changelog-2019-08-14-accounts-many-countries-require-specifying-capabilities-2026-11-07]] — 2019-08-14 archived Stripe API reference. Person account-opener and executive flags. The captured body concerns Person despite a capability-themed URL.
+
+- [[raw/stripe-changelog-2019-08-14-configuring-person-account-opener-no-longer-sets-executive-2026-11-07]] — August 2019 capability note behind a Person-themed URL. The heading names `card_payments` as the `platform_payments` replacement. The body names `transfers` and says `card_payments` no longer implies it.
+
+- [[raw/stripe-changelog-2019-09-09-2026-11-07]] — 2019-09-09 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2019-09-09-2019-09-09-1-2026-11-07]] — 2019-09-09 archived Stripe API reference. September 2019 captured Accounts region rule.
+
+- [[raw/stripe-changelog-2019-09-09-adds-detail-code-person-document-verification-2026-11-07]] — 2019-09-09 archived Stripe API reference. Historical Person document detail code.
+
+- [[raw/stripe-changelog-2019-10-08-2026-11-07]] — 2019-10-08 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2019-10-08-renames-person-object-relationship-attribute-2026-11-07]] — 2019-10-08 archived Stripe API reference. Person relationship field rename.
+
+- [[raw/stripe-changelog-2019-10-17-2026-11-07]] — 2019-10-17 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2019-10-17-invoice-due-date-null-2026-11-07]] — October 2019 archived null Invoice due date with `billing=charge_automatically`.
+
+- [[raw/stripe-changelog-2019-10-17-renames-account-balance-customer-object-2026-11-07]] — 2019-10-17 archived Stripe API reference. Customer balance field rename.
+
+- [[raw/stripe-changelog-2019-10-17-renames-billing-attribute-2026-11-07]] — 2019-10-17 archived Stripe API reference. Subscription collection-method field history.
+
+- [[raw/stripe-changelog-2019-10-17-replaces-subscription-start-field-2026-11-07]] — October 2019 archived `start_date` for the original Subscription start, beside the old `start` for the current Plan configuration.
+
+- [[source-stripe-subscriptions-schedules#October 2019 Subscription Schedule renewal behavior]] — 2019-10-17 archived Stripe API reference. Subscription Schedule end behavior and renewal transitions.
+
+- [[raw/stripe-changelog-2019-11-05-2026-11-07]] — 2019-11-05 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2019-11-05-adds-requested-capabilities-requirement-custom-account-2026-11-07]] — 2019-11-05 archived Stripe API reference. Requested capabilities for Custom Account creation.
+
+- [[raw/stripe-changelog-2019-11-05-nests-subscription-schedule-settings-2026-11-07]] — 2019-11-05 archived Stripe API reference. Subscription Schedule settings nesting.
+
+- [[raw/stripe-changelog-2019-12-03-2026-11-07]] — 2019-12-03 archived Stripe API reference. release navigator.
+
+- [[source-stripe-subscriptions-invoices#December 2019 applied customer balance on invoice void]] — December 2019 archived restoration of previously applied customer balance, including the documented debit and credit cases.
+
+- [[raw/stripe-changelog-2019-12-03-post-payment-credit-note-requirement-2026-11-07]] — 2019-12-03 archived Stripe API reference. Historical post-payment Credit Note allocation rules.
+
+- [[raw/stripe-changelog-2019-12-03-removes-deprecated-tax-information-fields-2026-11-07]] — 2019-12-03 archived Stripe API reference. Historical removal of Customer tax information fields.
+
+- [[raw/stripe-changelog-2019-12-03-standardizes-invoice-line-item-ids-2026-11-07]] — 2019-12-03 archived Stripe API reference. Invoice Line Item ID formatting and response scope.
+
+### 2020
+
+- [[raw/stripe-changelog-2020-03-02-2026-11-07]] — 2020-03-02 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2020-03-02-sequentially-number-invoices-2026-11-07]] — March 2020 archived optional account-level invoice numbering instead of per-customer numbering. Drafts receive their number at finalization.
+
+- [[raw/stripe-changelog-2020-08-27-2026-11-07]] — 2020-08-27 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2020-08-27-adds-error-codes-accounts-persons-capabilities-2026-11-07]] — 2020-08-27 archived Stripe API reference. Requirements errors on accounts, persons and capabilities.
+
+- [[raw/stripe-changelog-2020-08-27-deprecates-auto-expansion-customer-sources-2026-11-07]] — 2020-08-27 archived Stripe API reference. Explicit expansion of Customer sources.
+
+- [[raw/stripe-changelog-2020-08-27-deprecates-auto-expansion-customer-subscriptions-2026-11-07]] — 2020-08-27 archived Stripe API reference. Explicit expansion of Customer subscriptions.
+
+- [[raw/stripe-changelog-2020-08-27-deprecates-auto-expansion-plan-tiers-2026-11-07]] — 2020-08-27 archived Stripe API reference. Historical Plan tiers expansion.
+
+- [[raw/stripe-changelog-2020-08-27-deprecates-auto-expansion-tax-id-customer-2026-11-07]] — 2020-08-27 archived Stripe API reference. Explicit expansion of Customer tax IDs.
+
+- [[raw/stripe-changelog-2020-08-27-deprecates-prorate-parameters-subscriptions-2026-11-07]] — 2020-08-27 archived Stripe API reference. Subscription and schedule proration-parameter migration.
+
+- [[raw/stripe-changelog-2020-08-27-formats-requirements-key-persons-accounts-2026-11-07]] — 2020-08-27 archived Stripe API reference. Account requirement keys for Person fields.
+
+- [[raw/stripe-changelog-2020-08-27-removes-display-items-checkout-session-2026-11-07]] — 2020-08-27 archived Stripe API reference. Checkout Session display_items migration.
+
+- [[raw/stripe-changelog-2020-08-27-removes-tax-percent-attribute-2026-11-07]] — 2020-08-27 archived Stripe API reference. Historic tax_percent attribute removal.
+
+- [[raw/stripe-changelog-2020-08-27-renames-automatically-updated-event-type-2026-11-07]] — 2020-08-27 archived Stripe API reference. Historical PaymentMethod event type rename.
+
+- [[raw/stripe-changelog-2020-08-27-renames-phases-attributes-subscription-schedules-2026-11-07]] — 2020-08-27 archived Stripe API reference. Subscription Schedule phase attribute renames.
+
+- [[raw/stripe-changelog-2020-08-27-updates-3d-scure-charge-object-2026-11-07]] — 2020-08-27 archived Stripe API reference. Historical removal of old Charge and SetupAttempt 3D Secure fields.
+
+### 2022
+
+- [[raw/stripe-changelog-2022-08-01-2026-11-07]] — 2022-08-01 archived Stripe API reference. release navigator.
+
+- [[raw/stripe-changelog-2022-08-01-adds-3d-secure-exemption-charges-2026-11-07]] — 2022-08-01 archived Stripe API reference. Charge 3D Secure exemption evidence.
+
+- [[raw/stripe-changelog-2022-08-01-adds-design-rejected-value-cards-2026-11-07]] — 2022-08-01 archived Stripe API reference. Historical Card design-rejected enum.
+
+- [[raw/stripe-changelog-2022-08-01-default-customer-creation-checkout-session-2026-11-07]] — August 2022 archived payment-mode Checkout Session Create default change from `always` to `if_required`.
+
+- [[source-stripe-api-checkout-sessions-object#August 2022 Checkout PaymentIntent creation timing]] — 2022-08-01 reference. August 2022 payment-mode Checkout PaymentIntent creation timing.
+
+- [[source-stripe-api-issuing-cards#August 2022 physical Issuing Card shipping test helpers]] — 2022-08-01 reference. August 2022 test-mode physical Issuing shipping status endpoints.
+
+- [[source-stripe-api-accounts-object#August 2022 invalid terms acceptance error]] — 2022-08-01 reference. Historical Account terms-acceptance error code.
+
+- [[raw/stripe-changelog-2022-08-01-removes-default-currency-customer-object-2026-11-07]] — 2022-08-01 reference. Historical removal of Customer default currency.
+
+- [[raw/stripe-changelog-2022-08-01-removes-include-require-value-invoices-2026-11-07]] — 2022-08-01 reference. Create Invoice pending item enum removal and historical exclude default.
+
+- [[raw/stripe-changelog-2022-08-01-removes-setupintent-checkout-session-2026-11-07]] — 2022-08-01 reference. Historical Checkout Session SetupIntent timing.
+
+- [[source-stripe-api-checkout-sessions-create#August 2022 Checkout shipping rates parameter migration]] — 2022-08-01 reference. August 2022 Create Checkout Session shipping_rates to shipping_options migration.
+
+- [[source-stripe-api-checkout-sessions-create#August 2022 Checkout coupon parameter migration]] — 2022-08-01 reference. Historical Checkout coupon location migration.
+
+- [[raw/stripe-changelog-2022-08-01-replaces-line-item-create-checkout-session-2026-11-07]] — 2022-08-01 reference. Checkout Session line item creation.
+
+- [[raw/stripe-changelog-2022-08-01-updates-shipping-property-checkout-session-2026-11-07]] — 2022-08-01 reference. Checkout Session shipping property migration.
+
+- [[raw/stripe-changelog-2022-11-15-2026-11-07]] — 2022-11-15 reference. Release navigation and dated change classifications.
+
+- [[source-stripe-api-errors#November 2022 PaymentIntent and PaymentMethod failure codes]] — 2022-11-15 reference. November 2022 payment-method-specific decline codes.
+
+- [[raw/stripe-changelog-2022-11-15-adds-decline-codes-setupintent-2026-11-07]] — 2022-11-15 reference. Archived change note on adds new decline codes to the SetupIntent API.
+
+- [[source-stripe-api-accounts-object#November 2022 legal entity structure mismatch diagnostic]] — 2022-11-15 reference. November 2022 Account requirements legal entity structure diagnostic.
+
+- [[raw/stripe-changelog-2022-11-15-deprecates-charges-auto-expand-2026-11-07]] — 2022-11-15 reference. Historical Charge refund automatic expansion.
+
+- [[source-stripe-api-payment-intents-object#November 2022 PaymentIntent charges field removal]] — 2022-11-15 reference. November 2022 PaymentIntent charges and latest_charge field migration.
+
+### 2023
+
+- [[raw/stripe-changelog-2023-08-16-2026-11-07]] — 2023-08-16 reference. Release navigation and dated change classifications.
+
+- [[source-stripe-api-accounts-object#August 2023 Account director verification error]] — 2023-08-16 reference. August 2023 director-verification requirements error.
+
+- [[source-stripe-automatic-payment-methods#August 16, 2023 automatic payment methods changelog]] — 2023-08-16 reference. August 2023 automatic payment methods, redirect and confirmation conditions.
+
+- [[raw/stripe-changelog-2023-08-16-klarna-payment-failure-error-code-2026-11-07]] — 2023-08-16 reference. Archived change note on adds specific error codes for failed Klarna payments.
+
+- [[raw/stripe-changelog-2023-08-16-no-cost-orders-checkout-session-2026-11-07]] — 2023-08-16 reference. No-cost Checkout orders and version scope.
+
+- [[source-stripe-api-payment-methods-object#August 2023 platform-scoped bank PaymentMethod fingerprints]] — 2023-08-16 reference. August 2023 platform-viewer fingerprint scope for five bank PaymentMethods.
+
+- [[raw/stripe-changelog-2023-10-16-2026-11-07]] — 2023-10-16 reference. Release navigation and dated change classifications.
+
+- [[raw/stripe-changelog-2023-10-16-adds-account-requirement-error-accounts-2026-11-07]] — 2023-10-16 reference. Historical Account requirement error.
+
+- [[source-stripe-api-accounts-update#October 2023 Account statement descriptor defaults]] — 2023-10-16 reference. October 2023 Account descriptor and card prefix defaulting.
+
+### 2024
+
+- [[raw/stripe-changelog-2024-04-10-2026-11-07]] — 2024-04-10 reference. Release navigation and dated change classifications.
+
+- [[raw/stripe-changelog-2024-04-10-automatic-sync-default-paymentintents-2026-11-07]] — 2024-04-10 reference. Historical PaymentIntent automatic_async default.
+
+- [[raw/stripe-changelog-2024-04-10-renames-features-attribute-product-object-2026-11-07]] — 2024-04-10 reference. Archived change note on renames the features attribute of the Product object.
+
+- [[source-stripe-api-invoices-object#April 2024 Invoice rendering field migration]] — 2024-04-10 reference. April 2024 Invoice rendering field rename.
+
+- [[raw/stripe-changelog-2024-06-20-2026-11-07]] — 2024-06-20 reference. Release navigation and dated change classifications.
+
+- [[source-stripe-api-capabilities-object#June 2024 Capability disabled reason additions]] — 2024-06-20 reference. June 2024 Capability requirements disabled_reason enum additions.
+
+- [[raw/stripe-changelog-2024-06-20-adds-enum-fuel-units-issuing-2026-11-07]] — 2024-06-20 reference. Archived change note on adds enum values for fuel units.
+
+- [[raw/stripe-changelog-2024-06-20-adds-enum-request-history-reasons-issuing-2026-11-07]] — 2024-06-20 reference. Archived change note on adds new enum values for request history reasons.
+
+- [[raw/stripe-changelog-2024-06-20-deprecates-alphanumeric-id-issuing-2026-11-07]] — June 2024 archived Issuing Authorization `alphanumeric_id` deprecation and alternative identifier fields.
+
+- [[source-stripe-api-capabilities#June 2024 bank transfer capability migration]] — 2024-06-20 reference. June 2024 Connect bank transfer capability migration.
+
+- [[raw/stripe-changelog-2024-06-20-removes-undocumented-fleet-fields-issuing-2026-11-07]] — 2024-06-20 reference. Issuing Transaction purchase-details fleet fields.
+
+- [[raw/stripe-changelog-2024-06-20-removes-undocumented-fuel-fields-issuing-2026-11-07]] — June 2024 archived Issuing fuel-field removals. The prose points to `_decimal` replacements, while the REST table also lists `volume_decimal` as removed.
+
+- [[raw/stripe-changelog-2024-06-20-renames-fuel-attribute-authorization-object-2026-11-07]] — 2024-06-20 reference. Archived change note on renames a fuel attribute of the Authorization object.
+
+- [[source-stripe-api-issuing-transactions-object#June 2024 Issuing Transaction purchase details]] — 2024-06-20 reference. June 2024 Issuing Transaction purchase-details field migration.
+
+## Related Pages
+
+- [[stripe|Stripe]]
+- [[source-stripe-api-versions|How API versioning works]]
+- [[source-stripe-api-versioning|November 2026 Stripe API Versioning by Client]]
+- [[source-stripe-api-tour|Stripe API Tour for operation evidence]]
+- [[source-stripe-payment-element|Stripe Payment Element for browser Stripe.js integration]]
+- [[stripe-node-sdk|Stripe Node SDK package history]]
+- [[stripe-subscriptions-trial-offers|Stripe Trial Offers]]
+
+## Raw Sources
+
+- [[raw/stripe-changelog-clover-2025-10-29-microdeposits-us-bank-accounts-2026-11-07|October 29, 2025 preview Core Vault US Bank Account microdeposits changelog]]
+- [[raw/stripe-changelog-basil-2025-04-30-adds-support-for-global-payouts-2026-11-07|April 30, 2025 Global Payouts preview launch changelog]]
+- [[raw/stripe-changelog-basil-2025-06-30-enhance-money-management-apis-2026-11-07|June 30, 2025 Money Management v2 preview migration changelog]]
+- [[raw/stripe-changelog-basil-2025-07-30-add-financial-address-requirement-2026-11-07|July 30, 2025 Money Management v2 financial address requirement changelog]]
+- [[raw/stripe-changelog-2026-11-07|Stripe API Changelog, captured November 7, 2026]]

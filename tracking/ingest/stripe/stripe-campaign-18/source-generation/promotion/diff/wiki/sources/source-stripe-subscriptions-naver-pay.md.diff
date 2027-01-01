@@ -1,0 +1,72 @@
+--- wiki/sources/source-stripe-subscriptions-naver-pay.md
++++ wiki/sources/source-stripe-subscriptions-naver-pay.md
+@@ -2,9 +2,12 @@
+ title: "Stripe Subscriptions — Set Up Naver Pay Subscription"
+ type: source
+ date_ingested: 2026-11-08
++date_updated: 2026-12-01
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/billing/subscriptions/naver-pay"
+ raw_files:
++  - "stripe-billing-subscriptions-naver-pay-variant-ea8a39ffa2-2026-11-07.md"
++  - "stripe-billing-subscriptions-naver-pay-variant-c8486b9656-2026-11-07.md"
+   - "stripe-subscriptions-naver-pay-2026.md"
+ tags: [stripe, billing, subscriptions, naver-pay, south-korea, krw, setup-intents, mandate]
+ ---
+@@ -23,6 +26,19 @@
+ 
+ The guide describes `requires_action` as a customer-completion step and says the subscription becomes Active and saves the default method **after successful payment** (old lines 77, 91). It does not prove any actual mandate or payment.
+ 
++## November 2026 Naver Pay with Setup Intents
++
++The [November 7, 2026 SetupIntents variant](https://docs.stripe.com/billing/subscriptions/naver-pay?api-integration=setupintents) requires converting prices to KRW to use Naver Pay in this path. Its stock-photo example uses a monthly **100,000 KRW** recurring Price (November SetupIntents raw lines 16–34).
++
++The server SetupIntent example supplies a Customer, `confirm=true`, a return URL, `usage=off_session`, `payment_method_data[type]=naver_pay`, automatic payment methods and online acceptance data. The guide sends the SetupIntent client secret to Stripe.js for the buyer’s Naver Pay redirect and mandate authorization. The separate Subscription request supplies the Customer, recurring Price, `off_session=true` and the SetupIntent response’s PaymentMethod ID as `default_payment_method` (November SetupIntents raw lines 36–67).
++
++> [!warning] Contradiction
++> The opening’s two-call sequence starts with Subscription and PaymentIntent creation. The worked sections first show SetupIntent creation and mandate authorization, then create the Subscription and show separate PaymentIntent confirmation. The prose describes automatic charging at Subscription creation as well as that later confirmation. The capture leaves the runnable sequence and the condition for an additional confirmation unresolved (November SetupIntents raw lines 11–14 and 36–83).
++
++The confirmation example takes the PaymentIntent ID from the Subscription response and supplies a return URL and unusual `payment_method_data[]` form entries. Their encoding remains unresolved. The guide describes `requires_action` as a request for customer completion and ties activation and saving the default method to successful payment. The capture leaves SetupIntent completion checks, API version, failure handling, account eligibility and live or recurring results open (November SetupIntents raw lines 69–83).
++
++See [[source-stripe-naver-pay-accept-payment]] for the separate payment acceptance guide and [[source-stripe-naver-pay-set-up-future-payments]] for standalone payment-method setup.
++
+ ## May 2026 guide: Subscriptions API variant
+ 
+ The direct path describes creating an `incomplete` subscription with `payment_behavior=default_incomplete`, `payment_settings.save_default_payment_method=on_subscription`, and expansions for first-invoice payment and confirmation-secret data (old lines 117–141). Its PaymentIntent-confirm example has `payment_method_data[type]=naver_pay`, a return URL, and online `mandate_data` (old lines 143–156). The surrounding prose instead tells the reader to set `payment_method_types`; that prose/example mismatch remains unresolved and does not establish a runnable request contract.
+@@ -35,7 +51,19 @@
+ 
+ The Checkout sample does not show the SetupIntent-path `usage=off_session` or subscription-create `off_session=true`, or the direct confirm-path `mandate_data`. Their absence from that sample proves neither a prohibition nor a default.
+ 
++## November 2026 Naver Pay with hosted Checkout
++
++The [November 7, 2026 hosted Checkout variant](https://docs.stripe.com/billing/subscriptions/naver-pay?api-integration=checkout) uses a prebuilt Stripe page for Naver Pay subscriptions. It illustrates a stock-photo Product with a **100,000 KRW** flat-rate monthly Price. The price is illustrative and the capture does not supply a general currency eligibility rule (November hosted raw lines 7–32).
++
++Stripe says the customer must authorize future use of their Naver Pay account through Checkout. The server example posts to `/v1/checkout/sessions` with `mode=subscription`, the recurring Price, quantity and `success_url`. Redirect the customer to the Session URL returned by Stripe. The shown request has no explicit `payment_method_types` list or Stripe API-version header. The May hosted section retains its distinct method-list example. The November request leaves deployment settings, account eligibility and method selection open (November hosted raw lines 34–60).
++
++The successful test scenario selects Naver Pay, chooses Subscribe, and authenticates on the redirect page. The guide describes a PaymentIntent transition from `requires_action` to `succeeded` in that test. The capture leaves failure scenarios, live payment, settlement and future collection unverified (November hosted raw lines 62–64).
++
+ ## Scope and unresolved verification
++
++The earlier scope notes below apply to the May and November base-URL captures. The distinct November hosted body is documented in [[#November 2026 Naver Pay with hosted Checkout]].
++
++The earlier scope notes below apply to the May and November base-URL captures. The distinct November SetupIntents body is documented in [[#November 2026 Naver Pay with Setup Intents]].
+ 
+ The May capture's KRW instruction is dated evidence, and the November index does not independently confirm current currency scope or merchant eligibility. Neither capture demonstrates a completed mandate, live first charge, settlement, or successful future off-session payment.
+ 
+@@ -55,6 +83,16 @@
+ - [Subscriptions API variant](https://docs.stripe.com/billing/subscriptions/naver-pay.md?api-integration=subscription)
+ - [Stripe-hosted page variant](https://docs.stripe.com/billing/subscriptions/naver-pay.md?api-integration=checkout)
+ 
++The November base index is navigation. The [[#November 2026 Naver Pay with hosted Checkout|separate pinned hosted body]] provides the hosted-path evidence.
++
++The base-URL index lists the variant routes. The [[#November 2026 Naver Pay with Setup Intents|separate pinned SetupIntents body]] supplies the evidence for that path.
++
++For the November variant evidence, see [[source-stripe-subscriptions-naver-pay#November 2026 Naver Pay with Setup Intents|Setup Intents]] and [[source-stripe-subscriptions-naver-pay#November 2026 Naver Pay with hosted Checkout|hosted Checkout]]. The query selector and overview index are navigation routes.
++
++- [[raw/stripe-billing-subscriptions-naver-pay-variant-9d45a6ebe3-2026-11-07]] — November Naver Pay subscription variant selector for the Payment Intents query.
++
+ ## Raw Sources
+ 
++- [[raw/stripe-billing-subscriptions-naver-pay-variant-ea8a39ffa2-2026-11-07|November 2026 Naver Pay hosted Checkout variant (65 lines)]]
++- [[raw/stripe-billing-subscriptions-naver-pay-variant-c8486b9656-2026-11-07|November 2026 Naver Pay SetupIntents variant (84 lines)]]
+ - [[raw/stripe-subscriptions-naver-pay-2026|2026-05-13 full Naver Pay subscription guide]]

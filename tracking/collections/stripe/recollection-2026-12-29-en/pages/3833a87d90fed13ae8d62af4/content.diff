@@ -1,0 +1,274 @@
+--- raw/stripe-connect-additional-verifications-us-w8-w9-2026-11-07.md
++++ raw/stripe-connect-additional-verifications-us-w8-w9-2026-12-29.md
+@@ -63,7 +63,7 @@
+ ## Update an account to add or change W-8 and W-9 verification requirements
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
+   -d "additional_verifications[us_w8_or_w9][upfront][0][disables]=payouts" \
+@@ -73,7 +73,7 @@
+ ## Get the status of an account with W-8 and W-9 verification requirements
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+@@ -93,15 +93,15 @@
+         "alternatives": [],
+         "current_deadline": null,
+         "currently_due": [
+-          "tax_info.verification.document"
++          "us_w8_or_w9_tax_form"
+         ],
+         "disabled_reason": "requirements.past_due",
+         "errors": [],
+         "eventually_due": [
+-          "tax_info.verification.document"
++          "us_w8_or_w9_tax_form"
+         ],
+         "past_due": [
+-          "tax_info.verification.document"
++          "us_w8_or_w9_tax_form"
+         ],
+         "pending_verification": []
+       },
+@@ -121,15 +121,15 @@
+     "alternatives": [],
+     "current_deadline": null,
+     "currently_due": [
+-      "tax_info.verification.document"
++      "us_w8_or_w9_tax_form"
+     ],
+     "disabled_reason": "requirements.past_due",
+     "errors": [],
+     "eventually_due": [
+-      "tax_info.verification.document"
++      "us_w8_or_w9_tax_form"
+     ],
+     "past_due": [
+-      "tax_info.verification.document"
++      "us_w8_or_w9_tax_form"
+     ],
+     "pending_verification": []
+   },
+@@ -152,15 +152,15 @@
+         "alternatives": [],
+         "current_deadline": null,
+         "currently_due": [
+-          "tax_info.verification.document"
++          "us_w8_or_w9_tax_form"
+         ],
+         "disabled_reason": "requirements.past_due",
+         "errors": [],
+         "eventually_due": [
+-          "tax_info.verification.document"
++          "us_w8_or_w9_tax_form"
+         ],
+         "past_due": [
+-          "tax_info.verification.document"
++          "us_w8_or_w9_tax_form"
+         ],
+         "pending_verification": []
+       },
+@@ -180,15 +180,15 @@
+     "alternatives": [],
+     "current_deadline": null,
+     "currently_due": [
+-      "tax_info.verification.document"
++      "us_w8_or_w9_tax_form"
+     ],
+     "disabled_reason": "requirements.past_due",
+     "errors": [],
+     "eventually_due": [
+-      "tax_info.verification.document"
++      "us_w8_or_w9_tax_form"
+     ],
+     "past_due": [
+-      "tax_info.verification.document"
++      "us_w8_or_w9_tax_form"
+     ],
+     "pending_verification": []
+   },
+@@ -211,7 +211,7 @@
+ ## Remove W-8 and W-9 verification requirements
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
+   -d "additional_verifications[us_w8_or_w9][upfront][0][disables]=payouts" \
+@@ -230,7 +230,7 @@
+ For standard W-8 forms, you can also specify the income types relevant to your platform:
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=standard" \
+   -d "additional_verifications[us_w8_or_w9][w8][income_types][0]=royalties_copyrights" \
+@@ -247,7 +247,7 @@
+ | Individual | [individual.id_number](https://docs.stripe.com/api/accounts/update.md#update_account-individual-id_number) (SSN/ITIN) |
+ | Company | [company.tax_id](https://docs.stripe.com/api/accounts/update.md#update_account-company-tax_id) (EIN) |
+ 
+-> To check TIN verification status, listen to the `account.updated` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests). Don’t call the [retrieve account](https://docs.stripe.com/api/docs/api/accounts/retrieve.md) API repeatedly, because it isn’t reliable and might cause rate limiting issues.
++> To check TIN verification status, listen to the `account.updated` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination). Don’t call the [retrieve account](https://docs.stripe.com/api/accounts/retrieve.md) API repeatedly, because it isn’t reliable and might cause rate limiting issues.
+ 
+ ## Enforcement limits and actions 
+ 
+@@ -264,7 +264,7 @@
+ Example: if the user of the connected account doesn’t have completed tax documentation on file when the requirement is set, then Stripe takes an enforcement action.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
+   -d "additional_verifications[us_w8_or_w9][upfront][0][disables]=payouts" \
+@@ -278,7 +278,7 @@
+ Example: if the user of the connected account doesn’t have completed tax documentation within 60 days of the requirement being set on the account, then Stripe takes an enforcement action.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
+   -d "additional_verifications[us_w8_or_w9][time_limits][0][at_days]=60" \
+@@ -293,7 +293,7 @@
+ Example: if the user of the connected account doesn’t have completed tax documentation by the time their processing volume reaches 300 USD, Stripe takes an enforcement action.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
+   -d "additional_verifications[us_w8_or_w9][volume_limits][0][at_volume]=30000" \
+@@ -302,14 +302,14 @@
+   -d "additional_verifications[us_w8_or_w9][requested]=true"
+ ```
+ 
+-#### Time & volume limit
++#### Time and volume limit
+ 
+ Satisfy requirements after they meet a specific dollar threshold or a specific number of days, whichever limit triggers first.
+ 
+ Example: if the user of the connected account doesn’t have completed tax documentation by the time their processing volume reaches 300 USD or within 60 days of the requirement being set on the account, Stripe takes an enforcement action.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
+   -d "additional_verifications[us_w8_or_w9][volume_limits][0][at_volume]=30000" \
+@@ -329,19 +329,19 @@
+ Disable payouts until requirements are satisfied.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
+-  -d "additional_verifications[us_w8_or_w9][upfront][0][disables]=payouts" \
+-  -d "additional_verifications[us_w8_or_w9][requested]=true"
+-```
+-
+-#### Disable payouts & payments
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
++  -d "additional_verifications[us_w8_or_w9][upfront][0][disables]=payouts" \
++  -d "additional_verifications[us_w8_or_w9][requested]=true"
++```
++
++#### Disable payouts and payments
+ 
+ Disable both payouts and charges until requirements are satisfied.
+ 
+ ```curl
+-curl https://api.stripe.com/v1/accounts/{{CONNECTEDACCOUNT_ID}} \
++curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=substitute" \
+   -d "additional_verifications[us_w8_or_w9][upfront][0][disables]=payouts_and_payments" \
+@@ -354,7 +354,7 @@
+ 
+ You can configure enforcement limits based on the following examples.
+ 
+-### Combining multiple enforcement limits
++### Combine multiple enforcement limits 
+ 
+ When adding multiple enforcement limits, each limit can trigger independently.
+ 
+@@ -431,7 +431,7 @@
+   -d "capabilities[card_payments][requested]=true" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=standard" \
+   -d "additional_verifications[us_w8_or_w9][w8][income_types][0]=royalties_copyrights" \
+-  -d "additional_verifications[us_w8_or_w9][w8][income_types][1]=services_compensation" \
++  -d "additional_verifications[us_w8_or_w9][w8][income_types][1]=royalties_patents" \
+   -d "additional_verifications[us_w8_or_w9][upfront][0][disables]=payouts_and_payments" \
+   -d "additional_verifications[us_w8_or_w9][requested]=true"
+ ```
+@@ -451,48 +451,41 @@
+   -d "capabilities[card_payments][requested]=true" \
+   -d "additional_verifications[us_w8_or_w9][w8][type]=standard" \
+   -d "additional_verifications[us_w8_or_w9][w8][income_types][0]=royalties_copyrights" \
+-  -d "additional_verifications[us_w8_or_w9][w8][income_types][1]=services_compensation" \
++  -d "additional_verifications[us_w8_or_w9][w8][income_types][1]=royalties_patents" \
+   -d "additional_verifications[us_w8_or_w9][upfront][0][disables]=payouts_and_payments" \
+   -d "additional_verifications[us_w8_or_w9][requested]=true"
+ ```
+ 
+ ## Collect tax documentation
+ 
+-### Using the Express Dashboard (recommended)
+-
+-For connected accounts with Express Dashboard access, Stripe will automatically send an email notification for W-8 or W-9 requirements. Users can complete their forms through the Express Dashboard with:
++### Use the Express Dashboard (recommended) 
++
++Connected accounts with access to the Express Dashboard can complete their forms there, with:
+ 
+ - Pre-populated information from existing account details
+ - Step-by-step guidance through form completion
+ - Digital signature capabilities
+ - Access to view and download completed forms
+ 
+-### Using Connect Onboarding
++### Use Connect Onboarding 
+ 
+ For accounts without Express Dashboard access, you can direct users to complete tax documentation through Connect Onboarding:
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_links \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   --data-urlencode "refresh_url=https://example.com/reauth" \
+   --data-urlencode "return_url=https://example.com/return" \
+   -d type=account_onboarding \
+   -d "collection_options[fields]=eventually_due"
+ ```
+ 
+-### Setting W-8 and W-9 requirements through the Dashboard
+-
+-You can also configure W-8 and W-9 requirements through the Stripe Dashboard:
+-
+-1. Go to your [Connect settings](https://dashboard.stripe.com/settings/connect/w8_w9_forms) in the Dashboard.
+-2. Click **Connect** > **W-8 and W-9 tax form settings**.
+-3. Enable the **Collect W-8 and W-9 tax information** option.
+-4. Choose to collect from **New accounts only**.
+-5. Select either the **Standard** or **Substitute** W-8 form type.
+-6. Click **Review and apply changes**.
+-
+-## Handling webhooks 
++### Set W-8 and W-9 requirements through the Dashboard 
++
++You can also enable W-8 and W-9 collection and set your default form settings in the Dashboard. See [Enable W-8 and W-9 collection](https://docs.stripe.com/connect/enable-w8-w9-tax-forms.md).
++
++## Handle webhooks 
+ 
+ For asynchronous handling of verification results, you can use [Connect webhooks](https://docs.stripe.com/connect/webhooks.md) to monitor the status of the connected account. For Additional Verifications, the `account.updated` event contains the updated account information.
+ 

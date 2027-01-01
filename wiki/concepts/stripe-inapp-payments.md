@@ -57,7 +57,7 @@ payment_method_options:
 
 ## Saved Payment Methods
 
-Supported: **card**, **US Bank Account**, **SEPA Debit**
+For purchases that also save a payment method, the December 29 Payment Sheet guides for [[source-stripe-payments-mobile-save-during-payment-variant-48618a550f#December 29, 2026 · Save payment details during an in-app payment (Android)|Android]], [[source-stripe-payments-mobile-save-during-payment-variant-fd597f397d#December 29, 2026 · Save payment details during an in-app payment (iOS)|iOS]] and [[source-stripe-payments-mobile-save-during-payment-variant-dac5c9962b#December 29, 2026 · Save payment details during an in-app payment (React Native)|React Native]] limit `setup_future_usage` to **cards and US bank accounts**. Each method must support the PaymentIntent currency and the country where the business is based. The separate [[source-stripe-inapp-customer-sheet|CustomerSheet settings guide]] lists **SEPA Debit** for saved-method management on iOS only.
 
 The April and November 2026 native Payment Sheet guides describe automatic saving-consent UI. The merchant remains responsible for applicable rules, terms and purpose-specific consent, as scoped in the separate April iOS Payment Element save guide. CustomerSessions API controls:
 
@@ -76,6 +76,12 @@ Stripe provides configurable consent and redisplay controls. The April 2026 mobi
 - **CVC recollection**: optional for saved card payments
 - **Card brand filtering**. April PaymentSheet guidance describes client-side filtering of the card form, Apple Pay on iOS and React Native, and Google Pay on Android. Retained SDK declarations exclude Link from this filter. Server Intent confirmation and the EmbeddedPaymentElement configuration are separate. See [[source-stripe-inapp-filter-card-brands]] for version and wallet wording qualifications, including the separate embedded Android wording.
 
+- [[source-stripe-build-subscriptions#November 2026 iOS Mobile Payment Element]] — Native iOS recurring PaymentSheet confirmation and custom-scheme return, with server-verified payment required for delayed methods.
+
+- [[source-stripe-build-subscriptions#November 2026 React Native Mobile Payment Element]] — Subscription integration variant using React Native PaymentSheet.
+
+- [[source-stripe-billing-subscriptions-build-subscriptions-android-payment-element#Server creation and PaymentSheet configuration]] — November Android fixed-price subscription creation and Customer-scoped PaymentSheet setup.
+
 ## Key Facts
 
 - The April and November overviews list 40+ dynamically displayed methods alongside eligible saved methods and a separate 100+ catalog figure, including wallets and custom methods. Available methods depend on the checkout.
@@ -90,6 +96,17 @@ Stripe provides configurable consent and redisplay controls. The April 2026 mobi
 - [[stripe]] — the sole provider of this SDK
 
 ## Sources
+
+- [[source-stripe-charge-shipping#November 2026 · payments/mobile/charge-shipping]] — November 2026 mobile shipping guide covering merchant-calculated shipping, Payment Element collection and server-side processing of a single total.
+- [[source-stripe-inapp-payment-element#November 2026 · payments/mobile/embedded]] — November 2026 mobile Payment Element overview for iOS, Android and React Native, covering embedded selection, saved-method controls, tap-to-add private preview and address autocomplete.
+
+> [!warning] Contradiction
+> The overview claimed automatic consent collection ensured global compliance, while the mobile saving guidance retained merchant responsibility for applicable rules and purpose-specific consent. See [[source-stripe-inapp-payment-element#November 2026 · payments/mobile/embedded]].
+
+- [[source-stripe-payments-mobile-embedded-tap-to-add]] — November 2026 Android private preview guide for saving tapped NFC cards through the embedded Payment Element, including Terminal setup, the server-side SetupIntent and reader testing.
+- [[source-stripe-payments-mobile-migrating-to-mobile-payment-element-from-basic-integration]] — November 2026 Basic Integration migration guide covering the iOS, Android and React Native SDK support cutoff and the iOS and Android checkout and wallet paths to Payment Sheet.
+- [[source-stripe-payments-mobile-quickstart]] — November 2026 native iOS and Android PaymentSheet quickstart covering server-created PaymentIntents, client confirmation, delayed payment outcomes and optional payment method reuse.
+- [[source-stripe-payments-mobile-tap-to-add]] — November 2026 Android Payment Sheet private-preview guide for NFC card saving with Terminal and a server-created SetupIntent.
 
 - [[source-stripe-inapp-payments-overview]] — April and November 2026 native overview. The November tap-to-add private preview has separate Payment Sheet and Payment Element routes for compatible NFC Android devices, with access-request and versioned SetupIntent details.
 - [[source-stripe-inapp-payment-sheet]] — April and November 2026 Payment Sheet guides for layout, appearance, saved methods, customer identity and billing address collection. The linked Tap to Add guide describes the separate request-access Android NFC private preview.
@@ -117,3 +134,11 @@ Stripe provides configurable consent and redisplay controls. The April 2026 mobi
 - [[source-stripe-inapp-save-card-without-auth]] — 2026-04-23 guide to mobile card saving and later charging for merchants doing business primarily in the US and Canada, with authentication limits and optional CVC re-collection. The November capture is platform navigation.
 - [[source-stripe-inapp-upgrade-to-handle-actions]] — April 2026 manual-confirm card authentication migration. The guide points to repeated Dashboard failures like the issuer-authentication example or the API diagnostic `requires_action_not_handled`. A first attempt can succeed. When action is required, reconfirm the same Intent from `requires_confirmation` within the guide’s one-hour window and fulfill on server `succeeded`. The November 2026 capture links platform variants. The source dates the sandbox mismatch, React Native `handleCardAction` removal (replacement verified in 0.84.0), iOS 26.11.0 Objective-C selector deprecation, and Android 23.25.1 `ComponentActivity` and `Fragment` overloads.
 - [[source-stripe-managed-payments-mobile]] — April and November 2026 iOS app-to-web Managed Payments guide for eligible digital goods in some countries. Uses the app user's mapped Stripe Customer in `customer`, Safari, and a Universal Link return. Grant entitlements from verified, paid server outcomes, independently of the return.
+
+## December 2026 documentation
+
+- [[source-stripe-payments-mobile-save-during-payment-variant-48618a550f#December 29, 2026 · Save payment details during an in-app payment (Android)|Save payment details during an in-app payment (Android)]] — December 2026 Android Payment Sheet guide for saving payment details during a purchase, with SDK 24.2.0 examples, CustomerSession setup and later off-session charges.
+- [[source-stripe-payments-mobile-save-during-payment-variant-fd597f397d#December 29, 2026 · Save payment details during an in-app payment (iOS)|Save payment details during an in-app payment (iOS)]] — December 2026 iOS Payment Sheet guide for saving eligible payment methods during a purchase with a Customer and attempting later off-session charges.
+- [[source-stripe-payments-mobile-save-during-payment-variant-dac5c9962b#December 29, 2026 · Save payment details during an in-app payment (React Native)|Save payment details during an in-app payment (React Native)]] — December 2026 React Native Payment Sheet guide for saving eligible payment details during an in-app purchase and attempting a later off-session charge.
+
+- [[source-stripe-payments-mobile-quickstart#December 29, 2026 · Build a mobile integration|Build a mobile integration]] — December 2026 native iOS and Android PaymentSheet quickstart for server-created PaymentIntents, Android API 23+ setup, delayed payments and optional off-session reuse.

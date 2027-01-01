@@ -23,6 +23,8 @@ This guide is a planning framework for designing a billing architecture that can
 
 ## Architecture planning framework
 
+- [[source-stripe-billing-subscriptions-usage-based-migrate-to-metronome-scope-your-migration]] — Stripe-to-Metronome migration scoping and eligibility planning.
+
 ### 1. Define the value exchange
 
 The guide recommends identifying the business outcome the product enables and the measurable activities or resources that drive it, such as API calls, compute time, storage, predictions, or seats. Pricing should connect those two layers rather than begin with implementation mechanics. The expected rate of pricing change is also an architectural input: underlying provider rate changes may drive frequent revisions, while long-lived enterprise agreements may require greater stability.

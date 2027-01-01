@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3720",
+    "stage": "source",
+    "raw_sha256": "65c4b569adae9f6d5cead807ec969d0513d512652c8852454f079b00e921765b",
+    "result_sha256": "bcdd566cd6cf4a82b912eb87f6b3e9e061f23c9cb7f7d0d96cb728305ed328dd",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3720",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-authorization-boost-ab-test.md",
+    "canonical_url": "https://docs.stripe.com/payments/analytics/optimization/a-b-testing",
+    "raw_path": "raw/stripe-payments-analytics-optimization-a-b-testing-2026-12-29.md",
+    "raw_sha256": "65c4b569adae9f6d5cead807ec969d0513d512652c8852454f079b00e921765b",
+    "concept": "stripe-authorization-boost",
+    "source_baseline": "dd1e971ad3daef2f40bb7d5f1bfcb634eb0c4fe7139636272004ad8fc99be4c4",
+    "concept_baseline": "142f4a4df25b53e0bc3bf6c71e753375ff9b9455c269c21cc842372203395458"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3720",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe Docs — Set up an A/B test for Authorization Boost\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/analytics/optimization/a-b-testing\"\nraw_files:\n  - \"stripe-payments-analytics-optimization-a-b-testing-2026-12-29.md\"\n  - \"stripe-payments-analytics-optimization-a-b-testing-2026-11-07.md\"\n  - \"stripe-authorization-boost-ab-test-2025.md\"\ntags: [stripe, authorization-boost, a-b-testing, adaptive-acceptance, network-tokens, card-account-updater, payment-optimization]\n---\n\n## December 29, 2026 · Set up an A/B test for Authorization Boost\n\nStripe’s 30-day Authorization Boost A/B test estimates incremental payment success and, for businesses on IC+ pricing, network cost savings. The December guide also documents charge-level exports for independent return-on-investment analysis.\n\n- Stripe randomly splits eligible volume equally. Card account updater (CAU) runs on all card-not-present volume in both groups. Stripe adds estimated CAU recovery to the payment success impact only if CAU was previously disabled. The test costs nothing extra, and existing features remain billable (L9–23, L64–69).\n- Admin and Developer roles can cancel during the test. Cancellation restores prior settings and prevents another test for 12 months. Final results arrive 37 days after initiation, allowing seven days for retries. Purchasing Authorization Boost is a separate action (L32–39, L56–58, L127–129).\n- For IC+ pricing, Stripe doubles treatment minus control estimated savings to cover all eligible volume. Estimates exclude some network token fees, do not reconcile directly to account fees and carry no outcome guarantee (L94–105). Export **Authorization Boost variant** from Dashboard Optimization or query `experiment_exposures` in Stripe Sigma for `authboost_user_level_experiment`. Individual charge attempts can produce more rows than the deduplicated payment count (L107–125).\n\nOn November 7, 2026, the monitoring table covered payment counts and success rates, and the impact examples covered payment success and CAU recovery (L43–51, L61–93). On December 29, 2026, Stripe added IC+ cost savings and its estimation limits, plus charge-level Dashboard and Sigma analysis (L43–52, L94–125). The deduplication and possible 12-hour delay now explicitly apply to payment counts and success rates. December clarifies the unchanged significance threshold and expresses the example’s rate difference as 2.5 percentage points, using 0.025 in the calculation (November L59, L76–91, December L60, L77–92). November’s early-access request (L99–111) is absent from the December guide, which ends at Next steps (L127–129). This does not establish general availability.\n\nEvidence — [[raw/stripe-payments-analytics-optimization-a-b-testing-2026-12-29|Set up an A/B test for Authorization Boost, December 29]] · December 29, 2026 · Monitor your test L43–52, How Stripe calculates results L64–105, Download itemized payment data L107–125.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/analytics/optimization/a-b-testing\n\nThe November 7, 2026 guide describes a 30-day Dashboard test that estimates the incremental effect of Authorization Boost on card-not-present payment success. Stripe splits eligible payment volume equally between two groups and runs Card account updater in both. Final results arrive 37 days after the test starts. The guide offers an early-access request and describes purchasing Authorization Boost separately.\n\n- **Purpose and billing** (L7–11) — Authorization Boost aims to improve card-not-present payment success and reduce processing costs for businesses on IC+ pricing. The test has no additional cost. Existing optimization features remain billable under the Stripe Services Agreement.\n- **Access and setup** (`Request early access`, `Start your test`) — The guide invites users to submit an email address for early access. In the Dashboard’s Optimization page, select **Test for 30 days** from the Test Authorization Boost recommendation, click **Test Authorization Boost**, confirm and click **Start test**.\n- **Group configuration** (`How Stripe configures the test`) — Stripe randomly divides eligible payment volume equally. Current features retains the existing configuration plus Card account updater (CAU) if previously disabled. Authorization Boost adds features the account does not already use. If neither Adaptive Acceptance nor Network tokens was in use, both run only in the treatment group. CAU applies to 100% of card-not-present volume because Stripe cannot selectively update credentials by group.\n- **Cancellation** (`Cancel your test`) — Admin and Developer roles can select **End Test** from the Optimization page’s overflow menu at any time during the 30 days. Cancellation restores prior optimization settings and prevents another Authorization Boost test for 12 months.\n- **Monitoring** (`Monitor your test`) — The Dashboard shows attempted payments, network-authorized payments and their ratio as the payment success rate for each group. Deduplicated metrics can take up to 12 hours to update and may fluctuate during the first week as retries occur. Initial success rates may differ substantially from the Acceptance page’s rates.\n- **Final results** (`Interpret your results`) — Stripe allows seven additional days for successful retries of payments that initially failed during the test. Results are available 37 days after initiation, with email notification and a Dashboard summary. Stripe highlights statistically significant changes in green and other changes in grey. Its significance threshold is a probability below 5% of observing the results by chance alone.\n- **Incremental impact** (`How Stripe calculates results`) — Stripe groups retries and uses the final outcome to calculate deduplicated success rates. For Adaptive Acceptance and Network tokens, it multiplies the treatment-minus-control success-rate difference by total attempted payment volume during the 30-day test. Stripe separately estimates revenue recovered through updated credentials and adds it only if CAU was absent from the pre-test configuration. These estimates do not guarantee outcomes.\n- **After the test** (`Next steps`) — Previously enabled optimizations remain enabled. The results summary offers **Enable Authorization Boost** as a separate purchase action.\n\n> [!info] Earlier evidence\n> The sections below retain the 2026-05-08 guide and its original scope. The November update above comes from [a separate URL](https://docs.stripe.com/payments/analytics/optimization/a-b-testing).\n\n## Summary\n\nGuide for running a 30-day A/B test before purchasing Authorization Boost. Free to run (only billed for features already enabled).\n\n## Test Design\n\n- **50/50 split**: Control = current config + CAU; Treatment = current config + all Authorization Boost features not yet enabled\n- **CAU exception**: CAU runs on both groups (100% coverage) — card credential updates cannot be applied selectively\n- **Adaptive Acceptance / Network tokens**: only in Treatment group if not already enabled (50% coverage)\n\n## Key Rules\n\n| Rule | Detail |\n| --- | --- |\n| Duration | 30 days |\n| Cancel | Admin/Developer roles; Dashboard only |\n| After cancel | Reverts to prior config; **12-month cooldown** before re-testing |\n| Results available | **37 days** after start (30 test + 7 days for retries) |\n| Significance threshold | p < 5% |\n\n## Impact Calculation\n\n- **Adaptive Acceptance + Network tokens**: (treatment rate − control rate) × total attempted volume\n- **CAU**: probabilistic recovery estimate (same methodology as optimization page)\n- **Without CAU in current config**: total impact = A/B impact + CAU recovery estimate\n\n**Example (without CAU)**: $100K × 2.5% success rate diff = $2,500 + $1K CAU recovery = $3,500\n\n## After the Test\n\nAuthorization Boost is a **paid add-on** — purchase via \"Enable Authorization Boost\" on results page. Pre-existing enabled optimizations remain active post-test. Custom pricing available via Stripe account team.\n\n## Related Pages\n\n- [[stripe-authorization-boost]] — Authorization Boost concept page\n- [[source-stripe-payments-optimization]] — Authorization Boost features overview\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-analytics-optimization-a-b-testing-2026-12-29|December 29, 2026 · Set up an A/B test for Authorization Boost]]\n\n- [[raw/stripe-payments-analytics-optimization-a-b-testing-2026-11-07|payments/analytics/optimization/a-b-testing · 2026-11-07]]\n\n- [[stripe-authorization-boost-ab-test-2025]] — verbatim webpage content (98 lines; \"Request early access\" section is a stub)\n",
+    "quotes": [
+      {
+        "text": "Stripe doubles the difference in estimated cost savings between the treatment and control groups to estimate the incremental savings across all eligible volume during the test period.",
+        "location": "L94"
+      },
+      {
+        "text": "These estimates aren’t reconciled directly with account fees and exclude some network token fees.",
+        "location": "L96"
+      },
+      {
+        "text": "The itemized dataset reports every attempt separately, at the charge level, so a payment that Stripe retried and ultimately accepted can appear as multiple rows.",
+        "location": "L125"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3720-route",
+          "target_path": "wiki/concepts/stripe-authorization-boost.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-authorization-boost-ab-test#December 29, 2026 · Set up an A/B test for Authorization Boost|Set up an A/B test for Authorization Boost]] — December 29, 2026 Stripe Authorization Boost A/B test guide covering IC+ savings estimates and charge-level analysis of the 30-day experiment.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-analytics-optimization-a-b-testing-2026-12-29.md",
+    "raw_sha256": "65c4b569adae9f6d5cead807ec969d0513d512652c8852454f079b00e921765b",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3720",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The current chapter and both standalone answers accurately reflect the supplied captures. They preserve the CAU exception, cancellation consequences, results timing, IC+ savings limitations and distinction between charge-level attempts and deduplicated payments. The dated comparison correctly distinguishes newly documented analysis options from clarified examples and avoids inferring availability. All three quotes match their cited lines. The reciprocal link identifies the correct dated chapter and scope. No definition change is proposed. The local checks reported no findings, and independent review found no material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3720-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:40:18+00:00",
+    "job": "S3720",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "40afbe72822908db7e5bef44685cc2aae3bbb1eb5d3822ba82723df6c25e749e",
+    "deadline": 165,
+    "bytes": 53938,
+    "thread_sha256": "f21c123e5dbd8abcc90acd0c796aaca207c5470da48d338d94582c84778ff703",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20504,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:40:31+00:00",
+    "elapsed": 13.217552916845307,
+    "answer": "73b186a39ce815885dfdd5aa0fc03c7171b98a2b4a194d961011b6c670abd7db"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:40:18+00:00",
+    "job": "S3720",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "40afbe72822908db7e5bef44685cc2aae3bbb1eb5d3822ba82723df6c25e749e",
+    "deadline": 165,
+    "bytes": 53938,
+    "thread_sha256": "f21c123e5dbd8abcc90acd0c796aaca207c5470da48d338d94582c84778ff703",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20504,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 175,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:40:31+00:00",
+    "elapsed": 13.217552916845307,
+    "answer": "73b186a39ce815885dfdd5aa0fc03c7171b98a2b4a194d961011b6c670abd7db"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 94,
+        "text": "Stripe doubles the difference in estimated cost savings between the treatment and control groups to estimate the incremental savings across all eligible volume during the test period."
+      },
+      {
+        "line": 96,
+        "text": "These estimates aren’t reconciled directly with account fees and exclude some network token fees."
+      },
+      {
+        "line": 125,
+        "text": "The itemized dataset reports every attempt separately, at the charge level, so a payment that Stripe retried and ultimately accepted can appear as multiple rows."
+      }
+    ],
+    "summary": "Stripe’s 30-day Authorization Boost A/B test estimates incremental payment success and, for businesses on IC+ pricing, network cost savings. The December guide also documents charge-level exports for independent return-on-investment analysis.",
+    "details": "- Stripe randomly splits eligible volume equally. Card account updater (CAU) runs on all card-not-present volume in both groups. Stripe adds estimated CAU recovery to the payment success impact only if CAU was previously disabled. The test costs nothing extra, and existing features remain billable (L9–23, L64–69).\n- Admin and Developer roles can cancel during the test. Cancellation restores prior settings and prevents another test for 12 months. Final results arrive 37 days after initiation, allowing seven days for retries. Purchasing Authorization Boost is a separate action (L32–39, L56–58, L127–129).\n- For IC+ pricing, Stripe doubles treatment minus control estimated savings to cover all eligible volume. Estimates exclude some network token fees, do not reconcile directly to account fees and carry no outcome guarantee (L94–105). Export **Authorization Boost variant** from Dashboard Optimization or query `experiment_exposures` in Stripe Sigma for `authboost_user_level_experiment`. Individual charge attempts can produce more rows than the deduplicated payment count (L107–125).",
+    "change": "On November 7, 2026, the monitoring table covered payment counts and success rates, and the impact examples covered payment success and CAU recovery (L43–51, L61–93). On December 29, 2026, Stripe added IC+ cost savings and its estimation limits, plus charge-level Dashboard and Sigma analysis (L43–52, L94–125). The deduplication and possible 12-hour delay now explicitly apply to payment counts and success rates. December clarifies the unchanged significance threshold and expresses the example’s rate difference as 2.5 percentage points, using 0.025 in the calculation (November L59, L76–91, December L60, L77–92). November’s early-access request (L99–111) is absent from the December guide, which ends at Next steps (L127–129). This does not establish general availability.",
+    "locator": "December 29, 2026 · Monitor your test L43–52, How Stripe calculates results L64–105, Download itemized payment data L107–125.",
+    "caption": "December 29, 2026 Stripe Authorization Boost A/B test guide covering IC+ savings estimates and charge-level analysis of the 30-day experiment.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide explains how to start a 30-day Dashboard test before buying Authorization Boost. Use the Test Authorization Boost recommendation on Optimization. Stripe splits eligible volume equally, but Card account updater runs on 100% of card-not-present volume across both groups, so its recovery requires a separate estimate if previously disabled. Network cost savings are limited to IC+ pricing. Final results arrive after 37 days. Cancellation by an Admin or Developer restores prior settings and blocks retesting for 12 months (L9–39, L43–50, L56–58, L68–69, L127–129).",
+      "On November 7, 2026, Stripe documented payment success and Card account updater recovery estimates (L43–51, L61–93). On December 29, 2026, it also documented IC+ network cost savings, calculated as twice the treatment-minus-control savings difference. These estimates exclude some network token fees and do not reconcile directly to account fees (L50–52, L94–105). For independent analysis, export **Authorization Boost variant** from Dashboard Optimization or query Stripe Sigma’s `experiment_exposures` for `authboost_user_level_experiment`. Account for retries before comparing charge rows with deduplicated payment counts (December L107–125). The example still yields 2,500 USD on 100,000 USD of attempted volume. December clarifies that the rate difference is 2.5 percentage points (November L76–80, December L77–81). Removal of November’s early-access request does not establish account eligibility or general availability (November L99–111, December L127–129)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:37:57+00:00",
+    "job": "S3720",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "477cf9500da954679d60f71ae796bfac042616defc6093d6296f6d840e5674dc",
+    "deadline": 165,
+    "bytes": 46610,
+    "thread_sha256": "4848630edf2a1f69be05c509251a198bef247e3a7242ef79c5b8edeb052f82eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18710,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 981,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:38:30+00:00",
+    "elapsed": 32.637905332958326,
+    "answer": "b97c350951f16116dbec163ae3ff6b3b6074dcaf4f5c70e6008b657d5288109a"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:37:57+00:00",
+    "job": "S3720",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "477cf9500da954679d60f71ae796bfac042616defc6093d6296f6d840e5674dc",
+    "deadline": 165,
+    "bytes": 46610,
+    "thread_sha256": "4848630edf2a1f69be05c509251a198bef247e3a7242ef79c5b8edeb052f82eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18710,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 981,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:38:30+00:00",
+    "elapsed": 32.637905332958326,
+    "answer": "b97c350951f16116dbec163ae3ff6b3b6074dcaf4f5c70e6008b657d5288109a"
+  },
+  "source/approved.json": {
+    "job": "S3720",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3720",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe Docs — Set up an A/B test for Authorization Boost\"\ntype: source\ndate_ingested: 2026-05-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/analytics/optimization/a-b-testing\"\nraw_files:\n  - \"stripe-payments-analytics-optimization-a-b-testing-2026-12-29.md\"\n  - \"stripe-payments-analytics-optimization-a-b-testing-2026-11-07.md\"\n  - \"stripe-authorization-boost-ab-test-2025.md\"\ntags: [stripe, authorization-boost, a-b-testing, adaptive-acceptance, network-tokens, card-account-updater, payment-optimization]\n---\n\n## December 29, 2026 · Set up an A/B test for Authorization Boost\n\nStripe’s 30-day Authorization Boost A/B test estimates incremental payment success and, for businesses on IC+ pricing, network cost savings. The December guide also documents charge-level exports for independent return-on-investment analysis.\n\n- Stripe randomly splits eligible volume equally. Card account updater (CAU) runs on all card-not-present volume in both groups. Stripe adds estimated CAU recovery to the payment success impact only if CAU was previously disabled. The test costs nothing extra, and existing features remain billable (L9–23, L64–69).\n- Admin and Developer roles can cancel during the test. Cancellation restores prior settings and prevents another test for 12 months. Final results arrive 37 days after initiation, allowing seven days for retries. Purchasing Authorization Boost is a separate action (L32–39, L56–58, L127–129).\n- For IC+ pricing, Stripe doubles treatment minus control estimated savings to cover all eligible volume. Estimates exclude some network token fees, do not reconcile directly to account fees and carry no outcome guarantee (L94–105). Export **Authorization Boost variant** from Dashboard Optimization or query `experiment_exposures` in Stripe Sigma for `authboost_user_level_experiment`. Individual charge attempts can produce more rows than the deduplicated payment count (L107–125).\n\nOn November 7, 2026, the monitoring table covered payment counts and success rates, and the impact examples covered payment success and CAU recovery (L43–51, L61–93). On December 29, 2026, Stripe added IC+ cost savings and its estimation limits, plus charge-level Dashboard and Sigma analysis (L43–52, L94–125). The deduplication and possible 12-hour delay now explicitly apply to payment counts and success rates. December clarifies the unchanged significance threshold and expresses the example’s rate difference as 2.5 percentage points, using 0.025 in the calculation (November L59, L76–91, December L60, L77–92). November’s early-access request (L99–111) is absent from the December guide, which ends at Next steps (L127–129). This does not establish general availability.\n\nEvidence — [[raw/stripe-payments-analytics-optimization-a-b-testing-2026-12-29|Set up an A/B test for Authorization Boost, December 29]] · December 29, 2026 · Monitor your test L43–52, How Stripe calculates results L64–105, Download itemized payment data L107–125.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · payments/analytics/optimization/a-b-testing\n\nThe November 7, 2026 guide describes a 30-day Dashboard test that estimates the incremental effect of Authorization Boost on card-not-present payment success. Stripe splits eligible payment volume equally between two groups and runs Card account updater in both. Final results arrive 37 days after the test starts. The guide offers an early-access request and describes purchasing Authorization Boost separately.\n\n- **Purpose and billing** (L7–11) — Authorization Boost aims to improve card-not-present payment success and reduce processing costs for businesses on IC+ pricing. The test has no additional cost. Existing optimization features remain billable under the Stripe Services Agreement.\n- **Access and setup** (`Request early access`, `Start your test`) — The guide invites users to submit an email address for early access. In the Dashboard’s Optimization page, select **Test for 30 days** from the Test Authorization Boost recommendation, click **Test Authorization Boost**, confirm and click **Start test**.\n- **Group configuration** (`How Stripe configures the test`) — Stripe randomly divides eligible payment volume equally. Current features retains the existing configuration plus Card account updater (CAU) if previously disabled. Authorization Boost adds features the account does not already use. If neither Adaptive Acceptance nor Network tokens was in use, both run only in the treatment group. CAU applies to 100% of card-not-present volume because Stripe cannot selectively update credentials by group.\n- **Cancellation** (`Cancel your test`) — Admin and Developer roles can select **End Test** from the Optimization page’s overflow menu at any time during the 30 days. Cancellation restores prior optimization settings and prevents another Authorization Boost test for 12 months.\n- **Monitoring** (`Monitor your test`) — The Dashboard shows attempted payments, network-authorized payments and their ratio as the payment success rate for each group. Deduplicated metrics can take up to 12 hours to update and may fluctuate during the first week as retries occur. Initial success rates may differ substantially from the Acceptance page’s rates.\n- **Final results** (`Interpret your results`) — Stripe allows seven additional days for successful retries of payments that initially failed during the test. Results are available 37 days after initiation, with email notification and a Dashboard summary. Stripe highlights statistically significant changes in green and other changes in grey. Its significance threshold is a probability below 5% of observing the results by chance alone.\n- **Incremental impact** (`How Stripe calculates results`) — Stripe groups retries and uses the final outcome to calculate deduplicated success rates. For Adaptive Acceptance and Network tokens, it multiplies the treatment-minus-control success-rate difference by total attempted payment volume during the 30-day test. Stripe separately estimates revenue recovered through updated credentials and adds it only if CAU was absent from the pre-test configuration. These estimates do not guarantee outcomes.\n- **After the test** (`Next steps`) — Previously enabled optimizations remain enabled. The results summary offers **Enable Authorization Boost** as a separate purchase action.\n\n> [!info] Earlier evidence\n> The sections below retain the 2026-05-08 guide and its original scope. The November update above comes from [a separate URL](https://docs.stripe.com/payments/analytics/optimization/a-b-testing).\n\n## Summary\n\nGuide for running a 30-day A/B test before purchasing Authorization Boost. Free to run (only billed for features already enabled).\n\n## Test Design\n\n- **50/50 split**: Control = current config + CAU; Treatment = current config + all Authorization Boost features not yet enabled\n- **CAU exception**: CAU runs on both groups (100% coverage) — card credential updates cannot be applied selectively\n- **Adaptive Acceptance / Network tokens**: only in Treatment group if not already enabled (50% coverage)\n\n## Key Rules\n\n| Rule | Detail |\n| --- | --- |\n| Duration | 30 days |\n| Cancel | Admin/Developer roles; Dashboard only |\n| After cancel | Reverts to prior config; **12-month cooldown** before re-testing |\n| Results available | **37 days** after start (30 test + 7 days for retries) |\n| Significance threshold | p < 5% |\n\n## Impact Calculation\n\n- **Adaptive Acceptance + Network tokens**: (treatment rate − control rate) × total attempted volume\n- **CAU**: probabilistic recovery estimate (same methodology as optimization page)\n- **Without CAU in current config**: total impact = A/B impact + CAU recovery estimate\n\n**Example (without CAU)**: $100K × 2.5% success rate diff = $2,500 + $1K CAU recovery = $3,500\n\n## After the Test\n\nAuthorization Boost is a **paid add-on** — purchase via \"Enable Authorization Boost\" on results page. Pre-existing enabled optimizations remain active post-test. Custom pricing available via Stripe account team.\n\n## Related Pages\n\n- [[stripe-authorization-boost]] — Authorization Boost concept page\n- [[source-stripe-payments-optimization]] — Authorization Boost features overview\n- [[stripe]] — Stripe company page\n\n## Raw Sources\n\n- [[raw/stripe-payments-analytics-optimization-a-b-testing-2026-12-29|December 29, 2026 · Set up an A/B test for Authorization Boost]]\n\n- [[raw/stripe-payments-analytics-optimization-a-b-testing-2026-11-07|payments/analytics/optimization/a-b-testing · 2026-11-07]]\n\n- [[stripe-authorization-boost-ab-test-2025]] — verbatim webpage content (98 lines; \"Request early access\" section is a stub)\n",
+      "quotes": [
+        {
+          "text": "Stripe doubles the difference in estimated cost savings between the treatment and control groups to estimate the incremental savings across all eligible volume during the test period.",
+          "location": "L94"
+        },
+        {
+          "text": "These estimates aren’t reconciled directly with account fees and exclude some network token fees.",
+          "location": "L96"
+        },
+        {
+          "text": "The itemized dataset reports every attempt separately, at the charge level, so a payment that Stripe retried and ultimately accepted can appear as multiple rows.",
+          "location": "L125"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3720-route",
+            "target_path": "wiki/concepts/stripe-authorization-boost.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-authorization-boost-ab-test#December 29, 2026 · Set up an A/B test for Authorization Boost|Set up an A/B test for Authorization Boost]] — December 29, 2026 Stripe Authorization Boost A/B test guide covering IC+ savings estimates and charge-level analysis of the 30-day experiment.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-analytics-optimization-a-b-testing-2026-12-29.md",
+      "raw_sha256": "65c4b569adae9f6d5cead807ec969d0513d512652c8852454f079b00e921765b",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 94,
+          "text": "Stripe doubles the difference in estimated cost savings between the treatment and control groups to estimate the incremental savings across all eligible volume during the test period."
+        },
+        {
+          "line": 96,
+          "text": "These estimates aren’t reconciled directly with account fees and exclude some network token fees."
+        },
+        {
+          "line": 125,
+          "text": "The itemized dataset reports every attempt separately, at the charge level, so a payment that Stripe retried and ultimately accepted can appear as multiple rows."
+        }
+      ],
+      "summary": "Stripe’s 30-day Authorization Boost A/B test estimates incremental payment success and, for businesses on IC+ pricing, network cost savings. The December guide also documents charge-level exports for independent return-on-investment analysis.",
+      "details": "- Stripe randomly splits eligible volume equally. Card account updater (CAU) runs on all card-not-present volume in both groups. Stripe adds estimated CAU recovery to the payment success impact only if CAU was previously disabled. The test costs nothing extra, and existing features remain billable (L9–23, L64–69).\n- Admin and Developer roles can cancel during the test. Cancellation restores prior settings and prevents another test for 12 months. Final results arrive 37 days after initiation, allowing seven days for retries. Purchasing Authorization Boost is a separate action (L32–39, L56–58, L127–129).\n- For IC+ pricing, Stripe doubles treatment minus control estimated savings to cover all eligible volume. Estimates exclude some network token fees, do not reconcile directly to account fees and carry no outcome guarantee (L94–105). Export **Authorization Boost variant** from Dashboard Optimization or query `experiment_exposures` in Stripe Sigma for `authboost_user_level_experiment`. Individual charge attempts can produce more rows than the deduplicated payment count (L107–125).",
+      "change": "On November 7, 2026, the monitoring table covered payment counts and success rates, and the impact examples covered payment success and CAU recovery (L43–51, L61–93). On December 29, 2026, Stripe added IC+ cost savings and its estimation limits, plus charge-level Dashboard and Sigma analysis (L43–52, L94–125). The deduplication and possible 12-hour delay now explicitly apply to payment counts and success rates. December clarifies the unchanged significance threshold and expresses the example’s rate difference as 2.5 percentage points, using 0.025 in the calculation (November L59, L76–91, December L60, L77–92). November’s early-access request (L99–111) is absent from the December guide, which ends at Next steps (L127–129). This does not establish general availability.",
+      "locator": "December 29, 2026 · Monitor your test L43–52, How Stripe calculates results L64–105, Download itemized payment data L107–125.",
+      "caption": "December 29, 2026 Stripe Authorization Boost A/B test guide covering IC+ savings estimates and charge-level analysis of the 30-day experiment.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide explains how to start a 30-day Dashboard test before buying Authorization Boost. Use the Test Authorization Boost recommendation on Optimization. Stripe splits eligible volume equally, but Card account updater runs on 100% of card-not-present volume across both groups, so its recovery requires a separate estimate if previously disabled. Network cost savings are limited to IC+ pricing. Final results arrive after 37 days. Cancellation by an Admin or Developer restores prior settings and blocks retesting for 12 months (L9–39, L43–50, L56–58, L68–69, L127–129).",
+        "On November 7, 2026, Stripe documented payment success and Card account updater recovery estimates (L43–51, L61–93). On December 29, 2026, it also documented IC+ network cost savings, calculated as twice the treatment-minus-control savings difference. These estimates exclude some network token fees and do not reconcile directly to account fees (L50–52, L94–105). For independent analysis, export **Authorization Boost variant** from Dashboard Optimization or query Stripe Sigma’s `experiment_exposures` for `authboost_user_level_experiment`. Account for retries before comparing charge rows with deduplicated payment counts (December L107–125). The example still yields 2,500 USD on 100,000 USD of attempted volume. December clarifies that the rate difference is 2.5 percentage points (November L76–80, December L77–81). Removal of November’s early-access request does not establish account eligibility or general availability (November L99–111, December L127–129)."
+      ]
+    },
+    "review": {
+      "job_id": "S3720",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The current chapter and both standalone answers accurately reflect the supplied captures. They preserve the CAU exception, cancellation consequences, results timing, IC+ savings limitations and distinction between charge-level attempts and deduplicated payments. The dated comparison correctly distinguishes newly documented analysis options from clarified examples and avoids inferring availability. All three quotes match their cited lines. The reciprocal link identifies the correct dated chapter and scope. No definition change is proposed. The local checks reported no findings, and independent review found no material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3720-route"
+      ]
+    },
+    "review_sha256": "73b186a39ce815885dfdd5aa0fc03c7171b98a2b4a194d961011b6c670abd7db",
+    "worker_sha256": "b97c350951f16116dbec163ae3ff6b3b6074dcaf4f5c70e6008b657d5288109a",
+    "baseline": "dd1e971ad3daef2f40bb7d5f1bfcb634eb0c4fe7139636272004ad8fc99be4c4"
+  }
+}

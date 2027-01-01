@@ -266,6 +266,16 @@ The retained source models many payment-method bindings, but a public enum or mo
 
 `FinancialConnectionsSheet` returns session or token-oriented results from a server-created Financial Connections Session client secret. `IdentityVerificationSheet` presents native verification from a server-created Verification Session client secret. Neither client surface replaces backend creation or result verification.
 
+- [[source-stripe-api-financial-connections-sessions-create]] — November 2026 server-side Session creation reference and Stripe.js client-secret handoff.
+- [[source-stripe-api-identity-verification-reports]] — November 2026 backend Identity report reference for verification results and report access routes.
+- [[source-stripe-api-identity-verification-sessions-create]] — November 2026 backend Identity Session creation and client presentation reference.
+
+- [[source-stripe-api-identity-verification-sessions-cancel]] — Server-side VerificationSession cancellation and its lifecycle restrictions.
+
+- [[source-stripe-api-identity-verification-sessions-list]] — Server-side VerificationSession listing for reconciliation, with status filters.
+
+- [[source-stripe-api-identity-verification-sessions-update]] — Server-side VerificationSession update and the states eligible for modification.
+
 ### Crypto Onramp
 
 The alpha `CryptoOnrampCoordinator` supports Link account discovery and authentication, KYC, compliance identifiers, user attestation, wallet registration and ownership verification, payment-method collection, crypto payment-token creation, and checkout. Alpha and preview APIs must not be represented as generally available.
@@ -273,6 +283,8 @@ The alpha `CryptoOnrampCoordinator` supports Link account discovery and authenti
 ### Issuing
 
 `STPPushProvisioningContext` supports adding Issuing cards to Apple Wallet. `STPPinManagementService` remains available but is deprecated in favor of Issuing Elements.
+
+- [[stripe-issuing]] — Stripe Issuing server-side API resources and test helpers.
 
 ## Platform and migration history
 
@@ -305,13 +317,27 @@ The alpha `CryptoOnrampCoordinator` supports Link account discovery and authenti
 
 The exact `26.4.1` patch is narrow. Broader architecture and migration findings come from the complete retained `26.4.1` capsule and cumulative changelog, not from that patch note alone.
 
+- [[source-stripe-build-subscriptions#November 2026 iOS Mobile Payment Element]] — November native iOS PaymentSheet subscription example and custom URL callback route.
+
 ## App Store boundary
 
 The SDK README states that digital products or services consumed inside the app, including subscriptions, game currency, premium content, and feature unlocks, must use Apple's in-app purchase APIs. Stripe can process other eligible payment scenarios. Current Apple policy and regional exceptions still require separate verification.
 
 ## Sources
 
+- [[source-stripe-sdks-ios]] — November 2026 iOS SDK guide to choosing payment UI for Swift and Objective-C apps, including the PaymentSheet recommendation and legacy Card Element designation.
+
+- [[source-stripe-mobile-ios-sources]] — November 2026 deprecated iOS Sources guide covering mandatory migration, `STPSource` customer-action flows, redirect handling and backend charging on `source.chargeable`.
+
+
 - [[source-github-stripe-ios]] - cumulative GitHub source for `stripe/stripe-ios`
 - [[changelog-github-stripe-ios]] - package-qualified release history
 - [[source-stripe-billing-ios-sdk]] - separate private-preview BillingSDK with buy buttons, entitlements, and customer portal APIs
 - [[stripe-android-sdk]] - native Android counterpart
+
+## December 2026 documentation
+
+- [[source-stripe-api-identity-verification-reports-object#December 29, 2026 · The VerificationReport object|The VerificationReport object]] — Stripe Identity VerificationReport API object reference for check results, session linkage and `livemode` interpretation.
+- [[source-stripe-api-identity-verification-reports-list#December 29, 2026 · List VerificationReports|List VerificationReports]] — Stripe Identity REST API reference for listing and filtering VerificationReports with `GET /v1/identity/verification_reports`.
+
+See [[stripe-identity]] for VerificationReports. The two VerificationReport references document the Stripe Identity REST API. The native StripeIdentity SDK covers the client verification flow.

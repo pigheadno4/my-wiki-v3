@@ -1,0 +1,763 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "a7261997c5dbbd31cd832fef0811a922a104196f9f2269137944ea0c4405c985",
+    "decision_checks": {
+      "baseline": "4abf2b5ca8d80f7189444d3a2c487f535e5621a7814f7b0af5854cb3c045ffb0",
+      "candidate": "11a5fbccd09ae5a47c1f103087de1d721e52decbf2c1fea1ada3231d95f211f0",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Save a customer's payment method without making a payment"
+        ],
+        [
+          "save-and-reuse",
+          "save and reuse"
+        ]
+      ],
+      "previous_locations": {
+        "save-and-reuse": [
+          [
+            48,
+            "## Related routes"
+          ]
+        ]
+      },
+      "locations": {
+        "save-and-reuse": [
+          [
+            48,
+            "## Related routes"
+          ]
+        ],
+        "save a customer's payment method without making a payment": [
+          [
+            81,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S4160": {
+          "operation": "Save a customer's payment method without making a payment",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide shows businesses how to save a customer’s payment method without charging it for recurring payments or a one-time payment whose amount is determined later. Card-present Terminal transactions use a separate process. Manual server-side confirmation or separate presentation of methods leads to an alternative guide (lines 9–17 and 34). Obtain explicit consent for the intended uses, including offline charges and future redisplay. Keep written agreement covering authorization, payment timing and frequency, amount determination and subscription cancellation terms where applicable (lines 19–32). Enable at least one payment method and use a method eligible for saving. On the server, create a `SetupIntent` with `customer` for a Customers v1 `Customer` or `customer_account` for a customer-configured Accounts v2 `Account`. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version (lines 56–72 and 83–110). In the browser, use the Payment Element and `stripe.confirmSetup`, then check the SetupIntent status. `succeeded` confirms saving to the supplied owner, `processing` is pending and `requires_payment_method` calls for another method (lines 235–250, 579–581 and 673–725). A later off-session charge requires a separate payment attempt. The guide creates and confirms a `PaymentIntent` with the same owner and saved method. On the documented HTTP 402 failure, bring the customer back to authenticate the declined PaymentIntent for `authentication_required` or provide replacement details for other failures (lines 821–892).",
+          "limitation_or_failure": "On November 7, 2026, the page said to save a payment method and charge it later, then offered links to the Checkout Sessions API embedded-components variant and the Setup Intents API Elements variant (lines 5–14). On December 29, 2026, the goal stayed the same, but the page itself showed businesses how to obtain consent, enable a supported method, create a customer-linked `SetupIntent`, confirm it with the web Payment Element and verify `succeeded` before treating the method as saved. A later off-session `PaymentIntent` can still require authentication (lines 5–34, 56–110, 579–581, 673–725 and 821–892). December describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, with a preview version required for participants. Its manual setup examples send `allowed_payment_method_types[]` and its recommended Dashboard path uses automatic selection (lines 64–72 and 83–135). December also distinguishes account location from IP location. India-based accounts lack Google Pay support. With an account outside India, users with Indian IP addresses can test Google Pay in a sandbox only. Apple Pay does not display for Indian IP addresses in any mode (lines 994–1003). November’s selector cannot establish when these rules took effect, whether a request field changed or whether Stripe removed the Checkout Sessions option.",
+          "review": "Topic clear. The existing concept’s lifecycle and ownership guidance remains consistent with the December 29 capture. The earlier route at line 48 can remain alongside the new dated route under line 79. The source and both standalone answers are independently grounded. November 7 lines 5–14 establish the shared purpose and variant navigation. December 29 lines 9–34, 56–135, 577–581, 673–725 and 791–892 support the consent requirements, customer identity, Accounts v2 preview boundary, method selection, setup verification and separate off-session payment recovery. Lines 994–1003 support the account-location, IP and environment distinctions. The comparison correctly limits its conclusions to documented coverage. The historical chapters remain separately dated. All five quotes match their specified lines, and the reciprocal caption targets the correct web workflow and dated heading. Independent review found no additional material issues."
+        }
+      },
+      "repairs": [],
+      "dispositions": []
+    },
+    "contributors": {
+      "S4160": "132df8059c3099aed703b25fecd886bab536ce15971f32a6d44c221e267ed96d"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-save-and-reuse-elements.md": "25bd953a4b63e6c6a86f9f8c21d2408f1e5113bc8e67d09a4b33d06a39eb9cd2",
+      "wiki/concepts/stripe-setup-intents.md": "11a5fbccd09ae5a47c1f103087de1d721e52decbf2c1fea1ada3231d95f211f0"
+    },
+    "changes": {
+      "wiki/concepts/stripe-setup-intents.md": {
+        "before": "4abf2b5ca8d80f7189444d3a2c487f535e5621a7814f7b0af5854cb3c045ffb0",
+        "after": "11a5fbccd09ae5a47c1f103087de1d721e52decbf2c1fea1ada3231d95f211f0",
+        "patch": "--- \n+++ \n@@ -76,10 +76,12 @@\n - [[source-stripe-payment-intents#November 2026 SetupIntent Update API]] — SetupIntent Update API, clearing the method reference and ownership scope.\n - [[source-stripe-api-setup-intents-verify-microdeposits]] — SetupIntent verification endpoint with amount or descriptor input and credential scope.\n \n ## December 2026 documentation\n \n+- [[source-stripe-save-and-reuse-elements#December 29, 2026 · Save a customer's payment method without making a payment|Save a customer's payment method without making a payment]] — December 29, 2026 Stripe web guide to saving a payment method without an initial charge using Setup Intents and the Payment Element, then handling off-session payments.\n+\n - [[source-stripe-payment-intents#December 29, 2026 · Create a SetupIntent|Create a SetupIntent]] — December 29, 2026 Stripe Create a SetupIntent REST reference for confirmation, ownership, payment method exclusions, Radar options and single-use mandates.\n - [[source-stripe-payment-intents#December 29, 2026 · Update a SetupIntent|Update a SetupIntent]] — December 29, 2026 Stripe SetupIntent Update REST reference for Vipps exclusions, payment method changes and ownership restrictions.\n - [[source-stripe-subscriptions-setup-intents#December 29, 2026 · Set up payment methods for subscriptions with no initial payment|Set up payment methods for subscriptions with no initial payment]] — December 29, 2026 Stripe Billing guide to SetupIntents for subscriptions with no initial payment, customer invoice balances and client-side failure recovery.\n \n - [[source-stripe-js-setup-intents#December 29, 2026 · Setup Intents|Setup Intents]] — December 29, 2026 Stripe.js SetupIntent reference for browser confirmation, self-collected bank details and microdeposit verification failures."
+      }
+    },
+    "evidence": {
+      "S4160": "23cc30f9673628270edfee376350b13608d332a8973434a8f70d175a1d1b4a87"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "7740d1398d9ec72defe3d583941a54b18cee5d8352aae3f65aa03788465b667e",
+    "checksum": "bf093030e1e08063d4b7929473ecb72fee0f49f69a6f591f5c79af8e60dcc9ab",
+    "packet": "a7261997c5dbbd31cd832fef0811a922a104196f9f2269137944ea0c4405c985",
+    "index": "13cd438059bd2c805f326cbd311648dd5145fc9cad25f63235a55fe94b03a53c",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 76,
+    "owners": [
+      "S4160"
+    ],
+    "start": 1906373.628076458,
+    "ready": 1906373.669483708
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S4160 correctly links to the December 29 web Payment Element chapter and preserves the earlier Setup Intents Path route. The combined topic distinguishes successful setup from a separate off-session PaymentIntent and remains consistent with customer ownership, Accounts v2 preview restrictions, consent requirements, authentication recovery and wallet eligibility. The caption does not extend the workflow to Terminal, Checkout Sessions or subscription-specific setup. The November selector remains historically scoped. No material contradiction or navigation error was found.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2027-01-01T02:33:34+00:00",
+    "job": "S4160",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a7a406002010723e56655b4a1b6f9091fbea8a4ed1f41ae6e15b12c1a0636d40",
+    "deadline": 165,
+    "bytes": 106000,
+    "thread_sha256": "526f7a62fda080c71c9c80a42a9e7252073040f2759aabbe392bcdb52db5a901",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33184,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 117,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:33:42+00:00",
+    "elapsed": 8.131376875098795,
+    "answer": "888e1fccaff3e57e1a72732c4d4b1f6bf936371b07f4db3cf7d87c7514ecfd6e"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:33:34+00:00",
+    "job": "S4160",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a7a406002010723e56655b4a1b6f9091fbea8a4ed1f41ae6e15b12c1a0636d40",
+    "deadline": 165,
+    "bytes": 106000,
+    "thread_sha256": "526f7a62fda080c71c9c80a42a9e7252073040f2759aabbe392bcdb52db5a901",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33184,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 117,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:33:42+00:00",
+    "elapsed": 8.131376875098795,
+    "answer": "888e1fccaff3e57e1a72732c4d4b1f6bf936371b07f4db3cf7d87c7514ecfd6e"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "a7261997c5dbbd31cd832fef0811a922a104196f9f2269137944ea0c4405c985",
+    "outputs": {
+      "wiki/sources/source-stripe-save-and-reuse-elements.md": "25bd953a4b63e6c6a86f9f8c21d2408f1e5113bc8e67d09a4b33d06a39eb9cd2",
+      "wiki/concepts/stripe-setup-intents.md": "11a5fbccd09ae5a47c1f103087de1d721e52decbf2c1fea1ada3231d95f211f0"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S4160 correctly links to the December 29 web Payment Element chapter and preserves the earlier Setup Intents Path route. The combined topic distinguishes successful setup from a separate off-session PaymentIntent and remains consistent with customer ownership, Accounts v2 preview restrictions, consent requirements, authentication recovery and wallet eligibility. The caption does not extend the workflow to Terminal, Checkout Sessions or subscription-specific setup. The November selector remains historically scoped. No material contradiction or navigation error was found.",
+      "required_changes": []
+    }
+  },
+  "source/1/chapter-preflight.json": {
+    "title": "December 29, 2026 · Save a customer's payment method without making a payment",
+    "baseline": "eb5d4da309598779bb0ef8056fbdee52028caf2e89e71fe04ff76eff47a039e0",
+    "order": "7791a6b371424c388ec6dc472ee14adf13012707390cc28e6c469125b831253e",
+    "at": "2027-01-01T02:24:33+00:00"
+  },
+  "source/1/checks.json": {
+    "job": "S4160",
+    "stage": "source",
+    "raw_sha256": "fe8156841896f4a2db4689d943e92eea41e2a65e497b536ebe80f1e0d23498e2",
+    "result_sha256": "5e4a3c37d6150cceb63a424bc338ff2548cac5f7d27f90e663793fbe58462f3e",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S4160",
+    "receipt": "ca5a27b42ccf75dc888c666be08758a79dd4505232888749241030a76d62743f",
+    "cues": "388f58b531290af728914319120331a10f7d0c15f5331c763f2d93e874ef36a7",
+    "findings": [],
+    "seconds": 0.004552708938717842
+  },
+  "source/1/handoff.json": {
+    "ready": 1905873.999961458,
+    "suffix": "16a38d54b94b03da2244cf67c76ff2ef2653b7740cb2fd54ccd0bdab4d950af7",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "ca5a27b42ccf75dc888c666be08758a79dd4505232888749241030a76d62743f",
+    "input": "96411410399572abac2abb413308e91bc501c1e509a18675a72b2afec016307c"
+  },
+  "source/1/input.json": {
+    "job_id": "S4160",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-save-and-reuse-elements.md",
+    "canonical_url": "https://docs.stripe.com/payments/save-and-reuse",
+    "raw_path": "raw/stripe-payments-save-and-reuse-2026-12-29.md",
+    "raw_sha256": "fe8156841896f4a2db4689d943e92eea41e2a65e497b536ebe80f1e0d23498e2",
+    "concept": "stripe-setup-intents",
+    "source_baseline": "eb5d4da309598779bb0ef8056fbdee52028caf2e89e71fe04ff76eff47a039e0",
+    "concept_baseline": "4abf2b5ca8d80f7189444d3a2c487f535e5621a7814f7b0af5854cb3c045ffb0"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "763f4006d54d8350f7f498b6505ab889e1917cbdb6ebf42395a56f3c0047e073",
+      "worker": "b5ad3fdc79533de4fae4d767f30c61128c54f54d0951846540baa0a661101dc7",
+      "reviewer": "3c440cc9746f1f9460d92dab547c6bf1fc82d0ffba19d02f9b57c8042b6316dd",
+      "time": 1905833.422497416,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "763f4006d54d8350f7f498b6505ab889e1917cbdb6ebf42395a56f3c0047e073",
+      "worker": "b5ad3fdc79533de4fae4d767f30c61128c54f54d0951846540baa0a661101dc7",
+      "reviewer": "3c440cc9746f1f9460d92dab547c6bf1fc82d0ffba19d02f9b57c8042b6316dd",
+      "time": 1905873.987394125,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "763f4006d54d8350f7f498b6505ab889e1917cbdb6ebf42395a56f3c0047e073",
+      "worker": "b5ad3fdc79533de4fae4d767f30c61128c54f54d0951846540baa0a661101dc7",
+      "reviewer": "85b31a51b6336b8d61a5dcd9029117177ec72d58fdbea6cd4cdfa87aa50af9dd",
+      "time": 1905874.00572775,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "763f4006d54d8350f7f498b6505ab889e1917cbdb6ebf42395a56f3c0047e073",
+      "worker": "b5ad3fdc79533de4fae4d767f30c61128c54f54d0951846540baa0a661101dc7",
+      "reviewer": "85b31a51b6336b8d61a5dcd9029117177ec72d58fdbea6cd4cdfa87aa50af9dd",
+      "time": 1905885.358164875,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S4160",
+      "target": "wiki/concepts/stripe-setup-intents.md",
+      "version": "4abf2b5ca8d80f7189444d3a2c487f535e5621a7814f7b0af5854cb3c045ffb0",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.009365541860461235
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4160",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Save a Payment Method Without Making a Payment\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/save-and-reuse\"\nraw_files:\n  - \"stripe-payments-save-and-reuse-2026-12-29.md\"\n  - \"stripe-payments-save-and-reuse-2026-11-07.md\"\n  - \"stripe-save-and-reuse-elements-2025.md\"\ntags: [stripe, setup-intents, checkout-sessions, save-payment-method, setup-mode, off-session, apple-pay, link, radar]\n---\n\n## December 29, 2026 · Save a customer's payment method without making a payment\n\nThe December 29, 2026 web guide shows how to save a customer’s payment method with a `SetupIntent` and the Payment Element without taking an initial payment. A later off-session charge uses a separate `PaymentIntent` and may still require customer authentication.\n\n- Obtain explicit consent for the intended uses, including off-session charging and redisplay for future purchases. Keep written agreement covering authorization, timing, frequency, amount determination and any subscription cancellation policy. Disclose Stripe’s use of Elements interaction data and obtain the necessary rights and consents (lines 19–32 and 1005–1007).\n- Enable at least one payment method. Some methods cannot be saved. Create the `SetupIntent` on the server with `customer_account` for a customer-configured Accounts v2 `Account` or `customer` for a Customers v1 `Customer`. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who must specify a preview version when participating (lines 56–72 and 79–110).\n- Stripe recommends Dashboard selection unless code-based selection is needed. The guide says automatic selection defaults on in the latest API version and illustrates manual requests with `allowed_payment_method_types[]`. The April chapter’s `payment_method_types` examples and its separate Dahlia preview warning concern a different field name (lines 83–135).\n- Use HTTPS for live checkout and load Stripe.js directly from `js.stripe.com`. Initialize Elements with the SetupIntent client secret and call `stripe.confirmSetup` with a `return_url`. With `redirect: 'if_required'`, redirect-based methods still redirect. Retrieve the `SetupIntent` on return using `setup_intent_client_secret`. `succeeded` confirms saving, `processing` is pending and `requires_payment_method` calls for another method (lines 194–250, 577–581 and 673–725).\n- Radar does not act on these SetupIntents by default. Optional `CustomerSession` features support saving and redisplay. Stripe.js sets `allow_redisplay` according to the customer’s checkbox choice. On a `PaymentIntent` or Checkout Session, `setup_future_usage` can override that save choice. Do not combine it with `payment_method_save_usage` in the same payment transaction (lines 188–190, 429–448 and 532–563).\n- For a later off-session charge, create a `PaymentIntent` with the matching customer identity, saved method, amount, currency, `off_session=true` and `confirm=true`. On the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return. For `authentication_required`, use the declined PaymentIntent’s client secret with `stripe.confirmPayment`. For other failures, collect replacement details and optionally retry the same PaymentIntent (lines 791–892).\n- Wallet display depends on card enablement and the customer’s environment. Enable the wallets and register the domain. India-based Stripe accounts do not support Google Pay. For accounts outside India, users with Indian IP addresses can test Google Pay only in a sandbox. Apple Pay does not display for Indian IP addresses in any mode (lines 994–1003).\n\nOn November 7, 2026, the page stated the goal of saving a method to charge later and linked to Checkout Sessions embedded components and Setup Intents Elements variants (lines 5–14). On December 29, 2026, the same URL retained that goal and supplied the Setup Intents web implementation, including ownership and preview qualifications, manual `allowed_payment_method_types[]` request examples, setup verification, later charge recovery and regional wallet rules (lines 5–17, 56–135, 673–725, 791–892 and 994–1003). The November selector provides no earlier implementation contract. The comparison establishes expanded documentation, without dating a service rollout, a parameter migration or withdrawal of the Checkout Sessions route.\n\nEvidence — [[raw/stripe-payments-save-and-reuse-2026-12-29|Save a customer's payment method without making a payment, December 29]] · December 29, 2026 lines 9–34, 56–135, 188–250, 429–448, 532–581, 673–725, 791–892, 894–953 and 994–1007.\n\nRelated — [[stripe]] · [[stripe-setup-intents]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe 2026-04-21 [[stripe]] guide describes two web paths to save payment details without an initial charge. Use a Checkout Session in setup mode or use a SetupIntent with the Payment Element. An off-session charge requires a later PaymentIntent with its own outcome. The 2026-11-07 capture links the Checkout Sessions embedded-components and Setup Intents Elements variants. The implementation details below come from the April guide.\n\n## Consent and customer identity\n\n- **Permission.** Collect explicit opt-in for the specific future use, including separate scope for charging while the customer is offline and displaying the method for future purchases. For offline charges the April guide says to keep written agreement covering permission, expected timing and frequency, amount determination and the cancellation policy for subscriptions. Card-present Terminal uses a separate process (lines 16–34, 247–264 and 1065–1069).\n- **Identity.** Use `customer_account` for the Accounts v2 customer-configured Account and `customer` for the Customers v1 Customer in the applicable requests. The April guide describes Accounts v2 as generally available for Connect users and in public preview for other Stripe users, with a preview API version required for preview participants (lines 51–61 and 287–297).\n\n## Checkout Sessions Path\n\n- **Set up and attach.** The April example creates a Session with `mode: 'setup'` and `ui_mode: 'elements'`. After successful completion, handle `checkout.session.completed`, retrieve the linked `Session.setup_intent`, and read its `payment_method`. Stripe attaches the method automatically if an existing customer identity was supplied at Session creation. Otherwise, attach it to the appropriate customer-configured Account or Customer (lines 83–139).\n- **Charge and recover.** Create and confirm a separate PaymentIntent with the saved PaymentMethod ID, matching customer identity and `off_session: true`. On the documented HTTP 402 and `requires_payment_method` path, bring the buyer back to a new Checkout Session in `mode: 'payment'` under the same identity so they can pay with a replacement method (lines 141–237).\n\n## Setup Intents Path\n\n- **Set up.** Enable at least one payment method. Create the SetupIntent on the server for the applicable customer identity and initialize the Payment Element with that Intent's client secret. The client calls `stripe.confirmSetup` with a return URL. With `redirect: 'if_required'`, redirect-based payment methods still redirect (lines 281–386, 501–518 and 848–853).\n- **Verify and save.** Retrieve the SetupIntent using `setup_intent_client_secret` on the return page and distinguish `succeeded`, `processing` and `requires_payment_method`. Successful confirmation saves the method to the supplied Account or Customer. Browser return alone does not establish successful setup or payment (lines 946–1054).\n- **Charge and recover.** Create and confirm a later off-session PaymentIntent with the saved PaymentMethod and matching customer identity. The guide describes HTTP 402 with `requires_payment_method`. For `authentication_required`, bring the customer back to authenticate that PaymentIntent with its own client secret and `stripe.confirmPayment`. For other failures, the existing PaymentIntent can be retried with replacement details (lines 1065–1190).\n- **Dated API change.** The April manual method-list examples use writable `payment_method_types`. The separately captured `2026-08-26.preview` changelog removes writes on SetupIntent create and update and PaymentIntent create, update and confirm. Requests passing it on those endpoints return HTTP 400 with `payment_method_types_no_longer_supported`. The computed response property remains read-only. See the REST passage at lines 7–34 of [[raw/stripe-changelog-dahlia-2026-08-26-removes-payment-method-types-parameter-from-payment-intents-setup-intents-2026-11-07|Dahlia preview changelog, captured 2026-11-07]].\n\n- [[source-stripe-api-setup-intents-object]] — SetupIntent object ownership and lifecycle reference alongside the Elements workflow.\n\n## Optional Elements features in the April Setup Intents variant\n\n- **Radar.** Radar does not act on SetupIntents without an initial payment by default in this guide. The Dashboard setting is **Use Radar on payment methods saved for future use** (lines 454–456).\n- **Apple Pay and Google Pay.** The HTML and React examples configure Apple Pay merchant tokens for a deferred payment with `applePay.deferredPaymentRequest`. Wallet display also depends on card enablement and the customer's environment, wallet settings and domain registration. The April guide names an India support and tester-IP restriction (lines 526–545, 620–654 and 1292–1301).\n- **Link.** Optionally supply the customer's email using `defaultValues.billingDetails.email` or let the customer enter it in the Payment Element (lines 666–696).\n- **Stored methods.** A server-created CustomerSession with the `payment_element` component can enable saving and redisplay. Use its dedicated client secret alongside the SetupIntent secret. Stripe.js sets `allow_redisplay` based on the buyer's save choice in this flow. Attachment and permission to redisplay are distinct (lines 700–719, 802–834 and 1067–1069).\n\nThe April Checkout variant describes the setup and payment routes above. Its coverage does not establish Checkout-wide wallet, Radar or saved-method UI exclusions or automatic Link prefill.\n\n## Related Pages\n\n- [[stripe-saved-payment-methods]] — concept and related flows\n- [[source-stripe-checkout-save-and-reuse]] — earlier Checkout setup mode source (hosted and embedded)\n- [[source-stripe-save-during-payment-elements]] — save with an initial payment\n\n## Raw Sources\n\n- [[raw/stripe-payments-save-and-reuse-2026-12-29|December 29, 2026 · Save a customer's payment method without making a payment]]\n\n- [[raw/stripe-payments-save-and-reuse-2026-11-07|Previous capture for comparison]]\n\n- [[raw/stripe-save-and-reuse-elements-2025|Save without payment, captured 2026-04-21]] — full 1,312-line guide for both API routes.\n\n## Related raw API references\n\n- [[raw/stripe-payments-save-and-reuse-2026-11-07|Save without payment variant selector, captured 2026-11-07]] — navigation for Checkout Sessions and Setup Intents.\n",
+    "quotes": [
+      {
+        "text": "A later payment might still require customer authentication.",
+        "location": "L11"
+      },
+      {
+        "text": "When you save a payment method, you can only use it for the specific usage you’ve included in your terms.",
+        "location": "L23"
+      },
+      {
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+        "location": "L68"
+      },
+      {
+        "text": "Successful confirmation of the `SetupIntent` saves the resulting `PaymentMethod` ID (in `result.setupIntent.payment_method`) to the provided customer-configured `Account` or `Customer`.",
+        "location": "L680"
+      },
+      {
+        "text": "For Stripe accounts based outside India, users with IP addresses in India can test Google Pay in a sandbox, but can’t use Google Pay in live mode.",
+        "location": "L1003"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4160-route",
+          "target_path": "wiki/concepts/stripe-setup-intents.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-save-and-reuse-elements#December 29, 2026 · Save a customer's payment method without making a payment|Save a customer's payment method without making a payment]] — December 29, 2026 Stripe web guide to saving a payment method without an initial charge using Setup Intents and the Payment Element, then handling off-session payments.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-save-and-reuse-2026-12-29.md",
+    "raw_sha256": "fe8156841896f4a2db4689d943e92eea41e2a65e497b536ebe80f1e0d23498e2",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4160",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing concept’s lifecycle and ownership guidance remains consistent with the December 29 capture. The earlier route at line 48 can remain alongside the new dated route under line 79. The source and both standalone answers are independently grounded. November 7 lines 5–14 establish the shared purpose and variant navigation. December 29 lines 9–34, 56–135, 577–581, 673–725 and 791–892 support the consent requirements, customer identity, Accounts v2 preview boundary, method selection, setup verification and separate off-session payment recovery. Lines 994–1003 support the account-location, IP and environment distinctions. The comparison correctly limits its conclusions to documented coverage. The historical chapters remain separately dated. All five quotes match their specified lines, and the reciprocal caption targets the correct web workflow and dated heading. Independent review found no additional material issues.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4160-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2027-01-01T02:25:14+00:00",
+    "job": "S4160",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "85b31a51b6336b8d61a5dcd9029117177ec72d58fdbea6cd4cdfa87aa50af9dd",
+    "deadline": 245,
+    "bytes": 132054,
+    "thread_sha256": "0627bac77842350745acdac3ce53dbd3b648cb7532b8633a26234e91f29902ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 38489,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 278,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2027-01-01T02:25:25+00:00",
+    "elapsed": 11.324337541125715,
+    "answer": "51ced46a236936b0bed2b83a79b21df92aa3df4a39902e2709876d4df18207b4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:25:14+00:00",
+    "job": "S4160",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "85b31a51b6336b8d61a5dcd9029117177ec72d58fdbea6cd4cdfa87aa50af9dd",
+    "deadline": 245,
+    "bytes": 132054,
+    "thread_sha256": "0627bac77842350745acdac3ce53dbd3b648cb7532b8633a26234e91f29902ad",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 38489,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 278,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2027-01-01T02:25:25+00:00",
+    "elapsed": 11.324337541125715,
+    "answer": "51ced46a236936b0bed2b83a79b21df92aa3df4a39902e2709876d4df18207b4"
+  },
+  "source/1/topic-review.json": {
+    "job": "S4160",
+    "attempt": 1,
+    "at": "2027-01-01T02:25:25+00:00",
+    "topic": "wiki/concepts/stripe-setup-intents.md",
+    "comparison": "4e7ab885fa3fe290e3826b2d890b87d27f6618ee48f958bb637a25407ac079a1",
+    "review": "51ced46a236936b0bed2b83a79b21df92aa3df4a39902e2709876d4df18207b4",
+    "reason": "Topic clear. The existing concept’s lifecycle and ownership guidance remains consistent with the December 29 capture. The earlier route at line 48 can remain alongside the new dated route under line 79. The source and both standalone answers are independently grounded. November 7 lines 5–14 establish the shared purpose and variant navigation. December 29 lines 9–34, 56–135, 577–581, 673–725 and 791–892 support the consent requirements, customer identity, Accounts v2 preview boundary, method selection, setup verification and separate off-session payment recovery. Lines 994–1003 support the account-location, IP and environment distinctions. The comparison correctly limits its conclusions to documented coverage. The historical chapters remain separately dated. All five quotes match their specified lines, and the reciprocal caption targets the correct web workflow and dated heading. Independent review found no additional material issues.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "A later payment might still require customer authentication."
+      },
+      {
+        "line": 23,
+        "text": "When you save a payment method, you can only use it for the specific usage you’ve included in your terms."
+      },
+      {
+        "line": 68,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      },
+      {
+        "line": 680,
+        "text": "Successful confirmation of the `SetupIntent` saves the resulting `PaymentMethod` ID (in `result.setupIntent.payment_method`) to the provided customer-configured `Account` or `Customer`."
+      },
+      {
+        "line": 1003,
+        "text": "For Stripe accounts based outside India, users with IP addresses in India can test Google Pay in a sandbox, but can’t use Google Pay in live mode."
+      }
+    ],
+    "summary": "The December 29, 2026 web guide shows how to save a customer’s payment method with a `SetupIntent` and the Payment Element without taking an initial payment. A later off-session charge uses a separate `PaymentIntent` and may still require customer authentication.",
+    "details": "- Obtain explicit consent for the intended uses, including off-session charging and redisplay for future purchases. Keep written agreement covering authorization, timing, frequency, amount determination and any subscription cancellation policy. Disclose Stripe’s use of Elements interaction data and obtain the necessary rights and consents (lines 19–32 and 1005–1007).\n- Enable at least one payment method. Some methods cannot be saved. Create the `SetupIntent` on the server with `customer_account` for a customer-configured Accounts v2 `Account` or `customer` for a Customers v1 `Customer`. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who must specify a preview version when participating (lines 56–72 and 79–110).\n- Stripe recommends Dashboard selection unless code-based selection is needed. The guide says automatic selection defaults on in the latest API version and illustrates manual requests with `allowed_payment_method_types[]`. The April chapter’s `payment_method_types` examples and its separate Dahlia preview warning concern a different field name (lines 83–135).\n- Use HTTPS for live checkout and load Stripe.js directly from `js.stripe.com`. Initialize Elements with the SetupIntent client secret and call `stripe.confirmSetup` with a `return_url`. With `redirect: 'if_required'`, redirect-based methods still redirect. Retrieve the `SetupIntent` on return using `setup_intent_client_secret`. `succeeded` confirms saving, `processing` is pending and `requires_payment_method` calls for another method (lines 194–250, 577–581 and 673–725).\n- Radar does not act on these SetupIntents by default. Optional `CustomerSession` features support saving and redisplay. Stripe.js sets `allow_redisplay` according to the customer’s checkbox choice. On a `PaymentIntent` or Checkout Session, `setup_future_usage` can override that save choice. Do not combine it with `payment_method_save_usage` in the same payment transaction (lines 188–190, 429–448 and 532–563).\n- For a later off-session charge, create a `PaymentIntent` with the matching customer identity, saved method, amount, currency, `off_session=true` and `confirm=true`. On the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return. For `authentication_required`, use the declined PaymentIntent’s client secret with `stripe.confirmPayment`. For other failures, collect replacement details and optionally retry the same PaymentIntent (lines 791–892).\n- Wallet display depends on card enablement and the customer’s environment. Enable the wallets and register the domain. India-based Stripe accounts do not support Google Pay. For accounts outside India, users with Indian IP addresses can test Google Pay only in a sandbox. Apple Pay does not display for Indian IP addresses in any mode (lines 994–1003).",
+    "change": "On November 7, 2026, the page stated the goal of saving a method to charge later and linked to Checkout Sessions embedded components and Setup Intents Elements variants (lines 5–14). On December 29, 2026, the same URL retained that goal and supplied the Setup Intents web implementation, including ownership and preview qualifications, manual `allowed_payment_method_types[]` request examples, setup verification, later charge recovery and regional wallet rules (lines 5–17, 56–135, 673–725, 791–892 and 994–1003). The November selector provides no earlier implementation contract. The comparison establishes expanded documentation, without dating a service rollout, a parameter migration or withdrawal of the Checkout Sessions route.",
+    "locator": "December 29, 2026 lines 9–34, 56–135, 188–250, 429–448, 532–581, 673–725, 791–892, 894–953 and 994–1007.",
+    "caption": "December 29, 2026 Stripe web guide to saving a payment method without an initial charge using Setup Intents and the Payment Element, then handling off-session payments.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide shows businesses how to save a customer’s payment method without charging it for recurring payments or a one-time payment whose amount is determined later. Card-present Terminal transactions use a separate process. Manual server-side confirmation or separate presentation of methods leads to an alternative guide (lines 9–17 and 34). Obtain explicit consent for the intended uses, including offline charges and future redisplay. Keep written agreement covering authorization, payment timing and frequency, amount determination and subscription cancellation terms where applicable (lines 19–32). Enable at least one payment method and use a method eligible for saving. On the server, create a `SetupIntent` with `customer` for a Customers v1 `Customer` or `customer_account` for a customer-configured Accounts v2 `Account`. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version (lines 56–72 and 83–110). In the browser, use the Payment Element and `stripe.confirmSetup`, then check the SetupIntent status. `succeeded` confirms saving to the supplied owner, `processing` is pending and `requires_payment_method` calls for another method (lines 235–250, 579–581 and 673–725). A later off-session charge requires a separate payment attempt. The guide creates and confirms a `PaymentIntent` with the same owner and saved method. On the documented HTTP 402 failure, bring the customer back to authenticate the declined PaymentIntent for `authentication_required` or provide replacement details for other failures (lines 821–892).",
+      "On November 7, 2026, the page said to save a payment method and charge it later, then offered links to the Checkout Sessions API embedded-components variant and the Setup Intents API Elements variant (lines 5–14). On December 29, 2026, the goal stayed the same, but the page itself showed businesses how to obtain consent, enable a supported method, create a customer-linked `SetupIntent`, confirm it with the web Payment Element and verify `succeeded` before treating the method as saved. A later off-session `PaymentIntent` can still require authentication (lines 5–34, 56–110, 579–581, 673–725 and 821–892). December describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, with a preview version required for participants. Its manual setup examples send `allowed_payment_method_types[]` and its recommended Dashboard path uses automatic selection (lines 64–72 and 83–135). December also distinguishes account location from IP location. India-based accounts lack Google Pay support. With an account outside India, users with Indian IP addresses can test Google Pay in a sandbox only. Apple Pay does not display for Indian IP addresses in any mode (lines 994–1003). November’s selector cannot establish when these rules took effect, whether a request field changed or whether Stripe removed the Checkout Sessions option."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2027-01-01T02:24:33+00:00",
+    "job": "S4160",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b5ad3fdc79533de4fae4d767f30c61128c54f54d0951846540baa0a661101dc7",
+    "deadline": 165,
+    "bytes": 112533,
+    "thread_sha256": "d4f6e7b7a3ee4fa9698906c13cc932a73fdd6a7ffa3934c6f43a2ec4f9a8c670",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34067,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1721,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:25:14+00:00",
+    "elapsed": 40.47076883306727,
+    "answer": "d18c64cc48f904aa82f79a37919bae869c663e33aa92666f4411e997e57aa188"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2027-01-01T02:24:33+00:00",
+    "job": "S4160",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b5ad3fdc79533de4fae4d767f30c61128c54f54d0951846540baa0a661101dc7",
+    "deadline": 165,
+    "bytes": 112533,
+    "thread_sha256": "d4f6e7b7a3ee4fa9698906c13cc932a73fdd6a7ffa3934c6f43a2ec4f9a8c670",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34067,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1721,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:25:14+00:00",
+    "elapsed": 40.47076883306727,
+    "answer": "d18c64cc48f904aa82f79a37919bae869c663e33aa92666f4411e997e57aa188"
+  },
+  "source/approved.json": {
+    "job": "S4160",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4160",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Save a Payment Method Without Making a Payment\"\ntype: source\ndate_ingested: 2026-04-21\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/save-and-reuse\"\nraw_files:\n  - \"stripe-payments-save-and-reuse-2026-12-29.md\"\n  - \"stripe-payments-save-and-reuse-2026-11-07.md\"\n  - \"stripe-save-and-reuse-elements-2025.md\"\ntags: [stripe, setup-intents, checkout-sessions, save-payment-method, setup-mode, off-session, apple-pay, link, radar]\n---\n\n## December 29, 2026 · Save a customer's payment method without making a payment\n\nThe December 29, 2026 web guide shows how to save a customer’s payment method with a `SetupIntent` and the Payment Element without taking an initial payment. A later off-session charge uses a separate `PaymentIntent` and may still require customer authentication.\n\n- Obtain explicit consent for the intended uses, including off-session charging and redisplay for future purchases. Keep written agreement covering authorization, timing, frequency, amount determination and any subscription cancellation policy. Disclose Stripe’s use of Elements interaction data and obtain the necessary rights and consents (lines 19–32 and 1005–1007).\n- Enable at least one payment method. Some methods cannot be saved. Create the `SetupIntent` on the server with `customer_account` for a customer-configured Accounts v2 `Account` or `customer` for a Customers v1 `Customer`. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who must specify a preview version when participating (lines 56–72 and 79–110).\n- Stripe recommends Dashboard selection unless code-based selection is needed. The guide says automatic selection defaults on in the latest API version and illustrates manual requests with `allowed_payment_method_types[]`. The April chapter’s `payment_method_types` examples and its separate Dahlia preview warning concern a different field name (lines 83–135).\n- Use HTTPS for live checkout and load Stripe.js directly from `js.stripe.com`. Initialize Elements with the SetupIntent client secret and call `stripe.confirmSetup` with a `return_url`. With `redirect: 'if_required'`, redirect-based methods still redirect. Retrieve the `SetupIntent` on return using `setup_intent_client_secret`. `succeeded` confirms saving, `processing` is pending and `requires_payment_method` calls for another method (lines 194–250, 577–581 and 673–725).\n- Radar does not act on these SetupIntents by default. Optional `CustomerSession` features support saving and redisplay. Stripe.js sets `allow_redisplay` according to the customer’s checkbox choice. On a `PaymentIntent` or Checkout Session, `setup_future_usage` can override that save choice. Do not combine it with `payment_method_save_usage` in the same payment transaction (lines 188–190, 429–448 and 532–563).\n- For a later off-session charge, create a `PaymentIntent` with the matching customer identity, saved method, amount, currency, `off_session=true` and `confirm=true`. On the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return. For `authentication_required`, use the declined PaymentIntent’s client secret with `stripe.confirmPayment`. For other failures, collect replacement details and optionally retry the same PaymentIntent (lines 791–892).\n- Wallet display depends on card enablement and the customer’s environment. Enable the wallets and register the domain. India-based Stripe accounts do not support Google Pay. For accounts outside India, users with Indian IP addresses can test Google Pay only in a sandbox. Apple Pay does not display for Indian IP addresses in any mode (lines 994–1003).\n\nOn November 7, 2026, the page stated the goal of saving a method to charge later and linked to Checkout Sessions embedded components and Setup Intents Elements variants (lines 5–14). On December 29, 2026, the same URL retained that goal and supplied the Setup Intents web implementation, including ownership and preview qualifications, manual `allowed_payment_method_types[]` request examples, setup verification, later charge recovery and regional wallet rules (lines 5–17, 56–135, 673–725, 791–892 and 994–1003). The November selector provides no earlier implementation contract. The comparison establishes expanded documentation, without dating a service rollout, a parameter migration or withdrawal of the Checkout Sessions route.\n\nEvidence — [[raw/stripe-payments-save-and-reuse-2026-12-29|Save a customer's payment method without making a payment, December 29]] · December 29, 2026 lines 9–34, 56–135, 188–250, 429–448, 532–581, 673–725, 791–892, 894–953 and 994–1007.\n\nRelated — [[stripe]] · [[stripe-setup-intents]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe 2026-04-21 [[stripe]] guide describes two web paths to save payment details without an initial charge. Use a Checkout Session in setup mode or use a SetupIntent with the Payment Element. An off-session charge requires a later PaymentIntent with its own outcome. The 2026-11-07 capture links the Checkout Sessions embedded-components and Setup Intents Elements variants. The implementation details below come from the April guide.\n\n## Consent and customer identity\n\n- **Permission.** Collect explicit opt-in for the specific future use, including separate scope for charging while the customer is offline and displaying the method for future purchases. For offline charges the April guide says to keep written agreement covering permission, expected timing and frequency, amount determination and the cancellation policy for subscriptions. Card-present Terminal uses a separate process (lines 16–34, 247–264 and 1065–1069).\n- **Identity.** Use `customer_account` for the Accounts v2 customer-configured Account and `customer` for the Customers v1 Customer in the applicable requests. The April guide describes Accounts v2 as generally available for Connect users and in public preview for other Stripe users, with a preview API version required for preview participants (lines 51–61 and 287–297).\n\n## Checkout Sessions Path\n\n- **Set up and attach.** The April example creates a Session with `mode: 'setup'` and `ui_mode: 'elements'`. After successful completion, handle `checkout.session.completed`, retrieve the linked `Session.setup_intent`, and read its `payment_method`. Stripe attaches the method automatically if an existing customer identity was supplied at Session creation. Otherwise, attach it to the appropriate customer-configured Account or Customer (lines 83–139).\n- **Charge and recover.** Create and confirm a separate PaymentIntent with the saved PaymentMethod ID, matching customer identity and `off_session: true`. On the documented HTTP 402 and `requires_payment_method` path, bring the buyer back to a new Checkout Session in `mode: 'payment'` under the same identity so they can pay with a replacement method (lines 141–237).\n\n## Setup Intents Path\n\n- **Set up.** Enable at least one payment method. Create the SetupIntent on the server for the applicable customer identity and initialize the Payment Element with that Intent's client secret. The client calls `stripe.confirmSetup` with a return URL. With `redirect: 'if_required'`, redirect-based payment methods still redirect (lines 281–386, 501–518 and 848–853).\n- **Verify and save.** Retrieve the SetupIntent using `setup_intent_client_secret` on the return page and distinguish `succeeded`, `processing` and `requires_payment_method`. Successful confirmation saves the method to the supplied Account or Customer. Browser return alone does not establish successful setup or payment (lines 946–1054).\n- **Charge and recover.** Create and confirm a later off-session PaymentIntent with the saved PaymentMethod and matching customer identity. The guide describes HTTP 402 with `requires_payment_method`. For `authentication_required`, bring the customer back to authenticate that PaymentIntent with its own client secret and `stripe.confirmPayment`. For other failures, the existing PaymentIntent can be retried with replacement details (lines 1065–1190).\n- **Dated API change.** The April manual method-list examples use writable `payment_method_types`. The separately captured `2026-08-26.preview` changelog removes writes on SetupIntent create and update and PaymentIntent create, update and confirm. Requests passing it on those endpoints return HTTP 400 with `payment_method_types_no_longer_supported`. The computed response property remains read-only. See the REST passage at lines 7–34 of [[raw/stripe-changelog-dahlia-2026-08-26-removes-payment-method-types-parameter-from-payment-intents-setup-intents-2026-11-07|Dahlia preview changelog, captured 2026-11-07]].\n\n- [[source-stripe-api-setup-intents-object]] — SetupIntent object ownership and lifecycle reference alongside the Elements workflow.\n\n## Optional Elements features in the April Setup Intents variant\n\n- **Radar.** Radar does not act on SetupIntents without an initial payment by default in this guide. The Dashboard setting is **Use Radar on payment methods saved for future use** (lines 454–456).\n- **Apple Pay and Google Pay.** The HTML and React examples configure Apple Pay merchant tokens for a deferred payment with `applePay.deferredPaymentRequest`. Wallet display also depends on card enablement and the customer's environment, wallet settings and domain registration. The April guide names an India support and tester-IP restriction (lines 526–545, 620–654 and 1292–1301).\n- **Link.** Optionally supply the customer's email using `defaultValues.billingDetails.email` or let the customer enter it in the Payment Element (lines 666–696).\n- **Stored methods.** A server-created CustomerSession with the `payment_element` component can enable saving and redisplay. Use its dedicated client secret alongside the SetupIntent secret. Stripe.js sets `allow_redisplay` based on the buyer's save choice in this flow. Attachment and permission to redisplay are distinct (lines 700–719, 802–834 and 1067–1069).\n\nThe April Checkout variant describes the setup and payment routes above. Its coverage does not establish Checkout-wide wallet, Radar or saved-method UI exclusions or automatic Link prefill.\n\n## Related Pages\n\n- [[stripe-saved-payment-methods]] — concept and related flows\n- [[source-stripe-checkout-save-and-reuse]] — earlier Checkout setup mode source (hosted and embedded)\n- [[source-stripe-save-during-payment-elements]] — save with an initial payment\n\n## Raw Sources\n\n- [[raw/stripe-payments-save-and-reuse-2026-12-29|December 29, 2026 · Save a customer's payment method without making a payment]]\n\n- [[raw/stripe-payments-save-and-reuse-2026-11-07|Previous capture for comparison]]\n\n- [[raw/stripe-save-and-reuse-elements-2025|Save without payment, captured 2026-04-21]] — full 1,312-line guide for both API routes.\n\n## Related raw API references\n\n- [[raw/stripe-payments-save-and-reuse-2026-11-07|Save without payment variant selector, captured 2026-11-07]] — navigation for Checkout Sessions and Setup Intents.\n",
+      "quotes": [
+        {
+          "text": "A later payment might still require customer authentication.",
+          "location": "L11"
+        },
+        {
+          "text": "When you save a payment method, you can only use it for the specific usage you’ve included in your terms.",
+          "location": "L23"
+        },
+        {
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users.",
+          "location": "L68"
+        },
+        {
+          "text": "Successful confirmation of the `SetupIntent` saves the resulting `PaymentMethod` ID (in `result.setupIntent.payment_method`) to the provided customer-configured `Account` or `Customer`.",
+          "location": "L680"
+        },
+        {
+          "text": "For Stripe accounts based outside India, users with IP addresses in India can test Google Pay in a sandbox, but can’t use Google Pay in live mode.",
+          "location": "L1003"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4160-route",
+            "target_path": "wiki/concepts/stripe-setup-intents.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-save-and-reuse-elements#December 29, 2026 · Save a customer's payment method without making a payment|Save a customer's payment method without making a payment]] — December 29, 2026 Stripe web guide to saving a payment method without an initial charge using Setup Intents and the Payment Element, then handling off-session payments.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-save-and-reuse-2026-12-29.md",
+      "raw_sha256": "fe8156841896f4a2db4689d943e92eea41e2a65e497b536ebe80f1e0d23498e2",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "A later payment might still require customer authentication."
+        },
+        {
+          "line": 23,
+          "text": "When you save a payment method, you can only use it for the specific usage you’ve included in your terms."
+        },
+        {
+          "line": 68,
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+        },
+        {
+          "line": 680,
+          "text": "Successful confirmation of the `SetupIntent` saves the resulting `PaymentMethod` ID (in `result.setupIntent.payment_method`) to the provided customer-configured `Account` or `Customer`."
+        },
+        {
+          "line": 1003,
+          "text": "For Stripe accounts based outside India, users with IP addresses in India can test Google Pay in a sandbox, but can’t use Google Pay in live mode."
+        }
+      ],
+      "summary": "The December 29, 2026 web guide shows how to save a customer’s payment method with a `SetupIntent` and the Payment Element without taking an initial payment. A later off-session charge uses a separate `PaymentIntent` and may still require customer authentication.",
+      "details": "- Obtain explicit consent for the intended uses, including off-session charging and redisplay for future purchases. Keep written agreement covering authorization, timing, frequency, amount determination and any subscription cancellation policy. Disclose Stripe’s use of Elements interaction data and obtain the necessary rights and consents (lines 19–32 and 1005–1007).\n- Enable at least one payment method. Some methods cannot be saved. Create the `SetupIntent` on the server with `customer_account` for a customer-configured Accounts v2 `Account` or `customer` for a Customers v1 `Customer`. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who must specify a preview version when participating (lines 56–72 and 79–110).\n- Stripe recommends Dashboard selection unless code-based selection is needed. The guide says automatic selection defaults on in the latest API version and illustrates manual requests with `allowed_payment_method_types[]`. The April chapter’s `payment_method_types` examples and its separate Dahlia preview warning concern a different field name (lines 83–135).\n- Use HTTPS for live checkout and load Stripe.js directly from `js.stripe.com`. Initialize Elements with the SetupIntent client secret and call `stripe.confirmSetup` with a `return_url`. With `redirect: 'if_required'`, redirect-based methods still redirect. Retrieve the `SetupIntent` on return using `setup_intent_client_secret`. `succeeded` confirms saving, `processing` is pending and `requires_payment_method` calls for another method (lines 194–250, 577–581 and 673–725).\n- Radar does not act on these SetupIntents by default. Optional `CustomerSession` features support saving and redisplay. Stripe.js sets `allow_redisplay` according to the customer’s checkbox choice. On a `PaymentIntent` or Checkout Session, `setup_future_usage` can override that save choice. Do not combine it with `payment_method_save_usage` in the same payment transaction (lines 188–190, 429–448 and 532–563).\n- For a later off-session charge, create a `PaymentIntent` with the matching customer identity, saved method, amount, currency, `off_session=true` and `confirm=true`. On the documented HTTP 402 failure with `requires_payment_method`, notify the customer to return. For `authentication_required`, use the declined PaymentIntent’s client secret with `stripe.confirmPayment`. For other failures, collect replacement details and optionally retry the same PaymentIntent (lines 791–892).\n- Wallet display depends on card enablement and the customer’s environment. Enable the wallets and register the domain. India-based Stripe accounts do not support Google Pay. For accounts outside India, users with Indian IP addresses can test Google Pay only in a sandbox. Apple Pay does not display for Indian IP addresses in any mode (lines 994–1003).",
+      "change": "On November 7, 2026, the page stated the goal of saving a method to charge later and linked to Checkout Sessions embedded components and Setup Intents Elements variants (lines 5–14). On December 29, 2026, the same URL retained that goal and supplied the Setup Intents web implementation, including ownership and preview qualifications, manual `allowed_payment_method_types[]` request examples, setup verification, later charge recovery and regional wallet rules (lines 5–17, 56–135, 673–725, 791–892 and 994–1003). The November selector provides no earlier implementation contract. The comparison establishes expanded documentation, without dating a service rollout, a parameter migration or withdrawal of the Checkout Sessions route.",
+      "locator": "December 29, 2026 lines 9–34, 56–135, 188–250, 429–448, 532–581, 673–725, 791–892, 894–953 and 994–1007.",
+      "caption": "December 29, 2026 Stripe web guide to saving a payment method without an initial charge using Setup Intents and the Payment Element, then handling off-session payments.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide shows businesses how to save a customer’s payment method without charging it for recurring payments or a one-time payment whose amount is determined later. Card-present Terminal transactions use a separate process. Manual server-side confirmation or separate presentation of methods leads to an alternative guide (lines 9–17 and 34). Obtain explicit consent for the intended uses, including offline charges and future redisplay. Keep written agreement covering authorization, payment timing and frequency, amount determination and subscription cancellation terms where applicable (lines 19–32). Enable at least one payment method and use a method eligible for saving. On the server, create a `SetupIntent` with `customer` for a Customers v1 `Customer` or `customer_account` for a customer-configured Accounts v2 `Account`. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users. Preview participants must specify a preview version (lines 56–72 and 83–110). In the browser, use the Payment Element and `stripe.confirmSetup`, then check the SetupIntent status. `succeeded` confirms saving to the supplied owner, `processing` is pending and `requires_payment_method` calls for another method (lines 235–250, 579–581 and 673–725). A later off-session charge requires a separate payment attempt. The guide creates and confirms a `PaymentIntent` with the same owner and saved method. On the documented HTTP 402 failure, bring the customer back to authenticate the declined PaymentIntent for `authentication_required` or provide replacement details for other failures (lines 821–892).",
+        "On November 7, 2026, the page said to save a payment method and charge it later, then offered links to the Checkout Sessions API embedded-components variant and the Setup Intents API Elements variant (lines 5–14). On December 29, 2026, the goal stayed the same, but the page itself showed businesses how to obtain consent, enable a supported method, create a customer-linked `SetupIntent`, confirm it with the web Payment Element and verify `succeeded` before treating the method as saved. A later off-session `PaymentIntent` can still require authentication (lines 5–34, 56–110, 579–581, 673–725 and 821–892). December describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, with a preview version required for participants. Its manual setup examples send `allowed_payment_method_types[]` and its recommended Dashboard path uses automatic selection (lines 64–72 and 83–135). December also distinguishes account location from IP location. India-based accounts lack Google Pay support. With an account outside India, users with Indian IP addresses can test Google Pay in a sandbox only. Apple Pay does not display for Indian IP addresses in any mode (lines 994–1003). November’s selector cannot establish when these rules took effect, whether a request field changed or whether Stripe removed the Checkout Sessions option."
+      ]
+    },
+    "review": {
+      "job_id": "S4160",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing concept’s lifecycle and ownership guidance remains consistent with the December 29 capture. The earlier route at line 48 can remain alongside the new dated route under line 79. The source and both standalone answers are independently grounded. November 7 lines 5–14 establish the shared purpose and variant navigation. December 29 lines 9–34, 56–135, 577–581, 673–725 and 791–892 support the consent requirements, customer identity, Accounts v2 preview boundary, method selection, setup verification and separate off-session payment recovery. Lines 994–1003 support the account-location, IP and environment distinctions. The comparison correctly limits its conclusions to documented coverage. The historical chapters remain separately dated. All five quotes match their specified lines, and the reciprocal caption targets the correct web workflow and dated heading. Independent review found no additional material issues.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4160-route"
+      ]
+    },
+    "review_sha256": "51ced46a236936b0bed2b83a79b21df92aa3df4a39902e2709876d4df18207b4",
+    "worker_sha256": "d18c64cc48f904aa82f79a37919bae869c663e33aa92666f4411e997e57aa188",
+    "baseline": "eb5d4da309598779bb0ef8056fbdee52028caf2e89e71fe04ff76eff47a039e0"
+  },
+  "triage/1/checks.json": {
+    "errors": [],
+    "findings": {
+      "job": "S4160",
+      "stage": "classification",
+      "raw_sha256": "fe8156841896f4a2db4689d943e92eea41e2a65e497b536ebe80f1e0d23498e2",
+      "result_sha256": "ae5df69330902d1a5db9b32d4cbcc9823d1be7c32841311c0ea80c9032d1d6fb",
+      "findings": []
+    }
+  },
+  "triage/1/input.json": {
+    "id": "S4160",
+    "provider": "stripe",
+    "recommendation": "First",
+    "priority": "04 First pass",
+    "status": "changed",
+    "category": "Guides and other docs",
+    "section": "payments",
+    "title": "Save a customer's payment method without making a payment",
+    "reason": "Previously a selector. This capture includes the implementation guide.",
+    "source_match": "URL match only",
+    "review_step": "Check the older evidence in raw_files. The latest prior capture is not cited by this source.",
+    "canonical_url": "https://docs.stripe.com/payments/save-and-reuse",
+    "raw_path": "raw/stripe-payments-save-and-reuse-2026-12-29.md",
+    "current_line": "9",
+    "prior_raw": "raw/stripe-payments-save-and-reuse-2026-11-07.md",
+    "prior_line": "9",
+    "source_paths": "wiki/sources/source-stripe-save-and-reuse-elements.md",
+    "first_source_line": "7",
+    "diff_path": "tracking/collections/stripe/recollection-2026-12-29-en/pages/35917d7c5a7c1df3e5b9aaa0/content.diff",
+    "matching_url_sources_raw_files": "raw/stripe-save-and-reuse-elements-2025.md",
+    "navigation_only": "wiki/sources/source-stripe-save-and-reuse-elements.md",
+    "related_old_raw_to_check": "",
+    "same_response_as": "",
+    "comparison": "Other text differences",
+    "screen": "from-menu",
+    "raw_sha256": "fe8156841896f4a2db4689d943e92eea41e2a65e497b536ebe80f1e0d23498e2",
+    "prior_sha256": "9b5cd467d20f96d3fdc217fa01813c89816f47469b871cfec11fa56347c78395",
+    "diff_sha256": "be6fcba353fe13466f3cb4c5a67ee1a93a8f744bad91325a17336c34354db050",
+    "source_sha256": "eb5d4da309598779bb0ef8056fbdee52028caf2e89e71fe04ff76eff47a039e0",
+    "older_evidence_sha256": "46ddb19635318fc84d463bdb5ac3020bc7f5e1dbe14f60f3c400ce87f261efe5",
+    "response_sha256": "2a7c1d11742944c5db8432e769e8969d1ed30298ebc9f9b12b74192acb268522",
+    "job_id": "S4160",
+    "source_target": "wiki/sources/source-stripe-save-and-reuse-elements.md",
+    "concept": "stripe-setup-intents",
+    "concept_path": "wiki/concepts/stripe-setup-intents.md",
+    "questions": [
+      "For “Save a customer's payment method without making a payment”, which action or information is documented, who can use it and under what conditions?",
+      "What changed from November 7 to December 29 in “Save a customer's payment method without making a payment”? Distinguish the earlier and current wording, and explain the practical impact or what the edit does not establish."
+    ],
+    "queue_position": 26,
+    "routing_basis": "Exact URL with an older factual owner, but the November 7 comparison capture is not attached yet. Check the actual prior summary and both full captures before choosing a route.",
+    "possible_parents": [
+      "wiki/sources/source-stripe-fr-meal-vouchers-save-payment.md"
+    ],
+    "attempt": 1
+  },
+  "triage/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The December capture warrants factual coverage in the existing source for this URL. The proposed append under December 2026 documentation in stripe-setup-intents is appropriate and preserves the earlier route. Both answers accurately distinguish setup from later payment, retain the relevant consent, ownership, preview and recovery conditions, and distinguish November navigation from December implementation guidance without inferring a migration or live availability. All three quotes match their cited lines. No local findings remain unresolved.",
+    "required_changes": []
+  },
+  "triage/1/reviewer/call.json": {
+    "start": "2027-01-01T02:16:53+00:00",
+    "job": "S4160",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "93567cf5ac08c142e598596cb8759a08a1a8d541aa5013fee7ecefa99f6cd042",
+    "deadline": 165,
+    "bytes": 114276,
+    "thread_sha256": "beda7b25236477ecbdfba309b95ca25806292ff11b72b43d17c6ab5588b83acb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34263,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 105,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:17:01+00:00",
+    "elapsed": 8.194907374912873,
+    "answer": "e86a394301d633f0e056a0a50089e499ed751bd7795bfe68b06189d91aa7e493"
+  },
+  "triage/1/reviewer/transport1.json": {
+    "start": "2027-01-01T02:16:53+00:00",
+    "job": "S4160",
+    "phase": "triage",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "93567cf5ac08c142e598596cb8759a08a1a8d541aa5013fee7ecefa99f6cd042",
+    "deadline": 165,
+    "bytes": 114276,
+    "thread_sha256": "beda7b25236477ecbdfba309b95ca25806292ff11b72b43d17c6ab5588b83acb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34263,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 105,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:17:01+00:00",
+    "elapsed": 8.194907374912873,
+    "answer": "e86a394301d633f0e056a0a50089e499ed751bd7795bfe68b06189d91aa7e493"
+  },
+  "triage/1/worker/answer.json": {
+    "disposition": "source_required",
+    "reason": "The existing source owns this exact URL. Its Setup Intents Path and Optional Elements features sections describe April guidance, while its November reference provides navigation only. December supplies a full Elements workflow, explicitly includes Global Payouts in Accounts v2 general availability, shows allowed_payment_method_types in manual setup examples and distinguishes India-based accounts from Indian IP addresses for wallet testing. These qualifications merit dated factual coverage. The existing stripe-setup-intents concept has the proposed December 2026 documentation section at line 79. Its Related routes entry at line 48 can retain the earlier workflow. The French meal voucher source covers a separate on-session operation.",
+    "route_ok": true,
+    "quotes": [
+      {
+        "line": 11,
+        "text": "A later payment might still require customer authentication."
+      },
+      {
+        "line": 68,
+        "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+      },
+      {
+        "line": 680,
+        "text": "Successful confirmation of the `SetupIntent` saves the resulting `PaymentMethod` ID (in `result.setupIntent.payment_method`) to the provided customer-configured `Account` or `Customer`."
+      }
+    ],
+    "q1": "The December 29, 2026 guide shows businesses how to save a customer’s payment method without charging them for recurring payments or a one-time payment whose amount becomes known later. Card-present collection follows a separate process (lines 9–17). Obtain explicit consent for the intended uses, including offline charges and future checkout display where applicable. Keep written agreement covering authorization, timing, frequency, amount determination and any subscription cancellation policy (lines 19–32). Enable at least one payment method and use a Customers v1 Customer or customer-configured Accounts v2 Account. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who need a preview version when participating (lines 56–72). Create the SetupIntent on the server with the corresponding customer or customer_account ID. Use its client secret with the Payment Element and call stripe.confirmSetup with a return URL on the client (lines 79–135, 235–250 and 577–581). Retrieve the SetupIntent after redirect using setup_intent_client_secret. A succeeded status confirms saving to the supplied owner, processing remains pending and requires_payment_method calls for another method (lines 673–725). For a later off-session charge, the server example creates a separate PaymentIntent with the matching owner, saved method, amount, currency, off_session=true and confirm=true. On the documented HTTP 402 and requires_payment_method failure path, notify the customer to return. For authentication_required, use the declined PaymentIntent’s client secret with stripe.confirmPayment. For other failures, collect replacement details and optionally retry the existing PaymentIntent (lines 821–892).",
+    "q2": "November 7, 2026 described saving a method and charging it later, then listed Checkout Sessions API with payment-ui=embedded-components and Setup Intents API with payment-ui=elements (lines 5–14). December 29, 2026 retained that purpose and supplied the Setup Intents and Payment Element instructions directly (lines 5–17, 79–135 and 192–202). Readers can now check consent and customer ownership, including the Accounts v2 preview boundary (lines 19–32 and 62–72), verify successful setup independently of the redirect (lines 673–725) and handle a separate off-session payment that may still require authentication (lines 821–892). The December manual SetupIntent examples use allowed_payment_method_types (lines 113–135). November contained no request examples, so this comparison cannot establish a parameter migration or its effective version. The captures establish a change in documentation coverage. They do not establish a new product launch, removal of the Checkout Sessions variant, live account eligibility or successful payment execution."
+  },
+  "triage/1/worker/call.json": {
+    "start": "2027-01-01T02:16:00+00:00",
+    "job": "S4160",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0dfb4bbcd7b9385a5a2a4ed9e63d8a8efc6b6b9745307f849509b0377d5f6a11",
+    "deadline": 165,
+    "bytes": 108916,
+    "thread_sha256": "ce0d40a2e711b34c7ec40e0341bc5b68de9fe79121378b84e1d05757d542ae06",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33149,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 802,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:16:53+00:00",
+    "elapsed": 53.31397445895709,
+    "answer": "ae5df69330902d1a5db9b32d4cbcc9823d1be7c32841311c0ea80c9032d1d6fb"
+  },
+  "triage/1/worker/transport1.json": {
+    "start": "2027-01-01T02:16:00+00:00",
+    "job": "S4160",
+    "phase": "triage",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "0dfb4bbcd7b9385a5a2a4ed9e63d8a8efc6b6b9745307f849509b0377d5f6a11",
+    "deadline": 165,
+    "bytes": 108916,
+    "thread_sha256": "ce0d40a2e711b34c7ec40e0341bc5b68de9fe79121378b84e1d05757d542ae06",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33149,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 802,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2027-01-01T02:16:53+00:00",
+    "elapsed": 53.31397445895709,
+    "answer": "ae5df69330902d1a5db9b32d4cbcc9823d1be7c32841311c0ea80c9032d1d6fb"
+  },
+  "triage/approved.json": {
+    "id": "S4160",
+    "attempt": 1,
+    "worker": "ae5df69330902d1a5db9b32d4cbcc9823d1be7c32841311c0ea80c9032d1d6fb",
+    "reviewer": "e86a394301d633f0e056a0a50089e499ed751bd7795bfe68b06189d91aa7e493",
+    "result": {
+      "disposition": "source_required",
+      "reason": "The existing source owns this exact URL. Its Setup Intents Path and Optional Elements features sections describe April guidance, while its November reference provides navigation only. December supplies a full Elements workflow, explicitly includes Global Payouts in Accounts v2 general availability, shows allowed_payment_method_types in manual setup examples and distinguishes India-based accounts from Indian IP addresses for wallet testing. These qualifications merit dated factual coverage. The existing stripe-setup-intents concept has the proposed December 2026 documentation section at line 79. Its Related routes entry at line 48 can retain the earlier workflow. The French meal voucher source covers a separate on-session operation.",
+      "route_ok": true,
+      "quotes": [
+        {
+          "line": 11,
+          "text": "A later payment might still require customer authentication."
+        },
+        {
+          "line": 68,
+          "text": "The Accounts v2 API is generally available for Connect and Global Payouts, and in public preview for other Stripe users."
+        },
+        {
+          "line": 680,
+          "text": "Successful confirmation of the `SetupIntent` saves the resulting `PaymentMethod` ID (in `result.setupIntent.payment_method`) to the provided customer-configured `Account` or `Customer`."
+        }
+      ],
+      "q1": "The December 29, 2026 guide shows businesses how to save a customer’s payment method without charging them for recurring payments or a one-time payment whose amount becomes known later. Card-present collection follows a separate process (lines 9–17). Obtain explicit consent for the intended uses, including offline charges and future checkout display where applicable. Keep written agreement covering authorization, timing, frequency, amount determination and any subscription cancellation policy (lines 19–32). Enable at least one payment method and use a Customers v1 Customer or customer-configured Accounts v2 Account. The guide describes Accounts v2 as generally available for Connect and Global Payouts and in public preview for other Stripe users, who need a preview version when participating (lines 56–72). Create the SetupIntent on the server with the corresponding customer or customer_account ID. Use its client secret with the Payment Element and call stripe.confirmSetup with a return URL on the client (lines 79–135, 235–250 and 577–581). Retrieve the SetupIntent after redirect using setup_intent_client_secret. A succeeded status confirms saving to the supplied owner, processing remains pending and requires_payment_method calls for another method (lines 673–725). For a later off-session charge, the server example creates a separate PaymentIntent with the matching owner, saved method, amount, currency, off_session=true and confirm=true. On the documented HTTP 402 and requires_payment_method failure path, notify the customer to return. For authentication_required, use the declined PaymentIntent’s client secret with stripe.confirmPayment. For other failures, collect replacement details and optionally retry the existing PaymentIntent (lines 821–892).",
+      "q2": "November 7, 2026 described saving a method and charging it later, then listed Checkout Sessions API with payment-ui=embedded-components and Setup Intents API with payment-ui=elements (lines 5–14). December 29, 2026 retained that purpose and supplied the Setup Intents and Payment Element instructions directly (lines 5–17, 79–135 and 192–202). Readers can now check consent and customer ownership, including the Accounts v2 preview boundary (lines 19–32 and 62–72), verify successful setup independently of the redirect (lines 673–725) and handle a separate off-session payment that may still require authentication (lines 821–892). The December manual SetupIntent examples use allowed_payment_method_types (lines 113–135). November contained no request examples, so this comparison cannot establish a parameter migration or its effective version. The captures establish a change in documentation coverage. They do not establish a new product launch, removal of the Checkout Sessions variant, live account eligibility or successful payment execution."
+    }
+  }
+}

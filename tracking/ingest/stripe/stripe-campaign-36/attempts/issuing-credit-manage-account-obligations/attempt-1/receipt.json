@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-credit-manage-account-obligations",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/issuing/credit/manage-account-obligations",
+  "raw_path": "raw/stripe-issuing-credit-manage-account-obligations-2026-11-07.md",
+  "raw_sha256": "c3c8c1d1dc79fea689648f0cbbf88ca82ba3dd3593be66dbb05be01819ce442f",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 192
+    },
+    {
+      "start": 193,
+      "end": 369
+    },
+    {
+      "start": 370,
+      "end": 511
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The `FundingObligation` only tracks cleared [Transactions]",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-2026-11-07.md:11"
+    },
+    {
+      "text": "You can continue to collect repayment from the connected account after the `FundingObligation` reaches the charged off state.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-2026-11-07.md:78"
+    },
+    {
+      "text": "If Gymbox closes Barbell’s credit line and reports the reason prior to collecting in full, the charged off `amount_outstanding` persists",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-2026-11-07.md:196"
+    },
+    {
+      "text": "When `amount_paid=amount_total` on a `FundingObligation`, Stripe updates the status of the obligation to `paid`",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-2026-11-07.md:220"
+    },
+    {
+      "text": "Stripe doesn’t currently provide a field that shows the connected account’s available credit balance.",
+      "location": "raw/stripe-issuing-credit-manage-account-obligations-2026-11-07.md:283"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider route",
+      "finding": "Directs Stripe documentation navigation to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/issuing catalog and Stripe Issuing concept route",
+      "finding": "Catalogs generic Authorizations, Transactions, Funding Instructions and Issuing references. No exact CreditPolicy-to-FundingObligation lifecycle route."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Overview, Authorizations and transactions, and Funding",
+      "finding": "Distinguishes authorizations from transactions and links generic funding instructions. The connected-account credit obligation and repayment accounting workflow is absent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-issuing-transactions-object.md",
+      "scope": "Capture, refund and reversal signs and Links and optional fields",
+      "finding": "Describes transaction signs and nullable links and leaves complete force-capture or refund workflow outside the object reference."
+    }
+  ],
+  "findings": [
+    "Connected-account obligations track cleared spend and are renewed per credit period; authorization holds are separate.",
+    "Pending, unpaid, paid, past_due, charged_off and needs_refund distinguish accrual, full repayment, delinquency and negative totals. The guide includes return paths from paid and charged_off.",
+    "Platform collection and obligation recording are separate. Incremental amount and replacement amount_paid have different accounting roles, and post-charge-off application has a closure boundary.",
+    "The account-scope preview examples map transactions to account and platform obligation IDs and show a separate platform Issuing hold, transfer and release. Refund routing depends on funding origin.",
+    "The guide computes available credit from outstanding obligations and describes insufficient available credit or zero available Issuing balances as possible decline conditions."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The connected-account CreditPolicy and FundingObligation lifecycle, repayment recording behavior and refund/decline boundaries fill a specific gap between existing Issuing transaction and funding sources.",
+  "proposed_routing": "Create wiki/sources/source-stripe-issuing-credit-manage-account-obligations.md under wiki/stripe-index.md#api/issuing. Cross-link wiki/concepts/stripe-issuing.md#Funding and wiki/sources/source-stripe-api-issuing-transactions-object.md#Links and optional fields for the separate object route.",
+  "uncertainties": [
+    "The preview example for current-period lookup has limit=1 with no status filter and illustrates an unpaid obligation. It does not verify that the result is always the pending current-period obligation.",
+    "The transfer/hold sequence is a guide-local lifecycle with sample objects. Avoid inferring atomic ordering beyond the documented stated milestones or general field availability from fixture values.",
+    "This is a connected-account Issuing credit workflow. Its no-available-credit-field statement does not establish coverage for every Stripe credit product, and example durations are not universal."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/credit/manage-account-obligations says activation of the connected account’s CreditPolicy creates a FundingObligation for cleared transactions. Pending authorizations are separate from the obligation. Each credit period finalizes the prior total and creates a new obligation (raw lines 9-11, raw lines 26-49). Pending accrues. Unpaid has a finalized total and due date. Past_due follows an unmet due date. Charge off follows the verified written policy and still permits collections. Needs_refund occurs when refunds or won disputes exceed spend, producing a negative total. The diagram also permits transitions away from paid, and due_at derives from the period end and CreditPolicy days_until_due (raw lines 51-83). The connected-account preview list illustrates limit=1 but returns status unpaid, whereas the particular-status example passes an explicit filter. Transaction List can filter funding_obligation_for_account and its example also shows the platform obligation ID. The guide lists creation and update events for policy and obligation (raw lines 85-178). The platform collects repayment separately, then records on the obligation because Stripe Payments APIs do not automatically update it. The /pay amount path increments paid and reduces outstanding, with full payment setting paid from unpaid, past due or charged off. The separate amount_paid input updates the recorded amount. After credit line closure and reason reporting before full recovery, subsequently recovered amounts cannot reduce the charged-off outstanding in the example. Metadata updates have a separate route (raw lines 180-279). The dated account-credit guide calculates available credit as credit_limit_amount minus total outstanding across the connected account’s obligations and treats available credit and Issuing balance as distinct spend sources (raw lines 281-290). It describes authorization holds, transfer before transaction creation, platform release, and continuation of the transfer-and-transaction flow for a no-original-authorization capture when connected funds are insufficient (raw lines 292-489). A refund goes back to the connected balance when funded there, or reduces the obligation and transfers funds back to the platform when platform-funded. Lost disputes issue no credit and won disputes follow refund-style treatment. Available-credit limits and both platform and connected Issuing balances being at zero are cited as possible decline causes (raw lines 491-511). The dated examples do not establish successful production execution or universal program terms.",
+    "Q2": "https://docs.stripe.com/issuing/credit/manage-account-obligations is source_required under wiki/stripe-index.md#api/issuing, with reciprocal Funding navigation from wiki/concepts/stripe-issuing.md and the existing Issuing Transaction object route. Generic transaction references cover signs and nullable object links. This guide supplies the connected-account cleared-spend boundary, obligation transitions, explicit repayment records, charge-off and closure behavior, credit computation, and funding-origin refund treatment (raw lines 9-11, raw lines 51-83, raw lines 180-290, raw lines 491-511). Preserve the connected-account and dated preview scope, written-policy dependency, and the current-period list call versus unpaid illustrative response (raw lines 46-83, raw lines 85-128). Treat linked PaymentIntents, Transfers and disputes as navigation here, apart from the guide's own account credit/funds-flow prose (raw lines 180-188, raw lines 441-489, raw lines 502-504)."
+  }
+}

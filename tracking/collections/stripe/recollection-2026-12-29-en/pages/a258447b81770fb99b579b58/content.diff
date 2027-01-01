@@ -1,0 +1,72 @@
+--- raw/stripe-connect-connected-account-reserves-2026-11-07.md
++++ raw/stripe-connect-connected-account-reserves-2026-12-29.md
+@@ -2,7 +2,11 @@
+ 
+ Temporarily reserve part of a connected account's funds to cover refunds and disputes.
+ 
+-With [Radar](https://docs.stripe.com/radar.md), you can reduce the likelihood of negative connected account balances by creating [Reserves](https://docs.stripe.com/api/reserves.md?api-version=2025-08-27.preview). Reserves temporarily prevent portions of connected account balances from being paid out while they’re still subject to refunds or disputes. Any refunds or disputed funds from a transaction are automatically taken first from reserved amounts associated with that transaction.
++With [Radar](https://docs.stripe.com/radar.md), you can reduce the likelihood of negative connected account balances by creating reserves. Reserves temporarily prevent portions of connected account balances from being paid out while they’re still subject to refunds or disputes. Any refunds or disputed funds from a transaction are automatically taken first from reserved amounts associated with that transaction.
++
++> #### Availability
++> 
++> Setting reserves on connected accounts in the Dashboard is available on [Radar Plus and Radar Pro](https://docs.stripe.com/radar/how-radar-works.md#account-risk-prevention).
+ 
+ When reserved funds are released, they become available for the next payout to the connected account. You can’t reserve funds for longer than 180 days.
+ 
+@@ -12,22 +16,24 @@
+ 
+ You can create reserves in the following ways:
+ 
+-- [Hold](https://docs.stripe.com/api/reserve/hold.md?api-version=2025-08-27.preview): Reserve a single amount that releases on a specified date. You can also manually [release](https://docs.stripe.com/api/reserve/release.md?api-version=2025-08-27.preview) a hold.
+-- [Plan](https://docs.stripe.com/api/reserve/plan.md?api-version=2025-08-27.preview): Set up a plan that automatically creates a hold for a percentage of each charge. Each hold releases either on a specified date (fixed reserve) or a specified number of days after the associated charge (rolling reserve).
++- Hold: Reserve a single amount that releases on a specified date. You can also release a hold manually.
++- Plan: Set up a plan that automatically creates a hold for a percentage of each charge. Each hold releases either on a specified date (fixed reserve) or a specified number of days after the associated charge (rolling reserve).
+   - Use fixed reserve plans for temporary or date-specific dispute and refund concerns, such as for payments related to an upcoming event.
+   - Use rolling reserve plans for automated management of ongoing risk. Implementing a standard reserve window also lets you set consistent expectations for connected accounts around payouts.
++
++To set reserves in the Dashboard, see [Set reserves](https://docs.stripe.com/radar/account-fraud-prevention.md#set-reserves).
+ 
+ ## Understand reserve scenarios
+ 
+ Some common scenarios for implementing reserves include:
+ 
+-- Regular transactions with a high percentage of refunds: Set up a fixed plan to reserve funds from each transaction and release each hold after a number of days equal to your standard refund window.
++- Regular transactions with a high percentage of refunds: Set up a rolling reserve plan to reserve funds from each transaction and release each hold after a number of days equal to your standard refund window.
+ - A large transaction with an unusually long delivery time: Create a hold or fixed reserve plan to reserve funds from that transaction and release them when its return window closes.
+ - Ticket transactions for an event at risk of cancellation: Set up a fixed reserve plan to reserve funds from each transaction and release them all the day after the event.
+ - Travel or lodging reservations that can be canceled for a refund until a certain number of days before the reservation date: Create a fixed reserve plan and update each hold release date to match that of the fulfillment date or the refund deadline for that reservation.
+ - A connected account that experiences a large number of disputes: Set up a rolling reserve plan to reserve funds from each transaction for a certain length of time based on the dispute risk.
+-- A sudden large increase in the number of transactions for a connected account: Set up a rolling reserve plan to reserve funds from each transaction and release them all on a date that gives the platform time to investigate the possibility of fraud.
+-- Protection against fraudulent connected accounts: Set up a rolling reserve plan to reserve funds from each transaction with a new connected account and release them at the end of the account’s probationary period.
++- A sudden large increase in the number of transactions for a connected account: Set up a fixed reserve plan to reserve funds from each transaction and release them all on a date that gives the platform time to investigate the possibility of fraud.
++- Protection against fraudulent connected accounts: Set up a fixed reserve plan to reserve funds from each transaction with a new connected account and release them at the end of the account’s probationary period.
+ 
+ The following diagrams illustrate the flow of reserved funds in different scenarios:
+ 
+@@ -68,7 +74,7 @@
+ 
+ - The average value of its orders
+ - Its dispute rate
+-- Whether its industry commonly has extended delivery times or high loss rates (for example, event ticketing, travel & lodging, furniture, or construction)
++- Whether its industry commonly has extended delivery times or high loss rates (for example, event ticketing, travel and lodging, furniture, or construction)
+ - External macroeconomic events, such as supply chain disruptions, recessions, or tariffs
+ 
+ For example, consider a connected account where your ideal risk tolerance is 70% of its transaction amounts, and it has a normal refund window of 30 days. You might reserve 30% of each transaction amount for 30 days from the original transaction date. However, because the business involves small margins, you determine that holding that much of its revenue for that long could hinder its ability to fulfill orders. You might hold smaller amounts for longer periods, such as 20% for 45 days, or larger amounts for shorter periods, such as 40% for 10 days.
+@@ -79,7 +85,7 @@
+ 
+ In order to set expectations for your connected accounts and protect yourself against potential legal liability, your Terms of Service must clearly explain your reserve policy. Also, consider helping potential connected accounts understand what to expect from your platform by publishing public guidance about your reserve policy.
+ 
+-## Work with the Reserves API
++## Work with the Reserves API (Private preview)
+ 
+ The Reserves API provides three objects:
+ 
+@@ -91,7 +97,7 @@
+ 
+ You can manually reserve funds by creating a `ReserveHold` object, and manually release funds by creating a `ReserveRelease`. When you release funds from a `ReserveHold`, you can release the entire amount or a partial amount. However, you can’t add funds to an existing `ReserveHold`.
+ 
+-You can associate a manually-created `ReleaseHold` with an existing `ReleasePlan`. In that case, any changes to that `ReleasePlan` affect the `ReleaseHold` the same way that they affect `ReleaseHolds` automatically created by that `ReleasePlan`.
++You can associate a manually-created `ReserveHold` with an existing `ReservePlan`. In that case, any changes to that `ReservePlan` affect the `ReserveHold` the same way that they affect `ReserveHolds` automatically created by that `ReservePlan`.
+ 
+ Creating a `ReserveHold` or `ReserveRelease` generates the following [BalanceTransactions](https://docs.stripe.com/api/balance_transactions.md?api-version=2025-08-27.preview):
+ 

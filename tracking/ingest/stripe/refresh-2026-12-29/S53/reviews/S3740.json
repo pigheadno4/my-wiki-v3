@@ -1,0 +1,300 @@
+{
+  "source/1/checks.json": {
+    "job": "S3740",
+    "stage": "source",
+    "raw_sha256": "ee70e8d5015843bc79b9a6b9ac1dfcb313d34147f9c52868bd41b869cf8bc044",
+    "result_sha256": "c3392973b262e15975a14796e839d0d08e5a6f273e352610dba4cedbad1f990c",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3740",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-billie.md",
+    "canonical_url": "https://docs.stripe.com/payments/billie",
+    "raw_path": "raw/stripe-payments-billie-2026-12-29.md",
+    "raw_sha256": "ee70e8d5015843bc79b9a6b9ac1dfcb313d34147f9c52868bd41b869cf8bc044",
+    "concept": "stripe-bnpl",
+    "source_baseline": "24c7e428b87527ac05e3a0f5eead638c415f0fdacc94fbe46dc295ce847a5e94",
+    "concept_baseline": "c88da2b7c564b4f0e29c508fdfef1688959247baaf655ab4d16fde5143daa1c2"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3740",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: Billie Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/billie\"\nraw_files:\n  - \"stripe-payments-billie-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-08-26-billie-support-for-invoices-and-subscriptions-2026-11-07.md\"\n  - \"stripe-changelog-endive-2026-09-30-reference-and-company-details-billie-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-add-billie-2026-11-07.md\"\n  - \"stripe-payments-billie-2026-11-07.md\"\n  - \"stripe-billie-2025.md\"\ntags: [stripe, bnpl, billie, buy-now-pay-later, b2b, europe, connect, disputes]\n---\n\n## December 29, 2026 · Billie payments\n\nOffer business customers single-use Billie invoice payments for domestic purchases. Stripe describes activation as immediate subject to review and confirms success or failure after the customer returns from Billie.\n\n- The minimum is 0.01 EUR. Maximums are 25,000 EUR or GBP and 250,000 NOK, DKK or SEK. CHF is listed for presentment and Swiss settlement, but the guide gives no CHF maximum.\n- Billing subscriptions support only `send_invoice`. Recurring payments, Checkout subscription and setup modes, and off-session payments marked private preview remain unsupported. Connect requires `billie_payments` to be `active` on the platform and each connected account enabled for Billie.\n\nOn 2026-11-07, Stripe described instant provisional access, said maximums varied by country and currency, and listed Billing and Invoicing without clearly attaching the `send_invoice` footnote (lines 13–16, 54–59, 154–170). On 2026-12-29, it describes immediate activation subject to review, gives five currency-specific maximums and explicitly attaches the footnote to Subscriptions. Off-session payments now carry a private preview label but remain marked unsupported (lines 13–16, 53–60, 155–173).\n\nEvidence — [[raw/stripe-payments-billie-2026-12-29|Billie payments, December 29]] · 2026-12-29 lines 13–27, 45–71, 145–187, 215–229\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nBillie is a **B2B, single-use, Pay in 30** buy now, pay later method. A business customer selects it at checkout, is redirected to Billie to authorize, and returns to the merchant site or app. The 2026-11-07 page describes immediate payment confirmation and immediate merchant payment, but labels access **instant provisional** and settlement **standard payout schedule**. Stripe separately notifies success or failure after the return; the redirect or authorization alone does not prove payment success or an instant external payout. See [[stripe]], [[stripe-bnpl]] and [[source-stripe-billie-accept-payment]] for the separate integration guide (new raw lines 5-16, 200-220; old raw lines 4-40).\n\n## Eligibility and payment scope\n\n- The November capture lists Billie for merchant and business-customer locations AT, CH, DE, DK, ES, FI, FR, GB, NL, NO and SE, marks B2B supported and B2C unsupported, and marks domestic but not cross-border coverage. Presentment currencies are CHF, DKK, EUR, GBP, NOK and SEK. Its account-country settlement table maps EUR/SEK/NOK/DKK to DE/FR/NL/SE/NO/FI/AT/ES/DK, GBP to GB, and CHF to CH (new raw lines 18-67). The May capture also lists the eleven account countries and six currencies (old raw lines 8-20, 54-68, 178-187). A listed country/currency is not proof of a particular account's enabled capability.\n- The November minimum is **0.01 EUR** and it says maximum amounts **vary by country and currency** (new raw lines 54-67). The May page stated a 0.01 EUR or equivalent minimum without giving a maximum (old raw lines 105-107); that omission did not establish an unlimited maximum.\n- November has a 13-row prohibited MCC table, including construction, car rental, real-estate rental and tax-payment entries, alongside previously named gambling, adult content, financial institutions and crypto categories. It distinguishes prohibited MCCs from restricted categories that may require more account information (new raw lines 24-44). Consult the full table for a category decision; the capture does not prove merchant approval.\n- November marks manual and partial capture supported, but multicapture, overcapture, extended/incremental/decremental/re-authorization, and recurring payments unsupported (new raw lines 69-83). The May Billie page also said recurring payments were not supported and manual capture was supported (old raw lines 30-48).\n\n## Refunds and disputes: dated change\n\n- **Refunds:** November requires refund submission within **365 days of the original payment**, replacing the May guide's **up-to-180-day** statement (new raw lines 85-109; old raw lines 147-154). Full and partial refunds are supported and processed asynchronously, up to five minutes. The November guide says Billie refunds **cannot be canceled**. A full refund cancels the remaining Billie obligation; a partial one lowers it. Retrieve the Refund `status` or use `refund.updated`/`refund.failed` and verify webhook signatures. On failure the Refund status becomes `failed`, Stripe returns the amount to the merchant Stripe balance, and the merchant must refund the customer another way. Submission and an initial refund response are not completion.\n- **Disputes:** November gives customers up to **365 calendar days from purchase** to file, merchants **35 calendar days from dispute creation** to submit evidence, and Billie seven calendar days after evidence submission to issue a decision (new raw lines 91-94, 111-142). May required merchant evidence within **12 calendar days** and named suspected fraud, double payment and order/amount discrepancy as examples (old raw lines 123-145). Stripe withholds the disputed amount while the case is open; a merchant win returns it to the Stripe balance, while a customer win makes the balance charge permanent. The Dashboard and Disputes API support responses; `evidence_details.due_by` is the dispute object's deadline locator (new raw lines 115-142).\n\n## Product/API and cross-source conflicts\n\nThe November Billie-specific matrix marks Checkout full page and embedded form, Payment Links, Payment Element, in-app payments, Billing, Invoicing and Connect supported. It marks Express Checkout Element, Payment Method Messaging Element, Managed Payments, Customer Portal, Radar and Terminal unsupported; Checkout Sessions and PaymentIntents are listed APIs, while SetupIntents, off-session payments, and PaymentIntents with `setup_future_usage` are unsupported. Checkout subscription and setup modes are also excluded (new raw lines 144-176). A footnote says **only `send_invoice` collection method**, but its exact attachment within the text-captured matrix is unclear; verify the route-specific Billing/Invoicing integration. Product support does not imply automatic recurring charges or Checkout subscription-mode support.\n\n> [!warning] Dated documentation conflicts\n> The 2026-05-06 cross-BNPL overview marks Billie `setup_future_usage` **supported** (that raw's API table, line 63), whereas the November Billie-specific matrix marks PaymentIntents with it **unsupported** (new raw lines 163-168); both Billie overview captures say recurring payments are unsupported (old raw lines 30-32; new raw lines 69-70). The older cross-BNPL product table also marks Billie **Invoicing unsupported** (cross-BNPL raw lines 40-45), whereas the November Billie-specific table marks **Invoicing supported** with the `send_invoice` footnote below (new raw lines 154-170). The May Billie-specific product list merely omitted Invoicing (old raw lines 70-79). Keep the old matrix dated and verify the exact integration route; neither capture resolves account eligibility or turns invoice collection into off-session recurring Billie.\n\nThe May get-started section recommended `line_items` data for approval rates through early Payments line items access (old raw lines 86-103). Its absence from this November overview does not show that advice or the integration feature was removed.\n\n- [[raw/stripe-changelog-basil-2025-04-30-billie-capture-method-option-2026-11-07]] — 2025-04-30.basil reference. Billie-specific PaymentIntent capture_method scope.\n\n- [[raw/stripe-changelog-endive-2026-09-30-adds-reference-and-company-details-payment-method-options-for-billie-2026-11-07]] — 2026-09-30.preview reference. Dated preview Billie reference and company details options.\n\n### March 2025 Basil Billie API support\n\nThe `2025-03-31.basil` changelog introduces Billie as a single-use B2B buy now, pay later payment method. The launch note names Austria, France, Germany, the Netherlands, Sweden and the UK for merchant locations, and says those merchants can accept Billie payments from buyers across the EU. That is the dated launch statement. The later eligibility and domestic/cross-border product descriptions are recorded separately above. (Changelog raw lines 5–13 and 112–119.)\n\nThe REST tables add `billie` to Checkout Session Create and Payment Link Create, Update and Object `payment_method_types`. They also list `Charge.payment_method_details`, ConfirmationToken payment-method preview and Test Create data, PaymentIntent Create/Confirm/Update payment-method data, PaymentMethod Create/Object and List-related type surfaces, and PaymentMethodConfiguration Create/Update/Object. SetupIntent Create, Update and Confirm gain schema rows for `payment_method_data.billie` and its `type` enum. The changelog describes a single-use launch and gives no reusable SetupIntent flow. Keep those schema rows distinct from the later eligibility matrix and its SetupIntent, reuse and recurring-payment restrictions. (Changelog raw lines 17–30.)\n\nThe [[raw/stripe-changelog-basil-2025-03-31-add-billie-2026-11-07|binding-specific change tables]] list the affected fields for Python, PHP, Java, Node.js, Go and .NET. The Ruby Changes section reports no binding change. SDK upgrade guidance is separate (changelog raw lines 32–108).\n\nFor Connect, the exact Accounts v1 Create/Update/Object capability is `billie_payments`. See [[#Connect and identifier|Connect and identifier]] for the separate activation and transaction identifier evidence. The [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]] provides release navigation. (Changelog raw line 21.)\n\n### August 2026 Dahlia Billie send_invoice support\n\nThe August 26, 2026 Dahlia changelog adds `billie` to `payment_settings.payment_method_types` on Invoice and Subscription Create and Update when `collection_method=send_invoice`. Customers can pay with Billie on the Hosted Invoice page of the customer portal. Billie is unsupported for these resources with `charge_automatically`. This release specifies the Hosted Invoice route for both resources and leaves standalone Customer Portal, Checkout subscription mode and `setup_future_usage` to their separate evidence above. (Changelog raw lines 9–21.)\n\nThe REST table lists both request and response enums. PHP and Go list the object bindings, Java lists Create and Update, and the Ruby and .NET change sections report no SDK change. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. The note gives no account-specific eligibility, error response or resulting payment or webhook sequence. See [Configure payment methods for invoices](https://docs.stripe.com/invoicing/payment-methods) for separate enablement guidance. (Changelog raw lines 13–70.)\n\n### September 2026 Endive Billie reference and company details\n\nThe September 30, 2026 Endive release adds two optional Billie options. `reference` is a caller-supplied string identifying the transaction. `company_details` contains `registered_name`, `registration_type`, `registration_number`, `vat`, and `registered_address`. Stripe says providing the data can improve authorization rates and gives no measured result (changelog raw lines 9–20).\n\n| Resource | Billie options in the REST table |\n| --- | --- |\n| PaymentIntent | `company_details` and `reference` under `payment_method_options.billie` on Create, Confirm and Update and the returned object. |\n| Invoice | Both fields under `payment_settings.payment_method_options.billie` on Create and Update and the returned object. |\n| Subscription | `company_details` only under `payment_settings.payment_method_options.billie` on Create and Update and the returned object. `reference` is unsupported. |\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 24–29 and 82–89). The changelog leaves validation, required subfields and response population unspecified. The Subscription schema row gives no automatic recurring payment authorization. For the separate post-success `transaction_id`, see [[#Connect and identifier]]. See [[stripe-bnpl#Billie Details|Billie payment scope]].\n\n## Connect and identifier\n\nBoth captures require `billie_payments` capability `active` on the platform and on connected accounts enabled for Billie. Direct charges derive the descriptor from the connected account; destination and separate-charge-and-transfer payments use the platform unless `on_behalf_of` selects the connected account (new raw lines 178-198; old raw lines 156-176). After a Billie **payment succeeds**, expanding `latest_charge` on the PaymentIntent yields `latest_charge.payment_method_details.billie.transaction_id` for Billie support (new raw lines 218-220); it is not a request-time or authorization-return identifier.\n\n- [[source-stripe-billie#March 2025 Basil Billie API support]] — Historical Accounts v1 capability and single-use release scope.\n\n## Detail locators\n\n- November eligibility, MCCs, country/currency, amount and capture: new raw lines 18-83; May comparison: old raw lines 12-79, 105-121, 178-187.\n- November refund and dispute lifecycle: new raw lines 85-142; May prior windows: old raw lines 123-154.\n- November product/API matrix and Connect: new raw lines 144-198; May product and Connect: old raw lines 70-79, 156-176.\n\n## Raw Sources\n\n- [[raw/stripe-payments-billie-2026-12-29|December 29, 2026 · Billie payments]]\n\n- [[raw/stripe-changelog-dahlia-2026-08-26-billie-support-for-invoices-and-subscriptions-2026-11-07|August 26, 2026 Dahlia Billie send_invoice support changelog]]\n- [[raw/stripe-changelog-endive-2026-09-30-reference-and-company-details-billie-2026-11-07|September 2026 Endive Billie reference and company details]]\n- [[raw/stripe-changelog-basil-2025-03-31-add-billie-2026-11-07|March 2025 Basil Billie API support changelog]]\n- [[raw/stripe-payments-billie-2026-11-07|Billie overview — 2026-11-07 full capture]]\n- [[raw/stripe-billie-2025|Billie overview — 2026-05-06 full capture (historical filename)]]\n",
+    "quotes": [
+      {
+        "text": "Payment method activation: Immediate, subject to review",
+        "location": "L14"
+      },
+      {
+        "text": "The maximum transaction amount is 25,000 EUR or 25,000 GBP, and 250,000 NOK, 250,000 DKK, or 250,000 SEK.",
+        "location": "L60"
+      },
+      {
+        "text": "✓ Subscriptions [1]",
+        "location": "L163"
+      },
+      {
+        "text": "Only supports send_invoice collection method.",
+        "location": "L173"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3740-route",
+          "target_path": "wiki/concepts/stripe-bnpl.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-billie#December 29, 2026 · Billie payments|Billie payments]] — December 29, 2026 Billie payments guide covering domestic B2B transaction limits and `send_invoice` subscriptions",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-billie-2026-12-29.md",
+    "raw_sha256": "ee70e8d5015843bc79b9a6b9ac1dfcb313d34147f9c52868bd41b869cf8bc044",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3740",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the revised activation wording, five explicit currency maximums, subscription footnote and off-session preview label from unchanged restrictions. The CHF maximum remains unspecified. Connect requirements and payment confirmation are correctly scoped. All four quotes match their current locators, and the reciprocal link identifies the correct dated chapter. No material omissions, conflicts or local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3740-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:22:49+00:00",
+    "job": "S3740",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "828412ca9612e07d7687ab8a451aa1eb9fdb119e354dff0814223a3ec1edec94",
+    "deadline": 165,
+    "bytes": 56339,
+    "thread_sha256": "7edcc545d5f785f4ef5685d62b3b0730d58b495e023d47ca4dc0fe1ed5aae2ec",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21898,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 170,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-29T13:23:10+00:00",
+    "elapsed": 21.03220900008455,
+    "answer": "b77398ae367c785bbe18d67bdb362885d910378a8312911856b9c0e2cde2b0b4"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:22:49+00:00",
+    "job": "S3740",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "828412ca9612e07d7687ab8a451aa1eb9fdb119e354dff0814223a3ec1edec94",
+    "deadline": 165,
+    "bytes": 56339,
+    "thread_sha256": "7edcc545d5f785f4ef5685d62b3b0730d58b495e023d47ca4dc0fe1ed5aae2ec",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21898,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 170,
+      "reasoning_output_tokens": 13
+    },
+    "end": "2026-12-29T13:23:10+00:00",
+    "elapsed": 21.03220900008455,
+    "answer": "b77398ae367c785bbe18d67bdb362885d910378a8312911856b9c0e2cde2b0b4"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 14,
+        "text": "Payment method activation: Immediate, subject to review"
+      },
+      {
+        "line": 60,
+        "text": "The maximum transaction amount is 25,000 EUR or 25,000 GBP, and 250,000 NOK, 250,000 DKK, or 250,000 SEK."
+      },
+      {
+        "line": 163,
+        "text": "✓ Subscriptions [1]"
+      },
+      {
+        "line": 173,
+        "text": "Only supports send_invoice collection method."
+      }
+    ],
+    "summary": "Offer business customers single-use Billie invoice payments for domestic purchases. Stripe describes activation as immediate subject to review and confirms success or failure after the customer returns from Billie.",
+    "details": "- The minimum is 0.01 EUR. Maximums are 25,000 EUR or GBP and 250,000 NOK, DKK or SEK. CHF is listed for presentment and Swiss settlement, but the guide gives no CHF maximum.\n- Billing subscriptions support only `send_invoice`. Recurring payments, Checkout subscription and setup modes, and off-session payments marked private preview remain unsupported. Connect requires `billie_payments` to be `active` on the platform and each connected account enabled for Billie.",
+    "change": "On 2026-11-07, Stripe described instant provisional access, said maximums varied by country and currency, and listed Billing and Invoicing without clearly attaching the `send_invoice` footnote (lines 13–16, 54–59, 154–170). On 2026-12-29, it describes immediate activation subject to review, gives five currency-specific maximums and explicitly attaches the footnote to Subscriptions. Off-session payments now carry a private preview label but remain marked unsupported (lines 13–16, 53–60, 155–173).",
+    "locator": "2026-12-29 lines 13–27, 45–71, 145–187, 215–229",
+    "caption": "December 29, 2026 Billie payments guide covering domestic B2B transaction limits and `send_invoice` subscriptions",
+    "definition": "",
+    "answers": [
+      "To offer Billie for a domestic B2B purchase, check the merchant and customer countries, business category and currency. Prohibited MCCs are ineligible and restricted categories require additional information at account creation. The minimum is 0.01 EUR and maximums are 25,000 EUR or GBP and 250,000 NOK, DKK or SEK. No CHF maximum is stated. Activation is immediate subject to review (2026-12-29 lines 13–27, 45–68). Enable Billie in Stripe payment method settings for Stripe front ends or configure it explicitly for a manual list. Connect requires active `billie_payments` on the platform and each participating connected account. Billing subscriptions require `send_invoice`, and recurring payments and Checkout subscription or setup mode are unsupported. Wait for Stripe’s success or failure notification after the customer returns (lines 70–71, 155–187, 215–229).",
+      "On 2026-11-07, Stripe called access instant provisional, left maximums dependent on country and currency, and listed Billing and Invoicing with an unassigned `send_invoice` footnote (lines 13–16, 54–67, 154–176). On 2026-12-29, it describes immediate activation subject to review, specifies maximums of 25,000 EUR or GBP and 250,000 NOK, DKK or SEK, and explicitly limits Billing subscriptions to `send_invoice`. CHF remains listed without a numeric maximum. Off-session payments gained a private preview label but remain unsupported (lines 13–16, 53–68, 155–179). Both captures retain the 0.01 EUR minimum, domestic-only B2B scope and exclusions for recurring payments and Checkout subscription and setup modes (2026-11-07 lines 21–23, 54–70, 175–176 and 2026-12-29 lines 21–22, 53–71, 178–179)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:22:11+00:00",
+    "job": "S3740",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "34225bb2d7b771459889de8f64e2a5b5ee3704e646aca8001adc30531d7671a7",
+    "deadline": 165,
+    "bytes": 51061,
+    "thread_sha256": "40877e7fd2202ea3c914f48d52844113410270019448a29feb5396df121acf1b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20367,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 828,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:22:43+00:00",
+    "elapsed": 31.717744166962802,
+    "answer": "412aa459a9e292be976dfc53cee5dcf26d1e17507f2cb7246a316045b348deff"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:22:11+00:00",
+    "job": "S3740",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "34225bb2d7b771459889de8f64e2a5b5ee3704e646aca8001adc30531d7671a7",
+    "deadline": 165,
+    "bytes": 51061,
+    "thread_sha256": "40877e7fd2202ea3c914f48d52844113410270019448a29feb5396df121acf1b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20367,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 828,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:22:43+00:00",
+    "elapsed": 31.717744166962802,
+    "answer": "412aa459a9e292be976dfc53cee5dcf26d1e17507f2cb7246a316045b348deff"
+  },
+  "source/approved.json": {
+    "job": "S3740",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3740",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: Billie Payments\"\ntype: source\ndate_ingested: 2026-05-06\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/billie\"\nraw_files:\n  - \"stripe-payments-billie-2026-12-29.md\"\n  - \"stripe-changelog-dahlia-2026-08-26-billie-support-for-invoices-and-subscriptions-2026-11-07.md\"\n  - \"stripe-changelog-endive-2026-09-30-reference-and-company-details-billie-2026-11-07.md\"\n  - \"stripe-changelog-basil-2025-03-31-add-billie-2026-11-07.md\"\n  - \"stripe-payments-billie-2026-11-07.md\"\n  - \"stripe-billie-2025.md\"\ntags: [stripe, bnpl, billie, buy-now-pay-later, b2b, europe, connect, disputes]\n---\n\n## December 29, 2026 · Billie payments\n\nOffer business customers single-use Billie invoice payments for domestic purchases. Stripe describes activation as immediate subject to review and confirms success or failure after the customer returns from Billie.\n\n- The minimum is 0.01 EUR. Maximums are 25,000 EUR or GBP and 250,000 NOK, DKK or SEK. CHF is listed for presentment and Swiss settlement, but the guide gives no CHF maximum.\n- Billing subscriptions support only `send_invoice`. Recurring payments, Checkout subscription and setup modes, and off-session payments marked private preview remain unsupported. Connect requires `billie_payments` to be `active` on the platform and each connected account enabled for Billie.\n\nOn 2026-11-07, Stripe described instant provisional access, said maximums varied by country and currency, and listed Billing and Invoicing without clearly attaching the `send_invoice` footnote (lines 13–16, 54–59, 154–170). On 2026-12-29, it describes immediate activation subject to review, gives five currency-specific maximums and explicitly attaches the footnote to Subscriptions. Off-session payments now carry a private preview label but remain marked unsupported (lines 13–16, 53–60, 155–173).\n\nEvidence — [[raw/stripe-payments-billie-2026-12-29|Billie payments, December 29]] · 2026-12-29 lines 13–27, 45–71, 145–187, 215–229\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nBillie is a **B2B, single-use, Pay in 30** buy now, pay later method. A business customer selects it at checkout, is redirected to Billie to authorize, and returns to the merchant site or app. The 2026-11-07 page describes immediate payment confirmation and immediate merchant payment, but labels access **instant provisional** and settlement **standard payout schedule**. Stripe separately notifies success or failure after the return; the redirect or authorization alone does not prove payment success or an instant external payout. See [[stripe]], [[stripe-bnpl]] and [[source-stripe-billie-accept-payment]] for the separate integration guide (new raw lines 5-16, 200-220; old raw lines 4-40).\n\n## Eligibility and payment scope\n\n- The November capture lists Billie for merchant and business-customer locations AT, CH, DE, DK, ES, FI, FR, GB, NL, NO and SE, marks B2B supported and B2C unsupported, and marks domestic but not cross-border coverage. Presentment currencies are CHF, DKK, EUR, GBP, NOK and SEK. Its account-country settlement table maps EUR/SEK/NOK/DKK to DE/FR/NL/SE/NO/FI/AT/ES/DK, GBP to GB, and CHF to CH (new raw lines 18-67). The May capture also lists the eleven account countries and six currencies (old raw lines 8-20, 54-68, 178-187). A listed country/currency is not proof of a particular account's enabled capability.\n- The November minimum is **0.01 EUR** and it says maximum amounts **vary by country and currency** (new raw lines 54-67). The May page stated a 0.01 EUR or equivalent minimum without giving a maximum (old raw lines 105-107); that omission did not establish an unlimited maximum.\n- November has a 13-row prohibited MCC table, including construction, car rental, real-estate rental and tax-payment entries, alongside previously named gambling, adult content, financial institutions and crypto categories. It distinguishes prohibited MCCs from restricted categories that may require more account information (new raw lines 24-44). Consult the full table for a category decision; the capture does not prove merchant approval.\n- November marks manual and partial capture supported, but multicapture, overcapture, extended/incremental/decremental/re-authorization, and recurring payments unsupported (new raw lines 69-83). The May Billie page also said recurring payments were not supported and manual capture was supported (old raw lines 30-48).\n\n## Refunds and disputes: dated change\n\n- **Refunds:** November requires refund submission within **365 days of the original payment**, replacing the May guide's **up-to-180-day** statement (new raw lines 85-109; old raw lines 147-154). Full and partial refunds are supported and processed asynchronously, up to five minutes. The November guide says Billie refunds **cannot be canceled**. A full refund cancels the remaining Billie obligation; a partial one lowers it. Retrieve the Refund `status` or use `refund.updated`/`refund.failed` and verify webhook signatures. On failure the Refund status becomes `failed`, Stripe returns the amount to the merchant Stripe balance, and the merchant must refund the customer another way. Submission and an initial refund response are not completion.\n- **Disputes:** November gives customers up to **365 calendar days from purchase** to file, merchants **35 calendar days from dispute creation** to submit evidence, and Billie seven calendar days after evidence submission to issue a decision (new raw lines 91-94, 111-142). May required merchant evidence within **12 calendar days** and named suspected fraud, double payment and order/amount discrepancy as examples (old raw lines 123-145). Stripe withholds the disputed amount while the case is open; a merchant win returns it to the Stripe balance, while a customer win makes the balance charge permanent. The Dashboard and Disputes API support responses; `evidence_details.due_by` is the dispute object's deadline locator (new raw lines 115-142).\n\n## Product/API and cross-source conflicts\n\nThe November Billie-specific matrix marks Checkout full page and embedded form, Payment Links, Payment Element, in-app payments, Billing, Invoicing and Connect supported. It marks Express Checkout Element, Payment Method Messaging Element, Managed Payments, Customer Portal, Radar and Terminal unsupported; Checkout Sessions and PaymentIntents are listed APIs, while SetupIntents, off-session payments, and PaymentIntents with `setup_future_usage` are unsupported. Checkout subscription and setup modes are also excluded (new raw lines 144-176). A footnote says **only `send_invoice` collection method**, but its exact attachment within the text-captured matrix is unclear; verify the route-specific Billing/Invoicing integration. Product support does not imply automatic recurring charges or Checkout subscription-mode support.\n\n> [!warning] Dated documentation conflicts\n> The 2026-05-06 cross-BNPL overview marks Billie `setup_future_usage` **supported** (that raw's API table, line 63), whereas the November Billie-specific matrix marks PaymentIntents with it **unsupported** (new raw lines 163-168); both Billie overview captures say recurring payments are unsupported (old raw lines 30-32; new raw lines 69-70). The older cross-BNPL product table also marks Billie **Invoicing unsupported** (cross-BNPL raw lines 40-45), whereas the November Billie-specific table marks **Invoicing supported** with the `send_invoice` footnote below (new raw lines 154-170). The May Billie-specific product list merely omitted Invoicing (old raw lines 70-79). Keep the old matrix dated and verify the exact integration route; neither capture resolves account eligibility or turns invoice collection into off-session recurring Billie.\n\nThe May get-started section recommended `line_items` data for approval rates through early Payments line items access (old raw lines 86-103). Its absence from this November overview does not show that advice or the integration feature was removed.\n\n- [[raw/stripe-changelog-basil-2025-04-30-billie-capture-method-option-2026-11-07]] — 2025-04-30.basil reference. Billie-specific PaymentIntent capture_method scope.\n\n- [[raw/stripe-changelog-endive-2026-09-30-adds-reference-and-company-details-payment-method-options-for-billie-2026-11-07]] — 2026-09-30.preview reference. Dated preview Billie reference and company details options.\n\n### March 2025 Basil Billie API support\n\nThe `2025-03-31.basil` changelog introduces Billie as a single-use B2B buy now, pay later payment method. The launch note names Austria, France, Germany, the Netherlands, Sweden and the UK for merchant locations, and says those merchants can accept Billie payments from buyers across the EU. That is the dated launch statement. The later eligibility and domestic/cross-border product descriptions are recorded separately above. (Changelog raw lines 5–13 and 112–119.)\n\nThe REST tables add `billie` to Checkout Session Create and Payment Link Create, Update and Object `payment_method_types`. They also list `Charge.payment_method_details`, ConfirmationToken payment-method preview and Test Create data, PaymentIntent Create/Confirm/Update payment-method data, PaymentMethod Create/Object and List-related type surfaces, and PaymentMethodConfiguration Create/Update/Object. SetupIntent Create, Update and Confirm gain schema rows for `payment_method_data.billie` and its `type` enum. The changelog describes a single-use launch and gives no reusable SetupIntent flow. Keep those schema rows distinct from the later eligibility matrix and its SetupIntent, reuse and recurring-payment restrictions. (Changelog raw lines 17–30.)\n\nThe [[raw/stripe-changelog-basil-2025-03-31-add-billie-2026-11-07|binding-specific change tables]] list the affected fields for Python, PHP, Java, Node.js, Go and .NET. The Ruby Changes section reports no binding change. SDK upgrade guidance is separate (changelog raw lines 32–108).\n\nFor Connect, the exact Accounts v1 Create/Update/Object capability is `billie_payments`. See [[#Connect and identifier|Connect and identifier]] for the separate activation and transaction identifier evidence. The [[source-stripe-api-changelog#Named release families and preview companions|Stripe API Changelog]] provides release navigation. (Changelog raw line 21.)\n\n### August 2026 Dahlia Billie send_invoice support\n\nThe August 26, 2026 Dahlia changelog adds `billie` to `payment_settings.payment_method_types` on Invoice and Subscription Create and Update when `collection_method=send_invoice`. Customers can pay with Billie on the Hosted Invoice page of the customer portal. Billie is unsupported for these resources with `charge_automatically`. This release specifies the Hosted Invoice route for both resources and leaves standalone Customer Portal, Checkout subscription mode and `setup_future_usage` to their separate evidence above. (Changelog raw lines 9–21.)\n\nThe REST table lists both request and response enums. PHP and Go list the object bindings, Java lists Create and Update, and the Ruby and .NET change sections report no SDK change. Direct REST uses `Stripe-Version: 2026-08-26.dahlia`. The note gives no account-specific eligibility, error response or resulting payment or webhook sequence. See [Configure payment methods for invoices](https://docs.stripe.com/invoicing/payment-methods) for separate enablement guidance. (Changelog raw lines 13–70.)\n\n### September 2026 Endive Billie reference and company details\n\nThe September 30, 2026 Endive release adds two optional Billie options. `reference` is a caller-supplied string identifying the transaction. `company_details` contains `registered_name`, `registration_type`, `registration_number`, `vat`, and `registered_address`. Stripe says providing the data can improve authorization rates and gives no measured result (changelog raw lines 9–20).\n\n| Resource | Billie options in the REST table |\n| --- | --- |\n| PaymentIntent | `company_details` and `reference` under `payment_method_options.billie` on Create, Confirm and Update and the returned object. |\n| Invoice | Both fields under `payment_settings.payment_method_options.billie` on Create and Update and the returned object. |\n| Subscription | `company_details` only under `payment_settings.payment_method_options.billie` on Create and Update and the returned object. `reference` is unsupported. |\n\nThe non-SDK REST upgrade instructions specify `Stripe-Version: 2026-09-30.endive` (raw lines 24–29 and 82–89). The changelog leaves validation, required subfields and response population unspecified. The Subscription schema row gives no automatic recurring payment authorization. For the separate post-success `transaction_id`, see [[#Connect and identifier]]. See [[stripe-bnpl#Billie Details|Billie payment scope]].\n\n## Connect and identifier\n\nBoth captures require `billie_payments` capability `active` on the platform and on connected accounts enabled for Billie. Direct charges derive the descriptor from the connected account; destination and separate-charge-and-transfer payments use the platform unless `on_behalf_of` selects the connected account (new raw lines 178-198; old raw lines 156-176). After a Billie **payment succeeds**, expanding `latest_charge` on the PaymentIntent yields `latest_charge.payment_method_details.billie.transaction_id` for Billie support (new raw lines 218-220); it is not a request-time or authorization-return identifier.\n\n- [[source-stripe-billie#March 2025 Basil Billie API support]] — Historical Accounts v1 capability and single-use release scope.\n\n## Detail locators\n\n- November eligibility, MCCs, country/currency, amount and capture: new raw lines 18-83; May comparison: old raw lines 12-79, 105-121, 178-187.\n- November refund and dispute lifecycle: new raw lines 85-142; May prior windows: old raw lines 123-154.\n- November product/API matrix and Connect: new raw lines 144-198; May product and Connect: old raw lines 70-79, 156-176.\n\n## Raw Sources\n\n- [[raw/stripe-payments-billie-2026-12-29|December 29, 2026 · Billie payments]]\n\n- [[raw/stripe-changelog-dahlia-2026-08-26-billie-support-for-invoices-and-subscriptions-2026-11-07|August 26, 2026 Dahlia Billie send_invoice support changelog]]\n- [[raw/stripe-changelog-endive-2026-09-30-reference-and-company-details-billie-2026-11-07|September 2026 Endive Billie reference and company details]]\n- [[raw/stripe-changelog-basil-2025-03-31-add-billie-2026-11-07|March 2025 Basil Billie API support changelog]]\n- [[raw/stripe-payments-billie-2026-11-07|Billie overview — 2026-11-07 full capture]]\n- [[raw/stripe-billie-2025|Billie overview — 2026-05-06 full capture (historical filename)]]\n",
+      "quotes": [
+        {
+          "text": "Payment method activation: Immediate, subject to review",
+          "location": "L14"
+        },
+        {
+          "text": "The maximum transaction amount is 25,000 EUR or 25,000 GBP, and 250,000 NOK, 250,000 DKK, or 250,000 SEK.",
+          "location": "L60"
+        },
+        {
+          "text": "✓ Subscriptions [1]",
+          "location": "L163"
+        },
+        {
+          "text": "Only supports send_invoice collection method.",
+          "location": "L173"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3740-route",
+            "target_path": "wiki/concepts/stripe-bnpl.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-billie#December 29, 2026 · Billie payments|Billie payments]] — December 29, 2026 Billie payments guide covering domestic B2B transaction limits and `send_invoice` subscriptions",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-billie-2026-12-29.md",
+      "raw_sha256": "ee70e8d5015843bc79b9a6b9ac1dfcb313d34147f9c52868bd41b869cf8bc044",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 14,
+          "text": "Payment method activation: Immediate, subject to review"
+        },
+        {
+          "line": 60,
+          "text": "The maximum transaction amount is 25,000 EUR or 25,000 GBP, and 250,000 NOK, 250,000 DKK, or 250,000 SEK."
+        },
+        {
+          "line": 163,
+          "text": "✓ Subscriptions [1]"
+        },
+        {
+          "line": 173,
+          "text": "Only supports send_invoice collection method."
+        }
+      ],
+      "summary": "Offer business customers single-use Billie invoice payments for domestic purchases. Stripe describes activation as immediate subject to review and confirms success or failure after the customer returns from Billie.",
+      "details": "- The minimum is 0.01 EUR. Maximums are 25,000 EUR or GBP and 250,000 NOK, DKK or SEK. CHF is listed for presentment and Swiss settlement, but the guide gives no CHF maximum.\n- Billing subscriptions support only `send_invoice`. Recurring payments, Checkout subscription and setup modes, and off-session payments marked private preview remain unsupported. Connect requires `billie_payments` to be `active` on the platform and each connected account enabled for Billie.",
+      "change": "On 2026-11-07, Stripe described instant provisional access, said maximums varied by country and currency, and listed Billing and Invoicing without clearly attaching the `send_invoice` footnote (lines 13–16, 54–59, 154–170). On 2026-12-29, it describes immediate activation subject to review, gives five currency-specific maximums and explicitly attaches the footnote to Subscriptions. Off-session payments now carry a private preview label but remain marked unsupported (lines 13–16, 53–60, 155–173).",
+      "locator": "2026-12-29 lines 13–27, 45–71, 145–187, 215–229",
+      "caption": "December 29, 2026 Billie payments guide covering domestic B2B transaction limits and `send_invoice` subscriptions",
+      "definition": "",
+      "answers": [
+        "To offer Billie for a domestic B2B purchase, check the merchant and customer countries, business category and currency. Prohibited MCCs are ineligible and restricted categories require additional information at account creation. The minimum is 0.01 EUR and maximums are 25,000 EUR or GBP and 250,000 NOK, DKK or SEK. No CHF maximum is stated. Activation is immediate subject to review (2026-12-29 lines 13–27, 45–68). Enable Billie in Stripe payment method settings for Stripe front ends or configure it explicitly for a manual list. Connect requires active `billie_payments` on the platform and each participating connected account. Billing subscriptions require `send_invoice`, and recurring payments and Checkout subscription or setup mode are unsupported. Wait for Stripe’s success or failure notification after the customer returns (lines 70–71, 155–187, 215–229).",
+        "On 2026-11-07, Stripe called access instant provisional, left maximums dependent on country and currency, and listed Billing and Invoicing with an unassigned `send_invoice` footnote (lines 13–16, 54–67, 154–176). On 2026-12-29, it describes immediate activation subject to review, specifies maximums of 25,000 EUR or GBP and 250,000 NOK, DKK or SEK, and explicitly limits Billing subscriptions to `send_invoice`. CHF remains listed without a numeric maximum. Off-session payments gained a private preview label but remain unsupported (lines 13–16, 53–68, 155–179). Both captures retain the 0.01 EUR minimum, domestic-only B2B scope and exclusions for recurring payments and Checkout subscription and setup modes (2026-11-07 lines 21–23, 54–70, 175–176 and 2026-12-29 lines 21–22, 53–71, 178–179)."
+      ]
+    },
+    "review": {
+      "job_id": "S3740",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. The comparison accurately distinguishes the revised activation wording, five explicit currency maximums, subscription footnote and off-session preview label from unchanged restrictions. The CHF maximum remains unspecified. Connect requirements and payment confirmation are correctly scoped. All four quotes match their current locators, and the reciprocal link identifies the correct dated chapter. No material omissions, conflicts or local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3740-route"
+      ]
+    },
+    "review_sha256": "b77398ae367c785bbe18d67bdb362885d910378a8312911856b9c0e2cde2b0b4",
+    "worker_sha256": "412aa459a9e292be976dfc53cee5dcf26d1e17507f2cb7246a316045b348deff",
+    "baseline": "24c7e428b87527ac05e3a0f5eead638c415f0fdacc94fbe46dc295ce847a5e94"
+  }
+}

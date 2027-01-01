@@ -1,0 +1,32 @@
+--- raw/stripe-connect-risk-management-2026-11-07.md
++++ raw/stripe-connect-risk-management-2026-12-29.md
+@@ -13,7 +13,7 @@
+ 
+ Your platform is always responsible for its own negative balances. However, responsibility for your connected accounts’ negative balances can belong to your platform or to Stripe, depending on your integration.
+ 
+-Regardless of ultimate responsibility, if a connected account’s balance becomes negative, Stripe first attempts to offset the negative amount by collecting funds from the account’s external account.
++Regardless of ultimate responsibility, if a connected account’s balance becomes negative and [automatic debiting](https://docs.stripe.com/connect/risk-management/best-practices.md#negative-balances-on-accounts) is enabled for the account, Stripe first attempts to offset the negative amount by collecting funds from the account’s external account. Automatic debiting defaults to off for most connected accounts where your platform collects requirements, including Custom accounts. Accounts where Stripe is responsible for negative balances can default to on, so check [payments.debit_negative_balances](https://docs.stripe.com/api/balance-settings/object.md#balance_settings_object-payments-debit_negative_balances) in the account’s balance settings.
+ 
+ If your platform is responsible for negative connected account balances, Stripe also [holds funds in your platform account in reserve](https://docs.stripe.com/connect/account-balances.md#understanding-connected-reserve-balances), pending the collection of the funds from the connected account. In this case, if a connected account’s balance remains negative for 180 days, we transfer funds from the platform reserve to cover the negative amount.
+ 
+@@ -24,10 +24,6 @@
+ ### Negative balance responsibility
+ 
+ Responsibility for negative balances affects many other configuration options and behaviors. Consider them carefully when designing your integration.
+-
+-> #### Preview API version required with the Express Dashboard
+-> 
+-> Combining Express Dashboard access with Stripe responsibility for negative balances is in [public preview](https://docs.stripe.com/release-phases.md). Use the current preview version string (`2026-10-28.preview`) in your Stripe SDK configuration when you create connected accounts.
+ 
+ |  | Stripe is responsible | Platform is responsible |
+ | --- | --- | --- |
+@@ -63,8 +59,7 @@
+ | Type | Description | Examples |
+ | --- | --- | --- |
+ | Credit risk | The risk that connected accounts are unable to fulfill their obligations to their customers, such as failing to deliver orders due to unforeseen supply issues. If a connected account accumulates more refunds and chargebacks than it can financially cover, it can result in default. | During the COVID pandemic, some hotels and short-term accommodation providers represented by connected accounts went out of business. As a result, customers who had pre-paid for future stays submitted chargebacks, which were covered by the platforms that processed those payments. |
+-| Fraud risk | The risk that dishonest owners or employees of connected accounts intentionally don’t fulfill their obligations to their customers, such as taking orders for unavailable goods and services. | - **No intent to deliver**: A fraudulent online storefront charged customers for goods that they didn’t intend to deliver. The connected account then paid out the money to their external bank account. When the customers realized that their orders were never going to arrive, they submitted chargebacks, which were covered by the platform.
+-- **Payment method cashing**: A fraudster stole a customer’s credit card number, opened a connected account, and made purchases through that account using the stolen payment method credentials. When the customer discovered the fraudulent charges, they submitted chargebacks, which were covered by the platform. |
++| Fraud risk | The risk that dishonest owners or employees of connected accounts intentionally don’t fulfill their obligations to their customers, such as taking orders for unavailable goods and services. | - **No intent to deliver**: A fraudulent online storefront charged customers for goods that they didn’t intend to deliver. The connected account then paid out the money to their external bank account. When the customers realized that their orders were never going to arrive, they submitted chargebacks, which were covered by the platform. - **Payment method cashing**: A fraudster stole a customer’s credit card number, opened a connected account, and made purchases through that account using the stolen payment method credentials. When the customer discovered the fraudulent charges, they submitted chargebacks, which were covered by the platform. |
+ 
+ ## Stripe solutions for risk management
+ 

@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S3903",
+    "stage": "source",
+    "raw_sha256": "16a517aa4fe10c094dff2967df0685f0b2a4239d3c8b51d6edac7d22e9a8a46c",
+    "result_sha256": "4dd7c75bfd66d101c40e643be296aca8f0c6fd1a40065b08c04818785f103933",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S3903",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-grabpay.md",
+    "canonical_url": "https://docs.stripe.com/payments/grabpay",
+    "raw_path": "raw/stripe-payments-grabpay-2026-12-29.md",
+    "raw_sha256": "16a517aa4fe10c094dff2967df0685f0b2a4239d3c8b51d6edac7d22e9a8a46c",
+    "concept": "stripe-wallets",
+    "source_baseline": "de33795ebc79423196a4b2e9f5d02e8381dfe9a1277dae1f2f6d6f1f4e9ecbb7",
+    "concept_baseline": "87713140550fdd8598baa5fde7715563c0fafc8ab730321008017618de073e6d"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3903",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe: GrabPay Payments\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/grabpay\"\nraw_files:\n  - \"stripe-payments-grabpay-2026-12-29.md\"\n  - \"stripe-payments-grabpay-2026-11-07.md\"\n  - \"stripe-grabpay-2025.md\"\ntags: [stripe, wallets, grabpay, singapore, malaysia, sgd, myr, redirect, otp, branding]\n---\n\n## December 29, 2026 · GrabPay payments\n\nStripe’s GrabPay guide covers single-use domestic wallet payments in Singapore and Malaysia with MYR or SGD presentment. Activation is immediate subject to review, and the merchant statement descriptor for Connect destination charges depends on `on_behalf_of`.\n\n- Check Stripe’s prohibited and restricted business requirements for Singapore and Malaysia. Ask Stripe support about additional website or policy requirements and whether restricted or disabled access can be reviewed. [Lines 18–44]\n- Recurring payments, subscriptions, manual capture, `setup_future_usage` and SetupIntents are unsupported. Invoicing is supported. Off-session payments retain an unsupported mark alongside a private preview label. [Lines 45–59, 107–123]\n- For direct charges and destination charges with `on_behalf_of`, the merchant statement descriptor comes from the connected account. For destination charges without it, the descriptor comes from the platform. GrabPay does not guarantee its customer-facing appearance. [Lines 142–148]\n\nOn 2026-11-07, Stripe described instant provisional access and a platform descriptor by default for destination charges (lines 11–14, 18–33, 126–128). On 2026-12-29, Stripe describes immediate activation subject to review, adds business and access review guidance, and explicitly identifies the connected account as the descriptor source when a destination charge specifies `on_behalf_of` (lines 11–14, 18–44, 144–146). The November matrix marked Billing and off-session payments unsupported while listing Invoicing as supported (lines 91–105). December separates unsupported Subscriptions and Customer Portal from supported Invoicing and adds a private preview label to the still-crossed-out off-session entry (lines 107–123).\n\nEvidence — [[raw/stripe-payments-grabpay-2026-12-29|GrabPay payments, December 29]] · Account eligibility and access restrictions, lines 18–44. Stripe product support, lines 97–123. Transaction identifiers, lines 142–148.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe]] describes GrabPay as a single-use Southeast Asian stored-balance wallet. Customers authenticate a payment with a one-time password after a browser or webview redirect to GrabPay. The November capture labels access instant but provisional, payment confirmation immediate, and settlement on the standard payout schedule. Return to the business is an integration step, not proof of a successful PaymentIntent or settled funds. See [[stripe-wallets]]. [November raw lines 5-14, 110-122]\n\n## Eligibility and capability\n\n- The November page lists Singapore and Malaysia as both customer and Stripe-account business locations, with MYR and SGD presentment, domestic coverage and no cross-border support. It lists merchants and Connect platforms/marketplaces, B2B and B2C. This is documented scope, not confirmation that a particular account is enabled or a transaction will succeed. [November raw lines 16-33]\n- GrabPay is single-use: recurring payments, Billing, PaymentIntents with `setup_future_usage`, SetupIntents and off-session payments are marked unsupported. The May page explicitly excluded Checkout subscription and setup modes; keep that as a dated restriction, not an inference from November omission. Manual, partial, multi- and overcapture, extended/incremental/decremental/re-authorizations are also marked unsupported. [May raw lines 30-48, 61-71; November raw lines 34-48, 91-105]\n- The November matrix marks full-page Checkout, Payment Links, embedded form, Payment Element, in-app payments, Invoicing, Connect, Checkout Sessions and PaymentIntents supported. Express Checkout Element, Payment Method Messaging Element, Customer Portal, Radar, Terminal and Managed Payments are marked unsupported. The shorter May product list did not establish blanket non-support for omitted products. [May raw lines 61-71; November raw lines 81-105]\n\n## Customer and payment states\n\nThe customer selects GrabPay and authenticates at GrabPay using an OTP in a browser or webview. The November guide says authentication must complete within 15 minutes **of inactivity**; three incorrect OTP attempts fail authentication. Return to the website or app uses the configured return URL, URL scheme or universal link, where the integration displays the PaymentIntent success or failure result. The May capture described a website redirect; it did not cover these app return paths or time limits. A configured return path and provisional access do not prove the PaymentIntent result. [May raw lines 8-10; November raw lines 110-122]\n\nGrabPay authentication reduces fraud and unrecognized-transaction risk. Stripe describes no standard GrabPay dispute or chargeback process, and says a customer contacting GrabPay might be directed to the merchant for a full or partial refund. OTP does not establish that fraud, complaints or refunds are impossible. [May raw lines 100-102; November raw lines 75-79]\n\n## Refund lifecycle\n\nFull **and partial** refunds are supported in both captures; the prior source's claim that partial refunds were unnoted was incorrect even for May. The maximum submission window is 90 days from the original payment, subject to the merchant's return policy. Refunds are asynchronous and take up to five minutes to complete; the November page says they cannot be canceled after submission. They are separate credits, never reversals, returned by GrabPay to the original wallet balance or linked payment method. [May raw lines 50-52, 96-98; November raw lines 50-67]\n\nSubmission is not refund success or customer receipt. Track the Refund object's `status` in the Dashboard/API and `refund.updated` or `refund.failed` events; verify webhook signatures. A successful refund has `succeeded` status. If it `failed`, Stripe returns the amount to the Stripe balance and the business must refund the customer by another method. [May raw lines 96-98; November raw lines 69-73]\n\n## Transaction identity and branding\n\nStripe sends GrabPay a descriptor from the merchant and payment descriptors, formatted `<merchant descriptor> - <payment descriptor>` when both are present or `STRIPE` when neither is set. GrabPay does not guarantee how it appears to the customer. For Connect direct charges, the descriptor comes from the connected account; for destination charges, it comes from the platform by default. The Charge ID and PaymentIntent ID are separate Stripe IDs. The GrabPay transaction ID is `latest_charge.payment_method_details.grabpay.transaction_id` after expanding or retrieving the PaymentIntent's latest Charge. [November raw lines 124-130]\n\nUse GrabPay's linked brand guidelines when building a checkout page; its linked PDF and logo/button ZIP are navigation, whose current content was not reviewed here. Enable GrabPay in payment method settings for Stripe front-end products; a manually listed payment-method integration uses its separate configuration guide. The November pricing URL contains an `undefined` path segment and supports no fee inference. [May raw lines 104-106; November raw lines 15, 106-108, 132-138]\n\n## Raw Sources\n\n- [[raw/stripe-payments-grabpay-2026-12-29|December 29, 2026 · GrabPay payments]]\n\n- [[raw/stripe-payments-grabpay-2026-11-07|2026-11-07 full GrabPay overview]] — 138 lines; capabilities, refund and OTP states, descriptor and transaction ID\n- [[raw/stripe-grabpay-2025|2026-05-07 GrabPay overview]] — 106 lines; earlier redirect, Checkout restrictions, refund outcome and brand guidance\n",
+    "quotes": [
+      {
+        "text": "Payment method activation: Immediate, subject to review",
+        "location": "L12"
+      },
+      {
+        "text": "✗ Off-session payments (Private preview)",
+        "location": "L112"
+      },
+      {
+        "text": "When you specify `on_behalf_of` for a destination charge, it comes from the connected account.",
+        "location": "L146"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3903-route",
+          "target_path": "wiki/concepts/stripe-wallets.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-grabpay#December 29, 2026 · GrabPay payments|GrabPay payments]] — December 2026 GrabPay overview for domestic Singapore and Malaysia payments, access review and Connect statement descriptors",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-grabpay-2026-12-29.md",
+    "raw_sha256": "16a517aa4fe10c094dff2967df0685f0b2a4239d3c8b51d6edac7d22e9a8a46c",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3903",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the dated comparison and both standalone answers. The chapter preserves domestic market limits, conditional activation, the unsupported off-session mark alongside its private preview label, and the Connect descriptor rules for each charge type. It distinguishes documented clarifications from changes in behavior. All three quotes match their stated locations. The reciprocal route identifies the correct dated chapter and scope. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3903-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:44:46+00:00",
+    "job": "S3903",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "036dbf4cf76f782322e5d4a3ad8f853c292c53bd24909bbc3cfb80197a01951e",
+    "deadline": 165,
+    "bytes": 49605,
+    "thread_sha256": "66034193018f9aa86b7b6fdf254b1a2d3c0a9295d969c2f488b58b8173c88bde",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19890,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 163,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:10+00:00",
+    "elapsed": 23.647150208009407,
+    "answer": "3dfe65a51e8bad142eaa830b9b5c7218a6da32f4e10de521701244999a040640"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:44:46+00:00",
+    "job": "S3903",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "036dbf4cf76f782322e5d4a3ad8f853c292c53bd24909bbc3cfb80197a01951e",
+    "deadline": 165,
+    "bytes": 49605,
+    "thread_sha256": "66034193018f9aa86b7b6fdf254b1a2d3c0a9295d969c2f488b58b8173c88bde",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19890,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 163,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:45:10+00:00",
+    "elapsed": 23.647150208009407,
+    "answer": "3dfe65a51e8bad142eaa830b9b5c7218a6da32f4e10de521701244999a040640"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 12,
+        "text": "Payment method activation: Immediate, subject to review"
+      },
+      {
+        "line": 112,
+        "text": "✗ Off-session payments (Private preview)"
+      },
+      {
+        "line": 146,
+        "text": "When you specify `on_behalf_of` for a destination charge, it comes from the connected account."
+      }
+    ],
+    "summary": "Stripe’s GrabPay guide covers single-use domestic wallet payments in Singapore and Malaysia with MYR or SGD presentment. Activation is immediate subject to review, and the merchant statement descriptor for Connect destination charges depends on `on_behalf_of`.",
+    "details": "- Check Stripe’s prohibited and restricted business requirements for Singapore and Malaysia. Ask Stripe support about additional website or policy requirements and whether restricted or disabled access can be reviewed. [Lines 18–44]\n- Recurring payments, subscriptions, manual capture, `setup_future_usage` and SetupIntents are unsupported. Invoicing is supported. Off-session payments retain an unsupported mark alongside a private preview label. [Lines 45–59, 107–123]\n- For direct charges and destination charges with `on_behalf_of`, the merchant statement descriptor comes from the connected account. For destination charges without it, the descriptor comes from the platform. GrabPay does not guarantee its customer-facing appearance. [Lines 142–148]",
+    "change": "On 2026-11-07, Stripe described instant provisional access and a platform descriptor by default for destination charges (lines 11–14, 18–33, 126–128). On 2026-12-29, Stripe describes immediate activation subject to review, adds business and access review guidance, and explicitly identifies the connected account as the descriptor source when a destination charge specifies `on_behalf_of` (lines 11–14, 18–44, 144–146). The November matrix marked Billing and off-session payments unsupported while listing Invoicing as supported (lines 91–105). December separates unsupported Subscriptions and Customer Portal from supported Invoicing and adds a private preview label to the still-crossed-out off-session entry (lines 107–123).",
+    "locator": "Account eligibility and access restrictions, lines 18–44. Stripe product support, lines 97–123. Transaction identifiers, lines 142–148.",
+    "caption": "December 2026 GrabPay overview for domestic Singapore and Malaysia payments, access review and Connect statement descriptors",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s 2026-12-29 GrabPay guide to assess and enable single-use domestic wallet payments. Both the Stripe account and customer must be in the supported Singapore or Malaysia market, cross-border payments are unsupported, and presentment currencies are MYR and SGD. Activation is immediate subject to review. For Stripe front-end products, enable GrabPay in payment method settings. Manually listed methods use the separate configuration guide (lines 9–14, 18–44, 150–154).",
+      "For Connect destination charges, check `on_behalf_of` before choosing which account’s merchant statement descriptor to expect. On 2026-11-07, Stripe said the platform supplied it by default (lines 126–128). On 2026-12-29, Stripe explicitly says the platform supplies it without `on_behalf_of` and the connected account supplies it with `on_behalf_of`. Direct charges still use the connected account, and GrabPay does not guarantee the displayed text (lines 144–146). December also adds access review and website policy guidance (November lines 12–33, December lines 12–44). The new private preview label on off-session payments retains the unsupported mark and establishes no account eligibility (November lines 100–105, December lines 107–112)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:43:15+00:00",
+    "job": "S3903",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1d54f92f865cdf3c3601f232b21f1728fa183657e789a733eee1d46566eccf92",
+    "deadline": 165,
+    "bytes": 43826,
+    "thread_sha256": "a1e2c88193dbbb63c53fa5d3e31c1c562b1c578679859dba2cf6caaaba87f42f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18422,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 764,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:43:44+00:00",
+    "elapsed": 29.044336167164147,
+    "answer": "598ad127ae9d64c3a4d168889614e7aaa4e7a49d82f76556546e3e4424304337"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:43:15+00:00",
+    "job": "S3903",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "1d54f92f865cdf3c3601f232b21f1728fa183657e789a733eee1d46566eccf92",
+    "deadline": 165,
+    "bytes": 43826,
+    "thread_sha256": "a1e2c88193dbbb63c53fa5d3e31c1c562b1c578679859dba2cf6caaaba87f42f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18422,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 764,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:43:44+00:00",
+    "elapsed": 29.044336167164147,
+    "answer": "598ad127ae9d64c3a4d168889614e7aaa4e7a49d82f76556546e3e4424304337"
+  },
+  "source/approved.json": {
+    "job": "S3903",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3903",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe: GrabPay Payments\"\ntype: source\ndate_ingested: 2026-05-07\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payments/grabpay\"\nraw_files:\n  - \"stripe-payments-grabpay-2026-12-29.md\"\n  - \"stripe-payments-grabpay-2026-11-07.md\"\n  - \"stripe-grabpay-2025.md\"\ntags: [stripe, wallets, grabpay, singapore, malaysia, sgd, myr, redirect, otp, branding]\n---\n\n## December 29, 2026 · GrabPay payments\n\nStripe’s GrabPay guide covers single-use domestic wallet payments in Singapore and Malaysia with MYR or SGD presentment. Activation is immediate subject to review, and the merchant statement descriptor for Connect destination charges depends on `on_behalf_of`.\n\n- Check Stripe’s prohibited and restricted business requirements for Singapore and Malaysia. Ask Stripe support about additional website or policy requirements and whether restricted or disabled access can be reviewed. [Lines 18–44]\n- Recurring payments, subscriptions, manual capture, `setup_future_usage` and SetupIntents are unsupported. Invoicing is supported. Off-session payments retain an unsupported mark alongside a private preview label. [Lines 45–59, 107–123]\n- For direct charges and destination charges with `on_behalf_of`, the merchant statement descriptor comes from the connected account. For destination charges without it, the descriptor comes from the platform. GrabPay does not guarantee its customer-facing appearance. [Lines 142–148]\n\nOn 2026-11-07, Stripe described instant provisional access and a platform descriptor by default for destination charges (lines 11–14, 18–33, 126–128). On 2026-12-29, Stripe describes immediate activation subject to review, adds business and access review guidance, and explicitly identifies the connected account as the descriptor source when a destination charge specifies `on_behalf_of` (lines 11–14, 18–44, 144–146). The November matrix marked Billing and off-session payments unsupported while listing Invoicing as supported (lines 91–105). December separates unsupported Subscriptions and Customer Portal from supported Invoicing and adds a private preview label to the still-crossed-out off-session entry (lines 107–123).\n\nEvidence — [[raw/stripe-payments-grabpay-2026-12-29|GrabPay payments, December 29]] · Account eligibility and access restrictions, lines 18–44. Stripe product support, lines 97–123. Transaction identifiers, lines 142–148.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\n[[stripe]] describes GrabPay as a single-use Southeast Asian stored-balance wallet. Customers authenticate a payment with a one-time password after a browser or webview redirect to GrabPay. The November capture labels access instant but provisional, payment confirmation immediate, and settlement on the standard payout schedule. Return to the business is an integration step, not proof of a successful PaymentIntent or settled funds. See [[stripe-wallets]]. [November raw lines 5-14, 110-122]\n\n## Eligibility and capability\n\n- The November page lists Singapore and Malaysia as both customer and Stripe-account business locations, with MYR and SGD presentment, domestic coverage and no cross-border support. It lists merchants and Connect platforms/marketplaces, B2B and B2C. This is documented scope, not confirmation that a particular account is enabled or a transaction will succeed. [November raw lines 16-33]\n- GrabPay is single-use: recurring payments, Billing, PaymentIntents with `setup_future_usage`, SetupIntents and off-session payments are marked unsupported. The May page explicitly excluded Checkout subscription and setup modes; keep that as a dated restriction, not an inference from November omission. Manual, partial, multi- and overcapture, extended/incremental/decremental/re-authorizations are also marked unsupported. [May raw lines 30-48, 61-71; November raw lines 34-48, 91-105]\n- The November matrix marks full-page Checkout, Payment Links, embedded form, Payment Element, in-app payments, Invoicing, Connect, Checkout Sessions and PaymentIntents supported. Express Checkout Element, Payment Method Messaging Element, Customer Portal, Radar, Terminal and Managed Payments are marked unsupported. The shorter May product list did not establish blanket non-support for omitted products. [May raw lines 61-71; November raw lines 81-105]\n\n## Customer and payment states\n\nThe customer selects GrabPay and authenticates at GrabPay using an OTP in a browser or webview. The November guide says authentication must complete within 15 minutes **of inactivity**; three incorrect OTP attempts fail authentication. Return to the website or app uses the configured return URL, URL scheme or universal link, where the integration displays the PaymentIntent success or failure result. The May capture described a website redirect; it did not cover these app return paths or time limits. A configured return path and provisional access do not prove the PaymentIntent result. [May raw lines 8-10; November raw lines 110-122]\n\nGrabPay authentication reduces fraud and unrecognized-transaction risk. Stripe describes no standard GrabPay dispute or chargeback process, and says a customer contacting GrabPay might be directed to the merchant for a full or partial refund. OTP does not establish that fraud, complaints or refunds are impossible. [May raw lines 100-102; November raw lines 75-79]\n\n## Refund lifecycle\n\nFull **and partial** refunds are supported in both captures; the prior source's claim that partial refunds were unnoted was incorrect even for May. The maximum submission window is 90 days from the original payment, subject to the merchant's return policy. Refunds are asynchronous and take up to five minutes to complete; the November page says they cannot be canceled after submission. They are separate credits, never reversals, returned by GrabPay to the original wallet balance or linked payment method. [May raw lines 50-52, 96-98; November raw lines 50-67]\n\nSubmission is not refund success or customer receipt. Track the Refund object's `status` in the Dashboard/API and `refund.updated` or `refund.failed` events; verify webhook signatures. A successful refund has `succeeded` status. If it `failed`, Stripe returns the amount to the Stripe balance and the business must refund the customer by another method. [May raw lines 96-98; November raw lines 69-73]\n\n## Transaction identity and branding\n\nStripe sends GrabPay a descriptor from the merchant and payment descriptors, formatted `<merchant descriptor> - <payment descriptor>` when both are present or `STRIPE` when neither is set. GrabPay does not guarantee how it appears to the customer. For Connect direct charges, the descriptor comes from the connected account; for destination charges, it comes from the platform by default. The Charge ID and PaymentIntent ID are separate Stripe IDs. The GrabPay transaction ID is `latest_charge.payment_method_details.grabpay.transaction_id` after expanding or retrieving the PaymentIntent's latest Charge. [November raw lines 124-130]\n\nUse GrabPay's linked brand guidelines when building a checkout page; its linked PDF and logo/button ZIP are navigation, whose current content was not reviewed here. Enable GrabPay in payment method settings for Stripe front-end products; a manually listed payment-method integration uses its separate configuration guide. The November pricing URL contains an `undefined` path segment and supports no fee inference. [May raw lines 104-106; November raw lines 15, 106-108, 132-138]\n\n## Raw Sources\n\n- [[raw/stripe-payments-grabpay-2026-12-29|December 29, 2026 · GrabPay payments]]\n\n- [[raw/stripe-payments-grabpay-2026-11-07|2026-11-07 full GrabPay overview]] — 138 lines; capabilities, refund and OTP states, descriptor and transaction ID\n- [[raw/stripe-grabpay-2025|2026-05-07 GrabPay overview]] — 106 lines; earlier redirect, Checkout restrictions, refund outcome and brand guidance\n",
+      "quotes": [
+        {
+          "text": "Payment method activation: Immediate, subject to review",
+          "location": "L12"
+        },
+        {
+          "text": "✗ Off-session payments (Private preview)",
+          "location": "L112"
+        },
+        {
+          "text": "When you specify `on_behalf_of` for a destination charge, it comes from the connected account.",
+          "location": "L146"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3903-route",
+            "target_path": "wiki/concepts/stripe-wallets.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-grabpay#December 29, 2026 · GrabPay payments|GrabPay payments]] — December 2026 GrabPay overview for domestic Singapore and Malaysia payments, access review and Connect statement descriptors",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-grabpay-2026-12-29.md",
+      "raw_sha256": "16a517aa4fe10c094dff2967df0685f0b2a4239d3c8b51d6edac7d22e9a8a46c",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 12,
+          "text": "Payment method activation: Immediate, subject to review"
+        },
+        {
+          "line": 112,
+          "text": "✗ Off-session payments (Private preview)"
+        },
+        {
+          "line": 146,
+          "text": "When you specify `on_behalf_of` for a destination charge, it comes from the connected account."
+        }
+      ],
+      "summary": "Stripe’s GrabPay guide covers single-use domestic wallet payments in Singapore and Malaysia with MYR or SGD presentment. Activation is immediate subject to review, and the merchant statement descriptor for Connect destination charges depends on `on_behalf_of`.",
+      "details": "- Check Stripe’s prohibited and restricted business requirements for Singapore and Malaysia. Ask Stripe support about additional website or policy requirements and whether restricted or disabled access can be reviewed. [Lines 18–44]\n- Recurring payments, subscriptions, manual capture, `setup_future_usage` and SetupIntents are unsupported. Invoicing is supported. Off-session payments retain an unsupported mark alongside a private preview label. [Lines 45–59, 107–123]\n- For direct charges and destination charges with `on_behalf_of`, the merchant statement descriptor comes from the connected account. For destination charges without it, the descriptor comes from the platform. GrabPay does not guarantee its customer-facing appearance. [Lines 142–148]",
+      "change": "On 2026-11-07, Stripe described instant provisional access and a platform descriptor by default for destination charges (lines 11–14, 18–33, 126–128). On 2026-12-29, Stripe describes immediate activation subject to review, adds business and access review guidance, and explicitly identifies the connected account as the descriptor source when a destination charge specifies `on_behalf_of` (lines 11–14, 18–44, 144–146). The November matrix marked Billing and off-session payments unsupported while listing Invoicing as supported (lines 91–105). December separates unsupported Subscriptions and Customer Portal from supported Invoicing and adds a private preview label to the still-crossed-out off-session entry (lines 107–123).",
+      "locator": "Account eligibility and access restrictions, lines 18–44. Stripe product support, lines 97–123. Transaction identifiers, lines 142–148.",
+      "caption": "December 2026 GrabPay overview for domestic Singapore and Malaysia payments, access review and Connect statement descriptors",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s 2026-12-29 GrabPay guide to assess and enable single-use domestic wallet payments. Both the Stripe account and customer must be in the supported Singapore or Malaysia market, cross-border payments are unsupported, and presentment currencies are MYR and SGD. Activation is immediate subject to review. For Stripe front-end products, enable GrabPay in payment method settings. Manually listed methods use the separate configuration guide (lines 9–14, 18–44, 150–154).",
+        "For Connect destination charges, check `on_behalf_of` before choosing which account’s merchant statement descriptor to expect. On 2026-11-07, Stripe said the platform supplied it by default (lines 126–128). On 2026-12-29, Stripe explicitly says the platform supplies it without `on_behalf_of` and the connected account supplies it with `on_behalf_of`. Direct charges still use the connected account, and GrabPay does not guarantee the displayed text (lines 144–146). December also adds access review and website policy guidance (November lines 12–33, December lines 12–44). The new private preview label on off-session payments retains the unsupported mark and establishes no account eligibility (November lines 100–105, December lines 107–112)."
+      ]
+    },
+    "review": {
+      "job_id": "S3903",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the dated comparison and both standalone answers. The chapter preserves domestic market limits, conditional activation, the unsupported off-session mark alongside its private preview label, and the Connect descriptor rules for each charge type. It distinguishes documented clarifications from changes in behavior. All three quotes match their stated locations. The reciprocal route identifies the correct dated chapter and scope. The local checks reported no findings, and independent review found no material omissions or conflicts.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3903-route"
+      ]
+    },
+    "review_sha256": "3dfe65a51e8bad142eaa830b9b5c7218a6da32f4e10de521701244999a040640",
+    "worker_sha256": "598ad127ae9d64c3a4d168889614e7aaa4e7a49d82f76556546e3e4424304337",
+    "baseline": "de33795ebc79423196a4b2e9f5d02e8381dfe9a1277dae1f2f6d6f1f4e9ecbb7"
+  }
+}

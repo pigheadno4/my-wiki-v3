@@ -1,0 +1,294 @@
+{
+  "source/1/checks.json": {
+    "job": "S1025",
+    "stage": "source",
+    "raw_sha256": "a93aad04293ba8e45a33cce3c12a6103d87d68d475d0225ecfc61f8887fdcb45",
+    "result_sha256": "63358c00da8e7dde4b897a91ac6c022c7d1f229cb10993eabc5ec6320f226341",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S1025",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-api-v2-core-accounts-retrieve.md",
+    "canonical_url": "https://docs.stripe.com/api/v2/core/accounts/retrieve",
+    "raw_path": "raw/stripe-api-v2-core-accounts-retrieve-2026-12-29.md",
+    "raw_sha256": "a93aad04293ba8e45a33cce3c12a6103d87d68d475d0225ecfc61f8887fdcb45",
+    "concept": "stripe-accounts-v2",
+    "source_baseline": "ba4c30d4d0f84ab9240ed9325e7c5d58836833e4e432cc4561142fd3827f998c",
+    "concept_baseline": "683fcbf378a943893de2d96e3204cb4e4711db64cd6ec065721b69e2dc638343"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S1025",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Retrieve an Accounts v2 Account API\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/core/accounts/retrieve\"\nraw_files:\n  - \"stripe-api-v2-core-accounts-retrieve-2026-12-29.md\"\n  - \"stripe-changelog-clover-2025-12-15-accounts-v2-responsibilities-2026-11-07.md\"\n  - \"stripe-api-v2-core-accounts-retrieve-2026-11-07.md\"\ntags: [stripe, accounts-v2, connect, api-reference]\n---\n\n## December 29, 2026 · Retrieve an account\n\nStripe’s `GET /v2/core/accounts/{id}` retrieves an Accounts v2 Account. The reference now distinguishes three HTTP 400 errors for reading a connected account’s KYC data.\n\nFor KYC read, distinguish an account that cannot accept the full service agreement (`kyc_access_full_service_agreement_not_supported`) from one that has not accepted it (`kyc_access_not_allowed_service_agreement`). Check separately for a country that does not support KYC sharing (`kyc_access_not_allowed_for_country`).\n\nThe 2026-11-07 error table omitted all three KYC read errors (lines 123–133). The 2026-12-29 table lists them (lines 123–136). Both captures retain the same optional `include` selectors and Account return type (lines 93–121 in each). The request example moves from `2026-10-28.endive` to `2026-12-16.endive`, and the response example changes `configuration.merchant.applied` from a timestamp to `true` and both country values from `us` to `US` (lines 14, 32, 61 and 70 in each). These examples alone establish no contract change or rollout date.\n\nEvidence — [[raw/stripe-api-v2-core-accounts-retrieve-2026-12-29|Retrieve an account, December 29]] · 2026-12-29 Request and Response lines 12–17, 30–32, 58–71, Parameters and Returns lines 93–121, Error Codes lines 123–136.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Retrieve an Account and select response fields\n\n`GET /v2/core/accounts/{id}` returns an Account. Its optional `include` array can expose `configuration.customer`, `configuration.merchant`, `configuration.recipient`, `defaults`, `future_requirements`, `identity`, and `requirements`. The Endive example uses indexed query fields to include defaults, identity and the merchant configuration. The response illustrates applied customer and merchant configurations while only the merchant configuration details appear. Its card capability is `restricted` with `requirements_past_due` and resolution `provide_info`. Those fields describe the fixture. (Raw lines 5–91 and 93–121.)\n\n- [[source-stripe-api-v2-core-accounts-object#November 2025 preview Accounts v2 future requirements]] — 2025-11-17.preview reference. Dated future requirements and include-dependent access.\n\n- [[source-stripe-api-authentication#November 2026 Connect authentication]] — Dated Connect authentication guide with connected-account context.\n\n### December 2025 preview Accounts v2 included responsibilities\n\nIn the December 15, 2025 preview, the response always includes `defaults.responsibilities` when `defaults` is selected in `include`. The object is present even when `fees_collector` and `losses_collector` are null, including when neither was set during Account Create or Update. Previously, the release says `requirements_collector` was not returned unless both other collector fields were present. Stripe directs existing preview integrations to accept the new response shape and handle null collector values. The note gives no full payload fixture, validation code, or presence rule when `defaults` is omitted from `include`. (December changelog lines 9–19.)\n\nThe REST row compresses one optional-to-required and two required-to-optional changes under `V2.Core.Account.defaults.responsibilities` without separately labeling the transitions. The prose supplies the named null-handling rules. Ruby, Python, PHP and Node.js list the transitions. Java, Go and .NET are marked unaffected in the change tables. The schema links and direct REST upgrade use `2025-12-15.preview`. The introduction separately dates Accounts v2 GA-channel availability to `2025-12-15.clover`. See [[source-stripe-api-v2-core-accounts-object#Identity, configurations, and access|Account configuration and defaults]], [[source-stripe-api-includable-response-values#Summary|include-dependent response values]], and [[stripe-index#Stripe API changelog navigation|Stripe API changelog navigation]]. (Lines 9, 23–74.)\n\n- [[source-stripe-api-v2-core-accounts-object#December 2025 preview Accounts v2 capability requested field removal]] — Related preview change removing the returned requested field from capability hashes.\n\n## Identifier and access errors\n\nThe reference lists HTTP 400 for v2 incompatibility and access, including the case that calls for a newer API version or Connect onboarding. It lists distinct errors for supplying a v1 Account ID or v1 Customer ID to Accounts v2, plus 404 `not_found`. The 429 account rate-limit description refers to update concurrency and gives no separate Retrieve threshold. (Raw lines 123–133.)\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-accounts-v2#Accounts and configurations|Accounts v2 account operations]]\n- [[source-stripe-api-v2-core-accounts-object|Accounts v2 Account Object]]\n- [[source-stripe-api-includable-response-values|API v2 response shaping]]\n- [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events|Accounts v2 customer interoperability]]\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-core-accounts-retrieve-2026-12-29|December 29, 2026 · Retrieve an account]]\n\n- [[raw/stripe-changelog-clover-2025-12-15-accounts-v2-responsibilities-2026-11-07|December 15, 2025 preview Accounts v2 included responsibilities changelog]]\n- [[raw/stripe-api-v2-core-accounts-retrieve-2026-11-07|November 2026 Accounts v2 Retrieve Account reference]]\n",
+    "quotes": [
+      {
+        "text": "The connected account is not capable of accepting the full service agreement required for KYC read.",
+        "location": "L129"
+      },
+      {
+        "text": "The connected account’s country doesn’t support sharing KYC data via KYC read.",
+        "location": "L130"
+      },
+      {
+        "text": "The connected account hasn’t accepted the full service agreement required for KYC read.",
+        "location": "L131"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S1025-route",
+          "target_path": "wiki/concepts/stripe-accounts-v2.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-api-v2-core-accounts-retrieve#December 29, 2026 · Retrieve an account|Retrieve an account]] — Stripe Accounts v2 Retrieve an account REST reference covering response field selection and connected-account KYC read errors.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-api-v2-core-accounts-retrieve-2026-12-29.md",
+    "raw_sha256": "a93aad04293ba8e45a33cce3c12a6103d87d68d475d0225ecfc61f8887fdcb45",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S1025",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The existing retrieval guidance at topic line 18 remains supported by both captures. The source and both answers accurately distinguish the three newly documented connected-account KYC read errors from the unchanged optional selectors, Account return type and identifier restrictions. The dated example changes are correctly qualified without inferring a contract change or rollout. All three quotes match current lines 129–131 exactly. The reciprocal caption and destination are accurate. No material omissions, conflicts or local findings remain.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S1025-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T15:33:26+00:00",
+    "job": "S1025",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7cb595485f237fcf86057990af63676b7c116df3b5ba8b2a8d9cd1c0bb38082a",
+    "deadline": 165,
+    "bytes": 56656,
+    "thread_sha256": "7e20a6a03ba415d93f2d7168a92d62946c96478874411056cbcfcfdb9e53b7a7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21605,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:39+00:00",
+    "elapsed": 13.267179833026603,
+    "answer": "feab34d2ac742a47deb727a0370d7ab3ef0da6c7c2e1e5cf15deb99f9bf6f317"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T15:33:26+00:00",
+    "job": "S1025",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "7cb595485f237fcf86057990af63676b7c116df3b5ba8b2a8d9cd1c0bb38082a",
+    "deadline": 165,
+    "bytes": 56656,
+    "thread_sha256": "7e20a6a03ba415d93f2d7168a92d62946c96478874411056cbcfcfdb9e53b7a7",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21605,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 169,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T15:33:39+00:00",
+    "elapsed": 13.267179833026603,
+    "answer": "feab34d2ac742a47deb727a0370d7ab3ef0da6c7c2e1e5cf15deb99f9bf6f317"
+  },
+  "source/1/topic-review.json": {
+    "job": "S1025",
+    "attempt": 1,
+    "at": "2026-12-29T15:33:39+00:00",
+    "topic": "wiki/concepts/stripe-accounts-v2.md",
+    "comparison": "34796e53f75333989498fabc28370f9ca184633ccd3fc6f225ca76c542c9aeaf",
+    "review": "feab34d2ac742a47deb727a0370d7ab3ef0da6c7c2e1e5cf15deb99f9bf6f317",
+    "reason": "Topic clear. The existing retrieval guidance at topic line 18 remains supported by both captures. The source and both answers accurately distinguish the three newly documented connected-account KYC read errors from the unchanged optional selectors, Account return type and identifier restrictions. The dated example changes are correctly qualified without inferring a contract change or rollout. All three quotes match current lines 129–131 exactly. The reciprocal caption and destination are accurate. No material omissions, conflicts or local findings remain.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 129,
+        "text": "The connected account is not capable of accepting the full service agreement required for KYC read."
+      },
+      {
+        "line": 130,
+        "text": "The connected account’s country doesn’t support sharing KYC data via KYC read."
+      },
+      {
+        "line": 131,
+        "text": "The connected account hasn’t accepted the full service agreement required for KYC read."
+      }
+    ],
+    "summary": "Stripe’s `GET /v2/core/accounts/{id}` retrieves an Accounts v2 Account. The reference now distinguishes three HTTP 400 errors for reading a connected account’s KYC data.",
+    "details": "For KYC read, distinguish an account that cannot accept the full service agreement (`kyc_access_full_service_agreement_not_supported`) from one that has not accepted it (`kyc_access_not_allowed_service_agreement`). Check separately for a country that does not support KYC sharing (`kyc_access_not_allowed_for_country`).",
+    "change": "The 2026-11-07 error table omitted all three KYC read errors (lines 123–133). The 2026-12-29 table lists them (lines 123–136). Both captures retain the same optional `include` selectors and Account return type (lines 93–121 in each). The request example moves from `2026-10-28.endive` to `2026-12-16.endive`, and the response example changes `configuration.merchant.applied` from a timestamp to `true` and both country values from `us` to `US` (lines 14, 32, 61 and 70 in each). These examples alone establish no contract change or rollout date.",
+    "locator": "2026-12-29 Request and Response lines 12–17, 30–32, 58–71, Parameters and Returns lines 93–121, Error Codes lines 123–136.",
+    "caption": "Stripe Accounts v2 Retrieve an account REST reference covering response field selection and connected-account KYC read errors.",
+    "definition": "",
+    "answers": [
+      "Use Stripe’s `GET /v2/core/accounts/{id}` with an Accounts v2 Account ID to retrieve that Account. A v1 Account or Customer ID is invalid. Use the optional `include` array to expose additional fields. For KYC read, the connected account’s country must support KYC sharing and the account must be able to accept and have accepted the full service agreement (2026-12-29, lines 7–17, 93–121 and 127–134).",
+      "For Stripe Accounts v2 retrieval, the 2026-11-07 error table lacked the three KYC read errors (lines 123–133). The 2026-12-29 table distinguishes inability to accept the full service agreement, unsupported country and missing acceptance (lines 129–131). Handle these HTTP 400 cases separately. The optional `include` values and Account return type stayed the same (both dates, lines 93–121). The example version changed from `2026-10-28.endive` to `2026-12-16.endive`, `configuration.merchant.applied` changed from a timestamp to `true`, and `identity.business_details.address.country` and `identity.country` changed from `us` to `US` (both dates, lines 14, 32, 61 and 70). Verify parsing against the version you use before changing it. The examples alone establish no new validation rule or rollout date."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:02:52+00:00",
+    "job": "S1025",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ff6483a9a5cc89fda9834481d131b4371a2f3e996569324791b2d32a8d56e04b",
+    "deadline": 165,
+    "bytes": 32188,
+    "thread_sha256": "39c543884cd9f68633527a2df52eda34aac436c3ba532396ad3d5a71db2958da",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16001,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 709,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:03:16+00:00",
+    "elapsed": 24.159770916914567,
+    "answer": "54cefb0b85e89f02ccadfaf6a6e64260ce450d9e421fe64b21a9758cf4134460"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:02:52+00:00",
+    "job": "S1025",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ff6483a9a5cc89fda9834481d131b4371a2f3e996569324791b2d32a8d56e04b",
+    "deadline": 165,
+    "bytes": 32188,
+    "thread_sha256": "39c543884cd9f68633527a2df52eda34aac436c3ba532396ad3d5a71db2958da",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16001,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 709,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:03:16+00:00",
+    "elapsed": 24.159770916914567,
+    "answer": "54cefb0b85e89f02ccadfaf6a6e64260ce450d9e421fe64b21a9758cf4134460"
+  },
+  "source/approved.json": {
+    "job": "S1025",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S1025",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"November 2026 Retrieve an Accounts v2 Account API\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/v2/core/accounts/retrieve\"\nraw_files:\n  - \"stripe-api-v2-core-accounts-retrieve-2026-12-29.md\"\n  - \"stripe-changelog-clover-2025-12-15-accounts-v2-responsibilities-2026-11-07.md\"\n  - \"stripe-api-v2-core-accounts-retrieve-2026-11-07.md\"\ntags: [stripe, accounts-v2, connect, api-reference]\n---\n\n## December 29, 2026 · Retrieve an account\n\nStripe’s `GET /v2/core/accounts/{id}` retrieves an Accounts v2 Account. The reference now distinguishes three HTTP 400 errors for reading a connected account’s KYC data.\n\nFor KYC read, distinguish an account that cannot accept the full service agreement (`kyc_access_full_service_agreement_not_supported`) from one that has not accepted it (`kyc_access_not_allowed_service_agreement`). Check separately for a country that does not support KYC sharing (`kyc_access_not_allowed_for_country`).\n\nThe 2026-11-07 error table omitted all three KYC read errors (lines 123–133). The 2026-12-29 table lists them (lines 123–136). Both captures retain the same optional `include` selectors and Account return type (lines 93–121 in each). The request example moves from `2026-10-28.endive` to `2026-12-16.endive`, and the response example changes `configuration.merchant.applied` from a timestamp to `true` and both country values from `us` to `US` (lines 14, 32, 61 and 70 in each). These examples alone establish no contract change or rollout date.\n\nEvidence — [[raw/stripe-api-v2-core-accounts-retrieve-2026-12-29|Retrieve an account, December 29]] · 2026-12-29 Request and Response lines 12–17, 30–32, 58–71, Parameters and Returns lines 93–121, Error Codes lines 123–136.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Retrieve an Account and select response fields\n\n`GET /v2/core/accounts/{id}` returns an Account. Its optional `include` array can expose `configuration.customer`, `configuration.merchant`, `configuration.recipient`, `defaults`, `future_requirements`, `identity`, and `requirements`. The Endive example uses indexed query fields to include defaults, identity and the merchant configuration. The response illustrates applied customer and merchant configurations while only the merchant configuration details appear. Its card capability is `restricted` with `requirements_past_due` and resolution `provide_info`. Those fields describe the fixture. (Raw lines 5–91 and 93–121.)\n\n- [[source-stripe-api-v2-core-accounts-object#November 2025 preview Accounts v2 future requirements]] — 2025-11-17.preview reference. Dated future requirements and include-dependent access.\n\n- [[source-stripe-api-authentication#November 2026 Connect authentication]] — Dated Connect authentication guide with connected-account context.\n\n### December 2025 preview Accounts v2 included responsibilities\n\nIn the December 15, 2025 preview, the response always includes `defaults.responsibilities` when `defaults` is selected in `include`. The object is present even when `fees_collector` and `losses_collector` are null, including when neither was set during Account Create or Update. Previously, the release says `requirements_collector` was not returned unless both other collector fields were present. Stripe directs existing preview integrations to accept the new response shape and handle null collector values. The note gives no full payload fixture, validation code, or presence rule when `defaults` is omitted from `include`. (December changelog lines 9–19.)\n\nThe REST row compresses one optional-to-required and two required-to-optional changes under `V2.Core.Account.defaults.responsibilities` without separately labeling the transitions. The prose supplies the named null-handling rules. Ruby, Python, PHP and Node.js list the transitions. Java, Go and .NET are marked unaffected in the change tables. The schema links and direct REST upgrade use `2025-12-15.preview`. The introduction separately dates Accounts v2 GA-channel availability to `2025-12-15.clover`. See [[source-stripe-api-v2-core-accounts-object#Identity, configurations, and access|Account configuration and defaults]], [[source-stripe-api-includable-response-values#Summary|include-dependent response values]], and [[stripe-index#Stripe API changelog navigation|Stripe API changelog navigation]]. (Lines 9, 23–74.)\n\n- [[source-stripe-api-v2-core-accounts-object#December 2025 preview Accounts v2 capability requested field removal]] — Related preview change removing the returned requested field from capability hashes.\n\n## Identifier and access errors\n\nThe reference lists HTTP 400 for v2 incompatibility and access, including the case that calls for a newer API version or Connect onboarding. It lists distinct errors for supplying a v1 Account ID or v1 Customer ID to Accounts v2, plus 404 `not_found`. The 429 account rate-limit description refers to update concurrency and gives no separate Retrieve threshold. (Raw lines 123–133.)\n\n## Related Pages\n\n- [[stripe|Stripe]]\n- [[stripe-accounts-v2#Accounts and configurations|Accounts v2 account operations]]\n- [[source-stripe-api-v2-core-accounts-object|Accounts v2 Account Object]]\n- [[source-stripe-api-includable-response-values|API v2 response shaping]]\n- [[source-stripe-accounts-v2-use-accounts-as-customers#Interoperability and events|Accounts v2 customer interoperability]]\n\n## Raw Sources\n\n- [[raw/stripe-api-v2-core-accounts-retrieve-2026-12-29|December 29, 2026 · Retrieve an account]]\n\n- [[raw/stripe-changelog-clover-2025-12-15-accounts-v2-responsibilities-2026-11-07|December 15, 2025 preview Accounts v2 included responsibilities changelog]]\n- [[raw/stripe-api-v2-core-accounts-retrieve-2026-11-07|November 2026 Accounts v2 Retrieve Account reference]]\n",
+      "quotes": [
+        {
+          "text": "The connected account is not capable of accepting the full service agreement required for KYC read.",
+          "location": "L129"
+        },
+        {
+          "text": "The connected account’s country doesn’t support sharing KYC data via KYC read.",
+          "location": "L130"
+        },
+        {
+          "text": "The connected account hasn’t accepted the full service agreement required for KYC read.",
+          "location": "L131"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S1025-route",
+            "target_path": "wiki/concepts/stripe-accounts-v2.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-api-v2-core-accounts-retrieve#December 29, 2026 · Retrieve an account|Retrieve an account]] — Stripe Accounts v2 Retrieve an account REST reference covering response field selection and connected-account KYC read errors.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-api-v2-core-accounts-retrieve-2026-12-29.md",
+      "raw_sha256": "a93aad04293ba8e45a33cce3c12a6103d87d68d475d0225ecfc61f8887fdcb45",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 129,
+          "text": "The connected account is not capable of accepting the full service agreement required for KYC read."
+        },
+        {
+          "line": 130,
+          "text": "The connected account’s country doesn’t support sharing KYC data via KYC read."
+        },
+        {
+          "line": 131,
+          "text": "The connected account hasn’t accepted the full service agreement required for KYC read."
+        }
+      ],
+      "summary": "Stripe’s `GET /v2/core/accounts/{id}` retrieves an Accounts v2 Account. The reference now distinguishes three HTTP 400 errors for reading a connected account’s KYC data.",
+      "details": "For KYC read, distinguish an account that cannot accept the full service agreement (`kyc_access_full_service_agreement_not_supported`) from one that has not accepted it (`kyc_access_not_allowed_service_agreement`). Check separately for a country that does not support KYC sharing (`kyc_access_not_allowed_for_country`).",
+      "change": "The 2026-11-07 error table omitted all three KYC read errors (lines 123–133). The 2026-12-29 table lists them (lines 123–136). Both captures retain the same optional `include` selectors and Account return type (lines 93–121 in each). The request example moves from `2026-10-28.endive` to `2026-12-16.endive`, and the response example changes `configuration.merchant.applied` from a timestamp to `true` and both country values from `us` to `US` (lines 14, 32, 61 and 70 in each). These examples alone establish no contract change or rollout date.",
+      "locator": "2026-12-29 Request and Response lines 12–17, 30–32, 58–71, Parameters and Returns lines 93–121, Error Codes lines 123–136.",
+      "caption": "Stripe Accounts v2 Retrieve an account REST reference covering response field selection and connected-account KYC read errors.",
+      "definition": "",
+      "answers": [
+        "Use Stripe’s `GET /v2/core/accounts/{id}` with an Accounts v2 Account ID to retrieve that Account. A v1 Account or Customer ID is invalid. Use the optional `include` array to expose additional fields. For KYC read, the connected account’s country must support KYC sharing and the account must be able to accept and have accepted the full service agreement (2026-12-29, lines 7–17, 93–121 and 127–134).",
+        "For Stripe Accounts v2 retrieval, the 2026-11-07 error table lacked the three KYC read errors (lines 123–133). The 2026-12-29 table distinguishes inability to accept the full service agreement, unsupported country and missing acceptance (lines 129–131). Handle these HTTP 400 cases separately. The optional `include` values and Account return type stayed the same (both dates, lines 93–121). The example version changed from `2026-10-28.endive` to `2026-12-16.endive`, `configuration.merchant.applied` changed from a timestamp to `true`, and `identity.business_details.address.country` and `identity.country` changed from `us` to `US` (both dates, lines 14, 32, 61 and 70). Verify parsing against the version you use before changing it. The examples alone establish no new validation rule or rollout date."
+      ]
+    },
+    "review": {
+      "job_id": "S1025",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The existing retrieval guidance at topic line 18 remains supported by both captures. The source and both answers accurately distinguish the three newly documented connected-account KYC read errors from the unchanged optional selectors, Account return type and identifier restrictions. The dated example changes are correctly qualified without inferring a contract change or rollout. All three quotes match current lines 129–131 exactly. The reciprocal caption and destination are accurate. No material omissions, conflicts or local findings remain.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S1025-route"
+      ]
+    },
+    "review_sha256": "feab34d2ac742a47deb727a0370d7ab3ef0da6c7c2e1e5cf15deb99f9bf6f317",
+    "worker_sha256": "54cefb0b85e89f02ccadfaf6a6e64260ce450d9e421fe64b21a9758cf4134460",
+    "baseline": "ba4c30d4d0f84ab9240ed9325e7c5d58836833e4e432cc4561142fd3827f998c"
+  }
+}

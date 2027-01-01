@@ -1,0 +1,84 @@
+{
+  "job_id": "issuing-stablecoin-cards-how-it-works",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/issuing/stablecoin-cards/how-it-works",
+  "raw_path": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md",
+  "raw_sha256": "261bbc1710a3f6a09b299c4dc9dbba39c16136393b0084cfa5c88871b7c85198",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 104
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Pulls funds onchain from the linked wallet at authorization and returns funds for refunds, reversals, and expired authorizations.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:33"
+    },
+    {
+      "text": "The Stripe API uses form-encoded requests, and the Bridge API uses JSON.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:47"
+    },
+    {
+      "text": "Each onchain pull or return that Bridge submits for the authorization or transaction.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:68"
+    },
+    {
+      "text": "They’re off by default, and Stripe can turn them on for your program.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:81"
+    },
+    {
+      "text": "If the captured amount differs from the authorized amount, Bridge pulls or returns the difference onchain.",
+      "location": "raw/stripe-issuing-stablecoin-cards-how-it-works-2026-11-07.md:102"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "PSP Indexes",
+      "finding": "Navigates to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Issuing stablecoin cards",
+      "finding": "Indexes existing Bridge program setup, contract security, reserves and non-custodial approvals."
+    },
+    {
+      "path": "wiki/concepts/stripe-issuing.md",
+      "scope": "Funding and Authorizations and transactions",
+      "finding": "Already routes Bridge setup, approval architecture and optional reserve readback."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-bridge-stablecoin-cards.md",
+      "scope": "Overview, Consumer and commercial onboarding, and Card and wallet funding",
+      "finding": "Already establishes program onboarding, connected account and Cardholder ownership, authorization-time wallet pull, active approval and wallet eligibility. Its USD card-creation setup does not generalize the separate settlement description."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-bridge-stablecoin-cards-hold-details.md",
+      "scope": "Overview and Settlement reconciliation",
+      "finding": "Covers preview hold readback, reserves and separate fee receipts and reconciliation."
+    },
+    {
+      "path": "wiki/sources/source-stripe-issuing-bridge-stablecoin-cards-noncustodial-wallets.md",
+      "scope": "Sandbox testing paragraph",
+      "finding": "Uses `crypto_transactions` on the Authorization for the narrower sandbox test scenario."
+    }
+  ],
+  "findings": [
+    "Bridge-backed route uses Stripe for the card issuing and processing platform, network authorizations/webhooks and dispute tools, Bridge for verification, cards endorsement, wallet pull/returns and monthly statements, and optional Privy for non-custodial wallets and consumer prebuilt components. A partner bank or Stripe entity issues via Visa/Mastercard according to cardholder location. Stripe financial accounts are a distinct Stripe-only API/Dashboard route (raw lines 9-43).",
+    "Stripe request form encoding and Bridge JSON are distinct. The task table places onboarding/wallet funding/statement APIs on Bridge, and commercial Cardholder/card and dispute/transaction resources on Stripe. `crypto_wallet` links a Card to funding, while `crypto_transactions` on Authorization and Transaction exposes Bridge pulls or returns. Consumer Cardholder is Bridge-managed and read-only, and commercial Connect creates business Cardholders with the `Stripe-Account` header (raw lines 45-79).",
+    "Both program types support Bridge and supported non-custodial wallets. Real-time authorization is off by default, enabled by Stripe, depends on wallet type rather than program type, and for non-custodial wallets requires chains that confirm quickly enough (raw lines 70-81).",
+    "The detailed purchase sequence says USD or OUSD settlement, spending controls, sufficient balance, and active approval for non-custodial wallets before an authorization-time Bridge pull. Stripe emits `issuing_authorization.created` after approval. On capture Stripe creates a Transaction and Bridge pulls or returns differences. A reserve can exceed authorized amount for categories such as restaurants (raw lines 83-104)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "A material extension to the existing Bridge integration page supplies operational role/API boundaries, `crypto_transactions` mapping on both objects, wallet-specific opt-in and capture-difference lifecycle that cannot be recovered from the existing setup alone.",
+  "proposed_routing": "Add a dated roles, object mapping and purchase lifecycle section to wiki/sources/source-stripe-issuing-bridge-stablecoin-cards.md, keeping original setup and USD Card creation separately scoped. Link it from Stripe Issuing Funding and the provider Issuing stablecoin cards group, with the separate hold, custody and financial account routes as navigation.",
+  "uncertainties": [
+    "The capture does not state exact supported chains or confirmation threshold, which conditions choose USD versus OUSD, exact note delivery, or outcomes for an individual account. Privy prebuilt consumer components are optional.",
+    "Preserve purchase settlement units separately from Card Create currency/stablecoin denomination. The architecture and purchase sequence are documented behavior, with no live example asserted."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/issuing/stablecoin-cards/how-it-works describes a Bridge-based program with Stripe supplying the card issuing and processing platform. A partner sponsor bank or a Stripe entity issues the cards on Visa or Mastercard according to the cardholder’s location (raw lines 15-25). Bridge handles KYC/KYB, endorsement, onchain pulls/returns and monthly statements, and Privy optionally offers wallets and consumer components. A separate Stripe financial-account route uses only Stripe APIs and Dashboard (raw lines 9-43). Stripe's request format is form-encoded and Bridge's is JSON. Consumer Bridge creates a read-only Cardholder with `stripe_cardholder_id`, while commercial Bridge creates a connected account with `stripe_account_id` and the platform creates authorized-user Cardholders with `Stripe-Account`. Card `crypto_wallet` points to funding and Authorization/Transaction `crypto_transactions` expose Bridge movements (raw lines 45-79). Real-time authorization is wallet-dependent, off by default, can be enabled by Stripe, and for non-custodial wallets is available only for chains with sufficient confirmation speed (raw lines 70-81). The purchase sequence says USD or OUSD settlement, spending controls and sufficient funds plus active approval for non-custodial wallets before an authorization pull, the created event after approval, then a captured transaction that may pull or return the difference and possible reserve (raw lines 83-104). The capture does not specify chain thresholds, settlement selection or account eligibility.",
+    "Q2": "https://docs.stripe.com/issuing/stablecoin-cards/how-it-works should be source_required as a dated addition to the existing Bridge stablecoin Issuing source. That source covers onboarding and wallet setup and separate hold and approval pages handle detailed fields. This capture adds the provider-specific API encoding/dashboard map, statement ownership and `crypto_transactions` attribution across objects, wallet-based authorization gating, and the authorization versus capture movement sequence (raw lines 27-68, raw lines 70-81 and raw lines 83-104). Link precise headings from the Issuing concept Funding route and provider stablecoin group. Preserve Stripe's issuing and processing platform role separately from the location-dependent issuer: a partner sponsor bank or Stripe entity issues the cards on Visa or Mastercard (raw lines 15-25). Also retain the optional consumer Privy path, the Stripe-only financial-account exception and the distinction between settlement denomination and configured Card currency. Linked financial account, wallet, fee and event guides are separate navigation (raw lines 9-11, raw lines 36-43, raw line 81 and raw line 104)."
+  }
+}

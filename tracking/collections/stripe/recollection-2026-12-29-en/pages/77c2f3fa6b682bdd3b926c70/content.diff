@@ -1,0 +1,119 @@
+--- raw/stripe-payments-swish-2026-11-07.md
++++ raw/stripe-payments-swish-2026-12-29.md
+@@ -6,8 +6,8 @@
+ 
+ You get [immediate notification](https://docs.stripe.com/payments/payment-methods.md#payment-notification) on whether the payment succeeded or failed.
+ Payment method family: Real-time payments
+-Usability: Single-use
+-Access type: Instant provisional access
++Single-use or reusable: Single-use
++Payment method activation: Immediate, subject to review
+ Payment confirmation timing: Immediate
+ Settlement timing: Standard payout schedule
+ Pricing: https://stripe.com/en-se/pricing/local-payment-methods#swish
+@@ -31,7 +31,6 @@
+ 
+ ### Account eligibility
+ Business location: AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, IE, IS, IT, LI, LT, LU, LV, NL, NO, PL, RO, SE, SI, SK
+-Account type: ✓ Merchant, ✓ Platform or marketplace (Connect)
+ Business model: ✗ B2B, ✓ B2C
+ Business category: View list of prohibited and restricted business categories
+ Review the list of *merchant category codes* (A Merchant Category Code (MCC) is a four-digit number that classifies the type of goods or services a business offers) that are prohibited or restricted for Swish.
+@@ -84,7 +83,7 @@
+ ### Payment support
+ Customer location: SE
+ Presentment currency: SEK
+-Geographic coverage: ✓ Domestic, ✓ Crossborder
++Cross-border payments: Supported
+ Transaction limits: Minimum amount: 3.00 SEK
+ 
+ Maximum amount: 150,000.00 SEK
+@@ -113,23 +112,23 @@
+   ✗ Flexible extended authorizations
+   ✗ Incremental authorizations
+   ✗ Decremental authorizations
+-  ✗ Re-authorizations
++  ✗ Reauthorizations
+ 
+ Payment captures:
+   ✗ Manual capture
+   ✗ Partial capture
+-  ✗ Multi-capture
+-  ✗ Over-capture
++  ✗ Multicapture
++  ✗ Overcapture
+ 
+ Refunds:
++  ✓ Full refunds
+   ✓ Partial refunds
+-  ✓ Full refunds
+   Submission window: 1 year
+   Processing time: 
+ 
+ Disputes:
++  ✗ Full disputes
+   ✗ Partial disputes
+-  ✗ Full disputes
+ ### Refunds 
+ 
+ You can refund Swish charges up to 365 days after the payment completes. Refunds usually take a few minutes to complete. Swish supports full, partial, and multiple partial refunds. The total amount of all refunds can’t exceed the amount of the original payment.
+@@ -142,7 +141,12 @@
+ 
+ To check a refund’s status, open the payment in the [Dashboard](https://dashboard.stripe.com/payments) and click **View details** on the refund entry. You can also [retrieve the Refund object](https://docs.stripe.com/api/refunds/retrieve.md) and check its `status` field.
+ 
+-Stripe notifies you of the final status through a `refund.updated` or `refund.failed` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests) event. When a refund succeeds, the [Refund object’s](https://docs.stripe.com/api/refunds/object.md) status changes to `succeeded`. If the refund fails, its status changes to `failed` and Stripe returns the amount to your Stripe balance. You must then refund the customer using another method.
++Stripe sends a `refund.updated` or `refund.failed` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination) event to notify you of the refund’s final status. Check the [Refund object](https://docs.stripe.com/api/refunds/object.md) status:
++
++- `succeeded`: The refund succeeded.
++- `failed`: Stripe returns the refund amount to your Stripe balance. You must refund the customer using another method.
++
++[Verify webhook signatures](https://docs.stripe.com/webhooks.md#verify-events) to confirm that events came from Stripe. You can also use Stripe’s [public IP addresses](https://docs.stripe.com/ips.md) for network allowlisting.
+ 
+ ### Disputes 
+ 
+@@ -155,22 +159,26 @@
+   ✓ Embedded form
+   ✓ Payment Element
+   ✗ Express Checkout Element
++  ✗ Payment Method Messaging Element
+   ✓ In-app payments
+-
+-Products:
+-  ✗ Managed Payments
+-  ✗ Billing
+-  ✗ Invoicing
+-  ✗ Customer Portal
+-  ✗ Radar
+-  ✗ Terminal
+-  ✓ Connect
+ 
+ APIs:
+   ✓ Checkout Sessions (Recommended)
+   ✓ Payment Intents
+   ✗ Payment Intents with setup_future_usage
+   ✗ Setup Intents
++  ✗ Off-session payments (Private preview)
++
++Billing:
++  ✗ Subscriptions
++  ✗ Invoicing
++  ✗ Customer Portal
++
++Additional products:
++  ✗ Managed Payments
++  ✗ Radar
++  ✗ Terminal
++  ✓ Connect
+ ### Product limitations 
+ 
+ Review these limitations before you add Swish to your integration:
+@@ -240,6 +248,6 @@
+ 
+ ## Enable Swish 
+ 
+-If you use the Stripe front-end products, enable Swish in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). Stripe automatically determines which payment methods are most relevant to each customer.
+-
+-If your integration requires manually listing payment methods, learn how to [manually configure Swish as a payment method](https://docs.stripe.com/payments/swish/accept-a-payment.md).
++If you use Stripe front-end products, enable Swish in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods). Stripe automatically determines which payment methods are most relevant to each customer.
++
++If your integration lists payment methods manually, learn how to [configure Swish as a payment method](https://docs.stripe.com/payments/swish/accept-a-payment.md).

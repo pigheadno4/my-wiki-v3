@@ -1,0 +1,81 @@
+{
+  "job_id": "api-subscription-items-update",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/subscription_items/update",
+  "raw_path": "raw/stripe-api-subscription-items-update-2026-11-07.md",
+  "raw_sha256": "96f237fee014ec7bbaaa800506b60a2ec504a0f4a4a68f5f8d5677f21211ac37",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 70
+    },
+    {
+      "start": 71,
+      "end": 143
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Transition the subscription to `status=past_due` if payment fails.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:103"
+    },
+    {
+      "text": "You must request explicit confirmation of the Invoice’s PaymentIntent.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:106"
+    },
+    {
+      "text": "If payment fails, return an HTTP `402` status code and don’t update the subscription.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:109"
+    },
+    {
+      "text": "which applies only if the payment eventually succeeds.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:112"
+    },
+    {
+      "text": "When changing a subscription item’s price, `quantity` is set to 1 unless a `quantity` parameter is provided.",
+      "location": "raw/stripe-api-subscription-items-update-2026-11-07.md:115"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–11",
+      "finding": "Routes Stripe material to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 633, 639–641 and 706",
+      "finding": "Indexes subscription change, proration, and pending-update topics."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-change-price.md",
+      "scope": "lines 31–43 and 55–58",
+      "finding": "Covers direct item changes, quantity reset and invoicing. The direct item API's complete payment behavior options are absent."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-modify.md",
+      "scope": "lines 19–34",
+      "finding": "Distinguishes metadata from billable changes and describes pending updates."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-prorations.md",
+      "scope": "lines 36–48",
+      "finding": "Gives proration triggers and modes separately from payment-failure options."
+    }
+  ],
+  "findings": [
+    "Update by item ID accepts an existing price or inline price_data for a price change; omit both to keep it. Changing Price resets quantity to one unless supplied.",
+    "For an update requiring payment with charge_automatically, the endpoint documents four payment behaviors with distinct payment attempts, failure states, and update effects.",
+    "The versioned metadata fixture does not demonstrate a payment attempt or proration. Its prerequisite Price amount differs from the returned Price amount."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing guides explain price changes and pending updates but omit the direct item endpoint's payment behavior decision points and inline price alternative.",
+  "proposed_routing": "Add a dated Subscription Item Update section alongside the direct item change route; link proration and pending update sources.",
+  "uncertainties": [
+    "The example's price amount differs from its prerequisite. Exact attribute/method eligibility for pending updates and immediate-invoice conditions require their own references."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/subscription_items/update documents POST /v1/subscription_items/{id}. Provide price or price_data for a price change, or neither to leave price as is; a price change resets quantity to 1 unless supplied (raw lines 29-32 and raw lines 79-118). Only for updates requiring payment under charge_automatically, allow_incomplete (default since 2019-03-14) moves the subscription to past_due on failure and describes configured retries and additional action. default_incomplete moves it to past_due when payment is required without attempting payment and needs explicit Invoice PaymentIntent confirmation; auto_advance is false. error_if_incomplete returns HTTP 402 and does not update on failure, with unsupported user-action flows. pending_if_incomplete stages a change on failure that applies only if payment eventually succeeds, with attribute and method limits (raw lines 96-112). Proration defaults to create_prorations; always_invoice invoices prorations immediately, none suppresses their creation in this request, and proration_date can reuse preview timing (raw lines 120-133). The Stripe-Version 2026-10-28.endive fixture changes metadata and does not demonstrate payment or price changes (raw lines 19-32 and raw lines 37-76).",
+    "Q2": "https://docs.stripe.com/api/subscription_items/update is source_required as an endpoint-specific addition to the existing subscription change and proration routes. These already explain quantity reset and pricing changes. The raw adds direct-item price_data and the exact four payment choices, especially the explicit confirmation/auto_advance distinction and 402 no-update path (raw lines 99-118). Preserve how payment behavior differs from proration, and keep the linked method eligibility and immediate-invoice conditions navigational (raw lines 111-112 and raw lines 120-133). The Stripe-Version 2026-10-28.endive metadata fixture establishes no collected payment; its example prerequisite Price is 2000 while the illustrated Price is 1000 (raw lines 19-32 and raw lines 37-76)."
+  }
+}

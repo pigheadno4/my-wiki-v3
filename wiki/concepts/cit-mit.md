@@ -48,6 +48,8 @@ Mastercard is introducing a Transaction Link ID (TLID) requirement:
 
 TLID: 22-char alphanumeric case-sensitive identifier; runs in parallel with NTID. Stripe stores and propagates TLIDs automatically. See [[source-stripe-mastercard-tlid]].
 
+- [[source-stripe-api-charges-object#June 2026 Dahlia Mastercard and Maestro Charge transaction link ID|June 2026 Dahlia Mastercard and Maestro Charge transaction link ID]] — Dahlia Charge readback for the Mastercard and Maestro transaction link ID, including authorization population and nullability.
+
 ## Sources
 
 - [[source-stripe-cit-mit]] — primary source: CIT/MIT definitions, MIT compliance, card brand change rules

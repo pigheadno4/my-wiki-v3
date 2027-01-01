@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S0038",
+    "stage": "source",
+    "raw_sha256": "3a5e73a7b9c8bd24b95269d74940f16e9d1878a803485f985b2e378d987897ab",
+    "result_sha256": "b276a18c0448a31bf81c88fbf086accfb02b4576a51f156ea547479a340796b3",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S0038",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-agentic-commerce-sellers-use-cases-retail-ucp.md",
+    "canonical_url": "https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp",
+    "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29.md",
+    "raw_sha256": "3a5e73a7b9c8bd24b95269d74940f16e9d1878a803485f985b2e378d987897ab",
+    "concept": "stripe-agentic-commerce",
+    "source_baseline": "4677087812e99521b65de5d449f7b47bf06437b4268c1c5e7d6c767412aadc0c",
+    "concept_baseline": "63e9aa44cc0248d3a4ba2071524283de1faaad456643c3654c9d9aab66b5dd59"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S0038",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Accept Stripe payments in your own UCP checkout\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp\"\nraw_files:\n  - \"stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29.md\"\n  - \"stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md\"\ntags: [stripe, agentic-commerce, retail, ucp, checkout, shared-payment-tokens]\n---\n\n## December 29, 2026 · Use your own checkout\n\nSellers running their own UCP checkout can accept agent payments through `com.stripe.payments`. For cards, the agent supplies a Shared Payment Token (SPT) at checkout completion and the seller charges it through Stripe.\n\n- Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`. Card tokenization requires a confirmed commerce relationship with each agent in the same environment.\n- Advertise `apple_pay` in the Stripe handler and use `com.google.pay` for Google Pay completion. Wallet credentials are separate from SPTs.\n\nOn 2026-11-07, line 28 specified `sandbox` or `production` for `config.environment`. On 2026-12-29, line 28 specified `testmode` or `livemode`. The payment section was renamed from “Accept programmatic payments” to “Accept agentic payments” at line 32. The card payment and testing instructions remained unchanged on both dates (lines 34–96).\n\nEvidence — [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29|Use your own checkout, December 29]] · Lines 18–30 cover prerequisites and handler configuration, lines 34–78 cover card completion and payment processing, and lines 80–96 cover sandbox and live testing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 seller guide describes accepting Stripe payments in a seller-run Universal Commerce Protocol (UCP) checkout. The seller owns its checkout and profile according to the UCP specification. This guide covers the Stripe payment portion and mentions REST and MCP as UCP transports (raw lines 7–16).\n\n## Seller prerequisites and discovery\n\nUse a Stripe account with a Stripe profile, a UCP checkout that accepts a payment instrument on completion, and a confirmed commerce relationship with each agent in the same environment. The handler requires that relationship for card tokenization. Advertise `com.stripe.payments` in the UCP profile with `config.business_profile` set to the Stripe profile ID and `config.environment` set to `sandbox` or `production` (raw lines 18–28).\n\nAdvertise `apple_pay` as an instrument in this handler. Use the separate `com.google.pay` handler for Google Pay completion. Wallet tokens have separate credential formats from Shared Payment Tokens (SPTs). See [[source-stripe-agentic-commerce-protocols-ucp-stripe-payments-handler]] for those formats (raw lines 26–30).\n\n## Complete a card payment\n\nThe agent exchanges the card details with Stripe for an SPT scoped to the seller's checkout, Stripe profile, and checkout total. The seller receives the token in `credential.token` under a `card` payment instrument, with credential type `stripe_payment_token`. The instrument's `handler_id` matches the declared handler's ID in the seller profile (raw lines 32–62).\n\nCreate and confirm a PaymentIntent server-side with the checkout's `total` entry as the amount and the SPT in `payment_method_data[shared_payment_granted_token]`. Use a restricted key with PaymentIntents write permission and keep it outside the code. The example uses `Stripe-Version: 2026-09-30.preview`. On success complete the checkout. On failure return `payment_failed` with `recoverable` severity so the agent can request another method (raw lines 64–78).\n\n## Test modes\n\nThe sandbox helper grants an SPT without an agent. Set usage limits for currency, maximum amount and expiration, then test for PaymentIntent success and receipt of a verified `shared_payment.granted_token.deactivated` webhook. The separate live procedure uses a one-time SPT from the seller's Link account through `link-cli` and charges the selected payment method (raw lines 80–96).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-agentic-commerce]]\n- [[ucp]]\n- [[stripe-shared-payment-tokens]]\n- [[source-stripe-shared-payment-tokens]]\n- [[source-stripe-agentic-commerce-sellers-use-cases-retail-how-it-works]] — ownership of retail stages\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29|December 29, 2026 · Use your own checkout]]\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07|Seller-run UCP checkout guide, captured 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "The Stripe Payments handler requires it before an agent can tokenize a card.",
+        "location": "L24"
+      },
+      {
+        "text": "Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`.",
+        "location": "L28"
+      },
+      {
+        "text": "To charge the SPT, pass it in `payment_method_data[shared_payment_granted_token]` when you create and confirm a `PaymentIntent`.",
+        "location": "L66"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S0038-route",
+          "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp#December 29, 2026 · Use your own checkout|Use your own checkout]] — Stripe seller guide to configuring the payments handler and charging card SPTs in a seller-run UCP checkout.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29.md",
+    "raw_sha256": "3a5e73a7b9c8bd24b95269d74940f16e9d1878a803485f985b2e378d987897ab",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S0038",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures confirm the documented environment values changed at line 28 and the heading changed at line 32. The card payment flow, preview examples, testing instructions and live-charge warning remained unchanged. The chapter and both standalone answers preserve the seller and agent roles, prerequisites, wallet distinctions and payment outcomes. All three quotes match their current line locations. The reciprocal route accurately identifies the seller-run UCP guide and dated chapter. Local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S0038-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T14:56:57+00:00",
+    "job": "S0038",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8c4a36d9f284b105a08120d504d2d8f7176e5da3979e7af16ce80b086e8b44a3",
+    "deadline": 165,
+    "bytes": 39733,
+    "thread_sha256": "19e76631c41d9389e7e8056693d1bdcf13dac518870da4a2de8cff7688708cee",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17978,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 164,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:15+00:00",
+    "elapsed": 17.902685082983226,
+    "answer": "96ebdbf7b8140c55572dfe087804755bb866760b5b9e490bac3b901cf5bffd43"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T14:56:57+00:00",
+    "job": "S0038",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "8c4a36d9f284b105a08120d504d2d8f7176e5da3979e7af16ce80b086e8b44a3",
+    "deadline": 165,
+    "bytes": 39733,
+    "thread_sha256": "19e76631c41d9389e7e8056693d1bdcf13dac518870da4a2de8cff7688708cee",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17978,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 164,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:57:15+00:00",
+    "elapsed": 17.902685082983226,
+    "answer": "96ebdbf7b8140c55572dfe087804755bb866760b5b9e490bac3b901cf5bffd43"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 24,
+        "text": "The Stripe Payments handler requires it before an agent can tokenize a card."
+      },
+      {
+        "line": 28,
+        "text": "Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`."
+      },
+      {
+        "line": 66,
+        "text": "To charge the SPT, pass it in `payment_method_data[shared_payment_granted_token]` when you create and confirm a `PaymentIntent`."
+      }
+    ],
+    "summary": "Sellers running their own UCP checkout can accept agent payments through `com.stripe.payments`. For cards, the agent supplies a Shared Payment Token (SPT) at checkout completion and the seller charges it through Stripe.",
+    "details": "- Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`. Card tokenization requires a confirmed commerce relationship with each agent in the same environment.\n- Advertise `apple_pay` in the Stripe handler and use `com.google.pay` for Google Pay completion. Wallet credentials are separate from SPTs.",
+    "change": "On 2026-11-07, line 28 specified `sandbox` or `production` for `config.environment`. On 2026-12-29, line 28 specified `testmode` or `livemode`. The payment section was renamed from “Accept programmatic payments” to “Accept agentic payments” at line 32. The card payment and testing instructions remained unchanged on both dates (lines 34–96).",
+    "locator": "Lines 18–30 cover prerequisites and handler configuration, lines 34–78 cover card completion and payment processing, and lines 80–96 cover sandbox and live testing.",
+    "caption": "Stripe seller guide to configuring the payments handler and charging card SPTs in a seller-run UCP checkout.",
+    "definition": "",
+    "answers": [
+      "To accept agent payments in your own UCP checkout, use a Stripe account with a profile and a checkout that accepts a payment instrument at completion. Declare `com.stripe.payments` with your Stripe profile ID in `config.business_profile` and `testmode` or `livemode` in `config.environment`. Each agent needs a confirmed commerce relationship in the same environment before tokenizing a card. Use `apple_pay` in this handler and `com.google.pay` for Google Pay completion. Wallet tokens are not SPTs (2026-12-29, lines 18–30).\n\nFor cards, the agent sends an SPT scoped to your checkout, profile and total in `credential.token`. On your server, create and confirm a `PaymentIntent` using `payment_method_data[shared_payment_granted_token]`, the checkout `total` as `amount` and a restricted key with PaymentIntents write permission stored outside your code. The example uses `2026-09-30.preview`. Complete checkout on success or return `payment_failed` with `recoverable` severity on failure (lines 34–78). Sandbox testing checks PaymentIntent success and a signature-verified `shared_payment.granted_token.deactivated` event. Live testing with a one-time Link SPT charges the selected payment method, so use a small amount (lines 80–96).",
+      "For sellers declaring `com.stripe.payments` in their own UCP profile, `config.environment` changed from `sandbox` or `production` on 2026-11-07 (line 28) to `testmode` or `livemode` on 2026-12-29 (line 28). Both captures retain the Stripe profile ID in `config.business_profile`, the same-environment commerce relationship required for card tokenization and the separate Google Pay handler (lines 22–30 in both). The heading changed from “Accept programmatic payments” to “Accept agentic payments” (line 32 in both). The card SPT flow, server-side PaymentIntent confirmation, `2026-09-30.preview` examples and warning that live tests charge the selected payment method stayed the same (lines 34–96 in both)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T14:56:25+00:00",
+    "job": "S0038",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fbfc3a11fc80439d5d55df7d6a37016d88ebd1fcfce39784c697c85c76d1152b",
+    "deadline": 165,
+    "bytes": 33384,
+    "thread_sha256": "4dc6b5eb467770ef6de8b9cc3144b9445a27cdae1cc526cfb6f2c57be1a226c1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16275,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 840,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:57+00:00",
+    "elapsed": 31.959153583971784,
+    "answer": "86fc9c1bee9ac6f3cd7fee43a6494c300a056f641c453c9aac2b96a0b6633cd3"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T14:56:25+00:00",
+    "job": "S0038",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "fbfc3a11fc80439d5d55df7d6a37016d88ebd1fcfce39784c697c85c76d1152b",
+    "deadline": 165,
+    "bytes": 33384,
+    "thread_sha256": "4dc6b5eb467770ef6de8b9cc3144b9445a27cdae1cc526cfb6f2c57be1a226c1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16275,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 840,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T14:56:57+00:00",
+    "elapsed": 31.959153583971784,
+    "answer": "86fc9c1bee9ac6f3cd7fee43a6494c300a056f641c453c9aac2b96a0b6633cd3"
+  },
+  "source/approved.json": {
+    "job": "S0038",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S0038",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Accept Stripe payments in your own UCP checkout\"\ntype: source\ndate_ingested: 2026-11-29\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/agentic-commerce/sellers/use-cases/retail/ucp\"\nraw_files:\n  - \"stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29.md\"\n  - \"stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07.md\"\ntags: [stripe, agentic-commerce, retail, ucp, checkout, shared-payment-tokens]\n---\n\n## December 29, 2026 · Use your own checkout\n\nSellers running their own UCP checkout can accept agent payments through `com.stripe.payments`. For cards, the agent supplies a Shared Payment Token (SPT) at checkout completion and the seller charges it through Stripe.\n\n- Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`. Card tokenization requires a confirmed commerce relationship with each agent in the same environment.\n- Advertise `apple_pay` in the Stripe handler and use `com.google.pay` for Google Pay completion. Wallet credentials are separate from SPTs.\n\nOn 2026-11-07, line 28 specified `sandbox` or `production` for `config.environment`. On 2026-12-29, line 28 specified `testmode` or `livemode`. The payment section was renamed from “Accept programmatic payments” to “Accept agentic payments” at line 32. The card payment and testing instructions remained unchanged on both dates (lines 34–96).\n\nEvidence — [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29|Use your own checkout, December 29]] · Lines 18–30 cover prerequisites and handler configuration, lines 34–78 cover card completion and payment processing, and lines 80–96 cover sandbox and live testing.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nStripe's November 7, 2026 seller guide describes accepting Stripe payments in a seller-run Universal Commerce Protocol (UCP) checkout. The seller owns its checkout and profile according to the UCP specification. This guide covers the Stripe payment portion and mentions REST and MCP as UCP transports (raw lines 7–16).\n\n## Seller prerequisites and discovery\n\nUse a Stripe account with a Stripe profile, a UCP checkout that accepts a payment instrument on completion, and a confirmed commerce relationship with each agent in the same environment. The handler requires that relationship for card tokenization. Advertise `com.stripe.payments` in the UCP profile with `config.business_profile` set to the Stripe profile ID and `config.environment` set to `sandbox` or `production` (raw lines 18–28).\n\nAdvertise `apple_pay` as an instrument in this handler. Use the separate `com.google.pay` handler for Google Pay completion. Wallet tokens have separate credential formats from Shared Payment Tokens (SPTs). See [[source-stripe-agentic-commerce-protocols-ucp-stripe-payments-handler]] for those formats (raw lines 26–30).\n\n## Complete a card payment\n\nThe agent exchanges the card details with Stripe for an SPT scoped to the seller's checkout, Stripe profile, and checkout total. The seller receives the token in `credential.token` under a `card` payment instrument, with credential type `stripe_payment_token`. The instrument's `handler_id` matches the declared handler's ID in the seller profile (raw lines 32–62).\n\nCreate and confirm a PaymentIntent server-side with the checkout's `total` entry as the amount and the SPT in `payment_method_data[shared_payment_granted_token]`. Use a restricted key with PaymentIntents write permission and keep it outside the code. The example uses `Stripe-Version: 2026-09-30.preview`. On success complete the checkout. On failure return `payment_failed` with `recoverable` severity so the agent can request another method (raw lines 64–78).\n\n## Test modes\n\nThe sandbox helper grants an SPT without an agent. Set usage limits for currency, maximum amount and expiration, then test for PaymentIntent success and receipt of a verified `shared_payment.granted_token.deactivated` webhook. The separate live procedure uses a one-time SPT from the seller's Link account through `link-cli` and charges the selected payment method (raw lines 80–96).\n\n## Related Pages\n\n- [[stripe]]\n- [[stripe-agentic-commerce]]\n- [[ucp]]\n- [[stripe-shared-payment-tokens]]\n- [[source-stripe-shared-payment-tokens]]\n- [[source-stripe-agentic-commerce-sellers-use-cases-retail-how-it-works]] — ownership of retail stages\n\n## Raw Sources\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29|December 29, 2026 · Use your own checkout]]\n\n- [[raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-11-07|Seller-run UCP checkout guide, captured 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "The Stripe Payments handler requires it before an agent can tokenize a card.",
+          "location": "L24"
+        },
+        {
+          "text": "Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`.",
+          "location": "L28"
+        },
+        {
+          "text": "To charge the SPT, pass it in `payment_method_data[shared_payment_granted_token]` when you create and confirm a `PaymentIntent`.",
+          "location": "L66"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S0038-route",
+            "target_path": "wiki/concepts/stripe-agentic-commerce.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-agentic-commerce-sellers-use-cases-retail-ucp#December 29, 2026 · Use your own checkout|Use your own checkout]] — Stripe seller guide to configuring the payments handler and charging card SPTs in a seller-run UCP checkout.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-agentic-commerce-sellers-use-cases-retail-ucp-2026-12-29.md",
+      "raw_sha256": "3a5e73a7b9c8bd24b95269d74940f16e9d1878a803485f985b2e378d987897ab",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 24,
+          "text": "The Stripe Payments handler requires it before an agent can tokenize a card."
+        },
+        {
+          "line": 28,
+          "text": "Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`."
+        },
+        {
+          "line": 66,
+          "text": "To charge the SPT, pass it in `payment_method_data[shared_payment_granted_token]` when you create and confirm a `PaymentIntent`."
+        }
+      ],
+      "summary": "Sellers running their own UCP checkout can accept agent payments through `com.stripe.payments`. For cards, the agent supplies a Shared Payment Token (SPT) at checkout completion and the seller charges it through Stripe.",
+      "details": "- Set `config.business_profile` to your Stripe profile ID and `config.environment` to `testmode` or `livemode`. Card tokenization requires a confirmed commerce relationship with each agent in the same environment.\n- Advertise `apple_pay` in the Stripe handler and use `com.google.pay` for Google Pay completion. Wallet credentials are separate from SPTs.",
+      "change": "On 2026-11-07, line 28 specified `sandbox` or `production` for `config.environment`. On 2026-12-29, line 28 specified `testmode` or `livemode`. The payment section was renamed from “Accept programmatic payments” to “Accept agentic payments” at line 32. The card payment and testing instructions remained unchanged on both dates (lines 34–96).",
+      "locator": "Lines 18–30 cover prerequisites and handler configuration, lines 34–78 cover card completion and payment processing, and lines 80–96 cover sandbox and live testing.",
+      "caption": "Stripe seller guide to configuring the payments handler and charging card SPTs in a seller-run UCP checkout.",
+      "definition": "",
+      "answers": [
+        "To accept agent payments in your own UCP checkout, use a Stripe account with a profile and a checkout that accepts a payment instrument at completion. Declare `com.stripe.payments` with your Stripe profile ID in `config.business_profile` and `testmode` or `livemode` in `config.environment`. Each agent needs a confirmed commerce relationship in the same environment before tokenizing a card. Use `apple_pay` in this handler and `com.google.pay` for Google Pay completion. Wallet tokens are not SPTs (2026-12-29, lines 18–30).\n\nFor cards, the agent sends an SPT scoped to your checkout, profile and total in `credential.token`. On your server, create and confirm a `PaymentIntent` using `payment_method_data[shared_payment_granted_token]`, the checkout `total` as `amount` and a restricted key with PaymentIntents write permission stored outside your code. The example uses `2026-09-30.preview`. Complete checkout on success or return `payment_failed` with `recoverable` severity on failure (lines 34–78). Sandbox testing checks PaymentIntent success and a signature-verified `shared_payment.granted_token.deactivated` event. Live testing with a one-time Link SPT charges the selected payment method, so use a small amount (lines 80–96).",
+        "For sellers declaring `com.stripe.payments` in their own UCP profile, `config.environment` changed from `sandbox` or `production` on 2026-11-07 (line 28) to `testmode` or `livemode` on 2026-12-29 (line 28). Both captures retain the Stripe profile ID in `config.business_profile`, the same-environment commerce relationship required for card tokenization and the separate Google Pay handler (lines 22–30 in both). The heading changed from “Accept programmatic payments” to “Accept agentic payments” (line 32 in both). The card SPT flow, server-side PaymentIntent confirmation, `2026-09-30.preview` examples and warning that live tests charge the selected payment method stayed the same (lines 34–96 in both)."
+      ]
+    },
+    "review": {
+      "job_id": "S0038",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures confirm the documented environment values changed at line 28 and the heading changed at line 32. The card payment flow, preview examples, testing instructions and live-charge warning remained unchanged. The chapter and both standalone answers preserve the seller and agent roles, prerequisites, wallet distinctions and payment outcomes. All three quotes match their current line locations. The reciprocal route accurately identifies the seller-run UCP guide and dated chapter. Local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S0038-route"
+      ]
+    },
+    "review_sha256": "96ebdbf7b8140c55572dfe087804755bb866760b5b9e490bac3b901cf5bffd43",
+    "worker_sha256": "86fc9c1bee9ac6f3cd7fee43a6494c300a056f641c453c9aac2b96a0b6633cd3",
+    "baseline": "4677087812e99521b65de5d449f7b47bf06437b4268c1c5e7d6c767412aadc0c"
+  }
+}

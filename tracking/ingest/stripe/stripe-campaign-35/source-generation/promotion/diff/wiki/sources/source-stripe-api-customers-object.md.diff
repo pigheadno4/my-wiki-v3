@@ -1,0 +1,42 @@
+--- wiki/sources/source-stripe-api-customers-object.md
++++ wiki/sources/source-stripe-api-customers-object.md
+@@ -2,10 +2,11 @@
+ title: "Stripe — Customer object"
+ type: source
+ date_ingested: 2026-11-30
+-date_updated: 2026-12-03
++date_updated: 2026-12-12
+ original_format: webpage
+ canonical_url: "https://docs.stripe.com/api/customers/object"
+ raw_files:
++  - "stripe-invoicing-customer-2026-11-07.md"
+   - "stripe-changelog-endive-2026-09-30-additional-shared-fields-customer-sharing-2026-11-07.md"
+   - "stripe-changelog-dahlia-2026-06-24-customer-object-redaction-details-2026-11-07.md"
+   - "stripe-changelog-clover-2025-10-29-tax-provider-customer-location-2026-11-07.md"
+@@ -16,6 +17,18 @@
+ ## Overview
+ 
+ The 2026-11-07 [[stripe|Stripe]] REST reference describes the Customers v1 `customer` object. Its nullable `customer_account` identifies an Account representing a customer and can be used with a v1 API that accepts that parameter. The legacy `default_source` is an expandable source ID. For PaymentMethods API instruments, the reference points to `invoice_settings.default_payment_method` (raw lines 40–74).
++
++## November 2026 Invoicing customer profiles
++
++The [November 7, 2026 Invoicing Customer guide](https://docs.stripe.com/invoicing/customer) recommends checking for an existing record in the Dashboard or by exact email using Customer List before creating one. In the Dashboard, supply at least the name and account email and optionally attach a matched [[source-stripe-get-started-account-profile#November 2026 Stripe account business profile|Stripe profile]] to autofill business information. You can also add a Customer while creating an invoice. The Customer Create example supplies `payment_method` and `invoice_settings[default_payment_method]`. The guide scopes its Smart Retries recommendation to Invoicing Plus and separately describes [[source-stripe-accounts-v2-use-accounts-as-customers#Overview|customer-configured Accounts v2]] as generally available for Connect users and in public preview for other users (Invoicing Customer raw lines 5–35 and 57–75).
++
++- [[source-stripe-invoicing-dashboard#November 2026 Stripe Invoicing in Dashboard]] — The Create Invoice editor can add a customer by name alone, with email optional in that editor.
++
++A minimal profile has an email, name and internal customer ID in metadata. Record the Stripe Customer ID in the application's customer model. The guide uses email for failed-payment and required-action notifications. Use billing address for invoices, credit notes and receipts, and shipping address for physical delivery. Ordered `preferred_locales` localize invoice and receipt emails and PDFs, and credit-note PDFs (Invoicing Customer raw lines 77–99).
++
++The Customer properties table describes the default currency locking after assigning a currency, invoicing the Customer or setting a customer credit balance, and suggests separate Customers for multiple currencies. The guide also points to [[source-stripe-invoicing-multi-currency-customers#November 2026 multi-currency invoicing|the separate workflow for billing the same Customer in a non-default currency]]. That workflow has its own eligibility (Invoicing Customer raw lines 101–121).
++
++The guide puts invoice tax information with the business and labels `tax_exempt=none` as the taxable default, `reverse` for customer-paid invoice tax, and `exempt` for an exempt customer. Multiple Customer tax IDs can appear in the header of invoice and credit-note PDFs. For the effects and balance constraints relevant to deletion, see [[source-stripe-api-customers-delete#Cash balance and historical retrieval|the separate Customer Delete reference]] (Invoicing Customer raw lines 49–55, 109 and 119).
+ 
+ ## Invoice balance representations
+ 
+@@ -105,6 +118,7 @@
+ 
+ ## Raw Sources
+ 
++- [[raw/stripe-invoicing-customer-2026-11-07|Invoicing Customer profiles guide, captured 2026-11-07]]
+ - [[raw/stripe-changelog-endive-2026-09-30-additional-shared-fields-customer-sharing-2026-11-07|September 2026 Endive additional shared Customer fields]]
+ - [[raw/stripe-changelog-dahlia-2026-06-24-customer-object-redaction-details-2026-11-07|June 2026 preview Customer redaction details changelog]]
+ - [[raw/stripe-changelog-clover-2025-10-29-tax-provider-customer-location-2026-11-07|October 29, 2025 preview Customer tax location provider changelog]]

@@ -1,0 +1,69 @@
+{
+  "job_id": "api-stripe-balance-debit-agreements-create",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/stripe_balance_debit_agreements/create",
+  "raw_path": "raw/stripe-api-stripe-balance-debit-agreements-create-2026-11-07.md",
+  "raw_sha256": "1320a91ff79163bae5fc2b5c6a58bcb873bdbe0664b4c555762e7c382b762ae8",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    }
+  ],
+  "quotes": [
+    {
+      "text": "granting permission to debit from a financial account’s balance",
+      "location": "raw/stripe-api-stripe-balance-debit-agreements-create-2026-11-07.md:7"
+    },
+    {
+      "text": "payment_method_options[stripe_balance][mandate_options]",
+      "location": "raw/stripe-api-stripe-balance-debit-agreements-create-2026-11-07.md:7"
+    },
+    {
+      "text": "\"status\": \"pending\"",
+      "location": "raw/stripe-api-stripe-balance-debit-agreements-create-2026-11-07.md:35"
+    },
+    {
+      "text": "The ID of the seller network business profile being granted permission to debit.",
+      "location": "raw/stripe-api-stripe-balance-debit-agreements-create-2026-11-07.md:42"
+    },
+    {
+      "text": "Returns a StripeBalanceDebitAgreement object.",
+      "location": "raw/stripe-api-stripe-balance-debit-agreements-create-2026-11-07.md:55"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 235–239 and 765–769 and exact Debit Agreement search",
+      "finding": "Indexes Pay with Stripe Balance’s Connect subscription route, without an agreement-create contract."
+    },
+    {
+      "path": "wiki/sources/source-stripe-balance-pay.md",
+      "scope": "Lines 11–27",
+      "finding": "Explains the earlier Connect subscription workflow and consent, separately scoped to that guide."
+    }
+  ],
+  "findings": [
+    "POST `/v1/stripe_balance_debit_agreements` creates an agreement granting permission to debit a financial-account balance. The prose says a returned token can generate a payment method and mandate via stripe_balance mandate_options.",
+    "Seller business profile ID is required. Financial account ID, single_use and multi_use are optional in this capture’s field table.",
+    "The 2026-10-28.endive fixture supplies financial account and single-use amount/currency and returns a pending non-live agreement. It displays no separately named token field.",
+    "Creation is permission setup and does not prove funds were debited."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The seller profile, agreement creation and mandate handoff form a concrete API path missing from the existing Stripe Balance guide. The example's pending and token-field scope matter.",
+  "proposed_routing": "Add a dated Stripe Balance Debit Agreement Create source under the Stripe Balance payment-method route, with separately scoped Connect subscription and Mandate references.",
+  "uncertainties": [
+    "The prose does not identify which response property supplies the token. The fixture has an agreement ID and no separate token field.",
+    "The capture does not define omitted financial-account behavior, single-use and multi-use combinations, activation, errors or account eligibility."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/stripe_balance_debit_agreements/create documents `POST /v1/stripe_balance_debit_agreements` to grant permission to debit a financial-account balance using Stripe Balance. The prose says the returned token can generate a payment method and mandate via `payment_method_options[stripe_balance][mandate_options]` (raw lines 5-7, raw lines 9-19). The seller network business profile being granted permission is required, while the table lists `financial_account`, `multi_use` and `single_use` as optional (raw lines 39-51). The `2026-10-28.endive` fixture supplies a financial account and single-use amount and currency, returning a pending non-live agreement. The capture does not identify a separate token field in that response or describe activation, errors or a completed debit (raw line 14, raw lines 21-37, raw lines 53-55).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/stripe_balance_debit_agreements/create within Stripe Balance. The existing Pay with Stripe Balance guide focuses on a dated Connect subscription flow. This distinct endpoint adds factual seller-profile agreement creation and the documented mandate-options handoff. Preserve optional field labels, the versioned pending test fixture, and the difference between returned agreement and the prose’s token reference without assuming a token property or actual debit. Child single-use and multi-use links are navigation for detailed schemas and do not establish broader rollout or eligibility (raw lines 5-19, raw lines 21-55)."
+  }
+}

@@ -1,0 +1,90 @@
+--- raw/stripe-capital-api-integration-2026-11-07.md
++++ raw/stripe-capital-api-integration-2026-12-29.md
+@@ -57,7 +57,7 @@
+   "has_more": false,
+   "data": [
+     {
+-      "id": "financingoffer_abc123",
++      "id": "{{FINANCING_OFFER_ID}}",
+       "object": "capital.financing_offer"
+       ...
+     },
+@@ -68,18 +68,16 @@
+ 
+ You can look up a financing offer using the [Retrieve financing offer](https://docs.stripe.com/api/capital/financing_offers/retrieve.md#retrieve_financing_offer) endpoint. Retrieve the first financing offer from the list above.
+ 
+-#### curl
+-
+-```bash
+-curl https://api.stripe.com/v1/capital/financing_offers/financingoffer_abc123 \
+-  -u <<YOUR_SECRET_KEY>>:
++```curl
++curl https://api.stripe.com/v1/capital/financing_offers/{{FINANCING_OFFER_ID}} \
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ ## Send offer email [Server-side]
+ 
+ ### Handle offer creation with a webhook
+ 
+-To send your own financing offer emails, listen for the `capital.financing_offer.created` *webhook* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests), which Stripe sends after it creates a financing offer. When you receive this webhook, send the offer email to the connected account immediately.
++To send your own financing offer emails, listen for the `capital.financing_offer.created` *webhook* (A configurable endpoint that executes when it receives certain event notifications from an event destination), which Stripe sends after it creates a financing offer. When you receive this webhook, send the offer email to the connected account immediately.
+ 
+ You must configure Capital webhook events from your account, not as Connect webhooks. Although these events carry data about connected accounts, Stripe creates and manages financing offers on your platform account. Set up your Capital webhook endpoint in the [Dashboard](https://dashboard.stripe.com/webhooks) or using the [Webhook Endpoints API](https://docs.stripe.com/api/webhook_endpoints/create.md) without a `connect` parameter to register it as a platform account webhook rather than a Connect webhook that listens for activity on connected accounts.
+ 
+@@ -103,16 +101,14 @@
+ 
+ This way, the connected account always receives a fresh, valid Account Link regardless of when they open the email.
+ 
+-#### curl
+-
+-```bash
++```curl
++# refresh_url: Stripe redirects the connected account to this URL if the Account Link is expired, already visited, or otherwise invalid
++# return_url: Stripe redirects the connected account to this URL after it completes the linked flow
+ curl https://api.stripe.com/v1/account_links \
+-  -u <<YOUR_SECRET_KEY>>: \
+-  -d account=acct_123 \
+-  # The URL the connected account will be redirected to if the account link is expired, has been previously-visited, or is otherwise invalid.
+-  -d refresh_url="https://example.com/reauth" \
+-  # The URL the connected account will be redirected to after completing the linked flow.
+-  -d return_url="https://example.com/thanks" \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
++  --data-urlencode "refresh_url=https://example.com/reauth" \
++  --data-urlencode "return_url=https://example.com/thanks" \
+   -d type=capital_financing_offer
+ ```
+ 
+@@ -136,7 +132,7 @@
+ #### curl
+ 
+ ```bash
+-curl https://api.stripe.com/v1/capital/financing_offers/financingoffer_abc123/mark_delivered \
++curl -X POST https://api.stripe.com/v1/capital/financing_offers/{{FINANCING_OFFER_ID}}/mark_delivered \
+   -u <<YOUR_SECRET_KEY>>:
+ ```
+ 
+@@ -195,11 +191,9 @@
+ 
+ Example request to retrieve the `loans` capability requirements:
+ 
+-#### curl
+-
+-```bash
++```curl
+ curl https://api.stripe.com/v1/accounts/{{CONNECTED_ACCOUNT_ID}}/capabilities/loans \
+-  -u <<YOUR_SECRET_KEY>>:
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ Example response:
+@@ -238,7 +232,7 @@
+ ```bash
+ curl https://api.stripe.com/v1/capital/financing_summary \
+   -u <<YOUR_SECRET_KEY>>: \
+-  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ If the retrieval of the financing summary is successful, you receive a response similar to the following:

@@ -1,0 +1,78 @@
+{
+  "job_id": "billing-subscriptions-script-coupons",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/billing/subscriptions/script-coupons",
+  "raw_path": "raw/stripe-billing-subscriptions-script-coupons-2026-11-07.md",
+  "raw_sha256": "0930319f90d9dfafdd146f423be715757c38e127150753c1122b80aad966075c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 252
+    }
+  ],
+  "quotes": [
+    {
+      "text": "apply it to subscriptions or invoices following the same process as for a standard coupon.",
+      "location": "raw/stripe-billing-subscriptions-script-coupons-2026-11-07.md:69"
+    },
+    {
+      "text": "You can’t stack script coupons with other script coupons.",
+      "location": "raw/stripe-billing-subscriptions-script-coupons-2026-11-07.md:76"
+    },
+    {
+      "text": "these objects will only contain a subset of the data that is available in the API.",
+      "location": "raw/stripe-billing-subscriptions-script-coupons-2026-11-07.md:116"
+    },
+    {
+      "text": "After we approve your script, we’ll import it into a [sandbox](https://docs.stripe.com/sandboxes.md) you choose.",
+      "location": "raw/stripe-billing-subscriptions-script-coupons-2026-11-07.md:238"
+    },
+    {
+      "text": "`currency` must match the invoice currency.",
+      "location": "raw/stripe-billing-subscriptions-script-coupons-2026-11-07.md:246"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5-20",
+      "finding": "Stripe provider route."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 633-641, 891-895",
+      "finding": "Standard Coupon/Promotion Code and Discount object routes."
+    },
+    {
+      "path": "wiki/concepts/stripe-subscriptions-coupons.md",
+      "scope": "lines 8-46",
+      "finding": "Standard coupon and stacking guidance has a separate script-coupon exception."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-coupons.md",
+      "scope": "lines 20-43",
+      "finding": "Documents standard Create, amount or percentage, duration and scope."
+    }
+  ],
+  "findings": [
+    "Billing supports Stripe-authored discount scripts for subscriptions and invoices; example capped percentage config uses minor units, ISO currency and percent.",
+    "Custom code is private-preview scoped and subject to review, sandbox import and customer validation before production deployment.",
+    "Discount calculator receives run context, configuration and limited DiscountableItem data, and must return a valid nonnegative amount matching invoice currency. Invalid data causes validation errors.",
+    "Script coupons cannot be used on line item coupons, Quotes or Customers, or stacked with other script coupons."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Separate script computation, validation, review and application rules extend the standard Billing Coupon route.",
+  "proposed_routing": "Add a Custom Coupons source and route it from Stripe Subscription Coupons and Promotion Codes alongside the standard coupon limits.",
+  "uncertainties": [
+    "The built-in Stripe-authored workflow is separate from private-preview custom authoring and does not establish access to custom code.",
+    "Capped percentage mismatch returning zero is guidance and sample behavior, distinct from the result currency validation contract. No runtime deployment or discount outcome was verified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/billing/subscriptions/script-coupons describes custom script-based discount amounts for subscriptions and invoices. The Stripe-authored capped percentage option is available in the described Dashboard workflow and illustrated through /v1/coupons with script ID, minor-unit maximum, ISO currency and percentage configuration. Once created it is applied to subscriptions or invoices using the standard process, but cannot be used on line item coupons, Quotes or Customers, or stacked with other script coupons (raw lines 21-78). The calculator receives run context, coupon configuration and a subset of object data in DiscountableItem. It must return DiscountResult on every invocation, with nonnegative numeric amount and currency matching the invoice, or validation fails. The sample uses zero when currencies do not match (raw lines 88-159, raw lines 192-227 and raw lines 240-252). For private-preview custom logic, Stripe reviews the packaged script, loads it to a chosen sandbox after approval and applies to live only after validation (raw lines 161-163 and raw lines 230-238). The capture does not prove actual approval, eligibility, deployment or invoice adjustment.",
+    "Q2": "Use source_required for https://docs.stripe.com/billing/subscriptions/script-coupons. The current subscription coupon concept and standard Create API summary cover fixed or percentage coupons, ordinary scope and stacking. The pinned script guide adds a distinct calculation contract, application exclusions and gated custom deployment (raw lines 33-78, raw lines 88-159 and raw lines 230-246). Add a custom coupon entry next to the standard Coupon source. SDK, sandbox and authoring links are navigation (raw lines 15-19 and raw lines 234-238). Preserve the Stripe-authored versus custom private-preview boundary, invoice-currency validation requirement, and distinguish the sample's zero amount guidance from product-wide runtime defaults (raw lines 161-163, raw lines 192-227 and raw lines 240-252)."
+  }
+}

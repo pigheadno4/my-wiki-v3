@@ -1,0 +1,71 @@
+{
+  "job_id": "api-sources-attach",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/sources/attach",
+  "raw_path": "raw/stripe-api-sources-attach-2026-11-07.md",
+  "raw_sha256": "6dbdc8d8e150fa2cb9a5420ba5a08c4fc6cf257ef982e38054df8661c1a20ff7",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 43
+    },
+    {
+      "start": 44,
+      "end": 85
+    }
+  ],
+  "quotes": [
+    {
+      "text": "The source must be in a chargeable or pending state.",
+      "location": "raw/stripe-api-sources-attach-2026-11-07.md:7"
+    },
+    {
+      "text": "/v1/customers/{{CUSTOMER_ID}}/sources",
+      "location": "raw/stripe-api-sources-attach-2026-11-07.md:21"
+    },
+    {
+      "text": "The identifier of the source to be attached.",
+      "location": "raw/stripe-api-sources-attach-2026-11-07.md:78"
+    },
+    {
+      "text": "Returns the attached Source object.",
+      "location": "raw/stripe-api-sources-attach-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1-12",
+      "finding": "Routes Stripe entries to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 20-25",
+      "finding": "Indexes legacy Source migration and separate current PaymentMethod guidance."
+    },
+    {
+      "path": "wiki/sources/source-stripe-legacy-apis.md",
+      "scope": "lines 43-46, 192-201 and 208-214",
+      "finding": "Explains reusable Source attachment, chargeable trigger and migration, but lacks the exact pending or chargeable attachment gate."
+    },
+    {
+      "path": "raw/stripe-api-sources-object-2026-11-07.md",
+      "scope": "full capture, lines 1-141, read as neighboring primary",
+      "finding": "Only chargeable Sources can create a Charge, distinguishing the attach eligibility documented here."
+    }
+  ],
+  "findings": [
+    "POST /v1/customers/:id/sources attaches a Source in chargeable or pending state. It requires path Customer ID and source identifier, allows optional metadata and returns the attached Source.",
+    "The Endive test fixture attaches a reusable ACH credit transfer receiver Source with chargeable status, received amount value 1000 and amount_charged zero. It does not show a Charge or prove attachment itself makes a pending Source chargeable."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Pending eligibility for legacy attachment is a useful workflow gate distinct from chargeable-only charge creation. It is absent from the existing historical mechanics route.",
+  "proposed_routing": "Add a dated Attach Source subsection within Legacy APIs near the Source lifecycle table. Cross-link the Source object for charge eligibility and the distinct newer PaymentMethod attach API.",
+  "uncertainties": [
+    "The capture does not establish error codes, attachment outside the two states, defaulting, actual receipt or how a pending Source progresses. Treat sample setup and response as test evidence."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/sources/attach documents POST /v1/customers/:id/sources to attach an existing Source in chargeable or pending state, with Customer and Source IDs required and an optional metadata map. It returns the attached Source (raw lines 5-25 and 74-85). The Endive test-mode example uses ACH credit transfer and returns an attached reusable receiver Source in chargeable status, with a nonzero received amount and zero charged amount (raw lines 13-25 and 29-72). The capture does not specify errors, default-source behavior or a general status transition or charge upon attachment.",
+    "Q2": "Recommend source_required for https://docs.stripe.com/api/sources/attach. The Stripe index's Legacy APIs route covers reuse and historical Charge flow. Add the factual attach eligibility of chargeable or pending and both identifier roles (raw lines 5-25 and 74-85), cross-linking the chargeable-only Source object and newer PaymentMethod Attach workflow. The metadata link provides navigation. Preserve legacy migration scope and the example-only Endive test response and lack of a paid outcome (raw lines 29-72)."
+  }
+}

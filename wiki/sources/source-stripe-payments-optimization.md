@@ -2,14 +2,31 @@
 title: "Stripe Docs — Payments optimization"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-15
-canonical_url: https://docs.stripe.com/payments/analytics/optimization
+date_updated: 2026-12-29
+canonical_url: "https://docs.stripe.com/payments/analytics/optimization"
 original_format: webpage
 raw_files:
+  - "stripe-payments-analytics-optimization-2026-12-29.md"
   - "stripe-payments-analytics-optimization-2026-11-07.md"
   - "stripe-payments-optimization-2025.md"
 tags: [stripe, authorization-boost, adaptive-acceptance, card-account-updater, network-tokens, ic-plus, payment-optimization, cnp]
 ---
+
+## December 29, 2026 · Payments optimization
+
+Stripe’s Optimization Dashboard estimates how Authorization Boost affects recovered payment volume, payment counts and success rates for card-not-present payments. IC+ businesses can also assess potential network cost savings from Adaptive Acceptance and network tokens.
+
+- Stripe attributes recovery to the feature most likely responsible for approval. The success-rate chart counts every attempt, including retries, and estimates the rate without optimizations.
+- For eligible payments, Adaptive Acceptance can optimize payment data, block likely failures or prevent network penalties. Examples include excessive retry prevention, decline prevention and Data Only 3DS.
+- The Dashboard shows savings estimates only for domestic US and Canadian payments, with a display threshold of at least 100 USD equivalent across Adaptive Acceptance and network tokens over the last 12 months. Stripe does not reconcile estimates directly with account fees and excludes potential network token fees that can reduce net savings.
+
+On November 7, 2026, Stripe listed three Adaptive Acceptance cost-saving mechanisms and described their conditions (lines 31–35 and 75–81). On December 29, 2026, Stripe explicitly limited the overview to eligible payments and presented those mechanisms as examples of payment data optimization and attempt prevention (lines 27 and 67–75). The clarification supports treating savings as conditional. The guide documents no new integration step or change to the retry criteria.
+
+Evidence — [[raw/stripe-payments-analytics-optimization-2026-12-29|Payments optimization, December 29]] · December 29, 2026, Adaptive Acceptance lines 20–27, How Adaptive Acceptance can lower costs lines 67–75, cost estimate limits lines 63–65 and 83–85, Authorization Boost impact lines 99–119 and Payment success rate lines 121–126.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -50,6 +67,8 @@ The two 136-line captures differ in local versus remote image references, italic
 - Related source: [[source-stripe-authorization-boost-ab-test]], [[source-stripe-payments-recommendations]]
 
 ## Raw Sources
+
+- [[raw/stripe-payments-analytics-optimization-2026-12-29|December 29, 2026 · Payments optimization]]
 
 - [[raw/stripe-payments-analytics-optimization-2026-11-07|November 7, 2026 optimization guide]] — full page with CDN image references.
 - [[raw/stripe-payments-optimization-2025|May 8, 2026 optimization guide]] — full page with downloaded local image references.

@@ -1,0 +1,342 @@
+--- raw/stripe-connect-integrate-billing-connect-2026-11-07.md
++++ raw/stripe-connect-integrate-billing-connect-2026-12-29.md
+@@ -38,7 +38,7 @@
+ ```curl
+ curl -X POST https://api.stripe.com/v2/core/accounts \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "contact_email": "furever_contact@example.com",
+     "display_name": "Furever",
+@@ -89,7 +89,7 @@
+ 
+ ```json{%
+ {
+-  "id": "acct_xxxxxxxxxxxxxxxx",
++  "id": "{{CONNECTED_ACCOUNT_ID}}",
+   "object": "v2.core.account",
+   "applied_configurations": [
+     "customer",
+@@ -101,7 +101,7 @@
+         "exempt": "none",
+         "ip_address": null,
+         "location": null,
+-        "location-source": "identity_address"
++        "location_source": "identity_address"
+       },
+       "billing": {
+         ...
+@@ -248,10 +248,8 @@
+ 
+ | Property | Description | Values |
+ | --- | --- | --- |
+-| [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-defaults-responsibilities-fees_collector) | Defines how Stripe collects payment fees for direct charges on the connected account. (For destination or separate charges, Stripe always collects fees from your platform.) | - `application`: Your platform collects application fees from the connected account, and Stripe collects payment fees from your platform.
+-- `stripe`: Stripe collects payment fees directly from the connected account. |
+-| [defaults.responsibilities.losses_collector](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-defaults-responsibilities-losses_collector) | Assigns responsibility for negative balances incurred by the connected account. | - `application`: Your platform is responsible for negative balances and [manages risk](https://docs.stripe.com/connect/risk-management.md) for the connected account.
+-- `stripe`: Stripe is liable for the connected account’s negative balances. Your platform is still liable for negative balances on your platform account. |
++| [defaults.responsibilities.fees_collector](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-defaults-responsibilities-fees_collector) | Defines how Stripe collects payment fees for direct charges on the connected account. (For destination or separate charges, Stripe always collects fees from your platform.) | - `application`: Your platform collects application fees from the connected account, and Stripe collects payment fees from your platform. - `stripe`: Stripe collects payment fees directly from the connected account. |
++| [defaults.responsibilities.losses_collector](https://docs.stripe.com/api/v2/core/accounts/create.md#v2_create_accounts-defaults-responsibilities-losses_collector) | Assigns responsibility for negative balances incurred by the connected account. | - `application`: Your platform is responsible for negative balances and [manages risk](https://docs.stripe.com/connect/risk-management.md) for the connected account. - `stripe`: Stripe is liable for the connected account’s negative balances. Your platform is still liable for negative balances on your platform account. |
+ 
+ Responsibilities are subject to the following restrictions:
+ 
+@@ -262,26 +260,26 @@
+ 
+ ### Charge types
+ 
+-The preview release supports only direct and destination [charges for connected accounts](https://docs.stripe.com/connect/charges.md). You can’t use separate charges and transfers.
+-
+-To use destination charges, you must [set the on_behalf_of parameter](https://docs.stripe.com/connect/destination-charges.md?platform=web&ui=elements#settlement-merchant) to make the connected account the settlement merchant. You must also add the `recipient` configuration to your connected accounts and request the `stripe_transfers` capability for them.
++You can use any type of [connected account charges](https://docs.stripe.com/connect/charges.md).
++
++To use *indirect charges* (A charge type where customers transact directly with your platform instead of with a connected account. Indirect charges include destination charges and separate charges and transfers), add the `recipient` configuration to your connected accounts and request the `stripe_balance.stripe_transfers` capability for them. For both destination charges and separate charges and transfers, [set the on_behalf_of parameter](https://docs.stripe.com/connect/destination-charges.md?platform=web&ui=elements#settlement-merchant) if you want the connected account to be the settlement merchant. If you omit `on_behalf_of`, the platform is the settlement merchant.
+ 
+ ## Add the recipient configuration to connected accounts
+ 
+-To allow the transfer of funds from your platform’s Stripe balance to the connected account’s Stripe balance, add the `recipient` configuration and request the `stripe_balance.stripe_transfers` capability. Destination charges require this capability.
++To allow the transfer of funds from your platform’s Stripe balance to the connected account’s Stripe balance, add the `recipient` configuration and request the `stripe_balance.stripe_transfers` capability. Indirect charges require this capability.
+ 
+ Requesting `stripe_balance.stripe_transfers` also automatically requests the `recipient` configuration’s `stripe_balance.payouts` capability, which allows the connected account to pay out to their external bank account.
+ 
+ The `merchant` configuration automatically requests its own `stripe_balance.payouts` capability, which is identical to the `recipient` configuration’s `stripe_balance.payouts` capability. If the account doesn’t need any other `recipient` capabilities, you don’t need to add the `recipient` configuration.
+ 
+-> The preview release doesn’t support [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md).
++> [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md) support both destination charges and separate charges and transfers, but only without `on_behalf_of`. Check the supported regions and other requirements before transferring funds to connected accounts in other countries.
+ 
+ To add the `recipient` configuration and request the `stripe_balance.stripe_transfers` capability, update the `Account` and set the [configuration.recipient.capabilities.stripe_balance.stripe_transfers.requested](https://docs.stripe.com/api/v2/core/accounts/update.md#v2_update_accounts-configuration-recipient-capabilities-stripe_balance-stripe_transfers-requested) parameter to true.
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/acct_xxxxxxxxxxxxxxxx \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+-  -H "Stripe-Version: 2026-10-28.preview" \
++  -H "Stripe-Version: 2026-12-16.preview" \
+   --json '{
+     "include": [
+         "identity",
+@@ -323,7 +321,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d account=acct_xxxxxxxxxxxxxxxx \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[account_onboarding][enabled]=true" \
+   -d "components[account_onboarding][features][external_account_collection]=true"
+ ```
+@@ -363,23 +361,26 @@
+ | `setFullTermsOfServiceUrl` | `string` | Absolute URL to your [full terms of service](https://docs.stripe.com/connect/service-agreement-types.md#full) agreement. | [Stripe’s full service agreement](https://stripe.com/connect-account/legal/full) |
+ | `setRecipientTermsOfServiceUrl` | `string` | Absolute URL to your [recipient terms of service](https://docs.stripe.com/connect/service-agreement-types.md#recipient) agreement. | [Stripe’s recipient service agreement](https://stripe.com/connect-account/legal/recipient) |
+ | `setPrivacyPolicyUrl` | `string` | Absolute URL to your privacy policy. | [Stripe’s privacy policy](https://stripe.com/privacy) |
+-| `setSkipTermsOfServiceCollection` | `string` | [DEPRECATED] Use requirement restriction `exclude: ["tos_acceptance.*"]` instead. If true, embedded onboarding skips terms of service collection and you must [collect terms acceptance yourself](https://docs.stripe.com/connect/updating-service-agreements.md#indicating-acceptance). | false |
+-| `setCollectionOptions` | `{fields: 'currently_due' | 'eventually_due', future_requirements: 'omit' | 'include', requirements: { exclude: string[] } | { only: string[] }}` | Customizes collecting `currently_due` or `eventually_due` requirements, controls whether to include [future requirements](https://docs.stripe.com/connect/handle-verification-updates.md), and allows restricting requirements collection. Specifying `eventually_due` collects both `eventually_due` and `currently_due` requirements. | `{fields: 'currently_due', futureRequirements: 'omit'}` |
++| `setSkipTermsOfServiceCollection` | `boolean` | [DEPRECATED] Use requirement restriction `exclude: ["tos_acceptance.*"]` instead. If true, embedded onboarding skips terms of service collection and you must [collect terms acceptance yourself](https://docs.stripe.com/connect/updating-service-agreements.md#indicating-acceptance). | false |
++| `setCollectionOptions` | `{fields: 'currently_due' \| 'eventually_due', futureRequirements?: 'omit' \| 'include', requirements?: { exclude: string[] } \| { only: string[] }}` | Customizes collecting `currently_due` or `eventually_due` requirements, controls whether to include [future requirements](https://docs.stripe.com/connect/handle-verification-updates.md), and allows restricting requirements collection. Specifying `eventually_due` collects both `eventually_due` and `currently_due` requirements. | `{fields: 'currently_due', futureRequirements: 'omit'}` |
+ | `setOnExit` | `() => void` | The connected account has exited the onboarding process |  |
+ | `setOnStepChange` | `({step}: StepChange) => void` | The connected account has navigated from one step to another within the onboarding process. Use `StepChange` to identify the current step, as described below. |  |
+ 
+ To use this component to set up new accounts:
+ 
+-1. Create a [connected account](https://docs.stripe.com/api/accounts/create.md). You can prefill information on the `Account` object in this API call.
++1. Create a connected account ([Accounts v2](https://docs.stripe.com/api/v2/core/accounts/create.md); [Accounts v1](https://docs.stripe.com/api/accounts/create.md)). You can prefill information on the `Account` object in this API call.
+ 2. [Initialize Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions) using the ID of the connected account.
+ 3. Include the `account-onboarding` element to show the onboarding flow to the connected account.
+ 4. Listen for the `exit` event emitted from this component. Stripe sends this event when the connected account exits the onboarding process.
+ 5. When `exit` triggers,  retrieve the `Account` details to check the status of:
+-   - [details_submitted](https://docs.stripe.com/api/accounts/object.md#account_object-details_submitted)
+-   - [charges_enabled](https://docs.stripe.com/api/accounts/object.md#account_object-charges_enabled)
+-   - [payouts_enabled](https://docs.stripe.com/api/accounts/object.md#account_object-payouts_enabled)
+-   - Any other requested capabilities
+-If all required capabilities are enabled, you can take the connected account to the next step of your flow.
++   - **Accounts v2**:
++     - Requested `merchant` configuration capabilities, such as [card_payments.status](https://docs.stripe.com/api/v2/core/accounts/retrieve.md#v2_retrieve_accounts-response-configuration-merchant-capabilities-card_payments-status)
++     - Requested `recipient` configuration capabilities, such as [stripe_balance.stripe_transfers.status](https://docs.stripe.com/api/v2/core/accounts/retrieve.md#v2_retrieve_accounts-response-configuration-recipient-capabilities-stripe_balance-stripe_transfers-status)
++   - **Accounts v1**:
++     - [details_submitted](https://docs.stripe.com/api/accounts/object.md#account_object-details_submitted)
++     - [charges_enabled](https://docs.stripe.com/api/accounts/object.md#account_object-charges_enabled)
++     - [payouts_enabled](https://docs.stripe.com/api/accounts/object.md#account_object-payouts_enabled)
++     - Any other requested capabilities If all required capabilities are enabled, you can take the connected account to the next step of your flow.
+ 
+ #### React
+ 
+@@ -390,19 +391,22 @@
+ | `recipientTermsOfServiceUrl` | `string` | Link to your [recipient terms of service](https://docs.stripe.com/connect/service-agreement-types.md#recipient) agreement | [Stripe’s recipient service agreement](https://stripe.com/connect-account/legal/recipient) | optional |
+ | `privacyPolicyUrl` | `string` | Link to your privacy policy | [Stripe’s privacy policy](https://stripe.com/privacy) | optional |
+ | `skipTermsOfServiceCollection` | `boolean` | [DEPRECATED] Use requirement restriction `exclude: ["tos_acceptance.*"]` instead. If true, embedded onboarding skips terms of service collection and you must [collect terms acceptance yourself](https://docs.stripe.com/connect/updating-service-agreements.md#indicating-acceptance). | false | optional |
+-| `collectionOptions` | `{fields: 'currently_due' | 'eventually_due', futureRequirements?: 'omit' | 'include', requirements?: { exclude: string[] } | { only: string[] }}` | Customizes collecting `currently_due` or `eventually_due` requirements, controls whether to include [future requirements](https://docs.stripe.com/connect/handle-verification-updates.md), and allows restricting requirements collection. Specifying `eventually_due` collects both `eventually_due` and `currently_due` requirements. You can’t update this parameter after the component has initially rendered. | `{fields: 'currently_due', futureRequirements: 'omit'}` | optional |
++| `collectionOptions` | `{fields: 'currently_due' \| 'eventually_due', futureRequirements?: 'omit' \| 'include', requirements?: { exclude: string[] } \| { only: string[] }}` | Customizes collecting `currently_due` or `eventually_due` requirements, controls whether to include [future requirements](https://docs.stripe.com/connect/handle-verification-updates.md), and allows restricting requirements collection. Specifying `eventually_due` collects both `eventually_due` and `currently_due` requirements. You can’t update this parameter after the component has initially rendered. | `{fields: 'currently_due', futureRequirements: 'omit'}` | optional |
+ | `onStepChange` | `({step}: StepChange) => void` | The component executes this callback function when the connected account has navigated from one step to another within the onboarding process. Use `StepChange` to identify the current step, as described below. |  | optional |
+ 
+-1. Create a [connected account](https://docs.stripe.com/api/accounts/create.md). You can prefill information on the `Account` object in this API call.
++1. Create a connected account ([Accounts v2](https://docs.stripe.com/api/v2/core/accounts/create.md); [Accounts v1](https://docs.stripe.com/api/accounts/create.md)). You can prefill information on the `Account` object in this API call.
+ 2. [Initialize Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions) using the ID of the connected account.
+ 3. Include the `account-onboarding` element to show the onboarding flow to the connected account.
+ 4. Pass a callback function `onExit` to run when the connected account exits the onboarding process.
+ 5. When `onExit` triggers, retrieve the `Account` details to check the status of:
+-   - [details_submitted](https://docs.stripe.com/api/accounts/object.md#account_object-details_submitted)
+-   - [charges_enabled](https://docs.stripe.com/api/accounts/object.md#account_object-charges_enabled)
+-   - [payouts_enabled](https://docs.stripe.com/api/accounts/object.md#account_object-payouts_enabled)
+-   - Any other requested capabilities
+-If all required capabilities are enabled, you can take the connected account to the next step of your flow.
++   - **Accounts v2**:
++     - Requested `merchant` configuration capabilities, such as [card_payments.status](https://docs.stripe.com/api/v2/core/accounts/retrieve.md#v2_retrieve_accounts-response-configuration-merchant-capabilities-card_payments-status)
++     - Requested `recipient` configuration capabilities, such as [stripe_balance.stripe_transfers.status](https://docs.stripe.com/api/v2/core/accounts/retrieve.md#v2_retrieve_accounts-response-configuration-recipient-capabilities-stripe_balance-stripe_transfers-status)
++   - **Accounts v1**:
++     - [details_submitted](https://docs.stripe.com/api/accounts/object.md#account_object-details_submitted)
++     - [charges_enabled](https://docs.stripe.com/api/accounts/object.md#account_object-charges_enabled)
++     - [payouts_enabled](https://docs.stripe.com/api/accounts/object.md#account_object-payouts_enabled)
++     - Any other requested capabilities If all required capabilities are enabled, you can take the connected account to the next step of your flow.
+ 
+ ### The StepChange object
+ 
+@@ -426,6 +430,7 @@
+ | --- | --- |
+ | `stripe_user_authentication` | [User authentication](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#user-authentication-in-connect-embedded-components) includes a popup to a Stripe-owned window. The connected account must authenticate before they can continue their workflow. |
+ | `risk_intervention` | Guides the connected account to resolve risk-related requirements. |
++| `account_information_refresh` | Allows the connected account to review and confirm or update their account information. |
+ | `legal_entity_sharing` | Connected accounts can optionally [reuse business information](https://docs.stripe.com/connect/networked-onboarding.md) from existing accounts with the same owner. |
+ | `business_type` | Sets the business type of the connected account. In certain cases the connected account can also set their country. |
+ | `networked_onboarding_with_link` | Eligible connected accounts can reuse identity and payout information from their [Link](https://docs.stripe.com/payments/link/link-payment-methods.md) account. |
+@@ -455,7 +460,7 @@
+ | `directors_verification` | Allows a connected account to review and verify information about its directors when required. |
+ | `treasury_and_card_issuing_terms_of_service` | Collects [Treasury for platforms and Card Issuing](https://docs.stripe.com/treasury/connect.md) terms of service when requesting those capabilities. |
+ | `payment_method` | Collects a bank account from an eligible connected account to pay platform fees when using gross settlement. |
+-| `external_account` | Collects the [external account](https://docs.stripe.com/api/accounts/object.md#account_object-external_accounts) of the connected account. |
++| `external_account` | Collects the [external account](https://docs.stripe.com/api/accounts/object.md#account_object-external_accounts) of the connected account. To access the external accounts for a connected account represented using Accounts v2, use the Accounts v1 endpoints. |
+ | `crypto_payments_terms_of_service` | Collects the terms of service acceptance required to use crypto payments. |
+ | `crypto_transfers_terms_of_service` | Collects the terms of service acceptance required to use crypto transfers. |
+ | `crypto_financial_accounts_terms_of_service` | Collects the terms of service acceptance required to use crypto financial accounts. |
+@@ -470,7 +475,7 @@
+ | `summary_support` | From the summary step, a connected account can update public-facing information related to their business. |
+ | `summary_persons` | From the summary step, a connected account can update information about each person on their account. |
+ | `summary_payment_method` | From the summary step, an eligible connected account can update the bank account used to pay platform fees when using gross settlement. |
+-| `summary_external_account` | From the summary step, a connected account can update information related to their [external account](https://docs.stripe.com/api/accounts/object.md#account_object-external_accounts). |
++| `summary_external_account` | From the summary step, a connected account can update information related to their [external account](https://docs.stripe.com/api/accounts/object.md#account_object-external_accounts). To access the external accounts for a connected account represented using Accounts v2, use the Accounts v1 endpoints. |
+ | `summary_tax` | From the summary step, a connected account can update information related to their [Stripe Tax](https://docs.stripe.com/tax.md) integration. |
+ | `summary_w8w9` (Private preview) | From the summary step, a connected account can update information related to their W8/W9 certified tax information. This appears when the platform requests [W8/W9 form completion](https://docs.stripe.com/connect/w8-w9-tax-forms.md) from the connected account. |
+ | `summary_tax_identification_form` | From the summary step, a connected account can update information related to their W8/W9 certified tax information. This is shown when Stripe must collect W8/W9 information. |
+@@ -489,7 +494,7 @@
+ To identify an `Account`’s requirements based on its requested capabilities and responsibilities, retrieve the `Account` using the `include` parameter to request information about its requirements, configuration, and identity.
+ 
+ ```curl
+-curl -G https://api.stripe.com/v2/core/accounts/acct_xxxxxxxxxxxxxxxx \
++curl -G https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-01-28.clover" \
+   -d "include[0]=requirements" \
+@@ -503,7 +508,7 @@
+ - If the `Account` has an [identity.entity_type](https://docs.stripe.com/api/v2/core/accounts/retrieve.md#v2_retrieve_accounts-response-identity-entity_type) of `individual`, you can update it directly:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/acct_xxxxxxxxxxxxxxxx \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}} \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-01-28.clover" \
+   --json '{
+@@ -554,7 +559,7 @@
+ - If the `Account` has an [identity.entity_type](https://docs.stripe.com/api/v2/core/accounts/retrieve.md#v2_retrieve_accounts-response-identity-entity_type) of `company`, you have to [create a Person object for that Account](https://docs.stripe.com/api/v2/core/persons/create.md) with [relationship.representative](https://docs.stripe.com/api/v2/core/persons/create.md#v2_create_core_person-relationship-representative) set to true. For example:
+ 
+ ```curl
+-curl -X POST https://api.stripe.com/v2/core/accounts/acct_xxxxxxxxxxxxxxxx/persons \
++curl -X POST https://api.stripe.com/v2/core/accounts/{{CONNECTED_ACCOUNT_ID}}/persons \
+   -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
+   -H "Stripe-Version: 2026-01-28.clover" \
+   --json '{
+@@ -610,7 +615,7 @@
+ curl https://api.stripe.com/v1/external_accounts \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2025-04-30.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d "external_account[account_number]=000123456789" \
+   -d "external_account[routing_number]=110000000" \
+   -d "external_account[country]=US" \
+@@ -620,7 +625,7 @@
+ 
+ ## Set up payments for your connected accounts
+ 
+-To set up payments for your connected accounts, follow the instructions in [Direct charges](https://docs.stripe.com/connect/direct-charges.md?platform=web) or [Destination charges](https://docs.stripe.com/connect/destination-charges.md?platform=web). To use destination charges, you must [set the on_behalf_of parameter](https://docs.stripe.com/connect/destination-charges.md?platform=web#settlement-merchant).
++To set up payments for your connected accounts, follow the instructions in [Direct charges](https://docs.stripe.com/connect/direct-charges.md?platform=web), [Destination charges](https://docs.stripe.com/connect/destination-charges.md?platform=web), or [Separate charges and transfers](https://docs.stripe.com/connect/separate-charges-and-transfers.md). For indirect charges, set `on_behalf_of` only when the connected account is the settlement merchant, subject to the funds flow’s regional requirements.
+ 
+ ## Set up payouts for your connected accounts
+ 
+@@ -634,7 +639,7 @@
+ curl https://api.stripe.com/v1/balance_settings \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2025-08-27.preview" \
+-  -H "Stripe-Account: {{CONNECTEDACCOUNT_ID}}" \
++  -H "Stripe-Account: {{CONNECTED_ACCOUNT_ID}}" \
+   -d debit_negative_balances=true \
+   -d "payments[payouts][schedule][interval]=weekly" \
+   -d "payments[payouts][schedule][weekly_payout_days][]=monday"
+@@ -652,7 +657,7 @@
+ 
+ 1. In your [Stripe Dashboard](https://dashboard.stripe.com), open the Developers menu by clicking **Developers** in the navigation menu footer, then select **Webhooks**.
+ 2. Click **+ Add destination**.
+-3. In the Events from section, select **Connected accounts**.
++3. In the Events from section, select **Your account**. For [events triggered by connected account requirement changes](https://docs.stripe.com/connect/webhooks.md), v2 events use the **Your account** scope.
+ 4. Select **Show advanced options**. In the Payload style section, select **Thin**.
+ 5. In the Events field, type “v2” to search for v2 event types. Select **v2.core.account[requirements].updated** and the **v2.core.account[configuration.configuration\_type].capability\_status\_updated** type for each configuration type used by your connected accounts.
+ 
+@@ -732,7 +737,7 @@
+   -H "Stripe-Version: 2025-04-30.preview" \
+   -d "allowed_payment_method_types[]=stripe_balance" \
+   -d confirm=true \
+-  -d customer_account=acct_xxxxxxxxxxxxxx \
++  -d "customer_account={{CONNECTED_ACCOUNT_ID}}" \
+   -d usage=off_session \
+   -d "payment_method_data[type]=stripe_balance"
+ ```
+@@ -741,11 +746,11 @@
+ 
+ ```json
+ {
+-  "id": "seti_123",
++  "id": "{{SETUP_INTENT_ID}}",
+   "object": "setup_intent",
+-  "customer": "cus_xxxxxxxxxxxxxx",
+-  "customer_account": "acct_xxxxxxxxxxxxxx",
+-  "payment_method": "pm_xxxxxxxxxxxxxx",
++  "customer": "{{CUSTOMER_ID}}",
++  "customer_account": "{{CONNECTED_ACCOUNT_ID}}",
++  "payment_method": "{{PAYMENT_METHOD_ID}}",
+   "status": "succeeded"
+ }
+ ```
+@@ -758,9 +763,9 @@
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2025-04-30.preview" \
+-  -d customer_account=acct_xxxxxxxxxxxxxx \
+-  -d default_payment_method=pm_xxxxxxxxxxxxxx \
+-  -d "items[0][price]=price_xxxxxxxxxxxxxx" \
++  -d "customer_account={{CONNECTED_ACCOUNT_ID}}" \
++  -d "default_payment_method={{PAYMENT_METHOD_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
+   -d "items[0][quantity]=1" \
+   -d "payment_settings[payment_method_types][0]=stripe_balance"
+ ```
+@@ -783,12 +788,12 @@
+ curl https://api.stripe.com/v1/checkout/sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -H "Stripe-Version: 2025-04-30.preview" \
+-  -d "line_items[0][price]=price_xxxxxxxxxxxxxx" \
++  -d "line_items[0][price]={{PRICE_ID}}" \
+   -d "line_items[0][quantity]=1" \
+   -d mode=subscription \
+   -d ui_mode=embedded_page \
+   --data-urlencode "return_url=https://example.com/checkout/return?session_id={CHECKOUT_SESSION_ID}" \
+-  -d customer_account=acct_xxxxxxxxxxxxxxxx
++  -d "customer_account={{CONNECTED_ACCOUNT_ID}}"
+ ```
+ 
+ > You’re responsible for creating and hosting the page that Stripe returns the connected account owner to after payment. They return to that page regardless of whether the payment succeeds.
+@@ -801,7 +806,7 @@
+ 
+ 1. Load Stripe.js
+ 
+-Use *Stripe.js* (Use Stripe.js’ APIs to tokenize customer information, collect sensitive card data, and accept payments with browser payment APIs) to remain *PCI compliant* (Any party involved in processing, transmitting, or storing credit card data must comply with the rules specified in the Payment Card Industry (PCI) Data Security Standards. PCI compliance is a shared responsibility and applies to both Stripe and your business) by ensuring that payment details are sent directly to Stripe without hitting your server. Always load Stripe.js from js.stripe.com to remain compliant. Don’t include the script in a bundle or host it yourself.
++Use *Stripe.js* (A library you can use to tokenize customer information, collect sensitive card data, and accept payments in a browser) to remain *PCI compliant* (Any party involved in processing, transmitting, or storing credit card data must comply with the rules specified in the Payment Card Industry (PCI) Data Security Standards. PCI compliance is a shared responsibility and applies to both Stripe and your business) by ensuring that payment details are sent directly to Stripe without hitting your server. Always load Stripe.js from js.stripe.com to remain compliant. Don’t include the script in a bundle or host it yourself.
+ 
+ 1. Define the payment form
+ 
+@@ -959,7 +964,7 @@
+ 
+ ```javascript
+ // Add an endpoint to fetch the Checkout Session status
+-app.get('/session_status', async (req, res) => {
++app.get('/session-status', async (req, res) => {
+   const session = await stripe.checkout.sessions.retrieve(req.query.session_id);
+   const customer = await stripe.customers.retrieve(session.customer);
+ 
+@@ -1002,9 +1007,10 @@
+ 
+ Set up [webhooks](https://docs.stripe.com/webhooks.md) and [event destinations](https://docs.stripe.com/billing/subscriptions/webhooks.md#events) to receive notifications about subscription payments. Identify payment failures by listening for the `invoice.payment_failed` event. When a payment fails:
+ 
+-- The PaymentIntent status changes to `requires_action`.
+-- The Subscription status remains `incomplete` for the current invoice.
+-- The Subscription continues to generate invoices, which remain in `draft` status.
++- The PaymentIntent status changes to `requires_payment_method`.
++- If the failed invoice is the subscription’s first invoice, the Subscription status remains `incomplete`. If the invoice isn’t paid within 23 hours, the subscription becomes `incomplete_expired` and the invoice becomes `void`.
++- If the failed invoice is a renewal invoice, the invoice remains `open`. While Stripe retries the payment, the Subscription status is `past_due`.
++- If retries aren’t enabled or all retries fail, your [failed payment settings](https://dashboard.stripe.com/settings/billing/automatic#manage-failed-payments) determine whether the subscription remains `past_due`, becomes `unpaid`, or becomes `canceled`. An `unpaid` subscription continues to generate invoices each billing period, which remain in `draft` status. To learn more, see [How subscriptions work](https://docs.stripe.com/billing/subscriptions/overview.md#unpaid-subscriptions).
+ 
+ #### Automatic retries
+ 
+@@ -1032,7 +1038,7 @@
+ 
+ You must use Accounts v1 in the following cases:
+ 
+-- Using [OAuth to authenticate connected accounts](https://docs.stripe.com/stripe-apps/api-authentication/oauth.md)
++- Using [OAuth to authenticate connected accounts](https://docs.stripe.com/connect/oauth-standard-accounts.md)
+ - Signing connected accounts to a [recipient service agreement](https://docs.stripe.com/connect/service-agreement-types.md#recipient)
+ - To request or manage the following capabilities:
+   - `treasury`
+@@ -1041,6 +1047,8 @@
+   - deprecated payment methods
+   - certain payment methods in public or private preview
+ 
++New Connect integrations might need to [enable Accounts v1 support](https://docs.stripe.com/connect/accounts-v2/account-creation.md) before they can use the Accounts v1 API.
++
+ > #### Cross-border payouts
+ > 
+-> Use [Global payouts](https://docs.stripe.com/global-payouts.md) to send cross-border payouts.+> To transfer funds to connected accounts in other countries, use [Connect cross-border payouts](https://docs.stripe.com/connect/connect-cross-border-payouts.md). To pay recipients that aren’t connected accounts, or that are in countries that don’t support Connect cross-border payouts, use [Global Payouts](https://docs.stripe.com/global-payouts.md). For a comparison, see [Global Payouts and Connect cross-border payouts](https://docs.stripe.com/connect/cross-border-payouts-to-recipients/compare-global-payouts.md).

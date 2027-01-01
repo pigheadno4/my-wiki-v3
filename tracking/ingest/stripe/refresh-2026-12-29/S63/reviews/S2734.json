@@ -1,0 +1,565 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "8a692eadcc85a5ee6789cf758a03a9bfe603678854fe44a96ca048e1448e4b2e",
+    "decision_checks": {
+      "baseline": "474d378e8e7e8eab91b0d9765939a8b30fc2e5b32ebf7b27f54ac986f0feb3bb",
+      "candidate": "0e986ae667bb201df583d3d816e08d9e3d3253ffebe839bbc2a97b094e65f08b",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Payout statement descriptors"
+        ],
+        [
+          "payout-statement-descriptors",
+          "payout statement descriptors"
+        ]
+      ],
+      "previous_locations": {
+        "payout-statement-descriptors": [
+          [
+            174,
+            "## Sources"
+          ]
+        ]
+      },
+      "locations": {
+        "payout-statement-descriptors": [
+          [
+            174,
+            "## Sources"
+          ],
+          [
+            178,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S2734": {
+          "operation": "Payout statement descriptors",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 guide lets Connect platforms configure a platform-wide payout statement descriptor in Dashboard Connect settings. For manual and automatic payouts, it applies only when precedence reaches it, the platform pays Stripe fees for the connected account or has platform controls for it, and the account lacks Stripe API access and cannot use `read_write` OAuth. No Dashboard access satisfies both access conditions. If the criteria fail, the fallback is `STRIPE`, subject to external factors such as the processing bank. Stripe also defaults to `STRIPE` if no descriptor is defined (lines 9, 19–31, 58–60). Connected accounts can customize their own descriptor in Balance Settings. The example uses `Stripe-Account` and `payments[payouts][statement_descriptor]` on `/v1/balance_settings` (lines 11, 33–54). Stripe silently truncates standard US ACH descriptors to 10 characters before bank submission. The beneficiary bank decides whether and how to display the descriptor (lines 9–15).",
+          "limitation_or_failure": "On November 7, 2026, the Connect guide said the connected account must be unrestricted from using `read_write` OAuth for the platform default to apply. It described Dashboard access without an explicit platform restriction as enabling that scope (lines 19–25). On December 29, 2026, the guide requires the account to be unable to use `read_write`. It resolves the case of accounts without Dashboard access by saying they satisfy both the no-API-access and OAuth conditions. For manual and automatic payouts, precedence must still reach the platform default, and the platform must pay Stripe fees for the account or have platform controls for it. If the criteria fail, `STRIPE` remains the fallback, subject to external factors such as the processing bank (both dates, line 9, November 7, lines 19–25, December 29, lines 19–27). The `/v1/balance_settings` example retains the request field `payments[payouts][statement_descriptor]` but moves the illustrated response value from `settings.payments.payouts.statement_descriptor` to `payments.payouts.statement_descriptor` and drops the sample account ID (November 7, lines 33–54, December 29, lines 35–54). The edits document a different eligibility test and response example without establishing a rollout date or a versioned API change. Both guides retain silent truncation to 10 characters for standard US ACH payouts and leave display to the beneficiary bank (both dates, lines 9–15).",
+          "review": "Topic change. Line 115 of stripe-payouts says Stripe falls back to `STRIPE` whenever neither the payout nor account descriptor is set. Qualify that statement for Connect. November 7 lines 19–25 and December 29 lines 19–27 document a platform-wide default when precedence reaches it and all eligibility criteria hold. December requires the platform to pay Stripe fees or have platform controls, and the connected account to lack API access and be unable to use `read_write` OAuth. No Dashboard access satisfies both access conditions. The fallback remains subject to external factors such as the processing bank. Both captures at line 60 retain `STRIPE` when no descriptor is defined. The new source and both standalone answers are grounded. They accurately distinguish November's unrestricted OAuth wording from December's inability requirement, preserve the other eligibility conditions, distinguish the unchanged request field from the revised response example, and retain standard US ACH truncation and beneficiary-bank discretion without inferring rollout or contract changes. All five quotes match their current lines. The dated evidence link, historical separation and reciprocal caption under December 2026 documentation are accurate. The local checks reported no findings."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-payouts.md",
+          "line": 115,
+          "old": "Set the account descriptor for automatic and manual payouts in Dashboard payout settings. For a single manual payout, the Dashboard balance overview or API `statement_descriptor` can override it. Stripe falls back to `STRIPE` when neither value is set. The November 7, 2026 guide maps standard US ACH payouts to the 10-character ACH Company Entry Description and says Stripe silently truncates longer values before submission. The generic payout API request maximum is 22 characters. The beneficiary bank decides what appears. See [[source-stripe-payouts-statement-descriptors]].",
+          "new": "Set the account descriptor for automatic and manual payouts in Dashboard payout settings. For a single manual payout, the Dashboard balance overview or API `statement_descriptor` can override it. For Connect, a configured platform default applies only if precedence reaches it, the platform pays Stripe fees or has platform controls for the account, and the connected account both lacks API access and cannot use `read_write` OAuth. No Dashboard access satisfies both access conditions. If no descriptor applies, the fallback is `STRIPE`, subject to external factors such as the processing bank. The November 7, 2026 guide maps standard US ACH payouts to the 10-character ACH Company Entry Description and says Stripe silently truncates longer values before submission. The generic payout API request maximum is 22 characters. The beneficiary bank decides what appears. See [[source-stripe-payouts-statement-descriptors]].",
+          "evidence": {
+            "S2734": {
+              "9": "The statement descriptor used for Connect payouts varies according to the properties of the connected account and the conditions of the payout. We use a [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) for manual and automatic payouts. Beneficiary banks don’t guarantee that they’ll display statement descriptors—while Stripe shares this information with the beneficiary’s bank, it’s up to the beneficiary bank to decide what they actually display on the bank statement.",
+              "15": "> For standard US ACH payouts, the statement descriptor maps to the ACH **Company Entry Description** field, which the NACHA standard limits to 10 characters. Stripe silently truncates any descriptor longer than 10 characters before submitting to the banking partner. To ensure your descriptor appears as intended on US ACH payouts, use 10 characters or fewer.",
+              "19": "Connect platforms can configure a platform-wide default statement descriptor in their [Connect settings](https://dashboard.stripe.com/settings/connect/payouts/statement-descriptor). The default statement descriptor only applies to a connected account’s payout if the [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) falls to it and the account meets all of the following criteria:",
+              "21": "- The connected account belongs to a [platform that pays Stripe fees](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior.md), or you have [platform controls](https://docs.stripe.com/connect/platform-controls-for-stripe-dashboard-accounts.md) for it.",
+              "22": "- The connected account doesn’t have access to the Stripe API. Connected accounts only have access to the Stripe API if they can access the Stripe Dashboard.",
+              "23": "- The connected account can’t use the `read_write` OAuth scope.",
+              "25": "Because both API access and the `read_write` OAuth scope require access to the Stripe Dashboard, accounts without Dashboard access meet both the API access and OAuth scope criteria.",
+              "27": "Unless all of these criteria apply, the statement descriptor defaults to STRIPE. However, this default might be subject to other external factors, such as which bank processed the payout.",
+              "60": "If you don’t define any statement descriptor for your connected accounts, we default to `STRIPE` as the descriptor shown on your connected account’s bank statement."
+            }
+          }
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S2734": "e1380e5c6028fb9797207c2aa029fe3087534c99c3ce862daa8067a807251dbc"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-payouts-statement-descriptors.md": "17db62f35a07ba540f1f271ef6b699fec96799b16be39626673994e8f7088733",
+      "wiki/concepts/stripe-payouts.md": "0e986ae667bb201df583d3d816e08d9e3d3253ffebe839bbc2a97b094e65f08b"
+    },
+    "changes": {
+      "wiki/concepts/stripe-payouts.md": {
+        "before": "474d378e8e7e8eab91b0d9765939a8b30fc2e5b32ebf7b27f54ac986f0feb3bb",
+        "after": "0e986ae667bb201df583d3d816e08d9e3d3253ffebe839bbc2a97b094e65f08b",
+        "patch": "--- \n+++ \n@@ -110,11 +110,11 @@\n \n Customized start of day groups automatic payout contents by a local-day cutoff for reconciliation. Stripe's November 7, 2026 direct guide lists AU, HK, ID, IN, JP, MY, NZ, PH, SG and TH and offers an email preview request with unspecified eligibility. It describes the default as local midnight with some APAC exceptions. Connected accounts without the full Stripe Dashboard or under platform control inherit the platform cutoff. The linked Connect guide describes platform customization in selected markets and a private preview for US connected accounts. In the direct Dashboard, use **Settings** → **Linked accounts and payouts** → **Settlement and transfer rules** → **Start of day**. Changes take effect at the new cutoff and pre-change transactions retain their original payout settings and timing. The May 11 capture documented a UTC-midnight default with some APAC exceptions, a preceding Dashboard path and a common platform-selected cutoff for Express and Custom accounts. See [[source-stripe-payouts-start-of-day]].\n \n ## Statement Descriptors\n \n-Set the account descriptor for automatic and manual payouts in Dashboard payout settings. For a single manual payout, the Dashboard balance overview or API `statement_descriptor` can override it. Stripe falls back to `STRIPE` when neither value is set. The November 7, 2026 guide maps standard US ACH payouts to the 10-character ACH Company Entry Description and says Stripe silently truncates longer values before submission. The generic payout API request maximum is 22 characters. The beneficiary bank decides what appears. See [[source-stripe-payouts-statement-descriptors]].\n+Set the account descriptor for automatic and manual payouts in Dashboard payout settings. For a single manual payout, the Dashboard balance overview or API `statement_descriptor` can override it. For Connect, a configured platform default applies only if precedence reaches it, the platform pays Stripe fees or has platform controls for the account, and the connected account both lacks API access and cannot use `read_write` OAuth. No Dashboard access satisfies both access conditions. If no descriptor applies, the fallback is `STRIPE`, subject to external factors such as the processing bank. The November 7, 2026 guide maps standard US ACH payouts to the 10-character ACH Company Entry Description and says Stripe silently truncates longer values before submission. The generic payout API request maximum is 22 characters. The beneficiary bank decides what appears. See [[source-stripe-payouts-statement-descriptors]].\n \n ## Trace IDs\n \n Unique banking partner identifier for tracking missing/delayed payouts. Provide to bank if payout missing after 10 business days. Statuses: `pending` (not yet received), `supported` (`payout.trace_id.value`), `unsupported`. Available up to 10 days post-paid. Unsupported: Argentina, Bolivia, Chile, Colombia, Egypt, Japan, Philippines, UK Instant Payouts. See [[source-stripe-payouts-trace-ids]].\n \n@@ -173,10 +173,12 @@\n \n - [[source-stripe-payouts-statement-descriptors#November 2026 Connect payout default descriptors]] — Connect platform and connected-account default payout statement descriptors.\n \n ## December 2026 documentation\n \n+- [[source-stripe-payouts-statement-descriptors#December 29, 2026 · Payout statement descriptors|Payout statement descriptors]] — December 29, 2026 Stripe Connect guide to platform-wide payout descriptor eligibility, OAuth access and connected-account Balance Settings.\n+\n - [[source-stripe-connect-instant-payouts#December 29, 2026 · Instant Payouts for Connect|Instant Payouts for Connect]] — Stripe Connect guide to checking connected-account eligibility and choosing the Instant Payout amount by fee collection method.\n - [[source-stripe-connect-payouts-bank-accounts#December 29, 2026 · Manage payout accounts for connected accounts|Manage payout accounts for connected accounts]] — Stripe Connect guide for viewing connected-account payout destinations and managing bank accounts or debit cards directly when the connected account lacks a Stripe-hosted Dashboard.\n - [[source-stripe-payouts#December 29, 2026 · Receive payouts from Stripe|Receive payouts from Stripe]] — Stripe’s December 29, 2026 guide to scheduling bank payouts, qualifying for default settlement timing and handling negative payout amounts in events.\n \n - [[source-stripe-api-capital-connect-financing-object#December 29, 2026 · The Financing offer object|The Financing offer object]] — Stripe Capital Financing offer object reference for connected account country at creation, environment and offer status"
+      }
+    },
+    "evidence": {
+      "S2734": "97c811b501d5a5c335e87f40e02f04aaa171d6a7948c92cc2aeafe416176a388"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "37e15e82169c2c3cb6580b666fa2cf2c2881b38550966b6a61816ea5546d7c06",
+    "checksum": "ebb6803cff6eaa9eebb4c3c4698956fd44e15666d94144d416bfc792b7c00219",
+    "packet": "8a692eadcc85a5ee6789cf758a03a9bfe603678854fe44a96ca048e1448e4b2e",
+    "index": "b08517dcc9ef0ff976a74777f7c742ce5abe5c9a338230ddd7280f44771c6932",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 128,
+    "owners": [
+      "S2734"
+    ],
+    "start": 1884503.825254833,
+    "ready": 1884503.860005
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "S2734 resolves the misleading unconditional STRIPE fallback. The revised topic preserves December 29 precedence, platform fee or controls eligibility, both connected-account access restrictions, the Dashboard exception and bank-dependent fallback. It correctly distinguishes the generic API limit from standard US ACH truncation and retains beneficiary-bank discretion. The dated chapter separates November’s historical OAuth wording and response example from current guidance without implying an API contract change. The December reciprocal link reaches the exact chapter, preserves the historical route and distinguishes platform configuration from connected-account Balance Settings. No conflicting instruction remains in the combined topic.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-31T10:08:44+00:00",
+    "job": "S2734",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "46e15dc82e86e4344e0e2a0c524965bb8f8c4e150fc2b966bcfa323f4a58752e",
+    "deadline": 165,
+    "bytes": 72652,
+    "thread_sha256": "bd918e2eb096d8ca74afebc42daa5e5dca44985cc3aa1d8c04c13074d792dbda",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24286,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 138,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:08:58+00:00",
+    "elapsed": 13.788317458936945,
+    "answer": "73fd54110822553db7f19f74a6d26a4686300b2c54dad89e17aab033ed7281f6"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-31T10:08:44+00:00",
+    "job": "S2734",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "46e15dc82e86e4344e0e2a0c524965bb8f8c4e150fc2b966bcfa323f4a58752e",
+    "deadline": 165,
+    "bytes": 72652,
+    "thread_sha256": "bd918e2eb096d8ca74afebc42daa5e5dca44985cc3aa1d8c04c13074d792dbda",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24286,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 138,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:08:58+00:00",
+    "elapsed": 13.788317458936945,
+    "answer": "73fd54110822553db7f19f74a6d26a4686300b2c54dad89e17aab033ed7281f6"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "8a692eadcc85a5ee6789cf758a03a9bfe603678854fe44a96ca048e1448e4b2e",
+    "outputs": {
+      "wiki/sources/source-stripe-payouts-statement-descriptors.md": "17db62f35a07ba540f1f271ef6b699fec96799b16be39626673994e8f7088733",
+      "wiki/concepts/stripe-payouts.md": "0e986ae667bb201df583d3d816e08d9e3d3253ffebe839bbc2a97b094e65f08b"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "S2734 resolves the misleading unconditional STRIPE fallback. The revised topic preserves December 29 precedence, platform fee or controls eligibility, both connected-account access restrictions, the Dashboard exception and bank-dependent fallback. It correctly distinguishes the generic API limit from standard US ACH truncation and retains beneficiary-bank discretion. The dated chapter separates November’s historical OAuth wording and response example from current guidance without implying an API contract change. The December reciprocal link reaches the exact chapter, preserves the historical route and distinguishes platform configuration from connected-account Balance Settings. No conflicting instruction remains in the combined topic.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S2734",
+    "stage": "source",
+    "raw_sha256": "c0c95e133e3bf66da685045a7824db2c905eac2b636ed58b960896ea4d691fcc",
+    "result_sha256": "c79e31336dac3e5f9d470e342a614bbb24984def358cccdbdcd72b3176e1cea3",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S2734",
+    "receipt": "ab082b0bd2bda3e45799333b26309ab93ef6859f9f78c753678bef798bc2170d",
+    "cues": "8712856dbe2599776ffc50d6a73f32d2619d857dd3dd4154aea62fe9ecfe3534",
+    "findings": [],
+    "seconds": 0.0013010841794312
+  },
+  "source/1/handoff.json": {
+    "ready": 1884165.950465625,
+    "suffix": "6e909ffa52e196de17301be9a97707106a51dc64b7c568262a52f2c42244a9ae",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "ab082b0bd2bda3e45799333b26309ab93ef6859f9f78c753678bef798bc2170d",
+    "input": "9b32dc5f74397586ed2ee8eaebfe88dd98d9f4e91e20cf4c208e9b154bf1f4c2"
+  },
+  "source/1/input.json": {
+    "job_id": "S2734",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payouts-statement-descriptors.md",
+    "canonical_url": "https://docs.stripe.com/connect/payout-statement-descriptors",
+    "raw_path": "raw/stripe-connect-payout-statement-descriptors-2026-12-29.md",
+    "raw_sha256": "c0c95e133e3bf66da685045a7824db2c905eac2b636ed58b960896ea4d691fcc",
+    "concept": "stripe-payouts",
+    "source_baseline": "c94975bf178c1c7b7b40acdd16a3d47216e26bd3f4d81abe6fd653bcb6c0e909",
+    "concept_baseline": "474d378e8e7e8eab91b0d9765939a8b30fc2e5b32ebf7b27f54ac986f0feb3bb"
+  },
+  "source/1/paired.json": [
+    {
+      "when": "before worker",
+      "shared": "2130e73add245580b2d52563cb5854217e12e1f43289584647cb7022312216c3",
+      "worker": "c49ca08b4aa2bab2d63634f6c09d150a489c792141cc16ffe89e3583cfc5e64e",
+      "reviewer": "b9c8313e9383573d3129eb959e886e9e6006ed022d4b84fb57aa6cbd3e576809",
+      "time": 1884131.108332666,
+      "companions": []
+    },
+    {
+      "when": "worker complete",
+      "shared": "2130e73add245580b2d52563cb5854217e12e1f43289584647cb7022312216c3",
+      "worker": "c49ca08b4aa2bab2d63634f6c09d150a489c792141cc16ffe89e3583cfc5e64e",
+      "reviewer": "b9c8313e9383573d3129eb959e886e9e6006ed022d4b84fb57aa6cbd3e576809",
+      "time": 1884165.944363958,
+      "companions": []
+    },
+    {
+      "when": "before review",
+      "shared": "2130e73add245580b2d52563cb5854217e12e1f43289584647cb7022312216c3",
+      "worker": "c49ca08b4aa2bab2d63634f6c09d150a489c792141cc16ffe89e3583cfc5e64e",
+      "reviewer": "13e58a4ab75956d1c1528db3a11f10635aee5c3ac667054c91810d4cd4a79bda",
+      "time": 1884165.953990375,
+      "companions": []
+    },
+    {
+      "when": "review complete",
+      "shared": "2130e73add245580b2d52563cb5854217e12e1f43289584647cb7022312216c3",
+      "worker": "c49ca08b4aa2bab2d63634f6c09d150a489c792141cc16ffe89e3583cfc5e64e",
+      "reviewer": "13e58a4ab75956d1c1528db3a11f10635aee5c3ac667054c91810d4cd4a79bda",
+      "time": 1884185.34631175,
+      "companions": []
+    }
+  ],
+  "source/1/preflight.json": {
+    "placement": {
+      "job": "S2734",
+      "target": "wiki/concepts/stripe-payouts.md",
+      "version": "474d378e8e7e8eab91b0d9765939a8b30fc2e5b32ebf7b27f54ac986f0feb3bb",
+      "heading": "December 2026 documentation",
+      "action": "append",
+      "previous": ""
+    },
+    "seconds": 0.005821749800816178
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2734",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Payout Statement Descriptors\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payouts/statement-descriptors\"\nraw_files:\n  - \"stripe-connect-payout-statement-descriptors-2026-12-29.md\"\n  - \"stripe-connect-payout-statement-descriptors-2026-11-07.md\"\n  - \"stripe-payouts-statement-descriptors-2026-11-07.md\"\n  - \"stripe-payouts-statement-descriptors-2026.md\"\ntags: [stripe, payouts, statement-descriptor, bank-statement, connect]\n---\n\n## December 29, 2026 · Payout statement descriptors\n\nThe December 29, 2026 Connect guide requires the connected account to be unable to use `read_write` OAuth for the platform-wide payout descriptor to apply. An account without Dashboard access meets both the API and OAuth access conditions, but the platform must still satisfy the fee or controls condition and payout precedence must reach its default.\n\n- Connect platforms configure the default in Dashboard Connect settings. For manual and automatic payouts, when precedence reaches that default, the platform must pay Stripe fees for the account or have platform controls for it. The account must lack Stripe API access and be unable to use `read_write` OAuth. If the criteria fail, Stripe gives `STRIPE` as the fallback, subject to external factors such as the processing bank. Stripe also uses `STRIPE` when no descriptor is defined.\n- Connected accounts can customize their descriptor in Balance Settings. The example targets the connected account through `Stripe-Account` and sends `payments[payouts][statement_descriptor]` to `/v1/balance_settings`.\n- For standard US ACH payouts, Stripe silently truncates descriptors longer than 10 characters before bank submission to fit the ACH Company Entry Description field. The beneficiary bank decides what appears on the statement.\n\nOn November 7, 2026, the guide required the connected account to be unrestricted from using `read_write` OAuth and described Dashboard access and the absence of an explicit platform restriction as enabling its use (lines 19–25). On December 29, 2026, it instead requires inability to use that scope and explicitly says accounts without Dashboard access satisfy both access conditions. The fee or controls condition, lack of API access, precedence and qualified `STRIPE` fallback remain (lines 19–27). The Balance Settings example also changes the response path from `settings.payments.payouts.statement_descriptor` to `payments.payouts.statement_descriptor` and omits the sample account ID. The request field is unchanged (November 7, lines 33–54, December 29, lines 35–54). These edits do not establish a service rollout or an API contract change.\n\nEvidence — [[raw/stripe-connect-payout-statement-descriptors-2026-12-29|Payout statement descriptors, December 29]] · Lines 9–15 cover payout scope, bank display and standard US ACH truncation. Default statement descriptor, lines 17–31, covers eligibility and Dashboard configuration. API, lines 33–56, shows Balance Settings. Precedence order, lines 58–63, gives the no-descriptor fallback.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides describe [[stripe]] statement descriptors for connected-account payouts. Stripe sends descriptor information to the beneficiary bank, which decides whether and how to display it.\n\n## Two Levels\n\n| Level | Scope | Set via |\n| --- | --- | --- |\n| Account-level | Automatic and manual payouts for the account | Dashboard payout settings |\n| Payout-level | One manual payout | Dashboard balance overview when creating the payout, or API `statement_descriptor` |\n\nStripe uses the payout-level descriptor if supplied, then the account-level descriptor, then the fallback `STRIPE` if neither is configured.\n\n### November 2026 Connect payout default descriptors\n\nThe November 7, 2026 Connect guide applies descriptor precedence to both manual and automatic payouts. If precedence reaches the platform-wide default configured in Connect Dashboard settings, the guide requires all three conditions for that default to apply.\n\n- The platform pays Stripe fees for the account or has platform controls for it.\n- The connected account lacks Stripe API access.\n- The connected account is described as not restricted from using `read_write` OAuth.\n\nThe same passage says Stripe API access requires Dashboard access and describes `read_write` as usable with Dashboard access and no explicit platform-control restriction. It leaves the practical combinations of those criteria unresolved. If the three conditions are unmet, the guide gives `STRIPE`, subject to external factors such as the processing bank. It also gives `STRIPE` when no descriptor is defined. See [default eligibility and fallback](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L17-L29) and [precedence note](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L58-L63).\n\nThe connected account’s customized setting uses Balance Settings with the connected account in `Stripe-Account` and input `payments[payouts][statement_descriptor]`. See [the Balance Settings example](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L31-L54). The payout-level Create input and [[#Standard US ACH transmission|standard US ACH transmission limit]] are separate scopes. The beneficiary bank decides what to display, and the Connect capture shows no bank statement result.\n\n- [[source-stripe-api-payouts-create#Descriptor and initial outcome]] — Create payout descriptor input and initial status, scoped separately from ACH transmission.\n\n## Standard US ACH transmission\n\nThe November 7, 2026 guide maps the descriptor for standard US ACH payouts to the ACH Company Entry Description field. The NACHA field limit is 10 characters. Stripe silently truncates longer values before submission to its banking partner. A descriptor of 10 characters or fewer fits that field, and display remains at the beneficiary bank's discretion.\n\nThe separate November [Create a payout API reference](../../raw/stripe-api-payouts-create-2026-11-07.md#L86-L93) documents a generic 22-character maximum for the request field and an initial `pending` Payout object when creation passes its initial checks. The 10-character limit applies to the later standard US ACH transmission.\n\n- [[source-stripe-api-payouts-create]] — Create API statement descriptor input. This guide separately scopes transmission and truncation.\n\n- [[source-stripe-payouts-statement-descriptors#November 2026 Connect payout default descriptors]] — Connect platform and connected-account default payout statement descriptors.\n\n## API example\n\nThe May guide uses Node.js, and the November guide shows the equivalent cURL request. This is the May example's request shape.\n\n```js\nstripe.payouts.create({ amount: 100, currency: 'usd', statement_descriptor: 'Cactus Payouts 001' })\n```\n\nBoth captures show a `pending` response with the long descriptor echoed and a sample amount of `1100` despite the request's `100`. The illustrative response supplies no evidence of the transmitted value, eventual status, or bank display.\n\n## Related Pages\n\n- [[stripe-payouts]] — payout settings and statement descriptors\n\n## Raw Sources\n\n- [[raw/stripe-connect-payout-statement-descriptors-2026-12-29|December 29, 2026 · Payout statement descriptors]]\n\n- [[raw/stripe-payouts-statement-descriptors-2026-11-07|November 7, 2026 payout statement descriptors guide]]\n- [[raw/stripe-payouts-statement-descriptors-2026|May 11, 2026 payout statement descriptors guide]] — verbatim guide with three SVG diagram references\n- [[raw/stripe-connect-payout-statement-descriptors-2026-11-07|Connect payout statement descriptors (2026-11-07)]]\n",
+    "quotes": [
+      {
+        "text": "The default statement descriptor only applies to a connected account’s payout if the [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) falls to it and the account meets all of the following criteria:",
+        "location": "L19"
+      },
+      {
+        "text": "The connected account doesn’t have access to the Stripe API.",
+        "location": "L22"
+      },
+      {
+        "text": "The connected account can’t use the `read_write` OAuth scope.",
+        "location": "L23"
+      },
+      {
+        "text": "Because both API access and the `read_write` OAuth scope require access to the Stripe Dashboard, accounts without Dashboard access meet both the API access and OAuth scope criteria.",
+        "location": "L25"
+      },
+      {
+        "text": "Unless all of these criteria apply, the statement descriptor defaults to STRIPE. However, this default might be subject to other external factors, such as which bank processed the payout.",
+        "location": "L27"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2734-route",
+          "target_path": "wiki/concepts/stripe-payouts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payouts-statement-descriptors#December 29, 2026 · Payout statement descriptors|Payout statement descriptors]] — December 29, 2026 Stripe Connect guide to platform-wide payout descriptor eligibility, OAuth access and connected-account Balance Settings.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-connect-payout-statement-descriptors-2026-12-29.md",
+    "raw_sha256": "c0c95e133e3bf66da685045a7824db2c905eac2b636ed58b960896ea4d691fcc",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2734",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Line 115 of stripe-payouts says Stripe falls back to `STRIPE` whenever neither the payout nor account descriptor is set. Qualify that statement for Connect. November 7 lines 19–25 and December 29 lines 19–27 document a platform-wide default when precedence reaches it and all eligibility criteria hold. December requires the platform to pay Stripe fees or have platform controls, and the connected account to lack API access and be unable to use `read_write` OAuth. No Dashboard access satisfies both access conditions. The fallback remains subject to external factors such as the processing bank. Both captures at line 60 retain `STRIPE` when no descriptor is defined. The new source and both standalone answers are grounded. They accurately distinguish November's unrestricted OAuth wording from December's inability requirement, preserve the other eligibility conditions, distinguish the unchanged request field from the revised response example, and retain standard US ACH truncation and beneficiary-bank discretion without inferring rollout or contract changes. All five quotes match their current lines. The dated evidence link, historical separation and reciprocal caption under December 2026 documentation are accurate. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2734-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-31T10:03:07+00:00",
+    "job": "S2734",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "13e58a4ab75956d1c1528db3a11f10635aee5c3ac667054c91810d4cd4a79bda",
+    "deadline": 165,
+    "bytes": 57797,
+    "thread_sha256": "a73050bb0c163c1f672462bf4db183546527a049fb1855568bfc362499d6e0eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21699,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 308,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:03:27+00:00",
+    "elapsed": 19.37984629208222,
+    "answer": "7457ef65b80168fd6b1fb2661ed6ca8b243447ea2ae54187e9f24b71d30456b6"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-31T10:03:07+00:00",
+    "job": "S2734",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "13e58a4ab75956d1c1528db3a11f10635aee5c3ac667054c91810d4cd4a79bda",
+    "deadline": 165,
+    "bytes": 57797,
+    "thread_sha256": "a73050bb0c163c1f672462bf4db183546527a049fb1855568bfc362499d6e0eb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21699,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 308,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:03:27+00:00",
+    "elapsed": 19.37984629208222,
+    "answer": "7457ef65b80168fd6b1fb2661ed6ca8b243447ea2ae54187e9f24b71d30456b6"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2734",
+    "attempt": 1,
+    "at": "2026-12-31T10:03:27+00:00",
+    "topic": "wiki/concepts/stripe-payouts.md",
+    "comparison": "05f994643cbbc6dd0720a105a36d28041f047859c005b0c7b716834f5e93a52d",
+    "review": "7457ef65b80168fd6b1fb2661ed6ca8b243447ea2ae54187e9f24b71d30456b6",
+    "reason": "Topic change. Line 115 of stripe-payouts says Stripe falls back to `STRIPE` whenever neither the payout nor account descriptor is set. Qualify that statement for Connect. November 7 lines 19–25 and December 29 lines 19–27 document a platform-wide default when precedence reaches it and all eligibility criteria hold. December requires the platform to pay Stripe fees or have platform controls, and the connected account to lack API access and be unable to use `read_write` OAuth. No Dashboard access satisfies both access conditions. The fallback remains subject to external factors such as the processing bank. Both captures at line 60 retain `STRIPE` when no descriptor is defined. The new source and both standalone answers are grounded. They accurately distinguish November's unrestricted OAuth wording from December's inability requirement, preserve the other eligibility conditions, distinguish the unchanged request field from the revised response example, and retain standard US ACH truncation and beneficiary-bank discretion without inferring rollout or contract changes. All five quotes match their current lines. The dated evidence link, historical separation and reciprocal caption under December 2026 documentation are accurate. The local checks reported no findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 19,
+        "text": "The default statement descriptor only applies to a connected account’s payout if the [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) falls to it and the account meets all of the following criteria:"
+      },
+      {
+        "line": 22,
+        "text": "The connected account doesn’t have access to the Stripe API."
+      },
+      {
+        "line": 23,
+        "text": "The connected account can’t use the `read_write` OAuth scope."
+      },
+      {
+        "line": 25,
+        "text": "Because both API access and the `read_write` OAuth scope require access to the Stripe Dashboard, accounts without Dashboard access meet both the API access and OAuth scope criteria."
+      },
+      {
+        "line": 27,
+        "text": "Unless all of these criteria apply, the statement descriptor defaults to STRIPE. However, this default might be subject to other external factors, such as which bank processed the payout."
+      }
+    ],
+    "summary": "The December 29, 2026 Connect guide requires the connected account to be unable to use `read_write` OAuth for the platform-wide payout descriptor to apply. An account without Dashboard access meets both the API and OAuth access conditions, but the platform must still satisfy the fee or controls condition and payout precedence must reach its default.",
+    "details": "- Connect platforms configure the default in Dashboard Connect settings. For manual and automatic payouts, when precedence reaches that default, the platform must pay Stripe fees for the account or have platform controls for it. The account must lack Stripe API access and be unable to use `read_write` OAuth. If the criteria fail, Stripe gives `STRIPE` as the fallback, subject to external factors such as the processing bank. Stripe also uses `STRIPE` when no descriptor is defined.\n- Connected accounts can customize their descriptor in Balance Settings. The example targets the connected account through `Stripe-Account` and sends `payments[payouts][statement_descriptor]` to `/v1/balance_settings`.\n- For standard US ACH payouts, Stripe silently truncates descriptors longer than 10 characters before bank submission to fit the ACH Company Entry Description field. The beneficiary bank decides what appears on the statement.",
+    "change": "On November 7, 2026, the guide required the connected account to be unrestricted from using `read_write` OAuth and described Dashboard access and the absence of an explicit platform restriction as enabling its use (lines 19–25). On December 29, 2026, it instead requires inability to use that scope and explicitly says accounts without Dashboard access satisfy both access conditions. The fee or controls condition, lack of API access, precedence and qualified `STRIPE` fallback remain (lines 19–27). The Balance Settings example also changes the response path from `settings.payments.payouts.statement_descriptor` to `payments.payouts.statement_descriptor` and omits the sample account ID. The request field is unchanged (November 7, lines 33–54, December 29, lines 35–54). These edits do not establish a service rollout or an API contract change.",
+    "locator": "Lines 9–15 cover payout scope, bank display and standard US ACH truncation. Default statement descriptor, lines 17–31, covers eligibility and Dashboard configuration. API, lines 33–56, shows Balance Settings. Precedence order, lines 58–63, gives the no-descriptor fallback.",
+    "caption": "December 29, 2026 Stripe Connect guide to platform-wide payout descriptor eligibility, OAuth access and connected-account Balance Settings.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 guide lets Connect platforms configure a platform-wide payout statement descriptor in Dashboard Connect settings. For manual and automatic payouts, it applies only when precedence reaches it, the platform pays Stripe fees for the connected account or has platform controls for it, and the account lacks Stripe API access and cannot use `read_write` OAuth. No Dashboard access satisfies both access conditions. If the criteria fail, the fallback is `STRIPE`, subject to external factors such as the processing bank. Stripe also defaults to `STRIPE` if no descriptor is defined (lines 9, 19–31, 58–60). Connected accounts can customize their own descriptor in Balance Settings. The example uses `Stripe-Account` and `payments[payouts][statement_descriptor]` on `/v1/balance_settings` (lines 11, 33–54). Stripe silently truncates standard US ACH descriptors to 10 characters before bank submission. The beneficiary bank decides whether and how to display the descriptor (lines 9–15).",
+      "On November 7, 2026, the Connect guide said the connected account must be unrestricted from using `read_write` OAuth for the platform default to apply. It described Dashboard access without an explicit platform restriction as enabling that scope (lines 19–25). On December 29, 2026, the guide requires the account to be unable to use `read_write`. It resolves the case of accounts without Dashboard access by saying they satisfy both the no-API-access and OAuth conditions. For manual and automatic payouts, precedence must still reach the platform default, and the platform must pay Stripe fees for the account or have platform controls for it. If the criteria fail, `STRIPE` remains the fallback, subject to external factors such as the processing bank (both dates, line 9, November 7, lines 19–25, December 29, lines 19–27). The `/v1/balance_settings` example retains the request field `payments[payouts][statement_descriptor]` but moves the illustrated response value from `settings.payments.payouts.statement_descriptor` to `payments.payouts.statement_descriptor` and drops the sample account ID (November 7, lines 33–54, December 29, lines 35–54). The edits document a different eligibility test and response example without establishing a rollout date or a versioned API change. Both guides retain silent truncation to 10 characters for standard US ACH payouts and leave display to the beneficiary bank (both dates, lines 9–15)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-31T10:02:32+00:00",
+    "job": "S2734",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c49ca08b4aa2bab2d63634f6c09d150a489c792141cc16ffe89e3583cfc5e64e",
+    "deadline": 165,
+    "bytes": 42929,
+    "thread_sha256": "605c991efa8fa1bee19676ca76af6ba0e9b4ae35560998cb612b126ac83a0c61",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18312,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1241,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:03:07+00:00",
+    "elapsed": 34.82499966584146,
+    "answer": "e6429aeaa23901bbf4810dc60ce70c568e2aa957884aa3825aed5528595286dd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-31T10:02:32+00:00",
+    "job": "S2734",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "c49ca08b4aa2bab2d63634f6c09d150a489c792141cc16ffe89e3583cfc5e64e",
+    "deadline": 165,
+    "bytes": 42929,
+    "thread_sha256": "605c991efa8fa1bee19676ca76af6ba0e9b4ae35560998cb612b126ac83a0c61",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18312,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1241,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-31T10:03:07+00:00",
+    "elapsed": 34.82499966584146,
+    "answer": "e6429aeaa23901bbf4810dc60ce70c568e2aa957884aa3825aed5528595286dd"
+  },
+  "source/approved.json": {
+    "job": "S2734",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S2734",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Payout Statement Descriptors\"\ntype: source\ndate_ingested: 2026-05-11\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/payouts/statement-descriptors\"\nraw_files:\n  - \"stripe-connect-payout-statement-descriptors-2026-12-29.md\"\n  - \"stripe-connect-payout-statement-descriptors-2026-11-07.md\"\n  - \"stripe-payouts-statement-descriptors-2026-11-07.md\"\n  - \"stripe-payouts-statement-descriptors-2026.md\"\ntags: [stripe, payouts, statement-descriptor, bank-statement, connect]\n---\n\n## December 29, 2026 · Payout statement descriptors\n\nThe December 29, 2026 Connect guide requires the connected account to be unable to use `read_write` OAuth for the platform-wide payout descriptor to apply. An account without Dashboard access meets both the API and OAuth access conditions, but the platform must still satisfy the fee or controls condition and payout precedence must reach its default.\n\n- Connect platforms configure the default in Dashboard Connect settings. For manual and automatic payouts, when precedence reaches that default, the platform must pay Stripe fees for the account or have platform controls for it. The account must lack Stripe API access and be unable to use `read_write` OAuth. If the criteria fail, Stripe gives `STRIPE` as the fallback, subject to external factors such as the processing bank. Stripe also uses `STRIPE` when no descriptor is defined.\n- Connected accounts can customize their descriptor in Balance Settings. The example targets the connected account through `Stripe-Account` and sends `payments[payouts][statement_descriptor]` to `/v1/balance_settings`.\n- For standard US ACH payouts, Stripe silently truncates descriptors longer than 10 characters before bank submission to fit the ACH Company Entry Description field. The beneficiary bank decides what appears on the statement.\n\nOn November 7, 2026, the guide required the connected account to be unrestricted from using `read_write` OAuth and described Dashboard access and the absence of an explicit platform restriction as enabling its use (lines 19–25). On December 29, 2026, it instead requires inability to use that scope and explicitly says accounts without Dashboard access satisfy both access conditions. The fee or controls condition, lack of API access, precedence and qualified `STRIPE` fallback remain (lines 19–27). The Balance Settings example also changes the response path from `settings.payments.payouts.statement_descriptor` to `payments.payouts.statement_descriptor` and omits the sample account ID. The request field is unchanged (November 7, lines 33–54, December 29, lines 35–54). These edits do not establish a service rollout or an API contract change.\n\nEvidence — [[raw/stripe-connect-payout-statement-descriptors-2026-12-29|Payout statement descriptors, December 29]] · Lines 9–15 cover payout scope, bank display and standard US ACH truncation. Default statement descriptor, lines 17–31, covers eligibility and Dashboard configuration. API, lines 33–56, shows Balance Settings. Precedence order, lines 58–63, gives the no-descriptor fallback.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Summary\n\nThe May 11 and November 7, 2026 guides describe [[stripe]] statement descriptors for connected-account payouts. Stripe sends descriptor information to the beneficiary bank, which decides whether and how to display it.\n\n## Two Levels\n\n| Level | Scope | Set via |\n| --- | --- | --- |\n| Account-level | Automatic and manual payouts for the account | Dashboard payout settings |\n| Payout-level | One manual payout | Dashboard balance overview when creating the payout, or API `statement_descriptor` |\n\nStripe uses the payout-level descriptor if supplied, then the account-level descriptor, then the fallback `STRIPE` if neither is configured.\n\n### November 2026 Connect payout default descriptors\n\nThe November 7, 2026 Connect guide applies descriptor precedence to both manual and automatic payouts. If precedence reaches the platform-wide default configured in Connect Dashboard settings, the guide requires all three conditions for that default to apply.\n\n- The platform pays Stripe fees for the account or has platform controls for it.\n- The connected account lacks Stripe API access.\n- The connected account is described as not restricted from using `read_write` OAuth.\n\nThe same passage says Stripe API access requires Dashboard access and describes `read_write` as usable with Dashboard access and no explicit platform-control restriction. It leaves the practical combinations of those criteria unresolved. If the three conditions are unmet, the guide gives `STRIPE`, subject to external factors such as the processing bank. It also gives `STRIPE` when no descriptor is defined. See [default eligibility and fallback](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L17-L29) and [precedence note](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L58-L63).\n\nThe connected account’s customized setting uses Balance Settings with the connected account in `Stripe-Account` and input `payments[payouts][statement_descriptor]`. See [the Balance Settings example](../../raw/stripe-connect-payout-statement-descriptors-2026-11-07.md#L31-L54). The payout-level Create input and [[#Standard US ACH transmission|standard US ACH transmission limit]] are separate scopes. The beneficiary bank decides what to display, and the Connect capture shows no bank statement result.\n\n- [[source-stripe-api-payouts-create#Descriptor and initial outcome]] — Create payout descriptor input and initial status, scoped separately from ACH transmission.\n\n## Standard US ACH transmission\n\nThe November 7, 2026 guide maps the descriptor for standard US ACH payouts to the ACH Company Entry Description field. The NACHA field limit is 10 characters. Stripe silently truncates longer values before submission to its banking partner. A descriptor of 10 characters or fewer fits that field, and display remains at the beneficiary bank's discretion.\n\nThe separate November [Create a payout API reference](../../raw/stripe-api-payouts-create-2026-11-07.md#L86-L93) documents a generic 22-character maximum for the request field and an initial `pending` Payout object when creation passes its initial checks. The 10-character limit applies to the later standard US ACH transmission.\n\n- [[source-stripe-api-payouts-create]] — Create API statement descriptor input. This guide separately scopes transmission and truncation.\n\n- [[source-stripe-payouts-statement-descriptors#November 2026 Connect payout default descriptors]] — Connect platform and connected-account default payout statement descriptors.\n\n## API example\n\nThe May guide uses Node.js, and the November guide shows the equivalent cURL request. This is the May example's request shape.\n\n```js\nstripe.payouts.create({ amount: 100, currency: 'usd', statement_descriptor: 'Cactus Payouts 001' })\n```\n\nBoth captures show a `pending` response with the long descriptor echoed and a sample amount of `1100` despite the request's `100`. The illustrative response supplies no evidence of the transmitted value, eventual status, or bank display.\n\n## Related Pages\n\n- [[stripe-payouts]] — payout settings and statement descriptors\n\n## Raw Sources\n\n- [[raw/stripe-connect-payout-statement-descriptors-2026-12-29|December 29, 2026 · Payout statement descriptors]]\n\n- [[raw/stripe-payouts-statement-descriptors-2026-11-07|November 7, 2026 payout statement descriptors guide]]\n- [[raw/stripe-payouts-statement-descriptors-2026|May 11, 2026 payout statement descriptors guide]] — verbatim guide with three SVG diagram references\n- [[raw/stripe-connect-payout-statement-descriptors-2026-11-07|Connect payout statement descriptors (2026-11-07)]]\n",
+      "quotes": [
+        {
+          "text": "The default statement descriptor only applies to a connected account’s payout if the [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) falls to it and the account meets all of the following criteria:",
+          "location": "L19"
+        },
+        {
+          "text": "The connected account doesn’t have access to the Stripe API.",
+          "location": "L22"
+        },
+        {
+          "text": "The connected account can’t use the `read_write` OAuth scope.",
+          "location": "L23"
+        },
+        {
+          "text": "Because both API access and the `read_write` OAuth scope require access to the Stripe Dashboard, accounts without Dashboard access meet both the API access and OAuth scope criteria.",
+          "location": "L25"
+        },
+        {
+          "text": "Unless all of these criteria apply, the statement descriptor defaults to STRIPE. However, this default might be subject to other external factors, such as which bank processed the payout.",
+          "location": "L27"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2734-route",
+            "target_path": "wiki/concepts/stripe-payouts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payouts-statement-descriptors#December 29, 2026 · Payout statement descriptors|Payout statement descriptors]] — December 29, 2026 Stripe Connect guide to platform-wide payout descriptor eligibility, OAuth access and connected-account Balance Settings.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-connect-payout-statement-descriptors-2026-12-29.md",
+      "raw_sha256": "c0c95e133e3bf66da685045a7824db2c905eac2b636ed58b960896ea4d691fcc",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 19,
+          "text": "The default statement descriptor only applies to a connected account’s payout if the [precedence order](https://docs.stripe.com/connect/payout-statement-descriptors.md#precedence-order) falls to it and the account meets all of the following criteria:"
+        },
+        {
+          "line": 22,
+          "text": "The connected account doesn’t have access to the Stripe API."
+        },
+        {
+          "line": 23,
+          "text": "The connected account can’t use the `read_write` OAuth scope."
+        },
+        {
+          "line": 25,
+          "text": "Because both API access and the `read_write` OAuth scope require access to the Stripe Dashboard, accounts without Dashboard access meet both the API access and OAuth scope criteria."
+        },
+        {
+          "line": 27,
+          "text": "Unless all of these criteria apply, the statement descriptor defaults to STRIPE. However, this default might be subject to other external factors, such as which bank processed the payout."
+        }
+      ],
+      "summary": "The December 29, 2026 Connect guide requires the connected account to be unable to use `read_write` OAuth for the platform-wide payout descriptor to apply. An account without Dashboard access meets both the API and OAuth access conditions, but the platform must still satisfy the fee or controls condition and payout precedence must reach its default.",
+      "details": "- Connect platforms configure the default in Dashboard Connect settings. For manual and automatic payouts, when precedence reaches that default, the platform must pay Stripe fees for the account or have platform controls for it. The account must lack Stripe API access and be unable to use `read_write` OAuth. If the criteria fail, Stripe gives `STRIPE` as the fallback, subject to external factors such as the processing bank. Stripe also uses `STRIPE` when no descriptor is defined.\n- Connected accounts can customize their descriptor in Balance Settings. The example targets the connected account through `Stripe-Account` and sends `payments[payouts][statement_descriptor]` to `/v1/balance_settings`.\n- For standard US ACH payouts, Stripe silently truncates descriptors longer than 10 characters before bank submission to fit the ACH Company Entry Description field. The beneficiary bank decides what appears on the statement.",
+      "change": "On November 7, 2026, the guide required the connected account to be unrestricted from using `read_write` OAuth and described Dashboard access and the absence of an explicit platform restriction as enabling its use (lines 19–25). On December 29, 2026, it instead requires inability to use that scope and explicitly says accounts without Dashboard access satisfy both access conditions. The fee or controls condition, lack of API access, precedence and qualified `STRIPE` fallback remain (lines 19–27). The Balance Settings example also changes the response path from `settings.payments.payouts.statement_descriptor` to `payments.payouts.statement_descriptor` and omits the sample account ID. The request field is unchanged (November 7, lines 33–54, December 29, lines 35–54). These edits do not establish a service rollout or an API contract change.",
+      "locator": "Lines 9–15 cover payout scope, bank display and standard US ACH truncation. Default statement descriptor, lines 17–31, covers eligibility and Dashboard configuration. API, lines 33–56, shows Balance Settings. Precedence order, lines 58–63, gives the no-descriptor fallback.",
+      "caption": "December 29, 2026 Stripe Connect guide to platform-wide payout descriptor eligibility, OAuth access and connected-account Balance Settings.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 guide lets Connect platforms configure a platform-wide payout statement descriptor in Dashboard Connect settings. For manual and automatic payouts, it applies only when precedence reaches it, the platform pays Stripe fees for the connected account or has platform controls for it, and the account lacks Stripe API access and cannot use `read_write` OAuth. No Dashboard access satisfies both access conditions. If the criteria fail, the fallback is `STRIPE`, subject to external factors such as the processing bank. Stripe also defaults to `STRIPE` if no descriptor is defined (lines 9, 19–31, 58–60). Connected accounts can customize their own descriptor in Balance Settings. The example uses `Stripe-Account` and `payments[payouts][statement_descriptor]` on `/v1/balance_settings` (lines 11, 33–54). Stripe silently truncates standard US ACH descriptors to 10 characters before bank submission. The beneficiary bank decides whether and how to display the descriptor (lines 9–15).",
+        "On November 7, 2026, the Connect guide said the connected account must be unrestricted from using `read_write` OAuth for the platform default to apply. It described Dashboard access without an explicit platform restriction as enabling that scope (lines 19–25). On December 29, 2026, the guide requires the account to be unable to use `read_write`. It resolves the case of accounts without Dashboard access by saying they satisfy both the no-API-access and OAuth conditions. For manual and automatic payouts, precedence must still reach the platform default, and the platform must pay Stripe fees for the account or have platform controls for it. If the criteria fail, `STRIPE` remains the fallback, subject to external factors such as the processing bank (both dates, line 9, November 7, lines 19–25, December 29, lines 19–27). The `/v1/balance_settings` example retains the request field `payments[payouts][statement_descriptor]` but moves the illustrated response value from `settings.payments.payouts.statement_descriptor` to `payments.payouts.statement_descriptor` and drops the sample account ID (November 7, lines 33–54, December 29, lines 35–54). The edits document a different eligibility test and response example without establishing a rollout date or a versioned API change. Both guides retain silent truncation to 10 characters for standard US ACH payouts and leave display to the beneficiary bank (both dates, lines 9–15)."
+      ]
+    },
+    "review": {
+      "job_id": "S2734",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Line 115 of stripe-payouts says Stripe falls back to `STRIPE` whenever neither the payout nor account descriptor is set. Qualify that statement for Connect. November 7 lines 19–25 and December 29 lines 19–27 document a platform-wide default when precedence reaches it and all eligibility criteria hold. December requires the platform to pay Stripe fees or have platform controls, and the connected account to lack API access and be unable to use `read_write` OAuth. No Dashboard access satisfies both access conditions. The fallback remains subject to external factors such as the processing bank. Both captures at line 60 retain `STRIPE` when no descriptor is defined. The new source and both standalone answers are grounded. They accurately distinguish November's unrestricted OAuth wording from December's inability requirement, preserve the other eligibility conditions, distinguish the unchanged request field from the revised response example, and retain standard US ACH truncation and beneficiary-bank discretion without inferring rollout or contract changes. All five quotes match their current lines. The dated evidence link, historical separation and reciprocal caption under December 2026 documentation are accurate. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2734-route"
+      ]
+    },
+    "review_sha256": "7457ef65b80168fd6b1fb2661ed6ca8b243447ea2ae54187e9f24b71d30456b6",
+    "worker_sha256": "e6429aeaa23901bbf4810dc60ce70c568e2aa957884aa3825aed5528595286dd",
+    "baseline": "c94975bf178c1c7b7b40acdd16a3d47216e26bd3f4d81abe6fd653bcb6c0e909"
+  }
+}

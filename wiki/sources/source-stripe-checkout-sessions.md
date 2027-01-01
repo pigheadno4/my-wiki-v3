@@ -2,15 +2,34 @@
 title: "Stripe Checkout Sessions API"
 type: source
 date_ingested: 2026-04-19
-date_updated: 2026-11-30
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/checkout-sessions"
 raw_files:
+  - "stripe-payments-checkout-sessions-2026-12-29.md"
   - "stripe-api-checkout-sessions-list-2026-11-07.md"
   - "stripe-payments-checkout-sessions-2026-11-07.md"
   - "stripe-checkout-sessions-api-2025.md"
 tags: [stripe, checkout-sessions, checkout, payment-element, adaptive-pricing, subscriptions]
 ---
+
+## December 29, 2026 · The Checkout Sessions API
+
+Stripe’s `Checkout Sessions API` overview now distinguishes an embedded full payment page from an embedded payment form and lists native iOS and Android checkout through Mobile Checkout Elements in private preview. Stripe recommends the API for most payment integrations with built-in tax calculation, discounts, subscriptions, shipping and currency conversion.
+
+- Choose among a full hosted page, an embedded full page, an embedded form, Elements and native mobile checkout. The checkout lifecycle depends on the UI selected (lines 11–17 and 37).
+- For the Elements quickstart, create a `Checkout Session` on the server and use its `client_secret` on the client. Keep sensitive information, including personal and card details, out of metadata (lines 19 and 41–52).
+
+> [!warning] Contradiction
+> The December overview still illustrates `ui_mode=custom` without specifying an API version (lines 43–50). The Stripe Checkout topic records that Session creation under `2026-03-25.dahlia` rejects `custom` and uses `elements` for that route. The overview example does not establish the mode accepted by a particular API version.
+
+On November 7, 2026, Stripe listed three UI routes and called the `checkout/embedded/quickstart.md` route an embedded form (lines 11–17). On December 29, 2026, Stripe calls that route an embedded full page, directs embedded forms to `checkout/form/quickstart.md` and adds native mobile checkout in private preview (lines 11–19). The hosted route now points to `checkout/quickstart.md`, and the custom flow is labeled Elements. The server and client instructions and metadata request remain unchanged (November lines 17 and 41–50, December lines 19 and 43–52).
+
+Evidence — [[raw/stripe-payments-checkout-sessions-2026-12-29|The Checkout Sessions API, December 29]] · Lines 11–19 cover UI selection, quickstart destinations and the Elements server/client boundary. Lines 27–37 cover API choice and lifecycle scope. Lines 39–52 cover metadata and the unversioned `ui_mode` example.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -64,6 +83,8 @@ The `status` filter accepts `complete`, `expired` and `open`. A complete Session
 - [[source-stripe-api-checkout-sessions-create]] — Create endpoint and field contract.
 
 ## Raw Sources
+
+- [[raw/stripe-payments-checkout-sessions-2026-12-29|December 29, 2026 · The Checkout Sessions API]]
 
 - [[raw/stripe-api-checkout-sessions-list-2026-11-07|List Checkout Sessions API, 2026-11-07]]
 - [[raw/stripe-payments-checkout-sessions-2026-11-07|2026-11-07 Checkout Sessions overview]] — newer full capture and curl metadata example.

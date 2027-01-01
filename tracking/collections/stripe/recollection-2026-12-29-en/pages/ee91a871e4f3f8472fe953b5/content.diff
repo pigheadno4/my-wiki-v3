@@ -1,0 +1,254 @@
+--- raw/stripe-tax-monitoring-2026-11-07.md
++++ raw/stripe-tax-monitoring-2026-12-29.md
+@@ -2,9 +2,11 @@
+ 
+ Use our tool to see where you might need to register to collect tax based on past transactions.
+ 
+-Stripe Tax provides insights about your potential tax registration obligations (called economic nexus in the US). We help you understand where you might have to register, collect, and remit tax based on your sales into a state or country, even if you don’t have physical presence there. You can also use [Stripe to register](https://docs.stripe.com/tax/use-stripe-to-register/united-states.md) on your behalf.
+-
+-> Tax provides threshold monitoring primarily for payments processed by Stripe. The only out of band payments we currently include are invoices processed off of Stripe and transactions created using the Stripe Tax APIs.
++Stripe Tax provides information about your potential tax registration obligations (called economic nexus in the US). We help you understand where you might have to register, collect, and remit tax based on your sales into a state or country. You might have this obligation even if you don’t have physical presence there.
++
++You can also use [Stripe to register](https://docs.stripe.com/tax/use-stripe-to-register/united-states.md) on your behalf.
++
++Stripe Tax also sends emails when you approach or exceed a tax registration threshold. These notifications help you prepare for potential obligations and understand what to do next.
+ 
+ ## How it works
+ 
+@@ -13,6 +15,15 @@
+ The threshold monitoring tool highlights potential registration obligations, but it’s up to you to confirm whether registration is actually required in each jurisdiction. Learn more about [when you need to register to collect tax in each location](https://docs.stripe.com/tax/supported-countries.md).
+ 
+ To correctly determine your tax obligations, Stripe Tax attributes a location to each processed transaction. As a result, the new resulting transactions are added to your monitoring threshold within 7 days (and often sooner, as shown by the last updated date in the Thresholds table).
++
++### Sales included in threshold monitoring
++
++Threshold monitoring mainly includes sales that Stripe processes. It also includes the following sales made outside of Stripe:
++
++- Invoices that you [mark as paid outside of Stripe](https://docs.stripe.com/invoicing/overview.md#out-of-band-invoices).
++- Payments that you record with the [Payment Records API](https://docs.stripe.com/payments/payment-records.md) and link to an invoice. Payment records that aren’t linked to an invoice don’t count.
++- Transactions that you record with the [Stripe Tax API](https://docs.stripe.com/tax/standalone-tax-api.md), unless you turn off the **API transactions** setting.
++- Transactions that you [import](https://docs.stripe.com/tax/imports.md) from other platforms.
+ 
+ ### Refunds and threshold calculations
+ 
+@@ -40,7 +51,7 @@
+ 
+ ### Exceptions and assumptions
+ 
+-- We only monitor Stripe-processed sales or [imported transactions](https://docs.stripe.com/tax/imports.md).
++- We only monitor [Stripe-processed sales and some sales made outside of Stripe](https://docs.stripe.com/tax/monitoring.md#sales-included-in-threshold-monitoring).
+ - We assume that all sales are conducted with your [preset tax code](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md#preset-tax-codes).
+ - We assume that all sales are taxable at the destination. Stripe doesn’t consider the actual location of supply, which might be the merchant’s business address, where the goods are shipped from, or where an event occurs.
+ - We provide insight into the places where you don’t have a physical presence so obligations aren’t monitored for your home US state or country.
+@@ -58,16 +69,15 @@
+ 
+ ### Location attribution 
+ 
+-Location attribution is an important part of monitoring tax thresholds. To correctly determine your tax obligations, Stripe Tax attributes a location to each processed transaction once per day, adding new resulting transactions to your monitoring threshold in a 24-hour cycle. Location attribution happens even if tax isn’t calculated for the transactions, and it’s a different process from the [address validation](https://docs.stripe.com/tax/customer-locations.md) that we perform to calculate tax. You might not need specific tax rates and precise address information for threshold monitoring purposes, unlike when Stripe calculates and collects tax for transactions.
+-
+-To attribute a location, Stripe Tax uses available information for that transaction and prefers some information sources to others—some examples are the current customer address, country of the card issuer, and the customer’s IP address.
++To correctly determine your tax obligations, Stripe Tax attributes a location to each processed transaction once per day. In each 24-hour cycle, it adds the new resulting transactions to your monitoring threshold. Location attribution happens even if tax isn’t calculated for the transactions, and it’s a different process from the [address validation](https://docs.stripe.com/tax/customer-locations.md) that we perform to calculate tax. You might not need specific tax rates and precise address information for threshold monitoring purposes, unlike when Stripe calculates and collects tax for transactions.
++
++To attribute a location, Stripe Tax uses available information for that transaction and prefers some information sources to others. Some examples are the current customer address, country of the card issuer, and the customer’s IP address.
+ 
+ Stripe Tax uses information in the following order:
+ 
+ 1. **Stripe Tax validated address:** if we calculated tax for the transaction, Stripe Tax already validated the address. We use the same address when calculating the tax threshold.
+-2. **Customer address:** property in the [Customer](https://docs.stripe.com/api/customers/object.md) object responsible for the transaction.
+-Stripe Tax uses the country, state, and postal code fields to determine a jurisdiction.
+-3. **Address Verification (AVS) postal code:** [AVS](https://docs.stripe.com/disputes/prevention/verification.md#avs-check) is a service that verifies the authenticity of a transaction by checking if the provided address matches the cardholder’s billing address. If the transaction is successful, Stripe Tax converts a US or Canadian postal code into a state and determines the jurisdiction.
++2. **Customer address:** from the [v1 Customer](https://docs.stripe.com/api/customers/object.md) or [v2 Account](https://docs.stripe.com/api/v2/core/accounts/object.md) object responsible for the transaction. Stripe Tax uses the country, state, and postal code fields to determine a jurisdiction.
++3. **Address Verification (AVS) postal code:** [AVS](https://docs.stripe.com/risk/fraud/verification.md#avs-check) is a service that verifies the authenticity of a transaction by checking if the provided address matches the cardholder’s billing address. If the transaction is successful, Stripe Tax converts a US or Canadian postal code into a state and determines the jurisdiction.
+ 4. **Country of the card issuer:** Stripe Tax uses the credit card issuer’s bank country to determine a jurisdiction for the transaction. For transactions in the US and Canada, we might also need state information.
+ 5. **Payment method:** Stripe Tax uses country-specific payment methods to determine the location of a payment. We assume that a transaction through *iDeal* (iDeal is a payment method in the Netherlands that uses direct, online transfers from the user's bank account) is from the Netherlands and that a transaction through Giropay is from Germany, for example.
+ 6. **Customer’s IP address:** as a last resort, we use the customers IP address to determine a jurisdiction.
+@@ -75,7 +85,7 @@
+ When Stripe Tax can’t determine the location for a transaction, we group its information into an **Unattributed revenue** category. Where possible, we break out globally unattributed revenue and US unattributed revenue. For example, if we’re able to determine the customer is in the US (perhaps by using an IP address) but don’t have enough information to make a granular determination, we categorize that as US unattributed revenue.
+ ![Unattributed revenue in the Stripe Dashboard](https://b.stripecdn.com/docs-statics-srv/assets/unattributed-revenue.dfbed304297c0e568b633542130bbd39.png)
+ 
+-#### Handling unattributed revenue
++#### Handle unattributed revenue 
+ 
+ The table below explains what information is needed for different countries.
+ 
+@@ -83,41 +93,23 @@
+ 
+ | Example addresses | Explanation | Attributed |
+ | --- | --- | --- |
+-| - `country`: US
+-- `state`: NY | **Country and state**
+-
+-You need to provide country and state information to calculate tax thresholds in the US. | ✓ Attributed |
+-| - `country`: US
+-- `postal_code`: 10038 | **Country and postal code**
+-
+-We match the 5 or 9-digit postal code with its corresponding state. | ✓ Attributed |
+-| - `country`: US | **Country**
+-
+-In the US, each state defines it’s rules for when to establish economic nexus. Therefore, country-only information isn’t enough to attribute locations to transactions. Transactions without state information appear under US unattributed revenue. | ✗ Not attributed |
++| - `country`: US - `state`: NY | **Country and state**  You need to provide country and state information to calculate tax thresholds in the US. | ✓ Attributed |
++| - `country`: US - `postal_code`: 10038 | **Country and postal code**  We match the 5 or 9-digit postal code with its corresponding state. | ✓ Attributed |
++| - `country`: US | **Country**  In the US, each state defines it’s rules for when to establish economic nexus. Therefore, country-only information isn’t enough to attribute locations to transactions. Transactions without state information appear under US unattributed revenue. | ✗ Not attributed |
+ 
+ #### Canada
+ 
+ | Example addresses | Explanation | Attributed |
+ | --- | --- | --- |
+-| - `country`: CA
+-- `state`: ON | **Country and state**
+-
+-Canada defines it’s country-wide tax threshold, but each state might have specific laws. Therefore, we need country, and state information to fully attribute a location to a transaction. | ✓ Attributed |
+-| - `country`: CA
+-- `postal_code`: A1A A1A | **Country and postal code**
+-
+-We match a valid postal code with it’s corresponding state. | ✓ Attributed |
+-| - `country`: CA | **Country**
+-
+-Each state might define its specific laws. A transaction without state information counts towards the Canadian country-wide threshold but doesn’t count towards any state-specific threshold. | ⚠ Partially attributed |
++| - `country`: CA - `state`: ON | **Country and state**  Canada defines it’s country-wide tax threshold, but each state might have specific laws. Therefore, we need country, and state information to fully attribute a location to a transaction. | ✓ Attributed |
++| - `country`: CA - `postal_code`: A1A A1A | **Country and postal code**  We match a valid postal code with it’s corresponding state. | ✓ Attributed |
++| - `country`: CA | **Country**  Each state might define its specific laws. A transaction without state information counts towards the Canadian country-wide threshold but doesn’t count towards any state-specific threshold. | ⚠ Partially attributed |
+ 
+ #### Everywhere else
+ 
+ | Example addresses | Explanation | Attributed |
+ | --- | --- | --- |
+-| - `country`: IE | **Country**
+-
+-For all other supported countries, the country is the only information we need. | ✓ Not attributed |
++| - `country`: IE | **Country**  For all other supported countries, the country is the only information we need. | ✓ Not attributed |
+ 
+ ## Review potential obligations in the Dashboard 
+ 
+@@ -128,18 +120,22 @@
+ - (Needs attention): You need to make a decision or take action for this location. This can appear when:
+   - Your estimated sales or transactions exceed the location’s registration threshold and you need to register.
+   - You have an active registration but your tax setup is incomplete (for example, missing head office address or preset product tax code).
+-  - You have a draft registration application that needs to be submitted.
++  - You have a draft registration application that you need to submit.
+ - (Collecting tax): You have an active registration in this location and your tax setup is complete. Stripe Tax is automatically calculating and collecting tax on applicable transactions.
+ - (Not collecting tax): You aren’t collecting tax in this location. This can occur when:
+   - Your registration is expired.
+   - You don’t have a registration and haven’t exceeded the threshold yet.
+-  - You don’t have a registration and we can’t determine your threshold status (for example, the revenue is unattributed or your preset product tax code doesn’t match the location’s supported tax types).
++  - You don’t have a registration and we can’t determine your threshold status. For example, the revenue is unattributed or your preset product tax code doesn’t match the location’s supported tax types.
+ - (Issue): There’s a problem with your registration application that requires your attention. Review your application details to resolve the issue.
+ - (Registration in progress): You’ve submitted a registration application through Stripe and our partners, and it’s currently being processed. You’ll be notified when the registration is complete.
+ 
++> #### Review with an agent
++> 
++> Your AI agent can retrieve these threshold results through [Stripe MCP](https://docs.stripe.com/mcp.md). To find the operation in the [Stripe CLI](https://docs.stripe.com/stripe-cli.md), use the `stripe tools` plugin and run `stripe tools search tax`, or ask your AI agent to search for `threshold monitoring` using Stripe MCP. The threshold results show where you might have to register.
++
+ To learn more about an individual state or country comparison, click the overflow menu (⋯), then **View details**. This page contains information about the threshold itself and your latest sales.
+ 
+-### Downloading transaction data
++### Download transaction data 
+ 
+ In the details view, you can download the transaction data used to compute the threshold.
+ 
+@@ -162,17 +158,40 @@
+ 
+ ## Tax threshold notifications
+ 
+-Stripe Tax alerts you to potential tax obligations (known as economic nexus in the US) when your business reaches 10,000 USD in yearly revenue. We send notifications after you hit a threshold in any location. Stripe sends tax threshold notifications by email, and displays them in the Dashboard to the account owner.
+-
+-### Email notification
+-
+-We send email notifications from `support+updates@stripe.com` to the account owner’s email. The email notification includes:
+-
+-- A list of locations generating over 5% of your revenue where you’re not registered.
+-- The count of locations generating less than 5% of your revenue where you’ve recently exceeded a threshold and aren’t registered.
+-![Preview of tax threshold notification](https://b.stripecdn.com/docs-statics-srv/assets/tax-threshold-email-preview.e685687dcb47a209a7aef60cc2402d36.png)
+-
+-If you’re registered in one of these locations, add your registration in the [Dashboard](https://dashboard.stripe.com/tax/locations).
++Stripe Tax sends eligible businesses alerts about potential tax obligations (known as economic nexus in the US):
++
++- **Approaching a threshold**: This email helps you prepare when your sales reach at least 90% of a monetary tax threshold, but haven’t exceeded it.
++- **Exceeding a threshold**: This email helps you review potential obligations and take the next step after your business exceeds a tax threshold. Stripe also displays threshold-exceeded notifications in the Dashboard.
++
++Receiving a notification doesn’t register your business or [enable automatic tax collection](https://docs.stripe.com/tax/set-up.md#integrate). Not acting on a tax threshold email doesn’t block your Stripe payments, but you might still have obligations to tax authorities.
++
++Notifications use transaction data available to Stripe. They indicate potential obligations, but don’t provide tax or legal advice. Confirm the requirements for each location before deciding whether to register.
++
++Stripe sends email notifications from `notifications@stripe.com` to the account owner and to other users who subscribe to Stripe Tax emails in their [communication preferences](https://dashboard.stripe.com/settings/communication-preferences). The information and recommended action depend on whether you’re approaching or have exceeded a threshold, and whether you’ve set up Stripe Tax.
++
++### Approaching-threshold emails
++
++An approaching-threshold email identifies a location where your sales have reached at least 90% of a monetary tax threshold. It shows your sales in the location compared to the threshold, and the default product tax code that Stripe uses to estimate your obligations.
++
++Use this email to:
++
++- Review your [product tax codes](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior.md) to make sure they reflect what you sell.
++- [Set up Stripe Tax](https://docs.stripe.com/tax/set-up.md) so you’re ready to calculate and collect tax when required.
++- Review [tax collection requirements](https://docs.stripe.com/tax/registering.md) for the location.
++
++The approaching-threshold email applies to monetary thresholds, not thresholds based only on the number of transactions. You might receive a threshold-exceeded email without first receiving an approaching-threshold email.
++
++### Threshold-exceeded emails
++
++A threshold-exceeded email identifies a location where Stripe estimates that you’ve exceeded a tax threshold and you don’t have an active registration recorded in Stripe. The email focuses on one qualifying location at a time, prioritizing the location that represents the largest share of your revenue. If you’re a connected account on a Connect platform, you receive a different email that can list several locations.
++
++The email directs you to the next step based on your Stripe Tax setup:
++
++- **Already integrated**: Review the location registration requirements and register if required.
++- **Not integrated, using no-code integration**: Enable automatic tax and complete the registration steps needed to start collecting.
++- **Not integrated, using an API integration**: Follow the integration guide for the Stripe products you use, then complete the registration steps needed to start collecting.
++
++If you’re already registered in the location, add your registration in the [Dashboard](https://dashboard.stripe.com/tax/locations). To review other locations that might require action, go to the [Locations](https://dashboard.stripe.com/tax/locations) page and select **Needs attention**.
+ 
+ ### Dashboard notification
+ 
+@@ -190,38 +209,24 @@
+ You can exceed tax thresholds in multiple locations during the same day.
+ ![](https://b.stripecdn.com/docs-statics-srv/assets/tax-threshold-multiple-locations.c3e06f52f762750733384d82c1b841ee.png)
+ 
+-### Tax threshold notification preconditions
+-
+-Stripe only notifies you when you have exceeded a tax threshold based on Stripe’s calculations. To receive tax threshold notifications, you must meet the following requirements:
+-
+-- You’ve opted in to [Stripe Tax](https://dashboard.stripe.com/tax).
+-- You haven’t disabled [Stripe Tax notifications](https://dashboard.stripe.com/settings/communication-preferences).
+-- You’ve had 10,000 USD in revenue in the previous year.
+-- You don’t have an active live mode tax registration for the location.
+-- You haven’t received any tax threshold notification within the past 7 days.
+-
+-### Tax threshold notification frequency
+-
+-After you cross a threshold, Stripe sends you a notification within 1 or 2 days. If Stripe sent you a notification in the past 7 days, you receive batched notifications for new threshold status changes a week after the last notification.
+-
+-#### No grouping of notifications
+-
+-1. **March 15**: You exceed a threshold in Germany.
+-2. **March 16**: Stripe notifies you about exceeding a tax threshold in Germany.
+-3. **March 25**: You exceed a threshold in the Netherlands.
+-4. **March 26**: Stripe notifies you about exceeding a tax threshold in the Netherlands.
+-
+-#### Grouping of notifications
+-
+-1. **March 15**: You exceed a threshold in Germany.
+-2. **March 16**: Stripe notifies you about exceeding a tax threshold in Germany.
+-3. **March 17**: You exceed a threshold in the Netherlands and in Sweden.
+-4. **March 18**: You exceed a threshold in Denmark.
+-5. **March 23**: Stripe notifies you about exceeding a tax threshold in the Netherlands, Sweden, and Denmark.
++### When Stripe sends threshold emails
++
++Threshold emails aren’t real-time alerts, and Stripe doesn’t send them to every business. Don’t rely on them as the only way to track your obligations. Review your [thresholds](https://dashboard.stripe.com/tax/thresholds) in the Dashboard regularly.
++
++You might not receive a threshold email if:
++
++- Your business has less than 10,000 USD in revenue over the past 12 months, or you have little revenue in the location.
++- You already have an active registration recorded in Stripe for the location.
++- You’ve turned off [Stripe Tax notifications](https://dashboard.stripe.com/settings/communication-preferences) or threshold notifications in your [Tax settings](https://dashboard.stripe.com/settings/tax/thresholds).
++- You recently received another threshold email. Stripe waits at least 7 days between emails of the same type.
++
++**Approaching-threshold emails**: You don’t need to have opted in to Stripe Tax to receive them. Stripe sends at most one per location and stops sending them after you receive a threshold-exceeded email.
++
++**Threshold-exceeded emails**: You must opt in to [Stripe Tax](https://dashboard.stripe.com/tax) to receive them. Each email covers one location, starting with the location that represents the largest share of your revenue. Later emails can cover other locations. Emails to connected accounts can cover several locations.
+ 
+ ### Configure threshold notifications
+ 
+-As the account owner, manage where we alert you about potential tax obligations. To set your preferences:
++As the account owner, manage where Stripe alerts you about potential tax obligations. To set your preferences:
+ 
+ 1. Go to the [Tax settings](https://dashboard.stripe.com/settings/tax/thresholds) page.
+ 2. Choose your notification preferences for specific locations or regions, or opt out entirely.

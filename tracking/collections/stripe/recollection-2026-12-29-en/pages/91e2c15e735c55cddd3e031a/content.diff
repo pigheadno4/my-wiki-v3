@@ -1,0 +1,74 @@
+--- raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-11-07.md
++++ raw/stripe-agentic-commerce-sellers-use-cases-retail-checkout-hooks-2026-12-29.md
+@@ -53,6 +53,8 @@
+         country?: string
+       }
+     },
++    // Checkout Session ID
++    checkout_session: string,
+     currency: string,
+     email?: string,
+     line_item_details: Array<{
+@@ -79,7 +81,7 @@
+     payment_method_details?: {
+       type: "card" | ...,
+       card?: {
+-        brand: "amex" | "visa" | "master_card" | ...,
++        brand: "amex" | "visa" | "mastercard" | ...,
+         country?: string,
+         exp_month: number,
+         exp_year: number,
+@@ -302,7 +304,7 @@
+         // percentage out of 100
+         percentage: number,
+       }
+-    },
++    }>,
+   }>,
+   // will be propagated to Checkout Session metadata
+   metadata?: Map<string,string>
+@@ -510,7 +512,7 @@
+       }
+   },
+   agent_details: {
+-     network_profile: "profile_agent", // agent's Stripe provided unique id
++     network_profile: "{{NETWORK_BUSINESS_PROFILE_ID}}", // agent's Stripe provided unique id
+      display_name: "Agent"
+   }
+ }
+@@ -523,7 +525,7 @@
+ {
+   id: "checkout_123", // unique checkout identifier
+   currency: "usd",
+-  status: "incomplete" (Enum: "incomplete | ready_for_payment | requires_escalation | processing | completed | canceled"),
++  status: "not_ready_for_payment" (Enum: "not_ready_for_payment | ready_for_payment | in_progress | completed | canceled"),
+   buyer: {
+     first_name: "John",
+     last_name: "Doe",
+@@ -650,7 +652,7 @@
+ {
+   id: "checkout_123", // unique checkout identifier
+   currency: "usd",
+-  status: "ready_for_payment" (Enum: "incomplete | ready_for_payment | requires_escalation | processing | completed | canceled"),
++  status: "ready_for_payment" (Enum: "not_ready_for_payment | ready_for_payment | in_progress | completed | canceled"),
+   buyer: {
+     first_name: "John",
+     last_name: "Doe",
+@@ -769,7 +771,7 @@
+ POST api.seller.com/agentic/checkouts/:id/confirm
+ {
+   payment_data: {
+-    token: "spt_123",  // Stripe SharedPaymentToken ID
++    token: "{{SHARED_PAYMENT_TOKEN_ID}}",  // Stripe SharedPaymentToken ID
+     provider: "stripe",
+     billing_address?: {  // optional
+       line1?: string,
+@@ -832,7 +834,7 @@
+ 
+ ## Test your integration
+ 
+-After Stripe onboards your endpoints, go to [Agentic Commerce](https://dashboard.stripe.com/agentic-commerce) in the Stripe Dashboard. This flow guides you through creating a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md) and requesting onboarding for the agents you want to use.
++After Stripe onboards your endpoints, go to **Agentic commerce** > [Feeds](https://dashboard.stripe.com/agentic-commerce/feeds) in the Dashboard. Click **Start setup** or **Continue setup**, then follow the prompts to create a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md) and request onboarding for the agents you want to use.
+ 
+ Use Blueprints in [Workbench](https://docs.stripe.com/workbench.md) to test receiving hook requests in your [sandbox](https://docs.stripe.com/sandboxes.md):
+ 

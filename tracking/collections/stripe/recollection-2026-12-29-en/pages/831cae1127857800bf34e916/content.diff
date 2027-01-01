@@ -1,0 +1,33 @@
+--- raw/stripe-payments-orchestration-route-payments-2026-11-07.md
++++ raw/stripe-payments-orchestration-route-payments-2026-12-29.md
+@@ -92,7 +92,7 @@
+ 
+ ```json
+ {
+-  "id": "pr_123456",
++  "id": "{{PAYMENT_RECORD_ID}}",
+   "object": "payment_record",
+   "amount_authorized": {
+     "currency": "gbp",
+@@ -113,6 +113,12 @@
+ 
+ - Stripe creates [Payment Records](https://docs.stripe.com/api/payment-record.md) and [Payment Attempt Records](https://docs.stripe.com/api/payment-attempt-record.md) instead of [Charges](https://docs.stripe.com/api/charges.md) for payments routed to other processors. If you rely on Charges for any of your internal reporting or reconciliation, you must use Payment Attempt Records instead across all of your Stripe volume.
+ - Stripe only creates Balance Transactions for payment volume processed on Stripe. Payment volume from other processors won’t have Balance Transactions because funds don’t move through your Stripe account. If your back-end systems assume there’s always a Balance Transaction after a successful payment, that’s no longer true.
++
++To reconcile a payment processed on Stripe, retrieve its PaymentRecord or PaymentAttemptRecord using a preview API version. The `processor_details.stripe.derived_balance_transactions` property contains an unordered array of BalanceTransaction IDs. Retrieve each ID with the [Balance Transactions API](https://docs.stripe.com/api/balance_transactions/retrieve.md) for fees, availability, and other reconciliation details. You don’t need to retrieve the associated Charge.
++
++A PaymentRecord contains references for its latest attempt. Retrieve earlier PaymentAttemptRecords to access their own references. For bank debits, references can appear when Stripe submits the payment for processing. For asynchronous captures, references can appear after the initial success response.
++
++Historical payments can have no references if Stripe hasn’t populated them. An empty array doesn’t establish that a payment has no balance transaction. PaymentAttemptRecordEntry webhooks and multicapture retain their separate private-preview access requirements. You don’t need to subscribe to an entry webhook to retrieve these references.
+ 
+ A diagram displaying a sample PaymentIntent object with an accompanying PaymentRecord object (See full diagram at https://docs.stripe.com/payments/orchestration/route-payments)
+ 
+@@ -189,7 +195,7 @@
+         "enabled": true
+       },
+       // The Payment Record ID remains the same throughout the lifecycle of the PaymentIntent
+-      "payment_record": "pr_123456",
++      "payment_record": "{{PAYMENT_RECORD_ID}}",
+       // A record of the latest attempt, generated every time you confirm the PaymentIntent
+       "latest_payment_attempt_record": "par_123456",
+       // Stripe doesn't create charges for payments orchestrated to another processor

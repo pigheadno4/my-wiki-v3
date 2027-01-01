@@ -1,0 +1,72 @@
+{
+  "job_id": "api-issuing-authorizations-decline",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/authorizations/decline",
+  "raw_path": "raw/stripe-api-issuing-authorizations-decline-2026-11-07.md",
+  "raw_sha256": "9ed308627b69be24f6e89831ca309936695166f8c0819727dd003bbd9bc62d43",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 85
+    },
+    {
+      "start": 86,
+      "end": 167
+    }
+  ],
+  "quotes": [
+    {
+      "text": "This method is deprecated.",
+      "location": "raw/stripe-api-issuing-authorizations-decline-2026-11-07.md:7"
+    },
+    {
+      "text": "/v1/issuing/authorizations/{{AUTHORIZATION_ID}}/decline",
+      "location": "raw/stripe-api-issuing-authorizations-decline-2026-11-07.md:12"
+    },
+    {
+      "text": "\"reason\": \"verification_failed\"",
+      "location": "raw/stripe-api-issuing-authorizations-decline-2026-11-07.md:141"
+    },
+    {
+      "text": "\"status\": \"closed\"",
+      "location": "raw/stripe-api-issuing-authorizations-decline-2026-11-07.md:145"
+    },
+    {
+      "text": "Returns a declined Issuing `Authorization` object.",
+      "location": "raw/stripe-api-issuing-authorizations-decline-2026-11-07.md:167"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–12",
+      "finding": "Root routes Stripe-specific material to the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "line 524",
+      "finding": "Routes to Radar Issuing fraud scoring, with no exact Decline operation source."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "lines 11-24",
+      "finding": "Covers separately scoped pre-decision scoring via IssuingAuthorizationEvaluation, without the legacy endpoint or current webhook decision guidance."
+    }
+  ],
+  "findings": [
+    "Raw lines 5-15 describe a deprecated POST within the real-time window for a pending Issuing Authorization and instruct developers to respond directly to the webhook request instead.",
+    "Raw lines 157-167 require an Authorization ID, allow optional metadata and per-key or full clearing, and document return of the declined object.",
+    "Raw lines 17-29 and 108-155 show `livemode=false`, `approved=false`, `status=closed`, no pending request or transactions, and sample request-history reason `verification_failed` with CVC mismatch. The example does not establish that calling decline always yields that reason."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Retrieval needs an exact legacy API reference that warns about deprecation at the point of search and routes to the direct webhook response. The related Radar source only scores risk before decision.",
+  "proposed_routing": "Add `wiki/sources/source-stripe-api-issuing-authorizations-decline.md` with an index label that calls out deprecation, and preserve the exact raw real-time-authorization handling link. Keep the updated webhook route qualified as this page's navigation.",
+  "uncertainties": [
+    "The capture gives no numerical timeout, webhook response schema, fallback behavior, migration deadline, or beyond-timeout/error semantics. No production execution is depicted.",
+    "Test history reason and verification data are example fields, with no general causal or decline-code contract."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/authorizations/decline describes deprecated `POST /v1/issuing/authorizations/{id}/decline` for a pending Issuing Authorization within the real-time flow’s timeout, and directs users to respond directly to the webhook request to decline. The request example uses `2026-10-28.endive` (raw lines 5-15). The ID is required; metadata is optional and empty values clear one key or all keys as specified. The return is a declined Issuing Authorization (raw lines 157-167). The test response illustrates `approved=false`, `pending_request=null`, `status=closed`, no transactions, and `verification_failed` in request history with a CVC mismatch (raw lines 17-29 and 108-155). There is no documented guarantee of that reason or linkage to a particular verification check, numerical timeout, error contract, webhook schema, or observed live result.",
+    "Q2": "Use `source_required` for https://docs.stripe.com/api/issuing/authorizations/decline. The Stripe index and Radar Issuing source cover fraud scoring ahead of decision and have no exact deprecated operation or replacement route. Raw lines 5-15 and 157-167 establish deprecation, the pending-window constraint, and legacy signature and result. The linked real-time guide supplies navigation only here, so preserve the direct webhook response instruction with its link without inferring a schema. Keep the test fixture at raw lines 17-155 scoped to illustration, including the history reason, and leave timeout length, expiry or rejection handling and removal schedule unresolved."
+  }
+}

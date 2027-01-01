@@ -1,0 +1,541 @@
+{
+  "source/1/checks.json": {
+    "job": "S2600",
+    "stage": "source",
+    "raw_sha256": "5aaf16885be153195350db05222f60d4b1079770cd93ad06dc18355212fcde86",
+    "result_sha256": "48d76e39fdfe4d74f9d2773524683a0026b68345dc46041b77311bb3c16e83da",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S2600",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-climate-orders-quickstart.md",
+    "canonical_url": "https://docs.stripe.com/climate/orders/quickstart",
+    "raw_path": "raw/stripe-climate-orders-quickstart-2026-12-29.md",
+    "raw_sha256": "5aaf16885be153195350db05222f60d4b1079770cd93ad06dc18355212fcde86",
+    "concept": "stripe-climate",
+    "source_baseline": "95394ba6448d1cf632f5a184d2b5b8ac8e145aad589b0a506b10104d67eaf46e",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S2600",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"November 2026 Climate Orders quickstart\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/climate/orders/quickstart\"\nraw_files:\n  - \"stripe-climate-orders-quickstart-2026-12-29.md\"\n  - \"stripe-climate-orders-quickstart-2026-11-07.md\"\ntags: [stripe, climate, orders, checkout, invoicing, webhooks]\n---\n\n## December 29, 2026 · Accept carbon removal payments\n\nCreating a Stripe Climate Order reserves carbon removal, deducts the total from your Stripe balance and tracks the order through delivery. Calculate the amount using the latest Climate Product price.\n\n- Create the order after the customer pays the invoice or completes Checkout payment, or after a successful top-up from your linked bank account. The bank account must allow Stripe debits and have sufficient funds. Sending an invoice finalizes it and can make certain fields unalterable.\n- The Checkout example checks for a paid Session and Climate Product metadata on both completion and delayed payment success. In production, create orders offline and handle duplicate events. Check the Dashboard to confirm order creation.\n\nOn November 7, 2026, the Checkout example handled only `checkout.session.completed` and checked `session.metadata.climate_product` alone (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and requires `session.payment_status === 'paid'` alongside the metadata in both cases (lines 464–475). Both guides already instructed readers to wait for Checkout payment completion and handle duplicate events offline in production (November lines 219–223, December lines 235–239). December also adds Dashboard API key directions to library setup (November lines 13–157, December lines 13–173).\n\nEvidence — [[raw/stripe-climate-orders-quickstart-2026-12-29|Accept carbon removal payments, December 29]] · December 29, 2026, lines 179–199, 203–245, 303–305 and 445–486.\n\nRelated — [[stripe]] · [[stripe-climate]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Climate Orders quickstart\n\nThe November 7, 2026 guide attaches carbon-removal purchases to a payments integration. Fetch the applicable Climate Product price and calculate an amount. The guide says creating a Climate Order reserves the product, deducts the order amount from the Stripe balance, and tracks delivery (raw lines 159–169, 207–229). The direct fixture calls Climate Order Create with `metric_tons` and `product` (lines 429–436). See [[source-stripe-api-climate-order-create#Overview]] for the API contract.\n\n### Payment and top-up paths\n\n- **Invoice:** Create an invoice with `collection_method=send_invoice` and the Climate Product ID in metadata. Add the invoice item with the price and relevant customer identity. The guide supports Customer or customer-configured Account for the invoice-item association. Sending the invoice finalizes it, while the example creates the order from `invoice.paid` (lines 167–185, 215–217, 367–407, 437–447).\n- **Checkout:** Put the Climate Product ID in Session metadata, supply public return URLs, and redirect to the returned hosted Checkout URL. The prose calls for order creation after payment completes. The sample handles `checkout.session.completed` and checks the metadata without inspecting `payment_status` or showing a delayed-payment success branch. See [[source-stripe-checkout-fulfillment#Key Takeaways]] for payment verification (lines 187–201, 219–223, 332–366, 448–458).\n- **Bank top-up:** Create a top-up carrying the Climate Product ID in metadata. The linked account must allow Stripe debits and have funds available. Create the order after `topup.succeeded` (lines 203–205, 225–229, 408–428, 459–469).\n\n### Order handling and verification\n\nThe three event examples use `amount`, `currency`, and the metadata-derived `product`. The guide calls for moving order creation to an offline process and handling duplicate events in production. Its snippets do not give a complete deduplication implementation. Return-page query values select a customer message. The Dashboard step tells readers to verify order creation, while [[source-stripe-api-climate-order#Order events]] describes separate delivery events. The examples leave actual creation and delivery unverified (lines 211–229, 247–249, 287–300, 437–473).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#Climate Orders and products]] — provider and Climate Orders navigation.\n- [[source-stripe-api-climate-order#Order events]] and [[source-stripe-api-climate-order-create#Overview]] — event catalog and order-create contract.\n- [[source-stripe-checkout-fulfillment#Key Takeaways]] — Checkout payment-status and fulfillment handling.\n\n## Raw Sources\n\n- [[raw/stripe-climate-orders-quickstart-2026-12-29|December 29, 2026 · Accept carbon removal payments]]\n\n- [[raw/stripe-climate-orders-quickstart-2026-11-07|Climate Orders quickstart, 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "reserves the carbon removal and tracks it through delivery.",
+        "location": "L225"
+      },
+      {
+        "text": "case 'checkout.session.async_payment_succeeded': {",
+        "location": "L465"
+      },
+      {
+        "text": "if (session.payment_status === 'paid' && session.metadata.climate_product) {",
+        "location": "L467"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2600-route",
+          "target_path": "wiki/concepts/stripe-climate.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-climate-orders-quickstart#December 29, 2026 · Accept carbon removal payments|Accept carbon removal payments]] — Stripe Climate Orders quickstart for creating carbon removal orders after invoice payment, paid Checkout Sessions or successful bank top-ups.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2600-definition",
+          "target_path": "wiki/concepts/stripe-climate.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Climate Orders let a payments integration reserve carbon removal against the Stripe balance and track it through delivery.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-climate-orders-quickstart-2026-12-29.md",
+    "raw_sha256": "5aaf16885be153195350db05222f60d4b1079770cd93ad06dc18355212fcde86",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S2600",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Topic clear. The proposed definition and reciprocal route are grounded in the December capture. Both standalone answers correctly distinguish the changed Checkout example from the retained payment and production guidance. The source comparison misassigns the offline instruction to duplicate-event handling. November lines 219–223 and December lines 235–239 direct readers to move order creation offline and handle duplicate events. The remaining claims, dated comparisons, quotes and locators are supported. Local checks reported no findings.",
+    "required_changes": [
+      "In the December chapter’s dated comparison, replace “handle duplicate events offline in production” with “create orders offline in production and handle duplicate events” to preserve the action governed by the offline instruction."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "S2600-route",
+      "S2600-definition"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T00:23:26+00:00",
+    "job": "S2600",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "294a8b1475c5eddbc13207555cb19e64a92b95fd0c03f753bfa5b49194a0680f",
+    "deadline": 165,
+    "bytes": 55227,
+    "thread_sha256": "406e2529427633e8d284c11c4e1c4686e2150118e9f5d8d9c0045dcf6ef43c01",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21632,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 248,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-30T00:23:36+00:00",
+    "elapsed": 10.303644832922146,
+    "answer": "367a24996afba7aa7ee891241d897bbe77f7d7ed27850989ca2a079edc17d595"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T00:23:26+00:00",
+    "job": "S2600",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "294a8b1475c5eddbc13207555cb19e64a92b95fd0c03f753bfa5b49194a0680f",
+    "deadline": 165,
+    "bytes": 55227,
+    "thread_sha256": "406e2529427633e8d284c11c4e1c4686e2150118e9f5d8d9c0045dcf6ef43c01",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21632,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 248,
+      "reasoning_output_tokens": 27
+    },
+    "end": "2026-12-30T00:23:36+00:00",
+    "elapsed": 10.303644832922146,
+    "answer": "367a24996afba7aa7ee891241d897bbe77f7d7ed27850989ca2a079edc17d595"
+  },
+  "source/1/topic-review.json": {
+    "job": "S2600",
+    "attempt": 1,
+    "at": "2026-12-30T00:23:36+00:00",
+    "topic": "wiki/concepts/stripe-climate.md",
+    "comparison": "a6bc32772c13565a0d775fcdec455d3eaf65faa83a0222f50469689559eb8192",
+    "review": "367a24996afba7aa7ee891241d897bbe77f7d7ed27850989ca2a079edc17d595",
+    "reason": "Topic clear. The proposed definition and reciprocal route are grounded in the December capture. Both standalone answers correctly distinguish the changed Checkout example from the retained payment and production guidance. The source comparison misassigns the offline instruction to duplicate-event handling. November lines 219–223 and December lines 235–239 direct readers to move order creation offline and handle duplicate events. The remaining claims, dated comparisons, quotes and locators are supported. Local checks reported no findings.",
+    "decisions": [
+      "In the December chapter’s dated comparison, replace “handle duplicate events offline in production” with “create orders offline in production and handle duplicate events” to preserve the action governed by the offline instruction."
+    ]
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 225,
+        "text": "reserves the carbon removal and tracks it through delivery."
+      },
+      {
+        "line": 465,
+        "text": "case 'checkout.session.async_payment_succeeded': {"
+      },
+      {
+        "line": 467,
+        "text": "if (session.payment_status === 'paid' && session.metadata.climate_product) {"
+      }
+    ],
+    "summary": "Creating a Stripe Climate Order reserves carbon removal, deducts the total from your Stripe balance and tracks the order through delivery. Calculate the amount using the latest Climate Product price.",
+    "details": "- Create the order after the customer pays the invoice or completes Checkout payment, or after a successful top-up from your linked bank account. The bank account must allow Stripe debits and have sufficient funds. Sending an invoice finalizes it and can make certain fields unalterable.\n- The Checkout example checks for a paid Session and Climate Product metadata on both completion and delayed payment success. In production, create orders offline and handle duplicate events. Check the Dashboard to confirm order creation.",
+    "change": "On November 7, 2026, the Checkout example handled only `checkout.session.completed` and checked `session.metadata.climate_product` alone (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and requires `session.payment_status === 'paid'` alongside the metadata in both cases (lines 464–475). Both guides already instructed readers to wait for Checkout payment completion and handle duplicate events offline in production (November lines 219–223, December lines 235–239). December also adds Dashboard API key directions to library setup (November lines 13–157, December lines 13–173).",
+    "locator": "December 29, 2026, lines 179–199, 203–245, 303–305 and 445–486.",
+    "caption": "Stripe Climate Orders quickstart for creating carbon removal orders after invoice payment, paid Checkout Sessions or successful bank top-ups.",
+    "definition": "Stripe Climate Orders let a payments integration reserve carbon removal against the Stripe balance and track it through delivery.",
+    "answers": [
+      "Your server creates a Climate Order after the customer pays an invoice or completes Checkout payment, or after your linked bank top-up succeeds. The bank account must permit Stripe debits and have sufficient funds. The December 29, 2026 Checkout example processes `checkout.session.completed` and `checkout.session.async_payment_succeeded` only when `session.payment_status === 'paid'` and `session.metadata.climate_product` is present. The invoice and top-up examples check Climate Product metadata on `invoice.paid` and `topup.succeeded` respectively (lines 219–245, 453–486). In production, create orders offline and handle duplicates. Creation reserves carbon removal, debits your Stripe balance and starts delivery tracking. The Dashboard confirms creation, not delivery (lines 223–227, 303–305).",
+      "On November 7, 2026, the Checkout example checked only Climate Product metadata on `checkout.session.completed` (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and checks both `session.payment_status === 'paid'` and Climate Product metadata before creating an order on either event (lines 464–475). This changes the example. Both captures already directed the integration to wait for Checkout payment completion, create orders offline in production and handle duplicates (November lines 219–223, December lines 235–239). December adds Dashboard key lookup directions to SDK setup, while both captures already instructed Next.js users to configure keys and a webhook secret (November lines 13–157, 259–261, December lines 13–173, 275–277)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T00:23:04+00:00",
+    "job": "S2600",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "74c55223f9a64528b5b47d5056765ff1275c09b7bfe01b9410e9952bf0a00831",
+    "deadline": 165,
+    "bytes": 48320,
+    "thread_sha256": "8f5d31896d90441da00e9c918fb378769e0bf0bff68967a340c177d29ab0c699",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19959,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 763,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:26+00:00",
+    "elapsed": 21.46102129202336,
+    "answer": "126fd9c1990151ad289255d51b2cfc7bb8655223cc251a7706032dbeb19226dd"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T00:23:04+00:00",
+    "job": "S2600",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "74c55223f9a64528b5b47d5056765ff1275c09b7bfe01b9410e9952bf0a00831",
+    "deadline": 165,
+    "bytes": 48320,
+    "thread_sha256": "8f5d31896d90441da00e9c918fb378769e0bf0bff68967a340c177d29ab0c699",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19959,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 763,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:23:26+00:00",
+    "elapsed": 21.46102129202336,
+    "answer": "126fd9c1990151ad289255d51b2cfc7bb8655223cc251a7706032dbeb19226dd"
+  },
+  "source/2/checks.json": {
+    "job": "S2600",
+    "stage": "source",
+    "raw_sha256": "5aaf16885be153195350db05222f60d4b1079770cd93ad06dc18355212fcde86",
+    "result_sha256": "ec34a145381f08ecb7fd90381aa07abb4ecc04347e4a82a0a3bb69a58100ba73",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S2600",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-climate-orders-quickstart.md",
+    "canonical_url": "https://docs.stripe.com/climate/orders/quickstart",
+    "raw_path": "raw/stripe-climate-orders-quickstart-2026-12-29.md",
+    "raw_sha256": "5aaf16885be153195350db05222f60d4b1079770cd93ad06dc18355212fcde86",
+    "concept": "stripe-climate",
+    "source_baseline": "95394ba6448d1cf632f5a184d2b5b8ac8e145aad589b0a506b10104d67eaf46e",
+    "concept_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S2600",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"November 2026 Climate Orders quickstart\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/climate/orders/quickstart\"\nraw_files:\n  - \"stripe-climate-orders-quickstart-2026-12-29.md\"\n  - \"stripe-climate-orders-quickstart-2026-11-07.md\"\ntags: [stripe, climate, orders, checkout, invoicing, webhooks]\n---\n\n## December 29, 2026 · Accept carbon removal payments\n\nCreating a Stripe Climate Order reserves carbon removal, deducts the total from your Stripe balance and tracks the order through delivery. Calculate the amount using the latest Climate Product price.\n\n- Create the order after the customer pays the invoice or completes Checkout payment, or after a successful top-up from your linked bank account. The bank account must allow Stripe debits and have sufficient funds. Sending an invoice finalizes it and can make certain fields unalterable.\n- The Checkout example checks for a paid Session and Climate Product metadata on both completion and delayed payment success. In production, create orders offline and handle duplicate events. Check the Dashboard to confirm order creation.\n\nOn November 7, 2026, the Checkout example handled only `checkout.session.completed` and checked `session.metadata.climate_product` alone (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and requires `session.payment_status === 'paid'` alongside the metadata in both cases (lines 464–475). Both guides already instructed readers to wait for Checkout payment completion, create orders offline in production and handle duplicate events (November lines 219–223, December lines 235–239). December also adds Dashboard API key directions to library setup (November lines 13–157, December lines 13–173).\n\nEvidence — [[raw/stripe-climate-orders-quickstart-2026-12-29|Accept carbon removal payments, December 29]] · December 29, 2026, lines 179–199, 203–245, 303–305 and 445–486.\n\nRelated — [[stripe]] · [[stripe-climate]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Climate Orders quickstart\n\nThe November 7, 2026 guide attaches carbon-removal purchases to a payments integration. Fetch the applicable Climate Product price and calculate an amount. The guide says creating a Climate Order reserves the product, deducts the order amount from the Stripe balance, and tracks delivery (raw lines 159–169, 207–229). The direct fixture calls Climate Order Create with `metric_tons` and `product` (lines 429–436). See [[source-stripe-api-climate-order-create#Overview]] for the API contract.\n\n### Payment and top-up paths\n\n- **Invoice:** Create an invoice with `collection_method=send_invoice` and the Climate Product ID in metadata. Add the invoice item with the price and relevant customer identity. The guide supports Customer or customer-configured Account for the invoice-item association. Sending the invoice finalizes it, while the example creates the order from `invoice.paid` (lines 167–185, 215–217, 367–407, 437–447).\n- **Checkout:** Put the Climate Product ID in Session metadata, supply public return URLs, and redirect to the returned hosted Checkout URL. The prose calls for order creation after payment completes. The sample handles `checkout.session.completed` and checks the metadata without inspecting `payment_status` or showing a delayed-payment success branch. See [[source-stripe-checkout-fulfillment#Key Takeaways]] for payment verification (lines 187–201, 219–223, 332–366, 448–458).\n- **Bank top-up:** Create a top-up carrying the Climate Product ID in metadata. The linked account must allow Stripe debits and have funds available. Create the order after `topup.succeeded` (lines 203–205, 225–229, 408–428, 459–469).\n\n### Order handling and verification\n\nThe three event examples use `amount`, `currency`, and the metadata-derived `product`. The guide calls for moving order creation to an offline process and handling duplicate events in production. Its snippets do not give a complete deduplication implementation. Return-page query values select a customer message. The Dashboard step tells readers to verify order creation, while [[source-stripe-api-climate-order#Order events]] describes separate delivery events. The examples leave actual creation and delivery unverified (lines 211–229, 247–249, 287–300, 437–473).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#Climate Orders and products]] — provider and Climate Orders navigation.\n- [[source-stripe-api-climate-order#Order events]] and [[source-stripe-api-climate-order-create#Overview]] — event catalog and order-create contract.\n- [[source-stripe-checkout-fulfillment#Key Takeaways]] — Checkout payment-status and fulfillment handling.\n\n## Raw Sources\n\n- [[raw/stripe-climate-orders-quickstart-2026-12-29|December 29, 2026 · Accept carbon removal payments]]\n\n- [[raw/stripe-climate-orders-quickstart-2026-11-07|Climate Orders quickstart, 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "reserves the carbon removal and tracks it through delivery.",
+        "location": "L225"
+      },
+      {
+        "text": "case 'checkout.session.async_payment_succeeded': {",
+        "location": "L465"
+      },
+      {
+        "text": "if (session.payment_status === 'paid' && session.metadata.climate_product) {",
+        "location": "L467"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S2600-route",
+          "target_path": "wiki/concepts/stripe-climate.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-climate-orders-quickstart#December 29, 2026 · Accept carbon removal payments|Accept carbon removal payments]] — Stripe Climate Orders quickstart for creating carbon removal orders after invoice payment, paid Checkout Sessions or successful bank top-ups.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        },
+        {
+          "update_id": "S2600-definition",
+          "target_path": "wiki/concepts/stripe-climate.md",
+          "update_kind": "durable_fact",
+          "anchor": "## Overview",
+          "proposed_markdown": "Stripe Climate Orders let a payments integration reserve carbon removal against the Stripe balance and track it through delivery.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-climate-orders-quickstart-2026-12-29.md",
+    "raw_sha256": "5aaf16885be153195350db05222f60d4b1079770cd93ad06dc18355212fcde86",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S2600",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic clear. The proposed definition and reciprocal caption accurately describe the new topic. The source and both standalone answers are grounded in the dated captures. November lines 448–458 and December lines 464–475 establish the added asynchronous Checkout success branch and paid-status check. The underlying payment completion and production handling guidance remains unchanged at November lines 219–223 and December lines 235–239. The API key setup comparison, invoice and top-up conditions, balance deduction, delivery tracking and Dashboard verification are supported. All three current quotes match their stated locations. The local checks report no findings, and independent review found no material conflict or omission.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S2600-route",
+      "S2600-definition"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-30T00:24:19+00:00",
+    "job": "S2600",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ef61cf2d85d5bcbda185e33147bc2343c95caf793239000b9c300198b812f39e",
+    "deadline": 165,
+    "bytes": 55242,
+    "thread_sha256": "07edac2941ca4c244c0cafffcae91d441d75ee0e1197d8b3a4fa12c0a36dde8e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21634,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 209,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:29+00:00",
+    "elapsed": 10.477093874942511,
+    "answer": "32d08aba0625eff1c52a28a4b0482660395c6df1a3fbeb16fe311efa1ab7ccbf"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-30T00:24:19+00:00",
+    "job": "S2600",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "ef61cf2d85d5bcbda185e33147bc2343c95caf793239000b9c300198b812f39e",
+    "deadline": 165,
+    "bytes": 55242,
+    "thread_sha256": "07edac2941ca4c244c0cafffcae91d441d75ee0e1197d8b3a4fa12c0a36dde8e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21634,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 209,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:29+00:00",
+    "elapsed": 10.477093874942511,
+    "answer": "32d08aba0625eff1c52a28a4b0482660395c6df1a3fbeb16fe311efa1ab7ccbf"
+  },
+  "source/2/topic-review.json": {
+    "job": "S2600",
+    "attempt": 2,
+    "at": "2026-12-30T00:24:29+00:00",
+    "topic": "wiki/concepts/stripe-climate.md",
+    "comparison": "a6bc32772c13565a0d775fcdec455d3eaf65faa83a0222f50469689559eb8192",
+    "review": "32d08aba0625eff1c52a28a4b0482660395c6df1a3fbeb16fe311efa1ab7ccbf",
+    "reason": "Topic clear. The proposed definition and reciprocal caption accurately describe the new topic. The source and both standalone answers are grounded in the dated captures. November lines 448–458 and December lines 464–475 establish the added asynchronous Checkout success branch and paid-status check. The underlying payment completion and production handling guidance remains unchanged at November lines 219–223 and December lines 235–239. The API key setup comparison, invoice and top-up conditions, balance deduction, delivery tracking and Dashboard verification are supported. All three current quotes match their stated locations. The local checks report no findings, and independent review found no material conflict or omission.",
+    "decisions": []
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 225,
+        "text": "reserves the carbon removal and tracks it through delivery."
+      },
+      {
+        "line": 465,
+        "text": "case 'checkout.session.async_payment_succeeded': {"
+      },
+      {
+        "line": 467,
+        "text": "if (session.payment_status === 'paid' && session.metadata.climate_product) {"
+      }
+    ],
+    "summary": "Creating a Stripe Climate Order reserves carbon removal, deducts the total from your Stripe balance and tracks the order through delivery. Calculate the amount using the latest Climate Product price.",
+    "details": "- Create the order after the customer pays the invoice or completes Checkout payment, or after a successful top-up from your linked bank account. The bank account must allow Stripe debits and have sufficient funds. Sending an invoice finalizes it and can make certain fields unalterable.\n- The Checkout example checks for a paid Session and Climate Product metadata on both completion and delayed payment success. In production, create orders offline and handle duplicate events. Check the Dashboard to confirm order creation.",
+    "change": "On November 7, 2026, the Checkout example handled only `checkout.session.completed` and checked `session.metadata.climate_product` alone (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and requires `session.payment_status === 'paid'` alongside the metadata in both cases (lines 464–475). Both guides already instructed readers to wait for Checkout payment completion, create orders offline in production and handle duplicate events (November lines 219–223, December lines 235–239). December also adds Dashboard API key directions to library setup (November lines 13–157, December lines 13–173).",
+    "locator": "December 29, 2026, lines 179–199, 203–245, 303–305 and 445–486.",
+    "caption": "Stripe Climate Orders quickstart for creating carbon removal orders after invoice payment, paid Checkout Sessions or successful bank top-ups.",
+    "definition": "Stripe Climate Orders let a payments integration reserve carbon removal against the Stripe balance and track it through delivery.",
+    "answers": [
+      "Your server creates a Climate Order after the customer pays an invoice or completes Checkout payment, or after your linked bank top-up succeeds. The bank account must permit Stripe debits and have sufficient funds. The December 29, 2026 Checkout example processes `checkout.session.completed` and `checkout.session.async_payment_succeeded` only when `session.payment_status === 'paid'` and `session.metadata.climate_product` is present. The invoice and top-up examples check Climate Product metadata on `invoice.paid` and `topup.succeeded` respectively (lines 219–245, 453–486). In production, create orders offline and handle duplicates. Creation reserves carbon removal, debits your Stripe balance and starts delivery tracking. The Dashboard confirms creation, not delivery (lines 223–227, 303–305).",
+      "On November 7, 2026, the Checkout example checked only Climate Product metadata on `checkout.session.completed` (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and checks both `session.payment_status === 'paid'` and Climate Product metadata before creating an order on either event (lines 464–475). This changes the example. Both captures already directed the integration to wait for Checkout payment completion, create orders offline in production and handle duplicates (November lines 219–223, December lines 235–239). December adds Dashboard key lookup directions to SDK setup, while both captures already instructed Next.js users to configure keys and a webhook secret (November lines 13–157, 259–261, December lines 13–173, 275–277)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-30T00:23:36+00:00",
+    "job": "S2600",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e2e2655343d8ae3503f71b5f166b979a4e3389457fc030bfa83ed2af39ad2ca6",
+    "deadline": 165,
+    "bytes": 53321,
+    "thread_sha256": "5e4dad0b0b8775f16c9d084df0b4a3fce5e89c1bf9cc3d8bb94e78454d832dab",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21008,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 824,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:19+00:00",
+    "elapsed": 42.673850249964744,
+    "answer": "8ad4792c26780899ec9e0020b30b3a9e5b231b8f7ba3cb8537f929023832068f"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-30T00:23:36+00:00",
+    "job": "S2600",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e2e2655343d8ae3503f71b5f166b979a4e3389457fc030bfa83ed2af39ad2ca6",
+    "deadline": 165,
+    "bytes": 53321,
+    "thread_sha256": "5e4dad0b0b8775f16c9d084df0b4a3fce5e89c1bf9cc3d8bb94e78454d832dab",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 21008,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 824,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T00:24:19+00:00",
+    "elapsed": 42.673850249964744,
+    "answer": "8ad4792c26780899ec9e0020b30b3a9e5b231b8f7ba3cb8537f929023832068f"
+  },
+  "source/approved.json": {
+    "job": "S2600",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S2600",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"November 2026 Climate Orders quickstart\"\ntype: source\ndate_ingested: 2026-12-03\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/climate/orders/quickstart\"\nraw_files:\n  - \"stripe-climate-orders-quickstart-2026-12-29.md\"\n  - \"stripe-climate-orders-quickstart-2026-11-07.md\"\ntags: [stripe, climate, orders, checkout, invoicing, webhooks]\n---\n\n## December 29, 2026 · Accept carbon removal payments\n\nCreating a Stripe Climate Order reserves carbon removal, deducts the total from your Stripe balance and tracks the order through delivery. Calculate the amount using the latest Climate Product price.\n\n- Create the order after the customer pays the invoice or completes Checkout payment, or after a successful top-up from your linked bank account. The bank account must allow Stripe debits and have sufficient funds. Sending an invoice finalizes it and can make certain fields unalterable.\n- The Checkout example checks for a paid Session and Climate Product metadata on both completion and delayed payment success. In production, create orders offline and handle duplicate events. Check the Dashboard to confirm order creation.\n\nOn November 7, 2026, the Checkout example handled only `checkout.session.completed` and checked `session.metadata.climate_product` alone (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and requires `session.payment_status === 'paid'` alongside the metadata in both cases (lines 464–475). Both guides already instructed readers to wait for Checkout payment completion, create orders offline in production and handle duplicate events (November lines 219–223, December lines 235–239). December also adds Dashboard API key directions to library setup (November lines 13–157, December lines 13–173).\n\nEvidence — [[raw/stripe-climate-orders-quickstart-2026-12-29|Accept carbon removal payments, December 29]] · December 29, 2026, lines 179–199, 203–245, 303–305 and 445–486.\n\nRelated — [[stripe]] · [[stripe-climate]]\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 Climate Orders quickstart\n\nThe November 7, 2026 guide attaches carbon-removal purchases to a payments integration. Fetch the applicable Climate Product price and calculate an amount. The guide says creating a Climate Order reserves the product, deducts the order amount from the Stripe balance, and tracks delivery (raw lines 159–169, 207–229). The direct fixture calls Climate Order Create with `metric_tons` and `product` (lines 429–436). See [[source-stripe-api-climate-order-create#Overview]] for the API contract.\n\n### Payment and top-up paths\n\n- **Invoice:** Create an invoice with `collection_method=send_invoice` and the Climate Product ID in metadata. Add the invoice item with the price and relevant customer identity. The guide supports Customer or customer-configured Account for the invoice-item association. Sending the invoice finalizes it, while the example creates the order from `invoice.paid` (lines 167–185, 215–217, 367–407, 437–447).\n- **Checkout:** Put the Climate Product ID in Session metadata, supply public return URLs, and redirect to the returned hosted Checkout URL. The prose calls for order creation after payment completes. The sample handles `checkout.session.completed` and checks the metadata without inspecting `payment_status` or showing a delayed-payment success branch. See [[source-stripe-checkout-fulfillment#Key Takeaways]] for payment verification (lines 187–201, 219–223, 332–366, 448–458).\n- **Bank top-up:** Create a top-up carrying the Climate Product ID in metadata. The linked account must allow Stripe debits and have funds available. Create the order after `topup.succeeded` (lines 203–205, 225–229, 408–428, 459–469).\n\n### Order handling and verification\n\nThe three event examples use `amount`, `currency`, and the metadata-derived `product`. The guide calls for moving order creation to an offline process and handling duplicate events in production. Its snippets do not give a complete deduplication implementation. Return-page query values select a customer message. The Dashboard step tells readers to verify order creation, while [[source-stripe-api-climate-order#Order events]] describes separate delivery events. The examples leave actual creation and delivery unverified (lines 211–229, 247–249, 287–300, 437–473).\n\n## Related Pages\n\n- [[stripe]] and [[stripe-index#Climate Orders and products]] — provider and Climate Orders navigation.\n- [[source-stripe-api-climate-order#Order events]] and [[source-stripe-api-climate-order-create#Overview]] — event catalog and order-create contract.\n- [[source-stripe-checkout-fulfillment#Key Takeaways]] — Checkout payment-status and fulfillment handling.\n\n## Raw Sources\n\n- [[raw/stripe-climate-orders-quickstart-2026-12-29|December 29, 2026 · Accept carbon removal payments]]\n\n- [[raw/stripe-climate-orders-quickstart-2026-11-07|Climate Orders quickstart, 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "reserves the carbon removal and tracks it through delivery.",
+          "location": "L225"
+        },
+        {
+          "text": "case 'checkout.session.async_payment_succeeded': {",
+          "location": "L465"
+        },
+        {
+          "text": "if (session.payment_status === 'paid' && session.metadata.climate_product) {",
+          "location": "L467"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S2600-route",
+            "target_path": "wiki/concepts/stripe-climate.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-climate-orders-quickstart#December 29, 2026 · Accept carbon removal payments|Accept carbon removal payments]] — Stripe Climate Orders quickstart for creating carbon removal orders after invoice payment, paid Checkout Sessions or successful bank top-ups.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          },
+          {
+            "update_id": "S2600-definition",
+            "target_path": "wiki/concepts/stripe-climate.md",
+            "update_kind": "durable_fact",
+            "anchor": "## Overview",
+            "proposed_markdown": "Stripe Climate Orders let a payments integration reserve carbon removal against the Stripe balance and track it through delivery.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-climate-orders-quickstart-2026-12-29.md",
+      "raw_sha256": "5aaf16885be153195350db05222f60d4b1079770cd93ad06dc18355212fcde86",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 225,
+          "text": "reserves the carbon removal and tracks it through delivery."
+        },
+        {
+          "line": 465,
+          "text": "case 'checkout.session.async_payment_succeeded': {"
+        },
+        {
+          "line": 467,
+          "text": "if (session.payment_status === 'paid' && session.metadata.climate_product) {"
+        }
+      ],
+      "summary": "Creating a Stripe Climate Order reserves carbon removal, deducts the total from your Stripe balance and tracks the order through delivery. Calculate the amount using the latest Climate Product price.",
+      "details": "- Create the order after the customer pays the invoice or completes Checkout payment, or after a successful top-up from your linked bank account. The bank account must allow Stripe debits and have sufficient funds. Sending an invoice finalizes it and can make certain fields unalterable.\n- The Checkout example checks for a paid Session and Climate Product metadata on both completion and delayed payment success. In production, create orders offline and handle duplicate events. Check the Dashboard to confirm order creation.",
+      "change": "On November 7, 2026, the Checkout example handled only `checkout.session.completed` and checked `session.metadata.climate_product` alone (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and requires `session.payment_status === 'paid'` alongside the metadata in both cases (lines 464–475). Both guides already instructed readers to wait for Checkout payment completion, create orders offline in production and handle duplicate events (November lines 219–223, December lines 235–239). December also adds Dashboard API key directions to library setup (November lines 13–157, December lines 13–173).",
+      "locator": "December 29, 2026, lines 179–199, 203–245, 303–305 and 445–486.",
+      "caption": "Stripe Climate Orders quickstart for creating carbon removal orders after invoice payment, paid Checkout Sessions or successful bank top-ups.",
+      "definition": "Stripe Climate Orders let a payments integration reserve carbon removal against the Stripe balance and track it through delivery.",
+      "answers": [
+        "Your server creates a Climate Order after the customer pays an invoice or completes Checkout payment, or after your linked bank top-up succeeds. The bank account must permit Stripe debits and have sufficient funds. The December 29, 2026 Checkout example processes `checkout.session.completed` and `checkout.session.async_payment_succeeded` only when `session.payment_status === 'paid'` and `session.metadata.climate_product` is present. The invoice and top-up examples check Climate Product metadata on `invoice.paid` and `topup.succeeded` respectively (lines 219–245, 453–486). In production, create orders offline and handle duplicates. Creation reserves carbon removal, debits your Stripe balance and starts delivery tracking. The Dashboard confirms creation, not delivery (lines 223–227, 303–305).",
+        "On November 7, 2026, the Checkout example checked only Climate Product metadata on `checkout.session.completed` (lines 448–458). On December 29, 2026, it also handles `checkout.session.async_payment_succeeded` and checks both `session.payment_status === 'paid'` and Climate Product metadata before creating an order on either event (lines 464–475). This changes the example. Both captures already directed the integration to wait for Checkout payment completion, create orders offline in production and handle duplicates (November lines 219–223, December lines 235–239). December adds Dashboard key lookup directions to SDK setup, while both captures already instructed Next.js users to configure keys and a webhook secret (November lines 13–157, 259–261, December lines 13–173, 275–277)."
+      ]
+    },
+    "review": {
+      "job_id": "S2600",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic clear. The proposed definition and reciprocal caption accurately describe the new topic. The source and both standalone answers are grounded in the dated captures. November lines 448–458 and December lines 464–475 establish the added asynchronous Checkout success branch and paid-status check. The underlying payment completion and production handling guidance remains unchanged at November lines 219–223 and December lines 235–239. The API key setup comparison, invoice and top-up conditions, balance deduction, delivery tracking and Dashboard verification are supported. All three current quotes match their stated locations. The local checks report no findings, and independent review found no material conflict or omission.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S2600-route",
+        "S2600-definition"
+      ]
+    },
+    "review_sha256": "32d08aba0625eff1c52a28a4b0482660395c6df1a3fbeb16fe311efa1ab7ccbf",
+    "worker_sha256": "8ad4792c26780899ec9e0020b30b3a9e5b231b8f7ba3cb8537f929023832068f",
+    "baseline": "95394ba6448d1cf632f5a184d2b5b8ac8e145aad589b0a506b10104d67eaf46e"
+  }
+}

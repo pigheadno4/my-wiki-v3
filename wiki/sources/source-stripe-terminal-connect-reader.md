@@ -14,6 +14,8 @@ Comprehensive connection guide covering all reader types × all SDKs: Simulated,
 
 ## Key Takeaways
 
+- [[raw/stripe-api-terminal-readers-2026-11-07]] — Terminal Reader endpoint and action-event map. Individual operations document their exact contracts.
+
 ### Simulated reader registration codes (server-driven, sandbox only)
 
 | Code | Creates |
@@ -81,3 +83,28 @@ Requires a dedicated account linking flow. See raw file for details.
 ## Raw Sources
 
 - [[stripe-terminal-connect-reader-2025]] — verbatim reader connection guide (3792 lines; all platforms × all reader types)
+
+## Related raw API references
+
+The November 7, 2026 selectors below provide navigation only. Missing variants leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-terminal-payments-connect-reader-2026-11-07|terminal/payments/connect-reader · 2026-11-07]] — Stripe Terminal reader connection guides for Simulated and Internet on Server-driven, JavaScript, iOS, Android and React Native, and for Bluetooth, USB and Tap to Pay on iOS, Android and React Native.
+  - Server-driven `?reader-type=simulated&terminal-sdk-platform=server-driven` (uncollected)
+  - JavaScript `?reader-type=simulated&terminal-sdk-platform=js` (uncollected)
+  - iOS `?reader-type=simulated&terminal-sdk-platform=ios` (uncollected)
+  - Android `?reader-type=simulated&terminal-sdk-platform=android` (uncollected)
+  - React Native `?reader-type=simulated&terminal-sdk-platform=react-native` (uncollected)
+  - Server-driven `?reader-type=internet&terminal-sdk-platform=server-driven` (uncollected)
+  - JavaScript `?reader-type=internet&terminal-sdk-platform=js` (uncollected)
+  - iOS `?reader-type=internet&terminal-sdk-platform=ios` (uncollected)
+  - Android `?reader-type=internet&terminal-sdk-platform=android` (uncollected)
+  - React Native `?reader-type=internet&terminal-sdk-platform=react-native` (uncollected)
+  - iOS `?reader-type=bluetooth&terminal-sdk-platform=ios` (uncollected)
+  - Android `?reader-type=bluetooth&terminal-sdk-platform=android` (uncollected)
+  - React Native `?reader-type=bluetooth&terminal-sdk-platform=react-native` (uncollected)
+  - iOS `?reader-type=usb&terminal-sdk-platform=ios` (uncollected)
+  - Android `?reader-type=usb&terminal-sdk-platform=android` (uncollected)
+  - React Native `?reader-type=usb&terminal-sdk-platform=react-native` (uncollected)
+  - iOS `?reader-type=tap-to-pay&terminal-sdk-platform=ios` (uncollected)
+  - Android `?reader-type=tap-to-pay&terminal-sdk-platform=android` (uncollected)
+  - React Native `?reader-type=tap-to-pay&terminal-sdk-platform=react-native` (uncollected)

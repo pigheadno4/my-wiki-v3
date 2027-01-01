@@ -1,0 +1,72 @@
+{
+  "job_id": "api-tax-reporting-forms-list",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax_reporting/forms/list",
+  "raw_path": "raw/stripe-api-tax-reporting-forms-list-2026-11-07.md",
+  "raw_sha256": "4c9798e8da3907880bafee37c7960e7178f5df00e9f9607ea38029bae737bc68",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 115
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with the oldest tax forms appearing first.",
+      "location": "raw/stripe-api-tax-reporting-forms-list-2026-11-07.md:7"
+    },
+    {
+      "text": "2026-10-28.endive; retrieve_tax_forms_beta=v1",
+      "location": "raw/stripe-api-tax-reporting-forms-list-2026-11-07.md:14"
+    },
+    {
+      "text": "The payee whose volume is represented on the tax form.",
+      "location": "raw/stripe-api-tax-reporting-forms-list-2026-11-07.md:69"
+    },
+    {
+      "text": "Filter forms by draft or finalized status.",
+      "location": "raw/stripe-api-tax-reporting-forms-list-2026-11-07.md:81"
+    },
+    {
+      "text": "Without the filter, the list includes all current and future tax form types.",
+      "location": "raw/stripe-api-tax-reporting-forms-list-2026-11-07.md:87"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "The root wiki index routes readers to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "matching lines 799 and 1321; exact Tax Forms routing search",
+      "finding": "Indexes accounting exports and Stripe Tax; neither gives a Tax Reporting Forms list route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-accounting-integrations.md",
+      "scope": "lines 12–24",
+      "finding": "Its 1099 mention is QuickBooks mapping context, separate from listing Tax Reporting forms."
+    },
+    {
+      "path": "raw/stripe-api-tax-reporting-forms-2026-11-07.md",
+      "scope": "complete, lines 1–23; SHA-256 5f0eb4abacb21817caa4c1477e9105b6cde1d5c5b768aeb0cb324c1524bb9105",
+      "finding": "Defines legal forms and maps exact GET, but does not describe payee scope, beta header example, ordering or filters."
+    }
+  ],
+  "findings": [
+    "GET /v1/tax/forms lists existing forms oldest first, requiring payee. Its example sends account payee and the version header including retrieve_tax_forms_beta=v1.",
+    "Optional status filters draft or finalized. Optional type filters by form type; omission includes current and future types. The example filing statuses vary by jurisdiction and are separate from the form-status filter.",
+    "Standard object cursors and a limit between 1 and 100, default 10, page Tax Form objects. Empty data means no more results. The Returns reference to charge is inconsistent with the collection's objects."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The indexed accounting context and family map do not explain required payee scoping, beta example, oldest-first order, or the forward-compatible unfiltered type behavior.",
+  "proposed_routing": "Add a grouped Tax Reporting Forms source and a scoped List forms by payee subsection in Stripe API reference, cross-linked from the accounting/Connect area.",
+  "uncertainties": [
+    "No exact eligibility, error, complete payee object or strict semantics for the stray charge cursor reference are given. Sample acceptance and rejection are jurisdiction-specific and non-live, without an actual filing result."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax_reporting/forms/list documents GET /v1/tax/forms returning previously created forms oldest first. payee is required, and the account-payee example includes 2026-10-28.endive with retrieve_tax_forms_beta=v1 (raw line 7, raw lines 11-17, raw lines 66-69). Optional status filters draft versus finalized; optional type scopes the object type and otherwise lets current and future types appear. Standard cursor pagination and limit 1–100, default 10 apply, and no more results yields empty data (raw lines 71-87, raw line 115). The versioned test fixture shows different jurisdiction-specific filing statuses for a single 1099-K. It does not establish real filing outcome. Exact errors and nested payee rules are absent; the Returns prose says 'charge starting_after' although it describes a Tax Form collection (raw lines 28-60, raw lines 68-78, raw line 115).",
+    "Q2": "Use source_required for https://docs.stripe.com/api/tax_reporting/forms/list. Add a scoped list entry in a Tax Reporting Forms family route. The indexed accounting guide only describes export and tax mapping context; the separately read family maps the GET but lacks practical query rules. Required payee, oldest-first order and filter defaults are factual, and the payee query tab is navigation beyond its top-level description (raw lines 5-7, raw lines 66-87). Preserve the example's beta header and test scope, distinct filing statuses and request status, and the stray cursor wording without carrying over Charge semantics or implying authorization and exact errors (raw lines 11-17, raw lines 28-60, raw line 115)."
+  }
+}

@@ -1,0 +1,263 @@
+--- raw/stripe-billing-subscriptions-prebilling-2026-11-07.md
++++ raw/stripe-billing-subscriptions-prebilling-2026-12-29.md
+@@ -24,7 +24,7 @@
+ 
+ Prebilling has the following limitations:
+ 
+-- Prebilling doesn’t change when a service period starts or automatically generate an invoice a set number of days before that date. To collect payment a set number of days before the next service period, trigger a subscription update on that date and set `bill_until` to the end of the period you want to prebill.
++- Prebilling doesn’t change when a service period starts or automatically generate an invoice a set number of days before that date. To collect payment a set number of days before the next service period, trigger a subscription update on that date. Set `bill_until` to the end of the period you want to prebill.
+ - You can’t use prebilling with [subscription schedules](https://docs.stripe.com/billing/subscriptions/subscription-schedules.md) or subscriptions backed by a subscription schedule. Expired `billing_schedules` entries remain on a subscription. To create a subscription schedule from that subscription later, [update the subscription](https://docs.stripe.com/api/subscriptions/update.md) with an empty `billing_schedules` value to remove them.
+ - You can only use coupons with [percent_off](https://docs.stripe.com/api/coupons/object.md#coupon_object-percent_off) and a [duration](https://docs.stripe.com/api/coupons/object.md#coupon_object-duration) of `once` or `forever` with prebilling.
+ - You can’t enable prebilling if all the subscription items have usage-based prices. Prebilling doesn’t apply to any usage-based prices in a subscription. You can’t set [applies_to[price]](https://docs.stripe.com/api/subscriptions/create.md#create_subscription-billing_schedules-applies_to) if the price has [usage_type=metered](https://docs.stripe.com/api/prices/object.md#price_object-recurring-usage_type).
+@@ -35,7 +35,7 @@
+ 
+ Prebilling uses [billing_schedules](https://docs.stripe.com/api/subscriptions/object.md#subscription_object-billing_schedules) on a subscription to define which items to bill upfront and for how long. When you configure `billing_schedules`, Stripe generates an advance invoice that covers all specified future service periods at the time the subscription is created or updated, rather than waiting for each billing cycle to occur.
+ 
+-Prebilling applies at the [item](https://docs.stripe.com/api/subscription_items.md) level: you can prebill specific items by passing the `applies_to` parameter with the price IDs to target, or omit `applies_to` entirely to prebill all applicable licensed-price items on the subscription. Usage-based prices are never included in prebilling, regardless of the `applies_to` configuration.
++Prebilling applies at the [item](https://docs.stripe.com/api/subscription_items.md) level. You can prebill specific items by passing the `applies_to` parameter with the price IDs to target. To prebill all applicable licensed-price items on the subscription, omit `applies_to` entirely. Usage-based prices are never included in prebilling, regardless of the `applies_to` configuration.
+ 
+ The [bill_until](https://docs.stripe.com/api/subscriptions/update.md?api-version=preview#update_subscription-billing_schedules-bill_until) parameter controls the end date of the prebilled period. You can express this as a `duration` (for example, 2 months from the current date) or as a `timestamp` (a specific Unix timestamp).
+ 
+@@ -86,7 +86,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+   -d "items[1][price]={{PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+@@ -104,7 +104,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d "billing_schedules[0][applies_to][0][type]=price" \
+   -d "billing_schedules[0][applies_to][0][price]={{PRICE_ID}}" \
+@@ -122,32 +122,32 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d "billing_schedules[0][applies_to][0][type]=price" \
+   -d "billing_schedules[0][applies_to][0][price]={{PRICE_ID}}" \
+   -d "billing_schedules[0][applies_to][1][type]=price" \
+-  -d "billing_schedules[0][applies_to][1][price]={{PRICE_ID}}" \
+-  -d "billing_schedules[0][bill_until][type]=duration" \
+-  -d "billing_schedules[0][bill_until][duration][interval]=month" \
+-  -d "billing_schedules[0][bill_until][duration][interval_count]=2"
+-```
+-
+-#### Customer v1
+-
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer={{CUSTOMER_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "billing_schedules[0][applies_to][1][price]={{SECOND_PRICE_ID}}" \
++  -d "billing_schedules[0][bill_until][type]=duration" \
++  -d "billing_schedules[0][bill_until][duration][interval]=month" \
++  -d "billing_schedules[0][bill_until][duration][interval_count]=2"
++```
++
++#### Customer v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d "billing_schedules[0][applies_to][0][type]=price" \
+   -d "billing_schedules[0][applies_to][0][price]={{PRICE_ID}}" \
+   -d "billing_schedules[0][applies_to][1][type]=price" \
+-  -d "billing_schedules[0][applies_to][1][price]={{PRICE_ID}}" \
++  -d "billing_schedules[0][applies_to][1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_schedules[0][bill_until][type]=duration" \
+   -d "billing_schedules[0][bill_until][duration][interval]=month" \
+   -d "billing_schedules[0][bill_until][duration][interval_count]=2"
+@@ -162,23 +162,23 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
+-  -d "billing_mode[type]=flexible" \
+-  -d "billing_schedules[0][bill_until][type]=duration" \
+-  -d "billing_schedules[0][bill_until][duration][interval]=month" \
+-  -d "billing_schedules[0][bill_until][duration][interval_count]=2"
+-```
+-
+-#### Customer v1
+-
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer={{CUSTOMER_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
++  -d "billing_mode[type]=flexible" \
++  -d "billing_schedules[0][bill_until][type]=duration" \
++  -d "billing_schedules[0][bill_until][duration][interval]=month" \
++  -d "billing_schedules[0][bill_until][duration][interval_count]=2"
++```
++
++#### Customer v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d "billing_schedules[0][bill_until][type]=duration" \
+   -d "billing_schedules[0][bill_until][duration][interval]=month" \
+@@ -194,23 +194,23 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
+-  -d "billing_mode[type]=flexible" \
+-  -d "billing_schedules[0][bill_until][type]=duration" \
+-  -d "billing_schedules[0][bill_until][duration][interval]=month" \
+-  -d "billing_schedules[0][bill_until][duration][interval_count]=2"
+-```
+-
+-#### Customer v1
+-
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer={{CUSTOMER_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
++  -d "billing_mode[type]=flexible" \
++  -d "billing_schedules[0][bill_until][type]=duration" \
++  -d "billing_schedules[0][bill_until][duration][interval]=month" \
++  -d "billing_schedules[0][bill_until][duration][interval_count]=2"
++```
++
++#### Customer v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d "billing_schedules[0][bill_until][type]=duration" \
+   -d "billing_schedules[0][bill_until][duration][interval]=month" \
+@@ -226,22 +226,22 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
+-  -d "billing_mode[type]=flexible" \
+-  -d "billing_schedules[0][bill_until][type]=timestamp" \
+-  -d "billing_schedules[0][bill_until][timestamp]=1679609767"
+-```
+-
+-#### Customer v1
+-
+-```curl
+-curl https://api.stripe.com/v1/subscriptions \
+-  -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer={{CUSTOMER_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
++  -d "billing_mode[type]=flexible" \
++  -d "billing_schedules[0][bill_until][type]=timestamp" \
++  -d "billing_schedules[0][bill_until][timestamp]=1679609767"
++```
++
++#### Customer v1
++
++```curl
++curl https://api.stripe.com/v1/subscriptions \
++  -u "<<YOUR_SECRET_KEY>>:" \
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d "billing_schedules[0][bill_until][type]=timestamp" \
+   -d "billing_schedules[0][bill_until][timestamp]=1679609767"
+@@ -256,9 +256,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d proration_behavior=always_invoice \
+   -d "billing_schedules[0][bill_until][type]=timestamp" \
+@@ -272,7 +272,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d proration_behavior=always_invoice \
+   -d "billing_schedules[0][bill_until][type]=timestamp" \
+@@ -288,9 +288,9 @@
+ ```curl
+ curl https://api.stripe.com/v1/subscriptions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "customer_account={{CUSTOMERACCOUNT_ID}}" \
+-  -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "customer_account={{CUSTOMER_ACCOUNT_ID}}" \
++  -d "items[0][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d proration_behavior=create_prorations \
+   -d "billing_schedules[0][bill_until][type]=timestamp" \
+@@ -304,7 +304,7 @@
+   -u "<<YOUR_SECRET_KEY>>:" \
+   -d "customer={{CUSTOMER_ID}}" \
+   -d "items[0][price]={{PRICE_ID}}" \
+-  -d "items[1][price]={{PRICE_ID}}" \
++  -d "items[1][price]={{SECOND_PRICE_ID}}" \
+   -d "billing_mode[type]=flexible" \
+   -d proration_behavior=create_prorations \
+   -d "billing_schedules[0][bill_until][type]=timestamp" \
+@@ -375,7 +375,7 @@
+ 
+ ### Preview the prebilling invoice 
+ 
+-You can preview a customer’s invoice before you create or update a subscription to use prebilling. Use the API to [create a preview invoice](https://docs.stripe.com/api/invoices/create_preview.md) and include [billing_schedules](https://docs.stripe.com/api/invoices/create_preview.md#create_create_preview-subscription_details-billing_schedules) in the `subscription_details` parameter. This shows you the invoice generated for prebilling.
++You can preview a customer’s invoice before you create or update a subscription to use prebilling. Use the API to [create a preview invoice](https://docs.stripe.com/api/invoices/create_preview.md) and include [billing_schedules](https://docs.stripe.com/api/invoices/create_preview.md#create_invoice-subscription_details-billing_schedules) in the `subscription_details` parameter. This shows you the invoice generated for prebilling.
+ 
+ ### Interaction with coupons 
+ 

@@ -1,0 +1,73 @@
+{
+  "job_id": "api-customer-bank-accounts-verify",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/customer_bank_accounts/verify",
+  "raw_path": "raw/stripe-api-customer-bank-accounts-verify-2026-11-07.md",
+  "raw_sha256": "f130378788cf1028dbb5d163691487058cd865c02d174a9bd3984467f67e3da5",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 59
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Verify a specified bank account for a given customer.",
+      "location": "raw/stripe-api-customer-bank-accounts-verify-2026-11-07.md:7"
+    },
+    {
+      "text": "curl https://api.stripe.com/v1/customers/{{CUSTOMER_ID}}/sources/{{BANK_ACCOUNT_ID}}/verify",
+      "location": "raw/stripe-api-customer-bank-accounts-verify-2026-11-07.md:19"
+    },
+    {
+      "text": "\"status\": \"new\",",
+      "location": "raw/stripe-api-customer-bank-accounts-verify-2026-11-07.md:43"
+    },
+    {
+      "text": "Two positive integers, in *cents*, equal to the values of the microdeposits sent to the bank account.",
+      "location": "raw/stripe-api-customer-bank-accounts-verify-2026-11-07.md:55"
+    },
+    {
+      "text": "Returns a [Bank Account object](https://docs.stripe.com/api/customer_bank_accounts/object.md).",
+      "location": "raw/stripe-api-customer-bank-accounts-verify-2026-11-07.md:59"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–10",
+      "finding": "Root directs Stripe lookup through the provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 21–27, 241–244 and 799–803",
+      "finding": "Routes to modern ACH and separate legacy Charges/Legacy APIs sources."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-deprecated.md",
+      "scope": "lines 12–20 and 28–36",
+      "finding": "Existing legacy ACH guide covers two microdeposits, attempts, authorization and charging, with exact related-guide manual verification locators."
+    },
+    {
+      "path": "wiki/sources/source-stripe-ach-migration.md",
+      "scope": "lines 31–33",
+      "finding": "Separates the legacy two-deposit workflow from the distinct modern PaymentIntent or SetupIntent flow."
+    }
+  ],
+  "findings": [
+    "Authenticated Customer source POST calls /verify with both IDs, and the versioned example submits two microdeposit amounts.",
+    "The page marks amounts optional and says the values are two positive integers in cents matching the deposits. The capture omits behavior when no amounts are passed.",
+    "Returns a Bank Account object; illustrated status is new despite the endpoint being named Verify, so the example cannot establish successful verification or a verified transition."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The existing deprecated ACH source already explains the two-deposit verification workflow, role, attempt limit and legacy migration boundary. The capture is a narrow, directly labelable REST reference that supplies a current-to-capture request and a sample qualification, without changing the workflow.",
+  "proposed_routing": "Add an approved raw API reference from Deprecated ACH Direct Debit with Charges beside the manual-verification locator, explicitly labelled Customer bank source verify with the raw amount and response-state locators.",
+  "uncertainties": [
+    "The sample first creates a Customer but does not show an attached bank account or setup of submitted microdeposits. amounts omission, invalid values, exact failure responses and state behavior are unverified.",
+    "The Bank Account object link is navigation for the schema and was not used to infer status semantics."
+  ],
+  "answers": {
+    "Q1": "The 2026-11-07 capture of https://docs.stripe.com/api/customer_bank_accounts/verify documents verification of a specified bank account for a Customer (raw lines 5-7). The authenticated POST /v1/customers/{customer_id}/sources/{bank_account_id}/verify example uses Stripe-Version 2026-10-28.endive, submits amounts of 32 and 45, and shows sample Customer creation beforehand (raw lines 9-24). customer_id and id are required. The page marks amounts optional and defines it as two positive integers in cents matching the microdeposits already sent to the bank account (raw lines 48-55). Returns names a Bank Account object (raw lines 57-59), and the illustrated result has status new (raw lines 28-45). The capture does not resolve what omitting amounts does, exact failures, successful post-verification status, or a completed debit.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/customer_bank_accounts/verify. The Stripe index links to Deprecated ACH Direct Debit with Charges, where the manual two-microdeposit flow and separate authorization are already covered. Link the concrete Customer source REST call from that guide's manual-verification locator. The capture adds factual request scope, example API version and amount units (raw lines 18-24 and raw lines 48-55). Preserve optional as the label and no demonstrated omission behavior, and preserve the sample's new status without reading the sample as a confirmed transition (raw lines 43-45). The Bank Account object link (raw line 59) is navigation for its full schema. Keep separate from the newer PaymentIntent/SetupIntent verification path in the migration guide."
+  }
+}

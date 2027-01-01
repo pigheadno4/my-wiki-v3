@@ -1,0 +1,82 @@
+{
+  "job_id": "connect-supported-embedded-components-disputes-list",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/connect/supported-embedded-components/disputes-list",
+  "raw_path": "raw/stripe-connect-supported-embedded-components-disputes-list-2026-11-07.md",
+  "raw_sha256": "025d519fe69d7028e1a64a9353cef53c6d8b8fe5d7b4518fe7e31d699aea1d20",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 71
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Each row in the list represents a dispute.",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-list-2026-11-07.md:9"
+    },
+    {
+      "text": "components[disputes_list][enabled]=true",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-list-2026-11-07.md:19"
+    },
+    {
+      "text": "Otherwise, this component doesn’t include disputes for these types of charges.",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-list-2026-11-07.md:38"
+    },
+    {
+      "text": "Refunding a destination charge through the  component automatically reverses its associated transfer.",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-list-2026-11-07.md:49"
+    },
+    {
+      "text": "If you accept the dispute, you can reverse the transfer immediately.",
+      "location": "raw/stripe-connect-supported-embedded-components-disputes-list-2026-11-07.md:63"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 1–9",
+      "finding": "Routes to the Stripe provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 3102,3892,4440",
+      "finding": "Indexes Account Session dispute components, Smart Disputes and Connect dispute handling."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-account-sessions-object.md",
+      "scope": "lines 79–89",
+      "finding": "Existing date-scoped rollout, API fields and separate Smart Disputes flags."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-disputes.md",
+      "scope": "lines 16–26",
+      "finding": "Existing fee and reversal scope."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-charges.md",
+      "scope": "lines 73 onward and 138, November 2026 supported Connect configuration migration",
+      "finding": "Cross-routes the broader indirect-charge no-management guidance, separately from debit liability."
+    },
+    {
+      "path": "raw/stripe-connect-configuration-migration-guide-2026-11-07.md",
+      "scope": "full numbered lines 1–108, especially 9–16",
+      "finding": "Companion general migration guide says connected accounts cannot manage indirect-charge refunds or disputes regardless of account settings. SHA-256 c8dc53dc2072dc161e97fe7646311a58077aec1f71ac0c905fc7e83b7076aed2."
+    }
+  ],
+  "findings": [
+    "The component lists disputes for the connected account, permits charge-level detail, filtering and export, with managed actions feature-gated.",
+    "`destination_on_behalf_of_charge_management` enables visibility for qualifying destination disputes. Refund/dispute actions require further permissions.",
+    "Component destination refunds reverse transfer but retain application fees. Dispute-related transfers use separate recovery and timing."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Add the component-specific UI and action semantics to existing dated Account Session routing rather than making another broad disputes concept.",
+  "proposed_routing": "Add a dated Disputes list subsection near wiki/sources/source-stripe-api-account-sessions-object.md#May 2025 Basil Connect embedded disputes components, with Raw Sources and a link from wiki/sources/source-stripe-connect-disputes.md#Transfer reversal timing and destination workflows. Cross-link wiki/sources/source-stripe-connect-charges.md#November 2026 supported Connect configuration migration for the unresolved indirect-charge scope.",
+  "uncertainties": [
+    "No exact filter/export schema, live authorizations, acceptance, refund or transfer result. The primary does not specify Smart Disputes behavior."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/supported-embedded-components/disputes-list The November 7, 2026 Disputes list component shows one row per dispute for a connected account with related charge details and filtering/export. `dispute_management` lets the account submit evidence or accept disputes. The Custom authentication example distinguishes preview/demo from live. Enable `components[disputes_list][enabled]=true` in a connected-account Account Session. The example sets refund, dispute and capture features true and the destination feature false. Initialize ConnectJS and mount `disputes-list` (raw lines 5-34). The guide favors direct charges. In the destination branch, `on_behalf_of` must be set to the connected account. Enable `destination_on_behalf_of_charge_management` to show the disputes. Enable `refund_management` for refunds or `dispute_management` to submit/update evidence, counter or accept (raw lines 38-45). Component refunds on destination charges automatically reverse associated transfers. A component refund does not refund application fees for any charge type (raw lines 36-51). For destination disputes Stripe debits platform principal and fees regardless of `on_behalf_of`. Listen for `charge.dispute.created`. The platform can reverse immediately if accepting; when challenging, wait and reverse only on a loss. An early reversal followed by a win can be difficult to repay due to platform funds or cross-border restrictions. With a negative connected balance and `debit_negative_balances=true`, Stripe attempts external debit (raw lines 53-71). The capture does not show a completed action, actual charge recovery, exact filter schema or export artifact.",
+    "Q2": "https://docs.stripe.com/connect/supported-embedded-components/disputes-list Recommend `source_required` as a dated `disputes_list` addition near `wiki/sources/source-stripe-api-account-sessions-object.md#May 2025 Basil Connect embedded disputes components` (lines 79-89), with Raw Sources and `wiki/sources/source-stripe-connect-disputes.md#Transfer reversal timing and destination workflows` (lines 22-26). The existing routes cover versioned Account Session features and standard dispute recovery. The primary adds account-wide list UI, explicit permissions and the economic consequences of allowed destination actions inside the component (raw lines 9-51). ConnectJS, API, Dashboard and cross-border links navigate to their own details. Preserve `on_behalf_of` visibility versus action permissions, automatic refund reversal versus conditional dispute reversal, original fee treatment and actual recovery limits. The primary does not specify Smart Disputes; use the separate Dahlia anchor for that dated feature. The demo caveat and example feature flags are scoped (raw lines 11-34,36-71). Cross-link `wiki/sources/source-stripe-connect-charges.md#November 2026 supported Connect configuration migration`. The list guide describes the named permissions for destination disputes with `on_behalf_of` set to the connected account (raw lines 38-45). The same-date migration guide says connected accounts cannot manage refunds or disputes on indirect charges regardless of their settings (`raw/stripe-connect-configuration-migration-guide-2026-11-07.md:9–16`). Preserve the unresolved evidence across these scopes without inferring an operational rule from either. Stripe's platform debit for destination disputes remains separate from UI permissions (primary raw line 55)."
+  }
+}

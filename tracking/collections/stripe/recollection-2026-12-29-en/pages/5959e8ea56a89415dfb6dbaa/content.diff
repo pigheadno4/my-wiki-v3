@@ -1,0 +1,66 @@
+--- raw/stripe-crypto-onramp-stripe-hosted-2026-11-07.md
++++ raw/stripe-crypto-onramp-stripe-hosted-2026-12-29.md
+@@ -27,9 +27,9 @@
+ - ETH (Base)1
+ - SOL
+ - POL
+-- MATIC
++- MATIC1
+ - BTC
+-- AVAX
++- AVAX1
+ - XLM1
+ - USDC (Ethereum)
+ - USDC (Solana)1
+@@ -47,7 +47,7 @@
+ | Customization option | Overview | Best for |
+ | --- | --- | --- |
+ | Generate a redirect URL | Generate a redirect URL in the frontend without a Stripe account. Customize the suggested source or destination amount, destination currency, and network. | If you want a lightweight front-end integration with light customization and no branding. |
+-| Mint a session with a redirect URL | Mint a session with a redirect URL in the back end with a Stripe account. Allows full customization, including the destination wallet address. For a full list of parameters, see [Pre-populate transaction parameters](https://docs.stripe.com/crypto/onramp/stripe-hosted.md#customize-onramp). | If you want a fully customized onramp with branding. |
++| Mint a session with a redirect URL | Mint a session with a redirect URL in the back end with a Stripe account. Allows full customization, including the destination wallet address. For a full list of parameters, see [Pre-populate transaction parameters](https://docs.stripe.com/crypto/onramp/embedded.md#prepopulate-onramp). | If you want a fully customized onramp with branding. |
+ 
+ ### Generate a redirect URL 
+ 
+@@ -65,10 +65,9 @@
+ 
+ ```js
+ const standaloneOnramp = window.StripeOnramp.Standalone({
+-  source_currency: 'usd',
+   amount: {source_amount: '42'},
+-  destination_networks: ['ethereum', 'bitcoin'],
+-  destination_currencies: ['eth', 'btc'],
++  supported_destination_networks: ['ethereum', 'bitcoin'],
++  supported_destination_currencies: ['eth', 'btc'],
+   destination_currency: 'btc',
+   destination_network: 'bitcoin'
+ });
+@@ -77,12 +76,13 @@
+ 
+ You can pre-populate these parameters:
+ 
+-- `source_currency`: The fiat currency for the transaction (`usd` and `eur`).
+-- `amount`: The fixed amount of fiat currency or cryptocurrency for this purchase. Specify a fiat amount by passing in `source_amount` (`{source_amount: 42}`). Specify a cryptocurrency amount by passing in `destination_amount` (`{destination_amount: 42}`). You can only specify one amount.
+-- `destination_currencies`: An array of cryptocurrencies you want to restrict to (`['eth', 'usdc']`).
+-- `destination_networks`: An array of crypto networks you want to restrict to (`['ethereum', 'polygon']`).
++- `amount`: The fixed amount of fiat currency or cryptocurrency for this purchase, as a string. Specify a fiat amount by passing in `source_amount` (`{source_amount: '42'}`). Specify a cryptocurrency amount by passing in `destination_amount` (`{destination_amount: '42'}`). You can only specify one amount.
++- `supported_destination_currencies`: An array of cryptocurrencies you want to restrict to (`['eth', 'usdc']`).
++- `supported_destination_networks`: An array of crypto networks you want to restrict to (`['ethereum', 'polygon']`).
+ - `destination_network`: The default crypto network for this onramp (`ethereum`).
+ - `destination_currency`: The default cryptocurrency for this onramp session (`eth`).
++
++The `Standalone` function supports only the `btc`, `eth`, `matic`, `sol`, and `usdc` currencies and the `bitcoin`, `ethereum`, `polygon`, and `solana` networks. To offer other currencies, [mint a session with a redirect URL](https://docs.stripe.com/crypto/onramp/stripe-hosted.md#mint-session-redirect-url).
+ 
+ Redirect your users to the URL for a prebuilt front-end integration of the crypto onramp on the standalone onramp.
+ 
+@@ -92,9 +92,9 @@
+ 
+ Generate a crypto onramp session with a `redirect_url` by running the following curl command:
+ 
+-```bash
++```curl
+ curl -X POST https://api.stripe.com/v1/crypto/onramp_sessions \
+-  -u <<YOUR_SECRET_KEY>>:
++  -u "<<YOUR_SECRET_KEY>>:"
+ ```
+ 
+ You receive a response similar to the following:

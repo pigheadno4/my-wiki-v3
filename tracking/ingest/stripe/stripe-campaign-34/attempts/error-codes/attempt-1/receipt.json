@@ -1,0 +1,83 @@
+{
+  "job_id": "error-codes",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/error-codes",
+  "raw_path": "raw/stripe-error-codes-2026-11-07.md",
+  "raw_sha256": "b44fb96bff47d5fad8d8953a1a2771212274168d10900a98fff9ca326fbd7f45",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 45
+    },
+    {
+      "start": 46,
+      "end": 90
+    },
+    {
+      "start": 91,
+      "end": 135
+    },
+    {
+      "start": 136,
+      "end": 175
+    },
+    {
+      "start": 176,
+      "end": 205
+    }
+  ],
+  "quotes": [
+    {
+      "text": "its [doc_url]",
+      "location": "raw/stripe-error-codes-2026-11-07.md:13"
+    },
+    {
+      "text": "Inspect the charge to confirm whether the intended capture is complete.",
+      "location": "raw/stripe-error-codes-2026-11-07.md:53"
+    },
+    {
+      "text": "the third-party state could be indeterminate.",
+      "location": "raw/stripe-error-codes-2026-11-07.md:78"
+    },
+    {
+      "text": "This occurs if your integration is making duplicate requests simultaneously.",
+      "location": "raw/stripe-error-codes-2026-11-07.md:79"
+    },
+    {
+      "text": "The token provided is currently being used in another request.",
+      "location": "raw/stripe-error-codes-2026-11-07.md:201"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "lines 1138-1140",
+      "finding": "Existing api/errors heading routes REST Errors."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-errors.md",
+      "scope": "lines 19-40 and 93-103",
+      "finding": "REST error shapes, HTTP codes, diagnostic fields and historical 2015 rate-limit change are already routed."
+    }
+  ],
+  "findings": [
+    "Workbench request logs and optional `code`, linked `doc_url` and issuer/card decline `decline_code` have separate diagnostic purposes (raw lines 9-17).",
+    "The lookup distinguishes inspecting prior operation state, delaying retries, collecting new inputs, and setup- or capability-gated failures (raw lines 45-80, 109-153, 173-205).",
+    "`rate_limit` is present in the dated catalog though the existing REST Errors page routes a 2015 archive about removal of the historical code. The catalog provides no endpoint/version rule settling the scope (raw line 164)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Exact error-code remedies and the idempotency, token concurrency and indeterminate forwarding distinctions go beyond the general HTTP and REST error field summary. A compact dated section can route the raw table without copying all rows.",
+  "proposed_routing": "Add a dated Error codes catalog subsection in wiki/sources/source-stripe-api-errors.md near ## Declines and diagnostic fields and link from wiki/stripe-index.md #### api/errors.",
+  "uncertainties": [
+    "The catalog does not provide an HTTP status, lifecycle, API version, endpoint coverage or retry guarantee for all codes. It includes both legacy and later terms (raw lines 46-49, 73-80, 154-205)."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/error-codes documents a dated error-code lookup. Check Workbench for successful or failed requests, use the optional programmatic `code` and its `doc_url` link, and read `decline_code` when the error concerns an issuer-declined card (raw lines 9-17, 48-49). The catalog distinguishes guidance by failure: an inactive capability points to the response capability array, prior capture or refund requires inspecting the existing operation, and `billing_invalid_mandate` calls for confirming the PaymentMethod on-session first. Forwarding has an explicitly retryable upstream case and a separate case where bytes might already have been sent and the third-party state is indeterminate. `idempotency_key_in_use` indicates concurrent use, and `lock_timeout` calls for retry or reducing concurrency (raw lines 45-54, 73-80, 109-110). For failed or expired intent attempts inspect the corresponding last error and use a new method as described. `token_already_used` requires a new token while `token_in_use` describes simultaneous use (raw lines 122-132, 148-149, 173-178, 198-205). The table does not establish HTTP statuses, operation coverage or live outcomes for all codes (raw lines 19-205).",
+    "Q2": "Use source_required for https://docs.stripe.com/error-codes. Add a dated error-code catalog section near `Declines and diagnostic fields` in `wiki/sources/source-stripe-api-errors.md`, linked under `api/errors` in the Stripe index. The REST Errors summary covers general status and field shape. The separate capture adds actionable code-specific remedies such as inspecting already-captured or refunded state, treating an upstream forwarding outcome as indeterminate in the stated case, and distinguishing consumed and concurrently used tokens (raw lines 51-55, 73-80, 198-201). Resource and remediation links navigate to their own authorities. Preserve dated scope, separate diagnostic fields and the catalog’s `rate_limit` entry independently of historical removal wording. The capture cannot settle version or endpoint coverage (raw lines 9-17, 164, 198-205)."
+  }
+}

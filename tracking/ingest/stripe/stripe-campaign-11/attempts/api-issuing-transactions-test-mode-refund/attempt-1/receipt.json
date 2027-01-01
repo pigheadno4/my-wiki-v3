@@ -1,0 +1,69 @@
+{
+  "job_id": "api-issuing-transactions-test-mode-refund",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/issuing/transactions/test_mode_refund",
+  "raw_path": "raw/stripe-api-issuing-transactions-test-mode-refund-2026-11-07.md",
+  "raw_sha256": "32bd9b7b5b9a0586742e5af3d9c908450b642aa92ba296fad56a45bf1acc8406",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 36
+    },
+    {
+      "start": 37,
+      "end": 69
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Refund a test-mode Transaction.",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-refund-2026-11-07.md:7"
+    },
+    {
+      "text": "This amount is in the provided currency, or defaults to the cards currency",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-refund-2026-11-07.md:65"
+    },
+    {
+      "text": "the `Transaction` object of type `capture` referenced in the request’s URL",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-refund-2026-11-07.md:69"
+    },
+    {
+      "text": "listen for the `issuing_transaction.created` webhook event",
+      "location": "raw/stripe-api-issuing-transactions-test-mode-refund-2026-11-07.md:69"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 519–526 and 933–940, plus wiki endpoint and topic search",
+      "finding": "Lists Radar for Issuing and general disputes, and the search found no Issuing test refund endpoint route."
+    },
+    {
+      "path": "wiki/sources/source-stripe-radar-issuing.md",
+      "scope": "Lines 11–24",
+      "finding": "Covers real-time authorization risk scoring and provides no Issuing test transaction refund contract."
+    }
+  ],
+  "findings": [
+    "The test helper refunds a test-mode transaction by ID with an optional attempt amount in minor currency units.",
+    "The immediate response is the capture identified in the URL. A newly created refund transaction is a separate side effect.",
+    "Retrieve the authorization for related transaction IDs, list transactions, or listen for `issuing_transaction.created` to find the refund.",
+    "Amount uses a provided currency or defaults to the card’s currency according to the prose, but the documented inputs do not name a currency parameter."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The returned capture differs from the newly created refund, and the capture gives three operational routes to identify the separate refund.",
+  "proposed_routing": "Add a dated source for the test-mode Issuing transaction refund under Stripe API → Issuing Transactions, alongside separately sourced authorization retrieval and transaction listing references.",
+  "uncertainties": [
+    "No currency parameter is shown alongside the statement about a provided currency.",
+    "The omitted refund amount behavior, over-refund validation, idempotency and error responses are unspecified."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/issuing/transactions/test_mode_refund documents the `/v1/test_helpers/issuing/transactions/{id}/refund` helper for test mode, with a required transaction ID and optional integer `refund_amount` in smallest currency units. The prose says the amount uses the provided currency or defaults to the card’s currency, while the listed parameters and example show no currency field (raw lines 5-16, raw lines 59-65). The response is the requested `capture` transaction. A separate `refund` transaction is created as a side effect. Retrieve its authorization for related transaction IDs, list transactions, or listen for `issuing_transaction.created` to find it (raw line 69). The example shows `livemode: false` and `type: capture` (raw line 36, raw line 54). The capture does not give omitted-amount behavior or error details (raw lines 59-69).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/issuing/transactions/test_mode_refund under Stripe API → Issuing Transactions. The adjacent Radar for Issuing wiki source supplies no test refund route. The substantive evidence is the test-only helper with separate return and side-effect objects and three paths to find the new refund. Preserve the minor-unit currency wording and absence of a listed currency input. Treat the linked endpoint detail pages as navigation pointers, while retaining the routes and event name expressly stated here. The fixture and documented behavior apply to test mode (raw lines 5-16, raw line 36, raw line 54, raw lines 59-69)."
+  }
+}

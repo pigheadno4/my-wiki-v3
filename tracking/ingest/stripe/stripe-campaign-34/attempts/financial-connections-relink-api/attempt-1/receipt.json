@@ -1,0 +1,67 @@
+{
+  "job_id": "financial-connections-relink-api",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/financial-connections/relink/api",
+  "raw_path": "raw/stripe-financial-connections-relink-api-2026-11-07.md",
+  "raw_sha256": "374794063d44df5bc8fba0848c3729382826466eb62ce56cf951dabcb7e61a57",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 74
+    }
+  ],
+  "quotes": [
+    {
+      "text": "with `relink_options.authorization`",
+      "location": "raw/stripe-financial-connections-relink-api-2026-11-07.md:21"
+    },
+    {
+      "text": "The customer can relink any eligible account at that institution.",
+      "location": "raw/stripe-financial-connections-relink-api-2026-11-07.md:23"
+    },
+    {
+      "text": "Use financialConnectionsSession.accounts on your server.",
+      "location": "raw/stripe-financial-connections-relink-api-2026-11-07.md:49"
+    },
+    {
+      "text": "The customer authenticated, but didn't link an eligible account.",
+      "location": "raw/stripe-financial-connections-relink-api-2026-11-07.md:53"
+    },
+    {
+      "text": "The customer didn't successfully authenticate with their institution.",
+      "location": "raw/stripe-financial-connections-relink-api-2026-11-07.md:56"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1180–1191, 3723 and 3827",
+      "finding": "Indexes Session API and separately dated direct/hosted relink previews."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-financial-connections-sessions-create.md",
+      "scope": "January 2026 preview Financial Connections relinking; March 2026 preview Financial Connections hosted relink; July 2026 Dahlia Financial Connections advanced session configuration",
+      "finding": "Existing scopes cover general request shape, hosted preview and account filters but not this client failure mapping."
+    }
+  ],
+  "findings": [
+    "Server creates authorization-scoped Session and client uses its `client_secret` to initiate reauthentication with a client SDK (raw lines 9-35).",
+    "Client branches on an SDK error before a Session. Result authorization is success in the shown example; failure reasons distinguish no eligible account, missing successful authentication and unexpected failures (raw lines 35-64).",
+    "Variant links locate payments/payout constraints, data-product reconciliation and hosted relink. No webhook event names are specified (raw line 17, raw lines 66-74)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The documented client outcome contract and three failure reasons add implementation value to the previously indexed dated API preview and hosted paths.",
+  "proposed_routing": "Add a dated API relink client outcome section in wiki/sources/source-stripe-api-financial-connections-sessions-create.md, indexed by wiki/stripe-index.md#api/financial_connections and linked near its January 2026 preview Financial Connections relinking section.",
+  "uncertainties": [
+    "This guide supplies no direct API version, eligibility criteria or webhook identity. Keep separately dated preview scopes and scope the exact failure branches to this example/guide."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/financial-connections/relink/api, the November 7 guide describes in-app relink for restoring data access, refreshing a deactivated tokenized number or changing data permissions. A server creates a Session with `relink_options.authorization` and sends the returned `client_secret` to its frontend. The existing Authorization scopes institution reauthentication and lets the user relink any eligible account there. The curl includes a Customer and requests `payment_method` and `balances` as example inputs (raw lines 9-35). The client calls `stripe.collectFinancialConnectionsAccounts` with the session secret, checks the returned SDK error first and handles `relink_result` for a returned Session. Authorization indicates success and the example directs use of the Session accounts on the server. `no_account` means authenticated without an eligible account linked, `no_authorization` means institution authentication did not succeed, and `other` means an unexpected failure (raw lines 35-64). For payments or payouts, selection may need `filters.account_subcategories` and `limits.accounts`; data products may need to reconcile all authorization accounts. Optional successful-webhook handling is mentioned without event names, and the capture gives no exact API version or observed successful relink (raw line 17, raw lines 66-74).",
+    "Q2": "For https://docs.stripe.com/financial-connections/relink/api, recommend source_required. Add a dated API relink client outcome section to wiki/sources/source-stripe-api-financial-connections-sessions-create.md, near #January 2026 preview Financial Connections relinking, and index it under wiki/stripe-index.md#api/financial_connections. The existing preview routes cover release-scoped request and result fields, while this guide establishes a server/client handoff and concrete failure branch meanings (raw lines 9-64). The payment/payout, data-product and hosted links provide navigation for their separate procedures (raw lines 66-74). Preserve the distinction between SDK error and a returned Session failure, the authorization-scoped eligible selection, the absence of a version declaration and the examples' scope without inferring all authorization accounts were relinked or that webhook delivery succeeded."
+  }
+}

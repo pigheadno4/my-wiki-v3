@@ -1,0 +1,223 @@
+{
+  "order": {
+    "job_id": "testing-use-cases",
+    "canonical_url": "https://docs.stripe.com/testing-use-cases",
+    "raw_path": "raw/stripe-testing-use-cases-2026-11-07.md",
+    "raw_sha256": "1084c0598d058eaeae06018f2117bccc3e2f7f21233a78aeefc7cef9c0c069ae",
+    "raw_lines": 324,
+    "complete_lines": [
+      1,
+      324
+    ],
+    "selector_notice": false,
+    "variants": {},
+    "concepts": [
+      "stripe-testing",
+      "stripe-sandboxes",
+      "stripe-automated-testing",
+      "stripe-express-checkout-element",
+      "stripe-ab-testing-payment-methods",
+      "stripe-3d-secure",
+      "stripe-accounts-v2"
+    ],
+    "sources": [
+      "source-stripe-sandboxes",
+      "source-stripe-automated-testing",
+      "source-stripe-identity-use-cases",
+      "source-stripe-metadata-use-cases",
+      "source-stripe-stablecoins-use-cases",
+      "source-stripe-custom-objects-use-cases",
+      "source-stripe-financial-connections-use-cases"
+    ],
+    "historical_candidates": [],
+    "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+    "variant_labels": []
+  },
+  "attempts": {
+    "1": {
+      "worker": {
+        "call": {
+          "job": "testing-use-cases",
+          "start": 1798261328.5045,
+          "end": 1798261388.142684,
+          "model": "gpt-6.3-astra",
+          "kind": "source",
+          "effort": "low",
+          "elapsed": 59.63818407058716,
+          "bytes": 34251,
+          "usage": {
+            "input_tokens": 21660,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 1295,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "99f6c0430141b91c05fc39855c6277ef90c64d9f8f41748291da61669caa3dbf",
+          "session_sha256": "42afac64be84dddd0fb24d9674ba3950401cbd613f33603f01408971e3d975a7",
+          "answer_sha256": "db1827f38df9ff22f2c121973cb4a64952bb79bf4f0b4bb9237f8de4a2fffac6"
+        },
+        "result": {
+          "quotes": [
+            {
+              "text": "If you don’t see the notification, assume any changes made in the test mode sandbox affect live mode settings (unless you see a test data banner).",
+              "location": "L21"
+            },
+            {
+              "text": "Supported simulations vary by product and integration.",
+              "location": "L52"
+            },
+            {
+              "text": "When a test depends on card-level state, use a different test card for each independent end-to-end scenario.",
+              "location": "L129"
+            },
+            {
+              "text": "If an object is missing, don’t retry the request that created it because retrying can create duplicate objects, such as `Customer` or `Subscription` objects.",
+              "location": "L133"
+            },
+            {
+              "text": "The refund amount is different from the charge amount, and you can still dispute partially-refunded charges.",
+              "location": "L282"
+            }
+          ],
+          "title": "Testing use cases",
+          "summary": "The November 7, 2026 guide described sandbox payment testing, expected QA outcomes, precautions against shared test state and duplicate objects, and a Payments Postman collection for server-side testing. Its examples described simulated outcomes and did not establish live payment behavior (L9–L17, L43–L52, L127–L135, L137–L318).",
+          "details": "- Stripe recommended general sandboxes for new integrations because they isolated settings and data from live mode. It reserved the test mode sandbox for existing dependencies or features lacking general sandbox support. The account included one nondeletable test mode sandbox and allowed up to five general sandboxes. Test mode supported V1 and partially supported V2, while general sandboxes supported both. Neither supported IC+ pricing tests (L25–L39).\n- Dashboard changes in the test mode sandbox could affect live settings. Where a notification disabled live settings, the remaining enabled settings were safe to use. Without that notification, the guide advised assuming changes affected live mode unless a test data banner appeared (L19–L21).\n- API keys determined how integration code behaved independently of the Dashboard selection. Objects could not cross between sandbox and live mode. Accepting real payments required account setup, exiting the sandbox and using live keys. The guide directed users to store live keys in a secrets vault or environment variables and keep them out of source code and version-controlled configuration files (L15–L17, L43–L50).\n- Sandboxes used test cards and accounts without moving money through banks or card networks. Identity performed no verification checks, and Connect account objects omitted sensitive fields. Simulation support varied by product and integration. Test card numbers were valid only in sandboxes (L47–L52, L95–L101).\n- For a new sandbox, the guide covered access, test keys, the sandbox account ID, recreating resources and updating references to test object IDs. Optional Billing simulations advanced time to trigger state changes and webhook events (L54–L93).\n- Deleting test data was irreversible and temporarily made sandboxes unusable. Meters required manual deletion. Stripe generally did not email sandbox customers, including after invoice payment or API finalization. The Dashboard allowed manual sending of invoices and paid-invoice receipts. For verification, the guide advised using the Team email address on the `Customer` or in the PaymentIntent’s `receipt_email` (L103–L125).\n- Independent scenarios that depended on card-level state needed different test cards. Search results could lag behind writes. The guide warned against repeating a creation request after a search miss because it could create duplicates. It recommended retrieving the object by a deterministic ID from the request, callback or return URL, or using the appropriate list endpoint if no ID was available (L129–L135).\n- The QA examples distinguished successful manual authorization (`requires_capture`) from successful capture (`succeeded`). A failed charge appeared as `Failed` with a decline example. Across Radar versions, a high-risk assessment or rule could block a charge, with the same response expected as a failed charge (L139–L171).\n- Disputes and inquiries both triggered asynchronous `charge.dispute.created` events. The dispute example debited the charge amount plus the dispute fee and showed `needs_response`. An inquiry showed `warning_needs_response`, left the charge refundable and withdrew no funds unless escalated (L172–L204).\n- Both dispute outcomes updated the existing `Dispute` and asynchronously emitted `charge.dispute.closed`, with examples of `won` and `lost`. The guide described a customer win alongside restoration of the original charge funds to the account less the dispute fee. Its wording left the winner’s relationship to that account unclear (L205–L235).\n- A won inquiry left the balance unchanged and asynchronously emitted `charge.dispute.closed` with `warning_closed`. A lost inquiry escalated to a dispute with `needs_response`. The guide distinguished the asynchronous status change (`charge.dispute.updated`) from the withdrawal (`charge.dispute.funds_withdrawn`) (L236–L266).\n- Both full and partial refund examples showed `Refunded` in the Dashboard and `succeeded` on the refund object. A partial refund differed in amount from the charge, and the partially refunded charge remained disputable (L267–L295).\n- The guide recommended testing negative balances and verifying that bank accounts could accept Stripe debits. Where payout webhooks were enabled, it called for testing asynchronous success and failure handling separately (L296–L302).\n- For server-side Payments tests, the guide described importing the collection in Postman’s browser or desktop app and entering the sandbox secret key in the `Initial Value` field for `secret_key`. Runtime scripts saved created object IDs for later requests such as refunds (L304–L318).",
+          "concept_note": "Payment QA guide covering sandbox isolation, simulated payment and dispute outcomes, duplicate prevention and server-side Postman testing.",
+          "warnings": [
+            "The dispute examples use customer win and loss terminology without clearly identifying how the winning party relates to the account receiving restored funds (L205–L235)."
+          ],
+          "concept_warning": ""
+        }
+      },
+      "reviewer": {
+        "call": {
+          "job": "testing-use-cases",
+          "start": 1798261388.14814,
+          "end": 1798261443.515024,
+          "model": "gpt-6.3-astra",
+          "kind": "source-review",
+          "effort": "medium",
+          "elapsed": 55.366883993148804,
+          "bytes": 38295,
+          "usage": {
+            "input_tokens": 22593,
+            "cached_input_tokens": 10624,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 119,
+            "reasoning_output_tokens": 0
+          },
+          "prompt_sha256": "c4f569ed39a033157e12fcc2e10a88ff80477686b91dbcfd4a5f9315a3cb8d64",
+          "session_sha256": "7b09ec7dd3291fde1aba360aa5803ccc6104c4048c35c8249d262a7d38ea5d4a",
+          "answer_sha256": "d1a37658880bd7c1677be79ede1e03189eb8d8725f84cc64df38bf3ba2f2ddf1"
+        },
+        "result": {
+          "job_id": "testing-use-cases",
+          "attempt": 1,
+          "verdict": "approved",
+          "reason": "The November contribution accurately summarizes the complete snapshot, preserves the material warnings and simulation limits, and distinguishes the documented payment, dispute, inquiry and refund outcomes. It correctly flags the ambiguous dispute winner wording. All five quotes match the supplied raw and their locators. The reciprocal link belongs under Sources in the Stripe testing concept and points to the assigned source.",
+          "required_changes": [],
+          "review_scope": "full",
+          "retry_review_scope": null,
+          "shared_update_decisions": [
+            "testing-use-cases"
+          ]
+        }
+      },
+      "receipt": {
+        "job_id": "testing-use-cases",
+        "attempt": 1,
+        "source_page": "---\ntitle: \"Stripe — Testing use cases\"\ntype: source\ndate_ingested: 2026-12-26\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/testing-use-cases\"\nraw_files:\n  - \"stripe-testing-use-cases-2026-11-07.md\"\ntags: [stripe, testing]\n---\n\n## Overview\n\nThe November 7, 2026 guide described sandbox payment testing, expected QA outcomes, precautions against shared test state and duplicate objects, and a Payments Postman collection for server-side testing. Its examples described simulated outcomes and did not establish live payment behavior (L9–L17, L43–L52, L127–L135, L137–L318).\n\n## Key takeaways and detail locators\n\n- Stripe recommended general sandboxes for new integrations because they isolated settings and data from live mode. It reserved the test mode sandbox for existing dependencies or features lacking general sandbox support. The account included one nondeletable test mode sandbox and allowed up to five general sandboxes. Test mode supported V1 and partially supported V2, while general sandboxes supported both. Neither supported IC+ pricing tests (L25–L39).\n- Dashboard changes in the test mode sandbox could affect live settings. Where a notification disabled live settings, the remaining enabled settings were safe to use. Without that notification, the guide advised assuming changes affected live mode unless a test data banner appeared (L19–L21).\n- API keys determined how integration code behaved independently of the Dashboard selection. Objects could not cross between sandbox and live mode. Accepting real payments required account setup, exiting the sandbox and using live keys. The guide directed users to store live keys in a secrets vault or environment variables and keep them out of source code and version-controlled configuration files (L15–L17, L43–L50).\n- Sandboxes used test cards and accounts without moving money through banks or card networks. Identity performed no verification checks, and Connect account objects omitted sensitive fields. Simulation support varied by product and integration. Test card numbers were valid only in sandboxes (L47–L52, L95–L101).\n- For a new sandbox, the guide covered access, test keys, the sandbox account ID, recreating resources and updating references to test object IDs. Optional Billing simulations advanced time to trigger state changes and webhook events (L54–L93).\n- Deleting test data was irreversible and temporarily made sandboxes unusable. Meters required manual deletion. Stripe generally did not email sandbox customers, including after invoice payment or API finalization. The Dashboard allowed manual sending of invoices and paid-invoice receipts. For verification, the guide advised using the Team email address on the `Customer` or in the PaymentIntent’s `receipt_email` (L103–L125).\n- Independent scenarios that depended on card-level state needed different test cards. Search results could lag behind writes. The guide warned against repeating a creation request after a search miss because it could create duplicates. It recommended retrieving the object by a deterministic ID from the request, callback or return URL, or using the appropriate list endpoint if no ID was available (L129–L135).\n- The QA examples distinguished successful manual authorization (`requires_capture`) from successful capture (`succeeded`). A failed charge appeared as `Failed` with a decline example. Across Radar versions, a high-risk assessment or rule could block a charge, with the same response expected as a failed charge (L139–L171).\n- Disputes and inquiries both triggered asynchronous `charge.dispute.created` events. The dispute example debited the charge amount plus the dispute fee and showed `needs_response`. An inquiry showed `warning_needs_response`, left the charge refundable and withdrew no funds unless escalated (L172–L204).\n- Both dispute outcomes updated the existing `Dispute` and asynchronously emitted `charge.dispute.closed`, with examples of `won` and `lost`. The guide described a customer win alongside restoration of the original charge funds to the account less the dispute fee. Its wording left the winner’s relationship to that account unclear (L205–L235).\n- A won inquiry left the balance unchanged and asynchronously emitted `charge.dispute.closed` with `warning_closed`. A lost inquiry escalated to a dispute with `needs_response`. The guide distinguished the asynchronous status change (`charge.dispute.updated`) from the withdrawal (`charge.dispute.funds_withdrawn`) (L236–L266).\n- Both full and partial refund examples showed `Refunded` in the Dashboard and `succeeded` on the refund object. A partial refund differed in amount from the charge, and the partially refunded charge remained disputable (L267–L295).\n- The guide recommended testing negative balances and verifying that bank accounts could accept Stripe debits. Where payout webhooks were enabled, it called for testing asynchronous success and failure handling separately (L296–L302).\n- For server-side Payments tests, the guide described importing the collection in Postman’s browser or desktop app and entering the sandbox secret key in the `Initial Value` field for `secret_key`. Runtime scripts saved created object IDs for later requests such as refunds (L304–L318).\n\n## Related\n\n- [[stripe]]\n- [[stripe-testing]]\n\n## Raw Sources\n\n- [[raw/stripe-testing-use-cases-2026-11-07|testing-use-cases · 2026-11-07]]\n",
+        "quotes": [
+          {
+            "text": "If you don’t see the notification, assume any changes made in the test mode sandbox affect live mode settings (unless you see a test data banner).",
+            "location": "L21"
+          },
+          {
+            "text": "Supported simulations vary by product and integration.",
+            "location": "L52"
+          },
+          {
+            "text": "When a test depends on card-level state, use a different test card for each independent end-to-end scenario.",
+            "location": "L129"
+          },
+          {
+            "text": "If an object is missing, don’t retry the request that created it because retrying can create duplicate objects, such as `Customer` or `Subscription` objects.",
+            "location": "L133"
+          },
+          {
+            "text": "The refund amount is different from the charge amount, and you can still dispute partially-refunded charges.",
+            "location": "L282"
+          }
+        ],
+        "suggestions": {
+          "company": [],
+          "concepts": [
+            {
+              "update_id": "testing-use-cases",
+              "target_path": "wiki/concepts/stripe-testing.md",
+              "update_kind": "reciprocal_source_link",
+              "anchor": "Sources",
+              "proposed_markdown": "- [[source-stripe-testing-use-cases]] — Payment QA guide covering sandbox isolation, simulated payment and dispute outcomes, duplicate prevention and server-side Postman testing.",
+              "quote_indexes": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ],
+              "warnings": [
+                "The dispute examples use customer win and loss terminology without clearly identifying how the winning party relates to the account receiving restored funds (L205–L235)."
+              ]
+            }
+          ],
+          "index": [],
+          "log": []
+        },
+        "raw_path": "raw/stripe-testing-use-cases-2026-11-07.md",
+        "raw_sha256": "1084c0598d058eaeae06018f2117bccc3e2f7f21233a78aeefc7cef9c0c069ae",
+        "status": "candidate_ready"
+      },
+      "grounding": [
+        {
+          "text": "If you don’t see the notification, assume any changes made in the test mode sandbox affect live mode settings (unless you see a test data banner).",
+          "line": 21
+        },
+        {
+          "text": "Supported simulations vary by product and integration.",
+          "line": 52
+        },
+        {
+          "text": "When a test depends on card-level state, use a different test card for each independent end-to-end scenario.",
+          "line": 129
+        },
+        {
+          "text": "If an object is missing, don’t retry the request that created it because retrying can create duplicate objects, such as `Customer` or `Subscription` objects.",
+          "line": 133
+        },
+        {
+          "text": "The refund amount is different from the charge amount, and you can still dispute partially-refunded charges.",
+          "line": 282
+        }
+      ],
+      "input": {
+        "job_id": "testing-use-cases",
+        "canonical_url": "https://docs.stripe.com/testing-use-cases",
+        "raw_path": "raw/stripe-testing-use-cases-2026-11-07.md",
+        "raw_sha256": "1084c0598d058eaeae06018f2117bccc3e2f7f21233a78aeefc7cef9c0c069ae",
+        "complete_lines": [
+          1,
+          324
+        ],
+        "target": "wiki/sources/source-stripe-testing-use-cases.md",
+        "baseline_sha256": null,
+        "concept": "wiki/concepts/stripe-testing.md",
+        "concept_sha256": "2275cde4e36dd3a41e8078da1a256df0449675803ac0a4cb742054b1ea40bd5b",
+        "anchor": "Sources",
+        "concept_proposed": true,
+        "root_route": "- [[stripe-index]] — Stripe sources, company page, and `stripe-*` concepts",
+        "attempt": 1
+      }
+    }
+  },
+  "accepted": 1
+}

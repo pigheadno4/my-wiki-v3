@@ -1,0 +1,90 @@
+{
+  "job_id": "connect-currencies-fx-quotes-api",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/currencies/fx-quotes-api",
+  "raw_path": "raw/stripe-connect-currencies-fx-quotes-api-2026-11-07.md",
+  "raw_sha256": "9e24af9cc4b3dabc8d770a9652cec5158705166b98f291a2578570ee22d9ae0b",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 50
+    },
+    {
+      "start": 51,
+      "end": 100
+    },
+    {
+      "start": 101,
+      "end": 150
+    },
+    {
+      "start": 151,
+      "end": 195
+    }
+  ],
+  "quotes": [
+    {
+      "text": "doesn’t affect the FX rate at which application fees convert.",
+      "location": "raw/stripe-connect-currencies-fx-quotes-api-2026-11-07.md:40"
+    },
+    {
+      "text": "You can’t use FX quotes for any conversion occurring on the transfer from the platform to the connected account, or on any conversion of the application fees.",
+      "location": "raw/stripe-connect-currencies-fx-quotes-api-2026-11-07.md:62"
+    },
+    {
+      "text": "We don’t support using FX quotes on payouts.",
+      "location": "raw/stripe-connect-currencies-fx-quotes-api-2026-11-07.md:115"
+    },
+    {
+      "text": "This applies on both the charge and the stand-alone transfer.",
+      "location": "raw/stripe-connect-currencies-fx-quotes-api-2026-11-07.md:125"
+    },
+    {
+      "text": "we use the live FX rate at the time of the refund.",
+      "location": "raw/stripe-connect-currencies-fx-quotes-api-2026-11-07.md:183"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Stripe provider link line 7",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "94, 4361, 4392",
+      "finding": "Index roots for FX Quotes and Connect Transfers."
+    },
+    {
+      "path": "wiki/concepts/stripe-fx-quotes-api.md",
+      "scope": "48-66, 74-88",
+      "finding": "Existing integration and scope sections lack the charge-type mapping."
+    },
+    {
+      "path": "wiki/sources/source-stripe-fx-quotes-api.md",
+      "scope": "15-23, 35-46, 52-61, 79-84",
+      "finding": "Existing FX overview has preview, expiry, access and example distinctions."
+    },
+    {
+      "path": "wiki/concepts/stripe-connect-transfers.md",
+      "scope": "42-52",
+      "finding": "Related routes is a fit for the separate-transfer and FX boundary."
+    }
+  ],
+  "findings": [
+    "The Connect guide scopes FX quotes to the correct charge or transfer leg for five charge configurations. Multi-currency settlement may change the default-currency framing.",
+    "Direct locks cover the payment into connected settlement, separately from application-fee FX. Destination without on_behalf_of locks the payment into platform settlement only. Destination with on_behalf_of locks into connected settlement, and both fee/retained amounts are credited in connected currency.",
+    "Separate charges and transfers without on_behalf_of can quote each leg separately. With it, charge-to-connected currency conversion is quoted and the example transfer has no further conversion.",
+    "Refunds use the live rate regardless of original locks; no new refund conversion fee, and no refund of original FX fees. Payouts can convert with adequate balances under bank account constraints but quotes are unsupported."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The routing map across Connect charge types and separate fee, refund and payout treatment has high actionable retrieval value beyond the generic FX quote route.",
+  "proposed_routing": "Link a dedicated source from wiki/concepts/stripe-fx-quotes-api.md → ## Integration Pattern and wiki/concepts/stripe-connect-transfers.md → ## Related routes, discoverable from the Stripe index.",
+  "uncertainties": [
+    "No named API error for these branches, particular platform approval, complete country/currency combinations or live result. Direct application-fee currency prose coexists with the separate no-conversion bank-availability table."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/connect/currencies/fx-quotes-api documents how a Connect platform attaches an FX quote to a PaymentIntent or eligible independent Transfer, qualified by multi-currency settlement. Direct charges quote presentment into connected settlement, with application fee FX separate. Without `on_behalf_of`, destination charges convert to platform then connected settlement. The payment quote covers only the first leg. `application_fee_amount` pays platform in connected settlement currency, whereas a retained `transfer_data[amount]` remainder stays in platform settlement currency. With `on_behalf_of`, connected settlement is used for the payment quote and either form of platform earnings (raw lines 9-101). For separate charges and transfers without `on_behalf_of`, quote payment into platform currency and the standalone transfer into connected currency separately. With `on_behalf_of` the charge converts to connected currency and the example needs no further transfer conversion (raw lines 119-179). Refunds use the live refund-time rate, no new FX conversion fee applies, and the original FX fee is retained. Payouts cannot use FX quotes, even when conversion to the default bank account currency is available (raw lines 104-117 and 181-195). The API links use `2025-07-30.preview`, while the shown FX quote requests use `2025-03-31.preview`. The capture gives no account-specific availability or tested result (raw lines 9-38 and 129-177).",
+    "Q2": "Use source_required for https://docs.stripe.com/connect/currencies/fx-quotes-api. Add a Connect-specific source under `wiki/concepts/stripe-fx-quotes-api.md` → `## Integration Pattern`, cross-linked from `wiki/concepts/stripe-connect-transfers.md` → `## Related routes`. Currency direction, exact quoteable leg, destination earnings, and refund/payout constraints are factual (raw lines 17-25, 40-62, 77-117 and 119-195). Keep the preview link/example version distinction, bank availability, multi-currency and regional eligibility qualifiers, and the distinction between payment quotes and application-fee FX. The product, cross-border and supported-currency destinations are related navigation (raw lines 9 and 185-187)."
+  }
+}

@@ -1,0 +1,18 @@
+from runtime import *
+import phases,triage,close
+from pathlib import Path
+run=D/'runs'/'s40B'
+check(cfg['run_order']==['s40B'] and cfg['slots']==cfg['source_slots']==8 and cfg['pipeline'],'unexpected treatment')
+check(h(D/'manifest.json')==cfg['manifest']=='fd680ec138232dce66b2e2a3b77c2fde68ea16cbe199ccc3fd73d4d888b927c7','unexpected scope')
+check(D.resolve()==Path(cfg['root']).resolve() and not D.is_relative_to(Path(cfg['repo'])) and not manifest['live'],'isolation')
+check(len(cases)==100 and [j['queue_position']for j in cases.values()]==list(range(3301,3401)),'scope')
+check(h(F/'S40/pins.json')==cfg['snapshots']['S40'] and h(F/'urls.json')==cfg['urls'],'different snapshot')
+check(cfg['triage_audit']==manifest['rounds'][0]['triage_audit'],'fixed auditing')
+check(all(h(F/f)==v for f,v in cfg['files'].items()),'different role instructions')
+check(all(h(D/f)==v for f,v in load(D.parent/'code.json').items()),'method drift')
+check(not (run/'closed.json').exists(),'closed')
+wait_open()
+triage.initialize(run)
+if not (run/'open.json').exists():phases.execute(run)
+wait_open()
+close.close(run)

@@ -1,0 +1,69 @@
+{
+  "job_id": "api-tax-associations-object",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/tax/associations/object",
+  "raw_path": "raw/stripe-api-tax-associations-object-2026-11-07.md",
+  "raw_sha256": "dde0fb18931d73de1f636418229306dcbb65641e216a6147e9503614bc0deb28",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 49
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`object` (string, value is \"tax.association\")",
+      "location": "raw/stripe-api-tax-associations-object-2026-11-07.md:39"
+    },
+    {
+      "text": "that was included in PaymentIntent.",
+      "location": "raw/stripe-api-tax-associations-object-2026-11-07.md:43"
+    },
+    {
+      "text": "that this Tax Association is tracking.",
+      "location": "raw/stripe-api-tax-associations-object-2026-11-07.md:46"
+    },
+    {
+      "text": "Information about the tax transactions linked to this payment intent",
+      "location": "raw/stripe-api-tax-associations-object-2026-11-07.md:49"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "The root PSP catalog routes Stripe lookups to stripe-index at line 7."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 1256–1260 and Tax Association search",
+      "finding": "Indexes the Stripe Tax concept and did not surface a Tax Association source."
+    },
+    {
+      "path": "wiki/concepts/stripe-tax.md",
+      "scope": "Lines 59–84",
+      "finding": "Describes calculations, manually recorded tax transactions and reversals as separate operations; it lacks the association object."
+    },
+    {
+      "path": "wiki/sources/source-stripe-checkout-collect-taxes.md",
+      "scope": "Lines 96–98 and 125–137",
+      "finding": "Distinguishes Stripe-managed and custom Tax API paths, useful context for the association without inferring how it is created."
+    }
+  ],
+  "findings": [
+    "`tax.association` connects a Tax Calculation included in a PaymentIntent to the PaymentIntent it tracks.",
+    "Nullable tax_transaction_attempts describes linked tax transactions. The fixture shows two committed entries and different source ID prefixes.",
+    "The PaymentIntent-like source ID in the sample is different from the top-level PaymentIntent ID. The capture does not explain the mapping or define source formats."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "This direct object defines the lookup relationship among the calculation, PaymentIntent and tax transaction attempts, a distinct retrieval topic from manually recording transactions.",
+  "proposed_routing": "Add a dated Tax Association object source under Stripe Tax with reciprocal reference from its PaymentIntents tax integration route.",
+  "uncertainties": [
+    "The capture does not define the full attempt status enum, failure fields, association creation, relationship between source IDs or mode.",
+    "The committed examples do not verify an actual payment, reversal, tax settlement or remittance."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/tax/associations/object defines `tax.association` with an ID, the Tax Calculation included in the PaymentIntent, and the PaymentIntent tracked. Nullable `tax_transaction_attempts` carries information about linked tax transactions (raw lines 34-49). The fixture shows two `committed` entries with Tax Transaction identifiers and `pi_` and `re_` source prefixes. The first source value differs from the top-level PaymentIntent ID. The capture does not explain that relationship or document all attempt statuses, creation workflow or failures (raw lines 9-32, raw lines 42-49).",
+    "Q2": "Recommend `source_required` for https://docs.stripe.com/api/tax/associations/object on a Stripe Tax Association route linked from PaymentIntents tax integration. The existing wiki explains Stripe-managed versus custom recording and reversal. This capture adds the factual object relationships and nullable attempts field. Preserve the illustrative scope of the two committed entries and their separate IDs. Links to the Tax Calculation, PaymentIntent and nested attempts are navigation beyond this schema, and the fixture does not establish execution, retry or tax remittance (raw lines 9-32, raw lines 34-49)."
+  }
+}

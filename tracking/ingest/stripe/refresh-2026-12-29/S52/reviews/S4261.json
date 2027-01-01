@@ -1,0 +1,284 @@
+{
+  "source/1/checks.json": {
+    "job": "S4261",
+    "stage": "source",
+    "raw_sha256": "5e83486bc3f5a82accdfe69eeb6341d14ef8e34315059fd47b47bda2be891378",
+    "result_sha256": "589b7147aee311c712b1aa3353f85e86be9e0f948402fa6b6bed8913f980be93",
+    "findings": []
+  },
+  "source/1/input.json": {
+    "job_id": "S4261",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-radar-free-trial-abuse.md",
+    "canonical_url": "https://docs.stripe.com/radar/free-trial-abuse",
+    "raw_path": "raw/stripe-radar-free-trial-abuse-2026-12-29.md",
+    "raw_sha256": "5e83486bc3f5a82accdfe69eeb6341d14ef8e34315059fd47b47bda2be891378",
+    "concept": "stripe-radar",
+    "source_baseline": "b425fc8f58ea44900c69fd541fe9968404c2e338231e32a266559d4b64b80f02",
+    "concept_baseline": "e1fe73718babd385e529774b138ed9b6250fca6f142a873742242ea4c12e5c20"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4261",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Free Trial Abuse Prevention\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/free-trial-abuse\"\nraw_files:\n  - \"stripe-radar-free-trial-abuse-2026-12-29.md\"\n  - \"stripe-radar-free-trial-abuse-2026-11-07.md\"\n  - \"stripe-radar-free-trial-abuse-2026.md\"\ntags: [stripe, radar, free-trial, abuse, subscriptions, risk-controls, checkout, sigma]\n---\n\n## December 29, 2026 · Free trial abuse prevention\n\nStripe Radar blocks high-risk free trial starts before customers gain product access when it predicts they are unlikely to pay at trial end. The integration must identify which payment method collections represent free trials.\n\n- Stripe recommends Checkout Sessions in `subscription` mode for automatic detection without code changes. Checkout Sessions can identify trials created with `subscription_data.trial_period_days`, `subscription_data.trial_end` or 100% off trial coupons.\n- The `Subscriptions API` requires a one-time code change following Stripe’s separate integration guide before proceeding. With the `Setup Intents API` or `Payment Intents API`, use `radar_options.is_free_trial` to identify trial starts.\n- After updating the integration, enable **Radar on payment methods saved for future use** in Radar Settings, then **Free trial abuse** in Risk controls. You can review backtesting data for recent trial starts before enabling the control.\n\nOn November 7, 2026, Stripe directed users of other integrations, including the `Setup Intents API` and `Payment Intents API`, to contact Stripe for help adding metadata (L33). On December 29, 2026, Stripe instead specified `radar_options.is_free_trial` for those two APIs (L33). Checkout Sessions detection, the `Subscriptions API` prerequisite, Dashboard activation order and monitoring queries stayed the same (both captures L23–31, L35–65).\n\nEvidence — [[raw/stripe-radar-free-trial-abuse-2026-12-29|Free trial abuse prevention, December 29]] · December 29, 2026, L21–33 for integration choices, L35–41 for Dashboard activation and backtesting, and L43–65 for blocked trials and Stripe Sigma queries using `rule_decisions` with `block_if_high_free_trial_abuse_risk`.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · radar/free-trial-abuse\n\nThe November 7, 2026 Radar guide described how to identify subscription trial starts and block high-risk trials before customers gain product access. It distinguished integration prerequisites and documented two ordered Dashboard activation steps.\n\n- Stripe recommended Checkout Sessions in `subscription` mode for automatic detection without code changes. The guide scoped detection using `subscription_data.trial_period_days`, `subscription_data.trial_end` or 100% off trial coupons to Checkout Sessions (L17–29).\n- The Subscriptions API required a one-time code change before proceeding. The guide directed merchants to complete a separate [integration guide](https://support.stripe.com/questions/enabling-the-radar-free-trial-abuse-integration) without specifying the change. For other paths, including the Setup Intents and Payment Intents APIs, Stripe offered help adding trial detection metadata at `trial-abuse-prevention@stripe.com` (L31–33).\n- After updating the integration, merchants first enabled **Radar on payment methods saved for future use** in Radar Settings, then enabled **Free trial abuse** in Risk controls. They could review backtesting results for recent trial starts before enabling the control (L35–41).\n- Merchants could review blocked trials in Risk controls. The Sigma example filtered `rule_decisions` by `rule_id = 'block_if_high_free_trial_abuse_risk'`. A second query joined `rule_decisions.setup_intent_id` to `setup_intents.id` and counted distinct SetupIntent IDs and customer IDs separately (L43–65).\n\n> [!warning] Contradiction\n> The May guide described automatic detection using trial fields or coupons without Checkout Sessions and grouped the Subscriptions API with integrations needing metadata assistance. The November guide scoped those detection examples to Checkout Sessions and gave the Subscriptions API a separate code-change prerequisite (L25–33).\n\n- [[stripe]]\n\n## Summary\n\nRadar risk control that blocks high-risk free trial starts before customers gain product access. Predicts whether subscription payment will fail when trial ends.\n\n## Common Abuse Patterns\n\n- Prepaid or virtual cards\n- Same card used across multiple accounts for repeated free trials\n\n## How It Works\n\nRadar evaluates payment method at trial start and predicts if subscription payment will fail when trial ends. If high risk → trial blocked before access granted.\n\n## Setup\n\n**Recommended (zero code changes)**:\n- Checkout Sessions in `subscription` mode\n\n**Also auto-detected**:\n- `subscription_data.trial_period_days` or `trial_end` on Checkout Session\n- 100% off coupons for trials\n\n**Manual setup needed** (contact Stripe):\n- SetupIntents API, PaymentIntents API, Subscriptions API — requires adding metadata\n\n**Enable**: Dashboard → Risk controls → Free trial abuse. Backtesting data available before enabling.\n\n## Monitoring\n\nDashboard → Risk controls page (blocked trial starts).\n\nSigma query:\n```sql\nSELECT * FROM rule_decisions\nWHERE rule_id = 'block_if_high_free_trial_abuse_risk'\n```\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with free trial abuse control)\n- [[source-stripe-radar-how-it-works]] — Radar overview\n\n## Raw Sources\n\n- [[raw/stripe-radar-free-trial-abuse-2026-12-29|December 29, 2026 · Free trial abuse prevention]]\n\n- [[raw/stripe-radar-free-trial-abuse-2026-11-07|radar/free-trial-abuse · 2026-11-07]]\n\n- [[stripe-radar-free-trial-abuse-2026]] — verbatim free trial abuse prevention guide\n",
+    "quotes": [
+      {
+        "text": "If the risk is high, Radar blocks the trial from starting before the customer can gain access to your product.",
+        "location": "L15"
+      },
+      {
+        "text": "you must make a one-time code change for this control to work.",
+        "location": "L31"
+      },
+      {
+        "text": "use the `radar_options.is_free_trial` parameter to identify trial starts.",
+        "location": "L33"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4261-route",
+          "target_path": "wiki/concepts/stripe-radar.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-radar-free-trial-abuse#December 29, 2026 · Free trial abuse prevention|Free trial abuse prevention]] — December 2026 Radar guide to identifying free trial starts by integration, enabling abuse prevention and monitoring blocked trials.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-radar-free-trial-abuse-2026-12-29.md",
+    "raw_sha256": "5e83486bc3f5a82accdfe69eeb6341d14ef8e34315059fd47b47bda2be891378",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4261",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. November 7 directed Setup Intents and Payment Intents users to contact Stripe for metadata assistance. December 29 specifies `radar_options.is_free_trial` for those APIs (L33 in each capture). The Checkout Sessions conditions, Subscriptions API prerequisite, Dashboard activation order, optional backtesting and monitoring queries are unchanged. All three quotes match their stated lines. The reciprocal link identifies the correct dated chapter and scope. The local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4261-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:12:18+00:00",
+    "job": "S4261",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bca6b0daa73c6b165a133047f39c1293b0249e5090268d39e73d618e7f38ed06",
+    "deadline": 165,
+    "bytes": 41340,
+    "thread_sha256": "e9b70543302d1492e0c98c7d58487108ff04e6c08067f69dc2d9f80bb04e2ff0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18009,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 174,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:12:36+00:00",
+    "elapsed": 17.129430959001184,
+    "answer": "b2461f710d1992ead61c6ecd2509f2e47cc63ff77605064e2be1d8ca2ad76962"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:12:18+00:00",
+    "job": "S4261",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "bca6b0daa73c6b165a133047f39c1293b0249e5090268d39e73d618e7f38ed06",
+    "deadline": 165,
+    "bytes": 41340,
+    "thread_sha256": "e9b70543302d1492e0c98c7d58487108ff04e6c08067f69dc2d9f80bb04e2ff0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18009,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 174,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:12:36+00:00",
+    "elapsed": 17.129430959001184,
+    "answer": "b2461f710d1992ead61c6ecd2509f2e47cc63ff77605064e2be1d8ca2ad76962"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 15,
+        "text": "If the risk is high, Radar blocks the trial from starting before the customer can gain access to your product."
+      },
+      {
+        "line": 31,
+        "text": "you must make a one-time code change for this control to work."
+      },
+      {
+        "line": 33,
+        "text": "use the `radar_options.is_free_trial` parameter to identify trial starts."
+      }
+    ],
+    "summary": "Stripe Radar blocks high-risk free trial starts before customers gain product access when it predicts they are unlikely to pay at trial end. The integration must identify which payment method collections represent free trials.",
+    "details": "- Stripe recommends Checkout Sessions in `subscription` mode for automatic detection without code changes. Checkout Sessions can identify trials created with `subscription_data.trial_period_days`, `subscription_data.trial_end` or 100% off trial coupons.\n- The `Subscriptions API` requires a one-time code change following Stripe’s separate integration guide before proceeding. With the `Setup Intents API` or `Payment Intents API`, use `radar_options.is_free_trial` to identify trial starts.\n- After updating the integration, enable **Radar on payment methods saved for future use** in Radar Settings, then **Free trial abuse** in Risk controls. You can review backtesting data for recent trial starts before enabling the control.",
+    "change": "On November 7, 2026, Stripe directed users of other integrations, including the `Setup Intents API` and `Payment Intents API`, to contact Stripe for help adding metadata (L33). On December 29, 2026, Stripe instead specified `radar_options.is_free_trial` for those two APIs (L33). Checkout Sessions detection, the `Subscriptions API` prerequisite, Dashboard activation order and monitoring queries stayed the same (both captures L23–31, L35–65).",
+    "locator": "December 29, 2026, L21–33 for integration choices, L35–41 for Dashboard activation and backtesting, and L43–65 for blocked trials and Stripe Sigma queries using `rule_decisions` with `block_if_high_free_trial_abuse_risk`.",
+    "caption": "December 2026 Radar guide to identifying free trial starts by integration, enabling abuse prevention and monitoring blocked trials.",
+    "definition": "",
+    "answers": [
+      "Configure Stripe Radar to identify and block high-risk free trial starts before customers gain access. Stripe recommends Checkout Sessions in `subscription` mode for automatic detection without code changes, including trials using `subscription_data.trial_period_days`, `subscription_data.trial_end` or 100% off coupons. The `Subscriptions API` requires a one-time code change following a separate guide. The `Setup Intents API` and `Payment Intents API` use `radar_options.is_free_trial` (December 29, 2026, L15–33). After integration setup, enable Radar on payment methods saved for future use in Radar Settings, then Free trial abuse in Risk controls. Reviewing recent trial backtests before activation is optional (L35–41).",
+      "On November 7, 2026, Stripe directed `Setup Intents API` and `Payment Intents API` users to contact Stripe for help adding trial detection metadata (L33). On December 29, 2026, the guide instructed those users to identify trial starts with `radar_options.is_free_trial` (L33). Both captures retained automatic detection for Checkout Sessions in `subscription` mode, a one-time code change for the `Subscriptions API`, activation of Radar for saved payment methods before Free trial abuse, optional backtesting and the same blocked-trial monitoring queries (November 7 and December 29, 2026, L23–31, L35–65)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:11:28+00:00",
+    "job": "S4261",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "eefa087929580c7a434dded428e23900f9a947e3389a7f788ee60ee4adf8079e",
+    "deadline": 165,
+    "bytes": 35455,
+    "thread_sha256": "c850de72ea086b564f0c26cfab478efa6743866699df5e15313d024c1db0af4f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16486,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 812,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:12:12+00:00",
+    "elapsed": 43.68321487493813,
+    "answer": "f6909da84a7cb9929aefa54c7f79523b69244bb40634904be4f7362dbbc980bf"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:11:28+00:00",
+    "job": "S4261",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "eefa087929580c7a434dded428e23900f9a947e3389a7f788ee60ee4adf8079e",
+    "deadline": 165,
+    "bytes": 35455,
+    "thread_sha256": "c850de72ea086b564f0c26cfab478efa6743866699df5e15313d024c1db0af4f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 16486,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 812,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:12:12+00:00",
+    "elapsed": 43.68321487493813,
+    "answer": "f6909da84a7cb9929aefa54c7f79523b69244bb40634904be4f7362dbbc980bf"
+  },
+  "source/approved.json": {
+    "job": "S4261",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4261",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Free Trial Abuse Prevention\"\ntype: source\ndate_ingested: 2026-05-10\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/radar/free-trial-abuse\"\nraw_files:\n  - \"stripe-radar-free-trial-abuse-2026-12-29.md\"\n  - \"stripe-radar-free-trial-abuse-2026-11-07.md\"\n  - \"stripe-radar-free-trial-abuse-2026.md\"\ntags: [stripe, radar, free-trial, abuse, subscriptions, risk-controls, checkout, sigma]\n---\n\n## December 29, 2026 · Free trial abuse prevention\n\nStripe Radar blocks high-risk free trial starts before customers gain product access when it predicts they are unlikely to pay at trial end. The integration must identify which payment method collections represent free trials.\n\n- Stripe recommends Checkout Sessions in `subscription` mode for automatic detection without code changes. Checkout Sessions can identify trials created with `subscription_data.trial_period_days`, `subscription_data.trial_end` or 100% off trial coupons.\n- The `Subscriptions API` requires a one-time code change following Stripe’s separate integration guide before proceeding. With the `Setup Intents API` or `Payment Intents API`, use `radar_options.is_free_trial` to identify trial starts.\n- After updating the integration, enable **Radar on payment methods saved for future use** in Radar Settings, then **Free trial abuse** in Risk controls. You can review backtesting data for recent trial starts before enabling the control.\n\nOn November 7, 2026, Stripe directed users of other integrations, including the `Setup Intents API` and `Payment Intents API`, to contact Stripe for help adding metadata (L33). On December 29, 2026, Stripe instead specified `radar_options.is_free_trial` for those two APIs (L33). Checkout Sessions detection, the `Subscriptions API` prerequisite, Dashboard activation order and monitoring queries stayed the same (both captures L23–31, L35–65).\n\nEvidence — [[raw/stripe-radar-free-trial-abuse-2026-12-29|Free trial abuse prevention, December 29]] · December 29, 2026, L21–33 for integration choices, L35–41 for Dashboard activation and backtesting, and L43–65 for blocked trials and Stripe Sigma queries using `rule_decisions` with `block_if_high_free_trial_abuse_risk`.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## November 2026 · radar/free-trial-abuse\n\nThe November 7, 2026 Radar guide described how to identify subscription trial starts and block high-risk trials before customers gain product access. It distinguished integration prerequisites and documented two ordered Dashboard activation steps.\n\n- Stripe recommended Checkout Sessions in `subscription` mode for automatic detection without code changes. The guide scoped detection using `subscription_data.trial_period_days`, `subscription_data.trial_end` or 100% off trial coupons to Checkout Sessions (L17–29).\n- The Subscriptions API required a one-time code change before proceeding. The guide directed merchants to complete a separate [integration guide](https://support.stripe.com/questions/enabling-the-radar-free-trial-abuse-integration) without specifying the change. For other paths, including the Setup Intents and Payment Intents APIs, Stripe offered help adding trial detection metadata at `trial-abuse-prevention@stripe.com` (L31–33).\n- After updating the integration, merchants first enabled **Radar on payment methods saved for future use** in Radar Settings, then enabled **Free trial abuse** in Risk controls. They could review backtesting results for recent trial starts before enabling the control (L35–41).\n- Merchants could review blocked trials in Risk controls. The Sigma example filtered `rule_decisions` by `rule_id = 'block_if_high_free_trial_abuse_risk'`. A second query joined `rule_decisions.setup_intent_id` to `setup_intents.id` and counted distinct SetupIntent IDs and customer IDs separately (L43–65).\n\n> [!warning] Contradiction\n> The May guide described automatic detection using trial fields or coupons without Checkout Sessions and grouped the Subscriptions API with integrations needing metadata assistance. The November guide scoped those detection examples to Checkout Sessions and gave the Subscriptions API a separate code-change prerequisite (L25–33).\n\n- [[stripe]]\n\n## Summary\n\nRadar risk control that blocks high-risk free trial starts before customers gain product access. Predicts whether subscription payment will fail when trial ends.\n\n## Common Abuse Patterns\n\n- Prepaid or virtual cards\n- Same card used across multiple accounts for repeated free trials\n\n## How It Works\n\nRadar evaluates payment method at trial start and predicts if subscription payment will fail when trial ends. If high risk → trial blocked before access granted.\n\n## Setup\n\n**Recommended (zero code changes)**:\n- Checkout Sessions in `subscription` mode\n\n**Also auto-detected**:\n- `subscription_data.trial_period_days` or `trial_end` on Checkout Session\n- 100% off coupons for trials\n\n**Manual setup needed** (contact Stripe):\n- SetupIntents API, PaymentIntents API, Subscriptions API — requires adding metadata\n\n**Enable**: Dashboard → Risk controls → Free trial abuse. Backtesting data available before enabling.\n\n## Monitoring\n\nDashboard → Risk controls page (blocked trial starts).\n\nSigma query:\n```sql\nSELECT * FROM rule_decisions\nWHERE rule_id = 'block_if_high_free_trial_abuse_risk'\n```\n\n## Related Pages\n\n- [[stripe-radar]] — concept page (updated with free trial abuse control)\n- [[source-stripe-radar-how-it-works]] — Radar overview\n\n## Raw Sources\n\n- [[raw/stripe-radar-free-trial-abuse-2026-12-29|December 29, 2026 · Free trial abuse prevention]]\n\n- [[raw/stripe-radar-free-trial-abuse-2026-11-07|radar/free-trial-abuse · 2026-11-07]]\n\n- [[stripe-radar-free-trial-abuse-2026]] — verbatim free trial abuse prevention guide\n",
+      "quotes": [
+        {
+          "text": "If the risk is high, Radar blocks the trial from starting before the customer can gain access to your product.",
+          "location": "L15"
+        },
+        {
+          "text": "you must make a one-time code change for this control to work.",
+          "location": "L31"
+        },
+        {
+          "text": "use the `radar_options.is_free_trial` parameter to identify trial starts.",
+          "location": "L33"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4261-route",
+            "target_path": "wiki/concepts/stripe-radar.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-radar-free-trial-abuse#December 29, 2026 · Free trial abuse prevention|Free trial abuse prevention]] — December 2026 Radar guide to identifying free trial starts by integration, enabling abuse prevention and monitoring blocked trials.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-radar-free-trial-abuse-2026-12-29.md",
+      "raw_sha256": "5e83486bc3f5a82accdfe69eeb6341d14ef8e34315059fd47b47bda2be891378",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 15,
+          "text": "If the risk is high, Radar blocks the trial from starting before the customer can gain access to your product."
+        },
+        {
+          "line": 31,
+          "text": "you must make a one-time code change for this control to work."
+        },
+        {
+          "line": 33,
+          "text": "use the `radar_options.is_free_trial` parameter to identify trial starts."
+        }
+      ],
+      "summary": "Stripe Radar blocks high-risk free trial starts before customers gain product access when it predicts they are unlikely to pay at trial end. The integration must identify which payment method collections represent free trials.",
+      "details": "- Stripe recommends Checkout Sessions in `subscription` mode for automatic detection without code changes. Checkout Sessions can identify trials created with `subscription_data.trial_period_days`, `subscription_data.trial_end` or 100% off trial coupons.\n- The `Subscriptions API` requires a one-time code change following Stripe’s separate integration guide before proceeding. With the `Setup Intents API` or `Payment Intents API`, use `radar_options.is_free_trial` to identify trial starts.\n- After updating the integration, enable **Radar on payment methods saved for future use** in Radar Settings, then **Free trial abuse** in Risk controls. You can review backtesting data for recent trial starts before enabling the control.",
+      "change": "On November 7, 2026, Stripe directed users of other integrations, including the `Setup Intents API` and `Payment Intents API`, to contact Stripe for help adding metadata (L33). On December 29, 2026, Stripe instead specified `radar_options.is_free_trial` for those two APIs (L33). Checkout Sessions detection, the `Subscriptions API` prerequisite, Dashboard activation order and monitoring queries stayed the same (both captures L23–31, L35–65).",
+      "locator": "December 29, 2026, L21–33 for integration choices, L35–41 for Dashboard activation and backtesting, and L43–65 for blocked trials and Stripe Sigma queries using `rule_decisions` with `block_if_high_free_trial_abuse_risk`.",
+      "caption": "December 2026 Radar guide to identifying free trial starts by integration, enabling abuse prevention and monitoring blocked trials.",
+      "definition": "",
+      "answers": [
+        "Configure Stripe Radar to identify and block high-risk free trial starts before customers gain access. Stripe recommends Checkout Sessions in `subscription` mode for automatic detection without code changes, including trials using `subscription_data.trial_period_days`, `subscription_data.trial_end` or 100% off coupons. The `Subscriptions API` requires a one-time code change following a separate guide. The `Setup Intents API` and `Payment Intents API` use `radar_options.is_free_trial` (December 29, 2026, L15–33). After integration setup, enable Radar on payment methods saved for future use in Radar Settings, then Free trial abuse in Risk controls. Reviewing recent trial backtests before activation is optional (L35–41).",
+        "On November 7, 2026, Stripe directed `Setup Intents API` and `Payment Intents API` users to contact Stripe for help adding trial detection metadata (L33). On December 29, 2026, the guide instructed those users to identify trial starts with `radar_options.is_free_trial` (L33). Both captures retained automatic detection for Checkout Sessions in `subscription` mode, a one-time code change for the `Subscriptions API`, activation of Radar for saved payment methods before Free trial abuse, optional backtesting and the same blocked-trial monitoring queries (November 7 and December 29, 2026, L23–31, L35–65)."
+      ]
+    },
+    "review": {
+      "job_id": "S4261",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. November 7 directed Setup Intents and Payment Intents users to contact Stripe for metadata assistance. December 29 specifies `radar_options.is_free_trial` for those APIs (L33 in each capture). The Checkout Sessions conditions, Subscriptions API prerequisite, Dashboard activation order, optional backtesting and monitoring queries are unchanged. All three quotes match their stated lines. The reciprocal link identifies the correct dated chapter and scope. The local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4261-route"
+      ]
+    },
+    "review_sha256": "b2461f710d1992ead61c6ecd2509f2e47cc63ff77605064e2be1d8ca2ad76962",
+    "worker_sha256": "f6909da84a7cb9929aefa54c7f79523b69244bb40634904be4f7362dbbc980bf",
+    "baseline": "b425fc8f58ea44900c69fd541fe9968404c2e338231e32a266559d4b64b80f02"
+  }
+}

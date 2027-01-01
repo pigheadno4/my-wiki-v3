@@ -1,0 +1,81 @@
+{
+  "job_id": "changelog-basil-2025-07-30-cancel-at-enums",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/changelog/basil/2025-07-30/cancel-at-enums",
+  "raw_path": "raw/stripe-changelog-basil-2025-07-30-cancel-at-enums-2026-11-07.md",
+  "raw_sha256": "888d395dada39581edfba15bfb4095ec77431c5f25ae50c29dbb41bb0784e1b3",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 53
+    },
+    {
+      "start": 54,
+      "end": 112
+    },
+    {
+      "start": 113,
+      "end": 180
+    }
+  ],
+  "quotes": [
+    {
+      "text": "`min_period_end`: Schedules cancelation of the subscription at the earliest `items.data.current_period_end` across all subscription items.",
+      "location": "raw/stripe-changelog-basil-2025-07-30-cancel-at-enums-2026-11-07.md:11"
+    },
+    {
+      "text": "`max_period_end`: Schedules cancelation of the subscription at the latest `items.data.current_period_end` across all subscription items.",
+      "location": "raw/stripe-changelog-basil-2025-07-30-cancel-at-enums-2026-11-07.md:12"
+    },
+    {
+      "text": "the updated `current_period_end` is taken as the respective cancellation date.",
+      "location": "raw/stripe-changelog-basil-2025-07-30-cancel-at-enums-2026-11-07.md:14"
+    },
+    {
+      "text": "The `cancel_at_period_end` parameter on a Subscription isn’t compatible with the new `cancel_at` helpers.",
+      "location": "raw/stripe-changelog-basil-2025-07-30-cancel-at-enums-2026-11-07.md:31"
+    },
+    {
+      "text": "This change won’t be available in the .NET SDK until version `49.0.0` and the Java SDK until version `30.0.0`.",
+      "location": "raw/stripe-changelog-basil-2025-07-30-cancel-at-enums-2026-11-07.md:35"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 658, 1060, 1957–1959 and 3005",
+      "finding": "Routes cancellation, Invoice Create Preview and the separate May preview entry."
+    },
+    {
+      "path": "wiki/sources/source-stripe-subscriptions-cancel.md",
+      "scope": "Lines 33–48",
+      "finding": "Custom cancel date and prorations already covers min/max basics and the May preview. No July Basil same-request recomputation or Java/.NET boundary is present."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-invoices-create-preview.md",
+      "scope": "Lines 20–29",
+      "finding": "Next invoice or recurring estimate limits cancellations in recurring mode and is an existing API routing point."
+    }
+  ],
+  "findings": [
+    "July Basil min/max helpers select earliest/latest item end and resolve to an immediate timestamp. An item period end changed in the same request participates in resolution, and repeating the helper in that request can reset cancel_at.",
+    "cancel_at_period_end resolves to the earliest item end for mixed intervals and is incompatible with the new helpers. Explicit integer cancel_at remains an alternative.",
+    "Java and .NET table changes are delayed per impact prose. PHP change table says unaffected. REST lists Create, Update and Invoice Preview paths."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Existing routes cover the earlier preview and helper basics. July Basil adds an actionable answer about same-request period updates and the delayed typed SDK cutovers.",
+  "proposed_routing": "Add a July 2025 Basil subsection under Custom cancel date and prorations in wiki/sources/source-stripe-subscriptions-cancel.md beside the May preview entry. Link from Next invoice or recurring estimate in wiki/sources/source-stripe-api-invoices-create-preview.md and Stripe API changelog navigation in wiki/stripe-index.md.",
+  "uncertainties": [
+    "No incompatible-request error code, actual request result or cancellation outcome appears.",
+    "Do not carry May preview deprecation claims into July solely on the basis of this capture. Related change and undocumented-parameters links are navigation only."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/changelog/basil/2025-07-30/cancel-at-enums documents `2025-07-30.basil` mixed-interval `cancel_at` helpers. `min_period_end` and `max_period_end` use the earliest and latest `items.data.current_period_end` across the subscription items. They use updated item dates in the same request, resolve immediately to a timestamp, and do not track later item changes. Supplying a helper in the same item update can reset an existing timestamp (raw lines 7-16 and 26-33). For mixed intervals `cancel_at_period_end` resolves to the earliest item end and is incompatible with the helpers. An explicit integer `cancel_at` is also an alternative. REST supports Subscription Create, Update and Invoice Create Preview `subscription_details.cancel_at` (raw lines 16-43). The impact prose says Java `30.0.0` and .NET `49.0.0` are the typed availability thresholds, and advises undocumented parameters until then, even though the generic July upgrade blocks list lower versions. PHP is marked unaffected in the change table (raw line 35 and raw lines 57-83, 131-138 and 164-171). The capture does not give a rejection code or resulting cancellation fixture.",
+    "Q2": "Choose source_required for https://docs.stripe.com/changelog/basil/2025-07-30/cancel-at-enums. Add a July 2025 Basil subsection under Custom cancel date and prorations in wiki/sources/source-stripe-subscriptions-cancel.md beside the May preview. Link it from Next invoice or recurring estimate in wiki/sources/source-stripe-api-invoices-create-preview.md and Stripe API changelog navigation in wiki/stripe-index.md. It answers which item period ends count when the same request changes a period and sets a helper, and what the July release says about delayed typed Java and .NET support (raw lines 9-35). Preserve immediate timestamp resolution, incompatibility, explicit timestamp alternative, REST preview input versus committed cancellation, and the version-specific SDK distinctions (raw lines 14-43 and 57-94). The linked workaround and related changelogs are navigation. Neither a complete error contract nor a carryover of the May-only deprecation statement follows from this note (raw line 35 and raw lines 175-180)."
+  }
+}

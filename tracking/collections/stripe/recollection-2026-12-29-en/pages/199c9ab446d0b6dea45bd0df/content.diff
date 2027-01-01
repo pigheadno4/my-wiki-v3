@@ -1,0 +1,171 @@
+--- raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-11-07.md
++++ raw/stripe-agentic-commerce-sellers-use-cases-booking-2026-12-29.md
+@@ -2,26 +2,45 @@
+ 
+ Help AI agents find, book, and pay for your services.
+ 
+-You can enable programmatic bookings and payments with any agent. Stripe partners with [Muse](https://muse.ai/platform), [Instinct](https://instinct.com), and others to provide native payments integrations. Each agent might have MCP or API requirements beyond the Stripe guidance in this guide.
+-
+-Your customers can use AI agents to complete tasks such as booking travel, making restaurant reservations, and scheduling appointments. If your business offers bookable services, you can provide structured booking and payment flows that agents can use instead of navigating your website.
+-
+-Use this guide if you:
+-
+-- Operate a marketplace, platform, or booking system for bookable services.
+-- Have APIs or a Model Context Protocol (MCP) server that agents can use to search availability and manage bookings.
+-- Want agents to complete payments with customer-approved payment credentials.
+-
+-## Before you begin
+-
+-To accept agent payments, you need:
+-
+-- A [Stripe account](https://stripe.com/register) with a [Stripe profile](https://docs.stripe.com/get-started/account/profile.md). Agents use your profile ID (`profile_...`) to issue payment credentials to you. Find it in the [Dashboard](https://dashboard.stripe.com/profiles).
+-- A [booking API or MCP server](https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking.md#enable-programmatic-booking) that agents can use.
+-
+-You don’t need to replace your current booking or payment architecture. Let agents book and pay programmatically by giving them access to your APIs or equivalent MCP tools.
+-
+-Stripe doesn’t require a specific endpoint structure, tool naming convention, or payload schema. The examples in this guide show common patterns, not a required Stripe schema.
++Your customers can use AI agents to complete tasks such as booking travel, making restaurant reservations, and scheduling appointments. This guide helps businesses that offer bookable services provide structured booking and payment flows to agents.
++
++Agents can reach your business by navigating your website or connecting directly to your systems. You can support both approaches, and the approach can vary by agent.
++
++### Support agents through your website
++
++Agents with browsing capabilities can navigate your website and use existing search and checkout flows. Review your bot protections, and consider using [WebMCP](https://developer.chrome.com/docs/ai/webmcp) to provide agents with navigation instructions.
++
++If you use Stripe Checkout UIs, built-in [WebMCP tool calls](https://docs.stripe.com/agentic-commerce/agents/webmcp.md) help agents complete payments without scraping pages or simulating clicks. If you enable [Link](https://docs.stripe.com/payments/link.md), customers can authorize payments through [Link Agent Wallet](https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet.md) without additional integration work.
++
++### Connect agents to your APIs or MCP server
++
++To provide a structured booking flow, give agents access to your existing APIs or equivalent Model Context Protocol (MCP) tools. Agents can search for services, check availability and pricing, create bookings, and complete payments without navigating your website.
++
++Direct integrations can make your services easier for agents to discover and purchase. They can also shorten booking times and reduce browser navigation errors. You control:
++
++- Which services and inventory agents can access.
++- What pricing, availability, and booking information agents receive.
++- Which customer details you require to complete a booking.
++- Whether agents can modify or cancel bookings after purchase.
++
++Reuse your existing booking and payment systems, and expose the actions agents need. The examples in this guide show common patterns; Stripe doesn’t require a specific endpoint structure, tool naming convention, or payload schema.
++
++> #### Connect with agent partners
++> 
++> You can enable agentic bookings and payments with any agent. Stripe partners with [Muse](https://muse.ai/platform), [Instinct](https://instinct.com), and many others to provide native payments integrations. Each agent might have MCP or API requirements beyond the Stripe guidance in this guide.
++
++## How agentic bookings work with Stripe
++
++Your booking integration handles service discovery, availability, and reservations. Stripe facilitates payment between the customer, agent, and your business through [Link Agent Wallet](https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet.md).
++
++A typical booking follows this flow:
++
++1. A customer asks an agent to book a service. The agent either navigates the web or calls your API or MCP tools to check availability and pricing.
++2. Your website or API returns the price and supported payment credential types.
++3. The agent requests a payment credential from Link Agent Wallet. The customer selects a payment method and authorizes its use through Link.
++4. Link provides a payment credential that the agent can pass to your website or integration without exposing the customer’s underlying payment credentials to the agent.
++5. You process the payment and confirm the booking. You can accept payment as part of the request that creates the booking.
++6. You continue to manage booking changes, cancellations, refunds, disputes, receipts, and reporting through your existing systems.
+ 
+ A user asks an agent to book a service. The agent searches and creates the booking through the business's booking API or MCP server, gets the supported payment handlers, requests a credential from Stripe that the user approves, and shares that credential with the business to complete the booking. (See full diagram at https://docs.stripe.com/agentic-commerce/sellers/use-cases/booking)
+ 
+@@ -43,7 +62,18 @@
+ [Agent] -- Booking confirmed --> [User]
+ ```
+ 
+-## Enable programmatic booking
++## Choose an integration approach
++
++These approaches complement one another. Start with your existing systems, then add capabilities as your integration needs change.
++
++| Approach | What to do | What it enables |
++| --- | --- | --- |
++| Support agents through your web checkout | Adopt [Stripe Checkout UIs](https://docs.stripe.com/agentic-commerce/agents/webmcp.md#supported-stripe-checkout-uis), which have WebMCP enabled. | Let agents navigate your web checkout without building a separate agentic integration. |
++| Enable agentic bookings | Expose search, availability, and booking operations through APIs or an MCP server. | Give agents a structured way to find and book your services and submit card payments. |
++| Accept Shared Payment Tokens | Add support for [Shared Payment Tokens](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md) (SPTs) to your booking or payment API. Process SPTs on Stripe, or resolve the tokens into the underlying credential to process with another provider. | Support more payment flows and receive additional transaction and risk information with the payment credential. |
++| Optimize agentic payments with Link | Enable [Link](https://docs.stripe.com/payments/link.md) and process payments on Stripe. | Access Link features such as additional customer details, payment optimization, and lower-cost payment methods. |
++
++## Enable agentic booking
+ 
+ Provide structured interfaces that let agents complete bookings without navigating your website. Support each stage of the booking lifecycle with operations that let agents:
+ 
+@@ -153,15 +183,15 @@
+ 
+ For example, `search_availability` returns a `slot_id` that the agent passes to `create_booking`. The agent then passes the returned `booking_id` to tools that retrieve, update, or cancel the booking.
+ 
+-## Accept programmatic payments
+-
+-Agents can use the [Link agent wallet](https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet.md) to send payment credentials through your existing booking API or MCP server. The Link agent wallet currently supports [Shared Payment Tokens](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md) (SPTs) and card credentials.
++## Accept agentic payments
++
++Agents can use [Link Agent Wallet](https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet.md) to send [Shared Payment Tokens](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md) (SPTs) or card credentials through your existing booking API or MCP server. Link Agent Wallet supports one-time, multi-use, recurring, subscription, and merchant-initiated payments.
+ 
+ Declare which credential types your integration supports, and process these credentials with your existing Stripe or third-party payment integration. Stripe recommends following the [Universal Commerce Protocol (UCP) payment handler specification](https://ucp.dev/2026-01-23/specification/payment-handler-guide/).
+ 
+ ### Return supported payment handlers
+ 
+-Before the agent completes checkout, return the payment handlers available for the transaction through your existing API. Include the final amount, currency, and credential expiration date. You can set the expiration to a maximum of 180 days after issuance. The agent uses this information to request customer approval and create a payment credential.
++Before the agent completes checkout, return the payment handlers available for the transaction through your existing API. Include the final amount, currency, and credential expiration date. The agent uses this information to request customer approval and create a payment credential. Agents can set a non-recurring credential expiration to a maximum of 365 days after issuance, and recurring credential expiration to a maximum of 5 years after issuance, subject to country restrictions.
+ 
+ Use a UCP-compatible payment handler from your payment provider, or define your own:
+ 
+@@ -189,12 +219,12 @@
+         {
+           "type": "link",
+           "config": {
+-            "network_id": "profile_xxx"
++            "business_profile": "profile_xxx"
+           }
+         }
+       ],
+       "config": {
+-        "environment": "production",
++        "environment": "livemode",
+         "business_profile": "profile_xxx"
+       }
+     },
+@@ -235,7 +265,7 @@
+   -H "Stripe-Version: 2026-09-30.preview" \
+   -d amount=4500 \
+   -d currency=usd \
+-  -d "payment_method_data[shared_payment_granted_token]=spt_123" \
++  -d "payment_method_data[shared_payment_granted_token]={{SHARED_PAYMENT_TOKEN_ID}}" \
+   -d confirm=true
+ ```
+ 
+@@ -256,7 +286,7 @@
+         "selected": true,
+         "credential": {
+           "type": "stripe_payment_token",
+-          "token": "spt_123"
++          "token": "{{SHARED_PAYMENT_TOKEN_ID}}"
+         }
+       }
+     ]
+@@ -278,9 +308,15 @@
+ }
+ ```
+ 
++An [SPT](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md) from Link Agent Wallet tokenizes the customer’s original Link payment method when you process the payment through Link on Stripe. Otherwise, including when you use another payment provider, Stripe provides either a virtual card or an agentic token based on network availability, issuer support, and geography.
++
++If you use Stripe [Radar](https://stripe.com/radar), you can receive fraud risk signals with the Shared Payment Token based on your Radar plan.
++
+ #### Process a card credential
+ 
+-The agent can also send an encrypted or tokenized card credential. If Stripe tokenized the credential, use the [Payment Intents API](https://docs.stripe.com/payments/payment-intents.md) to complete the payment. If the credential uses encryption defined by your handler or another payment provider’s handler, decrypt and process it according to that handler. The following example shows this flow.
++If you don’t accept SPTs, the agent sends a tokenized card credential instead. The credential is either a single-use virtual card or a network agentic token, depending on network availability.
++
++If Stripe tokenized the credential, use the [Payment Intents API](https://docs.stripe.com/payments/payment-intents.md) to complete the payment. For credentials encrypted according to your handler or another payment provider’s handler, follow that handler’s instructions to decrypt and process the credential. The following example shows this flow.
+ 
+ ```json
+ POST /bookings/booking_123/complete
+@@ -319,12 +355,6 @@
+ }
+ ```
+ 
+-### Handle request retries safely
+-
+-Accept an idempotency key in the `Idempotency-Key` request header to support [idempotent requests](https://docs.stripe.com/error-low-level.md#idempotency). If an agent retries a request with the same key and payload, return the original response. If the payload differs, return a `409 Conflict` error.
+-
+-Store idempotency records for at least 24 hours so agents can safely retry requests.
+-
+ ## Test your integration
+ 
+ In a sandbox, use the [test helper](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.md#generate-an-spt-in-a-sandbox) to grant your account an SPT without an agent. Set `usage_limits` to simulate the limits an agent sets, such as the currency, a `max_amount` that matches your total, and an expiration.

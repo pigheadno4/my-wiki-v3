@@ -1,0 +1,88 @@
+--- raw/stripe-connect-supported-embedded-components-disputes-list-2026-11-07.md
++++ raw/stripe-connect-supported-embedded-components-disputes-list-2026-12-29.md
+@@ -2,16 +2,24 @@
+ 
+ Display a list of disputes and allow your connected accounts to manage the disputes.
+ 
++#### Account Sessions v1
++
+ The Disputes list component displays the disputes associated with a connected account. Each row in the list represents a dispute. Connected accounts can click a row to show detailed information about the dispute and its associated charge. When you enable the `dispute_management` feature, connected accounts can take actions to manage disputes, such as submit evidence or accept disputes. The component also includes functionality to filter disputes based on specific criteria, and export the disputes list for further analysis or record-keeping.
++
++#### Account Sessions v2 [Private preview]
++
++The Disputes list component displays the disputes associated with a connected account. Each row in the list represents a dispute. Connected accounts can click a row to show detailed information about the dispute and its associated charge. When you enable the top-level `manage_payment_disputes` scope with a value of `enabled`, connected accounts can take actions to manage disputes, such as submit evidence or accept disputes. The component also includes functionality to filter disputes based on specific criteria, and export the disputes list for further analysis or record-keeping.
+ 
+ Note: The following is a preview/demo component that behaves differently than live mode usage with real connected accounts. The actual component has more functionality than what might appear in this demo component. For example, for connected accounts without Stripe dashboard access (custom accounts), no user authentication is required in production.
+ 
+-When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable this component by specifying `disputes_list` in the `components` parameter. You can turn on or off an individual feature of the payment details component by specifying the `features` parameter under `disputes_list`:
++#### Account Sessions v1
++
++When [creating an Account Session](https://docs.stripe.com/api/account_sessions/create.md), enable this component by specifying `disputes_list` in the `components` parameter. You can turn on or off an individual feature of the disputes list component by specifying the `features` parameter under `disputes_list`:
+ 
+ ```curl
+ curl https://api.stripe.com/v1/account_sessions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d "account={{CONNECTEDACCOUNT_ID}}" \
++  -d "account={{CONNECTED_ACCOUNT_ID}}" \
+   -d "components[disputes_list][enabled]=true" \
+   -d "components[disputes_list][features][refund_management]=true" \
+   -d "components[disputes_list][features][dispute_management]=true" \
+@@ -19,7 +27,35 @@
+   -d "components[disputes_list][features][destination_on_behalf_of_charge_management]=false"
+ ```
+ 
+-After creating the Account Session and [initializing ConnectJS](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions), you can render the Disputes list component in the front end:
++#### Account Sessions v2 [Private preview]
++
++Account Sessions v2 is in private preview. [Request access](https://docs.stripe.com/connect/using-v2-account-sessions.md).
++
++When [creating an Account Session](https://docs.stripe.com/api/v2/core/account-sessions/create.md?api-version=2026-11-18.preview), enable disputes list by specifying `disputes_list` in the `components` parameter.
++
++Use the top-level `scopes` parameter to control capabilities across the session.
++
++```curl
++curl -X POST https://api.stripe.com/v2/core/account_sessions \
++  -H "Authorization: Bearer <<YOUR_SECRET_KEY>>" \
++  -H "Stripe-Version: 2026-12-16.preview" \
++  --json '{
++    "account": "{{CONNECTED_ACCOUNT_ID}}",
++    "components": {
++        "disputes_list": {
++            "enabled": true
++        }
++    },
++    "scopes": {
++        "manage_refund_payments": "enabled",
++        "manage_payment_disputes": "enabled",
++        "capture_payments": "enabled",
++        "manage_destination_on_behalf_of_charges": "disabled"
++    }
++  }'
++```
++
++After creating the account session and [initializing ConnectJS](https://docs.stripe.com/connect/get-started-connect-embedded-components.md#account-sessions), you can render the Disputes list component in the front end:
+ 
+ #### JavaScript
+ 
+@@ -31,9 +67,21 @@
+ 
+ ## Disputes and refunds for destination charges 
+ 
++#### Account Sessions v1
++
+ By default, embedded components are most compatible with Connect integrations that accept direct charges. You can allow users to see disputes associated with destination charges with the [on_behalf_of](https://docs.stripe.com/api/payment_intents/object.md#payment_intent_object-on_behalf_of) attribute by enabling the `destination_on_behalf_of_charge_management` feature. Otherwise, this component doesn’t include disputes for these types of charges.
+ 
++#### Account Sessions v2 [Private preview]
++
++By default, embedded components are most compatible with Connect integrations that accept direct charges. You can allow users to see disputes associated with destination charges with the [on_behalf_of](https://docs.stripe.com/api/payment_intents/object.md#payment_intent_object-on_behalf_of) attribute by enabling the top-level `manage_destination_on_behalf_of_charges` scope with a value of `enabled`. Otherwise, this component doesn’t include disputes for these types of charges.
++
++#### Account Sessions v1
++
+ When you enable `destination_on_behalf_of_charge_management` feature in the  component, you can also enable the `refund_management` and `dispute_management` features to allow your connected accounts to take action on destination charges with the `on_behalf_of` attribute set to the connected account:
++
++#### Account Sessions v2 [Private preview]
++
++Set the top-level `manage_destination_on_behalf_of_charges`, `manage_refund_payments`, and `manage_payment_disputes` scopes to `enabled` to allow your connected accounts to take action on destination charges with the `on_behalf_of` attribute set to the connected account:
+ 
+ - Issue refunds
+ - Submit and update dispute evidence

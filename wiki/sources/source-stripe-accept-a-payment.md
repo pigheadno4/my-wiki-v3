@@ -2,15 +2,33 @@
 title: "Stripe: Accept a Payment"
 type: source
 date_ingested: 2026-11-09
-date_updated: 2026-11-22
-canonical_url: https://docs.stripe.com/payments/accept-a-payment
+date_updated: 2026-12-29
+canonical_url: "https://docs.stripe.com/payments/accept-a-payment"
 original_format: webpage
 raw_files:
+  - "stripe-payments-online-payments-2026-12-29.md"
   - "stripe-payments-online-payments-2026-11-07.md"
   - "stripe-accept-a-payment-2025.md"
   - "stripe-design-payments-integration-2025.md"
 tags: [stripe, checkout, payment-element, payment-intents, mobile, ios, android, react-native, webhooks, saved-payment-methods]
 ---
+
+## December 29, 2026 · Online payments
+
+Businesses choosing Elements can use `Checkout Sessions` for built-in checkout features or `Payment Intents` to build and maintain those features themselves. The December 29, 2026 guide also distinguishes private-preview Mobile Checkout Elements from the Mobile Payment Element under `Payment Intents`.
+
+- Payment Links work without a website. The recommended full Checkout page supports embedding or redirecting, and the embedded form is a separate option. Checkout Elements includes support for tax calculation, discounts, shipping and currency conversion.
+- Checkout studio lets businesses launch, configure and monitor Checkout from the Dashboard without code. The payment-method configuration link carries the public-preview label. Mobile Checkout Elements carries a separate private-preview label and lists tax calculation, shipping and currency conversion.
+- Managed Payments describes Stripe acting as merchant of record for global digital product sales. The advanced `Payment Intents` paths cover custom web Elements and the Mobile Payment Element for iOS, Android and React Native.
+- Customers can reuse saved credit cards, debit cards or US bank accounts at Link-enabled businesses. The guide also lists Instant Bank Payments and Klarna through Link.
+
+On November 7, 2026, the guide recommended `Checkout Sessions` for most integrations and compared both APIs in tables, including checkout ownership, UI choices, expiry and webhook scope (lines 29–62). On December 29, 2026, it opens with a hosted Checkout redirect and groups integrations by API. The full page remains recommended and supports embedding or redirecting. Separate Elements links now distinguish built-in checkout features from merchant-maintained `Payment Intents` logic (lines 9–27 and 57–63). The omitted tables establish no change to expiry or event behavior. November listed the Mobile Payment Element and marked Checkout studio and its payment-method configuration private preview (lines 25–27 and 70). December adds Managed Payments and private-preview Mobile Checkout Elements, moves the Mobile Payment Element under advanced integrations and labels studio payment-method configuration public preview (lines 17, 29–31, 39 and 57–63). The general studio description no longer carries a preview label. These edits do not establish general availability or account access. Link’s saved-method scope remains unchanged (November line 80 and December line 49).
+
+Evidence — [[raw/stripe-payments-online-payments-2026-12-29|Online payments, December 29]] · December 29, 2026, Get started and Checkout integrations, lines 9–31, Add payment methods, lines 33–45, Add Link for faster checkout, lines 47–55, and Advanced integrations, lines 57–65.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -27,6 +45,8 @@ Checkout Sessions have checkout lifecycle events and expire 24 hours after creat
 Dynamic payment methods control ordering and display. Payment method rules govern availability, configurations group methods by checkout scenario, and the Dashboard can A/B test payment methods. Link offers saved credit/debit cards and US bank accounts and names Instant Bank Payments and Klarna. Use the separate Link paths for Checkout, Web Elements, and native iOS, Android and React Native, and configure Link under Wallets. Eligibility depends on business, currency, amount, customer location, and recurring or off-session use. Shopify, Squarespace, and Adobe Commerce are partner or plugin discovery links.
 
 The April 20, 2026 Online payments guide stated the account signup and Dashboard prerequisite and linked to online sales, subscriptions, quotes and invoices, in-person acceptance, and tips and donations. Its Checkout Sessions Elements example uses a Session `client_secret`, Checkout initializer or React provider, and Checkout confirmation. The separate April implementation below retains that distinction from a PaymentIntent's client secret and `stripe.confirmPayment`. The November overview's omission of the old no-code links and signup instruction establishes no removal or waiver.
+
+- [[raw/stripe-dev-payments-2026-11-07]] — Dated /dev/payments page copy and external image reference.
 
 ### Checkout UI values and completion
 
@@ -102,9 +122,32 @@ These are test-mode examples from the dated guide, not live authorization guaran
 
 ## Related raw API references
 
+The November 7, 2026 selectors below provide navigation only. They leave earlier implementation guidance unverified and establish no change or removal.
+
+- [[raw/stripe-payments-more-payment-scenarios-2026-11-07|payments/more-payment-scenarios · 2026-11-07]] — Custom payment flows for holds and capture, optional review, client-side collection with server-side confirmation, on-session reuse, Payment Element before Intent creation, and forwarding stored card details to third-party endpoints.
+
+- [[raw/stripe-payments-use-cases-get-started-2026-11-07|payments/use-cases/get-started · 2026-11-07]] — Online payments with Payment Links, Checkout, Elements, iOS and Android Mobile Elements, Checkout studio (private preview), and no-code options for online sales, subscriptions, quotes and invoices, in-person payments, tips and donations
+
+- [[raw/stripe-quickstarts-2026-11-07|quickstarts · 2026-11-07]] — Stripe quickstarts for Checkout, subscriptions, Payment Intents, in-person payments, invoices, carbon removal, Mobile Elements on iOS and Android, prebuilt crypto onramp on websites and mobile webviews, custom crypto onramp on web, iOS, Android and React Native, Connect onboarding and dashboards, one-time marketplace and SaaS platform payments, webhooks and Issuing authorizations
+
+- [[raw/stripe-payments-mobile-accept-payment-2026-11-07|payments/mobile/accept-payment · 2026-11-07]]
+  - Accept a payment `?platform=ios&type=payment` (uncollected)
+  - Set up a payment method `?platform=ios&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=ios&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=android&type=payment` (uncollected)
+  - Set up a payment method `?platform=android&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=android&type=paymentsfu` (uncollected)
+  - Accept a payment `?platform=react-native&type=payment` (uncollected)
+  - Set up a payment method `?platform=react-native&type=setup` (uncollected)
+  - Accept and set up a payment `?platform=react-native&type=paymentsfu` (uncollected)
+
+- [[raw/stripe-payments-accept-a-payment-synchronously-2026-11-07|payments/accept-a-payment-synchronously · 2026-11-07]]
+
 - [[raw/stripe-payments-accept-a-payment-2026-11-07]] — navigation-only variant index fetched 2026-11-07; links are discovery pointers, not captured implementation bodies
 
 ## Raw Sources
+
+- [[raw/stripe-payments-online-payments-2026-12-29|December 29, 2026 · Online payments]]
 
 - [[raw/stripe-payments-online-payments-2026-11-07]] — full November 7, 2026 `/payments/online-payments` decision guide, separate from `/payments/accept-a-payment`
 - [[raw/stripe-accept-a-payment-2025]] — full integration guide fetched 2026-04-20: hosted and embedded Checkout, Checkout Sessions Elements, Payment Intents Elements, mobile PaymentSheet, webhooks, saved methods, auth and capture, and test examples

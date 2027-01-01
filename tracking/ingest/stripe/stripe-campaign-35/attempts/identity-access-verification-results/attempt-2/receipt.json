@@ -1,0 +1,85 @@
+{
+  "job_id": "identity-access-verification-results",
+  "attempt": 2,
+  "canonical_url": "https://docs.stripe.com/identity/access-verification-results",
+  "raw_path": "raw/stripe-identity-access-verification-results-2026-11-07.md",
+  "raw_sha256": "46184f8e364a3c78b7d934fd96c7ccaac2ecb7259213c9bcab98f7e88f18cf48",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 55
+    },
+    {
+      "start": 56,
+      "end": 110
+    },
+    {
+      "start": 111,
+      "end": 167
+    },
+    {
+      "start": 168,
+      "end": 217
+    }
+  ],
+  "quotes": [
+    {
+      "text": "for verifications processed in the last 48 hours.",
+      "location": "raw/stripe-identity-access-verification-results-2026-11-07.md:35"
+    },
+    {
+      "text": "**Identity Verification Results** and **Recent Detailed Verification Results** permissions are set to **Read**.",
+      "location": "raw/stripe-identity-access-verification-results-2026-11-07.md:85"
+    },
+    {
+      "text": "FileLinks for document and selfie files must expire within 30 seconds.",
+      "location": "raw/stripe-identity-access-verification-results-2026-11-07.md:172"
+    },
+    {
+      "text": "Any webhook endpoints created with this key will stay active, even after the key is rolled.",
+      "location": "raw/stripe-identity-access-verification-results-2026-11-07.md:184"
+    },
+    {
+      "text": "for verifications submitted in the last 48 hours.",
+      "location": "raw/stripe-identity-access-verification-results-2026-11-07.md:201"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "lines 5–9",
+      "finding": "Routes to Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "api/identity, lines 1339–1350",
+      "finding": "Indexes API report/session operations and object reference, lacking the detailed access guide."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-reports-object.md",
+      "scope": "Report type and check results; May 2025 Basil Identity document output fields, lines 18–28",
+      "finding": "Documents nullable check fields and prior restricted-key/expansion scope of specific Basil additions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-api-identity-verification-sessions-object.md",
+      "scope": "Status and results, lines 21–29",
+      "finding": "Documents status and default expansion behavior, with no detailed permissions or duration guidance."
+    }
+  ],
+  "findings": [
+    "Prefer controlled Dashboard access or least PII. Sensitive API results require restricted credentials plus explicit field expansion (raw lines 9-51, raw lines 77-127).",
+    "Recent restricted-key and IP-restricted long-term access use separate permission sets. The 48-hour clock has processed vs submitted wording in the same capture (raw lines 33-36, raw lines 197-211).",
+    "Document/face images are File references. The FileLink needs to expire within 30 seconds, and compromised-key rotation leaves webhook endpoints active (raw lines 130-184)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "Session and Report references cover fields and some expansions. The PII access and key permissions, privacy requirements, image link duration and key response furnish distinct operational evidence.",
+  "proposed_routing": "Add wiki/sources/source-stripe-identity-access-verification-results.md under wiki/stripe-index.md#api/identity and link from wiki/sources/source-stripe-api-identity-verification-sessions-object.md#Status and results and wiki/sources/source-stripe-api-identity-verification-reports-object.md#Report type and check results.",
+  "uncertainties": [
+    "The recent window is described as processed at raw line 35 and submitted at raw line 201. The capture does not establish which timestamp governs the exact boundary.",
+    "The result table pairs the first/last name outputs with last_verification_report expansion, while the name example expands verified_outputs. Keep both documented scopes without treating the table as an observed request outcome."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/identity/access-verification-results documents controlled Dashboard access and minimum required PII. An ordinary secret key can read standard check results or certain details through verified_outputs and last_verification_report. Sensitive details such as date of birth, ID/document numbers, expiration and images require server-side requests with restricted API credentials and explicit field expansion (raw lines 91-100). The name row pairs verified_outputs fields with last_verification_report expansion while the example expands verified_outputs (raw lines 9-51, raw lines 53-75). The restricted key uses Identity Verification Results Read and Recent Detailed Verification Results Read, with Files Write if accessing images. Reports are created after all checks are processed (raw lines 77-127). Recent access is 48 hours, described as processed in one passage and submitted in another. For older data, restrict the key to production server IPv4 addresses or CIDR ranges, save the restrictions, then edit the key to add All Detailed Verification Results permission. The capture does not reconcile the clock (raw lines 33-36, raw lines 197-211). Document and selfie references resolve through a FileLink with expiry within 30 seconds. Stripe recommends sending only the short-lived FileLink URL to the client for display, avoiding server downloads or copies and redacting upon finishing the purpose where appropriate (raw lines 130-172). For a compromised key, roll and expire it immediately and check logs or security history. Existing webhook endpoints created with that key stay active (raw lines 176-190). Stripe asks the business to disclose its use of sensitive verification results in its privacy policy (raw lines 188-190). The guide shows no executed access or legal determination.",
+    "Q2": "https://docs.stripe.com/identity/access-verification-results merits source_required. Add wiki/sources/source-stripe-identity-access-verification-results.md at wiki/stripe-index.md#api/identity, linking the Session Status and results and Report Report type and check results sections. Existing API references describe fields and expansions. The dated guide adds actionable permissions, the recent versus long-term access distinction, short image URL lifetime and compromised-key behavior (raw lines 33-51, raw lines 77-100, raw lines 130-184, raw lines 197-211). Generic APIs and privacy/support links supply navigation (raw lines 192-217). Preserve the table-versus-example name expansion wording and the processed/submitted ambiguity rather than selecting a runtime timestamp or exposing sensitive data in the wiki (raw lines 17-36, raw lines 53-73, raw lines 197-211)."
+  }
+}

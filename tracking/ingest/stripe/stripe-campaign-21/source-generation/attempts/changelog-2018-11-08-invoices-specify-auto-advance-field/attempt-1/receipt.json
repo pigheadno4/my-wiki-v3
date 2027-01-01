@@ -1,0 +1,50 @@
+{
+  "job_id": "changelog-2018-11-08-invoices-specify-auto-advance-field",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Invoice object\"\ntype: source\ndate_ingested: 2026-12-01\ndate_updated: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/api/invoices/object\"\nraw_files:\n  - \"stripe-changelog-2018-11-08-invoices-specify-auto-advance-field-2026-11-07.md\"\n  - \"stripe-api-invoices-object-2026-11-07.md\"\ntags: [stripe, billing, invoices, api, payment-collection, invoice-payments]\n---\n\n## Overview\n\nThe November 7, 2026 [[stripe|Stripe]] invoice object has `status` values `draft`, `open`, `paid`, `uncollectible`, and `void`, with timestamps in `status_transitions`. The Create Preview endpoint's response uses an `upcoming_in` ID prefix. See [[source-stripe-api-invoices-create-preview]] for the separate preview contract (raw lines 113–119 and 341–354).\n\n## Amounts and retry tracking\n\n`amount_due` is the amount currently due. It can be zero because of a minimum charge or applicable customer credit, and it takes a positive starting balance into account. `amount_paid` is the amount actually paid and `amount_remaining` is the difference between due and paid. An overpayment is credited to the customer's credit balance. Request the includable `amount_paid_off_stripe` with `expand` to see the amount paid outside Stripe. Keep these separate from `total`, which is after discounts and taxes (raw lines 130–143 and 356–375).\n\n`attempt_count` tracks the retry schedule. Any payment attempt can count as the first attempt; subsequent manual attempts do not advance the schedule. After a non-retryable failure, automatic retries can remain scheduled and the counter can increase, while execution requires a new payment method. `attempted` separately says whether a payment attempt occurred, and `next_payment_attempt` is null for `send_invoice` (raw lines 151–155 and 293–294).\n\n## Finalization and customer snapshot\n\n- `auto_advance=false` requires an explicit action for state advancement. The nullable `automatically_finalizes_at` is a future schedule for a draft. Use the `finalized_at` transition for the actual finalization time (raw lines 157–164 and 353–354).\n- Customer address, email, name, phone, shipping and tax details mirror the Customer until the invoice is finalized, after which the object reference says they stop updating. `hosted_invoice_url` and `invoice_pdf` are null before finalization (raw lines 214–237 and 269–273). See [[source-stripe-invoicing-link#Hosted URL and Invoice Status]].\n- `last_finalization_error` describes the prior finalization attempt and clears on successful finalization (raw lines 278–279). See [[source-stripe-api-invoices#Collection and customer credit]] for the family timing scope and [[stripe-subscriptions-invoices#Working with the draft window]] for the subscription workflow.\n\n## November 2018 invoice automatic collection change\n\nThe [November 8, 2018 changelog note](https://docs.stripe.com/changelog/2018-11-08/invoices-specify-auto-advance-field), captured November 7, 2026, deprecates the Invoice `closed` Boolean in favor of `auto_advance`. To prevent automatic collection, the documented replacement for `closed=true` is `auto_advance=false` (raw lines 9–13).\n\nThe REST matrix lists `closed` as removed on both the Invoice object and Invoice Update. Those links point to `2024-06-20` references, while the historical REST upgrade example uses `Stripe-Version: 2018-11-08` (raw lines 17–22 and 75–82). The dated mapping concerns automatic collection. See [[source-stripe-subscriptions-invoices#Update an Invoice|Update an Invoice]] for the separate current request and finalization scope, and [[source-stripe-api-changelog#2018|Stripe API Changelog for 2018]] for release navigation.\n\n## Payments and line collections\n\nBoth `payments` and the nullable `confirmation_secret` are includable through `expand`. The latter is described as currently containing the client secret of the PaymentIntent created during invoice finalization. That field description does not resolve the PaymentIntent-creation scope documented at [[source-stripe-billing-apis#Billing object chain]]. The non-live draft fixture includes an empty `payments` collection, while the field schema says it is not returned by default. Use [[source-stripe-api-invoice-payment-list]] for the separate allocation collection and [[source-stripe-api-invoices-attach-payment]] for attaching a payment (raw lines 60–99, 196–197 and 305–309).\n\n`lines` lists pending Invoice Items, including prorations, in reverse chronological order, then subscription items in reverse chronological order, then items added after invoice creation in chronological order. See [[source-stripe-subscriptions-invoices#Retrieve all invoice line items]] for the full line collection (raw lines 284–285).\n\n- [[raw/stripe-changelog-2012-10-26-invoices-include-invoice-line-items-sublist-2026-11-07]] — 2012-10-26 historical Stripe API change. Invoices now include a sublist of invoice line items.\n\n- [[raw/stripe-changelog-2015-04-07-changes-sorting-order-lines-invoices-2026-11-07]] — 2015-04-07 historical Stripe API note. Changes the sorting order of lines for invoices.\n\n- [[raw/stripe-changelog-2015-09-23-invoice-charge-field-reflect-latest-charge-2026-11-07]] — 2015-09-23 historical Stripe API note. The charge field now always reflects the latest charge on invoices.\n\n- [[raw/stripe-changelog-2015-09-23-invoices-no-longer-include-payment-field-2026-11-07]] — 2015-09-23 historical Stripe API note. Invoices no longer include the payment property.\n\n## Raw Sources\n\n- [[raw/stripe-changelog-2018-11-08-invoices-specify-auto-advance-field-2026-11-07|November 8, 2018 Invoice automatic collection change, captured November 7, 2026]]\n- [[raw/stripe-api-invoices-object-2026-11-07|Invoice object, captured 2026-11-07]]\n",
+  "quotes": [
+    {
+      "text": "Deprecates `closed` in favor of the more specific `auto_advance` field.",
+      "location": "raw/stripe-changelog-2018-11-08-invoices-specify-auto-advance-field-2026-11-07.md:9"
+    },
+    {
+      "text": "Where you might have set `closed=true` on invoices in the past, set it to `auto_advance=false`.",
+      "location": "raw/stripe-changelog-2018-11-08-invoices-specify-auto-advance-field-2026-11-07.md:9"
+    },
+    {
+      "text": "to prevent automatic collection.",
+      "location": "raw/stripe-changelog-2018-11-08-invoices-specify-auto-advance-field-2026-11-07.md:13"
+    },
+    {
+      "text": "`closed` | Removed",
+      "location": "raw/stripe-changelog-2018-11-08-invoices-specify-auto-advance-field-2026-11-07.md:21"
+    },
+    {
+      "text": "`Stripe-Version: 2018-11-08`",
+      "location": "raw/stripe-changelog-2018-11-08-invoices-specify-auto-advance-field-2026-11-07.md:79"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "changelog-2018-11-08-invoices-specify-auto-advance-field-invoice-collection-history",
+        "target_path": "wiki/concepts/stripe-subscriptions-invoices.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Working with the draft window",
+        "proposed_markdown": "- [[source-stripe-api-invoices-object#November 2018 invoice automatic collection change|November 2018 Invoice change]] — dated migration from `closed=true` to `auto_advance=false` to prevent automatic collection.",
+        "quote_indexes": [
+          0,
+          1,
+          2
+        ],
+        "warnings": []
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-changelog-2018-11-08-invoices-specify-auto-advance-field-2026-11-07.md",
+  "raw_sha256": "10462ce8d7df80290406a2b3a33d55e8851a6b203bc2767cb15679bdda06d166",
+  "status": "candidate_ready"
+}

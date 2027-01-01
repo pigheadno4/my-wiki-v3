@@ -1,0 +1,53 @@
+{
+  "job_id": "billing-subscriptions-quantities",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Stripe — Set Product or Subscription Quantities\"\ntype: source\ndate_ingested: 2026-12-01\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/billing/subscriptions/quantities\"\nraw_files:\n  - \"stripe-billing-subscriptions-quantities-2026-11-07.md\"\ntags: [stripe, billing, subscriptions, pricing, quantity]\n---\n\n## Choose one Subscription or several\n\nThe November 7, 2026 [[stripe|Stripe]] guide separates multiple Prices on one Subscription, quantities of one item, and separate Subscriptions for one Customer. A multi-item Subscription combines same-currency Prices onto one invoice for the covered billing period and collects a single payment. Set an item’s `price` and pass `quantity` when it differs from one. The response fixture illustrates item-level Price and quantity. Its nested item `subscription` IDs differ from the outer Subscription ID, so use the fixture for field shape rather than identifier matching (raw lines 7–28, 30–117 and 120–130).\n\nFixed-price recurring service is billed at the beginning of the period. At renewal, a mixed fixed-and-metered example combines fixed service for the new period with metered usage from the prior period. For differing intervals, consult [[source-stripe-subscriptions-mixed-interval]]. A multi-product Subscription also supports discounts, taxes and trials. The capture shows subscription-level configuration and separately says a discount can target a specific item (raw lines 120–147).\n\n> [!warning] Contradiction\n> This guide gives a Subscription capacity of up to **100 items in flexible billing mode** and **20 in classic** (Quantities raw line 128). The separately captured [[source-stripe-api-subscriptions-create#Overview|Subscription Create API]] describes its required `items` request array as up to **20** without a mode qualification ([[raw/stripe-api-subscriptions-create-2026-11-07|Create API raw]] lines 252–253). The captures leave the maximum for a single flexible-mode Create request unresolved.\n\n## Licensed quantity, tiers and transformation\n\nExplicit item quantity belongs to Prices where `recurring[usage_type]=licensed`. Per-seat billing can use one unit Price multiplied by the item quantity. A change in quantity can prorate, and tiered pricing is a separate way to vary per-seat cost at a threshold (raw lines 150–174).\n\nPrice `transform_quantity` divides the reported value and rounds before applying per-unit pricing. It requires `billing_scheme=per_unit` and is incompatible with tiered pricing. The licensed example divides by 5 and rounds up, so 6 users produce two billable units. The metered example transforms usage at the end of the period, dividing by 1,000 and rounding down. That is a Metered Price calculation distinct from supplying an explicit licensed item quantity (raw lines 176–228).\n\n## Independent Subscriptions and Customer lookup\n\nSeparate Subscription create calls for one Customer yield independent Subscription IDs, state, billing periods, invoices and charges, even when they use the same Price. Use one item quantity instead if the units should share the same Subscription (raw lines 230–254).\n\nThe guide illustrates the Customer’s `subscriptions` property as a list, while the [[source-stripe-api-customers-object#Response details|Customer Object reference]] describes it as an includable field omitted by default and requested with `expand`. Use the fixture for list shape and the object reference for the expansion contract (Quantities raw lines 256–292; [[raw/stripe-api-customers-object-2026-11-07|Customer Object raw]] lines 133–134).\n\n## Related Pages\n\n- [[stripe-subscriptions#Extensions]] — multi-product subscriptions and recurring pricing.\n- [[source-stripe-api-subscriptions-create#Overview]] — endpoint-specific Create request.\n- [[source-stripe-recurring-pricing-models#Pricing models]] — per-seat, tiered and usage-based pricing.\n- [[source-stripe-per-seat-pricing#Key API Difference from Flat Rate]] — item quantity.\n- [[source-stripe-subscriptions-prorations]] — quantity and price change prorations.\n- [[source-stripe-api-subscriptions-list]] — query Subscription objects directly.\n\n## Raw Sources\n\n- [[raw/stripe-billing-subscriptions-quantities-2026-11-07|Stripe guide captured November 7, 2026]]\n",
+  "quotes": [
+    {
+      "text": "all the prices for those products must use the same currency.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:126"
+    },
+    {
+      "text": "A subscription with flexible billing mode supports up to 100 subscription items, while a subscription with classic billing mode supports up to 20 subscription items.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:128"
+    },
+    {
+      "text": "You can only specify a quantity when creating a subscription with a `recurring[usage_type]` of `licensed`.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:156"
+    },
+    {
+      "text": "It’s incompatible with tiered pricing.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:203"
+    },
+    {
+      "text": "Each subscription has its own separate billing period, invoice, and charge, even if the underlying prices have the same billing period.",
+      "location": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md:232"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "concepts": [
+      {
+        "update_id": "billing-subscriptions-quantities-quantity-scope",
+        "target_path": "wiki/concepts/stripe-subscriptions.md",
+        "anchor": "## Extensions",
+        "update_kind": "durable_fact",
+        "proposed_markdown": "- **Item quantity and grouping**. One Subscription groups same-currency Prices on an invoice, while separate Subscriptions keep independent billing periods, invoices and charges. Explicit quantity applies to licensed Prices. The Quantities guide lists 100 flexible and 20 classic items. The generic Create reference describes an up-to-20 request array, leaving the limit for one flexible Create request unresolved. See [[source-stripe-billing-subscriptions-quantities]].",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "warnings": [
+          "Quantities guide raw line 128 versus Subscription Create API raw lines 252–253. Preserve the distinct product-capacity and request-array wording."
+        ]
+      }
+    ],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/stripe-billing-subscriptions-quantities-2026-11-07.md",
+  "raw_sha256": "c6106395d64a432a177039f6f232b497f0f5180f78db566342c9df0da7dfd68e",
+  "status": "candidate_ready"
+}

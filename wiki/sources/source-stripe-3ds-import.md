@@ -2,14 +2,31 @@
 title: "Stripe Docs — Import 3D Secure results"
 type: source
 date_ingested: 2026-05-08
-date_updated: 2026-11-22
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/payment-intents/three-d-secure-import"
 raw_files:
+  - "stripe-payments-payment-intents-three-d-secure-import-2026-12-29.md"
+  - "stripe-changelog-clover-2026-01-28-3d-secure-version-support-2026-11-07.md"
   - "stripe-payments-payment-intents-three-d-secure-import-2026-11-07.md"
   - "stripe-3ds-import-2025.md"
 tags: [stripe, 3d-secure, 3ds-import, travel, cryptogram, cartes-bancaires, pci-dss, exemption]
 ---
+
+## December 29, 2026 · Import 3D Secure results
+
+Import external 3DS authentication into a Stripe `PaymentIntent` for a payment or a `SetupIntent` for future payments. Before importing, review the card network rules and your 3DS provider’s documentation. You are responsible for compliance and may reuse a cryptogram only when the applicable network rules allow it.
+
+- Match `three_d_secure` values exactly to the provider’s results. Create and confirm a `PaymentIntent` in one call with card details or a PaymentMethod ID. Set `confirm=true` and `error_on_requires_action=true` to prevent another 3DS request during a soft decline. For payment shortly after tokenization, use raw card data, subject to Stripe’s PCI DSS validation, review and additional controls.
+- For future payments, create and confirm a `SetupIntent` with a non-payment authentication cryptogram and card details or a PaymentMethod ID. For Cartes Bancaires processing, explicitly specify `network=cartes_bancaires` and supply `cb_avalgo` for cryptogram imports.
+
+The November 7, 2026 guide went directly from provider-value matching to payment instructions (lines 37–45). The December 29, 2026 guide adds an explicit cryptogram reuse restriction and assigns compliance responsibility to the importer (lines 37–49). Both PaymentIntent `confirm` links now point to PaymentIntent creation instead of SetupIntent creation. The confirmation and soft-decline instructions stayed the same (November 7 lines 43–45, 70–72 and December 29 lines 47–49, 74–76).
+
+Evidence — [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29|Import 3D Secure results, December 29]] · December 29, 2026 lines 16–41 cover markets, matching and reuse, 43–117 cover payment and setup, 119–220 cover exemptions and Cartes Bancaires, and 279–291 cover raw card access and pricing.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -27,6 +44,12 @@ The May 8 and November 7, 2026 guides cover importing external 3DS results into 
 3. **SetupIntent for future payments.** Create and confirm a SetupIntent with a non-payment authentication cryptogram and either card details or a PaymentMethod ID. Both captures show `confirm=true` on this setup path.
 
 The `three_d_secure` parameters must exactly match the external provider's values. The examples use `payment_method_options.card.three_d_secure` with version, ECI, cryptogram and transaction ID. The two PaymentIntent import directions specify `confirm=true` and `error_on_requires_action=true` to prevent Stripe from attempting 3DS during a soft decline. Both captures' PaymentIntent instructions link the `confirm` label to a SetupIntent reference, while the prose and examples identify PaymentIntent create-and-confirm. The SetupIntent example does not use the soft-decline flag. November changes example language from Node.js to cURL and includes sample return URLs, with no general parameter or payment-method-default change established by those examples.
+
+### January 2026 Clover 3D Secure version support
+
+The January 28, 2026 Clover release lets external 3D Secure Import accept `2.3.0` and `2.3.1` at `payment_method_options.card.three_d_secure.version` for PaymentIntents and SetupIntents. It retains `1.0.2`, `2.1.0` and `2.2.0`. Stripe says importing the two newer versions previously failed validation. The notice gives no exact error code, provider or account entitlement, evidence of an authorization outcome, or native or [[source-stripe-standalone-3ds|Standalone 3DS]] version negotiation contract. (January changelog lines 9–15.)
+
+The REST row labels PaymentIntent and SetupIntent Create, Update and Confirm inputs, plus Charge and SetupAttempt `payment_method_details.card.three_d_secure` readback. All its hyperlinks go to Charge object anchors, so operation coverage comes from the labels and the import prose. PHP lists the two readback bindings, Java lists the Intent input bindings, and Python and Node.js list both groups. Ruby, Go and .NET are marked unaffected in their change tables. The direct REST upgrade uses `Stripe-Version: 2026-01-28.clover`. See [[stripe-3d-secure#Import 3DS Results (External Auth)|external 3DS import]] and [[source-stripe-api-changelog#Named release families and preview companions|Clover release navigation]]. (Lines 19–70.)
 
 ## Exemption import
 
@@ -64,5 +87,8 @@ For an SCA exemption granted over 3DS, supply `cb_exemption`, `exemption_indicat
 
 ## Raw Sources
 
+- [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-12-29|December 29, 2026 · Import 3D Secure results]]
+
+- [[raw/stripe-changelog-clover-2026-01-28-3d-secure-version-support-2026-11-07|January 28, 2026 Clover external 3D Secure version support changelog]]
 - [[raw/stripe-payments-payment-intents-three-d-secure-import-2026-11-07|November 7, 2026 full guide]]
 - [[raw/stripe-3ds-import-2025|May 8, 2026 full guide]]

@@ -42,3 +42,6 @@ tags: [stripe, wallets, cash-app-pay, checkout, elements, direct-api, ios, andro
 ## Related raw API references
 
 - [[raw/stripe-payments-cash-app-pay-accept-a-payment-2026-11-07|Cash App Pay acceptance variant index, 2026-11-07]] — navigation only: Checkout; Elements with Checkout Sessions or Payment Intents; Direct API; iOS; Android; React Native. Variant bodies were not in this pin.
+
+- [[raw/stripe-js-payment-intents-confirm-cashapp-payment-2026-11-07]] — November 2026 raw reference — Confirm a Cash App Pay payment.
+

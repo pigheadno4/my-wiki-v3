@@ -33,6 +33,8 @@ Stripe’s May 8, 2026 guide documents six ways to accept Satispay. The customer
 
 **Testing.** The May Elements variants describe a sandbox page for approving or declining a test payment. Live mode redirects to Satispay without the sandbox choices.
 
+- [[raw/stripe-changelog-basil-2025-05-28-satispay-capture-method-option-2026-11-07]] — 2025-05-28.basil reference. Satispay-specific PaymentIntent capture_method option and listed REST branches.
+
 ## Error Codes
 
 | Error code | Action |

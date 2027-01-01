@@ -1,0 +1,534 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "d7b6b6f11ba8940031dc85ef1f952040fe896d5afd5e4352b6df7f127ba5e045",
+    "decision_checks": {
+      "baseline": "16e0d1eb33296362c2f3716f3457ebb4406a3c6d68c7abd6ef7bc6e79c0a73da",
+      "candidate": "b93a50208fdc5410d208cf89348654561d55a12e8a6553afab328218ad31f4ba",
+      "helpers": {
+        "scripts/stripe_decision_review.py": "e0a2b4e99396baaa969ef96e159a888917194645f3bccb1035f190a98ba0bd00",
+        "scripts/stripe_merge_queue.py": "14b7a9786e7e1da0443f9a99a0c6b99a8d844cad9907318f8472b01f5bcfb31f"
+      },
+      "aliases": [
+        [
+          "Move funds between customer cash balances"
+        ],
+        [
+          "move-balance",
+          "move balance"
+        ],
+        [
+          "Verify incoming bank transfer funds"
+        ],
+        [
+          "verify-incoming-funds",
+          "verify incoming funds"
+        ]
+      ],
+      "previous_locations": {},
+      "locations": {
+        "move funds between customer cash balances": [
+          [
+            124,
+            "## December 2026 documentation"
+          ]
+        ],
+        "verify incoming bank transfer funds": [
+          [
+            125,
+            "## December 2026 documentation"
+          ]
+        ]
+      },
+      "advisories": [],
+      "source_decisions": {
+        "S3861": {
+          "operation": "Move funds between customer cash balances",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Stripe guide describes a Dashboard-only private preview. Request access using the email form. Submission alone does not enable access. Stripe reviews the request, and you need enabled access, the Admin or Operator role and permission to edit customers (lines 11, 17, 27–29). Both customers must belong to the same Stripe account and their cash balances must use the same currency. Move only available incoming bank transfer funds within the source customer’s available balance. Unreconcile any funds already applied to a payment or invoice first (lines 35–43). On the customer who received the misdirected transfer, open **Payment methods** → **Cash Balance** → **⋯** → **Move balance**. Select incoming funding with a positive available amount, keep the full available amount or reduce it, choose the destination customer, click **Review**, confirm the details and click **Submit** (lines 52–58). After the transfer, both customers’ transaction lists show the movement. The destination customer’s cash balance holds the funds available for reconciliation to a payment or invoice (lines 65–67).",
+          "limitation_or_failure": "In Stripe’s December 29, 2026 Dashboard-only private preview, requesting access does not enable it automatically. You need enabled access after Stripe review, the Admin or Operator role and permission to edit customers (lines 11, 17, 29). Both customers must be on the same Stripe account with same-currency cash balances, and the move cannot exceed the source customer’s available cash balance (lines 35–37). Only incoming bank transfer funding with a positive available amount appears. If Stripe already applied the funds to a payment or invoice, unreconcile them first to restore availability on the source customer, then use **Move balance** to move all or part of the available funding (lines 43, 52–58). The funds become available for reconciliation on the destination customer. Bank transfer fees apply at reconciliation, so reconciling the moved funds again can incur the fee twice (lines 65–71). If customers usually send payments to a single VBAN, consider setting the source customer to manual reconciliation to prevent automatic application before you can move misdirected funds (line 73).",
+          "review": "Topic change. Concept line 21 says cash balances can only fund future payments or be returned to the customer’s bank account. Qualify this restriction with the December 29, 2026 Dashboard-only private preview for correcting misdirected bank transfers. Users with enabled access, the Admin or Operator role and customer edit permission can move available incoming funds between same-account, same-currency customer cash balances within the source balance limit. Previously applied funds must first be unreconciled (raw lines 7, 11, 17, 27–29, 35–43 and 65–67). The new source and both standalone answers are independently grounded. They preserve access restrictions, funding eligibility, the full-amount default and partial-move option, destination availability, potential repeat fees and optional manual reconciliation where relevant. All five quotes and evidence locators match the capture. The reciprocal caption accurately identifies the distinct operational guide and its preview scope. The existing topic owns this route and needs no new definition. The local checks report no additional findings."
+        },
+        "S3866": {
+          "operation": "Verify incoming bank transfer funds",
+          "actor_conditions_exceptions_outcome": "The December 29, 2026 Stripe guide covers users with private preview access. Enter your email to request access. Review sender metadata before the transfer becomes available in the customer’s cash balance (lines 9–24). In the Dashboard, select the customer’s cash balance for the transfer currency, open the `pending` transaction, check the amount and sender details, then toggle approval or decline (lines 28–35). For the API, use `2026-07-29.preview` or a later supported preview version for both the event destination and requests. Listen for `customer_cash_balance_transaction.pending_creation`, review `data.object`, save its `id` and use the customer and transaction IDs to approve or decline (lines 40–53, 58–65). Approval sets `approved`, emits `customer_cash_balance_transaction.created` and makes funds available for reconciliation to a PaymentIntent or invoice. Declining sets `declined`, emits `customer_cash_balance_transaction.declined` and starts an automatic return. Successful return sets `returned` and emits `customer_cash_balance_transaction.returned` (lines 21–24, 56, 67–69).",
+          "limitation_or_failure": "In Stripe’s December 29, 2026 private preview for incoming bank transfers, check the original cash balance transaction’s status when a reversal occurs. In either the Dashboard or API flow, a reversal while `pending` sets `pending_reversed` and you can no longer approve or decline. For `approved` funds, follow the normal funding reversal flow. For `declined` funds, Stripe aborts the return to prevent a duplicate (lines 9–11, 26–28, 40–42, 71–77). A decline alone does not confirm sender receipt. Stripe estimates approximately 7 business days for ACH returns and 2 business days for wire returns through the originating network. Check for `returned` in the Dashboard or subscribe to `customer_cash_balance_transaction.returned` for confirmation. The API flow requires `2026-07-29.preview` or a later supported preview version for both the event destination and requests (lines 36–42, 67–69).",
+          "review": "Topic clear. The existing reconciliation guidance remains compatible with this private preview for reviewing transfers before funds become available. The December 29 capture independently supports the source and both standalone answers. Lines 9–24 establish access and purpose, lines 26–56 establish Dashboard and API actions, version requirements and approval outcomes, and lines 58–69 distinguish decline from successful return and give approximate network-specific timings. Lines 71–77 support all three reversal outcomes, including loss of approval and decline options after a pending reversal. All five quotes match their cited lines. The provenance, locators and reciprocal caption are accurate. The guide warrants a separate source under December 2026 documentation. No definition change is needed. The local checks raised no findings, and independent review found no material issues."
+        }
+      },
+      "repairs": [
+        {
+          "topic": "wiki/concepts/stripe-customer-balance.md",
+          "topic_baseline": "16e0d1eb33296362c2f3716f3457ebb4406a3c6d68c7abd6ef7bc6e79c0a73da",
+          "line": 21,
+          "old": "**Constraints**: cannot be topped up directly; not a digital wallet or e-money; can only be used for future payments or returned to the customer's bank account.",
+          "new": "**Constraints.** A cash balance cannot be topped up directly. It funds future payments or returns to the customer’s bank account and is neither a digital wallet nor e-money. The Dashboard-only [[source-stripe-payments-customer-balance-move-balance#December 29, 2026 · Move funds between customer cash balances|private preview for misdirected bank transfers]] lets an Admin or Operator with enabled access and customer edit permission move available incoming funds between customers on the same Stripe account in the same currency, up to the available source balance. Unreconcile any funds already applied to a payment or invoice first.",
+          "evidence": {
+            "S3861": {
+              "7": "Move a bank transfer payment to the correct customer when funds arrive on the wrong cash balance.",
+              "11": "> Moving funds between customer cash balances is available in private preview through the Dashboard only. Request access using the form. Stripe reviews your request before enabling access.",
+              "17": "Enter your email address to request Dashboard-only access. Submitting a request doesn't automatically enable the feature.",
+              "29": "You must have [access to this feature](https://docs.stripe.com/payments/customer-balance/move-balance.md#request-access), the Admin or Operator role, and permission to edit customers to move funds between customer cash balances.",
+              "35": "- Both customers belong to the same Stripe account.",
+              "36": "- Both customer cash balances use the same currency.",
+              "37": "- The amount you move doesn’t exceed the source customer’s available cash balance.",
+              "43": "You can only move available funds from an incoming bank transfer. If Stripe already applied the funds to a payment or invoice, [unreconcile the funds](https://docs.stripe.com/payments/customer-balance/reconciliation.md) to return them to the source customer’s cash balance before continuing."
+            }
+          },
+          "prepared": "2026-12-30T13:45:36+00:00"
+        }
+      ],
+      "dispositions": []
+    },
+    "contributors": {
+      "S3861": "b3eb9d6d4dc42c57d06134afe9a9577805ba947f4efccd2d55f259eceef9eaf7",
+      "S3866": "a61045d126d6a24dff1f543a65f1a0e2a915f729bed993abe1124453d64df035"
+    },
+    "outputs": {
+      "wiki/sources/source-stripe-payments-customer-balance-move-balance.md": "c9421ecde45cc6faf8119c07c865644235866f8ea0d416575aac01f76070ab02",
+      "wiki/sources/source-stripe-payments-customer-balance-verify-incoming-funds.md": "c27affb30d4f376667471f7c730c9d2d70b59455ff2fae6479ee678dff165de3",
+      "wiki/concepts/stripe-customer-balance.md": "b93a50208fdc5410d208cf89348654561d55a12e8a6553afab328218ad31f4ba"
+    },
+    "changes": {
+      "wiki/concepts/stripe-customer-balance.md": {
+        "before": "16e0d1eb33296362c2f3716f3457ebb4406a3c6d68c7abd6ef7bc6e79c0a73da",
+        "after": "b93a50208fdc5410d208cf89348654561d55a12e8a6553afab328218ad31f4ba",
+        "patch": "--- \n+++ \n@@ -16,11 +16,11 @@\n \n ## Cash Balance\n \n Funds flow in when customers overpay via bank transfer or when transfers aren't automatically reconciled. Each customer can hold cash balances in multiple currencies (one per accepted bank transfer currency).\n \n-**Constraints**: cannot be topped up directly; not a digital wallet or e-money; can only be used for future payments or returned to the customer's bank account.\n+**Constraints.** A cash balance cannot be topped up directly. It funds future payments or returns to the customer’s bank account and is neither a digital wallet nor e-money. The Dashboard-only [[source-stripe-payments-customer-balance-move-balance#December 29, 2026 · Move funds between customer cash balances|private preview for misdirected bank transfers]] lets an Admin or Operator with enabled access and customer edit permission move available incoming funds between customers on the same Stripe account in the same currency, up to the available source balance. Unreconcile any funds already applied to a payment or invoice first.\n \n **Refund and return routes**: A bank-transfer payment refunded to the Customer cash balance through the Dashboard succeeds immediately and is free; this differs from returning available cash balance to the customer's bank. For the latter, [[source-stripe-bank-transfers-refunds]] documents a Refund with `origin: 'customer_balance'`, Customer ID, amount, and currency, or a Dashboard flow. An unprocessed return can be canceled through the Dashboard before bank details arrive, crediting the amount back to available cash balance. Bank-directed Refunds can require details and pass through `requires_action` and `pending`; those states do not show customer receipt. The captured guide has unresolved 45-day clock and post-failure funds-location wording (new raw lines 19, 49, 54; old raw lines 18, 52, 57).\n \n **Retrieve**: expand `cash_balance` on the Customers API. A Customers v1 customer uses its `cus_` ID; a customer-configured Accounts v2 Account uses its `acct_` ID as the path parameter at `GET /v1/customers/acct_xxxxx`. The November 2026 guide says Accounts v2 was generally available for Connect users, in public preview for other Stripe users, and required a preview API version for preview participants. The May Node.js example uses `stripe.customers.retrieve(id, { expand: ['cash_balance'] })`. See [[source-stripe-customer-balance]] for the dated route. Separately, the November funding-instructions guide uses a customer-configured Account ID at `/v1/customers/acct_xxxxx/funding_instructions`; this is a funding-instructions route, not cash-balance retrieval, and does not establish account-specific access. See [[source-stripe-customer-balance-funding-instructions]].\n \n@@ -119,7 +119,10 @@\n - [[source-stripe-customer-balance-funding-instructions]] — May/November 2026 funding-instructions guide: Customer/API address shapes, UK CHAPS table addition, Accounts v2 customer-configured Account route, SEPA VBAN limit, and dated ownership-letter route\n - [[source-stripe-bank-transfers-refunds]] — bank-transfer payment refunds, available cash-balance returns, cancellation boundaries, and captured 45-day wording conflict\n \n ## December 2026 documentation\n \n+- [[source-stripe-payments-customer-balance-move-balance#December 29, 2026 · Move funds between customer cash balances|Move funds between customer cash balances]] — December 29, 2026 Stripe Dashboard-only private preview guide for Admins or Operators with customer edit permission to move available misdirected bank transfer funds between same-account, same-currency customer cash balances.\n+- [[source-stripe-payments-customer-balance-verify-incoming-funds#December 29, 2026 · Verify incoming bank transfer funds|Verify incoming bank transfer funds]] — December 29, 2026 Stripe private preview guide to reviewing pending bank transfers in the Dashboard or API before approving funds for cash-balance reconciliation or declining them for automatic return.\n+\n - [[source-stripe-customer-balance#December 29, 2026 · Customer balance|Customer balance]] — December 2026 Stripe Customer balance guide on choosing cash or invoice credit and enabling bank transfers before creating a cash-balance PaymentIntent.\n - [[source-stripe-customer-balance-reconciliation#December 29, 2026 · Reconciliation|Reconciliation]] — December 2026 Stripe reconciliation guide for checking Dashboard cash-balance eligibility and full remaining coverage before funding a Connect invoice."
+      }
+    },
+    "evidence": {
+      "S3861": "3375ed9fc7e3fd56db366927de0f80f987361969d40c1f4d6be43ecdef4ed086",
+      "S3866": "52659b80175edb33dc489197507abaffd681279d2e75b37e8ff78a7c2dfa8f73"
+    }
+  },
+  "merge/1/prepared.json": {
+    "key": "0b2adff32e42ebd9b619dc14a2a3a2318a24c3060fc6c7194bbd27d43d79f4af",
+    "checksum": "ea7e3a46543bfb94c03bc48692a1d348a391b13b30d691003d002aaab1ac909c",
+    "packet": "d7b6b6f11ba8940031dc85ef1f952040fe896d5afd5e4352b6df7f127ba5e045",
+    "index": "611fe2f0f2bfd0a8557aa4ef734685d2f85aa181494f64744ddca98810b2f10a",
+    "findings": [],
+    "witnesses": {},
+    "unresolved": [],
+    "locations": 92,
+    "owners": [
+      "S3861",
+      "S3866"
+    ],
+    "start": 1830108.327028583,
+    "ready": 1830108.369428583
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "The revised cash-balance constraints resolve the previous exclusivity conflict and preserve the Dashboard-only preview, access permissions, same-account and currency requirements, available-funds limit and prior unreconciliation requirement. The linked guide retains the potential repeat fee. Both dated captions accurately distinguish moving available misdirected funds from reviewing pending transfers. The verification guide preserves API version requirements, approval versus reconciliation, decline versus successful return, and reversal exceptions. Existing reconciliation, refund, invoice-credit and historical Accounts v1/v2 guidance remains compatible with both previews. No material contradictions or navigation errors remain.",
+    "required_changes": []
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-30T13:49:28+00:00",
+    "job": "S3861",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5da1463426b1ec598bd5a256277b5aabfcbe73ae7d75bf49e574c8c9a53fc8b0",
+    "deadline": 165,
+    "bytes": 70981,
+    "thread_sha256": "91f01f17dd42e78ad8fa4f7f30a0f95e046a786b89f716b59d26b3b200ad739a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24288,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 138,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:49:39+00:00",
+    "elapsed": 11.558665083022788,
+    "answer": "16cd05f6b6a7a429702099fca3bedc597b9e0392e38503ffd6b15df129cb4e82"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:49:28+00:00",
+    "job": "S3861",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "5da1463426b1ec598bd5a256277b5aabfcbe73ae7d75bf49e574c8c9a53fc8b0",
+    "deadline": 165,
+    "bytes": 70981,
+    "thread_sha256": "91f01f17dd42e78ad8fa4f7f30a0f95e046a786b89f716b59d26b3b200ad739a",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24288,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 138,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:49:39+00:00",
+    "elapsed": 11.558665083022788,
+    "answer": "16cd05f6b6a7a429702099fca3bedc597b9e0392e38503ffd6b15df129cb4e82"
+  },
+  "merge/approved.json": {
+    "attempt": 1,
+    "packet": "d7b6b6f11ba8940031dc85ef1f952040fe896d5afd5e4352b6df7f127ba5e045",
+    "outputs": {
+      "wiki/sources/source-stripe-payments-customer-balance-move-balance.md": "c9421ecde45cc6faf8119c07c865644235866f8ea0d416575aac01f76070ab02",
+      "wiki/sources/source-stripe-payments-customer-balance-verify-incoming-funds.md": "c27affb30d4f376667471f7c730c9d2d70b59455ff2fae6479ee678dff165de3",
+      "wiki/concepts/stripe-customer-balance.md": "b93a50208fdc5410d208cf89348654561d55a12e8a6553afab328218ad31f4ba"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "The revised cash-balance constraints resolve the previous exclusivity conflict and preserve the Dashboard-only preview, access permissions, same-account and currency requirements, available-funds limit and prior unreconciliation requirement. The linked guide retains the potential repeat fee. Both dated captions accurately distinguish moving available misdirected funds from reviewing pending transfers. The verification guide preserves API version requirements, approval versus reconciliation, decline versus successful return, and reversal exceptions. Existing reconciliation, refund, invoice-credit and historical Accounts v1/v2 guidance remains compatible with both previews. No material contradictions or navigation errors remain.",
+      "required_changes": []
+    }
+  },
+  "source/1/checks.json": {
+    "job": "S3861",
+    "stage": "source",
+    "raw_sha256": "c6fbba18d5881f756bd2394525b71b0b43d5b1daa4877d3bcf8282315b954aea",
+    "result_sha256": "418066c8f11c484527059ebd5d7ef2e771168c5de716b0cf22163654c7f01ba3",
+    "findings": []
+  },
+  "source/1/first-pass.json": {
+    "attempt": 1,
+    "job": "S3861",
+    "receipt": "f6cc93dd15cdbe8644676e778d4ad8cc5d7c12310cb7635abc816e769e2a2123",
+    "cues": "05367751d1f12b71d6b66eb7646e442d6d83b2f4c86be4a11cc89aa85f00a883",
+    "findings": [],
+    "seconds": 0.001281167147681117
+  },
+  "source/1/handoff.json": {
+    "ready": 1829809.603244666,
+    "suffix": "4fe6d7f6903299956a3b7c5006ae68bd3d4883e4603642d0707c9cf8908deed1",
+    "adapter": "a56844826c89a25c54a93cef69c6999c2cc9bc4e0e48a0491b13af21f5de93ab",
+    "receipt": "f6cc93dd15cdbe8644676e778d4ad8cc5d7c12310cb7635abc816e769e2a2123",
+    "input": "e6d83b3f485eeaf3bb402d194c8de56bda3c4253d1aa9ceca7f144383c3bfa82"
+  },
+  "source/1/input.json": {
+    "job_id": "S3861",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-payments-customer-balance-move-balance.md",
+    "canonical_url": "https://docs.stripe.com/payments/customer-balance/move-balance",
+    "raw_path": "raw/stripe-payments-customer-balance-move-balance-2026-12-29.md",
+    "raw_sha256": "c6fbba18d5881f756bd2394525b71b0b43d5b1daa4877d3bcf8282315b954aea",
+    "concept": "stripe-customer-balance",
+    "source_baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "concept_baseline": "16e0d1eb33296362c2f3716f3457ebb4406a3c6d68c7abd6ef7bc6e79c0a73da"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S3861",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Move funds between customer cash balances\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-customer-balance]\ncanonical_url: \"https://docs.stripe.com/payments/customer-balance/move-balance\"\nraw_files:\n  - \"stripe-payments-customer-balance-move-balance-2026-12-29.md\"\n---\n\n## December 29, 2026 · Move funds between customer cash balances\n\nStripe’s December 29, 2026 guide describes a Dashboard-only private preview for correcting a bank transfer sent to another customer’s virtual bank account number (VBAN). The moved funds become available in the correct customer’s cash balance for subsequent reconciliation to a payment or invoice.\n\n- Request access by email through the form. Stripe reviews requests before enabling access. You also need the Admin or Operator role and permission to edit customers.\n- Both customers must belong to the same Stripe account and their cash balances must use the same currency. Move only available incoming bank transfer funds, up to the source customer’s available cash balance. Unreconcile funds already applied to a payment or invoice first.\n- On the source customer’s Dashboard page, open **Payment methods** → **Cash Balance** → **⋯** → **Move balance**. Only incoming funding transactions with a positive available amount appear. Reduce the default full available funding amount for a partial move. Select the destination customer, click **Review**, confirm the details and click **Submit**.\n- Both customers’ cash balance transaction lists show the movement. Reconciling previously reconciled funds again can incur a second bank transfer fee. For customers who usually pay a single VBAN, consider manual reconciliation on the source customer to prevent automatic application before a move.\n\nEvidence — [[raw/stripe-payments-customer-balance-move-balance-2026-12-29|Move funds between customer cash balances, December 29]] · December 29, 2026, lines 7–17 and 27–29 for purpose, preview access and permissions, lines 31–43 for eligibility and unreconciliation, lines 45–58 for Dashboard steps, lines 63–67 for destination availability and transaction records, and lines 69–73 for fees and optional manual reconciliation.\n\n## Related\n\n[[stripe]] · [[stripe-customer-balance]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-customer-balance-move-balance-2026-12-29|December 29, 2026 · Move funds between customer cash balances]]\n\n",
+    "quotes": [
+      {
+        "text": "Moving funds between customer cash balances is available in private preview through the Dashboard only.",
+        "location": "L11"
+      },
+      {
+        "text": "the Admin or Operator role, and permission to edit customers",
+        "location": "L29"
+      },
+      {
+        "text": "You can only move available funds from an incoming bank transfer.",
+        "location": "L43"
+      },
+      {
+        "text": "The moved funds become available in the destination customer’s cash balance.",
+        "location": "L65"
+      },
+      {
+        "text": "If you unreconcile funds and then reconcile them again after moving them, you can incur the fee twice.",
+        "location": "L71"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S3861-route",
+          "target_path": "wiki/concepts/stripe-customer-balance.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-payments-customer-balance-move-balance#December 29, 2026 · Move funds between customer cash balances|Move funds between customer cash balances]] — December 29, 2026 Stripe Dashboard-only private preview guide for Admins or Operators with customer edit permission to move available misdirected bank transfer funds between same-account, same-currency customer cash balances.",
+          "quote_indexes": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-payments-customer-balance-move-balance-2026-12-29.md",
+    "raw_sha256": "c6fbba18d5881f756bd2394525b71b0b43d5b1daa4877d3bcf8282315b954aea",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S3861",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Topic change. Concept line 21 says cash balances can only fund future payments or be returned to the customer’s bank account. Qualify this restriction with the December 29, 2026 Dashboard-only private preview for correcting misdirected bank transfers. Users with enabled access, the Admin or Operator role and customer edit permission can move available incoming funds between same-account, same-currency customer cash balances within the source balance limit. Previously applied funds must first be unreconciled (raw lines 7, 11, 17, 27–29, 35–43 and 65–67). The new source and both standalone answers are independently grounded. They preserve access restrictions, funding eligibility, the full-amount default and partial-move option, destination availability, potential repeat fees and optional manual reconciliation where relevant. All five quotes and evidence locators match the capture. The reciprocal caption accurately identifies the distinct operational guide and its preview scope. The existing topic owns this route and needs no new definition. The local checks report no additional findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S3861-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-30T13:44:29+00:00",
+    "job": "S3861",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "895f4389016e7b237c3551ca1e135f3a78d76d4741000333e82e6b9d8c4b533c",
+    "deadline": 165,
+    "bytes": 53459,
+    "thread_sha256": "22c9fedf6df9ae337954c97a9851312108bc8f0a82bb6fabc7b350ec1e991756",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20412,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 284,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:44:44+00:00",
+    "elapsed": 14.747116500046104,
+    "answer": "dd3f5f90b5c743b2751703fb4db894ab2ede09ad004bc1601fdbfb6f6426b032"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-30T13:44:29+00:00",
+    "job": "S3861",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "895f4389016e7b237c3551ca1e135f3a78d76d4741000333e82e6b9d8c4b533c",
+    "deadline": 165,
+    "bytes": 53459,
+    "thread_sha256": "22c9fedf6df9ae337954c97a9851312108bc8f0a82bb6fabc7b350ec1e991756",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 20412,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 284,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:44:44+00:00",
+    "elapsed": 14.747116500046104,
+    "answer": "dd3f5f90b5c743b2751703fb4db894ab2ede09ad004bc1601fdbfb6f6426b032"
+  },
+  "source/1/topic-review.json": {
+    "job": "S3861",
+    "attempt": 1,
+    "at": "2026-12-30T13:44:44+00:00",
+    "topic": "wiki/concepts/stripe-customer-balance.md",
+    "comparison": "3b3471f045505c768330d094285a8c47a0f106e81aa51a9c88588c55dcdf3e10",
+    "review": "dd3f5f90b5c743b2751703fb4db894ab2ede09ad004bc1601fdbfb6f6426b032",
+    "reason": "Topic change. Concept line 21 says cash balances can only fund future payments or be returned to the customer’s bank account. Qualify this restriction with the December 29, 2026 Dashboard-only private preview for correcting misdirected bank transfers. Users with enabled access, the Admin or Operator role and customer edit permission can move available incoming funds between same-account, same-currency customer cash balances within the source balance limit. Previously applied funds must first be unreconciled (raw lines 7, 11, 17, 27–29, 35–43 and 65–67). The new source and both standalone answers are independently grounded. They preserve access restrictions, funding eligibility, the full-amount default and partial-move option, destination availability, potential repeat fees and optional manual reconciliation where relevant. All five quotes and evidence locators match the capture. The reciprocal caption accurately identifies the distinct operational guide and its preview scope. The existing topic owns this route and needs no new definition. The local checks report no additional findings.",
+    "decisions": []
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 11,
+        "text": "Moving funds between customer cash balances is available in private preview through the Dashboard only."
+      },
+      {
+        "line": 29,
+        "text": "the Admin or Operator role, and permission to edit customers"
+      },
+      {
+        "line": 43,
+        "text": "You can only move available funds from an incoming bank transfer."
+      },
+      {
+        "line": 65,
+        "text": "The moved funds become available in the destination customer’s cash balance."
+      },
+      {
+        "line": 71,
+        "text": "If you unreconcile funds and then reconcile them again after moving them, you can incur the fee twice."
+      }
+    ],
+    "summary": "Stripe’s December 29, 2026 guide describes a Dashboard-only private preview for correcting a bank transfer sent to another customer’s virtual bank account number (VBAN). The moved funds become available in the correct customer’s cash balance for subsequent reconciliation to a payment or invoice.",
+    "details": "- Request access by email through the form. Stripe reviews requests before enabling access. You also need the Admin or Operator role and permission to edit customers.\n- Both customers must belong to the same Stripe account and their cash balances must use the same currency. Move only available incoming bank transfer funds, up to the source customer’s available cash balance. Unreconcile funds already applied to a payment or invoice first.\n- On the source customer’s Dashboard page, open **Payment methods** → **Cash Balance** → **⋯** → **Move balance**. Only incoming funding transactions with a positive available amount appear. Reduce the default full available funding amount for a partial move. Select the destination customer, click **Review**, confirm the details and click **Submit**.\n- Both customers’ cash balance transaction lists show the movement. Reconciling previously reconciled funds again can incur a second bank transfer fee. For customers who usually pay a single VBAN, consider manual reconciliation on the source customer to prevent automatic application before a move.",
+    "change": "",
+    "locator": "December 29, 2026, lines 7–17 and 27–29 for purpose, preview access and permissions, lines 31–43 for eligibility and unreconciliation, lines 45–58 for Dashboard steps, lines 63–67 for destination availability and transaction records, and lines 69–73 for fees and optional manual reconciliation.",
+    "caption": "December 29, 2026 Stripe Dashboard-only private preview guide for Admins or Operators with customer edit permission to move available misdirected bank transfer funds between same-account, same-currency customer cash balances.",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 Stripe guide describes a Dashboard-only private preview. Request access using the email form. Submission alone does not enable access. Stripe reviews the request, and you need enabled access, the Admin or Operator role and permission to edit customers (lines 11, 17, 27–29). Both customers must belong to the same Stripe account and their cash balances must use the same currency. Move only available incoming bank transfer funds within the source customer’s available balance. Unreconcile any funds already applied to a payment or invoice first (lines 35–43). On the customer who received the misdirected transfer, open **Payment methods** → **Cash Balance** → **⋯** → **Move balance**. Select incoming funding with a positive available amount, keep the full available amount or reduce it, choose the destination customer, click **Review**, confirm the details and click **Submit** (lines 52–58). After the transfer, both customers’ transaction lists show the movement. The destination customer’s cash balance holds the funds available for reconciliation to a payment or invoice (lines 65–67).",
+      "In Stripe’s December 29, 2026 Dashboard-only private preview, requesting access does not enable it automatically. You need enabled access after Stripe review, the Admin or Operator role and permission to edit customers (lines 11, 17, 29). Both customers must be on the same Stripe account with same-currency cash balances, and the move cannot exceed the source customer’s available cash balance (lines 35–37). Only incoming bank transfer funding with a positive available amount appears. If Stripe already applied the funds to a payment or invoice, unreconcile them first to restore availability on the source customer, then use **Move balance** to move all or part of the available funding (lines 43, 52–58). The funds become available for reconciliation on the destination customer. Bank transfer fees apply at reconciliation, so reconciling the moved funds again can incur the fee twice (lines 65–71). If customers usually send payments to a single VBAN, consider setting the source customer to manual reconciliation to prevent automatic application before you can move misdirected funds (line 73)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-30T13:44:02+00:00",
+    "job": "S3861",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d14a5fd83ff01077026746155bea6cf0ce5913d8b408a12d45eb68f13f1b825f",
+    "deadline": 165,
+    "bytes": 43864,
+    "thread_sha256": "ccc6b0aadd6f576b34c4c353cbd3dd644e7c3be7989f9d94b0c23ece31793a53",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18227,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 962,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:44:29+00:00",
+    "elapsed": 27.26625708420761,
+    "answer": "2a003ac8fe956d2e7dcab9d7de10bbda19eddc0bd374ee5e7699fccbb18a6568"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-30T13:44:02+00:00",
+    "job": "S3861",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "d14a5fd83ff01077026746155bea6cf0ce5913d8b408a12d45eb68f13f1b825f",
+    "deadline": 165,
+    "bytes": 43864,
+    "thread_sha256": "ccc6b0aadd6f576b34c4c353cbd3dd644e7c3be7989f9d94b0c23ece31793a53",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18227,
+      "cached_input_tokens": 4992,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 962,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-30T13:44:29+00:00",
+    "elapsed": 27.26625708420761,
+    "answer": "2a003ac8fe956d2e7dcab9d7de10bbda19eddc0bd374ee5e7699fccbb18a6568"
+  },
+  "source/approved.json": {
+    "job": "S3861",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S3861",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Move funds between customer cash balances\"\ntype: source\ndate_ingested: 2026-12-30\noriginal_format: webpage\ntags: [stripe, stripe-customer-balance]\ncanonical_url: \"https://docs.stripe.com/payments/customer-balance/move-balance\"\nraw_files:\n  - \"stripe-payments-customer-balance-move-balance-2026-12-29.md\"\n---\n\n## December 29, 2026 · Move funds between customer cash balances\n\nStripe’s December 29, 2026 guide describes a Dashboard-only private preview for correcting a bank transfer sent to another customer’s virtual bank account number (VBAN). The moved funds become available in the correct customer’s cash balance for subsequent reconciliation to a payment or invoice.\n\n- Request access by email through the form. Stripe reviews requests before enabling access. You also need the Admin or Operator role and permission to edit customers.\n- Both customers must belong to the same Stripe account and their cash balances must use the same currency. Move only available incoming bank transfer funds, up to the source customer’s available cash balance. Unreconcile funds already applied to a payment or invoice first.\n- On the source customer’s Dashboard page, open **Payment methods** → **Cash Balance** → **⋯** → **Move balance**. Only incoming funding transactions with a positive available amount appear. Reduce the default full available funding amount for a partial move. Select the destination customer, click **Review**, confirm the details and click **Submit**.\n- Both customers’ cash balance transaction lists show the movement. Reconciling previously reconciled funds again can incur a second bank transfer fee. For customers who usually pay a single VBAN, consider manual reconciliation on the source customer to prevent automatic application before a move.\n\nEvidence — [[raw/stripe-payments-customer-balance-move-balance-2026-12-29|Move funds between customer cash balances, December 29]] · December 29, 2026, lines 7–17 and 27–29 for purpose, preview access and permissions, lines 31–43 for eligibility and unreconciliation, lines 45–58 for Dashboard steps, lines 63–67 for destination availability and transaction records, and lines 69–73 for fees and optional manual reconciliation.\n\n## Related\n\n[[stripe]] · [[stripe-customer-balance]]\n\n## Raw Sources\n\n- [[raw/stripe-payments-customer-balance-move-balance-2026-12-29|December 29, 2026 · Move funds between customer cash balances]]\n\n",
+      "quotes": [
+        {
+          "text": "Moving funds between customer cash balances is available in private preview through the Dashboard only.",
+          "location": "L11"
+        },
+        {
+          "text": "the Admin or Operator role, and permission to edit customers",
+          "location": "L29"
+        },
+        {
+          "text": "You can only move available funds from an incoming bank transfer.",
+          "location": "L43"
+        },
+        {
+          "text": "The moved funds become available in the destination customer’s cash balance.",
+          "location": "L65"
+        },
+        {
+          "text": "If you unreconcile funds and then reconcile them again after moving them, you can incur the fee twice.",
+          "location": "L71"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S3861-route",
+            "target_path": "wiki/concepts/stripe-customer-balance.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-payments-customer-balance-move-balance#December 29, 2026 · Move funds between customer cash balances|Move funds between customer cash balances]] — December 29, 2026 Stripe Dashboard-only private preview guide for Admins or Operators with customer edit permission to move available misdirected bank transfer funds between same-account, same-currency customer cash balances.",
+            "quote_indexes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-payments-customer-balance-move-balance-2026-12-29.md",
+      "raw_sha256": "c6fbba18d5881f756bd2394525b71b0b43d5b1daa4877d3bcf8282315b954aea",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 11,
+          "text": "Moving funds between customer cash balances is available in private preview through the Dashboard only."
+        },
+        {
+          "line": 29,
+          "text": "the Admin or Operator role, and permission to edit customers"
+        },
+        {
+          "line": 43,
+          "text": "You can only move available funds from an incoming bank transfer."
+        },
+        {
+          "line": 65,
+          "text": "The moved funds become available in the destination customer’s cash balance."
+        },
+        {
+          "line": 71,
+          "text": "If you unreconcile funds and then reconcile them again after moving them, you can incur the fee twice."
+        }
+      ],
+      "summary": "Stripe’s December 29, 2026 guide describes a Dashboard-only private preview for correcting a bank transfer sent to another customer’s virtual bank account number (VBAN). The moved funds become available in the correct customer’s cash balance for subsequent reconciliation to a payment or invoice.",
+      "details": "- Request access by email through the form. Stripe reviews requests before enabling access. You also need the Admin or Operator role and permission to edit customers.\n- Both customers must belong to the same Stripe account and their cash balances must use the same currency. Move only available incoming bank transfer funds, up to the source customer’s available cash balance. Unreconcile funds already applied to a payment or invoice first.\n- On the source customer’s Dashboard page, open **Payment methods** → **Cash Balance** → **⋯** → **Move balance**. Only incoming funding transactions with a positive available amount appear. Reduce the default full available funding amount for a partial move. Select the destination customer, click **Review**, confirm the details and click **Submit**.\n- Both customers’ cash balance transaction lists show the movement. Reconciling previously reconciled funds again can incur a second bank transfer fee. For customers who usually pay a single VBAN, consider manual reconciliation on the source customer to prevent automatic application before a move.",
+      "change": "",
+      "locator": "December 29, 2026, lines 7–17 and 27–29 for purpose, preview access and permissions, lines 31–43 for eligibility and unreconciliation, lines 45–58 for Dashboard steps, lines 63–67 for destination availability and transaction records, and lines 69–73 for fees and optional manual reconciliation.",
+      "caption": "December 29, 2026 Stripe Dashboard-only private preview guide for Admins or Operators with customer edit permission to move available misdirected bank transfer funds between same-account, same-currency customer cash balances.",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 Stripe guide describes a Dashboard-only private preview. Request access using the email form. Submission alone does not enable access. Stripe reviews the request, and you need enabled access, the Admin or Operator role and permission to edit customers (lines 11, 17, 27–29). Both customers must belong to the same Stripe account and their cash balances must use the same currency. Move only available incoming bank transfer funds within the source customer’s available balance. Unreconcile any funds already applied to a payment or invoice first (lines 35–43). On the customer who received the misdirected transfer, open **Payment methods** → **Cash Balance** → **⋯** → **Move balance**. Select incoming funding with a positive available amount, keep the full available amount or reduce it, choose the destination customer, click **Review**, confirm the details and click **Submit** (lines 52–58). After the transfer, both customers’ transaction lists show the movement. The destination customer’s cash balance holds the funds available for reconciliation to a payment or invoice (lines 65–67).",
+        "In Stripe’s December 29, 2026 Dashboard-only private preview, requesting access does not enable it automatically. You need enabled access after Stripe review, the Admin or Operator role and permission to edit customers (lines 11, 17, 29). Both customers must be on the same Stripe account with same-currency cash balances, and the move cannot exceed the source customer’s available cash balance (lines 35–37). Only incoming bank transfer funding with a positive available amount appears. If Stripe already applied the funds to a payment or invoice, unreconcile them first to restore availability on the source customer, then use **Move balance** to move all or part of the available funding (lines 43, 52–58). The funds become available for reconciliation on the destination customer. Bank transfer fees apply at reconciliation, so reconciling the moved funds again can incur the fee twice (lines 65–71). If customers usually send payments to a single VBAN, consider setting the source customer to manual reconciliation to prevent automatic application before you can move misdirected funds (line 73)."
+      ]
+    },
+    "review": {
+      "job_id": "S3861",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Topic change. Concept line 21 says cash balances can only fund future payments or be returned to the customer’s bank account. Qualify this restriction with the December 29, 2026 Dashboard-only private preview for correcting misdirected bank transfers. Users with enabled access, the Admin or Operator role and customer edit permission can move available incoming funds between same-account, same-currency customer cash balances within the source balance limit. Previously applied funds must first be unreconciled (raw lines 7, 11, 17, 27–29, 35–43 and 65–67). The new source and both standalone answers are independently grounded. They preserve access restrictions, funding eligibility, the full-amount default and partial-move option, destination availability, potential repeat fees and optional manual reconciliation where relevant. All five quotes and evidence locators match the capture. The reciprocal caption accurately identifies the distinct operational guide and its preview scope. The existing topic owns this route and needs no new definition. The local checks report no additional findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S3861-route"
+      ]
+    },
+    "review_sha256": "dd3f5f90b5c743b2751703fb4db894ab2ede09ad004bc1601fdbfb6f6426b032",
+    "worker_sha256": "2a003ac8fe956d2e7dcab9d7de10bbda19eddc0bd374ee5e7699fccbb18a6568",
+    "baseline": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

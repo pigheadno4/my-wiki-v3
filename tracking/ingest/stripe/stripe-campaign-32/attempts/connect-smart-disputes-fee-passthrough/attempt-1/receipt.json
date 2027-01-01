@@ -1,0 +1,82 @@
+{
+  "job_id": "connect-smart-disputes-fee-passthrough",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/connect/smart-disputes-fee-passthrough",
+  "raw_path": "raw/stripe-connect-smart-disputes-fee-passthrough-2026-11-07.md",
+  "raw_sha256": "89c831e370623b86870a09fc5b5270a5f52ab7f45bb6bc277d8c2971269668bc",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 65
+    },
+    {
+      "start": 66,
+      "end": 121
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Your connected accounts use direct or destination charges, not separate charges and transfers.",
+      "location": "raw/stripe-connect-smart-disputes-fee-passthrough-2026-11-07.md:17"
+    },
+    {
+      "text": "For direct charges, this happens when the fee payer trait is set to `application_unified_accounts_beta`.",
+      "location": "raw/stripe-connect-smart-disputes-fee-passthrough-2026-11-07.md:22"
+    },
+    {
+      "text": "You can set pricing to be a percentage of the dispute transaction amount, up to 75%.",
+      "location": "raw/stripe-connect-smart-disputes-fee-passthrough-2026-11-07.md:28"
+    },
+    {
+      "text": "Stripe draws down your platform reserve balance to collect funds through dispute fee passthrough.",
+      "location": "raw/stripe-connect-smart-disputes-fee-passthrough-2026-11-07.md:43"
+    },
+    {
+      "text": "Stripe passes the fee to the connected account within an additional 6 hours.",
+      "location": "raw/stripe-connect-smart-disputes-fee-passthrough-2026-11-07.md:85"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Line 7 routes to the Stripe index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 514–516, 4433–4436",
+      "finding": "Indexes Smart Disputes product/setup and Connect cost passthrough."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-cost-passthrough.md",
+      "scope": "Network costs and other fees; Collection, reporting and negative balances",
+      "finding": "Already documents shared direct/destination scope, the Smart Dispute cap and reserves. It lacks this pricing test and the individual Smart Disputes product reach conditions."
+    },
+    {
+      "path": "wiki/sources/source-stripe-smart-disputes.md",
+      "scope": "Pricing and Outcome; Testing",
+      "finding": "Existing Smart Disputes product and test scope, separate from Connect recovery and markup."
+    },
+    {
+      "path": "wiki/sources/source-stripe-connect-account-debits.md",
+      "scope": "Requirements and availability",
+      "finding": "Provides navigation to general Account Debit restrictions referenced by the primary."
+    }
+  ],
+  "findings": [
+    "Eligibility requires Smart Disputes enabled for connected accounts, platform fee payer, direct or destination charges and allowed regional account debits. Unified accounts beta generally puts direct dispute fees on the connected account and sends change requests to sales (raw lines 9–22).",
+    "Default or individual pricing supports sell rate, passthrough or no passthrough, with a 75% cap on percentage of the disputed amount. Platform should communicate sell rate. On negative balance under platform liability, Stripe draws down the platform reserve, while Stripe-liable accounts can still be debited (raw lines 24–43).",
+    "Both charge models have dated test recipes. The dispute fetch/update headers use `2025-11-17.preview`, connected-account context for direct, platform context for destination. The example describes won, possible refetch, platform invoice within 24 hours and passthrough within another six (raw lines 45–121)."
+  ],
+  "recommended_disposition": "source_required",
+  "rationale": "The cost passthrough source already covers general reserve and fee-cap behavior, while this primary adds exact feature eligibility, pricing switch choices and the distinct test timeline and account/version context.",
+  "proposed_routing": "Propose a dated Smart Disputes fee passthrough subsection in wiki/sources/source-stripe-connect-cost-passthrough.md, indexed at wiki/stripe-index.md#Connect charges, transfers and payouts and cross-linked from wiki/sources/source-stripe-smart-disputes.md#Pricing and Outcome.",
+  "uncertainties": [
+    "The invoice and onward timing is documented within testing, not an observed or production SLA. The preview header applies to test dispute fetch/update examples, not itself an access phase for the overall feature (raw lines 45–121).",
+    "The exact region list is linked rather than enumerated here. This capture does not prove any account’s eligibility or support extending test pricing to other dispute fees (raw lines 11–34)."
+  ],
+  "answers": {
+    "Q1": "At https://docs.stripe.com/connect/smart-disputes-fee-passthrough, the November 7 guide allows Connect platforms to pass through or mark up Smart Disputes fees if they enable Smart Disputes for connected accounts, pay the fee, use direct or destination charges, and both parties are in a region allowing account debits. Separate charges and transfers are excluded. The direct-charge `application_unified_accounts_beta` configuration puts dispute fees on the connected account. The guide routes a payer change to sales (raw lines 9-22). Set a default or per-account sell rate, pass Stripe’s fee through, or leave it unpassed. The percentage cap is 75% of the dispute amount. On a negative connected balance, collection can continue when Stripe holds liability; when the platform holds it, Stripe draws down the platform reserve (raw lines 24-43). The documented test uses an eligible dispute fixture, fetches and updates the dispute using `2025-11-17.preview`, and submits `winning_evidence` with `intended_submission_method=smart_disputes`. Direct uses the connected account header, and destination sets the destination at charge creation and calls disputes in platform context. The test says status changes to won and may need a refetch, platform invoice appears within 24 hours, and connected passthrough within another six hours. No real debit outcome, operational SLA or exact region roster is shown (raw lines 45-121).",
+    "Q2": "For https://docs.stripe.com/connect/smart-disputes-fee-passthrough, select source_required and add a dated Smart Disputes fee passthrough subsection to wiki/sources/source-stripe-connect-cost-passthrough.md under wiki/stripe-index.md#Connect charges, transfers and payouts, with a cross-link from wiki/sources/source-stripe-smart-disputes.md#Pricing and Outcome. The existing pricing and reserve overview overlaps the cap and balance case. The primary adds the complete enablement and fee-payer gate, individual configuration options and account-specific context for the test and timing (raw lines 11-43, raw lines 45-121). Treat the links to account debits, pricing and account liability as navigation (raw lines 18-22, raw lines 24-40). Preserve version on the dispute test calls, distinct direct versus destination charge context, the test setting for winning evidence and timing, and the separation of this fee from other dispute fees. Exact regional eligibility remains a separate lookup."
+  }
+}

@@ -1,0 +1,111 @@
+--- raw/stripe-billing-subscriptions-usage-based-alerts-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-alerts-2026-12-29.md
+@@ -58,31 +58,41 @@
+ 
+ ## Listen for webhooks 
+ 
+-After you configure an alert and start sending usage for that meter, you can listen for *webhooks* (A webhook is a real-time push notification sent to your application as a JSON payload through HTTPS requests). These events trigger when there’s a status change in Stripe, such as creating a new subscription or invoice.
++After you configure an alert and start sending usage for that meter, you can listen for *webhooks* (A configurable endpoint that executes when it receives certain event notifications from an event destination). These events trigger when there’s a status change in Stripe, such as creating a new subscription or invoice.
+ 
+ In your application, set up an HTTP handler to accept a POST request containing the webhook event, and verify the signature of the event.
+ 
+-#### Ruby
++| Event | Handle the alert |
++| --- | --- |
++| `billing.alert.triggered` | Read the customer and alert from `event.data.object`. Stripe triggers the alert only when it matches at least one Stripe customer. When the customer’s usage reaches the configured threshold, notify the customer or update their access to your service. |
+ 
+ ```ruby
+ 
++require 'json'
++require 'sinatra'
++require 'stripe'
++
+ # Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
+ # Find your keys at https://dashboard.stripe.com/apikeys.
+-client = Stripe::StripeClient.new('<<YOUR_SECRET_KEY>>')
++client = Stripe::StripeClient.new('$$TEST_KEY_REPLACE_ME$$')
++
++# If you are testing your webhook locally with the Stripe CLI, you can find the
++# endpoint's secret by running `stripe listen`. Otherwise, find your
++# endpoint's secret in your webhook settings in the Developer Dashboard
++endpoint_secret = 'whsec_...'
++
++set :port, 4242
+ 
+ post '/webhook' do
+-# You can use webhooks to receive information about asynchronous payment events.
+-# For more information, see https://stripe.com/docs/webhooks.
+-webhook_secret = ENV['STRIPE_WEBHOOK_SECRET']
+-payload = request.body.read
+-if !webhook_secret.empty?
+-  # Retrieve the event by verifying the signature using the raw body and secret, if webhook signing is configured.
+-  sig_header = request.env['HTTP_STRIPE_SIGNATURE']
++  payload = request.body.read
+   event = nil
+ 
++  # Verify webhook signature and extract the event
++  # See https://stripe.com/docs/webhooks#verify-events for more information.
++  sig_header = request.env['HTTP_STRIPE_SIGNATURE']
+   begin
+     event = Stripe::Webhook.construct_event(
+-      payload, sig_header, webhook_secret
++      payload, sig_header, endpoint_secret
+     )
+   rescue JSON::ParserError => e
+     # Invalid payload
+@@ -90,35 +100,30 @@
+     return
+   rescue Stripe::SignatureVerificationError => e
+     # Invalid signature
+-    puts '⚠️  Webhook signature verification failed.'
+     status 400
+     return
+   end
+-else
+-  data = JSON.parse(payload, symbolize_names: true)
+-  event = Stripe::Event.construct_from(data)
+-end
+-# Get the type of webhook event sent, which checks the status of PaymentIntents.
+-event_type = event['type']
+-data = event['data']
+-data_object = data['object']
+ 
+-if event_type == 'billing.alert.triggered'
+-  # If the meter exceeds the defined threshold in the alert
+-  # Only triggers if it matches to at least one Stripe customer.
+-end
++  # Handle the event
++  case event.type
++  when 'billing.alert.triggered'
++    # TODO: define and call a function to handle the event billing.alert.triggered
++  else
++    puts "Unhandled event type: #{event.type}"
++  end
+ 
+-content_type 'application/json'
+-{ status: 'success' }.to_json
++  status 200
+ end
+ ```
+ 
+ During development, use the Stripe CLI to [monitor webhooks and forward them to your application](https://docs.stripe.com/webhooks.md#test-webhook). Run the following in a new terminal while your development app is running:
+ 
++Requires [Stripe CLI](https://docs.stripe.com/cli/update) v1.51.0 or later.
++
+ #### curl
+ 
+ ```bash
+-stripe listen --forward-to localhost:4242/webhook
++stripe listen --all-snapshot --forward-to localhost:4242/webhook
+ ```
+ 
+ For production, set up a webhook endpoint URL in the Dashboard, or use [Webhook Endpoints](https://docs.stripe.com/api/webhook_endpoints.md).
+@@ -129,7 +134,7 @@
+ 
+ - We evaluate alerts when you report usage data after you create the alert. However, the evaluation includes usage data that you reported before you created the alert.
+ - You can create a maximum of 25 alerts for each combination of a specific meter and customer. However, you can create an alert for a specific meter for each of your customers.
+-- Alerts currently don’t work with test clocks.
++- Alerts don’t work with test clocks.
+ 
+ ## See also
+ 

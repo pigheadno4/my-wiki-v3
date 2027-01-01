@@ -70,3 +70,7 @@ The May Cash App Pay guide has three subscription paths, like the routed [[strip
 
 - [[source-stripe-subscriptions-cash-app-pay]] — Cash App Pay subscription guide: three detailed variants captured 2026-05-13; the 2026-11-07 base capture is a variant index.
 - [[source-stripe-cash-app-pay]] — Cash App Pay overview (2026-05-07 and 2026-11-07): provisional method access versus payment timing, US eligibility, refunds, disputes, and business-of-record limits.
+
+## December 2026 documentation
+
+- [[source-stripe-cash-app-pay#December 29, 2026 · Cash App Pay payments|Cash App Pay payments]] — Cash App Pay overview for US B2C businesses covering domestic USD payments, activation review, subscriptions and Connect reuse limits.

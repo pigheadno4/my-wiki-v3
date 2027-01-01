@@ -1,0 +1,81 @@
+--- raw/stripe-billing-subscriptions-usage-based-billing-credits-implementation-guide-2026-11-07.md
++++ raw/stripe-billing-subscriptions-usage-based-billing-credits-implementation-guide-2026-12-29.md
+@@ -2,7 +2,7 @@
+ 
+ Learn how to implement a prepaid billing solution with billing credits.
+ 
+-Use [Meters](https://docs.stripe.com/api/billing/meter.md) and [billing credits](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits.md) to offer credits to your customers when they prepay for usage-based products or services, or as a promotional offering.
++Use [Meters](https://docs.stripe.com/api/billing/meter.md) and [billing credits](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits.md) to offer prepaid or promotional usage credit through credit grants.
+ 
+ ## Before you begin
+ 
+@@ -16,7 +16,7 @@
+ 
+ Use the Stripe Dashboard or API to create a credit grant for your customer.
+ 
+-Billing credits only apply to [subscription](https://docs.stripe.com/api/invoices/object.md#invoice_object-subscription) line items that link to a [meter price](https://docs.stripe.com/api/prices/object.md#price_object-recurring-meter). The ([Usage Records API](https://docs.stripe.com/api/usage_records.md)) isn’t supported.
++Billing credits only apply to [subscription](https://docs.stripe.com/api/invoices/object.md#invoice_object-subscription) line items that link to a [meter price](https://docs.stripe.com/api/prices/object.md#price_object-recurring-meter). The ([Usage Records API](https://docs.stripe.com/api/usage_records.md?api-version=2024-12-18.acacia)) isn’t supported.
+ 
+ #### Dashboard
+ 
+@@ -37,7 +37,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/billing/credit_grants \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "name=Credit grant" \
+   -d "applicability_config[scope][price_type]=metered" \
+   -d category=paid \
+@@ -51,7 +51,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/billing/credit_grants \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "name=Credit grant" \
+   -d "applicability_config[scope][billable_items][0][id]={{BILLABLE_ITEM_ID}}" \
+   -d category=paid \
+@@ -84,7 +84,7 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/billing/credit_balance_summary \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "filter[type]=applicability_scope" \
+   -d "filter[applicability_scope][price_type]=metered"
+ ```
+@@ -104,8 +104,8 @@
+ ```curl
+ curl -G https://api.stripe.com/v1/billing/credit_balance_transactions \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
+-  -d credit_grant={{CREDIT_GRANT_ID}}
++  -d "customer={{CUSTOMER_ID}}" \
++  -d "credit_grant={{CREDIT_GRANT_ID}}"
+ ```
+ 
+ ## Optional: Fund the credit grant
+@@ -123,7 +123,7 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoices \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "description=credit purchase" \
+   -d collection_method=charge_automatically
+ ```
+@@ -131,11 +131,11 @@
+ ```curl
+ curl https://api.stripe.com/v1/invoiceitems \
+   -u "<<YOUR_SECRET_KEY>>:" \
+-  -d customer={{CUSTOMER_ID}} \
++  -d "customer={{CUSTOMER_ID}}" \
+   -d "description=billing credits purchase" \
+   -d unit_amount_decimal=1000 \
+   -d currency=usd \
+-  -d invoice={{INVOICE_ID}}
++  -d "invoice={{INVOICE_ID}}"
+ ```
+ 
+ ```curl

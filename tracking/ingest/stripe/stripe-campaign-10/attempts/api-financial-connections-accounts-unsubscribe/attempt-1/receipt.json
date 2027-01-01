@@ -1,0 +1,86 @@
+{
+  "job_id": "api-financial-connections-accounts-unsubscribe",
+  "attempt": 1,
+  "canonical_url": "https://docs.stripe.com/api/financial_connections/accounts/unsubscribe",
+  "raw_path": "raw/stripe-api-financial-connections-accounts-unsubscribe-2026-11-07.md",
+  "raw_sha256": "e9bf598e86d17899625ab4a630fe031f040fc74831f5d9b851cee0405dc5c58c",
+  "read_ranges": [
+    {
+      "start": 1,
+      "end": 66
+    }
+  ],
+  "quotes": [
+    {
+      "text": "Unsubscribes from periodic refreshes of data associated with a Financial Connections `Account`.",
+      "location": "raw/stripe-api-financial-connections-accounts-unsubscribe-2026-11-07.md:7"
+    },
+    {
+      "text": "\"subscriptions\": []",
+      "location": "raw/stripe-api-financial-connections-accounts-unsubscribe-2026-11-07.md:41"
+    },
+    {
+      "text": "The list of account features from which you would like to unsubscribe.",
+      "location": "raw/stripe-api-financial-connections-accounts-unsubscribe-2026-11-07.md:56"
+    },
+    {
+      "text": "Returns an `Account` object if a valid identifier was provided and if you have sufficient permissions to that account.",
+      "location": "raw/stripe-api-financial-connections-accounts-unsubscribe-2026-11-07.md:66"
+    }
+  ],
+  "related_context": [
+    {
+      "path": "wiki/index.md",
+      "scope": "Lines 1–12",
+      "finding": "Points to Stripe's provider index."
+    },
+    {
+      "path": "wiki/stripe-index.md",
+      "scope": "Lines 242–246, 443–450 and 742–747",
+      "finding": "Routes ACH and Instant Bank Payments without an indexed Financial Connections transaction-data subscription lifecycle."
+    },
+    {
+      "path": "wiki/concepts/stripe-ach-direct-debit.md",
+      "scope": "Lines 21–39",
+      "finding": "Financial Connections appears as bank verification and Stripe.js consent context, separate from data subscription updates."
+    },
+    {
+      "path": "wiki/sources/source-stripe-instant-bank-payments.md",
+      "scope": "Lines 13–35",
+      "finding": "Covers Link bank linking and payment conditions. Does not describe Financial Connections transaction subscription."
+    },
+    {
+      "path": "raw/stripe-financial-connections-transactions-2026-11-07.md",
+      "scope": "Lines 1–296 (complete in 1–76, 77–151, 152–226 and 227–296)",
+      "finding": "Covers registration and data permission, daily subscription, asynchronous refresh, exact cancel request and resubscribe, and separate on-demand refresh. Cancel/resume appears at lines 247–257."
+    },
+    {
+      "path": "raw/stripe-api-financial-connections-accounts-2026-11-07.md",
+      "scope": "Lines 1–71 (complete)",
+      "finding": "Separates unsubscribe, subscribe, refresh and disconnect routes and names lifecycle/completion events."
+    },
+    {
+      "path": "raw/stripe-api-financial-connections-accounts-disconnect-2026-11-07.md",
+      "scope": "Lines 1–55 (complete)",
+      "finding": "Separately disables account data access, whereas unsubscribe is directed at periodic refreshes."
+    }
+  ],
+  "findings": [
+    "The operation cancels periodic refresh for the identified Financial Connections Account. The secret-key example POST uses Endive and features[]=transactions. Account ID and features are required; transactions is the only enumerated feature.",
+    "The method returns an Account with valid ID and sufficient permissions; otherwise it errors. The linked errors subsection is navigation and the capture gives no exact status code.",
+    "The test result illustrates an active Account, empty subscriptions and a stored succeeded transaction refresh with an earlier timestamp. Those fields distinguish subscription state from account connectivity and a historical refresh status.",
+    "The integration guide already documents the exact cancel request and resubscribe path. Disconnect separately disables data access."
+  ],
+  "recommended_disposition": "raw_reference",
+  "rationale": "The separately captured transaction guide already explains exactly when and how to cancel and resume, and the Account family documents the distinct route. This leaf corroborates the method and adds routine inputs/error boundaries and an illustrative response. When the currently missing Financial Connections data route is added, a targeted raw link fills precision without a separate summary.",
+  "proposed_routing": "Add a Financial Connections transaction-data subscription route under the Stripe index, using the separate transactions guide for the lifecycle. Label this raw Unsubscribe from periodic transaction refreshes and link the Account family and Disconnect separately. Cross-link ACH verification only as context.",
+  "uncertainties": [
+    "The page does not specify exact authorization rules, error responses or codes, minimum API version, timing of stopping background jobs, or in-flight behavior.",
+    "The test response is not proof of the persistence or availability of previously retrieved data, nor does it show disconnection, access revocation or deletion.",
+    "The captured source does not establish production permission, a particular real operation, or actual refresh and notification outcomes."
+  ],
+  "answers": {
+    "Q1": "https://docs.stripe.com/api/financial_connections/accounts/unsubscribe documents unsubscribing from periodic data refreshes for a Financial Connections Account (raw lines 5-7). The secret-key example targets /v1/financial_connections/accounts/{id}/unsubscribe with Stripe-Version 2026-10-28.endive and features[]=transactions (raw lines 9-16). A string account ID and features array are required, with transactions as the documented enum choice (raw lines 53-62). The endpoint returns the Account for a valid ID with sufficient permissions and raises an error otherwise (raw lines 64-66). The test response illustrates active account status, empty subscriptions and an existing succeeded transaction_refresh (raw lines 20-50). The capture does not set a cutoff for in-flight refreshes or specify exact permissions/errors, deletion, disconnect or live outcome. Use the same-date transactions guide for cancel/resume and the Stripe ACH concept only for related verification context.",
+    "Q2": "Recommend raw_reference for https://docs.stripe.com/api/financial_connections/accounts/unsubscribe. Follow wiki/index.md → wiki/stripe-index.md. The relevant ACH and Instant Bank Payments materials are payment context, leaving a data-subscription navigation gap. A Financial Connections Transactions guide route can point here for the exact request, inputs and return condition (raw lines 9-16, raw lines 53-66); the separately read transaction guide already documents the same cancel operation and how to resubscribe. The error hyperlink is navigation (raw line 66). Preserve the differences between ending periodic refreshes and disconnecting data access, active-account state and subscription state, and prior refresh success versus a new refresh (raw line 7, raw lines 35-49). Keep Endive and only illustrative test scope, unknown timing and exact permissions/errors explicit."
+  }
+}

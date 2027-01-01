@@ -2,13 +2,35 @@
 title: "Stripe — Smart Disputes"
 type: source
 date_ingested: 2026-11-09
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/disputes/smart-disputes"
 raw_files:
+  - "stripe-disputes-smart-disputes-2026-12-29.md"
   - "stripe-disputes-smart-disputes-2026-11-07.md"
   - "stripe-disputes-smart-disputes-2026.md"
 tags: [stripe, disputes, smart-disputes, ai, evidence, automation]
 ---
+
+## December 29, 2026 · Smart Disputes
+
+> [!warning] Contradiction
+> The December 29 guides differ on auto-respond timing. See [[stripe-disputes|the timing comparison]] before relying on time to edit a dispute response.
+
+Stripe uses AI to prepare evidence tailored to eligible card disputes. Stripe sends an available response at the deadline only if auto-respond is on and you haven’t already responded or accepted the dispute.
+
+- Before the deadline, you can review and supplement Stripe’s response and send it yourself, send your own evidence instead, or accept the dispute. If auto-respond is off or no response is available, send evidence by the deadline to challenge the dispute.
+- You’re responsible for the accuracy and completeness of the data available to Stripe when it generates the packet. Assess each dispute individually. The issuer decides the outcome, and Stripe charges the Smart Disputes fee only on a win.
+
+On 2026-11-07, the guide described automatic submission just before timeout if you took no action and said you could disable auto-submit (line 27). On 2026-12-29, it specifies that Stripe sends at the deadline only with auto-respond enabled and a response available, unless you already responded or accepted. It also explains how to supplement and send the prepared response yourself (lines 15–21). The test table was relabeled, with all three values unchanged (2026-11-07 lines 38–46 and 2026-12-29 lines 34–42).
+
+Evidence — [[raw/stripe-disputes-smart-disputes-2026-12-29|Smart Disputes, December 29]] · 2026-12-29 lines 7–11 for eligibility and integration, 13–21 for response options and timing, 24–32 for evidence responsibility, outcomes and fees, and 34–42 for test values.
+
+Related — [[stripe]] · [[stripe-disputes]]
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Summary
 
@@ -25,6 +47,8 @@ Eligibility considers dispute reason code, payment method, evidence availability
 ## Pricing and Outcome
 
 The issuer makes the final decision. Stripe says there is no guarantee a Smart Disputes response wins, but it charges the **Smart Disputes fee only on a win**, with no such fee on a lost case. This statement concerns the Smart Disputes fee; it does not establish treatment of other applicable dispute fees. The guide links [Stripe pricing](https://stripe.com/pricing) and says to assess each dispute individually rather than treat the feature as professional advice. See the 2026-11-07 raw guide lines 32–36 and the 2026-05-10 guide lines 32–36.
+
+- [[source-stripe-connect-cost-passthrough#November 2026 Connect Smart Disputes fee passthrough]] — Connect Smart Disputes fee passthrough and scoped fee and outcome details.
 
 ## Testing
 
@@ -45,6 +69,8 @@ These are test-mode identifiers, not evidence of a production account's access, 
 - [[source-stripe-disputes-prevention]] — dispute prevention overview
 
 ## Raw Sources
+
+- [[raw/stripe-disputes-smart-disputes-2026-12-29|December 29, 2026 · Smart Disputes]]
 
 - [[raw/stripe-disputes-smart-disputes-2026-11-07|Smart Disputes guide, fetched 2026-11-07]]
 - [[raw/stripe-disputes-smart-disputes-2026|Smart Disputes guide, fetched 2026-05-10]]

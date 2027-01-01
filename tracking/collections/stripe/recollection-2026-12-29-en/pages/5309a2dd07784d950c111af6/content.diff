@@ -1,0 +1,59 @@
+--- raw/stripe-identity-access-verification-results-2026-11-07.md
++++ raw/stripe-identity-access-verification-results-2026-12-29.md
+@@ -12,11 +12,11 @@
+ | --- | --- | --- | --- | --- | --- |
+ | Address | ✓ Yes | ✓ Yes | ✓ Yes | `verified_outputs.address` | `verified_outputs` |
+ | Document type | ✓ Yes | ✓ Yes | ✓ Yes | `last_verification_report.document.type` | `last_verification_report` |
+-| First and last names | ✓ Yes | ✓ Yes | ✓ Yes | `verified_outputs.first_name and verified_outputs.last_name` | `last_verification_report` |
++| First and last names | ✓ Yes | ✓ Yes | ✓ Yes | `verified_outputs.first_name` and `verified_outputs.last_name` | `verified_outputs` |
+ | Issuing country of the document | ✓ Yes | ✓ Yes | ✓ Yes | `last_verification_report.document.issuing_country` | `last_verification_report` |
+ | Result of the verification check | ✓ Yes | ✓ Yes | ✓ Yes | `status` | Expand not required |
+ | Issued date of the document | ✓ Yes | ✓ Yes | ✓ Yes | `last_verification_report.document.issued_date` | `last_verification_report` |
+-| Type of ID number | ✓ Yes | ✓ Yes | ✓ Yes | `last_verification_report.document.id_number.type` | `last_verification_report` |
++| Type of ID number | ✓ Yes | ✓ Yes | ✓ Yes | `last_verification_report.id_number.id_number_type` | `last_verification_report` |
+ | Email address | ✓ Yes | ✓ Yes | ✓ Yes | `verified_outputs.email` | `verified_outputs` |
+ | Phone number | ✓ Yes | ✓ Yes | ✓ Yes | `verified_outputs.phone` | `verified_outputs` |
+ | Expiration date of the document | ✓ Yes | ✗ No | ✓ Yes | `last_verification_report.document.expiration_date` | `last_verification_report.document.expiration_date` |
+@@ -79,7 +79,7 @@
+ 1. Go to the [API keys page](https://dashboard.stripe.com/apikeys) in the Dashboard and click [**Create restricted key**](https://dashboard.stripe.com/apikeys/create).
+ 2. Name your key.
+ 3. Make sure the **Identity Verification Results** and **Recent Detailed Verification Results** permissions are set to **Read**.
+-4. (optional) If you need to access collected images, add the Files **Write** permission.
++4. (optional) If you need to access collected images, set the **Files** permission to **Read** for direct downloads or **Write** to create FileLinks.
+ 5. Click **Create key**.
+ 6. Store the key securely. [Learn more about keeping your keys safe](https://docs.stripe.com/keys-best-practices.md).
+ ![](https://b.stripecdn.com/docs-statics-srv/assets/rak_identity_permissions.51347778adedec20ad9aaec2cb5a5bb9.png)
+@@ -133,7 +133,9 @@
+ 
+ > Document and face images are very sensitive and some countries, such as Germany, have laws prohibiting ID Document images from being shared or kept longer than necessary. As much as possible, access image content with short-lived FileLinks, don’t make copies of the file contents, and [redact sessions](https://docs.stripe.com/identity/verification-sessions.md#redact) and collected images when you’re done using them for the purpose collected.
+ 
+-To access the contents of the file, you need to authenticate using the previously created restricted key and [Create a FileLink](https://docs.stripe.com/api/file_links/create.md) with a short expiration and send the [url](https://docs.stripe.com/api/file_links/object.md#file_link_object-url) to the client:
++### Display images in a client
++
++To display an image in a client, authenticate using the previously created restricted key and [create a FileLink](https://docs.stripe.com/api/file_links/create.md) with a short expiration. Send the [URL](https://docs.stripe.com/api/file_links/object.md#file_link_object-url) to the client to display the image.
+ 
+ #### Node.js
+ 
+@@ -165,7 +167,21 @@
+ const fileUrl = fileLink.url;
+ ```
+ 
+-> FileLinks for document and selfie files must expire within 30 seconds. We recommend not downloading the file contents on your server, instead send the FileLink URL to the client to display the image.
++> FileLinks for document and selfie files must expire within 30 seconds. For client display, send the FileLink URL to the client to avoid downloading a copy on your server.
++
++### Download images on your server
++
++If your integration needs image content for server-side processing or an internal review workflow, [download the file contents](https://docs.stripe.com/file-upload.md#download-file-contents) directly on your server. Use a file ID from the VerificationReport and authenticate with the restricted API key described in [Create a restricted API key](https://docs.stripe.com/identity/access-verification-results.md#create-restricted-key), with **Files** permission set to **Read**. You don’t need to create a FileLink.
++
++Store the key in an environment variable or secrets manager, following [best practices for managing API keys](https://docs.stripe.com/keys-best-practices.md). In this example, `STRIPE_RESTRICTED_KEY` contains your restricted key. Replace the file ID in the URL with a file ID from `document.files`, `selfie.document`, or `selfie.selfie`.
++
++```bash
++curl --fail "https://files.stripe.com/v1/files/{{FILE_ID}}/contents" \
++  -u "$STRIPE_RESTRICTED_KEY:" \
++  --output document-image
++```
++
++The response contains the image bytes. This example saves them to `document-image`, but your integration can process the response without saving it to disk. Only retain downloaded images for as long as necessary, and restrict access to them. Redacting a VerificationSession doesn’t delete copies stored in your systems.
+ 
+ If you believe an attacker has accessed sensitive data collected by Identity, please [reach out to support](https://support.stripe.com/contact).
+ 

@@ -19,8 +19,14 @@ The November 7, 2026 [[stripe]] List reference documents `GET /v1/billing/meters
 - With `value_grouping_window=hour`, both timestamps must align to hour boundaries. With `day`, both must align to 00:00 UTC. The reference describes a single summary for the supplied range when grouping is omitted (List raw lines 81–88).
 - The sample setup calls Customer Create. The secret-key cURL example queries hourly summaries with `Stripe-Version: 2026-10-28.endive`, and shows test-mode summary objects. See List raw lines 9–56 for the setup, request and example response and lines 72–79 for pagination.
 
-> [!warning] Returned summary end boundary
+**December 29, 2026 update.** The revised object reference includes the start and excludes the end of the returned aggregation window, resolving the November wording conflict. It does not establish a runtime change. See [[source-stripe-api-billing-meter-event-summary-object#December 29, 2026 · The Billing Meter Event Summary object|The Billing Meter Event Summary object]].
+
+> [!note] November wording before the December clarification
 > The November Billing Meter Event Summary object reference describes `end_time` as inclusive in `aggregated_value` and exclusive in the `end_time` attribute (object raw lines 29–33). The exclusive end documented for the List query does not settle the conflicting descriptions of returned summary aggregation.
+
+- [[source-stripe-billing-subscriptions-usage-based-analytics]] — Separate analytical Meter Usage Analytics query guide.
+
+- [[source-stripe-data-query-billing-data#Usage meters and invalid events]] — The Sigma and Data Pipeline guide describes a separate hourly meter-event summary table.
 
 ## Raw Sources
 

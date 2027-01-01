@@ -1,0 +1,60 @@
+--- raw/stripe-data-data-freshness-2026-11-07.md
++++ raw/stripe-data-data-freshness-2026-12-29.md
+@@ -1,18 +1,18 @@
+-# Sigma data freshness
+-
+-Learn how Sigma handles data freshness.
+-
+-Sigma allows you to analyze the same underlying data that’s accessible through the [Stripe API](https://docs.stripe.com/api.md), but uses a SQL-based interface for custom queries and analysis. For Data Pipeline data freshness, see [Data Pipeline data freshness](https://docs.stripe.com/data/data-pipeline/data-freshness.md).
+-
+-Additionally, Sigma provides access to certain data that isn’t available through the Stripe API, such as [reports](https://docs.stripe.com/stripe-reports.md).
++# Stripe Sigma data freshness
++
++Learn how Stripe Sigma handles data freshness.
++
++Stripe Sigma allows you to analyze the same underlying data that’s accessible through the [Stripe API](https://docs.stripe.com/api.md), but uses a SQL-based interface for custom queries and analysis. For Data Pipeline data freshness, see [Data Pipeline data freshness](https://docs.stripe.com/data/data-pipeline/data-freshness.md).
++
++Additionally, Stripe Sigma provides access to certain data that isn’t available through the Stripe API, such as [reports](https://docs.stripe.com/stripe-reports.md).
+ 
+ ## Data freshness 
+ 
+-Sigma makes most of your Stripe transaction data available to query within three hours. All API activity is available to query approximately three hours after it occurs. For example, data from 12:00am UTC is available by 3:00am UTC on the same day. 
++Stripe Sigma makes most of your Stripe transaction data available to query within three hours. All API activity is available to query approximately three hours after it occurs. For example, data from 12:00am UTC is available by 3:00am UTC on the same day. 
+ 
+ ### Query data load times 
+ 
+-The interface in the Dashboard displays the date and time of the last payments data. You can use `data_load_time` as a value in your queries to represent when data is most recently processed on your account. For example, if payment tables were last updated on 11/6/2026, the `data_load_time` is interpreted as `2026-11-03 00:00:00 +0000`. At times, Sigma might reflect activity that is more recent than `data_load_time`. For example, a charge authorized just before midnight, but captured soon after, might show as captured.
++The interface in the Dashboard displays the date and time of the last payments data. You can use `data_load_time` as a value in your queries to represent when data is most recently processed on your account. For example, if payment tables were last updated on 12/29/2026, the `data_load_time` is interpreted as `2026-12-26 00:00:00 +0000`. At times, Stripe Sigma might reflect activity that is more recent than `data_load_time`. For example, a charge authorized just before midnight, but captured soon after, might show as captured.
+ 
+ Making data available requires additional time. You can use `data_load_time` as a value in your queries that represents when data is most recently processed on your account. Use this value to dynamically set a date range in your scheduled queries. 
+ 
+@@ -36,9 +36,7 @@
+ 
+ | Date | Timeline for results |
+ | --- | --- |
+-| 2026-11-03 | - `data_load_time` is interpreted as `2026-11-03`
+-- The scheduled query includes transaction data through EOD 2026-11-02
+-- Query results are available on 2026-11-03 by 2pm UTC |
++| 2026-12-26 | - `data_load_time` is interpreted as `2026-12-26` - The scheduled query includes transaction data through EOD 2026-12-25 - Query results are available on 2026-12-26 by 2pm UTC |
+ 
+ Now, consider the following scheduled query that returns a list of charge_ids and interchange billing amounts associated with each fee balance debit created one month before `data_load_time`.
+ 
+@@ -60,9 +58,7 @@
+ 
+ | Date | Timeline for results |
+ | --- | --- |
+-| 2026-11-06 | - `data_load_time` is interpreted as `2026-11-03 00:00:00 +0000`
+-- The scheduled query includes transaction data through EOD 2026-11-02
+-- Query results are available on 2026-11-06 by 2am UTC |
++| 2026-12-29 | - `data_load_time` is interpreted as `2026-12-26 00:00:00 +0000` - The scheduled query includes transaction data through EOD 2026-12-25 - Query results are available on 2026-12-29 by 2am UTC |
+ 
+ ## Dataset freshness 
+ 
+@@ -171,6 +167,7 @@
+ | analytics | analytics_acceptance_itemized | 24 |
+ | analytics | authentication_report_attempts | 100 |
+ | analytics | charge_optimization_details | 72 |
++| billing | customer_change_events | 48 |
+ | billing | recoveries | 48 |
+ | billing | subscription_item_change_events | 24 |
+ | billing | subscription_item_change_events_v2_beta (Preview) | 3 |

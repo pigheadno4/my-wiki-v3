@@ -2,14 +2,31 @@
 title: "Stripe: GrabPay Payments"
 type: source
 date_ingested: 2026-05-07
-date_updated: 2026-11-15
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.stripe.com/payments/grabpay"
 raw_files:
+  - "stripe-payments-grabpay-2026-12-29.md"
   - "stripe-payments-grabpay-2026-11-07.md"
   - "stripe-grabpay-2025.md"
 tags: [stripe, wallets, grabpay, singapore, malaysia, sgd, myr, redirect, otp, branding]
 ---
+
+## December 29, 2026 · GrabPay payments
+
+Stripe’s GrabPay guide covers single-use domestic wallet payments in Singapore and Malaysia with MYR or SGD presentment. Activation is immediate subject to review, and the merchant statement descriptor for Connect destination charges depends on `on_behalf_of`.
+
+- Check Stripe’s prohibited and restricted business requirements for Singapore and Malaysia. Ask Stripe support about additional website or policy requirements and whether restricted or disabled access can be reviewed. [Lines 18–44]
+- Recurring payments, subscriptions, manual capture, `setup_future_usage` and SetupIntents are unsupported. Invoicing is supported. Off-session payments retain an unsupported mark alongside a private preview label. [Lines 45–59, 107–123]
+- For direct charges and destination charges with `on_behalf_of`, the merchant statement descriptor comes from the connected account. For destination charges without it, the descriptor comes from the platform. GrabPay does not guarantee its customer-facing appearance. [Lines 142–148]
+
+On 2026-11-07, Stripe described instant provisional access and a platform descriptor by default for destination charges (lines 11–14, 18–33, 126–128). On 2026-12-29, Stripe describes immediate activation subject to review, adds business and access review guidance, and explicitly identifies the connected account as the descriptor source when a destination charge specifies `on_behalf_of` (lines 11–14, 18–44, 144–146). The November matrix marked Billing and off-session payments unsupported while listing Invoicing as supported (lines 91–105). December separates unsupported Subscriptions and Customer Portal from supported Invoicing and adds a private preview label to the still-crossed-out off-session entry (lines 107–123).
+
+Evidence — [[raw/stripe-payments-grabpay-2026-12-29|GrabPay payments, December 29]] · Account eligibility and access restrictions, lines 18–44. Stripe product support, lines 97–123. Transaction identifiers, lines 142–148.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -40,6 +57,8 @@ Stripe sends GrabPay a descriptor from the merchant and payment descriptors, for
 Use GrabPay's linked brand guidelines when building a checkout page; its linked PDF and logo/button ZIP are navigation, whose current content was not reviewed here. Enable GrabPay in payment method settings for Stripe front-end products; a manually listed payment-method integration uses its separate configuration guide. The November pricing URL contains an `undefined` path segment and supports no fee inference. [May raw lines 104-106; November raw lines 15, 106-108, 132-138]
 
 ## Raw Sources
+
+- [[raw/stripe-payments-grabpay-2026-12-29|December 29, 2026 · GrabPay payments]]
 
 - [[raw/stripe-payments-grabpay-2026-11-07|2026-11-07 full GrabPay overview]] — 138 lines; capabilities, refund and OTP states, descriptor and transaction ID
 - [[raw/stripe-grabpay-2025|2026-05-07 GrabPay overview]] — 106 lines; earlier redirect, Checkout restrictions, refund outcome and brand guidance

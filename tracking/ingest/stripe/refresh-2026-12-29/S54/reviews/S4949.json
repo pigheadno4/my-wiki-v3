@@ -1,0 +1,576 @@
+{
+  "source/1/checks.json": {
+    "job": "S4949",
+    "stage": "source",
+    "raw_sha256": "7dbf4d66af13a953fab161029e367275e633d42c4039e72bd11081d33f821047",
+    "result_sha256": "0efa106e7d0adb5bf69a07ac2c3eee2453675053112d5d5d702de0807b46541f",
+    "findings": []
+  },
+  "source/1/downstream.json": {
+    "verdict": "changes_requested",
+    "reason": "Both reciprocal captions accurately describe their respective guides, and the existing sales-order warning remains consistent with the December troubleshooting chapter. However, the invoice chapter generalizes the customer-balance payment minimum into a rule for all invoices, conflicting with documented zero-total and negative-invoice handling.",
+    "required_changes": [
+      "In wiki/sources/source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite.md, qualify “The connector skips invoices below the minimum” to the customer invoice balance adjustment scenario at L60. The broader wording incorrectly implies that zero-total invoices with non-zero line items are skipped, trial invoices cannot sync, and negative invoices have no NetSuite representation (L46–L52, L68)."
+    ],
+    "review_sha": "15de453d784fe7ec412e6fe6381e80a61395b1271db3cdf5f364408a79a498c1",
+    "instructions": "Apply only the shared-page findings for this assigned source S4949 and any corresponding caption and answer issues. Return every field including the unchanged quotes. Preserve the primary evidence and keep existing verified guidance. Distinguish the linked sources by name with dated line references when using them. The coordinator adds links to these exact dated chapters just below the Evidence line, including their approved routing metadata, before independent review. Do not add your own wiki markup.",
+    "linked_current_evidence": {}
+  },
+  "source/1/input.json": {
+    "job_id": "S4949",
+    "attempt": 1,
+    "source_target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite.md",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md",
+    "raw_sha256": "7dbf4d66af13a953fab161029e367275e633d42c4039e72bd11081d33f821047",
+    "concept": "stripe-netsuite-reconciliation",
+    "source_baseline": "bf48d01dbd3ee4fd0fd0436ecc821cd4b77a0d76696ad3db7352bc2ec94c5e23",
+    "concept_baseline": "3f16929877ed8dac887b4d36c47600965ff4bc43d1d20d0e058d6742932e9c6f"
+  },
+  "source/1/receipt.json": {
+    "job_id": "S4949",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Stripe — Invoices in NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md\"\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## December 29, 2026 · Stripe invoices in NetSuite\n\nThe Stripe Connector for NetSuite automatically syncs invoices created through Stripe Billing subscriptions or Stripe Invoicing. Stripe supports but discourages offsetting invoices with the customer invoice balance, also called the customer credit balance.\n\n- The balance guidance covers invoice adjustments and excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice. For multiple lines, the connector uses `Stripe Customer Balance Item` because it cannot allocate credit by item.\n- A positive balance below the invoice currency’s payment minimum can appear on the next invoice as `Stripe Customer Balance Debit Item`. The connector skips invoices below the minimum.\n\nOn November 7, 2026, Stripe described paying an invoice with a customer credit balance (L62). On December 29, 2026, Stripe clarified the term customer invoice balance and explicitly excluded billing credit grants and customer cash balances (L56). The recommendation against this approach, credit allocation rules and payment minimum remained unchanged (November 7 L62–L66, December 29 L56–L60).\n\nEvidence — [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29|Stripe invoices in NetSuite, December 29]] · Stripe invoices in NetSuite, L9–L16. Customer balance or credit, L54–L60.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite automatically synced invoices originating in Stripe Billing subscriptions or Stripe Invoicing into NetSuite. It covered accounting records for payments, refunds, subscription changes and unpaid invoices, separate from collecting payments on NetSuite invoices (L7–L16).\n\n## Key takeaways and detail locators\n\n- For each subscription billing period, the connector created a NetSuite invoice including product prices. When an invoice was paid, it created and applied a NetSuite customer payment. When a refund was initiated, it created a credit memo and customer refund and applied the memo to the refund to reverse cash and income (L9–L15).\n- Subscription changes left the initial Stripe and NetSuite invoices unchanged. Each invoice continued to generate revenue for its own billing period. The next cycle’s invoice included prorations and product changes. Upgrades charged the difference after allowing for unused time. Downgrades credited unused value to the Stripe customer balance without a refund. The connector recorded the credit applied to the next invoice with a credit memo, and excess credit carried forward (L16–L32).\n- For a yearly-to-monthly switch, the guide recommended a full refund, cancellation and replacement in Stripe to recognize no revenue on the original yearly subscription. For partial revenue recognition on the new monthly subscription, it described refunding only the prorated unused time before cancellation and replacement. It advised discussing a direct midterm change with the implementation partner (L36–L48).\n- The connector could ignore trial invoices whose lines were all zero. Syncing them required the implementation partner to enable `Sync trial invoices` in Stripe app settings. The connector still synced invoices with nonzero lines that netted to zero because those lines could affect the general ledger (L52–L58).\n- The guide supported but discouraged paying invoices with Stripe customer credit. A negative balance could cover part or all of an invoice. For multiple lines, the connector used `Stripe Customer Balance Item` because it could not allocate the credit by item. A positive balance below the invoice currency’s payment minimum could appear on the next invoice as `Stripe Customer Balance Debit Item`. An invoice below the minimum was not created in NetSuite (L62–L66).\n- Editing a Stripe invoice caused the connector to void the original NetSuite invoice with a credit memo and create a replacement. Because NetSuite did not allow negative invoices, Stripe represented a negative invoice as a zero-dollar invoice in NetSuite and applied the negative amount to the next invoice as a customer balance credit (L70–L74).\n- After a failed payment, the invoice remained unpaid in Stripe and open in NetSuite pending payment, voiding or an uncollectible designation. Stripe could be configured to mark the invoice uncollectible after all retries failed. A retry setting that canceled the subscription also marked the associated invoice uncollectible. Without automatic marking or another closing process, unpaid invoices remained open in NetSuite (L78–L84, L100–L113).\n- When an open, unpaid invoice on a past-due subscription was marked uncollectible, Stripe stopped collection and treated the subscription as paid for continuation purposes while its status remained `past_due`. By default, the connector closed the NetSuite invoice with a credit memo that reversed accounts receivable and posted to an income account. `Keep unpaid invoices open` disabled automatic closure. The connector did not support reopening invoices marked uncollectible in Stripe (L92–L104).\n- Closing credit memos normally used the original items’ revenue recognition schedules. The implementation partner could enable `Global item for unpaid invoices` in Stripe app settings to allow a separate bad debt item and a custom posting account. With that item, the original schedules were not copied (L117–L124).\n- The connector reported the dates Stripe recorded `paid`, `uncollectible` or `void`. Custom dunning could cause the invoice closing date to differ from Stripe’s date (L126).\n- One-time prices created with `price_data` were archived after use and mapped to the global `Stripe Item`. Shipping costs appeared on a NetSuite invoice line using the `Stripe Shipping` global item (L86–L88, L128–L130).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29|December 29, 2026 · Stripe invoices in NetSuite]]\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07|use-stripe-apps/netsuite/stripe-invoices-netsuite · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "This section describes invoice adjustments, not billing credit grants or customer cash balances.",
+        "location": "L56"
+      },
+      {
+        "text": "If the invoice has multiple line items, the connector uses the generic `Stripe Customer Balance Item`.",
+        "location": "L58"
+      },
+      {
+        "text": "If the invoice amount is below the minimum, the invoice isn’t created in NetSuite.",
+        "location": "L60"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4949-route",
+          "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite#December 29, 2026 · Stripe invoices in NetSuite|Stripe invoices in NetSuite]] — Stripe Connector for NetSuite guide to syncing Stripe invoices, customer invoice balance adjustments and unpaid invoice closure.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md",
+    "raw_sha256": "7dbf4d66af13a953fab161029e367275e633d42c4039e72bd11081d33f821047",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "S4949",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the invoice synchronization guidance and both standalone answers. December 29 L56 clarifies the balance terminology and exclusions. November 7 L62–L66 and December 29 L56–L60 confirm unchanged recommendations, credit allocation and payment minimum rules. All three quotes match their current locators. The reciprocal route accurately identifies the guide and its scope. No material omissions, conflicts or local findings require correction.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4949-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:44:09+00:00",
+    "job": "S4949",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ad463201a5b0de63911c9e5305b250620d295e3dabf346f2023be922c463819b",
+    "deadline": 165,
+    "bytes": 46752,
+    "thread_sha256": "0573bc1aaa41b8bb3b32bb12cdf829fa8d576b231456e7f4628a6d1f61581abb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18864,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 178,
+      "reasoning_output_tokens": 17
+    },
+    "end": "2026-12-29T13:44:24+00:00",
+    "elapsed": 14.435839750105515,
+    "answer": "c1c74a9684d056e27acb455dd844f7e101c2363028298278e28411b0f89aa1ac"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:44:09+00:00",
+    "job": "S4949",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "ad463201a5b0de63911c9e5305b250620d295e3dabf346f2023be922c463819b",
+    "deadline": 165,
+    "bytes": 46752,
+    "thread_sha256": "0573bc1aaa41b8bb3b32bb12cdf829fa8d576b231456e7f4628a6d1f61581abb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18864,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 178,
+      "reasoning_output_tokens": 17
+    },
+    "end": "2026-12-29T13:44:24+00:00",
+    "elapsed": 14.435839750105515,
+    "answer": "c1c74a9684d056e27acb455dd844f7e101c2363028298278e28411b0f89aa1ac"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 56,
+        "text": "This section describes invoice adjustments, not billing credit grants or customer cash balances."
+      },
+      {
+        "line": 58,
+        "text": "If the invoice has multiple line items, the connector uses the generic `Stripe Customer Balance Item`."
+      },
+      {
+        "line": 60,
+        "text": "If the invoice amount is below the minimum, the invoice isn’t created in NetSuite."
+      }
+    ],
+    "summary": "The Stripe Connector for NetSuite automatically syncs invoices created through Stripe Billing subscriptions or Stripe Invoicing. Stripe supports but discourages offsetting invoices with the customer invoice balance, also called the customer credit balance.",
+    "details": "- The balance guidance covers invoice adjustments and excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice. For multiple lines, the connector uses `Stripe Customer Balance Item` because it cannot allocate credit by item.\n- A positive balance below the invoice currency’s payment minimum can appear on the next invoice as `Stripe Customer Balance Debit Item`. The connector skips invoices below the minimum.",
+    "change": "On November 7, 2026, Stripe described paying an invoice with a customer credit balance (L62). On December 29, 2026, Stripe clarified the term customer invoice balance and explicitly excluded billing credit grants and customer cash balances (L56). The recommendation against this approach, credit allocation rules and payment minimum remained unchanged (November 7 L62–L66, December 29 L56–L60).",
+    "locator": "Stripe invoices in NetSuite, L9–L16. Customer balance or credit, L54–L60.",
+    "caption": "Stripe Connector for NetSuite guide to syncing Stripe invoices, customer invoice balance adjustments and unpaid invoice closure.",
+    "definition": "",
+    "answers": [
+      "Use the Stripe Connector for NetSuite to sync invoices created through Stripe Billing subscriptions or Stripe Invoicing. The connector applies customer payments to paid invoices and records initiated refunds with a credit memo and customer refund (December 29, 2026, L9–L15). Stripe discourages customer invoice balance offsets. This guidance excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice, but the connector cannot allocate credit across individual lines. Invoices below the currency’s payment minimum are skipped (L56–L60).",
+      "On November 7, 2026, Stripe described paying invoices with a customer credit balance (L62). On December 29, 2026, Stripe clarified that customer invoice balance is another name for that balance and that the NetSuite guidance covers invoice adjustments, excluding billing credit grants and customer cash balances (L56). Both captures discourage this approach and describe the same partial or full credit coverage, generic item for multiple lines and exclusion of invoices below the payment minimum (November 7 L62–L66, December 29 L56–L60)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:43:46+00:00",
+    "job": "S4949",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "021e534277b7fd733869031f3aea6f3f5ed8cab40dabaed3c180b36848e43ba4",
+    "deadline": 165,
+    "bytes": 40749,
+    "thread_sha256": "a1dedfdb15caf6e36fa272a439030953e42f5ece85efbe730b3adf28e700b75b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17399,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 637,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:44:09+00:00",
+    "elapsed": 23.745402332860976,
+    "answer": "375011d4fd37cef165db135e6a5f5396b0fdfd34f12938e28d1b3f7781124c2e"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:43:46+00:00",
+    "job": "S4949",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "021e534277b7fd733869031f3aea6f3f5ed8cab40dabaed3c180b36848e43ba4",
+    "deadline": 165,
+    "bytes": 40749,
+    "thread_sha256": "a1dedfdb15caf6e36fa272a439030953e42f5ece85efbe730b3adf28e700b75b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 17399,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 637,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:44:09+00:00",
+    "elapsed": 23.745402332860976,
+    "answer": "375011d4fd37cef165db135e6a5f5396b0fdfd34f12938e28d1b3f7781124c2e"
+  },
+  "source/2/checks.json": {
+    "job": "S4949",
+    "stage": "source",
+    "raw_sha256": "7dbf4d66af13a953fab161029e367275e633d42c4039e72bd11081d33f821047",
+    "result_sha256": "552599ca852749e66a89a77caa23e6ccfed06e85a1ada457a0938c837e214896",
+    "findings": []
+  },
+  "source/2/input.json": {
+    "job_id": "S4949",
+    "attempt": 2,
+    "source_target": "wiki/sources/source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite.md",
+    "canonical_url": "https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite",
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md",
+    "raw_sha256": "7dbf4d66af13a953fab161029e367275e633d42c4039e72bd11081d33f821047",
+    "concept": "stripe-netsuite-reconciliation",
+    "source_baseline": "bf48d01dbd3ee4fd0fd0436ecc821cd4b77a0d76696ad3db7352bc2ec94c5e23",
+    "concept_baseline": "3f16929877ed8dac887b4d36c47600965ff4bc43d1d20d0e058d6742932e9c6f"
+  },
+  "source/2/receipt.json": {
+    "job_id": "S4949",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Stripe — Invoices in NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md\"\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## December 29, 2026 · Stripe invoices in NetSuite\n\nThe Stripe Connector for NetSuite automatically syncs invoices created through Stripe Billing subscriptions or Stripe Invoicing. Stripe supports but discourages offsetting invoices with the customer invoice balance, also called the customer credit balance.\n\n- The balance guidance covers invoice adjustments and excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice. For multiple lines, the connector uses `Stripe Customer Balance Item` because it cannot allocate credit by item.\n- When a plan change or manual adjustment creates a positive balance below the invoice currency’s payment minimum, the connector represents that balance on the next invoice using `Stripe Customer Balance Debit Item`. In this adjustment scenario, the connector does not create the invoice in NetSuite if its amount is below the minimum.\n\nOn November 7, 2026, Stripe described paying an invoice with a customer credit balance (L62). On December 29, 2026, Stripe clarified the term customer invoice balance and explicitly excluded billing credit grants and customer cash balances (L56). The recommendation against this approach, credit allocation rules and payment minimum for positive balance adjustments remained unchanged (November 7 L62–L66, December 29 L56–L60).\n\nEvidence — [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29|Stripe invoices in NetSuite, December 29]] · Stripe invoices in NetSuite, L9–L16. Customer balance or credit, L54–L60.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite automatically synced invoices originating in Stripe Billing subscriptions or Stripe Invoicing into NetSuite. It covered accounting records for payments, refunds, subscription changes and unpaid invoices, separate from collecting payments on NetSuite invoices (L7–L16).\n\n## Key takeaways and detail locators\n\n- For each subscription billing period, the connector created a NetSuite invoice including product prices. When an invoice was paid, it created and applied a NetSuite customer payment. When a refund was initiated, it created a credit memo and customer refund and applied the memo to the refund to reverse cash and income (L9–L15).\n- Subscription changes left the initial Stripe and NetSuite invoices unchanged. Each invoice continued to generate revenue for its own billing period. The next cycle’s invoice included prorations and product changes. Upgrades charged the difference after allowing for unused time. Downgrades credited unused value to the Stripe customer balance without a refund. The connector recorded the credit applied to the next invoice with a credit memo, and excess credit carried forward (L16–L32).\n- For a yearly-to-monthly switch, the guide recommended a full refund, cancellation and replacement in Stripe to recognize no revenue on the original yearly subscription. For partial revenue recognition on the new monthly subscription, it described refunding only the prorated unused time before cancellation and replacement. It advised discussing a direct midterm change with the implementation partner (L36–L48).\n- The connector could ignore trial invoices whose lines were all zero. Syncing them required the implementation partner to enable `Sync trial invoices` in Stripe app settings. The connector still synced invoices with nonzero lines that netted to zero because those lines could affect the general ledger (L52–L58).\n- The guide supported but discouraged paying invoices with Stripe customer credit. A negative balance could cover part or all of an invoice. For multiple lines, the connector used `Stripe Customer Balance Item` because it could not allocate the credit by item. A positive balance below the invoice currency’s payment minimum could appear on the next invoice as `Stripe Customer Balance Debit Item`. An invoice below the minimum was not created in NetSuite (L62–L66).\n- Editing a Stripe invoice caused the connector to void the original NetSuite invoice with a credit memo and create a replacement. Because NetSuite did not allow negative invoices, Stripe represented a negative invoice as a zero-dollar invoice in NetSuite and applied the negative amount to the next invoice as a customer balance credit (L70–L74).\n- After a failed payment, the invoice remained unpaid in Stripe and open in NetSuite pending payment, voiding or an uncollectible designation. Stripe could be configured to mark the invoice uncollectible after all retries failed. A retry setting that canceled the subscription also marked the associated invoice uncollectible. Without automatic marking or another closing process, unpaid invoices remained open in NetSuite (L78–L84, L100–L113).\n- When an open, unpaid invoice on a past-due subscription was marked uncollectible, Stripe stopped collection and treated the subscription as paid for continuation purposes while its status remained `past_due`. By default, the connector closed the NetSuite invoice with a credit memo that reversed accounts receivable and posted to an income account. `Keep unpaid invoices open` disabled automatic closure. The connector did not support reopening invoices marked uncollectible in Stripe (L92–L104).\n- Closing credit memos normally used the original items’ revenue recognition schedules. The implementation partner could enable `Global item for unpaid invoices` in Stripe app settings to allow a separate bad debt item and a custom posting account. With that item, the original schedules were not copied (L117–L124).\n- The connector reported the dates Stripe recorded `paid`, `uncollectible` or `void`. Custom dunning could cause the invoice closing date to differ from Stripe’s date (L126).\n- One-time prices created with `price_data` were archived after use and mapped to the global `Stripe Item`. Shipping costs appeared on a NetSuite invoice line using the `Stripe Shipping` global item (L86–L88, L128–L130).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29|December 29, 2026 · Stripe invoices in NetSuite]]\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07|use-stripe-apps/netsuite/stripe-invoices-netsuite · 2026-11-07]]\n",
+    "quotes": [
+      {
+        "text": "This section describes invoice adjustments, not billing credit grants or customer cash balances.",
+        "location": "L56"
+      },
+      {
+        "text": "If the invoice has multiple line items, the connector uses the generic `Stripe Customer Balance Item`.",
+        "location": "L58"
+      },
+      {
+        "text": "If the invoice amount is below the minimum, the invoice isn’t created in NetSuite.",
+        "location": "L60"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "S4949-route",
+          "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite#December 29, 2026 · Stripe invoices in NetSuite|Stripe invoices in NetSuite]] — Stripe Connector for NetSuite guide to syncing Stripe invoices, customer invoice balance adjustments and unpaid invoice closure.",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md",
+    "raw_sha256": "7dbf4d66af13a953fab161029e367275e633d42c4039e72bd11081d33f821047",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "S4949",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The corrected chapter and both standalone answers limit the payment minimum to positive customer balance adjustments, consistent with December 29 L60 and November 7 L66. This resolves the earlier overgeneralization without conflicting with trial, zero-total or negative invoice handling. The dated comparison accurately distinguishes the December terminology and scope clarification from unchanged accounting guidance. All three quotes match their current locators. The reciprocal caption and destination are accurate, and the local checks reported no findings.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "S4949-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:57:34+00:00",
+    "job": "S4949",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "0dfd1f7c033ff30c3677247e3bf49f6669f39332b728c7dfbd68020e9ce5de7a",
+    "deadline": 165,
+    "bytes": 48950,
+    "thread_sha256": "2aa50f9cc7910a028f57d3a8c3b3e22f0f6467d9e3e7ead48ff2189b4ee5e93e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19292,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:52+00:00",
+    "elapsed": 18.625562916044146,
+    "answer": "f1a95b1f4353f65312e3a70d0ad16639c43bfd2bddd261e0cb8ced8cfe485f74"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:57:34+00:00",
+    "job": "S4949",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "0dfd1f7c033ff30c3677247e3bf49f6669f39332b728c7dfbd68020e9ce5de7a",
+    "deadline": 165,
+    "bytes": 48950,
+    "thread_sha256": "2aa50f9cc7910a028f57d3a8c3b3e22f0f6467d9e3e7ead48ff2189b4ee5e93e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 19292,
+      "cached_input_tokens": 8064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 166,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:52+00:00",
+    "elapsed": 18.625562916044146,
+    "answer": "f1a95b1f4353f65312e3a70d0ad16639c43bfd2bddd261e0cb8ced8cfe485f74"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 56,
+        "text": "This section describes invoice adjustments, not billing credit grants or customer cash balances."
+      },
+      {
+        "line": 58,
+        "text": "If the invoice has multiple line items, the connector uses the generic `Stripe Customer Balance Item`."
+      },
+      {
+        "line": 60,
+        "text": "If the invoice amount is below the minimum, the invoice isn’t created in NetSuite."
+      }
+    ],
+    "summary": "The Stripe Connector for NetSuite automatically syncs invoices created through Stripe Billing subscriptions or Stripe Invoicing. Stripe supports but discourages offsetting invoices with the customer invoice balance, also called the customer credit balance.",
+    "details": "- The balance guidance covers invoice adjustments and excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice. For multiple lines, the connector uses `Stripe Customer Balance Item` because it cannot allocate credit by item.\n- When a plan change or manual adjustment creates a positive balance below the invoice currency’s payment minimum, the connector represents that balance on the next invoice using `Stripe Customer Balance Debit Item`. In this adjustment scenario, the connector does not create the invoice in NetSuite if its amount is below the minimum.",
+    "change": "On November 7, 2026, Stripe described paying an invoice with a customer credit balance (L62). On December 29, 2026, Stripe clarified the term customer invoice balance and explicitly excluded billing credit grants and customer cash balances (L56). The recommendation against this approach, credit allocation rules and payment minimum for positive balance adjustments remained unchanged (November 7 L62–L66, December 29 L56–L60).",
+    "locator": "Stripe invoices in NetSuite, L9–L16. Customer balance or credit, L54–L60.",
+    "caption": "Stripe Connector for NetSuite guide to syncing Stripe invoices, customer invoice balance adjustments and unpaid invoice closure.",
+    "definition": "",
+    "answers": [
+      "Use the Stripe Connector for NetSuite to sync invoices created through Stripe Billing subscriptions or Stripe Invoicing. The connector applies customer payments to paid invoices and records initiated refunds with a credit memo and customer refund (December 29, 2026, L9–L15). Stripe discourages customer invoice balance offsets. This guidance excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice, but the connector cannot allocate credit across individual lines. When a plan change or manual adjustment creates a positive balance below the invoice currency’s payment minimum, the connector does not create the invoice in NetSuite if its amount is also below that minimum (L56–L60).",
+      "On November 7, 2026, Stripe described paying invoices with a customer credit balance (L62). On December 29, 2026, Stripe clarified that customer invoice balance is another name for that balance and that the NetSuite guidance covers invoice adjustments, excluding billing credit grants and customer cash balances (L56). Both captures discourage this approach and describe the same partial or full credit coverage and generic item for multiple lines. Both also state that in the positive balance adjustment scenario, an invoice below the invoice currency’s payment minimum is not created in NetSuite (November 7 L62–L66, December 29 L56–L60)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:57:07+00:00",
+    "job": "S4949",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "1b563a74d3e5f7e1048192d8c4b547940224bc1ba96291c557215ff4d04e165a",
+    "deadline": 165,
+    "bytes": 47192,
+    "thread_sha256": "22a0cf75f5575e4b1da705f951dcea45c15813000c029381c1c359434665be60",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18713,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 714,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:34+00:00",
+    "elapsed": 26.679744582856074,
+    "answer": "7814d868f73e05eecd193829e98df82e69701f27ace3ef0977071c0e0407133e"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:57:07+00:00",
+    "job": "S4949",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.3-astra",
+    "effort": "low",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "1b563a74d3e5f7e1048192d8c4b547940224bc1ba96291c557215ff4d04e165a",
+    "deadline": 165,
+    "bytes": 47192,
+    "thread_sha256": "22a0cf75f5575e4b1da705f951dcea45c15813000c029381c1c359434665be60",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 18713,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 714,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:57:34+00:00",
+    "elapsed": 26.679744582856074,
+    "answer": "7814d868f73e05eecd193829e98df82e69701f27ace3ef0977071c0e0407133e"
+  },
+  "source/approved.json": {
+    "job": "S4949",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "S4949",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Stripe — Invoices in NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md\"\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## December 29, 2026 · Stripe invoices in NetSuite\n\nThe Stripe Connector for NetSuite automatically syncs invoices created through Stripe Billing subscriptions or Stripe Invoicing. Stripe supports but discourages offsetting invoices with the customer invoice balance, also called the customer credit balance.\n\n- The balance guidance covers invoice adjustments and excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice. For multiple lines, the connector uses `Stripe Customer Balance Item` because it cannot allocate credit by item.\n- When a plan change or manual adjustment creates a positive balance below the invoice currency’s payment minimum, the connector represents that balance on the next invoice using `Stripe Customer Balance Debit Item`. In this adjustment scenario, the connector does not create the invoice in NetSuite if its amount is below the minimum.\n\nOn November 7, 2026, Stripe described paying an invoice with a customer credit balance (L62). On December 29, 2026, Stripe clarified the term customer invoice balance and explicitly excluded billing credit grants and customer cash balances (L56). The recommendation against this approach, credit allocation rules and payment minimum for positive balance adjustments remained unchanged (November 7 L62–L66, December 29 L56–L60).\n\nEvidence — [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29|Stripe invoices in NetSuite, December 29]] · Stripe invoices in NetSuite, L9–L16. Customer balance or credit, L54–L60.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite automatically synced invoices originating in Stripe Billing subscriptions or Stripe Invoicing into NetSuite. It covered accounting records for payments, refunds, subscription changes and unpaid invoices, separate from collecting payments on NetSuite invoices (L7–L16).\n\n## Key takeaways and detail locators\n\n- For each subscription billing period, the connector created a NetSuite invoice including product prices. When an invoice was paid, it created and applied a NetSuite customer payment. When a refund was initiated, it created a credit memo and customer refund and applied the memo to the refund to reverse cash and income (L9–L15).\n- Subscription changes left the initial Stripe and NetSuite invoices unchanged. Each invoice continued to generate revenue for its own billing period. The next cycle’s invoice included prorations and product changes. Upgrades charged the difference after allowing for unused time. Downgrades credited unused value to the Stripe customer balance without a refund. The connector recorded the credit applied to the next invoice with a credit memo, and excess credit carried forward (L16–L32).\n- For a yearly-to-monthly switch, the guide recommended a full refund, cancellation and replacement in Stripe to recognize no revenue on the original yearly subscription. For partial revenue recognition on the new monthly subscription, it described refunding only the prorated unused time before cancellation and replacement. It advised discussing a direct midterm change with the implementation partner (L36–L48).\n- The connector could ignore trial invoices whose lines were all zero. Syncing them required the implementation partner to enable `Sync trial invoices` in Stripe app settings. The connector still synced invoices with nonzero lines that netted to zero because those lines could affect the general ledger (L52–L58).\n- The guide supported but discouraged paying invoices with Stripe customer credit. A negative balance could cover part or all of an invoice. For multiple lines, the connector used `Stripe Customer Balance Item` because it could not allocate the credit by item. A positive balance below the invoice currency’s payment minimum could appear on the next invoice as `Stripe Customer Balance Debit Item`. An invoice below the minimum was not created in NetSuite (L62–L66).\n- Editing a Stripe invoice caused the connector to void the original NetSuite invoice with a credit memo and create a replacement. Because NetSuite did not allow negative invoices, Stripe represented a negative invoice as a zero-dollar invoice in NetSuite and applied the negative amount to the next invoice as a customer balance credit (L70–L74).\n- After a failed payment, the invoice remained unpaid in Stripe and open in NetSuite pending payment, voiding or an uncollectible designation. Stripe could be configured to mark the invoice uncollectible after all retries failed. A retry setting that canceled the subscription also marked the associated invoice uncollectible. Without automatic marking or another closing process, unpaid invoices remained open in NetSuite (L78–L84, L100–L113).\n- When an open, unpaid invoice on a past-due subscription was marked uncollectible, Stripe stopped collection and treated the subscription as paid for continuation purposes while its status remained `past_due`. By default, the connector closed the NetSuite invoice with a credit memo that reversed accounts receivable and posted to an income account. `Keep unpaid invoices open` disabled automatic closure. The connector did not support reopening invoices marked uncollectible in Stripe (L92–L104).\n- Closing credit memos normally used the original items’ revenue recognition schedules. The implementation partner could enable `Global item for unpaid invoices` in Stripe app settings to allow a separate bad debt item and a custom posting account. With that item, the original schedules were not copied (L117–L124).\n- The connector reported the dates Stripe recorded `paid`, `uncollectible` or `void`. Custom dunning could cause the invoice closing date to differ from Stripe’s date (L126).\n- One-time prices created with `price_data` were archived after use and mapped to the global `Stripe Item`. Shipping costs appeared on a NetSuite invoice line using the `Stripe Shipping` global item (L86–L88, L128–L130).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29|December 29, 2026 · Stripe invoices in NetSuite]]\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07|use-stripe-apps/netsuite/stripe-invoices-netsuite · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "This section describes invoice adjustments, not billing credit grants or customer cash balances.",
+          "location": "L56"
+        },
+        {
+          "text": "If the invoice has multiple line items, the connector uses the generic `Stripe Customer Balance Item`.",
+          "location": "L58"
+        },
+        {
+          "text": "If the invoice amount is below the minimum, the invoice isn’t created in NetSuite.",
+          "location": "L60"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4949-route",
+            "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite#December 29, 2026 · Stripe invoices in NetSuite|Stripe invoices in NetSuite]] — Stripe Connector for NetSuite guide to syncing Stripe invoices, customer invoice balance adjustments and unpaid invoice closure.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md",
+      "raw_sha256": "7dbf4d66af13a953fab161029e367275e633d42c4039e72bd11081d33f821047",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 56,
+          "text": "This section describes invoice adjustments, not billing credit grants or customer cash balances."
+        },
+        {
+          "line": 58,
+          "text": "If the invoice has multiple line items, the connector uses the generic `Stripe Customer Balance Item`."
+        },
+        {
+          "line": 60,
+          "text": "If the invoice amount is below the minimum, the invoice isn’t created in NetSuite."
+        }
+      ],
+      "summary": "The Stripe Connector for NetSuite automatically syncs invoices created through Stripe Billing subscriptions or Stripe Invoicing. Stripe supports but discourages offsetting invoices with the customer invoice balance, also called the customer credit balance.",
+      "details": "- The balance guidance covers invoice adjustments and excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice. For multiple lines, the connector uses `Stripe Customer Balance Item` because it cannot allocate credit by item.\n- When a plan change or manual adjustment creates a positive balance below the invoice currency’s payment minimum, the connector represents that balance on the next invoice using `Stripe Customer Balance Debit Item`. In this adjustment scenario, the connector does not create the invoice in NetSuite if its amount is below the minimum.",
+      "change": "On November 7, 2026, Stripe described paying an invoice with a customer credit balance (L62). On December 29, 2026, Stripe clarified the term customer invoice balance and explicitly excluded billing credit grants and customer cash balances (L56). The recommendation against this approach, credit allocation rules and payment minimum for positive balance adjustments remained unchanged (November 7 L62–L66, December 29 L56–L60).",
+      "locator": "Stripe invoices in NetSuite, L9–L16. Customer balance or credit, L54–L60.",
+      "caption": "Stripe Connector for NetSuite guide to syncing Stripe invoices, customer invoice balance adjustments and unpaid invoice closure.",
+      "definition": "",
+      "answers": [
+        "Use the Stripe Connector for NetSuite to sync invoices created through Stripe Billing subscriptions or Stripe Invoicing. The connector applies customer payments to paid invoices and records initiated refunds with a credit memo and customer refund (December 29, 2026, L9–L15). Stripe discourages customer invoice balance offsets. This guidance excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice, but the connector cannot allocate credit across individual lines. When a plan change or manual adjustment creates a positive balance below the invoice currency’s payment minimum, the connector does not create the invoice in NetSuite if its amount is also below that minimum (L56–L60).",
+        "On November 7, 2026, Stripe described paying invoices with a customer credit balance (L62). On December 29, 2026, Stripe clarified that customer invoice balance is another name for that balance and that the NetSuite guidance covers invoice adjustments, excluding billing credit grants and customer cash balances (L56). Both captures discourage this approach and describe the same partial or full credit coverage and generic item for multiple lines. Both also state that in the positive balance adjustment scenario, an invoice below the invoice currency’s payment minimum is not created in NetSuite (November 7 L62–L66, December 29 L56–L60)."
+      ]
+    },
+    "review": {
+      "job_id": "S4949",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The corrected chapter and both standalone answers limit the payment minimum to positive customer balance adjustments, consistent with December 29 L60 and November 7 L66. This resolves the earlier overgeneralization without conflicting with trial, zero-total or negative invoice handling. The dated comparison accurately distinguishes the December terminology and scope clarification from unchanged accounting guidance. All three quotes match their current locators. The reciprocal caption and destination are accurate, and the local checks reported no findings.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4949-route"
+      ]
+    },
+    "review_sha256": "f1a95b1f4353f65312e3a70d0ad16639c43bfd2bddd261e0cb8ced8cfe485f74",
+    "worker_sha256": "7814d868f73e05eecd193829e98df82e69701f27ace3ef0977071c0e0407133e",
+    "baseline": "bf48d01dbd3ee4fd0fd0436ecc821cd4b77a0d76696ad3db7352bc2ec94c5e23"
+  },
+  "source/before-merge-approval.json": {
+    "job": "S4949",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "S4949",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Stripe — Invoices in NetSuite\"\ntype: source\ndate_ingested: 2026-12-26\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.stripe.com/use-stripe-apps/netsuite/stripe-invoices-netsuite\"\nraw_files:\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md\"\n  - \"stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07.md\"\ntags: [stripe, netsuite-reconciliation]\n---\n\n## December 29, 2026 · Stripe invoices in NetSuite\n\nThe Stripe Connector for NetSuite automatically syncs invoices created through Stripe Billing subscriptions or Stripe Invoicing. Stripe supports but discourages offsetting invoices with the customer invoice balance, also called the customer credit balance.\n\n- The balance guidance covers invoice adjustments and excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice. For multiple lines, the connector uses `Stripe Customer Balance Item` because it cannot allocate credit by item.\n- A positive balance below the invoice currency’s payment minimum can appear on the next invoice as `Stripe Customer Balance Debit Item`. The connector skips invoices below the minimum.\n\nOn November 7, 2026, Stripe described paying an invoice with a customer credit balance (L62). On December 29, 2026, Stripe clarified the term customer invoice balance and explicitly excluded billing credit grants and customer cash balances (L56). The recommendation against this approach, credit allocation rules and payment minimum remained unchanged (November 7 L62–L66, December 29 L56–L60).\n\nEvidence — [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29|Stripe invoices in NetSuite, December 29]] · Stripe invoices in NetSuite, L9–L16. Customer balance or credit, L54–L60.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThe November 7, 2026 guide described how the Stripe Connector for NetSuite automatically synced invoices originating in Stripe Billing subscriptions or Stripe Invoicing into NetSuite. It covered accounting records for payments, refunds, subscription changes and unpaid invoices, separate from collecting payments on NetSuite invoices (L7–L16).\n\n## Key takeaways and detail locators\n\n- For each subscription billing period, the connector created a NetSuite invoice including product prices. When an invoice was paid, it created and applied a NetSuite customer payment. When a refund was initiated, it created a credit memo and customer refund and applied the memo to the refund to reverse cash and income (L9–L15).\n- Subscription changes left the initial Stripe and NetSuite invoices unchanged. Each invoice continued to generate revenue for its own billing period. The next cycle’s invoice included prorations and product changes. Upgrades charged the difference after allowing for unused time. Downgrades credited unused value to the Stripe customer balance without a refund. The connector recorded the credit applied to the next invoice with a credit memo, and excess credit carried forward (L16–L32).\n- For a yearly-to-monthly switch, the guide recommended a full refund, cancellation and replacement in Stripe to recognize no revenue on the original yearly subscription. For partial revenue recognition on the new monthly subscription, it described refunding only the prorated unused time before cancellation and replacement. It advised discussing a direct midterm change with the implementation partner (L36–L48).\n- The connector could ignore trial invoices whose lines were all zero. Syncing them required the implementation partner to enable `Sync trial invoices` in Stripe app settings. The connector still synced invoices with nonzero lines that netted to zero because those lines could affect the general ledger (L52–L58).\n- The guide supported but discouraged paying invoices with Stripe customer credit. A negative balance could cover part or all of an invoice. For multiple lines, the connector used `Stripe Customer Balance Item` because it could not allocate the credit by item. A positive balance below the invoice currency’s payment minimum could appear on the next invoice as `Stripe Customer Balance Debit Item`. An invoice below the minimum was not created in NetSuite (L62–L66).\n- Editing a Stripe invoice caused the connector to void the original NetSuite invoice with a credit memo and create a replacement. Because NetSuite did not allow negative invoices, Stripe represented a negative invoice as a zero-dollar invoice in NetSuite and applied the negative amount to the next invoice as a customer balance credit (L70–L74).\n- After a failed payment, the invoice remained unpaid in Stripe and open in NetSuite pending payment, voiding or an uncollectible designation. Stripe could be configured to mark the invoice uncollectible after all retries failed. A retry setting that canceled the subscription also marked the associated invoice uncollectible. Without automatic marking or another closing process, unpaid invoices remained open in NetSuite (L78–L84, L100–L113).\n- When an open, unpaid invoice on a past-due subscription was marked uncollectible, Stripe stopped collection and treated the subscription as paid for continuation purposes while its status remained `past_due`. By default, the connector closed the NetSuite invoice with a credit memo that reversed accounts receivable and posted to an income account. `Keep unpaid invoices open` disabled automatic closure. The connector did not support reopening invoices marked uncollectible in Stripe (L92–L104).\n- Closing credit memos normally used the original items’ revenue recognition schedules. The implementation partner could enable `Global item for unpaid invoices` in Stripe app settings to allow a separate bad debt item and a custom posting account. With that item, the original schedules were not copied (L117–L124).\n- The connector reported the dates Stripe recorded `paid`, `uncollectible` or `void`. Custom dunning could cause the invoice closing date to differ from Stripe’s date (L126).\n- One-time prices created with `price_data` were archived after use and mapped to the global `Stripe Item`. Shipping costs appeared on a NetSuite invoice line using the `Stripe Shipping` global item (L86–L88, L128–L130).\n\n## Related\n\n- [[stripe]]\n- [[stripe-netsuite-reconciliation]]\n\n## Raw Sources\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29|December 29, 2026 · Stripe invoices in NetSuite]]\n\n- [[raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-11-07|use-stripe-apps/netsuite/stripe-invoices-netsuite · 2026-11-07]]\n",
+      "quotes": [
+        {
+          "text": "This section describes invoice adjustments, not billing credit grants or customer cash balances.",
+          "location": "L56"
+        },
+        {
+          "text": "If the invoice has multiple line items, the connector uses the generic `Stripe Customer Balance Item`.",
+          "location": "L58"
+        },
+        {
+          "text": "If the invoice amount is below the minimum, the invoice isn’t created in NetSuite.",
+          "location": "L60"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "S4949-route",
+            "target_path": "wiki/concepts/stripe-netsuite-reconciliation.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite#December 29, 2026 · Stripe invoices in NetSuite|Stripe invoices in NetSuite]] — Stripe Connector for NetSuite guide to syncing Stripe invoices, customer invoice balance adjustments and unpaid invoice closure.",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/stripe-use-stripe-apps-netsuite-stripe-invoices-netsuite-2026-12-29.md",
+      "raw_sha256": "7dbf4d66af13a953fab161029e367275e633d42c4039e72bd11081d33f821047",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 56,
+          "text": "This section describes invoice adjustments, not billing credit grants or customer cash balances."
+        },
+        {
+          "line": 58,
+          "text": "If the invoice has multiple line items, the connector uses the generic `Stripe Customer Balance Item`."
+        },
+        {
+          "line": 60,
+          "text": "If the invoice amount is below the minimum, the invoice isn’t created in NetSuite."
+        }
+      ],
+      "summary": "The Stripe Connector for NetSuite automatically syncs invoices created through Stripe Billing subscriptions or Stripe Invoicing. Stripe supports but discourages offsetting invoices with the customer invoice balance, also called the customer credit balance.",
+      "details": "- The balance guidance covers invoice adjustments and excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice. For multiple lines, the connector uses `Stripe Customer Balance Item` because it cannot allocate credit by item.\n- A positive balance below the invoice currency’s payment minimum can appear on the next invoice as `Stripe Customer Balance Debit Item`. The connector skips invoices below the minimum.",
+      "change": "On November 7, 2026, Stripe described paying an invoice with a customer credit balance (L62). On December 29, 2026, Stripe clarified the term customer invoice balance and explicitly excluded billing credit grants and customer cash balances (L56). The recommendation against this approach, credit allocation rules and payment minimum remained unchanged (November 7 L62–L66, December 29 L56–L60).",
+      "locator": "Stripe invoices in NetSuite, L9–L16. Customer balance or credit, L54–L60.",
+      "caption": "Stripe Connector for NetSuite guide to syncing Stripe invoices, customer invoice balance adjustments and unpaid invoice closure.",
+      "definition": "",
+      "answers": [
+        "Use the Stripe Connector for NetSuite to sync invoices created through Stripe Billing subscriptions or Stripe Invoicing. The connector applies customer payments to paid invoices and records initiated refunds with a credit memo and customer refund (December 29, 2026, L9–L15). Stripe discourages customer invoice balance offsets. This guidance excludes billing credit grants and customer cash balances. A negative balance can cover part or all of an invoice, but the connector cannot allocate credit across individual lines. Invoices below the currency’s payment minimum are skipped (L56–L60).",
+        "On November 7, 2026, Stripe described paying invoices with a customer credit balance (L62). On December 29, 2026, Stripe clarified that customer invoice balance is another name for that balance and that the NetSuite guidance covers invoice adjustments, excluding billing credit grants and customer cash balances (L56). Both captures discourage this approach and describe the same partial or full credit coverage, generic item for multiple lines and exclusion of invoices below the payment minimum (November 7 L62–L66, December 29 L56–L60)."
+      ]
+    },
+    "review": {
+      "job_id": "S4949",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the invoice synchronization guidance and both standalone answers. December 29 L56 clarifies the balance terminology and exclusions. November 7 L62–L66 and December 29 L56–L60 confirm unchanged recommendations, credit allocation and payment minimum rules. All three quotes match their current locators. The reciprocal route accurately identifies the guide and its scope. No material omissions, conflicts or local findings require correction.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "S4949-route"
+      ]
+    },
+    "review_sha256": "c1c74a9684d056e27acb455dd844f7e101c2363028298278e28411b0f89aa1ac",
+    "worker_sha256": "375011d4fd37cef165db135e6a5f5396b0fdfd34f12938e28d1b3f7781124c2e",
+    "baseline": "bf48d01dbd3ee4fd0fd0436ecc821cd4b77a0d76696ad3db7352bc2ec94c5e23"
+  }
+}
